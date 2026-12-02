@@ -16,8 +16,9 @@ void          scMercuryLighthouseHopAcrossPool(void);
 // Out in the water, ripples spread from the leader.
 void          scMercuryLighthouseRippleAroundLeader(void);
 
-// The scripts the pool's lights and sparks run, which each scene defines or includes
-// (shared/mercury_lighthouse_column_tables.c), and the d-pad's headings.
+// The scripts the pool's lights and sparks run, which each scene defines or
+// includes (shared/mercury_lighthouse_column_tables.c), and the d-pad's
+// headings.
 extern Sint32 MercuryLighthouseSparkScript[];
 extern Sint32 MercuryLighthouseGrowLightScript[];
 extern Sint32 MercuryLighthouseLightOutScript[];

@@ -2,8 +2,8 @@
 
 #include "types.h"
 
-// The message of each fixed search spot, METATILE_BEHAVIOR_JAR to METATILE_BEHAVIOR_WELL, as an
-// offset from MsgTileChecked and MsgTileResult.
+// The message of each fixed search spot, METATILE_BEHAVIOR_JAR to
+// METATILE_BEHAVIOR_WELL, as an offset from MsgTileChecked and MsgTileResult.
 const Uint8 FieldExamineCueMessageOffsets[] = {
     2,  // a jar
     3,  // a barrel

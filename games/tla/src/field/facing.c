@@ -1,7 +1,7 @@
-// Which picture a sprite shows for the way it faces, and the small tables and scripts the actors
-// read as they move: the direction pad's headings, the World Map camera's lean, a floating actor's
-// bob, how long a footprint lasts, the order a sprite dissolves in and the World Map's graphics
-// sets.
+// Which picture a sprite shows for the way it faces, and the small tables and
+// scripts the actors read as they move: the direction pad's headings, the World
+// Map camera's lean, a floating actor's bob, how long a footprint lasts, the
+// order a sprite dissolves in and the World Map's graphics sets.
 
 #include "field/actor_script.h"
 #include "field/facing.h"
@@ -140,9 +140,9 @@ const Sint32 WorldMapKeyYaws[16] = {
 };
 // clang-format on
 
-// A puff of sand the leader leaves behind as he moves as Sand (SPRITE_SAND_PUFF): its sceneByte
-// counts down from 15 by one every 5 ticks, thirteen times, then the puff shrinks to nothing and
-// goes.
+// A puff of sand the leader leaves behind as he moves as Sand
+// (SPRITE_SAND_PUFF): its sceneByte counts down from 15 by one every 5 ticks,
+// thirteen times, then the puff shrinks to nothing and goes.
 const Sint32 ActorSandPuffScript[] = {
     SC_SET(SW_SCENE_BYTE, 15),
     SC_LABEL(1),
@@ -154,15 +154,16 @@ const Sint32 ActorSandPuffScript[] = {
     SC_RELEASE,
 };
 
-// A grain of sand the leader drops as he moves as Sand: it lasts 60 ticks and is released.
+// A grain of sand the leader drops as he moves as Sand: it lasts 60 ticks and
+// is released.
 const Sint32 SandGrainScript[] = {
     SC_WAIT(60),
     SC_RELEASE,
 };
 
-// The World Map's graphics in four sets, by resource id: each a palette, its tile animation, its
-// metatiles' tiles and attributes, and six tile sets; fdWorldMapPreloadCurrentTileBlock chooses one
-// by the region the party is in.
+// The World Map's graphics in four sets, by resource id: each a palette, its
+// tile animation, its metatiles' tiles and attributes, and six tile sets;
+// fdWorldMapPreloadCurrentTileBlock chooses one by the region the party is in.
 // clang-format off
 const Uint32 WorldMapGraphicsResources[4][9] = {
     {

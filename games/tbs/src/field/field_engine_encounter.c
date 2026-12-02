@@ -1,11 +1,11 @@
-// Random encounters, and each scene's music, area name and battle background. Part of
-// field_engine.c.
+// Random encounters, and each scene's music, area name and battle background.
+// Part of field_engine.c.
 
 #include "field_engine_internal.h"
 
-// Chooses the current scene's encounter zones, one for each kind of ground the party can stand on
-// (FieldStateWork->encounterZones, read by fdEncounterRollMapStep), from the first rule matching
-// the scene and entrance.
+// Chooses the current scene's encounter zones, one for each kind of ground the
+// party can stand on (FieldStateWork->encounterZones, read by
+// fdEncounterRollMapStep), from the first rule matching the scene and entrance.
 void fdEncounterSelectMapZones(Sint32 useRules)
 {
     FIELD_STATE                *state;
@@ -28,7 +28,8 @@ void fdEncounterSelectMapZones(Sint32 useRules)
     {
         for (; rule->sceneId != -1; rule++)
         {
-            if (rule->sceneId == sceneId && (rule->entrance == -1 || rule->entrance == entrance))
+            if (rule->sceneId == sceneId
+                && (rule->entrance == -1 || rule->entrance == entrance))
             {
                 if (rule->flags == -1 || gmFlagGetStub(rule->flags) == 0)
                 {
@@ -60,18 +61,20 @@ void fdEncounterSelectMapZones(Sint32 useRules)
     fdBattleBackgroundSelectForMap();
 }
 
-// Returns the World Map encounter zone for the ground at pos (0 for none), and chooses the battle
-// background for its battle environment (MainRoutineStateWork.battleBg).
+// Returns the World Map encounter zone for the ground at pos (0 for none), and
+// chooses the battle background for its battle environment
+// (MainRoutineStateWork.battleBg).
 Sint32 fdEncounterResolveWorldMapZoneAndBackdrop(void *pos)
 {
     Sint32                          region;
-    const WORLD_MAP_ENCOUNTER_RULE *rule        = WorldMapEncounterRules;
-    Sint32                          environment = fdWorldMapGetBattleEnvironmentStub(pos, &region);
-    Sint32                          zone        = 0;
+    const WORLD_MAP_ENCOUNTER_RULE *rule = WorldMapEncounterRules;
+    Sint32 environment = fdWorldMapGetBattleEnvironmentStub(pos, &region);
+    Sint32 zone        = 0;
 
     for (; rule->region != -1; rule++)
     {
-        if (rule->region == region && (rule->environment == -1 || rule->environment == environment)
+        if (rule->region == region
+            && (rule->environment == -1 || rule->environment == environment)
             && (rule->flags == -1 || gmFlagGetStub(rule->flags) == 0))
         {
             zone = rule->zone;
@@ -82,16 +85,18 @@ Sint32 fdEncounterResolveWorldMapZoneAndBackdrop(void *pos)
     return zone;
 }
 
-// With Jenna in the party, random battles stop once her experience is past this.
+// With Jenna in the party, random battles stop once her experience is past
+// this.
 #define JENNA_ENCOUNTERS_EXPERIENCE_MAX 130
-// A battle background rule's word (battle_background_rules.c's BATTLE_BACKGROUND): bit 31 marks a
-// battle background, its resource id below; any other word is a scene.
+// A battle background rule's word (battle_background_rules.c's
+// BATTLE_BACKGROUND): bit 31 marks a battle background, its resource id below;
+// any other word is a scene.
 #define BATTLE_BACKGROUND_RULE          0x80000000
 #define BATTLE_BACKGROUND_RULE_RESOURCE 0xffff
 
-// Advances the encounter counter for zone and returns the formation to fight (a row of
-// formations.c), or 0 for no battle. steps (16.16) scales how far the counter moves; a battle
-// starts once it reaches encounterThreshold.
+// Advances the encounter counter for zone and returns the formation to fight (a
+// row of formations.c), or 0 for no battle. steps (16.16) scales how far the
+// counter moves; a battle starts once it reaches encounterThreshold.
 Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
 {
     FIELD_STATE    *state;
@@ -130,16 +135,18 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
                 return 0;
         }
 
-        // Each level (up to five) the party's average is above the zone's raises the rate by 5;
-        // with Avoid active such a zone has no encounters at all.
+        // Each level (up to five) the party's average is above the zone's
+        // raises the rate by 5; with Avoid active such a zone has no encounters
+        // at all.
         level = gmPartyGetAverageLevelStub() - entry->level;
         CLAMP(level, 0, 5);
         if (level > 0 && MainRoutineStateWork.avoidDistance != 0)
             return 0;
         rate += level * 5;
 
-        // A random bias varies the distance between battles: two differences of random numbers,
-        // halved, so from -65535 to 65535 and most often near 0.
+        // A random bias varies the distance between battles: two differences of
+        // random numbers, halved, so from -65535 to 65535 and most often near
+        // 0.
         bias  = state->encounterBias;
         if (bias == 0)
         {
@@ -150,10 +157,12 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
             bias                 = (a - b + c - (Sint32)syRandom()) / 2;
             state->encounterBias = bias;
         }
-        // The rate and the bias divide the step, so a higher rate (a party above the zone's level)
-        // means smaller steps and fewer battles: a step is 16 / (16 * rate + 16 * (rate - 1) *
-        // bias), that is 1 / (rate + (rate - 1) * bias) with bias a 16.16 fraction from -1 to 1.
-        step  = syDivFX(rate * toFIXED(16) + (rate - 1) * 16 * bias, toFIXED(16));
+        // The rate and the bias divide the step, so a higher rate (a party
+        // above the zone's level) means smaller steps and fewer battles: a step
+        // is 16 / (16 * rate + 16 * (rate - 1) * bias), that is 1 / (rate +
+        // (rate - 1) * bias) with bias a 16.16 fraction from -1 to 1.
+        step =
+            syDivFX(rate * toFIXED(16) + (rate - 1) * 16 * bias, toFIXED(16));
         total = MainRoutineStateWork.encounterSteps += syMulFX(step, steps);
         if (total < state->encounterThreshold)
             return 0;
@@ -164,12 +173,12 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
     sum                  = 0;
     for (i = 0; i < ENCOUNTER_GROUP_COUNT; i++)
         sum += entry->weights[i];
-    // Zone zero stays encounter-free even when FLAG_IGNORE_ENCOUNTER_CHECKS bypasses the rate
-    // checks.
+    // Zone zero stays encounter-free even when FLAG_IGNORE_ENCOUNTER_CHECKS
+    // bypasses the rate checks.
     if (sum == 0)
         return 0;
-    // syRandom is below 65536, so this draw is below sum and must stop at one of the
-    // ENCOUNTER_GROUP_COUNT formations.
+    // syRandom is below 65536, so this draw is below sum and must stop at one
+    // of the ENCOUNTER_GROUP_COUNT formations.
     pick  = (syRandom() * sum) >> 16;
     pick -= entry->weights[0];
     i     = 0;
@@ -188,10 +197,10 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
     return sum;
 }
 
-// Rolls a random battle on the encounter zone of the ground underfoot. terrain: the ground, an
-// index into state->encounterZones: 0 for ordinary ground, 1 and 2 for
-// METATILE_BEHAVIOR_ENCOUNTER_GROUND_A and _B metatiles. steps: the step weight, passed on to
-// fdEncounterCountStepsAndSelectFormation.
+// Rolls a random battle on the encounter zone of the ground underfoot. terrain:
+// the ground, an index into state->encounterZones: 0 for ordinary ground, 1 and
+// 2 for METATILE_BEHAVIOR_ENCOUNTER_GROUND_A and _B metatiles. steps: the step
+// weight, passed on to fdEncounterCountStepsAndSelectFormation.
 Sint32 fdEncounterRollMapStep(Uint32 terrain, FIXED steps)
 {
     Uint8 *zone;
@@ -200,8 +209,8 @@ Sint32 fdEncounterRollMapStep(Uint32 terrain, FIXED steps)
     return fdEncounterCountStepsAndSelectFormation(zone[terrain], steps);
 }
 
-// Rolls a random battle on the World Map, taking the zone from the metatile at pos. Returns the
-// formation to fight, or 0 for no battle.
+// Rolls a random battle on the World Map, taking the zone from the metatile at
+// pos. Returns the formation to fight, or 0 for no battle.
 Sint32 fdEncounterRollWorldMap(Sint32 pos, FIXED steps)
 {
     return fdEncounterCountStepsAndSelectFormation(
@@ -209,16 +218,21 @@ Sint32 fdEncounterRollWorldMap(Sint32 pos, FIXED steps)
 }
 
 // A ENCOUNTER_ZONE in halfwords, and where its formations start.
-#define ENCOUNTER_ZONE_HALFWORDS  ((Sint32)(sizeof(ENCOUNTER_ZONE) / sizeof(Uint16)))
-#define ENCOUNTER_ZONE_FORMATIONS ((Sint32)(offsetof(ENCOUNTER_ZONE, formations) / sizeof(Uint16)))
+#define ENCOUNTER_ZONE_HALFWORDS                                               \
+    ((Sint32)(sizeof(ENCOUNTER_ZONE) / sizeof(Uint16)))
+#define ENCOUNTER_ZONE_FORMATIONS                                              \
+    ((Sint32)(offsetof(ENCOUNTER_ZONE, formations) / sizeof(Uint16)))
 
-// Returns the formation in slot (0 to 7) of zone, read from EncounterZones as halfwords.
+// Returns the formation in slot (0 to 7) of zone, read from EncounterZones as
+// halfwords.
 Uint16 fdEncounterGetFormationAtSlot(Sint32 zone, Sint32 slot)
 {
-    return EncounterZones[zone * ENCOUNTER_ZONE_HALFWORDS + slot + ENCOUNTER_ZONE_FORMATIONS];
+    return EncounterZones[zone * ENCOUNTER_ZONE_HALFWORDS + slot
+                          + ENCOUNTER_ZONE_FORMATIONS];
 }
 
-// Returns the formation of Djinni battle djinni, which the table gives as a zone and slot.
+// Returns the formation of Djinni battle djinni, which the table gives as a
+// zone and slot.
 Sint16 fdEncounterGetDjinnFormation(Sint32 djinni)
 {
     const DJINNI_BATTLE *battle = &EncounterDjinnBattles[djinni];
@@ -226,13 +240,15 @@ Sint16 fdEncounterGetDjinnFormation(Sint32 djinni)
 #if FIX_FUNCTION_SIGNATURES
     return fdEncounterGetFormationAtSlot(battle->zone, battle->slot);
 #else
-    // UB: no return statement; callers get the formation only because it is the last call's result.
+    // UB: no return statement; callers get the formation only because it is the
+    // last call's result.
     fdEncounterGetFormationAtSlot(battle->zone, battle->slot);
 #endif
 }
 
-// Chooses the current scene's field music (MainRoutineStateWork.sound) from the first rule matching
-// the scene or its area and the entrance; SOUND_KEEP_BGM when none does.
+// Chooses the current scene's field music (MainRoutineStateWork.sound) from the
+// first rule matching the scene or its area and the entrance; SOUND_KEEP_BGM
+// when none does.
 void fdChooseMusic(void)
 {
     Sint16                music    = SOUND_KEEP_BGM;
@@ -267,8 +283,8 @@ void fdChooseMusic(void)
     MainRoutineStateWork.sceneMusic = music;
 }
 
-// Returns the area name of sceneId and entrance, from the first rule matching the scene or its
-// area; 0, the Title's name, when none does.
+// Returns the area name of sceneId and entrance, from the first rule matching
+// the scene or its area; 0, the Title's name, when none does.
 Sint32 fdAreaGetNameIndex(Sint32 sceneId, Sint32 entrance)
 {
     const AREA_NAME_RULE *rule = AreaNameRules;
@@ -303,9 +319,10 @@ Sint32 fdAreaGetNameIndex(Sint32 sceneId, Sint32 entrance)
     return name;
 }
 
-// Sets the scene the party returns to after a defeat (MainRoutineStateWork.restartScene and
-// restartEntrance), from the first rule of SceneRestartRules that matches the current scene and
-// entrance: {scene, entrance (-1 for any), return scene, return entrance}, ended by scene -1.
+// Sets the scene the party returns to after a defeat
+// (MainRoutineStateWork.restartScene and restartEntrance), from the first rule
+// of SceneRestartRules that matches the current scene and entrance: {scene,
+// entrance (-1 for any), return scene, return entrance}, ended by scene -1.
 void fdSetRestartPoint(void)
 {
     Sint16        sceneId  = MainRoutineStateWork.next;
@@ -329,9 +346,10 @@ Sint16 fdBattleBackgroundGetSelected(void)
     return MainRoutineStateWork.battleBg;
 }
 
-// Chooses the battle background for the current scene. SceneBattleBackgroundRules lists each battle
-// background (a word with bit 31 set) followed by the scenes that use it, ended by 0; a scene takes
-// the one listed last before it, and a scene not listed takes the last one.
+// Chooses the battle background for the current scene.
+// SceneBattleBackgroundRules lists each battle background (a word with bit 31
+// set) followed by the scenes that use it, ended by 0; a scene takes the one
+// listed last before it, and a scene not listed takes the last one.
 void fdBattleBackgroundSelectForMap(void)
 {
     Sint32  target = MainRoutineStateWork.next;
@@ -351,22 +369,33 @@ void fdBattleBackgroundSelectForMap(void)
     MainRoutineStateWork.battleBg = backdrop;
 }
 
-// Chooses the battle background for a World Map battle environment (enum BATTLE_ENVIRONMENT; any
-// other gives Sol Sanctum's) and sets MainRoutineStateWork.battleBg.
+// Chooses the battle background for a World Map battle environment (enum
+// BATTLE_ENVIRONMENT; any other gives Sol Sanctum's) and sets
+// MainRoutineStateWork.battleBg.
 void fdBattleBackgroundSelectForEnvironment(Sint32 environment)
 {
     Uint16 backdrop;
 
     switch (environment)
     {
-        case BATTLE_ENVIRONMENT_GRASSLAND  : backdrop = RESOURCE_GRASSLAND_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_FOREST     : backdrop = RESOURCE_FOREST_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_DESERT     : backdrop = RESOURCE_DESERT_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_BEACH      :
-        case BATTLE_ENVIRONMENT_SHALLOWS   : backdrop = RESOURCE_BEACH_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_SNOWFIELD  :
-        case BATTLE_ENVIRONMENT_SNOW_FOREST: backdrop = RESOURCE_SNOWFIELD_BACKDROP; break;
-        default                            : backdrop = RESOURCE_SOL_SANCTUM_BACKDROP; break;
+        case BATTLE_ENVIRONMENT_GRASSLAND:
+            backdrop = RESOURCE_GRASSLAND_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_FOREST:
+            backdrop = RESOURCE_FOREST_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_DESERT:
+            backdrop = RESOURCE_DESERT_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_BEACH:
+        case BATTLE_ENVIRONMENT_SHALLOWS:
+            backdrop = RESOURCE_BEACH_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_SNOWFIELD:
+        case BATTLE_ENVIRONMENT_SNOW_FOREST:
+            backdrop = RESOURCE_SNOWFIELD_BACKDROP;
+            break;
+        default: backdrop = RESOURCE_SOL_SANCTUM_BACKDROP; break;
     }
     MainRoutineStateWork.battleBg = backdrop;
 }
@@ -376,8 +405,8 @@ void fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot)
 {
     Uint16        key   = ENCOUNTER_KEY(zone, slot);
     const Uint16 *table = EncounterBattleMusic;
-    // EncounterBattleMusic opens with a music marker, so the loop assigns music before either
-    // stopping test holds.
+    // EncounterBattleMusic opens with a music marker, so the loop assigns music
+    // before either stopping test holds.
     Uint16        music;
     Uint16        value;
 

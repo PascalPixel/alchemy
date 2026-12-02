@@ -1,4 +1,5 @@
-// A Venus Djinni joining the party, and a Mercury Djinni's droplets. Part of script_commands.c.
+// A Venus Djinni joining the party, and a Mercury Djinni's droplets. Part of
+// script_commands.c.
 
 struct FIELD_EFFECT_STATE;
 
@@ -8,9 +9,9 @@ enum
     VENUS_JOIN_MOTES = 24
 };
 
-// A Venus Djinni joins the party: it hops twice, spins and leaps, then shrinks away; the leader
-// turns to the camera and plays ANIM_LEADER_ARMS_RAISED while 24 particles rise round it
-// (fdEffectUpdateRadialSpread).
+// A Venus Djinni joins the party: it hops twice, spins and leaps, then shrinks
+// away; the leader turns to the camera and plays ANIM_LEADER_ARMS_RAISED while
+// 24 particles rise round it (fdEffectUpdateRadialSpread).
 void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
 {
     ACTOR              *leader;
@@ -48,10 +49,12 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
     fdActorSelectAnimationStub(djinni, DJINNI_ANIMATION_EXCITED);
     // The leader turns to face the camera (FACING_SOUTH).
     sySynch(90);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     sySynch(20);
-    fdActorSelectAnimationStub(fdActorGetById(MainRoutineStateWork.leaderActorId),
-                               ANIM_LEADER_ARMS_RAISED);
+    fdActorSelectAnimationStub(
+        fdActorGetById(MainRoutineStateWork.leaderActorId),
+        ANIM_LEADER_ARMS_RAISED);
     sySynch(30);
     fdMapGridSetScreenShakeStub(toFIXED(8) / 5, toFIXED(8) / 5, toFIXED(1));
 
@@ -62,12 +65,14 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
 
     // One rising particle a tick into each of the 24 field effect sprites.
     effect = effectState->particles;
-    for (remaining = 0; remaining < (Sint32)ARRAY_COUNT(effectState->particles); remaining++)
+    for (remaining = 0; remaining < (Sint32)ARRAY_COUNT(effectState->particles);
+         remaining++)
     {
         fdParticleInit(effect, SPRITE_PARTICLE, pos.x, pos.z);
         fdParticleSetCallback(effect, fdEffectUpdateRadialSpread);
         fdParticleSetAnimation(effect, ANIM_PARTICLE_TWINKLE);
-        fdSpriteSetAnimationColorModesStub(effect->sprite, SPRITE_COLOR_GREEN_TINT);
+        fdSpriteSetAnimationColorModesStub(effect->sprite,
+                                           SPRITE_COLOR_GREEN_TINT);
         effect->scaleX = toFIXED(1) / 2;
         effect->scaleY = syRandom() + toFIXED(3) / 2;
         sySynch(1);
@@ -96,12 +101,12 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
         djinni = fdActorSpawn(SPRITE_PARTICLE, pos.x, pos.y, pos.z);
         if (djinni != NULL)
         {
-            scale               = syRandom() / 3 + toFIXED(1);
-            djinni->scaleY      = scale;
-            djinni->scaleX      = scale;
-            djinni->orbitTicks  = 100;
-            djinni->orbitAngle  = remaining * TRIG_TURN / VENUS_JOIN_MOTES;
-            djinni->update      = (OBJECT_UPDATE)fdEffectUpdateDescendingOrbitActor;
+            scale              = syRandom() / 3 + toFIXED(1);
+            djinni->scaleY     = scale;
+            djinni->scaleX     = scale;
+            djinni->orbitTicks = 100;
+            djinni->orbitAngle = remaining * TRIG_TURN / VENUS_JOIN_MOTES;
+            djinni->update = (OBJECT_UPDATE)fdEffectUpdateDescendingOrbitActor;
             djinni->motionFlags = 0;
             fdActorSelectAnimationStub(djinni, ANIM_PARTICLE_TWINKLE);
             fdActorSetSpriteColorModeStub(djinni, SPRITE_COLOR_GREEN_TINT);
@@ -115,9 +120,10 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
     pos.x = leader->x.fixed;
     pos.y = leader->y.fixed + toFIXED(18);
     pos.z = leader->z.fixed;
-    // 8 sparks from 18 pixels above the leader, each thrown 32 pixels in a random direction at 1.4
-    // to 2.4 pixels a tick and 5 up (gravity is ACTOR.velocityY), falling, and released after 8
-    // ticks; stop at the first that cannot be spawned.
+    // 8 sparks from 18 pixels above the leader, each thrown 32 pixels in a
+    // random direction at 1.4 to 2.4 pixels a tick and 5 up (gravity is
+    // ACTOR.velocityY), falling, and released after 8 ticks; stop at the first
+    // that cannot be spawned.
     for (remaining = 0; remaining <= 7; remaining++)
     {
         djinni = fdActorSpawn(SPRITE_PARTICLE, pos.x, pos.y, pos.z);
@@ -140,11 +146,12 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
     fdEffectReleaseSlots();
 }
 
-// Field effect sprite callback of a Mercury Djinni's droplets: each falls from 100 pixels above (on
-// screen) to a random point 2 to 8 pixels round a spot 15 to 20 pixels over the leader, at 3 to 6
-// pixels a tick, and where it lands splashes 12 pixels in a random direction, at half size, with
-// SE_CRACK. It then falls again 6 ticks later, until fdDjinnRunMercuryJoinEffect sets its state to
-// MERCURY_DROPLET_LAST_FALL: its next splash is its last.
+// Field effect sprite callback of a Mercury Djinni's droplets: each falls from
+// 100 pixels above (on screen) to a random point 2 to 8 pixels round a spot 15
+// to 20 pixels over the leader, at 3 to 6 pixels a tick, and where it lands
+// splashes 12 pixels in a random direction, at half size, with SE_CRACK. It
+// then falls again 6 ticks later, until fdDjinnRunMercuryJoinEffect sets its
+// state to MERCURY_DROPLET_LAST_FALL: its next splash is its last.
 void fdEffectUpdateRandomTargetParticle(FIELD_PARTICLE *effect)
 {
     ACTOR  *src;

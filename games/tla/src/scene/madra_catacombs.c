@@ -1,13 +1,15 @@
-// The Madra Catacombs, a deserted village in a cave under the town. Madra's two ladders, the one
-// inside the walls and the one in the Champa's hole, come down into a small ladder room, and the
-// tunnel the Champa dug runs from there to the village. On the first visit Felix comes in along the
-// tunnel's upper path, Moves a pillar off a ledge into a pit to cross it, and takes the Tremor Bit
-// from the village's broken building. Once Briggs is caught that way is blocked off, and the
-// village is reached from the south, through a golden door whose push button only Reveal shows.
-// Inside, Frost freezes a puddle, Move shifts two pillars to climb by, Lash ties a rope across, and
-// Tremor rocks a bookshelf on the building's upper floor until the chest on top falls through to
-// the floor below; it holds the Ruin Key, which opens the red double door down the stairs, lighting
-// the braziers before Moloch's tablet.
+// The Madra Catacombs, a deserted village in a cave under the town. Madra's two
+// ladders, the one inside the walls and the one in the Champa's hole, come down
+// into a small ladder room, and the tunnel the Champa dug runs from there to
+// the village. On the first visit Felix comes in along the tunnel's upper path,
+// Moves a pillar off a ledge into a pit to cross it, and takes the Tremor Bit
+// from the village's broken building. Once Briggs is caught that way is blocked
+// off, and the village is reached from the south, through a golden door whose
+// push button only Reveal shows. Inside, Frost freezes a puddle, Move shifts
+// two pillars to climb by, Lash ties a rope across, and Tremor rocks a
+// bookshelf on the building's upper floor until the chest on top falls through
+// to the floor below; it holds the Ruin Key, which opens the red double door
+// down the stairs, lighting the braziers before Moloch's tablet.
 
 #include "item_ids.h"
 #include "field/script_inline.h"
@@ -19,20 +21,22 @@
 #include "game/game.h"
 #include "text/msg_ids.h"
 
-// The ropes Lash ties, the tunnel's and the village's, which stay tied until the party leaves.
+// The ropes Lash ties, the tunnel's and the village's, which stay tied until
+// the party leaves.
 #define FLAG_TUNNEL_ROPE_TIED                   FLAG_SCENE_TEMP(0x00)
 #define FLAG_VILLAGE_ROPE_TIED                  FLAG_SCENE_TEMP(0x01)
-// Frost on the village's puddle, which stays a pillar of ice until the party leaves.
+// Frost on the village's puddle, which stays a pillar of ice until the party
+// leaves.
 #define FLAG_VILLAGE_PUDDLE_FROZEN              FLAG_SCENE_TEMP(0x02)
-// Set while the bookshelf leans as Tremor shakes it, so that the chest on it is nudged once each
-// time it comes upright.
+// Set while the bookshelf leans as Tremor shakes it, so that the chest on it is
+// nudged once each time it comes upright.
 #define FLAG_BOOKSHELF_LEANING                  FLAG_SCENE_TEMP(0x04)
 
-// Set once the pillar Move pushed onto metatile (40, 13) has dropped into the pit in the village's
-// northern ledge and filled it.
+// Set once the pillar Move pushed onto metatile (40, 13) has dropped into the
+// pit in the village's northern ledge and filled it.
 #define FLAG_MADRA_CATACOMBS_HOLE_FILLED        0x8c8
-// Set once the Ruin Key has opened the red double door before Moloch's tablet; its braziers burn
-// from then on.
+// Set once the Ruin Key has opened the red double door before Moloch's tablet;
+// its braziers burn from then on.
 #define FLAG_MADRA_CATACOMBS_TABLET_DOOR_OPEN   0x8c9
 // Set once Move has left the village's plain stone pillar on metatile (44, 26).
 #define FLAG_MADRA_CATACOMBS_PILLAR_PLACED      0x8ca
@@ -48,67 +52,80 @@
 // The deserted village's actors that its scripts move.
 typedef enum MADRA_CATACOMBS_VILLAGE_ACTOR_ID
 {
-    // The vine-covered pillar Move carries onto the upper level to climb by.
-    ACTOR_VINE_PILLAR = ACTOR_FIRST_PLACED,
-    // The posts at the two ends of the rope Lash makes taut.
-    ACTOR_VILLAGE_ROPE_LOW_POST,
+    ACTOR_VINE_PILLAR = ACTOR_FIRST_PLACED,     // The vine-covered pillar Move
+                                                // carries onto the upper level
+                                                // to climb by.
+    ACTOR_VILLAGE_ROPE_LOW_POST,                // The posts at the two ends of
+                                                // the rope Lash makes taut.
     ACTOR_VILLAGE_ROPE_HIGH_POST,
-    // The pillar on the northern ledge that Move pushes into the pit.
-    ACTOR_HOLE_PILLAR = ACTOR_FIRST_PLACED + 3,
-    // The plain stone pillar Move pushes onto metatile (44, 26).
-    ACTOR_PUSHED_PILLAR,
-    // The puddle Frost freezes into a pillar.
-    ACTOR_VILLAGE_PUDDLE,
-    // The chest by the rope, the map's first treasure spot, drawn over the ledge.
+    ACTOR_HOLE_PILLAR = ACTOR_FIRST_PLACED + 3, // The pillar on the northern
+                                                // ledge that Move pushes into
+                                                // the pit.
+    ACTOR_PUSHED_PILLAR,                        // The plain stone pillar Move
+                                                // pushes onto metatile (44,
+                                                // 26).
+    ACTOR_VILLAGE_PUDDLE,                       // The puddle Frost freezes into
+                                                // a pillar.
+    // The chest by the rope, the map's first treasure spot, drawn over the
+    // ledge.
     ACTOR_VILLAGE_CHEST = FIELD_TREASURE_ACTOR
 } MADRA_CATACOMBS_VILLAGE_ACTOR_ID;
 
-// The tunnel the Champa dug (MadraCatacombsChampaTunnel), by the rows of its table.
+// The tunnel the Champa dug (MadraCatacombsChampaTunnel), by the rows of its
+// table.
 typedef enum MADRA_CATACOMBS_TUNNEL_ACTOR_ID
 {
-    // The posts at the two ends of the tunnel's rope.
-    ACTOR_TUNNEL_ROPE_EAST_POST = ACTOR_FIRST_PLACED,
+    ACTOR_TUNNEL_ROPE_EAST_POST = ACTOR_FIRST_PLACED, // The posts at the two
+                                                      // ends of the tunnel's
+                                                      // rope.
     ACTOR_TUNNEL_ROPE_WEST_POST,
-    // A man in the tunnel until Briggs is caught: "I can't believe the Champa just stumbled onto
-    // this cave accidentally..."
-    ACTOR_MAN_ON_THE_CHAMPAS_CAVE
+    ACTOR_MAN_ON_THE_CHAMPAS_CAVE                     // A man in the tunnel
+                                                      // until Briggs is caught:
+                                                      // "I can't believe the
+                                                      // Champa just stumbled
+                                                      // onto this cave
+                                                      // accidentally..."
 } MADRA_CATACOMBS_TUNNEL_ACTOR_ID;
 
-// The ways on within a room's own scene that are no doors: each number is both the exit there and
-// the entrance a way from elsewhere arrives at.
+// The ways on within a room's own scene that are no doors: each number is both
+// the exit there and the entrance a way from elsewhere arrives at.
 enum
 {
-    // The Champa tunnel: the south end of the long passage in its west; the cave mouth at the
-    // north-west of the chamber below it, and the chamber's south end; and the cave mouth at the
-    // far end of the upper path, on the ledge in the tunnel's east.
+    // The Champa tunnel: the south end of the long passage in its west; the
+    // cave mouth at the north-west of the chamber below it, and the chamber's
+    // south end; and the cave mouth at the far end of the upper path, on the
+    // ledge in the tunnel's east.
     CHAMPA_TUNNEL_PASSAGE_SOUTH_END   = 2,
     CHAMPA_TUNNEL_CHAMBER_NORTH_MOUTH = 3,
     CHAMPA_TUNNEL_CHAMBER_SOUTH_END   = 5,
     CHAMPA_TUNNEL_UPPER_PATH_END      = 8,
-    // The main hall: the south ends of the storeroom of barrels and jars, of the room of the great
-    // chair and of the room of pits; and the dark doorways in the west and east walls of the hall
-    // of the purple carpet.
+    // The main hall: the south ends of the storeroom of barrels and jars, of
+    // the room of the great chair and of the room of pits; and the dark
+    // doorways in the west and east walls of the hall of the purple carpet.
     MAIN_HALL_STOREROOM_SOUTH_END     = 2,
     MAIN_HALL_CHAIR_ROOM_SOUTH_END    = 3,
     MAIN_HALL_PIT_ROOM_SOUTH_END      = 8,
     MAIN_HALL_WEST_DOORWAY            = 11,
     MAIN_HALL_EAST_DOORWAY            = 12,
-    // The broken building's upper floor: the south ends of the bedroom with the bookshelf, in the
-    // west, and of the bedroom with the crate, in the east.
-    BOOKSHELF_WEST_BEDROOM_SOUTH_END  = 3,
+    BOOKSHELF_WEST_BEDROOM_SOUTH_END  = 3, // The broken building's upper floor:
+                                           // the south ends of the bedroom with
+                                           // the bookshelf, in the west, and of
+                                           // the bedroom with the crate, in the
+                                           // east.
     BOOKSHELF_EAST_BEDROOM_SOUTH_END  = 4,
-    // Beyond the tablet room's door: the south end of the small room of the chest.
+    // Beyond the tablet room's door: the south end of the small room of the
+    // chest.
     TABLET_CHEST_ROOM_SOUTH_END       = 2
 };
 
-// The doors that open as Felix walks north into them, each the number of its exit and of its cells'
-// metatile behavior, leading on within the same room.
+// The doors that open as Felix walks north into them, each the number of its
+// exit and of its cells' metatile behavior, leading on within the same room.
 enum
 {
-    // The golden stone door at the end of the main hall's purple carpet.
-    MAIN_HALL_STONE_DOOR     = 9,
-    // The west and east doors of the small hall on the broken building's upper floor.
-    BOOKSHELF_ROOM_WEST_DOOR = 5,
+    MAIN_HALL_STONE_DOOR     = 9, // The golden stone door at the end of the
+                                  // main hall's purple carpet.
+    BOOKSHELF_ROOM_WEST_DOOR = 5, // The west and east doors of the small hall
+                                  // on the broken building's upper floor.
     BOOKSHELF_ROOM_EAST_DOOR = 6,
     // The door in the north-west corner of the small room over the drop.
     TABLET_ROOM_DOOR         = 3
@@ -117,22 +134,29 @@ enum
 // The metatiles whose cues run the catacombs' scripts.
 typedef enum MADRA_CATACOMBS_METATILE_BEHAVIOR
 {
-    // The red double door before Moloch's tablet, metatiles (9, 22) and (10, 22).
-    METATILE_BEHAVIOR_MADRA_CATACOMBS_TABLET_DOOR      = 10,
-    // Metatile (33, 17), west of the vine-covered pillar's place.
-    METATILE_BEHAVIOR_MADRA_CATACOMBS_VINE_PILLAR_PUSH = 11,
-    // The village's wall east of the golden door, metatile (36, 39), where Reveal shows the push
-    // button; the village's only metatile of this behavior.
+    METATILE_BEHAVIOR_MADRA_CATACOMBS_TABLET_DOOR = 10, // The red double door
+                                                        // before Moloch's
+                                                        // tablet, metatiles (9,
+                                                        // 22) and (10, 22).
+    METATILE_BEHAVIOR_MADRA_CATACOMBS_VINE_PILLAR_PUSH = 11, // Metatile (33,
+                                                             // 17), west of the
+                                                             // vine-covered
+                                                             // pillar's place.
+    // The village's wall east of the golden door, metatile (36, 39), where
+    // Reveal shows the push button; the village's only metatile of this
+    // behavior.
     METATILE_BEHAVIOR_MADRA_CATACOMBS_BUTTON_WALL      = 10
 } MADRA_CATACOMBS_METATILE_BEHAVIOR;
 
 // The braziers that flare up down each side of the hall before Moloch's tablet.
 #define FLARES_PER_SIDE 5
 
-// The tablet hall's actors: the two halves of the red double door, the brazier flames that flare up
-// down each side as it opens, numbered from the tablet down to the door, and a marker that stands
-// on each flame once they burn. A marker wears SPRITE_EXCLAMATION_BUBBLE's animation 0, its blank
-// picture, so nothing of it is seen: the lit hall looks the same with the ten markers hidden.
+// The tablet hall's actors: the two halves of the red double door, the brazier
+// flames that flare up down each side as it opens, numbered from the tablet
+// down to the door, and a marker that stands on each flame once they burn. A
+// marker wears SPRITE_EXCLAMATION_BUBBLE's animation 0, its blank picture, so
+// nothing of it is seen: the lit hall looks the same with the ten markers
+// hidden.
 typedef enum MADRA_CATACOMBS_TABLET_ROOM_ACTOR_ID
 {
     ACTOR_LEFT_DOOR = ACTOR_FIRST_PLACED,
@@ -142,8 +166,8 @@ typedef enum MADRA_CATACOMBS_TABLET_ROOM_ACTOR_ID
     ACTOR_FIRST_FLAME_MARKER = ACTOR_FIRST_EAST_FLARE + FLARES_PER_SIDE
 } MADRA_CATACOMBS_TABLET_ROOM_ACTOR_ID;
 
-// The bookshelf on the broken building's upper floor, and the chest on top of it that Tremor shakes
-// off; the room below places the fallen chest.
+// The bookshelf on the broken building's upper floor, and the chest on top of
+// it that Tremor shakes off; the room below places the fallen chest.
 typedef enum MADRA_CATACOMBS_BOOKSHELF_ACTOR_ID
 {
     ACTOR_BOOKSHELF   = ACTOR_FIRST_PLACED,
@@ -181,14 +205,14 @@ extern Sint16         MadraCatacombsVinePillar[];
 extern Sint32         LeaderWalkThroughDoorScript[];
 void                  scMadraCatacombsRockChestWithBookshelf(void);
 
-// Arriving in the village from the Champa tunnel's west end once that way is blocked off: Felix
-// vanishes and the screen fades back to the tunnel.
+// Arriving in the village from the Champa tunnel's west end once that way is
+// blocked off: Felix vanishes and the screen fades back to the tunnel.
 void                  scMadraCatacombsLeaveBlockedVillage(void);
 
 #include "shared/field_rope_place.c"
 
-// Raises each listed actor's metatiles: the shape grid and the metatile flags under it, then lifts
-// the leader if the new terrain is above the leader.
+// Raises each listed actor's metatiles: the shape grid and the metatile flags
+// under it, then lifts the leader if the new terrain is above the leader.
 #include "shared/pillar_raise.c"
 #include "shared/pillar_lower_held_metatiles.c"
 #include "shared/held_actor_raise_metatile.c"
@@ -250,8 +274,9 @@ const CUE *scGetCues(void)
     return MadraCatacombsCues;
 }
 
-// Examining the red double door at the foot of the hall before Moloch's tablet (metatiles (9, 22)
-// and (10, 22)) before the Ruin Key has opened it: "The door won't budge. ...Must be locked."
+// Examining the red double door at the foot of the hall before Moloch's tablet
+// (metatiles (9, 22) and (10, 22)) before the Ruin Key has opened it: "The door
+// won't budge. ...Must be locked."
 void scMadraCatacombsTryLockedDoor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -266,10 +291,10 @@ void scMadraCatacombsTryLockedDoor(void)
 
 #include "shared/actor_drop_and_wait.c"
 
-// Felix Moves the pillar on the village's northern ledge one metatile east, off the edge (onto
-// metatile (40, 13)): it drops into the pit there and fills it, its top level with the ledge, so
-// the party can walk across. It stays there for good. A push that leaves it anywhere else does
-// nothing.
+// Felix Moves the pillar on the village's northern ledge one metatile east, off
+// the edge (onto metatile (40, 13)): it drops into the pit there and fills it,
+// its top level with the ledge, so the party can walk across. It stays there
+// for good. A push that leaves it anywhere else does nothing.
 void scMadraCatacombsDropPillarIntoHole(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_HOLE_PILLAR);
@@ -290,27 +315,30 @@ void scMadraCatacombsDropPillarIntoHole(void)
     }
 }
 
-// Nothing visible happens as Move takes hold of the plain stone pillar east of the village's
-// middle; the game frees the ground it stood on, so that it can slide.
+// Nothing visible happens as Move takes hold of the plain stone pillar east of
+// the village's middle; the game frees the ground it stood on, so that it can
+// slide.
 void scMadraCatacombsStartMovingPushedPillar(void)
 {
     fdActorLiftTargetBlock(MadraCatacombsPushedPillar);
 }
 
-// Felix Moves the plain stone pillar east of the village's middle; once it is one metatile east, on
-// metatile (44, 26), it stays there on later visits, a stepping stone to jump across from the upper
-// level.
+// Felix Moves the plain stone pillar east of the village's middle; once it is
+// one metatile east, on metatile (44, 26), it stays there on later visits, a
+// stepping stone to jump across from the upper level.
 void scMadraCatacombsFinishMovingPushedPillar(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_PUSHED_PILLAR);
 
     fdActorPlaceMovedBlock();
-    if (FIELD_METATILE(actor->x.fixed) == 44 && FIELD_METATILE(actor->z.fixed) == 26)
+    if (FIELD_METATILE(actor->x.fixed) == 44
+        && FIELD_METATILE(actor->z.fixed) == 26)
         fdScriptSetFlag(FLAG_MADRA_CATACOMBS_PILLAR_PLACED);
 }
 
-// Felix casts Frost on the puddle just east of the broken building's south doorway: it freezes into
-// a pillar of ice Felix can jump onto, until the party leaves the catacombs.
+// Felix casts Frost on the puddle just east of the broken building's south
+// doorway: it freezes into a pillar of ice Felix can jump onto, until the party
+// leaves the catacombs.
 void scMadraCatacombsFreezePuddle(void)
 {
     fdFlagBlockApplyFlags(MadraCatacombsPuddles);
@@ -318,10 +346,11 @@ void scMadraCatacombsFreezePuddle(void)
 
 void scMadraCatacombsLightFlames(void);
 
-// Felix uses the Ruin Key at the red double door down the stairs (metatiles (9, 22) and (10, 22)):
-// the two halves rumble apart, the camera climbs the hall beyond to Moloch's tablet, and the
-// braziers down both sides flare up in pairs from the door upwards, the two great pairs by the
-// tablet last. The key is used up.
+// Felix uses the Ruin Key at the red double door down the stairs (metatiles (9,
+// 22) and (10, 22)): the two halves rumble apart, the camera climbs the hall
+// beyond to Moloch's tablet, and the braziers down both sides flare up in pairs
+// from the door upwards, the two great pairs by the tablet last. The key is
+// used up.
 void scMadraCatacombsUnlockWithRuinKey(void)
 {
     ACTOR *left  = fdActorGetById(ACTOR_LEFT_DOOR);
@@ -365,8 +394,10 @@ void scMadraCatacombsUnlockWithRuinKey(void)
     fdActorSetPos(ACTOR_FIRST_EAST_FLARE + 1, 184, 162);
     fdActorSetPos(ACTOR_FIRST_WEST_FLARE, 136, 138);
     fdActorSetPos(ACTOR_FIRST_EAST_FLARE, 184, 138);
-    fdActorSetScript(ACTOR_FIRST_WEST_FLARE + 1, MadraCatacombsGreatFlameFlaresUp);
-    fdActorSetScript(ACTOR_FIRST_EAST_FLARE + 1, MadraCatacombsGreatFlameFlaresUp);
+    fdActorSetScript(ACTOR_FIRST_WEST_FLARE + 1,
+                     MadraCatacombsGreatFlameFlaresUp);
+    fdActorSetScript(ACTOR_FIRST_EAST_FLARE + 1,
+                     MadraCatacombsGreatFlameFlaresUp);
     fdActorSetScript(ACTOR_FIRST_WEST_FLARE, MadraCatacombsGreatFlameFlaresUp);
     fdActorSetScript(ACTOR_FIRST_EAST_FLARE, MadraCatacombsGreatFlameFlaresUp);
     fdScriptWait(80);
@@ -376,15 +407,17 @@ void scMadraCatacombsUnlockWithRuinKey(void)
     fdScriptEnd();
 }
 
-// The vine-covered pillar becomes ground to stand on where Move left it; on metatile (35, 17) it
-// stays there on later visits.
+// The vine-covered pillar becomes ground to stand on where Move left it; on
+// metatile (35, 17) it stays there on later visits.
 void scMadraCatacombsSettleVinePillar(ACTOR *actor);
-// Coming up into the far end of the Champa tunnel's upper path (metatile (51, 13)) once that way is
-// blocked off: Felix vanishes and the screen fades back the way he came.
+// Coming up into the far end of the Champa tunnel's upper path (metatile (51,
+// 13)) once that way is blocked off: Felix vanishes and the screen fades back
+// the way he came.
 void scMadraCatacombsLeaveBlockedTunnel(void);
 
-// Casting Reveal in the village shows a push button in the wall just east of the golden door on the
-// south side (metatile (36, 38)), pressed in once the door has opened.
+// Casting Reveal in the village shows a push button in the wall just east of
+// the golden door on the south side (metatile (36, 38)), pressed in once the
+// door has opened.
 void scMadraCatacombsRevealButton(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_CATACOMBS_VILLAGE_DOOR_OPEN) != 0)
@@ -401,10 +434,11 @@ void scMadraCatacombsHideButton(void)
     fdScriptClearFlag(FLAG_MADRA_CATACOMBS_BUTTON_REVEALED);
 }
 
-// Examining the wall just east of the golden door on the village's south side (metatile (36, 39))
-// reads "Look upon me with eyes of truth... Then the door will open..." While Reveal shows the push
-// button there, Felix presses it instead: it rattles in, and the golden door slides open with a
-// thump and stays open.
+// Examining the wall just east of the golden door on the village's south side
+// (metatile (36, 39)) reads "Look upon me with eyes of truth... Then the door
+// will open..." While Reveal shows the push button there, Felix presses it
+// instead: it rattles in, and the golden door slides open with a thump and
+// stays open.
 void scMadraCatacombsHearEyesOfTruth(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_CATACOMBS_BUTTON_REVEALED) != 0
@@ -416,9 +450,10 @@ void scMadraCatacombsHearEyesOfTruth(void)
         fdMapGridCopyMetatilesTo(72, 63, 36, 38, 1, 2);
         fdScriptWait(40);
         fdScriptPlaySound(SE_THUMP);
-        // The golden door slides open in three pictures, drawn on map layer 1, whose cell (97, 39)
-        // stands over the map's (33, 39); then its cells take those of (33, 37), two rows north, so
-        // the party can walk through.
+        // The golden door slides open in three pictures, drawn on map layer 1,
+        // whose cell (97, 39) stands over the map's (33, 39); then its cells
+        // take those of (33, 37), two rows north, so the party can walk
+        // through.
         fdMapGridCopyMetatilesTo(71, 66, 97, 39, 2, 2);
         sySynch(2);
         fdMapGridCopyMetatilesTo(73, 66, 97, 39, 2, 2);
@@ -439,10 +474,11 @@ void scMadraCatacombsHearEyesOfTruth(void)
     }
 }
 
-// Felix casts Tremor on the bookshelf in the bedroom behind the west door of the small hall on the
-// broken building's upper floor: it rocks, and the red chest on top creeps west each time it rights
-// itself. Once the chest is far enough over the edge it falls with a puff of dust, through the
-// floor to the room below, where it waits with the Ruin Key.
+// Felix casts Tremor on the bookshelf in the bedroom behind the west door of
+// the small hall on the broken building's upper floor: it rocks, and the red
+// chest on top creeps west each time it rights itself. Once the chest is far
+// enough over the edge it falls with a puff of dust, through the floor to the
+// room below, where it waits with the Ruin Key.
 void scMadraCatacombsShakeBookshelf(void)
 {
     ACTOR *actor;
@@ -469,27 +505,30 @@ void scMadraCatacombsShakeBookshelf(void)
 void scMadraCatacombsSettleVinePillar(ACTOR *actor)
 {
     scHeldActorRaiseMetatile();
-    if (FIELD_METATILE(actor->x.fixed) == 35 && FIELD_METATILE(actor->z.fixed) == 17)
+    if (FIELD_METATILE(actor->x.fixed) == 35
+        && FIELD_METATILE(actor->z.fixed) == 17)
         fdScriptSetFlag(FLAG_MADRA_CATACOMBS_VINE_PILLAR_PLACED);
 }
 
-// Walking east into the vine-covered pillar from metatile (33, 17) while Move holds it pushes it a
-// metatile on.
+// Walking east into the vine-covered pillar from metatile (33, 17) while Move
+// holds it pushes it a metatile on.
 void scMadraCatacombsPushVinePillar(void)
 {
     ACTOR *actor;
 
     if (fdLeaderCanPushObjectAhead() != 0)
     {
-        actor = fdActorGetById(fdFindNearbyTalkTarget(MainRoutineStateWork.leaderActorId));
+        actor = fdActorGetById(
+            fdFindNearbyTalkTarget(MainRoutineStateWork.leaderActorId));
         scPillarLowerHeldMetatiles(MadraCatacombsVinePillar);
         fdLeaderPushObjectAhead();
         scMadraCatacombsSettleVinePillar(actor);
     }
 }
 
-// Nothing visible happens as Move takes hold of the vine-covered pillar north of the village's
-// middle; the game lowers the ground it made, so that it can slide.
+// Nothing visible happens as Move takes hold of the vine-covered pillar north
+// of the village's middle; the game lowers the ground it made, so that it can
+// slide.
 void scMadraCatacombsStartMovingVinePillar(void)
 {
     scPillarLowerHeldMetatiles(MadraCatacombsVinePillar);
@@ -498,9 +537,10 @@ void scMadraCatacombsStartMovingVinePillar(void)
 void scMadraCatacombsOpenDoorAndEnter(
     Sint32 srcX, Sint32 srcZ, Sint32 x, Sint32 z, Sint32 width, Sint32 height);
 
-// Felix Moves the vine-covered pillar north of the village's middle; where it comes to rest becomes
-// ground to stand on, so he can climb its vines to the upper level, and one metatile east, on
-// metatile (35, 17), it stays on later visits.
+// Felix Moves the vine-covered pillar north of the village's middle; where it
+// comes to rest becomes ground to stand on, so he can climb its vines to the
+// upper level, and one metatile east, on metatile (35, 17), it stays on later
+// visits.
 void scMadraCatacombsFinishMovingVinePillar(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -509,8 +549,8 @@ void scMadraCatacombsFinishMovingVinePillar(void)
         scMadraCatacombsSettleVinePillar(state->movedBlock);
 }
 
-// The braziers down the hall before Moloch's tablet burn: each flame stands in its place, a marker
-// stands on each, and the doorway can be walked through.
+// The braziers down the hall before Moloch's tablet burn: each flame stands in
+// its place, a marker stands on each, and the doorway can be walked through.
 void scMadraCatacombsLightFlames(void)
 {
     Uint32 i;
@@ -538,8 +578,9 @@ void scMadraCatacombsLightFlames(void)
     sySynch(1);
 }
 
-// The red chest on the bookshelf tilts as the bookshelf rocks, and each time the bookshelf comes
-// upright again the chest hops two pixels west with a scrape.
+// The red chest on the bookshelf tilts as the bookshelf rocks, and each time
+// the bookshelf comes upright again the chest hops two pixels west with a
+// scrape.
 void scMadraCatacombsRockChestWithBookshelf(void)
 {
     ACTOR *bookshelf = fdActorGetById(ACTOR_BOOKSHELF);
@@ -558,12 +599,13 @@ void scMadraCatacombsRockChestWithBookshelf(void)
         fdScriptSetFlag(FLAG_BOOKSHELF_LEANING);
 }
 
-// Felix walks north into one of the dark doorways of the village's broken building, or the opening
-// on its east side: he steps to its middle, walks in growing smaller, and the screen closes to the
-// room beyond. The doorway at metatile (17, 20) leads to the small hall of the upper floor, the one
-// at (18, 22) is the main entrance into the ground floor's hall, the one at (21, 17) opens into the
-// east room with the stairs down to the red double door, and the opening at (54, 18) leads into the
-// Champa tunnel.
+// Felix walks north into one of the dark doorways of the village's broken
+// building, or the opening on its east side: he steps to its middle, walks in
+// growing smaller, and the screen closes to the room beyond. The doorway at
+// metatile (17, 20) leads to the small hall of the upper floor, the one at (18,
+// 22) is the main entrance into the ground floor's hall, the one at (21, 17)
+// opens into the east room with the stairs down to the red double door, and the
+// opening at (54, 18) leads into the Champa tunnel.
 void scMadraCatacombsEnterDoor(void)
 {
     FIELD_STATE        *state = RamHeapSlots->fieldState;
@@ -579,7 +621,8 @@ void scMadraCatacombsEnterDoor(void)
     fdActorSetSpeed(party->leaderActorId, 0.5);
     pixelX = FIXEDtoINT(actor->x.fixed);
     fdActorSetMoveTarget(actor,
-                         toFIXED(8 - pixelX % MAPGRID_METATILE_PIXELS) + actor->x.fixed,
+                         toFIXED(8 - pixelX % MAPGRID_METATILE_PIXELS)
+                             + actor->x.fixed,
                          actor->y.fixed,
                          actor->z.fixed);
     scFieldActorWaitForMove(actor);
@@ -592,9 +635,9 @@ void scMadraCatacombsEnterDoor(void)
     syImportScriptSetExitRequest(state->stepCue);
 }
 
-// A door opens, its open picture copied over it from (srcX, srcZ), and Felix walks through: a stone
-// door two metatiles wide slides with a thump, a door one metatile wide opens as he steps to its
-// middle.
+// A door opens, its open picture copied over it from (srcX, srcZ), and Felix
+// walks through: a stone door two metatiles wide slides with a thump, a door
+// one metatile wide opens as he steps to its middle.
 void scMadraCatacombsOpenDoorAndEnter(
     Sint32 srcX, Sint32 srcZ, Sint32 x, Sint32 z, Sint32 width, Sint32 height)
 {
@@ -616,13 +659,15 @@ void scMadraCatacombsOpenDoorAndEnter(
         actor  = fdActorGetById(MainRoutineStateWork.leaderActorId);
         pixelX = FIXEDtoINT(actor->x.fixed);
         fdActorSetMoveTarget(actor,
-                             toFIXED(8 - pixelX % MAPGRID_METATILE_PIXELS) + actor->x.fixed,
+                             toFIXED(8 - pixelX % MAPGRID_METATILE_PIXELS)
+                                 + actor->x.fixed,
                              actor->y.fixed,
                              actor->z.fixed);
         scFieldActorWaitForMove(actor);
         actor->facing = FACING_NORTH;
     }
-    fdActorSetScript(MainRoutineStateWork.leaderActorId, LeaderWalkThroughDoorScript);
+    fdActorSetScript(MainRoutineStateWork.leaderActorId,
+                     LeaderWalkThroughDoorScript);
     sySynch(12);
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
@@ -630,57 +675,65 @@ void scMadraCatacombsOpenDoorAndEnter(
     syImportScriptSetExitRequest(state->stepCue);
 }
 
-// Felix walks north up the purple carpet of the broken building's main hall into the golden stone
-// door at its end (metatiles (14, 33) and (15, 33)): it slides open and he goes through to the room
-// beyond, where the chest from the bookshelf falls.
+// Felix walks north up the purple carpet of the broken building's main hall
+// into the golden stone door at its end (metatiles (14, 33) and (15, 33)): it
+// slides open and he goes through to the room beyond, where the chest from the
+// bookshelf falls.
 void scMadraCatacombsOpenStoneDoor(void)
 {
     scMadraCatacombsOpenDoorAndEnter(78, 29, 78, 31, 2, 2);
 }
 
-// Felix walks into the west door of the small hall on the broken building's upper floor (metatile
-// (45, 5)): it opens and he goes through to the bedroom with the bookshelf.
+// Felix walks into the west door of the small hall on the broken building's
+// upper floor (metatile (45, 5)): it opens and he goes through to the bedroom
+// with the bookshelf.
 void scMadraCatacombsOpenBookshelfRoomWestDoor(void)
 {
     scMadraCatacombsOpenDoorAndEnter(109, 1, 109, 3, 1, 2);
 }
 
-// Felix walks into the east door of the small hall on the broken building's upper floor (metatile
-// (54, 5)): it opens and he goes through to the bedroom with the broken floor.
+// Felix walks into the east door of the small hall on the broken building's
+// upper floor (metatile (54, 5)): it opens and he goes through to the bedroom
+// with the broken floor.
 void scMadraCatacombsOpenBookshelfRoomEastDoor(void)
 {
     scMadraCatacombsOpenDoorAndEnter(118, 1, 118, 3, 1, 2);
 }
 
-// Felix walks into the door in the north-west corner of the small room over the drop (metatile (28,
-// 33)): it opens and he goes through to the narrow passage with a red chest.
+// Felix walks into the door in the north-west corner of the small room over the
+// drop (metatile (28, 33)): it opens and he goes through to the narrow passage
+// with a red chest.
 void scMadraCatacombsOpenTabletRoomDoor(void)
 {
     scMadraCatacombsOpenDoorAndEnter(92, 29, 92, 31, 1, 2);
 }
 
-// Arriving by a way that is blocked off once Briggs is caught, Felix vanishes and the screen fades
-// out to `exit`.
-#define DEFINE_LEAVE_BLOCKED_WAY(name, exit)                                                       \
-    void name(void)                                                                                \
-    {                                                                                              \
-        fdScriptStart();                                                                           \
-        fdScriptEndLastingPsynergy(0);                                                             \
-        fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);                                  \
-        fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), 0);              \
-        fdActorSetSpriteColor(fdActorGetById(MainRoutineStateWork.leaderActorId),                  \
-                              SPRITE_COLOR_HIDDEN);                                                \
-        sySynch(1);                                                                                \
-        fdScriptStartScreenTransition();                                                           \
-        fdScriptWaitTransitionTicks();                                                             \
-        fdScriptWait(40);                                                                          \
-        syImportScriptSetExitRequest(exit);                                                        \
+// Arriving by a way that is blocked off once Briggs is caught, Felix vanishes
+// and the screen fades out to `exit`.
+#define DEFINE_LEAVE_BLOCKED_WAY(name, exit)                                   \
+    void name(void)                                                            \
+    {                                                                          \
+        fdScriptStart();                                                       \
+        fdScriptEndLastingPsynergy(0);                                         \
+        fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);              \
+        fdActorSetSpriteFlags(                                                 \
+            fdActorGetById(MainRoutineStateWork.leaderActorId), 0);            \
+        fdActorSetSpriteColor(                                                 \
+            fdActorGetById(MainRoutineStateWork.leaderActorId),                \
+            SPRITE_COLOR_HIDDEN);                                              \
+        sySynch(1);                                                            \
+        fdScriptStartScreenTransition();                                       \
+        fdScriptWaitTransitionTicks();                                         \
+        fdScriptWait(40);                                                      \
+        syImportScriptSetExitRequest(exit);                                    \
     }
 
-DEFINE_LEAVE_BLOCKED_WAY(scMadraCatacombsLeaveBlockedVillage,
-                         MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST)
+DEFINE_LEAVE_BLOCKED_WAY(
+    scMadraCatacombsLeaveBlockedVillage,
+    MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST)
 
-DEFINE_LEAVE_BLOCKED_WAY(scMadraCatacombsLeaveBlockedTunnel, CHAMPA_TUNNEL_UPPER_PATH_END)
+DEFINE_LEAVE_BLOCKED_WAY(scMadraCatacombsLeaveBlockedTunnel,
+                         CHAMPA_TUNNEL_UPPER_PATH_END)
 
 Sint32 scInit(void)
 {
@@ -704,15 +757,18 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Sets up the deserted village: its rope, the pillars Move has placed, the frozen puddle, the
-// opened golden door and, once Briggs is caught, the Champa tunnel's way in blocked off.
+// Sets up the deserted village: its rope, the pillars Move has placed, the
+// frozen puddle, the opened golden door and, once Briggs is caught, the Champa
+// tunnel's way in blocked off.
 void scMadraCatacombsSetUpVillage(void)
 {
     fdScriptClearFlag(FLAG_MADRA_CATACOMBS_BUTTON_REVEALED);
     fdActorSetSpritePriority(ACTOR_VILLAGE_CHEST, 3);
     fdRopeInit();
-    scFieldRopePlace(
-        1, FLAG_VILLAGE_ROPE_TIED, ACTOR_VILLAGE_ROPE_LOW_POST, ACTOR_VILLAGE_ROPE_HIGH_POST);
+    scFieldRopePlace(1,
+                     FLAG_VILLAGE_ROPE_TIED,
+                     ACTOR_VILLAGE_ROPE_LOW_POST,
+                     ACTOR_VILLAGE_ROPE_HIGH_POST);
     fdActorDisableById(ACTOR_HOLE_PILLAR);
     if (fdScriptGetFlag(FLAG_MADRA_CATACOMBS_HOLE_FILLED) != 0)
     {
@@ -725,7 +781,8 @@ void scMadraCatacombsSetUpVillage(void)
     fdActorPlaceBlocks(MadraCatacombsPushedPillar);
     if (fdScriptGetFlag(FLAG_MADRA_CATACOMBS_VINE_PILLAR_PLACED) != 0)
         fdActorSetPos(ACTOR_VINE_PILLAR, 568, 280);
-    fdActorGetById(ACTOR_VINE_PILLAR)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGetById(ACTOR_VINE_PILLAR)->priorityFlags &=
+        ~ACTOR_PRIORITY_AUTOMATIC;
     scPillarRaise(MadraCatacombsVinePillar);
     fdFlagBlockPlaceAll(MadraCatacombsPuddles);
     if (fdScriptGetFlag(FLAG_MADRA_CATACOMBS_VILLAGE_DOOR_OPEN) != 0)
@@ -746,13 +803,15 @@ void scMadraCatacombsSetUpVillage(void)
     }
 }
 
-// Sets up the Champa tunnel: its rope and, once Briggs is caught, the way on to the village blocked
-// off and the man who marvels at the cave gone.
+// Sets up the Champa tunnel: its rope and, once Briggs is caught, the way on to
+// the village blocked off and the man who marvels at the cave gone.
 void scMadraCatacombsSetUpChampaTunnel(void)
 {
     fdRopeInit();
-    scFieldRopePlace(
-        0, FLAG_TUNNEL_ROPE_TIED, ACTOR_TUNNEL_ROPE_EAST_POST, ACTOR_TUNNEL_ROPE_WEST_POST);
+    scFieldRopePlace(0,
+                     FLAG_TUNNEL_ROPE_TIED,
+                     ACTOR_TUNNEL_ROPE_EAST_POST,
+                     ACTOR_TUNNEL_ROPE_WEST_POST);
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) != 0)
     {
         fdActorSetPos(ACTOR_MAN_ON_THE_CHAMPAS_CAVE, 0, 0);
@@ -766,16 +825,16 @@ void scMadraCatacombsSetUpChampaTunnel(void)
     }
 }
 
-// Sets up the broken building's ground floor, below the bookshelf: the chest with the Ruin Key is
-// there only once Tremor has shaken it down.
+// Sets up the broken building's ground floor, below the bookshelf: the chest
+// with the Ruin Key is there only once Tremor has shaken it down.
 void scMadraCatacombsSetUpMainHall(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_CATACOMBS_CHEST_FELL) == 0)
         fdActorSetPos(ACTOR_FALLEN_CHEST, 0, 0);
 }
 
-// Sets up the broken building's upper floor: the red chest stands on top of the bookshelf until
-// Tremor has shaken it down.
+// Sets up the broken building's upper floor: the red chest stands on top of the
+// bookshelf until Tremor has shaken it down.
 void scMadraCatacombsSetUpBookshelfRoom(void)
 {
     ACTOR *actor;
@@ -786,19 +845,19 @@ void scMadraCatacombsSetUpBookshelfRoom(void)
     }
     else
     {
-        actor                                   = fdActorGetById(ACTOR_SHELF_CHEST);
-        actor->collisionFlags                   = ACTOR_NOT_TARGETED;
-        actor->motionFlags                      = ACTOR_FALLS;
-        actor->y.fixed                          = toFIXED(32);
-        actor->groundHeight                     = toFIXED(32);
-        actor->update                           = scMadraCatacombsRockChestWithBookshelf;
+        actor                 = fdActorGetById(ACTOR_SHELF_CHEST);
+        actor->collisionFlags = ACTOR_NOT_TARGETED;
+        actor->motionFlags    = ACTOR_FALLS;
+        actor->y.fixed        = toFIXED(32);
+        actor->groundHeight   = toFIXED(32);
+        actor->update         = scMadraCatacombsRockChestWithBookshelf;
         fdActorGetById(ACTOR_BOOKSHELF)->scaleY = toFIXED(4) / 5;
     }
 }
 
-// Sets up the hall before Moloch's tablet: the red double door's two halves stand closed; once the
-// Ruin Key has opened it they stand 12 pixels apart (already so when the party comes back from a
-// battle) and the braziers burn.
+// Sets up the hall before Moloch's tablet: the red double door's two halves
+// stand closed; once the Ruin Key has opened it they stand 12 pixels apart
+// (already so when the party comes back from a battle) and the braziers burn.
 void scMadraCatacombsSetUpTabletRoom(void)
 {
     ACTOR *left        = fdActorGetById(ACTOR_LEFT_DOOR);
@@ -1194,23 +1253,33 @@ CUE MadraCatacombsChampaTunnelCues[] = {
     {CUE_EXIT,
      MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_VILLAGE_WEST, CONDITION_ALWAYS,
      MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_VILLAGE_WEST},
-    {CUE_EXIT, CHAMPA_TUNNEL_PASSAGE_SOUTH_END, CONDITION_ALWAYS, CHAMPA_TUNNEL_PASSAGE_SOUTH_END},
+    {CUE_EXIT,
+     CHAMPA_TUNNEL_PASSAGE_SOUTH_END, CONDITION_ALWAYS,
+     CHAMPA_TUNNEL_PASSAGE_SOUTH_END},
     {CUE_EXIT,
      CHAMPA_TUNNEL_CHAMBER_NORTH_MOUTH, CONDITION_ALWAYS,
      CHAMPA_TUNNEL_CHAMBER_NORTH_MOUTH},
     {CUE_EXIT,
      MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_SOUTH, CONDITION_ALWAYS,
      MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_SOUTH},
-    {CUE_EXIT, CHAMPA_TUNNEL_CHAMBER_SOUTH_END, CONDITION_ALWAYS, CHAMPA_TUNNEL_CHAMBER_SOUTH_END},
+    {CUE_EXIT,
+     CHAMPA_TUNNEL_CHAMBER_SOUTH_END, CONDITION_ALWAYS,
+     CHAMPA_TUNNEL_CHAMBER_SOUTH_END},
     {CUE_EXIT,
      MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_VILLAGE_EAST, CONDITION_ALWAYS,
      MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_VILLAGE_EAST},
     {CUE_EXIT,
      MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_NORTH, CONDITION_ALWAYS,
      MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_NORTH},
-    {CUE_EXIT, CHAMPA_TUNNEL_UPPER_PATH_END, CONDITION_ALWAYS, CHAMPA_TUNNEL_UPPER_PATH_END},
-    {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_TUNNEL_ROPE_EAST_POST, FLAG_TUNNEL_ROPE_TIED, 0},
-    {CUE_TALK, ACTOR_MAN_ON_THE_CHAMPAS_CAVE, CONDITION_ALWAYS, MSGNO(MsgFieldCaveFoundByChampa)},
+    {CUE_EXIT,
+     CHAMPA_TUNNEL_UPPER_PATH_END, CONDITION_ALWAYS,
+     CHAMPA_TUNNEL_UPPER_PATH_END},
+    {PSYNERGY_ON_ACTOR(ABILITY_LASH),
+     ACTOR_TUNNEL_ROPE_EAST_POST, FLAG_TUNNEL_ROPE_TIED,
+     0},
+    {CUE_TALK,
+     ACTOR_MAN_ON_THE_CHAMPAS_CAVE, CONDITION_ALWAYS,
+     MSGNO(MsgFieldCaveFoundByChampa)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_MAN_ON_THE_CHAMPAS_CAVE, CONDITION_ALWAYS,
      MSGNO(MsgFieldWhoDugCave)},
@@ -1222,8 +1291,12 @@ CUE MadraCatacombsMainHallCues[] = {
     {CUE_EXIT,
      MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_NORTHWEST, CONDITION_ALWAYS,
      MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_NORTHWEST},
-    {CUE_EXIT, MAIN_HALL_STOREROOM_SOUTH_END, CONDITION_ALWAYS, MAIN_HALL_STOREROOM_SOUTH_END},
-    {CUE_EXIT, MAIN_HALL_CHAIR_ROOM_SOUTH_END, CONDITION_ALWAYS, MAIN_HALL_CHAIR_ROOM_SOUTH_END},
+    {CUE_EXIT,
+     MAIN_HALL_STOREROOM_SOUTH_END, CONDITION_ALWAYS,
+     MAIN_HALL_STOREROOM_SOUTH_END},
+    {CUE_EXIT,
+     MAIN_HALL_CHAIR_ROOM_SOUTH_END, CONDITION_ALWAYS,
+     MAIN_HALL_CHAIR_ROOM_SOUTH_END},
     {CUE_EXIT,
      MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_EAST, CONDITION_ALWAYS,
      MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_EAST},
@@ -1236,15 +1309,21 @@ CUE MadraCatacombsMainHallCues[] = {
     {CUE_EXIT,
      MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_VILLAGE_NORTH, CONDITION_ALWAYS,
      MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_VILLAGE_NORTH},
-    {CUE_EXIT, MAIN_HALL_PIT_ROOM_SOUTH_END, CONDITION_ALWAYS, MAIN_HALL_PIT_ROOM_SOUTH_END},
+    {CUE_EXIT,
+     MAIN_HALL_PIT_ROOM_SOUTH_END, CONDITION_ALWAYS,
+     MAIN_HALL_PIT_ROOM_SOUTH_END},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      MAIN_HALL_STONE_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraCatacombsOpenStoneDoor)},
     {CUE_EXIT,
      MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_SOUTH, CONDITION_ALWAYS,
      MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_SOUTH},
-    {CUE_EXIT, MAIN_HALL_WEST_DOORWAY, CONDITION_ALWAYS, MAIN_HALL_WEST_DOORWAY},
-    {CUE_EXIT, MAIN_HALL_EAST_DOORWAY, CONDITION_ALWAYS, MAIN_HALL_EAST_DOORWAY},
+    {CUE_EXIT,
+     MAIN_HALL_WEST_DOORWAY, CONDITION_ALWAYS,
+     MAIN_HALL_WEST_DOORWAY},
+    {CUE_EXIT,
+     MAIN_HALL_EAST_DOORWAY, CONDITION_ALWAYS,
+     MAIN_HALL_EAST_DOORWAY},
     {CUE_EXIT,
      MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_VILLAGE_SOUTH, CONDITION_ALWAYS,
      MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_VILLAGE_SOUTH},
@@ -1288,7 +1367,9 @@ CUE MadraCatacombsTabletCues[] = {
     {CUE_EXIT,
      MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_MAIN_HALL_WEST, CONDITION_ALWAYS,
      MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_MAIN_HALL_WEST},
-    {CUE_EXIT, TABLET_CHEST_ROOM_SOUTH_END, CONDITION_ALWAYS, TABLET_CHEST_ROOM_SOUTH_END},
+    {CUE_EXIT,
+     TABLET_CHEST_ROOM_SOUTH_END, CONDITION_ALWAYS,
+     TABLET_CHEST_ROOM_SOUTH_END},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      TABLET_ROOM_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraCatacombsOpenTabletRoomDoor)},

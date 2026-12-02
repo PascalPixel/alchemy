@@ -1,8 +1,9 @@
 // catalog.c
 //
-// Read and validate editable PO catalogues. The empty PO entry supplies archive metadata. Other
-// entries own their name, numeric key, text, and encoded symbols. Keys must cover one contiguous
-// range; the input order remains available for generated declarations.
+// Read and validate editable PO catalogues. The empty PO entry supplies archive
+// metadata. Other entries own their name, numeric key, text, and encoded
+// symbols. Keys must cover one contiguous range; the input order remains
+// available for generated declarations.
 #include "text.h"
 #include <ctype.h>
 
@@ -35,8 +36,8 @@ static char *unquote(const char *text)
     return (char *)out.data;
 }
 
-// The unnamed empty-id entry is PO metadata. Ordinary entries transfer their strings to the
-// catalogue and are reset before parsing the next entry.
+// The unnamed empty-id entry is PO metadata. Ordinary entries transfer their
+// strings to the catalogue and are reset before parsing the next entry.
 static void finish(Catalog *catalog, Message *message, bool *format)
 {
     if (!message->id)
@@ -81,21 +82,23 @@ static void finish(Catalog *catalog, Message *message, bool *format)
     }
     else
     {
-        catalog->messages = resize(catalog->messages, catalog->count + 1, sizeof(Message));
+        catalog->messages =
+            resize(catalog->messages, catalog->count + 1, sizeof(Message));
         catalog->messages[catalog->count++] = *message;
     }
     *message = (Message){0};
 }
 
-// Unique keys in the range 0..count-1 imply complete coverage. Message names are also unique,
-// except for the neutral unnamed-message context.
+// Unique keys in the range 0..count-1 imply complete coverage. Message names
+// are also unique, except for the neutral unnamed-message context.
 static void validateCatalog(const Catalog *catalog, bool format)
 {
     if (!format || !catalog->alphabet || !catalog->target || !catalog->count
         || catalog->count > 65536)
         fail("missing or invalid PO archive headers");
     Strings target = split(catalog->target, '-');
-    if (target.len != 2 || (strcmp(target.items[0], "tbs") && strcmp(target.items[0], "tla"))
+    if (target.len != 2
+        || (strcmp(target.items[0], "tbs") && strcmp(target.items[0], "tla"))
         || (strcmp(target.items[1], "ja") && strcmp(target.items[1], "en")
             && strcmp(target.items[1], "de") && strcmp(target.items[1], "es")
             && strcmp(target.items[1], "fr") && strcmp(target.items[1], "it")))
@@ -115,8 +118,10 @@ static void validateCatalog(const Catalog *catalog, bool format)
             fail("null message %s is not empty", m->id);
         if (!m->name || strcmp(m->name, "message"))
         {
-            if (!m->name || strncmp(m->name, "Msg", 3) || !isupper((unsigned char)m->name[3]))
-                fail("PO message %s needs a Msg name or message context", m->id);
+            if (!m->name || strncmp(m->name, "Msg", 3)
+                || !isupper((unsigned char)m->name[3]))
+                fail("PO message %s needs a Msg name or message context",
+                     m->id);
             for (const char *p = m->name + 3; *p; p++)
                 if (!isalnum((unsigned char)*p))
                     fail("invalid message name: %s", m->name);
@@ -129,8 +134,8 @@ static void validateCatalog(const Catalog *catalog, bool format)
     freeStrings(&names);
 }
 
-// Continuation lines extend the active field. A blank line closes an entry, including the implicit
-// blank line supplied at EOF.
+// Continuation lines extend the active field. A blank line closes an entry,
+// including the implicit blank line supplied at EOF.
 Catalog readCatalog(const char *path)
 {
     Catalog catalog = {0};
@@ -155,7 +160,8 @@ Catalog readCatalog(const char *path)
                 char *flag = trim(flags.items[j]);
                 if (!strcmp(flag, "alchemy-null"))
                     message.null = true;
-                else if (!strcmp(flag, "alchemy-end-wait") || !strcmp(flag, "alchemy-end-now"))
+                else if (!strcmp(flag, "alchemy-end-wait")
+                         || !strcmp(flag, "alchemy-end-now"))
                     fail("obsolete PO flag %s: use inline {end_wait} or "
                          "{end_now}",
                          flag);
@@ -186,7 +192,8 @@ Catalog readCatalog(const char *path)
         {
             if (!active || !*active)
                 fail("orphan PO continuation");
-            char *tail = unquote(line), *joined = formatString("%s%s", *active, tail);
+            char *tail   = unquote(line),
+                 *joined = formatString("%s%s", *active, tail);
             free(*active);
             free(tail);
             *active = joined;

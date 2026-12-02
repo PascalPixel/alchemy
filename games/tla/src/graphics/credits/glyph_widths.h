@@ -1,6 +1,6 @@
-// The staff credits font's advance widths in pixels, characters 0x20 to 0x7f, beside the font
-// (font.png). menu/credits.c includes it after its line tables, as The Broken Seal's credits.c
-// includes its own copy.
+// The staff credits font's advance widths in pixels, characters 0x20 to 0x7f,
+// beside the font (font.png). menu/credits.c includes it after its line tables,
+// as The Broken Seal's credits.c includes its own copy.
 #include "edition.h"
 
 // clang-format off

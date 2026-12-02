@@ -1,17 +1,20 @@
-// Script commands: waits, received items, questions and destinations. Part of script_commands.c.
+// Script commands: waits, received items, questions and destinations. Part of
+// script_commands.c.
 
 #include "script_commands_internal.h"
 
-// When a gift goes to another party member, `<leader> gave <item> to <member>.` follows `<leader>
-// got <item>.`; it is MsgGaveItemToMember, the next message, in every edition.
+// When a gift goes to another party member, `<leader> gave <item> to <member>.`
+// follows `<leader> got <item>.`; it is MsgGaveItemToMember, the next message,
+// in every edition.
 #define GIFT_RECEIVED_MESSAGE GERMAN_OR(MsgGaveItemToMember, (MsgGotItem + 1))
 
-// Japanese and English show it zooming open and waiting for the jingle; the German, Spanish, French
-// and Italian editions only zoom it open.
+// Japanese and English show it zooming open and waiting for the jingle; the
+// German, Spanish, French and Italian editions only zoom it open.
 #if GIFT_TO_MEMBER_MESSAGE_WAITS_FOR_BUTTON
 #    define GIFT_RECEIVED_MESSAGE_MODE FIELD_MESSAGE_ZOOM
 #else
-#    define GIFT_RECEIVED_MESSAGE_MODE (FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND)
+#    define GIFT_RECEIVED_MESSAGE_MODE                                         \
+        (FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND)
 #endif
 
 // Shows the message for an item the party has just received.
@@ -28,8 +31,8 @@ static inline void fdItemGiftShowGotItem(Sint32 item, Sint32 flags)
     mnFieldMessageShowStub(MsgGotItem, flags);
 }
 
-// Debug only: while debug mode is on, R makes every script wait (fdScriptWait) end at once and L
-// restores normal waits.
+// Debug only: while debug mode is on, R makes every script wait (fdScriptWait)
+// end at once and L restores normal waits.
 void fdScriptUpdateDebugSkip(void)
 {
     FIELD_STATE *state = FieldStateWork;
@@ -47,8 +50,8 @@ void fdScriptUpdateDebugSkip(void)
     }
 }
 
-// Waits the requested ticks through sySynch(), unless debug fast-forward (fdScriptUpdateDebugSkip)
-// is on: the wait scripts use.
+// Waits the requested ticks through sySynch(), unless debug fast-forward
+// (fdScriptUpdateDebugSkip) is on: the wait scripts use.
 void fdScriptWait(Sint32 ticks)
 {
     if (FieldStateWork->fastForward == 0 && ticks != 0)
@@ -57,9 +60,9 @@ void fdScriptWait(Sint32 ticks)
     }
 }
 
-// Stops the leader where it stands: no horizontal velocity, the normal walking speed (1.0) and
-// acceleration (0.5), no destination, and the standing pose, or the clinging pose while the leader
-// is on a climbable wall.
+// Stops the leader where it stands: no horizontal velocity, the normal walking
+// speed (1.0) and acceleration (0.5), no destination, and the standing pose, or
+// the clinging pose while the leader is on a climbable wall.
 void fdLeaderStopMoving(void)
 {
     ACTOR *actor;
@@ -79,8 +82,9 @@ void fdLeaderStopMoving(void)
     fdActorSelectAnimationStub(actor, ANIM_STAND);
 }
 
-// Begins a script: closes any area name window, stops the leader, resets the message and timing
-// state, and starts the debug fast-forward event with the leader as the message speaker.
+// Begins a script: closes any area name window, stops the leader, resets the
+// message and timing state, and starts the debug fast-forward event with the
+// leader as the message speaker.
 void fdScriptStart(void)
 {
     FIELD_STATE *state = FieldStateWork;
@@ -101,16 +105,17 @@ void fdScriptStart(void)
     state->unusedBeforeCamera[0] = -1;
     state->unusedBeforeCamera[1] = -1;
     sySetEvent(fdScriptUpdateDebugSkip, EVENT_PASS_TICK);
-    // XXX (no evidence): what flag 0x132 means; every script start in both games clears it, nothing
-    // in either game's source names it or reads it by its number, and no other code of tbs-en's
-    // build loads that number for a flag.
+    // XXX (no evidence): what flag 0x132 means; every script start in both
+    // games clears it, nothing in either game's source names it or reads it by
+    // its number, and no other code of tbs-en's build loads that number for a
+    // flag.
     gmFlagClearStub(0x132);
     state->speaker   = MainRoutineStateWork.leaderActorId;
     state->msgWindow = 0;
 }
 
-// Ends a script: stops the debug fast-forward event, gives the camera back to the leader and
-// refreshes FLAG_LURE_CAP (gmFlagRefreshLureCap).
+// Ends a script: stops the debug fast-forward event, gives the camera back to
+// the leader and refreshes FLAG_LURE_CAP (gmFlagRefreshLureCap).
 void fdScriptEnd(void)
 {
     syCloseEvent(fdScriptUpdateDebugSkip);
@@ -122,12 +127,14 @@ UNUSED void fdScriptNoOperationUpdateA(void)
 {
 }
 
-// An empty hook; it does nothing in the released game. Only fdScriptRunActorUpdateAndWait calls it.
+// An empty hook; it does nothing in the released game. Only
+// fdScriptRunActorUpdateAndWait calls it.
 void fdScriptNoOperationUpdate(void)
 {
 }
 
-// Respawns the scene's actors from an actor placement table and waits one tick for them to appear.
+// Respawns the scene's actors from an actor placement table and waits one tick
+// for them to appear.
 void fdScriptRunActorUpdateAndWait(ACTOR_PLACE *table)
 {
     fdScriptNoOperationUpdate();
@@ -142,8 +149,8 @@ void fdScriptAppendActorPlacements(ACTOR_PLACE *table)
     fdScriptSpawnActorPlacements(table, fdActorFindLastActiveId());
 }
 
-// Sets the scene's cue table, which the field checks as the leader moves: Altin Peak's script calls
-// it.
+// Sets the scene's cue table, which the field checks as the leader moves: Altin
+// Peak's script calls it.
 void fdScriptSetCues(const CUE *cues)
 {
     FIELD_STATE *state = FieldStateWork;
@@ -151,8 +158,8 @@ void fdScriptSetCues(const CUE *cues)
     state->cues        = cues;
 }
 
-// Adds unit to the party. With announce nonzero it also shows `<name> joined your party.`
-// (mnPartyShowJoinedMessage, which receives announce too).
+// Adds unit to the party. With announce nonzero it also shows `<name> joined
+// your party.` (mnPartyShowJoinedMessage, which receives announce too).
 void fdScriptAddPartyMember(Sint32 unit, Sint32 announce)
 {
     gmUnitGetStub(unit);
@@ -163,7 +170,8 @@ void fdScriptAddPartyMember(Sint32 unit, Sint32 announce)
     }
 }
 
-// Adds two units to the party and announces them together. Vale's script calls it twice.
+// Adds two units to the party and announces them together. Vale's script calls
+// it twice.
 void fdScriptAddPartyMemberPair(Sint32 first, Sint32 second)
 {
     gmPartyAddMemberStub(first);
@@ -171,9 +179,10 @@ void fdScriptAddPartyMemberPair(Sint32 first, Sint32 second)
     mnPartyShowPairJoinedMessageStub(first, second);
 }
 
-// Checks an L or R button shortcut, packed as a field Psynergy use is: the party member (ACT_UNIT)
-// and the Psynergy (ABILITY_ID). Returns 0 when it can be cast, -1 for no such character, -2 when
-// they are out of the party and -3 when they do not know the Psynergy.
+// Checks an L or R button shortcut, packed as a field Psynergy use is: the
+// party member (ACT_UNIT) and the Psynergy (ABILITY_ID). Returns 0 when it can
+// be cast, -1 for no such character, -2 when they are out of the party and -3
+// when they do not know the Psynergy.
 Sint32 fdPartyCheckShortcut(Uint32 shortcut)
 {
     Sint32 member  = ACT_UNIT(shortcut);
@@ -198,7 +207,8 @@ void fdPartyClearUnusableShortcuts(void)
         MainRoutineStateWork.secondShortcut = 0;
 }
 
-// Takes unit out of the party, fully restoring its HP and PP and curing its poison.
+// Takes unit out of the party, fully restoring its HP and PP and curing its
+// poison.
 void fdPartyRemoveMemberRestored(Sint32 unit)
 {
     UNIT  *vitals;
@@ -230,8 +240,8 @@ void fdPartyRemoveMemberRestored(Sint32 unit)
     }
 }
 
-// Checks whether the party can carry one more of item: each party member carries at most
-// INVENTORY_STACK_MAX of one item.
+// Checks whether the party can carry one more of item: each party member
+// carries at most INVENTORY_STACK_MAX of one item.
 Sint32 fdPartyCheckItemLimit(Sint32 item)
 {
     Sint32 partyCount;
@@ -240,7 +250,8 @@ Sint32 fdPartyCheckItemLimit(Sint32 item)
 
     partyCount = gmPartyCountMembersStub();
     for (partyIndex = 0; partyIndex < partyCount; partyIndex++)
-        heldQuantity += gmInventoryCountItemStub(MainRoutineStateWork.party[partyIndex], item);
+        heldQuantity += gmInventoryCountItemStub(
+            MainRoutineStateWork.party[partyIndex], item);
 
     if (heldQuantity >= partyCount * INVENTORY_STACK_MAX)
     {
@@ -255,8 +266,8 @@ Sint32 fdPartyCheckItemLimit(Sint32 item)
     return 0;
 }
 
-// Gives item to the first party member with room for it and says so; when every bag is full the
-// player picks something to drop. Returns who got it, or -1.
+// Gives item to the first party member with room for it and says so; when every
+// bag is full the player picks something to drop. Returns who got it, or -1.
 Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
 {
     FIELD_STATE *state;
@@ -269,8 +280,8 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
     Sint32       slot;
 
     state    = FieldStateWork;
-    // The messages below move the script's message on; every return puts it back, so the script
-    // continues where it was.
+    // The messages below move the script's message on; every return puts it
+    // back, so the script continues where it was.
     savedMsg = state->msg;
     owner    = gmPartyInventoryAddStub(item);
     if (owner == -1)
@@ -283,18 +294,20 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
         result = mnItemPickerRunStub(&member, &slot);
         if (result == -1)
         {
-            // Cancelled: drop the new item instead, unless it is indispensable ("That <item>'s
-            // valuable! You must get it!").
+            // Cancelled: drop the new item instead, unless it is indispensable
+            // ("That <item>'s valuable! You must get it!").
             if (gmItemGetDefinitionStub(item)->flags & ITEM_INDISPENSABLE)
             {
                 mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
-                mnFieldMessageShowStub(MsgWhatWillYouDrop + 4, FIELD_MESSAGE_ZOOM);
+                mnFieldMessageShowStub(MsgWhatWillYouDrop + 4,
+                                       FIELD_MESSAGE_ZOOM);
                 goto retry;
             }
             // "Drop the <item>?"
             mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
             mnFieldMessageShowStub(MsgWhatWillYouDrop + 1,
-                                   FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN);
+                                   FIELD_MESSAGE_ZOOM
+                                       | FIELD_MESSAGE_KEEP_OPEN);
             result = fdYesNoAsk(1);
             mnMessageCloseFinishedWindowsStub();
             if (result != 0)
@@ -308,39 +321,44 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
         }
         else
         {
-            // A carried item was picked: drop it (the whole stack) and take the new one.
+            // A carried item was picked: drop it (the whole stack) and take the
+            // new one.
             {
                 UNIT         *unit       = gmUnitGetStub(member);
                 // FAKEMATCH(dead): unit and the picked item read through it.
                 UNUSED Sint32 pickedItem = unit->inventory[slot];
 
-                discardQuantity          = gmInventoryGetQuantityStub(member, slot);
+                discardQuantity = gmInventoryGetQuantityStub(member, slot);
             }
-            // A party member who already carries INVENTORY_STACK_MAX of the new item cannot take
-            // it: say so and ask again.
+            // A party member who already carries INVENTORY_STACK_MAX of the new
+            // item cannot take it: say so and ask again.
 #if !GIFT_DROP_SKIPS_FULL_STACK_CHECK
             if (gmInventoryCountItemStub(member, item) >= INVENTORY_STACK_MAX)
             {
                 mnMessageArgumentPushStub(member, MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
-                mnFieldMessageShowStub(MsgWhatWillYouDrop + 7, FIELD_MESSAGE_ZOOM);
+                mnFieldMessageShowStub(MsgWhatWillYouDrop + 7,
+                                       FIELD_MESSAGE_ZOOM);
                 goto retry;
             }
 #endif
-            for (discardIndex = 0; discardIndex < discardQuantity; discardIndex++)
+            for (discardIndex = 0; discardIndex < discardQuantity;
+                 discardIndex++)
                 gmInventoryDiscardStub(member, slot);
             owner = gmPartyInventoryAddStub(item);
             sySoundPlayStub(MUS_TREASURE_FOUND);
             if (owner == MainRoutineStateWork.leaderActorId)
             {
-                fdItemGiftShowGotItem(item, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
+                fdItemGiftShowGotItem(
+                    item, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
             }
             else
             {
                 mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
                 mnMessageArgumentPushStub(owner, MESSAGE_ARGUMENT_ACTOR);
                 mnFieldMessageShowStub(MsgGaveItemToMember,
-                                       FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
+                                       FIELD_MESSAGE_ZOOM
+                                           | FIELD_MESSAGE_WAITING_FOR_SOUND);
             }
             state->msg = savedMsg;
             return owner;
@@ -348,15 +366,17 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
     }
     else
     {
-        // There was room: "Isaac got <item>.", and "Isaac gave <item> to <member>." when someone
-        // other than the leader carries it.
+        // There was room: "Isaac got <item>.", and "Isaac gave <item> to
+        // <member>." when someone other than the leader carries it.
         sySoundPlayStub(MUS_TREASURE_FOUND);
-        fdItemGiftShowGotItem(item, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
+        fdItemGiftShowGotItem(
+            item, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
         if (owner != MainRoutineStateWork.leaderActorId)
         {
             mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
             mnMessageArgumentPushStub(owner, MESSAGE_ARGUMENT_ACTOR);
-            mnFieldMessageShowStub(GIFT_RECEIVED_MESSAGE, GIFT_RECEIVED_MESSAGE_MODE);
+            mnFieldMessageShowStub(GIFT_RECEIVED_MESSAGE,
+                                   GIFT_RECEIVED_MESSAGE_MODE);
         }
         state->msg = savedMsg;
     }
@@ -381,8 +401,8 @@ void fdInventoryReservedNoOperation(void)
 {
 }
 
-// Waits, at most 90 ticks, for an actor's animation to stop being animation: the actor has finished
-// a one-off animation such as a nod.
+// Waits, at most 90 ticks, for an actor's animation to stop being animation:
+// the actor has finished a one-off animation such as a nod.
 void fdActorWaitForAnimationEnd(Sint32 actorId, Sint32 animation)
 {
     ACTOR *actor = fdActorLookup(actorId);
@@ -403,12 +423,14 @@ void fdActorWaitForAnimationEnd(Sint32 actorId, Sint32 animation)
     }
 }
 
-// The last tile row the message windows may reach with a yes-or-no question still asked below them.
+// The last tile row the message windows may reach with a yes-or-no question
+// still asked below them.
 #define YES_NO_BELOW_LAST_ROW 15
 
-// Once the message on screen has been read, asks yes or no below it, or above it when the message
-// windows reach past YES_NO_BELOW_LAST_ROW, unless forceBottom is set; the actor then nods for yes
-// or shakes its head for no. Returns 0 for yes.
+// Once the message on screen has been read, asks yes or no below it, or above
+// it when the message windows reach past YES_NO_BELOW_LAST_ROW, unless
+// forceBottom is set; the actor then nods for yes or shakes its head for no.
+// Returns 0 for yes.
 Sint32 fdScriptAskYesNoWithActorAnimation(Sint32 actorId, Sint32 forceBottom)
 {
     FIELD_STATE *state     = FieldStateWork;
@@ -427,8 +449,8 @@ Sint32 fdScriptAskYesNoWithActorAnimation(Sint32 actorId, Sint32 forceBottom)
 
     sySynch(3);
 
-    // The question goes above the message windows when they reach too low, so it does not cover
-    // them.
+    // The question goes above the message windows when they reach too low, so
+    // it does not cover them.
     if (forceBottom == 0)
     {
         Sint32 bottom = window->y + window->height;
@@ -444,7 +466,8 @@ Sint32 fdScriptAskYesNoWithActorAnimation(Sint32 actorId, Sint32 forceBottom)
             useBottom = FALSE;
     }
 
-    answer = mnYesNoMenuRunStub(useBottom, state->choiceMsg, state->choiceWidth, 0);
+    answer =
+        mnYesNoMenuRunStub(useBottom, state->choiceMsg, state->choiceWidth, 0);
     if (answer != 0)
     {
         fdActorSetAnimationById(actorId, ANIM_SHAKE_HEAD);
@@ -463,26 +486,30 @@ Sint32 fdScriptAskYesNoWithActorAnimation(Sint32 actorId, Sint32 forceBottom)
     return answer;
 }
 
-// Asks yes or no at the top of the screen, or at the bottom with atBottom set. Returns 0 for yes, 1
-// for no.
+// Asks yes or no at the top of the screen, or at the bottom with atBottom set.
+// Returns 0 for yes, 1 for no.
 Sint32 fdYesNoAsk(Sint32 atBottom)
 {
     return mnYesNoMenuRunStub(atBottom, 0, 0, 0);
 }
 
-// Teaches unit the Psynergy ability and says so with its jingle, waiting for the player to read it.
+// Teaches unit the Psynergy ability and says so with its jingle, waiting for
+// the player to read it.
 void fdPartyLearnAbility(Sint32 unit, Sint32 ability)
 {
-    // gmUnitLearnPsynergyStub is declared without parameters: it learns this function's own unit
-    // and ability, passed on unchanged.
+    // gmUnitLearnPsynergyStub is declared without parameters: it learns this
+    // function's own unit and ability, passed on unchanged.
     gmUnitLearnPsynergyStub();
     sySoundPlayStub(MUS_TREASURE_FOUND);
     mnMessageArgumentPushStub(unit, MESSAGE_ARGUMENT_ACTOR);
     mnMessageArgumentPushStub(ability, MESSAGE_ARGUMENT_ABILITY);
-    mnFieldMessageShowStub(MsgAbilityLearned, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
+    mnFieldMessageShowStub(MsgAbilityLearned,
+                           FIELD_MESSAGE_ZOOM
+                               | FIELD_MESSAGE_WAITING_FOR_SOUND);
 }
 
-// Starts the script's screen transition, as FIELD_STATE.transition and transitionFrame give it.
+// Starts the script's screen transition, as FIELD_STATE.transition and
+// transitionFrame give it.
 void fdScriptStartScreenTransition(void)
 {
     FIELD_STATE *state = FieldStateWork;
@@ -506,8 +533,9 @@ void fdScriptWaitTransitionTicks(void)
     sySynch(FieldStateWork->transitionFrame);
 }
 
-// Makes the script leave for the given entrance of the given scene: raises the exit request
-// EXIT_KEEP_DESTINATION and writes MainRoutineStateWork.next and entrance.
+// Makes the script leave for the given entrance of the given scene: raises the
+// exit request EXIT_KEEP_DESTINATION and writes MainRoutineStateWork.next and
+// entrance.
 void fdScriptSetDestination(Sint32 sceneId, Sint32 entrance)
 {
     FieldStateWork->exit          = EXIT_KEEP_DESTINATION;
@@ -524,8 +552,8 @@ void fdScriptSetRestartPoint(Uint16 sceneId, Uint16 entrance)
     MainRoutineStateWork.restartEntrance = entrance;
 }
 
-// Sets the field's exit request, which ends the scene: an exit kind, or EXIT_KEEP_DESTINATION for
-// MainRoutineStateWork's next and entrance.
+// Sets the field's exit request, which ends the scene: an exit kind, or
+// EXIT_KEEP_DESTINATION for MainRoutineStateWork's next and entrance.
 void fdScriptSetExitRequest(Uint16 request)
 {
     FIELD_STATE *state = FieldStateWork;

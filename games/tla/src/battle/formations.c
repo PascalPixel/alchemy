@@ -1,5 +1,6 @@
-// The 660 enemy formations, by formation id, each run of them headed by the battle or place it is
-// for, and the enemies a Battle Arena monster battle never picks.
+// The 660 enemy formations, by formation id, each run of them headed by the
+// battle or place it is for, and the enemies a Battle Arena monster battle
+// never picks.
 
 #include "enemy_ids.h"
 #include "battle/formations.h"

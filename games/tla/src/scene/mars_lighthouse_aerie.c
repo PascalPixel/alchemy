@@ -1,14 +1,17 @@
-// Mars Lighthouse's aerie, at the top of the last lighthouse: the party faces the Doom Dragon
-// (scMarsLighthouseAerieFaceDoomDragon) and learns who the dragon was
-// (scMarsLighthouseAerieFindWhoTheDragonWas), the three it was speak to the party as they lie dying
-// (scMarsLighthouseAerieTalkToJennasMother and the talks after it), and the beacon is lit with the
-// Mars Star (scMarsLighthouseAerieLightBeacon) before the Golden Sun rises
+// Mars Lighthouse's aerie, at the top of the last lighthouse: the party faces
+// the Doom Dragon (scMarsLighthouseAerieFaceDoomDragon) and learns who the
+// dragon was (scMarsLighthouseAerieFindWhoTheDragonWas), the three it was speak
+// to the party as they lie dying (scMarsLighthouseAerieTalkToJennasMother and
+// the talks after it), and the beacon is lit with the Mars Star
+// (scMarsLighthouseAerieLightBeacon) before the Golden Sun rises
 // (scMarsLighthouseAerieWatchGoldenSunRise).
 //
-// The party climbs to the beacon in the storm with all eight and Kraden; a voice calls them
-// betrayers and the Doom Dragon rises. Beaten, it is three people, Isaac's father and Felix and
-// Jenna's parents, too weak to live long; Kraden holds the children back while the Mercury Adepts
-// try to heal them. Then the voice asks for the Mars Star, the beacon is lit, and the party leaves.
+// The party climbs to the beacon in the storm with all eight and Kraden; a
+// voice calls them betrayers and the Doom Dragon rises. Beaten, it is three
+// people, Isaac's father and Felix and Jenna's parents, too weak to live long;
+// Kraden holds the children back while the Mercury Adepts try to heal them.
+// Then the voice asks for the Mars Star, the beacon is lit, and the party
+// leaves.
 
 #include "graphics/palette_buffers.h"
 #include "item_ids.h"
@@ -26,21 +29,24 @@
 #include "window/window.h"
 #include "text/msg_ids.h"
 
-// The Wise One's animations, as wise_one.png draws its great eye (left and right are the screen's).
+// The Wise One's animations, as wise_one.png draws its great eye (left and
+// right are the screen's).
 enum
 {
-    // Turned to the right, blinking now and then; its idle.
-    WISE_ONE_ANIMATION_BLINK           = 1,
-    // The lid half down over an eye looking down to the right, or to the left.
-    WISE_ONE_ANIMATION_HALF_SHUT_RIGHT = 3,
+    WISE_ONE_ANIMATION_BLINK           = 1, // Turned to the right, blinking now
+                                            // and then; its idle.
+    WISE_ONE_ANIMATION_HALF_SHUT_RIGHT = 3, // The lid half down over an eye
+                                            // looking down to the right, or to
+                                            // the left.
     WISE_ONE_ANIMATION_HALF_SHUT_LEFT  = 9,
-    // Shut, turned to the right as in the blink, or facing the party.
-    WISE_ONE_ANIMATION_SHUT            = 4,
+    WISE_ONE_ANIMATION_SHUT            = 4, // Shut, turned to the right as in
+                                            // the blink, or facing the party.
     WISE_ONE_ANIMATION_SHUT_FRONT      = 10,
-    // Open under a heavy lid, looking to the right.
-    WISE_ONE_ANIMATION_NARROWED        = 6,
-    // Wide open, looking up, down, left and right in turn between looks ahead.
-    WISE_ONE_ANIMATION_LOOK_AROUND     = 8,
+    WISE_ONE_ANIMATION_NARROWED        = 6, // Open under a heavy lid, looking
+                                            // to the right.
+    WISE_ONE_ANIMATION_LOOK_AROUND     = 8, // Wide open, looking up, down, left
+                                            // and right in turn between looks
+                                            // ahead.
     // Wide open, looking down to the left; to the left; to the right.
     WISE_ONE_ANIMATION_WIDE_DOWN       = 11,
     WISE_ONE_ANIMATION_WIDE_LEFT       = 14,
@@ -49,16 +55,16 @@ enum
     WISE_ONE_ANIMATION_GLANCE          = 12
 };
 
-// Jenna's sheet's animation 22: she bends down over the one she runs to, as over her mother at
-// "Mom... Wake up!".
+// Jenna's sheet's animation 22: she bends down over the one she runs to, as
+// over her mother at "Mom... Wake up!".
 enum
 {
     JENNA_ANIMATION_BEND_DOWN = 22
 };
 
-// The three the dragon was, as their sprites lie: face down where they fell from its heads, then on
-// their backs at the beacon. Jenna's mother's and father's sheets number the two 7 and 8, Kyle's 6
-// and 7.
+// The three the dragon was, as their sprites lie: face down where they fell
+// from its heads, then on their backs at the beacon. Jenna's mother's and
+// father's sheets number the two 7 and 8, Kyle's 6 and 7.
 enum
 {
     PARENT_ANIMATION_FACE_DOWN = 7,
@@ -67,43 +73,45 @@ enum
     KYLE_ANIMATION_ON_BACK     = 7
 };
 
-// The voice has asked for the Mars Star; stepping back from the beacon asks again.
+// The voice has asked for the Mars Star; stepping back from the beacon asks
+// again.
 #define FLAG_ASKED_FOR_MARS_STAR  FLAG_SCENE_TEMP(0x02)
 // The beacon's light has broken through: its orbs rise every tick.
 #define FLAG_BEACON_BROKE_THROUGH FLAG_SCENE_TEMP(0x00)
 
-// The aerie's actors, by the rows of its three actor placement tables; the party's rows go to their
-// party slots. Ids 8 to 16 and Kraden's are the same in all three.
+// The aerie's actors, by the rows of its three actor placement tables; the
+// party's rows go to their party slots. Ids 8 to 16 and Kraden's are the same
+// in all three.
 enum
 {
-    // The beacon's fire and its glow: SPRITE_BLUE_ORB on the beacon's table, placed over the beacon
-    // once FLAG_MARS_BEACON_BURNING is set.
-    ACTOR_BEACON_FIRE = 8,
+    ACTOR_BEACON_FIRE = 8, // The beacon's fire and its glow: SPRITE_BLUE_ORB on
+                           // the beacon's table, placed over the beacon once
+                           // FLAG_MARS_BEACON_BURNING is set.
     ACTOR_BEACON_GLOW,
-    // Seven platforms (SPRITE_FLOATING_PLATFORM) along the aerie's east edge, floating before the
-    // battle.
-    ACTOR_FIRST_PLATFORM,
+    ACTOR_FIRST_PLATFORM,  // Seven platforms (SPRITE_FLOATING_PLATFORM) along
+                           // the aerie's east edge, floating before the battle.
     ACTOR_LAST_PLATFORM = ACTOR_FIRST_PLATFORM + 6,
-    // Before the battle (MarsLighthouseAeriePlacements) and after it: the Doom Dragon and the Wise
-    // One, the voice that calls the party betrayers.
+    // Before the battle (MarsLighthouseAeriePlacements) and after it: the Doom
+    // Dragon and the Wise One, the voice that calls the party betrayers.
     ACTOR_DOOM_DRAGON,
     ACTOR_WISE_ONE,
     ACTOR_KRADEN
 };
 
-// The metatile behaviours the aerie's map marks its spots with, which its cue table answers.
+// The metatile behaviours the aerie's map marks its spots with, which its cue
+// table answers.
 typedef enum MARS_LIGHTHOUSE_AERIE_METATILE_BEHAVIOR
 {
-    // The landing the party reaches the aerie on, where Teleport takes them back down.
-    METATILE_TELEPORT_LANDING  = 1,
-    // The spot before the unlit beacon, where the voice speaks before the battle.
-    METATILE_BEFORE_BEACON     = 10,
-    // Where Kraden stops Felix, west and east of the three as they lie dying.
-    METATILE_KRADEN_STOPS_WEST = 20,
+    METATILE_TELEPORT_LANDING  = 1,  // The landing the party reaches the aerie
+                                     // on, where Teleport takes them back down.
+    METATILE_BEFORE_BEACON     = 10, // The spot before the unlit beacon, where
+                                     // the voice speaks before the battle.
+    METATILE_KRADEN_STOPS_WEST = 20, // Where Kraden stops Felix, west and east
+                                     // of the three as they lie dying.
     METATILE_KRADEN_STOPS_EAST = 21,
-    // At the beacon, where the voice asks for the Mars Star, and the ring of metatiles round it
-    // that let it ask again.
-    METATILE_AT_BEACON         = 22,
+    METATILE_AT_BEACON         = 22, // At the beacon, where the voice asks for
+                                     // the Mars Star, and the ring of metatiles
+                                     // round it that let it ask again.
     METATILE_ROUND_BEACON      = 23
 } MARS_LIGHTHOUSE_AERIE_METATILE_BEHAVIOR;
 
@@ -111,16 +119,18 @@ typedef enum MARS_LIGHTHOUSE_AERIE_METATILE_BEHAVIOR
 enum
 {
     ENTRANCE_DRAGON_BEATEN = 2, // after the Doom Dragon's battle
-    ENTRANCE_LIGHT_BEACON  = 4  // straight to the beacon's lighting; no exit leads here
+    ENTRANCE_LIGHT_BEACON  = 4  // straight to the beacon's lighting; no exit
+                                // leads here
 };
 
-// The exit that takes the party, faded to black, from the fallen dragon to the beacon
-// (MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE).
+// The exit that takes the party, faded to black, from the fallen dragon to the
+// beacon (MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE).
 #define EXIT_TO_THE_BEACON 2
 
-// After the battle (MarsLighthouseAerieAfterBattlePlacements): the party but the leader stand in on
-// their smaller sprites (SPRITE_JENNA_SMALL and the rest), the dragon's three heads fall, and under
-// each lies one of the three it was.
+// After the battle (MarsLighthouseAerieAfterBattlePlacements): the party but
+// the leader stand in on their smaller sprites (SPRITE_JENNA_SMALL and the
+// rest), the dragon's three heads fall, and under each lies one of the three it
+// was.
 enum
 {
     ACTOR_JENNA_STAND_IN = 20,
@@ -139,53 +149,49 @@ enum
 };
 
 // At the beacon (MarsLighthouseAerieBeaconPlacements), entered from
-// MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE on: the three lie dying, and an unseen actor
-// beside each answers for them when talked to.
+// MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE on: the three lie dying, and
+// an unseen actor beside each answers for them when talked to.
 enum
 {
     ACTOR_JENNAS_MOTHER_TALK_SPOT = 17,
-    // Unseen: "Will you cast in the Mars Star?"
-    ACTOR_VOICE,
-    // "I...can't see you, but I sense..."
-    ACTOR_JENNAS_MOTHER = 20,
-    // "I am so happy...to have one last chance..."
-    ACTOR_JENNAS_FATHER,
-    // "Tell Dora...to live her life..."
-    ACTOR_KYLE,
-    // The beacon's beam, in five segments (SPRITE_PIPE_NORTH_SOUTH) from the bottom up, as at Venus
-    // Lighthouse's aerie.
+    ACTOR_VOICE,              // Unseen: "Will you cast in the Mars Star?"
+    ACTOR_JENNAS_MOTHER = 20, // "I...can't see you, but I sense..."
+    ACTOR_JENNAS_FATHER,      // "I am so happy...to have one last chance..."
+    ACTOR_KYLE,               // "Tell Dora...to live her life..."
+    // The beacon's beam, in five segments (SPRITE_PIPE_NORTH_SOUTH) from the
+    // bottom up, as at Venus Lighthouse's aerie.
     ACTOR_BEAM_BOTTOM,
     ACTOR_BEAM_LOWER,
     ACTOR_BEAM_MIDDLE,
     ACTOR_BEAM_UPPER,
     ACTOR_BEAM_TOP,
-    // Hamma, who speaks to the party from afar as the Golden Sun rises; until then her actor stands
-    // unseen beside Ivan as his talk spot.
+    // Hamma, who speaks to the party from afar as the Golden Sun rises; until
+    // then her actor stands unseen beside Ivan as his talk spot.
     ACTOR_HAMMA,
     ACTOR_JENNAS_FATHER_TALK_SPOT,
     ACTOR_KYLE_TALK_SPOT
 };
 struct CUE;
 
-void                                      scMarsLighthouseAerieLookAround(ACTOR *actor);
-void                                      scMarsLighthouseAerieStartTalkWhileHalted(Sint32 id);
-void                                      scMarsLighthouseAerieEndTalkWhileHalted(Sint32 id);
-void                                      scTeleportStartShimmer(void);
-void                                      scTeleportStopShimmer(void);
-void                                      fdPaletteCycleFade(void);
-void                                      fdTeleportPlaySparks(void);
+void               scMarsLighthouseAerieLookAround(ACTOR *actor);
+void               scMarsLighthouseAerieStartTalkWhileHalted(Sint32 id);
+void               scMarsLighthouseAerieEndTalkWhileHalted(Sint32 id);
+void               scTeleportStartShimmer(void);
+void               scTeleportStopShimmer(void);
+void               fdPaletteCycleFade(void);
+void               fdTeleportPlaySparks(void);
 
-extern Uint8                              MsgUhhhhnnnICan[];
-extern Uint8                              MsgKoffKoffYou[];
-extern Uint8                              MsgUnnnnIAm[];
-extern Uint8                              MsgIUnderstandYour[];
-extern ACTOR_PLACE                        MarsLighthouseAeriePlacements[];
-extern ACTOR_PLACE                        MarsLighthouseAerieAfterBattlePlacements[];
-extern ACTOR_PLACE                        MarsLighthouseAerieBeaconPlacements[];
-Uint32 MarsLighthouseAerieBeaconFlameTick BSS_DATA;
-Uint32 MarsLighthouseAerieFlickerTick     BSS_DATA;
-Uint32 MarsLighthouseAerieBeaconFireTicks BSS_DATA;
-Uint32 MarsLighthouseAerieFlickerRate     BSS_DATA;
+extern Uint8       MsgUhhhhnnnICan[];
+extern Uint8       MsgKoffKoffYou[];
+extern Uint8       MsgUnnnnIAm[];
+extern Uint8       MsgIUnderstandYour[];
+extern ACTOR_PLACE MarsLighthouseAeriePlacements[];
+extern ACTOR_PLACE MarsLighthouseAerieAfterBattlePlacements[];
+extern ACTOR_PLACE MarsLighthouseAerieBeaconPlacements[];
+Uint32 MarsLighthouseAerieBeaconFlameTick              BSS_DATA;
+Uint32 MarsLighthouseAerieFlickerTick                  BSS_DATA;
+Uint32 MarsLighthouseAerieBeaconFireTicks              BSS_DATA;
+Uint32 MarsLighthouseAerieFlickerRate                  BSS_DATA;
 SPARKLE_STATE MarsLighthouseAerieRisingRingsB BSS_DATA ALIGNED(16);
 SPARKLE_STATE MarsLighthouseAerieRisingRingsA BSS_DATA ALIGNED(16);
 Uint32 MarsLighthouseAerieBeaconFireTick               BSS_DATA;
@@ -200,14 +206,15 @@ Uint16 *PaletteCycleColors                             BSS_DATA;
 Uint16 PaletteCycleLength                              BSS_DATA;
 Uint16 PaletteCycleIndex BSS_DATA                      ALIGNED(4);
 
-void         scMarsLighthouseAerieHaltSpeaker(Sint32 spot, Sint32 speaker);
-void         scMarsLighthouseAerieStartRisingRings(ACTOR *actor, SPARKLE_STATE *state);
+void scMarsLighthouseAerieHaltSpeaker(Sint32 spot, Sint32 speaker);
+void scMarsLighthouseAerieStartRisingRings(ACTOR *actor, SPARKLE_STATE *state);
 
 extern Uint8 MsgMarsLighthouseAerieDoNotLetYourSadness[];
 
 Sint32       scListCountEntries(Uint16 *list);
 
-// Each tick while waiting in the storm: now and then the actor looks another way.
+// Each tick while waiting in the storm: now and then the actor looks another
+// way.
 void         scMarsLighthouseAerieLookAround(ACTOR *actor)
 {
     Uint8 *timer = &actor->sceneCount;
@@ -268,9 +275,9 @@ void scMarsLighthouseAerieOrbitBeaconFire(ACTOR *actor)
     FIXED   across;
     Uint8  *counter;
 
-    cosine          = syCos(angle);
-    counter         = &actor->sceneCount;
-    along           = anchor->x.fixed + cosine * (actor->speedLimit + *counter + 6);
+    cosine  = syCos(angle);
+    counter = &actor->sceneCount;
+    along   = anchor->x.fixed + cosine * (actor->speedLimit + *counter + 6);
     actor->x.fixed  = along;
     sine            = sySin(angle);
     across          = anchor->z.fixed + sine * (*counter + 4);
@@ -299,15 +306,18 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.entrance == ENTRANCE_DRAGON_BEATEN)
         return MarsLighthouseAerieAfterBattlePlacements;
-    // From the fallen dragon, for the beacon's lighting, or back from Mercury Lighthouse: the three
-    // entrances that arrive at the beacon.
-    if (MainRoutineStateWork.entrance >= MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE
-        && MainRoutineStateWork.entrance <= MARS_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EAST_B)
+    // From the fallen dragon, for the beacon's lighting, or back from Mercury
+    // Lighthouse: the three entrances that arrive at the beacon.
+    if (MainRoutineStateWork.entrance
+            >= MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE
+        && MainRoutineStateWork.entrance
+               <= MARS_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EAST_B)
         return MarsLighthouseAerieBeaconPlacements;
     return MarsLighthouseAeriePlacements;
 }
 
-// Teleport takes the party back down to the inscriptions room, in a shimmer of sparks.
+// Teleport takes the party back down to the inscriptions room, in a shimmer of
+// sparks.
 void scLeaveByExit(void)
 {
     scTeleportStartShimmer();
@@ -376,18 +386,20 @@ void          scMarsLighthouseAerieSetUpBeacon(void)
     actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
     fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);
     MarsLighthouseAerieBeaconFlameTick = 0;
-    scFieldSetTickEvent(scMarsLighthouseAerieSpawnBeaconFlames, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scMarsLighthouseAerieSpawnBeaconFlames,
+                        EVENT_PASS_TICK);
 }
 
-// Sets the scene up for the entrance the party arrived by: the Golden Sun rising, the beacon's
-// lighting, the three at the beacon, or the fallen dragon.
+// Sets the scene up for the entrance the party arrived by: the Golden Sun
+// rising, the beacon's lighting, the three at the beacon, or the fallen dragon.
 Sint32 scInit(void)
 {
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     scMarsLighthouseAerieSetUpBeacon();
     fdScriptSetFlag(FLAG_IN_MARS_LIGHTHOUSE);
-    if (MainRoutineStateWork.entrance == MARS_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EAST_B)
+    if (MainRoutineStateWork.entrance
+        == MARS_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EAST_B)
     {
         REG_BLDALPHA = BLEND_ALPHA(8, 12);
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
@@ -415,7 +427,8 @@ Sint32 scInit(void)
         scMarsLighthouseAerieLightBeacon();
         fdScriptEnd();
     }
-    else if (MainRoutineStateWork.entrance == MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE)
+    else if (MainRoutineStateWork.entrance
+             == MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE)
     {
         fdActorSetAnimation(ACTOR_JENNAS_MOTHER, PARENT_ANIMATION_ON_BACK);
         fdActorSetAnimation(ACTOR_JENNAS_FATHER, PARENT_ANIMATION_ON_BACK);
@@ -432,10 +445,12 @@ Sint32 scInit(void)
 
 Sint32 scPrepareMap(void)
 {
-    if (MainRoutineStateWork.entrance == MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_HALL
+    if (MainRoutineStateWork.entrance
+            == MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_HALL
         && fdScriptGetFlag(FLAG_MARS_BEACON_LIT) == 0)
         fdWeatherStartRain(1);
-    fdMapCopyPalette(MainRoutineStateWork.mapId + MARS_LIGHTHOUSE_THAWED_MAPS, (Sint32)BG_PLTT);
+    fdMapCopyPalette(MainRoutineStateWork.mapId + MARS_LIGHTHOUSE_THAWED_MAPS,
+                     (Sint32)BG_PLTT);
     return 0;
 }
 
@@ -443,8 +458,8 @@ extern Sint32 MarsLighthouseAerieBeaconFlameScript[];
 
 void          scMarsLighthouseAerieSwingBeaconFlame(ACTOR *actor);
 
-// A flame swings round the beacon's fire BEACON_FLAME_SWING_RADIUS pixels out, and up to
-// BEACON_FLAME_SWING_SPREAD farther, by the height it rose from.
+// A flame swings round the beacon's fire BEACON_FLAME_SWING_RADIUS pixels out,
+// and up to BEACON_FLAME_SWING_SPREAD farther, by the height it rose from.
 #define BEACON_FLAME_SWING_RADIUS 28
 #define BEACON_FLAME_SWING_SPREAD 24
 
@@ -458,12 +473,13 @@ void scMarsLighthouseAerieSpawnBeaconFlames(void)
     Uint32     phase;
     Sint32     angle;
 
-    if (anchor != NULL && (phase = MarsLighthouseAerieBeaconFlameTick & 15) == 0)
+    if (anchor != NULL
+        && (phase = MarsLighthouseAerieBeaconFlameTick & 15) == 0)
     {
         actor  = scFieldActorCreate(SPRITE_PARTICLE,
-                                   anchor->x.fixed + toFIXED(8),
-                                   anchor->y.fixed + offset + toFIXED(8),
-                                   anchor->z.fixed);
+                                    anchor->x.fixed + toFIXED(8),
+                                    anchor->y.fixed + offset + toFIXED(8),
+                                    anchor->z.fixed);
         offset = INTtoFIXED(offset / toFIXED(6));
         if (actor != NULL)
         {
@@ -476,10 +492,10 @@ void scMarsLighthouseAerieSpawnBeaconFlames(void)
             actor->userValue    = phase;
             actor->update       = scMarsLighthouseAerieSwingBeaconFlame;
             actor->watchedActor = (union FIELD_OBJECT *)anchor;
-            actor->speedLimit =
-                FIXEDtoINT(sySin((offset & 0xfffff) >> 4) * BEACON_FLAME_SWING_SPREAD);
-            sprite->flags    = 0;
-            sprite->priority = ((FIELD_SPR *)anchor->sprite)->priority;
+            actor->speedLimit   = FIXEDtoINT(sySin((offset & 0xfffff) >> 4)
+                                             * BEACON_FLAME_SWING_SPREAD);
+            sprite->flags       = 0;
+            sprite->priority    = ((FIELD_SPR *)anchor->sprite)->priority;
         }
     }
     MarsLighthouseAerieBeaconFlameTick++;
@@ -493,7 +509,8 @@ void scMarsLighthouseAerieSwingBeaconFlame(ACTOR *actor)
     ACTOR  *parent     = (ACTOR *)actor->watchedActor;
 
     actor->x.fixed =
-        parent->x.fixed + syCos(angle) * (actor->speedLimit + BEACON_FLAME_SWING_RADIUS);
+        parent->x.fixed
+        + syCos(angle) * (actor->speedLimit + BEACON_FLAME_SWING_RADIUS);
     actor->z.fixed = (sySin(angle) << 4) + toFIXED(264);
     actor->targetX = actor->x.fixed;
     actor->targetZ = actor->z.fixed;
@@ -537,8 +554,9 @@ extern Sint32 MarsLighthouseAerieIvanReadyScript[];
 extern Sint32 MarsLighthouseAerieMiaReadyScript[];
 extern Sint32 MarsLighthouseAerieGaretReadyScript[];
 
-// The party walks up to the unlit beacon in the storm (metatiles (32, 20) to (34, 20)), and the
-// voice calls them betrayers before the Doom Dragon's battle.
+// The party walks up to the unlit beacon in the storm (metatiles (32, 20) to
+// (34, 20)), and the voice calls them betrayers before the Doom Dragon's
+// battle.
 void          scMarsLighthouseAerieFaceDoomDragon(void)
 {
     MAIN_ROUTINE_STATE *state;
@@ -558,10 +576,13 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     scFieldActorSetSpritePriority(ACTOR_IVAN, 1);
     scFieldActorSetSpritePriority(ACTOR_MIA, 1);
     fdScriptPlaySound(MUS_SILENCE);
-    scFieldScriptSetMessageId((Sint32)MsgMarsLighthouseAerieBetrayersYouHaveArrived);
+    scFieldScriptSetMessageId(
+        (Sint32)MsgMarsLighthouseAerieBetrayersYouHaveArrived);
     // "Betrayers, you have arrived!"
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
-    fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
+    fdActorShowEmote(MainRoutineStateWork.leaderActorId,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     20);
     scScriptCameraGetActor()->motionFlags = 0;
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(512, CAMERA_KEEP, 304, 1);
@@ -638,8 +659,10 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     // "Felix! Quick! Cast the Mars Star in before anything has a chance to..."
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorGet(MainRoutineStateWork.leaderActorId)->update = NULL;
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_WEST);
-    scFieldActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_WEST);
+    scFieldActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId,
+                                    ANIM_NOD);
     scMarsLighthouseAerieStopLookingAround(ACTOR_ISAAC);
     scMarsLighthouseAerieStopLookingAround(ACTOR_GARET);
     scMarsLighthouseAerieStopLookingAround(ACTOR_KRADEN);
@@ -655,7 +678,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorRunRepeatedMotion(MainRoutineStateWork.leaderActorId, 2);
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.2);
     fdActorMoveToAndWait(MainRoutineStateWork.leaderActorId, 504, 308);
     fdActorRunRepeatedMotion(MainRoutineStateWork.leaderActorId, 3);
@@ -663,8 +687,9 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorMoveToAndWait(MainRoutineStateWork.leaderActorId, 504, 320);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
-    *textColor                                                     = RGB_WHITE;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |=
+        ACTOR_FACES_MOTION;
+    *textColor = RGB_WHITE;
     sySynch(1);
     // "So, you are still intent on lighting the beacon of Mars Lighthouse?"
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
@@ -734,12 +759,16 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdCameraMoveTo(512, CAMERA_KEEP, 304, 1);
     fdCameraWaitForArrival();
     scFieldScriptWait(20);
-    fdActorSetAttachedEffect(ACTOR_ISAAC, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_ISAAC,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JENNA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(20);
     // "Isaac, since when are you on a first-name basis with the Wise One?"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -759,14 +788,16 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTH);
     // "The Wise One held off the eruption until we could escape... He even..."
-    fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_ISAAC, 0);
+    fdScriptShowMessage(
+        SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_ISAAC, 0);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     // "I can't believe it... Nobody has enough power to do that..."
     fdScriptShowMessage(ACTOR_MIA, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorFaceDirectionAndWait(ACTOR_GARET, FACING_SOUTHEAST);
     // "I know it sounds weird, but I was there, and it happened, so you'll..."
-    fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
+    fdScriptShowMessage(
+        SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_EAST);
     // "If it can do all that, this Wise One seems more like a god than an..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS, 0);
@@ -794,7 +825,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     scFieldScriptWait(10);
     // "Prox? They have brought this disaster upon themselves."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
-    fdActorSetAttachedEffect(ACTOR_SHEBA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_SHEBA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "Are you saying we should just abandon them to die? What did they do..."
     fdScriptShowMessage(ACTOR_SHEBA, 0);
     scFieldActorSetAnimation(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_HALF_SHUT_LEFT);
@@ -868,20 +900,24 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     scFieldActorSetAnimation(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_HALF_SHUT_LEFT);
     scFieldScriptWait(20);
-    scFieldActorSetAnimation(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_HALF_SHUT_RIGHT);
+    scFieldActorSetAnimation(ACTOR_WISE_ONE,
+                             WISE_ONE_ANIMATION_HALF_SHUT_RIGHT);
     scFieldScriptWait(10);
     scFieldActorSetAnimation(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_NARROWED);
     scFieldScriptWait(10);
-    scMarsLighthouseAerieStartRisingRings(actor, &MarsLighthouseAerieRisingRingsA);
+    scMarsLighthouseAerieStartRisingRings(actor,
+                                          &MarsLighthouseAerieRisingRingsA);
     scFieldScriptWait(80);
-    scFieldActorSetAnimation(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_HALF_SHUT_RIGHT);
+    scFieldActorSetAnimation(ACTOR_WISE_ONE,
+                             WISE_ONE_ANIMATION_HALF_SHUT_RIGHT);
     scFieldScriptWait(10);
     // "And it shall come sooner than any of you think."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 20);
     // "Why do you say that?"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
-    scFieldActorSetAnimation(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_HALF_SHUT_RIGHT);
+    scFieldActorSetAnimation(ACTOR_WISE_ONE,
+                             WISE_ONE_ANIMATION_HALF_SHUT_RIGHT);
     scFieldScriptWait(20);
     // "The Water Adept who climbs toward the peak of Mt. Aleph even as we..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
@@ -903,7 +939,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_OBJECTS);
     fdPaletteFadeInterpolate(40);
     scFieldScriptWait(40);
-    scFieldActorSetAnimation(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_HALF_SHUT_RIGHT);
+    scFieldActorSetAnimation(ACTOR_WISE_ONE,
+                             WISE_ONE_ANIMATION_HALF_SHUT_RIGHT);
     scFieldScriptWait(20);
     // "Alex is his name. Surely, you have not forgotten him?"
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
@@ -914,7 +951,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_NORTH);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_NORTH);
     // "Alex!? What would he be doing on Mt. Aleph?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     scFieldActorSetAnimation(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_SHUT);
@@ -965,7 +1003,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
     fdActorFaceDirectionAndWait(ACTOR_GARET, FACING_SOUTHEAST);
     // "We've been duped! He used us all! Oh, you'd better believe he's not..."
-    fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
+    fdScriptShowMessage(
+        SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
     fdActorSetAnimation(ACTOR_MIA, ANIM_SHAKE_HEAD);
     // "Alex... How could he do this? He's... He's one of my own people! I..."
@@ -984,7 +1023,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_SHAKE_HEAD);
     // "If we don't do it now, Prox will be destroyed! Felix... We have to..."
     fdScriptOpenMessage(SPEAKER_WINDOW_ABOVE | ACTOR_ISAAC, 0);
-    if (!scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0))
+    if (!scFieldScriptAskYesNoWithActorAnimation(
+            MainRoutineStateWork.leaderActorId, 0))
     {
         fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
         scFieldActorJump(ACTOR_SHEBA, 4, 10);
@@ -997,7 +1037,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
         fdActorSetAnimation(ACTOR_SHEBA, ANIM_SHAKE_HEAD);
         scFieldActorJump(ACTOR_SHEBA, 4, 10);
         FieldStateWork->msg++;
-        // "Felix! We don't have any choice! The Wise One will have to deal with..."
+        // "Felix! We don't have any choice! The Wise One will have to deal
+        // with..."
         fdScriptShowMessage(ACTOR_SHEBA, 0);
     }
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTH, 0);
@@ -1036,9 +1077,11 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     // "I don't like doing exactly what Alex wants, but it's looking like..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_WEST);
-    // "Don't worry, Felix! Just throw the Mars Star into the beacon's well! Now!"
+    // "Don't worry, Felix! Just throw the Mars Star into the beacon's well!
+    // Now!"
     fdScriptOpenMessage(SPEAKER_WINDOW_ABOVE | ACTOR_ISAAC, 0);
-    if (!scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0))
+    if (!scFieldScriptAskYesNoWithActorAnimation(
+            MainRoutineStateWork.leaderActorId, 0))
     {
         fdActorWaitForAnimationChange(MainRoutineStateWork.leaderActorId);
         FieldStateWork->msg++;
@@ -1046,7 +1089,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     else
     {
         fdActorSetAnimation(ACTOR_GARET, ANIM_SHAKE_HEAD);
-        // "The Wise One himself said he's not allowed to interfere! You're all..."
+        // "The Wise One himself said he's not allowed to interfere! You're
+        // all..."
         fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
     }
     state = &MainRoutineStateWork;
@@ -1073,7 +1117,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorWalkToAndWait(state->leaderActorId, 504, 320);
     scFieldScriptWait(1);
     fdActorGet(state->leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PIERS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(20);
     // "Wise One! Didn't you just say that you aren't allowed to interfere..."
     fdScriptShowMessage(ACTOR_PIERS, 0);
@@ -1085,7 +1130,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     scFieldActorSetAnimation(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_HALF_SHUT_LEFT);
     scFieldScriptWait(20);
-    // "But...what if some miracle were to occur, one that prevented you from..."
+    // "But...what if some miracle were to occur, one that prevented you
+    // from..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 0);
@@ -1110,9 +1156,11 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
     fdActorFaceDirection(state->leaderActorId, FACING_NORTH, 20);
-    // "If you can defeat a miracle, only then can you ignite the beacon's flame."
+    // "If you can defeat a miracle, only then can you ignite the beacon's
+    // flame."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
-    // "The Wise One is up to something! Be wary, everyone! We don't know what..."
+    // "The Wise One is up to something! Be wary, everyone! We don't know
+    // what..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     scFieldActorSetAnimation(state->leaderActorId, ANIM_NOD);
@@ -1147,13 +1195,15 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorSetPos(ACTOR_DOOM_DRAGON, 512, 280);
     sySynch(1);
     actor->motionFlags = 0;
-    scFieldActorSetPosAndResetMotion(actor, toFIXED(512), toFIXED(48), toFIXED(280));
+    scFieldActorSetPosAndResetMotion(
+        actor, toFIXED(512), toFIXED(48), toFIXED(280));
     sySynch(1);
     actor->motionFlags = 0;
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_OBJECTS);
     fdPaletteFadeInterpolate(20);
     fdScriptPlaySound(MUS_ALEX);
-    fdActorRunScriptAndWait(ACTOR_DOOM_DRAGON, MarsLighthouseAerieDoomDragonRiseScript);
+    fdActorRunScriptAndWait(ACTOR_DOOM_DRAGON,
+                            MarsLighthouseAerieDoomDragonRiseScript);
     REG_DISPCNT &= ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
     fdPaletteFadeInterpolate(40);
@@ -1257,7 +1307,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorSetSpeed(ACTOR_IVAN, 1.6);
     fdActorSetSpeed(ACTOR_MIA, 1.6);
     fdActorSetScript(ACTOR_PIERS, MarsLighthouseAeriePiersReadyScript);
-    fdActorSetScript(state->leaderActorId, MarsLighthouseAerieLeaderReadyScript);
+    fdActorSetScript(state->leaderActorId,
+                     MarsLighthouseAerieLeaderReadyScript);
     fdActorSetScript(ACTOR_ISAAC, MarsLighthouseAerieIsaacReadyScript);
     fdActorSetScript(ACTOR_SHEBA, MarsLighthouseAerieShebaReadyScript);
     fdActorSetScript(ACTOR_JENNA, MarsLighthouseAerieJennaReadyScript);
@@ -1267,7 +1318,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     // "Wait a second... Wasn't that two-headed dragon actually... So that..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTHWEST);
     // "Felix! NO! You mustn't fight that dragon! It's°"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
@@ -1280,7 +1332,8 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     // "Felix, don't! Stop!!!"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
     state->battleType = BATTLE_TYPE_NO_ESCAPE;
-    scFieldScriptSetAfterBattleDestination(SCENE_MARS_LIGHTHOUSE_AERIE, ENTRANCE_DRAGON_BEATEN);
+    scFieldScriptSetAfterBattleDestination(SCENE_MARS_LIGHTHOUSE_AERIE,
+                                           ENTRANCE_DRAGON_BEATEN);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 1);
     return;
 }
@@ -1295,7 +1348,8 @@ void scMarsLighthouseAerieFlickerDragon(ACTOR *actor)
     MarsLighthouseAerieFlickerTick++;
 }
 
-// The three it was flicker out of step with the dragon, showing while it is hidden.
+// The three it was flicker out of step with the dragon, showing while it is
+// hidden.
 void scMarsLighthouseAerieFlickerParent(ACTOR *actor)
 {
     if ((MarsLighthouseAerieFlickerTick >> MarsLighthouseAerieFlickerRate) & 1)
@@ -1312,8 +1366,8 @@ extern Sint32 MarsLighthouseAerieIsaacTurnScript[];
 extern Sint32 MarsLighthouseAerieGaretTurnScript[];
 extern Sint32 MarsLighthouseAerieMiaTurnScript[];
 
-// The Doom Dragon falls, and the party finds who it was: Felix and Jenna's parents and Isaac's
-// father, Kyle, freed.
+// The Doom Dragon falls, and the party finds who it was: Felix and Jenna's
+// parents and Isaac's father, Kyle, freed.
 void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
 {
     Sint32 facing;
@@ -1344,9 +1398,12 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     fdPaletteFadeApplySource(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeInterpolate(1);
-    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_MOTHER)), SPRITE_COLOR_HIDDEN);
-    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_FATHER)), SPRITE_COLOR_HIDDEN);
-    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_KYLE)), SPRITE_COLOR_HIDDEN);
+    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_MOTHER)),
+                               SPRITE_COLOR_HIDDEN);
+    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_FATHER)),
+                               SPRITE_COLOR_HIDDEN);
+    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_KYLE)),
+                               SPRITE_COLOR_HIDDEN);
     sySynch(1);
     scFieldActorSetSpritePriority(ACTOR_SHEBA_STAND_IN, 1);
     scFieldActorSetSpritePriority(ACTOR_JENNA_STAND_IN, 1);
@@ -1364,15 +1421,19 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     fdPaletteFadeInterpolate(16);
     sySynch(16);
     scFieldScriptWait(80);
-    MarsLighthouseAerieFlickerTick          = 0;
-    MarsLighthouseAerieFlickerRate          = 4;
-    fdActorGet(ACTOR_DOOM_DRAGON)->update   = (OBJECT_UPDATE)scMarsLighthouseAerieFlickerDragon;
-    fdActorGet(ACTOR_DRAGON_HEAD_A)->update = (OBJECT_UPDATE)scMarsLighthouseAerieFlickerDragon;
-    fdActorGet(ACTOR_DRAGON_HEAD_B)->update = (OBJECT_UPDATE)scMarsLighthouseAerieFlickerDragon;
-    fdActorGet(ACTOR_DRAGON_HEAD_C)->update = (OBJECT_UPDATE)scMarsLighthouseAerieFlickerDragon;
-    mother->update                          = (OBJECT_UPDATE)scMarsLighthouseAerieFlickerParent;
-    father->update                          = (OBJECT_UPDATE)scMarsLighthouseAerieFlickerParent;
-    kyle->update                            = (OBJECT_UPDATE)scMarsLighthouseAerieFlickerParent;
+    MarsLighthouseAerieFlickerTick = 0;
+    MarsLighthouseAerieFlickerRate = 4;
+    fdActorGet(ACTOR_DOOM_DRAGON)->update =
+        (OBJECT_UPDATE)scMarsLighthouseAerieFlickerDragon;
+    fdActorGet(ACTOR_DRAGON_HEAD_A)->update =
+        (OBJECT_UPDATE)scMarsLighthouseAerieFlickerDragon;
+    fdActorGet(ACTOR_DRAGON_HEAD_B)->update =
+        (OBJECT_UPDATE)scMarsLighthouseAerieFlickerDragon;
+    fdActorGet(ACTOR_DRAGON_HEAD_C)->update =
+        (OBJECT_UPDATE)scMarsLighthouseAerieFlickerDragon;
+    mother->update = (OBJECT_UPDATE)scMarsLighthouseAerieFlickerParent;
+    father->update = (OBJECT_UPDATE)scMarsLighthouseAerieFlickerParent;
+    kyle->update   = (OBJECT_UPDATE)scMarsLighthouseAerieFlickerParent;
     fdScriptPlaySound(SE_DRAGON_FLICKER);
     sySynch(10);
     fdScriptPlaySound(SE_DRAGON_FLICKER);
@@ -1400,13 +1461,19 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     kyle->update                            = NULL;
     sySynch(1);
     fdScriptPlaySound(SE_CURSE);
-    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_MOTHER)), SPRITE_COLOR_BLUE_TINT);
-    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_FATHER)), SPRITE_COLOR_BLUE_TINT);
-    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_KYLE)), SPRITE_COLOR_BLUE_TINT);
+    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_MOTHER)),
+                               SPRITE_COLOR_BLUE_TINT);
+    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_FATHER)),
+                               SPRITE_COLOR_BLUE_TINT);
+    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_KYLE)),
+                               SPRITE_COLOR_BLUE_TINT);
     scFieldScriptWait(20);
-    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_MOTHER)), SPRITE_COLOR_NORMAL);
-    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_FATHER)), SPRITE_COLOR_NORMAL);
-    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_KYLE)), SPRITE_COLOR_NORMAL);
+    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_MOTHER)),
+                               SPRITE_COLOR_NORMAL);
+    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_FATHER)),
+                               SPRITE_COLOR_NORMAL);
+    scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_KYLE)),
+                               SPRITE_COLOR_NORMAL);
     scFieldScriptWait(20);
     mother->sceneCount = (syRandomBelow(80)) + 40;
     father->sceneCount = (syRandomBelow(80)) + 40;
@@ -1425,7 +1492,8 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     // "That's what I was trying to warn you about!"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_PIERS_STAND_IN, FACING_SOUTHEAST, 0);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_ISAAC_STAND_IN, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_GARET_STAND_IN, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA_STAND_IN, FACING_SOUTHEAST, 0);
@@ -1440,7 +1508,8 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     // "It wasn't just the dragon you killed..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdScriptPlaySound(MUS_THE_WISE_ONES_TRAP);
-    fdActorSetAttachedEffect(ACTOR_GARET_STAND_IN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET_STAND_IN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(20);
     // "I remember you warning us, but it was too late for us to stop..."
     fdScriptShowMessage(ACTOR_GARET_STAND_IN, 0);
@@ -1449,13 +1518,15 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     // "It was the Wise One's final trap..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
-    fdActorSetAttachedEffect(ACTOR_IVAN_STAND_IN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IVAN_STAND_IN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "Trap? What do you mean?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_IVAN_STAND_IN, 0);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "The Wise One knew he couldn't stop you, so he played a cruel..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
-    fdActorShowEmote(ACTOR_ISAAC_STAND_IN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
+    fdActorShowEmote(
+        ACTOR_ISAAC_STAND_IN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorSetSpeed(ACTOR_ISAAC_STAND_IN, 1.6);
     fdActorWalkToAndWait(ACTOR_ISAAC_STAND_IN, 512, 328);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC_STAND_IN, FACING_SOUTHEAST);
@@ -1463,15 +1534,19 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_ISAAC_STAND_IN, 0);
     fdActorFaceDirectionAndWait(ACTOR_JENNA_STAND_IN, FACING_WEST);
     // "Sheba, let's see who those people are while they try to sort this out."
-    fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_JENNA_STAND_IN, 0);
+    fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW
+                            | ACTOR_JENNA_STAND_IN,
+                        0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     scFieldActorSetSpritePriority(ACTOR_SHEBA_STAND_IN, 2);
     fdActorGet(ACTOR_JENNA_STAND_IN)->sceneCount = 0;
     fdActorGet(ACTOR_SHEBA_STAND_IN)->sceneCount = 0;
     fdActorSetSpeed(ACTOR_SHEBA_STAND_IN, 0.8);
     fdActorSetSpeed(ACTOR_JENNA_STAND_IN, 0.8);
-    fdActorSetScript(ACTOR_SHEBA_STAND_IN, MarsLighthouseAerieShebaToThosePeopleScript);
-    fdActorSetScript(ACTOR_JENNA_STAND_IN, MarsLighthouseAerieJennaToThosePeopleScript);
+    fdActorSetScript(ACTOR_SHEBA_STAND_IN,
+                     MarsLighthouseAerieShebaToThosePeopleScript);
+    fdActorSetScript(ACTOR_JENNA_STAND_IN,
+                     MarsLighthouseAerieJennaToThosePeopleScript);
     fdActorSetSpeed(ACTOR_KRADEN, 2.4);
     fdActorWalkToAndWait(ACTOR_KRADEN, 540, 340);
     scFieldActorJump(ACTOR_KRADEN, 4, 10);
@@ -1488,7 +1563,8 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     fdScriptShowMessage(ACTOR_SHEBA_STAND_IN, 0);
     scFieldActorSetSpritePriority(ACTOR_JENNA_STAND_IN, 2);
     scFieldActorSetSpritePriority(ACTOR_PIERS_STAND_IN, 2);
-    scFieldActorShowEmote(ACTOR_JENNA_STAND_IN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    scFieldActorShowEmote(
+        ACTOR_JENNA_STAND_IN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorSetSpeed(ACTOR_JENNA_STAND_IN, 1.6);
     fdActorWalkToAndWait(ACTOR_JENNA_STAND_IN, 490, 296);
     fdActorFaceDirection(ACTOR_SHEBA_STAND_IN, FACING_NORTHEAST, 20);
@@ -1514,7 +1590,8 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     // "What's the matter, Jenna?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SHEBA_STAND_IN, 0);
     fdActorFaceDirection(ACTOR_PIERS_STAND_IN, FACING_NORTH, 0);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_ISAAC_STAND_IN, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_GARET_STAND_IN, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_IVAN_STAND_IN, FACING_NORTHWEST, 0);
@@ -1529,7 +1606,8 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     fdActorRunRepeatedMotion(ACTOR_FREED_KYLE, 2);
     // "Nnn... Uhnnn..."
     fdScriptShowMessage(ACTOR_FREED_KYLE, 0);
-    fdActorShowEmote(ACTOR_ISAAC_STAND_IN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_ISAAC_STAND_IN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorFaceDirection(ACTOR_ISAAC_STAND_IN, FACING_NORTHEAST, 40);
     fdActorFaceDirection(ACTOR_MIA_STAND_IN, FACING_WEST, 0);
     fdActorShowEmote(ACTOR_MIA_STAND_IN, EMOTE_IN_FRONT | EMOTE_QUESTION, 20);
@@ -1545,7 +1623,8 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     // "Isaac! I... I know that guy! That's your dad!"
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_GARET_STAND_IN, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA_STAND_IN, FACING_SOUTHEAST);
-    fdActorSetAttachedEffect(ACTOR_SHEBA_STAND_IN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_SHEBA_STAND_IN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "Then...does that mean... the other two are..."
     fdScriptShowMessage(ACTOR_SHEBA_STAND_IN, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
@@ -1578,16 +1657,19 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     fdActorSetSpeed(ACTOR_ISAAC_STAND_IN, 2.4);
     fdActorSetSpeed(ACTOR_GARET_STAND_IN, 2.4);
     fdActorSetScript(ACTOR_JENNA_STAND_IN, MarsLighthouseAerieJennaTurnScript);
-    fdActorSetScript(MainRoutineStateWork.leaderActorId, MarsLighthouseAerieLeaderTurnScript);
+    fdActorSetScript(MainRoutineStateWork.leaderActorId,
+                     MarsLighthouseAerieLeaderTurnScript);
     fdActorSetScript(ACTOR_ISAAC_STAND_IN, MarsLighthouseAerieIsaacTurnScript);
-    fdActorRunScriptAndWait(ACTOR_GARET_STAND_IN, MarsLighthouseAerieGaretTurnScript);
+    fdActorRunScriptAndWait(ACTOR_GARET_STAND_IN,
+                            MarsLighthouseAerieGaretTurnScript);
     scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_PIERS_STAND_IN, 1.6);
     fdActorWalkToAndWait(ACTOR_PIERS_STAND_IN, 528, 320);
     fdActorFaceDirection(ACTOR_PIERS_STAND_IN, FACING_SOUTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_MIA_STAND_IN, FACING_NORTHWEST);
     // "I'll heal Jenna's parents! Quickly, Mia! Tend to Isaac's father!"
-    fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_STAND_IN, 0);
+    fdScriptShowMessage(
+        SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_STAND_IN, 0);
     fdActorSetSpeed(ACTOR_MIA_STAND_IN, 1.6);
     fdActorSetScript(ACTOR_MIA_STAND_IN, MarsLighthouseAerieMiaTurnScript);
     fdActorWalkToAndWait(ACTOR_PIERS_STAND_IN, 486, 308);
@@ -1630,9 +1712,9 @@ void scMarsLighthouseAerieStandAside(Sint32 id)
     scFieldActorSetSpritePriority(id, 1);
 }
 
-// At the beacon, before it is lit: Piers and Mia can heal the three no longer, Kraden tells Jenna
-// they spent their last strength as the dragon, the party turns on the Wise One, and Kraden urges
-// Felix to light the beacon.
+// At the beacon, before it is lit: Piers and Mia can heal the three no longer,
+// Kraden tells Jenna they spent their last strength as the dragon, the party
+// turns on the Wise One, and Kraden urges Felix to light the beacon.
 void scMarsLighthouseAerieUrgeOnToBeacon(void)
 {
     fdScriptStart();
@@ -1646,7 +1728,8 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     scFieldActorSetSpritePriority(ACTOR_MIA, 1);
     scMarsLighthouseAerieStartRisingRings(fdActorGet(ACTOR_PIERS),
                                           &MarsLighthouseAerieRisingRingsA);
-    scMarsLighthouseAerieStartRisingRings(fdActorGet(ACTOR_MIA), &MarsLighthouseAerieRisingRingsB);
+    scMarsLighthouseAerieStartRisingRings(fdActorGet(ACTOR_MIA),
+                                          &MarsLighthouseAerieRisingRingsB);
     scFieldScriptWait(120);
     scMarsLighthouseAerieEndRisingRings(fdActorGet(ACTOR_PIERS));
     scMarsLighthouseAerieEndRisingRings(fdActorGet(ACTOR_MIA));
@@ -1716,21 +1799,24 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     fdActorFaceDirectionAndWait(ACTOR_MIA, FACING_SOUTHWEST);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "Being transformed into a dragon, fighting in that form... This..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 20);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 20);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_STAND);
     scFieldScriptWait(20);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_SOUTHEAST);
     // "What are you saying, Kraden?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     // "In fighting you, your parents were forced to use every last ounce of..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 20);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 20);
     // "They don't have the strength to..."
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     // "Even if they had won the battle, they would not have survived. You..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_EAST, 40);
     fdActorSetSpeed(ACTOR_GARET, 0.8);
     fdActorGet(ACTOR_GARET)->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -1746,12 +1832,14 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     scFieldActorJump(ACTOR_GARET, 2, 10);
     scFieldActorJump(ACTOR_GARET, 4, 10);
     // "You monster!!!"
-    fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
+    fdScriptShowMessage(
+        SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHWEST, 40);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHEAST, 20);
     scFieldActorJump(ACTOR_GARET, 4, 10);
     // "Why did you do this? Why did you make us fight Jenna's parents?"
-    fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
+    fdScriptShowMessage(
+        SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
     fdCameraSetSpeed(4.8);
     fdCameraMoveTo(478, 96, 312, 1);
     fdCameraWaitForArrival();
@@ -1761,7 +1849,8 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_SOUTHWEST);
     scFieldActorJump(ACTOR_SHEBA, 4, 10);
     // "You're no god! You're no protector! You're evil!"
-    fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_SHEBA, 0);
+    fdScriptShowMessage(
+        SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_SHEBA, 0);
     fdCameraMoveTo(480, CAMERA_KEEP, 276, 1);
     fdCameraWaitForArrival();
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHEAST, 20);
@@ -1773,10 +1862,12 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     // "You have no idea the damage done to a child who learns she has..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_PIERS, 0);
     // "That's enough..."
-    fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_ISAAC, 0);
+    fdScriptShowMessage(
+        SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_ISAAC, 0);
     fdCameraMoveTo(512, CAMERA_KEEP, 312, 1);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTHEAST, 0);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTHEAST, 0);
@@ -1784,15 +1875,20 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTH);
     // "I knew what I was doing the moment I raised my sword."
     scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ISAAC, 0, 20);
-    scFieldActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
+    scFieldActorShowEmote(MainRoutineStateWork.leaderActorId,
+                          EMOTE_IN_FRONT | EMOTE_ELLIPSIS,
+                          40);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_EAST);
     scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
     // "We defied the Wise One in order to save the world. Our parents would..."
-    fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_BELOW | ACTOR_ISAAC, 0);
+    fdScriptShowMessage(
+        SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_BELOW | ACTOR_ISAAC, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHWEST);
     // "Don't you think so, Felix?"
     fdScriptOpenMessage(SPEAKER_WINDOW_BELOW | ACTOR_ISAAC, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(
+            MainRoutineStateWork.leaderActorId, 0)
+        == 0)
     {
         fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
         // "You're right. It hurts, but it's true. We didn't do this for..."
@@ -1803,7 +1899,8 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     {
         fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
         FieldStateWork->msg += 1;
-        // "I agree with my brother... But it does no one any good if we don't..."
+        // "I agree with my brother... But it does no one any good if we
+        // don't..."
         fdScriptShowMessage(ACTOR_JENNA, 0);
     }
     fdActorSetSpeed(ACTOR_GARET, 0.8);
@@ -1818,7 +1915,8 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     fdScriptShowMessage(ACTOR_SHEBA, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_WEST, 0);
     scFieldActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
-    // "Kyle and the others saved them, too... They sacrificed their lives so..."
+    // "Kyle and the others saved them, too... They sacrificed their lives
+    // so..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_IVAN, 0);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     // "I never imagined that my actions would help to save the world..."
@@ -1831,7 +1929,8 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
     // "There's little time left, Felix... Use the Mars Star and light the..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTH);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_SOUTH);
     fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdScriptSetFlag(FLAG_MARS_BEACON_LIT);
     fdScriptPlaySound(MUS_MARS_LIGHTHOUSE);
@@ -1848,9 +1947,9 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     scMarsLighthouseAerieStandAside(ACTOR_GARET);
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     fdScriptSetFlag(FLAG_ASKED_FOR_MARS_STAR);
-    // The platform takes its behaviours from the map's spare block: the stairway heads where Kraden
-    // holds Felix back, and the beacon and the ring round it where the voice asks for the Mars
-    // Star.
+    // The platform takes its behaviours from the map's spare block: the
+    // stairway heads where Kraden holds Felix back, and the beacon and the ring
+    // round it where the voice asks for the Mars Star.
     fdMapGridCopyMetatileAttributes(39, 40, 18, 16, 23, 10);
     gmPartyRestoreHpPp(1);
     fdPartyRemoveMemberRestored(PIERS);
@@ -1865,14 +1964,20 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_HAMMA), SPRITE_COLOR_HIDDEN);
     fdActorSetPos(ACTOR_HAMMA, 568, 274);
     fdActorGet(ACTOR_JENNAS_MOTHER_TALK_SPOT)->motionFlags = 0;
-    scFieldActorSetPosAndResetMotion(
-        fdActorGet(ACTOR_JENNAS_MOTHER_TALK_SPOT), toFIXED(492), toFIXED(96), toFIXED(284));
+    scFieldActorSetPosAndResetMotion(fdActorGet(ACTOR_JENNAS_MOTHER_TALK_SPOT),
+                                     toFIXED(492),
+                                     toFIXED(96),
+                                     toFIXED(284));
     fdActorGet(ACTOR_JENNAS_FATHER_TALK_SPOT)->motionFlags = 0;
-    scFieldActorSetPosAndResetMotion(
-        fdActorGet(ACTOR_JENNAS_FATHER_TALK_SPOT), toFIXED(510), toFIXED(96), toFIXED(295));
+    scFieldActorSetPosAndResetMotion(fdActorGet(ACTOR_JENNAS_FATHER_TALK_SPOT),
+                                     toFIXED(510),
+                                     toFIXED(96),
+                                     toFIXED(295));
     fdActorGet(ACTOR_KYLE_TALK_SPOT)->motionFlags = 0;
-    scFieldActorSetPosAndResetMotion(
-        fdActorGet(ACTOR_KYLE_TALK_SPOT), toFIXED(540), toFIXED(96), toFIXED(300));
+    scFieldActorSetPosAndResetMotion(fdActorGet(ACTOR_KYLE_TALK_SPOT),
+                                     toFIXED(540),
+                                     toFIXED(96),
+                                     toFIXED(300));
     sySynch(1);
     fdScriptSetFlag(FLAG_CANNOT_SAVE_HERE);
     fdScriptSetFlag(FLAG_RETREAT_BLOCKED);
@@ -1899,8 +2004,8 @@ void scOrbUpdateRising(ACTOR *self)
     self->timer   += -(TRIG_TURN / 32);
 }
 
-// Every third tick, or every tick once the light has broken through, an orb starts to rise round
-// the beacon's beam.
+// Every third tick, or every tick once the light has broken through, an orb
+// starts to rise round the beacon's beam.
 void scOrbSpawnRising(void)
 {
     ACTOR     *center;
@@ -1918,8 +2023,8 @@ void scOrbSpawnRising(void)
         random = syRandom();
         effect = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
-                                    (Sint32)((Uint32)(random << 8) >> 16 << 16) + center->y.fixed
-                                        - toFIXED(28),
+                                    (Sint32)((Uint32)(random << 8) >> 16 << 16)
+                                        + center->y.fixed - toFIXED(28),
                                     center->z.fixed);
     }
     else
@@ -1929,8 +2034,8 @@ void scOrbSpawnRising(void)
         random = syRandom();
         effect = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
-                                    (Sint32)((Uint32)(random << 6) >> 16 << 16) + center->y.fixed
-                                        - toFIXED(28),
+                                    (Sint32)((Uint32)(random << 6) >> 16 << 16)
+                                        + center->y.fixed - toFIXED(28),
                                     center->z.fixed);
     }
     if (effect != 0)
@@ -1943,9 +2048,10 @@ void scOrbSpawnRising(void)
         effect->circleAngle = angle;
         effect->userValue   = 0;
         effect->update      = (OBJECT_UPDATE)scOrbUpdateRising;
-        effect->speedLimit  = sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
-        sprite->flags       = 0;
-        sprite->priority    = 2;
+        effect->speedLimit =
+            sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
+        sprite->flags    = 0;
+        sprite->priority = 2;
     }
 }
 
@@ -1955,11 +2061,12 @@ void          fdTeleportPlayWhirl(void);
 
 extern Sint32 MarsLighthouseAerieBeaconFireScript[];
 
-// The beacon's fire, a tick event: the background flashes pale yellow and the ground quakes; at
-// tick 24 the fire is put 360 pixels below the floor at (512, 204) and climbs 2.25 pixels a tick, a
-// spark (SPRITE_PARTICLE) made each tick to circle it and a glitter sounding every 8, until it
-// stands 20 pixels above the floor; as it passes the floor the whole palette dims toward RGB(16,
-// 16, 12).
+// The beacon's fire, a tick event: the background flashes pale yellow and the
+// ground quakes; at tick 24 the fire is put 360 pixels below the floor at (512,
+// 204) and climbs 2.25 pixels a tick, a spark (SPRITE_PARTICLE) made each tick
+// to circle it and a glitter sounding every 8, until it stands 20 pixels above
+// the floor; as it passes the floor the whole palette dims toward RGB(16, 16,
+// 12).
 void          scMarsLighthouseAerieRaiseBeaconFire(void)
 {
     ACTOR                     *anchor = fdActorGetById(ACTOR_BEACON_FIRE);
@@ -1974,7 +2081,8 @@ void          scMarsLighthouseAerieRaiseBeaconFire(void)
         case 0:
             fdScriptPlaySound(SE_SHIMMER);
             fdMapGridSetShake(6, 6, 1);
-            fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(31, 31, 24), PALETTES_BG);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(31, 31, 24),
+                                     PALETTES_BG);
             fdPaletteFadeInterpolate(8);
             break;
         case 8:
@@ -1989,13 +2097,15 @@ void          scMarsLighthouseAerieRaiseBeaconFire(void)
             anchor->scaleX  = toFIXED(1);
             anchor->scaleY  = toFIXED(1);
             scActorStopWhereItStands(anchor);
-            fdActorSetScript(ACTOR_BEACON_FIRE, MarsLighthouseAerieBeaconFireScript);
+            fdActorSetScript(ACTOR_BEACON_FIRE,
+                             MarsLighthouseAerieBeaconFireScript);
             break;
         case 25:
             MarsLighthouseAerieBeaconFireTick--;
             if (anchor->y.fixed > 0)
             {
-                fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(16, 16, 12), PALETTES_ALL);
+                fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(16, 16, 12),
+                                         PALETTES_ALL);
                 fdPaletteFadeInterpolate(16);
                 MarsLighthouseAerieBeaconFireTick++;
             }
@@ -2027,28 +2137,30 @@ void          scMarsLighthouseAerieRaiseBeaconFire(void)
     {
         actor = scFieldActorCreate(SPRITE_PARTICLE,
                                    anchor->x.fixed,
-                                   anchor->y.fixed - ((syRandomBelow(80)) << 16) - toFIXED(8),
+                                   anchor->y.fixed - ((syRandomBelow(80)) << 16)
+                                       - toFIXED(8),
                                    anchor->z.fixed);
         if (actor != NULL)
         {
             sprite = actor->sprite;
             fdActorStartScript(actor, MarsLighthouseAerieBeaconSparkScript);
             scFieldActorSetSpriteColor(actor, SPRITE_COLOR_GRB);
-            actor->motionFlags              = 0;
-            angle                           = syRandom() & 0xffff000;
-            actor->circleAngle              = angle;
-            actor->userValue                = 0;
-            phase                           = syRandom() >> 13;
-            actor->sceneCount               = phase;
-            actor->update                   = scMarsLighthouseAerieOrbitBeaconFire;
+            actor->motionFlags = 0;
+            angle              = syRandom() & 0xffff000;
+            actor->circleAngle = angle;
+            actor->userValue   = 0;
+            phase              = syRandom() >> 13;
+            actor->sceneCount  = phase;
+            actor->update      = scMarsLighthouseAerieOrbitBeaconFire;
             // A random spread, which the fire's own at once replaces.
-            actor->speedLimit               = sySin(syRandom() * 0xffff >> 20) * 24;
-            actor->speedLimit               = FIXEDtoINT(anchor->speedLimit);
-            sprite->flags                   = 0;
+            actor->speedLimit  = sySin(syRandom() * 0xffff >> 20) * 24;
+            actor->speedLimit  = FIXEDtoINT(anchor->speedLimit);
+            sprite->flags      = 0;
             ((FIELD_SPR *)sprite)->priority = 1;
         }
     }
-    if (++MarsLighthouseAerieBeaconFireTick > MarsLighthouseAerieBeaconFireTicks)
+    if (++MarsLighthouseAerieBeaconFireTick
+        > MarsLighthouseAerieBeaconFireTicks)
         scFieldCloseEvent(scMarsLighthouseAerieRaiseBeaconFire);
 }
 
@@ -2058,8 +2170,10 @@ void scMarsLighthouseAerieStepBackLeft(Sint32 id)
     ACTOR *actor = fdActorGet(id);
 
     scFieldActorSetSpritePriority(id, 1);
-    scFieldActorSetPosAndResetMotion(
-        actor, actor->x.fixed - toFIXED(16), actor->y.fixed, actor->z.fixed + toFIXED(32));
+    scFieldActorSetPosAndResetMotion(actor,
+                                     actor->x.fixed - toFIXED(16),
+                                     actor->y.fixed,
+                                     actor->z.fixed + toFIXED(32));
 }
 
 // The actor steps back from the beam, to the right.
@@ -2068,8 +2182,10 @@ void scMarsLighthouseAerieStepBackRight(Sint32 id)
     ACTOR *actor = fdActorGet(id);
 
     scFieldActorSetSpritePriority(id, 1);
-    scFieldActorSetPosAndResetMotion(
-        actor, actor->x.fixed + toFIXED(16), actor->y.fixed, actor->z.fixed + toFIXED(32));
+    scFieldActorSetPosAndResetMotion(actor,
+                                     actor->x.fixed + toFIXED(16),
+                                     actor->y.fixed,
+                                     actor->z.fixed + toFIXED(32));
 }
 
 // The actor keeps to the ground as the beacon's beam rises.
@@ -2080,8 +2196,8 @@ void scMarsLighthouseAerieHoldStill(Sint32 id)
 
 extern Sint32 MarsLighthouseAerieBeamNarrowScript[];
 
-// The Mars Star is cast into the beacon: the beam rises, the fire climbs up into it and the beacon
-// is lit.
+// The Mars Star is cast into the beacon: the beam rises, the fire climbs up
+// into it and the beacon is lit.
 void          scMarsLighthouseAerieLightBeacon(void)
 {
     MARS_LIGHTHOUSE_AERIE_SPR *sprite;
@@ -2116,13 +2232,16 @@ void          scMarsLighthouseAerieLightBeacon(void)
     scFieldScriptAddPartyMember(ISAAC, 0);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 512, 280);
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_NORTH);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_NORTH);
     fdActorRunRepeatedMotion(MainRoutineStateWork.leaderActorId, 2);
     scFieldScriptWait(20);
     gmPartyInventoryRemove(ITEM_MYTHRIL_BAG_MARS_STAR);
     anchor = fdActorGet(ACTOR_FELIX);
-    star   = scFieldActorCreate(
-        SPRITE_UNSEEN_MARKER, anchor->x.fixed, anchor->y.fixed + toFIXED(8), anchor->z.fixed);
+    star   = scFieldActorCreate(SPRITE_UNSEEN_MARKER,
+                                anchor->x.fixed,
+                                anchor->y.fixed + toFIXED(8),
+                                anchor->z.fixed);
     if (star != NULL)
     {
         sprite                   = (MARS_LIGHTHOUSE_AERIE_SPR *)star->sprite;
@@ -2138,7 +2257,8 @@ void          scMarsLighthouseAerieLightBeacon(void)
         star->speedLimit   = toFIXED(2) / 5;
         star->acceleration = toFIXED(1) / 20;
         star->gravity      = toFIXED(1) / 2;
-        icon               = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+        icon =
+            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         gmItemLoadIcon(ITEM_MARS_STAR);
         mnVRAMLoad(sprite->vramBlock, ICON_TILE_BYTES, icon->tiles);
         syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
@@ -2164,18 +2284,22 @@ void          scMarsLighthouseAerieLightBeacon(void)
     scFieldActorSetSpritePriority(ACTOR_BEAM_TOP, 2);
     fdScriptPlaySound(SE_RUMBLE);
     fdMapGridSetShake(1, 1, 1);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_BOTTOM), SPRITE_COLOR_WHITE);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_BOTTOM),
+                               SPRITE_COLOR_WHITE);
     bottomBeam              = fdActorGet(ACTOR_BEAM_BOTTOM);
     bottomBeam->scaleX      = toFIXED(1) / 10;
     bottomBeam->scaleY      = -toFIXED(1);
     bottomBeam->motionFlags = 0;
-    scFieldActorSetPosAndResetMotion(bottomBeam, toFIXED(512), toFIXED(64), toFIXED(204));
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_LOWER), SPRITE_COLOR_WHITE);
+    scFieldActorSetPosAndResetMotion(
+        bottomBeam, toFIXED(512), toFIXED(64), toFIXED(204));
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_LOWER),
+                               SPRITE_COLOR_WHITE);
     lowerBeam              = fdActorGet(ACTOR_BEAM_LOWER);
     lowerBeam->scaleX      = toFIXED(1) / 10;
     lowerBeam->scaleY      = -toFIXED(1);
     lowerBeam->motionFlags = 0;
-    scFieldActorSetPosAndResetMotion(lowerBeam, toFIXED(512), toFIXED(96), toFIXED(204));
+    scFieldActorSetPosAndResetMotion(
+        lowerBeam, toFIXED(512), toFIXED(96), toFIXED(204));
     sySetTickEvent(scOrbSpawnRising, EVENT_PASS_TICK);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
@@ -2189,7 +2313,8 @@ void          scMarsLighthouseAerieLightBeacon(void)
     fdActorSetScript(ACTOR_BEAM_LOWER, MarsLighthouseAerieBeamWidenScript);
     fdScriptPlaySound(SE_CRASH);
     fdMapGridSetShake(6, 6, 1);
-    fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24), PALETTES_ALL);
+    fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24),
+                             PALETTES_ALL);
     fdPaletteFadeInterpolate(16);
     sySynch(20);
     fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);
@@ -2199,24 +2324,29 @@ void          scMarsLighthouseAerieLightBeacon(void)
     fdScriptSetFlag(FLAG_BEACON_BROKE_THROUGH);
     fdActorGet(ACTOR_BEAM_BOTTOM)->y.fixed = -toFIXED(56);
     fdActorGet(ACTOR_BEAM_LOWER)->y.fixed  = -toFIXED(24);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_MIDDLE), SPRITE_COLOR_WHITE);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_MIDDLE),
+                               SPRITE_COLOR_WHITE);
     middleBeam              = fdActorGet(ACTOR_BEAM_MIDDLE);
     middleBeam->scaleY      = -toFIXED(1);
     middleBeam->scaleX      = (fdActorGet(ACTOR_BEAM_BOTTOM)->scaleX);
     middleBeam->motionFlags = 0;
-    scFieldActorSetPosAndResetMotion(middleBeam, toFIXED(512), toFIXED(8), toFIXED(204));
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_UPPER), SPRITE_COLOR_WHITE);
+    scFieldActorSetPosAndResetMotion(
+        middleBeam, toFIXED(512), toFIXED(8), toFIXED(204));
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_UPPER),
+                               SPRITE_COLOR_WHITE);
     upperBeam              = fdActorGet(ACTOR_BEAM_UPPER);
     upperBeam->scaleY      = -toFIXED(1);
     upperBeam->scaleX      = (fdActorGet(ACTOR_BEAM_BOTTOM)->scaleX);
     upperBeam->motionFlags = 0;
-    scFieldActorSetPosAndResetMotion(upperBeam, toFIXED(512), toFIXED(40), toFIXED(204));
+    scFieldActorSetPosAndResetMotion(
+        upperBeam, toFIXED(512), toFIXED(40), toFIXED(204));
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_TOP), SPRITE_COLOR_WHITE);
     topBeam              = fdActorGet(ACTOR_BEAM_TOP);
     topBeam->scaleY      = -toFIXED(1);
     topBeam->scaleX      = (fdActorGet(ACTOR_BEAM_BOTTOM)->scaleX);
     topBeam->motionFlags = 0;
-    scFieldActorSetPosAndResetMotion(topBeam, toFIXED(512), toFIXED(72), toFIXED(204));
+    scFieldActorSetPosAndResetMotion(
+        topBeam, toFIXED(512), toFIXED(72), toFIXED(204));
     fdMapGridCopyMetatilesTo(106, 36, 87, 7, 17, 23);
     fdMapGridCopyMetatilesTo(42, 98, 23, 69, 17, 23);
     fdMapGridCopyMetatileAttributes(0, 40, 18, 20, 23, 10);
@@ -2231,12 +2361,15 @@ void          scMarsLighthouseAerieLightBeacon(void)
     scMarsLighthouseAerieStepBackRight(ACTOR_KYLE);
     scMarsLighthouseAerieStepBackRight(ACTOR_ISAAC);
     scMarsLighthouseAerieStepBackRight(ACTOR_MIA);
-    fdActorSetPosAndFacing(
-        MainRoutineStateWork.leaderActorId, toFIXED(484), toFIXED(312), FACING_NORTHEAST);
+    fdActorSetPosAndFacing(MainRoutineStateWork.leaderActorId,
+                           toFIXED(484),
+                           toFIXED(312),
+                           FACING_NORTHEAST);
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     sySynch(1);
     fdMapGridSetShake(4, 4, 1);
-    fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24), PALETTES_ALL);
+    fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24),
+                             PALETTES_ALL);
     fdPaletteFadeInterpolate(120);
     fdActorSetScript(ACTOR_BEAM_BOTTOM, MarsLighthouseAerieBeamNarrowScript);
     fdActorSetScript(ACTOR_BEAM_LOWER, MarsLighthouseAerieBeamNarrowScript);
@@ -2245,7 +2378,8 @@ void          scMarsLighthouseAerieLightBeacon(void)
     fdActorSetScript(ACTOR_BEAM_TOP, MarsLighthouseAerieBeamNarrowScript);
     sySynch(120);
     fdMapGridSetShake(3, 3, 1);
-    fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(16, 16, 12), PALETTES_ALL);
+    fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(16, 16, 12),
+                             PALETTES_ALL);
     fdPaletteFadeInterpolate(120);
     sySynch(120);
     fdMapGridSetShake(2, 2, 1);
@@ -2258,16 +2392,20 @@ void          scMarsLighthouseAerieLightBeacon(void)
     fdActorSetScript(ACTOR_BEAM_LOWER, MarsLighthouseAerieBeamShootUpScript);
     fdActorSetScript(ACTOR_BEAM_MIDDLE, MarsLighthouseAerieBeamShootUpScript);
     fdActorSetScript(ACTOR_BEAM_UPPER, MarsLighthouseAerieBeamShootUpScript);
-    fdActorRunScriptAndWait(ACTOR_BEAM_TOP, MarsLighthouseAerieBeamShootUpScript);
+    fdActorRunScriptAndWait(ACTOR_BEAM_TOP,
+                            MarsLighthouseAerieBeamShootUpScript);
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_BOTTOM), SPRITE_COLOR_HIDDEN);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_BOTTOM),
+                               SPRITE_COLOR_HIDDEN);
     scFieldScriptWait(20);
-    fdActorRunScriptAndWait(ACTOR_BEAM_BOTTOM, MarsLighthouseAerieBeamRiseScript);
+    fdActorRunScriptAndWait(ACTOR_BEAM_BOTTOM,
+                            MarsLighthouseAerieBeamRiseScript);
     scFieldCloseEvent(scOrbSpawnRising);
     actor              = fdActorGet(ACTOR_BEACON_FIRE);
     actor->motionFlags = 0;
     fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEACON_FIRE), SPRITE_COLOR_WHITE);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEACON_FIRE),
+                               SPRITE_COLOR_WHITE);
     scFieldActorSetSpritePriority(ACTOR_BEACON_FIRE, 2);
     MarsLighthouseAerieBeaconFireTick  = 0;
     MarsLighthouseAerieBeaconFireTicks = 240;
@@ -2353,7 +2491,8 @@ void          scMarsLighthouseAerieLightBeacon(void)
     mnMessageShowCentered(((Sint32)MsgMarsLighthouseAerieBeaconIsLit + 9), 1);
     fdPsynergyStopMindReadWave();
     scMarsLighthouseAerieStopLookingAround(ACTOR_MIA);
-    fdActorFaceDirectionAndWait(SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA,
+    fdActorFaceDirectionAndWait(SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT
+                                    | ACTOR_MIA,
                                 FACING_SOUTH);
     fdActorGet(ACTOR_MIA)->update = NULL;
     FieldStateWork->msg++;
@@ -2364,7 +2503,8 @@ void          scMarsLighthouseAerieLightBeacon(void)
     fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);
     fdPaletteFadeInterpolate(20);
     sySynch(20);
-    scFieldScriptSetExitRequest(MARS_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EAST_A);
+    scFieldScriptSetExitRequest(
+        MARS_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EAST_A);
     return;
 }
 
@@ -2380,10 +2520,10 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdActorGet(ACTOR_PIERS)->facing                        = FACING_SOUTH;
     fdActorGet(ACTOR_JENNA)->facing                        = FACING_SOUTH;
     fdActorGet(ACTOR_SHEBA)->facing                        = FACING_SOUTH;
-    fdActorGet(ACTOR_KRADEN)->facing                       = FACING_SOUTH_SOUTHEAST;
-    fdActorGet(ACTOR_ISAAC)->facing                        = FACING_SOUTH;
-    fdActorGet(ACTOR_GARET)->facing                        = FACING_SOUTH;
-    fdActorGet(ACTOR_IVAN)->facing                         = FACING_SOUTH;
+    fdActorGet(ACTOR_KRADEN)->facing = FACING_SOUTH_SOUTHEAST;
+    fdActorGet(ACTOR_ISAAC)->facing  = FACING_SOUTH;
+    fdActorGet(ACTOR_GARET)->facing  = FACING_SOUTH;
+    fdActorGet(ACTOR_IVAN)->facing   = FACING_SOUTH;
     sySynch(1);
     fdActorSetAnimation(ACTOR_JENNAS_MOTHER, PARENT_ANIMATION_ON_BACK);
     fdActorSetAnimation(ACTOR_JENNAS_FATHER, PARENT_ANIMATION_ON_BACK);
@@ -2397,7 +2537,8 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdCameraMoveTo(512, 96, 288, 0);
     fdMapGridCenterOnFollowedPoint();
     sySynch(1);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     scFieldScriptWait(20);
@@ -2440,7 +2581,8 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(20);
     // "When that happens, Mt. Aleph and the lighthouses will probably..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -2548,8 +2690,10 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 40);
     // "Make the decision, Felix! Should we take them with us?"
     fdScriptOpenMessage(ACTOR_IVAN, 0);
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_EAST);
-    scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_EAST);
+    scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId,
+                                            0);
     fdActorWaitForAnimationChange(MainRoutineStateWork.leaderActorId);
     fdPaletteFadeApplyTarget(PALETTE_TINT_MUTED, PALETTES_BG);
     fdPaletteFadeInterpolate(40);
@@ -2572,32 +2716,45 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdCameraWaitForArrival();
     scFieldCloseEvent(scMarsLighthouseAerieSpawnBeaconFlames);
     fdScriptPlaySound(SE_SPIN);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEACON_FIRE), SPRITE_COLOR_DARK);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEACON_GLOW), SPRITE_COLOR_DARK);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEACON_FIRE),
+                               SPRITE_COLOR_DARK);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEACON_GLOW),
+                               SPRITE_COLOR_DARK);
     scFieldActorSetSpritePriority(ACTOR_BEAM_BOTTOM, 2);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_BOTTOM), SPRITE_COLOR_WHITE);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEAM_BOTTOM),
+                               SPRITE_COLOR_WHITE);
     actor                 = fdActorGet(ACTOR_BEAM_BOTTOM);
     actor->scaleY         = -toFIXED(1);
     actor->scaleX         = toFIXED(1) / 10;
     actor->motionFlags    = 0;
     actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    scFieldActorSetPosAndResetMotion(actor, toFIXED(512), toFIXED(64), toFIXED(204));
+    scFieldActorSetPosAndResetMotion(
+        actor, toFIXED(512), toFIXED(64), toFIXED(204));
     for (frame = 0; (Uint32)frame < 40; frame++)
     {
         if (frame == 20)
         {
             fdMapGridSetShake(2, 2, 1);
+            scFieldActorShowEmote(MainRoutineStateWork.leaderActorId,
+                                  EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                                  0);
             scFieldActorShowEmote(
-                MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-            scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-            scFieldActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-            scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-            scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-            scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-            scFieldActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-            scFieldActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+                ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+            scFieldActorShowEmote(
+                ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+            scFieldActorShowEmote(
+                ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+            scFieldActorShowEmote(
+                ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+            scFieldActorShowEmote(
+                ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+            scFieldActorShowEmote(
+                ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+            scFieldActorShowEmote(
+                ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
             fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-            scMarsLighthouseAerieStopLookingAround(MainRoutineStateWork.leaderActorId);
+            scMarsLighthouseAerieStopLookingAround(
+                MainRoutineStateWork.leaderActorId);
             scMarsLighthouseAerieStopLookingAround(ACTOR_JENNA);
             scMarsLighthouseAerieStopLookingAround(ACTOR_SHEBA);
             scMarsLighthouseAerieStopLookingAround(ACTOR_PIERS);
@@ -2611,7 +2768,8 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
         sySynch(1);
     }
     fdScriptPlaySound(MUS_ALCHEMY_UNLEASHED);
-    fdActorSetScript(ACTOR_BEAM_BOTTOM, MarsLighthouseAerieWatchGoldenSunRiseScript);
+    fdActorSetScript(ACTOR_BEAM_BOTTOM,
+                     MarsLighthouseAerieWatchGoldenSunRiseScript);
     scFieldScriptWait(80);
     scFieldActorJump(ACTOR_GARET, 4, 10);
     scFieldActorJump(ACTOR_GARET, 6, 10);
@@ -2665,12 +2823,14 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     fdCameraMoveTo(512, CAMERA_KEEP, 312, 1);
     fdActorSetPos(ACTOR_BEACON_FIRE, 0, 0);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEACON_GLOW), SPRITE_COLOR_WHITE);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_BEACON_GLOW),
+                               SPRITE_COLOR_WHITE);
     scFieldActorSetSpritePriority(ACTOR_BEACON_GLOW, 1);
     fdActorGet(ACTOR_BEACON_GLOW)->priorityFlags &= ~ACTOR_PRIORITY_UNDERFOOT;
     fdScriptPlaySound(SE_SPIN);
     fdMapGridSetShake(3, 3, 1);
-    fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(16, 16, 12), PALETTES_ALL);
+    fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(16, 16, 12),
+                             PALETTES_ALL);
     fdPaletteFadeInterpolate(40);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
@@ -2707,7 +2867,8 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     // "The beacon!"
     fdScriptShowMessage(ACTOR_MIA, 0);
-    fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PIERS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(20);
     // "Jenna... We have to move your parents!"
     fdScriptShowMessage(ACTOR_PIERS, 0);
@@ -2736,12 +2897,14 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     return;
 }
 
-// Before the beacon is lit, Felix walks away south from the three as they lie dying and reaches the
-// head of the broad stairway down from the beacon's platform on its west half (metatiles (29, 23)
-// and (30, 23), whose behaviour scMarsLighthouseAerieUrgeOnToBeacon copies there from the map's
-// spare block at (45, 53) and (46, 53)). Kraden turns to him: "Do not let your sadness overwhelm
-// you, Felix! Go! Once the beacon has been ignited, you can mourn as much as you need." and Felix
-// walks back up onto the platform, to (480, 348), south-west of them.
+// Before the beacon is lit, Felix walks away south from the three as they lie
+// dying and reaches the head of the broad stairway down from the beacon's
+// platform on its west half (metatiles (29, 23) and (30, 23), whose behaviour
+// scMarsLighthouseAerieUrgeOnToBeacon copies there from the map's spare block
+// at (45, 53) and (46, 53)). Kraden turns to him: "Do not let your sadness
+// overwhelm you, Felix! Go! Once the beacon has been ignited, you can mourn as
+// much as you need." and Felix walks back up onto the platform, to (480, 348),
+// south-west of them.
 void scMarsLighthouseAerieHoldBackFromParents(void)
 {
     fdScriptStart();
@@ -2756,10 +2919,11 @@ void scMarsLighthouseAerieHoldBackFromParents(void)
     fdScriptEnd();
 }
 
-// The same at the head of the stairway's east half (metatiles (33, 23) and (34, 23), from the spare
-// block's (49, 53) and (50, 53)): Kraden turns to him, "Do not let your sadness overwhelm you,
-// Felix! Go! Once the beacon has been ignited, you can mourn as much as you need. I will protect
-// you.", and Felix walks back up onto the platform, to (544, 348), south-east of them.
+// The same at the head of the stairway's east half (metatiles (33, 23) and (34,
+// 23), from the spare block's (49, 53) and (50, 53)): Kraden turns to him, "Do
+// not let your sadness overwhelm you, Felix! Go! Once the beacon has been
+// ignited, you can mourn as much as you need. I will protect you.", and Felix
+// walks back up onto the platform, to (544, 348), south-east of them.
 void scMarsLighthouseAerieHoldBackFromParentsAgain(void)
 {
     fdScriptStart();
@@ -2774,8 +2938,9 @@ void scMarsLighthouseAerieHoldBackFromParentsAgain(void)
     fdScriptEnd();
 }
 
-// Felix steps up to the beacon, and the voice asks: "Will you cast in the Mars Star?" Yes lights
-// the beacon (scMarsLighthouseAerieLightBeacon); no leaves it to be asked again once he steps back.
+// Felix steps up to the beacon, and the voice asks: "Will you cast in the Mars
+// Star?" Yes lights the beacon (scMarsLighthouseAerieLightBeacon); no leaves it
+// to be asked again once he steps back.
 void scMarsLighthouseAerieOfferToCastMarsStar(void)
 {
     fdScriptStart();
@@ -2785,7 +2950,9 @@ void scMarsLighthouseAerieOfferToCastMarsStar(void)
     scFieldScriptSetMessageId(MsgMarsLighthouseAerieWillYouCastInMars);
     // "Will you cast in the Mars Star?"
     fdScriptOpenMessage(ACTOR_VOICE, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(
+            MainRoutineStateWork.leaderActorId, 0)
+        == 0)
     {
         fdActorSetPos(ACTOR_VOICE, 0, 0);
         sySynch(1);
@@ -2797,16 +2964,16 @@ void scMarsLighthouseAerieOfferToCastMarsStar(void)
     fdScriptEnd();
 }
 
-// Felix has stepped back from the beacon without casting in the Mars Star: the voice will ask again
-// when he steps up to it.
+// Felix has stepped back from the beacon without casting in the Mars Star: the
+// voice will ask again when he steps up to it.
 void scMarsLighthouseAerieClearCastOffer(void)
 {
     syGameFlagClear(FLAG_ASKED_FOR_MARS_STAR);
 }
 
 #if HALT_ON_MARS_AERIE_SPEAKERS
-// In every edition but the Japanese: the one Halt holds speaks haltingly, with a pause before each
-// character.
+// In every edition but the Japanese: the one Halt holds speaks haltingly, with
+// a pause before each character.
 void scMarsLighthouseAerieStartTalkWhileHalted(Sint32 id)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
@@ -2817,8 +2984,8 @@ void scMarsLighthouseAerieStartTalkWhileHalted(Sint32 id)
 #endif
 
 #if HALT_ON_MARS_AERIE_SPEAKERS
-// In every edition but the Japanese: the talk over, Halt's hold on its speaker ends, and with it
-// the halting speech.
+// In every edition but the Japanese: the talk over, Halt's hold on its speaker
+// ends, and with it the halting speech.
 void scMarsLighthouseAerieEndTalkWhileHalted(Sint32 id)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
@@ -2834,8 +3001,9 @@ void scMarsLighthouseAerieEndTalkWhileHalted(Sint32 id)
 }
 #endif
 
-// Felix talks to Ivan, who stands by the three: "Felix, I understand your loss..." In every edition
-// but the Japanese, if Halt holds him, he speaks haltingly.
+// Felix talks to Ivan, who stands by the three: "Felix, I understand your
+// loss..." In every edition but the Japanese, if Halt holds him, he speaks
+// haltingly.
 void scMarsLighthouseAerieTalkToIvan(void)
 {
     fdScriptStart();
@@ -2856,8 +3024,8 @@ void scMarsLighthouseAerieTalkToIvan(void)
     fdScriptEnd();
 }
 
-// Felix talks to Jenna's mother as she lies dying: "Uhhhhnnn... Felix... I...can't see you, but I
-// sense that you're..."
+// Felix talks to Jenna's mother as she lies dying: "Uhhhhnnn... Felix...
+// I...can't see you, but I sense that you're..."
 void scMarsLighthouseAerieTalkToJennasMother(void)
 {
     fdScriptStart();
@@ -2874,8 +3042,8 @@ void scMarsLighthouseAerieTalkToJennasMother(void)
     fdScriptEnd();
 }
 
-// Felix talks to Kyle, Isaac's father, as he lies dying: "*Koff! Koff!* Felix... You made it
-// back...alive..."
+// Felix talks to Kyle, Isaac's father, as he lies dying: "*Koff! Koff!*
+// Felix... You made it back...alive..."
 void scMarsLighthouseAerieTalkToKyle(void)
 {
     fdScriptStart();
@@ -2892,8 +3060,8 @@ void scMarsLighthouseAerieTalkToKyle(void)
     fdScriptEnd();
 }
 
-// Felix talks to Jenna's father as he lies dying: "Unnnn... Felix? ...Jenna? I am so happy...to
-// have one last chance..."
+// Felix talks to Jenna's father as he lies dying: "Unnnn... Felix? ...Jenna? I
+// am so happy...to have one last chance..."
 void scMarsLighthouseAerieTalkToJennasFather(void)
 {
     fdScriptStart();
@@ -2911,7 +3079,8 @@ void scMarsLighthouseAerieTalkToJennasFather(void)
 }
 
 #if HALT_ON_MARS_AERIE_SPEAKERS
-// In every edition but the Japanese: Halt on one of the three holds the speaker beside them.
+// In every edition but the Japanese: Halt on one of the three holds the speaker
+// beside them.
 void scMarsLighthouseAerieHaltSpeaker(Sint32 spot, Sint32 speaker)
 {
     ACTOR              *talkSpot = fdActorGet(spot);
@@ -2929,16 +3098,19 @@ void scMarsLighthouseAerieHaltSpeaker(Sint32 spot, Sint32 speaker)
 #endif
 
 #if HALT_ON_MARS_AERIE_SPEAKERS
-// In every edition but the Japanese: Ivan is held where he stands while he talks.
+// In every edition but the Japanese: Ivan is held where he stands while he
+// talks.
 void scMarsLighthouseAerieHaltIvan(void)
 {
     scMarsLighthouseAerieHaltSpeaker(ACTOR_HAMMA, ACTOR_IVAN);
 }
 
-// In every edition but the Japanese: Jenna's mother is held where she lies while she talks.
+// In every edition but the Japanese: Jenna's mother is held where she lies
+// while she talks.
 void scMarsLighthouseAerieHaltJennasMother(void)
 {
-    scMarsLighthouseAerieHaltSpeaker(ACTOR_JENNAS_MOTHER_TALK_SPOT, ACTOR_JENNAS_MOTHER);
+    scMarsLighthouseAerieHaltSpeaker(ACTOR_JENNAS_MOTHER_TALK_SPOT,
+                                     ACTOR_JENNAS_MOTHER);
 }
 
 // In every edition but the Japanese: Kyle is held where he lies while he talks.
@@ -2947,19 +3119,22 @@ void scMarsLighthouseAerieHaltKyle(void)
     scMarsLighthouseAerieHaltSpeaker(ACTOR_KYLE_TALK_SPOT, ACTOR_KYLE);
 }
 
-// In every edition but the Japanese: Jenna's father is held where he lies while he talks.
+// In every edition but the Japanese: Jenna's father is held where he lies while
+// he talks.
 void scMarsLighthouseAerieHaltJennasFather(void)
 {
-    scMarsLighthouseAerieHaltSpeaker(ACTOR_JENNAS_FATHER_TALK_SPOT, ACTOR_JENNAS_FATHER);
+    scMarsLighthouseAerieHaltSpeaker(ACTOR_JENNAS_FATHER_TALK_SPOT,
+                                     ACTOR_JENNAS_FATHER);
 }
 #endif
 
 #include "shared/teleport_shimmer.c"
 
-// Each tick of an actor's rings: a ring climbs RING_CLIMB pixels up the actor, swelling and
-// shrinking as it goes, and the next starts with a chime RING_INTERVAL ticks later, two at a time,
-// while the actor's colours cycle. Once stopped, the rings climb out and the actor's colours come
-// back. The Psynergy test's dbPsynergyTestUpdateRings is the same function.
+// Each tick of an actor's rings: a ring climbs RING_CLIMB pixels up the actor,
+// swelling and shrinking as it goes, and the next starts with a chime
+// RING_INTERVAL ticks later, two at a time, while the actor's colours cycle.
+// Once stopped, the rings climb out and the actor's colours come back. The
+// Psynergy test's dbPsynergyTestUpdateRings is the same function.
 void scMarsLighthouseAerieUpdateRisingRings(ACTOR *actor)
 {
     VECTOR3        pos;
@@ -2972,8 +3147,9 @@ void scMarsLighthouseAerieUpdateRisingRings(ACTOR *actor)
 
     // Every other tick, the next of the normal colours and the five swaps.
     if (*count & 1)
-        fdActorSetSpriteColorMode(
-            actor, (Uint8)((Uint32)((COUNTER_BITS *)count)->rest % (SPRITE_COLOR_BRG + 1)));
+        fdActorSetSpriteColorMode(actor,
+                                  (Uint8)((Uint32)((COUNTER_BITS *)count)->rest
+                                          % (SPRITE_COLOR_BRG + 1)));
     if (actor->sceneCount == 0)
     {
         if ((*count & (RING_INTERVAL - 1)) == 0)
@@ -3046,15 +3222,17 @@ void scMarsLighthouseAerieStartRisingRings(ACTOR *actor, SPARKLE_STATE *state)
     Sint32      offset;
 
     state->vramEntry = syVRAMCacheFindFreeEntry();
-    mnVRAMLoad(state->vramEntry, 8 * TILE_SIZE_4BPP, MarsLighthouseAerieRisingRingTiles);
-    state->nextPair     = 0;
-    state->heights[0]   = RING_NOT_STARTED;
-    state->heights[1]   = RING_NOT_STARTED;
-    state->actor        = actor;
-    actor->sceneCount   = 0;
-    actor->sceneByte    = 0;
-    actor->update       = scMarsLighthouseAerieUpdateRisingRings;
-    tile                = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
+    mnVRAMLoad(state->vramEntry,
+               8 * TILE_SIZE_4BPP,
+               MarsLighthouseAerieRisingRingTiles);
+    state->nextPair   = 0;
+    state->heights[0] = RING_NOT_STARTED;
+    state->heights[1] = RING_NOT_STARTED;
+    state->actor      = actor;
+    actor->sceneCount = 0;
+    actor->sceneByte  = 0;
+    actor->update     = scMarsLighthouseAerieUpdateRisingRings;
+    tile = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
     actor->watchedActor = (union FIELD_OBJECT *)state;
     for (row = 0; row <= 1; row++)
     {

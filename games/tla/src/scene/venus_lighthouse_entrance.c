@@ -1,14 +1,17 @@
-// Outside the Venus Lighthouse, where the prologue hands the story to Jenna. Felix has left the
-// group, and Jenna and Kraden come out of the lighthouse alone:
+// Outside the Venus Lighthouse, where the prologue hands the story to Jenna.
+// Felix has left the group, and Jenna and Kraden come out of the lighthouse
+// alone:
 //
-// - Two birds land below the door (scVenusLighthouseEntranceBirdsLand) and fly off as the party
-//   walks past (scVenusLighthouseEntranceBirdsFlyOff).
-// - Tolbi's soldiers and the workmen of Lalivero close in. Alex arrives, sends Jenna and Kraden
-//   west to Idejima, throws two soldiers skyward on columns of water and drives the rest off
+// - Two birds land below the door (scVenusLighthouseEntranceBirdsLand) and fly
+//   off as the party walks past (scVenusLighthouseEntranceBirdsFlyOff).
+// - Tolbi's soldiers and the workmen of Lalivero close in. Alex arrives, sends
+//   Jenna and Kraden west to Idejima, throws two soldiers skyward on columns of
+//   water and drives the rest off
 //   (scVenusLighthouseEntranceSoldiersAmbushParty).
 // - On the road west a Ruffian left to wait for backup fights the two
-//   (scVenusLighthouseEntranceRuffianWaitsForBackup). A lost battle in the prologue wakes them by
-//   the door, with Alex come back for them (scVenusLighthouseEntranceWakeUp).
+//   (scVenusLighthouseEntranceRuffianWaitsForBackup). A lost battle in the
+//   prologue wakes them by the door, with Alex come back for them
+//   (scVenusLighthouseEntranceWakeUp).
 #include "field/actor_script.h"
 #include "field/script_inline.h"
 #include "field/field.h"
@@ -20,40 +23,46 @@
 
 void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id);
 
-// Set as Tolbi's soldiers ambush the party; the soldiers and workmen are gone from then on.
+// Set as Tolbi's soldiers ambush the party; the soldiers and workmen are gone
+// from then on.
 #define FLAG_VENUS_LIGHTHOUSE_AMBUSH_SEEN    0x890
 // Set as the birds land the first time the party comes out of the lighthouse.
 #define FLAG_VENUS_LIGHTHOUSE_BIRDS_LANDED   0x891
 // Set as the birds fly off; they are gone from then on.
 #define FLAG_VENUS_LIGHTHOUSE_BIRDS_FLEW_OFF 0x892
-// Set as the party comes back from beating the Ruffian who waited for backup; he then lies beaten
-// by the road.
+// Set as the party comes back from beating the Ruffian who waited for backup;
+// he then lies beaten by the road.
 #define FLAG_VENUS_LIGHTHOUSE_RUFFIAN_BEATEN 0x893
 
 // The ways into the scene that its set-up answers, besides scene_exits.h's.
 typedef enum VENUS_LIGHTHOUSE_ENTRANCE_ENTRANCE
 {
-    // The map's own way in, in the lighthouse's doorway at the top of its stairs: the party goes on
-    // to it once Jenna takes over, and wakes there after a defeat.
-    ENTRANCE_LIGHTHOUSE_DOOR      = 1,
-    // On the path south of the plaza, between the bushes: where the debug menu's Venus Lighthouse
-    // start puts the party (gmMainRoutineRun).
-    ENTRANCE_PLAZA_PATH           = 10,
-    // Further south, between the workmen and the soldiers.
-    ENTRANCE_BY_WORKMEN           = 11,
-    // On the west road, beside the Ruffian who waits for backup.
-    ENTRANCE_WEST_ROAD            = 12,
-    // Where the prologue hands the party to Jenna: Felix, Sheba and Piers leave it.
-    ENTRANCE_JENNA_TAKES_OVER     = 90,
+    ENTRANCE_LIGHTHOUSE_DOOR      = 1,  // The map's own way in, in the
+                                        // lighthouse's doorway at the top of
+                                        // its stairs: the party goes on to it
+                                        // once Jenna takes over, and wakes
+                                        // there after a defeat.
+    ENTRANCE_PLAZA_PATH           = 10, // On the path south of the plaza,
+                                        // between the bushes: where the debug
+                                        // menu's Venus Lighthouse start puts
+                                        // the party (gmMainRoutineRun).
+    ENTRANCE_BY_WORKMEN           = 11, // Further south, between the workmen
+                                        // and the soldiers.
+    ENTRANCE_WEST_ROAD            = 12, // On the west road, beside the Ruffian
+                                        // who waits for backup.
+    ENTRANCE_JENNA_TAKES_OVER     = 90, // Where the prologue hands the party to
+                                        // Jenna: Felix, Sheba and Piers leave
+                                        // it.
     // Back from the battle with the Ruffian who waited for backup.
     ENTRANCE_AFTER_RUFFIAN_BATTLE = 99
 } VENUS_LIGHTHOUSE_ENTRANCE_ENTRANCE;
 
-// The map metatiles the step cues answer, by the behaviour the map gives them: the row before the
-// lighthouse door, either side of it (metatiles (17, 7) to (29, 7)), where the birds take off; the
-// path below the door, metatiles (21, 15) to (25, 15), where the soldiers close in; the road west,
-// metatiles (5, 14) to (5, 18), where the Ruffian waits; and the way east, metatiles (28, 24) to
-// (28, 29), where Kraden turns Jenna back.
+// The map metatiles the step cues answer, by the behaviour the map gives them:
+// the row before the lighthouse door, either side of it (metatiles (17, 7) to
+// (29, 7)), where the birds take off; the path below the door, metatiles (21,
+// 15) to (25, 15), where the soldiers close in; the road west, metatiles (5,
+// 14) to (5, 18), where the Ruffian waits; and the way east, metatiles (28, 24)
+// to (28, 29), where Kraden turns Jenna back.
 typedef enum VENUS_LIGHTHOUSE_ENTRANCE_METATILE
 {
     METATILE_BESIDE_DOOR = 9,
@@ -62,7 +71,8 @@ typedef enum VENUS_LIGHTHOUSE_ENTRANCE_METATILE
     METATILE_WAY_EAST    = 12
 } VENUS_LIGHTHOUSE_ENTRANCE_METATILE;
 
-// Alex's own animations (alex.tsv) as he casts: raising a hand, then lowering it.
+// Alex's own animations (alex.tsv) as he casts: raising a hand, then lowering
+// it.
 enum
 {
     ANIM_ALEX_RAISE_HAND = 8,
@@ -74,28 +84,30 @@ typedef enum VENUS_LIGHTHOUSE_ENTRANCE_ACTOR_ID
 {
     ACTOR_KRADEN = ACTOR_FIRST_PLACED,
     ACTOR_ALEX,
-    // The two birds that land by the door and fly off.
-    ACTOR_WEST_BIRD,
+    ACTOR_WEST_BIRD, // The two birds that land by the door and fly off.
     ACTOR_EAST_BIRD,
-    // Tolbi's soldiers: the two Alex hurls skyward, the two who flee before him and the one sent to
-    // Lalivero for backup.
+    // Tolbi's soldiers: the two Alex hurls skyward, the two who flee before him
+    // and the one sent to Lalivero for backup.
     ACTOR_SHOUTING_SOLDIER,
     ACTOR_SURPRISED_SOLDIER,
     ACTOR_DOUBTING_SOLDIER,
     ACTOR_SOLDIER_CAPTAIN,
     ACTOR_SOLDIER_SENT_FOR_BACKUP,
-    // The workmen of Lalivero who come looking for Sheba: four who run from Alex, and the one their
-    // boss sends to the caves.
+    // The workmen of Lalivero who come looking for Sheba: four who run from
+    // Alex, and the one their boss sends to the caves.
     ACTOR_SCOLDING_WORKMAN,
     ACTOR_INDIGNANT_WORKMAN,
     ACTOR_EAGER_WORKMAN,
     ACTOR_WORKMAN_BOSS,
     ACTOR_WORKMAN_SENT_TO_CAVES,
-    // The Ruffian left on the road west to wait for backup.
-    ACTOR_WAITING_RUFFIAN
+    ACTOR_WAITING_RUFFIAN // The Ruffian left on the road west to wait for
+                          // backup.
 } VENUS_LIGHTHOUSE_ENTRANCE_ACTOR_ID;
 
-void          scVenusLighthouseEntranceEmitDust(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z);
+void          scVenusLighthouseEntranceEmitDust(ACTOR *actor,
+                                                Sint32 x,
+                                                Sint32 y,
+                                                Sint32 z);
 void          scVenusLighthouseEntranceStartDust(void);
 void          scVenusLighthouseEntranceStopDust(void);
 void          scVenusLighthouseEntranceUpdateBlastColumn(void);
@@ -109,36 +121,37 @@ extern Sint32 VenusLighthouseEntranceBirdLands[];
 // The birds' animations (seagull.tsv).
 enum
 {
-    // Two flaps, settling with the wings folded.
-    ANIM_BIRD_LAND     = 2,
-    // Spreading the wings to take off.
-    ANIM_BIRD_TAKE_OFF = 3,
+    ANIM_BIRD_LAND     = 2, // Two flaps, settling with the wings folded.
+    ANIM_BIRD_TAKE_OFF = 3, // Spreading the wings to take off.
     ANIM_BIRD_FLY      = 4,
     // Perched, the wings folded.
     ANIM_BIRD_PERCH    = 5
 };
 
-// The Ruffian's and the workmen's own animations (ruffian.tsv, strongman.tsv and
-// bald_muscular_man.tsv).
+// The Ruffian's and the workmen's own animations (ruffian.tsv, strongman.tsv
+// and bald_muscular_man.tsv).
 enum
 {
-    // Shaking his head quickly, over and over, as he grumbles at being left to wait.
-    ANIM_RUFFIAN_FRET           = 5,
-    // As he begs to be let go: past the last of ruffian.tsv (6), so he holds still in his standing
-    // picture.
-    ANIM_RUFFIAN_BEG            = 12,
-    // The walk at twice the pace.
-    ANIM_WORKMAN_RUN            = 10,
-    // A person's head shake, fast and eight times over, as he picks himself up dazed.
+    ANIM_RUFFIAN_FRET           = 5,  // Shaking his head quickly, over and
+                                      // over, as he grumbles at being left to
+                                      // wait.
+    ANIM_RUFFIAN_BEG            = 12, // As he begs to be let go: past the last
+                                      // of ruffian.tsv (6), so he holds still
+                                      // in his standing picture.
+    ANIM_WORKMAN_RUN            = 10, // The walk at twice the pace.
+    // A person's head shake, fast and eight times over, as he picks himself up
+    // dazed.
     ANIM_WORKMAN_SHAKE_OFF_DAZE = 11
 };
 
-// The dust puffs kept at once, each emitted in turn over the oldest, and the ticks a puff lasts.
+// The dust puffs kept at once, each emitted in turn over the oldest, and the
+// ticks a puff lasts.
 #define DUST_PUFFS      96
 #define DUST_PUFF_TICKS 16
 
-// The dust puffs' state, kept in RamHeapSlots' menu runtime while they play: their pictures, the
-// puffs each with its place and sprite, and the next to emit.
+// The dust puffs' state, kept in RamHeapSlots' menu runtime while they play:
+// their pictures, the puffs each with its place and sprite, and the next to
+// emit.
 typedef struct DUST_PUFF_STATE
 {
     Uint8       pictures[2048]; // decompressed, then loaded into the VRAM cache
@@ -169,38 +182,44 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// Talking to the soldier in front of the three in a row, before the ambush: the screen turns blue,
-// a column of water rises under him and throws him up off the top of the screen, as Alex's Psynergy
-// does in the ambush, and the colours come back. The player never gets to talk to him: the soldiers
-// stand south of the plaza, and the only way down to them is the path between the bushes, which the
-// metatiles below the door, (21, 15) to (25, 15), span from side to side; stepping there starts the
-// ambush, after which they are gone. Walking Jenna down either side stair from the lighthouse door
-// reaches the plaza without starting it, and the bushes stop her there.
+// Talking to the soldier in front of the three in a row, before the ambush: the
+// screen turns blue, a column of water rises under him and throws him up off
+// the top of the screen, as Alex's Psynergy does in the ambush, and the colours
+// come back. The player never gets to talk to him: the soldiers stand south of
+// the plaza, and the only way down to them is the path between the bushes,
+// which the metatiles below the door, (21, 15) to (25, 15), span from side to
+// side; stepping there starts the ambush, after which they are gone. Walking
+// Jenna down either side stair from the lighthouse door reaches the plaza
+// without starting it, and the bushes stop her there.
 void scVenusLighthouseEntranceBlastActorWithPsynergy(Sint32 soldierId)
 {
     fdStartColorTransition(8, RGB(4, 4, 16));
     fdBattleEffectStartArcEffect();
-    fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_JENNA), CASTER_LOOK_CYCLING_COLORS);
+    fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_JENNA),
+                                      CASTER_LOOK_CYCLING_COLORS);
     scFieldScriptWait(20);
     scVenusLighthouseEntranceBlastActorSkyward(soldierId);
-    fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_JENNA), CASTER_LOOK_NORMAL);
+    fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_JENNA),
+                                      CASTER_LOOK_NORMAL);
     fdBattleEffectWaitForArcGroups();
     fdBattleEffectEndArcEffect();
     fdStartPaletteTransition(8);
 }
 
-// The update of a soldier or workman running off: dust kicks up at his feet, with a scuff every
-// eighth tick.
+// The update of a soldier or workman running off: dust kicks up at his feet,
+// with a scuff every eighth tick.
 void scVenusLighthouseEntranceKickUpDust(ACTOR *actor)
 {
-    scVenusLighthouseEntranceEmitDust(actor, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+    scVenusLighthouseEntranceEmitDust(
+        actor, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     if (++actor->timer % 8 == 0)
         fdScriptPlaySound(SE_CHEST_CLOSE);
 }
 
-// Talking to the soldier captain, before the ambush: he dashes off north-east a few steps and back
-// again, kicking up a trail of dust with a scuffing sound. The player never gets to talk to him,
-// for the reason given at scVenusLighthouseEntranceBlastActorWithPsynergy.
+// Talking to the soldier captain, before the ambush: he dashes off north-east a
+// few steps and back again, kicking up a trail of dust with a scuffing sound.
+// The player never gets to talk to him, for the reason given at
+// scVenusLighthouseEntranceBlastActorWithPsynergy.
 void scVenusLighthouseEntranceRunAndKickUpDust(Sint32 actorId)
 {
     ACTOR *actor = fdActorGet(actorId);
@@ -229,9 +248,9 @@ Sint32 scInit(void)
     ACTOR *ruffian;
     ACTOR *leader;
 
-    FieldStateWork->transition  = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    leader                      = fdActorGet(MainRoutineStateWork.leaderActorId);
-    leader->priorityFlags      |= ACTOR_PRIORITY_IGNORES_RISES;
+    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
+    leader                     = fdActorGet(MainRoutineStateWork.leaderActorId);
+    leader->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdActorSetAnimation(ACTOR_WEST_BIRD, ANIM_BIRD_PERCH);
     scFieldActorSetSpritePriority(ACTOR_WEST_BIRD, 1);
     fdActorSetAnimation(ACTOR_EAST_BIRD, ANIM_BIRD_PERCH);
@@ -256,7 +275,8 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_WORKMAN_BOSS, 0, 0);
         fdActorSetPos(ACTOR_WORKMAN_SENT_TO_CAVES, 0, 0);
     }
-    if (MainRoutineStateWork.entrance == VENUS_LIGHTHOUSE_ENTRANCE_FROM_VENUS_LIGHTHOUSE)
+    if (MainRoutineStateWork.entrance
+        == VENUS_LIGHTHOUSE_ENTRANCE_FROM_VENUS_LIGHTHOUSE)
     {
         if (!fdScriptGetFlag(FLAG_VENUS_LIGHTHOUSE_BIRDS_LANDED))
         {
@@ -283,7 +303,8 @@ Sint32 scInit(void)
         gmPartyRemoveMember(FELIX);
         gmPartyRemoveMember(SHEBA);
         gmPartyRemoveMember(PIERS);
-        fdScriptSetDestination(SCENE_VENUS_LIGHTHOUSE_ENTRANCE, ENTRANCE_LIGHTHOUSE_DOOR);
+        fdScriptSetDestination(SCENE_VENUS_LIGHTHOUSE_ENTRANCE,
+                               ENTRANCE_LIGHTHOUSE_DOOR);
     }
     if (!fdScriptGetFlag(FLAG_VENUS_LIGHTHOUSE_RUFFIAN_BEATEN))
     {
@@ -295,9 +316,11 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_WAITING_RUFFIAN, 40, 248);
         ruffian         = fdActorGet(ACTOR_WAITING_RUFFIAN);
         ruffian->facing = FACING_SOUTH;
-        fdActorFallOverWithAnimationById(ACTOR_WAITING_RUFFIAN, FACING_SOUTH, 0);
+        fdActorFallOverWithAnimationById(
+            ACTOR_WAITING_RUFFIAN, FACING_SOUTH, 0);
         scFieldActorSetSpritePriority(ACTOR_WAITING_RUFFIAN, 3);
-        fdActorSetMovementType(fdActorGet(ACTOR_WAITING_RUFFIAN), MOVEMENT_TYPE_SQUASH);
+        fdActorSetMovementType(fdActorGet(ACTOR_WAITING_RUFFIAN),
+                               MOVEMENT_TYPE_SQUASH);
     }
     return 0;
 }
@@ -307,7 +330,8 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// As Jenna and Kraden first come out of the lighthouse, two birds fly down and land below the door.
+// As Jenna and Kraden first come out of the lighthouse, two birds fly down and
+// land below the door.
 void scVenusLighthouseEntranceBirdsLand(void)
 {
     ACTOR *westBird;
@@ -319,13 +343,15 @@ void scVenusLighthouseEntranceBirdsLand(void)
     westBird->gravity      = toFIXED(1) / 100;
     westBird->speedLimit   = toFIXED(3) / 2;
     westBird->acceleration = toFIXED(1) / 2;
-    scFieldActorSetPosAndResetMotion(westBird, toFIXED(216), toFIXED(96), toFIXED(176));
+    scFieldActorSetPosAndResetMotion(
+        westBird, toFIXED(216), toFIXED(96), toFIXED(176));
     eastBird               = fdActorGet(ACTOR_EAST_BIRD);
     eastBird->motionFlags  = 0;
     eastBird->gravity      = toFIXED(3) / 100;
     eastBird->speedLimit   = toFIXED(3) / 2;
     eastBird->acceleration = toFIXED(1) / 2;
-    scFieldActorSetPosAndResetMotion(eastBird, toFIXED(616), toFIXED(96), toFIXED(152));
+    scFieldActorSetPosAndResetMotion(
+        eastBird, toFIXED(616), toFIXED(96), toFIXED(152));
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(376, CAMERA_KEEP, 248, 0);
     fdScriptStartScreenTransition();
@@ -350,7 +376,8 @@ void scVenusLighthouseEntranceBirdsLand(void)
 
 extern Sint32 VenusLighthouseEntranceBirdFlies[];
 
-// Walking past the lighthouse door, metatiles (17, 7) to (29, 7), the birds take off and fly away.
+// Walking past the lighthouse door, metatiles (17, 7) to (29, 7), the birds
+// take off and fly away.
 void          scVenusLighthouseEntranceBirdsFlyOff(void)
 {
     ACTOR *westBird;
@@ -380,10 +407,11 @@ void          scVenusLighthouseEntranceBirdsFlyOff(void)
     fdScriptEnd();
 }
 
-// Walking down the path below the lighthouse door, metatiles (21, 15) to (25, 15): Tolbi's soldiers
-// and the workmen of Lalivero close in on Jenna and Kraden. Alex arrives, tells them to meet him at
-// Idejima, throws two soldiers skyward on columns of water and sends the workmen running, then
-// follows the last soldiers to Lalivero.
+// Walking down the path below the lighthouse door, metatiles (21, 15) to (25,
+// 15): Tolbi's soldiers and the workmen of Lalivero close in on Jenna and
+// Kraden. Alex arrives, tells them to meet him at Idejima, throws two soldiers
+// skyward on columns of water and sends the workmen running, then follows the
+// last soldiers to Lalivero.
 void scVenusLighthouseEntranceSoldiersAmbushParty(void)
 {
     ACTOR *workman;
@@ -454,7 +482,8 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_SOLDIER_CAPTAIN, FACING_NORTHEAST, 0);
     scFieldScriptWait(20);
-    fdActorFaceDirection(ACTOR_SOLDIER_SENT_FOR_BACKUP, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_SOLDIER_SENT_FOR_BACKUP, FACING_SOUTH_SOUTHWEST, 0);
     scFieldScriptWait(20);
     // "Go fetch the other Tolbi soldiers still stationed in Lalivero..."
     scFieldScriptShowMessageThenWait(ACTOR_SOLDIER_CAPTAIN, 0, 10);
@@ -506,7 +535,8 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     scFieldScriptWait(30);
     // "What do you mean? Look around... We'll have to fight them!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 10);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Are you serious?"
     scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
@@ -541,8 +571,9 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTHWEST, 0);
     scFieldScriptWait(20);
-    // "We regroup along the road leading away from Lalivero. Do you understand?" Yes: "You don't
-    // need to remind us, Alex." No: "It's quite simple, Jenna."
+    // "We regroup along the road leading away from Lalivero. Do you
+    // understand?" Yes: "You don't need to remind us, Alex." No: "It's quite
+    // simple, Jenna."
     fdMessageShowAtActor(ACTOR_ALEX, 0);
     scFieldScriptWait(10);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_JENNA, 0) == 0)
@@ -709,13 +740,19 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     scFieldActorSetSpritePriority(ACTOR_SHOUTING_SOLDIER, 0);
     scVenusLighthouseEntranceBlastActorSkyward(ACTOR_SHOUTING_SOLDIER);
-    fdActorShowEmote(ACTOR_SCOLDING_WORKMAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_INDIGNANT_WORKMAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_EAGER_WORKMAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_SCOLDING_WORKMAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_INDIGNANT_WORKMAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_EAGER_WORKMAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_WORKMAN_BOSS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_SURPRISED_SOLDIER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_DOUBTING_SOLDIER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_SOLDIER_CAPTAIN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
+    fdActorShowEmote(
+        ACTOR_SURPRISED_SOLDIER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_DOUBTING_SOLDIER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_SOLDIER_CAPTAIN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
     scFieldActorSetSpritePriority(ACTOR_SURPRISED_SOLDIER, 1);
     scVenusLighthouseEntranceBlastActorSkyward(ACTOR_SURPRISED_SOLDIER);
     scFieldScriptWait(30);
@@ -766,9 +803,11 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     fdActorSetAttachedEffect(ACTOR_INDIGNANT_WORKMAN,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_EAGER_WORKMAN, 3);
-    fdActorSetAttachedEffect(ACTOR_EAGER_WORKMAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_EAGER_WORKMAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_WORKMAN_BOSS, 3);
-    fdActorSetAttachedEffect(ACTOR_WORKMAN_BOSS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_WORKMAN_BOSS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_WORKMAN_SENT_TO_CAVES, 3);
     fdActorSetAttachedEffect(ACTOR_WORKMAN_SENT_TO_CAVES,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -783,7 +822,8 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     // "Seriously, there's no way we're gonna face off against you."
     scFieldScriptShowMessageThenWait(ACTOR_EAGER_WORKMAN, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_WORKMAN_BOSS, 3);
-    fdActorSetAttachedEffect(ACTOR_WORKMAN_BOSS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_WORKMAN_BOSS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(55);
     fdActorFaceDirection(ACTOR_SCOLDING_WORKMAN, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_INDIGNANT_WORKMAN, FACING_EAST, 0);
@@ -907,7 +947,8 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     scFieldScriptWait(10);
     scFieldActorSetSpritePriority(ACTOR_DOUBTING_SOLDIER, 3);
     fdActorSetSpeed(ACTOR_DOUBTING_SOLDIER, 2);
-    fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_DOUBTING_SOLDIER, 456, 424);
     scFieldScriptWait(1);
     fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags |= ACTOR_FACES_MOTION;
@@ -946,11 +987,12 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_DOUBTING_SOLDIER, 0.5);
     fdActorSetSpeed(ACTOR_SOLDIER_CAPTAIN, 0.5);
-    fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_DOUBTING_SOLDIER, 488, 424);
     scFieldScriptWait(1);
     fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorGetById(ACTOR_SOLDIER_CAPTAIN)->steeringFlags  &= ~ACTOR_FACES_MOTION;
+    fdActorGetById(ACTOR_SOLDIER_CAPTAIN)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_SOLDIER_CAPTAIN, 488, 440);
     scFieldScriptWait(1);
     fdActorGetById(ACTOR_SOLDIER_CAPTAIN)->steeringFlags |= ACTOR_FACES_MOTION;
@@ -968,7 +1010,8 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     fdActorSetAttachedEffect(ACTOR_SOLDIER_CAPTAIN,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(50);
-    fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_DOUBTING_SOLDIER, 504, 424);
     scFieldScriptWait(1);
     fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags |= ACTOR_FACES_MOTION;
@@ -1005,15 +1048,17 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     scFieldScriptWait(20);
     // "But..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "What is it now?"
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 80);
     scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
-    // "Ah... You're worried about hurting any innocents?" Yes: "Well, just try to hold back when
-    // you're fighting." No: "Oh. You must be concerned about Felix."
+    // "Ah... You're worried about hurting any innocents?" Yes: "Well, just try
+    // to hold back when you're fighting." No: "Oh. You must be concerned about
+    // Felix."
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_JENNA, 0) == 0)
     {
@@ -1050,7 +1095,8 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     actor = fdActorGet(ACTOR_JENNA);
     if (actor != NULL)
     {
-        fdActorSetDestination(ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
@@ -1058,8 +1104,8 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     fdScriptEnd();
 }
 
-// On the road west, metatiles (5, 14) to (5, 18), the Ruffian left to wait for backup sees that
-// Alex is not with Jenna and Kraden, and fights them.
+// On the road west, metatiles (5, 14) to (5, 18), the Ruffian left to wait for
+// backup sees that Alex is not with Jenna and Kraden, and fights them.
 void scVenusLighthouseEntranceRuffianWaitsForBackup(void)
 {
     fdScriptStart();
@@ -1072,7 +1118,8 @@ void scVenusLighthouseEntranceRuffianWaitsForBackup(void)
     scFieldScriptShowMessageThenWait(ACTOR_WAITING_RUFFIAN, 0, 10);
     scFieldActorSetAnimation(ACTOR_WAITING_RUFFIAN, ANIM_STAND);
     scFieldScriptWait(10);
-    fdActorShowEmote(ACTOR_WAITING_RUFFIAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
+    fdActorShowEmote(
+        ACTOR_WAITING_RUFFIAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_WAITING_RUFFIAN, FACING_EAST, 0);
     scFieldScriptWait(20);
@@ -1085,7 +1132,8 @@ void scVenusLighthouseEntranceRuffianWaitsForBackup(void)
     // "Yaaah! P-P-Please! Just let me go, and... Hey!"
     scFieldScriptShowMessageThenWait(ACTOR_WAITING_RUFFIAN, 0, 0);
     fdActorSetAnimation(ACTOR_WAITING_RUFFIAN, ANIM_STAND);
-    fdActorShowEmote(ACTOR_WAITING_RUFFIAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
+    fdActorShowEmote(
+        ACTOR_WAITING_RUFFIAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
     fdActorFaceDirection(ACTOR_WAITING_RUFFIAN, FACING_EAST, 0);
     scFieldScriptWait(20);
     // "That scary guy with the blue hair's not with you..."
@@ -1113,8 +1161,9 @@ void scVenusLighthouseEntranceRuffianWaitsForBackup(void)
     fdScriptEnd();
 }
 
-// Heading east, metatiles (28, 24) to (28, 29), Kraden jumps out from behind Jenna: "Not that way,
-// Jenna! The meeting spot is west of here." She steps back.
+// Heading east, metatiles (28, 24) to (28, 29), Kraden jumps out from behind
+// Jenna: "Not that way, Jenna! The meeting spot is west of here." She steps
+// back.
 void scVenusLighthouseEntrancePointToMeetingSpot(void)
 {
     ACTOR *actor;
@@ -1125,12 +1174,14 @@ void scVenusLighthouseEntrancePointToMeetingSpot(void)
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, 16, 0, FACING_WEST);
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     // "Not that way, Jenna! The meeting spot is west of here. We must go..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     actor = fdActorGet(ACTOR_JENNA);
     if (actor != 0)
     {
-        fdActorSetDestination(ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
@@ -1139,8 +1190,8 @@ void scVenusLighthouseEntrancePointToMeetingSpot(void)
     fdScriptEnd();
 }
 
-// After a lost battle in the prologue, Jenna wakes by the door with Kraden and Alex beside her;
-// Alex leaves again for Lalivero.
+// After a lost battle in the prologue, Jenna wakes by the door with Kraden and
+// Alex beside her; Alex leaves again for Lalivero.
 void scVenusLighthouseEntranceWakeUp(void)
 {
     ACTOR *actor;
@@ -1253,7 +1304,8 @@ void scVenusLighthouseEntranceWakeUp(void)
     actor = fdActorGet(ACTOR_JENNA);
     if (actor != 0)
     {
-        fdActorSetDestination(ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
@@ -1261,36 +1313,33 @@ void scVenusLighthouseEntranceWakeUp(void)
     fdScriptEnd();
 }
 
-// The column of water's stages, each run by scVenusLighthouseEntranceUpdateBlastColumn for the
-// ticks it takes.
+// The column of water's stages, each run by
+// scVenusLighthouseEntranceUpdateBlastColumn for the ticks it takes.
 typedef enum BLAST_STAGE
 {
     BLAST_START,
-    // It rises under the soldier, 4 pixels a tick.
-    BLAST_RISE,
-    // It holds him up for a second and a half.
-    BLAST_HOLD,
-    // It shoots up and hurls him off the top of the screen.
-    BLAST_HURL,
-    // Out of sight, he is taken off the stage.
-    BLAST_SOLDIER_GONE,
+    BLAST_RISE,          // It rises under the soldier, 4 pixels a tick.
+    BLAST_HOLD,          // It holds him up for a second and a half.
+    BLAST_HURL,          // It shoots up and hurls him off the top of the
+                         // screen.
+    BLAST_SOLDIER_GONE,  // Out of sight, he is taken off the stage.
     BLAST_SINK,
-    // The puddle dries away, with the sound of a fall.
-    BLAST_PUDDLE_DRIES,
-    // A clatter, and the ground shakes for half a second.
-    BLAST_GROUND_SHAKES,
+    BLAST_PUDDLE_DRIES,  // The puddle dries away, with the sound of a fall.
+    BLAST_GROUND_SHAKES, // A clatter, and the ground shakes for half a second.
     // All over: scVenusLighthouseEntranceBlastActorSkyward waits for this.
     BLAST_FINISHED = 999
 } BLAST_STAGE;
 
-// The column: its pieces, 16 pixels each, and its 16x16 pictures in 256 colours, four for its top
-// and then four for the column below, each shown for four ticks in turn.
+// The column: its pieces, 16 pixels each, and its 16x16 pictures in 256
+// colours, four for its top and then four for the column below, each shown for
+// four ticks in turn.
 #define BLAST_COLUMN_PIECES      16
 #define BLAST_ANIMATION_PICTURES 4
 #define BLAST_PICTURE_TILES      SPRITE_TILES_8BPP(16, 16)
 
-// The rising column's state, kept in RamHeapSlots' menu runtime while it plays: its pictures, its
-// pieces of water, the soldier it lifts and the puddle left under him.
+// The rising column's state, kept in RamHeapSlots' menu runtime while it plays:
+// its pictures, its pieces of water, the soldier it lifts and the puddle left
+// under him.
 typedef struct BLAST_COLUMN_STATE
 {
     // Decompressed, then loaded into the VRAM cache.
@@ -1303,20 +1352,17 @@ typedef struct BLAST_COLUMN_STATE
     FIXED       x;
     FIXED       y;
     FIXED       z;
-    // A BLAST_STAGE.
-    Sint16      stage;
+    Sint16      stage; // A BLAST_STAGE.
     // Ticks into the stage.
     Sint16      timer;
     Uint16      columnTile;
     Uint16      topTile;
-    // The column's height in pixels.
-    Sint16      height;
-    // Nonzero while the soldier rides the column's top.
-    Sint8       carrying;
+    Sint16      height;   // The column's height in pixels.
+    Sint8       carrying; // Nonzero while the soldier rides the column's top.
 } BLAST_COLUMN_STATE;
 
-// Each tick of the column of water: it rises, holds, hurls the soldier off the top of the screen,
-// sinks, and its puddle dries away as the ground shakes.
+// Each tick of the column of water: it rises, holds, hurls the soldier off the
+// top of the screen, sinks, and its puddle dries away as the ground shakes.
 void scVenusLighthouseEntranceUpdateBlastColumn(void)
 {
     BLAST_COLUMN_STATE *blastColumnState = RamHeapSlots->menuState;
@@ -1356,8 +1402,8 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
         case BLAST_HURL:
             if (blastColumnState->timer == 0)
             {
-                soldier->motionFlags       = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                soldier->velocityY         = toFIXED(24);
+                soldier->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+                soldier->velocityY   = toFIXED(24);
                 blastColumnState->carrying = 0;
                 sySoundPlay(SE_HEAVY_IMPACT);
             }
@@ -1442,8 +1488,9 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
     soldier->facing += TRIG_TURN / 16;
     if (blastColumnState->height > 0)
     {
-        for (i = 0, y  = 0; i < BLAST_COLUMN_PIECES && y < blastColumnState->height - 8;
-             i++, y   += 16)
+        for (i = 0, y = 0;
+             i < BLAST_COLUMN_PIECES && y < blastColumnState->height - 8;
+             i++, y += 16)
         {
             state    = &blastColumnState->states[i];
             state->x = blastColumnState->x;
@@ -1451,10 +1498,10 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
             state->z = blastColumnState->z;
             sprite   = &blastColumnState->sprites[i];
             state->frame++;
-            picture = state->frame >> 2;
-            mask    = BLAST_ANIMATION_PICTURES - 1;
-            sprite->oam.index =
-                blastColumnState->columnTile + (picture & mask) * BLAST_PICTURE_TILES;
+            picture           = state->frame >> 2;
+            mask              = BLAST_ANIMATION_PICTURES - 1;
+            sprite->oam.index = blastColumnState->columnTile
+                              + (picture & mask) * BLAST_PICTURE_TILES;
             fdEffectSpriteDrawAtWorldPos(sprite, &state->x);
         }
         if (i < BLAST_COLUMN_PIECES)
@@ -1465,11 +1512,13 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
             state->z = blastColumnState->z;
             state->frame++;
             state->y +=
-                syMathMulFX(-toFIXED(2), sySin(state->frame * (TRIG_TURN / 16))) - toFIXED(2);
+                syMathMulFX(-toFIXED(2), sySin(state->frame * (TRIG_TURN / 16)))
+                - toFIXED(2);
             sprite = &blastColumnState->sprites[i];
             sprite->oam.index =
                 blastColumnState->topTile
-                + ((state->frame >> 2) & (BLAST_ANIMATION_PICTURES - 1)) * BLAST_PICTURE_TILES;
+                + ((state->frame >> 2) & (BLAST_ANIMATION_PICTURES - 1))
+                      * BLAST_PICTURE_TILES;
             fdEffectSpriteDrawAtWorldPos(sprite, &state->x);
             if (blastColumnState->carrying != 0)
                 soldier->y.fixed = state->y;
@@ -1478,8 +1527,8 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
     blastColumnState->timer++;
 }
 
-// A column of water rises under a soldier, holds him up, then hurls him off the top of the screen,
-// and the ground shakes as the column sinks.
+// A column of water rises under a soldier, holds him up, then hurls him off the
+// top of the screen, and the ground shakes as the column sinks.
 void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id)
 {
     BLAST_COLUMN_STATE *blastColumnState =
@@ -1497,12 +1546,13 @@ void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id)
     blastColumnState->y       = actor->y.fixed;
     blastColumnState->z       = actor->z.fixed + toFIXED(2);
     syDecompressTaggedLZ(FieldGeyserTiles, blastColumnState);
-    resource                     = syVRAMCacheFindFreeEntry();
-    tile                         = mnVRAMLoad(resource, 2048, blastColumnState);
-    blastColumnState->topTile    = tile;
-    blastColumnState->columnTile = tile + BLAST_ANIMATION_PICTURES * BLAST_PICTURE_TILES;
-    state                        = blastColumnState->states;
-    sprite                       = blastColumnState->sprites;
+    resource                  = syVRAMCacheFindFreeEntry();
+    tile                      = mnVRAMLoad(resource, 2048, blastColumnState);
+    blastColumnState->topTile = tile;
+    blastColumnState->columnTile =
+        tile + BLAST_ANIMATION_PICTURES * BLAST_PICTURE_TILES;
+    state  = blastColumnState->states;
+    sprite = blastColumnState->sprites;
     for (i = BLAST_COLUMN_PIECES - 1; i >= 0;)
     {
         fdEffectSpriteInit(sprite, 8, 8, OBJ_SIZE_16X16, tile);
@@ -1515,7 +1565,8 @@ void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id)
         sprite++;
         state++;
     }
-    puddle = (scFieldActorCreate(SPRITE_PUDDLE, actor->x.fixed, actor->y.fixed, actor->z.fixed));
+    puddle                   = (scFieldActorCreate(
+        SPRITE_PUDDLE, actor->x.fixed, actor->y.fixed, actor->z.fixed));
     blastColumnState->puddle = puddle;
     fdActorSelectAnimation(puddle, 1);
     fdActorSetSpriteFlags(puddle, 0);
@@ -1552,8 +1603,8 @@ void scVenusLighthouseEntranceUpdateDust(void)
         frame = state->frame;
         if ((Uint32)frame < DUST_PUFF_TICKS)
         {
-            sprite->oam.index =
-                dustPuffState->tileBase + ((frame >> 1) & 7) * SPRITE_TILES_8BPP(16, 16);
+            sprite->oam.index = dustPuffState->tileBase
+                              + ((frame >> 1) & 7) * SPRITE_TILES_8BPP(16, 16);
             fdEffectSpriteDrawAtWorldPos(sprite, &state->x);
             fdBattleEffectStepVector3(state, 64, 0);
             state->frame++;
@@ -1561,8 +1612,12 @@ void scVenusLighthouseEntranceUpdateDust(void)
     }
 }
 
-// Starts the next dust puff at a random place near the given point, rising and drifting outwards.
-void scVenusLighthouseEntranceEmitDust(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z)
+// Starts the next dust puff at a random place near the given point, rising and
+// drifting outwards.
+void scVenusLighthouseEntranceEmitDust(ACTOR *actor,
+                                       Sint32 x,
+                                       Sint32 y,
+                                       Sint32 z)
 {
     DUST_PUFF_STATE *dustPuffState = RamHeapSlots->menuState;
     Sint32           angle         = syRandom();
@@ -1576,7 +1631,8 @@ void scVenusLighthouseEntranceEmitDust(ACTOR *actor, Sint32 x, Sint32 y, Sint32 
     state->x                       = x;
     state->y                       = y;
     state->z                       = z;
-    scFieldVectorAddPolarOffsetFX(syRandom() * 2 + toFIXED(2), angle, &state->x);
+    scFieldVectorAddPolarOffsetFX(
+        syRandom() * 2 + toFIXED(2), angle, &state->x);
     state->velocityX = 0;
     state->velocityY = (syRandom() >> 1) + toFIXED(3) / 4;
     state->velocityZ = 0;
@@ -1588,14 +1644,16 @@ void scVenusLighthouseEntranceEmitDust(ACTOR *actor, Sint32 x, Sint32 y, Sint32 
 // Loads the dust puffs' pictures and starts drawing them each tick.
 void scVenusLighthouseEntranceStartDust(void)
 {
-    DUST_PUFF_STATE *dustPuffState = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(DUST_PUFF_STATE));
-    Sint32           resource;
-    Sint32           tileBase;
-    Sint32           i;
-    SPARK_STATE     *state;
-    EFFECT_SPR      *sprite;
+    DUST_PUFF_STATE *dustPuffState =
+        syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(DUST_PUFF_STATE));
+    Sint32       resource;
+    Sint32       tileBase;
+    Sint32       i;
+    SPARK_STATE *state;
+    EFFECT_SPR  *sprite;
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DUST_PUFF_A), dustPuffState);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DUST_PUFF_A),
+                         dustPuffState);
     resource                = syVRAMCacheFindFreeEntry();
     tileBase                = mnVRAMLoad(resource, 2048, dustPuffState);
     dustPuffState->tileBase = tileBase;
@@ -1637,10 +1695,42 @@ SCENE_ENTRANCE SceneEntrances[] = {
      -1,
      -1,
      0},
-    {ENTRANCE_PLAZA_PATH, CONDITION_ALWAYS, 376, 0, 232, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ENTRANCE_BY_WORKMEN, CONDITION_ALWAYS, 384, 0, 392, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ENTRANCE_WEST_ROAD, CONDITION_ALWAYS, 112, 0, 272, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ENTRANCE_JENNA_TAKES_OVER, CONDITION_ALWAYS, 376, 0, 104, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_PLAZA_PATH,
+     CONDITION_ALWAYS, 376,
+     0, 232,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {ENTRANCE_BY_WORKMEN,
+     CONDITION_ALWAYS, 384,
+     0, 392,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {ENTRANCE_WEST_ROAD,
+     CONDITION_ALWAYS, 112,
+     0, 272,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {ENTRANCE_JENNA_TAKES_OVER,
+     CONDITION_ALWAYS, 376,
+     0, 104,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {VENUS_LIGHTHOUSE_ENTRANCE_AFTER_DEFEAT,
      CONDITION_ALWAYS, 384,
      0, 168,

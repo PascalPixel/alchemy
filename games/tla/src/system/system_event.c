@@ -1,11 +1,12 @@
 // Events: per-tick and VBlank functions in priority order. Part of system.c.
 
-// An event's function as the event passes call it: returning a value, where the event itself
-// returns none (syExecuteEvent's UB).
+// An event's function as the event passes call it: returning a value, where the
+// event itself returns none (syExecuteEvent's UB).
 #if !FIX_FUNCTION_SIGNATURES
 typedef Sint32 (*EVENT_INT_FUNC)(void);
 #endif
-// Empties the event table: every slot gets no function, priority EVENT_PRIORITY_EMPTY and no flags.
+// Empties the event table: every slot gets no function, priority
+// EVENT_PRIORITY_EMPTY and no flags.
 void syInitEvent(void)
 {
     EVENT *event = EventBuf;
@@ -32,8 +33,9 @@ UNUSED void syCopyEventWords(Uint32 *dest, Uint32 *src, Uint32 byteCount)
         *dest++ = *src++;
 }
 
-// Bubble-sorts the event table by priority, highest first, so each pass runs its events from the
-// highest priority down; removed events (EVENT_PRIORITY_REMOVED) rise to the front.
+// Bubble-sorts the event table by priority, highest first, so each pass runs
+// its events from the highest priority down; removed events
+// (EVENT_PRIORITY_REMOVED) rise to the front.
 void sySortEvents(void)
 {
     EVENT  saved;
@@ -41,8 +43,8 @@ void sySortEvents(void)
     Sint32 pass;
     Sint32 index;
 
-    // BUG: the last pass, which would settle the first two events, never runs, so the events in
-    // slots 0 and 1 can stay out of order
+    // BUG: the last pass, which would settle the first two events, never runs,
+    // so the events in slots 0 and 1 can stay out of order
 #if FIX_TASK_SORT_LAST_PASS
     for (pass = EVENT_COUNT - 1; pass > 0; pass--)
     {
@@ -87,9 +89,9 @@ UNUSED Sint32 syFindEvent(EVENT_FUNC callback)
     return result;
 }
 
-// Adds an event running `callback` with priority `priority`, or gives an event already running it
-// the new priority, and re-sorts the table. Returns its slot, or -1 when all EVENT_COUNT slots are
-// taken.
+// Adds an event running `callback` with priority `priority`, or gives an event
+// already running it the new priority, and re-sorts the table. Returns its
+// slot, or -1 when all EVENT_COUNT slots are taken.
 Sint32 sySetEvent(EVENT_FUNC callback, Sint32 priority)
 {
     Uint32 savedIme;
@@ -102,7 +104,8 @@ Sint32 sySetEvent(EVENT_FUNC callback, Sint32 priority)
     // DEAD: nothing uses the status read here; the ROM keeps the load.
     (void)EventsRunning;
     IRQ_LOCK(savedIme);
-    // An event already running callback takes the new priority; else a free slot.
+    // An event already running callback takes the new priority; else a free
+    // slot.
     for (i = 0; i < EVENT_COUNT; i++, event++)
     {
         if (event->callback == (Uint32)callback)
@@ -142,8 +145,9 @@ UNUSED void syEventNoOperationB(void)
 {
 }
 
-// Removes the event running `callback`: clears its function and gives it priority
-// EVENT_PRIORITY_REMOVED, which no pass matches. Returns its old index, or -1.
+// Removes the event running `callback`: clears its function and gives it
+// priority EVENT_PRIORITY_REMOVED, which no pass matches. Returns its old
+// index, or -1.
 Sint32 syCloseEvent(EVENT_FUNC callback)
 {
     EVENT *event;
@@ -168,9 +172,9 @@ Sint32 syCloseEvent(EVENT_FUNC callback)
     return result;
 }
 
-// Suspends the event running `callback`, or every event when `callback` is null, by setting
-// EVENT_SUSPENDED in its priority's high byte, which then matches neither pass. Returns the last
-// slot suspended, or -1.
+// Suspends the event running `callback`, or every event when `callback` is
+// null, by setting EVENT_SUSPENDED in its priority's high byte, which then
+// matches neither pass. Returns the last slot suspended, or -1.
 Sint32 sySuspendEvent(EVENT_FUNC callback)
 {
     EVENT *event;
@@ -188,15 +192,16 @@ Sint32 sySuspendEvent(EVENT_FUNC callback)
             if (event->callback != (Uint32)callback)
                 continue;
         }
-        IO_WRITE8(EVENT_STATE_HIGH(event) | EVENT_SUSPENDED, &EVENT_STATE_HIGH(event));
+        IO_WRITE8(EVENT_STATE_HIGH(event) | EVENT_SUSPENDED,
+                  &EVENT_STATE_HIGH(event));
         result = i;
     }
     IRQ_UNLOCK(savedIme);
     return result;
 }
 
-// Suspends every event whose function is in an overlay (EVENT_IN_OVERLAY) unless its flags hold
-// EVENT_FLAG_KEEP_RUNNING, as sySuspendEvent does.
+// Suspends every event whose function is in an overlay (EVENT_IN_OVERLAY)
+// unless its flags hold EVENT_FLAG_KEEP_RUNNING, as sySuspendEvent does.
 Sint32 sySuspendOverlayEvents(void)
 {
     EVENT *event;
@@ -209,9 +214,11 @@ Sint32 sySuspendOverlayEvents(void)
     IRQ_LOCK(savedIme);
     for (i = 0; i < EVENT_COUNT; i++, event++)
     {
-        if (EVENT_IN_OVERLAY(event) && (event->flags & EVENT_FLAG_KEEP_RUNNING) == 0)
+        if (EVENT_IN_OVERLAY(event)
+            && (event->flags & EVENT_FLAG_KEEP_RUNNING) == 0)
         {
-            IO_WRITE8(EVENT_STATE_HIGH(event) | EVENT_SUSPENDED, &EVENT_STATE_HIGH(event));
+            IO_WRITE8(EVENT_STATE_HIGH(event) | EVENT_SUSPENDED,
+                      &EVENT_STATE_HIGH(event));
             result = i;
         }
     }
@@ -219,8 +226,8 @@ Sint32 sySuspendOverlayEvents(void)
     return result;
 }
 
-// Stores `mask` as the flags of the event running `callback` (EVENT_FLAG_KEEP_RUNNING). Returns its
-// slot, or -1.
+// Stores `mask` as the flags of the event running `callback`
+// (EVENT_FLAG_KEEP_RUNNING). Returns its slot, or -1.
 Sint32 sySetEventFlags(EVENT_FUNC callback, Uint32 mask)
 {
     EVENT *event;
@@ -244,8 +251,8 @@ Sint32 sySetEventFlags(EVENT_FUNC callback, Uint32 mask)
     return result;
 }
 
-// Resumes the event running `callback`, or every event when `callback` is null, by clearing
-// EVENT_SUSPENDED. Returns the last slot resumed, or -1.
+// Resumes the event running `callback`, or every event when `callback` is null,
+// by clearing EVENT_SUSPENDED. Returns the last slot resumed, or -1.
 Sint32 syResumeEvent(EVENT_FUNC callback)
 {
     EVENT *event;
@@ -268,8 +275,8 @@ Sint32 syResumeEvent(EVENT_FUNC callback)
     return result;
 }
 
-// Resumes every event whose function is in an overlay, flagged or not. Returns the last index
-// changed, or -1.
+// Resumes every event whose function is in an overlay, flagged or not. Returns
+// the last index changed, or -1.
 Sint32 syResumeOverlayEvents(void)
 {
     EVENT *event;
@@ -292,15 +299,16 @@ Sint32 syResumeOverlayEvents(void)
     return result;
 }
 
-// Runs one pass of the events: every event whose priority's high byte matches `pass`'s
-// (EVENT_PASS_VBLANK or EVENT_PASS_TICK), in table order.
+// Runs one pass of the events: every event whose priority's high byte matches
+// `pass`'s (EVENT_PASS_VBLANK or EVENT_PASS_TICK), in table order.
 void syExecuteEvent(Sint32 pass)
 {
     EVENT *event = EventBuf;
     Sint32 i;
 
-    // A pass matches the high byte only; the low byte has already ranked the events through the
-    // sort, and a suspended event's odd high byte matches no pass.
+    // A pass matches the high byte only; the low byte has already ranked the
+    // events through the sort, and a suspended event's odd high byte matches no
+    // pass.
     pass >>= 8;
     if (EventsInitialized == 1)
     {
@@ -313,7 +321,8 @@ void syExecuteEvent(Sint32 pass)
             event++;
             if (EVENT_STATE_HIGH(event) == pass)
             {
-                // UB: events return void, and the stored word is not a pointer object.
+                // UB: events return void, and the stored word is not a pointer
+                // object.
 #if FIX_FUNCTION_SIGNATURES
                 EVENT_FUNC callback = (EVENT_FUNC)event->callback;
 #else
@@ -326,8 +335,8 @@ void syExecuteEvent(Sint32 pass)
     }
 }
 
-// Returns how many events run in pass `pass` (EVENT_PASS_VBLANK or EVENT_PASS_TICK); before the
-// event table is set up, the pass's high byte.
+// Returns how many events run in pass `pass` (EVENT_PASS_VBLANK or
+// EVENT_PASS_TICK); before the event table is set up, the pass's high byte.
 Sint32 syCountEventsInPass(Sint32 pass)
 {
     Uint32 cursor;
@@ -358,8 +367,8 @@ Sint32 syCountEventsInPass(Sint32 pass)
     return pass;
 }
 
-// Runs pass `pass`'s events in table order, up to the first event of the tick pass: the VBlank
-// handler's pass, whose events sort before the tick's.
+// Runs pass `pass`'s events in table order, up to the first event of the tick
+// pass: the VBlank handler's pass, whose events sort before the tick's.
 void syRunPassBeforeTickEvents(Sint32 pass)
 {
     EVENT *event = EventBuf;
@@ -379,7 +388,8 @@ void syRunPassBeforeTickEvents(Sint32 pass)
                 return;
             if (EVENT_STATE_HIGH(event) == pass)
             {
-                // UB: events return void, and the stored word is not a pointer object.
+                // UB: events return void, and the stored word is not a pointer
+                // object.
 #if FIX_FUNCTION_SIGNATURES
                 EVENT_FUNC callback = (EVENT_FUNC)event->callback;
 #else

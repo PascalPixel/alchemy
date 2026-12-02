@@ -1,21 +1,23 @@
-// Actions and Psynergy lists, characters, experience and levelling up. Part of game.c.
+// Actions and Psynergy lists, characters, experience and levelling up. Part of
+// game.c.
 
-// Slots are four-byte entries, read as halfwords; UBFIX reads each entry through its own type.
+// Slots are four-byte entries, read as halfwords; UBFIX reads each entry
+// through its own type.
 #if FIX_TYPE_PUNNING
 #    define PSYNERGY_ACTION_AT(slots, index) ((slots)[index].encodedAction)
 #else
 #    define PSYNERGY_ACTION_AT(slots, index) (((Uint16 *)(slots))[(index) * 2])
 #endif
 
-// Returns the definition of ability `abilityId` (its low 14 bits); an id past the table gives the
-// first.
+// Returns the definition of ability `abilityId` (its low 14 bits); an id past
+// the table gives the first.
 ABILITY_DEFINITION *gmAbilityGetDefinition(Sint32 abilityId)
 {
     Uint32 entryIndex;
 
     entryIndex = abilityId & PSYNERGY_ABILITY_MASK;
-    // BUG: the bound is one past the table's rows, so id ABILITY_COUNT reads the enemy table's
-    // first bytes as an action.
+    // BUG: the bound is one past the table's rows, so id ABILITY_COUNT reads
+    // the enemy table's first bytes as an action.
 #if FIX_ABILITY_ID_BOUND
     if (entryIndex >= ABILITY_COUNT)
     {
@@ -51,17 +53,17 @@ Bool gmUnitKnowsPsynergy(Sint32 unitId, Sint32 abilityId)
     return FALSE;
 }
 
-// Marks on an action list entry: learned from the class, or granted by an equipped item. Plain
-// entries were taught for good.
+// Marks on an action list entry: learned from the class, or granted by an
+// equipped item. Plain entries were taught for good.
 enum
 {
     PSYNERGY_FROM_CLASS = 0x8000,
     PSYNERGY_FROM_ITEM  = 0x4000
 };
 
-// Rebuilds a character's Psynergy list: drops the actions its class and items gave, closes up the
-// list, adds every class action learned by its level and the action of each equipped item that
-// grants one, and closes it up again.
+// Rebuilds a character's Psynergy list: drops the actions its class and items
+// gave, closes up the list, adds every class action learned by its level and
+// the action of each equipped item that grants one, and closes it up again.
 Sint32 gmUnitRefreshPsynergy(Sint32 unitId)
 {
     UNIT                  *unit;
@@ -128,7 +130,8 @@ Sint32 gmUnitRefreshPsynergy(Sint32 unitId)
         {
             if (PSYNERGY_ACTION_AT(abilities, slot) == 0)
             {
-                PSYNERGY_ACTION_AT(abilities, slot) = classAbility->ability | originFlag;
+                PSYNERGY_ACTION_AT(abilities, slot) =
+                    classAbility->ability | originFlag;
                 break;
             }
         }
@@ -147,7 +150,8 @@ Sint32 gmUnitRefreshPsynergy(Sint32 unitId)
             continue;
         for (slot = 0; slot < PSYNERGY_SLOTS; slot++)
         {
-            if ((PSYNERGY_ACTION_AT(abilities, slot) & PSYNERGY_ABILITY_MASK) == item->abilityId)
+            if ((PSYNERGY_ACTION_AT(abilities, slot) & PSYNERGY_ABILITY_MASK)
+                == item->abilityId)
                 break;
         }
         if (slot != PSYNERGY_SLOTS)
@@ -156,7 +160,8 @@ Sint32 gmUnitRefreshPsynergy(Sint32 unitId)
         {
             if (PSYNERGY_ACTION_AT(abilities, slot) == 0)
             {
-                PSYNERGY_ACTION_AT(abilities, slot) = item->abilityId | PSYNERGY_FROM_ITEM;
+                PSYNERGY_ACTION_AT(abilities, slot) =
+                    item->abilityId | PSYNERGY_FROM_ITEM;
                 break;
             }
         }
@@ -183,19 +188,20 @@ Sint32 gmUnitRefreshPsynergy(Sint32 unitId)
     return 0;
 }
 
-// Scratch for gmUnitLevelUp, which takes it from EWRAM first (syHeapAllocateEWRAM) and frees it
-// before returning.
+// Scratch for gmUnitLevelUp, which takes it from EWRAM first
+// (syHeapAllocateEWRAM) and frees it before returning.
 typedef struct LEVEL_UP_STATE
 {
-    Sint32                      classIndex; // the unit's class, written and not read again
+    Sint32                      classIndex; // the unit's class, written and not
+                                            // read again
     Sint32                      level;      // the level before this one
     const CHARACTER_DEFINITION *growth;     // the character's growth curves
     Uint8                       unused[32]; // never written
 } LEVEL_UP_STATE;
 
-// Teaches a character `abilityId` for good (or makes a class action permanent by clearing its
-// marks), then rebuilds its list. Returns the action's place in the list, or -1 when the list is
-// full.
+// Teaches a character `abilityId` for good (or makes a class action permanent
+// by clearing its marks), then rebuilds its list. Returns the action's place in
+// the list, or -1 when the list is full.
 Sint32 gmUnitLearnPsynergy(Sint32 unitId, Sint32 abilityId)
 {
     UNIT  *unit    = gmUnitGet(unitId);
@@ -206,7 +212,8 @@ Sint32 gmUnitLearnPsynergy(Sint32 unitId, Sint32 abilityId)
     // Learning never takes the list's last slot.
     for (index = 0; index < PSYNERGY_SLOTS - 1; index++)
     {
-        Sint32 masked = unit->psynergy[index].encodedAction & PSYNERGY_ABILITY_MASK;
+        Sint32 masked =
+            unit->psynergy[index].encodedAction & PSYNERGY_ABILITY_MASK;
 
         // FAKEMATCH(dead): the test written as an XOR; as masked == ability,
         // * which stores ability in place of masked.
@@ -248,13 +255,15 @@ Sint32 gmUnitLearnPsynergy(Sint32 unitId, Sint32 abilityId)
     return index;
 }
 
-// Levels the character up once if it has the experience, and returns gains, or NULL.
+// Levels the character up once if it has the experience, and returns gains, or
+// NULL.
 LEVEL_UP_RESULT *gmUnitCheckLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
 {
     return gmUnitTryLevelUp(unitId, gains);
 }
 
-// Returns character `characterId`'s definition: growth curves, starting level and equipment.
+// Returns character `characterId`'s definition: growth curves, starting level
+// and equipment.
 const CHARACTER_DEFINITION *gmCharacterGetDefinition(Sint32 characterId)
 {
     const CHARACTER_DEFINITION *definitions;
@@ -263,8 +272,9 @@ const CHARACTER_DEFINITION *gmCharacterGetDefinition(Sint32 characterId)
     return &definitions[characterId];
 }
 
-// Sets up all eight characters for a new game: names from the message table, starting equipment
-// equipped, class and elements worked out, and levels raised to their starting level.
+// Sets up all eight characters for a new game: names from the message table,
+// starting equipment equipped, class and elements worked out, and levels raised
+// to their starting level.
 void gmPartyInitCharacters(void)
 {
     UNIT                       *unit;
@@ -296,8 +306,8 @@ void gmPartyInitCharacters(void)
         unit->name[UNIT_NAME_SIZE - 1] = 0;
     }
 
-    // CharacterNewGameIds lists the characters given starting equipment, ended by -1
-    // (starting_equipment.c).
+    // CharacterNewGameIds lists the characters given starting equipment, ended
+    // by -1 (starting_equipment.c).
     for (; *startingUnitId != -1; startingUnitId++)
     {
         unit = gmUnitGet(*startingUnitId);
@@ -309,10 +319,13 @@ void gmPartyInitCharacters(void)
             for (i = 0; i < INVENTORY_SLOTS; i++)
                 unit->inventory[i] = 0;
 
-            for (i = 0; i < sizeof(character->items) / sizeof(character->items[0]); i++)
+            for (i = 0;
+                 i < sizeof(character->items) / sizeof(character->items[0]);
+                 i++)
             {
                 slot = gmInventoryAddItem(*startingUnitId,
-                                          character->items[i] & INVENTORY_ITEM_ID_MASK);
+                                          character->items[i]
+                                              & INVENTORY_ITEM_ID_MASK);
                 gmInventoryEquip(*startingUnitId, slot);
             }
 
@@ -330,8 +343,8 @@ UNUSED void gmUnitLevelNoOperation(void)
 {
 }
 
-// Returns the experience a character needs for `level` (0 for level 0 and below); -1 for an enemy
-// or a level above 99.
+// Returns the experience a character needs for `level` (0 for level 0 and
+// below); -1 for an enemy or a level above 99.
 Uint32 gmUnitGetExperienceForLevel(Sint32 unitId, Sint32 level)
 {
     UNIT *unit = gmUnitGet(unitId);
@@ -344,14 +357,15 @@ Uint32 gmUnitGetExperienceForLevel(Sint32 unitId, Sint32 level)
         }
         if (level <= UNIT_LEVEL_MAX && unit->id <= PIERS)
         {
-            return CharacterLevelExpTable[unit->id * UNIT_LEVEL_MAX + level - 1];
+            return CharacterLevelExpTable[unit->id * UNIT_LEVEL_MAX + level
+                                          - 1];
         }
     }
     return -1;
 }
 
-// Raises a character one level, up to 99, each base stat growing along its curve with a random
-// part. Returns gains.
+// Raises a character one level, up to 99, each base stat growing along its
+// curve with a random part. Returns gains.
 LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
 {
     UNIT           *unit;
@@ -392,32 +406,40 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
             gains->agility += state->growth->agility[0];
             gains->luck    += state->growth->luck[0];
         }
-        // Each twenty-level band grows by the step between its growth points, a twentieth a level
-        // with a random part; one roll per stat, in order.
+        // Each twenty-level band grows by the step between its growth points, a
+        // twentieth a level with a random part; one roll per stat, in order.
         growthBand = gains->level / GROWTH_BAND_LEVELS;
         CLAMP(growthBand, 0, GROWTH_POINTS - 2);
-        growthDifference = state->growth->hp[growthBand + 1] - state->growth->hp[growthBand];
-        gains->hp += (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference) / GROWTH_BAND_LEVELS;
-        growthDifference = state->growth->pp[growthBand + 1] - state->growth->pp[growthBand];
-        gains->pp += (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference) / GROWTH_BAND_LEVELS;
         growthDifference =
-            state->growth->attack[growthBand + 1] - state->growth->attack[growthBand];
+            state->growth->hp[growthBand + 1] - state->growth->hp[growthBand];
+        gains->hp += (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+                   / GROWTH_BAND_LEVELS;
+        growthDifference =
+            state->growth->pp[growthBand + 1] - state->growth->pp[growthBand];
+        gains->pp += (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+                   / GROWTH_BAND_LEVELS;
+        growthDifference = state->growth->attack[growthBand + 1]
+                         - state->growth->attack[growthBand];
         gains->attack +=
-            (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference) / GROWTH_BAND_LEVELS;
-        growthDifference =
-            state->growth->defense[growthBand + 1] - state->growth->defense[growthBand];
+            (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+            / GROWTH_BAND_LEVELS;
+        growthDifference = state->growth->defense[growthBand + 1]
+                         - state->growth->defense[growthBand];
         gains->defense +=
-            (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference) / GROWTH_BAND_LEVELS;
-        growthDifference =
-            state->growth->agility[growthBand + 1] - state->growth->agility[growthBand];
+            (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+            / GROWTH_BAND_LEVELS;
+        growthDifference = state->growth->agility[growthBand + 1]
+                         - state->growth->agility[growthBand];
         gains->agility +=
-            (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference) / GROWTH_BAND_LEVELS;
-        growthDifference = state->growth->luck[growthBand + 1] - state->growth->luck[growthBand];
-        gains->luck +=
-            (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference) / GROWTH_BAND_LEVELS;
+            (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+            / GROWTH_BAND_LEVELS;
+        growthDifference = state->growth->luck[growthBand + 1]
+                         - state->growth->luck[growthBand];
+        gains->luck  += (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+                      / GROWTH_BAND_LEVELS;
         // Commit the six gains before rebuilding Psynergy and derived stats.
-        unit->baseHp          += gains->hp;
-        unit->basePp          += gains->pp;
+        unit->baseHp += gains->hp;
+        unit->basePp += gains->pp;
         unit->baseAttack      += gains->attack;
         unit->baseDefense     += gains->defense;
         unit->baseAgility     += gains->agility;
@@ -433,14 +455,15 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
     return gains;
 }
 
-// Levels the character up once if its experience reaches the next level, and returns gains, or
-// NULL.
+// Levels the character up once if its experience reaches the next level, and
+// returns gains, or NULL.
 LEVEL_UP_RESULT *gmUnitTryLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
 {
     UNIT *unit;
 
     unit = gmUnitGet(unitId);
-    if ((unit->experience >= gmUnitGetExperienceForLevel(unitId, unit->level + 1))
+    if ((unit->experience
+         >= gmUnitGetExperienceForLevel(unitId, unit->level + 1))
         && (gmUnitLevelUp(unitId, gains) != NULL))
     {
         return gains;
@@ -448,14 +471,16 @@ LEVEL_UP_RESULT *gmUnitTryLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
     return 0;
 }
 
-// Levels character `unitId` up one level at a time until `targetLevel`, then recomputes its stats.
+// Levels character `unitId` up one level at a time until `targetLevel`, then
+// recomputes its stats.
 void gmUnitLevelUpTo(Sint32 unitId, Sint32 targetLevel)
 {
     // Each level's gains are discarded.
     LEVEL_UP_RESULT gains;
     Sint32          currentLevel;
 
-    for (currentLevel = gmUnitGet(unitId)->level; currentLevel < targetLevel; currentLevel++)
+    for (currentLevel = gmUnitGet(unitId)->level; currentLevel < targetLevel;
+         currentLevel++)
     {
         gmUnitLevelUp(unitId, &gains);
     }

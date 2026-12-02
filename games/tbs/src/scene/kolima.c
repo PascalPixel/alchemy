@@ -1,34 +1,40 @@
-// Kolima's overlay, which holds three scenes. The village's houses and shops are another overlay
-// (log_rooms_c.c), and so is each scene of Kolima Forest.
+// Kolima's overlay, which holds three scenes. The village's houses and shops
+// are another overlay (log_rooms_c.c), and so is each scene of Kolima Forest.
 //
-// Kolima (SceneIdKolima) is the village of lumberjacks, to which Lord McCoy has barricaded the road
-// from Bilibin since the trouble began. The party's first entry from the World Map
-// (KOLIMA_FROM_WORLD_MAP) plays scKolimaWitnessForestCurse, unless the party has already seen the
-// curse fall in Kolima Forest (FLAG_KOLIMA_CURSE_WITNESSED). Every villager has been turned into a
-// tree. Sparkles fall from the sky and press the party down until domes of their own Psynergy
-// shield them, and two unseen voices, Tret and Laurel, the spirits of the holy trees, send the
-// party to look for Tret deep within Kolima Forest.
+// Kolima (SceneIdKolima) is the village of lumberjacks, to which Lord McCoy has
+// barricaded the road from Bilibin since the trouble began. The party's first
+// entry from the World Map (KOLIMA_FROM_WORLD_MAP) plays
+// scKolimaWitnessForestCurse, unless the party has already seen the curse fall
+// in Kolima Forest (FLAG_KOLIMA_CURSE_WITNESSED). Every villager has been
+// turned into a tree. Sparkles fall from the sky and press the party down until
+// domes of their own Psynergy shield them, and two unseen voices, Tret and
+// Laurel, the spirits of the holy trees, send the party to look for Tret deep
+// within Kolima Forest.
 //
-// Until the curse is lifted (FLAG_KOLIMA_CURSE_LIFTED), the nine villagers (ACTOR_FIRST_VILLAGER
-// to ACTOR_LAST_VILLAGER) stand still as trees, sparkles twinkle on the ground, and the villagers
-// answer only Mind Read, with the thoughts of people stuck as trees. Afterwards they are people
-// again and talk of the curse, the holy tree and McCoy's money, and the healer (ACTOR_HEALER)
-// offers the Sanctum's services across his counter. Granite, a Venus Djinni, waits in the village
-// and joins when spoken to. Five doorways lead into the houses and shops (SceneIdLogRoomsC), the
-// west and east edges out to the World Map, and one more door into Kolima Tunnel.
+// Until the curse is lifted (FLAG_KOLIMA_CURSE_LIFTED), the nine villagers
+// (ACTOR_FIRST_VILLAGER to ACTOR_LAST_VILLAGER) stand still as trees, sparkles
+// twinkle on the ground, and the villagers answer only Mind Read, with the
+// thoughts of people stuck as trees. Afterwards they are people again and talk
+// of the curse, the holy tree and McCoy's money, and the healer (ACTOR_HEALER)
+// offers the Sanctum's services across his counter. Granite, a Venus Djinni,
+// waits in the village and joins when spoken to. Five doorways lead into the
+// houses and shops (SceneIdLogRoomsC), the west and east edges out to the World
+// Map, and one more door into Kolima Tunnel.
 //
-// Kolima Tunnel (SceneIdKolimaTunnel) is a cave passage with no one in it, from one of the houses
-// to the village, with a ladder up at each end. Climbing a ladder to its top leads out, by the
-// tunnel's two exit regions (KOLIMA_TUNNEL_TO_LOG_ROOMS_C and KOLIMA_TUNNEL_TO_KOLIMA). It is given
-// the village's cue table.
+// Kolima Tunnel (SceneIdKolimaTunnel) is a cave passage with no one in it, from
+// one of the houses to the village, with a ladder up at each end. Climbing a
+// ladder to its top leads out, by the tunnel's two exit regions
+// (KOLIMA_TUNNEL_TO_LOG_ROOMS_C and KOLIMA_TUNNEL_TO_KOLIMA). It is given the
+// village's cue table.
 //
-// Kolima Bridge (SceneIdKolimaBridge) is "the grand bridge across the river" and "the pride of
-// Kolima" to the village's armor seller, with the World Map at both ends. It is a drawbridge,
-// standing raised between its posts. A villager stands beside it, a tree while the curse lasts
-// and a man afterwards. The first time the party then steps up to it, scKolimaLowerBridge plays:
-// he asks whether they are going to cross, hops aside and lets the drawbridge down across the
-// river (FLAG_KOLIMA_BRIDGE_LOWERED). From then on it is drawn down on every visit, and on the
-// World Map too.
+// Kolima Bridge (SceneIdKolimaBridge) is "the grand bridge across the river"
+// and "the pride of Kolima" to the village's armor seller, with the World Map
+// at both ends. It is a drawbridge, standing raised between its posts. A
+// villager stands beside it, a tree while the curse lasts and a man afterwards.
+// The first time the party then steps up to it, scKolimaLowerBridge plays: he
+// asks whether they are going to cross, hops aside and lets the drawbridge down
+// across the river (FLAG_KOLIMA_BRIDGE_LOWERED). From then on it is drawn down
+// on every visit, and on the World Map too.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -74,87 +80,88 @@ enum
 // SPRITE_DUST_PUFF's quick billow: its eight pictures once, then blank.
 #define DUST_PUFF_ANIMATION_QUICK      1
 
-// SPRITE_PSYNERGY_FIELD's animations: the whole dome, held, and a flash of its five pictures, a
-// tick each, before the whole dome again.
+// SPRITE_PSYNERGY_FIELD's animations: the whole dome, held, and a flash of its
+// five pictures, a tick each, before the whole dome again.
 #define PSYNERGY_FIELD_ANIMATION_WHOLE 1
 #define PSYNERGY_FIELD_ANIMATION_FLASH 2
 
-// The metatiles of Kolima and Kolima Bridge that the cues answer, besides the doorways, which
-// answer by the exit they lead to.
+// The metatiles of Kolima and Kolima Bridge that the cues answer, besides the
+// doorways, which answer by the exit they lead to.
 typedef enum KOLIMA_METATILE_BEHAVIOR
 {
-    // Unused: no metatile of the three scenes' maps has it; it would lead out by exit 1, as the
-    // village's west edge does.
-    METATILE_BEHAVIOR_KOLIMA_UNUSED_EXIT     = 99,
-    // The jars at metatiles (23, 8) and (13, 23) of the village.
-    METATILE_BEHAVIOR_KOLIMA_APPLE_JAR       = 100,
+    METATILE_BEHAVIOR_KOLIMA_UNUSED_EXIT     = 99,  // Unused: no metatile of
+                                                    // the three scenes' maps
+                                                    // has it; it would lead out
+                                                    // by exit 1, as the
+                                                    // village's west edge does.
+    METATILE_BEHAVIOR_KOLIMA_APPLE_JAR       = 100, // The jars at metatiles
+                                                    // (23, 8) and (13, 23) of
+                                                    // the village.
     METATILE_BEHAVIOR_KOLIMA_HERB_JAR        = 101,
-    // Kolima Bridge: the road just short of the river, metatiles (9, 18) to (11, 18) and on,
-    // where the party steps up to the raised drawbridge.
+    // Kolima Bridge: the road just short of the river, metatiles (9, 18) to
+    // (11, 18) and on, where the party steps up to the raised drawbridge.
     METATILE_BEHAVIOR_KOLIMA_BRIDGE_ROAD_END = 10
 } KOLIMA_METATILE_BEHAVIOR;
 
 static void scKolimaWitnessForestCurse(void);
 static void scKolimaShowMessageAndWait(Sint32 actorId, Sint32 waitTicks);
-static void scKolimaFaceActorAndWait(Sint32 actorId, Sint32 facing, Sint32 waitTicks);
+static void
+scKolimaFaceActorAndWait(Sint32 actorId, Sint32 facing, Sint32 waitTicks);
 static void scKolimaSpawnCurseSparkle(void);
 static void scKolimaRestoreBridgeState(void);
 
-// Actors of Kolima, numbering the rows of KolimaActorPlacements from ACTOR_FIRST_PLACED. Garet,
-// Ivan and Mia, who stand by for the curse, take their own actor slots. The nine villagers are
-// named by what they say once the curse is lifted.
+// Actors of Kolima, numbering the rows of KolimaActorPlacements from
+// ACTOR_FIRST_PLACED. Garet, Ivan and Mia, who stand by for the curse, take
+// their own actor slots. The nine villagers are named by what they say once the
+// curse is lifted.
 typedef enum KOLIMA_ACTOR_ID
 {
-    // A young man with brown hair.
-    ACTOR_YOUNG_MAN_VILLAGE_OF_LUMBERJACKS = ACTOR_FIRST_PLACED,
-    // A woman with fair hair, whose mind Ivan reads in scKolimaWitnessForestCurse.
-    ACTOR_VILLAGER_RELYING_ON_FORESTS,
-    // A burly grey-haired man.
-    ACTOR_VILLAGER_TIME_TO_THINK,
-    // A woman in a green dress.
-    ACTOR_VILLAGER_SPARKLES_FELL,
-    // An old man with a cane.
-    ACTOR_OLD_MAN_MCCOYS_MONEY,
-    // An old woman.
-    ACTOR_OLD_WOMAN_HOLY_TREE_PALACE,
-    // A small boy with fair hair.
-    ACTOR_BOY_DID_NOT_MIND_BEING_A_TREE,
-    // A little girl with pigtails.
-    ACTOR_GIRL_SLEEPY_TREES,
-    // A man with a white beard in a tall hat and a long robe. He opens the Sanctum's services
-    // across his counter (mnSanctumRun).
-    ACTOR_HEALER,
-    // Tret's wrathful side, unseen while the curse falls.
-    ACTOR_TRET,
-    // Unseen while the curse falls.
-    ACTOR_LAUREL,
-    // The fields of Psynergy that rise over the party while the curse falls ("You know what those
-    // fields were?"), each set where its character stands in scKolimaWitnessForestCurse. Mia's is
-    // set only with her in the party.
+    ACTOR_YOUNG_MAN_VILLAGE_OF_LUMBERJACKS =
+        ACTOR_FIRST_PLACED,              // A young man with
+                                         // brown hair.
+    ACTOR_VILLAGER_RELYING_ON_FORESTS,   // A woman with fair hair, whose mind
+                                         // Ivan reads in
+                                         // scKolimaWitnessForestCurse.
+    ACTOR_VILLAGER_TIME_TO_THINK,        // A burly grey-haired man.
+    ACTOR_VILLAGER_SPARKLES_FELL,        // A woman in a green dress.
+    ACTOR_OLD_MAN_MCCOYS_MONEY,          // An old man with a cane.
+    ACTOR_OLD_WOMAN_HOLY_TREE_PALACE,    // An old woman.
+    ACTOR_BOY_DID_NOT_MIND_BEING_A_TREE, // A small boy with fair hair.
+    ACTOR_GIRL_SLEEPY_TREES,             // A little girl with pigtails.
+    ACTOR_HEALER,                        // A man with a white beard in a tall
+                                         // hat and a long robe. He opens the
+                                         // Sanctum's services across his
+                                         // counter (mnSanctumRun).
+    ACTOR_TRET,                          // Tret's wrathful side, unseen while
+                                         // the curse falls.
+    ACTOR_LAUREL,                        // Unseen while the curse falls.
+    // The fields of Psynergy that rise over the party while the curse falls
+    // ("You know what those fields were?"), each set where its character stands
+    // in scKolimaWitnessForestCurse. Mia's is set only with her in the party.
     ACTOR_LEADER_PSYNERGY_FIELD,
     ACTOR_IVAN_PSYNERGY_FIELD,
     ACTOR_MIA_PSYNERGY_FIELD,
     ACTOR_GARET_PSYNERGY_FIELD,
-    // The four sparkles on the ground while the curse lasts (KolimaGroundSparkleActions).
-    ACTOR_FIRST_SPARKLE,
+    ACTOR_FIRST_SPARKLE, // The four sparkles on the ground while the curse
+                         // lasts (KolimaGroundSparkleActions).
     // Granite, a Venus Djinni, placed until it has joined.
     ACTOR_GRANITE        = ACTOR_FIRST_SPARKLE + 4,
     ACTOR_FIRST_VILLAGER = ACTOR_YOUNG_MAN_VILLAGE_OF_LUMBERJACKS,
     ACTOR_LAST_VILLAGER  = ACTOR_HEALER
 } KOLIMA_ACTOR_ID;
 
-// Kolima Bridge's villager, numbering the rows of KolimaBridgeActorPlacements from
-// ACTOR_FIRST_PLACED: the same villager as a man and as a tree, in the same place.
+// Kolima Bridge's villager, numbering the rows of KolimaBridgeActorPlacements
+// from ACTOR_FIRST_PLACED: the same villager as a man and as a tree, in the
+// same place.
 typedef enum KOLIMA_BRIDGE_ACTOR_ID
 {
-    // A burly grey-haired man.
-    ACTOR_BRIDGE_VILLAGER = ACTOR_FIRST_PLACED,
-    // The same villager as a tree, while the curse lasts.
-    ACTOR_BRIDGE_VILLAGER_AS_TREE
+    ACTOR_BRIDGE_VILLAGER = ACTOR_FIRST_PLACED, // A burly grey-haired man.
+    ACTOR_BRIDGE_VILLAGER_AS_TREE               // The same villager as a tree,
+                                                // while the curse lasts.
 } KOLIMA_BRIDGE_ACTOR_ID;
 
-// The end of a Psynergy field's growing: if a speck of the curse has burst on the fields meanwhile,
-// this one flashes.
+// The end of a Psynergy field's growing: if a speck of the curse has burst on
+// the fields meanwhile, this one flashes.
 static Sint32 scKolimaFlashHitPsynergyFields(ACTOR *actor)
 {
     if (KolimaPsynergyFieldHit != 0)
@@ -165,14 +172,15 @@ static Sint32 scKolimaFlashHitPsynergyFields(ACTOR *actor)
     return 1;
 }
 
-// Each tick, a sparkle on Kolima's ground: red-tinted, it flashes white for the last few ticks of
-// each twinkle, which lasts about 24 ticks at a random pace.
+// Each tick, a sparkle on Kolima's ground: red-tinted, it flashes white for the
+// last few ticks of each twinkle, which lasts about 24 ticks at a random pace.
 static Sint32 scKolimaTwinkleGroundSparkle(ACTOR *actor)
 {
-    Sint32 randomValue     = syRandomNext();
-    Sint32 scaledRandom    = randomValue * 100;
-    Sint32 appearanceTimer = (Uint16)actor->timer + ((Uint32)scaledRandom >> 16);
-    actor->timer           = appearanceTimer;
+    Sint32 randomValue  = syRandomNext();
+    Sint32 scaledRandom = randomValue * 100;
+    Sint32 appearanceTimer =
+        (Uint16)actor->timer + ((Uint32)scaledRandom >> 16);
+    actor->timer = appearanceTimer;
     if ((Sint16)appearanceTimer > 1000)
     {
         fdActorSetSpriteColor(actor, SPRITE_COLOR_WHITE);
@@ -192,24 +200,27 @@ static Sint32 scKolimaTwinkleGroundSparkle(ACTOR *actor)
 #define KOLIMA_PARTY_ROWS 3
 
 // While the curse lasts, gives Kolima's nine villagers, ACTOR_FIRST_VILLAGER to
-// ACTOR_LAST_VILLAGER, tree sprites: SPRITE_TREE, or SPRITE_SMALL_TREE for the two children,
-// ACTOR_BOY_DID_NOT_MIND_BEING_A_TREE and ACTOR_GIRL_SLEEPY_TREES. They stand still and keep their
-// facing when spoken to.
+// ACTOR_LAST_VILLAGER, tree sprites: SPRITE_TREE, or SPRITE_SMALL_TREE for the
+// two children, ACTOR_BOY_DID_NOT_MIND_BEING_A_TREE and
+// ACTOR_GIRL_SLEEPY_TREES. They stand still and keep their facing when spoken
+// to.
 static void scKolimaInitCursedVillagers(ACTOR_PLACE *placements)
 {
-    ACTOR_PLACE *villager =
-        &placements[KOLIMA_PARTY_ROWS + ACTOR_FIRST_VILLAGER - ACTOR_FIRST_PLACED];
-    Uint32 villagerIndex;
-    Sint32 treeSprite;
-    Sint32 alternateTreeSprite;
+    ACTOR_PLACE *villager = &placements[KOLIMA_PARTY_ROWS + ACTOR_FIRST_VILLAGER
+                                        - ACTOR_FIRST_PLACED];
+    Uint32       villagerIndex;
+    Sint32       treeSprite;
+    Sint32       alternateTreeSprite;
 
     villagerIndex       = 0;
     treeSprite          = SPRITE_TREE;
     alternateTreeSprite = SPRITE_SMALL_TREE;
-    for (; villagerIndex <= ACTOR_LAST_VILLAGER - ACTOR_FIRST_VILLAGER; villagerIndex++)
+    for (; villagerIndex <= ACTOR_LAST_VILLAGER - ACTOR_FIRST_VILLAGER;
+         villagerIndex++)
     {
         villager->sprite = treeSprite;
-        if (villagerIndex - (ACTOR_BOY_DID_NOT_MIND_BEING_A_TREE - ACTOR_FIRST_VILLAGER)
+        if (villagerIndex
+                - (ACTOR_BOY_DID_NOT_MIND_BEING_A_TREE - ACTOR_FIRST_VILLAGER)
             <= ACTOR_GIRL_SLEEPY_TREES - ACTOR_BOY_DID_NOT_MIND_BEING_A_TREE)
         {
             villager->sprite = alternateTreeSprite;
@@ -220,8 +231,8 @@ static void scKolimaInitCursedVillagers(ACTOR_PLACE *placements)
     }
 }
 
-// Each tick of a piece thrown out where the drawbridge lands: it flies, swells and is gone when its
-// timer runs out.
+// Each tick of a piece thrown out where the drawbridge lands: it flies, swells
+// and is gone when its timer runs out.
 static Sint32 scKolimaUpdateFallingDebris(ACTOR *debris)
 {
     debris->x.fixed   += debris->velocityX;
@@ -258,8 +269,8 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return KolimaEntrances;
 }
 
-// Only Kolima Tunnel has regions: its two ways out, KOLIMA_TUNNEL_TO_LOG_ROOMS_C and
-// KOLIMA_TUNNEL_TO_KOLIMA.
+// Only Kolima Tunnel has regions: its two ways out,
+// KOLIMA_TUNNEL_TO_LOG_ROOMS_C and KOLIMA_TUNNEL_TO_KOLIMA.
 const SCENE_EXIT_REGION *scGetExitRegions(void)
 {
     if (MainRoutineStateWork.next == SCENE_KOLIMA_TUNNEL)
@@ -275,8 +286,8 @@ const Uint32 *scGetExits(void)
     return KolimaExits;
 }
 
-// Selects the people of Kolima or Kolima Bridge. Kolima Tunnel has none. In Kolima the villagers
-// are trees until the curse is lifted.
+// Selects the people of Kolima or Kolima Bridge. Kolima Tunnel has none. In
+// Kolima the villagers are trees until the curse is lifted.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint32 sceneId = MainRoutineStateWork.next;
@@ -296,8 +307,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return KolimaTunnelActorPlacements;
 }
 
-// In Kolima, once the curse is lifted, talking to the healer (ACTOR_HEALER) across his counter
-// (facing north) opens the Sanctum's services.
+// In Kolima, once the curse is lifted, talking to the healer (ACTOR_HEALER)
+// across his counter (facing north) opens the Sanctum's services.
 static void scKolimaTalkToHealer(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -310,9 +321,9 @@ static void scKolimaTalkToHealer(void)
     else
     {
         fdScriptSetMessageId(MsgKolimaToldHolyTrees);
-        // "I am told the holy tree's rage caused this horrible..." Yes: "You may not have noticed,
-        // but something changed when those..." No: "I agree. Something did change when the gems
-        // fell."
+        // "I am told the holy tree's rage caused this horrible..." Yes: "You
+        // may not have noticed, but something changed when those..." No: "I
+        // agree. Something did change when the gems fell."
         fdScriptAskYesNo(ACTOR_HEALER, 0);
     }
     fdScriptEnd();
@@ -321,7 +332,8 @@ static void scKolimaTalkToHealer(void)
 // In Kolima, talking to Granite, a Venus Djinni, makes it join the party.
 static void scKolimaGraniteJoins(void)
 {
-    fdDjinnJoinParty(ACTOR_GRANITE, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_GRANITE));
+    fdDjinnJoinParty(
+        ACTOR_GRANITE, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_GRANITE));
 }
 
 // Selects Kolima Bridge's cues, or the table Kolima and Kolima Tunnel share.
@@ -334,7 +346,8 @@ const CUE *scGetCues(void)
     return KolimaCues;
 }
 
-// Walks the leader north through a door of Kolima into the exit of the same number.
+// Walks the leader north through a door of Kolima into the exit of the same
+// number.
 static void scKolimaWalkThroughExit(Sint32 exitNumber)
 {
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
@@ -345,7 +358,8 @@ static void scKolimaWalkThroughExit(Sint32 exitNumber)
     syImportScriptSetExitRequest(exitNumber);
 }
 
-// In Kolima, walking into one of the five doorways leads into the houses and shops.
+// In Kolima, walking into one of the five doorways leads into the houses and
+// shops.
 static void scKolimaEnterDoor(void)
 {
     FIELD_STATE *state = FieldStateWork;
@@ -373,7 +387,8 @@ static void scKolimaEnterDoor(void)
             y = 12;
             break;
         case KOLIMA_TO_HOUSE_NORTH:
-            // The house's north doorway is walked into heading south, and no door is drawn opening.
+            // The house's north doorway is walked into heading south, and no
+            // door is drawn opening.
             fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
             fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, 8);
@@ -387,10 +402,11 @@ static void scKolimaEnterDoor(void)
     fdScriptEnd();
 }
 
-// At Kolima Bridge, the first time the party steps up to it, the villager beside it
-// (ACTOR_BRIDGE_VILLAGER) asks whether they are going to cross, hops aside and lets the drawbridge
-// down across the river, which lands with a thump and a scatter of pieces as the screen shakes.
-// From then on he turns to watch the leader.
+// At Kolima Bridge, the first time the party steps up to it, the villager
+// beside it (ACTOR_BRIDGE_VILLAGER) asks whether they are going to cross, hops
+// aside and lets the drawbridge down across the river, which lands with a thump
+// and a scatter of pieces as the screen shakes. From then on he turns to watch
+// the leader.
 static void scKolimaLowerBridge(void)
 {
     Uint32 debrisIndex;
@@ -400,7 +416,8 @@ static void scKolimaLowerBridge(void)
     fdCameraMoveTo(168, 0, 246, 1);
     fdCameraWaitForMove();
     fdScriptWait(20);
-    fdActorShowEmote(ACTOR_BRIDGE_VILLAGER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorShowEmote(
+        ACTOR_BRIDGE_VILLAGER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorRunRepeatedMotion(ACTOR_BRIDGE_VILLAGER, 2);
     fdScriptSetMessageId(MsgKolimaGoingCrossBridge);
     // "Are you going to cross the bridge?"
@@ -439,11 +456,12 @@ static void scKolimaLowerBridge(void)
     fdMapGridCopyMetatilesTo(91, 13, 72, 9, 5, 6);
     fdScriptWait(3);
     sySoundPlay(SE_THUMP);
-    // Pieces fly out where it lands, 4 pixels apart, thrown alternately left and right.
+    // Pieces fly out where it lands, 4 pixels apart, thrown alternately left
+    // and right.
     for (debrisIndex = 0; debrisIndex < BRIDGE_DEBRIS_PIECES; debrisIndex++)
     {
-        ACTOR *debris =
-            scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(148 + debrisIndex * 4), 0, toFIXED(258));
+        ACTOR *debris = scFieldActorCreate(
+            SPRITE_DUST_PUFF, toFIXED(148 + debrisIndex * 4), 0, toFIXED(258));
 
         if (debris != NULL)
         {
@@ -451,11 +469,12 @@ static void scKolimaLowerBridge(void)
             fdActorSetSpriteFlags(debris, 0);
             debris->sprite->image.priority = 0;
             debris->timer                  = (syRandomBelow(40)) + 40;
-            debris->velocityX              = (toFIXED(debrisIndex & 3) + toFIXED(1)) >> 1;
-            debris->velocityZ              = toFIXED(1);
+            debris->velocityX = (toFIXED(debrisIndex & 3) + toFIXED(1)) >> 1;
+            debris->velocityZ = toFIXED(1);
             if (debrisIndex & 1)
             {
-                debris->velocityX = -((toFIXED(debrisIndex & 3) + toFIXED(1)) >> 1);
+                debris->velocityX =
+                    -((toFIXED(debrisIndex & 3) + toFIXED(1)) >> 1);
             }
             fdActorSelectAnimation(debris, DUST_PUFF_ANIMATION_QUICK);
             fdActorStartScript(debris, KolimaDebrisScript);
@@ -470,7 +489,8 @@ static void scKolimaLowerBridge(void)
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     // From now on the villager turns to keep facing the leader.
     scFieldActorWatchAndStartScript(ACTOR_BRIDGE_VILLAGER,
-                                    ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
+                                    ACTOR_WATCH_KEEP_MOTION
+                                        | ACTOR_PARTY_LEADER,
                                     KolimaFaceLeaderScript);
     fdScriptWait(60);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
@@ -478,8 +498,9 @@ static void scKolimaLowerBridge(void)
     fdScriptEnd();
 }
 
-// Sets up whichever scene is entered: Kolima Bridge as the curse and the bridge leave it
-// (scKolimaRestoreBridgeState), Kolima Tunnel with a window transition, and Kolima itself.
+// Sets up whichever scene is entered: Kolima Bridge as the curse and the bridge
+// leave it (scKolimaRestoreBridgeState), Kolima Tunnel with a window
+// transition, and Kolima itself.
 Sint32 scInit(void)
 {
     Sint16        sceneId;
@@ -496,8 +517,8 @@ Sint32 scInit(void)
 
     if (sceneId == SCENE_KOLIMA_TUNNEL)
     {
-        FieldStateWork->transition =
-            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+        FieldStateWork->transition = SCENE_TRANSITION(
+            TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
         return 0;
     }
 
@@ -514,12 +535,13 @@ Sint32 scInit(void)
 
     if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) == 0)
     {
-        for (actorId = ACTOR_FIRST_VILLAGER; actorId <= ACTOR_LAST_VILLAGER; actorId++)
+        for (actorId = ACTOR_FIRST_VILLAGER; actorId <= ACTOR_LAST_VILLAGER;
+             actorId++)
         {
             fdActorSetSpriteFlags(fdActorGet(actorId), 0);
         }
-        // The healer's counter west, east and south of his tree searches as a wooden box, as its
-        // corners always do.
+        // The healer's counter west, east and south of his tree searches as a
+        // wooden box, as its corners always do.
         fdMapGridCopyMetatileAttributes(13, 9, 1, 1, 13, 8);
         fdMapGridCopyMetatileAttributes(13, 9, 1, 1, 15, 8);
         fdMapGridCopyMetatileAttributes(13, 9, 1, 1, 14, 9);
@@ -550,9 +572,10 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Shows one of the domes of Psynergy on its ticks, even or odd, and lifts it 500 pixels out of
-// sight on the others.
-static inline void scKolimaFlickerPsynergyField(Sint32 actorId, Sint32 visibleOnOddTicks)
+// Shows one of the domes of Psynergy on its ticks, even or odd, and lifts it
+// 500 pixels out of sight on the others.
+static inline void scKolimaFlickerPsynergyField(Sint32 actorId,
+                                                Sint32 visibleOnOddTicks)
 {
     ACTOR *actor = fdActorGet(actorId);
     if (actor != NULL)
@@ -580,16 +603,17 @@ static void scKolimaFlickerPsynergyFields(void)
 
 #include "shared/mind_read.c"
 
-// In Kolima, on the first entry from the World Map (KOLIMA_FROM_WORLD_MAP), the party sees the
-// curse fall. This plays until FLAG_KOLIMA_CURSE_WITNESSED.
+// In Kolima, on the first entry from the World Map (KOLIMA_FROM_WORLD_MAP), the
+// party sees the curse fall. This plays until FLAG_KOLIMA_CURSE_WITNESSED.
 static void scKolimaWitnessForestCurse(void)
 {
     ACTOR        *actor;
     Sint32       *withMia;
     const Sint32 *squashActions;
     const Sint32 *restoreScaleActions;
-    // FAKEMATCH(temporary): withMia and miaInParty, two pointers to the one KolimaMiaInParty,
-    // each taken afresh before the reads it serves; as KolimaMiaInParty read directly.
+    // FAKEMATCH(temporary): withMia and miaInParty, two pointers to the one
+    // KolimaMiaInParty, each taken afresh before the reads it serves; as
+    // KolimaMiaInParty read directly.
     Sint32       *miaInParty;
     const Sint32 *growFieldActions;
     const Sint32 *shrinkFieldActions;
@@ -743,7 +767,8 @@ static void scKolimaWitnessForestCurse(void)
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
     fdScriptWait(20);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(10);
     scKolimaFaceActorAndWait(ACTOR_GARET, FACING_SOUTHEAST, 10);
     scKolimaFaceActorAndWait(ACTOR_PARTY_LEADER, FACING_NORTHWEST, 10);
@@ -759,7 +784,8 @@ static void scKolimaWitnessForestCurse(void)
         fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_SHAKE_HEAD);
         FieldStateWork->msg++;
     }
-    // Yes: "I see... It was because they hurt the holy tree?" No: "I see... Who could have known?"
+    // Yes: "I see... It was because they hurt the holy tree?" No: "I see... Who
+    // could have known?"
     scKolimaShowMessageAndWait(ACTOR_GARET, 40);
     scKolimaFaceActorAndWait(ACTOR_IVAN, FACING_SOUTHEAST, 40);
     scKolimaFaceActorAndWait(ACTOR_IVAN, FACING_WEST, 20);
@@ -822,7 +848,8 @@ static void scKolimaWitnessForestCurse(void)
     if (KolimaMiaInParty != 0)
     {
         fdScriptWait(40);
-        fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
         // "I... I can't... I can't even stand up!"
         scKolimaShowMessageAndWait(ACTOR_MIA, 40);
@@ -880,10 +907,14 @@ static void scKolimaWitnessForestCurse(void)
     scKolimaShowMessageAndWait(ACTOR_GARET, 80);
     // "It's sparkling! Could this be what turned those people into..."
     scKolimaShowMessageAndWait(ACTOR_IVAN, 40);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IVAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MIA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     // "We've got to get out of here!"
     scKolimaShowMessageAndWait(ACTOR_IVAN, 20);
@@ -902,12 +933,14 @@ static void scKolimaWitnessForestCurse(void)
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     fdScriptWait(20);
     fdActorStartRepeatedMotion(ACTOR_MIA, 2);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "I can't! I can't move!!"
     scKolimaShowMessageAndWait(ACTOR_GARET, 20);
     if (KolimaMiaInParty != 0)
     {
-        fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         // "Oh, no... If it touches us, we'll turn into trees!"
         scKolimaShowMessageAndWait(ACTOR_MIA, 10);
     }
@@ -927,23 +960,27 @@ static void scKolimaWitnessForestCurse(void)
     KolimaPsynergyFieldHit = 0;
     sySetTickEvent(scKolimaFlickerPsynergyFields, EVENT_PASS_TICK);
     sySoundPlay(SE_SHIMMER);
-    fdActorGet(ACTOR_LEADER_PSYNERGY_FIELD)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGet(ACTOR_LEADER_PSYNERGY_FIELD)->priorityFlags &=
+        ~ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetSpritePriority(ACTOR_LEADER_PSYNERGY_FIELD, 2);
     fdActorSetPos(ACTOR_LEADER_PSYNERGY_FIELD, 120, 248);
     growFieldActions = KolimaPsynergyFieldGrowActions;
     fdActorSetScript(ACTOR_LEADER_PSYNERGY_FIELD, growFieldActions);
-    fdActorGet(ACTOR_IVAN_PSYNERGY_FIELD)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGet(ACTOR_IVAN_PSYNERGY_FIELD)->priorityFlags &=
+        ~ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetSpritePriority(ACTOR_IVAN_PSYNERGY_FIELD, 2);
     fdActorSetPos(ACTOR_IVAN_PSYNERGY_FIELD, 100, 274);
     fdActorSetScript(ACTOR_IVAN_PSYNERGY_FIELD, growFieldActions);
     if (KolimaMiaInParty != 0)
     {
-        fdActorGet(ACTOR_MIA_PSYNERGY_FIELD)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+        fdActorGet(ACTOR_MIA_PSYNERGY_FIELD)->priorityFlags &=
+            ~ACTOR_PRIORITY_AUTOMATIC;
         fdActorSetSpritePriority(ACTOR_MIA_PSYNERGY_FIELD, 2);
         fdActorSetPos(ACTOR_MIA_PSYNERGY_FIELD, 74, 254);
         fdActorSetScript(ACTOR_MIA_PSYNERGY_FIELD, growFieldActions);
     }
-    fdActorGet(ACTOR_GARET_PSYNERGY_FIELD)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGet(ACTOR_GARET_PSYNERGY_FIELD)->priorityFlags &=
+        ~ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetSpritePriority(ACTOR_GARET_PSYNERGY_FIELD, 2);
     fdActorSetPos(ACTOR_GARET_PSYNERGY_FIELD, 94, 225);
     fdActorSetScript(ACTOR_GARET_PSYNERGY_FIELD, growFieldActions);
@@ -989,8 +1026,8 @@ static void scKolimaWitnessForestCurse(void)
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 1);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
-    // Yes: "I think so, too, Isaac. I think I know what those domes..." No: "No, I think Garet is
-    // right. I think I know what those..."
+    // Yes: "I think so, too, Isaac. I think I know what those domes..." No:
+    // "No, I think Garet is right. I think I know what those..."
     scKolimaShowMessageAndWait(ACTOR_IVAN, 20);
     if (KolimaMiaInParty != 0)
     {
@@ -1166,13 +1203,15 @@ static void scKolimaWitnessForestCurse(void)
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
     // "That must mean that some Psynergy acts only when it's needed."
     scKolimaShowMessageAndWait(ACTOR_IVAN, 10);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     // "You mean, like when we're in danger?"
     scKolimaShowMessageAndWait(ACTOR_GARET, 20);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
     fdScriptWait(20);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     // "I think it's like when we strike critical hits in battle..."
     scKolimaShowMessageAndWait(ACTOR_GARET, 20);
@@ -1195,8 +1234,8 @@ static void scKolimaWitnessForestCurse(void)
         fdScriptWait(40);
         FieldStateWork->msg++;
     }
-    // Yes: "Yeah! Let's start trying to master this power!" No: "You... You're not really into
-    // this, are you?"
+    // Yes: "Yeah! Let's start trying to master this power!" No: "You... You're
+    // not really into this, are you?"
     fdScriptShowMessage(ACTOR_GARET, 0);
     sySoundPlay(MUS_FOREST_THEME);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24), PALETTES_BG);
@@ -1251,8 +1290,8 @@ static void scKolimaWitnessForestCurse(void)
     {
         sySynch(1);
     } while (KolimaCurseDustState != KOLIMA_DUST_CENTRED);
-    // Tret and Laurel, unseen, wonder at the party's immunity to the glamour. "Hroom! Why? Why
-    // don't they turn into trees...?"
+    // Tret and Laurel, unseen, wonder at the party's immunity to the glamour.
+    // "Hroom! Why? Why don't they turn into trees...?"
     scKolimaShowMessageAndWait(ACTOR_TRET, 80);
     // "Who are they?"
     scKolimaShowMessageAndWait(ACTOR_LAUREL, 20);
@@ -1282,10 +1321,14 @@ static void scKolimaWitnessForestCurse(void)
     scKolimaFaceActorAndWait(ACTOR_IVAN, FACING_NORTH, 40);
     // "You children may not know this...but we are dying."
     scKolimaShowMessageAndWait(ACTOR_LAUREL, 10);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IVAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MIA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 0);
@@ -1334,10 +1377,14 @@ static void scKolimaWitnessForestCurse(void)
     scKolimaFaceActorAndWait(ACTOR_MIA, FACING_EAST, 20);
     // "Hroom! The kindly heart invites destruction... I need no..."
     scKolimaShowMessageAndWait(ACTOR_TRET, 20);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MIA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IVAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     // "If you wish to save those whom Tret turned into trees, you..."
     scKolimaShowMessageAndWait(ACTOR_LAUREL, 10);
@@ -1349,8 +1396,8 @@ static void scKolimaWitnessForestCurse(void)
     scKolimaShowMessageAndWait(ACTOR_LAUREL, 10);
     scNodTogether();
     fdScriptWait(60);
-    // Laurel's and Tret's last words; then the party decides whether to help. "Look for Tret deep
-    // within the forest."
+    // Laurel's and Tret's last words; then the party decides whether to help.
+    // "Look for Tret deep within the forest."
     fdScriptShowMessage(ACTOR_LAUREL, 0);
     // "It's no use, Laurel. Humans cannot be trusted! I shall die..."
     fdScriptShowMessage(ACTOR_TRET, 0);
@@ -1465,8 +1512,10 @@ static void scKolimaWitnessForestCurse(void)
                 FieldStateWork->msg++;
             }
             fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
-                                     ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-            fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                     ATTACHED_EFFECT_IN_FRONT
+                                         | ATTACHED_EFFECT_ONCE);
+            fdActorSetAttachedEffect(
+                ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
             fdScriptWait(40);
             fdActorRunRepeatedMotion(ACTOR_GARET, 2);
             // "But how can we bring back the nice Tret and save the village?"
@@ -1525,9 +1574,11 @@ static void scKolimaWitnessForestCurse(void)
             {
                 FieldStateWork->msg++;
             }
-            fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+            fdActorSetAttachedEffect(
+                ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
             fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
-                                     ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                     ATTACHED_EFFECT_IN_FRONT
+                                         | ATTACHED_EFFECT_ONCE);
             fdScriptWait(40);
             fdActorRunRepeatedMotion(ACTOR_GARET, 2);
             // "But what can we do? How can we bring back the good Tret and..."
@@ -1567,7 +1618,8 @@ static void scKolimaWitnessForestCurse(void)
     actor = fdActorGet(ACTOR_PARTY_LEADER);
     if (actor != NULL)
     {
-        fdActorSetDestination(ACTOR_GARET, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_GARET, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_GARET);
     fdActorSetPos(ACTOR_GARET, 0, 0);
@@ -1575,7 +1627,8 @@ static void scKolimaWitnessForestCurse(void)
     actor = fdActorGet(ACTOR_PARTY_LEADER);
     if (actor != NULL)
     {
-        fdActorSetDestination(ACTOR_IVAN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_IVAN, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_IVAN);
     fdActorSetPos(ACTOR_IVAN, 0, 0);
@@ -1587,7 +1640,8 @@ static void scKolimaWitnessForestCurse(void)
         actor = fdActorGet(ACTOR_PARTY_LEADER);
         if (actor != NULL)
         {
-            fdActorSetDestination(ACTOR_MIA, actor->x.part[0].integer, actor->z.part[0].integer);
+            fdActorSetDestination(
+                ACTOR_MIA, actor->x.part[0].integer, actor->z.part[0].integer);
         }
         fdActorWaitForMoveById(ACTOR_MIA);
         fdActorSetPos(ACTOR_MIA, 0, 0);
@@ -1605,7 +1659,8 @@ static void scKolimaShowMessageAndWait(Sint32 actorId, Sint32 waitTicks)
 }
 
 // Turns an actor at once to facing, then waits waitTicks.
-static void scKolimaFaceActorAndWait(Sint32 actorId, Sint32 facing, Sint32 waitTicks)
+static void
+scKolimaFaceActorAndWait(Sint32 actorId, Sint32 facing, Sint32 waitTicks)
 {
     fdActorFaceDirection(actorId, facing, 0);
     fdScriptWait(waitTicks);
@@ -1613,8 +1668,8 @@ static void scKolimaFaceActorAndWait(Sint32 actorId, Sint32 facing, Sint32 waitT
 
 #include "shared/kolima_grow.c"
 
-// Every eighth tick, a sparkle of the curse (SPRITE_GOLDEN_RINGS) falls from the sky over the
-// party, with its sound while KolimaSparkleSoundOn is set.
+// Every eighth tick, a sparkle of the curse (SPRITE_GOLDEN_RINGS) falls from
+// the sky over the party, with its sound while KolimaSparkleSoundOn is set.
 static void scKolimaSpawnCurseSparkle(void)
 {
     ACTOR *sparkle;
@@ -1630,7 +1685,8 @@ static void scKolimaSpawnCurseSparkle(void)
     {
         sySoundPlay(SE_SPARKLE_FALL);
     }
-    sparkle = scFieldActorCreate(SPRITE_GOLDEN_RINGS, toFIXED(98), 0, toFIXED(105));
+    sparkle =
+        scFieldActorCreate(SPRITE_GOLDEN_RINGS, toFIXED(98), 0, toFIXED(105));
     if (sparkle == NULL)
     {
         return;
@@ -1650,9 +1706,9 @@ static void scKolimaSpawnCurseSparkle(void)
 
 #include "shared/kolima_blink.c"
 
-// A speck of the curse that lands inside the party's Psynergy fields (two boxes with Mia in the
-// party, three without her) bursts there with a drip, and the fields take their next pose once
-// grown (scKolimaFlashHitPsynergyFields).
+// A speck of the curse that lands inside the party's Psynergy fields (two boxes
+// with Mia in the party, three without her) bursts there with a drip, and the
+// fields take their next pose once grown (scKolimaFlashHitPsynergyFields).
 static Sint32 scKolimaBurstOnPsynergyField(ACTOR *actor)
 {
     if (KolimaMiaInParty != 0)
@@ -1660,7 +1716,8 @@ static Sint32 scKolimaBurstOnPsynergyField(ACTOR *actor)
         if ((actor->x.fixed > toFIXED(59) && actor->x.fixed < toFIXED(141)
              && actor->z.fixed > toFIXED(211) && actor->z.fixed < toFIXED(257))
             || (actor->x.fixed > toFIXED(69) && actor->x.fixed < toFIXED(122)
-                && actor->z.fixed > toFIXED(194) && actor->z.fixed < toFIXED(277)))
+                && actor->z.fixed > toFIXED(194)
+                && actor->z.fixed < toFIXED(277)))
         {
             sySoundPlay(SE_DRIP);
             fdActorStartScript(actor, KolimaSparkleBurstScript);
@@ -1672,9 +1729,11 @@ static Sint32 scKolimaBurstOnPsynergyField(ACTOR *actor)
         if ((actor->x.fixed > toFIXED(59) && actor->x.fixed < toFIXED(111)
              && actor->z.fixed > toFIXED(194) && actor->z.fixed < toFIXED(230))
             || (actor->x.fixed > toFIXED(111) && actor->x.fixed < toFIXED(141)
-                && actor->z.fixed > toFIXED(216) && actor->z.fixed < toFIXED(250))
+                && actor->z.fixed > toFIXED(216)
+                && actor->z.fixed < toFIXED(250))
             || (actor->x.fixed > toFIXED(78) && actor->x.fixed < toFIXED(122)
-                && actor->z.fixed > toFIXED(241) && actor->z.fixed < toFIXED(277)))
+                && actor->z.fixed > toFIXED(241)
+                && actor->z.fixed < toFIXED(277)))
         {
             sySoundPlay(SE_DRIP);
             fdActorStartScript(actor, KolimaSparkleBurstScript);
@@ -1686,8 +1745,9 @@ static Sint32 scKolimaBurstOnPsynergyField(ACTOR *actor)
 
 #include "shared/kolima_curse_dust.c"
 
-// Sets up Kolima Bridge: the villager as a man once the curse is lifted and as a tree before, with
-// the metatiles where the man stood made walkable, and the drawbridge down once he has lowered it.
+// Sets up Kolima Bridge: the villager as a man once the curse is lifted and as
+// a tree before, with the metatiles where the man stood made walkable, and the
+// drawbridge down once he has lowered it.
 static void scKolimaRestoreBridgeState(void)
 {
     if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) == 0)
@@ -1710,8 +1770,8 @@ static void scKolimaRestoreBridgeState(void)
     }
 }
 
-// Where Garet, Ivan and Mia walk on into the silent village and the way each turns
-// (scKolimaWitnessForestCurse).
+// Where Garet, Ivan and Mia walk on into the silent village and the way each
+// turns (scKolimaWitnessForestCurse).
 Sint32 KolimaGaretWalksIn[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(97, 0, 221),
@@ -1745,8 +1805,9 @@ Sint32 KolimaSparkleSoundOn   BSS_DATA;
 
 #include "shared/kolima_squash.c"
 
-// A Psynergy field grows over its character from a tenth of its size, a fiftieth more each tick for
-// 70 ticks, then flashes if a speck has burst on the fields meanwhile.
+// A Psynergy field grows over its character from a tenth of its size, a
+// fiftieth more each tick for 70 ticks, then flashes if a speck has burst on
+// the fields meanwhile.
 Sint32 KolimaPsynergyFieldGrowActions[] = {
     SC_SET(SW_SCALE_X, toFIXED(1) / 10),
     SC_SET(SW_SCALE_Y, toFIXED(1) / 10),
@@ -1760,8 +1821,8 @@ Sint32 KolimaPsynergyFieldGrowActions[] = {
     SC_END,
 };
 
-// A Psynergy field, whole again, shrinks away over 90 ticks, drifting north, then is moved off to
-// the map's corner.
+// A Psynergy field, whole again, shrinks away over 90 ticks, drifting north,
+// then is moved off to the map's corner.
 Sint32 KolimaPsynergyFieldShrinkActions[] = {
     SC_ANIMATION(PSYNERGY_FIELD_ANIMATION_WHOLE),
     SC_ADD(SW_Z, -toFIXED(1) / 10),
@@ -1774,8 +1835,8 @@ Sint32 KolimaPsynergyFieldShrinkActions[] = {
     SC_END,
 };
 
-// The sparkles on Kolima's ground: three quarters of their size, passed through, twinkling at
-// random (scKolimaTwinkleGroundSparkle).
+// The sparkles on Kolima's ground: three quarters of their size, passed
+// through, twinkling at random (scKolimaTwinkleGroundSparkle).
 Sint32 KolimaGroundSparkleActions[] = {
     SC_SET(SW_SCALE_X, toFIXED(3) / 4),
     SC_SET(SW_SCALE_Y, toFIXED(3) / 4),
@@ -1792,7 +1853,8 @@ Sint32 KolimaDebrisScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// Kolima Bridge's villager, once the drawbridge is down, turning to face the leader.
+// Kolima Bridge's villager, once the drawbridge is down, turning to face the
+// leader.
 Sint32 KolimaFaceLeaderScript[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
@@ -2043,7 +2105,8 @@ CUE KolimaBridgeCues[] = {
 };
 // clang-format on
 
-// A sparkle of the curse stretching as it falls, until it lands (scKolimaSpawnCurseSparkle).
+// A sparkle of the curse stretching as it falls, until it lands
+// (scKolimaSpawnCurseSparkle).
 Sint32 KolimaGoldenRingsScript[] = {
     SC_CALL(scFieldEffectStretchUntilArrived),
     SC_LOOP(SC_FOREVER, SC_TOP),
@@ -2051,8 +2114,8 @@ Sint32 KolimaGoldenRingsScript[] = {
 
 #include "shared/kolima_sparkle_burst_script.c"
 
-// A speck of the curse dust falls, flickering, two pixels a tick and then one, and bursts if it
-// lands on a Psynergy field (scKolimaBurstOnPsynergyField).
+// A speck of the curse dust falls, flickering, two pixels a tick and then one,
+// and bursts if it lands on a Psynergy field (scKolimaBurstOnPsynergyField).
 Sint32 KolimaCurseDustScript[] = {
     SC_ADD(SW_Y, -toFIXED(2)),
     SC_CALL(scKolimaFlickerCurseDust),

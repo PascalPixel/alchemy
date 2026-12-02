@@ -1,14 +1,16 @@
 
 
-// Reveal's colour for the rocks it shows (sprite 200), given at its start and taken back at its
-// end. Only the loop over the actors is left; value goes unused.
+// Reveal's colour for the rocks it shows (sprite 200), given at its start and
+// taken back at its end. Only the loop over the actors is left; value goes
+// unused.
 void fdActorSetRevealSpriteColor(Sint32 value)
 {
     ACTOR *actors = RamHeapSlots->actors;
     Sint32 i;
 
-    // DEAD: The Broken Seal's loop over the actors with what it did to a rock's sprite gone, so its
-    // tests do nothing; the ROM keeps its count and its branch.
+    // DEAD: The Broken Seal's loop over the actors with what it did to a rock's
+    // sprite gone, so its tests do nothing; the ROM keeps its count and its
+    // branch.
     for (i = 0; i < ACTOR_COUNT; i++)
     {
         ACTOR *actor = &actors[i];
@@ -24,12 +26,14 @@ void fdActorSetRevealSpriteColor(Sint32 value)
     }
 }
 
-// How far the leader may walk from where Reveal was cast, in screen pixels up and down; sideways x
-// counts at about 0.82 of itself, so the edge is an ellipse about 73 pixels to either side.
+// How far the leader may walk from where Reveal was cast, in screen pixels up
+// and down; sideways x counts at about 0.82 of itself, so the edge is an
+// ellipse about 73 pixels to either side.
 #define REVEAL_RADIUS 60
 
-// As The Broken Seal's, with this game's offsets: counts the timer down and, once the leader is
-// REVEAL_RADIUS from the centre or the timer has run out, requests the effect's end.
+// As The Broken Seal's, with this game's offsets: counts the timer down and,
+// once the leader is REVEAL_RADIUS from the centre or the timer has run out,
+// requests the effect's end.
 void fdPsynergyWatchLeaderDistance(void)
 {
     FIELD_STATE *state;
@@ -46,13 +50,16 @@ void fdPsynergyWatchLeaderDistance(void)
     }
 
     // In screen pixels: y is z less the height.
-    distanceX = syMulFX(state->revealCenterX - actor->x.fixed / toFIXED(1), toFIXED(0.81649));
-    distanceZ = state->revealCenterY - (actor->z.fixed - actor->y.fixed) / toFIXED(1);
-    if (distanceX * distanceX + distanceZ * distanceZ >= REVEAL_RADIUS * REVEAL_RADIUS
+    distanceX = syMulFX(state->revealCenterX - actor->x.fixed / toFIXED(1),
+                        toFIXED(0.81649));
+    distanceZ =
+        state->revealCenterY - (actor->z.fixed - actor->y.fixed) / toFIXED(1);
+    if (distanceX * distanceX + distanceZ * distanceZ
+            >= REVEAL_RADIUS * REVEAL_RADIUS
         || state->revealFrame == 0)
     {
-        // Raise Reveal as a Psynergy request that pays no PP (ACT_PACKED | ABILITY_REVEAL), which
-        // runs its ending scripts.
+        // Raise Reveal as a Psynergy request that pays no PP (ACT_PACKED |
+        // ABILITY_REVEAL), which runs its ending scripts.
         Uint16 *slot    = (Uint16 *)&state->psynergy;
         Uint32  request = ABILITY_REVEAL | ACT_PACKED;
 
@@ -62,8 +69,9 @@ void fdPsynergyWatchLeaderDistance(void)
 
 #define REVEAL_TICKS 600 // ten seconds of Reveal
 
-// Reveal: open a circle of the transition on the caster, wash the screen plain, run the Reveal
-// script that matches, then show the markers nearby and watch how far the leader walks.
+// Reveal: open a circle of the transition on the caster, wash the screen plain,
+// run the Reveal script that matches, then show the markers nearby and watch
+// how far the leader walks.
 void fdPsynergyReveal(void)
 {
     FIELD_EFFECT_STATE      *scene = RamHeapSlots->fieldEffectState;
@@ -107,8 +115,8 @@ void fdPsynergyReveal(void)
         sySetEvent(fdPsynergyWatchLeaderDistance, EVENT_PASS_TICK);
 }
 
-// Ends Reveal if it is running: stops its watch, brings the colours back from black over 30 ticks
-// and runs the scene's PSYNERGY_PHASE_FADES script.
+// Ends Reveal if it is running: stops its watch, brings the colours back from
+// black over 30 ticks and runs the scene's PSYNERGY_PHASE_FADES script.
 void fdPsynergyEndReveal(void)
 {
     FIELD_EFFECT_STATE      *scene = RamHeapSlots->fieldEffectState;
@@ -129,9 +137,10 @@ void fdPsynergyEndReveal(void)
         fdPaletteFadeSetTarget(toFIXED(1), 0);
         fdPaletteFadeStartInterpolation(30);
         sySynch(1);
-        pending = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_FADES),
-                                    FIELD_PSYNERGY_REVEAL,
-                                    fdSelectPsynergyTarget(FIELD_PSYNERGY_REVEAL));
+        pending =
+            fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_FADES),
+                              FIELD_PSYNERGY_REVEAL,
+                              fdSelectPsynergyTarget(FIELD_PSYNERGY_REVEAL));
         if (pending != NULL)
             fdRunPsynergyScript(pending, scene->casterId, scene->targetId);
         if (scene->sceneVariant == 0)

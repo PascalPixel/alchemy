@@ -1,21 +1,23 @@
-// The party's units and their stats, a new game, HP and PP, and the data transfer from The Broken
-// Seal up to Isaac's party joining at Contigo. Part of game.c.
+// The party's units and their stats, a new game, HP and PP, and the data
+// transfer from The Broken Seal up to Isaac's party joining at Contigo. Part of
+// game.c.
 
 #include "macros.h"
 #include "field/engine_stubs.h"
 #include "window/stubs.h"
 #include "window/window.h"
 
-// Starts a new game: clears the main routine's state and restarts at the opening.
+// Starts a new game: clears the main routine's state and restarts at the
+// opening.
 void gmRestartQuest(void)
 {
     gmMainRoutineStateInitDefaults();
     gmMainRoutineRunStub(0);
 }
 
-// Returns a side's Djinn recovery table, its standby Djinn and their turns to recover: the party's,
-// or for the enemy side (a link battle's opponent) the fourth enemy unit's memory, which an
-// opponent of three never fills.
+// Returns a side's Djinn recovery table, its standby Djinn and their turns to
+// recover: the party's, or for the enemy side (a link battle's opponent) the
+// fourth enemy unit's memory, which an opponent of three never fills.
 DJINN_RECOVERY_TABLE *gmDjinnGetRecoveryTable(Sint32 enemySide)
 {
     if (enemySide != 0)
@@ -23,7 +25,8 @@ DJINN_RECOVERY_TABLE *gmDjinnGetRecoveryTable(Sint32 enemySide)
     return (DJINN_RECOVERY_TABLE *)&MainRoutineStateWork.summonMask;
 }
 
-// Returns the average level of the party members, rounded down (0 with no party members).
+// Returns the average level of the party members, rounded down (0 with no party
+// members).
 Uint32 gmPartyGetAverageLevel(void)
 {
     Sint32 totalLevels = 0;
@@ -38,16 +41,16 @@ Uint32 gmPartyGetAverageLevel(void)
     return totalLevels;
 }
 
-// Returns the definition of enemy `enemyId`; enemy ids start past the eight characters', so that
-// one id names any unit.
+// Returns the definition of enemy `enemyId`; enemy ids start past the eight
+// characters', so that one id names any unit.
 const ENEMY_DEFINITION *gmEnemyGetDefinition(Sint32 enemyId)
 {
     Uint32 recordIndex;
 
     recordIndex = enemyId - ENEMY_ID_FIRST;
-    // BUG: the table has ENEMY_COUNT rows, but only rows from ENEMY_ID_MAX on are refused, so those
-    // from ENEMY_COUNT read the tables after it. gmBattleUnitSet takes the first row for them
-    // itself.
+    // BUG: the table has ENEMY_COUNT rows, but only rows from ENEMY_ID_MAX on
+    // are refused, so those from ENEMY_COUNT read the tables after it.
+    // gmBattleUnitSet takes the first row for them itself.
 #if FIX_ENEMY_ID_BOUND
     if (recordIndex > ENEMY_COUNT - 1U)
 #else
@@ -57,9 +60,12 @@ const ENEMY_DEFINITION *gmEnemyGetDefinition(Sint32 enemyId)
     return &EnemyDefinitions[recordIndex];
 }
 
-// Copies `count` bytes from `first` to `second` when `direction` is set, and from `second` to
-// `first` otherwise.
-void gmMemoryCopyBytesDirectional(Uint8 *first, Uint8 *second, Sint32 count, Sint32 direction)
+// Copies `count` bytes from `first` to `second` when `direction` is set, and
+// from `second` to `first` otherwise.
+void gmMemoryCopyBytesDirectional(Uint8 *first,
+                                  Uint8 *second,
+                                  Sint32 count,
+                                  Sint32 direction)
 {
     Sint32 i;
 
@@ -81,8 +87,8 @@ void gmMemoryCopyBytesDirectional(Uint8 *first, Uint8 *second, Sint32 count, Sin
 // A scaling effect's number among the eight, from EQUIP_EFFECT_SCALE_HP.
 #define SCALE_EFFECT(kind)   ((kind) - EQUIP_EFFECT_SCALE_HP)
 
-// Works out a unit's stats from its base stats, equipment, set Djinn, class and battle stat levels;
-// its HP and PP keep their share of a new maximum.
+// Works out a unit's stats from its base stats, equipment, set Djinn, class and
+// battle stat levels; its HP and PP keep their share of a new maximum.
 void gmUnitCalculate(Sint32 unitId)
 {
     STAT_STATE *stats;
@@ -114,10 +120,14 @@ void gmUnitCalculate(Sint32 unitId)
         stats->element[index].resistance = unit->baseElement[index].resistance;
     }
 
-    // A unit whose HP or PP has drifted more than a point from its gauge's share of the maximum is
-    // healed to full, gauges and all, before the new maximums are worked out.
-    if (UNIT_STAT_DIFF(unit->hpMax * unit->hpGauge / UNIT_GAUGE_FULL, unit->hp) > 1
-        || UNIT_STAT_DIFF(unit->ppMax * unit->ppGauge / UNIT_GAUGE_FULL, unit->pp) > 1)
+    // A unit whose HP or PP has drifted more than a point from its gauge's
+    // share of the maximum is healed to full, gauges and all, before the new
+    // maximums are worked out.
+    if (UNIT_STAT_DIFF(unit->hpMax * unit->hpGauge / UNIT_GAUGE_FULL, unit->hp)
+            > 1
+        || UNIT_STAT_DIFF(unit->ppMax * unit->ppGauge / UNIT_GAUGE_FULL,
+                          unit->pp)
+               > 1)
     {
         unit->hpGauge = UNIT_GAUGE_FULL;
         unit->ppGauge = UNIT_GAUGE_FULL;
@@ -125,8 +135,9 @@ void gmUnitCalculate(Sint32 unitId)
         unit->pp      = unit->ppMax;
     }
 
-    // The curse is worked out afresh: a cursed item equipped binds the unit, CURSE_KEEP_BOUND binds
-    // it whatever it wears, and gear whose curse "can be removed" frees it again below.
+    // The curse is worked out afresh: a cursed item equipped binds the unit,
+    // CURSE_KEEP_BOUND binds it whatever it wears, and gear whose curse "can be
+    // removed" frees it again below.
     unit->curse &= ~(CURSE_BOUND | CURSE_ITEM);
     if (unit->curse & CURSE_KEEP_BOUND)
         unit->curse |= CURSE_BOUND;
@@ -134,8 +145,8 @@ void gmUnitCalculate(Sint32 unitId)
         stats->actionCount++;
     unit->equipBonus[0] = 0;
 
-    // Apply additive equipment and set-Djinn bonuses before class scaling. An enemy (CLASS_NONE)
-    // skips equipment, Djinn and class entirely.
+    // Apply additive equipment and set-Djinn bonuses before class scaling. An
+    // enemy (CLASS_NONE) skips equipment, Djinn and class entirely.
     if (unit->classId != CLASS_NONE)
     {
         for (index = 0; index < INVENTORY_SLOTS; index++)
@@ -147,7 +158,8 @@ void gmUnitCalculate(Sint32 unitId)
                 unit->curse |= CURSE_BOUND | CURSE_ITEM;
             stats->attack  += stats->item->attack;
             stats->defense += stats->item->defense;
-            for (effectIndex = 0; effectIndex < EQUIP_EFFECT_SLOTS; effectIndex++)
+            for (effectIndex = 0; effectIndex < EQUIP_EFFECT_SLOTS;
+                 effectIndex++)
             {
                 effectKind    = stats->item->effects[effectIndex].kind;
                 effectAmount  = stats->item->effects[effectIndex].amount;
@@ -155,13 +167,21 @@ void gmUnitCalculate(Sint32 unitId)
                 stats->amount = effectAmount;
                 switch (effectKind)
                 {
-                    case EQUIP_EFFECT_NONE        : break;
-                    case EQUIP_EFFECT_ADD_HP      : stats->hp += stats->amount; break;
-                    case EQUIP_EFFECT_ADD_HP_REGEN: stats->hpRegen += stats->amount; break;
-                    case EQUIP_EFFECT_ADD_PP      : stats->pp += stats->amount; break;
-                    case EQUIP_EFFECT_ADD_PP_REGEN: stats->ppRegen += stats->amount; break;
-                    case EQUIP_EFFECT_ADD_AGILITY : stats->agility += stats->amount; break;
-                    case EQUIP_EFFECT_ADD_LUCK    : stats->luck += stats->amount; break;
+                    case EQUIP_EFFECT_NONE  : break;
+                    case EQUIP_EFFECT_ADD_HP: stats->hp += stats->amount; break;
+                    case EQUIP_EFFECT_ADD_HP_REGEN:
+                        stats->hpRegen += stats->amount;
+                        break;
+                    case EQUIP_EFFECT_ADD_PP: stats->pp += stats->amount; break;
+                    case EQUIP_EFFECT_ADD_PP_REGEN:
+                        stats->ppRegen += stats->amount;
+                        break;
+                    case EQUIP_EFFECT_ADD_AGILITY:
+                        stats->agility += stats->amount;
+                        break;
+                    case EQUIP_EFFECT_ADD_LUCK:
+                        stats->luck += stats->amount;
+                        break;
                     case EQUIP_EFFECT_ADD_VENUS_POWER:
                         stats->element[ELEMENT_VENUS].power += stats->amount;
                         break;
@@ -175,22 +195,30 @@ void gmUnitCalculate(Sint32 unitId)
                         stats->element[ELEMENT_JUPITER].power += stats->amount;
                         break;
                     case EQUIP_EFFECT_ADD_VENUS_RESIST:
-                        stats->element[ELEMENT_VENUS].resistance += stats->amount;
+                        stats->element[ELEMENT_VENUS].resistance +=
+                            stats->amount;
                         break;
                     case EQUIP_EFFECT_ADD_MERCURY_RESIST:
-                        stats->element[ELEMENT_MERCURY].resistance += stats->amount;
+                        stats->element[ELEMENT_MERCURY].resistance +=
+                            stats->amount;
                         break;
                     case EQUIP_EFFECT_ADD_MARS_RESIST:
-                        stats->element[ELEMENT_MARS].resistance += stats->amount;
+                        stats->element[ELEMENT_MARS].resistance +=
+                            stats->amount;
                         break;
                     case EQUIP_EFFECT_ADD_JUPITER_RESIST:
-                        stats->element[ELEMENT_JUPITER].resistance += stats->amount;
+                        stats->element[ELEMENT_JUPITER].resistance +=
+                            stats->amount;
                         break;
                     case EQUIP_EFFECT_ADD_UNLEASH_CHANCE:
                         unit->equipBonus[0] += stats->amount;
                         break;
-                    case EQUIP_EFFECT_CURSE_REMOVABLE: unit->curse |= CURSE_REMOVABLE; break;
-                    case EQUIP_EFFECT_ADD_ACTIONS    : stats->actionCount += stats->amount; break;
+                    case EQUIP_EFFECT_CURSE_REMOVABLE:
+                        unit->curse |= CURSE_REMOVABLE;
+                        break;
+                    case EQUIP_EFFECT_ADD_ACTIONS:
+                        stats->actionCount += stats->amount;
+                        break;
                 }
             }
         }
@@ -206,28 +234,33 @@ void gmUnitCalculate(Sint32 unitId)
             {
                 if (activeDjinn & (1 << index))
                 {
-                    const DJINN_DEFINITION *djinn  = gmDjinnGetDefinition(elementIndex, index);
+                    const DJINN_DEFINITION *djinn =
+                        gmDjinnGetDefinition(elementIndex, index);
 
-                    stats->hp                     += djinn->hp;
-                    stats->pp                     += djinn->pp;
-                    stats->attack                 += djinn->attack;
-                    stats->defense                += djinn->defense;
-                    stats->agility                += djinn->agility;
-                    stats->luck                   += djinn->luck;
+                    stats->hp      += djinn->hp;
+                    stats->pp      += djinn->pp;
+                    stats->attack  += djinn->attack;
+                    stats->defense += djinn->defense;
+                    stats->agility += djinn->agility;
+                    stats->luck    += djinn->luck;
                 }
             }
         }
 
         // The class's multipliers are in tenths (STAT_SCALE_ONE keeps a stat).
         {
-            const CLASS_DEFINITION *classDefinition = gmClassGetDefinition(unit->classId);
+            const CLASS_DEFINITION *classDefinition =
+                gmClassGetDefinition(unit->classId);
 
-            stats->hp      = stats->hp * classDefinition->hp / STAT_SCALE_ONE;
-            stats->pp      = stats->pp * classDefinition->pp / STAT_SCALE_ONE;
-            stats->attack  = stats->attack * classDefinition->attack / STAT_SCALE_ONE;
-            stats->defense = stats->defense * classDefinition->defense / STAT_SCALE_ONE;
-            stats->agility = stats->agility * classDefinition->agility / STAT_SCALE_ONE;
-            stats->luck    = stats->luck * classDefinition->luck / STAT_SCALE_ONE;
+            stats->hp = stats->hp * classDefinition->hp / STAT_SCALE_ONE;
+            stats->pp = stats->pp * classDefinition->pp / STAT_SCALE_ONE;
+            stats->attack =
+                stats->attack * classDefinition->attack / STAT_SCALE_ONE;
+            stats->defense =
+                stats->defense * classDefinition->defense / STAT_SCALE_ONE;
+            stats->agility =
+                stats->agility * classDefinition->agility / STAT_SCALE_ONE;
+            stats->luck = stats->luck * classDefinition->luck / STAT_SCALE_ONE;
         }
 
         // Then the equipment's multiplying effects, EQUIP_EFFECT_SCALE_HP to
@@ -237,7 +270,8 @@ void gmUnitCalculate(Sint32 unitId)
             if (!(unit->inventory[index] & INVENTORY_EQUIPPED))
                 continue;
             stats->item = gmItemGetDefinition(unit->inventory[index]);
-            for (effectIndex = 0; effectIndex < EQUIP_EFFECT_SLOTS; effectIndex++)
+            for (effectIndex = 0; effectIndex < EQUIP_EFFECT_SLOTS;
+                 effectIndex++)
             {
                 effectKind    = stats->item->effects[effectIndex].kind;
                 effectAmount  = stats->item->effects[effectIndex].amount;
@@ -250,56 +284,79 @@ void gmUnitCalculate(Sint32 unitId)
                         stats->hp = stats->hp * stats->amount / STAT_SCALE_ONE;
                         break;
                     case SCALE_EFFECT(EQUIP_EFFECT_SCALE_HP_REGEN):
-                        stats->hpRegen = stats->hpRegen * stats->amount / STAT_SCALE_ONE;
+                        stats->hpRegen =
+                            stats->hpRegen * stats->amount / STAT_SCALE_ONE;
                         break;
                     case SCALE_EFFECT(EQUIP_EFFECT_SCALE_PP):
                         stats->pp = stats->pp * stats->amount / STAT_SCALE_ONE;
                         break;
                     case SCALE_EFFECT(EQUIP_EFFECT_SCALE_PP_REGEN):
-                        stats->ppRegen = stats->ppRegen * stats->amount / STAT_SCALE_ONE;
+                        stats->ppRegen =
+                            stats->ppRegen * stats->amount / STAT_SCALE_ONE;
                         break;
                     case SCALE_EFFECT(EQUIP_EFFECT_SCALE_ATTACK):
-                        stats->attack = stats->attack * stats->amount / STAT_SCALE_ONE;
+                        stats->attack =
+                            stats->attack * stats->amount / STAT_SCALE_ONE;
                         break;
                     case SCALE_EFFECT(EQUIP_EFFECT_SCALE_DEFENSE):
-                        stats->defense = stats->defense * stats->amount / STAT_SCALE_ONE;
+                        stats->defense =
+                            stats->defense * stats->amount / STAT_SCALE_ONE;
                         break;
                     case SCALE_EFFECT(EQUIP_EFFECT_SCALE_AGILITY):
-                        stats->agility = stats->agility * stats->amount / STAT_SCALE_ONE;
+                        stats->agility =
+                            stats->agility * stats->amount / STAT_SCALE_ONE;
                         break;
                     case SCALE_EFFECT(EQUIP_EFFECT_SCALE_LUCK):
-                        stats->luck = stats->luck * stats->amount / STAT_SCALE_ONE;
+                        stats->luck =
+                            stats->luck * stats->amount / STAT_SCALE_ONE;
                         break;
                 }
             }
         }
     }
 
-    // Then the battle's changes apply: the Attack, Defense and Agility stages, each an eighth of
-    // the stat, a summon's boost to each element's power, and the Resistance stage.
+    // Then the battle's changes apply: the Attack, Defense and Agility stages,
+    // each an eighth of the stat, a summon's boost to each element's power, and
+    // the Resistance stage.
     stats->attack  = stats->attack * (unit->attackStage + 8) / 8;
     stats->defense = stats->defense * (unit->defenseStage + 8) / 8;
     stats->agility = stats->agility * (unit->agilityStage + 8) / 8;
     for (index = 0; index < ELEMENT_COUNT; index++)
         stats->element[index].power +=
-            (unit->summonBoost[index] * unit->summonBoost[index] + unit->summonBoost[index]) * 5;
+            (unit->summonBoost[index] * unit->summonBoost[index]
+             + unit->summonBoost[index])
+            * 5;
     for (index = 0; index < ELEMENT_COUNT; index++)
-        stats->element[index].resistance += unit->resistanceStage * RESISTANCE_PER_STAGE;
+        stats->element[index].resistance +=
+            unit->resistanceStage * RESISTANCE_PER_STAGE;
 
     if (unit->classId != CLASS_NONE)
     {
         lighthouse = 0;
-        // Faster PP recovery inside the lighthouse of the character's own element.
+        // Faster PP recovery inside the lighthouse of the character's own
+        // element.
         switch (unit->enemyId)
         {
-            case GARET: lighthouse = syGameFlagGet(FLAG_IN_MARS_LIGHTHOUSE); break;
-            case MIA  : lighthouse = syGameFlagGet(FLAG_IN_MERCURY_LIGHTHOUSE); break;
-            case JENNA: lighthouse = syGameFlagGet(FLAG_IN_MARS_LIGHTHOUSE); break;
+            case GARET:
+                lighthouse = syGameFlagGet(FLAG_IN_MARS_LIGHTHOUSE);
+                break;
+            case MIA:
+                lighthouse = syGameFlagGet(FLAG_IN_MERCURY_LIGHTHOUSE);
+                break;
+            case JENNA:
+                lighthouse = syGameFlagGet(FLAG_IN_MARS_LIGHTHOUSE);
+                break;
             case ISAAC:
-            case FELIX: lighthouse = syGameFlagGet(FLAG_IN_VENUS_LIGHTHOUSE); break;
-            case IVAN :
-            case SHEBA: lighthouse = syGameFlagGet(FLAG_IN_JUPITER_LIGHTHOUSE); break;
-            case PIERS: lighthouse = syGameFlagGet(FLAG_IN_MERCURY_LIGHTHOUSE); break;
+            case FELIX:
+                lighthouse = syGameFlagGet(FLAG_IN_VENUS_LIGHTHOUSE);
+                break;
+            case IVAN:
+            case SHEBA:
+                lighthouse = syGameFlagGet(FLAG_IN_JUPITER_LIGHTHOUSE);
+                break;
+            case PIERS:
+                lighthouse = syGameFlagGet(FLAG_IN_MERCURY_LIGHTHOUSE);
+                break;
         }
         if (lighthouse)
             stats->ppRegen += 4;
@@ -376,8 +433,8 @@ void gmUnitCalculate(Sint32 unitId)
     syHeapRelease(stats);
 }
 
-// Sets FLAG_LURE_CAP when any party member has the Lure Cap (the one item with EQUIP_EFFECT_LURE)
-// equipped, and clears it otherwise.
+// Sets FLAG_LURE_CAP when any party member has the Lure Cap (the one item with
+// EQUIP_EFFECT_LURE) equipped, and clears it otherwise.
 void gmFlagRefreshLureCap(void)
 {
     Sint32 partySize;
@@ -478,16 +535,16 @@ void gmPartyDrainPp(Sint32 count)
 
 // Set in every build stamp's time.
 #define BUILD_STAMP_MARK               0x1000
-// Set on top of the time in a debug build's stamp (DebugMode): bit 15, sign-extended, so that its
-// stamp is above every release build's.
+// Set on top of the time in a debug build's stamp (DebugMode): bit 15,
+// sign-extended, so that its stamp is above every release build's.
 #define BUILD_STAMP_DEBUG              0xffff8000
-// A build stamp's time counts 64 seconds to a minute and 16 minutes to an hour, so the minutes past
-// 15 reach into the hours.
+// A build stamp's time counts 64 seconds to a minute and 16 minutes to an hour,
+// so the minutes past 15 reach into the hours.
 #define BUILD_STAMP_SECONDS_PER_MINUTE 64
 #define BUILD_STAMP_MINUTES_PER_HOUR   16
 
-// Encodes the build stamp's time, which a new game takes as its start stamp and the file list
-// compares saves with.
+// Encodes the build stamp's time, which a new game takes as its start stamp and
+// the file list compares saves with.
 Uint32 gmBuildStampGetTime(void)
 {
     // The stamp is six ASCII digits, hhmmss.
@@ -504,10 +561,11 @@ Uint32 gmBuildStampGetTime(void)
     minutes += *digits++ - '0';
     seconds  = (digits[0] - '0') * 10;
     seconds += digits[1] - '0';
-    time =
-        (hours * BUILD_STAMP_MINUTES_PER_HOUR + minutes) * BUILD_STAMP_SECONDS_PER_MINUTE + seconds;
-    time  |= BUILD_STAMP_MARK;
-    stamp  = time;
+    time     = (hours * BUILD_STAMP_MINUTES_PER_HOUR + minutes)
+                 * BUILD_STAMP_SECONDS_PER_MINUTE
+             + seconds;
+    time    |= BUILD_STAMP_MARK;
+    stamp    = time;
 
     if (DebugMode != 0)
         stamp |= BUILD_STAMP_DEBUG;
@@ -522,42 +580,49 @@ static __inline__ void gmWaitDMA(DMA_REGISTERS volatile *channel)
     }
 }
 
-// The words a new game clears from SceneLocalState up to SoundFlags: the scene's state, the actor
-// snapshot, the rare item stock, the scene state and the inventory snapshot.
+// The words a new game clears from SceneLocalState up to SoundFlags: the
+// scene's state, the actor snapshot, the rare item stock, the scene state and
+// the inventory snapshot.
 #define SCENE_STATE_WORDS            1992
 // The coins a new game starts with.
 #define NEW_GAME_COINS               200
-// Where SceneLocalState holds the actor snapshot's slot ids, ACTOR_SNAPSHOT_CAPACITY bytes before
-// SnapshotObjects.
+// Where SceneLocalState holds the actor snapshot's slot ids,
+// ACTOR_SNAPSHOT_CAPACITY bytes before SnapshotObjects.
 #define SCENE_STATE_SNAPSHOT_SLOTS   4
-// The two tables a new game fills just after RareItemStock's ITEM_COUNTER_COUNT counters, as places
-// in SceneLocalState: 32 rows of eight random numbers 0 to 4, SCENE_STATE_RANDOM_ROW_BYTES apart,
-// then a copy of NewGameSceneStateTable.
+// The two tables a new game fills just after RareItemStock's ITEM_COUNTER_COUNT
+// counters, as places in SceneLocalState: 32 rows of eight random numbers 0 to
+// 4, SCENE_STATE_RANDOM_ROW_BYTES apart, then a copy of NewGameSceneStateTable.
 #define SCENE_STATE_RANDOM_ROWS      4536
 #define SCENE_STATE_RANDOM_ROW_COUNT 32
 #define SCENE_STATE_RANDOM_ROW_BYTES 12
-#define SCENE_STATE_TABLE_COPY                                                                     \
-    (SCENE_STATE_RANDOM_ROWS + SCENE_STATE_RANDOM_ROW_COUNT * SCENE_STATE_RANDOM_ROW_BYTES)
+#define SCENE_STATE_TABLE_COPY                                                 \
+    (SCENE_STATE_RANDOM_ROWS                                                   \
+     + SCENE_STATE_RANDOM_ROW_COUNT * SCENE_STATE_RANDOM_ROW_BYTES)
 
-// Starts a new game's state: clears MainRoutineStateWork, the scene state and the snapshots, the
-// flags and the characters by DMA, builds the characters, sets the defaults (the button layout,
-// Felix and Jenna in the party, their first Psynergy, NEW_GAME_COINS, the message settings and the
-// play time clock) and fills the two tables after the rare item stock.
+// Starts a new game's state: clears MainRoutineStateWork, the scene state and
+// the snapshots, the flags and the characters by DMA, builds the characters,
+// sets the defaults (the button layout, Felix and Jenna in the party, their
+// first Psynergy, NEW_GAME_COINS, the message settings and the play time clock)
+// and fills the two tables after the rare item stock.
 void gmMainRoutineStateInitDefaults(void)
 {
     volatile Sint32 zero;
     Sint32          i;
     Sint32          j;
 
-    // Clear the state up to the characters, the scene state with its snapshots, and the flags.
+    // Clear the state up to the characters, the scene state with its snapshots,
+    // and the flags.
 #if !NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
-    // FAKEMATCH(dead): empty test comparing GameFlagBytes and CharacterUnits to take two
-    // * constant-pool labels before the fills; as no test, 10 of 320 instructions differ in tla-ja.
+    // FAKEMATCH(dead): empty test comparing GameFlagBytes and CharacterUnits to
+    // take two
+    // * constant-pool labels before the fills; as no test, 10 of 320
+    //   instructions differ in tla-ja.
     if ((void *)GameFlagBytes == (void *)CharacterUnits)
     {
     }
 #endif
-    DMA_FILL32_CELL(zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
+    DMA_FILL32_CELL(
+        zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
     DMA_FILL32_CELL(zero, 0, SceneLocalState, SCENE_STATE_WORDS * 4);
     gmWaitDMA(DMA3);
     DMA_FILL32_CELL(zero, 0, GameFlagBytes, GAME_FLAG_COUNT / 8);
@@ -590,8 +655,8 @@ void gmMainRoutineStateInitDefaults(void)
     MainRoutineStateWork.transferredCoins   = 0;
     MainRoutineStateWork.forgeItem          = 0;
     MainRoutineStateWork.weirdAnswers       = 0;
-    // The settings a new game starts with: Normal messages with speech on, and the first window
-    // colour one step brighter than neutral.
+    // The settings a new game starts with: Normal messages with speech on, and
+    // the first window colour one step brighter than neutral.
     MainRoutineStateWork.msgSpeed           = MESSAGE_SPEED_NORMAL;
     MainRoutineStateWork.speech             = 1;
     MainRoutineStateWork.unusedAfterSpeech  = 1;
@@ -606,8 +671,8 @@ void gmMainRoutineStateInitDefaults(void)
     IdleTicks                               = 0;
     BupSlot                                 = -1;
     MainRoutineStateWork.clearedFileAtStart = AnyFileCleared;
-    // Lemuria's spring's medal prizes (LemuriaSpringMedalPrizes): three share each weight, and each
-    // three weigh twice the last.
+    // Lemuria's spring's medal prizes (LemuriaSpringMedalPrizes): three share
+    // each weight, and each three weigh twice the last.
     MainRoutineStateWork.prizeWeights[0]    = 4;
     MainRoutineStateWork.prizeWeights[1]    = 4;
     MainRoutineStateWork.prizeWeights[2]    = 4;
@@ -624,19 +689,22 @@ void gmMainRoutineStateInitDefaults(void)
     MainRoutineStateWork.prizeWeights[13]   = 64;
     MainRoutineStateWork.prizeWeights[14]   = 64;
 
-    // XXX (no evidence): what reads the two tables; no object of the main image or of any overlay
-    // holds their addresses, reads SceneLocalState or RareItemStock that far in, or has their
-    // places in its literal pools, and nothing in reach watches the memory of a played game.
+    // XXX (no evidence): what reads the two tables; no object of the main image
+    // or of any overlay holds their addresses, reads SceneLocalState or
+    // RareItemStock that far in, or has their places in its literal pools, and
+    // nothing in reach watches the memory of a played game.
     for (i = 0; i < SCENE_STATE_RANDOM_ROW_COUNT; i++)
     {
         for (j = 0; j < 8; j++)
-            SceneLocalState[SCENE_STATE_RANDOM_ROWS + i * SCENE_STATE_RANDOM_ROW_BYTES + j] =
+            SceneLocalState[SCENE_STATE_RANDOM_ROWS
+                            + i * SCENE_STATE_RANDOM_ROW_BYTES + j] =
                 syRandomBelow(5);
     }
     for (i = 0; i < 4; i++)
     {
         for (j = 0; j < 5; j++)
-            SceneLocalState[SCENE_STATE_TABLE_COPY + i * 5 + j] = NewGameSceneStateTable[i][j];
+            SceneLocalState[SCENE_STATE_TABLE_COPY + i * 5 + j] =
+                NewGameSceneStateTable[i][j];
     }
 }
 
@@ -655,16 +723,18 @@ void gmPartySetLeaderFelix(void)
     gmPartyRemoveMember(SHEBA);
 }
 
-// Gives Piers his two Mercury Djinn, Spring and Shade (Mercury 9 and 10), set, then evens out the
-// party's Djinn and recalculates its members. Kibombo calls it when Piers joins, and the world map
-// (WORLD_MAP_PIERS_DJINN).
+// Gives Piers his two Mercury Djinn, Spring and Shade (Mercury 9 and 10), set,
+// then evens out the party's Djinn and recalculates its members. Kibombo calls
+// it when Piers joins, and the world map (WORLD_MAP_PIERS_DJINN).
 void gmPartyGivePiersDjinn(void)
 {
     Sint32 i;
     Sint32 count;
 
     // i counts Spring and Shade from 1.
-    for (i = DJINNI_INDEX(DJINNI_SPRING) + 1; i <= DJINNI_INDEX(DJINNI_SHADE) + 1; i++)
+    for (i = DJINNI_INDEX(DJINNI_SPRING) + 1;
+         i <= DJINNI_INDEX(DJINNI_SHADE) + 1;
+         i++)
     {
         syGameFlagSet(FLAG_DJINNI(ELEMENT_MERCURY * DJINN_PER_ELEMENT + i - 1));
         gmDjinnGive(PIERS, ELEMENT_MERCURY, i - 1);
@@ -677,8 +747,8 @@ void gmPartyGivePiersDjinn(void)
         gmUnitCalculate(MainRoutineStateWork.party[i]);
 }
 
-// Restores every party member's HP and PP; with `cureConditions` 1 it also cures poison and
-// haunting.
+// Restores every party member's HP and PP; with `cureConditions` 1 it also
+// cures poison and haunting.
 void gmPartyRestoreHpPp(Sint32 cureConditions)
 {
     Sint32 partySize;
@@ -702,9 +772,9 @@ void gmPartyRestoreHpPp(Sint32 cureConditions)
     }
 }
 
-// Restores the PP of each party member whose element group's lighthouse the party is inside: Venus
-// or Mars for Isaac, Garet, Felix and Jenna, Mercury or Jupiter for the others. Nothing calls it or
-// its stub.
+// Restores the PP of each party member whose element group's lighthouse the
+// party is inside: Venus or Mars for Isaac, Garet, Felix and Jenna, Mercury or
+// Jupiter for the others. Nothing calls it or its stub.
 void gmPartyRestorePpInLighthouse(void)
 {
     Sint32 partySize;
@@ -722,7 +792,8 @@ void gmPartyRestorePpInLighthouse(void)
         restorePp    = 0;
         if (elementGroup == ELEMENT_GROUP_VENUS_MARS)
         {
-            if (syGameFlagGet(FLAG_IN_VENUS_LIGHTHOUSE) || syGameFlagGet(FLAG_IN_MARS_LIGHTHOUSE))
+            if (syGameFlagGet(FLAG_IN_VENUS_LIGHTHOUSE)
+                || syGameFlagGet(FLAG_IN_MARS_LIGHTHOUSE))
             {
                 restorePp = 1;
             }
@@ -747,8 +818,8 @@ void gmPartyRestorePpInLighthouse(void)
     }
 }
 
-// Writes the element and index of the unit's last Djinni and returns 0, or returns -1 when it has
-// none.
+// Writes the element and index of the unit's last Djinni and returns 0, or
+// returns -1 when it has none.
 Sint32 gmUnitFindLastDjinn(Sint32 unitId, Sint32 *elementOut, Sint32 *indexOut)
 {
     Uint32 *sets    = gmUnitGet(unitId)->djinnHeld;
@@ -775,11 +846,12 @@ Sint32 gmUnitFindLastDjinn(Sint32 unitId, Sint32 *elementOut, Sint32 *indexOut)
     return 0;
 }
 
-// More Djinn than a party member can hold: where the search for the fewest starts.
+// More Djinn than a party member can hold: where the search for the fewest
+// starts.
 #define DJINN_COUNT_ABOVE_ANY 999
 
-// Until the party members' Djinn counts are within one, moves the last Djinni of the member holding
-// most to the member holding fewest.
+// Until the party members' Djinn counts are within one, moves the last Djinni
+// of the member holding most to the member holding fewest.
 void gmPartyBalanceDjinn(void)
 {
     Sint32 count = gmPartyCountMembers();
@@ -830,8 +902,8 @@ void gmPartyBalanceDjinn(void)
     }
 }
 
-// Returns flag `flag` of flag bytes laid out as GameFlagBytes: another save's flags, as
-// gmDataTransferApply reads them.
+// Returns flag `flag` of flag bytes laid out as GameFlagBytes: another save's
+// flags, as gmDataTransferApply reads them.
 Sint32 gmFlagBitsTest(Uint8 *bytes, Sint32 flag)
 {
     Sint32 bit;
@@ -842,14 +914,15 @@ Sint32 gmFlagBitsTest(Uint8 *bytes, Sint32 flag)
 }
 
 // The data transfer from Golden Sun ("Transfer data from Golden Sun",
-// MsgTransferDataFromGoldenSun): copies the Djinn, six of the flags, the coins, the options (when
-// the data came by link rather than by password) and the four units of a save of The Broken Seal
-// into this game's state.
+// MsgTransferDataFromGoldenSun): copies the Djinn, six of the flags, the coins,
+// the options (when the data came by link rather than by password) and the four
+// units of a save of The Broken Seal into this game's state.
 void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
 {
-    Uint8              *flags      = save + BUP_IMAGE_GAME_FLAGS;
-    MAIN_ROUTINE_STATE *savedState = (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
-    UNIT               *units      = (UNIT *)(save + BUP_IMAGE_UNITS);
+    Uint8              *flags = save + BUP_IMAGE_GAME_FLAGS;
+    MAIN_ROUTINE_STATE *savedState =
+        (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
+    UNIT               *units = (UNIT *)(save + BUP_IMAGE_UNITS);
     MAIN_ROUTINE_STATE *state;
     Uint8               name[16];
     Sint32              i;
@@ -857,8 +930,10 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
     Sint32              index;
     Sint32              j;
 
-    // Each element's first seven Djinn, The Broken Seal's, become the transferred Djinn flags.
-    for (i = 0, k = 0; i < ELEMENT_COUNT; i++, k += TRANSFERRED_DJINN_PER_ELEMENT)
+    // Each element's first seven Djinn, The Broken Seal's, become the
+    // transferred Djinn flags.
+    for (i = 0, k  = 0; i < ELEMENT_COUNT;
+         i++, k   += TRANSFERRED_DJINN_PER_ELEMENT)
     {
         for (j = 0; j < TRANSFERRED_DJINN_PER_ELEMENT; j++)
         {
@@ -878,8 +953,8 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
         else
             syGameFlagClear(FLAG_TRANSFERRED_DODONPA_LOCKED_UP + i);
     }
-    // The Broken Seal's flag says Hsu was rescued without Isaac's party; this game keeps the
-    // opposite.
+    // The Broken Seal's flag says Hsu was rescued without Isaac's party; this
+    // game keeps the opposite.
     if (syGameFlagGet(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH))
         syGameFlagClear(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH);
     else
@@ -903,8 +978,9 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
     {
         UNIT *unit = gmUnitGet(i);
 
-        // The name is taken out of the save and written back over the copied unit, which changes
-        // nothing: the unit keeps the name it had in The Broken Seal.
+        // The name is taken out of the save and written back over the copied
+        // unit, which changes nothing: the unit keeps the name it had in The
+        // Broken Seal.
         memcpy(name, &units[i], sizeof(units->name));
         syWordsCopyEntry(unit, &units[i], sizeof(UNIT));
         memcpy(unit, name, sizeof(units->name));
@@ -914,7 +990,8 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
         {
             Sint32 item = unit->inventory[index];
 
-            if (item != 0 && (gmItemGetDefinition(item)->flags & ITEM_NOT_TRANSFERRED))
+            if (item != 0
+                && (gmItemGetDefinition(item)->flags & ITEM_NOT_TRANSFERRED))
             {
                 while (gmInventoryRemove(i, index) == 1)
                     ;
@@ -930,22 +1007,24 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
     PlayTimeTicks = MainRoutineStateWork.playTime;
 }
 
-// Carries Clear Data over to a new quest: the options, coins and each unit's base stats, level and
-// experience.
+// Carries Clear Data over to a new quest: the options, coins and each unit's
+// base stats, level and experience.
 void gmClearDataApply(Uint8 *save)
 {
-    MAIN_ROUTINE_STATE *savedState = (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
-    UNIT               *units      = (UNIT *)(save + BUP_IMAGE_UNITS);
-    Uint8               unused[16]; // Unused: gives the stack frame its 16 bytes.
-    Sint32              i;
-    Sint32              count;
+    MAIN_ROUTINE_STATE *savedState =
+        (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
+    UNIT  *units = (UNIT *)(save + BUP_IMAGE_UNITS);
+    Uint8  unused[16]; // Unused: gives the stack frame its 16 bytes.
+    Sint32 i;
+    Sint32 count;
 
     MainRoutineStateWork.windowHue        = savedState->windowHue;
     MainRoutineStateWork.windowBrightness = savedState->windowBrightness;
     MainRoutineStateWork.msgSpeed         = savedState->msgSpeed;
     MainRoutineStateWork.speech           = savedState->speech;
     MainRoutineStateWork.idleSleepEnabled = savedState->idleSleepEnabled;
-    mnWindowColorApplyStub(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+    mnWindowColorApplyStub(MainRoutineStateWork.windowHue,
+                           MainRoutineStateWork.windowBrightness);
     count = PIERS + 1;
     for (i = 0; i < count; i++)
     {
@@ -954,9 +1033,9 @@ void gmClearDataApply(Uint8 *save)
 
         unit->baseHp      = saved->baseHp;
         unit->basePp      = saved->basePp;
-        // The gauges take the base HP and PP, which are no share of HP or PP; gmUnitCalculate,
-        // finding a gauge out of step with its HP or PP, fills both gauges and sets HP and PP to
-        // their maximums.
+        // The gauges take the base HP and PP, which are no share of HP or PP;
+        // gmUnitCalculate, finding a gauge out of step with its HP or PP, fills
+        // both gauges and sets HP and PP to their maximums.
         unit->hpGauge     = unit->baseHp;
         unit->ppGauge     = unit->basePp;
         unit->baseAttack  = saved->baseAttack;
@@ -977,9 +1056,10 @@ void gmPartyGiveItemIfMissing(Sint32 item, Sint32 unitId)
         gmInventoryAddItem(unitId, item);
 }
 
-// Isaac's party joins: the transferred Djinn flags move to their places, Isaac, Garet, Ivan and Mia
-// join with their Djinn evened out and restored, a missing Djinni of each element is picked, and
-// the transferred items and coins are given. Contigo calls it.
+// Isaac's party joins: the transferred Djinn flags move to their places, Isaac,
+// Garet, Ivan and Mia join with their Djinn evened out and restored, a missing
+// Djinni of each element is picked, and the transferred items and coins are
+// given. Contigo calls it.
 void gmPartyAddIsaacsParty(void)
 {
     Sint32 i;
@@ -988,7 +1068,8 @@ void gmPartyAddIsaacsParty(void)
     Sint32 count;
     Sint32 k;
 
-    for (i = 0, k = 0; i < ELEMENT_COUNT; i++, k += TRANSFERRED_DJINN_PER_ELEMENT)
+    for (i = 0, k  = 0; i < ELEMENT_COUNT;
+         i++, k   += TRANSFERRED_DJINN_PER_ELEMENT)
     {
         Sint32 j;
 
@@ -1012,9 +1093,10 @@ void gmPartyAddIsaacsParty(void)
     gmPartyRestoreHpPp(1);
     syGameFlagSet(FLAG_REUNION);
 
-    // For each element, one of The Broken Seal's Djinn the party lacks, picked at random, for the
-    // element's last Djinni in the field to stand for (fdRequestDjinnBattle): its number plus one,
-    // or 0 when the party has them all.
+    // For each element, one of The Broken Seal's Djinn the party lacks, picked
+    // at random, for the element's last Djinni in the field to stand for
+    // (fdRequestDjinnBattle): its number plus one, or 0 when the party has them
+    // all.
     for (i = 0; i < ELEMENT_COUNT; i++)
     {
         count = 0;
@@ -1042,12 +1124,14 @@ void gmPartyAddIsaacsParty(void)
 #endif
 }
 
-// Unused: does nothing; its entry in the game's stub table (stubs.s) has no caller.
+// Unused: does nothing; its entry in the game's stub table (stubs.s) has no
+// caller.
 UNUSED void gmUnitReservedNoOperation(void)
 {
 }
 
-// Gives character `unitId` a Djinni on standby and sets its found flag, as if met in the field.
+// Gives character `unitId` a Djinni on standby and sets its found flag, as if
+// met in the field.
 void gmDjinnAddFoundToOwner(Sint32 unitId, Sint32 element, Sint32 djinn)
 {
     Sint32 flag = element * DJINN_PER_ELEMENT + djinn;
@@ -1058,14 +1142,15 @@ void gmDjinnAddFoundToOwner(Sint32 unitId, Sint32 element, Sint32 djinn)
     syGameFlagSet(flag);
 }
 
-// The Djinn of The Broken Seal handed out at random, besides Flint and Fizz, when the player
-// transfers none.
+// The Djinn of The Broken Seal handed out at random, besides Flint and Fizz,
+// when the player transfers none.
 #define DEFAULT_TRANSFER_DJINN 16
 
-// Stands in for transferred data when the player transfers none: unless the transferred Djinn are
-// already set, sets the party aside, makes Isaac's party the party, gives it Flint and Fizz, then
-// hands out DEFAULT_TRANSFER_DJINN random Djinn of The Broken Seal's still unowned, keeping the
-// elements' counts within one, each with its chance in DataTransferDjinnChances; then moves the
+// Stands in for transferred data when the player transfers none: unless the
+// transferred Djinn are already set, sets the party aside, makes Isaac's party
+// the party, gives it Flint and Fizz, then hands out DEFAULT_TRANSFER_DJINN
+// random Djinn of The Broken Seal's still unowned, keeping the elements' counts
+// within one, each with its chance in DataTransferDjinnChances; then moves the
 // Djinn flags to the transferred ones and puts the party back.
 void gmDataTransferGiveDefaultDjinn(void)
 {
@@ -1120,7 +1205,9 @@ void gmDataTransferGiveDefaultDjinn(void)
                     high = counts[i];
             }
             counts[element]--;
-            if (high - low <= 1 && (syRandomBelow(100)) < DataTransferDjinnChances[element][djinn])
+            if (high - low <= 1
+                && (syRandomBelow(100))
+                       < DataTransferDjinnChances[element][djinn])
             {
                 gmDjinnGiveToParty(element, djinn);
                 counts[element]++;
@@ -1130,7 +1217,8 @@ void gmDataTransferGiveDefaultDjinn(void)
     } while (remaining != 0);
     gmDjinnSetAllForParty();
 
-    for (i = 0, k = 0; i < ELEMENT_COUNT; i++, k += TRANSFERRED_DJINN_PER_ELEMENT)
+    for (i = 0, k  = 0; i < ELEMENT_COUNT;
+         i++, k   += TRANSFERRED_DJINN_PER_ELEMENT)
     {
         Sint32 j;
 
@@ -1149,8 +1237,8 @@ void gmDataTransferGiveDefaultDjinn(void)
         gmPartyAddMember(saved[i]);
 }
 
-// Recomputes the HP and PP gauges of `unitId` from its current HP and PP, so that gmUnitCalculate
-// keeps the same fractions.
+// Recomputes the HP and PP gauges of `unitId` from its current HP and PP, so
+// that gmUnitCalculate keeps the same fractions.
 void gmUnitRecalculateGauges(Sint32 unitId)
 {
     UNIT *unit;
@@ -1175,33 +1263,34 @@ static inline Sint32 gmUnitClampGaugeValue(Sint32 value, Sint32 maximum)
     return result;
 }
 
-// Each sets the unit's HP or PP, clamped to 0 and its maximum, and recomputes its HP and PP gauges.
-#define UNIT_DEFINE_SET(name, field, maximum)                                                      \
-    void name(UNIT *unit, Sint32 value)                                                            \
-    {                                                                                              \
-        Sint32 clamped;                                                                            \
-        clamped     = gmUnitClampGaugeValue(value, unit->maximum);                                 \
-        unit->field = clamped;                                                                     \
-        UNIT_UPDATE_GAUGES(unit);                                                                  \
+// Each sets the unit's HP or PP, clamped to 0 and its maximum, and recomputes
+// its HP and PP gauges.
+#define UNIT_DEFINE_SET(name, field, maximum)                                  \
+    void name(UNIT *unit, Sint32 value)                                        \
+    {                                                                          \
+        Sint32 clamped;                                                        \
+        clamped     = gmUnitClampGaugeValue(value, unit->maximum);             \
+        unit->field = clamped;                                                 \
+        UNIT_UPDATE_GAUGES(unit);                                              \
     }
 
 UNIT_DEFINE_SET(gmUnitSetHp, hp, hpMax)
 UNIT_DEFINE_SET(gmUnitSetPp, pp, ppMax)
 
-// Each adds delta to the HP or PP of unit unitId, clamped to 0 and its maximum, recomputes its
-// gauges and returns the new value, as `type`.
-#define UNIT_DEFINE_ADD(type, name, field, maximum)                                                \
-    type name(Sint32 unitId, Sint32 delta)                                                         \
-    {                                                                                              \
-        UNIT  *unit    = gmUnitGet(unitId);                                                        \
-        Sint32 current = unit->field;                                                              \
-        Sint32 limit   = unit->maximum;                                                            \
-        Sint32 value   = current + delta;                                                          \
-        Sint32 result;                                                                             \
-        result      = gmUnitClampGaugeValue(value, limit);                                         \
-        unit->field = result;                                                                      \
-        gmUnitRecalculateGauges(unitId);                                                           \
-        return unit->field;                                                                        \
+// Each adds delta to the HP or PP of unit unitId, clamped to 0 and its maximum,
+// recomputes its gauges and returns the new value, as `type`.
+#define UNIT_DEFINE_ADD(type, name, field, maximum)                            \
+    type name(Sint32 unitId, Sint32 delta)                                     \
+    {                                                                          \
+        UNIT  *unit    = gmUnitGet(unitId);                                    \
+        Sint32 current = unit->field;                                          \
+        Sint32 limit   = unit->maximum;                                        \
+        Sint32 value   = current + delta;                                      \
+        Sint32 result;                                                         \
+        result      = gmUnitClampGaugeValue(value, limit);                     \
+        unit->field = result;                                                  \
+        gmUnitRecalculateGauges(unitId);                                       \
+        return unit->field;                                                    \
     }
 
 UNIT_DEFINE_ADD(Sint32, gmUnitAddHp, hp, hpMax)

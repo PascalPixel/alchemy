@@ -1,5 +1,5 @@
-// The debug room Increase item and level, whose actors raise the party's levels, give any item and
-// show the game's icons and portraits.
+// The debug room Increase item and level, whose actors raise the party's
+// levels, give any item and show the game's icons and portraits.
 
 #include "ability_ids.h"
 #include "battle/battle.h"
@@ -27,38 +27,44 @@ extern Uint32         IncreaseItemAndLevelExits[];
 extern ACTOR_PLACE    IncreaseItemAndLevelActorPlacements[];
 extern CUE            IncreaseItemAndLevelCues[];
 
-// The item browser's details window, 28 tiles wide outside Japanese and 13 in it, and how it draws
-// the item's plain name: as tiles outside Japanese, into the window's canvas in it.
-#define ITEM_DEBUG_DETAILS_WIDTH  JAPANESE_OR(13, 28)
-#define ITEM_DEBUG_DRAW_ITEM_NAME JAPANESE_OR(mnTextDrawMessage, mnTextDrawMessageAsTiles)
+// The item browser's details window, 28 tiles wide outside Japanese and 13 in
+// it, and how it draws the item's plain name: as tiles outside Japanese, into
+// the window's canvas in it.
+#define ITEM_DEBUG_DETAILS_WIDTH JAPANESE_OR(13, 28)
+#define ITEM_DEBUG_DRAW_ITEM_NAME                                              \
+    JAPANESE_OR(mnTextDrawMessage, mnTextDrawMessageAsTiles)
 
-#define DEBUG_ABILITY_COUNT       270 // The ability browser's numbers, 0 to 269.
+#define DEBUG_ABILITY_COUNT 270 // The ability browser's numbers, 0 to 269.
 
-// ACTOR_LEVEL_EDITOR's scale in 16.16, which the international editions changed (scInit).
-#define LEVEL_EDITOR_SCALE        WHEN(DEBUG_LEVEL_EDITOR_SMALLER, (toFIXED(8) / 5), (toFIXED(17) / 10))
+// ACTOR_LEVEL_EDITOR's scale in 16.16, which the international editions changed
+// (scInit).
+#define LEVEL_EDITOR_SCALE                                                     \
+    WHEN(DEBUG_LEVEL_EDITOR_SMALLER, (toFIXED(8) / 5), (toFIXED(17) / 10))
 
-// The scene's actors, numbering the rows of IncreaseItemAndLevelActorPlacements; the game names
-// none of them, so each is named for what talking to it opens (IncreaseItemAndLevelCues).
+// The scene's actors, numbering the rows of
+// IncreaseItemAndLevelActorPlacements; the game names none of them, so each is
+// named for what talking to it opens (IncreaseItemAndLevelCues).
 typedef enum INCREASE_ITEM_AND_LEVEL_ACTOR_ID
 {
-    // dbIncreaseItemAndLevelSelectItem: `Item No:` over an item's name and what
-    // equipping it does, with `A:Get Item  B:Return`.
-    ACTOR_ITEM_BROWSER = ACTOR_FIRST_PLACED,
-    // dbIncreaseItemAndLevelOpenIconBrowser: pages of 32 item icons headed `ITEM PAGE:0`.
-    ACTOR_ICON_BROWSER,
-    // dbIncreaseItemAndLevelOpenPortraitBrowser: the portraits, Isaac's first, stepped through with
-    // Left and Right; Force cast at it runs the Force tests.
-    ACTOR_PORTRAIT_BROWSER,
-    // dbIncreaseItemAndLevelRunLevelEditor: `Raise everyone's level.` over the leader's name and
-    // level, A raising it one and Start five.
-    ACTOR_LEVEL_EDITOR,
-    // dbIncreaseItemAndLevelSelectAbility: `Psy No:` over an ability's name, with `B:Return`.
-    ACTOR_ABILITY_BROWSER,
-    // An emote bubble standing on its own, showing "...": dbIncreaseItemAndLevelWinceAndSpeak.
-    ACTOR_ELLIPSIS_BUBBLE,
-    // An emote bubble standing on its own, showing the wince:
-    // dbIncreaseItemAndLevelEllipsisAndSpeak.
-    ACTOR_WINCE_BUBBLE
+    ACTOR_ITEM_BROWSER =
+        ACTOR_FIRST_PLACED, // dbIncreaseItemAndLevelSelectItem: `Item No:` over
+                            // an item's name and what equipping it does, with
+                            // `A:Get Item B:Return`.
+    ACTOR_ICON_BROWSER,     // dbIncreaseItemAndLevelOpenIconBrowser: pages of
+                            // 32 item icons headed `ITEM PAGE:0`.
+    ACTOR_PORTRAIT_BROWSER, // dbIncreaseItemAndLevelOpenPortraitBrowser: the
+                            // portraits, Isaac's first, stepped through with
+                            // Left and Right; Force cast at it runs the Force
+                            // tests.
+    ACTOR_LEVEL_EDITOR,     // dbIncreaseItemAndLevelRunLevelEditor: `Raise
+                            // everyone's level.` over the leader's name and
+                            // level, A raising it one and Start five.
+    ACTOR_ABILITY_BROWSER,  // dbIncreaseItemAndLevelSelectAbility: `Psy No:`
+                            // over an ability's name, with `B:Return`.
+    ACTOR_ELLIPSIS_BUBBLE,  // An emote bubble standing on its own, showing
+                            // "...": dbIncreaseItemAndLevelWinceAndSpeak.
+    ACTOR_WINCE_BUBBLE      // An emote bubble standing on its own, showing the
+                            // wince: dbIncreaseItemAndLevelEllipsisAndSpeak.
 } INCREASE_ITEM_AND_LEVEL_ACTOR_ID;
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -83,9 +89,10 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 #if DEBUG_ABILITY_BROWSER_AND_EMOTE_BUBBLES
-// Talking to ACTOR_ELLIPSIS_BUBBLE: a wince pops up over it and it says "I won't stop you, but I
-// wouldn't go unless I had business there." The line is chosen before the bubble, where
-// dbIncreaseItemAndLevelEllipsisAndSpeak chooses it after: the one way the two differ.
+// Talking to ACTOR_ELLIPSIS_BUBBLE: a wince pops up over it and it says "I
+// won't stop you, but I wouldn't go unless I had business there." The line is
+// chosen before the bubble, where dbIncreaseItemAndLevelEllipsisAndSpeak
+// chooses it after: the one way the two differ.
 static void dbIncreaseItemAndLevelWinceAndSpeak(void)
 {
     fdScriptSetMessageId(MsgDebugWontStopYou);
@@ -93,7 +100,8 @@ static void dbIncreaseItemAndLevelWinceAndSpeak(void)
     fdScriptShowMessageAndWait(ACTOR_ELLIPSIS_BUBBLE, 0);
 }
 
-// Talking to ACTOR_WINCE_BUBBLE: a "..." pops up over the other bubble, which says the same line.
+// Talking to ACTOR_WINCE_BUBBLE: a "..." pops up over the other bubble, which
+// says the same line.
 static void dbIncreaseItemAndLevelEllipsisAndSpeak(void)
 {
     fdActorShowEmote(ACTOR_ELLIPSIS_BUBBLE, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
@@ -107,8 +115,10 @@ const CUE *scGetCues(void)
     return IncreaseItemAndLevelCues;
 }
 
-// Raises one party member the given number of levels and works out their new stats.
-static void dbIncreaseItemAndLevelRaiseMemberLevel(Sint32 memberId, Sint32 levels)
+// Raises one party member the given number of levels and works out their new
+// stats.
+static void dbIncreaseItemAndLevelRaiseMemberLevel(Sint32 memberId,
+                                                   Sint32 levels)
 {
     UNIT *unit = gmUnitGet(memberId);
 
@@ -136,9 +146,9 @@ static void dbIncreaseItemAndLevelRaisePartyLevels(Sint32 levels)
     }
 }
 
-// Talking to ACTOR_LEVEL_EDITOR: `Raise everyone's level.` over the leader's name and level. A
-// raises the whole party one level, Start or Select five, and B closes the window and works out the
-// four's stats again.
+// Talking to ACTOR_LEVEL_EDITOR: `Raise everyone's level.` over the leader's
+// name and level. A raises the whole party one level, Start or Select five, and
+// B closes the window and works out the four's stats again.
 static void dbIncreaseItemAndLevelRunLevelEditor(void)
 {
     UNIT   *unit;
@@ -163,7 +173,8 @@ static void dbIncreaseItemAndLevelRunLevelEditor(void)
         {
             mnWindowSpriteRedrawSavedRect(window);
             mnTextDrawStringAtOffset(unit->name, window, 0, 48);
-            mnTextDrawStringInWindow(IncreaseItemAndLevelLvLabel, window, 48, 48);
+            mnTextDrawStringInWindow(
+                IncreaseItemAndLevelLvLabel, window, 48, 48);
             redraw = 0;
             mnTextDrawNumberInWindow(unit->level, 0, window, 72, 48);
         }
@@ -201,9 +212,9 @@ static void dbIncreaseItemAndLevelRunLevelEditor(void)
     }
 }
 
-// Talking to ACTOR_ITEM_BROWSER: `Item No:` over an item's name, its icon and what equipping it
-// does, stepping over the numbers with no item. A gives it to the party, and B, or A once the bags
-// are full, leaves.
+// Talking to ACTOR_ITEM_BROWSER: `Item No:` over an item's name, its icon and
+// what equipping it does, stepping over the numbers with no item. A gives it to
+// the party, and B, or A once the bags are full, leaves.
 static void dbIncreaseItemAndLevelSelectItem(void)
 {
     WINDOW *window;
@@ -218,19 +229,22 @@ static void dbIncreaseItemAndLevelSelectItem(void)
     seekDirection  = 0;
     selectedItemId = 1;
     sySoundPlay(SE_MENU_CONFIRM);
-    redraw  = 1;
-    window  = mnWindowCreate(0, 0, 30, 7, WINDOW_FLAG_INSTANT);
-    details = mnWindowCreate(0, 8, ITEM_DEBUG_DETAILS_WIDTH, 10, WINDOW_FLAG_INSTANT);
-    // Lend HIGHLIGHT_PALETTE to the item icons, as mnPaletteLoadIconsIntoHighlight does: sprite
-    // palette 0 into it, then the window's background colour over its TEXT_BACKGROUND_COLOR.
+    redraw = 1;
+    window = mnWindowCreate(0, 0, 30, 7, WINDOW_FLAG_INSTANT);
+    details =
+        mnWindowCreate(0, 8, ITEM_DEBUG_DETAILS_WIDTH, 10, WINDOW_FLAG_INSTANT);
+    // Lend HIGHLIGHT_PALETTE to the item icons, as
+    // mnPaletteLoadIconsIntoHighlight does: sprite palette 0 into it, then the
+    // window's background colour over its TEXT_BACKGROUND_COLOR.
     syDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
-               DMA_COPY_HALFWORDS(1),
-               REG_DMA3);
+    syDMAXCopy(
+        (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
+        (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
+        DMA_COPY_HALFWORDS(1),
+        REG_DMA3);
     sySynch(1);
     while (1)
     {
@@ -241,22 +255,27 @@ static void dbIncreaseItemAndLevelSelectItem(void)
             selectedItemId = (selectedItemId + DEBUG_ITEM_COUNT) % entryCount;
             mnWindowSpriteRedrawSavedRect(window);
             mnWindowSpriteClearList(window);
-            mnTextDrawStringInWindow(IncreaseItemAndLevelItemPrompt, window, 0, 0);
+            mnTextDrawStringInWindow(
+                IncreaseItemAndLevelItemPrompt, window, 0, 0);
             mnTextDrawNumberAtOffset(selectedItemId, 0, window, 80, 0);
             if (gmPartyInventoryHasSpace())
             {
-                mnTextDrawStringInWindow(IncreaseItemAndLevelItemHelp, window, 0, 32);
+                mnTextDrawStringInWindow(
+                    IncreaseItemAndLevelItemHelp, window, 0, 32);
                 itemId = selectedItemId & INVENTORY_ITEM_ID_MASK;
-                // DEAD: the item's definition is looked up and not used; the ROM keeps the call.
+                // DEAD: the item's definition is looked up and not used; the
+                // ROM keeps the call.
                 gmItemGetDefinition(itemId);
                 mnTextDrawMessageAsTiles(itemId + MsgItemName, window, 120, 0);
-                ITEM_DEBUG_DRAW_ITEM_NAME(itemId + MsgItemPlainName, window, 0, 16);
+                ITEM_DEBUG_DRAW_ITEM_NAME(
+                    itemId + MsgItemPlainName, window, 0, 16);
                 mnWindowSpriteRedrawSavedRect(details);
                 mnItemMenuDrawItemDetails(details, selectedItemId);
             }
             else
             {
-                mnTextDrawStringInWindow(IncreaseItemAndLevelItemFull, window, 0, 32);
+                mnTextDrawStringInWindow(
+                    IncreaseItemAndLevelItemFull, window, 0, 32);
             }
         }
         if (PerPush & KEY_A)
@@ -321,9 +340,12 @@ static void dbIncreaseItemAndLevelSelectItem(void)
             selectedItemId = (selectedItemId + DEBUG_ITEM_COUNT) % entryCount;
             goto check_back;
         back:
-            selectedItemId = (selectedItemId + DEBUG_ITEM_COUNT - 1) % entryCount;
+            selectedItemId =
+                (selectedItemId + DEBUG_ITEM_COUNT - 1) % entryCount;
         check_back:
-            if (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
+            if (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)
+                    ->icon
+                == 0)
                 goto back;
         }
         if (seekDirection == 1)
@@ -331,9 +353,12 @@ static void dbIncreaseItemAndLevelSelectItem(void)
             selectedItemId = (selectedItemId + DEBUG_ITEM_COUNT) % entryCount;
             goto check_ahead;
         ahead:
-            selectedItemId = (selectedItemId + DEBUG_ITEM_COUNT + 1) % entryCount;
+            selectedItemId =
+                (selectedItemId + DEBUG_ITEM_COUNT + 1) % entryCount;
         check_ahead:
-            if (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
+            if (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)
+                    ->icon
+                == 0)
                 goto ahead;
         }
         seekDirection = 0;
@@ -346,8 +371,9 @@ static void dbIncreaseItemAndLevelSelectItem(void)
 }
 
 #if DEBUG_ABILITY_BROWSER_AND_EMOTE_BUBBLES
-// Talking to ACTOR_ABILITY_BROWSER in English and German: `Psy No:` over an ability's name and its
-// description, stepping over the numbers with no ability; B leaves.
+// Talking to ACTOR_ABILITY_BROWSER in English and German: `Psy No:` over an
+// ability's name and its description, stepping over the numbers with no
+// ability; B leaves.
 UNUSED static void dbIncreaseItemAndLevelSelectAbility(void)
 {
     WINDOW *window;
@@ -371,26 +397,32 @@ UNUSED static void dbIncreaseItemAndLevelSelectAbility(void)
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
-               DMA_COPY_HALFWORDS(1),
-               REG_DMA3);
+    syDMAXCopy(
+        (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
+        (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
+        DMA_COPY_HALFWORDS(1),
+        REG_DMA3);
     sySynch(1);
     while (1)
     {
         if (redraw)
         {
-            redraw            = 0;
-            selectedAbilityId = (selectedAbilityId + DEBUG_ABILITY_COUNT) % entryCount;
+            redraw = 0;
+            selectedAbilityId =
+                (selectedAbilityId + DEBUG_ABILITY_COUNT) % entryCount;
             mnWindowSpriteRedrawSavedRect(window);
             mnWindowSpriteClearList(window);
-            mnTextDrawStringInWindow(IncreaseItemAndLevelPsyPrompt, window, 0, 0);
+            mnTextDrawStringInWindow(
+                IncreaseItemAndLevelPsyPrompt, window, 0, 0);
             mnTextDrawNumberAtOffset(selectedAbilityId, 0, window, 80, 0);
-            mnTextDrawStringInWindow(IncreaseItemAndLevelPsyHelp, window, 0, 72);
+            mnTextDrawStringInWindow(
+                IncreaseItemAndLevelPsyHelp, window, 0, 72);
             abilityId = selectedAbilityId & ACTION_ID_MASK;
-            mnTextDrawMessageAsTiles(abilityId + MsgAbilityName, window, 120, 0);
+            mnTextDrawMessageAsTiles(
+                abilityId + MsgAbilityName, window, 120, 0);
             // The description twice: as tiles, and below it into the canvas.
-            mnTextDrawMessageAsTiles(abilityId + MsgAbilityDescription, window, 0, 24);
+            mnTextDrawMessageAsTiles(
+                abilityId + MsgAbilityDescription, window, 0, 24);
             mnTextDrawMessage(abilityId + MsgAbilityDescription, window, 0, 48);
         }
         if (PerPush & KEY_B)
@@ -443,22 +475,28 @@ UNUSED static void dbIncreaseItemAndLevelSelectAbility(void)
         // Step on past numbers with no ability, in the direction moved.
         if (seekDirection == -1)
         {
-            selectedAbilityId = (selectedAbilityId + DEBUG_ABILITY_COUNT) % entryCount;
+            selectedAbilityId =
+                (selectedAbilityId + DEBUG_ABILITY_COUNT) % entryCount;
             goto check_back;
         back:
-            selectedAbilityId = (selectedAbilityId + DEBUG_ABILITY_COUNT - 1) % entryCount;
+            selectedAbilityId =
+                (selectedAbilityId + DEBUG_ABILITY_COUNT - 1) % entryCount;
         check_back:
-            if (gmAbilityGetDefinition(selectedAbilityId & ACTION_ID_MASK)->icon == 0)
+            if (gmAbilityGetDefinition(selectedAbilityId & ACTION_ID_MASK)->icon
+                == 0)
                 goto back;
         }
         if (seekDirection == 1)
         {
-            selectedAbilityId = (selectedAbilityId + DEBUG_ABILITY_COUNT) % entryCount;
+            selectedAbilityId =
+                (selectedAbilityId + DEBUG_ABILITY_COUNT) % entryCount;
             goto check_ahead;
         ahead:
-            selectedAbilityId = (selectedAbilityId + DEBUG_ABILITY_COUNT + 1) % entryCount;
+            selectedAbilityId =
+                (selectedAbilityId + DEBUG_ABILITY_COUNT + 1) % entryCount;
         check_ahead:
-            if (gmAbilityGetDefinition(selectedAbilityId & ACTION_ID_MASK)->icon == 0)
+            if (gmAbilityGetDefinition(selectedAbilityId & ACTION_ID_MASK)->icon
+                == 0)
                 goto ahead;
         }
         seekDirection = 0;
@@ -474,7 +512,8 @@ UNUSED static void dbIncreaseItemAndLevelSelectAbility(void)
 }
 #endif
 
-// Unused: requests an exit through TRANSITION_WINDOW over 24 ticks; no script row names it.
+// Unused: requests an exit through TRANSITION_WINDOW over 24 ticks; no script
+// row names it.
 UNUSED static void dbIncreaseItemAndLevelRequestExit(void)
 {
     FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, 1);
@@ -482,12 +521,12 @@ UNUSED static void dbIncreaseItemAndLevelRequestExit(void)
     syImportScriptSetExitRequest();
 }
 
-// Sets up the room: the window transition in, the level editor's size, and what each emote bubble
-// shows.
+// Sets up the room: the window transition in, the level editor's size, and what
+// each emote bubble shows.
 Sint32 scInit(void)
 {
-    FieldStateWork->transition                 = SCENE_TRANSITION(TRANSITION_WINDOW, 4);
-    FieldStateWork->transitionFrame            = 24;
+    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, 4);
+    FieldStateWork->transitionFrame = 24;
     fdActorGetById(ACTOR_LEVEL_EDITOR)->scaleY = LEVEL_EDITOR_SCALE;
     fdActorGetById(ACTOR_LEVEL_EDITOR)->scaleX = LEVEL_EDITOR_SCALE;
 #if DEBUG_ABILITY_BROWSER_AND_EMOTE_BUBBLES
@@ -498,8 +537,9 @@ Sint32 scInit(void)
 }
 
 #if !DEBUG_FORCE_SHOWS_GLYPH_CAPTIONS
-// Force cast at ACTOR_PORTRAIT_BROWSER in Japanese: Menardi starts walking on the spot and the cat
-// shaking its head, and once Menardi's animation moves on the cat is put at 312x416 on the map.
+// Force cast at ACTOR_PORTRAIT_BROWSER in Japanese: Menardi starts walking on
+// the spot and the cat shaking its head, and once Menardi's animation moves on
+// the cat is put at 312x416 on the map.
 static void dbIncreaseItemAndLevelRunMotionTest(void)
 {
     fdScriptStart();
@@ -512,8 +552,8 @@ static void dbIncreaseItemAndLevelRunMotionTest(void)
 #endif
 
 #if DEBUG_FORCE_SHOWS_GLYPH_CAPTIONS
-// Force cast at ACTOR_PORTRAIT_BROWSER outside Japanese: a window at the foot of the screen with
-// three rows of the font's letters and marks, left open.
+// Force cast at ACTOR_PORTRAIT_BROWSER outside Japanese: a window at the foot
+// of the screen with three rows of the font's letters and marks, left open.
 static void dbIncreaseItemAndLevelShowGlyphCaptions(void)
 {
     WINDOW      *window;
@@ -528,14 +568,15 @@ static void dbIncreaseItemAndLevelShowGlyphCaptions(void)
 }
 #endif
 
-// Keeps Force from pushing ACTOR_PORTRAIT_BROWSER: run as Force is cast at it, before the shot,
-// this sets the effect's leaveTarget, and the shot then leaves its target where it is
-// (field/script_commands_force.c).
+// Keeps Force from pushing ACTOR_PORTRAIT_BROWSER: run as Force is cast at it,
+// before the shot, this sets the effect's leaveTarget, and the shot then leaves
+// its target where it is (field/script_commands_force.c).
 static void dbIncreaseItemAndLevelKeepPortraitBrowserInPlace(void)
 {
-    FIELD_EFFECT_STATE *effectState = (FIELD_EFFECT_STATE *)FieldEffectStateWork;
+    FIELD_EFFECT_STATE *effectState =
+        (FIELD_EFFECT_STATE *)FieldEffectStateWork;
 
-    effectState->leaveTarget        = 1;
+    effectState->leaveTarget = 1;
 }
 
 // Talking to ACTOR_ICON_BROWSER: the icon browser.
@@ -589,9 +630,10 @@ Uint32 IncreaseItemAndLevelExits[] = {
     SCENE_EXITS_END,
 };
 
-// The scene's actors, in the order of INCREASE_ITEM_AND_LEVEL_ACTOR_ID: the item, icon and portrait
-// browsers and the level editor; outside Japanese also the ability browser (reachable in English
-// and German only) and the two emote bubbles.
+// The scene's actors, in the order of INCREASE_ITEM_AND_LEVEL_ACTOR_ID: the
+// item, icon and portrait browsers and the level editor; outside Japanese also
+// the ability browser (reachable in English and German only) and the two emote
+// bubbles.
 // clang-format off
 ACTOR_PLACE IncreaseItemAndLevelActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LADY_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -626,9 +668,12 @@ ACTOR_PLACE IncreaseItemAndLevelActorPlacements[] = {
 };
 // clang-format on
 
-// Talking to each actor opens its tool; Force cast at Menardi runs a test of its own.
+// Talking to each actor opens its tool; Force cast at Menardi runs a test of
+// its own.
 CUE IncreaseItemAndLevelCues[] = {
-    {CUE_TALK, ACTOR_ITEM_BROWSER, CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelSelectItem)},
+    {CUE_TALK,
+     ACTOR_ITEM_BROWSER, CONDITION_ALWAYS,
+     SCRIPT_REF(dbIncreaseItemAndLevelSelectItem)},
     {CUE_TALK,
      ACTOR_ICON_BROWSER, CONDITION_ALWAYS,
      SCRIPT_REF(dbIncreaseItemAndLevelOpenIconBrowser)},

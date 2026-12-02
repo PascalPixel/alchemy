@@ -11,13 +11,14 @@
 #include "game/stubs.h"
 #include "window/stubs.h"
 
-// The scene of a table's first exit word, the destination when no exit matches: nine bits, where
-// EXIT_SCENE_MASK takes twelve.
+// The scene of a table's first exit word, the destination when no exit matches:
+// nine bits, where EXIT_SCENE_MASK takes twelve.
 #define EXIT_DEFAULT_SCENE_MASK 0x1ff
 
-// Chooses the scene and entrance to go to when the party leaves the current scene. exitId is the
-// kind of exit fdEngineRun ended on; the scene's exit table gives the first exit of that kind (or
-// of any kind) whose flag, if it has one, is not set.
+// Chooses the scene and entrance to go to when the party leaves the current
+// scene. exitId is the kind of exit fdEngineRun ended on; the scene's exit
+// table gives the first exit of that kind (or of any kind) whose flag, if it
+// has one, is not set.
 void gmTakeExit(Sint32 exitId)
 {
     Sint16        currentScene;
@@ -86,10 +87,11 @@ void gmTakeExit(Sint32 exitId)
     }
 }
 
-// Chooses where the game continues after an engine other than the field engine (see
-// gmMainRoutineRun). result is its result: -1 when the party was defeated, which revives the leader
-// with 1 HP (and, with FLAG_CHILDHOOD, fully heals Isaac and Garet) and returns to the story
-// battle's defeat point (fdScriptSetDefeatDestination) or, when none is set, to the restart point,
+// Chooses where the game continues after an engine other than the field engine
+// (see gmMainRoutineRun). result is its result: -1 when the party was defeated,
+// which revives the leader with 1 HP (and, with FLAG_CHILDHOOD, fully heals
+// Isaac and Garet) and returns to the story battle's defeat point
+// (fdScriptSetDefeatDestination) or, when none is set, to the restart point,
 // usually the last Sanctum (fdSetRestartPoint).
 void gmReturnFromEngine(Sint32 result)
 {
@@ -122,8 +124,9 @@ void gmReturnFromEngine(Sint32 result)
         entrance = MainRoutineStateWork.defeatEntrance;
         if (sceneId == -1 && entrance == -1)
         {
-            MainRoutineStateWork.next     = MainRoutineStateWork.restartScene;
-            MainRoutineStateWork.entrance = MainRoutineStateWork.restartEntrance;
+            MainRoutineStateWork.next = MainRoutineStateWork.restartScene;
+            MainRoutineStateWork.entrance =
+                MainRoutineStateWork.restartEntrance;
         }
         else
         {
@@ -134,7 +137,8 @@ void gmReturnFromEngine(Sint32 result)
             if (entrance != -1)
                 MainRoutineStateWork.entrance = entrance;
             else
-                MainRoutineStateWork.entrance = MainRoutineStateWork.returnEntrance;
+                MainRoutineStateWork.entrance =
+                    MainRoutineStateWork.returnEntrance;
         }
     }
     else
@@ -151,7 +155,8 @@ void gmReturnFromEngine(Sint32 result)
             if (entrance != -1)
                 MainRoutineStateWork.entrance = entrance;
             else
-                MainRoutineStateWork.entrance = MainRoutineStateWork.returnEntrance;
+                MainRoutineStateWork.entrance =
+                    MainRoutineStateWork.returnEntrance;
         }
         else
         {
@@ -162,34 +167,42 @@ void gmReturnFromEngine(Sint32 result)
     }
 }
 
-// Returns the area sceneId belongs to. The scenes of one area share their music, area name and the
-// flags kept while inside it.
+// Returns the area sceneId belongs to. The scenes of one area share their
+// music, area name and the flags kept while inside it.
 Sint32 gmGetArea(Sint32 sceneId)
 {
     return ScenesWork[sceneId].area;
 }
 
-// The last two 16-colour background palettes, which the minigame runners save and restore around a
-// minigame; palette 15 holds the window colours (mnWindowColorApply).
+// The last two 16-colour background palettes, which the minigame runners save
+// and restore around a minigame; palette 15 holds the window colours
+// (mnWindowColorApply).
 enum
 {
     MINIGAME_PALETTE_FIRST = 14, // BG palette 14
     MINIGAME_PALETTE_BYTES = 64  // palettes 14 and 15: 2 x 16 colours x 2 bytes
 };
 
-// Each runs a minigame's engine, preserving BG palettes 14 and 15 in a 64-byte syHeapAllocate copy
-// freed afterwards, and returns its start function's result, 0, for gmReturnFromEngine.
-#define MAIN_ROUTINE_DEFINE_RUN_MINIGAME(name, start)                                              \
-    static __inline__ Sint32 name(Sint32 entrance)                                                 \
-    {                                                                                              \
-        void  *palette = (void *)&BG_PLTT_COLOR(MINIGAME_PALETTE_FIRST, 0);                        \
-        void  *saved   = syHeapAllocate(MINIGAME_PALETTE_BYTES);                                   \
-        Sint32 result;                                                                             \
-        syDMAXCopy(palette, saved, DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4), REG_DMA3);          \
-        result = start(entrance);                                                                  \
-        syDMAXCopy(saved, palette, DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4), REG_DMA3);          \
-        syHeapRelease(saved);                                                                      \
-        return result;                                                                             \
+// Each runs a minigame's engine, preserving BG palettes 14 and 15 in a 64-byte
+// syHeapAllocate copy freed afterwards, and returns its start function's
+// result, 0, for gmReturnFromEngine.
+#define MAIN_ROUTINE_DEFINE_RUN_MINIGAME(name, start)                          \
+    static __inline__ Sint32 name(Sint32 entrance)                             \
+    {                                                                          \
+        void  *palette = (void *)&BG_PLTT_COLOR(MINIGAME_PALETTE_FIRST, 0);    \
+        void  *saved   = syHeapAllocate(MINIGAME_PALETTE_BYTES);               \
+        Sint32 result;                                                         \
+        syDMAXCopy(palette,                                                    \
+                   saved,                                                      \
+                   DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4),                 \
+                   REG_DMA3);                                                  \
+        result = start(entrance);                                              \
+        syDMAXCopy(saved,                                                      \
+                   palette,                                                    \
+                   DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4),                 \
+                   REG_DMA3);                                                  \
+        syHeapRelease(saved);                                                  \
+        return result;                                                         \
     }
 
 // Runs the Lucky Dice engine.
@@ -197,8 +210,8 @@ MAIN_ROUTINE_DEFINE_RUN_MINIGAME(gmMainRoutineRunDice, fdLuckyDiceStartStub)
 // Runs the Lucky Wheels engine.
 MAIN_ROUTINE_DEFINE_RUN_MINIGAME(gmMainRoutineRunSlots, fdLuckyWheelsStartStub)
 
-// The main routine: runs one engine after another and never returns. start, a GAME_START, chooses
-// the first scene.
+// The main routine: runs one engine after another and never returns. start, a
+// GAME_START, chooses the first scene.
 void gmMainRoutineRun(Sint32 start)
 {
     const SCENE *table;
@@ -207,8 +220,8 @@ void gmMainRoutineRun(Sint32 start)
     Sint32       debug;
 
     table = ScenesWork;
-    // Choose the first scene before initializing the per-scene runtime. Read once: both debug
-    // starts test the same value.
+    // Choose the first scene before initializing the per-scene runtime. Read
+    // once: both debug starts test the same value.
     debug = DebugMode;
     if (debug && start == GAME_START_DEBUG_VALE)
     {
@@ -228,15 +241,16 @@ void gmMainRoutineRun(Sint32 start)
         MainRoutineStateWork.entrance = TITLE_AFTER_RUN;
     }
     // The window colours from the options: hue, then brightness.
-    mnWindowColorApplyStub(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+    mnWindowColorApplyStub(MainRoutineStateWork.windowHue,
+                           MainRoutineStateWork.windowBrightness);
     syVRAMCacheReset();
     syInitEvent();
     // DEAD: a second reset of the empty event table; the ROM keeps its call.
     syInitEvent();
     for (;;)
     {
-        // FLAG_SKIP_SCENE_CHANGE_SOUND skips SE_STOP_ACTION_SE for one scene change, then clears
-        // itself.
+        // FLAG_SKIP_SCENE_CHANGE_SOUND skips SE_STOP_ACTION_SE for one scene
+        // change, then clears itself.
         if (gmFlagGetStub(FLAG_SKIP_SCENE_CHANGE_SOUND))
             gmFlagClearStub(FLAG_SKIP_SCENE_CHANGE_SOUND);
         else
@@ -245,45 +259,53 @@ void gmMainRoutineRun(Sint32 start)
         entrance = MainRoutineStateWork.entrance;
 
         DMA0_STOP();
-        // Drop the events, the HBlank and VCount handlers (IRQs 1 and 2) and every heap block the
-        // last scene, battle or minigame left.
+        // Drop the events, the HBlank and VCount handlers (IRQs 1 and 2) and
+        // every heap block the last scene, battle or minigame left.
         syInitEvent();
         syIntFunction(IRQ_HBLANK, 0, 0);
         syIntFunction(IRQ_VCOUNT, 0, 0);
         syHeapInit();
         syPrintClear();
         syVRAMCacheReset();
-        // The battle, Lucky Dice and Lucky Wheels engines return a result, not an exit: the return
-        // scene is chosen from the main routine's state, and no overlay is loaded.
+        // The battle, Lucky Dice and Lucky Wheels engines return a result, not
+        // an exit: the return scene is chosen from the main routine's state,
+        // and no overlay is loaded.
         if (MainRoutineStateWork.next >= ENGINE_NONE)
         {
             switch (MainRoutineStateWork.next)
             {
-                case ENGINE_BATTLE      : entrance = btRunStub(entrance); break;
-                case ENGINE_LUCKY_DICE  : entrance = gmMainRoutineRunDice(entrance); break;
-                case ENGINE_LUCKY_WHEELS: entrance = gmMainRoutineRunSlots(entrance); break;
-                case ENGINE_NONE        : entrance = 0; break;
+                case ENGINE_BATTLE: entrance = btRunStub(entrance); break;
+                case ENGINE_LUCKY_DICE:
+                    entrance = gmMainRoutineRunDice(entrance);
+                    break;
+                case ENGINE_LUCKY_WHEELS:
+                    entrance = gmMainRoutineRunSlots(entrance);
+                    break;
+                case ENGINE_NONE: entrance = 0; break;
             }
             gmReturnFromEngine(entrance);
             continue;
         }
 
         // A scene: set its flags and music, load its code and run it.
-        gmArrive(MainRoutineStateWork.next, gmFlagGetStub(FLAG_KEEP_PARTY_POSITION));
+        gmArrive(MainRoutineStateWork.next,
+                 gmFlagGetStub(FLAG_KEEP_PARTY_POSITION));
         fdChooseMusic();
         if (!gmFlagGetStub(FLAG_KEEP_PARTY_POSITION))
         {
-            // Either flag keeps the music that is playing: FLAG_KEEP_MUSIC_ONCE for this one
-            // change, FLAG_KEEP_MUSIC_HELD for as long as it stays set.
-            if (gmFlagGetStub(FLAG_KEEP_MUSIC_ONCE) || gmFlagGetStub(FLAG_KEEP_MUSIC_HELD))
+            // Either flag keeps the music that is playing: FLAG_KEEP_MUSIC_ONCE
+            // for this one change, FLAG_KEEP_MUSIC_HELD for as long as it stays
+            // set.
+            if (gmFlagGetStub(FLAG_KEEP_MUSIC_ONCE)
+                || gmFlagGetStub(FLAG_KEEP_MUSIC_HELD))
                 gmFlagClearStub(FLAG_KEEP_MUSIC_ONCE);
             else
                 gmPlayMusic();
         }
         else if (MainRoutineStateWork.returnMusic != -1)
         {
-            // Back where the party was: resume the music saved when the Pause menu last opened
-            // (field_engine.c).
+            // Back where the party was: resume the music saved when the Pause
+            // menu last opened (field_engine.c).
             sySoundPlayStub(MainRoutineStateWork.returnMusic);
         }
         else
@@ -311,7 +333,8 @@ void gmLoadOverlay(Sint32 unused)
 // FLAG_AREA_VISITED has a flag for each of 128 areas.
 #define AREA_VISITED_MASK 0x7f
 
-// Updates the flags and state that last for one scene or one area, on entering the current scene.
+// Updates the flags and state that last for one scene or one area, on entering
+// the current scene.
 void gmArrive(Sint32 unused, Sint32 keep)
 {
     Sint32 area = SCENE_ROW(MainRoutineStateWork.next)->area;
@@ -325,7 +348,8 @@ void gmArrive(Sint32 unused, Sint32 keep)
         if (area != MainRoutineStateWork.area)
         {
             // Area state and Retreat's destination survive moves within it.
-            for (flag = FLAG_AREA_TEMP_FIRST; flag <= FLAG_AREA_TEMP_LAST; flag++)
+            for (flag = FLAG_AREA_TEMP_FIRST; flag <= FLAG_AREA_TEMP_LAST;
+                 flag++)
                 gmFlagClearStub(flag);
             gmFlagSetStub(FLAG_SHOW_AREA_NAME);
             MainRoutineStateWork.encounterSteps = 0;
@@ -334,12 +358,15 @@ void gmArrive(Sint32 unused, Sint32 keep)
             gmFlagClearStub(FLAG_IN_MERCURY_LIGHTHOUSE);
             gmFlagClearStub(FLAG_IN_MARS_LIGHTHOUSE);
             gmFlagClearStub(FLAG_IN_JUPITER_LIGHTHOUSE);
-            MainRoutineStateWork.retreatScene    = MainRoutineStateWork.next;
-            MainRoutineStateWork.retreatEntrance = MainRoutineStateWork.entrance;
+            MainRoutineStateWork.retreatScene = MainRoutineStateWork.next;
+            MainRoutineStateWork.retreatEntrance =
+                MainRoutineStateWork.entrance;
         }
-        // The Djinn's hiding flags last for one scene, even within an area, and so do the 16 after
-        // them to FLAG_ARRIVAL_CLEARED_LAST, which nothing else uses.
-        for (flag = FLAG_DJINN_HIDING_FIRST; flag <= FLAG_ARRIVAL_CLEARED_LAST; flag++)
+        // The Djinn's hiding flags last for one scene, even within an area, and
+        // so do the 16 after them to FLAG_ARRIVAL_CLEARED_LAST, which nothing
+        // else uses.
+        for (flag = FLAG_DJINN_HIDING_FIRST; flag <= FLAG_ARRIVAL_CLEARED_LAST;
+             flag++)
             gmFlagClearStub(flag);
         gmFlagClearStub(FLAG_LINK_BATTLE);
         gmFlagClearStub(FLAG_RETREAT_BLOCKED);
@@ -352,7 +379,8 @@ void gmArrive(Sint32 unused, Sint32 keep)
     }
     MainRoutineStateWork.area = area;
     gmFlagSetStub(FLAG_AREA_VISITED(area & AREA_VISITED_MASK));
-    MainRoutineStateWork.sceneType = SCENE_ROW(MainRoutineStateWork.next)->sceneType;
+    MainRoutineStateWork.sceneType =
+        SCENE_ROW(MainRoutineStateWork.next)->sceneType;
     if (MainRoutineStateWork.sceneType == SCENE_TYPE_TOWN)
         gmFlagSetStub(FLAG_IN_TOWN);
     gmFlagRefreshLureCapStub();

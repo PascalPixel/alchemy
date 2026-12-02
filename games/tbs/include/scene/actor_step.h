@@ -1,13 +1,15 @@
 #ifndef ALCHEMY_ACTOR_STEP_H
 #define ALCHEMY_ACTOR_STEP_H
 
-// One step from an actor, for the scenes whose statues and pillars are pushed (Bilibin, its cave,
-// Kalay, Sol Sanctum's entrance, the Vault's cave, Venus Lighthouse) and those of pushed_actor.c.
+// One step from an actor, for the scenes whose statues and pillars are pushed
+// (Bilibin, its cave, Kalay, Sol Sanctum's entrance, the Vault's cave, Venus
+// Lighthouse) and those of pushed_actor.c.
 
 #include "macros.h"
 #include "scene/pushed_actor.h"
 
-// Sets `pos` to one step from `actor`: `step` is a DIRECTION_STEP, as the push tables hold them.
+// Sets `pos` to one step from `actor`: `step` is a DIRECTION_STEP, as the push
+// tables hold them.
 static inline void fdActorStepFrom(FIELD_POS *pos, ACTOR *actor, Sint32 step)
 {
     SET_POSITION(pos,

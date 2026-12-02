@@ -1,5 +1,6 @@
-// Vault's doors opening, on both visits (one map): two ticks of map metatiles each, named for the
-// room the door opens into (scVaultEnterGemOwnersHouse and the rest).
+// Vault's doors opening, on both visits (one map): two ticks of map metatiles
+// each, named for the room the door opens into (scVaultEnterGemOwnersHouse and
+// the rest).
 
 // Each door's opening, by the room it opens into.
 Uint16 VaultGemOwnersHouseDoorMetatiles[] = {

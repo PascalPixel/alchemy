@@ -1,7 +1,8 @@
 // ags-overlays.c
 //
-// Pack overlays using the loader's Thumb-call filter. Convert relative BL displacements to stored
-// positions before LZ compression. The loader reverses this filter after decompressing the overlay.
+// Pack overlays using the loader's Thumb-call filter. Convert relative BL
+// displacements to stored positions before LZ compression. The loader reverses
+// this filter after decompressing the overlay.
 #include "../shared/compress.h"
 
 // Store absolute call positions modulo the Thumb displacement width.

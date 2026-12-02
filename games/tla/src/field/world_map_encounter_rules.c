@@ -1,5 +1,6 @@
-// Where the World Map's random battles come from: each region of the map, on foot and aboard the
-// ship, takes its own encounter zone, and each Djinni battle its zone and slot.
+// Where the World Map's random battles come from: each region of the map, on
+// foot and aboard the ship, takes its own encounter zone, and each Djinni
+// battle its zone and slot.
 
 #include "djinn_ids.h"
 #include "flags.h"
@@ -7,41 +8,49 @@
 #include "field/script_commands.h"
 #include "field/world_map_encounter_rules.h"
 
-// The World Map's encounter regions, the region number of the ground underfoot modulo 20
-// (WORLD_MAP_ENCOUNTER_REGIONS), named by where they lie.
+// The World Map's encounter regions, the region number of the ground underfoot
+// modulo 20 (WORLD_MAP_ENCOUNTER_REGIONS), named by where they lie.
 typedef enum WORLD_MAP_ENCOUNTER_REGION
 {
-    // Indra's north: Daila, the Kandorean Temple.
-    WORLD_MAP_REGION_DAILA                = 1,
-    // Osenia: Mikasalla, Alhafra, Garoh.
-    WORLD_MAP_REGION_OSENIA               = 2,
-    // Gondowan: Naribwe and the Kibombo Mountains.
-    WORLD_MAP_REGION_GONDOWAN             = 3,
-    // The lands around the Eastern Sea: Yallam, Taopo Swamp, Champa, the Ankohl Ruins, Izumo and
-    // the islets; the Apojii Islands (24) and the East Tundaria Islet's snow (44) take them too.
-    WORLD_MAP_REGION_EASTERN_SEA_LANDS    = 4,
-    // Atteka and Hesperia: Contigo, the Shaman Village and the Gondowan Settlement, and also Loho
-    // and Treasure Isle; Kalt Island (45) and the SW Atteka Islet (25) take them too.
-    WORLD_MAP_REGION_ATTEKA_AND_HESPERIA  = 5,
+    WORLD_MAP_REGION_DAILA                = 1, // Indra's north: Daila, the
+                                               // Kandorean Temple.
+    WORLD_MAP_REGION_OSENIA               = 2, // Osenia: Mikasalla, Alhafra,
+                                               // Garoh.
+    WORLD_MAP_REGION_GONDOWAN             = 3, // Gondowan: Naribwe and the
+                                               // Kibombo Mountains.
+    WORLD_MAP_REGION_EASTERN_SEA_LANDS    = 4, // The lands around the Eastern
+                                               // Sea: Yallam, Taopo Swamp,
+                                               // Champa, the Ankohl Ruins,
+                                               // Izumo and the islets; the
+                                               // Apojii Islands (24) and the
+                                               // East Tundaria Islet's snow
+                                               // (44) take them too.
+    WORLD_MAP_REGION_ATTEKA_AND_HESPERIA  = 5, // Atteka and Hesperia: Contigo,
+                                               // the Shaman Village and the
+                                               // Gondowan Settlement, and also
+                                               // Loho and Treasure Isle; Kalt
+                                               // Island (45) and the SW Atteka
+                                               // Islet (25) take them too.
     // Aboard the ship.
     WORLD_MAP_REGION_EASTERN_SEA          = 7,
     WORLD_MAP_REGION_WESTERN_SEA          = 8,
     WORLD_MAP_REGION_SEA_OF_TIME          = 9,
-    // Indra's south: Madra, the Dehkan Plateau, the Osenia Cliffs' west.
-    WORLD_MAP_REGION_MADRA                = 11,
-    // Around Air's Rock.
-    WORLD_MAP_REGION_AIRS_ROCK            = 12,
-    // A strip of land north of the Shaman Village.
-    WORLD_MAP_REGION_ABOVE_SHAMAN_VILLAGE = 15,
-    // Prox and Mars Lighthouse, in the blizzard (region 36).
-    WORLD_MAP_REGION_PROX                 = 16,
-    // Around Kibombo: dark, and without battles, until the Gabomba ceremony ends.
+    WORLD_MAP_REGION_MADRA                = 11, // Indra's south: Madra, the
+                                                // Dehkan Plateau, the Osenia
+                                                // Cliffs' west.
+    WORLD_MAP_REGION_AIRS_ROCK            = 12, // Around Air's Rock.
+    WORLD_MAP_REGION_ABOVE_SHAMAN_VILLAGE = 15, // A strip of land north of the
+                                                // Shaman Village.
+    WORLD_MAP_REGION_PROX                 = 16, // Prox and Mars Lighthouse, in
+                                                // the blizzard (region 36).
+    // Around Kibombo: dark, and without battles, until the Gabomba ceremony
+    // ends.
     WORLD_MAP_REGION_KIBOMBO              = 18
 } WORLD_MAP_ENCOUNTER_REGION;
 
-// The World Map's other encounter zones, rows of EncounterZones: one for a region's open ground,
-// beaches and shallows, one for its forest (Daila's open ground takes
-// ENCOUNTER_ZONE_WORLD_MAP_BEACH_AND_GRASSLAND).
+// The World Map's other encounter zones, rows of EncounterZones: one for a
+// region's open ground, beaches and shallows, one for its forest (Daila's open
+// ground takes ENCOUNTER_ZONE_WORLD_MAP_BEACH_AND_GRASSLAND).
 typedef enum WORLD_MAP_ENCOUNTER_ZONE
 {
     ENCOUNTER_ZONE_WORLD_MAP_DAILA_FOREST               = 15,
@@ -63,8 +72,9 @@ typedef enum WORLD_MAP_ENCOUNTER_ZONE
     ENCOUNTER_ZONE_WORLD_MAP_EASTERN_SEA_LANDS_SNOW     = 107
 } WORLD_MAP_ENCOUNTER_ZONE;
 
-// The World Map's encounter zones on foot: {encounter region, battle environment, flag (-1 for
-// always), zone (a row of EncounterZones)}, ended by region -1.
+// The World Map's encounter zones on foot: {encounter region, battle
+// environment, flag (-1 for always), zone (a row of EncounterZones)}, ended by
+// region -1.
 // clang-format off
 const WORLD_MAP_ENCOUNTER_RULE WorldMapEncounterRules[] = {
     {WORLD_MAP_REGION_DAILA, BATTLE_ENVIRONMENT_BEACH, -1,

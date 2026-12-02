@@ -1,11 +1,13 @@
-// Buying: the stock list, the money and party windows, quantities and prices. Part of shop.c.
+// Buying: the stock list, the money and party windows, quantities and prices.
+// Part of shop.c.
 
 #include "shop_internal.h"
 
-// Runs the Buy and Artifacts counters: the player browses the stock seven items a page, picks one,
-// chooses who gets it and how many, and pays. Checks room in the pack and coins first, and warns
-// when the party member cannot equip it. An artifact bought takes its stock counter down, and the
-// list is rebuilt. Repeats until B.
+// Runs the Buy and Artifacts counters: the player browses the stock seven items
+// a page, picks one, chooses who gets it and how many, and pays. Checks room in
+// the pack and coins first, and warns when the party member cannot equip it. An
+// artifact bought takes its stock counter down, and the list is rebuilt.
+// Repeats until B.
 Sint32 mnShopSelectBuy(void)
 {
     SHOP_STATE      *shop        = MenuState;
@@ -31,18 +33,22 @@ Sint32 mnShopSelectBuy(void)
     Sint16          *stockIds;
 
     shop->itemWindow  = 0;
-    shop->moneyWindow = mnWindowCreateStub(
-        30 - SHOP_MONEY_WINDOW_WIDTH, 7, SHOP_MONEY_WINDOW_WIDTH, 4, WINDOW_FLAG_INSTANT);
+    shop->moneyWindow = mnWindowCreateStub(30 - SHOP_MONEY_WINDOW_WIDTH,
+                                           7,
+                                           SHOP_MONEY_WINDOW_WIDTH,
+                                           4,
+                                           WINDOW_FLAG_INSTANT);
     mnShopDrawMoney();
-    priceWindow = mnWindowCreateStub(0, 8, SHOP_PRICE_WIDTH, 4, WINDOW_FLAG_INSTANT);
+    priceWindow =
+        mnWindowCreateStub(0, 8, SHOP_PRICE_WIDTH, 4, WINDOW_FLAG_INSTANT);
 
 choose_item:
-    selectionIndex              = selected;
-    stockWindow                 = mnWindowCreateStub(0, 12, 30, 4, WINDOW_FLAG_INSTANT);
+    selectionIndex = selected;
+    stockWindow    = mnWindowCreateStub(0, 12, 30, 4, WINDOW_FLAG_INSTANT);
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HOP_DOWN_LEFT;
     shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
-    msgWindow                   = mnWindowCreateStub(0, 17, 30, 3, WINDOW_FLAG_INSTANT);
-    redraw                      = TRUE;
+    msgWindow = mnWindowCreateStub(0, 17, 30, 3, WINDOW_FLAG_INSTANT);
+    redraw    = TRUE;
 
     while (1)
     {
@@ -53,12 +59,17 @@ choose_item:
             itemId          = stockIds[selectionIndex];
             stockDefinition = gmItemGetDefinitionStub(itemId);
             redraw          = FALSE;
-            mnCursorPlace(stockWindow, selectionIndex % SHOP_STOCK_PAGE_ITEMS * 32 - 8, 8);
+            mnCursorPlace(stockWindow,
+                          selectionIndex % SHOP_STOCK_PAGE_ITEMS * 32 - 8,
+                          8);
             shop->cursorMoveTicks = 4;
             mnShopDrawStock(stockWindow, selectionIndex);
             mnShopDrawMessage(msgWindow, itemId + MsgItemPlainName);
             mnWindowSpriteRedrawSavedRectStub(priceWindow);
-            mnShopDrawItemPrice(priceWindow, itemId, stockDefinition->price, SHOP_PRICE_KIND_BUY);
+            mnShopDrawItemPrice(priceWindow,
+                                itemId,
+                                stockDefinition->price,
+                                SHOP_PRICE_KIND_BUY);
         }
         if ((PerPush & KEY_A) != 0)
         {
@@ -95,16 +106,17 @@ choose_item:
                 redraw = TRUE;
             }
         }
-        if ((PerRepeat & KEY_UP) != 0 && selectionIndex - SHOP_STOCK_PAGE_ITEMS >= 0)
+        if ((PerRepeat & KEY_UP) != 0
+            && selectionIndex - SHOP_STOCK_PAGE_ITEMS >= 0)
         {
             selectionIndex -= SHOP_STOCK_PAGE_ITEMS;
             redraw          = TRUE;
         }
         if ((PerRepeat & KEY_DOWN) != 0)
         {
-            if (selectionIndex + SHOP_STOCK_PAGE_ITEMS < (stockCount + (SHOP_STOCK_PAGE_ITEMS - 1))
-                                                             / SHOP_STOCK_PAGE_ITEMS
-                                                             * SHOP_STOCK_PAGE_ITEMS)
+            if (selectionIndex + SHOP_STOCK_PAGE_ITEMS
+                < (stockCount + (SHOP_STOCK_PAGE_ITEMS - 1))
+                      / SHOP_STOCK_PAGE_ITEMS * SHOP_STOCK_PAGE_ITEMS)
             {
                 selectionIndex += SHOP_STOCK_PAGE_ITEMS;
                 redraw          = TRUE;
@@ -124,12 +136,12 @@ choose_item:
     shop->selectedItem = shop->stockItemIds[selected];
     // "Which one of you gets this?"
     mnShopShowKeeperMessage(MsgWhoGetsThis);
-    selectedDefinition          = gmItemGetDefinitionStub(shop->selectedItem);
-    quantity                    = 1;
-    unitId                      = 0;
-    repromptRecipient           = FALSE;
-    selectionIndex              = 0;
-    partyWindow                 = mnWindowCreateStub(0, 14, 13, 3, WINDOW_FLAG_INSTANT);
+    selectedDefinition = gmItemGetDefinitionStub(shop->selectedItem);
+    quantity           = 1;
+    unitId             = 0;
+    repromptRecipient  = FALSE;
+    selectionIndex     = 0;
+    partyWindow        = mnWindowCreateStub(0, 14, 13, 3, WINDOW_FLAG_INSTANT);
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
     shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
     mnCreatePartyFiguresStub(partyWindow, 2, 0, 8, 0);
@@ -147,36 +159,44 @@ choose_item:
         if (redraw != 0)
         {
             redraw         = FALSE;
-            selectionIndex = (selectionIndex + shop->partyMemberCount) % shop->partyMemberCount;
+            selectionIndex = (selectionIndex + shop->partyMemberCount)
+                           % shop->partyMemberCount;
             unitId         = shop->partyMemberIds[selectionIndex];
             mnCursorPlace(partyWindow, selectionIndex * 24 - 12, 0);
             shop->cursorMoveTicks = 3;
             mnShopDrawParty(partyWindow, selectionIndex, shop->selectedItem);
-            if (gmItemGetEquipmentGroupStub(shop->selectedItem) == EQUIPMENT_GROUP_NONE)
+            if (gmItemGetEquipmentGroupStub(shop->selectedItem)
+                == EQUIPMENT_GROUP_NONE)
                 mnShopDrawCarriedItem(itemWindow, unitId, shop->selectedItem);
             else
-                mnShopDrawEquipComparison(itemWindow, unitId, shop->selectedItem);
+                mnShopDrawEquipComparison(
+                    itemWindow, unitId, shop->selectedItem);
         }
         if ((PerPush & KEY_A) != 0)
         {
-            // Test for room by adding one and taking it out again, before the coins are checked; a
-            // full bag and a full stack get different lines.
+            // Test for room by adding one and taking it out again, before the
+            // coins are checked; a full bag and a full stack get different
+            // lines.
             capacitySlot = gmInventoryAddItemStub(unitId, shop->selectedItem);
             if (capacitySlot < 0)
             {
                 sySoundPlayStub(SE_MENU_CANCEL);
                 mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);
-                mnMessageArgumentPushStub(shop->selectedItem, MESSAGE_ARGUMENT_ITEM);
+                mnMessageArgumentPushStub(shop->selectedItem,
+                                          MESSAGE_ARGUMENT_ITEM);
                 if (gmInventoryCountStub(unitId) == INVENTORY_SLOTS)
-                    // "Your pack is full, (the member). Who will you give this to?"
+                    // "Your pack is full, (the member). Who will you give this
+                    // to?"
                     mnShopShowKeeperMessage(MsgPackFull);
                 else
-                    // "You can't carry any more of this item, (the member), so who gets it?"
+                    // "You can't carry any more of this item, (the member), so
+                    // who gets it?"
                     mnShopShowKeeperMessage(MsgCannotCarryItem);
                 continue;
             }
             gmInventoryRemoveStub(unitId, capacitySlot);
-            if ((Uint32)selectedDefinition->price > MainRoutineStateWork.holdings.coins)
+            if ((Uint32)selectedDefinition->price
+                > MainRoutineStateWork.holdings.coins)
             {
                 sySoundPlayStub(SE_MENU_CANCEL);
                 // "Oh! That's a fine choice, but you don't have enough money."
@@ -197,7 +217,7 @@ choose_item:
             }
             sySoundPlayStub(SE_MENU_CONFIRM);
             sySynch(1);
-            quantity          = mnShopSelectBuyCount(unitId, shop->selectedItem);
+            quantity = mnShopSelectBuyCount(unitId, shop->selectedItem);
             repromptRecipient = TRUE;
             if (quantity == -1)
                 continue;
@@ -231,8 +251,8 @@ choose_item:
     mnWindowCloseStub(itemWindow, 2);
     mnWindowCloseStub(partyWindow, 2);
     sySynch(1);
-    // An artifact bought leaves the world's stock, one for each bought, and the list is made again
-    // without what is gone.
+    // An artifact bought leaves the world's stock, one for each bought, and the
+    // list is made again without what is gone.
     if (selectionResult == 0 && shop->action == SHOP_ACTION_ARTIFACTS)
     {
         for (removedCount = 0; removedCount < quantity; removedCount++)
@@ -253,8 +273,8 @@ close:
     return 0;
 }
 
-// Draws a page of seven stock items with their prices, the page arrows, and the chosen item lifted
-// and pulsing.
+// Draws a page of seven stock items with their prices, the page arrows, and the
+// chosen item lifted and pulsing.
 void mnShopDrawStock(WINDOW *window, Sint32 selected)
 {
     SHOP_STATE      *shop;
@@ -273,7 +293,8 @@ void mnShopDrawStock(WINDOW *window, Sint32 selected)
     if (window != 0)
     {
         mnWindowSpritePrepareForRedrawStub(window);
-        // The arrows show the shop's own icons, which closing the window leaves.
+        // The arrows show the shop's own icons, which closing the window
+        // leaves.
         if (stockIndex != 0)
         {
             icon = mnWindowSpriteCreateStub(
@@ -294,12 +315,14 @@ void mnShopDrawStock(WINDOW *window, Sint32 selected)
         if (stockIndex < (Uint32)itemCount)
         {
             // Each price sits 16 pixels right of its item.
-            for (; pageSlot < SHOP_STOCK_PAGE_ITEMS && stockIndex < (Uint32)itemCount;
+            for (; pageSlot < SHOP_STOCK_PAGE_ITEMS
+                   && stockIndex < (Uint32)itemCount;
                  pageSlot++, stockIndex++)
             {
                 itemId = itemIds[stockIndex];
                 item   = gmItemGetDefinitionStub(itemId);
-                icon = mnWindowSpriteCreateLoadedStub(itemId, ICON_BASE, window, pageSlot * 32, 0);
+                icon   = mnWindowSpriteCreateLoadedStub(
+                    itemId, ICON_BASE, window, pageSlot * 32, 0);
                 icon->depth = OAM_DEPTH_FRONT - 3;
                 if (stockIndex == selected)
                 {
@@ -307,7 +330,8 @@ void mnShopDrawStock(WINDOW *window, Sint32 selected)
                     icon->animationStep = 10;
                     icon->depth         = OAM_DEPTH_FRONT - 2;
                 }
-                icon        = mnShopCreatePriceSprite(item->price, window, pageSlot * 32 + 16, 0);
+                icon = mnShopCreatePriceSprite(
+                    item->price, window, pageSlot * 32 + 16, 0);
                 icon->depth = OAM_DEPTH_FRONT - 4;
             }
         }
@@ -326,20 +350,26 @@ void mnShopDrawMoney(void)
     {
 #if LANGUAGE != LANGUAGE_JAPANESE
         mnTextDrawMessageAsTilesStub(MsgYourCoins, window, 0, 0);
-        mnTextDrawNumberInWindowStub(MainRoutineStateWork.holdings.coins, 6, window, 32, 8);
+        mnTextDrawNumberInWindowStub(
+            MainRoutineStateWork.holdings.coins, 6, window, 32, 8);
 #else
         Sint32 msg = MsgYourCoins;
 
         mnTextDrawMessageAsTilesStub(msg, window, 0, 0);
-        mnTextDrawNumberInWindowStub(MainRoutineStateWork.holdings.coins, 6, window, 0, 8);
+        mnTextDrawNumberInWindowStub(
+            MainRoutineStateWork.holdings.coins, 6, window, 0, 8);
         mnTextDrawMessageAsTilesStub(msg - 2, window, 48, 8); // MsgCoins
 #endif
     }
 }
 
-// Draws the item's name and below it its price. With a price of 0 it says instead that the shop
-// does not buy it (SHOP_PRICE_KIND_SELL) or that it is not broken (SHOP_PRICE_KIND_REPAIR).
-void mnShopDrawItemPrice(WINDOW *window, Sint32 itemId, Sint32 price, Sint32 priceKind)
+// Draws the item's name and below it its price. With a price of 0 it says
+// instead that the shop does not buy it (SHOP_PRICE_KIND_SELL) or that it is
+// not broken (SHOP_PRICE_KIND_REPAIR).
+void mnShopDrawItemPrice(WINDOW *window,
+                         Sint32  itemId,
+                         Sint32  price,
+                         Sint32  priceKind)
 {
     Sint32 labelMsg;
 
@@ -365,13 +395,15 @@ draw:
     {
         case SHOP_PRICE_KIND_SELL: goto cannot_buy;
         case SHOP_PRICE_KIND_REPAIR:
-            mnTextDrawMessageAsTilesStub(MsgNotBroken, window, SHOP_ITEM_NOTE_X, 8);
+            mnTextDrawMessageAsTilesStub(
+                MsgNotBroken, window, SHOP_ITEM_NOTE_X, 8);
             break;
         default: goto show_price;
     }
 }
 
-// Shows `msg`, an item's description, in the help window; a NULL window is ignored.
+// Shows `msg`, an item's description, in the help window; a NULL window is
+// ignored.
 void mnShopDrawMessage(WINDOW *window, Sint32 msg)
 {
     if (window != 0)
@@ -386,8 +418,9 @@ void mnShopDrawMessage(WINDOW *window, Sint32 msg)
     }
 }
 
-// Shows the chosen party member running in place and the others standing, and draws at four fifths
-// of their size the party members who cannot equip `itemId`.
+// Shows the chosen party member running in place and the others standing, and
+// draws at four fifths of their size the party members who cannot equip
+// `itemId`.
 void mnShopDrawParty(WINDOW *window, Sint32 selected, Sint32 itemId)
 {
     SHOP_STATE *shop = MenuState;
@@ -395,22 +428,27 @@ void mnShopDrawParty(WINDOW *window, Sint32 selected, Sint32 itemId)
 
     if (window != 0)
     {
-        for (memberIndex = 0; memberIndex < shop->partyMemberCount; memberIndex++)
+        for (memberIndex = 0; memberIndex < shop->partyMemberCount;
+             memberIndex++)
         {
             if (memberIndex == selected)
-                fdSpriteStartAnimationStub(shop->partyMemberIcons[memberIndex], ANIM_PARTY_RUN);
+                fdSpriteStartAnimationStub(shop->partyMemberIcons[memberIndex],
+                                           ANIM_PARTY_RUN);
             else
-                fdSpriteStartAnimationStub(shop->partyMemberIcons[memberIndex], ANIM_STAND);
+                fdSpriteStartAnimationStub(shop->partyMemberIcons[memberIndex],
+                                           ANIM_STAND);
             shop->partyMemberScale[memberIndex] = toFIXED(1);
-            if (!gmItemIsCompatibleWithUnitStub(shop->partyMemberIds[memberIndex], itemId))
+            if (!gmItemIsCompatibleWithUnitStub(
+                    shop->partyMemberIds[memberIndex], itemId))
                 shop->partyMemberScale[memberIndex] = toFIXED(4) / 5;
         }
     }
 }
 
-// Shows how Attack, Defense and Agility would change if the party member wore the item, with an
-// arrow up or down beside each that changes and the name of the item it would replace. The item is
-// tried on in that item's slot and the slot put back.
+// Shows how Attack, Defense and Agility would change if the party member wore
+// the item, with an arrow up or down beside each that changes and the name of
+// the item it would replace. The item is tried on in that item's slot and the
+// slot put back.
 void mnShopDrawEquipComparison(WINDOW *window, Sint32 unitId, Sint32 itemId)
 {
     SHOP_STATE      *shop           = MenuState;
@@ -432,8 +470,8 @@ void mnShopDrawEquipComparison(WINDOW *window, Sint32 unitId, Sint32 itemId)
         return;
     }
     previewSlot = gmInventoryFindEquippedStub(unitId, item->type);
-    // With nothing of the type equipped, borrow the first slot that is not equipped, else the first
-    // Psynergy item's, else slot 0.
+    // With nothing of the type equipped, borrow the first slot that is not
+    // equipped, else the first Psynergy item's, else slot 0.
     if (previewSlot == -1)
     {
         for (index = 0; index < INVENTORY_SLOTS; index++)
@@ -445,7 +483,8 @@ void mnShopDrawEquipComparison(WINDOW *window, Sint32 unitId, Sint32 itemId)
         {
             for (index = 0; index < INVENTORY_SLOTS; index++)
             {
-                if (gmItemGetDefinitionStub(unit->inventory[index])->type == ITEM_TYPE_PSYNERGY)
+                if (gmItemGetDefinitionStub(unit->inventory[index])->type
+                    == ITEM_TYPE_PSYNERGY)
                     break;
             }
             if (index == INVENTORY_SLOTS)
@@ -475,25 +514,36 @@ void mnShopDrawEquipComparison(WINDOW *window, Sint32 unitId, Sint32 itemId)
     for (index = 0; index <= 2; index++)
     {
         if (baseStats[index] > previewStats[index])
-            mnWindowSpriteCreateStub(
-                shop->statDownIcon, WINDOW_SPRITE_SIZE_16X16, window, 56, index * 16 - 4)
+            mnWindowSpriteCreateStub(shop->statDownIcon,
+                                     WINDOW_SPRITE_SIZE_16X16,
+                                     window,
+                                     56,
+                                     index * 16 - 4)
                 ->kind = WINDOW_SPRITE_PLAIN;
         else if (baseStats[index] < previewStats[index])
-            mnWindowSpriteCreateStub(
-                shop->statUpIcon, WINDOW_SPRITE_SIZE_16X16, window, 56, index * 16 - 4)
+            mnWindowSpriteCreateStub(shop->statUpIcon,
+                                     WINDOW_SPRITE_SIZE_16X16,
+                                     window,
+                                     56,
+                                     index * 16 - 4)
                 ->kind = WINDOW_SPRITE_PLAIN;
-        mnTextDrawNumberInWindowStub(baseStats[index], 3, window, 32, index * 16);
+        mnTextDrawNumberInWindowStub(
+            baseStats[index], 3, window, 32, index * 16);
         if (baseStats[index] != previewStats[index])
-            mnTextDrawNumberInWindowStub(previewStats[index], 3, window, 72, index * 16);
-        mnTextDrawMessageAsTilesStub(MsgShopStatLabel + index, window, 0, index * 16);
-        mnWindowDrawDividerLineStub(window, 0, index * 2 + 2, 13, index * 2 + 2);
+            mnTextDrawNumberInWindowStub(
+                previewStats[index], 3, window, 72, index * 16);
+        mnTextDrawMessageAsTilesStub(
+            MsgShopStatLabel + index, window, 0, index * 16);
+        mnWindowDrawDividerLineStub(
+            window, 0, index * 2 + 2, 13, index * 2 + 2);
     }
     if (replacedItemId != -1)
-        mnTextDrawMessageAsTilesStub(replacedItemId + MsgItemName, window, 0, 48);
+        mnTextDrawMessageAsTilesStub(
+            replacedItemId + MsgItemName, window, 0, 48);
 }
 
-// Shows how many of the item the party member carries ("You have", or "None in stock" when none)
-// and their inventory's icons.
+// Shows how many of the item the party member carries ("You have", or "None in
+// stock" when none) and their inventory's icons.
 void mnShopDrawCarriedItem(WINDOW *window, Sint32 unitId, Sint32 itemId)
 {
     UNIT       *unit;
@@ -512,8 +562,9 @@ void mnShopDrawCarriedItem(WINDOW *window, Sint32 unitId, Sint32 itemId)
         slot = gmInventoryFindStub(unitId, itemId);
         if (slot != -1)
         {
-            mnMessageArgumentPushStub((unit->inventory[slot] >> INVENTORY_QUANTITY_SHIFT) + 1,
-                                      MESSAGE_ARGUMENT_NUMBER);
+            mnMessageArgumentPushStub(
+                (unit->inventory[slot] >> INVENTORY_QUANTITY_SHIFT) + 1,
+                MESSAGE_ARGUMENT_NUMBER);
             mnTextDrawMessageAsTilesStub(MsgYouHave, window, 0, 0);
         }
         else
@@ -525,12 +576,13 @@ void mnShopDrawCarriedItem(WINDOW *window, Sint32 unitId, Sint32 itemId)
         {
             for (;;)
             {
-                icon         = mnWindowSpriteCreateLoadedStub(unit->inventory[itemIndex],
-                                                      ICON_BASE | ICON_COUNT_ABOVE_ONE | ICON_BROKEN
-                                                          | ICON_EQUIPPED,
-                                                      window,
-                                                      x,
-                                                      y);
+                icon = mnWindowSpriteCreateLoadedStub(
+                    unit->inventory[itemIndex],
+                    ICON_BASE | ICON_COUNT_ABOVE_ONE | ICON_BROKEN
+                        | ICON_EQUIPPED,
+                    window,
+                    x,
+                    y);
                 icon->depth  = OAM_DEPTH_FRONT - 3;
                 x           += 16;
                 if (itemIndex == SHOP_INVENTORY_COLUMNS - 1)
@@ -544,20 +596,21 @@ void mnShopDrawCarriedItem(WINDOW *window, Sint32 unitId, Sint32 itemId)
                     y += 16;
                 }
                 itemIndex++;
-                if (itemIndex >= INVENTORY_SLOTS || unit->inventory[itemIndex] == 0)
+                if (itemIndex >= INVENTORY_SLOTS
+                    || unit->inventory[itemIndex] == 0)
                     break;
             }
         }
     }
 }
 
-// The smaller of `a` and `b`. It reads `b` again when that is the smaller, so a call passed as `b`
-// is made a second time.
+// The smaller of `a` and `b`. It reads `b` again when that is the smaller, so a
+// call passed as `b` is made a second time.
 #define SHOP_MIN(a, b) ((a) > (b) ? (b) : (a))
 
-// Asks how many to buy when the item stacks, limited by what the coins buy, the artifact's stock
-// and a full stack less what the party member carries. Returns the count (1 for other items), or -1
-// when cancelled.
+// Asks how many to buy when the item stacks, limited by what the coins buy, the
+// artifact's stock and a full stack less what the party member carries. Returns
+// the count (1 for other items), or -1 when cancelled.
 Sint32 mnShopSelectBuyCount(Sint32 unitId, Sint32 itemId)
 {
     SHOP_STATE      *shop;
@@ -579,7 +632,8 @@ Sint32 mnShopSelectBuyCount(Sint32 unitId, Sint32 itemId)
         slot = gmInventoryFindStub(unitId, itemId);
         if (slot != -1)
         {
-            carriedQuantity = (unit->inventory[slot] >> INVENTORY_QUANTITY_SHIFT) + 1;
+            carriedQuantity =
+                (unit->inventory[slot] >> INVENTORY_QUANTITY_SHIFT) + 1;
         }
         else
         {
@@ -592,7 +646,8 @@ Sint32 mnShopSelectBuyCount(Sint32 unitId, Sint32 itemId)
 
         if (shop->action == SHOP_ACTION_ARTIFACTS)
         {
-            quantityLimit = SHOP_MIN(quantityLimit, gmItemAdjustRareItemStockStub(itemId, 0));
+            quantityLimit = SHOP_MIN(quantityLimit,
+                                     gmItemAdjustRareItemStockStub(itemId, 0));
         }
 
         quantityLimit += carriedQuantity;
@@ -601,18 +656,20 @@ Sint32 mnShopSelectBuyCount(Sint32 unitId, Sint32 itemId)
 
         shop->cursorMoveTicks = SHOP_CURSOR_ENTER_TICKS;
         mnCursorPlace(0, SHOP_QUANTITY_CURSOR_X, 48);
-        selectedQuantity = mnShopSelectQuantity(carriedQuantity, quantityLimit, item->price);
+        selectedQuantity =
+            mnShopSelectQuantity(carriedQuantity, quantityLimit, item->price);
     }
     return selectedQuantity;
 }
 
-// The quantity window's count and the coins word after its total, in pixels: German and French move
-// both 8 left, Spanish the coins word 8 right.
+// The quantity window's count and the coins word after its total, in pixels:
+// German and French move both 8 left, Spanish the coins word 8 right.
 #define SHOP_QUANTITY_NUMBER_X     BY_LANGUAGE(72, 72, 64, 72, 64, 72)
 #define SHOP_QUANTITY_COIN_LABEL_X BY_LANGUAGE(136, 136, 128, 144, 128, 136)
 
-// Lets the player choose how many to buy or sell on the quantity bar, from 1 to `limit` less the
-// `carried` already held, with the coins they come to. Returns the number, or -1 for B.
+// Lets the player choose how many to buy or sell on the quantity bar, from 1 to
+// `limit` less the `carried` already held, with the coins they come to. Returns
+// the number, or -1 for B.
 Sint32 mnShopSelectQuantity(Sint32 carried, Sint32 limit, Sint32 price)
 {
     void       *tileBuf;
@@ -637,12 +694,13 @@ Sint32 mnShopSelectQuantity(Sint32 carried, Sint32 limit, Sint32 price)
         resourceSlot = syVRAMCacheFindFreeEntry();
         if (resourceSlot != VRAM_CACHE_ENTRY_COUNT)
         {
-            // The bar is one 8-tile entry shown as two 32x8 sprites (OBJ_SIZE_32X8); the second
-            // starts at the entry's tile 4.
+            // The bar is one 8-tile entry shown as two 32x8 sprites
+            // (OBJ_SIZE_32X8); the second starts at the entry's tile 4.
             syVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, 0);
-            mnWindowSpriteCreateStub(resourceSlot, WINDOW_SPRITE_SIZE_32X8, window, 0, 0);
-            quantitySprite =
-                mnWindowSpriteCreateStub(resourceSlot, WINDOW_SPRITE_SIZE_32X8, window, 32, 0);
+            mnWindowSpriteCreateStub(
+                resourceSlot, WINDOW_SPRITE_SIZE_32X8, window, 0, 0);
+            quantitySprite = mnWindowSpriteCreateStub(
+                resourceSlot, WINDOW_SPRITE_SIZE_32X8, window, 32, 0);
             quantitySprite->sprite.oam.index += 4;
             for (;;)
             {
@@ -678,25 +736,37 @@ Sint32 mnShopSelectQuantity(Sint32 carried, Sint32 limit, Sint32 price)
                                tileBuf,
                                DMA_COPY_WORDS(8 * TILE_SIZE_4BPP / 4),
                                REG_DMA3);
-                    mnQuantityBarFill(INVENTORY_STACK_MAX, QUANTITY_BAR_OUT_OF_REACH, tileBuf);
-                    mnQuantityBarFill(carried + limit, QUANTITY_BAR_CHOOSABLE, tileBuf);
-                    mnQuantityBarFill(carried + quantityIndex + 1, QUANTITY_BAR_CHOSEN, tileBuf);
+                    mnQuantityBarFill(INVENTORY_STACK_MAX,
+                                      QUANTITY_BAR_OUT_OF_REACH,
+                                      tileBuf);
+                    mnQuantityBarFill(
+                        carried + limit, QUANTITY_BAR_CHOOSABLE, tileBuf);
+                    mnQuantityBarFill(carried + quantityIndex + 1,
+                                      QUANTITY_BAR_CHOSEN,
+                                      tileBuf);
                     mnQuantityBarFill(carried, QUANTITY_BAR_HELD, tileBuf);
                     syVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, tileBuf);
                     selectedQuantity = quantityIndex + 1;
 #if LANGUAGE != LANGUAGE_JAPANESE
                     mnTextDrawNumberInWindowStub(
                         selectedQuantity, 2, window, SHOP_QUANTITY_NUMBER_X, 0);
-                    mnTextDrawNumberInWindowStub(
-                        price * selectedQuantity, 6, window, SHOP_QUANTITY_NUMBER_X + 16, 0);
-                    mnTextDrawMessageAsTilesStub(MsgCoins, window, SHOP_QUANTITY_COIN_LABEL_X, 0);
+                    mnTextDrawNumberInWindowStub(price * selectedQuantity,
+                                                 6,
+                                                 window,
+                                                 SHOP_QUANTITY_NUMBER_X + 16,
+                                                 0);
+                    mnTextDrawMessageAsTilesStub(
+                        MsgCoins, window, SHOP_QUANTITY_COIN_LABEL_X, 0);
 #else
-                    mnTextDrawNumberInWindowStub(selectedQuantity, 2, window, 64, 0);
+                    mnTextDrawNumberInWindowStub(
+                        selectedQuantity, 2, window, 64, 0);
                     unitMsgBase = MsgPiece;
                     mnTextDrawMessageAsTilesStub(unitMsgBase, window, 80, 0);
-                    mnTextDrawNumberInWindowStub(price * selectedQuantity, 6, window, 96, 0);
+                    mnTextDrawNumberInWindowStub(
+                        price * selectedQuantity, 6, window, 96, 0);
                     // MsgCoins
-                    mnTextDrawMessageAsTilesStub(unitMsgBase - 1, window, 144, 0);
+                    mnTextDrawMessageAsTilesStub(
+                        unitMsgBase - 1, window, 144, 0);
 #endif
                 }
                 sySynch(1);
@@ -709,8 +779,8 @@ Sint32 mnShopSelectQuantity(Sint32 carried, Sint32 limit, Sint32 price)
     return selectedQuantity;
 }
 
-// Gives the party member each item bought and takes its price, then offers to equip it and to sell
-// what it replaced.
+// Gives the party member each item bought and takes its price, then offers to
+// equip it and to sell what it replaced.
 void mnShopBuyDone(Sint32 unitId, Sint32 itemId, Sint32 quantity)
 {
     Sint32           replacedSlot;
@@ -721,7 +791,8 @@ void mnShopBuyDone(Sint32 unitId, Sint32 itemId, Sint32 quantity)
     item          = gmItemGetDefinitionStub(itemId);
     lastAddedSlot = 0;
     replacedSlot  = gmInventoryFindEquippedStub(unitId, item->type);
-    // Each one is paid for on its own, and its price counts toward the next Game Ticket.
+    // Each one is paid for on its own, and its price counts toward the next
+    // Game Ticket.
     sySoundPlayStub(SE_SHOP_PURCHASE);
     for (i = 0; i < quantity; i++)
     {
@@ -738,7 +809,8 @@ void mnShopBuyDone(Sint32 unitId, Sint32 itemId, Sint32 quantity)
     }
 }
 
-// Offers to equip the item just bought, and warns of a curse. Returns TRUE when it was equipped.
+// Offers to equip the item just bought, and warns of a curse. Returns TRUE when
+// it was equipped.
 Bool mnShopConfirmEquip(Sint32 unitId, Sint32 slot)
 {
     SHOP_STATE      *shop   = MenuState;
@@ -757,7 +829,8 @@ Bool mnShopConfirmEquip(Sint32 unitId, Sint32 slot)
     replacedSlot = gmInventoryFindEquippedStub(unitId, item->type);
     if (replacedSlot != -1)
     {
-        ITEM_DEFINITION *equippedItem = gmItemGetDefinitionStub(unit->inventory[replacedSlot]);
+        ITEM_DEFINITION *equippedItem =
+            gmItemGetDefinitionStub(unit->inventory[replacedSlot]);
 
         if (equippedItem->flags & ITEM_CANNOT_UNEQUIP)
             return FALSE;
@@ -791,8 +864,8 @@ Bool mnShopConfirmEquip(Sint32 unitId, Sint32 slot)
     return TRUE;
 }
 
-// Offers to sell the item the new one replaced, unless there is none or it is a Psynergy item or
-// indispensable. Returns TRUE when it offered.
+// Offers to sell the item the new one replaced, unless there is none or it is a
+// Psynergy item or indispensable. Returns TRUE when it offered.
 Bool mnShopSellOld(Sint32 unitId, Sint32 slot)
 {
     UNIT  *unit;
@@ -816,8 +889,9 @@ Bool mnShopSellOld(Sint32 unitId, Sint32 slot)
     return TRUE;
 }
 
-// Returns what the shops pay for an inventory entry: nothing for an indispensable item, half the
-// price for a broken one, three quarters otherwise.
+// Returns what the shops pay for an inventory entry: nothing for an
+// indispensable item, half the price for a broken one, three quarters
+// otherwise.
 Sint32 mnShopSalePrice(Sint32 inventoryEntry)
 {
     Sint32 salePrice;

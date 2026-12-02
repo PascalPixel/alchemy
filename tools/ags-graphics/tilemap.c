@@ -1,8 +1,8 @@
 // tilemap.c
 //
-// Recover a tile run from an editable drawing and its tilemap. Repeated map entries must agree
-// after undoing flips. Animated drawings append otherwise hidden tiles below the visible map,
-// keeping every tile editable.
+// Recover a tile run from an editable drawing and its tilemap. Repeated map
+// entries must agree after undoing flips. Animated drawings append otherwise
+// hidden tiles below the visible map, keeping every tile editable.
 #include "resource.h"
 
 // Shared map entries must draw identical pixels after undoing their flips.
@@ -20,7 +20,8 @@ static void copyTile(Image       *run,
         {
             size_t  sourceX = left + (horizontalFlip ? 7 - x : x);
             size_t  sourceY = top + (verticalFlip ? 7 - y : y);
-            uint8_t pixel   = drawing->pixels.data[sourceY * drawing->width + sourceX];
+            uint8_t pixel =
+                drawing->pixels.data[sourceY * drawing->width + sourceX];
 
             if (tile == SIZE_MAX)
             {
@@ -35,9 +36,12 @@ static void copyTile(Image       *run,
         }
 }
 
-// Find the visible bounds of the requested tile range, then recover each picture into a complete
-// horizontal run, including any hidden tiles.
-Buffer mappedPart(const char *input, const char *path, const char *form, const Strings *fields)
+// Find the visible bounds of the requested tile range, then recover each
+// picture into a complete horizontal run, including any hidden tiles.
+Buffer mappedPart(const char    *input,
+                  const char    *path,
+                  const char    *form,
+                  const Strings *fields)
 {
     if (fields->len != 5 && fields->len != 6)
         fail("mapped part needs MAP FIRST COUNT [pictures]");
@@ -46,10 +50,12 @@ Buffer mappedPart(const char *input, const char *path, const char *form, const S
     bool pictures = fields->len == 6;
     if (pictures && strcmp(fields->items[5], "pictures"))
         fail("invalid mapped part option");
-    size_t first = number(fields->items[3], 10, 1023), count = number(fields->items[4], 10, 1024);
+    size_t first = number(fields->items[3], 10, 1023),
+           count = number(fields->items[4], 10, 1024);
     if (!count)
         fail("empty tile range");
-    char *name = formatString("%s.tsv", fields->items[2]), *mapPath = sibling(input, name);
+    char *name    = formatString("%s.tsv", fields->items[2]),
+         *mapPath = sibling(input, name);
     free(name);
     size_t wide = 0;
     Buffer map  = tilemap(mapPath, &wide);
@@ -99,7 +105,8 @@ Buffer mappedPart(const char *input, const char *path, const char *form, const S
             bool   hf = false, vf = false;
             if (cell < w * h)
             {
-                unsigned entry = read16(map.data + 2 * ((top + cell / w) * wide + left + cell % w));
+                unsigned entry = read16(
+                    map.data + 2 * ((top + cell / w) * wide + left + cell % w));
                 if ((entry & 1023) >= first && (entry & 1023) - first < count)
                     tile = (entry & 1023) - first;
                 hf = entry & 1024;
@@ -114,7 +121,14 @@ Buffer mappedPart(const char *input, const char *path, const char *form, const S
             }
             size_t sourceX = cell % w * 8;
             size_t sourceY = (picture * rows + cell / w) * 8;
-            copyTile(&run, &image, sourceX, sourceY, tile, hf, vf, tile != SIZE_MAX && seen[tile]);
+            copyTile(&run,
+                     &image,
+                     sourceX,
+                     sourceY,
+                     tile,
+                     hf,
+                     vf,
+                     tile != SIZE_MAX && seen[tile]);
             if (tile != SIZE_MAX)
                 seen[tile] = true;
         }

@@ -1,6 +1,7 @@
-// Crossbone Isle, the island of puzzles off the coast that the party can reach from the World Map,
-// and the cave beneath it that winds down nine floors to Deadbeard's Pirate Ship. Its area names
-// are Crossbone Isle, Crossbone Isle Cave and the Pirate Ship. No one here speaks.
+// Crossbone Isle, the island of puzzles off the coast that the party can reach
+// from the World Map, and the cave beneath it that winds down nine floors to
+// Deadbeard's Pirate Ship. Its area names are Crossbone Isle, Crossbone Isle
+// Cave and the Pirate Ship. No one here speaks.
 //
 // In the order the party meets them:
 //
@@ -29,11 +30,12 @@
 //   the way across. The first time the party walks into the east door
 //   (scCrossboneIsleOpenEastDoor), the monsters behind it attack, a group
 // of ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS on the first four floors and of
-// ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS on the next five. Back from the battle the door opens
-// and the party walks in, and from then on it simply opens. On the west ledge, at the edge of the
-// gap, stands a stone pillar: pushed east, it drops into the gap and makes a step across it for
-// good, so the way back east no longer needs the side room. On the first floor the chest in front
-// of the west door is a Mimic.
+// ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS on the next five. Back from the
+// battle the door opens and the party walks in, and from then on it simply
+// opens. On the west ledge, at the edge of the gap, stands a stone pillar:
+// pushed east, it drops into the gap and makes a step across it for good, so
+// the way back east no longer needs the side room. On the first floor the chest
+// in front of the west door is a Mimic.
 //
 //       scene_exits.h names each floor's doors floor by floor
 //       (CROSSBONE_ISLE_FIRST_FLOOR_FROM_CROSSBONE_ISLE_CAVE_ENTRANCE and
@@ -45,9 +47,10 @@
 //   floor's side room: two pools of green water with twelve logs floating
 // on them. Walking onto a log and on along it rolls the log across the pool
 //       with Isaac on top, until the far shore or another log stops it, and he
-// hops from log to log or ashore over a metatile of water. The logs lead to four chests: 999 coins
-// on the island in the east pool, a Sleep Bomb in the alcove north of the east pool, a Water of
-// Life on the ledge between the pools, and the Muramasa in the alcove north of the west pool.
+// hops from log to log or ashore over a metatile of water. The logs lead to
+// four chests: 999 coins on the island in the east pool, a Sleep Bomb in the
+// alcove north of the east pool, a Water of Life on the ledge between the
+// pools, and the Muramasa in the alcove north of the west pool.
 //
 // - Crossbone Isle Cave (SceneIdCrossboneIslePier), the ledge past the ninth
 //   floor where a wooden pier leads out to the Pirate Ship.
@@ -58,10 +61,10 @@
 //   (scCrossboneIsleFightDeadbeard). Once he is beaten, a chest with the
 // Demon Mail stands on the foredeck behind where the battle began.
 //
-// scInit restores each scene as its flags say: the ivy and the vines on the island, each floor's
-// pillar in its gap, the Mimics until they are beaten and the chest Deadbeard leaves. The floating
-// logs start in their places on every visit, their metatiles laid under them
-// (scCrossboneIslePlaceLogs).
+// scInit restores each scene as its flags say: the ivy and the vines on the
+// island, each floor's pillar in its gap, the Mimics until they are beaten and
+// the chest Deadbeard leaves. The floating logs start in their places on every
+// visit, their metatiles laid under them (scCrossboneIslePlaceLogs).
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -91,96 +94,118 @@ extern CUE            CrossboneIsleFloatingLogsCues[];
 extern CUE            CrossboneIslePierCues[];
 extern CUE            CrossboneIslePirateShipCues[];
 
-// Crossbone Isle's placed actors, numbered in the order of CrossboneIsleIsleActorPlacements.
+// Crossbone Isle's placed actors, numbered in the order of
+// CrossboneIsleIsleActorPlacements.
 typedef enum CROSSBONE_ISLE_ACTOR_ID
 {
-    // The Nut up in the tree by the waterfall, until Catch takes it
-    // (FLAG_CROSSBONE_ISLE_NUT_CAUGHT).
-    ACTOR_ISLE_NUT = ACTOR_FIRST_PLACED,
-    // The two logs lying on the grass below the cliffs, which Isaac pushes by walking into them
-    // (scPushedActorPushIfClear): the west one at the foot of the cliff the vines climb, the east
-    // one in front of the chest with the Mint.
-    ACTOR_FIRST_ISLE_LOG,
-    // The four sprouts Growth grows into vines, one flag each from
-    // FLAG_CROSSBONE_ISLE_FIRST_PLANT_GROWN. The second, third and fourth stand one above the other
-    // on the west cliff: at its foot, on its first ledge and on the ledge above. The first is
-    // placed at the map's origin, off stage (scCrossboneIsleUnusedGrowFirstPlant).
-    ACTOR_FIRST_PLANT = ACTOR_FIRST_ISLE_LOG + 2,
+    ACTOR_ISLE_NUT = ACTOR_FIRST_PLACED, // The Nut up in the tree by the
+                                         // waterfall, until Catch takes it
+                                         // (FLAG_CROSSBONE_ISLE_NUT_CAUGHT).
+    ACTOR_FIRST_ISLE_LOG,                // The two logs lying on the grass
+                                         // below the cliffs, which Isaac pushes
+                                         // by walking into them
+                                         // (scPushedActorPushIfClear): the west
+                                         // one at the foot of the cliff the
+                                         // vines climb, the east one in front
+                                         // of the chest with the Mint.
+    ACTOR_FIRST_PLANT = ACTOR_FIRST_ISLE_LOG + 2, // The four sprouts Growth
+                                                  // grows into vines, one flag
+                                                  // each from
+    // FLAG_CROSSBONE_ISLE_FIRST_PLANT_GROWN.
+    // The second, third and
+    // fourth stand one above the
+    // other on the west cliff: at
+    // its foot, on its first
+    // ledge and on the ledge
+    // above. The first is placed
+    // at the map's origin, off
+    // stage
+    // (scCrossboneIsleUnusedGrowFirstPlant).
     // The clumps of ivy Whirlwind blows away, one flag each from
-    // FLAG_CROSSBONE_ISLE_FIRST_IVY_BLOWN_AWAY: the first over the cave's mouth at the foot of the
-    // cliff, the third on the top ledge beside the highest vine. The second is placed at the map's
-    // origin, off stage (scCrossboneIsleUnusedBlowAwaySecondIvy), and the fourth, which its cue and
-    // scCrossboneIsleRestoreIvy name, is not placed at all.
+    // FLAG_CROSSBONE_ISLE_FIRST_IVY_BLOWN_AWAY: the first over the cave's mouth
+    // at the foot of the cliff, the third on the top ledge beside the highest
+    // vine. The second is placed at the map's origin, off stage
+    // (scCrossboneIsleUnusedBlowAwaySecondIvy), and the fourth, which its cue
+    // and scCrossboneIsleRestoreIvy name, is not placed at all.
     ACTOR_FIRST_IVY   = ACTOR_FIRST_PLANT + 4
 } CROSSBONE_ISLE_ACTOR_ID;
 
-// Growth has grown Crossbone Isle's first sprout, until the party leaves the island. Four scene
-// temp flags run from this one, one a sprout.
+// Growth has grown Crossbone Isle's first sprout, until the party leaves the
+// island. Four scene temp flags run from this one, one a sprout.
 enum
 {
     FLAG_CROSSBONE_ISLE_FIRST_PLANT_GROWN = FLAG_SCENE_TEMP(0x40)
 };
 
-// Crossbone Isle's metatiles beside its two logs, where walking into a log pushes it
-// (scPushedActorPushIfClear).
+// Crossbone Isle's metatiles beside its two logs, where walking into a log
+// pushes it (scPushedActorPushIfClear).
 enum
 {
-    // Beside the east log, in front of the chest with the Mint: metatiles (23, 22), (20, 26), (21,
-    // 26) and (23, 26).
-    METATILE_BEHAVIOR_CROSSBONE_ISLE_BESIDE_EAST_LOG = 10,
-    // Beside the west log at the foot of the cliff: metatiles (8, 23) to (10, 23), (7, 26), (8, 26)
-    // and (10, 26).
+    METATILE_BEHAVIOR_CROSSBONE_ISLE_BESIDE_EAST_LOG =
+        10, // Beside the east log,
+            // in front of the
+            // chest with the Mint:
+            // metatiles (23, 22),
+            // (20, 26), (21, 26)
+            // and (23, 26).
+    // Beside the west log at the foot of the cliff: metatiles (8, 23) to (10,
+    // 23), (7, 26), (8, 26) and (10, 26).
     METATILE_BEHAVIOR_CROSSBONE_ISLE_BESIDE_WEST_LOG = 20
 };
 
-// The twelve floating logs of the ninth floor's side room (SceneIdCrossboneIsleFloatingLogs),
-// lettered A to L in the order of CrossboneIsleFloatingLogsActorPlacements. Each is given by the
-// place it starts in on every visit, with its middle metatile.
+// The twelve floating logs of the ninth floor's side room
+// (SceneIdCrossboneIsleFloatingLogs), lettered A to L in the order of
+// CrossboneIsleFloatingLogsActorPlacements. Each is given by the place it
+// starts in on every visit, with its middle metatile.
 //
-// A log lying west-east rolls north and south, and one lying north-south rolls east and west. Where
-// the ways of two logs cross, one rolled into the other's way stops it, so the order the logs are
-// rolled in decides where each can go.
+// A log lying west-east rolls north and south, and one lying north-south rolls
+// east and west. Where the ways of two logs cross, one rolled into the other's
+// way stops it, so the order the logs are rolled in decides where each can go.
 typedef enum CROSSBONE_ISLE_FLOATING_LOGS_ACTOR_ID
 {
-    // The east pool's south-west log, lying west-east at (25, 19). It rolls north up the pool's
-    // west side, below the alcove with the Sleep Bomb.
-    ACTOR_LOG_A = ACTOR_FIRST_PLACED,
-    // The east one of the west pool's three south logs, lying west-east at (10, 19).
-    ACTOR_LOG_B,
-    // The east pool's log south-east of the island, lying west-east at (32, 18). It rolls north up
-    // the middle of the pool's east half.
-    ACTOR_LOG_C,
-    // The east pool's south-east log, lying north-south along the east shore at (36, 17). It rolls
-    // west to the island.
-    ACTOR_LOG_D,
-    // The east pool's middle log, lying north-south east of the island at (34, 12). It rolls west
-    // to the pool's west side.
-    ACTOR_LOG_E,
-    // The east pool's north-east log, lying north-south at (36, 8). It rolls west along the pool's
-    // north edge.
-    ACTOR_LOG_F,
-    // The middle one of the west pool's three side logs, lying north-south along its east shore at
-    // (13, 13).
-    ACTOR_LOG_G,
-    // The east pool's north-west log, lying north-south at (24, 8). It rolls east along the pool's
-    // north edge.
-    ACTOR_LOG_H,
-    // The north one of the west pool's three side logs, lying north-south along its east shore at
-    // (13, 10).
-    ACTOR_LOG_I,
-    // The west one of the west pool's three south logs, lying west-east at (4, 19), in the bay at
-    // the pool's south-west.
-    ACTOR_LOG_J,
-    // The middle one of the west pool's three south logs, lying west-east at (7, 19).
-    ACTOR_LOG_K,
-    // The south one of the west pool's three side logs, lying north-south along its east shore at
-    // (13, 16).
-    ACTOR_LOG_L
+    ACTOR_LOG_A = ACTOR_FIRST_PLACED, // The east pool's south-west log, lying
+                                      // west-east at (25, 19). It rolls north
+                                      // up the pool's west side, below the
+                                      // alcove with the Sleep Bomb.
+    ACTOR_LOG_B,                      // The east one of the west pool's three
+                                      // south logs, lying west-east at (10,
+                                      // 19).
+    ACTOR_LOG_C,                      // The east pool's log south-east of the
+                                      // island, lying west-east at (32, 18). It
+                                      // rolls north up the middle of the pool's
+                                      // east half.
+    ACTOR_LOG_D,                      // The east pool's south-east log, lying
+                                      // north-south along the east shore at
+                                      // (36, 17). It rolls west to the island.
+    ACTOR_LOG_E,                      // The east pool's middle log, lying
+                                      // north-south east of the island at (34,
+                                      // 12). It rolls west to the pool's west
+                                      // side.
+    ACTOR_LOG_F,                      // The east pool's north-east log, lying
+                                      // north-south at (36, 8). It rolls west
+                                      // along the pool's north edge.
+    ACTOR_LOG_G,                      // The middle one of the west pool's three
+                                      // side logs, lying north-south along its
+                                      // east shore at (13, 13).
+    ACTOR_LOG_H,                      // The east pool's north-west log, lying
+                                      // north-south at (24, 8). It rolls east
+                                      // along the pool's north edge.
+    ACTOR_LOG_I,                      // The north one of the west pool's three
+                                      // side logs, lying north-south along its
+                                      // east shore at (13, 10).
+    ACTOR_LOG_J,                      // The west one of the west pool's three
+                                      // south logs, lying west-east at (4, 19),
+                                      // in the bay at the pool's south-west.
+    ACTOR_LOG_K,                      // The middle one of the west pool's three
+                                      // south logs, lying west-east at (7, 19).
+    ACTOR_LOG_L                       // The south one of the west pool's three
+                                      // side logs, lying north-south along its
+                                      // east shore at (13, 16).
 } CROSSBONE_ISLE_FLOATING_LOGS_ACTOR_ID;
 
-// The line each floating log rides along that another can lie across: the column of a west-east
-// log's middle metatile, which rides north and south, and the row of a north-south log's, which
-// rides east and west.
+// The line each floating log rides along that another can lie across: the
+// column of a west-east log's middle metatile, which rides north and south, and
+// the row of a north-south log's, which rides east and west.
 enum
 {
     LOG_B_COLUMN = 10,
@@ -191,14 +216,16 @@ enum
     LOG_I_ROW    = 10
 };
 
-// True when a log whose middle metatile is at `position` lies across `line`, in the way of the
-// three-metatile log riding along it.
-#define LIES_ACROSS(position, line) ((position) >= (line) - 1 && (position) <= (line) + 1)
+// True when a log whose middle metatile is at `position` lies across `line`, in
+// the way of the three-metatile log riding along it.
+#define LIES_ACROSS(position, line)                                            \
+    ((position) >= (line) - 1 && (position) <= (line) + 1)
 
-// The metatile behaviour under each floating log: stepping on it sets the log bobbing, walking on
-// along it rolls it, and walking off its side hops Isaac over a metatile of water
-// (CrossboneIsleFloatingLogsCues). The metatiles are stored in rows 30 to 32 of the room's map.txt
-// and laid under the logs on every visit (scCrossboneIslePlaceLogs).
+// The metatile behaviour under each floating log: stepping on it sets the log
+// bobbing, walking on along it rolls it, and walking off its side hops Isaac
+// over a metatile of water (CrossboneIsleFloatingLogsCues). The metatiles are
+// stored in rows 30 to 32 of the room's map.txt and laid under the logs on
+// every visit (scCrossboneIslePlaceLogs).
 enum
 {
     METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_A = 21,
@@ -215,24 +242,35 @@ enum
     METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_I = 36
 };
 
-// The floating-logs room's shore metatiles where walking off the edge hops Isaac over a metatile of
-// water onto a log beyond (CrossboneIsleFloatingLogsCues).
+// The floating-logs room's shore metatiles where walking off the edge hops
+// Isaac over a metatile of water onto a log beyond
+// (CrossboneIsleFloatingLogsCues).
 enum
 {
-    // The east shores of both pools: metatiles (14, 8) to (14, 19) beside the west pool's side
-    // logs, and (37, 7) to (37, 18) beside the east pool's.
-    METATILE_BEHAVIOR_CROSSBONE_ISLE_SHORE_HOP_WEST  = 40,
-    // The west pool's west shore: the ledge at (5, 9) to (5, 14) and the bay's shore at (2, 15) to
-    // (2, 19).
-    METATILE_BEHAVIOR_CROSSBONE_ISLE_SHORE_HOP_EAST  = 41,
-    // The west pool's north shore, (6, 8) to (8, 8).
-    METATILE_BEHAVIOR_CROSSBONE_ISLE_SHORE_HOP_SOUTH = 42,
+    METATILE_BEHAVIOR_CROSSBONE_ISLE_SHORE_HOP_WEST =
+        40, // The east shores of
+            // both pools:
+            // metatiles (14, 8) to
+            // (14, 19) beside the
+            // west pool's side
+            // logs, and (37, 7) to
+            // (37, 18) beside the
+            // east pool's.
+    METATILE_BEHAVIOR_CROSSBONE_ISLE_SHORE_HOP_EAST  = 41, // The west pool's
+                                                           // west shore: the
+                                                           // ledge at (5, 9) to
+                                                           // (5, 14) and the
+                                                           // bay's shore at (2,
+                                                           // 15) to (2, 19).
+    METATILE_BEHAVIOR_CROSSBONE_ISLE_SHORE_HOP_SOUTH = 42, // The west pool's
+                                                           // north shore, (6,
+                                                           // 8) to (8, 8).
     // The west pool's south shore, (3, 20) to (13, 20).
     METATILE_BEHAVIOR_CROSSBONE_ISLE_SHORE_HOP_NORTH = 43
 };
 
-// The metatile on a floor's west ledge just west of the stone pillar, (38, 10), from which walking
-// east pushes it (scCrossboneIslePushPillar).
+// The metatile on a floor's west ledge just west of the stone pillar, (38, 10),
+// from which walking east pushes it (scCrossboneIslePushPillar).
 enum
 {
     METATILE_BEHAVIOR_CROSSBONE_ISLE_WEST_OF_PILLAR = 20
@@ -241,8 +279,8 @@ enum
 // The nine floors' one placed actor (CrossboneIsleFloorActorPlacements).
 typedef enum CROSSBONE_ISLE_FLOOR_ACTOR_ID
 {
-    // The stone pillar on the west ledge, at the edge of the gap between the ledges, that drops
-    // into the gap when pushed east.
+    // The stone pillar on the west ledge, at the edge of the gap between the
+    // ledges, that drops into the gap when pushed east.
     ACTOR_PILLAR = ACTOR_FIRST_PLACED
 } CROSSBONE_ISLE_FLOOR_ACTOR_ID;
 
@@ -250,16 +288,16 @@ typedef enum CROSSBONE_ISLE_FLOOR_ACTOR_ID
 //
 // Every floor numbers them alike. scene_exits.h names each floor's own
 // (CROSSBONE_ISLE_FIRST_FLOOR_FROM_CROSSBONE_ISLE_CAVE_ENTRANCE to
-// CROSSBONE_ISLE_FIRST_FLOOR_FROM_CROSSBONE_ISLE_STEPPING_STONES_WEST in the first).
+// CROSSBONE_ISLE_FIRST_FLOOR_FROM_CROSSBONE_ISLE_STEPPING_STONES_WEST in the
+// first).
 enum
 {
-    // At the east end, from the room before (the cave's mouth, CrossboneIsleCaveEntrance, for the
-    // first).
-    FLOOR_FROM_PREVIOUS_ROOM  = 1,
-    // At the west end, from the room after (CrossboneIslePier for the last).
-    FLOOR_FROM_NEXT_ROOM      = 2,
-    // Out of the side room by the east door.
-    FLOOR_FROM_SIDE_ROOM_EAST = 3,
+    FLOOR_FROM_PREVIOUS_ROOM  = 1, // At the east end, from the room before (the
+                                   // cave's mouth, CrossboneIsleCaveEntrance,
+                                   // for the first).
+    FLOOR_FROM_NEXT_ROOM      = 2, // At the west end, from the room after
+                                   // (CrossboneIslePier for the last).
+    FLOOR_FROM_SIDE_ROOM_EAST = 3, // Out of the side room by the east door.
     // Out of the side room by the west door.
     FLOOR_FROM_SIDE_ROOM_WEST = 4
 };
@@ -269,16 +307,16 @@ enum
 {
     FLOOR_TO_PREVIOUS_ROOM  = 1,
     FLOOR_TO_NEXT_ROOM      = 2,
-    // the east door (scCrossboneIsleOpenEastDoor)
-    FLOOR_TO_SIDE_ROOM_EAST = 3,
+    FLOOR_TO_SIDE_ROOM_EAST = 3, // the east door (scCrossboneIsleOpenEastDoor)
     // the west door (scCrossboneIsleOpenWestDoor)
     FLOOR_TO_SIDE_ROOM_WEST = 4
 };
 
 // The entrance a battle returns the party to.
 //
-// On a floor that is after the monsters behind its east door (scCrossboneIsleOpenEastDoor). On the
-// Pirate Ship it is after Deadbeard (scCrossboneIsleFightDeadbeard).
+// On a floor that is after the monsters behind its east door
+// (scCrossboneIsleOpenEastDoor). On the Pirate Ship it is after Deadbeard
+// (scCrossboneIsleFightDeadbeard).
 enum
 {
     ENTRANCE_AFTER_BATTLE = 5
@@ -287,32 +325,42 @@ enum
 // The Pirate Ship's step metatiles.
 enum
 {
-    // The top of the west stairs up to the raised foredeck, metatile (11, 34), where the battle
-    // with Deadbeard starts (scCrossboneIsleFightDeadbeard).
-    METATILE_BEHAVIOR_PIRATE_SHIP_TOP_OF_WEST_STAIRS = 10,
-    // Metatile (15, 40), beside the Mimic's chest at the foot of the ladder, from which walking
-    // south hops Isaac across the hole in the deck (scCrossboneIsleHopSouth). scInit lays it from
-    // the stored metatile at (0, 2) only while the Mimic is unbeaten.
-    METATILE_BEHAVIOR_PIRATE_SHIP_BESIDE_MIMIC       = 20
+    METATILE_BEHAVIOR_PIRATE_SHIP_TOP_OF_WEST_STAIRS =
+        10, // The top of the west stairs up to the raised foredeck, metatile
+            // (11, 34), where the battle with Deadbeard starts
+            // (scCrossboneIsleFightDeadbeard).
+    // Metatile (15, 40), beside the Mimic's chest at the foot of the ladder,
+    // from which walking south hops Isaac across the hole in the deck
+    // (scCrossboneIsleHopSouth). scInit lays it from the stored metatile at (0,
+    // 2) only while the Mimic is unbeaten.
+    METATILE_BEHAVIOR_PIRATE_SHIP_BESIDE_MIMIC = 20
 };
 
-// The treasure spots of the chests that come and go, which their examine cues answer to.
+// The treasure spots of the chests that come and go, which their examine cues
+// answer to.
 enum
 {
-    // The first floor's chest, a Mimic until it is beaten.
-    TREASURE_SPOT_CROSSBONE_ISLE_FIRST_FLOOR_MIMIC = TREASURE_SPOT_FIRST_ID,
-    // The Pirate Ship's chest with the Demon Mail, there once Deadbeard is beaten.
-    TREASURE_SPOT_PIRATE_SHIP_DEMON_MAIL           = TREASURE_SPOT_FIRST_ID,
+    TREASURE_SPOT_CROSSBONE_ISLE_FIRST_FLOOR_MIMIC =
+        TREASURE_SPOT_FIRST_ID, // The first floor's
+                                // chest, a Mimic until
+                                // it is beaten.
+    TREASURE_SPOT_PIRATE_SHIP_DEMON_MAIL =
+        TREASURE_SPOT_FIRST_ID, // The Pirate Ship's
+                                // chest with the Demon
+                                // Mail, there once
+                                // Deadbeard is beaten.
     // The Pirate Ship's other chest, a Mimic until it is beaten.
-    TREASURE_SPOT_PIRATE_SHIP_MIMIC                = TREASURE_SPOT_FIRST_ID + 1
+    TREASURE_SPOT_PIRATE_SHIP_MIMIC = TREASURE_SPOT_FIRST_ID + 1
 };
 
-// The treasure spots of the island and the floating-logs room that stay, named for what each holds.
+// The treasure spots of the island and the floating-logs room that stay, named
+// for what each holds.
 enum
 {
     TREASURE_SPOT_CROSSBONE_ISLE_COIN = TREASURE_SPOT_FIRST_ID,
     TREASURE_SPOT_CROSSBONE_ISLE_MINT,
-    TREASURE_SPOT_CROSSBONE_ISLE_FLOATING_LOGS_999_COINS = TREASURE_SPOT_FIRST_ID,
+    TREASURE_SPOT_CROSSBONE_ISLE_FLOATING_LOGS_999_COINS =
+        TREASURE_SPOT_FIRST_ID,
     TREASURE_SPOT_CROSSBONE_ISLE_FLOATING_LOGS_WATER_OF_LIFE,
     TREASURE_SPOT_CROSSBONE_ISLE_FLOATING_LOGS_MURAMASA,
     TREASURE_SPOT_CROSSBONE_ISLE_FLOATING_LOGS_SLEEP_BOMB
@@ -383,7 +431,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     {
         return CrossboneIsleFloatingLogsActorPlacements;
     }
-    if (sceneId <= SCENE_CROSSBONE_ISLE_NINTH_FLOOR && sceneId >= SCENE_CROSSBONE_ISLE_FIRST_FLOOR)
+    if (sceneId <= SCENE_CROSSBONE_ISLE_NINTH_FLOOR
+        && sceneId >= SCENE_CROSSBONE_ISLE_FIRST_FLOOR)
     {
         return CrossboneIsleFloorActorPlacements;
     }
@@ -426,19 +475,22 @@ static void scCrossboneIsleSpawnPillarMovedBurst(Sint32 actorId)
     }
 }
 
-// Climbing the west stairs onto the Pirate Ship's raised foredeck, to metatile (11, 34), sets off
-// the battle with Deadbeard.
+// Climbing the west stairs onto the Pirate Ship's raised foredeck, to metatile
+// (11, 34), sets off the battle with Deadbeard.
 //
-// He is the sixth group of ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, and the battle brings the
-// party back to ENTRANCE_AFTER_BATTLE on the foredeck, where scInit sets
-// FLAG_CROSSBONE_ISLE_DEADBEARD_DEFEATED and puts the chest with the Demon Mail before them. The
-// cue row stops answering once that flag is set.
+// He is the sixth group of ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, and the
+// battle brings the party back to ENTRANCE_AFTER_BATTLE on the foredeck, where
+// scInit sets FLAG_CROSSBONE_ISLE_DEADBEARD_DEFEATED and puts the chest with
+// the Demon Mail before them. The cue row stops answering once that flag is
+// set.
 static void scCrossboneIsleFightDeadbeard(void)
 {
     fdScriptStart();
-    fdScriptSetAfterBattleDestination(MainRoutineStateWork.next, ENTRANCE_AFTER_BATTLE);
+    fdScriptSetAfterBattleDestination(MainRoutineStateWork.next,
+                                      ENTRANCE_AFTER_BATTLE);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, 5);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS,
+                                      5);
     fdScriptEnd();
 }
 
@@ -469,11 +521,11 @@ const CUE *scGetCues(void)
     return CrossboneIsleFloorCues;
 }
 
-// Catch on the Nut up in the tree by the waterfall on Crossbone Isle: the hand of Catch pulls it
-// down to Isaac and "Isaac got a Nut."
+// Catch on the Nut up in the tree by the waterfall on Crossbone Isle: the hand
+// of Catch pulls it down to Isaac and "Isaac got a Nut."
 //
-// scCatchNut gives the Nut and sets FLAG_CROSSBONE_ISLE_NUT_CAUGHT, which keeps it from being
-// placed again.
+// scCatchNut gives the Nut and sets FLAG_CROSSBONE_ISLE_NUT_CAUGHT, which keeps
+// it from being placed again.
 static void scCrossboneIsleCatchNut(void)
 {
     scCatchNut(ACTOR_ISLE_NUT, FLAG_CROSSBONE_ISLE_NUT_CAUGHT);
@@ -502,7 +554,8 @@ Sint32 scInit(void)
         {
             fdMapGridCopyMetatileAttributes(0, 3, 1, 1, 13, 40);
             fdMapGridCopyMetatileAttributes(0, 2, 1, 1, 15, 40);
-            fdTreasureSpotSetPos(TREASURE_SPOT_PIRATE_SHIP_MIMIC, toFIXED(216), toFIXED(648));
+            fdTreasureSpotSetPos(
+                TREASURE_SPOT_PIRATE_SHIP_MIMIC, toFIXED(216), toFIXED(648));
         }
         if (MainRoutineStateWork.next == sceneId)
         {
@@ -515,7 +568,9 @@ Sint32 scInit(void)
             }
             gmFlagSet(FLAG_CROSSBONE_ISLE_DEADBEARD_DEFEATED);
             fdMapGridCopyMetatileAttributes(0, 1, 1, 1, 13, 30);
-            fdTreasureSpotSetPos(TREASURE_SPOT_PIRATE_SHIP_DEMON_MAIL, toFIXED(216), toFIXED(488));
+            fdTreasureSpotSetPos(TREASURE_SPOT_PIRATE_SHIP_DEMON_MAIL,
+                                 toFIXED(216),
+                                 toFIXED(488));
             return 0;
         }
     }
@@ -585,8 +640,9 @@ Sint32 scInit(void)
         if (gmFlagGet(FLAG_CROSSBONE_ISLE_FIRST_FLOOR_MIMIC_BEATEN) == 0)
         {
             fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 37, 10);
-            fdTreasureSpotSetPos(
-                TREASURE_SPOT_CROSSBONE_ISLE_FIRST_FLOOR_MIMIC, toFIXED(600), toFIXED(168));
+            fdTreasureSpotSetPos(TREASURE_SPOT_CROSSBONE_ISLE_FIRST_FLOOR_MIMIC,
+                                 toFIXED(600),
+                                 toFIXED(168));
         }
     }
     current = MainRoutineStateWork.next;
@@ -604,17 +660,18 @@ Sint32 scInit(void)
     return 0;
 }
 
-// On a floor of Crossbone Isle Cave whose pillar has already been pushed into the gap between the
-// ledges, it stands there again, its top a step across (metatile (40, 10)).
+// On a floor of Crossbone Isle Cave whose pillar has already been pushed into
+// the gap between the ledges, it stands there again, its top a step across
+// (metatile (40, 10)).
 static void scCrossboneIsleRestorePillar(void)
 {
     ACTOR *actor;
     Sint32 cleared;
 
     actor   = fdActorGet(ACTOR_PILLAR);
-    cleared = gmFlagGet(
-        (MainRoutineStateWork.next
-         + (FLAG_CROSSBONE_ISLE_FIRST_PASSAGE_OPENED - SCENE_CROSSBONE_ISLE_FIRST_FLOOR)));
+    cleared = gmFlagGet((MainRoutineStateWork.next
+                         + (FLAG_CROSSBONE_ISLE_FIRST_PASSAGE_OPENED
+                            - SCENE_CROSSBONE_ISLE_FIRST_FLOOR)));
     if (cleared != 0)
     {
         fdActorSetPos(ACTOR_PILLAR, 650, 168);
@@ -631,14 +688,15 @@ static void scCrossboneIsleRestorePillar(void)
     }
 }
 
-// Move on the stone pillar on a floor's west ledge, and every push of it: once it reaches the gap
-// between the ledges (metatile (40, 10)), it drops into the gap in a ring of dust, and its top
-// stays there as a step Isaac hops across.
+// Move on the stone pillar on a floor's west ledge, and every push of it: once
+// it reaches the gap between the ledges (metatile (40, 10)), it drops into the
+// gap in a ring of dust, and its top stays there as a step Isaac hops across.
 //
-// Anywhere else nothing more happens. The pillar's metatile takes the jump-across metatile at (42,
+// Anywhere else nothing more happens. The pillar's metatile takes the
+// jump-across metatile at (42,
 // 10) (METATILE_BEHAVIOR_JUMP_FORWARD), and one flag per floor from
-// FLAG_CROSSBONE_ISLE_FIRST_PASSAGE_OPENED keeps it there. In every edition but the Japanese, a
-// pillar already in the gap does not drop again.
+// FLAG_CROSSBONE_ISLE_FIRST_PASSAGE_OPENED keeps it there. In every edition but
+// the Japanese, a pillar already in the gap does not drop again.
 static void scCrossboneIsleMovePillar(void)
 {
     ACTOR *pillar;
@@ -653,7 +711,8 @@ static void scCrossboneIsleMovePillar(void)
 
 #if CROSSBONE_ISLE_PILLAR_DROPS_ONCE
     if (gmFlagGet(MainRoutineStateWork.next
-                  + (FLAG_CROSSBONE_ISLE_FIRST_PASSAGE_OPENED - SCENE_CROSSBONE_ISLE_FIRST_FLOOR))
+                  + (FLAG_CROSSBONE_ISLE_FIRST_PASSAGE_OPENED
+                     - SCENE_CROSSBONE_ISLE_FIRST_FLOOR))
         != 0)
     {
         return;
@@ -676,11 +735,12 @@ static void scCrossboneIsleMovePillar(void)
     fdMapGridCopyMetatileAttributes(42, 10, 1, 1, column, 10);
 
     gmFlagSet(MainRoutineStateWork.next
-              + (FLAG_CROSSBONE_ISLE_FIRST_PASSAGE_OPENED - SCENE_CROSSBONE_ISLE_FIRST_FLOOR));
+              + (FLAG_CROSSBONE_ISLE_FIRST_PASSAGE_OPENED
+                 - SCENE_CROSSBONE_ISLE_FIRST_FLOOR));
 }
 
-// Walking east into the stone pillar on a floor's west ledge, from metatile (38, 10), pushes it one
-// metatile east, over the edge of the gap.
+// Walking east into the stone pillar on a floor's west ledge, from metatile
+// (38, 10), pushes it one metatile east, over the edge of the gap.
 //
 // scCrossboneIsleMovePillar then drops it into the gap.
 static void scCrossboneIslePushPillar(void)
@@ -691,8 +751,8 @@ static void scCrossboneIslePushPillar(void)
     scCrossboneIsleMovePillar();
 }
 
-// Walking north into the door on a floor's west ledge (metatile (37, 9)) opens it with a rumble,
-// and the party goes through into the floor's side room.
+// Walking north into the door on a floor's west ledge (metatile (37, 9)) opens
+// it with a rumble, and the party goes through into the floor's side room.
 static void scCrossboneIsleOpenWestDoor(void)
 {
     fdMapGridPlayMapEdit(CrossboneIsleDoorOpens, 37, 7);
@@ -700,12 +760,12 @@ static void scCrossboneIsleOpenWestDoor(void)
     syImportScriptSetExitRequest(FLOOR_TO_SIDE_ROOM_WEST);
 }
 
-// Walking north into the door on a floor's east ledge (metatile (44, 9)): the first time, the
-// monsters behind it attack; after that it opens with a rumble and the party goes through into the
-// floor's side room.
+// Walking north into the door on a floor's east ledge (metatile (44, 9)): the
+// first time, the monsters behind it attack; after that it opens with a rumble
+// and the party goes through into the floor's side room.
 //
-// The battle brings the party back to ENTRANCE_AFTER_BATTLE, in front of the door
-// (scCrossboneIsleOpenEastDoorAfterBattle).
+// The battle brings the party back to ENTRANCE_AFTER_BATTLE, in front of the
+// door (scCrossboneIsleOpenEastDoorAfterBattle).
 static void scCrossboneIsleOpenEastDoor(void)
 {
     if (gmFlagGet(MainRoutineStateWork.next
@@ -714,38 +774,48 @@ static void scCrossboneIsleOpenEastDoor(void)
         == 0)
     {
         fdScriptStart();
-        fdScriptSetAfterBattleDestination(MainRoutineStateWork.next, ENTRANCE_AFTER_BATTLE);
+        fdScriptSetAfterBattleDestination(MainRoutineStateWork.next,
+                                          ENTRANCE_AFTER_BATTLE);
         SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-        // The first four floors use ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS; the next five use
-        // ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS.
+        // The first four floors use ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS;
+        // the next five use ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS.
         switch (MainRoutineStateWork.next - SCENE_CROSSBONE_ISLE_FIRST_FLOOR)
         {
             case 0:
-                fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS, 0);
+                fdRequestBattleFromEncounterTable(
+                    ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS, 0);
                 break;
             case 1:
-                fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS, 1);
+                fdRequestBattleFromEncounterTable(
+                    ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS, 1);
                 break;
             case 2:
-                fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS, 2);
+                fdRequestBattleFromEncounterTable(
+                    ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS, 2);
                 break;
             case 3:
-                fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS, 3);
+                fdRequestBattleFromEncounterTable(
+                    ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS, 3);
                 break;
             case 4:
-                fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, 0);
+                fdRequestBattleFromEncounterTable(
+                    ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, 0);
                 break;
             case 5:
-                fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, 1);
+                fdRequestBattleFromEncounterTable(
+                    ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, 1);
                 break;
             case 6:
-                fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, 2);
+                fdRequestBattleFromEncounterTable(
+                    ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, 2);
                 break;
             case 7:
-                fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, 3);
+                fdRequestBattleFromEncounterTable(
+                    ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, 3);
                 break;
             case 8:
-                fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, 4);
+                fdRequestBattleFromEncounterTable(
+                    ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS, 4);
                 break;
         }
         fdScriptEnd();
@@ -758,11 +828,12 @@ static void scCrossboneIsleOpenEastDoor(void)
     }
 }
 
-// Back from the battle at a floor's east door, the door opens and Isaac walks in through it to the
-// side room.
+// Back from the battle at a floor's east door, the door opens and Isaac walks
+// in through it to the side room.
 //
-// It sets the floor's flag from FLAG_CROSSBONE_ISLE_FIRST_EAST_DOOR_MONSTERS_DEFEATED, so the
-// monsters do not come again.
+// It sets the floor's flag from
+// FLAG_CROSSBONE_ISLE_FIRST_EAST_DOOR_MONSTERS_DEFEATED, so the monsters do not
+// come again.
 static void scCrossboneIsleOpenEastDoorAfterBattle(void)
 {
     fdScriptStart();
@@ -779,10 +850,11 @@ static void scCrossboneIsleOpenEastDoorAfterBattle(void)
     fdScriptEnd();
 }
 
-// Growth on one of Crossbone Isle's sprouts: it no longer stops the party, its vine stands grown,
-// and the metatile at pixel (x, z) becomes the vine's foot, climbed with Up or Down held
-// (METATILE_BEHAVIOR_CLIMB).
-static inline void scCrossboneIsleGrowPlant(Sint32 actorId, Sint32 plant, Sint32 x, Sint32 z)
+// Growth on one of Crossbone Isle's sprouts: it no longer stops the party, its
+// vine stands grown, and the metatile at pixel (x, z) becomes the vine's foot,
+// climbed with Up or Down held (METATILE_BEHAVIOR_CLIMB).
+static inline void
+scCrossboneIsleGrowPlant(Sint32 actorId, Sint32 plant, Sint32 x, Sint32 z)
 {
     ACTOR *actor = fdActorGet(ACTOR_FIRST_PLANT + plant);
 
@@ -791,22 +863,23 @@ static inline void scCrossboneIsleGrowPlant(Sint32 actorId, Sint32 plant, Sint32
         actor->collisionFlags = 0;
     }
     fdActorSetSpriteFlags(fdActorGet(actorId), 0);
-    fdMapGridSetMetatileBehaviorAt(0, toFIXED(x), toFIXED(z), METATILE_BEHAVIOR_CLIMB);
+    fdMapGridSetMetatileBehaviorAt(
+        0, toFIXED(x), toFIXED(z), METATILE_BEHAVIOR_CLIMB);
 }
 
-// Unused: Growth on Crossbone Isle's first sprout would grow its vine and make metatile (19, 23)
-// climbable.
+// Unused: Growth on Crossbone Isle's first sprout would grow its vine and make
+// metatile (19, 23) climbable.
 //
-// The sprout is placed at the map's origin, out of anyone's reach, so its cue never runs. scInit
-// still restores its vine if its flag were set.
+// The sprout is placed at the map's origin, out of anyone's reach, so its cue
+// never runs. scInit still restores its vine if its flag were set.
 static void scCrossboneIsleUnusedGrowFirstPlant(Sint32 actorId)
 {
     scCrossboneIsleGrowPlant(actorId, 0, 304, 368);
     gmFlagSet(FLAG_CROSSBONE_ISLE_FIRST_PLANT_GROWN);
 }
 
-// Growth on the sprout at the foot of Crossbone Isle's west cliff, metatile (5, 23), grows a vine
-// up the cliff face to its first ledge.
+// Growth on the sprout at the foot of Crossbone Isle's west cliff, metatile (5,
+// 23), grows a vine up the cliff face to its first ledge.
 //
 // The vine lasts until the party leaves the island.
 static void scCrossboneIsleGrowSecondPlant(Sint32 actorId)
@@ -815,8 +888,8 @@ static void scCrossboneIsleGrowSecondPlant(Sint32 actorId)
     gmFlagSet(FLAG_CROSSBONE_ISLE_FIRST_PLANT_GROWN + 1);
 }
 
-// Growth on the sprout on the first ledge of Crossbone Isle's west cliff, metatile (6, 21), grows a
-// vine from there up to the next ledge.
+// Growth on the sprout on the first ledge of Crossbone Isle's west cliff,
+// metatile (6, 21), grows a vine from there up to the next ledge.
 //
 // The vine lasts until the party leaves the island.
 static void scCrossboneIsleGrowThirdPlant(Sint32 actorId)
@@ -825,12 +898,12 @@ static void scCrossboneIsleGrowThirdPlant(Sint32 actorId)
     gmFlagSet(FLAG_CROSSBONE_ISLE_FIRST_PLANT_GROWN + 2);
 }
 
-// Growth on the sprout on the upper ledge of Crossbone Isle's west cliff, metatile (9, 20), grows
-// the last vine, up to the top of the cliff.
+// Growth on the sprout on the upper ledge of Crossbone Isle's west cliff,
+// metatile (9, 20), grows the last vine, up to the top of the cliff.
 //
-// The vine's foot is made climbable twice: at (9, 20), and at (47, 20), the same place in the copy
-// of the cliff's top drawn over it, 38 columns over in map.txt. The vine lasts until the party
-// leaves the island.
+// The vine's foot is made climbable twice: at (9, 20), and at (47, 20), the
+// same place in the copy of the cliff's top drawn over it, 38 columns over in
+// map.txt. The vine lasts until the party leaves the island.
 static void scCrossboneIsleGrowFourthPlant(Sint32 actorId)
 {
     FIXED eastX = toFIXED(752);
@@ -841,34 +914,39 @@ static void scCrossboneIsleGrowFourthPlant(Sint32 actorId)
     gmFlagSet(FLAG_CROSSBONE_ISLE_FIRST_PLANT_GROWN + 3);
 }
 
-// Whirlwind on the clump of ivy at the foot of Crossbone Isle's west cliff blows it away for good,
-// uncovering the mouth of the cave behind it at metatile (8, 21).
+// Whirlwind on the clump of ivy at the foot of Crossbone Isle's west cliff
+// blows it away for good, uncovering the mouth of the cave behind it at
+// metatile (8, 21).
 //
 // The mouth's metatile takes the stored metatile at (0, 0), the exit into
-// CrossboneIsleCaveEntrance, and FLAG_CROSSBONE_ISLE_FIRST_IVY_BLOWN_AWAY keeps it open
-// (scCrossboneIsleRestoreIvy).
+// CrossboneIsleCaveEntrance, and FLAG_CROSSBONE_ISLE_FIRST_IVY_BLOWN_AWAY keeps
+// it open (scCrossboneIsleRestoreIvy).
 static void scCrossboneIsleBlowAwayFirstIvy(void)
 {
     gmFlagSet(FLAG_CROSSBONE_ISLE_FIRST_IVY_BLOWN_AWAY);
     fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 8, 21);
 }
 
-// Unused: Whirlwind on Crossbone Isle's second clump of ivy would blow it away for good.
+// Unused: Whirlwind on Crossbone Isle's second clump of ivy would blow it away
+// for good.
 //
-// The ivy is placed at the map's origin, out of anyone's reach, so its cue never runs.
+// The ivy is placed at the map's origin, out of anyone's reach, so its cue
+// never runs.
 static void scCrossboneIsleUnusedBlowAwaySecondIvy(void)
 {
     gmFlagSet(FLAG_CROSSBONE_ISLE_FIRST_IVY_BLOWN_AWAY + 1);
 }
 
-// Whirlwind on the clump of ivy on the top ledge of Crossbone Isle's west cliff, beside the last
-// vine, blows it away for good; nothing is hidden behind it.
+// Whirlwind on the clump of ivy on the top ledge of Crossbone Isle's west
+// cliff, beside the last vine, blows it away for good; nothing is hidden behind
+// it.
 static void scCrossboneIsleBlowAwayThirdIvy(void)
 {
     gmFlagSet(FLAG_CROSSBONE_ISLE_FIRST_IVY_BLOWN_AWAY + 2);
 }
 
-// Unused: Whirlwind on a fourth clump of ivy on Crossbone Isle would blow it away for good.
+// Unused: Whirlwind on a fourth clump of ivy on Crossbone Isle would blow it
+// away for good.
 //
 // No fourth clump is placed, so its cue never runs.
 static void scCrossboneIsleUnusedBlowAwayFourthIvy(void)
@@ -876,13 +954,14 @@ static void scCrossboneIsleUnusedBlowAwayFourthIvy(void)
     gmFlagSet(FLAG_CROSSBONE_ISLE_FIRST_IVY_BLOWN_AWAY + 3);
 }
 
-// On Crossbone Isle, ivy Whirlwind has blown away stays gone, and the cave mouth behind the first
-// stays open; the others are stretched to stand tall.
+// On Crossbone Isle, ivy Whirlwind has blown away stays gone, and the cave
+// mouth behind the first stays open; the others are stretched to stand tall.
 static void scCrossboneIsleRestoreIvy(void)
 {
     ACTOR *actor;
 
-    // The cave mouth scCrossboneIsleBlowAwayFirstIvy opens, opened again on arrival.
+    // The cave mouth scCrossboneIsleBlowAwayFirstIvy opens, opened again on
+    // arrival.
     if (gmFlagGet(FLAG_CROSSBONE_ISLE_FIRST_IVY_BLOWN_AWAY) != 0)
     {
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 8, 21);
@@ -915,8 +994,9 @@ static void scCrossboneIsleRestoreIvy(void)
     else
     {
         actor = fdActorGet(ACTOR_FIRST_IVY + 3);
-        // BUG: no fourth ivy is placed, so its slot is empty (fdActorClearAll) and this writes to
-        // address 0x18, in the BIOS, where the write is lost.
+        // BUG: no fourth ivy is placed, so its slot is empty (fdActorClearAll)
+        // and this writes to address 0x18, in the BIOS, where the write is
+        // lost.
 #if FIX_MISSING_IVY_SCALE
         if (actor != NULL)
 #endif
@@ -926,8 +1006,9 @@ static void scCrossboneIsleRestoreIvy(void)
 
 #include "shared/pushed_actor_push.c"
 
-// Rolls log actorId one leg, dx and dz pixels, with Isaac walking backwards on top of it to the
-// metatile it stops at. The log rolls with a sound and stops with another.
+// Rolls log actorId one leg, dx and dz pixels, with Isaac walking backwards on
+// top of it to the metatile it stops at. The log rolls with a sound and stops
+// with another.
 static void scCrossboneIsleRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
 {
     ACTOR *leader;
@@ -938,15 +1019,15 @@ static void scCrossboneIsleRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     log    = fdActorGet(actorId);
     fdScriptStart();
-    x                    = ((leader->x.fixed + toFIXED(dx)) & FIELD_METATILE_MASK) + toFIXED(8);
-    z                    = ((leader->z.fixed + toFIXED(dz)) & FIELD_METATILE_MASK) + toFIXED(8);
+    x = ((leader->x.fixed + toFIXED(dx)) & FIELD_METATILE_MASK) + toFIXED(8);
+    z = ((leader->z.fixed + toFIXED(dz)) & FIELD_METATILE_MASK) + toFIXED(8);
 
     leader->speedLimit   = toFIXED(1);
     leader->acceleration = toFIXED(1) / 2;
     scFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z);
     fdActorSelectAnimation(leader, ANIM_LEADER_WALK_BACKWARDS);
-    x                 = ((log->x.fixed + toFIXED(dx)) & FIELD_METATILE_MASK) + toFIXED(8);
-    z                 = ((log->z.fixed + toFIXED(dz)) & FIELD_METATILE_MASK) + toFIXED(8);
+    x = ((log->x.fixed + toFIXED(dx)) & FIELD_METATILE_MASK) + toFIXED(8);
+    z = ((log->z.fixed + toFIXED(dz)) & FIELD_METATILE_MASK) + toFIXED(8);
 
     log->speedLimit   = toFIXED(1);
     log->acceleration = toFIXED(1) / 2;
@@ -965,9 +1046,9 @@ static void scCrossboneIsleRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
     fdScriptEnd();
 }
 
-// Lays the metatiles of a log lying west-east under it, so that it can be walked on: the three
-// metatiles it covers take the stored metatiles at (srcColumn, srcRow). Its metatile behaviour is
-// passed and not used.
+// Lays the metatiles of a log lying west-east under it, so that it can be
+// walked on: the three metatiles it covers take the stored metatiles at
+// (srcColumn, srcRow). Its metatile behaviour is passed and not used.
 static void scCrossboneIslePlaceWestEastLog(Sint32 actorId,
                                             Sint32 srcColumn,
                                             Sint32 srcRow,
@@ -984,7 +1065,8 @@ static void scCrossboneIslePlaceWestEastLog(Sint32 actorId,
             Sint32 row    = FIELD_METATILE(actor->z.fixed);
             Sint32 column = FIELD_METATILE(actor->x.fixed) - 1;
 
-            fdMapGridCopyMetatileAttributes(srcColumn, srcRow, 3, 1, column, row);
+            fdMapGridCopyMetatileAttributes(
+                srcColumn, srcRow, 3, 1, column, row);
         }
     }
 }
@@ -1006,7 +1088,8 @@ static void scCrossboneIslePlaceNorthSouthLog(Sint32 actorId,
             Sint32 column = FIELD_METATILE(actor->x.fixed);
             Sint32 row    = FIELD_METATILE(actor->z.fixed) - 1;
 
-            fdMapGridCopyMetatileAttributes(srcColumn, srcRow, 1, 3, column, row);
+            fdMapGridCopyMetatileAttributes(
+                srcColumn, srcRow, 1, 3, column, row);
         }
     }
 }
@@ -1018,106 +1101,124 @@ static void scCrossboneIsleSettleLog(int actorId)
     fdActorSetAnimation(actorId, FLOATING_LOG_ANIMATION_SETTLE);
 }
 
-// Lays the metatiles of the floating-logs room's twelve logs under them, in their starting places.
+// Lays the metatiles of the floating-logs room's twelve logs under them, in
+// their starting places.
 static void scCrossboneIslePlaceLogs(void)
 {
-    scCrossboneIslePlaceWestEastLog(ACTOR_LOG_A, 17, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_A);
-    scCrossboneIslePlaceWestEastLog(ACTOR_LOG_C, 17, 31, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_C);
-    scCrossboneIslePlaceNorthSouthLog(ACTOR_LOG_D, 20, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_D);
-    scCrossboneIslePlaceNorthSouthLog(ACTOR_LOG_E, 21, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_E);
-    scCrossboneIslePlaceNorthSouthLog(ACTOR_LOG_F, 22, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_F);
-    scCrossboneIslePlaceNorthSouthLog(ACTOR_LOG_H, 23, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_H);
-    scCrossboneIslePlaceWestEastLog(ACTOR_LOG_J, 0, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_J);
-    scCrossboneIslePlaceWestEastLog(ACTOR_LOG_K, 0, 31, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_K);
-    scCrossboneIslePlaceWestEastLog(ACTOR_LOG_B, 0, 32, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_B);
-    scCrossboneIslePlaceNorthSouthLog(ACTOR_LOG_L, 4, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_L);
-    scCrossboneIslePlaceNorthSouthLog(ACTOR_LOG_G, 5, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_G);
-    scCrossboneIslePlaceNorthSouthLog(ACTOR_LOG_I, 6, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_I);
+    scCrossboneIslePlaceWestEastLog(
+        ACTOR_LOG_A, 17, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_A);
+    scCrossboneIslePlaceWestEastLog(
+        ACTOR_LOG_C, 17, 31, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_C);
+    scCrossboneIslePlaceNorthSouthLog(
+        ACTOR_LOG_D, 20, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_D);
+    scCrossboneIslePlaceNorthSouthLog(
+        ACTOR_LOG_E, 21, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_E);
+    scCrossboneIslePlaceNorthSouthLog(
+        ACTOR_LOG_F, 22, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_F);
+    scCrossboneIslePlaceNorthSouthLog(
+        ACTOR_LOG_H, 23, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_H);
+    scCrossboneIslePlaceWestEastLog(
+        ACTOR_LOG_J, 0, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_J);
+    scCrossboneIslePlaceWestEastLog(
+        ACTOR_LOG_K, 0, 31, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_K);
+    scCrossboneIslePlaceWestEastLog(
+        ACTOR_LOG_B, 0, 32, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_B);
+    scCrossboneIslePlaceNorthSouthLog(
+        ACTOR_LOG_L, 4, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_L);
+    scCrossboneIslePlaceNorthSouthLog(
+        ACTOR_LOG_G, 5, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_G);
+    scCrossboneIslePlaceNorthSouthLog(
+        ACTOR_LOG_I, 6, 30, METATILE_BEHAVIOR_CROSSBONE_ISLE_LOG_I);
 }
 
-// Stepping onto the east pool's south-west log sets it bobbing in the water under Isaac.
+// Stepping onto the east pool's south-west log sets it bobbing in the water
+// under Isaac.
 static void scCrossboneIsleStepOnLogA(void)
 {
     scCrossboneIsleSettleLog(ACTOR_LOG_A);
 }
 
-// Stepping onto the east pool's log south-east of the island sets it bobbing in the water under
-// Isaac.
+// Stepping onto the east pool's log south-east of the island sets it bobbing in
+// the water under Isaac.
 static void scCrossboneIsleStepOnLogC(void)
 {
     scCrossboneIsleSettleLog(ACTOR_LOG_C);
 }
 
-// Stepping onto the east pool's south-east log, by the east shore, sets it bobbing in the water
-// under Isaac.
+// Stepping onto the east pool's south-east log, by the east shore, sets it
+// bobbing in the water under Isaac.
 static void scCrossboneIsleStepOnLogD(void)
 {
     scCrossboneIsleSettleLog(ACTOR_LOG_D);
 }
 
-// Stepping onto the east pool's middle log sets it bobbing in the water under Isaac.
+// Stepping onto the east pool's middle log sets it bobbing in the water under
+// Isaac.
 static void scCrossboneIsleStepOnLogE(void)
 {
     scCrossboneIsleSettleLog(ACTOR_LOG_E);
 }
 
-// Stepping onto the east pool's north-east log sets it bobbing in the water under Isaac.
+// Stepping onto the east pool's north-east log sets it bobbing in the water
+// under Isaac.
 static void scCrossboneIsleStepOnLogF(void)
 {
     scCrossboneIsleSettleLog(ACTOR_LOG_F);
 }
 
-// Stepping onto the east pool's north-west log sets it bobbing in the water under Isaac.
+// Stepping onto the east pool's north-west log sets it bobbing in the water
+// under Isaac.
 static void scCrossboneIsleStepOnLogH(void)
 {
     scCrossboneIsleSettleLog(ACTOR_LOG_H);
 }
 
-// Stepping onto the west one of the west pool's three south logs sets it bobbing in the water under
-// Isaac.
+// Stepping onto the west one of the west pool's three south logs sets it
+// bobbing in the water under Isaac.
 static void scCrossboneIsleStepOnLogJ(void)
 {
     scCrossboneIsleSettleLog(ACTOR_LOG_J);
 }
 
-// Stepping onto the middle one of the west pool's three south logs sets it bobbing in the water
-// under Isaac.
+// Stepping onto the middle one of the west pool's three south logs sets it
+// bobbing in the water under Isaac.
 static void scCrossboneIsleStepOnLogK(void)
 {
     scCrossboneIsleSettleLog(ACTOR_LOG_K);
 }
 
-// Stepping onto the east one of the west pool's three south logs sets it bobbing in the water under
-// Isaac.
+// Stepping onto the east one of the west pool's three south logs sets it
+// bobbing in the water under Isaac.
 static void scCrossboneIsleStepOnLogB(void)
 {
     scCrossboneIsleSettleLog(ACTOR_LOG_B);
 }
 
-// Stepping onto the south one of the west pool's three side logs sets it bobbing in the water under
-// Isaac.
+// Stepping onto the south one of the west pool's three side logs sets it
+// bobbing in the water under Isaac.
 static void scCrossboneIsleStepOnLogL(void)
 {
     scCrossboneIsleSettleLog(ACTOR_LOG_L);
 }
 
-// Stepping onto the middle one of the west pool's three side logs sets it bobbing in the water
-// under Isaac.
+// Stepping onto the middle one of the west pool's three side logs sets it
+// bobbing in the water under Isaac.
 static void scCrossboneIsleStepOnLogG(void)
 {
     scCrossboneIsleSettleLog(ACTOR_LOG_G);
 }
 
-// Stepping onto the north one of the west pool's three side logs sets it bobbing in the water under
-// Isaac.
+// Stepping onto the north one of the west pool's three side logs sets it
+// bobbing in the water under Isaac.
 static void scCrossboneIsleStepOnLogI(void)
 {
     scCrossboneIsleSettleLog(ACTOR_LOG_I);
 }
 
-// Isaac springs and leaps two metatiles the way he faces, over a metatile of water from log to log
-// or between a log and the shore, if he can land there, and it returns 1 if he hopped. The Japanese
-// edition aims at `requested`, the others at the middle of the metatile 32 pixels ahead.
+// Isaac springs and leaps two metatiles the way he faces, over a metatile of
+// water from log to log or between a log and the shore, if he can land there,
+// and it returns 1 if he hopped. The Japanese edition aims at `requested`, the
+// others at the middle of the metatile 32 pixels ahead.
 static Bool scCrossboneIsleTryHop(ACTOR *actor, FIELD_POS *requested)
 {
     Sint32 savedMotionFlags = actor->motionFlags;
@@ -1149,12 +1250,14 @@ static Bool scCrossboneIsleTryHop(ACTOR *actor, FIELD_POS *requested)
         actor->motionFlags  &= ACTOR_JUMP_KEEPS_MOTION;
         fdActorSetSpriteFlags(actor, 0);
 #if JUMP_LANDS_ON_CELL_CENTER
-        fdActorMoveToAndWait(ACTOR_PARTY_LEADER, FIXEDtoINT(dest.x), FIXEDtoINT(dest.z));
+        fdActorMoveToAndWait(
+            ACTOR_PARTY_LEADER, FIXEDtoINT(dest.x), FIXEDtoINT(dest.z));
 #else
         {
             Sint16 *pixelCoordinates = (Sint16 *)requested;
 
-            fdActorMoveToAndWait(ACTOR_PARTY_LEADER, pixelCoordinates[1], pixelCoordinates[5]);
+            fdActorMoveToAndWait(
+                ACTOR_PARTY_LEADER, pixelCoordinates[1], pixelCoordinates[5]);
         }
 #endif
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
@@ -1166,8 +1269,9 @@ static Bool scCrossboneIsleTryHop(ACTOR *actor, FIELD_POS *requested)
     return FALSE;
 }
 
-// Walking north off the side of a floating log, or off the west pool's south shore, with a metatile
-// of water ahead, hops Isaac over it onto the log or shore beyond, if there is one to land on.
+// Walking north off the side of a floating log, or off the west pool's south
+// shore, with a metatile of water ahead, hops Isaac over it onto the log or
+// shore beyond, if there is one to land on.
 static Sint32 scCrossboneIsleHopNorth(void)
 {
     ACTOR    *actor = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1179,9 +1283,10 @@ static Sint32 scCrossboneIsleHopNorth(void)
     return scCrossboneIsleTryHop(actor, &dest);
 }
 
-// Walking south off the side of a floating log, or off the west pool's north shore, with a metatile
-// of water ahead, hops Isaac over it onto the log or shore beyond; on the Pirate Ship, walking
-// south from beside the Mimic's chest hops him across the hole in the deck.
+// Walking south off the side of a floating log, or off the west pool's north
+// shore, with a metatile of water ahead, hops Isaac over it onto the log or
+// shore beyond; on the Pirate Ship, walking south from beside the Mimic's chest
+// hops him across the hole in the deck.
 static Sint32 scCrossboneIsleHopSouth(void)
 {
     ACTOR    *actor = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1193,9 +1298,9 @@ static Sint32 scCrossboneIsleHopSouth(void)
     return scCrossboneIsleTryHop(actor, &dest);
 }
 
-// Walking west off the side of a floating log, or off the east shore of either pool, with a
-// metatile of water ahead, hops Isaac over it onto the log or shore beyond, if there is one to land
-// on.
+// Walking west off the side of a floating log, or off the east shore of either
+// pool, with a metatile of water ahead, hops Isaac over it onto the log or
+// shore beyond, if there is one to land on.
 static Sint32 scCrossboneIsleHopWest(void)
 {
     ACTOR    *actor = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1207,8 +1312,9 @@ static Sint32 scCrossboneIsleHopWest(void)
     return scCrossboneIsleTryHop(actor, &dest);
 }
 
-// Walking east off the side of a floating log, or off the west pool's west shore, with a metatile
-// of water ahead, hops Isaac over it onto the log or shore beyond, if there is one to land on.
+// Walking east off the side of a floating log, or off the west pool's west
+// shore, with a metatile of water ahead, hops Isaac over it onto the log or
+// shore beyond, if there is one to land on.
 static Sint32 scCrossboneIsleHopEast(void)
 {
     ACTOR    *actor = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1220,10 +1326,12 @@ static Sint32 scCrossboneIsleHopEast(void)
     return scCrossboneIsleTryHop(actor, &dest);
 }
 
-// Moves the metatiles of a log lying west-east from row `row` to the row it now lies on, and turns
-// the ones it left back into water that cannot be walked on (the stored wall metatiles at (0, 0)).
-static inline void
-scCrossboneIsleMoveWestEastLogMetatiles(Sint32 actorId, Sint32 column, Sint32 row)
+// Moves the metatiles of a log lying west-east from row `row` to the row it now
+// lies on, and turns the ones it left back into water that cannot be walked on
+// (the stored wall metatiles at (0, 0)).
+static inline void scCrossboneIsleMoveWestEastLogMetatiles(Sint32 actorId,
+                                                           Sint32 column,
+                                                           Sint32 row)
 {
     sySynch(2);
     {
@@ -1236,10 +1344,11 @@ scCrossboneIsleMoveWestEastLogMetatiles(Sint32 actorId, Sint32 column, Sint32 ro
     fdMapGridCopyMetatileAttributes(0, 0, 3, 1, column - 1, row);
 }
 
-// As scCrossboneIsleMoveWestEastLogMetatiles, for a log lying north-south moved from column
-// `column`.
-static inline void
-scCrossboneIsleMoveNorthSouthLogMetatiles(Sint32 actorId, Sint32 column, Sint32 row)
+// As scCrossboneIsleMoveWestEastLogMetatiles, for a log lying north-south moved
+// from column `column`.
+static inline void scCrossboneIsleMoveNorthSouthLogMetatiles(Sint32 actorId,
+                                                             Sint32 column,
+                                                             Sint32 row)
 {
     sySynch(2);
     {
@@ -1252,12 +1361,13 @@ scCrossboneIsleMoveNorthSouthLogMetatiles(Sint32 actorId, Sint32 column, Sint32 
     fdMapGridCopyMetatileAttributes(0, 0, 1, 3, column, row - 1);
 }
 
-// Walking north along the east pool's south-west log rolls it north up the pool's west side, with
-// Isaac on top, to the north edge below the alcove with the Sleep Bomb; there, walking on north
-// hops him ashore.
+// Walking north along the east pool's south-west log rolls it north up the
+// pool's west side, with Isaac on top, to the north edge below the alcove with
+// the Sleep Bomb; there, walking on north hops him ashore.
 //
-// The log stops short of the north-west log while that one lies across its way, as it does at
-// first, and short of the middle log if that has been rolled west across it.
+// The log stops short of the north-west log while that one lies across its way,
+// as it does at first, and short of the middle log if that has been rolled west
+// across it.
 static void scCrossboneIsleRideLogANorth(void)
 {
     Sint32 column     = FIELD_METATILE(fdActorGet(ACTOR_LOG_A)->x.fixed);
@@ -1313,8 +1423,8 @@ static void scCrossboneIsleRideLogANorth(void)
     scCrossboneIsleMoveWestEastLogMetatiles(ACTOR_LOG_A, column, row);
 }
 
-// Walking south along the east pool's south-west log rolls it back down the pool's west side, with
-// Isaac on top, to the south shore.
+// Walking south along the east pool's south-west log rolls it back down the
+// pool's west side, with Isaac on top, to the south shore.
 //
 // It stops short of the middle log if that has been rolled west across its way.
 static void scCrossboneIsleRideLogASouth(void)
@@ -1354,11 +1464,11 @@ static void scCrossboneIsleRideLogASouth(void)
     scCrossboneIsleMoveWestEastLogMetatiles(ACTOR_LOG_A, column, row);
 }
 
-// Walking north along the east pool's log south-east of the island rolls it north up the pool, with
-// Isaac on top, to the north edge.
+// Walking north along the east pool's log south-east of the island rolls it
+// north up the pool, with Isaac on top, to the north edge.
 //
-// While the north-west or the north-east log lies across its way at the north edge, it stops short
-// of it.
+// While the north-west or the north-east log lies across its way at the north
+// edge, it stops short of it.
 static void scCrossboneIsleRideLogCNorth(void)
 {
     Sint32 column     = FIELD_METATILE(fdActorGet(ACTOR_LOG_C)->x.fixed);
@@ -1401,8 +1511,8 @@ static void scCrossboneIsleRideLogCNorth(void)
     scCrossboneIsleMoveWestEastLogMetatiles(ACTOR_LOG_C, column, row);
 }
 
-// Walking south along the east pool's log south-east of the island rolls it back south, with Isaac
-// on top, to where it started.
+// Walking south along the east pool's log south-east of the island rolls it
+// back south, with Isaac on top, to where it started.
 static void scCrossboneIsleRideLogCSouth(void)
 {
     Sint32 column = FIELD_METATILE(fdActorGet(ACTOR_LOG_C)->x.fixed);
@@ -1423,11 +1533,11 @@ static void scCrossboneIsleRideLogCSouth(void)
     }
 }
 
-// Walking west along the east pool's south-east log rolls it west from the east shore, with Isaac
-// on top, to the island.
+// Walking west along the east pool's south-east log rolls it west from the east
+// shore, with Isaac on top, to the island.
 //
-// While the log south-east of the island is in its starting place, it lies across the way and stops
-// this one short of it.
+// While the log south-east of the island is in its starting place, it lies
+// across the way and stops this one short of it.
 static void scCrossboneIsleRideLogDWest(void)
 {
     Sint32 column = FIELD_METATILE(fdActorGet(ACTOR_LOG_D)->x.fixed);
@@ -1458,11 +1568,11 @@ static void scCrossboneIsleRideLogDWest(void)
     }
 }
 
-// Walking east along the east pool's south-east log rolls it back east, with Isaac on top, to the
-// east shore.
+// Walking east along the east pool's south-east log rolls it back east, with
+// Isaac on top, to the east shore.
 //
-// From the island it cannot move while the log south-east of the island is back in its starting
-// place.
+// From the island it cannot move while the log south-east of the island is back
+// in its starting place.
 static void scCrossboneIsleRideLogDEast(void)
 {
     Sint32 column = FIELD_METATILE(fdActorGet(ACTOR_LOG_D)->x.fixed);
@@ -1486,8 +1596,8 @@ static void scCrossboneIsleRideLogDEast(void)
     }
 }
 
-// Walking west along the east pool's middle log rolls it west past the north side of the island,
-// with Isaac on top, to the pool's west side.
+// Walking west along the east pool's middle log rolls it west past the north
+// side of the island, with Isaac on top, to the pool's west side.
 static void scCrossboneIsleRideLogEWest(void)
 {
     Sint32 column = FIELD_METATILE(fdActorGet(ACTOR_LOG_E)->x.fixed);
@@ -1510,8 +1620,8 @@ static void scCrossboneIsleRideLogEWest(void)
     scCrossboneIsleMoveNorthSouthLogMetatiles(ACTOR_LOG_E, column, row);
 }
 
-// Walking east along the east pool's middle log rolls it east, with Isaac on top, to the pool's
-// east shore.
+// Walking east along the east pool's middle log rolls it east, with Isaac on
+// top, to the pool's east shore.
 static void scCrossboneIsleRideLogEEast(void)
 {
     Sint32 column = FIELD_METATILE(fdActorGet(ACTOR_LOG_E)->x.fixed);
@@ -1533,11 +1643,11 @@ static void scCrossboneIsleRideLogEEast(void)
     scCrossboneIsleMoveNorthSouthLogMetatiles(ACTOR_LOG_E, column, row);
 }
 
-// Walking west along the east pool's north-east log rolls it west along the pool's north edge, with
-// Isaac on top, to the north-west log.
+// Walking west along the east pool's north-east log rolls it west along the
+// pool's north edge, with Isaac on top, to the north-west log.
 //
-// It stops sooner where the north-west log has been rolled east, or the log from south-east of the
-// island has been rolled up to the north edge.
+// It stops sooner where the north-west log has been rolled east, or the log
+// from south-east of the island has been rolled up to the north edge.
 static void scCrossboneIsleRideLogFWest(void)
 {
     Sint32 column     = FIELD_METATILE(fdActorGet(ACTOR_LOG_F)->x.fixed);
@@ -1615,8 +1725,8 @@ static void scCrossboneIsleRideLogFWest(void)
     scCrossboneIsleMoveNorthSouthLogMetatiles(ACTOR_LOG_F, column, row);
 }
 
-// Walking east along the east pool's north-east log rolls it back east along the north edge, with
-// Isaac on top, to the north-east corner.
+// Walking east along the east pool's north-east log rolls it back east along
+// the north edge, with Isaac on top, to the north-east corner.
 static void scCrossboneIsleRideLogFEast(void)
 {
     Sint32 column = FIELD_METATILE(fdActorGet(ACTOR_LOG_F)->x.fixed);
@@ -1648,11 +1758,11 @@ static void scCrossboneIsleRideLogFEast(void)
     scCrossboneIsleMoveNorthSouthLogMetatiles(ACTOR_LOG_F, column, row);
 }
 
-// Walking west along the east pool's north-west log rolls it back west along the north edge, with
-// Isaac on top, to the north-west corner.
+// Walking west along the east pool's north-west log rolls it back west along
+// the north edge, with Isaac on top, to the north-west corner.
 //
-// It stops short of the log from south-east of the island or the south-west log if either has been
-// rolled up to the north edge.
+// It stops short of the log from south-east of the island or the south-west log
+// if either has been rolled up to the north edge.
 static void scCrossboneIsleRideLogHWest(void)
 {
     Sint32 column  = FIELD_METATILE(fdActorGet(ACTOR_LOG_H)->x.fixed);
@@ -1704,11 +1814,12 @@ static void scCrossboneIsleRideLogHWest(void)
     scCrossboneIsleMoveNorthSouthLogMetatiles(ACTOR_LOG_H, column, row);
 }
 
-// Walking east along the east pool's north-west log rolls it east along the north edge, with Isaac
-// on top, toward the north-east corner.
+// Walking east along the east pool's north-west log rolls it east along the
+// north edge, with Isaac on top, toward the north-east corner.
 //
-// It stops short of the north-east log, wherever that has been rolled, or of the log from
-// south-east of the island if that has been rolled up to the north edge.
+// It stops short of the north-east log, wherever that has been rolled, or of
+// the log from south-east of the island if that has been rolled up to the north
+// edge.
 static void scCrossboneIsleRideLogHEast(void)
 {
     Sint32 column     = FIELD_METATILE(fdActorGet(ACTOR_LOG_H)->x.fixed);
@@ -1783,10 +1894,11 @@ static void scCrossboneIsleRideLogHEast(void)
     scCrossboneIsleMoveNorthSouthLogMetatiles(ACTOR_LOG_H, column, row);
 }
 
-// Walking north along the west one of the west pool's three south logs rolls it north up the bay at
-// the pool's south-west, with Isaac on top.
+// Walking north along the west one of the west pool's three south logs rolls it
+// north up the bay at the pool's south-west, with Isaac on top.
 //
-// It stops short of the south side log if that has been rolled west into the bay.
+// It stops short of the south side log if that has been rolled west into the
+// bay.
 static void scCrossboneIsleRideLogJNorth(void)
 {
     Sint32 column     = FIELD_METATILE(fdActorGet(ACTOR_LOG_J)->x.fixed);
@@ -1819,8 +1931,8 @@ static void scCrossboneIsleRideLogJNorth(void)
     scCrossboneIsleMoveWestEastLogMetatiles(ACTOR_LOG_J, column, row);
 }
 
-// Walking south along the west one of the west pool's three south logs rolls it back south, with
-// Isaac on top, to the south shore.
+// Walking south along the west one of the west pool's three south logs rolls it
+// back south, with Isaac on top, to the south shore.
 static void scCrossboneIsleRideLogJSouth(void)
 {
     Sint32 column = FIELD_METATILE(fdActorGet(ACTOR_LOG_J)->x.fixed);
@@ -1841,10 +1953,11 @@ static void scCrossboneIsleRideLogJSouth(void)
     scCrossboneIsleMoveWestEastLogMetatiles(ACTOR_LOG_J, column, row);
 }
 
-// Walking north along the middle one of the west pool's three south logs rolls it north up the
-// pool, with Isaac on top, to the north shore.
+// Walking north along the middle one of the west pool's three south logs rolls
+// it north up the pool, with Isaac on top, to the north shore.
 //
-// It stops short of the first of the pool's side logs that has been rolled west across its way.
+// It stops short of the first of the pool's side logs that has been rolled west
+// across its way.
 static void scCrossboneIsleRideLogKNorth(void)
 {
     Sint32 column;
@@ -1949,14 +2062,20 @@ static void scCrossboneIsleRideLogKNorth(void)
     }
     sySynch(2);
     fdMapGridCopyMetatileAttributeRect(
-        column - 1, row, 3, 1, column - 1, FIELD_METATILE(fdActorGet(ACTOR_LOG_K)->z.fixed));
+        column - 1,
+        row,
+        3,
+        1,
+        column - 1,
+        FIELD_METATILE(fdActorGet(ACTOR_LOG_K)->z.fixed));
     fdMapGridCopyMetatileAttributes(0, 0, 3, 1, column - 1, row);
 }
 
-// Walking south along the middle one of the west pool's three south logs rolls it back south, with
-// Isaac on top, to the south shore.
+// Walking south along the middle one of the west pool's three south logs rolls
+// it back south, with Isaac on top, to the south shore.
 //
-// It stops short of the middle or south side log if either has been rolled west across its way.
+// It stops short of the middle or south side log if either has been rolled west
+// across its way.
 static void scCrossboneIsleRideLogKSouth(void)
 {
     Sint32 column;
@@ -2035,14 +2154,20 @@ static void scCrossboneIsleRideLogKSouth(void)
     sySynch(2);
 
     fdMapGridCopyMetatileAttributeRect(
-        column - 1, row, 3, 1, column - 1, FIELD_METATILE(fdActorGet(ACTOR_LOG_K)->z.fixed));
+        column - 1,
+        row,
+        3,
+        1,
+        column - 1,
+        FIELD_METATILE(fdActorGet(ACTOR_LOG_K)->z.fixed));
     fdMapGridCopyMetatileAttributes(0, 0, 3, 1, column - 1, row);
 }
 
-// Walking north along the east one of the west pool's three south logs rolls it north up the pool,
-// with Isaac on top, to the north shore.
+// Walking north along the east one of the west pool's three south logs rolls it
+// north up the pool, with Isaac on top, to the north shore.
 //
-// It stops short of the first of the pool's side logs that has been rolled west across its way.
+// It stops short of the first of the pool's side logs that has been rolled west
+// across its way.
 static void scCrossboneIsleRideLogBNorth(void)
 {
     Sint32 column;
@@ -2148,14 +2273,20 @@ static void scCrossboneIsleRideLogBNorth(void)
     }
     sySynch(2);
     fdMapGridCopyMetatileAttributeRect(
-        column - 1, row, 3, 1, column - 1, FIELD_METATILE(fdActorGet(ACTOR_LOG_B)->z.fixed));
+        column - 1,
+        row,
+        3,
+        1,
+        column - 1,
+        FIELD_METATILE(fdActorGet(ACTOR_LOG_B)->z.fixed));
     fdMapGridCopyMetatileAttributes(0, 0, 3, 1, column - 1, row);
 }
 
-// Walking south along the east one of the west pool's three south logs rolls it back south, with
-// Isaac on top, to the south shore.
+// Walking south along the east one of the west pool's three south logs rolls it
+// back south, with Isaac on top, to the south shore.
 //
-// It stops short of the first of the pool's side logs that has been rolled west across its way.
+// It stops short of the first of the pool's side logs that has been rolled west
+// across its way.
 static void scCrossboneIsleRideLogBSouth(void)
 {
     Sint32 column;
@@ -2239,14 +2370,20 @@ static void scCrossboneIsleRideLogBSouth(void)
     sySynch(2);
 
     fdMapGridCopyMetatileAttributeRect(
-        column - 1, row, 3, 1, column - 1, FIELD_METATILE(fdActorGet(ACTOR_LOG_B)->z.fixed));
+        column - 1,
+        row,
+        3,
+        1,
+        column - 1,
+        FIELD_METATILE(fdActorGet(ACTOR_LOG_B)->z.fixed));
     fdMapGridCopyMetatileAttributes(0, 0, 3, 1, column - 1, row);
 }
 
-// Walking west along the south one of the west pool's three side logs rolls it west across the
-// pool, with Isaac on top, into the bay at its south-west.
+// Walking west along the south one of the west pool's three side logs rolls it
+// west across the pool, with Isaac on top, into the bay at its south-west.
 //
-// It stops short of the first of the pool's south logs that has been rolled north across its way.
+// It stops short of the first of the pool's south logs that has been rolled
+// north across its way.
 static void scCrossboneIsleRideLogLWest(void)
 {
     Sint32 column;
@@ -2347,14 +2484,20 @@ static void scCrossboneIsleRideLogLWest(void)
     }
     sySynch(2);
     fdMapGridCopyMetatileAttributeRect(
-        column, row - 1, 1, 3, FIELD_METATILE(fdActorGet(ACTOR_LOG_L)->x.fixed), row - 1);
+        column,
+        row - 1,
+        1,
+        3,
+        FIELD_METATILE(fdActorGet(ACTOR_LOG_L)->x.fixed),
+        row - 1);
     fdMapGridCopyMetatileAttributes(0, 0, 1, 3, column, row - 1);
 }
 
-// Walking east along the south one of the west pool's three side logs rolls it back east, with
-// Isaac on top, to the pool's east shore.
+// Walking east along the south one of the west pool's three side logs rolls it
+// back east, with Isaac on top, to the pool's east shore.
 //
-// It stops short of the middle or east south log if either has been rolled north across its way.
+// It stops short of the middle or east south log if either has been rolled
+// north across its way.
 static void scCrossboneIsleRideLogLEast(void)
 {
     Sint32 column;
@@ -2426,14 +2569,20 @@ static void scCrossboneIsleRideLogLEast(void)
     }
     sySynch(2);
     fdMapGridCopyMetatileAttributeRect(
-        column, row - 1, 1, 3, FIELD_METATILE(fdActorGet(ACTOR_LOG_L)->x.fixed), row - 1);
+        column,
+        row - 1,
+        1,
+        3,
+        FIELD_METATILE(fdActorGet(ACTOR_LOG_L)->x.fixed),
+        row - 1);
     fdMapGridCopyMetatileAttributes(0, 0, 1, 3, column, row - 1);
 }
 
-// Walking west along the middle one of the west pool's three side logs rolls it west across the
-// pool, with Isaac on top, to its west side.
+// Walking west along the middle one of the west pool's three side logs rolls it
+// west across the pool, with Isaac on top, to its west side.
 //
-// It stops short of the east or middle south log if either has been rolled north across its way.
+// It stops short of the east or middle south log if either has been rolled
+// north across its way.
 static void scCrossboneIsleRideLogGWest(void)
 {
     Sint32 column;
@@ -2502,14 +2651,20 @@ static void scCrossboneIsleRideLogGWest(void)
 
     rectangleRow = row - 1;
     fdMapGridCopyMetatileAttributeRect(
-        column, rectangleRow, 1, 3, FIELD_METATILE(fdActorGet(ACTOR_LOG_G)->x.fixed), rectangleRow);
+        column,
+        rectangleRow,
+        1,
+        3,
+        FIELD_METATILE(fdActorGet(ACTOR_LOG_G)->x.fixed),
+        rectangleRow);
     fdMapGridCopyMetatileAttributes(0, 0, 1, 3, column, rectangleRow);
 }
 
-// Walking east along the middle one of the west pool's three side logs rolls it back east, with
-// Isaac on top, to the pool's east shore.
+// Walking east along the middle one of the west pool's three side logs rolls it
+// back east, with Isaac on top, to the pool's east shore.
 //
-// It stops short of the east or middle south log if either has been rolled north across its way.
+// It stops short of the east or middle south log if either has been rolled
+// north across its way.
 static void scCrossboneIsleRideLogGEast(void)
 {
     Sint32 column;
@@ -2567,14 +2722,20 @@ static void scCrossboneIsleRideLogGEast(void)
 
     rectangleRow = row - 1;
     fdMapGridCopyMetatileAttributeRect(
-        column, rectangleRow, 1, 3, FIELD_METATILE(fdActorGet(ACTOR_LOG_G)->x.fixed), rectangleRow);
+        column,
+        rectangleRow,
+        1,
+        3,
+        FIELD_METATILE(fdActorGet(ACTOR_LOG_G)->x.fixed),
+        rectangleRow);
     fdMapGridCopyMetatileAttributes(0, 0, 1, 3, column, rectangleRow);
 }
 
-// Walking west along the north one of the west pool's three side logs rolls it west across the
-// north of the pool, with Isaac on top, to its west side.
+// Walking west along the north one of the west pool's three side logs rolls it
+// west across the north of the pool, with Isaac on top, to its west side.
 //
-// It stops short of the east or middle south log if either has been rolled north across its way.
+// It stops short of the east or middle south log if either has been rolled
+// north across its way.
 static void scCrossboneIsleRideLogIWest(void)
 {
     Sint32 column;
@@ -2639,14 +2800,20 @@ static void scCrossboneIsleRideLogIWest(void)
 
     rectangleRow = row - 1;
     fdMapGridCopyMetatileAttributeRect(
-        column, rectangleRow, 1, 3, FIELD_METATILE(fdActorGet(ACTOR_LOG_I)->x.fixed), rectangleRow);
+        column,
+        rectangleRow,
+        1,
+        3,
+        FIELD_METATILE(fdActorGet(ACTOR_LOG_I)->x.fixed),
+        rectangleRow);
     fdMapGridCopyMetatileAttributes(0, 0, 1, 3, column, rectangleRow);
 }
 
-// Walking east along the north one of the west pool's three side logs rolls it back east, with
-// Isaac on top, to the pool's east shore.
+// Walking east along the north one of the west pool's three side logs rolls it
+// back east, with Isaac on top, to the pool's east shore.
 //
-// It stops short of the east south log if that has been rolled north across its way.
+// It stops short of the east south log if that has been rolled north across its
+// way.
 static void scCrossboneIsleRideLogIEast(void)
 {
     Sint32 column;
@@ -2692,7 +2859,12 @@ static void scCrossboneIsleRideLogIEast(void)
     sySynch(2);
 
     fdMapGridCopyMetatileAttributeRect(
-        column, row - 1, 1, 3, FIELD_METATILE(fdActorGet(ACTOR_LOG_I)->x.fixed), row - 1);
+        column,
+        row - 1,
+        1,
+        3,
+        FIELD_METATILE(fdActorGet(ACTOR_LOG_I)->x.fixed),
+        row - 1);
     fdMapGridCopyMetatileAttributes(0, 0, 1, 3, column, row - 1);
 }
 

@@ -1,5 +1,5 @@
-// Each tick, raises or lowers each geyser on its timer, writes its height to the collision and
-// metatile maps, and carries its platform with a bob.
+// Each tick, raises or lowers each geyser on its timer, writes its height to
+// the collision and metatile maps, and carries its platform with a bob.
 void scGeyserUpdate(void)
 {
     GEYSER_WORK  *state        = GEYSER_STATE;
@@ -11,7 +11,8 @@ void scGeyserUpdate(void)
     Sint32        i            = 0;
     Sint32       *collision;
 
-    for (collision = (Sint32 *)RamMapCollision + firstTerrain; i < GEYSER_ENTRIES;
+    for (collision = (Sint32 *)RamMapCollision + firstTerrain;
+         i < GEYSER_ENTRIES;
          collision++, entry++, i++)
     {
         ACTOR        *actor;
@@ -55,7 +56,8 @@ void scGeyserUpdate(void)
             if (++entry->timer >= entry->period)
                 entry->timer = 0;
         }
-        index = FIELD_METATILE(actor->x.fixed) + FIELD_METATILE(actor->z.fixed) * MAPGRID_SIZE;
+        index          = FIELD_METATILE(actor->x.fixed)
+                       + FIELD_METATILE(actor->z.fixed) * MAPGRID_SIZE;
         terrain[index] = (Uint8)state->firstTerrain + i;
         *collision     = ((actor->y.part[0].integer + entry->height) / 8) << 8;
         metatile       = &metatiles[index];
@@ -78,9 +80,9 @@ void scGeyserUpdate(void)
         {
             FIXED wave;
 
-            entry->phase   += TRIG_TURN / 16;
-            wave            = syMulFX(toFIXED(2), sySin(entry->phase)) - toFIXED(14);
-            rider->y.fixed  = actor->y.fixed + toFIXED(entry->height) + wave;
+            entry->phase += TRIG_TURN / 16;
+            wave = syMulFX(toFIXED(2), sySin(entry->phase)) - toFIXED(14);
+            rider->y.fixed = actor->y.fixed + toFIXED(entry->height) + wave;
         }
         rider->x.fixed = actor->x.fixed;
         rider->z.fixed = actor->z.fixed;

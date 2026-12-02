@@ -1,6 +1,7 @@
-// The sites of the three Colosso finals matches (Colosseum Final 1, 2 and 3): the scripts that move
-// the lettering's title, `GO` and `WIN` (scColossoStartLettering). The code rewrites one wait in
-// the title's and `WIN`'s each time.
+// The sites of the three Colosso finals matches (Colosseum Final 1, 2 and 3):
+// the scripts that move the lettering's title, `GO` and `WIN`
+// (scColossoStartLettering). The code rewrites one wait in the title's and
+// `WIN`'s each time.
 
 #include "types.h"
 

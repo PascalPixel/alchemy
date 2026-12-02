@@ -1,5 +1,5 @@
-// Kolima and Kolima Forest: the party quivers under Tret's curse as it falls, and is set back to
-// its own size as each collapses.
+// Kolima and Kolima Forest: the party quivers under Tret's curse as it falls,
+// and is set back to its own size as each collapses.
 
 // Each party member squashes and wobbles until another script takes over.
 Sint32 KolimaPartySquashScript[] = {

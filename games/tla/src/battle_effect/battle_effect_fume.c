@@ -11,46 +11,50 @@ typedef struct CORNER
 #define FUME_TICKS                50
 // The tick the plume's head reaches the target and the target is hit.
 #define FUME_HIT_TICK             22
-// The plume is FUME_SEGMENTS pairs of corners, laid in the map cell buffer: the corners, those
-// btRenderTransformVertices makes of them at FUME_STRIP_VERTICES, and the plume's mesh at
-// FUME_STRIP_MESH, whose quads each take 4 texels of SmokeBandSheet's flames across and its 32
-// down.
+// The plume is FUME_SEGMENTS pairs of corners, laid in the map cell buffer: the
+// corners, those btRenderTransformVertices makes of them at
+// FUME_STRIP_VERTICES, and the plume's mesh at FUME_STRIP_MESH, whose quads
+// each take 4 texels of SmokeBandSheet's flames across and its 32 down.
 #define FUME_SEGMENTS             33
 #define FUME_CORNERS              (FUME_SEGMENTS * 2)
 #define FUME_QUADS                (FUME_SEGMENTS - 1)
 #define FUME_STRIP_VERTICES       (RamMapMetatileBuffer + 4096)
 #define FUME_STRIP_MESH           (RamMapMetatileBuffer + 8192)
-// The plume arcs from the caster over to the target. Its head goes FUME_ARC_GROWTH further each
-// tick, and from the level's FUME_TAIL_START its tail follows, each up to FUME_ARC_SPAN; a point's
-// angle on the arc is FUME_SEGMENTS times its place.
+// The plume arcs from the caster over to the target. Its head goes
+// FUME_ARC_GROWTH further each tick, and from the level's FUME_TAIL_START its
+// tail follows, each up to FUME_ARC_SPAN; a point's angle on the arc is
+// FUME_SEGMENTS times its place.
 #define FUME_ARC_GROWTH           44
 #define FUME_ARC_SPAN             988
-// The plume thickens 4 pixels a segment from its tail up to FUME_THICKNESS, times the level's
-// width.
+// The plume thickens 4 pixels a segment from its tail up to FUME_THICKNESS,
+// times the level's width.
 #define FUME_THICKNESS            24
-// The plume sways up to FUME_SWAY pixels at its head, less towards its tail, a wave that runs along
-// it a segment a tick.
+// The plume sways up to FUME_SWAY pixels at its head, less towards its tail, a
+// wave that runs along it a segment a tick.
 #define FUME_SWAY                 4
 // From this tick the plume dims, 8 shades a tick.
 #define FUME_DIM_TICK             34
 // The head's scale, seven eighths of the plume's width.
 #define FUME_HEAD_SCALE(width)    ((width) * 28 / 32)
 
-// The fireballs that burst from the target: FUME_BURSTS_MAX are set out at the hit, four more
-// showing each tick, and a level draws FumeLevels' FUME_SPARKS of them. Each shows
-// FlashBurstSheet's six pictures in turn, FUME_BURST_PICTURE_TICKS apiece, for FUME_BURST_TICKS.
+// The fireballs that burst from the target: FUME_BURSTS_MAX are set out at the
+// hit, four more showing each tick, and a level draws FumeLevels' FUME_SPARKS
+// of them. Each shows FlashBurstSheet's six pictures in turn,
+// FUME_BURST_PICTURE_TICKS apiece, for FUME_BURST_TICKS.
 #define FUME_BURSTS_MAX           32
 #define FUME_BURST_PICTURE_TICKS  4
 #define FUME_BURST_TICKS          24
 
 // Where FlashBurstSheet is decoded in the effect's pictures.
 #define FUME_FLASH_BURST_PICTURES 2048
-// Where ClawSlashSheet, a dragon's head of flame, is decoded in the effect's pictures.
+// Where ClawSlashSheet, a dragon's head of flame, is decoded in the effect's
+// pictures.
 #define FUME_DRAGON_HEAD_PICTURES 16384
 
-// A plume of flames rises from the caster and arcs over onto the target, a dragon's head of fire at
-// its front. As the head strikes, the screen flashes white, the target is thrown back and fireballs
-// burst from it; the plume follows its head down and fades. The stronger the level, the thicker the
+// A plume of flames rises from the caster and arcs over onto the target, a
+// dragon's head of fire at its front. As the head strikes, the screen flashes
+// white, the target is thrown back and fireballs burst from it; the plume
+// follows its head down and fades. The stronger the level, the thicker the
 // plume, the more fireballs and the harder the shake.
 //
 // Abilities: Fume, Serpent Fume, Dragon Fume.
@@ -96,10 +100,14 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
     btEffectPosProjectBattler(args->user, &caster);
     btEffectPosProjectBattler(args->targets[0], &target);
     btResourceLoadAndDecompress(RESOURCE_SMOKE_BAND_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(
-        RESOURCE_FLASH_BURST_SHEET, state->sheet + FUME_FLASH_BURST_PICTURES, 1, 0);
-    btResourceLoadAndDecompress(
-        RESOURCE_CLAW_SLASH_SHEET, state->sheet + FUME_DRAGON_HEAD_PICTURES, 1, 0);
+    btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET,
+                                state->sheet + FUME_FLASH_BURST_PICTURES,
+                                1,
+                                0);
+    btResourceLoadAndDecompress(RESOURCE_CLAW_SLASH_SHEET,
+                                state->sheet + FUME_DRAGON_HEAD_PICTURES,
+                                1,
+                                0);
     REG_BG2PA = Q_8_8(0.5);
     btRenderBuildQuadStrip(FUME_STRIP_MESH, 4, 32, FUME_QUADS);
 
@@ -117,20 +125,24 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
         }
         if (frame == FUME_HIT_TICK)
         {
-            syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFillEntry(
+                canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             EFFECT_SHOW_DAMAGE(SE_CLATTER);
             state->shakeFrame = 8;
-            btEffectStartActorMotion(args->targets[0], 1, toFIXED(2), toFIXED(4), toFIXED(2), 120);
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 20);
+            btEffectStartActorMotion(
+                args->targets[0], 1, toFIXED(2), toFIXED(4), toFIXED(2), 120);
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 20);
             for (i = 0; i != FUME_BURSTS_MAX; i++)
             {
-                burst            = &state->particles[i];
-                burst->variant   = -i / 4 + 2;
-                burst->x         = toFIXED(target.x / 2);
-                burst->y         = toFIXED(target.y + (syRandom() & 15) - 32);
-                burst->velocityX = ((syRandom() % FumeLevels[args->variant][FUME_SPREAD])
-                                    - (FumeLevels[args->variant][FUME_SPREAD] >> 1))
-                                << 12;
+                burst          = &state->particles[i];
+                burst->variant = -i / 4 + 2;
+                burst->x       = toFIXED(target.x / 2);
+                burst->y       = toFIXED(target.y + (syRandom() & 15) - 32);
+                burst->velocityX =
+                    ((syRandom() % FumeLevels[args->variant][FUME_SPREAD])
+                     - (FumeLevels[args->variant][FUME_SPREAD] >> 1))
+                    << 12;
                 burst->velocityY = (192 - (syRandom() & 255)) << 10;
             }
         }
@@ -145,12 +157,15 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
                             state->sheet + FUME_FLASH_BURST_PICTURES
                                 + particle->variant / FUME_BURST_PICTURE_TICKS
                                       * PICTURE_BYTES(FLASH_BURST),
-                            FIXED_INTEGER_PART(particle->x) - FLASH_BURST_WIDTH / 2,
-                            FIXED_INTEGER_PART(particle->y) - FLASH_BURST_HEIGHT / 2,
+                            FIXED_INTEGER_PART(particle->x)
+                                - FLASH_BURST_WIDTH / 2,
+                            FIXED_INTEGER_PART(particle->y)
+                                - FLASH_BURST_HEIGHT / 2,
                             FLASH_BURST_WIDTH,
                             FLASH_BURST_HEIGHT);
                 }
-                btParticleAdvanceWithGravity2D(particle, 60, -FumeLevels[args->variant][FUME_LIFT]);
+                btParticleAdvanceWithGravity2D(
+                    particle, 60, -FumeLevels[args->variant][FUME_LIFT]);
             }
             particle->variant++;
         }
@@ -175,22 +190,26 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
             }
             if (frame >= FumeLevels[args->variant][FUME_TAIL_START])
             {
-                arc.tail = (frame - FumeLevels[args->variant][FUME_TAIL_START]) * FUME_ARC_GROWTH;
+                arc.tail = (frame - FumeLevels[args->variant][FUME_TAIL_START])
+                         * FUME_ARC_GROWTH;
                 if (arc.tail > FUME_ARC_SPAN)
                 {
                     arc.tail = FUME_ARC_SPAN;
                 }
             }
 
-            // The plume's corners, two a segment, stepping evenly from the tail's angle towards the
-            // head's on an ellipse from the caster to the target.
-            for (j = 0, step = arc.head - arc.tail, sweep = 0, vertex = 0; j != FUME_SEGMENTS;
+            // The plume's corners, two a segment, stepping evenly from the
+            // tail's angle towards the head's on an ellipse from the caster to
+            // the target.
+            for (j = 0, step = arc.head - arc.tail, sweep = 0, vertex = 0;
+                 j != FUME_SEGMENTS;
                  sweep += step, vertex += 2, j++)
             {
                 Sint32 distance = caster.x / 8 - target.x / 8;
                 Sint32 angle    = sweep + arc.tail * FUME_SEGMENTS;
-                Sint32 sway = (FIXEDtoINT(sySin((frame + j) * (TRIG_TURN / 16)) * FUME_SWAY)) * j
-                            / (FUME_SEGMENTS - 1);
+                Sint32 sway = (FIXEDtoINT(sySin((frame + j) * (TRIG_TURN / 16))
+                                          * FUME_SWAY))
+                            * j / (FUME_SEGMENTS - 1);
                 Sint32 height;
                 Sint32 thickness;
                 Sint32 radiusX;
@@ -216,15 +235,18 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
                 radiusX   = distance + half + sway;
                 for (; i != 2; i++)
                 {
-                    corners[vertex + i].x  = (FIXEDtoINT(syCos(angle) * radiusX)) - distance;
-                    corners[vertex + i].y  = -(FIXEDtoINT(sySin(angle) * radiusY));
+                    corners[vertex + i].x =
+                        (FIXEDtoINT(syCos(angle) * radiusX)) - distance;
+                    corners[vertex + i].y =
+                        -(FIXEDtoINT(sySin(angle) * radiusY));
                     corners[vertex + i].z  = 0;
                     radiusY               += thickness;
                     radiusX               += thickness;
                 }
                 if (j == FUME_SEGMENTS - 1)
                 {
-                    endX = (FIXEDtoINT((distance + sway) * syCos(angle))) - distance;
+                    endX = (FIXEDtoINT((distance + sway) * syCos(angle)))
+                         - distance;
                     endY = -(FIXEDtoINT((height + sway) * sySin(angle)));
                 }
             }
@@ -263,18 +285,21 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
                     btRenderTransformVertices(corners, vertices, FUME_CORNERS);
                     btRenderDrawModelList(model);
 
-                    // The head at the plume's end, turned with the arc, until it strikes.
+                    // The head at the plume's end, turned with the arc, until
+                    // it strikes.
                     if (frame <= FUME_HIT_TICK)
                     {
                         model->mesh       = BattleEffectSquareMesh;
                         texture.logWidth  = 6;
                         texture.logHeight = 6;
                         model->scrollU    = 0;
-                        texture.pixels    = state->sheet + FUME_DRAGON_HEAD_PICTURES;
+                        texture.pixels =
+                            state->sheet + FUME_DRAGON_HEAD_PICTURES;
                         syTranslate(toFIXED(endX), toFIXED(endY), 0);
                         syRotZ(DEGtoANG(90) - arc.head * (FUME_SEGMENTS - 1));
                         syMatrixScaleUniform(FUME_HEAD_SCALE(width));
-                        btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
+                        btRenderTransformVertices(
+                            BattleEffectSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
                     }
                 }

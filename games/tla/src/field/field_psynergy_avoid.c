@@ -1,8 +1,9 @@
 
 
-// The back half of one of Avoid's falling rings, a golden arc (FieldEffectArcSparkTiles) behind the
-// caster: it grows to full size by 3/64 a tick as it falls 2 pixels a tick around the caster, 9
-// pixels south of them and up to 5 more while small, and is gone 10 pixels above the ground (4 on
+// The back half of one of Avoid's falling rings, a golden arc
+// (FieldEffectArcSparkTiles) behind the caster: it grows to full size by 3/64 a
+// tick as it falls 2 pixels a tick around the caster, 9 pixels south of them
+// and up to 5 more while small, and is gone 10 pixels above the ground (4 on
 // the World Map).
 void fdAvoidUpdateRingBackHalf(ACTOR *particle)
 {
@@ -33,8 +34,8 @@ void fdAvoidUpdateRingBackHalf(ACTOR *particle)
     particle->z.fixed = src->z.fixed + ((toFIXED(1) - scale) * 5) + toFIXED(9);
 }
 
-// The ring's front half: the same arc drawn upside down in front of the caster, 16 pixels south and
-// up to 5 nearer while small.
+// The ring's front half: the same arc drawn upside down in front of the caster,
+// 16 pixels south and up to 5 nearer while small.
 void fdAvoidUpdateRingFrontHalf(ACTOR *particle)
 {
     ACTOR *src;
@@ -64,9 +65,9 @@ void fdAvoidUpdateRingFrontHalf(ACTOR *particle)
     particle->z.fixed = src->z.fixed - ((toFIXED(1) - scale) * 5) + toFIXED(16);
 }
 
-// Drops one of Avoid's rings onto source: its two halves start 64 pixels above it at 0.4 of full
-// size, drawn with the arc's tiles (FIELD_EFFECT_STATE.arcTileSlot), the front half over every
-// sprite.
+// Drops one of Avoid's rings onto source: its two halves start 64 pixels above
+// it at 0.4 of full size, drawn with the arc's tiles
+// (FIELD_EFFECT_STATE.arcTileSlot), the front half over every sprite.
 void fdAvoidDropRing(ACTOR *src)
 {
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;
@@ -78,8 +79,10 @@ void fdAvoidDropRing(ACTOR *src)
 
     for (arcIndex = 0; arcIndex <= 1; arcIndex++)
     {
-        actor = fdActorCreateStub(
-            SPRITE_GOLDEN_RINGS, src->x.fixed, src->y.fixed + toFIXED(64), src->z.fixed);
+        actor            = fdActorCreateStub(SPRITE_GOLDEN_RINGS,
+                                             src->x.fixed,
+                                             src->y.fixed + toFIXED(64),
+                                             src->z.fixed);
         actors[arcIndex] = actor;
         if (actor == NULL)
             continue;
@@ -95,9 +98,10 @@ void fdAvoidDropRing(ACTOR *src)
         fdSpriteStartAnimationStub((SPR *)sprite, 0);
         sprite->flags = 0;
         syVRAMCacheFreeEntry(sprite->slot);
-        sprite->slot                = effectState->arcTileSlot;
-        sprite->retainCacheEntry    = 1;
-        sprite->attribute.half.tile = VramCacheEntries[sprite->slot].offset >> 5;
+        sprite->slot             = effectState->arcTileSlot;
+        sprite->retainCacheEntry = 1;
+        sprite->attribute.half.tile =
+            VramCacheEntries[sprite->slot].offset >> 5;
         sprite->fullColor           = 0;
         sprite->shape               = 1;
         sprite->size                = 2;
@@ -111,8 +115,8 @@ void fdAvoidDropRing(ACTOR *src)
         ((DESCENDING_ARC_SPR *)leader->sprite)->attribute.byte.priority;
 }
 
-// The caster during Avoid (fdPsynergyAvoid): drops a ring onto itself every 5 ticks (7 on the World
-// Map), and spins in phase 1, 3/64 turn a tick.
+// The caster during Avoid (fdPsynergyAvoid): drops a ring onto itself every 5
+// ticks (7 on the World Map), and spins in phase 1, 3/64 turn a tick.
 void fdEffectUpdateAvoidCaster(ACTOR *caster)
 {
     Sint16 phase;
@@ -135,11 +139,12 @@ void fdEffectUpdateAvoidCaster(ACTOR *caster)
         caster->facing += TRIG_TURN * 3 / 64;
 }
 
-// Avoid (or the Sacred Feather) has worn off, and the game says so. "Avoid's effects wore off." (or
-// "Sacred Feather's ...").
+// Avoid (or the Sacred Feather) has worn off, and the game says so. "Avoid's
+// effects wore off." (or "Sacred Feather's ...").
 //
-// Clears MainRoutineStateWork.avoidDistance. Reached through fdPsynergyRunEnd when the Psynergy
-// request the leader's walking raises as Avoid runs out (field_engine_walking.c) is handled.
+// Clears MainRoutineStateWork.avoidDistance. Reached through fdPsynergyRunEnd
+// when the Psynergy request the leader's walking raises as Avoid runs out
+// (field_engine_walking.c) is handled.
 void fdPsynergyShowAvoidWoreOff(void)
 {
     MainRoutineStateWork.avoidDistance = 0;
@@ -157,13 +162,14 @@ void fdPsynergyShowAvoidWoreOff(void)
     fdWorldMapReloadPendingAreaGraphics();
 }
 
-// Avoid's flashes, 5 ticks each; then the ticks its outline blinks, the chime coming on the 15th.
+// Avoid's flashes, 5 ticks each; then the ticks its outline blinks, the chime
+// coming on the 15th.
 #define AVOID_FLASHES     20
 #define AVOID_BLINK_TICKS 70
 #define AVOID_CHIME_TICK  15
 
-// Avoid: the caster spins and flashes, then blinks, and encounters are kept away until Avoid wears
-// off.
+// Avoid: the caster spins and flashes, then blinks, and encounters are kept
+// away until Avoid wears off.
 void fdPsynergyAvoid(void)
 {
     FIELD_EFFECT_STATE *effectState;
@@ -184,8 +190,8 @@ void fdPsynergyAvoid(void)
     angle                    = actor->facing;
     flags                    = group->flags;
     slot                     = syVRAMCacheFindFreeEntry();
-    // The arcs' tiles (256 bytes) stay loaded until the Psynergy's end, and monsters stay away for
-    // the next 2,400 pixels the leader walks.
+    // The arcs' tiles (256 bytes) stay loaded until the Psynergy's end, and
+    // monsters stay away for the next 2,400 pixels the leader walks.
     effectState->arcTileSlot = slot;
     tiles                    = FieldEffectArcSparkTiles;
     syVRAMCacheLoad((Sint16)slot, 256, tiles);

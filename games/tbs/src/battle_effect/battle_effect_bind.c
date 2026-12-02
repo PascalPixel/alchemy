@@ -6,27 +6,32 @@
 // The particles each target's triangle keeps, and the flares along each edge.
 #define BIND_SLOTS_PER_TARGET      32
 #define BIND_EDGE_FLARES           24
-// The ticks the triangle of flares shrinks and turns before the rune shows, with the damage.
+// The ticks the triangle of flares shrinks and turns before the rune shows,
+// with the damage.
 #define BIND_RUNE_TICK             64
-// The Djinni of Bind's prelude sways this far either way, a sway every 32 ticks.
+// The Djinni of Bind's prelude sways this far either way, a sway every 32
+// ticks.
 #define BIND_DJINNI_SWAY           20
 // The ticks Triangle Strike's user takes to leap at the target.
 #define TRIANGLE_STRIKE_LEAP_TICKS 16
 
-// The blue ramp: one colour for each blue level from BG palette BLUE_RAMP_PALETTE (later from
-// BLUE_RAMP_SECOND_PALETTE), each colour's red and green half its blue. A pixel takes the colour
-// for RGB_LEVEL_MAX less its brightest channel, so the background turns blue with its light and
-// dark swapped.
+// The blue ramp: one colour for each blue level from BG palette
+// BLUE_RAMP_PALETTE (later from BLUE_RAMP_SECOND_PALETTE), each colour's red
+// and green half its blue. A pixel takes the colour for RGB_LEVEL_MAX less its
+// brightest channel, so the background turns blue with its light and dark
+// swapped.
 #define BLUE_RAMP_PALETTE          2
 #define BLUE_RAMP_SECOND_PALETTE   6
 #define BLUE_RAMP_COLORS           (RGB_LEVEL_MAX + 1)
-// The ramp's edge moves down a quarter of its speed in rows a tick, from this speed and a row
-// faster every four ticks, for at most BLUE_RAMP_TICKS or until it is past BLUE_RAMP_LAST_ROW.
+// The ramp's edge moves down a quarter of its speed in rows a tick, from this
+// speed and a row faster every four ticks, for at most BLUE_RAMP_TICKS or until
+// it is past BLUE_RAMP_LAST_ROW.
 #define BLUE_RAMP_START_SPEED      16
 #define BLUE_RAMP_TICKS            27
 #define BLUE_RAMP_LAST_ROW         248
 
-// Turns the screen into shades of blue, top down, with a ragged edge; nothing calls it.
+// Turns the screen into shades of blue, top down, with a ragged edge; nothing
+// calls it.
 UNUSED void btEffectConvertBackgroundToBlueRamp(void)
 {
     Sint32  i, x, y, row, end, speed;
@@ -63,7 +68,8 @@ UNUSED void btEffectConvertBackgroundToBlueRamp(void)
                 {
                     if (y < BATTLE_BACKGROUND_HEIGHT)
                     {
-                        pixel = BLUE_RAMP_PIXELS + BACKGROUND_PIXEL_OFFSET(x, y);
+                        pixel =
+                            BLUE_RAMP_PIXELS + BACKGROUND_PIXEL_OFFSET(x, y);
                         color = ((Sint16 *)BG_PLTT)[*pixel];
                         red   = RGB_RED(color);
                         green = RGB_GREEN(color);
@@ -72,12 +78,14 @@ UNUSED void btEffectConvertBackgroundToBlueRamp(void)
                             red = green;
                         if (red < blue)
                             red = blue;
-                        *pixel = BLUE_RAMP_PALETTE * PALETTE_COLORS + RGB_LEVEL_MAX - red;
+                        *pixel = BLUE_RAMP_PALETTE * PALETTE_COLORS
+                               + RGB_LEVEL_MAX - red;
                     }
                 }
             }
         }
-        syWordsCopy(BG_CHAR_BLOCK(2), BLUE_RAMP_PIXELS, BATTLE_BACKGROUND_BYTES);
+        syWordsCopy(
+            BG_CHAR_BLOCK(2), BLUE_RAMP_PIXELS, BATTLE_BACKGROUND_BYTES);
         sySynch(1);
         if (end > BLUE_RAMP_LAST_ROW)
             break;
@@ -92,15 +100,16 @@ UNUSED void btEffectConvertBackgroundToBlueRamp(void)
     }
     for (i = 0; i != BATTLE_BACKGROUND_BYTES; i++)
     {
-        BLUE_RAMP_PIXELS[i] += (BLUE_RAMP_SECOND_PALETTE - BLUE_RAMP_PALETTE) * PALETTE_COLORS;
+        BLUE_RAMP_PIXELS[i] +=
+            (BLUE_RAMP_SECOND_PALETTE - BLUE_RAMP_PALETTE) * PALETTE_COLORS;
     }
     syWordsCopy(BG_CHAR_BLOCK(2), BLUE_RAMP_PIXELS, BATTLE_BACKGROUND_BYTES);
     sySynch(1);
 }
 
-// A triangle of light spins and shrinks onto the first target, changing colour and leaving a fading
-// trail, then a rune stands on the target. The triangle's corners are projected onto the canvas and
-// each edge is stamped with flares.
+// A triangle of light spins and shrinks onto the first target, changing colour
+// and leaving a fading trail, then a rune stands on the target. The triangle's
+// corners are projected onto the canvas and each edge is stamped with flares.
 //
 // Abilities: Bind; Luff.
 void btEffectRunBind(BATTLE_EFFECT_PARM *args)
@@ -147,7 +156,8 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
     syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     palette += SHEET_PALETTE_BYTES;
     syDecompressTaggedLZ(palette, state->sheet);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET), graphics);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
+                         graphics);
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_BLUE_GLOW_SHEET),
                          state->sheet + BIND_FLARE_PICTURES);
     palette  = syResourceGetTableEntry(RESOURCE_JUPITER_DJINN_SHEET);
@@ -164,7 +174,8 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
         if (frame == BIND_RUNE_TICK)
             EFFECT_SHOW_DAMAGE(0);
         // The colours cycle through the hues.
-        btEffectUpdatePhasePalette(frame, TRIG_TURN - DEGtoANG(120), DEGtoANG(120), 0);
+        btEffectUpdatePhasePalette(
+            frame, TRIG_TURN - DEGtoANG(120), DEGtoANG(120), 0);
 
         // The Djinni sways, then rises away.
         if (state->args->prelude == 1)
@@ -172,27 +183,39 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
             Sint32 x;
             Sint32 y;
 
-            x = FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * BIND_DJINNI_SWAY) + originX + shift
-              - DJINNI_WIDTH / 2;
+            x = FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * BIND_DJINNI_SWAY)
+              + originX + shift - DJINNI_WIDTH / 2;
             y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4) + originY - 24;
             btEffectBuildCanvasBlitters(state->args->side, draw);
             if (frame > 32)
                 y = y - frame * 2 + 64;
-            draw[0](canvas, state->sheet + BIND_DJINNI_PICTURE, x, y, DJINNI_WIDTH, DJINNI_HEIGHT);
+            draw[0](canvas,
+                    state->sheet + BIND_DJINNI_PICTURE,
+                    x,
+                    y,
+                    DJINNI_WIDTH,
+                    DJINNI_HEIGHT);
             if (frame <= 3)
-                draw[1](
-                    canvas, state->sheet + BIND_DJINNI_PICTURE, x, y, DJINNI_WIDTH, DJINNI_HEIGHT);
+                draw[1](canvas,
+                        state->sheet + BIND_DJINNI_PICTURE,
+                        x,
+                        y,
+                        DJINNI_WIDTH,
+                        DJINNI_HEIGHT);
             EFFECT_RELEASE_BLITTERS();
         }
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
-        draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
         EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_LIGHTEN);
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+        draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            COMPOSITE_LIGHTEN);
         draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
         if (frame > 16 && (frame & 15) == 0)
             state->transferValue += CANVAS_FILL_WORD(1);
 
-        // Only the first target's triangle is drawn, though the ticks are counted for every target.
+        // Only the first target's triangle is drawn, though the ticks are
+        // counted for every target.
         for (member = 0; member != 1; member++)
         {
             memberFrame = frame - member * 8;
@@ -212,7 +235,8 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
                 {
                     for (j = 0; j != 3; j++)
                     {
-                        point = &state->particles[member * BIND_SLOTS_PER_TARGET + j];
+                        point = &state->particles[member * BIND_SLOTS_PER_TARGET
+                                                  + j];
                         syInitMatrix();
                         if (memberFrame < BIND_RUNE_TICK)
                         {
@@ -230,20 +254,30 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
                     }
                     for (j = 0; j != 3; j++)
                     {
-                        PARTICLE *from = &state->particles[j + member * BIND_SLOTS_PER_TARGET];
+                        PARTICLE *from =
+                            &state->particles[j
+                                              + member * BIND_SLOTS_PER_TARGET];
                         PARTICLE *to =
-                            &state->particles[(j + 1) % 3 + member * BIND_SLOTS_PER_TARGET];
+                            &state->particles[(j + 1) % 3
+                                              + member * BIND_SLOTS_PER_TARGET];
 
                         size = 5 - memberFrame / 16;
                         for (k = 0; k != BIND_EDGE_FLARES; k++)
                         {
                             Sint32 x = from->velocityX
-                                     + k * (to->velocityX - from->velocityX) / BIND_EDGE_FLARES;
+                                     + k * (to->velocityX - from->velocityX)
+                                           / BIND_EDGE_FLARES;
                             Sint32 y = from->velocityY
-                                     + k * (to->velocityY - from->velocityY) / BIND_EDGE_FLARES;
+                                     + k * (to->velocityY - from->velocityY)
+                                           / BIND_EDGE_FLARES;
 
-                            EFFECT_DRAW_FLARE(
-                                draw[0], canvas, state->sheet + BIND_FLARE_PICTURES, x, y, size);
+                            EFFECT_DRAW_FLARE(draw[0],
+                                              canvas,
+                                              state->sheet
+                                                  + BIND_FLARE_PICTURES,
+                                              x,
+                                              y,
+                                              size);
                         }
                     }
                 }
@@ -273,10 +307,10 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-// Unused: no row of AbilityBattleEffects in either game names its kind, and the handler table is
-// reached with no other kind (btEffectRunFromTable), so the player never sees it. Its tick loop is
-// btEffectRunBind's, without the Djinni prelude, and on tick 46 it starts the user's approach to
-// the first target.
+// Unused: no row of AbilityBattleEffects in either game names its kind, and the
+// handler table is reached with no other kind (btEffectRunFromTable), so the
+// player never sees it. Its tick loop is btEffectRunBind's, without the Djinni
+// prelude, and on tick 46 it starts the user's approach to the first target.
 void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
 {
     SCREEN_POINT         anchor;
@@ -311,7 +345,8 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
     syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     palette += SHEET_PALETTE_BYTES;
     syDecompressTaggedLZ(palette, state->sheet);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET), graphics);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
+                         graphics);
     palette = syResourceGetTableEntry(RESOURCE_BLUE_GLOW_SHEET);
     syDecompressTaggedLZ(palette, state->sheet + BIND_FLARE_PICTURES);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(4));
@@ -326,18 +361,24 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
             EFFECT_SHOW_DAMAGE(0);
         // The user sets off towards the target.
         if (frame == 46)
-            btMotionApproachTargetStub(
-                state->args->user, state->args->targets[0], TRIANGLE_STRIKE_LEAP_TICKS, 0);
-        btEffectUpdatePhasePalette(frame, TRIG_TURN - DEGtoANG(120), DEGtoANG(120), 0);
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
-        draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
+            btMotionApproachTargetStub(state->args->user,
+                                       state->args->targets[0],
+                                       TRIANGLE_STRIKE_LEAP_TICKS,
+                                       0);
+        btEffectUpdatePhasePalette(
+            frame, TRIG_TURN - DEGtoANG(120), DEGtoANG(120), 0);
         EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_LIGHTEN);
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+        draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            COMPOSITE_LIGHTEN);
         draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
         if (frame > 16 && (frame & 15) == 0)
             state->transferValue += CANVAS_FILL_WORD(1);
 
-        // Only the first target's triangle is drawn, though the ticks are counted for every target.
+        // Only the first target's triangle is drawn, though the ticks are
+        // counted for every target.
         for (member = 0; member != 1; member++)
         {
             memberFrame = frame - member * 8;
@@ -356,7 +397,8 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
                 {
                     for (j = 0; j != 3; j++)
                     {
-                        point = &state->particles[member * BIND_SLOTS_PER_TARGET + j];
+                        point = &state->particles[member * BIND_SLOTS_PER_TARGET
+                                                  + j];
                         syInitMatrix();
                         if (memberFrame < BIND_RUNE_TICK)
                         {
@@ -374,20 +416,30 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
                     }
                     for (j = 0; j != 3; j++)
                     {
-                        PARTICLE *from = &state->particles[j + member * BIND_SLOTS_PER_TARGET];
+                        PARTICLE *from =
+                            &state->particles[j
+                                              + member * BIND_SLOTS_PER_TARGET];
                         PARTICLE *to =
-                            &state->particles[(j + 1) % 3 + member * BIND_SLOTS_PER_TARGET];
+                            &state->particles[(j + 1) % 3
+                                              + member * BIND_SLOTS_PER_TARGET];
 
                         size = 5 - memberFrame / 16;
                         for (k = 0; k != BIND_EDGE_FLARES; k++)
                         {
                             Sint32 x = from->velocityX
-                                     + k * (to->velocityX - from->velocityX) / BIND_EDGE_FLARES;
+                                     + k * (to->velocityX - from->velocityX)
+                                           / BIND_EDGE_FLARES;
                             Sint32 y = from->velocityY
-                                     + k * (to->velocityY - from->velocityY) / BIND_EDGE_FLARES;
+                                     + k * (to->velocityY - from->velocityY)
+                                           / BIND_EDGE_FLARES;
 
-                            EFFECT_DRAW_FLARE(
-                                draw[0], canvas, state->sheet + BIND_FLARE_PICTURES, x, y, size);
+                            EFFECT_DRAW_FLARE(draw[0],
+                                              canvas,
+                                              state->sheet
+                                                  + BIND_FLARE_PICTURES,
+                                              x,
+                                              y,
+                                              size);
                         }
                     }
                 }

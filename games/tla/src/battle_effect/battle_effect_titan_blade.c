@@ -1,5 +1,5 @@
-// The great sword that falls onto the target in Titan Blade and Acheron's Grief. Part of
-// battle_effect.c.
+// The great sword that falls onto the target in Titan Blade and Acheron's
+// Grief. Part of battle_effect.c.
 
 // The falling sword's modes (btEffectRunFallingSword).
 typedef enum FALLING_SWORD_MODE
@@ -8,12 +8,13 @@ typedef enum FALLING_SWORD_MODE
     FALLING_SWORD_ACHERONS_GRIEF
 } FALLING_SWORD_MODE;
 
-// A flash waits out its life, the ring's inner ones least, and in its last FLASH_BURN_TICKS burns
-// down from FlashBurstSheet's fireball to embers, a picture every three ticks.
+// A flash waits out its life, the ring's inner ones least, and in its last
+// FLASH_BURN_TICKS burns down from FlashBurstSheet's fireball to embers, a
+// picture every three ticks.
 #define FLASH_LIFE       25
 #define FLASH_BURN_TICKS 18
-// The canvas line the sparks bounce on, and where the falling sword, its pillar of fire and its
-// dust stop.
+// The canvas line the sparks bounce on, and where the falling sword, its pillar
+// of fire and its dust stop.
 #define SWORD_GROUND_Y   108
 
 // Abilities: Titan Blade.
@@ -29,7 +30,7 @@ void btEffectRunAcheronsGrief(BATTLE_EFFECT_PARM *args)
 }
 
 // The sword's sparks, in the map cell buffer after the dust (PARTICLES).
-#define TITAN_BLADE_SWORD_SPARKS                                                                   \
+#define TITAN_BLADE_SWORD_SPARKS                                               \
     ((PARTICLE *)(RamMapMetatileBuffer + TITAN_BLADE_DUST * sizeof(PARTICLE)))
 
 #define TITAN_BLADE_TICKS          102
@@ -55,23 +56,24 @@ void btEffectRunAcheronsGrief(BATTLE_EFFECT_PARM *args)
 // The sword comes down to TITAN_BLADE_SWORD_HOLD_TOP and holds there.
 #define TITAN_BLADE_SWORD_HOLD_TOP 16
 
-// From TITAN_BLADE_PILLAR_TICK, for TITAN_BLADE_PILLAR_TICKS, the pillar of fire rises and
-// TITAN_BLADE_DUST_PER_TICK more dust spouts each tick.
+// From TITAN_BLADE_PILLAR_TICK, for TITAN_BLADE_PILLAR_TICKS, the pillar of
+// fire rises and TITAN_BLADE_DUST_PER_TICK more dust spouts each tick.
 #define TITAN_BLADE_PILLAR_TICK    32
 #define TITAN_BLADE_PILLAR_TICKS   32
 #define TITAN_BLADE_DUST_PER_TICK  16
-// How far behind their climb the pillar's flames start, which sets the line of FirePillarSheetA's
-// column they show first.
+// How far behind their climb the pillar's flames start, which sets the line of
+// FirePillarSheetA's column they show first.
 #define TITAN_BLADE_PILLAR_PHASE   256
 
 // The sword strikes: the crash, the damage and the canvas filled bright.
 #define TITAN_BLADE_STRIKE_TICK    60
 
-// A great sword falls from the sky onto the target, a pillar of fire and dust spouting under it,
-// and drives into the ground in a burst of flashes and sparks. The sword comes down fast, holds,
-// sinks slowly while the pillar rises and then plunges; the canvas floods white as it arrives and
-// as it strikes, and every target is struck a little after. Acheron's Grief shows the same sword in
-// other colours.
+// A great sword falls from the sky onto the target, a pillar of fire and dust
+// spouting under it, and drives into the ground in a burst of flashes and
+// sparks. The sword comes down fast, holds, sinks slowly while the pillar rises
+// and then plunges; the canvas floods white as it arrives and as it strikes,
+// and every target is struck a little after. Acheron's Grief shows the same
+// sword in other colours.
 void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state;
@@ -97,19 +99,26 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw[0] = RamHeapSlots->ramCode;
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
     draw[1] = RamHeapSlots->ramCodePaired;
 
     // No caller passes a third mode: both abilities draw the sword.
     if (mode != 2)
-        btResourceLoadAndDecompress(
-            RESOURCE_SWORD_SHEET, state->sheet + TITAN_BLADE_SWORD_PICTURE, 1, 1);
-    btResourceLoadAndDecompress(RESOURCE_FIRE_PILLAR_SHEET_A, state->sheet, 1, 0);
+        btResourceLoadAndDecompress(RESOURCE_SWORD_SHEET,
+                                    state->sheet + TITAN_BLADE_SWORD_PICTURE,
+                                    1,
+                                    1);
     btResourceLoadAndDecompress(
-        RESOURCE_FLASH_BURST_SHEET, state->sheet + TITAN_BLADE_FLASH_PICTURES, 1, 0);
+        RESOURCE_FIRE_PILLAR_SHEET_A, state->sheet, 1, 0);
+    btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET,
+                                state->sheet + TITAN_BLADE_FLASH_PICTURES,
+                                1,
+                                0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, cells, 0, 0);
 
-    // Acheron's Grief turns the canvas's colours: red to blue, blue to green, green to red.
+    // Acheron's Grief turns the canvas's colours: red to blue, blue to green,
+    // green to red.
     if (mode == FALLING_SWORD_ACHERONS_GRIEF)
     {
         Uint16 *color = (Uint16 *)BG_PLTT;
@@ -124,7 +133,8 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
     }
 
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     // 32 flashes on rings, two pixels apart.
     for (i = 0; i != TITAN_BLADE_FLASHES; i++)
@@ -172,9 +182,10 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             if (frame == 61)
             {
-                syWordsCopyEntry((void *)BG_PLTT,
-                                 syResourceGetTableEntry(RESOURCE_LIGHTNING_BOLT_SHEET),
-                                 SHEET_PALETTE_BYTES);
+                syWordsCopyEntry(
+                    (void *)BG_PLTT,
+                    syResourceGetTableEntry(RESOURCE_LIGHTNING_BOLT_SHEET),
+                    SHEET_PALETTE_BYTES);
                 btPaletteMirrorBgColors();
             }
         }
@@ -214,7 +225,8 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (life >= 0 && life < FLASH_BURN_TICKS)
                     draw[0](canvas,
                             state->sheet
-                                + TitanBladeFlashPictures[life / 3] * PICTURE_BYTES(FLASH_BURST)
+                                + TitanBladeFlashPictures[life / 3]
+                                      * PICTURE_BYTES(FLASH_BURST)
                                 + TITAN_BLADE_FLASH_PICTURES,
                             x - FLASH_BURST_WIDTH / 2,
                             y + 48,
@@ -225,7 +237,8 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
         }
 
-        // The dust: a fountain at tick 28, then more each tick while the pillar rises.
+        // The dust: a fountain at tick 28, then more each tick while the pillar
+        // rises.
         if (frame == 28)
         {
             for (i = 0; i != TITAN_BLADE_FIRST_DUST; i++)
@@ -237,10 +250,10 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     Sint32 speed;
                     Sint32 angle;
 
-                    speed           = syRandom() & 63;
-                    angle           = syRandom() & TRIG_ANGLE_MASK;
-                    dust->x         = ((sySin(angle) * speed) >> 3) + origin;
-                    dust->y         = ((syCos(angle) * speed) >> 2) + toFIXED(96);
+                    speed   = syRandom() & 63;
+                    angle   = syRandom() & TRIG_ANGLE_MASK;
+                    dust->x = ((sySin(angle) * speed) >> 3) + origin;
+                    dust->y = ((syCos(angle) * speed) >> 2) + toFIXED(96);
                     dust->velocityX = ((syRandom() & 63) - 32) << 14;
                     dust->velocityY = (-(syRandom() & 63) - 8) << 13;
                     dust->variant   = 0;
@@ -263,10 +276,10 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     Sint32 speed;
                     Sint32 angle;
 
-                    speed           = syRandom() & 63;
-                    angle           = syRandom() & TRIG_ANGLE_MASK;
-                    dust->x         = ((sySin(angle) * speed) >> 3) + origin;
-                    dust->y         = ((syCos(angle) * speed) >> 2) + toFIXED(96);
+                    speed   = syRandom() & 63;
+                    angle   = syRandom() & TRIG_ANGLE_MASK;
+                    dust->x = ((sySin(angle) * speed) >> 3) + origin;
+                    dust->y = ((syCos(angle) * speed) >> 2) + toFIXED(96);
                     dust->velocityX = ((syRandom() & 63) - 32) << 14;
                     dust->velocityY = (-(syRandom() & 63) - 8) << 13;
                     dust->variant   = 0;
@@ -293,11 +306,17 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
                  SWORD_GROUND_Y - FIRE_PILLAR_HEIGHT - scroll,
                  FIRE_PILLAR_WIDTH,
                  height);
-            blit(canvas, src, x, SWORD_GROUND_Y - scroll, FIRE_PILLAR_WIDTH, scroll);
+            blit(canvas,
+                 src,
+                 x,
+                 SWORD_GROUND_Y - scroll,
+                 FIRE_PILLAR_WIDTH,
+                 scroll);
         }
 
-        // The dust grows as it falls and toward the end. It stops at tick 71, so only the first two
-        // of the later sizes, and never the lift from tick 80, are reached.
+        // The dust grows as it falls and toward the end. It stops at tick 71,
+        // so only the first two of the later sizes, and never the lift from
+        // tick 80, are reached.
         if (frame <= 71)
         {
             for (i = 0; i != TITAN_BLADE_DRAWN_DUST; i++)
@@ -337,14 +356,15 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     dust->velocityX = dust->velocityX * 62 / DAMPING_SCALE;
                     dust->velocityY = dust->velocityY * 62 / DAMPING_SCALE;
                     dust->variant++;
-                    if (dust->velocityY > 0 && FIXED_INTEGER_PART(dust->y) > SWORD_GROUND_Y)
+                    if (dust->velocityY > 0
+                        && FIXED_INTEGER_PART(dust->y) > SWORD_GROUND_Y)
                         dust->variant = -1;
                 }
             }
         }
 
-        // The sword: down 16 pixels a tick, held, sinking while the pillar rises, plunging after
-        // the strike; it is not drawn below the ground.
+        // The sword: down 16 pixels a tick, held, sinking while the pillar
+        // rises, plunging after the strike; it is not drawn below the ground.
         if (frame <= 95)
         {
             Sint32 x;
@@ -385,7 +405,8 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     Sint32 y;
                     Sint32 size;
 
-                    btParticleAdvanceWithGravity2D(spark, PARTICLE_DAMPING_NONE, toFIXED(1) / 8);
+                    btParticleAdvanceWithGravity2D(
+                        spark, PARTICLE_DAMPING_NONE, toFIXED(1) / 8);
                     y = spark->y;
                     spark->variant--;
                     if (y > toFIXED(SWORD_GROUND_Y))
@@ -412,7 +433,8 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
         }
 
-        // The hit, and the canvas flooded as the sword arrives and as it strikes.
+        // The hit, and the canvas flooded as the sword arrives and as it
+        // strikes.
         if (frame == 68)
         {
             for (i = 0; i != args->targetCount; i++)
@@ -423,11 +445,14 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
         if (frame == 9)
         {
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
-            syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
+            syWordsFillEntry(
+                canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
         if (frame == TITAN_BLADE_STRIKE_TICK)
-            syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFillEntry(
+                canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
 
         btCameraShake(16, 16);
         EFFECT_END_TICK(state);

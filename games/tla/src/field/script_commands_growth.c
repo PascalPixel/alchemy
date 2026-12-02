@@ -1,4 +1,5 @@
-// Growth: growing plants, hanging vines and scattering leaves. Part of script_commands.c.
+// Growth: growing plants, hanging vines and scattering leaves. Part of
+// script_commands.c.
 
 // What Growth does to its target.
 typedef enum GROWTH_TARGET_KIND
@@ -8,10 +9,11 @@ typedef enum GROWTH_TARGET_KIND
     GROWTH_ON_ARROW_PLANT       // the scene's script makes it point
 } GROWTH_TARGET_KIND;
 
-// Growth cast on a target: the burst of particles, then the target takes its grown animation and
-// the underfoot priority, with SE_RECOVERY. Sprouting leaves (SPRITE_SPROUTING_LEAVES) instead drop
-// five vines round the Psynergy's position and hang a vine (fdHangingVineHang). On an arrow plant
-// Growth's own effect only plays SE_RECOVERY; the scene's script turns it into an arrow
+// Growth cast on a target: the burst of particles, then the target takes its
+// grown animation and the underfoot priority, with SE_RECOVERY. Sprouting
+// leaves (SPRITE_SPROUTING_LEAVES) instead drop five vines round the Psynergy's
+// position and hang a vine (fdHangingVineHang). On an arrow plant Growth's own
+// effect only plays SE_RECOVERY; the scene's script turns it into an arrow
 // (scGaiaRockInsidePlantPointsTheWay).
 void fdPsynergyGrowthOnTarget(Sint32 unused)
 {
@@ -53,7 +55,8 @@ void fdPsynergyGrowthOnTarget(Sint32 unused)
             distance      = syRandom() * 6 + toFIXED(4);
             syVectorAddPolarOffset(distance, syRandom(), pos.values);
             pos.values[1] = scene->y;
-            piece         = fdActorSpawn(SPRITE_VINE, pos.values[0], pos.values[1], pos.values[2]);
+            piece         = fdActorSpawn(
+                SPRITE_VINE, pos.values[0], pos.values[1], pos.values[2]);
             if (piece != 0)
             {
                 fdActorStartScriptStub(piece, GrowthLeafScript);
@@ -71,8 +74,9 @@ void fdPsynergyGrowthOnTarget(Sint32 unused)
     fdPsynergyFadeFromCastColor();
 }
 
-// When Growth is cast with no target, particles fly out from in front of the caster, and then five
-// vine leaves drop 4 to 10 pixels round the Psynergy's position.
+// When Growth is cast with no target, particles fly out from in front of the
+// caster, and then five vine leaves drop 4 to 10 pixels round the Psynergy's
+// position.
 void fdPsynergyGrowth(void)
 {
     FIELD_EFFECT_STATE   *state = RamHeapSlots->fieldEffectState;
@@ -91,7 +95,8 @@ void fdPsynergyGrowth(void)
         randomValue   = (syRandom() * 6) + toFIXED(4);
         syVectorAddPolarOffset(randomValue, syRandom(), pos.values);
         pos.values[1] = state->y;
-        object        = fdActorSpawn(SPRITE_VINE, pos.values[0], pos.values[1], pos.values[2]);
+        object        = fdActorSpawn(
+            SPRITE_VINE, pos.values[0], pos.values[1], pos.values[2]);
         if (object != 0)
         {
             fdActorStartScriptStub(object, GrowthLeafScript);
@@ -105,8 +110,8 @@ void fdPsynergyGrowth(void)
 
 #define BURST_FIELD_PARTICLES 24
 
-// Sends BURST_FIELD_PARTICLES particles, one every 2 ticks, from in front of the caster to points
-// round the Psynergy's position.
+// Sends BURST_FIELD_PARTICLES particles, one every 2 ticks, from in front of
+// the caster to points round the Psynergy's position.
 void fdEffectSpawnBurstParticleField(void)
 {
     FIELD_EFFECT_STATE *state;
@@ -147,9 +152,9 @@ void fdEffectSpawnBurstParticleField(void)
             syVectorAddPolarOffset(toFIXED(10), *(Uint16 *)&state->angle, pos);
         }
 
-        object                          = fdActorSpawn(SPRITE_PARTICLE, pos[0], pos[1], pos[2]);
-        visual                          = &((BURST_PARTICLE_VISUAL_GROUP *)object->sprite)->primary;
-        child                           = &((BURST_PARTICLE_VISUAL_GROUP *)object->sprite)->child;
+        object = fdActorSpawn(SPRITE_PARTICLE, pos[0], pos[1], pos[2]);
+        visual = &((BURST_PARTICLE_VISUAL_GROUP *)object->sprite)->primary;
+        child  = &((BURST_PARTICLE_VISUAL_GROUP *)object->sprite)->child;
         child->fullColor                = visual->fullColor;
         child->size                     = visual->size;
         child->shape                    = visual->shape;
@@ -173,7 +178,8 @@ void fdEffectSpawnBurstParticleField(void)
             p[1] = state->y;
             p[2] = state->z;
             if (*(Uint16 *)&state->angle == TRIG_TURN * 3 / 4)
-                syVectorAddPolarOffset(toFIXED(14), *(Uint16 *)&state->angle, p);
+                syVectorAddPolarOffset(
+                    toFIXED(14), *(Uint16 *)&state->angle, p);
             distance = syRandom() * 6 + toFIXED(4);
             syVectorAddPolarOffset(distance, syRandom(), p);
             fdActorSetMoveTargetStub(object, p[0], p[1], p[2]);

@@ -1,4 +1,5 @@
-// The eight party members' growth curves, element bonuses, starting levels and starting equipment.
+// The eight party members' growth curves, element bonuses, starting levels and
+// starting equipment.
 
 #include "item_ids.h"
 #include "game/game.h"

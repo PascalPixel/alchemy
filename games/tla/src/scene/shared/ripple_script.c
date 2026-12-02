@@ -1,5 +1,6 @@
-// The script of a ripple widening on the water over an actor (scActorEmitRipples), which the Apojii
-// Islands' and Aqua Rock's overlays keep a copy of.
+// The script of a ripple widening on the water over an actor
+// (scActorEmitRipples), which the Apojii Islands' and Aqua Rock's overlays keep
+// a copy of.
 
 // A ripple rises a quarter of a pixel a tick for 31 ticks, then is released.
 Uint32 RippleScript[] = {

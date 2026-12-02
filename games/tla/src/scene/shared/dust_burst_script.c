@@ -1,8 +1,9 @@
-// The script of a cloud of dust that bursts from breaking stone (scDustBurst) and of a vent's puff,
-// which the scenes with rubble and Taopo Swamp and Aqua Rock keep a copy of.
+// The script of a cloud of dust that bursts from breaking stone (scDustBurst)
+// and of a vent's puff, which the scenes with rubble and Taopo Swamp and Aqua
+// Rock keep a copy of.
 //
-// An includer whose overlay places the script after its pictures defines DUST_SCRIPT_SECTION as
-// LATE_DATA first.
+// An includer whose overlay places the script after its pictures defines
+// DUST_SCRIPT_SECTION as LATE_DATA first.
 
 #ifndef DUST_SCRIPT_SECTION
 #    define DUST_SCRIPT_SECTION

@@ -5,8 +5,8 @@
 
 // The model records the battle effects hand to the ARM model renderer.
 
-// A corner of a model, as btRenderTransformVertices and btRenderProjectVertices read it: signed
-// whole pixels, padded to a word.
+// A corner of a model, as btRenderTransformVertices and btRenderProjectVertices
+// read it: signed whole pixels, padded to a word.
 typedef struct MODEL_VERTEX
 {
     Sint8 x;
@@ -24,7 +24,8 @@ typedef struct PROJECTED_VERTEX
     Sint16 unused; // no code names it
 } PROJECTED_VERTEX;
 
-// A texture for the ARM model renderer: its size as powers of two and the address of its pixels.
+// A texture for the ARM model renderer: its size as powers of two and the
+// address of its pixels.
 typedef struct MODEL_TEXTURE
 {
     Uint32       logWidth  : 8;  // the width is 1 << logWidth pixels
@@ -33,17 +34,20 @@ typedef struct MODEL_TEXTURE
     const Uint8 *pixels;
 } MODEL_TEXTURE;
 
-// One entry of the list btRenderDrawModelList draws: which rasterizer draws it, its faces and their
-// transformed corners, its texture and its shade. btRenderAllocateModelList ends the list with a
-// cleared entry.
+// One entry of the list btRenderDrawModelList draws: which rasterizer draws it,
+// its faces and their transformed corners, its texture and its shade.
+// btRenderAllocateModelList ends the list with a cleared entry.
 typedef struct RENDER_MODEL
 {
-    long           kind;     // the rasterizer kernel that draws it; 0 ends the list
-    Sint32         flags;    // MODEL_TEXTURE_IN_PLACE keeps the texture where it is
+    long           kind;     // the rasterizer kernel that draws it; 0 ends the
+                             // list
+    Sint32         flags;    // MODEL_TEXTURE_IN_PLACE keeps the texture where
+                             // it is
     const Uint16  *mesh;     // the faces, as the effect tables write them
     Sint16        *vertices; // the corners btRenderTransformVertices wrote
     MODEL_TEXTURE *texture;
-    long           shade;    // textured model brightness; solid model face colours, by address
+    long           shade;    // textured model brightness; solid model face
+                             // colours, by address
     Uint8          scrollU;  // how far the texture is scrolled across
     Uint8          scrollV;  // how far the texture is scrolled down
 } RENDER_MODEL;
@@ -51,10 +55,14 @@ typedef struct RENDER_MODEL
 // A texture's scroll wraps within 128 texels.
 #define TEXTURE_SCROLL_MASK 0x7f
 
-// Draws a list of models, ended by a cleared entry: each model's rasterizer is copied into IWRAM
-// for a run of its kind, and its texture with it where there is room.
+// Draws a list of models, ended by a cleared entry: each model's rasterizer is
+// copied into IWRAM for a run of its kind, and its texture with it where there
+// is room.
 void btRenderDrawModelList(RENDER_MODEL *model);
-// Projects count model vertices through syConvert3Dto2D into screen coordinates.
-void btRenderProjectVertices(MODEL_VERTEX *vertices, PROJECTED_VERTEX *screen, Sint32 count);
+// Projects count model vertices through syConvert3Dto2D into screen
+// coordinates.
+void btRenderProjectVertices(MODEL_VERTEX     *vertices,
+                             PROJECTED_VERTEX *screen,
+                             Sint32            count);
 
 #endif

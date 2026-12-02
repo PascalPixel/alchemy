@@ -1,19 +1,20 @@
-// The debug menus, none of which the game opens: the sound test, a debug menu of five rows ("Full
-// PP and Money" to "Change of hero"), the warp menu's nine story presets, and the grid of field
-// Psynergy to set as a shortcut. Part of window.c.
+// The debug menus, none of which the game opens: the sound test, a debug menu
+// of five rows ("Full PP and Money" to "Change of hero"), the warp menu's nine
+// story presets, and the grid of field Psynergy to set as a shortcut. Part of
+// window.c.
 
 #include "item_ids.h"
 #include "field/engine_stubs.h"
 #include "field/field_engine.h"
 
 extern const SOUND_TEST_VALUES DebugSoundTestStartValues;
-extern const Uint8             SoundTestMusicString[], SoundTestJingleString[], SoundTestSeString[],
-    SoundTestPresetString[];
+extern const Uint8             SoundTestMusicString[], SoundTestJingleString[],
+    SoundTestSeString[], SoundTestPresetString[];
 extern Uint8       MsgFullPpAndMoney[];
 extern const Uint8 DebugShortcutNoAbilityName[];
 
-// The sound test's rows (SOUND_TEST_VALUES.values), and how many sound presets its last row steps
-// through.
+// The sound test's rows (SOUND_TEST_VALUES.values), and how many sound presets
+// its last row steps through.
 typedef enum SOUND_TEST_ROW
 {
     SOUND_TEST_MUSIC        = 0,
@@ -36,7 +37,8 @@ void mnDebugSoundTestStepCursor(void)
 // Allocates the sound test's state and starts its cursor event.
 void mnDebugSoundTestInit(void)
 {
-    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU, sizeof(SETTINGS_MENU_STATE));
+    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
+                                          sizeof(SETTINGS_MENU_STATE));
 
     DMA_FILL32(0, state, sizeof(SETTINGS_MENU_STATE));
     sySetEvent(mnDebugSoundTestStepCursor, EVENT_PASS_TICK);
@@ -55,17 +57,23 @@ WINDOW *mnDebugSoundTestOpen(void)
     SETTINGS_MENU_STATE *state = RamHeapSlots->settingsMenu;
     WINDOW              *window;
 
-    window               = mnWindowCreate(7, 3, 15, 9, WINDOW_FLAG_INSTANT);
-    state->cursor.sprite = mnWindowSpriteCreate(
-        mnPointingHandLoadIntoFreeSlot(), WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
-    mnCursorSetPosImmediateStub(&state->cursor, (window->x << 3) - 4, (window->y << 3) + 12);
+    window = mnWindowCreate(7, 3, 15, 9, WINDOW_FLAG_INSTANT);
+    state->cursor.sprite =
+        mnWindowSpriteCreate(mnPointingHandLoadIntoFreeSlot(),
+                             WINDOW_SPRITE_SIZE_16X16,
+                             window,
+                             0,
+                             0);
+    mnCursorSetPosImmediateStub(
+        &state->cursor, (window->x << 3) - 4, (window->y << 3) + 12);
     return window;
 }
 
-// Unused: the debug sound test. Four values (music, jingle, sound effect, sound preset) start from
-// DebugSoundTestStartValues; up and down pick one, left and right step it by 1, L and R by
-// DEBUG_LARGE_STEP; A plays it (the fourth loads its preset parameters), START fades out the sound
-// and stops the music, and B leaves.
+// Unused: the debug sound test. Four values (music, jingle, sound effect, sound
+// preset) start from DebugSoundTestStartValues; up and down pick one, left and
+// right step it by 1, L and R by DEBUG_LARGE_STEP; A plays it (the fourth loads
+// its preset parameters), START fades out the sound and stops the music, and B
+// leaves.
 UNUSED Sint32 mnDebugSoundTestRun(void)
 {
     SOUND_TEST_VALUES    test;
@@ -90,18 +98,26 @@ UNUSED Sint32 mnDebugSoundTestRun(void)
             redraw = 0;
             cursor = (cursor + rows) % rows;
             test.values[SOUND_TEST_PRESET] =
-                (test.values[SOUND_TEST_PRESET] + SOUND_TEST_PRESETS) % SOUND_TEST_PRESETS;
+                (test.values[SOUND_TEST_PRESET] + SOUND_TEST_PRESETS)
+                % SOUND_TEST_PRESETS;
             mnWindowSpriteRedrawSavedRect(window);
             for (i = 0, y = 2; i < SOUND_TEST_ROWS - 1; i++, y += 2)
                 mnWindowDrawDividerLine(window, 0, y, 14, y);
             for (i = 0, value = test.values; i < SOUND_TEST_ROWS; i++)
-                mnTextDrawNumberInWindow(*value++, 0, (Sint32)window, 72, i * 16);
-            mnTextDrawStringInWindow((Uint8 *)SoundTestMusicString, (Sint32)window, 8, 0);
-            mnTextDrawStringInWindow((Uint8 *)SoundTestJingleString, (Sint32)window, 8, 16);
-            mnTextDrawStringInWindow((Uint8 *)SoundTestSeString, (Sint32)window, 8, 32);
-            mnTextDrawStringInWindow((Uint8 *)SoundTestPresetString, (Sint32)window, 8, 48);
-            mnCursorSetStub(
-                &state->cursor, (window->x << 3) - 4, (window->y << 3) + (cursor << 4) + 12, 3);
+                mnTextDrawNumberInWindow(
+                    *value++, 0, (Sint32)window, 72, i * 16);
+            mnTextDrawStringInWindow(
+                (Uint8 *)SoundTestMusicString, (Sint32)window, 8, 0);
+            mnTextDrawStringInWindow(
+                (Uint8 *)SoundTestJingleString, (Sint32)window, 8, 16);
+            mnTextDrawStringInWindow(
+                (Uint8 *)SoundTestSeString, (Sint32)window, 8, 32);
+            mnTextDrawStringInWindow(
+                (Uint8 *)SoundTestPresetString, (Sint32)window, 8, 48);
+            mnCursorSetStub(&state->cursor,
+                            (window->x << 3) - 4,
+                            (window->y << 3) + (cursor << 4) + 12,
+                            3);
         }
         sySynch(1);
         if (PerWork.push & KEY_B)
@@ -166,7 +182,8 @@ void mnDebugMenuStepCursor(void)
 // Allocates the debug menu's state and starts its cursor event.
 void mnDebugMenuInit(void)
 {
-    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU, sizeof(SETTINGS_MENU_STATE));
+    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
+                                          sizeof(SETTINGS_MENU_STATE));
 
     DMA_FILL32(0, state, sizeof(SETTINGS_MENU_STATE));
     sySetEvent(mnDebugMenuStepCursor, EVENT_PASS_TICK);
@@ -179,13 +196,13 @@ void mnDebugMenuRelease(void)
     syHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
-// Opens the debug menu's window: its five rows, from "Full PP and Money" (MsgFullPpAndMoney) to
-// "Change of hero", with a divider under each.
+// Opens the debug menu's window: its five rows, from "Full PP and Money"
+// (MsgFullPpAndMoney) to "Change of hero", with a divider under each.
 WINDOW *mnDebugMenuOpen(void)
 {
-    SETTINGS_MENU_STATE *state  = RamHeapSlots->settingsMenu;
-    WINDOW              *window = mnWindowCreate(6, 2, 18, 16, WINDOW_FLAG_INSTANT);
-    Sint32               i;
+    SETTINGS_MENU_STATE *state = RamHeapSlots->settingsMenu;
+    WINDOW *window = mnWindowCreate(6, 2, 18, 16, WINDOW_FLAG_INSTANT);
+    Sint32  i;
 
     for (i = 0; i < 4; i++)
         mnWindowDrawDividerLine(window, 0, i * 3 + 3, 17, i * 3 + 3);
@@ -194,13 +211,17 @@ WINDOW *mnDebugMenuOpen(void)
     mnTextDrawMessage((Sint32)MsgFullPpAndMoney + 2, (Sint32)window, 8, 52);
     mnTextDrawMessage((Sint32)MsgFullPpAndMoney + 3, (Sint32)window, 8, 76);
     mnTextDrawMessage((Sint32)MsgFullPpAndMoney + 4, (Sint32)window, 8, 100);
-    state->cursor.sprite = mnWindowSpriteCreate(
-        mnPointingHandLoadIntoFreeSlot(), WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
+    state->cursor.sprite =
+        mnWindowSpriteCreate(mnPointingHandLoadIntoFreeSlot(),
+                             WINDOW_SPRITE_SIZE_16X16,
+                             window,
+                             0,
+                             0);
     return window;
 }
 
-// Unused: shows the debug menu with the cursor on row index, lets Up and Down move it (wrapping),
-// and returns the row A chooses, or -1 for B.
+// Unused: shows the debug menu with the cursor on row index, lets Up and Down
+// move it (wrapping), and returns the row A chooses, or -1 for B.
 UNUSED Sint32 mnDebugMenuRun(Sint32 index)
 {
     SETTINGS_MENU_STATE *state;
@@ -260,11 +281,12 @@ UNUSED Sint32 mnDebugMenuRun(Sint32 index)
     return index;
 }
 
-// The warp menu's presets, named for their rows of DebugWarpPresets: each sets the flags and items
-// of a point in the story and sends the party to one room.
+// The warp menu's presets, named for their rows of DebugWarpPresets: each sets
+// the flags and items of a point in the story and sends the party to one room.
 
-// Preset 0, "Jupiter": Felix holds the Red Key and the Blue Key. To Jupiter Lighthouse's locked
-// doors room, at its entrance 4 (216x408 on the map), in sight of a red door.
+// Preset 0, "Jupiter": Felix holds the Red Key and the Blue Key. To Jupiter
+// Lighthouse's locked doors room, at its entrance 4 (216x408 on the map), in
+// sight of a red door.
 void mnDebugWarpJupiter(void)
 {
     gmInventoryAddItemStub(FELIX, ITEM_RED_KEY);
@@ -272,8 +294,8 @@ void mnDebugWarpJupiter(void)
     fdScriptSetDestinationStub(SCENE_JUPITER_LIGHTHOUSE_LOCKED_DOORS, 4);
 }
 
-// Preset 1, "Arafura2": Briggs caught and the mayor at the ship, Alhafra's mast still blocking it;
-// Felix holds the Large Bread. To Alhafra.
+// Preset 1, "Arafura2": Briggs caught and the mayor at the ship, Alhafra's mast
+// still blocking it; Felix holds the Large Bread. To Alhafra.
 void mnDebugWarpArafura2(void)
 {
     syGameFlagSet(FLAG_BRIGGS_CAUGHT);
@@ -304,10 +326,12 @@ void mnDebugWarpArafura3(void)
 
         party->secondShortcut     = ABILITY_MIND_READ;
     }
-    fdScriptSetDestinationStub(SCENE_EASTERN_ALHAFRA, EASTERN_ALHAFRA_FROM_ALHAFRA);
+    fdScriptSetDestinationStub(SCENE_EASTERN_ALHAFRA,
+                               EASTERN_ALHAFRA_FROM_ALHAFRA);
 }
 
-// Preset 4, "CHAMPA2": the Trident's three prongs, and Briggs sailed from Alhafra. To Champa.
+// Preset 4, "CHAMPA2": the Trident's three prongs, and Briggs sailed from
+// Alhafra. To Champa.
 void mnDebugWarpChampa2(void)
 {
     gmPartyInventoryAddStub(ITEM_RIGHT_PRONG);
@@ -322,20 +346,21 @@ void mnDebugWarpChampa2(void)
     fdScriptSetDestinationStub(SCENE_CHAMPA, CHAMPA_FROM_WORLD_MAP);
 }
 
-// Preset 5, "Kaoru Special4": Moapa met in Shaman Village, his tests passed and beaten on the Trial
-// Road. To the Shaman Village inn.
+// Preset 5, "Kaoru Special4": Moapa met in Shaman Village, his tests passed and
+// beaten on the Trial Road. To the Shaman Village inn.
 void mnDebugWarpKaoruSpecial4(void)
 {
     syGameFlagSet(FLAG_MOAPA_BEATEN);
     syGameFlagSet(FLAG_SHAMAN_VILLAGE_SAND_CLEARED);
     syGameFlagSet(FLAG_SHAMAN_VILLAGE_SHAMANS_ROD_SHOWN);
     syGameFlagSet(FLAG_SHAMAN_VILLAGE_MOAPA_MET);
-    fdScriptSetDestinationStub(SCENE_SHAMAN_VILLAGE_HOUSES,
-                               SHAMAN_VILLAGE_HOUSES_FROM_TRIAL_ROAD_SUMMIT_EAST_A);
+    fdScriptSetDestinationStub(
+        SCENE_SHAMAN_VILLAGE_HOUSES,
+        SHAMAN_VILLAGE_HOUSES_FROM_TRIAL_ROAD_SUMMIT_EAST_A);
 }
 
-// Preset 6, "Kaoru Special3": the Mars beacon lit and Prox's clan met and grateful, saving barred.
-// To Prox.
+// Preset 6, "Kaoru Special3": the Mars beacon lit and Prox's clan met and
+// grateful, saving barred. To Prox.
 void mnDebugWarpKaoruSpecial3(void)
 {
     syGameFlagSet(FLAG_TRANSFERRED_VISITED_SICK_DORA);
@@ -355,12 +380,13 @@ void mnDebugWarpKaoruSpecial2(void)
                                MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_HALL);
 }
 
-// Preset 8, "Kaoru Special1": to the Mars Lighthouse's star room, where the battle with the Flame
-// Dragons returns the party.
+// Preset 8, "Kaoru Special1": to the Mars Lighthouse's star room, where the
+// battle with the Flame Dragons returns the party.
 void mnDebugWarpKaoruSpecial1(void)
 {
-    fdScriptSetDestinationStub(SCENE_MARS_LIGHTHOUSE_STAR_ROOM,
-                               MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE);
+    fdScriptSetDestinationStub(
+        SCENE_MARS_LIGHTHOUSE_STAR_ROOM,
+        MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE);
 }
 
 // The debug warp menu's per-tick event: moves the cursor.
@@ -374,7 +400,8 @@ void mnDebugWarpStepCursor(void)
 // Allocates the debug warp menu's state and starts its cursor event.
 void mnDebugWarpInit(void)
 {
-    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU, sizeof(SETTINGS_MENU_STATE));
+    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
+                                          sizeof(SETTINGS_MENU_STATE));
 
     DMA_FILL32(0, state, sizeof(SETTINGS_MENU_STATE));
     sySetEvent(mnDebugWarpStepCursor, EVENT_PASS_TICK);
@@ -387,8 +414,8 @@ void mnDebugWarpRelease(void)
     syHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
-// Opens the debug warp menu's window: nine preset names 16 pixels apart, with a divider under each
-// but the last.
+// Opens the debug warp menu's window: nine preset names 16 pixels apart, with a
+// divider under each but the last.
 WINDOW *mnDebugWarpOpen(void)
 {
     SETTINGS_MENU_STATE     *state = RamHeapSlots->settingsMenu;
@@ -414,19 +441,25 @@ WINDOW *mnDebugWarpOpen(void)
         row += 2;
         i++;
     }
-    state->cursor.sprite = mnWindowSpriteCreate(
-        mnPointingHandLoadIntoFreeSlot(), WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
+    state->cursor.sprite =
+        mnWindowSpriteCreate(mnPointingHandLoadIntoFreeSlot(),
+                             WINDOW_SPRITE_SIZE_16X16,
+                             window,
+                             0,
+                             0);
     return window;
 }
 
-// Unused: shows the nine warp presets with the cursor on row index, lets Up and Down move it
-// (wrapping), and returns the row A chooses after running its handler, or -1 for B.
+// Unused: shows the nine warp presets with the cursor on row index, lets Up and
+// Down move it (wrapping), and returns the row A chooses after running its
+// handler, or -1 for B.
 UNUSED Sint32 mnDebugWarpRun(Sint32 index)
 {
     SETTINGS_MENU_STATE *state;
     WINDOW              *window;
     Sint32               moved;
-    // FAKEMATCH(temporary): KEY_DOWN held in a local; as PerWork.repeat & KEY_DOWN.
+    // FAKEMATCH(temporary): KEY_DOWN held in a local; as PerWork.repeat &
+    // KEY_DOWN.
     Uint32               down;
 
     mnDebugWarpInit();
@@ -496,7 +529,8 @@ void mnDebugShortcutStepCursor(void)
 // Allocates the shortcut grid's state and starts its cursor event.
 void mnDebugShortcutInit(void)
 {
-    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU, sizeof(SETTINGS_MENU_STATE));
+    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
+                                          sizeof(SETTINGS_MENU_STATE));
 
     DMA_FILL32(0, state, sizeof(SETTINGS_MENU_STATE));
     sySetEvent(mnDebugShortcutStepCursor, EVENT_PASS_TICK);
@@ -509,38 +543,51 @@ void mnDebugShortcutRelease(void)
     syHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
-// Draws an ability's name in the shortcut grid; ability 0, an empty place, draws
-// DebugShortcutNoAbilityName.
-void mnDebugShortcutDrawAbility(Sint32 ability, Sint32 window, Sint32 x, Sint32 y)
+// Draws an ability's name in the shortcut grid; ability 0, an empty place,
+// draws DebugShortcutNoAbilityName.
+void mnDebugShortcutDrawAbility(Sint32 ability,
+                                Sint32 window,
+                                Sint32 x,
+                                Sint32 y)
 {
     if (ability != 0)
-        mnTextDrawMessageAsTiles(ability + (Sint32)MsgAbilityName, (WINDOW *)window, x, y);
+        mnTextDrawMessageAsTiles(
+            ability + (Sint32)MsgAbilityName, (WINDOW *)window, x, y);
     else
-        mnTextDrawStringInWindow((Uint8 *)DebugShortcutNoAbilityName, window, x, y);
+        mnTextDrawStringInWindow(
+            (Uint8 *)DebugShortcutNoAbilityName, window, x, y);
 }
 
-// Opens the shortcut grid's window: the four columns of DebugShortcutAbilities in nine rows, a
-// divider under each row but the last.
+// Opens the shortcut grid's window: the four columns of DebugShortcutAbilities
+// in nine rows, a divider under each row but the last.
 WINDOW *mnDebugShortcutOpen(void)
 {
-    SETTINGS_MENU_STATE *state  = RamHeapSlots->settingsMenu;
-    WINDOW              *window = mnWindowCreate(0, 0, 30, 19, WINDOW_FLAG_INSTANT);
-    const Sint16        *abilities;
-    Sint32               i;
-    Sint32               y;
-    Sint32               rowY;
+    SETTINGS_MENU_STATE *state = RamHeapSlots->settingsMenu;
+    WINDOW       *window = mnWindowCreate(0, 0, 30, 19, WINDOW_FLAG_INSTANT);
+    const Sint16 *abilities;
+    Sint32        i;
+    Sint32        y;
+    Sint32        rowY;
 
     for (i = 0, rowY = 2; i < 8; i++, rowY += 2)
         mnWindowDrawDividerLine(window, 0, rowY, 29, rowY);
     for (y = 0, i = 0; i < 9; y += 16, i++)
     {
-        mnDebugShortcutDrawAbility(DebugShortcutAbilities[0][i], (Sint32)window, 8, y);
-        mnDebugShortcutDrawAbility(DebugShortcutAbilities[1][i], (Sint32)window, 64, y);
-        mnDebugShortcutDrawAbility(DebugShortcutAbilities[2][i], (Sint32)window, 120, y);
-        mnDebugShortcutDrawAbility(DebugShortcutAbilities[3][i], (Sint32)window, 176, y);
+        mnDebugShortcutDrawAbility(
+            DebugShortcutAbilities[0][i], (Sint32)window, 8, y);
+        mnDebugShortcutDrawAbility(
+            DebugShortcutAbilities[1][i], (Sint32)window, 64, y);
+        mnDebugShortcutDrawAbility(
+            DebugShortcutAbilities[2][i], (Sint32)window, 120, y);
+        mnDebugShortcutDrawAbility(
+            DebugShortcutAbilities[3][i], (Sint32)window, 176, y);
     }
-    state->cursor.sprite = mnWindowSpriteCreate(
-        mnPointingHandLoadIntoFreeSlot(), WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
+    state->cursor.sprite =
+        mnWindowSpriteCreate(mnPointingHandLoadIntoFreeSlot(),
+                             WINDOW_SPRITE_SIZE_16X16,
+                             window,
+                             0,
+                             0);
     return window;
 }
 
@@ -549,7 +596,8 @@ Sint32 gmPartyFindOwnerWithActionStub(Sint32 action);
 // The PP the shortcut grid gives Felix, Jenna, Sheba and Piers, full.
 #define DEBUG_SHORTCUT_PP 500
 
-// What the shortcut grid sets the chosen Psynergy as, by the button that chose it.
+// What the shortcut grid sets the chosen Psynergy as, by the button that chose
+// it.
 enum DEBUG_SHORTCUT_TARGET
 {
     DEBUG_SHORTCUT_FIELD = 0, // A: the field Psynergy to use
@@ -557,10 +605,11 @@ enum DEBUG_SHORTCUT_TARGET
     DEBUG_SHORTCUT_R     = 2
 };
 
-// Unused: the shortcut grid, drawn by mnDebugShortcutOpen. The cursor moves over four columns of
-// nine field Psynergy (DebugShortcutAbilities); A makes the chosen one, with the party member who
-// knows it, the field Psynergy to use (FIELD_STATE.psynergy), L and R the L or R shortcut, and each
-// fills Felix's, Jenna's, Sheba's and Piers's PP to DEBUG_SHORTCUT_PP; B cancels. Returns the
+// Unused: the shortcut grid, drawn by mnDebugShortcutOpen. The cursor moves
+// over four columns of nine field Psynergy (DebugShortcutAbilities); A makes
+// the chosen one, with the party member who knows it, the field Psynergy to use
+// (FIELD_STATE.psynergy), L and R the L or R shortcut, and each fills Felix's,
+// Jenna's, Sheba's and Piers's PP to DEBUG_SHORTCUT_PP; B cancels. Returns the
 // DEBUG_SHORTCUT_TARGET set, or -1.
 UNUSED Sint32 mnDebugShortcutRun(void)
 {
@@ -579,7 +628,8 @@ UNUSED Sint32 mnDebugShortcutRun(void)
     mnDebugShortcutInit();
     state = RamHeapSlots->settingsMenu;
     sySynch(1);
-    // Until a button is pressed, -1 places the cursor at once and 1 slides it to a new place.
+    // Until a button is pressed, -1 places the cursor at once and 1 slides it
+    // to a new place.
     result = -1;
     column = 0;
     window = mnDebugShortcutOpen();
@@ -676,7 +726,8 @@ UNUSED Sint32 mnDebugShortcutRun(void)
         }
         else
         {
-            owner = (owner << ACT_UNIT_SHIFT) | (ability & PSYNERGY_ABILITY_MASK);
+            owner =
+                (owner << ACT_UNIT_SHIFT) | (ability & PSYNERGY_ABILITY_MASK);
             if (result == DEBUG_SHORTCUT_FIELD)
                 events->psynergy = owner;
             if (result == DEBUG_SHORTCUT_L)

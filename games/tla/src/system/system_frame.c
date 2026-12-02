@@ -1,14 +1,16 @@
-// Interrupt handlers, the tick wait, key repeat and the VBlank handler. Part of system.c.
+// Interrupt handlers, the tick wait, key repeat and the VBlank handler. Part of
+// system.c.
 
-// The word a soft reset leaves in CartridgeResetMarker: a date, 4 July 1967, its digits packed four
-// bits each.
+// The word a soft reset leaves in CartridgeResetMarker: a date, 4 July 1967,
+// its digits packed four bits each.
 #define CARTRIDGE_RESET_MARK 0x19670704
 
-// DISPSTAT's low byte: its flags and interrupt enables, without the VCount line above them.
+// DISPSTAT's low byte: its flags and interrupt enables, without the VCount line
+// above them.
 #define DISPSTAT_FLAGS       0xff
 
-// Installs `handler` for interrupt `irq` and enables that interrupt, or with a null handler
-// disables it and installs the do-nothing handler.
+// Installs `handler` for interrupt `irq` and enables that interrupt, or with a
+// null handler disables it and installs the do-nothing handler.
 void syIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler)
 {
     if (irq <= IRQ_GAMEPAK)
@@ -49,8 +51,9 @@ void syIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler)
     }
 }
 
-// Waits for the next VBlank; outside the sound test it first runs the music ramps and the sound
-// driver's VBlank update, and mixes this VBlank's sound when the driver is free.
+// Waits for the next VBlank; outside the sound test it first runs the music
+// ramps and the sound driver's VBlank update, and mixes this VBlank's sound
+// when the driver is free.
 void syWaitForVBlankInterrupt(void)
 {
     Uint32 saved;
@@ -71,9 +74,11 @@ void syWaitForVBlankInterrupt(void)
         SoundVBlankStateWork.updating   = 1;
         sound                           = SoundInfoPointer;
         if (SOUND_INFO_BYTE(sound, transferCountdown) <= 1)
-            SoundVBlankStateWork.transferCountdown = SOUND_INFO_BYTE(sound, transferPeriod);
+            SoundVBlankStateWork.transferCountdown =
+                SOUND_INFO_BYTE(sound, transferPeriod);
         else
-            SoundVBlankStateWork.transferCountdown = SOUND_INFO_BYTE(sound, transferCountdown) - 1;
+            SoundVBlankStateWork.transferCountdown =
+                SOUND_INFO_BYTE(sound, transferCountdown) - 1;
         REG_IME = saved;
         sySoundUpdateBGMRampsStub();
         if (SoundDriverEnterVBlankUpdate() == 0)
@@ -88,8 +93,8 @@ void syWaitForVBlankInterrupt(void)
     }
 }
 
-// Durations of the sleep: the first in ticks, the others in frames, since the sleep waits on
-// syWaitForVBlankInterrupt alone.
+// Durations of the sleep: the first in ticks, the others in frames, since the
+// sleep waits on syWaitForVBlankInterrupt alone.
 enum
 {
     SLEEP_IDLE_TICKS   = 3 * 60 * 60, // three minutes with no key held
@@ -97,19 +102,20 @@ enum
     SLEEP_WAKE_FRAMES  = 10           // waited after waking, before the screen
 };
 
-// The lines REG_VCOUNT counts in VBlank, after the DISPLAY_HEIGHT drawn: it runs to
-// DISPLAY_TOTAL_LINES - 1.
+// The lines REG_VCOUNT counts in VBlank, after the DISPLAY_HEIGHT drawn: it
+// runs to DISPLAY_TOTAL_LINES - 1.
 #define VBLANK_LINES (DISPLAY_TOTAL_LINES - DISPLAY_HEIGHT)
 
-// Restarts the cartridge: marks CartridgeResetMarker, stops direct sound and jumps to the
-// cartridge's start with interrupts off. `entry` is the caller's local for the start address.
-#define syReset(entry)                                                                             \
-    {                                                                                              \
-        CartridgeResetMarker = CARTRIDGE_RESET_MARK;                                               \
-        sySoundSuspendDirectSoundStub();                                                           \
-        (entry) = CartStart;                                                                       \
-        IO_WRITE16(0, &REG_IME);                                                                   \
-        syCartJump(entry);                                                                         \
+// Restarts the cartridge: marks CartridgeResetMarker, stops direct sound and
+// jumps to the cartridge's start with interrupts off. `entry` is the caller's
+// local for the start address.
+#define syReset(entry)                                                         \
+    {                                                                          \
+        CartridgeResetMarker = CARTRIDGE_RESET_MARK;                           \
+        sySoundSuspendDirectSoundStub();                                       \
+        (entry) = CartStart;                                                   \
+        IO_WRITE16(0, &REG_IME);                                               \
+        syCartJump(entry);                                                     \
     }
 
 // Ticks the debug CPU-load display holds a peak.
@@ -136,7 +142,8 @@ void sySynch(Sint32 ticks)
         EventsRunning = 0;
         if (OamCopyEnabled)
         {
-            syOAMBuildBuffer(syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH, OAM_SIZE));
+            syOAMBuildBuffer(
+                syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH, OAM_SIZE));
         }
         else
         {
@@ -146,8 +153,9 @@ void sySynch(Sint32 ticks)
         TickRenderPending = 1;
         if (CpuLoadDisplayEnabled)
         {
-            // CPU load: the line the tick's work ended on, counted from the last VBlank, plus 256
-            // for each VBlank it overran; the peak is held for CPU_LOAD_PEAK_TICKS.
+            // CPU load: the line the tick's work ended on, counted from the
+            // last VBlank, plus 256 for each VBlank it overran; the peak is
+            // held for CPU_LOAD_PEAK_TICKS.
             line = *(Uint16 *)&REG_VCOUNT;
             if (line >= DISPLAY_HEIGHT)
                 line -= DISPLAY_HEIGHT;
@@ -181,8 +189,8 @@ void sySynch(Sint32 ticks)
             if (PerWork.data == (KEYS_SHOULDERS | KEY_SELECT))
                 SleepRequested = 1;
         }
-        // Debug builds: Start+Select pauses the game; while paused, A, B, Select or the D-pad
-        // advances one tick and Start resumes.
+        // Debug builds: Start+Select pauses the game; while paused, A, B,
+        // Select or the D-pad advances one tick and Start resumes.
         if (DebugMode)
         {
             for (;;)
@@ -228,9 +236,9 @@ void sySynch(Sint32 ticks)
             if (SerialStateWork.mode)
                 SerialStateWork.transferEnabled = 1;
         }
-        // Sleep: after a white screen and the keys' release, Stop the CPU until L, R and Select
-        // wake it, then restore the screen once they are released. A request above 1 counts down
-        // first.
+        // Sleep: after a white screen and the keys' release, Stop the CPU until
+        // L, R and Select wake it, then restore the screen once they are
+        // released. A request above 1 counts down first.
         if (SleepRequested && SleepDisabled == 0)
         {
             display  = REG_DISPCNT;
@@ -283,11 +291,12 @@ void syInputResetKeyRepeat(void)
     PerWork.repeatTimer = INPUT_KEY_REPEAT_FIRST;
 }
 
-// Turns the keys the VBlank handler read into repeats, once a tick after VBlank. When the repeat
-// timer has run out, the held keys repeat into PerWork.repeat. PerWork.direction is the same keys
-// with at most one D-pad direction: of several held directions it keeps the one added last
-// (prevDirection remembers it), and with all four it keeps none. Last, the keys newly held since
-// the previous tick go to pressed, and prevData takes held.
+// Turns the keys the VBlank handler read into repeats, once a tick after
+// VBlank. When the repeat timer has run out, the held keys repeat into
+// PerWork.repeat. PerWork.direction is the same keys with at most one D-pad
+// direction: of several held directions it keeps the one added last
+// (prevDirection remembers it), and with all four it keeps none. Last, the keys
+// newly held since the previous tick go to pressed, and prevData takes held.
 void syInputUpdateKeyRepeatAndDirection(void)
 {
     Uint32 held;
@@ -369,12 +378,14 @@ void syVBlankHandler(void)
     Uint32 frameCount;
     void   (*hook)(void);
 
-    // The display writes come first, while the blank lasts: OAM can be written only in a blank, and
-    // a palette or scroll changed while lines are drawn shows half changed.
+    // The display writes come first, while the blank lasts: OAM can be written
+    // only in a blank, and a palette or scroll changed while lines are drawn
+    // shows half changed.
     DMA0_STOP();
     if (SerialExchangeActive != 0)
     {
-        LinkStatusWork = sySerialExchangePayloads((void *)&SerialTransfer, SerialPeerPayloads);
+        LinkStatusWork = sySerialExchangePayloads((void *)&SerialTransfer,
+                                                  SerialPeerPayloads);
         sySerialStepBlockTransfer();
     }
     SoundDriverVSyncRefresh();
@@ -384,8 +395,10 @@ void syVBlankHandler(void)
     {
         TickRenderPending = 0;
         if (OamUsageWork.used != 0)
-            syDMAXCopy(
-                RamHeapSlots->frameScratch, OAM, DMA_COPY_WORDS(0) + OamUsageWork.used, REG_DMA3);
+            syDMAXCopy(RamHeapSlots->frameScratch,
+                       OAM,
+                       DMA_COPY_WORDS(0) + OamUsageWork.used,
+                       REG_DMA3);
         syCopyWords(REG_BG0HOFS, BgScrollWork, 4);
         syIOWriteQueueFlushPending();
     }
@@ -430,11 +443,12 @@ void syVBlankHandler(void)
 
         count                                              = &FrameCount;
         ((volatile INPUT_STATE *)&PerWork)->prevVblankData = keys;
-        sound                                              = &SoundVBlankStateWork;
-        frameCount                                         = *count;
+        sound      = &SoundVBlankStateWork;
+        frameCount = *count;
         if (sound->lastFrame != (Uint8)frameCount && sound->updating == 0)
         {
-            sound->transferCountdown = SOUND_INFO_BYTE(SoundInfoPointer, transferCountdown);
+            sound->transferCountdown =
+                SOUND_INFO_BYTE(SoundInfoPointer, transferCountdown);
             sySoundUpdateBGMRampsStub();
             if (SoundDriverEnterVBlankUpdate() == 0)
             {
@@ -452,9 +466,10 @@ void syVBlankHandler(void)
 
 #define SOUND_REVERB_CODE_COUNT 5 // the codes of enum SoundReverbCode
 
-// Where The Broken Seal copies the mixer code for reverb code `code` (enum SoundReverbCode) into
-// IWRAM, The Lost Age keeps only the range check and returns 0, so its callers (the battle engine,
-// the lobby, the sound test and the debug menu) change nothing.
+// Where The Broken Seal copies the mixer code for reverb code `code` (enum
+// SoundReverbCode) into IWRAM, The Lost Age keeps only the range check and
+// returns 0, so its callers (the battle engine, the lobby, the sound test and
+// the debug menu) change nothing.
 Sint32 sySoundLoadReverbCode(Sint32 code)
 {
     if ((Uint32)code > SOUND_REVERB_CODE_COUNT - 1)
@@ -472,8 +487,8 @@ UNUSED void sySoundReservedNoOperationB(void)
 {
 }
 
-// The keypad interrupt, from the handler table: A+B+Select+Start was pressed, so it sets
-// ResetRequested for the tick loop and disarms the interrupt.
+// The keypad interrupt, from the handler table: A+B+Select+Start was pressed,
+// so it sets ResetRequested for the tick loop and disarms the interrupt.
 void syInputHandleKeyInterrupt(void)
 {
     if (SleepActive == 0)

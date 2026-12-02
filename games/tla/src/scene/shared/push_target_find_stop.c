@@ -1,12 +1,14 @@
-// What fdMapGridCheckCollision says of a step to a position (COLLISION), under The Broken Seal's
-// name for it.
-static inline Sint32 scFieldActorCheckMovementCollision(ACTOR *actor, Sint32 *pos)
+// What fdMapGridCheckCollision says of a step to a position (COLLISION), under
+// The Broken Seal's name for it.
+static inline Sint32 scFieldActorCheckMovementCollision(ACTOR  *actor,
+                                                        Sint32 *pos)
 {
     return fdMapGridCheckCollision(actor, pos);
 }
 
-// Finds where the actor ahead stops when pushed: a metatile at a time, the whole of its rectangle
-// (PushRectangles) until a wall blocks it; 1 when it moves at all.
+// Finds where the actor ahead stops when pushed: a metatile at a time, the
+// whole of its rectangle (PushRectangles) until a wall blocks it; 1 when it
+// moves at all.
 Bool scPushTargetFindStop(PUSH_TARGET *target)
 {
     ACTOR *actor;
@@ -25,12 +27,16 @@ Bool scPushTargetFindStop(PUSH_TARGET *target)
     actor = scPushTargetFindAhead(&direction, &target->id, &target->rectangle);
     if (actor != 0)
     {
-        rectangle = target->rectangle;
-        width     = (ABS(PushRectangles[rectangle][0]) + ABS(PushRectangles[rectangle][2])) >> 4;
-        height    = (ABS(PushRectangles[rectangle][1]) + ABS(PushRectangles[rectangle][3])) >> 4;
+        rectangle        = target->rectangle;
+        width            = (ABS(PushRectangles[rectangle][0])
+                            + ABS(PushRectangles[rectangle][2]))
+                        >> 4;
+        height           = (ABS(PushRectangles[rectangle][1])
+                            + ABS(PushRectangles[rectangle][3]))
+                        >> 4;
         // A push step holds x pixels in its high half and z in its low.
-        dx        = PushLeaderSteps[direction] & FIELD_PIXEL_MASK;
-        dz        = toFIXED(PushLeaderSteps[direction]);
+        dx               = PushLeaderSteps[direction] & FIELD_PIXEL_MASK;
+        dz               = toFIXED(PushLeaderSteps[direction]);
         target->callback = 0;
         count            = 0;
         layer            = &actor->layer;
@@ -46,7 +52,8 @@ Bool scPushTargetFindStop(PUSH_TARGET *target)
                 pos[0] = target->x + toFIXED(PushRectangles[rectangle][0]);
                 for (column = 0; column < width; column++)
                 {
-                    if (scFieldActorCheckMovementCollision(actor, pos) == COLLISION_IMPASSABLE)
+                    if (scFieldActorCheckMovementCollision(actor, pos)
+                        == COLLISION_IMPASSABLE)
                         goto blocked;
                     pos[0] += toFIXED(MAPGRID_METATILE_PIXELS);
                 }

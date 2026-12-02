@@ -1,4 +1,5 @@
-// Super Lucky Dice, Contigo's four-dice game with its hi-lo game to double the winnings.
+// Super Lucky Dice, Contigo's four-dice game with its hi-lo game to double the
+// winnings.
 
 #include "sounds.h"
 #include "field/super_lucky_dice.h"
@@ -11,65 +12,69 @@
 #include "window/stubs.h"
 #include "window/window.h"
 
-// A whole turn of an OAM entry's 9-bit x and 8-bit y. OBJ_POSITION keeps only those bits, so a
-// place plus a turn is the same place; the dice game writes its sprites' places so, which keeps the
-// sums positive where a sprite sits left of or above the screen.
-#define OBJ_X_TURN                (OBJ_X_MASK + 1)
-#define OBJ_Y_TURN                (OBJ_Y_MASK + 1)
+// A whole turn of an OAM entry's 9-bit x and 8-bit y. OBJ_POSITION keeps only
+// those bits, so a place plus a turn is the same place; the dice game writes
+// its sprites' places so, which keeps the sums positive where a sprite sits
+// left of or above the screen.
+#define OBJ_X_TURN            (OBJ_X_MASK + 1)
+#define OBJ_Y_TURN            (OBJ_Y_MASK + 1)
 
-// Where fdSuperLuckyDiceRun puts each picture in OBJ VRAM, as 16-colour tiles (the dice,
-// 256-colour, then their shadow at DICE_SHADOW_TILE, fill the first DICE_SHADOW_TILE + 8;
-// GAME_TILES is FINAL_GAME_TILES's "Game" alone, the sixth metatile on).
-#define SMALL_DOUBLE_UP_TILES     152 // "Double Up", for the rounds won
-#define FINAL_GAME_TILES          168 // "Final Game", in 16 by 16 metatiles
-#define GAME_TILES                (FINAL_GAME_TILES + 5 * SPRITE_TILES(16, 16))
-#define ORANGE_DIGIT_TILES        200 // 0 to 9, 16 by 32, the hi-lo game's number
-#define TIMES_SIGN_TILES          280 // the times sign, then "or"
-#define OR_TILES                  (TIMES_SIGN_TILES + SPRITE_TILES(16, 16))
-#define DOUBLE_UP_TILES           292 // the large "Double Up" choice
-#define CASH_OUT_TILES            372 // "Cash Out"
-#define HIGHER_TILES              512 // "Higher", in a hi-lo game
-#define RESULT_BANNER_TILES       512 // "Win!" to "Perfect!!!", over Higher
-#define LOWER_TILES               560 // "Lower"
-#define GREEN_DIGIT_TILES         640 // 0 to 9, 32 by 32, the total
-#define PINK_DIGIT_TILES          816 // 0 to 9, 16 by 16
+// Where fdSuperLuckyDiceRun puts each picture in OBJ VRAM, as 16-colour tiles
+// (the dice, 256-colour, then their shadow at DICE_SHADOW_TILE, fill the first
+// DICE_SHADOW_TILE + 8; GAME_TILES is FINAL_GAME_TILES's "Game" alone, the
+// sixth metatile on).
+#define SMALL_DOUBLE_UP_TILES 152 // "Double Up", for the rounds won
+#define FINAL_GAME_TILES      168 // "Final Game", in 16 by 16 metatiles
+#define GAME_TILES            (FINAL_GAME_TILES + 5 * SPRITE_TILES(16, 16))
+#define ORANGE_DIGIT_TILES    200 // 0 to 9, 16 by 32, the hi-lo game's number
+#define TIMES_SIGN_TILES      280 // the times sign, then "or"
+#define OR_TILES              (TIMES_SIGN_TILES + SPRITE_TILES(16, 16))
+#define DOUBLE_UP_TILES       292 // the large "Double Up" choice
+#define CASH_OUT_TILES        372 // "Cash Out"
+#define HIGHER_TILES          512 // "Higher", in a hi-lo game
+#define RESULT_BANNER_TILES   512 // "Win!" to "Perfect!!!", over Higher
+#define LOWER_TILES           560 // "Lower"
+#define GREEN_DIGIT_TILES     640 // 0 to 9, 32 by 32, the total
+#define PINK_DIGIT_TILES      816 // 0 to 9, 16 by 16
 
-// The dome's picture begins with its 224 colours, the dice faces' with 64, each before its tiles.
-#define DOME_PALETTE_COLORS       224
+// The dome's picture begins with its 224 colours, the dice faces' with 64, each
+// before its tiles.
+#define DOME_PALETTE_COLORS   224
 #define DICE_FACES_PALETTE_COLORS 64
 
 // A glowing picture's channels rise by up to twice this many levels.
 #define GLOW_LEVELS               16
 
-// The x the choices, Higher and Lower or Double Up and Cash Out, rest at; once A is pressed the one
-// not chosen slides away 12 pixels a tick.
+// The x the choices, Higher and Lower or Double Up and Cash Out, rest at; once
+// A is pressed the one not chosen slides away 12 pixels a tick.
 #define CHOICE_COLUMN_X           64
-// The chosen choice's number bobs by a sine shifted down this far: up to 4 pixels and back every 32
-// ticks.
+// The chosen choice's number bobs by a sine shifted down this far: up to 4
+// pixels and back every 32 ticks.
 #define CHOICE_BOB_SHIFT          14
 
-// Where the total and the result's banner come to rest after sliding in from the left; after a loss
-// each sways about its own x and falls from there.
+// Where the total and the result's banner come to rest after sliding in from
+// the left; after a loss each sways about its own x and falls from there.
 #define TOTAL_X                   100
 #define TOTAL_Y                   48
 #define RESULT_BANNER_X           60
 #define RESULT_BANNER_Y           64
-// Offered the hi-lo game, the total arcs up and over to the left on an ellipse this wide and high,
-// a sixteenth of a turn a tick.
+// Offered the hi-lo game, the total arcs up and over to the left on an ellipse
+// this wide and high, a sixteenth of a turn a tick.
 #define TOTAL_ARC_RADIUS_X        40
 #define TOTAL_ARC_RADIUS_Y        48
 // Unused: the circle a won total would ride.
 #define TOTAL_CIRCLE_RADIUS       48
 
-// How far left of and above its point a die's sprite, and a shadow's, has its corner at
-// DICE_NEAREST_DEPTH, in pixels; the further the die, the less.
+// How far left of and above its point a die's sprite, and a shadow's, has its
+// corner at DICE_NEAREST_DEPTH, in pixels; the further the die, the less.
 #define DIE_CORNER_X              48
 #define DIE_CORNER_Y              32
 #define SHADOW_CORNER_X           48
 #define SHADOW_CORNER_Y           24
 
-// The sprite palettes fdSuperLuckyDiceRun gives its pictures, after the six the dice faces' copy
-// fills; the last four are loaded again for each part of a game.
+// The sprite palettes fdSuperLuckyDiceRun gives its pictures, after the six the
+// dice faces' copy fills; the last four are loaded again for each part of a
+// game.
 typedef enum SUPER_LUCKY_DICE_PALETTE
 {
     DICE_PALETTE_FINAL_GAME      = 6,
@@ -80,16 +85,16 @@ typedef enum SUPER_LUCKY_DICE_PALETTE
     DICE_PALETTE_PALE_DIGITS     = 11, // the pink digits, paler
     DICE_PALETTE_RELOADED_A      = 12, // Higher, or the total's green digits
     DICE_PALETTE_RELOADED_B      = 13, // Lower, or the result's banner
-    DICE_PALETTE_RELOADED_C      = 14, // Double Up, or the glowing number above (Higher/Lower)
+    DICE_PALETTE_RELOADED_C      = 14, // Double Up, or the glowing number above
+                                       // (Higher/Lower)
     DICE_PALETTE_RELOADED_D      = 15  // Cash Out, or the glowing number below
 } SUPER_LUCKY_DICE_PALETTE;
 
-// How a throw ended, the banner it shows: in a hi-lo game a loss or a win, or for the first throw
-// what the four dice show (fdSuperLuckyDiceScoreDice).
+// How a throw ended, the banner it shows: in a hi-lo game a loss or a win, or
+// for the first throw what the four dice show (fdSuperLuckyDiceScoreDice).
 typedef enum SUPER_DICE_RESULT
 {
-    // "Lose".
-    SUPER_LUCKY_DICE_RESULT_LOSE     = 0,
+    SUPER_LUCKY_DICE_RESULT_LOSE     = 0, // "Lose".
     // "Win!", a hi-lo game won.
     SUPER_LUCKY_DICE_RESULT_WIN      = 1,
     SUPER_LUCKY_DICE_RESULT_ONE_PAIR = 2,
@@ -99,32 +104,35 @@ typedef enum SUPER_DICE_RESULT
     SUPER_LUCKY_DICE_RESULT_PERFECT  = 5
 } SUPER_DICE_RESULT;
 
-// Super Lucky Dice's rules, as Contigo's sign gives them: four dice thrown at once; two alike pay
-// the bet back, three alike twice it, two pairs three times and all four alike eight times; then up
-// to five hi-lo games, each won doubling the winnings.
+// Super Lucky Dice's rules, as Contigo's sign gives them: four dice thrown at
+// once; two alike pay the bet back, three alike twice it, two pairs three times
+// and all four alike eight times; then up to five hi-lo games, each won
+// doubling the winnings.
 #define SUPER_LUCKY_DICE_COUNT           4
 #define SUPER_LUCKY_DICE_ONE_PAIR_PAYOUT 1
 #define SUPER_LUCKY_DICE_TRIPLE_PAYOUT   2
 #define SUPER_LUCKY_DICE_TWO_PAIR_PAYOUT 3
 #define SUPER_LUCKY_DICE_PERFECT_PAYOUT  8
-#define DICE_FINAL_GAME                  5 // the fifth hi-lo game, the "Final Game"
+#define DICE_FINAL_GAME    5 // the fifth hi-lo game, the "Final Game"
 
-// The totals four dice can throw, four ones to four sixes, and the one between them that the hi-lo
-// game's target is reset to.
-#define DICE_LOWEST_TOTAL                SUPER_LUCKY_DICE_COUNT
-#define DICE_HIGHEST_TOTAL               (SUPER_LUCKY_DICE_COUNT * DICE_FACE_COUNT)
-#define DICE_MIDDLE_TOTAL                ((DICE_LOWEST_TOTAL + DICE_HIGHEST_TOTAL) / 2)
+// The totals four dice can throw, four ones to four sixes, and the one between
+// them that the hi-lo game's target is reset to.
+#define DICE_LOWEST_TOTAL  SUPER_LUCKY_DICE_COUNT
+#define DICE_HIGHEST_TOTAL (SUPER_LUCKY_DICE_COUNT * DICE_FACE_COUNT)
+#define DICE_MIDDLE_TOTAL  ((DICE_LOWEST_TOTAL + DICE_HIGHEST_TOTAL) / 2)
 
 // The pictures a state asks fdSuperLuckyDiceRun to load before the next tick.
 typedef enum SUPER_LUCKY_DICE_PICTURES
 {
     DICE_PICTURES_NONE         = -1,
     DICE_PICTURES_HIGHER_LOWER = 1, // Higher and Lower, and the glowing digits
-    DICE_PICTURES_RESULT       = 3, // the result's banner and the total's digits
+    DICE_PICTURES_RESULT       = 3, // the result's banner and the total's
+                                    // digits
     DICE_PICTURES_DOUBLE_UP    = 5  // Double Up and Cash Out
 } SUPER_LUCKY_DICE_PICTURES;
 
-// Runs Super Lucky Dice, every layer off until it sets up its own display, and returns 0.
+// Runs Super Lucky Dice, every layer off until it sets up its own display, and
+// returns 0.
 Sint32 fdSuperLuckyDiceStart(void)
 {
     REG_DISPCNT = DISPCNT_OBJ_1D_MAP;
@@ -132,8 +140,8 @@ Sint32 fdSuperLuckyDiceStart(void)
     return 0;
 }
 
-// Puts the 3D camera at its view of the dome: at the origin, unturned, pitched to 147/256 of a turn
-// and 510 pixels away, following nothing.
+// Puts the 3D camera at its view of the dome: at the origin, unturned, pitched
+// to 147/256 of a turn and 510 pixels away, following nothing.
 void fdSuperLuckyDiceResetViewDefaults(void)
 {
     BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
@@ -162,9 +170,13 @@ void fdSuperLuckyDiceResetViewDefaults(void)
     sySetScreenDist(toFIXED(250), nearPlane, toFIXED(32767));
 }
 
-// Copies count RGB555 colours from source to destination with each channel multiplied by scale
-// (16.16: 0 is black, toFIXED(1) unchanged), for fades. Returns 0.
-Sint32 fdSuperLuckyDiceScaleRGB555Buffer(Uint16 *src, Uint16 *dest, FIXED scale, Sint32 count)
+// Copies count RGB555 colours from source to destination with each channel
+// multiplied by scale (16.16: 0 is black, toFIXED(1) unchanged), for fades.
+// Returns 0.
+Sint32 fdSuperLuckyDiceScaleRGB555Buffer(Uint16 *src,
+                                         Uint16 *dest,
+                                         FIXED   scale,
+                                         Sint32  count)
 {
     Sint32 remaining;
     Uint32 redMask;
@@ -190,7 +202,8 @@ Sint32 fdSuperLuckyDiceScaleRGB555Buffer(Uint16 *src, Uint16 *dest, FIXED scale,
             red   *= scale;
             green *= scale;
             blue  *= scale;
-            pixel  = (FIXEDtoINT(red) & redMask) | (FIXEDtoINT(green) & greenMask);
+            pixel =
+                (FIXEDtoINT(red) & redMask) | (FIXEDtoINT(green) & greenMask);
             pixel |= FIXEDtoINT(blue) & blueMask;
             *dest  = pixel;
             src++;
@@ -201,10 +214,14 @@ Sint32 fdSuperLuckyDiceScaleRGB555Buffer(Uint16 *src, Uint16 *dest, FIXED scale,
     return 0;
 }
 
-// Copies count RGB555 colours from source to destination with each channel raised by GLOW_LEVELS *
-// (1 - cos(angle)) and clamped at the brightest: unchanged at angle 0 and brightest at a half turn,
-// so a picture glows and fades as angle turns.
-void fdSuperLuckyDiceBrightenColors(Uint16 *src, Uint16 *dest, Uint32 count, Sint32 angle)
+// Copies count RGB555 colours from source to destination with each channel
+// raised by GLOW_LEVELS * (1 - cos(angle)) and clamped at the brightest:
+// unchanged at angle 0 and brightest at a half turn, so a picture glows and
+// fades as angle turns.
+void fdSuperLuckyDiceBrightenColors(Uint16 *src,
+                                    Uint16 *dest,
+                                    Uint32  count,
+                                    Sint32  angle)
 {
     Sint32 add;
     Uint32 i;
@@ -228,10 +245,15 @@ void fdSuperLuckyDiceBrightenColors(Uint16 *src, Uint16 *dest, Uint32 count, Sin
     }
 }
 
-// Draws value as digits small digit sprites, from PINK_DIGIT_TILES in palette, ending at x, 10
-// pixels apart, leading zeros skipped but for the last. Returns the next free sprite.
-Sint32 fdSuperLuckyDiceDrawNumber(
-    Sint32 sprite, Sint32 x, Sint32 y, Sint32 value, Sint32 palette, Sint32 digits)
+// Draws value as digits small digit sprites, from PINK_DIGIT_TILES in palette,
+// ending at x, 10 pixels apart, leading zeros skipped but for the last. Returns
+// the next free sprite.
+Sint32 fdSuperLuckyDiceDrawNumber(Sint32 sprite,
+                                  Sint32 x,
+                                  Sint32 y,
+                                  Sint32 value,
+                                  Sint32 palette,
+                                  Sint32 digits)
 {
     DICE_SPR *sprites;
     Sint32    started;
@@ -253,18 +275,25 @@ Sint32 fdSuperLuckyDiceDrawNumber(
         else if (!started && i != digits - 1)
             continue;
         sprites->oam[sprite].attr01 =
-            OBJ_POSITION(x + i * 10 + 10 + OBJ_X_TURN, y + OBJ_Y_TURN) | OBJ_SIZE_16X16;
+            OBJ_POSITION(x + i * 10 + 10 + OBJ_X_TURN, y + OBJ_Y_TURN)
+            | OBJ_SIZE_16X16;
         sprites->oam[sprite].attr2 =
-            (digit * SPRITE_TILES(16, 16) + PINK_DIGIT_TILES) | OBJ_PALETTE(palette);
+            (digit * SPRITE_TILES(16, 16) + PINK_DIGIT_TILES)
+            | OBJ_PALETTE(palette);
         sprite++;
     }
     return sprite;
 }
 
-// Draws value as digits large digit sprites, from GREEN_DIGIT_TILES in palette, starting at x, 22
-// pixels apart, leading zeros skipped. Returns the next free sprite.
-Sint32 fdSuperLuckyDiceDrawLargeNumber(
-    Sint32 sprite, Sint32 x, Sint32 y, Sint32 value, Sint32 palette, Sint32 digits)
+// Draws value as digits large digit sprites, from GREEN_DIGIT_TILES in palette,
+// starting at x, 22 pixels apart, leading zeros skipped. Returns the next free
+// sprite.
+Sint32 fdSuperLuckyDiceDrawLargeNumber(Sint32 sprite,
+                                       Sint32 x,
+                                       Sint32 y,
+                                       Sint32 value,
+                                       Sint32 palette,
+                                       Sint32 digits)
 {
     DICE_SPR *sprites;
     Sint32    started;
@@ -285,21 +314,23 @@ Sint32 fdSuperLuckyDiceDrawLargeNumber(
         else if (!started)
             continue;
         sprites->oam[sprite].attr01 =
-            OBJ_POSITION(x + i * 22 + OBJ_X_TURN, y + OBJ_Y_TURN) | OBJ_SIZE_32X32;
+            OBJ_POSITION(x + i * 22 + OBJ_X_TURN, y + OBJ_Y_TURN)
+            | OBJ_SIZE_32X32;
         sprites->oam[sprite].attr2 =
-            (digit * SPRITE_TILES(32, 32) + GREEN_DIGIT_TILES) | OBJ_PALETTE(palette);
+            (digit * SPRITE_TILES(32, 32) + GREEN_DIGIT_TILES)
+            | OBJ_PALETTE(palette);
         sprite++;
     }
     return sprite;
 }
 
-// Scores the four dice's faces: SUPER_LUCKY_DICE_RESULT_PERFECT when all four match, otherwise by
-// the matching pairs among them, one pair, two pair or three (three alike), or
-// SUPER_LUCKY_DICE_RESULT_LOSE for none.
+// Scores the four dice's faces: SUPER_LUCKY_DICE_RESULT_PERFECT when all four
+// match, otherwise by the matching pairs among them, one pair, two pair or
+// three (three alike), or SUPER_LUCKY_DICE_RESULT_LOSE for none.
 Sint32 fdSuperLuckyDiceScoreDice(Sint32 *dice)
 {
-// UB: three alike make three pairs, and the list of matched faces, which nothing reads, has room
-// for two.
+// UB: three alike make three pairs, and the list of matched faces, which
+// nothing reads, has room for two.
 #if FIX_DICE_MATCH_LIST_OVERFLOW
     UNUSED Sint32 matches[3]; // written, never read
 #else
@@ -339,15 +370,16 @@ Sint32 fdSuperLuckyDiceScoreDice(Sint32 *dice)
     return score;
 }
 
-// The die face tile at each step of its roll, as Lucky Dice's LuckyDiceFaceTiles: one for each
-// DICE_ROLL_PER_TILE of the roll angle, three to a face.
+// The die face tile at each step of its roll, as Lucky Dice's
+// LuckyDiceFaceTiles: one for each DICE_ROLL_PER_TILE of the roll angle, three
+// to a face.
 const Uint8 SuperLuckyDiceFaceTiles[] = {
     0, 12, 16, 1, 14, 8, 2, 15, 10, 3, 9, 13, 4, 7, 6, 5, 17, 11};
 
-// What differs between the editions: the windows' sizes and text columns by language; the hi-lo
-// games B cannot leave (CANNOT_QUIT), only the first in the Japanese edition and every one in the
-// others; and the first bet shown, clamped to the player's coins in the Japanese and English
-// editions.
+// What differs between the editions: the windows' sizes and text columns by
+// language; the hi-lo games B cannot leave (CANNOT_QUIT), only the first in the
+// Japanese edition and every one in the others; and the first bet shown,
+// clamped to the player's coins in the Japanese and English editions.
 #define COIN_WINDOW_X                      BY_LANGUAGE(19, 18, 17, 18, 16, 18)
 #define COIN_WINDOW_WIDTH                  BY_LANGUAGE(11, 12, 13, 12, 14, 12)
 #define COIN_TEXT_X                        BY_LANGUAGE(48, 48, 48, 56, 56, 56)
@@ -360,12 +392,12 @@ const Uint8 SuperLuckyDiceFaceTiles[] = {
 #define WINNINGS_TEXT_X                    JAPANESE_OR(40, 48)
 #define RESULT_WINDOW_X                    ITALIAN_OR(3, 4)
 #define RESULT_WINDOW_WIDTH                BY_LANGUAGE(20, 21, 21, 21, 21, 23)
-#define GAME_BANNER_X                                                                              \
-    BY_LANGUAGE((OBJ_X_TURN + 96),                                                                 \
-                (OBJ_X_TURN + 96),                                                                 \
-                (OBJ_X_TURN + 64),                                                                 \
-                (OBJ_X_TURN + 96),                                                                 \
-                (OBJ_X_TURN + 64),                                                                 \
+#define GAME_BANNER_X                                                          \
+    BY_LANGUAGE((OBJ_X_TURN + 96),                                             \
+                (OBJ_X_TURN + 96),                                             \
+                (OBJ_X_TURN + 64),                                             \
+                (OBJ_X_TURN + 96),                                             \
+                (OBJ_X_TURN + 64),                                             \
                 (OBJ_X_TURN + 88))
 #define MULTIPLIER_ZERO_X BY_LANGUAGE(80, 80, 92, 80, 86, 80)
 
@@ -376,24 +408,25 @@ const Uint8 SuperLuckyDiceFaceTiles[] = {
 #    define CANNOT_QUIT(game) ((game) == 1)
 #endif
 
-// The OAM word of the game's number after the final game's banner: its x, fitted to each language's
-// banner, and its 16x32 shape.
-#define GAME_NUMBER_WORD                                                                           \
-    BY_LANGUAGE((OBJ_X(80) | OBJ_SIZE_16X32),                                                      \
-                (OBJ_X(80) | OBJ_SIZE_16X32),                                                      \
-                (OBJ_X(116) | OBJ_SIZE_16X32),                                                     \
-                (OBJ_X(72) | OBJ_SIZE_16X32),                                                      \
-                (OBJ_X(112) | OBJ_SIZE_16X32),                                                     \
+// The OAM word of the game's number after the final game's banner: its x,
+// fitted to each language's banner, and its 16x32 shape.
+#define GAME_NUMBER_WORD                                                       \
+    BY_LANGUAGE((OBJ_X(80) | OBJ_SIZE_16X32),                                  \
+                (OBJ_X(80) | OBJ_SIZE_16X32),                                  \
+                (OBJ_X(116) | OBJ_SIZE_16X32),                                 \
+                (OBJ_X(72) | OBJ_SIZE_16X32),                                  \
+                (OBJ_X(112) | OBJ_SIZE_16X32),                                 \
                 (OBJ_X(72) | OBJ_SIZE_16X32))
 
-// The bet window: where the coin window is, but in French a tile further right and narrower.
+// The bet window: where the coin window is, but in French a tile further right
+// and narrower.
 #define BET_WINDOW_X     FRENCH_OR(17, COIN_WINDOW_X)
 #define BET_WINDOW_WIDTH FRENCH_OR(13, COIN_WINDOW_WIDTH)
 
 extern Uint8 MapGridMetatileBuffer[];
-extern char  MsgLuckyDiceCoins, MsgLuckyDiceWinnings, MsgDiceGameThrow, MsgDiceGameHigher,
-    MsgDiceGameLower, MsgDiceGameHigherAgain, MsgDiceGameLowerAgain, MsgDiceGameChoose,
-    MsgDiceGameDoubleUp;
+extern char  MsgLuckyDiceCoins, MsgLuckyDiceWinnings, MsgDiceGameThrow,
+    MsgDiceGameHigher, MsgDiceGameLower, MsgDiceGameHigherAgain,
+    MsgDiceGameLowerAgain, MsgDiceGameChoose, MsgDiceGameDoubleUp;
 
 // What the Super Lucky Dice screen is doing.
 typedef enum SUPER_LUCKY_DICE_STATE
@@ -406,31 +439,32 @@ typedef enum SUPER_LUCKY_DICE_STATE
     SUPER_LUCKY_DICE_DOUBLE_UP // a win: double up or cash out
 } SUPER_LUCKY_DICE_STATE;
 
-// The dice wait on a circle this far about the dome's centre, a quarter turn apart, before the
-// first throw.
+// The dice wait on a circle this far about the dome's centre, a quarter turn
+// apart, before the first throw.
 #define DICE_START_RADIUS               100
 // Two dice whose centres come closer than this push each other apart.
 #define SUPER_LUCKY_DICE_TOUCH_DISTANCE 70
 // The round dome's radius: a die beyond it is turned back inward.
 #define DICE_DOME_RADIUS                200
 
-// Throws the four dice from a row left of the centre, 24 pixels apart and 96 up, each with a random
-// push up and into the dome and a random roll; it counts with fdSuperLuckyDiceRun's index.
-#define DICE_GAME_THROW(dice, spinRate)                                                            \
-    {                                                                                              \
-        DICE_PARTICLE *die;                                                                        \
-        for (index = 0; index != SUPER_LUCKY_DICE_COUNT; index++)                                  \
-        {                                                                                          \
-            die               = &(dice)->particles[index];                                         \
-            die->z            = 0;                                                                 \
-            die->y            = toFIXED(96);                                                       \
-            die->x            = toFIXED(index * 24 - 108);                                         \
-            die->velocityX    = ((syRandom() & 127) - 64) << 12;                                   \
-            die->velocityY    = ((syRandom() & 15) + 48) << 13;                                    \
-            die->velocityZ    = ((syRandom() & 127) + 64) << 13;                                   \
-            die->variant      = syRandom() % DICE_ROLL_TURN;                                       \
-            (spinRate)[index] = DICE_THROW_SPIN;                                                   \
-        }                                                                                          \
+// Throws the four dice from a row left of the centre, 24 pixels apart and 96
+// up, each with a random push up and into the dome and a random roll; it counts
+// with fdSuperLuckyDiceRun's index.
+#define DICE_GAME_THROW(dice, spinRate)                                        \
+    {                                                                          \
+        DICE_PARTICLE *die;                                                    \
+        for (index = 0; index != SUPER_LUCKY_DICE_COUNT; index++)              \
+        {                                                                      \
+            die               = &(dice)->particles[index];                     \
+            die->z            = 0;                                             \
+            die->y            = toFIXED(96);                                   \
+            die->x            = toFIXED(index * 24 - 108);                     \
+            die->velocityX    = ((syRandom() & 127) - 64) << 12;               \
+            die->velocityY    = ((syRandom() & 15) + 48) << 13;                \
+            die->velocityZ    = ((syRandom() & 127) + 64) << 13;               \
+            die->variant      = syRandom() % DICE_ROLL_TURN;                   \
+            (spinRate)[index] = DICE_THROW_SPIN;                               \
+        }                                                                      \
     }
 
 // A window of the game's: it opens at once, with no zoom.
@@ -439,13 +473,17 @@ typedef enum SUPER_LUCKY_DICE_STATE
 // What a throw costs: ten coins per level of the party's average.
 #define DICE_BET()        (gmPartyGetAverageLevelStub() * DICE_BET_PER_LEVEL)
 
-// fdSuperLuckyDiceRun's redraws of the bet and the coins, its help window's Throw and Quit buttons,
-// and the glowing and dimmed choice in a pair.
-#define SHOW_BET()                                                                                 \
-    mnTextDrawNumberInWindowStub(bet, DICE_COIN_DIGITS, (Sint32)sprites->betWindow, BET_TEXT_X, 5)
-#define SHOW_COINS()                                                                               \
-    mnTextDrawNumberInWindowStub(                                                                  \
-        MainRoutineStateWork.coins, DICE_COIN_DIGITS, (Sint32)sprites->coinsWindow, 0, 0)
+// fdSuperLuckyDiceRun's redraws of the bet and the coins, its help window's
+// Throw and Quit buttons, and the glowing and dimmed choice in a pair.
+#define SHOW_BET()                                                             \
+    mnTextDrawNumberInWindowStub(                                              \
+        bet, DICE_COIN_DIGITS, (Sint32)sprites->betWindow, BET_TEXT_X, 5)
+#define SHOW_COINS()                                                           \
+    mnTextDrawNumberInWindowStub(MainRoutineStateWork.coins,                   \
+                                 DICE_COIN_DIGITS,                             \
+                                 (Sint32)sprites->coinsWindow,                 \
+                                 0,                                            \
+                                 0)
 // clang-format off
 #define OPEN_THROW_HELP()                                                                          \
     window = mnWindowCreateStub(SUPER_LUCKY_DICE_HELP_WINDOW_X, 16,                                \
@@ -454,25 +492,28 @@ typedef enum SUPER_LUCKY_DICE_STATE
     mnTextDrawMessageAsTilesStub((Sint32)&MsgDiceGameThrow, window, 0, 0);                         \
     mnTextDrawMessageAsTilesStub((Sint32)&MsgDiceGameThrow + 1, sprites->helpWindow, 0, 8)
 // clang-format on
-#define GLOW_PALETTE(palette)                                                                      \
-    fdSuperLuckyDiceBrightenColors(spritePalette + (palette) * PALETTE_COLORS,                     \
-                                   (Uint16 *)&OBJ_PLTT_COLOR(palette, 0),                          \
-                                   PALETTE_COLORS,                                                 \
+#define GLOW_PALETTE(palette)                                                  \
+    fdSuperLuckyDiceBrightenColors(spritePalette + (palette) * PALETTE_COLORS, \
+                                   (Uint16 *)&OBJ_PLTT_COLOR(palette, 0),      \
+                                   PALETTE_COLORS,                             \
                                    timer * (TRIG_TURN / 16))
-#define DIM_PALETTE(palette)                                                                       \
-    fdSuperLuckyDiceScaleRGB555Buffer(spritePalette + (palette) * PALETTE_COLORS,                  \
-                                      (Uint16 *)&OBJ_PLTT_COLOR(palette, 0),                       \
-                                      toFIXED(1) / 2,                                              \
+#define DIM_PALETTE(palette)                                                   \
+    fdSuperLuckyDiceScaleRGB555Buffer(spritePalette                            \
+                                          + (palette) * PALETTE_COLORS,        \
+                                      (Uint16 *)&OBJ_PLTT_COLOR(palette, 0),   \
+                                      toFIXED(1) / 2,                          \
                                       PALETTE_COLORS)
 
-// Runs Super Lucky Dice until the player quits or cannot afford a throw (DICE_BET).
+// Runs Super Lucky Dice until the player quits or cannot afford a throw
+// (DICE_BET).
 void fdSuperLuckyDiceRun(void)
 {
     Uint16         bgPalette[BG_PLTT_COLORS];
     Sint32         spinRate[SUPER_LUCKY_DICE_COUNT];
     // the dice, then their shadows
     Sint32         spriteDepth[SUPER_LUCKY_DICE_COUNT * 2];
-    Sint32         numbers[SUPER_LUCKY_DICE_COUNT]; // each die's face, 0 for a one
+    Sint32         numbers[SUPER_LUCKY_DICE_COUNT]; // each die's face, 0 for a
+                                                    // one
     Sint32         groundPoint[3];
     Sint32         screen[3];
     Sint32         drawOrder[SUPER_LUCKY_DICE_COUNT];
@@ -514,8 +555,8 @@ void fdSuperLuckyDiceRun(void)
     OamCopyEnabled = 0;
     metatileBuf    = MapGridMetatileBuffer;
 
-    // Fill BG1's map (screen block 6) with a 30-tile-wide picture, then load the dome, the dice and
-    // the lettering with their palettes faded to black.
+    // Fill BG1's map (screen block 6) with a 30-tile-wide picture, then load
+    // the dome, the dice and the lettering with their palettes faded to black.
     {
         Sint32 tileX;
         Sint32 tileY;
@@ -533,18 +574,26 @@ void fdSuperLuckyDiceRun(void)
 
     resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_DOME_PICTURE);
     syDMAXCopy((void *)BG_PLTT, bgPalette, DMA_COPY_WORDS(128), REG_DMA3);
-    syDMAXCopy(resourceAddr, bgPalette, DMA_COPY_WORDS(DOME_PALETTE_COLORS / 2), REG_DMA3);
+    syDMAXCopy(resourceAddr,
+               bgPalette,
+               DMA_COPY_WORDS(DOME_PALETTE_COLORS / 2),
+               REG_DMA3);
     resourceAddr += DOME_PALETTE_COLORS * 2;
     syDecompressTaggedLZ(resourceAddr, metatileBuf);
-    syDMAXCopy(metatileBuf, (void *)BG_CHAR_BLOCK(1), DMA_COPY_WORDS(9600), REG_DMA3);
+    syDMAXCopy(
+        metatileBuf, (void *)BG_CHAR_BLOCK(1), DMA_COPY_WORDS(9600), REG_DMA3);
     resourceAddr = syResourceGetTableEntry(RESOURCE_DICE_FACES);
-    // Six palettes: the faces' DICE_FACES_PALETTE_COLORS colours, then 32 read from the start of
-    // their tiles into palettes 4 and 5.
-    syDMAXCopy(resourceAddr, spritePalette, DMA_COPY_WORDS(6 * PALETTE_COLORS / 2), REG_DMA3);
+    // Six palettes: the faces' DICE_FACES_PALETTE_COLORS colours, then 32 read
+    // from the start of their tiles into palettes 4 and 5.
+    syDMAXCopy(resourceAddr,
+               spritePalette,
+               DMA_COPY_WORDS(6 * PALETTE_COLORS / 2),
+               REG_DMA3);
     resourceAddr += DICE_FACES_PALETTE_COLORS * 2;
     syDecompressTaggedLZ(resourceAddr, metatileBuf);
     syDMAXCopy(metatileBuf, (void *)OBJ_VRAM0, DMA_COPY_WORDS(1216), REG_DMA3);
-    resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_SMALL_DOUBLE_UP_BANNER);
+    resourceAddr =
+        syResourceGetTableEntry(RESOURCE_SLOTS_SMALL_DOUBLE_UP_BANNER);
     syDMAXCopy(resourceAddr,
                spritePalette + DICE_PALETTE_SMALL_DOUBLE_UP * PALETTE_COLORS,
                DMA_COPY_WORDS(8),
@@ -599,8 +648,8 @@ void fdSuperLuckyDiceRun(void)
         Sint32  red;
         Sint32  blue;
 
-        // The pink digits' blue and red raised by four: red takes the blue, and green and blue the
-        // red.
+        // The pink digits' blue and red raised by four: red takes the blue, and
+        // green and blue the red.
         dest = spritePalette + DICE_PALETTE_PALE_DIGITS * PALETTE_COLORS;
         src  = (Uint16 *)resourceAddr;
         for (index = 0; index != PALETTE_COLORS; index++)
@@ -626,19 +675,24 @@ void fdSuperLuckyDiceRun(void)
                (void *)(OBJ_VRAM0 + PINK_DIGIT_TILES * TILE_SIZE_4BPP),
                DMA_COPY_WORDS(320),
                REG_DMA3);
-    fdSuperLuckyDiceScaleRGB555Buffer(spritePalette, (Uint16 *)OBJ_PLTT, 0, 256);
+    fdSuperLuckyDiceScaleRGB555Buffer(
+        spritePalette, (Uint16 *)OBJ_PLTT, 0, 256);
     fdSuperLuckyDiceScaleRGB555Buffer(bgPalette, (Uint16 *)BG_PLTT, 0, 256);
 
     // Show the dome on BG1, sprites and windows, with the dome blended.
-    REG_BG1CNT = BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6);
-    REG_WININ  = WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG2 | WININ_WIN0_OBJ | WININ_WIN0_CLR
-              | WININ_WIN1_BG0 | WININ_WIN1_BG1 | WININ_WIN1_BG2 | WININ_WIN1_OBJ | WININ_WIN1_CLR;
-    REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG0
-               | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_CLR;
-    REG_DISPCNT =
-        DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
-    REG_BLDCNT        = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-    REG_BLDALPHA      = BLEND_ALPHA(16, 8);
+    REG_BG1CNT   = BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+                 | BGCNT_SCREEN_BASE(6);
+    REG_WININ    = WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG2
+                 | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG0
+                 | WININ_WIN1_BG1 | WININ_WIN1_BG2 | WININ_WIN1_OBJ
+                 | WININ_WIN1_CLR;
+    REG_WINOUT   = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_CLR
+                 | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2
+                 | WINOUT_WINOBJ_CLR;
+    REG_DISPCNT  = DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON
+                 | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
+    REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BLDALPHA = BLEND_ALPHA(16, 8);
     BgScrollWork[1].x = 0;
     BgScrollWork[1].y = 0;
     REG_BG1HOFS       = 0;
@@ -663,25 +717,29 @@ void fdSuperLuckyDiceRun(void)
     multiplier        = 1;
     loadPictures      = DICE_PICTURES_NONE;
     jingle            = -1;
-    // The dice rest on a circle about the dome's centre, each on a random face, until the first
-    // throw.
+    // The dice rest on a circle about the dome's centre, each on a random face,
+    // until the first throw.
     {
         DICE_PARTICLE *die;
 
         die = dice->particles;
         for (index = 0; index != SUPER_LUCKY_DICE_COUNT; index++)
         {
-            // DEAD: a random place, replaced at once by one on the circle (its two rolls still
-            // advance the random numbers); the ROM keeps its stores.
-            SET_POSITION(die, ((syRandom() & 127) - 64) << 16, 0, ((syRandom() & 127) - 64) << 16);
+            // DEAD: a random place, replaced at once by one on the circle (its
+            // two rolls still advance the random numbers); the ROM keeps its
+            // stores.
+            SET_POSITION(die,
+                         ((syRandom() & 127) - 64) << 16,
+                         0,
+                         ((syRandom() & 127) - 64) << 16);
             SET_POSITION(die,
                          sySin(index * DEGtoANG(90)) * DICE_START_RADIUS,
                          0,
                          syCos(index * DEGtoANG(90)) * DICE_START_RADIUS);
-            die->velocityX  = ((syRandom() & 127) - 64) << 14;
-            die->velocityY  = ((syRandom() & 31) + 32) << 12;
-            die->velocityZ  = ((syRandom() & 127) - 64) << 14;
-            die->variant    = (syRandom() % DICE_FACE_COUNT) * DICE_ROLL_PER_FACE;
+            die->velocityX = ((syRandom() & 127) - 64) << 14;
+            die->velocityY = ((syRandom() & 31) + 32) << 12;
+            die->velocityZ = ((syRandom() & 127) - 64) << 14;
+            die->variant = (syRandom() % DICE_FACE_COUNT) * DICE_ROLL_PER_FACE;
             spinRate[index] = DICE_THROW_SPIN;
             numbers[index]  = 0;
             die++;
@@ -689,11 +747,14 @@ void fdSuperLuckyDiceRun(void)
     }
 
     mnWindowSystemInitFieldStub();
-    window = mnWindowCreateStub(COIN_WINDOW_X, 0, COIN_WINDOW_WIDTH, 3, DICE_WINDOW_FLAGS);
+    window = mnWindowCreateStub(
+        COIN_WINDOW_X, 0, COIN_WINDOW_WIDTH, 3, DICE_WINDOW_FLAGS);
     sprites->coinsWindow = window;
-    mnTextDrawMessageAsTilesStub((Sint32)&MsgLuckyDiceCoins, window, COIN_TEXT_X, 0);
+    mnTextDrawMessageAsTilesStub(
+        (Sint32)&MsgLuckyDiceCoins, window, COIN_TEXT_X, 0);
     SHOW_COINS();
-    window = mnWindowCreateStub(BET_WINDOW_X, 3, BET_WINDOW_WIDTH, 3, DICE_WINDOW_FLAGS);
+    window = mnWindowCreateStub(
+        BET_WINDOW_X, 3, BET_WINDOW_WIDTH, 3, DICE_WINDOW_FLAGS);
     sprites->betWindow = window;
     // "Bet", the message before.
     mnTextDrawMessageAsTilesStub((Sint32)&MsgLuckyDiceCoins - 1, window, 0, 0);
@@ -713,9 +774,15 @@ void fdSuperLuckyDiceRun(void)
         if (frame <= DICE_FADE_TICKS)
         {
             fdSuperLuckyDiceScaleRGB555Buffer(
-                spritePalette, (Uint16 *)OBJ_PLTT, frame * (toFIXED(1) / DICE_FADE_TICKS), 256);
+                spritePalette,
+                (Uint16 *)OBJ_PLTT,
+                frame * (toFIXED(1) / DICE_FADE_TICKS),
+                256);
             fdSuperLuckyDiceScaleRGB555Buffer(
-                bgPalette, (Uint16 *)BG_PLTT, frame * (toFIXED(1) / DICE_FADE_TICKS), 256);
+                bgPalette,
+                (Uint16 *)BG_PLTT,
+                frame * (toFIXED(1) / DICE_FADE_TICKS),
+                256);
         }
         syInitMatrix();
         syLookAtLoad(camera->eye, camera->focus);
@@ -757,8 +824,9 @@ void fdSuperLuckyDiceRun(void)
         }
         else if (state == SUPER_LUCKY_DICE_GUESS)
         {
-            // Higher and Lower slide in; A throws once the one not chosen has slid away, and B,
-            // where CANNOT_QUIT allows it, goes back to throwing for a new bet, the winnings lost.
+            // Higher and Lower slide in; A throws once the one not chosen has
+            // slid away, and B, where CANNOT_QUIT allows it, goes back to
+            // throwing for a new bet, the winnings lost.
             if (slide <= 7)
             {
                 slide++;
@@ -784,9 +852,10 @@ void fdSuperLuckyDiceRun(void)
                     OPEN_THROW_HELP();
                     sySoundPlayStub(SE_MENU_CANCEL);
                     state = SUPER_LUCKY_DICE_THROW;
-                    // BUG: the hi-lo game and its total are kept, so the next throw, its bet paid
-                    // anew, is judged as this hi-lo game rather than scored. Only the Japanese
-                    // edition reaches here.
+                    // BUG: the hi-lo game and its total are kept, so the next
+                    // throw, its bet paid anew, is judged as this hi-lo game
+                    // rather than scored. Only the Japanese edition reaches
+                    // here.
 #if FIX_QUIT_HI_LO_KEEPS_GAME
                     hiLoGame = 0;
                     target   = DICE_MIDDLE_TOTAL;
@@ -798,9 +867,10 @@ void fdSuperLuckyDiceRun(void)
                 sySoundPlayStub(SE_MENU_CONFIRM);
                 timer = 1;
                 mnWindowCloseStub(sprites->helpWindow, 1);
-                // Unused: a guess before the first throw would pay its bet here, and be told "If
-                // the dice total more than 15," (MsgDiceGameHigher); the first hi-lo game comes
-                // only after a win.
+                // Unused: a guess before the first throw would pay its bet
+                // here, and be told "If the dice total more than 15,"
+                // (MsgDiceGameHigher); the first hi-lo game comes only after a
+                // win.
                 if (hiLoGame == 0)
                 {
                     bet = DICE_BET();
@@ -849,10 +919,12 @@ void fdSuperLuckyDiceRun(void)
                 }
                 if (msg != -1)
                 {
-#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_ITALIAN
+#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH                \
+    || LANGUAGE == LANGUAGE_ITALIAN
                     mnWindowSpritePrepareForRedrawStub(sprites->helpWindow);
 #endif
-                    mnTextDrawMessageAsTilesStub(msg, sprites->helpWindow, 0, 0);
+                    mnTextDrawMessageAsTilesStub(
+                        msg, sprites->helpWindow, 0, 0);
                     mnTextDrawMessageAsTilesStub(
                         (Sint32)&MsgDiceGameChoose, sprites->helpWindow, 0, 8);
                 }
@@ -887,39 +959,48 @@ void fdSuperLuckyDiceRun(void)
                 die->x += die->velocityX;
                 die->y += die->velocityY;
                 die->z += die->velocityZ;
-                for (otherIndex = 0; otherIndex != SUPER_LUCKY_DICE_COUNT; otherIndex++)
+                for (otherIndex = 0; otherIndex != SUPER_LUCKY_DICE_COUNT;
+                     otherIndex++)
                 {
                     other = &dice->particles[otherIndex];
                     if (index != otherIndex)
                     {
-                        Sint32 separationX, separationY, separationZ, separation;
+                        Sint32 separationX, separationY, separationZ,
+                            separation;
 
                         separationX = FIXEDtoINT(die->x - other->x);
                         separationY = FIXEDtoINT(die->y - other->y);
                         separationZ = FIXEDtoINT(die->z - other->z);
-                        if (separationX * separationX + separationY * separationY
+                        if (separationX * separationX
+                                + separationY * separationY
                                 + separationZ * separationZ
-                            <= SUPER_LUCKY_DICE_TOUCH_DISTANCE * SUPER_LUCKY_DICE_TOUCH_DISTANCE
+                            <= SUPER_LUCKY_DICE_TOUCH_DISTANCE
+                                       * SUPER_LUCKY_DICE_TOUCH_DISTANCE
                                    - 1)
                         {
                             separation =
-                                sySquartIWRAM(separationX * separationX + separationY * separationY
+                                sySquartIWRAM(separationX * separationX
+                                              + separationY * separationY
                                               + separationZ * separationZ);
                             // UB: coincident dice divide by zero.
 #if FIX_DICE_DIVIDE_BY_ZERO
                             if (separation != 0)
 #endif
                             {
-                                die->velocityX += separationX * (toFIXED(1) / 2) / separation;
-                                die->velocityY += separationY * (toFIXED(1) / 2) / separation;
-                                die->velocityZ += separationZ * (toFIXED(1) / 2) / separation;
+                                die->velocityX +=
+                                    separationX * (toFIXED(1) / 2) / separation;
+                                die->velocityY +=
+                                    separationY * (toFIXED(1) / 2) / separation;
+                                die->velocityZ +=
+                                    separationZ * (toFIXED(1) / 2) / separation;
                             }
                         }
                     }
                 }
                 wallX = FIXEDtoINT(die->x);
                 wallZ = FIXEDtoINT(die->z);
-                if (sySquartIWRAM(wallX * wallX + wallZ * wallZ) > DICE_DOME_RADIUS - 1)
+                if (sySquartIWRAM(wallX * wallX + wallZ * wallZ)
+                    > DICE_DOME_RADIUS - 1)
                 {
                     if (die->x > 0)
                         die->velocityX = -ABS(die->velocityX);
@@ -942,9 +1023,9 @@ void fdSuperLuckyDiceRun(void)
                         Sint32 speedX = die->velocityX >> 8;
                         Sint32 speedZ = die->velocityZ >> 8;
 
-                        speed =
-                            sySquartIWRAM(speedX * speedX + speedZ * speedZ) * 56 / DAMPING_SCALE;
-                        angle          = syRandom() & TRIG_ANGLE_MASK;
+                        speed = sySquartIWRAM(speedX * speedX + speedZ * speedZ)
+                              * 56 / DAMPING_SCALE;
+                        angle = syRandom() & TRIG_ANGLE_MASK;
                         die->velocityX = sySin(angle) * speed >> 8;
                         die->velocityZ = syCos(angle) * speed >> 8;
                     }
@@ -965,7 +1046,8 @@ void fdSuperLuckyDiceRun(void)
                         die->velocityZ  = 0;
                         spinRate[index] = 0;
                         spin            = die->variant;
-                        facing          = spin / DICE_ROLL_PER_TILE % DICE_TILES_PER_FACE;
+                        facing =
+                            spin / DICE_ROLL_PER_TILE % DICE_TILES_PER_FACE;
                         if (facing == 1)
                             die->variant = spin + 2 * DICE_ROLL_PER_TILE;
                         else if (facing == 2)
@@ -980,8 +1062,8 @@ void fdSuperLuckyDiceRun(void)
                     die->variant -= DICE_ROLL_TURN;
                 if (spinRate[index] > 0)
                     spinRate[index]--;
-                if (die->velocityX == 0 && die->velocityY == 0 && die->velocityZ == 0
-                    && die->y == 0)
+                if (die->velocityX == 0 && die->velocityY == 0
+                    && die->velocityZ == 0 && die->y == 0)
                 {
                     numbers[index] = die->variant / DICE_ROLL_PER_FACE;
                     stoppedDice++;
@@ -998,8 +1080,8 @@ void fdSuperLuckyDiceRun(void)
         }
         else if (state == SUPER_LUCKY_DICE_RESULT)
         {
-            // The total and the banner fly in, with the result's music at tick 40; a win moves on
-            // at tick 68, a loss at 90.
+            // The total and the banner fly in, with the result's music at tick
+            // 40; a win moves on at tick 68, a loss at 90.
             timer++;
             if (timer == 24)
                 sySoundPlayStub(SE_JUMP);
@@ -1060,7 +1142,8 @@ void fdSuperLuckyDiceRun(void)
                         jingle = MUS_SUPER_LUCKY;
                 }
             }
-            if (resultKind == SUPER_LUCKY_DICE_RESULT_LOSE ? timer == 90 : timer == 68)
+            if (resultKind == SUPER_LUCKY_DICE_RESULT_LOSE ? timer == 90
+                                                           : timer == 68)
             {
                 if (resultKind != SUPER_LUCKY_DICE_RESULT_LOSE)
                 {
@@ -1079,12 +1162,14 @@ void fdSuperLuckyDiceRun(void)
                     }
                     else
                     {
-                        state               = SUPER_LUCKY_DICE_DOUBLE_UP;
-                        loadPictures        = DICE_PICTURES_DOUBLE_UP;
-                        cashOut             = 0;
-                        window              = mnWindowCreateStub(4, 16, 20, 4, DICE_WINDOW_FLAGS);
+                        state        = SUPER_LUCKY_DICE_DOUBLE_UP;
+                        loadPictures = DICE_PICTURES_DOUBLE_UP;
+                        cashOut      = 0;
+                        window =
+                            mnWindowCreateStub(4, 16, 20, 4, DICE_WINDOW_FLAGS);
                         sprites->helpWindow = window;
-                        mnTextDrawMessageAsTilesStub((Sint32)&MsgDiceGameDoubleUp, window, 0, 0);
+                        mnTextDrawMessageAsTilesStub(
+                            (Sint32)&MsgDiceGameDoubleUp, window, 0, 0);
                     }
                     timer = 0;
                     slide = 0;
@@ -1107,8 +1192,9 @@ void fdSuperLuckyDiceRun(void)
         }
         else if (state == SUPER_LUCKY_DICE_PAYOUT)
         {
-            // The winnings window opens at tick 20 and the winnings count into the coins a coin a
-            // tick; A pays the rest at once and goes back to throwing.
+            // The winnings window opens at tick 20 and the winnings count into
+            // the coins a coin a tick; A pays the rest at once and goes back to
+            // throwing.
             if (++timer == 20)
             {
                 if (winnings < 10)
@@ -1121,19 +1207,24 @@ void fdSuperLuckyDiceRun(void)
                     digits = 4;
                 else
                     digits = 5;
-                window              = mnWindowCreateStub(WINNINGS_WINDOW_X - ((Uint32)digits >> 1),
+                window = mnWindowCreateStub(WINNINGS_WINDOW_X
+                                                - ((Uint32)digits >> 1),
                                             16,
                                             digits + WINNINGS_WINDOW_MARGIN,
                                             3,
                                             DICE_WINDOW_FLAGS);
                 sprites->helpWindow = window;
-                mnTextDrawMessageAsTilesStub((Sint32)&MsgLuckyDiceWinnings, window, 0, 0);
+                mnTextDrawMessageAsTilesStub(
+                    (Sint32)&MsgLuckyDiceWinnings, window, 0, 0);
                 mnTextDrawMessageAsTilesStub((Sint32)&MsgLuckyDiceWinnings - 1,
                                              sprites->helpWindow,
                                              digits * 8 + WINNINGS_LABEL_X,
                                              0);
-                mnTextDrawNumberInWindowStub(
-                    winnings, digits, (Sint32)sprites->helpWindow, WINNINGS_TEXT_X, 0);
+                mnTextDrawNumberInWindowStub(winnings,
+                                             digits,
+                                             (Sint32)sprites->helpWindow,
+                                             WINNINGS_TEXT_X,
+                                             0);
             }
             if (timer > 19)
             {
@@ -1169,8 +1260,8 @@ void fdSuperLuckyDiceRun(void)
         }
         else if (state == SUPER_LUCKY_DICE_DOUBLE_UP)
         {
-            // Double Up and Cash Out slide in; A chooses, and Double Up plays the next hi-lo game
-            // against this total.
+            // Double Up and Cash Out slide in; A chooses, and Double Up plays
+            // the next hi-lo game against this total.
             if (slide == 4)
                 sySoundPlayStub(SE_NOTE_HIGH);
             if (slide <= 7)
@@ -1187,8 +1278,11 @@ void fdSuperLuckyDiceRun(void)
                         target = total;
                         hiLoGame++;
                         state  = SUPER_LUCKY_DICE_GUESS;
-                        window = mnWindowCreateStub(
-                            RESULT_WINDOW_X, 16, RESULT_WINDOW_WIDTH, 4, DICE_WINDOW_FLAGS);
+                        window = mnWindowCreateStub(RESULT_WINDOW_X,
+                                                    16,
+                                                    RESULT_WINDOW_WIDTH,
+                                                    4,
+                                                    DICE_WINDOW_FLAGS);
                         sprites->helpWindow = window;
                         if (total == DICE_HIGHEST_TOTAL)
                         {
@@ -1202,8 +1296,10 @@ void fdSuperLuckyDiceRun(void)
                             mnTextDrawMessageAsTilesStub(
                                 (Sint32)&MsgDiceGameHigherAgain, window, 0, 0);
                         }
-                        mnTextDrawMessageAsTilesStub(
-                            (Sint32)&MsgDiceGameChoose, sprites->helpWindow, 0, 8);
+                        mnTextDrawMessageAsTilesStub((Sint32)&MsgDiceGameChoose,
+                                                     sprites->helpWindow,
+                                                     0,
+                                                     8);
                         slide        = 0;
                         loadPictures = DICE_PICTURES_HIGHER_LOWER;
                     }
@@ -1249,13 +1345,15 @@ void fdSuperLuckyDiceRun(void)
         {
             if (loadPictures == DICE_PICTURES_HIGHER_LOWER)
             {
-                resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_HIGHER_BANNER);
+                resourceAddr =
+                    syResourceGetTableEntry(RESOURCE_SLOTS_HIGHER_BANNER);
                 syDMAXCopy(resourceAddr,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_A, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 syDMAXCopy(resourceAddr,
-                           spritePalette + DICE_PALETTE_RELOADED_A * PALETTE_COLORS,
+                           spritePalette
+                               + DICE_PALETTE_RELOADED_A * PALETTE_COLORS,
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
@@ -1264,13 +1362,15 @@ void fdSuperLuckyDiceRun(void)
                            (void *)(OBJ_VRAM0 + HIGHER_TILES * TILE_SIZE_4BPP),
                            DMA_COPY_WORDS(384),
                            REG_DMA3);
-                resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_LOWER_BANNER);
+                resourceAddr =
+                    syResourceGetTableEntry(RESOURCE_SLOTS_LOWER_BANNER);
                 syDMAXCopy(resourceAddr,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_B, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 syDMAXCopy(resourceAddr,
-                           spritePalette + DICE_PALETTE_RELOADED_B * PALETTE_COLORS,
+                           spritePalette
+                               + DICE_PALETTE_RELOADED_B * PALETTE_COLORS,
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
@@ -1279,16 +1379,18 @@ void fdSuperLuckyDiceRun(void)
                            (void *)(OBJ_VRAM0 + LOWER_TILES * TILE_SIZE_4BPP),
                            DMA_COPY_WORDS(384),
                            REG_DMA3);
-                resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_PINK_DIGITS);
+                resourceAddr =
+                    syResourceGetTableEntry(RESOURCE_SLOTS_PINK_DIGITS);
                 {
                     Uint16 *src;
                     Uint16 *dest;
                     Sint32  red;
                     Sint32  blue;
 
-                    // The glowing digits: the pink digits' blue and red raised by four, red and
-                    // blue taking the blue and green the red.
-                    dest = spritePalette + DICE_PALETTE_RELOADED_C * PALETTE_COLORS;
+                    // The glowing digits: the pink digits' blue and red raised
+                    // by four, red and blue taking the blue and green the red.
+                    dest = spritePalette
+                         + DICE_PALETTE_RELOADED_C * PALETTE_COLORS;
                     src  = (Uint16 *)resourceAddr;
                     for (index = 0; index != PALETTE_COLORS; index++)
                     {
@@ -1303,40 +1405,49 @@ void fdSuperLuckyDiceRun(void)
                         dest++;
                     }
                 }
-                syDMAXCopy(spritePalette + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
+                syDMAXCopy(spritePalette
+                               + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_C, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
-                syDMAXCopy(spritePalette + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
+                syDMAXCopy(spritePalette
+                               + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_D, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
-                syDMAXCopy(spritePalette + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
-                           spritePalette + DICE_PALETTE_RELOADED_D * PALETTE_COLORS,
-                           DMA_COPY_WORDS(8),
-                           REG_DMA3);
+                syDMAXCopy(
+                    spritePalette + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
+                    spritePalette + DICE_PALETTE_RELOADED_D * PALETTE_COLORS,
+                    DMA_COPY_WORDS(8),
+                    REG_DMA3);
             }
             else if (loadPictures == DICE_PICTURES_RESULT)
             {
                 switch (resultKind)
                 {
                     case SUPER_LUCKY_DICE_RESULT_LOSE:
-                        resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_YOU_LOSE_BANNER);
+                        resourceAddr = syResourceGetTableEntry(
+                            RESOURCE_SLOTS_YOU_LOSE_BANNER);
                         break;
                     case SUPER_LUCKY_DICE_RESULT_WIN:
-                        resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_YOU_WIN_BANNER);
+                        resourceAddr = syResourceGetTableEntry(
+                            RESOURCE_SLOTS_YOU_WIN_BANNER);
                         break;
                     case SUPER_LUCKY_DICE_RESULT_ONE_PAIR:
-                        resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_ONE_PAIR_BANNER);
+                        resourceAddr = syResourceGetTableEntry(
+                            RESOURCE_SLOTS_ONE_PAIR_BANNER);
                         break;
                     case SUPER_LUCKY_DICE_RESULT_TWO_PAIR:
-                        resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_TWO_PAIR_BANNER);
+                        resourceAddr = syResourceGetTableEntry(
+                            RESOURCE_SLOTS_TWO_PAIR_BANNER);
                         break;
                     case SUPER_LUCKY_DICE_RESULT_TRIPLE:
-                        resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_TRIPLE_BANNER);
+                        resourceAddr = syResourceGetTableEntry(
+                            RESOURCE_SLOTS_TRIPLE_BANNER);
                         break;
                     case SUPER_LUCKY_DICE_RESULT_PERFECT:
-                        resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_PERFECT_BANNER);
+                        resourceAddr = syResourceGetTableEntry(
+                            RESOURCE_SLOTS_PERFECT_BANNER);
                         break;
                 }
                 syDMAXCopy(resourceAddr,
@@ -1345,60 +1456,69 @@ void fdSuperLuckyDiceRun(void)
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
                 syDecompressTaggedLZ(resourceAddr, metatileBuf);
-                syDMAXCopy(metatileBuf,
-                           (void *)(OBJ_VRAM0 + RESULT_BANNER_TILES * TILE_SIZE_4BPP),
-                           DMA_COPY_WORDS(1024),
-                           REG_DMA3);
-                resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_GREEN_DIGITS);
+                syDMAXCopy(
+                    metatileBuf,
+                    (void *)(OBJ_VRAM0 + RESULT_BANNER_TILES * TILE_SIZE_4BPP),
+                    DMA_COPY_WORDS(1024),
+                    REG_DMA3);
+                resourceAddr =
+                    syResourceGetTableEntry(RESOURCE_SLOTS_GREEN_DIGITS);
                 syDMAXCopy(resourceAddr,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_A, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
                 syDecompressTaggedLZ(resourceAddr, metatileBuf);
-                syDMAXCopy(metatileBuf,
-                           (void *)(OBJ_VRAM0 + GREEN_DIGIT_TILES * TILE_SIZE_4BPP),
-                           DMA_COPY_WORDS(1280),
-                           REG_DMA3);
+                syDMAXCopy(
+                    metatileBuf,
+                    (void *)(OBJ_VRAM0 + GREEN_DIGIT_TILES * TILE_SIZE_4BPP),
+                    DMA_COPY_WORDS(1280),
+                    REG_DMA3);
             }
             else if (loadPictures == DICE_PICTURES_DOUBLE_UP)
             {
-                resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_DOUBLE_UP_BANNER);
+                resourceAddr =
+                    syResourceGetTableEntry(RESOURCE_SLOTS_DOUBLE_UP_BANNER);
                 syDMAXCopy(resourceAddr,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_C, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 syDMAXCopy(resourceAddr,
-                           spritePalette + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
+                           spritePalette
+                               + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
                 syDecompressTaggedLZ(resourceAddr, metatileBuf);
-                syDMAXCopy(metatileBuf,
-                           (void *)(OBJ_VRAM0 + DOUBLE_UP_TILES * TILE_SIZE_4BPP),
-                           DMA_COPY_WORDS(640),
-                           REG_DMA3);
-                resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_CASH_OUT_BANNER);
+                syDMAXCopy(
+                    metatileBuf,
+                    (void *)(OBJ_VRAM0 + DOUBLE_UP_TILES * TILE_SIZE_4BPP),
+                    DMA_COPY_WORDS(640),
+                    REG_DMA3);
+                resourceAddr =
+                    syResourceGetTableEntry(RESOURCE_SLOTS_CASH_OUT_BANNER);
                 syDMAXCopy(resourceAddr,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_D, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 syDMAXCopy(resourceAddr,
-                           spritePalette + DICE_PALETTE_RELOADED_D * PALETTE_COLORS,
+                           spritePalette
+                               + DICE_PALETTE_RELOADED_D * PALETTE_COLORS,
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
                 syDecompressTaggedLZ(resourceAddr, metatileBuf);
-                syDMAXCopy(metatileBuf,
-                           (void *)(OBJ_VRAM0 + CASH_OUT_TILES * TILE_SIZE_4BPP),
-                           DMA_COPY_WORDS(640),
-                           REG_DMA3);
+                syDMAXCopy(
+                    metatileBuf,
+                    (void *)(OBJ_VRAM0 + CASH_OUT_TILES * TILE_SIZE_4BPP),
+                    DMA_COPY_WORDS(640),
+                    REG_DMA3);
             }
             loadPictures = DICE_PICTURES_NONE;
         }
 
-        // In a hi-lo game, which one at the top ("Double Up", then "Game" and its number, or "Final
-        // Game") and the multiplier below.
+        // In a hi-lo game, which one at the top ("Double Up", then "Game" and
+        // its number, or "Final Game") and the multiplier below.
         if (hiLoGame > 0)
         {
             Sint32 multiplierDigits;
@@ -1417,7 +1537,8 @@ void fdSuperLuckyDiceRun(void)
                 for (index = 0; index != 5; index++)
                 {
                     sprites->oam[spriteCount].attr01 =
-                        OBJ_POSITION(OBJ_X_TURN + 72 + index * 16, 2) | OBJ_SIZE_16X16;
+                        OBJ_POSITION(OBJ_X_TURN + 72 + index * 16, 2)
+                        | OBJ_SIZE_16X16;
                     sprites->oam[spriteCount].attr2 =
                         (FINAL_GAME_TILES + index * SPRITE_TILES(16, 16))
                         | OBJ_PALETTE(DICE_PALETTE_FINAL_GAME);
@@ -1429,9 +1550,11 @@ void fdSuperLuckyDiceRun(void)
                 for (index = 0; index != 3; index++)
                 {
                     sprites->oam[spriteCount].attr01 =
-                        OBJ_POSITION(GAME_BANNER_X + index * 16, 2) | OBJ_SIZE_16X16;
-                    sprites->oam[spriteCount].attr2 = (GAME_TILES + index * SPRITE_TILES(16, 16))
-                                                    | OBJ_PALETTE(DICE_PALETTE_FINAL_GAME);
+                        OBJ_POSITION(GAME_BANNER_X + index * 16, 2)
+                        | OBJ_SIZE_16X16;
+                    sprites->oam[spriteCount].attr2 =
+                        (GAME_TILES + index * SPRITE_TILES(16, 16))
+                        | OBJ_PALETTE(DICE_PALETTE_FINAL_GAME);
                     spriteCount++;
                 }
                 sprites->oam[spriteCount].attr01 = GAME_NUMBER_WORD;
@@ -1442,15 +1565,19 @@ void fdSuperLuckyDiceRun(void)
 #if LANGUAGE == LANGUAGE_SPANISH
                 if (hiLoGame == 1)
                 {
-                    sprites->oam[spriteCount].attr01 = OBJ_X(80) | OBJ_SIZE_16X32;
+                    sprites->oam[spriteCount].attr01 =
+                        OBJ_X(80) | OBJ_SIZE_16X32;
                     sprites->oam[spriteCount].attr2 =
-                        ORANGE_DIGIT_TILES | OBJ_PALETTE(DICE_PALETTE_ORANGE_DIGITS);
+                        ORANGE_DIGIT_TILES
+                        | OBJ_PALETTE(DICE_PALETTE_ORANGE_DIGITS);
                 }
                 else
                 {
-                    sprites->oam[spriteCount].attr01 = OBJ_X(84) | OBJ_SIZE_16X32;
+                    sprites->oam[spriteCount].attr01 =
+                        OBJ_X(84) | OBJ_SIZE_16X32;
                     sprites->oam[spriteCount].attr2 =
-                        ORANGE_DIGIT_TILES | OBJ_PALETTE(DICE_PALETTE_ORANGE_DIGITS);
+                        ORANGE_DIGIT_TILES
+                        | OBJ_PALETTE(DICE_PALETTE_ORANGE_DIGITS);
                 }
                 spriteCount++;
 #endif
@@ -1458,9 +1585,11 @@ void fdSuperLuckyDiceRun(void)
             for (index = 0; index != 2; index++)
             {
                 sprites->oam[spriteCount].attr01 =
-                    OBJ_POSITION(OBJ_X_TURN + 64 + index * 16, 24) | OBJ_SIZE_16X16;
-                sprites->oam[spriteCount].attr2 = (OR_TILES + index * SPRITE_TILES(16, 16))
-                                                | OBJ_PALETTE(DICE_PALETTE_TIMES_SIGN);
+                    OBJ_POSITION(OBJ_X_TURN + 64 + index * 16, 24)
+                    | OBJ_SIZE_16X16;
+                sprites->oam[spriteCount].attr2 =
+                    (OR_TILES + index * SPRITE_TILES(16, 16))
+                    | OBJ_PALETTE(DICE_PALETTE_TIMES_SIGN);
                 spriteCount++;
             }
             if (multiplier < 10)
@@ -1474,40 +1603,60 @@ void fdSuperLuckyDiceRun(void)
             else
                 multiplierDigits = 5;
             sprites->oam[spriteCount].attr01 =
-                OBJ_POSITION(OBJ_X_TURN + 48 - multiplierDigits * 10, 24) | OBJ_SIZE_16X16;
+                OBJ_POSITION(OBJ_X_TURN + 48 - multiplierDigits * 10, 24)
+                | OBJ_SIZE_16X16;
             sprites->oam[spriteCount].attr2 =
                 TIMES_SIGN_TILES | OBJ_PALETTE(DICE_PALETTE_TIMES_SIGN);
             spriteCount++;
             spriteCount = fdSuperLuckyDiceDrawNumber(
                 spriteCount, 48, 20, multiplier, DICE_PALETTE_PINK_DIGITS, 5);
-            spriteCount = fdSuperLuckyDiceDrawNumber(
-                spriteCount, MULTIPLIER_ZERO_X, 20, 0, DICE_PALETTE_PALE_DIGITS, 1);
+            spriteCount = fdSuperLuckyDiceDrawNumber(spriteCount,
+                                                     MULTIPLIER_ZERO_X,
+                                                     20,
+                                                     0,
+                                                     DICE_PALETTE_PALE_DIGITS,
+                                                     1);
         }
 
-        // Higher and Lower, each beside the nearest total it wins with; the chosen one's number
-        // bobs four pixels, and once A is pressed the other slides away.
+        // Higher and Lower, each beside the nearest total it wins with; the
+        // chosen one's number bobs four pixels, and once A is pressed the other
+        // slides away.
         if (state == SUPER_LUCKY_DICE_GUESS)
         {
             Sint32 x;
             Sint32 wobble;
             Sint32 left;
 
-            x      = (timer > 0 && lower == 1) ? timer * 12 + CHOICE_COLUMN_X : CHOICE_COLUMN_X;
+            x      = (timer > 0 && lower == 1) ? timer * 12 + CHOICE_COLUMN_X
+                                               : CHOICE_COLUMN_X;
             wobble = lower == 0
-                       ? sySin(frame * (TRIG_TURN / 64) & (TRIG_TURN / 2 - 1)) >> CHOICE_BOB_SHIFT
+                       ? sySin(frame * (TRIG_TURN / 64) & (TRIG_TURN / 2 - 1))
+                             >> CHOICE_BOB_SHIFT
                        : 0;
             left   = x + slide * 15;
             if (target < DICE_HIGHEST_TOTAL)
-                spriteCount = fdSuperLuckyDiceDrawNumber(
-                    spriteCount, left - 110, wobble + 60, target + 1, DICE_PALETTE_RELOADED_C, 2);
-            x      = (timer > 0 && lower == 0) ? timer * 12 + CHOICE_COLUMN_X : CHOICE_COLUMN_X;
+                spriteCount =
+                    fdSuperLuckyDiceDrawNumber(spriteCount,
+                                               left - 110,
+                                               wobble + 60,
+                                               target + 1,
+                                               DICE_PALETTE_RELOADED_C,
+                                               2);
+            x      = (timer > 0 && lower == 0) ? timer * 12 + CHOICE_COLUMN_X
+                                               : CHOICE_COLUMN_X;
             wobble = lower == 1
-                       ? sySin(frame * (TRIG_TURN / 64) & (TRIG_TURN / 2 - 1)) >> CHOICE_BOB_SHIFT
+                       ? sySin(frame * (TRIG_TURN / 64) & (TRIG_TURN / 2 - 1))
+                             >> CHOICE_BOB_SHIFT
                        : 0;
             left   = x + slide * 15;
             if (target > DICE_LOWEST_TOTAL)
-                spriteCount = fdSuperLuckyDiceDrawNumber(
-                    spriteCount, left - 110, 94 - wobble, target - 1, DICE_PALETTE_RELOADED_D, 2);
+                spriteCount =
+                    fdSuperLuckyDiceDrawNumber(spriteCount,
+                                               left - 110,
+                                               94 - wobble,
+                                               target - 1,
+                                               DICE_PALETTE_RELOADED_D,
+                                               2);
             for (index = 0; index != 3; index++)
             {
                 Sint32 column;
@@ -1518,9 +1667,11 @@ void fdSuperLuckyDiceRun(void)
                 column += slide * 15;
                 column -= 120;
                 sprites->oam[spriteCount].attr01 =
-                    OBJ_POSITION(column + index * 32 + OBJ_X_TURN, 52) | OBJ_SIZE_32X32;
-                sprites->oam[spriteCount].attr2 = OBJ_PALETTE(DICE_PALETTE_RELOADED_A)
-                                                | (HIGHER_TILES + index * SPRITE_TILES(32, 32));
+                    OBJ_POSITION(column + index * 32 + OBJ_X_TURN, 52)
+                    | OBJ_SIZE_32X32;
+                sprites->oam[spriteCount].attr2 =
+                    OBJ_PALETTE(DICE_PALETTE_RELOADED_A)
+                    | (HIGHER_TILES + index * SPRITE_TILES(32, 32));
                 spriteCount++;
                 column = CHOICE_COLUMN_X;
                 if (timer > 0 && lower == 0)
@@ -1528,14 +1679,17 @@ void fdSuperLuckyDiceRun(void)
                 column += slide * 15;
                 column -= 120;
                 sprites->oam[spriteCount].attr01 =
-                    OBJ_POSITION(column + index * 32 + OBJ_X_TURN, 92) | OBJ_SIZE_32X32;
-                sprites->oam[spriteCount].attr2 = (LOWER_TILES + index * SPRITE_TILES(32, 32))
-                                                | OBJ_PALETTE(DICE_PALETTE_RELOADED_B);
+                    OBJ_POSITION(column + index * 32 + OBJ_X_TURN, 92)
+                    | OBJ_SIZE_32X32;
+                sprites->oam[spriteCount].attr2 =
+                    (LOWER_TILES + index * SPRITE_TILES(32, 32))
+                    | OBJ_PALETTE(DICE_PALETTE_RELOADED_B);
                 spriteCount++;
             }
         }
 
-        // Double Up and Cash Out; once A is pressed the one not chosen slides away.
+        // Double Up and Cash Out; once A is pressed the one not chosen slides
+        // away.
         if (state == SUPER_LUCKY_DICE_DOUBLE_UP)
         {
             for (index = 0; index != 5; index++)
@@ -1548,9 +1702,11 @@ void fdSuperLuckyDiceRun(void)
                 column += slide * 15;
                 column -= 120;
                 sprites->oam[spriteCount].attr01 =
-                    OBJ_POSITION(column + index * 32 + OBJ_X_TURN, 52) | OBJ_SIZE_32X32;
-                sprites->oam[spriteCount].attr2 = (DOUBLE_UP_TILES + index * SPRITE_TILES(32, 32))
-                                                | OBJ_PALETTE(DICE_PALETTE_RELOADED_C);
+                    OBJ_POSITION(column + index * 32 + OBJ_X_TURN, 52)
+                    | OBJ_SIZE_32X32;
+                sprites->oam[spriteCount].attr2 =
+                    (DOUBLE_UP_TILES + index * SPRITE_TILES(32, 32))
+                    | OBJ_PALETTE(DICE_PALETTE_RELOADED_C);
                 spriteCount++;
                 column = CHOICE_COLUMN_X;
                 if (timer > 0 && cashOut == 0)
@@ -1558,18 +1714,22 @@ void fdSuperLuckyDiceRun(void)
                 column += slide * 15;
                 column -= 120;
                 sprites->oam[spriteCount].attr01 =
-                    OBJ_POSITION(column + index * 32 + OBJ_X_TURN, 84) | OBJ_SIZE_32X32;
-                sprites->oam[spriteCount].attr2 = (CASH_OUT_TILES + index * SPRITE_TILES(32, 32))
-                                                | OBJ_PALETTE(DICE_PALETTE_RELOADED_D);
+                    OBJ_POSITION(column + index * 32 + OBJ_X_TURN, 84)
+                    | OBJ_SIZE_32X32;
+                sprites->oam[spriteCount].attr2 =
+                    (CASH_OUT_TILES + index * SPRITE_TILES(32, 32))
+                    | OBJ_PALETTE(DICE_PALETTE_RELOADED_D);
                 spriteCount++;
             }
         }
 
-        // The total and the result's banner, each sliding in from the left 16 pixels a tick.
-        // Offered the hi-lo game, the total arcs over to the left and the banner slides off to the
-        // right; after a loss both sway ever wider and fall away.
+        // The total and the result's banner, each sliding in from the left 16
+        // pixels a tick. Offered the hi-lo game, the total arcs over to the
+        // left and the banner slides off to the right; after a loss both sway
+        // ever wider and fall away.
         if (state == SUPER_LUCKY_DICE_RESULT
-            || (state == SUPER_LUCKY_DICE_DOUBLE_UP && resultKind != SUPER_LUCKY_DICE_RESULT_LOSE))
+            || (state == SUPER_LUCKY_DICE_DOUBLE_UP
+                && resultKind != SUPER_LUCKY_DICE_RESULT_LOSE))
         {
             Sint32 x;
             Sint32 y;
@@ -1585,27 +1745,30 @@ void fdSuperLuckyDiceRun(void)
             {
                 angle  = slide * (TRIG_TURN / 16);
                 angle += TRIG_TURN / 16;
-                x      = FIXEDtoINT(syCos(angle) * TOTAL_ARC_RADIUS_X) - (timer << 4) + 56;
-                y      = TOTAL_Y - FIXEDtoINT(sySin(angle) * TOTAL_ARC_RADIUS_Y);
+                x = FIXEDtoINT(syCos(angle) * TOTAL_ARC_RADIUS_X) - (timer << 4)
+                  + 56;
+                y = TOTAL_Y - FIXEDtoINT(sySin(angle) * TOTAL_ARC_RADIUS_Y);
             }
             else if (resultKind != SUPER_LUCKY_DICE_RESULT_LOSE)
             {
-                // Unused: a win would circle from tick 68, a turn in 44 ticks, but it moves on at
-                // tick 68.
+                // Unused: a win would circle from tick 68, a turn in 44 ticks,
+                // but it moves on at tick 68.
                 if (timer > 67)
                 {
                     Sint32 elapsed = timer - 68;
 
                     angle          = elapsed * (TRIG_TURN / 44);
-                    x              = FIXEDtoINT(syCos(angle) * TOTAL_CIRCLE_RADIUS) + 52;
-                    y              = TOTAL_Y - FIXEDtoINT(sySin(angle) * TOTAL_CIRCLE_RADIUS);
+                    x = FIXEDtoINT(syCos(angle) * TOTAL_CIRCLE_RADIUS) + 52;
+                    y = TOTAL_Y
+                      - FIXEDtoINT(sySin(angle) * TOTAL_CIRCLE_RADIUS);
                 }
             }
             else if (timer > 67)
             {
                 doubled   = timer * 2;
                 swayWidth = doubled - 128;
-                x         = FIXEDtoINT(sySin(timer * (TRIG_TURN / 16) - TRIG_TURN * 4) * swayWidth)
+                x = FIXEDtoINT(sySin(timer * (TRIG_TURN / 16) - TRIG_TURN * 4)
+                               * swayWidth)
                   + TOTAL_X;
                 doubled += timer;
                 doubled *= 2;
@@ -1630,29 +1793,35 @@ void fdSuperLuckyDiceRun(void)
                 }
                 else if (timer > 67)
                 {
-                    doubled   = timer * 2;
-                    swayWidth = doubled - 136;
-                    bannerX =
-                        FIXEDtoINT(sySin(timer * (TRIG_TURN / 16) - TRIG_TURN * 17 / 4) * swayWidth)
-                        + RESULT_BANNER_X;
-                    doubled += timer;
-                    doubled *= 2;
-                    bannerY  = doubled - 344;
+                    doubled    = timer * 2;
+                    swayWidth  = doubled - 136;
+                    bannerX    = FIXEDtoINT(sySin(timer * (TRIG_TURN / 16)
+                                                  - TRIG_TURN * 17 / 4)
+                                            * swayWidth)
+                               + RESULT_BANNER_X;
+                    doubled   += timer;
+                    doubled   *= 2;
+                    bannerY    = doubled - 344;
                 }
                 sprites->oam[spriteCount].attr01 =
-                    OBJ_POSITION(bannerX + OBJ_X_TURN, bannerY + OBJ_Y_TURN) | OBJ_SIZE_64X64;
+                    OBJ_POSITION(bannerX + OBJ_X_TURN, bannerY + OBJ_Y_TURN)
+                    | OBJ_SIZE_64X64;
                 sprites->oam[spriteCount].attr2 =
                     RESULT_BANNER_TILES | OBJ_PALETTE(DICE_PALETTE_RELOADED_B);
                 spriteCount++;
                 sprites->oam[spriteCount].attr01 =
-                    OBJ_POSITION(bannerX + 64 + OBJ_X_TURN, bannerY + OBJ_Y_TURN) | OBJ_SIZE_64X64;
-                sprites->oam[spriteCount].attr2 = (RESULT_BANNER_TILES + SPRITE_TILES(64, 64))
-                                                | OBJ_PALETTE(DICE_PALETTE_RELOADED_B);
+                    OBJ_POSITION(bannerX + 64 + OBJ_X_TURN,
+                                 bannerY + OBJ_Y_TURN)
+                    | OBJ_SIZE_64X64;
+                sprites->oam[spriteCount].attr2 =
+                    (RESULT_BANNER_TILES + SPRITE_TILES(64, 64))
+                    | OBJ_PALETTE(DICE_PALETTE_RELOADED_B);
                 spriteCount++;
             }
         }
 
-        // The dice in order of depth (an insertion sort), each scaled by its distance.
+        // The dice in order of depth (an insertion sort), each scaled by its
+        // distance.
         for (index = 0; index != SUPER_LUCKY_DICE_COUNT; index++)
             drawOrder[index] = index;
         for (index = 1; index != SUPER_LUCKY_DICE_COUNT; index++)
@@ -1662,7 +1831,8 @@ void fdSuperLuckyDiceRun(void)
             sortedDie = drawOrder[index];
             for (otherIndex = index - 1;
                  otherIndex >= 0
-                 && dice->particles[drawOrder[otherIndex]].z > dice->particles[sortedDie].z;
+                 && dice->particles[drawOrder[otherIndex]].z
+                        > dice->particles[sortedDie].z;
                  otherIndex--)
                 drawOrder[otherIndex + 1] = drawOrder[otherIndex];
             drawOrder[otherIndex + 1] = sortedDie;
@@ -1680,26 +1850,31 @@ void fdSuperLuckyDiceRun(void)
             if (screen[2] > DICE_FARTHEST_DEPTH)
                 screen[2] = DICE_FARTHEST_DEPTH;
             spriteDepth[drawOrder[index]] = screen[2] - DICE_NEAREST_DEPTH;
-            x                             = screen[0]
+            x = screen[0]
               - DIE_CORNER_X * (DICE_NEAREST_SCALE / 2)
-                    / (spriteDepth[drawOrder[index]] / 4 + DICE_NEAREST_SCALE / 2);
+                    / (spriteDepth[drawOrder[index]] / 4
+                       + DICE_NEAREST_SCALE / 2);
             y = screen[1]
               - DIE_CORNER_Y * (DICE_NEAREST_SCALE / 2)
-                    / (spriteDepth[drawOrder[index]] / 4 + DICE_NEAREST_SCALE / 2);
+                    / (spriteDepth[drawOrder[index]] / 4
+                       + DICE_NEAREST_SCALE / 2);
             if (y + 92 > -16)
             {
                 sprites->oam[spriteCount].attr01 =
                     (OBJ_AFFINE_MATRIX(drawOrder[index])
                      | OBJ_X((x + DISPLAY_WIDTH / 2 + OBJ_X_TURN) & OBJ_X_MASK)
                      | ((y + 92 + OBJ_Y_TURN) & OBJ_Y_MASK))
-                    | OBJ_SIZE_16X16 | OBJ_256_COLORS | OBJ_DOUBLE_SIZE | OBJ_AFFINE;
+                    | OBJ_SIZE_16X16 | OBJ_256_COLORS | OBJ_DOUBLE_SIZE
+                    | OBJ_AFFINE;
                 sprites->oam[spriteCount].attr2 =
-                    (SuperLuckyDiceFaceTiles[die->variant / DICE_ROLL_PER_TILE] << 3)
+                    (SuperLuckyDiceFaceTiles[die->variant / DICE_ROLL_PER_TILE]
+                     << 3)
                     | OBJ_PRIORITY(1);
                 spriteCount++;
             }
         }
-        // Each die's shadow on the dome below it, the smaller the higher the die.
+        // Each die's shadow on the dome below it, the smaller the higher the
+        // die.
         {
             DICE_PARTICLE *die;
 
@@ -1719,25 +1894,31 @@ void fdSuperLuckyDiceRun(void)
                     screen[2] = DICE_NEAREST_DEPTH;
                 if (screen[2] > DICE_FARTHEST_DEPTH)
                     screen[2] = DICE_FARTHEST_DEPTH;
-                spriteDepth[SUPER_LUCKY_DICE_COUNT + index]  = screen[2] - DICE_NEAREST_DEPTH;
-                spriteDepth[SUPER_LUCKY_DICE_COUNT + index] += (Sint16)FIXEDtoINT(die->y);
-                scale = spriteDepth[SUPER_LUCKY_DICE_COUNT + index] / 2 + DICE_NEAREST_SCALE;
-                x     = screen[0] - SHADOW_CORNER_X * DICE_NEAREST_SCALE / scale;
-                y     = screen[1] - SHADOW_CORNER_Y * DICE_NEAREST_SCALE / scale;
+                spriteDepth[SUPER_LUCKY_DICE_COUNT + index] =
+                    screen[2] - DICE_NEAREST_DEPTH;
+                spriteDepth[SUPER_LUCKY_DICE_COUNT + index] +=
+                    (Sint16)FIXEDtoINT(die->y);
+                scale = spriteDepth[SUPER_LUCKY_DICE_COUNT + index] / 2
+                      + DICE_NEAREST_SCALE;
+                x = screen[0] - SHADOW_CORNER_X * DICE_NEAREST_SCALE / scale;
+                y = screen[1] - SHADOW_CORNER_Y * DICE_NEAREST_SCALE / scale;
                 if (y + 92 > -16)
                 {
                     sprites->oam[spriteCount].attr01 =
                         (OBJ_AFFINE_MATRIX(SUPER_LUCKY_DICE_COUNT + index)
-                         | OBJ_X((x + DISPLAY_WIDTH / 2 + OBJ_X_TURN) & OBJ_X_MASK))
-                        | ((y + 92 + OBJ_Y_TURN) & OBJ_Y_MASK) | OBJ_SIZE_16X16 | OBJ_256_COLORS
-                        | OBJ_DOUBLE_SIZE | OBJ_AFFINE;
-                    sprites->oam[spriteCount].attr2 = DICE_SHADOW_TILE | OBJ_PRIORITY(2);
+                         | OBJ_X((x + DISPLAY_WIDTH / 2 + OBJ_X_TURN)
+                                 & OBJ_X_MASK))
+                        | ((y + 92 + OBJ_Y_TURN) & OBJ_Y_MASK) | OBJ_SIZE_16X16
+                        | OBJ_256_COLORS | OBJ_DOUBLE_SIZE | OBJ_AFFINE;
+                    sprites->oam[spriteCount].attr2 =
+                        DICE_SHADOW_TILE | OBJ_PRIORITY(2);
                     spriteCount++;
                 }
             }
         }
-        // Hide the unused sprites, write the eight affine matrices (one for each die and each
-        // shadow, scaled by depth) and copy the sprites to OAM.
+        // Hide the unused sprites, write the eight affine matrices (one for
+        // each die and each shadow, scaled by depth) and copy the sprites to
+        // OAM.
         for (; spriteCount != OAM_SIZE / sizeof(OAM_WORDS); spriteCount++)
         {
             sprites->oam[spriteCount].attr01 =
@@ -1746,28 +1927,29 @@ void fdSuperLuckyDiceRun(void)
         }
         for (index = 0; index != SUPER_LUCKY_DICE_COUNT * 2; index++)
         {
-            // The sprite's matrix: its scale on the diagonal and no shear across, each element
-            // stored through its address.
+            // The sprite's matrix: its scale on the diagonal and no shear
+            // across, each element stored through its address.
             Uint16 affineA;
             Uint16 affineB;
             Uint16 affineC;
             Uint16 affineD;
             Sint16 scaleX;
             Sint16 scaleY;
-            Sint32 shear                       = 0;
+            Sint32 shear = 0;
 
-            scaleX                             = spriteDepth[index] / 4 + DICE_NEAREST_SCALE;
-            *&affineA                          = scaleX;
-            *&affineB                          = shear;
-            *&affineC                          = shear;
-            scaleY                             = spriteDepth[index] / 4 + DICE_NEAREST_SCALE;
-            *&affineD                          = scaleY;
+            scaleX       = spriteDepth[index] / 4 + DICE_NEAREST_SCALE;
+            *&affineA    = scaleX;
+            *&affineB    = shear;
+            *&affineC    = shear;
+            scaleY       = spriteDepth[index] / 4 + DICE_NEAREST_SCALE;
+            *&affineD    = scaleY;
             sprites->oam[index * 4 + 0].attr2 |= OBJ_AFFINE_PARAMETER(affineA);
             sprites->oam[index * 4 + 1].attr2 |= OBJ_AFFINE_PARAMETER(affineB);
             sprites->oam[index * 4 + 2].attr2 |= OBJ_AFFINE_PARAMETER(affineC);
             sprites->oam[index * 4 + 3].attr2 |= OBJ_AFFINE_PARAMETER(affineD);
         }
-        syDMAXCopy(sprites->oam, (void *)OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
+        syDMAXCopy(
+            sprites->oam, (void *)OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
         sySynch(1);
         frame++;
     }
@@ -1775,12 +1957,16 @@ void fdSuperLuckyDiceRun(void)
     // Fade out and free the game's state.
     for (index = 0; index != DICE_FADE_TICKS + 1; index++)
     {
-        fdSuperLuckyDiceScaleRGB555Buffer(spritePalette,
-                                          (Uint16 *)OBJ_PLTT,
-                                          toFIXED(1) - index * (toFIXED(1) / DICE_FADE_TICKS),
-                                          256);
         fdSuperLuckyDiceScaleRGB555Buffer(
-            bgPalette, (Uint16 *)BG_PLTT, toFIXED(1) - index * (toFIXED(1) / DICE_FADE_TICKS), 256);
+            spritePalette,
+            (Uint16 *)OBJ_PLTT,
+            toFIXED(1) - index * (toFIXED(1) / DICE_FADE_TICKS),
+            256);
+        fdSuperLuckyDiceScaleRGB555Buffer(
+            bgPalette,
+            (Uint16 *)BG_PLTT,
+            toFIXED(1) - index * (toFIXED(1) / DICE_FADE_TICKS),
+            256);
         sySynch(1);
     }
     syHeapSlotRelease(HEAP_SLOT_CAMERA);

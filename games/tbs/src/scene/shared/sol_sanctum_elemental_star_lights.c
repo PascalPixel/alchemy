@@ -1,6 +1,7 @@
-// Sol Sanctum's Elemental Star room and its eruption: the ten lights that float in the room, actors
-// in a row from the first the map passes, each pulsing and drifting on its own path, read by its
-// index from the tables of sol_sanctum_elemental_star_light_tables.c: SolSanctumLightDrift,
+// Sol Sanctum's Elemental Star room and its eruption: the ten lights that float
+// in the room, actors in a row from the first the map passes, each pulsing and
+// drifting on its own path, read by its index from the tables of
+// sol_sanctum_elemental_star_light_tables.c: SolSanctumLightDrift,
 // SolSanctumLightSwing, SolSanctumLightDirection, SolSanctumLightMaxScales and
 // SolSanctumLightScaleSteps.
 
@@ -14,11 +15,12 @@ enum
 
 // A light moves every this many ticks.
 #define SOL_SANCTUM_LIGHT_STEP_TICKS   3
-// Shrunk to a tenth, a light is hidden for this many of its steps while it drifts on unseen, then
-// shows again where it has drifted to.
+// Shrunk to a tenth, a light is hidden for this many of its steps while it
+// drifts on unseen, then shows again where it has drifted to.
 #define SOL_SANCTUM_LIGHT_HIDDEN_STEPS 24
 
-// One floating light: its actor, its drift and its pulsing scale, and where it is while hidden.
+// One floating light: its actor, its drift and its pulsing scale, and where it
+// is while hidden.
 typedef struct SOL_SANCTUM_LIGHT_ENTRY
 {
     ACTOR *actor;
@@ -26,34 +28,32 @@ typedef struct SOL_SANCTUM_LIGHT_ENTRY
     FIXED  x;
     FIXED  y;
     FIXED  z;
-    // Its drift on each axis, which grows at random each step; the light swings by the sine of it.
+    // Its drift on each axis, which grows at random each step; the light swings
+    // by the sine of it.
     Sint32 speedX;
     Sint32 speedY;
     Sint32 speedZ;
-    // 16.16 fixed point, where toFIXED(1) is full size.
-    FIXED  scale;
-    // 16.16 fixed point.
-    FIXED  scaleStep;
-    // Ticks to its next step.
-    Uint8  timer;
-    // Steps it has left hidden.
-    Uint8  hold;
+    FIXED  scale;     // 16.16 fixed point, where toFIXED(1) is full size.
+    FIXED  scaleStep; // 16.16 fixed point.
+    Uint8  timer;     // Ticks to its next step.
+    Uint8  hold;      // Steps it has left hidden.
 } SOL_SANCTUM_LIGHT_ENTRY;
 
-// The floating lights' state in HEAP_SLOT_SOL_SANCTUM_LIGHTS, one entry per light.
+// The floating lights' state in HEAP_SLOT_SOL_SANCTUM_LIGHTS, one entry per
+// light.
 typedef struct SOL_SANCTUM_LIGHT_LIST
 {
     SOL_SANCTUM_LIGHT_ENTRY entries[SOL_SANCTUM_LIGHT_MAX];
     Uint16                  count;
 } SOL_SANCTUM_LIGHT_LIST;
 
-// An event: every SOL_SANCTUM_LIGHT_STEP_TICKS each light pulses between a tenth of its size and
-// its largest scale and drifts, swinging about on a sine of its drift speed on each axis it drifts
-// on.
+// An event: every SOL_SANCTUM_LIGHT_STEP_TICKS each light pulses between a
+// tenth of its size and its largest scale and drifts, swinging about on a sine
+// of its drift speed on each axis it drifts on.
 static void scSolSanctumUpdateFloatingLights(void)
 {
-    SOL_SANCTUM_LIGHT_LIST *list =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_SOL_SANCTUM_LIGHTS, sizeof(SOL_SANCTUM_LIGHT_LIST));
+    SOL_SANCTUM_LIGHT_LIST *list = syHeapSlotAllocateEWRAM(
+        HEAP_SLOT_SOL_SANCTUM_LIGHTS, sizeof(SOL_SANCTUM_LIGHT_LIST));
     SOL_SANCTUM_LIGHT_ENTRY *entry = list->entries;
     Uint32                   i;
 
@@ -190,19 +190,20 @@ static void scSolSanctumUpdateFloatingLights(void)
     }
 }
 
-// Starts the floating lights: count actors (at most SOL_SANCTUM_LIGHT_MAX) from first, each drawn
-// translucent and starting at its largest scale.
+// Starts the floating lights: count actors (at most SOL_SANCTUM_LIGHT_MAX) from
+// first, each drawn translucent and starting at its largest scale.
 void scSolSanctumStartFloatingLights(Sint32 first, Uint32 count)
 {
-    // Each light is set up through its effect view (ACTOR_OR_EFFECT); the event reads it as an
-    // actor.
+    // Each light is set up through its effect view (ACTOR_OR_EFFECT); the event
+    // reads it as an actor.
     SOL_SANCTUM_LIGHT_LIST  *list;
     SOL_SANCTUM_LIGHT_ENTRY *entry;
     FIELD_EFFECT            *light;
     Uint32                   i;
     Sint32                   cleared;
 
-    list  = syHeapSlotAllocateEWRAM(HEAP_SLOT_SOL_SANCTUM_LIGHTS, sizeof(SOL_SANCTUM_LIGHT_LIST));
+    list  = syHeapSlotAllocateEWRAM(HEAP_SLOT_SOL_SANCTUM_LIGHTS,
+                                    sizeof(SOL_SANCTUM_LIGHT_LIST));
     entry = list->entries;
     DMA_FILL32(0, list, sizeof(SOL_SANCTUM_LIGHT_LIST));
     if (count > SOL_SANCTUM_LIGHT_MAX)

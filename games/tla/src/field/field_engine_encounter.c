@@ -1,13 +1,14 @@
-// Random encounters, and each scene's music, area name and battle background. Part of
-// field_engine.c.
+// Random encounters, and each scene's music, area name and battle background.
+// Part of field_engine.c.
 
 #include "sounds.h"
 #include "field/world_map_encounter_rules.h"
 #include "game/stubs.h"
 
-// Marks the world map place the party has just entered as visited: sets FLAG_PLACE_VISITED of the
-// first place whose visitScene is `id` and whose visitEntrance is `variant` (or any, for -1). The
-// main routine calls it at every scene entry; fdMapScreenShow offers the marked places.
+// Marks the world map place the party has just entered as visited: sets
+// FLAG_PLACE_VISITED of the first place whose visitScene is `id` and whose
+// visitEntrance is `variant` (or any, for -1). The main routine calls it at
+// every scene entry; fdMapScreenShow offers the marked places.
 void fdWorldMapMarkPlaceVisited(Sint32 id, Sint32 variant)
 {
     const WORLD_MAP_PLACE *entry = fdWorldMapPlacesGetTable();
@@ -23,8 +24,8 @@ void fdWorldMapMarkPlaceVisited(Sint32 id, Sint32 variant)
     }
 }
 
-// Returns the markers of the World Map place numbered flag, or 1 when there is none or its markers
-// are 0.
+// Returns the markers of the World Map place numbered flag, or 1 when there is
+// none or its markers are 0.
 Sint32 fdFlagEntriesGetValue(Sint32 flag)
 {
     const WORLD_MAP_PLACE *entry = fdWorldMapPlacesGetTable();
@@ -37,9 +38,9 @@ Sint32 fdFlagEntriesGetValue(Sint32 flag)
     return 1;
 }
 
-// Chooses the current scene's encounter zones, one for each kind of ground the party can stand on
-// (FieldStateWork->encounterZones, read by fdEncounterRollMapStep), from the first rule matching
-// the scene and entrance.
+// Chooses the current scene's encounter zones, one for each kind of ground the
+// party can stand on (FieldStateWork->encounterZones, read by
+// fdEncounterRollMapStep), from the first rule matching the scene and entrance.
 void fdEncounterSelectMapZones(Sint32 useRules)
 {
     FIELD_STATE                *state       = RamHeapSlots->fieldState;
@@ -77,15 +78,17 @@ void fdEncounterSelectMapZones(Sint32 useRules)
     fdBattleBackgroundSelectForMap();
 }
 
-// The World Map's encounter regions: a block's region number past them takes the encounters of its
-// number modulo WORLD_MAP_ENCOUNTER_REGIONS (Prox's blizzard, 36, those of 16), the higher numbers
-// choosing only the ground's battle environment (fdWorldMapGetBattleEnvironment).
+// The World Map's encounter regions: a block's region number past them takes
+// the encounters of its number modulo WORLD_MAP_ENCOUNTER_REGIONS (Prox's
+// blizzard, 36, those of 16), the higher numbers choosing only the ground's
+// battle environment (fdWorldMapGetBattleEnvironment).
 #define WORLD_MAP_ENCOUNTER_REGIONS 20
 
-// Returns the World Map encounter zone for the ground at position (0 for none), and chooses the
-// battle background for its battle environment (MainRoutineStateWork.battleBg). Flying, there are
-// none; aboard the ship, the zones are WorldMapShipEncounterRules'; a rule's flag must be set for
-// it to apply.
+// Returns the World Map encounter zone for the ground at position (0 for none),
+// and chooses the battle background for its battle environment
+// (MainRoutineStateWork.battleBg). Flying, there are none; aboard the ship, the
+// zones are WorldMapShipEncounterRules'; a rule's flag must be set for it to
+// apply.
 Sint32 fdEncounterResolveWorldMapZoneAndBackdrop(void *pos)
 {
     const WORLD_MAP_ENCOUNTER_RULE *rule = WorldMapEncounterRules;
@@ -116,9 +119,9 @@ Sint32 fdEncounterResolveWorldMapZoneAndBackdrop(void *pos)
     return zone;
 }
 
-// Advances the encounter counter for zone and returns the formation to fight, or 0 for no battle.
-// steps (16.16) scales how far the counter moves; a battle starts once it reaches
-// encounterThreshold.
+// Advances the encounter counter for zone and returns the formation to fight,
+// or 0 for no battle. steps (16.16) scales how far the counter moves; a battle
+// starts once it reaches encounterThreshold.
 Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
 {
     FIELD_STATE    *state;
@@ -152,16 +155,18 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
         if (rate == 0)
             return 0;
 
-        // Each level (up to five) the party's average is above the zone's raises the rate by 5;
-        // with Avoid active such a zone has no encounters at all.
+        // Each level (up to five) the party's average is above the zone's
+        // raises the rate by 5; with Avoid active such a zone has no encounters
+        // at all.
         level = gmPartyGetAverageLevelStub() - entry->level;
         CLAMP(level, 0, 5);
         if (level > 0 && MainRoutineStateWork.avoidDistance != 0)
             return 0;
         rate += level * 5;
 
-        // A random bias varies the distance between battles: two differences of random numbers,
-        // halved, so from -65535 to 65535 and most often near 0.
+        // A random bias varies the distance between battles: two differences of
+        // random numbers, halved, so from -65535 to 65535 and most often near
+        // 0.
         bias  = state->encounterBias;
         if (bias == 0)
         {
@@ -172,10 +177,12 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
             bias                 = (a - b + c - (Sint32)syRandom()) / 2;
             state->encounterBias = bias;
         }
-        // The rate and the bias divide the step, so a higher rate (a party above the zone's level)
-        // means smaller steps and fewer battles: a step is 16 / (16 * rate + 16 * (rate - 1) *
-        // bias), that is 1 / (rate + (rate - 1) * bias) with bias a 16.16 fraction from -1 to 1.
-        step  = syDivFX(rate * toFIXED(16) + (rate - 1) * 16 * bias, toFIXED(16));
+        // The rate and the bias divide the step, so a higher rate (a party
+        // above the zone's level) means smaller steps and fewer battles: a step
+        // is 16 / (16 * rate + 16 * (rate - 1) * bias), that is 1 / (rate +
+        // (rate - 1) * bias) with bias a 16.16 fraction from -1 to 1.
+        step =
+            syDivFX(rate * toFIXED(16) + (rate - 1) * 16 * bias, toFIXED(16));
         total = MainRoutineStateWork.encounterSteps += syMulFX(step, steps);
         if (total < state->encounterThreshold)
             return 0;
@@ -200,10 +207,10 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
     return formation;
 }
 
-// Rolls a random battle on the encounter zone of the ground underfoot. terrain: the ground, an
-// index into the field state's encounterZones: 0 for ordinary ground, 1 for a
-// MAP_METATILE_SECOND_ZONE metatile. steps: the step weight, passed on to
-// fdEncounterCountStepsAndSelectFormation.
+// Rolls a random battle on the encounter zone of the ground underfoot. terrain:
+// the ground, an index into the field state's encounterZones: 0 for ordinary
+// ground, 1 for a MAP_METATILE_SECOND_ZONE metatile. steps: the step weight,
+// passed on to fdEncounterCountStepsAndSelectFormation.
 Sint32 fdEncounterRollMapStep(Uint32 terrain, FIXED steps)
 {
     Uint8 *zone = FieldStateWork->encounterZones;
@@ -211,8 +218,8 @@ Sint32 fdEncounterRollMapStep(Uint32 terrain, FIXED steps)
     return fdEncounterCountStepsAndSelectFormation(zone[terrain], steps);
 }
 
-// Rolls a random battle on the World Map, taking the zone from the metatile at pos. Returns the
-// formation to fight, or 0 for no battle.
+// Rolls a random battle on the World Map, taking the zone from the metatile at
+// pos. Returns the formation to fight, or 0 for no battle.
 Sint32 fdEncounterRollWorldMap(Sint32 pos, FIXED steps)
 {
     return fdEncounterCountStepsAndSelectFormation(
@@ -225,7 +232,8 @@ Uint16 fdEncounterGetFormationAtSlot(Sint32 zone, Sint32 slot)
     return EncounterZones[zone].formations[slot];
 }
 
-// Returns the formation of Djinni battle djinni, which the table gives as a zone and slot.
+// Returns the formation of Djinni battle djinni, which the table gives as a
+// zone and slot.
 Uint16 fdEncounterGetDjinnFormation(Sint32 djinni)
 {
     Uint16 *zoneAndSlot = (Uint16 *)(EncounterDjinnBattles + djinni * 4);
@@ -233,13 +241,15 @@ Uint16 fdEncounterGetDjinnFormation(Sint32 djinni)
 #if FIX_FUNCTION_SIGNATURES
     return fdEncounterGetFormationAtSlot(zoneAndSlot[0], zoneAndSlot[1]);
 #else
-    // UB: no return statement; the original leaves the called getter's result in r0.
+    // UB: no return statement; the original leaves the called getter's result
+    // in r0.
     fdEncounterGetFormationAtSlot(zoneAndSlot[0], zoneAndSlot[1]);
 #endif
 }
 
-// Chooses the current scene's field music (MainRoutineStateWork.sound) from the first rule matching
-// the scene or its area and the entrance; SOUND_KEEP_BGM when none does.
+// Chooses the current scene's field music (MainRoutineStateWork.sound) from the
+// first rule matching the scene or its area and the entrance; SOUND_KEEP_BGM
+// when none does.
 void fdChooseMusic(void)
 {
     Sint16                music    = SOUND_KEEP_BGM;
@@ -277,8 +287,8 @@ void fdChooseMusic(void)
     MainRoutineStateWork.sceneMusic = music;
 }
 
-// Returns the area name of sceneId and entrance, from the first rule matching the scene or its
-// area; 0, the Title's name, when none does.
+// Returns the area name of sceneId and entrance, from the first rule matching
+// the scene or its area; 0, the Title's name, when none does.
 Sint32 fdAreaGetNameIndex(Sint32 sceneId, Sint32 entrance)
 {
     const AREA_NAME_RULE *rule = AreaNameRules;
@@ -313,10 +323,12 @@ Sint32 fdAreaGetNameIndex(Sint32 sceneId, Sint32 entrance)
     return name;
 }
 
-// Sets the scene the party returns to after a defeat (MainRoutineStateWork.restartScene and
-// restartEntrance), from the first rule of SceneReturnRules that matches the current scene and
-// entrance: rows of eight halfwords that open {scene, entrance (-1 for any), return scene, return
-// entrance}, ended by scene -1. Without a match the restart point stays as it was.
+// Sets the scene the party returns to after a defeat
+// (MainRoutineStateWork.restartScene and restartEntrance), from the first rule
+// of SceneReturnRules that matches the current scene and entrance: rows of
+// eight halfwords that open {scene, entrance (-1 for any), return scene, return
+// entrance}, ended by scene -1. Without a match the restart point stays as it
+// was.
 void fdSetRestartPoint(void)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
@@ -338,11 +350,12 @@ void fdSetRestartPoint(void)
     }
 }
 
-// Where the party comes out on the world map after reaching scene and entrance (Teleport's choice
-// calls it). With FLAG_SHIP_CAN_SAIL set (the party has the ship, whose mooring the map screen
-// marks), finds the first rule of SceneReturnRules for scene and entrance (-1 on either side
-// matches any entrance) and copies its position, x and z in 16.16 and the third value as is, to
-// MainRoutineStateWork.shipX, shipZ and shipFacing.
+// Where the party comes out on the world map after reaching scene and entrance
+// (Teleport's choice calls it). With FLAG_SHIP_CAN_SAIL set (the party has the
+// ship, whose mooring the map screen marks), finds the first rule of
+// SceneReturnRules for scene and entrance (-1 on either side matches any
+// entrance) and copies its position, x and z in 16.16 and the third value as
+// is, to MainRoutineStateWork.shipX, shipZ and shipFacing.
 void fdWorldMapSetReturnForScene(Sint32 scene, Sint32 entrance)
 {
     const Sint16 *rule = SceneReturnRules;
@@ -351,7 +364,8 @@ void fdWorldMapSetReturnForScene(Sint32 scene, Sint32 entrance)
         return;
     for (; rule[0] != -1; rule += 8)
     {
-        if (rule[0] == scene && (rule[1] == -1 || entrance == -1 || rule[1] == entrance))
+        if (rule[0] == scene
+            && (rule[1] == -1 || entrance == -1 || rule[1] == entrance))
         {
             MainRoutineStateWork.shipX      = toFIXED(rule[4]);
             MainRoutineStateWork.shipZ      = toFIXED(rule[5]);
@@ -361,9 +375,9 @@ void fdWorldMapSetReturnForScene(Sint32 scene, Sint32 entrance)
     }
 }
 
-// fdWorldMapSetReturnForScene's twin for the rule's return scene and entrance (its third and fourth
-// values): with FLAG_SHIP_CAN_SAIL set, clears ownerOverride and copies the rule's position to the
-// party's saved position.
+// fdWorldMapSetReturnForScene's twin for the rule's return scene and entrance
+// (its third and fourth values): with FLAG_SHIP_CAN_SAIL set, clears
+// ownerOverride and copies the rule's position to the party's saved position.
 void fdWorldMapSetReturnLeavingScene(Sint32 scene, Sint32 entrance)
 {
     const Sint16 *rule = SceneReturnRules;
@@ -373,7 +387,8 @@ void fdWorldMapSetReturnLeavingScene(Sint32 scene, Sint32 entrance)
     MainRoutineStateWork.ownerOverride = 0;
     for (; rule[0] != -1; rule += 8)
     {
-        if (rule[2] == scene && (rule[3] == -1 || entrance == -1 || rule[3] == entrance))
+        if (rule[2] == scene
+            && (rule[3] == -1 || entrance == -1 || rule[3] == entrance))
         {
             MainRoutineStateWork.shipX      = toFIXED(rule[4]);
             MainRoutineStateWork.shipZ      = toFIXED(rule[5]);
@@ -389,15 +404,18 @@ Sint16 fdBattleBackgroundGetSelected(void)
     return MainRoutineStateWork.battleBg;
 }
 
-// A battle background rule's word (battle_background_rules.c's BATTLE_BACKGROUND): bit 31 marks a
-// battle background, its resource id below; any other word is a scene.
+// A battle background rule's word (battle_background_rules.c's
+// BATTLE_BACKGROUND): bit 31 marks a battle background, its resource id below;
+// any other word is a scene.
 #define BATTLE_BACKGROUND_RULE          0x80000000
 #define BATTLE_BACKGROUND_RULE_RESOURCE 0xffff
 
-// Chooses the battle background for the current scene. SceneBattleBackgroundRules lists each battle
-// background (a word with bit 31 set) followed by the scenes that use it, ended by 0; a scene takes
-// the one listed last before it, and a scene not listed takes the last one. Once the Mars
-// Lighthouse has thawed, the second dragon hall backdrop becomes the first.
+// Chooses the battle background for the current scene.
+// SceneBattleBackgroundRules lists each battle background (a word with bit 31
+// set) followed by the scenes that use it, ended by 0; a scene takes the one
+// listed last before it, and a scene not listed takes the last one. Once the
+// Mars Lighthouse has thawed, the second dragon hall backdrop becomes the
+// first.
 void fdBattleBackgroundSelectForMap(void)
 {
     Sint32        target = MainRoutineStateWork.next;
@@ -417,34 +435,49 @@ void fdBattleBackgroundSelectForMap(void)
             entry = *table++;
         } while (entry != 0 && entry != target);
     }
-    if (backdrop == RESOURCE_DRAGON_HALL_B_BACKDROP && syGameFlagGet(FLAG_MARS_LIGHTHOUSE_THAWED))
+    if (backdrop == RESOURCE_DRAGON_HALL_B_BACKDROP
+        && syGameFlagGet(FLAG_MARS_LIGHTHOUSE_THAWED))
         backdrop = RESOURCE_DRAGON_HALL_A_BACKDROP;
     MainRoutineStateWork.battleBg = backdrop;
 }
 
-// Chooses the battle background for a World Map battle environment (enum BATTLE_ENVIRONMENT; any
-// other gives the ship deck's) and sets MainRoutineStateWork.battleBg.
+// Chooses the battle background for a World Map battle environment (enum
+// BATTLE_ENVIRONMENT; any other gives the ship deck's) and sets
+// MainRoutineStateWork.battleBg.
 void fdBattleBackgroundSelectForEnvironment(Sint32 environment)
 {
     Uint16 backdrop;
 
     switch (environment - 1)
     {
-        case BATTLE_ENVIRONMENT_GRASSLAND - 1      : backdrop = RESOURCE_GRASSLAND_B_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_FOREST - 1         : backdrop = RESOURCE_DENSE_FOREST_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_DESERT - 1         : backdrop = RESOURCE_DESERT_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_BEACH - 1          :
-        case BATTLE_ENVIRONMENT_SHALLOWS - 1       : backdrop = RESOURCE_ROCKY_BEACH_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_SNOWFIELD - 1      :
-        case BATTLE_ENVIRONMENT_SNOW_FOREST - 1    : backdrop = RESOURCE_SNOWFIELD_B_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_BLIZZARD - 1       :
-        case BATTLE_ENVIRONMENT_BLIZZARD_FOREST - 1: backdrop = RESOURCE_BLIZZARD_BACKDROP; break;
-        default                                    : backdrop = RESOURCE_SHIP_DECK_BACKDROP; break;
+        case BATTLE_ENVIRONMENT_GRASSLAND - 1:
+            backdrop = RESOURCE_GRASSLAND_B_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_FOREST - 1:
+            backdrop = RESOURCE_DENSE_FOREST_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_DESERT - 1:
+            backdrop = RESOURCE_DESERT_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_BEACH - 1:
+        case BATTLE_ENVIRONMENT_SHALLOWS - 1:
+            backdrop = RESOURCE_ROCKY_BEACH_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_SNOWFIELD - 1:
+        case BATTLE_ENVIRONMENT_SNOW_FOREST - 1:
+            backdrop = RESOURCE_SNOWFIELD_B_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_BLIZZARD - 1:
+        case BATTLE_ENVIRONMENT_BLIZZARD_FOREST - 1:
+            backdrop = RESOURCE_BLIZZARD_BACKDROP;
+            break;
+        default: backdrop = RESOURCE_SHIP_DECK_BACKDROP; break;
     }
     MainRoutineStateWork.battleBg = backdrop;
 }
 
-// Whether the character is one of the first PARTY_BATTLE_SIZE party members, the ones in battle.
+// Whether the character is one of the first PARTY_BATTLE_SIZE party members,
+// the ones in battle.
 Bool fdPartyIsInFrontRow(Sint32 owner)
 {
     Sint32 count = gmPartyCountMembersStub();
@@ -460,11 +493,12 @@ Bool fdPartyIsInFrontRow(Sint32 owner)
     return FALSE;
 }
 
-// Chooses the battle music for slot of zone (MainRoutineStateWork.battleMusic): a key takes the
-// song listed last before it in EncounterBattleMusic, and a link battle (FLAG_LINK_BATTLE) keeps
-// the music playing. With no song found, it is MUS_BATTLE_ON_THE_SEA on the ship before it flies,
-// else by the front row: MUS_BATTLE_THE_LOST_AGE with Felix, MUS_BATTLE_THE_BROKEN_SEAL with Isaac,
-// MUS_BATTLE_JENNA with Jenna, or MUS_BATTLE_THE_LOST_AGE.
+// Chooses the battle music for slot of zone (MainRoutineStateWork.battleMusic):
+// a key takes the song listed last before it in EncounterBattleMusic, and a
+// link battle (FLAG_LINK_BATTLE) keeps the music playing. With no song found,
+// it is MUS_BATTLE_ON_THE_SEA on the ship before it flies, else by the front
+// row: MUS_BATTLE_THE_LOST_AGE with Felix, MUS_BATTLE_THE_BROKEN_SEAL with
+// Isaac, MUS_BATTLE_JENNA with Jenna, or MUS_BATTLE_THE_LOST_AGE.
 void fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot)
 {
     Sint16        key   = (zone << 4) + slot;
@@ -491,7 +525,8 @@ void fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot)
     }
     if (music == 0)
     {
-        if (MainRoutineStateWork.ownerOverride != 0 && !syGameFlagGet(FLAG_SHIP_FLIES))
+        if (MainRoutineStateWork.ownerOverride != 0
+            && !syGameFlagGet(FLAG_SHIP_FLIES))
             music = MUS_BATTLE_ON_THE_SEA;
         else if (fdPartyIsInFrontRow(FELIX))
             music = MUS_BATTLE_THE_LOST_AGE;

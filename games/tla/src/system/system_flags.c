@@ -1,10 +1,12 @@
-// gmUnitGet (moved here from TBS's game_units.c, keeping its gm prefix for TBS/TLA parity) and the
-// game flags: bits, bytes and nibbles. Part of system.c.
+// gmUnitGet (moved here from TBS's game_units.c, keeping its gm prefix for
+// TBS/TLA parity) and the game flags: bits, bytes and nibbles. Part of
+// system.c.
 
 #include "game/game_flags.h"
 
-// Returns the unit of unitId: ISAAC to PIERS the characters, the ENEMY_BATTLE_SIZE from
-// FIRST_ENEMY_UNIT the enemies of the current battle; NULL for anything else.
+// Returns the unit of unitId: ISAAC to PIERS the characters, the
+// ENEMY_BATTLE_SIZE from FIRST_ENEMY_UNIT the enemies of the current battle;
+// NULL for anything else.
 UNIT *gmUnitGet(Uint32 unitId)
 {
     UNIT *states;
@@ -25,10 +27,10 @@ UNIT *gmUnitGet(Uint32 unitId)
     return NULL;
 }
 
-// The game flags: 4096 bits in GameFlagBytes. A flag number's low three bits pick the bit and the
-// next nine the byte; byte and nibble flags use the same numbering. Bits above the twelfth are
-// dropped (GAME_FLAG_BYTE), so a number past 4095 wraps onto a flag below it rather than reaching
-// other memory.
+// The game flags: 4096 bits in GameFlagBytes. A flag number's low three bits
+// pick the bit and the next nine the byte; byte and nibble flags use the same
+// numbering. Bits above the twelfth are dropped (GAME_FLAG_BYTE), so a number
+// past 4095 wraps onto a flag below it rather than reaching other memory.
 
 // Returns 1 when `flags` is set and 0 when it is clear.
 Sint32 syGameFlagGet(Sint32 flag)
@@ -91,7 +93,8 @@ Uint32 syGameFlagSetByte(Uint32 flag, Uint8 value)
 // The most a counter byte among the flags holds.
 #define GAME_FLAG_BYTE_MAX 255
 
-// Unused: adds 1 to the byte `flags` is in, stopping at GAME_FLAG_BYTE_MAX, and returns it.
+// Unused: adds 1 to the byte `flags` is in, stopping at GAME_FLAG_BYTE_MAX, and
+// returns it.
 Uint8 syGameFlagIncrementByte(Sint32 flag)
 {
     Uint8 *flagsBytes = GameFlagBytes;
@@ -135,7 +138,7 @@ void syGameFlagSetNibble(Sint32 flag, Sint32 value)
     Uint8 *flagsBytes = GameFlagBytes;
     flag              = GAME_FLAG_BYTE(flag);
 
-    flagsBytes[flag]  = (flagsBytes[flag] & ~mask) | ((value & nibble) << shift);
+    flagsBytes[flag] = (flagsBytes[flag] & ~mask) | ((value & nibble) << shift);
 }
 
 #undef GAME_FLAG_BYTE_MAX

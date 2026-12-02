@@ -1,24 +1,27 @@
-// The body of Thunder Mine and Earth Force, then Megaera and Void Beam. Part of battle_effect.c.
+// The body of Thunder Mine and Earth Force, then Megaera and Void Beam. Part of
+// battle_effect.c.
 
-// Thunder Mine's sparks, in EXTRA_PARTICLES: those cleared, and of them those that burst out as the
-// ball arrives.
-#define BALL_LIGHTNING_SPARKS_CLEARED      512
-#define BALL_LIGHTNING_SPARK_COUNT         128
+// Thunder Mine's sparks, in EXTRA_PARTICLES: those cleared, and of them those
+// that burst out as the ball arrives.
+#define BALL_LIGHTNING_SPARKS_CLEARED   512
+#define BALL_LIGHTNING_SPARK_COUNT      128
 // The canvas row Thunder Mine's sparks bounce at.
-#define BALL_LIGHTNING_SPARK_FLOOR         111
+#define BALL_LIGHTNING_SPARK_FLOOR      111
 
 // Where TornadoSheet is decoded in the effect's pictures, for its glints.
-#define BALL_LIGHTNING_TORNADO_PICTURES    2048
-// The bolts' four pictures (LightningBoltSheet), each copied into the middle of a 32x128 picture,
-// after the glints: a bolt is drawn as a column textured with a picture.
-#define BALL_LIGHTNING_BOLT_PICTURES       (BALL_LIGHTNING_TORNADO_PICTURES + GLINT_SET_BYTES)
+#define BALL_LIGHTNING_TORNADO_PICTURES 2048
+// The bolts' four pictures (LightningBoltSheet), each copied into the middle of
+// a 32x128 picture, after the glints: a bolt is drawn as a column textured with
+// a picture.
+#define BALL_LIGHTNING_BOLT_PICTURES                                           \
+    (BALL_LIGHTNING_TORNADO_PICTURES + GLINT_SET_BYTES)
 #define BALL_LIGHTNING_BOLT_PICTURE_COUNT  4
 #define BALL_LIGHTNING_BOLT_PICTURE_WIDTH  32
 #define BALL_LIGHTNING_BOLT_PICTURE_HEIGHT 128
-#define BALL_LIGHTNING_BOLT_PICTURE_INSET                                                          \
+#define BALL_LIGHTNING_BOLT_PICTURE_INSET                                      \
     ((BALL_LIGHTNING_BOLT_PICTURE_WIDTH - LIGHTNING_BOLT_WIDTH) / 2)
-// The bolts of lightning set up, and of them those drawn, each for eight ticks from the tick of its
-// number.
+// The bolts of lightning set up, and of them those drawn, each for eight ticks
+// from the tick of its number.
 #define BALL_LIGHTNING_BOLTS_SET_UP 63
 #define BALL_LIGHTNING_BOLTS        40
 
@@ -27,17 +30,19 @@
 #define BALL_LIGHTNING_SIZE         48
 #define EARTH_FORCE_BALL_SIZE       64
 
-// The body of Thunder Mine and Earth Force: ball lightning. Thunder Mine's ball of light grows at
-// the caster as bolts of lightning crackle out of it all round, and crosses to the target; Earth
-// Force's dark ball, rimmed in magenta, with bolts of lightning inside it, grows as it falls from
-// above the caster onto the target. As it arrives the screen flashes white and the target is hurled
-// away, and Thunder Mine's ball bursts into sparks that bounce.
+// The body of Thunder Mine and Earth Force: ball lightning. Thunder Mine's ball
+// of light grows at the caster as bolts of lightning crackle out of it all
+// round, and crosses to the target; Earth Force's dark ball, rimmed in magenta,
+// with bolts of lightning inside it, grows as it falls from above the caster
+// onto the target. As it arrives the screen flashes white and the target is
+// hurled away, and Thunder Mine's ball bursts into sparks that bounce.
 void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state;
     void                *canvas;
     Sint32               tick;
-    // LEFTOVER(frame): draw[1], the idle half of the pair; as one DRAW_RECTANGLE.
+    // LEFTOVER(frame): draw[1], the idle half of the pair; as one
+    // DRAW_RECTANGLE.
     DRAW_RECTANGLE       draw[2];
     Uint8               *sprites;
     Sint32               ballSize;
@@ -75,8 +80,10 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw[0]  = RamHeapSlots->ramCode;
     ballSize = 0;
-    btResourceLoadAndDecompress(
-        RESOURCE_TORNADO_SHEET, state->sheet + BALL_LIGHTNING_TORNADO_PICTURES, 1, 0);
+    btResourceLoadAndDecompress(RESOURCE_TORNADO_SHEET,
+                                state->sheet + BALL_LIGHTNING_TORNADO_PICTURES,
+                                1,
+                                0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_LIGHTNING_BOLT_SHEET, buf, 1, 1);
     if (mode == BALL_LIGHTNING_EARTH_FORCE)
@@ -97,10 +104,13 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             for (column = 0; column != LIGHTNING_BOLT_WIDTH; column++)
             {
-                state->sheet[BALL_LIGHTNING_BOLT_PICTURES + BALL_LIGHTNING_BOLT_PICTURE_INSET
+                state->sheet[BALL_LIGHTNING_BOLT_PICTURES
+                             + BALL_LIGHTNING_BOLT_PICTURE_INSET
                              + i * PICTURE_BYTES(BALL_LIGHTNING_BOLT_PICTURE)
-                             + row * BALL_LIGHTNING_BOLT_PICTURE_WIDTH + column] =
-                    buf[i * LIGHTNING_BOLT_PICTURE_BYTES + row * LIGHTNING_BOLT_WIDTH + column];
+                             + row * BALL_LIGHTNING_BOLT_PICTURE_WIDTH
+                             + column] =
+                    buf[i * LIGHTNING_BOLT_PICTURE_BYTES
+                        + row * LIGHTNING_BOLT_WIDTH + column];
             }
         }
     }
@@ -117,8 +127,8 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
     if (mode == BALL_LIGHTNING_THUNDER_MINE)
     {
         flightTicks = 24;
-        // Only Thunder Mine's sparks bounce; Earth Force's ball bursts into none, and leaves the
-        // floor unset.
+        // Only Thunder Mine's sparks bounce; Earth Force's ball bursts into
+        // none, and leaves the floor unset.
         sparkFloor  = BALL_LIGHTNING_SPARK_FLOOR;
     }
     else
@@ -149,13 +159,18 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     ball->x = INTtoFIXED(src.x + 32);
                 }
-                ball->y         = INTtoFIXED(src.y - 80);
-                ball->velocityX = (INTtoFIXED(target.x - 32) - ball->x) / flightTicks;
+                ball->y = INTtoFIXED(src.y - 80);
+                ball->velocityX =
+                    (INTtoFIXED(target.x - 32) - ball->x) / flightTicks;
             }
-            ball->velocityY = (INTtoFIXED(target.y - 32) - ball->y) / flightTicks;
+            ball->velocityY =
+                (INTtoFIXED(target.y - 32) - ball->y) / flightTicks;
             sySoundPlayStub(SE_RISE_WITH_SPARKS);
-            // Each bolt turns its own way at its own speed, on a picture of its own.
-            for (i = 0, bolt = &state->particles[1]; i != BALL_LIGHTNING_BOLTS_SET_UP; i++, bolt++)
+            // Each bolt turns its own way at its own speed, on a picture of its
+            // own.
+            for (i = 0, bolt = &state->particles[1];
+                 i != BALL_LIGHTNING_BOLTS_SET_UP;
+                 i++, bolt++)
             {
                 bolt->z         = syRandom();
                 bolt->velocityZ = (syRandom() & 255) + 128;
@@ -165,8 +180,8 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
                 bolt->variant = syRandom() & 3;
             }
-            // UB: the variants are cleared through one Sint32 pointer stepped a whole step at a
-            // time, past the step's scalar members.
+            // UB: the variants are cleared through one Sint32 pointer stepped a
+            // whole step at a time, past the step's scalar members.
 #if FIX_POINTER_OUTSIDE_OBJECT
             for (i = 0; i != BALL_LIGHTNING_SPARKS_CLEARED; i++)
                 EXTRA_PARTICLES[i].variant = -1;
@@ -187,7 +202,9 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             Sint32 n;
 
-            for (n = 0, spark = EXTRA_PARTICLES; n != BALL_LIGHTNING_SPARK_COUNT; n++, spark++)
+            for (n = 0, spark = EXTRA_PARTICLES;
+                 n != BALL_LIGHTNING_SPARK_COUNT;
+                 n++, spark++)
             {
                 Sint32 angle;
                 Sint32 speed;
@@ -200,10 +217,13 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 spark->velocityY = (syCos(angle) * speed) >> 6;
                 spark->variant   = (syRandom() & 7) + 16;
             }
-            syWordsFillEntry(canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFillEntry(canvas,
+                             CANVAS_VIEW_BYTES,
+                             CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             state->shakeFrame = 16;
             btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_HURL);
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
             if (mode == BALL_LIGHTNING_THUNDER_MINE)
             {
                 EFFECT_SHOW_DAMAGE(SE_CRASH);
@@ -215,8 +235,8 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
         }
 
-        // The ball, growing, with four glints about it; Earth Force's ball is a shaded disc turned
-        // over, dark inside a bright rim.
+        // The ball, growing, with four glints about it; Earth Force's ball is a
+        // shaded disc turned over, dark inside a bright rim.
         if (tick <= flightTicks)
         {
             Sint32 largest;
@@ -240,7 +260,8 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             else
             {
-                btEffectDrawShadedDiscQuarter(buf, ballSize, toFIXED(2673) / 2048);
+                btEffectDrawShadedDiscQuarter(
+                    buf, ballSize, toFIXED(2673) / 2048);
                 if (mode == BALL_LIGHTNING_EARTH_FORCE)
                 {
                     for (i = 0; i != ballSize * ballSize / 2; i++)
@@ -255,33 +276,38 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
             btCanvasBlitMirroredQuarters(buf, x, y, ballSize);
             for (i = 0; i != 4; i++)
             {
-                // DEAD: i runs 0 to 3, so the mask changes nothing; the ROM keeps the and.
+                // DEAD: i runs 0 to 3, so the mask changes nothing; the ROM
+                // keeps the and.
                 Sint32 picture = i & 3;
                 Sint32 half    = ballSize / 2;
                 Sint32 angle   = syRandom();
                 Sint32 glintX  = x + (FIXEDtoINT(sySin(angle) * half))
-                              - (BattleEffectGlintPictureWidths[picture] >> 1);
+                               - (BattleEffectGlintPictureWidths[picture] >> 1);
                 Sint32 glintY = y + (FIXEDtoINT(syCos(angle) * half))
                               - (BattleEffectGlintPictureHeights[picture] >> 1);
-                Sint32 flags = EFFECT_CLIP_BOUNDS | BoltTrailGlintFlips[syRandom() & 3];
-                EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, flags, BLITTER_MAX);
-                (RamHeapSlots->ramCodePaired)(canvas,
-                                              state->sheet + BALL_LIGHTNING_TORNADO_PICTURES
-                                                  + BattleEffectGlintPictures[picture],
-                                              glintX,
-                                              glintY,
-                                              BattleEffectGlintPictureWidths[picture],
-                                              BattleEffectGlintPictureHeights[picture]);
+                Sint32 flags =
+                    EFFECT_CLIP_BOUNDS | BoltTrailGlintFlips[syRandom() & 3];
+                EFFECT_LOAD_BLITTER(
+                    HEAP_SLOT_RAM_CODE_PAIRED, flags, BLITTER_MAX);
+                (RamHeapSlots->ramCodePaired)(
+                    canvas,
+                    state->sheet + BALL_LIGHTNING_TORNADO_PICTURES
+                        + BattleEffectGlintPictures[picture],
+                    glintX,
+                    glintY,
+                    BattleEffectGlintPictureWidths[picture],
+                    BattleEffectGlintPictureHeights[picture]);
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
             btParticleAdvanceWithGravity2D(ball, PARTICLE_DAMPING_NONE, 0);
         }
 
-        // Thunder Mine's sparks bounce, each drawn at eight steps of its flight a tick, so that it
-        // streaks.
+        // Thunder Mine's sparks bounce, each drawn at eight steps of its flight
+        // a tick, so that it streaks.
         if (mode == BALL_LIGHTNING_THUNDER_MINE && tick >= flightTicks)
         {
-            for (i = 0, bouncingSpark = EXTRA_PARTICLES; i != BALL_LIGHTNING_SPARKS_CLEARED;
+            for (i = 0, bouncingSpark = EXTRA_PARTICLES;
+                 i != BALL_LIGHTNING_SPARKS_CLEARED;
                  i++, bouncingSpark++)
             {
                 if (bouncingSpark->variant >= 0)
@@ -297,27 +323,29 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 (FIXEDtoINT(bouncingSpark->y)) - size,
                                 size,
                                 size * 2);
-                        btParticleAdvanceWithGravity2D(bouncingSpark, 62, toFIXED(1) / 128);
+                        btParticleAdvanceWithGravity2D(
+                            bouncingSpark, 62, toFIXED(1) / 128);
                     }
                     if ((FIXEDtoINT(bouncingSpark->y)) > sparkFloor)
                     {
-                        bouncingSpark->velocityY = -bouncingSpark->velocityY * 48 / DAMPING_SCALE;
+                        bouncingSpark->velocityY =
+                            -bouncingSpark->velocityY * 48 / DAMPING_SCALE;
                     }
                     bouncingSpark->variant--;
                 }
             }
         }
 
-        // The bolts of lightning about the ball, each shown for eight ticks: dimmed a quarter on
-        // its first, whole for three, then fading.
+        // The bolts of lightning about the ball, each shown for eight ticks:
+        // dimmed a quarter on its first, whole for three, then fading.
         if (tick <= flightTicks)
         {
             vertices          = syHeapAllocateEWRAM(32);
             model             = btRenderAllocateModelList(1);
             texture.logWidth  = 5;
             texture.logHeight = 7;
-            // DEAD: both kinds are overwritten by the MODEL_SHADED_MAX below; the ROM keeps the
-            // test and both stores.
+            // DEAD: both kinds are overwritten by the MODEL_SHADED_MAX below;
+            // the ROM keeps the test and both stores.
             if (mode == BALL_LIGHTNING_THUNDER_MINE)
             {
                 model->kind = MODEL_SHADED_MAX;
@@ -330,7 +358,8 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
             model->texture  = &texture;
             model->mesh     = BattleEffectColumnMesh;
             model->vertices = vertices;
-            for (i = 0, bolt = &state->particles[1]; i != BALL_LIGHTNING_BOLTS; i++, bolt++)
+            for (i = 0, bolt = &state->particles[1]; i != BALL_LIGHTNING_BOLTS;
+                 i++, bolt++)
             {
                 Sint32 shade;
 
@@ -349,22 +378,29 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                     shade       = -fade;
                 }
-                texture.pixels = state->sheet + BALL_LIGHTNING_BOLT_PICTURES
-                               + bolt->variant * PICTURE_BYTES(BALL_LIGHTNING_BOLT_PICTURE);
+                texture.pixels =
+                    state->sheet + BALL_LIGHTNING_BOLT_PICTURES
+                    + bolt->variant
+                          * PICTURE_BYTES(BALL_LIGHTNING_BOLT_PICTURE);
                 model->shade = shade;
                 syInitMatrix();
-                syTranslate(ball->x / 2 - toFIXED(64), ball->y - toFIXED(64), 0);
+                syTranslate(
+                    ball->x / 2 - toFIXED(64), ball->y - toFIXED(64), 0);
                 syRotZ(bolt->z);
                 bolt->z += bolt->velocityZ;
                 if (mode == BALL_LIGHTNING_THUNDER_MINE)
                 {
                     syScale(toFIXED(4), toFIXED(1), toFIXED(1));
-                    btRenderTransformVertices(BattleEffectTaperedBeamCorners, vertices, 4);
+                    btRenderTransformVertices(
+                        BattleEffectTaperedBeamCorners, vertices, 4);
                 }
                 else
                 {
-                    syScale(ballSize * (toFIXED(1) / 32), ballSize * 312, toFIXED(1));
-                    btRenderTransformVertices(BattleEffectBeamCorners, vertices, 4);
+                    syScale(ballSize * (toFIXED(1) / 32),
+                            ballSize * 312,
+                            toFIXED(1));
+                    btRenderTransformVertices(
+                        BattleEffectBeamCorners, vertices, 4);
                 }
                 btRenderDrawModelList(model);
             }
@@ -379,60 +415,67 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
 // Megaera's sparks and sparkles, in PARTICLES.
 #define MEGAERA_SPARK_COUNT 512
-// Megaera's glints, bolts of lightning and sparkles, in the map cell buffer from its second 16 KB
-// on.
+// Megaera's glints, bolts of lightning and sparkles, in the map cell buffer
+// from its second 16 KB on.
 #define MEGAERA_PICTURES    (RamMapMetatileBuffer + 16384)
 extern const SCALE MegaeraUnitScale;
 
-// Where FlashBurstSheet, LightningBoltSheet and SparkleDots are decoded in the effect's pictures.
+// Where FlashBurstSheet, LightningBoltSheet and SparkleDots are decoded in the
+// effect's pictures.
 #define MEGAERA_FLASH_BURST_PICTURES    14336
 #define MEGAERA_LIGHTNING_BOLT_PICTURES GLINT_SET_BYTES
 #define MEGAERA_SPARKLE_DOTS_PICTURES   11798
 
 #define MEGAERA_TICKS                   170
-// Two swords fall point down among the foes, the second 16 ticks after the first, each landing at
-// MEGAERA_SWORD_GROUND_Y with a flash, a bolt of lightning and a burst of sparks that fall back and
-// go out below MEGAERA_SPARK_FLOOR. A sword's picture is 64x64 in 256 colours: as it lands, its
-// bottom row of tiles, the point, is cleared, so it stands buried.
+// Two swords fall point down among the foes, the second 16 ticks after the
+// first, each landing at MEGAERA_SWORD_GROUND_Y with a flash, a bolt of
+// lightning and a burst of sparks that fall back and go out below
+// MEGAERA_SPARK_FLOOR. A sword's picture is 64x64 in 256 colours: as it lands,
+// its bottom row of tiles, the point, is cleared, so it stands buried.
 #define MEGAERA_SWORDS                  2
 #define MEGAERA_SWORD_GROUND_Y          132
 #define MEGAERA_SWORD_POINT_BYTES       (64 * 8)
 #define MEGAERA_SPARK_FLOOR             104
-// Each sword's bolt of lightning reaches down the canvas to this row, where its sparks burst.
+// Each sword's bolt of lightning reaches down the canvas to this row, where its
+// sparks burst.
 #define MEGAERA_BOLT_HEIGHT             112
-// From MEGAERA_FIRE_TICK the field bursts into flame: two columns of fiery streaks
-// (WhirlBeamSheet's three 96x64 pictures) sway over it while billows of fire rise, the burst's
-// pictures from its third, four ticks each.
+// From MEGAERA_FIRE_TICK the field bursts into flame: two columns of fiery
+// streaks (WhirlBeamSheet's three 96x64 pictures) sway over it while billows of
+// fire rise, the burst's pictures from its third, four ticks each.
 #define MEGAERA_FIRE_TICK               64
 #define WHIRL_BEAM_WIDTH                96
 #define WHIRL_BEAM_HEIGHT               64
 #define MEGAERA_BILLOWS_SET_UP          32
 #define MEGAERA_BILLOWS                 24
 #define MEGAERA_BILLOW_TICKS            16
-#define MEGAERA_BILLOW_PICTURES         (MEGAERA_FLASH_BURST_PICTURES + 2 * PICTURE_BYTES(FLASH_BURST))
+#define MEGAERA_BILLOW_PICTURES                                                \
+    (MEGAERA_FLASH_BURST_PICTURES + 2 * PICTURE_BYTES(FLASH_BURST))
 // Particles given a place and a delay that nothing reads, as Nereid's are.
-#define MEGAERA_UNREAD_FIRST            24
-#define MEGAERA_UNREAD_COUNT            16
-// Megaera swoops in across the foes at MEGAERA_SWOOP_TICK, trailing sparkles for
-// MEGAERA_TRAIL_TICKS; each sparkle twinkles for MEGAERA_SPARKLE_TICKS.
-#define MEGAERA_SWOOP_TICK              108
-#define MEGAERA_TRAIL_TICKS             24
-#define MEGAERA_SPARKLE_TICKS           36
+#define MEGAERA_UNREAD_FIRST      24
+#define MEGAERA_UNREAD_COUNT      16
+// Megaera swoops in across the foes at MEGAERA_SWOOP_TICK, trailing sparkles
+// for MEGAERA_TRAIL_TICKS; each sparkle twinkles for MEGAERA_SPARKLE_TICKS.
+#define MEGAERA_SWOOP_TICK        108
+#define MEGAERA_TRAIL_TICKS       24
+#define MEGAERA_SPARKLE_TICKS     36
 // The fire's columns sway on into the swoop's first four ticks.
-#define MEGAERA_COLUMNS_LAST_TICK       (MEGAERA_SWOOP_TICK + 3)
-// The fire crackles (SE_HEAVY_IMPACT) MEGAERA_CRACKLES times, MEGAERA_CRACKLE_GAP ticks apart, the
-// last a tick before the fire cools: from MEGAERA_COOL_TICK its colours (RESOURCE_ORANGE_PALETTE_B)
-// step toward RESOURCE_TAN_PALETTE and the flames pale away as Megaera swoops in.
-#define MEGAERA_CRACKLE_TICK            75
-#define MEGAERA_CRACKLES                8
-#define MEGAERA_CRACKLE_GAP             4
-#define MEGAERA_COOL_TICK               104
-// The foes take their damage as Megaera's swoop slows over them, 22 ticks before she bursts.
-#define MEGAERA_DAMAGE_TICK             148
+#define MEGAERA_COLUMNS_LAST_TICK (MEGAERA_SWOOP_TICK + 3)
+// The fire crackles (SE_HEAVY_IMPACT) MEGAERA_CRACKLES times,
+// MEGAERA_CRACKLE_GAP ticks apart, the last a tick before the fire cools: from
+// MEGAERA_COOL_TICK its colours (RESOURCE_ORANGE_PALETTE_B) step toward
+// RESOURCE_TAN_PALETTE and the flames pale away as Megaera swoops in.
+#define MEGAERA_CRACKLE_TICK      75
+#define MEGAERA_CRACKLES          8
+#define MEGAERA_CRACKLE_GAP       4
+#define MEGAERA_COOL_TICK         104
+// The foes take their damage as Megaera's swoop slows over them, 22 ticks
+// before she bursts.
+#define MEGAERA_DAMAGE_TICK       148
 
-// Megaera: two swords fall point down among the foes, each with a flash, a bolt of lightning and a
-// burst of sparks; then the field bursts into flame, and Megaera swoops in across the foes in a
-// trail of sparkles, and bursts on them. Holding A or B after tick 10 skips to the swoop.
+// Megaera: two swords fall point down among the foes, each with a flash, a bolt
+// of lightning and a burst of sparks; then the field bursts into flame, and
+// Megaera swoops in across the foes in a trail of sparkles, and bursts on them.
+// Holding A or B after tick 10 skips to the swoop.
 void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
 {
     void                *canvas;
@@ -459,30 +502,37 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     rects        = blitters;
     btEffectBuildCanvasBlitters(0, rects);
-    btResourceLoadAndDecompress(
-        RESOURCE_FLASH_BURST_SHEET, state->sheet + MEGAERA_FLASH_BURST_PICTURES, 1, 0);
+    btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET,
+                                state->sheet + MEGAERA_FLASH_BURST_PICTURES,
+                                1,
+                                0);
     btResourceLoadAndDecompress(RESOURCE_WHIRL_BEAM_SHEET, state->sheet, 1, 1);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_TORNADO_SHEET, pictures, 1, 0);
-    btResourceLoadAndDecompress(
-        RESOURCE_LIGHTNING_BOLT_SHEET, pictures + MEGAERA_LIGHTNING_BOLT_PICTURES, 1, 0);
+    btResourceLoadAndDecompress(RESOURCE_LIGHTNING_BOLT_SHEET,
+                                pictures + MEGAERA_LIGHTNING_BOLT_PICTURES,
+                                1,
+                                0);
     btResourceLoadAndDecompress(
         RESOURCE_SPARKLE_DOTS, pictures + MEGAERA_SPARKLE_DOTS_PICTURES, 0, 0);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     for (i = 0; i != ARRAY_COUNT(state->particles); i++)
     {
         state->particles[i].variant = -1;
     }
-    // DEAD: particles laid along canvas rows 56 to 63, which nothing in Megaera reads; the ROM
-    // keeps the loop.
-    for (i = 0, particle = &state->particles[MEGAERA_UNREAD_FIRST]; i != MEGAERA_UNREAD_COUNT;
+    // DEAD: particles laid along canvas rows 56 to 63, which nothing in Megaera
+    // reads; the ROM keeps the loop.
+    for (i = 0, particle = &state->particles[MEGAERA_UNREAD_FIRST];
+         i != MEGAERA_UNREAD_COUNT;
          i++, particle++)
     {
         particle->x       = syRandom() & 127;
         particle->y       = (syRandom() & 7) + 56;
         particle->variant = -(syRandom() & 15);
     }
-    for (i = 0, particle = state->particles; i != MEGAERA_BILLOWS_SET_UP; i++, particle++)
+    for (i = 0, particle = state->particles; i != MEGAERA_BILLOWS_SET_UP;
+         i++, particle++)
     {
         particle->x         = INTtoFIXED((syRandom() & 31) + 28);
         particle->y         = INTtoFIXED((syRandom() % 48) + 56);
@@ -494,8 +544,9 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
     {
         PARTICLES[i].variant = -1;
     }
-    syWordsCopyEntry(
-        (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET), SHEET_PALETTE_BYTES);
+    syWordsCopyEntry((void *)BG_PLTT,
+                     syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
+                     SHEET_PALETTE_BYTES);
     btEffectShowLivingTargets(state->args);
     sySynch(1);
 
@@ -538,7 +589,8 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
             pos.y      += velocity.y;
             velocity.x  = velocity.x * 59 / DAMPING_SCALE;
             velocity.y  = velocity.y * 59 / DAMPING_SCALE;
-            btEffectPlaceFormationSprites(SUMMON_FORMATION_MEGAERA, pos.x, pos.y);
+            btEffectPlaceFormationSprites(
+                SUMMON_FORMATION_MEGAERA, pos.x, pos.y);
             if (tick == MEGAERA_SWOOP_TICK)
             {
                 for (i = 0; i != MEGAERA_SPARK_COUNT; i++)
@@ -562,12 +614,14 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
                             Sint32    angle;
                             Sint32    radius;
 
-                            sparkle =
-                                &PARTICLES[((trailTick << 5) + i) & (MEGAERA_SPARK_COUNT - 1)];
-                            angle              = syRandom();
-                            radius             = (syRandom() & 31) + 16;
-                            sparkle->x         = sySin(angle) * radius + half + toFIXED(16);
-                            sparkle->y         = syCos(angle) * radius + pos.y - toFIXED(8);
+                            sparkle = &PARTICLES[((trailTick << 5) + i)
+                                                 & (MEGAERA_SPARK_COUNT - 1)];
+                            angle   = syRandom();
+                            radius  = (syRandom() & 31) + 16;
+                            sparkle->x =
+                                sySin(angle) * radius + half + toFIXED(16);
+                            sparkle->y =
+                                syCos(angle) * radius + pos.y - toFIXED(8);
                             sparkle->velocityX = 0;
                             sparkle->velocityY = 0;
                             sparkle->variant   = syRandom() & 15;
@@ -578,7 +632,8 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
         }
         if ((Uint32)(tick - MEGAERA_FIRE_TICK) <= 3)
         {
-            syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFillEntry(
+                canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
         if (tick >= MEGAERA_COOL_TICK)
         {
@@ -591,50 +646,78 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
                              SHEET_PALETTE_BYTES);
         }
 
-        // The field in flames: two columns of fiery streaks, each drawn again below itself, sway
-        // until Megaera comes, and billows of fire rise.
+        // The field in flames: two columns of fiery streaks, each drawn again
+        // below itself, sway until Megaera comes, and billows of fire rise.
         if (tick >= MEGAERA_FIRE_TICK)
         {
             if (tick <= MEGAERA_COLUMNS_LAST_TICK)
             {
-                Sint32          picture = (tick / 4) % 3;
-                Sint32          swayX   = (FIXEDtoINT(sySin(tick * (TRIG_TURN / 32)) << 3)) - 16;
-                Sint32          which   = tick == MEGAERA_SWOOP_TICK;
-                DRAW_RECTANGLE *draw    = &blitters[which];
-                Uint8          *cells   = state->sheet + picture * PICTURE_BYTES(WHIRL_BEAM);
+                Sint32 picture = (tick / 4) % 3;
+                Sint32 swayX =
+                    (FIXEDtoINT(sySin(tick * (TRIG_TURN / 32)) << 3)) - 16;
+                Sint32          which = tick == MEGAERA_SWOOP_TICK;
+                DRAW_RECTANGLE *draw  = &blitters[which];
+                Uint8          *cells =
+                    state->sheet + picture * PICTURE_BYTES(WHIRL_BEAM);
 
-                (*draw)(canvas, cells, swayX, 0, WHIRL_BEAM_WIDTH, WHIRL_BEAM_HEIGHT);
-                (*draw)(canvas, cells, swayX, WHIRL_BEAM_HEIGHT, WHIRL_BEAM_WIDTH, 52);
+                (*draw)(canvas,
+                        cells,
+                        swayX,
+                        0,
+                        WHIRL_BEAM_WIDTH,
+                        WHIRL_BEAM_HEIGHT);
+                (*draw)(canvas,
+                        cells,
+                        swayX,
+                        WHIRL_BEAM_HEIGHT,
+                        WHIRL_BEAM_WIDTH,
+                        52);
                 {
                     Sint32 flickerPicture = (tick / 2) % 3;
                     Uint8 *flickerPixels;
 
-                    swayX         = FIXEDtoINT(sySin(tick * (TRIG_TURN / 16) + DEGtoANG(180)) << 3);
-                    flickerPixels = state->sheet + flickerPicture * PICTURE_BYTES(WHIRL_BEAM);
-                    (*draw)(canvas, flickerPixels, swayX, 0, WHIRL_BEAM_WIDTH, WHIRL_BEAM_HEIGHT);
-                    (*draw)(canvas, flickerPixels, swayX, WHIRL_BEAM_HEIGHT, WHIRL_BEAM_WIDTH, 52);
+                    swayX = FIXEDtoINT(
+                        sySin(tick * (TRIG_TURN / 16) + DEGtoANG(180)) << 3);
+                    flickerPixels = state->sheet
+                                  + flickerPicture * PICTURE_BYTES(WHIRL_BEAM);
+                    (*draw)(canvas,
+                            flickerPixels,
+                            swayX,
+                            0,
+                            WHIRL_BEAM_WIDTH,
+                            WHIRL_BEAM_HEIGHT);
+                    (*draw)(canvas,
+                            flickerPixels,
+                            swayX,
+                            WHIRL_BEAM_HEIGHT,
+                            WHIRL_BEAM_WIDTH,
+                            52);
                 }
             }
-            for (i = 0, particle = state->particles; i != MEGAERA_BILLOWS; i++, particle++)
+            for (i = 0, particle = state->particles; i != MEGAERA_BILLOWS;
+                 i++, particle++)
             {
                 if ((Uint32)particle->variant < MEGAERA_BILLOW_TICKS)
                 {
                     Sint32 row   = particle->variant / 4;
                     Sint32 which = i & 1;
-                    Uint8 *smoke =
-                        state->sheet + MEGAERA_BILLOW_PICTURES + row * PICTURE_BYTES(FLASH_BURST);
+                    Uint8 *smoke = state->sheet + MEGAERA_BILLOW_PICTURES
+                                 + row * PICTURE_BYTES(FLASH_BURST);
 
                     rects[which](canvas,
                                  smoke,
-                                 FIXED_INTEGER_PART(particle->x) - FLASH_BURST_WIDTH / 2,
-                                 FIXED_INTEGER_PART(particle->y) - FLASH_BURST_HEIGHT / 2,
+                                 FIXED_INTEGER_PART(particle->x)
+                                     - FLASH_BURST_WIDTH / 2,
+                                 FIXED_INTEGER_PART(particle->y)
+                                     - FLASH_BURST_HEIGHT / 2,
                                  FLASH_BURST_WIDTH,
                                  FLASH_BURST_HEIGHT);
-                    btParticleAdvanceWithGravity2D(particle, 62, -toFIXED(1) / 4);
+                    btParticleAdvanceWithGravity2D(
+                        particle, 62, -toFIXED(1) / 4);
                 }
                 particle->variant++;
-                // Megaera's coming blows the fire aside; until then each billow rises again from
-                // the field when it has burnt out.
+                // Megaera's coming blows the fire aside; until then each billow
+                // rises again from the field when it has burnt out.
                 if (tick == MEGAERA_SWOOP_TICK)
                 {
                     particle->velocityX += toFIXED(2);
@@ -650,8 +733,8 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
                     }
                     if (age == 0)
                     {
-                        particle->x         = INTtoFIXED((syRandom() & 31) + 28);
-                        particle->y         = INTtoFIXED((syRandom() % 48) + 56);
+                        particle->x = INTtoFIXED((syRandom() & 31) + 28);
+                        particle->y = INTtoFIXED((syRandom() % 48) + 56);
                         particle->velocityX = ((syRandom() & 255) - 128) << 12;
                         particle->velocityY = (16 - (syRandom() & 127)) << 10;
                     }
@@ -666,8 +749,9 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
         {
             Sint32 crackleTick;
 
-            for (i = 0, crackleTick  = MEGAERA_CRACKLE_TICK; i != MEGAERA_CRACKLES;
-                 i++, crackleTick   += MEGAERA_CRACKLE_GAP)
+            for (i = 0, crackleTick = MEGAERA_CRACKLE_TICK;
+                 i != MEGAERA_CRACKLES;
+                 i++, crackleTick += MEGAERA_CRACKLE_GAP)
             {
                 if (tick == crackleTick)
                 {
@@ -681,13 +765,16 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
             state->shakeFrame = 8;
             for (i = 0; i != args->targetCount; i++)
             {
-                btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 16);
+                btEffectTintBattler(
+                    args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 16);
             }
         }
-        // The sparkles twinkle through SparkleDots' nine pictures, drifting down and to the left.
+        // The sparkles twinkle through SparkleDots' nine pictures, drifting
+        // down and to the left.
         if (tick >= MEGAERA_SWOOP_TICK)
         {
-            for (i = 0, particle = PARTICLES; i != MEGAERA_SPARK_COUNT; i++, particle++)
+            for (i = 0, particle = PARTICLES; i != MEGAERA_SPARK_COUNT;
+                 i++, particle++)
             {
                 Sint32 picture;
 
@@ -699,8 +786,10 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
                 blitters[0](canvas,
                             (MEGAERA_PICTURES + MEGAERA_SPARKLE_DOTS_PICTURES)
                                 + BattleEffectSparklePictures[picture],
-                            FIXED_INTEGER_PART(particle->x) - BattleEffectSparkleSizes[picture] / 2,
-                            FIXED_INTEGER_PART(particle->y) - BattleEffectSparkleSizes[picture] / 2,
+                            FIXED_INTEGER_PART(particle->x)
+                                - BattleEffectSparkleSizes[picture] / 2,
+                            FIXED_INTEGER_PART(particle->y)
+                                - BattleEffectSparkleSizes[picture] / 2,
                             BattleEffectSparkleSizes[picture],
                             BattleEffectSparkleSizes[picture]);
                 btParticleAdvanceWithGravity2D(particle, 58, 0);
@@ -718,8 +807,8 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        // The two swords: each falls 16 pixels a tick, and lands with a flash, a bolt of lightning,
-        // a burst of sparks and glints.
+        // The two swords: each falls 16 pixels a tick, and lands with a flash,
+        // a bolt of lightning, a burst of sparks and glints.
         if (tick < MEGAERA_FIRE_TICK)
         {
             syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
@@ -735,8 +824,9 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
                 if (tick == fallStart + 9)
                 {
                     state->shakeFrame = 8;
-                    syWordsFillEntry(
-                        canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+                    syWordsFillEntry(canvas,
+                                     CANVAS_VIEW_BYTES,
+                                     CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                     sySoundPlayStub(SE_CLATTER);
                 }
                 if (tick >= fallStart)
@@ -753,22 +843,30 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
                     placement[1] = 0;
                     placement[0] = toFIXED(column * 2);
                     placement[2] = toFIXED(fallY);
-                    fdRenderApplyProjectedPlacementStub(state->sprites[i], placement, &scale.x, 0);
-                    // The sword's bottom row of tiles; a sprite's tile number counts tiles of 16
-                    // colours, even in 256.
+                    fdRenderApplyProjectedPlacementStub(
+                        state->sprites[i], placement, &scale.x, 0);
+                    // The sword's bottom row of tiles; a sprite's tile number
+                    // counts tiles of 16 colours, even in 256.
                     if (fallTicks == 9)
                     {
                         syWordsClearEntry(
-                            (Uint8 *)OBJ_VRAM0 + (OBJ_64X64_8BPP_BYTES - MEGAERA_SWORD_POINT_BYTES)
-                                + ((SPR *)state->sprites[i])->image.tile * TILE_SIZE_4BPP,
+                            (Uint8 *)OBJ_VRAM0
+                                + (OBJ_64X64_8BPP_BYTES
+                                   - MEGAERA_SWORD_POINT_BYTES)
+                                + ((SPR *)state->sprites[i])->image.tile
+                                      * TILE_SIZE_4BPP,
                             MEGAERA_SWORD_POINT_BYTES);
                     }
                     if (tick == fallStart + 10)
                     {
-                        for (j = 0; j != MEGAERA_SPARK_COUNT / MEGAERA_SWORDS; j++)
+                        for (j = 0; j != MEGAERA_SPARK_COUNT / MEGAERA_SWORDS;
+                             j++)
                         {
                             PARTICLE *spark =
-                                &PARTICLES[i * (MEGAERA_SPARK_COUNT / MEGAERA_SWORDS) + j];
+                                &PARTICLES[i
+                                               * (MEGAERA_SPARK_COUNT
+                                                  / MEGAERA_SWORDS)
+                                           + j];
                             Sint32 angle     = syRandom() & 0x7fff;
                             Sint32 speed     = syRandom() & 255;
 
@@ -781,44 +879,54 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
                     }
                     if (tick >= fallStart + 10 && tick < fallStart + 18)
                     {
-                        blitters[0](canvas,
-                                    (MEGAERA_PICTURES + MEGAERA_LIGHTNING_BOLT_PICTURES)
-                                        + (((tick + i) / 4) & 3) * LIGHTNING_BOLT_PICTURE_BYTES,
-                                    column - LIGHTNING_BOLT_WIDTH / 2,
-                                    0,
-                                    LIGHTNING_BOLT_WIDTH,
-                                    MEGAERA_BOLT_HEIGHT);
+                        blitters[0](
+                            canvas,
+                            (MEGAERA_PICTURES + MEGAERA_LIGHTNING_BOLT_PICTURES)
+                                + (((tick + i) / 4) & 3)
+                                      * LIGHTNING_BOLT_PICTURE_BYTES,
+                            column - LIGHTNING_BOLT_WIDTH / 2,
+                            0,
+                            LIGHTNING_BOLT_WIDTH,
+                            MEGAERA_BOLT_HEIGHT);
                     }
                     if (tick >= fallStart + 10)
                     {
                         for (j = 0; j != 2; j++)
                         {
-                            Sint32 glint  = j & 3;
-                            Sint32 glintX = column + (syRandom() & 7)
-                                          - (BattleEffectGlintPictureWidths[glint] >> 1);
+                            Sint32 glint = j & 3;
+                            Sint32 glintX =
+                                column + (syRandom() & 7)
+                                - (BattleEffectGlintPictureWidths[glint] >> 1);
                             Sint32 glintY =
-                                (syRandom() & 63) - (BattleEffectGlintPictureHeights[glint] >> 1);
+                                (syRandom() & 63)
+                                - (BattleEffectGlintPictureHeights[glint] >> 1);
                             Uint32 flip = syRandom();
-                            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
-                                                EFFECT_CLIP_BOUNDS | MegaeraGlintFlips[flip & 3],
-                                                MegaeraGlintModes[args->variant]);
-                            (RamHeapSlots->ramCodePaired)(canvas,
-                                                          MEGAERA_PICTURES
-                                                              + BattleEffectGlintPictures[glint],
-                                                          glintX - 4,
-                                                          glintY + 40,
-                                                          BattleEffectGlintPictureWidths[glint],
-                                                          BattleEffectGlintPictureHeights[glint]);
+                            EFFECT_LOAD_BLITTER(
+                                HEAP_SLOT_RAM_CODE_PAIRED,
+                                EFFECT_CLIP_BOUNDS
+                                    | MegaeraGlintFlips[flip & 3],
+                                MegaeraGlintModes[args->variant]);
+                            (RamHeapSlots->ramCodePaired)(
+                                canvas,
+                                MEGAERA_PICTURES
+                                    + BattleEffectGlintPictures[glint],
+                                glintX - 4,
+                                glintY + 40,
+                                BattleEffectGlintPictureWidths[glint],
+                                BattleEffectGlintPictureHeights[glint]);
                             syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                         }
                     }
                 }
             }
-            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                EFFECT_CLIP_BOUNDS,
+                                BLITTER_ADDITIVE);
             rects[1] = RamHeapSlots->ramCodePaired;
             if (tick <= 69)
             {
-                for (i = 0, particle = PARTICLES; i != MEGAERA_SPARK_COUNT; i++, particle++)
+                for (i = 0, particle = PARTICLES; i != MEGAERA_SPARK_COUNT;
+                     i++, particle++)
                 {
                     Sint32 size;
 
@@ -827,16 +935,19 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
                         continue;
                     }
                     size = i % 3 + 1;
-                    blitters[particle->velocityY > 0](canvas,
-                                                      sprites + BattleEffectMotePictures[size - 1],
-                                                      FIXED_INTEGER_PART(particle->x) - size / 2,
-                                                      FIXED_INTEGER_PART(particle->y) - size,
-                                                      size,
-                                                      size * 2);
-                    btParticleAdvanceWithGravity2D(particle, 62, toFIXED(1) / 4);
+                    blitters[particle->velocityY > 0](
+                        canvas,
+                        sprites + BattleEffectMotePictures[size - 1],
+                        FIXED_INTEGER_PART(particle->x) - size / 2,
+                        FIXED_INTEGER_PART(particle->y) - size,
+                        size,
+                        size * 2);
+                    btParticleAdvanceWithGravity2D(
+                        particle, 62, toFIXED(1) / 4);
                     particle->variant++;
                     if (particle->velocityY > 0
-                        && FIXED_INTEGER_PART(particle->y) > MEGAERA_SPARK_FLOOR)
+                        && FIXED_INTEGER_PART(particle->y)
+                               > MEGAERA_SPARK_FLOOR)
                     {
                         particle->variant = -1;
                     }
@@ -858,9 +969,9 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
 
 #define VOID_BEAM_TICKS            88
 #define VOID_BEAM_SEGMENTS         10
-// The hexagon of motes is traced eight motes a tick from tick 42, VOID_BEAM_SIDE_MOTES to a side;
-// the ring behind the caster gains three motes every two ticks up to VOID_BEAM_RING_MOTES, 40
-// pixels out.
+// The hexagon of motes is traced eight motes a tick from tick 42,
+// VOID_BEAM_SIDE_MOTES to a side; the ring behind the caster gains three motes
+// every two ticks up to VOID_BEAM_RING_MOTES, 40 pixels out.
 #define VOID_BEAM_SIDE_MOTES       36
 #define VOID_BEAM_RING_MOTES       64
 #define VOID_BEAM_RING_RADIUS      40
@@ -871,16 +982,17 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
 // Where CometSheetB and RuneSheet are decoded in the effect's pictures.
 #define VOID_BEAM_COMET_B_PICTURES 4096
 #define VOID_BEAM_RUNE_PICTURES    4096
-// The beam's body, a 32x32 gradient built after EmberStreakSheet, and CometSheetB's comet, its
-// head.
+// The beam's body, a 32x32 gradient built after EmberStreakSheet, and
+// CometSheetB's comet, its head.
 #define VOID_BEAM_BODY             6688
 #define VOID_BEAM_BODY_SIZE        32
 #define VOID_BEAM_COMET_WIDTH      32
 #define VOID_BEAM_COMET_HEIGHT     36
 
-// A hexagon of motes is traced, side by side, around the caster while a ring of motes gathers
-// behind; at VOID_BEAM_FIRE_TICK a beam, the comet's head and a 32-line gradient repeated nine
-// times, shoots from the caster toward the targets' side, fading out from VOID_BEAM_FADE_TICK.
+// A hexagon of motes is traced, side by side, around the caster while a ring of
+// motes gathers behind; at VOID_BEAM_FIRE_TICK a beam, the comet's head and a
+// 32-line gradient repeated nine times, shoots from the caster toward the
+// targets' side, fading out from VOID_BEAM_FADE_TICK.
 //
 // Abilities: Void Beam.
 void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
@@ -909,9 +1021,12 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
     sprites = RamHeapSlots->battleSheet;
     buf     = RamMapMetatileBuffer;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
-    btResourceLoadAndDecompress(RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 1);
     btResourceLoadAndDecompress(
-        RESOURCE_COMET_SHEET_B, state->sheet + VOID_BEAM_COMET_B_PICTURES, 1, 0);
+        RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(RESOURCE_COMET_SHEET_B,
+                                state->sheet + VOID_BEAM_COMET_B_PICTURES,
+                                1,
+                                0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
 
     // The motes, one shade dimmer.
@@ -929,11 +1044,13 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
             sprites[i] = pixel;
         }
     }
-    btResourceLoadAndDecompress(RESOURCE_RUNE_SHEET, buf + VOID_BEAM_RUNE_PICTURES, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_RUNE_SHEET, buf + VOID_BEAM_RUNE_PICTURES, 1, 0);
     syWordsClearEntry(buf, RUNE_TEXTURE_SIZE * RUNE_TEXTURE_SIZE);
 
-    // A rune is mirrored into a whole one, 48 columns wide, in the map cell buffer, though nothing
-    // below draws it: the beam's head is CometSheetB's comet.
+    // A rune is mirrored into a whole one, 48 columns wide, in the map cell
+    // buffer, though nothing below draws it: the beam's head is CometSheetB's
+    // comet.
     for (i = 0; i != RUNE_HALF_HEIGHT; i++)
     {
         Sint32 j;
@@ -942,7 +1059,8 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
         {
             buf[RUNE_TEXTURE_RUNE + i * RUNE_TEXTURE_SIZE + j] =
                 buf[VOID_BEAM_RUNE_PICTURES + i * RUNE_HALF_WIDTH + j];
-            buf[RUNE_TEXTURE_RUNE + 2 * RUNE_HALF_WIDTH - 1 + i * RUNE_TEXTURE_SIZE - j] =
+            buf[RUNE_TEXTURE_RUNE + 2 * RUNE_HALF_WIDTH - 1
+                + i * RUNE_TEXTURE_SIZE - j] =
                 buf[VOID_BEAM_RUNE_PICTURES + i * RUNE_HALF_WIDTH + j];
         }
     }
@@ -950,12 +1068,14 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
                 syResourceGetTableEntry(RESOURCE_LIGHTNING_BOLT_SHEET),
                 SHEET_PALETTE_BYTES);
 
-    // The beam's body: a 32-line gradient, rising over a quarter turn of a sine.
+    // The beam's body: a 32-line gradient, rising over a quarter turn of a
+    // sine.
     row = state->sheet + VOID_BEAM_BODY;
     for (i = 0; i != VOID_BEAM_BODY_SIZE; i++)
     {
         Sint32 shade =
-            FIXEDtoINT(sySin(i * (DEGtoANG(90) / VOID_BEAM_BODY_SIZE)) * CANVAS_LEVEL_BRIGHTEST);
+            FIXEDtoINT(sySin(i * (DEGtoANG(90) / VOID_BEAM_BODY_SIZE))
+                       * CANVAS_LEVEL_BRIGHTEST);
         Sint32 j;
 
         for (j = 0; j != VOID_BEAM_BODY_SIZE; j++)
@@ -964,16 +1084,18 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
         }
     }
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    // Each picture of the beam is drawn above its line and again upside down below it, turned to
-    // face the targets.
+    // Each picture of the beam is drawn above its line and again upside down
+    // below it, turned to face the targets.
     flip         = COMPOSITE_FLIP_X;
     if (args->side != EFFECT_SIDE_ENEMIES)
     {
         flip = 0;
     }
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, flip | EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, flip | EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y, BLITTER_MAX);
+        HEAP_SLOT_RAM_CODE, flip | EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        flip | EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
+                        BLITTER_MAX);
     draw[0]            = RamHeapSlots->ramCode;
     draw[1]            = RamHeapSlots->ramCodePaired;
     state->cameraDelta = 0;
@@ -985,8 +1107,8 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
 
     for (tick = 0; tick != VOID_BEAM_TICKS; tick++)
     {
-        // The camera turns a 256th of a turn a tick from tick 9, and eases to a stop from 64 to 79;
-        // the other way round over the party.
+        // The camera turns a 256th of a turn a tick from tick 9, and eases to a
+        // stop from 64 to 79; the other way round over the party.
         if ((Uint32)(tick - 9) <= 54)
         {
             state->cameraDelta = -(TRIG_TURN / 256);
@@ -1033,8 +1155,9 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 corner = (i + 4) % 6;
 
-                    point[1]      = toFIXED(VoidBeamCorners[corner][1]) + toFIXED(30);
-                    point[2]      = toFIXED(VoidBeamCorners[corner][0]) + caster->z;
+                    point[1] =
+                        toFIXED(VoidBeamCorners[corner][1]) + toFIXED(30);
+                    point[2] = toFIXED(VoidBeamCorners[corner][0]) + caster->z;
                     btEffectPosProjectPoint(point, &corners[i]);
                     corners[i].x >>= 1;
                 }
@@ -1052,12 +1175,16 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
                     }
                     for (k = 0; k != motes; k++)
                     {
-                        Sint32 x = corners[i].x
-                                 + syMulFX(k * (corners[(i + 1) % 6].x - corners[i].x),
-                                           toFIXED(1) / VOID_BEAM_SIDE_MOTES);
-                        Sint32 y = corners[i].y
-                                 + syMulFX(k * (corners[(i + 1) % 6].y - corners[i].y),
-                                           toFIXED(1) / VOID_BEAM_SIDE_MOTES);
+                        Sint32 x =
+                            corners[i].x
+                            + syMulFX(
+                                k * (corners[(i + 1) % 6].x - corners[i].x),
+                                toFIXED(1) / VOID_BEAM_SIDE_MOTES);
+                        Sint32 y =
+                            corners[i].y
+                            + syMulFX(
+                                k * (corners[(i + 1) % 6].y - corners[i].y),
+                                toFIXED(1) / VOID_BEAM_SIDE_MOTES);
 
                         draw[0](canvas,
                                 sprites + BattleEffectMotePictures[size - 1],
@@ -1079,12 +1206,13 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 angle = i * (TRIG_TURN / VOID_BEAM_RING_MOTES);
 
-                point[1]     = caster->y - syCos(angle) * VOID_BEAM_RING_RADIUS + toFIXED(32);
+                point[1]     = caster->y - syCos(angle) * VOID_BEAM_RING_RADIUS
+                             + toFIXED(32);
                 point[2]     = caster->z + sySin(angle) * VOID_BEAM_RING_RADIUS;
                 btEffectPosProjectPoint(point, &ring);
                 ring.x >>= 1;
-                // DEAD: the depth clamped to the range other effects size motes by; nothing reads
-                // it, and the ROM keeps the tests and stores.
+                // DEAD: the depth clamped to the range other effects size motes
+                // by; nothing reads it, and the ROM keeps the tests and stores.
                 CLAMP(ring.depth, 160, 799);
                 draw[1](canvas,
                         sprites + BattleEffectMotePictures[size - 1],
@@ -1109,18 +1237,25 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
                     {
                         state->particles[0].velocityX = toFIXED(32);
                     }
-                    REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
+                    REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+                               | BGCNT_SCREEN_BASE(7);
                 }
                 if (tick == VOID_BEAM_FIRE_TICK)
                 {
                     state->shakeFrame = 8;
                     EFFECT_SHOW_DAMAGE(SE_CRASH);
-                    btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_HURL);
-                    btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
+                    btMotionApplyKnockbackStub(args->targets[0],
+                                               KNOCKBACK_HURL);
+                    btEffectTintBattler(args->targets[0],
+                                        SPRITE_COLOR_WHITE,
+                                        POSE_DAMAGE,
+                                        0,
+                                        8);
                 }
                 for (i = 0; i != VOID_BEAM_SEGMENTS; i++)
                 {
-                    point[0] = state->particles[0].x + state->particles[0].velocityX * i;
+                    point[0] = state->particles[0].x
+                             + state->particles[0].velocityX * i;
                     point[1] = toFIXED(30);
                     point[2] = caster->z;
                     btEffectPosProjectPoint(point, &segment);
@@ -1169,9 +1304,11 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
                 }
                 for (i = 0; i != VOID_BEAM_BODY_SIZE; i++)
                 {
-                    Sint32 shade = (FIXEDtoINT(sySin(i * (DEGtoANG(90) / VOID_BEAM_BODY_SIZE))
-                                               * CANVAS_LEVEL_BRIGHTEST))
-                                 - fade;
+                    Sint32 shade =
+                        (FIXEDtoINT(
+                            sySin(i * (DEGtoANG(90) / VOID_BEAM_BODY_SIZE))
+                            * CANVAS_LEVEL_BRIGHTEST))
+                        - fade;
                     Sint32 j;
 
                     if (shade < 0)

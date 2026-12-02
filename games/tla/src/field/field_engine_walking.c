@@ -1,5 +1,5 @@
-// Field requests and each tick of the leader's walking: exits, encounters, damage. Part of
-// field_engine.c.
+// Field requests and each tick of the leader's walking: exits, encounters,
+// damage. Part of field_engine.c.
 
 #include "field/emote.h"
 
@@ -7,8 +7,8 @@
 #define HAZARD_DAMAGE_AMOUNT  0xff
 // A loss of more HP than this plays SE_HEAVY_IMPACT rather than SE_IMPACT.
 #define HEAVY_DAMAGE          10
-// Poison takes 1/POISON_DAMAGE_DIVISOR of a character's maximum HP, rounded to the nearest, and
-// venom ("deadly poison") 1/VENOM_DAMAGE_DIVISOR.
+// Poison takes 1/POISON_DAMAGE_DIVISOR of a character's maximum HP, rounded to
+// the nearest, and venom ("deadly poison") 1/VENOM_DAMAGE_DIVISOR.
 #define POISON_DAMAGE_DIVISOR 20
 #define VENOM_DAMAGE_DIVISOR  10
 
@@ -37,40 +37,47 @@ void fdClearRequests(void)
     state->raisedCue       = 0;
 }
 
-// Returns the sum of the field's twelve pending requests: non-zero while any request is pending.
+// Returns the sum of the field's twelve pending requests: non-zero while any
+// request is pending.
 Sint32 fdCountRequests(void)
 {
     FIELD_STATE *state = FieldStateWork;
 
-    // BUG: a sum can be 0 with requests pending. fdUpdateWalking raises FIELD_RAISED_CUE_PARTY_FELL
-    // (-1) on the tick a party member falls to poison, and the step cue request is the metatile's
-    // metatile behavior, 1 on step cue 1's metatiles; together they sum to 0, and both wait until
+    // BUG: a sum can be 0 with requests pending. fdUpdateWalking raises
+    // FIELD_RAISED_CUE_PARTY_FELL (-1) on the tick a party member falls to
+    // poison, and the step cue request is the metatile's metatile behavior, 1
+    // on step cue 1's metatiles; together they sum to 0, and both wait until
     // another request breaks the tie. BUGFIX tests each request instead.
 #if FIX_REQUEST_SUM_CANCELS
-    return state->stepCue | state->pushMetatile | state->exit | state->fieldMenu | state->aButton
-         | state->pauseMenu | (Sint16)state->talk | state->examineMetatile | state->encounter
-         | state->psynergy | state->item | state->raisedCue;
+    return state->stepCue | state->pushMetatile | state->exit | state->fieldMenu
+         | state->aButton | state->pauseMenu | (Sint16)state->talk
+         | state->examineMetatile | state->encounter | state->psynergy
+         | state->item | state->raisedCue;
 #else
-    return state->stepCue + state->pushMetatile + state->exit + state->fieldMenu + state->aButton
-         + state->pauseMenu + state->talk + state->examineMetatile + state->encounter
-         + state->psynergy + state->item + state->raisedCue;
+    return state->stepCue + state->pushMetatile + state->exit + state->fieldMenu
+         + state->aButton + state->pauseMenu + state->talk
+         + state->examineMetatile + state->encounter + state->psynergy
+         + state->item + state->raisedCue;
 #endif
 }
 
-// Sets the field state's hoverReady when the ship flies (FLAG_SHIP_FLIES) and a party member knows
-// Hover; clears it otherwise. The world map's pad movement reads it.
+// Sets the field state's hoverReady when the ship flies (FLAG_SHIP_FLIES) and a
+// party member knows Hover; clears it otherwise. The world map's pad movement
+// reads it.
 void fdUpdateHoverReady(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
-    if (syGameFlagGet(FLAG_SHIP_FLIES) && gmPartyFindOwnerWithActionStub(ABILITY_HOVER) != -1)
+    if (syGameFlagGet(FLAG_SHIP_FLIES)
+        && gmPartyFindOwnerWithActionStub(ABILITY_HOVER) != -1)
         state->hoverReady = 1;
     else
         state->hoverReady = 0;
 }
 
-// Returns the metatile behavior of the map metatile 16 pixels ahead of the party leader (on the
-// World Map, of its 32-pixel metatile), or 0 without a leader.
+// Returns the metatile behavior of the map metatile 16 pixels ahead of the
+// party leader (on the World Map, of its 32-pixel metatile), or 0 without a
+// leader.
 Sint32 fdGetCollisionAheadOfLeader(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -92,8 +99,10 @@ Sint32 fdGetCollisionAheadOfLeader(void)
         x        = pos[0];
         z        = pos[2];
         metatile = RamMapBlocks
-                 + ((((x / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
-                     + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
+                 + ((((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                      & (WORLD_MAP_VIEW_METATILES - 1))
+                     + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                         & (WORLD_MAP_VIEW_METATILES - 1))
                         * WORLD_MAP_VIEW_METATILES))
                     << 2);
     }
@@ -111,8 +120,8 @@ Sint32 fdGetCollisionAheadOfLeader(void)
     return metatile[2];
 }
 
-// The collision code of the metatile under the leader (on the world map, of its block), or 0 with
-// no leader. Teleport's cues match it.
+// The collision code of the metatile under the leader (on the world map, of its
+// block), or 0 with no leader. Teleport's cues match it.
 Sint32 fdGetCollisionUnderLeader(void)
 {
     FIELD_STATE  *state = RamHeapSlots->fieldState;
@@ -126,11 +135,12 @@ Sint32 fdGetCollisionUnderLeader(void)
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        metatile =
-            (MAP_METATILE *)RamMapBlocks
-            + (((pos.x / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
-               + ((pos.z / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
-                     * WORLD_MAP_VIEW_METATILES);
+        metatile = (MAP_METATILE *)RamMapBlocks
+                 + (((pos.x / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                     & (WORLD_MAP_VIEW_METATILES - 1))
+                    + ((pos.z / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                       & (WORLD_MAP_VIEW_METATILES - 1))
+                          * WORLD_MAP_VIEW_METATILES);
     }
     else
     {
@@ -141,9 +151,10 @@ Sint32 fdGetCollisionUnderLeader(void)
     return metatile->collisionCode;
 }
 
-// Takes the exit of the first of the scene's exit regions that contains the position (x, y, z),
-// in 16.16 pixels, and whose condition holds: records the region's exit value for fdEngineRun,
-// plays the exit sound and starts leaving the scene.
+// Takes the exit of the first of the scene's exit regions that contains the
+// position (x, y, z), in 16.16 pixels, and whose condition holds: records the
+// region's exit value for fdEngineRun, plays the exit sound and starts leaving
+// the scene.
 void fdCheckExitRegions(FIXED posX, FIXED posY, FIXED posZ)
 {
     Sint32       selectedValue;
@@ -164,7 +175,8 @@ void fdCheckExitRegions(FIXED posX, FIXED posY, FIXED posZ)
     y      = posY;
     z      = posZ;
     region = (MAP_REGION *)SCENE_ENTRIES->regions();
-    if (region != 0 && (state = RamHeapSlots->fieldState, minX = region->minX, minX != -1))
+    if (region != 0
+        && (state = RamHeapSlots->fieldState, minX = region->minX, minX != -1))
     {
     loop:
         minY          = region->minY;
@@ -174,8 +186,9 @@ void fdCheckExitRegions(FIXED posX, FIXED posY, FIXED posZ)
         maxZ          = region->maxZ;
         condition     = region->condition;
         selectedValue = region->value;
-        if (fdGameFlagIsConditionActive(condition) != 0 && y >= toFIXED(minY) && y < toFIXED(maxY)
-            && x >= toFIXED(minX) && x < toFIXED(maxX) && z >= toFIXED(minZ) && z < toFIXED(maxZ))
+        if (fdGameFlagIsConditionActive(condition) != 0 && y >= toFIXED(minY)
+            && y < toFIXED(maxY) && x >= toFIXED(minX) && x < toFIXED(maxX)
+            && z >= toFIXED(minZ) && z < toFIXED(maxZ))
         {
             state->exit = (Uint16)selectedValue;
             sySoundPlayStub(SE_MAP_EXIT);
@@ -190,13 +203,14 @@ void fdCheckExitRegions(FIXED posX, FIXED posY, FIXED posZ)
     }
 }
 
-// Brings the party's recovering Djinn one turn nearer, setting each that is ready, and returns 1
-// when any was set.
+// Brings the party's recovering Djinn one turn nearer, setting each that is
+// ready, and returns 1 when any was set.
 Sint32 btDjinnRecoveryCountDownStub(void);
 
-// Handles one tick of the party leader's walking onto the metatile at (x, y, z) of map grid layer:
-// records step cues and push metatiles, takes exits, and while walking advances the encounter
-// counter, regenerates PP, hurts the party with poison and hazardous ground, and wears Avoid off.
+// Handles one tick of the party leader's walking onto the metatile at (x, y, z)
+// of map grid layer: records step cues and push metatiles, takes exits, and
+// while walking advances the encounter counter, regenerates PP, hurts the party
+// with poison and hazardous ground, and wears Avoid off.
 void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
 {
     FIELD_STATE  *state    = FieldStateWork;
@@ -227,11 +241,13 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
 
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        tile = &((MAP_METATILE *)RamMapBlocks)
-                   [((x / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
-                    + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
-                       * WORLD_MAP_VIEW_METATILES)];
-        event      = tile->collisionCode;
+        tile  = &((MAP_METATILE *)
+                      RamMapBlocks)[((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                                     & (WORLD_MAP_VIEW_METATILES - 1))
+                                    + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                                        & (WORLD_MAP_VIEW_METATILES - 1))
+                                       * WORLD_MAP_VIEW_METATILES)];
+        event = tile->collisionCode;
         attributes = 0;
     }
     else
@@ -240,9 +256,9 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
             tile = map->layers[layer].metatiles;
         else
             tile = (MAP_METATILE *)RamMapMetatileBuffer;
-        tile       = &tile[x / toFIXED(MAPGRID_METATILE_PIXELS)
-                     + z / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE];
-        event      = tile->collisionCode;
+        tile  = &tile[x / toFIXED(MAPGRID_METATILE_PIXELS)
+                      + z / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE];
+        event = tile->collisionCode;
         attributes = tile->attributeB;
     }
     state->prevMetatile    = state->currentMetatile;
@@ -253,7 +269,8 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
         <= METATILE_BEHAVIOR_CUE_LAST - METATILE_BEHAVIOR_CUE_FIRST)
         state->stepCue = event;
     if (attributes
-        & (MAP_METATILE_PUSH | MAP_METATILE_LEDGE | MAP_METATILE_CLIMBABLE | MAP_METATILE_JUMP))
+        & (MAP_METATILE_PUSH | MAP_METATILE_LEDGE | MAP_METATILE_CLIMBABLE
+           | MAP_METATILE_JUMP))
         state->pushMetatile = attributes;
 
     if ((MainRoutineStateWork.movementMode <= LEADER_MOVEMENT_WORLD_MAP
@@ -267,7 +284,8 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
             speed <<= 1;
         if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
         {
-            state->encounter = fdEncounterRollWorldMap((Sint32)&leader->x.fixed, speed);
+            state->encounter =
+                fdEncounterRollWorldMap((Sint32)&leader->x.fixed, speed);
         }
         else
         {
@@ -276,8 +294,9 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
             state->encounter = fdEncounterRollMapStep(zone, speed);
         }
 
-        // Every toFIXED(1) of distance walked (counted at half speed on ground whose encounter zone
-        // is 0), the party regains PP, Djinn recover, and poison hurts.
+        // Every toFIXED(1) of distance walked (counted at half speed on ground
+        // whose encounter zone is 0), the party regains PP, Djinn recover, and
+        // poison hurts.
         step = syMulFX(state->walkingDistanceScale, leader->speedLimit);
         if (!zone)
             step /= 2;
@@ -298,9 +317,11 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
             && (attributes & MAP_METATILE_HAZARD))
         {
             if (state->prevMetatile->attributeB & MAP_METATILE_HAZARD)
-                MainRoutineStateWork.hazardSteps += leader->speedLimit / toFIXED(1);
+                MainRoutineStateWork.hazardSteps +=
+                    leader->speedLimit / toFIXED(1);
             else
-                MainRoutineStateWork.hazardSteps = MainRoutineStateWork.hazardLimit / 2;
+                MainRoutineStateWork.hazardSteps =
+                    MainRoutineStateWork.hazardLimit / 2;
         }
 
         if (MainRoutineStateWork.avoidDistance != 0
@@ -316,21 +337,27 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
         }
     }
 
-    // With HAZARD_COUNT_TICKS, which nothing in the game sets, the count rises by one each call,
-    // that is each tick the field engine runs.
+    // With HAZARD_COUNT_TICKS, which nothing in the game sets, the count rises
+    // by one each call, that is each tick the field engine runs.
     if (MainRoutineStateWork.hazardMode == HAZARD_COUNT_TICKS)
     {
         MainRoutineStateWork.hazardSteps++;
-        if ((Sint16)MainRoutineStateWork.hazardSteps == MainRoutineStateWork.hazardLimit / 2)
-            fdEffectSetAttached(leaderId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
-        if ((Sint16)MainRoutineStateWork.hazardSteps == MainRoutineStateWork.hazardLimit)
-            fdEffectSetAttached(leaderId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
+        if ((Sint16)MainRoutineStateWork.hazardSteps
+            == MainRoutineStateWork.hazardLimit / 2)
+            fdEffectSetAttached(
+                leaderId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
+        if ((Sint16)MainRoutineStateWork.hazardSteps
+            == MainRoutineStateWork.hazardLimit)
+            fdEffectSetAttached(
+                leaderId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     }
-    if ((Sint16)MainRoutineStateWork.hazardSteps >= MainRoutineStateWork.hazardLimit)
+    if ((Sint16)MainRoutineStateWork.hazardSteps
+        >= MainRoutineStateWork.hazardLimit)
     {
         amount                           = MainRoutineStateWork.hazardDamage;
         MainRoutineStateWork.hazardSteps = 0;
-        fdPartyAddHp(-(amount & HAZARD_DAMAGE_AMOUNT), amount & HAZARD_DAMAGE_PERCENT);
+        fdPartyAddHp(-(amount & HAZARD_DAMAGE_AMOUNT),
+                     amount & HAZARD_DAMAGE_PERCENT);
         partyHurt++;
     }
 
@@ -338,7 +365,8 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
     {
         state->fallenCount   = 0;
         state->survivorCount = 0;
-        fdEffectSetAttached(leaderId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdEffectSetAttached(leaderId,
+                            ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         for (i = 0; i < partyCount; i++)
         {
             unit = gmUnitGet(MainRoutineStateWork.party[i]);
@@ -348,15 +376,17 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
             }
             else if (prevHp[i] != 0)
             {
-                state->fallenOwners[state->fallenCount++] = MainRoutineStateWork.party[i];
-                state->raisedCue                          = FIELD_RAISED_CUE_PARTY_FELL;
-                unit->poison                              = 0;
+                state->fallenOwners[state->fallenCount++] =
+                    MainRoutineStateWork.party[i];
+                state->raisedCue = FIELD_RAISED_CUE_PARTY_FELL;
+                unit->poison     = 0;
             }
         }
     }
 }
 
-// Gives each character in the party amount PP (PP regenerates as the party walks).
+// Gives each character in the party amount PP (PP regenerates as the party
+// walks).
 void fdPartyAddPp(Sint32 amount, Sint32 unused)
 {
     Sint32 partyCount = gmPartyCountMembersStub();
@@ -366,8 +396,8 @@ void fdPartyAddPp(Sint32 amount, Sint32 unused)
         gmUnitAddPpStub(MainRoutineStateWork.party[partyIndex], amount);
 }
 
-// Changes each party member's HP by amount, or by that percentage of maximum HP when scaled is set;
-// a loss flashes the screen orange.
+// Changes each party member's HP by amount, or by that percentage of maximum HP
+// when scaled is set; a loss flashes the screen orange.
 void fdPartyAddHp(Sint32 amount, Sint32 scaled)
 {
     Sint32 count;
@@ -398,9 +428,10 @@ void fdPartyAddHp(Sint32 amount, Sint32 scaled)
         else
         {
             value = unit->hpMax * amount / 100;
-            // A percentage that comes to 0 changes HP by amount's size as a gain, a loss included.
-            // Nothing in this game reaches it: the only hazard damage ever set is 1 HP, without
-            // HAZARD_DAMAGE_PERCENT (fdEngineRun), and the fall damage passes 0 for scaled.
+            // A percentage that comes to 0 changes HP by amount's size as a
+            // gain, a loss included. Nothing in this game reaches it: the only
+            // hazard damage ever set is 1 HP, without HAZARD_DAMAGE_PERCENT
+            // (fdEngineRun), and the fall damage passes 0 for scaled.
             if (value == 0)
             {
                 value = amount;
@@ -412,9 +443,9 @@ void fdPartyAddHp(Sint32 amount, Sint32 scaled)
     }
 }
 
-// Hurts each poisoned character in the party: poison takes a twentieth of their maximum HP and
-// deadly poison a tenth, rounded to the nearest and at least 1. Returns the worst poison found: 0
-// none, 1 poison, 2 deadly poison.
+// Hurts each poisoned character in the party: poison takes a twentieth of their
+// maximum HP and deadly poison a tenth, rounded to the nearest and at least 1.
+// Returns the worst poison found: 0 none, 1 poison, 2 deadly poison.
 Sint32 fdPartyApplyPoisonDamage(void)
 {
     Sint32 result = 0;
@@ -434,14 +465,16 @@ Sint32 fdPartyApplyPoisonDamage(void)
             switch (unit->poison)
             {
                 case POISON_NORMAL:
-                    amount = -((unit->hpMax + POISON_DAMAGE_DIVISOR / 2) / POISON_DAMAGE_DIVISOR);
+                    amount = -((unit->hpMax + POISON_DAMAGE_DIVISOR / 2)
+                               / POISON_DAMAGE_DIVISOR);
                     if (amount == 0)
                         amount = -1;
                     if (result <= 0)
                         result = 1;
                     break;
                 case POISON_VENOM:
-                    amount = -((unit->hpMax + VENOM_DAMAGE_DIVISOR / 2) / VENOM_DAMAGE_DIVISOR);
+                    amount = -((unit->hpMax + VENOM_DAMAGE_DIVISOR / 2)
+                               / VENOM_DAMAGE_DIVISOR);
                     if (amount == 0)
                         amount = -1;
                     if (result <= 1)
@@ -466,12 +499,14 @@ Sint32 fdPartyApplyPoisonDamage(void)
     return result;
 }
 
-// On the World Map, with no area graphics already pending: marks them pending, pauses the camera's
-// actor and, when a screen transition is running, ends it at once and waits 2 ticks; then shows the
-// still image (fdWorldMapStartStillImageStub).
+// On the World Map, with no area graphics already pending: marks them pending,
+// pauses the camera's actor and, when a screen transition is running, ends it
+// at once and waits 2 ticks; then shows the still image
+// (fdWorldMapStartStillImageStub).
 void fdWorldMapFreeze(void)
 {
-    FIELD_STATE *fieldState = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*fieldState));
+    FIELD_STATE *fieldState =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*fieldState));
 
     // The mode and areaGraphicsPending read as one halfword.
     if (*(Uint16 *)&fieldState->mode == ACTOR_SYSTEM_WORLD_MAP)
@@ -481,7 +516,8 @@ void fdWorldMapFreeze(void)
         fieldState->areaGraphicsPending = 1;
 
         fieldState->camera->paused      = 1;
-        state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SCREEN_TRANSITION, sizeof(*state));
+        state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SCREEN_TRANSITION,
+                                        sizeof(*state));
         if (state != NULL && state->step != 0)
         {
             state->start    = DISPLAY_HEIGHT / 2;
@@ -494,13 +530,15 @@ void fdWorldMapFreeze(void)
     }
 }
 
-// On the World Map, loads the area graphics fdWorldMapFreeze left pending and lets the camera's
-// actor move again.
+// On the World Map, loads the area graphics fdWorldMapFreeze left pending and
+// lets the camera's actor move again.
 void fdWorldMapReloadPendingAreaGraphics(void)
 {
-    FIELD_STATE *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*state));
+    FIELD_STATE *state =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*state));
 
-    if (state->mode == ACTOR_SYSTEM_WORLD_MAP && state->areaGraphicsPending != 0)
+    if (state->mode == ACTOR_SYSTEM_WORLD_MAP
+        && state->areaGraphicsPending != 0)
     {
         state->areaGraphicsPending = 0;
         state->camera->paused      = 0;
@@ -508,9 +546,9 @@ void fdWorldMapReloadPendingAreaGraphics(void)
     }
 }
 
-// Returns the actor that stands for the party: the leader's, or the first placed actor while
-// MainRoutineStateWork.ownerOverride gives the party's control to it (the ship, when the party
-// sails it).
+// Returns the actor that stands for the party: the leader's, or the first
+// placed actor while MainRoutineStateWork.ownerOverride gives the party's
+// control to it (the ship, when the party sails it).
 ACTOR *fdGetPartyActor(void)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;

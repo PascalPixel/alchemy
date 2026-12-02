@@ -1,5 +1,5 @@
-// The leader slides metatile by metatile over ice until something stops them: a wall, ground more
-// than 8 pixels up, a solid actor, or the end of the ice.
+// The leader slides metatile by metatile over ice until something stops them: a
+// wall, ground more than 8 pixels up, a solid actor, or the end of the ice.
 void fdLeaderSlideOnIce(void)
 {
     VECTOR3 probe;
@@ -54,9 +54,11 @@ top:
         heading = (Sint16)FACING_NEAREST_CARDINAL(heading);
     }
     scFieldVectorAddPolarOffset(16, heading, &probe);
-    nextBehavior = scFieldMapGridGetMetatileBehaviorAt(*layer, probe.x, probe.z);
+    nextBehavior =
+        scFieldMapGridGetMetatileBehaviorAt(*layer, probe.x, probe.z);
     if (nextBehavior == METATILE_BEHAVIOR_WALL
-        || fdMapGetTerrainHeight(*layer, probe.x, probe.z) - actor->y.fixed > toFIXED(8))
+        || fdMapGetTerrainHeight(*layer, probe.x, probe.z) - actor->y.fixed
+               > toFIXED(8))
     {
         actor->facing    = heading;
         actor->velocityX = 0;
@@ -78,12 +80,14 @@ top:
     for (;;)
     {
         scFieldVectorAddPolarOffset(16, heading, &probe);
-        nextBehavior = scFieldMapGridGetMetatileBehaviorAt(*layer, probe.x, probe.z);
+        nextBehavior =
+            scFieldMapGridGetMetatileBehaviorAt(*layer, probe.x, probe.z);
         if (nextBehavior == METATILE_BEHAVIOR_WALL)
         {
             break;
         }
-        if (fdMapGetTerrainHeight(*layer, probe.x, probe.z) - actor->y.fixed > toFIXED(8))
+        if (fdMapGetTerrainHeight(*layer, probe.x, probe.z) - actor->y.fixed
+            > toFIXED(8))
         {
             break;
         }
@@ -94,10 +98,13 @@ top:
             flags         = &other->collisionFlags;
             for (i = 0; i < ACTOR_COUNT; i++, flags += sizeof(ACTOR), other++)
             {
-                if (other->script != NULL && (*flags & ACTOR_SOLID) && other != actor)
+                if (other->script != NULL && (*flags & ACTOR_SOLID)
+                    && other != actor)
                 {
-                    if (scScriptCheckSpheresOverlap(
-                            &other->x.fixed, radius, &probe.x, other->radius - 2)
+                    if (scScriptCheckSpheresOverlap(&other->x.fixed,
+                                                    radius,
+                                                    &probe.x,
+                                                    other->radius - 2)
                         >= 0)
                     {
                         goto stop;

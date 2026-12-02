@@ -1,8 +1,9 @@
-// Frost: orbiting snowflakes and freezing a puddle into a pillar. Part of script_commands.c.
+// Frost: orbiting snowflakes and freezing a puddle into a pillar. Part of
+// script_commands.c.
 struct ORBITING_PARTICLE;
 
-// Per-tick update of a Frost glint: of every eight ticks, two show the particle in swapped colours
-// (SPRITE_COLOR_RBG).
+// Per-tick update of a Frost glint: of every eight ticks, two show the particle
+// in swapped colours (SPRITE_COLOR_RBG).
 Sint32 fdEffectUpdateFrostGlint(struct ORBITING_PARTICLE *particle)
 {
     Sint32 phase = TickCount & 7;
@@ -47,14 +48,18 @@ void fdEffectUpdateOrbitingParticleLeft(ACTOR *particle)
         life                 = count;
         if (life != 0)
         {
-            SET_POSITION(&pos, particle->targetX, particle->targetY, particle->targetZ);
-            syVectorAddPolarOffset(
-                life * toFIXED(2), particle->orbitAngle + life * (TRIG_TURN / 32), &pos);
+            SET_POSITION(
+                &pos, particle->targetX, particle->targetY, particle->targetZ);
+            syVectorAddPolarOffset(life * toFIXED(2),
+                                   particle->orbitAngle
+                                       + life * (TRIG_TURN / 32),
+                                   &pos);
             SET_ACTOR_POSITION(particle, pos.x, pos.y, pos.z);
         }
         else
         {
-            particle->update = (OBJECT_UPDATE)fdEffectUpdateOrbitingParticleFade;
+            particle->update =
+                (OBJECT_UPDATE)fdEffectUpdateOrbitingParticleFade;
         }
     }
 }
@@ -73,20 +78,24 @@ void fdEffectUpdateOrbitingParticleRight(ACTOR *particle)
         life                 = count;
         if (life != 0)
         {
-            SET_POSITION(&pos, particle->targetX, particle->targetY, particle->targetZ);
-            syVectorAddPolarOffset(
-                life * toFIXED(2), particle->orbitAngle - life * (TRIG_TURN / 32), &pos);
+            SET_POSITION(
+                &pos, particle->targetX, particle->targetY, particle->targetZ);
+            syVectorAddPolarOffset(life * toFIXED(2),
+                                   particle->orbitAngle
+                                       - life * (TRIG_TURN / 32),
+                                   &pos);
             SET_ACTOR_POSITION(particle, pos.x, pos.y, pos.z);
         }
         else
         {
-            particle->update = (OBJECT_UPDATE)fdEffectUpdateOrbitingParticleFade;
+            particle->update =
+                (OBJECT_UPDATE)fdEffectUpdateOrbitingParticleFade;
         }
     }
 }
 
-// Frost cast on a target. A target with a mode set takes only the snowflakes, and its flash and
-// freezing are left to the scene.
+// Frost cast on a target. A target with a mode set takes only the snowflakes,
+// and its flash and freezing are left to the scene.
 void fdPsynergyFrostOnTarget(Sint32 unused)
 {
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;
@@ -105,9 +114,10 @@ void fdPsynergyFrostOnTarget(Sint32 unused)
 
 #define FROST_SNOWFLAKES 16 // circling the target
 
-// FROST_SNOWFLAKES snowflakes, one every three ticks, spiral in on points 2 to 6 pixels round the
-// Psynergy's position; a target then flashes white eight times, freezes (its animation 2, unless
-// its option says otherwise), glints from then on, and the scene's Frost script runs.
+// FROST_SNOWFLAKES snowflakes, one every three ticks, spiral in on points 2 to
+// 6 pixels round the Psynergy's position; a target then flashes white eight
+// times, freezes (its animation 2, unless its option says otherwise), glints
+// from then on, and the scene's Frost script runs.
 void fdPsynergyFrost(void)
 {
     VECTOR3             pos;
@@ -133,14 +143,17 @@ void fdPsynergyFrost(void)
             particle->scaleY = scale;
             particle->scaleX = scale;
             if ((syRandom() & 1) != 0)
-                particle->update = (OBJECT_UPDATE)fdEffectUpdateOrbitingParticleLeft;
+                particle->update =
+                    (OBJECT_UPDATE)fdEffectUpdateOrbitingParticleLeft;
             else
-                particle->update = (OBJECT_UPDATE)fdEffectUpdateOrbitingParticleRight;
+                particle->update =
+                    (OBJECT_UPDATE)fdEffectUpdateOrbitingParticleRight;
 
             particle->facing     = syRandom();
             particle->orbitTicks = 60;
             particle->orbitAngle = syRandom();
-            fdActorSetSpriteColorModeStub((ACTOR *)particle, SPRITE_COLOR_BLUE_TINT);
+            fdActorSetSpriteColorModeStub((ACTOR *)particle,
+                                          SPRITE_COLOR_BLUE_TINT);
 
             SET_POSITION(&pos, scene->x, scene->y, scene->z);
             distance = (syRandom() << 2) + toFIXED(2);
@@ -176,7 +189,7 @@ void fdPsynergyFrost(void)
         }
 
         target->update = (OBJECT_UPDATE)fdEffectUpdateFrostGlint;
-        event          = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
+        event = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
                                   FIELD_PSYNERGY_FROST,
                                   fdSelectPsynergyTarget(FIELD_PSYNERGY_FROST));
         if (event != NULL)

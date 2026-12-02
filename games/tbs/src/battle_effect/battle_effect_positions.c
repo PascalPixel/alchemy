@@ -1,12 +1,15 @@
-// Where an effect's pieces are: particles moved a tick at a time, and the screen points of units,
-// which effects anchor on; and the runner for a casting impact, a plain attack or a critical hit.
-// Part of battle_effect.c.
+// Where an effect's pieces are: particles moved a tick at a time, and the
+// screen points of units, which effects anchor on; and the runner for a casting
+// impact, a plain attack or a critical hit. Part of battle_effect.c.
 //
-// A particle moves a tick by its velocity, gravity added to its vertical speed, then slows by a
-// damping out of DAMPING_SCALE. The projections return a point 16 pixels above where a unit stands.
+// A particle moves a tick by its velocity, gravity added to its vertical speed,
+// then slows by a damping out of DAMPING_SCALE. The projections return a point
+// 16 pixels above where a unit stands.
 
 // Moves a particle one tick in three dimensions.
-void btParticleAdvanceWithGravity3D(PARTICLE *particle, Sint32 damping, Sint32 gravity)
+void btParticleAdvanceWithGravity3D(PARTICLE *particle,
+                                    Sint32    damping,
+                                    Sint32    gravity)
 {
     particle->x         += particle->velocityX;
     particle->y         += particle->velocityY;
@@ -19,7 +22,9 @@ void btParticleAdvanceWithGravity3D(PARTICLE *particle, Sint32 damping, Sint32 g
 }
 
 // Moves a particle one tick on the screen.
-void btParticleAdvanceWithGravity2D(PARTICLE *particle, Sint32 damping, Sint32 gravity)
+void btParticleAdvanceWithGravity2D(PARTICLE *particle,
+                                    Sint32    damping,
+                                    Sint32    gravity)
 {
     particle->x         += particle->velocityX;
     particle->y         += particle->velocityY;
@@ -28,8 +33,8 @@ void btParticleAdvanceWithGravity2D(PARTICLE *particle, Sint32 damping, Sint32 g
     particle->velocityY  = particle->velocityY * damping / DAMPING_SCALE;
 }
 
-// Projects a point in the current transform onto the screen, 16 pixels higher, and returns the
-// projection's scale.
+// Projects a point in the current transform onto the screen, 16 pixels higher,
+// and returns the projection's scale.
 Sint32 btProjectionPoint(const void *point, SCREEN_POINT *pos)
 {
     Sint32 result  = syConvert3Dto2D(point, fdScreenPointCoordinates(pos));
@@ -37,7 +42,8 @@ Sint32 btProjectionPoint(const void *point, SCREEN_POINT *pos)
     return result;
 }
 
-// The screen position of a unit's sprite, at its scaled height, 16 pixels higher.
+// The screen position of a unit's sprite, at its scaled height, 16 pixels
+// higher.
 void btProjectionSprite(Sint32 id, SCREEN_POINT *pos)
 {
     btUnitProjectToScreen(id, fdScreenPointCoordinates(pos));
@@ -58,29 +64,33 @@ void btProjectionUnit(Sint32 id, SCREEN_POINT *pos)
     pos->y -= 16;
 }
 
-// Projects a unit onto the screen, raised by half its height, from the battle camera.
+// Projects a unit onto the screen, raised by half its height, from the battle
+// camera.
 Sint32 btUnitProjectToScreen(Sint32 unit, Sint32 *screen)
 {
     BATTLE_CAMERA *camera = BattleCameraWork;
     ACTOR         *actor;
     SPR           *sprite;
     FIXED          scale;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
+    // touches.
     UNUSED Sint32  unused[3];
 
     actor  = btObjectGetStub(unit)->actor;
     sprite = btActorGetSpriteStub(actor, 0);
     EFFECT_VIEW_FROM_CAMERA(camera);
-    scale      = syMulFX(syConvert3Dto2D(&actor->x.fixed, screen), sprite->scale);
-    screen[1] -= syMulFX(scale, FIXEDtoINT(btUnitGetEffectHeightStub(unit)) >> 1);
+    scale = syMulFX(syConvert3Dto2D(&actor->x.fixed, screen), sprite->scale);
+    screen[1] -=
+        syMulFX(scale, FIXEDtoINT(btUnitGetEffectHeightStub(unit)) >> 1);
     return 0;
 }
 
-// Unused: reads the held keys when the first target is an enemy and does nothing with them.
+// Unused: reads the held keys when the first target is an enemy and does
+// nothing with them.
 UNUSED void btEffectReadKeysForEnemyTarget(void)
 {
-    // XXX (no evidence): what the keys were for, perhaps choosing an effect for enemy targets;
-    // nothing calls this in either game.
+    // XXX (no evidence): what the keys were for, perhaps choosing an effect for
+    // enemy targets; nothing calls this in either game.
     BATTLE_EFFECT_STATE *state = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
     BATTLE_EFFECT_PARM  *args  = state->args;
 
@@ -88,9 +98,9 @@ UNUSED void btEffectReadKeysForEnemyTarget(void)
         (void)PerData;
 }
 
-// Runs an effect the battle names by kind rather than from the handler table: from
-// EFFECT_RANGE_CASTING_IMPACT a casting impact, from EFFECT_RANGE_BEAM a plain attack's slash, and
-// from EFFECT_RANGE_RING_AND_SPARK a critical hit.
+// Runs an effect the battle names by kind rather than from the handler table:
+// from EFFECT_RANGE_CASTING_IMPACT a casting impact, from EFFECT_RANGE_BEAM a
+// plain attack's slash, and from EFFECT_RANGE_RING_AND_SPARK a critical hit.
 void btEffectRunByIdRange(BATTLE_EFFECT_PARM *args)
 {
     Sint32 kind;

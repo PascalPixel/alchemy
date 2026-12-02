@@ -3,8 +3,8 @@
 #include "field/field_effect.h"
 #include "field/sprite.h"
 
-// An effect's update function: move by its velocity, which loses an eighteenth of its x and a
-// sixteenth of its z each tick, and grow and spin at its rates.
+// An effect's update function: move by its velocity, which loses an eighteenth
+// of its x and a sixteenth of its z each tick, and grow and spin at its rates.
 void fdEffectAdvanceMotion(FIELD_OBJECT *object)
 {
     FIELD_EFFECT *effect = &object->effect;

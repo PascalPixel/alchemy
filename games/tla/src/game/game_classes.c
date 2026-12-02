@@ -1,17 +1,19 @@
-// A unit's level in each element, the elemental power and resistance those levels give it, and the
-// class a character's Djinn and items make it. Part of game.c.
+// A unit's level in each element, the elemental power and resistance those
+// levels give it, and the class a character's Djinn and items make it. Part of
+// game.c.
 
 // Element levels are counted in tenths: a Djinni set adds a whole level.
 #define ELEMENT_LEVEL_SCALE 10
 // The highest whole element level, the last row of ElementPowerResistByLevel.
 #define ELEMENT_LEVEL_MAX   15
 
-// Writes each element level in tenths (ELEMENT_LEVEL_SCALE) for a character or an enemy, by its
-// id: an enemy's from its preset, a character's from the Djinn set on it plus its own bonus.
-// `djinn` points at the unit's Djinn bits (djinnHeld); the counts of set Djinn by element follow
-// them in the unit.
-Sint32
-gmUnitGetElementLevels(Sint32 characterOrEnemy, const Uint8 *djinn, Sint32 output[ELEMENT_COUNT])
+// Writes each element level in tenths (ELEMENT_LEVEL_SCALE) for a character or
+// an enemy, by its id: an enemy's from its preset, a character's from the Djinn
+// set on it plus its own bonus. `djinn` points at the unit's Djinn bits
+// (djinnHeld); the counts of set Djinn by element follow them in the unit.
+Sint32 gmUnitGetElementLevels(Sint32       characterOrEnemy,
+                              const Uint8 *djinn,
+                              Sint32       output[ELEMENT_COUNT])
 {
     if (characterOrEnemy > PIERS)
     {
@@ -33,11 +35,13 @@ gmUnitGetElementLevels(Sint32 characterOrEnemy, const Uint8 *djinn, Sint32 outpu
         Sint32 i;
 
         for (i = 0; i < ELEMENT_COUNT; i++)
-            output[i] = djinn[offsetof(UNIT, djinnSetCounts) - offsetof(UNIT, djinnHeld) + i]
+            output[i] = djinn[offsetof(UNIT, djinnSetCounts)
+                              - offsetof(UNIT, djinnHeld) + i]
                       * ELEMENT_LEVEL_SCALE;
         if (characterOrEnemy <= PIERS)
         {
-            const CHARACTER_DEFINITION *definition = gmCharacterGetDefinition(characterOrEnemy);
+            const CHARACTER_DEFINITION *definition =
+                gmCharacterGetDefinition(characterOrEnemy);
 
             for (i = 0; i < ELEMENT_COUNT; i++)
                 output[i] += definition->elementBonus[i];
@@ -46,8 +50,8 @@ gmUnitGetElementLevels(Sint32 characterOrEnemy, const Uint8 *djinn, Sint32 outpu
     return 0;
 }
 
-// Returns how strongly a unit is attuned to `element`, its whole element level (a tenth of what
-// gmUnitGetElementLevels counts), and 0 for `ELEMENT_NONE`.
+// Returns how strongly a unit is attuned to `element`, its whole element level
+// (a tenth of what gmUnitGetElementLevels counts), and 0 for `ELEMENT_NONE`.
 Sint32 gmUnitGetElementLevel(Sint32 unitId, Sint32 element)
 {
     UNIT  *unit = gmUnitGet(unitId);
@@ -56,14 +60,15 @@ Sint32 gmUnitGetElementLevel(Sint32 unitId, Sint32 element)
 
     if (element < ELEMENT_COUNT)
     {
-        gmUnitGetElementLevels(unit->enemyId, (const Uint8 *)unit->djinnHeld, levels);
+        gmUnitGetElementLevels(
+            unit->enemyId, (const Uint8 *)unit->djinnHeld, levels);
         result = levels[element] / ELEMENT_LEVEL_SCALE;
     }
     return result;
 }
 
-// Returns the element an enemy attacks with, from its element preset; an id past the table's end
-// reads the first preset.
+// Returns the element an enemy attacks with, from its element preset; an id
+// past the table's end reads the first preset.
 Sint32 gmEnemyGetAttackElement(UNIT *unit)
 {
     Uint8 preset = gmEnemyGetDefinition(unit->enemyId)->elementPreset;
@@ -73,15 +78,16 @@ Sint32 gmEnemyGetAttackElement(UNIT *unit)
     return EnemyElementPresetTable[preset].attackElement;
 }
 
-// Writes a unit's base power and resistance in each element: an enemy's from its preset, a
-// character's from its element levels.
+// Writes a unit's base power and resistance in each element: an enemy's from
+// its preset, a character's from its element levels.
 void gmUnitCalculateBaseElements(Sint32 unitId, BATTLE_ELEMENT_STATS *dest)
 {
-    UNIT                            *unit = gmUnitGet(unitId);
-    Uint32                           index;
-    Sint32                           levels[ELEMENT_COUNT];
-    Sint32                           i;
-    extern const ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[ELEMENT_LEVEL_MAX + 1];
+    UNIT  *unit = gmUnitGet(unitId);
+    Uint32 index;
+    Sint32 levels[ELEMENT_COUNT];
+    Sint32 i;
+    extern const ELEMENT_LEVEL_BONUS
+        ElementPowerResistByLevel[ELEMENT_LEVEL_MAX + 1];
 
     if (unit->classId == CLASS_NONE)
     {
@@ -89,7 +95,8 @@ void gmUnitCalculateBaseElements(Sint32 unitId, BATTLE_ELEMENT_STATS *dest)
         if (index >= ENEMY_ELEMENT_PRESET_COUNT)
             index = 0;
 
-        // The copy returns from inside its loop, as the last element is written.
+        // The copy returns from inside its loop, as the last element is
+        // written.
         i = 0;
         for (;;)
         {
@@ -100,15 +107,18 @@ void gmUnitCalculateBaseElements(Sint32 unitId, BATTLE_ELEMENT_STATS *dest)
         }
     }
 
-    // Element levels in tenths: the whole level picks the table's row, the tenths add to it.
-    gmUnitGetElementLevels(unit->enemyId, (const Uint8 *)unit->djinnHeld, levels);
+    // Element levels in tenths: the whole level picks the table's row, the
+    // tenths add to it.
+    gmUnitGetElementLevels(
+        unit->enemyId, (const Uint8 *)unit->djinnHeld, levels);
     for (i = 0; i < ELEMENT_COUNT; i++)
     {
         Sint32 tenths;
         Sint32 level;
 
         // levels[i] / ELEMENT_LEVEL_SCALE, as a multiply by the reciprocal.
-        level  = syMathUnsignedMultiplyHigh(levels[i], RECIPROCAL_OF(ELEMENT_LEVEL_SCALE));
+        level  = syMathUnsignedMultiplyHigh(levels[i],
+                                            RECIPROCAL_OF(ELEMENT_LEVEL_SCALE));
         tenths = levels[i] - level * ELEMENT_LEVEL_SCALE;
 
         if (level > ELEMENT_LEVEL_MAX)
@@ -117,19 +127,24 @@ void gmUnitCalculateBaseElements(Sint32 unitId, BATTLE_ELEMENT_STATS *dest)
             level = 0;
 
 #if FIX_TYPE_PUNNING
-        dest[i].power      = ElementPowerResistByLevel[level].power + tenths;
-        dest[i].resistance = ElementPowerResistByLevel[level].resistance + tenths;
+        dest[i].power = ElementPowerResistByLevel[level].power + tenths;
+        dest[i].resistance =
+            ElementPowerResistByLevel[level].resistance + tenths;
 #else
-        // UB: the stats are stored through an Sint16 [4][2] view of the four structs.
-        ((Sint16 (*)[2])dest)[i][0] = ElementPowerResistByLevel[level].power + tenths;
-        ((Sint16 (*)[2])dest)[i][1] = (ElementPowerResistByLevel + level)->resistance + tenths;
+        // UB: the stats are stored through an Sint16 [4][2] view of the four
+        // structs.
+        ((Sint16 (*)[2])dest)[i][0] =
+            ElementPowerResistByLevel[level].power + tenths;
+        ((Sint16 (*)[2])dest)[i][1] =
+            (ElementPowerResistByLevel + level)->resistance + tenths;
 #endif
     }
 }
 
-// Returns the class a character has with these Djinn: the series of its two strongest elements, or
-// the one its class-changing item (Mysterious Card, Trainer's Whip, Tomegathericon) picks, and the
-// last class of that series whose element requirements it meets.
+// Returns the class a character has with these Djinn: the series of its two
+// strongest elements, or the one its class-changing item (Mysterious Card,
+// Trainer's Whip, Tomegathericon) picks, and the last class of that series
+// whose element requirements it meets.
 Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
 {
     Sint32 levels[ELEMENT_COUNT];
@@ -145,7 +160,8 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
     result              = -1;
     if (character > PIERS)
         return 0;
-    // UB: gmUnitGetElementLevels returns a value; this call goes through a void function type.
+    // UB: gmUnitGetElementLevels returns a value; this call goes through a void
+    // function type.
 #if FIX_FUNCTION_SIGNATURES
     gmUnitGetElementLevels(character, (const Uint8 *)djinn, levels);
 #else
@@ -172,11 +188,13 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
             second = i;
         }
     }
-    // A second element below level 1 does not count, and ties go to the lower element.
+    // A second element below level 1 does not count, and ties go to the lower
+    // element.
     if (levels[second] < ELEMENT_LEVEL_SCALE)
         second = primary;
     series = ClassSeriesByElements[primary][second];
-    // Jenna and Piers have series of their own where the others would be a Guard or a Water Seer.
+    // Jenna and Piers have series of their own where the others would be a
+    // Guard or a Water Seer.
     if (series == CLASS_SERIES_GUARD && character == JENNA)
         series = CLASS_SERIES_FLAME_USER;
     else if (series == CLASS_SERIES_WATER_SEER && character == PIERS)
@@ -194,7 +212,8 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
             continue;
         for (j = 0; j < ELEMENT_COUNT; j++)
         {
-            if (levels[j] < ClassDefinitionTable[i].required[j] * ELEMENT_LEVEL_SCALE)
+            if (levels[j]
+                < ClassDefinitionTable[i].required[j] * ELEMENT_LEVEL_SCALE)
                 break;
         }
         if (j == ELEMENT_COUNT)
@@ -208,21 +227,23 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
     return result;
 }
 
-// Returns class `classId`'s definition: its series, element requirements, stat multipliers and the
-// Psynergy it teaches by level.
+// Returns class `classId`'s definition: its series, element requirements, stat
+// multipliers and the Psynergy it teaches by level.
 CLASS_DEFINITION *gmClassGetDefinition(Sint32 classId)
 {
     return (CLASS_DEFINITION *)&ClassDefinitionTable[classId];
 }
 
-// Works out a character's class again after its Djinn or its class-changing item change, then its
-// Psynergy list and its base elements.
+// Works out a character's class again after its Djinn or its class-changing
+// item change, then its Psynergy list and its base elements.
 void gmUnitUpdateClass(Sint32 unitId)
 {
     UNIT *unit    = gmUnitGet(unitId);
 
     unit->classId = gmClassDetermine(
-        unit->enemyId, unit->djinnHeld, gmInventoryGetEquippedItem(unit, ITEM_TYPE_CLASS_CHANGE));
+        unit->enemyId,
+        unit->djinnHeld,
+        gmInventoryGetEquippedItem(unit, ITEM_TYPE_CLASS_CHANGE));
     gmUnitRebuildPsynergyList(unitId);
     gmUnitCalculateBaseElements(unitId, unit->baseElement);
 }

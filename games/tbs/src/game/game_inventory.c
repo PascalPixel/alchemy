@@ -1,4 +1,5 @@
-// Items and inventories: equipping, adding, removing, breaking and counting. Part of game.c.
+// Items and inventories: equipping, adding, removing, breaking and counting.
+// Part of game.c.
 
 // Returns an item's definition; an inventory entry's other bits are ignored.
 const ITEM_DEFINITION *gmItemGetDefinition(Sint32 item)
@@ -18,8 +19,8 @@ Sint32 gmItemCanUnitEquip(Sint32 unitId, Sint32 itemId)
     return (equipMask >> unit->id) & 1;
 }
 
-// Returns 1 for an item that is not a weapon or armor, and for those whether the character can
-// equip it.
+// Returns 1 for an item that is not a weapon or armor, and for those whether
+// the character can equip it.
 Sint32 gmItemIsCompatibleWithUnit(Sint32 unitId, Sint32 itemId)
 {
     if (gmItemGetEquipmentGroup(itemId) == EQUIPMENT_GROUP_NONE)
@@ -48,8 +49,8 @@ Sint32 gmItemGetEquipmentGroup(Sint32 itemId)
     return group;
 }
 
-// Returns how many of the item in `slot` the unit carries (0 for an empty slot). The entry stores
-// one less than the count.
+// Returns how many of the item in `slot` the unit carries (0 for an empty
+// slot). The entry stores one less than the count.
 Sint32 gmInventoryGetQuantity(Sint32 unitId, Sint32 slot)
 {
     Uint32 entry = gmUnitGet(unitId)->inventory[slot];
@@ -59,8 +60,8 @@ Sint32 gmInventoryGetQuantity(Sint32 unitId, Sint32 slot)
     return (entry >> INVENTORY_QUANTITY_SHIFT) + 1;
 }
 
-// Counts filled inventory slots up to the first empty slot; the inventory is kept closed up, so
-// this is how many items the unit carries.
+// Counts filled inventory slots up to the first empty slot; the inventory is
+// kept closed up, so this is how many items the unit carries.
 Sint32 gmInventoryCount(Sint32 unitId)
 {
     UNIT  *unit = gmUnitGet(unitId);
@@ -108,9 +109,9 @@ Sint32 gmPartyInventoryCountFreeSlots(void)
     return freeSlots;
 }
 
-// Gives a unit one item, joining its first matching stack (up to INVENTORY_STACK_MAX) or taking the
-// first free slot, and returns the slot, or -1. A full matching stack fails at once, even if
-// another slot is free.
+// Gives a unit one item, joining its first matching stack (up to
+// INVENTORY_STACK_MAX) or taking the first free slot, and returns the slot, or
+// -1. A full matching stack fails at once, even if another slot is free.
 Sint32 gmInventoryAddItem(Sint32 unitId, Sint32 itemId)
 {
     UNIT                  *unit = gmUnitGet(unitId);
@@ -121,7 +122,8 @@ Sint32 gmInventoryAddItem(Sint32 unitId, Sint32 itemId)
     {
         for (slot = 0; slot < INVENTORY_SLOTS; slot++)
         {
-            if (((unit->inventory[slot] ^ itemId) & INVENTORY_ITEM_ID_MASK) == 0)
+            if (((unit->inventory[slot] ^ itemId) & INVENTORY_ITEM_ID_MASK)
+                == 0)
                 break;
         }
         if (slot != INVENTORY_SLOTS)
@@ -153,7 +155,8 @@ Sint32 gmInventoryAddItem(Sint32 unitId, Sint32 itemId)
     return -1;
 }
 
-// Gives the item to the first party member with room. Returns who took it, or -1.
+// Gives the item to the first party member with room. Returns who took it, or
+// -1.
 Sint32 gmPartyInventoryAdd(Sint32 itemId)
 {
     Sint16  unitIds[10];
@@ -171,7 +174,8 @@ Sint32 gmPartyInventoryAdd(Sint32 itemId)
     return -1;
 }
 
-// Returns the first slot holding `itemId` (any quantity, equipped or not), or -1.
+// Returns the first slot holding `itemId` (any quantity, equipped or not), or
+// -1.
 Sint32 gmInventoryFind(Sint32 unitId, Sint32 itemId)
 {
     UNIT  *unit = gmUnitGet(unitId);
@@ -207,9 +211,9 @@ Sint32 gmPartyInventoryFindMember(Sint32 itemId)
     return -1;
 }
 
-// Equips the item in `slot`, clearing the equipped bit of the item of the same type it replaces;
-// any number of Psynergy items may be equipped. Recomputes the unit's Psynergy and stats. Returns
-// an INVENTORY_EQUIP_RESULT.
+// Equips the item in `slot`, clearing the equipped bit of the item of the same
+// type it replaces; any number of Psynergy items may be equipped. Recomputes
+// the unit's Psynergy and stats. Returns an INVENTORY_EQUIP_RESULT.
 Sint32 gmInventoryEquip(Sint32 unitId, Sint32 slot)
 {
     UNIT                  *unit           = gmUnitGet(unitId);
@@ -231,7 +235,8 @@ Sint32 gmInventoryEquip(Sint32 unitId, Sint32 slot)
         {
             if ((unit->inventory[equippedSlot] & INVENTORY_EQUIPPED) == 0)
                 continue;
-            if (gmItemGetDefinition(unit->inventory[equippedSlot])->type == type)
+            if (gmItemGetDefinition(unit->inventory[equippedSlot])->type
+                == type)
                 break;
         }
 
@@ -300,7 +305,8 @@ Sint32 gmInventoryGetEquippedItem(UNIT *unit, Sint32 type)
     {
         if (unit->inventory[slot] & INVENTORY_EQUIPPED)
         {
-            const ITEM_DEFINITION *item = gmItemGetDefinition(unit->inventory[slot]);
+            const ITEM_DEFINITION *item =
+                gmItemGetDefinition(unit->inventory[slot]);
 
             if (item->type == type)
             {
@@ -311,8 +317,9 @@ Sint32 gmInventoryGetEquippedItem(UNIT *unit, Sint32 type)
     return 0;
 }
 
-// Takes one item out of slot, closing up the inventory when it was the last. The Psynergy list is
-// not rebuilt, so a removed item's Psynergy stays listed until something rebuilds it.
+// Takes one item out of slot, closing up the inventory when it was the last.
+// The Psynergy list is not rebuilt, so a removed item's Psynergy stays listed
+// until something rebuilds it.
 Sint32 gmInventoryRemove(Sint32 unitId, Sint32 slot)
 {
     UNIT  *unit   = gmUnitGet(unitId);
@@ -337,8 +344,8 @@ Sint32 gmInventoryRemove(Sint32 unitId, Sint32 slot)
     return result;
 }
 
-// Removes one item as gmInventoryRemove does, and gives the shops' Artifacts one more of it to
-// sell, if they keep a stock of it.
+// Removes one item as gmInventoryRemove does, and gives the shops' Artifacts
+// one more of it to sell, if they keep a stock of it.
 Sint32 gmInventoryDiscard(Sint32 unitId, Sint32 slot)
 {
     Sint32 item          = gmUnitGet(unitId)->inventory[slot];
@@ -352,12 +359,13 @@ Sint32 gmInventoryDiscard(Sint32 unitId, Sint32 slot)
     return removalResult;
 }
 
-// Returns whether the item in `slot` may be dropped or sold, an enum INVENTORY_DISCARD_CHECK.
+// Returns whether the item in `slot` may be dropped or sold, an enum
+// INVENTORY_DISCARD_CHECK.
 Sint32 gmInventoryCheckDiscard(Sint32 unitId, Sint32 slot)
 {
-    UNIT                  *unit   = gmUnitGet(unitId);
-    Sint32                 itemId = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
-    const ITEM_DEFINITION *item   = gmItemGetDefinition(itemId);
+    UNIT  *unit   = gmUnitGet(unitId);
+    Sint32 itemId = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
+    const ITEM_DEFINITION *item = gmItemGetDefinition(itemId);
 
     if (itemId == 0)
     {
@@ -386,8 +394,8 @@ Sint32 gmPartyInventoryRemove(Sint32 itemId)
     return 0;
 }
 
-// Discards one `itemId` from whoever carries it first, as gmInventoryDiscard does; always returns
-// 0.
+// Discards one `itemId` from whoever carries it first, as gmInventoryDiscard
+// does; always returns 0.
 Sint32 gmPartyInventoryDiscard(Sint32 itemId)
 {
     Sint32 unitId = gmPartyInventoryFindMember(itemId);
@@ -420,15 +428,18 @@ Sint32 gmInventoryRepair(Sint32 unitId, Sint32 slot)
     return 0;
 }
 
-// Unused: returns how the ability an item uses picks its targets. Only its unnamed slot in the
-// game module's stub table (src/game/stubs.s) reaches it, and nothing calls through that slot.
+// Unused: returns how the ability an item uses picks its targets. Only its
+// unnamed slot in the game module's stub table (src/game/stubs.s) reaches it,
+// and nothing calls through that slot.
 Uint8 gmItemGetTargetMode(Sint32 itemId)
 {
-    return gmAbilityGetDefinition(gmItemGetDefinition(itemId)->abilityId)->targetMode;
+    return gmAbilityGetDefinition(gmItemGetDefinition(itemId)->abilityId)
+        ->targetMode;
 }
 
-// Adds `delta` to the shops' stock of rare item `index`, kept between 0 and RARE_ITEM_STOCK_MAX,
-// and returns the new count (0 for an index from RARE_ITEM_STOCK_COUNT on).
+// Adds `delta` to the shops' stock of rare item `index`, kept between 0 and
+// RARE_ITEM_STOCK_MAX, and returns the new count (0 for an index from
+// RARE_ITEM_STOCK_COUNT on).
 Sint32 gmRareItemStockAdjust(Sint32 index, Sint32 delta)
 {
     Uint8 *stock = RareItemStock;
@@ -457,21 +468,22 @@ Sint32 gmRareItemStockAdjust(Sint32 index, Sint32 delta)
     return count;
 }
 
-// Adds delta to how many of an item the shops' Artifacts offer, and returns the new count; 0 for an
-// item they keep no stock of. A delta of 0 reads it. ItemRareItemStockIndex holds each item's stock
-// number plus one, 0 meaning none.
+// Adds delta to how many of an item the shops' Artifacts offer, and returns the
+// new count; 0 for an item they keep no stock of. A delta of 0 reads it.
+// ItemRareItemStockIndex holds each item's stock number plus one, 0 meaning
+// none.
 Sint32 gmItemAdjustRareItemStock(Sint32 itemId, Sint32 delta)
 {
-    Sint32 count       = 0;
-    Uint8  stockNumber = ItemRareItemStockIndex[itemId & INVENTORY_ITEM_ID_MASK];
+    Sint32 count      = 0;
+    Uint8 stockNumber = ItemRareItemStockIndex[itemId & INVENTORY_ITEM_ID_MASK];
 
     if (stockNumber != 0)
         count = gmRareItemStockAdjust(stockNumber - 1, delta);
     return count;
 }
 
-// Returns how many of an item the unit carries: the number of slots holding it, or for a stackable
-// item the quantity in its first stack.
+// Returns how many of an item the unit carries: the number of slots holding it,
+// or for a stackable item the quantity in its first stack.
 Sint32 gmInventoryCountItem(Sint32 unitId, Sint32 itemId)
 {
     UNIT  *unit  = gmUnitGet(unitId);

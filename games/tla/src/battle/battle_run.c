@@ -1,20 +1,22 @@
-// A battle from its setup to its end (btRun), the party's reserves stepping in for the fallen,
-// the Doom Dragon's change of form, and the lists of the units that fight. Part of battle.c.
+// A battle from its setup to its end (btRun), the party's reserves stepping in
+// for the fallen, the Doom Dragon's change of form, and the lists of the units
+// that fight. Part of battle.c.
 
-// The six enemy units, which gmUnitGet reads for unit ids 128 to 133 while the battle lasts (heap
-// slot HEAP_SLOT_ENEMY_UNITS).
+// The six enemy units, which gmUnitGet reads for unit ids 128 to 133 while the
+// battle lasts (heap slot HEAP_SLOT_ENEMY_UNITS).
 #define ENEMY_UNITS_SIZE           (ENEMY_BATTLE_SIZE * BATTLE_UNIT_SIZE)
 
-// The camera's zoom, in percent, from the battle's setup until the opening sets its own: the
-// curtain's a tick later, or the Doom Dragon's shattering opening's, so no tick shows it.
+// The camera's zoom, in percent, from the battle's setup until the opening sets
+// its own: the curtain's a tick later, or the Doom Dragon's shattering
+// opening's, so no tick shows it.
 #define BATTLE_ZOOM_BEFORE_OPENING 190
 
-// The camera's yaw as a battle starts, and as each turn's commands are chosen: about 56 degrees, a
-// little past YAW_PARTY_ACTION.
+// The camera's yaw as a battle starts, and as each turn's commands are chosen:
+// about 56 degrees, a little past YAW_PARTY_ACTION.
 #define YAW_TURN_START             (TRIG_TURN * 5 / 32)
 
-// With the front line down and someone living, sends the reserve members in to take the fallen
-// ones' places, as many as there are of both.
+// With the front line down and someone living, sends the reserve members in to
+// take the fallen ones' places, as many as there are of both.
 void btPartySwapInReserves(void)
 {
     Uint16        frontLine[6];
@@ -44,8 +46,10 @@ void btPartySwapInReserves(void)
 
         reserveSlot->anchorX         = fallenSlot->anchorX;
         reserveSlot->anchorZ         = fallenSlot->anchorZ;
-        fdActorSetPosAndResetMotionStub(
-            (void *)reserveObject, fallenObject->x, fallenObject->y, fallenObject->z);
+        fdActorSetPosAndResetMotionStub((void *)reserveObject,
+                                        fallenObject->x,
+                                        fallenObject->y,
+                                        fallenObject->z);
         MainRoutineStateWork.party[i] = reserveId;
         battle->partyUnits[i]         = reserveId;
     }
@@ -61,8 +65,9 @@ void btPartySwapInReserves(void)
 // Allocates the battle camera and sets its starting view.
 void btCameraCreate(void)
 {
-    BATTLE_CAMERA *camera = syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
-    Sint32        *focus  = camera->focus;
+    BATTLE_CAMERA *camera =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
+    Sint32 *focus = camera->focus;
 
     SET_VECTOR(focus, 0, toFIXED(64), 0);
     SET_VECTOR(camera->eye, 0, toFIXED(180), toFIXED(64));
@@ -71,14 +76,15 @@ void btCameraCreate(void)
     camera->distance = toFIXED(256);
 }
 
-// Name letters past every edition's last, which leave an enemy's name bare: 255, and
-// NAME_LETTER_ALPHABET, past Z, the last letter the Japanese edition gives.
+// Name letters past every edition's last, which leave an enemy's name bare:
+// 255, and NAME_LETTER_ALPHABET, past Z, the last letter the Japanese edition
+// gives.
 #define NAME_LETTER_NONE     255
 #define NAME_LETTER_PAST_ALL NAME_LETTER_ALPHABET
 
-// Replaces the first enemy with the Doom Dragon's next form: ENEMY_DOOM_DRAGON_E after
-// FORMATION_DOOM_DRAGON_A, else ENEMY_DOOM_DRAGON_H. The form change's battle effect calls it
-// through its stub call.
+// Replaces the first enemy with the Doom Dragon's next form:
+// ENEMY_DOOM_DRAGON_E after FORMATION_DOOM_DRAGON_A, else ENEMY_DOOM_DRAGON_H.
+// The form change's battle effect calls it through its stub call.
 void btChangeEnemyForm(Sint32 formationId)
 {
     BATTLE_STATE  *battle = RamHeapSlots->battleState;
@@ -104,8 +110,8 @@ void btChangeEnemyForm(Sint32 formationId)
     btObjectPut();
 }
 
-// Plays the Doom Dragon's form change effect on the first enemy, after the form of formationId
-// (FORMATION_DOOM_DRAGON_A to C) has fallen.
+// Plays the Doom Dragon's form change effect on the first enemy, after the form
+// of formationId (FORMATION_DOOM_DRAGON_A to C) has fallen.
 void btPlayFormChange(Sint32 formationId)
 {
     BATTLE_PRESENTATION_STATE request;
@@ -118,11 +124,13 @@ void btPlayFormChange(Sint32 formationId)
     request.side        = 0;
     request.kind        = 0;
     request.variant     = 0;
-    btEffectRunFormChangeStub((BATTLE_PRESENTATION_STATE *)&request, formationId);
+    btEffectRunFormChangeStub((BATTLE_PRESENTATION_STATE *)&request,
+                              formationId);
 }
 
-// Returns the first of the Djinn tutorial's messages: the second set's (MsgDjinnGiveTutorialB)
-// while FLAG_ALREADY_KNOWS_DJINN is set, as Up held when Echo's tutorial begins sets it.
+// Returns the first of the Djinn tutorial's messages: the second set's
+// (MsgDjinnGiveTutorialB) while FLAG_ALREADY_KNOWS_DJINN is set, as Up held
+// when Echo's tutorial begins sets it.
 Sint32 btTutorialGetDjinnGiveMessage(void)
 {
     if (syGameFlagGet(FLAG_ALREADY_KNOWS_DJINN))
@@ -130,9 +138,9 @@ Sint32 btTutorialGetDjinnGiveMessage(void)
     return (Sint32)MsgDjinnGiveTutorialA;
 }
 
-// Fights the battle against the enemy formation formationId, from the opening to the end. Returns
-// the number of enemies defeated when the party won or the link broke, BATTLE_OUTCOME_FLED or
-// BATTLE_OUTCOME_LOST.
+// Fights the battle against the enemy formation formationId, from the opening
+// to the end. Returns the number of enemies defeated when the party won or the
+// link broke, BATTLE_OUTCOME_FLED or BATTLE_OUTCOME_LOST.
 Sint32 btRun(Sint32 formationId)
 {
     BATTLE_CAMERA           *camera;
@@ -153,8 +161,8 @@ Sint32 btRun(Sint32 formationId)
     camera = syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
     battle = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE, sizeof(BATTLE_STATE));
     syHeapSlotAllocateEWRAM(HEAP_SLOT_ENEMY_UNITS, ENEMY_UNITS_SIZE);
-    background =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_BACKGROUND, sizeof(BATTLE_BACKGROUND_STATE));
+    background = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_BACKGROUND,
+                                         sizeof(BATTLE_BACKGROUND_STATE));
     syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_UNUSED, 640);
     result = 0;
     syWordsClearEntry(RamHeapSlots->enemyUnits, ENEMY_UNITS_SIZE);
@@ -166,8 +174,9 @@ Sint32 btRun(Sint32 formationId)
     background->unusedAfterKeepRange[1] = 0;
     REG_DISPCNT                         = DISPCNT_MODE_1;
     syGameFlagSet(FLAG_IN_BATTLE);
-    // XXX (no evidence): what flag 0x169 marks; it is set as every battle starts, as The Broken
-    // Seal's, and no code of either game reads it, so nothing the game does shows what it means.
+    // XXX (no evidence): what flag 0x169 marks; it is set as every battle
+    // starts, as The Broken Seal's, and no code of either game reads it, so
+    // nothing the game does shows what it means.
     syGameFlagSet(0x169);
     syInitMatrix();
 
@@ -175,7 +184,8 @@ Sint32 btRun(Sint32 formationId)
     syWordsFillEntry(battle, sizeof(BATTLE_STATE), 0);
     battle->arrowTiles = -1;
     battle->formation  = formationId;
-    syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_MESSAGE, sizeof(BATTLE_MESSAGE_STATE));
+    syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_MESSAGE,
+                            sizeof(BATTLE_MESSAGE_STATE));
     IWRAM_FILL_WORDS(RamHeapSlots->battleMsg, sizeof(BATTLE_MESSAGE_STATE), 0);
     battle->bg = fdBattleBackgroundGetSelectedStub();
     syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITES, 3584);
@@ -214,7 +224,8 @@ Sint32 btRun(Sint32 formationId)
         enemyUnitDest    = RamHeapSlots->enemyUnits;
         for (copyIndex = 0; copyIndex < ENEMY_UNITS_SIZE; copyIndex++)
             *enemyUnitDest++ = ActorSpriteSlots[copyIndex];
-        // The enemies are the opponent's party, as many as the link lobby stored.
+        // The enemies are the opponent's party, as many as the link lobby
+        // stored.
         enemyCount = syGameFlagGetByte(FLAG_LINK_PARTY_COUNT);
         btPartyAssignOpponentSlots();
         battle->layout = FORMATION_LAYOUT_SHUFFLED;
@@ -240,11 +251,13 @@ Sint32 btRun(Sint32 formationId)
     btUnitRefreshPlacement();
     btDjinnRecoveryReconcile();
     btSummonUpdateAvailability();
-    if ((Uint16)gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->summonMask != 0)
+    if ((Uint16)gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->summonMask
+        != 0)
         battle->partyStatus = PARTY_STATUS_SUMMONS;
     else
         battle->partyStatus = PARTY_STATUS_NO_SUMMONS;
-    if (formationId == FORMATION_KARST_AND_AGATIO_B || formationId == FORMATION_KARST_AND_AGATIO_C)
+    if (formationId == FORMATION_KARST_AND_AGATIO_B
+        || formationId == FORMATION_KARST_AND_AGATIO_C)
         btScriptedBattleRestoreUnits();
     mnPartyStatusCreateWindowStub(PARTY_STATUS_CLOSED);
     btCameraSetDefaultView();
@@ -265,8 +278,8 @@ Sint32 btRun(Sint32 formationId)
     }
     else if (MainRoutineStateWork.battleType == BATTLE_TYPE_NORMAL)
     {
-        // One ordinary battle in sixteen the party strikes first; of the rest, one in thirty-two
-        // the enemies do.
+        // One ordinary battle in sixteen the party strikes first; of the rest,
+        // one in thirty-two the enemies do.
         if ((gmBattleRandomStub() & 15) == 0)
             battle->firstStrike = FIRST_STRIKE_PARTY;
         else if ((gmBattleRandomStub() & 31) == 0)
@@ -287,12 +300,14 @@ Sint32 btRun(Sint32 formationId)
             btPartySwapInReserves();
         btTurnStartNoOperation();
         btSummonUpdateAvailability();
-        if ((Uint16)gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->summonMask != 0)
+        if ((Uint16)gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)
+                ->summonMask
+            != 0)
             battle->partyStatus = PARTY_STATUS_SUMMONS;
         else
             battle->partyStatus = PARTY_STATUS_NO_SUMMONS;
-        // The camera eases back to its starting yaw over 60 ticks, and the party status window is
-        // drawn with or without its Djinn column.
+        // The camera eases back to its starting yaw over 60 ticks, and the
+        // party status window is drawn with or without its Djinn column.
         background->targetYaw = YAW_TURN_START;
         background->ticks     = 60;
         mnPartyStatusDrawStub(battle->partyStatus);
@@ -303,7 +318,8 @@ Sint32 btRun(Sint32 formationId)
             actionCount = btGatherActions(battle->actions);
         else
             actionCount = btAutoBattleBuildActions(battle->actions);
-        battle->arrowTiles = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
+        battle->arrowTiles =
+            syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
         mnPartyStatusDrawStub(battle->partyStatus);
         if (actionCount < 0)
             goto aborted;
@@ -315,7 +331,9 @@ Sint32 btRun(Sint32 formationId)
             battle->ceaseFire     = 0;
             if (syGameFlagGet(FLAG_AUTO_BATTLE) == 0)
             {
-                if (btStagingDispatchAction(&battle->actions[i], i == 0 ? 10 : 0) == 1)
+                if (btStagingDispatchAction(&battle->actions[i],
+                                            i == 0 ? 10 : 0)
+                    == 1)
                     goto fled;
             }
             else
@@ -345,13 +363,15 @@ Sint32 btRun(Sint32 formationId)
                 }
                 goto won;
             }
-            if (battle->counterUnitId != -1 && btFindUnitPlace(battle->counterTargetId) != -1)
+            if (battle->counterUnitId != -1
+                && btFindUnitPlace(battle->counterTargetId) != -1)
             {
                 battle->actions[i].unitId  = battle->counterUnitId;
                 battle->actions[i].command = COMMAND_DJINN_COUNTER;
                 battle->actions[i].param   = 0;
-                battle->actions[i].target  = btFindUnitPlace(battle->counterTargetId);
-                battle->actions[i].range   = 1;
+                battle->actions[i].target =
+                    btFindUnitPlace(battle->counterTargetId);
+                battle->actions[i].range = 1;
                 i--;
             }
             if (btLinkBattleSyncTurn() < 0)
@@ -363,7 +383,8 @@ Sint32 btRun(Sint32 formationId)
                 battle->daedalusFromEnemies  = queue >> 1;
                 queue                       &= 1;
                 battle->daedalusStrikes--;
-                // The strike is the summoner's side's: unit 0's or the first enemy's.
+                // The strike is the summoner's side's: unit 0's or the first
+                // enemy's.
                 battle->actions[i].unitId  = queue << 7;
                 battle->actions[i].command = COMMAND_DAEDALUS;
                 battle->actions[i].param   = 0;
@@ -403,22 +424,24 @@ Sint32 btRun(Sint32 formationId)
         if (syGameFlagGet(FLAG_DJINN_LESSON) == 0)
             continue;
 
-        // "See! What did I tell you? When you unleashed me, I used my special attack ability!"
-        window =
-            mnMessageOpenWindowStub(btTutorialGetDjinnGiveMessage() + DJINN_TUTORIAL_LINE_UNLEASHED,
-                                    0,
-                                    4,
-                                    MESSAGE_WINDOW_ZOOM);
+        // "See! What did I tell you? When you unleashed me, I used my special
+        // attack ability!"
+        window = mnMessageOpenWindowStub(btTutorialGetDjinnGiveMessage()
+                                             + DJINN_TUTORIAL_LINE_UNLEASHED,
+                                         0,
+                                         4,
+                                         MESSAGE_WINDOW_ZOOM);
         while (mnMessageAllTypedStub() == 0)
             sySynch(1);
         mnWindowCloseStub(window, 1);
         sySynch(1);
-        // "After being unleashed, we Djinn will then stand by, ready to be summoned back again..."
-        window =
-            mnMessageOpenWindowStub(btTutorialGetDjinnGiveMessage() + DJINN_TUTORIAL_LINE_STANDBY,
-                                    10,
-                                    4,
-                                    MESSAGE_WINDOW_ZOOM);
+        // "After being unleashed, we Djinn will then stand by, ready to be
+        // summoned back again..."
+        window = mnMessageOpenWindowStub(btTutorialGetDjinnGiveMessage()
+                                             + DJINN_TUTORIAL_LINE_STANDBY,
+                                         10,
+                                         4,
+                                         MESSAGE_WINDOW_ZOOM);
         btMessageWaitForAdvanceAt(44, 24);
         mnWindowCloseStub(window, 1);
         sySynch(1);
@@ -429,7 +452,8 @@ won:
     if ((formationId != FORMATION_KARST_AND_AGATIO_A
          && formationId != FORMATION_KARST_AND_AGATIO_B))
     {
-        if (formationId != FORMATION_DOOM_DRAGON_C && syGameFlagGet(FLAG_DJINN_LESSON) == 0)
+        if (formationId != FORMATION_DOOM_DRAGON_C
+            && syGameFlagGet(FLAG_DJINN_LESSON) == 0)
         {
             if (battle->isLink != 0)
                 sySoundPlayStub(MUS_VICTORY);
@@ -438,13 +462,17 @@ won:
                 sySoundPlayStub(MUS_VICTORY);
                 if (battle->defeatState <= DEFEAT_SEVERAL)
                 {
-                    // The first defeated enemy's name for the message, with no letter.
-                    gmBattleUnitSetStub(FIRST_ENEMY_UNIT,
-                                        battle->enemyKinds[battle->firstDefeated],
-                                        NAME_LETTER_PAST_ALL);
+                    // The first defeated enemy's name for the message, with no
+                    // letter.
+                    gmBattleUnitSetStub(
+                        FIRST_ENEMY_UNIT,
+                        battle->enemyKinds[battle->firstDefeated],
+                        NAME_LETTER_PAST_ALL);
                     mnMessageArgumentClearAllStub();
-                    mnMessageArgumentPushStub(FIRST_ENEMY_UNIT, MESSAGE_ARGUMENT_ACTOR);
-                    mnBattleMessageShowAndWaitStub(battle->defeatState + (Sint32)MsgDowned);
+                    mnMessageArgumentPushStub(FIRST_ENEMY_UNIT,
+                                              MESSAGE_ARGUMENT_ACTOR);
+                    mnBattleMessageShowAndWaitStub(battle->defeatState
+                                                   + (Sint32)MsgDowned);
                     btMessageWaitForAdvance();
                 }
             }
@@ -469,10 +497,12 @@ aborted:
 
 party_lost:
     btClearSerialTransferPayload();
-    if ((formationId != FORMATION_KARST_AND_AGATIO_A && formationId != FORMATION_KARST_AND_AGATIO_B)
+    if ((formationId != FORMATION_KARST_AND_AGATIO_A
+         && formationId != FORMATION_KARST_AND_AGATIO_B)
         && formationId != FORMATION_KARST_AND_AGATIO_VS_ISAAC)
     {
-        // "X goes down in defeat..." for a lone party member, else "X's party has been defeated!".
+        // "X goes down in defeat..." for a lone party member, else "X's party
+        // has been defeated!".
         if (formationId != FORMATION_KARST_AND_AGATIO_C)
         {
             sySoundPlayStub(MUS_DEFEATED);
@@ -509,8 +539,8 @@ finished:
     return result;
 }
 
-// Lists the party members who fight, three in a link battle, into unitIds when it is not null, and
-// returns how many.
+// Lists the party members who fight, three in a link battle, into unitIds when
+// it is not null, and returns how many.
 Sint32 btPartyPrepareMembers(Uint16 *unitIds)
 {
     Sint32 limit;
@@ -539,8 +569,9 @@ Sint32 btPartyPrepareMembers(Uint16 *unitIds)
     return count;
 }
 
-// Lists the party's reserve members, those past the fourth (none in a link battle), into
-// unitIds when it is not null, puts each on the party's side and returns how many there are.
+// Lists the party's reserve members, those past the fourth (none in a link
+// battle), into unitIds when it is not null, puts each on the party's side and
+// returns how many there are.
 Sint32 btPartyPrepareReserveOwners(Uint16 *unitIds)
 {
     Sint32 count;
@@ -602,8 +633,8 @@ Sint32 btEnemyList(Sint16 *unitIds)
     return count;
 }
 
-// Lists the units still standing on the sides in sideMask, party first, into unitIds when it is not
-// null, and returns how many.
+// Lists the units still standing on the sides in sideMask, party first, into
+// unitIds when it is not null, and returns how many.
 Sint32 btUnitListLiving(Sint32 sideMask, Uint16 *unitIds)
 {
     Uint16  activeMembers[8];
@@ -679,9 +710,9 @@ Sint32 btUnitListLiving(Sint32 sideMask, Uint16 *unitIds)
     return livingCount;
 }
 
-// As btUnitListLiving, with the reserve members listed after the front line. A copy rather than a
-// flag to btUnitListLiving: its list of members has room for ten where that one's has eight, and
-// one function would not keep both.
+// As btUnitListLiving, with the reserve members listed after the front line. A
+// copy rather than a flag to btUnitListLiving: its list of members has room for
+// ten where that one's has eight, and one function would not keep both.
 Sint32 btUnitListLivingWithReserve(Sint32 sideMask, Uint16 *unitIds)
 {
     Uint16  members[10];
@@ -757,7 +788,8 @@ Sint32 btUnitListLivingWithReserve(Sint32 sideMask, Uint16 *unitIds)
     return livingCount;
 }
 
-// Lists the units in the battle on the sides in sideMask, standing or not, and returns how many.
+// Lists the units in the battle on the sides in sideMask, standing or not, and
+// returns how many.
 Sint32 btUnitListIds(Sint32 sideMask, Uint16 *unitIds)
 {
     BATTLE_STATE *battle;

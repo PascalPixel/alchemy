@@ -1,8 +1,9 @@
-// An actor's screen position, the encounter transition, and the context effects of leaving through
-// an exit and arriving. Part of script_commands.c.
+// An actor's screen position, the encounter transition, and the context effects
+// of leaving through an exit and arriving. Part of script_commands.c.
 
-// Writes the actor's position on screen, in pixels, to position[0] and position[1]; an actor with a
-// sprite is raised by its tick box. Returns -1 when the actor does not exist.
+// Writes the actor's position on screen, in pixels, to position[0] and
+// position[1]; an actor with a sprite is raised by its tick box. Returns -1
+// when the actor does not exist.
 Sint32 fdActorGetScreenPos(Sint32 actorId, Sint32 *pos)
 {
     ACTOR *actor = fdActorLookup(actorId);
@@ -26,14 +27,16 @@ Sint32 fdActorGetScreenPos(Sint32 actorId, Sint32 *pos)
     return 0;
 }
 
-// The encounter's screen closes over ENCOUNTER_CLOSE_TICKS, and its white flash then fades to black
-// over ENCOUNTER_FADE_TICKS, ENCOUNTER_FADE_STEP levels a tick from just below RGB_LEVEL_MAX.
+// The encounter's screen closes over ENCOUNTER_CLOSE_TICKS, and its white flash
+// then fades to black over ENCOUNTER_FADE_TICKS, ENCOUNTER_FADE_STEP levels a
+// tick from just below RGB_LEVEL_MAX.
 #define ENCOUNTER_CLOSE_TICKS 16
 #define ENCOUNTER_FADE_TICKS  16
 #define ENCOUNTER_FADE_STEP   2
 
-// Starts the transition into a random battle: plays the scene's battle music and the encounter
-// sounds, closes the screen and flashes the backdrop white, fading it to black.
+// Starts the transition into a random battle: plays the scene's battle music
+// and the encounter sounds, closes the screen and flashes the backdrop white,
+// fading it to black.
 void fdStartEncounterTransition(Sint32 unused)
 {
     FIELD_STATE *state;
@@ -46,19 +49,23 @@ void fdStartEncounterTransition(Sint32 unused)
     sySoundPlayStub(SE_BEAST_CRY);
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        // On the World Map the flash colours the window palette's black instead, and the screen
-        // closes to the centre line in flickers; a field scene closes with
-        // WINDOW_TRANSITION_LEADER_INVERSE.
-        IO_WRITE16(RGB_WHITE, (Uint16 *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_COLOR_BLACK));
-        fdScreenTransitionFinish(SCENE_TRANSITION(TRANSITION_CENTRE_LINE, CENTRE_LINE_FLICKERING),
-                                 ENCOUNTER_CLOSE_TICKS);
+        // On the World Map the flash colours the window palette's black
+        // instead, and the screen closes to the centre line in flickers; a
+        // field scene closes with WINDOW_TRANSITION_LEADER_INVERSE.
+        IO_WRITE16(
+            RGB_WHITE,
+            (Uint16 *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_COLOR_BLACK));
+        fdScreenTransitionFinish(
+            SCENE_TRANSITION(TRANSITION_CENTRE_LINE, CENTRE_LINE_FLICKERING),
+            ENCOUNTER_CLOSE_TICKS);
         state->transitionActive = 0;
         sySynch(ENCOUNTER_CLOSE_TICKS);
         for (i = 0; i < ENCOUNTER_FADE_TICKS; i++)
         {
             level = RGB_LEVEL_MAX - 1 - i * ENCOUNTER_FADE_STEP;
-            IO_WRITE16(RGB(level, level, level),
-                       (Uint16 *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_COLOR_BLACK));
+            IO_WRITE16(
+                RGB(level, level, level),
+                (Uint16 *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_COLOR_BLACK));
             sySynch(1);
         }
     }
@@ -66,7 +73,8 @@ void fdStartEncounterTransition(Sint32 unused)
     {
         IO_WRITE16(RGB_WHITE, &PLTT_BACKDROP);
         fdScreenTransitionFinish(
-            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER_INVERSE),
+            SCENE_TRANSITION(TRANSITION_WINDOW,
+                             WINDOW_TRANSITION_LEADER_INVERSE),
             ENCOUNTER_CLOSE_TICKS);
         state->transitionActive = 0;
         sySynch(ENCOUNTER_CLOSE_TICKS);
@@ -81,10 +89,10 @@ void fdStartEncounterTransition(Sint32 unused)
 
 void *fdSpriteAddAnimationStub(void *, Sint32);
 
-// fdExitPrepareAnimation for any actor: centres the actor on its metatile at the metatile's south
-// edge, stops it, hides its shadow and plays ANIM_LEADER_LEAVE (side 1) or
-// ANIM_LEADER_LEAVE_ALTERNATE over 18 ticks, its sprite gaining the doorway (SPRITE_DOORWAY) as a
-// second part.
+// fdExitPrepareAnimation for any actor: centres the actor on its metatile at
+// the metatile's south edge, stops it, hides its shadow and plays
+// ANIM_LEADER_LEAVE (side 1) or ANIM_LEADER_LEAVE_ALTERNATE over 18 ticks, its
+// sprite gaining the doorway (SPRITE_DOORWAY) as a second part.
 void  fdExitPrepareActorAnimation(Sint32 actorId, Sint32 side)
 {
     ACTOR         *actor;
@@ -96,27 +104,27 @@ void  fdExitPrepareActorAnimation(Sint32 actorId, Sint32 side)
     sprite    = actor->sprite;
     animation = (side != 1);
     animation = ANIM_LEADER_LEAVE - animation;
-    doorway   = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, SPRITE_DOORWAY);
+    doorway = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, SPRITE_DOORWAY);
     {
         Uint32 cleared     = 0;
         Uint8  hidden      = SPRITE_COLOR_HIDDEN;
 
         sprite->flags      = cleared;
         doorway->colorMode = hidden;
-        actor->x.fixed     = (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-        actor->z.fixed     = (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(16);
-        actor->velocityX   = cleared;
-        actor->velocityZ   = cleared;
-        actor->targetX     = ACTOR_NO_TARGET;
-        actor->targetZ     = ACTOR_NO_TARGET;
+        actor->x.fixed   = (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+        actor->z.fixed   = (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(16);
+        actor->velocityX = cleared;
+        actor->velocityZ = cleared;
+        actor->targetX   = ACTOR_NO_TARGET;
+        actor->targetZ   = ACTOR_NO_TARGET;
         fdActorSelectAnimationStub(actor, animation);
         sySynch(18);
     }
 }
 
-// Starts the leader's animation for leaving through an exit: centres it on its metatile, at the
-// metatile's south edge, stops it and plays animation over 18 ticks, its sprite gaining the doorway
-// (SPRITE_DOORWAY) as a second part.
+// Starts the leader's animation for leaving through an exit: centres it on its
+// metatile, at the metatile's south edge, stops it and plays animation over 18
+// ticks, its sprite gaining the doorway (SPRITE_DOORWAY) as a second part.
 void fdExitPrepareAnimation(Sint32 animation)
 {
     ACTOR         *actor;
@@ -133,20 +141,21 @@ void fdExitPrepareAnimation(Sint32 animation)
         // No shadow as the leader leaves.
         sprite->flags      = cleared;
         doorway->colorMode = hidden;
-        // Keep the metatile and put the leader at its middle in x and its south edge in z.
-        actor->x.fixed     = (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-        actor->z.fixed     = (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(16);
-        actor->velocityX   = cleared;
-        actor->velocityZ   = cleared;
-        actor->targetX     = ACTOR_NO_TARGET;
-        actor->targetZ     = ACTOR_NO_TARGET;
+        // Keep the metatile and put the leader at its middle in x and its south
+        // edge in z.
+        actor->x.fixed   = (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+        actor->z.fixed   = (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(16);
+        actor->velocityX = cleared;
+        actor->velocityZ = cleared;
+        actor->targetX   = ACTOR_NO_TARGET;
+        actor->targetZ   = ACTOR_NO_TARGET;
         fdActorSelectAnimationStub(actor, animation);
         sySynch(18);
     }
 }
 
-// Leaves through a stairs-up exit (ANIM_LEADER_LEAVE); FLAG_ARRIVAL_STAIRS_UP makes the next scene
-// play the matching arrival (fdEntrancePlayArrival).
+// Leaves through a stairs-up exit (ANIM_LEADER_LEAVE); FLAG_ARRIVAL_STAIRS_UP
+// makes the next scene play the matching arrival (fdEntrancePlayArrival).
 void fdExitStartStairsUp(void)
 {
     fdExitPrepareAnimation(ANIM_LEADER_LEAVE);
@@ -161,21 +170,23 @@ void fdExitStartStairsDown(void)
     syGameFlagSet(FLAG_ARRIVAL_STAIRS_DOWN);
 }
 
-// Plays the leader's arrival animation through an exit: centred on its metatile at the metatile's
-// north edge, the leader plays animation for 30 ticks, loses the doorway (SPRITE_DOORWAY) and walks
-// 8 pixels south.
+// Plays the leader's arrival animation through an exit: centred on its metatile
+// at the metatile's north edge, the leader plays animation for 30 ticks, loses
+// the doorway (SPRITE_DOORWAY) and walks 8 pixels south.
 void fdEntranceEndArrivalAnimation(Sint32 animation)
 {
-    ACTOR         *leader   = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    SPR           *sprite   = leader->sprite;
-    SPR_ANIMATION *doorway  = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, SPRITE_DOORWAY);
-    sprite->flags           = 0;
-    doorway->colorMode      = SPRITE_COLOR_HIDDEN;
-    leader->x.fixed         = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-    leader->z.fixed        &= FIELD_METATILE_MASK;
+    ACTOR         *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
+    SPR           *sprite = leader->sprite;
+    SPR_ANIMATION *doorway =
+        (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, SPRITE_DOORWAY);
+    sprite->flags       = 0;
+    doorway->colorMode  = SPRITE_COLOR_HIDDEN;
+    leader->x.fixed     = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+    leader->z.fixed    &= FIELD_METATILE_MASK;
     fdActorSelectAnimationStub(leader, animation);
     sySynch(30);
-    // Back to one sprite part, with its shadow, walking 8 pixels south at 1 pixel a tick.
+    // Back to one sprite part, with its shadow, walking 8 pixels south at 1
+    // pixel a tick.
     sprite->count = 1;
     fdSpriteAnimationClearStub(sprite->entries[1]);
     sprite->entries[1]   = NULL;
@@ -187,9 +198,10 @@ void fdEntranceEndArrivalAnimation(Sint32 animation)
     fdActorWaitForMoveStub(leader);
 }
 
-// Plays the leader's arrival for the way the last scene was left: through a stairs-up exit
-// (FLAG_ARRIVAL_STAIRS_UP) or a stairs-down one (FLAG_ARRIVAL_STAIRS_DOWN), or falling in from 160
-// pixels above (FLAG_ARRIVE_FALLING). Returns the ENTRANCE_ARRIVAL it played.
+// Plays the leader's arrival for the way the last scene was left: through a
+// stairs-up exit (FLAG_ARRIVAL_STAIRS_UP) or a stairs-down one
+// (FLAG_ARRIVAL_STAIRS_DOWN), or falling in from 160 pixels above
+// (FLAG_ARRIVE_FALLING). Returns the ENTRANCE_ARRIVAL it played.
 Sint32 fdEntrancePlayArrival(void)
 {
     Sint32 result = ARRIVAL_NONE;
@@ -239,14 +251,16 @@ Sint32 fdEntrancePlayArrival(void)
     return result;
 }
 
-// An EXIT_STYLE_HIDDEN_LAYER exit: gives the leader's sprite a second part, SPRITE_HIDDEN_LAYER, a
-// band over the top 8 rows of its 32 by 32 picture, drawn in SPRITE_COLOR_HIDDEN.
+// An EXIT_STYLE_HIDDEN_LAYER exit: gives the leader's sprite a second part,
+// SPRITE_HIDDEN_LAYER, a band over the top 8 rows of its 32 by 32 picture,
+// drawn in SPRITE_COLOR_HIDDEN.
 void fdExitAddHiddenLeaderLayer(void)
 {
     ACTOR         *actor = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    SPR_ANIMATION *layer = fdSpriteAddAnimationStub(actor->sprite, SPRITE_HIDDEN_LAYER);
+    SPR_ANIMATION *layer =
+        fdSpriteAddAnimationStub(actor->sprite, SPRITE_HIDDEN_LAYER);
 
-    layer->colorMode     = SPRITE_COLOR_HIDDEN;
+    layer->colorMode = SPRITE_COLOR_HIDDEN;
 }
 
 #undef ENCOUNTER_CLOSE_TICKS

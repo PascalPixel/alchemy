@@ -1,7 +1,7 @@
 // sequence.h
 //
-// Named sound commands and their encoding state. MIDI timing produces events; the sequence writer
-// validates and encodes them into an Assembly.
+// Named sound commands and their encoding state. MIDI timing produces events;
+// the sequence writer validates and encodes them into an Assembly.
 #ifndef AGS_SEQUENCE_H
 #define AGS_SEQUENCE_H
 #include "midi.h"
@@ -29,8 +29,10 @@ SequenceEvent         sequenceEvent(const char *kind);
 SequenceEvent         sequenceControl(const char *kind, int64_t value);
 SequenceEvent         parseSequenceEvent(const char *text);
 void                  addArgument(SequenceEvent *sequenceEvent, int64_t value);
-int64_t               eventArgument(const SequenceEvent *sequenceEvent, size_t index);
-unsigned boundedArgument(const SequenceEvent *sequenceEvent, size_t index, unsigned maximum);
+int64_t  eventArgument(const SequenceEvent *sequenceEvent, size_t index);
+unsigned boundedArgument(const SequenceEvent *sequenceEvent,
+                         size_t               index,
+                         unsigned             maximum);
 void     freeSequenceEvent(SequenceEvent *sequenceEvent);
 void     emitSequenceEvent(Assembly            *assembly,
                            const SequenceEvent *sequenceEvent,

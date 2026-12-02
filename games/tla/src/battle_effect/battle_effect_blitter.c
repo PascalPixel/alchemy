@@ -1,78 +1,84 @@
-// The canvas blitter builder: loading and building ARM blitters from blitter_template.s and
-// blitter_fragments.c. Part of battle_effect.c.
+// The canvas blitter builder: loading and building ARM blitters from
+// blitter_template.s and blitter_fragments.c. Part of battle_effect.c.
 
-// btEffectBuildBlitter(slot, 7, 7, flags, mode) for a 128 by 128 canvas, with the flags and the
-// mode packed into one word: mode << 4 | flags.
+// btEffectBuildBlitter(slot, 7, 7, flags, mode) for a 128 by 128 canvas, with
+// the flags and the mode packed into one word: mode << 4 | flags.
 Sint32 btEffectLoadBlitter(Sint32 slot, Sint32 modeAndFlags)
 {
-    return btEffectBuildBlitter(slot, 7, 7, modeAndFlags & 0xf, (Uint32)modeAndFlags >> 4);
+    return btEffectBuildBlitter(
+        slot, 7, 7, modeAndFlags & 0xf, (Uint32)modeAndFlags >> 4);
 }
 
-// btEffectBuildBlitter walks The Lost Age's blitter template once and writes the blitter's ARM code
-// into a heap slot: a list of steps with short copies as block moves and longer ones by DMA, its
-// runs those of BLITTER_ADDITIVE, BLITTER_MAX, BLITTER_TRANSPARENT or a plain copy, and the second
-// run copied from the first by its measured length.
+// btEffectBuildBlitter walks The Lost Age's blitter template once and writes
+// the blitter's ARM code into a heap slot: a list of steps with short copies as
+// block moves and longer ones by DMA, its runs those of BLITTER_ADDITIVE,
+// BLITTER_MAX, BLITTER_TRANSPARENT or a plain copy, and the second run copied
+// from the first by its measured length.
 
 // The most bytes a built blitter takes.
-#define BLITTER_BYTES              436
-// The run fragments' lengths in words: eight pixels copied, eight copied where not 0, and four kept
-// where brighter or added, each laid twice.
-#define COPY8_WORDS                16
-#define TRANSPARENT8_WORDS         25
-#define MAX4_WORDS                 16
-#define COLOR_WORDS                14
+#define BLITTER_BYTES      436
+// The run fragments' lengths in words: eight pixels copied, eight copied where
+// not 0, and four kept where brighter or added, each laid twice.
+#define COPY8_WORDS        16
+#define TRANSPARENT8_WORDS 25
+#define MAX4_WORDS         16
+#define COLOR_WORDS        14
 
 // An ARM branch's 24-bit word offset from `site` to `target`.
-#define BRANCH_FIELD(site, target) ((((Uint32)(target) - (Uint32)(site) - 8) >> 2) & 0xffffff)
+#define BRANCH_FIELD(site, target)                                             \
+    ((((Uint32)(target) - (Uint32)(site) - 8) >> 2) & 0xffffff)
 
-// Writing a blitter at dest: a word; words copied from a fragment, by CPU or DMA, once or twice; a
-// branch to target; or the branch at site aimed here.
-#define PUT(word)                                                                                  \
-    do                                                                                             \
-    {                                                                                              \
-        *dest++ = (word);                                                                          \
+// Writing a blitter at dest: a word; words copied from a fragment, by CPU or
+// DMA, once or twice; a branch to target; or the branch at site aimed here.
+#define PUT(word)                                                              \
+    do                                                                         \
+    {                                                                          \
+        *dest++ = (word);                                                      \
     } while (0)
-#define COPY_FROM(from, n)                                                                         \
-    syCopyWords(dest, from, n);                                                                    \
+#define COPY_FROM(from, n)                                                     \
+    syCopyWords(dest, from, n);                                                \
     dest += (n)
-#define COPY(n)                                                                                    \
-    do                                                                                             \
-    {                                                                                              \
-        COPY_FROM(src, n);                                                                         \
-        src += (n);                                                                                \
+#define COPY(n)                                                                \
+    do                                                                         \
+    {                                                                          \
+        COPY_FROM(src, n);                                                     \
+        src += (n);                                                            \
     } while (0)
-#define COPY_LONG(n)                                                                               \
-    do                                                                                             \
-    {                                                                                              \
-        syDMAXCopy(src, dest, control | (n), REG_DMA3);                                            \
-        dest += (n);                                                                               \
-        src  += (n);                                                                               \
+#define COPY_LONG(n)                                                           \
+    do                                                                         \
+    {                                                                          \
+        syDMAXCopy(src, dest, control | (n), REG_DMA3);                        \
+        dest += (n);                                                           \
+        src  += (n);                                                           \
     } while (0)
-#define COPY_DMA(from, n)                                                                          \
-    syDMAXCopy(from, dest, DMA_COPY_WORDS(n), REG_DMA3);                                           \
+#define COPY_DMA(from, n)                                                      \
+    syDMAXCopy(from, dest, DMA_COPY_WORDS(n), REG_DMA3);                       \
     dest += (n)
-#define COPY_TWICE(from, n)                                                                        \
-    {                                                                                              \
-        const Uint32 *part    = (from);                                                            \
-        Uint32        control = DMA_COPY_WORDS(n);                                                 \
-        syDMAXCopy(part, dest, control, REG_DMA3);                                                 \
-        dest += (n);                                                                               \
-        syDMAXCopy(part, dest, control, REG_DMA3);                                                 \
-        dest += (n);                                                                               \
+#define COPY_TWICE(from, n)                                                    \
+    {                                                                          \
+        const Uint32 *part    = (from);                                        \
+        Uint32        control = DMA_COPY_WORDS(n);                             \
+        syDMAXCopy(part, dest, control, REG_DMA3);                             \
+        dest += (n);                                                           \
+        syDMAXCopy(part, dest, control, REG_DMA3);                             \
+        dest += (n);                                                           \
     }
-#define PUT_BRANCH(target)                                                                         \
-    *dest = *src++ + BRANCH_FIELD(dest, target);                                                   \
+#define PUT_BRANCH(target)                                                     \
+    *dest = *src++ + BRANCH_FIELD(dest, target);                               \
     dest++
-#define PATCH(site)                                                                                \
-    do                                                                                             \
-    {                                                                                              \
-        *(site) |= BRANCH_FIELD(site, dest);                                                       \
+#define PATCH(site)                                                            \
+    do                                                                         \
+    {                                                                          \
+        *(site) |= BRANCH_FIELD(site, dest);                                   \
     } while (0)
 
-// Writes a drawing function for the canvas into heap slot `slot`, built from the template
-// BlitterTemplate for one clip, mirroring and blend mode.
-Sint32
-btEffectBuildBlitter(Sint32 slot, Sint32 widthShift, Sint32 heightShift, Sint32 flags, Uint32 mode)
+// Writes a drawing function for the canvas into heap slot `slot`, built from
+// the template BlitterTemplate for one clip, mirroring and blend mode.
+Sint32 btEffectBuildBlitter(Sint32 slot,
+                            Sint32 widthShift,
+                            Sint32 heightShift,
+                            Sint32 flags,
+                            Uint32 mode)
 {
     const Uint32 *src;
     Uint32       *dest;
@@ -142,8 +148,8 @@ btEffectBuildBlitter(Sint32 slot, Sint32 widthShift, Sint32 heightShift, Sint32 
     }
     src += 8;
 
-    // Block 3, the columns: the empty-rows skip, the width mask or the twelve clip words, the
-    // empty-columns skip, then the rest of the set-up.
+    // Block 3, the columns: the empty-rows skip, the width mask or the twelve
+    // clip words, the empty-columns skip, then the rest of the set-up.
     PUT(*src++);
     noRows = dest;
     PUT(*src++);
@@ -198,8 +204,8 @@ btEffectBuildBlitter(Sint32 slot, Sint32 widthShift, Sint32 heightShift, Sint32 
 
     COPY_LONG(5);
 
-    // Block 4, the row loop: its head, the leading partial run, the full-cell loop, the trailing
-    // partial run and the step back to the head.
+    // Block 4, the row loop: its head, the leading partial run, the full-cell
+    // loop, the trailing partial run and the step back to the head.
     row = dest;
     PUT(src[0]);
     PUT(src[1] + (1 << (heightShift - 3)) - 1);

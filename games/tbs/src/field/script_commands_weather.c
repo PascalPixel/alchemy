@@ -1,10 +1,10 @@
-// The weather on the field: the rain splashing round the leader and the lightning of the storm over
-// Vale. Part of script_commands.c.
+// The weather on the field: the rain splashing round the leader and the
+// lightning of the storm over Vale. Part of script_commands.c.
 
 #include "script_commands_internal.h"
 
-// Event of the rain: each drop splashes on the ground and starts again at a new spot within 128
-// pixels of the leader.
+// Event of the rain: each drop splashes on the ground and starts again at a new
+// spot within 128 pixels of the leader.
 void fdWeatherUpdateRain(void)
 {
     MAP_GRID_SCROLL_STATE *grid     = MapGridState[0];
@@ -27,8 +27,9 @@ void fdWeatherUpdateRain(void)
             particle->timer++;
         frame = &WeatherRainSplashFrames[5 * particle->timer];
         x     = (particle->posX - cameraX) / toFIXED(1) + *frame++;
-        y     = (particle->posZ - particle->posY - cameraZ) / toFIXED(1) + *frame++;
-        if ((x >= -16 && x <= DISPLAY_WIDTH - 1) && y >= -32 && y <= DISPLAY_HEIGHT - 1)
+        y = (particle->posZ - particle->posY - cameraZ) / toFIXED(1) + *frame++;
+        if ((x >= -16 && x <= DISPLAY_WIDTH - 1) && y >= -32
+            && y <= DISPLAY_HEIGHT - 1)
         {
             particle->priority = 1;
             particle->x        = x;
@@ -48,14 +49,15 @@ void fdWeatherUpdateRain(void)
             y              = leader[2] + (syRandom() << 8) - toFIXED(128);
             particle->posX = x;
             particle->posZ = y;
-            particle->posY =
-                toFIXED(fdMapGridGetTerrainHeightStub(0, FIXEDtoINT(x), FIXEDtoINT(y)));
+            particle->posY = toFIXED(
+                fdMapGridGetTerrainHeightStub(0, FIXEDtoINT(x), FIXEDtoINT(y)));
             particle->timer = RAIN_SPLASH_FRAMES;
         }
     }
 }
 
-// Event for the storm: lightning flashes the BG colours three times, 5 ticks apart.
+// Event for the storm: lightning flashes the BG colours three times, 5 ticks
+// apart.
 void fdWeatherUpdateLightning(void)
 {
     FIELD_BLEND_STATE *state  = FieldBlendStateWork[0];
@@ -71,7 +73,8 @@ void fdWeatherUpdateLightning(void)
             // The burst ends: arm the next.
             if (state->enabled != 0)
             {
-                state->timer = syRandom16Below(400) - syRandom16Below(100) + 150;
+                state->timer =
+                    syRandom16Below(400) - syRandom16Below(100) + 150;
                 if (state->loud != 0)
                     sySoundPlayStub(SE_THUNDER_LOUD);
                 else
@@ -80,10 +83,13 @@ void fdWeatherUpdateLightning(void)
             // fall through
         case 5:
         case 10:
-            // A tick after each flash: fade back to the dark colours over 12 ticks.
+            // A tick after each flash: fade back to the dark colours over 12
+            // ticks.
             fdPaletteFadeSetTarget((Sint32)state, 1);
-            syDMAXCopy(
-                state->delta, target->delta, DMA_COPY_WORDS(sizeof target->delta / 4), REG_DMA3);
+            syDMAXCopy(state->delta,
+                       target->delta,
+                       DMA_COPY_WORDS(sizeof target->delta / 4),
+                       REG_DMA3);
             target->duration = 12;
             target->step     = 0;
             break;

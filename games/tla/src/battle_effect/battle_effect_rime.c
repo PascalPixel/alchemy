@@ -1,5 +1,6 @@
-// Rime and Haze, whose Djinni rises while its sign turns over the target, then the entry points of
-// the abilities btEffectRunGaspFamily plays. Part of battle_effect.c.
+// Rime and Haze, whose Djinni rises while its sign turns over the target, then
+// the entry points of the abilities btEffectRunGaspFamily plays. Part of
+// battle_effect.c.
 
 // The Djinni's picture, after the sign's pictures in the state's sprite sheet.
 #define DJINNI_SIGN_DJINNI_PICTURE 26048
@@ -7,19 +8,22 @@
 #define DJINNI_SIGN_DJINNI_SWAY    32
 #define DJINNI_SIGN_TICKS          48
 
-// Rime's seal: the 64x64 texture after RuneSheet's half, which the rune's half and its mirror fill
-// (RUNE_TEXTURE_RUNE); the stretch of the sprite sheet cleared for it is four times the texture.
+// Rime's seal: the 64x64 texture after RuneSheet's half, which the rune's half
+// and its mirror fill (RUNE_TEXTURE_RUNE); the stretch of the sprite sheet
+// cleared for it is four times the texture.
 #define RIME_SEAL_TEXTURE          PICTURE_BYTES(RUNE_HALF)
 #define RIME_SEAL_CLEARED_BYTES    16384
 
-// Haze's stars: thirty-two placed, of which the first sixteen bloom, each over sixteen ticks.
+// Haze's stars: thirty-two placed, of which the first sixteen bloom, each over
+// sixteen ticks.
 #define HAZE_PLACED_STARS          32
 #define HAZE_STARS                 16
 #define HAZE_STAR_TICKS            16
 
-// Rime and Haze: the Djinni rises swaying out of sight over the targets while its sign turns in the
-// air: for Rime a seal that spins in two mirrored copies and shrinks onto the target, for Haze
-// sixteen stars that bloom and fade one after another.
+// Rime and Haze: the Djinni rises swaying out of sight over the targets while
+// its sign turns in the air: for Rime a seal that spins in two mirrored copies
+// and shrinks onto the target, for Haze sixteen stars that bloom and fade one
+// after another.
 void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     Sint32               center[3];
@@ -43,25 +47,31 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
         Sint32 row;
         Sint32 column;
 
-        btEffectRunDjinniEntrance(
-            args,
-            DJINNI_ENTRANCE(ELEMENT_MERCURY, args->side ^ 1, DJINNI_ANCHOR_OVER_TARGET),
-            center,
-            base);
-        btResourceLoadAndDecompress(
-            RESOURCE_MERCURY_DJINN_SHEET, state->sheet + DJINNI_SIGN_DJINNI_PICTURE, 1, 1);
+        btEffectRunDjinniEntrance(args,
+                                  DJINNI_ENTRANCE(ELEMENT_MERCURY,
+                                                  args->side ^ 1,
+                                                  DJINNI_ANCHOR_OVER_TARGET),
+                                  center,
+                                  base);
+        btResourceLoadAndDecompress(RESOURCE_MERCURY_DJINN_SHEET,
+                                    state->sheet + DJINNI_SIGN_DJINNI_PICTURE,
+                                    1,
+                                    1);
         btResourceLoadAndDecompress(RESOURCE_RUNE_SHEET, state->sheet, 1, 0);
 
         // The rune's half and its mirror make the seal.
-        syWordsClearEntry(state->sheet + RIME_SEAL_TEXTURE, RIME_SEAL_CLEARED_BYTES);
+        syWordsClearEntry(state->sheet + RIME_SEAL_TEXTURE,
+                          RIME_SEAL_CLEARED_BYTES);
         for (row = 0; row != RUNE_HALF_HEIGHT; row++)
         {
             for (column = 0; column != RUNE_HALF_WIDTH; column++)
             {
-                state->sheet[RIME_SEAL_TEXTURE + RUNE_TEXTURE_RUNE + row * RUNE_TEXTURE_SIZE
-                             + column] = state->sheet[row * RUNE_HALF_WIDTH + column];
-                state->sheet[RIME_SEAL_TEXTURE + RUNE_TEXTURE_RUNE + row * RUNE_TEXTURE_SIZE
-                             + 2 * RUNE_HALF_WIDTH - 1 - column] =
+                state->sheet[RIME_SEAL_TEXTURE + RUNE_TEXTURE_RUNE
+                             + row * RUNE_TEXTURE_SIZE + column] =
+                    state->sheet[row * RUNE_HALF_WIDTH + column];
+                state->sheet[RIME_SEAL_TEXTURE + RUNE_TEXTURE_RUNE
+                             + row * RUNE_TEXTURE_SIZE + 2 * RUNE_HALF_WIDTH - 1
+                             - column] =
                     state->sheet[row * RUNE_HALF_WIDTH + column];
             }
         }
@@ -71,30 +81,37 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         Sint32 haze[3];
 
-        btEffectRunDjinniEntrance(
-            args,
-            DJINNI_ENTRANCE(ELEMENT_JUPITER, args->side ^ 1, DJINNI_ANCHOR_OVER_TARGET),
-            center,
-            haze);
+        btEffectRunDjinniEntrance(args,
+                                  DJINNI_ENTRANCE(ELEMENT_JUPITER,
+                                                  args->side ^ 1,
+                                                  DJINNI_ANCHOR_OVER_TARGET),
+                                  center,
+                                  haze);
+        btResourceLoadAndDecompress(RESOURCE_JUPITER_DJINN_SHEET,
+                                    state->sheet + DJINNI_SIGN_DJINNI_PICTURE,
+                                    1,
+                                    1);
         btResourceLoadAndDecompress(
-            RESOURCE_JUPITER_DJINN_SHEET, state->sheet + DJINNI_SIGN_DJINNI_PICTURE, 1, 1);
-        btResourceLoadAndDecompress(RESOURCE_STAR_CROSS_SHEET, state->sheet, 1, 0);
-        EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+            RESOURCE_STAR_CROSS_SHEET, state->sheet, 1, 0);
+        EFFECT_SET_TRANSFER(
+            state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     }
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     REG_BG2PA = Q_8_8(1);
     REG_BG2X  = (CANVAS_SIZE / 2 - center[0]) << 8;
     if (args->side == EFFECT_SIDE_ENEMIES)
-        EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_ADDITIVE);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            BLITTER_ADDITIVE);
     else
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     blit[0] = RamHeapSlots->ramCode;
 
     for (frame = 0; frame != DJINNI_SIGN_TICKS; frame++)
     {
-        // Tick 0: Haze's stars take random places about the centre, one more blooming every two
-        // ticks.
+        // Tick 0: Haze's stars take random places about the centre, one more
+        // blooming every two ticks.
         if (frame == 0)
         {
             for (i = 0; i != HAZE_PLACED_STARS; i++)
@@ -121,7 +138,8 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (frame > 7)
                 btEffectStepPaletteToResource(RESOURCE_STAR_CROSS_SHEET);
             if (frame == 32)
-                btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 24);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 24);
         }
 
         // The Djinni rises a pixel a tick, swaying, until it leaves the top.
@@ -133,7 +151,8 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 height = DJINNI_HEIGHT;
             blit[0](canvas,
                     state->sheet + DJINNI_SIGN_DJINNI_PICTURE,
-                    FIXEDtoINT(sySin(frame * (TRIG_TURN / 64)) * DJINNI_SIGN_DJINNI_SWAY)
+                    FIXEDtoINT(sySin(frame * (TRIG_TURN / 64))
+                               * DJINNI_SIGN_DJINNI_SWAY)
                         + CANVAS_SIZE / 2 - DJINNI_WIDTH / 2,
                     center[1] - DJINNI_HEIGHT / 2,
                     DJINNI_WIDTH,
@@ -153,14 +172,15 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
         model->vertices        = vertices;
         if (mode == DJINNI_SIGN_RIME)
         {
-            // Rime's seal fades in over the first eight ticks and turns in two mirrored copies that
-            // come together at tick 32, shrinking from twice its size.
+            // Rime's seal fades in over the first eight ticks and turns in two
+            // mirrored copies that come together at tick 32, shrinking from
+            // twice its size.
             Sint32 brightness = frame * 8 - 64;
 
             if (brightness > 0)
                 brightness = 0;
-            // DEAD: the effect ends after tick 47, so this fade-out never runs; the ROM keeps its
-            // test and store.
+            // DEAD: the effect ends after tick 47, so this fade-out never runs;
+            // the ROM keeps its test and store.
             if (frame > 55)
                 brightness = (56 - frame) * 8;
             model->shade   = brightness;
@@ -183,14 +203,15 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         syRotY((frame << 9) - DEGtoANG(90));
                 }
                 syScale(scale >> 1, scale >> 1, scale >> 1);
-                btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
+                btRenderTransformVertices(
+                    BattleEffectGroundSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
         }
         else
         {
-            // Each of Haze's stars swells and shrinks over 16 ticks, and every fourth one chimes as
-            // it opens.
+            // Each of Haze's stars swells and shrinks over 16 ticks, and every
+            // fourth one chimes as it opens.
             PARTICLE *star;
 
             model->shade   = 0;
@@ -201,7 +222,8 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     sySoundPlayStub(SE_PSYNERGY_START);
                 if (star->variant >= 0 && star->variant < HAZE_STAR_TICKS)
                 {
-                    FIXED  swell = sySin(star->variant * (TRIG_TURN / 32)) * star->z;
+                    FIXED swell =
+                        sySin(star->variant * (TRIG_TURN / 32)) * star->z;
                     Sint32 size;
 
                     syInitMatrix();
@@ -211,7 +233,8 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     syRotY(frame << 9);
                     size /= 2;
                     syScale(size, size, size);
-                    btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
+                    btRenderTransformVertices(
+                        BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
                 star->variant++;

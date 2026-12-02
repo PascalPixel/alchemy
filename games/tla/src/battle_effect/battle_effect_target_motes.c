@@ -1,22 +1,26 @@
-// The status motes of Taint, Delude, Paralyze, Heartrender, Mystic Flame, Demonfire and Drown, then
-// Sleep's sheep, Curse's candles, an unused Mercury Djinni heal, and Balm, Tinder and Phoenix. Part
-// of battle_effect.c.
+// The status motes of Taint, Delude, Paralyze, Heartrender, Mystic Flame,
+// Demonfire and Drown, then Sleep's sheep, Curse's candles, an unused Mercury
+// Djinni heal, and Balm, Tinder and Phoenix. Part of battle_effect.c.
 
-// The target motes' styles (btEffectRunTargetMotes), each named for the effect that plays it.
+// The target motes' styles (btEffectRunTargetMotes), each named for the effect
+// that plays it.
 typedef enum TARGET_MOTES_MODE
 {
     TARGET_MOTES_TAINT,        // lime smoke closing in
-    TARGET_MOTES_PINK_SMOKE,   // pink smoke closing in; Taint's stronger variant
+    TARGET_MOTES_PINK_SMOKE,   // pink smoke closing in; Taint's stronger
+                               // variant
     TARGET_MOTES_DELUDE,       // cyan smoke rising
     TARGET_MOTES_PARALYZE,     // smoke rising, with glints
     TARGET_MOTES_HEARTRENDER,  // hearts closing in
     TARGET_MOTES_MYSTIC_FLAME, // glowing orbs closing in
     TARGET_MOTES_DROWN,        // water drops closing in
-    TARGET_MOTES_DEMON_FIRE    // orbs in Mars Djinn colours rising, then a strike
+    TARGET_MOTES_DEMON_FIRE    // orbs in Mars Djinn colours rising, then a
+                               // strike
 } TARGET_MOTES_MODE;
 
-// Swirling motes around each target, in eight styles of one runner: each mote plays its six
-// pictures and starts again, a closing mote where it is and a rising one at a new point below.
+// Swirling motes around each target, in eight styles of one runner: each mote
+// plays its six pictures and starts again, a closing mote where it is and a
+// rising one at a new point below.
 
 // Lime smoke swirls in on each target, or pink smoke for a stronger variant.
 //
@@ -31,7 +35,8 @@ void btEffectRunTaint(BATTLE_EFFECT_PARM *args)
     btEffectRunTargetMotes(args, TARGET_MOTES_PINK_SMOKE);
 }
 
-// Pink smoke swirls in on each target, as Taint shows it for a stronger variant.
+// Pink smoke swirls in on each target, as Taint shows it for a stronger
+// variant.
 //
 // Abilities: Poison Gel.
 void btEffectRunPoisonGel(BATTLE_EFFECT_PARM *args)
@@ -71,8 +76,8 @@ void btEffectRunMysticFlame(BATTLE_EFFECT_PARM *args)
     btEffectRunTargetMotes(args, TARGET_MOTES_MYSTIC_FLAME);
 }
 
-// Glowing orbs in Mars Djinn colours rise around each target, and then the user steps up to the
-// first target and strikes it.
+// Glowing orbs in Mars Djinn colours rise around each target, and then the user
+// steps up to the first target and strikes it.
 //
 // Abilities: Demonfire.
 void btEffectRunDemonFire(BATTLE_EFFECT_PARM *args)
@@ -88,18 +93,18 @@ void btEffectRunDrown(BATTLE_EFFECT_PARM *args)
     btEffectRunTargetMotes(args, TARGET_MOTES_DROWN);
 }
 
-// Styles whose motes start in a wide ball, and run on TARGET_MOTES_WIDE_RUN_ON ticks after the last
-// target's motes start.
-#define TARGET_MOTES_START_WIDE(mode)                                                              \
-    ((mode) <= TARGET_MOTES_PINK_SMOKE || (mode) == TARGET_MOTES_HEARTRENDER                       \
-     || (mode) == TARGET_MOTES_MYSTIC_FLAME || (mode) == TARGET_MOTES_DROWN                        \
+// Styles whose motes start in a wide ball, and run on TARGET_MOTES_WIDE_RUN_ON
+// ticks after the last target's motes start.
+#define TARGET_MOTES_START_WIDE(mode)                                          \
+    ((mode) <= TARGET_MOTES_PINK_SMOKE || (mode) == TARGET_MOTES_HEARTRENDER   \
+     || (mode) == TARGET_MOTES_MYSTIC_FLAME || (mode) == TARGET_MOTES_DROWN    \
      || (mode) == TARGET_MOTES_DEMON_FIRE)
 // Styles whose motes close in on the target; the others rise.
-#define TARGET_MOTES_CLOSE_IN(mode)                                                                \
-    ((mode) <= TARGET_MOTES_PINK_SMOKE || (mode) == TARGET_MOTES_HEARTRENDER                       \
+#define TARGET_MOTES_CLOSE_IN(mode)                                            \
+    ((mode) <= TARGET_MOTES_PINK_SMOKE || (mode) == TARGET_MOTES_HEARTRENDER   \
      || (mode) == TARGET_MOTES_MYSTIC_FLAME || (mode) == TARGET_MOTES_DROWN)
 // Every style but Taint's smokes and Paralyze ripples the canvas.
-#define TARGET_MOTES_RIPPLE(mode)                                                                  \
+#define TARGET_MOTES_RIPPLE(mode)                                              \
     (!((mode) <= TARGET_MOTES_PINK_SMOKE || (mode) == TARGET_MOTES_PARALYZE))
 
 // Where Paralyze keeps its glint pictures in state->sheet.
@@ -111,7 +116,8 @@ void btEffectRunDrown(BATTLE_EFFECT_PARM *args)
 #define TARGET_MOTES_SLOTS            64
 // Ticks of a mote's image cycle.
 #define TARGET_MOTES_CYCLE            24
-// The motes about each target: TARGET_MOTES_PER_TARGET, or Demonfire's orbs or Drown's drops.
+// The motes about each target: TARGET_MOTES_PER_TARGET, or Demonfire's orbs or
+// Drown's drops.
 #define TARGET_MOTES_PER_TARGET       16
 #define DEMON_FIRE_ORBS               24
 #define DROWN_DROPS                   32
@@ -120,9 +126,9 @@ void btEffectRunDrown(BATTLE_EFFECT_PARM *args)
 // The ticks the effect runs on after the last target's motes start.
 #define TARGET_MOTES_RUN_ON           32
 #define TARGET_MOTES_WIDE_RUN_ON      64
-// The ticks the effect runs on after the damage shows. Demonfire's user sets off
-// DEMON_FIRE_LEAP_TICKS before then and reaches the first target over DEMON_FIRE_APPROACH_TICKS,
-// striking it as the damage shows.
+// The ticks the effect runs on after the damage shows. Demonfire's user sets
+// off DEMON_FIRE_LEAP_TICKS before then and reaches the first target over
+// DEMON_FIRE_APPROACH_TICKS, striking it as the damage shows.
 #define TARGET_MOTES_DAMAGE_END_TICKS 32
 #define DEMON_FIRE_LEAP_TICKS         14
 #define DEMON_FIRE_APPROACH_TICKS     16
@@ -131,8 +137,8 @@ void btEffectRunDrown(BATTLE_EFFECT_PARM *args)
 #define DROWN_DROP_HEIGHT             24
 #define DROWN_DROP_PICTURE            (3 * 16 * 64)
 
-// Around each target in turn, motes (smoke, hearts, orbs) close in on it or rise, and the target
-// flashes.
+// Around each target in turn, motes (smoke, hearts, orbs) close in on it or
+// rise, and the target flashes.
 void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
 {
     BATTLE_EFFECT_STATE *state;
@@ -176,13 +182,15 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
     }
     else if (mode == TARGET_MOTES_MYSTIC_FLAME)
     {
-        btResourceLoadAndDecompress(RESOURCE_GLOW_ORB_SHEET, state->sheet, 1, 0);
+        btResourceLoadAndDecompress(
+            RESOURCE_GLOW_ORB_SHEET, state->sheet, 1, 0);
         palette = syResourceGetTableEntry(RESOURCE_GLOW_ORB_SHEET);
     }
     else if (mode == TARGET_MOTES_DEMON_FIRE)
     {
         count = DEMON_FIRE_ORBS;
-        btResourceLoadAndDecompress(RESOURCE_GLOW_ORB_SHEET, state->sheet, 1, 0);
+        btResourceLoadAndDecompress(
+            RESOURCE_GLOW_ORB_SHEET, state->sheet, 1, 0);
         palette = syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
     }
     else
@@ -195,8 +203,10 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
     if (mode == TARGET_MOTES_HEARTRENDER)
         btResourceLoadAndDecompress(RESOURCE_HEART_SHEET, state->sheet, 1, 1);
     if (mode == TARGET_MOTES_PARALYZE)
-        btResourceLoadAndDecompress(
-            RESOURCE_TORNADO_SHEET, state->sheet + TARGET_MOTES_GLINT_PICTURES, 1, 0);
+        btResourceLoadAndDecompress(RESOURCE_TORNADO_SHEET,
+                                    state->sheet + TARGET_MOTES_GLINT_PICTURES,
+                                    1,
+                                    0);
 
     for (i = 0; i != TARGET_MOTES; i++)
     {
@@ -220,12 +230,14 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
     }
 
     if (TARGET_MOTES_START_WIDE(mode))
-        total = args->targetCount * TARGET_MOTES_STAGGER + TARGET_MOTES_WIDE_RUN_ON;
+        total =
+            args->targetCount * TARGET_MOTES_STAGGER + TARGET_MOTES_WIDE_RUN_ON;
     else
         total = args->targetCount * TARGET_MOTES_STAGGER + TARGET_MOTES_RUN_ON;
     if (TARGET_MOTES_RIPPLE(mode))
         sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     sySoundPlayStub(SE_SWIRL);
 
     for (frame = 0; frame != total; frame++)
@@ -235,7 +247,9 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
         // Demonfire: the user steps up to the first target and strikes it.
         if (mode == TARGET_MOTES_DEMON_FIRE)
         {
-            if (frame == total - TARGET_MOTES_DAMAGE_END_TICKS - DEMON_FIRE_LEAP_TICKS)
+            if (frame
+                == total - TARGET_MOTES_DAMAGE_END_TICKS
+                       - DEMON_FIRE_LEAP_TICKS)
                 btMotionApproachTargetStub(
                     args->user, args->targets[0], DEMON_FIRE_APPROACH_TICKS, 0);
             if (frame == total - TARGET_MOTES_DAMAGE_END_TICKS)
@@ -252,15 +266,18 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
 
         row = state->bg2xLines;
         for (i = 0; i != DISPLAY_HEIGHT; i++)
-            *row++ = CANVAS_WAVE_BG2X(toFIXED(4)
-                                      - sySin(frame * (TRIG_TURN / 16) + i * (TRIG_TURN / 32)) * 4);
+            *row++ = CANVAS_WAVE_BG2X(
+                toFIXED(4)
+                - sySin(frame * (TRIG_TURN / 16) + i * (TRIG_TURN / 32)) * 4);
 
         EFFECT_FOR_EACH_TARGET(member, args)
         {
-            MOTION_OBJECT *object = btObjectGetStub(args->targets[member])->object;
+            MOTION_OBJECT *object =
+                btObjectGetStub(args->targets[member])->object;
 
             // Paralyze's glints sparkle near the target.
-            if (mode == TARGET_MOTES_PARALYZE && frame > member * TARGET_MOTES_STAGGER
+            if (mode == TARGET_MOTES_PARALYZE
+                && frame > member * TARGET_MOTES_STAGGER
                 && frame < member * TARGET_MOTES_STAGGER + 32)
             {
                 btEffectPosProjectScaledBattler(args->targets[member], &base);
@@ -270,30 +287,35 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     Sint32 angle   = syRandom() & TRIG_ANGLE_MASK;
                     Sint32 picture = frame & 3;
                     Sint32 radius  = (syRandom() & 31) + 4;
-                    Sint32 x       = base.x / 2 + (FIXEDtoINT(sySin(angle) * radius) >> 1)
+                    Sint32 x = base.x / 2
+                             + (FIXEDtoINT(sySin(angle) * radius) >> 1)
                              - (BattleEffectGlintPictureWidths[picture] >> 1);
                     Sint32 y = base.y - FIXEDtoINT(syCos(angle) * radius)
                              - (BattleEffectGlintPictureHeights[picture] >> 1);
                     Uint32 flip = syRandom();
 
                     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
-                                        TargetMotesGlintFlips[flip & 3] | COMPOSITE_CLIP_X
+                                        TargetMotesGlintFlips[flip & 3]
+                                            | COMPOSITE_CLIP_X
                                             | COMPOSITE_CLIP_Y,
                                         BLITTER_MAX);
-                    (RamHeapSlots->ramCodePaired)(canvas,
-                                                  state->sheet + BattleEffectGlintPictures[picture]
-                                                      + TARGET_MOTES_GLINT_PICTURES,
-                                                  x,
-                                                  y + 16,
-                                                  BattleEffectGlintPictureWidths[picture],
-                                                  BattleEffectGlintPictureHeights[picture]);
+                    (RamHeapSlots->ramCodePaired)(
+                        canvas,
+                        state->sheet + BattleEffectGlintPictures[picture]
+                            + TARGET_MOTES_GLINT_PICTURES,
+                        x,
+                        y + 16,
+                        BattleEffectGlintPictureWidths[picture],
+                        BattleEffectGlintPictureHeights[picture]);
                     syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                 }
             }
 
-            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+            EFFECT_LOAD_BLITTER(
+                HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
             draw[0] = RamHeapSlots->ramCode;
-            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+            EFFECT_LOAD_BLITTER(
+                HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
             draw[1] = RamHeapSlots->ramCodePaired;
             syInitMatrix();
             syLookAtLoad(camera->eye, camera->focus);
@@ -305,12 +327,14 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
             if (frame > member * TARGET_MOTES_STAGGER)
             {
                 syRotY(frame << 9);
-                if (mode <= TARGET_MOTES_PINK_SMOKE || mode == TARGET_MOTES_HEARTRENDER)
+                if (mode <= TARGET_MOTES_PINK_SMOKE
+                    || mode == TARGET_MOTES_HEARTRENDER)
                     syRotX(frame << 9);
                 for (i = 0; i != count; i++)
                 {
-                    PARTICLE *mote = &PARTICLES[member * TARGET_MOTES_SLOTS + i];
-                    Sint32    distance;
+                    PARTICLE *mote =
+                        &PARTICLES[member * TARGET_MOTES_SLOTS + i];
+                    Sint32 distance;
 
                     if (frame > member * TARGET_MOTES_STAGGER + i)
                     {
@@ -328,7 +352,8 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                             if (mode == TARGET_MOTES_MYSTIC_FLAME
                                 || mode == TARGET_MOTES_DEMON_FIRE)
                                 draw[1](canvas,
-                                        state->sheet + picture * PICTURE_BYTES(GLOW_ORB),
+                                        state->sheet
+                                            + picture * PICTURE_BYTES(GLOW_ORB),
                                         screen.x - GLOW_ORB_WIDTH / 2,
                                         screen.y - GLOW_ORB_HEIGHT / 2,
                                         GLOW_ORB_WIDTH,
@@ -348,13 +373,14 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                                         HEART_WIDTH,
                                         HEART_HEIGHT);
                             else
-                                draw[(i & 3) != 0](canvas,
-                                                   state->sheet
-                                                       + picture * PICTURE_BYTES(SMOKE_PUFF),
-                                                   screen.x - SMOKE_PUFF_WIDTH / 2,
-                                                   screen.y - SMOKE_PUFF_HEIGHT / 2,
-                                                   SMOKE_PUFF_WIDTH,
-                                                   SMOKE_PUFF_HEIGHT);
+                                draw[(i & 3) != 0](
+                                    canvas,
+                                    state->sheet
+                                        + picture * PICTURE_BYTES(SMOKE_PUFF),
+                                    screen.x - SMOKE_PUFF_WIDTH / 2,
+                                    screen.y - SMOKE_PUFF_HEIGHT / 2,
+                                    SMOKE_PUFF_WIDTH,
+                                    SMOKE_PUFF_HEIGHT);
                             if (TARGET_MOTES_CLOSE_IN(mode))
                             {
                                 mote->x -= mote->x / distance;
@@ -374,10 +400,11 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                                 }
                                 else
                                 {
-                                    SET_POSITION(mote,
-                                                 ((syRandom() & 0xff) - 127) << 13,
-                                                 ((syRandom() & 0xff) - 255) << 12,
-                                                 ((syRandom() & 0xff) - 127) << 13);
+                                    SET_POSITION(
+                                        mote,
+                                        ((syRandom() & 0xff) - 127) << 13,
+                                        ((syRandom() & 0xff) - 255) << 12,
+                                        ((syRandom() & 0xff) - 127) << 13);
                                 }
                             }
                         }
@@ -392,8 +419,11 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
 
                 if (delay > 31)
                     delay = 31;
-                btEffectTintBattler(
-                    args->targets[member], SPRITE_COLOR_WHITE, POSE_DAMAGE, member, delay);
+                btEffectTintBattler(args->targets[member],
+                                    SPRITE_COLOR_WHITE,
+                                    POSE_DAMAGE,
+                                    member,
+                                    delay);
             }
         }
 
@@ -412,16 +442,17 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
 #define SLEEP_SEEDED      32
 // Sheep dropped.
 #define SLEEP_SHEEP       12
-// SheepCardSheet: the Sleep Card's picture, which Sleep does not draw, then four pictures of a
-// tumbling sheep, drawn flipped for the next four.
+// SheepCardSheet: the Sleep Card's picture, which Sleep does not draw, then
+// four pictures of a tumbling sheep, drawn flipped for the next four.
 #define SHEEP_PICTURES    4
-// A sheep's variant counts its tumble, z a tick: it turns to its next picture every
-// SHEEP_TUMBLE_STEP.
+// A sheep's variant counts its tumble, z a tick: it turns to its next picture
+// every SHEEP_TUMBLE_STEP.
 #define SHEEP_TUMBLE_STEP 16
 // The ground the sheep were meant to bounce off.
 #define GROUND_Y          toFIXED(92)
 
-// Twelve sheep drop onto the targets' side, tumbling, and each target falls asleep in turn.
+// Twelve sheep drop onto the targets' side, tumbling, and each target falls
+// asleep in turn.
 //
 // Abilities: Sleep.
 void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
@@ -446,10 +477,12 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
     EFFECT_START_NARROW_CANVAS(BGCNT_PRIORITY(1));
     REG_BLDCNT = scroll; // still 0: no blending
     btResourceLoadAndDecompress(RESOURCE_SHEEP_CARD_SHEET, state->sheet, 1, 1);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
-    drawUpright = RamHeapSlots->ramCode;
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP, BLITTER_TRANSPARENT);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
+    drawUpright = RamHeapSlots->ramCode;
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
+                        BLITTER_TRANSPARENT);
     drawFlipped = RamHeapSlots->ramCodePaired;
 
     // The sheep wait above the screen with a random spin and starting picture.
@@ -488,7 +521,8 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
         if (tick == 80)
             EFFECT_SHOW_DAMAGE(0);
 
-        // Place each target, and from tick 64 restore its palette, sheep target every 16 ticks.
+        // Place each target, and from tick 64 restore its palette, sheep target
+        // every 16 ticks.
         EFFECT_FOR_EACH_TARGET(member, args)
         {
             MOTION_OBJECT *object;
@@ -501,12 +535,15 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
             anchor[2] = object->z;
             syMatrixTranslateVector(anchor);
             if (tick == member * 16 + 64)
-                btEffectTintBattler(
-                    args->targets[member], SPRITE_COLOR_NORMAL, POSE_DAMAGE, TINT_KEEP, 0);
+                btEffectTintBattler(args->targets[member],
+                                    SPRITE_COLOR_NORMAL,
+                                    POSE_DAMAGE,
+                                    TINT_KEEP,
+                                    0);
         }
 
-        // The sheep fall, each tumbling through its eight pictures: the first four drawn as they
-        // are, the last four flipped.
+        // The sheep fall, each tumbling through its eight pictures: the first
+        // four drawn as they are, the last four flipped.
         sheep = flock;
         for (i = 0; i != SLEEP_SHEEP; i++, sheep++)
         {
@@ -517,7 +554,8 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
                 picture = (sheep->variant / SHEEP_TUMBLE_STEP) & 7;
                 if (picture < SHEEP_PICTURES)
                     drawUpright(canvas,
-                                state->sheet + picture * PICTURE_BYTES(SHEEP) + PICTURE_BYTES(CARD),
+                                state->sheet + picture * PICTURE_BYTES(SHEEP)
+                                    + PICTURE_BYTES(CARD),
                                 scroll + FIXEDtoINT(sheep->x) - SHEEP_WIDTH / 2,
                                 FIXEDtoINT(sheep->y) - SHEEP_HEIGHT / 2,
                                 SHEEP_WIDTH,
@@ -525,7 +563,8 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
                 else
                     drawFlipped(canvas,
                                 state->sheet + picture * PICTURE_BYTES(SHEEP)
-                                    - SHEEP_PICTURES * PICTURE_BYTES(SHEEP) + PICTURE_BYTES(CARD),
+                                    - SHEEP_PICTURES * PICTURE_BYTES(SHEEP)
+                                    + PICTURE_BYTES(CARD),
                                 scroll + FIXEDtoINT(sheep->x) - SHEEP_WIDTH / 2,
                                 FIXEDtoINT(sheep->y) - SHEEP_HEIGHT / 2,
                                 SHEEP_WIDTH,
@@ -533,9 +572,10 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
                 sheep->y         += sheep->velocityY;
                 sheep->velocityY += toFIXED(1) / 8;
                 sheep->variant   += sheep->z;
-                // BUG: meant to bounce a sheep off the ground, tumbling faster, but it tests for a
-                // speed of exactly 0 just after gravity was added, so the sheep fall on through.
-                // BUGFIX bounces any sheep that is falling.
+                // BUG: meant to bounce a sheep off the ground, tumbling faster,
+                // but it tests for a speed of exactly 0 just after gravity was
+                // added, so the sheep fall on through. BUGFIX bounces any sheep
+                // that is falling.
 #if FIX_SLEEP_SHEEP_BOUNCE
                 if (sheep->y > GROUND_Y && sheep->velocityY > 0)
                 {
@@ -556,8 +596,8 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS();
 }
 
-#define CURSE_CANDLE_TICKS   72 // how long each target's candle burns
-#define CURSE_STAGGER        16 // The ticks between one target's candle and the next's
+#define CURSE_CANDLE_TICKS 72 // how long each target's candle burns
+#define CURSE_STAGGER 16 // The ticks between one target's candle and the next's
 
 // FlameColumnSheet: the flame's nine pictures, then the candle.
 #define CURSE_FLAME_WIDTH    16
@@ -587,12 +627,14 @@ void btEffectRunCurse(BATTLE_EFFECT_PARM *args)
     state  = RamHeapSlots->battleEffect;
     EFFECT_START_NARROW_CANVAS(BGCNT_PRIORITY(1));
     REG_BLDCNT = 0;
-    btResourceLoadAndDecompress(RESOURCE_FLAME_COLUMN_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_FLAME_COLUMN_SHEET, state->sheet, 1, 1);
     if (args->side == EFFECT_SIDE_PARTY)
     {
         REG_BG2X = -(NARROW_CANVAS_PARTY_X << 8);
     }
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
     state->transferMode  = CANVAS_COPY_AND_CLEAR;
     draw[0]              = RamHeapSlots->ramCode;
     state->transferValue = 0;
@@ -622,7 +664,8 @@ void btEffectRunCurse(BATTLE_EFFECT_PARM *args)
                 }
                 if (frame >= start && frame < start + CURSE_CANDLE_TICKS)
                 {
-                    // The candle on the target's head, then its flame, six ticks a picture.
+                    // The candle on the target's head, then its flame, six
+                    // ticks a picture.
                     flame = &state->particles[i];
                     btEffectPosProjectScaledBattler(args->targets[i], &pos);
                     if (args->side == EFFECT_SIDE_PARTY)
@@ -640,9 +683,11 @@ void btEffectRunCurse(BATTLE_EFFECT_PARM *args)
                     // DEAD: always true here; the ROM keeps the test.
                     if (frame >= start)
                     {
-                        picture = ((frame - start) + flame->variant) / 6 % CURSE_FLAME_PICTURES;
+                        picture = ((frame - start) + flame->variant) / 6
+                                % CURSE_FLAME_PICTURES;
                         draw[0](canvas,
-                                state->sheet + picture * PICTURE_BYTES(CURSE_FLAME),
+                                state->sheet
+                                    + picture * PICTURE_BYTES(CURSE_FLAME),
                                 pos.x - CURSE_FLAME_WIDTH / 2,
                                 pos.y - 16,
                                 CURSE_FLAME_WIDTH,
@@ -666,17 +711,19 @@ void btEffectRunCurse(BATTLE_EFFECT_PARM *args)
 #define DJINN_HEAL_SWIRL_MOTES        32
 // The motes set out to swirl, of which DJINN_HEAL_SWIRL_MOTES are drawn.
 #define DJINN_HEAL_SWIRL_SLOTS        64
-// The ticks the swirl takes to travel from the user to above the first target, from tick 30.
+// The ticks the swirl takes to travel from the user to above the first target,
+// from tick 30.
 #define DJINN_HEAL_TRAVEL_TICKS       40
-// A swirling mote is drawn at size DJINN_HEAL_MOTE_SIZE_MAX at depth DJINN_HEAL_MOTE_DEPTH_NEAR or
-// nearer, one size smaller every DJINN_HEAL_MOTE_DEPTH_STEP farther, its depth held below
+// A swirling mote is drawn at size DJINN_HEAL_MOTE_SIZE_MAX at depth
+// DJINN_HEAL_MOTE_DEPTH_NEAR or nearer, one size smaller every
+// DJINN_HEAL_MOTE_DEPTH_STEP farther, its depth held below
 // DJINN_HEAL_MOTE_DEPTH_FAR.
 #define DJINN_HEAL_MOTE_SIZE_MAX      9
 #define DJINN_HEAL_MOTE_DEPTH_NEAR    250
 #define DJINN_HEAL_MOTE_DEPTH_STEP    64
 #define DJINN_HEAL_MOTE_DEPTH_FAR     634
-// The depths the sparkles' idle size by depth is worked out over, as the healing sparkles' are:
-// three sizes, DJINN_HEAL_SPARKLE_DEPTH_STEP apart.
+// The depths the sparkles' idle size by depth is worked out over, as the
+// healing sparkles' are: three sizes, DJINN_HEAL_SPARKLE_DEPTH_STEP apart.
 #define DJINN_HEAL_SPARKLE_DEPTH_NEAR 314
 #define DJINN_HEAL_SPARKLE_DEPTH_STEP 128
 #define DJINN_HEAL_SPARKLE_DEPTH_FAR  634
@@ -685,9 +732,9 @@ void btEffectRunCurse(BATTLE_EFFECT_PARM *args)
 // How far, in pixels, the Djinni sways each way over the targets.
 #define DJINN_HEAL_SWAY               40
 
-// Unused: nothing reaches it. A small Mercury Djinni heals the party: motes swirl up from the user
-// and over the first target, the Djinni appears where they gather, and sparkles spiral in on each
-// target in turn.
+// Unused: nothing reaches it. A small Mercury Djinni heals the party: motes
+// swirl up from the user and over the first target, the Djinni appears where
+// they gather, and sparkles spiral in on each target in turn.
 UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
@@ -712,7 +759,8 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
     canvas = RamHeapSlots->battleCanvas;
     sheet  = RamHeapSlots->battleSheet;
     btEffectStartCanvasLayer(0);
-    btResourceLoadAndDecompress(RESOURCE_MERCURY_DJINN_SMALL_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_MERCURY_DJINN_SMALL_SHEET, state->sheet, 1, 1);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
     btEffectBuildCanvasBlitters(args->side ^ 1, draw = blitters);
     actor = btObjectGetStub(args->user)->object;
@@ -731,7 +779,8 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
         spark->velocityZ = (syCos(heading) * speed) >> 5;
         spark->variant   = 0;
     }
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     // The swirl travels from the user to above the first target.
     pos[0]    = actor->x;
@@ -764,12 +813,14 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
 
         // The user flashes for the first 24 ticks.
         if (frame == 0)
-            btEffectTintBattler(args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
+            btEffectTintBattler(
+                args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
         if (frame == 24)
-            btEffectTintBattler(args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
+            btEffectTintBattler(
+                args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
 
-        // Each mote spins about one of four axes, smaller farther away, and after 30 ticks is
-        // pulled back to the swirl's centre.
+        // Each mote spins about one of four axes, smaller farther away, and
+        // after 30 ticks is pulled back to the swirl's centre.
         for (i = 0; i != DJINN_HEAL_SWIRL_MOTES; i++)
         {
             PARTICLE *spark = &PARTICLES[i];
@@ -792,10 +843,14 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
                 btEffectPosProjectPoint((Sint32 *)spark, &screen);
                 screen.x >>= 1;
                 syPopMatrix();
-                CLAMP(screen.depth, DJINN_HEAL_MOTE_DEPTH_NEAR, DJINN_HEAL_MOTE_DEPTH_FAR);
+                CLAMP(screen.depth,
+                      DJINN_HEAL_MOTE_DEPTH_NEAR,
+                      DJINN_HEAL_MOTE_DEPTH_FAR);
                 size = DJINN_HEAL_MOTE_SIZE_MAX
-                     - (screen.depth - DJINN_HEAL_MOTE_DEPTH_NEAR) / DJINN_HEAL_MOTE_DEPTH_STEP;
-                EFFECT_DRAW_MOTE(blitters[0], canvas, sheet, screen.x, screen.y, size);
+                     - (screen.depth - DJINN_HEAL_MOTE_DEPTH_NEAR)
+                           / DJINN_HEAL_MOTE_DEPTH_STEP;
+                EFFECT_DRAW_MOTE(
+                    blitters[0], canvas, sheet, screen.x, screen.y, size);
                 btParticleAdvanceWithGravity3D(spark, 60, 0);
                 if (frame > i + 30)
                 {
@@ -845,14 +900,16 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
     {
         BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
 
-        // The Djinni sways over the targets, then rises away for the last 32 ticks.
+        // The Djinni sways over the targets, then rises away for the last 32
+        // ticks.
         syInitMatrix();
         syLookAtLoad(camera->eye, camera->focus);
         if (frame >= args->targetCount * 8 + 40)
             target[1] += toFIXED(4);
         point[0] = target[0];
         point[1] = target[1];
-        point[2] = target[2] + sySin(frame * (TRIG_TURN / 32)) * DJINN_HEAL_SWAY;
+        point[2] =
+            target[2] + sySin(frame * (TRIG_TURN / 32)) * DJINN_HEAL_SWAY;
         btEffectPosProjectPoint(point, &view);
         view.x >>= 1;
         blitters[0](canvas,
@@ -862,12 +919,13 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
                     SMALL_DJINNI_WIDTH,
                     MERCURY_SMALL_DJINNI_HEIGHT);
 
-        // Each target in turn, eight ticks apart: its sparkles close in around it, and it flashes
-        // from 40 to 64 ticks into its turn.
+        // Each target in turn, eight ticks apart: its sparkles close in around
+        // it, and it flashes from 40 to 64 ticks into its turn.
         EFFECT_FOR_EACH_TARGET(member, args)
         {
-            MOTION_OBJECT *object = btObjectGetStub(args->targets[member])->object;
-            Sint32         start  = member * 8;
+            MOTION_OBJECT *object =
+                btObjectGetStub(args->targets[member])->object;
+            Sint32 start = member * 8;
 
             syInitMatrix();
             syLookAtLoad(camera->eye, camera->focus);
@@ -878,17 +936,24 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
             if (frame == start + 30)
                 sySoundPlayStub(SE_RECOVERY);
             if (frame == start + 40)
-                btEffectTintBattler(
-                    args->targets[member], SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
+                btEffectTintBattler(args->targets[member],
+                                    SPRITE_COLOR_WHITE,
+                                    TINT_KEEP,
+                                    TINT_KEEP,
+                                    0);
             if (frame == start + 64)
-                btEffectTintBattler(
-                    args->targets[member], SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
+                btEffectTintBattler(args->targets[member],
+                                    SPRITE_COLOR_NORMAL,
+                                    TINT_KEEP,
+                                    TINT_KEEP,
+                                    0);
             if (frame > start)
             {
                 syRotY((frame - start) << 9);
                 for (i = 0; i != DJINN_HEAL_SPARKS_PER_TARGET; i++)
                 {
-                    PARTICLE *spark = &PARTICLES[member * DJINN_HEAL_SPARKS_PER_TARGET + i];
+                    PARTICLE *spark =
+                        &PARTICLES[member * DJINN_HEAL_SPARKS_PER_TARGET + i];
 
                     if (frame > start + i / 2)
                     {
@@ -906,22 +971,33 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
                             // LEFTOVER(template): the clamp and size by depth,
                             // * idle here, as btEffectRunHealingMotes
                             // * (battle_effect_healing.c) clamps the depth and
-                            // * sizes its motes by it, overwriting the size only
-                            // * for Ply's, Spring's, Breath's and Salt's sparkles
+                            // * sizes its motes by it, overwriting the size
+                            //   only
+                            // * for Ply's, Spring's, Breath's and Salt's
+                            //   sparkles
                             // * as this does; as both lines removed.
                             CLAMP(view.depth,
                                   DJINN_HEAL_SPARKLE_DEPTH_NEAR,
                                   DJINN_HEAL_SPARKLE_DEPTH_FAR);
-                            pictureIndex = 3
-                                         - (view.depth - DJINN_HEAL_SPARKLE_DEPTH_NEAR)
-                                               / DJINN_HEAL_SPARKLE_DEPTH_STEP;
+                            pictureIndex =
+                                3
+                                - (view.depth - DJINN_HEAL_SPARKLE_DEPTH_NEAR)
+                                      / DJINN_HEAL_SPARKLE_DEPTH_STEP;
                             pictureIndex = (i * 4 + frame) % 9;
                             {
-                                Uint8 *picture = sheet + BattleEffectSparklePictures[pictureIndex];
-                                Uint32 edge    = BattleEffectSparkleSizes[pictureIndex];
-                                Uint32 half    = edge >> 1;
+                                Uint8 *picture =
+                                    sheet
+                                    + BattleEffectSparklePictures[pictureIndex];
+                                Uint32 edge =
+                                    BattleEffectSparkleSizes[pictureIndex];
+                                Uint32 half = edge >> 1;
 
-                                draw[1](canvas, picture, view.x - half, view.y - half, edge, edge);
+                                draw[1](canvas,
+                                        picture,
+                                        view.x - half,
+                                        view.y - half,
+                                        edge,
+                                        edge);
                             }
                             spark->x -= spark->x / distance;
                             spark->y -= spark->y / distance;

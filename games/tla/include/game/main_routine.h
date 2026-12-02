@@ -1,13 +1,13 @@
 #ifndef ALCHEMY_MAIN_ROUTINE_H
 #define ALCHEMY_MAIN_ROUTINE_H
 
-// The main routine, which runs the game's engines one after another, and the scene changes between
-// them.
+// The main routine, which runs the game's engines one after another, and the
+// scene changes between them.
 
 #include "types.h"
 
-// gmMainRoutineRun's mode: where the game starts. Only GAME_START_TITLE is passed (syInit,
-// gmRestartQuest); the others are its debug starts.
+// gmMainRoutineRun's mode: where the game starts. Only GAME_START_TITLE is
+// passed (syInit, gmRestartQuest); the others are its debug starts.
 typedef enum GAME_START
 {
     GAME_START_TITLE                  = 0, // the Title, with the state cleared

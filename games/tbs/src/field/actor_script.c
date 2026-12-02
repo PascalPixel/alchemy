@@ -3,13 +3,14 @@
 #include "field/actor_script.h"
 #include "field/field.h"
 
-// The script fdActorCreate gives every new actor: it does nothing and returns to the idle script.
+// The script fdActorCreate gives every new actor: it does nothing and returns
+// to the idle script.
 const Sint32 ActorDefaultScript[] = {
     SC_END,
 };
 
-// Runs SC_CHECK_KEYS every tick; started by fdActorStartKeyCheck. This and the scripts below each
-// repeat one command every tick.
+// Runs SC_CHECK_KEYS every tick; started by fdActorStartKeyCheck. This and the
+// scripts below each repeat one command every tick.
 const Sint32 ActorKeyCheckScript[] = {
     SC_CHECK_KEYS,
     SC_WAIT(1),
@@ -51,8 +52,8 @@ const Sint32 ActorIdleScript[] = {
     SC_END,
 };
 
-// The handler for each script command number; the numbers from SCRIPT_COMMAND_COUNT on act as
-// SC_END.
+// The handler for each script command number; the numbers from
+// SCRIPT_COMMAND_COUNT on act as SC_END.
 const SCRIPT_COMMAND ActorScriptCommandTable[47] = {
     [SCRIPT_COMMAND_WAIT]             = fdActorScriptWait,
     [SCRIPT_COMMAND_SYNC]             = fdActorScriptWaitForArrival,

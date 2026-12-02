@@ -1,15 +1,17 @@
 // The insides of Naribwe's huts, behind the village's five doors.
 //
-// The northwest hut's back door leads into the hut beside it, whose own door opens on the fenced
-// back yard. The southwest hut is the shop, its weapon and armor merchants side by side behind one
-// mat, and the southeast hut the inn. At the top of the village is the fortune-teller's hut, where
-// for 20 coins he reads an item the party sets on his table: a weapon for the foe ahead, a piece of
-// armor for a Djinni still to be found, a prong of the Trident for the prong still missing, the
-// Trident for the beast it was forged against, a Psynergy item for the next power to gain, and
-// anything else for the path to follow.
+// The northwest hut's back door leads into the hut beside it, whose own door
+// opens on the fenced back yard. The southwest hut is the shop, its weapon and
+// armor merchants side by side behind one mat, and the southeast hut the inn.
+// At the top of the village is the fortune-teller's hut, where for 20 coins he
+// reads an item the party sets on his table: a weapon for the foe ahead, a
+// piece of armor for a Djinni still to be found, a prong of the Trident for the
+// prong still missing, the Trident for the beast it was forged against, a
+// Psynergy item for the next power to gain, and anything else for the path to
+// follow.
 //
-// Once Piers has carried Gabomba's message (`FLAG_GABOMBA_MESSAGE_CARRIED`) the villagers have
-// other things to say (`NaribweRoomsCuesOnReturn`).
+// Once Piers has carried Gabomba's message (`FLAG_GABOMBA_MESSAGE_CARRIED`) the
+// villagers have other things to say (`NaribweRoomsCuesOnReturn`).
 
 #include "graphics/palette_buffers.h"
 #include "window/window.h"
@@ -27,37 +29,39 @@
 // The placed actors, numbering the rows of `ActorPlacements`.
 typedef enum NARIBWE_ROOMS_ACTOR_ID
 {
-    // "The fortune-teller lives at the highest house in Naribwe..."
-    ACTOR_BOY_DIRECTING_TO_THE_FORTUNE_TELLER = ACTOR_FIRST_PLACED,
-    // "We're a small village, but if we all cooperate..."
-    ACTOR_WOMAN_ON_A_SMALL_VILLAGE,
-    // "I am a teller of fortunes. Would you have a reading?"
-    ACTOR_FORTUNE_TELLER,
-    // "My father is a fortune-teller, not a witch doctor."
-    ACTOR_FORTUNE_TELLERS_CHILD,
-    // "By painting our bodies, we bring about good luck."
-    ACTOR_VILLAGER_ON_BODY_PAINT,
-    // Behind the swords on the shop's mat; across it, the weapon shop.
-    ACTOR_WEAPON_MERCHANT,
-    // Behind the helms and shields beside them; across the mat, the armor shop.
-    ACTOR_ARMOR_MERCHANT,
-    // "If you like adventure, you should head out west across the river..."
-    ACTOR_VILLAGER_ON_ADVENTURE,
-    // A woman behind the inn's counter; across it, the inn.
-    ACTOR_INNKEEPER,
-    // An unseen actor on the fortune-teller's table, which talking to him across it reaches: "If
-    // you desire a reading, stand before the table..."
-    ACTOR_FORTUNE_TABLE,
-    // The icon of the item the party sets on the table.
-    ACTOR_PLACED_ITEM,
-    // Thin wisps of smoke that rise from the table after the cloud.
-    ACTOR_RISING_SMOKE,
-    // A lilac cloud of smoke that bursts on the table as the dance ends.
-    ACTOR_SMOKE_CLOUD
+    ACTOR_BOY_DIRECTING_TO_THE_FORTUNE_TELLER =
+        ACTOR_FIRST_PLACED,         // "The fortune-teller lives at the highest
+                                    // house in Naribwe..."
+    ACTOR_WOMAN_ON_A_SMALL_VILLAGE, // "We're a small village, but if we all
+                                    // cooperate..."
+    ACTOR_FORTUNE_TELLER,           // "I am a teller of fortunes. Would you
+                                    // have a reading?"
+    ACTOR_FORTUNE_TELLERS_CHILD,    // "My father is a fortune-teller, not a
+                                    // witch doctor."
+    ACTOR_VILLAGER_ON_BODY_PAINT,   // "By painting our bodies, we bring about
+                                    // good luck."
+    ACTOR_WEAPON_MERCHANT,          // Behind the swords on the shop's mat;
+                                    // across it, the weapon shop.
+    ACTOR_ARMOR_MERCHANT,           // Behind the helms and shields beside them;
+                                    // across the mat, the armor shop.
+    ACTOR_VILLAGER_ON_ADVENTURE,    // "If you like adventure, you should head
+                                    // out west across the river..."
+    ACTOR_INNKEEPER,                // A woman behind the inn's counter; across
+                                    // it, the inn.
+    ACTOR_FORTUNE_TABLE,            // An unseen actor on the fortune-teller's
+                                    // table, which talking to him across it
+                                    // reaches: "If you desire a reading, stand
+                                    // before the table..."
+    ACTOR_PLACED_ITEM,              // The icon of the item the party sets on
+                                    // the table.
+    ACTOR_RISING_SMOKE,             // Thin wisps of smoke that rise from the
+                                    // table after the cloud.
+    ACTOR_SMOKE_CLOUD               // A lilac cloud of smoke that bursts on the
+                                    // table as the dance ends.
 } NARIBWE_ROOMS_ACTOR_ID;
 
-// The fortune-teller's dance: arms spread with his staff, the staff raised high, then a crouch,
-// over and over.
+// The fortune-teller's dance: arms spread with his staff, the staff raised
+// high, then a crouch, over and over.
 #define ANIM_FORTUNE_TELLER_DANCE 5
 
 extern CUE NaribweRoomsCues[];
@@ -79,16 +83,18 @@ void       scNaribweRoomsReadOtherItem(void);
 // The Trident's reading, as messages after MsgNaribweRoomsAreYouPrepared.
 typedef enum TRIDENT_READING_MESSAGE
 {
-    // "That object you have placed before me... It is a fearsome weapon to a particular beast."
-    TRIDENT_FEARSOME_WEAPON  = 29,
-    // "If you wield this weapon, you can defeat the legendary beast!"
-    TRIDENT_DEFEAT_THE_BEAST = 30,
+    TRIDENT_FEARSOME_WEAPON  = 29, // "That object you have placed before me...
+                                   // It is a fearsome weapon to a particular
+                                   // beast."
+    TRIDENT_DEFEAT_THE_BEAST = 30, // "If you wield this weapon, you can defeat
+                                   // the legendary beast!"
     // "But there are no more beasts for you to fear in this part of the world."
     TRIDENT_NO_MORE_BEASTS   = 31
 } TRIDENT_READING_MESSAGE;
 
-// "From the garb you have placed before me, I sense the presence of the one you await.", which
-// opens a Djinni's hint, as the message this many before MsgNaribweRoomsInItemYouHavePlaced.
+// "From the garb you have placed before me, I sense the presence of the one you
+// await.", which opens a Djinni's hint, as the message this many before
+// MsgNaribweRoomsInItemYouHavePlaced.
 #define ARMOR_PRESENCE_SENSED_BEFORE 42
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -111,8 +117,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// Felix casts Mind Read on the fortune-teller across his table, in his hut at the top of Naribwe:
-// "The items that one carries are filled with one's hopes and desires..."
+// Felix casts Mind Read on the fortune-teller across his table, in his hut at
+// the top of Naribwe: "The items that one carries are filled with one's hopes
+// and desires..."
 Sint32 scNaribweRoomsMindReadFortuneTeller(void)
 {
     fdScriptStart();
@@ -124,8 +131,9 @@ Sint32 scNaribweRoomsMindReadFortuneTeller(void)
     return 0;
 }
 
-// Felix casts Mind Read on the fortune-teller across his table once Piers has carried Gabomba's
-// message: "Items placed before me are filled with the desires of those who..."
+// Felix casts Mind Read on the fortune-teller across his table once Piers has
+// carried Gabomba's message: "Items placed before me are filled with the
+// desires of those who..."
 Sint32 scNaribweRoomsMindReadFortuneTellerOnReturn(void)
 {
     fdScriptStart();
@@ -144,8 +152,8 @@ const CUE *scGetCues(void)
     return NaribweRoomsCues;
 }
 
-// The back door between the northwest hut and the west hut, whose own door opens on the back yard:
-// each way's exit, and the entrance it arrives by.
+// The back door between the northwest hut and the west hut, whose own door
+// opens on the back yard: each way's exit, and the entrance it arrives by.
 enum
 {
     NARIBWE_ROOMS_TO_WEST_HUT        = 6,
@@ -167,8 +175,9 @@ enum
     NARIBWE_INN = 5
 };
 
-// Felix talks to the weapon merchant behind the swords in Naribwe's shop: across the mat, he can
-// buy; from elsewhere the merchant advises taking a weapon to the fortune-teller.
+// Felix talks to the weapon merchant behind the swords in Naribwe's shop:
+// across the mat, he can buy; from elsewhere the merchant advises taking a
+// weapon to the fortune-teller.
 void scNaribweRoomsTalkToWeaponMerchant(Sint32 speaker)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
@@ -188,9 +197,9 @@ void scNaribweRoomsTalkToWeaponMerchant(Sint32 speaker)
     }
 }
 
-// Felix talks to the weapon merchant in Naribwe's shop once Piers has carried Gabomba's message:
-// across the mat, he can buy; from elsewhere the merchant sends out-of-town customers to the
-// fortune-teller.
+// Felix talks to the weapon merchant in Naribwe's shop once Piers has carried
+// Gabomba's message: across the mat, he can buy; from elsewhere the merchant
+// sends out-of-town customers to the fortune-teller.
 void scNaribweRoomsTalkToWeaponMerchantOnReturn(Sint32 speaker)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
@@ -204,14 +213,16 @@ void scNaribweRoomsTalkToWeaponMerchantOnReturn(Sint32 speaker)
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
         scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsWheneverIGetCustomers);
-        // "Whenever I get customers from out of town, I always tell them the..."
+        // "Whenever I get customers from out of town, I always tell them
+        // the..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
     }
 }
 
-// Felix talks to the armor merchant behind the helms and shields in Naribwe's shop: across the mat,
-// he can buy; from elsewhere the merchant advises visiting the fortune-teller while in the village.
+// Felix talks to the armor merchant behind the helms and shields in Naribwe's
+// shop: across the mat, he can buy; from elsewhere the merchant advises
+// visiting the fortune-teller while in the village.
 void scNaribweRoomsTalkToArmorMerchant(Sint32 speaker)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
@@ -224,16 +235,18 @@ void scNaribweRoomsTalkToArmorMerchant(Sint32 speaker)
     {
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
-        scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouShouldVisitFortuneTeller);
-        // "You should visit the fortune- teller while you are in our village...."
+        scFieldScriptSetMessageId(
+            (Sint32)MsgNaribweRoomsYouShouldVisitFortuneTeller);
+        // "You should visit the fortune- teller while you are in our
+        // village...."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
     }
 }
 
-// Felix talks to the armor merchant in Naribwe's shop once Piers has carried Gabomba's message:
-// across the mat, he can buy; from elsewhere the merchant sends the party to the fortune-teller for
-// anything it wishes to know.
+// Felix talks to the armor merchant in Naribwe's shop once Piers has carried
+// Gabomba's message: across the mat, he can buy; from elsewhere the merchant
+// sends the party to the fortune-teller for anything it wishes to know.
 void scNaribweRoomsTalkToArmorMerchantOnReturn(Sint32 speaker)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
@@ -247,14 +260,15 @@ void scNaribweRoomsTalkToArmorMerchantOnReturn(Sint32 speaker)
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
         scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsIfYouWishToKnow);
-        // "If you wish to know anything, go to the fortune-teller. He's fast..."
+        // "If you wish to know anything, go to the fortune-teller. He's
+        // fast..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
     }
 }
 
-// Felix talks to the woman behind the counter of Naribwe's inn: across it, he can stay the night;
-// from elsewhere she talks of the village's cooking.
+// Felix talks to the woman behind the counter of Naribwe's inn: across it, he
+// can stay the night; from elsewhere she talks of the village's cooking.
 void scNaribweRoomsTalkToInnkeeper(Sint32 speaker)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
@@ -268,14 +282,16 @@ void scNaribweRoomsTalkToInnkeeper(Sint32 speaker)
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
         scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsOurCookingIsFamousAll);
-        // "Our cooking is famous all across Gondowan. If you find you like it..."
+        // "Our cooking is famous all across Gondowan. If you find you like
+        // it..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
     }
 }
 
-// Felix talks to the innkeeper once Piers has carried Gabomba's message: across the counter, he can
-// stay the night; from elsewhere she sees too many travelers to remember Piers.
+// Felix talks to the innkeeper once Piers has carried Gabomba's message: across
+// the counter, he can stay the night; from elsewhere she sees too many
+// travelers to remember Piers.
 void scNaribweRoomsTalkToInnkeeperOnReturn(Sint32 speaker)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
@@ -289,14 +305,16 @@ void scNaribweRoomsTalkToInnkeeperOnReturn(Sint32 speaker)
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
         scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsISeeSoManyTravelers);
-        // "I see so many travelers... How am I supposed to remember who Piers..."
+        // "I see so many travelers... How am I supposed to remember who
+        // Piers..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
     }
 }
 
-// Felix talks to the fortune-teller across his table, in his hut at the top of Naribwe: he offers a
-// reading for 20 coins, and a No to either question ends it.
+// Felix talks to the fortune-teller across his table, in his hut at the top of
+// Naribwe: he offers a reading for 20 coins, and a No to either question ends
+// it.
 void scNaribweRoomsTalkToFortuneTeller(void)
 {
     Uint8 *msg;
@@ -307,12 +325,15 @@ void scNaribweRoomsTalkToFortuneTeller(void)
     scFieldScriptSetMessageId((Sint32)msg);
     // "I am a teller of fortunes. Would you have a reading?"
     fdScriptOpenMessage(ACTOR_FORTUNE_TELLER, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0)
+        == 0)
     {
         scFieldScriptSetMessageId((Sint32)(msg + 2));
         // "It costs 20 coins to hear what your future holds. Will you pay?"
         fdScriptOpenMessage(ACTOR_FORTUNE_TELLER, 0);
-        if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(
+                scFieldPartyGetLeaderActor(), 0)
+            == 0)
         {
             if (MainRoutineStateWork.coins > FORTUNE_PRICE - 1)
             {
@@ -322,7 +343,8 @@ void scNaribweRoomsTalkToFortuneTeller(void)
             else
             {
                 scFieldScriptSetMessageId((Sint32)(msg + 4));
-                // "Many want things they cannot afford. If you do not have the..."
+                // "Many want things they cannot afford. If you do not have
+                // the..."
                 fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
                 fdScriptEnd();
             }
@@ -337,15 +359,17 @@ void scNaribweRoomsTalkToFortuneTeller(void)
 
 void scNaribweRoomsReadShiningItem(void);
 
-// The fortune-teller steps sideways behind his table to x, still facing the party, and dances on.
-#define DANCE_TO(x)                                                                                \
-    (fdActorGet(ACTOR_FORTUNE_TELLER)->steeringFlags &= ~ACTOR_FACES_MOTION,                       \
-     fdActorWalkTo(ACTOR_FORTUNE_TELLER, x, 96),                                                   \
+// The fortune-teller steps sideways behind his table to x, still facing the
+// party, and dances on.
+#define DANCE_TO(x)                                                            \
+    (fdActorGet(ACTOR_FORTUNE_TELLER)->steeringFlags &= ~ACTOR_FACES_MOTION,   \
+     fdActorWalkTo(ACTOR_FORTUNE_TELLER, x, 96),                               \
      fdActorSetAnimation(ACTOR_FORTUNE_TELLER, ANIM_FORTUNE_TELLER_DANCE))
 
-// The reading: the party sets one of a member's items on the table, the room turns red while the
-// fortune-teller dances, and he reads the item by its type, a prong of the Trident and the Trident
-// itself on their own, then takes his 20 coins.
+// The reading: the party sets one of a member's items on the table, the room
+// turns red while the fortune-teller dances, and he reads the item by its type,
+// a prong of the Trident and the Trident itself on their own, then takes his 20
+// coins.
 void scNaribweRoomsReadFortune(void)
 {
     Sint32                 slot, unit;
@@ -367,13 +391,16 @@ void scNaribweRoomsReadFortune(void)
     for (;;)
     {
 #if !FORTUNE_TELLER_READS_EQUIPPED_TRIDENT
-        fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-        // In the Japanese edition the item variable first holds the choice's result.
+        fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId,
+                                   ANIM_NOD);
+        // In the Japanese edition the item variable first holds the choice's
+        // result.
         item = mnItemPickerRunToShow(&unit, &slot);
         if (item == -1)
         {
 #else
-        fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
+        fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId,
+                                   ANIM_NOD);
         if (mnItemPickerRunToShow(&unit, &slot) == -1)
         {
 #endif
@@ -381,7 +408,9 @@ void scNaribweRoomsReadFortune(void)
             scFieldScriptSetMessageId(refuse);
             // "Shall I give you another reading for a different item?"
             fdScriptOpenMessage(ACTOR_FORTUNE_TELLER, 0);
-            if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) != 1)
+            if (scFieldScriptAskYesNoWithActorAnimation(
+                    scFieldPartyGetLeaderActor(), 0)
+                != 1)
                 continue;
             scFieldScriptSetMessageId(refuse + 1);
             // "Then away with you."
@@ -390,7 +419,8 @@ void scNaribweRoomsReadFortune(void)
         }
         unitData = gmUnitGet(unit);
         gmItemGetDefinition(unitData->inventory[slot]);
-        fdActorSetItemIcon(fdActorGet(ACTOR_PLACED_ITEM), unitData->inventory[slot]);
+        fdActorSetItemIcon(fdActorGet(ACTOR_PLACED_ITEM),
+                           unitData->inventory[slot]);
         fdActorSetPos(ACTOR_PLACED_ITEM, 672, 104);
         scFieldScriptWait(60);
         mnMessageArgumentPush(unitData->inventory[slot], MESSAGE_ARGUMENT_ITEM);
@@ -400,16 +430,21 @@ void scNaribweRoomsReadFortune(void)
         scFieldScriptSetMessageId(msg);
         // "Are you prepared?"
         fdScriptOpenMessage(ACTOR_FORTUNE_TELLER, 0);
-        if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 1)
+        if (scFieldScriptAskYesNoWithActorAnimation(
+                scFieldPartyGetLeaderActor(), 0)
+            == 1)
         {
             fdActorSetPos(ACTOR_PLACED_ITEM, 0, 0);
-            mnMessageArgumentPush(unitData->inventory[slot], MESSAGE_ARGUMENT_ITEM);
+            mnMessageArgumentPush(unitData->inventory[slot],
+                                  MESSAGE_ARGUMENT_ITEM);
             // "... changed his mind and took back the item."
             mnMessageShowCentered(msg + 1, 1);
             scFieldScriptSetMessageId(msg + 2);
             // "Shall I give you another reading for a different item?"
             fdScriptOpenMessage(ACTOR_FORTUNE_TELLER, 0);
-            if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) != 1)
+            if (scFieldScriptAskYesNoWithActorAnimation(
+                    scFieldPartyGetLeaderActor(), 0)
+                != 1)
                 continue;
             scFieldScriptSetMessageId(msg + 3);
             // "Then away with you."
@@ -457,10 +492,12 @@ void scNaribweRoomsReadFortune(void)
     scFieldScriptWait(15);
     fdActorSetPos(ACTOR_RISING_SMOKE, 0, 0);
     scFieldScriptWait(30);
-    fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
+    fdActorShowEmote(
+        MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     scFieldScriptWait(60);
     fdScriptPlaySound(MUS_KIBOMBO);
-    fdActorShowEmote(ACTOR_FORTUNE_TELLER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+    fdActorShowEmote(
+        ACTOR_FORTUNE_TELLER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     // "I see..."
     fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
     unitData = gmUnitGet(unit);
@@ -470,14 +507,16 @@ void scNaribweRoomsReadFortune(void)
 #else
     item = unitData->inventory[slot] & INVENTORY_ITEM_ID_MASK;
 #endif
-    if ((Uint16)(item - ITEM_RIGHT_PRONG) <= ITEM_CENTER_PRONG - ITEM_RIGHT_PRONG)
+    if ((Uint16)(item - ITEM_RIGHT_PRONG)
+        <= ITEM_CENTER_PRONG - ITEM_RIGHT_PRONG)
     {
         scNaribweRoomsReadProng();
     }
     else if ((Uint16)item == ITEM_TRIDENT)
     {
         scFieldScriptSetMessageId(msg + TRIDENT_FEARSOME_WEAPON);
-        // "That object you have placed before me... It is a fearsome weapon to..."
+        // "That object you have placed before me... It is a fearsome weapon
+        // to..."
         fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
         if (!fdScriptGetFlag(FLAG_SEA_OF_TIME_OPENED))
         {
@@ -488,7 +527,8 @@ void scNaribweRoomsReadFortune(void)
         else
         {
             scFieldScriptSetMessageId(msg + TRIDENT_NO_MORE_BEASTS);
-            // "But there are no more beasts for you to fear in this part of the..."
+            // "But there are no more beasts for you to fear in this part of
+            // the..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
         }
     }
@@ -500,7 +540,8 @@ void scNaribweRoomsReadFortune(void)
             scNaribweRoomsReadShiningItem();
         else if (type == ITEM_TYPE_WEAPON)
             scNaribweRoomsReadWeapon();
-        else if ((Uint8)((Uint8)rawType - ITEM_TYPE_ARMOR) <= ITEM_TYPE_BOOTS - ITEM_TYPE_ARMOR)
+        else if ((Uint8)((Uint8)rawType - ITEM_TYPE_ARMOR)
+                 <= ITEM_TYPE_BOOTS - ITEM_TYPE_ARMOR)
             scNaribweRoomsReadArmor();
         else
             scNaribweRoomsReadOtherItem();
@@ -509,38 +550,36 @@ void scNaribweRoomsReadFortune(void)
     gmPartyAdjustCoins(-FORTUNE_PRICE);
 }
 
-// The fortune-teller's readings, one numbering for all four kinds: the foe a weapon shows, the
-// power a Psynergy item shows, the path any other item shows and the prong a prong of the Trident
-// shows.
+// The fortune-teller's readings, one numbering for all four kinds: the foe a
+// weapon shows, the power a Psynergy item shows, the path any other item shows
+// and the prong a prong of the Trident shows.
 enum FORTUNE_READING
 {
-    // Before Gabomba's message is carried, for a weapon "Many enemies await you, far beyond the
-    // mountains.", for any other item "I see you inside a sacred icon."
-    READING_BEFORE_GABOMBAS_MESSAGE = 0,
-    // "In a misty sea, a mighty foe..."
-    READING_FOE_IN_MISTY_SEA        = 1,
-    // "None in the eastern world can stand..."
-    READING_EAST_CONQUERED          = 2,
-    // The first power still lacking: Reveal, Sand, Parch, the Burst Brooch, the Grindstone, or
-    // none.
+    READING_BEFORE_GABOMBAS_MESSAGE = 0, // Before Gabomba's message is carried,
+                                         // for a weapon "Many enemies await
+                                         // you, far beyond the mountains.", for
+                                         // any other item "I see you inside a
+                                         // sacred icon."
+    READING_FOE_IN_MISTY_SEA        = 1, // "In a misty sea, a mighty foe..."
+    READING_EAST_CONQUERED          = 2, // "None in the eastern world can
+                                         // stand..."
+    // The first power still lacking: Reveal, Sand, Parch, the Burst Brooch, the
+    // Grindstone, or none.
     READING_SEEK_REVEAL             = 3,
     READING_SEEK_SAND               = 4,
     READING_SEEK_PARCH              = 5,
     READING_SEEK_BURST_BROOCH       = 6,
     READING_SEEK_GRINDSTONE         = 7,
     READING_ALL_POWERS              = 8,
-    // "You must forge a weapon..."
-    READING_FORGE_WEAPON            = 9,
-    // "You will raise a mighty column..."
-    READING_RAISE_COLUMN            = 10,
-    // "...help from a village on the eastern..."
-    READING_EASTERN_VILLAGE         = 11,
-    // "You have the weapon you need..."
-    READING_SEA_BEAST               = 12,
-    // "The object that you seek lies...west."
-    READING_WEST                    = 13,
-    // Where the prongs not yet held lie: the ruins by the beach, the moss-covered ruins, the icy
-    // cape's tower, or all held.
+    READING_FORGE_WEAPON            = 9,  // "You must forge a weapon..."
+    READING_RAISE_COLUMN            = 10, // "You will raise a mighty column..."
+    READING_EASTERN_VILLAGE         = 11, // "...help from a village on the
+                                          // eastern..."
+    READING_SEA_BEAST               = 12, // "You have the weapon you need..."
+    READING_WEST                    = 13, // "The object that you seek
+                                          // lies...west."
+    // Where the prongs not yet held lie: the ruins by the beach, the
+    // moss-covered ruins, the icy cape's tower, or all held.
     READING_PRONG_BY_BEACH          = 14,
     READING_PRONG_IN_MOSSY_RUINS    = 15,
     READING_PRONG_IN_TOWER          = 16,
@@ -565,7 +604,8 @@ void   scNaribweRoomsReadWeapon(void)
     {
         case READING_BEFORE_GABOMBAS_MESSAGE:
             scFieldScriptSetMessageId((Sint32)(msg + 1));
-            // "Many enemies await you, far beyond the mountains. If you move to..."
+            // "Many enemies await you, far beyond the mountains. If you move
+            // to..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_FOE_IN_MISTY_SEA:
@@ -575,13 +615,15 @@ void   scNaribweRoomsReadWeapon(void)
             break;
         case READING_EAST_CONQUERED:
             scFieldScriptSetMessageId((Sint32)(msg + 3));
-            // "None in the eastern world can stand against the power you possess."
+            // "None in the eastern world can stand against the power you
+            // possess."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
     }
 }
 
-// A Psynergy item: a power shining beyond it, and where the next power to gain waits.
+// A Psynergy item: a power shining beyond it, and where the next power to gain
+// waits.
 void scNaribweRoomsReadShiningItem(void)
 {
     Uint8 *msg = MsgNaribweRoomsIFeelShiningPowerGlowing;
@@ -593,39 +635,48 @@ void scNaribweRoomsReadShiningItem(void)
     {
         case READING_SEEK_REVEAL:
             scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouAreLost);
-            // "You are lost in your way... Another continent needs your attention..."
+            // "You are lost in your way... Another continent needs your
+            // attention..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_SEEK_SAND:
-            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsDistantIsleLiesFar);
-            // "A distant isle lies far to the northeast... Sail there. High atop a..."
+            scFieldScriptSetMessageId(
+                (Sint32)MsgNaribweRoomsDistantIsleLiesFar);
+            // "A distant isle lies far to the northeast... Sail there. High
+            // atop a..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_SEEK_PARCH:
-            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsISeeParadiseAwaiting);
-            // "I see a paradise awaiting you... An island in the east. But even..."
+            scFieldScriptSetMessageId(
+                (Sint32)MsgNaribweRoomsISeeParadiseAwaiting);
+            // "I see a paradise awaiting you... An island in the east. But
+            // even..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_SEEK_BURST_BROOCH:
-            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsTinyFigureStandsAgainstWasteland);
-            // "A tiny figure stands against a wasteland wrought in snow... The..."
+            scFieldScriptSetMessageId(
+                (Sint32)MsgNaribweRoomsTinyFigureStandsAgainstWasteland);
+            // "A tiny figure stands against a wasteland wrought in snow...
+            // The..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_SEEK_GRINDSTONE:
             scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsISeeYouLost);
-            // "I see you lost in mists, lost in time, lost in the seas... And..."
+            // "I see you lost in mists, lost in time, lost in the seas...
+            // And..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         default:
             scFieldScriptSetMessageId((Sint32)(msg + 6));
-            // "The eastern lands hold little for you now. You will not remain..."
+            // "The eastern lands hold little for you now. You will not
+            // remain..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
     }
 }
 
-// Armor, a shield, a helm or boots: where a Djinni still to be found waits, or nothing of the
-// future once none is left.
+// Armor, a shield, a helm or boots: where a Djinni still to be found waits, or
+// nothing of the future once none is left.
 void scNaribweRoomsReadArmor(void)
 {
     Sint32 msg = scNaribweRoomsGetDjinniHint();
@@ -640,7 +691,8 @@ void scNaribweRoomsReadArmor(void)
     {
         scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsInItemYouHavePlaced
                                   - ARMOR_PRESENCE_SENSED_BEFORE);
-        // "From the garb you have placed before me, I sense the presence of the..."
+        // "From the garb you have placed before me, I sense the presence of
+        // the..."
         fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
         scFieldScriptSetMessageId(msg);
         fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
@@ -656,39 +708,52 @@ void scNaribweRoomsReadOtherItem(void)
     switch (scNaribweRoomsNextPath())
     {
         case READING_BEFORE_GABOMBAS_MESSAGE:
-            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsISeeYouInsideSacred);
-            // "I see you inside a sacred icon. By listening to the voices, you will..."
+            scFieldScriptSetMessageId(
+                (Sint32)MsgNaribweRoomsISeeYouInsideSacred);
+            // "I see you inside a sacred icon. By listening to the voices, you
+            // will..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_FORGE_WEAPON:
-            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouMustForgeWeapon);
-            // "You must forge a weapon to defeat a mortal enemy. Seek out the pieces!"
+            scFieldScriptSetMessageId(
+                (Sint32)MsgNaribweRoomsYouMustForgeWeapon);
+            // "You must forge a weapon to defeat a mortal enemy. Seek out the
+            // pieces!"
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_RAISE_COLUMN:
-            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouWillRaiseMightyColumn);
-            // "You will raise a mighty column and gain assistance where it is least..."
+            scFieldScriptSetMessageId(
+                (Sint32)MsgNaribweRoomsYouWillRaiseMightyColumn);
+            // "You will raise a mighty column and gain assistance where it is
+            // least..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_EASTERN_VILLAGE:
-            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouWillGainTremendousHelp);
-            // "You will gain tremendous help from a village on the eastern reaches..."
+            scFieldScriptSetMessageId(
+                (Sint32)MsgNaribweRoomsYouWillGainTremendousHelp);
+            // "You will gain tremendous help from a village on the eastern
+            // reaches..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_SEA_BEAST:
-            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouHaveWeaponYouNeed);
-            // "You have the weapon you need to defeat the sea beast. Go to the sea..."
+            scFieldScriptSetMessageId(
+                (Sint32)MsgNaribweRoomsYouHaveWeaponYouNeed);
+            // "You have the weapon you need to defeat the sea beast. Go to the
+            // sea..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_WEST:
-            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsObjectThatYouSeekLies);
-            // "The object that you seek lies somewhere in the west. Why do you..."
+            scFieldScriptSetMessageId(
+                (Sint32)MsgNaribweRoomsObjectThatYouSeekLies);
+            // "The object that you seek lies somewhere in the west. Why do
+            // you..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
     }
 }
 
-// A prong of the Trident: the power it holds over a foe, and where a prong still missing lies.
+// A prong of the Trident: the power it holds over a foe, and where a prong
+// still missing lies.
 void scNaribweRoomsReadProng(void)
 {
     Uint8 *msg = MsgNaribweRoomsObjectYouHavePlacedBefore;
@@ -700,7 +765,8 @@ void scNaribweRoomsReadProng(void)
     {
         case READING_PRONG_BY_BEACH:
             scFieldScriptSetMessageId((Sint32)(msg + 1));
-            // "Near the beach where you washed ashore lie ancient ruins. Seek them..."
+            // "Near the beach where you washed ashore lie ancient ruins. Seek
+            // them..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_PRONG_IN_MOSSY_RUINS:
@@ -710,29 +776,32 @@ void scNaribweRoomsReadProng(void)
             break;
         case READING_PRONG_IN_TOWER:
             scFieldScriptSetMessageId((Sint32)(msg + 3));
-            // "In the distant south lies an icy cape. Above the rocky shore stands..."
+            // "In the distant south lies an icy cape. Above the rocky shore
+            // stands..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_ALL_PRONGS:
             scFieldScriptSetMessageId((Sint32)(msg + 4));
-            // "You have the weapon you need in many fragments.. Bring them to the..."
+            // "You have the weapon you need in many fragments.. Bring them to
+            // the..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
     }
 }
 
-// Which foe a weapon's reading names: none before Gabomba's message is carried, then the foe in the
-// misty sea, and none once Poseidon is beaten.
+// Which foe a weapon's reading names: none before Gabomba's message is carried,
+// then the foe in the misty sea, and none once Poseidon is beaten.
 Sint32 scNaribweRoomsFoeAhead(void)
 {
     if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED) == 0)
         return READING_BEFORE_GABOMBAS_MESSAGE;
-    return (fdScriptGetFlag(FLAG_SEA_OF_TIME_OPENED) != 0) + READING_FOE_IN_MISTY_SEA;
+    return (fdScriptGetFlag(FLAG_SEA_OF_TIME_OPENED) != 0)
+         + READING_FOE_IN_MISTY_SEA;
 }
 
-// The first power the party still lacks, for a Psynergy item's reading: three Psynergy (Reveal,
-// Sand and Parch) and two items (the Burst Brooch and the Grindstone), or READING_ALL_POWERS once
-// it has them all.
+// The first power the party still lacks, for a Psynergy item's reading: three
+// Psynergy (Reveal, Sand and Parch) and two items (the Burst Brooch and the
+// Grindstone), or READING_ALL_POWERS once it has them all.
 Sint32 scNaribweRoomsNextPowerToGain(void)
 {
     if (gmPartyFindOwnerWithAction(ABILITY_REVEAL) == -1)
@@ -748,8 +817,8 @@ Sint32 scNaribweRoomsNextPowerToGain(void)
     return READING_ALL_POWERS;
 }
 
-// The path an ordinary item's reading points along, by the story's flags, the Trident's prongs and
-// the Trident.
+// The path an ordinary item's reading points along, by the story's flags, the
+// Trident's prongs and the Trident.
 Sint32 scNaribweRoomsNextPath(void)
 {
     if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED) == 0)
@@ -762,7 +831,8 @@ Sint32 scNaribweRoomsNextPath(void)
                 || scFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) == -1
                 || scFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) == -1)
                 return READING_FORGE_WEAPON;
-            return (fdScriptGetFlag(FLAG_WORKERS_TOLD_MAYOR) != 0) + READING_RAISE_COLUMN;
+            return (fdScriptGetFlag(FLAG_WORKERS_TOLD_MAYOR) != 0)
+                 + READING_RAISE_COLUMN;
         }
     }
     else
@@ -773,9 +843,10 @@ Sint32 scNaribweRoomsNextPath(void)
     return READING_WEST;
 }
 
-// Where a prong's reading sends the party: to the ruins by the beach while the Right Prong is
-// missing, the moss-covered ruins while the Left Prong is, the icy cape's tower while only the
-// Center Prong is, and on once it holds all three.
+// Where a prong's reading sends the party: to the ruins by the beach while the
+// Right Prong is missing, the moss-covered ruins while the Left Prong is, the
+// icy cape's tower while only the Center Prong is, and on once it holds all
+// three.
 Sint32 scNaribweRoomsProngToSeek(void)
 {
     if (scFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) == -1
@@ -800,8 +871,8 @@ Sint32 scNaribweRoomsProngToSeek(void)
         return READING_ALL_PRONGS;
 }
 
-// One past the last Djinni of an element the party has found, of those this game hides and the
-// fortune-teller hints at, or -1 when it has found none.
+// One past the last Djinni of an element the party has found, of those this
+// game hides and the fortune-teller hints at, or -1 when it has found none.
 Sint32 scNaribweRoomsDjinniHintLimit(Sint32 group)
 {
     Sint32 i = DJINNI_INDEX(DJINNI_CRYSTAL);
@@ -828,9 +899,9 @@ Sint32 scNaribweRoomsDjinniHintLimit(Sint32 group)
     return -1;
 }
 
-// Lists the flags of an element's Djinn still to be found, from the first Djinni not carried over
-// from Isaac's party up to the limit and skipping Echo, Spring and Shade, which the fortune-teller
-// never hints at; returns how many.
+// Lists the flags of an element's Djinn still to be found, from the first
+// Djinni not carried over from Isaac's party up to the limit and skipping Echo,
+// Spring and Shade, which the fortune-teller never hints at; returns how many.
 Sint32 scNaribweRoomsListMissingDjinn(Sint32 limit, Sint32 group, Sint32 *out)
 {
     Sint32 count = 0;
@@ -867,30 +938,32 @@ Sint32 scNaribweRoomsListMissingDjinn(Sint32 limit, Sint32 group, Sint32 *out)
 // Higher than any element's hint limit, so that the first one is lower.
 #define HINT_LIMIT_ABOVE_ALL 9999
 
-// The message telling where a Djinni still to be found waits, or MsgNaribweRoomsInItemYouHavePlaced
-// when none is left to find.
+// The message telling where a Djinni still to be found waits, or
+// MsgNaribweRoomsInItemYouHavePlaced when none is left to find.
 //
-// A Djinni the party has passed by, one before the last of its element it has found, is picked at
-// random; when it has passed none by, the first still to be found of the element it has found the
-// fewest of.
+// A Djinni the party has passed by, one before the last of its element it has
+// found, is picked at random; when it has passed none by, the first still to be
+// found of the element it has found the fewest of.
 Uint8 *scNaribweRoomsGetDjinniHint(void)
 {
-    Sint32 *hints = (Sint32 *)Value2((Sint32 (*)())syHeapSlotAllocateEWRAM,
-                                     HEAP_SLOT_DJINNI_HINTS,
-                                     ELEMENT_COUNT * DJINN_PER_ELEMENT * sizeof(Sint32));
-    Sint32  limits[ELEMENT_COUNT];
-    Sint32  count       = 0;
-    Sint32  lowest      = HINT_LIMIT_ABOVE_ALL;
-    Sint32  lowestGroup = 0;
-    Uint32  group;
-    Sint32  index;
-    Uint8  *msg;
+    Sint32 *hints =
+        (Sint32 *)Value2((Sint32 (*)())syHeapSlotAllocateEWRAM,
+                         HEAP_SLOT_DJINNI_HINTS,
+                         ELEMENT_COUNT * DJINN_PER_ELEMENT * sizeof(Sint32));
+    Sint32 limits[ELEMENT_COUNT];
+    Sint32 count       = 0;
+    Sint32 lowest      = HINT_LIMIT_ABOVE_ALL;
+    Sint32 lowestGroup = 0;
+    Uint32 group;
+    Sint32 index;
+    Uint8 *msg;
 
     for (group = 0; group < ELEMENT_COUNT; group++)
     {
         Sint32 limit  = scNaribweRoomsDjinniHintLimit(group);
 
-        // DEAD: each element's limit, which nothing reads; the ROM keeps its store.
+        // DEAD: each element's limit, which nothing reads; the ROM keeps its
+        // store.
         limits[group] = limit;
         if (lowest > limit)
         {
@@ -898,7 +971,8 @@ Uint8 *scNaribweRoomsGetDjinniHint(void)
             lowestGroup = group;
         }
         if (limit != -1)
-            count += scNaribweRoomsListMissingDjinn(limit, group, hints + count);
+            count +=
+                scNaribweRoomsListMissingDjinn(limit, group, hints + count);
     }
     if (count == 0)
     {
@@ -910,7 +984,8 @@ Uint8 *scNaribweRoomsGetDjinniHint(void)
             syHeapSlotRelease(HEAP_SLOT_DJINNI_HINTS);
             return MsgNaribweRoomsInItemYouHavePlaced;
         }
-        scNaribweRoomsListMissingDjinn(DJINNI_INDEX(DJINNI_CRYSTAL) + 1, lowestGroup, hints);
+        scNaribweRoomsListMissingDjinn(
+            DJINNI_INDEX(DJINNI_CRYSTAL) + 1, lowestGroup, hints);
         index = 0;
     }
     else
@@ -919,89 +994,166 @@ Uint8 *scNaribweRoomsGetDjinniHint(void)
     }
     switch (hints[index])
     {
-        case FLAG_DJINNI(DJINNI_IRON)   : msg = MsgNaribweRoomsToEastLiesContinentMoved; break;
-        case FLAG_DJINNI(DJINNI_STEEL)  : msg = MsgNaribweRoomsToNorthInsideSacredIcon; break;
-        case FLAG_DJINNI(DJINNI_MUD)    : msg = MsgNaribweRoomsToNorthBeneathSacredIcon; break;
-        case FLAG_DJINNI(DJINNI_FLOWER) : msg = MsgNaribweRoomsHeadEastBySoutheast; break;
-        case FLAG_DJINNI(DJINNI_MELD)   : msg = MsgNaribweRoomsHeadEastByNortheast; break;
-        case FLAG_DJINNI(DJINNI_PETRA)  : msg = MsgNaribweRoomsHeadNorthByNorthwest; break;
-        case FLAG_DJINNI(DJINNI_SALT)   : msg = MsgNaribweRoomsToNorthwestInRuins; break;
-        case FLAG_DJINNI(DJINNI_GEODE)  : msg = MsgNaribweRoomsHeadWestByNorthwest; break;
-        case FLAG_DJINNI(DJINNI_MOLD)   : msg = MsgNaribweRoomsToNorthInVillage; break;
-        case FLAG_DJINNI(DJINNI_CRYSTAL): msg = MsgNaribweRoomsHeadEastBySoutheastInDesert; break;
-        case FLAG_DJINNI(DJINNI_FOG)    : msg = MsgNaribweRoomsHeadEastByNortheastInCave; break;
-        case FLAG_DJINNI(DJINNI_SOUR)   : msg = MsgNaribweRoomsToSoutheastInPlains; break;
-        case FLAG_DJINNI(DJINNI_CHILL)  : msg = MsgNaribweRoomsToSouthInForestOne; break;
-        case FLAG_DJINNI(DJINNI_STEAM)  : msg = MsgNaribweRoomsToEastBesideBoulder; break;
-        case FLAG_DJINNI(DJINNI_RIME)   : msg = MsgHeadEastByNortheastInThe; break;
-        case FLAG_DJINNI(DJINNI_GEL)    : msg = MsgNaribweRoomsToNorthSomewhereOnSmall; break;
-        case FLAG_DJINNI(DJINNI_EDDY)   : msg = MsgNaribweRoomsHeadNorthByNorthwestInCave; break;
-        case FLAG_DJINNI(DJINNI_BALM)   : msg = MsgNaribweRoomsToNorthInRuinsChilled; break;
-        case FLAG_DJINNI(DJINNI_SERAC)  : msg = MsgHeadEastByNortheastInA; break;
-        case FLAG_DJINNI(DJINNI_CANNON) : msg = MsgNaribweRoomsToEastInMountainPaths; break;
-        case FLAG_DJINNI(DJINNI_SPARK)  : msg = MsgNaribweRoomsToSoutheastInVillageLulled; break;
-        case FLAG_DJINNI(DJINNI_KINDLE) : msg = MsgNaribweRoomsHeadSouthBySoutheast; break;
-        case FLAG_DJINNI(DJINNI_CHAR)   : msg = MsgNaribweRoomsHeadEastBySoutheastInTown; break;
-        case FLAG_DJINNI(DJINNI_COAL)   : msg = MsgNaribweRoomsHeadEastByNortheastOnIsland; break;
-        case FLAG_DJINNI(DJINNI_REFLUX) : msg = MsgNaribweRoomsHeadSouthBySoutheastInRuins; break;
-        case FLAG_DJINNI(DJINNI_CORE)   : msg = MsgNaribweRoomsToNorthwestInForest; break;
-        case FLAG_DJINNI(DJINNI_TINDER) : msg = MsgNaribweRoomsToNorthwestAlongCoast; break;
-        case FLAG_DJINNI(DJINNI_SHINE)  : msg = MsgNaribweRoomsToNorthwestBesideRuins; break;
-        case FLAG_DJINNI(DJINNI_FURY)   : msg = MsgNaribweRoomsHeadNorthByNorthwestAtGreat; break;
-        case FLAG_DJINNI(DJINNI_FUGUE)  : msg = MsgNaribweRoomsToNorthInRuinsChilledByIcy; break;
-        case FLAG_DJINNI(DJINNI_BREATH) : msg = MsgHeadEastByNortheastInACave; break;
-        case FLAG_DJINNI(DJINNI_BLITZ)  : msg = MsgHeadEastBySoutheastInThe; break;
-        case FLAG_DJINNI(DJINNI_ETHER)  : msg = MsgHeadEastBySoutheastInA; break;
-        case FLAG_DJINNI(DJINNI_WAFT)   : msg = MsgToTheNorthInTheMountain; break;
-        case FLAG_DJINNI(DJINNI_HAZE)   : msg = MsgNaribweRoomsToEastSomewhereOnTiny; break;
-        case FLAG_DJINNI(DJINNI_WHEEZE) : msg = MsgNaribweRoomsToEastInForest; break;
-        case FLAG_DJINNI(DJINNI_AROMA)  : msg = MsgNaribweRoomsHeadNorthByNorthwestInVillage; break;
-        case FLAG_DJINNI(DJINNI_WHORL)  : msg = MsgNaribweRoomsInNorthwestInRuins; break;
-        case FLAG_DJINNI(DJINNI_GASP)   : msg = MsgNaribweRoomsHeadNorthByNorthwestNear; break;
-        case FLAG_DJINNI(DJINNI_LULL)   : msg = MsgToTheNorthInTheRuins; break;
-        case FLAG_DJINNI(DJINNI_GALE)   : msg = MsgNaribweRoomsHeadNorthByNortheast; break;
-        default                         : msg = MsgNaribweRoomsInItemYouHavePlaced; break;
+        case FLAG_DJINNI(DJINNI_IRON):
+            msg = MsgNaribweRoomsToEastLiesContinentMoved;
+            break;
+        case FLAG_DJINNI(DJINNI_STEEL):
+            msg = MsgNaribweRoomsToNorthInsideSacredIcon;
+            break;
+        case FLAG_DJINNI(DJINNI_MUD):
+            msg = MsgNaribweRoomsToNorthBeneathSacredIcon;
+            break;
+        case FLAG_DJINNI(DJINNI_FLOWER):
+            msg = MsgNaribweRoomsHeadEastBySoutheast;
+            break;
+        case FLAG_DJINNI(DJINNI_MELD):
+            msg = MsgNaribweRoomsHeadEastByNortheast;
+            break;
+        case FLAG_DJINNI(DJINNI_PETRA):
+            msg = MsgNaribweRoomsHeadNorthByNorthwest;
+            break;
+        case FLAG_DJINNI(DJINNI_SALT):
+            msg = MsgNaribweRoomsToNorthwestInRuins;
+            break;
+        case FLAG_DJINNI(DJINNI_GEODE):
+            msg = MsgNaribweRoomsHeadWestByNorthwest;
+            break;
+        case FLAG_DJINNI(DJINNI_MOLD):
+            msg = MsgNaribweRoomsToNorthInVillage;
+            break;
+        case FLAG_DJINNI(DJINNI_CRYSTAL):
+            msg = MsgNaribweRoomsHeadEastBySoutheastInDesert;
+            break;
+        case FLAG_DJINNI(DJINNI_FOG):
+            msg = MsgNaribweRoomsHeadEastByNortheastInCave;
+            break;
+        case FLAG_DJINNI(DJINNI_SOUR):
+            msg = MsgNaribweRoomsToSoutheastInPlains;
+            break;
+        case FLAG_DJINNI(DJINNI_CHILL):
+            msg = MsgNaribweRoomsToSouthInForestOne;
+            break;
+        case FLAG_DJINNI(DJINNI_STEAM):
+            msg = MsgNaribweRoomsToEastBesideBoulder;
+            break;
+        case FLAG_DJINNI(DJINNI_RIME): msg = MsgHeadEastByNortheastInThe; break;
+        case FLAG_DJINNI(DJINNI_GEL):
+            msg = MsgNaribweRoomsToNorthSomewhereOnSmall;
+            break;
+        case FLAG_DJINNI(DJINNI_EDDY):
+            msg = MsgNaribweRoomsHeadNorthByNorthwestInCave;
+            break;
+        case FLAG_DJINNI(DJINNI_BALM):
+            msg = MsgNaribweRoomsToNorthInRuinsChilled;
+            break;
+        case FLAG_DJINNI(DJINNI_SERAC): msg = MsgHeadEastByNortheastInA; break;
+        case FLAG_DJINNI(DJINNI_CANNON):
+            msg = MsgNaribweRoomsToEastInMountainPaths;
+            break;
+        case FLAG_DJINNI(DJINNI_SPARK):
+            msg = MsgNaribweRoomsToSoutheastInVillageLulled;
+            break;
+        case FLAG_DJINNI(DJINNI_KINDLE):
+            msg = MsgNaribweRoomsHeadSouthBySoutheast;
+            break;
+        case FLAG_DJINNI(DJINNI_CHAR):
+            msg = MsgNaribweRoomsHeadEastBySoutheastInTown;
+            break;
+        case FLAG_DJINNI(DJINNI_COAL):
+            msg = MsgNaribweRoomsHeadEastByNortheastOnIsland;
+            break;
+        case FLAG_DJINNI(DJINNI_REFLUX):
+            msg = MsgNaribweRoomsHeadSouthBySoutheastInRuins;
+            break;
+        case FLAG_DJINNI(DJINNI_CORE):
+            msg = MsgNaribweRoomsToNorthwestInForest;
+            break;
+        case FLAG_DJINNI(DJINNI_TINDER):
+            msg = MsgNaribweRoomsToNorthwestAlongCoast;
+            break;
+        case FLAG_DJINNI(DJINNI_SHINE):
+            msg = MsgNaribweRoomsToNorthwestBesideRuins;
+            break;
+        case FLAG_DJINNI(DJINNI_FURY):
+            msg = MsgNaribweRoomsHeadNorthByNorthwestAtGreat;
+            break;
+        case FLAG_DJINNI(DJINNI_FUGUE):
+            msg = MsgNaribweRoomsToNorthInRuinsChilledByIcy;
+            break;
+        case FLAG_DJINNI(DJINNI_BREATH):
+            msg = MsgHeadEastByNortheastInACave;
+            break;
+        case FLAG_DJINNI(DJINNI_BLITZ):
+            msg = MsgHeadEastBySoutheastInThe;
+            break;
+        case FLAG_DJINNI(DJINNI_ETHER): msg = MsgHeadEastBySoutheastInA; break;
+        case FLAG_DJINNI(DJINNI_WAFT) : msg = MsgToTheNorthInTheMountain; break;
+        case FLAG_DJINNI(DJINNI_HAZE):
+            msg = MsgNaribweRoomsToEastSomewhereOnTiny;
+            break;
+        case FLAG_DJINNI(DJINNI_WHEEZE):
+            msg = MsgNaribweRoomsToEastInForest;
+            break;
+        case FLAG_DJINNI(DJINNI_AROMA):
+            msg = MsgNaribweRoomsHeadNorthByNorthwestInVillage;
+            break;
+        case FLAG_DJINNI(DJINNI_WHORL):
+            msg = MsgNaribweRoomsInNorthwestInRuins;
+            break;
+        case FLAG_DJINNI(DJINNI_GASP):
+            msg = MsgNaribweRoomsHeadNorthByNorthwestNear;
+            break;
+        case FLAG_DJINNI(DJINNI_LULL): msg = MsgToTheNorthInTheRuins; break;
+        case FLAG_DJINNI(DJINNI_GALE):
+            msg = MsgNaribweRoomsHeadNorthByNortheast;
+            break;
+        default: msg = MsgNaribweRoomsInItemYouHavePlaced; break;
     }
     syHeapSlotRelease(HEAP_SLOT_DJINNI_HINTS);
     return msg;
 }
 
-// Opens the houses through the window transition, and keeps the reading's item, smoke and cloud out
-// of sight until a reading needs them.
+// Opens the houses through the window transition, and keeps the reading's item,
+// smoke and cloud out of sight until a reading needs them.
 Sint32 scInit(void)
 {
     ACTOR *actor;
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     fdActorDisableById(ACTOR_FORTUNE_TABLE);
     fdActorDisableById(ACTOR_PLACED_ITEM);
     scFieldActorSetSpritePriority(ACTOR_FORTUNE_TELLER, 2);
     fdActorGet(ACTOR_VILLAGER_ON_BODY_PAINT)->collisionFlags |= ACTOR_NEAR_TALK;
     scFieldActorSetSpritePriority(ACTOR_INNKEEPER, 2);
-    fdActorGet(ACTOR_INNKEEPER)->collisionFlags  |= ACTOR_NEAR_TALK;
+    fdActorGet(ACTOR_INNKEEPER)->collisionFlags |= ACTOR_NEAR_TALK;
 
-    actor                                         = fdActorGet(ACTOR_PLACED_ITEM);
-    actor->motionFlags                            = 0;
-    actor->y.fixed                                = -toFIXED(4);
-    actor->groundHeight                           = -toFIXED(4);
-    fdActorGet(ACTOR_PLACED_ITEM)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    actor               = fdActorGet(ACTOR_PLACED_ITEM);
+    actor->motionFlags  = 0;
+    actor->y.fixed      = -toFIXED(4);
+    actor->groundHeight = -toFIXED(4);
+    fdActorGet(ACTOR_PLACED_ITEM)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     scFieldActorSetSpritePriority(ACTOR_PLACED_ITEM, 1);
     fdActorSetPos(ACTOR_PLACED_ITEM, 0, 0);
 
-    actor                                          = fdActorGet(ACTOR_RISING_SMOKE);
-    actor->motionFlags                             = 0;
-    actor->y.fixed                                 = toFIXED(12);
-    actor->groundHeight                            = toFIXED(12);
-    fdActorGet(ACTOR_RISING_SMOKE)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    actor               = fdActorGet(ACTOR_RISING_SMOKE);
+    actor->motionFlags  = 0;
+    actor->y.fixed      = toFIXED(12);
+    actor->groundHeight = toFIXED(12);
+    fdActorGet(ACTOR_RISING_SMOKE)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     scFieldActorSetSpritePriority(ACTOR_RISING_SMOKE, 1);
     fdActorSetPos(ACTOR_RISING_SMOKE, 0, 0);
 
-    actor                                         = fdActorGet(ACTOR_SMOKE_CLOUD);
-    actor->motionFlags                            = 0;
-    actor->y.fixed                                = toFIXED(12);
-    actor->groundHeight                           = toFIXED(12);
-    fdActorGet(ACTOR_SMOKE_CLOUD)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    actor               = fdActorGet(ACTOR_SMOKE_CLOUD);
+    actor->motionFlags  = 0;
+    actor->y.fixed      = toFIXED(12);
+    actor->groundHeight = toFIXED(12);
+    fdActorGet(ACTOR_SMOKE_CLOUD)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     scFieldActorSetSpritePriority(ACTOR_SMOKE_CLOUD, 1);
     fdActorSetPos(ACTOR_SMOKE_CLOUD, 0, 0);
 
@@ -1024,8 +1176,10 @@ Uint32 SceneExits[] = {
                       Naribwe,
                       NARIBWE_FROM_NARIBWE_ROOMS_NORTHWEST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        NARIBWE_ROOMS_TO_NARIBWE_WEST, Naribwe, NARIBWE_FROM_NARIBWE_ROOMS_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(NARIBWE_ROOMS_TO_NARIBWE_WEST,
+                      Naribwe,
+                      NARIBWE_FROM_NARIBWE_ROOMS_WEST,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(NARIBWE_ROOMS_TO_NARIBWE_SOUTHWEST,
                       Naribwe,
                       NARIBWE_FROM_NARIBWE_ROOMS_SOUTHWEST,
@@ -1038,10 +1192,14 @@ Uint32 SceneExits[] = {
                       Naribwe,
                       NARIBWE_FROM_NARIBWE_ROOMS_NORTHEAST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        NARIBWE_ROOMS_TO_WEST_HUT, NaribweRooms, NARIBWE_ROOMS_FROM_NORTHWEST_HUT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        NARIBWE_ROOMS_TO_NORTHWEST_HUT, NaribweRooms, NARIBWE_ROOMS_FROM_WEST_HUT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(NARIBWE_ROOMS_TO_WEST_HUT,
+                      NaribweRooms,
+                      NARIBWE_ROOMS_FROM_NORTHWEST_HUT,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(NARIBWE_ROOMS_TO_NORTHWEST_HUT,
+                      NaribweRooms,
+                      NARIBWE_ROOMS_FROM_WEST_HUT,
+                      EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -1166,13 +1324,15 @@ ACTOR_PLACE ActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The ways out, the villagers talked to and read, and the fortune-teller's table, until Gabomba's
-// message is carried.
+// The ways out, the villagers talked to and read, and the fortune-teller's
+// table, until Gabomba's message is carried.
 CUE NaribweRoomsCues[] = {
     {CUE_EXIT,
      NARIBWE_ROOMS_TO_NARIBWE_NORTHWEST, CONDITION_ALWAYS,
      NARIBWE_ROOMS_TO_NARIBWE_NORTHWEST},
-    {CUE_EXIT, NARIBWE_ROOMS_TO_NARIBWE_WEST, CONDITION_ALWAYS, NARIBWE_ROOMS_TO_NARIBWE_WEST},
+    {CUE_EXIT,
+     NARIBWE_ROOMS_TO_NARIBWE_WEST, CONDITION_ALWAYS,
+     NARIBWE_ROOMS_TO_NARIBWE_WEST},
     {CUE_EXIT,
      NARIBWE_ROOMS_TO_NARIBWE_SOUTHWEST, CONDITION_ALWAYS,
      NARIBWE_ROOMS_TO_NARIBWE_SOUTHWEST},
@@ -1182,8 +1342,12 @@ CUE NaribweRoomsCues[] = {
     {CUE_EXIT,
      NARIBWE_ROOMS_TO_NARIBWE_NORTHEAST, CONDITION_ALWAYS,
      NARIBWE_ROOMS_TO_NARIBWE_NORTHEAST},
-    {CUE_EXIT, NARIBWE_ROOMS_TO_WEST_HUT, CONDITION_ALWAYS, NARIBWE_ROOMS_TO_WEST_HUT},
-    {CUE_EXIT, NARIBWE_ROOMS_TO_NORTHWEST_HUT, CONDITION_ALWAYS, NARIBWE_ROOMS_TO_NORTHWEST_HUT},
+    {CUE_EXIT,
+     NARIBWE_ROOMS_TO_WEST_HUT, CONDITION_ALWAYS,
+     NARIBWE_ROOMS_TO_WEST_HUT},
+    {CUE_EXIT,
+     NARIBWE_ROOMS_TO_NORTHWEST_HUT, CONDITION_ALWAYS,
+     NARIBWE_ROOMS_TO_NORTHWEST_HUT},
     {CUE_TALK,
      ACTOR_BOY_DIRECTING_TO_THE_FORTUNE_TELLER, CONDITION_ALWAYS,
      MSGNO(MsgNaribweRoomsFortuneTellerLivesAtHighest)},
@@ -1208,7 +1372,9 @@ CUE NaribweRoomsCues[] = {
     {CUE_TALK,
      ACTOR_VILLAGER_ON_ADVENTURE, CONDITION_ALWAYS,
      MSGNO(MsgNaribweRoomsIfYouLikeAdventure)},
-    {CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scNaribweRoomsTalkToInnkeeper)},
+    {CUE_TALK,
+     ACTOR_INNKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(scNaribweRoomsTalkToInnkeeper)},
     {CUE_TALK,
      ACTOR_FORTUNE_TABLE, CONDITION_ALWAYS,
      SCRIPT_REF(scNaribweRoomsTalkToFortuneTeller)},
@@ -1250,7 +1416,9 @@ CUE NaribweRoomsCuesOnReturn[] = {
     {CUE_EXIT,
      NARIBWE_ROOMS_TO_NARIBWE_NORTHWEST, CONDITION_ALWAYS,
      NARIBWE_ROOMS_TO_NARIBWE_NORTHWEST},
-    {CUE_EXIT, NARIBWE_ROOMS_TO_NARIBWE_WEST, CONDITION_ALWAYS, NARIBWE_ROOMS_TO_NARIBWE_WEST},
+    {CUE_EXIT,
+     NARIBWE_ROOMS_TO_NARIBWE_WEST, CONDITION_ALWAYS,
+     NARIBWE_ROOMS_TO_NARIBWE_WEST},
     {CUE_EXIT,
      NARIBWE_ROOMS_TO_NARIBWE_SOUTHWEST, CONDITION_ALWAYS,
      NARIBWE_ROOMS_TO_NARIBWE_SOUTHWEST},
@@ -1260,8 +1428,12 @@ CUE NaribweRoomsCuesOnReturn[] = {
     {CUE_EXIT,
      NARIBWE_ROOMS_TO_NARIBWE_NORTHEAST, CONDITION_ALWAYS,
      NARIBWE_ROOMS_TO_NARIBWE_NORTHEAST},
-    {CUE_EXIT, NARIBWE_ROOMS_TO_WEST_HUT, CONDITION_ALWAYS, NARIBWE_ROOMS_TO_WEST_HUT},
-    {CUE_EXIT, NARIBWE_ROOMS_TO_NORTHWEST_HUT, CONDITION_ALWAYS, NARIBWE_ROOMS_TO_NORTHWEST_HUT},
+    {CUE_EXIT,
+     NARIBWE_ROOMS_TO_WEST_HUT, CONDITION_ALWAYS,
+     NARIBWE_ROOMS_TO_WEST_HUT},
+    {CUE_EXIT,
+     NARIBWE_ROOMS_TO_NORTHWEST_HUT, CONDITION_ALWAYS,
+     NARIBWE_ROOMS_TO_NORTHWEST_HUT},
     {CUE_TALK,
      ACTOR_BOY_DIRECTING_TO_THE_FORTUNE_TELLER, CONDITION_ALWAYS,
      MSGNO(MsgNaribweRoomsIGuessThoseWarriorsLearned)},
@@ -1283,7 +1455,9 @@ CUE NaribweRoomsCuesOnReturn[] = {
     {CUE_TALK,
      ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS,
      SCRIPT_REF(scNaribweRoomsTalkToArmorMerchantOnReturn)},
-    {CUE_TALK, ACTOR_VILLAGER_ON_ADVENTURE, CONDITION_ALWAYS, MSGNO(MsgIfIsTraveling)},
+    {CUE_TALK,
+     ACTOR_VILLAGER_ON_ADVENTURE, CONDITION_ALWAYS,
+     MSGNO(MsgIfIsTraveling)},
     {CUE_TALK,
      ACTOR_INNKEEPER, CONDITION_ALWAYS,
      SCRIPT_REF(scNaribweRoomsTalkToInnkeeperOnReturn)},

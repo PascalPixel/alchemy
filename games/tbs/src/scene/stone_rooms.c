@@ -1,10 +1,11 @@
 // Stone rooms (SceneIdStoneRooms), a rooms map drawn in stone.
 //
-// The game packs rooms of several places that share a tile style onto one map. This one holds two,
-// whose area names differ by entrance.
+// The game packs rooms of several places that share a tile style onto one map.
+// This one holds two, whose area names differ by entrance.
 //
-// The entrance also picks the tables. STONE_ROOMS_FROM_VAULT and STONE_ROOMS_FROM_LUNPA take the
-// thieves' tables, and STONE_ROOMS_FROM_VAULT_REVISIT takes the prisoner's.
+// The entrance also picks the tables. STONE_ROOMS_FROM_VAULT and
+// STONE_ROOMS_FROM_LUNPA take the thieves' tables, and
+// STONE_ROOMS_FROM_VAULT_REVISIT takes the prisoner's.
 //
 // The two rooms, in story order, by the exits that lead in:
 //
@@ -53,24 +54,25 @@ typedef enum STONE_ROOMS_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_LUNPA_HIDDEN_ROOM_CHEST_ELIXIR
 } STONE_ROOMS_METATILE_BEHAVIOR;
 
-// The placed actors, numbering the rows of the table scGetActorPlacements returns.
+// The placed actors, numbering the rows of the table scGetActorPlacements
+// returns.
 //
-// They are the three thieves of StoneRoomsThiefActorPlacements, or the prisoner of
-// StoneRoomsPrisonerActorPlacements in the same first slot.
+// They are the three thieves of StoneRoomsThiefActorPlacements, or the prisoner
+// of StoneRoomsPrisonerActorPlacements in the same first slot.
 typedef enum JAIL_ACTOR_ID
 {
-    // The thieves' leader (SPRITE_MAN_WITH_LONG_DARK_HAIR), in the middle of the metatile.
-    ACTOR_THIEF_LEADER = ACTOR_FIRST_PLACED,
-    // The thief on the left (SPRITE_PERSON_IN_PURPLE).
-    ACTOR_LEFT_THIEF,
-    // The thief on the right (SPRITE_PERSON_IN_PURPLE).
-    ACTOR_RIGHT_THIEF,
+    ACTOR_THIEF_LEADER =
+        ACTOR_FIRST_PLACED, // The thieves' leader
+                            // (SPRITE_MAN_WITH_LONG_DARK_HAIR),
+                            // in the middle of the metatile.
+    ACTOR_LEFT_THIEF,       // The thief on the left (SPRITE_PERSON_IN_PURPLE).
+    ACTOR_RIGHT_THIEF,      // The thief on the right (SPRITE_PERSON_IN_PURPLE).
     // The lone prisoner after the thieves have broken out (SPRITE_STRONGMAN).
     ACTOR_PRISONER = ACTOR_FIRST_PLACED
 } JAIL_ACTOR_ID;
 
-// The jail's occupants count as nearer than they stand for talk and Psynergy targets, so the party
-// reaches them across the bars.
+// The jail's occupants count as nearer than they stand for talk and Psynergy
+// targets, so the party reaches them across the bars.
 //
 // fdFindNearbyTalkTarget scales their distance by 10/13.
 enum
@@ -147,8 +149,8 @@ static void scStoneRoomsLeaderSilencesThieves(void)
     fdScriptEnd();
 }
 
-// In Vault's jail, the thief on the left wishes they had escaped to the cave northeast of Goma
-// Range.
+// In Vault's jail, the thief on the left wishes they had escaped to the cave
+// northeast of Goma Range.
 static void scStoneRoomsLeftThiefRegretsEscape(void)
 {
     fdScriptStart();
@@ -160,8 +162,8 @@ static void scStoneRoomsLeftThiefRegretsEscape(void)
     fdScriptEnd();
 }
 
-// In Vault's jail, the thief on the right shakes his head and says he knew they should have skipped
-// town sooner.
+// In Vault's jail, the thief on the right shakes his head and says he knew they
+// should have skipped town sooner.
 static void scStoneRoomsRightThiefRegretsStaying(void)
 {
     fdScriptStart();
@@ -173,8 +175,8 @@ static void scStoneRoomsRightThiefRegretsStaying(void)
     fdScriptEnd();
 }
 
-// Mind Read on the thieves' leader in Vault's jail shows him thinking he'll be out of this jail
-// before you know it.
+// Mind Read on the thieves' leader in Vault's jail shows him thinking he'll be
+// out of this jail before you know it.
 static void scStoneRoomsReadLeaderMind(void)
 {
     fdScriptStart();
@@ -184,7 +186,8 @@ static void scStoneRoomsReadLeaderMind(void)
     fdScriptEnd();
 }
 
-// Mind Read on the thief on the left shows him wondering whether he will ever run free again.
+// Mind Read on the thief on the left shows him wondering whether he will ever
+// run free again.
 static void scStoneRoomsReadLeftThiefMind(void)
 {
     fdScriptStart();
@@ -194,8 +197,8 @@ static void scStoneRoomsReadLeftThiefMind(void)
     fdScriptEnd();
 }
 
-// Mind Read on the thief on the right shows him wondering whether this is because they stole
-// Hammet's Shaman's Rod.
+// Mind Read on the thief on the right shows him wondering whether this is
+// because they stole Hammet's Shaman's Rod.
 static void scStoneRoomsReadRightThiefMind(void)
 {
     fdScriptStart();
@@ -212,20 +215,22 @@ static void scStoneRoomsLeaveForVault(void)
     syImportScriptSetExitRequest(STONE_ROOMS_TO_VAULT);
 }
 
-// Opens the map through a window transition and lets the party reach the jail's occupants across
-// the bars.
+// Opens the map through a window transition and lets the party reach the jail's
+// occupants across the bars.
 Sint32 scInit(void)
 {
     Sint16 entrance;
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    entrance                   = MainRoutineStateWork.entrance;
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    entrance = MainRoutineStateWork.entrance;
 
     if (entrance == STONE_ROOMS_FROM_LUNPA)
     {
-        // The room is in Vault's area, so coming from Lunpa changes the area and gmArrive asks for
-        // the area name, which AreaNameRules gives as "Lunpa" for this entrance: the town the party
-        // has just left. Clearing the flag keeps that banner from showing.
+        // The room is in Vault's area, so coming from Lunpa changes the area
+        // and gmArrive asks for the area name, which AreaNameRules gives as
+        // "Lunpa" for this entrance: the town the party has just left. Clearing
+        // the flag keeps that banner from showing.
         gmFlagClear(FLAG_SHOW_AREA_NAME);
     }
     else if (entrance == STONE_ROOMS_FROM_VAULT_REVISIT)
@@ -234,9 +239,10 @@ Sint32 scInit(void)
     }
     else
     {
-        fdActorGet(ACTOR_THIEF_LEADER)->collisionFlags |= JAIL_REACH_ACROSS_BARS;
-        fdActorGet(ACTOR_LEFT_THIEF)->collisionFlags   |= JAIL_REACH_ACROSS_BARS;
-        fdActorGet(ACTOR_RIGHT_THIEF)->collisionFlags  |= JAIL_REACH_ACROSS_BARS;
+        fdActorGet(ACTOR_THIEF_LEADER)->collisionFlags |=
+            JAIL_REACH_ACROSS_BARS;
+        fdActorGet(ACTOR_LEFT_THIEF)->collisionFlags  |= JAIL_REACH_ACROSS_BARS;
+        fdActorGet(ACTOR_RIGHT_THIEF)->collisionFlags |= JAIL_REACH_ACROSS_BARS;
     }
 
     return 0;
@@ -310,7 +316,9 @@ const CUE StoneRoomsThiefCues[] = {
 // clang-format on
 
 const CUE StoneRoomsPrisonerCues[] = {
-    {CUE_EXIT, METATILE_BEHAVIOR_VAULT_JAIL_DOOR, CONDITION_ALWAYS, STONE_ROOMS_TO_VAULT_REVISIT},
+    {CUE_EXIT,
+     METATILE_BEHAVIOR_VAULT_JAIL_DOOR, CONDITION_ALWAYS,
+     STONE_ROOMS_TO_VAULT_REVISIT},
     {CUE_TALK, ACTOR_PRISONER, CONDITION_ALWAYS, MsgVaultPrisonerRegretsFight},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_PRISONER, CONDITION_ALWAYS,

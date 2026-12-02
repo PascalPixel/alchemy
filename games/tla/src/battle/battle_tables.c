@@ -1,5 +1,6 @@
-// The battle's small tables: where a formation's enemies stand, the party's weapon sprites, the
-// camera's command matrix, how an ability weakens with distance, and the forms Dullahan takes.
+// The battle's small tables: where a formation's enemies stand, the party's
+// weapon sprites, the camera's command matrix, how an ability weakens with
+// distance, and the forms Dullahan takes.
 
 #include "enemy_ids.h"
 #include "fixed_math.h"
@@ -7,11 +8,12 @@
 #include "sprite_ids.h"
 #include "battle/weapon_kind.h"
 
-// Unused: a word no code names, at the head of the tables; The Broken Seal's is 16.
+// Unused: a word no code names, at the head of the tables; The Broken Seal's is
+// 16.
 const Uint32 BattleTablesUnusedWord           = 17;
 
-// Where a centred formation's enemies stand, as places from the middle of the line: the first in
-// the middle, the rest either side in turn.
+// Where a centred formation's enemies stand, as places from the middle of the
+// line: the first in the middle, the rest either side in turn.
 const Sint8  BattleFormationCenteredOffsets[] = {0, -1, 1, -2, 2, -3, 3, -4, 4};
 
 // clang-format off
@@ -130,8 +132,8 @@ const FIXED BattleCameraCommandMatrix[] = {
 };
 // clang-format on
 
-// How an ability weakens away from the unit aimed at, the same in both games: each a percent by
-// the target's distance from it (battle_targeting.c).
+// How an ability weakens away from the unit aimed at, the same in both games:
+// each a percent by the target's distance from it (battle_targeting.c).
 
 // The chance an effect lands.
 Uint8        RangeFalloffEffectChance[]       = {100, 60, 30, 30, 30, 30};
@@ -153,7 +155,8 @@ Sint32       RangeFalloffHealPp[]             = {100, 80, 60, 40, 20, 10};
 Sint32       RangeFalloffEffectDamage[]       = {100, 50, 30, 10, 10, 10};
 
 // The enemy definitions Dullahan acts as, one drawn at random.
-Uint16       BattleAIDullahanForms[]       = {ENEMY_DULLAHAN, ENEMY_DULLAHAN_B, ENEMY_DULLAHAN_C};
+Uint16       BattleAIDullahanForms[]          = {
+    ENEMY_DULLAHAN, ENEMY_DULLAHAN_B, ENEMY_DULLAHAN_C};
 
 // Unused: three zeros after Dullahan's forms that no code reads.
-Uint16       BattleAIUnusedDullahanForms[] = {0, 0, 0};
+Uint16 BattleAIUnusedDullahanForms[] = {0, 0, 0};

@@ -1,50 +1,57 @@
-// Tret Tree's rooms (SceneIdTreeRooms): the hollow inside of Tret, the holy tree of Kolima Forest,
-// where the party come to face his wrathful side. Six rooms are stacked inside the trunk. Doors in
-// the four upper floors lead out onto his branches (SceneIdTretTreeBranch, tret_tree_branch.c),
-// where vines climb from one floor's door to the next.
+// Tret Tree's rooms (SceneIdTreeRooms): the hollow inside of Tret, the holy
+// tree of Kolima Forest, where the party come to face his wrathful side. Six
+// rooms are stacked inside the trunk. Doors in the four upper floors lead out
+// onto his branches (SceneIdTretTreeBranch, tret_tree_branch.c), where vines
+// climb from one floor's door to the next.
 //
-// The party come in from Kolima Forest (kolima_forest_tree.c) by the door at the south end of the
-// entrance room (metatile (30, 16)), a maze of root walls with a round hole in the middle of its
-// floor (metatile (30, 9)). A vine near its north wall (metatile (26, 4)) climbs to the second
+// The party come in from Kolima Forest (kolima_forest_tree.c) by the door at
+// the south end of the entrance room (metatile (30, 16)), a maze of root walls
+// with a round hole in the middle of its floor (metatile (30, 9)). A vine near
+// its north wall (metatile (26, 4)) climbs to the second floor.
+//
+// The floors above are spider webs stretched over holes, with yellow leaves
+// lying on them. Isaac crosses a web by jumping two metatiles at a time from
+// leaf to leaf (scTreeRoomsJumpOffLeaf). The first time he lands on a leaf it
+// tears. The next time it breaks, and he falls through into the room below,
+// straight under the leaf (scTreeRoomsStepOnLeaf). Four leaves are torn from
+// the start.
+//
+// The second floor's web holds nine leaves, and its west and east doors lead
+// out onto the branches. Its leaves drop Isaac into the entrance room.
+//
+// The third floor, entered from the branches by its south or east door, has a
+// leaf on a web either side of the Healing Ring's chest, a Psynergy Stone by
+// its north wall and a vine up to the fourth floor. Its leaves drop him to the
+// second floor. A third web, in the south-west, has only a small spider on it.
+//
+// The fourth floor is bare, with a hole in the middle of its floor, the top of
+// the vine from the third floor, a west door and a south door.
+//
+// The fifth floor, the highest, is one great web of ten leaves beside the Nut's
+// chest, entered by its west or east door. Its leaves drop him to the fourth
 // floor.
 //
-// The floors above are spider webs stretched over holes, with yellow leaves lying on them. Isaac
-// crosses a web by jumping two metatiles at a time from leaf to leaf (scTreeRoomsJumpOffLeaf). The
-// first time he lands on a leaf it tears. The next time it breaks, and he falls through into the
-// room below, straight under the leaf (scTreeRoomsStepOnLeaf). Four leaves are torn from the start.
+// The leaf in the middle of the fifth floor's web is the way to Tret. It drops
+// Isaac through the holes in the fourth, third and second floors and the
+// entrance room, in turn, into Tret's room under the entrance room, where his
+// face looks out of the north wall (scTreeRoomsLandFromFall).
 //
-// The second floor's web holds nine leaves, and its west and east doors lead out onto the
-// branches. Its leaves drop Isaac into the entrance room.
+// Walking up to the face starts the battle with Tret (scTreeRoomsFightTret).
+// Afterwards he comes to himself, finds he turned the people of Kolima into
+// trees, fails to free them and sinks away, and a vine grows in the middle of
+// his room (scTreeRoomsPlayPostBattleConversation). From then on that vine
+// joins his room and the hole in the entrance room's floor. FLAG_TRET_DEFEATED
+// records the battle won and the conversation over. In Kolima Forest it lets
+// Hermes' Water heal Tret and lift the curse.
 //
-// The third floor, entered from the branches by its south or east door, has a leaf on a web either
-// side of the Healing Ring's chest, a Psynergy Stone by its north wall and a vine up to the fourth
-// floor. Its leaves drop him to the second floor. A third web, in the south-west, has only a small
-// spider on it.
-//
-// The fourth floor is bare, with a hole in the middle of its floor, the top of the vine from the
-// third floor, a west door and a south door.
-//
-// The fifth floor, the highest, is one great web of ten leaves beside the Nut's chest, entered by
-// its west or east door. Its leaves drop him to the fourth floor.
-//
-// The leaf in the middle of the fifth floor's web is the way to Tret. It drops Isaac through the
-// holes in the fourth, third and second floors and the entrance room, in turn, into Tret's room
-// under the entrance room, where his face looks out of the north wall (scTreeRoomsLandFromFall).
-//
-// Walking up to the face starts the battle with Tret (scTreeRoomsFightTret). Afterwards he comes to
-// himself, finds he turned the people of Kolima into trees, fails to free them and sinks away, and
-// a vine grows in the middle of his room (scTreeRoomsPlayPostBattleConversation). From then on that
-// vine joins his room and the hole in the entrance room's floor. FLAG_TRET_DEFEATED records the
-// battle won and the conversation over. In Kolima Forest it lets Hermes' Water heal Tret and lift
-// the curse.
-//
-// The light inside the tree slowly swells and fades (scTretPaletteUpdateMapTint), and casting
-// Reveal stops it.
+// The light inside the tree slowly swells and fades
+// (scTretPaletteUpdateMapTint), and casting Reveal stops it.
 //
 // Each leaf has a temporary flag of its own, set when it tears
-// (FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN and the others). The metatiles of a leaf carry the
-// number of the entrance its fall lands at, so the step cues name them by those entrances. A torn
-// leaf is redrawn after a battle (FLAG_KEEP_PARTY_POSITION) from TreeRoomsMapPatches.
+// (FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN and the others). The metatiles of a
+// leaf carry the number of the entrance its fall lands at, so the step cues
+// name them by those entrances. A torn leaf is redrawn after a battle
+// (FLAG_KEEP_PARTY_POSITION) from TreeRoomsMapPatches.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -60,7 +67,8 @@
 
 extern Sint16 TreeRoomsMapPatches[];
 
-// The columns of a row of TreeRoomsMapPatches, six halfwords, whose rows run on until a flag of -1.
+// The columns of a row of TreeRoomsMapPatches, six halfwords, whose rows run on
+// until a flag of -1.
 enum
 {
     MAP_PATCH_FLAG,
@@ -86,58 +94,67 @@ extern ACTOR_PLACE       TreeRoomsActorPlacements[];
 extern CUE               TreeRoomsCues[];
 extern Sint32            TreeRoomsTintIndex;
 
-// Tret's face in the north wall of his room (SPRITE_TRET), the first actor placed after the party,
-// and a second Tret actor (SPRITE_TRET_GENTLE) placed at the same spot.
+// Tret's face in the north wall of his room (SPRITE_TRET), the first actor
+// placed after the party, and a second Tret actor (SPRITE_TRET_GENTLE) placed
+// at the same spot.
 //
-// Both speak Tret's lines. The face scorns the party before the battle; the second roars before it
-// and speaks every line after it.
+// Both speak Tret's lines. The face scorns the party before the battle; the
+// second roars before it and speaks every line after it.
 enum
 {
     ACTOR_TRET = ACTOR_FIRST_PLACED,
-    // Kept hidden (SPRITE_COLOR_HIDDEN): only a speaker.
-    ACTOR_SECOND_TRET
+    ACTOR_SECOND_TRET // Kept hidden (SPRITE_COLOR_HIDDEN): only a speaker.
 };
 
-// The speaker of a message. Every speaker in this scene has SPEAKER_WINDOW_BELOW.
+// The speaker of a message. Every speaker in this scene has
+// SPEAKER_WINDOW_BELOW.
 #define TREE_ROOMS_SPEAKER(actorId) (SPEAKER_WINDOW_BELOW | (actorId))
 
-// The metatiles Tret Tree's examine and step cues answer besides the doors, the vines and the
-// leaves. The doors' metatiles and the tops of the vines that lead down carry the numbers of their
-// exits, and each leaf's metatile the number of the entrance its fall lands at.
+// The metatiles Tret Tree's examine and step cues answer besides the doors, the
+// vines and the leaves. The doors' metatiles and the tops of the vines that
+// lead down carry the numbers of their exits, and each leaf's metatile the
+// number of the entrance its fall lands at.
 typedef enum TREE_ROOMS_METATILE_BEHAVIOR
 {
-    // The row in front of Tret's face in the lowest room, (9, 5) to (11, 5).
-    METATILE_BEHAVIOR_TREE_ROOMS_BEFORE_TRET        = 40,
-    // The Healing Ring's chest on the third floor, between its webs (10, 24).
-    METATILE_BEHAVIOR_TREE_ROOMS_HEALING_RING_CHEST = 100,
-    // The Nut's chest on the fifth floor, east of its web (54, 25).
-    METATILE_BEHAVIOR_TREE_ROOMS_NUT_CHEST          = 101,
+    METATILE_BEHAVIOR_TREE_ROOMS_BEFORE_TRET = 40, // The row in front of Tret's
+                                                   // face in the lowest room,
+                                                   // (9, 5) to (11, 5).
+    METATILE_BEHAVIOR_TREE_ROOMS_HEALING_RING_CHEST = 100, // The Healing Ring's
+                                                           // chest on the third
+                                                           // floor, between its
+                                                           // webs (10, 24).
+    METATILE_BEHAVIOR_TREE_ROOMS_NUT_CHEST      = 101, // The Nut's chest on the
+                                                       // fifth floor, east of
+                                                       // its web (54, 25).
     // The Psynergy Stone by the third floor's north wall (9, 21).
-    METATILE_BEHAVIOR_TREE_ROOMS_PSYNERGY_STONE     = 102
+    METATILE_BEHAVIOR_TREE_ROOMS_PSYNERGY_STONE = 102
 } TREE_ROOMS_METATILE_BEHAVIOR;
 
 // How long Isaac spins as he drops through a broken leaf.
 #define LEAF_FALL_SPIN_TICKS         30
-// A spark Tret sends out spirals away from his face for 80 ticks, shrinking over the first 40.
+// A spark Tret sends out spirals away from his face for 80 ticks, shrinking
+// over the first 40.
 #define SWIRL_SPARK_LAST_TICK        79
 #define SWIRL_SPARK_SHRINK_LAST_TICK 39
-// The light's slow swell inside Tret (scTretPaletteUpdateMapTint) covers background palettes 1 to 4
-// but palette 4's last colour.
+// The light's slow swell inside Tret (scTretPaletteUpdateMapTint) covers
+// background palettes 1 to 4 but palette 4's last colour.
 #define TRET_TINT_COLOR_COUNT        (4 * PALETTE_COLORS - 1)
 #define TRET_TINT_CHANNEL_MAX        31
 // The red step that ends TreeRoomsTintSteps, where the swell starts over.
 #define TRET_TINT_END                99
 
-// The fall from the fifth floor's centre leaf goes down a floor at a time through entrances ten
-// apart: TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF on the fourth floor, then
-// TREE_ROOMS_FALL_THROUGH_A to _C, then TREE_ROOMS_FALL_LANDING in Tret's room.
-#define FALL_ENTRANCE_STEP           (TREE_ROOMS_FALL_THROUGH_B - TREE_ROOMS_FALL_THROUGH_C)
+// The fall from the fifth floor's centre leaf goes down a floor at a time
+// through entrances ten apart: TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF on the
+// fourth floor, then TREE_ROOMS_FALL_THROUGH_A to _C, then
+// TREE_ROOMS_FALL_LANDING in Tret's room.
+#define FALL_ENTRANCE_STEP                                                     \
+    (TREE_ROOMS_FALL_THROUGH_B - TREE_ROOMS_FALL_THROUGH_C)
 
 static void scTretPaletteSaveMapColors(void);
 static void scTretPaletteUpdateMapTint(void);
 
-// The face changes scTreeRoomsChangeFace plays on Tret. Each starts from the face with its eyes
-// open, and the wrathful ones are on his wrathful face.
+// The face changes scTreeRoomsChangeFace plays on Tret. Each starts from the
+// face with its eyes open, and the wrathful ones are on his wrathful face.
 typedef enum TREE_ROOMS_FACE_CHANGE
 {
     TRET_FACE_CHANGE_CLOSE_EYES          = 0,
@@ -151,8 +168,7 @@ typedef enum TREE_ROOMS_FACE_CHANGE
     TRET_FACE_CHANGE_WRATHFUL_OPEN_EYES  = 8,
     TRET_FACE_CHANGE_WRATHFUL_LOOK_RIGHT = 9,
     TRET_FACE_CHANGE_WRATHFUL_LOOK_LEFT  = 10,
-    // Twice.
-    TRET_FACE_CHANGE_WRATHFUL_BLINK      = 11,
+    TRET_FACE_CHANGE_WRATHFUL_BLINK      = 11, // Twice.
     // As TRET_FACE_CHANGE_WRATHFUL_OPEN_EYES.
     TRET_FACE_CHANGE_WRATHFUL_STARE      = 12
 } TREE_ROOMS_FACE_CHANGE;
@@ -162,8 +178,9 @@ static void                  scTreeRoomsSpawnSwirlSparks(void);
 static void                  scTreeRoomsApplyFlaggedMapPatches(void);
 static void                  scTreeRoomsLandFromFall(void);
 
-// Where the sparks spring from, the tick of their 121-tick cycle, and the halfword of the scene's
-// local state that keeps the entrance of the leaf Isaac last landed on, -1 once he jumps off.
+// Where the sparks spring from, the tick of their 121-tick cycle, and the
+// halfword of the scene's local state that keeps the entrance of the leaf Isaac
+// last landed on, -1 once he jumps off.
 static FIELD_POS SparkOrigin ALIGNED(8);
 static Sint32                SparkTick;
 static Sint16               *LastLeaf;
@@ -172,12 +189,13 @@ static Sint16               *LastLeaf;
 
 #include "shared/field_effect_spawn.c"
 
-// Each leaf's flag is set once the leaf is torn, so that landing on it again breaks it. Four start
-// torn: scInit sets their flags.
+// Each leaf's flag is set once the leaf is torn, so that landing on it again
+// breaks it. Four start torn: scInit sets their flags.
 
 // Second floor, the west of the pair in the north of the web, metatile (49, 6).
 #define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN            FLAG_SCENE_TEMP(0x00)
-// Second floor, the east of the pair in the north, metatile (51, 6); starts torn.
+// Second floor, the east of the pair in the north, metatile (51, 6); starts
+// torn.
 #define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_B_TORN            FLAG_SCENE_TEMP(0x01)
 // Second floor, the upper of the two down the west side, metatile (46, 8).
 #define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_C_TORN            FLAG_SCENE_TEMP(0x02)
@@ -224,9 +242,10 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return TreeRoomsEntrances;
 }
 
-// Returns the tops of the three vines that climb to the room above: from the entrance room to the
-// second floor, from the third floor to the fourth, and, once Tret is beaten, from Tret's room to
-// the entrance room. Climbing to between 28 and 36 pixels up one of them takes Isaac through.
+// Returns the tops of the three vines that climb to the room above: from the
+// entrance room to the second floor, from the third floor to the fourth, and,
+// once Tret is beaten, from Tret's room to the entrance room. Climbing to
+// between 28 and 36 pixels up one of them takes Isaac through.
 const SCENE_EXIT_REGION *scGetExitRegions(void)
 {
     return TreeRoomsRegions;
@@ -237,22 +256,28 @@ const Uint32 *scGetExits(void)
     return TreeRoomsExits;
 }
 
-// Returns the party's other slots (Garet, Ivan and, once she has joined, Mia), placed for the
-// scripts, and the two Tret actors.
+// Returns the party's other slots (Garet, Ivan and, once she has joined, Mia),
+// placed for the scripts, and the two Tret actors.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     return TreeRoomsActorPlacements;
 }
 
-// Isaac landing on a leaf on one of Tret Tree's webs tears it the first time. The next time the
-// leaf breaks: he starts in surprise, spins as he drops through the web, leaving a hole where the
-// leaf lay, and falls into the room below, landing straight under the leaf. The torn leaf and the
-// hole are pictures kept on a spare row of the map (`srcColumn` on `srcRow`, and the row below it),
-// copied over the leaf's metatile in the map's upper layer. `entrance` is where the fall lands.
-// `LastLeaf` keeps a landing from counting again while he stands on the leaf, until he jumps off it
-// (scTreeRoomsJumpOffLeaf). FLAG_ARRIVE_FALLING has him drop into the room below, except from the
-// fifth floor's centre leaf, whose fall goes on down through the rooms (scInit).
-static void scTreeRoomsStepOnLeaf(Sint32 leafFlag, Sint32 srcColumn, Sint32 srcRow, Sint32 entrance)
+// Isaac landing on a leaf on one of Tret Tree's webs tears it the first time.
+// The next time the leaf breaks: he starts in surprise, spins as he drops
+// through the web, leaving a hole where the leaf lay, and falls into the room
+// below, landing straight under the leaf. The torn leaf and the hole are
+// pictures kept on a spare row of the map (`srcColumn` on `srcRow`, and the row
+// below it), copied over the leaf's metatile in the map's upper layer.
+// `entrance` is where the fall lands. `LastLeaf` keeps a landing from counting
+// again while he stands on the leaf, until he jumps off it
+// (scTreeRoomsJumpOffLeaf). FLAG_ARRIVE_FALLING has him drop into the room
+// below, except from the fifth floor's centre leaf, whose fall goes on down
+// through the rooms (scInit).
+static void scTreeRoomsStepOnLeaf(Sint32 leafFlag,
+                                  Sint32 srcColumn,
+                                  Sint32 srcRow,
+                                  Sint32 entrance)
 {
     Sint32 destColumn;
     Sint32 destRow;
@@ -273,7 +298,8 @@ static void scTreeRoomsStepOnLeaf(Sint32 leafFlag, Sint32 srcColumn, Sint32 srcR
         gmFlagSet(leafFlag);
         return;
     }
-    // Landing on a torn leaf: draw the hole and spin Isaac down through the web.
+    // Landing on a torn leaf: draw the hole and spin Isaac down through the
+    // web.
     *LastLeaf = -1;
     fdMapGridCopyMetatiles(srcColumn, srcRow + 1, 1, 1, destColumn, destRow);
     sySoundPlay(SE_CURSE_FALL);
@@ -281,7 +307,8 @@ static void scTreeRoomsStepOnLeaf(Sint32 leafFlag, Sint32 srcColumn, Sint32 srcR
     fdScriptSetDestination(SCENE_TREE_ROOMS, entrance);
     fdActorSetAnimation(leaderActorId, ANIM_LEADER_WALK_BACKWARDS);
     fdActorSetSpriteFlags(fdActorGet(leaderActorId), 0);
-    fdActorSetAttachedEffect(leaderActorId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
+    fdActorSetAttachedEffect(leaderActorId,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdScriptWait(30);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     actor->motionFlags  = ACTOR_FALLS;
@@ -300,81 +327,106 @@ static void scTreeRoomsStepOnLeaf(Sint32 leafFlag, Sint32 srcColumn, Sint32 srcR
         gmFlagSet(FLAG_ARRIVE_FALLING);
 }
 
-// The leaves' step cues, one for each leaf: each passes its flag, the column of its torn picture on
-// the spare row and its landing entrance to scTreeRoomsStepOnLeaf. The second floor's nine are
-// lettered A to I in the order of their landing entrances. A leaf on the second floor drops Isaac
-// into the entrance room, on the third to the second floor, and on the fifth to the fourth.
+// The leaves' step cues, one for each leaf: each passes its flag, the column of
+// its torn picture on the spare row and its landing entrance to
+// scTreeRoomsStepOnLeaf. The second floor's nine are lettered A to I in the
+// order of their landing entrances. A leaf on the second floor drops Isaac into
+// the entrance room, on the third to the second floor, and on the fifth to the
+// fourth.
 
 static void scTreeRoomsStepOnSecondFloorLeafA(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN, 64, 35, TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_A);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN,
+                          64,
+                          35,
+                          TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_A);
 }
 
 static void scTreeRoomsStepOnSecondFloorLeafB(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_SECOND_FLOOR_LEAF_B_TORN, 65, 35, TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_B);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_SECOND_FLOOR_LEAF_B_TORN,
+                          65,
+                          35,
+                          TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_B);
 }
 
 // The leaf Isaac can jump to from the floor by the west door.
 static void scTreeRoomsStepOnSecondFloorLeafC(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_SECOND_FLOOR_LEAF_C_TORN, 66, 35, TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_C);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_SECOND_FLOOR_LEAF_C_TORN,
+                          66,
+                          35,
+                          TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_C);
 }
 
 static void scTreeRoomsStepOnSecondFloorLeafD(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_SECOND_FLOOR_LEAF_D_TORN, 67, 35, TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_D);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_SECOND_FLOOR_LEAF_D_TORN,
+                          67,
+                          35,
+                          TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_D);
 }
 
 static void scTreeRoomsStepOnSecondFloorLeafE(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_SECOND_FLOOR_LEAF_E_TORN, 68, 35, TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_E);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_SECOND_FLOOR_LEAF_E_TORN,
+                          68,
+                          35,
+                          TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_E);
 }
 
 static void scTreeRoomsStepOnSecondFloorLeafF(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_SECOND_FLOOR_LEAF_F_TORN, 69, 35, TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_F);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_SECOND_FLOOR_LEAF_F_TORN,
+                          69,
+                          35,
+                          TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_F);
 }
 
 static void scTreeRoomsStepOnSecondFloorLeafG(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_SECOND_FLOOR_LEAF_G_TORN, 70, 35, TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_G);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_SECOND_FLOOR_LEAF_G_TORN,
+                          70,
+                          35,
+                          TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_G);
 }
 
 static void scTreeRoomsStepOnSecondFloorLeafH(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_SECOND_FLOOR_LEAF_H_TORN, 71, 35, TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_H);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_SECOND_FLOOR_LEAF_H_TORN,
+                          71,
+                          35,
+                          TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_H);
 }
 
 static void scTreeRoomsStepOnSecondFloorLeafI(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_SECOND_FLOOR_LEAF_I_TORN, 72, 35, TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_I);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_SECOND_FLOOR_LEAF_I_TORN,
+                          72,
+                          35,
+                          TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_I);
 }
 
 // West of the Healing Ring's chest.
 static void scTreeRoomsStepOnThirdFloorWestLeaf(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_THIRD_FLOOR_WEST_LEAF_TORN, 73, 35, TREE_ROOMS_FROM_THIRD_FLOOR_WEST_LEAF);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_THIRD_FLOOR_WEST_LEAF_TORN,
+                          73,
+                          35,
+                          TREE_ROOMS_FROM_THIRD_FLOOR_WEST_LEAF);
 }
 
 // East of the Healing Ring's chest, below the vine to the fourth floor.
 static void scTreeRoomsStepOnThirdFloorEastLeaf(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_THIRD_FLOOR_EAST_LEAF_TORN, 74, 35, TREE_ROOMS_FROM_THIRD_FLOOR_EAST_LEAF);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_THIRD_FLOOR_EAST_LEAF_TORN,
+                          74,
+                          35,
+                          TREE_ROOMS_FROM_THIRD_FLOOR_EAST_LEAF);
 }
 
-// The way to Tret: the fall goes on through every room below it (scInit) into Tret's room.
+// The way to Tret: the fall goes on through every room below it (scInit) into
+// Tret's room.
 static void scTreeRoomsStepOnFifthFloorCenterLeaf(void)
 {
     scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_FIFTH_FLOOR_CENTER_LEAF_TORN,
@@ -393,8 +445,10 @@ static void scTreeRoomsStepOnFifthFloorNorthwestLeaf(void)
 
 static void scTreeRoomsStepOnFifthFloorNorthLeaf(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_FIFTH_FLOOR_NORTH_LEAF_TORN, 76, 35, TREE_ROOMS_FROM_FIFTH_FLOOR_NORTH_LEAF);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_FIFTH_FLOOR_NORTH_LEAF_TORN,
+                          76,
+                          35,
+                          TREE_ROOMS_FROM_FIFTH_FLOOR_NORTH_LEAF);
 }
 
 // West of the Nut's chest.
@@ -408,18 +462,22 @@ static void scTreeRoomsStepOnFifthFloorNortheastLeaf(void)
 
 static void scTreeRoomsStepOnFifthFloorWestLeaf(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_FIFTH_FLOOR_WEST_LEAF_TORN, 78, 35, TREE_ROOMS_FROM_FIFTH_FLOOR_WEST_LEAF);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_FIFTH_FLOOR_WEST_LEAF_TORN,
+                          78,
+                          35,
+                          TREE_ROOMS_FROM_FIFTH_FLOOR_WEST_LEAF);
 }
 
 static void scTreeRoomsStepOnFifthFloorEastLeaf(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_FIFTH_FLOOR_EAST_LEAF_TORN, 80, 35, TREE_ROOMS_FROM_FIFTH_FLOOR_EAST_LEAF);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_FIFTH_FLOOR_EAST_LEAF_TORN,
+                          80,
+                          35,
+                          TREE_ROOMS_FROM_FIFTH_FLOOR_EAST_LEAF);
 }
 
-// Its fall lands not straight below but where the west leaf's does, two metatiles further north
-// (metatile (28, 26)).
+// Its fall lands not straight below but where the west leaf's does, two
+// metatiles further north (metatile (28, 26)).
 static void scTreeRoomsStepOnFifthFloorSouthwestLeaf(void)
 {
     scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHWEST_LEAF_TORN,
@@ -430,8 +488,10 @@ static void scTreeRoomsStepOnFifthFloorSouthwestLeaf(void)
 
 static void scTreeRoomsStepOnFifthFloorSouthLeaf(void)
 {
-    scTreeRoomsStepOnLeaf(
-        FLAG_TRET_TREE_FIFTH_FLOOR_SOUTH_LEAF_TORN, 82, 35, TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTH_LEAF);
+    scTreeRoomsStepOnLeaf(FLAG_TRET_TREE_FIFTH_FLOOR_SOUTH_LEAF_TORN,
+                          82,
+                          35,
+                          TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTH_LEAF);
 }
 
 static void scTreeRoomsStepOnFifthFloorSoutheastLeaf(void)
@@ -451,27 +511,31 @@ static void scTreeRoomsStepOnFifthFloorFarSoutheastLeaf(void)
                           TREE_ROOMS_FROM_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF);
 }
 
-// Walking while Isaac stands on a leaf in Tret Tree makes him jump two metatiles that way, over the
-// web to the next leaf, wherever there is room to land (fdTryJumpForward). Once he has jumped,
-// `LastLeaf` is cleared, so that the leaf he lands on counts as a fresh landing.
+// Walking while Isaac stands on a leaf in Tret Tree makes him jump two
+// metatiles that way, over the web to the next leaf, wherever there is room to
+// land (fdTryJumpForward). Once he has jumped, `LastLeaf` is cleared, so that
+// the leaf he lands on counts as a fresh landing.
 static void scTreeRoomsJumpOffLeaf(void)
 {
     if (fdTryJumpForward() == 0)
         *LastLeaf = -1;
 }
 
-// Returns the doors, the vines, the leaves, Tret, Reveal, the chests and the Psynergy Stone.
+// Returns the doors, the vines, the leaves, Tret, Reveal, the chests and the
+// Psynergy Stone.
 const CUE *scGetCues(void)
 {
     return TreeRoomsCues;
 }
 
-// Walking up to Tret's face in the north wall of the lowest room in Tret Tree (metatiles (9, 5) to
-// (11, 5)) starts the battle with him. He roars "Hm HROOOM!!!", Garet, Ivan and Mia, once she has
-// joined, gather beside Isaac before him, and his face turns wrathful: "You hoped to find my kindly
-// self?" The party start back, and he swears they will all become trees before the screen breaks
-// into bars for the battle. It runs only while FLAG_TRET_DEFEATED is clear. The battle returns to
-// TREE_ROOMS_AFTER_FIGHT_TRET, where the setup plays scTreeRoomsPlayPostBattleConversation.
+// Walking up to Tret's face in the north wall of the lowest room in Tret Tree
+// (metatiles (9, 5) to (11, 5)) starts the battle with him. He roars "Hm
+// HROOOM!!!", Garet, Ivan and Mia, once she has joined, gather beside Isaac
+// before him, and his face turns wrathful: "You hoped to find my kindly self?"
+// The party start back, and he swears they will all become trees before the
+// screen breaks into bars for the battle. It runs only while FLAG_TRET_DEFEATED
+// is clear. The battle returns to TREE_ROOMS_AFTER_FIGHT_TRET, where the setup
+// plays scTreeRoomsPlayPostBattleConversation.
 static void scTreeRoomsFightTret(void)
 {
     Sint32 hasMia;
@@ -528,32 +592,41 @@ static void scTreeRoomsFightTret(void)
     fdActorStartRepeatedMotion(ACTOR_GARET, 1);
     fdActorStartRepeatedMotion(ACTOR_MIA, 1);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 1);
-    // "Your powers protected you in the forest, but now you are in the heart of my power!"
+    // "Your powers protected you in the forest, but now you are in the heart of
+    // my power!"
     fdScriptShowMessage(TREE_ROOMS_SPEAKER(ACTOR_TRET), 0);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MIA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IVAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_WRATHFUL_BLINK);
     // "Here, you will all become trees, and you'll wither with the rest of us!"
     fdScriptShowMessage(TREE_ROOMS_SPEAKER(ACTOR_TRET), 0);
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     FieldStateWork->transitionFrame = 64;
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdScriptSetAfterBattleDestination(SCENE_TREE_ROOMS, TREE_ROOMS_AFTER_FIGHT_TRET);
+    fdScriptSetAfterBattleDestination(SCENE_TREE_ROOMS,
+                                      TREE_ROOMS_AFTER_FIGHT_TRET);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_TRET_MERCURY, 0);
     fdScriptEnd();
 }
 
-// After the battle with Tret, the view slides down the middle of his room as a vine grows up out of
-// the floor, and Tret comes to himself ("Oh... Mmmmm..."). He thanks the party and says good-bye,
-// but Garet and Ivan will not let him die while they still need his help. Learning that he turned
-// the people of Kolima into trees, he tries to free them: the room turns purple and sparks swirl
-// out from his face, but his power no longer reaches Kolima. His face sinks into the wall, and the
-// party resolve to heal him. Only then is FLAG_TRET_DEFEATED set and the light's slow swell started
-// again (scTretPaletteUpdateMapTint). Answering "Do you need something?" with no makes Garet and
-// Ivan scold Isaac.
+// After the battle with Tret, the view slides down the middle of his room as a
+// vine grows up out of the floor, and Tret comes to himself ("Oh... Mmmmm...").
+// He thanks the party and says good-bye, but Garet and Ivan will not let him
+// die while they still need his help. Learning that he turned the people of
+// Kolima into trees, he tries to free them: the room turns purple and sparks
+// swirl out from his face, but his power no longer reaches Kolima. His face
+// sinks into the wall, and the party resolve to heal him. Only then is
+// FLAG_TRET_DEFEATED set and the light's slow swell started again
+// (scTretPaletteUpdateMapTint). Answering "Do you need something?" with no
+// makes Garet and Ivan scold Isaac.
 static void scTreeRoomsPlayPostBattleConversation(void)
 {
     Sint32        hasMia;
@@ -585,7 +658,7 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     }
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     sySynch(10);
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
+    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     FieldStateWork->transitionFrame = 48;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -594,8 +667,8 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdCameraMoveTo(168, CAMERA_KEEP, 152, 1);
     fdCameraWaitForMove();
     fdScriptWait(10);
-    // The vine grows up out of the middle of the floor, a metatile taller every four ticks, and
-    // can be climbed like the one in the entrance room.
+    // The vine grows up out of the middle of the floor, a metatile taller every
+    // four ticks, and can be climbed like the one in the entrance room.
     sySoundPlay(SE_MAP_EXIT);
     fdMapGridCopyMetatileAttributes(26, 3, 1, 2, 10, 8);
     fdMapGridCopyMetatiles(26, 38, 1, 1, 10, 43);
@@ -608,7 +681,8 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     sySynch(80);
     fdScriptSetMessageId(MsgTretMmmmm);
     // "Oh... Mmmmm..."
-    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(
+        TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     fdActorStartRepeatedMotion(ACTOR_MIA, 2);
@@ -622,7 +696,8 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     sySoundPlay(MUS_FOREST_THEME);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_BLINK);
     // "What has happened to me?"
-    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(
+        TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -631,22 +706,31 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdScriptShowMessage(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0);
     fdScriptWait(40);
     // "And you defeated the evil within me?"
-    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(
+        TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
     fdScriptWait(20);
-    // "I thank you. I could not leave this world with so much evil in my heart."
-    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    // "I thank you. I could not leave this world with so much evil in my
+    // heart."
+    scFieldScriptShowMessageThenWait(
+        TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     fdScriptWait(40);
-    // "I am free now to leave the world without regret. Good-bye, great warriors."
-    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    // "I am free now to leave the world without regret. Good-bye, great
+    // warriors."
+    scFieldScriptShowMessageThenWait(
+        TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MIA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IVAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 10);
@@ -661,7 +745,8 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     fdScriptWait(40);
     // "...What?"
-    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
+    scFieldScriptShowMessageThenWait(
+        TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     fdActorStartRepeatedMotion(ACTOR_MIA, 2);
@@ -690,13 +775,15 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_BLINK);
     fdScriptSetMessageId(MsgTretTurnedPeopleKolima);
     // "I turned the people of Kolima into trees?"
-    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(
+        TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     // "Hroom! I must release them before they die with the forest!"
-    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
+    scFieldScriptShowMessageThenWait(
+        TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     fdScriptWait(20);
-    // Tret tries to release the people of Kolima: the room turns purple and sparks swirl out from
-    // his face, then fade.
+    // Tret tries to release the people of Kolima: the room turns purple and
+    // sparks swirl out from his face, then fade.
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24), PALETTES_BG);
     fdPaletteFadeStartInterpolation(20);
@@ -725,7 +812,8 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_BLINK);
     fdScriptWait(20);
     // "I can't do it... My power no longer reaches Kolima..."
-    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
+    scFieldScriptShowMessageThenWait(
+        TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     // "People of Kolima... Forgive me..."
     fdScriptShowMessage(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0);
@@ -735,7 +823,8 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     // "Tret's too weak! He doesn't have the power to save Kolima."
     fdScriptShowMessage(TREE_ROOMS_SPEAKER(ACTOR_GARET), 0);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_WINCE, 10);
-    // "No! We have to heal him! We can't let the people of Kolima die with the forest!"
+    // "No! We have to heal him! We can't let the people of Kolima die with the
+    // forest!"
     fdScriptShowMessage(TREE_ROOMS_SPEAKER(ACTOR_IVAN), 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 10);
@@ -770,13 +859,15 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdScriptEnd();
 }
 
-// Sets Tret's room and the entrance room for whether Tret is beaten, after playing the conversation
-// that follows the battle when `playRecoveryEvent` asks for it. Before, the middle of Tret's room
-// (metatile (10, 8)) is bare floor and the hole in the entrance room's floor is a bare hole. After,
-// the vine stands in Tret's room and can be climbed, and its top shows in the hole in the entrance
-// room (metatile (30, 9)), where stepping on it takes Isaac down to Tret's room. The vine's
-// metatiles take their climbing from the vine near the entrance room's north wall (metatile (26,
-// 3)), and the hole's metatiles take the exit down to Tret from the spare metatile at (0, 0).
+// Sets Tret's room and the entrance room for whether Tret is beaten, after
+// playing the conversation that follows the battle when `playRecoveryEvent`
+// asks for it. Before, the middle of Tret's room (metatile (10, 8)) is bare
+// floor and the hole in the entrance room's floor is a bare hole. After, the
+// vine stands in Tret's room and can be climbed, and its top shows in the hole
+// in the entrance room (metatile (30, 9)), where stepping on it takes Isaac
+// down to Tret's room. The vine's metatiles take their climbing from the vine
+// near the entrance room's north wall (metatile (26, 3)), and the hole's
+// metatiles take the exit down to Tret from the spare metatile at (0, 0).
 static void scTreeRoomsApplyPostBattleState(Sint32 playRecoveryEvent)
 {
     if (playRecoveryEvent != 0 && gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
@@ -797,13 +888,15 @@ static void scTreeRoomsApplyPostBattleState(Sint32 playRecoveryEvent)
     }
 }
 
-// Entering any of Tret Tree's rooms: once Tret is beaten his face is gone from the lowest room, the
-// light's slow swell starts, leaves torn before a battle are torn again, and four leaves start
-// torn. Arriving by a fall from the fifth floor's centre leaf, Isaac drops in from above and on
-// through the hole in the floor, a room at a time, until he lands before Tret
-// (scTreeRoomsLandFromFall). Back from the battle with Tret, the conversation after it plays. The
-// setup also saves the rooms' colours for the swell (scTretPaletteSaveMapColors) and sets the map's
-// first layer to scroll at nine tenths of the pace of the view, offset to the room.
+// Entering any of Tret Tree's rooms: once Tret is beaten his face is gone from
+// the lowest room, the light's slow swell starts, leaves torn before a battle
+// are torn again, and four leaves start torn. Arriving by a fall from the fifth
+// floor's centre leaf, Isaac drops in from above and on through the hole in the
+// floor, a room at a time, until he lands before Tret
+// (scTreeRoomsLandFromFall). Back from the battle with Tret, the conversation
+// after it plays. The setup also saves the rooms' colours for the swell
+// (scTretPaletteSaveMapColors) and sets the map's first layer to scroll at nine
+// tenths of the pace of the view, offset to the room.
 Sint32 scInit(void)
 {
     ACTOR                 *tret;
@@ -842,28 +935,33 @@ Sint32 scInit(void)
     layer->offsetY += syMulFX(grid->minY + toFIXED(136), toFIXED(1) / 10);
     layer->scaleX   = toFIXED(9) / 10;
     layer->scaleY   = toFIXED(9) / 10;
-    // The layout draws four leaves already torn, so the first landing on them breaks them.
+    // The layout draws four leaves already torn, so the first landing on them
+    // breaks them.
     gmFlagSet(FLAG_TRET_TREE_SECOND_FLOOR_LEAF_B_TORN);
     gmFlagSet(FLAG_TRET_TREE_FIFTH_FLOOR_NORTH_LEAF_TORN);
     gmFlagSet(FLAG_TRET_TREE_FIFTH_FLOOR_WEST_LEAF_TORN);
     gmFlagSet(FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHEAST_LEAF_TORN);
     sySynch(1);
     scTreeRoomsApplyPostBattleState(0);
-    state             = FieldStateWork;
-    state->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
-    entrance          = MainRoutineStateWork.entrance;
-    leaderActorId     = MainRoutineStateWork.leaderActorId;
-    actor             = fdActorGet(leaderActorId);
-    // Falling through a room, Isaac falls on to the entrance numbered ten lower; at the fall's end
-    // he lands in a ring of dust in Tret's room. TREE_ROOMS_AFTER_FIGHT_TRET: back from the battle
-    // with Tret.
-    if (entrance == TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF || entrance == TREE_ROOMS_FALL_THROUGH_A
-        || entrance == TREE_ROOMS_FALL_THROUGH_B || entrance == TREE_ROOMS_FALL_THROUGH_C)
+    state = FieldStateWork;
+    state->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+    entrance      = MainRoutineStateWork.entrance;
+    leaderActorId = MainRoutineStateWork.leaderActorId;
+    actor         = fdActorGet(leaderActorId);
+    // Falling through a room, Isaac falls on to the entrance numbered ten
+    // lower; at the fall's end he lands in a ring of dust in Tret's room.
+    // TREE_ROOMS_AFTER_FIGHT_TRET: back from the battle with Tret.
+    if (entrance == TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF
+        || entrance == TREE_ROOMS_FALL_THROUGH_A
+        || entrance == TREE_ROOMS_FALL_THROUGH_B
+        || entrance == TREE_ROOMS_FALL_THROUGH_C)
     {
         fdScriptStartScreenTransition();
         fdActorSetAnimation(leaderActorId, ANIM_LEADER_WALK_BACKWARDS);
         fdActorSetSpriteFlags(fdActorGet(leaderActorId), 0);
-        fdActorSetAttachedEffect(leaderActorId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
+        fdActorSetAttachedEffect(
+            leaderActorId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
         fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
         actor->motionFlags  = ACTOR_FALLS;
         actor->y.fixed      = toFIXED(100);
@@ -875,7 +973,8 @@ Sint32 scInit(void)
         actor->layer = 2;
         fdActorSetSpritePriority(leaderActorId, 3);
         fdScriptWait(2);
-        fdActorSetAttachedEffect(leaderActorId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
+        fdActorSetAttachedEffect(
+            leaderActorId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
         fdScriptWait(8);
     }
     else if (entrance == TREE_ROOMS_FALL_LANDING)
@@ -890,19 +989,23 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Saves background palettes 0 to 13, the rooms' own colours, which the light's slow swell inside
-// Tret brightens (scTretPaletteUpdateMapTint).
+// Saves background palettes 0 to 13, the rooms' own colours, which the light's
+// slow swell inside Tret brightens (scTretPaletteUpdateMapTint).
 static void scTretPaletteSaveMapColors(void)
 {
-    syDMAXCopy((const void *)BG_PLTT, PaletteFadeState->palette, DMA_COPY_WORDS(112), REG_DMA3);
+    syDMAXCopy((const void *)BG_PLTT,
+               PaletteFadeState->palette,
+               DMA_COPY_WORDS(112),
+               REG_DMA3);
 }
 
-// The light inside Tret Tree slowly swells and fades: over a few seconds the walls and floors grow
-// a little brighter and warmer, then sink back, again and again. It pauses while Psynergy is being
-// cast, and stops for good once Reveal is cast (scTreeRoomsCastReveal). Every 32 ticks it adds the
-// next red, green and blue step of TreeRoomsTintSteps, a ramp from 0 up to 4 and back, to the saved
-// colours of background palettes 1 to 4, skipping a random few steps each time; each later palette
-// takes a weaker step.
+// The light inside Tret Tree slowly swells and fades: over a few seconds the
+// walls and floors grow a little brighter and warmer, then sink back, again and
+// again. It pauses while Psynergy is being cast, and stops for good once Reveal
+// is cast (scTreeRoomsCastReveal). Every 32 ticks it adds the next red, green
+// and blue step of TreeRoomsTintSteps, a ramp from 0 up to 4 and back, to the
+// saved colours of background palettes 1 to 4, skipping a random few steps each
+// time; each later palette takes a weaker step.
 static void scTretPaletteUpdateMapTint(void)
 {
     Uint16       *srcColors;
@@ -927,7 +1030,8 @@ static void scTretPaletteUpdateMapTint(void)
         return;
     srcColors  += PALETTE_COLORS;
     destColors  = (Uint16 *)&BG_PLTT_COLOR(1, 0);
-    for (colorIndex = 0; colorIndex < TRET_TINT_COLOR_COUNT; colorIndex++, srcColors++)
+    for (colorIndex = 0; colorIndex < TRET_TINT_COLOR_COUNT;
+         colorIndex++, srcColors++)
     {
         redStep   = TreeRoomsTintSteps[TreeRoomsTintIndex];
         greenStep = TreeRoomsTintSteps[TreeRoomsTintIndex + 1];
@@ -976,8 +1080,9 @@ static void scTretPaletteUpdateMapTint(void)
         TreeRoomsTintIndex = 0;
 }
 
-// Changes Tret's face in the north wall of his room (opening or closing his eyes, blinking, looking
-// aside), six ticks to a picture, and waits twelve ticks after it.
+// Changes Tret's face in the north wall of his room (opening or closing his
+// eyes, blinking, looking aside), six ticks to a picture, and waits twelve
+// ticks after it.
 static void scTreeRoomsChangeFace(Sint32 change)
 {
     switch (change)
@@ -987,7 +1092,9 @@ static void scTreeRoomsChangeFace(Sint32 change)
             sySynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_CLOSED);
             break;
-        case TRET_FACE_CHANGE_OPEN_EYES: fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN); break;
+        case TRET_FACE_CHANGE_OPEN_EYES:
+            fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
+            break;
         case TRET_FACE_CHANGE_LOOK_LEFT:
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
             sySynch(6);
@@ -1050,8 +1157,9 @@ static void scTreeRoomsChangeFace(Sint32 change)
     sySynch(12);
 }
 
-// One of the sparks that swirl out from Tret's face as he tries to free the people of Kolima: it
-// spirals outward from his face, shrinking as it goes, and is put away after 80 ticks.
+// One of the sparks that swirl out from Tret's face as he tries to free the
+// people of Kolima: it spirals outward from his face, shrinking as it goes, and
+// is put away after 80 ticks.
 static void scTreeRoomsUpdateSwirlSpark(ACTOR *spark)
 {
     FIELD_POS pos;
@@ -1066,7 +1174,8 @@ static void scTreeRoomsUpdateSwirlSpark(ACTOR *spark)
         {
             Sint32 initAngle = spark->userValue;
 
-            syVectorAddPolarOffset(toFIXED(frame), ((frame * 3) << 8) + initAngle, (FIXED *)&pos);
+            syVectorAddPolarOffset(
+                toFIXED(frame), ((frame * 3) << 8) + initAngle, (FIXED *)&pos);
         }
         spark->x.fixed = pos.x;
         spark->y.fixed = pos.y;
@@ -1085,8 +1194,9 @@ static void scTreeRoomsUpdateSwirlSpark(ACTOR *spark)
     }
 }
 
-// Sends out the sparks from Tret's face as he tries to free the people of Kolima: five waves, ten
-// ticks apart, of six, five, four, three and two sparks, each wave with a shimmering sound.
+// Sends out the sparks from Tret's face as he tries to free the people of
+// Kolima: five waves, ten ticks apart, of six, five, four, three and two
+// sparks, each wave with a shimmering sound.
 static void scTreeRoomsSpawnSwirlSparks(void)
 {
     ACTOR *spark;
@@ -1100,7 +1210,7 @@ static void scTreeRoomsSpawnSwirlSparks(void)
     wave                  = (Sint32)tick / 10;
     switch (tick)
     {
-        case 0:
+        case 0 :
         case 10:
         case 20:
         case 30:
@@ -1109,18 +1219,21 @@ static void scTreeRoomsSpawnSwirlSparks(void)
             // Waves of 6, 5, 4, 3 and 2 sparks, spread evenly round a turn.
             for (sparkIndex = 0; sparkIndex < 6 - wave; sparkIndex++)
             {
-                spark =
-                    scFieldActorCreate(SPRITE_SPARKLE, SparkOrigin.x, SparkOrigin.y, SparkOrigin.z);
+                spark = scFieldActorCreate(SPRITE_SPARKLE,
+                                           SparkOrigin.x,
+                                           SparkOrigin.y,
+                                           SparkOrigin.z);
                 if (spark != NULL)
                 {
-                    previousResourceEntry =
-                        fdSpriteShareVRAMCacheEntry(spark->sprite, previousResourceEntry);
+                    previousResourceEntry = fdSpriteShareVRAMCacheEntry(
+                        spark->sprite, previousResourceEntry);
                     spark->motionFlags            = 0;
                     spark->sprite->image.priority = 0;
                     fdActorSetSpriteFlags(spark, 0);
                     fdActorSelectAnimation(spark, 1);
-                    spark->timer      = 0;
-                    spark->userValue  = DEGtoANG(360 / (Uint32)(6 - wave) * sparkIndex);
+                    spark->timer = 0;
+                    spark->userValue =
+                        DEGtoANG(360 / (Uint32)(6 - wave) * sparkIndex);
                     spark->targetX    = SparkOrigin.x;
                     spark->targetY    = SparkOrigin.y;
                     spark->targetZ    = SparkOrigin.z;
@@ -1137,8 +1250,8 @@ static void scTreeRoomsSpawnSwirlSparks(void)
     }
 }
 
-// Tears again each leaf that was torn before a battle, so that the webs look as the party left
-// them.
+// Tears again each leaf that was torn before a battle, so that the webs look as
+// the party left them.
 static void scTreeRoomsApplyFlaggedMapPatches(void)
 {
     Sint32 patchOffset;
@@ -1148,18 +1261,19 @@ static void scTreeRoomsApplyFlaggedMapPatches(void)
     {
         if (gmFlagGet(TreeRoomsMapPatches[patchOffset + MAP_PATCH_FLAG])
             && TreeRoomsMapPatches[patchOffset + MAP_PATCH_REDRAWN] != 0)
-            fdMapGridCopyMetatilesTo(TreeRoomsMapPatches[patchOffset + MAP_PATCH_SOURCE_X],
-                                     TreeRoomsMapPatches[patchOffset + MAP_PATCH_SOURCE_Y],
-                                     TreeRoomsMapPatches[patchOffset + MAP_PATCH_DESTINATION_X],
-                                     TreeRoomsMapPatches[patchOffset + MAP_PATCH_DESTINATION_Y],
-                                     1,
-                                     1);
+            fdMapGridCopyMetatilesTo(
+                TreeRoomsMapPatches[patchOffset + MAP_PATCH_SOURCE_X],
+                TreeRoomsMapPatches[patchOffset + MAP_PATCH_SOURCE_Y],
+                TreeRoomsMapPatches[patchOffset + MAP_PATCH_DESTINATION_X],
+                TreeRoomsMapPatches[patchOffset + MAP_PATCH_DESTINATION_Y],
+                1,
+                1);
     }
 }
 
-// Casting Reveal anywhere inside Tret Tree stops the light's slow swell and fade, leaving the
-// rooms' colours as they are, until Isaac next goes through a door, up or down a vine or through a
-// leaf into another room.
+// Casting Reveal anywhere inside Tret Tree stops the light's slow swell and
+// fade, leaving the rooms' colours as they are, until Isaac next goes through a
+// door, up or down a vine or through a leaf into another room.
 static void scTreeRoomsCastReveal(void)
 {
     syCloseEvent(scTretPaletteUpdateMapTint);
@@ -1167,9 +1281,10 @@ static void scTreeRoomsCastReveal(void)
 
 #include "shared/field_effect_advance.c"
 
-// Isaac lands in Tret's room at the end of the fall from the fifth floor's centre leaf: he drops
-// into the middle of the room, south of Tret's face, and hits the floor with a thump in a ring of
-// white dust as the screen shakes, staggering back in surprise.
+// Isaac lands in Tret's room at the end of the fall from the fifth floor's
+// centre leaf: he drops into the middle of the room, south of Tret's face, and
+// hits the floor with a thump in a ring of white dust as the screen shakes,
+// staggering back in surprise.
 static void scTreeRoomsLandFromFall(void)
 {
     EFFECT_OPTIONS options;
@@ -1190,14 +1305,16 @@ static void scTreeRoomsLandFromFall(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     sySoundPlay(SE_DUST_PUFF);
-    fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+    fdActorGet(ACTOR_PARTY_LEADER)->motionFlags =
+        ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(24);
     leader              = fdActorGet(ACTOR_PARTY_LEADER);
     options.palette     = SPRITE_COLOR_WHITE;
     options.update      = scFieldEffectAdvanceMotion;
     options.startScaleX = toFIXED(4) / 5;
     options.startScaleY = toFIXED(4) / 5;
-    for (particleIndex = 0; particleIndex <= TRIG_TURN / FACING_STEP; particleIndex++)
+    for (particleIndex = 0; particleIndex <= TRIG_TURN / FACING_STEP;
+         particleIndex++)
     {
         velocity.x  = syCos(particleIndex * FACING_STEP);
         velocity.y  = 0;
@@ -1212,17 +1329,19 @@ static void scTreeRoomsLandFromFall(void)
                       velocityX,
                       velocity.y,
                       velocityZ,
-                      EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE
-                          | EFFECT_SCRIPT_MEDIUM,
+                      EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE
+                          | EFFECT_USE_PALETTE | EFFECT_SCRIPT_MEDIUM,
                       &options);
     }
     sySoundPlay(SE_THUMP);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_LEAN_BACK);
     fdMapGridSetShake(5, 5, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     fdActorGet(ACTOR_PARTY_LEADER)->gravity = toFIXED(1);
     fdActorGet(ACTOR_PARTY_LEADER)->bounce  = toFIXED(1) / 4;
     fdScriptEnd();
@@ -1230,9 +1349,9 @@ static void scTreeRoomsLandFromFall(void)
 
 #include "shared/field_effect_duration_scripts.c"
 
-// The leaves torn again after a battle. Each row is the leaf's flag, whether it is redrawn (0 for
-// the four the map draws torn), the torn picture's metatile x/y on the spare row and the leaf's
-// metatile x/y in the map's upper layer.
+// The leaves torn again after a battle. Each row is the leaf's flag, whether it
+// is redrawn (0 for the four the map draws torn), the torn picture's metatile
+// x/y on the spare row and the leaf's metatile x/y in the map's upper layer.
 // clang-format off
 Sint16 TreeRoomsMapPatches[] = {
     FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN, 1, 64, 35, 113, 6,
@@ -1578,7 +1697,9 @@ CUE TreeRoomsCues[] = {
     {CUE_EXIT,
      TREE_ROOMS_FOURTH_FLOOR_TO_THIRD_FLOOR, CONDITION_ALWAYS,
      TREE_ROOMS_FOURTH_FLOOR_TO_THIRD_FLOOR},
-    {CUE_EXIT, TREE_ROOMS_ENTRANCE_TO_TRET, CONDITION_ALWAYS, TREE_ROOMS_ENTRANCE_TO_TRET},
+    {CUE_EXIT,
+     TREE_ROOMS_ENTRANCE_TO_TRET, CONDITION_ALWAYS,
+     TREE_ROOMS_ENTRANCE_TO_TRET},
     {CUE_STEP | STEP_CUE_FLAG_WALKING,
      TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_A, CONDITION_ALWAYS,
      SCRIPT_REF(scTreeRoomsJumpOffLeaf)},
@@ -1723,5 +1844,6 @@ CUE TreeRoomsCues[] = {
     {CUE_TABLE_END},
 };
 
-// Where in TreeRoomsTintSteps the tint is, a random number of entries on each time.
+// Where in TreeRoomsTintSteps the tint is, a random number of entries on each
+// time.
 Sint32 TreeRoomsTintIndex = 0;

@@ -1,35 +1,40 @@
-// Log rooms C (SceneIdLogRoomsC), a rooms map drawn in logs, holds only Kolima's rooms: the
-// village's houses, shops and inn.
+// Log rooms C (SceneIdLogRoomsC), a rooms map drawn in logs, holds only
+// Kolima's rooms: the village's houses, shops and inn.
 //
-// Some of its exits join its own rooms, by the stairs up the inn and the weapon and armor shop.
-// Five lead back out to the village (SceneIdKolima) and one into Kolima Tunnel
-// (SceneIdKolimaTunnel, LOG_ROOMS_C_TO_KOLIMA_TUNNEL).
+// Some of its exits join its own rooms, by the stairs up the inn and the weapon
+// and armor shop. Five lead back out to the village (SceneIdKolima) and one
+// into Kolima Tunnel (SceneIdKolimaTunnel, LOG_ROOMS_C_TO_KOLIMA_TUNNEL).
 //
-// Like the people outside, the fifteen residents (ACTOR_FIRST_VILLAGER to ACTOR_LAST_VILLAGER) were
-// turned into trees when the curse fell. Until it is lifted in Kolima Forest
-// (FLAG_KOLIMA_CURSE_LIFTED), scGetActorPlacements gives them tree sprites that stand still. They
-// answer only Mind Read, each with the thoughts of someone stuck as a tree ("Who caused all this?
-// Someone must have tried to cut down Tret!").
+// Like the people outside, the fifteen residents (ACTOR_FIRST_VILLAGER to
+// ACTOR_LAST_VILLAGER) were turned into trees when the curse fell. Until it is
+// lifted in Kolima Forest (FLAG_KOLIMA_CURSE_LIFTED), scGetActorPlacements
+// gives them tree sprites that stand still. They answer only Mind Read, each
+// with the thoughts of someone stuck as a tree ("Who caused all this? Someone
+// must have tried to cut down Tret!").
 //
-// Once the curse is lifted they talk. They speak of the warriors said to have saved the village, of
-// McCoy's halted palace and the lumberjacks' lost work, and of a father's secret treasure "hidden
-// deep in the forest". The weapon, armor and item sellers and the innkeeper serve the party across
-// their counters.
+// Once the curse is lifted they talk. They speak of the warriors said to have
+// saved the village, of McCoy's halted palace and the lumberjacks' lost work,
+// and of a father's secret treasure "hidden deep in the forest". The weapon,
+// armor and item sellers and the innkeeper serve the party across their
+// counters.
 //
-// Three bookcases hold books on the holy tree ("Tret and Laurel are the spirits of the holy trees
-// protecting Kolima forest"), on trees and flowers and on logging. A jar holds a Lucky Medal and a
-// barrel 7 coins.
+// Three bookcases hold books on the holy tree ("Tret and Laurel are the spirits
+// of the holy trees protecting Kolima forest"), on trees and flowers and on
+// logging. A jar holds a Lucky Medal and a barrel 7 coins.
 //
-// scInit opens with a window transition and draws one of two rooms into the same place on the map.
+// scInit opens with a window transition and draws one of two rooms into the
+// same place on the map.
 //
-// Entered by its door from the village (LOG_ROOMS_C_HOUSE_FROM_KOLIMA_SOUTH), it is the father's
-// house, with its bookcase and rug and the father's family (ACTOR_FATHER_WITH_A_SECRET,
-// ACTOR_WIFE_KEPT_FROM_THE_SECRET and ACTOR_CHILD_TOLD_THE_SECRET).
+// Entered by its door from the village (LOG_ROOMS_C_HOUSE_FROM_KOLIMA_SOUTH),
+// it is the father's house, with its bookcase and rug and the father's family
+// (ACTOR_FATHER_WITH_A_SECRET, ACTOR_WIFE_KEPT_FROM_THE_SECRET and
+// ACTOR_CHILD_TOLD_THE_SECRET).
 //
-// It can also be entered from behind: by the village doorway the leader steps south into
-// (LOG_ROOMS_C_HOUSE_FROM_KOLIMA_NORTH), or up the ladder from Kolima Tunnel
-// (LOG_ROOMS_C_FROM_KOLIMA_TUNNEL). Then other metatiles are copied in, and it is a storeroom of
-// crates and sacks with the ladder down in its floor. The family is put out of sight.
+// It can also be entered from behind: by the village doorway the leader steps
+// south into (LOG_ROOMS_C_HOUSE_FROM_KOLIMA_NORTH), or up the ladder from
+// Kolima Tunnel (LOG_ROOMS_C_FROM_KOLIMA_TUNNEL). Then other metatiles are
+// copied in, and it is a storeroom of crates and sacks with the ladder down in
+// its floor. The family is put out of sight.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -49,12 +54,12 @@ typedef enum LOG_ROOMS_C_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_LOG_ROOMS_C_JAR                = 100,
     METATILE_BEHAVIOR_LOG_ROOMS_C_BARREL             = 101,
-    // "The Holy Tree of Kolima Forest."
-    METATILE_BEHAVIOR_LOG_ROOMS_C_HOLY_TREE_BOOKCASE = 200,
-    // "Dictionary of Trees and Flowers."
-    METATILE_BEHAVIOR_LOG_ROOMS_C_TREES_BOOKCASE     = 201,
+    METATILE_BEHAVIOR_LOG_ROOMS_C_HOLY_TREE_BOOKCASE = 200, // "The Holy Tree of
+                                                            // Kolima Forest."
+    METATILE_BEHAVIOR_LOG_ROOMS_C_TREES_BOOKCASE = 201, // "Dictionary of Trees
+                                                        // and Flowers."
     // "The Art of Logging."
-    METATILE_BEHAVIOR_LOG_ROOMS_C_LOGGING_BOOKCASE   = 202
+    METATILE_BEHAVIOR_LOG_ROOMS_C_LOGGING_BOOKCASE = 202
 } LOG_ROOMS_C_METATILE_BEHAVIOR;
 
 // Kolima's shops and inn, as mnShopRun and mnInnCheckIn number them.
@@ -66,43 +71,40 @@ enum
     KOLIMA_INN         = 3
 };
 
-// The residents, numbering LogRoomsCActorPlacements' rows from ACTOR_FIRST_PLACED. Their notes
-// quote what they say once the curse is lifted.
+// The residents, numbering LogRoomsCActorPlacements' rows from
+// ACTOR_FIRST_PLACED. Their notes quote what they say once the curse is lifted.
 typedef enum KOLIMA_ROOM_ACTOR_ID
 {
-    // An old man with a cane.
-    ACTOR_OLD_MAN_HEARD_OF_WARRIORS = ACTOR_FIRST_PLACED,
-    // An old woman.
-    ACTOR_OLD_WOMAN_BEARDED_WARRIORS,
-    // The father with a secret, a burly grey-haired man: "You saved Kolima? Wow! That makes me want
-    // to tell you a secret!" His thoughts: "It's hidden deep in the forest, but I can't tell him
-    // that!"
-    ACTOR_FATHER_WITH_A_SECRET,
-    // His wife, a woman in a green dress.
-    ACTOR_WIFE_KEPT_FROM_THE_SECRET,
-    // Their son, a small boy with fair hair.
-    ACTOR_CHILD_TOLD_THE_SECRET,
-    // A strongman, stocky and muscular.
-    ACTOR_LUMBERJACK_FATHER,
-    // His daughter, a woman with long fair hair.
-    ACTOR_LUMBERJACKS_DAUGHTER,
+    ACTOR_OLD_MAN_HEARD_OF_WARRIORS = ACTOR_FIRST_PLACED, // An old man with a
+                                                          // cane.
+    ACTOR_OLD_WOMAN_BEARDED_WARRIORS,                     // An old woman.
+    ACTOR_FATHER_WITH_A_SECRET,      // The father with a secret, a burly
+                                     // grey-haired man: "You saved Kolima? Wow!
+                                     // That makes me want to tell you a
+                                     // secret!" His thoughts: "It's hidden deep
+                                     // in the forest, but I can't tell him
+                                     // that!"
+    ACTOR_WIFE_KEPT_FROM_THE_SECRET, // His wife, a woman in a green dress.
+    ACTOR_CHILD_TOLD_THE_SECRET,     // Their son, a small boy with fair hair.
+    ACTOR_LUMBERJACK_FATHER,         // A strongman, stocky and muscular.
+    ACTOR_LUMBERJACKS_DAUGHTER,      // His daughter, a woman with long fair
+                                     // hair.
     // His son, a small boy with fair hair.
     ACTOR_LUMBERJACKS_HUNGRY_SON,
     ACTOR_WEAPON_MERCHANT,
     ACTOR_ARMOR_MERCHANT,
     ACTOR_ITEM_MERCHANT,
     ACTOR_INNKEEPER,
-    // A woman in a pink dress and an apron.
-    ACTOR_VILLAGER_QUIET_VILLAGE,
-    // A strongman, stocky and muscular.
-    ACTOR_LUMBERJACK_FROM_IMIL,
+    ACTOR_VILLAGER_QUIET_VILLAGE, // A woman in a pink dress and an apron.
+    ACTOR_LUMBERJACK_FROM_IMIL,   // A strongman, stocky and muscular.
     // A man carrying a pack.
     ACTOR_MERCHANT_GUEST,
     ACTOR_FIRST_VILLAGER = ACTOR_OLD_MAN_HEARD_OF_WARRIORS,
     ACTOR_LAST_VILLAGER  = ACTOR_MERCHANT_GUEST
 } KOLIMA_ROOM_ACTOR_ID;
 
-// Replaces the cursed residents' sprites and disables their movement and turning.
+// Replaces the cursed residents' sprites and disables their movement and
+// turning.
 static void scLogRoomsCTurnVillagersIntoTrees(ACTOR_PLACE *placement)
 {
     Uint32 villagerIndex;
@@ -117,15 +119,19 @@ static void scLogRoomsCTurnVillagersIntoTrees(ACTOR_PLACE *placement)
             placement->talkFacing = talkFacing;
             placement->movement   = behavior;
             placement->sprite     = SPRITE_TREE;
-            // The two residents drawn as SPRITE_BOY_WITH_FAIR_HAIR take the small tree.
-            if (villagerIndex == ACTOR_CHILD_TOLD_THE_SECRET - ACTOR_FIRST_VILLAGER
-                || villagerIndex == ACTOR_LUMBERJACKS_HUNGRY_SON - ACTOR_FIRST_VILLAGER)
+            // The two residents drawn as SPRITE_BOY_WITH_FAIR_HAIR take the
+            // small tree.
+            if (villagerIndex
+                    == ACTOR_CHILD_TOLD_THE_SECRET - ACTOR_FIRST_VILLAGER
+                || villagerIndex
+                       == ACTOR_LUMBERJACKS_HUNGRY_SON - ACTOR_FIRST_VILLAGER)
             {
                 placement->sprite = SPRITE_SMALL_TREE;
             }
             villagerIndex++;
             placement++;
-        } while (villagerIndex < ACTOR_LAST_VILLAGER - ACTOR_FIRST_VILLAGER + 1);
+        } while (villagerIndex
+                 < ACTOR_LAST_VILLAGER - ACTOR_FIRST_VILLAGER + 1);
     }
 }
 
@@ -159,8 +165,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return placements;
 }
 
-// Kolima's weapon seller, once the curse is lifted, opens the shop when spoken to across the
-// counter (facing north).
+// Kolima's weapon seller, once the curse is lifted, opens the shop when spoken
+// to across the counter (facing north).
 static void scLogRoomsCTalkToWeaponMerchant(void)
 {
     Uint32 facing = fdActorGet(ACTOR_PARTY_LEADER)->facing;
@@ -179,7 +185,8 @@ static void scLogRoomsCTalkToWeaponMerchant(void)
     fdScriptEnd();
 }
 
-// Kolima's armor seller, once the curse is lifted, opens the shop across the counter.
+// Kolima's armor seller, once the curse is lifted, opens the shop across the
+// counter.
 static void scLogRoomsCTalkToArmorMerchant(void)
 {
     Uint32 facing = fdActorGet(ACTOR_PARTY_LEADER)->facing;
@@ -198,7 +205,8 @@ static void scLogRoomsCTalkToArmorMerchant(void)
     fdScriptEnd();
 }
 
-// Kolima's item seller, once the curse is lifted, opens the shop across the counter.
+// Kolima's item seller, once the curse is lifted, opens the shop across the
+// counter.
 static void scLogRoomsCTalkToItemMerchant(void)
 {
     Uint32 facing = fdActorGet(ACTOR_PARTY_LEADER)->facing;
@@ -217,7 +225,8 @@ static void scLogRoomsCTalkToItemMerchant(void)
     fdScriptEnd();
 }
 
-// Kolima's innkeeper, once the curse is lifted, opens the inn across the counter.
+// Kolima's innkeeper, once the curse is lifted, opens the inn across the
+// counter.
 static void scLogRoomsCTalkToInnkeeper(void)
 {
     Uint32 facing = fdActorGet(ACTOR_PARTY_LEADER)->facing;
@@ -238,7 +247,8 @@ static void scLogRoomsCTalkToInnkeeper(void)
     fdScriptEnd();
 }
 
-// The exits, the residents' words and thoughts, the shops, the bookcases, the jar and the barrel.
+// The exits, the residents' words and thoughts, the shops, the bookcases, the
+// jar and the barrel.
 const CUE *scGetCues(void)
 {
     return LogRoomsCCues;
@@ -250,12 +260,14 @@ Sint32 scInit(void)
     FIELD_STATE *state = FieldStateWork;
     Uint32       actorId;
 
-    state->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    state->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
 
     // While the curse lasts, the trees cast no shadow.
     if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) == 0)
     {
-        for (actorId = ACTOR_FIRST_VILLAGER; actorId <= ACTOR_LAST_VILLAGER; actorId++)
+        for (actorId = ACTOR_FIRST_VILLAGER; actorId <= ACTOR_LAST_VILLAGER;
+             actorId++)
         {
             ACTOR *actor = fdActorGet(actorId);
 
@@ -263,9 +275,9 @@ Sint32 scInit(void)
         }
     }
 
-    // By the village's south door the room is the father's house. By the north doorway or up from
-    // Kolima Tunnel, the two entrances after it, other metatiles make it a storeroom and the family
-    // is put out of sight.
+    // By the village's south door the room is the father's house. By the north
+    // doorway or up from Kolima Tunnel, the two entrances after it, other
+    // metatiles make it a storeroom and the family is put out of sight.
     if (MainRoutineStateWork.entrance == LOG_ROOMS_C_HOUSE_FROM_KOLIMA_SOUTH)
     {
         Sint32 height;
@@ -276,7 +288,8 @@ Sint32 scInit(void)
         fdMapGridCopyMetatilesTo(34, 94, 18, 76, width, height);
         fdMapGridCopyMetatilesTo(94, 34, 78, 16, width, height);
     }
-    else if (MainRoutineStateWork.entrance >= LOG_ROOMS_C_HOUSE_FROM_KOLIMA_NORTH
+    else if (MainRoutineStateWork.entrance
+                 >= LOG_ROOMS_C_HOUSE_FROM_KOLIMA_NORTH
              && MainRoutineStateWork.entrance <= LOG_ROOMS_C_FROM_KOLIMA_TUNNEL)
     {
         Sint32 height;
@@ -294,7 +307,15 @@ Sint32 scInit(void)
 }
 
 SCENE_ENTRANCE LogRoomsCEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 172,
+     0, 149,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_FROM_WEAPON_AND_ARMOR_SHOP,
      CONDITION_ALWAYS, 128,
      0, 192,
@@ -398,29 +419,36 @@ SCENE_ENTRANCE LogRoomsCEntrances[] = {
 
 Uint32 LogRoomsCExits[] = {
     SCENE_EXITS(LogRoomsC),
-    SCENE_EXIT(LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_TO_WEAPON_AND_ARMOR_SHOP,
-               LogRoomsC,
-               LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_FROM_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR),
+    SCENE_EXIT(
+        LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_TO_WEAPON_AND_ARMOR_SHOP,
+        LogRoomsC,
+        LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_FROM_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR),
     SCENE_EXIT(
         LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_TO_WEAPON_AND_ARMOR_SHOP_THIRD_FLOOR,
         LogRoomsC,
         LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_THIRD_FLOOR_FROM_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR),
     SCENE_EXIT(LOG_ROOMS_C_ITEM_SHOP_TO_KOLIMA, Kolima, KOLIMA_FROM_ITEM_SHOP),
     SCENE_EXIT(LOG_ROOMS_C_INN_TO_KOLIMA, Kolima, KOLIMA_FROM_INN),
-    SCENE_EXIT(
-        LOG_ROOMS_C_INN_TO_INN_SECOND_FLOOR, LogRoomsC, LOG_ROOMS_C_INN_SECOND_FLOOR_FROM_INN),
+    SCENE_EXIT(LOG_ROOMS_C_INN_TO_INN_SECOND_FLOOR,
+               LogRoomsC,
+               LOG_ROOMS_C_INN_SECOND_FLOOR_FROM_INN),
     SCENE_EXIT(LOG_ROOMS_C_INN_THIRD_FLOOR_TO_INN_SECOND_FLOOR,
                LogRoomsC,
                LOG_ROOMS_C_INN_SECOND_FLOOR_FROM_INN_THIRD_FLOOR),
-    SCENE_EXIT(LOG_ROOMS_C_HOUSE_TO_KOLIMA_SOUTH, Kolima, KOLIMA_FROM_HOUSE_SOUTH),
-    SCENE_EXIT(LOG_ROOMS_C_HOUSE_TO_KOLIMA_NORTH, Kolima, KOLIMA_FROM_HOUSE_NORTH),
     SCENE_EXIT(
-        LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_TO_KOLIMA, Kolima, KOLIMA_FROM_WEAPON_AND_ARMOR_SHOP),
-    SCENE_EXIT(LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_TO_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR,
+        LOG_ROOMS_C_HOUSE_TO_KOLIMA_SOUTH, Kolima, KOLIMA_FROM_HOUSE_SOUTH),
+    SCENE_EXIT(
+        LOG_ROOMS_C_HOUSE_TO_KOLIMA_NORTH, Kolima, KOLIMA_FROM_HOUSE_NORTH),
+    SCENE_EXIT(LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_TO_KOLIMA,
+               Kolima,
+               KOLIMA_FROM_WEAPON_AND_ARMOR_SHOP),
+    SCENE_EXIT(
+        LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_TO_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR,
+        LogRoomsC,
+        LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_FROM_WEAPON_AND_ARMOR_SHOP),
+    SCENE_EXIT(LOG_ROOMS_C_INN_SECOND_FLOOR_TO_INN,
                LogRoomsC,
-               LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_FROM_WEAPON_AND_ARMOR_SHOP),
-    SCENE_EXIT(
-        LOG_ROOMS_C_INN_SECOND_FLOOR_TO_INN, LogRoomsC, LOG_ROOMS_C_INN_FROM_INN_SECOND_FLOOR),
+               LOG_ROOMS_C_INN_FROM_INN_SECOND_FLOOR),
     SCENE_EXIT(LOG_ROOMS_C_INN_SECOND_FLOOR_TO_INN_THIRD_FLOOR,
                LogRoomsC,
                LOG_ROOMS_C_INN_THIRD_FLOOR_FROM_INN_SECOND_FLOOR),
@@ -428,7 +456,9 @@ Uint32 LogRoomsCExits[] = {
         LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_THIRD_FLOOR_TO_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR,
         LogRoomsC,
         LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_FROM_WEAPON_AND_ARMOR_SHOP_THIRD_FLOOR),
-    SCENE_EXIT(LOG_ROOMS_C_TO_KOLIMA_TUNNEL, KolimaTunnel, KOLIMA_TUNNEL_FROM_LOG_ROOMS_C),
+    SCENE_EXIT(LOG_ROOMS_C_TO_KOLIMA_TUNNEL,
+               KolimaTunnel,
+               KOLIMA_TUNNEL_FROM_LOG_ROOMS_C),
     SCENE_EXITS_END,
 };
 

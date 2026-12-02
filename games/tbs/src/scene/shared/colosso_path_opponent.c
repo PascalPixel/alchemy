@@ -1,28 +1,32 @@
-// The sites of the three Colosso finals matches (Colosseum Final 1, 2 and 3): the opponent who
-// races Isaac by running a recorded path, and the race gauge that shows how near each of them is to
-// the finish.
+// The sites of the three Colosso finals matches (Colosseum Final 1, 2 and 3):
+// the opponent who races Isaac by running a recorded path, and the race gauge
+// that shows how near each of them is to the finish.
 
-// The halfwords of the opponent's path: x and z for 7,200 ticks, the last pair the (0, 0) that ends
-// it, as scColossoUpdatePathOpponent records it.
+// The halfwords of the opponent's path: x and z for 7,200 ticks, the last pair
+// the (0, 0) that ends it, as scColossoUpdatePathOpponent records it.
 #define COLOSSO_PATH_HALFWORDS (7200 * 2)
 
-// The race's state in HEAP_SLOT_COLOSSO_RACE, allocated whole when the gauge starts: the gauge,
-// then the opponent's path.
+// The race's state in HEAP_SLOT_COLOSSO_RACE, allocated whole when the gauge
+// starts: the gauge, then the opponent's path.
 typedef struct COLOSSO_RACE_STATE
 {
     COLOSSO_GAUGE_STATE gauge;
-    // Pixels, as pairs of x and z, one pair a tick, ending with (0, 0): decoded from the map's
-    // resource, or recorded (PATH_RECORDER_RECORD).
-    Sint16              path[COLOSSO_PATH_HALFWORDS];
+    Sint16              path[COLOSSO_PATH_HALFWORDS]; // Pixels, as pairs of x
+                                                      // and z, one pair a tick,
+                                                      // ending with (0, 0):
+                                                      // decoded from the map's
+                                                      // resource, or recorded
+                                                      // (PATH_RECORDER_RECORD).
 } COLOSSO_RACE_STATE;
 
 STATIC_ASSERT(sizeof(COLOSSO_RACE_STATE) == 29040);
 
-// The opponent's event, each tick. Playing, it puts him on the next point of his path, turning at
-// most FACING_STEP a tick to face the way he runs and standing once he has kept still three ticks;
-// at the path's end he walks to the first prize, or the second when Isaac is there first, and holds
-// it up. Recording, it keeps the recorded actor's place each tick, and once the path is full (two
-// minutes) plays it back on the opponent.
+// The opponent's event, each tick. Playing, it puts him on the next point of
+// his path, turning at most FACING_STEP a tick to face the way he runs and
+// standing once he has kept still three ticks; at the path's end he walks to
+// the first prize, or the second when Isaac is there first, and holds it up.
+// Recording, it keeps the recorded actor's place each tick, and once the path
+// is full (two minutes) plays it back on the opponent.
 static void scColossoUpdatePathOpponent(void)
 {
     COLOSSO_RACE_STATE *state    = (COLOSSO_RACE_STATE *)ColossoState;
@@ -119,9 +123,9 @@ static void scColossoUpdatePathOpponent(void)
         {
             state->path[(Sint16)recorder->pathIndex++] = 0;
             state->path[(Sint16)recorder->pathIndex]   = 0;
-            recorder->actorId                          = state->gauge.opponentActorId;
-            recorder->pathIndex                        = 0;
-            recorder->mode                             = PATH_RECORDER_PLAY;
+            recorder->actorId   = state->gauge.opponentActorId;
+            recorder->pathIndex = 0;
+            recorder->mode      = PATH_RECORDER_PLAY;
         }
     }
 }
@@ -135,8 +139,9 @@ extern Uint8 ColossoGaugeGraphics[];
 // Pixels of course a pixel of the gauge stands for.
 #define GAUGE_COURSE_PER_PIXEL 14
 
-// The gauge's tiles (gauge.png): the bar's end, a 16-pixel piece of bar, half of the finish at its
-// centre, and the marks of the player (1P) and the opponent (2P).
+// The gauge's tiles (gauge.png): the bar's end, a 16-pixel piece of bar, half
+// of the finish at its centre, and the marks of the player (1P) and the
+// opponent (2P).
 typedef enum COLOSSO_GAUGE_TILE
 {
     GAUGE_TILE_END           = 0,
@@ -147,9 +152,10 @@ typedef enum COLOSSO_GAUGE_TILE
     GAUGE_TILE_COUNT         = 16
 } COLOSSO_GAUGE_TILE;
 
-// The race gauge's event: a bar across the top of the screen, with the finish at its centre and
-// blinking marks for the opponent and Isaac at their distances from it. It slides down when the
-// race starts and back up while FLAG_MENU_OPEN is set; hold keeps it down.
+// The race gauge's event: a bar across the top of the screen, with the finish
+// at its centre and blinking marks for the opponent and Isaac at their
+// distances from it. It slides down when the race starts and back up while
+// FLAG_MENU_OPEN is set; hold keeps it down.
 static void scColossoDrawGauge(void)
 {
     COLOSSO_GAUGE_STATE *gauge = (COLOSSO_GAUGE_STATE *)ColossoState;
@@ -186,9 +192,11 @@ static void scColossoDrawGauge(void)
                        (void *)&OBJ_PLTT_COLOR(GAUGE_PALETTE, 0),
                        DMA_COPY_HALFWORDS(16),
                        REG_DMA3);
-            buf = syHeapCallAlternatePool(syHeapAllocateEWRAM, GAUGE_TILE_COUNT * TILE_SIZE_4BPP);
+            buf = syHeapCallAlternatePool(syHeapAllocateEWRAM,
+                                          GAUGE_TILE_COUNT * TILE_SIZE_4BPP);
             scFieldDecompressTaggedLZ(ColossoGaugeGraphics, buf);
-            syVRAMCacheLoad(gauge->vramBlock, GAUGE_TILE_COUNT * TILE_SIZE_4BPP, buf);
+            syVRAMCacheLoad(
+                gauge->vramBlock, GAUGE_TILE_COUNT * TILE_SIZE_4BPP, buf);
             syHeapRelease(buf);
         }
     }
@@ -205,7 +213,8 @@ static void scColossoDrawGauge(void)
     shape   = OBJ_SIZE_8X16;
     *dest++ = 0;
     *dest++ = OBJ_X(x) | y | shape;
-    *dest++ = (tile + GAUGE_TILE_END) | OBJ_PRIORITY(1) | OBJ_PALETTE(GAUGE_PALETTE);
+    *dest++ =
+        (tile + GAUGE_TILE_END) | OBJ_PRIORITY(1) | OBJ_PALETTE(GAUGE_PALETTE);
     syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
     for (i = 0; i < segments; i++)
     {
@@ -213,19 +222,22 @@ static void scColossoDrawGauge(void)
         shape   = OBJ_SIZE_16X16;
         *dest++ = 0;
         *dest++ = OBJ_X(x) | y | shape;
-        *dest++ = (tile + GAUGE_TILE_BAR) | OBJ_PRIORITY(1) | OBJ_PALETTE(GAUGE_PALETTE);
+        *dest++ = (tile + GAUGE_TILE_BAR) | OBJ_PRIORITY(1)
+                | OBJ_PALETTE(GAUGE_PALETTE);
         syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
     }
     x       = 112;
     shape   = OBJ_SIZE_8X16;
     *dest++ = 0;
     *dest++ = OBJ_X(x) | y | shape;
-    *dest++ = (tile + GAUGE_TILE_FINISH) | OBJ_PRIORITY(1) | OBJ_PALETTE(GAUGE_PALETTE);
+    *dest++ = (tile + GAUGE_TILE_FINISH) | OBJ_PRIORITY(1)
+            | OBJ_PALETTE(GAUGE_PALETTE);
     syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
     x       = 120;
     *dest++ = 0;
     *dest++ = OBJ_X(x) | y | shape | OBJ_HFLIP;
-    *dest++ = (tile + GAUGE_TILE_FINISH) | OBJ_PRIORITY(1) | OBJ_PALETTE(GAUGE_PALETTE);
+    *dest++ = (tile + GAUGE_TILE_FINISH) | OBJ_PRIORITY(1)
+            | OBJ_PALETTE(GAUGE_PALETTE);
     syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
     for (i = 0; i < segments; i++)
     {
@@ -233,7 +245,8 @@ static void scColossoDrawGauge(void)
         shape   = OBJ_SIZE_16X16;
         *dest++ = 0;
         *dest++ = y | OBJ_X(x) | shape | OBJ_HFLIP;
-        *dest++ = (tile + GAUGE_TILE_BAR) | OBJ_PRIORITY(1) | OBJ_PALETTE(GAUGE_PALETTE);
+        *dest++ = (tile + GAUGE_TILE_BAR) | OBJ_PRIORITY(1)
+                | OBJ_PALETTE(GAUGE_PALETTE);
         syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
     }
     x        = width + 128;
@@ -243,7 +256,8 @@ static void scColossoDrawGauge(void)
     y       |= shape;
     y       |= OBJ_HFLIP;
     *dest++  = y;
-    *dest++  = (tile + GAUGE_TILE_END) | OBJ_PRIORITY(1) | OBJ_PALETTE(GAUGE_PALETTE);
+    *dest++ =
+        (tile + GAUGE_TILE_END) | OBJ_PRIORITY(1) | OBJ_PALETTE(GAUGE_PALETTE);
     syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
 
     if ((TickCount & 15) > 4)
@@ -252,31 +266,37 @@ static void scColossoDrawGauge(void)
         actor = fdActorLookup(gauge->opponentActorId);
         if (actor != NULL)
         {
-            x = ((actor->x.fixed - gauge->finishX) / toFIXED(GAUGE_COURSE_PER_PIXEL)) + 112;
-            y = ((actor->z.fixed - gauge->finishZ) / toFIXED(GAUGE_COURSE_PER_PIXEL))
-              + gauge->level * 6 - 4;
+            x        = ((actor->x.fixed - gauge->finishX)
+                        / toFIXED(GAUGE_COURSE_PER_PIXEL))
+                     + 112;
+            y        = ((actor->z.fixed - gauge->finishZ)
+                        / toFIXED(GAUGE_COURSE_PER_PIXEL))
+                     + gauge->level * 6 - 4;
             y       &= 255;
             *dest++  = 0;
             y       |= OBJ_X(x);
             y       |= shape;
             *dest++  = y;
-            *dest++ =
-                (tile + GAUGE_TILE_OPPONENT_MARK) | OBJ_PRIORITY(1) | OBJ_PALETTE(GAUGE_PALETTE);
+            *dest++  = (tile + GAUGE_TILE_OPPONENT_MARK) | OBJ_PRIORITY(1)
+                     | OBJ_PALETTE(GAUGE_PALETTE);
             syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
         }
         actor = fdActorLookup(gauge->playerActorId);
         if (actor != NULL)
         {
-            x = ((actor->x.fixed - gauge->finishX) / toFIXED(GAUGE_COURSE_PER_PIXEL)) + 112;
-            y = ((actor->z.fixed - gauge->finishZ) / toFIXED(GAUGE_COURSE_PER_PIXEL))
-              + gauge->level * 6 - 4;
+            x        = ((actor->x.fixed - gauge->finishX)
+                        / toFIXED(GAUGE_COURSE_PER_PIXEL))
+                     + 112;
+            y        = ((actor->z.fixed - gauge->finishZ)
+                        / toFIXED(GAUGE_COURSE_PER_PIXEL))
+                     + gauge->level * 6 - 4;
             y       &= 255;
             *dest++  = 0;
             y       |= OBJ_X(x);
             y       |= shape;
             *dest++  = y;
-            *dest++ =
-                (tile + GAUGE_TILE_PLAYER_MARK) | OBJ_PRIORITY(1) | OBJ_PALETTE(GAUGE_PALETTE);
+            *dest++  = (tile + GAUGE_TILE_PLAYER_MARK) | OBJ_PRIORITY(1)
+                     | OBJ_PALETTE(GAUGE_PALETTE);
             syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
         }
     }

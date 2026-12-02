@@ -2,8 +2,9 @@
 
 // Ticks of Gaia.
 #define GAIA_TICKS             192
-// The shaft of light widens into the wall a row every three ticks from GAIA_WALL_WIDEN_TICK, stands
-// once it has risen, and sinks away a row every three ticks.
+// The shaft of light widens into the wall a row every three ticks from
+// GAIA_WALL_WIDEN_TICK, stands once it has risen, and sinks away a row every
+// three ticks.
 #define GAIA_WALL_WIDEN_TICK   64
 #define GAIA_WALL_STAND_TICK   88
 #define GAIA_WALL_SINK_TICK    160
@@ -16,15 +17,16 @@
 #define GAIA_FIRST_ROCK        10
 // The columns GaiaLateRockColumns gives the rocks after the early ones.
 #define GAIA_LATE_ROCK_COLUMNS 6
-// A rock waits this many ticks longer than the rock after it before it first flies.
+// A rock waits this many ticks longer than the rock after it before it first
+// flies.
 #define GAIA_ROCK_STAGGER      4
 // Dust in PARTICLES.
 #define GAIA_DUST              256
 // The dust drawn: the rest is set out and never shown.
 #define GAIA_DUST_SHOWN        64
 
-// The pictures Gaia rebuilds from the earth wall sprite sheet: the rising wall's rows, the standing
-// wall's top and foot, then the flames.
+// The pictures Gaia rebuilds from the earth wall sprite sheet: the rising
+// wall's rows, the standing wall's top and foot, then the flames.
 #define GAIA_ROW_HEIGHT        32
 // The standing wall's top, stretched from a 48x32 row, and its foot.
 #define GAIA_WALL_TOP_WIDTH    48
@@ -32,16 +34,17 @@
 #define GAIA_WALL_FOOT_WIDTH   48
 #define GAIA_WALL_FOOT_HEIGHT  21
 
-// Where the wall's top and foot begin in the earth wall sprite sheet, after its rows, in bytes.
+// Where the wall's top and foot begin in the earth wall sprite sheet, after its
+// rows, in bytes.
 typedef enum EARTH_WALL_SHEET_PICTURE
 {
-    GAIA_WALL_TOP  = GAIA_ROW_HEIGHT * (5 + 6 + 9 + 12 + 15 + 18 + 21 + 32 + 40),
+    GAIA_WALL_TOP = GAIA_ROW_HEIGHT * (5 + 6 + 9 + 12 + 15 + 18 + 21 + 32 + 40),
     GAIA_WALL_FOOT = GAIA_WALL_TOP + PICTURE_BYTES(GAIA_WALL_TOP)
 } EARTH_WALL_SHEET_PICTURE;
 
-// Flames flicker at the targets' feet under a narrow shaft of orange light, which widens into a
-// glowing wall and stands while rocks tumble up through it and the targets are battered, then
-// narrows away again.
+// Flames flicker at the targets' feet under a narrow shaft of orange light,
+// which widens into a glowing wall and stands while rocks tumble up through it
+// and the targets are battered, then narrows away again.
 //
 // Abilities: Gaia, Mother Gaia, Grand Gaia, Rockfall, Rockslide, Avalanche.
 void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
@@ -91,9 +94,11 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
     }
     REG_BG2X = GaiaBg2Shifts[state->args->side][state->args->variant] << 8;
 
-    btResourceLoadAndDecompress(RESOURCE_EARTH_WALL_SHEET, RamMapGridMetatileBuffer, 1, 0);
-    syWordsCopy(
-        BG_PLTT, syResourceGetTableEntry(RESOURCE_GAIA_ORANGE_PALETTE), SHEET_PALETTE_BYTES);
+    btResourceLoadAndDecompress(
+        RESOURCE_EARTH_WALL_SHEET, RamMapGridMetatileBuffer, 1, 0);
+    syWordsCopy(BG_PLTT,
+                syResourceGetTableEntry(RESOURCE_GAIA_ORANGE_PALETTE),
+                SHEET_PALETTE_BYTES);
     color = &BG_PLTT[1];
     for (i = 0; i != SHEET_PALETTE_COLORS - 1; i++)
     {
@@ -156,17 +161,21 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
             state->sprites[i]->image.priority = 1;
         }
     }
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
-    draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_LIGHTEN);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+    draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        COMPOSITE_LIGHTEN);
     draw[1]      = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
-    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+                 | BLDCNT_TGT2_ALL;
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
-    // Rocks wait their turn (variant counts the ticks) and tumble up through the wall, y counting
-    // down from 128 by z a tick.
+    // Rocks wait their turn (variant counts the ticks) and tumble up through
+    // the wall, y counting down from 128 by z a tick.
     for (i = 0; i != GAIA_ROCKS; i++)
     {
         PARTICLE *rock = &state->particles[GAIA_FIRST_ROCK + i];
@@ -175,10 +184,11 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
         SET_VELOCITY(rock, i, 1, toFIXED(1) / 2);
         rock->variant = GAIA_ROCKS * GAIA_ROCK_STAGGER - i * GAIA_ROCK_STAGGER;
     }
-    // DEAD: the sixth column lands on the particle after the last rock, which nothing reads; the
-    // ROM keeps the store.
+    // DEAD: the sixth column lands on the particle after the last rock, which
+    // nothing reads; the ROM keeps the store.
     for (i = 0; i != GAIA_LATE_ROCK_COLUMNS; i++)
-        state->particles[GAIA_FIRST_ROCK + GAIA_EARLY_ROCKS + i].x = GaiaLateRockColumns[i];
+        state->particles[GAIA_FIRST_ROCK + GAIA_EARLY_ROCKS + i].x =
+            GaiaLateRockColumns[i];
 
     // Dust rises from the foot of the wall.
     for (i = 0; i != GAIA_DUST; i++)
@@ -190,7 +200,8 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
         dust->velocityY = ((syRandom() & 63) + 32) << 13;
         dust->variant   = syRandom() & 31;
     }
-    REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
+    REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(7);
     // The screen shakes throughout.
     state->shakeFrame = 250;
     for (frame = 0; frame != GAIA_TICKS; frame++)
@@ -276,10 +287,18 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
         {
             Sint32 width = GAIA_WALL_TOP_WIDTH;
 
-            draw[0](
-                canvas, &state->sheet[GAIA_WALL_TOP], wallX + 16, 0, width, GAIA_WALL_TOP_HEIGHT);
-            draw[1](
-                canvas, &state->sheet[GAIA_WALL_TOP], wallX + 64, 0, width, GAIA_WALL_TOP_HEIGHT);
+            draw[0](canvas,
+                    &state->sheet[GAIA_WALL_TOP],
+                    wallX + 16,
+                    0,
+                    width,
+                    GAIA_WALL_TOP_HEIGHT);
+            draw[1](canvas,
+                    &state->sheet[GAIA_WALL_TOP],
+                    wallX + 64,
+                    0,
+                    width,
+                    GAIA_WALL_TOP_HEIGHT);
             draw[0](canvas,
                     &state->sheet[GAIA_WALL_FOOT],
                     wallX + 16,
@@ -305,8 +324,12 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 size = (i & 3) + 5;
 
-                    EFFECT_DRAW_MOTE(
-                        draw[0], canvas, sprites, FIXEDtoINT(dust->x), FIXEDtoINT(dust->y), size);
+                    EFFECT_DRAW_MOTE(draw[0],
+                                     canvas,
+                                     sprites,
+                                     FIXEDtoINT(dust->x),
+                                     FIXEDtoINT(dust->y),
+                                     size);
                     dust->y -= dust->velocityY;
                     if (dust->y < 0 && frame < GAIA_WALL_SINK_TICK)
                         dust->y = toFIXED(96);
@@ -332,8 +355,8 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
 
                 if (rock->variant == 0)
                 {
-                    // DEAD: scale copied from unitScale before both its fields are set; the ROM
-                    // keeps the copy.
+                    // DEAD: scale copied from unitScale before both its fields
+                    // are set; the ROM keeps the copy.
                     scale = unitScale;
                     if (frame > 71)
                     {
@@ -350,13 +373,14 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
                     pos.height       = toFIXED(512) - toFIXED(rock->y);
                     pos.y            = toFIXED(512);
                     slot             = (frame / 2 + k) % GAIA_ROCKS;
-                    // DEAD: slot != -1 always holds, slot being a remainder of a positive count;
-                    // the ROM keeps the test.
+                    // DEAD: slot != -1 always holds, slot being a remainder of
+                    // a positive count; the ROM keeps the test.
                     if (slot != -1)
-                        fdRenderApplyProjectedPlacementStub(state->sprites[slot], &pos, &scale, 0);
+                        fdRenderApplyProjectedPlacementStub(
+                            state->sprites[slot], &pos, &scale, 0);
                     rock->y         -= rock->z;
-                    // DEAD: velocityX steps from 1 to 12 by velocityY and nothing reads it; the ROM
-                    // keeps the count.
+                    // DEAD: velocityX steps from 1 to 12 by velocityY and
+                    // nothing reads it; the ROM keeps the count.
                     rock->velocityX += rock->velocityY;
                     if (rock->velocityX > 12)
                         rock->velocityX -= 12;
@@ -371,9 +395,11 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
                             if (frame >= GAIA_WALL_STAND_TICK)
                             {
                                 rock->z = (syRandom() & 7) + 8;
-                                if (state->args->variant == EFFECT_VARIANT_BASIC)
+                                if (state->args->variant
+                                    == EFFECT_VARIANT_BASIC)
                                     rock->x = syRandom() % 96 + 42;
-                                else if (state->args->variant == EFFECT_VARIANT_STRONGER)
+                                else if (state->args->variant
+                                         == EFFECT_VARIANT_STRONGER)
                                     rock->x = syRandom() % 112 + 34;
                                 else
                                     rock->x = syRandom() % 160 + 10;
@@ -398,10 +424,14 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
                 if (frame > 85)
                 {
                     if (frame % 12 == 0)
-                        btEffectTintBattler(
-                            state->args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 6);
+                        btEffectTintBattler(state->args->targets[i],
+                                            SPRITE_COLOR_WHITE,
+                                            POSE_DAMAGE,
+                                            i,
+                                            6);
                     if ((frame & 3) == 0)
-                        btMotionApplyKnockbackStub(state->args->targets[i], KNOCKBACK_SKID);
+                        btMotionApplyKnockbackStub(state->args->targets[i],
+                                                   KNOCKBACK_SKID);
                 }
             }
         }

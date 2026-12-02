@@ -1,11 +1,13 @@
-// Growth: green sparks fly from the caster, and a sprout grows tall. Part of script_commands.c.
+// Growth: green sparks fly from the caster, and a sprout grows tall. Part of
+// script_commands.c.
 
 #include "script_commands_internal.h"
 
 #define GROWTH_PARTICLE_MAX 24 // particles round the target
 
-// When Growth is cast on a target, particles fly from in front of the caster to points round the
-// target, which then takes the sprite priority of the ground under it.
+// When Growth is cast on a target, particles fly from in front of the caster to
+// points round the target, which then takes the sprite priority of the ground
+// under it.
 void fdPsynergyGrowthOnTarget(Sint32 unused)
 {
     ACTOR *target;
@@ -26,8 +28,9 @@ void fdPsynergyGrowthOnTarget(Sint32 unused)
     }
 }
 
-// When Growth is cast with no target, particles fly out from in front of the caster, and then five
-// bits of vine (SPRITE_VINE) fall 4 to 10 pixels round the Psynergy's position.
+// When Growth is cast with no target, particles fly out from in front of the
+// caster, and then five bits of vine (SPRITE_VINE) fall 4 to 10 pixels round
+// the Psynergy's position.
 void fdPsynergyGrowth(void)
 {
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
@@ -58,8 +61,8 @@ void fdPsynergyGrowth(void)
     fdPsynergyFadeFromCastColor();
 }
 
-// Sends GROWTH_PARTICLE_MAX green sparks, one every 2 ticks, from in front of the caster to points
-// round the Psynergy's position.
+// Sends GROWTH_PARTICLE_MAX green sparks, one every 2 ticks, from in front of
+// the caster to points round the Psynergy's position.
 void fdEffectSpawnBurstParticleField(void)
 {
     FIELD_EFFECT_STATE *effectState;
@@ -71,7 +74,8 @@ void fdEffectSpawnBurstParticleField(void)
     caster      = effectState->caster;
     fdPsynergyFadeToCastColor();
 
-    for (particleIndex = 0; particleIndex < GROWTH_PARTICLE_MAX; particleIndex++)
+    for (particleIndex = 0; particleIndex < GROWTH_PARTICLE_MAX;
+         particleIndex++)
     {
         ACTOR              *particle;
         ANIMATION_SPR_PART *image;
@@ -80,25 +84,34 @@ void fdEffectSpawnBurstParticleField(void)
 
         if (effectState->angle == FACING_SOUTH)
         {
-            SET_VECTOR(pos, caster->x.fixed, caster->y.fixed + toFIXED(10), caster->z.fixed);
+            SET_VECTOR(pos,
+                       caster->x.fixed,
+                       caster->y.fixed + toFIXED(10),
+                       caster->z.fixed);
         }
         else if (effectState->angle == FACING_NORTH)
         {
-            SET_VECTOR(pos, caster->x.fixed, caster->y.fixed + toFIXED(24), caster->z.fixed);
+            SET_VECTOR(pos,
+                       caster->x.fixed,
+                       caster->y.fixed + toFIXED(24),
+                       caster->z.fixed);
         }
         else
         {
-            SET_VECTOR(pos, caster->x.fixed, caster->y.fixed + toFIXED(10), caster->z.fixed);
+            SET_VECTOR(pos,
+                       caster->x.fixed,
+                       caster->y.fixed + toFIXED(10),
+                       caster->z.fixed);
             syVectorAddPolarOffset(toFIXED(10), effectState->angle, pos);
         }
 
-        // The shadow part takes the image's colour mode, shape, size, tile and palette, so the
-        // shadow (turned on by SPRITE_FLAG_SHADOW below) is drawn with the particle's picture. BUG:
-        // the copy comes before the NULL test, so a failed spawn (a full ActorsWork) is read
-        // through.
-        particle          = fdActorSpawn(SPRITE_PARTICLE, pos[0], pos[1], pos[2]);
-        image             = &particle->sprite->image;
-        shadow            = &particle->sprite->shadow;
+        // The shadow part takes the image's colour mode, shape, size, tile and
+        // palette, so the shadow (turned on by SPRITE_FLAG_SHADOW below) is
+        // drawn with the particle's picture. BUG: the copy comes before the
+        // NULL test, so a failed spawn (a full ActorsWork) is read through.
+        particle = fdActorSpawn(SPRITE_PARTICLE, pos[0], pos[1], pos[2]);
+        image    = &particle->sprite->image;
+        shadow   = &particle->sprite->shadow;
         shadow->fullColor = image->fullColor;
         shadow->shape     = image->shape;
         shadow->size      = image->size;
@@ -115,7 +128,8 @@ void fdEffectSpawnBurstParticleField(void)
             fdActorSetSpriteColorModeStub(particle, SPRITE_COLOR_GREEN_TINT);
             fdActorSelectAnimationStub(particle, 7);
             // From the shared script's SC_SYNC: released once it arrives.
-            fdActorStartScriptStub(particle, FieldEffectSharedParticleScript + 1);
+            fdActorStartScriptStub(particle,
+                                   FieldEffectSharedParticleScript + 1);
             fdActorSetSpriteFlagsStub(particle, SPRITE_FLAG_SHADOW);
 
             // Destination: 4 to 10 pixels from the Psynergy's position.

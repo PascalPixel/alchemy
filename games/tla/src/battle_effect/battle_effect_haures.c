@@ -1,4 +1,5 @@
-// The Haures summon, and the open cylinder a summon's band is drawn on. Part of battle_effect.c.
+// The Haures summon, and the open cylinder a summon's band is drawn on. Part of
+// battle_effect.c.
 
 // Two corners of the mound: its upper edge, then its lower.
 typedef struct MOUND_VERTEX
@@ -7,29 +8,33 @@ typedef struct MOUND_VERTEX
     MODEL_VERTEX lower;
 } MOUND_VERTEX;
 
-// The rune, ChainTexture mirrored into its four quarters, laid in the map cell buffer past its
-// first 16 KB, where the charge later keeps its sparks (EXTRA_PARTICLES).
+// The rune, ChainTexture mirrored into its four quarters, laid in the map cell
+// buffer past its first 16 KB, where the charge later keeps its sparks
+// (EXTRA_PARTICLES).
 #define HAURES_RUNE_PICTURE (RamMapMetatileBuffer + 16384)
 // The mound strip's corners, rebuilt each tick from the morphing shapes.
 extern MOUND_VERTEX HauresMoundCorners[];
 extern const Uint16 HauresBodyPiecePoints[][2];
 
-// Haures's coming lasts HAURES_COMING_TICKS unless A or B skips it, and the charge that follows
-// HAURES_TICKS. In the coming the claw slashes across the rune at HAURES_SLASH_TICK, Haures rears
-// at HAURES_REAR_TICK, and he dives away from HAURES_DIVE_TICK.
+// Haures's coming lasts HAURES_COMING_TICKS unless A or B skips it, and the
+// charge that follows HAURES_TICKS. In the coming the claw slashes across the
+// rune at HAURES_SLASH_TICK, Haures rears at HAURES_REAR_TICK, and he dives
+// away from HAURES_DIVE_TICK.
 #define HAURES_COMING_TICKS       440
 #define HAURES_TICKS              92
 #define HAURES_SLASH_TICK         267
 #define HAURES_REAR_TICK          277
 #define HAURES_DIVE_TICK          397
-// The coming's other moments. Drop i starts falling after tick i * HAURES_DROP_INTERVAL, and a
-// whoosh plays as each lands, the first at HAURES_FIRST_LANDING. The red swirl opens at
-// HAURES_SWIRL_TICK and comes up from dark over HAURES_SWIRL_FADE_IN ticks; a rumble plays at
-// HAURES_RUMBLE_TICK. The pool heaves up through the mound's shapes from HAURES_MOUND_TICK and
-// glows brighter a level a tick for the HAURES_GLOW_TICKS from HAURES_GLOW_TICK, while the cave's
-// red rises a level every other tick for the HAURES_REDDEN_TICKS from HAURES_REDDEN_TICK. A clatter
-// follows the slash at HAURES_CLATTER_TICK. From HAURES_CAVE_COOL_TICK the reddened cave cools, its
-// red down a level every four ticks and its blue up one every eight.
+// The coming's other moments. Drop i starts falling after tick i *
+// HAURES_DROP_INTERVAL, and a whoosh plays as each lands, the first at
+// HAURES_FIRST_LANDING. The red swirl opens at HAURES_SWIRL_TICK and comes up
+// from dark over HAURES_SWIRL_FADE_IN ticks; a rumble plays at
+// HAURES_RUMBLE_TICK. The pool heaves up through the mound's shapes from
+// HAURES_MOUND_TICK and glows brighter a level a tick for the HAURES_GLOW_TICKS
+// from HAURES_GLOW_TICK, while the cave's red rises a level every other tick
+// for the HAURES_REDDEN_TICKS from HAURES_REDDEN_TICK. A clatter follows the
+// slash at HAURES_CLATTER_TICK. From HAURES_CAVE_COOL_TICK the reddened cave
+// cools, its red down a level every four ticks and its blue up one every eight.
 #define HAURES_DROP_INTERVAL      26
 #define HAURES_FIRST_LANDING      48
 #define HAURES_SWIRL_TICK         47
@@ -42,9 +47,10 @@ extern const Uint16 HauresBodyPiecePoints[][2];
 #define HAURES_REDDEN_TICKS       22
 #define HAURES_CLATTER_TICK       271
 #define HAURES_CAVE_COOL_TICK     360
-// Haures's sprites: the beast's eleven pieces (SPRITE_HAURES), four violet flames
-// (SPRITE_HAURES_FLAME) and two drops (SPRITE_HAURES_DOT), then the 64x64 stamp. The coming shows
-// only the first two pieces, its raised claw, until the tick he rears.
+// Haures's sprites: the beast's eleven pieces (SPRITE_HAURES), four violet
+// flames (SPRITE_HAURES_FLAME) and two drops (SPRITE_HAURES_DOT), then the
+// 64x64 stamp. The coming shows only the first two pieces, its raised claw,
+// until the tick he rears.
 #define HAURES_BODY_PIECES        11
 #define HAURES_CLAW_PIECES        2
 #define HAURES_FIRST_FLAME        12
@@ -52,123 +58,139 @@ extern const Uint16 HauresBodyPiecePoints[][2];
 #define HAURES_FIRST_DROP_SPRITE  16
 #define HAURES_DROP_SPRITE_COUNT  2
 #define HAURES_STAMP              18
-// The drops: four fall one after another, drawn by the two drop sprites in turn, and land at
-// HAURES_DROP_LAND_Y, each then bursting into a flame that plays its four pictures over
-// HAURES_FLAME_TICKS.
+// The drops: four fall one after another, drawn by the two drop sprites in
+// turn, and land at HAURES_DROP_LAND_Y, each then bursting into a flame that
+// plays its four pictures over HAURES_FLAME_TICKS.
 #define HAURES_DROPS              4
 #define HAURES_DROP_LAND_Y        120
 #define HAURES_FLAME_TICKS        24
-// The stamp's colours: OBJ palette HAURES_STAMP_PALETTE, a violet ramp the ember puffs are drawn
-// in, each puff level a quarter of its own.
+// The stamp's colours: OBJ palette HAURES_STAMP_PALETTE, a violet ramp the
+// ember puffs are drawn in, each puff level a quarter of its own.
 #define HAURES_STAMP_PALETTE      14
 #define HAURES_STAMP_FIRST_COLOR  (HAURES_STAMP_PALETTE * PALETTE_COLORS)
-// From HAURES_CLAW_RISE_TICK the claw rises out of the mound, and the stamp grows from its own size
-// by HAURES_STAMP_GROWTH a tick in height and twice that across, to twice its height and four times
-// its width.
+// From HAURES_CLAW_RISE_TICK the claw rises out of the mound, and the stamp
+// grows from its own size by HAURES_STAMP_GROWTH a tick in height and twice
+// that across, to twice its height and four times its width.
 #define HAURES_CLAW_RISE_TICK     150
-// The claw speeds upward for its first HAURES_CLAW_LIFT_TICKS, drifts up and to the left for the
-// HAURES_CLAW_DRIFT_TICKS from HAURES_CLAW_DRIFT_TICK, and swings up and to the right for the
-// HAURES_CLAW_SWING_TICKS from HAURES_GLOW_TICK, slowing between.
+// The claw speeds upward for its first HAURES_CLAW_LIFT_TICKS, drifts up and to
+// the left for the HAURES_CLAW_DRIFT_TICKS from HAURES_CLAW_DRIFT_TICK, and
+// swings up and to the right for the HAURES_CLAW_SWING_TICKS from
+// HAURES_GLOW_TICK, slowing between.
 #define HAURES_CLAW_LIFT_TICKS    10
 #define HAURES_CLAW_DRIFT_TICK    210
 #define HAURES_CLAW_DRIFT_TICKS   14
 #define HAURES_CLAW_SWING_TICKS   4
 #define HAURES_STAMP_GROWTH       564
-// The ember puffs that rise in the stamp: EmberStreakSheet's six pictures, which take
-// HAURES_PUFF_BYTES at the start of the effect's pictures, four ticks each.
+// The ember puffs that rise in the stamp: EmberStreakSheet's six pictures,
+// which take HAURES_PUFF_BYTES at the start of the effect's pictures, four
+// ticks each.
 #define HAURES_PUFFS              8
 #define HAURES_PUFF_BYTES         6017
 #define HAURES_PUFF_PICTURE_COUNT 6
 #define HAURES_PUFF_PICTURE_TICKS 4
-#define HAURES_PUFF_TICKS         (HAURES_PUFF_PICTURE_COUNT * HAURES_PUFF_PICTURE_TICKS)
-// The mound: a strip of 32 points, upper and lower edge each, so 31 quads, first an ellipse
-// HAURES_POOL_WIDTH across and twice HAURES_POOL_DEPTH tall whose points step HAURES_POOL_STEP
-// round it.
-#define HAURES_MOUND_POINTS       32
-#define HAURES_MOUND_QUADS        (HAURES_MOUND_POINTS - 1)
-#define HAURES_POOL_WIDTH         128
-#define HAURES_POOL_DEPTH         18
-#define HAURES_POOL_STEP          992
-// The shapes the mound's upper edge morphs through in turn, HAURES_MOUND_POINTS heights each.
-#define HAURES_MOUND_SHAPES       13
-// The red swirl the mound stands on: tilted back about 22 degrees, turning and growing to
-// HAURES_SWIRL_SCALE_MAX, where the mound grows to HAURES_MOUND_SCALE_MAX.
-#define HAURES_SWIRL_TILT         4000
-#define HAURES_SWIRL_SCALE_MAX    (toFIXED(1875) / 2048)
-#define HAURES_MOUND_SCALE_MAX    (toFIXED(2423) / 4096)
-// Where SwirlTexture, 64 x 64 and dimmed to half, is decoded in the effect's pictures.
-#define HAURES_SWIRL_TEXTURE      16384
-#define HAURES_SWIRL_WIDTH        64
-#define HAURES_SWIRL_HEIGHT       64
+#define HAURES_PUFF_TICKS                                                      \
+    (HAURES_PUFF_PICTURE_COUNT * HAURES_PUFF_PICTURE_TICKS)
+// The mound: a strip of 32 points, upper and lower edge each, so 31 quads,
+// first an ellipse HAURES_POOL_WIDTH across and twice HAURES_POOL_DEPTH tall
+// whose points step HAURES_POOL_STEP round it.
+#define HAURES_MOUND_POINTS    32
+#define HAURES_MOUND_QUADS     (HAURES_MOUND_POINTS - 1)
+#define HAURES_POOL_WIDTH      128
+#define HAURES_POOL_DEPTH      18
+#define HAURES_POOL_STEP       992
+// The shapes the mound's upper edge morphs through in turn, HAURES_MOUND_POINTS
+// heights each.
+#define HAURES_MOUND_SHAPES    13
+// The red swirl the mound stands on: tilted back about 22 degrees, turning and
+// growing to HAURES_SWIRL_SCALE_MAX, where the mound grows to
+// HAURES_MOUND_SCALE_MAX.
+#define HAURES_SWIRL_TILT      4000
+#define HAURES_SWIRL_SCALE_MAX (toFIXED(1875) / 2048)
+#define HAURES_MOUND_SCALE_MAX (toFIXED(2423) / 4096)
+// Where SwirlTexture, 64 x 64 and dimmed to half, is decoded in the effect's
+// pictures.
+#define HAURES_SWIRL_TEXTURE   16384
+#define HAURES_SWIRL_WIDTH     64
+#define HAURES_SWIRL_HEIGHT    64
 // ChainTexture is a quarter of the rune, mirrored into the other three.
-#define HAURES_CHAIN_WIDTH        64
-#define HAURES_CHAIN_HEIGHT       64
-// The canvas levels' colours: levels below HAURES_RED_LEVELS are red, the rest violet, from black
-// to white.
-#define HAURES_RED_LEVELS         32
-// The cave turns red as Haures rears: its red raised by HAURES_CAVE_FADE_RED, its green and blue
-// lowered by HAURES_CAVE_FADE_DARK.
-#define HAURES_CAVE_FADE_RED      8
-#define HAURES_CAVE_FADE_DARK     12
-// The rune's scale on a tick: it holds its size at HAURES_RUNE_GROW_TICK until then, and from then
-// grows a sixteenth a tick (its height; it is half as wide).
-#define HAURES_RUNE_SCALE(tick)                                                                    \
-    (((tick) - HAURES_RUNE_GROW_TICK) * (toFIXED(1) / 16) + HAURES_RUNE_HELD_SCALE)
-#define HAURES_RUNE_GROW_TICK         269
-#define HAURES_RUNE_HELD_SCALE        (toFIXED(7567) / 4096)
-// BlueArcSheetB's six arcs (BLUE_ARC_WIDTH by BLUE_ARC_HEIGHT), each laid in a texture
-// HAURES_ARC_TEXTURE_WIDTH wide.
-#define HAURES_ARCS                   6
-#define HAURES_ARC_TEXTURE_WIDTH      64
-#define HAURES_ARC_TEXTURE_BYTES      (HAURES_ARC_TEXTURE_WIDTH * BLUE_ARC_HEIGHT)
-// The shards the view breaks into as Haures rears: a row of HauresPartPoints each, its middle then
-// its four corners in screen pixels. Each is built in the effect's pictures as its corners, then
-// from HAURES_SHARD_MESHES its mesh: two faces and the empty one that ends it.
-#define HAURES_SHARDS                 31
-#define HAURES_SHARD_ROW              10
-#define HAURES_SHARD_CORNERS          4
-#define HAURES_SHARD_CORNER_BYTES     (HAURES_SHARD_CORNERS * sizeof(MODEL_VERTEX))
-#define HAURES_SHARD_MESHES           2048
-#define HAURES_SHARD_MESH_BYTES       12
+#define HAURES_CHAIN_WIDTH     64
+#define HAURES_CHAIN_HEIGHT    64
+// The canvas levels' colours: levels below HAURES_RED_LEVELS are red, the rest
+// violet, from black to white.
+#define HAURES_RED_LEVELS      32
+// The cave turns red as Haures rears: its red raised by HAURES_CAVE_FADE_RED,
+// its green and blue lowered by HAURES_CAVE_FADE_DARK.
+#define HAURES_CAVE_FADE_RED   8
+#define HAURES_CAVE_FADE_DARK  12
+// The rune's scale on a tick: it holds its size at HAURES_RUNE_GROW_TICK until
+// then, and from then grows a sixteenth a tick (its height; it is half as
+// wide).
+#define HAURES_RUNE_SCALE(tick)                                                \
+    (((tick) - HAURES_RUNE_GROW_TICK) * (toFIXED(1) / 16)                      \
+     + HAURES_RUNE_HELD_SCALE)
+#define HAURES_RUNE_GROW_TICK     269
+#define HAURES_RUNE_HELD_SCALE    (toFIXED(7567) / 4096)
+// BlueArcSheetB's six arcs (BLUE_ARC_WIDTH by BLUE_ARC_HEIGHT), each laid in a
+// texture HAURES_ARC_TEXTURE_WIDTH wide.
+#define HAURES_ARCS               6
+#define HAURES_ARC_TEXTURE_WIDTH  64
+#define HAURES_ARC_TEXTURE_BYTES  (HAURES_ARC_TEXTURE_WIDTH * BLUE_ARC_HEIGHT)
+// The shards the view breaks into as Haures rears: a row of HauresPartPoints
+// each, its middle then its four corners in screen pixels. Each is built in the
+// effect's pictures as its corners, then from HAURES_SHARD_MESHES its mesh: two
+// faces and the empty one that ends it.
+#define HAURES_SHARDS             31
+#define HAURES_SHARD_ROW          10
+#define HAURES_SHARD_CORNERS      4
+#define HAURES_SHARD_CORNER_BYTES (HAURES_SHARD_CORNERS * sizeof(MODEL_VERTEX))
+#define HAURES_SHARD_MESHES       2048
+#define HAURES_SHARD_MESH_BYTES   12
 // Face `face` of shard j's mesh: its three corners, then a byte no face sets.
-#define SHARD_FACE(mesh, j, face)     ((mesh) + (j) * HAURES_SHARD_MESH_BYTES + (face) * 4)
-// The point the shards fly apart from: the right edge of the view, whose width the canvas halves,
-// at its middle height. Each shard starts a sixteenth of a pixel a tick across (toFIXED(1) >> (16 -
-// HAURES_SHATTER_SPREAD_X_SHIFT)) and a sixty-fourth up or down for each pixel it lies from it.
+#define SHARD_FACE(mesh, j, face)                                              \
+    ((mesh) + (j) * HAURES_SHARD_MESH_BYTES + (face) * 4)
+// The point the shards fly apart from: the right edge of the view, whose width
+// the canvas halves, at its middle height. Each shard starts a sixteenth of a
+// pixel a tick across (toFIXED(1) >> (16 - HAURES_SHATTER_SPREAD_X_SHIFT)) and
+// a sixty-fourth up or down for each pixel it lies from it.
 #define HAURES_SHATTER_X              120
 #define HAURES_SHATTER_Y              60
 #define HAURES_SHATTER_SPREAD_X_SHIFT 12
-// A shard is drawn while its middle is no more than HAURES_SHARD_REACH outside the view.
+// A shard is drawn while its middle is no more than HAURES_SHARD_REACH outside
+// the view.
 #define HAURES_SHARD_REACH            16
-// As Haures dives away up and to the left, each tick adds to his speed a quarter of a pixel a tick
-// more than the one before (toFIXED(1) >> (16 - HAURES_DIVE_PULL_X_SHIFT)); the eighth more that
-// would lift him goes unused.
+// As Haures dives away up and to the left, each tick adds to his speed a
+// quarter of a pixel a tick more than the one before (toFIXED(1) >> (16 -
+// HAURES_DIVE_PULL_X_SHIFT)); the eighth more that would lift him goes unused.
 #define HAURES_DIVE_PULL_X_SHIFT      14
 #define HAURES_DIVE_PULL_Y_SHIFT      13
-// The charge's sparks: HAURES_SPARKS_PER_TICK start each tick of the first two passes, each living
-// HAURES_SPARK_LIFE ticks.
+// The charge's sparks: HAURES_SPARKS_PER_TICK start each tick of the first two
+// passes, each living HAURES_SPARK_LIFE ticks.
 #define HAURES_SPARK_COUNT            512
 #define HAURES_SPARKS_PER_TICK        12
 #define HAURES_SPARK_LIFE             16
-// Haures charges through the foes three times, a pass every HAURES_CHARGE_PASS_TICKS: from the
-// right, from the left drawn mirrored, then from the right again.
+// Haures charges through the foes three times, a pass every
+// HAURES_CHARGE_PASS_TICKS: from the right, from the left drawn mirrored, then
+// from the right again.
 #define HAURES_CHARGE_PASS_TICKS      20
-// Each of the first two passes' streaks of fire lasts HAURES_STREAK_TICKS from its HauresBandStarts
-// tick, swelling and narrowing again over half a turn of a sine.
+// Each of the first two passes' streaks of fire lasts HAURES_STREAK_TICKS from
+// its HauresBandStarts tick, swelling and narrowing again over half a turn of a
+// sine.
 #define HAURES_STREAK_TICKS           16
-// The second pass's streaks of fire slash at about 56 degrees, where the first's slash at -45.
+// The second pass's streaks of fire slash at about 56 degrees, where the
+// first's slash at -45.
 #define HAURES_SECOND_BAND_ROLL       10192
-// The band that opens across the canvas from tick 56, HAURES_BAND_INSET in from each side, its
-// edges HAURES_BAND_REACH above and below its middle.
+// The band that opens across the canvas from tick 56, HAURES_BAND_INSET in from
+// each side, its edges HAURES_BAND_REACH above and below its middle.
 #define HAURES_BAND_INSET             4
 #define HAURES_BAND_MIDDLE            60
 #define HAURES_BAND_REACH             80
 
-// Haures: in a blue cavern four drops fall and burst into violet flames, a red swirl opens on the
-// ground and a dark pool on it heaves up into a mound; the beast's claw rises from it in violet
-// flame, a rune flashes as the claw slashes, and the dark breaks into shards to show him circling
-// in a reddened cave; then he charges through the foes three times in streaks of fire that end in a
-// flash of light.
+// Haures: in a blue cavern four drops fall and burst into violet flames, a red
+// swirl opens on the ground and a dark pool on it heaves up into a mound; the
+// beast's claw rises from it in violet flame, a rune flashes as the claw
+// slashes, and the dark breaks into shards to show him circling in a reddened
+// cave; then he charges through the foes three times in streaks of fire that
+// end in a flash of light.
 //
 // Abilities: Haures.
 void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
@@ -229,7 +251,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     btEffectCreateSprites(HAURES_CLAW_PIECES, SPRITE_HAURES, 2);
     for (i = 0; i != HAURES_FLAME_COUNT; i++)
     {
-        sprite                                 = fdSpriteCreateStub(SPRITE_HAURES_FLAME);
+        sprite = fdSpriteCreateStub(SPRITE_HAURES_FLAME);
         state->sprites[HAURES_FIRST_FLAME + i] = sprite;
         if (sprite != NULL)
         {
@@ -245,7 +267,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     }
     for (i = 0; i != HAURES_DROP_SPRITE_COUNT; i++)
     {
-        sprite                                       = fdSpriteCreateStub(SPRITE_HAURES_DOT);
+        sprite = fdSpriteCreateStub(SPRITE_HAURES_DOT);
         state->sprites[HAURES_FIRST_DROP_SPRITE + i] = sprite;
         if (sprite != NULL)
         {
@@ -258,7 +280,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             }
         }
     }
-    sprite = btEffectSpriteCreateWithTiles(64, 64, OBJ_SIZE_64X64 | OBJ_256_COLORS, 0);
+    sprite = btEffectSpriteCreateWithTiles(
+        64, 64, OBJ_SIZE_64X64 | OBJ_256_COLORS, 0);
     ((FIELD_SPR **)state->sprites)[HAURES_STAMP] = sprite;
     sprite->objectMode                           = OBJ_MODE_SEMI_TRANSPARENT;
     STAMP_TILES(state) = VramCacheEntries[sprite->slot].offset + OBJ_VRAM0;
@@ -266,8 +289,10 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
         Uint8 *picture = state->sheet;
 
         btResourceLoadAndDecompress(RESOURCE_CHAIN_TEXTURE, picture, 0, 0);
-        btPictureMirrorIntoQuadrants(
-            picture, HAURES_RUNE_PICTURE, HAURES_CHAIN_WIDTH, HAURES_CHAIN_HEIGHT);
+        btPictureMirrorIntoQuadrants(picture,
+                                     HAURES_RUNE_PICTURE,
+                                     HAURES_CHAIN_WIDTH,
+                                     HAURES_CHAIN_HEIGHT);
         btResourceLoadAndDecompress(RESOURCE_EMBER_STREAK_SHEET, picture, 1, 0);
         for (i = 0; i != HAURES_PUFF_BYTES; i++, picture++)
         {
@@ -284,7 +309,10 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
         Uint32  mask;
 
         btResourceLoadAndDecompress(
-            RESOURCE_SWIRL_TEXTURE, words = (Uint32 *)(state->sheet + HAURES_SWIRL_TEXTURE), 0, 0);
+            RESOURCE_SWIRL_TEXTURE,
+            words = (Uint32 *)(state->sheet + HAURES_SWIRL_TEXTURE),
+            0,
+            0);
         // Halves the swirl's levels four pixels at a time.
         mask = PIXELS_8BPP(0x7f);
         for (i = 0; i != PICTURE_BYTES(HAURES_SWIRL) / 4; i++)
@@ -301,7 +329,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
         HauresMoundStrip[i * 8 + 5] = i * 2 + 3;
         HauresMoundStrip[i * 8 + 6] = i * 2 + 2;
     }
-    // The strip ends with a face of no corners, cleared through the end's own name.
+    // The strip ends with a face of no corners, cleared through the end's own
+    // name.
     HauresMoundStripEnd[0] = 0;
     HauresMoundStripEnd[1] = 0;
     HauresMoundStripEnd[2] = 0;
@@ -363,7 +392,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             *dest = RGB(r, i + 2, b);
         }
     }
-    btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, RESOURCE_MOSS_CAVE_BACKDROP, 0);
+    btBackgroundLoadStub(
+        BATTLE_BACKGROUND_FIXED, RESOURCE_MOSS_CAVE_BACKDROP, 0);
     // The coming, which A or B skips.
     tick = 0;
     if (!(PerWork.repeat & (KEY_A | KEY_B)))
@@ -379,8 +409,9 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 pos.y                = toFIXED(120);
                 velocity.x           = 0;
                 velocity.y           = 0;
-                syWordsCopyEntry(
-                    (void *)&BG_PLTT_COLOR(6, 0), battle->palette, sizeof(battle->palette));
+                syWordsCopyEntry((void *)&BG_PLTT_COLOR(6, 0),
+                                 battle->palette,
+                                 sizeof(battle->palette));
                 {
                     Uint8 *shade = shades;
 
@@ -412,47 +443,53 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     p->velocityX = 0;
                     p->velocityY = 0;
                 }
-                // DEAD: the last particle is placed and nothing reads it; the ROM keeps its stores.
+                // DEAD: the last particle is placed and nothing reads it; the
+                // ROM keeps its stores.
                 {
-                    PARTICLE *p = &state->particles[ARRAY_COUNT(state->particles) - 1];
+                    PARTICLE *p =
+                        &state->particles[ARRAY_COUNT(state->particles) - 1];
 
-                    p->x        = toFIXED(60);
-                    p->y        = toFIXED(112);
-                    p->variant  = 0;
+                    p->x       = toFIXED(60);
+                    p->y       = toFIXED(112);
+                    p->variant = 0;
                 }
                 for (i = 0; i != HAURES_MOUND_POINTS; i++)
                 {
-                    HauresMoundCorners[i].upper.x =
-                        FIXEDtoINT(-(syCos(i * HAURES_POOL_STEP) * (HAURES_POOL_WIDTH / 2)));
-                    HauresMoundCorners[i].upper.y =
-                        FIXEDtoINT(-(sySin(i * HAURES_POOL_STEP) * HAURES_POOL_DEPTH));
-                    // DEAD: lower.x is set again two lines on; the ROM keeps this store.
+                    HauresMoundCorners[i].upper.x = FIXEDtoINT(-(
+                        syCos(i * HAURES_POOL_STEP) * (HAURES_POOL_WIDTH / 2)));
+                    HauresMoundCorners[i].upper.y = FIXEDtoINT(
+                        -(sySin(i * HAURES_POOL_STEP) * HAURES_POOL_DEPTH));
+                    // DEAD: lower.x is set again two lines on; the ROM keeps
+                    // this store.
                     HauresMoundCorners[i].lower.x = i * 4 - 64;
                     HauresMoundCorners[i].upper.z = 0;
-                    HauresMoundCorners[i].lower.x =
-                        FIXEDtoINT(-(syCos(i * HAURES_POOL_STEP) * (HAURES_POOL_WIDTH / 2)));
+                    HauresMoundCorners[i].lower.x = FIXEDtoINT(-(
+                        syCos(i * HAURES_POOL_STEP) * (HAURES_POOL_WIDTH / 2)));
                     HauresMoundCorners[i].lower.y =
-                        (Uint32)(sySin(i * HAURES_POOL_STEP) * (HAURES_POOL_DEPTH / 2))
+                        (Uint32)(sySin(i * HAURES_POOL_STEP)
+                                 * (HAURES_POOL_DEPTH / 2))
                         / (toFIXED(1) / 2);
                     HauresMoundCorners[i].lower.z = 0;
                 }
             }
-            // The cave comes up out of the dark over the first 32 ticks, its blue faster than its
-            // red and green.
+            // The cave comes up out of the dark over the first 32 ticks, its
+            // blue faster than its red and green.
             if ((Uint32)tick <= 31)
             {
                 Sint32 level = tick * 2 / 3 - 35;
 
                 btPaletteBrightenSavedBattleBg(level, level, tick - 35);
             }
-            if ((Uint32)(tick - HAURES_REDDEN_TICK) < HAURES_REDDEN_TICKS && (tick & 1))
+            if ((Uint32)(tick - HAURES_REDDEN_TICK) < HAURES_REDDEN_TICKS
+                && (tick & 1))
             {
                 btPaletteBrightenBattleBg(1, 0, 0);
             }
             if (tick == HAURES_REAR_TICK)
             {
-                btPaletteBrightenSavedBattleBg(
-                    HAURES_CAVE_FADE_RED, -HAURES_CAVE_FADE_DARK, -HAURES_CAVE_FADE_DARK);
+                btPaletteBrightenSavedBattleBg(HAURES_CAVE_FADE_RED,
+                                               -HAURES_CAVE_FADE_DARK,
+                                               -HAURES_CAVE_FADE_DARK);
             }
             if (tick >= HAURES_CAVE_COOL_TICK)
             {
@@ -484,10 +521,12 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             }
             if (tick < HAURES_SLASH_TICK)
             {
-                // DEAD: tick <= 639 always holds here; the ROM keeps the compare.
+                // DEAD: tick <= 639 always holds here; the ROM keeps the
+                // compare.
                 if (tick <= 639)
                 {
-                    // The drops fall one after another, each bursting into a flame where it lands.
+                    // The drops fall one after another, each bursting into a
+                    // flame where it lands.
                     dropPlace[1] = 0;
                     dropPlace[3] = 0;
                     {
@@ -502,12 +541,15 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                                     dropPlace[0] = p->x;
                                     dropPlace[2] = p->y;
                                     fdRenderApplyProjectedPlacementStub(
-                                        state->sprites[HAURES_FIRST_DROP_SPRITE + (i & 1)],
+                                        state->sprites[HAURES_FIRST_DROP_SPRITE
+                                                       + (i & 1)],
                                         dropPlace,
                                         HauresUnitScale,
                                         0);
-                                    btParticleAdvanceWithGravity2D(p, 63, toFIXED(1) / 8);
-                                    if (FIXED_INTEGER_PART(p->y) >= HAURES_DROP_LAND_Y)
+                                    btParticleAdvanceWithGravity2D(
+                                        p, 63, toFIXED(1) / 8);
+                                    if (FIXED_INTEGER_PART(p->y)
+                                        >= HAURES_DROP_LAND_Y)
                                     {
                                         p->variant = 1;
                                     }
@@ -517,10 +559,12 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                                     dropPlace[0] = p->x;
                                     dropPlace[2] = p->y;
                                     fdSpriteStartAnimationStub(
-                                        state->sprites[HAURES_FIRST_FLAME + (i & 1)],
+                                        state->sprites[HAURES_FIRST_FLAME
+                                                       + (i & 1)],
                                         (p->variant / 6) & 3);
                                     fdRenderApplyProjectedPlacementStub(
-                                        state->sprites[HAURES_FIRST_FLAME + (i & 1)],
+                                        state->sprites[HAURES_FIRST_FLAME
+                                                       + (i & 1)],
                                         dropPlace,
                                         HauresUnitScale,
                                         0);
@@ -530,8 +574,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                         }
                     }
                 }
-                // The red swirl turns on the ground under the dark pool, which heaves up through
-                // the mound's shapes and then glows.
+                // The red swirl turns on the ground under the dark pool, which
+                // heaves up through the mound's shapes and then glows.
                 if (tick >= HAURES_SWIRL_TICK)
                 {
                     RENDER_MODEL *model;
@@ -547,7 +591,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     age                 = tick - HAURES_SWIRL_TICK;
                     texture.logHeight   = 6;
                     texture.pixels      = state->sheet + HAURES_SWIRL_TEXTURE;
-                    shade               = tick - (HAURES_SWIRL_TICK + HAURES_SWIRL_FADE_IN);
+                    shade = tick - (HAURES_SWIRL_TICK + HAURES_SWIRL_FADE_IN);
                     if (shade > 0)
                     {
                         shade = 0;
@@ -567,19 +611,21 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                         scale = HAURES_SWIRL_SCALE_MAX;
                     }
                     syMatrixScaleUniform(scale);
-                    btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
+                    btRenderTransformVertices(
+                        BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
-                    // DEAD: a second square, textured from the sprite sheet past where ChainTexture
-                    // was decoded, is set up and never drawn, the mound's settings replacing it
-                    // before the draw; the ROM keeps its stores.
+                    // DEAD: a second square, textured from the sprite sheet
+                    // past where ChainTexture was decoded, is set up and never
+                    // drawn, the mound's settings replacing it before the draw;
+                    // the ROM keeps its stores.
                     texture.logWidth  = 5;
                     texture.logHeight = 5;
-                    texture.pixels    = state->sheet + PICTURE_BYTES(HAURES_CHAIN);
-                    model->kind       = MODEL_SHADED;
-                    model->texture    = &texture;
-                    model->mesh       = BattleEffectSmallSquareMeshReversed;
-                    model->vertices   = vertices;
-                    model->shade      = shade;
+                    texture.pixels = state->sheet + PICTURE_BYTES(HAURES_CHAIN);
+                    model->kind    = MODEL_SHADED;
+                    model->texture = &texture;
+                    model->mesh    = BattleEffectSmallSquareMeshReversed;
+                    model->vertices = vertices;
+                    model->shade    = shade;
                     syInitMatrix();
                     syTranslate(0, toFIXED(36), 0);
                     scale = age * 3 * (toFIXED(1) / 256) + toFIXED(1) / 64;
@@ -613,12 +659,16 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                         }
                         for (i = 0; i != HAURES_MOUND_POINTS; i++)
                         {
-                            mound[i].upper.y =
-                                -(HauresMoundShapes[i + shape * HAURES_MOUND_POINTS]
-                                  + step
-                                        * (HauresMoundShapes[i + nextShape * HAURES_MOUND_POINTS]
-                                           - HauresMoundShapes[i + shape * HAURES_MOUND_POINTS])
-                                        / HauresMoundMorphSteps[shape]);
+                            mound[i].upper.y = -(
+                                HauresMoundShapes[i
+                                                  + shape * HAURES_MOUND_POINTS]
+                                + step
+                                      * (HauresMoundShapes
+                                             [i
+                                              + nextShape * HAURES_MOUND_POINTS]
+                                         - HauresMoundShapes
+                                             [i + shape * HAURES_MOUND_POINTS])
+                                      / HauresMoundMorphSteps[shape]);
                         }
                         for (i = 0; i != HAURES_MOUND_POINTS; i++)
                         {
@@ -639,9 +689,11 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                             HauresMoundShades[i * 2 + 1] = glow;
                         }
                     }
-                    // A solid model's shade is the address of its faces' colours, a byte each.
+                    // A solid model's shade is the address of its faces'
+                    // colours, a byte each.
                     model->shade = (long)shades;
-                    btRenderTransformVertices(HauresMoundCorners, buf, HAURES_MOUND_POINTS * 2);
+                    btRenderTransformVertices(
+                        HauresMoundCorners, buf, HAURES_MOUND_POINTS * 2);
                     btRenderDrawModelList(model);
                     syHeapRelease(model);
                     syHeapRelease(vertices);
@@ -657,12 +709,14 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     {
                         velocity.y += -toFIXED(1) / 4;
                     }
-                    else if ((Uint32)(tick - HAURES_CLAW_DRIFT_TICK) < HAURES_CLAW_DRIFT_TICKS)
+                    else if ((Uint32)(tick - HAURES_CLAW_DRIFT_TICK)
+                             < HAURES_CLAW_DRIFT_TICKS)
                     {
                         velocity.x += -toFIXED(1) / 32;
                         velocity.y += -toFIXED(1) / 16;
                     }
-                    else if ((Uint32)(tick - HAURES_GLOW_TICK) < HAURES_CLAW_SWING_TICKS)
+                    else if ((Uint32)(tick - HAURES_GLOW_TICK)
+                             < HAURES_CLAW_SWING_TICKS)
                     {
                         velocity.x += toFIXED(1) / 8;
                         velocity.y += -toFIXED(1) / 4;
@@ -677,28 +731,41 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                         bodyPlace[1] = toFIXED(272) - (pos.y + i * toFIXED(32));
                         bodyPlace[2] = toFIXED(256);
                         fdRenderApplyProjectedPlacementStub(
-                            state->sprites[i], bodyPlace, (Sint32 *)&riseScale, 0);
+                            state->sprites[i],
+                            bodyPlace,
+                            (Sint32 *)&riseScale,
+                            0);
                     }
                     if ((Uint32)(tick - HAURES_CLAW_RISE_TICK)
                         < HAURES_SLASH_TICK - HAURES_CLAW_RISE_TICK)
                     {
-                        btEffectBuildBlitter(
-                            HEAP_SLOT_RAM_CODE_PAIRED, 6, 6, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+                        btEffectBuildBlitter(HEAP_SLOT_RAM_CODE_PAIRED,
+                                             6,
+                                             6,
+                                             EFFECT_CLIP_BOUNDS,
+                                             BLITTER_MAX);
                         draw[1] = RamHeapSlots->ramCodePaired;
                         for (i = 0; i != HAURES_PUFFS; i++)
                         {
-                            PARTICLE *p       = &state->particles[i + HAURES_DROPS];
-                            Sint32    picture = (p->variant / HAURES_PUFF_PICTURE_TICKS)
-                                           % HAURES_PUFF_PICTURE_COUNT;
-                            Uint8 *src   = state->sheet + BattleEffectEmberStreakPictures[picture];
-                            Uint32 width = BattleEffectEmberStreakPictureWidths[picture];
+                            PARTICLE *p = &state->particles[i + HAURES_DROPS];
+                            Sint32    picture =
+                                (p->variant / HAURES_PUFF_PICTURE_TICKS)
+                                % HAURES_PUFF_PICTURE_COUNT;
+                            Uint8 *src =
+                                state->sheet
+                                + BattleEffectEmberStreakPictures[picture];
+                            Uint32 width =
+                                BattleEffectEmberStreakPictureWidths[picture];
 
-                            draw[1](STAMP_CANVAS(state),
-                                    src,
-                                    p->x - (width >> 1),
-                                    p->y + BattleEffectEmberStreakPictureBiasY[picture],
-                                    width,
-                                    BattleEffectEmberStreakPictureHeights[picture]);
+                            draw[1](
+                                STAMP_CANVAS(state),
+                                src,
+                                p->x - (width >> 1),
+                                p->y
+                                    + BattleEffectEmberStreakPictureBiasY
+                                        [picture],
+                                width,
+                                BattleEffectEmberStreakPictureHeights[picture]);
                             if (++p->variant == HAURES_PUFF_TICKS)
                             {
                                 p->variant = 0;
@@ -708,13 +775,16 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                         }
                         syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                     }
-                    riseScale.x =
-                        (tick - HAURES_CLAW_RISE_TICK) * (HAURES_STAMP_GROWTH * 2) + toFIXED(1);
+                    riseScale.x = (tick - HAURES_CLAW_RISE_TICK)
+                                    * (HAURES_STAMP_GROWTH * 2)
+                                + toFIXED(1);
                     if (riseScale.x > toFIXED(4))
                     {
                         riseScale.x = toFIXED(4);
                     }
-                    riseScale.y = (tick - HAURES_CLAW_RISE_TICK) * HAURES_STAMP_GROWTH + toFIXED(1);
+                    riseScale.y =
+                        (tick - HAURES_CLAW_RISE_TICK) * HAURES_STAMP_GROWTH
+                        + toFIXED(1);
                     if (riseScale.y > toFIXED(2))
                     {
                         riseScale.y = toFIXED(2);
@@ -723,7 +793,10 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     bodyPlace[1] = toFIXED(120) - pos.y;
                     bodyPlace[2] = toFIXED(128);
                     fdRenderApplyProjectedPlacementStub(
-                        state->sprites[HAURES_STAMP], bodyPlace, (Sint32 *)&riseScale, 0);
+                        state->sprites[HAURES_STAMP],
+                        bodyPlace,
+                        (Sint32 *)&riseScale,
+                        0);
                 }
             }
             if (tick == HAURES_SLASH_TICK)
@@ -734,8 +807,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             {
                 sySoundPlayStub(SE_CLATTER);
             }
-            // The rune flashes and grows behind the dark, and for six ticks the claw slashes across
-            // it, one of BlueArcSheetB's arcs a tick.
+            // The rune flashes and grows behind the dark, and for six ticks the
+            // claw slashes across it, one of BlueArcSheetB's arcs a tick.
             if ((Uint32)slash <= 9)
             {
                 RENDER_MODEL *model;
@@ -746,8 +819,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 {
                     Uint16 *dest = &BG_PLTT_COLOR(0, 1);
 
-                    // DEAD: a ramp of reds that MarsDjinnSheet's colours replace before the tick
-                    // shows it; the ROM keeps its loop.
+                    // DEAD: a ramp of reds that MarsDjinnSheet's colours
+                    // replace before the tick shows it; the ROM keeps its loop.
                     for (i = 1; i != SHEET_PALETTE_COLORS; i++)
                     {
                         Sint32 red = i;
@@ -762,11 +835,14 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                         }
                         *dest++ = red;
                     }
-                    btResourceLoadAndDecompress(RESOURCE_BLUE_ARC_SHEET_B, state->sheet, 1, 0);
-                    syWordsCopyEntry((void *)BG_PLTT,
-                                     syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
-                                     SHEET_PALETTE_BYTES);
-                    EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, CANVAS_FILL_WORD(1));
+                    btResourceLoadAndDecompress(
+                        RESOURCE_BLUE_ARC_SHEET_B, state->sheet, 1, 0);
+                    syWordsCopyEntry(
+                        (void *)BG_PLTT,
+                        syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
+                        SHEET_PALETTE_BYTES);
+                    EFFECT_SET_TRANSFER(
+                        state, CANVAS_COPY_AND_CLEAR, CANVAS_FILL_WORD(1));
                 }
                 vertices               = syHeapAllocateEWRAM(32);
                 model                  = btRenderAllocateModelList(1);
@@ -786,7 +862,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     scale = HAURES_RUNE_SCALE(tick);
                 }
                 syScale(scale >> 1, scale, scale >> 1);
-                btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
+                btRenderTransformVertices(
+                    BattleEffectSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
                 if ((Uint32)slash <= 5)
                 {
@@ -800,8 +877,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                         for (m = 0; m != BLUE_ARC_WIDTH; m++)
                         {
                             buf[j * HAURES_ARC_TEXTURE_WIDTH + m] =
-                                state->sheet[slash * PICTURE_BYTES(BLUE_ARC) + j * BLUE_ARC_WIDTH
-                                             + m];
+                                state->sheet[slash * PICTURE_BYTES(BLUE_ARC)
+                                             + j * BLUE_ARC_WIDTH + m];
                         }
                     }
                     if ((Uint32)(tick - HAURES_SLASH_TICK) <= 5)
@@ -813,15 +890,17 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                         syInitMatrix();
                         syTranslate(0, -toFIXED(4), 0);
                         syScale(toFIXED(1.69483), toFIXED(2.61036), toFIXED(2));
-                        btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
+                        btRenderTransformVertices(
+                            BattleEffectSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
                     }
                 }
                 syHeapRelease(model);
                 syHeapRelease(vertices);
             }
-            // Haures rears: the dark breaks into shards that fly apart, and he circles in the
-            // reddened cave until, from HAURES_DIVE_TICK, he dives away.
+            // Haures rears: the dark breaks into shards that fly apart, and he
+            // circles in the reddened cave until, from HAURES_DIVE_TICK, he
+            // dives away.
             if (tick >= HAURES_REAR_TICK)
             {
                 RENDER_MODEL *model;
@@ -839,11 +918,13 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     fdSpriteDestroyStub(state->sprites[1]);
                     for (i = 0; i != HAURES_FLAME_COUNT; i++)
                     {
-                        fdSpriteDestroyStub(state->sprites[HAURES_FIRST_FLAME + i]);
+                        fdSpriteDestroyStub(
+                            state->sprites[HAURES_FIRST_FLAME + i]);
                     }
                     for (i = 0; i != HAURES_DROP_SPRITE_COUNT; i++)
                     {
-                        fdSpriteDestroyStub(state->sprites[HAURES_FIRST_DROP_SPRITE + i]);
+                        fdSpriteDestroyStub(
+                            state->sprites[HAURES_FIRST_DROP_SPRITE + i]);
                     }
                     fdSpriteDestroyStub(state->sprites[HAURES_STAMP]);
                     btEffectCreateSprites(HAURES_BODY_PIECES, SPRITE_HAURES, 2);
@@ -851,7 +932,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     {
                         PARTICLE *p = state->particles;
 
-                        for (i = 0; i != HAURES_SHARDS; i++, points += HAURES_SHARD_ROW, p++)
+                        for (i = 0; i != HAURES_SHARDS;
+                             i++, points += HAURES_SHARD_ROW, p++)
                         {
                             Sint32 x = points[0] >> 1;
                             Sint32 y = points[1];
@@ -859,9 +941,10 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                             p->x     = toFIXED(x);
                             p->y     = toFIXED(y);
                             {
-                                Sint32 velocityY = (HAURES_SHATTER_Y - y) * (toFIXED(1) / 64);
+                                Sint32 velocityY =
+                                    (HAURES_SHATTER_Y - y) * (toFIXED(1) / 64);
 
-                                p->velocityX     = (x - HAURES_SHATTER_X)
+                                p->velocityX = (x - HAURES_SHATTER_X)
                                             << HAURES_SHATTER_SPREAD_X_SHIFT;
                                 p->velocityY = velocityY;
                             }
@@ -884,10 +967,13 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 pos.y              = toFIXED(56) - (syCos(tick << 9) << 3);
                 if (tick >= HAURES_DIVE_TICK)
                 {
-                    velocity.x -= (tick - HAURES_DIVE_TICK) << HAURES_DIVE_PULL_X_SHIFT;
+                    velocity.x -= (tick - HAURES_DIVE_TICK)
+                               << HAURES_DIVE_PULL_X_SHIFT;
                     pos.x      += velocity.x;
-                    velocity.y -= (tick - HAURES_DIVE_TICK) << HAURES_DIVE_PULL_Y_SHIFT;
-                    // BUG: the fall adds the horizontal speed; velocity.y is never used.
+                    velocity.y -= (tick - HAURES_DIVE_TICK)
+                               << HAURES_DIVE_PULL_Y_SHIFT;
+                    // BUG: the fall adds the horizontal speed; velocity.y is
+                    // never used.
 #if FIX_HAURES_DIVE_VERTICAL_SPEED
                     pos.y += velocity.y;
 #else
@@ -897,7 +983,9 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != HAURES_BODY_PIECES; i++)
                 {
                     bodyPlace[0] = toFIXED(HauresBodyPiecePoints[i][0]) + pos.x;
-                    bodyPlace[1] = toFIXED(272) - (toFIXED(HauresBodyPiecePoints[i][1]) + pos.y);
+                    bodyPlace[1] =
+                        toFIXED(272)
+                        - (toFIXED(HauresBodyPiecePoints[i][1]) + pos.y);
                     bodyPlace[2] = toFIXED(256);
                     fdRenderApplyProjectedPlacementStub(
                         state->sprites[i], bodyPlace, (Sint32 *)&orbitScale, 0);
@@ -914,14 +1002,17 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     {
                         for (i = 0; i != HAURES_SHARD_CORNERS; i++)
                         {
-                            MODEL_VERTEX *corner =
-                                (MODEL_VERTEX *)cells + j * HAURES_SHARD_CORNERS + i;
+                            MODEL_VERTEX *corner = (MODEL_VERTEX *)cells
+                                                 + j * HAURES_SHARD_CORNERS + i;
 
-                            corner->z = 0;
-                            corner->x = HauresPartPoints[j * HAURES_SHARD_ROW + i * 2 + 2]
+                            corner->z            = 0;
+                            corner->x = HauresPartPoints[j * HAURES_SHARD_ROW
+                                                         + i * 2 + 2]
                                       - HauresPartPoints[j * HAURES_SHARD_ROW];
-                            corner->y = HauresPartPoints[j * HAURES_SHARD_ROW + i * 2 + 3]
-                                      - HauresPartPoints[j * HAURES_SHARD_ROW + 1];
+                            corner->y =
+                                HauresPartPoints[j * HAURES_SHARD_ROW + i * 2
+                                                 + 3]
+                                - HauresPartPoints[j * HAURES_SHARD_ROW + 1];
                         }
                         SHARD_FACE(mesh, j, 0)[1] = 1;
                         SHARD_FACE(mesh, j, 0)[2] = 2;
@@ -934,8 +1025,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                         SHARD_FACE(mesh, j, 2)[2] = 0;
                     }
                 }
-                // DEAD: the shards are solid and draw no texture; the ROM keeps the stores that set
-                // one up.
+                // DEAD: the shards are solid and draw no texture; the ROM keeps
+                // the stores that set one up.
                 wideTexture.logWidth  = 8;
                 wideTexture.logHeight = 7;
                 wideTexture.pixels    = buf;
@@ -964,7 +1055,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     if ((Uint32)(FIXED_INTEGER_PART(p->x) + HAURES_SHARD_REACH)
                             <= DISPLAY_WIDTH / 2 + 2 * HAURES_SHARD_REACH
                         && FIXEDtoINT(p->y) >= -HAURES_SHARD_REACH
-                        && FIXEDtoINT(p->y) <= BATTLE_VIEW_HEIGHT + HAURES_SHARD_REACH)
+                        && FIXEDtoINT(p->y)
+                               <= BATTLE_VIEW_HEIGHT + HAURES_SHARD_REACH)
                     {
                         syInitMatrix();
                         syTranslate(p->x - toFIXED(64), p->y - toFIXED(64), 0);
@@ -989,7 +1081,9 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                                 break;
                         }
                         btRenderTransformVertices(
-                            cells + i * HAURES_SHARD_CORNER_BYTES, vertices, HAURES_SHARD_CORNERS);
+                            cells + i * HAURES_SHARD_CORNER_BYTES,
+                            vertices,
+                            HAURES_SHARD_CORNERS);
                         btRenderDrawModelList(model);
                     }
                     btParticleAdvanceWithGravity3D(p, 62, 0);
@@ -1006,7 +1100,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             }
             sySynch(1);
             tick++;
-        } while (tick != HAURES_COMING_TICKS && !(PerWork.repeat & (KEY_A | KEY_B)));
+        } while (tick != HAURES_COMING_TICKS
+                 && !(PerWork.repeat & (KEY_A | KEY_B)));
     }
     if (dived == 0)
     {
@@ -1034,10 +1129,11 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     btEffectSetupBlendedDisplay();
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
     btEffectCreateSprites(HAURES_BODY_PIECES, SPRITE_HAURES, 2);
-    syWordsCopyEntry(
-        (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B), SHEET_PALETTE_BYTES);
-    // DEAD: the claw's six slashes are laid out as textures the charge never draws; the ROM keeps
-    // the loading and the copy.
+    syWordsCopyEntry((void *)BG_PLTT,
+                     syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+                     SHEET_PALETTE_BYTES);
+    // DEAD: the claw's six slashes are laid out as textures the charge never
+    // draws; the ROM keeps the loading and the copy.
     btResourceLoadAndDecompress(RESOURCE_BLUE_ARC_SHEET_B, state->sheet, 1, 0);
     syWordsClear(buf, HAURES_ARCS * HAURES_ARC_TEXTURE_BYTES);
     for (i = 0; i != HAURES_ARCS; i++)
@@ -1050,8 +1146,10 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
 
             for (m = 0; m != BLUE_ARC_WIDTH; m++)
             {
-                buf[(i * HAURES_ARC_TEXTURE_BYTES) + j * HAURES_ARC_TEXTURE_WIDTH + m] =
-                    state->sheet[i * PICTURE_BYTES(BLUE_ARC) + j * BLUE_ARC_WIDTH + m];
+                buf[(i * HAURES_ARC_TEXTURE_BYTES)
+                    + j * HAURES_ARC_TEXTURE_WIDTH + m] =
+                    state->sheet[i * PICTURE_BYTES(BLUE_ARC)
+                                 + j * BLUE_ARC_WIDTH + m];
             }
         }
     }
@@ -1118,8 +1216,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
         {
             PARTICLE *p;
 
-            // This tick's sparks take the HAURES_SPARKS_PER_TICK after the last tick's, counted as
-            // three rows of four.
+            // This tick's sparks take the HAURES_SPARKS_PER_TICK after the last
+            // tick's, counted as three rows of four.
             for (i = 0, p = ((PARTICLE(*)[4])EXTRA_PARTICLES)[tick * 2 + tick];
                  i != HAURES_SPARKS_PER_TICK;
                  i++, p++)
@@ -1150,10 +1248,14 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != HAURES_BODY_PIECES; i++)
                 {
                     bodyPlace[0] = pos.x - toFIXED(HauresBodyPiecePoints[i][0]);
-                    bodyPlace[1] = toFIXED(272) - (toFIXED(HauresBodyPiecePoints[i][1]) + pos.y);
+                    bodyPlace[1] =
+                        toFIXED(272)
+                        - (toFIXED(HauresBodyPiecePoints[i][1]) + pos.y);
                     bodyPlace[2] = toFIXED(256);
-                    fdRenderApplyProjectedPlacementStub(
-                        state->sprites[i], bodyPlace, (Sint32 *)&chargeScale, 0);
+                    fdRenderApplyProjectedPlacementStub(state->sprites[i],
+                                                        bodyPlace,
+                                                        (Sint32 *)&chargeScale,
+                                                        0);
                 }
             }
             else
@@ -1161,10 +1263,14 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != HAURES_BODY_PIECES; i++)
                 {
                     bodyPlace[0] = toFIXED(HauresBodyPiecePoints[i][0]) + pos.x;
-                    bodyPlace[1] = toFIXED(272) - (toFIXED(HauresBodyPiecePoints[i][1]) + pos.y);
+                    bodyPlace[1] =
+                        toFIXED(272)
+                        - (toFIXED(HauresBodyPiecePoints[i][1]) + pos.y);
                     bodyPlace[2] = toFIXED(256);
-                    fdRenderApplyProjectedPlacementStub(
-                        state->sprites[i], bodyPlace, (Sint32 *)&chargeScale, 0);
+                    fdRenderApplyProjectedPlacementStub(state->sprites[i],
+                                                        bodyPlace,
+                                                        (Sint32 *)&chargeScale,
+                                                        0);
                 }
             }
             pos.x += velocity.x;
@@ -1179,13 +1285,15 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 velocity.x += toFIXED(1) / 2;
                 velocity.y += toFIXED(1) / 4;
             }
-            else if ((Uint32)(tick - 2 * HAURES_CHARGE_PASS_TICKS) < HAURES_CHARGE_PASS_TICKS)
+            else if ((Uint32)(tick - 2 * HAURES_CHARGE_PASS_TICKS)
+                     < HAURES_CHARGE_PASS_TICKS)
             {
                 velocity.x += -toFIXED(1) / 2;
             }
         }
-        // A power-up sound as each of the first two passes' streaks start, and a strike four ticks
-        // later; the third pass strikes at tick 58 with a crash.
+        // A power-up sound as each of the first two passes' streaks start, and
+        // a strike four ticks later; the third pass strikes at tick 58 with a
+        // crash.
         if (tick == 10)
         {
             sySoundPlayStub(SE_POWER_UP);
@@ -1196,9 +1304,14 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             sySoundPlayStub(SE_CLATTER);
             for (i = 0; i != args->targetCount; i++)
             {
-                btEffectStartActorMotion(
-                    args->targets[i], 1, toFIXED(4), toFIXED(8), toFIXED(4), 150);
-                btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 16);
+                btEffectStartActorMotion(args->targets[i],
+                                         1,
+                                         toFIXED(4),
+                                         toFIXED(8),
+                                         toFIXED(4),
+                                         150);
+                btEffectTintBattler(
+                    args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 16);
                 state->shakeFrame = 8;
             }
         }
@@ -1211,9 +1324,14 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             sySoundPlayStub(SE_CLATTER);
             for (i = 0; i != args->targetCount; i++)
             {
-                btEffectStartActorMotion(
-                    args->targets[i], 1, toFIXED(4), toFIXED(8), toFIXED(4), 50);
-                btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 16);
+                btEffectStartActorMotion(args->targets[i],
+                                         1,
+                                         toFIXED(4),
+                                         toFIXED(8),
+                                         toFIXED(4),
+                                         50);
+                btEffectTintBattler(
+                    args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 16);
                 state->shakeFrame = 8;
             }
         }
@@ -1222,14 +1340,19 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             sySoundPlayStub(SE_CRASH);
             for (i = 0; i != args->targetCount; i++)
             {
-                btEffectStartActorMotion(
-                    args->targets[i], 1, toFIXED(4), toFIXED(8), toFIXED(4), 200);
-                btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 16);
+                btEffectStartActorMotion(args->targets[i],
+                                         1,
+                                         toFIXED(4),
+                                         toFIXED(8),
+                                         toFIXED(4),
+                                         200);
+                btEffectTintBattler(
+                    args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 16);
                 state->shakeFrame = 8;
             }
         }
-        // Three streaks of fire across each of the first two passes, then from tick 56 a band of
-        // light that opens over the whole view.
+        // Three streaks of fire across each of the first two passes, then from
+        // tick 56 a band of light that opens over the whole view.
         vertices              = syHeapAllocateEWRAM(32);
         model                 = btRenderAllocateModelList(1);
         model->shade          = -8;
@@ -1247,7 +1370,9 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
 
             if (tick >= start && tick < start + HAURES_STREAK_TICKS)
             {
-                FIXED  swell = sySin((tick - start) * (DEGtoANG(180) / HAURES_STREAK_TICKS)) / 8;
+                FIXED  swell = sySin((tick - start)
+                                     * (DEGtoANG(180) / HAURES_STREAK_TICKS))
+                             / 8;
                 Sint32 x;
                 Sint32 m;
 
@@ -1267,7 +1392,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                         syRotZ(HAURES_SECOND_BAND_ROLL);
                     }
                     syScale(toFIXED(3), swell, toFIXED(2));
-                    btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
+                    btRenderTransformVertices(
+                        BattleEffectSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
             }
@@ -1294,11 +1420,13 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             if (tick <= 71)
             {
                 reach =
-                    FIXEDtoINT(sySin(tick * (TRIG_TURN / 64) - DEGtoANG(315)) * HAURES_BAND_REACH);
+                    FIXEDtoINT(sySin(tick * (TRIG_TURN / 64) - DEGtoANG(315))
+                               * HAURES_BAND_REACH);
             }
             else if (tick > 79)
             {
-                reach = FIXEDtoINT(sySin(tick * (TRIG_TURN / 64) + -TRIG_TURN) * HAURES_BAND_REACH);
+                reach = FIXEDtoINT(sySin(tick * (TRIG_TURN / 64) + -TRIG_TURN)
+                                   * HAURES_BAND_REACH);
             }
             else
             {
@@ -1338,12 +1466,15 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
 
 #define CYLINDER_RADIUS 96
 
-// Builds the mesh of an open cylinder, the band Coatlicue's coil and Eclipse's rings are drawn on:
-// two rings of `segments` vertices of radius CYLINDER_RADIUS around the y axis, and two textured
-// triangles for each side of the band, joining the first ring (texture row 0) to the second (row
-// 15). A triangle whose three vertices are 0 ends the list. Both summons build it with 32
-// segments.
-void btMeshBuildCylinderBand(MESH_VERTEX *vertices, MESH_TRIANGLE *triangles, Sint32 segments)
+// Builds the mesh of an open cylinder, the band Coatlicue's coil and Eclipse's
+// rings are drawn on: two rings of `segments` vertices of radius
+// CYLINDER_RADIUS around the y axis, and two textured triangles for each side
+// of the band, joining the first ring (texture row 0) to the second (row 15). A
+// triangle whose three vertices are 0 ends the list. Both summons build it with
+// 32 segments.
+void btMeshBuildCylinderBand(MESH_VERTEX   *vertices,
+                             MESH_TRIANGLE *triangles,
+                             Sint32         segments)
 {
     Sint32 ring;
     Sint32 i;
@@ -1354,18 +1485,22 @@ void btMeshBuildCylinderBand(MESH_VERTEX *vertices, MESH_TRIANGLE *triangles, Si
         {
             // The vertex: a point on the ring, CYLINDER_RADIUS out.
             vertices[ring * segments + i].x =
-                (Uint32)(sySin(i * (TRIG_TURN / segments)) * (CYLINDER_RADIUS / 32))
+                (Uint32)(sySin(i * (TRIG_TURN / segments))
+                         * (CYLINDER_RADIUS / 32))
                 / (toFIXED(1) / 32);
-            vertices[ring * segments + i].y = ring * RING_SPACING + FIRST_RING_Y;
+            vertices[ring * segments + i].y =
+                ring * RING_SPACING + FIRST_RING_Y;
             vertices[ring * segments + i].z =
-                (Uint32)(syCos(i * (TRIG_TURN / segments)) * (CYLINDER_RADIUS / 32))
+                (Uint32)(syCos(i * (TRIG_TURN / segments))
+                         * (CYLINDER_RADIUS / 32))
                 / (toFIXED(1) / 32);
 
             // The side from this vertex to the next, as two triangles.
             if (ring < 1)
             {
                 MESH_TRIANGLE *triangle =
-                    (MESH_TRIANGLE *)((ring * segments + i) * (2 * sizeof(MESH_TRIANGLE))
+                    (MESH_TRIANGLE *)((ring * segments + i)
+                                          * (2 * sizeof(MESH_TRIANGLE))
                                       + (Uint32)triangles);
                 Sint32 left          = i * COLUMN_WIDTH;
                 Sint32 right         = left + COLUMN_WIDTH - 1;
@@ -1386,13 +1521,17 @@ void btMeshBuildCylinderBand(MESH_VERTEX *vertices, MESH_TRIANGLE *triangles, Si
                     second->uv[2][0]      = left;
                     second->uv[2][1]      = COLUMN_HEIGHT - 1;
 
-                    // (next, next on ring 1, this on ring 1), then (this, next, this on ring 1).
-                    triangle->vertex[0]   = (i + 1) % segments + ring * segments;
-                    triangle->vertex[1]   = (i + 1) % segments + segments + ring * segments;
-                    triangle->vertex[2]   = i % segments + segments + ring * segments;
-                    second->vertex[0]     = i % segments + ring * segments;
-                    second->vertex[1]     = (i + 1) % segments + ring * segments;
-                    second->vertex[2]     = i % segments + segments + ring * segments;
+                    // (next, next on ring 1, this on ring 1), then (this, next,
+                    // this on ring 1).
+                    triangle->vertex[0] = (i + 1) % segments + ring * segments;
+                    triangle->vertex[1] =
+                        (i + 1) % segments + segments + ring * segments;
+                    triangle->vertex[2] =
+                        i % segments + segments + ring * segments;
+                    second->vertex[0] = i % segments + ring * segments;
+                    second->vertex[1] = (i + 1) % segments + ring * segments;
+                    second->vertex[2] =
+                        i % segments + segments + ring * segments;
                 }
             }
         }

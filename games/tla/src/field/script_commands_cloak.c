@@ -1,27 +1,33 @@
-// Cloak, Douse, falling particles and steering a lifted target. Part of script_commands.c.
+// Cloak, Douse, falling particles and steering a lifted target. Part of
+// script_commands.c.
 
-// The Psynergy request that ends Cloak, without paying PP: what the ground check
-// (fdEffectCheckCloakTile) makes when the caster does not stand on a tile it can hide on.
+// The Psynergy request that ends Cloak, without paying PP: what the ground
+// check (fdEffectCheckCloakTile) makes when the caster does not stand on a tile
+// it can hide on.
 #define CLOAK_END    (ABILITY_CLOAK | ACT_PACKED)
 // The times the caster blinks as Cloak hides it.
 #define CLOAK_BLINKS 10
 
-// An event of Cloak: when the controlled character does not stand on a tile Cloak can hide on,
-// requests CLOAK_END (Cloak, packed).
+// An event of Cloak: when the controlled character does not stand on a tile
+// Cloak can hide on, requests CLOAK_END (Cloak, packed).
 void fdEffectCheckCloakTile(void)
 {
     FIELD_STATE *event  = RamHeapSlots->fieldState;
     ACTOR       *leader = fdActorLookup(fdPartyGetLeaderActor());
 
-    if (fdMapGridIsCloakMetatile(leader->x.fixed, leader->z.fixed, leader->layer) == 0)
+    if (fdMapGridIsCloakMetatile(
+            leader->x.fixed, leader->z.fixed, leader->layer)
+        == 0)
         event->psynergy = ABILITY_CLOAK | ACT_PACKED;
 }
 
-// Show the Cloaked caster again: stop checking the ground under it, then flicker it back into view
-// over twenty ticks and clear the cloak (fdPsynergyRunEnd).
+// Show the Cloaked caster again: stop checking the ground under it, then
+// flicker it back into view over twenty ticks and clear the cloak
+// (fdPsynergyRunEnd).
 void fdPsynergyEndCloak(void)
 {
-    ACTOR         *caster = ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;
+    ACTOR *caster =
+        ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;
     SPR           *sprite = caster->sprite;
     SPR_ANIMATION *entry  = sprite->entries[0];
     Uint32         i;
@@ -59,20 +65,22 @@ void fdPsynergyEndCloak(void)
     MainRoutineStateWork.cloaked = 0;
 }
 
-// Starts the Cloak metatile check if the leader is hidden. fdEngineRun calls it as a scene loads,
-// since MainRoutineStateWork.cloaked outlives the scene.
+// Starts the Cloak metatile check if the leader is hidden. fdEngineRun calls it
+// as a scene loads, since MainRoutineStateWork.cloaked outlives the scene.
 void fdPsynergyResumeCloakCheck(void)
 {
     if (MainRoutineStateWork.cloaked != 0)
         sySetEvent(fdEffectCheckCloakTile, EVENT_PASS_TICK);
 }
 
-// Cloak the caster: flicker it CLOAK_BLINKS times, leave it half transparent, then check the ground
-// under it every tick. When it cannot hide where it stands, show it again at once.
+// Cloak the caster: flicker it CLOAK_BLINKS times, leave it half transparent,
+// then check the ground under it every tick. When it cannot hide where it
+// stands, show it again at once.
 void fdPsynergyStartCloak(void)
 {
-    FIELD_STATE   *event  = RamHeapSlots->fieldState;
-    ACTOR         *caster = ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;
+    FIELD_STATE *event = RamHeapSlots->fieldState;
+    ACTOR       *caster =
+        ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;
     SPR           *sprite = caster->sprite;
     SPR_ANIMATION *entry  = sprite->entries[0];
     Uint32         n;

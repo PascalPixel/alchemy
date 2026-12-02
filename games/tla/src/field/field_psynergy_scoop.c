@@ -1,14 +1,16 @@
-// Scoop: the giant hand digging, the actor dropped from it and the item dug up. Part of
-// field_psynergy.c.
+// Scoop: the giant hand digging, the actor dropped from it and the item dug up.
+// Part of field_psynergy.c.
 
-// A dig at nothing draws the first SCOOP_DRAWN_DUST of the particles of dust and sparkles Scoop
-// throws up, a dig on a target the first SCOOP_DRAWN_TARGET_DUST.
+// A dig at nothing draws the first SCOOP_DRAWN_DUST of the particles of dust
+// and sparkles Scoop throws up, a dig on a target the first
+// SCOOP_DRAWN_TARGET_DUST.
 #define SCOOP_DRAWN_DUST        18
 #define SCOOP_DRAWN_TARGET_DUST 20
 // The sparkles the hand bursts into when it cannot dig.
 #define SCOOP_SPARKLES          16
-// A dig at nothing turns something up when syRandom() falls below this, one time in sixteen; what
-// turns up is an item below SCOOP_ITEM_CHANCE, three times in four, and coins otherwise.
+// A dig at nothing turns something up when syRandom() falls below this, one
+// time in sixteen; what turns up is an item below SCOOP_ITEM_CHANCE, three
+// times in four, and coins otherwise.
 #define SCOOP_FIND_CHANCE       (toFIXED(1) / 16)
 #define SCOOP_ITEM_CHANCE       (toFIXED(3) / 4)
 
@@ -42,8 +44,8 @@ typedef enum SCOOP_FAILURE
 // Moves the state on to its next phase, its timer restarted.
 #define NEXT_PHASE(state) ((state)->phase++, (state)->timer = -1)
 
-// Event of the Scoop: the hand digs and rises, then the earth, sparkles or dust it threw up show,
-// each kind of dig at its own pace.
+// Event of the Scoop: the hand digs and rises, then the earth, sparkles or dust
+// it threw up show, each kind of dig at its own pace.
 void fdScoopUpdate(void)
 {
     SCOOP_STATE             *state;
@@ -88,19 +90,23 @@ void fdScoopUpdate(void)
         {
             picture = state->picture;
             vram    = (Uint8 *)OBJ_VRAM0 + state->pictureTile * TILE_SIZE_4BPP;
-            fdPictureShiftColumnsByWave(state->tiles, picture, state->timer + 14);
-            ((const Uint8 *(*)(const Uint8 *, Sint32, Sint32, void *))RamHeapSlots
-                 ->pictureUploader)(picture, SCOOP_PICTURE_SIZE, SCOOP_PICTURE_SIZE, vram);
+            fdPictureShiftColumnsByWave(
+                state->tiles, picture, state->timer + 14);
+            ((const Uint8 *(*)(const Uint8 *, Sint32, Sint32, void *))
+                 RamHeapSlots->pictureUploader)(
+                picture, SCOOP_PICTURE_SIZE, SCOOP_PICTURE_SIZE, vram);
             sprite = &state->pictureSprite;
             fdEffectSpriteDraw(sprite);
         }
         if (*phase == SCOOP_SETTLES)
         {
-            for (i = 0, particle = state->particles; i < SCOOP_DRAWN_DUST; i++, particle++)
+            for (i = 0, particle = state->particles; i < SCOOP_DRAWN_DUST;
+                 i++, particle++)
             {
                 sprite = &state->sprites[i];
                 if (particle->timer >= 0 && particle->timer < 32)
-                    fdScoopDustUpdateGrain(sprite, particle, state->particleTile);
+                    fdScoopDustUpdateGrain(
+                        sprite, particle, state->particleTile);
                 particle->timer++;
             }
         }
@@ -132,7 +138,8 @@ void fdScoopUpdate(void)
         }
         if (state->phase == SCOOP_SETTLES)
         {
-            for (i = 0, particle = state->particles; i < SCOOP_PARTICLE_COUNT; i++, particle++)
+            for (i = 0, particle = state->particles; i < SCOOP_PARTICLE_COUNT;
+                 i++, particle++)
             {
                 if (particle->timer >= 0 && particle->timer < 45)
                 {
@@ -211,13 +218,14 @@ void fdPsynergyScoopOnTarget(void)
 Sint32 fdMapGridCanScoop(Sint32 x, Sint32 z, Sint32 layer);
 void   fdScoopDigUpItem(void);
 
-// Scoop ("Dig in soft ground."): a giant hand rises before the caster and digs the metatile 16
-// pixels ahead. With an actor in the way, out of reach or on ground that cannot be dug it stops
-// with the error sound; else earth (or, in a lit place, sparkles) is thrown up and the place's
-// Scoop script runs.
+// Scoop ("Dig in soft ground."): a giant hand rises before the caster and digs
+// the metatile 16 pixels ahead. With an actor in the way, out of reach or on
+// ground that cannot be dug it stops with the error sound; else earth (or, in a
+// lit place, sparkles) is thrown up and the place's Scoop script runs.
 void   fdPsynergyScoop(void)
 {
-    SCOOP_STATE             *state   = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(*state));
+    SCOOP_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(*state));
     FIELD_EFFECT_STATE      *scene   = RamHeapSlots->fieldEffectState;
     FIELD_STATE             *field   = RamHeapSlots->fieldState;
     ACTOR                   *caster  = scene->caster;
@@ -255,10 +263,11 @@ void   fdPsynergyScoop(void)
         hand->motionFlags = 0;
         if (field->psynergyDrawFlags & PSYNERGY_DRAW_FIXED_PRIORITY)
         {
-            if ((hand->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
+            if ((hand->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
+                == ACTOR_SPRITE_ONE)
             {
-                ((EFFECT_SPR *)hand->sprite)->oam.priority  = 1;
-                hand->priorityFlags                        &= ~ACTOR_PRIORITY_AUTOMATIC;
+                ((EFFECT_SPR *)hand->sprite)->oam.priority = 1;
+                hand->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
             }
         }
         else
@@ -271,9 +280,11 @@ void   fdPsynergyScoop(void)
         if (*lit != 0)
             fdActorSetSpriteColorModeStub(hand, SPRITE_COLOR_GREY);
         if (*lit == 0)
-            boulder = fdActorSpawn(SPRITE_BROWN_BOULDER, scene->x, scene->y, scene->z);
+            boulder = fdActorSpawn(
+                SPRITE_BROWN_BOULDER, scene->x, scene->y, scene->z);
         else
-            boulder = fdActorSpawn(SPRITE_GREY_BOULDER, scene->x, scene->y, scene->z);
+            boulder =
+                fdActorSpawn(SPRITE_GREY_BOULDER, scene->x, scene->y, scene->z);
         state->other = boulder;
         if (boulder != NULL)
         {
@@ -284,7 +295,8 @@ void   fdPsynergyScoop(void)
             if (!(field->psynergyDrawFlags & PSYNERGY_DRAW_NO_SCENE_SPRITE))
                 fdPsynergyStartSceneSprite();
             sySoundPlayStub(SE_ITEM_BREAK);
-            fdPsynergyGrowFromCaster(hand, scene->x, scene->y + toFIXED(32), scene->z);
+            fdPsynergyGrowFromCaster(
+                hand, scene->x, scene->y + toFIXED(32), scene->z);
             sySynch(10);
             fdActorSelectAnimationStub(hand, 1);
             sySynch(15);
@@ -303,8 +315,10 @@ void   fdPsynergyScoop(void)
                 if (target != NULL && target->script != NULL
                     && (fdActorGetSpriteIdStub(target) == SPRITE_STAKE
                         || (target->collisionFlags & ACTOR_SOLID))
-                    && target != scene->caster && ((SPR *)target->sprite)->count != 0
-                    && fdPsynergyCheckOverlap(&scene->x, 4, &target->x.fixed, target->radius - 2)
+                    && target != scene->caster
+                    && ((SPR *)target->sprite)->count != 0
+                    && fdPsynergyCheckOverlap(
+                           &scene->x, 4, &target->x.fixed, target->radius - 2)
                            >= 0)
                 {
                     failed = SCOOP_ACTOR_IN_WAY;
@@ -314,7 +328,8 @@ void   fdPsynergyScoop(void)
             if (fdMapGridGetMetatileBehavior(scene->x, scene->z, caster->layer)
                 == METATILE_BEHAVIOR_WALL)
                 failed = SCOOP_WALL;
-            if (fdMeasurePsynergyHeight(scene->fieldPsynergy, caster, &scene->x) == -1)
+            if (fdMeasurePsynergyHeight(scene->fieldPsynergy, caster, &scene->x)
+                == -1)
                 failed = SCOOP_OUT_OF_REACH;
             if (fdMapGridCanScoop(scene->x, scene->z, caster->layer) == 0)
                 failed = SCOOP_HARD_GROUND;
@@ -322,7 +337,8 @@ void   fdPsynergyScoop(void)
             {
                 sySynch(2);
                 for (i = 0; i < SCOOP_SPARKLES; i++)
-                    fdBattleEffectSpawnScatterParticle(hand->x.fixed, hand->y.fixed, hand->z.fixed);
+                    fdBattleEffectSpawnScatterParticle(
+                        hand->x.fixed, hand->y.fixed, hand->z.fixed);
                 sySoundPlayStub(SE_MENU_ERROR);
                 sySynch(1);
             }
@@ -345,27 +361,32 @@ void   fdPsynergyScoop(void)
 
                 if (state->mode == SCOOP_EARTH)
                 {
-                    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DUST_PUFF_A), state);
-                    particleEntry       = syVRAMCacheFindFreeEntry();
-                    particleTile        = syVRAMCacheLoad(particleEntry, 2048, state);
+                    syDecompressTaggedLZ(
+                        syResourceGetTableEntry(RESOURCE_DUST_PUFF_A), state);
+                    particleEntry = syVRAMCacheFindFreeEntry();
+                    particleTile  = syVRAMCacheLoad(particleEntry, 2048, state);
                     state->particleTile = particleTile;
                     i                   = 0;
                     particle            = state->particles;
                     for (; i < SCOOP_PARTICLE_COUNT; i++, particle++)
                     {
                         sprite = &state->sprites[i];
-                        fdEffectSpriteInit(sprite, 8, 8, OBJ_SIZE_16X16, particleTile);
+                        fdEffectSpriteInit(
+                            sprite, 8, 8, OBJ_SIZE_16X16, particleTile);
                         sprite->oam.fullColor = 1;
                         sprite->oam.palette   = 0;
-                        sprite->oam.priority  = fdActorGetSpritePriority(boulder);
-                        sprite->depth         = fdActorGetSpriteDepth(boulder) + 1;
+                        sprite->oam.priority =
+                            fdActorGetSpritePriority(boulder);
+                        sprite->depth  = fdActorGetSpriteDepth(boulder) + 1;
                         sprite->scaleY = sprite->scaleX = toFIXED(1) / 5;
                         SET_POSITION(particle, scene->x, scene->y, scene->z);
-                        syVectorAddPolarOffset(toFIXED(2), syRandom(), &particle->x);
+                        syVectorAddPolarOffset(
+                            toFIXED(2), syRandom(), &particle->x);
                         particle->velocityX = 0;
                         particle->velocityY = 0;
                         particle->velocityZ = 0;
-                        syVectorAddPolarOffset(toFIXED(1.2), syRandom(), &particle->velocityX);
+                        syVectorAddPolarOffset(
+                            toFIXED(1.2), syRandom(), &particle->velocityX);
                         particle->timer = -i * 2;
                     }
                 }
@@ -376,47 +397,57 @@ void   fdPsynergyScoop(void)
                     else
                         data = syResourceGetTableEntry(RESOURCE_DUST_PUFF_B);
                     syDecompressTaggedLZ(data, state);
-                    particleEntry       = syVRAMCacheFindFreeEntry();
-                    particleTile        = syVRAMCacheLoad(particleEntry, 2048, state);
+                    particleEntry = syVRAMCacheFindFreeEntry();
+                    particleTile  = syVRAMCacheLoad(particleEntry, 2048, state);
                     state->particleTile = particleTile;
                     i                   = 0;
                     particle            = state->particles;
                     for (; i < SCOOP_PARTICLE_COUNT; i++, particle++)
                     {
                         sprite = &state->sprites[i];
-                        fdEffectSpriteInit(sprite, 8, 8, OBJ_SIZE_16X16, particleTile);
+                        fdEffectSpriteInit(
+                            sprite, 8, 8, OBJ_SIZE_16X16, particleTile);
                         sprite->oam.fullColor = 1;
                         sprite->oam.palette   = 0;
-                        sprite->oam.priority  = fdActorGetSpritePriority(boulder);
-                        sprite->depth         = fdActorGetSpriteDepth(boulder) + 1;
+                        sprite->oam.priority =
+                            fdActorGetSpritePriority(boulder);
+                        sprite->depth = fdActorGetSpriteDepth(boulder) + 1;
                         SET_POSITION(particle, scene->x, scene->y, scene->z);
-                        syVectorAddPolarOffset(toFIXED(2), syRandom(), &particle->x);
+                        syVectorAddPolarOffset(
+                            toFIXED(2), syRandom(), &particle->x);
                         particle->velocityX = 0;
                         particle->velocityY = 0;
                         particle->velocityZ = 0;
-                        syVectorAddPolarOffset(toFIXED(1), syRandom(), &particle->velocityX);
+                        syVectorAddPolarOffset(
+                            toFIXED(1), syRandom(), &particle->velocityX);
                         particle->timer = -i;
                     }
                 }
                 else if (state->mode == SCOOP_SPARKLE)
                 {
-                    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHITE_SPARKLE), state);
-                    particleEntry       = syVRAMCacheFindFreeEntry();
-                    particleTile        = syVRAMCacheLoad(particleEntry, 128, state);
+                    syDecompressTaggedLZ(
+                        syResourceGetTableEntry(RESOURCE_WHITE_SPARKLE), state);
+                    particleEntry = syVRAMCacheFindFreeEntry();
+                    particleTile  = syVRAMCacheLoad(particleEntry, 128, state);
                     state->particleTile = particleTile;
                     i                   = 0;
                     particle            = state->particles;
                     sprite              = state->sprites;
                     for (; i < SCOOP_PARTICLE_COUNT; i++)
                     {
-                        fdEffectSpriteInit(sprite, 4, 4, 0, particleTile + (i & 1) * 2);
+                        fdEffectSpriteInit(
+                            sprite, 4, 4, 0, particleTile + (i & 1) * 2);
                         sprite->oam.fullColor = 1;
                         sprite->oam.palette   = 0;
                         sprite->oam.priority  = fdActorGetSpritePriority(hand);
                         sprite->depth         = fdActorGetSpriteDepth(hand) - 1;
-                        SET_POSITION(particle, scene->x, scene->y + toFIXED(40), scene->z);
-                        syVectorAddPolarOffset(
-                            syRandom() * 4 + toFIXED(3), syRandom(), &particle->x);
+                        SET_POSITION(particle,
+                                     scene->x,
+                                     scene->y + toFIXED(40),
+                                     scene->z);
+                        syVectorAddPolarOffset(syRandom() * 4 + toFIXED(3),
+                                               syRandom(),
+                                               &particle->x);
                         particle->timer = -i * 3 / 4;
                         sprite++;
                         particle++;
@@ -425,14 +456,17 @@ void   fdPsynergyScoop(void)
 
                 if (state->mode == SCOOP_EARTH)
                 {
-                    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_SCOOP_EARTH), state);
-                    pictureEntry       = syVRAMCacheFindFreeEntry();
-                    pictureTile        = syVRAMCacheLoad(pictureEntry, 1024, NULL);
+                    syDecompressTaggedLZ(
+                        syResourceGetTableEntry(RESOURCE_SCOOP_EARTH), state);
+                    pictureEntry = syVRAMCacheFindFreeEntry();
+                    pictureTile  = syVRAMCacheLoad(pictureEntry, 1024, NULL);
                     state->pictureTile = pictureTile;
                     sprite             = &state->pictureSprite;
-                    fdEffectSpriteInit(sprite, 16, 0, OBJ_SIZE_32X32, pictureTile);
-                    sprite->depth         = fdActorGetSpriteDepth(scene->caster);
-                    sprite->oam.priority  = fdActorGetSpritePriority(scene->caster);
+                    fdEffectSpriteInit(
+                        sprite, 16, 0, OBJ_SIZE_32X32, pictureTile);
+                    sprite->depth = fdActorGetSpriteDepth(scene->caster);
+                    sprite->oam.priority =
+                        fdActorGetSpritePriority(scene->caster);
                     sprite->oam.fullColor = 1;
                     sprite->oam.palette   = 0;
                     pos[0]                = hand->x.fixed;
@@ -473,10 +507,11 @@ void   fdPsynergyScoop(void)
                 }
                 else
                 {
-                    pending = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
-                                                scene->fieldPsynergy,
-                                                fdSelectPsynergyTarget(scene->fieldPsynergy));
-                    frame   = 0;
+                    pending = fdFindPsynergyCue(
+                        PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
+                        scene->fieldPsynergy,
+                        fdSelectPsynergyTarget(scene->fieldPsynergy));
+                    frame = 0;
                     while (state->phase != FIELD_PSYNERGY_FINISHED)
                     {
                         stage = 0;
@@ -490,11 +525,13 @@ void   fdPsynergyScoop(void)
                         fdRunPsynergyScript(pending, stage, frame);
                         frame++;
                     }
-                    fdRunPsynergyScript(pending, FIELD_PSYNERGY_FINISHED, frame);
+                    fdRunPsynergyScript(
+                        pending, FIELD_PSYNERGY_FINISHED, frame);
                 }
                 syCloseEvent(fdScoopUpdate);
                 sySoundPlayStub(SE_MENU_ERROR);
-                fdPsynergyShrinkToCaster(hand, hand->x.fixed, hand->y.fixed, hand->z.fixed);
+                fdPsynergyShrinkToCaster(
+                    hand, hand->x.fixed, hand->y.fixed, hand->z.fixed);
                 if (particleEntry != VRAM_CACHE_ENTRY_COUNT)
                     syVRAMCacheFreeEntry(particleEntry);
                 if (pictureEntry != VRAM_CACHE_ENTRY_COUNT)
@@ -508,8 +545,9 @@ void   fdPsynergyScoop(void)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
-// Drops an actor from Scoop's hand (if there is one) to fall to the ground, waits 50 ticks, then
-// asks for its talk, which opens it without its "checked the ..." message (FIELD_TALK_SILENT).
+// Drops an actor from Scoop's hand (if there is one) to fall to the ground,
+// waits 50 ticks, then asks for its talk, which opens it without its "checked
+// the ..." message (FIELD_TALK_SILENT).
 void fdScoopDropFromHand(Sint32 id)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -538,9 +576,10 @@ void fdScoopDropFromHand(Sint32 id)
 
 extern const Uint16 ScoopDugItems[16];
 
-// SCOOPED_ITEM_ACTOR at the hand, fetched or spawned (SPRITE_UNSEEN_MARKER), shows what Scoop dug
-// up: three times in four one of ScoopDugItems's sixteen items (a coin when there is no room for
-// it), else coins up to twice the leader's level; it then drops (fdScoopDropFromHand).
+// SCOOPED_ITEM_ACTOR at the hand, fetched or spawned (SPRITE_UNSEEN_MARKER),
+// shows what Scoop dug up: three times in four one of ScoopDugItems's sixteen
+// items (a coin when there is no room for it), else coins up to twice the
+// leader's level; it then drops (fdScoopDropFromHand).
 void                fdScoopDigUpItem(void)
 {
     SCOOP_STATE *state = RamHeapSlots->battleEffect;
@@ -558,8 +597,8 @@ void                fdScoopDigUpItem(void)
     actor           = fdActorGetById(id);
     if (actor == NULL)
     {
-        actor =
-            fdActorCreateStub(SPRITE_UNSEEN_MARKER, hand->x.fixed, hand->y.fixed, hand->z.fixed);
+        actor = fdActorCreateStub(
+            SPRITE_UNSEEN_MARKER, hand->x.fixed, hand->y.fixed, hand->z.fixed);
         if (actor == NULL)
             return;
         field->actors[id] = actor;

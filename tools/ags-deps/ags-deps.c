@@ -1,8 +1,9 @@
 // ags-deps.c
 //
-// Collect source and asset dependencies for Make. Cache each file's direct includes, then traverse
-// that graph separately for each object. Generated includes can be named before they exist; they
-// are object prerequisites but must not cause the scanner to rebuild itself.
+// Collect source and asset dependencies for Make. Cache each file's direct
+// includes, then traverse that graph separately for each object. Generated
+// includes can be named before they exist; they are object prerequisites but
+// must not cause the scanner to rebuild itself.
 #include "../shared/shared.h"
 
 typedef struct
@@ -20,9 +21,10 @@ typedef struct
     const char  *build;
 } Dependencies;
 
-// C includes first search beside their source. Assembly includes use the explicit search path, then
-// known generated prefixes.
-static char *resolve(const Dependencies *deps, const char *from, const char *name, bool c)
+// C includes first search beside their source. Assembly includes use the
+// explicit search path, then known generated prefixes.
+static char *
+resolve(const Dependencies *deps, const char *from, const char *name, bool c)
 {
     if (!strncmp(name, "games/", 6))
         return copyString(name);
@@ -41,7 +43,9 @@ static char *resolve(const Dependencies *deps, const char *from, const char *nam
         free(path);
     }
     for (size_t i = 0; i < deps->generated.len; i++)
-        if (!strncmp(name, deps->generated.items[i], strlen(deps->generated.items[i])))
+        if (!strncmp(name,
+                     deps->generated.items[i],
+                     strlen(deps->generated.items[i])))
             return formatString("%s/%s", deps->build, name);
     return NULL;
 }
@@ -49,19 +53,21 @@ static char *resolve(const Dependencies *deps, const char *from, const char *nam
 static bool readable(const char *path)
 {
     const char *e = extension(path);
-    return !strcmp(e, "c") || !strcmp(e, "h") || !strcmp(e, "s") || !strcmp(e, "inc");
+    return !strcmp(e, "c") || !strcmp(e, "h") || !strcmp(e, "s")
+        || !strcmp(e, "inc");
 }
 
-// Cache direct edges before following them. Entry indices remain valid when recursion grows the
-// array; pointers to entries would not.
+// Cache direct edges before following them. Entry indices remain valid when
+// recursion grows the array; pointers to entries would not.
 static size_t scan(Dependencies *deps, const char *path)
 {
     for (size_t i = 0; i < deps->entryCount; i++)
         if (!strcmp(deps->entries[i].path, path))
             return i;
     // Insert before recursing: include guards commonly form cycles.
-    size_t id         = deps->entryCount++;
-    deps->entries     = resize(deps->entries, deps->entryCount, sizeof(IncludeFile));
+    size_t id = deps->entryCount++;
+    deps->entries =
+        resize(deps->entries, deps->entryCount, sizeof(IncludeFile));
     deps->entries[id] = (IncludeFile){.path = copyString(path)};
     if (!exists(path))
         return id;
@@ -106,7 +112,8 @@ static size_t scan(Dependencies *deps, const char *path)
     deps->entries[id].children = allocate(files.len, sizeof(size_t));
     freeStrings(&lines);
     free(data.data);
-    // Store direct includes before recursion; a cycle can now revisit this file.
+    // Store direct includes before recursion; a cycle can now revisit this
+    // file.
     for (size_t i = 0; i < deps->entries[id].files.len; i++)
     {
         const char *child   = deps->entries[id].files.items[i];
@@ -119,7 +126,10 @@ static size_t scan(Dependencies *deps, const char *path)
 }
 
 // Traversal has its own visited set; cached files contain only direct includes.
-static void collectIncludes(const Dependencies *deps, size_t id, bool *visited, Strings *files)
+static void collectIncludes(const Dependencies *deps,
+                            size_t              id,
+                            bool               *visited,
+                            Strings            *files)
 {
     if (visited[id])
         return;
@@ -154,8 +164,9 @@ static bool inBuild(const char *path, const char *build, size_t buildLength)
 
 int main(int argc, char **argv)
 {
-    const char *usage = "usage: ags-deps OUT.mk BUILD OBJDIR [-I DIR]... [-G NAME]... -- "
-                        "SOURCE...";
+    const char *usage =
+        "usage: ags-deps OUT.mk BUILD OBJDIR [-I DIR]... [-G NAME]... -- "
+        "SOURCE...";
     startTool(argc, argv, usage);
     if (argc < 5)
         fail("%s", usage);
@@ -202,8 +213,8 @@ int main(int argc, char **argv)
         byte(&out, '\n');
         freeStrings(&files);
     }
-    // An include added to any scanned source changes the dependency graph. Generated includes are
-    // build products, not inputs to the scanner.
+    // An include added to any scanned source changes the dependency graph.
+    // Generated includes are build products, not inputs to the scanner.
     size_t  buildLength = strlen(deps.build);
     Strings stubs       = {0};
     print(&out, "%s:", argv[1]);
@@ -219,8 +230,8 @@ int main(int argc, char **argv)
     }
     byte(&out, '\n');
     sortStrings(&every);
-    // The sources every object reads, for the Makefile to find encoders' own dependency files
-    // beside the assets among them.
+    // The sources every object reads, for the Makefile to find encoders' own
+    // dependency files beside the assets among them.
     print(&out, "DEPENDENCIES :=");
     for (size_t i = 0; i < every.len; i++)
     {

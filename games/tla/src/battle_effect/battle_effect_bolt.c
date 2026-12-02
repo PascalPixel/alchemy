@@ -1,18 +1,26 @@
-// Bolt, Flash Bolt and Blue Bolt: lightning strikes each target in turn. Part of battle_effect.c.
+// Bolt, Flash Bolt and Blue Bolt: lightning strikes each target in turn. Part
+// of battle_effect.c.
 
-#define BOLT_INTERVAL          8   // ticks between one target's bolt and the next's
-#define BOLT_SPARKS_PER_TARGET 128 // The run of PARTICLES each target's sparks are thrown from
-#define BOLT_GROUND_Y          104 // The canvas line where the bolt ends and the sparks bounce
-#define BOLT_FLASH_LEVEL       16  // The level the canvas flashes to as each bolt starts
-#define BOLT_SPARK_SIZE_TICKS  16  // The ticks a spark keeps each size as it burns out
+#define BOLT_INTERVAL 8 // ticks between one target's bolt and the next's
+#define BOLT_SPARKS_PER_TARGET                                                 \
+    128                 // The run of PARTICLES each target's sparks are thrown
+                        // from
+#define BOLT_GROUND_Y                                                          \
+    104                 // The canvas line where the bolt ends and the sparks
+                        // bounce
+#define BOLT_FLASH_LEVEL                                                       \
+    16                  // The level the canvas flashes to as each bolt starts
+#define BOLT_SPARK_SIZE_TICKS                                                  \
+    16                  // The ticks a spark keeps each size as it burns out
 
 // The second blitter, made anew for each glint with its random flip.
-#define BOLT_GLINT_BLITTER     (RamHeapSlots->ramCodePaired)
+#define BOLT_GLINT_BLITTER (RamHeapSlots->ramCodePaired)
 
 // The columns of a BoltCounts row, one row a variant.
 enum
 {
-    BOLT_SPARKS,       // sparks from each bolt's foot, at most BOLT_SPARKS_PER_TARGET per target
+    BOLT_SPARKS,       // sparks from each bolt's foot, at most
+                       // BOLT_SPARKS_PER_TARGET per target
     BOLT_GLINTS,       // glints a tick around each target
     BOLT_GLINT_SPREAD, // how high and wide the glints spread, in pixels
     BOLT_STRIKES,      // bolts drawn over each other
@@ -20,13 +28,14 @@ enum
 };
 
 // A variant's count in column column of BoltCounts.
-#define BOLT_COUNT(variant, column) BoltCounts[(variant) * BOLT_COUNT_COLUMNS + (column)]
+#define BOLT_COUNT(variant, column)                                            \
+    BoltCounts[(variant) * BOLT_COUNT_COLUMNS + (column)]
 
 // Where the bolt pictures start in the sprite sheet, after the six glints.
-#define BOLT_PICTURES               GLINT_SET_BYTES
+#define BOLT_PICTURES GLINT_SET_BYTES
 
-// A bolt of lightning strikes each target in turn, and sparks fly up from where it lands while
-// glints flicker there.
+// A bolt of lightning strikes each target in turn, and sparks fly up from where
+// it lands while glints flicker there.
 //
 // Abilities: Bolt, Flash Bolt, Blue Bolt.
 void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
@@ -50,12 +59,14 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
     draw[0] = RamHeapSlots->ramCode;
     // The tornado sprite sheet only for its glints.
     btResourceLoadAndDecompress(RESOURCE_TORNADO_SHEET, state->sheet, 1, 0);
-    btResourceLoadAndDecompress(RESOURCE_LIGHTNING_BOLT_SHEET, state->sheet + BOLT_PICTURES, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_LIGHTNING_BOLT_SHEET, state->sheet + BOLT_PICTURES, 1, 1);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
     for (j = 0; j != PARTICLE_POOL_COUNT; j++)
         PARTICLES[j].variant = 0;
     EFFECT_FREE_PARTICLES(j, state->particles, 64);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     sySoundPlayStub(SE_ITEM_BREAK);
 
     for (frame = 0; frame != args->targetCount * BOLT_INTERVAL + 40; frame++)
@@ -67,7 +78,8 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
         EFFECT_FOR_EACH_TARGET(i, args)
         {
             if (frame == i * BOLT_INTERVAL)
-                syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(BOLT_FLASH_LEVEL));
+                syWordsFillEntry(
+                    canvas, CANVAS_BYTES, CANVAS_FILL_WORD(BOLT_FLASH_LEVEL));
         }
 
         EFFECT_FOR_EACH_TARGET(i, args)
@@ -94,7 +106,8 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
                 {
                     draw[0](canvas,
                             state->sheet
-                                + (((i + frame + j) / 2) & 3) * LIGHTNING_BOLT_PICTURE_BYTES
+                                + (((i + frame + j) / 2) & 3)
+                                      * LIGHTNING_BOLT_PICTURE_BYTES
                                 + BOLT_PICTURES,
                             screen.x - LIGHTNING_BOLT_WIDTH / 2,
                             0,
@@ -102,14 +115,17 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
                             height);
                 }
 
-                // Sparks fly up from its foot, within 90 degrees of straight up.
+                // Sparks fly up from its foot, within 90 degrees of straight
+                // up.
                 if (frame == start + 2)
                 {
-                    for (j = 0; j != BOLT_COUNT(args->variant, BOLT_SPARKS); j++)
+                    for (j = 0; j != BOLT_COUNT(args->variant, BOLT_SPARKS);
+                         j++)
                     {
-                        PARTICLE *spark  = &PARTICLES[i * BOLT_SPARKS_PER_TARGET + j];
-                        Sint32    speed  = (syRandom() & 0x1ff) + 64;
-                        Sint32    angle  = (syRandom() & 0x7fff) - DEGtoANG(90);
+                        PARTICLE *spark =
+                            &PARTICLES[i * BOLT_SPARKS_PER_TARGET + j];
+                        Sint32 speed     = (syRandom() & 0x1ff) + 64;
+                        Sint32 angle     = (syRandom() & 0x7fff) - DEGtoANG(90);
 
                         spark->x         = toFIXED(screen.x);
                         spark->y         = toFIXED(BOLT_GROUND_Y);
@@ -120,15 +136,19 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
                 }
             }
 
-            // Glints flicker at the foot, each at a random place with a random flip.
+            // Glints flicker at the foot, each at a random place with a random
+            // flip.
             if (frame >= start + 2 && frame < start + 24)
             {
                 for (j = 0; j != BOLT_COUNT(args->variant, BOLT_GLINTS); j++)
                 {
-                    Sint32 kind   = j & 3;
-                    Sint32 drop   = syRandom() % BOLT_COUNT(args->variant, BOLT_GLINT_SPREAD);
-                    Sint32 spread = BOLT_COUNT(args->variant, BOLT_GLINT_SPREAD) - drop + 1;
-                    Sint32 y = screen.y - drop - (BattleEffectGlintPictureHeights[kind] >> 1) + 8;
+                    Sint32 kind = j & 3;
+                    Sint32 drop = syRandom()
+                                % BOLT_COUNT(args->variant, BOLT_GLINT_SPREAD);
+                    Sint32 spread =
+                        BOLT_COUNT(args->variant, BOLT_GLINT_SPREAD) - drop + 1;
+                    Sint32 y = screen.y - drop
+                             - (BattleEffectGlintPictureHeights[kind] >> 1) + 8;
                     Uint32 random = syRandom();
                     Sint32 x      = screen.x;
                     Uint32 flip;
@@ -138,10 +158,12 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
                     x    -= BattleEffectGlintPictureWidths[kind] >> 1;
                     flip  = syRandom();
                     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
-                                        BoltGlintFlips[flip & 3] | EFFECT_CLIP_BOUNDS,
+                                        BoltGlintFlips[flip & 3]
+                                            | EFFECT_CLIP_BOUNDS,
                                         BoltGlintModes[args->variant]);
                     BOLT_GLINT_BLITTER(canvas,
-                                       state->sheet + BattleEffectGlintPictures[kind],
+                                       state->sheet
+                                           + BattleEffectGlintPictures[kind],
                                        x,
                                        y,
                                        BattleEffectGlintPictureWidths[kind],
@@ -151,7 +173,8 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        // Sparks fall, bounce off the ground at half speed, and shrink as they burn out.
+        // Sparks fall, bounce off the ground at half speed, and shrink as they
+        // burn out.
         for (j = 0; j != PARTICLE_POOL_COUNT; j++)
         {
             PARTICLE *spark = &PARTICLES[j];
@@ -164,7 +187,8 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
                 {
                     spark->velocityY = -spark->velocityY / 2;
                 }
-                else if ((spark->x >= 0 && spark->x < toFIXED(127)) && spark->y >= 0)
+                else if ((spark->x >= 0 && spark->x < toFIXED(127))
+                         && spark->y >= 0)
                 {
                     Sint32 size = spark->variant / BOLT_SPARK_SIZE_TICKS + 1;
                     Sint32 x    = FIXEDtoINT(spark->x);

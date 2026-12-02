@@ -11,14 +11,14 @@
 // The shard shapes, each drawn in SPIRE_SHARD_TUMBLE_PICTURES as it tumbles.
 #define SPIRE_SHARD_SHAPES          5
 #define SPIRE_SHARD_TUMBLE_PICTURES 3
-// How far a shard turns between its pictures; it turns by its spin (its z, from 32 slowing to 1)
-// each tick.
+// How far a shard turns between its pictures; it turns by its spin (its z, from
+// 32 slowing to 1) each tick.
 #define SPIRE_SHARD_TUMBLE_STEP     96
 // Ticks a boulder falls before it lands and strikes the targets.
 #define SPIRE_FALL_TICKS            18
 
-// Boulders drop along the row of targets, centred on it, and shatter into tumbling shards, hitting
-// every target as each lands.
+// Boulders drop along the row of targets, centred on it, and shatter into
+// tumbling shards, hitting every target as each lands.
 //
 // Abilities: Spire, Clay Spire, Stone Spire.
 void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
@@ -44,10 +44,12 @@ void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
     EFFECT_START_NARROW_CANVAS(BGCNT_PRIORITY(1));
     REG_BLDCNT = 0;
     btResourceLoadAndDecompress(RESOURCE_BOULDER_SHEET, state->sheet, 1, 1);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_TRANSPARENT);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_TRANSPARENT);
     blit = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     btProjectionScaledUnit(state->args->targets[0], &first);
-    btProjectionScaledUnit(state->args->targets[state->args->targetCount - 1], &last);
+    btProjectionScaledUnit(state->args->targets[state->args->targetCount - 1],
+                           &last);
     first.x  += (last.x - first.x) / 2;
     REG_BG2X  = (CANVAS_SIZE / 2 - first.x) << 8;
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
@@ -62,9 +64,10 @@ void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
     {
         for (j = 0; j != SPIRE_SHARDS; j++)
         {
-            PARTICLE *shard  = &PARTICLES[i * SPIRE_SHARDS + j];
+            PARTICLE *shard = &PARTICLES[i * SPIRE_SHARDS + j];
 
-            shard->x         = toFIXED(SpireShardOffsets[j][SPIRE_SHARD_X] + SpireRockX[i]);
+            shard->x =
+                toFIXED(SpireShardOffsets[j][SPIRE_SHARD_X] + SpireRockX[i]);
             shard->y         = toFIXED(SpireShardOffsets[j][SPIRE_SHARD_Y]);
             shard->velocityX = ((syRandom() % 96) - 48) << 10;
             shard->velocityY = -((syRandom() & 127) + 32) << 11;
@@ -91,26 +94,33 @@ void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
                     shard = &PARTICLES[i * SPIRE_SHARDS + j];
                     picture =
                         (j % SPIRE_SHARD_SHAPES) * SPIRE_SHARD_TUMBLE_PICTURES
-                        + shard->variant / SPIRE_SHARD_TUMBLE_STEP % SPIRE_SHARD_TUMBLE_PICTURES;
-                    // UB: width is assigned in one argument and read in another.
+                        + shard->variant / SPIRE_SHARD_TUMBLE_STEP
+                              % SPIRE_SHARD_TUMBLE_PICTURES;
+                    // UB: width is assigned in one argument and read in
+                    // another.
 #if FIX_UNSEQUENCED_SIDE_EFFECT
                     width  = SpireShardWidths[picture];
                     height = SpireShardHeights[picture];
                     blit(canvas,
-                         state->sheet + SpireShardPictures[picture] + SPIRE_SHARD_PICTURES,
+                         state->sheet + SpireShardPictures[picture]
+                             + SPIRE_SHARD_PICTURES,
                          FIXEDtoINT(shard->x) - (width >> 1),
                          FIXEDtoINT(shard->y) - (height >> 1),
                          width,
                          height);
 #else
                     blit(canvas,
-                         state->sheet + SpireShardPictures[picture] + SPIRE_SHARD_PICTURES,
-                         FIXEDtoINT(shard->x) - ((width = SpireShardWidths[picture]) >> 1),
-                         FIXEDtoINT(shard->y) - ((height = SpireShardHeights[picture]) >> 1),
+                         state->sheet + SpireShardPictures[picture]
+                             + SPIRE_SHARD_PICTURES,
+                         FIXEDtoINT(shard->x)
+                             - ((width = SpireShardWidths[picture]) >> 1),
+                         FIXEDtoINT(shard->y)
+                             - ((height = SpireShardHeights[picture]) >> 1),
                          width,
                          height);
 #endif
-                    btParticleAdvanceWithGravity2D(shard, PARTICLE_DAMPING_NONE, toFIXED(1) / 4);
+                    btParticleAdvanceWithGravity2D(
+                        shard, PARTICLE_DAMPING_NONE, toFIXED(1) / 4);
                     shard->variant += shard->z;
                     if (shard->z > 1 && (frame & 1))
                         shard->z--;
@@ -135,7 +145,11 @@ void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
             if (frame == SpireDropTicks[i] + SPIRE_FALL_TICKS)
             {
                 EFFECT_FOR_EACH_TARGET(j, state->args)
-                btEffectTintBattler(state->args->targets[j], SPRITE_COLOR_WHITE, POSE_DAMAGE, j, 8);
+                btEffectTintBattler(state->args->targets[j],
+                                    SPRITE_COLOR_WHITE,
+                                    POSE_DAMAGE,
+                                    j,
+                                    8);
             }
         }
         btCameraShake(2, 4);

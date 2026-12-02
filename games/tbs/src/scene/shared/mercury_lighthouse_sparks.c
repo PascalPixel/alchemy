@@ -1,8 +1,9 @@
-// Mercury Lighthouse and its entrance: the trail of sparks the leader leaves while passing between
-// floors.
+// Mercury Lighthouse and its entrance: the trail of sparks the leader leaves
+// while passing between floors.
 
-// The leader's update function while passing: each tick a small spark rises from a point that
-// sweeps across the leader's chest, white and tinted by turns.
+// The leader's update function while passing: each tick a small spark rises
+// from a point that sweeps across the leader's chest, white and tinted by
+// turns.
 static UNREAD_RESULT scMercuryLighthouseTrailSparks(ACTOR *actor)
 {
     EFFECT_OPTIONS options;
@@ -23,7 +24,8 @@ static UNREAD_RESULT scMercuryLighthouseTrailSparks(ACTOR *actor)
                   0,
                   velocityY,
                   0,
-                  EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
+                  EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
+                      | EFFECT_USE_PALETTE,
                   &options);
     RETURN_UNREAD(0);
 }

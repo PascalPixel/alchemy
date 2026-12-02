@@ -1,11 +1,11 @@
-// A summon tablet read: its pictures cycling, its pebbles and runes flying, and placing the flag
-// blocks. Part of field_psynergy.c.
+// A summon tablet read: its pictures cycling, its pebbles and runes flying, and
+// placing the flag blocks. Part of field_psynergy.c.
 
 #include "field/actor_script.h"
 
-// The summon tablet's update while its runes fly: on the actor's timer, its sprite flashes white
-// and outlined, then outlined, white again, and plain, redrawn each tick; the fourth step leaves
-// the outline as it was.
+// The summon tablet's update while its runes fly: on the actor's timer, its
+// sprite flashes white and outlined, then outlined, white again, and plain,
+// redrawn each tick; the fourth step leaves the outline as it was.
 void fdSummonTabletCyclePictures(ACTOR *actor)
 {
     SPR           *sprite = actor->sprite;
@@ -35,8 +35,8 @@ void fdSummonTabletCyclePictures(ACTOR *actor)
     actor->timer++;
 }
 
-// A point on the screen chasing its target, 16.16 pixels, as fdCameraWorldToScreen gives one: z
-// down the screen.
+// A point on the screen chasing its target, 16.16 pixels, as
+// fdCameraWorldToScreen gives one: z down the screen.
 typedef struct CHASE
 {
     FIXED x;
@@ -46,7 +46,8 @@ typedef struct CHASE
     FIXED targetZ;
 } CHASE;
 
-// The sign bit of a 32-bit number: two numbers' signs differ where their exclusive or has it.
+// The sign bit of a 32-bit number: two numbers' signs differ where their
+// exclusive or has it.
 #define SIGN_BIT 0x80000000
 
 // Moves toward the target by speed, stopping on it on overshoot.
@@ -74,11 +75,10 @@ typedef struct TABLET_PIECE
 {
     union
     {
-        // A rune: a point on the screen chasing its target.
-        CHASE rune;
+        CHASE rune; // A rune: a point on the screen chasing its target.
 
-        // A pebble: a position in the world and its velocity (fdAdvanceWithGravity3D's vector).
-        struct
+        struct      // A pebble: a position in the world and its velocity
+                    // (fdAdvanceWithGravity3D's vector).
         {
             FIXED pos[3];
             FIXED velocity[3];
@@ -88,20 +88,21 @@ typedef struct TABLET_PIECE
     Sint32 timer;
 } TABLET_PIECE;
 
-// The pebbles that fly off the tablet, a power of two: the next wraps by a mask.
+// The pebbles that fly off the tablet, a power of two: the next wraps by a
+// mask.
 #define TABLET_PEBBLE_COUNT      32
 // The pebbles thrown off at once by the last, heavy blow (SE_HEAVY_IMPACT).
 #define TABLET_PEBBLES_ON_IMPACT 25
-// A pebble's four pictures (RESOURCE_PEBBLES, 16 by 16 and shrinking), five ticks each; a picture
-// of 256 colours is 8 tile numbers.
+// A pebble's four pictures (RESOURCE_PEBBLES, 16 by 16 and shrinking), five
+// ticks each; a picture of 256 colours is 8 tile numbers.
 #define PEBBLE_PICTURES          4
 #define PEBBLE_PICTURE_TICKS     5
 #define PEBBLE_PICTURE_TILES     8
 // The tablet's runes, in three rows of 16.
 #define TABLET_RUNE_COUNT        48
 #define TABLET_RUNE_ROW          16
-// RESOURCE_RUNES' 16 grey runes, 8 by 8, and after them the same runes lit in blue and green; an 8
-// by 8 tile of 256 colours is two tile numbers.
+// RESOURCE_RUNES' 16 grey runes, 8 by 8, and after them the same runes lit in
+// blue and green; an 8 by 8 tile of 256 colours is two tile numbers.
 #define TABLET_RUNE_PICTURES     16
 #define RUNE_LIT                 (TABLET_RUNE_PICTURES * 2)
 
@@ -113,11 +114,13 @@ typedef enum RUNE_MOTION
     RUNES_GATHER  = 3  // each flies to the leader and is drawn till it lands
 } RUNE_MOTION;
 
-// The summon tablet's state (heap slot battleEffect): the decoded pictures, the pebbles and runes
-// that fly between the tablet and the leader, and the circle the runes gather on.
+// The summon tablet's state (heap slot battleEffect): the decoded pictures, the
+// pebbles and runes that fly between the tablet and the leader, and the circle
+// the runes gather on.
 typedef struct SUMMON_TABLET_STATE
 {
-    // The runes' pictures, and then the pebbles', decoded to be loaded into VRAM.
+    // The runes' pictures, and then the pebbles', decoded to be loaded into
+    // VRAM.
     Uint8        pictures[2048];
     TABLET_PIECE pebbles[TABLET_PEBBLE_COUNT];
     EFFECT_SPR   pebbleSprites[TABLET_PEBBLE_COUNT];
@@ -195,7 +198,8 @@ void fdSummonTabletUpdateRunes(void)
         }
         else if (state->state == RUNES_GATHER)
         {
-            if (piece->rune.x != state->targetX || piece->rune.z != state->targetZ)
+            if (piece->rune.x != state->targetX
+                || piece->rune.z != state->targetZ)
             {
                 fdMotionStepTowardTarget(&piece->rune, toFIXED(6));
                 sprite->x = piece->rune.x;
@@ -212,10 +216,12 @@ void fdSummonTabletUpdateRunes(void)
     {
         if ((Uint32)piece->timer < PEBBLE_PICTURES * PEBBLE_PICTURE_TICKS)
         {
-            sprite->oam.index =
-                *tile + (piece->timer / PEBBLE_PICTURE_TICKS & 7) * PEBBLE_PICTURE_TILES;
+            sprite->oam.index = *tile
+                              + (piece->timer / PEBBLE_PICTURE_TICKS & 7)
+                                    * PEBBLE_PICTURE_TILES;
             fdEffectSpriteDrawAtWorldPos(sprite, piece->pebble.pos);
-            fdAdvanceWithGravity3D(piece->pebble.pos, DAMPING_SCALE - 1, -(toFIXED(1) / 2));
+            fdAdvanceWithGravity3D(
+                piece->pebble.pos, DAMPING_SCALE - 1, -(toFIXED(1) / 2));
             piece->timer++;
         }
     }
@@ -237,13 +243,14 @@ typedef enum TABLET_STAGE
 extern const Sint32 SummonTabletSquashScript[];
 extern const Uint8  MovementTypeSquashScript[];
 
-// Plays a summon tablet's reading (a CONTAINER_STONE_TABLET treasure, "examined the stone tablet"):
-// pebbles fly off the tablet as it is struck, and its runes light up and fly round the leader, with
-// their sounds, before mnSummonShowLearnedMessage.
+// Plays a summon tablet's reading (a CONTAINER_STONE_TABLET treasure, "examined
+// the stone tablet"): pebbles fly off the tablet as it is struck, and its runes
+// light up and fly round the leader, with their sounds, before
+// mnSummonShowLearnedMessage.
 void                fdSummonTabletPlayRunes(Sint32 targetId)
 {
-    SUMMON_TABLET_STATE *summonTabletState =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SUMMON_TABLET_STATE));
+    SUMMON_TABLET_STATE *summonTabletState = syHeapSlotAllocate(
+        HEAP_SLOT_BATTLE_EFFECT, sizeof(SUMMON_TABLET_STATE));
     Sint32        ownerId = fdPartyGetLeaderActor();
     ACTOR        *owner   = fdActorLookup(ownerId);
     ACTOR        *target  = fdActorLookup(targetId);
@@ -284,35 +291,43 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
     fdCameraWorldToScreen(pos);
     targetX = pos[0];
     targetZ = pos[2];
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_RUNES), summonTabletState->pictures);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_RUNES),
+                         summonTabletState->pictures);
     runeEntry = syVRAMCacheFindFreeEntry();
-    runeTile  = syVRAMCacheLoad(
-        runeEntry, sizeof(summonTabletState->pictures), summonTabletState->pictures);
-    piece  = summonTabletState->runes;
-    i      = 0;
-    sprite = summonTabletState->runeSprites;
+    runeTile  = syVRAMCacheLoad(runeEntry,
+                                sizeof(summonTabletState->pictures),
+                                summonTabletState->pictures);
+    piece     = summonTabletState->runes;
+    i         = 0;
+    sprite    = summonTabletState->runeSprites;
     for (; i < TABLET_RUNE_COUNT; i++)
     {
-        fdEffectSpriteInit(
-            sprite, 4, 4, 0, runeTile + (syRandom() * TABLET_RUNE_PICTURES >> 16) * 2);
+        fdEffectSpriteInit(sprite,
+                           4,
+                           4,
+                           0,
+                           runeTile
+                               + (syRandom() * TABLET_RUNE_PICTURES >> 16) * 2);
         sprite->oam.fullColor = 1;
         sprite->oam.palette   = 0;
         sprite->oam.priority  = 1;
         sprite->depth         = OAM_DEPTH_WINDOW;
         piece->rune.x         = targetX;
         piece->rune.z         = targetZ;
-        // The runes line up on the screen in rows 12 pixels apart, the rows 24 pixels apart, from
-        // (30, 30).
-        piece->rune.targetX   = (i % TABLET_RUNE_ROW) * toFIXED(12) + toFIXED(30);
-        piece->rune.targetZ   = (i / TABLET_RUNE_ROW) * toFIXED(24) + toFIXED(30);
-        piece->timer          = -i;
+        // The runes line up on the screen in rows 12 pixels apart, the rows 24
+        // pixels apart, from (30, 30).
+        piece->rune.targetX = (i % TABLET_RUNE_ROW) * toFIXED(12) + toFIXED(30);
+        piece->rune.targetZ = (i / TABLET_RUNE_ROW) * toFIXED(24) + toFIXED(30);
+        piece->timer        = -i;
         sprite++;
         piece++;
     }
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_PEBBLES), summonTabletState->pictures);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_PEBBLES),
+                         summonTabletState->pictures);
     pebbleEntry = syVRAMCacheFindFreeEntry();
-    pebbleTile  = syVRAMCacheLoad(
-        pebbleEntry, sizeof(summonTabletState->pictures), summonTabletState->pictures);
+    pebbleTile  = syVRAMCacheLoad(pebbleEntry,
+                                  sizeof(summonTabletState->pictures),
+                                  summonTabletState->pictures);
     summonTabletState->pebbleTile = pebbleTile;
     piece                         = summonTabletState->pebbles;
     sprite                        = summonTabletState->pebbleSprites;
@@ -366,8 +381,8 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
                 }
                 break;
             case TABLET_RUNES_LIGHT:
-                // Each rune lights up three times, a tick later for each place across or down the
-                // rows.
+                // Each rune lights up three times, a tick later for each place
+                // across or down the rows.
                 for (i = 0; i < TABLET_RUNE_COUNT; i++)
                 {
                     EFFECT_SPR *rune;
@@ -453,8 +468,10 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
                 }
                 break;
             case TABLET_RUNES_TO_LEADER:
-                summonTabletState->originX = timer * (ownerX - startX) / 30 + startX;
-                summonTabletState->originZ = timer * (ownerZ - startZ) / 30 + startZ;
+                summonTabletState->originX =
+                    timer * (ownerX - startX) / 30 + startX;
+                summonTabletState->originZ =
+                    timer * (ownerZ - startZ) / 30 + startZ;
                 if (timer == 30)
                 {
                     state++;
@@ -490,13 +507,15 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
             piece->pebble.pos[0] = target->x.fixed;
             piece->pebble.pos[1] = target->y.fixed + toFIXED(12);
             piece->pebble.pos[2] = target->z.fixed;
-            syVectorAddPolarOffset(syRandom() * 4 + toFIXED(2), angle, piece->pebble.pos);
+            syVectorAddPolarOffset(
+                syRandom() * 4 + toFIXED(2), angle, piece->pebble.pos);
             piece->pebble.velocity[0] = 0;
             piece->pebble.velocity[1] = toFIXED(9) / 2;
             piece->pebble.velocity[2] = 0;
-            syVectorAddPolarOffset(syRandom() * 2 + toFIXED(2),
-                                   angle,
-                                   summonTabletState->pebbles[nextPebble].pebble.velocity);
+            syVectorAddPolarOffset(
+                syRandom() * 2 + toFIXED(2),
+                angle,
+                summonTabletState->pebbles[nextPebble].pebble.velocity);
             nextPebble = (nextPebble + 1) & (TABLET_PEBBLE_COUNT - 1);
         }
         newPebbles = 0;
@@ -514,19 +533,21 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
-// A flag block: a puddle's actor and the flag that says it is frozen, in a list ended by
-// ACTOR_LIST_END (fdFlagBlockPlaceAll).
+// A flag block: a puddle's actor and the flag that says it is frozen, in a list
+// ended by ACTOR_LIST_END (fdFlagBlockPlaceAll).
 typedef struct ACTOR_FLAG
 {
     Uint16 actor;
     Sint16 flags;
 } ACTOR_FLAG;
 
-// Sets up a scene's flag blocks, the puddles Frost turns into pillars of ice (actor and flag pairs,
-// ended by ACTOR_LIST_END): each stops being solid and blocks its metatile; one whose flag is set
-// shows the ice pillar and has the flag cleared, the others the puddle. Then fdFlagBlockApplyFlags
-// raises the frozen ones and sets their flags again, and the leader is lifted onto the ground if it
-// now lies below it. A scene with such puddles calls it as it starts.
+// Sets up a scene's flag blocks, the puddles Frost turns into pillars of ice
+// (actor and flag pairs, ended by ACTOR_LIST_END): each stops being solid and
+// blocks its metatile; one whose flag is set shows the ice pillar and has the
+// flag cleared, the others the puddle. Then fdFlagBlockApplyFlags raises the
+// frozen ones and sets their flags again, and the leader is lifted onto the
+// ground if it now lies below it. A scene with such puddles calls it as it
+// starts.
 void fdFlagBlockPlaceAll(ACTOR_FLAG *actors)
 {
     MAP_STATE  *map  = RamHeapSlots->mapGrid;
@@ -557,16 +578,20 @@ void fdFlagBlockPlaceAll(ACTOR_FLAG *actors)
     }
     fdFlagBlockApplyFlags(list);
     leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    height = fdMapGridGetTerrainHeightStub(leader->layer, leader->x.fixed, leader->z.fixed);
+    height = fdMapGridGetTerrainHeightStub(
+        leader->layer, leader->x.fixed, leader->z.fixed);
     if (leader->y.fixed < height)
         leader->y.fixed = leader->groundHeight = height;
 }
 
-// Marks the metatile at (x, z) MAP_METATILE_JUMP, a gap the leader jumps across, where no ground
-// lies above height base.
+// Marks the metatile at (x, z) MAP_METATILE_JUMP, a gap the leader jumps
+// across, where no ground lies above height base.
 void fdMapGridMarkJumpIfOpen(FIXED x, FIXED z, Sint32 layer, FIXED base)
 {
     if (fdMapGridGetTerrainHeightAboveStub(x, z, layer, base) == 0)
         fdMapGridSetMetatileAttributesAt(
-            x, z, layer, fdMapGridGetMetatileAttributesAt(x, z, layer) | MAP_METATILE_JUMP);
+            x,
+            z,
+            layer,
+            fdMapGridGetMetatileAttributesAt(x, z, layer) | MAP_METATILE_JUMP);
 }

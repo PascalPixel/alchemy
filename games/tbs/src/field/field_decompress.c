@@ -2,20 +2,22 @@
 
 #include "field_internal.h"
 
-// An LZ stream's commands: a byte of eight flags, read from its low bit, each taking one literal
-// byte (1) or one run (0). A run's token is two bytes, high first: the run's length in its top four
-// bits, how far back it copies from in its low twelve.
+// An LZ stream's commands: a byte of eight flags, read from its low bit, each
+// taking one literal byte (1) or one run (0). A run's token is two bytes, high
+// first: the run's length in its top four bits, how far back it copies from in
+// its low twelve.
 enum
 {
     LZ_FLAGS_MARKER     = 1 << 8, // set above a flag byte's eight flags
     LZ_LENGTH_SHIFT     = 12,
     LZ_DISTANCE_MASK    = (1 << LZ_LENGTH_SHIFT) - 1,
-    // A run whose length nibble is 0 takes its length from the next byte, plus the lengths the
-    // nibble holds.
+    // A run whose length nibble is 0 takes its length from the next byte, plus
+    // the lengths the nibble holds.
     LZ_LONG_LENGTH_BASE = 16
 };
 
-// Decompresses an LZ stream from source into destination and returns destination.
+// Decompresses an LZ stream from source into destination and returns
+// destination.
 Uint8 *fdDecompressLZ(const Uint8 *src, Uint8 *dest)
 {
     Sint32       token;
@@ -27,7 +29,8 @@ Uint8 *fdDecompressLZ(const Uint8 *src, Uint8 *dest)
     const Uint8 *copy;
     const Uint8 *literal;
 
-    // Uncompressed blocks borrow their payload; compressed blocks use the output.
+    // Uncompressed blocks borrow their payload; compressed blocks use the
+    // output.
     token   = src[0] | (src[1] << 8);
     literal = src + 2;
     if (token == 0)
@@ -61,10 +64,11 @@ Uint8 *fdDecompressLZ(const Uint8 *src, Uint8 *dest)
                 command++;
             }
             length += 2;
-            // A run copies from before the literals' start, not from the output: a sprite's codec 3
-            // pictures are stored one after another, and each is packed against the pictures stored
-            // before it, as syIWRAMDecompress also reads them. 253 sprites, Isaac's among them, use
-            // codec 3.
+            // A run copies from before the literals' start, not from the
+            // output: a sprite's codec 3 pictures are stored one after another,
+            // and each is packed against the pictures stored before it, as
+            // syIWRAMDecompress also reads them. 253 sprites, Isaac's among
+            // them, use codec 3.
             copy    = base - (token & LZ_DISTANCE_MASK);
             while (length != 0)
             {

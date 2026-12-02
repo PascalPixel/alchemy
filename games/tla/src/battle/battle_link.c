@@ -1,10 +1,12 @@
-// Link battles: the parties and Djinn exchanged, and the turn handshake. Part of battle.c.
+// Link battles: the parties and Djinn exchanged, and the turn handshake. Part
+// of battle.c.
 
-// What a link battle sends of each party member, and of the Djinn recovery list, in bytes.
+// What a link battle sends of each party member, and of the Djinn recovery
+// list, in bytes.
 typedef enum LINK_PARTY_PACKET_SIZE
 {
-    // A UNIT (BATTLE_UNIT_SIZE, 332 bytes) and the 8 after it.
-    LINK_PARTY_UNIT_BYTES  = 340,
+    LINK_PARTY_UNIT_BYTES  = 340, // A UNIT (BATTLE_UNIT_SIZE, 332 bytes) and
+                                  // the 8 after it.
     // A DJINN_RECOVERY_TABLE and what follows it.
     LINK_PARTY_OFFER_BYTES = 340
 } LINK_PARTY_PACKET_SIZE;
@@ -12,8 +14,8 @@ typedef enum LINK_PARTY_PACKET_SIZE
 // The eight halfwords of a link signature, at the transfer payload's start.
 #define LINK_SIGNATURE_BYTES (8 * sizeof(Uint16))
 
-// Unused: receives the opponent's party into the enemy units, "Enemy" before each name, then its
-// Djinn recovery list. Returns how many party members came.
+// Unused: receives the opponent's party into the enemy units, "Enemy" before
+// each name, then its Djinn recovery list. Returns how many party members came.
 Sint32 btLinkBattleReceiveParty(void)
 {
     Uint16 label[16];
@@ -24,8 +26,8 @@ Sint32 btLinkBattleReceiveParty(void)
     Sint32 labelLength;
     Sint32 i;
 
-    // XXX (no evidence): what the block is for; each party member is received straight into its
-    // enemy unit, and the block is only freed.
+    // XXX (no evidence): what the block is for; each party member is received
+    // straight into its enemy unit, and the block is only freed.
     buf         = syHeapAllocateEWRAM(LINK_PARTY_UNIT_BYTES);
     memberCount = 0;
     for (partySlot = 0; partySlot < LINK_PARTY_SIZE; partySlot++)
@@ -42,8 +44,9 @@ Sint32 btLinkBattleReceiveParty(void)
         }
         sySynch(2);
 
-        // Measure the label (at most BATTLE_ARENA_PREFIX_LAST + 1 characters), shift the name right
-        // to make room for it, then write it in; the name's end is cut.
+        // Measure the label (at most BATTLE_ARENA_PREFIX_LAST + 1 characters),
+        // shift the name right to make room for it, then write it in; the
+        // name's end is cut.
         mnMessageDecodeRawUnboundedStub((Sint32)MsgEnemyLabel, label);
         for (i = 0; i <= BATTLE_ARENA_PREFIX_LAST; i++)
         {
@@ -70,7 +73,9 @@ Sint32 btLinkBattleReceiveParty(void)
 
     // The recovery packet follows all three party places.
     buf = syHeapAllocateEWRAM(LINK_PARTY_OFFER_BYTES);
-    if (sySerialStartReceive(gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_OPPONENT)) != -1)
+    if (sySerialStartReceive(
+            gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_OPPONENT))
+        != -1)
     {
         sySerialWaitForReceive();
         sySynch(2);
@@ -79,8 +84,8 @@ Sint32 btLinkBattleReceiveParty(void)
     return memberCount;
 }
 
-// Unused: sends the party, then the Djinn recovery list, each unit under the id the opponent knows
-// it by.
+// Unused: sends the party, then the Djinn recovery list, each unit under the id
+// the opponent knows it by.
 Sint32 btLinkBattleSendParty(void)
 {
     Uint8               *buf;
@@ -127,10 +132,12 @@ Sint32 btLinkBattleSendParty(void)
         size = LINK_PARTY_OFFER_BYTES;
         syHeapRelease(buf);
         buf = (Uint8 *)syHeapAllocateEWRAM(size);
-        IWRAM_COPY_WORDS(buf, gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY), size);
+        IWRAM_COPY_WORDS(
+            buf, gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY), size);
         list = &((DJINN_RECOVERY_TABLE *)buf)->list;
         for (j = 0; j < list->count; j++)
-            list->entries[j].unitId = battle->opponentSlots[list->entries[j].unitId];
+            list->entries[j].unitId =
+                battle->opponentSlots[list->entries[j].unitId];
         if (sySerialStartSend(buf, LINK_PARTY_OFFER_BYTES) != -1)
         {
             sySerialWaitForSend();
@@ -141,9 +148,10 @@ Sint32 btLinkBattleSendParty(void)
     }
 }
 
-// Unused: copies a name's first four characters, an underscore for each zero, and returns a pointer
-// to the copy's end.
-Uint8 *btTextCopyFourCharsUnderscored(Uint32 unusedA, Uint32 unusedB, Uint16 *src)
+// Unused: copies a name's first four characters, an underscore for each zero,
+// and returns a pointer to the copy's end.
+Uint8 *
+btTextCopyFourCharsUnderscored(Uint32 unusedA, Uint32 unusedB, Uint16 *src)
 {
 #if FIX_RETURNED_STACK_BUFFER
     static Uint8 sBuffer[5];
@@ -169,13 +177,13 @@ Uint8 *btTextCopyFourCharsUnderscored(Uint32 unusedA, Uint32 unusedB, Uint16 *sr
         current++;
     }
     base[4] = 0;
-    // BUG: the original buffer is on the stack, gone once this returns. UBFIX keeps the result
-    // until the next call in private scratch storage.
+    // BUG: the original buffer is on the stack, gone once this returns. UBFIX
+    // keeps the result until the next call in private scratch storage.
     return dest;
 }
 
-// In a link battle, shows the "EXEC" signature and waits up to 30 ticks for the other console to
-// show it too. Returns -1 when the link fails, else 0.
+// In a link battle, shows the "EXEC" signature and waits up to 30 ticks for the
+// other console to show it too. Returns -1 when the link fails, else 0.
 Sint32 btLinkBattleWaitSync(void)
 {
     BATTLE_STATE *battle = RamHeapSlots->battleState;
@@ -188,8 +196,8 @@ Sint32 btLinkBattleWaitSync(void)
     {
         Uint32 other = battle->linkSide ^ 1;
 
-        // LinkPeerSignatures[other]: the signature starts a peer's payload, after its record's four
-        // bytes of block state.
+        // LinkPeerSignatures[other]: the signature starts a peer's payload,
+        // after its record's four bytes of block state.
         peer         = (Uint16 *)SerialPeerPayloads[other].payload;
         signature    = (Uint16 *)SerialTransfer.payload;
         if (battle->linkPaused == 0)
@@ -202,7 +210,8 @@ Sint32 btLinkBattleWaitSync(void)
 
             for (i = 0; i < 30; i++)
             {
-                if ((LinkStatusWork & LINK_BOTH_CONNECTED) != LINK_BOTH_CONNECTED)
+                if ((LinkStatusWork & LINK_BOTH_CONNECTED)
+                    != LINK_BOTH_CONNECTED)
                 {
                     missed++;
                     if (missed > LINK_MAX_MISSED_TICKS)
@@ -222,9 +231,10 @@ Sint32 btLinkBattleWaitSync(void)
     return 0;
 }
 
-// In a link battle, after each action and each turn, steps both consoles through the same handshake
-// of signatures: "ex" and "TU", "rn", "EXEC", "tu", "RN". Returns -1 when the link fails, the steps
-// disagree or no link is heard for more than LINK_MAX_MISSED_TICKS, else 0.
+// In a link battle, after each action and each turn, steps both consoles
+// through the same handshake of signatures: "ex" and "TU", "rn", "EXEC", "tu",
+// "RN". Returns -1 when the link fails, the steps disagree or no link is heard
+// for more than LINK_MAX_MISSED_TICKS, else 0.
 Sint32 btLinkBattleSyncTurn(void)
 {
     BATTLE_STATE *battle = RamHeapSlots->battleState;
@@ -260,8 +270,8 @@ Sint32 btLinkBattleSyncTurn(void)
                 missed = 0;
                 if (signature[2] != peer[2] || signature[3] != peer[3])
                     return -1;
-                if (signature[0] == peer[0] && signature[1] == peer[1] && signature[4] == peer[4]
-                    && signature[5] == peer[5])
+                if (signature[0] == peer[0] && signature[1] == peer[1]
+                    && signature[4] == peer[4] && signature[5] == peer[5])
                     break;
             }
             sySynch(1);
@@ -305,8 +315,8 @@ Sint32 btLinkBattleSyncTurn(void)
                 missed = 0;
                 if (signature[6] != peer[6] || signature[7] != peer[7])
                     return -1;
-                if (signature[0] == peer[0] && signature[1] == peer[1] && signature[2] == peer[2]
-                    && signature[3] == peer[3])
+                if (signature[0] == peer[0] && signature[1] == peer[1]
+                    && signature[2] == peer[2] && signature[3] == peer[3])
                     break;
             }
             sySynch(1);
@@ -325,8 +335,8 @@ Sint32 btLinkBattleSyncTurn(void)
             else
             {
                 missed = 0;
-                if (signature[0] != peer[0] || signature[1] != peer[1] || signature[2] != peer[2]
-                    || signature[3] != peer[3])
+                if (signature[0] != peer[0] || signature[1] != peer[1]
+                    || signature[2] != peer[2] || signature[3] != peer[3])
                     return -1;
                 if (signature[4] == peer[4] && signature[5] == peer[5])
                     break;
@@ -356,8 +366,9 @@ Sint32 btLinkBattleSyncTurn(void)
     return 0;
 }
 
-// Records the unit id the link opponent knows each party member by: an enemy's, FIRST_ENEMY_UNIT on
-// from the first member, as memberSlot - FIRST_ENEMY_UNIT comes out in the byte it is stored in.
+// Records the unit id the link opponent knows each party member by: an enemy's,
+// FIRST_ENEMY_UNIT on from the first member, as memberSlot - FIRST_ENEMY_UNIT
+// comes out in the byte it is stored in.
 Sint32 btPartyAssignOpponentSlots(void)
 {
     Uint16        activeMembers[8];
@@ -373,8 +384,8 @@ Sint32 btPartyAssignOpponentSlots(void)
     }
 }
 
-// Clears the first LINK_SIGNATURE_BYTES of the link transfer's payload, the signature halfwords
-// btLinkBattleWaitSync and btLinkBattleSyncTurn write.
+// Clears the first LINK_SIGNATURE_BYTES of the link transfer's payload, the
+// signature halfwords btLinkBattleWaitSync and btLinkBattleSyncTurn write.
 void btClearSerialTransferPayload(void)
 {
     syWordsClearEntry(SerialTransfer.payload, LINK_SIGNATURE_BYTES);

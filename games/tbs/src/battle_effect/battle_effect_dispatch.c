@@ -1,6 +1,6 @@
-// The two ways into an effect, a summon or an ordinary ability, with the sheet, state and canvas
-// they lend it; and the helpers the summons share for window 0's ragged edge and the targets'
-// sprites. Part of battle_effect.c.
+// The two ways into an effect, a summon or an ordinary ability, with the sheet,
+// state and canvas they lend it; and the helpers the summons share for window
+// 0's ragged edge and the targets' sprites. Part of battle_effect.c.
 
 // Calls the empty btEffectNoOperation count times: a busy delay.
 void btEffectCallNoOperation(Sint32 count)
@@ -11,8 +11,8 @@ void btEffectCallNoOperation(Sint32 count)
         btEffectNoOperation();
 }
 
-// Runs one of the large battle effects, the summons: takes the effect's sheet, state and canvas,
-// runs it and frees them again.
+// Runs one of the large battle effects, the summons: takes the effect's sheet,
+// state and canvas, runs it and frees them again.
 void btEffectRunSummon(BATTLE_EFFECT_PARM *args)
 {
     syHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, MOTE_SET_BYTES);
@@ -47,8 +47,8 @@ void btEffectRunSummon(BATTLE_EFFECT_PARM *args)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
 }
 
-// Runs an ordinary battle effect from BattleEffectHandlers, with the sprite sheet, state and canvas
-// it lends.
+// Runs an ordinary battle effect from BattleEffectHandlers, with the sprite
+// sheet, state and canvas it lends.
 void btEffectRunFromTable(BATTLE_EFFECT_PARM *args)
 {
     Sint32               kind;
@@ -74,8 +74,9 @@ void btEffectRunFromTable(BATTLE_EFFECT_PARM *args)
 // The first screen line of window 0's ragged edge.
 #define WINDOW_EDGE_FIRST_LINE 8
 
-// Builds window 0's right edge for every line, ragged by each line's inset, and restarts the DMA
-// that writes it; the summons run it each VBlank while the window opens across the screen.
+// Builds window 0's right edge for every line, ragged by each line's inset, and
+// restarts the DMA that writes it; the summons run it each VBlank while the
+// window opens across the screen.
 void btEffectBuildWindowEdgeTable(void)
 {
     Uint16 *baseRightEdge;
@@ -92,7 +93,8 @@ void btEffectBuildWindowEdgeTable(void)
         if (scanline >= WINDOW_EDGE_FIRST_LINE
             && scanline < WINDOW_EDGE_FIRST_LINE + WINDOW_EDGE_INSET_LINES)
         {
-            rightEdge = *baseRightEdge - edgeOffsets[scanline - WINDOW_EDGE_FIRST_LINE];
+            rightEdge =
+                *baseRightEdge - edgeOffsets[scanline - WINDOW_EDGE_FIRST_LINE];
             CLAMP(rightEdge, 0, DISPLAY_WIDTH);
             scanlineEdges[scanline] = rightEdge;
         }
@@ -143,32 +145,40 @@ void btEffectShowLivingTargets(BATTLE_EFFECT_PARM *args)
     btObjectSpawnObjectsForListStub(list, 0);
 }
 
-// Shows the battle background, darkened as a canvas leaves it, behind a cleared canvas.
+// Shows the battle background, darkened as a canvas leaves it, behind a cleared
+// canvas.
 void btEffectSetupBlendedDisplay(void)
 {
-    void          **slots  = &HeapSlots[HEAP_SLOT_BATTLE];
-    Uint8          *canvas = HEAP_SLOT_FROM(slots, HEAP_SLOT_BATTLE, HEAP_SLOT_BATTLE_CANVAS);
+    void **slots = &HeapSlots[HEAP_SLOT_BATTLE];
+    Uint8 *canvas =
+        HEAP_SLOT_FROM(slots, HEAP_SLOT_BATTLE, HEAP_SLOT_BATTLE_CANVAS);
     BATTLE_STATE   *battle = slots[0];
     volatile Uint32 fill;
 
     REG_DISPCNT       = DISPCNT_MODE_1;
     BgScrollWork[1].y = BATTLE_BACKGROUND_SCROLL_Y;
-    btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, battle->bg, BACKGROUND_DARKENED_LEVEL);
+    btBackgroundLoadStub(
+        BATTLE_BACKGROUND_FIXED, battle->bg, BACKGROUND_DARKENED_LEVEL);
     DMA_FILL32_CELL(fill, 0, canvas, CANVAS_BYTES);
     DMA_FILL32_CELL(fill, 0, BG_CHAR_BLOCK(1), CANVAS_BYTES);
     sySynch(1);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
-    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+                 | BLDCNT_TGT2_ALL;
     REG_DISPCNT  = EFFECT_DISPCNT;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
 }
 
-// Tints one unit's sprite: every part but its shadow takes `palette` (SPRITE_COLOR_NORMAL gives the
-// unit its own back), the sprite starts `animation`, and timer `timerSlot` of the effect counts
-// `timerTicks` down to the tint's end (btEffectCountDownBattlerTints); TINT_KEEP leaves any of the
+// Tints one unit's sprite: every part but its shadow takes `palette`
+// (SPRITE_COLOR_NORMAL gives the unit its own back), the sprite starts
+// `animation`, and timer `timerSlot` of the effect counts `timerTicks` down to
+// the tint's end (btEffectCountDownBattlerTints); TINT_KEEP leaves any of the
 // three as it is.
-void btEffectTintBattler(
-    Sint32 unitId, Sint32 palette, Sint32 animation, Sint32 timerSlot, Sint32 timerTicks)
+void btEffectTintBattler(Sint32 unitId,
+                         Sint32 palette,
+                         Sint32 animation,
+                         Sint32 timerSlot,
+                         Sint32 timerTicks)
 {
     BATTLE_OBJECT       *slot;
     SPR                 *group;
@@ -178,7 +188,8 @@ void btEffectTintBattler(
     slot  = btObjectGetStub(unitId);
     state = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
 
-    for (groupIndex = 0; (group = btActorGetSpriteStub(slot->actor, groupIndex)) != NULL;
+    for (groupIndex = 0;
+         (group = btActorGetSpriteStub(slot->actor, groupIndex)) != NULL;
          groupIndex++)
     {
         if (timerSlot != TINT_KEEP)
@@ -195,7 +206,8 @@ void btEffectTintBattler(
                 {
                     SPR_ANIMATION *part = group->entries[partIndex];
 
-                    if (part != NULL && part != slot->shadowEntry && part != slot->animationEntry)
+                    if (part != NULL && part != slot->shadowEntry
+                        && part != slot->animationEntry)
                     {
                         if (palette == SPRITE_COLOR_NORMAL)
                             part->colorMode = btObjectGetPaletteStub(unitId);

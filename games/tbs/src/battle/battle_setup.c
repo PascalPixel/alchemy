@@ -1,27 +1,30 @@
-// The battle camera each tick, the opening announcement, the unit lists, and the party's battle
-// state and Djinn as a battle starts and ends. Part of battle.c.
+// The battle camera each tick, the opening announcement, the unit lists, and
+// the party's battle state and Djinn as a battle starts and ends. Part of
+// battle.c.
 
 #include "battle_internal.h"
 
-// Each tick of a turn the camera closes this share of the gap to its target yaw, one sixteenth, so
-// it slows as it nears it.
+// Each tick of a turn the camera closes this share of the gap to its target
+// yaw, one sixteenth, so it slows as it nears it.
 #define CAMERA_YAW_EASE 16
 
-// Runs each tick of a battle: pauses a link battle whose connection is lost, turns the camera a
-// sixteenth of the way toward its target yaw, places it, and refreshes the background's zoom.
+// Runs each tick of a battle: pauses a link battle whose connection is lost,
+// turns the camera a sixteenth of the way toward its target yaw, places it, and
+// refreshes the background's zoom.
 void btCameraUpdate(void)
 {
     void                   **slots  = &HeapSlots[HEAP_SLOT_CAMERA];
     BATTLE_CAMERA           *camera = slots[0];
     BATTLE_BACKGROUND_STATE *view =
         HEAP_SLOT_FROM(slots, HEAP_SLOT_CAMERA, HEAP_SLOT_BATTLE_BACKGROUND);
-    BATTLE_STATE *battle = HEAP_SLOT_FROM(slots, HEAP_SLOT_CAMERA, HEAP_SLOT_BATTLE);
-    POS           eyeOffset;
-    Sint32       *focus;
-    Sint16        delta;
+    BATTLE_STATE *battle =
+        HEAP_SLOT_FROM(slots, HEAP_SLOT_CAMERA, HEAP_SLOT_BATTLE);
+    POS     eyeOffset;
+    Sint32 *focus;
+    Sint16  delta;
 
-    // The link check: a missed tick counts only while the link is down, and any tick with it up
-    // resets the count.
+    // The link check: a missed tick counts only while the link is down, and any
+    // tick with it up resets the count.
     if (battle->isLink != 0)
     {
         if ((LinkStatusWork & LINK_BOTH_CONNECTED) != LINK_BOTH_CONNECTED)
@@ -68,7 +71,8 @@ void btCameraUpdate(void)
     eyeOffset.z = camera->distance;
     syCalcPoint(&eyeOffset.x, (Sint32 *)camera);
 
-    // Unless a view holds its own, the background's zoom of 1, centred on the screen.
+    // Unless a view holds its own, the background's zoom of 1, centred on the
+    // screen.
     if (view->keepRange == 0)
     {
         btCameraSetRange(toFIXED(BATTLE_PROJECTION_CENTER_X),
@@ -79,8 +83,8 @@ void btCameraUpdate(void)
     }
 }
 
-// Announces the enemies at the start of a battle, "<enemy> appeared!" for each, then whether the
-// party strikes first or is caught by surprise.
+// Announces the enemies at the start of a battle, "<enemy> appeared!" for each,
+// then whether the party strikes first or is caught by surprise.
 void btIntroAnnounceEncounter(Sint32 enemyCount)
 {
     Sint16        enemies[8];
@@ -117,8 +121,8 @@ void btIntroAnnounceEncounter(Sint32 enemyCount)
     }
 }
 
-// Fills the battle's two unit lists: the party in its order, and the enemies left to right, or for
-// a fixed formation out from the centre.
+// Fills the battle's two unit lists: the party in its order, and the enemies
+// left to right, or for a fixed formation out from the centre.
 void btUnitCollect(void)
 {
     Uint16        unitIds[UNIT_MAX];
@@ -134,8 +138,8 @@ void btUnitCollect(void)
         battle->partyUnits[i] = unitIds[i];
     battle->partyUnits[count] = BATTLE_UNIT_LIST_END;
 
-    // The shuffled and interleaved formations keep the enemies in unit order; the others put the
-    // first in the centre and the rest either side of it.
+    // The shuffled and interleaved formations keep the enemies in unit order;
+    // the others put the first in the centre and the rest either side of it.
     count                     = btEnemyList(unitIds);
     formation                 = battle->layout;
     switch (formation)
@@ -149,7 +153,7 @@ void btUnitCollect(void)
         default:
             for (i = 0; i < count; i++)
             {
-                pos                   = BattleFormationCenteredOffsets[i] + count / 2;
+                pos = BattleFormationCenteredOffsets[i] + count / 2;
                 battle->enemyIds[pos] = unitIds[i];
             }
             break;
@@ -157,12 +161,16 @@ void btUnitCollect(void)
     battle->enemyIds[count] = BATTLE_UNIT_LIST_END;
 }
 
-// Unused: moves 16 bytes of VRAM down by 16 and clears the 20 from 12 bytes past where they land.
+// Unused: moves 16 bytes of VRAM down by 16 and clears the 20 from 12 bytes
+// past where they land.
 UNUSED Sint32 btShiftVRAMTiles(void)
 {
-    // XXX (no evidence): what the bytes moved are, tiles of character block 0 or entries of screen
-    // block 0; nothing calls this in either game.
-    syDMAXCopy((const void *)0x06000290, (void *)0x06000280, DMA_COPY_HALFWORDS(8), REG_DMA3);
+    // XXX (no evidence): what the bytes moved are, tiles of character block 0
+    // or entries of screen block 0; nothing calls this in either game.
+    syDMAXCopy((const void *)0x06000290,
+               (void *)0x06000280,
+               DMA_COPY_HALFWORDS(8),
+               REG_DMA3);
     return syWordsClear((void *)0x0600028c, 20);
 }
 
@@ -177,7 +185,8 @@ void btPartyBattleSetupNoOperation(Sint32 unused)
 {
 }
 
-// Clears the party's battle-only states, and works their stats out again, as a battle ends.
+// Clears the party's battle-only states, and works their stats out again, as a
+// battle ends.
 UNREAD_RESULT btPartyClearBattleStatuses(void)
 {
     Uint16 unitIds[10];
@@ -221,8 +230,8 @@ UNREAD_RESULT btPartyClearBattleStatuses(void)
     }
 }
 
-// Brings the Djinn recovery list up to date as a battle starts, and outside a link battle sets
-// again each Djinni waiting for a battle's end.
+// Brings the Djinn recovery list up to date as a battle starts, and outside a
+// link battle sets again each Djinni waiting for a battle's end.
 UNREAD_RESULT btDjinnRecoveryReconcile(void)
 {
     Uint16 unitIds[10];
@@ -234,7 +243,8 @@ UNREAD_RESULT btDjinnRecoveryReconcile(void)
 
     count = btPartyPrepareMembers(unitIds);
 
-    // A party unit (0 to ALLY_MAX) uses the party's list, any other the opponent's.
+    // A party unit (0 to ALLY_MAX) uses the party's list, any other the
+    // opponent's.
     for (i = 0; i < count; i++)
     {
         unitId = unitIds[i];
@@ -245,15 +255,17 @@ UNREAD_RESULT btDjinnRecoveryReconcile(void)
                 if (gmDjinnCanSetStub(unitId, element, djinni) != 0)
                 {
                     DJINN_RECOVERY_LIST *list =
-                        &gmDjinnGetRecoveryTableStub((unitId < 0 || unitId > ALLY_MAX)
-                                                         ? DJINN_RECOVERY_OPPONENT
-                                                         : DJINN_RECOVERY_PARTY)
+                        &gmDjinnGetRecoveryTableStub(
+                             (unitId < 0 || unitId > ALLY_MAX)
+                                 ? DJINN_RECOVERY_OPPONENT
+                                 : DJINN_RECOVERY_PARTY)
                              ->list;
                     Sint32 j;
 
                     for (j = 0; j < list->count; j++)
                     {
-                        if (element == list->entries[j].element && djinni == list->entries[j].index)
+                        if (element == list->entries[j].element
+                            && djinni == list->entries[j].index)
                             break;
                     }
                     if (j == list->count)
@@ -268,13 +280,15 @@ UNREAD_RESULT btDjinnRecoveryReconcile(void)
         return;
 
     {
-        DJINN_RECOVERY_LIST *list = &gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->list;
+        DJINN_RECOVERY_LIST *list =
+            &gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->list;
 
         for (i = 0; i < list->count; i++)
         {
             DJINN_RECOVERY_ENTRY *entry = &list->entries[i];
 
-            if (entry->turns == DJINN_RECOVERY_AFTER_BATTLE && btObjectGet(entry->unitId) == 0)
+            if (entry->turns == DJINN_RECOVERY_AFTER_BATTLE
+                && btObjectGet(entry->unitId) == 0)
             {
                 Uint8 id      = entry->unitId;
                 Uint8 element = entry->element;
@@ -287,12 +301,13 @@ UNREAD_RESULT btDjinnRecoveryReconcile(void)
     }
 }
 
-// The summon mask's bits, one for each summon id; gmSummonDefinitionGetNearStub gives NULL for the
-// ids past the last summon.
+// The summon mask's bits, one for each summon id; gmSummonDefinitionGetNearStub
+// gives NULL for the ids past the last summon.
 #define SUMMON_MASK_BITS 32
 
-// Works out which summons the party can call, by the Djinn it holds of each element, set or not;
-// whether enough are on standby is checked when one is chosen.
+// Works out which summons the party can call, by the Djinn it holds of each
+// element, set or not; whether enough are on standby is checked when one is
+// chosen.
 DJINN_RECOVERY_TABLE *btSummonUpdateAvailability(void)
 {
     Uint8  totals[ELEMENT_COUNT];
@@ -320,13 +335,15 @@ DJINN_RECOVERY_TABLE *btSummonUpdateAvailability(void)
         }
     }
 
-    // Each summon the party holds enough Djinn of every element for; the inner loop stops at the
-    // first element whose requirement is not met.
-    // FAKEMATCH(temporary): the summon id held in element; as a summonId of its own.
+    // Each summon the party holds enough Djinn of every element for; the inner
+    // loop stops at the first element whose requirement is not met.
+    // FAKEMATCH(temporary): the summon id held in element; as a summonId of its
+    // own.
     for (element = 0; element < SUMMON_MASK_BITS; element++)
     {
-        const SUMMON_DEFINITION *summon = gmSummonDefinitionGetNearStub(element);
-        Sint32                   elementsMet;
+        const SUMMON_DEFINITION *summon =
+            gmSummonDefinitionGetNearStub(element);
+        Sint32 elementsMet;
 
         if (summon != 0)
         {
@@ -352,8 +369,9 @@ DJINN_RECOVERY_TABLE *btSummonUpdateAvailability(void)
     }
 
     {
-        DJINN_RECOVERY_TABLE *table = gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY);
-        table->summonMask           = availableMask;
+        DJINN_RECOVERY_TABLE *table =
+            gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY);
+        table->summonMask = availableMask;
         return table;
     }
 }

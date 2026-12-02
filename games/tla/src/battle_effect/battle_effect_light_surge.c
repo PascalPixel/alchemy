@@ -1,25 +1,26 @@
-// Light Surge, then the handlers that play the twisting column for Whorl, Gale, Lethe Albion,
-// Poison Flow and Raging Flood. Part of battle_effect.c.
+// Light Surge, then the handlers that play the twisting column for Whorl, Gale,
+// Lethe Albion, Poison Flow and Raging Flood. Part of battle_effect.c.
 
 #define LIGHT_SURGE_TICKS        74
 // The tick the battle shows the damage.
 #define LIGHT_SURGE_DAMAGE_TICK  64
-// From this tick the colours step towards the Mercury Djinn sprite sheet's, one step every fourth
-// tick.
+// From this tick the colours step towards the Mercury Djinn sprite sheet's, one
+// step every fourth tick.
 #define LIGHT_SURGE_RECOLOR_TICK 32
 
-// The state's particles: each bolt's flash from the first, its glow from SURGE_FIRST_GLOW and the
-// bolt itself from SURGE_FIRST_BOLT. The first tick sets out a bolt in every particle from
-// SURGE_FIRST_BOLT on, each starting SURGE_BOLT_INTERVAL ticks after the last; the first
-// SURGE_BOLTS fall.
+// The state's particles: each bolt's flash from the first, its glow from
+// SURGE_FIRST_GLOW and the bolt itself from SURGE_FIRST_BOLT. The first tick
+// sets out a bolt in every particle from SURGE_FIRST_BOLT on, each starting
+// SURGE_BOLT_INTERVAL ticks after the last; the first SURGE_BOLTS fall.
 #define SURGE_FIRST_GLOW         16
 #define SURGE_FIRST_BOLT         32
 #define SURGE_BOLTS              14
 #define SURGE_BOLT_INTERVAL      4
 
-// A bolt's head falls from the sky to the target's feet in SURGE_BOLT_FALL ticks and lands with a
-// flash; its tail leaves the sky at SURGE_BOLT_TAIL and follows it down, leaves a glow where it is
-// at SURGE_BOLT_GLOW, and the bolt is gone after SURGE_BOLT_TICKS.
+// A bolt's head falls from the sky to the target's feet in SURGE_BOLT_FALL
+// ticks and lands with a flash; its tail leaves the sky at SURGE_BOLT_TAIL and
+// follows it down, leaves a glow where it is at SURGE_BOLT_GLOW, and the bolt
+// is gone after SURGE_BOLT_TICKS.
 #define SURGE_BOLT_FALL          6
 #define SURGE_BOLT_TAIL          12
 #define SURGE_BOLT_GLOW          16
@@ -27,25 +28,27 @@
 // Half a bolt's width on the canvas.
 #define SURGE_BOLT_HALF_WIDTH    2
 
-// The shaded discs the flashes and glows are drawn from: SURGE_CIRCLES quarter discs, 2 to
-// SURGE_CIRCLE_SIZE_MAX pixels, packed in the map cell buffer.
+// The shaded discs the flashes and glows are drawn from: SURGE_CIRCLES quarter
+// discs, 2 to SURGE_CIRCLE_SIZE_MAX pixels, packed in the map cell buffer.
 #define SURGE_CIRCLES            32
 #define SURGE_CIRCLE_SIZE_MAX    (SURGE_CIRCLES * 2)
-// The discs a tick draws: the flashes, and the glows of all but the last two bolts. Each swells and
-// shrinks over SURGE_DISC_TICKS, half a turn of a sine.
+// The discs a tick draws: the flashes, and the glows of all but the last two
+// bolts. Each swells and shrinks over SURGE_DISC_TICKS, half a turn of a sine.
 #define SURGE_DISCS              28
 #define SURGE_DISC_TICKS         16
 
-// The camera swings around the target SURGE_SWING_TURN a tick from SURGE_SWING_START, slowing over
-// SURGE_SWING_SLOWING ticks to a stop at SURGE_SWING_END, after the effect has ended.
+// The camera swings around the target SURGE_SWING_TURN a tick from
+// SURGE_SWING_START, slowing over SURGE_SWING_SLOWING ticks to a stop at
+// SURGE_SWING_END, after the effect has ended.
 #define SURGE_SWING_START        20
 #define SURGE_SWING_END          80
 #define SURGE_SWING_TURN         (TRIG_TURN / 256)
 #define SURGE_SWING_SLOWING      8
 
-// The four rings of light about the target: they show from SURGE_RINGS_START, swell over a quarter
-// turn of a sine to their full size at SURGE_RINGS_GROWN, brighten until SURGE_RINGS_SHOWN and dim
-// from SURGE_RINGS_DIMMING, 8 shades a tick.
+// The four rings of light about the target: they show from SURGE_RINGS_START,
+// swell over a quarter turn of a sine to their full size at SURGE_RINGS_GROWN,
+// brighten until SURGE_RINGS_SHOWN and dim from SURGE_RINGS_DIMMING, 8 shades a
+// tick.
 #define SURGE_RINGS              4
 #define SURGE_RINGS_START        16
 #define SURGE_RINGS_SHOWN        24
@@ -59,9 +62,9 @@
 // Where GlowBandTextureA is decoded in the effect's pictures.
 #define LIGHT_SURGE_GLOW_BAND    16384
 
-// The camera swings around the target while SURGE_BOLTS bolts of light rain onto it,
-// SURGE_BOLT_INTERVAL ticks apart; each lands with a flash and leaves a glow, and SURGE_RINGS rings
-// of light swell about the target and sway.
+// The camera swings around the target while SURGE_BOLTS bolts of light rain
+// onto it, SURGE_BOLT_INTERVAL ticks apart; each lands with a flash and leaves
+// a glow, and SURGE_RINGS rings of light swell about the target and sway.
 //
 // Abilities: Light Surge.
 void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
@@ -114,8 +117,10 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     btResourceLoadAndDecompress(
         RESOURCE_GLOW_ORB_TEXTURE, state->sheet + LIGHT_SURGE_GLOW_ORB, 0, 0);
-    btResourceLoadAndDecompress(
-        RESOURCE_GLOW_BAND_TEXTURE_A, state->sheet + LIGHT_SURGE_GLOW_BAND, 0, 0);
+    btResourceLoadAndDecompress(RESOURCE_GLOW_BAND_TEXTURE_A,
+                                state->sheet + LIGHT_SURGE_GLOW_BAND,
+                                0,
+                                0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
     LOAD_BG_PALETTE(RESOURCE_VIOLET_PALETTE_F);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
@@ -123,14 +128,16 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
     savedYaw = camera->yaw;
     target   = btObjectGetStub(args->targets[0])->object;
 
-    // The discs' quarters, packed in the map cell buffer; the sheet's start keeps where each lies.
+    // The discs' quarters, packed in the map cell buffer; the sheet's start
+    // keeps where each lies.
     cells    = MapGridMetatileBuffer;
     circles  = (Sint16 *)state->sheet;
     offset   = 0;
     size     = 2;
     for (i = 0; i != SURGE_CIRCLES; i++)
     {
-        btEffectDrawShadedDiscQuarter((Uint8 *)(offset + (Sint32)cells), size, toFIXED(1));
+        btEffectDrawShadedDiscQuarter(
+            (Uint8 *)(offset + (Sint32)cells), size, toFIXED(1));
         circles[i]  = offset;
         offset     += (i * 2 + 3) * size / 2;
         size       += 2;
@@ -139,8 +146,8 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
     frame    = 0;
     // FAKEMATCH(dead): pos first takes the camera's look-at point.
     pos      = (SCREEN_POINT *)camera->focus;
-    // FAKEMATCH(dead): the texture's address, computed as center's address
-    // less 8.
+    // FAKEMATCH(dead): the texture's address, computed as center's address less
+    // 8.
     vertices = (PROJECTED_VERTEX *)((Sint32)&center - 8);
     // FAKEMATCH(temporary): pos holds &screen.
     pos      = &screen;
@@ -158,9 +165,11 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
         {
             camera->yaw = savedYaw;
             EFFECT_FREE_PARTICLES(i, state->particles, SURGE_FIRST_BOLT);
-            // Each bolt falls from 110 pixels up, 32 to 95 pixels out from the middle of the
-            // battlefield, to the ground 4 to 35 pixels out from the target in the same direction.
-            for (i = 0; i != ARRAY_COUNT(state->particles) - SURGE_FIRST_BOLT; i++)
+            // Each bolt falls from 110 pixels up, 32 to 95 pixels out from the
+            // middle of the battlefield, to the ground 4 to 35 pixels out from
+            // the target in the same direction.
+            for (i = 0; i != ARRAY_COUNT(state->particles) - SURGE_FIRST_BOLT;
+                 i++)
             {
                 fall            = &state->particles[SURGE_FIRST_BOLT + i];
                 radius          = (syRandom() & 63) + 32;
@@ -172,8 +181,8 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
                 radius          = (syRandom() & 31) + 4;
                 fall->velocityX = target->x + sySin(angle) * radius;
                 z               = target->z + syCos(angle) * radius;
-                // DEAD: the z and y speeds are overwritten below before any read; the ROM keeps the
-                // stores.
+                // DEAD: the z and y speeds are overwritten below before any
+                // read; the ROM keeps the stores.
                 fall->velocityZ = z;
                 fall->velocityY = -toFIXED(8);
                 fall->velocityX = (fall->velocityX - fall->x) / SURGE_BOLT_FALL;
@@ -182,7 +191,8 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
                 fall->variant   = -i * SURGE_BOLT_INTERVAL;
             }
         }
-        if ((Uint32)(frame - SURGE_SWING_START) < SURGE_SWING_END - SURGE_SWING_START)
+        if ((Uint32)(frame - SURGE_SWING_START)
+            < SURGE_SWING_END - SURGE_SWING_START)
         {
             if (frame < SURGE_SWING_END - SURGE_SWING_SLOWING)
             {
@@ -206,8 +216,8 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
         syInitMatrix();
         syLookAtLoad(camera->eye, camera->focus);
 
-        // The flashes and glows, each a shaded disc of four quarters: a flash shows only its upper
-        // half.
+        // The flashes and glows, each a shaded disc of four quarters: a flash
+        // shows only its upper half.
         for (i = 0, disc = state->particles; i != SURGE_DISCS; disc++, i++)
         {
             Sint32 discSize;
@@ -216,13 +226,16 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
             {
                 continue;
             }
-            // Its size swells to twice the radius in velocityX and shrinks back.
-            discSize = (FIXEDtoINT(sySin(disc->variant * (DEGtoANG(180) / SURGE_DISC_TICKS))
+            // Its size swells to twice the radius in velocityX and shrinks
+            // back.
+            discSize = (FIXEDtoINT(sySin(disc->variant
+                                         * (DEGtoANG(180) / SURGE_DISC_TICKS))
                                    * disc->velocityX))
                      * 2;
-            index = discSize - 2;
+            index    = discSize - 2;
             disc->variant++;
-            // A disc with no size, or as large as the largest circle, is not drawn.
+            // A disc with no size, or as large as the largest circle, is not
+            // drawn.
             if ((Uint32)index >= SURGE_CIRCLE_SIZE_MAX - 2)
             {
                 continue;
@@ -231,29 +244,49 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
             index >>= 1;
             x       = pos->x / 2;
             y       = pos->y;
-            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+            EFFECT_LOAD_BLITTER(
+                HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
             index <<= 1;
             entry   = (Sint16 *)(index + (Sint32)circles);
             half    = discSize >> 1;
-            (RamHeapSlots->ramCodePaired)(
-                canvas, (void *)(*entry + (Sint32)cells), x - half, y - discSize, half, discSize);
+            (RamHeapSlots->ramCodePaired)(canvas,
+                                          (void *)(*entry + (Sint32)cells),
+                                          x - half,
+                                          y - discSize,
+                                          half,
+                                          discSize);
             syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-            EFFECT_LOAD_BLITTER(
-                HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
-            (RamHeapSlots->ramCodePaired)(
-                canvas, (void *)(*entry + (Sint32)cells), x, y - discSize, half, discSize);
+            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                                BLITTER_MAX);
+            (RamHeapSlots->ramCodePaired)(canvas,
+                                          (void *)(*entry + (Sint32)cells),
+                                          x,
+                                          y - discSize,
+                                          half,
+                                          discSize);
             syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             if (i >= SURGE_FIRST_GLOW)
             {
-                EFFECT_LOAD_BLITTER(
-                    HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y, BLITTER_MAX);
-                (RamHeapSlots->ramCodePaired)(
-                    canvas, (void *)(*entry + (Sint32)cells), x - half, y, half, discSize);
+                EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                    EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
+                                    BLITTER_MAX);
+                (RamHeapSlots->ramCodePaired)(canvas,
+                                              (void *)(*entry + (Sint32)cells),
+                                              x - half,
+                                              y,
+                                              half,
+                                              discSize);
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-                EFFECT_LOAD_BLITTER(
-                    HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP, BLITTER_MAX);
-                (RamHeapSlots->ramCodePaired)(
-                    canvas, (void *)(*entry + (Sint32)cells), x, y, half, discSize);
+                EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                    EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
+                                    BLITTER_MAX);
+                (RamHeapSlots->ramCodePaired)(canvas,
+                                              (void *)(*entry + (Sint32)cells),
+                                              x,
+                                              y,
+                                              half,
+                                              discSize);
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
         }
@@ -286,8 +319,10 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
             if (age >= SURGE_BOLT_TAIL)
             {
                 point[0] = bolt->x + bolt->velocityX * (age - SURGE_BOLT_TAIL);
-                point[1] = bolt->y + bolt->velocityY * (bolt->variant - SURGE_BOLT_TAIL);
-                point[2] = bolt->z + bolt->velocityZ * (bolt->variant - SURGE_BOLT_TAIL);
+                point[1] = bolt->y
+                         + bolt->velocityY * (bolt->variant - SURGE_BOLT_TAIL);
+                point[2] = bolt->z
+                         + bolt->velocityZ * (bolt->variant - SURGE_BOLT_TAIL);
                 if (bolt->variant == SURGE_BOLT_GLOW)
                 {
                     SET_POSITION(glow, point[0], point[1], point[2]);
@@ -326,7 +361,8 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
                 state->shakeFrame = 4;
                 sySoundPlayStub(SE_CRASH);
                 btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_NUDGE);
-                btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 2);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 2);
             }
             btEffectPosProjectPoint(point, out);
             vertices[2].x = out->x / 2 - SURGE_BOLT_HALF_WIDTH;
@@ -336,9 +372,10 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
             btRenderDrawModelList(model);
         }
 
-        // The rings: GlowOrbTexture on a square, twice as tall on the canvas as it is wide, so
-        // round on the screen.
-        if ((Uint32)(frame - SURGE_RINGS_START) < SURGE_RINGS_END - SURGE_RINGS_START)
+        // The rings: GlowOrbTexture on a square, twice as tall on the canvas as
+        // it is wide, so round on the screen.
+        if ((Uint32)(frame - SURGE_RINGS_START)
+            < SURGE_RINGS_END - SURGE_RINGS_START)
         {
             btEffectPosProjectBattler(args->targets[0], &center);
             texture.logWidth  = 5;
@@ -348,20 +385,24 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
             model->mesh       = BattleEffectSmallSquareMeshReversed;
             for (i = 0; i != SURGE_RINGS; i++)
             {
-                // Each sways along a line through the target, turned with the camera: across the
-                // screen, and into it drawn as up and down.
+                // Each sways along a line through the target, turned with the
+                // camera: across the screen, and into it drawn as up and down.
                 FIXED  sway = sySin((frame << 8) + TRIG_TURN / 16);
                 Sint32 x    = INTtoFIXED(center.x / 2 - CANVAS_SIZE / 2)
-                         - (LightSurgeRingSways[i] * sway / toFIXED(1)) * sySin(camera->yaw);
-                Sint32 z = -((LightSurgeRingSways[i] * sway / toFIXED(1)) * syCos(camera->yaw));
+                            - (LightSurgeRingSways[i] * sway / toFIXED(1))
+                                  * sySin(camera->yaw);
+                Sint32 z    = -((LightSurgeRingSways[i] * sway / toFIXED(1))
+                                * syCos(camera->yaw));
 
                 // FAKEMATCH(dead): a store both arms below overwrite.
                 if (i == 300)
                     growth = 0;
                 if (frame < SURGE_RINGS_GROWN)
                 {
-                    growth = sySin((frame - SURGE_RINGS_START)
-                                   * (DEGtoANG(90) / (SURGE_RINGS_GROWN - SURGE_RINGS_START)));
+                    growth =
+                        sySin((frame - SURGE_RINGS_START)
+                              * (DEGtoANG(90)
+                                 / (SURGE_RINGS_GROWN - SURGE_RINGS_START)));
                 }
                 else
                 {
@@ -370,11 +411,13 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
                 scale = (Uint32)(LightSurgeRingSizes[i] * growth) / toFIXED(1);
                 if (frame >= SURGE_RINGS_DIMMING)
                 {
-                    shade = LightSurgeRingShades[i] - (frame - SURGE_RINGS_DIMMING) * 8;
+                    shade = LightSurgeRingShades[i]
+                          - (frame - SURGE_RINGS_DIMMING) * 8;
                 }
                 else if (frame < SURGE_RINGS_SHOWN)
                 {
-                    shade = LightSurgeRingShades[i] + (frame - SURGE_RINGS_SHOWN) * 8;
+                    shade = LightSurgeRingShades[i]
+                          + (frame - SURGE_RINGS_SHOWN) * 8;
                 }
                 else
                 {
@@ -384,7 +427,8 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
                 syInitMatrix();
                 syTranslate(x, z, 0);
                 syScale(scale, scale * 2, scale);
-                btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
+                btRenderTransformVertices(
+                    BattleEffectSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
         }

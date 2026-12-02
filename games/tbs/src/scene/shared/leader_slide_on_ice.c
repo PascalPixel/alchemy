@@ -1,11 +1,12 @@
-// Imil's ice, in the town and in Imil Falls Cave: the leader slides across it a metatile at a time
-// the way the pad points.
+// Imil's ice, in the town and in Imil Falls Cave: the leader slides across it a
+// metatile at a time the way the pad points.
 //
-// The including scene names its table of slide headings, by the held directions (DPAD_INDEX), as
-// ICE_SLIDE_HEADINGS.
+// The including scene names its table of slide headings, by the held directions
+// (DPAD_INDEX), as ICE_SLIDE_HEADINGS.
 
-// While the leader slides on the ice, turns him a sixteenth of a turn a tick toward the way the pad
-// points, at three times his walking pace, and has him look around when it points nowhere.
+// While the leader slides on the ice, turns him a sixteenth of a turn a tick
+// toward the way the pad points, at three times his walking pace, and has him
+// look around when it points nowhere.
 static void scActorSteerByPad(ACTOR *actor)
 {
     Sint32 heading;
@@ -35,8 +36,8 @@ static void scActorSteerByPad(ACTOR *actor)
     fdActorSetAnimationSpeed(actor, ANIM_STEP_NORMAL * 3);
 }
 
-// Slides the leader along the ice, a metatile at a time the way the pad points, until a wall or
-// higher ground stops him or he slides off the ice.
+// Slides the leader along the ice, a metatile at a time the way the pad points,
+// until a wall or higher ground stops him or he slides off the ice.
 static void scLeaderSlideOnIce(void)
 {
     ACTOR    *actor;
@@ -67,9 +68,11 @@ static void scLeaderSlideOnIce(void)
         startBehavior = fdMapGridGetMetatileBehaviorAt(actor->layer, x, z);
         scFieldVectorAddPolarOffset(16, heading, &probe);
 
-        nextBehavior = fdMapGridGetMetatileBehaviorAt(actor->layer, probe.x, probe.z);
+        nextBehavior =
+            fdMapGridGetMetatileBehaviorAt(actor->layer, probe.x, probe.z);
         if (nextBehavior == METATILE_BEHAVIOR_WALL
-            || fdMapGridGetTerrainHeight(actor->layer, probe.x, probe.z) - actor->y.fixed
+            || fdMapGridGetTerrainHeight(actor->layer, probe.x, probe.z)
+                       - actor->y.fixed
                    > toFIXED(8))
         {
             actor->facing = heading;
@@ -91,12 +94,14 @@ static void scLeaderSlideOnIce(void)
         for (;;)
         {
             scFieldVectorAddPolarOffset(16, heading, &probe);
-            nextBehavior = fdMapGridGetMetatileBehaviorAt(actor->layer, probe.x, probe.z);
+            nextBehavior =
+                fdMapGridGetMetatileBehaviorAt(actor->layer, probe.x, probe.z);
             if (nextBehavior == METATILE_BEHAVIOR_WALL)
             {
                 break;
             }
-            if (fdMapGridGetTerrainHeight(actor->layer, probe.x, probe.z) - actor->y.fixed
+            if (fdMapGridGetTerrainHeight(actor->layer, probe.x, probe.z)
+                    - actor->y.fixed
                 > toFIXED(8))
             {
                 break;

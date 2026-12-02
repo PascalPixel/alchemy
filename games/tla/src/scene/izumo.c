@@ -1,18 +1,21 @@
-// Izumo, the village of houses on stilts on the far eastern island of the Eastern Sea. Kushinada is
-// to be offered there to the Serpent of Mt. Mikage (Gaia Rock). A river winds through it. Susa and
-// Lady Uzume's house stands in the north, Kushinada's in the north-west, the inn and the shop in
-// the west and the Sanctum on the raised ground in the east.
+// Izumo, the village of houses on stilts on the far eastern island of the
+// Eastern Sea. Kushinada is to be offered there to the Serpent of Mt. Mikage
+// (Gaia Rock). A river winds through it. Susa and Lady Uzume's house stands in
+// the north, Kushinada's in the north-west, the inn and the shop in the west
+// and the Sanctum on the raised ground in the east.
 //
-// North of the houses a ring of giant stones stands on an island in the river, guarded by a woman
-// at its bridge, and one stone of the ring is out of line. Move pushes it east back into place
-// (scIzumoFinishMovingStone), and with it there Reveal shows the way down into the Izumo Ruins in
-// the ring's centre (scIzumoRevealTheStoneCircle, scIzumoDescendIntoTheRuins). Cyclone scatters the
-// village's weeds: under them lie two Antidotes in the south-east corner and a Lucky Medal on the
-// raised ground north of the inn.
+// North of the houses a ring of giant stones stands on an island in the river,
+// guarded by a woman at its bridge, and one stone of the ring is out of line.
+// Move pushes it east back into place (scIzumoFinishMovingStone), and with it
+// there Reveal shows the way down into the Izumo Ruins in the ring's centre
+// (scIzumoRevealTheStoneCircle, scIzumoDescendIntoTheRuins). Cyclone scatters
+// the village's weeds: under them lie two Antidotes in the south-east corner
+// and a Lucky Medal on the raised ground north of the inn.
 //
-// Once the Serpent is slain the village holds a festival, its dancers turning on the spot in the
-// square (IzumoFirstDanceScript). The first time the party leaves Susa's house after being hailed
-// there as heroes, Susa runs out after it to thank it and tells it the legend of the Cloud Brand
+// Once the Serpent is slain the village holds a festival, its dancers turning
+// on the spot in the square (IzumoFirstDanceScript). The first time the party
+// leaves Susa's house after being hailed there as heroes, Susa runs out after
+// it to thank it and tells it the legend of the Cloud Brand
 // (scIzumoStopThePartyToThankThem).
 
 #include "field/field_engine.h"
@@ -34,8 +37,8 @@
 // Set while Reveal is showing.
 #define FLAG_REVEALING             FLAG_AREA_TEMP(0x01)
 
-// The village's map metatiles that answer Cyclone: the weeds over the two Antidotes and the Lucky
-// Medal, and the rest of each patch.
+// The village's map metatiles that answer Cyclone: the weeds over the two
+// Antidotes and the Lucky Medal, and the rest of each patch.
 enum
 {
     METATILE_SOUTHEAST_WEEDS = 21,
@@ -49,10 +52,11 @@ enum
     METATILE_STONE_CIRCLE_WEEDS
 };
 
-// The village's actors: the six stones of the ring, the one out of line among them; the villagers,
-// named by how they look or what they do (the woman with a ponytail who warns the party off, Okuni
-// the dancer, the woman who guards the ring, the woman Susa knocked flat, the woman on the porch
-// west of Kushinada's door); and, once the Serpent is slain, the six who dance and the old man who
+// The village's actors: the six stones of the ring, the one out of line among
+// them; the villagers, named by how they look or what they do (the woman with a
+// ponytail who warns the party off, Okuni the dancer, the woman who guards the
+// ring, the woman Susa knocked flat, the woman on the porch west of Kushinada's
+// door); and, once the Serpent is slain, the six who dance and the old man who
 // drums for them, and Susa.
 enum
 {
@@ -78,8 +82,9 @@ enum
     ACTOR_SUSA
 };
 
-// The dancers' and the drummer's animations: the women sway their arms to one side and the other;
-// the old men dance the same on their own sheet, where animation 5 sits beating a drum.
+// The dancers' and the drummer's animations: the women sway their arms to one
+// side and the other; the old men dance the same on their own sheet, where
+// animation 5 sits beating a drum.
 enum
 {
     ANIM_DANCE         = 5,
@@ -87,8 +92,8 @@ enum
     ANIM_OLD_MAN_DANCE = 6
 };
 
-// Steering with ACTOR_FACES_MOTION clear, so that the dancers keep the facings their scripts set;
-// nothing in the field engine's C tests its 0x02 bit.
+// Steering with ACTOR_FACES_MOTION clear, so that the dancers keep the facings
+// their scripts set; nothing in the field engine's C tests its 0x02 bit.
 #define STEERING_KEEP_FACING            2
 // Set while Susa, his thanks refused, waits in the doorway of his house.
 #define FLAG_SUSA_WAITS                 FLAG_AREA_TEMP(0x02)
@@ -97,17 +102,18 @@ enum
 // Set once Susa has told the party the legend of the Cloud Brand.
 #define FLAG_TOKEN_OFFERED              0x92a
 
-// The out-of-line stone's metatile, and the metatile east of it where it belongs in the ring.
+// The out-of-line stone's metatile, and the metatile east of it where it
+// belongs in the ring.
 #define STONE_MISALIGNED_METATILE_X     19
 #define STONE_IN_PLACE_METATILE_X       20
 #define STONE_METATILE_Z                9
-// The ring's centre, where Reveal shows the way down: a leader standing there as it opens is set on
-// the metatile north of it.
+// The ring's centre, where Reveal shows the way down: a leader standing there
+// as it opens is set on the metatile north of it.
 #define CIRCLE_CENTER_METATILE_X        23
 #define CIRCLE_CENTER_METATILE_Z        9
 
-// Where the two Antidotes and the Lucky Medal lie under the weeds, in pixels: metatiles (28, 36),
-// (29, 34) and (10, 20).
+// Where the two Antidotes and the Lucky Medal lie under the weeds, in pixels:
+// metatiles (28, 36), (29, 34) and (10, 20).
 #define FIRST_ANTIDOTE_SPOT_X           456
 #define FIRST_ANTIDOTE_SPOT_Z           584
 #define SECOND_ANTIDOTE_SPOT_X          472
@@ -115,8 +121,8 @@ enum
 #define LUCKY_MEDAL_SPOT_X              168
 #define LUCKY_MEDAL_SPOT_Z              328
 
-// The river's three palettes, from the first, and the colours of each that shift to make it
-// shimmer.
+// The river's three palettes, from the first, and the colours of each that
+// shift to make it shimmer.
 #define FIRST_WATER_PALETTE             3
 #define WATER_FIRST_COLOR               1
 #define WATER_LAST_COLOR                14
@@ -151,29 +157,33 @@ void               scIzumoRotateWaterColors(void);
 void               scIzumoStopThePartyToThankThem(void);
 void               scIzumoTellTheCloudBrandLegend(void);
 
-// The ring's centre, the 3 by 3 metatiles from (22, 8) round the centre metatile, redrawn from one
-// of the map's spare copies: as Reveal shows it with the stone in place, the way down open; as
-// Reveal shows it with the stone out of line, the way closed; and as it lies once Reveal fades.
-#define scIzumoDrawCircleCenter(srcX, srcY)                                                        \
-    (fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, 22, 8, 3, 3),                               \
-     Call6((void (*)())fdMapCopyMetatileAttributeRect, srcX, srcY, 3, 3, 22, 8))
+// The ring's centre, the 3 by 3 metatiles from (22, 8) round the centre
+// metatile, redrawn from one of the map's spare copies: as Reveal shows it with
+// the stone in place, the way down open; as Reveal shows it with the stone out
+// of line, the way closed; and as it lies once Reveal fades.
+#define scIzumoDrawCircleCenter(srcX, srcY)                                    \
+    (fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, 22, 8, 3, 3),           \
+     Call6(                                                                    \
+         (void (*)())fdMapCopyMetatileAttributeRect, srcX, srcY, 3, 3, 22, 8))
 #define scIzumoOpenTheWayDown()  scIzumoDrawCircleCenter(36, 12)
 #define scIzumoCloseTheWayDown() scIzumoDrawCircleCenter(36, 8)
 #define scIzumoHideTheWayDown()  scIzumoDrawCircleCenter(40, 8)
 
-// Move (or a push) takes hold of the stone out of line in the ring of giant stones, on the west
-// side of the ring at metatile (19, 9).
+// Move (or a push) takes hold of the stone out of line in the ring of giant
+// stones, on the west side of the ring at metatile (19, 9).
 void scIzumoStartMovingStone(void)
 {
     fdActorLiftTargetBlock(IzumoStonesToMove);
 }
 
-// Move sets the out-of-line stone down. Pushed east into the gap in the ring, metatile (20, 9), it
-// is back in place: the first time, the woman guarding the ring turns to look, cries "The
-// misaligned stone! It's back in its original position!" and decides Susa or Kushinada must have
-// moved it. Pushed back west to metatile (19, 9), it is out of line again.
+// Move sets the out-of-line stone down. Pushed east into the gap in the ring,
+// metatile (20, 9), it is back in place: the first time, the woman guarding the
+// ring turns to look, cries "The misaligned stone! It's back in its original
+// position!" and decides Susa or Kushinada must have moved it. Pushed back west
+// to metatile (19, 9), it is out of line again.
 //
-// While Reveal is showing, the way down in the ring's centre opens or closes with the stone.
+// While Reveal is showing, the way down in the ring's centre opens or closes
+// with the stone.
 void scIzumoFinishMovingStone(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_MISALIGNED_STONE);
@@ -194,19 +204,25 @@ void scIzumoFinishMovingStone(void)
             fdScriptEndLastingPsynergy(0);
             fdCameraFollowActor(ACTOR_STONE_CIRCLE_GUARD, 1);
             fdCameraWaitForArrival();
-            fdActorShowEmoteById(ACTOR_STONE_CIRCLE_GUARD, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+            fdActorShowEmoteById(
+                ACTOR_STONE_CIRCLE_GUARD, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
             scFieldScriptWait(60);
             fdActorFaceDirectionById(ACTOR_STONE_CIRCLE_GUARD, FACING_WEST, 0);
             scFieldScriptWait(60);
-            fdActorShowEmoteById(ACTOR_STONE_CIRCLE_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+            fdActorShowEmoteById(ACTOR_STONE_CIRCLE_GUARD,
+                                 EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                                 0);
             scFieldScriptWait(60);
             fdScriptSetMessageId(MsgTheMisalignedStone);
-            // "The misaligned stone! It's back in its original position! How did..."
+            // "The misaligned stone! It's back in its original position! How
+            // did..."
             fdScriptShowMessageAndWait(ACTOR_STONE_CIRCLE_GUARD, 0);
             scFieldScriptWait(30);
-            fdActorShowEmoteById(ACTOR_STONE_CIRCLE_GUARD, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 0);
+            fdActorShowEmoteById(
+                ACTOR_STONE_CIRCLE_GUARD, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 0);
             scFieldScriptWait(30);
-            // "Hmmm... Either Susa or Kushinada must have moved it when I wasn't..."
+            // "Hmmm... Either Susa or Kushinada must have moved it when I
+            // wasn't..."
             fdScriptShowMessageAndWait(ACTOR_STONE_CIRCLE_GUARD, 0);
             fdActorFaceDirectionById(ACTOR_STONE_CIRCLE_GUARD, FACING_SOUTH, 0);
             fdScriptEnd();
@@ -246,17 +262,17 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return IzumoActorPlacements;
 }
 
-// Cyclone cast in the weeds of the village's south-east corner, between the river and the trees
-// along the east edge (metatiles (23, 30) to (30, 38)), scatters those within two metatiles of
-// Felix.
+// Cyclone cast in the weeds of the village's south-east corner, between the
+// river and the trees along the east edge (metatiles (23, 30) to (30, 38)),
+// scatters those within two metatiles of Felix.
 void scIzumoScatterSoutheastWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
 }
 
-// Cyclone cast standing on metatile (28, 36) in the south-east weeds scatters them and, until it is
-// found, uncovers an Antidote under Felix's feet: he jumps a metatile west off it, and it lies in
-// the cleared grass.
+// Cyclone cast standing on metatile (28, 36) in the south-east weeds scatters
+// them and, until it is found, uncovers an Antidote under Felix's feet: he
+// jumps a metatile west off it, and it lies in the cleared grass.
 void scIzumoScatterWeedsOverFirstAntidote(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -268,14 +284,18 @@ void scIzumoScatterWeedsOverFirstAntidote(void)
               FIELD_TREASURE_ACTOR,
               toFIXED(FIRST_ANTIDOTE_SPOT_X),
               toFIXED(FIRST_ANTIDOTE_SPOT_Z));
-        if (FIELD_METATILE(actor->x.fixed) == FIELD_METATILE(toFIXED(FIRST_ANTIDOTE_SPOT_X))
-            && FIELD_METATILE(actor->z.fixed) == FIELD_METATILE(toFIXED(FIRST_ANTIDOTE_SPOT_Z)))
+        if (FIELD_METATILE(actor->x.fixed)
+                == FIELD_METATILE(toFIXED(FIRST_ANTIDOTE_SPOT_X))
+            && FIELD_METATILE(actor->z.fixed)
+                   == FIELD_METATILE(toFIXED(FIRST_ANTIDOTE_SPOT_Z)))
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
             fdEffectSetAttached(MainRoutineStateWork.leaderActorId,
-                                ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-            fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, -16, 0);
+                                ATTACHED_EFFECT_IN_FRONT
+                                    | ATTACHED_EFFECT_ONCE);
+            fdActorSetDestinationOffsetById(
+                MainRoutineStateWork.leaderActorId, -16, 0);
             actor->velocityY = toFIXED(6);
             fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
             fdScriptEnd();
@@ -283,9 +303,9 @@ void scIzumoScatterWeedsOverFirstAntidote(void)
     }
 }
 
-// Cyclone cast standing on metatile (29, 34) in the south-east weeds scatters them and, until it is
-// found, uncovers the second Antidote under Felix's feet: he jumps a metatile north off it, and it
-// lies in the cleared grass.
+// Cyclone cast standing on metatile (29, 34) in the south-east weeds scatters
+// them and, until it is found, uncovers the second Antidote under Felix's feet:
+// he jumps a metatile north off it, and it lies in the cleared grass.
 void scIzumoScatterWeedsOverSecondAntidote(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -297,13 +317,16 @@ void scIzumoScatterWeedsOverSecondAntidote(void)
               FIELD_TREASURE_ACTOR + 1,
               toFIXED(SECOND_ANTIDOTE_SPOT_X),
               toFIXED(SECOND_ANTIDOTE_SPOT_Z));
-        if (FIELD_METATILE(actor->x.fixed) == FIELD_METATILE(toFIXED(SECOND_ANTIDOTE_SPOT_X))
-            && FIELD_METATILE(actor->z.fixed) == FIELD_METATILE(toFIXED(SECOND_ANTIDOTE_SPOT_Z)))
+        if (FIELD_METATILE(actor->x.fixed)
+                == FIELD_METATILE(toFIXED(SECOND_ANTIDOTE_SPOT_X))
+            && FIELD_METATILE(actor->z.fixed)
+                   == FIELD_METATILE(toFIXED(SECOND_ANTIDOTE_SPOT_Z)))
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
             fdEffectSetAttached(MainRoutineStateWork.leaderActorId,
-                                ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                ATTACHED_EFFECT_IN_FRONT
+                                    | ATTACHED_EFFECT_ONCE);
             Call3((void (*)())fdActorSetDestinationOffsetById,
                   MainRoutineStateWork.leaderActorId,
                   0,
@@ -315,32 +338,35 @@ void scIzumoScatterWeedsOverSecondAntidote(void)
     }
 }
 
-// Cyclone cast in the weeds around the shop south of the inn (on the riverbank west of it at
-// metatiles (7, 32) and (7, 33), and south and east of its ladder) scatters those within two
-// metatiles of Felix.
+// Cyclone cast in the weeds around the shop south of the inn (on the riverbank
+// west of it at metatiles (7, 32) and (7, 33), and south and east of its
+// ladder) scatters those within two metatiles of Felix.
 void scIzumoScatterWeedsByTheShop(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(44, 5, 8, 5, 7, 32, 0);
 }
 
-// Cyclone cast in the weeds on the bank where the river turns west, north-east of the inn
-// (metatiles (16, 24), (17, 24) and (19, 23)), scatters those within two metatiles of Felix.
+// Cyclone cast in the weeds on the bank where the river turns west, north-east
+// of the inn (metatiles (16, 24), (17, 24) and (19, 23)), scatters those within
+// two metatiles of Felix.
 void scIzumoScatterRiverbankWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(55, 0, 4, 2, 16, 23, 0);
 }
 
-// Cyclone cast in the weeds along the edge of the raised ground north of the inn scatters those
-// within two metatiles of Felix. The ground stands 32 pixels high, so the metatiles Felix casts
-// from, (9, 20) to (14, 21), lie two rows south of where the weeds show on screen.
+// Cyclone cast in the weeds along the edge of the raised ground north of the
+// inn scatters those within two metatiles of Felix. The ground stands 32 pixels
+// high, so the metatiles Felix casts from, (9, 20) to (14, 21), lie two rows
+// south of where the weeds show on screen.
 void scIzumoScatterLedgeWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(42, 0, 6, 2, 9, 18, 0);
 }
 
-// Cyclone cast standing on metatile (10, 20), in the weeds on the raised ground north of the inn,
-// scatters them and, until it is found, uncovers the Lucky Medal under Felix's feet: he jumps a
-// metatile east off it, and it lies in the cleared grass.
+// Cyclone cast standing on metatile (10, 20), in the weeds on the raised ground
+// north of the inn, scatters them and, until it is found, uncovers the Lucky
+// Medal under Felix's feet: he jumps a metatile east off it, and it lies in the
+// cleared grass.
 void scIzumoScatterWeedsOverLuckyMedal(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -352,14 +378,18 @@ void scIzumoScatterWeedsOverLuckyMedal(void)
               FIELD_TREASURE_ACTOR + 2,
               toFIXED(LUCKY_MEDAL_SPOT_X),
               toFIXED(LUCKY_MEDAL_SPOT_Z));
-        if (FIELD_METATILE(actor->x.fixed) == FIELD_METATILE(toFIXED(LUCKY_MEDAL_SPOT_X))
-            && FIELD_METATILE(actor->z.fixed) == FIELD_METATILE(toFIXED(LUCKY_MEDAL_SPOT_Z)))
+        if (FIELD_METATILE(actor->x.fixed)
+                == FIELD_METATILE(toFIXED(LUCKY_MEDAL_SPOT_X))
+            && FIELD_METATILE(actor->z.fixed)
+                   == FIELD_METATILE(toFIXED(LUCKY_MEDAL_SPOT_Z)))
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
             fdEffectSetAttached(MainRoutineStateWork.leaderActorId,
-                                ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-            fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
+                                ATTACHED_EFFECT_IN_FRONT
+                                    | ATTACHED_EFFECT_ONCE);
+            fdActorSetDestinationOffsetById(
+                MainRoutineStateWork.leaderActorId, 16, 0);
             actor->velocityY = toFIXED(6);
             fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
             fdScriptEnd();
@@ -367,30 +397,33 @@ void scIzumoScatterWeedsOverLuckyMedal(void)
     }
 }
 
-// Cyclone cast in the weeds by the ladder of the Sanctum, on the raised ground in the east
-// (metatiles (24, 18) to (28, 21)), scatters those within two metatiles of Felix.
+// Cyclone cast in the weeds by the ladder of the Sanctum, on the raised ground
+// in the east (metatiles (24, 18) to (28, 21)), scatters those within two
+// metatiles of Felix.
 void scIzumoScatterWeedsByTheSanctum(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(49, 0, 5, 4, 24, 16, 0);
 }
 
-// Cyclone cast in the weeds just west of the ring of giant stones (metatiles (16, 11) and (20, 11))
-// scatters those within two metatiles of Felix.
+// Cyclone cast in the weeds just west of the ring of giant stones (metatiles
+// (16, 11) and (20, 11)) scatters those within two metatiles of Felix.
 void scIzumoScatterStoneCircleWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(36, 0, 5, 3, 16, 9, 0);
 }
 
-// Felix climbs the ladder of one of the village's houses on stilts to its door and goes in: the
-// inn, the shop, the Sanctum, Kushinada's house, Susa's house or one of the two houses in the east.
-// The door's metatile names the exit, and so the room.
+// Felix climbs the ladder of one of the village's houses on stilts to its door
+// and goes in: the inn, the shop, the Sanctum, Kushinada's house, Susa's house
+// or one of the two houses in the east. The door's metatile names the exit, and
+// so the room.
 void scIzumoEnterDoor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdActorSetSpeedParams(MainRoutineStateWork.leaderActorId, toFIXED(1) / 2, toFIXED(1) / 4);
+    fdActorSetSpeedParams(
+        MainRoutineStateWork.leaderActorId, toFIXED(1) / 2, toFIXED(1) / 4);
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
     sySoundPlay(SE_MAP_EXIT);
@@ -407,10 +440,11 @@ const CUE *scGetCues(void)
     return IzumoCues;
 }
 
-// The woman guarding the ring of giant stones, at the east end of its bridge, asks whether the
-// party sees that one stone is out of line: yes brings "Susa moved it... He didn't even use his
-// hands.", no "You're...not terribly observant, are you?". Once the stone is back she only marvels
-// at a power that moves stones without touching them.
+// The woman guarding the ring of giant stones, at the east end of its bridge,
+// asks whether the party sees that one stone is out of line: yes brings "Susa
+// moved it... He didn't even use his hands.", no "You're...not terribly
+// observant, are you?". Once the stone is back she only marvels at a power that
+// moves stones without touching them.
 void scIzumoTalkToStoneCircleGuard(Sint32 actor)
 {
     fdScriptStart();
@@ -442,8 +476,9 @@ void scIzumoTalkToStoneCircleGuard(Sint32 actor)
     fdScriptEnd();
 }
 
-// The ring's guard during the festival asks the same question about the out-of-line stone, or once
-// it is back complains "But it's a festival! Why do I have to keep guarding the stone circle?"
+// The ring's guard during the festival asks the same question about the
+// out-of-line stone, or once it is back complains "But it's a festival! Why do
+// I have to keep guarding the stone circle?"
 void scIzumoTalkToFestivalStoneCircleGuard(Sint32 actor)
 {
     fdScriptStart();
@@ -451,7 +486,8 @@ void scIzumoTalkToFestivalStoneCircleGuard(Sint32 actor)
     if (fdFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
     {
         fdScriptSetMessageId(MsgButItS);
-        // "But it's a festival! Why do I have to keep guarding the stone circle?"
+        // "But it's a festival! Why do I have to keep guarding the stone
+        // circle?"
         fdScriptShowMessageAndWait(actor, 0);
     }
     else
@@ -475,9 +511,10 @@ void scIzumoTalkToFestivalStoneCircleGuard(Sint32 actor)
     fdScriptEnd();
 }
 
-// An old woman dancing in the square at the festival asks whether it surprises the party that Lady
-// Uzume and the others aren't blood relatives: yes brings that their power may make them siblings
-// after all, no that she is glad Lady Uzume used her powers for the good of all.
+// An old woman dancing in the square at the festival asks whether it surprises
+// the party that Lady Uzume and the others aren't blood relatives: yes brings
+// that their power may make them siblings after all, no that she is glad Lady
+// Uzume used her powers for the good of all.
 void scIzumoTellOfUzumesFamily(Sint32 actor)
 {
     const Uint8 *msg;
@@ -501,8 +538,8 @@ void scIzumoTellOfUzumesFamily(Sint32 actor)
     fdScriptEnd();
 }
 
-// The river shimmers: every fourth tick the shifting colours of each of its palettes move along by
-// one.
+// The river shimmers: every fourth tick the shifting colours of each of its
+// palettes move along by one.
 void scIzumoRotateWaterColors(void)
 {
     Sint16 saved;
@@ -530,10 +567,11 @@ void scIzumoRotateWaterColors(void)
     }
 }
 
-// As the party comes down from Susa's house after the heroes' welcome, Susa comes out of the door
-// after it ("Felix, wait!"): he could not let it leave without thanks, and asks whether warriors
-// need weapons. Yes, and he tells the legend of the Cloud Brand. No, and he goes back up to his
-// doorway and waits there, blocking it.
+// As the party comes down from Susa's house after the heroes' welcome, Susa
+// comes out of the door after it ("Felix, wait!"): he could not let it leave
+// without thanks, and asks whether warriors need weapons. Yes, and he tells the
+// legend of the Cloud Brand. No, and he goes back up to his doorway and waits
+// there, blocking it.
 void scIzumoStopThePartyToThankThem(void)
 {
     syGameFlagSet(FLAG_STOPPED_TO_THANK_THE_PARTY);
@@ -545,9 +583,13 @@ void scIzumoStopThePartyToThankThem(void)
     // "Felix, wait!"
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     scFieldScriptWait(15);
-    fdActorShowEmoteById(
-        MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
-    Call3((void (*)())fdActorSetHorizontalPosWithTerrain, ACTOR_SUSA, toFIXED(200), toFIXED(216));
+    fdActorShowEmoteById(MainRoutineStateWork.leaderActorId,
+                         EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                         30);
+    Call3((void (*)())fdActorSetHorizontalPosWithTerrain,
+          ACTOR_SUSA,
+          toFIXED(200),
+          toFIXED(216));
     fdActorWalkToById(ACTOR_SUSA, 200, 248);
     fdActorWaitForMoveById(ACTOR_SUSA);
     scFieldScriptWait(30);
@@ -559,7 +601,9 @@ void scIzumoStopThePartyToThankThem(void)
     scFieldScriptWait(30);
     // "I owe you much for your help, but I didn't have any way to thank you..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
-    fdActorShowEmoteById(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
+    fdActorShowEmoteById(MainRoutineStateWork.leaderActorId,
+                         EMOTE_IN_FRONT | EMOTE_ELLIPSIS,
+                         60);
     fdActorShowEmoteById(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 30);
     // "And then I thought of something."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
@@ -567,17 +611,24 @@ void scIzumoStopThePartyToThankThem(void)
     scFieldScriptWait(15);
     // "You're a warrior, and warriors need weapons. Wouldn't you agree?"
     fdMessageShowAtActor(ACTOR_SUSA, 0);
-    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 1)
+    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId,
+                                           0)
+        == 1)
     {
         scFieldScriptWait(90);
-        Call3((void (*)())fdActorSetSpeedParams, ACTOR_SUSA, toFIXED(2) / 5, toFIXED(1) / 5);
+        Call3((void (*)())fdActorSetSpeedParams,
+              ACTOR_SUSA,
+              toFIXED(2) / 5,
+              toFIXED(1) / 5);
         fdActorWalkToById(ACTOR_SUSA, 200, 216);
         fdActorWaitForMoveById(ACTOR_SUSA);
         fdCameraMoveToActorById(ACTOR_SUSA, 1);
         scFieldScriptWait(60);
-        Call3((void (*)())fdActorFaceDirectionById, ACTOR_SUSA, FACING_SOUTH, 0);
+        Call3(
+            (void (*)())fdActorFaceDirectionById, ACTOR_SUSA, FACING_SOUTH, 0);
         fdActorShowEmoteById(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
-        // "Are you sure about that? I was only hoping to show you my appreciation."
+        // "Are you sure about that? I was only hoping to show you my
+        // appreciation."
         fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
         fdActorSetSpritePriority(ACTOR_SUSA, 3);
         fdActorGetById(ACTOR_SUSA)->motionFlags |= ACTOR_FALLS;
@@ -590,8 +641,9 @@ void scIzumoStopThePartyToThankThem(void)
     fdScriptEnd();
 }
 
-// Susa tells the legend of the Cloud Brand, hidden where the Serpent's tail fell, says he left
-// something for the party at the dragon, and goes back into his house to Kushinada.
+// Susa tells the legend of the Cloud Brand, hidden where the Serpent's tail
+// fell, says he left something for the party at the dragon, and goes back into
+// his house to Kushinada.
 void scIzumoTellTheCloudBrandLegend(void)
 {
     fdScriptSetMessageId(MsgThisTokenIsn);
@@ -638,10 +690,11 @@ void scIzumoTellTheCloudBrandLegend(void)
     syGameFlagClear(FLAG_SUSA_WAITS);
 }
 
-// Talking to Susa in his doorway, or reading his mind: he offers his token of gratitude again
-// ("Would you be willing to accept a token of my gratitude?"), and yes brings the legend of the
-// Cloud Brand. Once it is told he is out of reach, so his line that the legend calls it a powerful
-// weapon for fighting dragons is never shown.
+// Talking to Susa in his doorway, or reading his mind: he offers his token of
+// gratitude again ("Would you be willing to accept a token of my gratitude?"),
+// and yes brings the legend of the Cloud Brand. Once it is told he is out of
+// reach, so his line that the legend calls it a powerful weapon for fighting
+// dragons is never shown.
 void scIzumoOfferATokenOfGratitude(void)
 {
     if (!syGameFlagGet(FLAG_TOKEN_OFFERED))
@@ -650,11 +703,14 @@ void scIzumoOfferATokenOfGratitude(void)
 
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        fdActorShowEmoteById(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+        fdActorShowEmoteById(
+            ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
         msg = MsgWouldYouBe;
         fdScriptSetMessageId(msg);
         fdMessageShowAtActor(ACTOR_SUSA, 0);
-        if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+        if (fdScriptAskYesNoWithActorAnimation(
+                MainRoutineStateWork.leaderActorId, 0)
+            == 0)
         {
             scIzumoTellTheCloudBrandLegend();
         }
@@ -667,17 +723,19 @@ void scIzumoOfferATokenOfGratitude(void)
     }
     else
     {
-        // The message is passed where the speaker goes, but nothing reaches here in play: once
-        // FLAG_TOKEN_OFFERED is set Susa stands out of reach in the map's corner, (8, 8) and 48
-        // pixels up. Started directly, the window opens at no actor and shows whatever message
-        // is current ("(No saved data)").
+        // The message is passed where the speaker goes, but nothing reaches
+        // here in play: once FLAG_TOKEN_OFFERED is set Susa stands out of reach
+        // in the map's corner, (8, 8) and 48 pixels up. Started directly, the
+        // window opens at no actor and shows whatever message is current ("(No
+        // saved data)").
         fdScriptShowMessageAndWait((Sint32)MsgTheLegendSays, 0);
     }
 }
 
-// Sets up Izumo as the party enters: the fade in, the river's shimmer, the ring's stones, and once
-// the Serpent is slain the dancers, Susa's thanks the first time the party leaves his house as
-// heroes, and Susa waiting in his doorway while his thanks are refused.
+// Sets up Izumo as the party enters: the fade in, the river's shimmer, the
+// ring's stones, and once the Serpent is slain the dancers, Susa's thanks the
+// first time the party leaves his house as heroes, and Susa waiting in his
+// doorway while his thanks are refused.
 Sint32 scInit(void)
 {
     syGameFlagClear(FLAG_SUSA_WAITS);
@@ -702,7 +760,8 @@ Sint32 scInit(void)
             fdScriptStartScreenTransition();
             scIzumoStopThePartyToThankThem();
         }
-        if (syGameFlagGet(FLAG_STOPPED_TO_THANK_THE_PARTY) && !syGameFlagGet(FLAG_TOKEN_OFFERED))
+        if (syGameFlagGet(FLAG_STOPPED_TO_THANK_THE_PARTY)
+            && !syGameFlagGet(FLAG_TOKEN_OFFERED))
         {
             Call3((void (*)())fdActorSetHorizontalPosWithTerrain,
                   ACTOR_SUSA,
@@ -724,9 +783,10 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Reveal shows a way down in the centre of the ring of giant stones, metatile (23, 9). It can be
-// climbed down only while the out-of-line stone is back in place; a leader standing on the centre
-// then is set on the metatile north of it.
+// Reveal shows a way down in the centre of the ring of giant stones, metatile
+// (23, 9). It can be climbed down only while the out-of-line stone is back in
+// place; a leader standing on the centre then is set on the metatile north of
+// it.
 void scIzumoRevealTheStoneCircle(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -754,8 +814,8 @@ void scIzumoHideTheStoneCircle(void)
     scIzumoHideTheWayDown();
 }
 
-// Felix, facing north, backs into the opening in the ring's centre and climbs down it as down a
-// ladder, and the scene leaves for the Izumo Ruins.
+// Felix, facing north, backs into the opening in the ring's centre and climbs
+// down it as down a ladder, and the scene leaves for the Izumo Ruins.
 void scIzumoDescendIntoTheRuins(void)
 {
     Sint32 value = FieldStateWork->stepCue;
@@ -776,8 +836,8 @@ void scIzumoDescendIntoTheRuins(void)
     scIzumoSetExitRequest(value);
 }
 
-// Felix walks into the opening in the ring from its west side, metatile (22, 9): he steps round to
-// its north side and climbs down into the ruins.
+// Felix walks into the opening in the ring from its west side, metatile (22,
+// 9): he steps round to its north side and climbs down into the ruins.
 void scIzumoEnterTheRuinsFromTheLeft(void)
 {
     Call3((void (*)())fdActorWalkByAndWaitById, ACTOR_FELIX, 0, -14);
@@ -786,8 +846,8 @@ void scIzumoEnterTheRuinsFromTheLeft(void)
     scIzumoDescendIntoTheRuins();
 }
 
-// Felix walks into the opening in the ring from its east side, metatile (24, 9): he steps round to
-// its north side and climbs down into the ruins.
+// Felix walks into the opening in the ring from its east side, metatile (24,
+// 9): he steps round to its north side and climbs down into the ruins.
 void scIzumoEnterTheRuinsFromTheRight(void)
 {
     Call3((void (*)())fdActorWalkByAndWaitById, ACTOR_FELIX, 0, -14);
@@ -796,8 +856,8 @@ void scIzumoEnterTheRuinsFromTheRight(void)
     scIzumoDescendIntoTheRuins();
 }
 
-// Felix walks south into the opening in the ring from its north side, metatile (23, 8), turns round
-// and climbs down into the ruins.
+// Felix walks south into the opening in the ring from its north side, metatile
+// (23, 8), turns round and climbs down into the ruins.
 void scIzumoEnterTheRuins(void)
 {
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
@@ -813,9 +873,9 @@ Sint16 IzumoStonesToMove[] = {
     -1,
 };
 
-// The festival dancers' scripts: each turns once round on the spot, a quarter turn every 5 ticks,
-// then stands a second and a half facing as it began, over and over. They differ only in the way
-// each starts out facing.
+// The festival dancers' scripts: each turns once round on the spot, a quarter
+// turn every 5 ticks, then stands a second and a half facing as it began, over
+// and over. They differ only in the way each starts out facing.
 // clang-format off
 Uint32 IzumoFirstDanceScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
@@ -1147,7 +1207,9 @@ CUE IzumoCues[] = {
      SCRIPT_REF(scIzumoEnterTheRuinsFromTheLeft)},
     {CUE_TALK, ACTOR_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MSGNO(MsgWeVeHad)},
     {CUE_TALK, ACTOR_OKUNI, CONDITION_ALWAYS, MSGNO(MsgMyNameS)},
-    {CUE_TALK, ACTOR_MAN_WITH_TOPKNOT, CONDITION_ALWAYS, MSGNO(MsgLadyUzumeDoesn)},
+    {CUE_TALK,
+     ACTOR_MAN_WITH_TOPKNOT, CONDITION_ALWAYS,
+     MSGNO(MsgLadyUzumeDoesn)},
     {CUE_TALK, ACTOR_WOMAN_IN_GREEN, CONDITION_ALWAYS, MSGNO(MsgSusaSGoing)},
     {CUE_TALK, ACTOR_OLD_MAN, CONDITION_ALWAYS, MSGNO(MsgAsAChild)},
     {CUE_TALK, ACTOR_OLD_WOMAN, CONDITION_ALWAYS, MSGNO(MsgChoosingTheNext)},
@@ -1156,12 +1218,16 @@ CUE IzumoCues[] = {
     {CUE_TALK,
      ACTOR_STONE_CIRCLE_GUARD, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoTalkToStoneCircleGuard)},
-    {CUE_TALK, ACTOR_KNOCKED_DOWN_WOMAN, CONDITION_ALWAYS, MSGNO(MsgYeahSusaCame)},
+    {CUE_TALK,
+     ACTOR_KNOCKED_DOWN_WOMAN, CONDITION_ALWAYS,
+     MSGNO(MsgYeahSusaCame)},
     {CUE_TALK, ACTOR_PORCH_WOMAN, CONDITION_ALWAYS, MSGNO(MsgEvenIfSusa)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS,
      MSGNO(MsgTheGreatSerpent)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OKUNI, CONDITION_ALWAYS, MSGNO(MsgIMNotGoing)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_OKUNI, CONDITION_ALWAYS,
+     MSGNO(MsgIMNotGoing)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_MAN_WITH_TOPKNOT, CONDITION_ALWAYS,
      MSGNO(MsgIMSureThat)},
@@ -1174,8 +1240,12 @@ CUE IzumoCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_OLD_WOMAN, CONDITION_ALWAYS,
      MSGNO(MsgSacrificesAsGreat)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY, CONDITION_ALWAYS, MSGNO(MsgKushinadaSAlways)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL, CONDITION_ALWAYS, MSGNO(MsgWhyWonT)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_BOY, CONDITION_ALWAYS,
+     MSGNO(MsgKushinadaSAlways)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_GIRL, CONDITION_ALWAYS,
+     MSGNO(MsgWhyWonT)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_STONE_CIRCLE_GUARD, CONDITION_ALWAYS,
      MSGNO(MsgWhyDoesLady)},
@@ -1261,10 +1331,16 @@ CUE IzumoCuesOnceTheSerpentIsSlain[] = {
     {STEP_CUE_WALKING_INTO(FACING_EAST),
      IZUMO_TO_IZUMO_RUINS_UPPER, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoEnterTheRuinsFromTheLeft)},
-    {CUE_TALK, ACTOR_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MSGNO(MsgThoseScreamsFrom)},
+    {CUE_TALK,
+     ACTOR_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS,
+     MSGNO(MsgThoseScreamsFrom)},
     {CUE_TALK, ACTOR_OKUNI, CONDITION_ALWAYS, MSGNO(MsgWeRePlanning)},
-    {CUE_TALK, ACTOR_MAN_WITH_TOPKNOT, CONDITION_ALWAYS, MSGNO(MsgSusaHasChanged)},
-    {CUE_TALK, ACTOR_WOMAN_IN_GREEN, CONDITION_ALWAYS, MSGNO(MsgKushinadaHasBeen)},
+    {CUE_TALK,
+     ACTOR_MAN_WITH_TOPKNOT, CONDITION_ALWAYS,
+     MSGNO(MsgSusaHasChanged)},
+    {CUE_TALK,
+     ACTOR_WOMAN_IN_GREEN, CONDITION_ALWAYS,
+     MSGNO(MsgKushinadaHasBeen)},
     {CUE_TALK, ACTOR_OLD_MAN, CONDITION_ALWAYS, MSGNO(MsgIVeHeardPeople)},
     {CUE_TALK, ACTOR_OLD_WOMAN, CONDITION_ALWAYS, MSGNO(MsgSusaHasGrown)},
     {CUE_TALK, ACTOR_BOY, CONDITION_ALWAYS, MSGNO(MsgSusaHasPut)},
@@ -1272,7 +1348,9 @@ CUE IzumoCuesOnceTheSerpentIsSlain[] = {
     {CUE_TALK,
      ACTOR_STONE_CIRCLE_GUARD, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoTalkToFestivalStoneCircleGuard)},
-    {CUE_TALK, ACTOR_KNOCKED_DOWN_WOMAN, CONDITION_ALWAYS, MSGNO(MsgIfYouReLooking)},
+    {CUE_TALK,
+     ACTOR_KNOCKED_DOWN_WOMAN, CONDITION_ALWAYS,
+     MSGNO(MsgIfYouReLooking)},
     {CUE_TALK, ACTOR_PORCH_WOMAN, CONDITION_ALWAYS, MSGNO(MsgDidYouHear)},
     {CUE_TALK, ACTOR_DANCER_A, CONDITION_ALWAYS, MSGNO(MsgIWonderIf)},
     {CUE_TALK, ACTOR_DANCER_B, CONDITION_ALWAYS, MSGNO(MsgDancingLikeThis)},
@@ -1280,8 +1358,12 @@ CUE IzumoCuesOnceTheSerpentIsSlain[] = {
     {CUE_TALK, ACTOR_DRUMMER, CONDITION_ALWAYS, MSGNO(MsgWeMayNever)},
     {CUE_TALK, ACTOR_DANCER_D, CONDITION_ALWAYS, MSGNO(MsgOurIslandIs)},
     {CUE_TALK, ACTOR_DANCER_E, CONDITION_ALWAYS, MSGNO(MsgTheSerpentTaught)},
-    {CUE_TALK, ACTOR_DANCER_F, CONDITION_ALWAYS, SCRIPT_REF(scIzumoTellOfUzumesFamily)},
-    {CUE_TALK, ACTOR_SUSA, CONDITION_ALWAYS, SCRIPT_REF(scIzumoOfferATokenOfGratitude)},
+    {CUE_TALK,
+     ACTOR_DANCER_F, CONDITION_ALWAYS,
+     SCRIPT_REF(scIzumoTellOfUzumesFamily)},
+    {CUE_TALK,
+     ACTOR_SUSA, CONDITION_ALWAYS,
+     SCRIPT_REF(scIzumoOfferATokenOfGratitude)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS,
      MSGNO(MsgIHadAlways)},
@@ -1300,8 +1382,12 @@ CUE IzumoCuesOnceTheSerpentIsSlain[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_OLD_WOMAN, CONDITION_ALWAYS,
      MSGNO(MsgAllTheGirls)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY, CONDITION_ALWAYS, MSGNO(MsgEveryoneSBeen)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL, CONDITION_ALWAYS, MSGNO(MsgSoSusaReally)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_BOY, CONDITION_ALWAYS,
+     MSGNO(MsgEveryoneSBeen)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_GIRL, CONDITION_ALWAYS,
+     MSGNO(MsgSoSusaReally)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_STONE_CIRCLE_GUARD, CONDITION_ALWAYS,
      MSGNO(MsgSusaDidA)},
@@ -1314,16 +1400,24 @@ CUE IzumoCuesOnceTheSerpentIsSlain[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_DANCER_A, CONDITION_ALWAYS,
      MSGNO(MsgAllAnyoneTalks)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DANCER_B, CONDITION_ALWAYS, MSGNO(MsgADragonA)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DANCER_C, CONDITION_ALWAYS, MSGNO(MsgSusaSaidThe)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DRUMMER, CONDITION_ALWAYS, MSGNO(MsgWeNeedTo)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_DANCER_B, CONDITION_ALWAYS,
+     MSGNO(MsgADragonA)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_DANCER_C, CONDITION_ALWAYS,
+     MSGNO(MsgSusaSaidThe)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_DRUMMER, CONDITION_ALWAYS,
+     MSGNO(MsgWeNeedTo)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_DANCER_D, CONDITION_ALWAYS,
      MSGNO(MsgDancingIsGood)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_DANCER_E, CONDITION_ALWAYS,
      MSGNO(MsgThatSusaUsed)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DANCER_F, CONDITION_ALWAYS, MSGNO(MsgAsLongAsWe)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_DANCER_F, CONDITION_ALWAYS,
+     MSGNO(MsgAsLongAsWe)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_SUSA | CUE_SUBJECT_OWN_EFFECT,
      CONDITION_ALWAYS, SCRIPT_REF(scIzumoOfferATokenOfGratitude)},

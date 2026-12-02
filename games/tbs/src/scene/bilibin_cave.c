@@ -1,60 +1,69 @@
-// The Bilibin Cave Entrance and Bilibin Cave are two areas between Bilibin and Imil that share this
-// overlay.
+// The Bilibin Cave Entrance and Bilibin Cave are two areas between Bilibin and
+// Imil that share this overlay.
 //
-// The Bilibin Cave Entrance is SceneIdBilibinCaveEntrance. Bilibin Cave is SceneIdBilibinCaveRapier
-// and, beyond it, SceneIdBilibinCaveIce, whose far end opens onto the World Map farther north.
+// The Bilibin Cave Entrance is SceneIdBilibinCaveEntrance. Bilibin Cave is
+// SceneIdBilibinCaveRapier and, beyond it, SceneIdBilibinCaveIce, whose far end
+// opens onto the World Map farther north.
 //
-// No one speaks here. Each scene is a run of Psynergy puzzles. The getters pick its tables by
-// MainRoutineStateWork.next, and scInit restores what the party has already solved in the scene
-// being entered.
+// No one speaks here. Each scene is a run of Psynergy puzzles. The getters pick
+// its tables by MainRoutineStateWork.next, and scInit restores what the party
+// has already solved in the scene being entered.
 //
-// The Bilibin Cave Entrance is a clearing below a cliff, entered from the World Map, with a
-// waterfall to the west. The cave has two mouths in the cliff: a low one at ground level (metatile
-// (21, 14)) and a high one on a ledge to the north-east (metatile (27, 7)). A sprout grows at the
-// foot of the cliff (ACTOR_SPROUT, metatile (8, 13)); Growth turns it into a vine Isaac can climb
+// The Bilibin Cave Entrance is a clearing below a cliff, entered from the World
+// Map, with a waterfall to the west. The cave has two mouths in the cliff: a
+// low one at ground level (metatile (21, 14)) and a high one on a ledge to the
+// north-east (metatile (27, 7)). A sprout grows at the foot of the cliff
+// (ACTOR_SPROUT, metatile (8, 13)); Growth turns it into a vine Isaac can climb
 // to the ledge, and in by the high mouth (scBilibinCaveGrowPlant).
-// FLAG_BILIBIN_CAVE_ENTRANCE_SPROUT_GROWN keeps it grown until the party leaves the Bilibin Cave
-// Entrance, into the cave or out to the World Map, since both are other areas.
+// FLAG_BILIBIN_CAVE_ENTRANCE_SPROUT_GROWN keeps it grown until the party leaves
+// the Bilibin Cave Entrance, into the cave or out to the World Map, since both
+// are other areas.
 //
-// The cliff-top path passes just above the low mouth, and its metatiles there switch the mouth's
-// way in off and on again (scBilibinCaveCloseLowerCaveMouth, scBilibinCaveOpenLowerCaveMouth).
+// The cliff-top path passes just above the low mouth, and its metatiles there
+// switch the mouth's way in off and on again (scBilibinCaveCloseLowerCaveMouth,
+// scBilibinCaveOpenLowerCaveMouth).
 //
-// Inside, in SceneIdBilibinCaveRapier, the high mouth leads to the chest of the Elven Rapier.
-// Coming back later with Reveal, the party finds a way through the wall beside that chest
-// (scBilibinCaveRevealHiddenPath), and scBilibinCaveHideRevealedPath closes it again when Reveal
-// wears off. Beyond is a small room of two torches, the west one cold and the east one lit, with a
-// little fire burning in the doorway between them (ACTOR_RAPIER_ROOM_FIRE). Douse puts it out for
-// good (FLAG_BILIBIN_CAVE_SECOND_FIRE_DOUSED), and the doorway leads to the cave's two last chests,
-// a Psy Crystal and Water of Life.
+// Inside, in SceneIdBilibinCaveRapier, the high mouth leads to the chest of the
+// Elven Rapier. Coming back later with Reveal, the party finds a way through
+// the wall beside that chest (scBilibinCaveRevealHiddenPath), and
+// scBilibinCaveHideRevealedPath closes it again when Reveal wears off. Beyond
+// is a small room of two torches, the west one cold and the east one lit, with
+// a little fire burning in the doorway between them (ACTOR_RAPIER_ROOM_FIRE).
+// Douse puts it out for good (FLAG_BILIBIN_CAVE_SECOND_FIRE_DOUSED), and the
+// doorway leads to the cave's two last chests, a Psy Crystal and Water of Life.
 //
-// SceneIdBilibinCaveIce is the cold part of the cave on the way to Imil, full of ice pillars, with
-// puddles, a fire and burning torches. Frost freezes a puddle into an ice pillar, but next to a
-// fire or a torch the ice melts straight back (scBilibinCaveMeltFrostBack).
+// SceneIdBilibinCaveIce is the cold part of the cave on the way to Imil, full
+// of ice pillars, with puddles, a fire and burning torches. Frost freezes a
+// puddle into an ice pillar, but next to a fire or a torch the ice melts
+// straight back (scBilibinCaveMeltFrostBack).
 //
-// The first puddle lies beside a little fire (metatile (17, 14)). Douse on the fire puts it out
-// (FLAG_BILIBIN_CAVE_FIRST_FIRE_DOUSED), and the puddle freezes by itself into a pillar, whose top
-// the party hops across.
+// The first puddle lies beside a little fire (metatile (17, 14)). Douse on the
+// fire puts it out (FLAG_BILIBIN_CAVE_FIRST_FIRE_DOUSED), and the puddle
+// freezes by itself into a pillar, whose top the party hops across.
 //
-// The second puddle lies beside a lit torch near the Vial's chest, which cannot be moved, and Frost
-// on it always melts back.
+// The second puddle lies beside a lit torch near the Vial's chest, which cannot
+// be moved, and Frost on it always melts back.
 //
-// The third puddle starts as an ice pillar (metatile (36, 23)), east of a pair of torches that can
-// be pushed or moved with Move (ACTOR_THIRD_TORCH and ACTOR_FOURTH_TORCH). Set beside it, on
-// metatile (35, 23), either torch melts it into a puddle, and the metatiles north and south of it
-// become hop squares, so the party can jump over the puddle and go on. Take the torch away and it
+// The third puddle starts as an ice pillar (metatile (36, 23)), east of a pair
+// of torches that can be pushed or moved with Move (ACTOR_THIRD_TORCH and
+// ACTOR_FOURTH_TORCH). Set beside it, on metatile (35, 23), either torch melts
+// it into a puddle, and the metatiles north and south of it become hop squares,
+// so the party can jump over the puddle and go on. Take the torch away and it
 // freezes again (scBilibinCaveUpdateThirdPuddleFromTorches).
 //
-// FLAG_BILIBIN_CAVE_THIRD_TORCH_BY_PILLAR and FLAG_BILIBIN_CAVE_FOURTH_TORCH_BY_PILLAR remember
-// which torch stands there, and FLAG_BILIBIN_CAVE_THIRD_PUDDLE_MELTED that the pillar has melted.
-// So coming back from SceneIdBilibinCaveRapier puts the torches and the pillar back. Leaving
-// Bilibin Cave resets them.
+// FLAG_BILIBIN_CAVE_THIRD_TORCH_BY_PILLAR and
+// FLAG_BILIBIN_CAVE_FOURTH_TORCH_BY_PILLAR remember which torch stands there,
+// and FLAG_BILIBIN_CAVE_THIRD_PUDDLE_MELTED that the pillar has melted. So
+// coming back from SceneIdBilibinCaveRapier puts the torches and the pillar
+// back. Leaving Bilibin Cave resets them.
 //
-// Nine more pieces of ice only stand there: five pillars from ACTOR_FIRST_ICE_PILLAR and four lower
-// pieces from ACTOR_FIRST_LOW_ICE.
+// Nine more pieces of ice only stand there: five pillars from
+// ACTOR_FIRST_ICE_PILLAR and four lower pieces from ACTOR_FIRST_LOW_ICE.
 //
-// Snow has blown in at the cave's mouth to the World Map, the way out to Imil, around
-// BILIBIN_CAVE_ICE_FROM_WORLD_MAP. Walking onto it Isaac starts leaving footprints
-// (scBilibinCaveStartFootprints), and walking off it stops them (scBilibinCaveStopFootprints).
+// Snow has blown in at the cave's mouth to the World Map, the way out to Imil,
+// around BILIBIN_CAVE_ICE_FROM_WORLD_MAP. Walking onto it Isaac starts leaving
+// footprints (scBilibinCaveStartFootprints), and walking off it stops them
+// (scBilibinCaveStopFootprints).
 //
 // Its chests hold a Vial, a Psy Crystal and Water of Life.
 
@@ -84,11 +93,14 @@ extern CUE            BilibinCaveEntranceCues[];
 extern CUE            BilibinCaveRapierCues[];
 extern CUE            BilibinCaveIceCues[];
 
-// In Bilibin Cave's ice room, a movable torch has melted the third puddle's ice pillar.
+// In Bilibin Cave's ice room, a movable torch has melted the third puddle's ice
+// pillar.
 #define FLAG_BILIBIN_CAVE_THIRD_PUDDLE_MELTED    FLAG_AREA_TEMP(0x02)
-// In Bilibin Cave's ice room, the third torch stands beside the third puddle's ice pillar.
+// In Bilibin Cave's ice room, the third torch stands beside the third puddle's
+// ice pillar.
 #define FLAG_BILIBIN_CAVE_THIRD_TORCH_BY_PILLAR  FLAG_AREA_TEMP(0x03)
-// In Bilibin Cave's ice room, the fourth torch stands beside the third puddle's ice pillar.
+// In Bilibin Cave's ice room, the fourth torch stands beside the third puddle's
+// ice pillar.
 #define FLAG_BILIBIN_CAVE_FOURTH_TORCH_BY_PILLAR FLAG_AREA_TEMP(0x04)
 // At the Bilibin Cave Entrance, Growth has grown the sprout into a vine.
 #define FLAG_BILIBIN_CAVE_ENTRANCE_SPROUT_GROWN  FLAG_AREA_TEMP(0x05)
@@ -105,39 +117,49 @@ enum
     ACTOR_SPROUT = ACTOR_FIRST_PLACED
 };
 
-// Actors of SceneIdBilibinCaveRapier, numbered by the rows of BilibinCaveRapierActorPlacements.
+// Actors of SceneIdBilibinCaveRapier, numbered by the rows of
+// BilibinCaveRapierActorPlacements.
 enum
 {
-    // A torch west of the fire. It is cold (TORCH_ANIMATION_UNLIT) where its twin burns.
-    ACTOR_RAPIER_ROOM_WEST_TORCH = ACTOR_FIRST_PLACED,
-    // A little fire in the doorway between the two torches, which Douse puts out.
-    ACTOR_RAPIER_ROOM_FIRE,
-    // A torch east of the fire.
-    ACTOR_RAPIER_ROOM_EAST_TORCH
+    ACTOR_RAPIER_ROOM_WEST_TORCH =
+        ACTOR_FIRST_PLACED,      // A torch west of the fire. It is cold
+                                 // (TORCH_ANIMATION_UNLIT) where its twin
+                                 // burns.
+    ACTOR_RAPIER_ROOM_FIRE,      // A little fire in the doorway between the two
+                                 // torches, which Douse puts out.
+    ACTOR_RAPIER_ROOM_EAST_TORCH // A torch east of the fire.
 };
 
-// Actors of SceneIdBilibinCaveIce, numbered by the rows of BilibinCaveIceActorPlacements.
+// Actors of SceneIdBilibinCaveIce, numbered by the rows of
+// BilibinCaveIceActorPlacements.
 enum
 {
-    // A little fire beside the first puddle, which Douse puts out.
-    ACTOR_ICE_ROOM_FIRE    = ACTOR_FIRST_PLACED,
-    // Six torches, 9 to 14. The second stands beside ACTOR_SECOND_PUDDLE.
-    ACTOR_FIRST_TORCH      = 9,
-    // The third torch, moved by Move or pushed.
-    ACTOR_THIRD_TORCH      = 11,
-    // The fourth torch, moved by Move or pushed.
-    ACTOR_FOURTH_TORCH     = 12,
-    // A puddle beside ACTOR_ICE_ROOM_FIRE. It freezes into a pillar the party hops across once the
-    // fire is out.
-    ACTOR_FIRST_PUDDLE     = 15,
-    // A puddle beside a torch that stays put, so it never stays frozen.
-    ACTOR_SECOND_PUDDLE    = 16,
-    // A puddle frozen into an ice pillar, melted while a torch stands on metatile (35, 23).
-    ACTOR_THIRD_PUDDLE     = 17,
-    // Five ice pillars, 18 to 22 (PUDDLE_ANIMATION_PILLAR). Nothing acts on them.
-    ACTOR_FIRST_ICE_PILLAR = 18,
-    // Four pieces of ice, 23 to 26, held at the second step of freezing (PUDDLE_ANIMATION_LOW_ICE).
-    // Nothing acts on them.
+    ACTOR_ICE_ROOM_FIRE    = ACTOR_FIRST_PLACED, // A little fire beside the
+                                                 // first puddle, which Douse
+                                                 // puts out.
+    ACTOR_FIRST_TORCH      = 9,                  // Six torches, 9 to 14. The
+                                                 // second stands beside
+                                                 // ACTOR_SECOND_PUDDLE.
+    ACTOR_THIRD_TORCH      = 11,                 // The third torch, moved by
+                                                 // Move or pushed.
+    ACTOR_FOURTH_TORCH     = 12,                 // The fourth torch, moved by
+                                                 // Move or pushed.
+    ACTOR_FIRST_PUDDLE     = 15,                 // A puddle beside
+                                                 // ACTOR_ICE_ROOM_FIRE. It
+                                                 // freezes into a pillar the
+                                                 // party hops across once the
+                                                 // fire is out.
+    ACTOR_SECOND_PUDDLE    = 16,                 // A puddle beside a torch that
+                                                 // stays put, so it never stays
+                                                 // frozen.
+    ACTOR_THIRD_PUDDLE     = 17,                 // A puddle frozen into an ice
+                                                 // pillar, melted while a torch
+                                                 // stands on metatile (35, 23).
+    ACTOR_FIRST_ICE_PILLAR = 18,                 // Five ice pillars, 18 to 22
+                                                 // (PUDDLE_ANIMATION_PILLAR).
+                                                 // Nothing acts on them.
+    // Four pieces of ice, 23 to 26, held at the second step of freezing
+    // (PUDDLE_ANIMATION_LOW_ICE). Nothing acts on them.
     ACTOR_FIRST_LOW_ICE    = 23
 };
 
@@ -150,37 +172,57 @@ enum
 // Metatile behaviors the three maps' cues answer besides the exits.
 typedef enum BILIBIN_CAVE_METATILE_BEHAVIOR
 {
-    // At the entrance, the cliff-top path just above the low cave mouth, metatiles (20, 13..14) and
-    // (22, 13..14).
-    METATILE_BEHAVIOR_BILIBIN_CAVE_ABOVE_LOW_MOUTH     = 10,
-    // At the entrance, the path on either side of that stretch, metatiles (19, 12..13) and
-    // (23, 12..13).
-    METATILE_BEHAVIOR_BILIBIN_CAVE_BESIDE_LOW_MOUTH    = 11,
-    // The Elven Rapier's chest in SceneIdBilibinCaveRapier, metatile (35, 28).
-    METATILE_BEHAVIOR_BILIBIN_CAVE_ELVEN_RAPIER_CHEST  = 100,
+    METATILE_BEHAVIOR_BILIBIN_CAVE_ABOVE_LOW_MOUTH = 10, // At the entrance, the
+                                                         // cliff-top path just
+                                                         // above the low cave
+                                                         // mouth, metatiles
+                                                         // (20, 13..14) and
+                                                         // (22, 13..14).
+    METATILE_BEHAVIOR_BILIBIN_CAVE_BESIDE_LOW_MOUTH = 11, // At the entrance,
+                                                          // the path on either
+                                                          // side of that
+                                                          // stretch, metatiles
+                                                          // (19, 12..13) and
+                                                          // (23, 12..13).
+    METATILE_BEHAVIOR_BILIBIN_CAVE_ELVEN_RAPIER_CHEST =
+        100,                                              // The Elven Rapier's
+                                                          // chest in
+    // SceneIdBilibinCaveRapier,
+    // metatile (35,
+    // 28).
     // The chests of SceneIdBilibinCaveIce, at (32, 16), (53, 36) and (52, 37).
     METATILE_BEHAVIOR_BILIBIN_CAVE_VIAL_CHEST          = 100,
     METATILE_BEHAVIOR_BILIBIN_CAVE_PSY_CRYSTAL_CHEST   = 101,
     METATILE_BEHAVIOR_BILIBIN_CAVE_WATER_OF_LIFE_CHEST = 102,
-    // The dotted track the two movable torches are pushed along, round (31..33, 19..23).
-    METATILE_BEHAVIOR_BILIBIN_CAVE_TORCH_TRACK         = 10,
-    // The track's east end, metatiles (34..36, 23), from which walking west pushes a torch.
-    METATILE_BEHAVIOR_BILIBIN_CAVE_TORCH_TRACK_END     = 11,
-    // The snow blown in at the mouth to the World Map, round (32..34, 32..35).
-    METATILE_BEHAVIOR_BILIBIN_CAVE_SNOW                = 20,
+    METATILE_BEHAVIOR_BILIBIN_CAVE_TORCH_TRACK     = 10, // The dotted track the
+                                                         // two movable torches
+                                                         // are pushed along,
+                                                         // round (31..33,
+                                                         // 19..23).
+    METATILE_BEHAVIOR_BILIBIN_CAVE_TORCH_TRACK_END = 11, // The track's east
+                                                         // end, metatiles
+                                                         // (34..36, 23), from
+                                                         // which walking west
+                                                         // pushes a torch.
+    METATILE_BEHAVIOR_BILIBIN_CAVE_SNOW            = 20, // The snow blown in at
+                                                         // the mouth to the
+                                                         // World Map, round
+                                                         // (32..34, 32..35).
     // The metatiles round the snow's edge.
-    METATILE_BEHAVIOR_BILIBIN_CAVE_SNOW_EDGE           = 21
+    METATILE_BEHAVIOR_BILIBIN_CAVE_SNOW_EDGE       = 21
 } BILIBIN_CAVE_METATILE_BEHAVIOR;
 
-// Spare metatiles near the top-left corner of the entrance's and the ice room's maps, whose
-// behaviors are copied where the low mouth, the vine and the puddles change, as (column, row).
-#define LOW_MOUTH_OPEN_METATILE            0, 0  // the low mouth's way into the cave
-#define LOW_MOUTH_CLOSED_METATILE          1, 0  // plain ground on the cliff-top path
-#define VINE_METATILE                      31, 0 // a vine to climb
-#define FIRST_PILLAR_METATILE              0, 0  // a hop square on the ice pillar's top
-#define THIRD_PUDDLE_NORTH_HOP_METATILE    0, 1  // hop squares beside the puddle
-#define THIRD_PUDDLE_SOUTH_HOP_METATILE    0, 2
-#define THIRD_PUDDLE_NORTH_GROUND_METATILE 1, 1  // plain ground beside the pillar
+// Spare metatiles near the top-left corner of the entrance's and the ice room's
+// maps, whose behaviors are copied where the low mouth, the vine and the
+// puddles change, as (column, row).
+#define LOW_MOUTH_OPEN_METATILE   0, 0  // the low mouth's way into the cave
+#define LOW_MOUTH_CLOSED_METATILE 1, 0  // plain ground on the cliff-top path
+#define VINE_METATILE             31, 0 // a vine to climb
+#define FIRST_PILLAR_METATILE     0, 0  // a hop square on the ice pillar's top
+#define THIRD_PUDDLE_NORTH_HOP_METATILE 0, 1 // hop squares beside the puddle
+#define THIRD_PUDDLE_SOUTH_HOP_METATILE 0, 2
+#define THIRD_PUDDLE_NORTH_GROUND_METATILE                                     \
+    1, 1                                     // plain ground beside the pillar
 #define THIRD_PUDDLE_SOUTH_GROUND_METATILE 1, 2
 
 // A script command that draws the puddle it runs on without a shadow.
@@ -257,26 +299,29 @@ const CUE *scGetCues(void)
     return BilibinCaveCuesOther;
 }
 
-// Nothing visible happens when Isaac, on the grassy path along the cliff top from the vine toward
-// the high cave mouth at the Bilibin Cave Entrance, steps onto the stretch drawn just above the low
-// mouth, metatiles (20, 13..14) and (22, 13..14). The game quietly turns off the low mouth's way
-// into the cave, metatile (21, 14), which lies between them in the map, so that walking along the
-// path over it does not take him in.
+// Nothing visible happens when Isaac, on the grassy path along the cliff top
+// from the vine toward the high cave mouth at the Bilibin Cave Entrance, steps
+// onto the stretch drawn just above the low mouth, metatiles (20, 13..14) and
+// (22, 13..14). The game quietly turns off the low mouth's way into the cave,
+// metatile (21, 14), which lies between them in the map, so that walking along
+// the path over it does not take him in.
 static void scBilibinCaveCloseLowerCaveMouth(void)
 {
     fdMapGridCopyMetatileAttributes(LOW_MOUTH_CLOSED_METATILE, 1, 1, 21, 14);
 }
 
-// Nothing visible happens when Isaac walks on along the cliff-top path past that stretch at the
-// Bilibin Cave Entrance, metatiles (19, 12..13) and (23, 12..13). The game turns the low mouth's
-// way into the cave, metatile (21, 14), back on.
+// Nothing visible happens when Isaac walks on along the cliff-top path past
+// that stretch at the Bilibin Cave Entrance, metatiles (19, 12..13) and (23,
+// 12..13). The game turns the low mouth's way into the cave, metatile (21, 14),
+// back on.
 static void scBilibinCaveOpenLowerCaveMouth(void)
 {
     fdMapGridCopyMetatileAttributes(LOW_MOUTH_OPEN_METATILE, 1, 1, 21, 14);
 }
 
-// Reveal in Bilibin Cave, near the Elven Rapier's chest, shows a way through the wall beside it,
-// metatiles (32, 24..26), to the room where a little fire burns between two torches.
+// Reveal in Bilibin Cave, near the Elven Rapier's chest, shows a way through
+// the wall beside it, metatiles (32, 24..26), to the room where a little fire
+// burns between two torches.
 static void scBilibinCaveRevealHiddenPath(void)
 {
     fdMapGridCopyMetatilesTo(111, 37, 97, 21, 1, 3);
@@ -284,12 +329,13 @@ static void scBilibinCaveRevealHiddenPath(void)
         Sint32 destMetatileX = 32;
         Sint32 destMetatileZ = 24;
 
-        fdMapGridCopyMetatileAttributes(46, 38, 3, 2, destMetatileX, destMetatileZ);
+        fdMapGridCopyMetatileAttributes(
+            46, 38, 3, 2, destMetatileX, destMetatileZ);
     }
 }
 
-// As Reveal wears off in Bilibin Cave, the way through the wall beside the Elven Rapier's chest is
-// hidden again.
+// As Reveal wears off in Bilibin Cave, the way through the wall beside the
+// Elven Rapier's chest is hidden again.
 static void scBilibinCaveHideRevealedPath(void)
 {
     fdMapGridCopyMetatilesTo(95, 21, 97, 21, 1, 3);
@@ -297,13 +343,15 @@ static void scBilibinCaveHideRevealedPath(void)
         Sint32 destMetatileX = 32;
         Sint32 destMetatileZ = 25;
 
-        fdMapGridCopyMetatileAttributes(46, 38, 3, 1, destMetatileX, destMetatileZ);
+        fdMapGridCopyMetatileAttributes(
+            46, 38, 3, 1, destMetatileX, destMetatileZ);
     }
 }
 
-// Douse on the little fire in the doorway of the room of two torches, past the way Reveal shows
-// beside the Elven Rapier's chest, puts it out for good. A rain cloud gathers over the doorway, the
-// flame goes out, and the doorway on to the cave's last two chests is open.
+// Douse on the little fire in the doorway of the room of two torches, past the
+// way Reveal shows beside the Elven Rapier's chest, puts it out for good. A
+// rain cloud gathers over the doorway, the flame goes out, and the doorway on
+// to the cave's last two chests is open.
 static void scBilibinCaveDouseRapierRoomFire(void)
 {
     fdScriptStart();
@@ -312,15 +360,17 @@ static void scBilibinCaveDouseRapierRoomFire(void)
     fdScriptEnd();
 }
 
-// Douse on the little fire in the cold part of Bilibin Cave (metatile (17, 14)) puts it out, and
-// the puddle beside it freezes by itself into a tall ice pillar, whose top the party hops across.
+// Douse on the little fire in the cold part of Bilibin Cave (metatile (17, 14))
+// puts it out, and the puddle beside it freezes by itself into a tall ice
+// pillar, whose top the party hops across.
 static void scBilibinCaveDouseIceRoomFire(void)
 {
     fdScriptStart();
     fdActorSetPos(ACTOR_ICE_ROOM_FIRE, 0, 0);
     gmFlagSet(FLAG_BILIBIN_CAVE_FIRST_FIRE_DOUSED);
     fdScriptWait(40);
-    // The pillar is drawn under the party, and its metatile becomes a hop square.
+    // The pillar is drawn under the party, and its metatile becomes a hop
+    // square.
     fdActorSetAnimationAndWait(ACTOR_FIRST_PUDDLE, PUDDLE_ANIMATION_FREEZE);
     fdActorGet(ACTOR_FIRST_PUDDLE)->motionFlags    = 0;
     fdActorGet(ACTOR_FIRST_PUDDLE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -329,8 +379,8 @@ static void scBilibinCaveDouseIceRoomFire(void)
     fdScriptEnd();
 }
 
-// Frost on a puddle in Bilibin Cave that a fire or torch beside it keeps warm forms ice on it for a
-// moment, which melts straight back into water.
+// Frost on a puddle in Bilibin Cave that a fire or torch beside it keeps warm
+// forms ice on it for a moment, which melts straight back into water.
 static inline void scBilibinCaveMeltFrostBack(Sint32 actorId)
 {
     fdScriptStart();
@@ -341,23 +391,25 @@ static inline void scBilibinCaveMeltFrostBack(Sint32 actorId)
     fdScriptEnd();
 }
 
-// Frost on the puddle beside the little fire in the cold part of Bilibin Cave (metatile (18, 14)),
-// while the fire burns, makes ice that melts straight back. Douse on the fire is what freezes it.
+// Frost on the puddle beside the little fire in the cold part of Bilibin Cave
+// (metatile (18, 14)), while the fire burns, makes ice that melts straight
+// back. Douse on the fire is what freezes it.
 static void scBilibinCaveFreezeFirstPuddle(void)
 {
     scBilibinCaveMeltFrostBack(ACTOR_FIRST_PUDDLE);
 }
 
-// Frost on the puddle beside the lit torch near the Vial's chest in the cold part of Bilibin Cave
-// makes ice that melts straight back. The torch cannot be moved, so this puddle never freezes.
+// Frost on the puddle beside the lit torch near the Vial's chest in the cold
+// part of Bilibin Cave makes ice that melts straight back. The torch cannot be
+// moved, so this puddle never freezes.
 static void scBilibinCaveFreezeSecondPuddle(void)
 {
     scBilibinCaveMeltFrostBack(ACTOR_SECOND_PUDDLE);
 }
 
-// Frost on the puddle a pushed torch has melted, at metatile (36, 23) in the cold part of Bilibin
-// Cave, makes ice that melts straight back while the torch stands beside it
-// (FLAG_BILIBIN_CAVE_THIRD_PUDDLE_MELTED).
+// Frost on the puddle a pushed torch has melted, at metatile (36, 23) in the
+// cold part of Bilibin Cave, makes ice that melts straight back while the torch
+// stands beside it (FLAG_BILIBIN_CAVE_THIRD_PUDDLE_MELTED).
 static void scBilibinCaveFreezeThirdPuddle(void)
 {
     scBilibinCaveMeltFrostBack(ACTOR_THIRD_PUDDLE);
@@ -367,10 +419,11 @@ static void scBilibinCaveFreezeThirdPuddle(void)
 #define TORCH_BY_PILLAR_COLUMN 35
 #define TORCH_BY_PILLAR_ROW    23
 
-// Move on either of the pair of torches west of the ice pillar in the cold part of Bilibin Cave
-// slides it a metatile. Set beside the pillar, on metatile (35, 23), a torch melts the pillar into
-// a puddle, and the metatiles north and south of it, (36, 22) and (36, 24), become hop squares to
-// jump it by. Taken away again, the puddle freezes back into a pillar, and the hop squares are
+// Move on either of the pair of torches west of the ice pillar in the cold part
+// of Bilibin Cave slides it a metatile. Set beside the pillar, on metatile (35,
+// 23), a torch melts the pillar into a puddle, and the metatiles north and
+// south of it, (36, 22) and (36, 24), become hop squares to jump it by. Taken
+// away again, the puddle freezes back into a pillar, and the hop squares are
 // plain ground once more. The same work follows every push.
 static void scBilibinCaveUpdateThirdPuddleFromTorches(void)
 {
@@ -407,7 +460,8 @@ static void scBilibinCaveUpdateThirdPuddleFromTorches(void)
             fdScriptWait(40);
             sySoundPlay(SE_HIDDEN_PASSAGE_OPEN);
             destMetatileX = 36;
-            fdActorSetAnimationAndWait(ACTOR_THIRD_PUDDLE, PUDDLE_ANIMATION_MELT);
+            fdActorSetAnimationAndWait(ACTOR_THIRD_PUDDLE,
+                                       PUDDLE_ANIMATION_MELT);
             fdMapGridCopyMetatileAttributes(
                 THIRD_PUDDLE_NORTH_HOP_METATILE, 1, 1, destMetatileX, 22);
             fdMapGridCopyMetatileAttributes(
@@ -424,7 +478,8 @@ static void scBilibinCaveUpdateThirdPuddleFromTorches(void)
             fdScriptWait(40);
             sySoundPlay(SE_SHIMMER);
             destMetatileX = 36;
-            fdActorSetAnimationAndWait(ACTOR_THIRD_PUDDLE, PUDDLE_ANIMATION_FREEZE);
+            fdActorSetAnimationAndWait(ACTOR_THIRD_PUDDLE,
+                                       PUDDLE_ANIMATION_FREEZE);
             fdMapGridCopyMetatileAttributes(
                 THIRD_PUDDLE_NORTH_GROUND_METATILE, 1, 1, destMetatileX, 22);
             fdMapGridCopyMetatileAttributes(
@@ -435,24 +490,26 @@ static void scBilibinCaveUpdateThirdPuddleFromTorches(void)
     }
 }
 
-// Growth on the sprout at the foot of the cliff at the Bilibin Cave Entrance (metatile (8, 13))
-// grows it into a vine up the cliff, which Isaac can climb to the ledge and the high cave mouth.
+// Growth on the sprout at the foot of the cliff at the Bilibin Cave Entrance
+// (metatile (8, 13)) grows it into a vine up the cliff, which Isaac can climb
+// to the ledge and the high cave mouth.
 static void scBilibinCaveGrowPlant(void)
 {
     fdMapGridCopyMetatileAttributes(VINE_METATILE, 1, 1, 8, 13);
     gmFlagSet(FLAG_BILIBIN_CAVE_ENTRANCE_SPROUT_GROWN);
 }
 
-// Walking onto the snow blown in at the cave mouth toward Imil, in the cold part of Bilibin Cave
-// (metatiles (32..34, 32..35)), Isaac starts leaving footprints.
+// Walking onto the snow blown in at the cave mouth toward Imil, in the cold
+// part of Bilibin Cave (metatiles (32..34, 32..35)), Isaac starts leaving
+// footprints.
 static void scBilibinCaveStartFootprints(void)
 {
     MAP_GRID_SCROLL_STATE *grid = MapGridState[0];
     grid->footprints            = 1;
 }
 
-// Walking off the snow at the cave mouth toward Imil, onto the metatiles round its edge, Isaac
-// stops leaving footprints.
+// Walking off the snow at the cave mouth toward Imil, onto the metatiles round
+// its edge, Isaac stops leaving footprints.
 static void scBilibinCaveStopFootprints(void)
 {
     MAP_GRID_SCROLL_STATE *grid = MapGridState[0];
@@ -479,7 +536,8 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Sets up the Bilibin Cave Entrance, with the vine Growth has grown and its metatile.
+// Sets up the Bilibin Cave Entrance, with the vine Growth has grown and its
+// metatile.
 static void scBilibinCaveRestoreEntrance(void)
 {
     if (gmFlagGet(FLAG_BILIBIN_CAVE_ENTRANCE_SPROUT_GROWN) != 0)
@@ -565,9 +623,10 @@ static void scBilibinCaveRestoreIceRoom(void)
     {
         fdActorSetPos(ACTOR_ICE_ROOM_FIRE, 0, 0);
         fdActorSetAnimation(ACTOR_FIRST_PUDDLE, PUDDLE_ANIMATION_PILLAR);
-        fdActorGet(ACTOR_FIRST_PUDDLE)->motionFlags    = 0;
-        fdActorGet(ACTOR_FIRST_PUDDLE)->y.fixed        = -toFIXED(4);
-        fdActorGet(ACTOR_FIRST_PUDDLE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGet(ACTOR_FIRST_PUDDLE)->motionFlags = 0;
+        fdActorGet(ACTOR_FIRST_PUDDLE)->y.fixed     = -toFIXED(4);
+        fdActorGet(ACTOR_FIRST_PUDDLE)->priorityFlags |=
+            ACTOR_PRIORITY_UNDERFOOT;
         fdActorSetSpritePriority(ACTOR_FIRST_PUDDLE, 2);
         fdMapGridCopyMetatileAttributes(FIRST_PILLAR_METATILE, 1, 1, 18, 14);
     }
@@ -582,8 +641,10 @@ static void scBilibinCaveRestoreIceRoom(void)
     {
         destMetatileX = 36;
         fdActorSetAnimation(ACTOR_THIRD_PUDDLE, PUDDLE_ANIMATION_PUDDLE);
-        fdMapGridCopyMetatileAttributes(THIRD_PUDDLE_NORTH_HOP_METATILE, 1, 1, destMetatileX, 22);
-        fdMapGridCopyMetatileAttributes(THIRD_PUDDLE_SOUTH_HOP_METATILE, 1, 1, destMetatileX, 24);
+        fdMapGridCopyMetatileAttributes(
+            THIRD_PUDDLE_NORTH_HOP_METATILE, 1, 1, destMetatileX, 22);
+        fdMapGridCopyMetatileAttributes(
+            THIRD_PUDDLE_SOUTH_HOP_METATILE, 1, 1, destMetatileX, 24);
     }
     else
     {
@@ -606,9 +667,10 @@ static void scBilibinCaveRestoreIceRoom(void)
 
 #include "shared/actor_find_at_metatile.c"
 
-// Walking into one of the pair of torches west of the ice pillar in the cold part of Bilibin Cave
-// pushes it a metatile along the dotted track, if nothing stands in the metatile beyond and the
-// ground there lets it go. Then, as after Move, it may melt or refreeze the pillar.
+// Walking into one of the pair of torches west of the ice pillar in the cold
+// part of Bilibin Cave pushes it a metatile along the dotted track, if nothing
+// stands in the metatile beyond and the ground there lets it go. Then, as after
+// Move, it may melt or refreeze the pillar.
 static void scBilibinCavePushTorch(void)
 {
     ACTOR    *leader;
@@ -619,20 +681,26 @@ static void scBilibinCavePushTorch(void)
     Sint32    nextMetatileZ;
     FIELD_POS dest;
 
-    leader  = fdActorGet(ACTOR_PARTY_LEADER);
-    heading = FACING_INDEX(leader->facing);
+    leader        = fdActorGet(ACTOR_PARTY_LEADER);
+    heading       = FACING_INDEX(leader->facing);
 
-    nextMetatileX =
-        (leader->x.part[0].integer + (FIXEDtoINT(PushedActorDirectionSteps[heading]))) >> 4;
-    nextMetatileZ = (leader->z.part[0].integer + (Sint16)PushedActorDirectionSteps[heading]) >> 4;
-    target        = scActorFindAtMetatile(nextMetatileX, nextMetatileZ);
+    nextMetatileX = (leader->x.part[0].integer
+                     + (FIXEDtoINT(PushedActorDirectionSteps[heading])))
+                 >> 4;
+    nextMetatileZ =
+        (leader->z.part[0].integer + (Sint16)PushedActorDirectionSteps[heading])
+        >> 4;
+    target = scActorFindAtMetatile(nextMetatileX, nextMetatileZ);
     if (target == NULL)
         return;
 
-    nextMetatileX =
-        (target->x.part[0].integer + (FIXEDtoINT(PushedActorDirectionSteps[heading]))) >> 4;
-    nextMetatileZ = (target->z.part[0].integer + (Sint16)PushedActorDirectionSteps[heading]) >> 4;
-    blocker       = scActorFindAtMetatile(nextMetatileX, nextMetatileZ);
+    nextMetatileX = (target->x.part[0].integer
+                     + (FIXEDtoINT(PushedActorDirectionSteps[heading])))
+                 >> 4;
+    nextMetatileZ =
+        (target->z.part[0].integer + (Sint16)PushedActorDirectionSteps[heading])
+        >> 4;
+    blocker = scActorFindAtMetatile(nextMetatileX, nextMetatileZ);
     if (blocker != NULL)
         return;
 
@@ -667,7 +735,8 @@ static void scBilibinCavePushTorch(void)
     scBilibinCaveUpdateThirdPuddleFromTorches();
 }
 
-// Does nothing: the ice room calls it for each of its torches and pieces of ice.
+// Does nothing: the ice room calls it for each of its torches and pieces of
+// ice.
 static void scBilibinCaveEmptyActorSetupHook(Sint32 actorId)
 {
 }
@@ -678,12 +747,28 @@ Sint32 BilibinCaveNoShadowScript[] = {
 };
 
 SCENE_ENTRANCE BilibinCaveEntrancesOther[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 72, 0, 488, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 72,
+     0, 488,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE BilibinCaveEntranceEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 372, 0, 272, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 372,
+     0, 272,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {BILIBIN_CAVE_ENTRANCE_FROM_WORLD_MAP,
      CONDITION_ALWAYS, 99,
      0, 447,
@@ -715,7 +800,15 @@ SCENE_ENTRANCE BilibinCaveEntranceEntrances[] = {
 };
 
 SCENE_ENTRANCE BilibinCaveRapierEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 864, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 864,
+     0, 168,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {BILIBIN_CAVE_RAPIER_FROM_BILIBIN_CAVE_ENTRANCE_WEST,
      CONDITION_ALWAYS, 312,
      0, 756,
@@ -762,7 +855,15 @@ SCENE_ENTRANCE BilibinCaveRapierEntrances[] = {
 };
 
 SCENE_ENTRANCE BilibinCaveIceEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 300, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 172,
+     0, 300,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {BILIBIN_CAVE_ICE_FROM_BILIBIN_CAVE_RAPIER_WEST,
      CONDITION_ALWAYS, 120,
      0, 472,
@@ -803,7 +904,9 @@ SCENE_ENTRANCE BilibinCaveIceEntrances[] = {
 
 Uint32 BilibinCaveExits[] = {
     SCENE_EXITS(BilibinCaveEntrance),
-    SCENE_EXIT(BILIBIN_CAVE_ENTRANCE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_BILIBIN_CAVE_ENTRANCE),
+    SCENE_EXIT(BILIBIN_CAVE_ENTRANCE_TO_WORLD_MAP,
+               WorldMap,
+               WORLD_MAP_FROM_BILIBIN_CAVE_ENTRANCE),
     SCENE_EXIT(BILIBIN_CAVE_ENTRANCE_TO_BILIBIN_CAVE_RAPIER_SOUTH,
                BilibinCaveRapier,
                BILIBIN_CAVE_RAPIER_FROM_BILIBIN_CAVE_ENTRANCE_WEST),
@@ -836,11 +939,15 @@ Uint32 BilibinCaveExits[] = {
     SCENE_EXIT(BILIBIN_CAVE_ICE_TO_BILIBIN_CAVE_RAPIER_EAST,
                BilibinCaveRapier,
                BILIBIN_CAVE_RAPIER_FROM_BILIBIN_CAVE_ICE_EAST),
-    SCENE_EXIT(BILIBIN_CAVE_ICE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_BILIBIN_CAVE_ICE),
-    SCENE_EXIT(
-        BILIBIN_CAVE_ICE_TO_CHESTS, BilibinCaveIce, BILIBIN_CAVE_ICE_CHESTS_FROM_BILIBIN_CAVE_ICE),
-    SCENE_EXIT(
-        BILIBIN_CAVE_ICE_CHESTS_TO_BILIBIN_CAVE_ICE, BilibinCaveIce, BILIBIN_CAVE_ICE_FROM_CHESTS),
+    SCENE_EXIT(BILIBIN_CAVE_ICE_TO_WORLD_MAP,
+               WorldMap,
+               WORLD_MAP_FROM_BILIBIN_CAVE_ICE),
+    SCENE_EXIT(BILIBIN_CAVE_ICE_TO_CHESTS,
+               BilibinCaveIce,
+               BILIBIN_CAVE_ICE_CHESTS_FROM_BILIBIN_CAVE_ICE),
+    SCENE_EXIT(BILIBIN_CAVE_ICE_CHESTS_TO_BILIBIN_CAVE_ICE,
+               BilibinCaveIce,
+               BILIBIN_CAVE_ICE_FROM_CHESTS),
     SCENE_EXITS_END,
 };
 

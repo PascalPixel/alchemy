@@ -1,6 +1,7 @@
-// The casting impacts, the Djinn attacks, weapons' unleashes and enemy abilities that open the same
-// way: sparks close in on the caster, a streak shoots at the target and a ring of light bursts over
-// it in a spray of sparks, and then each impact plays its own effect over the target (enum
+// The casting impacts, the Djinn attacks, weapons' unleashes and enemy
+// abilities that open the same way: sparks close in on the caster, a streak
+// shoots at the target and a ring of light bursts over it in a spray of sparks,
+// and then each impact plays its own effect over the target (enum
 // CASTING_IMPACT). Part of battle_effect.c.
 
 // Steps background colours 0 to 63 one level towards a palette resource.
@@ -10,7 +11,8 @@ void btEffectStepPaletteToResource(Sint32 resourceId)
     Uint16 *color = (Uint16 *)BG_PLTT;
     Sint32  i;
 
-    syWordsCopy(target, syResourceGetTableEntry(resourceId), SHEET_PALETTE_BYTES);
+    syWordsCopy(
+        target, syResourceGetTableEntry(resourceId), SHEET_PALETTE_BYTES);
     target[0] = 0;
     for (i = 0; i != SHEET_PALETTE_COLORS; i++, color++)
     {
@@ -38,9 +40,10 @@ void btEffectStepPaletteToResource(Sint32 resourceId)
     syWordsCopy(BG_PLTT, target, SHEET_PALETTE_BYTES);
 }
 
-// Clears the prelude image, stops its events and releases its blitters before the next effect takes
-// over.
-static inline void btCastingImpactEndPrelude(BATTLE_EFFECT_STATE *state, void *canvas)
+// Clears the prelude image, stops its events and releases its blitters before
+// the next effect takes over.
+static inline void btCastingImpactEndPrelude(BATTLE_EFFECT_STATE *state,
+                                             void                *canvas)
 {
     syWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
     syWordsClear(canvas, CANVAS_BYTES);
@@ -50,9 +53,10 @@ static inline void btCastingImpactEndPrelude(BATTLE_EFFECT_STATE *state, void *c
     EFFECT_RELEASE_BLITTERS();
 }
 
-// The casting impacts, by effect kind less EFFECT_RANGE_CASTING_IMPACT: each is named for the first
-// ability whose AbilityBattleEffects entry selects it; the four no ability selects are named
-// UNUSED_ and for the effect they hand off to.
+// The casting impacts, by effect kind less EFFECT_RANGE_CASTING_IMPACT: each is
+// named for the first ability whose AbilityBattleEffects entry selects it; the
+// four no ability selects are named UNUSED_ and for the effect they hand off
+// to.
 typedef enum CASTING_IMPACT
 {
     CASTING_IMPACT_BANE = 0,            // smoke
@@ -66,10 +70,12 @@ typedef enum CASTING_IMPACT
     CASTING_IMPACT_TERRA_STRIKE,        // a rock spire grows and sinks
     CASTING_IMPACT_POISON_CLOUD,        // smoke
     CASTING_IMPACT_DEADLY_POISON,       // smoke
-    CASTING_IMPACT_MORTAL_DANGER,       // also Death Size; the reaper swings its scythe
+    CASTING_IMPACT_MORTAL_DANGER,       // also Death Size; the reaper swings
+                                        // its scythe
     CASTING_IMPACT_BAD_OMEN,            // skulls rise from the target
     CASTING_IMPACT_LIFE_NOURISH,        // motes fly back to the caster
-    CASTING_IMPACT_AQUA_SOCK,           // a blue flame column falls onto the target
+    CASTING_IMPACT_AQUA_SOCK,           // a blue flame column falls onto the
+                                        // target
     CASTING_IMPACT_UNUSED_ICE_CHIPS,    // hands off
     CASTING_IMPACT_FROST_BITE,          // ice chips converge on the target
     CASTING_IMPACT_UNUSED_GATHERING,    // hands off
@@ -94,47 +100,54 @@ typedef enum CASTING_IMPACT
 } CASTING_IMPACT;
 
 // The impact orb's pictures, packed at half width, after the streak's.
-#define CASTING_IMPACT_ORB_PICTURES    (6 * PICTURE_BYTES(FIRE_STREAK))
-// The Djinni's picture, in RamMapGridMetatileBuffer after the impact's own: past room for the six
-// glints and six flash bursts, more than any impact loads (Squall's glints and lightning bolts are
-// the most).
-#define CASTING_IMPACT_DJINNI_WIDTH    20
-#define CASTING_IMPACT_DJINNI_HEIGHT   40
-#define CASTING_IMPACT_DJINNI_PICTURE  (GLINT_SET_BYTES + 6 * PICTURE_BYTES(FLASH_BURST))
+#define CASTING_IMPACT_ORB_PICTURES  (6 * PICTURE_BYTES(FIRE_STREAK))
+// The Djinni's picture, in RamMapGridMetatileBuffer after the impact's own:
+// past room for the six glints and six flash bursts, more than any impact loads
+// (Squall's glints and lightning bolts are the most).
+#define CASTING_IMPACT_DJINNI_WIDTH  20
+#define CASTING_IMPACT_DJINNI_HEIGHT 40
+#define CASTING_IMPACT_DJINNI_PICTURE                                          \
+    (GLINT_SET_BYTES + 6 * PICTURE_BYTES(FLASH_BURST))
 // Ticks the sparks gather.
-#define CASTING_IMPACT_GATHER_TICKS    32
+#define CASTING_IMPACT_GATHER_TICKS 32
 // Sparks in state->particles.
-#define CASTING_IMPACT_SPARKS          64
+#define CASTING_IMPACT_SPARKS       64
 // How far either side of the caster the gathering sparks' depth is clamped.
-#define CASTING_IMPACT_SPARK_DEPTH     60
-// A spark scattered over the target lives this long at the least, counted down two a tick (the draw
-// visits each spark twice); it is drawn a mote size smaller for every 16 of life lost.
-#define CASTING_IMPACT_SPARK_LIFE      32
+#define CASTING_IMPACT_SPARK_DEPTH  60
+// A spark scattered over the target lives this long at the least, counted down
+// two a tick (the draw visits each spark twice); it is drawn a mote size
+// smaller for every 16 of life lost.
+#define CASTING_IMPACT_SPARK_LIFE   32
 // The impact pictures' particles, in RamMapGridMetatileBuffer after the Djinni.
-#define CASTING_IMPACT_PARTICLES       ((PARTICLE *)(RamMapGridMetatileBuffer + 16384))
+#define CASTING_IMPACT_PARTICLES                                               \
+    ((PARTICLE *)(RamMapGridMetatileBuffer + 16384))
 #define CASTING_IMPACT_PARTICLE_COUNT  64
-// The impact particles that carry the rising pictures: flash bursts, skulls or puffs of smoke.
+// The impact particles that carry the rising pictures: flash bursts, skulls or
+// puffs of smoke.
 #define CASTING_IMPACT_RISING_PICTURES 16
-// The ticks a rising puff of smoke lives, four to each of its six pictures, and a flash burst, two
-// to each of its six.
+// The ticks a rising puff of smoke lives, four to each of its six pictures, and
+// a flash burst, two to each of its six.
 #define CASTING_IMPACT_RISING_LIFE     24
 #define CASTING_IMPACT_BURST_LIFE      12
 // Broil's ember streaks.
 #define BROIL_STREAKS                  12
 
-// Asura's sprite sheet: the masked swordsman with his sword low, then swung up, then the red
-// crescent his stroke leaves.
+// Asura's sprite sheet: the masked swordsman with his sword low, then swung up,
+// then the red crescent his stroke leaves.
 #define ASURA_SHEET_LOW_WIDTH          80
 #define ASURA_SHEET_LOW_HEIGHT         96
 #define ASURA_SHEET_SWUNG_WIDTH        80
 #define ASURA_SHEET_SWUNG_HEIGHT       104
 #define ASURA_SHEET_CRESCENT_WIDTH     128
 #define ASURA_SHEET_CRESCENT_HEIGHT    91
-// How tall the swordsman with his sword low is drawn. BUG: as tall as the swung picture, 8 rows
-// more than the low one, so the draw reads on into the swung picture's top rows: the tip of the
-// raised sword, a few pixels at the right edge, under the low swordsman's feet.
-#define ASURA_LOW_DRAW_HEIGHT                                                                      \
-    WHEN(FIX_ASURA_SWORD_LOW_DRAW_HEIGHT, ASURA_SHEET_LOW_HEIGHT, ASURA_SHEET_SWUNG_HEIGHT)
+// How tall the swordsman with his sword low is drawn. BUG: as tall as the swung
+// picture, 8 rows more than the low one, so the draw reads on into the swung
+// picture's top rows: the tip of the raised sword, a few pixels at the right
+// edge, under the low swordsman's feet.
+#define ASURA_LOW_DRAW_HEIGHT                                                  \
+    WHEN(FIX_ASURA_SWORD_LOW_DRAW_HEIGHT,                                      \
+         ASURA_SHEET_LOW_HEIGHT,                                               \
+         ASURA_SHEET_SWUNG_HEIGHT)
 
 // Where each of Asura's pictures begins in its sheet, in bytes.
 typedef enum ASURA_SHEET_PICTURE
@@ -144,7 +157,8 @@ typedef enum ASURA_SHEET_PICTURE
     ASURA_SHEET_CRESCENT = ASURA_SHEET_SWUNG + PICTURE_BYTES(ASURA_SHEET_SWUNG)
 } ASURA_SHEET_PICTURE;
 
-// RedCrescentSheetB, Asura's crescent fading in four pictures the width of the canvas.
+// RedCrescentSheetB, Asura's crescent fading in four pictures the width of the
+// canvas.
 #define ASURA_CRESCENT_FADE_A_HEIGHT 91
 #define ASURA_CRESCENT_FADE_B_HEIGHT 59
 #define ASURA_CRESCENT_FADE_C_HEIGHT 29
@@ -153,31 +167,38 @@ typedef enum ASURA_SHEET_PICTURE
 typedef enum ASURA_CRESCENT_FADE_PICTURE
 {
     ASURA_CRESCENT_FADE_A = 0,
-    ASURA_CRESCENT_FADE_B = ASURA_CRESCENT_FADE_A + CANVAS_SIZE * ASURA_CRESCENT_FADE_A_HEIGHT,
-    ASURA_CRESCENT_FADE_C = ASURA_CRESCENT_FADE_B + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT,
-    ASURA_CRESCENT_FADE_D = ASURA_CRESCENT_FADE_C + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT
+    ASURA_CRESCENT_FADE_B = ASURA_CRESCENT_FADE_A
+        + CANVAS_SIZE * ASURA_CRESCENT_FADE_A_HEIGHT,
+    ASURA_CRESCENT_FADE_C = ASURA_CRESCENT_FADE_B
+        + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT,
+    ASURA_CRESCENT_FADE_D = ASURA_CRESCENT_FADE_C
+        + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT
 } ASURA_CRESCENT_FADE_PICTURE;
 
 // Terra Strike's rock spire at its tallest.
-#define ROCK_SPIRE_WIDTH                        32
-#define ROCK_SPIRE_HEIGHT                       96
+#define ROCK_SPIRE_WIDTH          32
+#define ROCK_SPIRE_HEIGHT         96
 // The flame Forcible Arm and Truncheon Fist drop.
-#define FALLING_FLAME_WIDTH                     32
-#define FALLING_FLAME_HEIGHT                    64
-// Bad Omen's skulls rise faster by the tick, the slowest by toFIXED(1) / 32 more a tick, written as
-// a shift of 1, and each of the next three twice as fast as the one before.
-#define BAD_OMEN_SKULL_LIFT_SHIFT               11
+#define FALLING_FLAME_WIDTH       32
+#define FALLING_FLAME_HEIGHT      64
+// Bad Omen's skulls rise faster by the tick, the slowest by toFIXED(1) / 32
+// more a tick, written as a shift of 1, and each of the next three twice as
+// fast as the one before.
+#define BAD_OMEN_SKULL_LIFT_SHIFT 11
 
-// Where Mortal Danger draws `picture`, one of the reaper's seven pictures (REAPER_PICTURE_X), for
-// the casting `side`.
-#define CASTING_IMPACT_PICTURE_X(side, picture) ReaperPictureX[(side)][(picture)]
+// Where Mortal Danger draws `picture`, one of the reaper's seven pictures
+// (REAPER_PICTURE_X), for the casting `side`.
+#define CASTING_IMPACT_PICTURE_X(side, picture)                                \
+    ReaperPictureX[(side)][(picture)]
 
-// Gathers sparks around the caster, launches the Djinni and draws the impact on the first target.
+// Gathers sparks around the caster, launches the Djinni and draws the impact on
+// the first target.
 //
-// Abilities: Bane; Smog; Mist; Fever; Flint; Scorch; Squall; Sap; Terra Strike; Poison Cloud;
-// Deadly Poison; Mortal Danger, Death Size; Bad Omen; Life Nourish; Aqua Sock; Frost Bite; Life
-// Leech; Psy Leech; Broil; Meltdown; Heat Mirage, Heat Flash; Barrage; Acid Bath; Stun Voltage;
-// Blinding Smog; Murk; Cyclone Slash; Psyphon Seal; Asura; Forcible Arm; Truncheon Fist; Severe
+// Abilities: Bane; Smog; Mist; Fever; Flint; Scorch; Squall; Sap; Terra Strike;
+// Poison Cloud; Deadly Poison; Mortal Danger, Death Size; Bad Omen; Life
+// Nourish; Aqua Sock; Frost Bite; Life Leech; Psy Leech; Broil; Meltdown; Heat
+// Mirage, Heat Flash; Barrage; Acid Bath; Stun Voltage; Blinding Smog; Murk;
+// Cyclone Slash; Psyphon Seal; Asura; Forcible Arm; Truncheon Fist; Severe
 // Blow.
 void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
@@ -216,8 +237,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
     sprites     = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_SHEET);
     pictures    = RamMapGridMetatileBuffer;
     state->args = args;
-    if (mode == CASTING_IMPACT_MORTAL_DANGER || mode == CASTING_IMPACT_TERRA_STRIKE
-        || mode == CASTING_IMPACT_ASURA)
+    if (mode == CASTING_IMPACT_MORTAL_DANGER
+        || mode == CASTING_IMPACT_TERRA_STRIKE || mode == CASTING_IMPACT_ASURA)
     {
         btEffectStartTiledCanvas(0);
     }
@@ -243,7 +264,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         btResourceLoadAndDecompress(RESOURCE_SKULL_SHEET, pictures, 1, 0);
     }
-    else if (mode == CASTING_IMPACT_SQUALL || mode == CASTING_IMPACT_STUN_VOLTAGE)
+    else if (mode == CASTING_IMPACT_SQUALL
+             || mode == CASTING_IMPACT_STUN_VOLTAGE)
     {
         btResourceLoadAndDecompress(RESOURCE_TORNADO_SHEET, pictures, 1, 0);
         btResourceLoadAndDecompress(
@@ -271,73 +293,92 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     else if (mode == CASTING_IMPACT_BROIL)
     {
-        btResourceLoadAndDecompress(RESOURCE_EMBER_STREAK_SHEET, pictures, 1, 0);
+        btResourceLoadAndDecompress(
+            RESOURCE_EMBER_STREAK_SHEET, pictures, 1, 0);
     }
-    else if (mode == CASTING_IMPACT_FORCIBLE_ARM || mode == CASTING_IMPACT_TRUNCHEON_FIST)
+    else if (mode == CASTING_IMPACT_FORCIBLE_ARM
+             || mode == CASTING_IMPACT_TRUNCHEON_FIST)
     {
         btResourceLoadAndDecompress(RESOURCE_FLAME_SHEET_A, pictures, 1, 0);
     }
-    else if (mode != CASTING_IMPACT_MORTAL_DANGER && mode != CASTING_IMPACT_ASURA)
+    else if (mode != CASTING_IMPACT_MORTAL_DANGER
+             && mode != CASTING_IMPACT_ASURA)
     {
         btResourceLoadAndDecompress(RESOURCE_SMOKE_SHEET, pictures, 1, 0);
     }
     // The Djinni of the impact's element.
     switch (mode)
     {
-        case CASTING_IMPACT_BANE:
-        case CASTING_IMPACT_FLINT:
-        case CASTING_IMPACT_SAP:
-        case CASTING_IMPACT_TERRA_STRIKE:
-        case CASTING_IMPACT_POISON_CLOUD:
+        case CASTING_IMPACT_BANE         :
+        case CASTING_IMPACT_FLINT        :
+        case CASTING_IMPACT_SAP          :
+        case CASTING_IMPACT_TERRA_STRIKE :
+        case CASTING_IMPACT_POISON_CLOUD :
         case CASTING_IMPACT_DEADLY_POISON:
         case CASTING_IMPACT_MORTAL_DANGER:
-        case CASTING_IMPACT_BAD_OMEN:
-        case CASTING_IMPACT_LIFE_NOURISH:
+        case CASTING_IMPACT_BAD_OMEN     :
+        case CASTING_IMPACT_LIFE_NOURISH :
         case CASTING_IMPACT_FORCIBLE_ARM:
-            btResourceLoadAndDecompress(
-                RESOURCE_VENUS_DJINN_SMALL_SHEET, pictures + CASTING_IMPACT_DJINNI_PICTURE, 1, 1);
+            btResourceLoadAndDecompress(RESOURCE_VENUS_DJINN_SMALL_SHEET,
+                                        pictures
+                                            + CASTING_IMPACT_DJINNI_PICTURE,
+                                        1,
+                                        1);
             break;
-        case CASTING_IMPACT_MIST:
-        case CASTING_IMPACT_AQUA_SOCK:
+        case CASTING_IMPACT_MIST            :
+        case CASTING_IMPACT_AQUA_SOCK       :
         case CASTING_IMPACT_UNUSED_ICE_CHIPS:
-        case CASTING_IMPACT_FROST_BITE:
+        case CASTING_IMPACT_FROST_BITE      :
         case CASTING_IMPACT_UNUSED_GATHERING:
-        case CASTING_IMPACT_LIFE_LEECH:
+        case CASTING_IMPACT_LIFE_LEECH      :
         case CASTING_IMPACT_PSY_LEECH:
-            btResourceLoadAndDecompress(
-                RESOURCE_MERCURY_DJINN_SMALL_SHEET, pictures + CASTING_IMPACT_DJINNI_PICTURE, 1, 1);
+            btResourceLoadAndDecompress(RESOURCE_MERCURY_DJINN_SMALL_SHEET,
+                                        pictures
+                                            + CASTING_IMPACT_DJINNI_PICTURE,
+                                        1,
+                                        1);
             break;
-        case CASTING_IMPACT_FEVER:
-        case CASTING_IMPACT_SCORCH:
-        case CASTING_IMPACT_BROIL:
-        case CASTING_IMPACT_MELTDOWN:
-        case CASTING_IMPACT_HEAT_MIRAGE:
-        case CASTING_IMPACT_BARRAGE:
+        case CASTING_IMPACT_FEVER              :
+        case CASTING_IMPACT_SCORCH             :
+        case CASTING_IMPACT_BROIL              :
+        case CASTING_IMPACT_MELTDOWN           :
+        case CASTING_IMPACT_HEAT_MIRAGE        :
+        case CASTING_IMPACT_BARRAGE            :
         case CASTING_IMPACT_UNUSED_MYSTIC_FLAME:
-        case CASTING_IMPACT_ACID_BATH:
-        case CASTING_IMPACT_TRUNCHEON_FIST:
+        case CASTING_IMPACT_ACID_BATH          :
+        case CASTING_IMPACT_TRUNCHEON_FIST     :
         case CASTING_IMPACT_SEVERE_BLOW:
-            btResourceLoadAndDecompress(
-                RESOURCE_MARS_DJINN_SMALL_SHEET, pictures + CASTING_IMPACT_DJINNI_PICTURE, 1, 1);
+            btResourceLoadAndDecompress(RESOURCE_MARS_DJINN_SMALL_SHEET,
+                                        pictures
+                                            + CASTING_IMPACT_DJINNI_PICTURE,
+                                        1,
+                                        1);
             break;
-        case CASTING_IMPACT_SMOG:
-        case CASTING_IMPACT_SQUALL:
+        case CASTING_IMPACT_SMOG         :
+        case CASTING_IMPACT_SQUALL       :
         case CASTING_IMPACT_UNUSED_COMETS:
-        case CASTING_IMPACT_STUN_VOLTAGE:
+        case CASTING_IMPACT_STUN_VOLTAGE :
         case CASTING_IMPACT_BLINDING_SMOG:
-        case CASTING_IMPACT_MURK:
+        case CASTING_IMPACT_MURK         :
         case CASTING_IMPACT_CYCLONE_SLASH:
-        case CASTING_IMPACT_PSYPHON_SEAL:
+        case CASTING_IMPACT_PSYPHON_SEAL :
         case CASTING_IMPACT_ASURA:
-            btResourceLoadAndDecompress(
-                RESOURCE_JUPITER_DJINN_SMALL_SHEET, pictures + CASTING_IMPACT_DJINNI_PICTURE, 1, 1);
+            btResourceLoadAndDecompress(RESOURCE_JUPITER_DJINN_SMALL_SHEET,
+                                        pictures
+                                            + CASTING_IMPACT_DJINNI_PICTURE,
+                                        1,
+                                        1);
             break;
-        // Unused: impact mode 100, which this game never dispatches (btEffectRunByIdRange passes
-        // only the 36 impacts); The Lost Age's dispatcher reaches it, and its twin of this function
-        // loads the same Mercury sprite sheet for it.
+        // Unused: impact mode 100, which this game never dispatches
+        // (btEffectRunByIdRange passes only the 36 impacts); The Lost Age's
+        // dispatcher reaches it, and its twin of this function loads the same
+        // Mercury sprite sheet for it.
         case EFFECT_RANGE_CASTING_IMPACT:
-            btResourceLoadAndDecompress(
-                RESOURCE_MERCURY_DJINN_SMALL_SHEET, pictures + CASTING_IMPACT_DJINNI_PICTURE, 1, 1);
+            btResourceLoadAndDecompress(RESOURCE_MERCURY_DJINN_SMALL_SHEET,
+                                        pictures
+                                            + CASTING_IMPACT_DJINNI_PICTURE,
+                                        1,
+                                        1);
             break;
     }
     // Trails: Bad Omen's last longer than the others'.
@@ -372,8 +413,10 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
     // FAKEMATCH(temporary): position, a pointer standing in for djinniPos's
     // * address.
     pos = &djinniPos;
-    SET_POSITION(
-        pos, casterActor->x.fixed, casterActor->y.fixed + toFIXED(80), casterActor->z.fixed);
+    SET_POSITION(pos,
+                 casterActor->x.fixed,
+                 casterActor->y.fixed + toFIXED(80),
+                 casterActor->z.fixed);
     {
         Sint32 savedVelocityX    = casterActor->velocityX;
         Sint32 savedVelocityY    = casterActor->velocityY;
@@ -407,22 +450,29 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             syRotY(spark->velocityY);
                             btProjectionPoint(spark, &sparkScreen);
                             sparkScreen.x = sparkScreen.x / 2 + casterPos.x;
-                            // Djinni kinds circle the caster's chest; the rest circle lower, Severe
-                            // Blow lowest.
+                            // Djinni kinds circle the caster's chest; the rest
+                            // circle lower, Severe Blow lowest.
                             if (mode <= CASTING_IMPACT_SAP)
                                 sparkScreen.y = sparkScreen.y + casterPos.y - 8;
                             else if (mode == CASTING_IMPACT_SEVERE_BLOW)
-                                sparkScreen.y = sparkScreen.y + casterPos.y + 44;
+                                sparkScreen.y =
+                                    sparkScreen.y + casterPos.y + 44;
                             else
-                                sparkScreen.y = sparkScreen.y + casterPos.y + 12;
-                            // DEAD: the depth is clamped to -60..60 and moved to 0..120 but never
-                            // read; the ROM keeps the clamp and the move.
+                                sparkScreen.y =
+                                    sparkScreen.y + casterPos.y + 12;
+                            // DEAD: the depth is clamped to -60..60 and moved
+                            // to 0..120 but never read; the ROM keeps the clamp
+                            // and the move.
                             CLAMP(sparkScreen.depth,
                                   -CASTING_IMPACT_SPARK_DEPTH,
                                   CASTING_IMPACT_SPARK_DEPTH);
                             sparkScreen.depth += CASTING_IMPACT_SPARK_DEPTH;
-                            EFFECT_DRAW_MOTE(
-                                blitters[1], canvas, sprites, sparkScreen.x, sparkScreen.y, size);
+                            EFFECT_DRAW_MOTE(blitters[1],
+                                             canvas,
+                                             sprites,
+                                             sparkScreen.x,
+                                             sparkScreen.y,
+                                             size);
                         }
                         spark->x -= 4;
                     }
@@ -504,12 +554,15 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 REG_BG2X = (96 - targetPos.x) << 8;
             }
         }
-        // The four unused impacts clear the canvas and hand off to another effect without giving
-        // the caster its motion back: the ice chips to Blizzard's volley, the Mystic Flame one to
-        // Mystic Flame's orbs and the comets to PROJECTILE_VOLLEY_IMPACT_COMETS; the gathering ends
+        // The four unused impacts clear the canvas and hand off to another
+        // effect without giving the caster its motion back: the ice chips to
+        // Blizzard's volley, the Mystic Flame one to Mystic Flame's orbs and
+        // the comets to PROJECTILE_VOLLEY_IMPACT_COMETS; the gathering ends
         // here.
-        if (mode == CASTING_IMPACT_UNUSED_ICE_CHIPS || mode == CASTING_IMPACT_UNUSED_GATHERING
-            || mode == CASTING_IMPACT_UNUSED_MYSTIC_FLAME || mode == CASTING_IMPACT_UNUSED_COMETS)
+        if (mode == CASTING_IMPACT_UNUSED_ICE_CHIPS
+            || mode == CASTING_IMPACT_UNUSED_GATHERING
+            || mode == CASTING_IMPACT_UNUSED_MYSTIC_FLAME
+            || mode == CASTING_IMPACT_UNUSED_COMETS)
         {
             btCastingImpactEndPrelude(state, canvas);
             fdActorSelectAnimationStub(casterActor, POSE_CAST);
@@ -529,12 +582,14 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             return;
         }
         fdActorSetAnimationSpeedStub(casterActor, ANIM_STEP_NORMAL);
-        SET_VELOCITY(casterActor, savedVelocityX, savedVelocityY, savedVelocityZ);
+        SET_VELOCITY(
+            casterActor, savedVelocityX, savedVelocityY, savedVelocityZ);
         casterActor->acceleration = savedAcceleration;
         casterActor->gravity      = savedGravity;
     }
-    // Severe Blow, with the caster's motion back, clears the canvas and hands off to
-    // btEffectRunSparkGroups' rising sparks, with SPARK_GROUPS_SEVERE_BLOW.
+    // Severe Blow, with the caster's motion back, clears the canvas and hands
+    // off to btEffectRunSparkGroups' rising sparks, with
+    // SPARK_GROUPS_SEVERE_BLOW.
     if (mode == CASTING_IMPACT_SEVERE_BLOW)
     {
         btCastingImpactEndPrelude(state, canvas);
@@ -558,11 +613,15 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // Sparks scatter from the target.
         if (mode != CASTING_IMPACT_AQUA_SOCK)
         {
-            Sint32 height = btUnitGetEffectHeightStub(state->args->targets[0]) / 2;
+            Sint32 height =
+                btUnitGetEffectHeightStub(state->args->targets[0]) / 2;
             for (i = 0; i != CASTING_IMPACT_SPARKS / 2; i++)
             {
                 particle = &state->particles[i];
-                SET_POSITION(particle, targetActor->x.fixed, height, targetActor->z.fixed);
+                SET_POSITION(particle,
+                             targetActor->x.fixed,
+                             height,
+                             targetActor->z.fixed);
                 if (mode == CASTING_IMPACT_PSYPHON_SEAL)
                 {
                     SET_VELOCITY(particle,
@@ -580,22 +639,27 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 particle->variant = i / 2 + CASTING_IMPACT_SPARK_LIFE;
             }
         }
-        // Mortal Danger and Asura replace the caster's overlay and the impact's pictures.
+        // Mortal Danger and Asura replace the caster's overlay and the impact's
+        // pictures.
         if (mode == CASTING_IMPACT_MORTAL_DANGER)
         {
             btResourceLoadAndDecompress(RESOURCE_REAPER_SHEET, state, 1, 1);
-            btResourceLoadAndDecompress(RESOURCE_RED_CRESCENT_SHEET_A, pictures, 1, 0);
+            btResourceLoadAndDecompress(
+                RESOURCE_RED_CRESCENT_SHEET_A, pictures, 1, 0);
             REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 14);
         }
         if (mode == CASTING_IMPACT_ASURA)
         {
-            btResourceLoadAndDecompress(RESOURCE_BLUE_BEAST_SHEET, state->imageStorage, 1, 1);
-            btResourceLoadAndDecompress(RESOURCE_RED_CRESCENT_SHEET_B, pictures, 1, 0);
+            btResourceLoadAndDecompress(
+                RESOURCE_BLUE_BEAST_SHEET, state->imageStorage, 1, 1);
+            btResourceLoadAndDecompress(
+                RESOURCE_RED_CRESCENT_SHEET_B, pictures, 1, 0);
             REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 14);
         }
         // The impact's own particles fly out from the target.
         if (mode != CASTING_IMPACT_SAP && mode != CASTING_IMPACT_LIFE_NOURISH
-            && mode != CASTING_IMPACT_LIFE_LEECH && mode != CASTING_IMPACT_MORTAL_DANGER
+            && mode != CASTING_IMPACT_LIFE_LEECH
+            && mode != CASTING_IMPACT_MORTAL_DANGER
             && mode != CASTING_IMPACT_ASURA && mode != CASTING_IMPACT_PSY_LEECH)
         {
             Sint32 height = 0;
@@ -604,8 +668,12 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++)
             {
                 particle = &CASTING_IMPACT_PARTICLES[i];
-                SET_POSITION(particle, targetActor->x.fixed, height, targetActor->z.fixed);
-                if (mode == CASTING_IMPACT_SCORCH || mode == CASTING_IMPACT_BARRAGE)
+                SET_POSITION(particle,
+                             targetActor->x.fixed,
+                             height,
+                             targetActor->z.fixed);
+                if (mode == CASTING_IMPACT_SCORCH
+                    || mode == CASTING_IMPACT_BARRAGE)
                 {
                     SET_VELOCITY(particle,
                                  ((syRandom() & 255) - 127) << 11,
@@ -629,27 +697,37 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 particle->variant = 0;
             }
         }
-        // Mist, Fever, Bad Omen, Heat Mirage, Blinding Smog and Murk wave BG2 by scanline.
+        // Mist, Fever, Bad Omen, Heat Mirage, Blinding Smog and Murk wave BG2
+        // by scanline.
         if ((mode >= CASTING_IMPACT_MIST && mode <= CASTING_IMPACT_FEVER)
-            || mode == CASTING_IMPACT_BAD_OMEN || mode == CASTING_IMPACT_HEAT_MIRAGE
-            || mode == CASTING_IMPACT_MURK || mode == CASTING_IMPACT_BLINDING_SMOG)
+            || mode == CASTING_IMPACT_BAD_OMEN
+            || mode == CASTING_IMPACT_HEAT_MIRAGE || mode == CASTING_IMPACT_MURK
+            || mode == CASTING_IMPACT_BLINDING_SMOG)
         {
             sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
         }
 
-        // Unused: the last test, for impact mode 100, as in the Djinni's switch above.
+        // Unused: the last test, for impact mode 100, as in the Djinni's switch
+        // above.
         if ((mode >= CASTING_IMPACT_FLINT && mode <= CASTING_IMPACT_SQUALL)
-            || mode == CASTING_IMPACT_BARRAGE || mode == CASTING_IMPACT_CYCLONE_SLASH
-            || mode == CASTING_IMPACT_STUN_VOLTAGE || mode == CASTING_IMPACT_FORCIBLE_ARM
-            || mode == CASTING_IMPACT_TRUNCHEON_FIST || mode == EFFECT_RANGE_CASTING_IMPACT)
+            || mode == CASTING_IMPACT_BARRAGE
+            || mode == CASTING_IMPACT_CYCLONE_SLASH
+            || mode == CASTING_IMPACT_STUN_VOLTAGE
+            || mode == CASTING_IMPACT_FORCIBLE_ARM
+            || mode == CASTING_IMPACT_TRUNCHEON_FIST
+            || mode == EFFECT_RANGE_CASTING_IMPACT)
         {
             duration = 32;
         }
         else if ((mode >= CASTING_IMPACT_BANE && mode <= CASTING_IMPACT_FEVER)
-                 || mode == CASTING_IMPACT_TERRA_STRIKE || mode == CASTING_IMPACT_POISON_CLOUD
-                 || mode == CASTING_IMPACT_DEADLY_POISON || mode == CASTING_IMPACT_HEAT_MIRAGE
-                 || mode == CASTING_IMPACT_ACID_BATH || mode == CASTING_IMPACT_MURK
-                 || mode == CASTING_IMPACT_PSYPHON_SEAL || mode == CASTING_IMPACT_AQUA_SOCK)
+                 || mode == CASTING_IMPACT_TERRA_STRIKE
+                 || mode == CASTING_IMPACT_POISON_CLOUD
+                 || mode == CASTING_IMPACT_DEADLY_POISON
+                 || mode == CASTING_IMPACT_HEAT_MIRAGE
+                 || mode == CASTING_IMPACT_ACID_BATH
+                 || mode == CASTING_IMPACT_MURK
+                 || mode == CASTING_IMPACT_PSYPHON_SEAL
+                 || mode == CASTING_IMPACT_AQUA_SOCK)
         {
             duration = 48;
         }
@@ -657,12 +735,14 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             duration = 20;
         }
-        else if (mode == CASTING_IMPACT_MORTAL_DANGER || mode == CASTING_IMPACT_ASURA
+        else if (mode == CASTING_IMPACT_MORTAL_DANGER
+                 || mode == CASTING_IMPACT_ASURA
                  || mode == CASTING_IMPACT_BROIL)
         {
             duration = 40;
         }
-        else if (mode == CASTING_IMPACT_BLINDING_SMOG || mode == CASTING_IMPACT_BAD_OMEN)
+        else if (mode == CASTING_IMPACT_BLINDING_SMOG
+                 || mode == CASTING_IMPACT_BAD_OMEN)
         {
             duration = 64;
         }
@@ -684,9 +764,10 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     phase    = tick * (TRIG_TURN / 16);
                     for (; i != DISPLAY_HEIGHT; i++)
                     {
-                        Sint32 offset  = CANVAS_WAVE_BG2X(base - sySin(phase) * 4);
-                        *scanline++    = offset;
-                        phase         += TRIG_TURN / 32;
+                        Sint32 offset =
+                            CANVAS_WAVE_BG2X(base - sySin(phase) * 4);
+                        *scanline++  = offset;
+                        phase       += TRIG_TURN / 32;
                     }
                 }
             }
@@ -697,8 +778,10 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 casterPos.x  = casterPos.x / 2;
                 casterPos.y += 16;
             }
-            if (mode != CASTING_IMPACT_MORTAL_DANGER && mode != CASTING_IMPACT_TERRA_STRIKE
-                && mode != CASTING_IMPACT_ASURA && mode != CASTING_IMPACT_FORCIBLE_ARM
+            if (mode != CASTING_IMPACT_MORTAL_DANGER
+                && mode != CASTING_IMPACT_TERRA_STRIKE
+                && mode != CASTING_IMPACT_ASURA
+                && mode != CASTING_IMPACT_FORCIBLE_ARM
                 && mode != CASTING_IMPACT_TRUNCHEON_FIST)
             {
                 if (tick <= 11)
@@ -706,7 +789,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     if (state->args->side == EFFECT_SIDE_ENEMIES)
                     {
                         blitters[0](canvas,
-                                    state->sheet + tick / 2 * PICTURE_BYTES(FIRE_STREAK),
+                                    state->sheet
+                                        + tick / 2 * PICTURE_BYTES(FIRE_STREAK),
                                     casterPos.x - 32,
                                     casterPos.y - 40,
                                     FIRE_STREAK_WIDTH,
@@ -715,7 +799,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     else
                     {
                         blitters[0](canvas,
-                                    state->sheet + tick / 2 * PICTURE_BYTES(FIRE_STREAK),
+                                    state->sheet
+                                        + tick / 2 * PICTURE_BYTES(FIRE_STREAK),
                                     casterPos.x,
                                     casterPos.y - 40,
                                     FIRE_STREAK_WIDTH,
@@ -742,7 +827,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 case CASTING_IMPACT_DEADLY_POISON:
                     btEffectStepPaletteToResource(RESOURCE_MARS_DJINN_SHEET);
                     break;
-                case CASTING_IMPACT_BAD_OMEN:
+                case CASTING_IMPACT_BAD_OMEN    :
                 case CASTING_IMPACT_LIFE_NOURISH:
                 case CASTING_IMPACT_ACID_BATH:
                     btEffectStepPaletteToResource(RESOURCE_PINK_BURST_SHEET);
@@ -775,13 +860,16 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     break;
             }
             // The orb flashes over the target and sparks scatter.
-            if (mode != CASTING_IMPACT_MORTAL_DANGER && mode != CASTING_IMPACT_TERRA_STRIKE
+            if (mode != CASTING_IMPACT_MORTAL_DANGER
+                && mode != CASTING_IMPACT_TERRA_STRIKE
                 && mode != CASTING_IMPACT_ASURA)
             {
                 if (tick >= 4 && tick <= 15)
                 {
                     blitters[1](canvas,
-                                state->sheet + (tick - 4) / 2 * PICTURE_BYTES(YELLOW_ORB_PACKED)
+                                state->sheet
+                                    + (tick - 4) / 2
+                                          * PICTURE_BYTES(YELLOW_ORB_PACKED)
                                     + CASTING_IMPACT_ORB_PICTURES,
                                 targetPos.x / 2 - 8,
                                 casterPos.y - 24,
@@ -808,34 +896,46 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                              projected.x,
                                              projected.y,
                                              size);
-                            btParticleAdvanceWithGravity3D(spark, 60, -toFIXED(1) / 16);
+                            btParticleAdvanceWithGravity3D(
+                                spark, 60, -toFIXED(1) / 16);
                             spark->variant--;
                         }
                     }
                 }
             }
             // The impact's own effect.
-            if (mode == CASTING_IMPACT_SAP || mode == CASTING_IMPACT_LIFE_NOURISH
-                || mode == CASTING_IMPACT_LIFE_LEECH || mode == CASTING_IMPACT_PSY_LEECH)
+            if (mode == CASTING_IMPACT_SAP
+                || mode == CASTING_IMPACT_LIFE_NOURISH
+                || mode == CASTING_IMPACT_LIFE_LEECH
+                || mode == CASTING_IMPACT_PSY_LEECH)
             {
-                // Motes burst from the target and fly back into the caster, who glows white.
+                // Motes burst from the target and fly back into the caster, who
+                // glows white.
                 if (tick == 50)
                 {
-                    btEffectTintBattler(
-                        state->args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
+                    btEffectTintBattler(state->args->user,
+                                        SPRITE_COLOR_WHITE,
+                                        TINT_KEEP,
+                                        TINT_KEEP,
+                                        0);
                 }
                 if (tick == 79)
                 {
-                    btEffectTintBattler(
-                        state->args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
+                    btEffectTintBattler(state->args->user,
+                                        SPRITE_COLOR_NORMAL,
+                                        TINT_KEEP,
+                                        TINT_KEEP,
+                                        0);
                 }
                 if (tick == 12)
                 {
                     for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++)
                     {
                         particle = &CASTING_IMPACT_PARTICLES[i];
-                        SET_POSITION(
-                            particle, targetActor->x.fixed, toFIXED(20), targetActor->z.fixed);
+                        SET_POSITION(particle,
+                                     targetActor->x.fixed,
+                                     toFIXED(20),
+                                     targetActor->z.fixed);
                         SET_VELOCITY(particle,
                                      ((syRandom() & 255) - 128) << 10,
                                      ((syRandom() & 255) - 128) << 10,
@@ -858,18 +958,24 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             Sint32 size = (i & 1) + 6;
                             btProjectionPoint(mote, &projected);
                             projected.x >>= 1;
-                            EFFECT_DRAW_MOTE(
-                                blitters[0], canvas, sprites, projected.x, projected.y, size);
+                            EFFECT_DRAW_MOTE(blitters[0],
+                                             canvas,
+                                             sprites,
+                                             projected.x,
+                                             projected.y,
+                                             size);
                             btParticleAdvanceWithGravity3D(mote, 62, 0);
                             if (tick > i + 22)
                             {
-                                Sint32 dx        = (caster->x.fixed - mote->x) >> 8;
-                                Sint32 dy        = (caster->y.fixed + height - mote->y) >> 8;
-                                Sint32 dz        = (caster->z.fixed - mote->z) >> 8;
+                                Sint32 dx = (caster->x.fixed - mote->x) >> 8;
+                                Sint32 dy =
+                                    (caster->y.fixed + height - mote->y) >> 8;
+                                Sint32 dz = (caster->z.fixed - mote->z) >> 8;
                                 mote->velocityX += dx;
                                 mote->velocityY += dy;
                                 mote->velocityZ += dz;
-                                if ((dx >= -4095 && dx <= 4095) && (dz >= -4095 && dz <= 4095))
+                                if ((dx >= -4095 && dx <= 4095)
+                                    && (dz >= -4095 && dz <= 4095))
                                     mote->variant = -1;
                             }
                         }
@@ -880,15 +986,18 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 // Draw nothing; finish with btEffectRunImpair.
             }
-            else if (mode == CASTING_IMPACT_SQUALL || mode == CASTING_IMPACT_STUN_VOLTAGE)
+            else if (mode == CASTING_IMPACT_SQUALL
+                     || mode == CASTING_IMPACT_STUN_VOLTAGE)
             {
-                // Two bolts strike the target, the top 104 of their 120 rows drawn.
+                // Two bolts strike the target, the top 104 of their 120 rows
+                // drawn.
                 if (tick >= 6 && tick <= 19)
                 {
                     for (i = 0; i != 2; i++)
                     {
                         blitters[0](canvas,
-                                    (((tick + i * 3) / 2) & 3) * LIGHTNING_BOLT_PICTURE_BYTES
+                                    (((tick + i * 3) / 2) & 3)
+                                            * LIGHTNING_BOLT_PICTURE_BYTES
                                         + (pictures + GLINT_SET_BYTES),
                                     targetPos.x / 2 - 8,
                                     0,
@@ -911,10 +1020,11 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                - BattleEffectGlintPictureHeights[image] / 2;
                         EFFECT_RELEASE_BLITTERS();
                         drawFlags = syRandom();
-                        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
-                                            CastingImpactGlintDrawFlags[drawFlags & 3]
-                                                | EFFECT_CLIP_BOUNDS,
-                                            COMPOSITE_LIGHTEN);
+                        EFFECT_LOAD_BLITTER(
+                            HEAP_SLOT_RAM_CODE_PAIRED,
+                            CastingImpactGlintDrawFlags[drawFlags & 3]
+                                | EFFECT_CLIP_BOUNDS,
+                            COMPOSITE_LIGHTEN);
                         EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED)(
                             canvas,
                             pictures + BattleEffectGlintPictures[image],
@@ -923,7 +1033,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             BattleEffectGlintPictureWidths[image],
                             BattleEffectGlintPictureHeights[image]);
                         syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-                        btEffectBuildCanvasBlitters(state->args->side, blitters);
+                        btEffectBuildCanvasBlitters(state->args->side,
+                                                    blitters);
                     }
                 }
             }
@@ -949,8 +1060,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         fall = 0;
                     while (scroll > BLUE_FLAME_COLUMN_HEIGHT)
                         scroll -= BLUE_FLAME_COLUMN_HEIGHT;
-                    EFFECT_LOAD_BLITTER(
-                        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+                    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                        EFFECT_CLIP_BOUNDS,
+                                        COMPOSITE_LIGHTEN);
                     draw     = (DRAW_RECTANGLE *)HeapSlots;
                     draw    += HEAP_SLOT_RAM_CODE_PAIRED;
                     columnX  = originX - 8;
@@ -958,13 +1070,19 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     top      = columnY - BLUE_FLAME_COLUMN_HEIGHT;
                     width    = BLUE_FLAME_COLUMN_WIDTH;
                     EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED)(
-                        canvas, pictures, columnX, top, width, BLUE_FLAME_COLUMN_HEIGHT);
-                    EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED)(canvas,
-                                                              pictures,
-                                                              columnX,
-                                                              columnY,
-                                                              width,
-                                                              BLUE_FLAME_COLUMN_HEIGHT - scroll);
+                        canvas,
+                        pictures,
+                        columnX,
+                        top,
+                        width,
+                        BLUE_FLAME_COLUMN_HEIGHT);
+                    EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED)(
+                        canvas,
+                        pictures,
+                        columnX,
+                        columnY,
+                        width,
+                        BLUE_FLAME_COLUMN_HEIGHT - scroll);
                     EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED)(
                         canvas,
                         pictures + PICTURE_BYTES(BLUE_FLAME_COLUMN),
@@ -985,13 +1103,16 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         {
                             if ((spark = &state->particles[i])->variant == 0)
                             {
-                                SET_POSITION(
-                                    spark, targetActor->x.fixed, toFIXED(20), targetActor->z.fixed);
+                                SET_POSITION(spark,
+                                             targetActor->x.fixed,
+                                             toFIXED(20),
+                                             targetActor->z.fixed);
                                 SET_VELOCITY(spark,
                                              ((syRandom() & 255) - 127) << 12,
                                              ((syRandom() & 255) - 64) << 10,
                                              ((syRandom() & 255) - 127) << 12);
-                                spark->variant = i / 2 + CASTING_IMPACT_SPARK_LIFE;
+                                spark->variant =
+                                    i / 2 + CASTING_IMPACT_SPARK_LIFE;
                                 emitted++;
                                 if (emitted == 4)
                                     break;
@@ -1010,11 +1131,16 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     pairX  = targetPos.x / 2;
                     height = RUNE_HALF_HEIGHT;
-                    EFFECT_LOAD_BLITTER(
-                        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+                    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                        EFFECT_CLIP_BOUNDS,
+                                        COMPOSITE_LIGHTEN);
                     slotDraw = (DRAW_RECTANGLE *)HeapSlots;
-                    slotDraw[HEAP_SLOT_RAM_CODE_PAIRED](
-                        canvas, pictures, pairX - RUNE_HALF_WIDTH, 48, RUNE_HALF_WIDTH, height);
+                    slotDraw[HEAP_SLOT_RAM_CODE_PAIRED](canvas,
+                                                        pictures,
+                                                        pairX - RUNE_HALF_WIDTH,
+                                                        48,
+                                                        RUNE_HALF_WIDTH,
+                                                        height);
                     syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
@@ -1044,24 +1170,26 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 16,
                                 TORNADO_STRIP_WIDTH,
                                 TORNADO_STRIP_HEIGHT);
-                    blitters[0](
-                        canvas,
-                        image * PICTURE_BYTES(TORNADO_STRIP)
-                            + (pictures + GLINT_SET_BYTES + 6 * PICTURE_BYTES(TORNADO_STRIP)),
-                        stripX,
-                        48,
-                        TORNADO_STRIP_WIDTH,
-                        TORNADO_STRIP_HEIGHT);
+                    blitters[0](canvas,
+                                image * PICTURE_BYTES(TORNADO_STRIP)
+                                    + (pictures + GLINT_SET_BYTES
+                                       + 6 * PICTURE_BYTES(TORNADO_STRIP)),
+                                stripX,
+                                48,
+                                TORNADO_STRIP_WIDTH,
+                                TORNADO_STRIP_HEIGHT);
                     blitters[0](canvas,
                                 pictureOffset
-                                    + (pictures + GLINT_SET_BYTES + PICTURE_BYTES(TORNADO_STRIP)),
+                                    + (pictures + GLINT_SET_BYTES
+                                       + PICTURE_BYTES(TORNADO_STRIP)),
                                 stripX,
                                 80,
                                 TORNADO_STRIP_WIDTH,
                                 TORNADO_STRIP_HEIGHT);
                 }
             }
-            else if (mode == CASTING_IMPACT_SCORCH || mode == CASTING_IMPACT_BARRAGE)
+            else if (mode == CASTING_IMPACT_SCORCH
+                     || mode == CASTING_IMPACT_BARRAGE)
             {
                 PARTICLE *burst;
                 for (i = 0; i != CASTING_IMPACT_RISING_PICTURES; i++)
@@ -1076,13 +1204,15 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             Sint32 image = age / 2;
                             btProjectionPoint(burst, &projected);
                             projected.x /= 2;
-                            blitters[0](canvas,
-                                        pictures + image * PICTURE_BYTES(FLASH_BURST),
-                                        projected.x - FLASH_BURST_WIDTH / 2,
-                                        projected.y - FLASH_BURST_HEIGHT / 2,
-                                        FLASH_BURST_WIDTH,
-                                        FLASH_BURST_HEIGHT);
-                            btParticleAdvanceWithGravity3D(burst, 60, toFIXED(1) / 16);
+                            blitters[0](
+                                canvas,
+                                pictures + image * PICTURE_BYTES(FLASH_BURST),
+                                projected.x - FLASH_BURST_WIDTH / 2,
+                                projected.y - FLASH_BURST_HEIGHT / 2,
+                                FLASH_BURST_WIDTH,
+                                FLASH_BURST_HEIGHT);
+                            btParticleAdvanceWithGravity3D(
+                                burst, 60, toFIXED(1) / 16);
                             burst->variant++;
                         }
                     }
@@ -1096,12 +1226,12 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 Sint32 imageY;
                 Sint32 sway;
-                // Condemn's reaper and crescent. DEAD: a sine whose result is dropped; the ROM
-                // keeps the call.
+                // Condemn's reaper and crescent. DEAD: a sine whose result is
+                // dropped; the ROM keeps the call.
                 sySin(tick * (TRIG_TURN / 128));
                 sway   = FIXEDtoINT(syCos(tick * (TRIG_TURN / 128)) << 2);
-                // targetPos.y is in whole pixels, so the shift leaves 0 for any target on the
-                // screen: the sprites stand at a fixed height.
+                // targetPos.y is in whole pixels, so the shift leaves 0 for any
+                // target on the screen: the sprites stand at a fixed height.
                 imageY = FIXEDtoINT(targetPos.y) + sway + 16;
                 if (tick <= 3)
                 {
@@ -1116,73 +1246,83 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     if (tick <= 7)
                     {
-                        blitters[0](canvas,
-                                    state->sheet,
-                                    CASTING_IMPACT_PICTURE_X(state->args->side, 0),
-                                    imageY + ReaperPictureY[0],
-                                    REAPER_SHEET_RAISED_WIDTH,
-                                    REAPER_SHEET_RAISED_HEIGHT);
+                        blitters[0](
+                            canvas,
+                            state->sheet,
+                            CASTING_IMPACT_PICTURE_X(state->args->side, 0),
+                            imageY + ReaperPictureY[0],
+                            REAPER_SHEET_RAISED_WIDTH,
+                            REAPER_SHEET_RAISED_HEIGHT);
                     }
-                    EFFECT_DRAW_PICTURE(blitters[0],
-                                        canvas,
-                                        state->sheet,
-                                        REAPER_SHEET_SWUNG,
-                                        CASTING_IMPACT_PICTURE_X(state->args->side, 1),
-                                        imageY + ReaperPictureY[1]);
+                    EFFECT_DRAW_PICTURE(
+                        blitters[0],
+                        canvas,
+                        state->sheet,
+                        REAPER_SHEET_SWUNG,
+                        CASTING_IMPACT_PICTURE_X(state->args->side, 1),
+                        imageY + ReaperPictureY[1]);
                     if (tick == 4 || tick == 5)
                     {
-                        syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+                        syWordsFill(canvas,
+                                    CANVAS_BYTES,
+                                    CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                     }
                     if (tick == 6 || tick == 7)
                     {
-                        EFFECT_DRAW_PICTURE(blitters[0],
-                                            canvas,
-                                            state->sheet,
-                                            REAPER_SHEET_CRESCENT,
-                                            CASTING_IMPACT_PICTURE_X(state->args->side, 2),
-                                            imageY + ReaperPictureY[2]);
+                        EFFECT_DRAW_PICTURE(
+                            blitters[0],
+                            canvas,
+                            state->sheet,
+                            REAPER_SHEET_CRESCENT,
+                            CASTING_IMPACT_PICTURE_X(state->args->side, 2),
+                            imageY + ReaperPictureY[2]);
                     }
                     if (tick == 8 || tick == 9)
                     {
-                        EFFECT_DRAW_PICTURE(blitters[0],
-                                            canvas,
-                                            pictures,
-                                            RED_CRESCENT_FADE_A,
-                                            CASTING_IMPACT_PICTURE_X(state->args->side, 3),
-                                            imageY + ReaperPictureY[3]);
+                        EFFECT_DRAW_PICTURE(
+                            blitters[0],
+                            canvas,
+                            pictures,
+                            RED_CRESCENT_FADE_A,
+                            CASTING_IMPACT_PICTURE_X(state->args->side, 3),
+                            imageY + ReaperPictureY[3]);
                     }
                     if (tick == 10 || tick == 11)
                     {
-                        EFFECT_DRAW_PICTURE(blitters[0],
-                                            canvas,
-                                            pictures,
-                                            RED_CRESCENT_FADE_B,
-                                            CASTING_IMPACT_PICTURE_X(state->args->side, 4),
-                                            imageY + ReaperPictureY[4]);
+                        EFFECT_DRAW_PICTURE(
+                            blitters[0],
+                            canvas,
+                            pictures,
+                            RED_CRESCENT_FADE_B,
+                            CASTING_IMPACT_PICTURE_X(state->args->side, 4),
+                            imageY + ReaperPictureY[4]);
                     }
                     if (tick == 12 || tick == 13)
                     {
-                        EFFECT_DRAW_PICTURE(blitters[0],
-                                            canvas,
-                                            pictures,
-                                            RED_CRESCENT_FADE_C,
-                                            CASTING_IMPACT_PICTURE_X(state->args->side, 5),
-                                            imageY + ReaperPictureY[5]);
+                        EFFECT_DRAW_PICTURE(
+                            blitters[0],
+                            canvas,
+                            pictures,
+                            RED_CRESCENT_FADE_C,
+                            CASTING_IMPACT_PICTURE_X(state->args->side, 5),
+                            imageY + ReaperPictureY[5]);
                     }
                     if (tick == 14 || tick == 15)
                     {
-                        EFFECT_DRAW_PICTURE(blitters[0],
-                                            canvas,
-                                            pictures,
-                                            RED_CRESCENT_FADE_D,
-                                            CASTING_IMPACT_PICTURE_X(state->args->side, 6),
-                                            imageY + ReaperPictureY[6]);
+                        EFFECT_DRAW_PICTURE(
+                            blitters[0],
+                            canvas,
+                            pictures,
+                            RED_CRESCENT_FADE_D,
+                            CASTING_IMPACT_PICTURE_X(state->args->side, 6),
+                            imageY + ReaperPictureY[6]);
                     }
                 }
             }
             else if (mode == CASTING_IMPACT_ASURA)
             {
-                // The swordsman slides in and swings, and his red crescent fades.
+                // The swordsman slides in and swings, and his red crescent
+                // fades.
                 scrollPos += scrollSpeed;
                 if (tick > 6)
                 {
@@ -1194,12 +1334,15 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     fade = tick - 16;
                     if (fade >= 0 && fade <= 15)
                     {
-                        REG_BLDALPHA = EFFECT_BLEND_CANVAS(BLEND_WEIGHT_MAX - fade);
+                        REG_BLDALPHA =
+                            EFFECT_BLEND_CANVAS(BLEND_WEIGHT_MAX - fade);
                     }
                 }
                 if (tick == 4 || tick == 5)
                 {
-                    syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+                    syWordsFill(canvas,
+                                CANVAS_BYTES,
+                                CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                 }
                 if (tick <= 3)
                 {
@@ -1319,7 +1462,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     {
                         Sint32 image = (tick - i - 6) / 2;
                         Sint32 imageX =
-                            targetPos.x / 2 - BattleEffectPuffArcPictureWidths[image] / 2;
+                            targetPos.x / 2
+                            - BattleEffectPuffArcPictureWidths[image] / 2;
                         Sint32 mirrored;
                         if (i & 1)
                             imageX += (1 + i) / 2 * 3;
@@ -1332,12 +1476,13 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             if (((i - 1) & 3) > 1)
                                 mirrored = 1;
                         }
-                        blitters[mirrored](canvas,
-                                           pictures + BattleEffectPuffArcPictures[image],
-                                           imageX,
-                                           BattleEffectPuffArcPictureBiasY[image] + 48,
-                                           BattleEffectPuffArcPictureWidths[image],
-                                           BattleEffectPuffArcPictureHeights[image]);
+                        blitters[mirrored](
+                            canvas,
+                            pictures + BattleEffectPuffArcPictures[image],
+                            imageX,
+                            BattleEffectPuffArcPictureBiasY[image] + 48,
+                            BattleEffectPuffArcPictureWidths[image],
+                            BattleEffectPuffArcPictureHeights[image]);
                     }
                 }
             }
@@ -1355,12 +1500,14 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                      syRandom() & TRIG_ANGLE_MASK,
                                      syRandom() & TRIG_ANGLE_MASK);
                     }
-                    // Chip 63's y, not its radius, is set to 159, so it flies up to 159 pixels off
-                    // its line and the target gives the last flinch with no chip on it, as the last
-                    // chip crosses the sky above. XXX (no evidence): whether its radius was meant,
-                    // as 159 is the largest the others draw (32 + 127); only the author's intent
-                    // would say.
-                    CASTING_IMPACT_PARTICLES[CASTING_IMPACT_PARTICLE_COUNT - 1].y = 159;
+                    // Chip 63's y, not its radius, is set to 159, so it flies
+                    // up to 159 pixels off its line and the target gives the
+                    // last flinch with no chip on it, as the last chip crosses
+                    // the sky above. XXX (no evidence): whether its radius was
+                    // meant, as 159 is the largest the others draw (32 + 127);
+                    // only the author's intent would say.
+                    CASTING_IMPACT_PARTICLES[CASTING_IMPACT_PARTICLE_COUNT - 1]
+                        .y = 159;
                 }
                 {
                     PARTICLE *chip;
@@ -1376,19 +1523,24 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             btProjectionPoint(chip, &projected);
                             projected.x  = projected.x / 2 + targetPos.x / 2;
                             projected.y += targetPos.y + 32;
-                            blitters[1](canvas,
-                                        pictures + CastingImpactIceChipPictures[image],
-                                        projected.x - 4,
-                                        projected.y - 4,
-                                        8,
-                                        8);
+                            blitters[1](
+                                canvas,
+                                pictures + CastingImpactIceChipPictures[image],
+                                projected.x - 4,
+                                projected.y - 4,
+                                8,
+                                8);
                             chip->x -= 6;
                             if (chip->x < 0
-                                && ((i & 7) == 0 || i == CASTING_IMPACT_PARTICLE_COUNT - 1))
+                                && ((i & 7) == 0
+                                    || i == CASTING_IMPACT_PARTICLE_COUNT - 1))
                             {
                                 sySoundPlayStub(SE_IMPACT);
-                                btEffectTintBattler(
-                                    state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
+                                btEffectTintBattler(state->args->targets[0],
+                                                    SPRITE_COLOR_WHITE,
+                                                    POSE_DAMAGE,
+                                                    0,
+                                                    4);
                             }
                         }
                     }
@@ -1412,10 +1564,16 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     {
                         height = ROCK_SPIRE_HEIGHT;
                     }
-                    blitters[0](canvas, pictures, 48, 104 - height, ROCK_SPIRE_WIDTH, height);
+                    blitters[0](canvas,
+                                pictures,
+                                48,
+                                104 - height,
+                                ROCK_SPIRE_WIDTH,
+                                height);
                 }
             }
-            else if (mode == CASTING_IMPACT_FORCIBLE_ARM || mode == CASTING_IMPACT_TRUNCHEON_FIST)
+            else if (mode == CASTING_IMPACT_FORCIBLE_ARM
+                     || mode == CASTING_IMPACT_TRUNCHEON_FIST)
             {
                 // A flame falls diagonally onto the target over six ticks.
                 Sint32 imageX;
@@ -1463,16 +1621,18 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                         SKULL_WIDTH,
                                         SKULL_HEIGHT);
                         btParticleAdvanceWithGravity3D(
-                            skull, 60, 1 << ((i & 3) + BAD_OMEN_SKULL_LIFT_SHIFT));
+                            skull,
+                            60,
+                            1 << ((i & 3) + BAD_OMEN_SKULL_LIFT_SHIFT));
                         skull->variant++;
                     }
                 }
             }
             else if (mode != EFFECT_RANGE_CASTING_IMPACT)
             {
-                // The smoke impacts: a puff rises each tick. Unused: the test that leaves out
-                // impact mode 100, a mode this game never dispatches; The Lost Age's twin makes it
-                // too.
+                // The smoke impacts: a puff rises each tick. Unused: the test
+                // that leaves out impact mode 100, a mode this game never
+                // dispatches; The Lost Age's twin makes it too.
                 PARTICLE *puff;
                 for (i = 0; i != CASTING_IMPACT_RISING_PICTURES; i++)
                 {
@@ -1485,16 +1645,19 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             Sint32 image = age / 4;
                             btProjectionPoint(puff, &projected);
                             projected.x /= 2;
-                            blitters[i & 1](canvas,
-                                            pictures + image * PICTURE_BYTES(SMOKE_PUFF),
-                                            projected.x - SMOKE_PUFF_WIDTH / 2,
-                                            projected.y - SMOKE_PUFF_HEIGHT / 2,
-                                            SMOKE_PUFF_WIDTH,
-                                            SMOKE_PUFF_HEIGHT);
+                            blitters[i & 1](
+                                canvas,
+                                pictures + image * PICTURE_BYTES(SMOKE_PUFF),
+                                projected.x - SMOKE_PUFF_WIDTH / 2,
+                                projected.y - SMOKE_PUFF_HEIGHT / 2,
+                                SMOKE_PUFF_WIDTH,
+                                SMOKE_PUFF_HEIGHT);
                             if (mode == CASTING_IMPACT_ACID_BATH)
-                                btParticleAdvanceWithGravity3D(puff, 60, toFIXED(1) / 64);
+                                btParticleAdvanceWithGravity3D(
+                                    puff, 60, toFIXED(1) / 64);
                             else
-                                btParticleAdvanceWithGravity3D(puff, 60, toFIXED(1) / 16);
+                                btParticleAdvanceWithGravity3D(
+                                    puff, 60, toFIXED(1) / 16);
                             puff->variant++;
                         }
                     }
@@ -1519,8 +1682,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     pos->z += velocity.z;
                 }
             }
-            // The sounds. The damage shows with no hit sound of its own: the crash a tick later is
-            // the effect's.
+            // The sounds. The damage shows with no hit sound of its own: the
+            // crash a tick later is the effect's.
             if (tick == 3)
             {
                 EFFECT_SHOW_DAMAGE(-1);
@@ -1531,42 +1694,60 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             if (tick == 6)
             {
-                // Unused: the last test, for impact mode 100, as in the duration's.
-                if (mode == CASTING_IMPACT_FLINT || mode == CASTING_IMPACT_SCORCH
-                    || mode == CASTING_IMPACT_SAP || mode == CASTING_IMPACT_LIFE_NOURISH
-                    || mode == CASTING_IMPACT_LIFE_LEECH || mode == CASTING_IMPACT_PSY_LEECH
-                    || mode == CASTING_IMPACT_BARRAGE || mode == CASTING_IMPACT_TRUNCHEON_FIST
+                // Unused: the last test, for impact mode 100, as in the
+                // duration's.
+                if (mode == CASTING_IMPACT_FLINT
+                    || mode == CASTING_IMPACT_SCORCH
+                    || mode == CASTING_IMPACT_SAP
+                    || mode == CASTING_IMPACT_LIFE_NOURISH
+                    || mode == CASTING_IMPACT_LIFE_LEECH
+                    || mode == CASTING_IMPACT_PSY_LEECH
+                    || mode == CASTING_IMPACT_BARRAGE
+                    || mode == CASTING_IMPACT_TRUNCHEON_FIST
                     || mode == EFFECT_RANGE_CASTING_IMPACT)
                 {
-                    btMotionApplyKnockbackStub(state->args->targets[0], KNOCKBACK_HURL);
+                    btMotionApplyKnockbackStub(state->args->targets[0],
+                                               KNOCKBACK_HURL);
                     state->shakeFrame = 8;
                 }
-                else if (mode == CASTING_IMPACT_BROIL || mode == CASTING_IMPACT_AQUA_SOCK
+                else if (mode == CASTING_IMPACT_BROIL
+                         || mode == CASTING_IMPACT_AQUA_SOCK
                          || mode == CASTING_IMPACT_FORCIBLE_ARM)
                 {
-                    btMotionApplyKnockbackStub(state->args->targets[0], KNOCKBACK_HOP);
+                    btMotionApplyKnockbackStub(state->args->targets[0],
+                                               KNOCKBACK_HOP);
                     state->shakeFrame = 2;
                 }
                 else if (mode == CASTING_IMPACT_CYCLONE_SLASH
                          || mode == CASTING_IMPACT_TERRA_STRIKE)
                 {
-                    btMotionApplyKnockbackStub(state->args->targets[0], KNOCKBACK_LAUNCH);
+                    btMotionApplyKnockbackStub(state->args->targets[0],
+                                               KNOCKBACK_LAUNCH);
                     state->shakeFrame = 8;
                 }
             }
             if (tick == 6)
             {
-                btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
+                btEffectTintBattler(state->args->targets[0],
+                                    SPRITE_COLOR_WHITE,
+                                    POSE_DAMAGE,
+                                    0,
+                                    4);
             }
             if (tick == 14)
             {
-                btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
+                btEffectTintBattler(state->args->targets[0],
+                                    SPRITE_COLOR_WHITE,
+                                    POSE_DAMAGE,
+                                    0,
+                                    4);
             }
             btCameraShake(8, 8);
             EFFECT_END_TICK(state);
         }
     }
-    // Phase 4: Meltdown hands the cleared canvas to the stat reduction (Impair).
+    // Phase 4: Meltdown hands the cleared canvas to the stat reduction
+    // (Impair).
     if (mode == CASTING_IMPACT_MELTDOWN)
     {
         btCastingImpactEndPrelude(state, canvas);
@@ -1575,8 +1756,10 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
     else
     {
         if (mode == CASTING_IMPACT_MIST || mode == CASTING_IMPACT_FEVER
-            || mode == CASTING_IMPACT_BAD_OMEN || mode == CASTING_IMPACT_HEAT_MIRAGE
-            || mode == CASTING_IMPACT_BLINDING_SMOG || mode == CASTING_IMPACT_MURK)
+            || mode == CASTING_IMPACT_BAD_OMEN
+            || mode == CASTING_IMPACT_HEAT_MIRAGE
+            || mode == CASTING_IMPACT_BLINDING_SMOG
+            || mode == CASTING_IMPACT_MURK)
         {
             syCloseEvent(btEffectArmBg2AffineHBlankDMA);
         }

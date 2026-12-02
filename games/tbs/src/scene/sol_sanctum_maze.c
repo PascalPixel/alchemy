@@ -1,18 +1,24 @@
-// Sol Sanctum (SceneIdSolSanctumMaze), the room that holds the second Small Jewel.
+// Sol Sanctum (SceneIdSolSanctumMaze), the room that holds the second Small
+// Jewel.
 //
-// It is reached from two rooms of SceneIdSolSanctumReliefs (sol_sanctum_entrance.c) and leads back
-// to them. SOL_SANCTUM_MAZE_TO_SOL_SANCTUM_RELIEFS_SOUTH goes to the room of steps off the statue
-// hall, and SOL_SANCTUM_MAZE_TO_SOL_SANCTUM_RELIEFS_NORTH to the second relief room.
+// It is reached from two rooms of SceneIdSolSanctumReliefs
+// (sol_sanctum_entrance.c) and leads back to them.
+// SOL_SANCTUM_MAZE_TO_SOL_SANCTUM_RELIEFS_SOUTH goes to the room of steps off
+// the statue hall, and SOL_SANCTUM_MAZE_TO_SOL_SANCTUM_RELIEFS_NORTH to the
+// second relief room.
 //
 // It places nobody. Its one script besides the exits is the chest
-// (FLAG_SOL_SANCTUM_SECOND_SMALL_JEWEL_FOUND), whose jewel opens the second minotaur relief.
+// (FLAG_SOL_SANCTUM_SECOND_SMALL_JEWEL_FOUND), whose jewel opens the second
+// minotaur relief.
 //
-// Its setup, scInit (shared/sol_sanctum_rumble.c), is the one SceneIdSolSanctumCorridor shares.
-// Once Mt. Aleph has erupted, the room rumbles and shakes.
+// Its setup, scInit (shared/sol_sanctum_rumble.c), is the one
+// SceneIdSolSanctumCorridor shares. Once Mt. Aleph has erupted, the room
+// rumbles and shakes.
 //
-// The south exit leaves down stairs (EXIT_STYLE_STAIRS_DOWN). Walking north into its arch, the
-// leader steps in and sinks out of sight as if down steps behind it, to SE_STAIRS_DOWN. He comes
-// out walking down from a doorway in the room of steps.
+// The south exit leaves down stairs (EXIT_STYLE_STAIRS_DOWN). Walking north
+// into its arch, the leader steps in and sinks out of sight as if down steps
+// behind it, to SE_STAIRS_DOWN. He comes out walking down from a doorway in the
+// room of steps.
 
 #include "item_ids.h"
 #include "battle/battle.h"
@@ -54,7 +60,15 @@ const CUE *scGetCues(void)
 #include "shared/sol_sanctum_rumble.c"
 
 SCENE_ENTRANCE SolSanctumMazeEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 120,
+     0, 100,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {SOL_SANCTUM_MAZE_FROM_SOL_SANCTUM_RELIEFS_SOUTH,
      CONDITION_ALWAYS, 424,
      0, 615,

@@ -1,14 +1,15 @@
 #ifndef ALCHEMY_CURSOR_H
 #define ALCHEMY_CURSOR_H
 
-// The cursor that approaches its target, shared by shops, the name entry screen and the settings
-// menu.
+// The cursor that approaches its target, shared by shops, the name entry screen
+// and the settings menu.
 
 #include "static_assert.h"
 #include "types.h"
 #include "window/window_sprite.h"
 
-// Cursor that approaches its target, shared by shops, name entry screen and settings menu.
+// Cursor that approaches its target, shared by shops, name entry screen and
+// settings menu.
 typedef struct MENU_CURSOR
 {
     WINDOW_SPR *anchor;  // the cursor's sprite, moved with its OAM
@@ -24,8 +25,8 @@ STATIC_ASSERT(sizeof(MENU_CURSOR) == 16);
 STATIC_ASSERT(offsetof(MENU_CURSOR, targetX) == 8);
 STATIC_ASSERT(offsetof(MENU_CURSOR, elapsed) == 12);
 
-// A menu cursor: its window sprite, or the cursor that approaches its target. Screens that set only
-// the image pointer write it through the union.
+// A menu cursor: its window sprite, or the cursor that approaches its target.
+// Screens that set only the image pointer write it through the union.
 typedef union MENU_CURSOR_REF
 {
     WINDOW_SPR *sprite; // the image alone; cursor.anchor

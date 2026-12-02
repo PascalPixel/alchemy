@@ -1,7 +1,8 @@
-// The grammatical gender of each item's name in the German and Italian releases, which picks the
-// possessive ("your") a message writes before the item (LocalizedWordItemPossessives): "dein" or
-// "deine" in German, "Il tuo" or "la tua" in Italian. The names in the comments are the English
-// release's; "?" is the name the text gives an id that holds no item, and "???" item 0's.
+// The grammatical gender of each item's name in the German and Italian
+// releases, which picks the possessive ("your") a message writes before the
+// item (LocalizedWordItemPossessives): "dein" or "deine" in German, "Il tuo" or
+// "la tua" in Italian. The names in the comments are the English release's; "?"
+// is the name the text gives an id that holds no item, and "???" item 0's.
 
 #include "item_ids.h"
 #include "window/articles.h"

@@ -1,9 +1,9 @@
 // Dragon Cloud. Part of battle_effect.c.
 
-#define DRAGON_CLOUD_TICKS               150
-#define DRAGON_CLOUD_STRIKE_TICK         83 // the flame strikes the first target
-#define DRAGON_CLOUD_TRAIL_WIDTH         24 // The trail picture's size, in pixels
-#define DRAGON_CLOUD_TRAIL_HEIGHT        39
+#define DRAGON_CLOUD_TICKS        150
+#define DRAGON_CLOUD_STRIKE_TICK  83 // the flame strikes the first target
+#define DRAGON_CLOUD_TRAIL_WIDTH  24 // The trail picture's size, in pixels
+#define DRAGON_CLOUD_TRAIL_HEIGHT 39
 
 // Bytes in each trail copy.
 #define DRAGON_CLOUD_TRAIL_PICTURE_BYTES PICTURE_BYTES(DRAGON_CLOUD_TRAIL)
@@ -23,34 +23,35 @@
 #define DRAGON_CLOUD_EMBERS              40
 // Flashes, from DRAGON_CLOUD_FIRST_FLASH.
 #define DRAGON_CLOUD_FLASHES             16
-// The trail's copies of the flame's path, the older ones from DRAGON_CLOUD_TRAIL_BRIGHT on drawn
-// darker, four levels a copy.
+// The trail's copies of the flame's path, the older ones from
+// DRAGON_CLOUD_TRAIL_BRIGHT on drawn darker, four levels a copy.
 #define DRAGON_CLOUD_TRAIL_LENGTH        20
 #define DRAGON_CLOUD_TRAIL_BRIGHT        10
 // The puffs' arc: this many pixels across and down from its centre.
 #define DRAGON_CLOUD_PUFF_RADIUS_X       24
 #define DRAGON_CLOUD_PUFF_RADIUS_Y       16
-// The particles from DRAGON_CLOUD_FIRST_EMBER drawn as embers: the embers and the first eight
-// flashes; the rest play the flash pictures. The Lost Age keeps the same count for Dragon Cloud
-// (DragonCloudSparkCounts).
+// The particles from DRAGON_CLOUD_FIRST_EMBER drawn as embers: the embers and
+// the first eight flashes; the rest play the flash pictures. The Lost Age keeps
+// the same count for Dragon Cloud (DragonCloudSparkCounts).
 #define DRAGON_CLOUD_DRAWN_EMBERS        48
-// An ember is drawn at size DRAGON_CLOUD_EMBER_SIZE_MAX at MOTE_DEPTH_NEAR or nearer, one size
-// smaller every MOTE_DEPTH_STEP farther.
+// An ember is drawn at size DRAGON_CLOUD_EMBER_SIZE_MAX at MOTE_DEPTH_NEAR or
+// nearer, one size smaller every MOTE_DEPTH_STEP farther.
 #define DRAGON_CLOUD_EMBER_SIZE_MAX      9
 // The flash and puff animations: six pictures, two ticks each.
 #define DRAGON_CLOUD_ANIMATION_PICTURES  6
 
 // Draws one puff picture sized by the puff tables.
-#define DRAGON_CLOUD_DRAW_PUFF(blit, canvas, sheet, picture, x, y)                                 \
-    blit(canvas,                                                                                   \
-         &(sheet)[DRAGON_CLOUD_PUFF_PICTURES] + BattleEffectPuffArcPictures[picture],              \
-         x,                                                                                        \
-         y,                                                                                        \
-         BattleEffectPuffArcPictureWidths[picture],                                                \
+#define DRAGON_CLOUD_DRAW_PUFF(blit, canvas, sheet, picture, x, y)             \
+    blit(canvas,                                                               \
+         &(sheet)[DRAGON_CLOUD_PUFF_PICTURES]                                  \
+             + BattleEffectPuffArcPictures[picture],                           \
+         x,                                                                    \
+         y,                                                                    \
+         BattleEffectPuffArcPictureWidths[picture],                            \
          BattleEffectPuffArcPictureHeights[picture])
 
-// A flame leaves the user along a stored path with a fading trail behind it, strikes the first
-// target and bursts into embers and flashes.
+// A flame leaves the user along a stored path with a fading trail behind it,
+// strikes the first target and bursts into embers and flashes.
 //
 // Abilities: Dragon Cloud.
 void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
@@ -78,7 +79,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
     state->args = args;
     btEffectStartCanvasLayer(0);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    btResourceLoadAndDecompress(RESOURCE_FIRE_PILLAR_SHEET_B, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_FIRE_PILLAR_SHEET_B, state->sheet, 1, 1);
     // Darker copies of the trail picture, for the trail's tail.
     for (i = 1; i != DRAGON_CLOUD_TRAIL_LENGTH; i++)
     {
@@ -92,17 +94,22 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                 if (shade < 0)
                     shade = 0;
                 state->sheet[DRAGON_CLOUD_TRAIL_PICTURE
-                             + (i - DRAGON_CLOUD_TRAIL_BRIGHT) * DRAGON_CLOUD_TRAIL_PICTURE_BYTES
+                             + (i - DRAGON_CLOUD_TRAIL_BRIGHT)
+                                   * DRAGON_CLOUD_TRAIL_PICTURE_BYTES
                              + j] = shade;
             }
         }
     }
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
+    btResourceLoadAndDecompress(RESOURCE_EMBER_STREAK_SHEET,
+                                &state->sheet[DRAGON_CLOUD_PUFF_PICTURES],
+                                1,
+                                1);
     btResourceLoadAndDecompress(
-        RESOURCE_EMBER_STREAK_SHEET, &state->sheet[DRAGON_CLOUD_PUFF_PICTURES], 1, 1);
-    btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET, RamMapGridMetatileBuffer, 1, 0);
+        RESOURCE_FLASH_BURST_SHEET, RamMapGridMetatileBuffer, 1, 0);
     btEffectBuildCanvasBlitters(state->args->side, draw);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     // The embers and flashes thrown at the strike, and the puffs on an arc.
     for (j = 0; j != DRAGON_CLOUD_EMBERS; j++)
@@ -137,7 +144,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                      ((syRandom() & 63) - 32) << 14);
         flash->variant = 0;
     }
-    for (i = 0, j = -DEGtoANG(90); i != DRAGON_CLOUD_PUFFS; i++, j += TRIG_TURN / 16)
+    for (i = 0, j  = -DEGtoANG(90); i != DRAGON_CLOUD_PUFFS;
+         i++, j   += TRIG_TURN / 16)
     {
         PARTICLE *puff = &state->particles[i];
 
@@ -180,13 +188,15 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                                    state->sheet,
                                    picture,
                                    48,
-                                   BattleEffectPuffArcPictureBiasY[picture] + 60);
+                                   BattleEffectPuffArcPictureBiasY[picture]
+                                       + 60);
             DRAGON_CLOUD_DRAW_PUFF(draw[1],
                                    canvas,
                                    state->sheet,
                                    picture,
                                    56,
-                                   BattleEffectPuffArcPictureBiasY[picture] + 60);
+                                   BattleEffectPuffArcPictureBiasY[picture]
+                                       + 60);
         }
         // The flame flies along its path.
         if (frame >= 18 && frame <= 58)
@@ -223,14 +233,15 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                 trail[j].x = trail[j - 1].x;
                 trail[j].y = trail[j - 1].y;
                 if (j > DRAGON_CLOUD_TRAIL_BRIGHT)
-                    draw[0](canvas,
-                            &state->sheet[DRAGON_CLOUD_TRAIL_PICTURE
-                                          + (j - DRAGON_CLOUD_TRAIL_BRIGHT)
-                                                * DRAGON_CLOUD_TRAIL_PICTURE_BYTES],
-                            trail[j].x,
-                            trail[j].y,
-                            DRAGON_CLOUD_TRAIL_WIDTH,
-                            DRAGON_CLOUD_TRAIL_HEIGHT);
+                    draw[0](
+                        canvas,
+                        &state->sheet[DRAGON_CLOUD_TRAIL_PICTURE
+                                      + (j - DRAGON_CLOUD_TRAIL_BRIGHT)
+                                            * DRAGON_CLOUD_TRAIL_PICTURE_BYTES],
+                        trail[j].x,
+                        trail[j].y,
+                        DRAGON_CLOUD_TRAIL_WIDTH,
+                        DRAGON_CLOUD_TRAIL_HEIGHT);
                 else
                     draw[0](canvas,
                             &state->sheet[DRAGON_CLOUD_TRAIL_PICTURE],
@@ -274,7 +285,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         if (frame == DRAGON_CLOUD_STRIKE_TICK)
         {
             state->shakeFrame = 8;
-            btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
+            btEffectTintBattler(
+                state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
             btMotionApplyKnockbackStub(state->args->targets[0], KNOCKBACK_HOP);
         }
         // After the strike the embers rise and fall back.
@@ -282,7 +294,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         {
             for (i = 0; i != DRAGON_CLOUD_EMBERS + DRAGON_CLOUD_FLASHES; i++)
             {
-                PARTICLE *ember = &state->particles[DRAGON_CLOUD_FIRST_EMBER + i];
+                PARTICLE *ember =
+                    &state->particles[DRAGON_CLOUD_FIRST_EMBER + i];
 
                 if (ember->y >= 0)
                 {
@@ -298,11 +311,13 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                          - (pos.depth - MOTE_DEPTH_NEAR) / MOTE_DEPTH_STEP;
                     if (i >= DRAGON_CLOUD_DRAWN_EMBERS)
                     {
-                        if (ember->variant < 2 * DRAGON_CLOUD_ANIMATION_PICTURES)
+                        if (ember->variant
+                            < 2 * DRAGON_CLOUD_ANIMATION_PICTURES)
                         {
                             draw[0](canvas,
                                     RamMapGridMetatileBuffer
-                                        + ember->variant / 2 * PICTURE_BYTES(FLASH_BURST),
+                                        + ember->variant / 2
+                                              * PICTURE_BYTES(FLASH_BURST),
                                     pos.x - FLASH_BURST_WIDTH / 2,
                                     pos.y - FLASH_BURST_HEIGHT / 2,
                                     FLASH_BURST_WIDTH,
@@ -312,7 +327,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                     }
                     else
                     {
-                        EFFECT_DRAW_MOTE(draw[0], canvas, sheet, pos.x, pos.y, size);
+                        EFFECT_DRAW_MOTE(
+                            draw[0], canvas, sheet, pos.x, pos.y, size);
                     }
                     ember->x         += ember->velocityX;
                     ember->y         += ember->velocityY;
@@ -324,7 +340,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         if (frame == 50)
         {
             state->shakeFrame = 12;
-            btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
+            btEffectTintBattler(
+                state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
         }
         // The puffs.
         if (frame > 49)
@@ -333,16 +350,18 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
             {
                 PARTICLE *puff = &state->particles[i];
 
-                if (puff->variant >= 0 && puff->variant < 2 * DRAGON_CLOUD_ANIMATION_PICTURES)
+                if (puff->variant >= 0
+                    && puff->variant < 2 * DRAGON_CLOUD_ANIMATION_PICTURES)
                 {
                     Sint32 picture = puff->variant / 2;
 
-                    DRAGON_CLOUD_DRAW_PUFF(draw[1],
-                                           canvas,
-                                           state->sheet,
-                                           picture,
-                                           puff->x - BattleEffectPuffArcPictureWidths[picture] / 2,
-                                           puff->y + BattleEffectPuffArcPictureBiasY[picture]);
+                    DRAGON_CLOUD_DRAW_PUFF(
+                        draw[1],
+                        canvas,
+                        state->sheet,
+                        picture,
+                        puff->x - BattleEffectPuffArcPictureWidths[picture] / 2,
+                        puff->y + BattleEffectPuffArcPictureBiasY[picture]);
                 }
                 puff->variant++;
             }

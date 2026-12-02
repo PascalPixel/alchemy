@@ -1,5 +1,6 @@
-// Frost freezes one of the puddles in Daila's streets or its sanctuary into a pillar of ice, which
-// then takes its priority from its metatile and is no longer drawn underfoot.
+// Frost freezes one of the puddles in Daila's streets or its sanctuary into a
+// pillar of ice, which then takes its priority from its metatile and is no
+// longer drawn underfoot.
 void scFreezePuddleIntoPillar(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;

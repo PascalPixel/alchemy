@@ -1,10 +1,12 @@
-// The text canvas renderer, which runs as ARM code from a copy in RAM: mnGlyphDraw copies it into
-// RAM for each call (RAM_CODE_LOAD), into IWRAM when the copy fits: its 32-bit bus fetches an ARM
-// instruction in one read, where the cartridge's 16-bit bus takes two.
+// The text canvas renderer, which runs as ARM code from a copy in RAM:
+// mnGlyphDraw copies it into RAM for each call (RAM_CODE_LOAD), into IWRAM when
+// the copy fits: its 32-bit bus fetches an ARM instruction in one read, where
+// the cartridge's 16-bit bus takes two.
 //
-// A text window draws its text into a canvas of 4bpp tiles in VRAM (TEXT_CANVAS_VRAM, mapped by
-// mnWindowMapTextCanvasTiles). The canvas tiles run down columns: each column of tiles is as tall
-// as the window's interior, which is the window height less its two border rows.
+// A text window draws its text into a canvas of 4bpp tiles in VRAM
+// (TEXT_CANVAS_VRAM, mapped by mnWindowMapTextCanvasTiles). The canvas tiles
+// run down columns: each column of tiles is as tall as the window's interior,
+// which is the window height less its two border rows.
 
 #include "window/glyph_arm.h"
 #include "edition.h"
@@ -15,29 +17,31 @@
 #include "window/text_font.h"
 #include "window/window.h"
 
-// The pixel rows text may reach: four tiles, the battle message window's interior; a glyph is cut
-// off below it.
+// The pixel rows text may reach: four tiles, the battle message window's
+// interior; a glyph is cut off below it.
 #define TEXT_CANVAS_PIXEL_HEIGHT    32
 // The fonts start at the space.
 #define FONT_FIRST_CODE             ' '
 // In English, the last code the main font has a glyph for.
 #define ENGLISH_FONT_LAST_CODE      143
-// A main-font glyph's bytes, as GLYPH lays one out: its width, then its rows, a halfword each.
+// A main-font glyph's bytes, as GLYPH lays one out: its width, then its rows, a
+// halfword each.
 #define FONT_GLYPH_BYTES            ((1 + FONT_GLYPH_ROWS) * 2)
-// The rows of a main-font glyph mnGlyphDrawArm draws, and the Japanese font's glyph size: a width
-// and 12 rows. Only the Japanese edition draws main-font characters here; the others always pass a
-// font (mnGlyphDraw), and the main-font path they keep still reads the Japanese layout.
+// The rows of a main-font glyph mnGlyphDrawArm draws, and the Japanese font's
+// glyph size: a width and 12 rows. Only the Japanese edition draws main-font
+// characters here; the others always pass a font (mnGlyphDraw), and the
+// main-font path they keep still reads the Japanese layout.
 #define MAIN_FONT_GLYPH_ROWS        12
 #define MAIN_FONT_GLYPH_BYTES       ((1 + MAIN_FONT_GLYPH_ROWS) * 2)
 // The Japanese small font's rows: a byte each.
 #define SMALL_FONT_ROWS             10
-// A halfword of four 4-bit pixels, all colour `color`: what mnTextSetCanvasPixel masks one pixel
-// out of.
+// A halfword of four 4-bit pixels, all colour `color`: what
+// mnTextSetCanvasPixel masks one pixel out of.
 #define PIXELS_4BPP_HALFWORD(color) ((color) * 0x1111)
 
-// Sets one pixel in the column-major text canvas. windowHeight includes the two border rows;
-// doubledPixelRow is twice the row within a tile. repeatedColor holds the colour index in all four
-// nibbles.
+// Sets one pixel in the column-major text canvas. windowHeight includes the two
+// border rows; doubledPixelRow is twice the row within a tile. repeatedColor
+// holds the colour index in all four nibbles.
 static __inline__ void mnTextSetCanvasPixel(Uint32 windowHeight,
                                             Uint32 x,
                                             Uint32 tileY,
@@ -48,25 +52,31 @@ static __inline__ void mnTextSetCanvasPixel(Uint32 windowHeight,
     Uint16 *pixelHalfword;
     Uint32  pixelMask;
 
-    // The tile is column x / 8's, row tileY down it; within the tile a pixel row is two halfwords
-    // of four pixels, the leftmost in the low nibble.
-    pixelHalfword  = (Uint16 *)(((Uint32)canvas + (((x >> 3) * (windowHeight - 2) + tileY) << 5))
-                               | ((doubledPixelRow | ((x & 7) >> 2)) << 1));
-    pixelMask      = 15 << ((x & 3) << 2);
-    *pixelHalfword = (*pixelHalfword & ~pixelMask) | (pixelMask & repeatedColor);
+    // The tile is column x / 8's, row tileY down it; within the tile a pixel
+    // row is two halfwords of four pixels, the leftmost in the low nibble.
+    pixelHalfword =
+        (Uint16 *)(((Uint32)canvas
+                    + (((x >> 3) * (windowHeight - 2) + tileY) << 5))
+                   | ((doubledPixelRow | ((x & 7) >> 2)) << 1));
+    pixelMask = 15 << ((x & 3) << 2);
+    *pixelHalfword =
+        (*pixelHalfword & ~pixelMask) | (pixelMask & repeatedColor);
 }
 
-// Draws one character into a window's text canvas with its top-left corner at pixel (x, y) of the
-// window's interior, and returns how far the text advances.
+// Draws one character into a window's text canvas with its top-left corner at
+// pixel (x, y) of the window's interior, and returns how far the text advances.
 //
-// With font set, the character comes from that small font: in Japanese SMALL_FONT_ROWS rows of a
-// bit a pixel, elsewhere the 8x8 characters of the window tiles. With no font, which only the
-// Japanese edition passes, it comes from the main font (FontGlyphs, and in Japanese FontKanjiGlyphs
-// from KANJI_FIRST_CODE), drawn in four passes: the first three draw an outline in colour 5, offset
-// left, right and down when the window has WINDOW_FLAG_OUTLINED_TEXT, and the last draws the glyph
-// itself in colour 1. In Japanese a kana mark sits over the character before it and advances 0; in
+// With font set, the character comes from that small font: in Japanese
+// SMALL_FONT_ROWS rows of a bit a pixel, elsewhere the 8x8 characters of the
+// window tiles. With no font, which only the Japanese edition passes, it comes
+// from the main font (FontGlyphs, and in Japanese FontKanjiGlyphs from
+// KANJI_FIRST_CODE), drawn in four passes: the first three draw an outline in
+// colour 5, offset left, right and down when the window has
+// WINDOW_FLAG_OUTLINED_TEXT, and the last draws the glyph itself in colour 1.
+// In Japanese a kana mark sits over the character before it and advances 0; in
 // English a code past ENGLISH_FONT_LAST_CODE draws nothing and advances 1.
-Sint32 mnGlyphDrawArm(WINDOW *window, Uint32 character, Uint32 x, Uint32 y, const Uint8 *font)
+Sint32 mnGlyphDrawArm(
+    WINDOW *window, Uint32 character, Uint32 x, Uint32 y, const Uint8 *font)
 {
     const Uint16 *glyphRows;
     Uint32        glyphWidth;
@@ -82,7 +92,8 @@ Sint32 mnGlyphDrawArm(WINDOW *window, Uint32 character, Uint32 x, Uint32 y, cons
     Uint32 glyphIndex;
 #endif
 #if !GLYPH_DRAW_UNUSED_STACK_ARRAY_REMOVED
-    // LEFTOVER(frame): an unused local the tbs-ja ROM's frame reserves and never touches.
+    // LEFTOVER(frame): an unused local the tbs-ja ROM's frame reserves and
+    // never touches.
     UNUSED GLYPH_RECT unusedStackFrame[4];
 #endif
 
@@ -97,7 +108,8 @@ Sint32 mnGlyphDrawArm(WINDOW *window, Uint32 character, Uint32 x, Uint32 y, cons
 
     // character - TEXT_MARK_VOICED <= 1, unsigned, is either kana mark.
 #if LANGUAGE == LANGUAGE_JAPANESE || LANGUAGE == LANGUAGE_ENGLISH
-    if (character <= TEXT_LAST_FONT_CODE || (font != NULL && character - TEXT_MARK_VOICED <= 1))
+    if (character <= TEXT_LAST_FONT_CODE
+        || (font != NULL && character - TEXT_MARK_VOICED <= 1))
 #else
     if (character <= TEXT_LAST_FONT_CODE || font != NULL)
 #endif
@@ -116,8 +128,8 @@ Sint32 mnGlyphDrawArm(WINDOW *window, Uint32 character, Uint32 x, Uint32 y, cons
 #if LANGUAGE == LANGUAGE_JAPANESE
             Uint32 fontWidth;
 
-            // The small font: SMALL_FONT_ROWS rows of a byte, bit 0 the leftmost pixel, in
-            // colour 1.
+            // The small font: SMALL_FONT_ROWS rows of a byte, bit 0 the
+            // leftmost pixel, in colour 1.
             color     = PIXELS_4BPP_HALFWORD(1);
             fontWidth = 8;
             x++;
@@ -150,8 +162,12 @@ Sint32 mnGlyphDrawArm(WINDOW *window, Uint32 character, Uint32 x, Uint32 y, cons
                     do
                     {
                         if (bits & 1)
-                            mnTextSetCanvasPixel(
-                                windowHeight, x + column, tileY, rowLine, vram, color);
+                            mnTextSetCanvasPixel(windowHeight,
+                                                 x + column,
+                                                 tileY,
+                                                 rowLine,
+                                                 vram,
+                                                 color);
                         column++;
                         bits >>= 1;
                     } while (bits != 0);
@@ -166,8 +182,9 @@ Sint32 mnGlyphDrawArm(WINDOW *window, Uint32 character, Uint32 x, Uint32 y, cons
             Uint32 secondaryColor;
             Uint32 fontWidth;
 
-            // The 8x8 font is window tiles of 4bpp pixels: a pixel of value 1 is drawn in colour 1,
-            // one of 3 in colour 3, any other is left (bits & 0xd is 1 only for 1 and 3).
+            // The 8x8 font is window tiles of 4bpp pixels: a pixel of value 1
+            // is drawn in colour 1, one of 3 in colour 3, any other is left
+            // (bits & 0xd is 1 only for 1 and 3).
             src             = font + character * TILE_SIZE_4BPP;
             foregroundColor = PIXELS_4BPP_HALFWORD(1);
             secondaryColor  = PIXELS_4BPP_HALFWORD(3);
@@ -203,8 +220,12 @@ Sint32 mnGlyphDrawArm(WINDOW *window, Uint32 character, Uint32 x, Uint32 y, cons
                             if ((bits & 0xf) == 1)
                                 color = foregroundColor;
                             if (((x + column) >> 3) < DISPLAY_TILE_WIDTH)
-                                mnTextSetCanvasPixel(
-                                    windowHeight, x + column, tileY, rowLine, vram, color);
+                                mnTextSetCanvasPixel(windowHeight,
+                                                     x + column,
+                                                     tileY,
+                                                     rowLine,
+                                                     vram,
+                                                     color);
                         }
                         column++;
                         if (column > 7)
@@ -218,22 +239,26 @@ Sint32 mnGlyphDrawArm(WINDOW *window, Uint32 character, Uint32 x, Uint32 y, cons
 #endif
             return fontWidth;
         }
-        // Main-font entries begin with their advance width, then rows of 16 pixels, the leftmost in
-        // the top bit.
+        // Main-font entries begin with their advance width, then rows of 16
+        // pixels, the leftmost in the top bit.
         glyphRows  = (const Uint16 *)((const Uint8 *)FontGlyphs
-                                     + (character - FONT_FIRST_CODE) * MAIN_FONT_GLYPH_BYTES);
+                                      + (character - FONT_FIRST_CODE)
+                                            * MAIN_FONT_GLYPH_BYTES);
         glyphWidth = *glyphRows++;
     }
     else
     {
 #if LANGUAGE == LANGUAGE_JAPANESE
         glyphWidth = KANJI_WIDTH;
-        glyphRows =
-            (const Uint16 *)(FontKanjiGlyphs + (character - KANJI_FIRST_CODE) * KANJI_GLYPH_SIZE);
+        glyphRows  = (const Uint16 *)(FontKanjiGlyphs
+                                      + (character - KANJI_FIRST_CODE)
+                                            * KANJI_GLYPH_SIZE);
 #else
-        // Its glyph's last MAIN_FONT_GLYPH_ROWS rows, after the width and the first three.
+        // Its glyph's last MAIN_FONT_GLYPH_ROWS rows, after the width and the
+        // first three.
         glyphRows   = (const Uint16 *)((const Uint8 *)FontGlyphs
-                                     + (character - FONT_FIRST_CODE) * FONT_GLYPH_BYTES);
+                                       + (character - FONT_FIRST_CODE)
+                                             * FONT_GLYPH_BYTES);
         glyphWidth  = *glyphRows;
         glyphRows  += 4;
 #endif
@@ -297,7 +322,12 @@ Sint32 mnGlyphDrawArm(WINDOW *window, Uint32 character, Uint32 x, Uint32 y, cons
                 while (1)
                 {
                     if ((Sint32)bits < 0)
-                        mnTextSetCanvasPixel(windowHeight, x + column, tileY, rowLine, vram, color);
+                        mnTextSetCanvasPixel(windowHeight,
+                                             x + column,
+                                             tileY,
+                                             rowLine,
+                                             vram,
+                                             color);
                     bits <<= 1;
                     if (bits == 0)
                         break;

@@ -1,38 +1,50 @@
-// Drawing models: transforming and projecting their corners, the model list, textures copied to
-// IWRAM, and an unused run of the ARM fill kernel. Part of battle_effect.c.
+// Drawing models: transforming and projecting their corners, the model list,
+// textures copied to IWRAM, and an unused run of the ARM fill kernel. Part of
+// battle_effect.c.
 
-// Unused: nothing calls it. Copies btRenderFillMeshKernel (render_fill_mesh_kernels.s), an ARM
-// build of btRenderFillMesh: the same transform of vertexCount points centred at (64, 64), back
-// faces dropped and each triangle sorted by y with XOR swaps, into a heap block (DMA 3, words),
+// Unused: nothing calls it. Copies btRenderFillMeshKernel
+// (render_fill_mesh_kernels.s), an ARM build of btRenderFillMesh: the same
+// transform of vertexCount points centred at (64, 64), back faces dropped and
+// each triangle sorted by y with XOR swaps, into a heap block (DMA 3, words),
 // runs it there and frees the block.
 UNUSED void btRenderRunFillMeshKernel(Sint32 vertexCount, Sint32 faceCount)
 {
     void (*routine)(Sint32, Sint32);
 
-    RAM_CODE_LOAD(routine, btRenderFillMeshKernel, btRenderFillMeshKernelCodeSize);
+    RAM_CODE_LOAD(
+        routine, btRenderFillMeshKernel, btRenderFillMeshKernelCodeSize);
     routine(vertexCount, faceCount);
     syHeapRelease(routine);
 }
 
-// Copies the ARM vertex kernel into a heap block and runs it: count packed Sint8 vertices through
-// the current transform into screen coordinates.
-void btRenderTransformVertices(const void *corners, void *vertices, Sint32 count)
+// Copies the ARM vertex kernel into a heap block and runs it: count packed
+// Sint8 vertices through the current transform into screen coordinates.
+void btRenderTransformVertices(const void *corners,
+                               void       *vertices,
+                               Sint32      count)
 {
     void (*routine)(const void *, void *, Sint32);
 
-    RAM_CODE_LOAD(routine, btRenderTransformKernel, btRenderTransformKernelCodeSize);
+    RAM_CODE_LOAD(
+        routine, btRenderTransformKernel, btRenderTransformKernelCodeSize);
     routine(corners, vertices, count);
     syHeapRelease(routine);
 }
 
-// Projects count model vertices through syConvert3Dto2D into screen coordinates.
-void btRenderProjectVertices(MODEL_VERTEX *vertices, PROJECTED_VERTEX *screen, Sint32 count)
+// Projects count model vertices through syConvert3Dto2D into screen
+// coordinates.
+void btRenderProjectVertices(MODEL_VERTEX     *vertices,
+                             PROJECTED_VERTEX *screen,
+                             Sint32            count)
 {
     Sint32 point[3];
 
     for (; count != 0; count--)
     {
-        SET_VECTOR(point, toFIXED(vertices->x), toFIXED(vertices->y), toFIXED(vertices->z));
+        SET_VECTOR(point,
+                   toFIXED(vertices->x),
+                   toFIXED(vertices->y),
+                   toFIXED(vertices->z));
         syConvert3Dto2D(point, point);
         screen->x     = point[0];
         screen->y     = point[1];
@@ -42,8 +54,9 @@ void btRenderProjectVertices(MODEL_VERTEX *vertices, PROJECTED_VERTEX *screen, S
     }
 }
 
-// A RENDER_MODEL as btRenderAllocateModelList clears it: head and next over its kind and flags,
-// tail over its texture scroll and the padding after it, one word.
+// A RENDER_MODEL as btRenderAllocateModelList clears it: head and next over its
+// kind and flags, tail over its texture scroll and the padding after it, one
+// word.
 typedef struct POOL_ENTRY
 {
     Sint32 head;
@@ -67,8 +80,8 @@ RENDER_MODEL *btRenderAllocateModelList(Sint32 count)
     return (RENDER_MODEL *)entries;
 }
 
-// Copies a texture's pixels into a heap block when IWRAM has room for them; returns 1 with copy set
-// up, 0 when there is no room.
+// Copies a texture's pixels into a heap block when IWRAM has room for them;
+// returns 1 with copy set up, 0 when there is no room.
 Bool btRenderCopyTextureToIWRAM(TEXTURE *src, TEXTURE *copy)
 {
     Sint32 size = (1 << src->logWidth) << src->logHeight;
@@ -81,7 +94,8 @@ Bool btRenderCopyTextureToIWRAM(TEXTURE *src, TEXTURE *copy)
     copy->pixels    = syHeapAllocate(size + 8);
     pixels          = (Uint32)src->pixels;
     misalign        = pixels & 3;
-    syWordsCopyEntry(copy->pixels, (void *)(pixels - misalign), (size + misalign + 3) & -4);
+    syWordsCopyEntry(
+        copy->pixels, (void *)(pixels - misalign), (size + misalign + 3) & -4);
     copy->pixels = (Uint8 *)copy->pixels + misalign;
     return TRUE;
 }
@@ -92,23 +106,25 @@ Bool btRenderCopyTextureToIWRAM(TEXTURE *src, TEXTURE *copy)
 typedef void (*MODEL_KERNEL)(RENDER_MODEL *model);
 
 // Copies a kernel whose DMA control is a word of its own.
-#define LOAD_KERNEL_WORDS(to, code, bytes, words)                                                  \
-    {                                                                                              \
-        (to) = syHeapAllocate((Uint32)(bytes));                                                    \
-        syDMAXCopy((code), (to), DMA_COPY_WORDS(0) + (Uint32)(words), REG_DMA3);                   \
+#define LOAD_KERNEL_WORDS(to, code, bytes, words)                              \
+    {                                                                          \
+        (to) = syHeapAllocate((Uint32)(bytes));                                \
+        syDMAXCopy(                                                            \
+            (code), (to), DMA_COPY_WORDS(0) + (Uint32)(words), REG_DMA3);      \
     }
 
 // Copies the model's texture into IWRAM unless it is to stay in place.
-#define COPY_TEXTURE()                                                                             \
-    {                                                                                              \
-        if (!(model->flags & MODEL_TEXTURE_IN_PLACE)                                               \
-            && btRenderCopyTextureToIWRAM(texture, &copy))                                         \
-            model->texture = &copy;                                                                \
+#define COPY_TEXTURE()                                                         \
+    {                                                                          \
+        if (!(model->flags & MODEL_TEXTURE_IN_PLACE)                           \
+            && btRenderCopyTextureToIWRAM(texture, &copy))                     \
+            model->texture = &copy;                                            \
     }
 
-// Draws a list of models. A run of models of one kind loads that kind's rasterizer into IWRAM once,
-// and it is freed when the kind changes. Before a textured model is drawn, its texture is copied
-// into IWRAM where there is room, and the copy is freed after the model is drawn.
+// Draws a list of models. A run of models of one kind loads that kind's
+// rasterizer into IWRAM once, and it is freed when the kind changes. Before a
+// textured model is drawn, its texture is copied into IWRAM where there is
+// room, and the copy is freed after the model is drawn.
 void btRenderDrawModelList(RENDER_MODEL *model)
 {
     MODEL_KERNEL code     = NULL;
@@ -127,24 +143,29 @@ void btRenderDrawModelList(RENDER_MODEL *model)
         {
             case MODEL_SOLID:
                 if (model->kind != lastKind)
-                    RAM_CODE_LOAD(code, btRenderSolidKernel, btRenderSolidKernelCodeSize);
+                    RAM_CODE_LOAD(
+                        code, btRenderSolidKernel, btRenderSolidKernelCodeSize);
                 code(model);
                 break;
             case MODEL_SOLID_NARROW:
                 if (model->kind != lastKind)
-                    RAM_CODE_LOAD(
-                        code, btRenderSolidNarrowKernel, btRenderSolidNarrowKernelCodeSize);
+                    RAM_CODE_LOAD(code,
+                                  btRenderSolidNarrowKernel,
+                                  btRenderSolidNarrowKernelCodeSize);
                 code(model);
                 break;
             case MODEL_SOLID_MAX:
                 if (model->kind != lastKind)
-                    RAM_CODE_LOAD(code, btRenderSolidMaxKernel, btRenderSolidMaxKernelCodeSize);
+                    RAM_CODE_LOAD(code,
+                                  btRenderSolidMaxKernel,
+                                  btRenderSolidMaxKernelCodeSize);
                 code(model);
                 break;
             case MODEL_SOLID_ADDITIVE:
                 if (model->kind != lastKind)
-                    RAM_CODE_LOAD(
-                        code, btRenderSolidAdditiveKernel, btRenderSolidAdditiveKernelCodeSize);
+                    RAM_CODE_LOAD(code,
+                                  btRenderSolidAdditiveKernel,
+                                  btRenderSolidAdditiveKernelCodeSize);
                 code(model);
                 break;
             case MODEL_TEXTURED:
@@ -176,8 +197,9 @@ void btRenderDrawModelList(RENDER_MODEL *model)
                 break;
             case MODEL_TEXTURED_MAX:
                 if (model->kind != lastKind)
-                    RAM_CODE_LOAD(
-                        code, btRenderTexturedMaxKernel, btRenderTexturedMaxKernelCodeSize);
+                    RAM_CODE_LOAD(code,
+                                  btRenderTexturedMaxKernel,
+                                  btRenderTexturedMaxKernelCodeSize);
                 COPY_TEXTURE();
                 code(model);
                 break;
@@ -191,14 +213,17 @@ void btRenderDrawModelList(RENDER_MODEL *model)
                 break;
             case MODEL_SHADED_MAX:
                 if (model->kind != lastKind)
-                    RAM_CODE_LOAD(code, btRenderShadedMaxKernel, btRenderShadedMaxKernelCodeSize);
+                    RAM_CODE_LOAD(code,
+                                  btRenderShadedMaxKernel,
+                                  btRenderShadedMaxKernelCodeSize);
                 COPY_TEXTURE();
                 code(model);
                 break;
             case MODEL_SHADED_ADDITIVE:
                 if (model->kind != lastKind)
-                    RAM_CODE_LOAD(
-                        code, btRenderShadedAdditiveKernel, btRenderShadedAdditiveKernelCodeSize);
+                    RAM_CODE_LOAD(code,
+                                  btRenderShadedAdditiveKernel,
+                                  btRenderShadedAdditiveKernelCodeSize);
                 COPY_TEXTURE();
                 code(model);
                 break;

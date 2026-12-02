@@ -9,8 +9,8 @@
 // How many game flags GameFlagBytes holds, eight to a byte.
 #define GAME_FLAG_COUNT      4096
 
-// The byte of GameFlagBytes that holds `flag`: bits 3 to 11 of its number, isolated by shifting up
-// and back down, which is how the game computes it.
+// The byte of GameFlagBytes that holds `flag`: bits 3 to 11 of its number,
+// isolated by shifting up and back down, which is how the game computes it.
 #define GAME_FLAG_BYTE(flag) (((Uint32)(flag) << 20) >> 23)
 
 // The bit of its byte that holds `flag`: the low three bits of its number.

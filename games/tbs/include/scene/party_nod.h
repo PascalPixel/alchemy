@@ -1,8 +1,8 @@
 #ifndef ALCHEMY_PARTY_NOD_H
 #define ALCHEMY_PARTY_NOD_H
 
-// The whole party nodding at once, as Kolima's and Kolima Forest's scripts have Isaac, Garet, Mia
-// and Ivan agree together.
+// The whole party nodding at once, as Kolima's and Kolima Forest's scripts have
+// Isaac, Garet, Mia and Ivan agree together.
 
 #include "field/script.h"
 

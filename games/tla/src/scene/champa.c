@@ -1,12 +1,14 @@
-// Champa, the hungry seafaring village on the edge of Angara, its huts on cliffs and rafts about
-// two waterfalls, whose people wait for Briggs to come home with food. The party comes in from the
-// south over a plank bridge and up the path past six gravestones, where in a game linked with The
-// Broken Seal Feizhi runs up to give Felix the gift she meant for Isaac (scChampaFeizhiArrives).
-// Leaving by the same bridge the first time, the party meets Alex, who left it on Indra, with Karst
-// and Agatio (scChampaMeetAlex); after he has gone, Kraden's hints leave Jenna and Sheba puzzled
-// (scChampaJennaAndShebaLookPuzzled). Once Briggs has sailed from Alhafra, the people and cues
-// change, and two sailors at the mouth of Briggs's cave spot Felix and send Briggs running inside
-// (scChampaSailorsSpotFelix).
+// Champa, the hungry seafaring village on the edge of Angara, its huts on
+// cliffs and rafts about two waterfalls, whose people wait for Briggs to come
+// home with food. The party comes in from the south over a plank bridge and up
+// the path past six gravestones, where in a game linked with The Broken Seal
+// Feizhi runs up to give Felix the gift she meant for Isaac
+// (scChampaFeizhiArrives). Leaving by the same bridge the first time, the party
+// meets Alex, who left it on Indra, with Karst and Agatio (scChampaMeetAlex);
+// after he has gone, Kraden's hints leave Jenna and Sheba puzzled
+// (scChampaJennaAndShebaLookPuzzled). Once Briggs has sailed from Alhafra, the
+// people and cues change, and two sailors at the mouth of Briggs's cave spot
+// Felix and send Briggs running inside (scChampaSailorsSpotFelix).
 
 #include "field/field.h"
 #include "game/game.h"
@@ -27,8 +29,8 @@ extern CUE         ChampaCuesOnceBriggsSailed[];
 extern Uint16      ChampaNoDoor[];
 extern Uint16      ChampaSanctumDoorOpening[];
 extern Uint32      ChampaQuestionMarkScript[];
-// Closes at once the portrait window of a speaker, if one is open (mnPortraitCloseWindow, through
-// the overlay's own import row).
+// Closes at once the portrait window of a speaker, if one is open
+// (mnPortraitCloseWindow, through the overlay's own import row).
 Sint32             mnWindowCloseMatchingId();
 
 // Sends an actor walking to where another stands, if it is on the map.
@@ -37,7 +39,8 @@ static inline void scActorHeadToward(Sint32 id, Sint32 target)
     ACTOR *actor = fdActorGet(target);
 
     if (actor != NULL)
-        fdActorSetDestination(id, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            id, actor->x.part[0].integer, actor->z.part[0].integer);
 }
 
 // The town's own story, which no other scene reads.
@@ -50,89 +53,105 @@ static inline void scActorHeadToward(Sint32 id, Sint32 target)
 #define FLAG_FEIZHIS_GIFT_WAITING     0xa74
 // Feizhi came, taking Felix for a friend.
 #define FLAG_FEIZHI_CAME              0xa75
-// The party walked up the path into the village, so Alex meets it on the plank bridge on its way
-// back out (scChampaMeetAlex).
+// The party walked up the path into the village, so Alex meets it on the plank
+// bridge on its way back out (scChampaMeetAlex).
 #define FLAG_WALKED_INTO_THE_VILLAGE  0x970
 
-// Kraden's sprite's animation 8: shaking his head again and again, slower than ANIM_SHAKE_HEAD,
-// until another animation is set.
+// Kraden's sprite's animation 8: shaking his head again and again, slower than
+// ANIM_SHAKE_HEAD, until another animation is set.
 #define ANIM_KRADEN_KEEP_SHAKING_HEAD 8
 
-// The map metatiles Champa's step and examine cues answer; a door's metatile takes the number of
-// the exit it leaves by.
+// The map metatiles Champa's step and examine cues answer; a door's metatile
+// takes the number of the exit it leaves by.
 typedef enum CHAMPA_METATILE_BEHAVIOR
 {
-    // Across the path up from the plank bridge (scChampaWalkIntoTheVillage), and the plank bridge
-    // itself (scChampaMeetAlex).
-    METATILE_BEHAVIOR_PATH_INTO_THE_VILLAGE = 19,
-    METATILE_BEHAVIOR_PLANK_BRIDGE          = 20,
-    // The sign at the village's south end: "Champa ahead!"
-    METATILE_BEHAVIOR_VILLAGE_SIGN          = 24,
-    // Before the two sailors at the mouth of Briggs's cave (scChampaSailorsSpotFelix).
-    METATILE_BEHAVIOR_BEFORE_BRIGGS_CAVE    = 26,
+    METATILE_BEHAVIOR_PATH_INTO_THE_VILLAGE =
+        19,                                    // Across the path up from the
+                                               // plank bridge
+                                               // (scChampaWalkIntoTheVillage),
+                                               // and the plank bridge itself
+                                               // (scChampaMeetAlex).
+    METATILE_BEHAVIOR_PLANK_BRIDGE       = 20,
+    METATILE_BEHAVIOR_VILLAGE_SIGN       = 24, // The sign at the village's
+                                               // south end: "Champa ahead!"
+    METATILE_BEHAVIOR_BEFORE_BRIGGS_CAVE = 26, // Before the two sailors at the
+                                               // mouth of Briggs's cave
+                                               // (scChampaSailorsSpotFelix).
     // The path past the six gravestones (scChampaFeizhiArrives).
-    METATILE_BEHAVIOR_GRAVESTONE_PATH       = 100
+    METATILE_BEHAVIOR_GRAVESTONE_PATH    = 100
 } CHAMPA_METATILE_BEHAVIOR;
 
-// The last of the two waterfalls' colours in background palettes 3, 4 and 5, which run from colour
-// 1, each a band of blues from light to dark and back.
+// The last of the two waterfalls' colours in background palettes 3, 4 and 5,
+// which run from colour 1, each a band of blues from light to dark and back.
 #define WATERFALL_LAST_COLOR        14
 // The map's tile animation that swings the sanctum's stone door open, once.
 #define SANCTUM_DOOR_ANIMATION      8
 // The same frames of the sanctum's door over and over, kept paused.
 #define SANCTUM_DOOR_LOOP_ANIMATION 3
 
-// Champa's people and things, numbering the rows of ChampaActorPlacements whose sprites are not the
-// party's; ChampaActorPlacementsOnceBriggsSailed keeps them and adds the sailors who spot Felix.
+// Champa's people and things, numbering the rows of ChampaActorPlacements whose
+// sprites are not the party's; ChampaActorPlacementsOnceBriggsSailed keeps them
+// and adds the sailors who spot Felix.
 typedef enum CHAMPA_ACTOR_ID
 {
-    // The ends of the tightrope over the gap (fdTightropePlace).
-    ACTOR_TIGHTROPE_START = ACTOR_FIRST_PLACED,
+    ACTOR_TIGHTROPE_START = ACTOR_FIRST_PLACED, // The ends of the tightrope
+                                                // over the gap
+                                                // (fdTightropePlace).
     ACTOR_TIGHTROPE_END,
-    // The village's two flags either side of its road, Champa's anchor on red.
-    ACTOR_WEST_FLAG,
+    ACTOR_WEST_FLAG,                            // The village's two flags
+                                                // either side of its road,
+                                                // Champa's anchor on red.
     ACTOR_EAST_FLAG,
-    // "Oh, I'm so hungry... And there won't be anything to eat until..."
-    ACTOR_HUNGRY_YOUNG_MAN,
-    // "When is Briggs going to return with food for the village?"
-    ACTOR_WOMAN_WAITING_FOR_FOOD,
-    // "How did you find your way here, to the edge of Angara?"
-    ACTOR_MAN_AT_THE_EDGE_OF_ANGARA,
-    // "Champa is impoverished, but soon, we will prosper again."
-    ACTOR_WOMAN_ON_PROSPERITY,
-    // The old man who asks about Ankohl Ruins.
-    ACTOR_OLD_MAN_ON_ANKOHL_RUINS,
-    // "The ruins at Ankohl are all that remains of a great sanctum..."
-    ACTOR_OLD_WOMAN_ON_ANKOHL_RUINS,
-    // The boy practicing Psynergy: "If I could pick up things without using my hands..."
-    ACTOR_PRACTICING_BOY,
-    // "Once Briggs comes back, I can play with Eoleo again..."
-    ACTOR_EOLEOS_FRIEND,
-    // Sailors at the cliff caves: "The cliff caves are a lot quieter with Briggs gone..."
-    ACTOR_SAILOR_AT_THE_QUIET_CAVES,
-    // "Our matriarch is the last successor of the Ankohl."
-    ACTOR_SAILOR_ON_THE_MATRIARCH,
-    // "The Champa sailors aren't...well liked outside of here, are we?"
-    ACTOR_SAILOR_ASKING_IF_WELL_LIKED,
-    // A small rock by the practicing boy, drawn at half size.
-    ACTOR_ROCK,
-    // "I bet you're wondering why only sailors and their families..."
-    ACTOR_WOMAN_ON_THE_CLIFF,
-    // Who meet the party on the plank bridge at the village's south end (scChampaMeetAlex).
+    ACTOR_HUNGRY_YOUNG_MAN,                     // "Oh, I'm so hungry... And
+                                                // there won't be anything to
+                                                // eat until..."
+    ACTOR_WOMAN_WAITING_FOR_FOOD,               // "When is Briggs going to
+                                                // return with food for the
+                                                // village?"
+    ACTOR_MAN_AT_THE_EDGE_OF_ANGARA,            // "How did you find your way
+                                                // here, to the edge of Angara?"
+    ACTOR_WOMAN_ON_PROSPERITY,                  // "Champa is impoverished, but
+                                                // soon, we will prosper again."
+    ACTOR_OLD_MAN_ON_ANKOHL_RUINS,              // The old man who asks about
+                                                // Ankohl Ruins.
+    ACTOR_OLD_WOMAN_ON_ANKOHL_RUINS,            // "The ruins at Ankohl are all
+                                                // that remains of a great
+                                                // sanctum..."
+    ACTOR_PRACTICING_BOY,                       // The boy practicing Psynergy:
+                                                // "If I could pick up things
+                                                // without using my hands..."
+    ACTOR_EOLEOS_FRIEND,                        // "Once Briggs comes back, I
+                                                // can play with Eoleo again..."
+    ACTOR_SAILOR_AT_THE_QUIET_CAVES,            // Sailors at the cliff caves:
+                                                // "The cliff caves are a lot
+                                                // quieter with Briggs gone..."
+    ACTOR_SAILOR_ON_THE_MATRIARCH,              // "Our matriarch is the last
+                                                // successor of the Ankohl."
+    ACTOR_SAILOR_ASKING_IF_WELL_LIKED,          // "The Champa sailors
+                                                // aren't...well liked outside
+                                                // of here, are we?"
+    ACTOR_ROCK,                                 // A small rock by the
+                                                // practicing boy, drawn at half
+                                                // size.
+    ACTOR_WOMAN_ON_THE_CLIFF,                   // "I bet you're wondering why
+                                                // only sailors and their
+                                                // families..."
+    // Who meet the party on the plank bridge at the village's south end
+    // (scChampaMeetAlex).
     ACTOR_ALEX,
     ACTOR_KARST,
     ACTOR_AGATIO,
     ACTOR_KRADEN,
-    // Feizhi, in a game linked with The Broken Seal (scChampaFeizhiArrives), and Kraden as he meets
-    // her.
-    ACTOR_FEIZHI,
+    ACTOR_FEIZHI,                  // Feizhi, in a game linked with The Broken
+                                   // Seal (scChampaFeizhiArrives), and Kraden
+                                   // as he meets her.
     ACTOR_KRADEN_MEETING_FEIZHI,
-    // Feizhi's gift, until it is taken (scChampaTakeFeizhisGift).
-    ACTOR_FEIZHIS_GIFT,
-    // Once Briggs has sailed: "Whoa! You... You're Felix!"
-    ACTOR_SAILOR_WHO_SPOTS_FELIX,
-    // "What? Really? It's Felix?" and "Briggs, get outta here!"
-    ACTOR_SAILOR_WHO_WARNS_BRIGGS,
+    ACTOR_FEIZHIS_GIFT,            // Feizhi's gift, until it is taken
+                                   // (scChampaTakeFeizhisGift).
+    ACTOR_SAILOR_WHO_SPOTS_FELIX,  // Once Briggs has sailed: "Whoa! You...
+                                   // You're Felix!"
+    ACTOR_SAILOR_WHO_WARNS_BRIGGS, // "What? Really? It's Felix?" and "Briggs,
+                                   // get outta here!"
     ACTOR_BRIGGS
 } CHAMPA_ACTOR_ID;
 
@@ -161,17 +180,17 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ChampaActorPlacements;
 }
 
-// Felix, each tick as he walks into the tent on one of the two rafts: he shrinks by 3/128 of his
-// size, as if going in under the canvas.
+// Felix, each tick as he walks into the tent on one of the two rafts: he
+// shrinks by 3/128 of his size, as if going in under the canvas.
 void scChampaShrinkIntoTent(ACTOR *actor)
 {
     actor->scaleX += -(toFIXED(3) / 128);
     actor->scaleY += -(toFIXED(3) / 128);
 }
 
-// Walking into a door of Champa: it opens with a sound, Felix walks in (lined up on the door first
-// when `mode` is 0, straight on when 1) and the screen goes to the room behind it. The door's map
-// edit is not played.
+// Walking into a door of Champa: it opens with a sound, Felix walks in (lined
+// up on the door first when `mode` is 0, straight on when 1) and the screen
+// goes to the room behind it. The door's map edit is not played.
 void scChampaOpenDoorAndEnter(const MAP_EDIT *opening, Sint32 door, Sint32 mode)
 {
     Sint32 id;
@@ -194,9 +213,10 @@ void scChampaOpenDoorAndEnter(const MAP_EDIT *opening, Sint32 door, Sint32 mode)
     fdScriptEnd();
 }
 
-// Walking north into one of Champa's doors or cave mouths takes the party in: into the tents on the
-// two rafts Felix shrinks as he goes, the sanctum's stone door swings open first
-// (SANCTUM_DOOR_ANIMATION), and the others he simply walks through.
+// Walking north into one of Champa's doors or cave mouths takes the party in:
+// into the tents on the two rafts Felix shrinks as he goes, the sanctum's stone
+// door swings open first (SANCTUM_DOOR_ANIMATION), and the others he simply
+// walks through.
 void scChampaEnterDoor(Sint32 door)
 {
     MAP_EDIT *table = ChampaDoors;
@@ -215,8 +235,9 @@ void scChampaEnterDoor(Sint32 door)
     }
 }
 
-// Reveal cast anywhere in Champa shows the hidden chest among the six gravestones east of the path
-// into the village, holding the Viking Helm, for as long as the Psynergy lasts.
+// Reveal cast anywhere in Champa shows the hidden chest among the six
+// gravestones east of the path into the village, holding the Viking Helm, for
+// as long as the Psynergy lasts.
 void scChampaRevealTreasureSpot(void)
 {
     fdTreasureSpotSetPos(ACTOR_VIKING_HELM_CHEST, toFIXED(392), toFIXED(568));
@@ -232,17 +253,18 @@ void scChampaHideTreasureSpot(void)
 
 #include "text/msg_ids.h"
 
-// Walking up to the two sailors by the mouth of Briggs's cave in the cliff (metatiles (12, 19) and
-// (12, 20)) after Briggs has escaped from Alhafra: they turn, "Whoa! You... You're Felix!", and
-// yell to Briggs, who comes out, sees that it is really him and runs back into the cave, the
-// sailors after him.
+// Walking up to the two sailors by the mouth of Briggs's cave in the cliff
+// (metatiles (12, 19) and (12, 20)) after Briggs has escaped from Alhafra: they
+// turn, "Whoa! You... You're Felix!", and yell to Briggs, who comes out, sees
+// that it is really him and runs back into the cave, the sailors after him.
 void scChampaSailorsSpotFelix(void)
 {
     fdScriptSetFlag(FLAG_SAILORS_SPOTTED_FELIX);
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     scFieldScriptSetMessageId((Sint32)MsgChampaWhoaYouYoureFelix);
-    fdActorFaceDirection(ACTOR_SAILOR_WHO_SPOTS_FELIX, FACING_SOUTH_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_SAILOR_WHO_SPOTS_FELIX, FACING_SOUTH_SOUTHEAST, 0);
     scFieldActorJump(ACTOR_SAILOR_WHO_SPOTS_FELIX, 6, 20);
     // "Whoa! You... You're Felix!"
     scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_SPOTS_FELIX, 0, 5);
@@ -255,31 +277,41 @@ void scChampaSailorsSpotFelix(void)
     scFieldScriptWait(40);
     fdActorFaceDirectionAndWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS, FACING_EAST);
     scFieldScriptWait(10);
-    fdActorShowEmote(ACTOR_SAILOR_WHO_WARNS_BRIGGS, EMOTE_IN_FRONT | EMOTE_QUESTION, 35);
-    fdActorFaceDirectionAndWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS, FACING_SOUTH_SOUTHEAST);
+    fdActorShowEmote(
+        ACTOR_SAILOR_WHO_WARNS_BRIGGS, EMOTE_IN_FRONT | EMOTE_QUESTION, 35);
+    fdActorFaceDirectionAndWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS,
+                                FACING_SOUTH_SOUTHEAST);
     scFieldScriptWait(10);
-    fdActorShowEmote(ACTOR_SAILOR_WHO_WARNS_BRIGGS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+    fdActorShowEmote(
+        ACTOR_SAILOR_WHO_WARNS_BRIGGS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "What? Really? It's Felix?"
     scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS, 0, 5);
     scFieldActorJump(ACTOR_SAILOR_WHO_SPOTS_FELIX, 6, 0);
     scFieldActorJump(ACTOR_SAILOR_WHO_WARNS_BRIGGS, 6, 0);
     fdActorSetSpeed(ACTOR_SAILOR_WHO_SPOTS_FELIX, 1.8);
     fdActorSetSpeed(ACTOR_SAILOR_WHO_WARNS_BRIGGS, 1.8);
-    fdActorGet(ACTOR_SAILOR_WHO_SPOTS_FELIX)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGet(ACTOR_SAILOR_WHO_SPOTS_FELIX)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     fdActorWalkBy(ACTOR_SAILOR_WHO_SPOTS_FELIX, 0, -16);
-    fdActorGet(ACTOR_SAILOR_WHO_WARNS_BRIGGS)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGet(ACTOR_SAILOR_WHO_WARNS_BRIGGS)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS, 0, -16);
     scFieldScriptWait(1);
-    fdActorGet(ACTOR_SAILOR_WHO_WARNS_BRIGGS)->steeringFlags |= ACTOR_FACES_MOTION;
+    fdActorGet(ACTOR_SAILOR_WHO_WARNS_BRIGGS)->steeringFlags |=
+        ACTOR_FACES_MOTION;
     scFieldScriptWait(15);
-    fdActorShowEmote(ACTOR_SAILOR_WHO_SPOTS_FELIX, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
+    fdActorShowEmote(
+        ACTOR_SAILOR_WHO_SPOTS_FELIX, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "You're awfully persistent, aren't you?"
     scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_SPOTS_FELIX, 0, 5);
-    fdActorFaceDirection(ACTOR_SAILOR_WHO_SPOTS_FELIX, FACING_NORTH_NORTHWEST, 0);
-    fdActorFaceDirectionAndWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS, FACING_NORTH_NORTHEAST);
+    fdActorFaceDirection(
+        ACTOR_SAILOR_WHO_SPOTS_FELIX, FACING_NORTH_NORTHWEST, 0);
+    fdActorFaceDirectionAndWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS,
+                                FACING_NORTH_NORTHEAST);
     scFieldScriptWait(5);
     // "Briggs, get outta here! Felix is here to finish you off!"
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_SAILOR_WHO_WARNS_BRIGGS, 0, 5);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_SAILOR_WHO_WARNS_BRIGGS, 0, 5);
     // "What was that!? Felix? Here?"
     scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
     scFieldActorWatchAndSetScript(ACTOR_SAILOR_WHO_SPOTS_FELIX, ACTOR_BRIGGS);
@@ -297,8 +329,10 @@ void scChampaSailorsSpotFelix(void)
     scFieldActorJump(ACTOR_BRIGGS, 6, 20);
     fdActorSetSpeed(ACTOR_BRIGGS, 2);
     fdActorWalkByAndWait(ACTOR_BRIGGS, 0, -48);
-    fdActorFaceDirection(ACTOR_SAILOR_WHO_SPOTS_FELIX, FACING_NORTH_NORTHWEST, 0);
-    fdActorFaceDirection(ACTOR_SAILOR_WHO_WARNS_BRIGGS, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_SAILOR_WHO_SPOTS_FELIX, FACING_NORTH_NORTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_SAILOR_WHO_WARNS_BRIGGS, FACING_NORTH_NORTHEAST, 0);
     fdActorSetPos(ACTOR_BRIGGS, 0, 0);
     fdActorSetSpeed(ACTOR_SAILOR_WHO_SPOTS_FELIX, 2);
     fdActorSetSpeed(ACTOR_SAILOR_WHO_WARNS_BRIGGS, 2);
@@ -311,8 +345,9 @@ void scChampaSailorsSpotFelix(void)
     fdScriptEnd();
 }
 
-// Talking to the boy practicing Psynergy by his small rock: he stands up straight, tells of Eoleo's
-// strange ability, and goes back to straining at the rock, squashed down with the effort.
+// Talking to the boy practicing Psynergy by his small rock: he stands up
+// straight, tells of Eoleo's strange ability, and goes back to straining at the
+// rock, squashed down with the effort.
 void scChampaTalkToPracticingBoy(Sint32 actorId)
 {
     ACTOR *actor  = fdActorGet(actorId);
@@ -326,19 +361,21 @@ void scChampaTalkToPracticingBoy(Sint32 actorId)
     fdActorSetMovementType(actor, MOVEMENT_TYPE_SQUASH);
 }
 
-// Talking to the woman who waited for Champa to prosper, once Briggs has sailed: "Hey, you just
-// came to Champa not too long ago, didn't you?" Either way she tells how Briggs found ancient
-// pirate treasure and fed the village.
+// Talking to the woman who waited for Champa to prosper, once Briggs has
+// sailed: "Hey, you just came to Champa not too long ago, didn't you?" Either
+// way she tells how Briggs found ancient pirate treasure and fed the village.
 void scChampaTellOfBriggsTreasure(Sint32 actor)
 {
     Sint32 msg = (Sint32)&MsgChampaHeyYouJustCameTo;
 
     scFieldScriptSetMessageId(msg);
-    // "Hey, you just came to Champa not too long ago, didn't you?" Yes: "You'll be pleased to know
-    // that Briggs found ancient pirate treasure..." No: "Well, you wouldn't know it to look at us
-    // now, but Champa was quite poor..."
+    // "Hey, you just came to Champa not too long ago, didn't you?" Yes: "You'll
+    // be pleased to know that Briggs found ancient pirate treasure..." No:
+    // "Well, you wouldn't know it to look at us now, but Champa was quite
+    // poor..."
     fdScriptOpenMessage(actor, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0)
+        == 0)
     {
         scFieldScriptWait(10);
         scFieldScriptSetMessageId(msg + 1);
@@ -351,19 +388,21 @@ void scChampaTellOfBriggsTreasure(Sint32 actor)
     fdScriptShowMessage(actor, 0);
 }
 
-// Talking to the old man by the old woman: he asks whether the party has been to Ankohl Ruins, or,
-// once Briggs has sailed, whether they want to know why Briggs took so long to return, and answers
-// the yes or the no.
+// Talking to the old man by the old woman: he asks whether the party has been
+// to Ankohl Ruins, or, once Briggs has sailed, whether they want to know why
+// Briggs took so long to return, and answers the yes or the no.
 void scChampaAskAboutAnkohlRuins(Sint32 actor)
 {
     if (fdScriptGetFlag(FLAG_BRIGGS_SAILED_FROM_ALHAFRA))
     {
         scFieldScriptSetMessageId((Sint32)MsgChampaBriggsTookALongTime);
-        // "Briggs took a long time to return to us. You want to know why?" Yes: "He was being held
-        // by an evil man who stole his money..." No: "Briggs overcame great danger to return home
-        // to us. I admire him."
+        // "Briggs took a long time to return to us. You want to know why?" Yes:
+        // "He was being held by an evil man who stole his money..." No: "Briggs
+        // overcame great danger to return home to us. I admire him."
         fdScriptOpenMessage(actor, 0);
-        if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(
+                scFieldPartyGetLeaderActor(), 0)
+            == 0)
         {
             scFieldScriptWait(10);
             scFieldScriptSetMessageId((Sint32)MsgChampaBriggsTookALongTime + 1);
@@ -378,11 +417,14 @@ void scChampaAskAboutAnkohlRuins(Sint32 actor)
     else
     {
         scFieldScriptSetMessageId((Sint32)MsgChampaYouveTheLookOfA);
-        // "You've the look of a traveler about you... Have you been to Ankohl Ruins?" Yes: "Only
-        // those who have mastered the powers of the earth can enter the ruins." No: "My mistake...
-        // These old eyes aren't what they used to be..."
+        // "You've the look of a traveler about you... Have you been to Ankohl
+        // Ruins?" Yes: "Only those who have mastered the powers of the earth
+        // can enter the ruins." No: "My mistake... These old eyes aren't what
+        // they used to be..."
         fdScriptOpenMessage(actor, 0);
-        if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(
+                scFieldPartyGetLeaderActor(), 0)
+            == 0)
         {
             scFieldScriptWait(10);
             scFieldScriptSetMessageId((Sint32)MsgChampaYouveTheLookOfA + 1);
@@ -396,8 +438,9 @@ void scChampaAskAboutAnkohlRuins(Sint32 actor)
     }
 }
 
-// Talking to the sailor who speaks of the matriarch, once Briggs has sailed: the first time he
-// tells of Obaba, last of the Ankohl, and after that of how she acts now that Briggs is back.
+// Talking to the sailor who speaks of the matriarch, once Briggs has sailed:
+// the first time he tells of Obaba, last of the Ankohl, and after that of how
+// she acts now that Briggs is back.
 void scChampaTellOfObaba(Sint32 actor)
 {
     if (!fdScriptGetFlag(FLAG_TOLD_OF_OBABA))
@@ -409,23 +452,25 @@ void scChampaTellOfObaba(Sint32 actor)
     {
         scFieldScriptSetMessageId((Sint32)MsgChampaYoudThinkObabaWouldBe);
     }
-    // "Obaba is the last possessor of the ancient secrets of Ankhol..." the first time, then "You'd
-    // think Obaba would be glad that Briggs was back."
+    // "Obaba is the last possessor of the ancient secrets of Ankhol..." the
+    // first time, then "You'd think Obaba would be glad that Briggs was back."
     fdScriptShowMessage(actor, 0);
 }
 
-// Talking to the sailor who asks "The Champa sailors aren't...well liked outside of here, are we?",
-// and hearing his answer to the yes or the no.
+// Talking to the sailor who asks "The Champa sailors aren't...well liked
+// outside of here, are we?", and hearing his answer to the yes or the no.
 void scChampaAskIfSailorsAreWellLiked(Sint32 actor)
 {
     Sint32 msg = (Sint32)&MsgChampaTheChampaSailorsArentWell;
 
     scFieldScriptSetMessageId(msg);
-    // "The Champa sailors aren't...well liked outside of here, are we?" Yes: "Hey, that hurts...
-    // You could at least lie to me, just to be polite..." No: "Really? That's nice to hear. But if
-    // you do hear anything, don't believe a word of it."
+    // "The Champa sailors aren't...well liked outside of here, are we?" Yes:
+    // "Hey, that hurts... You could at least lie to me, just to be polite..."
+    // No: "Really? That's nice to hear. But if you do hear anything, don't
+    // believe a word of it."
     fdScriptOpenMessage(actor, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0)
+        == 0)
     {
         scFieldScriptWait(10);
         scFieldScriptSetMessageId(msg + 1);
@@ -438,8 +483,8 @@ void scChampaAskIfSailorsAreWellLiked(Sint32 actor)
     fdScriptShowMessage(actor, 0);
 }
 
-// Talking to the charm Feizhi left on the path takes it, the Golden Ring; if the party cannot carry
-// it, it stays there for later.
+// Talking to the charm Feizhi left on the path takes it, the Golden Ring; if
+// the party cannot carry it, it stays there for later.
 void scChampaTakeFeizhisGift(Sint32 actor)
 {
     fdScriptStart();
@@ -451,20 +496,22 @@ void scChampaTakeFeizhisGift(Sint32 actor)
     fdScriptEnd();
 }
 
-// Feizhi's gift, the Golden Ring, shown as an item on the path where she set it down, and marked as
-// waiting to be taken.
+// Feizhi's gift, the Golden Ring, shown as an item on the path where she set it
+// down, and marked as waiting to be taken.
 void scChampaFeizhiHoldsHerGift(void)
 {
     scFieldActorShowItemIconById(ACTOR_FEIZHIS_GIFT, ITEM_GOLDEN_RING);
-    fdActorSetPosAndFacing(ACTOR_FEIZHIS_GIFT, toFIXED(312), toFIXED(593), FACING_NORTH);
+    fdActorSetPosAndFacing(
+        ACTOR_FEIZHIS_GIFT, toFIXED(312), toFIXED(593), FACING_NORTH);
     fdScriptSetFlag(FLAG_FEIZHIS_GIFT_WAITING);
 }
 
-// Walking up the path past the six gravestones (metatiles (18, 35) to (20, 35)), in a game linked
-// with a Broken Seal save in which Hsu was rescued, brings Feizhi running up behind with "Isaac!".
-// She takes Felix for Isaac, finds he is not, is teased by Kraden, and leaves the party the good
-// luck charm she made for Isaac, the Golden Ring, before she goes home. In every edition but the
-// Japanese she no longer comes once Isaac has joined the party.
+// Walking up the path past the six gravestones (metatiles (18, 35) to (20,
+// 35)), in a game linked with a Broken Seal save in which Hsu was rescued,
+// brings Feizhi running up behind with "Isaac!". She takes Felix for Isaac,
+// finds he is not, is teased by Kraden, and leaves the party the good luck
+// charm she made for Isaac, the Golden Ring, before she goes home. In every
+// edition but the Japanese she no longer comes once Isaac has joined the party.
 void scChampaFeizhiArrives(void)
 {
     if (!fdScriptGetFlag(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH))
@@ -473,7 +520,8 @@ void scChampaFeizhiArrives(void)
     else
     {
 #if FEIZHI_SKIPPED_WHEN_ISAAC_IN_PARTY
-        // Once Isaac is in the party Feizhi no longer comes; the Japanese edition has no such test.
+        // Once Isaac is in the party Feizhi no longer comes; the Japanese
+        // edition has no such test.
         if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_ISAAC)))
         {
         }
@@ -484,7 +532,8 @@ void scChampaFeizhiArrives(void)
             fdScriptStart();
             scFieldScriptEndLastingPsynergy(0);
             scFieldScriptSetMessageId((Sint32)MsgChampaIsaac);
-            fdActorSetPosAndFacing(ACTOR_FEIZHI, toFIXED(314), toFIXED(679), FACING_NORTH);
+            fdActorSetPosAndFacing(
+                ACTOR_FEIZHI, toFIXED(314), toFIXED(679), FACING_NORTH);
             // "Isaac!"
             scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorWalkToAndWait(ACTOR_FELIX, 314, 580);
@@ -509,11 +558,15 @@ void scChampaFeizhiArrives(void)
                 // "No, you are not Isaac, are you?"
                 scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             }
-            fdActorShowEmote(ACTOR_FEIZHI, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
-            scFieldActorLaunchFromLeader(ACTOR_KRADEN_MEETING_FEIZHI, 16, 0, FACING_SOUTH);
+            fdActorShowEmote(
+                ACTOR_FEIZHI, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
+            scFieldActorLaunchFromLeader(
+                ACTOR_KRADEN_MEETING_FEIZHI, 16, 0, FACING_SOUTH);
             scFieldActorWaitForMoveById(ACTOR_KRADEN_MEETING_FEIZHI);
             scFieldScriptWait(20);
-            fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
+            fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI,
+                             EMOTE_IN_FRONT | EMOTE_QUESTION,
+                             30);
             // "Young lady, are you looking for someone by the name of Isaac?"
             scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorRunRepeatedMotion(ACTOR_FEIZHI, 2);
@@ -536,24 +589,30 @@ void scChampaFeizhiArrives(void)
             fdActorFaceDirection(ACTOR_KRADEN_MEETING_FEIZHI, FACING_SOUTH, 0);
             fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
             scFieldScriptWait(20);
-            fdActorSetAnimationAndWait(ACTOR_KRADEN_MEETING_FEIZHI, ANIM_SHAKE_HEAD);
+            fdActorSetAnimationAndWait(ACTOR_KRADEN_MEETING_FEIZHI,
+                                       ANIM_SHAKE_HEAD);
             // "I'm sorry... Isaac isn't with us..."
             scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorShowEmote(ACTOR_FEIZHI, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
             scFieldActorJump(ACTOR_FEIZHI, 2, 0);
             // "Well then, where can I find Isaac?"
             scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
-            fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
+            fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI,
+                             EMOTE_IN_FRONT | EMOTE_QUESTION,
+                             30);
             // "Why do you want to find him so badly?"
             scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorRunRepeatedMotion(ACTOR_FEIZHI, 2);
             scFieldScriptWait(5);
             // "Me? I am Feizhi... Isaac helped me once."
             scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
-            // "He helped Ulmuch. Ulmuch was trapped, but Isaac saved him. He is a..."
+            // "He helped Ulmuch. Ulmuch was trapped, but Isaac saved him. He is
+            // a..."
             scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
-            fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
-            // "I suppose... But why are you looking for him? Do you like him? Is..."
+            fdActorShowEmote(
+                ACTOR_KRADEN_MEETING_FEIZHI, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
+            // "I suppose... But why are you looking for him? Do you like him?
+            // Is..."
             scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorShowEmote(ACTOR_FEIZHI, EMOTE_IN_FRONT | EMOTE_WINCE, 20);
             // "You're a mean old man. It is not polite to tease me."
@@ -566,7 +625,8 @@ void scChampaFeizhiArrives(void)
             scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorFaceDirectionAndWait(ACTOR_FEIZHI, FACING_SOUTH);
             scFieldScriptWait(10);
-            fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
+            fdActorShowEmote(
+                ACTOR_KRADEN_MEETING_FEIZHI, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
             // "Don't worry, Feizhi... We'll tell Isaac how you feel!"
             scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorFaceDirectionAndWait(ACTOR_FEIZHI, FACING_NORTH);
@@ -590,14 +650,18 @@ void scChampaFeizhiArrives(void)
             scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorSetAnimationAndWait(ACTOR_FEIZHI, ANIM_NOD);
             scFieldScriptWait(10);
-            // "Isaac is on a dangerous journey. I am worried about him, so I made..."
+            // "Isaac is on a dangerous journey. I am worried about him, so I
+            // made..."
             scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
-            fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+            fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI,
+                             EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                             30);
             // "Ah, a good luck charm... I see."
             scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorSetAnimationAndWait(ACTOR_FEIZHI, ANIM_NOD);
             scFieldScriptWait(10);
-            // "I am going home now, old man. Thank you for doing this favor for me."
+            // "I am going home now, old man. Thank you for doing this favor for
+            // me."
             scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
             fdActorSetAnimationAndWait(ACTOR_KRADEN_MEETING_FEIZHI, ANIM_NOD);
@@ -630,8 +694,9 @@ const CUE *scGetCues(void)
     return ChampaCues;
 }
 
-// Champa's two waterfalls flow: every other tick, the bands of blues they are drawn in, colours 1
-// to WATERFALL_LAST_COLOR of background palettes 3, 4 and 5, turn one place on.
+// Champa's two waterfalls flow: every other tick, the bands of blues they are
+// drawn in, colours 1 to WATERFALL_LAST_COLOR of background palettes 3, 4 and
+// 5, turn one place on.
 void scChampaCycleWaterfallPalettes(void)
 {
     if ((TickCount & 1) == 0)
@@ -654,9 +719,9 @@ void scChampaCycleWaterfallPalettes(void)
     }
 }
 
-// Sets up the village as the party enters: the waterfalls flowing, the sanctum's door shut, the
-// tightrope strung, the sailors and Briggs as the story leaves them, and Feizhi's gift where she
-// left it.
+// Sets up the village as the party enters: the waterfalls flowing, the
+// sanctum's door shut, the tightrope strung, the sailors and Briggs as the
+// story leaves them, and Feizhi's gift where she left it.
 Sint32 scInit(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
@@ -676,7 +741,8 @@ Sint32 scInit(void)
         scFieldActorSetSpritePriority(ACTOR_SAILOR_ON_THE_MATRIARCH, 3);
         scFieldActorSetSpritePriority(ACTOR_SAILOR_ASKING_IF_WELL_LIKED, 3);
         scFieldActorSetSpritePriority(ACTOR_EOLEOS_FRIEND, 3);
-        fdActorSetMovementType(fdActorGet(ACTOR_PRACTICING_BOY), MOVEMENT_TYPE_TAKE_LEADER_LAYER);
+        fdActorSetMovementType(fdActorGet(ACTOR_PRACTICING_BOY),
+                               MOVEMENT_TYPE_TAKE_LEADER_LAYER);
         if (fdScriptGetFlag(FLAG_SAILORS_SPOTTED_FELIX))
         {
             fdActorSetPos(ACTOR_SAILOR_WHO_SPOTS_FELIX, 0, 0);
@@ -702,8 +768,10 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// A question mark over someone's head, the emote sprite's, turned to `angle`, for `ticks` ticks.
-void scChampaSpawnQuestionMark(Sint32 x, Sint32 y, Sint32 z, Sint32 angle, Sint32 ticks)
+// A question mark over someone's head, the emote sprite's, turned to `angle`,
+// for `ticks` ticks.
+void scChampaSpawnQuestionMark(
+    Sint32 x, Sint32 y, Sint32 z, Sint32 angle, Sint32 ticks)
 {
     Sint16     rotation = angle;
     ACTOR     *actor;
@@ -723,11 +791,12 @@ void scChampaSpawnQuestionMark(Sint32 x, Sint32 y, Sint32 z, Sint32 angle, Sint3
     }
 }
 
-// Jenna and Sheba, turned to each other while Kraden talks of what he has learned, puzzle at each
-// other: a white bubble with a question mark in it, tilted towards the other, pops up over Jenna's
-// head and then over Sheba's, twice each, each with a chime, before they both say they do not
-// follow him. The bubble is the emote sprite's question mark, turned 22.5 degrees one way or the
-// other.
+// Jenna and Sheba, turned to each other while Kraden talks of what he has
+// learned, puzzle at each other: a white bubble with a question mark in it,
+// tilted towards the other, pops up over Jenna's head and then over Sheba's,
+// twice each, each with a chime, before they both say they do not follow him.
+// The bubble is the emote sprite's question mark, turned 22.5 degrees one way
+// or the other.
 void scChampaJennaAndShebaLookPuzzled(Sint32 firstId, Sint32 secondId)
 {
     ACTOR *first  = fdActorGet(firstId);
@@ -736,25 +805,34 @@ void scChampaJennaAndShebaLookPuzzled(Sint32 firstId, Sint32 secondId)
     FIXED  y;
 
     y = first->y.fixed;
-    scChampaSpawnQuestionMark(first->x.fixed, y + rise, first->z.fixed, DEGtoANG(22.5), 15);
+    scChampaSpawnQuestionMark(
+        first->x.fixed, y + rise, first->z.fixed, DEGtoANG(22.5), 15);
     fdScriptPlaySound(SE_LIGHT_APPEAR);
     scFieldScriptWait(15);
     y = second->y.fixed;
-    scChampaSpawnQuestionMark(second->x.fixed, y + rise, second->z.fixed, DEGtoANG(337.5), 15);
+    scChampaSpawnQuestionMark(
+        second->x.fixed, y + rise, second->z.fixed, DEGtoANG(337.5), 15);
     fdScriptPlaySound(SE_LIGHT_APPEAR);
     scFieldScriptWait(15);
-    scChampaSpawnQuestionMark(
-        first->x.fixed, first->y.fixed + rise, first->z.fixed, DEGtoANG(22.5), 15);
+    scChampaSpawnQuestionMark(first->x.fixed,
+                              first->y.fixed + rise,
+                              first->z.fixed,
+                              DEGtoANG(22.5),
+                              15);
     fdScriptPlaySound(SE_LIGHT_APPEAR);
     scFieldScriptWait(15);
-    scChampaSpawnQuestionMark(
-        second->x.fixed, second->y.fixed + rise, second->z.fixed, DEGtoANG(337.5), 15);
+    scChampaSpawnQuestionMark(second->x.fixed,
+                              second->y.fixed + rise,
+                              second->z.fixed,
+                              DEGtoANG(337.5),
+                              15);
     fdScriptPlaySound(SE_LIGHT_APPEAR);
     scFieldScriptWait(15);
 }
 
-// fdScriptShowTwoMessagesAndWait's first half, kept in the scene: two actors speak at once, the
-// second message waiting for the first when delay is nonzero; scChampaCloseTwoMessages closes them.
+// fdScriptShowTwoMessagesAndWait's first half, kept in the scene: two actors
+// speak at once, the second message waiting for the first when delay is
+// nonzero; scChampaCloseTwoMessages closes them.
 void scChampaShowTwoMessages(Sint32 first,
                              Sint32 firstX,
                              Sint32 firstY,
@@ -771,8 +849,10 @@ void scChampaShowTwoMessages(Sint32 first,
     Sint32       firstSprite  = fdActorGetSpriteById(first);
     Sint32       secondSprite = fdActorGetSpriteById(second);
 
-    mnMessageOpenWindow(
-        (Sint16)event->msg++, firstX, firstY, MESSAGE_WINDOW_VOICE(fdSpeakerGetVoice(firstSprite)));
+    mnMessageOpenWindow((Sint16)event->msg++,
+                        firstX,
+                        firstY,
+                        MESSAGE_WINDOW_VOICE(fdSpeakerGetVoice(firstSprite)));
     mnPortraitOpenWindow(firstSprite, 0, firstPortraitX, firstPortraitY);
     if (delay != 0)
     {
@@ -801,8 +881,9 @@ void scChampaCloseTwoMessages(Sint32 first, Sint32 second)
     mnWindowCloseMatchingId(secondSprite);
 }
 
-// Walking up the path from the plank bridge into the village (metatiles (17, 40) to (22, 40)) marks
-// the village as entered, so that Alex meets the party on the bridge on its way back out.
+// Walking up the path from the plank bridge into the village (metatiles (17,
+// 40) to (22, 40)) marks the village as entered, so that Alex meets the party
+// on the bridge on its way back out.
 void scChampaWalkIntoTheVillage(void)
 {
     syGameFlagSet(FLAG_WALKED_INTO_THE_VILLAGE);
@@ -814,11 +895,13 @@ static inline void scChampaMessageOpen(Sint32 speaker, Sint32 flags)
     fdMessageShowAtActor(speaker, flags);
 }
 
-// Walking back south onto the plank bridge out of Champa (metatile (19, 42)) the first time, after
-// going into the village, has Alex call "I see you've caught up with me again, Felix" and come down
-// the path to meet the party. Karst and Agatio walk up from either side to press it on to Jupiter
-// Lighthouse, Alex tells Kraden that Lord Babi is dead, and once they have gone, Kraden's hints
-// about what he has learned leave Jenna and Sheba demanding to be told.
+// Walking back south onto the plank bridge out of Champa (metatile (19, 42))
+// the first time, after going into the village, has Alex call "I see you've
+// caught up with me again, Felix" and come down the path to meet the party.
+// Karst and Agatio walk up from either side to press it on to Jupiter
+// Lighthouse, Alex tells Kraden that Lord Babi is dead, and once they have
+// gone, Kraden's hints about what he has learned leave Jenna and Sheba
+// demanding to be told.
 void scChampaMeetAlex(void)
 {
     if (!fdScriptGetFlag(FLAG_WALKED_INTO_THE_VILLAGE))
@@ -869,13 +952,15 @@ void scChampaMeetAlex(void)
     // "A Water Adept?"
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
-    // "Ah, and I see you've made a new friend! You..." Yes: "And you've found yourself a new Water
-    // Adept..." No: "Please... It's quite obvious that you decided..."
+    // "Ah, and I see you've made a new friend! You..." Yes: "And you've found
+    // yourself a new Water Adept..." No: "Please... It's quite obvious that you
+    // decided..."
     scChampaMessageOpen(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
         scFieldScriptWait(15);
-        // "And you've found yourself a new Water Adept! Do you mean to cast me..."
+        // "And you've found yourself a new Water Adept! Do you mean to cast
+        // me..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
     }
@@ -883,7 +968,8 @@ void scChampaMeetAlex(void)
     {
         scFieldScriptWait(35);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
-        // "Please... It's quite obvious that you decided to replace me with a..."
+        // "Please... It's quite obvious that you decided to replace me with
+        // a..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     }
     fdActorFaceDirection(ACTOR_PIERS, FACING_EAST, 0);
@@ -893,7 +979,8 @@ void scChampaMeetAlex(void)
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
-    // "What do you want with us now, Alex? Or did you forget you were the one..."
+    // "What do you want with us now, Alex? Or did you forget you were the
+    // one..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
@@ -904,8 +991,9 @@ void scChampaMeetAlex(void)
     // "My dear Jenna..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     scFieldScriptWait(5);
-    // "Have you come to despise me so, after all..." Yes: "That's right, Felix! Why should we care
-    // about..." No: "Duh! You're the one who left us. It's pretty..."
+    // "Have you come to despise me so, after all..." Yes: "That's right, Felix!
+    // Why should we care about..." No: "Duh! You're the one who left us. It's
+    // pretty..."
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_EAST, 0);
@@ -917,7 +1005,8 @@ void scChampaMeetAlex(void)
         scFieldScriptWait(10);
         fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_NORTH);
         scFieldScriptWait(10);
-        // "That's right, Felix! Why should we care about someone who just left..."
+        // "That's right, Felix! Why should we care about someone who just
+        // left..."
         fdScriptShowMessage(ACTOR_SHEBA, 0);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
     }
@@ -929,7 +1018,8 @@ void scChampaMeetAlex(void)
         fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_NORTH);
         scFieldScriptWait(10);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
-        // "Duh! You're the one who left us. It's pretty clear who despises whom..."
+        // "Duh! You're the one who left us. It's pretty clear who despises
+        // whom..."
         fdScriptShowMessage(ACTOR_SHEBA, 0);
     }
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST);
@@ -947,15 +1037,20 @@ void scChampaMeetAlex(void)
     // "Oh... Can you really?"
     fdScriptShowMessage(ACTOR_KARST, 0);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
-    fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FELIX,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_JENNA, 3);
-    fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JENNA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_PIERS, 3);
-    fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PIERS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_SHEBA, 3);
-    fdActorSetAttachedEffect(ACTOR_SHEBA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_SHEBA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
@@ -982,18 +1077,24 @@ void scChampaMeetAlex(void)
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Ah, how can I explain this..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
-    // "What's going on is Alex is demonstrating his remarkable foresight once..."
+    // "What's going on is Alex is demonstrating his remarkable foresight
+    // once..."
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
-    fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FELIX,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_JENNA, 3);
-    fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JENNA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_PIERS, 3);
-    fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PIERS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_SHEBA, 3);
-    fdActorSetAttachedEffect(ACTOR_SHEBA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_SHEBA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
@@ -1025,7 +1126,8 @@ void scChampaMeetAlex(void)
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
     scFieldScriptWait(15);
-    // "Yes, they are rather useless, aren't they? That's why I finally had to..."
+    // "Yes, they are rather useless, aren't they? That's why I finally had
+    // to..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_EAST);
@@ -1052,7 +1154,8 @@ void scChampaMeetAlex(void)
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
     scFieldScriptWait(10);
-    // "How soon they forget! We met you before, when you were being...detained."
+    // "How soon they forget! We met you before, when you were
+    // being...detained."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
     // "Who could forget the amateur Adept changing water to ice in that..."
@@ -1080,7 +1183,8 @@ void scChampaMeetAlex(void)
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST);
     scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
-    // "And just when I was about to seize the opportunity, you had to come back."
+    // "And just when I was about to seize the opportunity, you had to come
+    // back."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorRunRepeatedMotion(ACTOR_PIERS, 2);
     // "You mean from Kibombo..."
@@ -1103,7 +1207,8 @@ void scChampaMeetAlex(void)
     scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 40);
-    // "Still, because of that, I did meet Karst and Agatio, so perhaps it was..."
+    // "Still, because of that, I did meet Karst and Agatio, so perhaps it
+    // was..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
@@ -1111,7 +1216,8 @@ void scChampaMeetAlex(void)
     // "Can't you just stop talking about yourself for one second, Alex?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0);
     scFieldActorStartRepeatedMotion(ACTOR_ALEX, 3);
-    fdActorSetAttachedEffect(ACTOR_ALEX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_ALEX,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_KARST, 2);
     fdActorFaceDirectionAndWait(ACTOR_KARST, FACING_NORTH_NORTHWEST);
@@ -1130,7 +1236,8 @@ void scChampaMeetAlex(void)
     // "How so?"
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST);
-    // "The Kibombo are quite warlike... or were, at any rate. Recovering the..."
+    // "The Kibombo are quite warlike... or were, at any rate. Recovering
+    // the..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
     // "They were just typical villagers, easily frightened with a small..."
@@ -1192,7 +1299,8 @@ void scChampaMeetAlex(void)
     fdActorWalkByAndWait(ACTOR_AGATIO, 12, 0);
     scFieldScriptWait(5);
     fdActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
-    // "If we had a Wind Adept like Sheba and the Elemental Stars, we wouldn't..."
+    // "If we had a Wind Adept like Sheba and the Elemental Stars, we
+    // wouldn't..."
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_WEST);
@@ -1210,7 +1318,8 @@ void scChampaMeetAlex(void)
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTH_NORTHEAST);
     scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
-    // "My experience with Saturos and Menardi suggests that, while they were..."
+    // "My experience with Saturos and Menardi suggests that, while they
+    // were..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "You mean to say that they failed to solve the riddles?"
@@ -1290,14 +1399,16 @@ void scChampaMeetAlex(void)
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
-    // "With Saturos and Menardi gone, you probably felt very little pressure..."
+    // "With Saturos and Menardi gone, you probably felt very little
+    // pressure..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "What do you mean by that!?"
     fdScriptShowMessage(ACTOR_SHEBA, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
-    // "With Saturos and Menardi gone, I felt another pair might... How shall..."
+    // "With Saturos and Menardi gone, I felt another pair might... How
+    // shall..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorRunRepeatedMotion(ACTOR_PIERS, 2);
     // "Is that some kind of threat?"
@@ -1308,14 +1419,16 @@ void scChampaMeetAlex(void)
     // "Take it as you wish. I just wanted to provide you with the proper..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorSetAnimationAndWait(ACTOR_KARST, ANIM_NOD);
-    // "So, what? You've used us to your satisfaction, and now, our role is done?"
+    // "So, what? You've used us to your satisfaction, and now, our role is
+    // done?"
     fdScriptShowMessage(ACTOR_KARST, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST);
     scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
     scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_AGATIO, 2);
-    // "You only wanted us around to flex a little muscle and scare them into..."
+    // "You only wanted us around to flex a little muscle and scare them
+    // into..."
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     fdActorFaceDirectionAndWait(ACTOR_AGATIO, FACING_EAST);
     // "I suppose we will let you go today..."
@@ -1365,7 +1478,8 @@ void scChampaMeetAlex(void)
     fdActorSetPos(ACTOR_AGATIO, 0, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
     scFieldScriptWait(10);
-    // "I look forward to seeing you soon, Felix, somewhere very near Jupiter..."
+    // "I look forward to seeing you soon, Felix, somewhere very near
+    // Jupiter..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_ALEX);
     scFieldActorWatchAndSetScript(ACTOR_PIERS, ACTOR_ALEX);
@@ -1398,16 +1512,19 @@ void scChampaMeetAlex(void)
     // "What about it?"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
-    // "Ah, what a pity. It would seem all your studies... have been for naught."
+    // "Ah, what a pity. It would seem all your studies... have been for
+    // naught."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "What are you getting at, Alex?"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
-    // "Only that it seems your Lord Babi has at last succumbed to the ravages..."
+    // "Only that it seems your Lord Babi has at last succumbed to the
+    // ravages..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
@@ -1459,7 +1576,8 @@ void scChampaMeetAlex(void)
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
     scFieldScriptWait(10);
-    // "Simply put, I would recommend against traveling to north Gondowan for..."
+    // "Simply put, I would recommend against traveling to north Gondowan
+    // for..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "I just thought it might be better if you focused on your quest..."
@@ -1506,7 +1624,8 @@ void scChampaMeetAlex(void)
     // "Oh. Of course! I hadn't thought of that. Your orders were to find..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
-    // "That's right. But if Babi really has died, you're free to go where you..."
+    // "That's right. But if Babi really has died, you're free to go where
+    // you..."
     fdScriptShowMessage(ACTOR_SHEBA, 0);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_STAND);
     scFieldScriptWait(10);
@@ -1532,7 +1651,8 @@ void scChampaMeetAlex(void)
     // "This is no longer solely for research... I do this because of what..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     scFieldActorStartRepeatedMotion(ACTOR_PIERS, 3);
-    fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PIERS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(45);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Your research?"
@@ -1541,8 +1661,8 @@ void scChampaMeetAlex(void)
     // "What you learned on this quest?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
-    // One unit past east, which turns her from due west the way east itself would: by the south,
-    // toward the viewer.
+    // One unit past east, which turns her from due west the way east itself
+    // would: by the south, toward the viewer.
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_EAST + 1);
     scFieldScriptWait(25);
     scChampaJennaAndShebaLookPuzzled(ACTOR_JENNA, ACTOR_SHEBA);
@@ -1553,22 +1673,28 @@ void scChampaMeetAlex(void)
     scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_SHAKE_HEAD);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_SHAKE_HEAD);
-    // Jenna: "I'm not following you at all!" Sheba: "I don't understand a word of this."
-    scFieldScriptShowTwoMessagesAndWait(ACTOR_JENNA, 5, 5, 18, 8, ACTOR_SHEBA, 6, 14, 8, 9, 0);
+    // Jenna: "I'm not following you at all!" Sheba: "I don't understand a word
+    // of this."
+    scFieldScriptShowTwoMessagesAndWait(
+        ACTOR_JENNA, 5, 5, 18, 8, ACTOR_SHEBA, 6, 14, 8, 9, 0);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    // "Of course you don't! Felix is the only one I've spoken to about any of..."
+    // "Of course you don't! Felix is the only one I've spoken to about any
+    // of..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
-    fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FELIX,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_NORTHEAST);
     scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
-    // Jenna: "What!? You knew!?" Sheba: "That's not fair! Tell us!" Yes: "Please, Felix... Let's
-    // not say too much..." No: "Felix is right. Now is not the time to tell you about it all..."
-    scChampaShowTwoMessages(ACTOR_JENNA, 8, 5, 18, 8, ACTOR_SHEBA, 8, 14, 8, 9, 0);
+    // Jenna: "What!? You knew!?" Sheba: "That's not fair! Tell us!" Yes:
+    // "Please, Felix... Let's not say too much..." No: "Felix is right. Now is
+    // not the time to tell you about it all..."
+    scChampaShowTwoMessages(
+        ACTOR_JENNA, 8, 5, 18, 8, ACTOR_SHEBA, 8, 14, 8, 9, 0);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTHWEST);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
@@ -1632,7 +1758,8 @@ void scChampaMeetAlex(void)
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 45);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
     scFieldScriptWait(10);
-    // "I believe your theory is correct. And to prove it, I want to return to..."
+    // "I believe your theory is correct. And to prove it, I want to return
+    // to..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_PIERS, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     scFieldScriptWait(20);
@@ -1685,23 +1812,32 @@ Uint32 SceneExits[] = {
                       ChampaRooms,
                       CHAMPA_ROOMS_FROM_CHAMPA_SOUTHWEST_B,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        CHAMPA_TO_CHAMPA_ROOMS_NORTH, ChampaRooms, CHAMPA_ROOMS_FROM_CHAMPA_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        CHAMPA_TO_CHAMPA_ROOMS_WEST, ChampaRooms, CHAMPA_ROOMS_FROM_CHAMPA_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_ROOMS_NORTH,
+                      ChampaRooms,
+                      CHAMPA_ROOMS_FROM_CHAMPA_NORTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_ROOMS_WEST,
+                      ChampaRooms,
+                      CHAMPA_ROOMS_FROM_CHAMPA_WEST,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_ROOMS_NORTHEAST,
                       ChampaRooms,
                       CHAMPA_ROOMS_FROM_CHAMPA_NORTHEAST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        CHAMPA_TO_CHAMPA_ROOMS_EAST, ChampaRooms, CHAMPA_ROOMS_FROM_CHAMPA_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        CHAMPA_TO_CHAMPA_SANCTUM, ChampaSanctum, CHAMPA_SANCTUM_FROM_CHAMPA, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_ROOMS_EAST,
+                      ChampaRooms,
+                      CHAMPA_ROOMS_FROM_CHAMPA_EAST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_SANCTUM,
+                      ChampaSanctum,
+                      CHAMPA_SANCTUM_FROM_CHAMPA,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_CLIFF_CAVES_LOWER,
                       ChampaCliffCavesLower,
                       CHAMPA_CLIFF_CAVES_LOWER_FROM_CHAMPA,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CHAMPA_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_CHAMPA, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(
+        CHAMPA_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_CHAMPA, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_CLIFF_CAVES_MIDDLE,
                       ChampaCliffCavesMiddle,
                       CHAMPA_CLIFF_CAVES_MIDDLE_FROM_CHAMPA,
@@ -1852,8 +1988,9 @@ Uint16 ChampaSanctumDoorOpening[] = {
 };
 // clang-format on
 
-// The doors' map edits for scChampaOpenDoorAndEnter, which does not play them: the sanctum's, then
-// the others'. The sanctum's door opens through SANCTUM_DOOR_ANIMATION instead.
+// The doors' map edits for scChampaOpenDoorAndEnter, which does not play them:
+// the sanctum's, then the others'. The sanctum's door opens through
+// SANCTUM_DOOR_ANIMATION instead.
 MAP_EDIT ChampaDoors[] = {
     {ChampaSanctumDoorOpening, 29, 9},
     {ChampaNoDoor,             0,  0},
@@ -1907,9 +2044,15 @@ CUE ChampaCues[] = {
     {CUE_STEP,
      METATILE_BEHAVIOR_PATH_INTO_THE_VILLAGE, FLAG_WALKED_INTO_THE_VILLAGE,
      SCRIPT_REF(scChampaWalkIntoTheVillage)},
-    {CUE_STEP, METATILE_BEHAVIOR_PLANK_BRIDGE, FLAG_CHAMPA_MET_ALEX, SCRIPT_REF(scChampaMeetAlex)},
-    {CUE_TALK, ACTOR_HUNGRY_YOUNG_MAN, CONDITION_ALWAYS, MSGNO(MsgChampaOhImSoHungryAnd)},
-    {CUE_TALK, ACTOR_WOMAN_WAITING_FOR_FOOD, CONDITION_ALWAYS, MSGNO(MsgChampaWhenIsBriggsGoingTo)},
+    {CUE_STEP,
+     METATILE_BEHAVIOR_PLANK_BRIDGE, FLAG_CHAMPA_MET_ALEX,
+     SCRIPT_REF(scChampaMeetAlex)},
+    {CUE_TALK,
+     ACTOR_HUNGRY_YOUNG_MAN, CONDITION_ALWAYS,
+     MSGNO(MsgChampaOhImSoHungryAnd)},
+    {CUE_TALK,
+     ACTOR_WOMAN_WAITING_FOR_FOOD, CONDITION_ALWAYS,
+     MSGNO(MsgChampaWhenIsBriggsGoingTo)},
     {CUE_TALK,
      ACTOR_MAN_AT_THE_EDGE_OF_ANGARA, CONDITION_ALWAYS,
      MSGNO(MsgChampaHowDidYouFindYour)},
@@ -1922,8 +2065,12 @@ CUE ChampaCues[] = {
     {CUE_TALK,
      ACTOR_OLD_WOMAN_ON_ANKOHL_RUINS, CONDITION_ALWAYS,
      MSGNO(MsgChampaTheRuinsAtAnkohlAre)},
-    {CUE_TALK, ACTOR_PRACTICING_BOY, CONDITION_ALWAYS, SCRIPT_REF(scChampaTalkToPracticingBoy)},
-    {CUE_TALK, ACTOR_EOLEOS_FRIEND, CONDITION_ALWAYS, MSGNO(MsgChampaOnceBriggsComesBackI)},
+    {CUE_TALK,
+     ACTOR_PRACTICING_BOY, CONDITION_ALWAYS,
+     SCRIPT_REF(scChampaTalkToPracticingBoy)},
+    {CUE_TALK,
+     ACTOR_EOLEOS_FRIEND, CONDITION_ALWAYS,
+     MSGNO(MsgChampaOnceBriggsComesBackI)},
     {CUE_TALK,
      ACTOR_SAILOR_AT_THE_QUIET_CAVES, CONDITION_ALWAYS,
      MSGNO(MsgChampaTheCliffCavesAreA)},
@@ -1966,11 +2113,15 @@ CUE ChampaCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_SAILOR_ASKING_IF_WELL_LIKED, CONDITION_ALWAYS,
      MSGNO(MsgChampaIfBriggsWouldJustBring)},
-    {CUE_TALK, ACTOR_WOMAN_ON_THE_CLIFF, CONDITION_ALWAYS, MSGNO(MsgChampaIBetYoureWonderingWhy)},
+    {CUE_TALK,
+     ACTOR_WOMAN_ON_THE_CLIFF, CONDITION_ALWAYS,
+     MSGNO(MsgChampaIBetYoureWonderingWhy)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_WOMAN_ON_THE_CLIFF, CONDITION_ALWAYS,
      MSGNO(MsgChampaStandingHereStaringAcrossThe)},
-    {CUE_TALK, ACTOR_FEIZHIS_GIFT, CONDITION_ALWAYS, SCRIPT_REF(scChampaTakeFeizhisGift)},
+    {CUE_TALK,
+     ACTOR_FEIZHIS_GIFT, CONDITION_ALWAYS,
+     SCRIPT_REF(scChampaTakeFeizhisGift)},
     {CUE_TABLE_END},
 };
 
@@ -2022,12 +2173,18 @@ CUE ChampaCuesOnceBriggsSailed[] = {
     {CUE_STEP,
      METATILE_BEHAVIOR_PATH_INTO_THE_VILLAGE, FLAG_WALKED_INTO_THE_VILLAGE,
      SCRIPT_REF(scChampaWalkIntoTheVillage)},
-    {CUE_STEP, METATILE_BEHAVIOR_PLANK_BRIDGE, FLAG_CHAMPA_MET_ALEX, SCRIPT_REF(scChampaMeetAlex)},
+    {CUE_STEP,
+     METATILE_BEHAVIOR_PLANK_BRIDGE, FLAG_CHAMPA_MET_ALEX,
+     SCRIPT_REF(scChampaMeetAlex)},
     {CUE_STEP,
      METATILE_BEHAVIOR_BEFORE_BRIGGS_CAVE, FLAG_SAILORS_SPOTTED_FELIX,
      SCRIPT_REF(scChampaSailorsSpotFelix)},
-    {CUE_TALK, ACTOR_HUNGRY_YOUNG_MAN, CONDITION_ALWAYS, MSGNO(MsgChampaBriggsCameBackWithA)},
-    {CUE_TALK, ACTOR_WOMAN_WAITING_FOR_FOOD, CONDITION_ALWAYS, MSGNO(MsgChampaDontTalkToMeAbout)},
+    {CUE_TALK,
+     ACTOR_HUNGRY_YOUNG_MAN, CONDITION_ALWAYS,
+     MSGNO(MsgChampaBriggsCameBackWithA)},
+    {CUE_TALK,
+     ACTOR_WOMAN_WAITING_FOR_FOOD, CONDITION_ALWAYS,
+     MSGNO(MsgChampaDontTalkToMeAbout)},
     {CUE_TALK,
      ACTOR_MAN_AT_THE_EDGE_OF_ANGARA, CONDITION_ALWAYS,
      MSGNO(MsgChampaLetsSeeThemCallChampa)},
@@ -2040,12 +2197,18 @@ CUE ChampaCuesOnceBriggsSailed[] = {
     {CUE_TALK,
      ACTOR_OLD_WOMAN_ON_ANKOHL_RUINS, CONDITION_ALWAYS,
      MSGNO(MsgChampaBriggsLooksSoReliableSo)},
-    {CUE_TALK, ACTOR_PRACTICING_BOY, CONDITION_ALWAYS, MSGNO(MsgChampaThoseBagsAreFullOf)},
-    {CUE_TALK, ACTOR_EOLEOS_FRIEND, CONDITION_ALWAYS, MSGNO(MsgChampaIWantToPlayWith)},
+    {CUE_TALK,
+     ACTOR_PRACTICING_BOY, CONDITION_ALWAYS,
+     MSGNO(MsgChampaThoseBagsAreFullOf)},
+    {CUE_TALK,
+     ACTOR_EOLEOS_FRIEND, CONDITION_ALWAYS,
+     MSGNO(MsgChampaIWantToPlayWith)},
     {CUE_TALK,
      ACTOR_SAILOR_AT_THE_QUIET_CAVES, CONDITION_ALWAYS,
      MSGNO(MsgChampaBriggsFoughtTheOddsTo)},
-    {CUE_TALK, ACTOR_SAILOR_ON_THE_MATRIARCH, CONDITION_ALWAYS, SCRIPT_REF(scChampaTellOfObaba)},
+    {CUE_TALK,
+     ACTOR_SAILOR_ON_THE_MATRIARCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scChampaTellOfObaba)},
     {CUE_TALK,
      ACTOR_SAILOR_ASKING_IF_WELL_LIKED, CONDITION_ALWAYS,
      MSGNO(MsgChampaNowNobodyHasToDo)},
@@ -2082,11 +2245,15 @@ CUE ChampaCuesOnceBriggsSailed[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_SAILOR_ASKING_IF_WELL_LIKED, CONDITION_ALWAYS,
      MSGNO(MsgChampaNobodyReallyLikesToPlay)},
-    {CUE_TALK, ACTOR_WOMAN_ON_THE_CLIFF, CONDITION_ALWAYS, MSGNO(MsgChampaWhenBriggsSetSailWe)},
+    {CUE_TALK,
+     ACTOR_WOMAN_ON_THE_CLIFF, CONDITION_ALWAYS,
+     MSGNO(MsgChampaWhenBriggsSetSailWe)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_WOMAN_ON_THE_CLIFF, CONDITION_ALWAYS,
      MSGNO(MsgChampaIWasJustGazingOut)},
-    {CUE_TALK, ACTOR_FEIZHIS_GIFT, CONDITION_ALWAYS, SCRIPT_REF(scChampaTakeFeizhisGift)},
+    {CUE_TALK,
+     ACTOR_FEIZHIS_GIFT, CONDITION_ALWAYS,
+     SCRIPT_REF(scChampaTakeFeizhisGift)},
     {CUE_TABLE_END},
 };
 

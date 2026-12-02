@@ -1,13 +1,14 @@
 #ifndef ALCHEMY_COLOSSO_GUIDE_H
 #define ALCHEMY_COLOSSO_GUIDE_H
 
-// What a stage's guide in the three Colosso finals matches shows (shared/colosso_guide.c): Isaac
-// fading in on the stage to show the way across, and the blinking pointer that glides over the
-// screen.
+// What a stage's guide in the three Colosso finals matches shows
+// (shared/colosso_guide.c): Isaac fading in on the stage to show the way
+// across, and the blinking pointer that glides over the screen.
 
 #include "types.h"
 
-// UB: the scenes call these before their definitions with no prototype, as functions returning int.
+// UB: the scenes call these before their definitions with no prototype, as
+// functions returning int.
 #if FIX_FUNCTION_SIGNATURES
 void scColossoFadeInWarrior(Sint32 id, Sint32 x, Sint32 z);
 void scColossoShowPointer(Uint32 x, Uint32 y, Uint32 style);

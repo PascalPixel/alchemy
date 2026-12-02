@@ -7,96 +7,96 @@
 #include "static_assert.h"
 #include "types.h"
 
-// The world map's perspective view, in the map's heap slot: the followed position, screen shake,
-// view position, window, pitch and yaw, a 32 by 32 grid of tile ids and zoom, then the still
-// image's state and the region tint.
+// The world map's perspective view, in the map's heap slot: the followed
+// position, screen shake, view position, window, pitch and yaw, a 32 by 32 grid
+// of tile ids and zoom, then the still image's state and the region tint.
 typedef struct WORLD_MAP_VIEW
 {
-    // The followed point, as in MAP_STATE.
-    Sint32       *origin;
-    // The screen shake, as in MAP_STATE.
-    Sint32        shakeX, shakeY, shakeDecay;
-    // NULL at load.
-    Uint8        *script;
-    // MAP_STATE's flags: REG_DISPCNT bits, BG0 to BG3 and the sprites at load.
-    Uint16        shownLayers;
-    // MAP_STATE's wideTiles, 0x80 at load.
-    Uint8         wideTiles;
-    // As MAP_STATE: footprints, tileset animations and blend script.
-    Uint8         animationsAndBlend[205];
-    // The view's top left, x then y, 16.16 fixed-point pixels.
-    FIXED         view[2];
-    // 32 in 16.16 at load.
-    FIXED         scaleX;
-    // 64 in 16.16 at load.
-    FIXED         scaleY;
-    // 16352 in 16.16 at load.
-    FIXED         limitX;
-    // 16352 in 16.16 at load.
-    FIXED         limitY;
-    // No code names it.
-    Uint8         unusedAfterLimitY[4];
-    // Set by fdWorldMapStartStillImage while BG1 shows the drawn map; the tileset animations are
-    // then neither suspended nor resumed.
-    Sint8         animationActive;
+    Sint32       *origin;                     // The followed point, as in
+                                              // MAP_STATE.
+    Sint32        shakeX, shakeY, shakeDecay; // The screen shake, as in
+                                              // MAP_STATE.
+    Uint8        *script;                     // NULL at load.
+    Uint16        shownLayers;                // MAP_STATE's flags: REG_DISPCNT
+                                              // bits, BG0 to BG3 and the
+                                              // sprites at load.
+    Uint8         wideTiles;                  // MAP_STATE's wideTiles, 0x80 at
+                                              // load.
+    Uint8         animationsAndBlend[205];    // As MAP_STATE: footprints,
+                                              // tileset animations and blend
+                                              // script.
+    FIXED         view[2];                    // The view's top left, x then y,
+                                              // 16.16 fixed-point pixels.
+    FIXED         scaleX;                     // 32 in 16.16 at load.
+    FIXED         scaleY;                     // 64 in 16.16 at load.
+    FIXED         limitX;                     // 16352 in 16.16 at load.
+    FIXED         limitY;                     // 16352 in 16.16 at load.
+    Uint8         unusedAfterLimitY[4];       // No code names it.
+    Sint8         animationActive;            // Set by
+                                              // fdWorldMapStartStillImage while
+                                              // BG1 shows the drawn map; the
+                                              // tileset animations are then
+                                              // neither suspended nor resumed.
     Uint8         unused[3];
-    // Screen rows, 0 and 159 at load and 200 and 255 from fdWorldMapStartStillImage; each tick
-    // copies them to shownTop and shownBottom and picks BG mode 2 or 0 from them.
-    Uint16        windowTop;
+    Uint16        windowTop;                  // Screen rows, 0 and 159 at load
+                                              // and 200 and 255 from
+                                              // fdWorldMapStartStillImage; each
+                                              // tick copies them to shownTop
+                                              // and shownBottom and picks BG
+                                              // mode 2 or 0 from them.
     Uint16        windowBottom;
-    // windowTop as the tick update last applied it.
-    Uint16        shownTop;
-    // windowBottom as the tick update last applied it.
-    Uint16        shownBottom;
-    // Cleared by the tick update; not set by name.
-    Uint16        windowPending;
+    Uint16        shownTop;                   // windowTop as the tick update
+                                              // last applied it.
+    Uint16        shownBottom;                // windowBottom as the tick update
+                                              // last applied it.
+    Uint16        windowPending;              // Cleared by the tick update; not
+                                              // set by name.
     Uint8         unusedAfterWindow[6];
-    // The world map's tile offsets (ResourceIdPerspectiveDataA), each tile LZ-compressed.
-    void         *tiles;
+    void         *tiles;                      // The world map's tile offsets
+                                              // (ResourceIdPerspectiveDataA),
+                                              // each tile LZ-compressed.
     Uint8         unusedAfterTiles[4];
-    // 1/65536 turns.
-    Uint16        pitch;
-    // 1/65536 turns.
-    Uint16        yaw;
-    // A row of WorldMapGraphicsResources, by the region the party is in.
-    const Uint32 *resources;
+    Uint16        pitch;                      // 1/65536 turns.
+    Uint16        yaw;                        // 1/65536 turns.
+    const Uint32 *resources;                  // A row of
+                                              // WorldMapGraphicsResources, by
+                                              // the region the party is in.
     Uint8         unusedAfterResources[36];
-    // The world map tile in each of 32 by 32 metatiles.
-    Uint16        tileIds[32 * 32];
-    // The tile each quarter of each layer's block buffer shows, so an unchanged quarter is not
-    // decoded again.
-    Uint16        quarterTiles[8];
-    // Steps left of reloading the area's graphics after the region changed, one a tick from 12
-    // (fdWorldMapPreloadCurrentTileBlock).
-    Sint32        reloadSteps;
-    // 510 pixels at load.
-    Sint32        farPlane;
-    // farPlane scaled by the zoom.
-    Sint32        distance;
-    // The zoom a transition starts from.
-    Sint32        prevZoom;
-    // 16.16 fixed point, toFIXED(1) full size.
-    FIXED         zoom;
-    // A zoom transition's length; 0 when none.
-    Uint16        zoomTransitionFrame;
-    // Ticks of the transition done.
-    Sint16        zoomTransitionStep;
-    // Set when a field Psynergy cast on the World Map has used the second half of the BG tile
-    // buffer; the still image then decodes it again.
-    Sint8         tileBufUsed;
-    // Set while BG1 shows the still image: the view then only shakes BG1.
-    Sint8         stillImageShown;
-    // Set while the view is held for the still image or the map screen: no tile is preloaded, and
-    // without a shake the tick does nothing.
-    Sint8         viewHeld;
-    // The encounter region the tint was chosen for.
-    Sint8         tintRegion;
-    // Brightness steps, darker when negative.
-    Sint8         tint;
-    // The tint the region asks for.
-    Sint8         tintTarget;
-    // Set: the tick update leaves the eye where it is.
-    Sint8         fixedEye;
+    Uint16        tileIds[32 * 32];           // The world map tile in each of
+                                              // 32 by 32 metatiles.
+    Uint16        quarterTiles[8];            // The tile each quarter of each
+                                              // layer's block buffer shows, so
+                                              // an unchanged quarter is not
+                                              // decoded again.
+    Sint32        reloadSteps;         // Steps left of reloading the area's
+                                       // graphics after the region changed, one
+                                       // a tick from 12
+                                       // (fdWorldMapPreloadCurrentTileBlock).
+    Sint32        farPlane;            // 510 pixels at load.
+    Sint32        distance;            // farPlane scaled by the zoom.
+    Sint32        prevZoom;            // The zoom a transition starts from.
+    FIXED         zoom;                // 16.16 fixed point, toFIXED(1) full
+                                       // size.
+    Uint16        zoomTransitionFrame; // A zoom transition's length; 0 when
+                                       // none.
+    Sint16        zoomTransitionStep;  // Ticks of the transition done.
+    Sint8         tileBufUsed;         // Set when a field Psynergy cast on the
+                                       // World Map has used the second half of
+                                       // the BG tile buffer; the still image
+                                       // then decodes it again.
+    Sint8         stillImageShown;     // Set while BG1 shows the still image:
+                                       // the view then only shakes BG1.
+    Sint8         viewHeld;            // Set while the view is held for the
+                                       // still image or the map screen: no tile
+                                       // is preloaded, and without a shake the
+                                       // tick does nothing.
+    Sint8         tintRegion;          // The encounter region the tint was
+                                       // chosen for.
+    Sint8         tint;                // Brightness steps, darker when
+                                       // negative.
+    Sint8         tintTarget;          // The tint the region asks for.
+    Sint8         fixedEye;            // Set: the tick update leaves the eye
+                                       // where it is.
 } WORLD_MAP_VIEW;
 
 STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, view) == 228);

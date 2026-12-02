@@ -1,5 +1,6 @@
-// The Djinn menu's element icon offsets and the icon menus' tables: the waits of a choice made for
-// the player to watch, and the field menu's and the File Screen's choices by icon position.
+// The Djinn menu's element icon offsets and the icon menus' tables: the waits
+// of a choice made for the player to watch, and the field menu's and the File
+// Screen's choices by icon position.
 
 #include "window/screens.h"
 
@@ -8,7 +9,8 @@ Uint8 DjinnMenuElementXOffsets[4] = {0, 2, 0, 2};
 // Each element's icon row in the Djinn menu, in tiles.
 Uint8 DjinnMenuElementYOffsets[4] = {0, 0, 1, 1};
 
-// The icon menu's wait at each step, in ticks, by the icons still to go (mnIconMenuAnimateTo).
+// The icon menu's wait at each step, in ticks, by the icons still to go
+// (mnIconMenuAnimateTo).
 Uint8 MenuSelectionStepDelays[8]  = {46, 20, 28, 24, 30, 44, 29, 32};
 
 // clang-format off

@@ -1,26 +1,29 @@
-// The sound test, which nothing in the game calls; the heard-sound flags the link lobby offers its
-// tunes by; and the fixed 31536 Hz output rate the game sets at start-up. Linked after
-// sySoundPlay's object, with the BIOS sound call between them.
+// The sound test, which nothing in the game calls; the heard-sound flags the
+// link lobby offers its tunes by; and the fixed 31536 Hz output rate the game
+// sets at start-up. Linked after sySoundPlay's object, with the BIOS sound call
+// between them.
 
 #include "sound/sound.h"
 #include "sound/sound_driver_symbols.h"
 #include "sdk/sound_driver.h"
 
-// Unused: the sound test's own empty function, as games/common/sdk/sound/sound.c keeps
-// UnusedDummyFunc; nothing calls it.
+// Unused: the sound test's own empty function, as
+// games/common/sdk/sound/sound.c keeps UnusedDummyFunc; nothing calls it.
 void sySoundTestUnusedDummyFunction(void)
 {
 }
 
-// The sounds the test's three selectors start on: one each for music, jingles and sound effects.
+// The sounds the test's three selectors start on: one each for music, jingles
+// and sound effects.
 static const SOUND_TEST_SOUNDS SoundTestSounds = {
     {0, SOUND_JINGLE_FIRST, SOUND_SE_FIRST}
 };
 
-// Unused: the sound test, which never returns. Up and Down choose a selector (music, jingles, sound
-// effects), Left and Right step its sound by 1 and L and R by 10, A plays it, B silences the music
-// and Start fades it, and Select fades the action sounds and steps the reverb code, from
-// SOUND_REVERB_LONG, which this game's sySoundLoadReverbCode ignores.
+// Unused: the sound test, which never returns. Up and Down choose a selector
+// (music, jingles, sound effects), Left and Right step its sound by 1 and L and
+// R by 10, A plays it, B silences the music and Start fades it, and Select
+// fades the action sounds and steps the reverb code, from SOUND_REVERB_LONG,
+// which this game's sySoundLoadReverbCode ignores.
 void sySoundTestRun(void)
 {
     SOUND_TEST_SOUNDS sounds;
@@ -31,17 +34,17 @@ void sySoundTestRun(void)
     sounds     = SoundTestSounds;
     selector   = 0;
     reverbCode = SOUND_REVERB_LONG;
-    // Clears the build stamp's first word, as The Broken Seal's test does. Nothing in either game
-    // reads the stamp once syCopyBuildStamp has written it at power-on, so nothing on screen
-    // changes.
+    // Clears the build stamp's first word, as The Broken Seal's test does.
+    // Nothing in either game reads the stamp once syCopyBuildStamp has written
+    // it at power-on, so nothing on screen changes.
     IO_WRITE32(0, &BuildStampWork[0]);
     SoundVBlankStateWork.soundTestActive = 1;
     clipCountdown                        = 20;
 
     for (;;)
     {
-        // A countdown, restarted whenever the mixer has clipped a sample since the last tick;
-        // nothing reads it.
+        // A countdown, restarted whenever the mixer has clipped a sample since
+        // the last tick; nothing reads it.
         if (clipCountdown != 0)
             clipCountdown--;
 
@@ -87,8 +90,8 @@ void sySoundTestRun(void)
     }
 }
 
-// Unused: replaces SoundCommandMask, or flips the bits named with AUDIO_COMMAND_TOGGLE. Nothing
-// calls it and nothing reads the mask.
+// Unused: replaces SoundCommandMask, or flips the bits named with
+// AUDIO_COMMAND_TOGGLE. Nothing calls it and nothing reads the mask.
 void sySoundUpdateCommandMask(Uint32 command)
 {
     Uint32 toggle  = command & AUDIO_COMMAND_TOGGLE;
@@ -100,7 +103,8 @@ void sySoundUpdateCommandMask(Uint32 command)
         SoundCommandMask = command;
 }
 
-// Returns the music sySoundPlay last started: MUS_SILENCE before any and after a fade.
+// Returns the music sySoundPlay last started: MUS_SILENCE before any and after
+// a fade.
 Uint16 sySoundGetCurrentBGM(void)
 {
     return CurrentBgm;
@@ -112,7 +116,8 @@ enum
     SOUND_FLAG_COUNT = 1024
 };
 
-// Returns sound `sound`'s bit in SoundFlags, one bit for each of the SOUND_FLAG_COUNT sound ids.
+// Returns sound `sound`'s bit in SoundFlags, one bit for each of the
+// SOUND_FLAG_COUNT sound ids.
 Bool sySoundFlagTest(Sint32 sound)
 {
     Sint32 mask;
@@ -153,15 +158,16 @@ void sySoundFlagClear(Sint32 sound)
 // The fixed output rate sySoundInit sets for the whole game.
 enum
 {
-    // Samples a second: SOUND_MODE_FREQ_GAME's rate.
-    SOUND_FIXED_RATE               = 31536,
+    SOUND_FIXED_RATE               = 31536, // Samples a second:
+                                            // SOUND_MODE_FREQ_GAME's rate.
     // SOUND_FIXED_RATE over the 59.7275 frames a second, rounded.
     SOUND_FIXED_SAMPLES_PER_VBLANK = 528
 };
 
-// Sets direct sound to the fixed SOUND_FIXED_RATE with SOUND_FIXED_SAMPLES_PER_VBLANK samples a
-// frame, keeping mode's rate nibble, clears the two PCM buffers and points DMA 1 and 2 at them,
-// then restarts timer 0 as the screen's last line begins.
+// Sets direct sound to the fixed SOUND_FIXED_RATE with
+// SOUND_FIXED_SAMPLES_PER_VBLANK samples a frame, keeping mode's rate nibble,
+// clears the two PCM buffers and points DMA 1 and 2 at them, then restarts
+// timer 0 as the screen's last line begins.
 void sySoundSetFixedSampleFrequency(Uint32 mode)
 {
     struct SoundInfo *work = SOUND_INFO_PTR;
@@ -170,8 +176,10 @@ void sySoundSetFixedSampleFrequency(Uint32 mode)
     Uint32            control;
     volatile Uint8   *vcount;
 
-    mode = (mode >> SOUND_MODE_FREQ_SHIFT) & (SOUND_MODE_FREQ >> SOUND_MODE_FREQ_SHIFT);
-    work->transferPeriod      = SOUND_PCM_BUFFER_SIZE / SOUND_FIXED_SAMPLES_PER_VBLANK;
+    mode = (mode >> SOUND_MODE_FREQ_SHIFT)
+         & (SOUND_MODE_FREQ >> SOUND_MODE_FREQ_SHIFT);
+    work->transferPeriod =
+        SOUND_PCM_BUFFER_SIZE / SOUND_FIXED_SAMPLES_PER_VBLANK;
     work->outputRate          = SOUND_FIXED_RATE;
     work->rate                = mode;
     samples                   = SOUND_FIXED_SAMPLES_PER_VBLANK;
@@ -181,7 +189,8 @@ void sySoundSetFixedSampleFrequency(Uint32 mode)
     control                   = 0;
     IO_WRITE16(control, &REG_TM0CNT_H);
     // Timer 0 overflows twice a sample: half a frame's cycles over its samples.
-    IO_WRITE16(__divsi3(-(SOUND_CYCLES_PER_VBLANK / 2), samples), &REG_TM0CNT_L);
+    IO_WRITE16(__divsi3(-(SOUND_CYCLES_PER_VBLANK / 2), samples),
+               &REG_TM0CNT_L);
     buf = MixerPcmBuffer;
     // Each channel's buffer here is twice the driver's own.
     syWordsClear(buf, 4 * SOUND_PCM_BUFFER_SIZE);

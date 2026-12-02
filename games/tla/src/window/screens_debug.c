@@ -1,20 +1,24 @@
-// The debug destination menu, the flag browser, the Pause menu's choices, and the debug browsers of
-// icons and portraits. Part of screens.c.
+// The debug destination menu, the flag browser, the Pause menu's choices, and
+// the debug browsers of icons and portraits. Part of screens.c.
 
 #include "field/engine_stubs.h"
 
-// Where the debug destination row's colons and its second column (the entrance number and the area
-// name) start, in pixels; further right in Japanese.
+// Where the debug destination row's colons and its second column (the entrance
+// number and the area name) start, in pixels; further right in Japanese.
 #define DEBUG_ROW_COLON_X  JAPANESE_OR(100, 74)
 #define DEBUG_ROW_SECOND_X JAPANESE_OR(110, 82)
 
-// Draws the debug scene and entrance numbers with their scene code and area name. The first line
-// has the scene's code (MsgDebugSceneCode + scene) and, beside it, the area its entrance leads to
-// (MsgDebugAreaName + area); the numbers, three digits each, go under them.
-void mnDebugSceneSelectDrawRow(void *window, Sint16 scene, const Sint16 *entrance)
+// Draws the debug scene and entrance numbers with their scene code and area
+// name. The first line has the scene's code (MsgDebugSceneCode + scene) and,
+// beside it, the area its entrance leads to (MsgDebugAreaName + area); the
+// numbers, three digits each, go under them.
+void mnDebugSceneSelectDrawRow(void         *window,
+                               Sint16        scene,
+                               const Sint16 *entrance)
 {
     Sint16 selected = scene;
-    Sint32 label    = fdAreaGetNameIndexStub(selected, *entrance) + (Sint32)MsgDebugAreaName;
+    Sint32 label =
+        fdAreaGetNameIndexStub(selected, *entrance) + (Sint32)MsgDebugAreaName;
 
     mnWindowSpritePrepareForRedraw(window);
     mnTextDrawNumber(selected, 3, window, 0, 14);
@@ -25,9 +29,9 @@ void mnDebugSceneSelectDrawRow(void *window, Sint16 scene, const Sint16 *entranc
     mnTextDrawMessage(label, window, DEBUG_ROW_SECOND_X, 0);
 }
 
-// The debug destination menu: picks a scene and an entrance, starting from the scene the party came
-// from, and sends the party there with A; returns -1 after setting the destination and -2 when B
-// cancels.
+// The debug destination menu: picks a scene and an entrance, starting from the
+// scene the party came from, and sends the party there with A; returns -1 after
+// setting the destination and -2 when B cancels.
 Sint16 mnDebugSceneSelectRun(void)
 {
     Sint32   arrowSlot;
@@ -51,7 +55,8 @@ Sint16 mnDebugSceneSelectRun(void)
 
     for (;;)
     {
-        result = (Sint16)mnDebugSceneSelectHandleRowInput(window, scene, &entrance, &field);
+        result = (Sint16)mnDebugSceneSelectHandleRowInput(
+            window, scene, &entrance, &field);
         if (result == -1)
         {
             mnArrowRelease(arrowSlot);
@@ -66,8 +71,9 @@ Sint16 mnDebugSceneSelectRun(void)
             return result;
         }
 
-        mnArrowSetPos(
-            &arrow, DEBUG_SCENE_SELECTOR_COLON_X, field * 14 + DEBUG_SCENE_SELECTOR_FIRST_ROW_Y);
+        mnArrowSetPos(&arrow,
+                      DEBUG_SCENE_SELECTOR_COLON_X,
+                      field * 14 + DEBUG_SCENE_SELECTOR_FIRST_ROW_Y);
         scene = result;
         sySynch(1);
     }
@@ -75,24 +81,27 @@ Sint16 mnDebugSceneSelectRun(void)
 
 #undef DEBUG_ROW_COLON_X
 #undef DEBUG_ROW_SECOND_X
-// The debug destination menu's range: its scene runs 0 to DEBUG_SCENE_MAX, its entrance 0 to
-// DEBUG_ENTRANCE_MAX.
+// The debug destination menu's range: its scene runs 0 to DEBUG_SCENE_MAX, its
+// entrance 0 to DEBUG_ENTRANCE_MAX.
 #define DEBUG_SCENE_MAX     324
 #define DEBUG_ENTRANCE_MAX  99
 
-// The flag browser's pages of DEBUG_FLAG_ROWS rows of DEBUG_FLAGS_PER_ROW flags, 256 a page: every
-// game flag.
+// The flag browser's pages of DEBUG_FLAG_ROWS rows of DEBUG_FLAGS_PER_ROW
+// flags, 256 a page: every game flag.
 #define DEBUG_FLAG_PAGES    16
 #define DEBUG_FLAG_ROWS     16
 #define DEBUG_FLAGS_PER_ROW 16
 
-// Edits the debug scene or entrance, returning -1 to exit and -2 to cancel, else the scene after
-// this tick's keys. Up and Down switch the field (`field`: 0 scene, 1 entrance), Left and Right
-// step by one and wrap at either end. R and L step a scene by DEBUG_LARGE_STEP, setting the
-// entrance to 0, and past either end go to the other; they step an entrance as far, wrapping by
+// Edits the debug scene or entrance, returning -1 to exit and -2 to cancel,
+// else the scene after this tick's keys. Up and Down switch the field (`field`:
+// 0 scene, 1 entrance), Left and Right step by one and wrap at either end. R
+// and L step a scene by DEBUG_LARGE_STEP, setting the entrance to 0, and past
+// either end go to the other; they step an entrance as far, wrapping by
 // DEBUG_ENTRANCE_MAX (95 + 10 gives 6).
-Sint32
-mnDebugSceneSelectHandleRowInput(Sint32 window, Sint16 scene, Sint16 *entrance, Sint16 *field)
+Sint32 mnDebugSceneSelectHandleRowInput(Sint32  window,
+                                        Sint16  scene,
+                                        Sint16 *entrance,
+                                        Sint16 *field)
 {
     if (PerWork.repeat & KEY_A)
         return -1;
@@ -175,8 +184,8 @@ mnDebugSceneSelectHandleRowInput(Sint32 window, Sint16 scene, Sint16 *entrance, 
     return scene;
 }
 
-// The flag browser: shows a page of flags and takes input until closed, starting on page 8. Returns
-// 0.
+// The flag browser: shows a page of flags and takes input until closed,
+// starting on page 8. Returns 0.
 Sint32 mnDebugFlagEditorRun(void)
 {
     MENU_SPR cursorSprite;
@@ -209,8 +218,8 @@ Sint32 mnDebugFlagEditorRun(void)
     return 0;
 }
 
-// Writes the lowest count digits of value (up to five), most significant first, to out as uppercase
-// hexadecimal, without a terminating zero.
+// Writes the lowest count digits of value (up to five), most significant first,
+// to out as uppercase hexadecimal, without a terminating zero.
 void mnStringFormatHexDigits(Uint32 value, Uint32 count, Uint8 *out)
 {
     Uint8  digits[8];
@@ -233,9 +242,9 @@ void mnStringFormatHexDigits(Uint32 value, Uint32 count, Uint8 *out)
         *out++ = digits[i];
 }
 
-// Draws one page of 256 flags as sixteen rows of hexadecimal labels and bits. Each row: its first
-// flag's number in three hex digits, then its 16 flags as 0 or 1, lowest first, under a heading of
-// hex digits.
+// Draws one page of 256 flags as sixteen rows of hexadecimal labels and bits.
+// Each row: its first flag's number in three hex digits, then its 16 flags as 0
+// or 1, lowest first, under a heading of hex digits.
 void mnDebugFlagEditorDrawTable(Sint32 window, Sint32 page)
 {
     Sint32 row;
@@ -244,9 +253,9 @@ void mnDebugFlagEditorDrawTable(Sint32 window, Sint32 page)
     Uint8  label[5];
     char   bits[17];
 
-    // UB: called with no argument; the window it redraws is this one, left where the argument would
-    // be. The ROM's code makes the call with no declaration in scope; the cast to an unprototyped
-    // function keeps it so.
+    // UB: called with no argument; the window it redraws is this one, left
+    // where the argument would be. The ROM's code makes the call with no
+    // declaration in scope; the cast to an unprototyped function keeps it so.
 #if FIX_FUNCTION_SIGNATURES
     mnWindowSpritePrepareForRedraw(window);
 #else
@@ -280,10 +289,11 @@ void mnDebugFlagEditorDrawTable(Sint32 window, Sint32 page)
     }
 }
 
-// Moves within the flag grid, changes pages, or toggles the selected flag. Returns 1 when
-// flags/page need redrawing, -1 to close, and 0 otherwise. A toggles flag page * 256 + row * 16 +
-// column; B or Select closes. L and R turn a page, wrapping at either end; with Start held they
-// jump DEBUG_LARGE_STEP, to the other end when that passes it (5 - 10 gives 15).
+// Moves within the flag grid, changes pages, or toggles the selected flag.
+// Returns 1 when flags/page need redrawing, -1 to close, and 0 otherwise. A
+// toggles flag page * 256 + row * 16 + column; B or Select closes. L and R turn
+// a page, wrapping at either end; with Start held they jump DEBUG_LARGE_STEP,
+// to the other end when that passes it (5 - 10 gives 15).
 Sint32 mnDebugFlagEditorHandleInput(Sint32 window, Sint32 *page, Sint32 *cursor)
 {
     Sint32 *row = &cursor[1];
@@ -349,26 +359,29 @@ Sint32 mnDebugFlagEditorHandleInput(Sint32 window, Sint32 *page, Sint32 *cursor)
     return 0;
 }
 
-// Unused: an empty function, the twin of the window object's mnSelectionMenuReservedNoOperation.
-// Nothing calls it.
+// Unused: an empty function, the twin of the window object's
+// mnSelectionMenuReservedNoOperation. Nothing calls it.
 UNUSED void mnReservedNoOperation(void)
 {
 }
 
-// Sets the Djinni's collected flag, then adds it to the specified party member. The flag is
-// FLAG_DJINN_FIRST + DJINN_PER_ELEMENT * element + index.
+// Sets the Djinni's collected flag, then adds it to the specified party member.
+// The flag is FLAG_DJINN_FIRST + DJINN_PER_ELEMENT * element + index.
 void mnDjinnSetFoundFlagAndAdd(Sint32 member, Sint32 element, Sint32 index)
 {
     syGameFlagSet((element * DJINN_PER_ELEMENT) + index + FLAG_DJINN_FIRST);
     gmDjinnGiveStub(member, element, index);
-} // The Pause menu's choices, a tilemap palette-bit rectangle, and the debug browsers of icons and
+} // The Pause menu's choices, a tilemap palette-bit rectangle, and the debug
+  // browsers of icons and
 
 // portraits. Part of screens.c.
 
-// Handles Save your quest, Sleep and Change settings from the Pause menu. Saving is refused, with
-// its message, while FLAG_CANNOT_SAVE_HERE or FLAG_NO_PLACE_TO_SAVE is set. A refused or cancelled
-// save or a cancelled settings menu reopens the Pause menu on the same entry; cancelling the Pause
-// menu returns -1. Sleep shows its message and sets SleepRequested. Otherwise returns 0.
+// Handles Save your quest, Sleep and Change settings from the Pause menu.
+// Saving is refused, with its message, while FLAG_CANNOT_SAVE_HERE or
+// FLAG_NO_PLACE_TO_SAVE is set. A refused or cancelled save or a cancelled
+// settings menu reopens the Pause menu on the same entry; cancelling the Pause
+// menu returns -1. Sleep shows its message and sets SleepRequested. Otherwise
+// returns 0.
 Sint32 mnPauseMenuRun(void)
 {
     Sint32 selection = 0;
@@ -408,12 +421,16 @@ again:
     return 0;
 }
 
-// Sets (`set` 1) or clears (0) bit 12 of the tilemap entries of the `width` x `height` tile
-// rectangle at (x, y) inside `window`, clipped to the screen: bit 12 is the lowest bit of the
-// entry's palette number, so this switches the rectangle between two palettes, such as 15 and 14.
-// Nothing calls it.
-UNUSED void mnWindowSetTextTileBitRect(
-    const WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height, Uint32 set)
+// Sets (`set` 1) or clears (0) bit 12 of the tilemap entries of the `width` x
+// `height` tile rectangle at (x, y) inside `window`, clipped to the screen: bit
+// 12 is the lowest bit of the entry's palette number, so this switches the
+// rectangle between two palettes, such as 15 and 14. Nothing calls it.
+UNUSED void mnWindowSetTextTileBitRect(const WINDOW *window,
+                                       Sint32        x,
+                                       Sint32        y,
+                                       Sint32        width,
+                                       Sint32        height,
+                                       Uint32        set)
 {
     WIN_STATE *state  = (WIN_STATE *)RamHeapSlots->windowState;
 
@@ -435,8 +452,8 @@ UNUSED void mnWindowSetTextTileBitRect(
         height += y;
         y       = 0;
     }
-    // BUG: tests the bottom against the screen's width, so a window reaching below the screen draws
-    // into the map's unseen rows.
+    // BUG: tests the bottom against the screen's width, so a window reaching
+    // below the screen draws into the map's unseen rows.
 #if FIX_RECT_BOTTOM_CLIP
     if (y + height > DISPLAY_TILE_HEIGHT - 1)
     {
@@ -468,18 +485,20 @@ UNUSED void mnWindowSetTextTileBitRect(
     }
 }
 
-// The icon browser's kinds (items, Psynergy and status patterns), and its pages of
-// ICON_BROWSER_PAGE_ICONS icons, ICON_BROWSER_ROW_ICONS to a row.
+// The icon browser's kinds (items, Psynergy and status patterns), and its pages
+// of ICON_BROWSER_PAGE_ICONS icons, ICON_BROWSER_ROW_ICONS to a row.
 #define ICON_BROWSER_KINDS      3
 #define ICON_BROWSER_PAGES      12
 #define ICON_BROWSER_PAGE_ICONS 32
 #define ICON_BROWSER_ROW_ICONS  8
 
-// Browses pages of item, Psynergy and status-pattern icons, suspending the field's actor system
-// while the browser owns its window and cache entries. L and R switch the kind, Left and Right turn
-// its pages (item and Psynergy icons from page * ICON_BROWSER_PAGE_ICONS on; the status patterns
-// are the first page's on every page, whatever the heading says), A or B closes it. Returns 0. The
-// debug rooms open it (debug/level.c, debug/psynergy_test.c, debug/shop_test.c).
+// Browses pages of item, Psynergy and status-pattern icons, suspending the
+// field's actor system while the browser owns its window and cache entries. L
+// and R switch the kind, Left and Right turn its pages (item and Psynergy icons
+// from page * ICON_BROWSER_PAGE_ICONS on; the status patterns are the first
+// page's on every page, whatever the heading says), A or B closes it. Returns
+// 0. The debug rooms open it (debug/level.c, debug/psynergy_test.c,
+// debug/shop_test.c).
 Sint32 mnDebugBrowserIcons(void)
 {
     Bool    redraw;
@@ -545,7 +564,8 @@ Sint32 mnDebugBrowserIcons(void)
             base = page * ICON_BROWSER_PAGE_ICONS;
             mnTextDrawNumberInWindow(base, 3, window, 64, 8);
             mnTextDrawStringInWindow(IconBrowserRangeDash, window, 88, 8);
-            mnTextDrawNumberInWindow(base + ICON_BROWSER_PAGE_ICONS - 1, 3, window, 96, 8);
+            mnTextDrawNumberInWindow(
+                base + ICON_BROWSER_PAGE_ICONS - 1, 3, window, 96, 8);
             for (i = 0; i < ICON_BROWSER_PAGE_ICONS; i++)
             {
                 slot = -1;
@@ -555,18 +575,21 @@ Sint32 mnDebugBrowserIcons(void)
                 if (kind == 0)
                 {
                     mnIconBuildItemIconTiles(base + i, 1, &slot, &tile, kind);
-                    mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
+                    mnWindowSpriteCreate(
+                        slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
                 }
                 else if (kind == 1)
                 {
                     mnIconBuildAbilityIconTiles(base + i, 1, &slot, &tile, 0);
-                    mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
+                    mnWindowSpriteCreate(
+                        slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
                 }
                 else
                 {
                     slot = syVRAMCacheFindFreeEntry();
                     mnIconBuildMiscellaneousIconTiles(i, 0, slot);
-                    mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
+                    mnWindowSpriteCreate(
+                        slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
                 }
             }
         }
@@ -577,9 +600,10 @@ Sint32 mnDebugBrowserIcons(void)
     return 0;
 }
 
-// A debug browser of the portraits: left and right step through PortraitCharacterMap and then
-// PortraitSpriteMap, L and R by DEBUG_LARGE_STEP, each drawn with its number and its name from
-// MsgNamesMasterPoi; A or B leaves.
+// A debug browser of the portraits: left and right step through
+// PortraitCharacterMap and then PortraitSpriteMap, L and R by DEBUG_LARGE_STEP,
+// each drawn with its number and its name from MsgNamesMasterPoi; A or B
+// leaves.
 Sint32 mnDebugBrowserPortraits(void)
 {
     WIN_STATE *state;
@@ -599,8 +623,8 @@ Sint32 mnDebugBrowserPortraits(void)
     state                   = (WIN_STATE *)RamHeapSlots->windowState;
     redraw                  = TRUE;
     portrait                = mnPortraitOpenWindow(0, 0, 10, 5);
-    window                  = mnWindowCreate(10, 10, 14, 3, WINDOW_FLAG_INSTANT);
-    index                   = 0;
+    window = mnWindowCreate(10, 10, 14, 3, WINDOW_FLAG_INSTANT);
+    index  = 0;
     for (i = 0; PortraitCharacterMap[i * 2] != -1; i++)
     {
     }
@@ -648,7 +672,8 @@ Sint32 mnDebugBrowserPortraits(void)
             slot = state->portraitSprites[portraitSlot];
             mnIconLoadWithPalette(glyph, 0, &slot, &tile, palette, 1);
             mnTextDrawNumberInWindow(index, 2, window, 0, 0);
-            mnTextDrawMessageAsTiles(index + (Sint32)MsgNamesMasterPoi, window, 24, 0);
+            mnTextDrawMessageAsTiles(
+                index + (Sint32)MsgNamesMasterPoi, window, 24, 0);
         }
         sySynch(1);
     }

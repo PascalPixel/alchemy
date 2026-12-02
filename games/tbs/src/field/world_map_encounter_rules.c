@@ -1,13 +1,14 @@
-// Where the World Map's random battles come from: each region of the map, and its forests, take
-// their own encounter zone.
+// Where the World Map's random battles come from: each region of the map, and
+// its forests, take their own encounter zone.
 
 #include "field/world_map_encounter_rules.h"
 #include "djinn_ids.h"
 #include "field/field.h"
 #include "field/field_engine.h"
 
-// The World Map's encounter zones (WORLD_MAP_ENCOUNTER_RULE): {encounter region, battle environment
-// (-1 for any), flag (-1, or a flag that turns the rule off once set), zone}, ended by region -1.
+// The World Map's encounter zones (WORLD_MAP_ENCOUNTER_RULE): {encounter
+// region, battle environment (-1 for any), flag (-1, or a flag that turns the
+// rule off once set), zone}, ended by region -1.
 const WORLD_MAP_ENCOUNTER_RULE WorldMapEncounterRules[] = {
     {WORLD_MAP_ENCOUNTER_REGION_VALE_VAULT,
      BATTLE_ENVIRONMENT_BEACH, -1,
@@ -108,9 +109,10 @@ const WORLD_MAP_ENCOUNTER_RULE WorldMapEncounterRules[] = {
     {-1},
 };
 
-// The encounter of each Djinni battle (fdEncounterGetDjinnFormation): {zone, slot}, by Djinni
-// number (element * 20 + index). Each element has room for 20 Djinn but this game has 7; the rows
-// for the other 13 go on through the zone's eight slots, though no Djinni there is ever fought.
+// The encounter of each Djinni battle (fdEncounterGetDjinnFormation): {zone,
+// slot}, by Djinni number (element * 20 + index). Each element has room for 20
+// Djinn but this game has 7; the rows for the other 13 go on through the zone's
+// eight slots, though no Djinni there is ever fought.
 const DJINNI_BATTLE EncounterDjinnBattles[] = {
     [DJINNI_FLINT]      = {ENCOUNTER_ZONE_VENUS_DJINN,   0},
     [DJINNI_GRANITE]    = {ENCOUNTER_ZONE_VENUS_DJINN,   1},

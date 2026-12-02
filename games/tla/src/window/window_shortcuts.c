@@ -1,10 +1,11 @@
-// The window that shows the area's name, and removing an item from the party's inventory. Part of
-// window.c.
+// The window that shows the area's name, and removing an item from the party's
+// inventory. Part of window.c.
 
 void mnAreaNameWindowUpdate(void);
 
-// Shows the area's name in a window near the top of the screen for AREA_NAME_WINDOW_TICKS, kept in
-// the field state until mnAreaNameWindowUpdate closes it.
+// Shows the area's name in a window near the top of the screen for
+// AREA_NAME_WINDOW_TICKS, kept in the field state until mnAreaNameWindowUpdate
+// closes it.
 void mnAreaNameWindowShow(void)
 {
     FIELD_STATE        *fieldState;
@@ -20,11 +21,12 @@ void mnAreaNameWindowShow(void)
     state      = &MainRoutineStateWork;
     x          = 8;
     y          = 8;
-    areaMsg    = fdAreaGetNameIndexStub(state->next, state->entrance) + (Sint32)&MsgDebugAreaName;
+    areaMsg    = fdAreaGetNameIndexStub(state->next, state->entrance)
+               + (Sint32)&MsgDebugAreaName;
     mnTextGetMessageSize(areaMsg, &x, &y, &width, &height);
-    x                        = (DISPLAY_TILE_WIDTH - width) >> 1;
-    y                        = (10 - height) >> 1;
-    nameWindow               = mnWindowCreate(x, y, width, height, WINDOW_FLAG_INSTANT);
+    x          = (DISPLAY_TILE_WIDTH - width) >> 1;
+    y          = (10 - height) >> 1;
+    nameWindow = mnWindowCreate(x, y, width, height, WINDOW_FLAG_INSTANT);
     fieldState->noticeWindow = nameWindow;
     mnTextDrawMessage(areaMsg, (Sint32)nameWindow, 0, 0);
     fieldState->noticeFrame = AREA_NAME_WINDOW_TICKS;

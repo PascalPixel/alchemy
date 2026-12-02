@@ -17,7 +17,8 @@ const Sint32 FieldPsynergyCastColors[] = {
 
 const Sint32        FieldEffectUntargetedActorScript[] = {SC_RELEASE};
 
-// The resident copy of the scripts EFFECT_SCRIPT_MASK picks, by enum EFFECT_DURATION.
+// The resident copy of the scripts EFFECT_SCRIPT_MASK picks, by enum
+// EFFECT_DURATION.
 const Sint32 *const FieldEffectDurationScripts[]       = {
     [EFFECT_SCRIPT_SHORT]  = FieldEffectShortEffectScript,
     [EFFECT_SCRIPT_MEDIUM] = FieldEffectMediumEffectScript,

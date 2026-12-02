@@ -1,5 +1,5 @@
-// The debug screens' labels: the flag and destination browsers' colon and hex digits, and the icon
-// browser's headings (mnDebugBrowserIcons).
+// The debug screens' labels: the flag and destination browsers' colon and hex
+// digits, and the icon browser's headings (mnDebugBrowserIcons).
 
 #include "types.h"
 

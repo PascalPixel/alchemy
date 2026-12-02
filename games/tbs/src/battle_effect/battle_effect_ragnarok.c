@@ -1,36 +1,39 @@
 // Ragnarok. Part of battle_effect.c.
 
 // FlameBladeSheet's blade, then FlashBurstSheet's pictures.
-#define RAGNAROK_BLADE_WIDTH       64
-#define RAGNAROK_BLADE_HEIGHT      128
-#define RAGNAROK_FLASH_PICTURES    PICTURE_BYTES(RAGNAROK_BLADE)
-// The blade comes down to RAGNAROK_BLADE_HOLD_TOP, and is cut off at the canvas row
-// RAGNAROK_BLADE_FLOOR as it sinks into the ground.
-#define RAGNAROK_BLADE_HOLD_TOP    16
-#define RAGNAROK_BLADE_FLOOR       104
+#define RAGNAROK_BLADE_WIDTH      64
+#define RAGNAROK_BLADE_HEIGHT     128
+#define RAGNAROK_FLASH_PICTURES   PICTURE_BYTES(RAGNAROK_BLADE)
+// The blade comes down to RAGNAROK_BLADE_HOLD_TOP, and is cut off at the canvas
+// row RAGNAROK_BLADE_FLOOR as it sinks into the ground.
+#define RAGNAROK_BLADE_HOLD_TOP   16
+#define RAGNAROK_BLADE_FLOOR      104
 // A flash waits out its life, the ring's inner ones least, and in its last
 // RAGNAROK_FLASH_BURN_TICKS burns down through six pictures, three ticks each.
-#define RAGNAROK_FLASH_LIFE        25
-#define RAGNAROK_FLASH_BURN_TICKS  18
+#define RAGNAROK_FLASH_LIFE       25
+#define RAGNAROK_FLASH_BURN_TICKS 18
 // The canvas row the sparks bounce on.
-#define RAGNAROK_GROUND_Y          108
+#define RAGNAROK_GROUND_Y         108
 
 // Columns and particles.
-#define RAGNAROK_COLUMNS           2   // columns that strike
-#define RAGNAROK_SEEDED            3   // columns given particles; the third is unused
-#define RAGNAROK_FLASHES           16  // flashes kept per column
-#define RAGNAROK_RING              12  // of which drawn as the ring
-#define RAGNAROK_SPARKS            340 // sparks kept per column
-#define RAGNAROK_DRAWN_SPARKS      256 // of which flown
+#define RAGNAROK_COLUMNS          2 // columns that strike
+#define RAGNAROK_SEEDED       3  // columns given particles; the third is unused
+#define RAGNAROK_FLASHES      16 // flashes kept per column
+#define RAGNAROK_RING         12 // of which drawn as the ring
+#define RAGNAROK_SPARKS       340     // sparks kept per column
+#define RAGNAROK_DRAWN_SPARKS 256     // of which flown
 
-#define RAGNAROK_TICKS             80
-#define RAGNAROK_BLADE_SWING_TICKS 10  // the blade comes down
-#define RAGNAROK_BLADE_HOLD_TICK   20  // then holds, then creeps on
-#define RAGNAROK_BLADE_LAST_TICK   39  // the blade is gone after it
-#define RAGNAROK_FIRST_STRIKE_TICK 16  // each column strikes 8 ticks after the last
-#define RAGNAROK_DAMAGE_TICK       40  // the damage is shown
+#define RAGNAROK_TICKS        80
+#define RAGNAROK_BLADE_SWING_TICKS 10 // the blade comes down
+#define RAGNAROK_BLADE_HOLD_TICK   20 // then holds, then creeps on
+#define RAGNAROK_BLADE_LAST_TICK   39 // the blade is gone after it
+#define RAGNAROK_FIRST_STRIKE_TICK                                             \
+    16                                // each column strikes 8 ticks after the
+                                      // last
+#define RAGNAROK_DAMAGE_TICK 40       // the damage is shown
 
-// A huge flaming blade swings down over the targets and light bursts over them twice.
+// A huge flaming blade swings down over the targets and light bursts over them
+// twice.
 //
 // Abilities: Ragnarok.
 void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
@@ -49,9 +52,9 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
     motes         = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_SHEET);
 
     user          = btObjectGetStub(args->user)->actor;
-    // Nothing in the effect or the battle reads the variant afterwards. XXX (no evidence): why it
-    // is forced to the stronger one; the store changes nothing the game shows, so only the author's
-    // intent would say.
+    // Nothing in the effect or the battle reads the variant afterwards. XXX (no
+    // evidence): why it is forced to the stronger one; the store changes
+    // nothing the game shows, so only the author's intent would say.
     args->variant = EFFECT_VARIANT_STRONGER;
     state->args   = args;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
@@ -62,12 +65,14 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
     fdActorSetAnimationSpeedStub(user, ANIM_STEP_NORMAL * 3);
 
     btResourceLoadAndDecompress(RESOURCE_FLAME_BLADE_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(
-        RESOURCE_FLASH_BURST_SHEET, state->sheet + RAGNAROK_FLASH_PICTURES, 1, 0);
+    btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET,
+                                state->sheet + RAGNAROK_FLASH_PICTURES,
+                                1,
+                                0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
 
-    // Flashes and sparks for three columns, though only two strike: the third's random draws are
-    // still taken.
+    // Flashes and sparks for three columns, though only two strike: the third's
+    // random draws are still taken.
     for (column = 0; column != RAGNAROK_SEEDED; column++)
     {
         for (i = 0; i != RAGNAROK_FLASHES; i++)
@@ -89,9 +94,10 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
             Sint32    speed;
             Sint32    angle;
 
-            speed            = (syRandom() & 0x1ff) + 32;
-            angle            = syRandom() & TRIG_ANGLE_MASK;
-            spark->x         = toFIXED(RagnarokStrikeColumns[state->args->side][column]);
+            speed = (syRandom() & 0x1ff) + 32;
+            angle = syRandom() & TRIG_ANGLE_MASK;
+            spark->x =
+                toFIXED(RagnarokStrikeColumns[state->args->side][column]);
             spark->y         = toFIXED(88);
             spark->velocityX = (sySin(angle) * speed) >> 6;
             spark->velocityY = -(syCos(angle) * speed * 2) >> 6;
@@ -99,7 +105,8 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
         }
     }
 
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     for (frame = 0; frame != RAGNAROK_TICKS; frame++)
     {
@@ -120,7 +127,8 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         }
 
-        // The blade: down 16 pixels a tick from above the canvas, held, then creeping on.
+        // The blade: down 16 pixels a tick from above the canvas, held, then
+        // creeping on.
         if (frame <= RAGNAROK_BLADE_LAST_TICK)
         {
             Sint32 height;
@@ -166,7 +174,8 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
             }
             if (top + RAGNAROK_BLADE_HEIGHT > RAGNAROK_BLADE_FLOOR)
             {
-                height = height - top - (RAGNAROK_BLADE_HEIGHT - RAGNAROK_BLADE_FLOOR);
+                height = height - top
+                       - (RAGNAROK_BLADE_HEIGHT - RAGNAROK_BLADE_FLOOR);
             }
             if (height > 0)
             {
@@ -207,20 +216,23 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
                 }
                 for (i = 0; i != RAGNAROK_RING; i++)
                 {
-                    PARTICLE *flash = &state->particles[column * RAGNAROK_FLASHES + i];
+                    PARTICLE *flash =
+                        &state->particles[column * RAGNAROK_FLASHES + i];
 
-                    Sint32    x;
-                    Sint32    life;
-                    Sint32    y;
+                    Sint32 x;
+                    Sint32 life;
+                    Sint32 y;
 
                     y    = FIXEDtoINT(flash->y);
-                    x    = FIXEDtoINT(flash->x) + RagnarokStrikeColumns[state->args->side][column];
+                    x    = FIXEDtoINT(flash->x)
+                         + RagnarokStrikeColumns[state->args->side][column];
                     life = flash->variant;
                     if (life >= 0 && life < RAGNAROK_FLASH_BURN_TICKS)
                     {
                         blit[0](canvas,
                                 state->sheet
-                                    + RagnarokFlashPictures[life / 3] * PICTURE_BYTES(FLASH_BURST)
+                                    + RagnarokFlashPictures[life / 3]
+                                          * PICTURE_BYTES(FLASH_BURST)
                                     + RAGNAROK_FLASH_PICTURES,
                                 x - FLASH_BURST_WIDTH / 2,
                                 y + 56,
@@ -260,15 +272,21 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
                             {
                                 Uint8 *picture;
                                 Sint32 lane;
-                                Sint32 drawY  = FIXEDtoINT(y);
-                                Sint32 drawX  = FIXEDtoINT(x);
+                                Sint32 drawY = FIXEDtoINT(y);
+                                Sint32 drawX = FIXEDtoINT(x);
 
-                                size          = spark->variant / 5 + 1;
-                                lane          = i & 1;
-                                picture       = motes + BattleEffectMotePictures[size - 1];
-                                drawX        -= size / 2;
-                                drawY        -= size;
-                                blit[lane](canvas, picture, drawX, drawY, size, size * 2);
+                                size         = spark->variant / 5 + 1;
+                                lane         = i & 1;
+                                picture =
+                                    motes + BattleEffectMotePictures[size - 1];
+                                drawX -= size / 2;
+                                drawY -= size;
+                                blit[lane](canvas,
+                                           picture,
+                                           drawX,
+                                           drawY,
+                                           size,
+                                           size * 2);
                             }
                         }
                     }
@@ -280,9 +298,13 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
             {
                 if (frame == start + 6)
                 {
-                    btEffectTintBattler(
-                        state->args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 10);
-                    btMotionApplyKnockbackStub(state->args->targets[i], KNOCKBACK_HURL);
+                    btEffectTintBattler(state->args->targets[i],
+                                        SPRITE_COLOR_WHITE,
+                                        POSE_DAMAGE,
+                                        i,
+                                        10);
+                    btMotionApplyKnockbackStub(state->args->targets[i],
+                                               KNOCKBACK_HURL);
                 }
             }
         }

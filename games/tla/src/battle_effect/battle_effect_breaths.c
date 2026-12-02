@@ -1,6 +1,7 @@
-// The monsters' breaths (Beam, Rolling Flame, Ghost Soldier, Pike Assault and Blast Breath), the
-// crescent slash of Human Hunt and Echo Cut, and the four-way mirrored blit many effects draw their
-// glows with. Part of battle_effect.c.
+// The monsters' breaths (Beam, Rolling Flame, Ghost Soldier, Pike Assault and
+// Blast Breath), the crescent slash of Human Hunt and Echo Cut, and the
+// four-way mirrored blit many effects draw their glows with. Part of
+// battle_effect.c.
 
 // The crescent slash's modes (btEffectRunCrescentSlash).
 typedef enum CRESCENT_SLASH_MODE
@@ -9,11 +10,11 @@ typedef enum CRESCENT_SLASH_MODE
     CRESCENT_SLASH_ECHO_CUT
 } CRESCENT_SLASH_MODE;
 
-// FlameBandTexture, wrapped round the rings of flame, unpacked into the map cell buffer's second 16
-// KB.
+// FlameBandTexture, wrapped round the rings of flame, unpacked into the map
+// cell buffer's second 16 KB.
 #define FLAME_RING_TEXTURE      (RamMapMetatileBuffer + 16384)
-// The Beam's 16 fading rings of 32x32, one after another in the sprite sheet, and the glow every
-// breath draws at the mouth after them.
+// The Beam's 16 fading rings of 32x32, one after another in the sprite sheet,
+// and the glow every breath draws at the mouth after them.
 #define BEAM_RING_SIZE          32
 #define BEAM_RING_COUNT         16
 #define BEAM_RING_BYTES         (BEAM_RING_SIZE * BEAM_RING_SIZE)
@@ -26,26 +27,29 @@ typedef enum CRESCENT_SLASH_MODE
 #define DUST_BALL_HEIGHT        48
 // Blast Breath's glow, before it shrinks.
 #define BLAST_BREATH_GLOW_SIZE  40
-// The flash at the mouth grows at full brightness for BREATH_FLASH_FULL ticks, then fades 8 levels
-// a tick; it is turned BREATH_FLASH_SLANT about its upright axis, and the rings of flame
-// BREATH_RING_SLANT, so that both face across the field.
+// The flash at the mouth grows at full brightness for BREATH_FLASH_FULL ticks,
+// then fades 8 levels a tick; it is turned BREATH_FLASH_SLANT about its upright
+// axis, and the rings of flame BREATH_RING_SLANT, so that both face across the
+// field.
 #define BREATH_FLASH_FULL       16
 #define BREATH_FLASH_GROWTH     toFIXED(0.15552)
 #define BREATH_FLASH_SLANT      13000
 #define BREATH_RING_SLANT       14000
-// A ring of flame's scale as it starts; it grows by its growth times BREATH_RING_GROWTH a tick.
+// A ring of flame's scale as it starts; it grows by its growth times
+// BREATH_RING_GROWTH a tick.
 #define BREATH_RING_START_SCALE toFIXED(0.25586)
 #define BREATH_RING_GROWTH      toFIXED(0.0229)
-// Blast Breath's jet points BLAST_BREATH_JET_ANGLE from the user until tick 8, then sweeps a 512th
-// of a turn a tick.
+// Blast Breath's jet points BLAST_BREATH_JET_ANGLE from the user until tick 8,
+// then sweeps a 512th of a turn a tick.
 #define BLAST_BREATH_JET_ANGLE  12384
 
-// The breaths (Beam, Rolling Flame, Ghost Soldier, Pike Assault and Blast Breath): motes gather at
-// the user's mouth, then burst out of it as sparks while a flash grows there. The Beam glows and
-// fires a beam of fading rings; Rolling Flame rolls a ball of dust to the target; Blast Breath
-// glows, blasts and jets. The strongest variant also swells four rings of flame one after another
-// in front of the user. Each breath hits every target at its tick (Blast Breath strikes them in
-// turn, four ticks apart).
+// The breaths (Beam, Rolling Flame, Ghost Soldier, Pike Assault and Blast
+// Breath): motes gather at the user's mouth, then burst out of it as sparks
+// while a flash grows there. The Beam glows and fires a beam of fading rings;
+// Rolling Flame rolls a ball of dust to the target; Blast Breath glows, blasts
+// and jets. The strongest variant also swells four rings of flame one after
+// another in front of the user. Each breath hits every target at its tick
+// (Blast Breath strikes them in turn, four ticks apart).
 void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state;
@@ -64,9 +68,10 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
     canvas   = RamHeapSlots->battleCanvas;
     graphics = RamHeapSlots->battleSheet;
 
-    // Set up the canvas, the sparks, the colours (blue for the pikes, orange otherwise) and the
-    // rings of flame's texture, then each breath's own sprite sheet: the Beam computes its fading
-    // rings, each row lit by a half turn of a sine and each ring 4 levels dimmer.
+    // Set up the canvas, the sparks, the colours (blue for the pikes, orange
+    // otherwise) and the rings of flame's texture, then each breath's own
+    // sprite sheet: the Beam computes its fading rings, each row lit by a half
+    // turn of a sine and each ring 4 levels dimmer.
     if (mode != BREATH_BEAM)
         btEffectStartCanvasLayer(0);
     else
@@ -80,8 +85,10 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         LOAD_BG_PALETTE(RESOURCE_ORANGE_PALETTE_B);
     }
-    btResourceLoadAndDecompress(RESOURCE_FIRE_RING_TEXTURE, RamMapMetatileBuffer, 0, 0);
-    btResourceLoadAndDecompress(RESOURCE_FLAME_BAND_TEXTURE, FLAME_RING_TEXTURE, 0, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_FIRE_RING_TEXTURE, RamMapMetatileBuffer, 0, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_FLAME_BAND_TEXTURE, FLAME_RING_TEXTURE, 0, 0);
     if (mode == BREATH_BEAM)
     {
         for (i = 0; i != BEAM_RING_COUNT; i++)
@@ -93,14 +100,15 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 Sint32 shade;
                 Sint32 k;
 
-                // The basic Beam's are twice as bright across, less a whole ramp, so that only
-                // their middle shows.
+                // The basic Beam's are twice as bright across, less a whole
+                // ramp, so that only their middle shows.
                 if (args->variant == EFFECT_VARIANT_BASIC)
-                    shade = (FIXEDtoINT(sySin(j * (TRIG_TURN / 64)) << 7)) - i * 4
-                          - (CANVAS_LEVEL_BRIGHTEST + 1);
+                    shade = (FIXEDtoINT(sySin(j * (TRIG_TURN / 64)) << 7))
+                          - i * 4 - (CANVAS_LEVEL_BRIGHTEST + 1);
                 else
-                    shade =
-                        (FIXEDtoINT(sySin(j * (TRIG_TURN / 64)) * CANVAS_LEVEL_BRIGHTEST)) - i * 4;
+                    shade = (FIXEDtoINT(sySin(j * (TRIG_TURN / 64))
+                                        * CANVAS_LEVEL_BRIGHTEST))
+                          - i * 4;
                 if (shade > CANVAS_LEVEL_BRIGHTEST)
                     shade = CANVAS_LEVEL_BRIGHTEST;
                 if (shade < 0)
@@ -112,21 +120,28 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     else if (mode == BREATH_BLAST)
     {
-        btResourceLoadAndDecompress(RESOURCE_GLOW_BAND_TEXTURE_A, state->sheet, 0, 0);
+        btResourceLoadAndDecompress(
+            RESOURCE_GLOW_BAND_TEXTURE_A, state->sheet, 0, 0);
     }
     else
     {
-        btResourceLoadAndDecompress(RESOURCE_DUST_CLOUD_SHEET, state->sheet, 1, 0);
+        btResourceLoadAndDecompress(
+            RESOURCE_DUST_CLOUD_SHEET, state->sheet, 1, 0);
     }
 
-    // A blitter that keeps the brighter pixel, facing the targets, and an additive one.
+    // A blitter that keeps the brighter pixel, facing the targets, and an
+    // additive one.
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     if (args->side == EFFECT_SIDE_ENEMIES)
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            BLITTER_MAX);
     else
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw[0] = RamHeapSlots->ramCode;
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     draw[1] = RamHeapSlots->ramCodePaired;
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
@@ -146,8 +161,8 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     for (frame = 0; frame != BreathTicks[mode]; frame++)
     {
-        // Tick 0: 32 motes wait around the mouth, each a tick later; the rolling ball sets out from
-        // the mouth toward the target.
+        // Tick 0: 32 motes wait around the mouth, each a tick later; the
+        // rolling ball sets out from the mouth toward the target.
         if (frame == 0)
         {
             for (i = 0; i != BREATH_MOTE_COUNT; i++)
@@ -162,7 +177,7 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
             particle->y         = INTtoFIXED(user.y - 32);
             particle->velocityX = 0;
             particle->velocityY = 0;
-            particle->z         = (target.x / 2 - user.x / 2) * (toFIXED(1) / 64);
+            particle->z = (target.x / 2 - user.x / 2) * (toFIXED(1) / 64);
             particle->velocityZ = (target.y - user.y) * (toFIXED(1) / 64);
             particle->variant   = 0;
         }
@@ -188,7 +203,8 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     size = BreathMaxSizes[args->variant];
                 if (size > 0)
                 {
-                    btEffectDrawShadedDisc(state->sheet + BREATH_GLOW, size, toFIXED(1));
+                    btEffectDrawShadedDisc(
+                        state->sheet + BREATH_GLOW, size, toFIXED(1));
                     draw[1](canvas,
                             state->sheet + BREATH_GLOW,
                             mouthX - size / 2,
@@ -208,7 +224,8 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     size = 104 - frame * 2;
                 half = size >> 1;
                 size = half * 2;
-                btEffectDrawShadedDisc(state->sheet + BREATH_GLOW, size, toFIXED(1));
+                btEffectDrawShadedDisc(
+                    state->sheet + BREATH_GLOW, size, toFIXED(1));
                 draw[1](canvas,
                         state->sheet + BREATH_GLOW,
                         mouthX - (size >> 1),
@@ -219,7 +236,8 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             if (frame >= BreathBurstTicks[mode])
             {
-                // The burst: the motes fly out of the mouth, away from the targets.
+                // The burst: the motes fly out of the mouth, away from the
+                // targets.
                 if (frame == BreathBurstTicks[mode])
                 {
                     for (i = 0; i != BREATH_MOTE_COUNT; i++)
@@ -247,7 +265,8 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         else if (args->variant == EFFECT_VARIANT_STRONGEST)
                             size = (i & 3) + 3;
                         draw[i & 1](canvas,
-                                    graphics + BattleEffectMotePictures[size - 1],
+                                    graphics
+                                        + BattleEffectMotePictures[size - 1],
                                     FIXED_INTEGER_PART(particle->x) - size / 2,
                                     FIXED_INTEGER_PART(particle->y) - size,
                                     size,
@@ -265,19 +284,24 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     particle = &BREATH_MOTES[i];
                     if (++particle->variant >= 0)
                     {
-                        Sint32 x    = mouthX + (FIXEDtoINT(sySin(particle->x) * particle->y));
-                        Sint32 y    = mouthY + (FIXEDtoINT(syCos(particle->x) * particle->y));
+                        Sint32 x =
+                            mouthX
+                            + (FIXEDtoINT(sySin(particle->x) * particle->y));
+                        Sint32 y =
+                            mouthY
+                            + (FIXEDtoINT(syCos(particle->x) * particle->y));
                         Sint32 size = (i & 3) + 3;
 
                         if (particle->y > 1)
                         {
                             particle->y -= 2;
-                            draw[i & 1](canvas,
-                                        graphics + BattleEffectMotePictures[size - 1],
-                                        x - size / 2,
-                                        y - size,
-                                        size,
-                                        size * 2);
+                            draw[i & 1](
+                                canvas,
+                                graphics + BattleEffectMotePictures[size - 1],
+                                x - size / 2,
+                                y - size,
+                                size,
+                                size * 2);
                         }
                     }
                 }
@@ -285,7 +309,8 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             if (mode == BREATH_BEAM)
             {
-                // From tick 56 the beam: four rings in a row, fading from tick 72.
+                // From tick 56 the beam: four rings in a row, fading from tick
+                // 72.
                 if (frame > 55)
                 {
                     Sint32 x    = user.x / 2;
@@ -321,7 +346,8 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                 }
             }
-            else if (mode == BREATH_ROLLING_FLAME && frame >= BreathBurstTicks[mode])
+            else if (mode == BREATH_ROLLING_FLAME
+                     && frame >= BreathBurstTicks[mode])
             {
                 // The ball of dust rolls to the target.
                 particle = &state->particles[0];
@@ -352,8 +378,8 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 model->vertices   = vertices;
                 texture.pixels    = RamMapMetatileBuffer;
 
-                // The flash at the mouth grows, and fades from its sixteenth tick; Blast Breath's
-                // is two, crossed.
+                // The flash at the mouth grows, and fades from its sixteenth
+                // tick; Blast Breath's is two, crossed.
                 if (mode != BREATH_ROLLING_FLAME)
                 {
                     Sint32 growth = BREATH_FLASH_GROWTH;
@@ -377,7 +403,9 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             syInitMatrix();
                             if (mode == BREATH_BLAST)
                             {
-                                syTranslate(INTtoFIXED(mouthX - 64), INTtoFIXED(mouthY - 64), 0);
+                                syTranslate(INTtoFIXED(mouthX - 64),
+                                            INTtoFIXED(mouthY - 64),
+                                            0);
                                 syScale(toFIXED(1), toFIXED(2), toFIXED(1));
                                 syRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
                                 syRotX(-TRIG_TURN / 16);
@@ -385,24 +413,28 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             else
                             {
                                 if (args->side == EFFECT_SIDE_ENEMIES)
-                                    syTranslate(
-                                        INTtoFIXED(mouthX - 72), INTtoFIXED(mouthY - 64), 0);
+                                    syTranslate(INTtoFIXED(mouthX - 72),
+                                                INTtoFIXED(mouthY - 64),
+                                                0);
                                 else
-                                    syTranslate(
-                                        INTtoFIXED(mouthX - 56), INTtoFIXED(mouthY - 64), 0);
+                                    syTranslate(INTtoFIXED(mouthX - 56),
+                                                INTtoFIXED(mouthY - 64),
+                                                0);
                                 syRotY(BREATH_FLASH_SLANT);
                                 syRotX(DEGtoANG(90));
                             }
                             if (mode == BREATH_PIKE)
                                 scale /= 2;
                             syScale(scale / 2, scale, scale / 2);
-                            btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
+                            btRenderTransformVertices(
+                                BattleEffectGroundSquareCorners, vertices, 4);
                             btRenderDrawModelList(model);
                         }
                     }
                 }
 
-                // The strongest variant: four rings of flame swell one after another, turning.
+                // The strongest variant: four rings of flame swell one after
+                // another, turning.
                 if (args->variant == EFFECT_VARIANT_STRONGEST)
                 {
                     texture.pixels = FLAME_RING_TEXTURE;
@@ -414,7 +446,8 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                         if (frame > start)
                         {
-                            Sint32 scale = (frame - start) * BreathRingGrowth[mode * 4 + i]
+                            Sint32 scale = (frame - start)
+                                             * BreathRingGrowth[mode * 4 + i]
                                              * BREATH_RING_GROWTH
                                          + BREATH_RING_START_SCALE;
                             Sint32 shade = (start - frame) * 8 + 56;
@@ -430,12 +463,18 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     scale /= 2;
                                     if (args->side == EFFECT_SIDE_ENEMIES)
                                         syTranslate(
-                                            INTtoFIXED(mouthX + BreathRingX[mode * 4 + i] - 48),
+                                            INTtoFIXED(
+                                                mouthX
+                                                + BreathRingX[mode * 4 + i]
+                                                - 48),
                                             INTtoFIXED(mouthY - 64),
                                             0);
                                     else
                                         syTranslate(
-                                            INTtoFIXED(mouthX - BreathRingX[mode * 4 + i] - 80),
+                                            INTtoFIXED(
+                                                mouthX
+                                                - BreathRingX[mode * 4 + i]
+                                                - 80),
                                             INTtoFIXED(mouthY - 64),
                                             0);
                                 }
@@ -443,12 +482,18 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 {
                                     if (args->side == EFFECT_SIDE_ENEMIES)
                                         syTranslate(
-                                            INTtoFIXED(mouthX + BreathRingX[mode * 4 + i] - 64),
+                                            INTtoFIXED(
+                                                mouthX
+                                                + BreathRingX[mode * 4 + i]
+                                                - 64),
                                             INTtoFIXED(mouthY - 64),
                                             0);
                                     else
                                         syTranslate(
-                                            INTtoFIXED(mouthX - BreathRingX[mode * 4 + i] - 64),
+                                            INTtoFIXED(
+                                                mouthX
+                                                - BreathRingX[mode * 4 + i]
+                                                - 64),
                                             INTtoFIXED(mouthY - 64),
                                             0);
                                 }
@@ -464,7 +509,8 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                 }
 
-                // Blast Breath's jet, sweeping round from tick 8 and fading from tick 32.
+                // Blast Breath's jet, sweeping round from tick 8 and fading
+                // from tick 32.
                 if (mode == BREATH_BLAST)
                 {
                     Sint32 shade = 0;
@@ -479,15 +525,18 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     model->mesh       = BattleEffectSmallSquareMesh;
                     texture.pixels    = state->sheet;
                     syInitMatrix();
-                    syTranslate(INTtoFIXED(mouthX - 64), INTtoFIXED(mouthY - 64), 0);
+                    syTranslate(
+                        INTtoFIXED(mouthX - 64), INTtoFIXED(mouthY - 64), 0);
                     syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
                     if (frame > 7)
-                        angle = BLAST_BREATH_JET_ANGLE + (frame - 8) * (TRIG_TURN / 512);
+                        angle = BLAST_BREATH_JET_ANGLE
+                              + (frame - 8) * (TRIG_TURN / 512);
                     if (args->side == EFFECT_SIDE_PARTY)
                         angle = -angle;
                     syRotZ(angle);
                     syScale(toFIXED(4), toFIXED(2), toFIXED(1));
-                    btRenderTransformVertices(BattleEffectBeamCorners, vertices, 4);
+                    btRenderTransformVertices(
+                        BattleEffectBeamCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
                 syHeapRelease(model);
@@ -520,21 +569,32 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
                 for (i = 0; i != args->targetCount; i++)
                 {
-                    if (frame >= i * 4 + BreathBurstTicks[mode] && frame < BreathTicks[mode] - 8
-                        && (frame & 3) == i)
+                    if (frame >= i * 4 + BreathBurstTicks[mode]
+                        && frame < BreathTicks[mode] - 8 && (frame & 3) == i)
                     {
                         state->shakeFrame = 8;
-                        // DEAD: the burst shower's test for BURST_SHOWER_MODE_GREY, copied into
-                        // these hits; no breath's mode has that value, and the ROM keeps the
+                        // DEAD: the burst shower's test for
+                        // BURST_SHOWER_MODE_GREY, copied into these hits; no
+                        // breath's mode has that value, and the ROM keeps the
                         // compare and the black tint's call.
                         if (mode == BURST_SHOWER_MODE_GREY)
-                            btEffectTintBattler(
-                                args->targets[i], SPRITE_COLOR_BLACK, POSE_DAMAGE, i, 3);
+                            btEffectTintBattler(args->targets[i],
+                                                SPRITE_COLOR_BLACK,
+                                                POSE_DAMAGE,
+                                                i,
+                                                3);
                         else
-                            btEffectTintBattler(
-                                args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 3);
-                        btEffectStartActorMotion(
-                            args->targets[i], 1, toFIXED(1), toFIXED(4), toFIXED(2), frame + 100);
+                            btEffectTintBattler(args->targets[i],
+                                                SPRITE_COLOR_WHITE,
+                                                POSE_DAMAGE,
+                                                i,
+                                                3);
+                        btEffectStartActorMotion(args->targets[i],
+                                                 1,
+                                                 toFIXED(1),
+                                                 toFIXED(4),
+                                                 toFIXED(2),
+                                                 frame + 100);
                     }
                 }
             }
@@ -543,12 +603,19 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 // The others hit every target at once, and the screen flashes.
                 for (i = 0; i != args->targetCount; i++)
                 {
-                    btMotionApplyKnockbackStub(args->targets[i], KNOCKBACK_HURL);
-                    btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 16);
+                    btMotionApplyKnockbackStub(args->targets[i],
+                                               KNOCKBACK_HURL);
+                    btEffectTintBattler(args->targets[i],
+                                        SPRITE_COLOR_WHITE,
+                                        POSE_DAMAGE,
+                                        i,
+                                        16);
                 }
                 state->shakeFrame = 8;
                 EFFECT_SHOW_DAMAGE(SE_CLATTER);
-                syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+                syWordsFillEntry(canvas,
+                                 CANVAS_BYTES,
+                                 CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             }
             btCameraShake(8, 8);
             EFFECT_END_TICK(state);
@@ -586,14 +653,17 @@ typedef enum CRESCENT_SLASH_STEP
 
 // GreyCrescentSheet's two pictures are 128x128 each.
 #define GREY_CRESCENT_SIZE 128
-// The canvas line Echo Cut's crescent is drawn from; Human Hunt's is drawn from the top.
+// The canvas line Echo Cut's crescent is drawn from; Human Hunt's is drawn from
+// the top.
 #define ECHO_CUT_Y         16
 
-// The crescent slash of Human Hunt and Echo Cut. The caster closes in on the target; from tick 8 a
-// crescent is cut in five steps of three ticks: the star crescent, the canvas flashing white, the
-// grey crescent's thin arc, then the full crescent, and the star crescent's last picture; at tick
-// 12 the blow throws the target into the air. Echo Cut cuts it upside down and lower, with a
-// clatter. Human Hunt takes the Mars Djinn's colours, red, and blends its slash more faintly.
+// The crescent slash of Human Hunt and Echo Cut. The caster closes in on the
+// target; from tick 8 a crescent is cut in five steps of three ticks: the star
+// crescent, the canvas flashing white, the grey crescent's thin arc, then the
+// full crescent, and the star crescent's last picture; at tick 12 the blow
+// throws the target into the air. Echo Cut cuts it upside down and lower, with
+// a clatter. Human Hunt takes the Mars Djinn's colours, red, and blends its
+// slash more faintly.
 void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state  = RamHeapSlots->battleEffect;
@@ -604,8 +674,8 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
     Sint32               frame;
     SCREEN_POINT         pos;
 
-    // Set up the canvas and a blitter that keeps the brighter pixel, mirrored to face the target
-    // and flipped upside down for Echo Cut.
+    // Set up the canvas and a blitter that keeps the brighter pixel, mirrored
+    // to face the target and flipped upside down for Echo Cut.
     btEffectStartTiledCanvas(0);
     if (mode == CRESCENT_SLASH_HUMAN_HUNT)
     {
@@ -624,7 +694,8 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     // Load both crescents and set the blend.
     btResourceLoadAndDecompress(RESOURCE_GREY_CRESCENT_SHEET, cells, 1, 1);
-    btResourceLoadAndDecompress(RESOURCE_STAR_CRESCENT_SHEET, state->sheet, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_STAR_CRESCENT_SHEET, state->sheet, 1, 0);
     if (mode == CRESCENT_SLASH_HUMAN_HUNT)
     {
         syWordsCopyEntry((void *)BG_PLTT,
@@ -636,7 +707,8 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
     else
     {
         REG_BLDALPHA = EFFECT_BLEND_ADD;
-        EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+        EFFECT_SET_TRANSFER(
+            state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     }
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
@@ -657,7 +729,8 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 EFFECT_SHOW_DAMAGE(SE_CLATTER);
             else
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
-            btEffectStartActorMotion(args->targets[0], 1, toFIXED(4), toFIXED(16), toFIXED(4), 250);
+            btEffectStartActorMotion(
+                args->targets[0], 1, toFIXED(4), toFIXED(16), toFIXED(4), 250);
             state->shakeFrame = 4;
         }
 
@@ -677,13 +750,25 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 switch (step)
                 {
                     case CRESCENT_SLASH_STAR:
-                        draw[0](canvas, state->sheet, x, y, SLASH_PICTURE_SIZE, SLASH_PICTURE_SIZE);
+                        draw[0](canvas,
+                                state->sheet,
+                                x,
+                                y,
+                                SLASH_PICTURE_SIZE,
+                                SLASH_PICTURE_SIZE);
                         break;
                     case CRESCENT_SLASH_FLASH:
-                        syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+                        syWordsFill(canvas,
+                                    CANVAS_BYTES,
+                                    CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                         break;
                     case CRESCENT_SLASH_GREY_A:
-                        draw[0](canvas, cells, x - 4, y, GREY_CRESCENT_SIZE, GREY_CRESCENT_SIZE);
+                        draw[0](canvas,
+                                cells,
+                                x - 4,
+                                y,
+                                GREY_CRESCENT_SIZE,
+                                GREY_CRESCENT_SIZE);
                         break;
                     case CRESCENT_SLASH_GREY_B:
                         draw[0](canvas,
@@ -695,7 +780,8 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         break;
                     case CRESCENT_SLASH_STAR_LAST:
                         draw[0](canvas,
-                                state->sheet + SLASH_PICTURE_SIZE * SLASH_PICTURE_SIZE,
+                                state->sheet
+                                    + SLASH_PICTURE_SIZE * SLASH_PICTURE_SIZE,
                                 x,
                                 y,
                                 SLASH_PICTURE_SIZE,
@@ -708,14 +794,25 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 switch (step)
                 {
                     case CRESCENT_SLASH_FLASH:
-                        syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+                        syWordsFill(canvas,
+                                    CANVAS_BYTES,
+                                    CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                         break;
                     case CRESCENT_SLASH_STAR:
-                        draw[0](canvas, state->sheet, x, y, SLASH_PICTURE_SIZE, SLASH_PICTURE_SIZE);
+                        draw[0](canvas,
+                                state->sheet,
+                                x,
+                                y,
+                                SLASH_PICTURE_SIZE,
+                                SLASH_PICTURE_SIZE);
                         break;
                     case CRESCENT_SLASH_GREY_A:
-                        draw[0](
-                            canvas, cells, x - 4, y - 8, GREY_CRESCENT_SIZE, GREY_CRESCENT_SIZE);
+                        draw[0](canvas,
+                                cells,
+                                x - 4,
+                                y - 8,
+                                GREY_CRESCENT_SIZE,
+                                GREY_CRESCENT_SIZE);
                         break;
                     case CRESCENT_SLASH_GREY_B:
                         draw[0](canvas,
@@ -727,7 +824,8 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         break;
                     case CRESCENT_SLASH_STAR_LAST:
                         draw[0](canvas,
-                                state->sheet + SLASH_PICTURE_SIZE * SLASH_PICTURE_SIZE,
+                                state->sheet
+                                    + SLASH_PICTURE_SIZE * SLASH_PICTURE_SIZE,
                                 x,
                                 y,
                                 SLASH_PICTURE_SIZE,
@@ -744,28 +842,32 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
 
-// Draws a quarter picture, `size` pixels tall and half as wide, four times into the canvas,
-// mirrored about (x, y) and keeping the brighter pixel: a whole glow or disc centred there, round
-// at the canvas's double width.
+// Draws a quarter picture, `size` pixels tall and half as wide, four times into
+// the canvas, mirrored about (x, y) and keeping the brighter pixel: a whole
+// glow or disc centred there, round at the canvas's double width.
 void btCanvasBlitMirroredQuarters(void *src, Sint32 x, Sint32 y, Sint32 size)
 {
     Uint8 *canvas = RamHeapSlots->battleCanvas;
     Sint32 half;
 
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     half = size / 2;
     (RamHeapSlots->ramCodePaired)(canvas, src, x - half, y - size, half, size);
     syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-    EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        BLITTER_MAX);
     (RamHeapSlots->ramCodePaired)(canvas, src, x, y - size, half, size);
     syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-    EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y, BLITTER_MAX);
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
+                        BLITTER_MAX);
     (RamHeapSlots->ramCodePaired)(canvas, src, x - half, y, half, size);
     syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-    EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP, BLITTER_MAX);
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
+                        BLITTER_MAX);
     (RamHeapSlots->ramCodePaired)(canvas, src, x, y, half, size);
     syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
 }

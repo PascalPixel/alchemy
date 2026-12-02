@@ -1,52 +1,64 @@
 // Fuchin Temple's grounds, and the rooms map that shares its overlay.
 //
-// The game packs rooms of several places that share a tile style onto one map. Here that is the
-// inside of Fuchin Temple with two masters' rooms in other areas, Master Feh's school in Xian and
-// Master Hama's room in Lama Temple.
+// The game packs rooms of several places that share a tile style onto one map.
+// Here that is the inside of Fuchin Temple with two masters' rooms in other
+// areas, Master Feh's school in Xian and Master Hama's room in Lama Temple.
 //
-// Two scenes hold four areas, by their area names. In each, story flags pick where the people stand
-// and which script plays on entry.
+// Two scenes hold four areas, by their area names. In each, story flags pick
+// where the people stand and which script plays on entry.
 //
-// - Fuchin Temple (SceneIdFuchinTempleGrounds), outside: a path from the World Map in the south
-//   (FUCHIN_TEMPLE_GROUNDS_FROM_WORLD_MAP) climbs beside a pool and waterfall to the temple, a
-//   blue-roofed hall at the top, with a traveling healer by its door and a Psynergy Stone to its
-//   east. A defeat anywhere here returns the party to FUCHIN_TEMPLE_GROUNDS_AFTER_DEFEAT, in front
-//   of the healer.
+// - Fuchin Temple (SceneIdFuchinTempleGrounds), outside: a path from the World
+// Map in the south
+//   (FUCHIN_TEMPLE_GROUNDS_FROM_WORLD_MAP) climbs beside a pool and waterfall
+//   to the temple, a blue-roofed hall at the top, with a traveling healer by
+//   its door and a Psynergy Stone to its east. A defeat anywhere here returns
+//   the party to FUCHIN_TEMPLE_GROUNDS_AFTER_DEFEAT, in front of the healer.
 //
-//   A monk stands on a tall stump in the pool, in front of the falls, guarding the grotto behind
-//   them. Once Nyunpa has set his test (FLAG_NYUNPA_TEST_ACCEPTED) the monk leaps aside to the next
-//   stump (FLAG_FUCHIN_FALLS_GROTTO_OPENED), and the grotto leads into Fuchin Falls Cave
-//   (FUCHIN_TEMPLE_GROUNDS_TO_FUCHIN_FALLS_CAVE_ENTRANCE). Back out with the Orb of Force
-//   (FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND), he sends the party on to Nyunpa
-//   (FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST).
+//   A monk stands on a tall stump in the pool, in front of the falls, guarding
+//   the grotto behind them. Once Nyunpa has set his test
+//   (FLAG_NYUNPA_TEST_ACCEPTED) the monk leaps aside to the next stump
+//   (FLAG_FUCHIN_FALLS_GROTTO_OPENED), and the grotto leads into Fuchin Falls
+//   Cave (FUCHIN_TEMPLE_GROUNDS_TO_FUCHIN_FALLS_CAVE_ENTRANCE). Back out with
+//   the Orb of Force (FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND), he sends the party
+//   on to Nyunpa (FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST).
 //
-// - Lacquer rooms A (SceneIdLacquerRoomsA), a rooms map drawn in red lacquer. Each is a camera box
-//   of its own, chosen by the entrance the party comes in by. In story order, by the exits that
-//   lead in:
+// - Lacquer rooms A (SceneIdLacquerRoomsA), a rooms map drawn in red lacquer.
+// Each is a camera box
+//   of its own, chosen by the entrance the party comes in by. In story order,
+//   by the exits that lead in:
 //
-//   - Fuchin Temple (by LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS or the default entrance),
-//     inside, where Nyunpa meditates on a dais with the sign of yin and yang. Mind Read on him
-//     offers the test (scFuchinTempleNyunpaOffersTest, again after
-//     FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED). Back with the Orb, scInit plays his lesson on Ki
-//     (scFuchinTempleNyunpaTeachesKi, FLAG_NYUNPA_TAUGHT_FORCE). Once Mogall Forest has set
-//     FLAG_NYUNPA_ENLIGHTENED he sits withered (ANIM_NYUNPA_WITHERED) and Mind Read hears his last
-//     wish.
+//   - Fuchin Temple (by LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS or the
+//   default entrance),
+//     inside, where Nyunpa meditates on a dais with the sign of yin and yang.
+//     Mind Read on him offers the test (scFuchinTempleNyunpaOffersTest, again
+//     after FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED). Back with the Orb, scInit
+//     plays his lesson on Ki (scFuchinTempleNyunpaTeachesKi,
+//     FLAG_NYUNPA_TAUGHT_FORCE). Once Mogall Forest has set
+//     FLAG_NYUNPA_ENLIGHTENED he sits withered (ANIM_NYUNPA_WITHERED) and Mind
+//     Read hears his last wish.
 //
-//   - Xian (by LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN and LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_HOUSE),
-//     Master Feh's kung fu school. The area-name rules give the name Xian only at
-//     LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN, and scInit hides the name at both. Force from the
-//     white line on the floor fells the tree trunk the students train on (scFuchinTempleForceTree).
-//     The first time, Feizhi and Feh come out and she leaves to find Hsu (FLAG_FEIZHI_WENT_TO_HSU),
-//     which unlocks LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE. Feh then waits to see Isaac's Chi
-//     (FLAG_FEH_WAITS_TO_SEE_CHI, or FLAG_FEH_CHI_DEMONSTRATION_DECLINED after two refusals).
-//     Seeing the tree fall from the line, he names it Ki (FLAG_FEH_SAW_KI). Moving the tree with
-//     Move or by hand only sets FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL. Once Hsu is known to
-//     be trapped (FLAG_XIAN_HEARD_HSU_TRAPPED), scGetActorPlacements removes the tree and two
-//     students. LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN leads out into Xian.
+//   - Xian (by LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN and
+//   LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_HOUSE),
+//     Master Feh's kung fu school. The area-name rules give the name Xian only
+//     at LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN, and scInit hides the name at
+//     both. Force from the white line on the floor fells the tree trunk the
+//     students train on (scFuchinTempleForceTree). The first time, Feizhi and
+//     Feh come out and she leaves to find Hsu (FLAG_FEIZHI_WENT_TO_HSU), which
+//     unlocks LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE. Feh then waits to see
+//     Isaac's Chi (FLAG_FEH_WAITS_TO_SEE_CHI, or
+//     FLAG_FEH_CHI_DEMONSTRATION_DECLINED after two refusals). Seeing the tree
+//     fall from the line, he names it Ki (FLAG_FEH_SAW_KI). Moving the tree
+//     with Move or by hand only sets
+//     FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL. Once Hsu is known to be
+//     trapped (FLAG_XIAN_HEARD_HSU_TRAPPED), scGetActorPlacements removes the
+//     tree and two students. LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN leads out into
+//     Xian.
 //
-//   - Lama Temple (by LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE), the room in which Master Hama
-//     meditates. The first visit plays her lesson (scFuchinTempleRunHamasRevealLesson). In it she
-//     gives Ivan Reveal and leaves with Feizhi to free Hsu, setting FLAG_XIAN_HEARD_HSU_TRAPPED.
+//   - Lama Temple (by LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE), the room in
+//   which Master Hama
+//     meditates. The first visit plays her lesson
+//     (scFuchinTempleRunHamasRevealLesson). In it she gives Ivan Reveal and
+//     leaves with Feizhi to free Hsu, setting FLAG_XIAN_HEARD_HSU_TRAPPED.
 //     Until FLAG_HSU_RESCUED, Hama and the boy monk in her room are away.
 //     LACQUER_ROOMS_A_HAMAS_ROOM_TO_LAMA_TEMPLE leads back into Lama Temple.
 
@@ -79,35 +91,48 @@ extern Sint32         FuchinTempleCrescentScript[];
 // The metatiles outside the temple and in its rooms that run scripts.
 enum
 {
-    // Outside: the road south, out to the world map.
-    METATILE_BEHAVIOR_FUCHIN_TEMPLE_SOUTH_ROAD       = 1,
-    // Outside: the temple's door.
-    METATILE_BEHAVIOR_FUCHIN_TEMPLE_DOOR             = 2,
-    // Outside: the falls behind the monk's stump, the way into the grotto.
-    METATILE_BEHAVIOR_FUCHIN_FALLS_GROTTO            = 3,
-    // Outside: the stump beside the monk, set only on the way out of the grotto with the Orb of
-    // Force.
-    METATILE_BEHAVIOR_FUCHIN_FALLS_MONK_ASKS         = 5,
-    // Outside: where the Psynergy Stone lies, metatile (24, 17).
-    METATILE_BEHAVIOR_FUCHIN_TEMPLE_PSYNERGY_STONE   = 110,
-    // Inside: the temple's south door.
-    METATILE_BEHAVIOR_FUCHIN_TEMPLE_SOUTH_DOOR       = 1,
-    // Inside: the jar in Nyunpa's hall, metatile (12, 27).
-    METATILE_BEHAVIOR_FUCHIN_TEMPLE_UNICORN_RING_JAR = 101,
-    // Inside: the school's south door, out to Xian.
-    METATILE_BEHAVIOR_FEHS_SCHOOL_SOUTH_DOOR         = 2,
-    // Inside: the lattice door to Feh's house.
-    METATILE_BEHAVIOR_FEHS_SCHOOL_HOUSE_DOOR         = 3,
-    // Inside: the metatiles east and south of the school's tree trunk.
-    METATILE_BEHAVIOR_FEHS_SCHOOL_TREE_EAST_SOUTH    = 10,
-    // Inside: the metatiles west and north of the school's tree trunk.
-    METATILE_BEHAVIOR_FEHS_SCHOOL_TREE_WEST_NORTH    = 11,
-    // Inside: the barrel in the school, metatile (6, 14).
-    METATILE_BEHAVIOR_FEHS_SCHOOL_ANTIDOTE_BARREL    = 100,
-    // Hama's room: the south door, out to Lama Temple.
-    METATILE_BEHAVIOR_HAMAS_ROOM_SOUTH_DOOR          = 4,
+    METATILE_BEHAVIOR_FUCHIN_TEMPLE_SOUTH_ROAD = 1, // Outside: the road south,
+                                                    // out to the world map.
+    METATILE_BEHAVIOR_FUCHIN_TEMPLE_DOOR       = 2, // Outside: the temple's
+                                                    // door.
+    METATILE_BEHAVIOR_FUCHIN_FALLS_GROTTO      = 3, // Outside: the falls behind
+                                                    // the monk's stump, the way
+                                                    // into the grotto.
+    METATILE_BEHAVIOR_FUCHIN_FALLS_MONK_ASKS   = 5, // Outside: the stump beside
+                                                    // the monk, set only on the
+                                                    // way out of the grotto
+                                                    // with the Orb of Force.
+    METATILE_BEHAVIOR_FUCHIN_TEMPLE_PSYNERGY_STONE =
+        110,                                        // Outside: where the
+                                                    // Psynergy Stone lies,
+                                                    // metatile (24, 17).
+    METATILE_BEHAVIOR_FUCHIN_TEMPLE_SOUTH_DOOR = 1, // Inside: the temple's
+                                                    // south door.
+    METATILE_BEHAVIOR_FUCHIN_TEMPLE_UNICORN_RING_JAR =
+        101,                                        // Inside: the jar in
+                                                    // Nyunpa's hall,
+                                                    // metatile (12, 27).
+    METATILE_BEHAVIOR_FEHS_SCHOOL_SOUTH_DOOR      = 2,   // Inside: the school's
+                                                         // south door, out to
+                                                         // Xian.
+    METATILE_BEHAVIOR_FEHS_SCHOOL_HOUSE_DOOR      = 3,   // Inside: the lattice
+                                                         // door to Feh's house.
+    METATILE_BEHAVIOR_FEHS_SCHOOL_TREE_EAST_SOUTH = 10,  // Inside: the
+                                                         // metatiles east and
+                                                         // south of the
+                                                         // school's tree trunk.
+    METATILE_BEHAVIOR_FEHS_SCHOOL_TREE_WEST_NORTH = 11,  // Inside: the
+                                                         // metatiles west and
+                                                         // north of the
+                                                         // school's tree trunk.
+    METATILE_BEHAVIOR_FEHS_SCHOOL_ANTIDOTE_BARREL = 100, // Inside: the barrel
+                                                         // in the school,
+                                                         // metatile (6, 14).
+    METATILE_BEHAVIOR_HAMAS_ROOM_SOUTH_DOOR       = 4,   // Hama's room: the
+                                                         // south door, out to
+                                                         // Lama Temple.
     // Hama's room: the jar, metatile (27, 27).
-    METATILE_BEHAVIOR_HAMAS_ROOM_COINS_JAR           = 102
+    METATILE_BEHAVIOR_HAMAS_ROOM_COINS_JAR        = 102
 };
 
 // Fuchin Temple's area temp flags last until the party enters another area.
@@ -117,51 +142,48 @@ enum
 // Feh's students saw the training tree fall, but not to Chi from the line.
 #define FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL FLAG_AREA_TEMP(0x01)
 
-// The placed actors outside Fuchin Temple (FuchinTempleGrounds), numbered in the order of
-// FuchinTempleGroundsActorPlacements.
+// The placed actors outside Fuchin Temple (FuchinTempleGrounds), numbered in
+// the order of FuchinTempleGroundsActorPlacements.
 typedef enum FUCHIN_TEMPLE_OUTSIDE_ACTOR_ID
 {
-    // A young man from Kolima.
-    ACTOR_YOUNG_MAN_FROM_KOLIMA = ACTOR_FIRST_PLACED,
-    // The monk beneath the falls, at the waterfall grotto.
-    ACTOR_FALLS_MONK,
-    // A boy monk who reads omens.
-    ACTOR_BOY_MONK_READING_OMENS,
-    // A boy monk who fears for Nyunpa.
-    ACTOR_WORRIED_BOY_MONK,
-    // A boy monk who admires Nyunpa.
-    ACTOR_ADMIRING_BOY_MONK,
-    // The traveling healer, a man in a tall hat and a long robe.
-    ACTOR_HEALER
+    ACTOR_YOUNG_MAN_FROM_KOLIMA = ACTOR_FIRST_PLACED, // A young man from
+                                                      // Kolima.
+    ACTOR_FALLS_MONK,                                 // The monk beneath the
+                                                      // falls, at the waterfall
+                                                      // grotto.
+    ACTOR_BOY_MONK_READING_OMENS,                     // A boy monk who reads
+                                                      // omens.
+    ACTOR_WORRIED_BOY_MONK,                           // A boy monk who fears
+                                                      // for Nyunpa.
+    ACTOR_ADMIRING_BOY_MONK,                          // A boy monk who admires
+                                                      // Nyunpa.
+    ACTOR_HEALER                                      // The traveling healer, a
+                                                      // man in a tall hat and a
+                                                      // long robe.
 } FUCHIN_TEMPLE_OUTSIDE_ACTOR_ID;
 
-// The placed actors inside Fuchin Temple and in Master Feh's school in Xian (LacquerRoomsA),
-// numbered in the order of FuchinTempleActorPlacements.
+// The placed actors inside Fuchin Temple and in Master Feh's school in Xian
+// (LacquerRoomsA), numbered in the order of FuchinTempleActorPlacements.
 //
 // They are Nyunpa, Feh's students, Feizhi and Feh, and the training tree.
 typedef enum FUCHIN_TEMPLE_INSIDE_ACTOR_ID
 {
     ACTOR_NYUNPA = ACTOR_FIRST_PLACED,
-    // A young man, by the school's door.
-    ACTOR_WELCOMING_STUDENT,
-    // A student who practices kicks.
-    ACTOR_KICKING_STUDENT,
-    // A student who practices punches.
-    ACTOR_PUNCHING_STUDENT,
+    ACTOR_WELCOMING_STUDENT, // A young man, by the school's door.
+    ACTOR_KICKING_STUDENT,   // A student who practices kicks.
+    ACTOR_PUNCHING_STUDENT,  // A student who practices punches.
     ACTOR_JUMPING_STUDENT,
-    // A student proud of Feh's school.
-    ACTOR_PROUD_STUDENT,
-    // A little girl, a student who learns by watching.
-    ACTOR_WATCHING_STUDENT,
-    // By the training tree, which he sets up again after it falls.
-    ACTOR_TREE_STUDENT,
-    // Keeps the party from Feh, and goes to Feh's door when the tree first falls from the line.
+    ACTOR_PROUD_STUDENT,     // A student proud of Feh's school.
+    ACTOR_WATCHING_STUDENT,  // A little girl, a student who learns by watching.
+    ACTOR_TREE_STUDENT,      // By the training tree, which he sets up again
+                             // after it falls.
+    // Keeps the party from Feh, and goes to Feh's door when the tree first
+    // falls from the line.
     ACTOR_MESSENGER_STUDENT,
     ACTOR_FEIZHI,
     ACTOR_FEH,
     ACTOR_TRAINING_TREE,
-    // Where Force strikes the tree.
-    ACTOR_TRAINING_TREE_TARGET
+    ACTOR_TRAINING_TREE_TARGET // Where Force strikes the tree.
 } FUCHIN_TEMPLE_INSIDE_ACTOR_ID;
 
 // The placed actors in Master Hama's room in Lama Temple (LacquerRoomsA by
@@ -172,31 +194,31 @@ typedef enum FUCHIN_TEMPLE_INSIDE_ACTOR_ID
 typedef enum HAMAS_ROOM_ACTOR_ID
 {
     ACTOR_HAMA = ACTOR_FIRST_PLACED,
-    // A boy monk in Hama's room.
-    ACTOR_HAMAS_BOY_MONK,
-    // Bursts in to say that Hsu is in danger.
-    ACTOR_FEIZHI_IN_LAMA_TEMPLE
+    ACTOR_HAMAS_BOY_MONK,       // A boy monk in Hama's room.
+    ACTOR_FEIZHI_IN_LAMA_TEMPLE // Bursts in to say that Hsu is in danger.
 } HAMAS_ROOM_ACTOR_ID;
 
 // Animations of these scenes' own sprites beyond ACTOR_ANIMATION.
 enum
 {
-    // Seated cross-legged with his eyes shut (nyunpa.png's frame 33).
-    ANIM_NYUNPA_MEDITATE = 5,
-    // Seated as he meditated, shrunken and darkened, once he has died enlightened (nyunpa.png's
-    // frame 34).
-    ANIM_NYUNPA_WITHERED = 6,
-    // A drill of kicks, a knee raised, a kick and a leaping kick, from a fighting stance
-    // (youth_with_headband.tsv).
-    ANIM_STUDENT_KICKS   = 5,
-    // A drill of quick punches with one kick among them (youth_with_tied_hair.tsv).
+    ANIM_NYUNPA_MEDITATE = 5, // Seated cross-legged with his eyes shut
+                              // (nyunpa.png's frame 33).
+    ANIM_NYUNPA_WITHERED = 6, // Seated as he meditated, shrunken and darkened,
+                              // once he has died enlightened (nyunpa.png's
+                              // frame 34).
+    ANIM_STUDENT_KICKS   = 5, // A drill of kicks, a knee raised, a kick and a
+                              // leaping kick, from a fighting stance
+                              // (youth_with_headband.tsv).
+    // A drill of quick punches with one kick among them
+    // (youth_with_tied_hair.tsv).
     ANIM_STUDENT_PUNCHES = 5
 };
 
 static void scFuchinTempleFeizhiLeavesForHsu(void);
 static void scFuchinTempleFehSeesChi(void);
 static void scHopLeaderBy(Sint32 dx, Sint32 dz);
-static void scFuchinTempleStartMindReadDemonstration(Sint32 caster, Sint32 target);
+static void scFuchinTempleStartMindReadDemonstration(Sint32 caster,
+                                                     Sint32 target);
 static void scFuchinTempleFinishMindReadDemonstration(void);
 static void scFuchinTempleSpawnNyunpasParticles(void);
 static void scFuchinTempleAnimateRevealLesson(void);
@@ -204,8 +226,8 @@ static void scFuchinTempleAnimateRevealLesson(void);
 #include "shared/field_effect_create.c"
 #include "shared/field_effect_spawn.c"
 
-// The Psynergy Stone outside the temple has been taken. It refills once the party enters another
-// area.
+// The Psynergy Stone outside the temple has been taken. It refills once the
+// party enters another area.
 #define FLAG_FUCHIN_TEMPLE_PSYNERGY_STONE FLAG_AREA_TEMP(0x50)
 
 // A script step that takes the actor's shadow and other sprite flags away.
@@ -215,11 +237,13 @@ static Sint32 scFuchinTempleClearScriptedActorSpriteFlags(ACTOR *actor)
     return 0;
 }
 
-// Turns an actor toward the party leader, each tick, while Feh's school waits to see Isaac's Chi.
+// Turns an actor toward the party leader, each tick, while Feh's school waits
+// to see Isaac's Chi.
 static UNREAD_RESULT scFuchinTempleFaceLeader(ACTOR *actor)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
-    actor->facing = syAtan(leader->z.fixed - actor->z.fixed, leader->x.fixed - actor->x.fixed);
+    actor->facing = syAtan(leader->z.fixed - actor->z.fixed,
+                           leader->x.fixed - actor->x.fixed);
 #if !FIX_FUNCTION_SIGNATURES
     return 0;
 #endif
@@ -247,39 +271,45 @@ const Uint32 *scGetExits(void)
     return FuchinTempleExits;
 }
 
-// The actors outside, in Hama's room, or in the temple and Feh's school, where once Hsu is known to
-// be trapped the tree and two students are gone.
+// The actors outside, in Hama's room, or in the temple and Feh's school, where
+// once Hsu is known to be trapped the tree and two students are gone.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_FUCHIN_TEMPLE_GROUNDS)
     {
         return FuchinTempleGroundsActorPlacements;
     }
-    if (MainRoutineStateWork.entrance == LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE)
+    if (MainRoutineStateWork.entrance
+        == LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE)
     {
         return FuchinTempleActorPlacementsFromLamaTemple;
     }
-    // Once Hsu is known to be trapped, the tree and two students are gone, and another student
-    // stands elsewhere.
+    // Once Hsu is known to be trapped, the tree and two students are gone, and
+    // another student stands elsewhere.
     if (fdScriptGetFlag(FLAG_XIAN_HEARD_HSU_TRAPPED))
     {
-        FuchinTempleActorPlacements[ACTOR_PROUD_STUDENT - ACTOR_FIRST_PLACED].condition =
-            FLAG_XIAN_HEARD_HSU_TRAPPED;
-        FuchinTempleActorPlacements[ACTOR_TREE_STUDENT - ACTOR_FIRST_PLACED].condition =
-            FLAG_XIAN_HEARD_HSU_TRAPPED;
-        FuchinTempleActorPlacements[ACTOR_MESSENGER_STUDENT - ACTOR_FIRST_PLACED].x = toFIXED(288);
-        FuchinTempleActorPlacements[ACTOR_MESSENGER_STUDENT - ACTOR_FIRST_PLACED].z = toFIXED(248);
-        FuchinTempleActorPlacements[ACTOR_TRAINING_TREE - ACTOR_FIRST_PLACED].condition =
-            FLAG_XIAN_HEARD_HSU_TRAPPED;
-        FuchinTempleActorPlacements[ACTOR_TRAINING_TREE_TARGET - ACTOR_FIRST_PLACED].condition =
-            FLAG_XIAN_HEARD_HSU_TRAPPED;
+        FuchinTempleActorPlacements[ACTOR_PROUD_STUDENT - ACTOR_FIRST_PLACED]
+            .condition = FLAG_XIAN_HEARD_HSU_TRAPPED;
+        FuchinTempleActorPlacements[ACTOR_TREE_STUDENT - ACTOR_FIRST_PLACED]
+            .condition = FLAG_XIAN_HEARD_HSU_TRAPPED;
+        FuchinTempleActorPlacements[ACTOR_MESSENGER_STUDENT
+                                    - ACTOR_FIRST_PLACED]
+            .x = toFIXED(288);
+        FuchinTempleActorPlacements[ACTOR_MESSENGER_STUDENT
+                                    - ACTOR_FIRST_PLACED]
+            .z = toFIXED(248);
+        FuchinTempleActorPlacements[ACTOR_TRAINING_TREE - ACTOR_FIRST_PLACED]
+            .condition = FLAG_XIAN_HEARD_HSU_TRAPPED;
+        FuchinTempleActorPlacements[ACTOR_TRAINING_TREE_TARGET
+                                    - ACTOR_FIRST_PLACED]
+            .condition = FLAG_XIAN_HEARD_HSU_TRAPPED;
     }
     fdAssignViewFlags(FuchinTempleActorPlacements);
     return FuchinTempleActorPlacements;
 }
 
-// Isaac talks to the young man from Kolima on the path below the temple: he asks how the party got
-// here, and whether the bridge is open.
+// Isaac talks to the young man from Kolima on the path below the temple: he
+// asks how the party got here, and whether the bridge is open.
 static void scFuchinTempleYoungManFromKolimaAsksAboutBridge(void)
 {
     fdScriptStart();
@@ -293,32 +323,34 @@ static void scFuchinTempleYoungManFromKolimaAsksAboutBridge(void)
     fdScriptOpenMessage(ACTOR_YOUNG_MAN_FROM_KOLIMA, 0);
     if (fdScriptAskYesNoWithActorAnimation(0, 0) == 0)
     {
-        // Yes: "Really?! Then I can go home to Kolima now?...", or after the prairie: "They say the
-        // prairie became a vast forest overnight..."
+        // Yes: "Really?! Then I can go home to Kolima now?...", or after the
+        // prairie: "They say the prairie became a vast forest overnight..."
         gmFlagSet(FLAG_FUCHIN_TEMPLE_VISITOR_HEARD_BRIDGE_OPEN);
     }
     else
     {
-        // No: "Oh... Then you came through the forest? That's too bad.", or after the prairie: "You
-        // don't believe me, do you? Well, it's the truth..."
+        // No: "Oh... Then you came through the forest? That's too bad.", or
+        // after the prairie: "You don't believe me, do you? Well, it's the
+        // truth..."
         FieldStateWork->msg++;
     }
     fdScriptShowMessage(ACTOR_YOUNG_MAN_FROM_KOLIMA, 0);
     fdScriptEnd();
 }
 
-// Isaac talks to the boy monk who admires Nyunpa, below the temple: "Isn't it noble of him to try
-// to save the world...", with up to two more questions. Once Nyunpa has died enlightened, he
-// wonders whether he is watching over them.
+// Isaac talks to the boy monk who admires Nyunpa, below the temple: "Isn't it
+// noble of him to try to save the world...", with up to two more questions.
+// Once Nyunpa has died enlightened, he wonders whether he is watching over
+// them.
 static void scFuchinTempleBoyMonkSpeaksOfNyunpa(void)
 {
     fdScriptStart();
     if (gmFlagGet(FLAG_NYUNPA_ENLIGHTENED) != 0)
     {
         fdScriptSetMessageId(MsgXianNowHeTrulyBeyondWorlds);
-        // "Now, he truly is beyond the world's concerns. Is he watching..." Yes: "I believed that
-        // once. But now, I am no longer so sure." No: "Yes... This seems very wrong. The world has
-        // lost something..."
+        // "Now, he truly is beyond the world's concerns. Is he watching..."
+        // Yes: "I believed that once. But now, I am no longer so sure." No:
+        // "Yes... This seems very wrong. The world has lost something..."
         fdScriptAskYesNo(ACTOR_ADMIRING_BOY_MONK, 0);
         fdScriptEnd();
     }
@@ -337,17 +369,19 @@ static void scFuchinTempleBoyMonkSpeaksOfNyunpa(void)
                 FieldStateWork->msg++;
             }
         }
-        // Yes: "However, I really do not want to see Nyunpa waste away." Then yes: "Well, one may
-        // have many different opinions in this world, but... I wish you could understand our
-        // beliefs." Then no: "To achieve enlightenment, one fasts to cleanse body and mind..."
+        // Yes: "However, I really do not want to see Nyunpa waste away." Then
+        // yes: "Well, one may have many different opinions in this world,
+        // but... I wish you could understand our beliefs." Then no: "To achieve
+        // enlightenment, one fasts to cleanse body and mind..."
         fdScriptShowMessage(ACTOR_ADMIRING_BOY_MONK, 0);
         fdScriptEnd();
     }
 }
 
-// Isaac talks to the monk on the stump in front of the falls once Nyunpa has set the test: "I have
-// already heard of your test from Master Nyunpa. You may enter." He leaps aside onto the next stump
-// with a splash, opening the way into the grotto (FLAG_FUCHIN_FALLS_GROTTO_OPENED).
+// Isaac talks to the monk on the stump in front of the falls once Nyunpa has
+// set the test: "I have already heard of your test from Master Nyunpa. You may
+// enter." He leaps aside onto the next stump with a splash, opening the way
+// into the grotto (FLAG_FUCHIN_FALLS_GROTTO_OPENED).
 static void scFuchinTempleMonkLetsPartyIntoGrotto(void)
 {
     ACTOR         *monk;
@@ -404,12 +438,13 @@ static void scFuchinTempleMonkLetsPartyIntoGrotto(void)
     fdScriptEnd();
 }
 
-// Coming back out from behind the falls with the Orb of Force, Isaac hops onto the stump beside the
-// monk, metatile (10, 24), and the monk asks: "Young master, did you complete the test?" Either way
-// he sends him up to the temple, where Master Nyunpa is waiting.
+// Coming back out from behind the falls with the Orb of Force, Isaac hops onto
+// the stump beside the monk, metatile (10, 24), and the monk asks: "Young
+// master, did you complete the test?" Either way he sends him up to the temple,
+// where Master Nyunpa is waiting.
 //
-// The metatile is only set for this on the way out of the grotto (scInit), and turned back into a
-// plain stepping stone here.
+// The metatile is only set for this on the way out of the grotto (scInit), and
+// turned back into a plain stepping stone here.
 static void scFuchinTempleMonkAsksWhetherTestIsDone(void)
 {
     fdScriptStart();
@@ -420,8 +455,8 @@ static void scFuchinTempleMonkAsksWhetherTestIsDone(void)
     fdActorRunRepeatedMotion(ACTOR_FALLS_MONK, 2);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 20);
-    // "Young master, did you complete the test?" Yes: "Why, you have mastered the secrets of Fuchin
-    // Temple!?" No: "But you must have..."
+    // "Young master, did you complete the test?" Yes: "Why, you have mastered
+    // the secrets of Fuchin Temple!?" No: "But you must have..."
     fdScriptAskYesNo(ACTOR_FALLS_MONK, 0);
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_FALLS_MONK, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 80);
@@ -439,15 +474,16 @@ static void scFuchinTempleMonkAsksWhetherTestIsDone(void)
     fdScriptEnd();
 }
 
-// Isaac reads Nyunpa's mind as he meditates in the temple, or talks to him after turning the test
-// down: Nyunpa offers him the test of the grotto beneath the falls.
+// Isaac reads Nyunpa's mind as he meditates in the temple, or talks to him
+// after turning the test down: Nyunpa offers him the test of the grotto beneath
+// the falls.
 static void scFuchinTempleNyunpaOffersTest(void)
 {
     Sint32 declinedBefore;
 
     fdScriptStart();
-    // After a refusal Nyunpa simply rises and asks again; the first time, he feels Isaac's Mind
-    // Read and questions him before he offers the test.
+    // After a refusal Nyunpa simply rises and asks again; the first time, he
+    // feels Isaac's Mind Read and questions him before he offers the test.
     declinedBefore = gmFlagGet(FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED);
     if (declinedBefore != 0)
     {
@@ -464,7 +500,8 @@ static void scFuchinTempleNyunpaOffersTest(void)
     else
     {
         fdScriptSetMessageId(MsgXianMmmmWhoWhoSpeaksMy);
-        scFuchinTempleStartMindReadDemonstration(ACTOR_PARTY_LEADER, ACTOR_NYUNPA);
+        scFuchinTempleStartMindReadDemonstration(ACTOR_PARTY_LEADER,
+                                                 ACTOR_NYUNPA);
         fdScriptWait(30);
         // "Mmmm... Who is that? Who speaks to my mind?"
         fdScriptShowMessage(ACTOR_NYUNPA, 0);
@@ -487,7 +524,8 @@ static void scFuchinTempleNyunpaOffersTest(void)
             // No: "Speak no lies to me!"
             fdScriptShowMessage(ACTOR_NYUNPA, 0);
             fdScriptWait(20);
-            scFuchinTempleStartMindReadDemonstration(ACTOR_NYUNPA, ACTOR_PARTY_LEADER);
+            scFuchinTempleStartMindReadDemonstration(ACTOR_NYUNPA,
+                                                     ACTOR_PARTY_LEADER);
             fdScriptWait(30);
             fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
             fdScriptWait(50);
@@ -512,7 +550,8 @@ static void scFuchinTempleNyunpaOffersTest(void)
         if (fdScriptAskYesNoWithActorAnimation(0, 0) == 1)
         {
             fdActorShowEmote(ACTOR_NYUNPA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
-            scFuchinTempleStartMindReadDemonstration(ACTOR_NYUNPA, ACTOR_PARTY_LEADER);
+            scFuchinTempleStartMindReadDemonstration(ACTOR_NYUNPA,
+                                                     ACTOR_PARTY_LEADER);
             fdScriptWait(30);
             fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
             fdScriptWait(50);
@@ -546,13 +585,15 @@ static void scFuchinTempleNyunpaOffersTest(void)
         fdActorWalkToAndWait(ACTOR_NYUNPA, 168, 464);
         fdScriptWait(60);
         fdActorFaceDirection(ACTOR_NYUNPA, FACING_SOUTH, 40);
-        // "If you can endure the trials in the waterfall grotto, I will tell you."
+        // "If you can endure the trials in the waterfall grotto, I will tell
+        // you."
         fdScriptShowMessageThenWait(ACTOR_NYUNPA, 0, 10);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
         fdActorWalkToAndWait(ACTOR_NYUNPA, 168, 472);
     }
-    // "Will you take the test?", or after a refusal, "You must survive the test of the grotto
-    // before you can pass through Mogall Forest. Will you take the test?"
+    // "Will you take the test?", or after a refusal, "You must survive the test
+    // of the grotto before you can pass through Mogall Forest. Will you take
+    // the test?"
     fdScriptOpenMessage(ACTOR_NYUNPA, 0);
     if (fdScriptAskYesNoWithActorAnimation(0, 0) == 1)
     {
@@ -563,8 +604,8 @@ static void scFuchinTempleNyunpaOffersTest(void)
     }
     else
     {
-        // "Do not worry. You will be permitted to enter the grotto." Nyunpa glows as he calls to
-        // the monk.
+        // "Do not worry. You will be permitted to enter the grotto." Nyunpa
+        // glows as he calls to the monk.
         fdScriptSetMessageId(MsgXianDoNotWorryWillPermitted);
         fdScriptWait(30);
         fdActorSetAnimationAndWait(ACTOR_NYUNPA, ANIM_NOD);
@@ -587,7 +628,8 @@ static void scFuchinTempleNyunpaOffersTest(void)
         fdScriptShowMessage(ACTOR_NYUNPA, 0);
         fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 1);
         fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                 ATTACHED_EFFECT_IN_FRONT
+                                     | ATTACHED_EFFECT_ONCE);
         fdScriptWait(60);
         // "Just remember, you are not the only ones who can read minds."
         fdScriptShowMessageThenWait(ACTOR_NYUNPA, 0, 10);
@@ -597,33 +639,34 @@ static void scFuchinTempleNyunpaOffersTest(void)
     fdScriptEnd();
 }
 
-// Isaac reads Nyunpa's mind again once the test is accepted, and Nyunpa notices: "You enjoy reading
-// the minds of others, do you not?"
+// Isaac reads Nyunpa's mind again once the test is accepted, and Nyunpa
+// notices: "You enjoy reading the minds of others, do you not?"
 static void scFuchinTempleNyunpaFeelsMindRead(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgXianEnjoyReadingMindsOthersDo);
-    // "You enjoy reading the minds of others, do you not?" Yes: "If you overdo it, you will soon
-    // learn to despise the ability." No: "That is good. Enjoy reading the minds of others while
-    // you..."
+    // "You enjoy reading the minds of others, do you not?" Yes: "If you overdo
+    // it, you will soon learn to despise the ability." No: "That is good. Enjoy
+    // reading the minds of others while you..."
     fdScriptAskYesNo(ACTOR_NYUNPA, 0);
     fdScriptEnd();
 }
 
-// Isaac talks to the young man by the door of Master Feh's school in Xian: "This is Master Feh's
-// school... You came to watch?"
+// Isaac talks to the young man by the door of Master Feh's school in Xian:
+// "This is Master Feh's school... You came to watch?"
 static void scFuchinTempleStudentWelcomesToSchool(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgXianMasterFehsSchoolCameWatch);
-    // "This is Master Feh's school... You came to watch?" Yes: "Promise me you will be quiet." No:
-    // "Warriors should learn martial arts. They will help in battles."
+    // "This is Master Feh's school... You came to watch?" Yes: "Promise me you
+    // will be quiet." No: "Warriors should learn martial arts. They will help
+    // in battles."
     fdScriptAskYesNo(ACTOR_WELCOMING_STUDENT, 0);
     fdScriptEnd();
 }
 
-// Isaac talks to the student jumping up and down in Master Feh's school: he lands, talks about
-// jumping (later of Lama Temple, or of Hsu), then jumps on.
+// Isaac talks to the student jumping up and down in Master Feh's school: he
+// lands, talks about jumping (later of Lama Temple, or of Hsu), then jumps on.
 static void scFuchinTempleTalkToJumpingStudent(void)
 {
     fdScriptStart();
@@ -644,7 +687,8 @@ static void scFuchinTempleTalkToJumpingStudent(void)
     }
     else if (gmFlagGet(FLAG_FEH_SAW_KI) != 0)
     {
-        // "Lama Temple is far west. It is in Lamakan Desert. Master Hsu went there..."
+        // "Lama Temple is far west. It is in Lamakan Desert. Master Hsu went
+        // there..."
         fdScriptSetMessageId(MsgXianLamaTempleFarWestIn);
     }
     else
@@ -659,20 +703,23 @@ static void scFuchinTempleTalkToJumpingStudent(void)
     fdScriptEnd();
 }
 
-// Isaac talks to the student by the tree trunk in Master Feh's school: "Master Feh is very busy. Do
-// you still wish to see him?" Yes has him point out the line to stand on and use Chi from.
+// Isaac talks to the student by the tree trunk in Master Feh's school: "Master
+// Feh is very busy. Do you still wish to see him?" Yes has him point out the
+// line to stand on and use Chi from.
 static void scFuchinTempleStudentAsksAboutFeh(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgXianMasterFehVeryBusyDo);
-    // "Master Feh is very busy. Do you still wish to see him?" Yes: "Look there. You see that line?
-    // Stand there and use Chi. If..." No: "You will not see Master Feh? That is too bad."
+    // "Master Feh is very busy. Do you still wish to see him?" Yes: "Look
+    // there. You see that line? Stand there and use Chi. If..." No: "You will
+    // not see Master Feh? That is too bad."
     fdScriptAskYesNo(ACTOR_TREE_STUDENT, 0);
     fdScriptEnd();
 }
 
-// The tree trunk's tilt in sixteenths of a turn (FACING_STEP) as it falls sideways: it stands at
-// TREE_STANDING_STEP and lies a quarter turn to either side.
+// The tree trunk's tilt in sixteenths of a turn (FACING_STEP) as it falls
+// sideways: it stands at TREE_STANDING_STEP and lies a quarter turn to either
+// side.
 enum
 {
     TREE_STANDING_STEP    = DEGtoANG(180) / FACING_STEP,
@@ -680,14 +727,16 @@ enum
     TREE_FALLEN_EAST_STEP = DEGtoANG(270) / FACING_STEP
 };
 
-// The tree trunk topples to the west, faster as it goes, and lands with a thud and a puff of dust.
+// The tree trunk topples to the west, faster as it goes, and lands with a thud
+// and a puff of dust.
 static void scFuchinTempleKnockTreeDownWest(void)
 {
     ACTOR *tree = fdActorGet(ACTOR_TRAINING_TREE);
     Uint32 turnStep;
     Sint32 angle;
 
-    for (turnStep = TREE_STANDING_STEP; turnStep >= TREE_FALLEN_WEST_STEP; turnStep--)
+    for (turnStep = TREE_STANDING_STEP; turnStep >= TREE_FALLEN_WEST_STEP;
+         turnStep--)
     {
         angle                  = turnStep * FACING_STEP;
         tree->sprite->rotation = angle;
@@ -727,7 +776,8 @@ static void scFuchinTempleKnockTreeDownWest(void)
                   0);
 }
 
-// The tree trunk topples to the east, faster as it goes, and lands with a thud and a puff of dust.
+// The tree trunk topples to the east, faster as it goes, and lands with a thud
+// and a puff of dust.
 static void scFuchinTempleKnockTreeDownEast(void)
 {
     ACTOR *tree;
@@ -735,7 +785,8 @@ static void scFuchinTempleKnockTreeDownEast(void)
     Sint32 angle;
 
     tree = fdActorGet(ACTOR_TRAINING_TREE);
-    for (turnStep = TREE_STANDING_STEP; turnStep <= TREE_FALLEN_EAST_STEP; turnStep++)
+    for (turnStep = TREE_STANDING_STEP; turnStep <= TREE_FALLEN_EAST_STEP;
+         turnStep++)
     {
         angle                  = turnStep * FACING_STEP;
         tree->sprite->rotation = angle;
@@ -773,7 +824,8 @@ static void scFuchinTempleKnockTreeDownEast(void)
                   0);
 }
 
-// The tree trunk rocks north and falls over that way, with a thud and a puff of dust.
+// The tree trunk rocks north and falls over that way, with a thud and a puff of
+// dust.
 static void scFuchinTempleKnockTreeDownNorth(void)
 {
     ACTOR *tree      = fdActorGet(ACTOR_TRAINING_TREE);
@@ -827,7 +879,8 @@ static void scFuchinTempleKnockTreeDownNorth(void)
     }
 }
 
-// The tree trunk rocks south and falls over that way, with a thud and a puff of dust.
+// The tree trunk rocks south and falls over that way, with a thud and a puff of
+// dust.
 static void scFuchinTempleKnockTreeDownSouth(void)
 {
     ACTOR *tree;
@@ -899,7 +952,8 @@ static inline void scFuchinTempleSetTreeUpAgain(void)
     sySoundPlay(SE_CHEST_OPEN);
 }
 
-// The student by the tree walks round to the fallen trunk, on the side away from Isaac.
+// The student by the tree walks round to the fallen trunk, on the side away
+// from Isaac.
 static void scFuchinTempleStudentWalksAroundTree(void)
 {
     Uint16 leaderFacing;
@@ -911,12 +965,14 @@ static void scFuchinTempleStudentWalksAroundTree(void)
         fdActorWalkToAndWait(ACTOR_TREE_STUDENT, 224, 168);
         fdActorFaceDirection(ACTOR_TREE_STUDENT, FACING_SOUTHEAST, 20);
     }
-    else if (leaderFacing >= FACING_SOUTHWEST && leaderFacing < FACING_NORTHWEST)
+    else if (leaderFacing >= FACING_SOUTHWEST
+             && leaderFacing < FACING_NORTHWEST)
     {
         fdActorWalkToAndWait(ACTOR_TREE_STUDENT, 232, 160);
         fdActorFaceDirection(ACTOR_TREE_STUDENT, FACING_SOUTH_SOUTHWEST, 20);
     }
-    else if (leaderFacing >= FACING_NORTHWEST && leaderFacing < FACING_NORTHEAST)
+    else if (leaderFacing >= FACING_NORTHWEST
+             && leaderFacing < FACING_NORTHEAST)
     {
         fdActorWalkToAndWait(ACTOR_TREE_STUDENT, 216, 168);
         fdActorWalkToAndWait(ACTOR_TREE_STUDENT, 224, 172);
@@ -929,16 +985,19 @@ static void scFuchinTempleStudentWalksAroundTree(void)
     }
 }
 
-// What the student by the tree explains (scFuchinTempleStudentExplainsChiRules).
+// What the student by the tree explains
+// (scFuchinTempleStudentExplainsChiRules).
 typedef enum FUCHIN_TEMPLE_CHI_RULE
 {
-    FUCHIN_TEMPLE_CHI_NOT_FROM_LINE  = 0, // Psynergy felled the tree, but not from the line
+    FUCHIN_TEMPLE_CHI_NOT_FROM_LINE  = 0, // Psynergy felled the tree, but not
+                                          // from the line
     FUCHIN_TEMPLE_CHI_PUSHED_BY_HAND = 1, // Isaac pushed it over by hand
-    FUCHIN_TEMPLE_CHI_SEEN_BEFORE    = 2  // praise for a warrior Feh has already seen
+    FUCHIN_TEMPLE_CHI_SEEN_BEFORE    = 2  // praise for a warrior Feh has
+                                          // already seen
 } FUCHIN_TEMPLE_CHI_RULE;
 
-// The student by the tree explains the rule the party broke, or praises Isaac (mode, a
-// FUCHIN_TEMPLE_CHI_RULE), and sets the trunk up again.
+// The student by the tree explains the rule the party broke, or praises Isaac
+// (mode, a FUCHIN_TEMPLE_CHI_RULE), and sets the trunk up again.
 static void scFuchinTempleStudentExplainsChiRules(Sint32 mode)
 {
     Sint32 rulesMsg;
@@ -950,7 +1009,8 @@ static void scFuchinTempleStudentExplainsChiRules(Sint32 mode)
     if (mode == FUCHIN_TEMPLE_CHI_NOT_FROM_LINE)
     {
         fdScriptSetMessageId(rulesMsg - 1);
-        fdActorShowEmote(ACTOR_TREE_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
+        fdActorShowEmote(
+            ACTOR_TREE_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
         // "Ya! What happened!? The tree fell on its own!"
         fdScriptShowMessageThenWait(ACTOR_TREE_STUDENT, 0, 20);
         fdActorRunRepeatedMotion(ACTOR_TREE_STUDENT, 2);
@@ -970,9 +1030,9 @@ static void scFuchinTempleStudentExplainsChiRules(Sint32 mode)
         fdActorRunRepeatedMotion(ACTOR_TREE_STUDENT, 2);
         fdScriptWait(20);
     }
-    // "You cannot push it with your hands. Attack it with Chi.", "You are a great warrior. I must
-    // train, like you must have trained.", or after the warning about the line, "Stand beyond the
-    // line. Then try your Chi."
+    // "You cannot push it with your hands. Attack it with Chi.", "You are a
+    // great warrior. I must train, like you must have trained.", or after the
+    // warning about the line, "Stand beyond the line. Then try your Chi."
     fdScriptShowMessageThenWait(ACTOR_TREE_STUDENT, 0, 20);
     scFuchinTempleStudentWalksAroundTree();
     fdActorRunRepeatedMotion(ACTOR_TREE_STUDENT, 3);
@@ -982,8 +1042,8 @@ static void scFuchinTempleStudentExplainsChiRules(Sint32 mode)
     fdActorFaceDirection(ACTOR_TREE_STUDENT, FACING_SOUTHEAST, 30);
 }
 
-// The students see the tree trunk fall, Feh will not count it because it was not done from the
-// line, and the student sets the trunk up again.
+// The students see the tree trunk fall, Feh will not count it because it was
+// not done from the line, and the student sets the trunk up again.
 static void scFuchinTempleStudentsSeeTreeFall(void)
 {
     fdActorFaceActor(ACTOR_PROUD_STUDENT, ACTOR_TRAINING_TREE, 0);
@@ -1000,7 +1060,8 @@ static void scFuchinTempleStudentsSeeTreeFall(void)
     // "Master, did you see? The warrior used Chi!"
     fdScriptShowMessageThenWait(ACTOR_MESSENGER_STUDENT, 0, 20);
     fdActorShowEmote(ACTOR_FEH, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
-    fdActorShowEmote(ACTOR_MESSENGER_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
+    fdActorShowEmote(
+        ACTOR_MESSENGER_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "Master, what is the matter?"
     fdScriptShowMessageThenWait(ACTOR_MESSENGER_STUDENT, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_FEH, ANIM_SHAKE_HEAD);
@@ -1026,8 +1087,9 @@ static void scFuchinTempleStudentsSeeTreeFall(void)
     gmFlagSet(FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL);
 }
 
-// Isaac casts Move on the tree trunk in Master Feh's school: it topples, and the student by it says
-// that was not Chi, or Feh will not count it because it was not done from the line.
+// Isaac casts Move on the tree trunk in Master Feh's school: it topples, and
+// the student by it says that was not Chi, or Feh will not count it because it
+// was not done from the line.
 static void scFuchinTempleMoveTree(void)
 {
     fdScriptStart();
@@ -1054,8 +1116,9 @@ static void scFuchinTempleMoveTree(void)
     fdScriptEnd();
 }
 
-// Isaac walks into the tree trunk in Master Feh's school and pushes it over by hand: "You cannot
-// push it with your hands. Attack it with Chi." The student by it sets it up again.
+// Isaac walks into the tree trunk in Master Feh's school and pushes it over by
+// hand: "You cannot push it with your hands. Attack it with Chi." The student
+// by it sets it up again.
 static void scFuchinTemplePushTreeByHand(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1089,9 +1152,10 @@ static void scFuchinTemplePushTreeByHand(void)
     fdScriptEnd();
 }
 
-// Isaac casts Force on the tree trunk in Master Feh's school and it topples. Cast from behind the
-// white line on the floor, the first time, Feizhi and Feh come out; with Feh waiting to see it, he
-// names it Ki. Cast from nearer, the students will not count it.
+// Isaac casts Force on the tree trunk in Master Feh's school and it topples.
+// Cast from behind the white line on the floor, the first time, Feizhi and Feh
+// come out; with Feh waiting to see it, he names it Ki. Cast from nearer, the
+// students will not count it.
 static void scFuchinTempleForceTree(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1121,12 +1185,15 @@ static void scFuchinTempleForceTree(void)
     fdCameraMoveToActorById(ACTOR_TRAINING_TREE_TARGET, 1);
     fdCameraWaitForArrival();
 
-    // Short of the white line, at z 209 or nearer the tree, the cast does not count.
+    // Short of the white line, at z 209 or nearer the tree, the cast does not
+    // count.
     if (leader->z.part[0].integer <= 209)
     {
-        if (gmFlagGet(FLAG_FEIZHI_WENT_TO_HSU) == 0 || gmFlagGet(FLAG_FEH_SAW_KI) != 0)
+        if (gmFlagGet(FLAG_FEIZHI_WENT_TO_HSU) == 0
+            || gmFlagGet(FLAG_FEH_SAW_KI) != 0)
         {
-            scFuchinTempleStudentExplainsChiRules(FUCHIN_TEMPLE_CHI_NOT_FROM_LINE);
+            scFuchinTempleStudentExplainsChiRules(
+                FUCHIN_TEMPLE_CHI_NOT_FROM_LINE);
         }
         else
         {
@@ -1151,8 +1218,9 @@ static void scFuchinTempleForceTree(void)
     fdScriptEnd();
 }
 
-// The first time the trunk falls to Force from the line, a student runs to Feh's door, Feh and his
-// daughter Feizhi come out arguing over her visions, and she leaves alone to find Hsu.
+// The first time the trunk falls to Force from the line, a student runs to
+// Feh's door, Feh and his daughter Feizhi come out arguing over her visions,
+// and she leaves alone to find Hsu.
 static void scFuchinTempleFeizhiLeavesForHsu(void)
 {
     ACTOR *actor;
@@ -1163,9 +1231,11 @@ static void scFuchinTempleFeizhiLeavesForHsu(void)
     fdActorFaceActor(ACTOR_TREE_STUDENT, ACTOR_PARTY_LEADER, 0);
     fdActorFaceActor(ACTOR_MESSENGER_STUDENT, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(20);
-    fdActorShowEmote(ACTOR_PROUD_STUDENT, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_PROUD_STUDENT, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_TREE_STUDENT, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_MESSENGER_STUDENT, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_MESSENGER_STUDENT, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdScriptWait(60);
     fdScriptSetMessageId(MsgXianDidDoWarrior);
     // "What did you do, warrior?"
@@ -1179,8 +1249,9 @@ static void scFuchinTempleFeizhiLeavesForHsu(void)
     fdActorRunRepeatedMotion(ACTOR_MESSENGER_STUDENT, 2);
     fdScriptWait(20);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_MESSENGER_STUDENT, 0);
-    // "He knows kung fu! Do you know kung fu?" Yes: "Your Chi must be strong if you can use it from
-    // afar. I must..." No: "It is unbelievable that someone who does not know kung fu..."
+    // "He knows kung fu! Do you know kung fu?" Yes: "Your Chi must be strong if
+    // you can use it from afar. I must..." No: "It is unbelievable that someone
+    // who does not know kung fu..."
     fdScriptAskYesNo(ACTOR_MESSENGER_STUDENT, 0);
     fdScriptWait(50);
     fdCameraFollowActor(ACTOR_MESSENGER_STUDENT, 1);
@@ -1441,7 +1512,8 @@ static void scFuchinTempleFeizhiLeavesForHsu(void)
     fdActorSetScript(ACTOR_JUMPING_STUDENT, FuchinTempleJumpingStudentScript);
 }
 
-// Isaac talks to Feh in his school after turning him down: "Warrior, will you show me your Chi?"
+// Isaac talks to Feh in his school after turning him down: "Warrior, will you
+// show me your Chi?"
 static void scFuchinTempleFehAsksToSeeChi(void)
 {
     fdScriptStart();
@@ -1466,8 +1538,9 @@ static void scFuchinTempleFehAsksToSeeChi(void)
     }
 }
 
-// The trunk falls to Force from the line with Feh watching, and Feh sees that it is not Chi but
-// Fuchin's Ki: energy focused from the mind (FLAG_FEH_SAW_KI).
+// The trunk falls to Force from the line with Feh watching, and Feh sees that
+// it is not Chi but Fuchin's Ki: energy focused from the mind
+// (FLAG_FEH_SAW_KI).
 static void scFuchinTempleFehSeesChi(void)
 {
     ACTOR *actor;
@@ -1523,7 +1596,8 @@ static void scFuchinTempleFehSeesChi(void)
     // "The warrior's Chi is excellent! Are you surprised, Master?"
     fdScriptShowMessageThenWait(ACTOR_MESSENGER_STUDENT, 0, 20);
     fdActorShowEmote(ACTOR_FEH, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
-    fdActorShowEmote(ACTOR_MESSENGER_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
+    fdActorShowEmote(
+        ACTOR_MESSENGER_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "What is wrong, Master?"
     fdScriptShowMessageThenWait(ACTOR_MESSENGER_STUDENT, 0, 20);
     // "Hmmmm... The warrior did make the tree fall. I grant you that..."
@@ -1558,24 +1632,28 @@ static void scFuchinTempleFehSeesChi(void)
     fdScriptShowMessageThenWait(ACTOR_FEH, 0, 20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHEAST, 20);
     fdActorFaceDirection(ACTOR_FEH, FACING_SOUTH_SOUTHWEST, 20);
-    // "Warrior... Have you been to Fuchin Temple?" Yes: "Ah... I knew it." No: "Hmmm... That is
-    // strange."
+    // "Warrior... Have you been to Fuchin Temple?" Yes: "Ah... I knew it." No:
+    // "Hmmm... That is strange."
     fdScriptAskYesNo(ACTOR_FEH, 0);
-    fdActorShowEmote(ACTOR_WELCOMING_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+    fdActorShowEmote(
+        ACTOR_WELCOMING_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(5);
     fdActorShowEmote(ACTOR_KICKING_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(5);
-    fdActorShowEmote(ACTOR_PUNCHING_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+    fdActorShowEmote(
+        ACTOR_PUNCHING_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(5);
     fdActorShowEmote(ACTOR_JUMPING_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(5);
     fdActorShowEmote(ACTOR_PROUD_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(5);
-    fdActorShowEmote(ACTOR_WATCHING_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+    fdActorShowEmote(
+        ACTOR_WATCHING_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(5);
     fdActorShowEmote(ACTOR_TREE_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(5);
-    fdActorShowEmote(ACTOR_MESSENGER_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+    fdActorShowEmote(
+        ACTOR_MESSENGER_STUDENT, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_MESSENGER_STUDENT, 2);
     // "How are Chi and Fuchin Temple related?"
@@ -1593,8 +1671,10 @@ static void scFuchinTempleFehSeesChi(void)
     fdScriptWait(20);
     // "Very similar... But still different..."
     fdScriptShowMessageThenWait(ACTOR_FEH, 0, 40);
-    fdActorTurnToFaceEachOther(ACTOR_PUNCHING_STUDENT, ACTOR_KICKING_STUDENT, 0);
-    fdActorTurnToFaceEachOther(ACTOR_JUMPING_STUDENT, ACTOR_WATCHING_STUDENT, 0);
+    fdActorTurnToFaceEachOther(
+        ACTOR_PUNCHING_STUDENT, ACTOR_KICKING_STUDENT, 0);
+    fdActorTurnToFaceEachOther(
+        ACTOR_JUMPING_STUDENT, ACTOR_WATCHING_STUDENT, 0);
     fdActorTurnToFaceEachOther(ACTOR_PROUD_STUDENT, ACTOR_TREE_STUDENT, 0);
     fdScriptWait(60);
     fdActorFaceActor(ACTOR_KICKING_STUDENT, ACTOR_FEH, 0);
@@ -1618,9 +1698,9 @@ static void scFuchinTempleFehSeesChi(void)
     fdActorSetAnimationAndWait(ACTOR_MESSENGER_STUDENT, ANIM_NOD);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_FEH, FACING_SOUTH_SOUTHWEST, 20);
-    // "You, warrior, used energy focused from the mind. Understand?" Yes: "This warrior is wise.
-    // The power to will something to move..." No: "Remember this... Wishing for something is the
-    // same as..."
+    // "You, warrior, used energy focused from the mind. Understand?" Yes: "This
+    // warrior is wise. The power to will something to move..." No: "Remember
+    // this... Wishing for something is the same as..."
     fdScriptAskYesNo(ACTOR_FEH, 0);
     fdActorSetAnimationAndWait(ACTOR_FEH, ANIM_NOD);
     fdScriptWait(20);
@@ -1685,25 +1765,28 @@ static void scFuchinTempleFehSeesChi(void)
     gmFlagSet(FLAG_FEH_SAW_KI);
 }
 
-// Isaac talks to the student practising punches in Master Feh's school once Hsu is known to be
-// trapped: "Water monsters flooded Altin. Did you defeat them, warrior?"
+// Isaac talks to the student practising punches in Master Feh's school once Hsu
+// is known to be trapped: "Water monsters flooded Altin. Did you defeat them,
+// warrior?"
 static void scFuchinTempleStudentAsksAboutAltin(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgXianWaterMonstersFloodedAltinDid);
-    // "Water monsters flooded Altin. Did you defeat them, warrior?" Yes: "You are much stronger
-    // than you look, warrior. I have much..." No: "Oh... You are not the strong warrior Feizhi
-    // spoke of?"
+    // "Water monsters flooded Altin. Did you defeat them, warrior?" Yes: "You
+    // are much stronger than you look, warrior. I have much..." No: "Oh... You
+    // are not the strong warrior Feizhi spoke of?"
     fdScriptAskYesNo(ACTOR_PUNCHING_STUDENT, 0);
     fdScriptEnd();
 }
 
-// Isaac walks north into the lattice door Feh and Feizhi came out of, in the east of the school:
-// "It is locked." until Feizhi has left; then it opens and he walks through into Feh's house.
+// Isaac walks north into the lattice door Feh and Feizhi came out of, in the
+// east of the school: "It is locked." until Feizhi has left; then it opens and
+// he walks through into Feh's house.
 static void scFuchinTempleOpenLockedDoor(void)
 {
     fdScriptStart();
-    if (gmFlagGet(FLAG_FEIZHI_WENT_TO_HSU) == 0 && gmFlagGet(FLAG_XIAN_HEARD_HSU_TRAPPED) == 0)
+    if (gmFlagGet(FLAG_FEIZHI_WENT_TO_HSU) == 0
+        && gmFlagGet(FLAG_XIAN_HEARD_HSU_TRAPPED) == 0)
     {
         // "It is locked."
         mnFieldMessageShow(MsgXianItIsLocked, FIELD_MESSAGE_ZOOM);
@@ -1722,8 +1805,9 @@ static void scFuchinTempleOpenLockedDoor(void)
     }
 }
 
-// Isaac talks to the traveling healer by the temple door: from the south he offers his healing, as
-// a Sanctum does; from any other side he says he is traveling the world to spread good will.
+// Isaac talks to the traveling healer by the temple door: from the south he
+// offers his healing, as a Sanctum does; from any other side he says he is
+// traveling the world to spread good will.
 static void scFuchinTempleTalkToHealer(void)
 {
     Uint32 facing;
@@ -1745,8 +1829,8 @@ static void scFuchinTempleTalkToHealer(void)
     fdScriptEnd();
 }
 
-// Isaac reads the withered Nyunpa's mind once he has died enlightened: "Isaac... Is that you...? I
-// am...counting on you... to bring..."
+// Isaac reads the withered Nyunpa's mind once he has died enlightened:
+// "Isaac... Is that you...? I am...counting on you... to bring..."
 static void scFuchinTempleReadNyunpasLastWish(void)
 {
     fdScriptStart();
@@ -1764,14 +1848,16 @@ const CUE *scGetCues(void)
     {
         return FuchinTempleGroundsCues;
     }
-    if (MainRoutineStateWork.entrance == LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE)
+    if (MainRoutineStateWork.entrance
+        == LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE)
     {
         return FuchinTempleCuesFromLamaTemple;
     }
     return FuchinTempleCues;
 }
 
-// Drops spray over Isaac as he walks in behind the falls, and makes him flicker.
+// Drops spray over Isaac as he walks in behind the falls, and makes him
+// flicker.
 static void scFuchinTempleSpawnGrottoEntryParticle(void)
 {
     EFFECT_OPTIONS options;
@@ -1827,8 +1913,9 @@ static UNUSED void scFuchinTempleHopLeaderWest(void)
 
 #include "shared/leader_hop.c"
 
-// Isaac steps from the monk's stump into the falls, metatile (10, 21): spray falls over him and he
-// flickers out of sight as the screen fades, into Fuchin Falls Cave.
+// Isaac steps from the monk's stump into the falls, metatile (10, 21): spray
+// falls over him and he flickers out of sight as the screen fades, into Fuchin
+// Falls Cave.
 static void scFuchinTempleEnterWaterfallGrotto(void)
 {
     EVENT_FUNC particleTask;
@@ -1847,19 +1934,21 @@ static void scFuchinTempleEnterWaterfallGrotto(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     syCloseEvent(particleTask);
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(FUCHIN_TEMPLE_GROUNDS_TO_FUCHIN_FALLS_CAVE_ENTRANCE);
+    syImportScriptSetExitRequest(
+        FUCHIN_TEMPLE_GROUNDS_TO_FUCHIN_FALLS_CAVE_ENTRANCE);
     fdScriptEnd();
 }
 
-// Walking out through the temple's south door, Isaac leaves Nyunpa's hall for the grounds outside.
+// Walking out through the temple's south door, Isaac leaves Nyunpa's hall for
+// the grounds outside.
 static void scFuchinTempleLeaveTemple(void)
 {
     sySoundPlay(SE_MAP_EXIT);
     syImportScriptSetExitRequest(LACQUER_ROOMS_A_TO_FUCHIN_TEMPLE_GROUNDS);
 }
 
-// Isaac walks north into the temple's door, metatile (18, 18): it opens with a thump, and he walks
-// inside, where Nyunpa meditates.
+// Isaac walks north into the temple's door, metatile (18, 18): it opens with a
+// thump, and he walks inside, where Nyunpa meditates.
 static void scFuchinTempleEnterTemple(void)
 {
     fdScriptStart();
@@ -1875,9 +1964,10 @@ static void scFuchinTempleEnterTemple(void)
     fdScriptEnd();
 }
 
-// Back in the temple with the Orb of Force, Isaac walks up to Nyunpa, who praises him, names the
-// power he has gained Ki, which the western world calls Force, and tells him to use it to find his
-// way through Mogall Forest (FLAG_NYUNPA_TAUGHT_FORCE).
+// Back in the temple with the Orb of Force, Isaac walks up to Nyunpa, who
+// praises him, names the power he has gained Ki, which the western world calls
+// Force, and tells him to use it to find his way through Mogall Forest
+// (FLAG_NYUNPA_TAUGHT_FORCE).
 static void scFuchinTempleNyunpaTeachesKi(void)
 {
     fdScriptStart();
@@ -1889,7 +1979,8 @@ static void scFuchinTempleNyunpaTeachesKi(void)
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
     fdScriptWait(20);
     fdActorStartRepeatedMotion(ACTOR_NYUNPA, 2);
-    fdActorSetAttachedEffect(ACTOR_NYUNPA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_NYUNPA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     fdActorGet(ACTOR_NYUNPA)->paused = 0;
     sySoundPlay(SE_JUMP);
@@ -2000,9 +2091,10 @@ static void scFuchinTempleNyunpaTeachesKi(void)
     fdScriptEnd();
 }
 
-// The first time the party enters Master Hama's room in Lama Temple, the boy monk asks them to be
-// quiet while she meditates. Hama teaches Ivan Reveal, Feizhi bursts in to say Hsu is in danger,
-// and the two leave to free him (FLAG_XIAN_HEARD_HSU_TRAPPED).
+// The first time the party enters Master Hama's room in Lama Temple, the boy
+// monk asks them to be quiet while she meditates. Hama teaches Ivan Reveal,
+// Feizhi bursts in to say Hsu is in danger, and the two leave to free him
+// (FLAG_XIAN_HEARD_HSU_TRAPPED).
 static void scFuchinTempleRunHamasRevealLesson(void)
 {
     ACTOR *leader;
@@ -2066,8 +2158,8 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHWEST, 20);
-    // "Finally come? Was she expecting us?" Yes: "But how did she know we'd be here now?" No:
-    // "Then, how come she knew we were coming, Isaac?"
+    // "Finally come? Was she expecting us?" Yes: "But how did she know we'd be
+    // here now?" No: "Then, how come she knew we were coming, Isaac?"
     fdScriptAskYesNo(ACTOR_GARET, 0);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_HAMA, ANIM_NOD);
@@ -2093,7 +2185,8 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTHEAST, 0);
     fdActorStartRepeatedMotion(ACTOR_IVAN, 2);
-    fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IVAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHWEST, 0);
@@ -2246,8 +2339,9 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdScriptShowMessageThenWait(ACTOR_HAMA, 0, 20);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHWEST, 20);
-    // "An evil desert? Is that even possible?" Yes: "You believe that, Isaac? Well, I just don't
-    // buy it." No: "It's hard to believe, isn't it, Isaac? I feel the same way."
+    // "An evil desert? Is that even possible?" Yes: "You believe that, Isaac?
+    // Well, I just don't buy it." No: "It's hard to believe, isn't it, Isaac? I
+    // feel the same way."
     fdScriptAskYesNo(ACTOR_GARET, 0);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 1);
@@ -2284,10 +2378,14 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdScriptShowMessageThenWait(ACTOR_HAMA, 0, 20);
     // "I am merely guessing... but their powers might help them..."
     fdScriptShowMessageThenWait(ACTOR_HAMA, 0, 20);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IVAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MIA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     // "I still don't understand... How will Reveal help us in such..."
     fdScriptShowMessageThenWait(ACTOR_MIA, 0, 20);
@@ -2315,8 +2413,9 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH_NORTHEAST, 0);
     fdScriptWait(20);
-    // "Do you know what a mirage is?" Yes: "The desert is filled with mirages that prevent you
-    // from..." No: "Intense heat creates a curtain of air that distorts the..."
+    // "Do you know what a mirage is?" Yes: "The desert is filled with mirages
+    // that prevent you from..." No: "Intense heat creates a curtain of air that
+    // distorts the..."
     fdScriptAskYesNo(ACTOR_HAMA, 0);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
@@ -2324,8 +2423,9 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHWEST, 20);
-    // "Sounds like we should have Ivan learn Reveal, don't you think?" Yes: "Yeah! I don't want to
-    // die in any evil desert!" No: "Oh, come on, Isaac! If we're going to follow Felix, we'll..."
+    // "Sounds like we should have Ivan learn Reveal, don't you think?" Yes:
+    // "Yeah! I don't want to die in any evil desert!" No: "Oh, come on, Isaac!
+    // If we're going to follow Felix, we'll..."
     fdScriptAskYesNo(ACTOR_GARET, 0);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTHEAST, 20);
@@ -2387,7 +2487,8 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_HAMA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_HAMAS_BOY_MONK, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_HAMAS_BOY_MONK, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH, 0);
@@ -2424,7 +2525,8 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdActorShowEmote(ACTOR_HAMA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "Hsu left this place a long time ago."
     fdScriptShowMessageThenWait(ACTOR_HAMA, 0, 20);
-    fdActorShowEmote(ACTOR_FEIZHI_IN_LAMA_TEMPLE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+    fdActorShowEmote(
+        ACTOR_FEIZHI_IN_LAMA_TEMPLE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     // "I know... But Hsu did not return to Xian."
     fdScriptShowMessageThenWait(ACTOR_FEIZHI_IN_LAMA_TEMPLE, 0, 20);
     fdActorStartRepeatedMotion(ACTOR_HAMA, 1);
@@ -2447,8 +2549,9 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdActorShowEmote(ACTOR_HAMA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "But why has the power come to you now, after all this time?"
     fdScriptShowMessageThenWait(ACTOR_HAMA, 0, 20);
-    // BUG: ACTOR_FEIZHI is Feizhi's number in the school's table. Hama's room places no actor at
-    // that number, so Feizhi does not bounce before she speaks.
+    // BUG: ACTOR_FEIZHI is Feizhi's number in the school's table. Hama's room
+    // places no actor at that number, so Feizhi does not bounce before she
+    // speaks.
 #if FIX_HAMAS_ROOM_FEIZHI_BOUNCE
     fdActorStartRepeatedMotion(ACTOR_FEIZHI_IN_LAMA_TEMPLE, 1);
 #else
@@ -2501,7 +2604,8 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 20);
     fdActorStartRepeatedMotion(ACTOR_HAMA, 2);
     fdActorShowEmote(ACTOR_HAMA, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
-    fdActorFaceDirection(ACTOR_FEIZHI_IN_LAMA_TEMPLE, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_FEIZHI_IN_LAMA_TEMPLE, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_HAMA, FACING_NORTH_NORTHEAST, 20);
     // "I had completely forgotten."
     fdScriptShowMessageThenWait(ACTOR_HAMA, 0, 20);
@@ -2524,8 +2628,9 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 448, 512);
     fdScriptWait(1);
     {
-        ACTOR *leaderActor         = fdActorGet(ACTOR_PARTY_LEADER);
-        leaderActor->steeringFlags = ACTOR_FACES_MOTION | leaderActor->steeringFlags;
+        ACTOR *leaderActor = fdActorGet(ACTOR_PARTY_LEADER);
+        leaderActor->steeringFlags =
+            ACTOR_FACES_MOTION | leaderActor->steeringFlags;
     }
     fdScriptWait(20);
     scFuchinTempleAnimateRevealLesson();
@@ -2588,8 +2693,9 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHWEST, 20);
-    // "Felix and the others must be far ahead of us by now..." Yes: "Then we'd better get moving!
-    // Let's go!" No: "The desert may have slowed them down, but we can't waste a second!"
+    // "Felix and the others must be far ahead of us by now..." Yes: "Then we'd
+    // better get moving! Let's go!" No: "The desert may have slowed them down,
+    // but we can't waste a second!"
     fdScriptAskYesNo(ACTOR_GARET, 0);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdScriptWait(20);
@@ -2614,7 +2720,8 @@ static void scFuchinTempleRunHamasRevealLesson(void)
         fdScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
         fdScriptWait(20);
-        // "I'm more worried about Felix and the others... But I'm not opposed to rescuing Hsu."
+        // "I'm more worried about Felix and the others... But I'm not opposed
+        // to rescuing Hsu."
         fdScriptShowMessageThenWait(ACTOR_GARET, 0, 20);
         FieldStateWork->msg++;
     }
@@ -2624,8 +2731,8 @@ static void scFuchinTempleRunHamasRevealLesson(void)
         FieldStateWork->msg++;
         fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
         fdScriptWait(20);
-        // "I am worried about Feizhi and Master Hama... But I understand why you want to chase
-        // after Felix."
+        // "I am worried about Feizhi and Master Hama... But I understand why
+        // you want to chase after Felix."
         fdScriptShowMessageThenWait(ACTOR_MIA, 0, 20);
     }
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
@@ -2647,7 +2754,8 @@ static void scFuchinTempleRunHamasRevealLesson(void)
     fdScriptShowMessageThenWait(ACTOR_IVAN, 0, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     fdActorStartRepeatedMotion(ACTOR_IVAN, 2);
-    fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IVAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
@@ -2667,8 +2775,10 @@ Sint32 scInit(void)
 
     if (MainRoutineStateWork.next == SCENE_LACQUER_ROOMS_A)
     {
-        FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-        if (MainRoutineStateWork.entrance == LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS)
+        FieldStateWork->transition =
+            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+        if (MainRoutineStateWork.entrance
+            == LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS)
         {
             if (gmFlagGet(FLAG_NYUNPA_ENLIGHTENED))
             {
@@ -2678,25 +2788,28 @@ Sint32 scInit(void)
             {
                 fdActorSetAnimation(ACTOR_NYUNPA, ANIM_NYUNPA_MEDITATE);
                 if (gmFlagGet(FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND)
-                    && !gmFlagGet(FLAG_NYUNPA_TAUGHT_FORCE) && !gmFlagGet(FLAG_KEEP_PARTY_POSITION))
+                    && !gmFlagGet(FLAG_NYUNPA_TAUGHT_FORCE)
+                    && !gmFlagGet(FLAG_KEEP_PARTY_POSITION))
                 {
                     scFuchinTempleNyunpaTeachesKi();
                 }
             }
         }
-        else if (MainRoutineStateWork.entrance == LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN
-                 || MainRoutineStateWork.entrance == LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_HOUSE)
+        else if (MainRoutineStateWork.entrance
+                     == LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN
+                 || MainRoutineStateWork.entrance
+                        == LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_HOUSE)
         {
             gmFlagClear(FLAG_SHOW_AREA_NAME);
             heardHsuTrapped = gmFlagGet(FLAG_XIAN_HEARD_HSU_TRAPPED);
             if (heardHsuTrapped == 0)
             {
-                trainingTree                   = fdActorGet(ACTOR_TRAINING_TREE);
-                trainingTree->motionFlags      = heardHsuTrapped;
-                trainingTree->y.fixed          = toFIXED(12);
-                trainingTree->targetY          = toFIXED(12);
-                trainingTree->scaleX           = toFIXED(4) / 5;
-                trainingTree->scaleY           = toFIXED(1) / 2;
+                trainingTree              = fdActorGet(ACTOR_TRAINING_TREE);
+                trainingTree->motionFlags = heardHsuTrapped;
+                trainingTree->y.fixed     = toFIXED(12);
+                trainingTree->targetY     = toFIXED(12);
+                trainingTree->scaleX      = toFIXED(4) / 5;
+                trainingTree->scaleY      = toFIXED(1) / 2;
                 trainingTree->sprite->rotation = DEGtoANG(180);
                 if (gmFlagGet(FLAG_FEIZHI_WENT_TO_HSU))
                 {
@@ -2704,35 +2817,43 @@ Sint32 scInit(void)
                     if (!gmFlagGet(FLAG_FEH_SAW_KI))
                     {
                         fdActorSetPos(ACTOR_MESSENGER_STUDENT, 256, 240);
-                        fdActorGet(ACTOR_FEH)->update               = scFuchinTempleFaceLeader;
-                        fdActorGet(ACTOR_PROUD_STUDENT)->update     = scFuchinTempleFaceLeader;
-                        fdActorGet(ACTOR_WATCHING_STUDENT)->update  = scFuchinTempleFaceLeader;
-                        fdActorGet(ACTOR_TREE_STUDENT)->update      = scFuchinTempleFaceLeader;
-                        fdActorGet(ACTOR_MESSENGER_STUDENT)->update = scFuchinTempleFaceLeader;
+                        fdActorGet(ACTOR_FEH)->update =
+                            scFuchinTempleFaceLeader;
+                        fdActorGet(ACTOR_PROUD_STUDENT)->update =
+                            scFuchinTempleFaceLeader;
+                        fdActorGet(ACTOR_WATCHING_STUDENT)->update =
+                            scFuchinTempleFaceLeader;
+                        fdActorGet(ACTOR_TREE_STUDENT)->update =
+                            scFuchinTempleFaceLeader;
+                        fdActorGet(ACTOR_MESSENGER_STUDENT)->update =
+                            scFuchinTempleFaceLeader;
                     }
                 }
             }
             else
             {
-                trainingTree                    = fdActorGet(ACTOR_TRAINING_TREE);
-                trainingTree->motionFlags       = 0;
-                trainingTree->y.fixed           = toFIXED(12);
-                trainingTree->targetY           = toFIXED(12);
-                trainingTree->scaleX            = toFIXED(4) / 5;
-                trainingTree->scaleY            = toFIXED(1) / 2;
-                trainingTree->collisionFlags   |= ACTOR_NOT_TARGETED;
-                trainingTree->sprite->rotation  = DEGtoANG(180);
-                // With the tree gone, its metatile (14, 10) is floor like the one south of it.
+                trainingTree                  = fdActorGet(ACTOR_TRAINING_TREE);
+                trainingTree->motionFlags     = 0;
+                trainingTree->y.fixed         = toFIXED(12);
+                trainingTree->targetY         = toFIXED(12);
+                trainingTree->scaleX          = toFIXED(4) / 5;
+                trainingTree->scaleY          = toFIXED(1) / 2;
+                trainingTree->collisionFlags |= ACTOR_NOT_TARGETED;
+                trainingTree->sprite->rotation = DEGtoANG(180);
+                // With the tree gone, its metatile (14, 10) is floor like the
+                // one south of it.
                 fdMapGridCopyMetatileAttributes(14, 11, 1, 1, 14, 10);
             }
-            // A crate drawn solid black and translucent over the lattice door to Feh's house
-            // (LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE), which changes nothing the player sees.
-            // XXX (no evidence): what it was for; nothing on screen shows it.
+            // A crate drawn solid black and translucent over the lattice door
+            // to Feh's house (LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE), which
+            // changes nothing the player sees. XXX (no evidence): what it was
+            // for; nothing on screen shows it.
             scPlaceTranslucentBlackActor(304, 24, 224, SPRITE_CRATE);
             fdActorSetAnimation(ACTOR_KICKING_STUDENT, ANIM_STUDENT_KICKS);
             fdActorSetAnimation(ACTOR_PUNCHING_STUDENT, ANIM_STUDENT_PUNCHES);
         }
-        else if (MainRoutineStateWork.entrance == LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE)
+        else if (MainRoutineStateWork.entrance
+                 == LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE)
         {
             gmFlagClear(FLAG_SHOW_AREA_NAME);
             if (!gmFlagGet(FLAG_XIAN_HEARD_HSU_TRAPPED))
@@ -2750,14 +2871,17 @@ Sint32 scInit(void)
     {
         fdQueueMusic(SE_AMBIENT_WATER);
         fdActorGet(ACTOR_FALLS_MONK)->collisionFlags |= ACTOR_NEAR_PSYNERGY;
-        if (MainRoutineStateWork.entrance == FUCHIN_TEMPLE_GROUNDS_FROM_FUCHIN_FALLS_CAVE_ENTRANCE
+        if (MainRoutineStateWork.entrance
+                == FUCHIN_TEMPLE_GROUNDS_FROM_FUCHIN_FALLS_CAVE_ENTRANCE
             && gmFlagGet(FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND)
             && !gmFlagGet(FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST))
         {
-            // Back out with the Orb, the stump beside the monk asks about the test.
+            // Back out with the Orb, the stump beside the monk asks about the
+            // test.
             fdMapGridCopyMetatileAttributes(10, 84, 1, 1, 10, 24);
         }
-        // Once the monk has leapt aside, the stump he stood on is a stepping stone.
+        // Once the monk has leapt aside, the stump he stood on is a stepping
+        // stone.
         if (gmFlagGet(FLAG_FUCHIN_FALLS_GROTTO_OPENED))
         {
             fdActorSetPos(ACTOR_FALLS_MONK, 152, 392);
@@ -2768,9 +2892,10 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Starts Mind Read from caster on target as part of a script, without the window that announces its
-// name.
-static void scFuchinTempleStartMindReadDemonstration(Sint32 caster, Sint32 target)
+// Starts Mind Read from caster on target as part of a script, without the
+// window that announces its name.
+static void scFuchinTempleStartMindReadDemonstration(Sint32 caster,
+                                                     Sint32 target)
 {
     FIELD_EFFECT_STATE *effectState;
 
@@ -2792,8 +2917,8 @@ static void scFuchinTempleFinishMindReadDemonstration(void)
     fdPsynergyStopCasterUpdate();
 }
 
-// Eight crescents of light rise from Nyunpa, ten ticks apart, as he glows and calls to the monk at
-// the falls; every second one sounds.
+// Eight crescents of light rise from Nyunpa, ten ticks apart, as he glows and
+// calls to the monk at the falls; every second one sounds.
 static void scFuchinTempleSpawnNyunpasParticles(void)
 {
     EFFECT_OPTIONS options;
@@ -2819,15 +2944,16 @@ static void scFuchinTempleSpawnNyunpasParticles(void)
                       0,
                       toFIXED(3) / 5,
                       0,
-                      EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_SCALE_TO_TARGET
-                          | EFFECT_USE_PRIORITY | EFFECT_SCRIPT_MEDIUM,
+                      EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
+                          | EFFECT_SCALE_TO_TARGET | EFFECT_USE_PRIORITY
+                          | EFFECT_SCRIPT_MEDIUM,
                       &options);
     }
     fdScriptWait(60);
 }
 
-// Hama's and Ivan's update function during the Reveal lesson: they glow, drawn red and blue in turn
-// every two ticks.
+// Hama's and Ivan's update function during the Reveal lesson: they glow, drawn
+// red and blue in turn every two ticks.
 static void scFuchinTempleGlowRedAndBlue(ACTOR *actor)
 {
     if ((TickCount >> 1) & 1)
@@ -2843,8 +2969,8 @@ static void scFuchinTempleGlowRedAndBlue(ACTOR *actor)
 // The sparkles that rise from Hama, two ticks apart, as the Reveal lesson ends.
 #define REVEAL_LESSON_SPARKLES 64
 
-// Hama and then Ivan glow red and blue while the room darkens to purple, then sparkles rise from
-// Hama and the room's colours come back.
+// Hama and then Ivan glow red and blue while the room darkens to purple, then
+// sparkles rise from Hama and the room's colours come back.
 static void scFuchinTempleAnimateRevealLesson(void)
 {
     EFFECT_OPTIONS options;
@@ -2868,7 +2994,8 @@ static void scFuchinTempleAnimateRevealLesson(void)
     options.priority = 1;
     options.palette  = SPRITE_COLOR_RBG;
     options.type     = SPRITE_SPARKLE;
-    for (sparkleIndex = 0; sparkleIndex < REVEAL_LESSON_SPARKLES; sparkleIndex++)
+    for (sparkleIndex = 0; sparkleIndex < REVEAL_LESSON_SPARKLES;
+         sparkleIndex++)
     {
         if ((sparkleIndex & 3) == 0)
         {
@@ -2883,7 +3010,8 @@ static void scFuchinTempleAnimateRevealLesson(void)
                       0,
                       riseSpeed,
                       0,
-                      EFFECT_USE_TYPE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
+                      EFFECT_USE_TYPE | EFFECT_USE_PRIORITY
+                          | EFFECT_USE_PALETTE,
                       &options);
         sySynch(2);
     }
@@ -2906,8 +3034,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The student who trains by jumping: three hops, each higher, spinning a full turn in the third,
-// then a second's rest.
+// The student who trains by jumping: three hops, each higher, spinning a full
+// turn in the third, then a second's rest.
 Sint32 FuchinTempleJumpingStudentScript[] = {
     SC_ANIMATION(ANIM_STILL),
     SC_SET(SW_GRAVITY, toFIXED(3) / 5),
@@ -2947,9 +3075,9 @@ Sint32 FuchinTempleHiddenSpriteScript[] = {
     SC_END,
 };
 
-// The doors' map metatiles, tick by tick: Fuchin Temple's door opening as Isaac walks in
-// (scFuchinTempleEnterTemple), and the door Feh and Feizhi come out of in Master Feh's school,
-// opening and closing behind them.
+// The doors' map metatiles, tick by tick: Fuchin Temple's door opening as Isaac
+// walks in (scFuchinTempleEnterTemple), and the door Feh and Feizhi come out of
+// in Master Feh's school, opening and closing behind them.
 Uint16 FuchinTempleTempleDoorOpens[] = {
     MAP_EDIT_STEP_ROW(66, 46, 3, 2, 5),
     MAP_EDIT_STEP_ROW(63, 46, 3, 2, 5),
@@ -2967,7 +3095,15 @@ Uint16 FuchinTempleFehsDoorCloses[] = {
 };
 
 SCENE_ENTRANCE FuchinTempleGroundsEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 296, 0, 488, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 296,
+     0, 488,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {FUCHIN_TEMPLE_GROUNDS_FROM_WORLD_MAP,
      CONDITION_ALWAYS, 296,
      0, 504,
@@ -3008,7 +3144,15 @@ SCENE_ENTRANCE FuchinTempleGroundsEntrances[] = {
 };
 
 SCENE_ENTRANCE FuchinTempleEntrancesOther[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 552, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 168,
+     0, 552,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS,
      CONDITION_ALWAYS, 168,
      0, 552,
@@ -3042,7 +3186,9 @@ SCENE_ENTRANCE FuchinTempleEntrancesOther[] = {
 
 Uint32 FuchinTempleExits[] = {
     SCENE_EXITS(FuchinTempleGrounds),
-    SCENE_EXIT(FUCHIN_TEMPLE_GROUNDS_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_FUCHIN_TEMPLE_GROUNDS),
+    SCENE_EXIT(FUCHIN_TEMPLE_GROUNDS_TO_WORLD_MAP,
+               WorldMap,
+               WORLD_MAP_FROM_FUCHIN_TEMPLE_GROUNDS),
     SCENE_EXIT(FUCHIN_TEMPLE_GROUNDS_TO_LACQUER_ROOMS_A,
                LacquerRoomsA,
                LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS),
@@ -3053,7 +3199,9 @@ Uint32 FuchinTempleExits[] = {
     SCENE_EXIT(LACQUER_ROOMS_A_TO_FUCHIN_TEMPLE_GROUNDS,
                FuchinTempleGrounds,
                FUCHIN_TEMPLE_GROUNDS_FROM_LACQUER_ROOMS_A),
-    SCENE_EXIT(LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN, Xian, XIAN_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL),
+    SCENE_EXIT(LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN,
+               Xian,
+               XIAN_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL),
     SCENE_EXIT(LACQUER_ROOMS_A_HAMAS_ROOM_TO_LAMA_TEMPLE,
                LamaTemple,
                LAMA_TEMPLE_FROM_LACQUER_ROOMS_A_HAMAS_ROOM),
@@ -3412,8 +3560,8 @@ CUE FuchinTempleCuesFromLamaTemple[] = {
 };
 // clang-format on
 
-// One of Nyunpa's crescents (scFuchinTempleSpawnNyunpasParticles): it rises facing north for 45
-// ticks, then is put away.
+// One of Nyunpa's crescents (scFuchinTempleSpawnNyunpasParticles): it rises
+// facing north for 45 ticks, then is put away.
 Sint32 FuchinTempleCrescentScript[] = {
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(44),

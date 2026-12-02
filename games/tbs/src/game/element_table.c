@@ -1,10 +1,11 @@
-// The element tables: class series by element, element power and resistance by level, the enemies'
-// element presets and the power and resistance curve.
+// The element tables: class series by element, element power and resistance by
+// level, the enemies' element presets and the power and resistance curve.
 
 #include "game/game.h"
 
-// ClassSeriesByElements, read as [strongest * 4 + second], a row for each strongest element and a
-// column for each second, in element order (Venus, Mercury, Mars, Jupiter).
+// ClassSeriesByElements, read as [strongest * 4 + second], a row for each
+// strongest element and a column for each second, in element order (Venus,
+// Mercury, Mars, Jupiter).
 // clang-format off
 const Sint32 ClassSeriesByElements[] = {
     CLASS_SERIES_SQUIRE, CLASS_SERIES_SWORDSMAN, CLASS_SERIES_BRUTE, CLASS_SERIES_APPRENTICE,

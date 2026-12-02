@@ -1,6 +1,6 @@
-// Window text tables: each edition's articles and possessives, the kana marks and the sprite motion
-// curves. mnMessageDecode copies an article table whole (ARTICLE_TABLE); each table's words come
-// just before it.
+// Window text tables: each edition's articles and possessives, the kana marks
+// and the sprite motion curves. mnMessageDecode copies an article table whole
+// (ARTICLE_TABLE); each table's words come just before it.
 
 #include "window/text_font.h"
 

@@ -8,10 +8,10 @@
 #include "static_assert.h"
 #include "window/window_sprite.h"
 
-// A field effect's sprite, drawn by fdEffectSpriteDraw: an OAM entry linked into the bucket of its
-// depth, with the screen position (16.16), scale (16.16) and angle it is placed from.
-// fdEffectSpriteInit fills one; a depth of -1 hides it. The pivot is the pixel of the picture that
-// sits on the position.
+// A field effect's sprite, drawn by fdEffectSpriteDraw: an OAM entry linked
+// into the bucket of its depth, with the screen position (16.16), scale (16.16)
+// and angle it is placed from. fdEffectSpriteInit fills one; a depth of -1
+// hides it. The pivot is the pixel of the picture that sits on the position.
 typedef struct EFFECT_SPR
 {
     struct EFFECT_SPR *next;

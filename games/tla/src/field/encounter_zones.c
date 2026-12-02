@@ -1,13 +1,15 @@
-// The 110 encounter zones, by zone number: each zone's rate, level, formations and their weights. A
-// field zone's comment gives its area name (AreaNameRules) and the scenes and entrances that take
-// it (SceneEncounterRules); a World Map zone's, its encounter regions and the battle environments
-// that take it (WorldMapEncounterRules); a Djinni zone's, the Djinn whose battles it holds
+// The 110 encounter zones, by zone number: each zone's rate, level, formations
+// and their weights. A field zone's comment gives its area name (AreaNameRules)
+// and the scenes and entrances that take it (SceneEncounterRules); a World Map
+// zone's, its encounter regions and the battle environments that take it
+// (WorldMapEncounterRules); a Djinni zone's, the Djinn whose battles it holds
 // (EncounterDjinnBattles).
 
 #include "battle/formations.h"
 #include "field/encounter_zone.h"
 
-// Each encounter zone's battles, a row a zone, the zone the ground under the party gives.
+// Each encounter zone's battles, a row a zone, the zone the ground under the
+// party gives.
 // clang-format off
 const ENCOUNTER_ZONE EncounterZones[] = {
     // None: a ground whose zone is 0 has no random battles

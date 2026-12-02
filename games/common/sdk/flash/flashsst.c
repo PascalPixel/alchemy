@@ -19,18 +19,18 @@ const u16 Flash_MaxTimeSst[] = {
 };
 // clang-format on
 
-// What a chip the SDK's flash library does not know is taken for: SST's functions and timings, with
-// no id.
+// What a chip the SDK's flash library does not know is taken for: SST's
+// functions and timings, with no id.
 const struct FlashSetupInfo Flash_ChipDefault = {
     .program     = ProgramFlashSectorWithEraseRetry,
     .eraseChip   = EraseFlashChip,
     .eraseSector = EraseFlashSector,
     .wait        = WaitForFlashWrite,
     .maxTime     = (u16 *)Flash_MaxTimeSst,
-    .type        = {.romSize = 65536,
-                    .sector  = {.size = 4096, .shift = 12, .count = 16, .top = 0},
-                    .wait    = {3, 3},
-                    .id      = {.joined = 0}},
+    .type = {.romSize = 65536,
+             .sector  = {.size = 4096, .shift = 12, .count = 16, .top = 0},
+             .wait    = {3, 3},
+             .id      = {.joined = 0}},
 };
 
 const struct FlashSetupInfo Flash_ChipSst = {
@@ -39,8 +39,8 @@ const struct FlashSetupInfo Flash_ChipSst = {
     .eraseSector = EraseFlashSector,
     .wait        = WaitForFlashWrite,
     .maxTime     = (u16 *)Flash_MaxTimeSst,
-    .type        = {.romSize = 65536,
-                    .sector  = {.size = 4096, .shift = 12, .count = 16, .top = 0},
-                    .wait    = {1, 2},
-                    .id      = {.joined = FLASH_ID_SST}},
+    .type = {.romSize = 65536,
+             .sector  = {.size = 4096, .shift = 12, .count = 16, .top = 0},
+             .wait    = {1, 2},
+             .id      = {.joined = FLASH_ID_SST}},
 };

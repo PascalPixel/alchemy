@@ -1,6 +1,6 @@
-// Unused: a copy of the speakers' portrait maps, linked among the battle code and read by nothing.
-// The message window looks portraits up in its own PortraitCharacterMap and PortraitSpriteMap,
-// which hold the same pairs.
+// Unused: a copy of the speakers' portrait maps, linked among the battle code
+// and read by nothing. The message window looks portraits up in its own
+// PortraitCharacterMap and PortraitSpriteMap, which hold the same pairs.
 
 #include "sprite_ids.h"
 #include "game/character_ids.h"

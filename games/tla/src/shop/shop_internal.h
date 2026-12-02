@@ -1,9 +1,10 @@
 #ifndef ALCHEMY_SHOP_INTERNAL_H
 #define ALCHEMY_SHOP_INTERNAL_H
 
-// What every part of the shop object shares: its includes, its state, the counters and services it
-// runs, the stock table's columns and the tables shop_tables.c holds. shop.c includes it before the
-// parts, and each part includes it too, so that a part read on its own still resolves. It places no
+// What every part of the shop object shares: its includes, its state, the
+// counters and services it runs, the stock table's columns and the tables
+// shop_tables.c holds. shop.c includes it before the parts, and each part
+// includes it too, so that a part read on its own still resolves. It places no
 // bytes.
 
 #include "types.h"
@@ -40,8 +41,9 @@
 
 // What the player chose at a shop's counter, in the order of its menu's
 
-// Buy, Sell, Artifacts and Repair, held in shop->action while it runs. The forge, which The Lost
-// Age adds, runs the sell counter's screens as a counter of its own.
+// Buy, Sell, Artifacts and Repair, held in shop->action while it runs. The
+// forge, which The Lost Age adds, runs the sell counter's screens as a counter
+// of its own.
 typedef enum SHOP_ACTION
 {
     SHOP_ACTION_BUY,
@@ -51,25 +53,26 @@ typedef enum SHOP_ACTION
     SHOP_ACTION_FORGE
 } SHOP_ACTION;
 
-// A shop's type, the last column of its stock row: the equipment group it sells, as
-// gmItemGetEquipmentGroup sorts items, or a general store, which The Lost Age adds and which lists
-// artifacts of every group. It picks the artifacts the shop lists and which of the keepers' lines
-// it says: the inn and the forge take the weapon shop's type, whose lines are the messages as
-// given.
+// A shop's type, the last column of its stock row: the equipment group it
+// sells, as gmItemGetEquipmentGroup sorts items, or a general store, which The
+// Lost Age adds and which lists artifacts of every group. It picks the
+// artifacts the shop lists and which of the keepers' lines it says: the inn and
+// the forge take the weapon shop's type, whose lines are the messages as given.
 typedef enum SHOP_TYPE
 {
     SHOP_TYPE_ITEMS         = EQUIPMENT_GROUP_NONE,
     SHOP_TYPE_WEAPONS       = EQUIPMENT_GROUP_WEAPON,
     SHOP_TYPE_ARMOR         = EQUIPMENT_GROUP_ARMOR,
     SHOP_TYPE_GENERAL_STORE = 3,
-    // Unused: lists every group's artifacts, as a general store does, but no stock row has it and
-    // nothing else sets it.
+    // Unused: lists every group's artifacts, as a general store does, but no
+    // stock row has it and nothing else sets it.
     SHOP_TYPE_EVERY_GROUP   = 4
 } SHOP_TYPE;
 
-// The shops' stock, one row per shop (by the stock row a script passes to mnShopRun; row 0 sells
-// nothing and stands in for a row out of range): up to 24 items, then up to 8 artifacts (each list
-// ending with 0 when shorter), then the shop's type.
+// The shops' stock, one row per shop (by the stock row a script passes to
+// mnShopRun; row 0 sells nothing and stands in for a row out of range): up to
+// 24 items, then up to 8 artifacts (each list ending with 0 when shorter), then
+// the shop's type.
 enum
 {
     SHOP_STOCK_ITEMS          = 0,  // the first ordinary item's column
@@ -78,20 +81,22 @@ enum
     SHOP_STOCK_ARTIFACT_COUNT = 8,  // artifacts a row holds
     SHOP_STOCK_TYPE           = 32, // the shop's type (SHOP_TYPE)
     SHOP_STOCK_COLUMNS        = 33,
-    SHOP_STOCK_ROWS           = 32  // stock rows (row 0 sells nothing / out-of-range fallback)
+    SHOP_STOCK_ROWS           = 32  // stock rows (row 0 sells nothing /
+                                    // out-of-range fallback)
 };
 
-// The stock row the shop code itself names: it sells nothing and stands in for a bad row.
+// The stock row the shop code itself names: it sells nothing and stands in for
+// a bad row.
 #define SHOP_STOCK_ROW_EMPTY 0
 
 enum
 {
-    // Icons a row in a party member's 15-slot inventory grid, 16 pixels apart.
-    SHOP_INVENTORY_COLUMNS  = 5,
-    // Stock items a page of the buy screen, 32 pixels apart.
-    SHOP_STOCK_PAGE_ITEMS   = 7,
-    // Party members a page of the party row, 24 pixels apart.
-    SHOP_PARTY_PAGE_MEMBERS = 4,
+    SHOP_INVENTORY_COLUMNS  = 5, // Icons a row in a party member's 15-slot
+                                 // inventory grid, 16 pixels apart.
+    SHOP_STOCK_PAGE_ITEMS   = 7, // Stock items a page of the buy screen, 32
+                                 // pixels apart.
+    SHOP_PARTY_PAGE_MEMBERS = 4, // Party members a page of the party row, 24
+                                 // pixels apart.
     // The most of one item a party member can carry, and so buy at once.
     SHOP_STACK_LIMIT        = 30
 };
@@ -101,12 +106,13 @@ typedef enum MENU_GRID_MOVE
 {
     MENU_GRID_STAYED       = 0,
     MENU_GRID_MOVED        = 1, // within its page: the cursor and the entry
-    MENU_GRID_CHANGED_PAGE = 2  // To another page: the page's party figures are made again too
+    MENU_GRID_CHANGED_PAGE = 2  // To another page: the page's party figures are
+                                // made again too
 } MENU_GRID_MOVE;
 
-// What mnShopDrawItemPrice says below an item: its price, or when the price is 0 that the shop does
-// not buy it or that it is not broken; at the forge, the item's condition (mnForgeGetItemCondition)
-// in place of a price.
+// What mnShopDrawItemPrice says below an item: its price, or when the price is
+// 0 that the shop does not buy it or that it is not broken; at the forge, the
+// item's condition (mnForgeGetItemCondition) in place of a price.
 typedef enum SHOP_PRICE_KIND
 {
     SHOP_PRICE_KIND_BUY    = 0, // buying: the price, even when it is 0
@@ -115,8 +121,8 @@ typedef enum SHOP_PRICE_KIND
     SHOP_PRICE_KIND_FORGE  = 3  // forging: "Processed" or "Rusted"
 } SHOP_PRICE_KIND;
 
-// What the sanctum does for one party member; each kind picks the party member's status it needs,
-// its donation and its cure (shop_sanctum.c).
+// What the sanctum does for one party member; each kind picks the party
+// member's status it needs, its donation and its cure (shop_sanctum.c).
 typedef enum SANCTUM_SERVICE
 {
     SANCTUM_SERVICE_REVIVE,      // for a downed party member (HP 0)
@@ -129,12 +135,14 @@ typedef enum SANCTUM_SERVICE
 // mnSanctumUpdateBurstSparkle).
 typedef enum SANCTUM_SPARKLE_STATE
 {
-    SANCTUM_SPARKLE_START       = 0, // placed on a ring around the burst's centre, aimed inside it
+    SANCTUM_SPARKLE_START       = 0, // placed on a ring around the burst's
+                                     // centre, aimed inside it
     SANCTUM_SPARKLE_FLYING      = 1, // flying in; starts again on arrival
     SANCTUM_SPARKLE_LAST_FLIGHT = 2  // set as the burst ends: freed on arrival
 } SANCTUM_SPARKLE_STATE;
 
-// The sanctum's particle slots (SHOP_STATE.effects), and the sparkles a burst sends of them.
+// The sanctum's particle slots (SHOP_STATE.effects), and the sparkles a burst
+// sends of them.
 #define SANCTUM_PARTICLE_COUNT 24
 #define SANCTUM_BURST_SPARKLES 18
 
@@ -145,8 +153,9 @@ typedef enum ITEM_PICKER_MODE
     ITEM_PICKER_SHOW = 1  // an item to show, by gmInventoryCheckUnequip
 } ITEM_PICKER_MODE;
 
-// What the forge does with a material, its recipe's second column; the item list shows it from
-// MsgItemCondition on, after "----------" for an item the forge has no recipe for.
+// What the forge does with a material, its recipe's second column; the item
+// list shows it from MsgItemCondition on, after "----------" for an item the
+// forge has no recipe for.
 typedef enum FORGE_CONDITION
 {
     FORGE_CONDITION_PROCESSED = 0, // "Processed": a rare material
@@ -163,38 +172,34 @@ typedef struct FORGE_RECIPE
     Sint16 weights[8]; // each result's chance, in percent
 } FORGE_RECIPE;
 
-// The shop's state (heap slot 220, the menus' state), as The Broken Seal's SHOP_STATE, its lists
-// longer here: the windows, the party row, the stock, the hand cursor and its icons, what the
-// player chose, the sanctum service's particles and the item icon grid.
+// The shop's state (heap slot 220, the menus' state), as The Broken Seal's
+// SHOP_STATE, its lists longer here: the windows, the party row, the stock, the
+// hand cursor and its icons, what the player chose, the sanctum service's
+// particles and the item icon grid.
 typedef struct SHOP_STATE
 {
-    // No view of the menu state names it.
-    Uint8          unused[8];
-    // The menu screens' chosen party member; not named here.
-    Sint32         selectedMember;
-    // The coins window.
-    void          *moneyWindow;
-    // The menu screens' first window and their two sides; not named here.
-    Uint8          menuSides[20];
+    Uint8          unused[8];           // No view of the menu state names it.
+    Sint32         selectedMember;      // The menu screens' chosen party
+                                        // member; not named here.
+    void          *moneyWindow;         // The coins window.
+    Uint8          menuSides[20];       // The menu screens' first window and
+                                        // their two sides; not named here.
     void          *itemWindow;
-    // The menu screens' windows, icons and cursor grid; not named here.
-    Uint8          menuWindows[208];
-    // The party row's sprites.
-    void          *partyMemberIcons[8];
-    // Pixels.
-    Sint16         partyMemberX[8];
+    Uint8          menuWindows[208];    // The menu screens' windows, icons and
+                                        // cursor grid; not named here.
+    void          *partyMemberIcons[8]; // The party row's sprites.
+    Sint16         partyMemberX[8];     // Pixels.
     Sint16         partyMemberY[8];
-    // 16.16 fixed point, toFIXED(1) full size.
-    FIXED          partyMemberScale[8];
-    // The menu screens' choices, entries and party and the row of figures; not named here.
-    Uint8          menuLists[280];
-    // The items on sale, ended by 0.
-    Sint16         stockItemIds[301];
-    // The party in order.
-    Sint16         partyMemberIds[9];
-    // The hand cursor.
-    MENU_CURSOR    cursor;
-    // VRAM cache slots of the six cursor icons, loaded when the state is set up and freed with it.
+    FIXED          partyMemberScale[8]; // 16.16 fixed point, toFIXED(1) full
+                                        // size.
+    Uint8          menuLists[280];      // The menu screens' choices, entries
+                                        // and party and the row of figures; not
+                                        // named here.
+    Sint16         stockItemIds[301];   // The items on sale, ended by 0.
+    Sint16         partyMemberIds[9];   // The party in order.
+    MENU_CURSOR    cursor;              // The hand cursor.
+    // VRAM cache slots of the six cursor icons, loaded when the state is set up
+    // and freed with it.
 
     // The hand.
     Uint16         cursorIcon;
@@ -203,43 +208,50 @@ typedef struct SHOP_STATE
     Uint16         gemIcon;
     Uint16         statUpIcon;
     Uint16         statDownIcon;
-    // No view of the menu state names it.
-    Uint8          unusedBeforeKeeper[2];
-    // The shopkeeper's animation; picks the portrait.
-    Uint16         keeperGraphics;
-    // The item being bought, sold or repaired.
-    Uint16         selectedItem;
+    Uint8          unusedBeforeKeeper[2]; // No view of the menu state names it.
+    Uint16         keeperGraphics;        // The shopkeeper's animation; picks
+                                          // the portrait.
+    Uint16         selectedItem;          // The item being bought, sold or
+                                          // repaired.
     // No view of the menu state names it.
     Uint8          unusedAfterSelection[4];
     Sint16         stockCount;
     Sint8          partyMemberCount;
-    // The ticks the hand cursor takes to its next place.
-    Uint8          cursorFrame;
-    // The stock row's type (SHOP_TYPE).
-    Sint8          shopType;
-    // The counter or service chosen (SHOP_ACTION or SANCTUM_SERVICE).
-    Sint8          action;
-    // The sanctum's party member whose pose is randomized; -1 for none.
-    Sint8          burstMember;
-    // ITEM_MENU_STATE's: nonzero while mnUpdatePartyFigures places the party figures; cleared
-    // while a details window covers them.
-    Uint8          memberSpritesShown;
-    // ITEM_MENU_STATE's; not named here.
-    Uint8          figuresShown;
-    // The item picker's check: 0 for an item to drop, 1 for one to remove.
-    Sint8          itemMode;
-    // The sanctum service's particles.
-    FIELD_PARTICLE effects[SANCTUM_PARTICLE_COUNT];
-    // ITEM_MENU_STATE's five menu icons; not named here.
-    Uint8          menuIcons[72];
-    // The item icon grid (mnItemIconGridShowInventory): a sprite and a VRAM cache slot (ICON_NONE
-    // when empty) for each inventory slot.
-    ICON_SPR       iconSprites[INVENTORY_SLOTS];
-    Uint16         iconSlots[INVENTORY_SLOTS];
-    // Nonzero while mnItemIconGridDraw queues the icons.
-    Sint8          iconsVisible;
-    // The party row's window at the sell and forge counters.
-    void          *listWindow;
+    Uint8          cursorFrame;                     // The ticks the hand cursor
+                                                    // takes to its next place.
+    Sint8          shopType;                        // The stock row's type
+                                                    // (SHOP_TYPE).
+    Sint8          action;                          // The counter or service
+                                                    // chosen (SHOP_ACTION or
+                                                    // SANCTUM_SERVICE).
+    Sint8          burstMember;                     // The sanctum's party
+                                                    // member whose pose is
+                                                    // randomized; -1 for none.
+    Uint8          memberSpritesShown;              // ITEM_MENU_STATE's:
+                                                    // nonzero while
+                                                    // mnUpdatePartyFigures
+                                                    // places the party figures;
+                                                    // cleared while a details
+                                                    // window covers them.
+    Uint8          figuresShown;                    // ITEM_MENU_STATE's; not
+                                                    // named here.
+    Sint8          itemMode;                        // The item picker's check:
+                                                    // 0 for an item to drop, 1
+                                                    // for one to remove.
+    FIELD_PARTICLE effects[SANCTUM_PARTICLE_COUNT]; // The sanctum service's
+                                                    // particles.
+    Uint8          menuIcons[72];                   // ITEM_MENU_STATE's five
+                                                    // menu icons; not named
+                                                    // here.
+    ICON_SPR iconSprites[INVENTORY_SLOTS];          // The item icon grid
+                                           // (mnItemIconGridShowInventory): a
+                                           // sprite and a VRAM cache slot
+                                           // (ICON_NONE when empty) for each
+                                           // inventory slot.
+    Uint16   iconSlots[INVENTORY_SLOTS];
+    Sint8    iconsVisible; // Nonzero while mnItemIconGridDraw queues the icons.
+    void    *listWindow;   // The party row's window at the sell and forge
+                           // counters.
 } SHOP_STATE;
 
 STATIC_ASSERT(offsetof(SHOP_STATE, itemWindow) == 36);
@@ -257,11 +269,12 @@ STATIC_ASSERT(offsetof(SHOP_STATE, iconsVisible) == 3302);
 STATIC_ASSERT(offsetof(SHOP_STATE, listWindow) == 3304);
 STATIC_ASSERT(sizeof(SHOP_STATE) == 3308);
 
-// The quantity cursor's x, in pixels: shop_buy.c and shop_sell.c both place it, further left in the
-// longer languages.
+// The quantity cursor's x, in pixels: shop_buy.c and shop_sell.c both place it,
+// further left in the longer languages.
 #if LANGUAGE == LANGUAGE_GERMAN
 #    define SHOP_QUANTITY_CURSOR_X 120
-#elif LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH || LANGUAGE == LANGUAGE_ITALIAN
+#elif LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH              \
+    || LANGUAGE == LANGUAGE_ITALIAN
 #    define SHOP_QUANTITY_CURSOR_X 104
 #else
 #    define SHOP_QUANTITY_CURSOR_X 128
@@ -269,7 +282,8 @@ STATIC_ASSERT(sizeof(SHOP_STATE) == 3308);
 
 // The shop's price label, sprite tiles beside an item's price (price.4bpp).
 extern const Uint8        ShopPriceTiles[];
-// The shop's quantity label, beside the count of an item bought (quantity.4bpp).
+// The shop's quantity label, beside the count of an item bought
+// (quantity.4bpp).
 extern const Uint8        ShopQuantityTiles[];
 
 extern const Uint16       ShopQuantityBarSegmentOffsets[30];

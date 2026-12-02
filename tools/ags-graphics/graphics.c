@@ -1,12 +1,12 @@
 // graphics.c
 //
-// Palette conversion and tile traversal shared by encoding and redrawing. PNG pixels are row-major
-// bytes. Tile streams visit each picture, its 8x8 tiles, then each tile's pixel rows. Keep that
-// ordering in one place.
+// Palette conversion and tile traversal shared by encoding and redrawing. PNG
+// pixels are row-major bytes. Tile streams visit each picture, its 8x8 tiles,
+// then each tile's pixel rows. Keep that ordering in one place.
 #include "graphics.h"
 
-// Hardware colors keep five bits per channel. Reject colors that would lose precision rather than
-// silently quantizing an edited palette.
+// Hardware colors keep five bits per channel. Reject colors that would lose
+// precision rather than silently quantizing an edited palette.
 Buffer gbaPalette(const Image *i)
 {
     Buffer out = {0};
@@ -61,7 +61,8 @@ bool tileForm(const char *form, unsigned *depth, size_t *width, size_t *height)
 }
 
 // Each stream row is eight pixels: picture, tile, then row within the tile.
-size_t tileRowOffset(const Image *image, size_t width, size_t height, size_t row)
+size_t
+tileRowOffset(const Image *image, size_t width, size_t height, size_t row)
 {
     size_t rowsPerPicture = width * height / 8;
     size_t picture        = row / rowsPerPicture;

@@ -1,8 +1,9 @@
 // track.c
 //
-// Derive note lengths, pattern timing, and rests from MIDI tracks. Pattern brackets remove expanded
-// playback time from the output timeline. Keep original ticks for note lengths and bar boundaries,
-// and retain source order when several events share a tick.
+// Derive note lengths, pattern timing, and rests from MIDI tracks. Pattern
+// brackets remove expanded playback time from the output timeline. Keep
+// original ticks for note lengths and bar boundaries, and retain source order
+// when several events share a tick.
 #include "sequence.h"
 
 typedef struct
@@ -13,9 +14,10 @@ typedef struct
     bool          grid, pending;
 } Node;
 
-// Registered-parameter selection is stateful. Ignore the initial bend-range preamble, but retain
-// subsequent changes as driver controls.
-static SequenceEvent midiControl(const MidiEvent *e, int parameter[2], bool preamble)
+// Registered-parameter selection is stateful. Ignore the initial bend-range
+// preamble, but retain subsequent changes as driver controls.
+static SequenceEvent
+midiControl(const MidiEvent *e, int parameter[2], bool preamble)
 {
     const uint8_t *v      = e->data.data;
     unsigned       status = e->status & 240;
@@ -43,7 +45,7 @@ static SequenceEvent midiControl(const MidiEvent *e, int parameter[2], bool prea
             else
                 fail("MIDI data entry names no registered parameter");
             break;
-        case 0:
+        case 0 :
         case 38:
         case 91: break;
         default: fail("MIDI controller %u is not a sequence command", v[0]);
@@ -59,8 +61,8 @@ static int compareNodes(const void *left, const void *right)
     return a->order < b->order ? -1 : a->order > b->order;
 }
 
-// Split rests at meter changes and bar boundaries, then use the longest representable duration for
-// each piece.
+// Split rests at meter changes and bar boundaries, then use the longest
+// representable duration for each piece.
 static void waits(Assembly            *a,
                   SequenceState       *state,
                   int64_t              start,
@@ -77,7 +79,8 @@ static void waits(Assembly            *a,
         while (i + 1 < count && meter[i + 1].tick <= start)
             i++;
         int64_t stop =
-            meter[i].tick + ((start - meter[i].tick) / meter[i].length + 1) * meter[i].length;
+            meter[i].tick
+            + ((start - meter[i].tick) / meter[i].length + 1) * meter[i].length;
         if (i + 1 < count && stop > meter[i + 1].tick)
             stop = meter[i + 1].tick;
         if (stop > end)
@@ -97,9 +100,12 @@ static void waits(Assembly            *a,
     }
 }
 
-// Collect and pair notes before sorting: note-off supplies duration in the original timeline, while
-// pattern brackets adjust only output timing.
-void encodeTrack(Assembly *a, const Track *track, const TimeSignature *meter, size_t meterCount)
+// Collect and pair notes before sorting: note-off supplies duration in the
+// original timeline, while pattern brackets adjust only output timing.
+void encodeTrack(Assembly            *a,
+                 const Track         *track,
+                 const TimeSignature *meter,
+                 size_t               meterCount)
 {
     Node   *nodes = NULL;
     size_t  count = 0;
@@ -116,14 +122,15 @@ void encodeTrack(Assembly *a, const Track *track, const TimeSignature *meter, si
         {
             if (e->data.len != 3)
                 fail("MIDI tempo needs three bytes");
-            uint64_t micros =
-                (unsigned)e->data.data[0] << 16 | (unsigned)e->data.data[1] << 8 | e->data.data[2];
+            uint64_t micros = (unsigned)e->data.data[0] << 16
+                            | (unsigned)e->data.data[1] << 8 | e->data.data[2];
             if (!micros)
                 fail("zero MIDI tempo");
             uint64_t numerator   = UINT64_C(7200000000) * 280896,
                      denominator = UINT64_C(16777216) * micros;
-            derived              = sequenceControl("tempo",
-                                      (int64_t)((2 * numerator + denominator) / (2 * denominator)));
+            derived              = sequenceControl(
+                "tempo",
+                (int64_t)((2 * numerator + denominator) / (2 * denominator)));
         }
         else if (e->status < 240 && status != 128 && status != 144)
             derived = midiControl(e, parameter, preamble);
@@ -134,7 +141,8 @@ void encodeTrack(Assembly *a, const Track *track, const TimeSignature *meter, si
             if (!depth)
             {
                 nodes          = resize(nodes, count + 1, sizeof(Node));
-                nodes[count++] = (Node){derived, e->tick - removed, e->tick, e->order, true, false};
+                nodes[count++] = (Node){
+                    derived, e->tick - removed, e->tick, e->order, true, false};
             }
             else
                 freeSequenceEvent(&derived);
@@ -176,7 +184,8 @@ void encodeTrack(Assembly *a, const Track *track, const TimeSignature *meter, si
                 continue;
             }
             nodes          = resize(nodes, count + 1, sizeof(Node));
-            nodes[count++] = (Node){marked, e->tick - removed, e->tick, e->order, true, false};
+            nodes[count++] = (Node){
+                marked, e->tick - removed, e->tick, e->order, true, false};
         }
         else if (e->status < 240 && (status == 144 || status == 128))
         {
@@ -186,14 +195,20 @@ void encodeTrack(Assembly *a, const Track *track, const TimeSignature *meter, si
                 SequenceEvent note = sequenceControl("note", 0);
                 addArgument(&note, key);
                 addArgument(&note, velocity);
-                nodes = resize(nodes, count + 1, sizeof(Node));
-                nodes[count++] =
-                    (Node){note, e->tick - removed, e->tick, e->order, depth == 0, true};
+                nodes          = resize(nodes, count + 1, sizeof(Node));
+                nodes[count++] = (Node){note,
+                                        e->tick - removed,
+                                        e->tick,
+                                        e->order,
+                                        depth == 0,
+                                        true};
             }
             else
             {
                 size_t n = 0;
-                while (n < count && (!nodes[n].pending || eventArgument(&nodes[n].event, 1) != key))
+                while (n < count
+                       && (!nodes[n].pending
+                           || eventArgument(&nodes[n].event, 1) != key))
                     n++;
                 if (n == count)
                     fail("MIDI note-off has no note-on");

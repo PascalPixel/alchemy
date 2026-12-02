@@ -1,18 +1,21 @@
-// The window shapes of WINDOW_TRANSITION_SHAPE, one for each step of its progress
-// (fdScreenTransitionUpdateScanlineTable): a hand sweeping clockwise from twelve o'clock round the
-// centre of the screen, as The Broken Seal has them.
+// The window shapes of WINDOW_TRANSITION_SHAPE, one for each step of its
+// progress (fdScreenTransitionUpdateScanlineTable): a hand sweeping clockwise
+// from twelve o'clock round the centre of the screen, as The Broken Seal has
+// them.
 
 #include "field/screen_transition.h"
 
-// A run of lines all with the window from left to right; (255, 255) is a window that shows nothing.
+// A run of lines all with the window from left to right; (255, 255) is a window
+// that shows nothing.
 #define SPAN_FILL(lines, left, right) {lines, WIN_RANGE(left, right)}
-// A run of lines whose window edges slide from (leftFrom, rightFrom) on its first line toward
-// (leftTo, rightTo) on its last.
-#define SPAN_SLOPE(lines, leftFrom, leftTo, rightFrom, rightTo)                                    \
+// A run of lines whose window edges slide from (leftFrom, rightFrom) on its
+// first line toward (leftTo, rightTo) on its last.
+#define SPAN_SLOPE(lines, leftFrom, leftTo, rightFrom, rightTo)                \
     {lines, 0, leftFrom, leftTo, rightFrom, rightTo}
 
-// One shape for each step of the transition: WINOUT and WININ, then its runs of lines down the
-// screen. The first seventeen open a window over the right half, the rest close one over the left.
+// One shape for each step of the transition: WINOUT and WININ, then its runs of
+// lines down the screen. The first seventeen open a window over the right half,
+// the rest close one over the left.
 // clang-format off
 TRANSITION_SHAPE ScreenTransitionShapes[] = {
     {WINOUT_WIN01_BG0,         TRANSITION_SHOW_ALL,

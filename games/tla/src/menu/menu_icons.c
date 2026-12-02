@@ -1,34 +1,38 @@
-// The menus' small pictures and the party row: the Djinn preview's stat arrows and Psynergy icons,
-// the arrows that hop beside a page of four party members, the cursor that moves among them, and
-// the party members' figures standing over the menus. Part of menu.c.
+// The menus' small pictures and the party row: the Djinn preview's stat arrows
+// and Psynergy icons, the arrows that hop beside a page of four party members,
+// the cursor that moves among them, and the party members' figures standing
+// over the menus. Part of menu.c.
 
-// Loads the Djinn preview's up and down stat arrows, the pictures djinn_arrow_up and
-// djinn_arrow_down, into free VRAM cache slots, the state's resourceSlots 0 and 1, for
-// mnIconCreateDjinnArrow.
+// Loads the Djinn preview's up and down stat arrows, the pictures
+// djinn_arrow_up and djinn_arrow_down, into free VRAM cache slots, the state's
+// resourceSlots 0 and 1, for mnIconCreateDjinnArrow.
 void mnLoadDjinnArrows(void)
 {
     Sint32           firstSlot;
     Sint32           secondSlot;
     ITEM_MENU_STATE *activeState;
 
-    // The tests below never fail: a full cache answers VRAM_CACHE_ENTRY_COUNT, not -1.
+    // The tests below never fail: a full cache answers VRAM_CACHE_ENTRY_COUNT,
+    // not -1.
     activeState                   = RamHeapSlots->menuState;
     firstSlot                     = syVRAMCacheFindFreeEntry();
     activeState->resourceSlots[0] = (Sint16)firstSlot;
     if (firstSlot != -1)
     {
-        mnVRAMBlockLoadResourceStub(firstSlot, ICON_TILE_BYTES, RESOURCE_DJINN_ARROW_UP_TILES);
+        mnVRAMBlockLoadResourceStub(
+            firstSlot, ICON_TILE_BYTES, RESOURCE_DJINN_ARROW_UP_TILES);
     }
     secondSlot                    = syVRAMCacheFindFreeEntry();
     activeState->resourceSlots[1] = (Sint16)secondSlot;
     if (secondSlot != -1)
     {
-        mnVRAMBlockLoadResourceStub(secondSlot, ICON_TILE_BYTES, RESOURCE_DJINN_ARROW_DOWN_TILES);
+        mnVRAMBlockLoadResourceStub(
+            secondSlot, ICON_TILE_BYTES, RESOURCE_DJINN_ARROW_DOWN_TILES);
     }
 }
 
-// Frees the VRAM cache slots of the two arrows the menu loaded (mnLoadStatArrows or
-// mnLoadDjinnArrows).
+// Frees the VRAM cache slots of the two arrows the menu loaded
+// (mnLoadStatArrows or mnLoadDjinnArrows).
 void mnFreeArrows(void)
 {
     ITEM_MENU_STATE *state = RamHeapSlots->menuState;
@@ -37,9 +41,9 @@ void mnFreeArrows(void)
     syVRAMCacheFreeEntry((Uint16)state->resourceSlots[1]);
 }
 
-// Loads the Psynergy icon of ability `abilityId` into VRAM cache slot `slot`: the icon is built
-// (mnAbilityBuildIconTilesStub) in an ICON_TRANSFER in HEAP_SLOT_ICON_TRANSFER, which is released
-// again.
+// Loads the Psynergy icon of ability `abilityId` into VRAM cache slot `slot`:
+// the icon is built (mnAbilityBuildIconTilesStub) in an ICON_TRANSFER in
+// HEAP_SLOT_ICON_TRANSFER, which is released again.
 Sint32 mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot)
 {
     Sint32         resourceInfo;
@@ -47,7 +51,8 @@ Sint32 mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot)
     Sint32         result;
     ICON_TRANSFER *allocation;
 
-    allocation   = syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    allocation =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     selectedSlot = slot;
     mnAbilityBuildIconTilesStub(abilityId, 0, &selectedSlot, &resourceInfo, 1);
     result = syVRAMCacheReload(slot, allocation->tiles);
@@ -55,9 +60,12 @@ Sint32 mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot)
     return result;
 }
 
-// Shows ability `abilityId`'s Psynergy icon at (x, y) of `window`, for the Djinn preview's Psynergy
-// lists, when a VRAM cache slot is free.
-void mnIconCreatePsynergyIcon(WINDOW *window, Sint32 x, Sint32 y, Sint32 abilityId)
+// Shows ability `abilityId`'s Psynergy icon at (x, y) of `window`, for the
+// Djinn preview's Psynergy lists, when a VRAM cache slot is free.
+void mnIconCreatePsynergyIcon(WINDOW *window,
+                              Sint32  x,
+                              Sint32  y,
+                              Sint32  abilityId)
 {
     Sint32 slot;
 
@@ -69,9 +77,10 @@ void mnIconCreatePsynergyIcon(WINDOW *window, Sint32 x, Sint32 y, Sint32 ability
     }
 }
 
-// Shows a stat change arrow, up or down (STAT_ARROW), at (x, y) of `window`. Returns 1, or -1 when
-// no window sprite is free.
-Sint32 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
+// Shows a stat change arrow, up or down (STAT_ARROW), at (x, y) of `window`.
+// Returns 1, or -1 when no window sprite is free.
+Sint32
+mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
 {
     WINDOW_SPR      *arrow;
     Uint32           resource;
@@ -81,7 +90,8 @@ Sint32 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 va
         resource = menu->resourceSlots[0];
     else
         resource = menu->resourceSlots[1];
-    arrow = mnWindowSpriteCreateStub(resource, WINDOW_SPRITE_SIZE_16X16, window, x, y);
+    arrow = mnWindowSpriteCreateStub(
+        resource, WINDOW_SPRITE_SIZE_16X16, window, x, y);
     if (arrow == 0)
     {
         // FAKEMATCH(dead): a test whose two arms are alike.
@@ -96,9 +106,10 @@ Sint32 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 va
     return 1;
 }
 
-// As mnIconCreateStatChangeArrow, with the up arrow raised 3 pixels and the down arrow 4.
-// Returns 1, or -1 when no window sprite is free.
-Sint32 mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
+// As mnIconCreateStatChangeArrow, with the up arrow raised 3 pixels and the
+// down arrow 4. Returns 1, or -1 when no window sprite is free.
+Sint32
+mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
 {
     WINDOW_SPR      *arrow;
     Uint32           resource;
@@ -114,7 +125,8 @@ Sint32 mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant
         resource  = menu->resourceSlots[1];
         y        -= 4;
     }
-    arrow = mnWindowSpriteCreateStub(resource, WINDOW_SPRITE_SIZE_16X16, window, x, y);
+    arrow = mnWindowSpriteCreateStub(
+        resource, WINDOW_SPRITE_SIZE_16X16, window, x, y);
     if (arrow == 0)
     {
         // FAKEMATCH(dead): a test whose two arms are alike.
@@ -129,10 +141,10 @@ Sint32 mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant
     return 1;
 }
 
-// Moves the selection `*cursor` among `count` entries in rows of `columns`: left and right step and
-// wrap, up and down move a row, the last row ending at the last entry. Returns 0 when it stays, 1
-// when it moves within its row and 2 when it reaches another row (another page of the party
-// members).
+// Moves the selection `*cursor` among `count` entries in rows of `columns`:
+// left and right step and wrap, up and down move a row, the last row ending at
+// the last entry. Returns 0 when it stays, 1 when it moves within its row and 2
+// when it reaches another row (another page of the party members).
 Sint32 mnMoveGridCursor(Sint32 *cursor, Sint32 count, Sint32 columns)
 {
     INPUT_STATE *input  = &PerWork;
@@ -173,8 +185,8 @@ Sint32 mnMoveGridCursor(Sint32 *cursor, Sint32 count, Sint32 columns)
     return result;
 }
 
-// Shows the up arrow when the page of four starting at `index`'s page has one above it and the down
-// arrow when one follows, among `count` entries.
+// Shows the up arrow when the page of four starting at `index`'s page has one
+// above it and the down arrow when one follows, among `count` entries.
 void mnSetPageArrowsUpDown(Sint32 index, Sint32 count)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -197,8 +209,8 @@ void mnSetPageArrowsUpDown(Sint32 index, Sint32 count)
     }
 }
 
-// As mnSetPageArrowsUpDown, with the arrows hopping left and right: the Djinn menu's columns of
-// party members.
+// As mnSetPageArrowsUpDown, with the arrows hopping left and right: the Djinn
+// menu's columns of party members.
 void mnSetPageArrowsLeftRight(Sint32 index, Sint32 count)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -221,8 +233,9 @@ void mnSetPageArrowsLeftRight(Sint32 index, Sint32 count)
     }
 }
 
-// Sets the page arrows for `index` and sets the chosen party member's figure apart from the others
-// on its page of four: its y MENU_MEMBER_CHOSEN_Y, theirs MENU_MEMBER_Y.
+// Sets the page arrows for `index` and sets the chosen party member's figure
+// apart from the others on its page of four: its y MENU_MEMBER_CHOSEN_Y, theirs
+// MENU_MEMBER_Y.
 void mnMarkChosenMember(Sint32 unused, Sint32 index, Sint32 count)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -239,8 +252,8 @@ void mnMarkChosenMember(Sint32 unused, Sint32 index, Sint32 count)
     }
 }
 
-// An event while the party figures show: places each party member's figure at its menu position and
-// scale through the projected placement.
+// An event while the party figures show: places each party member's figure at
+// its menu position and scale through the projected placement.
 void mnUpdatePartyFigures(void)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -264,7 +277,11 @@ void mnUpdatePartyFigures(void)
                 transform[2] = toFIXED(menu->memberY[i]) + top;
                 transform[3] = 0;
                 fdRenderApplyProjectedPlacementAtDepthStub(
-                    menu->memberSprites[i], transform, scale, FACING_SOUTH, MENU_FIGURE_DEPTH);
+                    menu->memberSprites[i],
+                    transform,
+                    scale,
+                    FACING_SOUTH,
+                    MENU_FIGURE_DEPTH);
             }
         }
     }
@@ -273,8 +290,8 @@ void mnUpdatePartyFigures(void)
 // Returns the sprite party member id's figure shows.
 Sint32 fdPartyGetCharacterSpriteStub(Sint32 id);
 
-// mnCreatePartyFigures for two characters (-1 for none): their figures in entries 0 and 1, as the
-// Djinn preview shows the pair a Djinni passes between.
+// mnCreatePartyFigures for two characters (-1 for none): their figures in
+// entries 0 and 1, as the Djinn preview shows the pair a Djinni passes between.
 void   mnCreatePairFigures(Sint32 first, Sint32 second)
 {
     ITEM_MENU_STATE *menu = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
@@ -300,7 +317,7 @@ void   mnCreatePairFigures(Sint32 first, Sint32 second)
         if (id != -1)
         {
             menu->memberSpriteIds[i] = id;
-            figure                   = fdSpriteCreateStub(fdPartyGetCharacterSpriteStub(id));
+            figure = fdSpriteCreateStub(fdPartyGetCharacterSpriteStub(id));
             if (figure != NULL)
             {
                 fdSpriteStartAnimationStub(figure, ANIM_STAND);
@@ -312,8 +329,8 @@ void   mnCreatePairFigures(Sint32 first, Sint32 second)
     }
 }
 
-// Replaces the menu's party figures with up to four party members' figures, from party place first
-// on, standing (ANIM_STAND), and counts the party.
+// Replaces the menu's party figures with up to four party members' figures,
+// from party place first on, standing (ANIM_STAND), and counts the party.
 void mnCreatePartyFigures(Sint32 first)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -335,7 +352,8 @@ void mnCreatePartyFigures(Sint32 first)
     for (i = 0; i < 4 && members[first + i] != BATTLE_UNIT_LIST_END; i++)
     {
         menu->memberSpriteIds[i] = members[first + i];
-        object = fdSpriteCreateStub(fdPartyGetCharacterSpriteStub(members[first + i]));
+        object                   = fdSpriteCreateStub(
+            fdPartyGetCharacterSpriteStub(members[first + i]));
         if (object != NULL)
         {
             fdSpriteStartAnimationStub(object, ANIM_STAND);
@@ -346,8 +364,9 @@ void mnCreatePartyFigures(Sint32 first)
     }
 }
 
-// Creates the first four party members' figures in a row from tile (originX, originY) inside
-// window, three tiles apart, and starts placing them each tick (mnUpdatePartyFigures).
+// Creates the first four party members' figures in a row from tile (originX,
+// originY) inside window, three tiles apart, and starts placing them each tick
+// (mnUpdatePartyFigures).
 void mnShowPartyFigures(WINDOW *window, Sint32 originX, Sint32 originY)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;

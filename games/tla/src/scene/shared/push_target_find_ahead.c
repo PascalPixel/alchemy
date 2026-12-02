@@ -1,6 +1,7 @@
-// Finds the pushable thing in front of the leader among the placed actors: returns it, with its
-// slot, its kind (its row of PushKinds) and the leader's facing in sixteenths of a turn. A log,
-// pipe or fallen column is pushed only from its side.
+// Finds the pushable thing in front of the leader among the placed actors:
+// returns it, with its slot, its kind (its row of PushKinds) and the leader's
+// facing in sixteenths of a turn. A log, pipe or fallen column is pushed only
+// from its side.
 ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -17,12 +18,18 @@ ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind)
         {
             if (((SPR *)actor->sprite)->entries[0]->animationId == PushKinds[k])
             {
-                x = (PIXEL_PART(leader->x.fixed) + PUSH_STEP_X(PushLeaderSteps[*direction])) >> 4;
-                z = (PIXEL_PART(leader->z.fixed) + PUSH_STEP_Z(PushLeaderSteps[*direction])) >> 4;
-                left   = (PIXEL_PART(actor->x.fixed) + PushRectangles[k][0]) >> 4;
-                top    = (PIXEL_PART(actor->z.fixed) + PushRectangles[k][1]) >> 4;
-                right  = (PIXEL_PART(actor->x.fixed) + PushRectangles[k][2]) >> 4;
-                bottom = (PIXEL_PART(actor->z.fixed) + PushRectangles[k][3]) >> 4;
+                x    = (PIXEL_PART(leader->x.fixed)
+                        + PUSH_STEP_X(PushLeaderSteps[*direction]))
+                    >> 4;
+                z    = (PIXEL_PART(leader->z.fixed)
+                        + PUSH_STEP_Z(PushLeaderSteps[*direction]))
+                    >> 4;
+                left = (PIXEL_PART(actor->x.fixed) + PushRectangles[k][0]) >> 4;
+                top  = (PIXEL_PART(actor->z.fixed) + PushRectangles[k][1]) >> 4;
+                right =
+                    (PIXEL_PART(actor->x.fixed) + PushRectangles[k][2]) >> 4;
+                bottom =
+                    (PIXEL_PART(actor->z.fixed) + PushRectangles[k][3]) >> 4;
                 if (left <= x && x < right && top <= z && z < bottom)
                 {
                     *kind = k;

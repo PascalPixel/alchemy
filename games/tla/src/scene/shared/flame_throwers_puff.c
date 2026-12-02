@@ -1,9 +1,11 @@
-// The Mars Lighthouse flame throwers' puffs, which four of its rooms keep a copy of.
+// The Mars Lighthouse flame throwers' puffs, which four of its rooms keep a
+// copy of.
 
-// The flame throwers' tick event: every ninth tick each flame thrower in view puffs its flame
-// (forward, back, east or west) or its spark, as its flags say. They pause while a menu is open,
-// and while a Psynergy is used unless scFlameThrowersSetMode keeps them running. The first tick a
-// flame meets a blocked slot's actor runs the room's onBlocked callback.
+// The flame throwers' tick event: every ninth tick each flame thrower in view
+// puffs its flame (forward, back, east or west) or its spark, as its flags say.
+// They pause while a menu is open, and while a Psynergy is used unless
+// scFlameThrowersSetMode keeps them running. The first tick a flame meets a
+// blocked slot's actor runs the room's onBlocked callback.
 void scFlameThrowersPuff(void)
 {
     FIXED            height;
@@ -52,7 +54,8 @@ void scFlameThrowersPuff(void)
         offScreen = entry->offScreen;
         x         = FIXEDtoINT(dx);
         y         = FIXEDtoINT(y) - 8;
-        // Unless it puffs off screen, only one in view: x from -7 to 327, y from -47 to 239.
+        // Unless it puffs off screen, only one in view: x from -7 to 327, y
+        // from -47 to 239.
         if (offScreen == 0)
         {
             if ((Uint32)(x + 7) > 334)
@@ -62,7 +65,8 @@ void scFlameThrowersPuff(void)
             if (y > 239)
                 continue;
         }
-        // FAKEMATCH(temporary): y, the flame's screen row, reused for the timer and the direction.
+        // FAKEMATCH(temporary): y, the flame's screen row, reused for the timer
+        // and the direction.
         y = (Uint16)entry->timer;
         if (entry->timer <= 0)
         {
@@ -70,19 +74,24 @@ void scFlameThrowersPuff(void)
             switch (y)
             {
                 case FLAME_SPARK:
-                    scFlameThrowerSendSpark((void *)&entry->actor->x, entry->reach, offScreen);
+                    scFlameThrowerSendSpark(
+                        (void *)&entry->actor->x, entry->reach, offScreen);
                     break;
                 case FLAME_BACKWARD:
-                    scFlameThrowerSendBackward(&entry->actor->x.fixed, entry->reach, offScreen);
+                    scFlameThrowerSendBackward(
+                        &entry->actor->x.fixed, entry->reach, offScreen);
                     break;
                 case FLAME_WEST:
-                    scFlameThrowerSendWest(&entry->actor->x.fixed, entry->reach, offScreen);
+                    scFlameThrowerSendWest(
+                        &entry->actor->x.fixed, entry->reach, offScreen);
                     break;
                 case FLAME_EAST:
-                    scFlameThrowerSendEast(&entry->actor->x.fixed, entry->reach, offScreen);
+                    scFlameThrowerSendEast(
+                        &entry->actor->x.fixed, entry->reach, offScreen);
                     break;
                 case FLAME_FORWARD:
-                    scFlameThrowerSendForward(&entry->actor->x.fixed, entry->reach, offScreen);
+                    scFlameThrowerSendForward(
+                        &entry->actor->x.fixed, entry->reach, offScreen);
                     break;
             }
             next = 8; // the next in nine ticks

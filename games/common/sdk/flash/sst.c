@@ -1,5 +1,5 @@
-// Erasing and programming the SST chip, the functions also installed for an unknown chip; every
-// chip but Atmel erases through them.
+// Erasing and programming the SST chip, the functions also installed for an
+// unknown chip; every chip but Atmel erases through them.
 
 #include "sdk/flash.h"
 #include "sdk/flash_data.h"
@@ -21,15 +21,16 @@ u16 EraseFlashChip(void)
 
     CopyFlashReadRoutineToRam(savedCode);
 
-    result = WaitForFlashWriteWork(FLASH_PHASE_ERASE_CHIP, (u8 *)FLASH_BASE, FLASH_ERASED_BYTE);
+    result = WaitForFlashWriteWork(
+        FLASH_PHASE_ERASE_CHIP, (u8 *)FLASH_BASE, FLASH_ERASED_BYTE);
 
     REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | WAITCNT_SRAM_SLOWEST;
 
     return result;
 }
 
-// Erases one of the sixteen 4 KB sectors and waits until it reads blank, with the chip's own wait
-// states, then the slowest again.
+// Erases one of the sixteen 4 KB sectors and waits until it reads blank, with
+// the chip's own wait states, then the slowest again.
 u16 EraseFlashSector(u16 sector)
 {
     u8           savedCode[64];
@@ -43,7 +44,7 @@ u16 EraseFlashSector(u16 sector)
 
     REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | FlashWork->wait[0];
 
-    target      = (volatile u8 *)((sector << FlashWork->sector.shift) + FLASH_BASE);
+    target = (volatile u8 *)((sector << FlashWork->sector.shift) + FLASH_BASE);
 
     FLASH_SEND_COMMAND(FLASH_COMMAND_ERASE);
     FLASH_WRITE(FLASH_COMMAND_ADDRESS, FLASH_UNLOCK_A);
@@ -52,7 +53,8 @@ u16 EraseFlashSector(u16 sector)
 
     CopyFlashReadRoutineToRam(savedCode);
 
-    result      = WaitForFlashWriteWork(FLASH_PHASE_ERASE_SECTOR, (u8 *)target, FLASH_ERASED_BYTE);
+    result = WaitForFlashWriteWork(
+        FLASH_PHASE_ERASE_SECTOR, (u8 *)target, FLASH_ERASED_BYTE);
 
     REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | WAITCNT_SRAM_SLOWEST;
 
@@ -68,9 +70,9 @@ u16 ProgramFlashByte(u8 *source, u8 *destination)
     return WaitForFlashWriteWork(FLASH_PHASE_PROGRAM, destination, *source);
 }
 
-// Writes a 4 KB sector from `source`, the SST chip's way: erases it until it reads blank (up to
-// FLASH_ERASE_ATTEMPTS times), erases it once more, or six times when it was slow to clear, then
-// writes it byte by byte.
+// Writes a 4 KB sector from `source`, the SST chip's way: erases it until it
+// reads blank (up to FLASH_ERASE_ATTEMPTS times), erases it once more, or six
+// times when it was slow to clear, then writes it byte by byte.
 u16 ProgramFlashSectorWithEraseRetry(u16 sector, u8 *source)
 {
     u8   ramCode[96];
@@ -90,11 +92,12 @@ u16 ProgramFlashSectorWithEraseRetry(u16 sector, u8 *source)
 
     destination     = (u8 *)((sector << FlashWork->sector.shift) + FLASH_BASE);
 
-    // Run the blank check from a copy in ramCode; the byte reader replaces it there once the sector
-    // is blank.
+    // Run the blank check from a copy in ramCode; the byte reader replaces it
+    // there once the sector is blank.
     sourceCode      = (u16 *)((s32)CountRemainingErasedFlashBytes ^ 1);
     destinationCode = (u16 *)ramCode;
-    remaining       = (u16)((s32)RunFlashEraseVerifier - (s32)CountRemainingErasedFlashBytes);
+    remaining =
+        (u16)((s32)RunFlashEraseVerifier - (s32)CountRemainingErasedFlashBytes);
     while (remaining != 0)
     {
         *destinationCode = *sourceCode;
@@ -109,7 +112,8 @@ u16 ProgramFlashSectorWithEraseRetry(u16 sector, u8 *source)
         status = EraseFlashSector(sector);
         if (status == 0)
         {
-            status = RunFlashEraseVerifier(destination, (s32 (*)(u8 *))(ramCode + 1));
+            status = RunFlashEraseVerifier(destination,
+                                           (s32 (*)(u8 *))(ramCode + 1));
             if (status == 0)
             {
                 break;
@@ -136,7 +140,7 @@ u16 ProgramFlashSectorWithEraseRetry(u16 sector, u8 *source)
 
     CopyFlashReadRoutineToRam(ramCode);
 
-    REG_WAITCNT            = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | FlashWork->wait[0];
+    REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | FlashWork->wait[0];
 
     // Stop at the first byte that does not read back.
     FlashNumRemainingBytes = FlashWork->sector.size;
@@ -157,8 +161,8 @@ u16 ProgramFlashSectorWithEraseRetry(u16 sector, u8 *source)
     return status;
 }
 
-// The blank check: counts a sector's bytes from the first that does not read FLASH_ERASED_BYTE to
-// its end, 0 when the sector at `cursor` is blank.
+// The blank check: counts a sector's bytes from the first that does not read
+// FLASH_ERASED_BYTE to its end, 0 when the sector at `cursor` is blank.
 s32 CountRemainingErasedFlashBytes(u8 *cursor)
 {
     s32 remaining;
@@ -171,8 +175,8 @@ s32 CountRemainingErasedFlashBytes(u8 *cursor)
     return remaining;
 }
 
-// Runs the blank check's RAM copy, `verify`, on `sector`: 0 when it reads blank, else
-// FLASH_ERROR_NOT_ERASED.
+// Runs the blank check's RAM copy, `verify`, on `sector`: 0 when it reads
+// blank, else FLASH_ERROR_NOT_ERASED.
 s32 RunFlashEraseVerifier(u8 *sector, s32 (*verify)(u8 *))
 {
     if (verify(sector) != 0)

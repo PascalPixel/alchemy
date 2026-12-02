@@ -1,27 +1,29 @@
 // The party status window. Part of screens.c.
 
-// UB: the standby counts pass four of mnWindowPutGlyph's five arguments, so its mode is whatever
-// the stack slot of the fifth holds; UBFIX passes 0, as the summon lists do.
+// UB: the standby counts pass four of mnWindowPutGlyph's five arguments, so its
+// mode is whatever the stack slot of the fifth holds; UBFIX passes 0, as the
+// summon lists do.
 #if FIX_FUNCTION_SIGNATURES
-#    define PARTY_STATUS_PUT_DIGIT(window, glyph, x, y)                                            \
+#    define PARTY_STATUS_PUT_DIGIT(window, glyph, x, y)                        \
         mnWindowPutGlyph(window, glyph, x, y, GLYPH_DRAW_CHARACTER)
 #else
-#    define PARTY_STATUS_PUT_DIGIT(window, glyph, x, y) mnWindowPutGlyph(window, glyph, x, y)
+#    define PARTY_STATUS_PUT_DIGIT(window, glyph, x, y)                        \
+        mnWindowPutGlyph(window, glyph, x, y)
 #endif
 
-// The party status window's columns, in tiles: one for each party member, and the Djinn column on
-// their left (PARTY_STAT_FLAG, battle_status.h).
+// The party status window's columns, in tiles: one for each party member, and
+// the Djinn column on their left (PARTY_STAT_FLAG, battle_status.h).
 #define PARTY_STATUS_COLUMN_WIDTH 6
 #define PARTY_STATUS_DJINN_WIDTH  5
 
-// The address of pixel row 7 - `up` of BG tile `tile` (4bpp, 32 bytes a tile, 4 bytes a row): the
-// status bars are drawn from a tile's bottom row up.
-#define TILE_ROW_FROM_BOTTOM(tile, up)                                                             \
+// The address of pixel row 7 - `up` of BG tile `tile` (4bpp, 32 bytes a tile, 4
+// bytes a row): the status bars are drawn from a tile's bottom row up.
+#define TILE_ROW_FROM_BOTTOM(tile, up)                                         \
     ((Uint32 *)((tile) * 32 - (up) * 4 + ((Sint32)BG_CHAR_BLOCK(0) + 7 * 4)))
 
-// Works out where the party status window goes for `flags`: one column per party member (those in
-// battle when a battle is on), plus the Djinn column, right-aligned on the 30-tile screen row at
-// the top.
+// Works out where the party status window goes for `flags`: one column per
+// party member (those in battle when a battle is on), plus the Djinn column,
+// right-aligned on the 30-tile screen row at the top.
 void mnPartyStatusBuildLayoutBounds(Sint32 flags)
 {
     PARTY_STAT_WINDOW *layout = HEAP_SLOT_BLOCK(HEAP_SLOT_PARTY_STATUS);
@@ -59,9 +61,9 @@ void mnPartyStatusBuildLayoutBounds(Sint32 flags)
     layout->flags   = flags;
 }
 
-// Opens the party status window with `flags` (see PARTY_STATUS_*) in a new heap block,
-// HEAP_SLOT_PARTY_STATUS, which mnPartyStatusClose frees, and draws it; the tilemap upload is held
-// back (holdTilemapUpload) while it is drawn.
+// Opens the party status window with `flags` (see PARTY_STATUS_*) in a new heap
+// block, HEAP_SLOT_PARTY_STATUS, which mnPartyStatusClose frees, and draws it;
+// the tilemap upload is held back (holdTilemapUpload) while it is drawn.
 void mnPartyStatusCreateWindow(Sint32 flags)
 {
     PARTY_STAT_WINDOW *layout;
@@ -73,15 +75,16 @@ void mnPartyStatusCreateWindow(Sint32 flags)
     released = 0;
     *hold    = 1;
     mnPartyStatusBuildLayoutBounds(flags);
-    layout->window =
-        mnWindowCreate(layout->x, layout->y, layout->width, layout->height, MENU_WINDOW_FLAGS);
+    layout->window = mnWindowCreate(
+        layout->x, layout->y, layout->width, layout->height, MENU_WINDOW_FLAGS);
     mnPartyStatusDraw(flags);
     *hold = released;
 }
 
-// Draws the vertical lines between the party members' columns of the party status `window`, with
-// their top and bottom joints, at the offsets listed in WindowPartyColumnOffsets (shifted right
-// past the Djinn column, whose own line comes first in the list).
+// Draws the vertical lines between the party members' columns of the party
+// status `window`, with their top and bottom joints, at the offsets listed in
+// WindowPartyColumnOffsets (shifted right past the Djinn column, whose own line
+// comes first in the list).
 void mnWindowDrawColumnBorders(WINDOW *window, Uint32 flags)
 {
     WIN_STATE *state      = WINDOW_STATE;
@@ -108,7 +111,9 @@ void mnWindowDrawColumnBorders(WINDOW *window, Uint32 flags)
         {
             for (row = 0; row != rows; row++)
             {
-                cell = (Uint16 *)(((window->y + row) * BG_SCREEN_WIDTH + (window->x + column)) * 2
+                cell = (Uint16 *)(((window->y + row) * BG_SCREEN_WIDTH
+                                   + (window->x + column))
+                                      * 2
                                   + (Uint32)state->tilemap);
                 if (row == 0)
                     *cell = WINDOW_TILE_BORDER_TOP_TEE;
@@ -121,7 +126,8 @@ void mnWindowDrawColumnBorders(WINDOW *window, Uint32 flags)
     }
     if (state->battleMode)
     {
-        cell    = state->tilemap + (window->y + window->height - 1) * BG_SCREEN_WIDTH + window->x;
+        cell = state->tilemap
+             + (window->y + window->height - 1) * BG_SCREEN_WIDTH + window->x;
         *cell++ = WINDOW_TILE_BATTLE_BORDER_BOTTOM_LEFT;
         for (column = 1; column < lastColumn; column++)
         {
@@ -137,8 +143,8 @@ void mnWindowDrawColumnBorders(WINDOW *window, Uint32 flags)
 // The colours of the bar tiles that the bar recolours: its body and its shadow.
 #define BAR_TILE_COLOR          14
 #define BAR_TILE_SHADOW_COLOR   1
-// The colours they become, in HIGHLIGHT_PALETTE: the filled part of the bar and its shadow, and the
-// empty part and its shadow.
+// The colours they become, in HIGHLIGHT_PALETTE: the filled part of the bar and
+// its shadow, and the empty part and its shadow.
 #define BAR_FILLED_COLOR        8
 #define BAR_FILLED_SHADOW_COLOR 13
 #define BAR_EMPTY_COLOR         2
@@ -146,9 +152,10 @@ void mnWindowDrawColumnBorders(WINDOW *window, Uint32 flags)
 // A 4bpp tile row: eight pixels of four bits, one word.
 #define TILE_ROW_BITS           32
 
-// Recolours the five bar tiles at (x, y) in `window` to show a bar `length` pixels long (0 to
-// PARTY_STATUS_BAR_LENGTH).
-UNREAD_RESULT mnPartyStatusDrawBars(WINDOW *window, Sint32 x, Sint32 y, Sint32 length)
+// Recolours the five bar tiles at (x, y) in `window` to show a bar `length`
+// pixels long (0 to PARTY_STATUS_BAR_LENGTH).
+UNREAD_RESULT
+mnPartyStatusDrawBars(WINDOW *window, Sint32 x, Sint32 y, Sint32 length)
 {
     Sint32     i;
     WIN_STATE *state      = WINDOW_STATE;
@@ -183,7 +190,8 @@ UNREAD_RESULT mnPartyStatusDrawBars(WINDOW *window, Sint32 x, Sint32 y, Sint32 l
         {
             bar    = PIXELS_4BPP(BAR_FILLED_COLOR);
             shadow = PIXELS_4BPP(BAR_FILLED_SHADOW_COLOR);
-            // UB: at a length of zero the shift below is by 32, which the GBA takes as zero.
+            // UB: at a length of zero the shift below is by 32, which the GBA
+            // takes as zero.
 #if FIX_UNDEFINED_SHIFT
         }
         else if (length > 0)
@@ -193,10 +201,12 @@ UNREAD_RESULT mnPartyStatusDrawBars(WINDOW *window, Sint32 x, Sint32 y, Sint32 l
         else if (length >= 0)
         {
 #endif
-            bar    <<= length * 4;
-            bar     |= PIXELS_4BPP(BAR_FILLED_COLOR) >> (TILE_ROW_BITS - length * 4);
+            bar <<= length * 4;
+            bar |=
+                PIXELS_4BPP(BAR_FILLED_COLOR) >> (TILE_ROW_BITS - length * 4);
             shadow <<= length * 4;
-            shadow  |= PIXELS_4BPP(BAR_FILLED_SHADOW_COLOR) >> (TILE_ROW_BITS - length * 4);
+            shadow  |= PIXELS_4BPP(BAR_FILLED_SHADOW_COLOR)
+                    >> (TILE_ROW_BITS - length * 4);
         }
         for (row = 0; row <= (fullLength != 0 ? 2 : 0); row++)
         {
@@ -220,8 +230,9 @@ UNREAD_RESULT mnPartyStatusDrawBars(WINDOW *window, Sint32 x, Sint32 y, Sint32 l
     }
 }
 
-// Draws the party status window with `flags` (see PARTY_STATUS_*): each party member's name, HP and
-// optionally PP with their bars, and in battle the standby Djinn of each element.
+// Draws the party status window with `flags` (see PARTY_STATUS_*): each party
+// member's name, HP and optionally PP with their bars, and in battle the
+// standby Djinn of each element.
 void mnPartyStatusDraw(Sint32 flags)
 {
     PARTY_STAT_WINDOW *layout = HEAP_SLOT_BLOCK(HEAP_SLOT_PARTY_STATUS);
@@ -235,7 +246,8 @@ void mnPartyStatusDraw(Sint32 flags)
     Uint16             members[5];
     Uint8              standbyDjinn[4];
 
-    // List the party members shown: those fighting in battle, the party otherwise.
+    // List the party members shown: those fighting in battle, the party
+    // otherwise.
     if (state->battleMode != WINDOW_FIELD)
     {
         count = btPartyPrepareMembersStub(0);
@@ -264,7 +276,8 @@ void mnPartyStatusDraw(Sint32 flags)
         flags &= ~PARTY_STATUS_SHOW_DJINN;
     if (flags == PARTY_STATUS_CLOSED)
     {
-        mnWindowEraseBorderRect(layout->x, layout->y, layout->width, layout->height);
+        mnWindowEraseBorderRect(
+            layout->x, layout->y, layout->width, layout->height);
         return;
     }
 
@@ -277,7 +290,8 @@ void mnPartyStatusDraw(Sint32 flags)
     }
     else
     {
-        mnWindowEraseBorderRect(layout->x, layout->y, layout->width, layout->height);
+        mnWindowEraseBorderRect(
+            layout->x, layout->y, layout->width, layout->height);
         mnPartyStatusBuildLayoutBounds(flags);
         window->width  = layout->width;
         window->height = layout->height;
@@ -319,23 +333,32 @@ void mnPartyStatusDraw(Sint32 flags)
             barLength = current * PARTY_STATUS_BAR_LENGTH / unit->hpMax;
             if (barLength == 0 && current != 0)
                 barLength = 1;
-            mnPartyStatusDrawBars(window, x + i * PARTY_STATUS_COLUMN_WIDTH + 1, y + 2, barLength);
+            mnPartyStatusDrawBars(window,
+                                  x + i * PARTY_STATUS_COLUMN_WIDTH + 1,
+                                  y + 2,
+                                  barLength);
         }
         if (flags & PARTY_STATUS_SHOW_PP)
         {
             state->textPalette = HIGHLIGHT_PALETTE;
             if (state->battleMode != WINDOW_FIELD)
                 state->textPalette = BASIC_COLORS_PALETTE;
-            mnTextDrawPrefixedNumberAtOffset(
-                unit->pp, window, (x + i * PARTY_STATUS_COLUMN_WIDTH) * 8, y * 8 + 16, 1);
+            mnTextDrawPrefixedNumberAtOffset(unit->pp,
+                                             window,
+                                             (x + i * PARTY_STATUS_COLUMN_WIDTH)
+                                                 * 8,
+                                             y * 8 + 16,
+                                             1);
             if (unit->ppMax != 0)
             {
                 current   = unit->pp;
                 barLength = current * PARTY_STATUS_BAR_LENGTH / unit->ppMax;
                 if (barLength == 0 && current != 0)
                     barLength = 1;
-                mnPartyStatusDrawBars(
-                    window, x + i * PARTY_STATUS_COLUMN_WIDTH + 1, y + 3, barLength);
+                mnPartyStatusDrawBars(window,
+                                      x + i * PARTY_STATUS_COLUMN_WIDTH + 1,
+                                      y + 3,
+                                      barLength);
             }
         }
     }
@@ -349,10 +372,14 @@ void mnPartyStatusDraw(Sint32 flags)
         if (flags & PARTY_STATUS_SHOW_PP)
             row++;
         btDjinnCountStandbyStub(0, standbyDjinn);
-        mnWindowSetTilemapEntry(window, LIST_TILE_SUMMON_ELEMENT + ELEMENT_VENUS, 0, row, 0);
-        mnWindowSetTilemapEntry(window, LIST_TILE_SUMMON_ELEMENT + ELEMENT_MERCURY, 2, row, 0);
-        mnWindowSetTilemapEntry(window, LIST_TILE_SUMMON_ELEMENT + ELEMENT_MARS, 0, row + 1, 0);
-        mnWindowSetTilemapEntry(window, LIST_TILE_SUMMON_ELEMENT + ELEMENT_JUPITER, 2, row + 1, 0);
+        mnWindowSetTilemapEntry(
+            window, LIST_TILE_SUMMON_ELEMENT + ELEMENT_VENUS, 0, row, 0);
+        mnWindowSetTilemapEntry(
+            window, LIST_TILE_SUMMON_ELEMENT + ELEMENT_MERCURY, 2, row, 0);
+        mnWindowSetTilemapEntry(
+            window, LIST_TILE_SUMMON_ELEMENT + ELEMENT_MARS, 0, row + 1, 0);
+        mnWindowSetTilemapEntry(
+            window, LIST_TILE_SUMMON_ELEMENT + ELEMENT_JUPITER, 2, row + 1, 0);
         PARTY_STATUS_PUT_DIGIT(window, standbyDjinn[0] + '0', 1, row);
         PARTY_STATUS_PUT_DIGIT(window, standbyDjinn[1] + '0', 3, row);
         PARTY_STATUS_PUT_DIGIT(window, standbyDjinn[2] + '0', 1, row + 1);
@@ -368,11 +395,16 @@ void mnPartyStatusClose(void)
     syHeapSlotRelease(HEAP_SLOT_PARTY_STATUS);
 }
 
-// Unused: sets (`set` 1) or clears (0) the lowest bit of the palette number of the tilemap entries
-// of the `width` x `height` tile rectangle at (x, y) inside `window`, clipped to the screen, so
-// switching the rectangle between two palettes, such as WINDOW_PALETTE and HIGHLIGHT_PALETTE.
-UNUSED void mnWindowSetInteriorPaletteBit(
-    const WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height, Uint32 set)
+// Unused: sets (`set` 1) or clears (0) the lowest bit of the palette number of
+// the tilemap entries of the `width` x `height` tile rectangle at (x, y) inside
+// `window`, clipped to the screen, so switching the rectangle between two
+// palettes, such as WINDOW_PALETTE and HIGHLIGHT_PALETTE.
+UNUSED void mnWindowSetInteriorPaletteBit(const WINDOW *window,
+                                          Sint32        x,
+                                          Sint32        y,
+                                          Sint32        width,
+                                          Sint32        height,
+                                          Uint32        set)
 {
     WIN_STATE *state  = WINDOW_STATE;
 
@@ -394,8 +426,8 @@ UNUSED void mnWindowSetInteriorPaletteBit(
         height += y;
         y       = 0;
     }
-    // BUG: tests the bottom against the screen's width, so a window reaching below the screen draws
-    // into the map's unseen rows.
+    // BUG: tests the bottom against the screen's width, so a window reaching
+    // below the screen draws into the map's unseen rows.
 #if FIX_RECT_BOTTOM_CLIP
     if (y + height > DISPLAY_TILE_HEIGHT - 1)
     {

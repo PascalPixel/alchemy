@@ -2,7 +2,8 @@
 
 #include "types.h"
 
-// Byte offsets into STAR_FIELD_STATE.sheet, a byte a pixel, by ticks of life left.
+// Byte offsets into STAR_FIELD_STATE.sheet, a byte a pixel, by ticks of life
+// left.
 const Sint32 ElementGlowSparkPictures[] = {0, 1, 5, 14, 30, 46, 62};
 
 // The spark's width and height in pixels by ticks of life left.

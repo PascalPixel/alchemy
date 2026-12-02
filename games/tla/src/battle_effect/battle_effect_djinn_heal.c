@@ -1,9 +1,9 @@
-// The comets and feathers of Balm, Tinder and Phoenix, the Zagan summon, and the camera turn Fire
-// and Froth share. Part of battle_effect.c.
+// The comets and feathers of Balm, Tinder and Phoenix, the Zagan summon, and
+// the camera turn Fire and Froth share. Part of battle_effect.c.
 
 #define TUMBLING_QUADS_TICKS       64
-// The quads given a place at tick 0, of which the first TUMBLING_QUADS are drawn, each
-// TUMBLING_QUADS_DELAY ticks after the one before.
+// The quads given a place at tick 0, of which the first TUMBLING_QUADS are
+// drawn, each TUMBLING_QUADS_DELAY ticks after the one before.
 #define TUMBLING_QUADS_PLACED      32
 #define TUMBLING_QUADS             16
 #define TUMBLING_QUADS_DELAY       3
@@ -12,23 +12,24 @@
 // The quads' circle is seen from a little above, tilted by this angle.
 #define TUMBLING_QUADS_TILT        3000
 
-// Where the quads' texture (CometTexture, or FeatherSheet's feather) and the Djinni sit in the
-// sprite sheet; the light line is at its start.
+// Where the quads' texture (CometTexture, or FeatherSheet's feather) and the
+// Djinni sit in the sprite sheet; the light line is at its start.
 #define TUMBLING_QUADS_TEXTURE     10000
 #define TUMBLING_QUADS_DJINNI      26048
 // How far the Djinni sways to either side, in screen pixels.
 #define TUMBLING_QUADS_DJINNI_SWAY 20
-// The ring of light lines: TUMBLING_QUADS_LINES lines a pixel wide and TUMBLING_QUADS_LINE_HEIGHT
-// tall, at level TUMBLING_QUADS_LINE_LEVEL, one level dimmer every two ticks.
+// The ring of light lines: TUMBLING_QUADS_LINES lines a pixel wide and
+// TUMBLING_QUADS_LINE_HEIGHT tall, at level TUMBLING_QUADS_LINE_LEVEL, one
+// level dimmer every two ticks.
 #define TUMBLING_QUADS_LINES       16
 #define TUMBLING_QUADS_LINE_HEIGHT 128
 #define TUMBLING_QUADS_LINE_LEVEL  40
 
-// The revival of Balm, Tinder and Phoenix: TUMBLING_QUADS comets or feathers, each a textured quad,
-// tumble down round the targets in a widening circle, or for Phoenix rise from them,
-// TUMBLING_QUADS_DELAY ticks apart; with a prelude the Djinni circles above, then climbs away, and
-// a ring of light lines spreads out. At TUMBLING_QUADS_FLASH_TICK every target flashes and the
-// quads fade.
+// The revival of Balm, Tinder and Phoenix: TUMBLING_QUADS comets or feathers,
+// each a textured quad, tumble down round the targets in a widening circle, or
+// for Phoenix rise from them, TUMBLING_QUADS_DELAY ticks apart; with a prelude
+// the Djinni circles above, then climbs away, and a ring of light lines spreads
+// out. At TUMBLING_QUADS_FLASH_TICK every target flashes and the quads fade.
 //
 // Balm, Tinder and Phoenix run it in their modes.
 void btEffectRunTumblingQuads(BATTLE_EFFECT_PARM *args, Sint32 mode)
@@ -59,37 +60,49 @@ void btEffectRunTumblingQuads(BATTLE_EFFECT_PARM *args, Sint32 mode)
     // The mode's canvas, sprite sheets and palette.
     if (mode == TUMBLING_QUADS_BALM)
     {
-        btEffectRunDjinniEntrance(
-            args,
-            DJINNI_ENTRANCE(ELEMENT_MERCURY, args->side ^ 1, DJINNI_ANCHOR_TARGET_X),
-            anchor,
-            size);
-        btResourceLoadAndDecompress(
-            RESOURCE_COMET_TEXTURE, state->sheet + TUMBLING_QUADS_TEXTURE, 0, 0);
-        btResourceLoadAndDecompress(
-            RESOURCE_MERCURY_DJINN_SHEET, state->sheet + TUMBLING_QUADS_DJINNI, 1, 0);
+        btEffectRunDjinniEntrance(args,
+                                  DJINNI_ENTRANCE(ELEMENT_MERCURY,
+                                                  args->side ^ 1,
+                                                  DJINNI_ANCHOR_TARGET_X),
+                                  anchor,
+                                  size);
+        btResourceLoadAndDecompress(RESOURCE_COMET_TEXTURE,
+                                    state->sheet + TUMBLING_QUADS_TEXTURE,
+                                    0,
+                                    0);
+        btResourceLoadAndDecompress(RESOURCE_MERCURY_DJINN_SHEET,
+                                    state->sheet + TUMBLING_QUADS_DJINNI,
+                                    1,
+                                    0);
         syWordsCopy((void *)BG_PLTT,
                     syResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
                     SHEET_PALETTE_BYTES);
     }
     else if (mode == TUMBLING_QUADS_TINDER)
     {
-        btEffectRunDjinniEntrance(
-            args,
-            DJINNI_ENTRANCE(ELEMENT_MARS, args->side ^ 1, DJINNI_ANCHOR_OVER_TARGET),
-            anchor,
-            size);
-        btResourceLoadAndDecompress(
-            RESOURCE_MARS_DJINN_SHEET, state->sheet + TUMBLING_QUADS_DJINNI, 1, 1);
-        btResourceLoadAndDecompress(
-            RESOURCE_FEATHER_SHEET, state->sheet + TUMBLING_QUADS_TEXTURE, 1, 1);
+        btEffectRunDjinniEntrance(args,
+                                  DJINNI_ENTRANCE(ELEMENT_MARS,
+                                                  args->side ^ 1,
+                                                  DJINNI_ANCHOR_OVER_TARGET),
+                                  anchor,
+                                  size);
+        btResourceLoadAndDecompress(RESOURCE_MARS_DJINN_SHEET,
+                                    state->sheet + TUMBLING_QUADS_DJINNI,
+                                    1,
+                                    1);
+        btResourceLoadAndDecompress(RESOURCE_FEATHER_SHEET,
+                                    state->sheet + TUMBLING_QUADS_TEXTURE,
+                                    1,
+                                    1);
     }
     else
     {
         btEffectPosProjectBattler(args->targets[0], &pos);
         anchor[0] = pos.x;
-        btResourceLoadAndDecompress(
-            RESOURCE_FEATHER_SHEET, state->sheet + TUMBLING_QUADS_TEXTURE, 1, 1);
+        btResourceLoadAndDecompress(RESOURCE_FEATHER_SHEET,
+                                    state->sheet + TUMBLING_QUADS_TEXTURE,
+                                    1,
+                                    1);
     }
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
@@ -97,10 +110,12 @@ void btEffectRunTumblingQuads(BATTLE_EFFECT_PARM *args, Sint32 mode)
     REG_BG2PA = Q_8_8(1);
     REG_BG2X  = (CANVAS_SIZE / 2 - anchor[0]) << 8;
     if (args->side == EFFECT_SIDE_ENEMIES)
-        EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_ADDITIVE);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            BLITTER_ADDITIVE);
     else
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     draws[0] = RamHeapSlots->ramCode;
 
     for (frame = 0; frame != TUMBLING_QUADS_TICKS; frame++)
@@ -108,8 +123,9 @@ void btEffectRunTumblingQuads(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (frame == 8)
             sySoundPlayStub(SE_GLITTER);
 
-        // The quads start above the screen, each higher than the last (or, for Phoenix, low by the
-        // targets), each with its own heading, spin and size.
+        // The quads start above the screen, each higher than the last (or, for
+        // Phoenix, low by the targets), each with its own heading, spin and
+        // size.
         if (frame == 0)
         {
             height = -toFIXED(32);
@@ -123,7 +139,8 @@ void btEffectRunTumblingQuads(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     quad->y = toFIXED(32);
                 else
                     quad->y = height;
-                quad->velocityY  = ((syRandom() & TRIG_ANGLE_MASK) << 1) + toFIXED(1);
+                quad->velocityY =
+                    ((syRandom() & TRIG_ANGLE_MASK) << 1) + toFIXED(1);
                 quad->velocityX  = syRandom() & TRIG_ANGLE_MASK;
                 quad->velocityZ  = syRandom() & TRIG_ANGLE_MASK;
                 quad->variant    = (syRandom() & 0x3fff) + toFIXED(1) / 8;
@@ -137,20 +154,28 @@ void btEffectRunTumblingQuads(BATTLE_EFFECT_PARM *args, Sint32 mode)
             sySoundPlayStub(SE_POWER_UP);
             EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);
             for (i = 0; i != args->targetCount; i++)
-                btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
+                btEffectTintBattler(
+                    args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
         }
 
-        // With a prelude the Djinni circles over the anchor and climbs away after tick 32, and a
-        // ring of light lines spreads out from the canvas's middle.
+        // With a prelude the Djinni circles over the anchor and climbs away
+        // after tick 32, and a ring of light lines spreads out from the
+        // canvas's middle.
         if (args->prelude == 1)
         {
-            x = (FIXEDtoINT(-sySin(frame * (TRIG_TURN / 32)) * TUMBLING_QUADS_DJINNI_SWAY))
+            x = (FIXEDtoINT(-sySin(frame * (TRIG_TURN / 32))
+                            * TUMBLING_QUADS_DJINNI_SWAY))
               + CANVAS_SIZE / 2 - DJINNI_WIDTH / 2;
-            y = (FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4)) + anchor[1] - 24;
+            y = (FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4)) + anchor[1]
+              - 24;
             if (frame > 32)
                 y = y - frame * 4 + 128;
-            draws[0](
-                canvas, state->sheet + TUMBLING_QUADS_DJINNI, x, y, DJINNI_WIDTH, DJINNI_HEIGHT);
+            draws[0](canvas,
+                     state->sheet + TUMBLING_QUADS_DJINNI,
+                     x,
+                     y,
+                     DJINNI_WIDTH,
+                     DJINNI_HEIGHT);
             if (frame <= 3)
                 draws[0](canvas,
                          state->sheet + TUMBLING_QUADS_DJINNI,
@@ -158,7 +183,8 @@ void btEffectRunTumblingQuads(BATTLE_EFFECT_PARM *args, Sint32 mode)
                          y,
                          DJINNI_WIDTH,
                          DJINNI_HEIGHT);
-            // DEAD: tick never passes 63 here; the ROM keeps the compare and branch.
+            // DEAD: tick never passes 63 here; the ROM keeps the compare and
+            // branch.
             if (frame <= 79)
             {
                 Sint32 angle;
@@ -173,19 +199,26 @@ void btEffectRunTumblingQuads(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 angle = frame * (TRIG_TURN / 128);
                 for (; i != TUMBLING_QUADS_LINES; i++)
                 {
-                    lineX = (FIXEDtoINT(sySin(angle) * frame)) + CANVAS_SIZE / 2;
+                    lineX =
+                        (FIXEDtoINT(sySin(angle) * frame)) + CANVAS_SIZE / 2;
                     lineY = (FIXEDtoINT((syCos(angle) * frame) / 8)) - 16;
-                    draws[0](canvas, state->sheet, lineX, lineY, 1, TUMBLING_QUADS_LINE_HEIGHT);
+                    draws[0](canvas,
+                             state->sheet,
+                             lineX,
+                             lineY,
+                             1,
+                             TUMBLING_QUADS_LINE_HEIGHT);
                     angle += TRIG_TURN / TUMBLING_QUADS_LINES;
                 }
             }
         }
 
-        // The quads: each a render model of one textured face, placed by its own translation,
-        // scale, pitch and roll.
+        // The quads: each a render model of one textured face, placed by its
+        // own translation, scale, pitch and roll.
         syInitMatrix();
         ProjectionWork.centerY = 104;
-        // DEAD: tick never passes 63 here; the ROM keeps the compare and branch.
+        // DEAD: tick never passes 63 here; the ROM keeps the compare and
+        // branch.
         if (frame <= 63)
         {
             vertices = syHeapAllocateEWRAM(32);
@@ -235,7 +268,8 @@ void btEffectRunTumblingQuads(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     syRotZ(quad->velocityZ);
                     quad->velocityX += toFIXED(1) / 64;
                     quad->velocityZ += toFIXED(1) / 64;
-                    btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
+                    btRenderTransformVertices(
+                        BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
             }
@@ -252,45 +286,49 @@ void btEffectRunTumblingQuads(BATTLE_EFFECT_PARM *args, Sint32 mode)
     btEffectEndCanvasLayer();
 }
 
-// Zagan is drawn by ZAGAN_PARTS sprites, each showing its own picture of zagan.png: part i shows
-// ZAGAN_GALLOP_PICTURES + i as Zagan gallops and, but for the last part, ZAGAN_SWING_PICTURES + i
-// as it swings its axe.
+// Zagan is drawn by ZAGAN_PARTS sprites, each showing its own picture of
+// zagan.png: part i shows ZAGAN_GALLOP_PICTURES + i as Zagan gallops and, but
+// for the last part, ZAGAN_SWING_PICTURES + i as it swings its axe.
 #define ZAGAN_PARTS           12
 #define ZAGAN_GALLOP_PICTURES 12
 #define ZAGAN_SWING_PICTURES  24
 
-#define ZAGAN_TICKS           200 // ticks of the gallop, the swing and the rings
-// The tick Zagan's axe falls: the screen flashes white the tick before, and the targets are struck
-// four times, ZAGAN_STRIKE_INTERVAL ticks apart.
-#define ZAGAN_BLOW_TICK       157
+#define ZAGAN_TICKS     200 // ticks of the gallop, the swing and the rings
+// The tick Zagan's axe falls: the screen flashes white the tick before, and the
+// targets are struck four times, ZAGAN_STRIKE_INTERVAL ticks apart.
+#define ZAGAN_BLOW_TICK 157
 #define ZAGAN_STRIKE_INTERVAL 4
-// Zagan and its rings of fire are seen from a little above, tilted by this angle.
+// Zagan and its rings of fire are seen from a little above, tilted by this
+// angle.
 #define ZAGAN_RING_TILT       3000
-// Where FlameBandTexture, the rings' texture, is decoded in the map cell buffer.
+// Where FlameBandTexture, the rings' texture, is decoded in the map cell
+// buffer.
 #define ZAGAN_FLAME_BAND      16384
 
-// PetalSheet's four 60x100 pictures, a glowing half sphere, drawn in the orange palette as the
-// blaze before Zagan as it gallops.
+// PetalSheet's four 60x100 pictures, a glowing half sphere, drawn in the orange
+// palette as the blaze before Zagan as it gallops.
 #define ZAGAN_BLAZE_WIDTH     60
 #define ZAGAN_BLAZE_HEIGHT    100
-// The streaks that blow across the field, ZAGAN_STREAKS of them: three rows of a ramp
-// ZAGAN_STREAK_WIDTH long from level ZAGAN_STREAK_LEVEL, after the blaze's pictures.
+// The streaks that blow across the field, ZAGAN_STREAKS of them: three rows of
+// a ramp ZAGAN_STREAK_WIDTH long from level ZAGAN_STREAK_LEVEL, after the
+// blaze's pictures.
 #define ZAGAN_STREAK          (4 * PICTURE_BYTES(ZAGAN_BLAZE))
 #define ZAGAN_STREAKS         20
 #define ZAGAN_STREAK_WIDTH    32
 #define ZAGAN_STREAK_LEVEL    16
 // The mote copies made in the battle sprite sheet, each 7 levels fainter.
 #define ZAGAN_FAINT_MOTES     10
-// As the field darkens, each of its colours steps toward the battle background's own, less these
-// levels of red, green and blue.
+// As the field darkens, each of its colours steps toward the battle
+// background's own, less these levels of red, green and blue.
 #define ZAGAN_DARKEN_RED      6
 #define ZAGAN_DARKEN_GREEN    10
 #define ZAGAN_DARKEN_BLUE     2
 
-// "Earth's might enflamed." The battle flashes away to a white field and streaks blow across it;
-// Zagan gallops in from the right in an orange blaze as the field darkens to the battle's own
-// backdrop, and rears. At ZAGAN_BLOW_TICK the screen flashes white, a crescent of light sweeps the
-// targets and Zagan's axe falls, striking them four times while the screen shakes and rings of fire
+// "Earth's might enflamed." The battle flashes away to a white field and
+// streaks blow across it; Zagan gallops in from the right in an orange blaze as
+// the field darkens to the battle's own backdrop, and rears. At ZAGAN_BLOW_TICK
+// the screen flashes white, a crescent of light sweeps the targets and Zagan's
+// axe falls, striking them four times while the screen shakes and rings of fire
 // spread. Holding A or B draws only every other tick.
 //
 // Abilities: Zagan.
@@ -333,8 +371,8 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
     state->transferMode = CANVAS_COPY;
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
-    // The battle flashes away as the summons' openings do, stopping while the white covers the
-    // screen.
+    // The battle flashes away as the summons' openings do, stopping while the
+    // white covers the screen.
     for (bgX = -80, frame = 0; frame != SUMMON_OPENING_LOAD_TICK + 1; frame++)
     {
         if (frame == SUMMON_OPENING_LOAD_TICK)
@@ -343,11 +381,13 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
             btEffectShowLivingTargets(state->args);
             state->scrollStepX = -8;
             backdrop->busy     = 1;
-            syWordsFillEntry(
-                (void *)&BG_PLTT_COLOR(6, 0), BATTLE_BACKGROUND_COLORS * 2, COLOR_PAIR(RGB_WHITE));
-            btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, state->sheet, 0, 0);
-            // DEAD: ever-fainter copies of one mote, which Zagan never draws; the ROM keeps the
-            // copies.
+            syWordsFillEntry((void *)&BG_PLTT_COLOR(6, 0),
+                             BATTLE_BACKGROUND_COLORS * 2,
+                             COLOR_PAIR(RGB_WHITE));
+            btResourceLoadAndDecompress(
+                RESOURCE_YELLOW_GLOW_SHEET, state->sheet, 0, 0);
+            // DEAD: ever-fainter copies of one mote, which Zagan never draws;
+            // the ROM keeps the copies.
             for (j = 0; j != ZAGAN_FAINT_MOTES; j++)
             {
                 size = 4;
@@ -367,12 +407,15 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
                     fadedMotes[size * size * j * 2 + i] = value;
                 }
             }
-            btResourceLoadAndDecompress(RESOURCE_PETAL_SHEET, state->sheet, 1, 1);
+            btResourceLoadAndDecompress(
+                RESOURCE_PETAL_SHEET, state->sheet, 1, 1);
             for (i = 0; i != ZAGAN_STREAK_WIDTH; i++)
             {
-                state->sheet[ZAGAN_STREAK + i]                          = i + ZAGAN_STREAK_LEVEL;
-                state->sheet[ZAGAN_STREAK + ZAGAN_STREAK_WIDTH + i]     = i + ZAGAN_STREAK_LEVEL;
-                state->sheet[ZAGAN_STREAK + ZAGAN_STREAK_WIDTH * 2 + i] = i + ZAGAN_STREAK_LEVEL;
+                state->sheet[ZAGAN_STREAK + i] = i + ZAGAN_STREAK_LEVEL;
+                state->sheet[ZAGAN_STREAK + ZAGAN_STREAK_WIDTH + i] =
+                    i + ZAGAN_STREAK_LEVEL;
+                state->sheet[ZAGAN_STREAK + ZAGAN_STREAK_WIDTH * 2 + i] =
+                    i + ZAGAN_STREAK_LEVEL;
             }
         }
         bgX      += 4;
@@ -383,8 +426,9 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
     btEffectBuildCanvasBlitters(0, blit);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     skip = 0;
-    syWordsCopyEntry(
-        (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B), SHEET_PALETTE_BYTES);
+    syWordsCopyEntry((void *)BG_PLTT,
+                     syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+                     SHEET_PALETTE_BYTES);
     btEffectShowLivingTargets(state->args);
     sySynch(1);
     btEffectCreateSprites(ZAGAN_PARTS, SPRITE_ZAGAN, 1);
@@ -415,14 +459,16 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
         }
         if (frame == ZAGAN_BLOW_TICK)
             EFFECT_SHOW_DAMAGE(SE_CRASH);
-        if (frame == ZAGAN_BLOW_TICK || frame == ZAGAN_BLOW_TICK + ZAGAN_STRIKE_INTERVAL
+        if (frame == ZAGAN_BLOW_TICK
+            || frame == ZAGAN_BLOW_TICK + ZAGAN_STRIKE_INTERVAL
             || frame == ZAGAN_BLOW_TICK + ZAGAN_STRIKE_INTERVAL * 2
             || frame == ZAGAN_BLOW_TICK + ZAGAN_STRIKE_INTERVAL * 3)
         {
             for (i = 0; i != args->targetCount; i++)
             {
                 btMotionApplyKnockbackStub(args->targets[i], KNOCKBACK_HURL);
-                btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 4);
+                btEffectTintBattler(
+                    args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 4);
             }
         }
         if (frame == 0)
@@ -434,16 +480,19 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
             velocity.y     = 0;
             for (i = 0; i != ZAGAN_PARTS; i++)
             {
-                fdSpriteStartAnimationStub(state->sprites[i], i + ZAGAN_GALLOP_PICTURES);
+                fdSpriteStartAnimationStub(state->sprites[i],
+                                           i + ZAGAN_GALLOP_PICTURES);
             }
             REG_BLDALPHA = EFFECT_BLEND_ADD;
-            syWordsFillEntry(
-                (void *)&BG_PLTT_COLOR(6, 0), BATTLE_BACKGROUND_COLORS * 2, COLOR_PAIR(RGB_WHITE));
+            syWordsFillEntry((void *)&BG_PLTT_COLOR(6, 0),
+                             BATTLE_BACKGROUND_COLORS * 2,
+                             COLOR_PAIR(RGB_WHITE));
             state->scrollStepX     = -8;
             ProjectionWork.centerX = -968;
             ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
             BgScrollWork[1].x      = savedScroll + 1128;
-            btResourceLoadAndDecompress(RESOURCE_PETAL_SHEET, state->sheet, 1, 1);
+            btResourceLoadAndDecompress(
+                RESOURCE_PETAL_SHEET, state->sheet, 1, 1);
             syWordsCopyEntry((void *)BG_PLTT,
                              syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                              SHEET_PALETTE_BYTES);
@@ -516,15 +565,19 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
         }
         if (frame == ZAGAN_BLOW_TICK - 1)
         {
-            syWordsFillEntry(canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFillEntry(canvas,
+                             CANVAS_VIEW_BYTES,
+                             CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
         if (frame == ZAGAN_BLOW_TICK)
         {
-            btResourceLoadAndDecompress(RESOURCE_CRESCENT_ROW_SHEET, state->sheet, 1, 0);
+            btResourceLoadAndDecompress(
+                RESOURCE_CRESCENT_ROW_SHEET, state->sheet, 1, 0);
             state->shakeFrame = 16;
             for (i = 0; i != ZAGAN_PARTS - 1; i++)
             {
-                fdSpriteStartAnimationStub(state->sprites[i], i + ZAGAN_SWING_PICTURES);
+                fdSpriteStartAnimationStub(state->sprites[i],
+                                           i + ZAGAN_SWING_PICTURES);
             }
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
         }
@@ -558,7 +611,8 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
         {
             Sint32 row;
 
-            for (i = 0, row = 3, p = state->particles; i != ZAGAN_STREAKS; i++, p++, row += 6)
+            for (i = 0, row = 3, p  = state->particles; i != ZAGAN_STREAKS;
+                 i++, p++, row     += 6)
             {
                 p->x         = (syRandom() & 127) - 160;
                 p->y         = row;
@@ -570,7 +624,9 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
         {
             Sint32 odd;
 
-            for (i = 0, odd = frame & 1, p = state->particles; i != ZAGAN_STREAKS; i++, p++)
+            for (i = 0, odd = frame & 1, p = state->particles;
+                 i != ZAGAN_STREAKS;
+                 i++, p++)
             {
                 if (!odd || !skip)
                 {
@@ -600,10 +656,15 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
                 {
                     for (i = 0; i != ZAGAN_PARTS - 1; i++)
                     {
-                        placement[0] = toFIXED(ZaganChargePoints[i][0]) + pos.x - toFIXED(32);
-                        placement[2] = toFIXED(ZaganChargePoints[i][1]) + pos.y + toFIXED(16);
+                        placement[0] = toFIXED(ZaganChargePoints[i][0]) + pos.x
+                                     - toFIXED(32);
+                        placement[2] = toFIXED(ZaganChargePoints[i][1]) + pos.y
+                                     + toFIXED(16);
                         fdRenderApplyProjectedPlacementStub(
-                            state->sprites[i], placement, (Sint32 *)&zaganScale, 0);
+                            state->sprites[i],
+                            placement,
+                            (Sint32 *)&zaganScale,
+                            0);
                     }
                 }
                 else
@@ -611,9 +672,13 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
                     for (i = 0; i != ZAGAN_PARTS; i++)
                     {
                         placement[0] = toFIXED(ZaganGallopPoints[i][0]) + pos.x;
-                        placement[2] = toFIXED(ZaganGallopPoints[i][1]) + pos.y - toFIXED(16);
+                        placement[2] = toFIXED(ZaganGallopPoints[i][1]) + pos.y
+                                     - toFIXED(16);
                         fdRenderApplyProjectedPlacementStub(
-                            state->sprites[i], placement, (Sint32 *)&zaganScale, 0);
+                            state->sprites[i],
+                            placement,
+                            (Sint32 *)&zaganScale,
+                            0);
                     }
                 }
             }
@@ -652,7 +717,8 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
             if ((!(frame & 1) || !skip) && frame <= 119)
             {
                 blit[1](canvas,
-                        state->sheet + ((frame / 3) & 3) * PICTURE_BYTES(ZAGAN_BLAZE),
+                        state->sheet
+                            + ((frame / 3) & 3) * PICTURE_BYTES(ZAGAN_BLAZE),
                         (FIXEDtoINT(pos.x / 2)) - 12,
                         (FIXEDtoINT(pos.y)) - 58,
                         ZAGAN_BLAZE_WIDTH,
@@ -660,7 +726,8 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
             }
             if (frame == ZAGAN_BLOW_TICK)
             {
-                btResourceLoadAndDecompress(RESOURCE_FLAME_BAND_TEXTURE, ringPixels, 0, 0);
+                btResourceLoadAndDecompress(
+                    RESOURCE_FLAME_BAND_TEXTURE, ringPixels, 0, 0);
             }
             if (!(frame & 1) || !skip)
             {
@@ -691,7 +758,8 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
                             continue;
                         }
                         scale =
-                            (((frame - start) * ZaganRingGrowth[k] * 125) << 4) + toFIXED(1) / 2;
+                            (((frame - start) * ZaganRingGrowth[k] * 125) << 4)
+                            + toFIXED(1) / 2;
                         shade = (start - frame) * 8 + 56;
                         if (shade > 0)
                         {
@@ -703,11 +771,13 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
                         }
                         model->shade = shade;
                         syInitMatrix();
-                        syTranslate(-toFIXED(16), toFIXED(ZaganRingHeights[k]), 0);
+                        syTranslate(
+                            -toFIXED(16), toFIXED(ZaganRingHeights[k]), 0);
                         syScale(scale, scale * 4 / 3, scale);
                         syRotX(ZAGAN_RING_TILT);
                         model->scrollU = ((frame + k * 5) & 7) * 16;
-                        btRenderTransformVertices(BattleEffectCylinderCorners, vertices, 32);
+                        btRenderTransformVertices(
+                            BattleEffectCylinderCorners, vertices, 32);
                         btRenderDrawModelList(model);
                     }
                     syHeapRelease(model);
@@ -751,8 +821,9 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-// Turns the battle camera's yaw by the effect's delta: every VBlank turns it at least half the
-// delta, so it keeps turning on frames that end no tick of the effect.
+// Turns the battle camera's yaw by the effect's delta: every VBlank turns it at
+// least half the delta, so it keeps turning on frames that end no tick of the
+// effect.
 void btCameraApplyPhasedDelta(void)
 {
     BATTLE_EFFECT_STATE *state  = RamHeapSlots->battleEffect;

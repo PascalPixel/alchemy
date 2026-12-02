@@ -2,11 +2,13 @@
 // SceneIdSolSanctumReliefs (sol_sanctum_entrance.c).
 //
 // It places nobody and has no scripts but its two exits, one at each end.
-// SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_WEST leads into the room with the chest, and
-// SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_EAST into the room with the stepping stones.
+// SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_WEST leads into the room with the
+// chest, and SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_EAST into the room
+// with the stepping stones.
 //
-// Its setup, scInit (shared/sol_sanctum_rumble.c), is the one SceneIdSolSanctumMaze shares. Once
-// Mt. Aleph has erupted (FLAG_SOL_SANCTUM_ERUPTED), the passage rumbles and shakes.
+// Its setup, scInit (shared/sol_sanctum_rumble.c), is the one
+// SceneIdSolSanctumMaze shares. Once Mt. Aleph has erupted
+// (FLAG_SOL_SANCTUM_ERUPTED), the passage rumbles and shakes.
 
 #include "battle/battle.h"
 #include "debug/debug.h"
@@ -47,7 +49,15 @@ const CUE *scGetCues(void)
 #include "shared/sol_sanctum_rumble.c"
 
 SCENE_ENTRANCE SolSanctumCorridorEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 120,
+     0, 100,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {SOL_SANCTUM_CORRIDOR_FROM_SOL_SANCTUM_RELIEFS_EAST,
      CONDITION_ALWAYS, 727,
      0, 92,
@@ -85,7 +95,11 @@ ACTOR_PLACE SolSanctumCorridorActorPlacements[] = {
 };
 
 CUE SolSanctumCorridorCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_EAST},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_WEST},
+    {CUE_EXIT,
+     1, CONDITION_ALWAYS,
+     SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_EAST},
+    {CUE_EXIT,
+     2, CONDITION_ALWAYS,
+     SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_WEST},
     {CUE_TABLE_END},
 };

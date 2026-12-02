@@ -1,11 +1,12 @@
-// Teleport: the leader leaving in a burst of sparks and arriving in a whirl of them, and the cast
-// that opens the picture of the world. Part of field_psynergy.c.
+// Teleport: the leader leaving in a burst of sparks and arriving in a whirl of
+// them, and the cast that opens the picture of the world. Part of
+// field_psynergy.c.
 
 #define WHIRL_COUNT                100 // sparks that whirl round the leader
 // The ticks a spark flies before it vanishes.
 #define TELEPORT_SPARK_TICKS       20
-// Before the sparks, the leader spins for TELEPORT_SPIN_TICKS, its turn each tick
-// TELEPORT_SPIN_ACCELERATION (1/65536 turns) faster than the last.
+// Before the sparks, the leader spins for TELEPORT_SPIN_TICKS, its turn each
+// tick TELEPORT_SPIN_ACCELERATION (1/65536 turns) faster than the last.
 #define TELEPORT_SPIN_TICKS        50
 #define TELEPORT_SPIN_ACCELERATION 60
 
@@ -21,13 +22,14 @@ typedef enum WHIRL_STAGE
 // The stages of fdTeleportPlaySparks.
 typedef enum SPARK_STAGE
 {
-    SPARKS_BURST          = 0, // more and more sparks burst from the spinning leader
+    SPARKS_BURST          = 0, // more and more sparks burst from the spinning
+                               // leader
     SPARKS_LEADER_SHRINKS = 1,
     SPARKS_DIE_AWAY       = 2
 } SPARK_STAGE;
 
-// Teleport's whirl (heap slot battleEffect): the decoded spark picture, then the 100 sparks and
-// their sprites.
+// Teleport's whirl (heap slot battleEffect): the decoded spark picture, then
+// the 100 sparks and their sprites.
 typedef struct TELEPORT_WHIRL_STATE
 {
     Uint8       picture[1024];
@@ -35,15 +37,17 @@ typedef struct TELEPORT_WHIRL_STATE
     EFFECT_SPR  sprites[WHIRL_COUNT];
 } TELEPORT_WHIRL_STATE;
 
-// The arriving half of a teleport: a whirl of sparks, the coloured orbs of RESOURCE_COLOURED_ORBS,
-// falls in round the hidden leader with SE_SPARKLE_FALL, the leader spins and grows back to full
-// size inside it, and the whirl dies away. The scenes with Teleport circles call it (Mars
-// Lighthouse, the Anemos Inner Sanctum, the Yampi Desert and Islet caves, Contigo).
+// The arriving half of a teleport: a whirl of sparks, the coloured orbs of
+// RESOURCE_COLOURED_ORBS, falls in round the hidden leader with
+// SE_SPARKLE_FALL, the leader spins and grows back to full size inside it, and
+// the whirl dies away. The scenes with Teleport circles call it (Mars
+// Lighthouse, the Anemos Inner Sanctum, the Yampi Desert and Islet caves,
+// Contigo).
 void fdTeleportPlayWhirl(void)
 {
     Sint32                pos[3];
-    TELEPORT_WHIRL_STATE *teleportWhirlState =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(*teleportWhirlState));
+    TELEPORT_WHIRL_STATE *teleportWhirlState = syHeapSlotAllocate(
+        HEAP_SLOT_BATTLE_EFFECT, sizeof(*teleportWhirlState));
     ACTOR       *actor = fdActorLookup(fdPartyGetLeaderActor());
     WHIRL_SPARK *spark;
     EFFECT_SPR  *sprite;
@@ -57,14 +61,20 @@ void fdTeleportPlayWhirl(void)
     Sint32       frame;
     FIXED        radius;
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_COLOURED_ORBS), teleportWhirlState);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_COLOURED_ORBS),
+                         teleportWhirlState);
     entry = syVRAMCacheFindFreeEntry();
     tiles = syVRAMCacheLoad(entry, 1024, teleportWhirlState);
-    for (i = 0, spark = teleportWhirlState->sparks; i < WHIRL_COUNT; i++, spark++)
+    for (i = 0, spark = teleportWhirlState->sparks; i < WHIRL_COUNT;
+         i++, spark++)
     {
         sprite = &teleportWhirlState->sprites[i];
         fdEffectSpriteInit(
-            sprite, 4, 4, 0, tiles + (i & (ORB_PICTURES - 1)) * OBJ_TILES_PER_8BPP_TILE);
+            sprite,
+            4,
+            4,
+            0,
+            tiles + (i & (ORB_PICTURES - 1)) * OBJ_TILES_PER_8BPP_TILE);
         sprite->oam.fullColor = 1;
         sprite->oam.palette   = 0;
         sprite->oam.priority  = 0;
@@ -92,8 +102,10 @@ void fdTeleportPlayWhirl(void)
                 angle      = syRandom();
                 spark      = &teleportWhirlState->sparks[next];
                 spark->age = 0;
-                SET_POSITION(
-                    spark, actor->x.fixed, actor->y.fixed + syRandom() * 20, actor->z.fixed);
+                SET_POSITION(spark,
+                             actor->x.fixed,
+                             actor->y.fixed + syRandom() * 20,
+                             actor->z.fixed);
                 syVectorAddPolarOffset(syRandom() << 3, angle, &spark->x);
                 next++;
                 spark->angle   = angle;
@@ -179,8 +191,8 @@ void fdTeleportPlayWhirl(void)
 // The sparks of Teleport's leaving burst.
 #define TELEPORT_SPARK_COUNT 100
 
-// Teleport's burst of sparks (heap slot battleEffect): the decoded picture, then the sparks and
-// their sprites.
+// Teleport's burst of sparks (heap slot battleEffect): the decoded picture,
+// then the sparks and their sprites.
 typedef struct TELEPORT_SPARKS_STATE
 {
     Uint8                   picture[1024];
@@ -188,13 +200,13 @@ typedef struct TELEPORT_SPARKS_STATE
     EFFECT_SPR              sprites[TELEPORT_SPARK_COUNT];
 } TELEPORT_SPARKS_STATE;
 
-// The leaving half of a teleport, fdTeleportPlayWhirl's companion in the same scenes: the leader
-// raises both arms in changing colours, spins faster and faster as sparks burst from it, shrinks
-// away and is hidden.
+// The leaving half of a teleport, fdTeleportPlayWhirl's companion in the same
+// scenes: the leader raises both arms in changing colours, spins faster and
+// faster as sparks burst from it, shrinks away and is hidden.
 void fdTeleportPlaySparks(void)
 {
-    TELEPORT_SPARKS_STATE *teleportSparksState =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(*teleportSparksState));
+    TELEPORT_SPARKS_STATE *teleportSparksState = syHeapSlotAllocate(
+        HEAP_SLOT_BATTLE_EFFECT, sizeof(*teleportSparksState));
     Sint32                   owner = fdPartyGetLeaderActor();
     ACTOR                   *actor = fdActorLookup(fdPartyGetLeaderActor());
     FIELD_PSYNERGY_PARTICLE *particle;
@@ -212,15 +224,21 @@ void fdTeleportPlaySparks(void)
 
     sySynch(20);
     fdPsynergyFadeToCastColor();
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_COLOURED_ORBS), teleportSparksState);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_COLOURED_ORBS),
+                         teleportSparksState);
     entry = syVRAMCacheFindFreeEntry();
     tiles = syVRAMCacheLoad(entry, 1024, teleportSparksState);
-    for (i = 0, particle = teleportSparksState->particles; i < TELEPORT_SPARK_COUNT;
+    for (i = 0, particle = teleportSparksState->particles;
+         i < TELEPORT_SPARK_COUNT;
          i++, particle++)
     {
         sprite = &teleportSparksState->sprites[i];
         fdEffectSpriteInit(
-            sprite, 4, 4, 0, tiles + (i & (ORB_PICTURES - 1)) * OBJ_TILES_PER_8BPP_TILE);
+            sprite,
+            4,
+            4,
+            0,
+            tiles + (i & (ORB_PICTURES - 1)) * OBJ_TILES_PER_8BPP_TILE);
         sprite->oam.fullColor = 1;
         sprite->oam.palette   = 0;
         sprite->oam.priority  = 0;
@@ -254,26 +272,30 @@ void fdTeleportPlaySparks(void)
             angle           = syRandom();
             particle        = &teleportSparksState->particles[next];
             particle->timer = 0;
-            SET_POSITION(
-                particle, actor->x.fixed, actor->y.fixed + syRandom() * 20, actor->z.fixed);
+            SET_POSITION(particle,
+                         actor->x.fixed,
+                         actor->y.fixed + syRandom() * 20,
+                         actor->z.fixed);
             syVectorAddPolarOffset(syRandom() << 3, angle, &particle->x);
             if (next & 1)
             {
                 particle->velocityX = 0;
                 particle->velocityY = -toFIXED(4);
                 particle->velocityZ = 0;
-                syVectorAddPolarOffset((syRandom() << 2) + toFIXED(4),
-                                       angle,
-                                       &teleportSparksState->particles[next].velocityX);
+                syVectorAddPolarOffset(
+                    (syRandom() << 2) + toFIXED(4),
+                    angle,
+                    &teleportSparksState->particles[next].velocityX);
             }
             else
             {
                 particle->velocityX = 0;
                 particle->velocityY = toFIXED(5);
                 particle->velocityZ = 0;
-                syVectorAddPolarOffset((syRandom() << 2) + toFIXED(4),
-                                       angle,
-                                       &teleportSparksState->particles[next].velocityX);
+                syVectorAddPolarOffset(
+                    (syRandom() << 2) + toFIXED(4),
+                    angle,
+                    &teleportSparksState->particles[next].velocityX);
             }
             next++;
             next %= TELEPORT_SPARK_COUNT;
@@ -292,9 +314,11 @@ void fdTeleportPlaySparks(void)
                 {
                     fdEffectSpriteDrawAtWorldPos(sprite, particle);
                     if (i & 1)
-                        fdAdvanceWithGravity3D(&particle->x, 63, toFIXED(1) / 2);
+                        fdAdvanceWithGravity3D(
+                            &particle->x, 63, toFIXED(1) / 2);
                     else
-                        fdAdvanceWithGravity3D(&particle->x, 63, -(toFIXED(5) / 8));
+                        fdAdvanceWithGravity3D(
+                            &particle->x, 63, -(toFIXED(5) / 8));
                 }
                 if (++particle->timer == TELEPORT_SPARK_TICKS)
                     particle->timer = -1;
@@ -344,7 +368,8 @@ void fdTeleportPlaySparks(void)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
-// Runs fdTeleportPlaySparks, fades the palettes back to the saved ones and waits 10 ticks.
+// Runs fdTeleportPlaySparks, fades the palettes back to the saved ones and
+// waits 10 ticks.
 void fdTeleportPlaySparksAndFade(void)
 {
     fdTeleportPlaySparks();
@@ -357,8 +382,8 @@ void fdPsynergyTeleportOnTarget(void)
 {
 }
 
-// Teleport: raises FIELD_RAISED_CUE_TELEPORT, which shows the picture of the whole world for the
-// player to choose where to go.
+// Teleport: raises FIELD_RAISED_CUE_TELEPORT, which shows the picture of the
+// whole world for the player to choose where to go.
 void fdPsynergyTeleport(void)
 {
     // DEAD: the leader looked up and never used; the ROM keeps the calls.

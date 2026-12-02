@@ -1,9 +1,10 @@
-// Running a shop, its cursor state, and the message helpers every counter uses. Part of shop.c.
+// Running a shop, its cursor state, and the message helpers every counter uses.
+// Part of shop.c.
 
 #include "shop_internal.h"
 
-// Lists the current shop's artifacts: every item of the shop's type whose shared stock counter is
-// above zero.
+// Lists the current shop's artifacts: every item of the shop's type whose
+// shared stock counter is above zero.
 Sint32 mnShopListAvailableArtifacts(void)
 {
     SHOP_STATE *shop;
@@ -16,8 +17,8 @@ Sint32 mnShopListAvailableArtifacts(void)
     count      = 0;
     itemId     = 0;
     stockItems = shop->stockItemIds;
-    // The shop's type is the equipment group it sells (SHOP_TYPE). Every 9-bit id is tried, past
-    // the 324 rows of item_table.c too.
+    // The shop's type is the equipment group it sells (SHOP_TYPE). Every 9-bit
+    // id is tried, past the 324 rows of item_table.c too.
     for (; itemId <= INVENTORY_ITEM_ID_MASK; itemId++)
     {
         equipmentGroup = shop->shopType;
@@ -34,14 +35,15 @@ Sint32 mnShopListAvailableArtifacts(void)
     return count;
 }
 
-// Advances the hand cursor one tick. Runs every tick as an event while a counter is open.
+// Advances the hand cursor one tick. Runs every tick as an event while a
+// counter is open.
 void mnCursorStep(void)
 {
     mnCursorAdvance(&((SHOP_STATE *)MenuState)->cursor);
 }
 
-// Opens a counter's state: the party list, the cursor icons and the cursor's event, which last
-// until mnShopReleaseState. Every counter opens with it.
+// Opens a counter's state: the party list, the cursor icons and the cursor's
+// event, which last until mnShopReleaseState. Every counter opens with it.
 void mnShopInitState(void)
 {
     SHOP_STATE *shop;
@@ -74,8 +76,8 @@ void mnShopInitState(void)
     sySetEvent(mnCursorStep, EVENT_PASS_TICK);
 }
 
-// Stops the cursor event, frees the six cursor icons and the state block. Every counter closes with
-// it.
+// Stops the cursor event, frees the six cursor icons and the state block. Every
+// counter closes with it.
 void mnShopReleaseState(void)
 {
     SHOP_STATE *state;
@@ -92,8 +94,8 @@ void mnShopReleaseState(void)
     syHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
-// Runs a shop: the shopkeeper's welcome, then buy, sell, artifacts and repair until the player
-// leaves. keeperId is the actor whose portrait the lines show.
+// Runs a shop: the shopkeeper's welcome, then buy, sell, artifacts and repair
+// until the player leaves. keeperId is the actor whose portrait the lines show.
 Sint32 mnShopRun(Sint32 stockRow, Sint32 keeperId)
 {
     SHOP_STATE *shop;
@@ -108,30 +110,33 @@ Sint32 mnShopRun(Sint32 stockRow, Sint32 keeperId)
     mnShopInitState();
     shop           = MenuState;
     shop->shopType = mnShopStockGetType(stockRow);
-    // Xian's shops are the warriors' shops, which greet differently. XXX (no evidence): why by row
-    // number rather than a column of the row; the stock row's Sint16 type column could have carried
-    // it.
+    // Xian's shops are the warriors' shops, which greet differently. XXX (no
+    // evidence): why by row number rather than a column of the row; the stock
+    // row's Sint16 type column could have carried it.
     if (stockRow == SHOP_STOCK_ROW_XIAN_WEAPONS)
         shop->warriorShop = 1;
     if (stockRow == SHOP_STOCK_ROW_XIAN_ARMOR)
         shop->warriorShop = 1;
     if (stockRow == SHOP_STOCK_ROW_XIAN_ITEMS)
         shop->warriorShop = 1;
-    shop->keeperGraphics = (fdActorGetByIdStub(keeperId))->sprite->entries[0]->animationId;
-    // The shopkeeper's portrait window, or an empty one off the left edge when there is no
-    // portrait.
-    window               = mnPortraitOpenWindowStub(shop->keeperGraphics, 0, 0, 0);
+    shop->keeperGraphics =
+        (fdActorGetByIdStub(keeperId))->sprite->entries[0]->animationId;
+    // The shopkeeper's portrait window, or an empty one off the left edge when
+    // there is no portrait.
+    window = mnPortraitOpenWindowStub(shop->keeperGraphics, 0, 0, 0);
     if (window == 0)
         window = mnWindowCreateStub(-5, 0, 5, 5, WINDOW_FLAG_INSTANT);
-    anchor = mnWindowSpriteCreateStub(shop->cursorIcon, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
+    anchor = mnWindowSpriteCreateStub(
+        shop->cursorIcon, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
     anchor->motion = WINDOW_SPRITE_MOTION_STILL;
-    // The hand's icon is the shop's, freed by mnShopReleaseState, not the sprite's.
+    // The hand's icon is the shop's, freed by mnShopReleaseState, not the
+    // sprite's.
     anchor->kind   = WINDOW_SPRITE_PLAIN;
     // The hand waits off the left edge until a screen places it
     mnCursorSetPosImmediate(&shop->cursor, -32, 112);
     shop->cursor.anchor = anchor;
-    // The lines are quoted as a weapon shop words them; "Come in! Welcome! Take a look at our fine
-    // weapons."
+    // The lines are quoted as a weapon shop words them; "Come in! Welcome! Take
+    // a look at our fine weapons."
     mnShopShowKeeperMessage(MsgWeaponShopWelcome);
     while (1)
     {
@@ -139,7 +144,8 @@ Sint32 mnShopRun(Sint32 stockRow, Sint32 keeperId)
         shop->action = action;
         if (action == SHOP_ACTION_BUY)
         {
-            shop->stockCount = mnShopStockCopyItems(stockRow, shop->stockItemIds);
+            shop->stockCount =
+                mnShopStockCopyItems(stockRow, shop->stockItemIds);
             // "What would you like?"
             mnShopShowKeeperMessage(MsgWhatWouldYouLike);
             mnShopSelectBuy();
@@ -186,24 +192,31 @@ Sint32 mnShopRun(Sint32 stockRow, Sint32 keeperId)
     return 0;
 }
 
-// The debug shop sells Vale's armor in Japanese and its weapons in every edition but the Japanese.
-#define SHOP_DEBUG_STOCK_ROW                                                                       \
-    WHEN(DEBUG_SHOP_SELLS_WEAPONS, SHOP_STOCK_ROW_VALE_WEAPONS, SHOP_STOCK_ROW_VALE_ARMOR)
+// The debug shop sells Vale's armor in Japanese and its weapons in every
+// edition but the Japanese.
+#define SHOP_DEBUG_STOCK_ROW                                                   \
+    WHEN(DEBUG_SHOP_SELLS_WEAPONS,                                             \
+         SHOP_STOCK_ROW_VALE_WEAPONS,                                          \
+         SHOP_STOCK_ROW_VALE_ARMOR)
 
 // The coins the debug shop gives.
 #define DEBUG_SHOP_COINS  200000
-// The actor whose sprite picks the debug shop keeper's portrait, in whatever room it opens.
+// The actor whose sprite picks the debug shop keeper's portrait, in whatever
+// room it opens.
 #define DEBUG_SHOP_KEEPER 30
 
-// Opens the debug shop with DEBUG_SHOP_COINS, the ticket counter at its cap, broken equipment for
-// repairs and poisoned or haunted party members for the sanctum.
+// Opens the debug shop with DEBUG_SHOP_COINS, the ticket counter at its cap,
+// broken equipment for repairs and poisoned or haunted party members for the
+// sanctum.
 Sint32 mnShopOpenDebugShop(Sint32 unused)
 {
     MainRoutineStateWork.holdings.coins     = DEBUG_SHOP_COINS;
     MainRoutineStateWork.holdings.shopGifts = SHOP_GIFTS_MAX;
-    gmInventoryEquipStub(GARET,
-                         gmInventoryAddItemStub(GARET, INVENTORY_BROKEN | ITEM_VIRTUOUS_ARMLET));
-    gmInventoryEquipStub(ISAAC, gmInventoryAddItemStub(ISAAC, INVENTORY_BROKEN | ITEM_MURAMASA));
+    gmInventoryEquipStub(
+        GARET,
+        gmInventoryAddItemStub(GARET, INVENTORY_BROKEN | ITEM_VIRTUOUS_ARMLET));
+    gmInventoryEquipStub(
+        ISAAC, gmInventoryAddItemStub(ISAAC, INVENTORY_BROKEN | ITEM_MURAMASA));
     gmInventoryAddItemStub(IVAN, ITEM_BONE);
     gmUnitGetStub(MIA)->poison   = POISON_NORMAL;
     gmUnitGetStub(JENNA)->poison = POISON_NORMAL;
@@ -212,7 +225,8 @@ Sint32 mnShopOpenDebugShop(Sint32 unused)
     return 0;
 }
 
-// Waits a tick at a time while a jingle holds back the music, as the inn's does through the night.
+// Waits a tick at a time while a jingle holds back the music, as the inn's does
+// through the night.
 void mnSoundWaitForJingle(void)
 {
     while (sySoundGetBGMRestoreDelayStub() != 0)
@@ -221,9 +235,9 @@ void mnSoundWaitForJingle(void)
     }
 }
 
-// Shows a shopkeeper's line and waits until it is typed out. The line is given as a weapon shop's:
-// an armor or item shop says its own, the same distance on in the text, and a warriors' shop its
-// own beyond that.
+// Shows a shopkeeper's line and waits until it is typed out. The line is given
+// as a weapon shop's: an armor or item shop says its own, the same distance on
+// in the text, and a warriors' shop its own beyond that.
 void mnShopShowKeeperMessage(Sint32 msgId)
 {
     SHOP_STATE *shop        = MenuState;
@@ -250,8 +264,8 @@ void mnShopShowKeeperMessage(Sint32 msgId)
     sySynch(1);
 }
 
-// Shows a shopkeeper's line as mnShopShowKeeperMessage does, hiding the hand cursor while it shows
-// and putting back its motion after.
+// Shows a shopkeeper's line as mnShopShowKeeperMessage does, hiding the hand
+// cursor while it shows and putting back its motion after.
 void mnShopShowKeeperMessageHidingCursor(Sint32 msgId)
 {
     Sint32       voice;
@@ -296,19 +310,20 @@ void mnShopShowKeeperMessageHidingCursor(Sint32 msgId)
     shop->cursor.anchor->motion = savedCursorMode;
 }
 
-// Runs the Yes or No choice beside the shopkeeper's line: 0 for Yes, 1 for No or B.
+// Runs the Yes or No choice beside the shopkeeper's line: 0 for Yes, 1 for No
+// or B.
 Sint32 mnShopAskYesNo(Sint32 choice)
 {
     WINDOW_SPR **cursorSlot      = &((SHOP_STATE *)MenuState)->cursor.anchor;
     Uint8        savedCursorMode = (*cursorSlot)->motion;
     mnIconShowStub(*cursorSlot);
-    choice                = mnYesNoMenuRunAtStub(SHOP_CONFIRM_MENU_X, 5, choice);
+    choice = mnYesNoMenuRunAtStub(SHOP_CONFIRM_MENU_X, 5, choice);
     (*cursorSlot)->motion = savedCursorMode;
     return choice;
 }
 
-// Runs the Yes or No choice at the sanctum's place on the screen and returns it, keeping the hand
-// cursor's motion.
+// Runs the Yes or No choice at the sanctum's place on the screen and returns
+// it, keeping the hand cursor's motion.
 Sint32 mnSanctumAskYesNo(Sint32 choice)
 {
     WINDOW_SPR **cursorSlot      = &((SHOP_STATE *)MenuState)->cursor.anchor;
@@ -319,7 +334,8 @@ Sint32 mnSanctumAskYesNo(Sint32 choice)
     return choice;
 }
 
-// Returns the node `state->count` next links on from `state->node`. Nothing calls it.
+// Returns the node `state->count` next links on from `state->node`. Nothing
+// calls it.
 UNUSED SELECTION_NODE *mnNodeChainGetNodeAtIndex(SELECTION_MENU_STATE *state)
 {
     SELECTION_NODE *node = state->head;

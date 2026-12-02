@@ -1,8 +1,9 @@
 #ifndef ALCHEMY_CHARACTER_H
 #define ALCHEMY_CHARACTER_H
 
-// The definitions of characters, Djinn and enemies, as The Broken Seal's character.h has them; an
-// enemy's lacks the ten bytes The Broken Seal's keeps before its items.
+// The definitions of characters, Djinn and enemies, as The Broken Seal's
+// character.h has them; an enemy's lacks the ten bytes The Broken Seal's keeps
+// before its items.
 
 #include "types.h"
 #include "static_assert.h"
@@ -14,12 +15,11 @@
 // Points on a growth curve: levels 0 to 100, GROWTH_BAND_LEVELS apart.
 #define GROWTH_POINTS      6
 
-// A character's definition: the growth curves of its stats, its element bonus, starting level and
-// starting equipment.
+// A character's definition: the growth curves of its stats, its element bonus,
+// starting level and starting equipment.
 typedef struct CHARACTER_DEFINITION
 {
-    // Twenty words, 0 in every row.
-    Uint8  reserved[80];
+    Uint8  reserved[80]; // Twenty words, 0 in every row.
     // The growth curves: each stat at levels 0, 20, 40, 60, 80 and 100.
     Sint16 hp[GROWTH_POINTS];
     Sint16 pp[GROWTH_POINTS];
@@ -27,14 +27,13 @@ typedef struct CHARACTER_DEFINITION
     Uint16 defense[GROWTH_POINTS];
     Uint16 agility[GROWTH_POINTS];
     Uint8  luck[GROWTH_POINTS];
-    // The character's own level in each element before any Djinn, in tenths of a level (54 is
-    // level 5.4); each Djinni set adds a whole level.
-    Uint8  elementBonus[4];
-    // The level a new game raises the character to.
-    Uint8  startingLevel;
+    Uint8  elementBonus[4]; // The character's own level in each element before
+                            // any Djinn, in tenths of a level (54 is level
+                            // 5.4); each Djinni set adds a whole level.
+    Uint8  startingLevel;   // The level a new game raises the character to.
     Uint8  paddingBeforeItems;
-    // The starting items, each added and equipped at a new game; the low nine bits are the item.
-    Uint16 items[13];
+    Uint16 items[13];       // The starting items, each added and equipped at a
+                            // new game; the low nine bits are the item.
     Uint8  paddingAfterItems[2];
 } CHARACTER_DEFINITION;
 
@@ -43,8 +42,8 @@ STATIC_ASSERT(offsetof(CHARACTER_DEFINITION, hp) == 80);
 STATIC_ASSERT(offsetof(CHARACTER_DEFINITION, elementBonus) == 146);
 STATIC_ASSERT(offsetof(CHARACTER_DEFINITION, items) == 152);
 
-// An ability a class teaches, and the level it is learned at; The Broken Seal's holds the ability
-// in one byte.
+// An ability a class teaches, and the level it is learned at; The Broken Seal's
+// holds the ability in one byte.
 typedef struct CLASS_ABILITY
 {
     Uint16 ability; // the action taught, 0 for none
@@ -52,10 +51,11 @@ typedef struct CLASS_ABILITY
     Uint8  padding;
 } CLASS_ABILITY;
 
-// CLASS_DEFINITION.series, each named by its first class. The ten The Broken Seal has are the
-// series a character's elements choose (ClassSeriesByElements); 11 is in no row, 12 holds class 0,
-// "NPC", an enemy's (CLASS_NONE), and the five after are The Lost Age's own, which gmClassDetermine
-// gives for a character or an item.
+// CLASS_DEFINITION.series, each named by its first class. The ten The Broken
+// Seal has are the series a character's elements choose
+// (ClassSeriesByElements); 11 is in no row, 12 holds class 0, "NPC", an enemy's
+// (CLASS_NONE), and the five after are The Lost Age's own, which
+// gmClassDetermine gives for a character or an item.
 typedef enum CLASS_SERIES
 {
     CLASS_SERIES_SQUIRE = 1,
@@ -93,12 +93,14 @@ typedef enum CLASS_SERIES
 // How many classes ClassDefinitionTable holds.
 #define CLASS_COUNT           244
 
-// A class: its series, the element levels it needs, its stat multipliers and the abilities it
-// teaches.
+// A class: its series, the element levels it needs, its stat multipliers and
+// the abilities it teaches.
 typedef struct CLASS_DEFINITION
 {
-    long          series;                         // the series gmClassDetermine picks from
-    Uint8         required[4];                    // the whole level needed in each element
+    long          series;                         // the series gmClassDetermine
+                                                  // picks from
+    Uint8         required[4];                    // the whole level needed in
+                                                  // each element
     Uint8         hp;                             // tenths of the base stat
     Uint8         pp;                             // tenths of the base stat
     Uint8         attack;                         // tenths of the base stat
@@ -106,8 +108,10 @@ typedef struct CLASS_DEFINITION
     Uint8         agility;                        // tenths of the base stat
     Uint8         luck;                           // tenths of the base stat
     Uint8         padding[2];
-    CLASS_ABILITY abilities[CLASS_ABILITY_SLOTS]; // the Psynergy the class teaches
-    Uint8         weakEffects[4];                 // the ability effects the class is weak to
+    CLASS_ABILITY abilities[CLASS_ABILITY_SLOTS]; // the Psynergy the class
+                                                  // teaches
+    Uint8         weakEffects[4];                 // the ability effects the
+                                                  // class is weak to
 } CLASS_DEFINITION;
 
 extern const CLASS_DEFINITION ClassDefinitionTable[];
@@ -119,27 +123,26 @@ STATIC_ASSERT(offsetof(DJINN_RECOVERY_TABLE, list.count) == 296);
 // A Djinni: its ability and the stat bonuses it gives while set.
 typedef struct DJINN_DEFINITION
 {
-    // The action the Djinni unleashes.
-    Uint16 abilityId;
-    // 0 in every row.
-    Uint8  reservedAfterAbility[2];
-    // Added to the base stats while the Djinni is set, before the class multiplies them.
+    Uint16 abilityId;               // The action the Djinni unleashes.
+    Uint8  reservedAfterAbility[2]; // 0 in every row.
+    // Added to the base stats while the Djinni is set, before the class
+    // multiplies them.
     Sint8  hp;
     Sint8  pp;
     Sint8  attack;
     Sint8  defense;
     Sint8  agility;
     Sint8  luck;
-    // 0 in every row.
-    Uint8  reservedAfterStats[2];
+    Uint8  reservedAfterStats[2]; // 0 in every row.
 } DJINN_DEFINITION;
 
 STATIC_ASSERT(sizeof(DJINN_DEFINITION) == 12);
 
-// ENEMY_DEFINITION.targetStrategy: a single-target attacker favours the target with the most HP
-// left, the most maximum HP, or no one. The same column steers the action choice: with any strategy
-// but TARGET_STRATEGY_MOST_HP an enemy skips Psynergy it lacks the PP for, and with
-// TARGET_STRATEGY_RANDOM any Psynergy while sealed.
+// ENEMY_DEFINITION.targetStrategy: a single-target attacker favours the target
+// with the most HP left, the most maximum HP, or no one. The same column steers
+// the action choice: with any strategy but TARGET_STRATEGY_MOST_HP an enemy
+// skips Psynergy it lacks the PP for, and with TARGET_STRATEGY_RANDOM any
+// Psynergy while sealed.
 typedef enum ENEMY_TARGET_STRATEGY
 {
     TARGET_STRATEGY_MOST_HP     = 0,
@@ -147,26 +150,27 @@ typedef enum ENEMY_TARGET_STRATEGY
     TARGET_STRATEGY_RANDOM      = 2
 } ENEMY_TARGET_STRATEGY;
 
-// ENEMY_DEFINITION.actionStrategy: how btAIChooseAction picks a place in the enemy's eight actions.
-// The first three roll against BattleAIActionWeights; the next two remember the place in the unit's
-// AI state.
+// ENEMY_DEFINITION.actionStrategy: how btAIChooseAction picks a place in the
+// enemy's eight actions. The first three roll against BattleAIActionWeights;
+// the next two remember the place in the unit's AI state.
 typedef enum ENEMY_ACTION_STRATEGY
 {
     ACTION_STRATEGY_EVEN,           // 32 in 256 each
     ACTION_STRATEGY_FALLING,        // from 53 in 256 down to 11
     ACTION_STRATEGY_FIRST_FAVOURED, // the first 113 in 256, down to 5
-    ACTION_STRATEGY_RANDOM_START,   // random place first, then each in turn on the enemy's turn
+    ACTION_STRATEGY_RANDOM_START,   // random place first, then each in turn on
+                                    // the enemy's turn
     ACTION_STRATEGY_IN_ORDER,       // each in turn from the remembered place
     ACTION_STRATEGY_NEXT_PICK,      // the next place at each new pick, from 0
     ACTION_STRATEGY_SAME            // the place last picked
 } ENEMY_ACTION_STRATEGY;
 
-// An enemy's definition: its level and stats, items, element preset, the actions it chooses from
-// and its rewards.
+// An enemy's definition: its level and stats, items, element preset, the
+// actions it chooses from and its rewards.
 typedef struct ENEMY_DEFINITION
 {
-    // Blank in every row; the name comes from the messages.
-    Uint8  name[UNIT_NAME_SIZE];
+    Uint8  name[UNIT_NAME_SIZE]; // Blank in every row; the name comes from the
+                                 // messages.
     Uint8  level;
     // The base stats copied into the unit.
     Uint16 hp;
@@ -175,38 +179,29 @@ typedef struct ENEMY_DEFINITION
     Uint16 defense;
     Uint16 agility;
     Uint8  luck;
-    // Actions a turn.
-    Uint8  actionCount;
-    // HP restored at each turn's end.
-    Uint8  hpRegen;
-    // PP restored at each turn's end.
-    Uint8  ppRegen;
-    // The items the enemy carries into battle, copied into its unit's inventory to use
-    // (itemActions), 0 for none; they are not the spoils, which are spoilsItem below.
-    Uint16 carriedItems[4];
-    // How many of each of carriedItems it carries.
-    Uint8  carriedCounts[4];
-    // Row of EnemyElementPresetTable.
-    Uint8  elementPreset;
-    // Whom a single-target attack favours.
-    Sint8  targetStrategy;
-    // How the action is chosen from abilities.
-    Sint8  actionStrategy;
-    // One bit per place in abilities (ITEM_ACTION): use an item held instead.
-    Uint8  itemActions;
-    // The abilities the enemy chooses from.
-    Uint16 abilities[8];
-    // The ability effects the enemy is weak to.
-    Uint8  weakEffects[4];
-    // Coins won.
-    Uint16 coins;
-    // The spoils: the one item it may leave behind when defeated (btEnemyRecordDefeat), 0 for none.
-    Sint16 spoilsItem;
-    // The chance of the item, as a power of two: 1 in 2 to the power n - 1 (1 always, 6 one in 32),
-    // four times as likely with btEnemyRecordDefeat's djinnBonus; 0 for none.
-    Sint16 spoilsChance;
-    // Experience won.
-    Uint16 experience;
+    Uint8  actionCount;      // Actions a turn.
+    Uint8  hpRegen;          // HP restored at each turn's end.
+    Uint8  ppRegen;          // PP restored at each turn's end.
+    Uint16 carriedItems[4];  // The items the enemy carries into battle, copied
+                             // into its unit's inventory to use (itemActions),
+                             // 0 for none; they are not the spoils, which are
+                             // spoilsItem below.
+    Uint8  carriedCounts[4]; // How many of each of carriedItems it carries.
+    Uint8  elementPreset;    // Row of EnemyElementPresetTable.
+    Sint8  targetStrategy;   // Whom a single-target attack favours.
+    Sint8  actionStrategy;   // How the action is chosen from abilities.
+    Uint8  itemActions;      // One bit per place in abilities (ITEM_ACTION):
+                             // use an item held instead.
+    Uint16 abilities[8];     // The abilities the enemy chooses from.
+    Uint8  weakEffects[4];   // The ability effects the enemy is weak to.
+    Uint16 coins;            // Coins won.
+    Sint16 spoilsItem;       // The spoils: the one item it may leave behind
+                             // when defeated (btEnemyRecordDefeat), 0 for none.
+    Sint16 spoilsChance;     // The chance of the item, as a power of two: 1 in
+                             // 2 to the power n - 1 (1 always, 6 one in 32),
+                             // four times as likely with btEnemyRecordDefeat's
+                             // djinnBonus; 0 for none.
+    Uint16 experience;       // Experience won.
     Uint8  padding[2];
 } ENEMY_DEFINITION;
 
@@ -218,25 +213,28 @@ STATIC_ASSERT(offsetof(ENEMY_DEFINITION, experience) == 72);
 // ENEMY_DEFINITION.itemActions' bit for the place in its abilities.
 #define ITEM_ACTION(place) (1 << (place))
 
-// An enemy's element preset in EnemyElementPresetTable: the element it attacks with, its level in
-// each element, and its base power and resistance in each.
+// An enemy's element preset in EnemyElementPresetTable: the element it attacks
+// with, its level in each element, and its base power and resistance in each.
 typedef struct ENEMY_ELEMENT_PRESET
 {
-    // The element it attacks with (gmEnemyGetAttackElement).
-    Sint32               attackElement;
-    // Its level in each element; gmUnitGetElementLevels returns ten times each.
-    Uint8                elementLevels[4];
-    // Its base power and resistance in each element, as gmUnitCalculateBaseElements gives them to
-    // the unit.
-    BATTLE_ELEMENT_STATS stats[4];
+    Sint32               attackElement;    // The element it attacks with
+                                           // (gmEnemyGetAttackElement).
+    Uint8                elementLevels[4]; // Its level in each element;
+                                           // gmUnitGetElementLevels returns ten
+                                           // times each.
+    BATTLE_ELEMENT_STATS stats[4];         // Its base power and resistance in
+                                           // each element, as
+                                           // gmUnitCalculateBaseElements gives
+                                           // them to the unit.
 } ENEMY_ELEMENT_PRESET;
 
-// The rows of EnemyElementPresetTable (ENEMY_DEFINITION.elementPreset), each named by the first
-// enemy that has it, as The Broken Seal names its own. Rows 10, 22, 28 and 35 are spares no enemy
-// has.
+// The rows of EnemyElementPresetTable (ENEMY_DEFINITION.elementPreset), each
+// named by the first enemy that has it, as The Broken Seal names its own. Rows
+// 10, 22, 28 and 35 are spares no enemy has.
 typedef enum ENEMY_ELEMENT_PRESET_ID
 {
-    // The row an out-of-range preset reads as, and every enemy's that names none.
+    // The row an out-of-range preset reads as, and every enemy's that names
+    // none.
     ELEMENT_PRESET_DEFAULT        = 0,
     ELEMENT_PRESET_BANDIT         = 1,
     ELEMENT_PRESET_AZART          = 2,
@@ -283,19 +281,20 @@ typedef enum ENEMY_ELEMENT_PRESET_ID
     ELEMENT_PRESET_DOOM_DRAGON    = 47
 } ENEMY_ELEMENT_PRESET_ID;
 
-// How many element presets EnemyElementPresetTable holds; an enemy naming one past the last reads
-// the first.
+// How many element presets EnemyElementPresetTable holds; an enemy naming one
+// past the last reads the first.
 #define ENEMY_ELEMENT_PRESET_COUNT 48
 
 STATIC_ASSERT(sizeof(ENEMY_ELEMENT_PRESET) == 24);
 
-// A level up's result: the level reached and the gain in each stat. The caller provides it;
-// gmUnitLevelUp fills it, and btAwardSpoils reports each gain that is not zero.
+// A level up's result: the level reached and the gain in each stat. The caller
+// provides it; gmUnitLevelUp fills it, and btAwardSpoils reports each gain that
+// is not zero.
 typedef struct LEVEL_UP_RESULT
 {
     Sint16 level;
-    // Set to -1 and read by nothing: the battle finds an ability learned by comparing the unit's
-    // Psynergy before and after.
+    // Set to -1 and read by nothing: the battle finds an ability learned by
+    // comparing the unit's Psynergy before and after.
     Uint16 ability;
     Uint16 hp;
     Uint16 pp;

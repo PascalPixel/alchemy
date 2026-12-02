@@ -1,14 +1,16 @@
-// The colour fragments btEffectBuildBlitter (battle_effect_blitter.c) builds canvas blitters from,
-// as it does the others in blitter_fragments.c: each adds four picture pixels to a canvas word at
-// once, forward or reverse, and caps each byte that reaches the cap mask's bit at the brightest
-// canvas level. None of this code runs where it is.
+// The colour fragments btEffectBuildBlitter (battle_effect_blitter.c) builds
+// canvas blitters from, as it does the others in blitter_fragments.c: each adds
+// four picture pixels to a canvas word at once, forward or reverse, and caps
+// each byte that reaches the cap mask's bit at the brightest canvas level. None
+// of this code runs where it is.
 
 #include "types.h"
 #include "system/asm.h"
 
-// The blitter's registers, which the template (blitter_template.s) sets up and every fragment
-// shares: the picture and canvas pointers, the cap mask BattleEffectMask loads
-// (CANVAS_LEVEL_BRIGHTEST + 1 in every byte), the picture pixel and the canvas word.
+// The blitter's registers, which the template (blitter_template.s) sets up and
+// every fragment shares: the picture and canvas pointers, the cap mask
+// BattleEffectMask loads (CANVAS_LEVEL_BRIGHTEST + 1 in every byte), the
+// picture pixel and the canvas word.
 ASM_GLOBAL_REGISTER(Uint8 *picture, "r1");
 ASM_GLOBAL_REGISTER(Uint8 *canvas, "r9");
 ASM_GLOBAL_REGISTER(Uint32 cap, "sl");
@@ -26,8 +28,8 @@ ASM_GLOBAL_REGISTER(Uint32 below, "r8");
 #    define CANVAS_WORD_NEXT (*((Uint32 *)canvas)++)
 #endif
 
-// A byte whose sum reaches 64 has that bit taken off and becomes 63: 0x40 - 0x40 / 64 is 0x3f,
-// ORed over what is left of it.
+// A byte whose sum reaches 64 has that bit taken off and becomes 63: 0x40 -
+// 0x40 / 64 is 0x3f, ORed over what is left of it.
 FRAGMENT BattleEffectColorForward(void)
 {
     below             = *(Uint32 *)canvas;

@@ -1,6 +1,7 @@
-// Stone head `id` bursts out of the wall of handholds under Felix in a shower of rocks as the
-// screen shakes. He flails, drops onto whatever is under him, the view settles on him, and he is
-// left walking rather than climbing; `flags` then keeps the head out.
+// Stone head `id` bursts out of the wall of handholds under Felix in a shower
+// of rocks as the screen shakes. He flails, drops onto whatever is under him,
+// the view settles on him, and he is left walking rather than climbing; `flags`
+// then keeps the head out.
 void scStoneHeadBurstOut(Sint32 id, Sint32 flag)
 {
     ACTOR *leader  = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -17,8 +18,10 @@ void scStoneHeadBurstOut(Sint32 id, Sint32 flag)
     fdActorStartScript(head, StoneHeadRiseScript);
     for (i = 0; i < STATUE_ROCKS; i++)
     {
-        ACTOR *rock = scFieldActorCreate(
-            SPRITE_ROCK, leader->x.fixed, leader->y.fixed + toFIXED(16), leader->z.fixed);
+        ACTOR *rock = scFieldActorCreate(SPRITE_ROCK,
+                                         leader->x.fixed,
+                                         leader->y.fixed + toFIXED(16),
+                                         leader->z.fixed);
 
         if (rock != 0)
         {
@@ -59,7 +62,8 @@ void scStoneHeadBurstOut(Sint32 id, Sint32 flag)
     }
     fdScriptPlaySound(SE_THUMP);
     leader->gravity = gravity;
-    fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId, ATTACHED_EFFECT_REMOVE);
+    fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
+                             ATTACHED_EFFECT_REMOVE);
     fdActorSelectAnimation(leader, ANIM_LEADER_STILL);
     fdMapGridSetShake(1, 4, 1);
     sySynch(10);

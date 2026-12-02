@@ -4,18 +4,19 @@
 #define TORCH_FADE_TICKS      8  // the disc fades in, and later out, over these
 #define TORCH_STRIKE_TICK     48 // the target is struck
 
-// The ring level drawn brightest: the levels either side of it dim toward 0 and toward the disc's
-// edge.
+// The ring level drawn brightest: the levels either side of it dim toward 0 and
+// toward the disc's edge.
 #define TORCH_BRIGHTEST_LEVEL 32
-// The disc's colours are worked in eight-bit channels, each capped, then cut to the five bits a
-// colour holds; blue's lower cap cuts to the same level.
+// The disc's colours are worked in eight-bit channels, each capped, then cut to
+// the five bits a colour holds; blue's lower cap cuts to the same level.
 #define TORCH_CHANNEL_MAX     255
 #define TORCH_BLUE_MAX        250
-// How far a line sways either way: 32 canvas pixels, in a sway's quarter pixels.
+// How far a line sways either way: 32 canvas pixels, in a sway's quarter
+// pixels.
 #define TORCH_SWAY            (32 * 4)
 
-// A fiery disc fades in over the battle, its rings running outward while every line of the display
-// ripples; the target is struck, the disc fades out.
+// A fiery disc fades in over the battle, its rings running outward while every
+// line of the display ripples; the target is struck, the disc fades out.
 //
 // Abilities: Torch.
 void btEffectRunTorch(BATTLE_EFFECT_PARM *args)
@@ -48,17 +49,22 @@ void btEffectRunTorch(BATTLE_EFFECT_PARM *args)
     btEffectStartCanvasLayer(BGCNT_WRAP);
     btEffectRunDjinniEntrance(
         args,
-        DJINNI_ENTRANCE(ELEMENT_MARS + DJINNI_ENTRANCE_LONG, args->side, DJINNI_ANCHOR_OVER_USER),
+        DJINNI_ENTRANCE(ELEMENT_MARS + DJINNI_ENTRANCE_LONG,
+                        args->side,
+                        DJINNI_ANCHOR_OVER_USER),
         screen,
         world);
-    REG_BG2CNT   = BGCNT_WRAP | BGCNT_SCREEN_BASE(7) | BGCNT_256_COLORS | BGCNT_CHAR_BASE(1);
+    REG_BG2CNT   = BGCNT_WRAP | BGCNT_SCREEN_BASE(7) | BGCNT_256_COLORS
+                 | BGCNT_CHAR_BASE(1);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(0);
     REG_BG2PA    = Q_8_8(1.0 / 1.5);
     btEffectBuildCanvasBlitters(args->side, draw);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
-    // The disc: each pixel's level is half its distance from the middle, its rows drawn a little
-    // taller; one quarter is worked out and mirrored into the other three.
+    // The disc: each pixel's level is half its distance from the middle, its
+    // rows drawn a little taller; one quarter is worked out and mirrored into
+    // the other three.
     for (y = 0; y != CANVAS_SIZE / 2; y++)
     {
         for (x = 0; x != CANVAS_SIZE / 2; x++)
@@ -72,15 +78,17 @@ void btEffectRunTorch(BATTLE_EFFECT_PARM *args)
                 distance = 1;
             if (distance > CANVAS_LEVEL_BRIGHTEST)
                 distance = CANVAS_LEVEL_BRIGHTEST;
-            state->sheet[y * CANVAS_SIZE + x]                                       = distance;
-            state->sheet[y * CANVAS_SIZE + CANVAS_SIZE - 1 - x]                     = distance;
-            state->sheet[(CANVAS_SIZE - 1 - y) * CANVAS_SIZE + x]                   = distance;
-            state->sheet[(CANVAS_SIZE - 1 - y) * CANVAS_SIZE + CANVAS_SIZE - 1 - x] = distance;
+            state->sheet[y * CANVAS_SIZE + x]                     = distance;
+            state->sheet[y * CANVAS_SIZE + CANVAS_SIZE - 1 - x]   = distance;
+            state->sheet[(CANVAS_SIZE - 1 - y) * CANVAS_SIZE + x] = distance;
+            state->sheet[(CANVAS_SIZE - 1 - y) * CANVAS_SIZE + CANVAS_SIZE - 1
+                         - x]                                     = distance;
         }
     }
 
-    // Its colours: red rises from the first level, green from the sixth and blue from the eighth,
-    // so the rings run from dark red to pale orange at TORCH_BRIGHTEST_LEVEL.
+    // Its colours: red rises from the first level, green from the sixth and
+    // blue from the eighth, so the rings run from dark red to pale orange at
+    // TORCH_BRIGHTEST_LEVEL.
     ramp = (Uint16 *)RamMapMetatileBuffer;
     for (i = 1; i != CANVAS_LEVEL_BRIGHTEST + 1; i++)
     {
@@ -136,17 +144,19 @@ void btEffectRunTorch(BATTLE_EFFECT_PARM *args)
             btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_NUDGE);
         }
 
-        // Each line starts one canvas pixel further along than the one above, swayed either way by
-        // up to TORCH_SWAY.
+        // Each line starts one canvas pixel further along than the one above,
+        // swayed either way by up to TORCH_SWAY.
         line = state->bg2xLines;
         for (i = 0, angle = -(wave << 9); i != DISPLAY_HEIGHT; i++)
         {
-            *line++  = CANVAS_WAVE_BG2X(i * toFIXED(4) - sySin(angle) * TORCH_SWAY + toFIXED(4));
-            angle   += TRIG_TURN / 128;
+            *line++ = CANVAS_WAVE_BG2X(
+                i * toFIXED(4) - sySin(angle) * TORCH_SWAY + toFIXED(4));
+            angle += TRIG_TURN / 128;
         }
 
-        // Rotate the colours so the rings run outward. DEAD: never true, as tick stays below
-        // TORCH_TICKS; the ROM keeps the compare and the store.
+        // Rotate the colours so the rings run outward. DEAD: never true, as
+        // tick stays below TORCH_TICKS; the ROM keeps the compare and the
+        // store.
         if (frame > 127)
         {
             state->transferPending = 1;
@@ -180,12 +190,13 @@ void btEffectRunKite(BATTLE_EFFECT_PARM *args)
     Sint32 world[3];
 
     btEffectStartCanvasLayer(0);
-    btEffectRunDjinniEntrance(args,
-                              DJINNI_ENTRANCE(ELEMENT_JUPITER + DJINNI_ENTRANCE_LONG,
-                                              args->side ^ 1,
-                                              DJINNI_ANCHOR_OVER_TARGET),
-                              screen,
-                              world);
+    btEffectRunDjinniEntrance(
+        args,
+        DJINNI_ENTRANCE(ELEMENT_JUPITER + DJINNI_ENTRANCE_LONG,
+                        args->side ^ 1,
+                        DJINNI_ANCHOR_OVER_TARGET),
+        screen,
+        world);
     btEffectEndCanvasLayer();
 }
 

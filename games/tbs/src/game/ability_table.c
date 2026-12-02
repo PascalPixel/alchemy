@@ -1,5 +1,6 @@
-// The 519 abilities, by ability id: Psynergy, the party's and enemies' moves, item uses, Djinn and
-// summons. Each name is the English release's (MsgAbilityName plus the ability's number).
+// The 519 abilities, by ability id: Psynergy, the party's and enemies' moves,
+// item uses, Djinn and summons. Each name is the English release's
+// (MsgAbilityName plus the ability's number).
 
 #include "ability_ids.h"
 #include "game/game.h"

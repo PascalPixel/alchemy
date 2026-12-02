@@ -2,8 +2,8 @@
 #ifndef ALCHEMY_GAIA_ROCK_H
 #define ALCHEMY_GAIA_ROCK_H
 
-// The rocks (SPRITE_ROCK) that burst out with a stone head from the wall under the leader
-// (scStoneHeadBurstOut).
+// The rocks (SPRITE_ROCK) that burst out with a stone head from the wall under
+// the leader (scStoneHeadBurstOut).
 #define STATUE_ROCKS 16
 
 #endif

@@ -6,8 +6,8 @@
 #include "fixed_math.h"
 #include "types.h"
 
-// A ground particle: an OAM entry linked by depth, its place (16.16 pixels), its delay and its tick
-// count.
+// A ground particle: an OAM entry linked by depth, its place (16.16 pixels),
+// its delay and its tick count.
 typedef struct WEATHER_PARTICLE
 {
     // No code names it.
@@ -31,15 +31,15 @@ typedef struct WEATHER_PARTICLE
     FIXED  posZ;
     Sint32 delay;
     Uint16 timer;
-    // No code names it.
-    Uint8  unusedAfterTimer[2];
+    Uint8  unusedAfterTimer[2]; // No code names it.
 } WEATHER_PARTICLE;
 
-// WEATHER_PARTICLE.timer after the decrement that counts a live particle down, when it was already
-// free (0): the Uint16 wraps.
+// WEATHER_PARTICLE.timer after the decrement that counts a live particle down,
+// when it was already free (0): the Uint16 wraps.
 #define GROUND_PARTICLE_FREED  65535
-// The frames of a ground particle's splash (WeatherRainSplashFrames, or a scene's own
-// GroundParticleFrames, five halfwords each), played from the last down to the first.
+// The frames of a ground particle's splash (WeatherRainSplashFrames, or a
+// scene's own GroundParticleFrames, five halfwords each), played from the last
+// down to the first.
 #define RAIN_SPLASH_FRAMES     16
 
 // WEATHER_STATE.particles.
@@ -47,11 +47,12 @@ typedef struct WEATHER_PARTICLE
 // A raindrop's frames (fdWeatherUpdateRain).
 #define RAIN_DROP_TICKS        12
 
-// The heap slot weather while the ground particles run: their tiles' VRAM cache entry and first
-// tile, and the particles.
+// The heap slot weather while the ground particles run: their tiles' VRAM cache
+// entry and first tile, and the particles.
 typedef struct WEATHER_STATE
 {
-    Sint32           entry;     // the VRAM cache entry holding the particles' tiles
+    Sint32           entry;     // the VRAM cache entry holding the particles'
+                                // tiles
     long             tileBase;  // their first tile in VRAM
     WEATHER_PARTICLE particles[WEATHER_PARTICLE_COUNT];
     Uint8            unused[8]; // no code reads them

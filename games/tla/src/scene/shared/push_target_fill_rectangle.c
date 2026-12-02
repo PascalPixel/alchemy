@@ -1,6 +1,7 @@
-// Makes the metatiles under a pushable actor solid, by its rectangle: its sprite picks one of the
-// rectangles in PushRectangles, and the metatiles' own behaviors are kept in the map's spare area
-// for when it moves. Returns 1, or 0 for a sprite that cannot be pushed.
+// Makes the metatiles under a pushable actor solid, by its rectangle: its
+// sprite picks one of the rectangles in PushRectangles, and the metatiles' own
+// behaviors are kept in the map's spare area for when it moves. Returns 1, or 0
+// for a sprite that cannot be pushed.
 Bool scPushTargetFillRectangle(Sint32 id)
 {
     MAP_STATE *map   = RamHeapSlots->mapGrid;

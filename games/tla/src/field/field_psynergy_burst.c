@@ -1,34 +1,38 @@
-// Burst: its glow and sparks, and its explosions on the target. Part of field_psynergy.c.
+// Burst: its glow and sparks, and its explosions on the target. Part of
+// field_psynergy.c.
 
 // The sparks that fly into Burst's glow, and its explosions round the target.
 #define BURST_SPARK_COUNT             32
 #define BURST_EXPLOSION_COUNT         32
-// The tiles of one of an explosion's eight pictures, which follow each other from
-// BURST_STATE.burstTile.
+// The tiles of one of an explosion's eight pictures, which follow each other
+// from BURST_STATE.burstTile.
 #define BURST_EXPLOSION_PICTURE_TILES 4
 // The OBJ palette the explosions are drawn in.
 #define BURST_EXPLOSION_PALETTE       15
 // How much of a screen shake is kept each tick.
 #define BURST_SHAKE_DECAY             (toFIXED(9) / 10)
-// The explosions the last and largest blast starts, on its first tick and again on its fifth.
+// The explosions the last and largest blast starts, on its first tick and again
+// on its fifth.
 #define BURST_FINAL_EXPLOSIONS        10
 // The sparks drawn when Burst is cast at nothing.
 #define BURST_SPARKS_AT_NOTHING       12
 
-// Burst's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the explosion's eight pictures unpacked into
-// tiles before they are loaded, the glow disc that swells in front of the caster on the canvas
-// sprite, the 32 sparks that fly into it, the 32 explosions round the target, and the stage of the
-// cast.
+// Burst's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the explosion's eight
+// pictures unpacked into tiles before they are loaded, the glow disc that
+// swells in front of the caster on the canvas sprite, the 32 sparks that fly
+// into it, the 32 explosions round the target, and the stage of the cast.
 typedef struct BURST_STATE
 {
-    Uint8                   tiles[8 * BURST_EXPLOSION_PICTURE_TILES * TILE_SIZE_4BPP];
+    Uint8 tiles[8 * BURST_EXPLOSION_PICTURE_TILES * TILE_SIZE_4BPP];
     FIELD_PSYNERGY_PARTICLE sparks[BURST_SPARK_COUNT];
     EFFECT_SPR              sparkSprites[BURST_SPARK_COUNT];
     EFFECT_SPR              burstSprites[BURST_EXPLOSION_COUNT];
     FIELD_PSYNERGY_PARTICLE bursts[BURST_EXPLOSION_COUNT];
-    Sint16                  phase;       // cast stage; FIELD_PSYNERGY_FINISHED once it ends
+    Sint16                  phase;       // cast stage; FIELD_PSYNERGY_FINISHED
+                                         // once it ends
     Sint16                  timer;       // ticks into the stage
-    Sint16                  shake;       // passed to the target's script each tick (BURST_STAGE)
+    Sint16                  shake;       // passed to the target's script each
+                                         // tick (BURST_STAGE)
     Uint16                  burstTile;   // the explosion's first tile
     Sint16                  nextBurst;   // the explosion slot used next
     Sint16                  newBursts;   // explosions to start this tick
@@ -43,7 +47,8 @@ typedef enum BURST_PALETTE_MODE
     BURST_PALETTE_EXPLOSIONS // loads the explosions' palette, once
 } BURST_PALETTE_MODE;
 
-// BURST_STATE.phase: the stages of the cast, each lasting the ticks its case counts.
+// BURST_STATE.phase: the stages of the cast, each lasting the ticks its case
+// counts.
 typedef enum BURST_PHASE
 {
     BURST_PHASE_START,        // SE_SPIN
@@ -61,8 +66,8 @@ extern const Uint16 BurstExplosionPalette[];
 // Moves the state on to its next phase, its timer restarted.
 #define BURST_NEXT_PHASE(state) ((state)->phase++, (state)->timer = -1)
 
-// Burst each tick: shines the glow, draws the sparks and the explosions, and moves the cast on
-// through its stages, shaking the screen at each blast.
+// Burst each tick: shines the glow, draws the sparks and the explosions, and
+// moves the cast on through its stages, shaking the screen at each blast.
 void fdPsynergyUpdateBurst(void)
 {
     BURST_STATE             *state  = (BURST_STATE *)RamHeapSlots->battleEffect;
@@ -78,16 +83,20 @@ void fdPsynergyUpdateBurst(void)
     if (state->paletteMode == BURST_PALETTE_SHINE)
     {
         palette = (volatile Uint16 *)&OBJ_PLTT_COLOR(CANVAS_PALETTE, 0);
-        // The glow's 32 colours: red and blue full, green on a sine wave a 32nd of a turn on from
-        // colour to colour, which moves on a colour every two ticks.
+        // The glow's 32 colours: red and blue full, green on a sine wave a 32nd
+        // of a turn on from colour to colour, which moves on a colour every two
+        // ticks.
         for (i = 0; i < PALETTE_COLORS * 2; i++)
         {
-            Sint32 red  = RGB_LEVEL_MAX;
-            Sint32 blue = RGB(0, 0, RGB_LEVEL_MAX);
-            Uint32 angle =
-                ((((Uint32)canvas->drawnFrame >> 1) + i) * TRIG_TURN + TRIG_TURN * 9) / 32;
-            Sint32 green =
-                RGB(0, FIXEDtoINT(sySin(angle) * CANVAS_SHINE_SWING) + CANVAS_SHINE_MIDDLE, 0);
+            Sint32 red   = RGB_LEVEL_MAX;
+            Sint32 blue  = RGB(0, 0, RGB_LEVEL_MAX);
+            Uint32 angle = ((((Uint32)canvas->drawnFrame >> 1) + i) * TRIG_TURN
+                            + TRIG_TURN * 9)
+                         / 32;
+            Sint32 green = RGB(0,
+                               FIXEDtoINT(sySin(angle) * CANVAS_SHINE_SWING)
+                                   + CANVAS_SHINE_MIDDLE,
+                               0);
 
             IO_WRITE16(green | blue | red, palette++);
         }
@@ -128,7 +137,8 @@ void fdPsynergyUpdateBurst(void)
             particle        = &state->bursts[state->nextBurst];
             particle->timer = 0;
             SET_POSITION(particle, scene->x, scene->y, scene->z);
-            syVectorAddPolarOffset(syRandom() * 12 + toFIXED(4), syRandom(), &particle->x);
+            syVectorAddPolarOffset(
+                syRandom() * 12 + toFIXED(4), syRandom(), &particle->x);
             // UB: nextBurst is incremented and assigned, unsequenced.
 #if FIX_UNSEQUENCED_SIDE_EFFECT
             state->nextBurst = (state->nextBurst + 1) % BURST_EXPLOSION_COUNT;
@@ -146,24 +156,33 @@ void fdPsynergyUpdateBurst(void)
             sprite = &state->burstSprites[i];
             switch (particle->timer)
             {
-                case 6: sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES; break;
+                case 6:
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES;
+                    break;
                 case 12:
-                    sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 2;
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 2;
                     break;
                 case 22:
-                    sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 3;
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 3;
                     break;
                 case 32:
-                    sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 4;
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 4;
                     break;
                 case 42:
-                    sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 5;
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 5;
                     break;
                 case 52:
-                    sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 6;
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 6;
                     break;
                 case 62:
-                    sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 7;
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 7;
                     break;
             }
             fdEffectSpriteDrawAtWorldPos(sprite, particle);
@@ -197,7 +216,8 @@ void fdPsynergyUpdateBurst(void)
                     sySoundPlayStub(SE_CLATTER);
                 if ((state->timer & 7) == 0)
                 {
-                    fdMapGridSetScreenShakeStub(toFIXED(3), toFIXED(3), BURST_SHAKE_DECAY);
+                    fdMapGridSetScreenShakeStub(
+                        toFIXED(3), toFIXED(3), BURST_SHAKE_DECAY);
                     state->newBursts = 1;
                     state->shake     = BURST_STAGE_SMALL_BLAST;
                 }
@@ -210,7 +230,8 @@ void fdPsynergyUpdateBurst(void)
                     sySoundPlayStub(SE_CLATTER);
                 if ((state->timer & 7) == 0)
                 {
-                    fdMapGridSetScreenShakeStub(toFIXED(3), toFIXED(3), BURST_SHAKE_DECAY);
+                    fdMapGridSetScreenShakeStub(
+                        toFIXED(3), toFIXED(3), BURST_SHAKE_DECAY);
                     state->newBursts = 1;
                     state->shake     = BURST_STAGE_SMALL_BLAST;
                 }
@@ -228,7 +249,8 @@ void fdPsynergyUpdateBurst(void)
                     state->newBursts = BURST_FINAL_EXPLOSIONS;
                 if (state->timer == 0)
                 {
-                    fdMapGridSetScreenShakeStub(toFIXED(12), toFIXED(12), BURST_SHAKE_DECAY);
+                    fdMapGridSetScreenShakeStub(
+                        toFIXED(12), toFIXED(12), BURST_SHAKE_DECAY);
                     sySoundPlayStub(SE_CRASH);
                     if (state->timer == 0)
                         state->shake = BURST_STAGE_GREAT_BLAST;
@@ -281,24 +303,33 @@ void fdPsynergyUpdateBurst(void)
             sprite = &state->burstSprites[i];
             switch (particle->timer)
             {
-                case 4: sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES; break;
+                case 4:
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES;
+                    break;
                 case 8:
-                    sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 2;
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 2;
                     break;
                 case 14:
-                    sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 3;
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 3;
                     break;
                 case 22:
-                    sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 4;
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 4;
                     break;
                 case 28:
-                    sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 5;
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 5;
                     break;
                 case 35:
-                    sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 6;
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 6;
                     break;
                 case 41:
-                    sprite->oam.index = state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 7;
+                    sprite->oam.index =
+                        state->burstTile + BURST_EXPLOSION_PICTURE_TILES * 7;
                     break;
             }
             fdEffectSpriteDrawAtWorldPos(sprite, particle);
@@ -331,7 +362,8 @@ void fdPsynergyUpdateBurst(void)
                     state->paletteMode = BURST_PALETTE_EXPLOSIONS;
                     if (state->timer == 0)
                     {
-                        fdMapGridSetScreenShakeStub(toFIXED(3), toFIXED(3), BURST_SHAKE_DECAY);
+                        fdMapGridSetScreenShakeStub(
+                            toFIXED(3), toFIXED(3), BURST_SHAKE_DECAY);
                         state->newBursts = 1;
                         sySoundPlayStub(SE_CLATTER);
                     }
@@ -341,9 +373,11 @@ void fdPsynergyUpdateBurst(void)
                     BURST_NEXT_PHASE(state);
                 break;
             case BURST_PHASE_BLASTS:
-                // Cast at nothing, the one blast is all: the caster lets go, and it ends.
+                // Cast at nothing, the one blast is all: the caster lets go,
+                // and it ends.
                 if (state->timer == 5)
-                    fdBattleEffectSetObjectUpdateMode(scene->caster, CASTER_LOOK_NORMAL);
+                    fdBattleEffectSetObjectUpdateMode(scene->caster,
+                                                      CASTER_LOOK_NORMAL);
                 if (state->timer == 20)
                 {
                     state->phase = FIELD_PSYNERGY_FINISHED;
@@ -363,21 +397,24 @@ void fdPsynergyBurstOnTarget(void)
 
 #undef BURST_NEXT_PHASE
 
-// The tile of the sparks that fly into Burst's glow, one 8x8 tile of 256 colours.
+// The tile of the sparks that fly into Burst's glow, one 8x8 tile of 256
+// colours.
 extern const Uint8 BurstGlowTiles[];
 
 Sint32             fdPsynergyGetCanvasPriority(ACTOR *actor, Sint32 facing);
 
-// Burst: a glow disc swells in front of the caster as sparks fly into it, then explosions burst
-// round the target, shaking the screen, the last and largest at 12 pixels; the target's script runs
-// each tick with the stage (shake). Cast at nothing (FIELD_EFFECT_STATE.aimAhead still set), it is
-// shorter: 12 sparks and one small explosion.
+// Burst: a glow disc swells in front of the caster as sparks fly into it, then
+// explosions burst round the target, shaking the screen, the last and largest
+// at 12 pixels; the target's script runs each tick with the stage (shake). Cast
+// at nothing (FIELD_EFFECT_STATE.aimAhead still set), it is shorter: 12 sparks
+// and one small explosion.
 void               fdPsynergyBurst(void)
 {
-    BURST_STATE        *state = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BURST_STATE));
-    FIELD_EFFECT_STATE *scene = RamHeapSlots->fieldEffectState;
-    CANVAS_SPR_STATE   *canvas;
-    EFFECT_SPR         *sprite;
+    BURST_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BURST_STATE));
+    FIELD_EFFECT_STATE      *scene = RamHeapSlots->fieldEffectState;
+    CANVAS_SPR_STATE        *canvas;
+    EFFECT_SPR              *sprite;
     FIELD_PSYNERGY_PARTICLE *particle;
     void                    *pending;
     Sint32                   pos[3];
@@ -413,7 +450,10 @@ void               fdPsynergyBurst(void)
 
     sparkEntry = syVRAMCacheFindFreeEntry();
     sparkTile  = syVRAMCacheLoad(sparkEntry, TILE_SIZE_8BPP, BurstGlowTiles);
-    for (i = 0, particle = state->sparks, mul = syMulFX, sprite = state->sparkSprites;
+    for (i       = 0,
+        particle = state->sparks,
+        mul      = syMulFX,
+        sprite   = state->sparkSprites;
          i < BURST_SPARK_COUNT;)
     {
         fdEffectSpriteInit(sprite, 4, 4, OBJ_SIZE_8X8, sparkTile);
@@ -436,7 +476,8 @@ void               fdPsynergyBurst(void)
         particle++;
     }
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), state);
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), state);
     burstEntry       = syVRAMCacheFindFreeEntry();
     tile             = syVRAMCacheLoad(burstEntry, sizeof(state->tiles), state);
     state->burstTile = tile;
@@ -453,7 +494,8 @@ void               fdPsynergyBurst(void)
         burstSprite++;
         particle++;
     }
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GLOW_DISC), RamHeapSlots->battleCanvas);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GLOW_DISC),
+                         RamHeapSlots->battleCanvas);
     canvas->command = CANVAS_UPLOAD;
     sySoundPlayStub(SE_PSYNERGY_START);
     sySynch(1);
@@ -463,9 +505,9 @@ void               fdPsynergyBurst(void)
     state->nextBurst   = 0;
     state->newBursts   = 0;
     sySetEvent(fdPsynergyUpdateBurst, EVENT_PASS_TICK);
-    kind = scene->fieldPsynergy;
-    pending =
-        fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), kind, fdSelectPsynergyTarget(kind));
+    kind    = scene->fieldPsynergy;
+    pending = fdFindPsynergyCue(
+        PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), kind, fdSelectPsynergyTarget(kind));
     frame = 0;
     while (state->phase != FIELD_PSYNERGY_FINISHED)
     {

@@ -1,24 +1,29 @@
 // Ray. Part of battle_effect.c.
 
-#define RAY_TICKS             64                  // ticks of the bolts' approach
+#define RAY_TICKS       64                  // ticks of the bolts' approach
 
-#define RAY_SPARK_COUNT       PARTICLE_POOL_COUNT // sparks in PARTICLES
+#define RAY_SPARK_COUNT PARTICLE_POOL_COUNT // sparks in PARTICLES
 
-#define RAY_PICTURES          GLOW_SHEET_ROOM     // where the bolt pictures start in the sheet
-#define RAY_COUNT             4                   // bolts
+#define RAY_PICTURES                                                           \
+    GLOW_SHEET_ROOM                         // where the bolt pictures start in
+                                            // the sheet
+#define RAY_COUNT             4             // bolts
 
-// The bolts turn a 32nd of a turn a tick, each a quarter turn more than the one before.
+// The bolts turn a 32nd of a turn a tick, each a quarter turn more than the one
+// before.
 #define RAY_BOLT_TURN         (TRIG_TURN / 32)
-// The strongest variant shows the canvas twice as wide, scrolled this many canvas pixels toward the
-// targets' side.
+// The strongest variant shows the canvas twice as wide, scrolled this many
+// canvas pixels toward the targets' side.
 #define RAY_WIDE_CANVAS_SHIFT 16
-// Where the canvas is shown over targets on the party's side: from screen x 128.
+// Where the canvas is shown over targets on the party's side: from screen x
+// 128.
 #define RAY_PARTY_CANVAS_X    128
-// The column of a RaySparks row that says how many sparks each bolt throws a tick; nothing reads
-// the first.
+// The column of a RaySparks row that says how many sparks each bolt throws a
+// tick; nothing reads the first.
 #define RAY_SPARKS_PER_BOLT   1
 
-// Four bolts close in, turning towards the centre and scattering sparks from their roots.
+// Four bolts close in, turning towards the centre and scattering sparks from
+// their roots.
 //
 // Abilities: Ray, Storm Ray, Destruct Ray.
 void btEffectRunRay(BATTLE_EFFECT_PARM *args)
@@ -41,12 +46,15 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
         REG_BG2PA = Q_8_8(0.5);
     else
         REG_BG2PA = Q_8_8(1);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
-    draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_ADDITIVE);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+    draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        COMPOSITE_ADDITIVE);
     draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
-    btResourceLoadAndDecompress(RESOURCE_LIGHTNING_BOLT_SHEET, state->sheet + RAY_PICTURES, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_LIGHTNING_BOLT_SHEET, state->sheet + RAY_PICTURES, 1, 1);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     if (state->args->variant == EFFECT_VARIANT_STRONGEST)
     {
@@ -69,12 +77,14 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
 
         speed = (syRandom() & 0x3ff) + 256;
         angle = (syRandom() & 0x7fff) - DEGtoANG(90);
-        SET_POSITION(spark, 64 << 8, 112 << 8, FIXEDtoINT(sySin(angle) * speed));
+        SET_POSITION(
+            spark, 64 << 8, 112 << 8, FIXEDtoINT(sySin(angle) * speed));
         spark->velocityZ = FIXEDtoINT(-(syCos(angle) * speed * 2));
         spark->variant   = 0;
     }
 
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     sySoundPlayStub(SE_ITEM_BREAK);
 
     for (frame = 0; frame != RAY_TICKS; frame++)
@@ -98,7 +108,9 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
                 y      = -FIXEDtoINT(syCos(angle) * 8) - 8;
                 if (state->args->variant == EFFECT_VARIANT_BASIC)
                     draw[0](canvas,
-                            state->sheet + (syRandom() & 3) * LIGHTNING_BOLT_PICTURE_BYTES
+                            state->sheet
+                                + (syRandom() & 3)
+                                      * LIGHTNING_BOLT_PICTURE_BYTES
                                 + RAY_PICTURES,
                             x + (syRandom() & 7) - 16,
                             y,
@@ -106,7 +118,9 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
                             LIGHTNING_BOLT_HEIGHT);
                 else
                     draw[bolt & 1](canvas,
-                                   state->sheet + (syRandom() & 3) * LIGHTNING_BOLT_PICTURE_BYTES
+                                   state->sheet
+                                       + (syRandom() & 3)
+                                             * LIGHTNING_BOLT_PICTURE_BYTES
                                        + RAY_PICTURES,
                                    x + (syRandom() & 7) - 16,
                                    y,
@@ -131,7 +145,9 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
                         spark->velocityY = -(syCos(spread) * speed * 2) >> 7;
                         spark->variant   = (syRandom() & 7) + 32;
                         thrown++;
-                        if (thrown == RaySparks[state->args->variant][RAY_SPARKS_PER_BOLT])
+                        if (thrown
+                            == RaySparks[state->args->variant]
+                                        [RAY_SPARKS_PER_BOLT])
                             break;
                     }
                 }
@@ -152,7 +168,8 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
                 {
                     spark->velocityY = -spark->velocityY / 2;
                 }
-                else if (spark->x >= 0 && spark->x < toFIXED(127) && spark->y >= 0)
+                else if (spark->x >= 0 && spark->x < toFIXED(127)
+                         && spark->y >= 0)
                 {
                     Sint32 x    = FIXEDtoINT(spark->x);
                     Sint32 y    = FIXEDtoINT(spark->y);
@@ -169,8 +186,11 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
             EFFECT_FOR_EACH_TARGET(i, state->args)
             {
                 if (frame == i * 4 + 4)
-                    btEffectTintBattler(
-                        state->args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 10);
+                    btEffectTintBattler(state->args->targets[i],
+                                        SPRITE_COLOR_WHITE,
+                                        POSE_DAMAGE,
+                                        i,
+                                        10);
             }
         }
         btCameraShake(2, 4);

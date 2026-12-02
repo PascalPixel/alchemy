@@ -1,17 +1,19 @@
-// The Shaman Village Cave, on the way east from Hesperia to the Shaman Village. It has three rooms.
-// The first, entered from the world map at its south, has three passages in its north wall. The
-// back room behind them has raised ledges with four round boulders standing in the gaps between
-// them, and Eddy, the Mercury Djinni, on the ledge in the middle. The pillar room, east of it, has
+// The Shaman Village Cave, on the way east from Hesperia to the Shaman Village.
+// It has three rooms. The first, entered from the world map at its south, has
+// three passages in its north wall. The back room behind them has raised ledges
+// with four round boulders standing in the gaps between them, and Eddy, the
+// Mercury Djinni, on the ledge in the middle. The pillar room, east of it, has
 // the cave's east mouth.
 //
-// On the first visit, Whirlwind clears the weeds off the first room's west wall, Felix climbs to
-// the west passage, crosses the back room to the pillar room and Moves the stone pillar two
-// metatiles east into the gap in its ledge, which makes a short cut. Once Isaac has joined, with
-// Lift, the party lifts the boulders, freezes the puddle and clears the back room's weeds to climb
-// up to Eddy, who can no longer hop away once the third boulder is up. In a game carried over from
-// a The Broken Seal save that won Colosso, Satrage, Azart and Navampa, the gladiators Isaac beat
-// there, catch the party in the first room for a rematch, and give up a Golden Shirt when they
-// lose.
+// On the first visit, Whirlwind clears the weeds off the first room's west
+// wall, Felix climbs to the west passage, crosses the back room to the pillar
+// room and Moves the stone pillar two metatiles east into the gap in its ledge,
+// which makes a short cut. Once Isaac has joined, with Lift, the party lifts
+// the boulders, freezes the puddle and clears the back room's weeds to climb up
+// to Eddy, who can no longer hop away once the third boulder is up. In a game
+// carried over from a The Broken Seal save that won Colosso, Satrage, Azart and
+// Navampa, the gladiators Isaac beat there, catch the party in the first room
+// for a rematch, and give up a Golden Shirt when they lose.
 #include "item_ids.h"
 #include "edition.h"
 #include "field/actor_script.h"
@@ -24,8 +26,8 @@
 #include "scene/scene.h"
 #include "text/msg_ids.h"
 
-// Set once Move has pushed the stone pillar into the gap in the pillar room's ledge, at metatile
-// (38, 19).
+// Set once Move has pushed the stone pillar into the gap in the pillar room's
+// ledge, at metatile (38, 19).
 #define FLAG_SHAMAN_VILLAGE_CAVE_PILLAR_DROPPED         0x9a8
 // Set once Whirlwind has scattered the weeds on the first room's west wall.
 #define FLAG_SHAMAN_VILLAGE_CAVE_FIRST_WEEDS_SCATTERED  0x9a9
@@ -39,45 +41,49 @@
 #define FLAG_SHAMAN_VILLAGE_CAVE_BEAT_GLADIATORS        0xa72
 // Set while the Golden Shirt the beaten gladiators leave lies in the cave.
 #define FLAG_SHAMAN_VILLAGE_CAVE_GOLDEN_SHIRT_LEFT      0xa73
-// Set as Lift raises one of the back room's four boulders, n counting from 0 in the west. While the
-// second or third stands in its gap, the party can jump across the gap in the ledges above it;
-// lifted, it fills the gap and there is no jump.
-#define FLAG_SHAMAN_VILLAGE_CAVE_BOULDER_LIFTED(n)      (FLAG_SCENE_TEMP(0x00) + (n))
-// Set once Eddy, its way south blocked by the lifted third boulder, has winced at the party.
-#define FLAG_SHAMAN_VILLAGE_CAVE_EDDY_CORNERED          FLAG_SCENE_TEMP(0x04)
-// Set once Eddy has been fought or has joined: it no longer hops away from the party.
-#define FLAG_SHAMAN_VILLAGE_CAVE_EDDY_STOPS_FLEEING     FLAG_SCENE_TEMP(0x05)
-// Set as the battle with Eddy begins: back in the cave, Eddy stands on the ledge between the third
-// and fourth boulders.
-#define FLAG_SHAMAN_VILLAGE_CAVE_EDDY_FOUGHT            FLAG_SCENE_TEMP(0x06)
+// Set as Lift raises one of the back room's four boulders, n counting from 0 in
+// the west. While the second or third stands in its gap, the party can jump
+// across the gap in the ledges above it; lifted, it fills the gap and there is
+// no jump.
+#define FLAG_SHAMAN_VILLAGE_CAVE_BOULDER_LIFTED(n) (FLAG_SCENE_TEMP(0x00) + (n))
+// Set once Eddy, its way south blocked by the lifted third boulder, has winced
+// at the party.
+#define FLAG_SHAMAN_VILLAGE_CAVE_EDDY_CORNERED     FLAG_SCENE_TEMP(0x04)
+// Set once Eddy has been fought or has joined: it no longer hops away from the
+// party.
+#define FLAG_SHAMAN_VILLAGE_CAVE_EDDY_STOPS_FLEEING FLAG_SCENE_TEMP(0x05)
+// Set as the battle with Eddy begins: back in the cave, Eddy stands on the
+// ledge between the third and fourth boulders.
+#define FLAG_SHAMAN_VILLAGE_CAVE_EDDY_FOUGHT        FLAG_SCENE_TEMP(0x06)
 // Set once Frost has frozen the back room's puddle into a pillar of ice.
-#define FLAG_SHAMAN_VILLAGE_CAVE_PUDDLE_FROZEN          FLAG_AREA_TEMP(0x02)
+#define FLAG_SHAMAN_VILLAGE_CAVE_PUDDLE_FROZEN      FLAG_AREA_TEMP(0x02)
 
-// The cave's ways between its rooms. Each passage's metatile, and the metatile at each room's edge,
-// holds the number of the exit it leads by.
+// The cave's ways between its rooms. Each passage's metatile, and the metatile
+// at each room's edge, holds the number of the exit it leads by.
 typedef enum SHAMAN_VILLAGE_CAVE_EXIT
 {
-    // The first room's west passage, metatile (2, 6), at the top of the wall the first weeds cover:
-    // to the back room's west end.
-    EXIT_WEST_PASSAGE        = 2,
-    // The first room's middle passage, metatile (12, 8): to the middle of the back room.
-    EXIT_MIDDLE_PASSAGE      = 3,
-    // The first room's east passage, metatile (22, 14): to the pillar room's floor.
-    EXIT_EAST_PASSAGE        = 4,
-    // The back room's west end, metatile (4, 59): back below the west passage.
-    EXIT_BACK_ROOM_WEST      = 5,
-    // The back room's middle, metatile (14, 59): back below the middle passage.
-    EXIT_BACK_ROOM_MIDDLE    = 6,
-    // The back room's east end, metatile (26, 55): to the pillar room's ledge.
-    EXIT_BACK_ROOM_EAST      = 7,
-    // The passage behind the pillar room's ledge, metatile (33, 18): to the back room's east end.
-    EXIT_PILLAR_ROOM_PASSAGE = 8,
+    EXIT_WEST_PASSAGE        = 2, // The first room's west passage, metatile (2,
+                                  // 6), at the top of the wall the first weeds
+                                  // cover: to the back room's west end.
+    EXIT_MIDDLE_PASSAGE      = 3, // The first room's middle passage, metatile
+                                  // (12, 8): to the middle of the back room.
+    EXIT_EAST_PASSAGE        = 4, // The first room's east passage, metatile
+                                  // (22, 14): to the pillar room's floor.
+    EXIT_BACK_ROOM_WEST      = 5, // The back room's west end, metatile (4, 59):
+                                  // back below the west passage.
+    EXIT_BACK_ROOM_MIDDLE    = 6, // The back room's middle, metatile (14, 59):
+                                  // back below the middle passage.
+    EXIT_BACK_ROOM_EAST      = 7, // The back room's east end, metatile (26,
+                                  // 55): to the pillar room's ledge.
+    EXIT_PILLAR_ROOM_PASSAGE = 8, // The passage behind the pillar room's ledge,
+                                  // metatile (33, 18): to the back room's east
+                                  // end.
     // The pillar room's floor, metatile (31, 25): back below the east passage.
     EXIT_PILLAR_ROOM_FLOOR   = 9
 } SHAMAN_VILLAGE_CAVE_EXIT;
 
-// Where the party comes in: from another room, or back from the gladiators' battle, having beaten
-// them or lost.
+// Where the party comes in: from another room, or back from the gladiators'
+// battle, having beaten them or lost.
 typedef enum SHAMAN_VILLAGE_CAVE_ENTRANCE
 {
     ENTRANCE_BELOW_WEST_PASSAGE         = 2,
@@ -95,52 +101,62 @@ typedef enum SHAMAN_VILLAGE_CAVE_ENTRANCE
 // The metatiles that run the cave's other scripts.
 typedef enum SHAMAN_VILLAGE_CAVE_METATILE
 {
-    // West of the gap in the back room's ledges above the second boulder, metatile (12, 50),
-    // walking east.
-    GAP_ABOVE_SECOND_BOULDER_WEST_METATILE = 41,
-    // East of that gap, metatile (14, 50), walking west.
-    GAP_ABOVE_SECOND_BOULDER_EAST_METATILE = 42,
-    // West of the gap above the third boulder, metatile (17, 49), walking east.
-    GAP_ABOVE_THIRD_BOULDER_WEST_METATILE  = 43,
-    // East of that gap, metatile (19, 49), walking west.
-    GAP_ABOVE_THIRD_BOULDER_EAST_METATILE  = 44,
-    // Close to Eddy on its ledge: metatiles (16, 45), (20, 45), (16, 49), (20,
-    // 49) and (15, 50).
-    NEAR_EDDY_METATILE                     = 50,
-    // Halfway up the first room, metatiles (12, 14) and (13, 14), where the gladiators catch the
-    // party.
+    GAP_ABOVE_SECOND_BOULDER_WEST_METATILE = 41, // West of the gap in the back
+                                                 // room's ledges above the
+                                                 // second boulder, metatile
+                                                 // (12, 50), walking east.
+    GAP_ABOVE_SECOND_BOULDER_EAST_METATILE = 42, // East of that gap, metatile
+                                                 // (14, 50), walking west.
+    GAP_ABOVE_THIRD_BOULDER_WEST_METATILE  = 43, // West of the gap above the
+                                                 // third boulder, metatile (17,
+                                                 // 49), walking east.
+    GAP_ABOVE_THIRD_BOULDER_EAST_METATILE  = 44, // East of that gap, metatile
+                                                 // (19, 49), walking west.
+    NEAR_EDDY_METATILE                     = 50, // Close to Eddy on its ledge:
+                                                 // metatiles (16, 45), (20,
+                                                 // 45), (16, 49), (20, 49) and
+                                                 // (15, 50).
+    // Halfway up the first room, metatiles (12, 14) and (13, 14), where the
+    // gladiators catch the party.
     GLADIATORS_AMBUSH_METATILE             = 100
 } SHAMAN_VILLAGE_CAVE_METATILE;
 
 // The cave's actors, numbering the rows of ActorPlacements.
 typedef enum SHAMAN_VILLAGE_CAVE_ACTOR_ID
 {
-    // The weeds Whirlwind scatters from the wall below the first room's west passage, over the
-    // steps that climb it (SPRITE_WEEDS).
-    ACTOR_FIRST_WEEDS = ACTOR_FIRST_PLACED,
-    // A round boulder placed in the map's top left corner, above every room's view; nothing moves
-    // it.
-    ACTOR_HIDDEN_BOULDER,
-    // The second clump of weeds, on a wall in the back room, over the steps up toward Eddy.
-    ACTOR_SECOND_WEEDS,
-    // Four round boulders standing in the gaps between the back room's ledges, west to east
-    // (SPRITE_ROUND_BOULDER).
-    ACTOR_FIRST_BOULDER,
+    ACTOR_FIRST_WEEDS = ACTOR_FIRST_PLACED, // The weeds Whirlwind scatters from
+                                            // the wall below the first room's
+                                            // west passage, over the steps that
+                                            // climb it (SPRITE_WEEDS).
+    ACTOR_HIDDEN_BOULDER,                   // A round boulder placed in the
+                                            // map's top left corner, above
+                                            // every room's view; nothing moves
+                                            // it.
+    ACTOR_SECOND_WEEDS,                     // The second clump of weeds, on a
+                                            // wall in the back room, over the
+                                            // steps up toward Eddy.
+    ACTOR_FIRST_BOULDER,                    // Four round boulders standing in
+                                            // the gaps between the back room's
+                                            // ledges, west to east
+                                            // (SPRITE_ROUND_BOULDER).
     ACTOR_LAST_BOULDER = ACTOR_FIRST_BOULDER + 3,
-    // The stone pillar on the pillar room's ledge, which Move pushes (SPRITE_STONE_PILLAR).
-    ACTOR_PILLAR,
-    // The puddle Frost freezes, on the back room's west side (SPRITE_PUDDLE).
-    ACTOR_PUDDLE,
-    // Eddy, the Mercury Djinni, placed until it joins (FLAG_DJINNI(DJINNI_EDDY)).
-    ACTOR_EDDY,
+    ACTOR_PILLAR,                           // The stone pillar on the pillar
+                                            // room's ledge, which Move pushes
+                                            // (SPRITE_STONE_PILLAR).
+    ACTOR_PUDDLE,                           // The puddle Frost freezes, on the
+                                            // back room's west side
+                                            // (SPRITE_PUDDLE).
+    ACTOR_EDDY,                             // Eddy, the Mercury Djinni, placed
+                                            // until it joins
+                                            // (FLAG_DJINNI(DJINNI_EDDY)).
     ACTOR_KRADEN,
-    // Colosso's three gladiators, come to call Isaac a cheat: "The name's Satrage.", "And I'm
-    // Azart!", "And don't forget Navampa!"
+    // Colosso's three gladiators, come to call Isaac a cheat: "The name's
+    // Satrage.", "And I'm Azart!", "And don't forget Navampa!"
     ACTOR_SATRAGE,
     ACTOR_AZART,
     ACTOR_NAVAMPA,
-    // The Golden Shirt the gladiators leave (scShamanVillageCaveTakeGoldenShirt).
-    ACTOR_GOLDEN_SHIRT
+    ACTOR_GOLDEN_SHIRT // The Golden Shirt the gladiators leave
+                       // (scShamanVillageCaveTakeGoldenShirt).
     // The placement table's last row, in Isaac's sprite, is ACTOR_ISAAC.
 } SHAMAN_VILLAGE_CAVE_ACTOR_ID;
 
@@ -166,10 +182,11 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-// Whirlwind blows a clump of weeds away for good: the one on the first room's west wall, metatile
-// (2, 8), uncovering the steps up to the west passage, or the one on the back room's wall, metatile
-// (14, 38), uncovering the steps up toward Eddy. The leaves flying are the field engine's own
-// Whirlwind; here the clump's flag is set and its metatile made climbable, copied from a spare
+// Whirlwind blows a clump of weeds away for good: the one on the first room's
+// west wall, metatile (2, 8), uncovering the steps up to the west passage, or
+// the one on the back room's wall, metatile (14, 38), uncovering the steps up
+// toward Eddy. The leaves flying are the field engine's own Whirlwind; here the
+// clump's flag is set and its metatile made climbable, copied from a spare
 // climbable metatile at the map's west edge.
 void scShamanVillageCaveScatterWeeds(Sint32 unused, Sint32 weeds)
 {
@@ -185,8 +202,8 @@ void scShamanVillageCaveScatterWeeds(Sint32 unused, Sint32 weeds)
     }
 }
 
-// The stone pillar drops into the gap in the ledge until it lands on the floor below, or for a
-// second at most, and stands there without its shadow.
+// The stone pillar drops into the gap in the ledge until it lands on the floor
+// below, or for a second at most, and stands there without its shadow.
 void scShamanVillageCaveDropPillarIntoGap(Sint32 id)
 {
     ACTOR *actor       = fdActorGet(id);
@@ -205,20 +222,21 @@ void scShamanVillageCaveDropPillarIntoGap(Sint32 id)
     actor->motionFlags = 0;
 }
 
-// Nothing visible happens as Move takes hold of the stone pillar in the pillar room. Before the
-// push, the game walls in the pillar's lane along the ledge, to its north, south and west, so that
-// it can only travel east; the walls are a spare ring of wall metatiles copied over the ledge's
-// metatiles (35, 18) to (38, 20) on the map's middle layer (columns 99 to 102), and come down again
+// Nothing visible happens as Move takes hold of the stone pillar in the pillar
+// room. Before the push, the game walls in the pillar's lane along the ledge,
+// to its north, south and west, so that it can only travel east; the walls are
+// a spare ring of wall metatiles copied over the ledge's metatiles (35, 18) to
+// (38, 20) on the map's middle layer (columns 99 to 102), and come down again
 // in scShamanVillageCaveFinishMovingPillar.
 void scShamanVillageCaveStartMovingPillar(void)
 {
     fdMapGridCopyMetatileAttributes(99, 10, 4, 3, 99, 18);
 }
 
-// Each push of the stone pillar ends here. Pushed two metatiles east, to the gap in the pillar
-// room's ledge at metatile (38, 19), it drops into the gap and stays, its top level with the ledge,
-// and the party can hop across on it: the short cut. Either way the walls round its lane come down
-// again.
+// Each push of the stone pillar ends here. Pushed two metatiles east, to the
+// gap in the pillar room's ledge at metatile (38, 19), it drops into the gap
+// and stays, its top level with the ledge, and the party can hop across on it:
+// the short cut. Either way the walls round its lane come down again.
 void scShamanVillageCaveFinishMovingPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -234,8 +252,8 @@ void scShamanVillageCaveFinishMovingPillar(Sint32 unused, Sint32 id)
     fdMapGridCopyMetatileAttributes(99, 6, 4, 3, 99, 18);
 }
 
-// Frost freezes the puddle on the back room's west side, metatile (6, 42), into a tall pillar of
-// ice, whose top the party can hop across on.
+// Frost freezes the puddle on the back room's west side, metatile (6, 42), into
+// a tall pillar of ice, whose top the party can hop across on.
 void scShamanVillageCaveFreezePuddle(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_PUDDLE);
@@ -246,11 +264,12 @@ void scShamanVillageCaveFreezePuddle(void)
     fdMapGridCopyMetatileAttributes(8, 42, 1, 1, 6, 42);
 }
 
-// Eddy, the Mercury Djinni on the ledge in the middle of the back room, hops away from the leader
-// who comes near it on its side of the third boulder's column: two metatiles south (north when the
-// leader is south of it), four metatiles east or west away from the leader, the last three in a
-// leap, and back. Once the third boulder is lifted, its first hop south is its last: it lands,
-// steps west, jumps, backs away and winces, cornered.
+// Eddy, the Mercury Djinni on the ledge in the middle of the back room, hops
+// away from the leader who comes near it on its side of the third boulder's
+// column: two metatiles south (north when the leader is south of it), four
+// metatiles east or west away from the leader, the last three in a leap, and
+// back. Once the third boulder is lifted, its first hop south is its last: it
+// lands, steps west, jumps, backs away and winces, cornered.
 void scShamanVillageCaveEddyFlees(void)
 {
     ACTOR *actor   = fdActorGetById(ACTOR_EDDY);
@@ -271,7 +290,8 @@ void scShamanVillageCaveEddyFlees(void)
     dz = -1;
     if (leaderZ <= 95)
         dz = 1;
-    if (dz == 1 && fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_CAVE_BOULDER_LIFTED(2)) != 0)
+    if (dz == 1
+        && fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_CAVE_BOULDER_LIFTED(2)) != 0)
     {
         if (fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_CAVE_EDDY_CORNERED) != 0)
             return;
@@ -286,7 +306,8 @@ void scShamanVillageCaveEddyFlees(void)
         fdActorSetDestinationOffset(ACTOR_EDDY, -8, 0);
         scFieldActorWaitForMoveById(ACTOR_EDDY);
         scFieldActorJump(ACTOR_EDDY, 4, 20);
-        fdActorSetAttachedEffect(ACTOR_EDDY, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_EDDY, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         scFieldScriptWait(30);
         fdActorGetById(ACTOR_EDDY)->steeringFlags &= ~ACTOR_FACES_MOTION;
         fdActorWalkBy(ACTOR_EDDY, 8, 0);
@@ -315,7 +336,8 @@ void scShamanVillageCaveEddyFlees(void)
     fdScriptEnd();
 }
 
-// Talking to Eddy, the Mercury Djinni, once the party has cornered it, starts its battle.
+// Talking to Eddy, the Mercury Djinni, once the party has cornered it, starts
+// its battle.
 void scShamanVillageCaveFightEddy(void)
 {
     fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_CAVE_EDDY_STOPS_FLEEING);
@@ -323,8 +345,8 @@ void scShamanVillageCaveFightEddy(void)
     fdScriptRequestDjinnBattle(ACTOR_EDDY, DJINNI_EDDY);
 }
 
-// The weeds' set-up, called by their script: they cast no shadow, stand still, and are drawn at
-// priority 2, the priority of the cave's walls.
+// The weeds' set-up, called by their script: they cast no shadow, stand still,
+// and are drawn at priority 2, the priority of the cave's walls.
 Sint32 scShamanVillageCaveSetUpWeeds(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
@@ -338,32 +360,33 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// Lift raises the leftmost of the back room's four boulders, metatile (8, 50), out of its gap, one
-// of the steps on the way up to Eddy. Like each of the four, it stays up until the party leaves the
-// cave.
+// Lift raises the leftmost of the back room's four boulders, metatile (8, 50),
+// out of its gap, one of the steps on the way up to Eddy. Like each of the
+// four, it stays up until the party leaves the cave.
 void scShamanVillageCaveLiftFirstBoulder(void)
 {
     fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_CAVE_BOULDER_LIFTED(0));
 }
 
-// Lift raises the second boulder from the west in the back room, metatile (13, 50), out of its gap.
-// Up in the gap, it stops the jump across the gap in the ledges above
-// (scShamanVillageCaveJumpForward).
+// Lift raises the second boulder from the west in the back room, metatile (13,
+// 50), out of its gap. Up in the gap, it stops the jump across the gap in the
+// ledges above (scShamanVillageCaveJumpForward).
 void scShamanVillageCaveLiftSecondBoulder(void)
 {
     fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_CAVE_BOULDER_LIFTED(1));
 }
 
-// Lift raises the third boulder from the west in the back room, metatile (18, 49), reached from
-// behind once the fourth is up. Up in the gap beside Eddy's ledge, it cuts off Eddy's way south:
-// the next time it hops south, it is cornered.
+// Lift raises the third boulder from the west in the back room, metatile (18,
+// 49), reached from behind once the fourth is up. Up in the gap beside Eddy's
+// ledge, it cuts off Eddy's way south: the next time it hops south, it is
+// cornered.
 void scShamanVillageCaveLiftThirdBoulder(void)
 {
     fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_CAVE_BOULDER_LIFTED(2));
 }
 
-// Lift raises the rightmost of the back room's four boulders, metatile (22, 49), opening the way
-// behind it to the third.
+// Lift raises the rightmost of the back room's four boulders, metatile (22,
+// 49), opening the way behind it to the third.
 void scShamanVillageCaveLiftFourthBoulder(void)
 {
     fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_CAVE_BOULDER_LIFTED(3));
@@ -374,15 +397,18 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Talking to the Golden Shirt the gladiators leave on the first room's floor picks it up, if there
-// is room.
+// Talking to the Golden Shirt the gladiators leave on the first room's floor
+// picks it up, if there is room.
 void scShamanVillageCaveTakeGoldenShirt(void)
 {
     Sint32 result;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    result = Value3((Sint32 (*)())fdScriptPickUpItem, ACTOR_GOLDEN_SHIRT, ITEM_GOLDEN_SHIRT, -1);
+    result = Value3((Sint32 (*)())fdScriptPickUpItem,
+                    ACTOR_GOLDEN_SHIRT,
+                    ITEM_GOLDEN_SHIRT,
+                    -1);
     if (result == 0)
         fdScriptClearFlag(FLAG_SHAMAN_VILLAGE_CAVE_GOLDEN_SHIRT_LEFT);
     fdScriptEnd();
@@ -399,21 +425,23 @@ void scShamanVillageCavePlaceGladiators(void)
     fdActorSetPosAndFacing(ACTOR_NAVAMPA, toFIXED(204), toFIXED(191), angle);
 }
 
-// The Golden Shirt lies where the gladiators left it (FLAG_SHAMAN_VILLAGE_CAVE_GOLDEN_SHIRT_LEFT).
+// The Golden Shirt lies where the gladiators left it
+// (FLAG_SHAMAN_VILLAGE_CAVE_GOLDEN_SHIRT_LEFT).
 void scShamanVillageCavePlaceGoldenShirt(void)
 {
     Sint32 angle;
 
     scFieldActorShowItemIconById(ACTOR_GOLDEN_SHIRT, ITEM_GOLDEN_SHIRT);
     angle = FACING_NORTH;
-    fdActorSetPosAndFacing(ACTOR_GOLDEN_SHIRT, toFIXED(212), toFIXED(199), angle);
+    fdActorSetPosAndFacing(
+        ACTOR_GOLDEN_SHIRT, toFIXED(212), toFIXED(199), angle);
     fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_CAVE_GOLDEN_SHIRT_LEFT);
 }
 
-// Walking halfway up the first room, metatiles (12, 14) and (13, 14), once Isaac has joined, in a
-// game carried over from a The Broken Seal save that won Colosso: Satrage, Azart and Navampa, the
-// gladiators Isaac beat there, come out of the middle passage, call the win a cheat and fight the
-// party.
+// Walking halfway up the first room, metatiles (12, 14) and (13, 14), once
+// Isaac has joined, in a game carried over from a The Broken Seal save that won
+// Colosso: Satrage, Azart and Navampa, the gladiators Isaac beat there, come
+// out of the middle passage, call the win a cheat and fight the party.
 void scShamanVillageCaveMeetGladiators(void)
 {
     Sint32 angle;
@@ -541,12 +569,13 @@ void scShamanVillageCaveMeetGladiators(void)
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     scFieldScriptSetAfterBattleDestination(SCENE_SHAMAN_VILLAGE_CAVE,
                                            ENTRANCE_AFTER_BEATING_GLADIATORS);
-    fdScriptSetDefeatDestination(SCENE_SHAMAN_VILLAGE_CAVE, ENTRANCE_AFTER_LOSING_TO_GLADIATORS);
+    fdScriptSetDefeatDestination(SCENE_SHAMAN_VILLAGE_CAVE,
+                                 ENTRANCE_AFTER_LOSING_TO_GLADIATORS);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 2);
 }
 
-// Talking to any of the three gladiators, who wait in the first room after beating the party,
-// starts the rematch.
+// Talking to any of the three gladiators, who wait in the first room after
+// beating the party, starts the rematch.
 void scShamanVillageCaveFightGladiators(void)
 {
     fdScriptStart();
@@ -554,21 +583,25 @@ void scShamanVillageCaveFightGladiators(void)
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     scFieldScriptSetAfterBattleDestination(SCENE_SHAMAN_VILLAGE_CAVE,
                                            ENTRANCE_AFTER_BEATING_GLADIATORS);
-    fdScriptSetDefeatDestination(SCENE_SHAMAN_VILLAGE_CAVE, ENTRANCE_AFTER_LOSING_TO_GLADIATORS);
+    fdScriptSetDefeatDestination(SCENE_SHAMAN_VILLAGE_CAVE,
+                                 ENTRANCE_AFTER_LOSING_TO_GLADIATORS);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 2);
 }
 
-// Back in the cave after losing the rematch, the gladiators crow over the party: "Hey, these guys
-// aren't very strong at all!"
+// Back in the cave after losing the rematch, the gladiators crow over the
+// party: "Hey, these guys aren't very strong at all!"
 void scShamanVillageCaveLoseToGladiators(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(199, CAMERA_KEEP, 273, 0);
     scFieldScriptSetMessageId((Sint32)MsgHeyTheseGuys);
-    fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(184), toFIXED(229), FACING_NORTHWEST);
-    fdActorSetPosAndFacing(ACTOR_ISAAC, toFIXED(200), toFIXED(221), FACING_NORTHWEST);
-    fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(218), toFIXED(320), FACING_NORTH);
+    fdActorSetPosAndFacing(
+        ACTOR_FELIX, toFIXED(184), toFIXED(229), FACING_NORTHWEST);
+    fdActorSetPosAndFacing(
+        ACTOR_ISAAC, toFIXED(200), toFIXED(221), FACING_NORTHWEST);
+    fdActorSetPosAndFacing(
+        ACTOR_KRADEN, toFIXED(218), toFIXED(320), FACING_NORTH);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_COLLAPSE);
     fdActorSetAnimation(ACTOR_ISAAC, 39);
     fdScriptStartScreenTransition();
@@ -610,12 +643,14 @@ void scShamanVillageCaveLoseToGladiators(void)
     fdScriptSetDestination((Sint16)MainRoutineStateWork.restartScene,
                            (Sint16)MainRoutineStateWork.restartEntrance);
 #if DEFEAT_SCENE_RESTART_MOVES_SHIP
-    fdWorldMapSetReturnLeavingScene(MainRoutineStateWork.next, MainRoutineStateWork.entrance);
+    fdWorldMapSetReturnLeavingScene(MainRoutineStateWork.next,
+                                    MainRoutineStateWork.entrance);
 #endif
     FieldStateWork->transition = 0;
 }
 
-// Back in the cave after winning the rematch, the gladiators marvel: "These guys were phenomenal!"
+// Back in the cave after winning the rematch, the gladiators marvel: "These
+// guys were phenomenal!"
 void scShamanVillageCaveBeatGladiators(void)
 {
     ACTOR *felix;
@@ -626,9 +661,12 @@ void scShamanVillageCaveBeatGladiators(void)
     scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(199, CAMERA_KEEP, 273, 0);
     scFieldScriptSetMessageId((Sint32)MsgTheseGuysWere);
-    fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(184), toFIXED(229), FACING_NORTHEAST);
-    fdActorSetPosAndFacing(ACTOR_ISAAC, toFIXED(200), toFIXED(221), FACING_NORTHEAST);
-    fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(208), toFIXED(237), FACING_NORTHEAST);
+    fdActorSetPosAndFacing(
+        ACTOR_FELIX, toFIXED(184), toFIXED(229), FACING_NORTHEAST);
+    fdActorSetPosAndFacing(
+        ACTOR_ISAAC, toFIXED(200), toFIXED(221), FACING_NORTHEAST);
+    fdActorSetPosAndFacing(
+        ACTOR_KRADEN, toFIXED(208), toFIXED(237), FACING_NORTHEAST);
     fdActorSetAnimation(ACTOR_AZART, 8);
     fdActorSetAnimation(ACTOR_SATRAGE, 8);
     fdActorSetAnimation(ACTOR_NAVAMPA, 8);
@@ -652,7 +690,8 @@ void scShamanVillageCaveBeatGladiators(void)
     // "No way, Isaac! We've seen the error of our ways!"
     scFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
     fdActorShowEmote(ACTOR_SATRAGE, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
-    // "We promise we won't badmouth you or call you a fraud ever again. Will..."
+    // "We promise we won't badmouth you or call you a fraud ever again.
+    // Will..."
     fdScriptOpenMessage(ACTOR_SATRAGE, 0);
     while (scFieldScriptAskYesNoWithActorAnimation(0, 0) != 0)
     {
@@ -719,23 +758,27 @@ void scShamanVillageCaveBeatGladiators(void)
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_WALK);
     felix = fdActorGet(ACTOR_FELIX);
     if (felix != NULL)
-        fdActorSetDestination(ACTOR_ISAAC, felix->x.part[0].integer, felix->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_ISAAC, felix->x.part[0].integer, felix->z.part[0].integer);
     scFieldActorWaitForMoveById(ACTOR_ISAAC);
     fdActorSetPos(ACTOR_ISAAC, 0, 0);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     felix = fdActorGet(ACTOR_FELIX);
     if (felix != NULL)
-        fdActorSetDestination(ACTOR_KRADEN, felix->x.part[0].integer, felix->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_KRADEN, felix->x.part[0].integer, felix->z.part[0].integer);
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
     fdScriptEnd();
 }
 
-// Walking north into one of the dark passages in the rock, Felix steps in and the screen wipes to
-// the room it leads to. The first room has three, at the top of its west wall, metatile (2, 6), to
-// the back room's west end; in the middle, metatile (12, 8), to the back room's middle; and in the
-// east, metatile (22, 14), to the pillar room's floor. The fourth, behind the pillar room's ledge
-// at metatile (33, 18), leads back to the back room's east end. Everyone on stage stops as he goes.
+// Walking north into one of the dark passages in the rock, Felix steps in and
+// the screen wipes to the room it leads to. The first room has three, at the
+// top of its west wall, metatile (2, 6), to the back room's west end; in the
+// middle, metatile (12, 8), to the back room's middle; and in the east,
+// metatile (22, 14), to the pillar room's floor. The fourth, behind the pillar
+// room's ledge at metatile (33, 18), leads back to the back room's east end.
+// Everyone on stage stops as he goes.
 void scShamanVillageCaveEnterPassage(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -761,9 +804,9 @@ void scShamanVillageCaveEnterPassage(void)
     fdScriptEnd();
 }
 
-// Sets the cave up as its flags left it: the scattered weeds gone, the pillar in its gap, the
-// puddle frozen, Eddy where its battle was fought, and the gladiators back from their rematch, won
-// or lost, or waiting for one.
+// Sets the cave up as its flags left it: the scattered weeds gone, the pillar
+// in its gap, the puddle frozen, Eddy where its battle was fought, and the
+// gladiators back from their rematch, won or lost, or waiting for one.
 Sint32 scInit(void)
 {
     ACTOR *actor;
@@ -793,7 +836,8 @@ Sint32 scInit(void)
     {
         actor = fdActorGet(ACTOR_PUDDLE);
         fdActorSetAnimation(ACTOR_PUDDLE, 5);
-        scFieldActorSetSpriteColor(fdActorGet(ACTOR_PUDDLE), SPRITE_COLOR_NORMAL);
+        scFieldActorSetSpriteColor(fdActorGet(ACTOR_PUDDLE),
+                                   SPRITE_COLOR_NORMAL);
         actor->motionFlags   = 0;
         actor->priorityFlags = 0;
         actor->y.fixed       = 0;
@@ -807,17 +851,20 @@ Sint32 scInit(void)
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_NAVAMPA), SPRITE_COLOR_RBG);
     if ((!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
          && (MainRoutineStateWork.entrance == ENTRANCE_AFTER_BEATING_GLADIATORS
-             || MainRoutineStateWork.entrance == ENTRANCE_AFTER_LOSING_TO_GLADIATORS))
+             || MainRoutineStateWork.entrance
+                    == ENTRANCE_AFTER_LOSING_TO_GLADIATORS))
         || fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_CAVE_LOST_TO_GLADIATORS))
     {
         scShamanVillageCavePlaceGladiators();
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
-            && MainRoutineStateWork.entrance == ENTRANCE_AFTER_BEATING_GLADIATORS)
+            && MainRoutineStateWork.entrance
+                   == ENTRANCE_AFTER_BEATING_GLADIATORS)
         {
             scShamanVillageCaveBeatGladiators();
         }
         else if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
-                 && MainRoutineStateWork.entrance == ENTRANCE_AFTER_LOSING_TO_GLADIATORS)
+                 && MainRoutineStateWork.entrance
+                        == ENTRANCE_AFTER_LOSING_TO_GLADIATORS)
         {
             fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_CAVE_LOST_TO_GLADIATORS);
             scShamanVillageCaveLoseToGladiators();
@@ -834,18 +881,21 @@ Sint32 scPrepareMap(void)
     Sint32 firstScattered;
     Sint32 secondScattered;
 
-    firstScattered = fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_CAVE_FIRST_WEEDS_SCATTERED);
+    firstScattered =
+        fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_CAVE_FIRST_WEEDS_SCATTERED);
     if (firstScattered != 0)
         fdMapGridCopyMetatileAttributes(0, 2, 1, 1, 2, 8);
-    secondScattered = fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_CAVE_SECOND_WEEDS_SCATTERED);
+    secondScattered =
+        fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_CAVE_SECOND_WEEDS_SCATTERED);
     if (secondScattered != 0)
         fdMapGridCopyMetatileAttributes(0, 32, 1, 1, 14, 38);
     return 0;
 }
 
-// Walking east or west against the gap in the back room's ledges above the second or third boulder
-// (metatiles (12, 50) and (14, 50), (17, 49) and (19, 49)), the leader jumps across it, while that
-// boulder still stands in the gap below.
+// Walking east or west against the gap in the back room's ledges above the
+// second or third boulder (metatiles (12, 50) and (14, 50), (17, 49) and (19,
+// 49)), the leader jumps across it, while that boulder still stands in the gap
+// below.
 void scShamanVillageCaveJumpForward(void)
 {
     fdTryJumpForward();
@@ -859,22 +909,38 @@ Uint32 SceneExits[] = {
                       WorldMap,
                       WORLD_MAP_FROM_SHAMAN_VILLAGE_CAVE_WEST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        EXIT_WEST_PASSAGE, ShamanVillageCave, ENTRANCE_BACK_ROOM_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        EXIT_MIDDLE_PASSAGE, ShamanVillageCave, ENTRANCE_BACK_ROOM_MIDDLE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        EXIT_EAST_PASSAGE, ShamanVillageCave, ENTRANCE_PILLAR_ROOM_FLOOR, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        EXIT_BACK_ROOM_WEST, ShamanVillageCave, ENTRANCE_BELOW_WEST_PASSAGE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        EXIT_BACK_ROOM_MIDDLE, ShamanVillageCave, ENTRANCE_BELOW_MIDDLE_PASSAGE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        EXIT_BACK_ROOM_EAST, ShamanVillageCave, ENTRANCE_PILLAR_ROOM_LEDGE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        EXIT_PILLAR_ROOM_PASSAGE, ShamanVillageCave, ENTRANCE_BACK_ROOM_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        EXIT_PILLAR_ROOM_FLOOR, ShamanVillageCave, ENTRANCE_BELOW_EAST_PASSAGE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_WEST_PASSAGE,
+                      ShamanVillageCave,
+                      ENTRANCE_BACK_ROOM_WEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_MIDDLE_PASSAGE,
+                      ShamanVillageCave,
+                      ENTRANCE_BACK_ROOM_MIDDLE,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_EAST_PASSAGE,
+                      ShamanVillageCave,
+                      ENTRANCE_PILLAR_ROOM_FLOOR,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_BACK_ROOM_WEST,
+                      ShamanVillageCave,
+                      ENTRANCE_BELOW_WEST_PASSAGE,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_BACK_ROOM_MIDDLE,
+                      ShamanVillageCave,
+                      ENTRANCE_BELOW_MIDDLE_PASSAGE,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_BACK_ROOM_EAST,
+                      ShamanVillageCave,
+                      ENTRANCE_PILLAR_ROOM_LEDGE,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_PILLAR_ROOM_PASSAGE,
+                      ShamanVillageCave,
+                      ENTRANCE_BACK_ROOM_EAST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_PILLAR_ROOM_FLOOR,
+                      ShamanVillageCave,
+                      ENTRANCE_BELOW_EAST_PASSAGE,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(SHAMAN_VILLAGE_CAVE_TO_WORLD_MAP_EAST,
                       WorldMap,
                       WORLD_MAP_FROM_SHAMAN_VILLAGE_CAVE_EAST,

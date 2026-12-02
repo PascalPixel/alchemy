@@ -1,9 +1,11 @@
-// Gaia, and the effect sprites with tiles of their own. Part of battle_effect.c.
+// Gaia, and the effect sprites with tiles of their own. Part of
+// battle_effect.c.
 
 // Ticks of Gaia.
 #define GAIA_TICKS             192
-// The shaft of light widens into the wall a row every three ticks from GAIA_WALL_WIDEN_TICK, stands
-// once it has risen, and sinks away a row every three ticks.
+// The shaft of light widens into the wall a row every three ticks from
+// GAIA_WALL_WIDEN_TICK, stands once it has risen, and sinks away a row every
+// three ticks.
 #define GAIA_WALL_WIDEN_TICK   64
 #define GAIA_WALL_STAND_TICK   88
 #define GAIA_WALL_SINK_TICK    160
@@ -16,15 +18,16 @@
 #define GAIA_FIRST_ROCK        10
 // The columns GaiaLateRockColumns gives the rocks after the early ones.
 #define GAIA_LATE_ROCK_COLUMNS 6
-// A rock waits this many ticks longer than the rock after it before it first flies.
+// A rock waits this many ticks longer than the rock after it before it first
+// flies.
 #define GAIA_ROCK_STAGGER      4
 // Dust in PARTICLES.
 #define GAIA_DUST              256
 // The dust drawn: the rest is set out and never shown.
 #define GAIA_DUST_SHOWN        64
 
-// The pictures Gaia rebuilds from the earth wall sprite sheet: the rising wall's rows, the standing
-// wall's top and foot, then the flames.
+// The pictures Gaia rebuilds from the earth wall sprite sheet: the rising
+// wall's rows, the standing wall's top and foot, then the flames.
 #define GAIA_ROW_HEIGHT        32
 // The rising wall's rows, narrowest first, and the flames at its foot.
 #define GAIA_ROW_PICTURES      9
@@ -38,13 +41,13 @@
 // Where each picture starts in EarthWallSheet, in bytes.
 typedef enum EARTH_WALL_SHEET_PICTURE
 {
-    GAIA_WALL_TOP  = GAIA_ROW_HEIGHT * (5 + 6 + 9 + 12 + 15 + 18 + 21 + 32 + 40),
+    GAIA_WALL_TOP = GAIA_ROW_HEIGHT * (5 + 6 + 9 + 12 + 15 + 18 + 21 + 32 + 40),
     GAIA_WALL_FOOT = GAIA_WALL_TOP + PICTURE_BYTES(GAIA_WALL_TOP)
 } EARTH_WALL_SHEET_PICTURE;
 
-// Flames flicker at the targets' feet under a narrow shaft of orange light, which widens into a
-// glowing wall and stands while rocks tumble up through it and the targets are battered, then
-// narrows away again.
+// Flames flicker at the targets' feet under a narrow shaft of orange light,
+// which widens into a glowing wall and stands while rocks tumble up through it
+// and the targets are battered, then narrows away again.
 //
 // Abilities: Gaia, Mother Gaia, Grand Gaia, Rockfall, Rockslide, Avalanche.
 void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
@@ -93,9 +96,11 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
     }
     REG_BG2X = GaiaBg2Shifts[args->side][args->variant] << 8;
 
-    btResourceLoadAndDecompress(RESOURCE_EARTH_WALL_SHEET, RamMapMetatileBuffer, 1, 0);
-    syWordsCopyEntry(
-        palette, syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_A), SHEET_PALETTE_BYTES);
+    btResourceLoadAndDecompress(
+        RESOURCE_EARTH_WALL_SHEET, RamMapMetatileBuffer, 1, 0);
+    syWordsCopyEntry(palette,
+                     syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_A),
+                     SHEET_PALETTE_BYTES);
     color = (Uint16 *)&BG_PLTT_COLOR(0, 1);
     for (i = 0; i != SHEET_PALETTE_COLORS - 1; i++)
     {
@@ -161,15 +166,18 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw[0] = RamHeapSlots->ramCode;
-    EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        BLITTER_MAX);
     draw[1]      = RamHeapSlots->ramCodePaired;
-    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+                 | BLDCNT_TGT2_ALL;
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
-    // Rocks wait their turn (variant counts the ticks) and tumble up through the wall, y counting
-    // down from 128 by z a tick.
+    // Rocks wait their turn (variant counts the ticks) and tumble up through
+    // the wall, y counting down from 128 by z a tick.
     for (i = 0; i != GAIA_ROCKS; i++)
     {
         PARTICLE *rock = &state->particles[GAIA_FIRST_ROCK + i];
@@ -178,10 +186,11 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
         SET_VELOCITY(rock, i, 1, toFIXED(1) / 2);
         rock->variant = GAIA_ROCKS * GAIA_ROCK_STAGGER - i * GAIA_ROCK_STAGGER;
     }
-    // DEAD: the sixth column lands on the particle after the last rock, which nothing reads; the
-    // ROM keeps the store.
+    // DEAD: the sixth column lands on the particle after the last rock, which
+    // nothing reads; the ROM keeps the store.
     for (i = 0; i != GAIA_LATE_ROCK_COLUMNS; i++)
-        state->particles[GAIA_FIRST_ROCK + GAIA_EARLY_ROCKS + i].x = GaiaLateRockColumns[i];
+        state->particles[GAIA_FIRST_ROCK + GAIA_EARLY_ROCKS + i].x =
+            GaiaLateRockColumns[i];
 
     // Dust rises from the foot of the wall.
     for (i = 0; i != GAIA_DUST; i++)
@@ -193,7 +202,8 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
         dust->velocityY = ((syRandom() & 63) + 32) << 13;
         dust->variant   = syRandom() & 31;
     }
-    REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
+    REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(7);
     // The screen shakes throughout.
     state->shakeFrame = 250;
     for (frame = 0; frame != GAIA_TICKS; frame++)
@@ -345,8 +355,8 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
 
                 if (rock->variant == 0)
                 {
-                    // DEAD: scale copied from GaiaUnitScale before both its fields are set; the ROM
-                    // keeps the copy.
+                    // DEAD: scale copied from GaiaUnitScale before both its
+                    // fields are set; the ROM keeps the copy.
                     scale = GaiaUnitScale;
                     if (frame > 71)
                     {
@@ -363,13 +373,14 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
                     pos[1]  = toFIXED(512) - toFIXED(rock->y);
                     pos[2]  = toFIXED(512);
                     slot    = (frame / 2 + k) % GAIA_ROCKS;
-                    // DEAD: slot != -1 always holds, slot being a remainder of a positive count;
-                    // the ROM keeps the test.
+                    // DEAD: slot != -1 always holds, slot being a remainder of
+                    // a positive count; the ROM keeps the test.
                     if (slot != -1)
-                        fdRenderApplyProjectedPlacementStub(state->sprites[slot], pos, &scale, 0);
+                        fdRenderApplyProjectedPlacementStub(
+                            state->sprites[slot], pos, &scale, 0);
                     rock->y         -= rock->z;
-                    // DEAD: velocityX steps from 1 to 12 by velocityY and nothing reads it; the ROM
-                    // keeps the count.
+                    // DEAD: velocityX steps from 1 to 12 by velocityY and
+                    // nothing reads it; the ROM keeps the count.
                     rock->velocityX += rock->velocityY;
                     if (rock->velocityX > 12)
                         rock->velocityX -= 12;
@@ -386,7 +397,8 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
                                 rock->z = (syRandom() & 7) + 8;
                                 if (args->variant == EFFECT_VARIANT_BASIC)
                                     rock->x = syRandom() % 96 + 42;
-                                else if (args->variant == EFFECT_VARIANT_STRONGER)
+                                else if (args->variant
+                                         == EFFECT_VARIANT_STRONGER)
                                     rock->x = syRandom() % 112 + 34;
                                 else
                                     rock->x = syRandom() % 160 + 10;
@@ -411,10 +423,14 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
                 if (frame > 85)
                 {
                     if (frame % 12 == 0)
-                        btEffectTintBattler(
-                            args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 6);
+                        btEffectTintBattler(args->targets[i],
+                                            SPRITE_COLOR_WHITE,
+                                            POSE_DAMAGE,
+                                            i,
+                                            6);
                     if ((frame & 3) == 0)
-                        btMotionApplyKnockbackStub(args->targets[i], KNOCKBACK_SKID);
+                        btMotionApplyKnockbackStub(args->targets[i],
+                                                   KNOCKBACK_SKID);
                 }
             }
         }
@@ -432,8 +448,8 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-// Takes the first free animation entry of the 64 and clears it for use. With none free it clears
-// the entry at address 0.
+// Takes the first free animation entry of the 64 and clears it for use. With
+// none free it clears the entry at address 0.
 SPR_ANIMATION *btAnimationObjectAllocateEmpty(void)
 {
     SPR_ANIMATION *entry = RamHeapSlots->spriteAnimations;
@@ -463,12 +479,12 @@ SPR_ANIMATION *btAnimationObjectAllocateEmpty(void)
     return found;
 }
 
-// A SPR as btEffectSpriteCreateWithTiles searches and fills it: its OAM attributes and its shadow's
-// written as words.
+// A SPR as btEffectSpriteCreateWithTiles searches and fills it: its OAM
+// attributes and its shadow's written as words.
 typedef struct SPR_WORDS
 {
-    // The link to the next part at its depth, as ANIMATION_SPR_PART's.
-    Sint32 link;
+    Sint32 link; // The link to the next part at its depth, as
+                 // ANIMATION_SPR_PART's.
     Sint32 attributes;
 
     union
@@ -500,15 +516,18 @@ typedef struct SPR_WORDS
     Sint32         shadowLink;
     Sint32         shadowAttributes;
     Sint32         shadowTile;
-    // Its first layer.
-    SPR_ANIMATION *entry;
+    SPR_ANIMATION *entry; // Its first layer.
     SPR_ANIMATION *otherEntries[3];
 } SPR_WORDS;
 
-// Makes an effect sprite with tiles of its own in object VRAM: a free VRAM cache entry and the
-// first free effect sprite of the 64, as btEffectSpriteAcquire takes, set up for
-// fdSpriteStartAnimationStub. The Lost Age's own.
-void *btEffectSpriteCreateWithTiles(Sint32 width, Sint32 height, Sint32 attributes, Sint32 flags)
+// Makes an effect sprite with tiles of its own in object VRAM: a free VRAM
+// cache entry and the first free effect sprite of the 64, as
+// btEffectSpriteAcquire takes, set up for fdSpriteStartAnimationStub. The Lost
+// Age's own.
+void *btEffectSpriteCreateWithTiles(Sint32 width,
+                                    Sint32 height,
+                                    Sint32 attributes,
+                                    Sint32 flags)
 {
     SPR_WORDS          *found     = NULL;
     Sint32              vramEntry = syVRAMCacheFindFreeEntry();
@@ -546,12 +565,13 @@ void *btEffectSpriteCreateWithTiles(Sint32 width, Sint32 height, Sint32 attribut
 
         *p        = 0;
     }
-    // The shadow, as the field engine's sprites take it from the shared shadow tiles: the table
-    // read as halfwords, the shadow entry's second its offset.
+    // The shadow, as the field engine's sprites take it from the shared shadow
+    // tiles: the table read as halfwords, the shadow entry's second its offset.
     found->shadowAttributes = OBJ_SIZE_16X8 | OBJ_256_COLORS;
     entries                 = VramCacheEntries;
     found->shadowTile =
-        (((Uint16 *)entries)[VRAM_CACHE_ENTRY_ACTOR_SHADOW * 2 + 1] >> 5) | OBJ_PRIORITY(2);
+        (((Uint16 *)entries)[VRAM_CACHE_ENTRY_ACTOR_SHADOW * 2 + 1] >> 5)
+        | OBJ_PRIORITY(2);
     sprite->entry   = btAnimationObjectAllocateEmpty();
     sprite->width   = width;
     sprite->scale   = toFIXED(1);

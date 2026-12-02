@@ -1,6 +1,6 @@
-// A whirlwind blown out of a wall catches Felix: he spins inside it, lifted a little, as it carries
-// him along, and when it dies away he drops to the ground beside where it stopped with a thud, and
-// the camera follows him again.
+// A whirlwind blown out of a wall catches Felix: he spins inside it, lifted a
+// little, as it carries him along, and when it dies away he drops to the ground
+// beside where it stopped with a thud, and the camera follows him again.
 void fdWhirlwindCarryLeader(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -33,13 +33,15 @@ void fdWhirlwindCarryLeader(void)
         *p            ^= ACTOR_PRIORITY_UNDERFOOT << (TickCount & 1);
         sySynch(1);
     }
-    state->glow          = 1;
-    state->glowHeld      = 1;
-    angle                = linked->facing;
-    actor->x.fixed       = FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(linked->x.fixed) & ~1)
-                                                + FACING_EIGHTH_INDEX(angle) - 1);
-    actor->z.fixed       = FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(linked->z.fixed) & ~1)
-                                                - (FACING_EIGHTH_INDEX(angle) & 2) + 1);
+    state->glow     = 1;
+    state->glowHeld = 1;
+    angle           = linked->facing;
+    actor->x.fixed =
+        FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(linked->x.fixed) & ~1)
+                                   + FACING_EIGHTH_INDEX(angle) - 1);
+    actor->z.fixed =
+        FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(linked->z.fixed) & ~1)
+                                   - (FACING_EIGHTH_INDEX(angle) & 2) + 1);
     actor->velocityY     = toFIXED(6);
     actor->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
     actor->motionFlags   = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -49,10 +51,11 @@ void fdWhirlwindCarryLeader(void)
     shadow->speedLimit   = toFIXED(8);
     shadow->acceleration = toFIXED(1);
     shadow->motionFlags  = 0;
-    scFieldActorSetMoveTargetFX(shadow,
-                                actor->x.fixed,
-                                fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed),
-                                actor->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        shadow,
+        actor->x.fixed,
+        fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed),
+        actor->z.fixed);
     frame = 0;
     if (actor->y.fixed > actor->groundHeight + toFIXED(16))
     {
@@ -77,7 +80,8 @@ void fdWhirlwindCarryLeader(void)
         } while (actor->velocityY != 0);
     }
     scFieldActorWaitForMove(shadow);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_AUTOMATIC;
     scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     state->glowHeld = 1;
     state->stepCue  = 0;

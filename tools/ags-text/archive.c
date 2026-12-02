@@ -1,8 +1,9 @@
 // archive.c
 //
-// Build context Huffman models, message banks, and their pointer tables. Each preceding symbol
-// selects a model; symbol zero starts and terminates messages. Stable insertion order resolves
-// equal frequencies. Models and message banks use separate directories, grouped in runs of 256.
+// Build context Huffman models, message banks, and their pointer tables. Each
+// preceding symbol selects a model; symbol zero starts and terminates messages.
+// Stable insertion order resolves equal frequencies. Models and message banks
+// use separate directories, grouped in runs of 256.
 #include "text.h"
 
 typedef struct
@@ -32,12 +33,14 @@ static Transition *transition(Context *context, unsigned symbol)
     for (size_t i = 0; i < context->count; i++)
         if (context->transitions[i].symbol == symbol)
             return context->transitions + i;
-    context->transitions = resize(context->transitions, context->count + 1, sizeof(Transition));
+    context->transitions =
+        resize(context->transitions, context->count + 1, sizeof(Transition));
     context->transitions[context->count] = (Transition){symbol, 0, {0}};
     return context->transitions + context->count++;
 }
 
-// Write tree shape in preorder and record each leaf's path for message encoding.
+// Write tree shape in preorder and record each leaf's path for message
+// encoding.
 static void walk(Context *context, Node *nodes, int index, Buffer *path)
 {
     Node *node = nodes + index;
@@ -64,8 +67,8 @@ static bool before(const Node *a, const Node *b)
     return a->count < b->count || (a->count == b->count && a->order < b->order);
 }
 
-// Each preceding symbol has its own Huffman tree. Equal frequencies keep insertion order: changing
-// that tie break changes the whole archive.
+// Each preceding symbol has its own Huffman tree. Equal frequencies keep
+// insertion order: changing that tie break changes the whole archive.
 static void derive(Context *context)
 {
     if (!context->count)
@@ -104,9 +107,10 @@ static void derive(Context *context)
     free(queue);
 }
 
-// Every non-null message starts in context zero and contributes its terminating zero transition;
-// null messages contribute neither symbols nor transitions.
-static void countTransitions(Context *contexts, Message **messages, size_t count)
+// Every non-null message starts in context zero and contributes its terminating
+// zero transition; null messages contribute neither symbols nor transitions.
+static void
+countTransitions(Context *contexts, Message **messages, size_t count)
 {
     for (size_t i = 0; i < count; i++)
         if (!messages[i]->null)
@@ -115,7 +119,8 @@ static void countTransitions(Context *contexts, Message **messages, size_t count
             unsigned previous = 0;
             for (size_t at = 0; at <= symbols->len; at += 2)
             {
-                unsigned symbol = at == symbols->len ? 0 : read16(symbols->data + at);
+                unsigned symbol =
+                    at == symbols->len ? 0 : read16(symbols->data + at);
                 transition(contexts + previous, symbol)->count++;
                 previous = symbol;
             }
@@ -147,8 +152,8 @@ static Buffer encodeLeaves(const Context *context)
     return leaves;
 }
 
-// A null message has no bytes. Other messages follow the paths derived from the complete catalogue,
-// including the terminal zero symbol.
+// A null message has no bytes. Other messages follow the paths derived from the
+// complete catalogue, including the terminal zero symbol.
 static Bits encodeMessage(Context *contexts, const Message *message)
 {
     Bits     bits     = {0};
@@ -158,8 +163,9 @@ static Bits encodeMessage(Context *contexts, const Message *message)
         const Buffer *symbols = &message->symbols;
         for (size_t at = 0; at <= symbols->len; at += 2)
         {
-            unsigned    symbol = at == symbols->len ? 0 : read16(symbols->data + at);
-            Transition *t      = transition(contexts + previous, symbol);
+            unsigned symbol =
+                at == symbols->len ? 0 : read16(symbols->data + at);
+            Transition *t = transition(contexts + previous, symbol);
             for (size_t b = 0; b < t->path.len; b++)
                 putBits(&bits, t->path.data[b], 1);
             previous = symbol;
@@ -183,15 +189,16 @@ static void freeContexts(Context *contexts, size_t alphabet)
 }
 
 // Build symbol contexts first, then the message banks and their pointers.
-// Model offsets are relative to their 256-symbol group. Message lengths use repeated 255 bytes plus
-// a remainder, separate from their packed payloads.
+// Model offsets are relative to their 256-symbol group. Message lengths use
+// repeated 255 bytes plus a remainder, separate from their packed payloads.
 Assembly messageArchive(Catalog *catalog, const char *label)
 {
     size_t    alphabet = catalog->alphabet;
     Context  *contexts = allocate(alphabet, sizeof(Context));
     Message **messages = allocate(catalog->count, sizeof(Message *));
     for (size_t i = 0; i < catalog->count; i++)
-        messages[number(catalog->messages[i].id, 10, catalog->count - 1)] = catalog->messages + i;
+        messages[number(catalog->messages[i].id, 10, catalog->count - 1)] =
+            catalog->messages + i;
     countTransitions(contexts, messages, catalog->count);
     Assembly assembly  = {0};
     assembly.alignment = 4;
@@ -219,7 +226,8 @@ Assembly messageArchive(Catalog *catalog, const char *label)
             fail("context model exceeds its offset table");
         half(&offsets, (unsigned)offset);
         append(&assembly.bytes, leaves.data, leaves.len);
-        append(&assembly.bytes, context->tree.bytes.data, context->tree.bytes.len);
+        append(
+            &assembly.bytes, context->tree.bytes.data, context->tree.bytes.len);
         free(leaves.data);
     }
     alignBuffer(&assembly.bytes, 2);

@@ -1,9 +1,10 @@
-// The message decoder: a stored message expanded into the ring of decoded text, its arguments,
-// names and numbers written out, and outside Japanese the articles, plurals and possessives each
-// language puts around them. Part of window.c.
+// The message decoder: a stored message expanded into the ring of decoded text,
+// its arguments, names and numbers written out, and outside Japanese the
+// articles, plurals and possessives each language puts around them. Part of
+// window.c.
 
-// The number of article kinds in each edition's table (articles.c), and the mask a name's kind is
-// read through.
+// The number of article kinds in each edition's table (articles.c), and the
+// mask a name's kind is read through.
 #define ARTICLE_KINDS     BY_LANGUAGE(8, 8, 8, 5, 8, 11)
 #define ARTICLE_KIND_MASK SPANISH_OR(15, 7)
 
@@ -23,106 +24,116 @@ typedef struct DE_ARTICLES
 extern const struct DE_ARTICLES TextDeArticles;
 #endif
 
-// The control codes of a message as stored (the PO catalogs' names), which mnMessageDecode expands
-// into decoded text.
+// The control codes of a message as stored (the PO catalogs' names), which
+// mnMessageDecode expands into decoded text.
 enum
 {
-    // Kept as TEXT_END: the window stays open.
-    MESSAGE_END                    = 0,
-    // Kept as TEXT_PAGE.
-    MESSAGE_PAGE_BREAK             = 1,
-    // Kept as TEXT_WAIT_KEY: a button closes the window.
-    MESSAGE_END_WAIT               = 2,
-    // Kept as TEXT_NEWLINE.
-    MESSAGE_LINE_BREAK             = 3,
-    // Kept with its operand as TEXT_COLOR.
-    MESSAGE_TEXT_COLOR             = 8,
-    // Kept with its operand as TEXT_OUTLINE.
-    MESSAGE_TEXT_EFFECT            = 9,
-    // Kept with its operand as TEXT_LINE_SPACING.
-    MESSAGE_LINE_SPACING           = 10,
-    // Kept with its operand as TEXT_UNUSED_11.
-    MESSAGE_UNUSED_11              = 11,
-    // Kept with its operand as TEXT_UNUSED_12.
-    MESSAGE_UNUSED_12              = 12,
-    // German: a counted noun; Italian: a gender ending; Spanish and French: the plural suffix
-    MESSAGE_LOCALIZED_WORD         = 13,
-    // Kept with its two operands as TEXT_UNUSED_14.
-    MESSAGE_UNUSED_14              = 14,
-    // Kept with its operand as TEXT_WINDOW_ANIMATION: the window animation to run.
-    MESSAGE_WINDOW_EFFECT          = 15,
-    // The name of the unit MainRoutineStateWork.leaderActorId names.
-    MESSAGE_PROTAGONIST_NAME       = 16,
-    // The name of the unit its operand names.
-    MESSAGE_ACTOR_NAME             = 17,
-    // The argument codes write out the next message argument of their kind (MESSAGE_ARGUMENT_).
+    MESSAGE_END                    = 0,  // Kept as TEXT_END: the window stays
+                                         // open.
+    MESSAGE_PAGE_BREAK             = 1,  // Kept as TEXT_PAGE.
+    MESSAGE_END_WAIT               = 2,  // Kept as TEXT_WAIT_KEY: a button
+                                         // closes the window.
+    MESSAGE_LINE_BREAK             = 3,  // Kept as TEXT_NEWLINE.
+    MESSAGE_TEXT_COLOR             = 8,  // Kept with its operand as TEXT_COLOR.
+    MESSAGE_TEXT_EFFECT            = 9,  // Kept with its operand as
+                                         // TEXT_OUTLINE.
+    MESSAGE_LINE_SPACING           = 10, // Kept with its operand as
+                                         // TEXT_LINE_SPACING.
+    MESSAGE_UNUSED_11              = 11, // Kept with its operand as
+                                         // TEXT_UNUSED_11.
+    MESSAGE_UNUSED_12              = 12, // Kept with its operand as
+                                         // TEXT_UNUSED_12.
+    MESSAGE_LOCALIZED_WORD         = 13, // German: a counted noun; Italian: a
+                                         // gender ending; Spanish and French:
+                                         // the plural suffix
+    MESSAGE_UNUSED_14              = 14, // Kept with its two operands as
+                                         // TEXT_UNUSED_14.
+    MESSAGE_WINDOW_EFFECT          = 15, // Kept with its operand as
+                                         // TEXT_WINDOW_ANIMATION: the window
+                                         // animation to run.
+    MESSAGE_PROTAGONIST_NAME       = 16, // The name of the unit
+                                         // MainRoutineStateWork.leaderActorId
+                                         // names.
+    MESSAGE_ACTOR_NAME             = 17, // The name of the unit its operand
+                                         // names.
+    // The argument codes write out the next message argument of their kind
+    // (MESSAGE_ARGUMENT_).
     MESSAGE_ARGUMENT_ACTOR_NAME    = 18,
     MESSAGE_ARGUMENT_CLASS_NAME    = 19,
     MESSAGE_ARGUMENT_ITEM_NAME     = 20,
     MESSAGE_ARGUMENT_ABILITY_NAME  = 21,
-    // The number argument, with a minus sign when negative; outside Japanese any number but -1, 0
-    // and 1 makes what follows plural.
-    MESSAGE_ARGUMENT_SIGNED_NUMBER = 22,
+    MESSAGE_ARGUMENT_SIGNED_NUMBER = 22,  // The number argument, with a minus
+                                          // sign when negative; outside
+                                          // Japanese any number but -1, 0 and 1
+                                          // makes what follows plural.
     MESSAGE_ARGUMENT_LOCATION_NAME = 23,
-    // English: the plural suffix; German, Spanish, French and Italian: the item's possessive
-    MESSAGE_PLURAL_SUFFIX          = 25,
-    // A button drawn as two characters, codes BUTTON_ICON_FIRST_CODE + 2 * n and the next for
-    // operand value n.
-    MESSAGE_BUTTON_ICON            = 26,
-    // English: an apostrophe, and an s unless the name ended in s; German: an apostrophe after s or
-    // z, else an s; nothing in Spanish, French and Italian.
-    MESSAGE_POSSESSIVE_SUFFIX      = 27,
-    // The first letters of a unit's name, a stammer: its operands are the unit and how many letters
-    // (a kana keeps its mark).
-    MESSAGE_ACTOR_NAME_START       = 28,
-    // The article class of the name it starts, in item and class names, which
-    // mnMessageAppendArticleName reads and drops.
-    MESSAGE_ARTICLE_CLASS          = 29,
-    // Kept as TEXT_END_ALT, which the message ends as it ends TEXT_END.
-    MESSAGE_END_NOW                = 30,
-    // The em dash, stored as the character ° rather than The Broken Seal's code 24:
-    // TEXT_ARGUMENT_SPACE and a hyphen, and outside English a space after. The Japanese decoder
-    // keeps it as it is.
-    MESSAGE_EM_DASH                = 176,
+    MESSAGE_PLURAL_SUFFIX          = 25,  // English: the plural suffix; German,
+                                          // Spanish, French and Italian: the
+                                          // item's possessive
+    MESSAGE_BUTTON_ICON            = 26,  // A button drawn as two characters,
+                                          // codes BUTTON_ICON_FIRST_CODE + 2 *
+                                          // n and the next for operand value n.
+    MESSAGE_POSSESSIVE_SUFFIX      = 27,  // English: an apostrophe, and an s
+                                          // unless the name ended in s; German:
+                                          // an apostrophe after s or z, else an
+                                          // s; nothing in Spanish, French and
+                                          // Italian.
+    MESSAGE_ACTOR_NAME_START       = 28,  // The first letters of a unit's name,
+                                          // a stammer: its operands are the
+                                          // unit and how many letters (a kana
+                                          // keeps its mark).
+    MESSAGE_ARTICLE_CLASS          = 29,  // The article class of the name it
+                                          // starts, in item and class names,
+                                          // which mnMessageAppendArticleName
+                                          // reads and drops.
+    MESSAGE_END_NOW                = 30,  // Kept as TEXT_END_ALT, which the
+                                          // message ends as it ends TEXT_END.
+    MESSAGE_EM_DASH                = 176, // The em dash, stored as the
+                                          // character ° rather than The Broken
+                                          // Seal's code 24: TEXT_ARGUMENT_SPACE
+                                          // and a hyphen, and outside English a
+                                          // space after. The Japanese decoder
+                                          // keeps it as it is.
 };
 
 // What the decode flags of mnMessageSetDecodeFlags put between characters.
 #define ENTRY_NARROW_GAP       TEXT_PAUSE_SHORT
-// With spacingAfter (English and Japanese): TEXT_MARK_VOICED after a character of codes
-// WIDE_GAP_FIRST to WIDE_GAP_LAST, other than the kana marks and the Japanese full stop, comma and
-// middle dot.
+// With spacingAfter (English and Japanese): TEXT_MARK_VOICED after a character
+// of codes WIDE_GAP_FIRST to WIDE_GAP_LAST, other than the kana marks and the
+// Japanese full stop, comma and middle dot.
 #define ENTRY_WIDE_GAP         TEXT_MARK_VOICED
 // The codes a wide gap follows: the Japanese font's upper half, codes 128 to
 // 255, its kana (from を, code 0x86), to 256, its first kanji (神,
 // charmap_ja.tsv).
 #define WIDE_GAP_FIRST         128
 #define WIDE_GAP_LAST          256
-// Halting speech breaks off with three dots at a space, or after this many codes.
+// Halting speech breaks off with three dots at a space, or after this many
+// codes.
 #define HALTING_SPEECH_LENGTH  10
-// An operand is stored one more than its value, so that none is 0, the end code; adding this takes
-// the one off in the halfword written.
+// An operand is stored one more than its value, so that none is 0, the end
+// code; adding this takes the one off in the halfword written.
 #define OPERAND_UNBIAS         ((Uint32)(Uint16)-1)
-// The Mystery Man's or Woman's name is decoded into ten halfwords, the end code's included.
+// The Mystery Man's or Woman's name is decoded into ten halfwords, the end
+// code's included.
 #define MYSTERY_NAME_CAPACITY  10
 // A possessive word is copied up to its sixteenth letter.
 #define POSSESSIVE_MAX_LETTERS 16
-// MESSAGE_BUTTON_ICON's first character code: a button's two characters are codes
-// BUTTON_ICON_FIRST_CODE + 2 * n and the next.
+// MESSAGE_BUTTON_ICON's first character code: a button's two characters are
+// codes BUTTON_ICON_FIRST_CODE + 2 * n and the next.
 #define BUTTON_ICON_FIRST_CODE 128
 
 // The operand of an item, class or name code: how its name is written.
 typedef enum ARTICLE_FORM
 {
-    // The name alone.
-    ARTICLE_FORM_BARE       = 0,
-    // With its article in front.
-    ARTICLE_FORM_ARTICLE    = 1,
-    // English: the plural ending after it; elsewhere the article, and for an item its plural name
-    ARTICLE_FORM_PLURAL     = 2,
-    // The article while the last number was -1, 0 or 1, else as ARTICLE_FORM_PLURAL
-    ARTICLE_FORM_BY_COUNT   = 3,
-    // No article; an item's plural name, and in French "de" in front
-    ARTICLE_FORM_DE         = 4,
+    ARTICLE_FORM_BARE       = 0, // The name alone.
+    ARTICLE_FORM_ARTICLE    = 1, // With its article in front.
+    ARTICLE_FORM_PLURAL     = 2, // English: the plural ending after it;
+                                 // elsewhere the article, and for an item its
+                                 // plural name
+    ARTICLE_FORM_BY_COUNT   = 3, // The article while the last number was -1, 0
+                                 // or 1, else as ARTICLE_FORM_PLURAL
+    ARTICLE_FORM_DE         = 4, // No article; an item's plural name, and in
+                                 // French "de" in front
     ARTICLE_FORM_MASK       = 7,
     // Spanish: the indefinite article rather than the definite
     ARTICLE_FORM_INDEFINITE = 8
@@ -136,11 +147,12 @@ enum
     ARTICLE_AN = 2 // before a capital vowel
 };
 
-// Copies a name into the decoded text at writePos and returns the position after it: with its
-// article in front (ARTICLE_FORM_ARTICLE, or ARTICLE_FORM_BY_COUNT for one) and an s or es after it
-// (ARTICLE_FORM_PLURAL, or ARTICLE_FORM_BY_COUNT for several). With mode set, a space and a line
-// spacing of TEXT_DEFAULT_LINE_SPACING go before the name, and a line spacing of 8 and a space
-// after it. suffix is left 1 when the name ends in s.
+// Copies a name into the decoded text at writePos and returns the position
+// after it: with its article in front (ARTICLE_FORM_ARTICLE, or
+// ARTICLE_FORM_BY_COUNT for one) and an s or es after it (ARTICLE_FORM_PLURAL,
+// or ARTICLE_FORM_BY_COUNT for several). With mode set, a space and a line
+// spacing of TEXT_DEFAULT_LINE_SPACING go before the name, and a line spacing
+// of 8 and a space after it. suffix is left 1 when the name ends in s.
 Uint32 mnMessageAppendArticleName(Sint32  mode,
                                   Uint16 *name,
                                   Uint32  writePos,
@@ -176,7 +188,8 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
         }
         if (kind == 0)
         {
-            if (head == 'A' || head == 'I' || head == 'U' || head == 'E' || head == 'O')
+            if (head == 'A' || head == 'I' || head == 'U' || head == 'E'
+                || head == 'O')
                 kind = ARTICLE_AN;
             else
                 kind = ARTICLE_A;
@@ -204,7 +217,8 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
         else
             *suffix = 0;
     }
-    if (articleForm == ARTICLE_FORM_PLURAL || (articleForm == ARTICLE_FORM_BY_COUNT && plural != 0))
+    if (articleForm == ARTICLE_FORM_PLURAL
+        || (articleForm == ARTICLE_FORM_BY_COUNT && plural != 0))
     {
         if (*suffix != 0)
         {
@@ -222,11 +236,13 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
 }
 
 #elif (LANGUAGE != LANGUAGE_JAPANESE)
-// Copies a name into the decoded text at writePos and returns the position after it:
-// ARTICLE_FORM_BARE and ARTICLE_FORM_DE take no article, the other forms the article of the name's
-// class, its first letter a capital when suffix is 2 (a sentence's start); in French,
-// ARTICLE_FORM_DE puts "de" (elided before a capital vowel) in front. mode sets the name apart as
-// the English function does. suffix is left 1 when the name ends in s (in German also z or x).
+// Copies a name into the decoded text at writePos and returns the position
+// after it: ARTICLE_FORM_BARE and ARTICLE_FORM_DE take no article, the other
+// forms the article of the name's class, its first letter a capital when suffix
+// is 2 (a sentence's start); in French, ARTICLE_FORM_DE puts "de" (elided
+// before a capital vowel) in front. mode sets the name apart as the English
+// function does. suffix is left 1 when the name ends in s (in German also z or
+// x).
 Uint32 mnMessageAppendArticleName(Sint32  mode,
                                   Uint16 *name,
                                   Uint32  writePos,
@@ -268,7 +284,8 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
 
         head = name[0];
         de   = TextDeArticles;
-        if (head == 'A' || head == 'I' || head == 'U' || head == 'E' || head == 'O')
+        if (head == 'A' || head == 'I' || head == 'U' || head == 'E'
+            || head == 'O')
             word = de.text[0];
         else
             word = de.text[1];
@@ -328,7 +345,8 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
 #    else
         TEXT_APPEND(entries, writePos, (Sint16)c);
 #        if (LANGUAGE == LANGUAGE_GERMAN)
-        if (c == 's' || c == 'S' || c == 'z' || c == 'Z' || c == 'x' || c == 'X')
+        if (c == 's' || c == 'S' || c == 'z' || c == 'Z' || c == 'x'
+            || c == 'X')
 #        else
         if (c == 'S' || c == 's')
 #        endif
@@ -347,25 +365,28 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
 }
 #endif
 
-// The European editions keep a second item name table after the first, read for the plural forms;
-// its distance from MsgItemName is a message id.
+// The European editions keep a second item name table after the first, read for
+// the plural forms; its distance from MsgItemName is a message id.
 #define PLURAL_ITEM_NAMES_OFFSET 461
 
-// What suffix starts as: the European editions use 2 to capitalize the first letter of a sentence.
+// What suffix starts as: the European editions use 2 to capitalize the first
+// letter of a sentence.
 #define SUFFIX_START             BY_LANGUAGE(0, 0, 2, 2, 2, 2)
 
-// The symbol decoder RAM_CODE_LOAD copies to RAM to run, and its size, as this symbol's address.
+// The symbol decoder RAM_CODE_LOAD copies to RAM to run, and its size, as this
+// symbol's address.
 extern const Uint8 TextDecodeSymbolCode[];
 extern Uint8       TextDecodeSymbolCodeSize[];
 
-extern Uint8       MsgClassName[], MsgItemName[], MsgAbilityName[], MsgDebugAreaName[];
+extern Uint8       MsgClassName[], MsgItemName[], MsgAbilityName[],
+    MsgDebugAreaName[];
 
 #if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
 #    if LANGUAGE == LANGUAGE_FRENCH
 extern const Sint8 LocalizedWordItemPronoun[];
 #    else
-// The possessives (articles.c), copied whole: Spanish {singular, plural}, German and Italian one
-// for each item gender (LocalizedWordItemGenders).
+// The possessives (articles.c), copied whole: Spanish {singular, plural},
+// German and Italian one for each item gender (LocalizedWordItemGenders).
 #        define POSSESSIVE_COUNT SPANISH_OR(2, 4)
 
 // The possessive endings, by kind, copied whole (articles.c).
@@ -396,11 +417,13 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
                                   Sint32  plural,
                                   Sint32 *suffix);
 
-// Decodes message into the ring of decoded text (WIN_STATE.textBuf) after the text decoded last,
-// and returns where it starts; message -1 returns the last decoded message's start again. Its
-// argument codes take the message arguments (mnMessageArgumentPush), which clear set empties after.
-// Halting speech (mnMessageSetDecodeFlags) puts a pause before each character and breaks the
-// message off with "..." after its first word, or its first HALTING_SPEECH_LENGTH characters.
+// Decodes message into the ring of decoded text (WIN_STATE.textBuf) after the
+// text decoded last, and returns where it starts; message -1 returns the last
+// decoded message's start again. Its argument codes take the message arguments
+// (mnMessageArgumentPush), which clear set empties after. Halting speech
+// (mnMessageSetDecodeFlags) puts a pause before each character and breaks the
+// message off with "..." after its first word, or its first
+// HALTING_SPEECH_LENGTH characters.
 Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
 {
     WIN_STATE *state = WINDOW_STATE;
@@ -443,14 +466,15 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
     Uint16      name[MESSAGE_NAME_HALFWORDS];
     Uint8       numberBuf[TEXT_NUMBER_BUFFER_SIZE];
     TEXT_READER reader;
-#    if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_ITALIAN
+#    if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH            \
+        || LANGUAGE == LANGUAGE_ITALIAN
     struct POSSESSIVE_TABLE possessives;
 #    endif
     HEAP_SLOTS *heap;
 
 #    if AFTER_ITEM_EARLY_CLEAR
-    // DEAD: German alone clears afterItem here, and the first code always clears it before it is
-    // read; the ROM keeps the store.
+    // DEAD: German alone clears afterItem here, and the first code always
+    // clears it before it is read; the ROM keeps the store.
     afterItem = 0;
 #    endif
     if (msg == -1)
@@ -459,8 +483,9 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
     }
     else
     {
-        RAM_CODE_LOAD_SLOT(
-            HEAP_SLOT_MESSAGE_DECODER, TextDecodeSymbolCode, TextDecodeSymbolCodeSize);
+        RAM_CODE_LOAD_SLOT(HEAP_SLOT_MESSAGE_DECODER,
+                           TextDecodeSymbolCode,
+                           TextDecodeSymbolCodeSize);
         heap   = RamHeapSlots;
         decode = (Sint32 (*)(TEXT_READER *))heap->msgDecoder;
         mnMessageFind(&reader, msg);
@@ -493,29 +518,36 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                     {
                         case MESSAGE_ARGUMENT_CLASS_NAME:
                             decode(&reader);
-                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_CLASS, clear);
+                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_CLASS,
+                                                    clear);
                             break;
-                        case MESSAGE_END:
+                        case MESSAGE_END     :
                         case MESSAGE_END_WAIT:
                         case MESSAGE_END_NOW : running = FALSE; break;
                         case MESSAGE_ARGUMENT_SIGNED_NUMBER:
-                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_NUMBER, clear);
+                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_NUMBER,
+                                                    clear);
                             break;
                         case MESSAGE_ARGUMENT_ITEM_NAME:
                             decode(&reader);
-                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_ITEM, clear);
+                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_ITEM,
+                                                    clear);
                             break;
                         case MESSAGE_ARGUMENT_ABILITY_NAME:
-                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_ABILITY, clear);
+                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_ABILITY,
+                                                    clear);
                             break;
                         case MESSAGE_ARGUMENT_LOCATION_NAME:
-                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_LOCATION, clear);
+                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_LOCATION,
+                                                    clear);
                             break;
-                        case MESSAGE_TEXT_COLOR:
-                        case MESSAGE_TEXT_EFFECT        : decode(&reader); break;
-                        case MESSAGE_ACTOR_NAME         : decode(&reader); break;
-                        case MESSAGE_ARGUMENT_ACTOR_NAME: decode(&reader); break;
-                        case MESSAGE_ARTICLE_CLASS      : decode(&reader); break;
+                        case MESSAGE_TEXT_COLOR :
+                        case MESSAGE_TEXT_EFFECT: decode(&reader); break;
+                        case MESSAGE_ACTOR_NAME : decode(&reader); break;
+                        case MESSAGE_ARGUMENT_ACTOR_NAME:
+                            decode(&reader);
+                            break;
+                        case MESSAGE_ARTICLE_CLASS: decode(&reader); break;
                         case MESSAGE_PAGE_BREAK:
                             running = FALSE;
                             code    = MESSAGE_END_WAIT;
@@ -534,17 +566,20 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                     TEXT_APPEND(entry, writePos, ENTRY_NARROW_GAP);
                 }
 #    else
-                if (state->haltingSpeech != 0 && lineStart == 0 && code != TEXT_MARK_VOICED
-                    && code != TEXT_MARK_SEMIVOICED)
+                if (state->haltingSpeech != 0 && lineStart == 0
+                    && code != TEXT_MARK_VOICED && code != TEXT_MARK_SEMIVOICED)
                 {
                     TEXT_APPEND(entry, writePos, ENTRY_NARROW_GAP);
                 }
 
-                if (state->spacingAfter != 0 && lineStart == 0 && code != TEXT_MARK_VOICED
-                    && code != TEXT_MARK_SEMIVOICED && prevCode <= WIDE_GAP_LAST
-                    && prevCode >= WIDE_GAP_FIRST && prevCode != TEXT_MARK_VOICED
-                    && prevCode != TEXT_MARK_SEMIVOICED && prevCode != TEXT_SPACE
-                    && prevCode != TEXT_JAPANESE_MIDDLE_DOT && prevCode != TEXT_JAPANESE_FULL_STOP
+                if (state->spacingAfter != 0 && lineStart == 0
+                    && code != TEXT_MARK_VOICED && code != TEXT_MARK_SEMIVOICED
+                    && prevCode <= WIDE_GAP_LAST && prevCode >= WIDE_GAP_FIRST
+                    && prevCode != TEXT_MARK_VOICED
+                    && prevCode != TEXT_MARK_SEMIVOICED
+                    && prevCode != TEXT_SPACE
+                    && prevCode != TEXT_JAPANESE_MIDDLE_DOT
+                    && prevCode != TEXT_JAPANESE_FULL_STOP
                     && prevCode != TEXT_JAPANESE_COMMA)
                 {
                     TEXT_APPEND(entry, writePos, ENTRY_WIDE_GAP);
@@ -554,7 +589,8 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                 if (code >= TEXT_SPACE && code != MESSAGE_EM_DASH)
                 {
                     if (state->haltingSpeech != 0
-                        && (code == TEXT_SPACE || decodedCount > HALTING_SPEECH_LENGTH))
+                        && (code == TEXT_SPACE
+                            || decodedCount > HALTING_SPEECH_LENGTH))
                     {
                         TEXT_APPEND(entry, writePos, '.');
                         TEXT_APPEND(entry, writePos, '.');
@@ -583,7 +619,8 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                         suffix = 0;
                         if (code == '.' || code == '!' || code == '?')
                             suffix = 2;
-                        if (code == 's' || code == 'S' || code == 'z' || code == 'Z')
+                        if (code == 's' || code == 'S' || code == 'z'
+                            || code == 'Z')
                             suffix = 1;
                     }
 #    else
@@ -594,26 +631,31 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                 {
                     switch (code)
                     {
-                        case MESSAGE_END:
-                        case MESSAGE_END_WAIT:
-                        case MESSAGE_END_NOW : running = FALSE; break;
-                        case MESSAGE_TEXT_COLOR:
+                        case MESSAGE_END        :
+                        case MESSAGE_END_WAIT   :
+                        case MESSAGE_END_NOW    : running = FALSE; break;
+                        case MESSAGE_TEXT_COLOR :
                         case MESSAGE_TEXT_EFFECT:
                         case MESSAGE_ARTICLE_CLASS:
                             TEXT_APPEND(entry, writePos, (Uint16)code);
-                            TEXT_APPEND(entry, writePos, decode(&reader) + OPERAND_UNBIAS);
+                            TEXT_APPEND(entry,
+                                        writePos,
+                                        decode(&reader) + OPERAND_UNBIAS);
                             break;
                         case MESSAGE_ARGUMENT_SIGNED_NUMBER:
-                            value     = mnMessageArgumentLookup(MESSAGE_ARGUMENT_NUMBER, clear);
+                            value = mnMessageArgumentLookup(
+                                MESSAGE_ARGUMENT_NUMBER, clear);
                             magnitude = value;
                             if (magnitude < 0)
                                 magnitude = -value;
                             plural = 1;
                             if (magnitude <= 1)
                                 plural = 0;
-                            numberText = mnStringFormatNumber(numberBuf, value, 0);
+                            numberText =
+                                mnStringFormatNumber(numberBuf, value, 0);
                             for (i = numberText - numberBuf;
-                                 i != TEXT_NUMBER_BUFFER_SIZE && numberBuf[i] != 0;
+                                 i != TEXT_NUMBER_BUFFER_SIZE
+                                 && numberBuf[i] != 0;
                                  i++)
                             {
                                 TEXT_APPEND(entry, writePos, numberBuf[i]);
@@ -621,13 +663,21 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             break;
                         case MESSAGE_ARGUMENT_CLASS_NAME:
                             articleForm = decode(&reader) - 1;
-                            argument    = mnMessageArgumentLookup(MESSAGE_ARGUMENT_CLASS, clear);
-                            mnMessageDecodeRaw(
-                                argument + (Sint32)MsgClassName, name, MESSAGE_NAME_HALFWORDS);
-                            writePos = mnMessageAppendArticleName(
-                                0, name, writePos, entry, articleForm, plural, &suffix);
+                            argument    = mnMessageArgumentLookup(
+                                MESSAGE_ARGUMENT_CLASS, clear);
+                            mnMessageDecodeRaw(argument + (Sint32)MsgClassName,
+                                               name,
+                                               MESSAGE_NAME_HALFWORDS);
+                            writePos = mnMessageAppendArticleName(0,
+                                                                  name,
+                                                                  writePos,
+                                                                  entry,
+                                                                  articleForm,
+                                                                  plural,
+                                                                  &suffix);
                             break;
-                        case MESSAGE_ARGUMENT_ITEM_NAME: articleForm = decode(&reader) - 1;
+                        case MESSAGE_ARGUMENT_ITEM_NAME:
+                            articleForm = decode(&reader) - 1;
 #    if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
                             {
                                 Sint32 lastChar;
@@ -638,21 +688,32 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
 #        else
                                 form = articleForm;
 #        endif
-                                argument = mnMessageArgumentLookup(MESSAGE_ARGUMENT_ITEM, clear)
+                                argument = mnMessageArgumentLookup(
+                                               MESSAGE_ARGUMENT_ITEM, clear)
                                          & INVENTORY_ITEM_ID_MASK;
                                 if (form == ARTICLE_FORM_PLURAL
-                                    || (form == ARTICLE_FORM_BY_COUNT && plural != 0)
+                                    || (form == ARTICLE_FORM_BY_COUNT
+                                        && plural != 0)
                                     || form == ARTICLE_FORM_DE)
                                     mnMessageDecodeRaw(
-                                        argument + (Sint32)(MsgItemName + PLURAL_ITEM_NAMES_OFFSET),
+                                        argument
+                                            + (Sint32)(MsgItemName
+                                                       + PLURAL_ITEM_NAMES_OFFSET),
                                         name,
                                         MESSAGE_NAME_HALFWORDS);
                                 else
-                                    mnMessageDecodeRaw(argument + (Sint32)MsgItemName,
-                                                       name,
-                                                       MESSAGE_NAME_HALFWORDS);
-                                writePos = mnMessageAppendArticleName(
-                                    0, name, writePos, entry, articleForm, plural, &suffix);
+                                    mnMessageDecodeRaw(
+                                        argument + (Sint32)MsgItemName,
+                                        name,
+                                        MESSAGE_NAME_HALFWORDS);
+                                writePos =
+                                    mnMessageAppendArticleName(0,
+                                                               name,
+                                                               writePos,
+                                                               entry,
+                                                               articleForm,
+                                                               plural,
+                                                               &suffix);
                                 for (k = 0; name[k] != 0; k++)
                                     lastChar = (Sint16)name[k];
                                 if ((Uint16)lastChar == '.')
@@ -661,19 +722,29 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                                     afterItem = 0;
                             }
 #    else
-                            argument = mnMessageArgumentLookup(MESSAGE_ARGUMENT_ITEM, clear);
-                            mnMessageDecodeRaw((argument & INVENTORY_ITEM_ID_MASK)
-                                                   + (Sint32)MsgItemName,
-                                               name,
-                                               MESSAGE_NAME_HALFWORDS);
-                            writePos = mnMessageAppendArticleName(
-                                0, name, writePos, entry, articleForm, plural, &suffix);
+                            argument = mnMessageArgumentLookup(
+                                MESSAGE_ARGUMENT_ITEM, clear);
+                            mnMessageDecodeRaw(
+                                (argument & INVENTORY_ITEM_ID_MASK)
+                                    + (Sint32)MsgItemName,
+                                name,
+                                MESSAGE_NAME_HALFWORDS);
+                            writePos = mnMessageAppendArticleName(0,
+                                                                  name,
+                                                                  writePos,
+                                                                  entry,
+                                                                  articleForm,
+                                                                  plural,
+                                                                  &suffix);
 #    endif
                             break;
                         case MESSAGE_ARGUMENT_ABILITY_NAME:
-                            argument = mnMessageArgumentLookup(MESSAGE_ARGUMENT_ABILITY, clear);
-                            mnMessageDecodeRaw(
-                                argument + (Sint32)MsgAbilityName, name, MESSAGE_NAME_HALFWORDS);
+                            argument = mnMessageArgumentLookup(
+                                MESSAGE_ARGUMENT_ABILITY, clear);
+                            mnMessageDecodeRaw(argument
+                                                   + (Sint32)MsgAbilityName,
+                                               name,
+                                               MESSAGE_NAME_HALFWORDS);
                             p       = name;
                             nextPos = writePos;
                             while (*p != 0)
@@ -687,7 +758,9 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                         case MESSAGE_ARGUMENT_LOCATION_NAME:
                             mnMessageDecodeRaw(
                                 fdAreaGetNameIndexStub(
-                                    mnMessageArgumentLookup(MESSAGE_ARGUMENT_LOCATION, clear), 1)
+                                    mnMessageArgumentLookup(
+                                        MESSAGE_ARGUMENT_LOCATION, clear),
+                                    1)
                                     + (Sint32)MsgDebugAreaName,
                                 name,
                                 MESSAGE_NAME_HALFWORDS);
@@ -702,7 +775,9 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             writePos = nextPos;
                             break;
                         case MESSAGE_PROTAGONIST_NAME:
-                            nameBytes  = gmUnitGet(MainRoutineStateWork.leaderActorId)->name;
+                            nameBytes =
+                                gmUnitGet(MainRoutineStateWork.leaderActorId)
+                                    ->name;
                             nameOutput = name;
                             i          = 0;
                             do
@@ -712,16 +787,16 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                                 nameBytes++;
                                 nameOutput++;
                             } while (i < UNIT_NAME_SIZE);
-                            writePos =
-                                mnMessageAppendArticleName(0, name, writePos, entry, 0, 0, &suffix);
+                            writePos = mnMessageAppendArticleName(
+                                0, name, writePos, entry, 0, 0, &suffix);
                             break;
                         case MESSAGE_ARGUMENT_ACTOR_NAME:
                             articleForm = decode(&reader) - 1;
-                            nameBytes =
-                                (gmUnitGet(mnMessageArgumentLookup(MESSAGE_ARGUMENT_ACTOR, clear)))
-                                    ->name;
-                            nameOutput = name;
-                            j          = 0;
+                            nameBytes   = (gmUnitGet(mnMessageArgumentLookup(
+                                               MESSAGE_ARGUMENT_ACTOR, clear)))
+                                              ->name;
+                            nameOutput  = name;
+                            j           = 0;
                             do
                             {
                                 *nameOutput = *nameBytes;
@@ -729,8 +804,13 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                                 nameBytes++;
                                 nameOutput++;
                             } while (j < UNIT_NAME_SIZE);
-                            writePos = mnMessageAppendArticleName(
-                                0, name, writePos, entry, articleForm, plural, &suffix);
+                            writePos = mnMessageAppendArticleName(0,
+                                                                  name,
+                                                                  writePos,
+                                                                  entry,
+                                                                  articleForm,
+                                                                  plural,
+                                                                  &suffix);
                             break;
                         case MESSAGE_ACTOR_NAME:
                             argument   = decode(&reader) - 1;
@@ -744,8 +824,8 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                                 nameBytes++;
                                 nameOutput++;
                             } while (j < UNIT_NAME_SIZE);
-                            writePos =
-                                mnMessageAppendArticleName(0, name, writePos, entry, 0, 0, &suffix);
+                            writePos = mnMessageAppendArticleName(
+                                0, name, writePos, entry, 0, 0, &suffix);
                             break;
                         case MESSAGE_ACTOR_NAME_START:
                             argument   = decode(&reader) - 1;
@@ -777,7 +857,8 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             writePos = nextPos;
                             break;
                         case MESSAGE_BUTTON_ICON:
-                            argument = ((decode(&reader) - 1) << 1) + BUTTON_ICON_FIRST_CODE;
+                            argument = ((decode(&reader) - 1) << 1)
+                                     + BUTTON_ICON_FIRST_CODE;
                             TEXT_APPEND(entry, writePos, argument);
                             TEXT_APPEND(entry, writePos, argument + 1);
                             break;
@@ -791,8 +872,8 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                         case MESSAGE_LOCALIZED_WORD:
                             // A counted noun, singular or plural, by its kind.
                             articleForm = decode(&reader) - 1;
-                            for (nameBytes = (Uint8 *)
-                                     LocalizedWordCountedNouns[(articleForm & 7) * 2 + plural];
+                            for (nameBytes = (Uint8 *)LocalizedWordCountedNouns
+                                     [(articleForm & 7) * 2 + plural];
                                  *nameBytes != 0;
                                  nameBytes++)
                             {
@@ -802,8 +883,8 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
 #        endif
 #        if LANGUAGE == LANGUAGE_ITALIAN
                         case MESSAGE_LOCALIZED_WORD:
-                            // A gender ending, singular or plural: o or i after operand 1, else a
-                            // or e.
+                            // A gender ending, singular or plural: o or i after
+                            // operand 1, else a or e.
                             if (decode(&reader) == 1)
                             {
                                 if (plural == 0)
@@ -835,14 +916,17 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
 #        endif
                         case MESSAGE_PLURAL_SUFFIX:
 #        if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_ITALIAN
-                            // The item's possessive, by its gender; c holds the gender first.
-                            argument     = mnMessageArgumentLookup(MESSAGE_ARGUMENT_ITEM, 0);
+                            // The item's possessive, by its gender; c holds the
+                            // gender first.
+                            argument = mnMessageArgumentLookup(
+                                MESSAGE_ARGUMENT_ITEM, 0);
                             argument    &= INVENTORY_ITEM_ID_MASK;
                             possessives  = LocalizedWordItemPossessives;
                             c            = LocalizedWordItemGenders[argument];
                             word         = possessives.text[c & 3];
 #        else
-                            // DEAD: the item argument is read and dropped; the ROM keeps the call.
+                            // DEAD: the item argument is read and dropped; the
+                            // ROM keeps the call.
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_ITEM, 0);
 #            if LANGUAGE == LANGUAGE_FRENCH
                             word = (Sint8 *)LocalizedWordItemPronoun;
@@ -851,8 +935,8 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             word        = possessives.text[plural];
 #            endif
 #        endif
-                            // The word's first letter is a capital at a sentence's start; value
-                            // counts the letters here.
+                            // The word's first letter is a capital at a
+                            // sentence's start; value counts the letters here.
                             for (value = 0; (c = *word++) != 0;)
                             {
                                 if (value == 0 && suffix == 2)
@@ -878,7 +962,9 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             break;
                         case -1                : break;
                         case MESSAGE_PAGE_BREAK:
-                        default                : TEXT_APPEND(entry, writePos, (Uint16)code); break;
+                        default:
+                            TEXT_APPEND(entry, writePos, (Uint16)code);
+                            break;
 #    else
                         case MESSAGE_EM_DASH:
                             TEXT_APPEND(entry, writePos, TEXT_ARGUMENT_SPACE);
@@ -942,10 +1028,11 @@ extern Uint8 MsgWaitingForOpponent[];
 // なぞの女 ("Mystery Woman") follows it.
 #    define MYSTERY_MAN_MESSAGE ((Sint32)MsgWaitingForOpponent + 1)
 
-// Copies a name into the decoded text at writePos and returns the position after it. With mode set,
-// a space and a line spacing of 10 go before the name, and a line spacing of 8 and a space after
-// it. The other editions' function of this name, at the top of this file, also writes articles;
-// Japanese has none, and its decoder inlines this copy.
+// Copies a name into the decoded text at writePos and returns the position
+// after it. With mode set, a space and a line spacing of 10 go before the name,
+// and a line spacing of 8 and a space after it. The other editions' function of
+// this name, at the top of this file, also writes articles; Japanese has none,
+// and its decoder inlines this copy.
 static inline Uint32 mnMessageAppendArticleName(Sint32  mode,
                                                 Uint16 *name,
                                                 Uint32  writePos,
@@ -977,9 +1064,9 @@ static inline Uint32 mnMessageAppendArticleName(Sint32  mode,
 }
 
 // The Japanese mnMessageDecode: no articles or plurals, and a battle message
-// (WINDOW_BATTLE_MESSAGE) sets its names off and doubles each space. Outside the field, the Mystery
-// Man and Mystery Woman are named from MYSTERY_MAN_MESSAGE and the message after it rather than
-// their unit names.
+// (WINDOW_BATTLE_MESSAGE) sets its names off and doubles each space. Outside
+// the field, the Mystery Man and Mystery Woman are named from
+// MYSTERY_MAN_MESSAGE and the message after it rather than their unit names.
 Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
 {
     WIN_STATE  *state        = WINDOW_STATE;
@@ -1016,8 +1103,9 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
     }
     else
     {
-        RAM_CODE_LOAD_SLOT(
-            HEAP_SLOT_MESSAGE_DECODER, TextDecodeSymbolCode, TextDecodeSymbolCodeSize);
+        RAM_CODE_LOAD_SLOT(HEAP_SLOT_MESSAGE_DECODER,
+                           TextDecodeSymbolCode,
+                           TextDecodeSymbolCodeSize);
         heap   = RamHeapSlots;
         decode = (Sint32 (*)(TEXT_READER *))heap->msgDecoder;
         mnMessageFind(&reader, msg);
@@ -1034,26 +1122,31 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                     switch (code)
                     {
                         case MESSAGE_ARGUMENT_CLASS_NAME:
-                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_CLASS, clear);
+                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_CLASS,
+                                                    clear);
                             break;
-                        case MESSAGE_END:
-                        case MESSAGE_END_WAIT:
+                        case MESSAGE_END        :
+                        case MESSAGE_END_WAIT   :
                         case MESSAGE_END_NOW    : running = FALSE; break;
                         case MESSAGE_TEXT_COLOR :
                         case MESSAGE_TEXT_EFFECT: decode(&reader); break;
                         case MESSAGE_ARGUMENT_SIGNED_NUMBER:
-                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_NUMBER, clear);
+                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_NUMBER,
+                                                    clear);
                             break;
                         case MESSAGE_ARGUMENT_ITEM_NAME:
-                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_ITEM, clear);
+                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_ITEM,
+                                                    clear);
                             break;
                         case MESSAGE_ARGUMENT_ABILITY_NAME:
-                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_ABILITY, clear);
+                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_ABILITY,
+                                                    clear);
                             break;
                         case MESSAGE_ARGUMENT_LOCATION_NAME:
-                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_LOCATION, clear);
+                            mnMessageArgumentLookup(MESSAGE_ARGUMENT_LOCATION,
+                                                    clear);
                             break;
-                        case MESSAGE_ACTOR_NAME         : decode(&reader); break;
+                        case MESSAGE_ACTOR_NAME: decode(&reader); break;
                         case MESSAGE_ARGUMENT_ACTOR_NAME: break;
                         case MESSAGE_PAGE_BREAK:
                             running = FALSE;
@@ -1067,17 +1160,20 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
             }
             else
             {
-                if (state->haltingSpeech != 0 && lineStart == 0 && code != TEXT_MARK_VOICED
-                    && code != TEXT_MARK_SEMIVOICED)
+                if (state->haltingSpeech != 0 && lineStart == 0
+                    && code != TEXT_MARK_VOICED && code != TEXT_MARK_SEMIVOICED)
                 {
                     TEXT_APPEND(entry, writePos, ENTRY_NARROW_GAP);
                 }
 
-                if (state->spacingAfter != 0 && lineStart == 0 && code != TEXT_MARK_VOICED
-                    && code != TEXT_MARK_SEMIVOICED && prevCode <= WIDE_GAP_LAST
-                    && prevCode >= WIDE_GAP_FIRST && prevCode != TEXT_MARK_VOICED
-                    && prevCode != TEXT_MARK_SEMIVOICED && prevCode != TEXT_SPACE
-                    && prevCode != TEXT_JAPANESE_MIDDLE_DOT && prevCode != TEXT_JAPANESE_FULL_STOP
+                if (state->spacingAfter != 0 && lineStart == 0
+                    && code != TEXT_MARK_VOICED && code != TEXT_MARK_SEMIVOICED
+                    && prevCode <= WIDE_GAP_LAST && prevCode >= WIDE_GAP_FIRST
+                    && prevCode != TEXT_MARK_VOICED
+                    && prevCode != TEXT_MARK_SEMIVOICED
+                    && prevCode != TEXT_SPACE
+                    && prevCode != TEXT_JAPANESE_MIDDLE_DOT
+                    && prevCode != TEXT_JAPANESE_FULL_STOP
                     && prevCode != TEXT_JAPANESE_COMMA)
                 {
                     TEXT_APPEND(entry, writePos, ENTRY_WIDE_GAP);
@@ -1091,7 +1187,8 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                     }
                     // The ellipsis here is three middle dots, then a full stop.
                     if (state->haltingSpeech != 0
-                        && (code == TEXT_SPACE || decodedCount > HALTING_SPEECH_LENGTH))
+                        && (code == TEXT_SPACE
+                            || decodedCount > HALTING_SPEECH_LENGTH))
                     {
                         TEXT_APPEND(entry, writePos, TEXT_JAPANESE_MIDDLE_DOT);
                         TEXT_APPEND(entry, writePos, TEXT_JAPANESE_MIDDLE_DOT);
@@ -1108,59 +1205,75 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                 {
                     switch (code)
                     {
-                        case MESSAGE_END:
-                        case MESSAGE_END_WAIT:
-                        case MESSAGE_END_NOW : running = FALSE; break;
+                        case MESSAGE_END       :
+                        case MESSAGE_END_WAIT  :
+                        case MESSAGE_END_NOW   : running = FALSE; break;
                         case MESSAGE_TEXT_COLOR:
                         case MESSAGE_TEXT_EFFECT:
                             TEXT_APPEND(entry, writePos, (Uint16)code);
-                            TEXT_APPEND(entry, writePos, decode(&reader) + OPERAND_UNBIAS);
+                            TEXT_APPEND(entry,
+                                        writePos,
+                                        decode(&reader) + OPERAND_UNBIAS);
                             break;
                         case MESSAGE_ARGUMENT_SIGNED_NUMBER:
-                            value      = mnMessageArgumentLookup(MESSAGE_ARGUMENT_NUMBER, clear);
-                            numberText = mnStringFormatNumber(numberBuf, value, 0);
-                            i          = numberText - numberBuf;
-                            while (i != TEXT_NUMBER_BUFFER_SIZE && numberBuf[i] != 0)
+                            value = mnMessageArgumentLookup(
+                                MESSAGE_ARGUMENT_NUMBER, clear);
+                            numberText =
+                                mnStringFormatNumber(numberBuf, value, 0);
+                            i = numberText - numberBuf;
+                            while (i != TEXT_NUMBER_BUFFER_SIZE
+                                   && numberBuf[i] != 0)
                             {
                                 TEXT_APPEND(entry, writePos, numberBuf[i]);
                                 i++;
                             }
                             break;
                         case MESSAGE_ARGUMENT_CLASS_NAME:
-                            argument = mnMessageArgumentLookup(MESSAGE_ARGUMENT_CLASS, clear);
-                            mnMessageDecodeRaw(
-                                argument + (Sint32)MsgClassName, name, MESSAGE_NAME_HALFWORDS);
-                            writePos =
-                                mnMessageAppendArticleName(mode, name, writePos, entry, 0, 0, 0);
-                            break;
-                        case MESSAGE_ARGUMENT_ITEM_NAME:
-                            argument = mnMessageArgumentLookup(MESSAGE_ARGUMENT_ITEM, clear);
-                            mnMessageDecodeRaw((argument & INVENTORY_ITEM_ID_MASK)
-                                                   + (Sint32)MsgItemName,
+                            argument = mnMessageArgumentLookup(
+                                MESSAGE_ARGUMENT_CLASS, clear);
+                            mnMessageDecodeRaw(argument + (Sint32)MsgClassName,
                                                name,
                                                MESSAGE_NAME_HALFWORDS);
-                            writePos =
-                                mnMessageAppendArticleName(mode, name, writePos, entry, 0, 0, 0);
+                            writePos = mnMessageAppendArticleName(
+                                mode, name, writePos, entry, 0, 0, 0);
+                            break;
+                        case MESSAGE_ARGUMENT_ITEM_NAME:
+                            argument = mnMessageArgumentLookup(
+                                MESSAGE_ARGUMENT_ITEM, clear);
+                            mnMessageDecodeRaw(
+                                (argument & INVENTORY_ITEM_ID_MASK)
+                                    + (Sint32)MsgItemName,
+                                name,
+                                MESSAGE_NAME_HALFWORDS);
+                            writePos = mnMessageAppendArticleName(
+                                mode, name, writePos, entry, 0, 0, 0);
                             break;
                         case MESSAGE_ARGUMENT_ABILITY_NAME:
-                            argument = mnMessageArgumentLookup(MESSAGE_ARGUMENT_ABILITY, clear);
-                            mnMessageDecodeRaw(
-                                argument + (Sint32)MsgAbilityName, name, MESSAGE_NAME_HALFWORDS);
-                            writePos =
-                                mnMessageAppendArticleName(mode, name, writePos, entry, 0, 0, 0);
+                            argument = mnMessageArgumentLookup(
+                                MESSAGE_ARGUMENT_ABILITY, clear);
+                            mnMessageDecodeRaw(argument
+                                                   + (Sint32)MsgAbilityName,
+                                               name,
+                                               MESSAGE_NAME_HALFWORDS);
+                            writePos = mnMessageAppendArticleName(
+                                mode, name, writePos, entry, 0, 0, 0);
                             break;
                         case MESSAGE_ARGUMENT_LOCATION_NAME:
                             mnMessageDecodeRaw(
                                 fdAreaGetNameIndexStub(
-                                    mnMessageArgumentLookup(MESSAGE_ARGUMENT_LOCATION, clear), 1)
+                                    mnMessageArgumentLookup(
+                                        MESSAGE_ARGUMENT_LOCATION, clear),
+                                    1)
                                     + (Sint32)MsgDebugAreaName,
                                 name,
                                 MESSAGE_NAME_HALFWORDS);
-                            writePos =
-                                mnMessageAppendArticleName(mode, name, writePos, entry, 0, 0, 0);
+                            writePos = mnMessageAppendArticleName(
+                                mode, name, writePos, entry, 0, 0, 0);
                             break;
                         case MESSAGE_PROTAGONIST_NAME:
-                            nameBytes  = gmUnitGet(MainRoutineStateWork.leaderActorId)->name;
+                            nameBytes =
+                                gmUnitGet(MainRoutineStateWork.leaderActorId)
+                                    ->name;
                             nameOutput = name;
                             i          = 0;
                             do
@@ -1170,12 +1283,12 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                                 nameBytes++;
                                 nameOutput++;
                             } while (i < UNIT_NAME_SIZE);
-                            writePos =
-                                mnMessageAppendArticleName(mode, name, writePos, entry, 0, 0, 0);
+                            writePos = mnMessageAppendArticleName(
+                                mode, name, writePos, entry, 0, 0, 0);
                             break;
                         case MESSAGE_ARGUMENT_ACTOR_NAME:
-                            unit =
-                                gmUnitGet(mnMessageArgumentLookup(MESSAGE_ARGUMENT_ACTOR, clear));
+                            unit = gmUnitGet(mnMessageArgumentLookup(
+                                MESSAGE_ARGUMENT_ACTOR, clear));
                             if (state->battleMode != WINDOW_FIELD
                                 && (unit->enemyId == ENEMY_MYSTERY_MAN
                                     || unit->enemyId == ENEMY_MYSTERY_WOMAN))
@@ -1183,7 +1296,8 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                                 mysteryName = MYSTERY_MAN_MESSAGE;
                                 if (unit->enemyId == ENEMY_MYSTERY_WOMAN)
                                     mysteryName++;
-                                mnMessageDecodeRaw(mysteryName, name, MYSTERY_NAME_CAPACITY);
+                                mnMessageDecodeRaw(
+                                    mysteryName, name, MYSTERY_NAME_CAPACITY);
                                 writePos = mnMessageAppendArticleName(
                                     mode, name, writePos, entry, 0, 0, 0);
                             }
@@ -1215,8 +1329,8 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                                 nameBytes++;
                                 nameOutput++;
                             } while (j < UNIT_NAME_SIZE);
-                            writePos =
-                                mnMessageAppendArticleName(mode, name, writePos, entry, 0, 0, 0);
+                            writePos = mnMessageAppendArticleName(
+                                mode, name, writePos, entry, 0, 0, 0);
                             break;
                         case MESSAGE_ACTOR_NAME_START:
                             argument   = decode(&reader) - 1;
@@ -1231,13 +1345,15 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                                     *nameOutput++ = *nameBytes++;
                             }
                             *nameOutput = 0;
-                            writePos =
-                                mnMessageAppendArticleName(mode, name, writePos, entry, 0, 0, 0);
+                            writePos    = mnMessageAppendArticleName(
+                                mode, name, writePos, entry, 0, 0, 0);
                             break;
                         case -1                : break;
                         case MESSAGE_PAGE_BREAK:
                         case MESSAGE_LINE_BREAK: lineStart = 1;
-                        default                : TEXT_APPEND(entry, writePos, (Uint16)code); break;
+                        default:
+                            TEXT_APPEND(entry, writePos, (Uint16)code);
+                            break;
                     }
                 }
             }

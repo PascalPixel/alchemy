@@ -1,4 +1,5 @@
-// How far, how fast and how high each knockback sends a unit, by variant (BATTLE_KNOCKBACK).
+// How far, how fast and how high each knockback sends a unit, by variant
+// (BATTLE_KNOCKBACK).
 
 #include "battle/battle.h"
 

@@ -1,11 +1,12 @@
 #ifndef ALCHEMY_BATTLE_EFFECT_IDS_H
 #define ALCHEMY_BATTLE_EFFECT_IDS_H
 
-// The kinds of battle effect, by AbilityBattleEffects' low twelve bits: the large effects
-// btEffectRunSummon runs, and the effects the table of handlers plays.
+// The kinds of battle effect, by AbilityBattleEffects' low twelve bits: the
+// large effects btEffectRunSummon runs, and the effects the table of handlers
+// plays.
 
-// The large effects btEffectRunSummon runs, by kind: the twelve summons. A summon's row of
-// AbilityBattleEffects has EFFECT_SUMMON plus its kind.
+// The large effects btEffectRunSummon runs, by kind: the twelve summons. A
+// summon's row of AbilityBattleEffects has EFFECT_SUMMON plus its kind.
 typedef enum SUMMON_EFFECT_ID
 {
     SUMMON_EFFECT_NONE,     // no row uses it; runs Meteor's effect too
@@ -19,14 +20,15 @@ typedef enum SUMMON_EFFECT_ID
     SUMMON_EFFECT_PROCNE,   // btEffectRunProcne (battle_effect_procne.c)
     SUMMON_EFFECT_JUDGMENT, // btEffectRunJudgment (battle_effect_judgment.c)
     SUMMON_EFFECT_BOREAS,   // btEffectRunBoreas (battle_effect_boreas.c)
-    SUMMON_EFFECT_METEOR,   // btEffectRunMeteor (battle_effect_starfield_fall.c)
+    SUMMON_EFFECT_METEOR,   // btEffectRunMeteor
+                            // (battle_effect_starfield_fall.c)
     SUMMON_EFFECT_THOR      // btEffectRunThor (battle_effect_thor.c)
 } SUMMON_EFFECT_ID;
 
-// Effect kinds: the kind an ability's AbilityBattleEffects entry selects, by the handler that plays
-// it; a later kind that shares a handler is named for the ability that uses it (the Djinn from 200,
-// the monsters' abilities from 300), or Unused when none does. Kinds without a handler have no
-// name.
+// Effect kinds: the kind an ability's AbilityBattleEffects entry selects, by
+// the handler that plays it; a later kind that shares a handler is named for
+// the ability that uses it (the Djinn from 200, the monsters' abilities from
+// 300), or Unused when none does. Kinds without a handler have no name.
 typedef enum BATTLE_EFFECT_ID
 {
     // No effect: the dispatcher only clears the variant.
@@ -64,8 +66,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_WEAKEN                  = 31,
     BATTLE_EFFECT_TAINT                   = 32,
     BATTLE_EFFECT_DELUDE                  = 33,
-    // No ability uses it.
-    BATTLE_EFFECT_UNUSED_ORBITING_SPIRALS = 34,
+    BATTLE_EFFECT_UNUSED_ORBITING_SPIRALS = 34, // No ability uses it.
     // No ability uses it.
     BATTLE_EFFECT_UNUSED_HEARTRENDER      = 35,
     BATTLE_EFFECT_PARALYZE                = 36,
@@ -78,8 +79,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_BREAK                   = 43,
     BATTLE_EFFECT_REGENERATE              = 44,
     BATTLE_EFFECT_REFLECT                 = 45,
-    // No ability uses it.
-    BATTLE_EFFECT_UNUSED_IMPACT           = 46,
+    BATTLE_EFFECT_UNUSED_IMPACT           = 46, // No ability uses it.
     // No ability uses it.
     BATTLE_EFFECT_UNUSED_IMPAIR           = 47,
     BATTLE_EFFECT_DRAGON_CLOUD            = 49,

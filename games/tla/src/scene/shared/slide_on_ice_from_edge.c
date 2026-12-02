@@ -1,6 +1,7 @@
-// The leader slides over ice from the metatile they stand on: from its centre in the direction the
-// pad holds, or else from its edge toward the centre, then metatile by metatile until a wall, a
-// raised metatile or another actor stops them.
+// The leader slides over ice from the metatile they stand on: from its centre
+// in the direction the pad holds, or else from its edge toward the centre, then
+// metatile by metatile until a wall, a raised metatile or another actor stops
+// them.
 void scLeaderSlideOnIceFromEdge(void)
 {
     ACTOR  *actor;
@@ -21,8 +22,8 @@ void scLeaderSlideOnIceFromEdge(void)
     Uint8  *flags;
     Sint32 *q;
 
-    // SlideOnIceStopped is volatile: an event of the VBlank pass sets it while the slide waits
-    // (scLeaderSetSlideStopped), and each test reads it again.
+    // SlideOnIceStopped is volatile: an event of the VBlank pass sets it while
+    // the slide waits (scLeaderSetSlideStopped), and each test reads it again.
     actor             = fdActorLookup(MainRoutineStateWork.leaderActorId);
     SlideOnIceStopped = 0;
 retry:
@@ -61,7 +62,8 @@ retry:
     scFieldVectorAddPolarOffset(16, angle, pos);
     metatile = fdMapGridGetMetatileBehaviorAt(*layer, pos[0], pos[2]);
     if (metatile == METATILE_BEHAVIOR_WALL
-        || fdMapGetTerrainHeight(*layer, pos[0], pos[2]) - actor->y.fixed > toFIXED(8))
+        || fdMapGetTerrainHeight(*layer, pos[0], pos[2]) - actor->y.fixed
+               > toFIXED(8))
     {
         actor->facing    = angle;
         actor->velocityX = 0;
@@ -96,7 +98,8 @@ retry:
         metatile = fdMapGridGetMetatileBehaviorAt(*layer, q[0], q[2]);
         if (metatile == METATILE_BEHAVIOR_WALL)
             break;
-        if (fdMapGetTerrainHeight(*layer, q[0], q[2]) - actor->y.fixed > toFIXED(8))
+        if (fdMapGetTerrainHeight(*layer, q[0], q[2]) - actor->y.fixed
+            > toFIXED(8))
             goto blocked;
         if (SlideOnIceStopped != 0)
 #if !ICE_SLIDE_ENDS_CLEANLY
@@ -109,9 +112,11 @@ retry:
         flags  = &entry->collisionFlags;
         for (j = 0; j < ACTOR_COUNT; j++, flags += sizeof(*entry), entry++)
         {
-            if (entry->script != NULL && (ACTOR_SOLID & *flags) && entry != actor)
+            if (entry->script != NULL && (ACTOR_SOLID & *flags)
+                && entry != actor)
             {
-                if (scScriptCheckSpheresOverlap(&entry->x.fixed, radius, pos, entry->radius - 2)
+                if (scScriptCheckSpheresOverlap(
+                        &entry->x.fixed, radius, pos, entry->radius - 2)
                     >= 0)
                     goto blocked;
             }
@@ -121,7 +126,9 @@ retry:
         actor->speedLimit   = toFIXED(2);
         actor->acceleration = toFIXED(1) / 10;
         fdActorSetMoveTarget(actor, pos[0], pos[1], pos[2]);
-        for (i = 0; i <= 179 && fdActorHasArrived(actor) == 0 && SlideOnIceStopped == 0; i++)
+        for (i = 0; i <= 179 && fdActorHasArrived(actor) == 0
+                    && SlideOnIceStopped == 0;
+             i++)
             sySynch(1);
         if (SlideOnIceStopped != 0)
             goto end;

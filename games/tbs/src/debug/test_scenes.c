@@ -1,5 +1,5 @@
-// The debug rooms Test 0 to Test 7, all one room, where talking to Flint, Fizz, Forge or Gust gives
-// that Djinni.
+// The debug rooms Test 0 to Test 7, all one room, where talking to Flint, Fizz,
+// Forge or Gust gives that Djinni.
 
 #include "djinn_ids.h"
 #include "flags.h"
@@ -16,7 +16,8 @@ extern Uint32         TestExits[];
 extern ACTOR_PLACE    TestActorPlacements[];
 extern CUE            TestCues[];
 
-// The placed actors: the first Djinni of each element, each there while its flag is clear.
+// The placed actors: the first Djinni of each element, each there while its
+// flag is clear.
 typedef enum TEST_ACTOR_ID
 {
     ACTOR_FLINT = ACTOR_FIRST_PLACED,

@@ -1,5 +1,5 @@
-// The wave channel's patterns, 32 four-bit steps each, two to a byte, named by their shape: the
-// pulses by how much of the cycle is high.
+// The wave channel's patterns, 32 four-bit steps each, two to a byte, named by
+// their shape: the pulses by how much of the cycle is high.
 
 #include "macros.h"
 #include "types.h"

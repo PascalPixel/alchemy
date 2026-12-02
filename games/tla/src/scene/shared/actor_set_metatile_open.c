@@ -6,15 +6,16 @@ typedef enum STAKE_KIND
     STAKE_MOSSY_STONE
 } STAKE_KIND;
 
-// A stake as its flag leaves it: driven down by Pound, its metatile is open ground and it is drawn
-// underfoot, sunk to its top; still standing, its metatile is a wall. `kind` is its look
-// (STAKE_KIND).
+// A stake as its flag leaves it: driven down by Pound, its metatile is open
+// ground and it is drawn underfoot, sunk to its top; still standing, its
+// metatile is a wall. `kind` is its look (STAKE_KIND).
 void fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer)
 {
-    ACTOR        *actor     = fdActorGetById(id);
-    MAP_METATILE *metatile  = ((MAP_STATE *)RamHeapSlots->mapGrid)->layers[layer].metatiles;
+    ACTOR        *actor = fdActorGetById(id);
+    MAP_METATILE *metatile =
+        ((MAP_STATE *)RamHeapSlots->mapGrid)->layers[layer].metatiles;
 
-    metatile               += fdActorGetMetatileIndex(actor);
+    metatile += fdActorGetMetatileIndex(actor);
     if (syGameFlagGet(flag))
     {
         metatile->collisionCode  = METATILE_BEHAVIOR_NORMAL;

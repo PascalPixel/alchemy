@@ -7,24 +7,27 @@
 #define RAMSES_FIRST_ROCK_PUFF   30  // the first rock puff in state->particles
 #define RAMSES_SPARKS            512 // sparks of the strike
 
-// The statue's own sprites, its fist's two after them, and the rocks' after those.
+// The statue's own sprites, its fist's two after them, and the rocks' after
+// those.
 #define RAMSES_STATUE_SPRITES    7
 #define RAMSES_FIST_SPRITE       RAMSES_STATUE_SPRITES
 #define RAMSES_FIRST_ROCK_SPRITE (RAMSES_FIST_SPRITE + 2)
-// A puff's life: four pictures, six ticks each; a spent one keeps its variant past it.
+// A puff's life: four pictures, six ticks each; a spent one keeps its variant
+// past it.
 #define RAMSES_PUFF_TICKS        24
 // Puffs drifted and drawn.
 #define RAMSES_PUFFS             56
-// The fist's three slams, the first on the tick its circling ends, each RAMSES_SLAM_INTERVAL ticks
-// after the last.
+// The fist's three slams, the first on the tick its circling ends, each
+// RAMSES_SLAM_INTERVAL ticks after the last.
 #define RAMSES_SLAMS             3
 #define RAMSES_FIRST_SLAM        91
 #define RAMSES_SLAM_INTERVAL     40
 
 extern const SPR_SCALE RamsesUnitScale; // one to one
 
-// In a desert the giant statue of Ramses pounds the ground with its fist while rocks rain down,
-// then launches the fist at the targets, which strikes them in a burst of sparks.
+// In a desert the giant statue of Ramses pounds the ground with its fist while
+// rocks rain down, then launches the fist at the targets, which strikes them in
+// a burst of sparks.
 //
 // Abilities: Ramses.
 void                   btEffectRunRamses(BATTLE_EFFECT_PARM *args)
@@ -56,22 +59,24 @@ void                   btEffectRunRamses(BATTLE_EFFECT_PARM *args)
     btEffectCreateSprites(RAMSES_FIRST_ROCK_SPRITE, SPRITE_RAMSES, 2);
     for (i = 0; i != RAMSES_ROCKS; i++)
     {
-        SPR *sprite                                  = fdSpriteCreateStub(SPRITE_BATTLE_ROCKS);
+        SPR *sprite = fdSpriteCreateStub(SPRITE_BATTLE_ROCKS);
 
         state->sprites[RAMSES_FIRST_ROCK_SPRITE + i] = sprite;
         if (sprite != 0)
         {
             sprite->flags = 0;
             fdSpriteStartAnimationStub(sprite, i % 3);
-            ((SPR *)state->sprites[RAMSES_FIRST_ROCK_SPRITE + i])->image.priority = 1;
+            ((SPR *)state->sprites[RAMSES_FIRST_ROCK_SPRITE + i])
+                ->image.priority = 1;
         }
     }
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw[0] = RamHeapSlots->ramCode;
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
-    draw[1] = RamHeapSlots->ramCodePaired;
-    REG_WININ =
-        EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1 | WININ_WIN1_BG2 | WININ_WIN1_CLR;
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+    draw[1]   = RamHeapSlots->ramCodePaired;
+    REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1
+              | WININ_WIN1_BG2 | WININ_WIN1_CLR;
     REG_WIN0H = WIN_RANGE(0, DISPLAY_WIDTH);
     REG_WIN1V = WIN_RANGE(BATTLE_VIEW_TOP, BATTLE_VIEW_BOTTOM);
     sySynch(1);
@@ -101,7 +106,9 @@ void                   btEffectRunRamses(BATTLE_EFFECT_PARM *args)
     state->fadeFrame = BACKGROUND_DARKEN_TICKS;
     state->fadeStep  = 0;
 
-    for (frame = 0; frame != RAMSES_TICKS && !(PerWork.repeat & (KEY_A | KEY_B)); frame++)
+    for (frame = 0;
+         frame != RAMSES_TICKS && !(PerWork.repeat & (KEY_A | KEY_B));
+         frame++)
     {
         if (frame == 94)
             sySoundPlayStub(SE_SWITCH_MECHANISM);
@@ -122,7 +129,8 @@ void                   btEffectRunRamses(BATTLE_EFFECT_PARM *args)
         {
             pos.x = toFIXED(RamsesStatueColumns[i]) + base.x - toFIXED(32);
             pos.y = toFIXED(RamsesStatueRows[i]) + base.y - toFIXED(32);
-            fdRenderApplyProjectedPlacementStub(state->sprites[i], &pos, &scale.x, 0);
+            fdRenderApplyProjectedPlacementStub(
+                state->sprites[i], &pos, &scale.x, 0);
         }
         // The fist circles.
         if (frame < RAMSES_FIRST_SLAM)
@@ -144,7 +152,8 @@ void                   btEffectRunRamses(BATTLE_EFFECT_PARM *args)
                 {
                     for (k = 0; k != 4; k++)
                     {
-                        PARTICLE *puff  = &state->particles[RAMSES_FIRST_PUFF + i * 8 + k];
+                        PARTICLE *puff =
+                            &state->particles[RAMSES_FIRST_PUFF + i * 8 + k];
 
                         puff->x         = toFIXED(64);
                         puff->y         = toFIXED(96);
@@ -162,8 +171,8 @@ void                   btEffectRunRamses(BATTLE_EFFECT_PARM *args)
             fist.x -= toFIXED(1);
         if (frame >= 252 && frame <= 275)
             fist.x -= INTtoFIXED(frame - 250);
-        // The fist's two sprites stand deep below the ground and as far up, which cancel on the
-        // screen but put them in front.
+        // The fist's two sprites stand deep below the ground and as far up,
+        // which cancel on the screen but put them in front.
         if (frame <= 259)
         {
             pos.x      = fist.x;
@@ -186,7 +195,10 @@ void                   btEffectRunRamses(BATTLE_EFFECT_PARM *args)
                 pos.x = rock->x;
                 pos.y = rock->y;
                 fdRenderApplyProjectedPlacementStub(
-                    state->sprites[RAMSES_FIRST_ROCK_SPRITE + i], &pos, &scale.x, 0);
+                    state->sprites[RAMSES_FIRST_ROCK_SPRITE + i],
+                    &pos,
+                    &scale.x,
+                    0);
                 rock->x += rock->velocityX;
                 rock->y += rock->velocityY;
                 if (frame > 96)
@@ -199,7 +211,9 @@ void                   btEffectRunRamses(BATTLE_EFFECT_PARM *args)
                         rock->velocityY = -rock->velocityY / 2;
                         for (k = 0; k != 2; k++)
                         {
-                            PARTICLE *puff  = &state->particles[RAMSES_FIRST_ROCK_PUFF + i * 2 + k];
+                            PARTICLE *puff =
+                                &state->particles[RAMSES_FIRST_ROCK_PUFF + i * 2
+                                                  + k];
 
                             puff->x         = rock->x / 2;
                             puff->y         = rock->y - toFIXED(32);
@@ -230,8 +244,10 @@ void                   btEffectRunRamses(BATTLE_EFFECT_PARM *args)
 
                     draw[0](canvas,
                             state->sheet + RamsesPuffPictures[picture],
-                            FIXED_INTEGER_PART(puff->x) - RamsesPuffSizes[picture] / 2,
-                            FIXED_INTEGER_PART(puff->y) - RamsesPuffSizes[picture] / 2,
+                            FIXED_INTEGER_PART(puff->x)
+                                - RamsesPuffSizes[picture] / 2,
+                            FIXED_INTEGER_PART(puff->y)
+                                - RamsesPuffSizes[picture] / 2,
                             RamsesPuffSizes[picture],
                             RamsesPuffSizes[picture]);
                 }
@@ -245,11 +261,13 @@ void                   btEffectRunRamses(BATTLE_EFFECT_PARM *args)
             EFFECT_FOR_EACH_TARGET(i, args)
             {
                 btMotionApplyKnockbackStub(args->targets[i], KNOCKBACK_HURL);
-                btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
+                btEffectTintBattler(
+                    args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
             }
             state->shakeFrame = 8;
         }
-        // DEAD: the strike tick tested a second time; the ROM keeps the second compare.
+        // DEAD: the strike tick tested a second time; the ROM keeps the second
+        // compare.
         if (frame == RAMSES_STRIKE_TICK)
         {
             // Sparks fly from the strike.

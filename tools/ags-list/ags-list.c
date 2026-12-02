@@ -1,30 +1,33 @@
 // ags-list.c
 //
-// Write the assembly that places the files a table lists, in the table's order. The table's first
-// line names its columns and says which of three kinds it is. The tool knows these forms and
-// nothing of what the files hold.
+// Write the assembly that places the files a table lists, in the table's order.
+// The table's first line names its columns and says which of three kinds it is.
+// The tool knows these forms and nothing of what the files hold.
 //
 //   ags-list FOLDER/list.tsv FOLDER/list.s
 //
-// "list" and a form (icon4): lists of packed pictures. Each row is the list a picture belongs to
-// and its file name without ".png", beside the table. A picture named NAME_ja.png, _de, _es, _fr or
-// _it beside NAME.png replaces it in that edition. Each list becomes a global table of pointers
-// ended by -1, with a global LISTEnd label at that -1, followed by its pictures in the same order.
-// A picture named again later is pointed at again and placed once.
+// "list" and a form (icon4): lists of packed pictures. Each row is the list a
+// picture belongs to and its file name without ".png", beside the table. A
+// picture named NAME_ja.png, _de, _es, _fr or _it beside NAME.png replaces it
+// in that edition. Each list becomes a global table of pointers ended by -1,
+// with a global LISTEnd label at that -1, followed by its pictures in the same
+// order. A picture named again later is pointed at again and placed once.
 //
-// "name": a plain run of placements, one row each: the global name it starts (empty when it
-// continues the one above), the packed file beside the table, "section" (empty, or the letter of a
-// .rodata.X section), "align" (an alignment before it), "left" (bytes the original packer left
-// after it, as hex digits) and "pad" (an alignment to fill to after it), "edition" (empty, or the
-// one language edition the row is for: ja, en, de, es, fr or it) and "fill" (the byte the padding
-// is made of, as hex digits, when it is not zero).
+// "name": a plain run of placements, one row each: the global name it starts
+// (empty when it continues the one above), the packed file beside the table,
+// "section" (empty, or the letter of a .rodata.X section), "align" (an
+// alignment before it), "left" (bytes the original packer left after it, as hex
+// digits) and "pad" (an alignment to fill to after it), "edition" (empty, or
+// the one language edition the row is for: ja, en, de, es, fr or it) and "fill"
+// (the byte the padding is made of, as hex digits, when it is not zero).
 //
-// "file": files whose leftovers differ by edition, one row each: the file as the assembler finds
-// it, the global name it is placed under, then the bytes the original packer left after it in each
-// edition (ja, en, de, es, fr, it), as hex digits. Each is filled to four bytes.
+// "file": files whose leftovers differ by edition, one row each: the file as
+// the assembler finds it, the global name it is placed under, then the bytes
+// the original packer left after it in each edition (ja, en, de, es, fr, it),
+// as hex digits. Each is filled to four bytes.
 //
-// The table must be under games/GAME/: a row for one edition is assembled when the build defines
-// GAME_EDITION_ and the edition, in capitals.
+// The table must be under games/GAME/: a row for one edition is assembled when
+// the build defines GAME_EDITION_ and the edition, in capitals.
 #include "../shared/shared.h"
 
 static const char *const LANGUAGES[] = {"ja", "de", "es", "fr", "it"};
@@ -56,7 +59,8 @@ int main(int argc, char **argv)
     Buffer      out    = {0};
     if (!strncmp(header, "file\tname\t", 10))
     {
-        static const char *const EDITIONS[] = {"JA", "EN", "DE", "ES", "FR", "IT"};
+        static const char *const EDITIONS[] = {
+            "JA", "EN", "DE", "ES", "FR", "IT"};
 
         print(&out,
               "@ Written by ags-list from its table: do not edit.\n"
@@ -77,7 +81,10 @@ int main(int argc, char **argv)
 
                 if (!left[0])
                     continue;
-                print(&out, "\t.ifdef %s_EDITION_%s\n", edition, EDITIONS[col - 2]);
+                print(&out,
+                      "\t.ifdef %s_EDITION_%s\n",
+                      edition,
+                      EDITIONS[col - 2]);
                 emitHexBytes(&out, left);
                 print(&out, "\t.endif\n");
             }
@@ -95,14 +102,18 @@ int main(int argc, char **argv)
             if (!lines.items[i][0])
                 continue;
             Strings     f    = split(lines.items[i], '\t');
-            const char *name = cell(&f, 0), *file = cell(&f, 1), *sec = cell(&f, 2),
-                       *align = cell(&f, 3), *left = cell(&f, 4), *pad = cell(&f, 5),
+            const char *name = cell(&f, 0), *file = cell(&f, 1),
+                       *sec = cell(&f, 2), *align = cell(&f, 3),
+                       *left = cell(&f, 4), *pad = cell(&f, 5),
                        *lang = cell(&f, 6), *fill = cell(&f, 7);
             if (strcmp(section, sec))
             {
                 free(section);
                 section = copyString(sec);
-                print(&out, "\t.section .rodata%s%s\n", section[0] ? "." : "", section);
+                print(&out,
+                      "\t.section .rodata%s%s\n",
+                      section[0] ? "." : "",
+                      section);
             }
             if (lang[0])
                 emitEditionIfdef(&out, edition, lang);
@@ -148,9 +159,13 @@ int main(int argc, char **argv)
         {
             size_t end = first;
 
-            while (end < lists.len && !strcmp(lists.items[end], lists.items[first]))
+            while (end < lists.len
+                   && !strcmp(lists.items[end], lists.items[first]))
                 end++;
-            print(&out, "\t.balign 4\n\t.global %s\n%s:\n", lists.items[first], lists.items[first]);
+            print(&out,
+                  "\t.balign 4\n\t.global %s\n%s:\n",
+                  lists.items[first],
+                  lists.items[first]);
             for (size_t row = first; row < end; row++)
             {
                 char *text = camelCase(names.items[row]);
@@ -166,7 +181,8 @@ int main(int argc, char **argv)
             {
                 size_t earlier = 0;
 
-                while (earlier < row && strcmp(names.items[earlier], names.items[row]))
+                while (earlier < row
+                       && strcmp(names.items[earlier], names.items[row]))
                     earlier++;
                 if (earlier < row)
                     continue;
@@ -178,10 +194,12 @@ int main(int argc, char **argv)
                 print(&out, ".L%s:\n", text);
                 free(text);
                 int open = 0;
-                for (size_t l = 0; l < sizeof LANGUAGES / sizeof *LANGUAGES; l++)
+                for (size_t l = 0; l < sizeof LANGUAGES / sizeof *LANGUAGES;
+                     l++)
                 {
-                    char *lp = formatString("%s/%s_%s.png", folder, names.items[row], LANGUAGES[l]);
-                    bool  found = exists(lp);
+                    char *lp = formatString(
+                        "%s/%s_%s.png", folder, names.items[row], LANGUAGES[l]);
+                    bool found = exists(lp);
 
                     free(lp);
                     if (!found)
@@ -195,7 +213,11 @@ int main(int argc, char **argv)
                           form);
                     open++;
                 }
-                print(&out, "\t.incbin \"%s/%s.%s\"\n", folder, names.items[row], form);
+                print(&out,
+                      "\t.incbin \"%s/%s.%s\"\n",
+                      folder,
+                      names.items[row],
+                      form);
                 while (open--)
                     print(&out, "\t.endif\n");
             }

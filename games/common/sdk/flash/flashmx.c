@@ -4,8 +4,8 @@
 #include "sdk/flash.h"
 #include "sdk/flash_data.h"
 
-// The id a Panasonic chip answers with (Flash_ChipPanasonic's): its device id 0x1b above the maker
-// id 0x32.
+// The id a Panasonic chip answers with (Flash_ChipPanasonic's): its device id
+// 0x1b above the maker id 0x32.
 #define FLASH_ID_PANASONIC (0x1b << 8 | 0x32)
 
 // clang-format off
@@ -35,10 +35,10 @@ const struct FlashSetupInfo Flash_ChipMacronix = {
     .eraseSector = EraseFlashSector,
     .wait        = WaitForFlashWrite,
     .maxTime     = (u16 *)Flash_MaxTimeMacronix,
-    .type        = {.romSize = 65536,
-                    .sector  = {.size = 4096, .shift = 12, .count = 16, .top = 0},
-                    .wait    = {3, 1},
-                    .id      = {.joined = FLASH_ID_MACRONIX}},
+    .type = {.romSize = 65536,
+             .sector  = {.size = 4096, .shift = 12, .count = 16, .top = 0},
+             .wait    = {3, 1},
+             .id      = {.joined = FLASH_ID_MACRONIX}},
 };
 
 const struct FlashSetupInfo Flash_ChipPanasonic = {
@@ -47,8 +47,8 @@ const struct FlashSetupInfo Flash_ChipPanasonic = {
     .eraseSector = EraseFlashSector,
     .wait        = WaitForFlashWrite,
     .maxTime     = (u16 *)Flash_MaxTimePanasonic,
-    .type        = {.romSize = 65536,
-                    .sector  = {.size = 4096, .shift = 12, .count = 16, .top = 0},
-                    .wait    = {0, 2},
-                    .id      = {.joined = FLASH_ID_PANASONIC}},
+    .type = {.romSize = 65536,
+             .sector  = {.size = 4096, .shift = 12, .count = 16, .top = 0},
+             .wait    = {0, 2},
+             .id      = {.joined = FLASH_ID_PANASONIC}},
 };

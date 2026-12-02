@@ -1,20 +1,23 @@
-// The canvas a field effect draws into and its darkening, an actor appearing in a whirl of sparks,
-// and the field particles that fly to their targets. Part of field_psynergy.c.
+// The canvas a field effect draws into and its darkening, an actor appearing in
+// a whirl of sparks, and the field particles that fly to their targets. Part of
+// field_psynergy.c.
 
-// Moves a 2D point by its velocity, damped and pulled by gravity (fdAdvanceWithGravity2D).
+// Moves a 2D point by its velocity, damped and pulled by gravity
+// (fdAdvanceWithGravity2D).
 void fdBattleEffectStepVector2(Sint32 *vector, Sint32 damping, Sint32 gravity)
 {
     fdAdvanceWithGravity2D(vector, damping, gravity);
 }
 
-// Moves a 3D point by its velocity, damped and pulled by gravity (fdAdvanceWithGravity3D).
+// Moves a 3D point by its velocity, damped and pulled by gravity
+// (fdAdvanceWithGravity3D).
 void fdBattleEffectStepVector3(Sint32 *vector, Sint32 damping, Sint32 gravity)
 {
     fdAdvanceWithGravity3D(vector, damping, gravity);
 }
 
-// Plots a pixel of colour color at (x, y) on the half canvas, the first 64-pixel square of the
-// pair.
+// Plots a pixel of colour color at (x, y) on the half canvas, the first
+// 64-pixel square of the pair.
 void fdBattleEffectPlotHalfCanvasPixel(Sint32 x, Sint32 y, Sint32 color)
 {
     Uint16 *map = RamHeapSlots->canvasMap;
@@ -24,8 +27,8 @@ void fdBattleEffectPlotHalfCanvasPixel(Sint32 x, Sint32 y, Sint32 color)
     canvas[map[(y << 6) + x]] = color;
 }
 
-// Plots a pixel of colour color at (x, y) on the 128-pixel-wide canvas pair: x from 64 lands on the
-// second canvas.
+// Plots a pixel of colour color at (x, y) on the 128-pixel-wide canvas pair: x
+// from 64 lands on the second canvas.
 void fdBattleEffectPlotCanvasPixel(Sint32 x, Sint32 y, Sint32 color)
 {
     Uint16 *map    = RamHeapSlots->canvasMap;
@@ -39,9 +42,10 @@ void fdBattleEffectPlotCanvasPixel(Sint32 x, Sint32 y, Sint32 color)
     canvas[map[(y << 6) + x]] = color;
 }
 
-// Draws a line of half canvas pixels from x0, y0 to x1, y1, Bresenham's way: one pixel per step
-// along the longer axis.
-void fdBattleEffectDrawHalfCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sint32 color)
+// Draws a line of half canvas pixels from x0, y0 to x1, y1, Bresenham's way:
+// one pixel per step along the longer axis.
+void fdBattleEffectDrawHalfCanvasLine(
+    Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sint32 color)
 {
     Sint32 dx = x1 - x0;
     Sint32 dy;
@@ -103,9 +107,12 @@ void fdBattleEffectDrawHalfCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1
     }
 }
 
-// Draws a circle of the given radius round (cx, cy) on the half canvas, by the midpoint method:
-// each step plots the eight symmetric points.
-void fdBattleEffectDrawHalfCanvasCircle(Sint32 cx, Sint32 cy, Sint32 radius, Sint32 color)
+// Draws a circle of the given radius round (cx, cy) on the half canvas, by the
+// midpoint method: each step plots the eight symmetric points.
+void fdBattleEffectDrawHalfCanvasCircle(Sint32 cx,
+                                        Sint32 cy,
+                                        Sint32 radius,
+                                        Sint32 color)
 {
     Sint32 x = radius;
     Sint32 y;
@@ -131,9 +138,9 @@ void fdBattleEffectDrawHalfCanvasCircle(Sint32 cx, Sint32 cy, Sint32 radius, Sin
     }
 }
 
-// Copies a width by height block of colour indices onto the half canvas at x, y, skipping zeros
-// (clear pixels). Nothing is drawn of a block that would not fit inside the canvas's first 63
-// pixels each way.
+// Copies a width by height block of colour indices onto the half canvas at x,
+// y, skipping zeros (clear pixels). Nothing is drawn of a block that would not
+// fit inside the canvas's first 63 pixels each way.
 void fdBattleEffectDrawCanvasBlock(
     const Uint8 *src, Sint32 x, Sint32 y, Sint32 width, Sint32 height)
 {
@@ -155,12 +162,13 @@ void fdBattleEffectDrawCanvasBlock(
     }
 }
 
-// The canvas's ramp of colours, from colour 224 (palette 14 of the 256-colour canvas), which the
-// darkening maps index by a colour's place in it.
+// The canvas's ramp of colours, from colour 224 (palette 14 of the 256-colour
+// canvas), which the darkening maps index by a colour's place in it.
 #define CANVAS_RAMP_COLORS 32
 
 // Maps each drawn (nonzero) canvas pixel of buffer, count of them, through
-// ColorBufferDarkenOneLevelMap, one level darker down the ramp of colours 224 to 254.
+// ColorBufferDarkenOneLevelMap, one level darker down the ramp of colours 224
+// to 254.
 void fdColorBufferDarkenOneLevel(Uint8 *buf, Sint32 count)
 {
     if (count > 0)
@@ -213,7 +221,8 @@ void fdColorBufferDarkenFourLevels(Uint8 *buf, Sint32 count)
     }
 }
 
-// The depth the canvas sprite is drawn at, between OAM_DEPTH_WINDOW and OAM_DEPTH_FRONT.
+// The depth the canvas sprite is drawn at, between OAM_DEPTH_WINDOW and
+// OAM_DEPTH_FRONT.
 #define CANVAS_SPRITE_DEPTH 250
 #define BG_VRAM             ((void *)BG_CHAR_BLOCK(0))
 #define TILE_SIZE           32
@@ -221,9 +230,9 @@ void fdColorBufferDarkenFourLevels(Uint8 *buf, Sint32 count)
 // The canvas in words, as one 32-bit DMA.
 #define CANVAS_DMA          DMA_COPY_WORDS(CANVAS_SPRITE_BYTES / 4)
 
-// The canvas's tick callback: counts the tick and carries out the command the effect left for it,
-// copying the canvas into the sprite's tiles (or to the start of BG VRAM), and clearing or fading
-// it after the copy.
+// The canvas's tick callback: counts the tick and carries out the command the
+// effect left for it, copying the canvas into the sprite's tiles (or to the
+// start of BG VRAM), and clearing or fading it after the copy.
 void fdBattleEffectUploadCanvas(void)
 {
     CANVAS_SPR_STATE *state  = RamHeapSlots->canvasSprite;
@@ -233,7 +242,9 @@ void fdBattleEffectUploadCanvas(void)
     state->frame++;
     switch (state->command)
     {
-        case CANVAS_UPLOAD: syDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3); break;
+        case CANVAS_UPLOAD:
+            syDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3);
+            break;
         case CANVAS_UPLOAD_AND_CLEAR:
             syDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3);
             syWordsFill(canvas, CANVAS_SPRITE_BYTES, 0);
@@ -251,14 +262,18 @@ void fdBattleEffectUploadCanvas(void)
             fdColorBufferDarkenFourLevels(canvas, CANVAS_SPRITE_BYTES);
             break;
         case CANVAS_UPLOAD_TO_BG:
-            syDMAXCopy(canvas, BG_VRAM, DMA_COPY_WORDS(CANVAS_SPRITE_BYTES * 2 / 4), REG_DMA3);
+            syDMAXCopy(canvas,
+                       BG_VRAM,
+                       DMA_COPY_WORDS(CANVAS_SPRITE_BYTES * 2 / 4),
+                       REG_DMA3);
             break;
     }
     state->command = 0;
 }
 
-// The canvas sprite's tick callback: places the sprite at the state's position (whole pixels),
-// scale and angle, and draws it. A sprite scaled to nothing is not drawn.
+// The canvas sprite's tick callback: places the sprite at the state's position
+// (whole pixels), scale and angle, and draws it. A sprite scaled to nothing is
+// not drawn.
 void fdBattleEffectDrawCanvasSprite(void)
 {
     CANVAS_SPR_STATE *state  = RamHeapSlots->canvasSprite;
@@ -271,7 +286,8 @@ void fdBattleEffectDrawCanvasSprite(void)
     {
         if (state->mode == CANVAS_SPRITE_16_COLORS)
         {
-            fdEffectSpriteInit(&state->sprite, 32, 32, OBJ_SIZE_64X64, state->tile);
+            fdEffectSpriteInit(
+                &state->sprite, 32, 32, OBJ_SIZE_64X64, state->tile);
             state->sprite.oam.fullColor = 0;
             state->sprite.oam.palette   = CANVAS_PALETTE;
             state->sprite.oam.priority  = state->priority;
@@ -285,7 +301,8 @@ void fdBattleEffectDrawCanvasSprite(void)
         }
         if (state->mode == CANVAS_SPRITE_256_COLORS)
         {
-            fdEffectSpriteInit(&state->sprite, 32, 32, OBJ_SIZE_64X64, state->tile);
+            fdEffectSpriteInit(
+                &state->sprite, 32, 32, OBJ_SIZE_64X64, state->tile);
             state->sprite.oam.fullColor = 1;
             state->sprite.oam.palette   = 0;
             state->sprite.oam.priority  = state->priority;
@@ -312,18 +329,21 @@ void fdBattleEffectDrawCanvasSprite(void)
     state->drawnFrame++;
 }
 
-// Starts the canvas sprite of the field Psynergy scenes: its state, a cleared 64x64 canvas copied
-// into the sprite's tiles, and a map from each canvas pixel (row by row) to its place in the tiles.
-// fdBattleEffectDrawCanvasSprite draws the sprite and fdBattleEffectUploadCanvas uploads the canvas
-// each tick; fdBattleEffectEndCanvasSprite ends it.
+// Starts the canvas sprite of the field Psynergy scenes: its state, a cleared
+// 64x64 canvas copied into the sprite's tiles, and a map from each canvas pixel
+// (row by row) to its place in the tiles. fdBattleEffectDrawCanvasSprite draws
+// the sprite and fdBattleEffectUploadCanvas uploads the canvas each tick;
+// fdBattleEffectEndCanvasSprite ends it.
 void fdBattleEffectStartCanvasSprite(void)
 {
     WIN_STATE        *windowState = (WIN_STATE *)RamHeapSlots->windowState;
-    CANVAS_SPR_STATE *state       = syHeapSlotAllocate(HEAP_SLOT_CANVAS_SPRITE, sizeof(*state));
-    Uint8            *canvas = syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_SPRITE_BYTES);
-    Uint16           *map;
-    Sint32            y;
-    Sint32            x;
+    CANVAS_SPR_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_CANVAS_SPRITE, sizeof(*state));
+    Uint8 *canvas =
+        syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_SPRITE_BYTES);
+    Uint16 *map;
+    Sint32  y;
+    Sint32  x;
 
     IWRAM_FILL_WORDS(state, sizeof(*state), 0);
     state->tile     = windowState->glyphTiles;
@@ -342,15 +362,15 @@ void fdBattleEffectStartCanvasSprite(void)
                REG_DMA3);
 
     // Where each pixel of the canvas sits in its 8x8 tiles.
-    map =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_CANVAS_MAP, CANVAS_WIDTH * CANVAS_WIDTH * sizeof(Uint16));
+    map = syHeapSlotAllocateEWRAM(HEAP_SLOT_CANVAS_MAP,
+                                  CANVAS_WIDTH * CANVAS_WIDTH * sizeof(Uint16));
     for (y = 0; y < CANVAS_WIDTH; y++)
     {
         for (x = 0; x < CANVAS_WIDTH; x++)
         {
             Sint32 row    = y & 7;
             Sint32 column = x & 7;
-            *map++        = ((((y >> 3) * 8 + (x >> 3)) * 8) + row) * 8 + column;
+            *map++ = ((((y >> 3) * 8 + (x >> 3)) * 8) + row) * 8 + column;
         }
     }
 
@@ -358,8 +378,8 @@ void fdBattleEffectStartCanvasSprite(void)
     sySetEvent(fdBattleEffectUploadCanvas, EVENT_PASS_VBLANK - 20);
 }
 
-// Ends the canvas sprite: stops its draw and upload callbacks, waits a tick and frees its sprite
-// state, canvas and pixel map.
+// Ends the canvas sprite: stops its draw and upload callbacks, waits a tick and
+// frees its sprite state, canvas and pixel map.
 void fdBattleEffectEndCanvasSprite(void)
 {
     syCloseEvent(fdBattleEffectDrawCanvasSprite);
@@ -373,8 +393,8 @@ void fdBattleEffectEndCanvasSprite(void)
 // The sparks that circle an actor as it appears.
 #define APPEAR_SPARK_COUNT 64
 
-// fdActorAppearInSparks's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the spark picture, and the
-// sparks that circle the actor and their sprites.
+// fdActorAppearInSparks's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the spark
+// picture, and the sparks that circle the actor and their sprites.
 typedef struct APPEAR_SPARKS_STATE
 {
     Uint8       picture[1024];
@@ -384,26 +404,27 @@ typedef struct APPEAR_SPARKS_STATE
 
 // The ticks one spark lives.
 #define SPARK_LIFE          50
-// The appearance's phases: sparks gather alone at first, then the actor spins and widens among
-// them.
+// The appearance's phases: sparks gather alone at first, then the actor spins
+// and widens among them.
 #define PHASE_SPARKS_GATHER 0
 #define PHASE_ACTOR_WIDENS  1
 #define PHASE_DONE          999
 // RESOURCE_SPARKLE_FADE's sparkles, each smaller and fainter than the last.
 #define SPARKLE_PICTURES    4
-// The ticks the sparks keep coming, and the ticks the actor then takes to widen from nothing to
-// full width.
+// The ticks the sparks keep coming, and the ticks the actor then takes to widen
+// from nothing to full width.
 #define APPEAR_SPAWN_TICKS  10
 #define APPEAR_WIDEN_TICKS  64
 
-// An actor appears in a whirl of sparks, as Alex does on Venus Lighthouse: APPEAR_SPARK_COUNT
-// sparkles (RESOURCE_SPARKLE_FADE) circle round where it stands, each rising and closing in for
-// SPARK_LIFE ticks. The actor spins and widens from nothing to full width over APPEAR_WIDEN_TICKS,
-// when its shadow shows again, and the sparks stop coming APPEAR_SPAWN_TICKS later.
+// An actor appears in a whirl of sparks, as Alex does on Venus Lighthouse:
+// APPEAR_SPARK_COUNT sparkles (RESOURCE_SPARKLE_FADE) circle round where it
+// stands, each rising and closing in for SPARK_LIFE ticks. The actor spins and
+// widens from nothing to full width over APPEAR_WIDEN_TICKS, when its shadow
+// shows again, and the sparks stop coming APPEAR_SPAWN_TICKS later.
 void fdActorAppearInSparks(Sint32 actorId)
 {
-    APPEAR_SPARKS_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(APPEAR_SPARKS_STATE));
+    APPEAR_SPARKS_STATE *state = syHeapSlotAllocate(
+        HEAP_SLOT_BATTLE_EFFECT, sizeof(APPEAR_SPARKS_STATE));
     Sint32       phase;
     Sint32       entry;
     Sint32       tiles;
@@ -429,7 +450,11 @@ void fdActorAppearInSparks(Sint32 actorId)
         sprite = &state->sprites[i];
         // Set up as Teleport's sparks are; each draw picks its sparkle again.
         fdEffectSpriteInit(
-            sprite, 4, 4, 0, tiles + (i & (ORB_PICTURES - 1)) * OBJ_TILES_PER_8BPP_TILE);
+            sprite,
+            4,
+            4,
+            0,
+            tiles + (i & (ORB_PICTURES - 1)) * OBJ_TILES_PER_8BPP_TILE);
         sprite->oam.fullColor = 1;
         sprite->oam.palette   = 0;
         sprite->depth         = fdActorGetSpriteDepth(actor);
@@ -485,10 +510,11 @@ void fdActorAppearInSparks(Sint32 actorId)
                     else
                         sprite->depth = depth - 2;
                     fdCameraWorldToScreen(pos);
-                    sprite->x = pos[0];
-                    sprite->y = pos[2];
-                    sprite->oam.index =
-                        tiles + (spark->age & (SPARKLE_PICTURES - 1)) * OBJ_TILES_PER_8BPP_TILE;
+                    sprite->x         = pos[0];
+                    sprite->y         = pos[2];
+                    sprite->oam.index = tiles
+                                      + (spark->age & (SPARKLE_PICTURES - 1))
+                                            * OBJ_TILES_PER_8BPP_TILE;
                     fdEffectSpriteDraw(sprite);
                     spark->angle  += TRIG_TURN / 32;
                     spark->radius -= toFIXED(1) / 5;
@@ -533,8 +559,8 @@ void fdActorAppearInSparks(Sint32 actorId)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
-// Updates one field particle: counts its age, runs its callback (after any delay), moves it and
-// draws it.
+// Updates one field particle: counts its age, runs its callback (after any
+// delay), moves it and draws it.
 void fdParticleUpdate(FIELD_PARTICLE *effect)
 {
     if (effect->active != 0)
@@ -554,15 +580,16 @@ void fdParticleUpdate(FIELD_PARTICLE *effect)
     }
 }
 
-// A particle marked FIELD_PARTICLE_LIFTED_BY_Z is raised to this height less its row, in pixels,
-// and pushed as far down the field. The two cancel on screen, but its depth (height plus row, in
-// fdRenderApplyProjectedPlacement) becomes twice this less its row, far past the depth list's end,
-// so it is drawn in the last slot an actor can take (OAM_DEPTH_WINDOW - 1), in front of everything
-// that stands on the field.
+// A particle marked FIELD_PARTICLE_LIFTED_BY_Z is raised to this height less
+// its row, in pixels, and pushed as far down the field. The two cancel on
+// screen, but its depth (height plus row, in fdRenderApplyProjectedPlacement)
+// becomes twice this less its row, far past the depth list's end, so it is
+// drawn in the last slot an actor can take (OAM_DEPTH_WINDOW - 1), in front of
+// everything that stands on the field.
 #define PARTICLE_FRONT_LIFT 508
 
-// Draws a field particle at its screen position and scale, when it is near the screen: x from -32
-// to 272 pixels and z from -32 to 224, both exclusive.
+// Draws a field particle at its screen position and scale, when it is near the
+// screen: x from -32 to 272 pixels and z from -32 to 224, both exclusive.
 void fdParticleDraw(FIELD_PARTICLE *object)
 {
     SPR   *sprite;
@@ -578,14 +605,14 @@ void fdParticleDraw(FIELD_PARTICLE *object)
     scale[1] = syMulFX(object->scaleY, sprite->scale);
     SET_VECTOR(pos, object->x, offset, object->z + offset);
     pos[3] = 0;
-    if (object->x > -toFIXED(32) && object->x < toFIXED(272) && object->z > -toFIXED(32)
-        && object->z < toFIXED(224))
+    if (object->x > -toFIXED(32) && object->x < toFIXED(272)
+        && object->z > -toFIXED(32) && object->z < toFIXED(224))
         fdRenderApplyProjectedPlacementStub(sprite, pos, scale, 0);
 }
 
-// Moves a field particle toward its target, turning at most turnStepMax a tick when
-// turnStepLimited is set and speeding up by acceleration to speedMax. One that stops at its target
-// lands on it once within 8 pixels.
+// Moves a field particle toward its target, turning at most turnStepMax a tick
+// when turnStepLimited is set and speeding up by acceleration to speedMax. One
+// that stops at its target lands on it once within 8 pixels.
 void fdParticleUpdateMotion(FIELD_PARTICLE *effect)
 {
     Sint32 dx;
@@ -680,9 +707,9 @@ void fdParticleSetCallback(FIELD_PARTICLE *effect, EFFECT_CALLBACK callback)
     effect->state         = 0;
 }
 
-// Starts a field particle with a sprite of the given kind at (x, z), at full size and in front of
-// everything: it will fly to its target at up to 2 pixels a tick, turning a limited step at a time,
-// and stop there.
+// Starts a field particle with a sprite of the given kind at (x, z), at full
+// size and in front of everything: it will fly to its target at up to 2 pixels
+// a tick, turning a limited step at a time, and stop there.
 void fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, Sint32 z)
 {
     SPR *animation;
@@ -699,9 +726,10 @@ void fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, Sint32 z)
     effect->acceleration = toFIXED(1);
     effect->originX      = x;
     effect->originZ      = z;
-    // BUG: fdSpriteCreateStub can return NULL, but this and the animation setup below still require
-    // a sprite. Callers also immediately use it, so guarding this store alone would not establish
-    // allocation-failure recovery.
+    // BUG: fdSpriteCreateStub can return NULL, but this and the animation setup
+    // below still require a sprite. Callers also immediately use it, so
+    // guarding this store alone would not establish allocation-failure
+    // recovery.
     {
         SPR *sprite   = effect->sprite;
         sprite->flags = 0;

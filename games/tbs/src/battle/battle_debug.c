@@ -1,26 +1,30 @@
-// Debug: the parameter sets, the message viewer and the battle test menu. Part of battle.c.
+// Debug: the parameter sets, the message viewer and the battle test menu. Part
+// of battle.c.
 
 #include "battle_internal.h"
 
 // The first message of the viewer's second range.
-#define DEBUG_SECOND_RANGE_FIRST                                                                   \
-    BY_LANGUAGE(MsgDebugSecondForm,                                                                \
-                MsgBecameCursed,                                                                   \
-                MsgEnd,                                                                            \
-                MsgDebugSecondForm,                                                                \
-                MsgEnd,                                                                            \
+#define DEBUG_SECOND_RANGE_FIRST                                               \
+    BY_LANGUAGE(MsgDebugSecondForm,                                            \
+                MsgBecameCursed,                                               \
+                MsgEnd,                                                        \
+                MsgDebugSecondForm,                                            \
+                MsgEnd,                                                        \
                 MsgDebugSecondForm)
 
-// How far R and L, or Up and Down in the battle test's chooser, step through a list at once.
+// How far R and L, or Up and Down in the battle test's chooser, step through a
+// list at once.
 #define DEBUG_LARGE_STEP             10
 // The number a browsed message's number placeholder shows.
 #define DEBUG_SAMPLE_NUMBER          999
 
-// The last row of DebugParameterSets; the scan reports a missing parameter set past it.
+// The last row of DebugParameterSets; the scan reports a missing parameter set
+// past it.
 #define DEBUG_PARAMETER_SET_LAST_ROW 332
 
-// Debug: replaces the party with parameter set number set, each member at its level with its Djinn,
-// abilities and equipped items. Returns 1 when the table ends before that set.
+// Debug: replaces the party with parameter set number set, each member at its
+// level with its Djinn, abilities and equipped items. Returns 1 when the table
+// ends before that set.
 Sint32 btDebugParamSetLoad(Sint32 set)
 {
     // The next Djinni number of each element to hand out.
@@ -34,7 +38,8 @@ Sint32 btDebugParamSetLoad(Sint32 set)
     Sint32 i;
 
     notFound = FALSE;
-    // Empty the active party; the parameter set's rows add its party members back.
+    // Empty the active party; the parameter set's rows add its party members
+    // back.
     gmPartyRemoveMemberStub(ISAAC);
     gmPartyRemoveMemberStub(GARET);
     gmPartyRemoveMemberStub(IVAN);
@@ -45,8 +50,8 @@ Sint32 btDebugParamSetLoad(Sint32 set)
     for (i = 0; i < ELEMENT_COUNT; i++)
         nextDjinn[i] = 0;
 
-    // Parameter sets are runs of rows each ended by a DEBUG_PARAMETER_SET_END row; skip to the run
-    // numbered set and apply its rows.
+    // Parameter sets are runs of rows each ended by a DEBUG_PARAMETER_SET_END
+    // row; skip to the run numbered set and apply its rows.
     for (row = 0;; row++)
     {
         unitId = DebugParameterSets[row].unitId;
@@ -82,13 +87,17 @@ Sint32 btDebugParamSetLoad(Sint32 set)
         for (i = 0; i < 2; i++)
         {
             if (DebugParameterSets[row].abilities[i] != 0)
-                gmUnitLearnPsynergyStub(unitId, DebugParameterSets[row].abilities[i]);
+                gmUnitLearnPsynergyStub(unitId,
+                                        DebugParameterSets[row].abilities[i]);
         }
 
-        // Djinn are numbered across the party, so no two party members get the same.
+        // Djinn are numbered across the party, so no two party members get the
+        // same.
         for (i = 0; i < ELEMENT_COUNT; i++)
         {
-            for (djinnIndex = 0; djinnIndex < DebugParameterSets[row].djinnCounts[i]; djinnIndex++)
+            for (djinnIndex = 0;
+                 djinnIndex < DebugParameterSets[row].djinnCounts[i];
+                 djinnIndex++)
             {
                 gmDjinnGiveStub(unitId, i, nextDjinn[i]);
                 gmDjinnSetStub(unitId, i, nextDjinn[i]);
@@ -96,26 +105,30 @@ Sint32 btDebugParamSetLoad(Sint32 set)
             }
         }
 
-        // Empty the inventory, removing slot 0 one time more than there are slots, then add and
-        // equip the row's items.
+        // Empty the inventory, removing slot 0 one time more than there are
+        // slots, then add and equip the row's items.
         for (i = 0; i < INVENTORY_SLOTS + 1; i++)
             gmInventoryRemoveStub(unitId, 0);
         for (i = 0; i < 4; i++)
         {
             if (DebugParameterSets[row].items[i] != 0)
                 gmInventoryEquipStub(
-                    unitId, gmInventoryAddItemStub(unitId, DebugParameterSets[row].items[i]));
+                    unitId,
+                    gmInventoryAddItemStub(unitId,
+                                           DebugParameterSets[row].items[i]));
         }
     }
     return notFound;
 }
 
 // The highest message index the viewer reaches.
-#define DEBUG_VIEW_LIMIT                                                                           \
-    (MsgLaliveroHowDidSearchForSheba - MsgBabiLighthouseTheyWereTerribleWeWereAbsolutely + 5)
+#define DEBUG_VIEW_LIMIT                                                       \
+    (MsgLaliveroHowDidSearchForSheba                                           \
+     - MsgBabiLighthouseTheyWereTerribleWeWereAbsolutely + 5)
 
-// Debug: a message viewer that never returns, showing one message at a time with sample arguments.
-// Left and Right step it, L and R by ten, Up, Down and B pick the range, and A shows it again.
+// Debug: a message viewer that never returns, showing one message at a time
+// with sample arguments. Left and Right step it, L and R by ten, Up, Down and B
+// pick the range, and A shows it again.
 void btDebugBattleViewMessages(void)
 {
     Uint16  text[64];
@@ -140,21 +153,24 @@ void btDebugBattleViewMessages(void)
     for (;;)
     {
         index = 0;
-        IO_WRITE16(DISPCNT_OBJ_ON | DISPCNT_BG1_ON | DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP
-                       | DISPCNT_MODE_1,
+        IO_WRITE16(DISPCNT_OBJ_ON | DISPCNT_BG1_ON | DISPCNT_BG0_ON
+                       | DISPCNT_OBJ_1D_MAP | DISPCNT_MODE_1,
                    &REG_DISPCNT);
-        // The fastest text speed (window/message_speed.c: 0 to 2, slowest first).
+        // The fastest text speed (window/message_speed.c: 0 to 2, slowest
+        // first).
         MainRoutineStateWork.msgSpeed = 2;
         for (;;)
         {
             // Sample arguments for the message's placeholders.
             mnMessageArgumentClearAllStub();
-            mnMessageArgumentPushStub(DEBUG_SAMPLE_NUMBER, MESSAGE_ARGUMENT_NUMBER);
+            mnMessageArgumentPushStub(DEBUG_SAMPLE_NUMBER,
+                                      MESSAGE_ARGUMENT_NUMBER);
             mnMessageArgumentPushStub(0, MESSAGE_ARGUMENT_CLASS);
             mnMessageArgumentPushStub(1, MESSAGE_ARGUMENT_ACTOR);
             mnMessageArgumentPushStub(1, MESSAGE_ARGUMENT_ITEM);
             mnMessageArgumentPushStub(2, MESSAGE_ARGUMENT_ABILITY);
-            // The window at tile (2, 10) for the first range, (2, 2) for the second.
+            // The window at tile (2, 10) for the first range, (2, 2) for the
+            // second.
             if (secondRange == 0)
             {
                 msg       = MsgBabiLighthouseTheyWereTerribleWeWereAbsolutely;
@@ -167,8 +183,8 @@ void btDebugBattleViewMessages(void)
             }
             sySynch(10);
 
-            // Wait for a key that picks another message, or for A once the message has been shown
-            // in full.
+            // Wait for a key that picks another message, or for A once the
+            // message has been shown in full.
             for (;;)
             {
                 if (PerRepeat & KEY_B)
@@ -213,14 +229,14 @@ void btDebugBattleViewMessages(void)
     }
 }
 
-// The encounter the debug battle starts with (two or three Kobolds), and the Djinn tutorial's: rows
-// of formations.c.
+// The encounter the debug battle starts with (two or three Kobolds), and the
+// Djinn tutorial's: rows of formations.c.
 #define DEBUG_FIRST_ENCOUNTER    257
 #define DJINN_TUTORIAL_ENCOUNTER 28
 
-// Debug: the battle test menu, which never returns. It fights the first encounter again and again
-// with auto battle on, unless Down is held at the start to open the chooser of encounter and
-// parameter set.
+// Debug: the battle test menu, which never returns. It fights the first
+// encounter again and again with auto battle on, unless Down is held at the
+// start to open the chooser of encounter and parameter set.
 void btDebugBattleRunMenu(void)
 {
     Sint32 startModeSet = 0;

@@ -1,7 +1,8 @@
-// The World Map's placed actors, which both the World Map's and the staff credits' overlays keep a
-// copy of, included as text: the exit chosen by the side the leader approaches a place from, the
-// event that shows the places' actors coming into view and releases those leaving it, and the
-// sparks and particles about the ship.
+// The World Map's placed actors, which both the World Map's and the staff
+// credits' overlays keep a copy of, included as text: the exit chosen by the
+// side the leader approaches a place from, the event that shows the places'
+// actors coming into view and releases those leaving it, and the sparks and
+// particles about the ship.
 
 #include "types.h"
 #include "system.h"
@@ -19,9 +20,10 @@
 
 extern ACTOR *WorldMapPlacedActors[];
 
-// Unused: chooses a passage exit from the leader's east-west approach: exitBefore while the leader
-// is west of the place's actor, else exitAfter.
-UNUSED void   scWorldMapSelectExitByX(Sint32 cue, Sint32 exitBefore, Sint32 exitAfter)
+// Unused: chooses a passage exit from the leader's east-west approach:
+// exitBefore while the leader is west of the place's actor, else exitAfter.
+UNUSED void
+scWorldMapSelectExitByX(Sint32 cue, Sint32 exitBefore, Sint32 exitAfter)
 {
     FIELD_STATE *state;
     ACTOR       *area;
@@ -64,14 +66,14 @@ void scWorldMapSelectExitByZ(Sint32 cue, Sint32 exitBefore, Sint32 exitAfter)
 
 extern Sint32 WorldMapPlacedActorScript[];
 
-// Each tick: creates the actor of each place (fdWorldMapPlacesGetTable) whose flag shows it as it
-// comes within reach of the camera, releases those that leave it, and raises a place's step cue
-// when the leader touches its actor; in Sand's form on the World Map it asks for Sand again, at no
-// PP, instead.
+// Each tick: creates the actor of each place (fdWorldMapPlacesGetTable) whose
+// flag shows it as it comes within reach of the camera, releases those that
+// leave it, and raises a place's step cue when the leader touches its actor; in
+// Sand's form on the World Map it asks for Sand again, at no PP, instead.
 void          scWorldMapUpdatePlacedActors(void)
 {
-    const WORLD_MAP_PLACE *placement   = fdWorldMapPlacesGetTable();
-    ACTOR                 *leader      = fdActorGetById(fdPartyGetLeaderActor());
+    const WORLD_MAP_PLACE *placement = fdWorldMapPlacesGetTable();
+    ACTOR                 *leader    = fdActorGetById(fdPartyGetLeaderActor());
     Sint32                 leaderReach = leader->sprite->scale * leader->radius;
     Uint32                 i;
     FIXED                  left, right, top, bottom;
@@ -94,7 +96,8 @@ void          scWorldMapUpdatePlacedActors(void)
         top    = actor->z.fixed - toFIXED(450);
         bottom = actor->z.fixed + toFIXED(300);
     }
-    for (i = 0, slot = WorldMapPlacedActors; i < MAP_SCREEN_PLACE_COUNT && placement->place != 0;
+    for (i = 0, slot = WorldMapPlacedActors;
+         i < MAP_SCREEN_PLACE_COUNT && placement->place != 0;
          i++, slot++, placement++)
     {
         FIXED px, pz;
@@ -143,7 +146,8 @@ void          scWorldMapUpdatePlacedActors(void)
                     {
                         if (syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS) == 0)
                         {
-                            if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_WORLD_SAND)
+                            if (MainRoutineStateWork.movementMode
+                                == LEADER_MOVEMENT_WORLD_SAND)
                                 state->psynergy = ACT_PACKED | ABILITY_SAND;
                             else
                                 state->stepCue = i + STEP_CUE_AREA_BASE;
@@ -161,8 +165,8 @@ void          scWorldMapUpdatePlacedActors(void)
     }
 }
 
-// Unused: unless a menu has suspended the actors, queues the World Map's backgrounds lightened
-// toward white.
+// Unused: unless a menu has suspended the actors, queues the World Map's
+// backgrounds lightened toward white.
 UNUSED void scWorldMapQueueBlend(void)
 {
     if (RamHeapSlots->actorSystem->suspended == 0)
@@ -178,7 +182,8 @@ UNUSED void scWorldMapQueueBlend(void)
 // Clears the places' actors and starts scWorldMapUpdatePlacedActors.
 void scWorldMapStartPlacedActors(void)
 {
-    syWordsClear(WorldMapPlacedActors, MAP_SCREEN_PLACE_COUNT * sizeof(ACTOR *));
+    syWordsClear(WorldMapPlacedActors,
+                 MAP_SCREEN_PLACE_COUNT * sizeof(ACTOR *));
     sySetTickEvent(scWorldMapUpdatePlacedActors, EVENT_PASS_TICK);
 }
 
@@ -192,8 +197,9 @@ UNUSED Sint32 scWorldMapGetMetatileIndex(FIXED x, FIXED z)
 // The ticks a ship's spark rises for.
 #define SPARK_RISE_TICKS 32
 
-// A spark's rise (WorldMapSparkScript): rises a pixel a tick over the actor it watches, growing and
-// shrinking again over SPARK_RISE_TICKS; returns 0 when done.
+// A spark's rise (WorldMapSparkScript): rises a pixel a tick over the actor it
+// watches, growing and shrinking again over SPARK_RISE_TICKS; returns 0 when
+// done.
 Bool scWorldMapRiseFromAnchor(ACTOR *actor)
 {
     ACTOR *parent = (ACTOR *)actor->watchedActor;
@@ -202,7 +208,8 @@ Bool scWorldMapRiseFromAnchor(ACTOR *actor)
 
     if (step >= SPARK_RISE_TICKS)
         return FALSE;
-    scale           = syMulFX(sySin(step * (DEGtoANG(180) / SPARK_RISE_TICKS)), toFIXED(5) / 4);
+    scale           = syMulFX(sySin(step * (DEGtoANG(180) / SPARK_RISE_TICKS)),
+                              toFIXED(5) / 4);
     actor->scaleX   = scale;
     actor->scaleY   = scale;
     actor->x.fixed  = parent->x.fixed;
@@ -223,7 +230,8 @@ void          scWorldMapSpawnSparkPair(ACTOR *actor)
 
     // DEAD: a scale multiplied and dropped; the ROM keeps the call.
     syMathMulFX(actor->scaleX, toFIXED(3) / 2);
-    spark = scFieldActorCreate(SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+    spark = scFieldActorCreate(
+        SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     if (spark != NULL)
     {
         spark->groundHeight = actor->groundHeight;
@@ -239,7 +247,8 @@ void          scWorldMapSpawnSparkPair(ACTOR *actor)
             sprite->priority = 1;
         }
     }
-    spark = scFieldActorCreate(SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+    spark = scFieldActorCreate(
+        SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     if (spark != NULL)
     {
         spark->groundHeight = actor->groundHeight;
@@ -267,7 +276,8 @@ void scWorldMapSpawnParticle(ACTOR *actor)
 
     // DEAD: a scale multiplied and dropped; the ROM keeps the call.
     syMulFX(actor->scaleX, toFIXED(3) / 2);
-    SET_VECTOR(pos, actor->x.fixed, actor->y.fixed + toFIXED(2), actor->z.fixed);
+    SET_VECTOR(
+        pos, actor->x.fixed, actor->y.fixed + toFIXED(2), actor->z.fixed);
     spread = syRandom();
     scFieldVectorAddPolarOffsetFX(spread * 20, syRandom(), pos);
     particle = (scFieldActorCreate(SPRITE_GLINT, pos[0], pos[1], pos[2]));

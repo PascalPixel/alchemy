@@ -1,11 +1,11 @@
-// Pound: its shine, the object it drives into the ground, and a picture's columns shifted by a
-// wave. Part of field_psynergy.c.
+// Pound: its shine, the object it drives into the ground, and a picture's
+// columns shifted by a wave. Part of field_psynergy.c.
 
 // The sparks of Pound's shine; the first 12 are drawn.
 #define POUND_SPARK_COUNT    32
 #define POUND_DRAWN_SPARKS   12
-// The shine's colours, two palettes of the canvas: blue full, red and green swinging together round
-// their middle as the cycle steps.
+// The shine's colours, two palettes of the canvas: blue full, red and green
+// swinging together round their middle as the cycle steps.
 #define POUND_SHINE_COLORS   (2 * PALETTE_COLORS)
 // The pieces the fist shatters into when it cannot come down.
 #define POUND_SHATTER_PIECES 16
@@ -22,23 +22,27 @@ typedef enum POUND_STAGE
     POUND_LIFTS       = 4  // the fist rises off the ground
 } POUND_STAGE;
 
-// Pound's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the star tiles, the shine's 32 sparks, the
-// glow under the fist, the fist itself and the stage of its fall.
+// Pound's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the star tiles, the
+// shine's 32 sparks, the glow under the fist, the fist itself and the stage of
+// its fall.
 typedef struct POUND_STATE
 {
     Uint8                   tiles[4096];
     FIELD_PSYNERGY_PARTICLE particles[POUND_SPARK_COUNT];
     EFFECT_SPR              sprites[POUND_SPARK_COUNT];
     EFFECT_SPR              glow;
-    ACTOR                  *actor;    // the fist, then what sinks into the ground
-    Sint16                  state;    // stage of the fall; FIELD_PSYNERGY_FINISHED once it ends
+    ACTOR                  *actor;    // the fist, then what sinks into the
+                                      // ground
+    Sint16                  state;    // stage of the fall;
+                                      // FIELD_PSYNERGY_FINISHED once it ends
     Sint16                  timer;    // ticks into the stage
     Sint8                   sparkles; // nonzero draws the sparks
-    Sint8                   landed;   // set on the tick the fist lands, passed to the script
+    Sint8                   landed;   // set on the tick the fist lands, passed
+                                      // to the script
 } POUND_STATE;
 
-// Event of a Pound that comes down: the fist falls and lands with a shake, the shine spreads round
-// it with its sparks, then the fist lifts again.
+// Event of a Pound that comes down: the fist falls and lands with a shake, the
+// shine spreads round it with its sparks, then the fist lifts again.
 void fdPsynergyUpdatePound(void)
 {
     POUND_STATE             *state  = RamHeapSlots->battleEffect;
@@ -51,18 +55,24 @@ void fdPsynergyUpdatePound(void)
     state->landed = 0;
     if (state->state == POUND_SHINE_GROWS)
     {
-        // Each colour is a 32nd of a turn further along the cycle, which moves on every other tick.
+        // Each colour is a 32nd of a turn further along the cycle, which moves
+        // on every other tick.
         for (i = 0; i < POUND_SHINE_COLORS; i++)
         {
-            Uint32 angle = (INTtoFIXED(((Uint32)canvas->drawnFrame >> 1) + i) + toFIXED(9)) >> 5;
-            Sint32 blue  = RGB(0, 0, RGB_LEVEL_MAX);
+            Uint32 angle =
+                (INTtoFIXED(((Uint32)canvas->drawnFrame >> 1) + i) + toFIXED(9))
+                >> 5;
+            Sint32 blue = RGB(0, 0, RGB_LEVEL_MAX);
 
-            red          = sySin(angle) * CANVAS_SHINE_SWING;
-            green = sySin((INTtoFIXED(((Uint32)canvas->drawnFrame >> 1) + i) + toFIXED(9)) >> 5)
+            red         = sySin(angle) * CANVAS_SHINE_SWING;
+            green = sySin((INTtoFIXED(((Uint32)canvas->drawnFrame >> 1) + i)
+                           + toFIXED(9))
+                          >> 5)
                   * CANVAS_SHINE_SWING;
             red   = FIXEDtoINT(red) + CANVAS_SHINE_MIDDLE;
             green = FIXEDtoINT(green) + CANVAS_SHINE_MIDDLE;
-            IO_WRITE16(RGB(0, green, 0) | blue | red, &OBJ_PLTT_COLOR(CANVAS_PALETTE, i));
+            IO_WRITE16(RGB(0, green, 0) | blue | red,
+                       &OBJ_PLTT_COLOR(CANVAS_PALETTE, i));
         }
     }
     if (state->sparkles)
@@ -89,7 +99,8 @@ void fdPsynergyUpdatePound(void)
             {
                 canvas->scaleX = toFIXED(1) / 8;
                 canvas->scaleY = toFIXED(1) / 8;
-                fdMapGridSetScreenShakeStub(toFIXED(13) / 10, toFIXED(13) / 10, toFIXED(1));
+                fdMapGridSetScreenShakeStub(
+                    toFIXED(13) / 10, toFIXED(13) / 10, toFIXED(1));
                 sySoundPlayStub(SE_POUND);
                 state->sparkles = 1;
                 state->landed   = POUND_STAGE_LANDED;
@@ -137,8 +148,8 @@ void fdPsynergyUpdatePound(void)
     state->timer++;
 }
 
-// Event of a Pound that cannot come down: the fist sinks 2.5 pixels and shrinks by 1/64 a tick for
-// 8 ticks, before it shatters.
+// Event of a Pound that cannot come down: the fist sinks 2.5 pixels and shrinks
+// by 1/64 a tick for 8 ticks, before it shatters.
 void fdPoundSinkFist(void)
 {
     POUND_STATE *state = RamHeapSlots->battleEffect;
@@ -165,35 +176,37 @@ void fdPsynergyPoundOnTarget(void)
 void fdPsynergyStartSceneSprite(void);
 void fdPsynergyShrinkToCaster(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z);
 
-// Pound ("Drive objects into the ground."): a giant fist forms over the spot 32 pixels before the
-// caster, or over the target, and comes down on it. Out of reach, or with a solid actor in the way,
-// it shatters with the error sound; else the place's Pound script runs.
+// Pound ("Drive objects into the ground."): a giant fist forms over the spot 32
+// pixels before the caster, or over the target, and comes down on it. Out of
+// reach, or with a solid actor in the way, it shatters with the error sound;
+// else the place's Pound script runs.
 void fdPsynergyPound(void)
 {
-    POUND_STATE        *state  = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(POUND_STATE));
-    FIELD_EFFECT_STATE *scene  = RamHeapSlots->fieldEffectState;
-    FIELD_STATE        *field  = RamHeapSlots->fieldState;
-    ACTOR              *child  = scene->target;
-    ACTOR              *caster = scene->caster;
-    ACTOR              *actor;
-    ACTOR              *fist;
-    CANVAS_SPR_STATE   *canvas;
-    EFFECT_SPR         *sprite;
-    EFFECT_SPR         *glow;
-    void               *pending;
-    Sint32              pos[3];
-    Sint32              starEntry;
-    Sint32              starTile;
-    Sint32              glowEntry;
-    Sint32              inReach;
-    FIXED               lift;
-    Sint32              glowTile;
-    Sint32              size = POUND_GLOW_SIZE * POUND_GLOW_SIZE / 2;
-    Sint32              riseTicks;
-    Sint32              speed;
-    Sint32              angle;
-    Sint32              frame;
-    Sint32              j;
+    POUND_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(POUND_STATE));
+    FIELD_EFFECT_STATE      *scene  = RamHeapSlots->fieldEffectState;
+    FIELD_STATE             *field  = RamHeapSlots->fieldState;
+    ACTOR                   *child  = scene->target;
+    ACTOR                   *caster = scene->caster;
+    ACTOR                   *actor;
+    ACTOR                   *fist;
+    CANVAS_SPR_STATE        *canvas;
+    EFFECT_SPR              *sprite;
+    EFFECT_SPR              *glow;
+    void                    *pending;
+    Sint32                   pos[3];
+    Sint32                   starEntry;
+    Sint32                   starTile;
+    Sint32                   glowEntry;
+    Sint32                   inReach;
+    FIXED                    lift;
+    Sint32                   glowTile;
+    Sint32                   size = POUND_GLOW_SIZE * POUND_GLOW_SIZE / 2;
+    Sint32                   riseTicks;
+    Sint32                   speed;
+    Sint32                   angle;
+    Sint32                   frame;
+    Sint32                   j;
     FIELD_PSYNERGY_PARTICLE *particle;
 
     lift = toFIXED(32);
@@ -210,7 +223,8 @@ void fdPsynergyPound(void)
     if (scene->aimAhead != 0)
     {
         // fdMeasurePsynergyHeight returns -1 where the spot is out of reach.
-        if (fdMeasurePsynergyHeight(scene->fieldPsynergy, caster, &scene->x) == -1)
+        if (fdMeasurePsynergyHeight(scene->fieldPsynergy, caster, &scene->x)
+            == -1)
             inReach = 0;
         else
             inReach = 1;
@@ -219,8 +233,10 @@ void fdPsynergyPound(void)
             for (j = 0; j < FIELD_ACTOR_COUNT; j++)
             {
                 actor = field->actors[j];
-                if (actor != NULL && actor->script != NULL && (actor->collisionFlags & ACTOR_SOLID)
-                    && fdPsynergyCheckOverlap(&scene->x, 4, &actor->x.fixed, actor->radius - 2)
+                if (actor != NULL && actor->script != NULL
+                    && (actor->collisionFlags & ACTOR_SOLID)
+                    && fdPsynergyCheckOverlap(
+                           &scene->x, 4, &actor->x.fixed, actor->radius - 2)
                            >= 0)
                 {
                     inReach = 0;
@@ -245,10 +261,11 @@ void fdPsynergyPound(void)
         fist->motionFlags = 0;
         if (field->psynergyDrawFlags & PSYNERGY_DRAW_FIXED_PRIORITY)
         {
-            if ((fist->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
+            if ((fist->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
+                == ACTOR_SPRITE_ONE)
             {
-                ((EFFECT_SPR *)fist->sprite)->oam.priority  = 1;
-                fist->priorityFlags                        &= ~ACTOR_PRIORITY_AUTOMATIC;
+                ((EFFECT_SPR *)fist->sprite)->oam.priority = 1;
+                fist->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
             }
         }
         else
@@ -294,10 +311,12 @@ void fdPsynergyPound(void)
         glow->x = pos[0];
         glow->y = pos[2];
 
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GOLD_STAR), state);
+        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GOLD_STAR),
+                             state);
         starEntry = syVRAMCacheFindFreeEntry();
         starTile  = syVRAMCacheLoad(starEntry, 256, state);
-        for (j = 0, particle = state->particles; j < POUND_SPARK_COUNT; j++, particle++)
+        for (j = 0, particle = state->particles; j < POUND_SPARK_COUNT;
+             j++, particle++)
         {
             sprite  = &state->sprites[j];
             speed   = syRandom() * 18 / 10;
@@ -340,15 +359,17 @@ void fdPsynergyPound(void)
                 sySynch(1);
             syCloseEvent(fdPoundSinkFist);
             for (j = 0; j < POUND_SHATTER_PIECES; j++)
-                fdBattleEffectSpawnScatterParticle(fist->x.fixed, fist->y.fixed, fist->z.fixed);
+                fdBattleEffectSpawnScatterParticle(
+                    fist->x.fixed, fist->y.fixed, fist->z.fixed);
             sySoundPlayStub(SE_MENU_ERROR);
             sySynch(1);
         }
         else
         {
-            pending = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
-                                        scene->fieldPsynergy,
-                                        fdSelectPsynergyTarget(scene->fieldPsynergy));
+            pending =
+                fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
+                                  scene->fieldPsynergy,
+                                  fdSelectPsynergyTarget(scene->fieldPsynergy));
             sySetEvent(fdPsynergyUpdatePound, EVENT_PASS_TICK);
             frame = 0;
             while (state->state != FIELD_PSYNERGY_FINISHED)
@@ -357,7 +378,8 @@ void fdPsynergyPound(void)
                 scene->stage = state->landed;
                 scene->frame = frame;
                 if (field->mode != ACTOR_SYSTEM_WORLD_MAP
-                    && !(field->psynergyDrawFlags & PSYNERGY_DRAW_NO_SCENE_SPRITE))
+                    && !(field->psynergyDrawFlags
+                         & PSYNERGY_DRAW_NO_SCENE_SPRITE))
                 {
                     glow = &state->glow;
                     fdEffectSpriteDraw(glow);
@@ -367,7 +389,8 @@ void fdPsynergyPound(void)
             syCloseEvent(fdPsynergyUpdatePound);
             sySynch(10);
             sySoundPlayStub(SE_MENU_ERROR);
-            fdPsynergyShrinkToCaster(fist, fist->x.fixed, fist->y.fixed, fist->z.fixed);
+            fdPsynergyShrinkToCaster(
+                fist, fist->x.fixed, fist->y.fixed, fist->z.fixed);
         }
         fdActorReleaseStub(fist);
         syVRAMCacheFreeEntry(starEntry);
@@ -381,9 +404,10 @@ void fdPsynergyPound(void)
 // The pictures fdPictureShiftColumnsByWave shifts, 32 pixels square.
 #define WAVE_PICTURE_SIZE 32
 
-// Copies a 32 by 32 byte picture into a cleared one stretched down, its rows four pixels apart,
-// each column slid down by phase (1.6 pixels a step, from 124 pixels up) less a sine wave across
-// the columns; what falls outside is dropped. The Scoop draws its rising picture with it.
+// Copies a 32 by 32 byte picture into a cleared one stretched down, its rows
+// four pixels apart, each column slid down by phase (1.6 pixels a step, from
+// 124 pixels up) less a sine wave across the columns; what falls outside is
+// dropped. The Scoop draws its rising picture with it.
 void fdPictureShiftColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase)
 {
     Sint32 width  = WAVE_PICTURE_SIZE;
@@ -398,13 +422,15 @@ void fdPictureShiftColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase)
 
         for (row = 0; row < height; row++)
         {
-            FIXED  pos   = phase * (toFIXED(8) / 5) - toFIXED(124) + row * (toFIXED(4));
+            FIXED pos =
+                phase * (toFIXED(8) / 5) - toFIXED(124) + row * (toFIXED(4));
             // In two steps: the wave subtracted, then the shift.
             Sint32 shift = pos - wave;
             shift        = FIXEDtoINT(shift);
 
             if (shift >= 0 && shift < height)
-                dest[shift * WAVE_PICTURE_SIZE + column] = src[row * width + column];
+                dest[shift * WAVE_PICTURE_SIZE + column] =
+                    src[row * width + column];
         }
     }
 }

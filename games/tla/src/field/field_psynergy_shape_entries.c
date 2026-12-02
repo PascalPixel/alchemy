@@ -1,9 +1,10 @@
-// The map's shape entries and the flag blocks: the puddles Frost freezes into pillars of ice, each
-// with the flag that says it is frozen. Part of field_psynergy.c.
+// The map's shape entries and the flag blocks: the puddles Frost freezes into
+// pillars of ice, each with the flag that says it is frozen. Part of
+// field_psynergy.c.
 
-// Sets up Alhafra's and the Alhafran Cave's puddles as fdFlagBlockPlaceAll does, and marks the open
-// metatiles on each puddle's four sides a gap to jump across (fdMapGridMarkJumpIfOpen), so the
-// leader jumps onto a frozen one.
+// Sets up Alhafra's and the Alhafran Cave's puddles as fdFlagBlockPlaceAll
+// does, and marks the open metatiles on each puddle's four sides a gap to jump
+// across (fdMapGridMarkJumpIfOpen), so the leader jumps onto a frozen one.
 void fdFlagBlockPlaceAllMarkingEdges(ACTOR_FLAG *list)
 {
     MAP_STATE  *map   = RamHeapSlots->mapGrid;
@@ -21,20 +22,24 @@ void fdFlagBlockPlaceAllMarkingEdges(ACTOR_FLAG *list)
         actor->collisionFlags  &= ~ACTOR_SOLID;
         fdActorSetSpriteFlagsStub(actor, 0);
         metatile->collisionCode = METATILE_BEHAVIOR_WALL;
-        fdMapGridMarkJumpIfOpen(actor->x.fixed + toFIXED(MAPGRID_METATILE_PIXELS),
+        fdMapGridMarkJumpIfOpen(actor->x.fixed
+                                    + toFIXED(MAPGRID_METATILE_PIXELS),
                                 actor->z.fixed,
                                 actor->layer,
                                 actor->groundHeight);
-        fdMapGridMarkJumpIfOpen(actor->x.fixed - toFIXED(MAPGRID_METATILE_PIXELS),
+        fdMapGridMarkJumpIfOpen(actor->x.fixed
+                                    - toFIXED(MAPGRID_METATILE_PIXELS),
                                 actor->z.fixed,
                                 actor->layer,
                                 actor->groundHeight);
         fdMapGridMarkJumpIfOpen(actor->x.fixed,
-                                actor->z.fixed + toFIXED(MAPGRID_METATILE_PIXELS),
+                                actor->z.fixed
+                                    + toFIXED(MAPGRID_METATILE_PIXELS),
                                 actor->layer,
                                 actor->groundHeight);
         fdMapGridMarkJumpIfOpen(actor->x.fixed,
-                                actor->z.fixed - toFIXED(MAPGRID_METATILE_PIXELS),
+                                actor->z.fixed
+                                    - toFIXED(MAPGRID_METATILE_PIXELS),
                                 actor->layer,
                                 actor->groundHeight);
         if (syGameFlagGet(flag))
@@ -49,16 +54,19 @@ void fdFlagBlockPlaceAllMarkingEdges(ACTOR_FLAG *list)
     }
     fdFlagBlockApplyFlags(first);
     leader = fdActorGetById(fdPartyGetLeaderActor());
-    if (fdMapGridGetTerrainHeightAboveStub(
-            leader->x.fixed, leader->z.fixed, leader->layer, leader->groundHeight))
-        leader->groundHeight = leader->y.fixed =
-            fdMapGridGetTerrainHeightStub(leader->layer, leader->x.fixed, leader->z.fixed);
+    if (fdMapGridGetTerrainHeightAboveStub(leader->x.fixed,
+                                           leader->z.fixed,
+                                           leader->layer,
+                                           leader->groundHeight))
+        leader->groundHeight = leader->y.fixed = fdMapGridGetTerrainHeightStub(
+            leader->layer, leader->x.fixed, leader->z.fixed);
 }
 
-// For each flag block whose animation disagrees with its flag, turns its metatile and flag over:
-// with the flag set and the ice pillar not showing, the metatile is lowered 32 pixels to a wall and
-// the flag cleared; with the flag clear and the puddle not showing (Frost freezing it), the
-// metatile is raised 32 pixels, open and a gap to jump across, and the flag set. The field state
+// For each flag block whose animation disagrees with its flag, turns its
+// metatile and flag over: with the flag set and the ice pillar not showing, the
+// metatile is lowered 32 pixels to a wall and the flag cleared; with the flag
+// clear and the puddle not showing (Frost freezing it), the metatile is raised
+// 32 pixels, open and a gap to jump across, and the flag set. The field state
 // remembers the block.
 void fdFlagBlockApplyFlags(ACTOR_FLAG *list)
 {
@@ -85,18 +93,21 @@ void fdFlagBlockApplyFlags(ACTOR_FLAG *list)
         }
         if (change)
         {
-            MAP_METATILE *metatiles =
-                ((MAP_STATE *)RamHeapSlots->mapGrid)->layers[actor->layer].metatiles;
-            Uint8 *shapes;
-            Sint32 slot;
-            Uint32 kind;
-            Sint32 height;
+            MAP_METATILE *metatiles = ((MAP_STATE *)RamHeapSlots->mapGrid)
+                                          ->layers[actor->layer]
+                                          .metatiles;
+            Uint8        *shapes;
+            Sint32        slot;
+            Uint32        kind;
+            Sint32        height;
 
-            shapes = &grid[((Sint32)metatiles - (Sint32)RamMapMetatileBuffer) >> 2];
-            slot   = fdActorGetMetatileIndex(actor);
-            kind   = fdMapGridGetTerrainKindStub(actor->layer, actor->x.fixed, actor->z.fixed);
-            height = METATILE_HEIGHT_STEPS(
-                fdMapGridGetTerrainHeightStub(actor->layer, actor->x.fixed, actor->z.fixed));
+            shapes =
+                &grid[((Sint32)metatiles - (Sint32)RamMapMetatileBuffer) >> 2];
+            slot = fdActorGetMetatileIndex(actor);
+            kind = fdMapGridGetTerrainKindStub(
+                actor->layer, actor->x.fixed, actor->z.fixed);
+            height = METATILE_HEIGHT_STEPS(fdMapGridGetTerrainHeightStub(
+                actor->layer, actor->x.fixed, actor->z.fixed));
 
             state->movedBlock = actor;
             if (syGameFlagGet(flag))
@@ -120,8 +131,8 @@ void fdFlagBlockApplyFlags(ACTOR_FLAG *list)
                     Sint32 bits;
 
                     metatiles->collisionCode = METATILE_BEHAVIOR_NORMAL;
-                    bits                     = metatiles->attributeB | MAP_METATILE_JUMP;
-                    metatiles->attributeB    = bits;
+                    bits = metatiles->attributeB | MAP_METATILE_JUMP;
+                    metatiles->attributeB = bits;
                 }
                 else
                 {
@@ -140,9 +151,10 @@ Sint32 fdActorGetMetatileIndex(ACTOR *actor)
          + (actor->z.fixed / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE;
 }
 
-// Returns the index of the map's shape entry (MapGridShapes, MAP_SHAPE) of shape whose first height
-// is height, in 8-pixel steps, writing it into the first free entry (MAP_SHAPE_FREE) when there is
-// none: the entry a raised or lowered metatile's shape grid byte takes. The layer goes unread.
+// Returns the index of the map's shape entry (MapGridShapes, MAP_SHAPE) of
+// shape whose first height is height, in 8-pixel steps, writing it into the
+// first free entry (MAP_SHAPE_FREE) when there is none: the entry a raised or
+// lowered metatile's shape grid byte takes. The layer goes unread.
 Sint32 fdMapShapeFindOrAdd(Sint32 layer, Sint32 shape, Sint32 height)
 {
     Uint8 *entry = MapGridShapes;

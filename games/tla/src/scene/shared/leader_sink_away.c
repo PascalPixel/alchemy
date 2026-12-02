@@ -1,6 +1,7 @@
-// The leader walks 8 pixels north in a trail of mist, then turns blue and loses his shadow as the
-// screen closes, and leaves by exit `entrance`, with the sparkling sound of a hidden way: Aqua
-// Rock's and the Apojii Islands' passages through water. scLeaderRiseFromWater is the arrival.
+// The leader walks 8 pixels north in a trail of mist, then turns blue and loses
+// his shadow as the screen closes, and leaves by exit `entrance`, with the
+// sparkling sound of a hidden way: Aqua Rock's and the Apojii Islands' passages
+// through water. scLeaderRiseFromWater is the arrival.
 void scLeaderSinkAway(Sint32 entrance)
 {
     ACTOR  *leader = fdActorGet(MainRoutineStateWork.leaderActorId);

@@ -1,5 +1,6 @@
-// The constants the battle effects copy into their locals, in the order of the effects that read
-// them: mostly the scales their sprites are placed at, and a few corners, points and widths.
+// The constants the battle effects copy into their locals, in the order of the
+// effects that read them: mostly the scales their sprites are placed at, and a
+// few corners, points and widths.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -13,35 +14,37 @@
 // Cruel Ruin's scale for the summon, copied each tick before it is placed.
 const SCALE CruelRuinUnitScale     = UNIT_SCALE;
 
-// Eclipse's scale for the dragon's sprites, copied each tick before they are placed.
+// Eclipse's scale for the dragon's sprites, copied each tick before they are
+// placed.
 const SCALE EclipseDragonScale     = UNIT_SCALE;
 
-// Unused: two more scales after Eclipse's, each word 0x55555556 (2^32 / 3 rounded up); nothing
-// reads them.
+// Unused: two more scales after Eclipse's, each word 0x55555556 (2^32 / 3
+// rounded up); nothing reads them.
 const SCALE EclipseUnusedScales[2] = {
     {0x55555556, 0x55555556},
     {0x55555556, 0x55555556},
 };
 
 // Procne's comets' scale.
-const SCALE             ProcneUnitScale      = UNIT_SCALE;
+const SCALE  ProcneUnitScale            = UNIT_SCALE;
 
-// Unused: three words after Procne's scale, 2^32 / 36 and twice 2^32 / 90, each rounded up; nothing
-// reads them.
-const Uint32            ProcneUnusedWords[3] = {0x071c71c8, 0x02d82d83, 0x02d82d83};
+// Unused: three words after Procne's scale, 2^32 / 36 and twice 2^32 / 90, each
+// rounded up; nothing reads them.
+const Uint32 ProcneUnusedWords[3]       = {0x071c71c8, 0x02d82d83, 0x02d82d83};
 
 // Zagan's scale, copied each tick before he is placed.
-const SCALE             ZaganUnitScale       = UNIT_SCALE;
+const SCALE  ZaganUnitScale             = UNIT_SCALE;
 
 // Boreas's scale, copied each tick before his sprites are placed.
-const SCALE             BoreasUnitScale      = UNIT_SCALE;
+const SCALE  BoreasUnitScale            = UNIT_SCALE;
 
 // The heights of Quake's rock pillars, in pixels.
-const ROCK_WALL_HEIGHTS RockWallHeights      = {
+const ROCK_WALL_HEIGHTS RockWallHeights = {
     {-32, -32, -32, -32}
 };
 
-// Thor's three lines of motes: each line's two ends, {x, z} on the ground in pixels.
+// Thor's three lines of motes: each line's two ends, {x, z} on the ground in
+// pixels.
 const Sint16 ThorPoints[6][2] = {
     {8,   135},
     {184, 135},
@@ -79,7 +82,8 @@ const SCALE     JudgmentUnitScale     = UNIT_SCALE;
 // Kirin's scale as he bounds in and lifts away.
 const SPR_SCALE KirinSweepScale       = {{UNIT_SCALE}};
 
-// Kirin's scale while he charges, copied each tick before the charge changes it.
+// Kirin's scale while he charges, copied each tick before the charge changes
+// it.
 const SPR_SCALE KirinChargeScale      = {{UNIT_SCALE}};
 
 // Neptune's scale, one and a half.
@@ -152,8 +156,8 @@ const SCALE        MeteorBlowDoubleScale     = {toFIXED(2), toFIXED(2)};
 // The size of each of Moloch's motes, by the low three bits of its number.
 const Uint8        MolochMoteSizes[8]        = {2, 3, 5, 8, 7, 6, 4, 0};
 
-// An Iris pillar's six corners, {x, y, z} in pixels: three rows of two, 16 either side of its
-// centre, at y -16, 12 and 0.
+// An Iris pillar's six corners, {x, y, z} in pixels: three rows of two, 16
+// either side of its centre, at y -16, 12 and 0.
 const MODEL_VERTEX IrisPillarVertices[6]     = {
     {-16, -16, 0},
     {16,  -16, 0},

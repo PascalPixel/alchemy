@@ -1,11 +1,12 @@
-// Carry: two hands lift the target, move it with the d-pad and drop it, or crash together when cast
-// at nothing. Part of script_commands.c.
+// Carry: two hands lift the target, move it with the d-pad and drop it, or
+// crash together when cast at nothing. Part of script_commands.c.
 
 // The sparkles Carry throws out as it drops its target.
 #define CARRY_SHARDS 20
 
-// Event while Carry holds its target: drops one particle a tick round the lifted actor, 8 to 24
-// pixels above it and 0 to 48 pixels away in a random direction (fdEffectInitFallingFragment).
+// Event while Carry holds its target: drops one particle a tick round the
+// lifted actor, 8 to 24 pixels above it and 0 to 48 pixels away in a random
+// direction (fdEffectInitFallingFragment).
 void fdEffectSpawnFallingParticles(void)
 {
     ACTOR  *liftedActor;
@@ -13,12 +14,13 @@ void fdEffectSpawnFallingParticles(void)
     ACTOR  *fragment;
     Uint32  radius;
 
-    liftedActor = ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->target;
-    pos.x       = liftedActor->x.fixed;
-    pos.y       = liftedActor->y.fixed - syRandom() * 16 + toFIXED(24);
-    pos.z       = liftedActor->z.fixed;
+    liftedActor =
+        ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->target;
+    pos.x  = liftedActor->x.fixed;
+    pos.y  = liftedActor->y.fixed - syRandom() * 16 + toFIXED(24);
+    pos.z  = liftedActor->z.fixed;
 
-    radius      = syRandom() * 3;
+    radius = syRandom() * 3;
     syVectorAddPolarOffset(radius * 16, syRandom(), &pos);
 
     fragment = fdActorSpawn(SPRITE_SPARKLE, pos.x, pos.y, pos.z);
@@ -38,8 +40,9 @@ static __inline__ Sint32 fdActorProbeRaised(ACTOR *actor, VECTOR3 *pos)
     return hit;
 }
 
-// When Carry is cast on a target, two hands lift it to 24 pixels above the ground; the d-pad moves
-// it 16 pixels at a time and A, B, L or R drops it where it is.
+// When Carry is cast on a target, two hands lift it to 24 pixels above the
+// ground; the d-pad moves it 16 pixels at a time and A, B, L or R drops it
+// where it is.
 void fdPsynergySteerLiftedTarget(Sint32 targetId)
 {
     FIELD_EFFECT_STATE *state;
@@ -63,7 +66,8 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     src->watchedActor = (union FIELD_OBJECT *)target;
     fdActorStartScriptStub(src, (Uint32)FieldEffectSourceHoldScript);
     SET_POSITION(&pos, state->x, state->y + toFIXED(16), state->z);
-    actor      = fdEffectSpawnCarryHand(pos.x + toFIXED(32), pos.y, pos.z, DEGtoANG(180));
+    actor = fdEffectSpawnCarryHand(
+        pos.x + toFIXED(32), pos.y, pos.z, DEGtoANG(180));
     anchors[0] = actor;
     right      = fdEffectSpawnCarryHand(pos.x - toFIXED(32), pos.y, pos.z, 0);
     anchors[1] = right;
@@ -73,7 +77,8 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
         return;
     }
     sySynch(15);
-    SET_POSITION(&pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
+    SET_POSITION(
+        &pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
     fdActorSetMoveTargetStub(actor, pos.x + toFIXED(16), pos.y, pos.z);
     fdActorSetMoveTargetStub(right, pos.x - toFIXED(16), pos.y, pos.z);
     fdActorWaitForMoveStub(actor);
@@ -113,23 +118,33 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
         angle = (Uint16)fdInputGetDpadAngle(PerWork.data);
         if (angle == DPAD_ANGLE_NONE)
         {
-            SET_POSITION(&pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
-            fdActorSetMoveTargetStub(anchors[0], pos.x + toFIXED(16), pos.y, pos.z);
-            fdActorSetMoveTargetStub(anchors[1], pos.x - toFIXED(16), pos.y, pos.z);
+            SET_POSITION(&pos,
+                         target->x.fixed,
+                         target->y.fixed + toFIXED(16),
+                         target->z.fixed);
+            fdActorSetMoveTargetStub(
+                anchors[0], pos.x + toFIXED(16), pos.y, pos.z);
+            fdActorSetMoveTargetStub(
+                anchors[1], pos.x - toFIXED(16), pos.y, pos.z);
             fdActorSelectAnimationStub(anchors[0], 1);
             fdActorSelectAnimationStub(anchors[1], 1);
             continue;
         }
-        SET_POSITION(&pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
+        SET_POSITION(&pos,
+                     target->x.fixed,
+                     target->y.fixed + toFIXED(16),
+                     target->z.fixed);
         syVectorAddPolarOffset(toFIXED(2), angle, &pos);
         fdActorSetMoveTargetStub(anchors[0], pos.x + toFIXED(16), pos.y, pos.z);
         fdActorSetMoveTargetStub(anchors[1], pos.x - toFIXED(16), pos.y, pos.z);
         fdActorWaitForMoveStub(anchors[0]);
         fdActorWaitForMoveStub(anchors[1]);
-        SET_POSITION(&pos, target->x.fixed, target->groundHeight, target->z.fixed);
+        SET_POSITION(
+            &pos, target->x.fixed, target->groundHeight, target->z.fixed);
         syVectorAddPolarOffset(toFIXED(16), angle, &pos);
         i = fdActorScriptCheckOverlapStub(target, &pos);
-        // Blocked by an actor or by the ground: the hands strain and a buzz sounds.
+        // Blocked by an actor or by the ground: the hands strain and a buzz
+        // sounds.
         if (i != 0)
             goto blocked;
         if (fdActorProbeRaised(target, &pos) > 0)
@@ -161,7 +176,8 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
             second                   = anchors[1];
             second->speedLimit       = toFIXED(1) / 5;
             second->acceleration     = toFIXED(1) / 5;
-            fdActorSetMoveTargetStub(anchors[0], pos.x + toFIXED(16), pos.y, pos.z);
+            fdActorSetMoveTargetStub(
+                anchors[0], pos.x + toFIXED(16), pos.y, pos.z);
             fdActorSetMoveTargetStub(second, pos.x - toFIXED(16), pos.y, pos.z);
             fdActorWaitForMoveStub(target);
             target->x.fixed   = x;
@@ -179,7 +195,8 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     sySynch(15);
     sySoundPlayStub(SE_CLICK);
     sySynch(15);
-    SET_POSITION(&pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
+    SET_POSITION(
+        &pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
     for (i = 0; i < CARRY_SHARDS; i++)
     {
         actor     = fdActorSpawn(SPRITE_SPARKLE, pos.x, pos.y, pos.z);
@@ -226,8 +243,9 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
 
 #undef CARRY_SHARDS
 
-// Carry cast with no target: two hands appear 32 pixels to either side of the spot, close 24 pixels
-// in and meet with a crash that scatters ITEM_BREAK_SHARD_MAX sparkles, then vanish.
+// Carry cast with no target: two hands appear 32 pixels to either side of the
+// spot, close 24 pixels in and meet with a crash that scatters
+// ITEM_BREAK_SHARD_MAX sparkles, then vanish.
 void fdPsynergyCarry(void)
 {
     FIELD_EFFECT_STATE *state;
@@ -241,8 +259,10 @@ void fdPsynergyCarry(void)
     state = RamHeapSlots->fieldEffectState;
     fdPsynergyFadeToCastColor();
     SET_POSITION(&pos, state->x, state->y + toFIXED(16), state->z);
-    pair[0] = fdEffectSpawnCarryHand(pos.x + toFIXED(32), pos.y, pos.z, FACING_WEST);
-    pair[1] = fdEffectSpawnCarryHand(pos.x - toFIXED(32), pos.y, pos.z, FACING_EAST);
+    pair[0] =
+        fdEffectSpawnCarryHand(pos.x + toFIXED(32), pos.y, pos.z, FACING_WEST);
+    pair[1] =
+        fdEffectSpawnCarryHand(pos.x - toFIXED(32), pos.y, pos.z, FACING_EAST);
 
     sySynch(15);
     hand = pair;
@@ -250,7 +270,8 @@ void fdPsynergyCarry(void)
     {
         actor = *hand++;
         if (actor != 0)
-            fdActorSetTargetPosFromMagnitudeAngle(actor, toFIXED(24), actor->facing);
+            fdActorSetTargetPosFromMagnitudeAngle(
+                actor, toFIXED(24), actor->facing);
     }
 
     fdActorWaitForMoveStub(pair[0]);
@@ -275,8 +296,9 @@ void fdPsynergyCarry(void)
     fdPsynergyFadeFromCastColor();
 }
 
-// Spawns a hand (SPRITE_MOVE_HAND) with the item break sound and grows it, spinning 1/8 turn a
-// tick, from a quarter to full size over 24 ticks; angle is the way it faces once grown.
+// Spawns a hand (SPRITE_MOVE_HAND) with the item break sound and grows it,
+// spinning 1/8 turn a tick, from a quarter to full size over 24 ticks; angle is
+// the way it faces once grown.
 ACTOR *fdEffectSpawnCarryHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
 {
     ACTOR *actor;

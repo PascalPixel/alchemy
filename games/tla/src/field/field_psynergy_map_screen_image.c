@@ -1,11 +1,12 @@
-// The map screen's image: drawing it, scrolling it with the cursor, its area markers, and zooming
-// the view out while L is held. Part of field_psynergy.c.
+// The map screen's image: drawing it, scrolling it with the cursor, its area
+// markers, and zooming the view out while L is held. Part of field_psynergy.c.
 
-// The map screen's image on BG1, in 256 colours. The large image (RESOURCE_WORLD_MAP_PICTURE_LARGE)
-// is 64 by 48 tiles, each row of tiles packed on its own and decoded into the map-metatile buffer,
-// which holds 24 rows and wraps. BG1 holds 32 by 24 of its tiles from char block 1 on, wrapping the
-// same way, and BG1's map (fdWorldMapLoadGraphics) numbers them from the fifth row, where the still
-// image starts.
+// The map screen's image on BG1, in 256 colours. The large image
+// (RESOURCE_WORLD_MAP_PICTURE_LARGE) is 64 by 48 tiles, each row of tiles
+// packed on its own and decoded into the map-metatile buffer, which holds 24
+// rows and wraps. BG1 holds 32 by 24 of its tiles from char block 1 on,
+// wrapping the same way, and BG1's map (fdWorldMapLoadGraphics) numbers them
+// from the fifth row, where the still image starts.
 #define IMAGE_WIDTH                   512
 #define IMAGE_HEIGHT                  384
 #define IMAGE_TILES_ACROSS            (IMAGE_WIDTH / 8)
@@ -15,7 +16,8 @@
 // The scroll that shows the image's bottom right corner.
 #define IMAGE_SCROLL_MAX_X            toFIXED(IMAGE_WIDTH - DISPLAY_WIDTH)
 #define IMAGE_SCROLL_MAX_Y            toFIXED(IMAGE_HEIGHT - DISPLAY_HEIGHT)
-// The tiles drawn for one screen: 30 by 20, and the column and row partly scrolled in.
+// The tiles drawn for one screen: 30 by 20, and the column and row partly
+// scrolled in.
 #define IMAGE_DRAWN_COLUMNS           (DISPLAY_WIDTH / 8 + 1)
 #define IMAGE_DRAWN_ROWS              (DISPLAY_HEIGHT / 8 + 1)
 
@@ -33,9 +35,9 @@
 // WorldMapMarkerBlendCycle's rows.
 #define WORLD_MAP_MARKER_BLEND_STEPS  32
 
-// R (step 1) and L (step -1) on the map screen: the cursor jumps to the next or the previous marked
-// place round from the one nearest it, and its point on the image is written to screenX and
-// screenY.
+// R (step 1) and L (step -1) on the map screen: the cursor jumps to the next or
+// the previous marked place round from the one nearest it, and its point on the
+// image is written to screenX and screenY.
 void fdMapScreenStepToPlace(Sint32 *screenX, Sint32 *screenY, Sint32 step)
 {
     const WORLD_MAP_PLACE *places;
@@ -117,7 +119,8 @@ void fdMapScreenStepToPlace(Sint32 *screenX, Sint32 *screenY, Sint32 step)
                     flag   = FLAG_PLACE_VISITED(next->place);
                     marker = fdWorldMapPlaceGetMarker(next);
 
-                    if (marker != WORLD_MAP_MARKER_NONE && marker != WORLD_MAP_MARKER_SHIP
+                    if (marker != WORLD_MAP_MARKER_NONE
+                        && marker != WORLD_MAP_MARKER_SHIP
                         && syGameFlagGet(flag))
                     {
                         place = next;
@@ -131,8 +134,8 @@ void fdMapScreenStepToPlace(Sint32 *screenX, Sint32 *screenY, Sint32 step)
     *screenY = MAP_SCREEN_Y(place->z);
 }
 
-// Moves every window sprite of a list by dx, dy: the output's position and its queued sprite's OAM
-// x and y.
+// Moves every window sprite of a list by dx, dy: the output's position and its
+// queued sprite's OAM x and y.
 void fdWindowSpriteListMove(WINDOW_SPR_LIST *list, Sint32 dx, Sint32 dy)
 {
     WINDOW_SPR *output;
@@ -152,10 +155,11 @@ void fdWindowSpriteListMove(WINDOW_SPR_LIST *list, Sint32 dx, Sint32 dy)
     }
 }
 
-// Where the name of the place nearest the cursor is drawn: its top this many pixels above the
-// place, and its left edge WORLD_MAP_NAME_LEFT pixels left of it (1 when zoomed). A name that would
-// run off the screen's right edge ends WORLD_MAP_NAME_RIGHT_MARGIN pixels short of it instead, and
-// is raised WORLD_MAP_NAME_RAISE more.
+// Where the name of the place nearest the cursor is drawn: its top this many
+// pixels above the place, and its left edge WORLD_MAP_NAME_LEFT pixels left of
+// it (1 when zoomed). A name that would run off the screen's right edge ends
+// WORLD_MAP_NAME_RIGHT_MARGIN pixels short of it instead, and is raised
+// WORLD_MAP_NAME_RAISE more.
 #define WORLD_MAP_NAME_ABOVE        11
 #define WORLD_MAP_NAME_RIGHT_MARGIN 8
 #define WORLD_MAP_NAME_RAISE        10
@@ -167,17 +171,19 @@ void fdWindowSpriteListMove(WINDOW_SPR_LIST *list, Sint32 dx, Sint32 dy)
 
 // The upper halfword of value, its whole pixels.
 #define WORLD_MAP_HIGH(value)       (((Sint16 *)&(value))[1])
-// A place on the World Map, in pixels, as a place on the image, 300 pixels to every 640.
+// A place on the World Map, in pixels, as a place on the image, 300 pixels to
+// every 640.
 #define WORLD_MAP_SCALE(value)      ((value) * 300 / 640)
 
 // The names a marker shows besides its place's own.
 #define MARKER_NAME_PARTY           -1 // "Present location"
 #define MARKER_NAME_SHIP            -2 // "Boat"
 
-// Each tick of the map screen: moves the cursor with the d-pad, faster the longer it is held, or
-// glides it toward its target; draws a marker at each place visited, at the ship once it sails and
-// at the party; with the d-pad released draws the cursor onto the nearest marker in reach, and
-// shows that marker's name beside it.
+// Each tick of the map screen: moves the cursor with the d-pad, faster the
+// longer it is held, or glides it toward its target; draws a marker at each
+// place visited, at the ship once it sails and at the party; with the d-pad
+// released draws the cursor onto the nearest marker in reach, and shows that
+// marker's name beside it.
 void fdMapScreenUpdateMarkers(void)
 {
     WORLD_MAP_STATE       *state;
@@ -227,7 +233,8 @@ void fdMapScreenUpdateMarkers(void)
     places          = fdWorldMapPlacesGetTable();
     scrollX         = state->scrollX & FIELD_PIXEL_MASK;
     scrollY         = state->scrollZ & FIELD_PIXEL_MASK;
-    blend = WorldMapMarkerBlendCycle[(TickCount >> 1) & (WORLD_MAP_MARKER_BLEND_STEPS - 1)];
+    blend = WorldMapMarkerBlendCycle[(TickCount >> 1)
+                                     & (WORLD_MAP_MARKER_BLEND_STEPS - 1)];
 
     if (MapScreenGlideTargetX != 0)
     {
@@ -418,8 +425,8 @@ void fdMapScreenUpdateMarkers(void)
     if (MapScreenZoomed == 0)
     {
         marker->affineIndex = 0;
-        marker->x           = cursorX - FIXEDtoINT(scrollX) - MAP_SCREEN_CURSOR_LEFT;
-        marker->y           = cursorY - FIXEDtoINT(scrollY) + 1;
+        marker->x = cursorX - FIXEDtoINT(scrollX) - MAP_SCREEN_CURSOR_LEFT;
+        marker->y = cursorY - FIXEDtoINT(scrollY) + 1;
     }
     else
     {
@@ -430,8 +437,9 @@ void fdMapScreenUpdateMarkers(void)
 
     if (state->shown != nearest)
     {
-        // The Japanese release prepares the window and draws the new name in the same tick; the
-        // later ones draw it 6 ticks after preparing the window.
+        // The Japanese release prepares the window and draws the new name in
+        // the same tick; the later ones draw it 6 ticks after preparing the
+        // window.
 #if MAP_SCREEN_NAME_DELAYED_REDRAW
         if (MapScreenNameRedrawPending[0] == 0)
         {
@@ -456,7 +464,8 @@ void fdMapScreenUpdateMarkers(void)
                     nearestName = (Sint32)MsgBoat;
                 else
                     nearestName =
-                        fdAreaGetNameIndex(nearestName, nearestEntrance) + (Sint32)MsgDebugAreaName;
+                        fdAreaGetNameIndex(nearestName, nearestEntrance)
+                        + (Sint32)MsgDebugAreaName;
                 mnTextMeasureMessageStub(nearestName, &width, &height);
                 if (MapScreenZoomed == 0)
                 {
@@ -472,12 +481,14 @@ void fdMapScreenUpdateMarkers(void)
                 }
                 if (cursorX + width > DISPLAY_WIDTH - 1)
                 {
-                    cursorX  = DISPLAY_WIDTH - WORLD_MAP_NAME_RIGHT_MARGIN - width;
+                    cursorX =
+                        DISPLAY_WIDTH - WORLD_MAP_NAME_RIGHT_MARGIN - width;
                     cursorY += -WORLD_MAP_NAME_RAISE;
                 }
                 if (cursorY < 0)
                     cursorY = 0;
-                mnTextDrawMessageStub(nearestName, state->window, cursorX, cursorY);
+                mnTextDrawMessageStub(
+                    nearestName, state->window, cursorX, cursorY);
                 state->nameBox.width  = width;
                 state->nameBox.height = height;
                 state->nameBox.x      = cursorX;
@@ -515,9 +526,11 @@ void fdMapScreenUpdateMarkers(void)
         state->nameBox.y = cursorY;
     }
 
-    IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDCNT, BLDCNT_TGT2_ALL, IO_WRITE_HALFWORD);
     IO_WRITE_QUEUE_PUSH(
-        (Uint32)&REG_BLDALPHA, ((BLEND_WEIGHT_MAX - blend) << 8) | blend, IO_WRITE_HALFWORD);
+        (Uint32)&REG_BLDCNT, BLDCNT_TGT2_ALL, IO_WRITE_HALFWORD);
+    IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA,
+                        ((BLEND_WEIGHT_MAX - blend) << 8) | blend,
+                        IO_WRITE_HALFWORD);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDY, 0, IO_WRITE_HALFWORD);
 }
 
@@ -527,9 +540,9 @@ void fdMapScreenUpdateMarkers(void)
 #undef WORLD_MAP_HIGH
 #undef WORLD_MAP_SCALE
 
-// Draws the map screen on BG1 with the cursor in the middle of the screen (or the whole world,
-// RESOURCE_WORLD_MAP_PICTURE, at the origin while WorldMapStateWork.centered is set): the palette,
-// then 21 rows of 31 tiles.
+// Draws the map screen on BG1 with the cursor in the middle of the screen (or
+// the whole world, RESOURCE_WORLD_MAP_PICTURE, at the origin while
+// WorldMapStateWork.centered is set): the palette, then 21 rows of 31 tiles.
 void fdMapScreenDraw(void)
 {
     WORLD_MAP_STATE *state = &WorldMapStateWork;
@@ -557,7 +570,10 @@ void fdMapScreenDraw(void)
         z        = 0;
     }
     graphics = syResourceGetTableEntry(resource);
-    syDMAXCopy((Uint8 *)graphics + graphics[0], (void *)BG_PLTT, DMA_COPY_WORDS(120), REG_DMA3);
+    syDMAXCopy((Uint8 *)graphics + graphics[0],
+               (void *)BG_PLTT,
+               DMA_COPY_WORDS(120),
+               REG_DMA3);
     *(Uint16 *)BG_PLTT = 0;
     buf                = RamMapMetatileBuffer;
     right              = IMAGE_SCROLL_MAX_X;
@@ -583,8 +599,9 @@ void fdMapScreenDraw(void)
             bufRow -= MAP_SCREEN_TILE_ROWS;
         metatile = bufRow * IMAGE_TILES_ACROSS + column;
         // z is reused for the tile's place in BG1's map.
-        z        = (column & (BG_SCREEN_WIDTH - 1)) + unwrapped * BG_SCREEN_WIDTH;
-        tile     = (z + MAP_SCREEN_MAP_START) % MAP_SCREEN_TILES + MAP_SCREEN_FIRST_TILE;
+        z    = (column & (BG_SCREEN_WIDTH - 1)) + unwrapped * BG_SCREEN_WIDTH;
+        tile = (z + MAP_SCREEN_MAP_START) % MAP_SCREEN_TILES
+             + MAP_SCREEN_FIRST_TILE;
         syDecompressTaggedLZ((Uint8 *)graphics + graphics[unwrapped + 1],
                              buf + bufRow * IMAGE_ROW_BYTES);
         for (i = 0; i < IMAGE_DRAWN_COLUMNS; i++)
@@ -595,16 +612,17 @@ void fdMapScreenDraw(void)
                        REG_DMA3);
             metatile++;
             tile++;
-            // BG1's map is 32 tiles wide: the next column wraps to its left edge.
+            // BG1's map is 32 tiles wide: the next column wraps to its left
+            // edge.
             if (i + column == BG_SCREEN_WIDTH - 1)
                 tile -= BG_SCREEN_WIDTH;
         }
     }
 }
 
-// Draws one row of the map screen on BG1 as it scrolls in, from a column to the image's right edge,
-// at most 31 tiles (the Japanese release always draws 32): decodes the row into the map-metatile
-// buffer and copies its tiles to BG1's.
+// Draws one row of the map screen on BG1 as it scrolls in, from a column to the
+// image's right edge, at most 31 tiles (the Japanese release always draws 32):
+// decodes the row into the map-metatile buffer and copies its tiles to BG1's.
 void fdMapScreenDrawRow(Uint32 column, Sint32 row)
 {
     Sint32  resource = RESOURCE_WORLD_MAP_PICTURE_LARGE;
@@ -622,11 +640,12 @@ void fdMapScreenDrawRow(Uint32 column, Sint32 row)
         row -= MAP_SCREEN_TILE_ROWS;
     metatile = row * IMAGE_TILES_ACROSS + column;
     tile     = (column & (BG_SCREEN_WIDTH - 1)) + row * BG_SCREEN_WIDTH;
-    tile     = (tile + MAP_SCREEN_MAP_START) % MAP_SCREEN_TILES + MAP_SCREEN_FIRST_TILE;
+    tile     = (tile + MAP_SCREEN_MAP_START) % MAP_SCREEN_TILES
+             + MAP_SCREEN_FIRST_TILE;
     syDecompressTaggedLZ((Uint8 *)graphics + graphics[unwrapped + 1],
                          RamMapMetatileBuffer + row * IMAGE_ROW_BYTES);
-    // In every edition but the Japanese the copy stops at the image's last column instead of
-    // running past it.
+    // In every edition but the Japanese the copy stops at the image's last
+    // column instead of running past it.
 #if MAP_SCREEN_ROW_COPIES_31_TILES_WITHIN_IMAGE
     for (i = 0; i < IMAGE_DRAWN_COLUMNS && column + i < IMAGE_TILES_ACROSS; i++)
     {
@@ -645,8 +664,8 @@ void fdMapScreenDrawRow(Uint32 column, Sint32 row)
     }
 }
 
-// Draws one column of the map screen on BG1 as it scrolls in, 21 tiles down from a row, from the
-// rows already decoded in the map-metatile buffer.
+// Draws one column of the map screen on BG1 as it scrolls in, 21 tiles down
+// from a row, from the rows already decoded in the map-metatile buffer.
 void fdMapScreenDrawColumn(Sint32 column, Sint32 row)
 {
     Uint32 i;
@@ -660,13 +679,14 @@ void fdMapScreenDrawColumn(Sint32 column, Sint32 row)
         if (line >= MAP_SCREEN_TILE_ROWS)
             line -= MAP_SCREEN_TILE_ROWS;
         metatile = column + line * IMAGE_TILES_ACROSS;
-        tile     = ((column & (BG_SCREEN_WIDTH - 1)) + (row + (Sint32)i) * BG_SCREEN_WIDTH
-                + MAP_SCREEN_MAP_START)
+        tile = ((column & (BG_SCREEN_WIDTH - 1))
+                + (row + (Sint32)i) * BG_SCREEN_WIDTH + MAP_SCREEN_MAP_START)
              % MAP_SCREEN_TILES;
         metatile *= TILE_SIZE_8BPP;
         tile     *= TILE_SIZE_8BPP;
         syDMAXCopy(RamMapMetatileBuffer + metatile,
-                   (Uint8 *)(VRAM + MAP_SCREEN_FIRST_TILE * TILE_SIZE_8BPP) + tile,
+                   (Uint8 *)(VRAM + MAP_SCREEN_FIRST_TILE * TILE_SIZE_8BPP)
+                       + tile,
                    DMA_COPY_WORDS(TILE_SIZE_8BPP / 4),
                    REG_DMA3);
     }
@@ -676,10 +696,11 @@ void fdMapScreenDrawColumn(Sint32 column, Sint32 row)
 #define SCROLL_X RamWorldMapScroll[0]
 #define SCROLL_Y RamWorldMapScroll[1]
 
-// The map screen's scroll follows the cursor. The target puts the cursor in the middle of the
-// screen (clamped to the image); unless the whole world shows, the scroll moves a quarter of the
-// way there each tick, at most 8 pixels, and stops when nearer than a quarter pixel. Each time the
-// scroll crosses into a new column or row of tiles, that column (fdMapScreenDrawColumn) or row
+// The map screen's scroll follows the cursor. The target puts the cursor in the
+// middle of the screen (clamped to the image); unless the whole world shows,
+// the scroll moves a quarter of the way there each tick, at most 8 pixels, and
+// stops when nearer than a quarter pixel. Each time the scroll crosses into a
+// new column or row of tiles, that column (fdMapScreenDrawColumn) or row
 // (fdMapScreenDrawRow) is drawn; BG1 scrolls with it.
 void fdMapScreenUpdateScroll(void)
 {
@@ -732,8 +753,8 @@ void fdMapScreenUpdateScroll(void)
                 y = 0;
             if (x > limit)
                 x = limit;
-            // DEAD: y held to x's limit, which a scroll toward a target within the image never
-            // passes; the ROM keeps the compare and the store.
+            // DEAD: y held to x's limit, which a scroll toward a target within
+            // the image never passes; the ROM keeps the compare and the store.
             if (y > limit)
                 y = limit;
         }
@@ -760,26 +781,26 @@ void fdMapScreenUpdateScroll(void)
     SCROLL_Y = y;
 }
 
-// The map screen, over the map-metatile buffer, until A or B closes it, to look or to choose where
-// to Teleport (MAP_SCREEN_MODE). While Start is held the cursor glides to the party, and back when
-// it is let go; R and L step it between the places, and Select shows the whole world or the
-// scrolling image.
+// The map screen, over the map-metatile buffer, until A or B closes it, to look
+// or to choose where to Teleport (MAP_SCREEN_MODE). While Start is held the
+// cursor glides to the party, and back when it is let go; R and L step it
+// between the places, and Select shows the whole world or the scrolling image.
 Sint32 fdMapScreenShow(Sint32 mode)
 {
-    Sint32                 savedDelay;
-    Uint8                  savedFlags[ARRAY_COUNT(((MAP_STATE *)NULL)->animation)];
-    Sint32                 screenX;
-    Sint32                 screenY;
-    MAP_STATE             *map         = RamHeapSlots->mapGrid;
-    WORLD_MAP_VIEW        *view        = RamHeapSlots->mapGrid;
-    FIELD_STATE           *field       = RamHeapSlots->fieldState;
-    ACTOR_SYSTEM_STATE    *actorSystem = RamHeapSlots->actorSystem;
-    Sint16                 blend;
-    Bool                   msgShown = FALSE;
-    Sint32                 zoomed   = 0;
-    Sint32                 gliding  = 0;
-    WORLD_MAP_STATE       *state    = &WorldMapStateWork;
-    MAP_ANIMATION         *layer;
+    Sint32              savedDelay;
+    Uint8               savedFlags[ARRAY_COUNT(((MAP_STATE *)NULL)->animation)];
+    Sint32              screenX;
+    Sint32              screenY;
+    MAP_STATE          *map         = RamHeapSlots->mapGrid;
+    WORLD_MAP_VIEW     *view        = RamHeapSlots->mapGrid;
+    FIELD_STATE        *field       = RamHeapSlots->fieldState;
+    ACTOR_SYSTEM_STATE *actorSystem = RamHeapSlots->actorSystem;
+    Sint16              blend;
+    Bool                msgShown = FALSE;
+    Sint32              zoomed   = 0;
+    Sint32              gliding  = 0;
+    WORLD_MAP_STATE    *state    = &WorldMapStateWork;
+    MAP_ANIMATION      *layer;
     const WORLD_MAP_PLACE *place;
     Uint32                *tiles;
     Uint32                 tile;
@@ -837,8 +858,8 @@ Sint32 fdMapScreenShow(Sint32 mode)
         actorSystem->suspended = 1;
         sySynch(1);
         blend = REG_BLDALPHA;
-        // BG1's map numbers the image's tiles as fdWorldMapLoadGraphics does, two a word: from the
-        // fifth row, then on round.
+        // BG1's map numbers the image's tiles as fdWorldMapLoadGraphics does,
+        // two a word: from the fifth row, then on round.
         tiles = (Uint32 *)BG_SCREEN_BLOCK(6);
         tile  = TILE_PAIR(MAP_SCREEN_FIRST_TILE + MAP_SCREEN_MAP_START);
         for (row = 0; row < MAP_SCREEN_TILE_ROWS - 4; row++)
@@ -864,8 +885,10 @@ Sint32 fdMapScreenShow(Sint32 mode)
         map->origin       = 0;
         BgScrollWork[1].x = 0;
         BgScrollWork[1].y = 0;
-        IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6), &REG_BG1CNT);
-        IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON,
+        IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6),
+                   &REG_BG1CNT);
+        IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON
+                       | DISPCNT_OBJ_ON,
                    &REG_DISPCNT);
     }
     wayX    = NULL;
@@ -879,11 +902,14 @@ Sint32 fdMapScreenShow(Sint32 mode)
         MapScreenZoomed = zoomed;
         fdMapScreenDraw();
         sySynch(1);
-        IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6) | BGCNT_SIZE(2),
+        IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6)
+                       | BGCNT_SIZE(2),
                    &REG_BG1CNT);
-        IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON,
+        IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON
+                       | DISPCNT_OBJ_ON,
                    &REG_DISPCNT);
-        if ((syGameFlagGet(FLAG_WORLD_MAP_LEFT) || syGameFlagGet(FLAG_LEADER_OFF_MAP_SCREEN))
+        if ((syGameFlagGet(FLAG_WORLD_MAP_LEFT)
+             || syGameFlagGet(FLAG_LEADER_OFF_MAP_SCREEN))
             && !msgShown)
         {
             mnFieldMessageShowStub((Sint32)MsgNotOnMap, FIELD_MESSAGE_ZOOM);
@@ -903,7 +929,8 @@ Sint32 fdMapScreenShow(Sint32 mode)
             {
                 fdMapScreenGetLeaderPoint(&screenX, &screenY);
                 *cursorX = toFIXED(screenX);
-                // DEAD: input set again to the &PerWork it already holds; the ROM keeps the load.
+                // DEAD: input set again to the &PerWork it already holds; the
+                // ROM keeps the load.
                 input    = &PerWork;
                 *cursorZ = toFIXED(screenY);
                 gliding  = 1;
@@ -911,7 +938,8 @@ Sint32 fdMapScreenShow(Sint32 mode)
             if (!(keys->data & KEY_START) && gliding == 1)
             {
                 *cursorX = *wayX;
-                // DEAD: input set again to the &PerWork it already holds; the ROM keeps the reload.
+                // DEAD: input set again to the &PerWork it already holds; the
+                // ROM keeps the reload.
                 input    = &PerWork;
                 *cursorZ = MapScreenCursorStartY;
                 gliding  = 0;
@@ -920,7 +948,8 @@ Sint32 fdMapScreenShow(Sint32 mode)
             {
                 fdMapScreenStepToPlace(&screenX, &screenY, 1);
                 *cursorX = toFIXED(screenX);
-                // wayZ only ever holds &MapScreenCursorStartY, set where it is used.
+                // wayZ only ever holds &MapScreenCursorStartY, set where it is
+                // used.
                 wayZ     = &MapScreenCursorStartY;
                 *cursorZ = toFIXED(screenY);
                 *wayX    = *cursorX;
@@ -1013,7 +1042,8 @@ done:
     else
     {
         fdWorldMapLoadAreaGraphicsStub();
-        IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA, (Uint16)blend, IO_WRITE_HALFWORD);
+        IO_WRITE_QUEUE_PUSH(
+            (Uint32)&REG_BLDALPHA, (Uint16)blend, IO_WRITE_HALFWORD);
         layer = map->animation;
         for (i = 0; i < (Sint32)ARRAY_COUNT(savedFlags); i++)
         {
@@ -1035,8 +1065,8 @@ done:
 // The World Map's places, ended by a zero flag.
 extern const WORLD_MAP_PLACE WorldMapPlaces[];
 
-// On the world map, zooms the view out to eight thirteenths while L is held, then back, six ticks
-// each way (FIELD_RAISED_CUE_WORLD_MAP_ZOOM).
+// On the world map, zooms the view out to eight thirteenths while L is held,
+// then back, six ticks each way (FIELD_RAISED_CUE_WORLD_MAP_ZOOM).
 void                         fdWorldMapZoomOutWhileLHeld(void)
 {
     MAIN_ROUTINE_STATE *party;

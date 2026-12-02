@@ -1,4 +1,5 @@
-// Lifts the leader by `height` and has the camera hold still, unless the party keeps its place.
+// Lifts the leader by `height` and has the camera hold still, unless the party
+// keeps its place.
 void scLeaderLift(FIXED height)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);

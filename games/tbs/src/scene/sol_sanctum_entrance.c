@@ -1,56 +1,66 @@
-// The way into Sol Sanctum: the mountainside before its door, and the first rooms inside, where
-// Isaac, Garet and Jenna follow Kraden on the morning the story begins. Two scenes share this
-// overlay, and every entry point chooses by MainRoutineStateWork.next.
+// The way into Sol Sanctum: the mountainside before its door, and the first
+// rooms inside, where Isaac, Garet and Jenna follow Kraden on the morning the
+// story begins. Two scenes share this overlay, and every entry point chooses by
+// MainRoutineStateWork.next.
 //
-// Sol Entrance (SceneIdSolEntrance) is the paved terrace at the top of the path from Vale, with the
-// sanctum's carved door in the cliff. Walking north into the door (metatiles (6, 6) to (8, 6))
-// slides it open and takes the party in (scSolSanctumEntranceOpenDoorAndEnter). Retreat does not
-// work here. Until the eruption the path leads down to Vale; during it, to Vale with the villagers
-// gathered (SceneIdValeEruption) until the party has left. After the eruption the ground rumbles
-// now and then. Once Isaac and Garet are back from the mountain the door no longer opens: Isaac
-// walks up to it and stops, and searching it finds it "tightly locked". Once the party has left
-// Vale, a bearded man in a long robe stands in the path and warns everyone away.
+// Sol Entrance (SceneIdSolEntrance) is the paved terrace at the top of the path
+// from Vale, with the sanctum's carved door in the cliff. Walking north into
+// the door (metatiles (6, 6) to (8, 6)) slides it open and takes the party in
+// (scSolSanctumEntranceOpenDoorAndEnter). Retreat does not work here. Until the
+// eruption the path leads down to Vale; during it, to Vale with the villagers
+// gathered (SceneIdValeEruption) until the party has left. After the eruption
+// the ground rumbles now and then. Once Isaac and Garet are back from the
+// mountain the door no longer opens: Isaac walks up to it and stops, and
+// searching it finds it "tightly locked". Once the party has left Vale, a
+// bearded man in a long robe stands in the path and warns everyone away.
 //
-// Sol Sanctum (SceneIdSolSanctumReliefs) is the run of rooms behind the door, in the order the
-// party meets them:
+// Sol Sanctum (SceneIdSolSanctumReliefs) is the run of rooms behind the door,
+// in the order the party meets them:
 // - The entrance hall, where Kraden welcomes them on the first visit
 //   (scSolSanctumEntranceIntroduceSanctum).
-// - Two rooms of stepping stones over water, where Isaac jumps one-metatile gaps, joined by a
-//   corridor (SceneIdSolSanctumCorridor). In the north of the second lie the chest with the first
-//   Small Jewel (metatile (17, 3)) and, at metatile (30, 2), a minotaur relief with an empty eye
-//   socket. Setting the jewel in it opens an arched doorway at the end of the west path, between
+// - Two rooms of stepping stones over water, where Isaac jumps one-metatile
+//   gaps, joined by a corridor (SceneIdSolSanctumCorridor). In the north of the
+//   second lie the chest with the first Small Jewel (metatile (17, 3)) and, at
+//   metatile (30, 2), a minotaur relief with an empty eye socket. Setting the
+//   jewel in it opens an arched doorway at the end of the west path, between
 //   two lit sconces (metatiles (3, 1) to (5, 2)).
-// - The statue hall, the hall of eleven statues on a checkered floor that the first relief opens.
-//   Kraden searches it for the hidden passage Saturos and Menardi spoke of
-//   (scSolSanctumEntranceKradenSuspectsHiddenPassage). Its westmost and eastmost statues stand in
-//   front of doorways, metatiles (94, 7) and (114, 7), and can be pushed or moved aside: the west
-//   one hides a small room with a statue that will not budge, the east one the steps up to the maze
-//   (SceneIdSolSanctumMaze) and its chest with the second Small Jewel.
-// - The second relief room, at the maze's far end, where six statues stand in alcoves across a
-//   channel of water. Kraden sees them out of reach
-//   (scSolSanctumEntranceKradenSeesStatuesOutOfReach); Move shifts them. The westmost hides the
-//   second minotaur relief, the next a doorway into a winding passage that leads nowhere. Once a
-//   statue is moved, Isaac can jump to its alcove from the stepping stone in the water before it,
-//   and push it by hand. Setting the second jewel opens a way behind the eastmost statue, on to the
-//   rooms of Sol and Luna (SceneIdSolSanctumLunaSolRooms).
+// - The statue hall, the hall of eleven statues on a checkered floor that the
+//   first relief opens. Kraden searches it for the hidden passage Saturos and
+//   Menardi spoke of (scSolSanctumEntranceKradenSuspectsHiddenPassage). Its
+//   westmost and eastmost statues stand in front of doorways, metatiles (94, 7)
+//   and (114, 7), and can be pushed or moved aside: the west one hides a small
+//   room with a statue that will not budge, the east one the steps up to the
+//   maze (SceneIdSolSanctumMaze) and its chest with the second Small Jewel.
+// - The second relief room, at the maze's far end, where six statues stand in
+//   alcoves across a channel of water. Kraden sees them out of reach
+//   (scSolSanctumEntranceKradenSeesStatuesOutOfReach); Move shifts them. The
+//   westmost hides the second minotaur relief, the next a doorway into a
+//   winding passage that leads nowhere. Once a statue is moved, Isaac can jump
+//   to its alcove from the stepping stone in the water before it, and push it
+//   by hand. Setting the second jewel opens a way behind the eastmost statue,
+//   on to the rooms of Sol and Luna (SceneIdSolSanctumLunaSolRooms).
 //
-// Each relief room has actor placement and cue tables of its own. scGetActorPlacements and
-// scGetCues choose them by the entrance the party came in at, so a room's statues and their
-// scripts exist only while the party is in it.
+// Each relief room has actor placement and cue tables of its own.
+// scGetActorPlacements and scGetCues choose them by the entrance the party came
+// in at, so a room's statues and their scripts exist only while the party is in
+// it.
 //
-// A pushed statue stays where it was left for the rest of the visit. Each pushable statue's column
-// is kept in two area flags, one for each side, which scSolSanctumEntranceRestoreInteriorState
-// reads to put it back on entry. gmArrive clears them when the party enters another area, so the
-// statues are back at their starts on the next visit.
+// A pushed statue stays where it was left for the rest of the visit. Each
+// pushable statue's column is kept in two area flags, one for each side, which
+// scSolSanctumEntranceRestoreInteriorState reads to put it back on entry.
+// gmArrive clears them when the party enters another area, so the statues are
+// back at their starts on the next visit.
 //
-// Searching a relief while its Small Jewel is held asks for the field menu as the search ends, so
-// that the jewel can be used on it at once.
+// Searching a relief while its Small Jewel is held asks for the field menu as
+// the search ends, so that the jewel can be used on it at once.
 //
-// The locked door is two changes in Sol Entrance's setup, once FLAG_VALE_RETURNED_FROM_MT_ALEPH is
-// set. It makes the three METATILE_BEHAVIOR_SOL_ENTRANCE_DOOR metatiles before the door plain
-// ground, and the three wall metatiles across the door METATILE_BEHAVIOR_SOL_ENTRANCE_LOCKED_DOOR,
-// copied from a spare row in the cliff at the map's top left, metatiles (0, 1) to (2, 1), which the
-// player never reaches.
+// The locked door is two changes in Sol Entrance's setup, once
+// FLAG_VALE_RETURNED_FROM_MT_ALEPH is set. It makes the three
+// METATILE_BEHAVIOR_SOL_ENTRANCE_DOOR metatiles before the door plain ground,
+// and the three wall metatiles across the door
+// METATILE_BEHAVIOR_SOL_ENTRANCE_LOCKED_DOOR, copied from a spare row in the
+// cliff at the map's top left, metatiles (0, 1) to (2, 1), which the player
+// never reaches.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -79,42 +89,44 @@ extern CUE            SolSanctumReliefsCues[];
 extern CUE            SolSanctumReliefsFirstReliefRoomCues[];
 extern CUE            SolSanctumReliefsSecondReliefRoomCues[];
 
-// In Sol Sanctum (SceneIdSolSanctumReliefs), Kraden follows the party; Garet and Jenna, placed
-// before him, take their own party slots.
+// In Sol Sanctum (SceneIdSolSanctumReliefs), Kraden follows the party; Garet
+// and Jenna, placed before him, take their own party slots.
 enum
 {
     ACTOR_KRADEN = ACTOR_FIRST_PLACED
 };
 
-// At Sol Entrance (SceneIdSolEntrance), the one placed actor is a man with long brown hair and a
-// beard in a long robe, who stands in the path once the party has left Vale and warns everyone away
-// while Mt. Aleph is active; read with Mind Read, he is all alone in this dangerous place and asks
-// how the Great Healer can treat him like this.
+// At Sol Entrance (SceneIdSolEntrance), the one placed actor is a man with long
+// brown hair and a beard in a long robe, who stands in the path once the party
+// has left Vale and warns everyone away while Mt. Aleph is active; read with
+// Mind Read, he is all alone in this dangerous place and asks how the Great
+// Healer can treat him like this.
 enum
 {
     ACTOR_WARNING_MAN = ACTOR_FIRST_PLACED
 };
 
-// The statues, placed after Kraden. They share one sprite, which Kraden calls statues ("More
-// statues..."). Outside the two rooms below, Sol Sanctum places one, in the statue nook off the
-// statue hall (SOL_SANCTUM_RELIEFS_STATUE_NOOK_FROM_STATUE_HALL).
+// The statues, placed after Kraden. They share one sprite, which Kraden calls
+// statues ("More statues..."). Outside the two rooms below, Sol Sanctum places
+// one, in the statue nook off the statue hall
+// (SOL_SANCTUM_RELIEFS_STATUE_NOOK_FROM_STATUE_HALL).
 enum
 {
     ACTOR_STATUE = ACTOR_FIRST_PLACED + 1
 };
 
-// The statue hall's eleven statues: the two that can be pushed, then nine that cannot.
+// The statue hall's eleven statues: the two that can be pushed, then nine that
+// cannot.
 enum
 {
     ACTOR_WEST_STATUE = ACTOR_FIRST_PLACED + 1,
     ACTOR_EAST_STATUE,
-    // The first of the nine.
-    ACTOR_FIRST_FIXED_STATUE
+    ACTOR_FIRST_FIXED_STATUE // The first of the nine.
 };
 
-// The second relief room's row of six, each of which can be pushed a metatile east or west; alike,
-// they are lettered west to east, each starting 64 pixels east of the one before
-// (scSolSanctumEntranceRestoreInteriorState).
+// The second relief room's row of six, each of which can be pushed a metatile
+// east or west; alike, they are lettered west to east, each starting 64 pixels
+// east of the one before (scSolSanctumEntranceRestoreInteriorState).
 enum
 {
     ACTOR_ROW_STATUE_A = ACTOR_FIRST_PLACED + 1,
@@ -125,13 +137,14 @@ enum
     ACTOR_ROW_STATUE_F
 };
 
-// Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another area, and other areas
-// use the numbers for their own.
+// Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another
+// area, and other areas use the numbers for their own.
 
-// The column each statue that can be pushed stands in, east or west of its start.
+// The column each statue that can be pushed stands in, east or west of its
+// start.
 //
-// They are the statue hall's west and east statues, then the row of six in the second relief room.
-// Both clear means the start.
+// They are the statue hall's west and east statues, then the row of six in the
+// second relief room. Both clear means the start.
 #define FLAG_SOL_SANCTUM_EAST_STATUE_AT_EAST  FLAG_AREA_TEMP(0x00)
 #define FLAG_SOL_SANCTUM_EAST_STATUE_AT_WEST  FLAG_AREA_TEMP(0x01)
 #define FLAG_SOL_SANCTUM_WEST_STATUE_AT_EAST  FLAG_AREA_TEMP(0x02)
@@ -162,26 +175,39 @@ typedef enum SOL_ENTRANCE_METATILE_BEHAVIOR
 // The metatile behaviors the relief rooms' step, examine and item cues answer.
 typedef enum SOL_SANCTUM_RELIEFS_METATILE_BEHAVIOR
 {
-    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_FIRST_RELIEF           = 20,
-    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_SECOND_RELIEF          = 21,
-    // The statue hall's statues, pushed from any side.
-    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_FIRST_ROOM_STATUE      = 22,
-    // The statue hall's statues, pushed east only.
-    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_FIRST_ROOM_STATUE_EAST = 23,
-    // The second relief room's row of statues.
-    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_ROW_STATUE             = 24,
-    // The statue hall's statues, pushed west only.
-    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_FIRST_ROOM_STATUE_WEST = 25,
-    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_CHEST                  = 100
+    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_FIRST_RELIEF      = 20,
+    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_SECOND_RELIEF     = 21,
+    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_FIRST_ROOM_STATUE = 22, // The statue
+                                                                  // hall's
+                                                                  // statues,
+                                                                  // pushed from
+                                                                  // any side.
+    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_FIRST_ROOM_STATUE_EAST =
+        23, // The statue hall's
+            // statues, pushed east
+            // only.
+    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_ROW_STATUE = 24, // The second relief
+                                                           // room's row of
+                                                           // statues.
+    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_FIRST_ROOM_STATUE_WEST =
+        25,                                                // The
+                                                           // statue
+                                                           // hall's
+                                                           // statues,
+                                                           // pushed
+                                                           // west
+                                                           // only.
+    METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_CHEST = 100
 } SOL_SANCTUM_RELIEFS_METATILE_BEHAVIOR;
 
-// The room's middle and overhead layers are drawn from the map grid 40 and 80 rows down, so a
-// metatile of either is written as the room's row plus that start.
+// The room's middle and overhead layers are drawn from the map grid 40 and 80
+// rows down, so a metatile of either is written as the room's row plus that
+// start.
 #define MIDDLE_LAYER_ROW             40
 #define OVERHEAD_LAYER_ROW           80
 
-// An item cue's subject bit that skips the `<actor> uses <item>.` message, so the script shows its
-// own (fdUseItem).
+// An item cue's subject bit that skips the `<actor> uses <item>.` message, so
+// the script shows its own (fdUseItem).
 #define SOL_SANCTUM_ITEM_OWN_MESSAGE 0x400
 
 static void scSolSanctumEntranceApplyEntryState(void);
@@ -225,13 +251,15 @@ const Uint32 *scGetExits(void)
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     ACTOR_PLACE *table;
-    Sint32       firstStatueRoomEntrance = SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_CHEST_ROOM;
+    Sint32       firstStatueRoomEntrance =
+        SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_CHEST_ROOM;
 
     if (MainRoutineStateWork.next == SCENE_SOL_SANCTUM_RELIEFS)
     {
         if (MainRoutineStateWork.entrance >= firstStatueRoomEntrance)
         {
-            if (MainRoutineStateWork.entrance > SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STEPS_ROOM)
+            if (MainRoutineStateWork.entrance
+                > SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STEPS_ROOM)
             {
                 if (MainRoutineStateWork.entrance
                     <= SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS)
@@ -255,10 +283,12 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return SolSanctumEntranceFallbackActorPlacements;
 }
 
-// Selects the scripts for the scene and room, by the same entrances as scGetActorPlacements.
+// Selects the scripts for the scene and room, by the same entrances as
+// scGetActorPlacements.
 const CUE *scGetCues(void)
 {
-    Sint32 firstStatueRoomEntrance = SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_CHEST_ROOM;
+    Sint32 firstStatueRoomEntrance =
+        SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_CHEST_ROOM;
 
     if (MainRoutineStateWork.next == SCENE_SOL_ENTRANCE)
     {
@@ -268,7 +298,8 @@ const CUE *scGetCues(void)
     {
         if (MainRoutineStateWork.entrance >= firstStatueRoomEntrance)
         {
-            if (MainRoutineStateWork.entrance > SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STEPS_ROOM)
+            if (MainRoutineStateWork.entrance
+                > SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STEPS_ROOM)
             {
                 if (MainRoutineStateWork.entrance
                     <= SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS)
@@ -286,11 +317,12 @@ const CUE *scGetCues(void)
     return SolSanctumEntranceFallbackCues;
 }
 
-// Isaac walks north into Sol Sanctum's door at the top of the terrace (metatiles (6, 6) to (8, 6));
-// with a boom the stone door slides open, and he walks in as the screen fades.
+// Isaac walks north into Sol Sanctum's door at the top of the terrace
+// (metatiles (6, 6) to (8, 6)); with a boom the stone door slides open, and he
+// walks in as the screen fades.
 //
-// The door is drawn open in three steps ten ticks apart, each copying the next picture of it from a
-// spare part of the map.
+// The door is drawn open in three steps ten ticks apart, each copying the next
+// picture of it from a spare part of the map.
 static void scSolSanctumEntranceOpenDoorAndEnter(void)
 {
     fdScriptStart();
@@ -313,12 +345,13 @@ static void scSolSanctumEntranceOpenDoorAndEnter(void)
     fdScriptEnd();
 }
 
-// Isaac searches the minotaur relief at the north of the second room of stepping stones (metatile
-// (30, 2)): "The right eye is sparkling, but there's a hole where the left eye should be." Once the
-// Small Jewel is set, both eyes sparkle.
+// Isaac searches the minotaur relief at the north of the second room of
+// stepping stones (metatile (30, 2)): "The right eye is sparkling, but there's
+// a hole where the left eye should be." Once the Small Jewel is set, both eyes
+// sparkle.
 //
-// While Isaac holds the jewel, the field menu opens as the message ends, so that he can use it on
-// the relief at once.
+// While Isaac holds the jewel, the field menu opens as the message ends, so
+// that he can use it on the relief at once.
 static void scSolSanctumEntranceInspectFirstMinotaurRelief(void)
 {
     fdScriptStart();
@@ -341,7 +374,8 @@ static void scSolSanctumEntranceInspectFirstMinotaurRelief(void)
     fdScriptEnd();
 }
 
-// The room shakes as stone shifts, and the leader looks round, startled, and jumps.
+// The room shakes as stone shifts, and the leader looks round, startled, and
+// jumps.
 static inline void scSolSanctumEntranceReactToOpeningPassage(void)
 {
     fdMapGridSetShake(1, 1, 1);
@@ -359,13 +393,14 @@ static inline void scSolSanctumEntranceReactToOpeningPassage(void)
     fdScriptWait(40);
 }
 
-// Isaac uses the Small Jewel on the first minotaur relief (metatile (30, 2)) and sets it into the
-// empty socket. "You hear the sound of shifting stone": the room shakes, Isaac looks round,
-// startled, and an arched doorway opens at the end of the room's west path, between two lit
-// sconces.
+// Isaac uses the Small Jewel on the first minotaur relief (metatile (30, 2))
+// and sets it into the empty socket. "You hear the sound of shifting stone":
+// the room shakes, Isaac looks round, startled, and an arched doorway opens at
+// the end of the room's west path, between two lit sconces.
 //
-// The jewel is used up. The doorway is metatiles (3, 1) to (5, 2), copied in with their heights
-// from a spare part of the map; scInit redraws it on later visits.
+// The jewel is used up. The doorway is metatiles (3, 1) to (5, 2), copied in
+// with their heights from a spare part of the map; scInit redraws it on later
+// visits.
 static void scSolSanctumEntranceSetFirstSmallJewel(void)
 {
     Sint32 msg;
@@ -385,7 +420,8 @@ static void scSolSanctumEntranceSetFirstSmallJewel(void)
             // "Isaac set the small gem into the empty socket."
             mnFieldMessageShow(msg, 1);
             fdScriptWait(20);
-            // The doorway opens, with the top of its arch on the overhead layer.
+            // The doorway opens, with the top of its arch on the overhead
+            // layer.
             sySoundPlay(SE_STONE_RUMBLE);
             fdMapGridCopyMetatilesTo(0, 29, 3, 1, 3, 2);
             fdMapGridCopyMetatileAttributes(0, 29, 3, 2, 3, 1);
@@ -401,9 +437,9 @@ static void scSolSanctumEntranceSetFirstSmallJewel(void)
     }
 }
 
-// Isaac searches the second minotaur relief, uncovered behind the westmost of the six statues
-// across the water (metatile (100, 31)). It too has one eye sparkling and a hole for the other,
-// until the second Small Jewel is set.
+// Isaac searches the second minotaur relief, uncovered behind the westmost of
+// the six statues across the water (metatile (100, 31)). It too has one eye
+// sparkling and a hole for the other, until the second Small Jewel is set.
 static void scSolSanctumEntranceInspectSecondMinotaurRelief(void)
 {
     FIELD_STATE *state;
@@ -431,11 +467,13 @@ static void scSolSanctumEntranceInspectSecondMinotaurRelief(void)
     fdScriptEnd();
 }
 
-// Isaac uses the second Small Jewel on the second minotaur relief (metatile (100, 31)) and sets it.
-// Stone shifts, the room shakes, and a doorway opens in the wall behind the eastmost of the six
-// statues (metatiles (120, 30) to (120, 31)), the way on to the rooms of Sol and Luna.
+// Isaac uses the second Small Jewel on the second minotaur relief (metatile
+// (100, 31)) and sets it. Stone shifts, the room shakes, and a doorway opens in
+// the wall behind the eastmost of the six statues (metatiles (120, 30) to (120,
+// 31)), the way on to the rooms of Sol and Luna.
 //
-// The eastmost statue still stands in front of the doorway until it is moved aside.
+// The eastmost statue still stands in front of the doorway until it is moved
+// aside.
 static void scSolSanctumEntranceSetSecondSmallJewel(void)
 {
     Sint32 msg;
@@ -445,7 +483,8 @@ static void scSolSanctumEntranceSetSecondSmallJewel(void)
     {
         fdScriptStart();
         fdEndBusyAndReveal();
-        // The jewel sparkles in the empty eye, drawn on the middle layer, then the doorway opens.
+        // The jewel sparkles in the empty eye, drawn on the middle layer, then
+        // the doorway opens.
         sySoundPlay(SE_GEM_SET);
         fdMapGridCopyMetatilesTo(0, 71, 100, MIDDLE_LAYER_ROW + 31, 1, 1);
         fdMapGridCenterOnFollowedPoint();
@@ -467,9 +506,10 @@ static void scSolSanctumEntranceSetSecondSmallJewel(void)
     }
 }
 
-// Notes which side of its starting column a moved statue now stands on, so it stays there for the
-// rest of the visit: flagBase (its _AT_EAST flag) for rightColumn, the flag after it (_AT_WEST) for
-// leftColumn, neither back at its start.
+// Notes which side of its starting column a moved statue now stands on, so it
+// stays there for the rest of the visit: flagBase (its _AT_EAST flag) for
+// rightColumn, the flag after it (_AT_WEST) for leftColumn, neither back at its
+// start.
 static inline void scSolSanctumEntranceRecordStatueColumn(Sint32 column,
                                                           Sint32 flagBase,
                                                           Sint32 leftColumn,
@@ -487,12 +527,14 @@ static inline void scSolSanctumEntranceRecordStatueColumn(Sint32 column,
     }
 }
 
-// Isaac shifts the westmost statue of the checkered statue hall a metatile east or west, with Move
-// or by pushing it, and uncovers the dark doorway behind it (metatile (94, 7)) to a small room
-// whose statue will not budge. Nothing more happens on screen.
+// Isaac shifts the westmost statue of the checkered statue hall a metatile east
+// or west, with Move or by pushing it, and uncovers the dark doorway behind it
+// (metatile (94, 7)) to a small room whose statue will not budge. Nothing more
+// happens on screen.
 //
-// The Move row runs this after Move has shifted the statue, and scSolSanctumEntrancePushStatue
-// after a push. The statue starts in column 94; columns 93 and 95 set its two flags.
+// The Move row runs this after Move has shifted the statue, and
+// scSolSanctumEntrancePushStatue after a push. The statue starts in column 94;
+// columns 93 and 95 set its two flags.
 static void scSolSanctumEntranceWestStatueMoved(void)
 {
     ACTOR *statue = fdActorGet(ACTOR_WEST_STATUE);
@@ -503,12 +545,14 @@ static void scSolSanctumEntranceWestStatueMoved(void)
         return;
     }
     column = FIELD_METATILE(statue->x.fixed);
-    scSolSanctumEntranceRecordStatueColumn(column, FLAG_SOL_SANCTUM_WEST_STATUE_AT_EAST, 93, 95);
+    scSolSanctumEntranceRecordStatueColumn(
+        column, FLAG_SOL_SANCTUM_WEST_STATUE_AT_EAST, 93, 95);
 }
 
-// Isaac shifts the eastmost statue of the checkered statue hall a metatile east or west, with Move
-// or by pushing it, and uncovers the doorway behind it (metatile (114, 7)) to the steps up to the
-// maze. As for the west statue, the game notes which side it now stands on.
+// Isaac shifts the eastmost statue of the checkered statue hall a metatile east
+// or west, with Move or by pushing it, and uncovers the doorway behind it
+// (metatile (114, 7)) to the steps up to the maze. As for the west statue, the
+// game notes which side it now stands on.
 //
 // The statue starts in column 114; columns 113 and 115 set its two flags.
 static void scSolSanctumEntranceEastStatueMoved(void)
@@ -533,12 +577,13 @@ static void scSolSanctumEntranceEastStatueMoved(void)
     }
 }
 
-// Isaac uses Move on the westmost of the six statues across the water (metatile (100, 32)) and
-// shifts it a metatile east or west, uncovering the second minotaur relief in the wall behind it.
+// Isaac uses Move on the westmost of the six statues across the water (metatile
+// (100, 32)) and shifts it a metatile east or west, uncovering the second
+// minotaur relief in the wall behind it.
 //
 // scSolSanctumEntrancePushStatue runs this too, after a push by hand.
-// scSolSanctumEntranceRestoreRowStatueMetatiles then lets Isaac jump into the metatile the statue
-// left, from the stepping stone before it.
+// scSolSanctumEntranceRestoreRowStatueMetatiles then lets Isaac jump into the
+// metatile the statue left, from the stepping stone before it.
 static void scSolSanctumEntranceRowStatueAMoved(void)
 {
     ACTOR *statue = fdActorGet(ACTOR_ROW_STATUE_A);
@@ -549,12 +594,14 @@ static void scSolSanctumEntranceRowStatueAMoved(void)
         return;
     }
     column = FIELD_METATILE(statue->x.fixed);
-    scSolSanctumEntranceRecordStatueColumn(column, FLAG_SOL_SANCTUM_ROW_STATUE_A_AT_EAST, 99, 101);
+    scSolSanctumEntranceRecordStatueColumn(
+        column, FLAG_SOL_SANCTUM_ROW_STATUE_A_AT_EAST, 99, 101);
     scSolSanctumEntranceRestoreRowStatueMetatiles(0);
 }
 
-// Isaac uses Move on the second of the six statues from the west (metatile (104, 32)) and shifts it
-// aside, uncovering a dark doorway behind it into a winding passage that leads nowhere.
+// Isaac uses Move on the second of the six statues from the west (metatile
+// (104, 32)) and shifts it aside, uncovering a dark doorway behind it into a
+// winding passage that leads nowhere.
 static void scSolSanctumEntranceRowStatueBMoved(void)
 {
     ACTOR *statue = fdActorGet(ACTOR_ROW_STATUE_B);
@@ -565,12 +612,13 @@ static void scSolSanctumEntranceRowStatueBMoved(void)
         return;
     }
     column = FIELD_METATILE(statue->x.fixed);
-    scSolSanctumEntranceRecordStatueColumn(column, FLAG_SOL_SANCTUM_ROW_STATUE_B_AT_EAST, 103, 105);
+    scSolSanctumEntranceRecordStatueColumn(
+        column, FLAG_SOL_SANCTUM_ROW_STATUE_B_AT_EAST, 103, 105);
     scSolSanctumEntranceRestoreRowStatueMetatiles(0);
 }
 
-// Isaac uses Move on the third of the six statues from the west (metatile (108, 32)) and shifts it
-// aside; only plain wall stands behind it.
+// Isaac uses Move on the third of the six statues from the west (metatile (108,
+// 32)) and shifts it aside; only plain wall stands behind it.
 static void scSolSanctumEntranceRowStatueCMoved(void)
 {
     ACTOR *statue = fdActorGet(ACTOR_ROW_STATUE_C);
@@ -581,12 +629,13 @@ static void scSolSanctumEntranceRowStatueCMoved(void)
         return;
     }
     column = FIELD_METATILE(statue->x.fixed);
-    scSolSanctumEntranceRecordStatueColumn(column, FLAG_SOL_SANCTUM_ROW_STATUE_C_AT_EAST, 107, 109);
+    scSolSanctumEntranceRecordStatueColumn(
+        column, FLAG_SOL_SANCTUM_ROW_STATUE_C_AT_EAST, 107, 109);
     scSolSanctumEntranceRestoreRowStatueMetatiles(0);
 }
 
-// Isaac uses Move on the fourth of the six statues from the west (metatile (112, 32)) and shifts it
-// aside; only plain wall stands behind it.
+// Isaac uses Move on the fourth of the six statues from the west (metatile
+// (112, 32)) and shifts it aside; only plain wall stands behind it.
 static void scSolSanctumEntranceRowStatueDMoved(void)
 {
     ACTOR *statue = fdActorGet(ACTOR_ROW_STATUE_D);
@@ -597,12 +646,13 @@ static void scSolSanctumEntranceRowStatueDMoved(void)
         return;
     }
     column = FIELD_METATILE(statue->x.fixed);
-    scSolSanctumEntranceRecordStatueColumn(column, FLAG_SOL_SANCTUM_ROW_STATUE_D_AT_EAST, 111, 113);
+    scSolSanctumEntranceRecordStatueColumn(
+        column, FLAG_SOL_SANCTUM_ROW_STATUE_D_AT_EAST, 111, 113);
     scSolSanctumEntranceRestoreRowStatueMetatiles(0);
 }
 
-// Isaac uses Move on the fifth of the six statues from the west (metatile (116, 32)) and shifts it
-// aside; only plain wall stands behind it.
+// Isaac uses Move on the fifth of the six statues from the west (metatile (116,
+// 32)) and shifts it aside; only plain wall stands behind it.
 static void scSolSanctumEntranceRowStatueEMoved(void)
 {
     ACTOR *statue = fdActorGet(ACTOR_ROW_STATUE_E);
@@ -613,13 +663,14 @@ static void scSolSanctumEntranceRowStatueEMoved(void)
         return;
     }
     column = FIELD_METATILE(statue->x.fixed);
-    scSolSanctumEntranceRecordStatueColumn(column, FLAG_SOL_SANCTUM_ROW_STATUE_E_AT_EAST, 115, 117);
+    scSolSanctumEntranceRecordStatueColumn(
+        column, FLAG_SOL_SANCTUM_ROW_STATUE_E_AT_EAST, 115, 117);
     scSolSanctumEntranceRestoreRowStatueMetatiles(0);
 }
 
-// Isaac uses Move on the eastmost of the six statues (metatile (120, 32)) and shifts it aside.
-// Behind it is plain wall until the second Small Jewel is set in the relief, then the doorway on to
-// the rooms of Sol and Luna.
+// Isaac uses Move on the eastmost of the six statues (metatile (120, 32)) and
+// shifts it aside. Behind it is plain wall until the second Small Jewel is set
+// in the relief, then the doorway on to the rooms of Sol and Luna.
 static void scSolSanctumEntranceRowStatueFMoved(void)
 {
     ACTOR *statue = fdActorGet(ACTOR_ROW_STATUE_F);
@@ -628,25 +679,29 @@ static void scSolSanctumEntranceRowStatueFMoved(void)
     if (statue == NULL)
         return;
     column = FIELD_METATILE(statue->x.fixed);
-    scSolSanctumEntranceRecordStatueColumn(column, FLAG_SOL_SANCTUM_ROW_STATUE_F_AT_EAST, 119, 121);
+    scSolSanctumEntranceRecordStatueColumn(
+        column, FLAG_SOL_SANCTUM_ROW_STATUE_F_AT_EAST, 119, 121);
     scSolSanctumEntranceRestoreRowStatueMetatiles(0);
 }
 
 #include "shared/actor_find_at_metatile.c"
 
-// Set on entering the second relief room. The statue hall's Move rows hold only while it is clear,
-// which in the hall it always is: every ordinary arrival clears the scene flags, only the second
-// room's entrances set it, and a return from a battle comes back to the room it left.
+// Set on entering the second relief room. The statue hall's Move rows hold only
+// while it is clear, which in the hall it always is: every ordinary arrival
+// clears the scene flags, only the second room's entrances set it, and a return
+// from a battle comes back to the room it left.
 #define FLAG_SOL_SANCTUM_IN_SECOND_RELIEF_ROOM FLAG_SCENE_TEMP(0x34)
 
-// Isaac walks into one of the statues that can be pushed and shoves it one metatile, following
-// behind it, if nothing is in the way: the westmost and eastmost statues of the checkered hall
-// (metatiles (94, 8) and (114, 8)), which a dotted line on the floor marks, or a statue of the row
-// across the water, once he has jumped into its alcove.
+// Isaac walks into one of the statues that can be pushed and shoves it one
+// metatile, following behind it, if nothing is in the way: the westmost and
+// eastmost statues of the checkered hall (metatiles (94, 8) and (114, 8)),
+// which a dotted line on the floor marks, or a statue of the row across the
+// water, once he has jumped into its alcove.
 //
-// Each statue's metatiles and the metatiles beside it carry the push behaviours; the statue pushed
-// is whichever stands one step ahead of the leader. After the push the room's Moved functions note
-// where every statue now stands.
+// Each statue's metatiles and the metatiles beside it carry the push
+// behaviours; the statue pushed is whichever stands one step ahead of the
+// leader. After the push the room's Moved functions note where every statue now
+// stands.
 static void scSolSanctumEntrancePushStatue(void)
 {
     ACTOR    *leader;
@@ -657,8 +712,12 @@ static void scSolSanctumEntrancePushStatue(void)
     leader    = fdActorGet(ACTOR_PARTY_LEADER);
     direction = FACING_INDEX(leader->facing);
     statue    = scActorFindAtMetatile(
-        (leader->x.part[0].integer + (FIXEDtoINT(PushedActorDirectionSteps[direction]))) >> 4,
-        (leader->z.part[0].integer + (Sint16)PushedActorDirectionSteps[direction]) >> 4);
+        (leader->x.part[0].integer
+         + (FIXEDtoINT(PushedActorDirectionSteps[direction])))
+            >> 4,
+        (leader->z.part[0].integer
+         + (Sint16)PushedActorDirectionSteps[direction])
+            >> 4);
     if (statue != NULL)
     {
         statue->layer = 2;
@@ -683,13 +742,13 @@ static void scSolSanctumEntrancePushStatue(void)
             fdActorSelectAnimation(leader, ANIM_STAND);
             switch (MainRoutineStateWork.entrance)
             {
-                case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_CHEST_ROOM:
+                case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_CHEST_ROOM :
                 case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STATUE_NOOK:
                 case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STEPS_ROOM:
                     scSolSanctumEntranceWestStatueMoved();
                     scSolSanctumEntranceEastStatueMoved();
                     break;
-                case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_MAZE_EAST:
+                case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_MAZE_EAST           :
                 case SOL_SANCTUM_RELIEFS_SECOND_RELIEF_ROOM_FROM_ROUND_PASSAGE:
                 case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS:
                     scSolSanctumEntranceRowStatueAMoved();
@@ -729,10 +788,11 @@ static void scSolSanctumEntranceApplyEntryState(void)
     if (gmFlagGet(FLAG_SOL_SANCTUM_ERUPTED) != 0)
     {
         SolSanctumEntranceRumbleTimer = 0;
-        sySetTickEvent(scSolSanctumEntranceUpdateEruptionRumbles, EVENT_PASS_TICK);
+        sySetTickEvent(scSolSanctumEntranceUpdateEruptionRumbles,
+                       EVENT_PASS_TICK);
     }
-    // Once Isaac and Garet are back from the mountain the door is locked: the ground before it is
-    // plain ground, and its wall answers a search.
+    // Once Isaac and Garet are back from the mountain the door is locked: the
+    // ground before it is plain ground, and its wall answers a search.
     if (gmFlagGet(FLAG_VALE_RETURNED_FROM_MT_ALEPH) != 0)
     {
         fdMapGridCopyMetatileAttributes(5, 6, 1, 1, 6, 6);
@@ -742,8 +802,9 @@ static void scSolSanctumEntranceApplyEntryState(void)
     }
     if (gmFlagGet(FLAG_VALE_PARTY_LEFT) != 0)
     {
-        // The man stands in the path, and the three metatiles across it beside him, (6, 14) to
-        // (8, 14), become wall, so that no one gets past him up to the door.
+        // The man stands in the path, and the three metatiles across it beside
+        // him, (6, 14) to (8, 14), become wall, so that no one gets past him up
+        // to the door.
         fdActorSetPos(ACTOR_WARNING_MAN, 120, 232);
         fdMapGridCopyMetatileAttributes(2, 10, 1, 1, 6, 14);
         fdMapGridCopyMetatileAttributes(2, 10, 1, 1, 7, 14);
@@ -769,11 +830,12 @@ static void scSolSanctumEntranceRestoreInteriorState(void)
     {
         case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_CORRIDOR_WEST:
         case SOL_SANCTUM_RELIEFS_CHEST_ROOM_FROM_STATUE_HALL:
-            // With the first small jewel set, an arched doorway stands open in the north wall of
-            // this room, between its two lit sconces.
+            // With the first small jewel set, an arched doorway stands open in
+            // the north wall of this room, between its two lit sconces.
             if (gmFlagGet(FLAG_SOL_SANCTUM_FIRST_SMALL_JEWEL_SET) != 0)
             {
-                fdMapGridCopyMetatilesTo(1, 109, 4, OVERHEAD_LAYER_ROW + 1, 1, 1);
+                fdMapGridCopyMetatilesTo(
+                    1, 109, 4, OVERHEAD_LAYER_ROW + 1, 1, 1);
                 fdMapGridCopyMetatilesTo(0, 70, 30, MIDDLE_LAYER_ROW + 2, 1, 1);
                 fdMapGridCopyMetatilesTo(0, 29, 3, 1, 3, 2);
                 fdMapGridCopyMetatileAttributes(0, 29, 3, 2, 3, 1);
@@ -786,13 +848,14 @@ static void scSolSanctumEntranceRestoreInteriorState(void)
             break;
 
         case SOL_SANCTUM_RELIEFS_FROM_SOL_ENTRANCE:
-            MainRoutineStateWork.retreatScene    = SCENE_SOL_SANCTUM_RELIEFS;
-            MainRoutineStateWork.retreatEntrance = SOL_SANCTUM_RELIEFS_FROM_SOL_ENTRANCE;
+            MainRoutineStateWork.retreatScene = SCENE_SOL_SANCTUM_RELIEFS;
+            MainRoutineStateWork.retreatEntrance =
+                SOL_SANCTUM_RELIEFS_FROM_SOL_ENTRANCE;
             if (gmFlagGet(FLAG_SOL_SANCTUM_ENTERED) == 0)
                 scSolSanctumEntranceIntroduceSanctum();
             break;
 
-        case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_CHEST_ROOM:
+        case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_CHEST_ROOM :
         case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STATUE_NOOK:
         case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STEPS_ROOM:
             fdActorSetSpriteFlags(fdActorGet(ACTOR_WEST_STATUE), 0);
@@ -818,7 +881,7 @@ static void scSolSanctumEntranceRestoreInteriorState(void)
                 fdActorSetPos(ACTOR_EAST_STATUE, 1848, 136);
             break;
 
-        case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_MAZE_EAST:
+        case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_MAZE_EAST           :
         case SOL_SANCTUM_RELIEFS_SECOND_RELIEF_ROOM_FROM_ROUND_PASSAGE:
         case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS:
             fdActorSetSpriteFlags(fdActorGet(ACTOR_ROW_STATUE_A), 0);
@@ -833,7 +896,8 @@ static void scSolSanctumEntranceRestoreInteriorState(void)
             gmFlagSet(FLAG_SOL_SANCTUM_IN_SECOND_RELIEF_ROOM);
             if (gmFlagGet(FLAG_SOL_SANCTUM_SECOND_SMALL_JEWEL_SET) != 0)
             {
-                fdMapGridCopyMetatilesTo(0, 71, 100, MIDDLE_LAYER_ROW + 31, 1, 1);
+                fdMapGridCopyMetatilesTo(
+                    0, 71, 100, MIDDLE_LAYER_ROW + 31, 1, 1);
                 fdMapGridCopyMetatilesTo(122, 20, 120, 30, 1, 2);
                 fdMapGridCopyMetatileAttributes(122, 20, 1, 2, 120, 30);
                 fdMapGridCenterOnFollowedPoint();
@@ -842,9 +906,9 @@ static void scSolSanctumEntranceRestoreInteriorState(void)
     }
 }
 
-// The first time the party comes in through the door, Kraden steps up in the entrance hall, looks
-// round and asks if this is their first time here; the answer gets "Take a good look at it" or "I
-// doubt that...".
+// The first time the party comes in through the door, Kraden steps up in the
+// entrance hall, looks round and asks if this is their first time here; the
+// answer gets "Take a good look at it" or "I doubt that...".
 static void scSolSanctumEntranceIntroduceSanctum(void)
 {
     fdScriptStart();
@@ -882,9 +946,9 @@ static void scSolSanctumEntranceIntroduceSanctum(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 20);
     fdActorJump(ACTOR_KRADEN, 4, 20);
     fdScriptSetMessageId(MsgSolSanctumKradenFirstTimeAtSol);
-    // "This is the entrance to Sol Sanctum. This is your first time..." Yes: "It's an important
-    // relic of our past. Take a good look at it." No: "I doubt that... Few ever get the chance to
-    // see this sanctum..."
+    // "This is the entrance to Sol Sanctum. This is your first time..." Yes:
+    // "It's an important relic of our past. Take a good look at it." No: "I
+    // doubt that... Few ever get the chance to see this sanctum..."
     fdScriptAskYesNo(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 0);
     fdScriptWait(20);
     fdCameraMoveTo(1224, CAMERA_KEEP, 148, 1);
@@ -909,11 +973,12 @@ static void scSolSanctumEntranceIntroduceSanctum(void)
     fdScriptEnd();
 }
 
-// The first time the party enters the checkered statue hall, Kraden looks round both sides of it,
-// then tells the others that Saturos and Menardi spoke of a hidden passage leading deeper in, and
-// that a sanctum built in honour of the sun ought to show it somewhere. "Let's see if we can find
-// it!" Garet asks whether they should help him, and whatever Isaac answers, the three agree to stay
-// together and help.
+// The first time the party enters the checkered statue hall, Kraden looks round
+// both sides of it, then tells the others that Saturos and Menardi spoke of a
+// hidden passage leading deeper in, and that a sanctum built in honour of the
+// sun ought to show it somewhere. "Let's see if we can find it!" Garet asks
+// whether they should help him, and whatever Isaac answers, the three agree to
+// stay together and help.
 static void scSolSanctumEntranceKradenSuspectsHiddenPassage(void)
 {
     ACTOR *leader;
@@ -1006,19 +1071,23 @@ static void scSolSanctumEntranceKradenSuspectsHiddenPassage(void)
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     fdActorStartRepeatedMotion(ACTOR_KRADEN, 2);
-    // Kraden: "Those two said there was a hidden passage leading deeper into the sanctum."
+    // Kraden: "Those two said there was a hidden passage leading deeper into
+    // the sanctum."
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     fdActorStartRepeatedMotion(ACTOR_JENNA, 2);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JENNA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(20);
-    // Kraden: the sanctum always looked strange to him, not as he imagined. "I've come here many
-    // times, and I've always thought it..."
+    // Kraden: the sanctum always looked strange to him, not as he imagined.
+    // "I've come here many times, and I've always thought it..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "I had always imagined Sol Sanctum would look different, somehow."
@@ -1034,8 +1103,8 @@ static void scSolSanctumEntranceKradenSuspectsHiddenPassage(void)
     // Jenna: "What do you mean?"
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
-    // Kraden: a sanctum built in honour of the sun ought to show it somewhere. "Sol Sanctum was
-    // built in honor of the sun. There ought to be..."
+    // Kraden: a sanctum built in honour of the sun ought to show it somewhere.
+    // "Sol Sanctum was built in honor of the sun. There ought to be..."
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 10);
     // "I was always puzzled why there wasn't."
@@ -1043,7 +1112,8 @@ static void scSolSanctumEntranceKradenSuspectsHiddenPassage(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 20);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 1);
     fdScriptWait(10);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 60);
@@ -1057,9 +1127,9 @@ static void scSolSanctumEntranceKradenSuspectsHiddenPassage(void)
     // Kraden hops: "Let's see if we can find it!"
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 40);
     fdActorFaceDirection(ACTOR_GARET, FACING_EAST, 20);
-    // Garet: "I think he's serious! Should we help him, Isaac?" Yes: Garet, "But it's too dangerous
-    // for us to split up. We should stay together." No: Jenna, "You can't seriously want to turn
-    // back after we've come this far."
+    // Garet: "I think he's serious! Should we help him, Isaac?" Yes: Garet,
+    // "But it's too dangerous for us to split up. We should stay together." No:
+    // Jenna, "You can't seriously want to turn back after we've come this far."
     fdScriptOpenMessage(ACTOR_GARET, 0);
     if (fdScriptAskYesNoWithActorAnimation(0, 0) == 0)
     {
@@ -1108,15 +1178,18 @@ static void scSolSanctumEntranceKradenSuspectsHiddenPassage(void)
 
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
-        fdActorSetDestination(ACTOR_GARET, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_GARET, leader->x.part[0].integer, leader->z.part[0].integer);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_WALK);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
-        fdActorSetDestination(ACTOR_JENNA, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_JENNA, leader->x.part[0].integer, leader->z.part[0].integer);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
-        fdActorSetDestination(ACTOR_KRADEN, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_KRADEN, leader->x.part[0].integer, leader->z.part[0].integer);
 
     fdActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_GARET, 0, 0);
@@ -1130,9 +1203,9 @@ static void scSolSanctumEntranceKradenSuspectsHiddenPassage(void)
     fdScriptEnd();
 }
 
-// The first time the party comes into the second relief room, the view pans along the six statues
-// across the water and Kraden says, "More statues... It doesn't look like we can reach them," then,
-// "Perhaps Psynergy is the key..."
+// The first time the party comes into the second relief room, the view pans
+// along the six statues across the water and Kraden says, "More statues... It
+// doesn't look like we can reach them," then, "Perhaps Psynergy is the key..."
 static void scSolSanctumEntranceKradenSeesStatuesOutOfReach(void)
 {
     fdScriptStart();
@@ -1166,7 +1239,8 @@ static void scSolSanctumEntranceKradenSeesStatuesOutOfReach(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 30);
     fdScriptSetMessageId(MsgSolSanctumMoreStatuesOutOfReach);
     // "More statues... Hmm... It doesn't look like we can reach..."
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 1);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 20);
@@ -1177,10 +1251,11 @@ static void scSolSanctumEntranceKradenSeesStatuesOutOfReach(void)
     fdScriptEnd();
 }
 
-// Sets the ground under the six statues across the water. Each statue's start metatile is a wall
-// while it stands there. Once it has been moved, the metatile is one Isaac can jump to
-// (METATILE_BEHAVIOR_JUMP_FORWARD) from the stepping stone in the water two rows south, so he can
-// get into the alcove. With placeActors, the moved statues are also put back where they were left.
+// Sets the ground under the six statues across the water. Each statue's start
+// metatile is a wall while it stands there. Once it has been moved, the
+// metatile is one Isaac can jump to (METATILE_BEHAVIOR_JUMP_FORWARD) from the
+// stepping stone in the water two rows south, so he can get into the alcove.
+// With placeActors, the moved statues are also put back where they were left.
 static void scSolSanctumEntranceRestoreRowStatueMetatiles(Sint32 placeActors)
 {
     fdMapGridCopyMetatileAttributes(122, 20, 1, 1, 100, 32);
@@ -1305,11 +1380,11 @@ static void scSolSanctumEntranceRestoreRowStatueMetatiles(Sint32 placeActors)
     }
 }
 
-// Isaac searches Sol Sanctum's door once he and Garet are back from the mountain: "The door is
-// tightly locked."
+// Isaac searches Sol Sanctum's door once he and Garet are back from the
+// mountain: "The door is tightly locked."
 //
-// The search answers the wall metatiles across the door, (6, 5) to (8, 5), which Sol Entrance's
-// setup gives this behaviour only then.
+// The search answers the wall metatiles across the door, (6, 5) to (8, 5),
+// which Sol Entrance's setup gives this behaviour only then.
 static void scSolSanctumEntranceDoorTightlyLocked(void)
 {
     fdScriptStart();
@@ -1318,11 +1393,11 @@ static void scSolSanctumEntranceDoorTightlyLocked(void)
     fdScriptEnd();
 }
 
-// After the eruption the terrace before the door rumbles and shakes every few seconds, at random,
-// each shake dying away.
+// After the eruption the terrace before the door rumbles and shakes every few
+// seconds, at random, each shake dying away.
 //
-// A shake lasts 80 ticks and starts to fade after 40. Between shakes, each tick has one chance in
-// 120 of starting the next.
+// A shake lasts 80 ticks and starts to fade after 40. Between shakes, each tick
+// has one chance in 120 of starting the next.
 static void scSolSanctumEntranceUpdateEruptionRumbles(void)
 {
     if (SolSanctumEntranceRumbleTimer != 0)
@@ -1344,7 +1419,15 @@ static void scSolSanctumEntranceUpdateEruptionRumbles(void)
 }
 
 SCENE_ENTRANCE SolSanctumEntranceFallbackEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 172,
+     0, 149,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {SCENE_TABLE_END},
 };
 
@@ -1396,15 +1479,22 @@ SCENE_ENTRANCE SolSanctumReliefsEntrances[] = {
 };
 // clang-format on
 
-// Sol Entrance (SceneIdSolEntrance), then Sol Sanctum (SceneIdSolSanctumReliefs). Sol Entrance's
-// way down leads to SceneIdVale until the eruption, then to Vale during the eruption
-// (SceneIdValeEruption) until the party has left Vale.
+// Sol Entrance (SceneIdSolEntrance), then Sol Sanctum
+// (SceneIdSolSanctumReliefs). Sol Entrance's way down leads to SceneIdVale
+// until the eruption, then to Vale during the eruption (SceneIdValeEruption)
+// until the party has left Vale.
 Uint32 SolSanctumEntranceExits[] = {
     SCENE_EXITS(SolEntrance),
-    SCENE_EXIT_UNLESS(SOL_ENTRANCE_TO_VALE, Vale, VALE_FROM_SOL_ENTRANCE, FLAG_SOL_SANCTUM_ERUPTED),
+    SCENE_EXIT_UNLESS(SOL_ENTRANCE_TO_VALE,
+                      Vale,
+                      VALE_FROM_SOL_ENTRANCE,
+                      FLAG_SOL_SANCTUM_ERUPTED),
+    SCENE_EXIT_UNLESS(SOL_ENTRANCE_TO_VALE,
+                      ValeEruption,
+                      VALE_ERUPTION_FROM_SOL_ENTRANCE,
+                      FLAG_VALE_PARTY_LEFT),
     SCENE_EXIT_UNLESS(
-        SOL_ENTRANCE_TO_VALE, ValeEruption, VALE_ERUPTION_FROM_SOL_ENTRANCE, FLAG_VALE_PARTY_LEFT),
-    SCENE_EXIT_UNLESS(SOL_ENTRANCE_TO_VALE, Vale, VALE_FROM_SOL_ENTRANCE, EXIT_FLAG_NONE),
+        SOL_ENTRANCE_TO_VALE, Vale, VALE_FROM_SOL_ENTRANCE, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(SOL_ENTRANCE_TO_SOL_SANCTUM_RELIEFS,
                       SolSanctumReliefs,
                       SOL_SANCTUM_RELIEFS_FROM_SOL_ENTRANCE,
@@ -1422,10 +1512,11 @@ Uint32 SolSanctumEntranceExits[] = {
                       SolSanctumReliefs,
                       SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STATUE_NOOK,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(SOL_SANCTUM_RELIEFS_STEPPING_STONE_ROOM_TO_ENTRANCE_ROOM,
-                      SolSanctumReliefs,
-                      SOL_SANCTUM_RELIEFS_ENTRANCE_ROOM_FROM_STEPPING_STONE_ROOM,
-                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(
+        SOL_SANCTUM_RELIEFS_STEPPING_STONE_ROOM_TO_ENTRANCE_ROOM,
+        SolSanctumReliefs,
+        SOL_SANCTUM_RELIEFS_ENTRANCE_ROOM_FROM_STEPPING_STONE_ROOM,
+        EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(SOL_SANCTUM_RELIEFS_TO_SOL_SANCTUM_CORRIDOR_EAST,
                       SolSanctumCorridor,
                       SOL_SANCTUM_CORRIDOR_FROM_SOL_SANCTUM_RELIEFS_EAST,
@@ -1442,10 +1533,11 @@ Uint32 SolSanctumEntranceExits[] = {
                       SolEntrance,
                       SOL_ENTRANCE_FROM_SOL_SANCTUM_RELIEFS,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(SOL_SANCTUM_RELIEFS_ENTRANCE_ROOM_TO_STEPPING_STONE_ROOM,
-                      SolSanctumReliefs,
-                      SOL_SANCTUM_RELIEFS_STEPPING_STONE_ROOM_FROM_ENTRANCE_ROOM,
-                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(
+        SOL_SANCTUM_RELIEFS_ENTRANCE_ROOM_TO_STEPPING_STONE_ROOM,
+        SolSanctumReliefs,
+        SOL_SANCTUM_RELIEFS_STEPPING_STONE_ROOM_FROM_ENTRANCE_ROOM,
+        EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(SOL_SANCTUM_RELIEFS_ROUND_PASSAGE_TO_SECOND_RELIEF_ROOM,
                       SolSanctumReliefs,
                       SOL_SANCTUM_RELIEFS_SECOND_RELIEF_ROOM_FROM_ROUND_PASSAGE,

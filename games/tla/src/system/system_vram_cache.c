@@ -1,15 +1,15 @@
-// The sprite VRAM cache, which hands out sprite tile VRAM to the actors, icons and portraits on
-// screen and loads their pictures into it; then the affine matrix builder that follows it. Part of
-// system.c.
+// The sprite VRAM cache, which hands out sprite tile VRAM to the actors, icons
+// and portraits on screen and loads their pictures into it; then the affine
+// matrix builder that follows it. Part of system.c.
 
-// Sprite tile VRAM (OBJ_VRAM0) is VRAM_BLOCK_COUNT blocks of VRAM_BLOCK_BYTES, and
-// VramCacheBlockOwners records each block's owner, its cache entry. An entry whose offset is
-// VRAM_CACHE_OFFSET_FREE is free, and one whose size is VRAM_CACHE_SIZE_NO_BLOCKS or less owns no
-// VRAM.
+// Sprite tile VRAM (OBJ_VRAM0) is VRAM_BLOCK_COUNT blocks of VRAM_BLOCK_BYTES,
+// and VramCacheBlockOwners records each block's owner, its cache entry. An
+// entry whose offset is VRAM_CACHE_OFFSET_FREE is free, and one whose size is
+// VRAM_CACHE_SIZE_NO_BLOCKS or less owns no VRAM.
 
-// Finds the first run of free blocks that holds `size` bytes and gives it to entry `id`, writing
-// `id` into VramCacheBlockOwners for each block. Returns the run's byte offset, or -1 when no run
-// fits.
+// Finds the first run of free blocks that holds `size` bytes and gives it to
+// entry `id`, writing `id` into VramCacheBlockOwners for each block. Returns
+// the run's byte offset, or -1 when no run fits.
 Sint32 syVRAMCacheAllocateBlocks(Uint32 id, Uint32 size)
 {
     Uint32 blocks;
@@ -51,7 +51,8 @@ Sint32 syVRAMCacheAllocateBlocks(Uint32 id, Uint32 size)
         }
     occupied:
         // Skip an owned block by its owner's whole size.
-        block += (Uint32)VramCacheEntries[VramCacheBlockOwners[block]].size / VRAM_BLOCK_BYTES;
+        block += (Uint32)VramCacheEntries[VramCacheBlockOwners[block]].size
+               / VRAM_BLOCK_BYTES;
     }
     first *= VRAM_BLOCK_BYTES;
     return first;
@@ -94,8 +95,8 @@ Sint32 syVRAMCacheCountFreeBlocks(void)
     return freeCount;
 }
 
-// Frees every block entry `id` owns in VramCacheBlockOwners. Returns -1 when it freed any (or `id`
-// is out of range) and 0 when the entry owned none.
+// Frees every block entry `id` owns in VramCacheBlockOwners. Returns -1 when it
+// freed any (or `id` is out of range) and 0 when the entry owned none.
 Sint32 syVRAMCacheFreeBlocks(Sint32 id)
 {
     Sint32 freed = 0;
@@ -118,7 +119,8 @@ Sint32 syVRAMCacheFreeBlocks(Sint32 id)
     return 0;
 }
 
-// Frees cache entry `id` and the VRAM it holds; returns -1 for an entry out of range.
+// Frees cache entry `id` and the VRAM it holds; returns -1 for an entry out of
+// range.
 Sint32 syVRAMCacheFreeEntry(Uint32 id)
 {
     VRAM_CACHE_ENTRY *entry = &VramCacheEntries[id];
@@ -134,8 +136,8 @@ Sint32 syVRAMCacheFreeEntry(Uint32 id)
     return 0;
 }
 
-// Gives back entry `id`'s blocks but keeps the entry taken, with size 1, so a later syVRAMCacheLoad
-// can refill it.
+// Gives back entry `id`'s blocks but keeps the entry taken, with size 1, so a
+// later syVRAMCacheLoad can refill it.
 Sint32 syVRAMCacheReleaseVRAM(Uint32 id)
 {
     VRAM_CACHE_ENTRY *entry = &VramCacheEntries[id];
@@ -150,9 +152,10 @@ Sint32 syVRAMCacheReleaseVRAM(Uint32 id)
     return 0;
 }
 
-// Loads `size` bytes from `src` into the sprite VRAM of cache entry `id`, reusing its blocks when
-// the size is unchanged (`src` 0 loads nothing, VRAM_CACHE_CLEAR clears); returns the first sprite
-// tile number, or 0 when it does not fit.
+// Loads `size` bytes from `src` into the sprite VRAM of cache entry `id`,
+// reusing its blocks when the size is unchanged (`src` 0 loads nothing,
+// VRAM_CACHE_CLEAR clears); returns the first sprite tile number, or 0 when it
+// does not fit.
 Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
 {
     VRAM_CACHE_ENTRY *entry;
@@ -217,7 +220,8 @@ void syVRAMCacheReset(void)
     }
 }
 
-// Returns the first free cache entry, or VRAM_CACHE_ENTRY_COUNT when all are in use.
+// Returns the first free cache entry, or VRAM_CACHE_ENTRY_COUNT when all are in
+// use.
 Sint32 syVRAMCacheFindFreeEntry(void)
 {
     Sint32            found = VRAM_CACHE_ENTRY_COUNT;
@@ -235,7 +239,8 @@ Sint32 syVRAMCacheFindFreeEntry(void)
     return found;
 }
 
-// Takes a free cache entry, gives it `size` bytes of sprite VRAM and returns its number.
+// Takes a free cache entry, gives it `size` bytes of sprite VRAM and returns
+// its number.
 Sint32 syVRAMCacheAllocateEntry(Sint32 size)
 {
     Sint32 id;
@@ -245,15 +250,16 @@ Sint32 syVRAMCacheAllocateEntry(Sint32 size)
     return id;
 }
 
-// Copies `src` again into entry `id`'s VRAM, keeping its size. Returns the first sprite tile
-// number.
+// Copies `src` again into entry `id`'s VRAM, keeping its size. Returns the
+// first sprite tile number.
 Sint32 syVRAMCacheReload(Sint32 id, const void *src)
 {
     return syVRAMCacheLoad(id, VramCacheEntries[id].size, src);
 }
 
-// Takes the next of the OBJ_AFFINE_MATRIX_COUNT sprite affine matrices and fills it with a rotation
-// by angle and the scales; returns its index, or the last matrix's when all are taken. The body is
+// Takes the next of the OBJ_AFFINE_MATRIX_COUNT sprite affine matrices and
+// fills it with a rotation by angle and the scales; returns its index, or the
+// last matrix's when all are taken. The body is
 // syOAMMatrixAllocateFromTransform's.
 Sint32 syAffineMatrixBuild(Sint32 angle, Sint32 xScale, Sint32 yScale)
 {
@@ -270,9 +276,9 @@ Sint32 syAffineMatrixBuild(Sint32 angle, Sint32 xScale, Sint32 yScale)
     OamMatrixCount = index + 1;
     if ((xScale == yScale || xScale == -yScale) && angle == 0)
     {
-        // Unrotated and evenly scaled (or mirrored): pa and pd are the scale's reciprocals
-        // (toFIXED(1) / scale, the 8.8 inverse of an 8.8 scale), pb and pc 0, two halfwords to a
-        // row.
+        // Unrotated and evenly scaled (or mirrored): pa and pd are the scale's
+        // reciprocals (toFIXED(1) / scale, the 8.8 inverse of an 8.8 scale), pb
+        // and pc 0, two halfwords to a row.
         Sint32 reciprocal;
         Sint32 xReciprocal;
 
@@ -286,7 +292,8 @@ Sint32 syAffineMatrixBuild(Sint32 angle, Sint32 xScale, Sint32 yScale)
     }
     else
     {
-        // The inverse of rotate-then-scale: a 16.16 sine over an 8.8 scale is an 8.8 coefficient.
+        // The inverse of rotate-then-scale: a 16.16 sine over an 8.8 scale is
+        // an 8.8 coefficient.
         FIXED sine;
         FIXED cosine;
 

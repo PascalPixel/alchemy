@@ -1,13 +1,15 @@
-// Enemy units, the active party, coins and counters, and summons. Part of game.c.
+// Enemy units, the active party, coins and counters, and summons. Part of
+// game.c.
 
-// A unit whose name suffix is below NAME_SUFFIX_COUNT gets one more character after its name,
-// NAME_SUFFIX_BASE plus the suffix: the digits 1 to 9 outside Japan, and the letters A to Z in the
-// Japanese release (btStringFindFirstDigit reads it back).
+// A unit whose name suffix is below NAME_SUFFIX_COUNT gets one more character
+// after its name, NAME_SUFFIX_BASE plus the suffix: the digits 1 to 9 outside
+// Japan, and the letters A to Z in the Japanese release (btStringFindFirstDigit
+// reads it back).
 #define NAME_SUFFIX_BASE JAPANESE_OR('A', '1')
 
-// Fills a battle unit with an enemy: its stats, its name with its suffix, its items, rewards and
-// elements. A Djinni fought is put on the party's side (this folder's README.md, "The unit").
-// Returns 0 for an id out of range.
+// Fills a battle unit with an enemy: its stats, its name with its suffix, its
+// items, rewards and elements. A Djinni fought is put on the party's side (this
+// folder's README.md, "The unit"). Returns 0 for an id out of range.
 Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
 {
     UNIT                   *unit;
@@ -21,8 +23,8 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
     index = enemyId - ENEMY_ID_FIRST;
     if (unitId < FIRST_ENEMY_UNIT)
         return FALSE;
-    // BUG: one too many: unit FIRST_ENEMY_UNIT + 6 passes, but gmUnitGet has no seventh enemy unit
-    // and gives NULL. No caller passes it.
+    // BUG: one too many: unit FIRST_ENEMY_UNIT + 6 passes, but gmUnitGet has no
+    // seventh enemy unit and gives NULL. No caller passes it.
     if (unitId > FIRST_ENEMY_UNIT + 6)
         return FALSE;
     if (index > ENEMY_ID_MAX - ENEMY_ID_FIRST)
@@ -76,11 +78,13 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
     gmUnitCalculateBaseElements(unitId, unit->baseElement);
     gmUnitCalculate(unitId);
     unit->side = BATTLE_SIDE_ENEMY;
-    // The Djinn fought, and the Doom Dragon's nine rows, are put on the party's side.
+    // The Djinn fought, and the Doom Dragon's nine rows, are put on the party's
+    // side.
     if ((Uint16)(unit->enemyId - ENEMY_VENUS_DJINNI_UNUSED_QUARTZ)
         <= ENEMY_JUPITER_DJINNI_GALE - ENEMY_VENUS_DJINNI_UNUSED_QUARTZ)
         unit->side = BATTLE_SIDE_PARTY;
-    if ((Uint16)(unit->enemyId - ENEMY_DOOM_DRAGON_A) <= ENEMY_DOOM_DRAGON_I - ENEMY_DOOM_DRAGON_A)
+    if ((Uint16)(unit->enemyId - ENEMY_DOOM_DRAGON_A)
+        <= ENEMY_DOOM_DRAGON_I - ENEMY_DOOM_DRAGON_A)
         unit->side = BATTLE_SIDE_PARTY;
     return TRUE;
 }
@@ -100,7 +104,8 @@ Sint32 gmPartyCountMembers(void)
     return count;
 }
 
-// Adds a character to the end of the party unless it is there already, and returns the party size.
+// Adds a character to the end of the party unless it is there already, and
+// returns the party size.
 Sint32 gmPartyAddMember(Sint32 unitId)
 {
     Sint32 partySize = gmPartyCountMembers();
@@ -116,8 +121,8 @@ Sint32 gmPartyAddMember(Sint32 unitId)
     return partySize + 1;
 }
 
-// Takes character `unitId` out of the party: clears its game flag and closes the gap it leaves in
-// MainRoutineStateWork.party. Returns the party size.
+// Takes character `unitId` out of the party: clears its game flag and closes
+// the gap it leaves in MainRoutineStateWork.party. Returns the party size.
 Sint32 gmPartyRemoveMember(Sint32 unitId)
 {
     Sint32 partySize = gmPartyCountMembers();
@@ -131,12 +136,13 @@ Sint32 gmPartyRemoveMember(Sint32 unitId)
             break;
     }
     for (partyIndex = removedIndex; partyIndex < partySize - 1; partyIndex++)
-        MainRoutineStateWork.party[partyIndex] = MainRoutineStateWork.party[partyIndex + 1];
+        MainRoutineStateWork.party[partyIndex] =
+            MainRoutineStateWork.party[partyIndex + 1];
     return gmPartyCountMembers();
 }
 
-// Writes the party members to `unitIds`, ended by BATTLE_UNIT_LIST_END, and returns how many there
-// are.
+// Writes the party members to `unitIds`, ended by BATTLE_UNIT_LIST_END, and
+// returns how many there are.
 Sint32 gmPartyListMembers(Sint16 *unitIds)
 {
     Sint32 count = 0;
@@ -155,7 +161,8 @@ Sint32 gmPartyListMembers(Sint16 *unitIds)
     return count;
 }
 
-// Adds `amount` to the party's coins, kept between 0 and COIN_MAX, and returns the new total.
+// Adds `amount` to the party's coins, kept between 0 and COIN_MAX, and returns
+// the new total.
 Sint32 gmPartyAdjustCoins(Sint32 amount)
 {
     Sint32              value;
@@ -176,28 +183,28 @@ Sint32 gmPartyAdjustCoins(Sint32 amount)
     return value;
 }
 
-// Each adds `amount` to a counter, kept between 0 and `max`, and returns the new value: the shop
-// credit and the Game Tickets given.
-#define PARTY_DEFINE_ADJUST(name, field, max)                                                      \
-    Sint32 name(Sint32 amount)                                                                     \
-    {                                                                                              \
-        Sint32              value;                                                                 \
-        MAIN_ROUTINE_STATE *progress  = &MainRoutineStateWork;                                     \
-        value                         = progress->field;                                           \
-        value                        += amount;                                                    \
-        if (value > max)                                                                           \
-            value = max;                                                                           \
-        if (value < 0)                                                                             \
-            value = 0;                                                                             \
-        progress->field = value;                                                                   \
-        return value;                                                                              \
+// Each adds `amount` to a counter, kept between 0 and `max`, and returns the
+// new value: the shop credit and the Game Tickets given.
+#define PARTY_DEFINE_ADJUST(name, field, max)                                  \
+    Sint32 name(Sint32 amount)                                                 \
+    {                                                                          \
+        Sint32              value;                                             \
+        MAIN_ROUTINE_STATE *progress  = &MainRoutineStateWork;                 \
+        value                         = progress->field;                       \
+        value                        += amount;                                \
+        if (value > max)                                                       \
+            value = max;                                                       \
+        if (value < 0)                                                         \
+            value = 0;                                                         \
+        progress->field = value;                                               \
+        return value;                                                          \
     }
 
 PARTY_DEFINE_ADJUST(gmPartyAdjustShopCredit, shopCredit, COIN_MAX)
 PARTY_DEFINE_ADJUST(gmPartyAdjustShopGifts, shopGifts, SHOP_GIFTS_MAX)
 
-// Writes the summons the party can call to `output`, in menu order, ending with SUMMON_END, and
-// returns how many.
+// Writes the summons the party can call to `output`, in menu order, ending with
+// SUMMON_END, and returns how many.
 Sint32 gmSummonListLearned(Uint8 *output)
 {
     const Uint8 *summon = SummonOrderList;
@@ -208,7 +215,8 @@ Sint32 gmSummonListLearned(Uint8 *output)
     {
         Uint8 summonId = *summon++;
 
-        if (gmDjinnGetRecoveryTable(DJINN_RECOVERY_PARTY)->summonMask & (1 << summonId))
+        if (gmDjinnGetRecoveryTable(DJINN_RECOVERY_PARTY)->summonMask
+            & (1 << summonId))
         {
             *output++ = summonId;
             count++;
@@ -226,8 +234,8 @@ const SUMMON_DEFINITION *gmSummonDefinitionGetNear(Uint32 summonId)
     return &SummonDefinitionTable[summonId];
 }
 
-// Lets the party call summon `summonId` from now on, setting its bit in the party's summon mask. A
-// summon tablet and Lemuria's spring call it.
+// Lets the party call summon `summonId` from now on, setting its bit in the
+// party's summon mask. A summon tablet and Lemuria's spring call it.
 void gmSummonLearn(Sint32 summonId)
 {
     gmDjinnGetRecoveryTable(DJINN_RECOVERY_PARTY)->summonMask |= 1 << summonId;

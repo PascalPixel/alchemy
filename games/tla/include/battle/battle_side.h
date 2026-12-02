@@ -1,8 +1,8 @@
 #ifndef ALCHEMY_BATTLE_SIDE_H
 #define ALCHEMY_BATTLE_SIDE_H
 
-// The two sides of a battle, their unit lists, and the Djinn each side has on standby or
-// recovering.
+// The two sides of a battle, their unit lists, and the Djinn each side has on
+// standby or recovering.
 
 #include "edition.h"
 #include "static_assert.h"
@@ -36,21 +36,22 @@ typedef struct BATTLE_SIDE_ORDER
     Sint32 group[2]; // BATTLE_SIDE_MASK: the party, then the enemies
 } BATTLE_SIDE_ORDER;
 
-// The Djinn recovery list's two tables (gmDjinnGetRecoveryTableStub): the party's and the link
-// opponent's.
+// The Djinn recovery list's two tables (gmDjinnGetRecoveryTableStub): the
+// party's and the link opponent's.
 #define DJINN_RECOVERY_PARTY        0
 #define DJINN_RECOVERY_OPPONENT     1
 
-// DJINN_RECOVERY_ENTRY.turns of a Djinni on standby. In battle it stays so until a Djinn command
-// sets it again or a summon uses it (DJINN_RECOVERY_SUMMONED), both in btActionRunBuild.
+// DJINN_RECOVERY_ENTRY.turns of a Djinni on standby. In battle it stays so
+// until a Djinn command sets it again or a summon uses it
+// (DJINN_RECOVERY_SUMMONED), both in btActionRunBuild.
 #define DJINN_RECOVERY_AFTER_BATTLE -1
 
-// DJINN_RECOVERY_ENTRY.turns of a standby Djinni a summon has just used, until the summoner's
-// action ends and sets its count of turns to recover.
+// DJINN_RECOVERY_ENTRY.turns of a standby Djinni a summon has just used, until
+// the summoner's action ends and sets its count of turns to recover.
 #define DJINN_RECOVERY_SUMMONED     -2
 
-// A Djinni on standby or recovering: its element and index, its owner, and the turns until it is
-// set again.
+// A Djinni on standby or recovering: its element and index, its owner, and the
+// turns until it is set again.
 typedef struct DJINN_RECOVERY_ENTRY
 {
     Uint8 element; // ELEMENT
@@ -68,14 +69,16 @@ typedef struct DJINN_RECOVERY_LIST
     Sint32               count; // entries in use
 } DJINN_RECOVERY_LIST;
 
-// One side's Djinn recovery table, as gmDjinnGetRecoveryTable returns it: the party's inside
-// MainRoutineStateWork from summonMask on, the link opponent's in the fourth enemy unit
-// (FIRST_ENEMY_UNIT + 3), which an opponent of three never fills.
+// One side's Djinn recovery table, as gmDjinnGetRecoveryTable returns it: the
+// party's inside MainRoutineStateWork from summonMask on, the link opponent's
+// in the fourth enemy unit (FIRST_ENEMY_UNIT + 3), which an opponent of three
+// never fills.
 typedef struct DJINN_RECOVERY_TABLE
 {
-    // The summons the side can call, bit n for summon n (summon_table.c).
-    Uint32              summonMask;
-    Uint32              partyCoins; // in the party's table, MainRoutineStateWork.coins
+    Uint32              summonMask; // The summons the side can call, bit n for
+                                    // summon n (summon_table.c).
+    Uint32              partyCoins; // in the party's table,
+                                    // MainRoutineStateWork.coins
     DJINN_RECOVERY_LIST list;
 } DJINN_RECOVERY_TABLE;
 

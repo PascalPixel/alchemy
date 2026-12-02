@@ -1,4 +1,5 @@
-// Window zoom and borders, and opening and waiting on message windows. Part of window.c.
+// Window zoom and borders, and opening and waiting on message windows. Part of
+// window.c.
 
 void mnWindowDrawZoomBorder(WINDOW *window, Sint32 savePos);
 void mnWindowDrawOpened(WINDOW *window);
@@ -6,9 +7,9 @@ void mnWindowDrawOpened(WINDOW *window);
 // A tilemap entry's tile number and flip bits, below its palette.
 #define TILE_NUMBER_AND_FLIPS (TILE_NUMBER_MASK | TILE_HFLIP | TILE_VFLIP)
 
-// Steps each window's open or close animation: an open window moves toward its geometry and is
-// drawn when it arrives; a closing one is erased tick by tick and cleared when its duration is
-// reached.
+// Steps each window's open or close animation: an open window moves toward its
+// geometry and is drawn when it arrives; a closing one is erased tick by tick
+// and cleared when its duration is reached.
 void mnWindowUpdateZooms(void)
 {
     WIN_STATE *state  = WINDOW_STATE;
@@ -33,16 +34,20 @@ void mnWindowUpdateZooms(void)
         {
             if (window->zoomStage != window->duration)
             {
-                mnWindowEraseBorderRect(
-                    window->prevX, window->prevY, window->prevWidth, window->prevHeight);
+                mnWindowEraseBorderRect(window->prevX,
+                                        window->prevY,
+                                        window->prevWidth,
+                                        window->prevHeight);
                 mnWindowDrawZoomBorder(window, 1);
                 window->zoomStage++;
                 state->dirty = 1;
             }
             else
             {
-                mnWindowEraseBorderRect(
-                    window->prevX, window->prevY, window->prevWidth, window->prevHeight);
+                mnWindowEraseBorderRect(window->prevX,
+                                        window->prevY,
+                                        window->prevWidth,
+                                        window->prevHeight);
                 window->sprites.head     = NULL;
                 window->sprites.tailLink = NULL;
                 window->width            = 0;
@@ -67,8 +72,8 @@ void mnWindowUpdateZooms(void)
     } while (index != WINDOW_COUNT);
 }
 
-// Scratch values for a stage of a window's zoom, as in The Broken Seal: the scaled part of a side,
-// the scaled duration and their ratio.
+// Scratch values for a stage of a window's zoom, as in The Broken Seal: the
+// scaled part of a side, the scaled duration and their ratio.
 typedef struct WINDOW_ZOOM_SCRATCH
 {
     FIXED scaledPart;     // zoom stage (or stages left) times a side in tiles
@@ -76,9 +81,9 @@ typedef struct WINDOW_ZOOM_SCRATCH
     FIXED result;         // scaledPart / scaledDuration, in tiles
 } WINDOW_ZOOM_SCRATCH;
 
-// Draws a zooming window at its size for this tick: the window grows from its centre as zoomStage
-// counts down to 0. With savePos set (when closing) the drawn rectangle is remembered, for the next
-// tick to erase.
+// Draws a zooming window at its size for this tick: the window grows from its
+// centre as zoomStage counts down to 0. With savePos set (when closing) the
+// drawn rectangle is remembered, for the next tick to erase.
 void mnWindowDrawZoomBorder(WINDOW *window, Sint32 savePos)
 {
     WINDOW_ZOOM_SCRATCH scratch;
@@ -93,28 +98,29 @@ void mnWindowDrawZoomBorder(WINDOW *window, Sint32 savePos)
     stage                  = window->zoomStage;
     duration               = window->duration;
     remaining              = duration - stage;
-    // syDivFX(d, v) is v / d in 16.16 fixed point, as in The Broken Seal: the left edge moves in by
-    // stage / duration of half the width, and the width is (duration - stage) / duration of the
-    // whole, twice that half; the same for the top and the height.
+    // syDivFX(d, v) is v / d in 16.16 fixed point, as in The Broken Seal: the
+    // left edge moves in by stage / duration of half the width, and the width
+    // is (duration - stage) / duration of the whole, twice that half; the same
+    // for the top and the height.
     scratch.scaledPart     = toFIXED(stage * window->width);
     scratch.scaledDuration = toFIXED(2 * duration);
-    scratch.result         = syDivFX(scratch.scaledDuration, scratch.scaledPart);
-    x                      = FIXEDtoINT(scratch.result) + window->x;
+    scratch.result     = syDivFX(scratch.scaledDuration, scratch.scaledPart);
+    x                  = FIXEDtoINT(scratch.result) + window->x;
 
-    scratch.scaledPart     = toFIXED(remaining * window->width);
-    scratch.result         = syDivFX(scratch.scaledDuration, scratch.scaledPart);
+    scratch.scaledPart = toFIXED(remaining * window->width);
+    scratch.result     = syDivFX(scratch.scaledDuration, scratch.scaledPart);
     {
         Sint32 part        = stage * window->height;
         width              = FIXEDtoINT_TWICE(scratch.result);
         scratch.scaledPart = toFIXED(part);
     }
     scratch.scaledDuration = toFIXED(2 * window->duration);
-    scratch.result         = syDivFX(scratch.scaledDuration, scratch.scaledPart);
-    y                      = FIXEDtoINT(scratch.result) + window->y;
+    scratch.result     = syDivFX(scratch.scaledDuration, scratch.scaledPart);
+    y                  = FIXEDtoINT(scratch.result) + window->y;
 
-    scratch.scaledPart     = toFIXED(remaining * window->height);
-    scratch.result         = syDivFX(scratch.scaledDuration, scratch.scaledPart);
-    height                 = FIXEDtoINT_TWICE(scratch.result);
+    scratch.scaledPart = toFIXED(remaining * window->height);
+    scratch.result     = syDivFX(scratch.scaledDuration, scratch.scaledPart);
+    height             = FIXEDtoINT_TWICE(scratch.result);
 
     mnWindowDrawBorder(x, y, width, height);
     if (savePos != 0)
@@ -126,7 +132,8 @@ void mnWindowDrawZoomBorder(WINDOW *window, Sint32 savePos)
     }
 }
 
-// Fills count halfwords at dest with value and returns the position after the fill.
+// Fills count halfwords at dest with value and returns the position after the
+// fill.
 Uint16 *mnMemoryFillHalfwordsDMA(Uint16 *dest, Sint32 value, Sint32 count)
 {
     if (count > 0)
@@ -137,22 +144,24 @@ Uint16 *mnMemoryFillHalfwordsDMA(Uint16 *dest, Sint32 value, Sint32 count)
     return dest;
 }
 
-// Draws an empty window: a border around a filled interior, at tile (x, y) of width by height
-// tiles, and frees the text tiles the rectangle showed.
+// Draws an empty window: a border around a filled interior, at tile (x, y) of
+// width by height tiles, and frees the text tiles the rectangle showed.
 void mnWindowDrawBorder(Sint32 x, Sint32 y, Uint32 width, Uint32 height)
 {
     WIN_STATE *canvas = WINDOW_STATE;
     Uint16    *cursor = &canvas->tilemap[y][x];
     Uint32     row;
 
-    if (width <= 1 || height <= 1 || width > DISPLAY_TILE_WIDTH || height > DISPLAY_TILE_WIDTH)
+    if (width <= 1 || height <= 1 || width > DISPLAY_TILE_WIDTH
+        || height > DISPLAY_TILE_WIDTH)
         return;
     mnWindowClearTextTilesInRect(x, y, width, height);
     if (canvas->mindRead != 0)
         *cursor++ = WINDOW_TILE_BORDER_ROUND_CORNER;
     else
         *cursor++ = WINDOW_TILE_BORDER_TOP_LEFT;
-    cursor = mnMemoryFillHalfwordsDMA(cursor, WINDOW_TILE_PAIR(WINDOW_TILE_BORDER_TOP), width - 2);
+    cursor = mnMemoryFillHalfwordsDMA(
+        cursor, WINDOW_TILE_PAIR(WINDOW_TILE_BORDER_TOP), width - 2);
     if (canvas->mindRead != 0)
         *cursor++ = WINDOW_TILE_BORDER_ROUND_CORNER | TILE_HFLIP;
     else
@@ -171,8 +180,8 @@ void mnWindowDrawBorder(Sint32 x, Sint32 y, Uint32 width, Uint32 height)
         *cursor++ = WINDOW_TILE_BORDER_ROUND_CORNER | TILE_VFLIP;
     else
         *cursor++ = WINDOW_TILE_BORDER_BOTTOM_LEFT;
-    cursor =
-        mnMemoryFillHalfwordsDMA(cursor, WINDOW_TILE_PAIR(WINDOW_TILE_BORDER_BOTTOM), width - 2);
+    cursor = mnMemoryFillHalfwordsDMA(
+        cursor, WINDOW_TILE_PAIR(WINDOW_TILE_BORDER_BOTTOM), width - 2);
     if (canvas->mindRead != 0)
         *cursor = WINDOW_TILE_BORDER_ROUND_CORNER | TILE_HFLIP | TILE_VFLIP;
     else
@@ -180,19 +189,21 @@ void mnWindowDrawBorder(Sint32 x, Sint32 y, Uint32 width, Uint32 height)
     canvas->dirty = 1;
 }
 
-// mnWindowDrawBorder in the flash border's tiles (8 to 15), which mnWindowShowFlashFrame loads: the
-// tick a window flashes with as it swells.
+// mnWindowDrawBorder in the flash border's tiles (8 to 15), which
+// mnWindowShowFlashFrame loads: the tick a window flashes with as it swells.
 void mnWindowDrawFlashBorder(Sint32 x, Sint32 y, Uint32 width, Uint32 height)
 {
     WIN_STATE *canvas = WINDOW_STATE;
     Uint16    *cursor = &canvas->tilemap[y][x];
     Uint32     row;
 
-    if (width <= 1 || height <= 1 || width > DISPLAY_TILE_WIDTH || height > DISPLAY_TILE_WIDTH)
+    if (width <= 1 || height <= 1 || width > DISPLAY_TILE_WIDTH
+        || height > DISPLAY_TILE_WIDTH)
         return;
     mnWindowClearTextTilesInRect(x, y, width, height);
     *cursor++ = WINDOW_TILE_FLASH_TOP_LEFT;
-    cursor = mnMemoryFillHalfwordsDMA(cursor, WINDOW_TILE_PAIR(WINDOW_TILE_FLASH_TOP), width - 2);
+    cursor    = mnMemoryFillHalfwordsDMA(
+        cursor, WINDOW_TILE_PAIR(WINDOW_TILE_FLASH_TOP), width - 2);
     *cursor++  = WINDOW_TILE_FLASH_TOP_RIGHT;
     cursor    += BG_SCREEN_WIDTH - width;
     for (row = 1; row < height - 1; row++)
@@ -205,25 +216,28 @@ void mnWindowDrawFlashBorder(Sint32 x, Sint32 y, Uint32 width, Uint32 height)
         cursor    += BG_SCREEN_WIDTH - width;
     }
     *cursor++ = WINDOW_TILE_FLASH_BOTTOM_LEFT;
-    cursor =
-        mnMemoryFillHalfwordsDMA(cursor, WINDOW_TILE_PAIR(WINDOW_TILE_FLASH_BOTTOM), width - 2);
+    cursor    = mnMemoryFillHalfwordsDMA(
+        cursor, WINDOW_TILE_PAIR(WINDOW_TILE_FLASH_BOTTOM), width - 2);
     *cursor       = WINDOW_TILE_FLASH_BOTTOM_RIGHT;
     canvas->dirty = 1;
 }
 
-// Maps the text canvas tiles into the interior of a window at tile (x, y). With fullWidth set the
-// canvas covers the side border columns too.
-void mnWindowMapTextCanvasTiles(Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 fullWidth)
+// Maps the text canvas tiles into the interior of a window at tile (x, y). With
+// fullWidth set the canvas covers the side border columns too.
+void mnWindowMapTextCanvasTiles(
+    Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 fullWidth)
 {
     WIN_STATE *canvas = WINDOW_STATE;
     Uint16    *cursor = &canvas->tilemap[y][x];
     Uint32     row;
     Uint32     column;
 
-    if (width <= 1 || height <= 1 || width > DISPLAY_TILE_WIDTH || height > DISPLAY_TILE_WIDTH)
+    if (width <= 1 || height <= 1 || width > DISPLAY_TILE_WIDTH
+        || height > DISPLAY_TILE_WIDTH)
         return;
-    // Canvas tiles run down each column of the interior: the tile at interior row r (from 1) of
-    // column c (from 0) is TEXT_CANVAS_FIRST_TILE - 1 + r plus c columns of height - 2 tiles.
+    // Canvas tiles run down each column of the interior: the tile at interior
+    // row r (from 1) of column c (from 0) is TEXT_CANVAS_FIRST_TILE - 1 + r
+    // plus c columns of height - 2 tiles.
     cursor += BG_SCREEN_WIDTH;
     if (fullWidth == 0)
     {
@@ -231,9 +245,9 @@ void mnWindowMapTextCanvasTiles(Sint32 x, Sint32 y, Uint32 width, Uint32 height,
         {
             cursor++;
             for (column = 1; column < width - 1; column++)
-                *cursor++ =
-                    WINDOW_TILE((TEXT_CANVAS_FIRST_TILE - 1 + row + (column - 1) * (height - 2))
-                                & TILE_NUMBER_AND_FLIPS);
+                *cursor++ = WINDOW_TILE((TEXT_CANVAS_FIRST_TILE - 1 + row
+                                         + (column - 1) * (height - 2))
+                                        & TILE_NUMBER_AND_FLIPS);
             cursor++;
             cursor += BG_SCREEN_WIDTH - width;
         }
@@ -243,16 +257,17 @@ void mnWindowMapTextCanvasTiles(Sint32 x, Sint32 y, Uint32 width, Uint32 height,
         for (row = 1; row < height - 1; row++)
         {
             for (column = 0; column < width; column++)
-                *cursor++ = WINDOW_TILE((TEXT_CANVAS_FIRST_TILE - 1 + row + column * (height - 2))
-                                        & TILE_NUMBER_AND_FLIPS);
+                *cursor++ = WINDOW_TILE(
+                    (TEXT_CANVAS_FIRST_TILE - 1 + row + column * (height - 2))
+                    & TILE_NUMBER_AND_FLIPS);
             cursor += BG_SCREEN_WIDTH - width;
         }
     }
     canvas->dirty = 1;
 }
 
-// Returns 1 once every message's window has its text typed out, or 0 while one is still typing (its
-// state 0).
+// Returns 1 once every message's window has its text typed out, or 0 while one
+// is still typing (its state 0).
 Bool mnMessageAllTyped(void)
 {
     MESSAGE *msg;
@@ -267,7 +282,8 @@ Bool mnMessageAllTyped(void)
     return TRUE;
 }
 
-// Returns 1 when a window is fully closed (its slot free), and 0 while it is open or closing.
+// Returns 1 when a window is fully closed (its slot free), and 0 while it is
+// open or closing.
 Bool mnWindowIsClosed(WINDOW *window)
 {
     if (window == NULL)
@@ -277,8 +293,8 @@ Bool mnWindowIsClosed(WINDOW *window)
     return FALSE;
 }
 
-// Resets the text style glyphs are drawn with: white, plain, and the default line and glyph
-// spacing.
+// Resets the text style glyphs are drawn with: white, plain, and the default
+// line and glyph spacing.
 void mnTextResetStyle(void)
 {
     WIN_STATE *state              = WINDOW_STATE;
@@ -293,13 +309,15 @@ void mnTextResetStyle(void)
 void mnWindowSystemUpdate(void);
 void mnWindowSystemUpdateBattle(void);
 
-// Reserves the glyph sprites' tiles, resets the text style, starts the ring of decoded text from
-// its beginning and starts the per-tick window update (mnWindowSystemUpdate).
+// Reserves the glyph sprites' tiles, resets the text style, starts the ring of
+// decoded text from its beginning and starts the per-tick window update
+// (mnWindowSystemUpdate).
 void mnWindowSystemStartFieldUpdate(void)
 {
-    WIN_STATE *state     = WINDOW_STATE;
+    WIN_STATE *state = WINDOW_STATE;
 
-    state->glyphTiles    = syVRAMCacheLoad(VRAM_CACHE_ENTRY_GLYPH_TILES, GLYPH_TILES_SIZE, 0);
+    state->glyphTiles =
+        syVRAMCacheLoad(VRAM_CACHE_ENTRY_GLYPH_TILES, GLYPH_TILES_SIZE, 0);
     state->letterSpacing = TEXT_DEFAULT_GLYPH_SPACING;
     state->lineSpacing   = TEXT_DEFAULT_LINE_SPACING;
     state->outline       = TEXT_STYLE_PLAIN;
@@ -308,15 +326,16 @@ void mnWindowSystemStartFieldUpdate(void)
     sySetEvent(mnWindowSystemUpdate, EVENT_PASS_TICK);
 }
 
-// Resets the text style and starts the per-tick window update: the field's (mnWindowSystemUpdate)
-// when loadGlyphTiles is set, which first reserves the glyph sprites' tiles, else the battle's
-// (mnWindowSystemUpdateBattle).
+// Resets the text style and starts the per-tick window update: the field's
+// (mnWindowSystemUpdate) when loadGlyphTiles is set, which first reserves the
+// glyph sprites' tiles, else the battle's (mnWindowSystemUpdateBattle).
 void mnWindowSystemStartBattleUpdate(Sint32 loadGlyphTiles)
 {
     WIN_STATE *state = WINDOW_STATE;
 
     if (loadGlyphTiles != 0)
-        state->glyphTiles = syVRAMCacheLoad(VRAM_CACHE_ENTRY_GLYPH_TILES, GLYPH_TILES_SIZE, 0);
+        state->glyphTiles =
+            syVRAMCacheLoad(VRAM_CACHE_ENTRY_GLYPH_TILES, GLYPH_TILES_SIZE, 0);
     state->letterSpacing = TEXT_DEFAULT_GLYPH_SPACING;
     state->lineSpacing   = TEXT_DEFAULT_LINE_SPACING;
     state->outline       = TEXT_STYLE_PLAIN;
@@ -328,8 +347,8 @@ void mnWindowSystemStartBattleUpdate(Sint32 loadGlyphTiles)
         sySetEvent(mnWindowSystemUpdateBattle, EVENT_PASS_TICK);
 }
 
-// Closes the battle message window at once, if one is open, and forgets it, so the next battle
-// message (mnBattleMessageOpen) opens a new one.
+// Closes the battle message window at once, if one is open, and forgets it, so
+// the next battle message (mnBattleMessageOpen) opens a new one.
 void mnBattleMessageClose(void)
 {
     BATTLE_MESSAGE_STATE *slot = RamHeapSlots->battleMsg;
@@ -343,9 +362,9 @@ void mnBattleMessageClose(void)
 
 Sint32 mnMessageDecode(Sint32 msg, Sint32 clear);
 
-// Decodes message and starts it in the message window along the bottom of the screen (tiles 0, 15,
-// 30 by 6), creating the window first if it is not open; a message that decodes to nothing shows
-// nothing.
+// Decodes message and starts it in the message window along the bottom of the
+// screen (tiles 0, 15, 30 by 6), creating the window first if it is not open; a
+// message that decodes to nothing shows nothing.
 void   mnBattleMessageOpen(Sint32 msg)
 {
     Sint32                entry;
@@ -358,7 +377,8 @@ void   mnBattleMessageOpen(Sint32 msg)
     state             = WINDOW_STATE;
     slot              = RamHeapSlots->battleMsg;
     typing            = NULL;
-    // Decoded as a battle message: in Japanese its names are set off and its spaces doubled.
+    // Decoded as a battle message: in Japanese its names are set off and its
+    // spaces doubled.
     state->battleMode = WINDOW_BATTLE_MESSAGE;
     entry             = mnMessageDecode(msg, 1);
     state->battleMode = WINDOW_BATTLE;
@@ -367,7 +387,8 @@ void   mnBattleMessageOpen(Sint32 msg)
         prev = slot->window;
         if (prev == NULL)
         {
-            window = mnWindowCreate(0, 15, 30, 6, WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS);
+            window = mnWindowCreate(
+                0, 15, 30, 6, WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS);
             slot->window = window;
             mnWindowMapTextCanvasTiles(0, 15, 30, 6, 1);
             slot->marked = 0;
@@ -387,7 +408,8 @@ void   mnBattleMessageOpen(Sint32 msg)
     }
 }
 
-// Shows a message in the battle message window and waits until it has been typed out.
+// Shows a message in the battle message window and waits until it has been
+// typed out.
 void mnBattleMessageShowAndWait(Sint32 msg)
 {
     while (mnMessageAllTyped() == 0)
@@ -397,8 +419,8 @@ void mnBattleMessageShowAndWait(Sint32 msg)
         sySynch(1);
 }
 
-// Decodes message and starts it typing in window, which is already open; returns 0 when the message
-// is empty or there is no window.
+// Decodes message and starts it typing in window, which is already open;
+// returns 0 when the message is empty or there is no window.
 Sint32 mnMessageOpenDecoded(Sint32 window, Sint32 msg)
 {
     WIN_STATE    *state = WINDOW_STATE;
@@ -422,11 +444,12 @@ Sint32 mnMessageOpenDecoded(Sint32 window, Sint32 msg)
 }
 
 // Sets the decode flags the next message is decoded with (mnMessageDecode):
-// MESSAGE_DECODE_HALTING_SPEECH makes it halting speech, a short pause before each character,
-// broken off with an ellipsis after the first word; MESSAGE_DECODE_SPACING_AFTER puts a wide gap
-// (ENTRY_WIDE_GAP) after certain characters in English and Japanese. Flags already set stay set:
-// only mnMessageOpenWindow clears both, once it has started a message typing, so they also apply to
-// every message decoded before that.
+// MESSAGE_DECODE_HALTING_SPEECH makes it halting speech, a short pause before
+// each character, broken off with an ellipsis after the first word;
+// MESSAGE_DECODE_SPACING_AFTER puts a wide gap (ENTRY_WIDE_GAP) after certain
+// characters in English and Japanese. Flags already set stay set: only
+// mnMessageOpenWindow clears both, once it has started a message typing, so
+// they also apply to every message decoded before that.
 void mnMessageSetDecodeFlags(Uint32 flags)
 {
     WIN_STATE *state;
@@ -440,9 +463,10 @@ void mnMessageSetDecodeFlags(Uint32 flags)
         state->spacingAfter = 1;
 }
 
-// Opens a window sized to a message near tile (x, y) and starts typing the message into it. packed
-// holds the window options in its low bits (MESSAGE_WINDOW_OPTION) and the speaker's voice sound in
-// bits 16 to 27 (MESSAGE_WINDOW_VOICE).
+// Opens a window sized to a message near tile (x, y) and starts typing the
+// message into it. packed holds the window options in its low bits
+// (MESSAGE_WINDOW_OPTION) and the speaker's voice sound in bits 16 to 27
+// (MESSAGE_WINDOW_VOICE).
 WINDOW *mnMessageOpenWindow(Sint32 msg, Sint32 x, Sint32 y, Uint32 packed)
 {
     Sint32     entry;
@@ -490,8 +514,8 @@ WINDOW *mnMessageOpenWindow(Sint32 msg, Sint32 x, Sint32 y, Uint32 packed)
 // The tile rows a field message is centred in, from the top of the screen.
 #define FIELD_MESSAGE_TOP_ROWS 12
 
-// Shows a message in a window centred on the screen, waits until it is typed out and closes it, as
-// its flags say.
+// Shows a message in a window centred on the screen, waits until it is typed
+// out and closes it, as its flags say.
 void mnFieldMessageShow(Sint32 msg, Sint32 flags)
 {
     WIN_STATE *state = WINDOW_STATE;
@@ -576,7 +600,8 @@ void mnFieldMessageShow(Sint32 msg, Sint32 flags)
     sySynch(3);
 }
 
-// The window system's per-tick event: windows, then messages, then sprite animation.
+// The window system's per-tick event: windows, then messages, then sprite
+// animation.
 void mnWindowSystemUpdate(void)
 {
     mnWindowUpdateZooms();
@@ -584,8 +609,8 @@ void mnWindowSystemUpdate(void)
     mnWindowSpriteUpdateAll();
 }
 
-// The window system's per-tick event in battle: windows, messages and sprite animation while the
-// battle menu's state exists, otherwise messages alone.
+// The window system's per-tick event in battle: windows, messages and sprite
+// animation while the battle menu's state exists, otherwise messages alone.
 void mnWindowSystemUpdateBattle(void)
 {
     if (RamHeapSlots->battleMenuState != 0)

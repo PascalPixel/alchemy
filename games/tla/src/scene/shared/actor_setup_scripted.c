@@ -1,6 +1,7 @@
-// Readies a flame thrower's spark (FLAME_SPARK): it stops, shadowless and tinted
-// SPRITE_COLOR_RED_TINT, and breaks up (the dust cloud's animation 2) without spinning or growing
-// until ScriptedPartScript releases it, half a second on.
+// Readies a flame thrower's spark (FLAME_SPARK): it stops, shadowless and
+// tinted SPRITE_COLOR_RED_TINT, and breaks up (the dust cloud's animation 2)
+// without spinning or growing until ScriptedPartScript releases it, half a
+// second on.
 void scActorSetupScripted(ACTOR *actor)
 {
     actor->motionFlags    = 0;

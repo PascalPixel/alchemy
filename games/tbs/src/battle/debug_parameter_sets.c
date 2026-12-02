@@ -1,5 +1,5 @@
-// The debug parameter sets: runs of party members, each run ended by DEBUG_PARAMETER_SET_END, that
-// btDebugParamSetLoad gives the party.
+// The debug parameter sets: runs of party members, each run ended by
+// DEBUG_PARAMETER_SET_END, that btDebugParamSetLoad gives the party.
 
 #include "ability_ids.h"
 #include "item_ids.h"

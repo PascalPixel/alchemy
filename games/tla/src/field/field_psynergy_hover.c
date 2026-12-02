@@ -6,13 +6,14 @@
 // The brightness level at which fdHoverGlowGetColor leaves the wave as it is.
 #define HOVER_GLOW_NEUTRAL_LEVEL 7
 
-// A cycle of 96 colour levels (31 down to 0, 32 at 0, then 0 up to 31), read a third of a turn
-// apart for red, green and blue.
+// A cycle of 96 colour levels (31 down to 0, 32 at 0, then 0 up to 31), read a
+// third of a turn apart for red, green and blue.
 extern const Uint8 HoverGlowLevels[];
 
-// The colour of Hover's glow (fdHoverGlowUpdate) for a step of its 24-step cycle and a brightness
-// level (HOVER_GLOW_NEUTRAL_LEVEL leaves it as it is): three channels of the wave, each raised or
-// lowered by the level and held to 0..31, packed as RGB555.
+// The colour of Hover's glow (fdHoverGlowUpdate) for a step of its 24-step
+// cycle and a brightness level (HOVER_GLOW_NEUTRAL_LEVEL leaves it as it is):
+// three channels of the wave, each raised or lowered by the level and held to
+// 0..31, packed as RGB555.
 Sint32             fdHoverGlowGetColor(Sint32 counter, Sint32 level)
 {
     Sint16       phase;
@@ -30,8 +31,11 @@ Sint32             fdHoverGlowGetColor(Sint32 counter, Sint32 level)
     redLevel = wave[(Sint16)(phase % HOVER_GLOW_WAVE_LENGTH)];
     bias     = level - HOVER_GLOW_NEUTRAL_LEVEL;
     red      = redLevel + bias;
-    green    = wave[(phase + HOVER_GLOW_WAVE_LENGTH / 3) % HOVER_GLOW_WAVE_LENGTH] + bias;
-    blue     = wave[(phase + HOVER_GLOW_WAVE_LENGTH * 2 / 3) % HOVER_GLOW_WAVE_LENGTH] + bias;
+    green = wave[(phase + HOVER_GLOW_WAVE_LENGTH / 3) % HOVER_GLOW_WAVE_LENGTH]
+          + bias;
+    blue =
+        wave[(phase + HOVER_GLOW_WAVE_LENGTH * 2 / 3) % HOVER_GLOW_WAVE_LENGTH]
+        + bias;
     if (red < 0)
         red = 0;
     if (red > RGB_LEVEL_MAX)
@@ -50,18 +54,19 @@ Sint32             fdHoverGlowGetColor(Sint32 counter, Sint32 level)
 // The glow's colours: sprite palette CANVAS_PALETTE.
 #define HOVER_GLOW_PALETTE    ((Uint16 *)&OBJ_PLTT_COLOR(CANVAS_PALETTE, 0))
 
-// The glow's strength, in ticks: full at 112, and it fades out a tick at a time once the player
-// leaves the place that feeds it.
+// The glow's strength, in ticks: full at 112, and it fades out a tick at a time
+// once the player leaves the place that feeds it.
 #define GLOW_FULL             112
 // The glow's strength set as the ring grows, before the glow is held.
 #define GLOW_RISING           100
-// The field Psynergy the glow asks for when it runs out: Hover, without paying PP.
+// The field Psynergy the glow asks for when it runs out: Hover, without paying
+// PP.
 #define GLOW_SPENT_SOUND      (ABILITY_HOVER | ACT_PACKED)
 // The ticks the ring under the leader takes to grow, or to shrink away.
 #define HOVER_RING_GROW_TICKS 32
 
-// Hover's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the glowing ring under the hovering leader,
-// its scale, tile and stage.
+// Hover's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the glowing ring under the
+// hovering leader, its scale, tile and stage.
 typedef struct HOVER_STATE
 {
     // The ring's picture, decoded to be loaded.
@@ -78,11 +83,12 @@ typedef struct HOVER_STATE
 
 Sint32 fdMapGridIsHoverMetatile(Sint32 x, Sint32 z, Sint32 layer);
 
-// Hover's tick callback: keeps the glow's strength full while the player stands where
-// fdMapGridIsHoverMetatile allows, and runs it down otherwise (once it is fading, the glow shrinks
-// with it and the script takes its sound when it is spent). It cycles HOVER_GLOW_PALETTE through
-// fdHoverGlowGetColor's colours, flickers between two pictures every other tick, and draws the glow
-// under the player, flattened to three quarters of its height.
+// Hover's tick callback: keeps the glow's strength full while the player stands
+// where fdMapGridIsHoverMetatile allows, and runs it down otherwise (once it is
+// fading, the glow shrinks with it and the script takes its sound when it is
+// spent). It cycles HOVER_GLOW_PALETTE through fdHoverGlowGetColor's colours,
+// flickers between two pictures every other tick, and draws the glow under the
+// player, flattened to three quarters of its height.
 void   fdHoverGlowUpdate(void)
 {
     HOVER_STATE *state  = RamHeapSlots->battleEffect;
@@ -97,7 +103,9 @@ void   fdHoverGlowUpdate(void)
     EFFECT_SPR  *sprite;
 
     // The glow's strength.
-    if (fdMapGridIsHoverMetatile(player->x.fixed, player->z.fixed, player->layer) == 0)
+    if (fdMapGridIsHoverMetatile(
+            player->x.fixed, player->z.fixed, player->layer)
+        == 0)
     {
         if (field->glowHeld != 0)
             field->glow--;
@@ -123,8 +131,9 @@ void   fdHoverGlowUpdate(void)
     palette = HOVER_GLOW_PALETTE;
     for (i = 0; i < PALETTE_COLORS; i++)
     {
-        IO_WRITE16(fdHoverGlowGetColor((((Sint16)state->phase >> 2) + i / 2) % HOVER_GLOW_STEPS,
-                                       i == PALETTE_COLORS - 1 ? PALETTE_COLORS - 2 : i),
+        IO_WRITE16(fdHoverGlowGetColor(
+                       (((Sint16)state->phase >> 2) + i / 2) % HOVER_GLOW_STEPS,
+                       i == PALETTE_COLORS - 1 ? PALETTE_COLORS - 2 : i),
                    palette++);
     }
     state->phase++;
@@ -156,12 +165,14 @@ void fdPsynergyHoverOnTarget(void)
 #undef HOVER_GLOW_PALETTE
 #undef GLOW_SPENT_SOUND
 
-// Hover: a glowing ring grows under the leader, who rises and floats (LEADER_MOVEMENT_HOVER) while
-// fdHoverGlowUpdate holds the glow up. Where it cannot hover (off a hover metatile, or touching a
-// solid actor) the ring shrinks away and the place's Hover script runs instead.
+// Hover: a glowing ring grows under the leader, who rises and floats
+// (LEADER_MOVEMENT_HOVER) while fdHoverGlowUpdate holds the glow up. Where it
+// cannot hover (off a hover metatile, or touching a solid actor) the ring
+// shrinks away and the place's Hover script runs instead.
 void fdPsynergyHover(void)
 {
-    HOVER_STATE        *state  = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(HOVER_STATE));
+    HOVER_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(HOVER_STATE));
     FIELD_EFFECT_STATE *scene  = RamHeapSlots->fieldEffectState;
     FIELD_STATE        *field  = RamHeapSlots->fieldState;
     ACTOR              *player = scene->caster;
@@ -189,7 +200,8 @@ void fdPsynergyHover(void)
     fdEffectSpriteInit(sprite, 15, 15, OBJ_SIZE_32X32, (Sint16)state->tile);
     sprite->oam.fullColor = 1;
     sprite->oam.palette   = 0;
-    fdActorSetPosAndResetMotionStub(player, player->x.fixed, player->y.fixed, player->z.fixed);
+    fdActorSetPosAndResetMotionStub(
+        player, player->x.fixed, player->y.fixed, player->z.fixed);
     fdBattleEffectSetObjectUpdateMode(player, CASTER_LOOK_NORMAL);
     fdActorSelectAnimationStub(player, ANIM_LEADER_RUN);
     sySoundPlayStub(SE_PSYNERGY_START);
@@ -201,7 +213,9 @@ void fdPsynergyHover(void)
     sySetEvent(fdHoverGlowUpdate, EVENT_PASS_TICK);
 
     blocked = 0;
-    if (fdMapGridIsHoverMetatile(player->x.fixed, player->z.fixed, player->layer) == 0)
+    if (fdMapGridIsHoverMetatile(
+            player->x.fixed, player->z.fixed, player->layer)
+        == 0)
     {
         blocked = 1;
     }
@@ -210,15 +224,19 @@ void fdPsynergyHover(void)
         for (n = 0; n < FIELD_ACTOR_COUNT; n++)
         {
             other = field->actors[n];
-            if (other != NULL && other->script != NULL && (other->collisionFlags & ACTOR_SOLID)
+            if (other != NULL && other->script != NULL
+                && (other->collisionFlags & ACTOR_SOLID)
                 && other != scene->caster)
             {
-                // DEAD: the overlap test reads the actors themselves; the ROM keeps the stores.
+                // DEAD: the overlap test reads the actors themselves; the ROM
+                // keeps the stores.
                 pos[0] = other->x.fixed;
                 pos[1] = other->groundHeight;
                 pos[2] = other->z.fixed;
-                if (fdPsynergyCheckOverlap(
-                        &player->x.fixed, player->radius, &other->x.fixed, other->radius - 2)
+                if (fdPsynergyCheckOverlap(&player->x.fixed,
+                                           player->radius,
+                                           &other->x.fixed,
+                                           other->radius - 2)
                     >= 0)
                 {
                     blocked = 1;
@@ -256,8 +274,9 @@ void fdPsynergyHover(void)
         player->y.fixed     = player->groundHeight;
         state->scale        = 0;
         field->glowHeld     = 0;
-        // DEAD: fdHoverGlowUpdate holds the glow at GLOW_FULL from the next tick, the leader
-        // standing on a hover metatile; the ROM keeps the store.
+        // DEAD: fdHoverGlowUpdate holds the glow at GLOW_FULL from the next
+        // tick, the leader standing on a hover metatile; the ROM keeps the
+        // store.
         field->glow         = GLOW_RISING;
         for (i = 0; i < HOVER_RING_GROW_TICKS; i++)
         {
@@ -267,9 +286,9 @@ void fdPsynergyHover(void)
             state->scale     = toFIXED(1) * i / HOVER_RING_GROW_TICKS;
             sySynch(1);
         }
-        player->motionFlags               = ACTOR_FLOATS;
-        player->y.fixed                   = player->groundHeight + toFIXED(73) / 2;
-        player->gravity                   = toFIXED(3);
+        player->motionFlags = ACTOR_FLOATS;
+        player->y.fixed     = player->groundHeight + toFIXED(73) / 2;
+        player->gravity     = toFIXED(3);
         MainRoutineStateWork.movementMode = LEADER_MOVEMENT_HOVER;
         state->fading                     = 1;
         field->glowHeld                   = 1;
@@ -281,7 +300,8 @@ void fdPsynergyHover(void)
 #undef GLOW_RISING
 #undef HOVER_RING_GROW_TICKS
 
-// Ends Hover: the leader drops back to the ground with a splash and the ring is freed.
+// Ends Hover: the leader drops back to the ground with a splash and the ring is
+// freed.
 void fdPsynergyEndHover(void)
 {
     HOVER_STATE *state = (HOVER_STATE *)RamHeapSlots->battleEffect;
@@ -289,7 +309,8 @@ void fdPsynergyEndHover(void)
     Sint32       i;
 
     syCloseEvent(fdHoverGlowUpdate);
-    fdActorSetPosAndResetMotionStub(actor, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+    fdActorSetPosAndResetMotionStub(
+        actor, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     actor->motionFlags                = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
     for (i = 0; i < 60; i++)

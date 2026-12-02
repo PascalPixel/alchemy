@@ -1,19 +1,20 @@
 #ifndef ALCHEMY_SYSTEM_CALL_H
 #define ALCHEMY_SYSTEM_CALL_H
 
-// The names the scene and debug overlays call these main-image functions by: one typed inline each,
-// which calls the function through the overlay's import stub. An overlay writes
-// `sySetTickEvent(callback, EVENT_PASS_TICK)` where the main image writes sySetEvent.
-// script_inline.h includes it.
+// The names the scene and debug overlays call these main-image functions by:
+// one typed inline each, which calls the function through the overlay's import
+// stub. An overlay writes `sySetTickEvent(callback, EVENT_PASS_TICK)` where the
+// main image writes sySetEvent. script_inline.h includes it.
 
 #include "field/script.h"
 #include "field/sprite.h"
 #include "game/game_functions.h"
 #include "window/window.h"
 
-// Adds `callback` as an event of priority `priority` (EVENT_PASS_TICK runs it once a tick), or
-// gives the event already running it that priority. Returns the slot it wrote, or -1 when all 24
-// event slots are taken. sySetEvent under the name overlays import it by.
+// Adds `callback` as an event of priority `priority` (EVENT_PASS_TICK runs it
+// once a tick), or gives the event already running it that priority. Returns
+// the slot it wrote, or -1 when all 24 event slots are taken. sySetEvent under
+// the name overlays import it by.
 static inline Sint32 sySetTickEvent(EVENT_FUNC callback, Sint32 priority)
 {
     return sySetEvent(callback, priority);
@@ -36,7 +37,8 @@ static inline void fdMessageDecodeRawUnbounded(Sint32 msg, Uint16 *buf)
     mnMessageDecodeRawUnbounded(msg, buf);
 }
 
-static inline void fdSetCameraBounds(Sint32 minX, Sint32 minY, Sint32 maxX, Sint32 maxY)
+static inline void
+fdSetCameraBounds(Sint32 minX, Sint32 minY, Sint32 maxX, Sint32 maxY)
 {
     fdMapGridSetCameraBounds(minX, minY, maxX, maxY);
 }

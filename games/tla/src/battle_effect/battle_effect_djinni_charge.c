@@ -1,5 +1,5 @@
-// Core and Cannon, a Mars Djinni charging the target, and Rime and Haze, which hand over to the
-// Djinni sign. Part of battle_effect.c.
+// Core and Cannon, a Mars Djinni charging the target, and Rime and Haze, which
+// hand over to the Djinni sign. Part of battle_effect.c.
 
 // Core's ticks and Cannon's.
 #define DJINNI_CHARGE_CORE_TICKS             102
@@ -7,45 +7,49 @@
 // Where the small Mars Djinni is decoded in the effect's pictures.
 #define DJINNI_CHARGE_DJINNI_PICTURE         4096
 
-// The last two particles: the one that keeps the camera's focus at the start, and the one that
-// holds the Djinni's offset from it and its step toward the target. The debris are the particles
-// before them.
+// The last two particles: the one that keeps the camera's focus at the start,
+// and the one that holds the Djinni's offset from it and its step toward the
+// target. The debris are the particles before them.
 #define DJINNI_CHARGE_START                  62
 #define DJINNI_CHARGE_STEP                   63
 // Cannon's eight flash bursts, in the particles after its debris.
 #define DJINNI_CHARGE_FIRST_BURST            54
-// Where GlowOrbSheet (Core) or FlashBurstSheet (Cannon) is decoded in the effect's pictures.
+// Where GlowOrbSheet (Core) or FlashBurstSheet (Cannon) is decoded in the
+// effect's pictures.
 #define DJINNI_CHARGE_BURST_PICTURES         8192
-// Cannon's blast trailing from the Djinni: PetalSheet's four cones of light, decoded into the map
-// cell buffer.
+// Cannon's blast trailing from the Djinni: PetalSheet's four cones of light,
+// decoded into the map cell buffer.
 #define DJINNI_CHARGE_BLAST_WIDTH            60
 #define DJINNI_CHARGE_BLAST_HEIGHT           100
 
-// While the Djinni pulls back, its step toward the target grows by a 1024th of the way a tick; as
-// it drives in, by a 128th.
+// While the Djinni pulls back, its step toward the target grows by a 1024th of
+// the way a tick; as it drives in, by a 128th.
 #define DJINNI_CHARGE_PULL_BACK_SHIFT        10
 #define DJINNI_CHARGE_DRIVE_SHIFT            7
 // The debris each of Core's strikes throws.
 #define DJINNI_CHARGE_STRIKE_DEBRIS          16
 
 // Core's ball of fire: DustBlobSheet in the orange palette on a sphere of
-// DJINNI_CHARGE_FIREBALL_RINGS rings of DJINNI_CHARGE_FIREBALL_RING_VERTICES, from pole to pole,
-// rolled DJINNI_CHARGE_FIREBALL_TILT one way or the other by the targets' side. Its corners are in
-// the map cell buffer, its projected corners and its mesh after them.
+// DJINNI_CHARGE_FIREBALL_RINGS rings of DJINNI_CHARGE_FIREBALL_RING_VERTICES,
+// from pole to pole, rolled DJINNI_CHARGE_FIREBALL_TILT one way or the other by
+// the targets' side. Its corners are in the map cell buffer, its projected
+// corners and its mesh after them.
 #define DJINNI_CHARGE_FIREBALL_RINGS         8
 #define DJINNI_CHARGE_FIREBALL_RING_VERTICES 8
-#define DJINNI_CHARGE_FIREBALL_VERTICES                                                            \
+#define DJINNI_CHARGE_FIREBALL_VERTICES                                        \
     (DJINNI_CHARGE_FIREBALL_RINGS * DJINNI_CHARGE_FIREBALL_RING_VERTICES)
-#define DJINNI_CHARGE_FIREBALL_RING_TURN (DEGtoANG(180) / (DJINNI_CHARGE_FIREBALL_RINGS - 1))
+#define DJINNI_CHARGE_FIREBALL_RING_TURN                                       \
+    (DEGtoANG(180) / (DJINNI_CHARGE_FIREBALL_RINGS - 1))
 #define DJINNI_CHARGE_FIREBALL_RADIUS    48
 #define DJINNI_CHARGE_FIREBALL_TILT      20576
 #define DJINNI_CHARGE_FIREBALL_PROJECTED (RamMapMetatileBuffer + 8192)
 #define DJINNI_CHARGE_FIREBALL_MESH      (RamMapMetatileBuffer + 16384)
 
-// The small Mars Djinni charges the target. In Core it pulls back over the caster inside a ball of
-// fire, then drives in onto the target as the ball swells, strikes it seven times, throwing debris,
-// and turns into a glowing orb that burns out; in Cannon it shoots straight in, a cone of blast
-// trailing from it, and strikes once in a burst of flame and debris.
+// The small Mars Djinni charges the target. In Core it pulls back over the
+// caster inside a ball of fire, then drives in onto the target as the ball
+// swells, strikes it seven times, throwing debris, and turns into a glowing orb
+// that burns out; in Cannon it shoots straight in, a cone of blast trailing
+// from it, and strikes once in a burst of flame and debris.
 //
 // Abilities: Core, Cannon.
 void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
@@ -78,54 +82,66 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
     camera    = RamHeapSlots->cameraState;
     motes     = RamHeapSlots->battleSheet;
     btEffectStartCanvasLayer(0);
-    btEffectRunDjinniEntrance(
-        args,
-        DJINNI_ENTRANCE(ELEMENT_MARS, args->side, DjinniChargeEntranceFlags[mode]),
-        (Sint32 *)&screen,
-        focus);
+    btEffectRunDjinniEntrance(args,
+                              DJINNI_ENTRANCE(ELEMENT_MARS,
+                                              args->side,
+                                              DjinniChargeEntranceFlags[mode]),
+                              (Sint32 *)&screen,
+                              focus);
     {
         MOTION_OBJECT *target;
         Sint16         savedYaw;
         void          *caster;
         Sint32         ticks;
-        REG_BG2CNT =
-            BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
+        REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+                   | BGCNT_SCREEN_BASE(7);
         if (args->side == EFFECT_SIDE_ENEMIES)
         {
-            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+            EFFECT_LOAD_BLITTER(
+                HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
         }
         else
         {
-            EFFECT_LOAD_BLITTER(
-                HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_ADDITIVE);
+            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                                BLITTER_ADDITIVE);
         }
         blit[0]      = RamHeapSlots->ramCode;
         REG_BLDALPHA = EFFECT_BLEND_ADD;
         EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-        target                                  = btObjectGetStub(args->targets[0])->object;
-        savedYaw                                = camera->yaw;
-        caster                                  = btObjectGetStub(args->user)->object;
+        target   = btObjectGetStub(args->targets[0])->object;
+        savedYaw = camera->yaw;
+        caster   = btObjectGetStub(args->user)->object;
 
         // The last two particles keep the Djinni's start and its step.
         state->particles[DJINNI_CHARGE_START].x = focus[0];
         state->particles[DJINNI_CHARGE_START].y = focus[1];
         state->particles[DJINNI_CHARGE_START].z = focus[2];
         btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
-        btResourceLoadAndDecompress(
-            RESOURCE_MARS_DJINN_SMALL_SHEET, state->sheet + DJINNI_CHARGE_DJINNI_PICTURE, 1, 1);
+        btResourceLoadAndDecompress(RESOURCE_MARS_DJINN_SMALL_SHEET,
+                                    state->sheet + DJINNI_CHARGE_DJINNI_PICTURE,
+                                    1,
+                                    1);
         if (mode == DJINNI_CHARGE_CORE)
         {
-            btResourceLoadAndDecompress(RESOURCE_DUST_BLOB_SHEET, state->sheet, 1, 1);
             btResourceLoadAndDecompress(
-                RESOURCE_GLOW_ORB_SHEET, state->sheet + DJINNI_CHARGE_BURST_PICTURES, 1, 1);
+                RESOURCE_DUST_BLOB_SHEET, state->sheet, 1, 1);
+            btResourceLoadAndDecompress(RESOURCE_GLOW_ORB_SHEET,
+                                        state->sheet
+                                            + DJINNI_CHARGE_BURST_PICTURES,
+                                        1,
+                                        1);
             LOAD_BG_PALETTE(RESOURCE_ORANGE_PALETTE_B);
             ticks = DJINNI_CHARGE_CORE_TICKS;
         }
         else
         {
             btResourceLoadAndDecompress(RESOURCE_PETAL_SHEET, cells, 1, 0);
-            btResourceLoadAndDecompress(
-                RESOURCE_FLASH_BURST_SHEET, state->sheet + DJINNI_CHARGE_BURST_PICTURES, 1, 0);
+            btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET,
+                                        state->sheet
+                                            + DJINNI_CHARGE_BURST_PICTURES,
+                                        1,
+                                        0);
             ticks = DJINNI_CHARGE_CANNON_TICKS;
         }
         REG_BG2PA = Q_8_8(0.5);
@@ -135,14 +151,15 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             if (frame == 0)
             {
-                camera->yaw                            = savedYaw;
-                focus[0]                               = state->particles[DJINNI_CHARGE_START].x;
-                focus[1]                               = state->particles[DJINNI_CHARGE_START].y;
-                focus[2]                               = state->particles[DJINNI_CHARGE_START].z;
+                camera->yaw = savedYaw;
+                focus[0]    = state->particles[DJINNI_CHARGE_START].x;
+                focus[1]    = state->particles[DJINNI_CHARGE_START].y;
+                focus[2]    = state->particles[DJINNI_CHARGE_START].z;
                 state->particles[DJINNI_CHARGE_STEP].x = 0;
                 state->particles[DJINNI_CHARGE_STEP].y = 0;
                 state->particles[DJINNI_CHARGE_STEP].z = 0;
-                state->particles[DJINNI_CHARGE_STEP].velocityX = target->x - focus[0];
+                state->particles[DJINNI_CHARGE_STEP].velocityX =
+                    target->x - focus[0];
                 // DEAD: both arms alike; the ROM keeps the test.
                 if (mode == DJINNI_CHARGE_CORE)
                 {
@@ -154,7 +171,8 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     state->particles[DJINNI_CHARGE_STEP].velocityY =
                         target->y - focus[1] + toFIXED(30);
                 }
-                state->particles[DJINNI_CHARGE_STEP].velocityZ = target->z - focus[2];
+                state->particles[DJINNI_CHARGE_STEP].velocityZ =
+                    target->z - focus[2];
                 for (i = 0; i != DJINNI_CHARGE_START; i++)
                 {
                     state->particles[i].variant = -1;
@@ -174,8 +192,8 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     Sint32 turn;
 
-                    // DEAD: tick is at most 15 here, so the second arm never runs; the ROM keeps
-                    // its test.
+                    // DEAD: tick is at most 15 here, so the second arm never
+                    // runs; the ROM keeps its test.
                     if (frame <= 71)
                     {
                         turn = TRIG_TURN / 256;
@@ -212,11 +230,14 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             >> DJINNI_CHARGE_PULL_BACK_SHIFT;
                     }
                     state->particles[DJINNI_CHARGE_STEP].x =
-                        state->particles[DJINNI_CHARGE_STEP].x * 56 / DAMPING_SCALE;
+                        state->particles[DJINNI_CHARGE_STEP].x * 56
+                        / DAMPING_SCALE;
                     state->particles[DJINNI_CHARGE_STEP].y =
-                        state->particles[DJINNI_CHARGE_STEP].y * 56 / DAMPING_SCALE;
+                        state->particles[DJINNI_CHARGE_STEP].y * 56
+                        / DAMPING_SCALE;
                     state->particles[DJINNI_CHARGE_STEP].z =
-                        state->particles[DJINNI_CHARGE_STEP].z * 56 / DAMPING_SCALE;
+                        state->particles[DJINNI_CHARGE_STEP].z * 56
+                        / DAMPING_SCALE;
                     if (frame == 31)
                     {
                         sySoundPlayStub(SE_ITEM_BREAK);
@@ -229,11 +250,14 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     focus[1] += state->particles[DJINNI_CHARGE_STEP].y;
                     focus[2] += state->particles[DJINNI_CHARGE_STEP].z;
                     state->particles[DJINNI_CHARGE_STEP].x +=
-                        state->particles[DJINNI_CHARGE_STEP].velocityX >> DJINNI_CHARGE_DRIVE_SHIFT;
+                        state->particles[DJINNI_CHARGE_STEP].velocityX
+                        >> DJINNI_CHARGE_DRIVE_SHIFT;
                     state->particles[DJINNI_CHARGE_STEP].y +=
-                        state->particles[DJINNI_CHARGE_STEP].velocityY >> DJINNI_CHARGE_DRIVE_SHIFT;
+                        state->particles[DJINNI_CHARGE_STEP].velocityY
+                        >> DJINNI_CHARGE_DRIVE_SHIFT;
                     state->particles[DJINNI_CHARGE_STEP].z +=
-                        state->particles[DJINNI_CHARGE_STEP].velocityZ >> DJINNI_CHARGE_DRIVE_SHIFT;
+                        state->particles[DJINNI_CHARGE_STEP].velocityZ
+                        >> DJINNI_CHARGE_DRIVE_SHIFT;
                 }
                 else if (frame <= 72 && !(frame & 3))
                 {
@@ -253,14 +277,20 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         sySoundPlayStub(SE_ITEM_BREAK);
                         state->shakeFrame = 2;
                     }
-                    btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 6);
-                    for (i = 0, p = state->particles; i != DJINNI_CHARGE_STEP; i++, p++)
+                    btEffectTintBattler(args->targets[0],
+                                        SPRITE_COLOR_WHITE,
+                                        POSE_DAMAGE,
+                                        0,
+                                        6);
+                    for (i = 0, p = state->particles; i != DJINNI_CHARGE_STEP;
+                         i++, p++)
                     {
                         if (p->variant != -1)
                         {
                             continue;
                         }
-                        SET_POSITION(p, target->x, target->y + toFIXED(5), target->z);
+                        SET_POSITION(
+                            p, target->x, target->y + toFIXED(5), target->z);
                         p->velocityX = ((syRandom() & 511) + 256) << 10;
                         if (args->side == EFFECT_SIDE_PARTY)
                         {
@@ -284,11 +314,14 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     focus[1] += state->particles[DJINNI_CHARGE_STEP].y;
                     focus[2] += state->particles[DJINNI_CHARGE_STEP].z;
                     state->particles[DJINNI_CHARGE_STEP].x +=
-                        state->particles[DJINNI_CHARGE_STEP].velocityX >> DJINNI_CHARGE_DRIVE_SHIFT;
+                        state->particles[DJINNI_CHARGE_STEP].velocityX
+                        >> DJINNI_CHARGE_DRIVE_SHIFT;
                     state->particles[DJINNI_CHARGE_STEP].y +=
-                        state->particles[DJINNI_CHARGE_STEP].velocityY >> DJINNI_CHARGE_DRIVE_SHIFT;
+                        state->particles[DJINNI_CHARGE_STEP].velocityY
+                        >> DJINNI_CHARGE_DRIVE_SHIFT;
                     state->particles[DJINNI_CHARGE_STEP].z +=
-                        state->particles[DJINNI_CHARGE_STEP].velocityZ >> DJINNI_CHARGE_DRIVE_SHIFT;
+                        state->particles[DJINNI_CHARGE_STEP].velocityZ
+                        >> DJINNI_CHARGE_DRIVE_SHIFT;
                 }
                 if (frame == 15)
                 {
@@ -301,9 +334,11 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         Sint32 speed;
 
                         p = &state->particles[i];
-                        SET_POSITION(p, target->x, target->y + toFIXED(10), target->z);
+                        SET_POSITION(
+                            p, target->x, target->y + toFIXED(10), target->z);
                         angle = (syRandom() & 0x7fff) - DEGtoANG(90);
-                        // DEAD: both arms alike; the ROM keeps the test and both calls.
+                        // DEAD: both arms alike; the ROM keeps the test and
+                        // both calls.
                         if (i >= DJINNI_CHARGE_FIRST_BURST)
                         {
                             speed = (syRandom() & 511) + 256;
@@ -320,7 +355,8 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
             }
 
-            // The Djinni, which in Core turns into a glowing orb, and Cannon's blast.
+            // The Djinni, which in Core turns into a glowing orb, and Cannon's
+            // blast.
             btEffectPosProjectPoint(focus, &screen);
             if (mode == DJINNI_CHARGE_CORE)
             {
@@ -366,7 +402,8 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         x = screen.x / 2 - 46;
                     }
                     blit[0](canvas,
-                            RamMapMetatileBuffer + picture * PICTURE_BYTES(DJINNI_CHARGE_BLAST),
+                            RamMapMetatileBuffer
+                                + picture * PICTURE_BYTES(DJINNI_CHARGE_BLAST),
                             x,
                             screen.y - DJINNI_CHARGE_BLAST_HEIGHT / 2,
                             DJINNI_CHARGE_BLAST_WIDTH,
@@ -401,13 +438,16 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     &state->particles[i], 62, DjinniChargeDebrisGravity[i & 3]);
                 if (state->particles[i].y < 0)
                 {
-                    state->particles[i].velocityY = -state->particles[i].velocityY / 2;
+                    state->particles[i].velocityY =
+                        -state->particles[i].velocityY / 2;
                 }
                 state->particles[i].variant--;
             }
             if (mode == DJINNI_CHARGE_CANNON)
             {
-                for (i = 0; i != DJINNI_CHARGE_START - DJINNI_CHARGE_FIRST_BURST; i++)
+                for (i = 0;
+                     i != DJINNI_CHARGE_START - DJINNI_CHARGE_FIRST_BURST;
+                     i++)
                 {
                     Sint32 picture;
 
@@ -434,7 +474,8 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 if (frame == 24)
                 {
-                    btEffectTintBattler(args->user, TINT_KEEP, POSE_LEAP, 0, -1);
+                    btEffectTintBattler(
+                        args->user, TINT_KEEP, POSE_LEAP, 0, -1);
                 }
             }
             else if (frame == 0)
@@ -458,20 +499,29 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     DJINNI_CHARGE_FIREBALL_RINGS,
                                     8,
                                     8);
-                    for (row = 0, angle = 0; row != DJINNI_CHARGE_FIREBALL_RINGS;
+                    for (row = 0, angle = 0;
+                         row != DJINNI_CHARGE_FIREBALL_RINGS;
                          angle += DJINNI_CHARGE_FIREBALL_RING_TURN, row++)
                     {
-                        Sint32 y      = FIXEDtoINT(-syCos(angle) * DJINNI_CHARGE_FIREBALL_RADIUS);
-                        Sint32 radius = FIXEDtoINT(sySin(angle) * DJINNI_CHARGE_FIREBALL_RADIUS);
+                        Sint32 y = FIXEDtoINT(-syCos(angle)
+                                              * DJINNI_CHARGE_FIREBALL_RADIUS);
+                        Sint32 radius = FIXEDtoINT(
+                            sySin(angle) * DJINNI_CHARGE_FIREBALL_RADIUS);
                         MODEL_VERTEX *vertex = (MODEL_VERTEX *)cells;
                         Sint32        k;
 
-                        for (k = 0; k != DJINNI_CHARGE_FIREBALL_RING_VERTICES; k++)
+                        for (k = 0; k != DJINNI_CHARGE_FIREBALL_RING_VERTICES;
+                             k++)
                         {
-                            Sint32 turn = k * (TRIG_TURN / DJINNI_CHARGE_FIREBALL_RING_VERTICES);
-                            Sint32 x    = FIXEDtoINT(sySin(turn) * radius);
+                            Sint32 turn =
+                                k
+                                * (TRIG_TURN
+                                   / DJINNI_CHARGE_FIREBALL_RING_VERTICES);
+                            Sint32        x = FIXEDtoINT(sySin(turn) * radius);
                             MODEL_VERTEX *corner =
-                                &vertex[row * DJINNI_CHARGE_FIREBALL_RING_VERTICES + k];
+                                &vertex
+                                    [row * DJINNI_CHARGE_FIREBALL_RING_VERTICES
+                                     + k];
 
                             corner->y = y;
                             corner->x = x;
@@ -520,7 +570,8 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     model->scrollV  = frame & 63;
                     model->shade    = shade;
                     model->flags    = MODEL_ONE_SIDED | MODEL_CLOCKWISE;
-                    btRenderProjectVertices(cells, projected, DJINNI_CHARGE_FIREBALL_VERTICES);
+                    btRenderProjectVertices(
+                        cells, projected, DJINNI_CHARGE_FIREBALL_VERTICES);
                     btRenderDrawModelList(model);
                 }
                 ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
@@ -536,8 +587,8 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
     btEffectEndCanvasLayer();
 }
 
-// Rime's Djinni rises over the targets while its seal spins and shrinks onto the target
-// (btEffectRunDjinniSign).
+// Rime's Djinni rises over the targets while its seal spins and shrinks onto
+// the target (btEffectRunDjinniSign).
 //
 // Abilities: Rime.
 void btEffectRunRime(BATTLE_EFFECT_PARM *args)
@@ -545,7 +596,8 @@ void btEffectRunRime(BATTLE_EFFECT_PARM *args)
     btEffectRunDjinniSign(args, DJINNI_SIGN_RIME);
 }
 
-// Haze's Djinni rises over the targets while sixteen stars bloom and fade (btEffectRunDjinniSign).
+// Haze's Djinni rises over the targets while sixteen stars bloom and fade
+// (btEffectRunDjinniSign).
 //
 // Abilities: Haze.
 void btEffectRunHaze(BATTLE_EFFECT_PARM *args)

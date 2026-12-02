@@ -1,13 +1,15 @@
 // sequence.c
 //
-// Encode sound-driver commands and derive their running status. Events carry named commands and
-// editable arguments. The encoder validates their arity and range, then omits status or note
-// parameters only when the previous emitted state makes them redundant.
+// Encode sound-driver commands and derive their running status. Events carry
+// named commands and editable arguments. The encoder validates their arity and
+// range, then omits status or note parameters only when the previous emitted
+// state makes them redundant.
 #include "sequence.h"
 
-const unsigned durations[]    = {0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15, 16,
-                                 17, 18, 19, 20, 21, 22, 23, 24, 28, 30, 32, 36, 40, 42, 44, 48, 52,
-                                 54, 56, 60, 64, 66, 68, 72, 76, 78, 80, 84, 88, 90, 92, 96};
+const unsigned durations[] = {
+    0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15, 16,
+    17, 18, 19, 20, 21, 22, 23, 24, 28, 30, 32, 36, 40, 42, 44, 48, 52,
+    54, 56, 60, 64, 66, 68, 72, 76, 78, 80, 84, 88, 90, 92, 96};
 static const char *controls[] = {"priority",
                                  "tempo",
                                  "key_shift",
@@ -47,14 +49,15 @@ unsigned boundedArgument(const SequenceEvent *event, size_t i, unsigned max)
     return (unsigned)n;
 }
 
-// Wait and note opcodes share this fixed duration table; unsupported lengths must be split by the
-// timing layer rather than rounded.
+// Wait and note opcodes share this fixed duration table; unsupported lengths
+// must be split by the timing layer rather than rounded.
 static unsigned durationCode(int64_t n)
 {
     for (unsigned i = 0; i < 49; i++)
         if (durations[i] == n)
             return i;
-    fail("duration %lld is not in the sound driver's duration table", (long long)n);
+    fail("duration %lld is not in the sound driver's duration table",
+         (long long)n);
 }
 
 SequenceEvent sequenceEvent(const char *kind)
@@ -105,19 +108,21 @@ static void arity(const SequenceEvent *event, size_t n)
         fail("%s needs %zu arguments", event->kind, n);
 }
 
-static unsigned parameter(const SequenceEvent *event, size_t i, const char *kind)
+static unsigned
+parameter(const SequenceEvent *event, size_t i, const char *kind)
 {
     int64_t n    = eventArgument(event, i);
-    bool    sign = !strcmp(kind, "key_shift") || !strcmp(kind, "pan") || !strcmp(kind, "pitch_bend")
-             || !strcmp(kind, "tuning");
+    bool    sign = !strcmp(kind, "key_shift") || !strcmp(kind, "pan")
+                || !strcmp(kind, "pitch_bend") || !strcmp(kind, "tuning");
     if (n < (sign ? -128 : 0) || n > (sign ? 127 : 255))
         fail("%s parameter out of range", kind);
     return (uint8_t)n;
 }
 
-// Validate the complete command before relying on running status. Pointer commands create
-// relocations, so target addresses remain the linker's job.
-static void encodeEvent(Assembly *assembly, const SequenceEvent *event, int *running)
+// Validate the complete command before relying on running status. Pointer
+// commands create relocations, so target addresses remain the linker's job.
+static void
+encodeEvent(Assembly *assembly, const SequenceEvent *event, int *running)
 {
     const char *kind = event->kind;
     if (!strcmp(kind, "label"))
@@ -135,11 +140,15 @@ static void encodeEvent(Assembly *assembly, const SequenceEvent *event, int *run
         arity(event, 0);
         byte(&assembly->bytes, !strcmp(kind, "fine") ? 0xb1 : 0xb4);
     }
-    else if (!strcmp(kind, "goto") || !strcmp(kind, "pattern") || !strcmp(kind, "repeat"))
+    else if (!strcmp(kind, "goto") || !strcmp(kind, "pattern")
+             || !strcmp(kind, "repeat"))
     {
         bool repeat = !strcmp(kind, "repeat");
         arity(event, repeat ? 2 : 1);
-        byte(&assembly->bytes, repeat ? 0xb5 : !strcmp(kind, "goto") ? 0xb2 : 0xb3);
+        byte(&assembly->bytes,
+             repeat                  ? 0xb5
+             : !strcmp(kind, "goto") ? 0xb2
+                                     : 0xb3);
         if (repeat)
             byte(&assembly->bytes, boundedArgument(event, 0, 255));
         addPointer(assembly, event->args.items[repeat ? 1 : 0], 0);
@@ -150,7 +159,8 @@ static void encodeEvent(Assembly *assembly, const SequenceEvent *event, int *run
             fail("note needs duration and up to three parameters");
         int  opcode = 0xcf + (int)durationCode(eventArgument(event, 0));
         bool run    = !strcmp(kind, "note_running");
-        if (run && (event->args.len == 1 || (*running >= 0 && *running != opcode)))
+        if (run
+            && (event->args.len == 1 || (*running >= 0 && *running != opcode)))
             fail("invalid running note status");
         if (!run)
             byte(&assembly->bytes, opcode);
@@ -180,7 +190,9 @@ static void encodeEvent(Assembly *assembly, const SequenceEvent *event, int *run
         if (opcode < 0)
             fail("unsupported sequence command: %s", name);
         unsigned value = parameter(event, run ? 1 : 0, name);
-        if (run && (opcode == 0xbb || value >= 128 || (*running >= 0 && *running != opcode)))
+        if (run
+            && (opcode == 0xbb || value >= 128
+                || (*running >= 0 && *running != opcode)))
             fail("invalid running control status");
         if (!run)
             byte(&assembly->bytes, opcode);
@@ -190,10 +202,12 @@ static void encodeEvent(Assembly *assembly, const SequenceEvent *event, int *run
     }
 }
 
-// Derive the sound driver's running status from editable MIDI events, not markers.
-// Forget inherited note parameters across control-flow boundaries. A called pattern or branch can
-// change the state seen by the following command.
-void emitSequenceEvent(Assembly *assembly, const SequenceEvent *event, SequenceState *state)
+// Derive the sound driver's running status from editable MIDI events, not
+// markers. Forget inherited note parameters across control-flow boundaries. A
+// called pattern or branch can change the state seen by the following command.
+void emitSequenceEvent(Assembly            *assembly,
+                       const SequenceEvent *event,
+                       SequenceState       *state)
 {
     const char          *kind    = event->kind;
     SequenceEvent        rebuilt = {0};
@@ -202,9 +216,10 @@ void emitSequenceEvent(Assembly *assembly, const SequenceEvent *event, SequenceS
     {
         if (event->args.len < 3)
             fail("MIDI note needs duration, key and velocity");
-        int key = boundedArgument(event, 1, 127), velocity = boundedArgument(event, 2, 127),
-            opcode = 0xcf + (int)durationCode(eventArgument(event, 0));
-        rebuilt    = sequenceEvent("note");
+        int key      = boundedArgument(event, 1, 127),
+            velocity = boundedArgument(event, 2, 127),
+            opcode   = 0xcf + (int)durationCode(eventArgument(event, 0));
+        rebuilt      = sequenceEvent("note");
         addArgument(&rebuilt, eventArgument(event, 0));
         if (state->velocity != velocity)
         {
@@ -213,7 +228,8 @@ void emitSequenceEvent(Assembly *assembly, const SequenceEvent *event, SequenceS
         }
         else if (state->key != key)
             addArgument(&rebuilt, key);
-        if (state->afterRest && state->running == opcode && rebuilt.args.len > 1)
+        if (state->afterRest && state->running == opcode
+            && rebuilt.args.len > 1)
         {
             free(rebuilt.kind);
             rebuilt.kind = copyString("note_running");
@@ -223,19 +239,21 @@ void emitSequenceEvent(Assembly *assembly, const SequenceEvent *event, SequenceS
         state->velocity = velocity;
         out             = &rebuilt;
     }
-    else if (!strcmp(kind, "label") || !strcmp(kind, "pattern") || !strcmp(kind, "repeat")
-             || !strcmp(kind, "goto"))
+    else if (!strcmp(kind, "label") || !strcmp(kind, "pattern")
+             || !strcmp(kind, "repeat") || !strcmp(kind, "goto"))
     {
         state->running = state->key = state->velocity = -1;
     }
-    else if (!strcmp(kind, "control_running") || !strcmp(kind, "note_end_running"))
+    else if (!strcmp(kind, "control_running")
+             || !strcmp(kind, "note_end_running"))
         fail("running status is derived by the converter");
     else if (!strcmp(kind, "note_end"))
     {
         if (state->running == 0xce && event->args.len == 1)
         {
-            rebuilt = sequenceControl("note_end_running", eventArgument(event, 0));
-            out     = &rebuilt;
+            rebuilt =
+                sequenceControl("note_end_running", eventArgument(event, 0));
+            out = &rebuilt;
         }
         state->running = 0xce;
     }
@@ -244,8 +262,8 @@ void emitSequenceEvent(Assembly *assembly, const SequenceEvent *event, SequenceS
         int opcode = controlOpcode(kind);
         if (opcode >= 0 && opcode != 0xbb)
         {
-            if (state->afterRest && state->running == opcode && event->args.len == 1
-                && parameter(event, 0, kind) < 128)
+            if (state->afterRest && state->running == opcode
+                && event->args.len == 1 && parameter(event, 0, kind) < 128)
             {
                 rebuilt = sequenceEvent("control_running");
                 addString(&rebuilt.args, kind);

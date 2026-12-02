@@ -1,40 +1,49 @@
-// Altin, the mining village north of the Alpine Crossing, in two scenes that share this overlay and
-// the area name Altin: the village outdoors (SceneIdAltin), and its inn, shops and houses
-// (SceneIdCottageRoomsD), a rooms map each in its own camera box. The getters pick each scene's
-// tables by MainRoutineStateWork.next, and both share one exit table. A third, empty set of tables
-// serves any other scene.
+// Altin, the mining village north of the Alpine Crossing, in two scenes that
+// share this overlay and the area name Altin: the village outdoors
+// (SceneIdAltin), and its inn, shops and houses (SceneIdCottageRoomsD), a rooms
+// map each in its own camera box. The getters pick each scene's tables by
+// MainRoutineStateWork.next, and both share one exit table. A third, empty set
+// of tables serves any other scene.
 //
-// When the party comes in from the World Map on the east, the village is under water. Since the day
-// the gems fell from the sky, water beasts have flooded it, and one still spits water at the houses
-// from the village's west edge. Walking up to it (scAltinScareOffBeast) makes it stop, cry out and
-// hop away into the mine for good. Its spray and sound start in scAltinApplyWaterLevel, and it is
-// drawn with its green and blue swapped (SPRITE_COLOR_RBG).
+// When the party comes in from the World Map on the east, the village is under
+// water. Since the day the gems fell from the sky, water beasts have flooded
+// it, and one still spits water at the houses from the village's west edge.
+// Walking up to it (scAltinScareOffBeast) makes it stop, cry out and hop away
+// into the mine for good. Its spray and sound start in scAltinApplyWaterLevel,
+// and it is drawn with its green and blue swapped (SPRITE_COLOR_RBG).
 //
-// The water goes down as the party beats the beasts in the mine below, which the area names call
-// Altin Peak (altin_peak.c). Each beaten beast opens a drain (FLAG_ALTIN_MINE_FIRST_DRAIN to
-// _THIRD_DRAIN), and the village shows three stages: the water dropped once, twice, or drained (the
-// second and third drains both). scInit turns the drains into three scene temp flags, and
-// scAltinApplyWaterLevel copies that stage's picture of the village, with its metatiles, over the
-// map and leaves out whoever would be standing in the water.
+// The water goes down as the party beats the beasts in the mine below, which
+// the area names call Altin Peak (altin_peak.c). Each beaten beast opens a
+// drain (FLAG_ALTIN_MINE_FIRST_DRAIN to _THIRD_DRAIN), and the village shows
+// three stages: the water dropped once, twice, or drained (the second and third
+// drains both). scInit turns the drains into three scene temp flags, and
+// scAltinApplyWaterLevel copies that stage's picture of the village, with its
+// metatiles, over the map and leaves out whoever would be standing in the
+// water.
 //
-// As the water drops, three villagers come home one by one, the two families sheltering in the
-// inn's Room One and Room Two go home, and the shops open again: the item shop after the first
-// drop, the armor shop after the second, and the weapon shop, whose owner waits in the inn, once
-// the village is drained. Until then the armor and item merchants wait outside above the flood.
+// As the water drops, three villagers come home one by one, the two families
+// sheltering in the inn's Room One and Room Two go home, and the shops open
+// again: the item shop after the first drop, the armor shop after the second,
+// and the weapon shop, whose owner waits in the inn, once the village is
+// drained. Until then the armor and item merchants wait outside above the
+// flood.
 //
-// Every villager has two sets of lines and thoughts, before and after FLAG_HYDROS_STATUES_DEFEATED,
-// when the party has beaten the hydros statues at the bottom of the mine. The row that needs the
-// flag clear comes first in each table, so the first row that matches picks the time.
+// Every villager has two sets of lines and thoughts, before and after
+// FLAG_HYDROS_STATUES_DEFEATED, when the party has beaten the hydros statues at
+// the bottom of the mine. The row that needs the flag clear comes first in each
+// table, so the first row that matches picks the time.
 //
-// Walking into a door (scAltinEnterDoor) leads into the inn, under its sign on the north-west
-// ledge; the Sanctum, by the wide double door in the cliff below the stone statue; the item shop,
-// by its small door in the east cliff; the armor shop, the house with a round red sign; the weapon
-// shop, by the door with a sword sign at the south; or one of three family houses. Three doorways
-// lead down into the mine (scAltinWalkIntoMine): the rail tunnel in the north cliff, the doorway in
-// the middle of the village where the rails run south, and one in the west cliff by the water
-// beast. The stone statue on the top ledge stands in front of a fourth way in, until Move shifts it
-// aside (scAltinCheckStatueMoved). Coming back out of the Sanctum, the area name is not shown
-// again.
+// Walking into a door (scAltinEnterDoor) leads into the inn, under its sign on
+// the north-west ledge; the Sanctum, by the wide double door in the cliff below
+// the stone statue; the item shop, by its small door in the east cliff; the
+// armor shop, the house with a round red sign; the weapon shop, by the door
+// with a sword sign at the south; or one of three family houses. Three doorways
+// lead down into the mine (scAltinWalkIntoMine): the rail tunnel in the north
+// cliff, the doorway in the middle of the village where the rails run south,
+// and one in the west cliff by the water beast. The stone statue on the top
+// ledge stands in front of a fourth way in, until Move shifts it aside
+// (scAltinCheckStatueMoved). Coming back out of the Sanctum, the area name is
+// not shown again.
 //
 // In the inn a cook from Xian paces between his pots (CottageRoomsDCookScript).
 
@@ -60,8 +69,8 @@ extern CUE            AltinCues[];
 extern CUE            CottageRoomsDCues[];
 extern MAP_EDIT       AltinDoors[];
 
-// The x of the easternmost pot the cook from Xian walks to and nods over, 4 pixels further west in
-// the French, Spanish and Italian editions.
+// The x of the easternmost pot the cook from Xian walks to and nods over, 4
+// pixels further west in the French, Spanish and Italian editions.
 #define ALTIN_COOK_LAST_POT_X WHEN(ALTIN_COOK_LAST_POT_FURTHER_WEST, 380, 384)
 
 // The overlay's two scenes: the village, and its inn, shops and houses.
@@ -70,89 +79,104 @@ extern MAP_EDIT       AltinDoors[];
 
 // The village's actors, numbering the rows of AltinActorPlacements.
 //
-// The people without a script of their own are named by their sprite and by what they say before
-// the hydros statues are beaten.
+// The people without a script of their own are named by their sprite and by
+// what they say before the hydros statues are beaten.
 typedef enum ALTIN_VILLAGE_ACTOR_ID
 {
-    // A bald, bare-chested strong man (SPRITE_BALD_MUSCULAR_MAN). His script is
-    // scAltinAskAboutFirstVisit.
-    ACTOR_GREETING_STRONGMAN = ACTOR_FIRST_PLACED,
-    // A stocky strong man flexing his arms (SPRITE_STRONGMAN). His script is scAltinAskAboutHydros.
-    ACTOR_CURIOUS_STRONGMAN,
-    // A woman with fair hair in a white apron (SPRITE_WOMAN_WITH_FAIR_HAIR).
-    ACTOR_WOMAN_COATED_HOUSE,
-    // A burly grey-haired man (SPRITE_BURLY_MAN_WITH_GREY_HAIR), who wanders.
-    ACTOR_MAN_SUBMERGED_MINE,
-    // A bent old man with a cane (SPRITE_OLD_MAN_WITH_CANE).
-    ACTOR_OLD_MAN_DESTROY_MONSTERS,
-    // A woman in a green dress (SPRITE_WOMAN_IN_GREEN_DRESS).
-    ACTOR_WOMAN_WATER_LUCK,
-    // An old woman with white hair (SPRITE_OLD_WOMAN). Her script is scAltinTalkToThirstyOldWoman.
-    ACTOR_THIRSTY_OLD_WOMAN,
-    // Three villagers come back as the water recedes, one with each drop (scAltinApplyWaterLevel).
-    // They are this man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), then a strong man and
-    // an old man.
-    ACTOR_MAN_WATERS_SUBSIDED,
-    // A bald, bare-chested strong man (SPRITE_BALD_MUSCULAR_MAN).
-    ACTOR_STRONGMAN_GUARDIAN_STATUES,
-    // A bent old man with a cane (SPRITE_OLD_MAN_WITH_CANE), who wanders.
-    ACTOR_OLD_MAN_ROCK_FLUSHED_OUT,
-    // The beast spewing water at the houses until FLAG_ALTIN_WATER_BEAST_LEFT.
-    ACTOR_WATER_BEAST,
-    // The stone statue on the top ledge, in front of the passage into the mine that Move uncovers
-    // (scAltinCheckStatueMoved).
-    ACTOR_STONE_STATUE,
-    // The armor merchant on the west ledge and the item merchant on the ledge east of the Sanctum,
-    // waiting while their shops are under water.
-    ACTOR_FLOODED_ARMOR_MERCHANT,
+    ACTOR_GREETING_STRONGMAN =
+        ACTOR_FIRST_PLACED,           // A bald, bare-chested strong man
+                                      // (SPRITE_BALD_MUSCULAR_MAN). His script
+                                      // is scAltinAskAboutFirstVisit.
+    ACTOR_CURIOUS_STRONGMAN,          // A stocky strong man flexing his arms
+                                      // (SPRITE_STRONGMAN). His script is
+                                      // scAltinAskAboutHydros.
+    ACTOR_WOMAN_COATED_HOUSE,         // A woman with fair hair in a white apron
+                                      // (SPRITE_WOMAN_WITH_FAIR_HAIR).
+    ACTOR_MAN_SUBMERGED_MINE,         // A burly grey-haired man
+                                      // (SPRITE_BURLY_MAN_WITH_GREY_HAIR), who
+                                      // wanders.
+    ACTOR_OLD_MAN_DESTROY_MONSTERS,   // A bent old man with a cane
+                                      // (SPRITE_OLD_MAN_WITH_CANE).
+    ACTOR_WOMAN_WATER_LUCK,           // A woman in a green dress
+                                      // (SPRITE_WOMAN_IN_GREEN_DRESS).
+    ACTOR_THIRSTY_OLD_WOMAN,          // An old woman with white hair
+                                      // (SPRITE_OLD_WOMAN). Her script is
+                                      // scAltinTalkToThirstyOldWoman.
+    ACTOR_MAN_WATERS_SUBSIDED,        // Three villagers come back as the water
+                                      // recedes, one with each drop
+                                      // (scAltinApplyWaterLevel). They are this
+                                      // man with brown hair
+                                      // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR),
+                                      // then a strong man and an old man.
+    ACTOR_STRONGMAN_GUARDIAN_STATUES, // A bald, bare-chested strong man
+                                      // (SPRITE_BALD_MUSCULAR_MAN).
+    ACTOR_OLD_MAN_ROCK_FLUSHED_OUT,   // A bent old man with a cane
+                                      // (SPRITE_OLD_MAN_WITH_CANE), who
+                                      // wanders.
+    ACTOR_WATER_BEAST,                // The beast spewing water at the houses
+                                      // until FLAG_ALTIN_WATER_BEAST_LEFT.
+    ACTOR_STONE_STATUE,               // The stone statue on the top ledge, in
+                                      // front of the passage into the mine that
+                                      // Move uncovers
+                                      // (scAltinCheckStatueMoved).
+    ACTOR_FLOODED_ARMOR_MERCHANT,     // The armor merchant on the west ledge
+                                      // and the item merchant on the ledge east
+                                      // of the Sanctum, waiting while their
+                                      // shops are under water.
     ACTOR_FLOODED_ITEM_MERCHANT,
     // Three crates placed with SPRITE_CRATE. scAltinApplyWaterLevel hides them
     // (SPRITE_COLOR_HIDDEN) but leaves them solid, as placed actors are.
     //
-    // They are invisible blocks. One is at the top of the ladder on the east cliff, and two are on
-    // the rails below the doorway into the mine.
+    // They are invisible blocks. One is at the top of the ladder on the east
+    // cliff, and two are on the rails below the doorway into the mine.
     ACTOR_FIRST_CRATE,
     ACTOR_SECOND_CRATE,
     ACTOR_THIRD_CRATE
 } ALTIN_VILLAGE_ACTOR_ID;
 
-// The houses' actors, numbering the rows of CottageRoomsDActorPlacements, named as the village's
-// are.
+// The houses' actors, numbering the rows of CottageRoomsDActorPlacements, named
+// as the village's are.
 typedef enum ALTIN_HOUSE_ACTOR_ID
 {
-    // The family sheltering in the inn's Room One until the first drop. They are this man with
-    // brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR) and a woman with fair hair.
-    ACTOR_ROOM_ONE_GUEST = ACTOR_FIRST_PLACED,
-    // A woman with fair hair in a white apron (SPRITE_WOMAN_WITH_FAIR_HAIR).
-    ACTOR_ROOM_ONE_SECOND_GUEST,
-    // The family in Room Two, until the second drop. They are this bent old man with a cane
-    // (SPRITE_OLD_MAN_WITH_CANE) and an old woman.
-    ACTOR_ROOM_TWO_GUEST,
-    // An old woman with white hair (SPRITE_OLD_WOMAN).
-    ACTOR_ROOM_TWO_SECOND_GUEST,
+    ACTOR_ROOM_ONE_GUEST =
+        ACTOR_FIRST_PLACED,      // The family sheltering in the inn's Room One
+                                 // until the first drop. They are this man with
+                                 // brown hair
+                                 // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR) and a
+                                 // woman with fair hair.
+    ACTOR_ROOM_ONE_SECOND_GUEST, // A woman with fair hair in a white apron
+                                 // (SPRITE_WOMAN_WITH_FAIR_HAIR).
+    ACTOR_ROOM_TWO_GUEST,        // The family in Room Two, until the second
+                                 // drop. They are this bent old man with a cane
+                                 // (SPRITE_OLD_MAN_WITH_CANE) and an old woman.
+    ACTOR_ROOM_TWO_SECOND_GUEST, // An old woman with white hair
+                                 // (SPRITE_OLD_WOMAN).
     // A man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR).
     //
-    // He and ACTOR_WOMAN_NO_PLACE_LIKE_HOME are the kissing girl's "Mom and Pop", who have been
-    // acting weird since the ruins were found. His thoughts won't give up a spot at the end of the
-    // mine's easternmost passage, and hers say "My husband's sense for finding treasure has never
-    // failed."
-    ACTOR_MAN_BACK_IN_HIS_HOMETOWN,
-    // A woman with fair hair in a white apron (SPRITE_WOMAN_WITH_FAIR_HAIR).
-    ACTOR_WOMAN_NO_PLACE_LIKE_HOME,
-    // A little girl with orange pigtails (SPRITE_GIRL_WITH_PIGTAILS). Her script is
-    // scCottageRoomsDAskAboutMonsters.
+    ACTOR_MAN_BACK_IN_HIS_HOMETOWN, // He and ACTOR_WOMAN_NO_PLACE_LIKE_HOME are
+                                    // the kissing girl's "Mom and Pop", who
+                                    // have been acting weird since the ruins
+                                    // were found. His thoughts won't give up a
+                                    // spot at the end of the mine's easternmost
+                                    // passage, and hers say "My husband's sense
+                                    // for finding treasure has never failed."
+    ACTOR_WOMAN_NO_PLACE_LIKE_HOME, // A woman with fair hair in a white apron
+                                    // (SPRITE_WOMAN_WITH_FAIR_HAIR).
+    // A little girl with orange pigtails (SPRITE_GIRL_WITH_PIGTAILS). Her
+    // script is scCottageRoomsDAskAboutMonsters.
     ACTOR_KISSING_GIRL,
     ACTOR_WEAPON_MERCHANT,
     ACTOR_ITEM_MERCHANT,
     ACTOR_ARMOR_MERCHANT,
-    // Opens the inn (scCottageRoomsDTalkToInnkeeper).
-    ACTOR_INNKEEPER,
-    // A woman with red-brown hair in a white apron (SPRITE_WOMAN_IN_PINK_APRON).
-    ACTOR_WOMAN_FORMER_GLORY,
+    ACTOR_INNKEEPER,             // Opens the inn
+                                 // (scCottageRoomsDTalkToInnkeeper).
+    ACTOR_WOMAN_FORMER_GLORY,    // A woman with red-brown hair in a white apron
+                                 // (SPRITE_WOMAN_IN_PINK_APRON).
     ACTOR_COOK,
-    // A man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR) in the inn, telling of its guests
-    // going home as the water drops.
-    ACTOR_MAN_WAITING_TO_GO_HOME
+    ACTOR_MAN_WAITING_TO_GO_HOME // A man with brown hair
+                                 // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR) in the
+                                 // inn, telling of its guests going home as the
+                                 // water drops.
 } ALTIN_HOUSE_ACTOR_ID;
 
 // The village's water level, set on entry from the mine's drain flags.
@@ -177,68 +201,123 @@ enum
     ALTIN_INN = 6
 };
 
-// The metatile behaviors Altin's cues answer. A door's or doorway's is the exit it leaves by.
+// The metatile behaviors Altin's cues answer. A door's or doorway's is the exit
+// it leaves by.
 typedef enum ALTIN_METATILE_BEHAVIOR
 {
-    // The road out to the World Map at the east edge.
-    METATILE_BEHAVIOR_ALTIN_EAST_ROAD             = ALTIN_TO_WORLD_MAP,
-    // The inn's door, under its sign on the north-west ledge.
-    METATILE_BEHAVIOR_ALTIN_INN_DOOR              = ALTIN_TO_COTTAGE_ROOMS_D_INN,
-    // The Sanctum's wide double door, in the cliff below the stone statue.
-    METATILE_BEHAVIOR_ALTIN_SANCTUM_DOOR          = ALTIN_TO_SANCTUM,
-    // The door of the house on the east side, the Room One family's home.
-    METATILE_BEHAVIOR_ALTIN_EAST_HOUSE_DOOR       = ALTIN_TO_COTTAGE_ROOMS_D_EAST_HOUSE,
-    // The door in the cliff north-west of the armor shop, the Room Two family's home.
-    METATILE_BEHAVIOR_ALTIN_CLIFF_HOUSE_DOOR      = ALTIN_TO_COTTAGE_ROOMS_D_CLIFF_HOUSE,
-    // The door of the house by the rails at the south, the kissing girl's home.
-    METATILE_BEHAVIOR_ALTIN_SOUTH_HOUSE_DOOR      = ALTIN_TO_COTTAGE_ROOMS_D_SOUTH_HOUSE,
-    // The item shop's small door in the east cliff.
-    METATILE_BEHAVIOR_ALTIN_ITEM_SHOP_DOOR        = ALTIN_TO_COTTAGE_ROOMS_D_ITEM_SHOP,
-    // The door of the armor shop, the house with a round red sign.
-    METATILE_BEHAVIOR_ALTIN_ARMOR_SHOP_DOOR       = ALTIN_TO_COTTAGE_ROOMS_D_ARMOR_SHOP,
-    // The weapon shop's door with a sword sign, at the south.
-    METATILE_BEHAVIOR_ALTIN_WEAPON_SHOP_DOOR      = ALTIN_TO_COTTAGE_ROOMS_D_WEAPON_SHOP,
-    // The doorway into the mine in the west cliff, by the water beast.
-    METATILE_BEHAVIOR_ALTIN_WEST_MINE_DOORWAY     = ALTIN_TO_ALTIN_PEAK_FIRST_WATER_BEAST,
-    // The rail tunnel into the mine in the north cliff.
-    METATILE_BEHAVIOR_ALTIN_RAIL_TUNNEL           = ALTIN_TO_ALTIN_PEAK_SOUTH_ENTRANCE,
-    // The doorway into the mine in the middle of the village, where the rails run south.
-    METATILE_BEHAVIOR_ALTIN_MIDDLE_MINE_DOORWAY   = ALTIN_TO_ALTIN_PEAK_JUNCTION,
-    // The passage behind the stone statue.
-    METATILE_BEHAVIOR_ALTIN_PASSAGE_BEHIND_STATUE = ALTIN_TO_ALTIN_PEAK_SPRITZ,
-    // The ground beside the water beast, on the west edge.
-    METATILE_BEHAVIOR_ALTIN_NEAR_BEAST            = 20,
+    METATILE_BEHAVIOR_ALTIN_EAST_ROAD = ALTIN_TO_WORLD_MAP, // The road out to
+                                                            // the World Map at
+                                                            // the east edge.
+    METATILE_BEHAVIOR_ALTIN_INN_DOOR =
+        ALTIN_TO_COTTAGE_ROOMS_D_INN,                       // The inn's door,
+                                                            // under its sign on
+                                                            // the north-west
+                                                            // ledge.
+    METATILE_BEHAVIOR_ALTIN_SANCTUM_DOOR = ALTIN_TO_SANCTUM, // The Sanctum's
+                                                             // wide double
+                                                             // door, in the
+                                                             // cliff below the
+                                                             // stone statue.
+    METATILE_BEHAVIOR_ALTIN_EAST_HOUSE_DOOR =
+        ALTIN_TO_COTTAGE_ROOMS_D_EAST_HOUSE,  // The door of the house on the
+                                              // east side, the Room One
+                                              // family's home.
+    METATILE_BEHAVIOR_ALTIN_CLIFF_HOUSE_DOOR =
+        ALTIN_TO_COTTAGE_ROOMS_D_CLIFF_HOUSE, // The door in the cliff
+                                              // north-west of the armor shop,
+                                              // the Room Two family's home.
+    METATILE_BEHAVIOR_ALTIN_SOUTH_HOUSE_DOOR =
+        ALTIN_TO_COTTAGE_ROOMS_D_SOUTH_HOUSE, // The door of the house by the
+                                              // rails at the south, the kissing
+                                              // girl's home.
+    METATILE_BEHAVIOR_ALTIN_ITEM_SHOP_DOOR =
+        ALTIN_TO_COTTAGE_ROOMS_D_ITEM_SHOP,   // The
+                                              // item
+                                              // shop's
+                                              // small
+                                              // door
+                                              // in
+                                              // the
+                                              // east
+                                              // cliff.
+    METATILE_BEHAVIOR_ALTIN_ARMOR_SHOP_DOOR =
+        ALTIN_TO_COTTAGE_ROOMS_D_ARMOR_SHOP,  // The door of the armor shop,
+                                              // the house with a round red
+                                              // sign.
+    METATILE_BEHAVIOR_ALTIN_WEAPON_SHOP_DOOR =
+        ALTIN_TO_COTTAGE_ROOMS_D_WEAPON_SHOP, // The weapon shop's door with a
+                                              // sword sign, at the south.
+    METATILE_BEHAVIOR_ALTIN_WEST_MINE_DOORWAY =
+        ALTIN_TO_ALTIN_PEAK_FIRST_WATER_BEAST, // The doorway into the mine in
+                                               // the west cliff, by the water
+                                               // beast.
+    METATILE_BEHAVIOR_ALTIN_RAIL_TUNNEL =
+        ALTIN_TO_ALTIN_PEAK_SOUTH_ENTRANCE,    // The
+                                               // rail
+                                               // tunnel
+                                               // into
+                                               // the
+                                               // mine
+                                               // in
+                                               // the
+                                               // north
+                                               // cliff.
+    METATILE_BEHAVIOR_ALTIN_MIDDLE_MINE_DOORWAY =
+        ALTIN_TO_ALTIN_PEAK_JUNCTION,          // The
+                                               // doorway
+                                               // into
+                                               // the
+                                               // mine
+                                               // in
+                                               // the
+                                               // middle
+                                               // of
+                                               // the
+                                               // village,
+                                               // where
+                                               // the
+                                               // rails
+                                               // run
+                                               // south.
+    METATILE_BEHAVIOR_ALTIN_PASSAGE_BEHIND_STATUE =
+        ALTIN_TO_ALTIN_PEAK_SPRITZ,            // The passage behind the stone
+                                               // statue.
+    METATILE_BEHAVIOR_ALTIN_NEAR_BEAST = 20,   // The ground beside the water
+                                               // beast, on the west edge.
     // The doors are numbered in a row from the inn's.
-    METATILE_BEHAVIOR_ALTIN_FIRST_DOOR            = METATILE_BEHAVIOR_ALTIN_INN_DOOR
+    METATILE_BEHAVIOR_ALTIN_FIRST_DOOR = METATILE_BEHAVIOR_ALTIN_INN_DOOR
 } ALTIN_METATILE_BEHAVIOR;
 
 // The metatile behaviors of the rooms' barrels, bed, pots and bookcase.
 typedef enum COTTAGE_ROOMS_D_METATILE_BEHAVIOR
 {
-    // A barrel in the Room One family's house.
-    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_NUT_BARREL     = 100,
-    // A barrel in the weapon shop.
-    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_COINS_BARREL   = 101,
-    // A bed upstairs in the inn.
-    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_SLEEP_BOMB_BED = 102,
-    // The rusted pots in the Room Two family's house.
-    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_RUSTED_POTS    = 200,
-    // The cook's roast beef in the inn.
-    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_ROAST_BEEF     = 201,
-    // The cook's shrimp in the inn.
-    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_SHRIMP         = 202,
+    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_NUT_BARREL = 100, // A barrel in the Room
+                                                        // One family's house.
+    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_COINS_BARREL   = 101, // A barrel in the
+                                                            // weapon shop.
+    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_SLEEP_BOMB_BED = 102, // A bed upstairs in
+                                                            // the inn.
+    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_RUSTED_POTS = 200, // The rusted pots in
+                                                         // the Room Two
+                                                         // family's house.
+    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_ROAST_BEEF  = 201, // The cook's roast
+                                                         // beef in the inn.
+    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_SHRIMP      = 202, // The cook's shrimp in
+                                                         // the inn.
     // The bookcase in the inn.
-    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_BOOKCASE       = 203
+    METATILE_BEHAVIOR_COTTAGE_ROOMS_D_BOOKCASE    = 203
 } COTTAGE_ROOMS_D_METATILE_BEHAVIOR;
 
 // The doors of the village, by their index in AltinDoors.
 enum
 {
-    // The Sanctum's door, which leads to SANCTUM_FROM_ALTIN.
-    DOOR_SANCTUM    = METATILE_BEHAVIOR_ALTIN_SANCTUM_DOOR - METATILE_BEHAVIOR_ALTIN_FIRST_DOOR,
-    // The armor shop's door, where Isaac is only lined up with the doorway before the screen fades,
-    // not walked into it.
-    DOOR_ARMOR_SHOP = METATILE_BEHAVIOR_ALTIN_ARMOR_SHOP_DOOR - METATILE_BEHAVIOR_ALTIN_FIRST_DOOR
+    DOOR_SANCTUM = METATILE_BEHAVIOR_ALTIN_SANCTUM_DOOR
+        - METATILE_BEHAVIOR_ALTIN_FIRST_DOOR, // The Sanctum's door, which leads
+                                              // to SANCTUM_FROM_ALTIN.
+    // The armor shop's door, where Isaac is only lined up with the doorway
+    // before the screen fades, not walked into it.
+    DOOR_ARMOR_SHOP = METATILE_BEHAVIOR_ALTIN_ARMOR_SHOP_DOOR
+        - METATILE_BEHAVIOR_ALTIN_FIRST_DOOR
 };
 
 // The ticks from one of the water beast's hops to the next.
@@ -250,23 +329,25 @@ enum
 // A drop of spray starts at three tenths of its sprite's size.
 #define SPEW_START_SCALE          (toFIXED(3) / 10)
 
-// Whether a heading faces north, across a counter. UB: the facing test overflows a signed left
-// shift for many headings.
+// Whether a heading faces north, across a counter. UB: the facing test
+// overflows a signed left shift for many headings.
 #if FIX_UNDEFINED_SHIFT
 #    define ALTIN_FACES_COUNTER(facing) FACING_IS_NORTH(facing)
 #else
-#    define ALTIN_FACES_COUNTER(facing)                                                            \
-        ((Uint32)(((facing) + TRIG_TURN - (FACING_NORTHWEST + 1)) << 16)                           \
+#    define ALTIN_FACES_COUNTER(facing)                                        \
+        ((Uint32)(((facing) + TRIG_TURN - (FACING_NORTHWEST + 1)) << 16)       \
          <= (Uint32)(FACING_NORTHEAST - FACING_NORTHWEST - 2) << 16)
 #endif
 
-// How far a drop of spray drifts east this tick, in 16.16 pixels: a sixteenth of a pixel for each
-// tick it has left, and half a pixel of random wobble either way. UB: the wobble can be negative,
-// and a negative number is shifted left.
+// How far a drop of spray drifts east this tick, in 16.16 pixels: a sixteenth
+// of a pixel for each tick it has left, and half a pixel of random wobble
+// either way. UB: the wobble can be negative, and a negative number is shifted
+// left.
 #if FIX_UNDEFINED_SHIFT
 #    define SPEW_LATERAL_STEP(timer, wobble) ((timer) * 4096 + (wobble) * 32768)
 #else
-#    define SPEW_LATERAL_STEP(timer, wobble) (((timer) << 12) + ((wobble) << 15))
+#    define SPEW_LATERAL_STEP(timer, wobble)                                   \
+        (((timer) << 12) + ((wobble) << 15))
 #endif
 
 static void           scAltinApplyWaterLevel(void);
@@ -299,7 +380,8 @@ const Uint32 *scGetExits(void)
     return AltinExits;
 }
 
-// Some villagers only turn back after talking once the flood is over or their family has gone home.
+// Some villagers only turn back after talking once the flood is over or their
+// family has gone home.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint32 sceneId = MainRoutineStateWork.next;
@@ -307,20 +389,23 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     {
         if (gmFlagGet(FLAG_HYDROS_STATUES_DEFEATED))
         {
-            AltinActorPlacements[ACTOR_WOMAN_WATER_LUCK - ACTOR_FIRST_PLACED].talkFacing =
-                TALK_FACING_PARTY;
-            AltinActorPlacements[ACTOR_THIRSTY_OLD_WOMAN - ACTOR_FIRST_PLACED].talkFacing =
-                TALK_FACING_PARTY;
+            AltinActorPlacements[ACTOR_WOMAN_WATER_LUCK - ACTOR_FIRST_PLACED]
+                .talkFacing = TALK_FACING_PARTY;
+            AltinActorPlacements[ACTOR_THIRSTY_OLD_WOMAN - ACTOR_FIRST_PLACED]
+                .talkFacing = TALK_FACING_PARTY;
         }
         return AltinActorPlacements;
     }
     if (sceneId == MAP_ALTIN_HOUSES)
     {
         if (gmFlagGet(FLAG_ALTIN_MINE_FIRST_DRAIN))
-            CottageRoomsDActorPlacements[ACTOR_ROOM_ONE_SECOND_GUEST - ACTOR_FIRST_PLACED]
+            CottageRoomsDActorPlacements[ACTOR_ROOM_ONE_SECOND_GUEST
+                                         - ACTOR_FIRST_PLACED]
                 .talkFacing = TALK_FACING_PARTY_AND_BACK;
-        if (gmFlagGet(FLAG_ALTIN_MINE_SECOND_DRAIN) || gmFlagGet(FLAG_ALTIN_MINE_THIRD_DRAIN))
-            CottageRoomsDActorPlacements[ACTOR_ROOM_TWO_SECOND_GUEST - ACTOR_FIRST_PLACED]
+        if (gmFlagGet(FLAG_ALTIN_MINE_SECOND_DRAIN)
+            || gmFlagGet(FLAG_ALTIN_MINE_THIRD_DRAIN))
+            CottageRoomsDActorPlacements[ACTOR_ROOM_TWO_SECOND_GUEST
+                                         - ACTOR_FIRST_PLACED]
                 .talkFacing = TALK_FACING_PARTY_AND_BACK;
         fdAssignViewFlags(CottageRoomsDActorPlacements);
         return CottageRoomsDActorPlacements;
@@ -343,8 +428,9 @@ const CUE *scGetCues(void)
     return AltinNoCues;
 }
 
-// The bald strong man by the east entrance asks whether this is the party's first visit to Altin,
-// and tells how the flood has changed it. Once the hydros statues are beaten he only thanks them.
+// The bald strong man by the east entrance asks whether this is the party's
+// first visit to Altin, and tells how the flood has changed it. Once the hydros
+// statues are beaten he only thanks them.
 static void scAltinAskAboutFirstVisit(void)
 {
     fdScriptStart();
@@ -361,32 +447,33 @@ static void scAltinAskAboutFirstVisit(void)
     else
     {
         fdScriptSkipMessages(1);
-        // "We must look a lot like a coastal town, huh?" Yes: "Nothing gets by you... Altin never
-        // even had a well in the..." No: "The day the gems fell from the sky, these
-        // water-spewing..."
+        // "We must look a lot like a coastal town, huh?" Yes: "Nothing gets by
+        // you... Altin never even had a well in the..." No: "The day the gems
+        // fell from the sky, these water-spewing..."
         fdScriptAskYesNo(ACTOR_GREETING_STRONGMAN, 0);
     }
 
     fdScriptEnd();
 }
 
-// Once the hydros statues are beaten, the strong man near the east entrance asks whether water
-// gushed out of them when the party slew them.
+// Once the hydros statues are beaten, the strong man near the east entrance
+// asks whether water gushed out of them when the party slew them.
 static void scAltinAskAboutHydros(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgAltinDidSeeWaterGushingOut);
-    // "Did you see water gushing out when you slew those hydros..." Yes: "I see... So the water
-    // monsters are like giant water tanks..." No: "Really... Then how could they have carried all
-    // that water?"
+    // "Did you see water gushing out when you slew those hydros..." Yes: "I
+    // see... So the water monsters are like giant water tanks..." No:
+    // "Really... Then how could they have carried all that water?"
     fdScriptAskYesNo(ACTOR_CURIOUS_STRONGMAN, 0);
     fdScriptEnd();
 }
 
-// The old woman on the west ledge complains that nobody can drink the water the monsters spew.
-// While the water beast is still there, the camera pans south to it spitting water and back before
-// she shakes her head. Once the hydros statues are beaten, she asks instead whether the party
-// defeated the water beasts.
+// The old woman on the west ledge complains that nobody can drink the water the
+// monsters spew. While the water beast is still there, the camera pans south to
+// it spitting water and back before she shakes her head. Once the hydros
+// statues are beaten, she asks instead whether the party defeated the water
+// beasts.
 static void scAltinTalkToThirstyOldWoman(void)
 {
     ACTOR *beast;
@@ -396,9 +483,9 @@ static void scAltinTalkToThirstyOldWoman(void)
     if (gmFlagGet(FLAG_HYDROS_STATUES_DEFEATED) != 0)
     {
         fdScriptSetMessageId(MsgAltinOnesWhoDefeatedWaterBeasts);
-        // "Are you the ones who defeated the water beasts?" Yes: "We'd be much obliged if you'd
-        // also help rebuild the village." No: "I heard our rescuers were young. I'd like to meet
-        // them."
+        // "Are you the ones who defeated the water beasts?" Yes: "We'd be much
+        // obliged if you'd also help rebuild the village." No: "I heard our
+        // rescuers were young. I'd like to meet them."
         fdScriptAskYesNo(ACTOR_THIRSTY_OLD_WOMAN, 0);
     }
     else
@@ -414,18 +501,20 @@ static void scAltinTalkToThirstyOldWoman(void)
             fdCameraGetActor()->motionFlags = 0;
             fdCameraSetSpeed(1);
             fdCameraMoveToFX(beast->x.fixed, beast->y.fixed, beast->z.fixed, 1);
-            // BUG: FACING_SOUTH's value is passed as an actor id. No actor has it, so the leader
-            // does not turn south toward the beast.
+            // BUG: FACING_SOUTH's value is passed as an actor id. No actor has
+            // it, so the leader does not turn south toward the beast.
 #if FIX_FACING_PASSED_AS_ACTOR_ID
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
 #else
             fdActorFaceActor(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
 #endif
-            fdActorFaceDirection(ACTOR_THIRSTY_OLD_WOMAN, FACING_SOUTH_SOUTHEAST, 0);
+            fdActorFaceDirection(
+                ACTOR_THIRSTY_OLD_WOMAN, FACING_SOUTH_SOUTHEAST, 0);
             fdCameraWaitForArrival();
             fdScriptWait(120);
             leader = fdActorGet(ACTOR_PARTY_LEADER);
-            fdCameraMoveToFX(leader->x.fixed, leader->y.fixed, leader->z.fixed, 1);
+            fdCameraMoveToFX(
+                leader->x.fixed, leader->y.fixed, leader->z.fixed, 1);
             fdCameraWaitForArrival();
         }
         fdActorSetAnimationAndWait(ACTOR_THIRSTY_OLD_WOMAN, ANIM_SHAKE_HEAD);
@@ -433,67 +522,72 @@ static void scAltinTalkToThirstyOldWoman(void)
     fdScriptEnd();
 }
 
-// Once the hydros statues are beaten, the old man who wanders the middle of the village, back home
-// since the water drained, asks whether the party really found ancient ruins at the bottom of the
-// mine.
+// Once the hydros statues are beaten, the old man who wanders the middle of the
+// village, back home since the water drained, asks whether the party really
+// found ancient ruins at the bottom of the mine.
 static void scAltinAskAboutRuins(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgAltinTrueFoundAncientRuinsIn);
-    // "Is it true you found ancient ruins in the deepest part of..." Yes: "Really? I always thought
-    // that mine held some kind of secret." No: "Hmmm, are you sure you even went down there?
-    // Someone ought..."
+    // "Is it true you found ancient ruins in the deepest part of..." Yes:
+    // "Really? I always thought that mine held some kind of secret." No: "Hmmm,
+    // are you sure you even went down there? Someone ought..."
     fdScriptAskYesNo(ACTOR_OLD_MAN_ROCK_FLUSHED_OUT, 0);
     fdScriptEnd();
 }
 
-// Once the hydros statues are beaten, the woman of the Room One family, back in their house on the
-// east side, asks whether the party are the young warriors a girl from Xian was asking about.
+// Once the hydros statues are beaten, the woman of the Room One family, back in
+// their house on the east side, asks whether the party are the young warriors a
+// girl from Xian was asking about.
 static void scCottageRoomsDAskAboutXianGirl(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgAltinGirlFromXianWasAsking);
-    // "A girl from Xian was asking questions about young warriors...." Yes: "She was searching very
-    // hard." No: "Well, if not, I hope she finds whoever she was looking for."
+    // "A girl from Xian was asking questions about young warriors...." Yes:
+    // "She was searching very hard." No: "Well, if not, I hope she finds
+    // whoever she was looking for."
     fdScriptAskYesNo(ACTOR_ROOM_ONE_SECOND_GUEST, 0);
     fdScriptEnd();
 }
 
-// After the second drop, until the hydros statues are beaten, the old man of the Room Two family,
-// back in their house in the cliff, asks whether the party is finding a way west through the
-// mountains, and says a passage should lead west at the bottom of the mine.
+// After the second drop, until the hydros statues are beaten, the old man of
+// the Room Two family, back in their house in the cliff, asks whether the party
+// is finding a way west through the mountains, and says a passage should lead
+// west at the bottom of the mine.
 static void scCottageRoomsDAskAboutWayWest(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgAltinTryingFindYourWayWest);
-    // "Are you trying to find your way west through the mountains?" Yes: "There should be a passage
-    // that leads west at the bottom of..." No: "I don't know what you did, but we are grateful you
-    // defeated..."
+    // "Are you trying to find your way west through the mountains?" Yes: "There
+    // should be a passage that leads west at the bottom of..." No: "I don't
+    // know what you did, but we are grateful you defeated..."
     fdScriptAskYesNo(ACTOR_ROOM_TWO_GUEST, 0);
     fdScriptEnd();
 }
 
-// Once the hydros statues are beaten, the little girl in the house by the rails asks whether the
-// party defeated the monsters, and thanks Isaac with a kiss either way.
+// Once the hydros statues are beaten, the little girl in the house by the rails
+// asks whether the party defeated the monsters, and thanks Isaac with a kiss
+// either way.
 static void scCottageRoomsDAskAboutMonsters(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgAltinDefeatedThoseMonstersDidnt);
-    // "You defeated those monsters, didn't you?" Yes: "Here, let me thank you with...a kiss! Hey,
-    // you're turning..." No: "Oh, you didn't? Still, I'm happy to be back home, so here's..."
+    // "You defeated those monsters, didn't you?" Yes: "Here, let me thank you
+    // with...a kiss! Hey, you're turning..." No: "Oh, you didn't? Still, I'm
+    // happy to be back home, so here's..."
     fdScriptAskYesNo(ACTOR_KISSING_GIRL, 0);
     fdScriptEnd();
 }
 
-// Once the hydros statues are beaten, the man still staying upstairs in the inn asks whether the
-// few beasts left in the mine are deep down.
+// Once the hydros statues are beaten, the man still staying upstairs in the inn
+// asks whether the few beasts left in the mine are deep down.
 static void scCottageRoomsDAskAboutMineBeasts(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgAltinThereFewBeastsInMine);
-    // "There are a few beasts in the mine still, but they're down..." Yes: "Good. Then we can just
-    // mine the upper passages." No: "If they're in the upper passages, then we can't mine like
-    // we..."
+    // "There are a few beasts in the mine still, but they're down..." Yes:
+    // "Good. Then we can just mine the upper passages." No: "If they're in the
+    // upper passages, then we can't mine like we..."
     fdScriptAskYesNo(ACTOR_MAN_WAITING_TO_GO_HOME, 0);
     fdScriptEnd();
 }
@@ -510,10 +604,11 @@ static Bool scAltinLeaderFacesCounter(void)
     return FALSE;
 }
 
-// Until the village is drained, the weapon merchant waits in the inn and only asks whether the
-// party wants weapons. Then he is back in the weapon shop by the sword sign and sells when spoken
-// to across his counter; from the side he is glad to open up shop again, or, once the hydros
-// statues are beaten, tells the party to find the passage west in the mine.
+// Until the village is drained, the weapon merchant waits in the inn and only
+// asks whether the party wants weapons. Then he is back in the weapon shop by
+// the sword sign and sells when spoken to across his counter; from the side he
+// is glad to open up shop again, or, once the hydros statues are beaten, tells
+// the party to find the passage west in the mine.
 static void scCottageRoomsDTalkToWeaponMerchant(void)
 {
     if (gmFlagGet(FLAG_ALTIN_WATER_DRAINED) == 0)
@@ -521,8 +616,9 @@ static void scCottageRoomsDTalkToWeaponMerchant(void)
         fdScriptStart();
         fdScriptSetMessageId(MsgAltinDoWantWeapons);
 
-        // "Do you want weapons?" Yes: "I'll sell you anything you want once the waters have..." No:
-        // "You wouldn't say that if you saw my weapons. I wish I could..."
+        // "Do you want weapons?" Yes: "I'll sell you anything you want once the
+        // waters have..." No: "You wouldn't say that if you saw my weapons. I
+        // wish I could..."
         fdScriptAskYesNo(ACTOR_WEAPON_MERCHANT, 0);
         fdScriptEnd();
         return;
@@ -544,10 +640,11 @@ static void scCottageRoomsDTalkToWeaponMerchant(void)
     fdScriptEnd();
 }
 
-// Until the second drop, the armor merchant waits on the west ledge beside his flooded shop, saying
-// his store is submerged. After it he sells from the counter in the armor shop, the house with the
-// round red sign, when spoken to across it; from the side he is glad to sell armor again, or, once
-// the hydros statues are beaten, asks if the party isn't impressed by his selection.
+// Until the second drop, the armor merchant waits on the west ledge beside his
+// flooded shop, saying his store is submerged. After it he sells from the
+// counter in the armor shop, the house with the round red sign, when spoken to
+// across it; from the side he is glad to sell armor again, or, once the hydros
+// statues are beaten, asks if the party isn't impressed by his selection.
 static void scAltinTalkToArmorMerchant(void)
 {
     if (gmFlagGet(FLAG_ALTIN_WATER_DROPPED_TWICE) == 0)
@@ -576,10 +673,11 @@ static void scAltinTalkToArmorMerchant(void)
     fdScriptEnd();
 }
 
-// Until the first drop, the item merchant waits on the ledge east of the Sanctum, afraid her goods
-// are soaked. After it she sells from the counter in the item shop, behind the small door in the
-// east cliff, when spoken to across it; from the side she says none of her goods were damaged, or,
-// once the hydros statues are beaten, that the girl from Xian bought a lot.
+// Until the first drop, the item merchant waits on the ledge east of the
+// Sanctum, afraid her goods are soaked. After it she sells from the counter in
+// the item shop, behind the small door in the east cliff, when spoken to across
+// it; from the side she says none of her goods were damaged, or, once the
+// hydros statues are beaten, that the girl from Xian bought a lot.
 static void scAltinTalkToItemMerchant(void)
 {
     if (gmFlagGet(FLAG_ALTIN_WATER_DROPPED_ONCE) == 0)
@@ -608,9 +706,9 @@ static void scAltinTalkToItemMerchant(void)
     fdScriptEnd();
 }
 
-// The innkeeper lets the party stay when spoken to across his counter. From the side he says they
-// got a little damp but are doing okay, or, once the hydros statues are beaten, points them to a
-// small temple west of the mine.
+// The innkeeper lets the party stay when spoken to across his counter. From the
+// side he says they got a little damp but are doing okay, or, once the hydros
+// statues are beaten, points them to a small temple west of the mine.
 static void scCottageRoomsDTalkToInnkeeper(void)
 {
     if (ALTIN_FACES_COUNTER(fdActorGet(ACTOR_PARTY_LEADER)->facing))
@@ -630,21 +728,22 @@ static void scCottageRoomsDTalkToInnkeeper(void)
     else
     {
         fdScriptSetMessageId(MsgAltinWeGotLittleDampBut);
-        // "We got a little damp, but we're doing okay. We must count..." Yes: "After all, a lot of
-        // good people have been hurt in this flooding." No: "You have to remember, lots of people
-        // lost everything they..."
+        // "We got a little damp, but we're doing okay. We must count..." Yes:
+        // "After all, a lot of good people have been hurt in this flooding."
+        // No: "You have to remember, lots of people lost everything they..."
         fdScriptAskYesNo(ACTOR_INNKEEPER, 0);
     }
 
     fdScriptEnd();
 }
 
-// Walking north into one of the village's doors opens it, and Isaac walks in as the screen fades:
-// the inn's under its sign (metatile (10, 13)), the Sanctum's wide double door, which slides open
-// (metatiles (20, 12) and (21, 12)), the item shop's in the east cliff (metatile (28, 13)), the
-// armor shop's (metatile (11, 25)), the weapon shop's (metatile (10, 27)), and the three houses':
-// on the east side (metatile (26, 21)), in the cliff north-west of the armor shop (metatile (8,
-// 19)), and by the rails at the south (metatile (17, 25)).
+// Walking north into one of the village's doors opens it, and Isaac walks in as
+// the screen fades: the inn's under its sign (metatile (10, 13)), the Sanctum's
+// wide double door, which slides open (metatiles (20, 12) and (21, 12)), the
+// item shop's in the east cliff (metatile (28, 13)), the armor shop's (metatile
+// (11, 25)), the weapon shop's (metatile (10, 27)), and the three houses': on
+// the east side (metatile (26, 21)), in the cliff north-west of the armor shop
+// (metatile (8, 19)), and by the rails at the south (metatile (17, 25)).
 static void scAltinEnterDoor(void)
 {
     Uint32       actorId;
@@ -684,11 +783,14 @@ static void scAltinEnterDoor(void)
     else
     {
         sySoundPlay(SE_DOOR_OPEN);
-        // The cliff house door's row in AltinDoors plays its opening at (39, 17), outside the
-        // village's camera box; its house stands at (8, 17), above where the party comes back out
-        // (ALTIN_FROM_COTTAGE_ROOMS_D_CLIFF_HOUSE), so that doorway is drawn open here.
+        // The cliff house door's row in AltinDoors plays its opening at (39,
+        // 17), outside the village's camera box; its house stands at (8, 17),
+        // above where the party comes back out
+        // (ALTIN_FROM_COTTAGE_ROOMS_D_CLIFF_HOUSE), so that doorway is drawn
+        // open here.
         if (doorIndex
-            == METATILE_BEHAVIOR_ALTIN_CLIFF_HOUSE_DOOR - METATILE_BEHAVIOR_ALTIN_FIRST_DOOR)
+            == METATILE_BEHAVIOR_ALTIN_CLIFF_HOUSE_DOOR
+                   - METATILE_BEHAVIOR_ALTIN_FIRST_DOOR)
         {
             fdMapGridCopyMetatilesTo(33, 42, 8, 17, 1, 2);
         }
@@ -696,7 +798,7 @@ static void scAltinEnterDoor(void)
     }
 
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
-    FieldStateWork->transition                  = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
+    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     if (doorIndex == DOOR_ARMOR_SHOP)
@@ -722,10 +824,11 @@ static void scAltinEnterDoor(void)
     fdScriptEnd();
 }
 
-// Walking north into one of the three doorways down into the mine plays the exit sound, and Isaac
-// walks into the dark: the rail tunnel in the north cliff (metatile (16, 13)), the doorway in the
-// middle of the village where the rails run south (metatile (20, 16)), or the one in the west cliff
-// by the water beast (metatile (1, 28)).
+// Walking north into one of the three doorways down into the mine plays the
+// exit sound, and Isaac walks into the dark: the rail tunnel in the north cliff
+// (metatile (16, 13)), the doorway in the middle of the village where the rails
+// run south (metatile (20, 16)), or the one in the west cliff by the water
+// beast (metatile (1, 28)).
 static void scAltinWalkIntoMine(void)
 {
     FIELD_STATE *state;
@@ -741,15 +844,16 @@ static void scAltinWalkIntoMine(void)
     fdScriptEnd();
 }
 
-// The water beast's update function as it flees: it leaps every WATER_BEAST_HOP_PERIOD ticks with
-// SE_JUMP, and lands with a splash that shakes the screen for a few ticks.
+// The water beast's update function as it flees: it leaps every
+// WATER_BEAST_HOP_PERIOD ticks with SE_JUMP, and lands with a splash that
+// shakes the screen for a few ticks.
 static void scAltinBeastHop(ACTOR *actor)
 {
     ACTOR *beast = actor;
 
-    // userValue holds the ticks left of the landing's shake, timer counts the ticks
-    // of the hop, and the effect's countdown is set while the beast is in the air, so that it lands
-    // with one splash.
+    // userValue holds the ticks left of the landing's shake, timer counts the
+    // ticks of the hop, and the effect's countdown is set while the beast is in
+    // the air, so that it lands with one splash.
     if (beast->userValue != 0)
     {
         if (--beast->userValue == 1)
@@ -788,8 +892,8 @@ static void scAltinBeastHop(ACTOR *actor)
         beast->timer = 0;
 }
 
-// The water beast hops along the shore into the mine doorway in the west cliff (metatile (1, 28))
-// and is gone with a splash.
+// The water beast hops along the shore into the mine doorway in the west cliff
+// (metatile (1, 28)) and is gone with a splash.
 static void scAltinBeastHopAway(void)
 {
     ACTOR *beast;
@@ -811,9 +915,10 @@ static void scAltinBeastHopAway(void)
     fdActorSetAnimation(ACTOR_WATER_BEAST, ANIM_STAND);
 }
 
-// Move on the stone statue on the top ledge shifts it one metatile east (to metatile (22, 10)),
-// uncovering the passage into the mine behind it. The game remembers whether it now stands there
-// (FLAG_ALTIN_STATUE_MOVED), so it is still moved when the party comes back.
+// Move on the stone statue on the top ledge shifts it one metatile east (to
+// metatile (22, 10)), uncovering the passage into the mine behind it. The game
+// remembers whether it now stands there (FLAG_ALTIN_STATUE_MOVED), so it is
+// still moved when the party comes back.
 static void scAltinCheckStatueMoved(void)
 {
     ACTOR *statue = fdActorGet(ACTOR_STONE_STATUE);
@@ -828,8 +933,8 @@ static void scAltinCheckStatueMoved(void)
     }
 }
 
-// Sets up the scene being entered, at the village's water level. It works out the water level from
-// the mine's drain flags first. Returns 0.
+// Sets up the scene being entered, at the village's water level. It works out
+// the water level from the mine's drain flags first. Returns 0.
 Sint32 scInit(void)
 {
     Sint16 sceneId;
@@ -839,12 +944,14 @@ Sint32 scInit(void)
         gmFlagSet(FLAG_ALTIN_WATER_DROPPED_ONCE);
     }
 
-    if (gmFlagGet(FLAG_ALTIN_MINE_SECOND_DRAIN) != 0 || gmFlagGet(FLAG_ALTIN_MINE_THIRD_DRAIN) != 0)
+    if (gmFlagGet(FLAG_ALTIN_MINE_SECOND_DRAIN) != 0
+        || gmFlagGet(FLAG_ALTIN_MINE_THIRD_DRAIN) != 0)
     {
         gmFlagSet(FLAG_ALTIN_WATER_DROPPED_TWICE);
     }
 
-    if (gmFlagGet(FLAG_ALTIN_MINE_SECOND_DRAIN) != 0 && gmFlagGet(FLAG_ALTIN_MINE_THIRD_DRAIN) != 0)
+    if (gmFlagGet(FLAG_ALTIN_MINE_SECOND_DRAIN) != 0
+        && gmFlagGet(FLAG_ALTIN_MINE_THIRD_DRAIN) != 0)
     {
         gmFlagSet(FLAG_ALTIN_WATER_DRAINED);
     }
@@ -862,17 +969,18 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Sets up the village at its water level: that stage's picture and metatiles, the villagers who are
-// home, and the water beast while it is still there.
+// Sets up the village at its water level: that stage's picture and metatiles,
+// the villagers who are home, and the water beast while it is still there.
 static void scAltinApplyWaterLevel(void)
 {
     ACTOR *leader;
 
     leader = fdActorGet(ACTOR_PARTY_LEADER);
-    // Each stage's picture of the village is kept on the map, 32 metatiles square: drained at
-    // (64, 32), dropped twice at (64, 0) and dropped once at (0, 64). It is drawn over the flood at
-    // (0, 32), and its metatile attributes go over the ground's at (0, 0); while flooded, the
-    // ground takes the flood's own.
+    // Each stage's picture of the village is kept on the map, 32 metatiles
+    // square: drained at (64, 32), dropped twice at (64, 0) and dropped once at
+    // (0, 64). It is drawn over the flood at (0, 32), and its metatile
+    // attributes go over the ground's at (0, 0); while flooded, the ground
+    // takes the flood's own.
     if (gmFlagGet(FLAG_ALTIN_WATER_DRAINED) != 0)
     {
         fdMapGridCopyMetatilesTo(64, 32, 0, 32, 32, 32);
@@ -918,12 +1026,14 @@ static void scAltinApplyWaterLevel(void)
     {
         gmFlagClear(FLAG_SHOW_AREA_NAME);
     }
-    // Map rows 32 to 63 are layer 2, the flood's stage, whose attributes the ground took above.
-    // Move puts what it pushes on layer 2 (script_commands_move.c), and higher ground stops a push.
-    // This lays layer 2's (0..3, 1..3) over its (20..23, 9..11) round the stone statue: cells 160
-    // pixels high, but for two at the statue's height of 96, (21, 10) where it stands and (22, 10)
-    // east of it. So Move shifts it one metatile east and no further. The ground's own cells there
-    // keep the passage and its walls, so the party walks as before.
+    // Map rows 32 to 63 are layer 2, the flood's stage, whose attributes the
+    // ground took above. Move puts what it pushes on layer 2
+    // (script_commands_move.c), and higher ground stops a push. This lays layer
+    // 2's (0..3, 1..3) over its (20..23, 9..11) round the stone statue: cells
+    // 160 pixels high, but for two at the statue's height of 96, (21, 10) where
+    // it stands and (22, 10) east of it. So Move shifts it one metatile east
+    // and no further. The ground's own cells there keep the passage and its
+    // walls, so the party walks as before.
     fdMapGridCopyMetatileAttributes(0, 33, 4, 3, 20, 41);
     if (gmFlagGet(FLAG_ALTIN_STATUE_MOVED) != 0)
     {
@@ -950,8 +1060,9 @@ static void scAltinApplyWaterLevel(void)
     sySynch(1);
 }
 
-// Sets up the rooms: until the first drop the Room One family shelter in the inn, until the second
-// the Room Two family, and until the village is drained the weapon merchant waits there too.
+// Sets up the rooms: until the first drop the Room One family shelter in the
+// inn, until the second the Room Two family, and until the village is drained
+// the weapon merchant waits there too.
 static void scCottageRoomsDPlaceSheltering(void)
 {
     ACTOR *actor;
@@ -990,7 +1101,8 @@ static void scCottageRoomsDPlaceSheltering(void)
     }
 }
 
-// Gives a new drop of spray its look: drawn in front, its red and blue swapped, and small.
+// Gives a new drop of spray its look: drawn in front, its red and blue swapped,
+// and small.
 static void scAltinInitSpew(ACTOR *drop)
 {
     drop->motionFlags            = 0;
@@ -1001,13 +1113,15 @@ static void scAltinInitSpew(ACTOR *drop)
     drop->scaleY = SPEW_START_SCALE;
 }
 
-// A drop of spray's update function, through its SPEW_LIFETIME ticks: it drifts east, slowing as it
-// goes, with a random wobble, and moves two pixels a tick down the screen as it grows; in its last
-// ticks it spreads flat and rises a little as it splashes. It flashes white the more often the
-// nearer its end, and is released.
+// A drop of spray's update function, through its SPEW_LIFETIME ticks: it drifts
+// east, slowing as it goes, with a random wobble, and moves two pixels a tick
+// down the screen as it grows; in its last ticks it spreads flat and rises a
+// little as it splashes. It flashes white the more often the nearer its end,
+// and is released.
 static void scAltinDriftSpew(ACTOR *drop)
 {
-    drop->x.fixed += SPEW_LATERAL_STEP(drop->timer, (Sint16)((Sint32)(syRandomBelow(2)) - 1));
+    drop->x.fixed += SPEW_LATERAL_STEP(
+        drop->timer, (Sint16)((Sint32)(syRandomBelow(2)) - 1));
     if (drop->timer <= 3)
     {
         drop->z.fixed -= syRandomBelow(toFIXED(1) / 2) + toFIXED(1);
@@ -1033,14 +1147,16 @@ static void scAltinDriftSpew(ACTOR *drop)
     }
 }
 
-// Event while the water beast spews ("We can't drink the water the monsters spew!"): every fourth
-// tick a drop of water starts from its spout, living SPEW_LIFETIME ticks.
+// Event while the water beast spews ("We can't drink the water the monsters
+// spew!"): every fourth tick a drop of water starts from its spout, living
+// SPEW_LIFETIME ticks.
 static void scAltinBeastSpewWater(void)
 {
     ACTOR *drop;
     if ((TickCount & 3) == 0)
     {
-        drop = ((ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(64), 0, toFIXED(400)));
+        drop = ((ACTOR *)scFieldActorCreate(
+            SPRITE_DUST_PUFF, toFIXED(64), 0, toFIXED(400)));
         if (drop != NULL)
         {
             drop->timer                       = SPEW_LIFETIME;
@@ -1053,9 +1169,10 @@ static void scAltinBeastSpewWater(void)
     }
 }
 
-// Walking down the west ledge to the ground above the water beast (metatile (4, 26)) startles it:
-// the camera goes to it, it stops spitting water, cries out, and hops away into the mine doorway
-// beside it with a splash, for good. The old woman on the ledge shakes her head.
+// Walking down the west ledge to the ground above the water beast (metatile (4,
+// 26)) startles it: the camera goes to it, it stops spitting water, cries out,
+// and hops away into the mine doorway beside it with a splash, for good. The
+// old woman on the ledge shakes her head.
 static void scAltinScareOffBeast(void)
 {
     fdScriptStart();
@@ -1126,7 +1243,15 @@ SCENE_ENTRANCE AltinNoEntrances[] = {
 
 SCENE_ENTRANCE AltinEntrances[] = {
     {0, CONDITION_ALWAYS, 380, 0, 433, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_FROM_WORLD_MAP, CONDITION_ALWAYS, 488, 0, 184, FACING_WEST, 0, -1, -1, -1, -1, 0},
+    {ALTIN_FROM_WORLD_MAP,
+     CONDITION_ALWAYS, 488,
+     0, 184,
+     FACING_WEST, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {ALTIN_FROM_COTTAGE_ROOMS_D_INN,
      CONDITION_ALWAYS, 168,
      0, 216,
@@ -1136,7 +1261,15 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_SANCTUM, CONDITION_ALWAYS, 336, 0, 200, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_FROM_SANCTUM,
+     CONDITION_ALWAYS, 336,
+     0, 200,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {ALTIN_FROM_COTTAGE_ROOMS_D_EAST_HOUSE,
      CONDITION_ALWAYS, 424,
      0, 344,
@@ -1301,20 +1434,25 @@ SCENE_ENTRANCE CottageRoomsDEntrances[] = {
 Uint32 AltinExits[] = {
     SCENE_EXITS(Altin),
     SCENE_EXIT(ALTIN_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_INN, CottageRoomsD, COTTAGE_ROOMS_D_INN_FROM_ALTIN),
+    SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_INN,
+               CottageRoomsD,
+               COTTAGE_ROOMS_D_INN_FROM_ALTIN),
     SCENE_EXIT(ALTIN_TO_SANCTUM, Sanctum, SANCTUM_FROM_ALTIN),
-    SCENE_EXIT(
-        ALTIN_TO_COTTAGE_ROOMS_D_EAST_HOUSE, CottageRoomsD, COTTAGE_ROOMS_D_EAST_HOUSE_FROM_ALTIN),
+    SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_EAST_HOUSE,
+               CottageRoomsD,
+               COTTAGE_ROOMS_D_EAST_HOUSE_FROM_ALTIN),
     SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_CLIFF_HOUSE,
                CottageRoomsD,
                COTTAGE_ROOMS_D_CLIFF_HOUSE_FROM_ALTIN),
     SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_SOUTH_HOUSE,
                CottageRoomsD,
                COTTAGE_ROOMS_D_SOUTH_HOUSE_FROM_ALTIN),
-    SCENE_EXIT(
-        ALTIN_TO_COTTAGE_ROOMS_D_ITEM_SHOP, CottageRoomsD, COTTAGE_ROOMS_D_ITEM_SHOP_FROM_ALTIN),
-    SCENE_EXIT(
-        ALTIN_TO_COTTAGE_ROOMS_D_ARMOR_SHOP, CottageRoomsD, COTTAGE_ROOMS_D_ARMOR_SHOP_FROM_ALTIN),
+    SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_ITEM_SHOP,
+               CottageRoomsD,
+               COTTAGE_ROOMS_D_ITEM_SHOP_FROM_ALTIN),
+    SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_ARMOR_SHOP,
+               CottageRoomsD,
+               COTTAGE_ROOMS_D_ARMOR_SHOP_FROM_ALTIN),
     SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_WEAPON_SHOP,
                CottageRoomsD,
                COTTAGE_ROOMS_D_WEAPON_SHOP_FROM_ALTIN),
@@ -1324,20 +1462,39 @@ Uint32 AltinExits[] = {
     SCENE_EXIT(ALTIN_TO_ALTIN_PEAK_SOUTH_ENTRANCE,
                AltinPeakSouthEntrance,
                ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_ALTIN_PEAK_JUNCTION, AltinPeakJunction, ALTIN_PEAK_JUNCTION_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_ALTIN_PEAK_SPRITZ, AltinPeakSpritz, ALTIN_PEAK_SPRITZ_FROM_ALTIN),
+    SCENE_EXIT(ALTIN_TO_ALTIN_PEAK_JUNCTION,
+               AltinPeakJunction,
+               ALTIN_PEAK_JUNCTION_FROM_ALTIN),
+    SCENE_EXIT(ALTIN_TO_ALTIN_PEAK_SPRITZ,
+               AltinPeakSpritz,
+               ALTIN_PEAK_SPRITZ_FROM_ALTIN),
     SCENE_EXITS(CottageRoomsD),
-    SCENE_EXIT(COTTAGE_ROOMS_D_EAST_HOUSE_TO_ALTIN, Altin, ALTIN_FROM_COTTAGE_ROOMS_D_EAST_HOUSE),
-    SCENE_EXIT(COTTAGE_ROOMS_D_CLIFF_HOUSE_TO_ALTIN, Altin, ALTIN_FROM_COTTAGE_ROOMS_D_CLIFF_HOUSE),
-    SCENE_EXIT(COTTAGE_ROOMS_D_SOUTH_HOUSE_TO_ALTIN, Altin, ALTIN_FROM_COTTAGE_ROOMS_D_SOUTH_HOUSE),
-    SCENE_EXIT(COTTAGE_ROOMS_D_WEAPON_SHOP_TO_ALTIN, Altin, ALTIN_FROM_COTTAGE_ROOMS_D_WEAPON_SHOP),
-    SCENE_EXIT(COTTAGE_ROOMS_D_ITEM_SHOP_TO_ALTIN, Altin, ALTIN_FROM_COTTAGE_ROOMS_D_ITEM_SHOP),
-    SCENE_EXIT(COTTAGE_ROOMS_D_ARMOR_SHOP_TO_ALTIN, Altin, ALTIN_FROM_COTTAGE_ROOMS_D_ARMOR_SHOP),
-    SCENE_EXIT(COTTAGE_ROOMS_D_INN_TO_ALTIN, Altin, ALTIN_FROM_COTTAGE_ROOMS_D_INN),
+    SCENE_EXIT(COTTAGE_ROOMS_D_EAST_HOUSE_TO_ALTIN,
+               Altin,
+               ALTIN_FROM_COTTAGE_ROOMS_D_EAST_HOUSE),
+    SCENE_EXIT(COTTAGE_ROOMS_D_CLIFF_HOUSE_TO_ALTIN,
+               Altin,
+               ALTIN_FROM_COTTAGE_ROOMS_D_CLIFF_HOUSE),
+    SCENE_EXIT(COTTAGE_ROOMS_D_SOUTH_HOUSE_TO_ALTIN,
+               Altin,
+               ALTIN_FROM_COTTAGE_ROOMS_D_SOUTH_HOUSE),
+    SCENE_EXIT(COTTAGE_ROOMS_D_WEAPON_SHOP_TO_ALTIN,
+               Altin,
+               ALTIN_FROM_COTTAGE_ROOMS_D_WEAPON_SHOP),
+    SCENE_EXIT(COTTAGE_ROOMS_D_ITEM_SHOP_TO_ALTIN,
+               Altin,
+               ALTIN_FROM_COTTAGE_ROOMS_D_ITEM_SHOP),
+    SCENE_EXIT(COTTAGE_ROOMS_D_ARMOR_SHOP_TO_ALTIN,
+               Altin,
+               ALTIN_FROM_COTTAGE_ROOMS_D_ARMOR_SHOP),
     SCENE_EXIT(
-        COTTAGE_ROOMS_D_INN_TO_INN_UPSTAIRS, CottageRoomsD, COTTAGE_ROOMS_D_INN_UPSTAIRS_FROM_INN),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_D_INN_UPSTAIRS_TO_INN, CottageRoomsD, COTTAGE_ROOMS_D_INN_FROM_INN_UPSTAIRS),
+        COTTAGE_ROOMS_D_INN_TO_ALTIN, Altin, ALTIN_FROM_COTTAGE_ROOMS_D_INN),
+    SCENE_EXIT(COTTAGE_ROOMS_D_INN_TO_INN_UPSTAIRS,
+               CottageRoomsD,
+               COTTAGE_ROOMS_D_INN_UPSTAIRS_FROM_INN),
+    SCENE_EXIT(COTTAGE_ROOMS_D_INN_UPSTAIRS_TO_INN,
+               CottageRoomsD,
+               COTTAGE_ROOMS_D_INN_FROM_INN_UPSTAIRS),
     SCENE_EXITS_END,
 };
 
@@ -1811,8 +1968,9 @@ CUE CottageRoomsDCues[] = {
 };
 // clang-format on
 
-// The opening pictures of the village's doors, two metatiles square. The Sanctum's door (the
-// second) is wider, and scAltinEnterDoor redraws it by hand instead.
+// The opening pictures of the village's doors, two metatiles square. The
+// Sanctum's door (the second) is wider, and scAltinEnterDoor redraws it by hand
+// instead.
 Uint16 AltinSanctumDoorMetatiles[] = {
     MAP_EDIT_STEP_ROW(42, 33, 2, 2, 0),
     MAP_EDIT_STEP_ROW(42, 35, 2, 2, 5),
@@ -1851,10 +2009,11 @@ Uint16 AltinSouthHouseDoorMetatiles[] = {
     MAP_EDIT_STEPS_END,
 };
 
-// Each door's opening pictures and the metatile they are drawn at, in the order of the doors'
-// metatile behaviors from the inn's. The doors are drawn on map layer 1, whose metatiles begin at
-// the map's column 32: the inn's (41, 5) is that layer's (9, 5), on the inn's door just above the
-// ground metatile (10, 13) Isaac walks into.
+// Each door's opening pictures and the metatile they are drawn at, in the order
+// of the doors' metatile behaviors from the inn's. The doors are drawn on map
+// layer 1, whose metatiles begin at the map's column 32: the inn's (41, 5) is
+// that layer's (9, 5), on the inn's door just above the ground metatile (10,
+// 13) Isaac walks into.
 MAP_EDIT AltinDoors[] = {
     {AltinInnDoorMetatiles,                     41, 5 },
     {AltinSanctumDoorMetatiles,                 51, 6 },

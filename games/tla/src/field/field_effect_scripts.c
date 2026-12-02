@@ -1,12 +1,13 @@
-// Four effect scripts of the field engine module, the found item's picture growing in and pulsing,
-// a sinking particle and a Reveal marker, then the screen transitions' tables and the palette
-// tints' channel curves, as The Broken Seal's field_engine_tables.c has them.
+// Four effect scripts of the field engine module, the found item's picture
+// growing in and pulsing, a sinking particle and a Reveal marker, then the
+// screen transitions' tables and the palette tints' channel curves, as The
+// Broken Seal's field_engine_tables.c has them.
 
 #include "field/actor_script.h"
 #include "field/screen_transition.h"
 
-// The found item's picture growing in over the leader, from half size to full size, a step every 2
-// ticks (field_engine_item_display.c).
+// The found item's picture growing in over the leader, from half size to full
+// size, a step every 2 ticks (field_engine_item_display.c).
 const Sint32 ItemDisplayGrowInScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1) / 2),
     SC_SET(SW_SCALE_Y, toFIXED(1) / 2),
@@ -25,8 +26,8 @@ const Sint32 ItemDisplayGrowInScript[] = {
     SC_END,
 };
 
-// Pulses twice, to 1.5 times full size, then rests, over and over: the found item's picture held
-// over the leader (field_engine_item_display.c).
+// Pulses twice, to 1.5 times full size, then rests, over and over: the found
+// item's picture held over the leader (field_engine_item_display.c).
 const Sint32 ItemDisplayPulseScript[] = {
     SC_WAIT(10),
     SC_SET(SW_SCALE_X, toFIXED(11) / 8),
@@ -58,8 +59,8 @@ const Sint32 ItemDisplayPulseScript[] = {
     SC_END,
 };
 
-// A sparkle round the found item, sinking a quarter pixel a tick for 60 ticks before it goes
-// (field_engine_item_display.c).
+// A sparkle round the found item, sinking a quarter pixel a tick for 60 ticks
+// before it goes (field_engine_item_display.c).
 const Sint32 ItemDisplaySparkleScript[] = {
     SC_ADD(SW_Y, -toFIXED(1) / 4),
     SC_WAIT(1),
@@ -67,8 +68,9 @@ const Sint32 ItemDisplaySparkleScript[] = {
     SC_RELEASE,
 };
 
-// A Reveal marker: stays while fdIsRevealActive returns nonzero (SC_CALL runs it again each tick),
-// and releases itself once Reveal ends; the same as The Broken Seal's RevealMarkerScript.
+// A Reveal marker: stays while fdIsRevealActive returns nonzero (SC_CALL runs
+// it again each tick), and releases itself once Reveal ends; the same as The
+// Broken Seal's RevealMarkerScript.
 const Sint32 RevealMarkerScript[] = {
     SC_CALL(fdIsRevealActive),
     SC_RELEASE,

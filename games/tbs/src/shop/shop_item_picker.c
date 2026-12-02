@@ -1,10 +1,11 @@
-// The item picker: which party member's item to drop when every pack is full. Part of shop.c.
+// The item picker: which party member's item to drop when every pack is full.
+// Part of shop.c.
 
 #include "shop_internal.h"
 
-// Lets the player choose a party member, then one of their items that may be dropped, in the
-// selling screen without its shopkeeper. Returns 0 with the choice in selectedUnit and
-// selectedSlot, or -1 for B with both -1.
+// Lets the player choose a party member, then one of their items that may be
+// dropped, in the selling screen without its shopkeeper. Returns 0 with the
+// choice in selectedUnit and selectedSlot, or -1 for B with both -1.
 Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot)
 {
     SHOP_STATE *shop;
@@ -20,8 +21,8 @@ Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot)
     shop             = MenuState;
     shop->itemWindow = mnWindowCreateStub(16, 12, 14, 8, WINDOW_FLAG_INSTANT);
     partyWindow      = mnWindowCreateStub(0, 14, 13, 3, WINDOW_FLAG_INSTANT);
-    cursorAnchor =
-        mnWindowSpriteCreateStub(shop->cursorIcon, WINDOW_SPRITE_SIZE_16X16, partyWindow, 0, 0);
+    cursorAnchor     = mnWindowSpriteCreateStub(
+        shop->cursorIcon, WINDOW_SPRITE_SIZE_16X16, partyWindow, 0, 0);
     cursorAnchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
     cursorAnchor->kind   = WINDOW_SPRITE_PLAIN;
     mnCursorSetPosImmediate(&shop->cursor, -32, 112);
@@ -33,9 +34,10 @@ Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot)
     {
         if (redraw != 0)
         {
-            redraw      = FALSE;
-            memberIndex = (memberIndex + shop->partyMemberCount) % shop->partyMemberCount;
-            unitId      = shop->partyMemberIds[memberIndex];
+            redraw = FALSE;
+            memberIndex =
+                (memberIndex + shop->partyMemberCount) % shop->partyMemberCount;
+            unitId = shop->partyMemberIds[memberIndex];
             mnCursorPlace(partyWindow, memberIndex * 24 - 12, 0);
             shop->cursorMoveTicks = 3;
             mnShopDrawParty(partyWindow, memberIndex, 0);
@@ -97,17 +99,18 @@ Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot)
     return result;
 }
 
-// Where the line under the item draws "Price", the stack's sale value and the coins word, in
-// pixels, and how far back from MsgPriceHeading the coins word is: MsgCoins, or in Japanese the
-// message just before.
+// Where the line under the item draws "Price", the stack's sale value and the
+// coins word, in pixels, and how far back from MsgPriceHeading the coins word
+// is: MsgCoins, or in Japanese the message just before.
 #define ITEM_PICKER_PRICE_LABEL_X        GERMAN_OR(0, 8)
 #define ITEM_PICKER_PRICE_NUMBER_X       BY_LANGUAGE(40, 40, 32, 40, 32, 40)
 #define ITEM_PICKER_COINS_LABEL_X        BY_LANGUAGE(80, 80, 72, 88, 72, 80)
 #define ITEM_PICKER_COINS_MESSAGE_OFFSET JAPANESE_OR(1, 5)
 
-// Lets the player choose one of the party member's items to drop, refusing an indispensable one
-// with a message and an equipped cursed one with only the cancel sound (the game's bug; BUGFIX
-// shows its message, see SHOP_CANNOT_REMOVE_STATUS). Returns the slot, or -1 when cancelled.
+// Lets the player choose one of the party member's items to drop, refusing an
+// indispensable one with a message and an equipped cursed one with only the
+// cancel sound (the game's bug; BUGFIX shows its message, see
+// SHOP_CANNOT_REMOVE_STATUS). Returns the slot, or -1 when cancelled.
 Sint32 mnItemPickerSelectItem(Sint32 unitId)
 {
     SHOP_STATE *shop = MenuState;
@@ -124,13 +127,16 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
     Sint32      x;
     Sint32      y;
 
-    unit            = gmUnitGetStub(unitId);
-    inventoryCount  = 1;
-    selectionResult = 0;
-    redraw          = TRUE;
-    priceWindow     = mnWindowCreateStub(
-        ITEM_PICKER_WINDOW_X, 8, ITEM_PICKER_WINDOW_WIDTH, 4, WINDOW_FLAG_INSTANT);
-    descriptionWindow           = mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
+    unit              = gmUnitGetStub(unitId);
+    inventoryCount    = 1;
+    selectionResult   = 0;
+    redraw            = TRUE;
+    priceWindow       = mnWindowCreateStub(ITEM_PICKER_WINDOW_X,
+                                           8,
+                                           ITEM_PICKER_WINDOW_WIDTH,
+                                           4,
+                                           WINDOW_FLAG_INSTANT);
+    descriptionWindow = mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HOP_DOWN_LEFT;
     shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
     slot                        = 0;
@@ -165,17 +171,20 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
                 selectionResult = slot;
                 break;
             }
-            // BUG: default code selects the error using selectionResult, still zero.
+            // BUG: default code selects the error using selectionResult, still
+            // zero.
             if (discardStatus == INVENTORY_DISCARD_INDISPENSABLE)
             {
                 // "You can't drop it!"
-                mnMessageOpenWindowStub(MsgCannotDropIt, 8, 1, MESSAGE_WINDOW_UNREAD);
+                mnMessageOpenWindowStub(
+                    MsgCannotDropIt, 8, 1, MESSAGE_WINDOW_UNREAD);
             }
             else if (SHOP_CANNOT_REMOVE_STATUS(discardStatus, selectionResult)
                      == INVENTORY_DISCARD_STUCK)
             {
                 // "You can't remove it!"
-                mnMessageOpenWindowStub(MsgCannotRemoveIt, 8, 1, MESSAGE_WINDOW_UNREAD);
+                mnMessageOpenWindowStub(
+                    MsgCannotRemoveIt, 8, 1, MESSAGE_WINDOW_UNREAD);
             }
             sySoundPlayStub(SE_MENU_CANCEL);
             while (mnMessageAllTypedStub() == 0)
@@ -233,8 +242,8 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
     return selectionResult;
 }
 
-// Draws the slot's item name and, below it, why it cannot be dropped or what the whole stack would
-// sell for.
+// Draws the slot's item name and, below it, why it cannot be dropped or what
+// the whole stack would sell for.
 void mnItemPickerDrawItem(WINDOW *window, Sint32 unitId, Sint32 slot)
 {
     UNIT  *unit           = gmUnitGetStub(unitId);
@@ -252,11 +261,13 @@ void mnItemPickerDrawItem(WINDOW *window, Sint32 unitId, Sint32 slot)
         discardStatus = gmInventoryCheckDiscardStub(unitId, slot);
         if (discardStatus == INVENTORY_DISCARD_INDISPENSABLE)
         {
-            mnTextDrawMessageAsTilesStub(MsgCannotDrop, window, SHOP_ITEM_NOTE_X, 8);
+            mnTextDrawMessageAsTilesStub(
+                MsgCannotDrop, window, SHOP_ITEM_NOTE_X, 8);
         }
         else if (discardStatus == INVENTORY_DISCARD_STUCK)
         {
-            mnTextDrawMessageAsTilesStub(MsgCannotRemove, window, SHOP_ITEM_NOTE_X, 8);
+            mnTextDrawMessageAsTilesStub(
+                MsgCannotRemove, window, SHOP_ITEM_NOTE_X, 8);
         }
         else
         {
@@ -266,9 +277,12 @@ void mnItemPickerDrawItem(WINDOW *window, Sint32 unitId, Sint32 slot)
             unitSalePrice  = mnShopSalePrice(unit->inventory[slot]);
             stackSalePrice = quantity * unitSalePrice;
 
-            mnTextDrawMessageAsTilesStub(MsgPriceHeading, window, ITEM_PICKER_PRICE_LABEL_X, 8);
-            mnTextDrawNumberInWindowStub(stackSalePrice, 5, window, ITEM_PICKER_PRICE_NUMBER_X, 8);
-            mnTextDrawMessageAsTilesStub(MsgPriceHeading - ITEM_PICKER_COINS_MESSAGE_OFFSET,
+            mnTextDrawMessageAsTilesStub(
+                MsgPriceHeading, window, ITEM_PICKER_PRICE_LABEL_X, 8);
+            mnTextDrawNumberInWindowStub(
+                stackSalePrice, 5, window, ITEM_PICKER_PRICE_NUMBER_X, 8);
+            mnTextDrawMessageAsTilesStub(MsgPriceHeading
+                                             - ITEM_PICKER_COINS_MESSAGE_OFFSET,
                                          window,
                                          ITEM_PICKER_COINS_LABEL_X,
                                          8);

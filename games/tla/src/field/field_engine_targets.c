@@ -1,9 +1,10 @@
-// The actor a field Psynergy or item aims at, and the helpers that follow it. Part of
-// field_engine.c.
+// The actor a field Psynergy or item aims at, and the helpers that follow it.
+// Part of field_engine.c.
 
-// Picks the actor nearest actor id, under 32 pixels away and 48 pixels in height. Distances to
-// treasure spots count double and to actors with ACTOR_NEAR_TALK ten thirteenths; beyond 11 pixels
-// the actor must also lie within three sixteenths of a turn of id's facing. Returns -1 when none
+// Picks the actor nearest actor id, under 32 pixels away and 48 pixels in
+// height. Distances to treasure spots count double and to actors with
+// ACTOR_NEAR_TALK ten thirteenths; beyond 11 pixels the actor must also lie
+// within three sixteenths of a turn of id's facing. Returns -1 when none
 // qualifies.
 Sint32 fdFindNearbyTalkTarget(Sint32 id)
 {
@@ -33,7 +34,8 @@ Sint32 fdFindNearbyTalkTarget(Sint32 id)
                 continue;
 
             candidate = fdActorLookup(i);
-            if (candidate == 0 || (candidate->collisionFlags & ACTOR_NOT_TARGETED) != 0)
+            if (candidate == 0
+                || (candidate->collisionFlags & ACTOR_NOT_TARGETED) != 0)
                 continue;
 
             if (candidate->y.fixed - self->y.fixed >= 0)
@@ -81,8 +83,8 @@ Sint32 fdFindNearbyTalkTarget(Sint32 id)
     return best;
 }
 
-// Returns the row of FieldPsynergyReach for a field Psynergy kind: its range, height and facing
-// width. A kind not found returns the -1 terminator.
+// Returns the row of FieldPsynergyReach for a field Psynergy kind: its range,
+// height and facing width. A kind not found returns the -1 terminator.
 const FIELD_PSYNERGY_REACH *fdGetPsynergyReach(Sint32 id)
 {
     const FIELD_PSYNERGY_REACH *entry = FieldPsynergyReach;
@@ -92,13 +94,13 @@ const FIELD_PSYNERGY_REACH *fdGetPsynergyReach(Sint32 id)
     return entry;
 }
 
-// Returns how far the ground at position lies above or below the actor's, made positive, when that
-// is within the kind's reach in height, else -1.
+// Returns how far the ground at position lies above or below the actor's, made
+// positive, when that is within the kind's reach in height, else -1.
 Sint32 fdMeasurePsynergyHeight(Sint32 id, ACTOR *actor, Sint32 *pos)
 {
-    const FIELD_PSYNERGY_REACH *entry = fdGetPsynergyReach(id);
-    Sint32                      height =
-        fdMapGridGetTerrainHeightAboveStub(pos[0], pos[2], actor->layer, actor->groundHeight);
+    const FIELD_PSYNERGY_REACH *entry  = fdGetPsynergyReach(id);
+    Sint32                      height = fdMapGridGetTerrainHeightAboveStub(
+        pos[0], pos[2], actor->layer, actor->groundHeight);
 
     if (ABS(height) <= toFIXED(entry->height))
         return ABS(height);
@@ -108,8 +110,9 @@ Sint32 fdMeasurePsynergyHeight(Sint32 id, ACTOR *actor, Sint32 *pos)
 // A facing's sixteenths of a turn (FACING_STEP), as a shift.
 #define FACING_STEP_SHIFT 12
 
-// How far actor otherId stands from actor selfId, in pixels over the ground, when it lies within
-// the reach of field Psynergy kind in front of selfId; -1 when it does not.
+// How far actor otherId stands from actor selfId, in pixels over the ground,
+// when it lies within the reach of field Psynergy kind in front of selfId; -1
+// when it does not.
 Sint32 fdMeasurePsynergyReach(Sint32 kind, Sint32 selfId, Sint32 otherId)
 {
     ACTOR                      *self;
@@ -127,11 +130,12 @@ Sint32 fdMeasurePsynergyReach(Sint32 kind, Sint32 selfId, Sint32 otherId)
 
     self  = fdActorLookup(selfId);
     other = fdActorLookup(otherId);
-    if (self == 0 || other == 0 || (other->collisionFlags & ACTOR_NOT_TARGETED) != 0)
+    if (self == 0 || other == 0
+        || (other->collisionFlags & ACTOR_NOT_TARGETED) != 0)
         return -1;
 
-    // Height: within the rule's pixels above or below; Pound compares the ground the two stand on,
-    // not their own heights.
+    // Height: within the rule's pixels above or below; Pound compares the
+    // ground the two stand on, not their own heights.
     rule   = fdGetPsynergyReach(kind);
     height = toFIXED(rule->height);
     if (kind == FIELD_PSYNERGY_POUND)
@@ -145,7 +149,8 @@ Sint32 fdMeasurePsynergyReach(Sint32 kind, Sint32 selfId, Sint32 otherId)
             return -1;
     }
 
-    // Distance over the ground; actors with ACTOR_NEAR_PSYNERGY count from half as far again.
+    // Distance over the ground; actors with ACTOR_NEAR_PSYNERGY count from half
+    // as far again.
     range = rule->range + 1;
     if ((other->collisionFlags & ACTOR_NEAR_PSYNERGY) != 0)
         range = range * 3 / 2;
@@ -155,15 +160,17 @@ Sint32 fdMeasurePsynergyReach(Sint32 kind, Sint32 selfId, Sint32 otherId)
     if (distance > range)
         return -1;
 
-    // Beyond 11 pixels it must also lie in front: within the rule's width of the caster's facing,
-    // rounded to a quarter turn (two thirds as wide beyond 19 pixels).
+    // Beyond 11 pixels it must also lie in front: within the rule's width of
+    // the caster's facing, rounded to a quarter turn (two thirds as wide beyond
+    // 19 pixels).
     if (distance > 11)
     {
         width = rule->width;
         if (distance > 19)
             width = width * 2 / 3;
         facing     = (self->facing + DEGtoANG(45)) & TRIG_TURN * 3 / 4;
-        angle      = (Uint16)syAtan(other->z.fixed - self->z.fixed, other->x.fixed - self->x.fixed);
+        angle      = (Uint16)syAtan(other->z.fixed - self->z.fixed,
+                                    other->x.fixed - self->x.fixed);
         difference = (Sint16)(angle - facing);
         if (difference < 0)
             difference = -difference;
@@ -173,7 +180,8 @@ Sint32 fdMeasurePsynergyReach(Sint32 kind, Sint32 selfId, Sint32 otherId)
     return distance;
 }
 
-// Returns the actor nearest in front of actor self that field Psynergy kind can reach, or -1.
+// Returns the actor nearest in front of actor self that field Psynergy kind can
+// reach, or -1.
 Sint32 fdFindNearbyPsynergyTarget(Sint32 self, Sint32 kind)
 {
     Sint32 nearest = BEYOND_REACH;
@@ -196,9 +204,9 @@ Sint32 fdFindNearbyPsynergyTarget(Sint32 self, Sint32 kind)
     return found;
 }
 
-// Unused: only the stub table refers to it. Opens a chest: if actor target exists, plays
-// SE_CHEST_OPEN, opens its lid and, 12 ticks later, shows itemId in front of actor actorId with
-// sparkles.
+// Unused: only the stub table refers to it. Opens a chest: if actor target
+// exists, plays SE_CHEST_OPEN, opens its lid and, 12 ticks later, shows itemId
+// in front of actor actorId with sparkles.
 Sint32 fdChestOpenAndShowItem(Sint32 actorId, Sint32 target, Sint32 itemId)
 {
     void  *targetActor;
@@ -216,10 +224,11 @@ Sint32 fdChestOpenAndShowItem(Sint32 actorId, Sint32 target, Sint32 itemId)
     return emitter;
 }
 
-// Whether the actor 16 pixels in front of the leader, along its facing rounded to a quarter turn,
-// can be pushed on by 16 pixels: 1 when nothing solid stands on the metatile beyond it or above it
-// and its terrain test passes there, else 0. fdLeaderPushObjectAhead, after it, makes the push. In
-// every edition but the Japanese the actor Halt has stopped (MainRoutineStateWork.haltedActor)
+// Whether the actor 16 pixels in front of the leader, along its facing rounded
+// to a quarter turn, can be pushed on by 16 pixels: 1 when nothing solid stands
+// on the metatile beyond it or above it and its terrain test passes there, else
+// 0. fdLeaderPushObjectAhead, after it, makes the push. In every edition but
+// the Japanese the actor Halt has stopped (MainRoutineStateWork.haltedActor)
 // cannot be pushed; the Japanese release has no such test.
 Bool fdLeaderCanPushObjectAhead(void)
 {
@@ -233,8 +242,8 @@ Bool fdLeaderCanPushObjectAhead(void)
     Sint32 result;
     Sint32 angle = owner->facing / FACING_STEP;
 
-    // The facing rounded to the nearest quarter turn, in sixteenths; the probe starts at the
-    // leader's height rounded to the nearest 8 pixels.
+    // The facing rounded to the nearest quarter turn, in sixteenths; the probe
+    // starts at the leader's height rounded to the nearest 8 pixels.
     angle        = ((angle + 2) & 0xc) << FACING_STEP_SHIFT;
     pos[0]       = owner->x.fixed;
     pos[1]       = (owner->y.fixed + toFIXED(4)) & ~(toFIXED(8) - 1);
@@ -246,9 +255,9 @@ Bool fdLeaderCanPushObjectAhead(void)
     if (target->sceneCount != 0)
         return FALSE;
 #if HALTED_ACTOR_CANNOT_BE_PUSHED
-    // With nothing halted the id is -1, for which fdActorGetById returns NULL, so the test against
-    // 1 (where -1 looks meant) changes the result only when actor 1 is the halted one, which it
-    // then lets be pushed.
+    // With nothing halted the id is -1, for which fdActorGetById returns NULL,
+    // so the test against 1 (where -1 looks meant) changes the result only when
+    // actor 1 is the halted one, which it then lets be pushed.
     id = MainRoutineStateWork.haltedActor;
     if (id != 1 && target == fdActorGetById(id))
         return FALSE;
@@ -276,7 +285,8 @@ Bool fdLeaderCanPushObjectAhead(void)
     return TRUE;
 }
 
-// Pushes the actor ahead of the leader on by 16 pixels, as fdLeaderCanPushObjectAhead allowed.
+// Pushes the actor ahead of the leader on by 16 pixels, as
+// fdLeaderCanPushObjectAhead allowed.
 void fdLeaderPushObjectAhead(void)
 {
     Sint32 pos[3];

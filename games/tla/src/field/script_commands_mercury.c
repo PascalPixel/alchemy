@@ -3,7 +3,8 @@
 #define MERCURY_AFTERIMAGE_MAX 8  // afterimages of the rising Djinni
 #define MERCURY_RISE_TICKS     15 // ticks the Djinni rises, 8 pixels each
 
-// Moves the actor halfway to the actor it watches; a copy of fdActorMoveHalfwayTowardTarget.
+// Moves the actor halfway to the actor it watches; a copy of
+// fdActorMoveHalfwayTowardTarget.
 void fdActorMoveHalfwayTowardTargetCopy(ACTOR *actor)
 {
     ACTOR *target   = (ACTOR *)actor->watchedActor;
@@ -13,9 +14,10 @@ void fdActorMoveHalfwayTowardTargetCopy(ACTOR *actor)
     actor->z.fixed += (target->z.fixed - actor->z.fixed) / 2;
 }
 
-// A Mercury Djinni joins the party: the screen is tinted blue, the Djinni bounces twice and hops
-// three times ever higher, then rises 120 pixels out of sight trailing eight afterimages; the
-// leader turns to the camera and raises its arms, and droplets fall about it.
+// A Mercury Djinni joins the party: the screen is tinted blue, the Djinni
+// bounces twice and hops three times ever higher, then rises 120 pixels out of
+// sight trailing eight afterimages; the leader turns to the camera and raises
+// its arms, and droplets fall about it.
 void fdDjinnRunMercuryJoinEffect(Sint32 djinniId)
 {
     ACTOR              *djinni;
@@ -57,16 +59,17 @@ void fdDjinnRunMercuryJoinEffect(Sint32 djinniId)
     fdActorJump(djinniId, 7, 18);
     sySynch(20);
 
-    // MERCURY_AFTERIMAGE_MAX afterimages of the same sprite at 15/16 size, each closing half the
-    // distance to the one before it every tick, sharing one VRAM cache entry, as in
-    // fdDjinnRunBattleStartHop.
+    // MERCURY_AFTERIMAGE_MAX afterimages of the same sprite at 15/16 size, each
+    // closing half the distance to the one before it every tick, sharing one
+    // VRAM cache entry, as in fdDjinnRunBattleStartHop.
     sprite       = ((SPR *)djinni->sprite)->entries[0]->animationId;
     sharedSprite = NULL;
     prev         = djinni;
     cursor       = copies;
     for (i = 0; i < MERCURY_AFTERIMAGE_MAX; i++)
     {
-        copy      = fdActorCreateStub(sprite, djinni->x.fixed, djinni->y.fixed, djinni->z.fixed);
+        copy = fdActorCreateStub(
+            sprite, djinni->x.fixed, djinni->y.fixed, djinni->z.fixed);
         *cursor++ = copy;
         if (copy != NULL)
         {
@@ -75,12 +78,13 @@ void fdDjinnRunMercuryJoinEffect(Sint32 djinniId)
             copy->motionFlags    = 0;
             copy->priorityFlags  = ACTOR_PRIORITY_UNDERFOOT;
             copy->steeringFlags |= ACTOR_FACES_MOTION;
-            copy->update         = (OBJECT_UPDATE)fdActorMoveHalfwayTowardTargetCopy;
-            copy->facing         = djinni->facing;
+            copy->update = (OBJECT_UPDATE)fdActorMoveHalfwayTowardTargetCopy;
+            copy->facing = djinni->facing;
             fdActorSetSpriteColorModeStub(copy, SPRITE_COLOR_BLUE_TINT);
             fdActorSelectAnimationStub(copy, ANIM_STILL);
             fdActorSetSpriteFlagsStub(copy, 0);
-            sharedSprite       = fdSpriteShareVRAMCacheEntry(copy->sprite, sharedSprite);
+            sharedSprite =
+                fdSpriteShareVRAMCacheEntry(copy->sprite, sharedSprite);
             copy->watchedActor = (union FIELD_OBJECT *)prev;
             prev               = copy;
         }
@@ -101,14 +105,16 @@ void fdDjinnRunMercuryJoinEffect(Sint32 djinniId)
     if (sharedEntry != VRAM_CACHE_ENTRY_COUNT)
         syVRAMCacheFreeEntry(sharedEntry);
     sySynch(10);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     sySynch(20);
-    fdActorSelectAnimationStub(fdActorGetById(MainRoutineStateWork.leaderActorId),
-                               ANIM_LEADER_ARMS_RAISED);
+    fdActorSelectAnimationStub(
+        fdActorGetById(MainRoutineStateWork.leaderActorId),
+        ANIM_LEADER_ARMS_RAISED);
     sySynch(20);
 
-    // The droplets (SPRITE_DROPLET), one a tick, from where the Djinni was on screen
-    // (fdEffectUpdateRandomTargetParticle moves them).
+    // The droplets (SPRITE_DROPLET), one a tick, from where the Djinni was on
+    // screen (fdEffectUpdateRandomTargetParticle moves them).
     SET_POSITION(&pos, djinni->x.fixed, djinni->y.fixed, djinni->z.fixed);
     fdCameraWorldToScreen(&pos);
 
@@ -116,11 +122,14 @@ void fdDjinnRunMercuryJoinEffect(Sint32 djinniId)
     for (i = 0; i < (Sint32)ARRAY_COUNT(effectState->particles); i++)
     {
         fdParticleInit(effect, SPRITE_DROPLET, pos.x, pos.z);
-        fdParticleSetCallback(effect, (void *)fdEffectUpdateRandomTargetParticle);
-        // SPRITE_DROPLET has two animations and no twinkle, so the droplet keeps its first
-        // (fdSpriteStartAnimation passes over a number past the sheet's).
+        fdParticleSetCallback(effect,
+                              (void *)fdEffectUpdateRandomTargetParticle);
+        // SPRITE_DROPLET has two animations and no twinkle, so the droplet
+        // keeps its first (fdSpriteStartAnimation passes over a number past the
+        // sheet's).
         fdParticleSetAnimation(effect, ANIM_PARTICLE_TWINKLE);
-        fdSpriteSetAnimationColorModesStub(effect->sprite, SPRITE_COLOR_BLUE_TINT);
+        fdSpriteSetAnimationColorModesStub(effect->sprite,
+                                           SPRITE_COLOR_BLUE_TINT);
         sySynch(1);
         effect++;
     }

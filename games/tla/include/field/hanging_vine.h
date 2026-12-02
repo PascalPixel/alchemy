@@ -17,10 +17,9 @@ typedef struct HANGING_VINE_LINK
     FIXED                     y;
     FIXED                     z;
     Uint16                    angle;
-    // 0 or 1: not drawn; else its picture, from 2.
-    Sint8                     kind;
-    // No code names it.
-    Uint8                     unusedAfterKind;
+    Sint8                     kind;            // 0 or 1: not drawn; else its
+                                               // picture, from 2.
+    Uint8                     unusedAfterKind; // No code names it.
     ANIMATION_SPR_PART        sprite;
 } HANGING_VINE_LINK;
 
@@ -34,11 +33,12 @@ typedef struct HANGING_VINE_SLOT
     Uint8  unusedAfterSpacing[4]; // no code names it
     Sint32 phase;                 // where the swing is in its arc, an angle
     Sint32 active;
-    void  *root;                  // the first link fdHangingVineHang hangs; NULL if free
+    void  *root;                  // the first link fdHangingVineHang hangs;
+                                  // NULL if free
 } HANGING_VINE_SLOT;
 
-// The hanging vine's state (RamHeapSlots->hangingVine): the links' picture, eight vine slots and up
-// to 128 links.
+// The hanging vine's state (RamHeapSlots->hangingVine): the links' picture,
+// eight vine slots and up to 128 links.
 typedef struct HANGING_VINE_WORK
 {
     Sint32            vramEntry; // the links' picture

@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_SUPER_LUCKY_DICE_H
 #define ALCHEMY_SUPER_LUCKY_DICE_H
 
-// Super Lucky Dice, Contigo's four-dice game (super_lucky_dice.c): its sprite state and its camera.
+// Super Lucky Dice, Contigo's four-dice game (super_lucky_dice.c): its sprite
+// state and its camera.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -9,8 +10,8 @@
 
 struct WINDOW;
 
-// The dice game's state as its drawing reads it: 128 OAM entries and its coins, bet and help
-// windows.
+// The dice game's state as its drawing reads it: 128 OAM entries and its coins,
+// bet and help windows.
 typedef struct DICE_SPR
 {
     Uint8          filler[196];
@@ -28,7 +29,7 @@ typedef struct DICE_CAMERA
 } DICE_CAMERA;
 
 // The Super Lucky Dice module's functions in the order of its stub table
-// (src/field/super_lucky_dice_stubs.s). Runs Super Lucky Dice, every layer off until it sets up its
-// own display, and returns 0.
+// (src/field/super_lucky_dice_stubs.s). Runs Super Lucky Dice, every layer off
+// until it sets up its own display, and returns 0.
 Sint32 fdSuperLuckyDiceStart(void);
 #endif

@@ -1,16 +1,19 @@
-// The Izumo Ruins, the grey caves under the ring of giant stones in Izumo, reached by the ladder
-// Reveal shows in the ring's centre. They are two scenes that share this overlay
-// (SceneIdIzumoRuinsUpper, SceneIdIzumoRuinsLower), each of several rooms.
+// The Izumo Ruins, the grey caves under the ring of giant stones in Izumo,
+// reached by the ladder Reveal shows in the ring's centre. They are two scenes
+// that share this overlay (SceneIdIzumoRuinsUpper, SceneIdIzumoRuinsLower),
+// each of several rooms.
 //
-// In the upper floor's south part, where the ladder comes down, two wooden stakes stand between two
-// puddles across the floor, with patches of sand beside them: Sand takes Felix through the sand
-// (scIzumoRuinsSinkIntoSand), Frost freezes the puddles into pillars of ice
-// (scIzumoRuinsFreezePuddle) and Pound drives the stakes down (scIzumoRuinsPoundStake). Its north
-// part has a third stake by a strip of sand and a stone pillar Move pulls along
-// (scIzumoRuinsFinishMovingPillar), and grey pillars crumble under a second step
-// (shared/crumbling_pillar.c). The lower floor holds the Phantasmal Mail, two more stakes and a
-// green pool: Parch dries the pool (scIzumoRuinsParchThePool) and opens the way to the room of the
-// stone tablet that teaches Ulysses, which stands in a ring of six stone pillars.
+// In the upper floor's south part, where the ladder comes down, two wooden
+// stakes stand between two puddles across the floor, with patches of sand
+// beside them: Sand takes Felix through the sand (scIzumoRuinsSinkIntoSand),
+// Frost freezes the puddles into pillars of ice (scIzumoRuinsFreezePuddle) and
+// Pound drives the stakes down (scIzumoRuinsPoundStake). Its north part has a
+// third stake by a strip of sand and a stone pillar Move pulls along
+// (scIzumoRuinsFinishMovingPillar), and grey pillars crumble under a second
+// step (shared/crumbling_pillar.c). The lower floor holds the Phantasmal Mail,
+// two more stakes and a green pool: Parch dries the pool
+// (scIzumoRuinsParchThePool) and opens the way to the room of the stone tablet
+// that teaches Ulysses, which stands in a ring of six stone pillars.
 
 #include "field/field_engine.h"
 #include "field/script_inline.h"
@@ -42,7 +45,7 @@ void                scDustBurst(void);
 Sint32              fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
 void                fdLeaderSetMetatileShapeAt(Sint32 level, Sint32 layer);
 
-void                fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
+void fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 
 #include "shared/crumbling_pillar.c"
 #include "shared/field_effect_advance_motion_priority.c"
@@ -69,18 +72,19 @@ enum
     METATILE_POOL = 50
 };
 
-// Both floors' first two actors: wooden stakes Pound drives down (IzumoRuinsUpperStakes,
-// IzumoRuinsLowerStakes), at metatiles (10, 51) and (12, 51) on the upper floor and (27, 34) and
-// (25, 34) on the lower.
+// Both floors' first two actors: wooden stakes Pound drives down
+// (IzumoRuinsUpperStakes, IzumoRuinsLowerStakes), at metatiles (10, 51) and
+// (12, 51) on the upper floor and (27, 34) and (25, 34) on the lower.
 enum
 {
     ACTOR_FIRST_STAKE = ACTOR_FIRST_PLACED,
     ACTOR_SECOND_STAKE
 };
 
-// The upper floor's other actors: the puddles Frost freezes, west and east of its first two stakes
-// (metatiles (8, 51) and (14, 51)), a third stake in the north part by the strip of sand (metatile
-// (43, 15)), and the stone pillar Move pulls, at the north end (metatile (32, 5)).
+// The upper floor's other actors: the puddles Frost freezes, west and east of
+// its first two stakes (metatiles (8, 51) and (14, 51)), a third stake in the
+// north part by the strip of sand (metatile (43, 15)), and the stone pillar
+// Move pulls, at the north end (metatile (32, 5)).
 enum
 {
     ACTOR_WEST_PUDDLE = ACTOR_FIRST_PLACED + 2,
@@ -89,8 +93,8 @@ enum
     ACTOR_UPPER_PILLAR
 };
 
-// The lower floor's six stone pillars Move pushes, in a ring round the stone tablet in its room in
-// the east.
+// The lower floor's six stone pillars Move pushes, in a ring round the stone
+// tablet in its room in the east.
 enum
 {
     ACTOR_RING_NORTHWEST_PILLAR = ACTOR_FIRST_PLACED + 2,
@@ -101,8 +105,8 @@ enum
     ACTOR_RING_EAST_PILLAR
 };
 
-// Set while Pound has driven a stake into the ground: each floor's first and second, and the upper
-// floor's third.
+// Set while Pound has driven a stake into the ground: each floor's first and
+// second, and the upper floor's third.
 #define FLAG_FIRST_STAKE_POUNDED  FLAG_SCENE_TEMP(0x00)
 #define FLAG_SECOND_STAKE_POUNDED FLAG_SCENE_TEMP(0x01)
 #define FLAG_THIRD_STAKE_POUNDED  FLAG_SCENE_TEMP(0x02)
@@ -110,36 +114,40 @@ enum
 #define FLAG_WEST_PUDDLE_FROZEN   FLAG_SCENE_TEMP(0x03)
 #define FLAG_EAST_PUDDLE_FROZEN   FLAG_SCENE_TEMP(0x04)
 
-// The metatile between the ring's two south pillars, south of the stone tablet: kept a wall while
-// Move carries a pillar, so that none is set down there.
+// The metatile between the ring's two south pillars, south of the stone tablet:
+// kept a wall while Move carries a pillar, so that none is set down there.
 #define RING_SOUTH_GAP_COLUMN     50
 #define RING_SOUTH_GAP_ROW        13
 
-// How far a standing stake's top rises over the ground under it, in height steps of 8 pixels.
+// How far a standing stake's top rises over the ground under it, in height
+// steps of 8 pixels.
 #define STAKE_HEIGHT_STEPS        4
 
 #include "shared/map_metatile_get.c"
 #include "shared/map_metatile_set.c"
 
-// The dried bed of the green pool, copied over it from elsewhere on the map: first where Felix can
-// walk, then its pictures.
-#define scIzumoRuinsShowThePoolDried()                                                             \
-    (fdMapGridCopyMetatileAttributes(7, 2, 8, 7, 7, 12),                                           \
+// The dried bed of the green pool, copied over it from elsewhere on the map:
+// first where Felix can walk, then its pictures.
+#define scIzumoRuinsShowThePoolDried()                                         \
+    (fdMapGridCopyMetatileAttributes(7, 2, 8, 7, 7, 12),                       \
      fdMapGridCopyMetatilesTo(7, 66, 7, 76, 8, 9))
 
-// Fits the metatile under a stake to whether it stands or is driven down (its flag, kept in
-// ACTOR.flag). Standing, its top is a step STAKE_HEIGHT_STEPS above the floor that Felix jumps onto
-// and across, and under Sand it blocks the way unless the floor round it is sand. Driven down, the
-// metatile is floor again, closed to Felix under the sand. A driven stake is drawn behind whoever
+// Fits the metatile under a stake to whether it stands or is driven down (its
+// flag, kept in ACTOR.flag). Standing, its top is a step STAKE_HEIGHT_STEPS
+// above the floor that Felix jumps onto and across, and under Sand it blocks
+// the way unless the floor round it is sand. Driven down, the metatile is floor
+// again, closed to Felix under the sand. A driven stake is drawn behind whoever
 // walks over it.
 void scIzumoRuinsShowStakeState(ACTOR *actor)
 {
     Sint32 column = FIELD_METATILE(actor->x.fixed);
     Sint32 row    = FIELD_METATILE(actor->z.fixed);
-    Sint32 lower  = scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, column, row);
-    Sint32 upper  = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, column, row);
-    Sint32 height =
-        METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
+    Sint32 lower =
+        scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, column, row);
+    Sint32 upper =
+        scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, column, row);
+    Sint32 height = METATILE_HEIGHT_STEPS(
+        fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
 
     if (fdScriptGetFlag(actor->flag))
     {
@@ -152,21 +160,25 @@ void scIzumoRuinsShowStakeState(ACTOR *actor)
     else
     {
         if (METATILE_CODE(lower) != METATILE_BEHAVIOR_SAND)
-            upper = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, upper & METATILE_ATTRIBUTE_BITS);
+            upper = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL,
+                                        upper & METATILE_ATTRIBUTE_BITS);
         else
-            upper = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_SAND, upper & METATILE_ATTRIBUTE_BITS);
+            upper = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_SAND,
+                                        upper & METATILE_ATTRIBUTE_BITS);
         lower  |= MAP_METATILE_JUMP;
         height += STAKE_HEIGHT_STEPS;
         scSetActorSpritePriority(actor, 2);
     }
     scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, column, row, lower);
     scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD, column, row, upper);
-    fdMapGridSetMetatileHeight(
-        FIELD_METATILE_ORIGIN(column), FIELD_METATILE_ORIGIN(row), actor->layer, height);
+    fdMapGridSetMetatileHeight(FIELD_METATILE_ORIGIN(column),
+                               FIELD_METATILE_ORIGIN(row),
+                               actor->layer,
+                               height);
 }
 
-// Places Pound's stakes from a list of rows (actor, metatile kind, flag), ended by -1: each
-// standing, or driven down if its flag is set.
+// Places Pound's stakes from a list of rows (actor, metatile kind, flag), ended
+// by -1: each standing, or driven down if its flag is set.
 void scIzumoRuinsPlaceStakes(Uint16 *list)
 {
     ACTOR *actor;
@@ -217,13 +229,14 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return IzumoRuinsActorPlacements;
 }
 
-// Pound on one of the ruins' wooden stakes: the giant fist hammers it down flush with the floor, so
-// that it is no longer a step to jump on. The stakes are the pair between the puddles where the
-// ladder comes down, the one by the strip of sand in the upper floor's north part, and the pair on
-// the lower floor.
+// Pound on one of the ruins' wooden stakes: the giant fist hammers it down
+// flush with the floor, so that it is no longer a step to jump on. The stakes
+// are the pair between the puddles where the ladder comes down, the one by the
+// strip of sand in the upper floor's north part, and the pair on the lower
+// floor.
 //
-// fdPoundSinkTarget animates the blow from the scene's list of stakes; as the stake lands (mode 1)
-// scIzumoRuinsShowStakeState makes its metatile floor.
+// fdPoundSinkTarget animates the blow from the scene's list of stakes; as the
+// stake lands (mode 1) scIzumoRuinsShowStakeState makes its metatile floor.
 void scIzumoRuinsPoundStake(Sint32 mode, Sint32 frame)
 {
     FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
@@ -239,8 +252,9 @@ void scIzumoRuinsPoundStake(Sint32 mode, Sint32 frame)
         scIzumoRuinsShowStakeState(fdActorGet(state->targetId));
 }
 
-// Frost on one of the two puddles either side of the stakes where the ladder comes down (metatiles
-// (8, 51) and (14, 51)) freezes it into a pillar of ice that Felix can jump onto.
+// Frost on one of the two puddles either side of the stakes where the ladder
+// comes down (metatiles (8, 51) and (14, 51)) freezes it into a pillar of ice
+// that Felix can jump onto.
 void scIzumoRuinsFreezePuddle(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -255,21 +269,24 @@ void scIzumoRuinsFreezePuddle(void)
     fdScriptEnd();
 }
 
-// Casting Sand while standing on one of the ruins' sand patches takes Felix into the sand: he moves
-// onto the metatiles of the map's overhead layer, which mark the sand, and can travel only through
-// sand, under the stakes and past what blocks the floor above. Cast off the sand, nothing changes.
+// Casting Sand while standing on one of the ruins' sand patches takes Felix
+// into the sand: he moves onto the metatiles of the map's overhead layer, which
+// mark the sand, and can travel only through sand, under the stakes and past
+// what blocks the floor above. Cast off the sand, nothing changes.
 void scIzumoRuinsSinkIntoSand(void)
 {
-    ACTOR *leader   = fdActorGet(MainRoutineStateWork.leaderActorId);
-    Sint32 metatile = scMapMetatileGetAttributes(
-        MAPGRID_LAYER_OVERHEAD, FIELD_METATILE(leader->x.fixed), FIELD_METATILE(leader->z.fixed));
+    ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
+    Sint32 metatile =
+        scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+                                   FIELD_METATILE(leader->x.fixed),
+                                   FIELD_METATILE(leader->z.fixed));
 
     if (METATILE_CODE(metatile) == METATILE_BEHAVIOR_SAND)
         leader->layer = MAPGRID_LAYER_OVERHEAD;
 }
 
-// As Sand wears off, Felix comes up out of the sand onto the ruins' floor, the metatiles of the
-// map's ground layer.
+// As Sand wears off, Felix comes up out of the sand onto the ruins' floor, the
+// metatiles of the map's ground layer.
 void scIzumoRuinsRiseOutOfSand(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -277,9 +294,10 @@ void scIzumoRuinsRiseOutOfSand(void)
     leader->layer = MAPGRID_LAYER_GROUND;
 }
 
-// Move (or a push) takes hold of a stone pillar: the one at the north end of the upper floor, or
-// one of the six round the stone tablet. Round the tablet, the metatile south of it between the
-// ring's two south pillars is first closed, so that no pillar can be set down in the way to it.
+// Move (or a push) takes hold of a stone pillar: the one at the north end of
+// the upper floor, or one of the six round the stone tablet. Round the tablet,
+// the metatile south of it between the ring's two south pillars is first
+// closed, so that no pillar can be set down in the way to it.
 void scIzumoRuinsStartMovingPillar(void)
 {
     if (MainRoutineStateWork.next == SCENE_IZUMO_RUINS_UPPER)
@@ -291,34 +309,38 @@ void scIzumoRuinsStartMovingPillar(void)
         Sint32 metatile = scMapMetatileGetAttributes(
             MAPGRID_LAYER_OVERHEAD, RING_SOUTH_GAP_COLUMN, RING_SOUTH_GAP_ROW);
 
-        metatile = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, metatile & METATILE_ATTRIBUTE_BITS);
-        scMapMetatileSetAttributes(
-            MAPGRID_LAYER_OVERHEAD, RING_SOUTH_GAP_COLUMN, RING_SOUTH_GAP_ROW, metatile);
+        metatile = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL,
+                                       metatile & METATILE_ATTRIBUTE_BITS);
+        scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD,
+                                   RING_SOUTH_GAP_COLUMN,
+                                   RING_SOUTH_GAP_ROW,
+                                   metatile);
         fdActorLiftTargetBlock(IzumoRuinsLowerPillars);
     }
 }
 
-// Move sets a stone pillar down; round the stone tablet the way in from the south is open floor
-// again.
+// Move sets a stone pillar down; round the stone tablet the way in from the
+// south is open floor again.
 void scIzumoRuinsFinishMovingPillar(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdActorPlaceMovedBlock();
     if (MainRoutineStateWork.next == SCENE_IZUMO_RUINS_LOWER)
-        scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD,
-                                   RING_SOUTH_GAP_COLUMN,
-                                   RING_SOUTH_GAP_ROW,
-                                   scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
-                                                              RING_SOUTH_GAP_COLUMN,
-                                                              RING_SOUTH_GAP_ROW)
-                                       & METATILE_ATTRIBUTE_BITS);
+        scMapMetatileSetAttributes(
+            MAPGRID_LAYER_OVERHEAD,
+            RING_SOUTH_GAP_COLUMN,
+            RING_SOUTH_GAP_ROW,
+            scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+                                       RING_SOUTH_GAP_COLUMN,
+                                       RING_SOUTH_GAP_ROW)
+                & METATILE_ATTRIBUTE_BITS);
     fdScriptEnd();
 }
 
-// Parch cast at the green pool in the west of the lower floor (metatiles (8, 14) to (14, 21)) dries
-// it for good: the water is gone, and its bed is floor that leads on towards the room of the stone
-// tablet.
+// Parch cast at the green pool in the west of the lower floor (metatiles (8,
+// 14) to (14, 21)) dries it for good: the water is gone, and its bed is floor
+// that leads on towards the room of the stone tablet.
 void scIzumoRuinsParchThePool(void)
 {
     fdScriptStart();
@@ -336,16 +358,19 @@ const CUE *scGetCues(void)
     return IzumoRuinsLowerCues;
 }
 
-// Sets up the scene being entered: the window in, its stone pillars and stakes, the upper floor's
-// puddles, and the lower floor's pool dried if Parch has dried it. Returns 0.
+// Sets up the scene being entered: the window in, its stone pillars and stakes,
+// the upper floor's puddles, and the lower floor's pool dried if Parch has
+// dried it. Returns 0.
 Sint32 scInit(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor;
     Sint32       height;
 
-    state->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    state->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     fdEffectStartBlankOverlay(0);
     if (MainRoutineStateWork.next == SCENE_IZUMO_RUINS_UPPER)
     {
@@ -355,8 +380,10 @@ Sint32 scInit(void)
     }
     else
     {
-        fdActorGet(ACTOR_RING_NORTHWEST_PILLAR)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-        fdActorGet(ACTOR_RING_NORTHEAST_PILLAR)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+        fdActorGet(ACTOR_RING_NORTHWEST_PILLAR)->priorityFlags |=
+            ACTOR_PRIORITY_IGNORES_RISES;
+        fdActorGet(ACTOR_RING_NORTHEAST_PILLAR)->priorityFlags |=
+            ACTOR_PRIORITY_IGNORES_RISES;
         fdActorPlaceBlocks(IzumoRuinsLowerPillars);
         scIzumoRuinsPlaceStakes((Uint16 *)IzumoRuinsLowerStakes);
         if (fdScriptGetFlag(FLAG_IZUMO_RUINS_POOL_PARCHED))
@@ -367,11 +394,13 @@ Sint32 scInit(void)
             if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
             {
                 actor  = fdActorGet(MainRoutineStateWork.leaderActorId);
-                height = fdMapGetTerrainHeight(
-                    actor->layer, actor->x.fixed, actor->z.fixed - actor->y.fixed);
+                height = fdMapGetTerrainHeight(actor->layer,
+                                               actor->x.fixed,
+                                               actor->z.fixed - actor->y.fixed);
                 actor->groundHeight = height;
                 actor->y.fixed      = height;
-                scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
+                scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId,
+                                          0);
             }
         }
     }
@@ -507,7 +536,9 @@ ACTOR_PLACE IzumoRuinsLowerActorPlacements[] = {
 // clang-format on
 
 CUE IzumoRuinsUpperCues[] = {
-    {CUE_EXIT, IZUMO_RUINS_UPPER_TO_IZUMO, CONDITION_ALWAYS, IZUMO_RUINS_UPPER_TO_IZUMO},
+    {CUE_EXIT,
+     IZUMO_RUINS_UPPER_TO_IZUMO, CONDITION_ALWAYS,
+     IZUMO_RUINS_UPPER_TO_IZUMO},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT,
@@ -541,7 +572,9 @@ CUE IzumoRuinsUpperCues[] = {
      ACTOR_UPPER_PILLAR, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoRuinsFinishMovingPillar)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scIzumoRuinsStartMovingPillar)},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scIzumoRuinsFinishMovingPillar)},
+    {CUE_PUSHED,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scIzumoRuinsFinishMovingPillar)},
     {CUE_TABLE_END},
 };
 

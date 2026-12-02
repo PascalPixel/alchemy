@@ -1,41 +1,51 @@
-// Vault Cave, the optional cave under Vault that the party can explore once it comes back to the
-// town (SceneIdVaultRevisit), with the Vambrace in a chest and Sap, the Venus Djinni, waiting
-// outside its far end. Its three parts are scenes of their own, all named Vault Cave (area 31).
+// Vault Cave, the optional cave under Vault that the party can explore once it
+// comes back to the town (SceneIdVaultRevisit), with the Vambrace in a chest
+// and Sap, the Venus Djinni, waiting outside its far end. Its three parts are
+// scenes of their own, all named Vault Cave (area 31).
 //
-// The way in is the passage Reveal uncovers among Vault's six gravestones, where the dog jumps once
-// given a Bone; a ladder leads down from it. The way out is a cave mouth in the town's north-east
-// cliff, above which the bell sent Sap.
+// The way in is the passage Reveal uncovers among Vault's six gravestones,
+// where the dog jumps once given a Bone; a ladder leads down from it. The way
+// out is a cave mouth in the town's north-east cliff, above which the bell sent
+// Sap.
 //
-// The cave is a side trip of puzzles for Move, Frost and Whirlwind. No one speaks, and the only
-// messages are "The door is tightly locked." and "Isaac flipped the switch."
+// The cave is a side trip of puzzles for Move, Frost and Whirlwind. No one
+// speaks, and the only messages are "The door is tightly locked." and "Isaac
+// flipped the switch."
 //
 // - SceneIdVaultCavePassage holds the foot of the ladder from Vault
-//   (VAULT_CAVE_PASSAGE_FROM_VAULT_REVISIT; Retreat leads there too). Its right-hand branch ends
-//   at a chest that is a Mimic (FIND_MIMIC). Its pool room has a switch on a ledge: flipping it
-//   shakes the cave and drains the pool (scVaultCaveFlipSwitch, FLAG_VAULT_CAVE_SWITCH_FLIPPED),
-//   and the water runs down into the floor of the northern room of SceneIdVaultCaveVambrace,
-//   which scInit draws dry until then. Coming down the ladder from Vault again resets the switch.
-// - SceneIdVaultCaveVambrace is up the left-hand branch. In the room of two flame pillars, stone
-//   pillars with a flame burning on top, Isaac pushes or Moves the west pillar east onto the floor
-//   switch marked with a flame (scVaultCavePushSouthernPillar, scVaultCaveMoveSouthernPillar): the
-//   puzzle chime plays and the wooden gate beyond opens (FLAG_VAULT_CAVE_SOUTH_PILLAR_ON_SWITCH).
-//   North of it is the room of six puddles, where drops of water fall from the ceiling one at a
-//   time. Frost freezes a puddle into a tall ice pillar whose top Isaac can leap across, and
-//   frozen pillars make a way over the room; a drop landing on one stops on its top. Up on the
-//   room's ledge, Whirlwind blows away the ivy over the way to the Vambrace's chest
-//   (FLAG_VAULT_CAVE_IVY_BLOWN_AWAY, kept while the party stays in the cave).
-// - SceneIdVaultCaveMouth leads out to the cave mouth (VAULT_CAVE_MOUTH_TO_VAULT_REVISIT). In its
-//   room of three flame pillars, Isaac must get the lower burning pillar north onto the floor
-//   switch below the wooden gate, past the unlit pillar in the way, while drops of water fall on a
-//   fixed beat (VaultCaveScheduleTicks). A drop that lands on the burning pillar puts its flame
-//   out (FLAG_VAULT_CAVE_NORTH_PILLAR_STRUCK), and an unlit pillar opens nothing until the room is
-//   entered again and the flame comes back.
+//   (VAULT_CAVE_PASSAGE_FROM_VAULT_REVISIT; Retreat leads there too). Its
+//   right-hand branch ends at a chest that is a Mimic (FIND_MIMIC). Its pool
+//   room has a switch on a ledge: flipping it shakes the cave and drains the
+//   pool (scVaultCaveFlipSwitch, FLAG_VAULT_CAVE_SWITCH_FLIPPED), and the water
+//   runs down into the floor of the northern room of SceneIdVaultCaveVambrace,
+//   which scInit draws dry until then. Coming down the ladder from Vault again
+//   resets the switch.
+// - SceneIdVaultCaveVambrace is up the left-hand branch. In the room of two
+//   flame pillars, stone pillars with a flame burning on top, Isaac pushes or
+//   Moves the west pillar east onto the floor switch marked with a flame
+//   (scVaultCavePushSouthernPillar, scVaultCaveMoveSouthernPillar): the puzzle
+//   chime plays and the wooden gate beyond opens
+//   (FLAG_VAULT_CAVE_SOUTH_PILLAR_ON_SWITCH). North of it is the room of six
+//   puddles, where drops of water fall from the ceiling one at a time. Frost
+//   freezes a puddle into a tall ice pillar whose top Isaac can leap across,
+//   and frozen pillars make a way over the room; a drop landing on one stops on
+//   its top. Up on the room's ledge, Whirlwind blows away the ivy over the way
+//   to the Vambrace's chest (FLAG_VAULT_CAVE_IVY_BLOWN_AWAY, kept while the
+//   party stays in the cave).
+// - SceneIdVaultCaveMouth leads out to the cave mouth
+//   (VAULT_CAVE_MOUTH_TO_VAULT_REVISIT). In its room of three flame pillars,
+//   Isaac must get the lower burning pillar north onto the floor switch below
+//   the wooden gate, past the unlit pillar in the way, while drops of water
+//   fall on a fixed beat (VaultCaveScheduleTicks). A drop that lands on the
+//   burning pillar puts its flame out (FLAG_VAULT_CAVE_NORTH_PILLAR_STRUCK),
+//   and an unlit pillar opens nothing until the room is entered again and the
+//   flame comes back.
 //
 // Each room has a door that only says it is locked (scVaultCaveShowLockedDoor).
 //
-// The pushes share scVaultCavePushPillarAhead, which moves the pillar the leader faces one
-// metatile unless another actor or the rock is in the way. The water drops run as events started
-// by scInit.
+// The pushes share scVaultCavePushPillarAhead, which moves the pillar the
+// leader faces one metatile unless another actor or the rock is in the way. The
+// water drops run as events started by scInit.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -78,27 +88,34 @@ static void              scVaultCaveUseUnderfootFrostPriorities(void);
 static void              scVaultCaveUseAutomaticFrostPriorities(void);
 static void              scVaultCaveSpawnSplash(ACTOR *src);
 
-// The map metatile a 16.16 coordinate lies in, by division: the same as FIELD_METATILE's shift but
-// for a coordinate below 0, which it rounds toward metatile 0.
+// The map metatile a 16.16 coordinate lies in, by division: the same as
+// FIELD_METATILE's shift but for a coordinate below 0, which it rounds toward
+// metatile 0.
 #define METATILE_OF(position) ((position) / toFIXED(16))
 
 // The metatile behaviors of the metatiles the scripts answer.
 typedef enum VAULT_CAVE_METATILE_BEHAVIOR
 {
-    // The switch on the ledge in the pool room: metatile (28, 29).
-    METATILE_BEHAVIOR_VAULT_CAVE_SWITCH          = 20,
-    // The floor of the room of three flame pillars, where Isaac pushes them: metatiles (12, 14) to
-    // (20, 17) and the switch's metatile (16, 12).
-    METATILE_BEHAVIOR_VAULT_CAVE_NORTHERN_PILLAR = 50,
-    // The floor of the room of two flame pillars, where Isaac pushes them: metatiles (10, 55) to
-    // (16, 55) and the rows either side.
+    METATILE_BEHAVIOR_VAULT_CAVE_SWITCH          = 20, // The switch on the
+                                                       // ledge in the pool
+                                                       // room: metatile (28,
+                                                       // 29).
+    METATILE_BEHAVIOR_VAULT_CAVE_NORTHERN_PILLAR = 50, // The floor of the room
+                                                       // of three flame
+                                                       // pillars, where Isaac
+                                                       // pushes them: metatiles
+                                                       // (12, 14) to (20, 17)
+                                                       // and the switch's
+                                                       // metatile (16, 12).
+    // The floor of the room of two flame pillars, where Isaac pushes them:
+    // metatiles (10, 55) to (16, 55) and the rows either side.
     METATILE_BEHAVIOR_VAULT_CAVE_SOUTHERN_PILLAR = 60,
     METATILE_BEHAVIOR_VAULT_CAVE_LOCKED_DOOR     = 99,
     METATILE_BEHAVIOR_VAULT_CAVE_CHEST           = 100
 } VAULT_CAVE_METATILE_BEHAVIOR;
 
-// Scene flags, and one area flag. The six puddles of SceneIdVaultCaveVambrace keep their frozen
-// state in six flags in a row, read by index as well.
+// Scene flags, and one area flag. The six puddles of SceneIdVaultCaveVambrace
+// keep their frozen state in six flags in a row, read by index as well.
 enum
 {
     // The upper western puddle, the first of the six.
@@ -108,11 +125,13 @@ enum
     FLAG_VAULT_CAVE_EAST_UPPER_PUDDLE_FROZEN       = FLAG_SCENE_TEMP(0x03),
     FLAG_VAULT_CAVE_EAST_LOWER_PUDDLE_FROZEN       = FLAG_SCENE_TEMP(0x04),
     FLAG_VAULT_CAVE_FAR_EAST_PUDDLE_FROZEN         = FLAG_SCENE_TEMP(0x05),
-    // A drop of water has put out the flame of the lower pillar in the room of three flame pillars.
-    // The drop's metatile matched the pillar's (scVaultCaveCatchDropOnActor).
-    FLAG_VAULT_CAVE_NORTH_PILLAR_STRUCK            = FLAG_SCENE_TEMP(0x07),
+    FLAG_VAULT_CAVE_NORTH_PILLAR_STRUCK =
+        FLAG_SCENE_TEMP(0x07), // A drop of water has put out the flame of the
+                               // lower pillar in the room of three flame
+                               // pillars. The drop's metatile matched the
+                               // pillar's (scVaultCaveCatchDropOnActor).
     // Whirlwind has blown the ivy away.
-    FLAG_VAULT_CAVE_IVY_BLOWN_AWAY                 = FLAG_AREA_TEMP(0x00)
+    FLAG_VAULT_CAVE_IVY_BLOWN_AWAY = FLAG_AREA_TEMP(0x00)
 };
 
 // SPRITE_FLAME_PILLAR's animations (flame_pillar.tsv).
@@ -122,49 +141,60 @@ typedef enum FLAME_PILLAR_ANIMATION
     FLAME_PILLAR_ANIMATION_BURNING = 2  // a flame flickering on top
 } FLAME_PILLAR_ANIMATION;
 
-// The actors of SceneIdVaultCaveVambrace, numbering the rows of VaultCaveVambraceActorPlacements.
+// The actors of SceneIdVaultCaveVambrace, numbering the rows of
+// VaultCaveVambraceActorPlacements.
 typedef enum VAULT_CAVE_VAMBRACE_ACTOR_ID
 {
-    // The burning pillar beside the wooden gate in the room of two flame pillars, two metatiles
-    // east of the floor switch. It is drawn underfoot when the party arrives by
-    // VAULT_CAVE_VAMBRACE_FROM_VAULT_CAVE_PASSAGE_SOUTH or
-    // VAULT_CAVE_VAMBRACE_SOUTH_FROM_FROST_ROOM.
-    ACTOR_PILLAR_EAST_OF_SOUTHERN_SWITCH = ACTOR_FIRST_PLACED,
-    // The west pillar, which goes onto the floor switch at metatile (15, 54).
-    ACTOR_SOUTHERN_PILLAR,
-    // The first of six drops of water that fall at random, one every 64 ticks
-    // (scVaultCaveUpdateRandomDrops). scVaultCaveSpawnSplash also uses their
-    // sprite for the splash where one lands.
-    ACTOR_FIRST_WATER_DROP,
-    // The six puddles under the drops, in their order and in the order of their flags
-    // (FLAG_VAULT_CAVE_WEST_UPPER_PUDDLE_FROZEN to FLAG_VAULT_CAVE_FAR_EAST_PUDDLE_FROZEN). Frost
-    // freezes each into an ice pillar, as in bilibin_cave.c, and a drop landing on one stops on its
-    // top, 32 pixels up.
+    ACTOR_PILLAR_EAST_OF_SOUTHERN_SWITCH =
+        ACTOR_FIRST_PLACED, // The burning pillar beside the wooden gate in the
+                            // room of two flame pillars, two metatiles east of
+                            // the floor switch. It is drawn underfoot when the
+                            // party arrives by
+                            // VAULT_CAVE_VAMBRACE_FROM_VAULT_CAVE_PASSAGE_SOUTH
+                            // or VAULT_CAVE_VAMBRACE_SOUTH_FROM_FROST_ROOM.
+    ACTOR_SOUTHERN_PILLAR,  // The west pillar, which goes onto the floor switch
+                            // at metatile (15, 54).
+    ACTOR_FIRST_WATER_DROP, // The first of six drops of water that fall at
+                            // random, one every 64 ticks
+                            // (scVaultCaveUpdateRandomDrops).
+                            // scVaultCaveSpawnSplash also uses their sprite for
+                            // the splash where one lands.
+    // The six puddles under the drops, in their order and in the order of their
+    // flags (FLAG_VAULT_CAVE_WEST_UPPER_PUDDLE_FROZEN to
+    // FLAG_VAULT_CAVE_FAR_EAST_PUDDLE_FROZEN). Frost freezes each into an ice
+    // pillar, as in bilibin_cave.c, and a drop landing on one stops on its top,
+    // 32 pixels up.
     ACTOR_WEST_UPPER_PUDDLE = ACTOR_FIRST_WATER_DROP + 6,
     ACTOR_WEST_LOWER_PUDDLE,
     ACTOR_INNER_WEST_LOWER_PUDDLE,
     ACTOR_EAST_UPPER_PUDDLE,
     ACTOR_EAST_LOWER_PUDDLE,
     ACTOR_FAR_EAST_PUDDLE,
-    // The ivy on the ledge above the room of six puddles, over the way to the Vambrace's chest
-    // (SPRITE_IVY, as in bilibin.c, drawn half as tall again). It is placed until Whirlwind blows
-    // it away (FLAG_VAULT_CAVE_IVY_BLOWN_AWAY).
-    ACTOR_IVY
+    ACTOR_IVY // The ivy on the ledge above the room of six puddles, over the
+              // way to the Vambrace's chest (SPRITE_IVY, as in bilibin.c, drawn
+              // half as tall again). It is placed until Whirlwind blows it away
+              // (FLAG_VAULT_CAVE_IVY_BLOWN_AWAY).
 } VAULT_CAVE_VAMBRACE_ACTOR_ID;
 
-// The actors of SceneIdVaultCaveMouth, numbering the rows of VaultCaveMouthActorPlacements. The
-// floor switch in the room of three flame pillars is map metatile (16, 12).
+// The actors of SceneIdVaultCaveMouth, numbering the rows of
+// VaultCaveMouthActorPlacements. The floor switch in the room of three flame
+// pillars is map metatile (16, 12).
 typedef enum VAULT_CAVE_MOUTH_ACTOR_ID
 {
-    // The burning pillar beside the wooden gate, two metatiles east of the floor switch.
-    ACTOR_PILLAR_EAST_OF_NORTHERN_SWITCH = ACTOR_FIRST_PLACED,
-    // The unlit pillar two metatiles south of the floor switch, in the way.
-    ACTOR_PILLAR_SOUTH_OF_NORTHERN_SWITCH,
-    // The lower burning pillar, which goes onto the floor switch.
-    ACTOR_NORTHERN_PILLAR,
-    // The first of four drops of water that fall on a fixed schedule
-    // (scVaultCaveUpdateTimedDrops).
-    ACTOR_FIRST_TIMED_WATER_DROP
+    ACTOR_PILLAR_EAST_OF_NORTHERN_SWITCH =
+        ACTOR_FIRST_PLACED,                // The burning pillar
+                                           // beside the wooden
+                                           // gate, two metatiles
+                                           // east of the floor
+                                           // switch.
+    ACTOR_PILLAR_SOUTH_OF_NORTHERN_SWITCH, // The unlit pillar two metatiles
+                                           // south of the floor switch, in the
+                                           // way.
+    ACTOR_NORTHERN_PILLAR,                 // The lower burning pillar, which
+                                           // goes onto the floor switch.
+    ACTOR_FIRST_TIMED_WATER_DROP           // The first of four drops of water
+                                           // that fall on a fixed schedule
+                                           // (scVaultCaveUpdateTimedDrops).
 } VAULT_CAVE_MOUTH_ACTOR_ID;
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -231,12 +261,14 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // Finds a placed actor with collision enabled at the requested map metatile.
-static ACTOR *scVaultCaveFindCollidableActorAtMetatile(Sint32 column, Sint32 row)
+static ACTOR *scVaultCaveFindCollidableActorAtMetatile(Sint32 column,
+                                                       Sint32 row)
 {
     FIELD_STATE *state = FieldStateWork;
     Uint32       actorSlot;
 
-    for (actorSlot = ACTOR_FIRST_PLACED; actorSlot <= ACTOR_LAST_ID; actorSlot++)
+    for (actorSlot = ACTOR_FIRST_PLACED; actorSlot <= ACTOR_LAST_ID;
+         actorSlot++)
     {
         ACTOR *actor = state->actors[actorSlot];
 
@@ -245,7 +277,8 @@ static ACTOR *scVaultCaveFindCollidableActorAtMetatile(Sint32 column, Sint32 row
         if (actor == NULL)
             continue;
 #endif
-        if (column == FIELD_METATILE(actor->x.fixed) && row == FIELD_METATILE(actor->z.fixed)
+        if (column == FIELD_METATILE(actor->x.fixed)
+            && row == FIELD_METATILE(actor->z.fixed)
             && actor->collisionFlags != 0)
         {
             return actor;
@@ -254,7 +287,8 @@ static ACTOR *scVaultCaveFindCollidableActorAtMetatile(Sint32 column, Sint32 row
     return NULL;
 }
 
-// Pushes the pillar Isaac faces one metatile, unless another pillar or the rock is in the way.
+// Pushes the pillar Isaac faces one metatile, unless another pillar or the rock
+// is in the way.
 static void scVaultCavePushPillarAhead(void)
 {
     ACTOR    *leader    = fdActorGet(ACTOR_PARTY_LEADER);
@@ -266,8 +300,12 @@ static void scVaultCavePushPillarAhead(void)
     Sint32    column;
     Sint32    row;
 
-    column = (leader->x.part[0].integer + (FIXEDtoINT(PushedActorDirectionSteps[direction]))) >> 4;
-    row    = (leader->z.part[0].integer + (Sint16)PushedActorDirectionSteps[direction]) >> 4;
+    column = (leader->x.part[0].integer
+              + (FIXEDtoINT(PushedActorDirectionSteps[direction])))
+          >> 4;
+    row    = (leader->z.part[0].integer
+              + (Sint16)PushedActorDirectionSteps[direction])
+          >> 4;
     pillar = scVaultCaveFindCollidableActorAtMetatile(column, row);
     // UB: the pillar's collisionFlags is read before the test for no pillar.
 #if FIX_NULL_DEREFERENCE
@@ -279,8 +317,8 @@ static void scVaultCavePushPillarAhead(void)
 #endif
         return;
     }
-    // SceneIdVaultCaveMouth's water drops are never pushed; in SceneIdVaultCaveVambrace these slots
-    // hold water drops too.
+    // SceneIdVaultCaveMouth's water drops are never pushed; in
+    // SceneIdVaultCaveVambrace these slots hold water drops too.
     for (dropIndex = 0; dropIndex <= 3; dropIndex++)
     {
         if (pillar == fdActorGet(dropIndex + ACTOR_FIRST_TIMED_WATER_DROP))
@@ -288,8 +326,12 @@ static void scVaultCavePushPillarAhead(void)
             return;
         }
     }
-    column = (pillar->x.part[0].integer + (FIXEDtoINT(PushedActorDirectionSteps[direction]))) >> 4;
-    row    = (pillar->z.part[0].integer + (Sint16)PushedActorDirectionSteps[direction]) >> 4;
+    column = (pillar->x.part[0].integer
+              + (FIXEDtoINT(PushedActorDirectionSteps[direction])))
+          >> 4;
+    row    = (pillar->z.part[0].integer
+              + (Sint16)PushedActorDirectionSteps[direction])
+          >> 4;
     beyond = scVaultCaveFindCollidableActorAtMetatile(column, row);
     if (beyond != NULL && (beyond->collisionFlags & ACTOR_SOLID))
     {
@@ -323,8 +365,8 @@ static void scVaultCavePushPillarAhead(void)
     fdActorSelectAnimation(leader, ANIM_STAND);
 }
 
-// Whirlwind on the ivy on the ledge above the room of six puddles blows it away, opening the way to
-// the Vambrace's chest.
+// Whirlwind on the ivy on the ledge above the room of six puddles blows it
+// away, opening the way to the Vambrace's chest.
 static void scVaultCaveUseWhirlwind(void)
 {
     gmFlagSet(FLAG_VAULT_CAVE_IVY_BLOWN_AWAY);
@@ -336,8 +378,8 @@ static void scVaultCaveShowLockedDoor(void)
     mnFieldMessageShow(MSGNO(MsgFieldDoorTightlyLocked), 1);
 }
 
-// Selects the room's cues: its exits, doors, chest and switch, its pillars to push, and its
-// Psynergy targets.
+// Selects the room's cues: its exits, doors, chest and switch, its pillars to
+// push, and its Psynergy targets.
 const CUE *scGetCues(void)
 {
     Sint16 sceneId = MainRoutineStateWork.next;
@@ -357,7 +399,8 @@ const CUE *scGetCues(void)
     return VaultCaveFallbackCues;
 }
 
-// Whether the west pillar of the room of two flame pillars stands on the floor switch.
+// Whether the west pillar of the room of two flame pillars stands on the floor
+// switch.
 static Bool scVaultCaveIsSouthernPillarOnSwitch(void)
 {
     ACTOR *pillar = fdActorGet(ACTOR_SOUTHERN_PILLAR);
@@ -371,7 +414,8 @@ static Bool scVaultCaveIsSouthernPillarOnSwitch(void)
     return FALSE;
 }
 
-// Once the pillar is on the floor switch, plays the puzzle chime and opens the wooden gate.
+// Once the pillar is on the floor switch, plays the puzzle chime and opens the
+// wooden gate.
 static inline void scVaultCaveCompleteSouthernSwitch(void)
 {
     if (scVaultCaveIsSouthernPillarOnSwitch() != 0)
@@ -382,9 +426,9 @@ static inline void scVaultCaveCompleteSouthernSwitch(void)
     }
 }
 
-// In the room of two flame pillars, up the left-hand branch, Isaac pushes a pillar a metatile.
-// Once the west pillar reaches the floor switch (metatile (15, 54)), the puzzle chime
-// plays and the wooden gate north of it opens.
+// In the room of two flame pillars, up the left-hand branch, Isaac pushes a
+// pillar a metatile. Once the west pillar reaches the floor switch (metatile
+// (15, 54)), the puzzle chime plays and the wooden gate north of it opens.
 static void scVaultCavePushSouthernPillar(void)
 {
     if (fdScriptGetFlag(FLAG_VAULT_CAVE_SOUTH_PILLAR_ON_SWITCH) == 0)
@@ -394,7 +438,8 @@ static void scVaultCavePushSouthernPillar(void)
     }
 }
 
-// Draws the room of two flame pillars' wooden gate open and lets the party through it.
+// Draws the room of two flame pillars' wooden gate open and lets the party
+// through it.
 static void scVaultCaveApplySouthernSwitchMetatiles(void)
 {
     fdMapGridCopyMetatiles(87, 50, 2, 4, 80, 50);
@@ -402,9 +447,9 @@ static void scVaultCaveApplySouthernSwitchMetatiles(void)
     fdMapGridCopyMetatileAttributes(16, 52, 1, 1, 16, 53);
 }
 
-// In the room of two flame pillars, Isaac uses Move on the west pillar: a great hand slides it a
-// metatile, and if that puts it on the floor switch the puzzle chime plays and the wooden gate
-// opens.
+// In the room of two flame pillars, Isaac uses Move on the west pillar: a great
+// hand slides it a metatile, and if that puts it on the floor switch the puzzle
+// chime plays and the wooden gate opens.
 static void scVaultCaveMoveSouthernPillar(void)
 {
     if (fdScriptGetFlag(FLAG_VAULT_CAVE_SOUTH_PILLAR_ON_SWITCH) == 0)
@@ -417,7 +462,8 @@ static void UNUSED scVaultCaveUnusedNoOperation(void)
 {
 }
 
-// Draws the room of three flame pillars' wooden gate open and lets the party through it.
+// Draws the room of three flame pillars' wooden gate open and lets the party
+// through it.
 static void scVaultCaveApplyNorthernSwitchMetatiles(void)
 {
     fdMapGridCopyMetatiles(90, 9, 2, 3, 80, 9);
@@ -425,7 +471,8 @@ static void scVaultCaveApplyNorthernSwitchMetatiles(void)
     fdMapGridCopyMetatileAttributes(17, 10, 1, 1, 17, 11);
 }
 
-// Whether the lower pillar of the room of three flame pillars stands on the floor switch.
+// Whether the lower pillar of the room of three flame pillars stands on the
+// floor switch.
 static Bool scVaultCaveIsNorthernPillarOnSwitch(void)
 {
     ACTOR *pillar = fdActorGet(ACTOR_NORTHERN_PILLAR);
@@ -439,7 +486,8 @@ static Bool scVaultCaveIsNorthernPillarOnSwitch(void)
     return FALSE;
 }
 
-// Opens the gate only for a pillar on the floor switch whose flame no drop has put out.
+// Opens the gate only for a pillar on the floor switch whose flame no drop has
+// put out.
 static inline void scVaultCaveCompleteNorthernSwitch(void)
 {
     if (gmFlagGet(FLAG_VAULT_CAVE_NORTH_PILLAR_ON_SWITCH) == 0)
@@ -456,35 +504,37 @@ static inline void scVaultCaveCompleteNorthernSwitch(void)
     }
 }
 
-// In the room of three flame pillars, on the way to the cave mouth, Isaac pushes a pillar a
-// metatile. If the lower pillar reaches the floor switch below the wooden gate (metatile (16, 12))
-// still burning, the puzzle chime plays and the gate opens; if a drop of water has put its flame
-// out, nothing happens.
+// In the room of three flame pillars, on the way to the cave mouth, Isaac
+// pushes a pillar a metatile. If the lower pillar reaches the floor switch
+// below the wooden gate (metatile (16, 12)) still burning, the puzzle chime
+// plays and the gate opens; if a drop of water has put its flame out, nothing
+// happens.
 static void scVaultCavePushNorthernPillar(void)
 {
     scVaultCavePushPillarAhead();
     scVaultCaveCompleteNorthernSwitch();
 }
 
-// In the room of three flame pillars, Isaac uses Move on the unlit pillar just south of the floor
-// switch. The great hand slides it a metatile like any pillar, even onto the switch, but an unlit
-// pillar opens nothing.
+// In the room of three flame pillars, Isaac uses Move on the unlit pillar just
+// south of the floor switch. The great hand slides it a metatile like any
+// pillar, even onto the switch, but an unlit pillar opens nothing.
 //
 // The script itself is empty: Move does the sliding.
 static void scVaultCaveMoveUnlitPillar(void)
 {
 }
 
-// In the room of three flame pillars, Isaac uses Move on the lower burning pillar: a great hand
-// slides it a metatile, and if that puts it on the floor switch still burning, the puzzle chime
-// plays and the wooden gate opens.
+// In the room of three flame pillars, Isaac uses Move on the lower burning
+// pillar: a great hand slides it a metatile, and if that puts it on the floor
+// switch still burning, the puzzle chime plays and the wooden gate opens.
 static void scVaultCaveMoveNorthernPillar(void)
 {
     scVaultCaveCompleteNorthernSwitch();
 }
 
-// In the room of six puddles, Isaac casts Frost on the north-west puddle (metatile (23, 32)), and
-// it freezes into a tall ice pillar whose top Isaac can leap across.
+// In the room of six puddles, Isaac casts Frost on the north-west puddle
+// (metatile (23, 32)), and it freezes into a tall ice pillar whose top Isaac
+// can leap across.
 static void scVaultCaveFreezeWestUpperPuddle(void)
 {
     ACTOR *target = fdActorGet(ACTOR_WEST_UPPER_PUDDLE);
@@ -494,14 +544,15 @@ static void scVaultCaveFreezeWestUpperPuddle(void)
     if (target != NULL)
     {
         fdActorGet(ACTOR_WEST_UPPER_PUDDLE)->motionFlags = 0;
-        target->priorityFlags                            = ACTOR_PRIORITY_AUTOMATIC;
+        target->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
     }
 
     gmFlagSet(FLAG_VAULT_CAVE_WEST_UPPER_PUDDLE_FROZEN);
 }
 
-// In the room of six puddles, Isaac casts Frost on the south-west puddle (metatile (23, 34)), and
-// it freezes into a tall ice pillar whose top Isaac can leap across.
+// In the room of six puddles, Isaac casts Frost on the south-west puddle
+// (metatile (23, 34)), and it freezes into a tall ice pillar whose top Isaac
+// can leap across.
 static void scVaultCaveFreezeWestLowerPuddle(void)
 {
     ACTOR *target = fdActorGet(ACTOR_WEST_LOWER_PUDDLE);
@@ -511,14 +562,15 @@ static void scVaultCaveFreezeWestLowerPuddle(void)
     if (target != NULL)
     {
         fdActorGet(ACTOR_WEST_LOWER_PUDDLE)->motionFlags = 0;
-        target->priorityFlags                            = ACTOR_PRIORITY_AUTOMATIC;
+        target->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
     }
 
     gmFlagSet(FLAG_VAULT_CAVE_WEST_LOWER_PUDDLE_FROZEN);
 }
 
-// In the room of six puddles, Isaac casts Frost on the puddle just east of the south-west one
-// (metatile (24, 34)), and it freezes into a tall ice pillar whose top Isaac can leap across.
+// In the room of six puddles, Isaac casts Frost on the puddle just east of the
+// south-west one (metatile (24, 34)), and it freezes into a tall ice pillar
+// whose top Isaac can leap across.
 static void scVaultCaveFreezeInnerWestLowerPuddle(void)
 {
     ACTOR *target = fdActorGet(ACTOR_INNER_WEST_LOWER_PUDDLE);
@@ -528,14 +580,15 @@ static void scVaultCaveFreezeInnerWestLowerPuddle(void)
     if (target != NULL)
     {
         fdActorGet(ACTOR_INNER_WEST_LOWER_PUDDLE)->motionFlags = 0;
-        target->priorityFlags                                  = ACTOR_PRIORITY_AUTOMATIC;
+        target->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
     }
 
     gmFlagSet(FLAG_VAULT_CAVE_INNER_WEST_LOWER_PUDDLE_FROZEN);
 }
 
-// In the room of six puddles, Isaac casts Frost on the north-east puddle (metatile (26, 32)), and
-// it freezes into a tall ice pillar whose top Isaac can leap across.
+// In the room of six puddles, Isaac casts Frost on the north-east puddle
+// (metatile (26, 32)), and it freezes into a tall ice pillar whose top Isaac
+// can leap across.
 static void scVaultCaveFreezeEastUpperPuddle(void)
 {
     ACTOR *target = fdActorGet(ACTOR_EAST_UPPER_PUDDLE);
@@ -547,14 +600,15 @@ static void scVaultCaveFreezeEastUpperPuddle(void)
         fdActorSetSpriteFlags(target, 0);
 
         fdActorGet(ACTOR_EAST_UPPER_PUDDLE)->motionFlags = 0;
-        target->priorityFlags                            = ACTOR_PRIORITY_AUTOMATIC;
+        target->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
     }
 
     gmFlagSet(FLAG_VAULT_CAVE_EAST_UPPER_PUDDLE_FROZEN);
 }
 
-// In the room of six puddles, Isaac casts Frost on the south-east puddle (metatile (26, 34)), and
-// it freezes into a tall ice pillar whose top Isaac can leap across.
+// In the room of six puddles, Isaac casts Frost on the south-east puddle
+// (metatile (26, 34)), and it freezes into a tall ice pillar whose top Isaac
+// can leap across.
 static void scVaultCaveFreezeEastLowerPuddle(void)
 {
     ACTOR *target = fdActorGet(ACTOR_EAST_LOWER_PUDDLE);
@@ -566,14 +620,15 @@ static void scVaultCaveFreezeEastLowerPuddle(void)
         fdActorSetSpriteFlags(target, 0);
 
         fdActorGet(ACTOR_EAST_LOWER_PUDDLE)->motionFlags = 0;
-        target->priorityFlags                            = ACTOR_PRIORITY_AUTOMATIC;
+        target->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
     }
 
     gmFlagSet(FLAG_VAULT_CAVE_EAST_LOWER_PUDDLE_FROZEN);
 }
 
-// In the room of six puddles, Isaac casts Frost on the far east puddle (metatile (28, 33)), and it
-// freezes into a tall ice pillar whose top Isaac can leap across.
+// In the room of six puddles, Isaac casts Frost on the far east puddle
+// (metatile (28, 33)), and it freezes into a tall ice pillar whose top Isaac
+// can leap across.
 static void scVaultCaveFreezeFarEastPuddle(void)
 {
     ACTOR *target = fdActorGet(ACTOR_FAR_EAST_PUDDLE);
@@ -585,7 +640,7 @@ static void scVaultCaveFreezeFarEastPuddle(void)
         fdActorSetSpriteFlags(target, 0);
 
         fdActorGet(ACTOR_FAR_EAST_PUDDLE)->motionFlags = 0;
-        target->priorityFlags                          = ACTOR_PRIORITY_AUTOMATIC;
+        target->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
     }
 
     gmFlagSet(FLAG_VAULT_CAVE_FAR_EAST_PUDDLE_FROZEN);
@@ -634,15 +689,16 @@ static void scVaultCaveUseAutomaticFrostPriorities(void)
     }
 }
 
-// The cave rumbles and shakes for eight seconds while the pool's water churns, then the water fades
-// away and the drained pool is drawn.
+// The cave rumbles and shakes for eight seconds while the pool's water churns,
+// then the water fades away and the drained pool is drawn.
 static void scVaultCaveRunRumble(void)
 {
-    MAP_GRID_LAYER_SCROLL *layer = &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->layers[2];
-    Sint32                 frame;
-    Sint32                 fadeLevel;
-    Sint32                 lowFadeLevel;
-    Sint32                 upperFadeBits;
+    MAP_GRID_LAYER_SCROLL *layer =
+        &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->layers[2];
+    Sint32 frame;
+    Sint32 fadeLevel;
+    Sint32 lowFadeLevel;
+    Sint32 upperFadeBits;
 
     fdScriptStart();
     if (TickCount & 1)
@@ -663,21 +719,24 @@ static void scVaultCaveRunRumble(void)
     {
         Uint32 scrollDrift = syRandomBelow(2048);
 
-        layer->phaseY      = (double)layer->phaseY - (4718.592 - (double)scrollDrift);
+        layer->phaseY =
+            (double)layer->phaseY - (4718.592 - (double)scrollDrift);
         fdScriptWait(1);
     }
     fadeLevel     = 6;
     lowFadeLevel  = 6;
     frame         = 0;
-    // The water fades off the floor in four steps, one every 20 ticks. The blend is packed as if it
-    // were a colour, the levels in RGB's three fields: REG_BLDALPHA reads lowFadeLevel as the
-    // water's weight and the first level, in the blue field, as the floor's, 24, above full; the
-    // green field falls in unused bits.
+    // The water fades off the floor in four steps, one every 20 ticks. The
+    // blend is packed as if it were a colour, the levels in RGB's three fields:
+    // REG_BLDALPHA reads lowFadeLevel as the water's weight and the first
+    // level, in the blue field, as the floor's, 24, above full; the green field
+    // falls in unused bits.
     upperFadeBits = fadeLevel << BLUE_SHIFT;
     for (; frame <= 69; frame++)
     {
         syIOWriteQueueStore16((Uint32)&REG_BLDALPHA,
-                              upperFadeBits | (fadeLevel << GREEN_SHIFT) | lowFadeLevel);
+                              upperFadeBits | (fadeLevel << GREEN_SHIFT)
+                                  | lowFadeLevel);
         fdScriptWait(1);
         if (frame % 20 == 0)
         {
@@ -692,11 +751,13 @@ static void scVaultCaveRunRumble(void)
     fdScriptEnd();
 }
 
-// Isaac flips the switch on the ledge in the pool room (metatile (28, 29)). "Isaac flipped the
-// switch." The cave rumbles and shakes, and the pool drains away, and its water runs down into the
-// northern room of SceneIdVaultCaveVambrace below, whose floor scInit draws dry until then.
+// Isaac flips the switch on the ledge in the pool room (metatile (28, 29)).
+// "Isaac flipped the switch." The cave rumbles and shakes, and the pool drains
+// away, and its water runs down into the northern room of
+// SceneIdVaultCaveVambrace below, whose floor scInit draws dry until then.
 //
-// The switch can be flipped once each time the party comes down the ladder from Vault.
+// The switch can be flipped once each time the party comes down the ladder from
+// Vault.
 static void scVaultCaveFlipSwitch(void)
 {
     Sint32 destColumn;
@@ -721,8 +782,8 @@ static void scVaultCaveFlipSwitch(void)
     }
 }
 
-// Whether a drop of water about to land is over the given actor's metatile; if so, the drop is sent
-// back up to fall again.
+// Whether a drop of water about to land is over the given actor's metatile; if
+// so, the drop is sent back up to fall again.
 static Sint32 scVaultCaveCatchDropOnActor(Sint32 subjectActorId)
 {
     ACTOR *subject = fdActorGet(subjectActorId);
@@ -754,8 +815,9 @@ static Sint32 scVaultCaveCatchDropOnActor(Sint32 subjectActorId)
     return 0;
 }
 
-// In the room of three flame pillars, lets the four drops of water fall on their fixed beat,
-// splashing where they land and putting out the lower pillar's flame if one lands on it.
+// In the room of three flame pillars, lets the four drops of water fall on
+// their fixed beat, splashing where they land and putting out the lower
+// pillar's flame if one lands on it.
 static void scVaultCaveUpdateTimedDrops(void)
 {
     Sint32 dropIndex;
@@ -773,7 +835,7 @@ static void scVaultCaveUpdateTimedDrops(void)
         scheduleIndex = VaultCaveScheduleIndex;
         if (VaultCaveScheduleTicks[scheduleIndex] == VaultCaveScheduleTimer)
         {
-            drop          = fdActorGet((scheduleIndex + ACTOR_FIRST_TIMED_WATER_DROP));
+            drop = fdActorGet((scheduleIndex + ACTOR_FIRST_TIMED_WATER_DROP));
             drop->gravity = toFIXED(1) / 25;
             if (++VaultCaveScheduleIndex > 3)
             {
@@ -799,7 +861,8 @@ static void scVaultCaveUpdateTimedDrops(void)
         // A water drop landing on either movable pillar restarts at the top.
         if (scVaultCaveCatchDropOnActor(ACTOR_NORTHERN_PILLAR) != 0)
         {
-            fdActorSetAnimation(ACTOR_NORTHERN_PILLAR, FLAME_PILLAR_ANIMATION_UNLIT);
+            fdActorSetAnimation(ACTOR_NORTHERN_PILLAR,
+                                FLAME_PILLAR_ANIMATION_UNLIT);
             if (fdScriptGetFlag(FLAG_VAULT_CAVE_NORTH_PILLAR_STRUCK) == 0)
             {
                 gmFlagSet(FLAG_VAULT_CAVE_NORTH_PILLAR_STRUCK);
@@ -810,15 +873,16 @@ static void scVaultCaveUpdateTimedDrops(void)
                 sySoundPlay(SE_DRIP);
             }
         }
-        if (scVaultCaveCatchDropOnActor(ACTOR_PILLAR_SOUTH_OF_NORTHERN_SWITCH) != 0)
+        if (scVaultCaveCatchDropOnActor(ACTOR_PILLAR_SOUTH_OF_NORTHERN_SWITCH)
+            != 0)
         {
             sySoundPlay(SE_DRIP);
         }
     }
 }
 
-// In the room of six puddles, lets a drop of water chosen at random fall every 64 ticks, onto its
-// puddle or onto the top of its ice pillar.
+// In the room of six puddles, lets a drop of water chosen at random fall every
+// 64 ticks, onto its puddle or onto the top of its ice pillar.
 static void scVaultCaveUpdateRandomDrops(void)
 {
     Sint32 dropIndex;
@@ -831,15 +895,16 @@ static void scVaultCaveUpdateRandomDrops(void)
         if ((++VaultCaveDropTicks & 63) == 0)
         {
             VaultCaveSelectedDrop = syMathRemainderUnsigned(syRandomNext(), 6);
-            drop                  = fdActorGet(VaultCaveSelectedDrop + ACTOR_FIRST_WATER_DROP);
-            drop->gravity         = toFIXED(1) / 25;
+            drop = fdActorGet(VaultCaveSelectedDrop + ACTOR_FIRST_WATER_DROP);
+            drop->gravity = toFIXED(1) / 25;
         }
-        // A drop goes back up once it reaches its puddle, or the top of the ice pillar 32 pixels up
-        // when the puddle is frozen.
+        // A drop goes back up once it reaches its puddle, or the top of the ice
+        // pillar 32 pixels up when the puddle is frozen.
         for (dropIndex = 0; dropIndex <= 5; dropIndex++)
         {
             drop   = fdActorGet((dropIndex + ACTOR_FIRST_WATER_DROP));
-            frozen = gmFlagGet((dropIndex + FLAG_VAULT_CAVE_WEST_UPPER_PUDDLE_FROZEN));
+            frozen = gmFlagGet(
+                (dropIndex + FLAG_VAULT_CAVE_WEST_UPPER_PUDDLE_FROZEN));
             if (frozen != 0)
             {
                 if (drop->velocityY <= 0)
@@ -874,7 +939,8 @@ static void scVaultCaveUpdateRandomDrops(void)
 }
 
 // Offsets an actor's current position by a polar displacement.
-static void scVaultCaveOffsetActorRadially(ACTOR *actor, Sint32 radius, Sint32 angle)
+static void
+scVaultCaveOffsetActorRadially(ACTOR *actor, Sint32 radius, Sint32 angle)
 {
     Sint32 dest[3];
 
@@ -895,7 +961,8 @@ static void scVaultCaveSpawnSplash(ACTOR *src)
 
     for (dropIndex = 0; dropIndex < 4; dropIndex++)
     {
-        drop = scFieldActorCreate(SPRITE_DROPLET, src->x.fixed, src->y.fixed, src->z.fixed);
+        drop = scFieldActorCreate(
+            SPRITE_DROPLET, src->x.fixed, src->y.fixed, src->z.fixed);
         if (drop == NULL)
             break;
         drop->scaleY         = toFIXED(11) / 20;
@@ -931,7 +998,8 @@ static void scVaultCaveStartRandomDrops(void)
     sySetTickEvent(scVaultCaveUpdateRandomDrops, EVENT_PASS_TICK);
 }
 
-// Readies the room of three flame pillars' drops of water and starts them falling.
+// Readies the room of three flame pillars' drops of water and starts them
+// falling.
 static void scVaultCaveStartTimedDrops(void)
 {
     Sint32 actorSlot = ACTOR_FIRST_TIMED_WATER_DROP;
@@ -954,8 +1022,8 @@ static void scVaultCaveStartTimedDrops(void)
     sySetTickEvent(scVaultCaveUpdateTimedDrops, EVENT_PASS_TICK);
 }
 
-// Arriving in any room of Vault Cave restores the room's puzzles and actors. It then sets the
-// Retreat destination, the foot of the ladder from Vault.
+// Arriving in any room of Vault Cave restores the room's puzzles and actors. It
+// then sets the Retreat destination, the foot of the ladder from Vault.
 Sint32 scInit(void)
 {
     FieldStateWork->transition =
@@ -964,10 +1032,10 @@ Sint32 scInit(void)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case VAULT_CAVE_PASSAGE_WATER_ROOM_FROM_NORTH_WEST:
-            case VAULT_CAVE_PASSAGE_FROM_VAULT_CAVE_VAMBRACE_EAST:
+            case VAULT_CAVE_PASSAGE_WATER_ROOM_FROM_NORTH_WEST        :
+            case VAULT_CAVE_PASSAGE_FROM_VAULT_CAVE_VAMBRACE_EAST     :
             case VAULT_CAVE_PASSAGE_FROM_VAULT_CAVE_VAMBRACE_SOUTHEAST:
-            case VAULT_CAVE_PASSAGE_WATER_ROOM_FROM_CHEST:
+            case VAULT_CAVE_PASSAGE_WATER_ROOM_FROM_CHEST             :
             case VAULT_CAVE_PASSAGE_WATER_ROOM_FROM_NORTH_EAST:
                 if (gmFlagGet(FLAG_VAULT_CAVE_SWITCH_FLIPPED) == 0)
                 {
@@ -998,8 +1066,8 @@ Sint32 scInit(void)
         switch (MainRoutineStateWork.entrance)
         {
             case VAULT_CAVE_VAMBRACE_FROM_VAULT_CAVE_PASSAGE_NORTH:
-            case VAULT_CAVE_VAMBRACE_FROM_VAULT_CAVE_MOUTH_NORTH:
-            case VAULT_CAVE_VAMBRACE_NORTH_FROM_FROST_ROOM:
+            case VAULT_CAVE_VAMBRACE_FROM_VAULT_CAVE_MOUTH_NORTH  :
+            case VAULT_CAVE_VAMBRACE_NORTH_FROM_FROST_ROOM        :
             case VAULT_CAVE_VAMBRACE_NORTH_FROM_WEST:
                 if (gmFlagGet(FLAG_VAULT_CAVE_SWITCH_FLIPPED) == 0)
                 {
@@ -1017,35 +1085,43 @@ Sint32 scInit(void)
                 scVaultCaveStartRandomDrops();
                 if (gmFlagGet(FLAG_VAULT_CAVE_WEST_UPPER_PUDDLE_FROZEN) != 0)
                 {
-                    fdActorSetAnimation(ACTOR_WEST_UPPER_PUDDLE, PUDDLE_ANIMATION_PILLAR);
+                    fdActorSetAnimation(ACTOR_WEST_UPPER_PUDDLE,
+                                        PUDDLE_ANIMATION_PILLAR);
                     scVaultCaveFreezeWestUpperPuddle();
                 }
                 if (gmFlagGet(FLAG_VAULT_CAVE_WEST_LOWER_PUDDLE_FROZEN) != 0)
                 {
-                    fdActorSetAnimation(ACTOR_WEST_LOWER_PUDDLE, PUDDLE_ANIMATION_PILLAR);
+                    fdActorSetAnimation(ACTOR_WEST_LOWER_PUDDLE,
+                                        PUDDLE_ANIMATION_PILLAR);
                     scVaultCaveFreezeWestLowerPuddle();
                 }
-                if (gmFlagGet(FLAG_VAULT_CAVE_INNER_WEST_LOWER_PUDDLE_FROZEN) != 0)
+                if (gmFlagGet(FLAG_VAULT_CAVE_INNER_WEST_LOWER_PUDDLE_FROZEN)
+                    != 0)
                 {
-                    fdActorSetAnimation(ACTOR_INNER_WEST_LOWER_PUDDLE, PUDDLE_ANIMATION_PILLAR);
+                    fdActorSetAnimation(ACTOR_INNER_WEST_LOWER_PUDDLE,
+                                        PUDDLE_ANIMATION_PILLAR);
                     scVaultCaveFreezeInnerWestLowerPuddle();
                 }
                 if (gmFlagGet(FLAG_VAULT_CAVE_EAST_UPPER_PUDDLE_FROZEN) != 0)
                 {
-                    fdActorSetAnimation(ACTOR_EAST_UPPER_PUDDLE, PUDDLE_ANIMATION_PILLAR);
+                    fdActorSetAnimation(ACTOR_EAST_UPPER_PUDDLE,
+                                        PUDDLE_ANIMATION_PILLAR);
                     scVaultCaveFreezeEastUpperPuddle();
                 }
                 if (gmFlagGet(FLAG_VAULT_CAVE_EAST_LOWER_PUDDLE_FROZEN) != 0)
                 {
-                    fdActorSetAnimation(ACTOR_EAST_LOWER_PUDDLE, PUDDLE_ANIMATION_PILLAR);
+                    fdActorSetAnimation(ACTOR_EAST_LOWER_PUDDLE,
+                                        PUDDLE_ANIMATION_PILLAR);
                     scVaultCaveFreezeEastLowerPuddle();
                 }
                 if (gmFlagGet(FLAG_VAULT_CAVE_FAR_EAST_PUDDLE_FROZEN) != 0)
                 {
-                    fdActorSetAnimation(ACTOR_FAR_EAST_PUDDLE, PUDDLE_ANIMATION_PILLAR);
+                    fdActorSetAnimation(ACTOR_FAR_EAST_PUDDLE,
+                                        PUDDLE_ANIMATION_PILLAR);
                     scVaultCaveFreezeFarEastPuddle();
                 }
-                sySetTickEvent(scVaultCaveUpdatePuddlePriorities, EVENT_PASS_TICK);
+                sySetTickEvent(scVaultCaveUpdatePuddlePriorities,
+                               EVENT_PASS_TICK);
                 break;
             case VAULT_CAVE_VAMBRACE_FROM_VAULT_CAVE_PASSAGE_SOUTH:
             case VAULT_CAVE_VAMBRACE_SOUTH_FROM_FROST_ROOM:
@@ -1054,40 +1130,55 @@ Sint32 scInit(void)
                     scVaultCaveApplySouthernSwitchMetatiles();
                     fdActorSetPos(ACTOR_SOUTHERN_PILLAR, 248, 876);
                 }
-                fdActorGet(ACTOR_PILLAR_EAST_OF_SOUTHERN_SWITCH)->priorityFlags =
-                    ACTOR_PRIORITY_UNDERFOOT;
+                fdActorGet(ACTOR_PILLAR_EAST_OF_SOUTHERN_SWITCH)
+                    ->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
                 break;
         }
-        fdActorSetAnimation(ACTOR_PILLAR_EAST_OF_SOUTHERN_SWITCH, FLAME_PILLAR_ANIMATION_BURNING);
-        fdActorSetAnimation(ACTOR_SOUTHERN_PILLAR, FLAME_PILLAR_ANIMATION_BURNING);
-        fdActorSetSpriteFlags(fdActorGet(ACTOR_PILLAR_EAST_OF_SOUTHERN_SWITCH), 0);
+        fdActorSetAnimation(ACTOR_PILLAR_EAST_OF_SOUTHERN_SWITCH,
+                            FLAME_PILLAR_ANIMATION_BURNING);
+        fdActorSetAnimation(ACTOR_SOUTHERN_PILLAR,
+                            FLAME_PILLAR_ANIMATION_BURNING);
+        fdActorSetSpriteFlags(fdActorGet(ACTOR_PILLAR_EAST_OF_SOUTHERN_SWITCH),
+                              0);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_SOUTHERN_PILLAR), 0);
         fdActorGet(ACTOR_SOUTHERN_PILLAR)->collisionFlags = ACTOR_SOLID;
     }
     if (MainRoutineStateWork.next == SCENE_VAULT_CAVE_MOUTH)
     {
-        fdActorSetAnimation(ACTOR_PILLAR_EAST_OF_NORTHERN_SWITCH, FLAME_PILLAR_ANIMATION_BURNING);
+        fdActorSetAnimation(ACTOR_PILLAR_EAST_OF_NORTHERN_SWITCH,
+                            FLAME_PILLAR_ANIMATION_BURNING);
         if (gmFlagGet(FLAG_VAULT_CAVE_NORTH_PILLAR_STRUCK) == 0)
         {
-            fdActorSetAnimation(ACTOR_NORTHERN_PILLAR, FLAME_PILLAR_ANIMATION_BURNING);
+            fdActorSetAnimation(ACTOR_NORTHERN_PILLAR,
+                                FLAME_PILLAR_ANIMATION_BURNING);
         }
-        fdActorSetSpriteFlags(fdActorGet(ACTOR_PILLAR_EAST_OF_NORTHERN_SWITCH), 0);
+        fdActorSetSpriteFlags(fdActorGet(ACTOR_PILLAR_EAST_OF_NORTHERN_SWITCH),
+                              0);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_NORTHERN_PILLAR), 0);
-        fdActorSetSpriteFlags(fdActorGet(ACTOR_PILLAR_SOUTH_OF_NORTHERN_SWITCH), 0);
-        fdActorGet(ACTOR_NORTHERN_PILLAR)->collisionFlags                 |= ACTOR_BLOCKED_BY_SOLID;
-        fdActorGet(ACTOR_PILLAR_SOUTH_OF_NORTHERN_SWITCH)->collisionFlags |= ACTOR_BLOCKED_BY_SOLID;
+        fdActorSetSpriteFlags(fdActorGet(ACTOR_PILLAR_SOUTH_OF_NORTHERN_SWITCH),
+                              0);
+        fdActorGet(ACTOR_NORTHERN_PILLAR)->collisionFlags |=
+            ACTOR_BLOCKED_BY_SOLID;
+        fdActorGet(ACTOR_PILLAR_SOUTH_OF_NORTHERN_SWITCH)->collisionFlags |=
+            ACTOR_BLOCKED_BY_SOLID;
         switch (MainRoutineStateWork.entrance)
         {
             case VAULT_CAVE_MOUTH_NORTH_FROM_SOUTH:
             case VAULT_CAVE_MOUTH_FROM_VAULT_CAVE_VAMBRACE_NORTH:
                 scVaultCaveStartTimedDrops();
-                fdActorGet(ACTOR_FIRST_TIMED_WATER_DROP)->collisionFlags          = ACTOR_PUSHABLE;
-                fdActorGet(ACTOR_FIRST_TIMED_WATER_DROP + 1)->collisionFlags      = ACTOR_PUSHABLE;
-                fdActorGet(ACTOR_FIRST_TIMED_WATER_DROP + 2)->collisionFlags      = ACTOR_PUSHABLE;
-                fdActorGet(ACTOR_FIRST_TIMED_WATER_DROP + 3)->collisionFlags      = ACTOR_PUSHABLE;
-                fdActorGet(ACTOR_PILLAR_EAST_OF_NORTHERN_SWITCH)->collisionFlags  = ACTOR_SOLID;
-                fdActorGet(ACTOR_NORTHERN_PILLAR)->collisionFlags                 = ACTOR_SOLID;
-                fdActorGet(ACTOR_PILLAR_SOUTH_OF_NORTHERN_SWITCH)->collisionFlags = ACTOR_SOLID;
+                fdActorGet(ACTOR_FIRST_TIMED_WATER_DROP)->collisionFlags =
+                    ACTOR_PUSHABLE;
+                fdActorGet(ACTOR_FIRST_TIMED_WATER_DROP + 1)->collisionFlags =
+                    ACTOR_PUSHABLE;
+                fdActorGet(ACTOR_FIRST_TIMED_WATER_DROP + 2)->collisionFlags =
+                    ACTOR_PUSHABLE;
+                fdActorGet(ACTOR_FIRST_TIMED_WATER_DROP + 3)->collisionFlags =
+                    ACTOR_PUSHABLE;
+                fdActorGet(ACTOR_PILLAR_EAST_OF_NORTHERN_SWITCH)
+                    ->collisionFlags                              = ACTOR_SOLID;
+                fdActorGet(ACTOR_NORTHERN_PILLAR)->collisionFlags = ACTOR_SOLID;
+                fdActorGet(ACTOR_PILLAR_SOUTH_OF_NORTHERN_SWITCH)
+                    ->collisionFlags = ACTOR_SOLID;
                 if (gmFlagGet(FLAG_VAULT_CAVE_NORTH_PILLAR_ON_SWITCH) != 0)
                 {
                     scVaultCaveApplyNorthernSwitchMetatiles();
@@ -1096,14 +1187,16 @@ Sint32 scInit(void)
                 break;
         }
     }
-    // Retreat always returns to the foot of SceneIdVaultCavePassage's ladder from Vault.
-    MainRoutineStateWork.retreatEntrance = VAULT_CAVE_PASSAGE_FROM_VAULT_REVISIT;
-    MainRoutineStateWork.retreatScene    = SCENE_VAULT_CAVE_PASSAGE;
+    // Retreat always returns to the foot of SceneIdVaultCavePassage's ladder
+    // from Vault.
+    MainRoutineStateWork.retreatEntrance =
+        VAULT_CAVE_PASSAGE_FROM_VAULT_REVISIT;
+    MainRoutineStateWork.retreatScene = SCENE_VAULT_CAVE_PASSAGE;
     return 0;
 }
 
-// The cave keeps its pushed-actor steps with its read-only data, though they are not const: the
-// pushes read the step again after each call.
+// The cave keeps its pushed-actor steps with its read-only data, though they
+// are not const: the pushes read the step again after each call.
 #define PUSHED_ACTOR_TABLES_READ_ONLY
 #include "shared/pushed_actor_direction_steps.c"
 // clang-format off
@@ -1476,12 +1569,12 @@ Uint32 VaultCaveScheduleTicks[] = {
 };
 // clang-format on
 
-// The tick of the drops' 191-tick beat, and the timed drop that falls next when it reaches that
-// drop's tick in VaultCaveScheduleTicks.
+// The tick of the drops' 191-tick beat, and the timed drop that falls next when
+// it reaches that drop's tick in VaultCaveScheduleTicks.
 Sint32 VaultCaveScheduleTimer = 0;
 Sint32 VaultCaveScheduleIndex = 0;
 
-// The ticks counted for the random drops, one picked every 64 ticks, and the one picked, from the
-// first of the six.
+// The ticks counted for the random drops, one picked every 64 ticks, and the
+// one picked, from the first of the six.
 Sint32 VaultCaveDropTicks     = 0;
 Sint32 VaultCaveSelectedDrop  = 0;

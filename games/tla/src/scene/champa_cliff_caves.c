@@ -1,15 +1,19 @@
-// The caves in Champa's cliff, where the sailors and their families live, in four scenes of this
-// overlay climbing the cliff level by level: the lowest caves, entered from the village by the
-// mouth Briggs's sailors watch (SceneIdChampaCliffCavesLower); the homes above them
-// (ChampaCliffCavesMiddle); the level with Obaba's door and Briggs's home (ChampaCliffCavesUpper);
-// and at the top Obaba's forge room (ChampaCliffCavesForge). Before Briggs is home, knocking at
-// Obaba's door only brings her out to ask after her grandson
-// (scChampaCliffCavesObabaAsksForBriggs). Once he has fled up here from Felix, walking into the
-// forge room finds Briggs with her, and she throws her salamander into the forge to come out as
-// Avimander (scChampaCliffCavesFightAvimander). Beaten, she hears what Briggs has done
-// (scChampaCliffCavesObabaMournsSalamander), and afterwards forges the three prongs the party
-// brings her into the Trident of Ankohl (scChampaCliffCavesObabaForgesTrident), which Reveal's path
-// across the pit reaches (scChampaCliffCavesRevealPath).
+// The caves in Champa's cliff, where the sailors and their families live, in
+// four scenes of this overlay climbing the cliff level by level: the lowest
+// caves, entered from the village by the mouth Briggs's sailors watch
+// (SceneIdChampaCliffCavesLower); the homes above them
+// (ChampaCliffCavesMiddle); the level with Obaba's door and Briggs's home
+// (ChampaCliffCavesUpper); and at the top Obaba's forge room
+// (ChampaCliffCavesForge). Before Briggs is home, knocking at Obaba's door only
+// brings her out to ask after her grandson
+// (scChampaCliffCavesObabaAsksForBriggs). Once he has fled up here from Felix,
+// walking into the forge room finds Briggs with her, and she throws her
+// salamander into the forge to come out as Avimander
+// (scChampaCliffCavesFightAvimander). Beaten, she hears what Briggs has done
+// (scChampaCliffCavesObabaMournsSalamander), and afterwards forges the three
+// prongs the party brings her into the Trident of Ankohl
+// (scChampaCliffCavesObabaForgesTrident), which Reveal's path across the pit
+// reaches (scChampaCliffCavesRevealPath).
 
 #include "field/field_engine.h"
 #include "field/script_inline.h"
@@ -18,21 +22,22 @@
 
 // Set once Avimander is beaten and Obaba has heard the truth about Briggs.
 #define FLAG_CHAMPA_AVIMANDER_BEATEN     0x97e
-// The party hands Obaba the prongs one by one: set as she sees the first, the second, and as she
-// forges the three into the Trident.
+// The party hands Obaba the prongs one by one: set as she sees the first, the
+// second, and as she forges the three into the Trident.
 #define FLAG_OBABA_SAW_FIRST_PRONG       0x975
 #define FLAG_OBABA_SAW_SECOND_PRONG      0x976
 #define FLAG_TRIDENT_FORGED              0x977
 // The Trident has been picked up from Obaba's forge.
 #define FLAG_TRIDENT_TAKEN               0x978
-// Set as Briggs first stops the party at Avimander's room ("Hold it right there!"); on a later
-// visit he greets them with "Back for more?".
+// Set as Briggs first stops the party at Avimander's room ("Hold it right
+// there!"); on a later visit he greets them with "Back for more?".
 #define FLAG_CHAMPA_BRIGGS_STOPPED_PARTY 0x974
 
 // Where the party comes back to the Avimander's room after losing to it
-// (fdScriptSetDefeatDestination) or beating it, the second numbered 99 as The Broken Seal's Altin
-// Peak numbers its own; the party then stands in the forge room by its way in from the passage west
-// of it (ENTRANCE_FORGE_ROOM, which exit 22 leads to).
+// (fdScriptSetDefeatDestination) or beating it, the second numbered 99 as The
+// Broken Seal's Altin Peak numbers its own; the party then stands in the forge
+// room by its way in from the passage west of it (ENTRANCE_FORGE_ROOM, which
+// exit 22 leads to).
 enum
 {
     ENTRANCE_FORGE_ROOM             = 23,
@@ -40,9 +45,9 @@ enum
     ENTRANCE_AFTER_AVIMANDER_BATTLE = 99
 };
 
-// The map metatiles the caves' step and examine cues answer: Obaba's door, whose metatile takes the
-// number of the exit into her home, the knock at it, and the way into her forge room from the
-// passage west of it.
+// The map metatiles the caves' step and examine cues answer: Obaba's door,
+// whose metatile takes the number of the exit into her home, the knock at it,
+// and the way into her forge room from the passage west of it.
 typedef enum CHAMPA_CLIFF_CAVES_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_OBABAS_DOOR          = 15,
@@ -50,15 +55,17 @@ typedef enum CHAMPA_CLIFF_CAVES_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_KNOCK_AT_OBABAS_DOOR = 40
 } CHAMPA_CLIFF_CAVES_METATILE_BEHAVIOR;
 
-// Avimander's battle: slot 5 of ENCOUNTER_ZONE_SERPENT, between the Serpent's and Poseidon's.
+// Avimander's battle: slot 5 of ENCOUNTER_ZONE_SERPENT, between the Serpent's
+// and Poseidon's.
 enum
 {
     ENCOUNTER_SLOT_AVIMANDER = 5
 };
 
-// The five colours of Obaba's forge pit, from colour 2 of a background palette: dark blue as the
-// room shows them (palette 7), and the pale ones (palette 6) and the fiery yellow to orange ones
-// (palette 13) the map keeps for the pit to fade to.
+// The five colours of Obaba's forge pit, from colour 2 of a background palette:
+// dark blue as the room shows them (palette 7), and the pale ones (palette 6)
+// and the fiery yellow to orange ones (palette 13) the map keeps for the pit to
+// fade to.
 enum
 {
     FORGE_PALETTE       = 7,
@@ -68,8 +75,9 @@ enum
     FORGE_COLORS        = 5
 };
 
-// The metatile column of the path Reveal shows across Obaba's forge pit, to the Trident floating
-// over it, and the four metatiles from its north rim it covers.
+// The metatile column of the path Reveal shows across Obaba's forge pit, to the
+// Trident floating over it, and the four metatiles from its north rim it
+// covers.
 enum
 {
     FORGE_PATH_METATILE_X = 41,
@@ -78,97 +86,123 @@ enum
 };
 
 // Obaba's forge room (SceneIdChampaCliffCavesForge), numbering
-// ChampaCliffCavesForgePlacementsBriggsHome; Obaba is actor 8 at her door as well
-// (SceneIdChampaCliffCavesUpper).
+// ChampaCliffCavesForgePlacementsBriggsHome; Obaba is actor 8 at her door as
+// well (SceneIdChampaCliffCavesUpper).
 typedef enum CHAMPA_CLIFF_CAVES_OBABAS_ROOM_ACTOR_ID
 {
     ACTOR_OBABA = ACTOR_FIRST_PLACED,
-    // The sailor across the room from the forge: "That pit is Obaba's forge." Once Briggs is back
-    // he turns his back on the party (scChampaCliffCavesSailorTurnsAway).
-    ACTOR_FORGE_ROOM_SAILOR,
-    // The prong or the Trident shown as an item icon in Obaba's hands, and the forged Trident
-    // floating over the forge.
-    ACTOR_HELD_ITEM,
+    ACTOR_FORGE_ROOM_SAILOR, // The sailor across the room from the forge: "That
+                             // pit is Obaba's forge." Once Briggs is back he
+                             // turns his back on the party
+                             // (scChampaCliffCavesSailorTurnsAway).
+    ACTOR_HELD_ITEM,         // The prong or the Trident shown as an item icon
+                             // in Obaba's hands, and the forged Trident
+                             // floating over the forge.
     ACTOR_BRIGGS,
-    // Obaba's salamander, which she throws into her forge.
-    ACTOR_SALAMANDER,
+    ACTOR_SALAMANDER,        // Obaba's salamander, which she throws into her
+                             // forge.
     // The salamander grown into Avimander.
     ACTOR_AVIMANDER,
     ACTOR_CHAUCHA,
     ACTOR_KRADEN
 } CHAMPA_CLIFF_CAVES_OBABAS_ROOM_ACTOR_ID;
 
-// Briggs's home once Avimander is beaten (ChampaCliffCavesUpperPlacementsAfterAvimander).
+// Briggs's home once Avimander is beaten
+// (ChampaCliffCavesUpperPlacementsAfterAvimander).
 typedef enum CHAMPA_CLIFF_CAVES_BRIGGS_HOME_ACTOR_ID
 {
-    // Briggs, lying in bed: "Once I'm over my cold, I'm setting out to get more jewels and make
-    // amends with Madra and Daila."
-    ACTOR_BRIGGS_IN_BED = ACTOR_FIRST_PLACED,
-    // Eoleo, "Babu ba bubabu...", and Chaucha by the bed: "I wonder what's wrong with Briggs."
-    ACTOR_EOLEO         = ACTOR_FIRST_PLACED + 2,
+    ACTOR_BRIGGS_IN_BED = ACTOR_FIRST_PLACED,     // Briggs, lying in bed: "Once
+                                                  // I'm over my cold, I'm
+                                                  // setting out to get more
+                                                  // jewels and make amends with
+                                                  // Madra and Daila."
+    ACTOR_EOLEO         = ACTOR_FIRST_PLACED + 2, // Eoleo, "Babu ba bubabu...",
+                                                  // and Chaucha by the bed: "I
+                                                  // wonder what's wrong with
+                                                  // Briggs."
     ACTOR_CHAUCHA_BY_THE_BED
 } CHAMPA_CLIFF_CAVES_BRIGGS_HOME_ACTOR_ID;
 
-// The level with Obaba's door until Briggs is home (ChampaCliffCavesUpperPlacements): Obaba behind
-// her door, and the man outside it, "Obaba's not seeing anyone right now."
+// The level with Obaba's door until Briggs is home
+// (ChampaCliffCavesUpperPlacements): Obaba behind her door, and the man outside
+// it, "Obaba's not seeing anyone right now."
 typedef enum CHAMPA_CLIFF_CAVES_OBABAS_DOOR_ACTOR_ID
 {
     ACTOR_MAN_AT_OBABAS_DOOR = ACTOR_FIRST_PLACED + 1
 } CHAMPA_CLIFF_CAVES_OBABAS_DOOR_ACTOR_ID;
 
 // The two sailors on Obaba's level once Briggs has fled up here
-// (ChampaCliffCavesUpperPlacementsBriggsHome): "Leave the women and children alone." and "Did you
-// really think you could come storming into Champa, Briggs's home, without a fight?"
+// (ChampaCliffCavesUpperPlacementsBriggsHome): "Leave the women and children
+// alone." and "Did you really think you could come storming into Champa,
+// Briggs's home, without a fight?"
 typedef enum CHAMPA_CLIFF_CAVES_OBABAS_LEVEL_SAILOR_ACTOR_ID
 {
     ACTOR_SAILOR_GUARDING_THE_FAMILIES = ACTOR_FIRST_PLACED,
     ACTOR_SAILOR_SPOILING_FOR_A_FIGHT
 } CHAMPA_CLIFF_CAVES_OBABAS_LEVEL_SAILOR_ACTOR_ID;
 
-// The lowest caves' women (ChampaCliffCavesLowerPlacements), and once Avimander is beaten Briggs's
-// crew home from the sea (ChampaCliffCavesLowerPlacementsAfterAvimander).
+// The lowest caves' women (ChampaCliffCavesLowerPlacements), and once Avimander
+// is beaten Briggs's crew home from the sea
+// (ChampaCliffCavesLowerPlacementsAfterAvimander).
 typedef enum CHAMPA_CLIFF_CAVES_LOWEST_ACTOR_ID
 {
-    // "All of our men went to sea with Briggs, even my sweetheart!"
-    ACTOR_WOMAN_MISSING_HER_SWEETHEART = ACTOR_FIRST_PLACED,
-    // "The Champa sailors who don't live in the cliffs are no better than cowards."
-    ACTOR_WOMAN_SCORNING_HARBOR_SAILORS,
-    // "We're going to wait until Briggs feels better before we go out to sea again."
-    ACTOR_SAILOR_WAITING_FOR_BRIGGS,
-    // "There were plenty of treasures on that island in the middle of the sea."
-    ACTOR_SAILOR_ON_THE_ISLAND_TREASURE,
-    // "We really want to make amends."
-    ACTOR_SAILOR_WANTING_AMENDS,
-    // "It's all my fault. If I hadn't messed with that switch, we'd have gotten everything."
-    ACTOR_SAILOR_WHO_HIT_THE_SWITCH
+    ACTOR_WOMAN_MISSING_HER_SWEETHEART =
+        ACTOR_FIRST_PLACED,              // "All of our men went
+                                         // to sea with Briggs,
+                                         // even my sweetheart!"
+    ACTOR_WOMAN_SCORNING_HARBOR_SAILORS, // "The Champa sailors who don't live
+                                         // in the cliffs are no better than
+                                         // cowards."
+    ACTOR_SAILOR_WAITING_FOR_BRIGGS,     // "We're going to wait until Briggs
+                                         // feels better before we go out to sea
+                                         // again."
+    ACTOR_SAILOR_ON_THE_ISLAND_TREASURE, // "There were plenty of treasures on
+                                         // that island in the middle of the
+                                         // sea."
+    ACTOR_SAILOR_WANTING_AMENDS,         // "We really want to make amends."
+    ACTOR_SAILOR_WHO_HIT_THE_SWITCH      // "It's all my fault. If I hadn't
+                                         // messed with that switch, we'd have
+                                         // gotten everything."
 } CHAMPA_CLIFF_CAVES_LOWEST_ACTOR_ID;
 
-// The lowest caves once Briggs has fled up here (ChampaCliffCavesLowerPlacementsBriggsHome).
+// The lowest caves once Briggs has fled up here
+// (ChampaCliffCavesLowerPlacementsBriggsHome).
 typedef enum CHAMPA_CLIFF_CAVES_LOWEST_BRIGGS_HOME_ACTOR_ID
 {
-    // "Why do you have to be so stubborn? Quit following us, you big bully!"
-    ACTOR_SAILOR_CALLING_FELIX_A_BULLY = ACTOR_FIRST_PLACED,
-    // The sailor who gives in (scChampaCliffCavesSailorSurrenders).
-    ACTOR_SAILOR_WHO_SURRENDERS,
-    // The woman in her doorway (scChampaCliffCavesAskToComeIn).
-    ACTOR_WOMAN_IN_HER_DOORWAY
+    ACTOR_SAILOR_CALLING_FELIX_A_BULLY =
+        ACTOR_FIRST_PLACED,      // "Why do you have to
+                                 // be so stubborn? Quit
+                                 // following us, you
+                                 // big bully!"
+    ACTOR_SAILOR_WHO_SURRENDERS, // The sailor who gives in
+                                 // (scChampaCliffCavesSailorSurrenders).
+    ACTOR_WOMAN_IN_HER_DOORWAY   // The woman in her doorway
+                                 // (scChampaCliffCavesAskToComeIn).
 } CHAMPA_CLIFF_CAVES_LOWEST_BRIGGS_HOME_ACTOR_ID;
 
-// The homes above the lowest caves (ChampaCliffCavesMiddlePlacements): a sailor's family and the
-// man Briggs left on watch; once Briggs has fled up here two of his sailors are there instead of
-// the watchman and the wife (ChampaCliffCavesMiddlePlacementsBriggsHome).
+// The homes above the lowest caves (ChampaCliffCavesMiddlePlacements): a
+// sailor's family and the man Briggs left on watch; once Briggs has fled up
+// here two of his sailors are there instead of the watchman and the wife
+// (ChampaCliffCavesMiddlePlacementsBriggsHome).
 typedef enum CHAMPA_CLIFF_CAVES_HOMES_ACTOR_ID
 {
-    // "Before he left, Briggs ordered me to keep watch in his absence."
-    ACTOR_MAN_KEEPING_WATCH = ACTOR_FIRST_PLACED,
-    // "My husband wants our children to be sailors like him, but I simply won't have it."
-    ACTOR_SAILORS_WIFE,
-    // "Someday, I want to be a sailor, like my father before me."
-    ACTOR_SAILORS_SON,
-    // "Mom's had it pretty rough. I hope I meet a sailor with a future..."
-    ACTOR_SAILORS_DAUGHTER,
-    // "I'd rather fight than go back to jail. Bring it on, sissyboy!"
-    ACTOR_SAILOR_RATHER_FIGHTING = ACTOR_MAN_KEEPING_WATCH,
+    ACTOR_MAN_KEEPING_WATCH = ACTOR_FIRST_PLACED, // "Before he left, Briggs
+                                                  // ordered me to keep watch in
+                                                  // his absence."
+    ACTOR_SAILORS_WIFE,                           // "My husband wants our
+                                                  // children to be sailors like
+                                                  // him, but I simply won't
+                                                  // have it."
+    ACTOR_SAILORS_SON,                            // "Someday, I want to be a
+                                                  // sailor, like my father
+                                                  // before me."
+    ACTOR_SAILORS_DAUGHTER,                       // "Mom's had it pretty rough.
+                                                  // I hope I meet a sailor with
+                                                  // a future..."
+    ACTOR_SAILOR_RATHER_FIGHTING = ACTOR_MAN_KEEPING_WATCH, // "I'd rather fight
+                                                            // than go back to
+                                                            // jail. Bring it
+                                                            // on, sissyboy!"
     // "You're Felix, aren't you? You've come to bring in Briggs, haven't you?"
     ACTOR_SAILOR_WHO_KNOWS_FELIX = ACTOR_SAILORS_WIFE
 } CHAMPA_CLIFF_CAVES_HOMES_ACTOR_ID;
@@ -182,7 +216,8 @@ typedef enum CHAMPA_CLIFF_CAVES_HOMES_ACTOR_ID
 #include "macros.h"
 #include "text/msg_ids.h"
 
-// Obaba's door opening or closing: the map edit that draws it and the metatile it plays at.
+// Obaba's door opening or closing: the map edit that draws it and the metatile
+// it plays at.
 typedef struct DOOR_EDIT
 {
     const Sint16 *ticks;
@@ -193,7 +228,9 @@ typedef struct DOOR_EDIT
 extern LATE_DATA DOOR_EDIT ChampaCliffCavesOpenDoor;
 extern LATE_DATA DOOR_EDIT ChampaCliffCavesCloseDoor;
 
-void scChampaCliffCavesOpenDoorAndEnter(const DOOR_EDIT *edit, Sint32 door, Sint32 mode);
+void               scChampaCliffCavesOpenDoorAndEnter(const DOOR_EDIT *edit,
+                                                      Sint32           door,
+                                                      Sint32           mode);
 
 extern ACTOR_PLACE ChampaCliffCavesLowerPlacements[];
 extern ACTOR_PLACE ChampaCliffCavesMiddlePlacements[];
@@ -217,9 +254,9 @@ void               scChampaCliffCavesObabaSeesAWeapon(Sint32 item);
 void               scChampaCliffCavesObabaAsksForSecondPiece(Sint32 item);
 void               scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode);
 
-// The state of the fire over Obaba's forge (heap slot HEAP_SLOT_MENU): the pictures of the glow, a
-// glowing disc, and the column of fire, their sprites at the forge's spot, and their scales, each
-// one's height trailing its width.
+// The state of the fire over Obaba's forge (heap slot HEAP_SLOT_MENU): the
+// pictures of the glow, a glowing disc, and the column of fire, their sprites
+// at the forge's spot, and their scales, each one's height trailing its width.
 typedef struct CHAMPA_CLIFF_CAVES_STATE
 {
     Uint8      tiles[64 * 64]; // the larger picture, the glow's 64 by 64 pixels
@@ -243,10 +280,10 @@ enum
     GLOW_DONE = 999
 };
 
-// The forge fire's pictures are shaded in colours 224 to 255. Their brightest sixteen, of sprite
-// palette 15, are moved onto palette 6, so that with palette 14's they are the 32 colours
-// scChampaCliffCavesDrawForgeFire cycles, at levels about these middles: full red, green 20 and
-// blue 3.
+// The forge fire's pictures are shaded in colours 224 to 255. Their brightest
+// sixteen, of sprite palette 15, are moved onto palette 6, so that with palette
+// 14's they are the 32 colours scChampaCliffCavesDrawForgeFire cycles, at
+// levels about these middles: full red, green 20 and blue 3.
 enum
 {
     GLOW_PICTURE_ROW  = 15,
@@ -256,7 +293,8 @@ enum
     GLOW_BLUE_MIDDLE  = 3
 };
 
-// A 256-colour pixel's palette row (its high four bits) and its colour in that row.
+// A 256-colour pixel's palette row (its high four bits) and its colour in that
+// row.
 #define PIXEL_PALETTE_ROW_MASK 0xf0
 #define PIXEL_ROW_COLOR_MASK   0xf
 
@@ -267,21 +305,22 @@ void          scChampaCliffCavesLoadColumn(void);
 extern Sint16 ChampaCliffCavesOpenDoorFrames[];
 extern Sint16 ChampaCliffCavesCloseDoorFrames[];
 
-// Defines an update that grows an actor by step (a 16.16 scale) a tick until it is full size.
-#define DEFINE_CHAMPA_CLIFF_CAVES_GROW(name, step)                                                 \
-    void name(ACTOR *actor)                                                                        \
-    {                                                                                              \
-        actor->scaleX += step;                                                                     \
-        if (actor->scaleX >= toFIXED(1))                                                           \
-        {                                                                                          \
-            actor->scaleX = toFIXED(1);                                                            \
-            actor->update = 0;                                                                     \
-        }                                                                                          \
-        actor->scaleY = actor->scaleX;                                                             \
+// Defines an update that grows an actor by step (a 16.16 scale) a tick until it
+// is full size.
+#define DEFINE_CHAMPA_CLIFF_CAVES_GROW(name, step)                             \
+    void name(ACTOR *actor)                                                    \
+    {                                                                          \
+        actor->scaleX += step;                                                 \
+        if (actor->scaleX >= toFIXED(1))                                       \
+        {                                                                      \
+            actor->scaleX = toFIXED(1);                                        \
+            actor->update = 0;                                                 \
+        }                                                                      \
+        actor->scaleY = actor->scaleX;                                         \
     }
 
-// Each tick the Trident, thrown up from the rising column, grows by a sixteenth of its size until
-// it is full size.
+// Each tick the Trident, thrown up from the rising column, grows by a sixteenth
+// of its size until it is full size.
 DEFINE_CHAMPA_CLIFF_CAVES_GROW(ChampaCliffCavesGrowThrown, toFIXED(1) / 16)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -350,9 +389,12 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ChampaCliffCavesLowerPlacements;
 }
 
-// Walking into a door in the cliff caves: it opens with a sound, Felix walks through (lined up on
-// the door first when `mode` is 0, straight on when 1) and the screen goes to the room behind it.
-void scChampaCliffCavesOpenDoorAndEnter(const DOOR_EDIT *edit, Sint32 door, Sint32 mode)
+// Walking into a door in the cliff caves: it opens with a sound, Felix walks
+// through (lined up on the door first when `mode` is 0, straight on when 1) and
+// the screen goes to the room behind it.
+void scChampaCliffCavesOpenDoorAndEnter(const DOOR_EDIT *edit,
+                                        Sint32           door,
+                                        Sint32           mode)
 {
     Sint32 id;
 
@@ -360,7 +402,8 @@ void scChampaCliffCavesOpenDoorAndEnter(const DOOR_EDIT *edit, Sint32 door, Sint
     fdScriptEndLastingPsynergy(0);
     sySoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(edit->ticks, edit->x, edit->z);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags = ACTOR_FALLS;
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags =
+        ACTOR_FALLS;
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     id = MainRoutineStateWork.leaderActorId;
@@ -375,17 +418,18 @@ void scChampaCliffCavesOpenDoorAndEnter(const DOOR_EDIT *edit, Sint32 door, Sint
     fdScriptEnd();
 }
 
-// Walking north into Obaba's door (metatile (11, 26)) once Avimander is beaten opens it, and Felix
-// walks into the home behind it, where Briggs lies in bed.
+// Walking north into Obaba's door (metatile (11, 26)) once Avimander is beaten
+// opens it, and Felix walks into the home behind it, where Briggs lies in bed.
 void scChampaCliffCavesEnterDoor(Sint32 door)
 {
     scChampaCliffCavesOpenDoorAndEnter(&ChampaCliffCavesOpenDoor, door, 0);
 }
 
-// Walking into or knocking at Obaba's door, at the west end of its passage (metatiles (11, 25) and
-// (11, 26)), before Avimander is beaten: Felix steps up beside it and she opens it, asks "Has my
-// grandson returned? Has my Briggs come home?", answers the yes ("You lie!") or the no, and shuts
-// herself in again.
+// Walking into or knocking at Obaba's door, at the west end of its passage
+// (metatiles (11, 25) and (11, 26)), before Avimander is beaten: Felix steps up
+// beside it and she opens it, asks "Has my grandson returned? Has my Briggs
+// come home?", answers the yes ("You lie!") or the no, and shuts herself in
+// again.
 void scChampaCliffCavesObabaAsksForBriggs(void)
 {
     const DOOR_EDIT *edit;
@@ -393,7 +437,8 @@ void scChampaCliffCavesObabaAsksForBriggs(void)
 
     edit = &ChampaCliffCavesOpenDoor;
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 168, 424);
-    fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId, FACING_EAST);
+    fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId,
+                                       FACING_EAST);
     sySoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(edit->ticks, edit->x, edit->z);
     fdActorGetById(ACTOR_OBABA)->motionFlags = 0;
@@ -403,8 +448,9 @@ void scChampaCliffCavesObabaAsksForBriggs(void)
     fdActorFaceDirectionAndRefreshById(ACTOR_OBABA, FACING_WEST);
     msg = (Sint32)MsgHasMyGrandson;
     fdScriptSetMessageId(msg);
-    // "Has my grandson returned? Has my Briggs come home?" Yes: "You lie! If Briggs had truly
-    // returned..." No: "I asked not to be disturbed until my grandson has returned home!..."
+    // "Has my grandson returned? Has my Briggs come home?" Yes: "You lie! If
+    // Briggs had truly returned..." No: "I asked not to be disturbed until my
+    // grandson has returned home!..."
     fdMessageShowAtActor(ACTOR_OBABA, 0);
     if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
     {
@@ -425,14 +471,14 @@ void scChampaCliffCavesObabaAsksForBriggs(void)
     sySoundPlay(SE_DOOR_OPEN);
 }
 
-// Talking to the woman standing in the doorway of her home at the west end of the lowest caves,
-// once Briggs is back: "What, you want to come in?" A yes gets "As if! I'm a nice girl...", a no
-// "You're wasting my time."
+// Talking to the woman standing in the doorway of her home at the west end of
+// the lowest caves, once Briggs is back: "What, you want to come in?" A yes
+// gets "As if! I'm a nice girl...", a no "You're wasting my time."
 void scChampaCliffCavesAskToComeIn(Sint32 actor)
 {
     fdScriptSetMessageId((Sint32)MsgWhatYouWant);
-    // "What, you want to come in?" Yes: "As if! I'm a nice girl..." No: "Yeah? So what do you want?
-    // You're wasting my time."
+    // "What, you want to come in?" Yes: "As if! I'm a nice girl..." No: "Yeah?
+    // So what do you want? You're wasting my time."
     fdMessageShowAtActor(actor, 0);
     if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
     {
@@ -447,9 +493,9 @@ void scChampaCliffCavesAskToComeIn(Sint32 actor)
     fdScriptShowMessageAndWait(actor, 0);
 }
 
-// Talking to the second of the two sailors on the east side of the lowest caves, once Briggs is
-// back: he gives in ("I'll go back to Alhafra...but only if Briggs is going") and keeps his eyes on
-// Felix.
+// Talking to the second of the two sailors on the east side of the lowest
+// caves, once Briggs is back: he gives in ("I'll go back to Alhafra...but only
+// if Briggs is going") and keeps his eyes on Felix.
 void scChampaCliffCavesSailorSurrenders(Sint32 actorId)
 {
     ACTOR *actor;
@@ -458,12 +504,13 @@ void scChampaCliffCavesSailorSurrenders(Sint32 actorId)
     // "All right, I surrender! I'll go back to Alhafra...but only if Briggs..."
     fdScriptShowMessageAndWait(actorId, 0);
     actor = fdActorGetById(actorId);
-    fdActorWatchActor(actor, fdActorGetById(MainRoutineStateWork.leaderActorId));
+    fdActorWatchActor(actor,
+                      fdActorGetById(MainRoutineStateWork.leaderActorId));
 }
 
-// Talking to the sailor in Obaba's forge room, once Briggs is back: "Aw, come on! I'm not doing
-// anything! Leave me alone!", and he turns his back on the party, squashing and stretching from
-// then on (MOVEMENT_TYPE_SQUASH).
+// Talking to the sailor in Obaba's forge room, once Briggs is back: "Aw, come
+// on! I'm not doing anything! Leave me alone!", and he turns his back on the
+// party, squashing and stretching from then on (MOVEMENT_TYPE_SQUASH).
 void scChampaCliffCavesSailorTurnsAway(Sint32 actor)
 {
     fdScriptSetMessageId((Sint32)MsgAwComeOn);
@@ -473,40 +520,52 @@ void scChampaCliffCavesSailorTurnsAway(Sint32 actor)
     fdActorSetMovementType(fdActorGetById(actor), MOVEMENT_TYPE_SQUASH);
 }
 
-// Reveal in Obaba's forge room shows a path hidden across the forge pit, north to the forged
-// Trident floating over it. The path's metatiles, kept further down the map, are copied there with
-// their behaviours.
+// Reveal in Obaba's forge room shows a path hidden across the forge pit, north
+// to the forged Trident floating over it. The path's metatiles, kept further
+// down the map, are copied there with their behaviours.
 void scChampaCliffCavesRevealPath(void)
 {
-    fdMapGridCopyDrawnPicturesRect(41, 97, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, 77);
-    fdMapCopyMetatileAttributeRect(
-        41, 33, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, FORGE_PATH_METATILE_Z);
+    fdMapGridCopyDrawnPicturesRect(
+        41, 97, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, 77);
+    fdMapCopyMetatileAttributeRect(41,
+                                   33,
+                                   1,
+                                   FORGE_PATH_METATILES,
+                                   FORGE_PATH_METATILE_X,
+                                   FORGE_PATH_METATILE_Z);
 }
 
-// When Reveal wears off, the pit's own metatiles cover the path again, and a leader standing on it
-// is set down on the pit's south rim.
+// When Reveal wears off, the pit's own metatiles cover the path again, and a
+// leader standing on it is set down on the pit's south rim.
 void scChampaCliffCavesHidePath(void)
 {
     ACTOR *actor;
     Sint32 x;
     Sint32 z;
 
-    fdMapGridCopyDrawnPicturesRect(50, 97, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, 77);
-    fdMapCopyMetatileAttributeRect(
-        46, 33, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, FORGE_PATH_METATILE_Z);
+    fdMapGridCopyDrawnPicturesRect(
+        50, 97, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, 77);
+    fdMapCopyMetatileAttributeRect(46,
+                                   33,
+                                   1,
+                                   FORGE_PATH_METATILES,
+                                   FORGE_PATH_METATILE_X,
+                                   FORGE_PATH_METATILE_Z);
     actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
     x     = FIELD_METATILE(actor->x.fixed);
     z     = FIELD_METATILE(actor->z.fixed);
-    // On the path, or one row past it on the south rim (row 17), where he is set down.
-    if (MainRoutineStateWork.next == SCENE_CHAMPA_CLIFF_CAVES_FORGE && x == FORGE_PATH_METATILE_X
+    // On the path, or one row past it on the south rim (row 17), where he is
+    // set down.
+    if (MainRoutineStateWork.next == SCENE_CHAMPA_CLIFF_CAVES_FORGE
+        && x == FORGE_PATH_METATILE_X
         && (Uint32)(z - FORGE_PATH_METATILE_Z) <= FORGE_PATH_METATILES)
         fdActorSetPos(MainRoutineStateWork.leaderActorId, 664, 280);
 }
 
 extern CUE ChampaCliffCavesLowerCues[];
 
-// Talking to the forged Trident floating over Obaba's forge pit, reached by the path Reveal shows,
-// takes it.
+// Talking to the forged Trident floating over Obaba's forge pit, reached by the
+// path Reveal shows, takes it.
 void       scChampaCliffCavesPickUpTrident(Sint32 a)
 {
     fdScriptPickUpItem(a, ITEM_TRIDENT, FLAG_TRIDENT_TAKEN);
@@ -535,10 +594,12 @@ Sint32 scInit(void)
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
 #else
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
 #endif
     if (party->next != SCENE_CHAMPA_CLIFF_CAVES_LOWER)
-        fdActorGetById(party->leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+        fdActorGetById(party->leaderActorId)->priorityFlags |=
+            ACTOR_PRIORITY_IGNORES_RISES;
     fdEffectStartBlankOverlay(0);
     if (party->next == SCENE_CHAMPA_CLIFF_CAVES_FORGE)
     {
@@ -550,7 +611,8 @@ Sint32 scInit(void)
             party->entrance       = ENTRANCE_FORGE_ROOM;
             scChampaCliffCavesObabaMournsSalamander();
         }
-        if (syGameFlagGet(FLAG_TRIDENT_FORGED) && !syGameFlagGet(FLAG_TRIDENT_TAKEN))
+        if (syGameFlagGet(FLAG_TRIDENT_FORGED)
+            && !syGameFlagGet(FLAG_TRIDENT_TAKEN))
         {
             scFieldActorShowItemIconById(ACTOR_HELD_ITEM, ITEM_TRIDENT);
             fdActorSetPos(ACTOR_HELD_ITEM, 664, 232);
@@ -575,26 +637,32 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Felix walks up to Obaba's counter, holds the prong up over it, leaves it there and steps back.
+// Felix walks up to Obaba's counter, holds the prong up over it, leaves it
+// there and steps back.
 void scChampaCliffCavesHandPieceToObaba(Sint32 actor)
 {
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 648, 200);
-    fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId, FACING_EAST);
+    fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId,
+                                       FACING_EAST);
     fdScriptWait(5);
-    fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING);
+    fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId,
+                               ANIM_LEADER_SPRING);
     fdScriptWait(7);
     fdActorShowItemIconById(ACTOR_HELD_ITEM, actor);
     fdActorSetPos(ACTOR_HELD_ITEM, 648, 196);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWaitById(MainRoutineStateWork.leaderActorId, -16, -8);
     fdScriptWait(1);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId, FACING_EAST);
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags |=
+        ACTOR_FACES_MOTION;
+    fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId,
+                                       FACING_EAST);
     fdScriptWait(10);
 }
 
-// Obaba steps up to her counter and takes the prong from it, and unless she is to forge it at once
-// steps back.
+// Obaba steps up to her counter and takes the prong from it, and unless she is
+// to forge it at once steps back.
 void scChampaCliffCavesObabaStepsForward(Sint32 value)
 {
     fdActorSetSpeed(ACTOR_OBABA, 0.8);
@@ -619,8 +687,8 @@ void scChampaCliffCavesObabaStepsForward(Sint32 value)
     }
 }
 
-// The forge pit's glow changes colour, its five colours fading from one set to another over the
-// given number of ticks, a step a tick.
+// The forge pit's glow changes colour, its five colours fading from one set to
+// another over the given number of ticks, a step a tick.
 void scChampaCliffCavesFadeColors(Uint16 *from, Uint16 *to, Sint32 ticks)
 {
     Sint32 step;
@@ -643,7 +711,9 @@ void scChampaCliffCavesFadeColors(Uint16 *from, Uint16 *to, Sint32 ticks)
             red     += step * (toRed - red) / ticks;
             green   += step * (toGreen - green) / ticks;
             blue    += step * (toBlue - blue) / ticks;
-            SET_RGB(*(Uint16 *)((Uint32)&BG_PLTT_COLOR(FORGE_PALETTE, FORGE_FIRST_COLOR) + offset),
+            SET_RGB(*(Uint16 *)((Uint32)&BG_PLTT_COLOR(FORGE_PALETTE,
+                                                       FORGE_FIRST_COLOR)
+                                + offset),
                     red,
                     green,
                     blue);
@@ -653,8 +723,8 @@ void scChampaCliffCavesFadeColors(Uint16 *from, Uint16 *to, Sint32 ticks)
     }
 }
 
-// Obaba is handed the first prong: she knows it for part of the trident of Ankohl and offers to
-// keep it until the party brings the other two.
+// Obaba is handed the first prong: she knows it for part of the trident of
+// Ankohl and offers to keep it until the party brings the other two.
 void scChampaCliffCavesObabaSeesAWeapon(Sint32 actor)
 {
     fdScriptStart();
@@ -691,8 +761,9 @@ void scChampaCliffCavesObabaSeesAWeapon(Sint32 actor)
     fdActorFaceDirectionAndRefreshById(ACTOR_OBABA, FACING_WEST);
     fdScriptWait(10);
     fdActorShowEmoteById(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
-    // "You seem unsure... You don't think I'll pull a fast one on you, do you?" Yes: "Kids today.
-    // So mistrustful." No: "Ah, that's nice. Don't you worry!"
+    // "You seem unsure... You don't think I'll pull a fast one on you, do you?"
+    // Yes: "Kids today. So mistrustful." No: "Ah, that's nice. Don't you
+    // worry!"
     fdMessageShowAtActor(ACTOR_OBABA, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
@@ -754,8 +825,9 @@ typedef struct TRIDENT_PRONGS
 
 extern TRIDENT_PRONGS ChampaCliffCavesProngs;
 
-// Obaba is handed the last prong and throws the three into her forge, whose pit flashes pale at
-// each, then flares, shakes the room and lifts out the Trident to float over it.
+// Obaba is handed the last prong and throws the three into her forge, whose pit
+// flashes pale at each, then flares, shakes the room and lifts out the Trident
+// to float over it.
 void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
 {
     ACTOR  *thrown = fdActorGetById(ACTOR_HELD_ITEM);
@@ -797,8 +869,8 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     fdScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_WEST);
     fdScriptWait(10);
-    // "We'll just toss all three pieces in here, shall we?" Yes: "Just leave it to me..." No:
-    // "There's nothing to be afraid of, dear. Just..."
+    // "We'll just toss all three pieces in here, shall we?" Yes: "Just leave it
+    // to me..." No: "There's nothing to be afraid of, dear. Just..."
     fdMessageShowAtActor(ACTOR_OBABA, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
@@ -814,7 +886,8 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
         // "There's nothing to be afraid of, dear. Just leave it to me."
         fdScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
     }
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_SOUTH_SOUTHWEST);
     fdScriptWait(10);
     fdCameraMoveTo(664, CAMERA_KEEP, 232, 1);
@@ -853,17 +926,21 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     actor->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWaitById(MainRoutineStateWork.leaderActorId, 12, 12);
     fdScriptWait(1);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST);
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags |=
+        ACTOR_FACES_MOTION;
+    fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId,
+                                       FACING_SOUTHEAST);
     fdScriptWait(10);
-    fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_LEADER_LEAN_BACK);
+    fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
+                            ANIM_LEADER_LEAN_BACK);
     fdScriptWait(20);
     fdActorSetAnimationById(ACTOR_OBABA, 7);
     fdScriptWait(60);
     sySoundPlay(SOUND_FADE_OUT_BGM);
     fdActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "That's funny... Nothing happened."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     fdScriptWait(20);
     sySoundPlay(SE_SHIMMER);
     scChampaCliffCavesFadeColors(dark, pale, 48);
@@ -884,10 +961,12 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     fdActorGetById(ACTOR_FELIX)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(10);
     fdActorStartRepeatedMotion(ACTOR_OBABA, 3);
-    fdEffectSetAttached(ACTOR_OBABA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdEffectSetAttached(ACTOR_OBABA,
+                        ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(30);
     // "What's going on?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     fdMapGridSetShake(4, 4, 1);
     scChampaCliffCavesRaiseColumn(glow);
     sySoundPlay(SE_TABLET_RISE);
@@ -921,7 +1000,8 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     fdActorRunRepeatedMotion(ACTOR_OBABA, 2);
     fdScriptWait(5);
     // "After all these years, the trident is complete again. But what's..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     fdActorFaceDirectionAndRefreshById(ACTOR_OBABA, FACING_WEST);
     fdScriptWait(10);
     // "Regardless, the trident has been fixed. It belongs to you now..."
@@ -932,16 +1012,18 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     fdScriptEnd();
 }
 
-// Talking to Obaba at her counter: she takes the next prong the party carries, right, left then
-// center, or talks of the trident when it has none. From east of the forge path's column the field
-// menu opens instead.
+// Talking to Obaba at her counter: she takes the next prong the party carries,
+// right, left then center, or talks of the trident when it has none. From east
+// of the forge path's column the field menu opens instead.
 void scChampaCliffCavesObabaOffersHelp(Sint32 actor)
 {
     Sint32 item;
-    // DEAD: each owner is stored and never read; the ROM keeps the copies of the first two.
+    // DEAD: each owner is stored and never read; the ROM keeps the copies of
+    // the first two.
     Sint32 owner;
 
-    if (FIELD_METATILE(fdActorGetById(MainRoutineStateWork.leaderActorId)->x.fixed)
+    if (FIELD_METATILE(
+            fdActorGetById(MainRoutineStateWork.leaderActorId)->x.fixed)
         <= FORGE_PATH_METATILE_X)
         goto first;
     FieldStateWork->fieldMenu = 1;
@@ -993,9 +1075,10 @@ chosen:
     else
     {
         fdActorFaceActorById(actor, MainRoutineStateWork.leaderActorId, 5);
-        // "I mean it. If there's ever anything you need, just call on me.", then "The legend says
-        // that anyone who holds the whole lance has nothing to fear from the sea.", "Yes, there's
-        // no doubt about it. Those must truly be fragments of the legendary trident." and "The
+        // "I mean it. If there's ever anything you need, just call on me.",
+        // then "The legend says that anyone who holds the whole lance has
+        // nothing to fear from the sea.", "Yes, there's no doubt about it.
+        // Those must truly be fragments of the legendary trident." and "The
         // trident seems to have some amazing power..."
         if (!syGameFlagGet(FLAG_OBABA_SAW_FIRST_PRONG))
             fdScriptSetMessageId((Sint32)MsgIMeanIt);
@@ -1010,15 +1093,17 @@ chosen:
     }
 }
 
-// Each tick Avimander, leaping out of the forge's fire, grows by three sixty- fourths of its size,
-// from a quarter to full size.
-DEFINE_CHAMPA_CLIFF_CAVES_GROW(ChampaCliffCavesGrowThrownSlowly, toFIXED(3) / 64)
+// Each tick Avimander, leaping out of the forge's fire, grows by three sixty-
+// fourths of its size, from a quarter to full size.
+DEFINE_CHAMPA_CLIFF_CAVES_GROW(ChampaCliffCavesGrowThrownSlowly,
+                               toFIXED(3) / 64)
 
-// Walking east into Obaba's forge room from the passage (metatiles (36, 12) to (36, 18)) once
-// Briggs has fled up here: "Hold it right there!" Briggs stops the party, and Obaba, for her
-// great-grandson Eoleo's sake, tells Felix he had better leave; if he will not, she throws her
-// salamander into the forge, whose pit turns fiery, and it climbs out grown into Avimander to
-// fight. Coming back after a defeat, Briggs greets the party with "Back for more?".
+// Walking east into Obaba's forge room from the passage (metatiles (36, 12) to
+// (36, 18)) once Briggs has fled up here: "Hold it right there!" Briggs stops
+// the party, and Obaba, for her great-grandson Eoleo's sake, tells Felix he had
+// better leave; if he will not, she throws her salamander into the forge, whose
+// pit turns fiery, and it climbs out grown into Avimander to fight. Coming back
+// after a defeat, Briggs greets the party with "Back for more?".
 void scChampaCliffCavesFightAvimander(void)
 {
     Uint16        dark[FORGE_COLORS];
@@ -1034,7 +1119,8 @@ void scChampaCliffCavesFightAvimander(void)
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 584, 248);
     if (fdScriptGetFlag(FLAG_CHAMPA_BRIGGS_STOPPED_PARTY))
     {
-        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_EAST);
+        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                    FACING_EAST);
         fdScriptSetMessageId((Sint32)MsgBackForMore);
         // "Back for more?"
         scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
@@ -1044,10 +1130,14 @@ void scChampaCliffCavesFightAvimander(void)
         fdScriptWait(5);
         fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_SHAKE_HEAD);
         // "I wouldn't be doing this if it weren't for Eoleo, you know."
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
-        scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
-        // "I'm sorry. You look like quite a nice boy, but I just can't allow..."
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldActorShowEmote(
+            ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
+        // "I'm sorry. You look like quite a nice boy, but I just can't
+        // allow..."
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     }
     else
     {
@@ -1056,7 +1146,8 @@ void scChampaCliffCavesFightAvimander(void)
         // "Hold it right there!"
         scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         sySoundPlay(MUS_CONFRONTATION);
-        fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
+        fdActorFaceDirectionById(
+            MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
         fdCameraMoveTo(664, CAMERA_KEEP, 256, 1);
         fdCameraWaitForArrival();
         fdScriptWait(5);
@@ -1072,7 +1163,8 @@ void scChampaCliffCavesFightAvimander(void)
         fdScriptWait(10);
         // "Is that boy him? The "mighty warrior" you told me about?"
         scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
-        scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+        scFieldActorShowEmote(
+            ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_NORTH_NORTHWEST);
         fdScriptWait(10);
         // "I told you he didn't look like much, Grandma..."
@@ -1081,12 +1173,14 @@ void scChampaCliffCavesFightAvimander(void)
         // "Weren't you even listening to me?"
         scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_NOD);
-        // "All you told me is that his name is Felix and that he is a "mighty..."
+        // "All you told me is that his name is Felix and that he is a
+        // "mighty..."
         scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_WEST);
         fdScriptWait(5);
         fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_SHAKE_HEAD);
-        // "He doesn't look like the sort of person who's interested in stealing..."
+        // "He doesn't look like the sort of person who's interested in
+        // stealing..."
         scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_WEST);
         fdScriptWait(30);
@@ -1099,15 +1193,18 @@ void scChampaCliffCavesFightAvimander(void)
         fdScriptWait(20);
         fdActorRunRepeatedMotion(ACTOR_BRIGGS, 2);
         fdScriptWait(5);
-        // "If you don't destroy him now, he's going to take me far away, and..."
+        // "If you don't destroy him now, he's going to take me far away,
+        // and..."
         scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         // "Oh, now he doesn't look like the kind of boy who would do that..."
         scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_NORTH_NORTHWEST);
         fdScriptWait(10);
-        scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 45);
-        fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_SOUTH_SOUTHEAST + FACING_NUDGE);
+        scFieldActorShowEmote(
+            ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 45);
+        fdActorFaceDirectionAndWait(ACTOR_BRIGGS,
+                                    FACING_SOUTH_SOUTHEAST + FACING_NUDGE);
         fdScriptWait(10);
         // "If he takes me away, poor Eoleo will be so sad! What do you say..."
         scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
@@ -1122,7 +1219,8 @@ void scChampaCliffCavesFightAvimander(void)
         fdScriptWait(5);
         fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_WEST);
         fdScriptWait(5);
-        // "I don't see why I should be the one to get you out of this mess, but..."
+        // "I don't see why I should be the one to get you out of this mess,
+        // but..."
         scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
         fdScriptWait(10);
@@ -1144,8 +1242,9 @@ void scChampaCliffCavesFightAvimander(void)
     fdActorGetById(ACTOR_SALAMANDER)->scaleX = toFIXED(6) / 5;
     fdActorGetById(ACTOR_SALAMANDER)->scaleY = toFIXED(6) / 5;
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_SALAMANDER), 0);
-    // "Oh, all right. Listen, you have no idea what you're getting into. I think you'd better
-    // leave." Yes: "Ah, you've made a good decision..." No: "Stubborn, are you? Ah, well..."
+    // "Oh, all right. Listen, you have no idea what you're getting into. I
+    // think you'd better leave." Yes: "Ah, you've made a good decision..." No:
+    // "Stubborn, are you? Ah, well..."
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
@@ -1155,7 +1254,8 @@ void scChampaCliffCavesFightAvimander(void)
         fdActorSetAnimationById(ACTOR_OBABA, ANIM_STAND);
         fdActorGetById(ACTOR_OBABA)->facing = FACING_WEST;
         // "Ah, you've made a good decision. You seem like a reasonable boy."
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
         FieldStateWork->msg++;
         fdActorWalkByAndWaitById(ACTOR_FELIX, -16, 0);
         fdScriptWait(5);
@@ -1164,12 +1264,14 @@ void scChampaCliffCavesFightAvimander(void)
     {
         fdScriptWait(25);
         FieldStateWork->msg++;
-        // "Stubborn, are you? Ah, well. If that's the way it's going to be, get ready for your
-        // medicine!"
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        // "Stubborn, are you? Ah, well. If that's the way it's going to be, get
+        // ready for your medicine!"
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
         scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
         // "Heart of the earth, fury of the forge's flames, grant me power!"
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
         sySoundPlay(SOUND_FADE_OUT_BGM);
         scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, -4);
         scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, -4);
@@ -1190,13 +1292,15 @@ void scChampaCliffCavesFightAvimander(void)
         fdScriptWait(70);
         sySoundPlay(SE_BOSS_ROAR);
         fdScriptWait(25);
-        color    = (const Uint16 *)&BG_PLTT_COLOR(FORGE_PALETTE, FORGE_FIRST_COLOR);
+        color =
+            (const Uint16 *)&BG_PLTT_COLOR(FORGE_PALETTE, FORGE_FIRST_COLOR);
         dark[0]  = *color++;
         dark[1]  = *color++;
         dark[2]  = *color++;
         dark[3]  = *color++;
         dark[4]  = *color++;
-        color    = (const Uint16 *)&BG_PLTT_COLOR(FORGE_FIERY_PALETTE, FORGE_FIRST_COLOR);
+        color    = (const Uint16 *)&BG_PLTT_COLOR(FORGE_FIERY_PALETTE,
+                                                  FORGE_FIRST_COLOR);
         fiery[0] = *color++;
         fiery[1] = *color++;
         fiery[2] = *color++;
@@ -1222,17 +1326,20 @@ void scChampaCliffCavesFightAvimander(void)
         sySoundPlay(SE_BEAST_CRY);
         fdActorSetSpeed(ACTOR_AVIMANDER, 3.2);
         fdActorWalkToAndWait(ACTOR_AVIMANDER, 584, 248);
-        fdScriptSetDefeatDestination(SCENE_CHAMPA_CLIFF_CAVES_FORGE, ENTRANCE_AFTER_DEFEAT);
+        fdScriptSetDefeatDestination(SCENE_CHAMPA_CLIFF_CAVES_FORGE,
+                                     ENTRANCE_AFTER_DEFEAT);
         fdScriptSetAfterBattleDestination(SCENE_CHAMPA_CLIFF_CAVES_FORGE,
                                           ENTRANCE_AFTER_AVIMANDER_BATTLE);
         SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
-        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SERPENT, ENCOUNTER_SLOT_AVIMANDER);
+        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SERPENT,
+                                          ENCOUNTER_SLOT_AVIMANDER);
     }
     fdScriptEnd();
 }
 
-// Coming to after losing to Avimander, in the forge room: Briggs asks Felix whether he has learned
-// his lesson, Obaba scolds, and the party is sent back down the passage.
+// Coming to after losing to Avimander, in the forge room: Briggs asks Felix
+// whether he has learned his lesson, Obaba scolds, and the party is sent back
+// down the passage.
 void scChampaCliffCavesAskIfBriggsLearned(void)
 {
     FIELD_STATE *state;
@@ -1246,7 +1353,8 @@ void scChampaCliffCavesAskIfBriggsLearned(void)
     fdActorSetPos(ACTOR_BRIGGS, 584, 264);
     fdActorFaceDirection(ACTOR_OBABA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_NORTH_NORTHWEST, 0);
-    fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_LEADER_LIE_ON_BACK);
+    fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
+                            ANIM_LEADER_LIE_ON_BACK);
     fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1259,7 +1367,8 @@ void scChampaCliffCavesAskIfBriggsLearned(void)
     fdScriptShowMessageThenWait(ACTOR_OBABA, 0, 20);
     state                  = RamHeapSlots->fieldState;
     state->transitionFrame = 40;
-    state->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    state->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptSetDestination((Sint16)MainRoutineStateWork.restartScene,
@@ -1271,9 +1380,10 @@ extern Uint32 ChampaCliffCavesChaseToEastScript[];
 extern Uint32 ChampaCliffCavesChaseToWestScript[];
 extern Uint32 ChampaCliffCavesChaseToSouthScript[];
 
-// After the party beats Avimander, in the forge room: Obaba mourns her salamander ("My salamander!
-// You... beat my salamander...") and leaves Briggs to fight for himself, the party tells her he is
-// a pirate, Chaucha comes to tell why he did it, and Briggs and Chaucha go home
+// After the party beats Avimander, in the forge room: Obaba mourns her
+// salamander ("My salamander! You... beat my salamander...") and leaves Briggs
+// to fight for himself, the party tells her he is a pirate, Chaucha comes to
+// tell why he did it, and Briggs and Chaucha go home
 // (FLAG_CHAMPA_AVIMANDER_BEATEN).
 void          scChampaCliffCavesObabaMournsSalamander(void)
 {
@@ -1286,7 +1396,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 568, 256);
     fdActorSetPos(ACTOR_AVIMANDER, 592, 240);
     fdActorSetAnimationById(ACTOR_AVIMANDER, 3);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
     fdCameraMoveTo(656, CAMERA_KEEP, 248, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1314,7 +1425,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     fdScriptWait(5);
     fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_SHAKE_HEAD);
     // "How did you do that? What... What are you?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdActorSetSpeed(ACTOR_BRIGGS, 1.7);
     fdActorWalkByAndWait(ACTOR_BRIGGS, -16, 0);
@@ -1333,7 +1445,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     // "I'm sorry, Briggs, but you'll have to fight him yourself."
     fdScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
     fdActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
-    fdActorSetAttachedEffect(ACTOR_BRIGGS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_BRIGGS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(38);
     // "Wha-What!?"
     fdScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
@@ -1341,7 +1454,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     // "You heard me. I'm through pampering you. You have to get out of this..."
     fdScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
     fdActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
-    fdActorSetAttachedEffect(ACTOR_BRIGGS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_BRIGGS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(37);
     // "But...Grandma... Look at him! I mean, look what he can do!"
     fdScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
@@ -1376,9 +1490,11 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     // "Yeah! I don't like standing here listening to a pirate call us the..."
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_SHEBA, 0, 5);
     fdActorStartRepeatedMotion(ACTOR_OBABA, 3);
-    fdActorSetAttachedEffect(ACTOR_OBABA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_OBABA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
-    fdActorSetAttachedEffect(ACTOR_BRIGGS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_BRIGGS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     // "Pirate! My Briggs?"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
@@ -1391,7 +1507,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     // "Briggs, is this true?"
     fdScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
     fdActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
-    fdEffectSetAttached(ACTOR_BRIGGS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdEffectSetAttached(ACTOR_BRIGGS,
+                        ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(35);
     // "Aw... But, Grandma, they..."
     fdScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 0);
@@ -1400,8 +1517,9 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     fdScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
     fdActorFaceDirectionAndRefreshById(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST);
     fdScriptWait(5);
-    // "So you've decided you don't want to run errands for the mayor of..." Yes: "Good. That greedy
-    // bag of hot air can do his..." No: "Felix, I know you can't mean that. We didn't..."
+    // "So you've decided you don't want to run errands for the mayor of..."
+    // Yes: "Good. That greedy bag of hot air can do his..." No: "Felix, I know
+    // you can't mean that. We didn't..."
     fdMessageShowAtActor(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
@@ -1410,7 +1528,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
         fdScriptWait(5);
         fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
         fdScriptWait(10);
-        // "Good. That greedy bag of hot air can do his own dirty work, for all..."
+        // "Good. That greedy bag of hot air can do his own dirty work, for
+        // all..."
         fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_SHEBA, 0, 5);
         FieldStateWork->msg++;
     }
@@ -1421,7 +1540,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
         fdScriptWait(5);
         fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_SHAKE_HEAD);
         FieldStateWork->msg++;
-        // "Felix, I know you can't mean that. We didn't come to Champa for that..."
+        // "Felix, I know you can't mean that. We didn't come to Champa for
+        // that..."
         fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_SHEBA, 0, 5);
     }
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_EAST, 0);
@@ -1431,7 +1551,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     fdActorSetSpeed(ACTOR_OBABA, 2.8);
     fdActorSetSpeed(ACTOR_BRIGGS, 3.4);
     fdActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
-    fdActorSetAttachedEffect(ACTOR_BRIGGS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_BRIGGS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scriptA = ChampaCliffCavesChaseToNorthScript;
     fdActorSetMovementTypeById(ACTOR_OBABA, scriptA);
     fdScriptWait(20);
@@ -1463,7 +1584,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     // "They're telling the truth! And you, Briggs! You've been lying to me..."
     fdScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
     fdActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
-    fdActorSetAttachedEffect(ACTOR_BRIGGS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_BRIGGS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetMovementTypeById(ACTOR_OBABA, scriptC);
     fdScriptWait(20);
     fdActorWaitForMoveById(ACTOR_BRIGGS);
@@ -1558,8 +1680,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     // "But you stole a boat to do it, didn't you?"
     fdScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_SHAKE_HEAD);
-    // "Grandma, we found those jewels ourselves, and we paid Alhafra well..." Yes: "Your story has
-    // the ring of truth to it." No: "So he's lying again?"
+    // "Grandma, we found those jewels ourselves, and we paid Alhafra well..."
+    // Yes: "Your story has the ring of truth to it." No: "So he's lying again?"
     fdMessageShowAtActor(ACTOR_BRIGGS, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_SOUTH_SOUTHWEST);
@@ -1601,7 +1723,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     fdActorRunRepeatedMotion(ACTOR_CHAUCHA, 2);
     fdScriptWait(5);
     // "But if not for our efforts, Champa would have starved away long ago."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 5);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 5);
     scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "But that doesn't excuse resorting to piracy!"
     fdScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
@@ -1622,7 +1745,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     // "What's the matter with you!? You said on the boat that we would..."
     fdScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 5);
     fdActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
-    fdEffectSetAttached(ACTOR_BRIGGS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdEffectSetAttached(ACTOR_BRIGGS,
+                        ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_WEST);
     fdScriptWait(10);
@@ -1656,7 +1780,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
         fdScriptWait(10);
         // "I agree, Felix. If each town is repaid what was stolen, I see no..."
-        fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 5);
+        fdScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 5);
         FieldStateWork->msg++;
     }
     else
@@ -1665,8 +1790,10 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
         fdScriptWait(10);
         FieldStateWork->msg++;
-        // "I don't know, Felix. We didn't come to capture Briggs. Why should we..."
-        fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 5);
+        // "I don't know, Felix. We didn't come to capture Briggs. Why should
+        // we..."
+        fdScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 5);
     }
     fdActorFaceDirection(ACTOR_OBABA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTHEAST, 0);
@@ -1679,7 +1806,8 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     // "Do you hear that? They forgive you, too. That means you can leave..."
     fdScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
-    fdActorSetAttachedEffect(ACTOR_BRIGGS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_BRIGGS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(50);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
     fdScriptWait(10);
@@ -1834,33 +1962,36 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     fdScriptEnd();
 }
 
-// scChampaCliffCavesStartFlash's explosion: its tiles, decompressed into the heap, and the sprite
-// that shows them.
+// scChampaCliffCavesStartFlash's explosion: its tiles, decompressed into the
+// heap, and the sprite that shows them.
 typedef struct FLASH_STATE
 {
     Uint8      tiles[1024];
     EFFECT_SPR sprite;
 } FLASH_STATE;
 
-// The explosion's sprite palette, and the tiles of each of its 16 by 16 pictures.
+// The explosion's sprite palette, and the tiles of each of its 16 by 16
+// pictures.
 enum
 {
     FLASH_PALETTE       = 15,
     FLASH_PICTURE_TILES = 16 * 16 / 64
 };
 
-// Someone or something vanishes in a burst: it spins (`mode` 0) or not, is hidden, and the burst
-// plays over it, twice the size in mode 1; then it is taken off the map.
+// Someone or something vanishes in a burst: it spins (`mode` 0) or not, is
+// hidden, and the burst plays over it, twice the size in mode 1; then it is
+// taken off the map.
 void scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode)
 {
-    FLASH_STATE *state = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(FLASH_STATE));
-    ACTOR       *actor = fdActorGetById(id);
-    Sint32       slot;
-    Sint32       tile;
-    EFFECT_SPR  *sprite;
-    FIXED        pos[3];
-    Sint32       frame;
-    FIXED        z;
+    FLASH_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(FLASH_STATE));
+    ACTOR      *actor = fdActorGetById(id);
+    Sint32      slot;
+    Sint32      tile;
+    EFFECT_SPR *sprite;
+    FIXED       pos[3];
+    Sint32      frame;
+    FIXED       z;
 
     if (mode == 0)
     {
@@ -1879,7 +2010,8 @@ void scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode)
                (void *)&OBJ_PLTT_COLOR(FLASH_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), state);
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), state);
     slot   = syVRAMCacheFindFreeEntry();
     tile   = mnVRAMLoad(slot, sizeof(state->tiles), state);
     sprite = &state->sprite;
@@ -1922,8 +2054,8 @@ void scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode)
     syHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
-// Loads the forge's glow, a glowing disc, into the fire's state, its picture moved onto the colours
-// the fire cycles, and sets its sprite at no size.
+// Loads the forge's glow, a glowing disc, into the fire's state, its picture
+// moved onto the colours the fire cycles, and sets its sprite at no size.
 void scChampaCliffCavesLoadGlow(void)
 {
     CHAMPA_CLIFF_CAVES_STATE *state = RamHeapSlots->menuState;
@@ -1934,10 +2066,13 @@ void scChampaCliffCavesLoadGlow(void)
     Sint32                    vram;
 
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GLOW_DISC), state);
-    for (i = 0, tile = state->tiles; i < (Sint32)sizeof(state->tiles); tile++, i++)
+    for (i = 0, tile = state->tiles; i < (Sint32)sizeof(state->tiles);
+         tile++, i++)
     {
-        if ((*tile & PIXEL_PALETTE_ROW_MASK) == GLOW_PICTURE_ROW * PALETTE_COLORS)
-            *tile = (*tile & PIXEL_ROW_COLOR_MASK) + GLOW_CYCLED_ROW * PALETTE_COLORS;
+        if ((*tile & PIXEL_PALETTE_ROW_MASK)
+            == GLOW_PICTURE_ROW * PALETTE_COLORS)
+            *tile = (*tile & PIXEL_ROW_COLOR_MASK)
+                  + GLOW_CYCLED_ROW * PALETTE_COLORS;
     }
     entry            = syVRAMCacheFindFreeEntry();
     vram             = syVRAMCacheLoad(entry, 64 * 64, state);
@@ -1953,8 +2088,8 @@ void scChampaCliffCavesLoadGlow(void)
     state->glowTrailingScale = 0;
 }
 
-// Loads the forge's column of fire into the fire's state as scChampaCliffCavesLoadGlow loads the
-// glow.
+// Loads the forge's column of fire into the fire's state as
+// scChampaCliffCavesLoadGlow loads the glow.
 void scChampaCliffCavesLoadColumn(void)
 {
     CHAMPA_CLIFF_CAVES_STATE *state = RamHeapSlots->menuState;
@@ -1965,10 +2100,13 @@ void scChampaCliffCavesLoadColumn(void)
     Sint32                    vram;
 
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FIRE_COLUMN), state);
-    for (i = 0, tile = state->tiles; i < (Sint32)sizeof(state->tiles); i++, tile++)
+    for (i = 0, tile = state->tiles; i < (Sint32)sizeof(state->tiles);
+         i++, tile++)
     {
-        if ((*tile & PIXEL_PALETTE_ROW_MASK) == GLOW_PICTURE_ROW * PALETTE_COLORS)
-            *tile = (*tile & PIXEL_ROW_COLOR_MASK) + GLOW_CYCLED_ROW * PALETTE_COLORS;
+        if ((*tile & PIXEL_PALETTE_ROW_MASK)
+            == GLOW_PICTURE_ROW * PALETTE_COLORS)
+            *tile = (*tile & PIXEL_ROW_COLOR_MASK)
+                  + GLOW_CYCLED_ROW * PALETTE_COLORS;
     }
     entry              = syVRAMCacheFindFreeEntry();
     vram               = syVRAMCacheLoad(entry, 32 * 64, state);
@@ -1984,13 +2122,16 @@ void scChampaCliffCavesLoadColumn(void)
     state->columnTrailingScale = 0;
 }
 
-// The height the glow and the column are drawn at: 31/40 of the width they had the tick before.
+// The height the glow and the column are drawn at: 31/40 of the width they had
+// the tick before.
 #define FIRE_HEIGHT_SCALE(widthScale) ((widthScale) * 31 / 40)
 
-// Each tick while Obaba's forge burns, its fire shimmers and pulses: the fire's 32 colours ripple
-// through waves of green and blue, a 32nd of a turn apart (the first sixteen onto colours 111 down
-// to 96, the rest onto 239 down to 224); the glow's and the column's sprites are placed at the
-// fire's spot at their sizes; and each one's height is set to trail its width (FIRE_HEIGHT_SCALE).
+// Each tick while Obaba's forge burns, its fire shimmers and pulses: the fire's
+// 32 colours ripple through waves of green and blue, a 32nd of a turn apart
+// (the first sixteen onto colours 111 down to 96, the rest onto 239 down to
+// 224); the glow's and the column's sprites are placed at the fire's spot at
+// their sizes; and each one's height is set to trail its width
+// (FIRE_HEIGHT_SCALE).
 void scChampaCliffCavesDrawForgeFire(void)
 {
     CHAMPA_CLIFF_CAVES_STATE *state = RamHeapSlots->menuState;
@@ -2002,7 +2143,9 @@ void scChampaCliffCavesDrawForgeFire(void)
     {
         Sint32 red   = RGB_LEVEL_MAX;
         Sint32 green = sySin((state->frame + i) * (TRIG_TURN / 32)) * 6;
-        Sint32 blue  = sySin((state->frame / 2 + i) * (TRIG_TURN / 32) + TRIG_TURN * 9 / 32) * 3;
+        Sint32 blue  = sySin((state->frame / 2 + i) * (TRIG_TURN / 32)
+                             + TRIG_TURN * 9 / 32)
+                     * 3;
         Sint32 color;
         green  = FIXEDtoINT(green);
         blue   = FIXEDtoINT(blue);
@@ -2011,13 +2154,14 @@ void scChampaCliffCavesDrawForgeFire(void)
         if (i < PALETTE_COLORS)
         {
             color = RGB(red, green, blue);
-            ((Uint16 *)OBJ_PLTT)[GLOW_CYCLED_ROW * PALETTE_COLORS + PALETTE_COLORS - 1 - i] = color;
+            ((Uint16 *)OBJ_PLTT)[GLOW_CYCLED_ROW * PALETTE_COLORS
+                                 + PALETTE_COLORS - 1 - i] = color;
         }
         else
         {
             color = RGB(red, green, blue);
-            ((Uint16 *)OBJ_PLTT)[GLOW_PICTURE_ROW * PALETTE_COLORS + PALETTE_COLORS - 1 - i] =
-                color;
+            ((Uint16 *)OBJ_PLTT)[GLOW_PICTURE_ROW * PALETTE_COLORS
+                                 + PALETTE_COLORS - 1 - i] = color;
         }
     }
     pos[0] = state->pos[0];
@@ -2045,8 +2189,8 @@ void scChampaCliffCavesDrawForgeFire(void)
     state->frame++;
 }
 
-// The forge's fire at a spot: the glow grows, holds, and the column rises through it, while the
-// room shakes.
+// The forge's fire at a spot: the glow grows, holds, and the column rises
+// through it, while the room shakes.
 void scChampaCliffCavesStartForgeFire(const Sint32 *pos)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState =
@@ -2069,7 +2213,8 @@ void scChampaCliffCavesStartForgeFire(const Sint32 *pos)
         switch (state)
         {
             case 0:
-                if ((champaCliffCavesState->glowScale += toFIXED(3) / 128) >= toFIXED(13) / 10)
+                if ((champaCliffCavesState->glowScale += toFIXED(3) / 128)
+                    >= toFIXED(13) / 10)
                 {
                     champaCliffCavesState->glowScale = toFIXED(13) / 10;
                     state                            = 1;
@@ -2084,7 +2229,8 @@ void scChampaCliffCavesStartForgeFire(const Sint32 *pos)
                 }
                 break;
             case 2:
-                if ((champaCliffCavesState->columnScale += toFIXED(1) / 64) >= toFIXED(2) / 5)
+                if ((champaCliffCavesState->columnScale += toFIXED(1) / 64)
+                    >= toFIXED(2) / 5)
                 {
                     champaCliffCavesState->columnScale = toFIXED(2) / 5;
                     state                              = 3;
@@ -2092,7 +2238,8 @@ void scChampaCliffCavesStartForgeFire(const Sint32 *pos)
                 }
                 break;
             case 3:
-                if ((champaCliffCavesState->columnScale += toFIXED(3) / 16) >= toFIXED(13) / 10)
+                if ((champaCliffCavesState->columnScale += toFIXED(3) / 16)
+                    >= toFIXED(13) / 10)
                 {
                     champaCliffCavesState->columnScale = toFIXED(13) / 10;
                     state                              = GLOW_DONE;
@@ -2104,8 +2251,8 @@ void scChampaCliffCavesStartForgeFire(const Sint32 *pos)
     } while (state != GLOW_DONE);
 }
 
-// Unused: puts out the forge's fire: the column and then the glow shrink away and the fire's state
-// is released.
+// Unused: puts out the forge's fire: the column and then the glow shrink away
+// and the fire's state is released.
 UNUSED void scChampaCliffCavesPutOutForgeFire(void)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState = RamHeapSlots->menuState;
@@ -2221,8 +2368,8 @@ void scChampaCliffCavesRaiseColumn(void)
     } while (state != GLOW_DONE);
 }
 
-// The forge's last flare: the column flares to twice its size, then it and the glow die away and
-// the fire's state is released.
+// The forge's last flare: the column flares to twice its size, then it and the
+// glow die away and the fire's state is released.
 void scChampaCliffCavesFlareAndDieDown(void)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState = RamHeapSlots->menuState;
@@ -2234,7 +2381,8 @@ void scChampaCliffCavesFlareAndDieDown(void)
         switch (state)
         {
             case 0:
-                if ((champaCliffCavesState->columnScale += toFIXED(1) / 16) >= toFIXED(2))
+                if ((champaCliffCavesState->columnScale += toFIXED(1) / 16)
+                    >= toFIXED(2))
                 {
                     champaCliffCavesState->columnScale = toFIXED(2);
                     state                              = 1;
@@ -2242,7 +2390,8 @@ void scChampaCliffCavesFlareAndDieDown(void)
                 }
                 break;
             case 1:
-                if ((champaCliffCavesState->columnScale -= toFIXED(1) / 16) < toFIXED(13) / 10)
+                if ((champaCliffCavesState->columnScale -= toFIXED(1) / 16)
+                    < toFIXED(13) / 10)
                 {
                     champaCliffCavesState->columnScale = toFIXED(13) / 10;
                     state                              = 2;

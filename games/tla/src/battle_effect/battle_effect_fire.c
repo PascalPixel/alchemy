@@ -2,19 +2,20 @@
 
 // The embers set up in PARTICLES: no row of FireCounts may ask for more.
 #define FIRE_EMBERS           64
-// An ember's variant while it flies; from its hit on, it counts the ticks of its impact flare.
+// An ember's variant while it flies; from its hit on, it counts the ticks of
+// its impact flare.
 #define FIRE_EMBER_IN_FLIGHT  (-1)
-// An ember in flight is drawn at its largest mote (MOTE_PICTURES) at depth FIRE_EMBER_DEPTH_NEAR or
-// nearer, one size smaller every FIRE_EMBER_DEPTH_STEP farther, and no smaller than at
-// FIRE_EMBER_DEPTH_FAR.
+// An ember in flight is drawn at its largest mote (MOTE_PICTURES) at depth
+// FIRE_EMBER_DEPTH_NEAR or nearer, one size smaller every FIRE_EMBER_DEPTH_STEP
+// farther, and no smaller than at FIRE_EMBER_DEPTH_FAR.
 #define FIRE_EMBER_DEPTH_NEAR 160
 #define FIRE_EMBER_DEPTH_STEP 64
 #define FIRE_EMBER_DEPTH_FAR  799
 // The ticks of an impact flare: its six pictures, two ticks each.
 #define FIRE_FLARE_TICKS      12
 
-// Embers burst from the top of the user and home in on the targets, and each that lands shows an
-// impact flare as its target flinches.
+// Embers burst from the top of the user and home in on the targets, and each
+// that lands shows an impact flare as its target flinches.
 //
 // Abilities: Fire, Fireball, Inferno.
 void btEffectRunFire(BATTLE_EFFECT_PARM *args)
@@ -38,11 +39,14 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
         btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     else
         btEffectStartCanvasLayer(0);
-    btResourceLoadAndDecompress(RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 1);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     draw[0] = RamHeapSlots->ramCode;
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw[1]      = RamHeapSlots->ramCodePaired;
     REG_BLDALPHA = EFFECT_BLEND_ADD;
 
@@ -68,7 +72,8 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
     state->cameraDelta = 0;
     state->cameraPhase = CAMERA_PHASE_IDLE;
     sySetEvent(btCameraApplyPhasedDelta, EVENT_PASS_VBLANK);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     for (frame = 0; frame != (FireCounts[args->variant] >> 1) + 132; frame++)
     {
@@ -95,9 +100,11 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
 
                 btEffectPosProjectPoint(ember, &screen);
                 screen.x >>= 1;
-                CLAMP(screen.depth, FIRE_EMBER_DEPTH_NEAR, FIRE_EMBER_DEPTH_FAR);
-                size =
-                    MOTE_PICTURES - (screen.depth - FIRE_EMBER_DEPTH_NEAR) / FIRE_EMBER_DEPTH_STEP;
+                CLAMP(
+                    screen.depth, FIRE_EMBER_DEPTH_NEAR, FIRE_EMBER_DEPTH_FAR);
+                size = MOTE_PICTURES
+                     - (screen.depth - FIRE_EMBER_DEPTH_NEAR)
+                           / FIRE_EMBER_DEPTH_STEP;
                 EFFECT_DRAW_MOTE(draw[frame < launchFrame + 48 ? 1 : 0],
                                  canvas,
                                  sheet,
@@ -110,14 +117,16 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
             }
 
             // An ember homes in on its target.
-            if (frame > launchFrame + 48 && ember->variant == FIRE_EMBER_IN_FLIGHT)
+            if (frame > launchFrame + 48
+                && ember->variant == FIRE_EMBER_IN_FLIGHT)
             {
                 MOTION_OBJECT *target;
                 Sint32         vx;
                 Sint32         vy;
                 Sint32         vz;
 
-                target = btObjectGetStub(args->targets[i % args->targetCount])->object;
+                target = btObjectGetStub(args->targets[i % args->targetCount])
+                             ->object;
                 vx = ember->velocityX += (target->x - ember->x) >> 9;
                 vy = ember->velocityY += (target->y - ember->y) >> 9;
                 vz = ember->velocityZ += (target->z - ember->z) >> 9;
@@ -129,7 +138,8 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
                                  vz * 60 / DAMPING_SCALE);
                 }
 
-                // Below the ground it hits, and its flare shows where it was on screen.
+                // Below the ground it hits, and its flare shows where it was on
+                // screen.
                 if (ember->y < 0)
                 {
                     ember->variant = 0;
@@ -172,7 +182,8 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
 #else
                 draw[1](canvas,
                         state->sheet + FireEmberStreakPictures[picture],
-                        ember->x - ((width = FireEmberStreakWidths[picture]) >> 1),
+                        ember->x
+                            - ((width = FireEmberStreakWidths[picture]) >> 1),
                         ember->y + FireEmberStreakBiasY[picture] - 56,
                         width,
                         FireEmberStreakHeights[picture]);

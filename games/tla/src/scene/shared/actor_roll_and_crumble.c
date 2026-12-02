@@ -1,16 +1,17 @@
-// A rolling fireball, which four Mars Lighthouse rooms keep a copy of. The includer defines ABS and
-// its own scActorScatterCrumbs before it.
+// A rolling fireball, which four Mars Lighthouse rooms keep a copy of. The
+// includer defines ABS and its own scActorScatterCrumbs before it.
 
-// Ice a rolling fireball breaks beside its path: the small crystals on the middle layer crack, the
-// tall ones on the overhead layer crumble.
+// Ice a rolling fireball breaks beside its path: the small crystals on the
+// middle layer crack, the tall ones on the overhead layer crumble.
 enum
 {
     METATILE_BEHAVIOR_BREAKABLE_ICE = 77
 };
 
-// A fireball rolls forward, breaking the ice in the metatiles around it, and carries the leader
-// along if it hits him. Where the ground 8 pixels ahead is a rounded square its path ends: it
-// crashes, calls the function its path left in watchedActor, then shrinks away in crumbs.
+// A fireball rolls forward, breaking the ice in the metatiles around it, and
+// carries the leader along if it hits him. Where the ground 8 pixels ahead is a
+// rounded square its path ends: it crashes, calls the function its path left in
+// watchedActor, then shrinks away in crumbs.
 void scActorRollAndCrumble(ACTOR *actor)
 {
     VECTOR3      pos;
@@ -52,7 +53,8 @@ void scActorRollAndCrumble(ACTOR *actor)
         pos.y         = actor->y.fixed;
         pos.z         = actor->z.fixed;
         scFieldVectorAddPolarOffset(8, actor->facing, &pos);
-        if (fdMapGridGetTerrainKindOrBumpAt(0, pos.x, pos.z) == TERRAIN_ROUNDED_SQUARE)
+        if (fdMapGridGetTerrainKindOrBumpAt(0, pos.x, pos.z)
+            == TERRAIN_ROUNDED_SQUARE)
         {
             actor->targetZ      = ACTOR_NO_TARGET;
             actor->targetY      = ACTOR_NO_TARGET;
@@ -66,17 +68,21 @@ void scActorRollAndCrumble(ACTOR *actor)
                 ((void (*)(ACTOR *))actor->watchedActor)(actor);
         }
 
-        map   = RamHeapSlots->mapGrid;
-        tileX = FIELD_METATILE(actor->x.fixed);
-        tileZ = FIELD_METATILE(actor->z.fixed);
-        middleMetatiles =
-            &map->layers[MAPGRID_LAYER_MIDDLE].metatiles[tileX + tileZ * MAPGRID_SIZE];
-        overheadMetatiles =
-            &map->layers[MAPGRID_LAYER_OVERHEAD].metatiles[tileX + tileZ * MAPGRID_SIZE];
-        middleOffsetX   = FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetX);
-        middleOffsetZ   = FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetY);
-        overheadOffsetX = FIELD_METATILE(map->layers[MAPGRID_LAYER_OVERHEAD].offsetX);
-        overheadOffsetZ = FIELD_METATILE(map->layers[MAPGRID_LAYER_OVERHEAD].offsetY);
+        map               = RamHeapSlots->mapGrid;
+        tileX             = FIELD_METATILE(actor->x.fixed);
+        tileZ             = FIELD_METATILE(actor->z.fixed);
+        middleMetatiles   = &map->layers[MAPGRID_LAYER_MIDDLE]
+                                 .metatiles[tileX + tileZ * MAPGRID_SIZE];
+        overheadMetatiles = &map->layers[MAPGRID_LAYER_OVERHEAD]
+                                 .metatiles[tileX + tileZ * MAPGRID_SIZE];
+        middleOffsetX =
+            FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetX);
+        middleOffsetZ =
+            FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetY);
+        overheadOffsetX =
+            FIELD_METATILE(map->layers[MAPGRID_LAYER_OVERHEAD].offsetX);
+        overheadOffsetZ =
+            FIELD_METATILE(map->layers[MAPGRID_LAYER_OVERHEAD].offsetY);
 
         for (dz       = -1,
             overheadZ = tileZ + overheadOffsetZ - 2,
@@ -97,7 +103,8 @@ void scActorRollAndCrumble(ACTOR *actor)
                 if (metatile->collisionCode == METATILE_BEHAVIOR_BREAKABLE_ICE)
                 {
                     metatile->collisionCode = METATILE_BEHAVIOR_NORMAL;
-                    fdMapGridCopyMetatilesLayered(64, 64, 1, 1, middleX, middleZ);
+                    fdMapGridCopyMetatilesLayered(
+                        64, 64, 1, 1, middleX, middleZ);
                     fdMapGridCopyMetatileAttributes(64, 64, 1, 1, x, z);
                     fdScriptPlaySound(SE_ICE_CRACK);
                     scIceChipsSpawn(FIELD_METATILE_CENTER(x),
@@ -109,7 +116,8 @@ void scActorRollAndCrumble(ACTOR *actor)
                 if (metatile->collisionCode == METATILE_BEHAVIOR_BREAKABLE_ICE)
                 {
                     metatile->collisionCode = METATILE_BEHAVIOR_NORMAL;
-                    fdMapGridCopyMetatilesLayered(64, 64, 1, 2, overheadX, overheadZ);
+                    fdMapGridCopyMetatilesLayered(
+                        64, 64, 1, 2, overheadX, overheadZ);
                     fdMapGridCopyMetatileAttributes(64, 64, 1, 1, x, z);
                     fdScriptPlaySound(SE_CRUMBLE);
                     scIceChipsSpawn(FIELD_METATILE_CENTER(x),
@@ -131,13 +139,15 @@ void scActorRollAndCrumble(ACTOR *actor)
         hit        = FLAME_THROWERS_STATE;
         leader     = fdActorGet(MainRoutineStateWork.leaderActorId);
         if (ABS(actor->x.fixed - leader->x.fixed) < toFIXED(20)
-            && (Uint32)(actor->y.fixed - leader->y.fixed + (toFIXED(8) - 1)) <= (toFIXED(32) - 2)
+            && (Uint32)(actor->y.fixed - leader->y.fixed + (toFIXED(8) - 1))
+                   <= (toFIXED(32) - 2)
             && ABS(actor->z.fixed - leader->z.fixed) < toFIXED(20))
         {
             // A fireball's hit (a flame's is 1) raises STEP_CUE_FIREBALL_HIT.
-            hit->active         = 2;
-            hit->car            = actor;
-            fieldState->stepCue = hit->hitCue + (STEP_CUE_FIREBALL_HIT - STEP_CUE_FLAME_HIT);
+            hit->active = 2;
+            hit->car    = actor;
+            fieldState->stepCue =
+                hit->hitCue + (STEP_CUE_FIREBALL_HIT - STEP_CUE_FLAME_HIT);
         }
     }
     else if (state == 1)

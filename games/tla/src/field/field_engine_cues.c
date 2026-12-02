@@ -1,4 +1,5 @@
-// Finding and running a scene's cues: talking, step cues, examine cues. Part of field_engine.c.
+// Finding and running a scene's cues: talking, step cues, examine cues. Part of
+// field_engine.c.
 
 #include "field/actor_script.h"
 #include "window/screens.h"
@@ -7,21 +8,22 @@
 
 // EXAMINE_CUE() packs it into.
 #define EXAMINE_TARGET(kind)        (((kind) >> 4) & 0x1f)
-// The PP a Psynergy Stone gives each party member, enough to fill it: "The party's PP is fully
-// restored!"
+// The PP a Psynergy Stone gives each party member, enough to fill it: "The
+// party's PP is fully restored!"
 #define PSYNERGY_STONE_PP           1999
-// The Psynergy Stone sprite's animation once it is used: it breaks into pieces that scatter as
-// sparkles, then is gone (psynergy_stone.png's pictures 7 to 10).
+// The Psynergy Stone sprite's animation once it is used: it breaks into pieces
+// that scatter as sparkles, then is gone (psynergy_stone.png's pictures 7 to
+// 10).
 #define ANIM_PSYNERGY_STONE_SHATTER 2
 
-// The encounter zone whose slots hold the Mimics' formations; Mimics past its ENCOUNTER_ZONE_SLOTS
-// go on in the next zone.
+// The encounter zone whose slots hold the Mimics' formations; Mimics past its
+// ENCOUNTER_ZONE_SLOTS go on in the next zone.
 #define ENCOUNTER_ZONE_MIMIC        104
 #define ENCOUNTER_ZONE_SLOTS        8
 
-// Finds actor id's row in the scene's four actor placement tables, or NULL: an id below
-// ACTOR_FIRST_PLACED is the row of that sprite, a later one the row of that place among the placed
-// actors' rows, counted in order.
+// Finds actor id's row in the scene's four actor placement tables, or NULL: an
+// id below ACTOR_FIRST_PLACED is the row of that sprite, a later one the row of
+// that place among the placed actors' rows, counted in order.
 ACTION_DESCRIPTOR *fdFindActorPlacement(Sint32 id)
 {
     ACTION_DESCRIPTOR *entry;
@@ -60,8 +62,9 @@ found:
     return entry;
 }
 
-// Returns whether a script condition holds: -1 always holds; a condition with CONDITION_FLAG_SET
-// holds while that flag is set, any other while its flag is clear.
+// Returns whether a script condition holds: -1 always holds; a condition with
+// CONDITION_FLAG_SET holds while that flag is set, any other while its flag is
+// clear.
 Sint32 fdGameFlagIsConditionActive(Sint32 condition)
 {
     Sint32 flagSet;
@@ -78,9 +81,10 @@ Sint32 fdGameFlagIsConditionActive(Sint32 condition)
     return flagSet == 0;
 }
 
-// Returns the first of the scene's cues of kind for target whose condition holds and whose push
-// (STEP_CUE_FLAG_WALKING) and facing (CUE_FLAG_FACING) requirements are met, or NULL. CUE_PUSH and
-// CUE_PUSHED, the cues fdRunPushMetatile runs for an actor pushed and for the metatile pushed
+// Returns the first of the scene's cues of kind for target whose condition
+// holds and whose push (STEP_CUE_FLAG_WALKING) and facing (CUE_FLAG_FACING)
+// requirements are met, or NULL. CUE_PUSH and CUE_PUSHED, the cues
+// fdRunPushMetatile runs for an actor pushed and for the metatile pushed
 // against, answer any target; the facing test alone is skipped while
 // MainRoutineStateWork.movementMode is LEADER_MOVEMENT_KEYS.
 CUE_VIEW *fdFindCue(Sint32 kind, Sint32 target)
@@ -88,9 +92,9 @@ CUE_VIEW *fdFindCue(Sint32 kind, Sint32 target)
     FIELD_STATE *state = RamHeapSlots->fieldState;
     CUE_VIEW    *cue   = state->cues;
     Sint32       flags;
-    Uint32       facing = fdActorLookup(MainRoutineStateWork.leaderActorId)->facing;
+    Uint32 facing = fdActorLookup(MainRoutineStateWork.leaderActorId)->facing;
 
-    flags               = cue->flags;
+    flags         = cue->flags;
     while (flags != -1)
     {
         Uint8 *mode = &MainRoutineStateWork.movementMode;
@@ -106,7 +110,8 @@ CUE_VIEW *fdFindCue(Sint32 kind, Sint32 target)
             flags = cue->flags;
             if (flags & STEP_CUE_FLAG_QUICK)
                 minimumPushTicks = 2;
-            touchRequirements = flags & (STEP_CUE_FLAG_WALKING | CUE_FLAG_FACING);
+            touchRequirements =
+                flags & (STEP_CUE_FLAG_WALKING | CUE_FLAG_FACING);
 
             switch (touchRequirements)
             {
@@ -118,11 +123,13 @@ CUE_VIEW *fdFindCue(Sint32 kind, Sint32 target)
                 case CUE_FLAG_FACING:
                     if (*mode != LEADER_MOVEMENT_KEYS)
                     {
-                        // Bits 15 to 12 are a facing in sixteenths of a turn; the leader's facing
-                        // must be within an eighth of a turn of it.
+                        // Bits 15 to 12 are a facing in sixteenths of a turn;
+                        // the leader's facing must be within an eighth of a
+                        // turn of it.
                         flags &= CUE_FACING_MASK;
                         matches =
-                            (Uint16)((flags - facing) + (TRIG_TURN / 8 - 1)) <= TRIG_TURN / 4 - 2;
+                            (Uint16)((flags - facing) + (TRIG_TURN / 8 - 1))
+                            <= TRIG_TURN / 4 - 2;
                     }
                     break;
                 case STEP_CUE_FLAG_WALKING | CUE_FLAG_FACING:
@@ -130,7 +137,8 @@ CUE_VIEW *fdFindCue(Sint32 kind, Sint32 target)
                     {
                         flags &= CUE_FACING_MASK;
                         matches =
-                            (Uint16)((flags - facing) + (TRIG_TURN / 8 - 1)) <= TRIG_TURN / 4 - 2;
+                            (Uint16)((flags - facing) + (TRIG_TURN / 8 - 1))
+                            <= TRIG_TURN / 4 - 2;
                     }
                     break;
             }
@@ -152,8 +160,8 @@ UNUSED void fdOverlayCallInit(void)
 }
 
 // Returns the talk cue of actor id, or NULL: for the actor Halt has stopped
-// (MainRoutineStateWork.haltedActor), its CUE_TALK_HALTED cue if it has one, the script for talking
-// to it while it is stopped.
+// (MainRoutineStateWork.haltedActor), its CUE_TALK_HALTED cue if it has one,
+// the script for talking to it while it is stopped.
 void *fdFindActorTalkCue(Sint32 id)
 {
     void               *found = fdFindCue(CUE_TALK, id);
@@ -175,10 +183,11 @@ void *fdFindActorTalkCue(Sint32 id)
 
 Sint32 fdSpeakerGetHaltedLines(Sint32 id);
 
-// Talks to actor id. A container (actors from FIELD_TREASURE_ACTOR, and the Scoop spot,
-// SCOOPED_ITEM_ACTOR) is checked instead: a chest gives what it holds, a Mimic starts its battle, a
-// Psynergy Stone restores the party's PP and a stone tablet teaches its summon. Any other actor
-// shows its script's message or calls its script function, stopped and turned as its placement
+// Talks to actor id. A container (actors from FIELD_TREASURE_ACTOR, and the
+// Scoop spot, SCOOPED_ITEM_ACTOR) is checked instead: a chest gives what it
+// holds, a Mimic starts its battle, a Psynergy Stone restores the party's PP
+// and a stone tablet teaches its summon. Any other actor shows its script's
+// message or calls its script function, stopped and turned as its placement
 // says; the actor Halt has stopped answers its CUE_TALK_HALTED cue first.
 Sint32 fdTalkToActor(Sint32 id)
 {
@@ -221,7 +230,8 @@ Sint32 fdTalkToActor(Sint32 id)
             row = fdSceneItemGetRows();
             if (row != NULL)
             {
-                // The actor's row (CONTAINER_ROW): its type, point, flag and contents.
+                // The actor's row (CONTAINER_ROW): its type, point, flag and
+                // contents.
                 row      += (id - FIELD_TREASURE_ACTOR) * 4;
                 type      = *row++;
                 index     = id;
@@ -244,7 +254,8 @@ Sint32 fdTalkToActor(Sint32 id)
         {
             // found now holds what the search reports (EXAMINE).
             found = type;
-            if ((Uint16)(type - CONTAINER_CHEST) <= CONTAINER_MIMIC - CONTAINER_CHEST)
+            if ((Uint16)(type - CONTAINER_CHEST)
+                <= CONTAINER_MIMIC - CONTAINER_CHEST)
                 found = EXAMINE_CHEST;
             if ((Uint16)(type - CONTAINER_PSYNERGY_STONE)
                 <= CONTAINER_STONE_TABLET - CONTAINER_PSYNERGY_STONE)
@@ -257,12 +268,14 @@ Sint32 fdTalkToActor(Sint32 id)
             busy  = &talker->paused;
             *busy = 1;
             if (silent == 0)
-                mnFieldMessageShowStub(found + (Sint32)&MsgTileChecked, FIELD_MESSAGE_ZOOM);
-            if (MainRoutineStateWork.next == SCENE_VENUS_LIGHTHOUSE && point == 0
-                && !syGameFlagGet(flag))
+                mnFieldMessageShowStub(found + (Sint32)&MsgTileChecked,
+                                       FIELD_MESSAGE_ZOOM);
+            if (MainRoutineStateWork.next == SCENE_VENUS_LIGHTHOUSE
+                && point == 0 && !syGameFlagGet(flag))
             {
                 mnMessageArgumentPushStub(contents, MESSAGE_ARGUMENT_ITEM);
-                mnFieldMessageShowStub((Sint32)&MsgChestAlreadyOpen, FIELD_MESSAGE_ZOOM);
+                mnFieldMessageShowStub((Sint32)&MsgChestAlreadyOpen,
+                                       FIELD_MESSAGE_ZOOM);
             }
             if (!fdGameFlagIsConditionActive(flag))
                 goto empty;
@@ -284,21 +297,26 @@ Sint32 fdTalkToActor(Sint32 id)
                 sySoundPlayStub(MUS_TREASURE_FOUND);
                 mnMessageArgumentPushStub(contents, MESSAGE_ARGUMENT_NUMBER);
                 mnFieldMessageShowStub((Sint32)&MsgGotPsynergyStone,
-                                       FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
+                                       FIELD_MESSAGE_ZOOM
+                                           | FIELD_MESSAGE_WAITING_FOR_SOUND);
                 fdPartyAddPp(PSYNERGY_STONE_PP, 0);
                 mnPartyStatusCreateWindowStub(PARTY_STATUS_SHOW_PP);
                 sySoundPlayStub(SE_RECOVERY);
-                // "<leader>'s PP are maxed out!" alone, else "The party's PP is fully restored!"
+                // "<leader>'s PP are maxed out!" alone, else "The party's PP is
+                // fully restored!"
                 if (gmPartyCountMembersStub() == 1)
-                    mnFieldMessageShowStub((Sint32)&MsgGotPsynergyStone + 6, FIELD_MESSAGE_ZOOM);
+                    mnFieldMessageShowStub((Sint32)&MsgGotPsynergyStone + 6,
+                                           FIELD_MESSAGE_ZOOM);
                 else
-                    mnFieldMessageShowStub((Sint32)&MsgGotPsynergyStone + 1, FIELD_MESSAGE_ZOOM);
+                    mnFieldMessageShowStub((Sint32)&MsgGotPsynergyStone + 1,
+                                           FIELD_MESSAGE_ZOOM);
                 mnPartyStatusCloseStub();
                 stone->update = NULL;
                 fdActorSelectAnimationStub(stone, ANIM_PSYNERGY_STONE_SHATTER);
                 sySoundPlayStub(SE_GLITTER);
                 fdScriptWait(30);
-                mnFieldMessageShowStub((Sint32)&MsgPsynergyStoneDisappeared, FIELD_MESSAGE_ZOOM);
+                mnFieldMessageShowStub((Sint32)&MsgPsynergyStoneDisappeared,
+                                       FIELD_MESSAGE_ZOOM);
                 fdTreasureSpotRemove(index);
                 if (flag != -1)
                     syGameFlagSet(flag);
@@ -320,25 +338,30 @@ Sint32 fdTalkToActor(Sint32 id)
                 state = RamHeapSlots->fieldState;
                 fdTreasureSpotLaunchMimic(index);
                 if (flag != -1)
-                    MainRoutineStateWork.pendingDjinni = flag | CONDITION_FLAG_SET;
+                    MainRoutineStateWork.pendingDjinni =
+                        flag | CONDITION_FLAG_SET;
                 if (contents > ENCOUNTER_ZONE_SLOTS - 1)
                     state->encounter = fdEncounterGetFormationAtSlot(
-                        ENCOUNTER_ZONE_MIMIC + 1, contents - ENCOUNTER_ZONE_SLOTS);
+                        ENCOUNTER_ZONE_MIMIC + 1,
+                        contents - ENCOUNTER_ZONE_SLOTS);
                 else
-                    state->encounter =
-                        fdEncounterGetFormationAtSlot(ENCOUNTER_ZONE_MIMIC, contents);
+                    state->encounter = fdEncounterGetFormationAtSlot(
+                        ENCOUNTER_ZONE_MIMIC, contents);
                 MainRoutineStateWork.battleType = BATTLE_TYPE_NO_ESCAPE;
                 fdEncounterSelectBattleMusic(ENCOUNTER_ZONE_MIMIC, contents);
                 sySoundPlayStub(MainRoutineStateWork.battleMusic);
-                mnFieldMessageShowStub((Sint32)&MsgChestWasMimic, FIELD_MESSAGE_ZOOM);
+                mnFieldMessageShowStub((Sint32)&MsgChestWasMimic,
+                                       FIELD_MESSAGE_ZOOM);
             }
             else
             {
                 if (type == CONTAINER_POND)
-                    mnFieldMessageShowStub((Sint32)&MsgSomethingInTheShallows, FIELD_MESSAGE_ZOOM);
+                    mnFieldMessageShowStub((Sint32)&MsgSomethingInTheShallows,
+                                           FIELD_MESSAGE_ZOOM);
                 if (fdActorGetSpriteShape(index))
                 {
-                    mnFieldMessageShowStub((Sint32)&MsgSomethingBuriedHere, FIELD_MESSAGE_ZOOM);
+                    mnFieldMessageShowStub((Sint32)&MsgSomethingBuriedHere,
+                                           FIELD_MESSAGE_ZOOM);
                     if (gmPartyFindOwnerWithActionStub(ABILITY_SCOOP) != -1)
                         FieldStateWork->fieldMenu = 1;
                 }
@@ -359,9 +382,11 @@ Sint32 fdTalkToActor(Sint32 id)
                     fdItemDisplayRaiseAboveLeader(shown);
                     sySoundPlayStub(MUS_TREASURE_FOUND);
                     contents &= CONTAINER_COINS - 1;
-                    mnMessageArgumentPushStub(contents, MESSAGE_ARGUMENT_NUMBER);
-                    mnFieldMessageShowStub((Sint32)&MsgCoinsReceived,
-                                           FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
+                    mnMessageArgumentPushStub(contents,
+                                              MESSAGE_ARGUMENT_NUMBER);
+                    mnFieldMessageShowStub(
+                        (Sint32)&MsgCoinsReceived,
+                        FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
                     gmPartyAdjustCoinsStub(contents);
                     if (flag != -1)
                         syGameFlagSet(flag);
@@ -396,10 +421,14 @@ Sint32 fdTalkToActor(Sint32 id)
                     slot = gmPartyInventoryAddStub(contents);
                     if (slot == -1)
                     {
-                        mnMessageArgumentPushStub(contents, MESSAGE_ARGUMENT_ITEM);
-                        mnFieldMessageShowStub((Sint32)&MsgFoundItem, FIELD_MESSAGE_ZOOM);
-                        // "But <leader>'s party can't carry any more, so they left it behind."
-                        mnFieldMessageShowStub((Sint32)&MsgFoundItem + 4, FIELD_MESSAGE_ZOOM);
+                        mnMessageArgumentPushStub(contents,
+                                                  MESSAGE_ARGUMENT_ITEM);
+                        mnFieldMessageShowStub((Sint32)&MsgFoundItem,
+                                               FIELD_MESSAGE_ZOOM);
+                        // "But <leader>'s party can't carry any more, so they
+                        // left it behind."
+                        mnFieldMessageShowStub((Sint32)&MsgFoundItem + 4,
+                                               FIELD_MESSAGE_ZOOM);
                         if (type != CONTAINER_GROUND)
                             fdActorReleaseIfPresent(shown);
                         if (type == CONTAINER_CHEST)
@@ -411,19 +440,23 @@ Sint32 fdTalkToActor(Sint32 id)
                             fdTreasureSpotShowOpened(index);
                         fdItemDisplayRaiseAboveLeader(shown);
                         sySoundPlayStub(MUS_TREASURE_FOUND);
-                        mnMessageArgumentPushStub(contents, MESSAGE_ARGUMENT_ITEM);
+                        mnMessageArgumentPushStub(contents,
+                                                  MESSAGE_ARGUMENT_ITEM);
                         if (slot == MainRoutineStateWork.leaderActorId)
                         {
-                            mnFieldMessageShowStub((Sint32)&MsgItemReceived,
-                                                   FIELD_MESSAGE_ZOOM
-                                                       | FIELD_MESSAGE_WAITING_FOR_SOUND);
+                            mnFieldMessageShowStub(
+                                (Sint32)&MsgItemReceived,
+                                FIELD_MESSAGE_ZOOM
+                                    | FIELD_MESSAGE_WAITING_FOR_SOUND);
                         }
                         else
                         {
-                            mnMessageArgumentPushStub(slot, MESSAGE_ARGUMENT_ACTOR);
-                            mnFieldMessageShowStub((Sint32)&MsgItemGiven,
-                                                   FIELD_MESSAGE_ZOOM
-                                                       | FIELD_MESSAGE_WAITING_FOR_SOUND);
+                            mnMessageArgumentPushStub(slot,
+                                                      MESSAGE_ARGUMENT_ACTOR);
+                            mnFieldMessageShowStub(
+                                (Sint32)&MsgItemGiven,
+                                FIELD_MESSAGE_ZOOM
+                                    | FIELD_MESSAGE_WAITING_FOR_SOUND);
                         }
                         if (flag != -1)
                             syGameFlagSet(flag);
@@ -444,7 +477,8 @@ Sint32 fdTalkToActor(Sint32 id)
             }
             goto done;
         empty:
-            mnFieldMessageShowStub(found + (Sint32)&MsgTileResult, FIELD_MESSAGE_ZOOM);
+            mnFieldMessageShowStub(found + (Sint32)&MsgTileResult,
+                                   FIELD_MESSAGE_ZOOM);
         done:
             *busy = 0;
             fdScriptEnd();
@@ -459,18 +493,19 @@ Sint32 fdTalkToActor(Sint32 id)
         talk   = fdFindCue(CUE_TALK_HALTED, id);
         if (talk == NULL)
         {
-            // With no halted line of its own, a halted actor's plain talk comes out as halting
-            // speech, broken off after its first word.
+            // With no halted line of its own, a halted actor's plain talk comes
+            // out as halting speech, broken off after its first word.
             talk        = fdFindCue(CUE_TALK, id);
             decodeFlags = MESSAGE_DECODE_HALTING_SPEECH;
             if (talk == NULL)
                 return result;
-            // A function talk cue is not run for a stopped actor: it says one of the two lines of
-            // its sprite's Halted pair, at random.
+            // A function talk cue is not run for a stopped actor: it says one
+            // of the two lines of its sprite's Halted pair, at random.
             if (talk->result >= CUE_RESULT_MESSAGE_END)
             {
                 fdScriptRunMessage(id,
-                                   fdSpeakerGetHaltedLines(id) * 2 + syRandomBelow(2)
+                                   fdSpeakerGetHaltedLines(id) * 2
+                                       + syRandomBelow(2)
                                        + (Sint32)&MsgPonderEllipsis);
                 goto resume;
             }
@@ -493,7 +528,8 @@ Sint32 fdTalkToActor(Sint32 id)
                 leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
                 fdActorSetPosAndResetMotionStub(
                     leader, leader->x.fixed, leader->y.fixed, leader->z.fixed);
-                fdActorTurnToFaceEachOther(id, MainRoutineStateWork.leaderActorId, 0);
+                fdActorTurnToFaceEachOther(
+                    id, MainRoutineStateWork.leaderActorId, 0);
             }
         }
         if (talk->result < CUE_RESULT_MESSAGE_END)
@@ -510,14 +546,17 @@ Sint32 fdTalkToActor(Sint32 id)
         {
             if (talker->script[talker->scriptCursor] == SCRIPT_COMMAND_END)
             {
-                if ((Sint8)placement->talkFacing == TALK_FACING_PARTY_THEN_WATCH)
+                if ((Sint8)placement->talkFacing
+                    == TALK_FACING_PARTY_THEN_WATCH)
                 {
-                    talker->watchedActor =
-                        (union FIELD_OBJECT *)fdActorGetById(MainRoutineStateWork.leaderActorId);
+                    talker->watchedActor = (union FIELD_OBJECT *)fdActorGetById(
+                        MainRoutineStateWork.leaderActorId);
                     talker->steeringFlags |= ACTOR_FACES_MOTION;
-                    fdActorSetMovementType(talker, (Sint32)ActorFaceWatchedScript);
+                    fdActorSetMovementType(talker,
+                                           (Sint32)ActorFaceWatchedScript);
                 }
-                else if ((Sint8)placement->talkFacing == TALK_FACING_PARTY_AND_BACK)
+                else if ((Sint8)placement->talkFacing
+                         == TALK_FACING_PARTY_AND_BACK)
                 {
                     talker->faceAngle = savedAngle;
                     fdActorStartScriptStub(talker, ActorStepAngleScript);
@@ -537,8 +576,8 @@ resume:
     return result;
 }
 
-// Runs the scene's raised cue (CUE_RAISED) for id: its message or its function. Returns 0 when a
-// script ran, -1 when there was none.
+// Runs the scene's raised cue (CUE_RAISED) for id: its message or its function.
+// Returns 0 when a script ran, -1 when there was none.
 Sint32 fdRunRaisedCue(Sint32 id)
 {
     CUE_VIEW *cue    = fdFindCue(CUE_RAISED, id);
@@ -560,8 +599,9 @@ Sint32 fdRunRaisedCue(Sint32 id)
     return result;
 }
 
-// Runs the step cue of what the leader touched, or else takes its exit: plays the exit's sound (and
-// effect) and records where it leads. Returns 0 when something ran, -1 when there was nothing.
+// Runs the step cue of what the leader touched, or else takes its exit: plays
+// the exit's sound (and effect) and records where it leads. Returns 0 when
+// something ran, -1 when there was nothing.
 Sint32 fdRunStepCueOrExit(Sint32 value)
 {
     CUE_VIEW    *event;
@@ -614,12 +654,13 @@ Sint32 fdRunStepCueOrExit(Sint32 value)
     return handled;
 }
 
-// Runs the push metatile the leader pushes against (attributes, its metatile's attribute bits) once
-// it has pushed for more than FIELD_PUSH_TICKS, idle while MainRoutineStateWork.sandActive is set:
-// a MAP_METATILE_LEDGE with KEY_DOWN held jumps down it, a MAP_METATILE_JUMP jumps forward, a
-// MAP_METATILE_CLIMBABLE climbs down or up by the key held, and a MAP_METATILE_PUSH pushes the
-// actor ahead, running the scene's CUE_PUSH cue for it and CUE_PUSHED for the metatile. Always
-// returns 0.
+// Runs the push metatile the leader pushes against (attributes, its metatile's
+// attribute bits) once it has pushed for more than FIELD_PUSH_TICKS, idle while
+// MainRoutineStateWork.sandActive is set: a MAP_METATILE_LEDGE with KEY_DOWN
+// held jumps down it, a MAP_METATILE_JUMP jumps forward, a
+// MAP_METATILE_CLIMBABLE climbs down or up by the key held, and a
+// MAP_METATILE_PUSH pushes the actor ahead, running the scene's CUE_PUSH cue
+// for it and CUE_PUSHED for the metatile. Always returns 0.
 Sint32 fdRunPushMetatile(Sint32 attributes)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -630,18 +671,21 @@ Sint32 fdRunPushMetatile(Sint32 attributes)
 
     if (MainRoutineStateWork.sandActive != 0)
         return 0;
-    if ((attributes & MAP_METATILE_LEDGE) && state->blockedSteps > FIELD_PUSH_TICKS
+    if ((attributes & MAP_METATILE_LEDGE)
+        && state->blockedSteps > FIELD_PUSH_TICKS
         && (state->heldKeys & KEY_DOWN))
     {
         fdActorJumpDownLedge(owner, ANIM_LEADER_SPRING, 0);
         state->blockedSteps = 0;
     }
-    if ((attributes & MAP_METATILE_JUMP) && state->blockedSteps > FIELD_PUSH_TICKS
-        && !fdTryJumpForward())
+    if ((attributes & MAP_METATILE_JUMP)
+        && state->blockedSteps > FIELD_PUSH_TICKS && !fdTryJumpForward())
         state->blockedSteps = 0;
-    if ((attributes & MAP_METATILE_CLIMBABLE) && state->blockedSteps > FIELD_PUSH_TICKS)
+    if ((attributes & MAP_METATILE_CLIMBABLE)
+        && state->blockedSteps > FIELD_PUSH_TICKS)
     {
-        Sint32 kind = state->heldKeys & (KEY_RIGHT | KEY_LEFT | KEY_UP | KEY_DOWN);
+        Sint32 kind =
+            state->heldKeys & (KEY_RIGHT | KEY_LEFT | KEY_UP | KEY_DOWN);
         Sint32 done = -1;
 
         if (kind == KEY_DOWN)
@@ -658,7 +702,8 @@ Sint32 fdRunPushMetatile(Sint32 attributes)
             state->psynergy     = 0;
         }
     }
-    if ((attributes & MAP_METATILE_PUSH) && state->blockedSteps > FIELD_PUSH_TICKS
+    if ((attributes & MAP_METATILE_PUSH)
+        && state->blockedSteps > FIELD_PUSH_TICKS
         && fdLeaderCanPushObjectAhead())
     {
         target = fdFindNearbyTalkTarget(MainRoutineStateWork.leaderActorId);
@@ -687,10 +732,11 @@ Sint32 fdRunPushMetatile(Sint32 attributes)
     return 0;
 }
 
-// The search command. METATILE_BEHAVIOR_JAR to METATILE_BEHAVIOR_WELL show their pair of messages
-// from FieldExamineCueMessageOffsets; otherwise the examine cue of the metatile runs: its "checked
-// the ..." message, then its message or callback, or the matching "found nothing" message.
-// MsgTileChecked is the base of the "X checked the Y..." lines, MsgTileResult the base of the
+// The search command. METATILE_BEHAVIOR_JAR to METATILE_BEHAVIOR_WELL show
+// their pair of messages from FieldExamineCueMessageOffsets; otherwise the
+// examine cue of the metatile runs: its "checked the ..." message, then its
+// message or callback, or the matching "found nothing" message. MsgTileChecked
+// is the base of the "X checked the Y..." lines, MsgTileResult the base of the
 // "found nothing" lines.
 Sint32 fdExamineMetatile(Sint32 id)
 {
@@ -707,7 +753,8 @@ Sint32 fdExamineMetatile(Sint32 id)
         fdLeaderStopMoving();
         // id, no longer needed, holds the pair's message number.
         id = FieldExamineCueMessageOffsets[index];
-        mnFieldMessageShowStub(id + (Sint32)&MsgTileChecked, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub(id + (Sint32)&MsgTileChecked,
+                               FIELD_MESSAGE_ZOOM);
         mnFieldMessageShowStub(id + (Sint32)&MsgTileResult, FIELD_MESSAGE_ZOOM);
         return 0;
     }
@@ -721,38 +768,47 @@ Sint32 fdExamineMetatile(Sint32 id)
         if (!(event->subject & CUE_SUBJECT_OWN_EFFECT) && kind != 0)
         {
             fdLeaderStopMoving();
-            mnFieldMessageShowStub(kind + (Sint32)&MsgTileChecked, FIELD_MESSAGE_ZOOM);
+            mnFieldMessageShowStub(kind + (Sint32)&MsgTileChecked,
+                                   FIELD_MESSAGE_ZOOM);
             syGameFlagSet(FLAG_NOTHING_HAPPENS);
         }
         else
         {
             syGameFlagClear(FLAG_NOTHING_HAPPENS);
         }
-        // The value is a function's address (FIND_FUNCTION_BITS set), which is called, or a FIND_
-        // value: a FIND_MESSAGE is shown and any other type does nothing here.
+        // The value is a function's address (FIND_FUNCTION_BITS set), which is
+        // called, or a FIND_ value: a FIND_MESSAGE is shown and any other type
+        // does nothing here.
         result = event->value;
-        if ((result & FIND_FUNCTION_BITS) != 0 || (result & FIND_TYPE_MASK) == FIND_MESSAGE(0))
+        if ((result & FIND_FUNCTION_BITS) != 0
+            || (result & FIND_TYPE_MASK) == FIND_MESSAGE(0))
         {
             if ((result & FIND_FUNCTION_BITS) != 0)
             {
                 if (fdGameFlagIsConditionActive(condition))
-                    ((void (*)(Sint32))event->value)(MainRoutineStateWork.leaderActorId);
+                    ((void (*)(Sint32))event->value)(
+                        MainRoutineStateWork.leaderActorId);
                 if (syGameFlagGet(FLAG_NOTHING_HAPPENS))
-                    mnFieldMessageShowStub(kind + (Sint32)&MsgTileResult, FIELD_MESSAGE_ZOOM);
+                    mnFieldMessageShowStub(kind + (Sint32)&MsgTileResult,
+                                           FIELD_MESSAGE_ZOOM);
             }
             else
             {
                 if (fdGameFlagIsConditionActive(condition))
-                    mnFieldMessageShowStub((Uint16)event->value, FIELD_MESSAGE_ZOOM);
+                    mnFieldMessageShowStub((Uint16)event->value,
+                                           FIELD_MESSAGE_ZOOM);
                 else
-                    mnFieldMessageShowStub((Sint32)&MsgButFoundNothing, FIELD_MESSAGE_ZOOM);
+                    mnFieldMessageShowStub((Sint32)&MsgButFoundNothing,
+                                           FIELD_MESSAGE_ZOOM);
             }
         }
     }
     else
     {
-        mnFieldMessageShowStub((Sint32)&MsgTileChecked + EXAMINE_GROUND, FIELD_MESSAGE_ZOOM);
-        mnFieldMessageShowStub((Sint32)&MsgTileResult + EXAMINE_GROUND, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub((Sint32)&MsgTileChecked + EXAMINE_GROUND,
+                               FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub((Sint32)&MsgTileResult + EXAMINE_GROUND,
+                               FIELD_MESSAGE_ZOOM);
     }
     syGameFlagClear(FLAG_NOTHING_HAPPENS);
     return 0;

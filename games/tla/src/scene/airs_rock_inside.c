@@ -1,14 +1,17 @@
-// Inside Air's Rock, reached through the doorway the lightning opens at its top, with a golden door
-// low on its cliff also leading into the great hall (airs_rock.c): the hall and the rooms around
-// it, their doorways marked by coloured dots.
+// Inside Air's Rock, reached through the doorway the lightning opens at its
+// top, with a golden door low on its cliff also leading into the great hall
+// (airs_rock.c): the hall and the rooms around it, their doorways marked by
+// coloured dots.
 //
-// Felix moves pillars with Move or by pushing them, so that they fill gaps or block the vents whose
-// puffs of steam blow him off his path; Pound sinks one of a pair of stakes and raises the other;
-// Whirlwind on a Wind Stone sends a gust that carries pillars, blows golden barriers away and turns
-// bridges, and on a twister rock wakes the statues, whose little whirlwinds carry the party. The
-// party crosses tightropes and stepping stones that vanish behind them. At the heart of the rock,
-// in the room of the Reveal tablet, Sheba reads the tablet and learns Reveal
-// (scAirsRockInsideReadRevealTablet), and a Psynergy Stone in another room restores the party's PP
+// Felix moves pillars with Move or by pushing them, so that they fill gaps or
+// block the vents whose puffs of steam blow him off his path; Pound sinks one
+// of a pair of stakes and raises the other; Whirlwind on a Wind Stone sends a
+// gust that carries pillars, blows golden barriers away and turns bridges, and
+// on a twister rock wakes the statues, whose little whirlwinds carry the party.
+// The party crosses tightropes and stepping stones that vanish behind them. At
+// the heart of the rock, in the room of the Reveal tablet, Sheba reads the
+// tablet and learns Reveal (scAirsRockInsideReadRevealTablet), and a Psynergy
+// Stone in another room restores the party's PP
 // (scAirsRockInsideCheckPsynergyStone).
 
 #include "field/field_engine.h"
@@ -35,8 +38,8 @@
 // Set once Move has left the tightropes room's pillar on (81, 37).
 #define FLAG_AIRS_ROCK_TIGHTROPES_PILLAR_PLACED        0x89e
 // Set once a gust has dropped the turning bridge room's pillar below its bridge
-// (scAirsRockInsideBlowGust). The set-up sets it on every entry, so the room always shows the
-// pillar dropped and its Move cue never runs.
+// (scAirsRockInsideBlowGust). The set-up sets it on every entry, so the room
+// always shows the pillar dropped and its Move cue never runs.
 #define FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED     0x89f
 // Set once Move has left the paired stakes room's pillar on (43, 87).
 #define FLAG_AIRS_ROCK_PAIRED_STAKES_PILLAR_PLACED     0x8d0
@@ -49,14 +52,14 @@
 // Set once Move has left the Wind Stone room's pillar on (45, 33).
 #define FLAG_AIRS_ROCK_WIND_STONE_PILLAR_PLACED        0x8d3
 
-// Story flags: the statues of the hall and the entrance room woken by Whirlwind, and the Reveal
-// tablet read.
+// Story flags: the statues of the hall and the entrance room woken by
+// Whirlwind, and the Reveal tablet read.
 #define FLAG_AIRS_ROCK_HALL_STATUE_WOKEN               0x89a
 #define FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN           0x899
 #define FLAG_REVEAL_TABLET_READ                        0x8d4
 
-// The paired stakes room's stakes, each set while it is down; B and C go down as the party comes
-// in.
+// The paired stakes room's stakes, each set while it is down; B and C go down
+// as the party comes in.
 #define FLAG_STAKE_A_DOWN                              FLAG_SCENE_TEMP(0x00)
 #define FLAG_STAKE_B_DOWN                              FLAG_SCENE_TEMP(0x01)
 #define FLAG_STAKE_C_DOWN                              FLAG_SCENE_TEMP(0x02)
@@ -69,15 +72,16 @@
 #define FLAG_MIDDLE_WEST_VENT_STILL                    FLAG_SCENE_TEMP(0x01)
 #define FLAG_NORTHEAST_VENT_STILL                      FLAG_SCENE_TEMP(0x02)
 
-// The Reveal tablet room: set once a stepping stone has vanished, and one flag for each stone from
-// the southernmost, set once it has.
+// The Reveal tablet room: set once a stepping stone has vanished, and one flag
+// for each stone from the southernmost, set once it has.
 #define FLAG_STONE_VANISHED                            FLAG_SCENE_TEMP(0x00)
 #define FLAG_FIRST_STONE_VANISHED                      FLAG_SCENE_TEMP(0x02)
 
-// What the gusts leave for the rest of the visit: the metatiles a gust clears on its path in the
-// tightropes room (the set-up sets it on every entry, so the room always shows them cleared), a
-// turning bridge turned from its first lie, the turning bridge room's pillar left on its bridge,
-// and a golden barrier blown away in the paired stakes and Wind Stone rooms.
+// What the gusts leave for the rest of the visit: the metatiles a gust clears
+// on its path in the tightropes room (the set-up sets it on every entry, so the
+// room always shows them cleared), a turning bridge turned from its first lie,
+// the turning bridge room's pillar left on its bridge, and a golden barrier
+// blown away in the paired stakes and Wind Stone rooms.
 #define FLAG_TIGHTROPES_GUST_PATH_CLEARED              FLAG_AREA_TEMP(0x00)
 #define FLAG_TIGHTROPES_BRIDGE_TURNED                  FLAG_AREA_TEMP(0x01)
 #define FLAG_TURNING_BRIDGE_TURNED                     FLAG_AREA_TEMP(0x02)
@@ -86,12 +90,14 @@
 #define FLAG_PAIRED_STAKES_SOUTH_BARRIER_BLOWN_AWAY    FLAG_AREA_TEMP(0x05)
 #define FLAG_WIND_STONE_BARRIER_BLOWN_AWAY             FLAG_AREA_TEMP(0x06)
 
-// The turning bridge room's pillar column, in half metatiles, that stands it on the turning bridge.
+// The turning bridge room's pillar column, in half metatiles, that stands it on
+// the turning bridge.
 #define TURNING_BRIDGE_PILLAR_ON_BRIDGE_X              65
 
-// The hall's entrance from the Reveal tablet's room, and where the party lands after dropping from
-// the entrance room (scAirsRockInsideLandInHall); the entrance room's entrance on the lift from
-// the hall (scAirsRockInsideRiseOnLift).
+// The hall's entrance from the Reveal tablet's room, and where the party lands
+// after dropping from the entrance room (scAirsRockInsideLandInHall); the
+// entrance room's entrance on the lift from the hall
+// (scAirsRockInsideRiseOnLift).
 enum
 {
     ENTRANCE_HALL_FROM_REVEAL_TABLET = 16,
@@ -99,21 +105,23 @@ enum
     ENTRANCE_ROOM_ON_THE_LIFT        = 3
 };
 
-// The hall's entrances by the part of it they open on: up to the first of these the great hall
-// itself, then its northeast room, and past the second its east room.
-// ENTRANCE_HALL_FROM_REVEAL_TABLET, past both, takes the great hall's set-up and the east room's.
+// The hall's entrances by the part of it they open on: up to the first of these
+// the great hall itself, then its northeast room, and past the second its east
+// room. ENTRANCE_HALL_FROM_REVEAL_TABLET, past both, takes the great hall's
+// set-up and the east room's.
 enum
 {
     HALL_LAST_GREAT_HALL_ENTRANCE     = 11,
     HALL_LAST_NORTHEAST_ROOM_ENTRANCE = 13
 };
 
-// The collision codes this scene reads by name. On the overhead layer a whirlwind ends where it
-// reaches the whirlwind's end code; on the ground the same code marks a raised stake's top. In the
-// hall the tower's door is one code, and the entrance room is left by jumping off its ledge. The
-// Reveal tablet room's stepping stones run north from the south end's code to the north end's on
-// the overhead layer, the five between them vanishing, and its tablet, as the Psynergy Stone
-// room's stone, is examined on its metatile.
+// The collision codes this scene reads by name. On the overhead layer a
+// whirlwind ends where it reaches the whirlwind's end code; on the ground the
+// same code marks a raised stake's top. In the hall the tower's door is one
+// code, and the entrance room is left by jumping off its ledge. The Reveal
+// tablet room's stepping stones run north from the south end's code to the
+// north end's on the overhead layer, the five between them vanishing, and its
+// tablet, as the Psynergy Stone room's stone, is examined on its metatile.
 typedef enum AIRS_ROCK_INSIDE_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STONES_SOUTH_END      = 1,
@@ -123,9 +131,10 @@ typedef enum AIRS_ROCK_INSIDE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_TOWER_DOOR            = 30,
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_REVEAL_TABLET         = 30,
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_PSYNERGY_STONE        = 30,
-    // The stepping stones Felix is drawn standing on: two kinds, a stack of two and the same one
-    // row nearer, and the Reveal tablet room's stones that light gold under him
-    // (scAirsRockInsideStampMetatileUnderLeader and the rest).
+    // The stepping stones Felix is drawn standing on: two kinds, a stack of two
+    // and the same one row nearer, and the Reveal tablet room's stones that
+    // light gold under him (scAirsRockInsideStampMetatileUnderLeader and the
+    // rest).
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STEPPING_STONE        = 80,
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_OTHER_STEPPING_STONE,
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STACKED_STONES,
@@ -135,9 +144,10 @@ typedef enum AIRS_ROCK_INSIDE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STAKE_TOP      = 212
 } AIRS_ROCK_INSIDE_METATILE_BEHAVIOR;
 
-// The face vents room's six vents, by the metatile in front of each on the ground layer: south of
-// the room the west and east one, in its middle the west and east one, in its north the west and
-// east one. A vent's puff reaching the leader there blows him down to the place below it
+// The face vents room's six vents, by the metatile in front of each on the
+// ground layer: south of the room the west and east one, in its middle the west
+// and east one, in its north the west and east one. A vent's puff reaching the
+// leader there blows him down to the place below it
 // (scAirsRockInsideRideFaceVent).
 typedef enum AIRS_ROCK_INSIDE_FACE_VENTS_VENT
 {
@@ -149,11 +159,13 @@ typedef enum AIRS_ROCK_INSIDE_FACE_VENTS_VENT
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_NORTHEAST_VENT
 } AIRS_ROCK_INSIDE_FACE_VENTS_VENT;
 
-// Where a gust stops on the overhead layer (scAirsRockInsideBlowGust), its code less
-// METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_GUST_STOP: up to GUST_STOP_LAST_BARRIER it blows on, clearing
-// what blocks its path, as the golden barriers of the paired stakes and Wind Stone rooms. A
-// turning bridge reads GUST_STOP_BRIDGE_NORTH_SOUTH while it runs north and south and
-// GUST_STOP_BRIDGE_EAST_WEST while it lies east and west, and the gust turns it the other way.
+// Where a gust stops on the overhead layer (scAirsRockInsideBlowGust), its code
+// less METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_GUST_STOP: up to
+// GUST_STOP_LAST_BARRIER it blows on, clearing what blocks its path, as the
+// golden barriers of the paired stakes and Wind Stone rooms. A turning bridge
+// reads GUST_STOP_BRIDGE_NORTH_SOUTH while it runs north and south and
+// GUST_STOP_BRIDGE_EAST_WEST while it lies east and west, and the gust turns it
+// the other way.
 typedef enum AIRS_ROCK_INSIDE_GUST_STOP
 {
     GUST_STOP_PAIRED_STAKES_NORTH_BARRIER = 0,
@@ -165,32 +177,32 @@ typedef enum AIRS_ROCK_INSIDE_GUST_STOP
 // the first stop's code
 #define METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_GUST_STOP 30
 
-// The cues this scene raises (FIELD_STATE.raisedCue) besides a statue's whirlwind carrying the
-// leader (RAISED_RIDE_WHIRLWIND), each room reading them its own way: a vent's puff reaching him,
-// and in the Reveal tablet room, a metatile he has left, as CUE_LEFT_METATILE plus its collision
-// code.
+// The cues this scene raises (FIELD_STATE.raisedCue) besides a statue's
+// whirlwind carrying the leader (RAISED_RIDE_WHIRLWIND), each room reading them
+// its own way: a vent's puff reaching him, and in the Reveal tablet room, a
+// metatile he has left, as CUE_LEFT_METATILE plus its collision code.
 typedef enum AIRS_ROCK_INSIDE_RAISED_CUE
 {
-    CUE_PUFF_REACHES_LEADER = 201,
-    CUE_LEFT_METATILE       = 200,
-    CUE_FIRST_VANISHING_STONE =
-        CUE_LEFT_METATILE + METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_FIRST_VANISHING_STONE
+    CUE_PUFF_REACHES_LEADER   = 201,
+    CUE_LEFT_METATILE         = 200,
+    CUE_FIRST_VANISHING_STONE = CUE_LEFT_METATILE
+        + METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_FIRST_VANISHING_STONE
 } AIRS_ROCK_INSIDE_RAISED_CUE;
 
-// The actors of each inner room, numbering its placement table. The statues (SPRITE_WIND_STATUE)
-// breathe whirlwinds once Whirlwind on their room's twister rock wakes them; Whirlwind on a Wind
-// Stone (SPRITE_WIND_STONE) sends a gust; stone pillars (SPRITE_STONE_PILLAR) are Moved.
+// The actors of each inner room, numbering its placement table. The statues
+// (SPRITE_WIND_STATUE) breathe whirlwinds once Whirlwind on their room's
+// twister rock wakes them; Whirlwind on a Wind Stone (SPRITE_WIND_STONE) sends
+// a gust; stone pillars (SPRITE_STONE_PILLAR) are Moved.
 typedef enum AIRS_ROCK_INSIDE_HALL_ACTOR_ID
 {
     ACTOR_HALL_WEST_STATUE = ACTOR_FIRST_PLACED,
     ACTOR_HALL_EAST_STATUE,
-    // The statue the hall's own twister rock wakes.
-    ACTOR_HALL_TWISTER_STATUE,
+    ACTOR_HALL_TWISTER_STATUE, // The statue the hall's own twister rock wakes.
     ACTOR_HALL_TWISTER_ROCK,
-    // The statue in the hall's east room, which Move pushes onto its mark.
-    ACTOR_HALL_MOVABLE_STATUE,
-    // The three whirlwinds the movable statue breathes in turn.
-    ACTOR_HALL_FIRST_WHIRLWIND
+    ACTOR_HALL_MOVABLE_STATUE, // The statue in the hall's east room, which Move
+                               // pushes onto its mark.
+    ACTOR_HALL_FIRST_WHIRLWIND // The three whirlwinds the movable statue
+                               // breathes in turn.
 } AIRS_ROCK_INSIDE_HALL_ACTOR_ID;
 
 // The entrance room (AirsRockInsideEntrancePlacements).
@@ -258,7 +270,8 @@ typedef enum AIRS_ROCK_INSIDE_PAIRED_STAKES_ACTOR_ID
     ACTOR_PAIRED_STAKES_PILLAR_A,
     ACTOR_PAIRED_STAKES_PILLAR_B,
     ACTOR_PAIRED_STAKES_PILLAR_C,
-    // The four stakes (SPRITE_STAKE), in two pairs: as one sinks, the other rises.
+    // The four stakes (SPRITE_STAKE), in two pairs: as one sinks, the other
+    // rises.
     ACTOR_PAIRED_STAKES_STAKE_A,
     ACTOR_PAIRED_STAKES_STAKE_B,
     ACTOR_PAIRED_STAKES_STAKE_C,
@@ -363,22 +376,22 @@ void               scAirsRockInsideWalkToRevealTablet(void);
 void               scAirsRockInsideReadTabletFacingWest(void);
 void               scAirsRockInsideReadTabletFacingEast(void);
 void               scAirsRockInsideMoveTurningBridgePillar(void);
-void               scAirsRockInsidePoundPairedStakesStake(Sint32 mode, Sint32 step);
-void               scAirsRockInsideStepOntoStake(void);
-void               scAirsRockInsideRideFaceVent(void);
-void               scAirsRockInsideCheckPsynergyStone(void);
-void               scAirsRockInsideIgnoreStep(void);
+void          scAirsRockInsidePoundPairedStakesStake(Sint32 mode, Sint32 step);
+void          scAirsRockInsideStepOntoStake(void);
+void          scAirsRockInsideRideFaceVent(void);
+void          scAirsRockInsideCheckPsynergyStone(void);
+void          scAirsRockInsideIgnoreStep(void);
 
-extern Uint32      FieldEffectMediumScript[];
-extern Uint32      AirsRockInsideWindStoneScript[];
+extern Uint32 FieldEffectMediumScript[];
+extern Uint32 AirsRockInsideWindStoneScript[];
 
-void               fdActorPlaySoundInView(ACTOR *actor, Sint32 sound);
+void          fdActorPlaySoundInView(ACTOR *actor, Sint32 sound);
 
-void               scAirsRockInsideSetStakeMetatiles(ACTOR *actor);
+void          scAirsRockInsideSetStakeMetatiles(ACTOR *actor);
 
-// Unused: places the pillars of a list as shared/pillar_place.c does, reading its halfwords as
-// signed.
-UNUSED void        scPillarPlace(Sint16 *list)
+// Unused: places the pillars of a list as shared/pillar_place.c does, reading
+// its halfwords as signed.
+UNUSED void   scPillarPlace(Sint16 *list)
 {
     Sint16 *entry;
 
@@ -415,9 +428,9 @@ extern ACTOR_PLACE AirsRockInsidePairedStakesPlacements[];
 extern ACTOR_PLACE AirsRockInsideFaceVentsPlacements[];
 extern ACTOR_PLACE AirsRockInsideWindStonePlacements[];
 
-// A mote of light moves on to a random spot, x 176 to 431 pixels and y and z up to 31 and 127
-// pixels past the leader's, to drift there for its lifetime in ticks, swelling slowly or quickly by
-// it.
+// A mote of light moves on to a random spot, x 176 to 431 pixels and y and z up
+// to 31 and 127 pixels past the leader's, to drift there for its lifetime in
+// ticks, swelling slowly or quickly by it.
 void               scAirsRockInsideScatterMote(ACTOR *actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -435,14 +448,16 @@ void               scAirsRockInsideScatterMote(ACTOR *actor)
         fdActorSelectAnimation(actor, ANIM_PARTICLE_QUICK_SWELL);
 }
 
-// A mote's update: after its start delay it sways as it drifts upward, a sway every 64 pixels of
-// depth and every 128 of height, scattering again when its time is up; it and the map's animations
-// stop while a menu, Psynergy or an item is in use.
+// A mote's update: after its start delay it sways as it drifts upward, a sway
+// every 64 pixels of depth and every 128 of height, scattering again when its
+// time is up; it and the map's animations stop while a menu, Psynergy or an
+// item is in use.
 void scAirsRockInsideDriftMote(ACTOR *actor)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
-    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0)
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0
+        || state->item != 0)
     {
         fdActorSetAnimationSpeed(actor, 0);
         fdTilesetAnimationSuspendAll();
@@ -459,23 +474,27 @@ void scAirsRockInsideDriftMote(ACTOR *actor)
     if (actor->moteTicksLeft == 0)
         scAirsRockInsideScatterMote(actor);
     actor->moteTicksLeft--;
-    actor->x.fixed +=
-        syCos((FIXEDtoINT_FOUR_TIMES(actor->z.fixed) + FIXEDtoINT_TWICE(actor->y.fixed)) << 8) / 2;
+    actor->x.fixed += syCos((FIXEDtoINT_FOUR_TIMES(actor->z.fixed)
+                             + FIXEDtoINT_TWICE(actor->y.fixed))
+                            << 8)
+                    / 2;
     actor->y.fixed += actor->speedLimit;
 }
 
-// Nothing visible happens of its own as Felix starts casting Whirlwind on a twister rock or a Wind
-// Stone inside the rock; the game clears what is pending so that the cast can go on to the rock's
-// or stone's own whirlwind (scAirsRockInsideTakeOverWhirlwind).
+// Nothing visible happens of its own as Felix starts casting Whirlwind on a
+// twister rock or a Wind Stone inside the rock; the game clears what is pending
+// so that the cast can go on to the rock's or stone's own whirlwind
+// (scAirsRockInsideTakeOverWhirlwind).
 void scAirsRockInsideStartWhirlwind(void)
 {
     fdScriptEndLastingPsynergy(0);
 }
 
-// Nothing visible happens of its own as Felix casts Whirlwind on a twister rock or a Wind Stone
-// inside the rock; the game tells Whirlwind to leave out its usual little whirlwind, so that what
-// follows is the rock's or the stone's own (scAirsRockInsideBlowGust,
-// scAirsRockInsideWakeHallStatue and scAirsRockInsideWakeEntranceStatue).
+// Nothing visible happens of its own as Felix casts Whirlwind on a twister rock
+// or a Wind Stone inside the rock; the game tells Whirlwind to leave out its
+// usual little whirlwind, so that what follows is the rock's or the stone's own
+// (scAirsRockInsideBlowGust, scAirsRockInsideWakeHallStatue and
+// scAirsRockInsideWakeEntranceStatue).
 void scAirsRockInsideTakeOverWhirlwind(void)
 {
     ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->sceneVariant = 1;
@@ -486,18 +505,19 @@ void scAirsRockInsideTakeOverWhirlwind(void)
 #include "shared/actor_wait_until_landed.c"
 #include "shared/map_metatile_get.c"
 
-// Sets a stake's metatiles by its flag, set once it has sunk: a sunk stake's metatile
-// is open ground and its height drops 32 pixels unless it stands on its ground, drawn under the
-// leader; a raised one is a wall on the overhead layer with its top
-// (METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STAKE_TOP) on the ground layer, 32 pixels higher.
+// Sets a stake's metatiles by its flag, set once it has sunk: a sunk stake's
+// metatile is open ground and its height drops 32 pixels unless it stands on
+// its ground, drawn under the leader; a raised one is a wall on the overhead
+// layer with its top (METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STAKE_TOP) on the
+// ground layer, 32 pixels higher.
 void scAirsRockInsideSetStakeMetatiles(ACTOR *actor)
 {
     Sint32 x        = FIELD_METATILE(actor->x.fixed);
     Sint32 z        = FIELD_METATILE(actor->z.fixed);
     Sint32 ground   = scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, x, z);
     Sint32 metatile = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z);
-    Sint32 height =
-        METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
+    Sint32 height   = METATILE_HEIGHT_STEPS(
+        fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
     Sint32 set   = syGameFlagGet(actor->flag);
     Uint8 *flags = &actor->priorityFlags;
     Sint32 px    = FIELD_METATILE_ORIGIN(x);
@@ -515,8 +535,8 @@ void scAirsRockInsideSetStakeMetatiles(ACTOR *actor)
     else
     {
         metatile |= METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0);
-        ground |=
-            METATILE_ATTRIBUTES(METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STAKE_TOP, MAP_METATILE_JUMP);
+        ground   |= METATILE_ATTRIBUTES(
+            METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STAKE_TOP, MAP_METATILE_JUMP);
         *flags &= ~ACTOR_PRIORITY_UNDERFOOT;
         height += 4;
         scSetActorSpritePriority(actor, 1);
@@ -526,9 +546,10 @@ void scAirsRockInsideSetStakeMetatiles(ACTOR *actor)
     fdMapGridSetMetatileHeight(px, pz, actor->layer, height);
 }
 
-// A stake's picture in OBJ VRAM (stake.png): 32 by 64 pixels of 256-colour tiles, four to each
-// 8-pixel row, the stake itself within the first three of them. A partner rising is drawn from its
-// target's picture: the top STAKE_TOP_ROWS rows at once, then a row a step.
+// A stake's picture in OBJ VRAM (stake.png): 32 by 64 pixels of 256-colour
+// tiles, four to each 8-pixel row, the stake itself within the first three of
+// them. A partner rising is drawn from its target's picture: the top
+// STAKE_TOP_ROWS rows at once, then a row a step.
 enum
 {
     STAKE_ROW_TILES   = 4,
@@ -539,15 +560,17 @@ enum
 // The bytes of one 8-pixel row of a stake's picture.
 #define STAKE_ROW_BYTES (STAKE_ROW_TILES * TILE_SIZE_8BPP)
 
-// One step of Pound on a stake: the target sinks and its partner, the other of its pair, rises. On
-// step 0 the partner's picture is cleared and the top of the target's drawn over it, 28 pixels up;
-// on steps 1 to 5 a row more of it is drawn as it comes down; through step 7 the target flattens.
-// Once the fist has landed (POUND_STAGE_LANDED) both settle, the target's flag is set and the
-// partner's cleared, they take their next poses and their metatiles are set again
-// (scAirsRockInsideSetStakeMetatiles).
+// One step of Pound on a stake: the target sinks and its partner, the other of
+// its pair, rises. On step 0 the partner's picture is cleared and the top of
+// the target's drawn over it, 28 pixels up; on steps 1 to 5 a row more of it is
+// drawn as it comes down; through step 7 the target flattens. Once the fist has
+// landed (POUND_STAGE_LANDED) both settle, the target's flag is set and the
+// partner's cleared, they take their next poses and their metatiles are set
+// again (scAirsRockInsideSetStakeMetatiles).
 void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
 {
-    Sint16           *pair   = &((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->targetId;
+    Sint16 *pair =
+        &((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->targetId;
     Sint32            even   = *pair - ((*(Uint16 *)pair & 1) << 1);
     ACTOR            *first  = fdActorGetById(*pair);
     ACTOR            *second = fdActorGetById(even + 1);
@@ -570,10 +593,10 @@ void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
                    second->watchedActor,
                    DMA_COPY_WORDS(STAKE_TOP_ROWS * STAKE_ROW_BYTES / 4),
                    REG_DMA3);
-        first->watchedActor =
-            (void *)((Uint8 *)first->watchedActor + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
-        second->watchedActor =
-            (void *)((Uint8 *)second->watchedActor + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
+        first->watchedActor  = (void *)((Uint8 *)first->watchedActor
+                                        + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
+        second->watchedActor = (void *)((Uint8 *)second->watchedActor
+                                        + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
     }
     else if (step <= 5)
     {
@@ -582,8 +605,10 @@ void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
                    second->watchedActor,
                    DMA_COPY_WORDS(STAKE_DRAWN_TILES * TILE_SIZE_8BPP / 4),
                    REG_DMA3);
-        first->watchedActor  = (void *)((Uint8 *)first->watchedActor + STAKE_ROW_BYTES);
-        second->watchedActor = (void *)((Uint8 *)second->watchedActor + STAKE_ROW_BYTES);
+        first->watchedActor =
+            (void *)((Uint8 *)first->watchedActor + STAKE_ROW_BYTES);
+        second->watchedActor =
+            (void *)((Uint8 *)second->watchedActor + STAKE_ROW_BYTES);
     }
     if (step <= 7)
         first->scaleY += -(toFIXED(31) / 256);
@@ -594,16 +619,17 @@ void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
         syGameFlagSet(first->flag);
         syGameFlagClear(second->flag);
         fdActorSelectAnimation(first, ((FIELD_SPR *)first->sprite)->lastNo + 1);
-        fdActorSelectAnimation(second, ((FIELD_SPR *)second->sprite)->lastNo - 1);
+        fdActorSelectAnimation(second,
+                               ((FIELD_SPR *)second->sprite)->lastNo - 1);
         scAirsRockInsideSetStakeMetatiles(first);
         scAirsRockInsideSetStakeMetatiles(second);
     }
 }
 
-// Places the stakes of a list ended by ACTOR_LIST_END, each entry three halfwords: the stake, the
-// first of its poses and the flag that says whether it has sunk, which picks between them. The
-// stake stands still, no longer solid, and keeps its flag in ACTOR.flag
-// (scAirsRockInsideSetStakeMetatiles).
+// Places the stakes of a list ended by ACTOR_LIST_END, each entry three
+// halfwords: the stake, the first of its poses and the flag that says whether
+// it has sunk, which picks between them. The stake stands still, no longer
+// solid, and keeps its flag in ACTOR.flag (scAirsRockInsideSetStakeMetatiles).
 void scAirsRockInsidePlaceStakes(Uint16 *list)
 {
     ACTOR  *actor;
@@ -669,7 +695,8 @@ void scAirsRockInsideRideWhirlwind(void)
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_HALL
         && FIELD_HALF_METATILE(leader->x.fixed) == 39)
     {
-        fdScriptSetExitRequest(AIRS_ROCK_INSIDE_HALL_TO_AIRS_ROCK_INSIDE_ENTRANCE_SOUTH_B);
+        fdScriptSetExitRequest(
+            AIRS_ROCK_INSIDE_HALL_TO_AIRS_ROCK_INSIDE_ENTRANCE_SOUTH_B);
         fdScriptEnd();
         return;
     }
@@ -681,12 +708,12 @@ void scAirsRockInsideRideWhirlwind(void)
             dx                    = 0;
             dz                    = 0;
             leader->priorityFlags = ACTOR_PRIORITY_OVERHEAD;
-            leader->x.fixed =
-                FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(leader->x.fixed) & ~1) + 1);
-            leader->y.fixed =
-                FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(ride->y.fixed) & ~1) + 3);
-            leader->z.fixed =
-                FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(leader->z.fixed) & ~1) + 1);
+            leader->x.fixed       = FIELD_HALF_METATILE_ORIGIN(
+                (FIELD_HALF_METATILE(leader->x.fixed) & ~1) + 1);
+            leader->y.fixed = FIELD_HALF_METATILE_ORIGIN(
+                (FIELD_HALF_METATILE(ride->y.fixed) & ~1) + 3);
+            leader->z.fixed = FIELD_HALF_METATILE_ORIGIN(
+                (FIELD_HALF_METATILE(leader->z.fixed) & ~1) + 1);
             for (ticks = 0; ticks != 60; ticks++)
             {
                 moved = 0;
@@ -723,19 +750,19 @@ void scAirsRockInsideRideWhirlwind(void)
             dx             = 0;
             dz             = -toFIXED(16);
             leader->facing = FACING_NORTH;
-            if ((Uint16)METATILE_CODE(
-                    scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
-                                               FIELD_METATILE(ride->x.fixed),
-                                               FIELD_METATILE(ride->z.fixed - ride->y.fixed + dz)))
+            if ((Uint16)METATILE_CODE(scMapMetatileGetAttributes(
+                    MAPGRID_LAYER_OVERHEAD,
+                    FIELD_METATILE(ride->x.fixed),
+                    FIELD_METATILE(ride->z.fixed - ride->y.fixed + dz)))
                 == METATILE_BEHAVIOR_WALL)
             {
                 dx             = toFIXED(16);
                 dz             = 0;
                 leader->facing = FACING_EAST;
-                if ((Uint16)METATILE_CODE(
-                        scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
-                                                   FIELD_METATILE(ride->x.fixed + dx),
-                                                   FIELD_METATILE(ride->z.fixed - ride->y.fixed)))
+                if ((Uint16)METATILE_CODE(scMapMetatileGetAttributes(
+                        MAPGRID_LAYER_OVERHEAD,
+                        FIELD_METATILE(ride->x.fixed + dx),
+                        FIELD_METATILE(ride->z.fixed - ride->y.fixed)))
                     == METATILE_BEHAVIOR_WALL)
                 {
                     dx             = -toFIXED(16);
@@ -744,8 +771,8 @@ void scAirsRockInsideRideWhirlwind(void)
             }
         found:
             // The statue's sceneCount holds the layer of the ledge he lands on.
-            height =
-                fdMapGetTerrainHeight(statue->sceneCount, ride->x.fixed + dx, ride->z.fixed + dz);
+            height = fdMapGetTerrainHeight(
+                statue->sceneCount, ride->x.fixed + dx, ride->z.fixed + dz);
             leader->y.fixed      = height;
             leader->groundHeight = height;
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -758,38 +785,43 @@ void scAirsRockInsideRideWhirlwind(void)
             leader->motionFlags   = ACTOR_FALLS;
             leader->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
             leader->layer         = statue->sceneCount;
-            fdActorSetMoveTarget(
-                leader, leader->x.fixed + dx, leader->y.fixed, leader->z.fixed + dz);
+            fdActorSetMoveTarget(leader,
+                                 leader->x.fixed + dx,
+                                 leader->y.fixed,
+                                 leader->z.fixed + dz);
             scActorWaitUntilLanded(leader);
             fdActorWaitForMove(leader);
             fdActorSetSpriteFlags(leader, 1);
             leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
             break;
         default:
-            angle = ride->facing;
-            leader->x.fixed =
-                FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(ride->x.fixed) & ~1)
-                                           + (angle = FACING_EIGHTH_INDEX(angle)) - 1);
-            leader->z.fixed = FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(ride->z.fixed) & ~1)
-                                                         - (angle & 2) + 1);
+            angle           = ride->facing;
+            leader->x.fixed = FIELD_HALF_METATILE_ORIGIN(
+                (FIELD_HALF_METATILE(ride->x.fixed) & ~1)
+                + (angle = FACING_EIGHTH_INDEX(angle)) - 1);
+            leader->z.fixed = FIELD_HALF_METATILE_ORIGIN(
+                (FIELD_HALF_METATILE(ride->z.fixed) & ~1) - (angle & 2) + 1);
             fdActorSetSpriteFlags(leader, 1);
-            leader->velocityY     = toFIXED(6);
-            leader->priorityFlags = ACTOR_PRIORITY_IGNORES_RISES | ACTOR_PRIORITY_AUTOMATIC;
-            leader->motionFlags   = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+            leader->velocityY = toFIXED(6);
+            leader->priorityFlags =
+                ACTOR_PRIORITY_IGNORES_RISES | ACTOR_PRIORITY_AUTOMATIC;
+            leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
             fdCameraMoveToFX(-1, -1, -1, 0);
             dust               = fdCameraGetActor();
             dust->speedLimit   = toFIXED(8);
             dust->acceleration = toFIXED(1);
             dust->motionFlags  = 0;
-            fdActorSetMoveTarget(dust,
-                                 leader->x.fixed,
-                                 fdMapGetTerrainHeight(0, leader->x.fixed, leader->z.fixed),
-                                 leader->z.fixed);
+            fdActorSetMoveTarget(
+                dust,
+                leader->x.fixed,
+                fdMapGetTerrainHeight(0, leader->x.fixed, leader->z.fixed),
+                leader->z.fixed);
             scActorWaitUntilLanded(leader);
             fdActorWaitForMove(dust);
             break;
     }
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_AUTOMATIC;
     fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     syGameFlagClear(FLAG_RIDING_WHIRLWIND);
@@ -803,18 +835,19 @@ void scAirsRockInsideRideWhirlwind(void)
 extern Uint32 AirsRockInsideWhirlwindFadesScript[];
 extern Uint32 AirsRockInsideWhirlwindRisesScript[];
 
-// How near a whirlwind comes to catch the leader above him while others move him, in his metatile's
-// row, in pixels; on his level it is WHIRLWIND_REACH.
+// How near a whirlwind comes to catch the leader above him while others move
+// him, in his metatile's row, in pixels; on his level it is WHIRLWIND_REACH.
 enum
 {
     WHIRLWIND_REACH_ABOVE = 16
 };
 
-// A statue's whirlwind: it moves 1.5 pixels a tick the way it faces, upward when it faces north,
-// and where the overhead layer reads METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_WHIRLWIND_END it fades
-// (facing north) or rises. The first time it comes within reach of the leader it carries him along
-// (RAISED_RIDE_WHIRLWIND). It stops while the leader moves as sand, a menu or Psynergy is up, or an
-// item is in use.
+// A statue's whirlwind: it moves 1.5 pixels a tick the way it faces, upward
+// when it faces north, and where the overhead layer reads
+// METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_WHIRLWIND_END it fades (facing north) or
+// rises. The first time it comes within reach of the leader it carries him
+// along (RAISED_RIDE_WHIRLWIND). It stops while the leader moves as sand, a
+// menu or Psynergy is up, or an item is in use.
 void scAirsRockInsideMoveWhirlwind(ACTOR *shot)
 {
     ACTOR       *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -824,16 +857,18 @@ void scAirsRockInsideMoveWhirlwind(ACTOR *shot)
     Sint32      *shotPos;
     FIXED        speed = toFIXED(3) / 2;
 
-    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0
+        || state->item != 0
         || MainRoutineStateWork.movementMode == LEADER_MOVEMENT_SAND)
     {
         fdActorSetAnimationSpeed(shot, 0);
         return;
     }
     fdActorSetAnimationSpeed(shot, ANIM_STEP_NORMAL);
-    if (METATILE_CODE(scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
-                                                 FIELD_METATILE(shot->x.fixed),
-                                                 FIELD_METATILE(shot->z.fixed - shot->y.fixed)))
+    if (METATILE_CODE(scMapMetatileGetAttributes(
+            MAPGRID_LAYER_OVERHEAD,
+            FIELD_METATILE(shot->x.fixed),
+            FIELD_METATILE(shot->z.fixed - shot->y.fixed)))
         == METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_WHIRLWIND_END)
     {
         shot->sceneByte = 0;
@@ -853,25 +888,28 @@ void scAirsRockInsideMoveWhirlwind(ACTOR *shot)
         if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_KEYS)
         {
             if (scPosDistanceAbove(leaderPos, shotPos) <= WHIRLWIND_REACH_ABOVE
-                && FIELD_METATILE(leader->z.fixed) == FIELD_METATILE(shot->z.fixed))
+                && FIELD_METATILE(leader->z.fixed)
+                       == FIELD_METATILE(shot->z.fixed))
                 near = 1;
         }
         else
         {
             if (scPosFlatDistance(leaderPos, shotPos) <= WHIRLWIND_REACH
-                && FIELD_METATILE(leader->y.fixed) == FIELD_METATILE(shot->y.fixed))
+                && FIELD_METATILE(leader->y.fixed)
+                       == FIELD_METATILE(shot->y.fixed))
                 near = 1;
         }
         if (near && !fdScriptGetFlag(FLAG_FIELD_HANDLING_REQUESTS))
         {
-            leader->facing                           = shot->facing;
-            leader->watchedActor                     = (FIELD_OBJECT *)shot;
-            leader->priorityFlags                   &= ~ACTOR_PRIORITY_AUTOMATIC;
-            ((FIELD_SPR *)leader->sprite)->priority  = ((FIELD_SPR *)shot->sprite)->priority;
-            state->raisedCue                         = RAISED_RIDE_WHIRLWIND;
-            MainRoutineStateWork.movementMode        = LEADER_MOVEMENT_WALK;
-            shot->sceneCount                         = 1;
-            shot->sceneByte                          = 1;
+            leader->facing         = shot->facing;
+            leader->watchedActor   = (FIELD_OBJECT *)shot;
+            leader->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+            ((FIELD_SPR *)leader->sprite)->priority =
+                ((FIELD_SPR *)shot->sprite)->priority;
+            state->raisedCue                  = RAISED_RIDE_WHIRLWIND;
+            MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
+            shot->sceneCount                  = 1;
+            shot->sceneByte                   = 1;
         }
     }
     if (shot->facing == FACING_NORTH)
@@ -886,9 +924,10 @@ void scAirsRockInsideMoveWhirlwind(ACTOR *shot)
     }
 }
 
-// A woken statue's update: while no menu, Psynergy or item is in use it counts ticks in its timer,
-// and every WHIRLWIND_BREATH_TICKS breathes a new whirlwind 8 pixels ahead of it, with a puff of
-// dust below and a flare unless the leader is riding one.
+// A woken statue's update: while no menu, Psynergy or item is in use it counts
+// ticks in its timer, and every WHIRLWIND_BREATH_TICKS breathes a new whirlwind
+// 8 pixels ahead of it, with a puff of dust below and a flare unless the leader
+// is riding one.
 void scAirsRockInsideStatueBreathesWhirlwind(ACTOR *actor)
 {
     FIELD_STATE   *state = RamHeapSlots->fieldState;
@@ -896,7 +935,8 @@ void scAirsRockInsideStatueBreathesWhirlwind(ACTOR *actor)
     VECTOR3        pos;
     EFFECT_OPTIONS options;
 
-    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0)
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0
+        || state->item != 0)
         return;
     if (actor->timer == WHIRLWIND_BREATH_TICKS)
     {
@@ -909,10 +949,13 @@ void scAirsRockInsideStatueBreathesWhirlwind(ACTOR *actor)
         }
         else
         {
-            pos.x = actor->x.fixed + syMathMulFX(toFIXED(8), syCos(actor->facing));
-            pos.z = actor->z.fixed + syMathMulFX(toFIXED(8), sySin(actor->facing));
+            pos.x =
+                actor->x.fixed + syMathMulFX(toFIXED(8), syCos(actor->facing));
+            pos.z =
+                actor->z.fixed + syMathMulFX(toFIXED(8), sySin(actor->facing));
         }
-        shot = (ACTOR *)syImportActorCreate(SPRITE_WHIRLWIND, pos.x, actor->y.fixed, pos.z);
+        shot = (ACTOR *)syImportActorCreate(
+            SPRITE_WHIRLWIND, pos.x, actor->y.fixed, pos.z);
         fdActorSelectAnimation(shot, 2);
         fdActorSetSpriteFlags(shot, 0);
         ((FIELD_SPR *)shot->sprite)->priority = 1;
@@ -937,9 +980,9 @@ void scAirsRockInsideStatueBreathesWhirlwind(ACTOR *actor)
     actor->timer++;
 }
 
-// Wakes a statue unless the party keeps its place: it breathes its first whirlwind once its timer
-// reaches WHIRLWIND_BREATH_TICKS, and its whirlwinds set the leader down on the ledge of layer
-// `landingLayer`.
+// Wakes a statue unless the party keeps its place: it breathes its first
+// whirlwind once its timer reaches WHIRLWIND_BREATH_TICKS, and its whirlwinds
+// set the leader down on the ledge of layer `landingLayer`.
 void scAirsRockInsideWakeStatue(ACTOR *actor, Sint16 timer, Uint8 landingLayer)
 {
     if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
@@ -954,8 +997,8 @@ void scAirsRockInsideWakeStatue(ACTOR *actor, Sint16 timer, Uint8 landingLayer)
 extern Uint32 AirsRockInsidePooledWhirlwindFadesScript[];
 
 // A whirlwind of the hall's movable statue, one of three it uses in turn: as
-// scAirsRockInsideMoveWhirlwind, but it also holds still until the room's opening transition has
-// begun (FIELD_STATE.transitionActive).
+// scAirsRockInsideMoveWhirlwind, but it also holds still until the room's
+// opening transition has begun (FIELD_STATE.transitionActive).
 void          scAirsRockInsideMovePooledWhirlwind(ACTOR *shot)
 {
     ACTOR       *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -963,16 +1006,17 @@ void          scAirsRockInsideMovePooledWhirlwind(ACTOR *shot)
     Sint32       near;
     FIXED        speed = toFIXED(3) / 2;
 
-    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0
-        || state->transitionActive == 0)
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0
+        || state->item != 0 || state->transitionActive == 0)
     {
         fdActorSetAnimationSpeed(shot, 0);
         return;
     }
     fdActorSetAnimationSpeed(shot, ANIM_STEP_NORMAL);
-    if (METATILE_CODE(scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
-                                                 FIELD_METATILE(shot->x.fixed),
-                                                 FIELD_METATILE(shot->z.fixed - shot->y.fixed)))
+    if (METATILE_CODE(scMapMetatileGetAttributes(
+            MAPGRID_LAYER_OVERHEAD,
+            FIELD_METATILE(shot->x.fixed),
+            FIELD_METATILE(shot->z.fixed - shot->y.fixed)))
         == METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_WHIRLWIND_END)
     {
         Call2((void (*)())fdActorPlaySoundInView, (Sint32)shot, SE_SAND_EMERGE);
@@ -986,26 +1030,31 @@ void          scAirsRockInsideMovePooledWhirlwind(ACTOR *shot)
         near = 0;
         if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_KEYS)
         {
-            if (scPosDistanceAbove(&leader->x.fixed, &shot->x.fixed) <= WHIRLWIND_REACH_ABOVE
-                && FIELD_METATILE(leader->z.fixed) == FIELD_METATILE(shot->z.fixed))
+            if (scPosDistanceAbove(&leader->x.fixed, &shot->x.fixed)
+                    <= WHIRLWIND_REACH_ABOVE
+                && FIELD_METATILE(leader->z.fixed)
+                       == FIELD_METATILE(shot->z.fixed))
                 near = 1;
         }
         else
         {
-            if (scPosFlatDistance(&leader->x.fixed, &shot->x.fixed) <= WHIRLWIND_REACH
-                && FIELD_METATILE(leader->y.fixed) == FIELD_METATILE(shot->y.fixed))
+            if (scPosFlatDistance(&leader->x.fixed, &shot->x.fixed)
+                    <= WHIRLWIND_REACH
+                && FIELD_METATILE(leader->y.fixed)
+                       == FIELD_METATILE(shot->y.fixed))
                 near = 1;
         }
         if (near && !fdScriptGetFlag(FLAG_FIELD_HANDLING_REQUESTS))
         {
-            leader->facing                           = shot->facing;
-            leader->watchedActor                     = (FIELD_OBJECT *)shot;
-            leader->priorityFlags                   &= ~ACTOR_PRIORITY_AUTOMATIC;
-            ((FIELD_SPR *)leader->sprite)->priority  = ((FIELD_SPR *)shot->sprite)->priority;
-            state->raisedCue                         = RAISED_RIDE_WHIRLWIND;
-            MainRoutineStateWork.movementMode        = LEADER_MOVEMENT_WALK;
-            shot->sceneCount                         = 1;
-            shot->sceneByte                          = 1;
+            leader->facing         = shot->facing;
+            leader->watchedActor   = (FIELD_OBJECT *)shot;
+            leader->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+            ((FIELD_SPR *)leader->sprite)->priority =
+                ((FIELD_SPR *)shot->sprite)->priority;
+            state->raisedCue                  = RAISED_RIDE_WHIRLWIND;
+            MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
+            shot->sceneCount                  = 1;
+            shot->sceneByte                   = 1;
         }
     }
     if (shot->facing == FACING_NORTH)
@@ -1020,8 +1069,8 @@ void          scAirsRockInsideMovePooledWhirlwind(ACTOR *shot)
     }
 }
 
-// The movable statue's update: as scAirsRockInsideStatueBreathesWhirlwind, but breathing the first
-// of its three whirlwinds that is not on its way.
+// The movable statue's update: as scAirsRockInsideStatueBreathesWhirlwind, but
+// breathing the first of its three whirlwinds that is not on its way.
 void scAirsRockInsideStatueBreathesPooledWhirlwind(ACTOR *actor)
 {
     FIELD_STATE   *state = RamHeapSlots->fieldState;
@@ -1030,9 +1079,11 @@ void scAirsRockInsideStatueBreathesPooledWhirlwind(ACTOR *actor)
     EFFECT_OPTIONS options;
     Sint32         i;
 
-    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0)
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0
+        || state->item != 0)
         return;
-    // DEAD: the three whirlwinds looked up, results unused; the ROM keeps the three calls.
+    // DEAD: the three whirlwinds looked up, results unused; the ROM keeps the
+    // three calls.
     for (i = 0; i != 3;)
         fdActorGetById(ACTOR_HALL_FIRST_WHIRLWIND + i++);
     if (actor->timer == WHIRLWIND_BREATH_TICKS)
@@ -1047,8 +1098,10 @@ void scAirsRockInsideStatueBreathesPooledWhirlwind(ACTOR *actor)
         }
         else
         {
-            pos.x = actor->x.fixed + syMathMulFX(toFIXED(8), syCos(actor->facing));
-            pos.z = actor->z.fixed + syMathMulFX(toFIXED(8), sySin(actor->facing));
+            pos.x =
+                actor->x.fixed + syMathMulFX(toFIXED(8), syCos(actor->facing));
+            pos.z =
+                actor->z.fixed + syMathMulFX(toFIXED(8), sySin(actor->facing));
         }
         for (i = 0; i != 3; i++)
         {
@@ -1068,10 +1121,10 @@ void scAirsRockInsideStatueBreathesPooledWhirlwind(ACTOR *actor)
         shot->sceneByte                        = 0;
         shot->facing                           = actor->facing;
         shot->watchedActor                     = (FIELD_OBJECT *)actor;
-        shot->update                           = scAirsRockInsideMovePooledWhirlwind;
-        actor->timer                           = 0;
-        options.priority                       = 1;
-        options.palette                        = 7;
+        shot->update     = scAirsRockInsideMovePooledWhirlwind;
+        actor->timer     = 0;
+        options.priority = 1;
+        options.palette  = 7;
         scFieldEffectSpawn(pos.x,
                            actor->y.fixed,
                            pos.z - toFIXED(6),
@@ -1085,20 +1138,23 @@ void scAirsRockInsideStatueBreathesPooledWhirlwind(ACTOR *actor)
 }
 
 // Wakes the hall's movable statue as scAirsRockInsideWakeStatue does.
-void scAirsRockInsideWakeMovableStatue(ACTOR *actor, Sint16 timer, Uint8 landingLayer)
+void scAirsRockInsideWakeMovableStatue(ACTOR *actor,
+                                       Sint16 timer,
+                                       Uint8  landingLayer)
 {
     if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         actor->steeringFlags = 0;
         actor->timer         = timer;
         actor->sceneCount    = landingLayer;
-        actor->update        = (Sint32)scAirsRockInsideStatueBreathesPooledWhirlwind;
+        actor->update = (Sint32)scAirsRockInsideStatueBreathesPooledWhirlwind;
         fdActorSetSpriteFlags(actor, 0);
     }
 }
 
-// A vent's puff of steam: it drifts and grows until its time runs out; reaching the leader it
-// bounces back and carries him (CUE_PUFF_REACHES_LEADER), and it bounces off the room's pillars.
+// A vent's puff of steam: it drifts and grows until its time runs out; reaching
+// the leader it bounces back and carries him (CUE_PUFF_REACHES_LEADER), and it
+// bounces off the room's pillars.
 void scAirsRockInsideUpdateVentPuff(ACTOR *actor)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -1111,7 +1167,8 @@ void scAirsRockInsideUpdateVentPuff(ACTOR *actor)
         return;
     if (state->transitionActive == 0)
         return;
-    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0)
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0
+        || state->item != 0)
     {
         fdActorSetAnimationSpeed(actor, 0);
         return;
@@ -1189,17 +1246,19 @@ void scAirsRockInsidePuffVent(Sint32 x, Sint32 y, Sint32 z)
     actor->update        = (Sint32)scAirsRockInsideUpdateVentPuff;
 }
 
-// An event: on two ticks in eight, while no menu, Psynergy or item is in use, a vent puffs steam
-// (scAirsRockInsidePuffVent). In the statues room the west vent puffs, or on odd ticks the east
-// one until its pillar is placed; in the face vents room a vent near the leader puffs, the scene's
-// flags passing over a vent a pillar has blocked.
+// An event: on two ticks in eight, while no menu, Psynergy or item is in use, a
+// vent puffs steam (scAirsRockInsidePuffVent). In the statues room the west
+// vent puffs, or on odd ticks the east one until its pillar is placed; in the
+// face vents room a vent near the leader puffs, the scene's flags passing over
+// a vent a pillar has blocked.
 void scAirsRockInsidePuffVents(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Uint32       frame;
     Sint32       scene;
 
-    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0)
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0
+        || state->item != 0)
         return;
     frame = TickCount;
     if ((frame & 6) != 0)
@@ -1209,7 +1268,8 @@ void scAirsRockInsidePuffVents(void)
     {
         FIXED x;
 
-        if ((frame & 1) && !syGameFlagGet(FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED))
+        if ((frame & 1)
+            && !syGameFlagGet(FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED))
             x = toFIXED(376);
         else
             x = toFIXED(280);
@@ -1219,10 +1279,13 @@ void scAirsRockInsidePuffVents(void)
     {
         if (frame & 1)
         {
-            if (FIELD_HALF_METATILE(fdActorGetById(MainRoutineStateWork.leaderActorId)->z.fixed)
+            if (FIELD_HALF_METATILE(
+                    fdActorGetById(MainRoutineStateWork.leaderActorId)->z.fixed)
                 > 41)
             {
-                if (FIELD_HALF_METATILE(fdActorGetById(MainRoutineStateWork.leaderActorId)->x.fixed)
+                if (FIELD_HALF_METATILE(
+                        fdActorGetById(MainRoutineStateWork.leaderActorId)
+                            ->x.fixed)
                     <= 44)
                 puffSouthwestVent:
                     scAirsRockInsidePuffVent(toFIXED(168), 0, toFIXED(603));
@@ -1234,15 +1297,19 @@ void scAirsRockInsidePuffVents(void)
             else
             {
             puffNorthwestVent:
-                scAirsRockInsidePuffVent(toFIXED(616), -toFIXED(32), toFIXED(136));
+                scAirsRockInsidePuffVent(
+                    toFIXED(616), -toFIXED(32), toFIXED(136));
             }
         }
         else
         {
-            if (FIELD_HALF_METATILE(fdActorGetById(MainRoutineStateWork.leaderActorId)->z.fixed)
+            if (FIELD_HALF_METATILE(
+                    fdActorGetById(MainRoutineStateWork.leaderActorId)->z.fixed)
                 > 41)
             {
-                if (FIELD_HALF_METATILE(fdActorGetById(MainRoutineStateWork.leaderActorId)->x.fixed)
+                if (FIELD_HALF_METATILE(
+                        fdActorGetById(MainRoutineStateWork.leaderActorId)
+                            ->x.fixed)
                     > 49)
                 puffMiddleEastVent:
                     scAirsRockInsidePuffVent(toFIXED(552), 0, toFIXED(456));
@@ -1257,19 +1324,22 @@ void scAirsRockInsidePuffVents(void)
             }
             else
             {
-                scAirsRockInsidePuffVent(toFIXED(648), -toFIXED(32), toFIXED(136));
+                scAirsRockInsidePuffVent(
+                    toFIXED(648), -toFIXED(32), toFIXED(136));
             }
         }
     }
 }
 
-// An actor a gust carries: it rides 8 pixels above the gust, its draw order flickering.
+// An actor a gust carries: it rides 8 pixels above the gust, its draw order
+// flickering.
 void scAirsRockInsideFollowGust(ACTOR *actor)
 {
     ACTOR *target         = &actor->watchedActor->actor;
 
     actor->priorityFlags ^= ACTOR_PRIORITY_UNDERFOOT << (TickCount & 1);
-    SET_ACTOR_POSITION(actor, target->x.fixed, target->y.fixed + toFIXED(8), target->z.fixed);
+    SET_ACTOR_POSITION(
+        actor, target->x.fixed, target->y.fixed + toFIXED(8), target->z.fixed);
 }
 
 void scAirsRockInsideSpiralGust(ACTOR *actor);
@@ -1277,37 +1347,40 @@ void scAirsRockInsideSpiralGust(ACTOR *actor);
 // The actor the gust is cast at: the field effect's target.
 #define TARGET(effect)    ((effect)->target)
 
-// The half metatile where a gust drops what it carries: x in the high half and z in the low.
+// The half metatile where a gust drops what it carries: x in the high half and
+// z in the low.
 #define GUST_DROP(x, z)   (((x) / 8 << 16) | (z) / 8)
 #define GUST_DROP_X(drop) ((drop) >> 16)
 
 // The gust picks up an actor it passes over, to drop it at `at` (GUST_DROP).
-#define PICK_UP(actor, at)                                                                         \
-    do                                                                                             \
-    {                                                                                              \
-        (actor)->watchedActor   = (FIELD_OBJECT *)gust;                                            \
-        (actor)->update         = scAirsRockInsideFollowGust;                                      \
-        (actor)->motionFlags    = 0;                                                               \
-        (actor)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;                                       \
-        fdActorSetSpriteFlags(actor, 0);                                                           \
-        ((FIELD_SPR *)(actor)->sprite)->priority = ((FIELD_SPR *)gust->sprite)->priority;          \
-        gust->watchedActor                       = (FIELD_OBJECT *)(actor);                        \
-        carried                                  = (at);                                           \
+#define PICK_UP(actor, at)                                                     \
+    do                                                                         \
+    {                                                                          \
+        (actor)->watchedActor   = (FIELD_OBJECT *)gust;                        \
+        (actor)->update         = scAirsRockInsideFollowGust;                  \
+        (actor)->motionFlags    = 0;                                           \
+        (actor)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;                   \
+        fdActorSetSpriteFlags(actor, 0);                                       \
+        ((FIELD_SPR *)(actor)->sprite)->priority =                             \
+            ((FIELD_SPR *)gust->sprite)->priority;                             \
+        gust->watchedActor = (FIELD_OBJECT *)(actor);                          \
+        carried            = (at);                                             \
     } while (0)
 
 // One shake of the walls, with the grinding of a gate.
-#define SHAKE()                                                                                    \
-    (sySoundPlay(SE_GATE_MOVE),                                                                    \
-     fdMapGridSetShake(5, 5, 1),                                                                   \
+#define SHAKE()                                                                \
+    (sySoundPlay(SE_GATE_MOVE),                                                \
+     fdMapGridSetShake(5, 5, 1),                                               \
      fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9))
 
-// Whirlwind on a Wind Stone: a gust rises from it and blows away from the leader until a wall or
-// something on the overhead layer stops it, carrying the room's pillar or statue it passes
-// (GUST_DROP). A golden barrier in its way is blown away, and the turning bridge it reaches turns
-// with a shake, unless the turning bridge room's pillar stands on it.
+// Whirlwind on a Wind Stone: a gust rises from it and blows away from the
+// leader until a wall or something on the overhead layer stops it, carrying the
+// room's pillar or statue it passes (GUST_DROP). A golden barrier in its way is
+// blown away, and the turning bridge it reaches turns with a shake, unless the
+// turning bridge room's pillar stands on it.
 void scAirsRockInsideBlowGust(void)
 {
-    ACTOR              *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
     ACTOR              *gust, *spark, *actor;
     VECTOR3             velocity;
@@ -1320,13 +1393,15 @@ void scAirsRockInsideBlowGust(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     sySoundPlay(SE_RUSH);
-    gust = syImportActorCreate(SPRITE_WHIRLWIND, leader->x.fixed, leader->y.fixed, leader->z.fixed);
+    gust = syImportActorCreate(
+        SPRITE_WHIRLWIND, leader->x.fixed, leader->y.fixed, leader->z.fixed);
     fdActorSelectAnimation(gust, 2);
     fdActorSetSpriteFlags(gust, 0);
-    gust->scaleX                          = toFIXED(17) / 10;
-    gust->scaleY                          = toFIXED(1) / 5;
-    gust->motionFlags                     = 0;
-    ((FIELD_SPR *)gust->sprite)->priority = ((FIELD_SPR *)TARGET(effect)->sprite)->priority;
+    gust->scaleX      = toFIXED(17) / 10;
+    gust->scaleY      = toFIXED(1) / 5;
+    gust->motionFlags = 0;
+    ((FIELD_SPR *)gust->sprite)->priority =
+        ((FIELD_SPR *)TARGET(effect)->sprite)->priority;
     fdActorSetMoveTarget(gust,
                          TARGET(effect)->x.fixed,
                          TARGET(effect)->y.fixed,
@@ -1343,17 +1418,18 @@ void scAirsRockInsideBlowGust(void)
     {
         if ((TickCount & 3) == 0)
         {
-            spark                 = syImportActorCreate(SPRITE_PARTICLE,
+            spark = syImportActorCreate(SPRITE_PARTICLE,
                                         TARGET(effect)->x.fixed,
                                         TARGET(effect)->y.fixed,
                                         TARGET(effect)->z.fixed);
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
-            spark->groundHeight   = fdMapGetTerrainHeight(0, spark->x.fixed, spark->z.fixed);
-            spark->bounce         = spark->x.fixed;
-            spark->gravity        = toFIXED(4) / 5;
-            spark->sceneWord      = spark->z.fixed;
-            spark->speedLimit     = syRandom() & 0xffff;
+            spark->groundHeight =
+                fdMapGetTerrainHeight(0, spark->x.fixed, spark->z.fixed);
+            spark->bounce     = spark->x.fixed;
+            spark->gravity    = toFIXED(4) / 5;
+            spark->sceneWord  = spark->z.fixed;
+            spark->speedLimit = syRandom() & 0xffff;
             fdActorSelectAnimation(spark, 7);
             fdActorStartScript(spark, FieldEffectMediumScript);
             fdActorSetSpriteFlags(spark, 0);
@@ -1398,10 +1474,12 @@ void scAirsRockInsideBlowGust(void)
     }
     do
     {
-        hit   = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, metatile.x, metatile.z);
+        hit = scMapMetatileGetAttributes(
+            MAPGRID_LAYER_OVERHEAD, metatile.x, metatile.z);
         hit >>= 8;
-        if (fdMapGetTerrainHeight(
-                2, FIELD_METATILE_ORIGIN(metatile.x), FIELD_METATILE_ORIGIN(metatile.z))
+        if (fdMapGetTerrainHeight(2,
+                                  FIELD_METATILE_ORIGIN(metatile.x),
+                                  FIELD_METATILE_ORIGIN(metatile.z))
             != gust->groundHeight)
             hit = 0;
         metatile.x += direction.x;
@@ -1413,13 +1491,14 @@ void scAirsRockInsideBlowGust(void)
     x      = FIXEDtoINT(TARGET(effect)->x.fixed) + ((steps * direction.x) << 3);
     z      = FIXEDtoINT(TARGET(effect)->z.fixed) + ((steps * direction.z) << 3);
     ((FIELD_SPR *)gust->sprite)->priority = 1;
-    // metatile takes the gust's target in pixels: the ROM stores both words in metatile's slots
-    // before the move, though nothing reads them.
+    // metatile takes the gust's target in pixels: the ROM stores both words in
+    // metatile's slots before the move, though nothing reads them.
     metatile.x                            = x;
     metatile.z                            = z;
     gust->speedLimit                      = toFIXED(4);
     gust->acceleration                    = toFIXED(4);
-    fdActorSetMoveTarget(gust, INTtoFIXED(metatile.x), gust->y.fixed, INTtoFIXED(metatile.z));
+    fdActorSetMoveTarget(
+        gust, INTtoFIXED(metatile.x), gust->y.fixed, INTtoFIXED(metatile.z));
     fdCameraSetSpeedAndAcceleration(5, 5);
     fdCameraMoveToFX(toFIXED(x), -1, toFIXED(z), 1);
     carried = 0;
@@ -1428,7 +1507,8 @@ void scAirsRockInsideBlowGust(void)
         if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE)
         {
             actor = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR);
-            if (FIELD_HALF_METATILE(gust->x.fixed) == FIELD_HALF_METATILE(actor->x.fixed)
+            if (FIELD_HALF_METATILE(gust->x.fixed)
+                    == FIELD_HALF_METATILE(actor->x.fixed)
                 && carried == 0)
                 PICK_UP(actor, GUST_DROP(312, 296));
         }
@@ -1436,14 +1516,18 @@ void scAirsRockInsideBlowGust(void)
         {
             actor = fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR);
             if (FIELD_METATILE(gust->x.fixed) == FIELD_METATILE(actor->x.fixed)
-                && FIELD_METATILE(gust->z.fixed) == FIELD_METATILE(actor->z.fixed) && carried == 0)
+                && FIELD_METATILE(gust->z.fixed)
+                       == FIELD_METATILE(actor->z.fixed)
+                && carried == 0)
                 PICK_UP(actor, GUST_DROP(328, 840));
         }
         else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
         {
             actor = fdActorGetById(ACTOR_WIND_STONE_STATUE);
             if (FIELD_METATILE(gust->x.fixed) == FIELD_METATILE(actor->x.fixed)
-                && FIELD_METATILE(gust->z.fixed) == FIELD_METATILE(actor->z.fixed) && carried == 0)
+                && FIELD_METATILE(gust->z.fixed)
+                       == FIELD_METATILE(actor->z.fixed)
+                && carried == 0)
                 PICK_UP(actor, GUST_DROP(120, 408));
         }
         if ((TickCount & 1) == 0)
@@ -1451,31 +1535,33 @@ void scAirsRockInsideBlowGust(void)
             glints.priority = 1;
             glints.type     = SPRITE_GLINT;
             glints.palette  = 2;
-            velocity.x      = syCos((TickCount & 0x1ff) * (TRIG_TURN / 16)) << 1;
-            velocity.y      = gust->y.fixed + toFIXED(syRandom() & 31);
-            velocity.z      = sySin((TickCount & 0x1ff) * (TRIG_TURN / 16));
+            velocity.x = syCos((TickCount & 0x1ff) * (TRIG_TURN / 16)) << 1;
+            velocity.y = gust->y.fixed + toFIXED(syRandom() & 31);
+            velocity.z = sySin((TickCount & 0x1ff) * (TRIG_TURN / 16));
             scFieldEffectSpawn(gust->x.fixed,
                                velocity.y,
                                gust->z.fixed,
                                velocity.x,
                                0,
                                velocity.z,
-                               EFFECT_USE_TYPE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
+                               EFFECT_USE_TYPE | EFFECT_USE_PRIORITY
+                                   | EFFECT_USE_PALETTE,
                                &glints);
         }
         scFieldScriptWait(1);
     }
     if (carried != 0)
     {
-        actor                 = &gust->watchedActor->actor;
-        actor->x.fixed        = FIELD_HALF_METATILE_ORIGIN(GUST_DROP_X(carried));
+        actor              = &gust->watchedActor->actor;
+        actor->x.fixed     = FIELD_HALF_METATILE_ORIGIN(GUST_DROP_X(carried));
         // The x half shifts out, leaving the z one.
-        actor->z.fixed        = FIELD_HALF_METATILE_ORIGIN(carried);
-        actor->velocityY      = toFIXED(8);
-        actor->update         = 0;
-        actor->motionFlags    = ACTOR_FALLS;
+        actor->z.fixed     = FIELD_HALF_METATILE_ORIGIN(carried);
+        actor->velocityY   = toFIXED(8);
+        actor->update      = 0;
+        actor->motionFlags = ACTOR_FALLS;
         actor->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
-        actor->priorityFlags &= ~(ACTOR_PRIORITY_UNDERFOOT | ACTOR_PRIORITY_OVERHEAD);
+        actor->priorityFlags &=
+            ~(ACTOR_PRIORITY_UNDERFOOT | ACTOR_PRIORITY_OVERHEAD);
         fdActorSetSpriteFlags(actor, 1);
         scSetActorSpritePriority(actor, 2);
         if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE)
@@ -1519,8 +1605,10 @@ void scAirsRockInsideBlowGust(void)
         metatile.z         = FIXEDtoINT(gust->z.fixed) + direction.z * 48;
         gust->speedLimit   = toFIXED(1) / 2;
         gust->acceleration = toFIXED(1) / 2;
-        scFieldActorSetMoveTargetFX(
-            gust, INTtoFIXED(metatile.x), gust->y.fixed, INTtoFIXED(metatile.z));
+        scFieldActorSetMoveTargetFX(gust,
+                                    INTtoFIXED(metatile.x),
+                                    gust->y.fixed,
+                                    INTtoFIXED(metatile.z));
         hit -= METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_GUST_STOP;
         i    = 0;
         while (fdActorHasArrived(gust) == 0)
@@ -1535,7 +1623,8 @@ void scAirsRockInsideBlowGust(void)
             if ((TickCount & 1) == 0)
             {
                 dust.priority    = 1;
-                dust.startScaleX = dust.startScaleY = (syRandom() & 0xffff) + toFIXED(1);
+                dust.startScaleX = dust.startScaleY =
+                    (syRandom() & 0xffff) + toFIXED(1);
                 velocity.x = syCos((TickCount & 0x1ff) * (TRIG_TURN / 16)) << 1;
                 velocity.y = toFIXED(1);
                 velocity.z = sySin((TickCount & 0x1ff) * (TRIG_TURN / 16));
@@ -1550,36 +1639,45 @@ void scAirsRockInsideBlowGust(void)
             }
             if ((TickCount & 3) == 0)
             {
-                if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TIGHTROPES)
+                if (MainRoutineStateWork.next
+                    == SCENE_AIRS_ROCK_INSIDE_TIGHTROPES)
                 {
                     syGameFlagSet(FLAG_TIGHTROPES_GUST_PATH_CLEARED);
                     metatile.x = FIELD_METATILE(gust->x.fixed) + 64;
                     metatile.z = FIELD_METATILE(gust->z.fixed);
-                    fdMapGridCopyMetatileTilesIndicesRect(90, 25, metatile.x + 1, metatile.z, 1, 3);
+                    fdMapGridCopyMetatileTilesIndicesRect(
+                        90, 25, metatile.x + 1, metatile.z, 1, 3);
                     fdMapGridCopyMetatileTilesIndicesRect(21, 88, 24, 89, 1, 2);
                     fdMapCopyMetatileAttributeRect(23, 92, 2, 1, 23, 89);
                     fdMapCopyMetatileAttributeRect(18, 33, 2, 1, 23, 25);
                 }
-                else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_PAIRED_STAKES)
+                else if (MainRoutineStateWork.next
+                         == SCENE_AIRS_ROCK_INSIDE_PAIRED_STAKES)
                 {
                     metatile.x = FIELD_METATILE(gust->x.fixed);
-                    metatile.z = FIELD_METATILE(gust->z.fixed - gust->y.fixed) + 64;
+                    metatile.z =
+                        FIELD_METATILE(gust->z.fixed - gust->y.fixed) + 64;
                     if (hit == GUST_STOP_PAIRED_STAKES_NORTH_BARRIER)
                     {
-                        syGameFlagSet(FLAG_PAIRED_STAKES_NORTH_BARRIER_BLOWN_AWAY);
-                        fdMapGridCopyMetatileTilesIndicesRect(39, 82, metatile.x, metatile.z, 1, 1);
+                        syGameFlagSet(
+                            FLAG_PAIRED_STAKES_NORTH_BARRIER_BLOWN_AWAY);
+                        fdMapGridCopyMetatileTilesIndicesRect(
+                            39, 82, metatile.x, metatile.z, 1, 1);
                         fdMapCopyMetatileAttributeRect(39, 82, 1, 1, 38, 82);
                         fdMapGridCopyMetatileAttributes(38, 19, 1, 1, 38, 18);
                     }
                     else
                     {
-                        syGameFlagSet(FLAG_PAIRED_STAKES_SOUTH_BARRIER_BLOWN_AWAY);
-                        fdMapGridCopyMetatilesTo(39, 82, metatile.x, metatile.z, 1, 1);
+                        syGameFlagSet(
+                            FLAG_PAIRED_STAKES_SOUTH_BARRIER_BLOWN_AWAY);
+                        fdMapGridCopyMetatilesTo(
+                            39, 82, metatile.x, metatile.z, 1, 1);
                         fdMapGridCopyMetatileAttributes(38, 98, 1, 1, 38, 99);
                         fdMapGridCopyMetatileAttributes(38, 35, 1, 1, 38, 37);
                     }
                 }
-                else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
+                else if (MainRoutineStateWork.next
+                         == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
                 {
                     syGameFlagSet(FLAG_WIND_STONE_BARRIER_BLOWN_AWAY);
                     metatile.x = FIELD_METATILE(gust->x.fixed);
@@ -1640,12 +1738,18 @@ shrink:
         {
             SHAKE();
             fdMapGridCopyMetatilesTo(79, 64, 32, 79, 5, 7);
-            if (FIELD_HALF_METATILE(fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed)
+            if (FIELD_HALF_METATILE(
+                    fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed)
                 == TURNING_BRIDGE_PILLAR_ON_BRIDGE_X)
             {
-                velocity.x = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed - toFIXED(8);
-                velocity.y = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->y.fixed;
-                velocity.z = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->z.fixed + toFIXED(8);
+                velocity.x =
+                    fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed
+                    - toFIXED(8);
+                velocity.y =
+                    fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->y.fixed;
+                velocity.z =
+                    fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->z.fixed
+                    + toFIXED(8);
                 fdActorSetSpritePriority(ACTOR_TURNING_BRIDGE_PILLAR, 2);
                 for (i = 0; i != 8; i++)
                 {
@@ -1679,12 +1783,17 @@ shrink:
         else if (hit == GUST_STOP_BRIDGE_EAST_WEST)
         {
             SHAKE();
-            if (FIELD_HALF_METATILE(fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed)
+            if (FIELD_HALF_METATILE(
+                    fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed)
                 == TURNING_BRIDGE_PILLAR_ON_BRIDGE_X)
             {
-                velocity.x = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed - toFIXED(8);
-                velocity.y = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->y.fixed;
-                velocity.z = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->z.fixed;
+                velocity.x =
+                    fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed
+                    - toFIXED(8);
+                velocity.y =
+                    fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->y.fixed;
+                velocity.z =
+                    fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->z.fixed;
                 for (i = 0; i != 8; i++)
                 {
                     dust.priority = 1;
@@ -1762,10 +1871,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return AirsRockInsidePlacements;
 }
 
-// Nothing visible of its own: once Felix stands still on a new metatile, the stepping stone he last
-// stood on is drawn as before; in the Reveal tablet room, leaving a metatile with a collision code
-// raises CUE_LEFT_METATILE plus the code, which for a vanishing stone is its cue
-// (CUE_FIRST_VANISHING_STONE on).
+// Nothing visible of its own: once Felix stands still on a new metatile, the
+// stepping stone he last stood on is drawn as before; in the Reveal tablet
+// room, leaving a metatile with a collision code raises CUE_LEFT_METATILE plus
+// the code, which for a vanishing stone is its cue (CUE_FIRST_VANISHING_STONE
+// on).
 void scAirsRockInsideRestoreMetatileBehindLeader(void)
 {
     ACTOR       *actor = fdActorGetById(fdPartyGetLeaderActor());
@@ -1793,14 +1903,16 @@ void scAirsRockInsideRestoreMetatileBehindLeader(void)
     if (MainRoutineStateWork.next != SCENE_AIRS_ROCK_INSIDE_REVEAL_TABLET)
         return;
     state = RamHeapSlots->fieldState;
-    value = METATILE_CODE(scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z));
+    value =
+        METATILE_CODE(scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z));
     if (value != 0)
     {
         state->raisedCue = CUE_LEFT_METATILE + value;
     }
 }
 
-// Starts scAirsRockInsideRestoreMetatileBehindLeader with no metatile stamped yet.
+// Starts scAirsRockInsideRestoreMetatileBehindLeader with no metatile stamped
+// yet.
 void scAirsRockInsideStartRestoringMetatiles(void)
 {
     Sint32 value                  = -1;
@@ -1809,13 +1921,14 @@ void scAirsRockInsideStartRestoringMetatiles(void)
     sySetEvent(scAirsRockInsideRestoreMetatileBehindLeader, EVENT_PASS_TICK);
 }
 
-// As Felix steps onto one of the yellow stepping stones marked with a diamond, in the great hall
-// and the rooms around it, the stone is drawn again under his feet, in front of what lies behind
-// it, so that he is seen standing on it; nothing else changes. The stone goes back to its own
-// picture once he has left it (scAirsRockInsideRestoreMetatileBehindLeader).
+// As Felix steps onto one of the yellow stepping stones marked with a diamond,
+// in the great hall and the rooms around it, the stone is drawn again under his
+// feet, in front of what lies behind it, so that he is seen standing on it;
+// nothing else changes. The stone goes back to its own picture once he has left
+// it (scAirsRockInsideRestoreMetatileBehindLeader).
 //
-// The metatiles under him are saved at (73, 72) and the stone's picture kept at (70, 72) is copied
-// in their place.
+// The metatiles under him are saved at (73, 72) and the stone's picture kept at
+// (70, 72) is copied in their place.
 void scAirsRockInsideStampMetatileUnderLeader(void)
 {
     ACTOR *actor    = fdActorGetById(fdPartyGetLeaderActor());
@@ -1831,7 +1944,8 @@ void scAirsRockInsideStampMetatileUnderLeader(void)
     AirsRockInsideStampedWidth    = 1;
     AirsRockInsideStampedHeight   = 2;
     scene                         = MainRoutineStateWork.next;
-    if (scene == SCENE_AIRS_ROCK_INSIDE_HALL || scene == SCENE_AIRS_ROCK_INSIDE_ENTRANCE
+    if (scene == SCENE_AIRS_ROCK_INSIDE_HALL
+        || scene == SCENE_AIRS_ROCK_INSIDE_ENTRANCE
         || scene == SCENE_AIRS_ROCK_INSIDE_STATUES)
     {
         AirsRockInsideStampedX = x;
@@ -1859,9 +1973,9 @@ void scAirsRockInsideStampMetatileUnderLeader(void)
                                   AirsRockInsideStampedZ);
 }
 
-// The same for the stepping stones of a second kind, in the hall, the entrance room, the Reveal
-// tablet's room and the turning bridge room: the stone is drawn again under Felix's feet from the
-// picture kept at (71, 72).
+// The same for the stepping stones of a second kind, in the hall, the entrance
+// room, the Reveal tablet's room and the turning bridge room: the stone is
+// drawn again under Felix's feet from the picture kept at (71, 72).
 void scAirsRockInsideStampOtherMetatileUnderLeader(void)
 {
     ACTOR *actor    = fdActorGetById(fdPartyGetLeaderActor());
@@ -1877,7 +1991,8 @@ void scAirsRockInsideStampOtherMetatileUnderLeader(void)
     AirsRockInsideStampedWidth    = 1;
     AirsRockInsideStampedHeight   = 2;
     scene                         = MainRoutineStateWork.next;
-    if (scene == SCENE_AIRS_ROCK_INSIDE_HALL || scene == SCENE_AIRS_ROCK_INSIDE_ENTRANCE)
+    if (scene == SCENE_AIRS_ROCK_INSIDE_HALL
+        || scene == SCENE_AIRS_ROCK_INSIDE_ENTRANCE)
     {
         AirsRockInsideStampedX = x;
         AirsRockInsideStampedZ = z - y + 64;
@@ -1902,41 +2017,44 @@ void scAirsRockInsideStampOtherMetatileUnderLeader(void)
                                   AirsRockInsideStampedZ);
 }
 
-// As Felix steps onto a stepping stone stacked on another, three metatiles of the picture under him
-// are saved at (73, 72) and the stack's picture kept at (72, 72) is drawn in their place.
-#define DEFINE_AIRS_ROCK_INSIDE_TRACK_LEADER_METATILE(name, n1)                                    \
-    void name(void)                                                                                \
-    {                                                                                              \
-        ACTOR *actor = fdActorGetById(fdPartyGetLeaderActor());                                    \
-        Sint32 x     = FIELD_METATILE(actor->x.fixed);                                             \
-        Sint32 y     = FIELD_METATILE(actor->y.fixed);                                             \
-        Sint32 z     = FIELD_METATILE(actor->z.fixed);                                             \
-        Sint32 key   = METATILE_KEY(x, z);                                                         \
-        if (key != AirsRockInsideStampedMetatile)                                                  \
-        {                                                                                          \
-            AirsRockInsideStampedMetatile = key;                                                   \
-            AirsRockInsideStampedWidth    = 1;                                                     \
-            AirsRockInsideStampedHeight   = 3;                                                     \
-            AirsRockInsideStampedX        = x;                                                     \
-            AirsRockInsideStampedZ        = z - y + n1;                                            \
-            fdMapGridCopyMetatilesLayered(x, AirsRockInsideStampedZ, 1, 3, 73, 72);                \
-            fdMapGridCopyMetatilesLayered(72,                                                      \
-                                          72,                                                      \
-                                          AirsRockInsideStampedWidth,                              \
-                                          AirsRockInsideStampedHeight,                             \
-                                          AirsRockInsideStampedX,                                  \
-                                          AirsRockInsideStampedZ);                                 \
-        }                                                                                          \
+// As Felix steps onto a stepping stone stacked on another, three metatiles of
+// the picture under him are saved at (73, 72) and the stack's picture kept at
+// (72, 72) is drawn in their place.
+#define DEFINE_AIRS_ROCK_INSIDE_TRACK_LEADER_METATILE(name, n1)                \
+    void name(void)                                                            \
+    {                                                                          \
+        ACTOR *actor = fdActorGetById(fdPartyGetLeaderActor());                \
+        Sint32 x     = FIELD_METATILE(actor->x.fixed);                         \
+        Sint32 y     = FIELD_METATILE(actor->y.fixed);                         \
+        Sint32 z     = FIELD_METATILE(actor->z.fixed);                         \
+        Sint32 key   = METATILE_KEY(x, z);                                     \
+        if (key != AirsRockInsideStampedMetatile)                              \
+        {                                                                      \
+            AirsRockInsideStampedMetatile = key;                               \
+            AirsRockInsideStampedWidth    = 1;                                 \
+            AirsRockInsideStampedHeight   = 3;                                 \
+            AirsRockInsideStampedX        = x;                                 \
+            AirsRockInsideStampedZ        = z - y + n1;                        \
+            fdMapGridCopyMetatilesLayered(                                     \
+                x, AirsRockInsideStampedZ, 1, 3, 73, 72);                      \
+            fdMapGridCopyMetatilesLayered(72,                                  \
+                                          72,                                  \
+                                          AirsRockInsideStampedWidth,          \
+                                          AirsRockInsideStampedHeight,         \
+                                          AirsRockInsideStampedX,              \
+                                          AirsRockInsideStampedZ);             \
+        }                                                                      \
     }
 
-// As Felix steps onto one of the stacked stepping stones in the great hall, the stack is drawn
-// again under his feet, in front of the wall behind it, so that he is seen standing on top of it;
-// nothing else changes.
-DEFINE_AIRS_ROCK_INSIDE_TRACK_LEADER_METATILE(scAirsRockInsideStampTallMetatileUnderLeader, 64)
+// As Felix steps onto one of the stacked stepping stones in the great hall, the
+// stack is drawn again under his feet, in front of the wall behind it, so that
+// he is seen standing on top of it; nothing else changes.
+DEFINE_AIRS_ROCK_INSIDE_TRACK_LEADER_METATILE(
+    scAirsRockInsideStampTallMetatileUnderLeader, 64)
 
 // The same for the stacked stepping stones one row nearer the screen.
-DEFINE_AIRS_ROCK_INSIDE_TRACK_LEADER_METATILE(scAirsRockInsideStampTallMetatileUnderLeaderNearer,
-                                              63)
+DEFINE_AIRS_ROCK_INSIDE_TRACK_LEADER_METATILE(
+    scAirsRockInsideStampTallMetatileUnderLeaderNearer, 63)
 
 // A burst of eight puffs of dust around x, z, and the walls shake.
 void scAirsRockInsideBurstDust(Sint32 x, Sint32 z)
@@ -1961,8 +2079,8 @@ void scAirsRockInsideBurstDust(Sint32 x, Sint32 z)
                            0,
                            spawn.y,
                            0,
-                           EFFECT_SCALE_TO_TARGET | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
-                               | 1,
+                           EFFECT_SCALE_TO_TARGET | EFFECT_USE_START_SCALE
+                               | EFFECT_USE_PRIORITY | 1,
                            &options);
     }
     fdMapGridSetShake(5, 7, 1);
@@ -1997,47 +2115,55 @@ void scAirsRockInsideScatterSparks(Sint32 x, Sint32 z)
                            0,
                            pos.y,
                            0,
-                           EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY,
+                           EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
+                               | EFFECT_USE_PRIORITY,
                            &options);
         scFieldScriptWait(5);
     }
 }
 
-// A gust's spark: circles the centre kept in bounce and sceneWord, a lap every 32 ticks, its radius
-// growing as it rises above the ground.
+// A gust's spark: circles the centre kept in bounce and sceneWord, a lap every
+// 32 ticks, its radius growing as it rises above the ground.
 void scAirsRockInsideSpiralGust(ACTOR *actor)
 {
     FIXED radius = ((actor->y.fixed - actor->groundHeight) >> 1) + toFIXED(16);
 
     actor->x.fixed =
-        actor->bounce + syMulFX(syCos((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius);
-    actor->z.fixed = actor->sceneWord
-                   + syMulFX(sySin((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius) / 3;
+        actor->bounce
+        + syMulFX(syCos((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius);
+    actor->z.fixed =
+        actor->sceneWord
+        + syMulFX(sySin((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius)
+              / 3;
     actor->y.fixed += actor->gravity;
     actor->speedLimit++;
 }
 
-// A spark: circles the centre kept in bounce and sceneWord on an ellipse twice as wide as deep, the
-// radius growing with its height; it rises by its gravity each tick and turns blue
-// (SPRITE_COLOR_BLUE_TINT) and back every two ticks.
+// A spark: circles the centre kept in bounce and sceneWord on an ellipse twice
+// as wide as deep, the radius growing with its height; it rises by its gravity
+// each tick and turns blue (SPRITE_COLOR_BLUE_TINT) and back every two ticks.
 void scAirsRockInsideSpiralSpark(ACTOR *actor)
 {
     FIXED  y = actor->y.fixed;
     Sint32 phase;
     FIXED  radius;
 
-    phase          = actor->speedLimit;
-    radius         = toFIXED(12) + (y >> 2);
-    actor->x.fixed = actor->bounce + syMulFX(syCos((phase & 0xff) * (TRIG_TURN / 32)), radius) * 2;
+    phase  = actor->speedLimit;
+    radius = toFIXED(12) + (y >> 2);
+    actor->x.fixed =
+        actor->bounce
+        + syMulFX(syCos((phase & 0xff) * (TRIG_TURN / 32)), radius) * 2;
     actor->z.fixed =
-        actor->sceneWord + syMulFX(sySin((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius);
+        actor->sceneWord
+        + syMulFX(sySin((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius);
     actor->y.fixed += actor->gravity;
     actor->speedLimit++;
-    fdActorSetSpriteColor(actor, ((TickCount & 2) >> 1) * SPRITE_COLOR_BLUE_TINT);
+    fdActorSetSpriteColor(actor,
+                          ((TickCount & 2) >> 1) * SPRITE_COLOR_BLUE_TINT);
 }
 
-// A Whirlwind target's update while the gust gathers: it flickers to the colour mode in sceneCount
-// (a SPR_COL_MODE), at the rate sceneByte sets.
+// A Whirlwind target's update while the gust gathers: it flickers to the colour
+// mode in sceneCount (a SPR_COL_MODE), at the rate sceneByte sets.
 void scAirsRockInsideFlickerTarget(ACTOR *actor)
 {
     Sint32 bit = ((TickCount & 3) >> actor->sceneByte) & 1;
@@ -2045,10 +2171,11 @@ void scAirsRockInsideFlickerTarget(ACTOR *actor)
     fdActorSetSpriteColor(actor, (Uint8)(bit * actor->sceneCount));
 }
 
-// Felix casts Whirlwind on the twister rock in the great hall: it glows, a ball of purple light
-// flies north up the hall to the great stone face, whose eyes light red as its mouth opens with a
-// rumble and rocks fall, and from then on its statues breathe whirlwinds the party can ride. The
-// rock turns grey, spent.
+// Felix casts Whirlwind on the twister rock in the great hall: it glows, a ball
+// of purple light flies north up the hall to the great stone face, whose eyes
+// light red as its mouth opens with a rumble and rocks fall, and from then on
+// its statues breathe whirlwinds the party can ride. The rock turns grey,
+// spent.
 void scAirsRockInsideWakeHallStatue(void)
 {
     Uint16 *buffer = syHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
@@ -2060,15 +2187,19 @@ void scAirsRockInsideWakeHallStatue(void)
     fdScriptEndLastingPsynergy(0);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
     IO_WRITE16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES), buffer);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES),
+                         buffer);
     syDMAXCopy(buffer,
                (void *)BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(LIGHTNING_TILES * TILE_SIZE_4BPP / 4),
                REG_DMA3);
     syHeapRelease(buffer);
-    DMA_FILL16(0, (void *)BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK), BG_SCREEN_SIZE);
-    buffer = syHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS * sizeof(Uint16));
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_MAP), buffer);
+    DMA_FILL16(
+        0, (void *)BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK), BG_SCREEN_SIZE);
+    buffer = syHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS
+                            * sizeof(Uint16));
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_MAP),
+                         buffer);
     metatile = buffer;
     // The map's tile numbers less 512.
     for (i = 0; i != LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS; i++)
@@ -2080,26 +2211,31 @@ void scAirsRockInsideWakeHallStatue(void)
     for (i = 0; i != LIGHTNING_MAP_ROWS; i++)
     {
         syDMAXCopy(metatile,
-                   (void *)(BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK) + i * MAP_ROW_BYTES),
+                   (void *)(BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK)
+                            + i * MAP_ROW_BYTES),
                    DMA_COPY_WORDS(LIGHTNING_MAP_COLUMNS * sizeof(Uint16) / 4),
                    REG_DMA3);
         metatile += LIGHTNING_MAP_COLUMNS;
     }
     syHeapRelease(buffer);
     sySoundPlay(SE_GLITTER);
-    fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->sceneCount = SPRITE_COLOR_BLUE_TINT;
-    fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->sceneByte  = 1;
-    fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->update     = scAirsRockInsideFlickerTarget;
+    fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->sceneCount =
+        SPRITE_COLOR_BLUE_TINT;
+    fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->sceneByte = 1;
+    fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->update =
+        scAirsRockInsideFlickerTarget;
     for (i = 0; i != 45; i++)
     {
         if ((TickCount & 3) == 0)
         {
-            spark = syImportActorCreate(SPRITE_PARTICLE,
-                                        fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->x.fixed,
-                                        fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->y.fixed,
-                                        fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->z.fixed);
+            spark = syImportActorCreate(
+                SPRITE_PARTICLE,
+                fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->x.fixed,
+                fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->y.fixed,
+                fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->z.fixed);
             ((FIELD_SPR *)spark->sprite)->priority =
-                ((FIELD_SPR *)fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->sprite)->priority;
+                ((FIELD_SPR *)fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->sprite)
+                    ->priority;
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
             spark->bounce         = spark->x.fixed;
@@ -2123,7 +2259,8 @@ void scAirsRockInsideWakeHallStatue(void)
     fdCameraMoveToFX(toFIXED(312), -1, toFIXED(680), 1);
     fdCameraWaitForArrival();
     fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->update = 0;
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_ROCK), SPRITE_COLOR_GREY);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_ROCK),
+                          SPRITE_COLOR_GREY);
     REG_BLDALPHA      = BLEND_ALPHA(16, 16);
     REG_BLDCNT        = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     BgScrollWork[0].x = -104;
@@ -2143,7 +2280,8 @@ void scAirsRockInsideWakeHallStatue(void)
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     for (i = 0; i != BLEND_WEIGHT_MAX * 2; i++)
     {
-        REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX - (i >> 1), BLEND_WEIGHT_MAX);
+        REG_BLDALPHA =
+            BLEND_ALPHA(BLEND_WEIGHT_MAX - (i >> 1), BLEND_WEIGHT_MAX);
         sySynch(1);
     }
     fdPaletteFadeSetSource(PALETTE_TINT_WARM, PALETTES_ALL);
@@ -2158,19 +2296,25 @@ void scAirsRockInsideWakeHallStatue(void)
     fdCameraWaitForArrival();
     sySoundPlay(SE_ENEMY_CRY);
     fdActorSetSpriteColorById(ACTOR_HALL_TWISTER_STATUE, SPRITE_COLOR_BLINK);
-    scAirsRockInsideScatterSparks(fdActorGetById(ACTOR_HALL_TWISTER_STATUE)->x.fixed,
-                                  fdActorGetById(ACTOR_HALL_TWISTER_STATUE)->z.fixed);
+    scAirsRockInsideScatterSparks(
+        fdActorGetById(ACTOR_HALL_TWISTER_STATUE)->x.fixed,
+        fdActorGetById(ACTOR_HALL_TWISTER_STATUE)->z.fixed);
     fdActorConfigureSpriteColor(ACTOR_HALL_TWISTER_STATUE, SPRITE_COLOR_NORMAL);
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_STATUE), SPRITE_COLOR_WHITE);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_STATUE),
+                          SPRITE_COLOR_WHITE);
     sySynch(3);
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_WEST_STATUE), SPRITE_COLOR_NORMAL);
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_EAST_STATUE), SPRITE_COLOR_NORMAL);
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_STATUE), SPRITE_COLOR_NORMAL);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_WEST_STATUE),
+                          SPRITE_COLOR_NORMAL);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_EAST_STATUE),
+                          SPRITE_COLOR_NORMAL);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_STATUE),
+                          SPRITE_COLOR_NORMAL);
     sySynch(40);
     scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_HALL_TWISTER_STATUE), 8, 0);
     syWindowLoadGraphics();
     syPrintClear();
-    mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+    mnWindowColorApply(MainRoutineStateWork.windowHue,
+                       MainRoutineStateWork.windowBrightness);
     REG_BLDALPHA       = BLEND_ALPHA(8, 16);
     REG_BLDCNT         = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     REG_DISPCNT       |= DISPCNT_BG0_ON;
@@ -2180,17 +2324,18 @@ void scAirsRockInsideWakeHallStatue(void)
     fdScriptEnd();
 }
 
-// Walking north into the door at the top of the hall's tower: it opens with a thump, and the leader
-// walks through into the Reveal tablet's room.
+// Walking north into the door at the top of the hall's tower: it opens with a
+// thump, and the leader walks through into the Reveal tablet's room.
 void scAirsRockInsideOpenTabletRoomDoor(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 width;
     Sint32 height;
 
-    if (METATILE_CODE(scMapMetatileGetAttributes(MAPGRID_LAYER_MIDDLE,
-                                                 FIELD_METATILE(leader->x.fixed),
-                                                 FIELD_METATILE(leader->z.fixed) - 1))
+    if (METATILE_CODE(
+            scMapMetatileGetAttributes(MAPGRID_LAYER_MIDDLE,
+                                       FIELD_METATILE(leader->x.fixed),
+                                       FIELD_METATILE(leader->z.fixed) - 1))
         != METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_TOWER_DOOR)
         return;
     fdScriptStart();
@@ -2208,18 +2353,21 @@ void scAirsRockInsideOpenTabletRoomDoor(void)
     scFieldScriptWait(15);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
     fdActorGetById(MainRoutineStateWork.leaderActorId)->speedLimit =
-        fdActorGetById(MainRoutineStateWork.leaderActorId)->acceleration = toFIXED(1) / 2;
+        fdActorGetById(MainRoutineStateWork.leaderActorId)->acceleration =
+            toFIXED(1) / 2;
     sySoundPlay(SE_MAP_EXIT);
     fdActorWalkToById(MainRoutineStateWork.leaderActorId, 312, 792);
     scFieldScriptWait(5);
-    fdScriptSetExitRequest(AIRS_ROCK_INSIDE_HALL_TO_AIRS_ROCK_INSIDE_REVEAL_TABLET);
+    fdScriptSetExitRequest(
+        AIRS_ROCK_INSIDE_HALL_TO_AIRS_ROCK_INSIDE_REVEAL_TABLET);
     fdScriptEnd();
 }
 
-// Nothing visible happens of its own as Felix starts to push a pillar or a statue inside the rock,
-// or casts Move on one; the game takes it off the metatiles it was blocking so that it can slide.
-// In the paired stakes room it also smooths two metatiles' ground, and in the Wind Stone room the
-// statue being moved stops breathing whirlwinds.
+// Nothing visible happens of its own as Felix starts to push a pillar or a
+// statue inside the rock, or casts Move on one; the game takes it off the
+// metatiles it was blocking so that it can slide. In the paired stakes room it
+// also smooths two metatiles' ground, and in the Wind Stone room the statue
+// being moved stops breathing whirlwinds.
 void scAirsRockInsideStartPushingPillar(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
@@ -2257,12 +2405,13 @@ void scAirsRockInsideStartPushingPillar(void)
     }
 }
 
-// Once Felix has pushed or moved a pillar or a statue inside the rock: one left over lower ground
-// drops onto it with a thump, and one left in the place it belongs stays there on later visits, as
-// a shortcut or a step.
+// Once Felix has pushed or moved a pillar or a statue inside the rock: one left
+// over lower ground drops onto it with a thump, and one left in the place it
+// belongs stays there on later visits, as a shortcut or a step.
 //
-// In the paired stakes' room and the face vents room the metatiles along the pillar's rows are
-// marked or cleared again, which in the face vents room decides which vents it keeps still.
+// In the paired stakes' room and the face vents room the metatiles along the
+// pillar's rows are marked or cleared again, which in the face vents room
+// decides which vents it keeps still.
 void scAirsRockInsideFinishPushingPillar(void)
 {
     ACTOR *pushed = ((FIELD_STATE *)RamHeapSlots->fieldState)->movedBlock;
@@ -2271,7 +2420,8 @@ void scAirsRockInsideFinishPushingPillar(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorPlaceMovedBlock();
-    if (fdMapGetTerrainHeight(2, pushed->x.fixed, pushed->z.fixed) != pushed->y.fixed)
+    if (fdMapGetTerrainHeight(2, pushed->x.fixed, pushed->z.fixed)
+        != pushed->y.fixed)
     {
         pushed->layer       = 2;
         pushed->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -2315,16 +2465,25 @@ void scAirsRockInsideFinishPushingPillar(void)
         scFieldMapGridSetMetatileHeight(toFIXED(624), toFIXED(336), 2, -4);
         if (x == 43 && z == 87)
             syGameFlagSet(FLAG_AIRS_ROCK_PAIRED_STAKES_PILLAR_PLACED);
-        if ((FIELD_HALF_METATILE(fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_A)->x.fixed) == 73
-             && FIELD_HALF_METATILE(fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_A)->z.fixed) == 43)
-            || (FIELD_HALF_METATILE(fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_B)->x.fixed) == 73
-                && FIELD_HALF_METATILE(fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_B)->z.fixed)
+        if ((FIELD_HALF_METATILE(
+                 fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_A)->x.fixed)
+                 == 73
+             && FIELD_HALF_METATILE(
+                    fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_A)->z.fixed)
+                    == 43)
+            || (FIELD_HALF_METATILE(
+                    fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_B)->x.fixed)
+                    == 73
+                && FIELD_HALF_METATILE(
+                       fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_B)->z.fixed)
                        == 43))
             fdActorGetById(ACTOR_PAIRED_STAKES_STAKE_B)->sceneByte = 1;
         else
             fdActorGetById(ACTOR_PAIRED_STAKES_STAKE_B)->sceneByte = 0;
-        if (pushed->x.fixed == fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_C)->x.fixed
-            && pushed->z.fixed == fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_C)->z.fixed)
+        if (pushed->x.fixed
+                == fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_C)->x.fixed
+            && pushed->z.fixed
+                   == fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_C)->z.fixed)
         {
             if (x == 83 && z == 43)
                 fdActorGetById(ACTOR_PAIRED_STAKES_STAKE_C)->sceneByte = 1;
@@ -2353,31 +2512,37 @@ void scAirsRockInsideFinishPushingPillar(void)
             syGameFlagClear(FLAG_NORTHEAST_VENT_STILL);
         scMapMetatileSetAttributes(
             MAPGRID_LAYER_OVERHEAD,
-            FIELD_METATILE(fdActorGetById(ACTOR_FACE_VENTS_FIRST_PILLAR)->x.fixed),
-            FIELD_METATILE(fdActorGetById(ACTOR_FACE_VENTS_FIRST_PILLAR)->z.fixed),
+            FIELD_METATILE(
+                fdActorGetById(ACTOR_FACE_VENTS_FIRST_PILLAR)->x.fixed),
+            FIELD_METATILE(
+                fdActorGetById(ACTOR_FACE_VENTS_FIRST_PILLAR)->z.fixed),
             0);
         scMapMetatileSetAttributes(
             MAPGRID_LAYER_OVERHEAD,
-            FIELD_METATILE(fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR)->x.fixed),
-            FIELD_METATILE(fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR)->z.fixed),
+            FIELD_METATILE(
+                fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR)->x.fixed),
+            FIELD_METATILE(
+                fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR)->z.fixed),
             0);
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
     {
         if (x == 45 && z == 33)
             syGameFlagSet(FLAG_AIRS_ROCK_WIND_STONE_PILLAR_PLACED);
-        scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD,
-                                   FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->x.fixed),
-                                   FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->z.fixed),
-                                   0);
+        scMapMetatileSetAttributes(
+            MAPGRID_LAYER_OVERHEAD,
+            FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->x.fixed),
+            FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->z.fixed),
+            0);
     }
     fdScriptEnd();
 }
 
-// Felix casts Whirlwind on the twister rock in the entrance room: it glows, a ball of purple light
-// flies north to the room's great stone face, whose eyes light red and whose mouth opens with a
-// roar (the metatiles from (12, 77) down), and the statue below it wakes and starts breathing
-// whirlwinds. The rock turns grey, spent.
+// Felix casts Whirlwind on the twister rock in the entrance room: it glows, a
+// ball of purple light flies north to the room's great stone face, whose eyes
+// light red and whose mouth opens with a roar (the metatiles from (12, 77)
+// down), and the statue below it wakes and starts breathing whirlwinds. The
+// rock turns grey, spent.
 void scAirsRockInsideWakeEntranceStatue(void)
 {
     Uint16 *buf = syHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
@@ -2389,14 +2554,17 @@ void scAirsRockInsideWakeEntranceStatue(void)
     fdScriptEndLastingPsynergy(0);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
     IO_WRITE16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES), buf);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES),
+                         buf);
     syDMAXCopy(buf,
                (void *)BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(LIGHTNING_TILES * TILE_SIZE_4BPP / 4),
                REG_DMA3);
     syHeapRelease(buf);
-    DMA_FILL16(0, (void *)BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK), BG_SCREEN_SIZE);
-    buf = syHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS * sizeof(Uint16));
+    DMA_FILL16(
+        0, (void *)BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK), BG_SCREEN_SIZE);
+    buf = syHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS
+                         * sizeof(Uint16));
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_MAP), buf);
     metatile = buf;
     // The map's tile numbers less 512.
@@ -2409,26 +2577,32 @@ void scAirsRockInsideWakeEntranceStatue(void)
     for (i = 0; i != LIGHTNING_MAP_ROWS; i++)
     {
         syDMAXCopy(metatile,
-                   (void *)(BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK) + i * MAP_ROW_BYTES),
+                   (void *)(BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK)
+                            + i * MAP_ROW_BYTES),
                    DMA_COPY_WORDS(LIGHTNING_MAP_COLUMNS * sizeof(Uint16) / 4),
                    REG_DMA3);
         metatile += LIGHTNING_MAP_COLUMNS;
     }
     syHeapRelease(buf);
     sySoundPlay(SE_GLITTER);
-    fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->sceneCount = SPRITE_COLOR_BLUE_TINT;
-    fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->sceneByte  = 1;
-    fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->update     = scAirsRockInsideFlickerTarget;
+    fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->sceneCount =
+        SPRITE_COLOR_BLUE_TINT;
+    fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->sceneByte = 1;
+    fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->update =
+        scAirsRockInsideFlickerTarget;
     for (i = 0; i != 45; i++)
     {
         if ((TickCount & 3) == 0)
         {
-            spark = syImportActorCreate(SPRITE_PARTICLE,
-                                        fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->x.fixed,
-                                        fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->y.fixed,
-                                        fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->z.fixed);
+            spark = syImportActorCreate(
+                SPRITE_PARTICLE,
+                fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->x.fixed,
+                fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->y.fixed,
+                fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->z.fixed);
             ((FIELD_SPR *)spark->sprite)->priority =
-                ((FIELD_SPR *)fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->sprite)->priority;
+                ((FIELD_SPR *)fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)
+                     ->sprite)
+                    ->priority;
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
             spark->bounce         = spark->x.fixed;
@@ -2452,7 +2626,8 @@ void scAirsRockInsideWakeEntranceStatue(void)
     fdCameraMoveToFX(toFIXED(216), -1, toFIXED(224), 1);
     fdCameraWaitForArrival();
     fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->update = 0;
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK), SPRITE_COLOR_GREY);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK),
+                          SPRITE_COLOR_GREY);
     REG_BLDALPHA      = BLEND_ALPHA(16, 16);
     REG_BLDCNT        = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     BgScrollWork[0].x = -104;
@@ -2472,7 +2647,8 @@ void scAirsRockInsideWakeEntranceStatue(void)
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     for (i = 0; i != BLEND_WEIGHT_MAX * 2; i++)
     {
-        REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX - (i >> 1), BLEND_WEIGHT_MAX);
+        REG_BLDALPHA =
+            BLEND_ALPHA(BLEND_WEIGHT_MAX - (i >> 1), BLEND_WEIGHT_MAX);
         sySynch(1);
     }
     fdPaletteFadeSetSource(PALETTE_TINT_WARM, PALETTES_ALL);
@@ -2487,17 +2663,21 @@ void scAirsRockInsideWakeEntranceStatue(void)
     fdCameraWaitForArrival();
     sySoundPlay(SE_ENEMY_CRY);
     fdActorSetSpriteColorById(ACTOR_ENTRANCE_STATUE, SPRITE_COLOR_BLINK);
-    scAirsRockInsideScatterSparks(fdActorGetById(ACTOR_ENTRANCE_STATUE)->x.fixed,
-                                  fdActorGetById(ACTOR_ENTRANCE_STATUE)->z.fixed + toFIXED(32));
+    scAirsRockInsideScatterSparks(
+        fdActorGetById(ACTOR_ENTRANCE_STATUE)->x.fixed,
+        fdActorGetById(ACTOR_ENTRANCE_STATUE)->z.fixed + toFIXED(32));
     fdActorConfigureSpriteColor(ACTOR_ENTRANCE_STATUE, SPRITE_COLOR_NORMAL);
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_STATUE), SPRITE_COLOR_WHITE);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_STATUE),
+                          SPRITE_COLOR_WHITE);
     sySynch(3);
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_STATUE), SPRITE_COLOR_NORMAL);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_STATUE),
+                          SPRITE_COLOR_NORMAL);
     sySynch(40);
     scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_ENTRANCE_STATUE), 8, 0);
     syWindowLoadGraphics();
     syPrintClear();
-    mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+    mnWindowColorApply(MainRoutineStateWork.windowHue,
+                       MainRoutineStateWork.windowBrightness);
     REG_BLDALPHA       = BLEND_ALPHA(8, 16);
     REG_BLDCNT         = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     REG_DISPCNT       |= DISPCNT_BG0_ON;
@@ -2507,33 +2687,41 @@ void scAirsRockInsideWakeEntranceStatue(void)
     fdScriptEnd();
 }
 
-// Walking south off the entrance room's ledge: the leader jumps down, to land in the hall below
-// (scAirsRockInsideLandInHall).
+// Walking south off the entrance room's ledge: the leader jumps down, to land
+// in the hall below (scAirsRockInsideLandInHall).
 void scAirsRockInsideJumpDownLedge(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    scPlaceTranslucentBlackActorFX(toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
-    fdActorJumpDownLedge(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, 0);
-    fdScriptSetExitRequest(AIRS_ROCK_INSIDE_ENTRANCE_TO_AIRS_ROCK_INSIDE_HALL_SOUTH);
+    scPlaceTranslucentBlackActorFX(
+        toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
+    fdActorJumpDownLedge(
+        MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, 0);
+    fdScriptSetExitRequest(
+        AIRS_ROCK_INSIDE_ENTRANCE_TO_AIRS_ROCK_INSIDE_HALL_SOUTH);
     fdScriptEnd();
 }
 
-// A puff of steam from one of the vents in the statues room catches Felix north of the vents and,
-// with a chime, blows him back south to metatile (23, 41) in front of them, without turning him
-// round. South of them the puff does nothing.
+// A puff of steam from one of the vents in the statues room catches Felix north
+// of the vents and, with a chime, blows him back south to metatile (23, 41) in
+// front of them, without turning him round. South of them the puff does
+// nothing.
 void scAirsRockInsideRideStatuesVent(void)
 {
 
-    if (fdActorGetById(MainRoutineStateWork.leaderActorId)->z.part[0].integer > 653)
+    if (fdActorGetById(MainRoutineStateWork.leaderActorId)->z.part[0].integer
+        > 653)
         return;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     sySoundPlay(SE_SOL_SANCTUM_LIGHT_UP);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorSetSpeedParams(MainRoutineStateWork.leaderActorId, toFIXED(4), toFIXED(2));
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
+    fdActorSetSpeedParams(
+        MainRoutineStateWork.leaderActorId, toFIXED(4), toFIXED(2));
     fdActorMoveToAndWaitById(MainRoutineStateWork.leaderActorId, 376, 668);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags |=
+        ACTOR_FACES_MOTION;
     fdScriptEnd();
 }
 
@@ -2544,7 +2732,8 @@ void scAirsRockInsideVanishStone(Sint32 x, Sint32 y)
     FIELD_SPR *sprite;
     Sint32     i, metatileX, metatileY;
 
-    marker       = syImportActorCreate(SPRITE_STACKED_CRATES, toFIXED(x), 0, toFIXED(y));
+    marker =
+        syImportActorCreate(SPRITE_STACKED_CRATES, toFIXED(x), 0, toFIXED(y));
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     scSetActorSpritePriority(marker, 0);
@@ -2553,8 +2742,8 @@ void scAirsRockInsideVanishStone(Sint32 x, Sint32 y)
     sprite->objectMode = OBJ_MODE_WINDOW;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3
-               | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_ALL;
+    REG_WINOUT   = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
+                 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_ALL;
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
     sySoundPlay(SE_DRIP);
     for (i = 0; i != BLEND_WEIGHT_MAX / 2; i++)
@@ -2570,20 +2759,24 @@ void scAirsRockInsideVanishStone(Sint32 x, Sint32 y)
     metatileX = x >> 4;
     metatileY = (y >> 4) - 1;
     fdMapGridCopyMetatilesTo(65, 1, metatileX + 64, metatileY, 1, 2);
-    scMapMetatileSetAttributes(
-        MAPGRID_LAYER_GROUND, metatileX, metatileY, METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0));
+    scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND,
+                               metatileX,
+                               metatileY,
+                               METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0));
     fdActorRelease(marker);
     fdScriptEnd();
     REG_BLDCNT   = 0;
     REG_DISPCNT &= ~DISPCNT_OBJWIN_ON;
 }
 
-// Felix steps off one of the stepping stones that cross the Reveal tablet's room, and it fades away
-// behind him with a drip, leaving a gap, for good. Stepping from a stone back onto the floor at
-// either end of the row, the stone goes only once another already has.
+// Felix steps off one of the stepping stones that cross the Reveal tablet's
+// room, and it fades away behind him with a drip, leaving a gap, for good.
+// Stepping from a stone back onto the floor at either end of the row, the stone
+// goes only once another already has.
 //
-// The floor at the ends is read as METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STONES_SOUTH_END and
-// _NORTH_END on the overhead layer; FLAG_STONE_VANISHED says a stone has gone, and each stone has
+// The floor at the ends is read as
+// METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STONES_SOUTH_END and _NORTH_END on the
+// overhead layer; FLAG_STONE_VANISHED says a stone has gone, and each stone has
 // its own flag.
 void scAirsRockInsideStepOffVanishingStone(void)
 {
@@ -2591,10 +2784,12 @@ void scAirsRockInsideStepOffVanishingStone(void)
     ACTOR       *leader;
     Sint32       metatile, row = 54;
 
-    leader   = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    metatile = scMapMetatileGetAttributes(
-        MAPGRID_LAYER_OVERHEAD, FIELD_METATILE(leader->x.fixed), FIELD_METATILE(leader->z.fixed));
-    // The stone's row in half metatiles: the first's is 50, each next four north.
+    leader    = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    metatile  = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+                                           FIELD_METATILE(leader->x.fixed),
+                                           FIELD_METATILE(leader->z.fixed));
+    // The stone's row in half metatiles: the first's is 50, each next four
+    // north.
     row      -= (state->raisedCue - CUE_FIRST_VANISHING_STONE + 1) << 2;
     metatile  = METATILE_CODE(metatile);
     if (metatile != METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STONES_SOUTH_END
@@ -2604,7 +2799,8 @@ void scAirsRockInsideStepOffVanishingStone(void)
         scAirsRockInsideVanishStone(264, row * 8 + 10);
         if (!fdScriptGetFlag(FLAG_STONE_VANISHED))
             syGameFlagSet(FLAG_STONE_VANISHED);
-        syGameFlagSet(state->raisedCue - CUE_FIRST_VANISHING_STONE + FLAG_FIRST_STONE_VANISHED);
+        syGameFlagSet(state->raisedCue - CUE_FIRST_VANISHING_STONE
+                      + FLAG_FIRST_STONE_VANISHED);
     }
     else if (syGameFlagGet(FLAG_STONE_VANISHED))
     {
@@ -2612,12 +2808,12 @@ void scAirsRockInsideStepOffVanishingStone(void)
     }
 }
 
-// As Felix steps onto one of the stepping stones on row 19 of the Reveal tablet's room, beside its
-// two hidden doorways, it lights up gold under his feet, and goes back to yellow once he has left
-// it.
+// As Felix steps onto one of the stepping stones on row 19 of the Reveal
+// tablet's room, beside its two hidden doorways, it lights up gold under his
+// feet, and goes back to yellow once he has left it.
 //
-// Two metatiles of the overhead layer under him are saved at (73, 72) and the lit stone's picture
-// kept at (70, 74) is drawn in their place.
+// Two metatiles of the overhead layer under him are saved at (73, 72) and the
+// lit stone's picture kept at (70, 74) is drawn in their place.
 void scAirsRockInsideStampWideMetatileUnderLeader(void)
 {
     ACTOR *actor = fdActorGetById(fdPartyGetLeaderActor());
@@ -2633,7 +2829,8 @@ void scAirsRockInsideStampWideMetatileUnderLeader(void)
         AirsRockInsideStampedHeight   = 2;
         AirsRockInsideStampedX        = x + 64;
         AirsRockInsideStampedZ        = z - y;
-        fdMapGridCopyMetatilesLayered(AirsRockInsideStampedX, AirsRockInsideStampedZ, 1, 2, 73, 72);
+        fdMapGridCopyMetatilesLayered(
+            AirsRockInsideStampedX, AirsRockInsideStampedZ, 1, 2, 73, 72);
         fdMapGridCopyMetatilesLayered(70,
                                       74,
                                       AirsRockInsideStampedWidth,
@@ -2645,30 +2842,31 @@ void scAirsRockInsideStampWideMetatileUnderLeader(void)
 
 extern Uint32 OrbitSparkScript[];
 
-// Defines a function that sets the Reveal tablet room's two hidden doorways, at metatiles (8, 19)
-// and (24, 19), from the spare metatiles of row 17: their ground from column groundColumn, their
-// pictures from column pictureColumn.
-#define DEFINE_AIRS_ROCK_INSIDE_SET_DOORS(name, groundColumn, pictureColumn)                       \
-    void name(void)                                                                                \
-    {                                                                                              \
-        fdMapCopyMetatileAttributeRect(groundColumn, 17, 1, 1, 8, 19);                             \
-        fdMapCopyMetatileAttributeRect(groundColumn, 17, 1, 1, 24, 19);                            \
-        fdMapGridCopyMetatilesTo(pictureColumn, 17, 72, 19, 1, 2);                                 \
-        fdMapGridCopyMetatileTilesIndicesRect(pictureColumn, 17, 88, 19, 1, 2);                    \
+// Defines a function that sets the Reveal tablet room's two hidden doorways, at
+// metatiles (8, 19) and (24, 19), from the spare metatiles of row 17: their
+// ground from column groundColumn, their pictures from column pictureColumn.
+#define DEFINE_AIRS_ROCK_INSIDE_SET_DOORS(name, groundColumn, pictureColumn)   \
+    void name(void)                                                            \
+    {                                                                          \
+        fdMapCopyMetatileAttributeRect(groundColumn, 17, 1, 1, 8, 19);         \
+        fdMapCopyMetatileAttributeRect(groundColumn, 17, 1, 1, 24, 19);        \
+        fdMapGridCopyMetatilesTo(pictureColumn, 17, 72, 19, 1, 2);             \
+        fdMapGridCopyMetatileTilesIndicesRect(                                 \
+            pictureColumn, 17, 88, 19, 1, 2);                                  \
     }
 
-// Nothing visible of its own: as Reveal fades, the Reveal tablet room's two hidden doorways, at
-// metatiles (8, 19) and (24, 19), are walls again.
+// Nothing visible of its own: as Reveal fades, the Reveal tablet room's two
+// hidden doorways, at metatiles (8, 19) and (24, 19), are walls again.
 DEFINE_AIRS_ROCK_INSIDE_SET_DOORS(scAirsRockInsideHideRevealedDoors, 26, 90)
 
-// Felix casts Reveal in the Reveal tablet's room, and two hidden doorways show in its walls, at
-// metatiles (8, 19) and (24, 19), for as long as it lasts.
+// Felix casts Reveal in the Reveal tablet's room, and two hidden doorways show
+// in its walls, at metatiles (8, 19) and (24, 19), for as long as it lasts.
 DEFINE_AIRS_ROCK_INSIDE_SET_DOORS(scAirsRockInsideRevealDoors, 25, 89)
 
 #include "shared/orbit_spark_spawn.c"
 
-// An orbiter's update: circles 8 pixels above its anchor, closing in 4 pixels a step and leaving
-// sparks, until its countdown ends; 1 once it is 2 pixels out.
+// An orbiter's update: circles 8 pixels above its anchor, closing in 4 pixels a
+// step and leaving sparks, until its countdown ends; 1 once it is 2 pixels out.
 Bool scAirsRockInsideOrbitAnchor(ORBITER *orbiter)
 {
     ACTOR *anchor   = orbiter->anchor;
@@ -2677,7 +2875,8 @@ Bool scAirsRockInsideOrbitAnchor(ORBITER *orbiter)
     orbiter->x      = anchor->x.fixed;
     orbiter->y      = anchor->y.fixed + toFIXED(8);
     orbiter->z      = anchor->z.fixed;
-    scFieldVectorAddPolarOffsetFX(orbiter->orbitRadius, orbiter->angle, (Sint32)&orbiter->x);
+    scFieldVectorAddPolarOffsetFX(
+        orbiter->orbitRadius, orbiter->angle, (Sint32)&orbiter->x);
     if (--orbiter->countdown == 0)
         return FALSE;
     if (orbiter->orbitRadius == toFIXED(2))
@@ -2720,9 +2919,10 @@ enum
     ORBITING_SPARK_TICKS = 8
 };
 
-// The sparks that then close in on her start every 2 pixels up her, each circling out as far as the
-// sine of its height in 64ths of a turn (scOrbitUpdate's phase), short of SEEKING_SPARK_PHASES,
-// half a turn, where the sine is 0 again.
+// The sparks that then close in on her start every 2 pixels up her, each
+// circling out as far as the sine of its height in 64ths of a turn
+// (scOrbitUpdate's phase), short of SEEKING_SPARK_PHASES, half a turn, where
+// the sine is 0 again.
 enum
 {
     SEEKING_SPARK_PHASES = 32
@@ -2761,8 +2961,8 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     for (i = 0; i != TABLET_SPARKS; i++)
     {
-        ACTOR *spark =
-            syImportActorCreate(SPRITE_PARTICLE, tablet->x.fixed, tablet->y.fixed, tablet->z.fixed);
+        ACTOR *spark = syImportActorCreate(
+            SPRITE_PARTICLE, tablet->x.fixed, tablet->y.fixed, tablet->z.fixed);
         sySoundPlay(SE_GLITTER);
         spark->x.fixed      += toFIXED((syRandom() & 31) - 16);
         spark->y.fixed      += toFIXED((syRandom() & 15) - 8);
@@ -2788,8 +2988,8 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
     sySynch(30);
     for (i = 0; i != ORBITING_SPARKS; i++)
     {
-        ACTOR *spark =
-            scFieldActorCreate(SPRITE_PARTICLE, sheba->x.fixed, sheba->y.fixed, sheba->z.fixed);
+        ACTOR *spark = scFieldActorCreate(
+            SPRITE_PARTICLE, sheba->x.fixed, sheba->y.fixed, sheba->z.fixed);
         sySoundPlay(SE_SPARKS);
         spark->circleAngle  = (syRandom() & 0x7fff) + DEGtoANG(180);
         spark->circleTurn   = ((i & 1) * 2 - 1) << ((syRandom() & 3) + 9);
@@ -2820,10 +3020,11 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
     sySynch(16);
     for (i = 2; i != SEEKING_SPARK_PHASES; i += 2)
     {
-        ACTOR *spark         = scFieldActorCreate(SPRITE_PARTICLE,
-                                          sheba->x.fixed,
-                                          sheba->y.fixed + toFIXED(i) - toFIXED(8),
-                                          sheba->z.fixed);
+        ACTOR *spark =
+            scFieldActorCreate(SPRITE_PARTICLE,
+                               sheba->x.fixed,
+                               sheba->y.fixed + toFIXED(i) - toFIXED(8),
+                               sheba->z.fixed);
         spark->circleAngle   = syRandom();
         spark->circleTurn    = TRIG_TURN / 32;
         spark->sceneCount    = i;
@@ -2863,17 +3064,18 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
 
 #include "text/msg_ids.h"
 
-// Checking the tablet shows its message; the first time (FLAG_REVEAL_TABLET_READ) Sheba learns
-// Reveal, as Magma Rock's tablet does for Blaze.
+// Checking the tablet shows its message; the first time
+// (FLAG_REVEAL_TABLET_READ) Sheba learns Reveal, as Magma Rock's tablet does
+// for Blaze.
 void scAirsRockInsideReadRevealTablet(void)
 {
     ACTOR *actor;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    // "Felix checked the tablet. It has strange characters written on it." "Wielder of Wind's
-    // might... Lay your hands upon this stone." "We bestow upon thee the power to see the truth
-    // unclouded..."
+    // "Felix checked the tablet. It has strange characters written on it."
+    // "Wielder of Wind's might... Lay your hands upon this stone." "We bestow
+    // upon thee the power to see the truth unclouded..."
     mnFieldMessageShow(MsgCheckedTheTablet, FIELD_MESSAGE_ZOOM);
     if (fdScriptGetFlag(FLAG_REVEAL_TABLET_READ) != 0)
     {
@@ -2883,7 +3085,9 @@ void scAirsRockInsideReadRevealTablet(void)
     {
         fdScriptSetMessageId((Sint32)MsgCheckedTheTablet);
         FieldStateWork->msg++;
-        fdActorSetSpeedFX(MainRoutineStateWork.leaderActorId, toFIXED(7) / 10, toFIXED(7) / 20);
+        fdActorSetSpeedFX(MainRoutineStateWork.leaderActorId,
+                          toFIXED(7) / 10,
+                          toFIXED(7) / 20);
         fdActorSetSpeedFX(ACTOR_SHEBA, toFIXED(7) / 10, toFIXED(7) / 20);
         fdActorPlaceOnActor(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
         scFieldScriptWait(1);
@@ -2891,7 +3095,8 @@ void scAirsRockInsideReadRevealTablet(void)
         fdActorWalkToById(ACTOR_SHEBA, 272, 136);
         fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
         fdActorWaitForMoveById(ACTOR_SHEBA);
-        fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
+        fdActorFaceDirectionById(
+            MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
         fdActorFaceDirectionById(ACTOR_SHEBA, FACING_WEST, 0);
         scFieldScriptWait(10);
         // "Do you think I ought to touch it?"
@@ -2899,7 +3104,8 @@ void scAirsRockInsideReadRevealTablet(void)
         fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_NOD);
         scFieldScriptWait(30);
         fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 256, 152);
-        fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
+        fdActorFaceDirection(
+            MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
         scFieldScriptWait(20);
         fdActorFaceDirectionById(ACTOR_SHEBA, FACING_SOUTH, 0);
         scFieldScriptWait(20);
@@ -2918,7 +3124,8 @@ void scAirsRockInsideReadRevealTablet(void)
         scAirsRockInsideShebaLearnsReveal(ACTOR_REVEAL_TABLET, ACTOR_SHEBA);
         fdPartyLearnAbility(SHEBA, ABILITY_REVEAL);
         syGameFlagSet(FLAG_REVEAL_TABLET_READ);
-        fdActorTurnToFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_SHEBA, 0);
+        fdActorTurnToFaceEachOther(
+            MainRoutineStateWork.leaderActorId, ACTOR_SHEBA, 0);
         scFieldScriptWait(10);
         fdActorSetAnimationById(ACTOR_SHEBA, ANIM_NOD);
         fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_NOD);
@@ -2927,8 +3134,9 @@ void scAirsRockInsideReadRevealTablet(void)
         fdActorSetAnimationById(ACTOR_SHEBA, ANIM_WALK);
         actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
         if (actor != 0)
-            fdActorSetDestinationById(
-                ACTOR_SHEBA, actor->x.part[0].integer, actor->z.part[0].integer);
+            fdActorSetDestinationById(ACTOR_SHEBA,
+                                      actor->x.part[0].integer,
+                                      actor->z.part[0].integer);
         fdActorWaitForMoveById(ACTOR_SHEBA);
         fdActorSetHorizontalPosWithTerrain(ACTOR_SHEBA, 0, 0);
         fdActorSetMovementType(fdActorGetById(ACTOR_REVEAL_TABLET),
@@ -2937,8 +3145,8 @@ void scAirsRockInsideReadRevealTablet(void)
     }
 }
 
-// Felix examines the Reveal tablet from the south: read already, it says so; otherwise he walks
-// round to its front and Sheba reads it.
+// Felix examines the Reveal tablet from the south: read already, it says so;
+// otherwise he walks round to its front and Sheba reads it.
 void scAirsRockInsideWalkToRevealTablet(void)
 {
     if (syGameFlagGet(FLAG_REVEAL_TABLET_READ))
@@ -2953,54 +3161,62 @@ void scAirsRockInsideWalkToRevealTablet(void)
         fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 248, 107);
         fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 248, 136);
         fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 264, 136);
-        fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
+        fdActorFaceDirectionById(
+            MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
         scFieldScriptWait(10);
         scAirsRockInsideReadRevealTablet();
     }
 }
 
-// Defines a function for examining the Reveal tablet from one side: once it has been read the game
-// only says so; before, Felix walks from sideX round to its front, faces it, and Sheba reads it.
-#define DEFINE_AIRS_ROCK_INSIDE_READ_TABLET(name, sideX)                                           \
-    void name(void)                                                                                \
-    {                                                                                              \
-        if (syGameFlagGet(FLAG_REVEAL_TABLET_READ))                                                \
-        {                                                                                          \
-            fdScriptStart();                                                                       \
-            fdScriptEndLastingPsynergy(0);                                                         \
-            mnFieldMessageShow(MsgCheckedTheTablet, FIELD_MESSAGE_ZOOM);                           \
-            fdScriptEnd();                                                                         \
-        }                                                                                          \
-        else                                                                                       \
-        {                                                                                          \
-            fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, sideX, 136);              \
-            fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 264, 136);                \
-            fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);         \
-            scFieldScriptWait(10);                                                                 \
-            scAirsRockInsideReadRevealTablet();                                                    \
-        }                                                                                          \
+// Defines a function for examining the Reveal tablet from one side: once it has
+// been read the game only says so; before, Felix walks from sideX round to its
+// front, faces it, and Sheba reads it.
+#define DEFINE_AIRS_ROCK_INSIDE_READ_TABLET(name, sideX)                       \
+    void name(void)                                                            \
+    {                                                                          \
+        if (syGameFlagGet(FLAG_REVEAL_TABLET_READ))                            \
+        {                                                                      \
+            fdScriptStart();                                                   \
+            fdScriptEndLastingPsynergy(0);                                     \
+            mnFieldMessageShow(MsgCheckedTheTablet, FIELD_MESSAGE_ZOOM);       \
+            fdScriptEnd();                                                     \
+        }                                                                      \
+        else                                                                   \
+        {                                                                      \
+            fdActorWalkToAndWaitById(                                          \
+                MainRoutineStateWork.leaderActorId, sideX, 136);               \
+            fdActorWalkToAndWaitById(                                          \
+                MainRoutineStateWork.leaderActorId, 264, 136);                 \
+            fdActorFaceDirectionById(                                          \
+                MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);          \
+            scFieldScriptWait(10);                                             \
+            scAirsRockInsideReadRevealTablet();                                \
+        }                                                                      \
     }
 
-// Felix examines the Reveal tablet from its east side, facing west: he walks round to its front and
-// Sheba reads it, as from the south (scAirsRockInsideWalkToRevealTablet).
+// Felix examines the Reveal tablet from its east side, facing west: he walks
+// round to its front and Sheba reads it, as from the south
+// (scAirsRockInsideWalkToRevealTablet).
 DEFINE_AIRS_ROCK_INSIDE_READ_TABLET(scAirsRockInsideReadTabletFacingWest, 280)
 
 // Felix examines the Reveal tablet from its west side, facing east: the same.
 DEFINE_AIRS_ROCK_INSIDE_READ_TABLET(scAirsRockInsideReadTabletFacingEast, 248)
 
-// Nothing happens as Felix walks west into the ledge of the Reveal tablet's room.
+// Nothing happens as Felix walks west into the ledge of the Reveal tablet's
+// room.
 void scAirsRockInsideIgnoreStep(void)
 {
 }
 
-// Felix casts Move on the pillar in the turning bridge room; nothing more than the move shows, but
-// the game remembers whether it now stands on the turning bridge, which then cannot turn under a
-// gust.
+// Felix casts Move on the pillar in the turning bridge room; nothing more than
+// the move shows, but the game remembers whether it now stands on the turning
+// bridge, which then cannot turn under a gust.
 void scAirsRockInsideMoveTurningBridgePillar(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (FIELD_HALF_METATILE(fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed)
+    if (FIELD_HALF_METATILE(
+            fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed)
         == TURNING_BRIDGE_PILLAR_ON_BRIDGE_X)
         syGameFlagSet(FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE);
     else
@@ -3008,8 +3224,9 @@ void scAirsRockInsideMoveTurningBridgePillar(void)
     fdScriptEnd();
 }
 
-// Felix casts Pound on one of the four stakes in the paired stakes room: it sinks into the floor
-// and the other stake of its pair rises (scAirsRockInsidePoundStake).
+// Felix casts Pound on one of the four stakes in the paired stakes room: it
+// sinks into the floor and the other stake of its pair rises
+// (scAirsRockInsidePoundStake).
 void scAirsRockInsidePoundPairedStakesStake(Sint32 mode, Sint32 step)
 {
     scAirsRockInsidePoundStake(mode, step);
@@ -3018,8 +3235,9 @@ void scAirsRockInsidePoundPairedStakesStake(Sint32 mode, Sint32 step)
 extern Uint16 AirsRockInsidePairedStakesStakes[];
 void          scAirsRockInsideSetStakeMetatiles(ACTOR *actor);
 
-// Stepping onto a raised stake's top: unless a pillar stands on its pair, the stake sinks under the
-// leader and its partner rises (as scAirsRockInsidePoundStake draws it).
+// Stepping onto a raised stake's top: unless a pillar stands on its pair, the
+// stake sinks under the leader and its partner rises (as
+// scAirsRockInsidePoundStake draws it).
 void          scAirsRockInsideStepOntoStake(void)
 {
     ACTOR            *first = 0, *second = 0, *leader;
@@ -3037,8 +3255,10 @@ void          scAirsRockInsideStepOntoStake(void)
         {
             id    = *pair;
             first = fdActorGetById(id);
-            if (FIELD_METATILE(first->x.fixed) == FIELD_METATILE(leader->x.fixed)
-                && FIELD_METATILE(first->z.fixed) == FIELD_METATILE(leader->z.fixed))
+            if (FIELD_METATILE(first->x.fixed)
+                    == FIELD_METATILE(leader->x.fixed)
+                && FIELD_METATILE(first->z.fixed)
+                       == FIELD_METATILE(leader->z.fixed))
             {
                 second = fdActorGetById(id - ((id & 1) << 1) + 1);
                 break;
@@ -3065,10 +3285,11 @@ void          scAirsRockInsideStepOntoStake(void)
                second->watchedActor,
                DMA_COPY_WORDS(STAKE_TOP_ROWS * STAKE_ROW_BYTES / 4),
                REG_DMA3);
-    first->watchedActor = (void *)((Uint8 *)first->watchedActor + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
-    second->watchedActor =
-        (void *)((Uint8 *)second->watchedActor + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
-    leader->motionFlags = busy;
+    first->watchedActor  = (void *)((Uint8 *)first->watchedActor
+                                    + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
+    second->watchedActor = (void *)((Uint8 *)second->watchedActor
+                                    + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
+    leader->motionFlags  = busy;
     for (i = 0; i != 8; i++)
     {
         if (i <= 4)
@@ -3078,8 +3299,10 @@ void          scAirsRockInsideStepOntoStake(void)
                        second->watchedActor,
                        DMA_COPY_WORDS(STAKE_DRAWN_TILES * TILE_SIZE_8BPP / 4),
                        REG_DMA3);
-            first->watchedActor  = (void *)((Uint8 *)first->watchedActor + STAKE_ROW_BYTES);
-            second->watchedActor = (void *)((Uint8 *)second->watchedActor + STAKE_ROW_BYTES);
+            first->watchedActor =
+                (void *)((Uint8 *)first->watchedActor + STAKE_ROW_BYTES);
+            second->watchedActor =
+                (void *)((Uint8 *)second->watchedActor + STAKE_ROW_BYTES);
         }
         leader->y.fixed      += -(toFIXED(7) / 2);
         leader->groundHeight  = leader->y.fixed;
@@ -3099,8 +3322,8 @@ void          scAirsRockInsideStepOntoStake(void)
     fdScriptEnd();
 }
 
-// A vent's puff has reached the leader in the face vents room: standing in front of a vent, he is
-// blown down to the place below it with a chime.
+// A vent's puff has reached the leader in the face vents room: standing in
+// front of a vent, he is blown down to the place below it with a chime.
 void scAirsRockInsideRideFaceVent(void)
 {
     Sint16 *vent;
@@ -3114,12 +3337,15 @@ void scAirsRockInsideRideFaceVent(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     sySoundPlay(SE_SOL_SANCTUM_LIGHT_UP);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorSetSpeedParams(MainRoutineStateWork.leaderActorId, toFIXED(4), toFIXED(2));
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
+    fdActorSetSpeedParams(
+        MainRoutineStateWork.leaderActorId, toFIXED(4), toFIXED(2));
     switch (*vent)
     {
         case METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_SOUTHWEST_VENT:
-            // DEAD: the leader looked up twice, both results unused; the ROM keeps both calls.
+            // DEAD: the leader looked up twice, both results unused; the ROM
+            // keeps both calls.
             fdActorGetById(MainRoutineStateWork.leaderActorId);
             fdActorGetById(MainRoutineStateWork.leaderActorId);
             x = 148;
@@ -3147,7 +3373,8 @@ void scAirsRockInsideRideFaceVent(void)
             break;
     }
     fdActorMoveToAndWaitById(MainRoutineStateWork.leaderActorId, x, z);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags |=
+        ACTOR_FACES_MOTION;
     fdScriptEnd();
 }
 
@@ -3213,21 +3440,27 @@ void scAirsRockInsideRiseOnLift(void)
 #if LIFT_RESTORES_LEADER_PRIORITY
     priorityFlags = leader->priorityFlags;
 #endif
-    prepared =
-        scPlaceTranslucentBlackActorFX(toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
+    prepared = scPlaceTranslucentBlackActorFX(
+        toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
     leader->motionFlags = 0;
     fdActorSetSpriteFlags(leader, 0);
     leader->speedLimit   = toFIXED(3) / 2;
     leader->acceleration = toFIXED(3) / 2;
-    lift                 = syImportActorCreate(
-        SPRITE_WHIRLWIND, leader->x.fixed, leader->y.fixed - toFIXED(8), leader->z.fixed);
+    lift                 = syImportActorCreate(SPRITE_WHIRLWIND,
+                                               leader->x.fixed,
+                                               leader->y.fixed - toFIXED(8),
+                                               leader->z.fixed);
     fdActorSelectAnimation(lift, 2);
     fdActorSetSpriteFlags(lift, 0);
     lift->motionFlags  = 0;
     lift->speedLimit   = toFIXED(7) / 5;
     lift->acceleration = toFIXED(7) / 5;
-    fdActorSetMoveTarget(leader, leader->x.fixed, leader->y.fixed + toFIXED(80), leader->z.fixed);
-    fdActorSetMoveTarget(lift, lift->x.fixed, lift->y.fixed + toFIXED(72), lift->z.fixed);
+    fdActorSetMoveTarget(leader,
+                         leader->x.fixed,
+                         leader->y.fixed + toFIXED(80),
+                         leader->z.fixed);
+    fdActorSetMoveTarget(
+        lift, lift->x.fixed, lift->y.fixed + toFIXED(72), lift->z.fixed);
     sySoundPlay(SE_KIRIN);
     fdScriptStartScreenTransition();
     while (!fdActorHasArrived(leader))
@@ -3238,8 +3471,10 @@ void scAirsRockInsideRiseOnLift(void)
     }
     sySoundPlay(SE_STOP_ACTION_SE);
     scFieldScriptWait(10);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-    height               = fdMapGetTerrainHeight(0, lift->x.fixed, lift->z.fixed - toFIXED(16));
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
+    height =
+        fdMapGetTerrainHeight(0, lift->x.fixed, lift->z.fixed - toFIXED(16));
     leader->y.fixed      = height;
     leader->groundHeight = height;
     fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -3251,7 +3486,10 @@ void scAirsRockInsideRiseOnLift(void)
     leader->velocityY     = toFIXED(4);
     leader->motionFlags   = ACTOR_FALLS;
     leader->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
-    fdActorSetMoveTarget(leader, leader->x.fixed, leader->y.fixed, leader->z.fixed - toFIXED(16));
+    fdActorSetMoveTarget(leader,
+                         leader->x.fixed,
+                         leader->y.fixed,
+                         leader->z.fixed - toFIXED(16));
     scActorWaitUntilLanded(leader);
     fdActorWaitForMove(leader);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_STAND);
@@ -3270,8 +3508,8 @@ void scAirsRockInsideRiseOnLift(void)
     fdScriptEnd();
 }
 
-// Eight motes of light drift about the hall, each starting a little after the last; the odd ones
-// swell slowly, the even ones quickly.
+// Eight motes of light drift about the hall, each starting a little after the
+// last; the odd ones swell slowly, the even ones quickly.
 void scAirsRockInsideSpawnMotes(void)
 {
     ACTOR     *actor;
@@ -3286,8 +3524,9 @@ void scAirsRockInsideSpawnMotes(void)
         actor->sceneByte     = i << 4;
         actor->motionFlags   = 0;
         actor->priorityFlags = 0;
-        actor->acceleration = actor->speedLimit = i * (toFIXED(1) / 16) + (toFIXED(1) / 2);
-        actor->update                           = scAirsRockInsideDriftMote;
+        actor->acceleration  = actor->speedLimit =
+            i * (toFIXED(1) / 16) + (toFIXED(1) / 2);
+        actor->update = scAirsRockInsideDriftMote;
         fdActorSetSpriteFlags(actor, 0);
         fdActorSetSpriteColor(actor, SPRITE_COLOR_RBG);
         if (i & 1)
@@ -3306,9 +3545,9 @@ void scAirsRockInsideSpawnMotes(void)
 
 extern Sint32 AirsRockInsideLeaderLevel;
 
-// An event in the great hall: as the leader climbs, two blocks of metatiles at the hall's west and
-// east sides take the collision codes kept for the level he is at, the three levels 96 pixels
-// apart.
+// An event in the great hall: as the leader climbs, two blocks of metatiles at
+// the hall's west and east sides take the collision codes kept for the level he
+// is at, the three levels 96 pixels apart.
 void          scAirsRockInsideSetLedgeMetatilesByLevel(void)
 {
     ACTOR *actor = fdActorGetById(fdPartyGetLeaderActor());
@@ -3362,8 +3601,8 @@ void          scAirsRockInsideSetLedgeMetatilesByLevel(void)
 #undef PICK_UP
 #undef SHAKE
 
-// Dropping from the entrance room: the leader falls 130 pixels into the hall and lands in a ring
-// of dust.
+// Dropping from the entrance room: the leader falls 130 pixels into the hall
+// and lands in a ring of dust.
 void scAirsRockInsideLandInHall(void)
 {
     ACTOR         *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -3409,14 +3648,15 @@ void scAirsRockInsideLandInHall(void)
                            velocity[0],
                            velocity[1],
                            velocity[2],
-                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE
-                               | EFFECT_SCRIPT_MEDIUM,
+                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE
+                               | EFFECT_USE_PALETTE | EFFECT_SCRIPT_MEDIUM,
                            &options);
     }
     sySoundPlay(SE_THUMP);
     fdEffectSetAttached(MainRoutineStateWork.leaderActorId,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
-    fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_LEADER_LEAN_BACK);
+    fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
+                            ANIM_LEADER_LEAN_BACK);
     fdMapGridSetShake(5, 5, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
@@ -3445,7 +3685,8 @@ Sint32 scInit(void)
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_HALL)
     {
         scAirsRockInsideStartRestoringMetatiles();
-        // The Japanese edition settles the leader here whatever FLAG_KEEP_PARTY_POSITION says.
+        // The Japanese edition settles the leader here whatever
+        // FLAG_KEEP_PARTY_POSITION says.
         if (MainRoutineStateWork.entrance == ENTRANCE_HALL_FROM_REVEAL_TABLET
             && (!AIRS_ROCK_REVEAL_ENTRANCE_KEEPS_POSITION
                 || !syGameFlagGet(FLAG_KEEP_PARTY_POSITION)))
@@ -3456,9 +3697,11 @@ Sint32 scInit(void)
             sySynch(1);
         }
         if (MainRoutineStateWork.entrance <= HALL_LAST_GREAT_HALL_ENTRANCE
-            || MainRoutineStateWork.entrance == ENTRANCE_HALL_FROM_REVEAL_TABLET)
+            || MainRoutineStateWork.entrance
+                   == ENTRANCE_HALL_FROM_REVEAL_TABLET)
         {
-            sySetEvent(scAirsRockInsideSetLedgeMetatilesByLevel, EVENT_PASS_TICK);
+            sySetEvent(scAirsRockInsideSetLedgeMetatilesByLevel,
+                       EVENT_PASS_TICK);
             REG_BLDALPHA = BLEND_ALPHA(8, 16);
             REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
             scAirsRockInsideSpawnMotes();
@@ -3466,34 +3709,45 @@ Sint32 scInit(void)
         if (MainRoutineStateWork.entrance > HALL_LAST_NORTHEAST_ROOM_ENTRANCE)
         {
             if (syGameFlagGet(FLAG_AIRS_ROCK_HALL_MOVABLE_STATUE_PLACED))
-                fdActorSetPosFX(ACTOR_HALL_MOVABLE_STATUE, toFIXED(824), toFIXED(328));
+                fdActorSetPosFX(
+                    ACTOR_HALL_MOVABLE_STATUE, toFIXED(824), toFIXED(328));
             fdActorPlaceBlocks(AirsRockInsideHallPillars);
         }
-        fdActorGetById(ACTOR_HALL_TWISTER_STATUE)->motionFlags   = 0;
-        fdActorGetById(ACTOR_HALL_TWISTER_STATUE)->y.fixed       = 0;
-        fdActorGetById(ACTOR_HALL_TWISTER_STATUE)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGetById(ACTOR_HALL_TWISTER_STATUE)->motionFlags = 0;
+        fdActorGetById(ACTOR_HALL_TWISTER_STATUE)->y.fixed     = 0;
+        fdActorGetById(ACTOR_HALL_TWISTER_STATUE)->priorityFlags =
+            ACTOR_PRIORITY_UNDERFOOT;
         fdActorSetSpritePriority(ACTOR_HALL_TWISTER_STATUE, 3);
         if (!syGameFlagGet(FLAG_AIRS_ROCK_HALL_STATUE_WOKEN))
         {
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_STATUE), SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_STATUE),
+                                  SPRITE_COLOR_GREY);
         }
         else
         {
-            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_HALL_TWISTER_STATUE), 8, 0);
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_ROCK), SPRITE_COLOR_GREY);
+            scAirsRockInsideWakeStatue(
+                fdActorGetById(ACTOR_HALL_TWISTER_STATUE), 8, 0);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_ROCK),
+                                  SPRITE_COLOR_GREY);
             fdMapGridCopyMetatilesTo(64, 78, 18, 105, 3, 5);
         }
         if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
         {
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_WEST_STATUE), SPRITE_COLOR_GREY);
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_EAST_STATUE), SPRITE_COLOR_GREY);
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_MOVABLE_STATUE), SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_WEST_STATUE),
+                                  SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_EAST_STATUE),
+                                  SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_MOVABLE_STATUE),
+                                  SPRITE_COLOR_GREY);
         }
         else
         {
-            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_HALL_WEST_STATUE), 180, 0);
-            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_HALL_EAST_STATUE), 60, 0);
-            scAirsRockInsideWakeMovableStatue(fdActorGetById(ACTOR_HALL_MOVABLE_STATUE), 60, 0);
+            scAirsRockInsideWakeStatue(
+                fdActorGetById(ACTOR_HALL_WEST_STATUE), 180, 0);
+            scAirsRockInsideWakeStatue(
+                fdActorGetById(ACTOR_HALL_EAST_STATUE), 60, 0);
+            scAirsRockInsideWakeMovableStatue(
+                fdActorGetById(ACTOR_HALL_MOVABLE_STATUE), 60, 0);
         }
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_HALL_WEST_STATUE), 0);
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_HALL_EAST_STATUE), 0);
@@ -3508,18 +3762,23 @@ Sint32 scInit(void)
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
         scAirsRockInsideStartRestoringMetatiles();
         if (syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_EAST_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_ENTRANCE_EAST_PILLAR, toFIXED(328), toFIXED(392));
+            fdActorSetPosFX(
+                ACTOR_ENTRANCE_EAST_PILLAR, toFIXED(328), toFIXED(392));
         if (syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_WEST_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_ENTRANCE_WEST_PILLAR, toFIXED(104), toFIXED(392));
+            fdActorSetPosFX(
+                ACTOR_ENTRANCE_WEST_PILLAR, toFIXED(104), toFIXED(392));
         fdActorPlaceBlocks(AirsRockInsideEntrancePillars);
         if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
         {
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_STATUE), SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_STATUE),
+                                  SPRITE_COLOR_GREY);
         }
         else
         {
-            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_ENTRANCE_STATUE), 60, 0);
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK), SPRITE_COLOR_GREY);
+            scAirsRockInsideWakeStatue(
+                fdActorGetById(ACTOR_ENTRANCE_STATUE), 60, 0);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK),
+                                  SPRITE_COLOR_GREY);
             fdMapGridCopyMetatilesTo(68, 84, 12, 77, 3, 6);
         }
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_ENTRANCE_STATUE), 0);
@@ -3535,23 +3794,32 @@ Sint32 scInit(void)
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
         sySetEvent(scAirsRockInsidePuffVents, EVENT_PASS_TICK);
         if (syGameFlagGet(FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_STATUES_FIRST_PILLAR, toFIXED(264), toFIXED(632));
+            fdActorSetPosFX(
+                ACTOR_STATUES_FIRST_PILLAR, toFIXED(264), toFIXED(632));
         if (syGameFlagGet(FLAG_AIRS_ROCK_STATUES_SECOND_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_STATUES_SECOND_PILLAR, toFIXED(616), toFIXED(568));
+            fdActorSetPosFX(
+                ACTOR_STATUES_SECOND_PILLAR, toFIXED(616), toFIXED(568));
         if (syGameFlagGet(FLAG_AIRS_ROCK_STATUES_THIRD_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_STATUES_THIRD_PILLAR, toFIXED(472), toFIXED(520));
+            fdActorSetPosFX(
+                ACTOR_STATUES_THIRD_PILLAR, toFIXED(472), toFIXED(520));
         fdActorPlaceBlocks(AirsRockInsideStatuesPillars);
         if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
         {
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUES_STATUE_A), SPRITE_COLOR_GREY);
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUES_STATUE_B), SPRITE_COLOR_GREY);
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUES_STATUE_C), SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUES_STATUE_A),
+                                  SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUES_STATUE_B),
+                                  SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUES_STATUE_C),
+                                  SPRITE_COLOR_GREY);
         }
         else
         {
-            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_STATUES_STATUE_A), 60, 0);
-            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_STATUES_STATUE_B), 180, 0);
-            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_STATUES_STATUE_C), 200, 0);
+            scAirsRockInsideWakeStatue(
+                fdActorGetById(ACTOR_STATUES_STATUE_A), 60, 0);
+            scAirsRockInsideWakeStatue(
+                fdActorGetById(ACTOR_STATUES_STATUE_B), 180, 0);
+            scAirsRockInsideWakeStatue(
+                fdActorGetById(ACTOR_STATUES_STATUE_C), 200, 0);
         }
         fdActorGetById(ACTOR_STATUES_STATUE_A)->steeringFlags = 0;
         fdActorGetById(ACTOR_STATUES_STATUE_B)->steeringFlags = 0;
@@ -3591,7 +3859,8 @@ Sint32 scInit(void)
             fdMapGridCopyMetatileAttributes(18, 33, 2, 1, 23, 25);
         }
         if (syGameFlagGet(FLAG_AIRS_ROCK_TIGHTROPES_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_TIGHTROPES_PILLAR, toFIXED(648), toFIXED(296));
+            fdActorSetPosFX(
+                ACTOR_TIGHTROPES_PILLAR, toFIXED(648), toFIXED(296));
         fdActorPlaceBlocks(AirsRockInsideTightropesPillars);
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_REVEAL_TABLET)
@@ -3605,11 +3874,14 @@ Sint32 scInit(void)
                 z = 24 - (i << 1);
                 fdMapGridCopyMetatilesTo(65, 1, 80, z, 1, 2);
                 scFieldMapMetatileSetAttributes(
-                    MAPGRID_LAYER_GROUND, 16, z, METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0));
+                    MAPGRID_LAYER_GROUND,
+                    16,
+                    z,
+                    METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0));
             }
         }
-        fdActorGetById(ACTOR_REVEAL_TABLET)->motionFlags  = 0;
-        actor                                             = fdActorGetById(ACTOR_REVEAL_TABLET);
+        fdActorGetById(ACTOR_REVEAL_TABLET)->motionFlags = 0;
+        actor = fdActorGetById(ACTOR_REVEAL_TABLET);
         fdActorGetById(ACTOR_REVEAL_TABLET)->groundHeight = toFIXED(16);
         actor->y.fixed                                    = toFIXED(16);
         fdActorSetMovementType(fdActorGetById(ACTOR_REVEAL_TABLET),
@@ -3619,9 +3891,12 @@ Sint32 scInit(void)
     {
         scAirsRockInsideStartRestoringMetatiles();
         fdTightropeInit();
-        fdTightropePlace(0, ACTOR_TURNING_BRIDGE_POST_A, ACTOR_TURNING_BRIDGE_POST_B);
-        fdTightropePlace(1, ACTOR_TURNING_BRIDGE_POST_C, ACTOR_TURNING_BRIDGE_POST_D);
-        fdTightropePlace(2, ACTOR_TURNING_BRIDGE_POST_E, ACTOR_TURNING_BRIDGE_POST_F);
+        fdTightropePlace(
+            0, ACTOR_TURNING_BRIDGE_POST_A, ACTOR_TURNING_BRIDGE_POST_B);
+        fdTightropePlace(
+            1, ACTOR_TURNING_BRIDGE_POST_C, ACTOR_TURNING_BRIDGE_POST_D);
+        fdTightropePlace(
+            2, ACTOR_TURNING_BRIDGE_POST_E, ACTOR_TURNING_BRIDGE_POST_F);
         if (!syGameFlagGet(FLAG_TURNING_BRIDGE_TURNED))
         {
             fdMapGridCopyMetatilesTo(69, 64, 32, 79, 5, 7);
@@ -3637,13 +3912,17 @@ Sint32 scInit(void)
             fdMapGridCopyMetatileAttributes(50, 82, 1, 1, 34, 82);
         }
         if (syGameFlagGet(FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE))
-            fdActorSetPosFX(ACTOR_TURNING_BRIDGE_PILLAR, toFIXED(520), toFIXED(296));
+            fdActorSetPosFX(
+                ACTOR_TURNING_BRIDGE_PILLAR, toFIXED(520), toFIXED(296));
         if (syGameFlagGet(FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED))
         {
-            fdActorSetPosFX(ACTOR_TURNING_BRIDGE_PILLAR, toFIXED(312), toFIXED(296));
+            fdActorSetPosFX(
+                ACTOR_TURNING_BRIDGE_PILLAR, toFIXED(312), toFIXED(296));
             fdActorSetSpritePriority(ACTOR_TURNING_BRIDGE_PILLAR, 2);
-            fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->motionFlags  = ACTOR_FALLS;
-            fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->groundHeight = -toFIXED(32);
+            fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->motionFlags =
+                ACTOR_FALLS;
+            fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->groundHeight =
+                -toFIXED(32);
             fdMapGridCopyMetatileAttributes(19, 16, 1, 1, 19, 18);
         }
     }
@@ -3661,7 +3940,8 @@ Sint32 scInit(void)
         }
         scAirsRockInsidePlaceStakes(AirsRockInsidePairedStakesStakes);
         if (syGameFlagGet(FLAG_AIRS_ROCK_PAIRED_STAKES_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_PAIRED_STAKES_PILLAR, toFIXED(344), toFIXED(696));
+            fdActorSetPosFX(
+                ACTOR_PAIRED_STAKES_PILLAR, toFIXED(344), toFIXED(696));
         fdActorPlaceBlocks(AirsRockInsidePairedStakesPillars);
         if (syGameFlagGet(FLAG_PAIRED_STAKES_NORTH_BARRIER_BLOWN_AWAY))
         {
@@ -3683,47 +3963,60 @@ Sint32 scInit(void)
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
         sySetEvent(scAirsRockInsidePuffVents, EVENT_PASS_TICK);
         if (syGameFlagGet(FLAG_AIRS_ROCK_FACE_VENTS_FIRST_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_FACE_VENTS_FIRST_PILLAR, toFIXED(280), toFIXED(472));
+            fdActorSetPosFX(
+                ACTOR_FACE_VENTS_FIRST_PILLAR, toFIXED(280), toFIXED(472));
         if (syGameFlagGet(FLAG_AIRS_ROCK_FACE_VENTS_SECOND_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_FACE_VENTS_SECOND_PILLAR, toFIXED(360), toFIXED(840));
+            fdActorSetPosFX(
+                ACTOR_FACE_VENTS_SECOND_PILLAR, toFIXED(360), toFIXED(840));
         if (syGameFlagGet(FLAG_AIRS_ROCK_FACE_VENTS_THIRD_PILLAR_PLACED))
         {
-            fdActorSetPosFX(ACTOR_FACE_VENTS_THIRD_PILLAR, toFIXED(184), toFIXED(616));
+            fdActorSetPosFX(
+                ACTOR_FACE_VENTS_THIRD_PILLAR, toFIXED(184), toFIXED(616));
             syGameFlagSet(FLAG_SOUTHEAST_VENT_STILL);
         }
         fdActorSetSpritePriority(ACTOR_FACE_VENTS_SECOND_PILLAR, 2);
         fdActorPlaceBlocks(AirsRockInsideFaceVentsPillars);
         scMapMetatileSetAttributes(
             MAPGRID_LAYER_OVERHEAD,
-            FIELD_METATILE(fdActorGetById(ACTOR_FACE_VENTS_FIRST_PILLAR)->x.fixed),
-            FIELD_METATILE(fdActorGetById(ACTOR_FACE_VENTS_FIRST_PILLAR)->z.fixed),
+            FIELD_METATILE(
+                fdActorGetById(ACTOR_FACE_VENTS_FIRST_PILLAR)->x.fixed),
+            FIELD_METATILE(
+                fdActorGetById(ACTOR_FACE_VENTS_FIRST_PILLAR)->z.fixed),
             0);
         scMapMetatileSetAttributes(
             MAPGRID_LAYER_OVERHEAD,
-            FIELD_METATILE(fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR)->x.fixed),
-            FIELD_METATILE(fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR)->z.fixed),
+            FIELD_METATILE(
+                fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR)->x.fixed),
+            FIELD_METATILE(
+                fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR)->z.fixed),
             0);
         if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_FACE_VENTS_STATUE), SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_FACE_VENTS_STATUE),
+                                  SPRITE_COLOR_GREY);
         else
-            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_FACE_VENTS_STATUE), 8, 0);
+            scAirsRockInsideWakeStatue(
+                fdActorGetById(ACTOR_FACE_VENTS_STATUE), 8, 0);
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_FACE_VENTS_STATUE), 0);
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
     {
         scAirsRockInsideStartRestoringMetatiles();
         if (syGameFlagGet(FLAG_AIRS_ROCK_WIND_STONE_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_WIND_STONE_PILLAR, toFIXED(360), toFIXED(264));
+            fdActorSetPosFX(
+                ACTOR_WIND_STONE_PILLAR, toFIXED(360), toFIXED(264));
         fdActorPlaceBlocks(AirsRockInsideWindStonePillars);
-        scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD,
-                                   FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->x.fixed),
-                                   FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->z.fixed),
-                                   0);
+        scMapMetatileSetAttributes(
+            MAPGRID_LAYER_OVERHEAD,
+            FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->x.fixed),
+            FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->z.fixed),
+            0);
         fdActorGetById(ACTOR_WIND_STONE_STATUE)->steeringFlags = 0;
         if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_WIND_STONE_STATUE), SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_WIND_STONE_STATUE),
+                                  SPRITE_COLOR_GREY);
         else
-            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_WIND_STONE_STATUE), 60, 0);
+            scAirsRockInsideWakeStatue(
+                fdActorGetById(ACTOR_WIND_STONE_STATUE), 60, 0);
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_WIND_STONE_STATUE), 0);
         if (syGameFlagGet(FLAG_WIND_STONE_BARRIER_BLOWN_AWAY))
         {

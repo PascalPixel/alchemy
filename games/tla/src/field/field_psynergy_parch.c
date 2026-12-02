@@ -1,5 +1,6 @@
-// Parch, then two drawing helpers of the Ring's: a canvas pixel on a circle, and its 16 by 16-tile
-// picture copied to BG0 clipped to the screen. Part of field_psynergy.c.
+// Parch, then two drawing helpers of the Ring's: a canvas pixel on a circle,
+// and its 16 by 16-tile picture copied to BG0 clipped to the screen. Part of
+// field_psynergy.c.
 
 // Parch cast on a target: runs fdPsynergyParch.
 void fdPsynergyParchOnTarget(void)
@@ -23,8 +24,9 @@ typedef struct PARCH_PUFF
 #define PARCH_PUFF_COUNT       64
 // The disc's tiles, this many tiles after the window sprites' glyph tiles.
 #define PARCH_DISC_TILE_OFFSET 128
-// The disc's colours, the last 32 of the sprite palette, which glow as the Ring's do (GLOW_RED and
-// the rest); the white flash of drying water raises them all.
+// The disc's colours, the last 32 of the sprite palette, which glow as the
+// Ring's do (GLOW_RED and the rest); the white flash of drying water raises
+// them all.
 #define PARCH_GLOW_COLORS      32
 
 // What Parch finds before the caster.
@@ -32,27 +34,29 @@ typedef enum PARCH_RESULT
 {
     PARCH_NOTHING = 0, // no water: the disc swells and shrinks
     PARCH_WATER   = 1, // water with no Parch script: steam rises from it
-    PARCH_DRIES   = 2  // a puddle, or water with a Parch script: it dries up in a white flash
+    PARCH_DRIES   = 2  // a puddle, or water with a Parch script: it dries up in
+                       // a white flash
 } PARCH_RESULT;
 
-// The stages of Parch's disc, which differ by what it finds (PARCH_RESULT). Every result starts
-// with PARCH_SWELLS.
+// The stages of Parch's disc, which differ by what it finds (PARCH_RESULT).
+// Every result starts with PARCH_SWELLS.
 typedef enum PARCH_PHASE
 {
-    // The disc grows, to three quarters (a quarter on nothing).
-    PARCH_SWELLS        = 0,
-    // On nothing: the disc holds for 30 ticks, then shrinks away.
-    PARCH_HOLDS         = 1,
+    PARCH_SWELLS        = 0, // The disc grows, to three quarters (a quarter on
+                             // nothing).
+    PARCH_HOLDS         = 1, // On nothing: the disc holds for 30 ticks, then
+                             // shrinks away.
     PARCH_EMPTY_SHRINKS = 2,
-    // On water: steam rises two puffs a tick, then one, and the disc shrinks away. Water that dries
-    // flashes white 40 ticks into the steam, and the cast ends with the thinner steam.
+    // On water: steam rises two puffs a tick, then one, and the disc shrinks
+    // away. Water that dries flashes white 40 ticks into the steam, and the
+    // cast ends with the thinner steam.
     PARCH_STEAMS        = 1,
     PARCH_STEAM_THINS   = 2,
     PARCH_STEAM_SHRINKS = 3
 } PARCH_PHASE;
 
-// Parch's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the glow disc over the target and the 64 puffs
-// of steam that rise as it dries.
+// Parch's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the glow disc over the
+// target and the 64 puffs of steam that rise as it dries.
 typedef struct PARCH_STATE
 {
     Uint8      tiles[4096];
@@ -68,12 +72,13 @@ typedef struct PARCH_STATE
 
 void fdBattleEffectFadeToSavedPalettes(Sint32 ticks);
 
-// Parch ("Evaporate standing water."): a glowing disc spreads 32 pixels before the caster and white
-// puffs rise from it. On a puddle (SPRITE_PUDDLE), or on water with a Parch script, the water there
-// dries up and the script runs.
+// Parch ("Evaporate standing water."): a glowing disc spreads 32 pixels before
+// the caster and white puffs rise from it. On a puddle (SPRITE_PUDDLE), or on
+// water with a Parch script, the water there dries up and the script runs.
 void fdPsynergyParch(void)
 {
-    PARCH_STATE        *state = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(PARCH_STATE));
+    PARCH_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(PARCH_STATE));
     HEAP_SLOTS         *heap;
     FIELD_EFFECT_STATE *scene       = RamHeapSlots->fieldEffectState;
     WIN_STATE          *windowState = (WIN_STATE *)RamHeapSlots->windowState;
@@ -93,7 +98,8 @@ void fdPsynergyParch(void)
     Sint32              tile;
     Sint32              next;
     Sint32              spawn;
-    Sint32              flashTicks; // since the white flash began, or -1 before it
+    Sint32              flashTicks; // since the white flash began, or -1 before
+                                    // it
     Sint32              result;
     Sint32              puddleId;   // the puddle Parch dries, or -1
     Sint32              kind;
@@ -128,9 +134,12 @@ void fdPsynergyParch(void)
     {
         actor       = *(ACTOR **)((Uint8 *)heap->fieldState + offset);
         actorSprite = actor->sprite;
-        if (actor->script != NULL && actorSprite->entries[0]->animationId == kind
+        if (actor->script != NULL
+            && actorSprite->entries[0]->animationId == kind
             && actorSprite->lastNo == PUDDLE_ANIMATION_PUDDLE
-            && fdPsynergyCheckOverlap(pos, 4, &actor->x.fixed, actor->radius - 2) >= 0)
+            && fdPsynergyCheckOverlap(
+                   pos, 4, &actor->x.fixed, actor->radius - 2)
+                   >= 0)
         {
             result                            = PARCH_DRIES;
             puddleId                          = i;
@@ -146,9 +155,10 @@ void fdPsynergyParch(void)
     }
     else if (fdMapGridIsWaterMetatile(pos[0], pos[2], caster->layer) != 0)
     {
-        script = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
-                                   scene->fieldPsynergy,
-                                   fdMapGridGetMetatileBehavior(pos[0], pos[2], caster->layer));
+        script = fdFindPsynergyCue(
+            PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
+            scene->fieldPsynergy,
+            fdMapGridGetMetatileBehavior(pos[0], pos[2], caster->layer));
         result = PARCH_DRIES;
         if (script == NULL)
             result = PARCH_WATER;
@@ -158,12 +168,12 @@ void fdPsynergyParch(void)
         result = PARCH_NOTHING;
     }
 loaded:
-{
-    void *src = syResourceGetTableEntry(RESOURCE_GLOW_DISC);
-    dest      = (Uint8 *)OBJ_VRAM0 + PARCH_DISC_TILE_OFFSET * TILE_SIZE_4BPP
-         + windowState->glyphTiles * TILE_SIZE_4BPP;
-    syDecompressTaggedLZ(src, state);
-}
+    {
+        void *src = syResourceGetTableEntry(RESOURCE_GLOW_DISC);
+        dest      = (Uint8 *)OBJ_VRAM0 + PARCH_DISC_TILE_OFFSET * TILE_SIZE_4BPP
+                  + windowState->glyphTiles * TILE_SIZE_4BPP;
+        syDecompressTaggedLZ(src, state);
+    }
     syDMAXCopy(state, dest, DMA_COPY_WORDS(sizeof(state->tiles) / 4), REG_DMA3);
     screen[0] = pos[0];
     screen[1] = pos[1];
@@ -205,14 +215,16 @@ loaded:
             sprite->scaleY = toFIXED(1) / 5;
             particle       = &state->particles[slot];
             SET_POSITION(particle, pos[0], pos[1], pos[2]);
-            syVectorAddPolarOffset(syRandom() * 12 + toFIXED(9), syRandom(), &particle->x);
+            syVectorAddPolarOffset(
+                syRandom() * 12 + toFIXED(9), syRandom(), &particle->x);
             particle->sway     = syRandomBelow(32);
             particle->swayRate = syRandomBelow(512) + 256;
             particle->rise     = syRandom() + toFIXED(1) / 5;
             particle->timer    = 0;
             next               = (next + 1) & (PARCH_PUFF_COUNT - 1);
         }
-        for (i = 0, particle = state->particles; i < PARCH_PUFF_COUNT; i++, particle++)
+        for (i = 0, particle = state->particles; i < PARCH_PUFF_COUNT;
+             i++, particle++)
         {
             if (particle->timer >= 0)
             {
@@ -221,7 +233,8 @@ loaded:
                 sprite            = &state->sprites[i];
                 sprite->oam.index = tile + ((particle->timer >> 2) & 7) * 8;
                 grown             = sprite->scaleX + toFIXED(1) / 10;
-                // DEAD: stored again after the clamp; the ROM keeps both stores.
+                // DEAD: stored again after the clamp; the ROM keeps both
+                // stores.
                 sprite->scaleX    = grown;
                 if (grown > toFIXED(1))
                     grown = toFIXED(1);
@@ -231,7 +244,8 @@ loaded:
                 screen[1]      = particle->y;
                 screen[2]      = particle->z;
                 fdCameraWorldToScreen(screen);
-                sprite->x = screen[0] + (sySin(particle->sway * particle->swayRate) << 3);
+                sprite->x = screen[0]
+                          + (sySin(particle->sway * particle->swayRate) << 3);
                 sprite->y = screen[2];
                 fdEffectSpriteDraw(sprite);
                 particle->sway++;
@@ -249,7 +263,8 @@ loaded:
                 brighten = flashTicks / 4;
             blue  = sySin((elapsed / 2 + i) * (TRIG_TURN / 32)); // green's sine
             green = FIXEDtoINT(blue * GLOW_GREEN_SWING) + GLOW_GREEN;
-            blue  = sySin((elapsed / 4 + i) * (TRIG_TURN / 32) + TRIG_TURN * 9 / 32);
+            blue  = sySin((elapsed / 4 + i) * (TRIG_TURN / 32)
+                          + TRIG_TURN * 9 / 32);
             blue  = FIXEDtoINT(blue * GLOW_BLUE_SWING) + GLOW_BLUE;
             red   = brighten + GLOW_RED;
             if (red > RGB_LEVEL_MAX)
@@ -260,7 +275,8 @@ loaded:
             blue += brighten;
             if (blue > RGB_LEVEL_MAX)
                 blue = RGB_LEVEL_MAX;
-            IO_WRITE16(RGB(red, green, blue), &OBJ_PLTT[OBJ_PLTT_SIZE / 2 - 1 - i]);
+            IO_WRITE16(RGB(red, green, blue),
+                       &OBJ_PLTT[OBJ_PLTT_SIZE / 2 - 1 - i]);
         }
         if (flashTicks != -1 && flashTicks <= 126)
             flashTicks++;
@@ -274,12 +290,13 @@ loaded:
         fdEffectSpriteInit(sprite, 31, 31, OBJ_SIZE_64X64, discTile);
         sprite->oam.fullColor = 1;
         sprite->oam.palette   = 0;
-        sprite->oam.priority  = fdPsynergyGetCanvasPriority(scene->caster, scene->angle);
-        sprite->depth         = 1;
-        sprite->x             = x;
-        sprite->y             = y;
-        sprite->scaleX        = scaleX;
-        sprite->scaleY        = scaleY;
+        sprite->oam.priority =
+            fdPsynergyGetCanvasPriority(scene->caster, scene->angle);
+        sprite->depth  = 1;
+        sprite->x      = x;
+        sprite->y      = y;
+        sprite->scaleX = scaleX;
+        sprite->scaleY = scaleY;
         fdEffectSpriteDraw(sprite);
 
         if (result == PARCH_NOTHING)
@@ -394,12 +411,13 @@ loaded:
         elapsed++;
     } while (phase != FIELD_PSYNERGY_FINISHED);
 
-    // The dried puddle's metatile loses its behaviour, and the puddle is put away at the map's
-    // corner.
+    // The dried puddle's metatile loses its behaviour, and the puddle is put
+    // away at the map's corner.
     if (puddleId != -1)
     {
         ACTOR *puddle = fdActorGetById(puddleId);
-        fdMapGridSetMetatileBehavior(puddle->x.fixed, puddle->z.fixed, puddle->layer, 0);
+        fdMapGridSetMetatileBehavior(
+            puddle->x.fixed, puddle->z.fixed, puddle->layer, 0);
         fdActorSetHorizontalPosWithTerrain(puddleId, 0, 0);
     }
     if (script != NULL)
@@ -414,13 +432,18 @@ loaded:
 
 void fdBattleEffectPlotCanvasPixel(Sint32 x, Sint32 y, Sint32 color);
 
-// Plots one pixel of the 128x64 canvas on a circle around its bottom middle (63, 63): a radius
-// (16.16) and an angle, the cosine leftward and the sine upward.
-void fdCanvasPlotPolarPixel(Sint32 unused, FIXED radius, Sint32 angle, Sint32 color)
+// Plots one pixel of the 128x64 canvas on a circle around its bottom middle
+// (63, 63): a radius (16.16) and an angle, the cosine leftward and the sine
+// upward.
+void fdCanvasPlotPolarPixel(Sint32 unused,
+                            FIXED  radius,
+                            Sint32 angle,
+                            Sint32 color)
 {
-    fdBattleEffectPlotCanvasPixel(63 - FIXEDtoINT(syMulFX(syCos(angle), radius)),
-                                  63 - FIXEDtoINT(syMulFX(sySin(angle), radius)),
-                                  color);
+    fdBattleEffectPlotCanvasPixel(
+        63 - FIXEDtoINT(syMulFX(syCos(angle), radius)),
+        63 - FIXEDtoINT(syMulFX(sySin(angle), radius)),
+        color);
 }
 
 extern const Uint16 RingPictureTiles[];
@@ -428,9 +451,9 @@ extern const Uint16 RingPictureTiles[];
 // The picture fdBgMapDrawClipped16x16 draws, 16 tiles square.
 #define CLIPPED_PICTURE_TILES 16
 
-// Copies the Ring's 16x16-tile picture (RingPictureTiles) to the top left of BG0's map, leaving
-// out the tiles that would fall off the 30x20-tile screen once BG0 is scrolled to show the picture
-// at (x, y), in pixels.
+// Copies the Ring's 16x16-tile picture (RingPictureTiles) to the top left of
+// BG0's map, leaving out the tiles that would fall off the 30x20-tile screen
+// once BG0 is scrolled to show the picture at (x, y), in pixels.
 void fdBgMapDrawClipped16x16(Sint32 x, Sint32 y)
 {
     const Uint16 *tiles = RingPictureTiles;

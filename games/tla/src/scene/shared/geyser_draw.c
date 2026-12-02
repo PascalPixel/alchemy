@@ -1,5 +1,5 @@
-// Draws each geyser's column as sprites, a piece every 16 pixels of its height and a bobbing top,
-// at most GEYSER_SPRITES of them.
+// Draws each geyser's column as sprites, a piece every 16 pixels of its height
+// and a bobbing top, at most GEYSER_SPRITES of them.
 void btGeyserDraw(void)
 {
     GEYSER_WORK *state = GEYSER_STATE;
@@ -60,7 +60,9 @@ void btGeyserDraw(void)
         screenY = z - y;
         x       = FIXEDtoINT(x) - 8;
         screenY =
-            FIXEDtoINT(screenY + syMathMulFX(-toFIXED(2), sySin(entry->phase)) - toFIXED(2)) - 4;
+            FIXEDtoINT(screenY + syMathMulFX(-toFIXED(2), sySin(entry->phase))
+                       - toFIXED(2))
+            - 4;
         depth = FIXEDtoINT(y + z) + SCENE_SPRITE_DEPTH;
         if ((Uint32)(x + 15) > 334 || screenY <= -16 || screenY > 239)
             continue;

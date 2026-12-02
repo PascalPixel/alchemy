@@ -1,6 +1,7 @@
-// The 380 enemies' definitions (gmEnemyGetDefinition), each row keyed by its enemy id and headed by
-// its name in the English release; the name field itself is blank, and gmBattleUnitSet takes the
-// name from the messages. Part of game.c.
+// The 380 enemies' definitions (gmEnemyGetDefinition), each row keyed by its
+// enemy id and headed by its name in the English release; the name field itself
+// is blank, and gmBattleUnitSet takes the name from the messages. Part of
+// game.c.
 
 // clang-format off
 const ENEMY_DEFINITION EnemyDefinitions[] = {

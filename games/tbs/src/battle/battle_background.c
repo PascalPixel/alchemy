@@ -1,51 +1,54 @@
-// The battle background, its palette and modes, the camera's zoom and the units' highlights. Part
-// of battle.c.
+// The battle background, its palette and modes, the camera's zoom and the
+// units' highlights. Part of battle.c.
 
 #include "battle_internal.h"
 
 // The value Select picks in the debug value editor.
-#define DEBUG_VALUE_SELECT      WHEN(DEBUG_VALUE_EDITOR_NEW_SELECT_PRESET, 399, 480)
+#define DEBUG_VALUE_SELECT WHEN(DEBUG_VALUE_EDITOR_NEW_SELECT_PRESET, 399, 480)
 // The debug value editor's step for up and down; left and right step by one.
 #define DEBUG_VALUE_COARSE_STEP 100
 
 // The screen block of the zoomed background's 256 by 256 affine map.
 #define BACKGROUND_PLANE_SCREEN 7
-// The zoomed background's BG2CNT for the first 256 picture tiles: the affine map, 256 colours,
-// priority 2.
-#define BACKGROUND_PLANE_UPPER                                                                     \
-    (BGCNT_SIZE(1) | BGCNT_SCREEN_BASE(BACKGROUND_PLANE_SCREEN) | BGCNT_256_COLORS                 \
-     | BGCNT_CHAR_BASE(2) | BGCNT_PRIORITY(2))
+// The zoomed background's BG2CNT for the first 256 picture tiles: the affine
+// map, 256 colours, priority 2.
+#define BACKGROUND_PLANE_UPPER                                                 \
+    (BGCNT_SIZE(1) | BGCNT_SCREEN_BASE(BACKGROUND_PLANE_SCREEN)                \
+     | BGCNT_256_COLORS | BGCNT_CHAR_BASE(2) | BGCNT_PRIORITY(2))
 // The same map, reading the remaining picture tiles from character block 3.
-#define BACKGROUND_PLANE_LOWER                                                                     \
-    (BGCNT_SIZE(1) | BGCNT_SCREEN_BASE(BACKGROUND_PLANE_SCREEN) | BGCNT_256_COLORS                 \
-     | BGCNT_CHAR_BASE(3) | BGCNT_PRIORITY(2))
+#define BACKGROUND_PLANE_LOWER                                                 \
+    (BGCNT_SIZE(1) | BGCNT_SCREEN_BASE(BACKGROUND_PLANE_SCREEN)                \
+     | BGCNT_256_COLORS | BGCNT_CHAR_BASE(3) | BGCNT_PRIORITY(2))
 // Lines outside the plane read the padded map in this screen block.
 #define BACKGROUND_PADDED_SCREEN 31
-#define BACKGROUND_PLANE_OFF                                                                       \
-    (BGCNT_WRAP | BGCNT_SCREEN_BASE(BACKGROUND_PADDED_SCREEN) | BGCNT_256_COLORS                   \
-     | BGCNT_CHAR_BASE(3) | BGCNT_PRIORITY(2))
+#define BACKGROUND_PLANE_OFF                                                   \
+    (BGCNT_WRAP | BGCNT_SCREEN_BASE(BACKGROUND_PADDED_SCREEN)                  \
+     | BGCNT_256_COLORS | BGCNT_CHAR_BASE(3) | BGCNT_PRIORITY(2))
 
 // The screen lines the plane covers, 0 to 135, above the status window.
 #define BACKGROUND_PLANE_LINES        136
 // The plane's top lines, left off except while commands are chosen.
 #define BACKGROUND_PLANE_HIDDEN_LINES 16
-// The picture's lines that BACKGROUND_PLANE_UPPER reads: its first 256 tiles, 32 to a row.
+// The picture's lines that BACKGROUND_PLANE_UPPER reads: its first 256 tiles,
+// 32 to a row.
 #define BACKGROUND_UPPER_HALF_LINES   64
 
-// A battle background resource: its BATTLE_BACKGROUND_COLORS colours, then its packed picture.
+// A battle background resource: its BATTLE_BACKGROUND_COLORS colours, then its
+// packed picture.
 #define BACKGROUND_PALETTE_BYTES      (BATTLE_BACKGROUND_COLORS * 2)
 
-// The fixed background's sideways pan in 8.8 pixels while the zoom is below 1; from 1 on it moves
-// three 8.8 pixels a step of the camera's yaw, so the picture turns with the camera, and is the
-// same when the camera faces the party's actions (YAW_PARTY_ACTION).
+// The fixed background's sideways pan in 8.8 pixels while the zoom is below 1;
+// from 1 on it moves three 8.8 pixels a step of the camera's yaw, so the
+// picture turns with the camera, and is the same when the camera faces the
+// party's actions (YAW_PARTY_ACTION).
 #define BACKGROUND_PAN_X              Q_8_8(8)
 
-// The steps of each half of BattleHighlightBlendRamp: the first half plays once, then the second
-// over and over.
+// The steps of each half of BattleHighlightBlendRamp: the first half plays
+// once, then the second over and over.
 #define HIGHLIGHT_RAMP_HALF           16
 
-// The bit decoder btBackgroundLoad copies to RAM and runs. It returns the source after the last
-// halfword it read.
+// The bit decoder btBackgroundLoad copies to RAM and runs. It returns the
+// source after the last halfword it read.
 typedef const Uint8 *(*BIT_DECODER)(const Uint8 *source, void *destination);
 
 // Darkens the background by level, 0 for its own colours.
@@ -59,22 +62,24 @@ void                 btBackgroundSetPaletteLevel(Sint32 unused, Sint32 level)
 
     if (level == 0)
     {
-        syDMAXCopy(
-            palette, BATTLE_BG_PALETTE, DMA_COPY_HALFWORDS(BATTLE_BACKGROUND_COLORS), REG_DMA3);
+        syDMAXCopy(palette,
+                   BATTLE_BG_PALETTE,
+                   DMA_COPY_HALFWORDS(BATTLE_BACKGROUND_COLORS),
+                   REG_DMA3);
     }
     else
     {
-        btGraphicsScaleRGB555Clamped(palette,
-                                     BATTLE_BG_PALETTE,
-                                     battle->brightness =
-                                         toFIXED(1) - level * BACKGROUND_LEVEL_STEP,
-                                     BATTLE_BACKGROUND_COLORS);
+        btGraphicsScaleRGB555Clamped(
+            palette,
+            BATTLE_BG_PALETTE,
+            battle->brightness = toFIXED(1) - level * BACKGROUND_LEVEL_STEP,
+            BATTLE_BACKGROUND_COLORS);
     }
     syIRQUnlock(&ime);
 }
 
-// Switches the background's display mode, optionally fades its palette by fade, and rebuilds both
-// its maps.
+// Switches the background's display mode, optionally fades its palette by fade,
+// and rebuilds both its maps.
 void btBackgroundSetMode(Sint32 mode, Sint32 unusedResource, Sint32 fade)
 {
     BATTLE_BACKGROUND_STATE *view = BattleBackgroundStateWork;
@@ -87,12 +92,16 @@ void btBackgroundSetMode(Sint32 mode, Sint32 unusedResource, Sint32 fade)
 
     if (mode == BATTLE_BACKGROUND_FIXED)
     {
-        IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG1CNT, BATTLE_BG1CNT, IO_WRITE_HALFWORD);
+        IO_WRITE_QUEUE_PUSH(
+            (Uint32)&REG_BG1CNT, BATTLE_BG1CNT, IO_WRITE_HALFWORD);
     }
 
-    // The battle windows' second text palette takes the first sprite palette's colours, over the
-    // window's background colour.
-    syDMAXCopy(OBJ_PLTT, &BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0), DMA_COPY_HALFWORDS(16), REG_DMA3);
+    // The battle windows' second text palette takes the first sprite palette's
+    // colours, over the window's background colour.
+    syDMAXCopy(OBJ_PLTT,
+               &BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
+               DMA_COPY_HALFWORDS(16),
+               REG_DMA3);
     BG_PLTT_COLOR(BASIC_COLORS_PALETTE, TEXT_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
 
@@ -109,7 +118,8 @@ void btBackgroundSetMode(Sint32 mode, Sint32 unusedResource, Sint32 fade)
         Uint16 *destination = BATTLE_BG_PALETTE;
         Sint32  colorIndex;
 
-        for (colorIndex = 0; colorIndex != BATTLE_BACKGROUND_COLORS; colorIndex++)
+        for (colorIndex = 0; colorIndex != BATTLE_BACKGROUND_COLORS;
+             colorIndex++)
         {
             Sint32 red   = RGB_RED(src[colorIndex]);
             Sint32 green = RGB_GREEN(src[colorIndex]);
@@ -152,8 +162,9 @@ void btBackgroundInit(void)
 {
     BATTLE_AFFINE_HDMA      *scanlines;
     BATTLE_BACKGROUND_STATE *view;
-    scanlines = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_SCANLINES, sizeof *scanlines);
-    view      = BattleBackgroundStateWork;
+    scanlines =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_SCANLINES, sizeof *scanlines);
+    view = BattleBackgroundStateWork;
     DMA_FILL32(0, scanlines, sizeof *scanlines);
     view->mode = BATTLE_BACKGROUND_NONE;
 }
@@ -164,34 +175,43 @@ void btBackgroundFree(void)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_SCANLINES);
 }
 
-// Loads a battle background, its picture, its palette darkened by level (none when negative) and
-// both its maps.
+// Loads a battle background, its picture, its palette darkened by level (none
+// when negative) and both its maps.
 void btBackgroundLoad(Sint32 mode, Sint32 resourceId, Sint32 level)
 {
-    BATTLE_BACKGROUND_STATE *view           = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_BACKGROUND);
-    Uint8                   *backgroundData = syResourceGetTableEntry(resourceId);
-    BATTLE_STATE            *battle         = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE);
-    Uint16                  *palette;
+    BATTLE_BACKGROUND_STATE *view =
+        HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_BACKGROUND);
+    Uint8        *backgroundData = syResourceGetTableEntry(resourceId);
+    BATTLE_STATE *battle         = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE);
+    Uint16       *palette;
 
-    RAM_CODE_LOAD_SLOT(HEAP_SLOT_RAM_CODE_TEMP, btBitDecoderDecodeImage, BitDecoderSize);
+    RAM_CODE_LOAD_SLOT(
+        HEAP_SLOT_RAM_CODE_TEMP, btBitDecoderDecodeImage, BitDecoderSize);
     ((BIT_DECODER)HEAP_SLOT_BLOCK(HEAP_SLOT_RAM_CODE_TEMP))(
         backgroundData + BACKGROUND_PALETTE_BYTES, BG_CHAR_BLOCK(2));
     syHeapSlotRelease(HEAP_SLOT_RAM_CODE_TEMP);
     palette = battle->palette;
-    syDMAXCopy(backgroundData, palette, DMA_COPY_WORDS(BACKGROUND_PALETTE_BYTES / 4), REG_DMA3);
+    syDMAXCopy(backgroundData,
+               palette,
+               DMA_COPY_WORDS(BACKGROUND_PALETTE_BYTES / 4),
+               REG_DMA3);
     if (level >= 0)
-        btGraphicsScaleRGB555Clamped(palette,
-                                     BATTLE_BG_PALETTE,
-                                     battle->brightness =
-                                         toFIXED(1) - level * BACKGROUND_LEVEL_STEP,
-                                     BATTLE_BACKGROUND_COLORS);
-    syDMAXCopy(OBJ_PLTT, &BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0), DMA_COPY_HALFWORDS(16), REG_DMA3);
+        btGraphicsScaleRGB555Clamped(
+            palette,
+            BATTLE_BG_PALETTE,
+            battle->brightness = toFIXED(1) - level * BACKGROUND_LEVEL_STEP,
+            BATTLE_BACKGROUND_COLORS);
+    syDMAXCopy(OBJ_PLTT,
+               &BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
+               DMA_COPY_HALFWORDS(16),
+               REG_DMA3);
     BG_PLTT_COLOR(BASIC_COLORS_PALETTE, TEXT_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
     btTransitionBuildAffineTilemap(BG_SCREEN_BLOCK(BACKGROUND_PLANE_SCREEN));
     btTransitionBuildFlatTilemap(BG_SCREEN_BLOCK(BACKGROUND_PADDED_SCREEN));
     // BG1's last row is left clear.
-    syWordsClear((BG_SCREEN_BLOCK(BACKGROUND_PADDED_SCREEN) + BG_SCREEN_SIZE - BG_SCREEN_WIDTH * 2),
+    syWordsClear((BG_SCREEN_BLOCK(BACKGROUND_PADDED_SCREEN) + BG_SCREEN_SIZE
+                  - BG_SCREEN_WIDTH * 2),
                  BG_SCREEN_WIDTH * 2);
     if (view->mode == BATTLE_BACKGROUND_NONE)
         sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK_FIRST);
@@ -200,24 +220,26 @@ void btBackgroundLoad(Sint32 mode, Sint32 resourceId, Sint32 level)
         REG_BG1CNT = BATTLE_BG1CNT;
 }
 
-// Builds the zoomed background's next page for a zoom of scale about centerX and centerY, shifted
-// by offsetX and offsetY, and shows it: below a zoom of 1 the plane lies flat, from 1 it wraps and
-// turns with the camera.
-void btCameraSetRange(FIXED centerX, FIXED centerY, Sint32 offsetX, Sint32 offsetY, FIXED scale)
+// Builds the zoomed background's next page for a zoom of scale about centerX
+// and centerY, shifted by offsetX and offsetY, and shows it: below a zoom of 1
+// the plane lies flat, from 1 it wraps and turns with the camera.
+void btCameraSetRange(
+    FIXED centerX, FIXED centerY, Sint32 offsetX, Sint32 offsetY, FIXED scale)
 {
-    BATTLE_BACKGROUND_STATE *view      = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_BACKGROUND);
-    BATTLE_AFFINE_HDMA      *scanlines = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_SCANLINES);
-    BATTLE_CAMERA           *camera    = HEAP_SLOT_BLOCK(HEAP_SLOT_CAMERA);
-    Uint16                   wrap;
-    Sint32                   panX;
-    Uint16                  *line;
-    BATTLE_AFFINE           *affine;
-    FIXED                    ratio;
-    Sint32                   step;
-    FIXED                    x;
-    Sint32                   y;
-    Uint32                   scanline;
-    Uint32                   lowerHalfLine;
+    BATTLE_BACKGROUND_STATE *view =
+        HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_BACKGROUND);
+    BATTLE_AFFINE_HDMA *scanlines = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_SCANLINES);
+    BATTLE_CAMERA      *camera    = HEAP_SLOT_BLOCK(HEAP_SLOT_CAMERA);
+    Uint16              wrap;
+    Sint32              panX;
+    Uint16             *line;
+    BATTLE_AFFINE      *affine;
+    FIXED               ratio;
+    Sint32              step;
+    FIXED               x;
+    Sint32              y;
+    Uint32              scanline;
+    Uint32              lowerHalfLine;
 
     panX = BACKGROUND_PAN_X;
     wrap = 0;
@@ -228,14 +250,16 @@ void btCameraSetRange(FIXED centerX, FIXED centerY, Sint32 offsetX, Sint32 offse
     }
     if (scanlines == NULL)
         return;
-    if ((view->mode == BATTLE_BACKGROUND_FIXED || view->secondMode == BATTLE_BACKGROUND_FIXED)
+    if ((view->mode == BATTLE_BACKGROUND_FIXED
+         || view->secondMode == BATTLE_BACKGROUND_FIXED)
         && view->busy == 0)
         BgScrollWork[1].x = panX >> 8;
     if (view->mode != BATTLE_BACKGROUND_ZOOMED)
         return;
 
-    // The affine parameters: a plain zoom, the reference point moved so the centre stays put and
-    // the picture's top row is the first line below the plane's hidden lines.
+    // The affine parameters: a plain zoom, the reference point moved so the
+    // centre stays put and the picture's top row is the first line below the
+    // plane's hidden lines.
     line          = scanlines->lines[scanlines->page ^ 1];
     ratio         = syDivFX(scale, toFIXED(1));
     step          = ratio >> 8;
@@ -247,11 +271,14 @@ void btCameraSetRange(FIXED centerX, FIXED centerY, Sint32 offsetX, Sint32 offse
     x             = syMulFX(ratio, syMulFX(centerX, scale - toFIXED(1)));
     y             = syMulFX(ratio, syMulFX(centerY, scale - toFIXED(1)));
     affine->x     = ((x + toFIXED(0.5) - 1) >> 8) + offsetX + panX;
-    y             = ((y + toFIXED(0.5) - 1) >> 8) + offsetY - Q_8_8(BACKGROUND_PLANE_HIDDEN_LINES);
+    y             = ((y + toFIXED(0.5) - 1) >> 8) + offsetY
+                  - Q_8_8(BACKGROUND_PLANE_HIDDEN_LINES);
     affine->y     = y;
 
     // The first line that reaches the picture's lower half at this zoom.
-    lowerHalfLine = FIXEDtoINT(syDivFX((Sint16)step, (BACKGROUND_UPPER_HALF_LINES << 8) - y)) + 1;
+    lowerHalfLine = FIXEDtoINT(syDivFX((Sint16)step,
+                                       (BACKGROUND_UPPER_HALF_LINES << 8) - y))
+                  + 1;
 
     scanline      = 0;
     if (!gmFlagGetStub(FLAG_CHOOSING_COMMANDS))
@@ -270,18 +297,19 @@ void btCameraSetRange(FIXED centerX, FIXED centerY, Sint32 offsetX, Sint32 offse
     scanlines->page ^= 1;
 }
 
-// Unused: btCameraSetView, but with the eye at the camera's own distance rather than
-// BATTLE_CAMERA_DISTANCE, and no zoom taken.
+// Unused: btCameraSetView, but with the eye at the camera's own distance rather
+// than BATTLE_CAMERA_DISTANCE, and no zoom taken.
 #if FIX_UNINITIALIZED_READ
-UNUSED void btCameraSetViewAtDepth(Sint32 x, Sint32 depth, Sint32 y, Sint32 zoom)
+UNUSED void
+btCameraSetViewAtDepth(Sint32 x, Sint32 depth, Sint32 y, Sint32 zoom)
 {
 #else
 UNUSED void btCameraSetViewAtDepth(Sint32 x, Sint32 depth, Sint32 y)
 {
 #endif
     FIXED distance = BATTLE_CAMERA_DISTANCE;
-    // UB: zoom is never set, so the scale is whatever it happens to hold; UBFIX takes it as a
-    // parameter.
+    // UB: zoom is never set, so the scale is whatever it happens to hold; UBFIX
+    // takes it as a parameter.
 #if !FIX_UNINITIALIZED_READ
     Sint32 zoom;
 #endif
@@ -329,8 +357,8 @@ UNUSED void btCameraSetViewAtDepth(Sint32 x, Sint32 depth, Sint32 y)
     sySetScreenDist(focal, nearDepth, halfFocal * 4);
 }
 
-// Points the battle camera at (x, depth, y) with a zoom in percent, and lines the zoomed background
-// up with it.
+// Points the battle camera at (x, depth, y) with a zoom in percent, and lines
+// the zoomed background up with it.
 void btCameraSetView(Sint32 x, Sint32 depth, Sint32 y, Sint32 zoom)
 {
     BATTLE_CAMERA *camera = BattleCameraWork;
@@ -362,7 +390,8 @@ void btCameraSetView(Sint32 x, Sint32 depth, Sint32 y, Sint32 zoom)
     eyeOffset[1] = 0;
     eyeOffset[2] = distance;
     syCalcPoint(eyeOffset, (Sint32 *)camera);
-    // Where the battlefield's origin falls on the screen moves the plane as much.
+    // Where the battlefield's origin falls on the screen moves the plane as
+    // much.
     ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
     syInitMatrix();
@@ -381,8 +410,11 @@ void btCameraSetView(Sint32 x, Sint32 depth, Sint32 y, Sint32 zoom)
     sySetScreenDist(focal, nearDepth, halfFocal * 4);
 }
 
-// Points the battle camera at the ground between two units, with a zoom in percent.
-void btCameraSetViewAtPairMidpoint(Sint32 firstUnitId, Sint32 secondUnitId, Sint32 zoom)
+// Points the battle camera at the ground between two units, with a zoom in
+// percent.
+void btCameraSetViewAtPairMidpoint(Sint32 firstUnitId,
+                                   Sint32 secondUnitId,
+                                   Sint32 zoom)
 {
     ACTOR *firstActor  = btObjectGet(firstUnitId)->actor;
     ACTOR *secondActor = btObjectGet(secondUnitId)->actor;
@@ -404,7 +436,8 @@ void btBackgroundFadeAlphaOut(void)
     REG_BLDCNT = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BD;
     for (alphaStep = 1; alphaStep <= BLEND_WEIGHT_MAX; alphaStep += 2)
     {
-        REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX) - alphaStep;
+        REG_BLDALPHA =
+            BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX) - alphaStep;
         sySynch(1);
     }
 }
@@ -428,8 +461,8 @@ UNUSED void btBackgroundSetBlendControl(void)
     REG_BLDCNT = BLDCNT_TGT1_ALL | BLDCNT_EFFECT_LIGHTEN;
 }
 
-// Unused: sets matrix to the unit matrix, then puts its old first element plus toFIXED(1) in its
-// second, where the unit matrix has 0.
+// Unused: sets matrix to the unit matrix, then puts its old first element plus
+// toFIXED(1) in its second, where the unit matrix has 0.
 UNUSED void btMatrixSetUnit(MATRIX matrix)
 {
     FIXED first = matrix[0];
@@ -444,8 +477,8 @@ UNUSED Sint32 btBackgroundDivideBy16(Sint32 value)
     return value / 16;
 }
 
-// Unused debug aid: while Start is held, edits a value with the d-pad until A takes it; with Select
-// held, returns DEBUG_VALUE_SELECT.
+// Unused debug aid: while Start is held, edits a value with the d-pad until A
+// takes it; with Select held, returns DEBUG_VALUE_SELECT.
 UNUSED Sint32 btAdjustDebugValue(Sint32 selectedValue)
 {
     BATTLE_STATE *battle;
@@ -528,7 +561,8 @@ UNUSED void btHighlightSetOtherSpriteModes(Sint32 selectedUnitId)
     for (unitIndex = 0; unitIndex < unitCount; unitIndex++)
     {
         if (unitIds[unitIndex] != selectedUnitId)
-            btHighlightSetSpriteMode(unitIds[unitIndex], SPRITE_SEMI_TRANSPARENT);
+            btHighlightSetSpriteMode(unitIds[unitIndex],
+                                     SPRITE_SEMI_TRANSPARENT);
     }
 }
 
@@ -543,8 +577,8 @@ void btHighlightClearAllSpriteModes(void)
         btHighlightSetSpriteMode(unitIds[unitIndex], SPRITE_OPAQUE);
 }
 
-// Lightens the highlighted units by the next step of the blend ramp: the first sixteen steps once,
-// then the second sixteen over and over.
+// Lightens the highlighted units by the next step of the blend ramp: the first
+// sixteen steps once, then the second sixteen over and over.
 void btBackgroundStepHighlightBlend(void)
 {
     BATTLE_STATE *battle = BattleStateWork;
@@ -554,11 +588,12 @@ void btBackgroundStepHighlightBlend(void)
 
     if (battle != NULL && battle->highlightMode != HIGHLIGHT_OFF)
     {
-        REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL;
+        REG_BLDCNT = BLDCNT_TGT1_OBJ | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL;
         REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
         blendRamp    = BattleHighlightBlendRamp;
         REG_BLDY     = blendRamp[battle->highlightStep];
-        // From the first half's last step on, the next step stays in the second.
+        // From the first half's last step on, the next step stays in the
+        // second.
         rampIndex    = battle->highlightStep;
         nextIndex    = (rampIndex + 1) & (HIGHLIGHT_RAMP_HALF - 1);
         if (rampIndex >= HIGHLIGHT_RAMP_HALF - 1)
@@ -567,8 +602,8 @@ void btBackgroundStepHighlightBlend(void)
     }
 }
 
-// Highlights the units in selectedUnits, the others turning semi-transparent, or with HIGHLIGHT_OFF
-// stops the highlight.
+// Highlights the units in selectedUnits, the others turning semi-transparent,
+// or with HIGHLIGHT_OFF stops the highlight.
 void btHighlightSetModes(Uint16 *selectedUnits, Sint32 mode)
 {
     Sint16        unitIds[UNIT_MAX];

@@ -1,17 +1,18 @@
-// Mind Read: its wave, ripple, tint, crescents and caster colour cycle. Part of script_commands.c.
+// Mind Read: its wave, ripple, tint, crescents and caster colour cycle. Part of
+// script_commands.c.
 
-// A line's offset in Mind Read's wave at a phase: a sine 4 pixels either way, a turn every 160
-// phase steps.
+// A line's offset in Mind Read's wave at a phase: a sine 4 pixels either way, a
+// turn every 160 phase steps.
 #define MIND_READ_WAVE_OFFSET(phase) (sySin(((phase) << 16) / 160) >> 14)
-// The wave's cycle runs to this count and starts again, 61 ticks; at counts 0, 8 and 16 a particle
-// flies from the target to the caster.
+// The wave's cycle runs to this count and starts again, 61 ticks; at counts 0,
+// 8 and 16 a particle flies from the target to the caster.
 #define MIND_READ_CYCLE_LAST         60
 #define MIND_READ_PARTICLE_GAP       8
 
-// Mind Read's wave each tick: once its delay has run out, writes the next page of line offsets,
-// steps the colour fade and the hue every other tick, keeps the caster's colours lit, and three
-// times a cycle sends a particle (SPRITE_CRESCENT) from the target to the caster, with
-// SE_PSYNERGY_START.
+// Mind Read's wave each tick: once its delay has run out, writes the next page
+// of line offsets, steps the colour fade and the hue every other tick, keeps
+// the caster's colours lit, and three times a cycle sends a particle
+// (SPRITE_CRESCENT) from the target to the caster, with SE_PSYNERGY_START.
 void fdPsynergyUpdateMindReadWave(void)
 {
     MIND_READ_STATE    *state = RamHeapSlots->mindRead;
@@ -41,10 +42,13 @@ void fdPsynergyUpdateMindReadWave(void)
     if (state->page != 0)
     {
         fdMindReadAdvanceTint();
-        fdPaletteFadeSetTarget(RGB(state->red, state->green, state->blue) | PALETTE_TINT_CUSTOM, 1);
+        fdPaletteFadeSetTarget(RGB(state->red, state->green, state->blue)
+                                   | PALETTE_TINT_CUSTOM,
+                               1);
         fdPaletteFadeStartInterpolation(1);
     }
-    fdActorSetLayersColorMode(fdActorGetById(state->srcId), LAYER_COLOR_CYCLING);
+    fdActorSetLayersColorMode(fdActorGetById(state->srcId),
+                              LAYER_COLOR_CYCLING);
 
     if (state->count == 0 || state->count == MIND_READ_PARTICLE_GAP
         || state->count == 2 * MIND_READ_PARTICLE_GAP)
@@ -57,7 +61,8 @@ void fdPsynergyUpdateMindReadWave(void)
             spriteId   = descriptor->sprite;
             from.x     = src->x.fixed;
             metadata   = fdResourceGetMetadataRecordStubStub(spriteId);
-            from.y     = src->y.fixed + toFIXED((Sint8)metadata->spriteTop) - toFIXED(2);
+            from.y =
+                src->y.fixed + toFIXED((Sint8)metadata->spriteTop) - toFIXED(2);
             from.z     = src->z.fixed;
             sprite     = target->sprite;
             descriptor = (ACTOR_PLACE *)fdFindActorPlacement(state->targetId);
@@ -111,8 +116,8 @@ void fdPsynergyUpdateMindReadWave(void)
     }
 }
 
-// Sets Mind Read's ripple going at each VBlank: HBlank DMA 0 gives BG0 the page of line offsets
-// last written, a line at a time.
+// Sets Mind Read's ripple going at each VBlank: HBlank DMA 0 gives BG0 the page
+// of line offsets last written, a line at a time.
 void fdMindReadStartRipple(void)
 {
     MIND_READ_STATE *state = RamHeapSlots->mindRead;
@@ -123,12 +128,15 @@ void fdMindReadStartRipple(void)
         dma[DMA0_CONTROL]     &= ~DMA_START_TIMING_DRQ_REPEAT;
         dma[DMA0_CONTROL]     &= ~DMA_ENABLE;
         (void)dma[DMA0_CONTROL];
-        syDMAXCopy(line, REG_BG0HOFS, DMA_HBLANK_HALFWORD_PER_LINE, (volatile Uint32 *)dma);
+        syDMAXCopy(line,
+                   REG_BG0HOFS,
+                   DMA_HBLANK_HALFWORD_PER_LINE,
+                   (volatile Uint32 *)dma);
     }
 }
 
-// One colour channel's level (0 to 31) at a hue in degrees: rising from 0 to 60, full from 60 to
-// 180, falling from 180 to 240, else 0.
+// One colour channel's level (0 to 31) at a hue in degrees: rising from 0 to
+// 60, full from 60 to 180, falling from 180 to 240, else 0.
 Sint32 fdEffectHueChannelRamp(Sint16 hue)
 {
     Sint32 level = 0;
@@ -145,13 +153,14 @@ Sint32 fdEffectHueChannelRamp(Sint16 hue)
     }
     else if (angle < HUE_DEGREES * 2 / 3)
     {
-        level = (HUE_DEGREES * 2 / 3 - angle) * RGB_LEVEL_MAX / (HUE_DEGREES / 6);
+        level =
+            (HUE_DEGREES * 2 / 3 - angle) * RGB_LEVEL_MAX / (HUE_DEGREES / 6);
     }
     return level;
 }
 
-// Turns Mind Read's tint four degrees round the colour wheel, and takes the tint's colour, each
-// channel dimmed to 4 to 11, from the hue before.
+// Turns Mind Read's tint four degrees round the colour wheel, and takes the
+// tint's colour, each channel dimmed to 4 to 11, from the hue before.
 void fdMindReadAdvanceTint(void)
 {
     MIND_READ_STATE *state = RamHeapSlots->mindRead;
@@ -184,14 +193,15 @@ void fdMindReadUpdateCrescent(ACTOR *target)
         ty = target->targetY;
         if ((ty == tx) && (target->targetZ == ty))
         {
-            fdActorStartScriptStub((ACTOR *)target, (Uint32)MindReadCrescentEndScript);
+            fdActorStartScriptStub((ACTOR *)target,
+                                   (Uint32)MindReadCrescentEndScript);
         }
     }
 }
 
-// Gives an actor's sprite colour mode value - 1 (SPR_COL_MODE), or for LAYER_COLOR_CYCLING the
-// next of MindReadCasterColorCycle's swapped colours, a step every 2 ticks, as Mind Read's wave
-// does to its caster.
+// Gives an actor's sprite colour mode value - 1 (SPR_COL_MODE), or for
+// LAYER_COLOR_CYCLING the next of MindReadCasterColorCycle's swapped colours, a
+// step every 2 ticks, as Mind Read's wave does to its caster.
 void fdActorSetLayersColorMode(void *object, Sint32 value)
 {
     Sint32 child = value - 1;

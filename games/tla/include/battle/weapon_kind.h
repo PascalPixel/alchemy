@@ -1,13 +1,14 @@
 #ifndef ALCHEMY_WEAPON_KIND_H
 #define ALCHEMY_WEAPON_KIND_H
-// The kinds of weapon a party member's attack shows, and how BattleUnitWeaponKinds packs one with
-// its item.
+// The kinds of weapon a party member's attack shows, and how
+// BattleUnitWeaponKinds packs one with its item.
 
 // BattleUnitWeaponKinds: a weapon's item id with its kind above it.
 #define WEAPON_ITEM_MASK  0x1ff
 #define WEAPON_KIND_SHIFT 9
 
-// The kinds of weapon a party member's attack shows, by the rows of BattleUnitWeaponKinds.
+// The kinds of weapon a party member's attack shows, by the rows of
+// BattleUnitWeaponKinds.
 typedef enum BATTLE_WEAPON_KIND
 {
     WEAPON_KIND_LONG_SWORD,

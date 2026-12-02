@@ -1,6 +1,7 @@
-// The cave of the Apojii Islands: four clumps of weeds on the walls of its south chamber, each
-// scattered for good by Whirlwind. The third hides the passage north, which leads out to the top of
-// the falls where the Djinni Haze waits.
+// The cave of the Apojii Islands: four clumps of weeds on the walls of its
+// south chamber, each scattered for good by Whirlwind. The third hides the
+// passage north, which leads out to the top of the falls where the Djinni Haze
+// waits.
 
 #include "field/field_engine_script.h"
 #include "field/field_engine.h"
@@ -8,8 +9,8 @@
 #include "field/script_inline.h"
 #include "field/actor_script.h"
 
-// The ways between the cave's south chamber and the passage north, by the passage the third clump
-// of weeds hides.
+// The ways between the cave's south chamber and the passage north, by the
+// passage the third clump of weeds hides.
 #define APOJII_ISLANDS_CAVE_SOUTH_TO_NORTH   1
 #define APOJII_ISLANDS_CAVE_NORTH_TO_SOUTH   2
 #define APOJII_ISLANDS_CAVE_SOUTH_FROM_NORTH 1
@@ -17,8 +18,8 @@
 
 extern Uint32 ApojiiIslandsCaveWeedsScript[];
 
-// The four clumps of weeds on the south chamber's walls, from west to east, numbering the rows of
-// ActorPlacements.
+// The four clumps of weeds on the south chamber's walls, from west to east,
+// numbering the rows of ActorPlacements.
 typedef enum APOJII_ISLANDS_CAVE_ACTOR_ID
 {
     ACTOR_FIRST_WEEDS = ACTOR_FIRST_PLACED,
@@ -60,7 +61,8 @@ const CUE *scGetCues(void)
 
 Sint32 scInit(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     return 0;
 }
 
@@ -153,9 +155,15 @@ CUE SceneCues[] = {
      1, IF_FLAG_SET(FLAG_APOJII_CAVE_FOLIAGE_BLOWN(ACTOR_PASSAGE_WEEDS)),
      APOJII_ISLANDS_CAVE_SOUTH_TO_NORTH},
     {CUE_EXIT, 2, CONDITION_ALWAYS, APOJII_ISLANDS_CAVE_NORTH_TO_SOUTH},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, APOJII_ISLANDS_CAVE_TO_APOJII_ISLANDS_HAZE_SOUTHWEST},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, APOJII_ISLANDS_CAVE_TO_APOJII_ISLANDS_HAZE_SOUTHEAST},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, APOJII_ISLANDS_CAVE_TO_APOJII_ISLANDS_HAZE_NORTH},
+    {CUE_EXIT,
+     3, CONDITION_ALWAYS,
+     APOJII_ISLANDS_CAVE_TO_APOJII_ISLANDS_HAZE_SOUTHWEST},
+    {CUE_EXIT,
+     4, CONDITION_ALWAYS,
+     APOJII_ISLANDS_CAVE_TO_APOJII_ISLANDS_HAZE_SOUTHEAST},
+    {CUE_EXIT,
+     5, CONDITION_ALWAYS,
+     APOJII_ISLANDS_CAVE_TO_APOJII_ISLANDS_HAZE_NORTH},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
      ACTOR_FIRST_WEEDS, FLAG_APOJII_CAVE_FOLIAGE_BLOWN(ACTOR_FIRST_WEEDS),
      SCRIPT_REF(scApojiiIslandsCaveScatterWeeds)},

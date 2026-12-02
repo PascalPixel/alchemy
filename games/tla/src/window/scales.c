@@ -1,5 +1,6 @@
-// Sprite scales, motion curves and lookup tables of the window and menu code, the sound test's
-// labels and the debug warps' names; The Broken Seal's scales.c.
+// Sprite scales, motion curves and lookup tables of the window and menu code,
+// the sound test's labels and the debug warps' names; The Broken Seal's
+// scales.c.
 
 #include "sprite_ids.h"
 #include "game/character_ids.h"

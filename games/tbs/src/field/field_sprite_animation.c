@@ -1,33 +1,42 @@
-// Sprites, their animations and the picture caches they draw from. Part of field.c.
+// Sprites, their animations and the picture caches they draw from. Part of
+// field.c.
 
 #include "field_internal.h"
 
-// A sprite size as one number, width in the high byte and height in the low, to pick its OAM shape
-// and size with one switch.
+// A sprite size as one number, width in the high byte and height in the low, to
+// pick its OAM shape and size with one switch.
 #define SPRITE_SIZE_KEY(width, height) (((width) << 8) + (height))
 
-// The field sprites' shadow size, OAM priority, picture cache limits and basic colours.
+// The field sprites' shadow size, OAM priority, picture cache limits and basic
+// colours.
 enum
 {
-    ANIM_SHADOW_TILE_BYTES     = 16 * 8, // 16x8 pixels, 256 colours
-    // Priority 2, the field's for its sprites: in front of a map layer at 3, or at 2 since a sprite
-    // wins a tie, and behind one at 1.
-    ANIM_OAM_FIELD_PRIORITY    = OBJ_PRIORITY(2),
-    // Rows of SpritePictureCacheSources searched, at most.
-    PICTURE_CACHE_SOURCES_MAX  = 256,
-    // Picture offsets at the head of a decoded set, at most.
-    PICTURE_CACHE_PICTURES_MAX = 256,
-    // The colours of palettes 0 to 13, which syPaletteLoadBasicSpriteColors loads; a variant remaps
-    // only these.
+    ANIM_SHADOW_TILE_BYTES     = 16 * 8,          // 16x8 pixels, 256 colours
+    ANIM_OAM_FIELD_PRIORITY    = OBJ_PRIORITY(2), // Priority 2, the field's for
+                                                  // its sprites: in front of a
+                                                  // map layer at 3, or at 2
+                                                  // since a sprite wins a tie,
+                                                  // and behind one at 1.
+    PICTURE_CACHE_SOURCES_MAX  = 256,             // Rows of
+                                                  // SpritePictureCacheSources
+                                                  // searched, at most.
+    PICTURE_CACHE_PICTURES_MAX = 256,             // Picture offsets at the head
+                                                  // of a decoded set, at most.
+    // The colours of palettes 0 to 13, which syPaletteLoadBasicSpriteColors
+    // loads; a variant remaps only these.
     BASIC_SPRITE_COLORS        = 14 * PALETTE_COLORS
 };
 
-// Loads the pictures of animation `number` into picture cache `slot`, at `buf`: the resource
-// SpritePictureCacheSources lists for it, decoded, its picture offsets turned into pointers, and
-// for variant 1 to 5 its colours of the basic sprite palettes recoloured through that variant's
-// table (a variant above 5 takes variant 1's). Returns the size of one picture in pixels, or 0 when
+// Loads the pictures of animation `number` into picture cache `slot`, at `buf`:
+// the resource SpritePictureCacheSources lists for it, decoded, its picture
+// offsets turned into pointers, and for variant 1 to 5 its colours of the basic
+// sprite palettes recoloured through that variant's table (a variant above 5
+// takes variant 1's). Returns the size of one picture in pixels, or 0 when
 // nothing was loaded.
-Sint32 fdSpritePictureCacheLoad(Uint32 slot, Uint32 *buf, Sint32 number, Uint32 variant)
+Sint32 fdSpritePictureCacheLoad(Uint32  slot,
+                                Uint32 *buf,
+                                Sint32  number,
+                                Uint32  variant)
 {
     ANIMATION_METADATA       *metadata;
     ACTOR_SYSTEM_STATE       *system;
@@ -83,7 +92,8 @@ Sint32 fdSpritePictureCacheLoad(Uint32 slot, Uint32 *buf, Sint32 number, Uint32 
         end    = (Uint8 *)buf + size;
         if (index > 4)
             index = 0;
-        // Colours of palettes 14 and 15 are kept; only the basic palettes' change.
+        // Colours of palettes 14 and 15 are kept; only the basic palettes'
+        // change.
         colorMap = (Uint8 *)SpriteColorTables[index];
         for (; pixels < end; pixels++)
         {
@@ -113,24 +123,27 @@ Sint32 fdSpritePictureCacheFindByTag(Sint32 tag)
     return 0;
 }
 
-// Resets each sprite animation of a sprite from its animation's metadata: its facing kind,
-// pictures, scripts and codec, with no picture shown and no script running.
+// Resets each sprite animation of a sprite from its animation's metadata: its
+// facing kind, pictures, scripts and codec, with no picture shown and no script
+// running.
 Sint32 fdSpriteResetAnimations(SPR *sprite)
 {
     Sint32 i;
 
     for (i = 0; i < sprite->count; i++)
     {
-        SPR_ANIMATION      *layer    = sprite->entries[i];
-        ANIMATION_METADATA *metadata = syResourceGetMetadataRecordStub(layer->animationId);
-        void              **pictures;
+        SPR_ANIMATION      *layer = sprite->entries[i];
+        ANIMATION_METADATA *metadata =
+            syResourceGetMetadataRecordStub(layer->animationId);
+        void **pictures;
 
         if (metadata->width == 0)
             continue;
 
         if (i == 0)
         {
-            // The first sprite animation supplies the dimensions and origin of the whole sprite.
+            // The first sprite animation supplies the dimensions and origin of
+            // the whole sprite.
             sprite->width   = metadata->width;
             sprite->height  = metadata->height;
             sprite->scale   = metadata->scale << 8;
@@ -138,18 +151,19 @@ Sint32 fdSpriteResetAnimations(SPR *sprite)
             sprite->offsetX = metadata->adjustX;
         }
 
-        // An animation whose metadata has no pictures takes them from the resource slot loaded
-        // under its id (fdSpritePictureCacheLoad).
+        // An animation whose metadata has no pictures takes them from the
+        // resource slot loaded under its id (fdSpritePictureCacheLoad).
         pictures = metadata->pictures;
         if (pictures == 0)
-            pictures = (void **)fdSpritePictureCacheFindByTag(layer->animationId);
+            pictures =
+                (void **)fdSpritePictureCacheFindByTag(layer->animationId);
 
         layer->kind         = metadata->drawKind;
         layer->pictures     = pictures;
         layer->scripts      = metadata->animation;
         layer->mode         = metadata->pictureCodec;
-        // SPRITE_PICTURE_NONE and no script: fdSpriteComposePicture skips the sprite animation
-        // until an animation is selected on it.
+        // SPRITE_PICTURE_NONE and no script: fdSpriteComposePicture skips the
+        // sprite animation until an animation is selected on it.
         layer->picture      = SPRITE_PICTURE_NONE;
         layer->script       = 0;
         layer->scriptOffset = 0;
@@ -158,8 +172,8 @@ Sint32 fdSpriteResetAnimations(SPR *sprite)
     return 0;
 }
 
-// Resets one sprite animation from its animation's metadata, as fdSpriteResetAnimations does for
-// each sprite animation.
+// Resets one sprite animation from its animation's metadata, as
+// fdSpriteResetAnimations does for each sprite animation.
 void fdSpriteAnimationReset(SPR_ANIMATION *layer)
 {
     void              **pictures;
@@ -170,10 +184,12 @@ void fdSpriteAnimationReset(SPR_ANIMATION *layer)
         metadata = syResourceGetMetadataRecordStub(layer->animationId);
         if (metadata->width != 0)
         {
-            // Keep the sprite animation inactive until an animation script is selected.
+            // Keep the sprite animation inactive until an animation script is
+            // selected.
             pictures = metadata->pictures;
             if (pictures == 0)
-                pictures = (void **)fdSpritePictureCacheFindByTag(layer->animationId);
+                pictures =
+                    (void **)fdSpritePictureCacheFindByTag(layer->animationId);
             layer->kind         = metadata->drawKind;
             layer->scripts      = metadata->animation;
             layer->pictures     = pictures;
@@ -185,9 +201,9 @@ void fdSpriteAnimationReset(SPR_ANIMATION *layer)
     }
 }
 
-// Adds a sprite animation of animation `id` to a sprite, in the first of its four slots that is
-// free. Returns the new sprite animation, 0 when none is free, or -1 when the sprite's four slots
-// are taken.
+// Adds a sprite animation of animation `id` to a sprite, in the first of its
+// four slots that is free. Returns the new sprite animation, 0 when none is
+// free, or -1 when the sprite's four slots are taken.
 Sint32 fdSpriteAddAnimation(SPR *sprite, Sint32 id)
 {
     Sint32              layerHandle = (Sint32)sprite->entries[0];
@@ -215,7 +231,8 @@ Sint32 fdSpriteAddAnimation(SPR *sprite, Sint32 id)
         return 0;
     sprite->entries[freeIndex] = (SPR_ANIMATION *)layerHandle;
     metadata                   = syResourceGetMetadataRecordStub(id);
-    // Only the first registered sprite animation establishes the sprite's geometry.
+    // Only the first registered sprite animation establishes the sprite's
+    // geometry.
     if (sprite->count == 0)
     {
         sprite->width   = metadata->width;
@@ -229,8 +246,8 @@ Sint32 fdSpriteAddAnimation(SPR *sprite, Sint32 id)
     return layerHandle;
 }
 
-// Removes the sprite animation handle from a sprite and clears it, trimming the sprite's animation
-// count when no later sprite animation remains.
+// Removes the sprite animation handle from a sprite and clears it, trimming the
+// sprite's animation count when no later sprite animation remains.
 void fdSpriteRemoveAnimation(SPR *sprite, Sint32 layer)
 {
     Sint32 laterLayers;
@@ -261,8 +278,8 @@ void fdSpriteRemoveAnimation(SPR *sprite, Sint32 layer)
     }
 }
 
-// Removes and clears a sprite's sprite animation `index` (0 to 3), trimming the sprite's animation
-// count when no later sprite animation remains.
+// Removes and clears a sprite's sprite animation `index` (0 to 3), trimming the
+// sprite's animation count when no later sprite animation remains.
 void fdSpriteRemoveAnimationAt(SPR *sprite, Uint32 index)
 {
     SPR_ANIMATION *layer;
@@ -277,7 +294,8 @@ void fdSpriteRemoveAnimationAt(SPR *sprite, Uint32 index)
             fdSpriteAnimationClear(layer);
             sprite->entries[index] = NULL;
             laterLayers            = 0;
-            // Interior holes stay available; only trailing holes reduce the count.
+            // Interior holes stay available; only trailing holes reduce the
+            // count.
             for (i = index + 1; i < ANIM_LAYER_COUNT; i++)
             {
                 if (sprite->entries[i] != NULL)
@@ -289,16 +307,17 @@ void fdSpriteRemoveAnimationAt(SPR *sprite, Uint32 index)
     }
 }
 
-// Starts animation `animation` on one sprite animation, when its set has that many;
-// SPRITE_ANIMATION_KEEP_PLACE keeps its place and timer.
+// Starts animation `animation` on one sprite animation, when its set has that
+// many; SPRITE_ANIMATION_KEEP_PLACE keeps its place and timer.
 void fdSpriteAnimationStart(SPR_ANIMATION *layer, Sint32 animation)
 {
     Sint32              keepPlace;
     ANIMATION_METADATA *metadata;
     Sint32              scriptAddr;
 
-    // Unlike fdSpriteStartAnimation it leaves SPRITE_ANIMATION_KEEP_PLACE in the index, so with
-    // that bit set the animation starts only in a set of more than 128 animations.
+    // Unlike fdSpriteStartAnimation it leaves SPRITE_ANIMATION_KEEP_PLACE in
+    // the index, so with that bit set the animation starts only in a set of
+    // more than 128 animations.
     keepPlace = SPRITE_ANIMATION_KEEP_PLACE & animation;
     if (layer->scripts != 0)
     {
@@ -318,8 +337,9 @@ void fdSpriteAnimationStart(SPR_ANIMATION *layer, Sint32 animation)
     }
 }
 
-// Starts `animation` (its SPRITE_ANIMATION_INDEX_MASK bits) on every sprite animation of a sprite,
-// unless the sprite plays it already; SPRITE_ANIMATION_KEEP_PLACE keeps each one's place and timer.
+// Starts `animation` (its SPRITE_ANIMATION_INDEX_MASK bits) on every sprite
+// animation of a sprite, unless the sprite plays it already;
+// SPRITE_ANIMATION_KEEP_PLACE keeps each one's place and timer.
 Sint32 fdSpriteStartAnimation(SPR *sprite, Sint32 animation)
 {
     Sint32 keepPlace;
@@ -370,7 +390,8 @@ Sint32 fdSpriteStartAnimation(SPR *sprite, Sint32 animation)
     return 0;
 }
 
-// Sets each playing sprite animation's timer to the given duration in ticks. Returns 0.
+// Sets each playing sprite animation's timer to the given duration in ticks.
+// Returns 0.
 Sint32 fdSpriteSetAnimationTimers(SPR *sprite, Sint32 ticks)
 {
     Uint8           count = sprite->count;
@@ -394,8 +415,8 @@ Sint32 fdSpriteSetAnimationTimers(SPR *sprite, Sint32 ticks)
     return 0;
 }
 
-// Sets the timer step, the animation speed, of each playing sprite animation of a sprite (16 is
-// normal speed).
+// Sets the timer step, the animation speed, of each playing sprite animation of
+// a sprite (16 is normal speed).
 void fdSpriteSetAnimationSpeed(SPR *sprite, Sint32 step)
 {
     Uint8 count = sprite->count;
@@ -413,41 +434,51 @@ void fdSpriteSetAnimationSpeed(SPR *sprite, Sint32 step)
     }
 }
 
-// Allocates and zeroes the 64 sprites and 64 sprite animations (HEAP_SLOT_SPRITES and
-// HEAP_SLOT_SPRITE_ANIMATIONS, from EWRAM first in ACTOR_SYSTEM_WORLD_MAP and IWRAM first
-// otherwise), loads the basic sprite palettes, loads the shadow tiles into
-// VRAM_CACHE_ENTRY_ACTOR_SHADOW and puts the sprite tile uploader in RAM.
+// Allocates and zeroes the 64 sprites and 64 sprite animations
+// (HEAP_SLOT_SPRITES and HEAP_SLOT_SPRITE_ANIMATIONS, from EWRAM first in
+// ACTOR_SYSTEM_WORLD_MAP and IWRAM first otherwise), loads the basic sprite
+// palettes, loads the shadow tiles into VRAM_CACHE_ENTRY_ACTOR_SHADOW and puts
+// the sprite tile uploader in RAM.
 void fdActorSystemConfigure(Sint32 mode)
 {
     void           *sprites;
     void           *layers;
     volatile Uint32 zero;
 
-    // On the world map (ACTOR_SYSTEM_WORLD_MAP) the two pools are taken from EWRAM first; elsewhere
-    // from IWRAM first, though a battle has already taken both from EWRAM.
+    // On the world map (ACTOR_SYSTEM_WORLD_MAP) the two pools are taken from
+    // EWRAM first; elsewhere from IWRAM first, though a battle has already
+    // taken both from EWRAM.
     if (mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        sprites = syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITES, ANIM_OBJECT_COUNT * sizeof(SPR));
-        layers  = syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITE_ANIMATIONS,
-                                         ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
+        sprites = syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITES,
+                                          ANIM_OBJECT_COUNT * sizeof(SPR));
+        layers =
+            syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITE_ANIMATIONS,
+                                    ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
     }
     else
     {
-        sprites = syHeapSlotAllocate(HEAP_SLOT_SPRITES, ANIM_OBJECT_COUNT * sizeof(SPR));
+        sprites = syHeapSlotAllocate(HEAP_SLOT_SPRITES,
+                                     ANIM_OBJECT_COUNT * sizeof(SPR));
         layers  = syHeapSlotAllocate(HEAP_SLOT_SPRITE_ANIMATIONS,
-                                    ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
+                                     ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
     }
-    // Load the sprites' basic colours, clear both pools, then load the shared shadow (128 bytes:
-    // the two 8x8 tiles of a 16x8, 256-colour sprite) and the tile uploader.
+    // Load the sprites' basic colours, clear both pools, then load the shared
+    // shadow (128 bytes: the two 8x8 tiles of a 16x8, 256-colour sprite) and
+    // the tile uploader.
     syPaletteLoadBasicSpriteColors();
     DMA_FILL32_CELL(zero, 0, sprites, ANIM_OBJECT_COUNT * sizeof(SPR));
     DMA_FILL32_CELL(zero, 0, layers, ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
-    syVRAMCacheLoad(VRAM_CACHE_ENTRY_ACTOR_SHADOW, ANIM_SHADOW_TILE_BYTES, ActorShadowTiles);
-    RAM_CODE_LOAD_SLOT(HEAP_SLOT_PICTURE_UPLOADER, fdTileCopyStrided, fdTileCopyStridedCodeSize);
+    syVRAMCacheLoad(VRAM_CACHE_ENTRY_ACTOR_SHADOW,
+                    ANIM_SHADOW_TILE_BYTES,
+                    ActorShadowTiles);
+    RAM_CODE_LOAD_SLOT(HEAP_SLOT_PICTURE_UPLOADER,
+                       fdTileCopyStrided,
+                       fdTileCopyStridedCodeSize);
 }
 
-// Takes a free sprite animation and starts it on the first animation of animation `id`; NULL when
-// none is free.
+// Takes a free sprite animation and starts it on the first animation of
+// animation `id`; NULL when none is free.
 SPR_ANIMATION *fdSpriteAnimationAllocate(Sint32 id)
 {
     ANIMATION_METADATA *metadata;
@@ -476,8 +507,8 @@ SPR_ANIMATION *fdSpriteAnimationAllocate(Sint32 id)
         }
         if (found != NULL)
         {
-            // Bind the metadata and start its first animation at command zero. UB: the word view
-            // aliases a pointer field.
+            // Bind the metadata and start its first animation at command zero.
+            // UB: the word view aliases a pointer field.
 #if FIX_TYPE_PUNNING
             pictures = metadata->pictures;
 #else
@@ -502,8 +533,8 @@ SPR_ANIMATION *fdSpriteAnimationAllocate(Sint32 id)
     return layer;
 }
 
-// Zeroes one sprite animation (SPR_ANIMATION); does nothing for NULL. Zeroing kind frees the sprite
-// animation for fdSpriteAnimationAllocate.
+// Zeroes one sprite animation (SPR_ANIMATION); does nothing for NULL. Zeroing
+// kind frees the sprite animation for fdSpriteAnimationAllocate.
 void fdSpriteAnimationClear(SPR_ANIMATION *record)
 {
     if (record != 0)
@@ -514,8 +545,8 @@ void fdSpriteAnimationClear(SPR_ANIMATION *record)
 
 // Creating and releasing animated sprites, and measuring animation lengths.
 
-// Creates a sprite for animation `id`, taking one of the 64 free sprites and a VRAM cache entry for
-// its tiles.
+// Creates a sprite for animation `id`, taking one of the 64 free sprites and a
+// VRAM cache entry for its tiles.
 SPR *fdSpriteCreate(Sint32 id)
 {
     ANIMATION_METADATA *metadata;
@@ -550,8 +581,9 @@ SPR *fdSpriteCreate(Sint32 id)
         return NULL;
     if (slot == VRAM_CACHE_ENTRY_COUNT)
         return NULL;
-    // Claim the cache entry with no VRAM yet (size 0): the first fdSpriteComposePicture that draws
-    // the sprite gives it width * height bytes.
+    // Claim the cache entry with no VRAM yet (size 0): the first
+    // fdSpriteComposePicture that draws the sprite gives it width * height
+    // bytes.
     tile = syVRAMCacheLoad(slot, 0, 0);
     if (tile == 0)
         return NULL;
@@ -559,7 +591,8 @@ SPR *fdSpriteCreate(Sint32 id)
     freeSprite->rotation = 0;
     freeSprite->flags    = SPRITE_FLAG_SHADOW;
 
-    // The OAM shape and size bits (attributes 0 and 1) for the image's width and height in pixels.
+    // The OAM shape and size bits (attributes 0 and 1) for the image's width
+    // and height in pixels.
     switch ((Uint32)SPRITE_SIZE_KEY(metadata->width, metadata->height))
     {
         case SPRITE_SIZE_KEY(8, 8)  : shape = OBJ_SIZE_8X8; break;
@@ -575,9 +608,10 @@ SPR *fdSpriteCreate(Sint32 id)
         default                     : shape = 0; break;
     }
 
-        // Part 0 is the image; part 1 is its shadow, from the shared shadow tiles. UB: the word
-        // cursor aliases the sprite and crosses its members. UBFIX copies the same representation
-        // from an actual word array.
+        // Part 0 is the image; part 1 is its shadow, from the shared shadow
+        // tiles. UB: the word cursor aliases the sprite and crosses its
+        // members. UBFIX copies the same representation from an actual word
+        // array.
 #if FIX_TYPE_PUNNING
     attributes[0] = 0;
     attributes[1] = shape | OBJ_256_COLORS;
@@ -585,7 +619,8 @@ SPR *fdSpriteCreate(Sint32 id)
     attributes[3] = 0;
     attributes[4] = OBJ_SIZE_16X8 | OBJ_256_COLORS;
     attributes[5] =
-        (VramCacheEntries[VRAM_CACHE_ENTRY_ACTOR_SHADOW].offset >> 5) | ANIM_OAM_FIELD_PRIORITY;
+        (VramCacheEntries[VRAM_CACHE_ENTRY_ACTOR_SHADOW].offset >> 5)
+        | ANIM_OAM_FIELD_PRIORITY;
     memcpy(freeSprite, attributes, sizeof(attributes));
 #else
     attribute    = (Uint32 *)freeSprite;
@@ -594,11 +629,11 @@ SPR *fdSpriteCreate(Sint32 id)
     *attribute++ = tile | ANIM_OAM_FIELD_PRIORITY;
     *attribute++ = 0;
     *attribute++ = OBJ_SIZE_16X8 | OBJ_256_COLORS;
-    *attribute =
-        (VramCacheEntries[VRAM_CACHE_ENTRY_ACTOR_SHADOW].offset >> 5) | ANIM_OAM_FIELD_PRIORITY;
+    *attribute   = (VramCacheEntries[VRAM_CACHE_ENTRY_ACTOR_SHADOW].offset >> 5)
+                 | ANIM_OAM_FIELD_PRIORITY;
 #endif
-    // DEAD: a test of the call's result for -1 that does nothing either way; the ROM keeps the -1
-    // it builds after the call.
+    // DEAD: a test of the call's result for -1 that does nothing either way;
+    // the ROM keeps the -1 it builds after the call.
     if (fdSpriteAddAnimation(sprite, id) == -1)
     {
         // FAKEMATCH(dead): a store of the byte it reloads.
@@ -607,15 +642,16 @@ SPR *fdSpriteCreate(Sint32 id)
     return freeSprite;
 }
 
-// Releases a sprite: its VRAM cache entry (unless retainCacheEntry is set), its four sprite
-// animations, and then zeroes its 56 bytes.
+// Releases a sprite: its VRAM cache entry (unless retainCacheEntry is set), its
+// four sprite animations, and then zeroes its 56 bytes.
 void fdSpriteDestroy(SPR *sprite)
 {
     Sint32 i;
 
     if (sprite)
     {
-        // Release its VRAM cache entry and sprite animations before clearing the sprite itself.
+        // Release its VRAM cache entry and sprite animations before clearing
+        // the sprite itself.
         if (!sprite->retainCacheEntry)
             syVRAMCacheFreeEntry(sprite->slot);
         for (i = 0; i < ANIM_LAYER_COUNT; i++)
@@ -624,10 +660,13 @@ void fdSpriteDestroy(SPR *sprite)
     }
 }
 
-// Returns how long, in ticks, the first `timedCount` timed commands of animation `animation` of
-// animation `id` last: the sum of the arguments of its picture, wait and blank commands, up to
-// timedCount of them or the first play, hold, jump or end command.
-Sint32 fdSpriteAnimationSumCommandLengths(Sint32 id, Uint32 animation, Sint32 timedCount)
+// Returns how long, in ticks, the first `timedCount` timed commands of
+// animation `animation` of animation `id` last: the sum of the arguments of its
+// picture, wait and blank commands, up to timedCount of them or the first play,
+// hold, jump or end command.
+Sint32 fdSpriteAnimationSumCommandLengths(Sint32 id,
+                                          Uint32 animation,
+                                          Sint32 timedCount)
 {
     ANIMATION_METADATA *metadata;
     Uint8              *script;
@@ -647,12 +686,13 @@ Sint32 fdSpriteAnimationSumCommandLengths(Sint32 id, Uint32 animation, Sint32 ti
         command   = script[0];
         duration  = script[1];
         script   += 2;
-        if (command == ANIMCMD_PLAY || command == ANIMCMD_HOLD || command == ANIMCMD_JUMP
-            || command == ANIMCMD_END)
+        if (command == ANIMCMD_PLAY || command == ANIMCMD_HOLD
+            || command == ANIMCMD_JUMP || command == ANIMCMD_END)
         {
             break;
         }
-        if (command == ANIMCMD_WAIT || command == ANIMCMD_BLANK || command < ANIMCMD_END)
+        if (command == ANIMCMD_WAIT || command == ANIMCMD_BLANK
+            || command < ANIMCMD_END)
         {
             durationSum += duration;
             timedCount--;

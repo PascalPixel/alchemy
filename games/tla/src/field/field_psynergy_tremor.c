@@ -1,7 +1,7 @@
 // Tremor: the view swayed from side to side. Part of field_psynergy.c.
 
-// Tremor cast at a chosen object (fdPsynergyDispatch): fdPsynergyTremor's sideways sway, stronger,
-// with the object's picture held in the state.
+// Tremor cast at a chosen object (fdPsynergyDispatch): fdPsynergyTremor's
+// sideways sway, stronger, with the object's picture held in the state.
 
 // The sprites of RESOURCE_SHAKE_TILES' two tiles the state sets up.
 #define SHAKE_SPRITE_COUNT           64
@@ -12,12 +12,12 @@
 
 // How far round the nearby objects' shaking goes each tick: 3/32 of a turn.
 #define SHAKE_STEP                   (TRIG_TURN * 3 / 32)
-// The objects shake as far as a whole turn for every STRONG_SHAKE_PIXELS_PER_TURN pixels the view
-// sways past SWAY_SHAKE.
+// The objects shake as far as a whole turn for every
+// STRONG_SHAKE_PIXELS_PER_TURN pixels the view sways past SWAY_SHAKE.
 #define STRONG_SHAKE_PIXELS_PER_TURN 128
 
-// The stronger sway at an object (16.16 pixels): from SWAY_START up to STRONG_SWAY_PEAK, ramping
-// more slowly and holding longer.
+// The stronger sway at an object (16.16 pixels): from SWAY_START up to
+// STRONG_SWAY_PEAK, ramping more slowly and holding longer.
 #define STRONG_SWAY_PEAK             toFIXED(12)
 // 0.1 pixels a tick.
 #define STRONG_SWAY_RAMP             (toFIXED(1) / 10)
@@ -25,8 +25,8 @@
 #define SWAY_SHAKE                   toFIXED(4)
 #define STRONG_SWAY_HOLD_TICKS       40
 
-// The stages of a sway of the view (Tremor's and Grind's): it grows, holds, shrinks and settles,
-// and SWAY_DONE ends it.
+// The stages of a sway of the view (Tremor's and Grind's): it grows, holds,
+// shrinks and settles, and SWAY_DONE ends it.
 enum
 {
     SWAY_GROW,
@@ -36,8 +36,8 @@ enum
     SWAY_DONE = 999,
 };
 
-// Tremor's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the view's sway, the picture of the shaken
-// actor and its falling pieces.
+// Tremor's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the view's sway, the
+// picture of the shaken actor and its falling pieces.
 typedef struct TREMOR_STATE
 {
     VIEW_MOVE_STATE         view;
@@ -46,18 +46,21 @@ typedef struct TREMOR_STATE
     FIELD_PSYNERGY_PARTICLE particles[SHAKE_SPRITE_COUNT];
 } TREMOR_STATE;
 
-// Sets the step of each of a sprite's layers: 0 stops its animation, ANIM_STEP_NORMAL runs it at
-// normal speed.
+// Sets the step of each of a sprite's layers: 0 stops its animation,
+// ANIM_STEP_NORMAL runs it at normal speed.
 void fdSpriteSetAnimationSpeedStub(void *sprite, Sint32 value);
 
-// Tremor ("Shake objects left and right.") on the chosen object: sways the view from side to side,
-// as fdPsynergyTremor does with no object: the swing grows from SWAY_START to STRONG_SWAY_PEAK,
-// holds STRONG_SWAY_HOLD_TICKS, shrinks back and stops. Past SWAY_SHAKE the nearby objects' sprites
-// shake with it. The state also takes the object's picture and SHAKE_SPRITE_COUNT sprites, which
-// nothing here draws. An object whose picture is larger than PICTURE_MAX_PIXELS gets no sway.
+// Tremor ("Shake objects left and right.") on the chosen object: sways the view
+// from side to side, as fdPsynergyTremor does with no object: the swing grows
+// from SWAY_START to STRONG_SWAY_PEAK, holds STRONG_SWAY_HOLD_TICKS, shrinks
+// back and stops. Past SWAY_SHAKE the nearby objects' sprites shake with it.
+// The state also takes the object's picture and SHAKE_SPRITE_COUNT sprites,
+// which nothing here draws. An object whose picture is larger than
+// PICTURE_MAX_PIXELS gets no sway.
 void fdPsynergyTremorOnTarget(void)
 {
-    TREMOR_STATE *tremorState = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(*tremorState));
+    TREMOR_STATE *tremorState =
+        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(*tremorState));
     FIELD_EFFECT_STATE      *scene        = RamHeapSlots->fieldEffectState;
     FIELD_STATE             *field        = RamHeapSlots->fieldState;
     ACTOR                   *target       = scene->target;
@@ -79,10 +82,12 @@ void fdPsynergyTremorOnTarget(void)
         || targetSprite->width * targetSprite->height <= PICTURE_MAX_PIXELS)
     {
         fdPsynergyFadeToCastColor();
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_SHAKE_TILES), tremorState->picture);
+        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_SHAKE_TILES),
+                             tremorState->picture);
         tiles = syVRAMCacheFindFreeEntry();
         tile  = syVRAMCacheLoad(tiles, 64, tremorState->picture);
-        for (i = 0, particle = tremorState->particles; i < SHAKE_SPRITE_COUNT; i++, particle++)
+        for (i = 0, particle = tremorState->particles; i < SHAKE_SPRITE_COUNT;
+             i++, particle++)
         {
             EFFECT_SPR *sprite = &tremorState->sprites[i];
 
@@ -130,7 +135,8 @@ void fdPsynergyTremorOnTarget(void)
                         sprite->rotation =
                             rotation
                             + syMulFX(sySin(phase * SHAKE_STEP),
-                                      (amplitude - SWAY_SHAKE) / STRONG_SHAKE_PIXELS_PER_TURN);
+                                      (amplitude - SWAY_SHAKE)
+                                          / STRONG_SHAKE_PIXELS_PER_TURN);
                     else
                         sprite->rotation = rotation;
                 }
@@ -204,15 +210,18 @@ void fdPsynergyTremorOnTarget(void)
 
 // Tremor as fdPsynergyRun casts it, at no object: the view sways.
 
-// The sway's hold while nearby objects shake with it, in place of SWAY_HOLD_TICKS.
+// The sway's hold while nearby objects shake with it, in place of
+// SWAY_HOLD_TICKS.
 #define SWAY_SHAKE_TICKS      50
-// The objects shake as far as a whole turn for every SHAKE_PIXELS_PER_TURN pixels the view sways.
+// The objects shake as far as a whole turn for every SHAKE_PIXELS_PER_TURN
+// pixels the view sways.
 #define SHAKE_PIXELS_PER_TURN 384
 
-// Sways the view from side to side, with a sound every 16 ticks: the swing grows from SWAY_START to
-// SWAY_PEAK, holds, shrinks back and stops. On a town or dungeon map the nearby objects' sprites
-// shake with it; when there are any, the hold lasts SWAY_SHAKE_TICKS instead of SWAY_HOLD_TICKS.
-// Then the view bounds and the sprites come back.
+// Sways the view from side to side, with a sound every 16 ticks: the swing
+// grows from SWAY_START to SWAY_PEAK, holds, shrinks back and stops. On a town
+// or dungeon map the nearby objects' sprites shake with it; when there are any,
+// the hold lasts SWAY_SHAKE_TICKS instead of SWAY_HOLD_TICKS. Then the view
+// bounds and the sprites come back.
 void fdPsynergyTremor(void)
 {
     // Tremor's state's size, though the sway holds only the view move.
@@ -254,7 +263,8 @@ void fdPsynergyTremor(void)
                 if (amplitude > 0)
                     sprite->rotation =
                         rotation
-                        + syMulFX(sySin(phase * SHAKE_STEP), amplitude / SHAKE_PIXELS_PER_TURN);
+                        + syMulFX(sySin(phase * SHAKE_STEP),
+                                  amplitude / SHAKE_PIXELS_PER_TURN);
                 else
                     sprite->rotation = rotation;
             }
@@ -311,8 +321,8 @@ void fdPsynergyTremor(void)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
-// Moves rows 1 to rows - 2 of a buffer down one row by DMA, dropping the last, then clears row 0
-// (stride bytes per row).
+// Moves rows 1 to rows - 2 of a buffer down one row by DMA, dropping the last,
+// then clears row 0 (stride bytes per row).
 void fdBattleEffectShiftRowsDown(Uint8 *base, Sint32 stride, Sint32 rows)
 {
     Uint8 *src  = base + (rows - 2) * stride;

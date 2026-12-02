@@ -1,29 +1,33 @@
-// Gust, Flying Attack, the rush bursts and the claws: the flurry of strikes they all play. Part of
-// battle_effect.c.
+// Gust, Flying Attack, the rush bursts and the claws: the flurry of strikes
+// they all play. Part of battle_effect.c.
 
-// Each plays the flurry mode `basic`, `stronger` or `strongest` as the effect's variant
-// (EFFECT_VARIANT) says.
-#define FLURRY_DEFINE_BY_VARIANT(name, basic, stronger, strongest)                                 \
-    void name(BATTLE_EFFECT_PARM *args)                                                            \
-    {                                                                                              \
-        if (args->variant == EFFECT_VARIANT_BASIC)                                                 \
-        {                                                                                          \
-            btEffectRunFlurry(args, basic);                                                        \
-            return;                                                                                \
-        }                                                                                          \
-        if (args->variant == EFFECT_VARIANT_STRONGER)                                              \
-        {                                                                                          \
-            btEffectRunFlurry(args, stronger);                                                     \
-            return;                                                                                \
-        }                                                                                          \
-        btEffectRunFlurry(args, strongest);                                                        \
+// Each plays the flurry mode `basic`, `stronger` or `strongest` as the effect's
+// variant (EFFECT_VARIANT) says.
+#define FLURRY_DEFINE_BY_VARIANT(name, basic, stronger, strongest)             \
+    void name(BATTLE_EFFECT_PARM *args)                                        \
+    {                                                                          \
+        if (args->variant == EFFECT_VARIANT_BASIC)                             \
+        {                                                                      \
+            btEffectRunFlurry(args, basic);                                    \
+            return;                                                            \
+        }                                                                      \
+        if (args->variant == EFFECT_VARIANT_STRONGER)                          \
+        {                                                                      \
+            btEffectRunFlurry(args, stronger);                                 \
+            return;                                                            \
+        }                                                                      \
+        btEffectRunFlurry(args, strongest);                                    \
     }
 
-// The user strikes the first target once, twice or three times as the variant grows with a double
-// or triple blow, and each strike fills the canvas with light.
+// The user strikes the first target once, twice or three times as the variant
+// grows with a double or triple blow, and each strike fills the canvas with
+// light.
 //
 // Abilities: Gust; Rapid Smash, Sonic Smash, Slice.
-FLURRY_DEFINE_BY_VARIANT(btEffectRunGust, FLURRY_GUST, FLURRY_GUST_DOUBLE, FLURRY_GUST_TRIPLE)
+FLURRY_DEFINE_BY_VARIANT(btEffectRunGust,
+                         FLURRY_GUST,
+                         FLURRY_GUST_DOUBLE,
+                         FLURRY_GUST_TRIPLE)
 
 // The user strikes the first target five times.
 //
@@ -57,8 +61,8 @@ void btEffectRunFreebiteRush(BATTLE_EFFECT_PARM *args)
     btEffectRunFlurry(args, FLURRY_FREEBITE_RUSH);
 }
 
-// One, two or three strikes land on the first target as the variant grows with a double or triple
-// blow.
+// One, two or three strikes land on the first target as the variant grows with
+// a double or triple blow.
 //
 // Abilities: Flying Attack; Swift Strike.
 FLURRY_DEFINE_BY_VARIANT(btEffectRunFlyingAttack,
@@ -74,7 +78,8 @@ void btEffectRunUrFlash(BATTLE_EFFECT_PARM *args)
     btEffectRunFlurry(args, FLURRY_UR_FLASH);
 }
 
-// The user lunges further at the first target and strikes once, in the embers' colours.
+// The user lunges further at the first target and strikes once, in the embers'
+// colours.
 //
 // Abilities: Claw Attack.
 void btEffectRunClawAttack(BATTLE_EFFECT_PARM *args)
@@ -90,7 +95,8 @@ void btEffectRunCrusherGrip(BATTLE_EFFECT_PARM *args)
     btEffectRunFlurry(args, FLURRY_CRUSHER_GRIP);
 }
 
-// One strike lands on the first target while the battle ripples and smoke rises from its feet.
+// One strike lands on the first target while the battle ripples and smoke rises
+// from its feet.
 //
 // Abilities: Vanish Claw.
 void btEffectRunVanishClaw(BATTLE_EFFECT_PARM *args)
@@ -101,12 +107,16 @@ void btEffectRunVanishClaw(BATTLE_EFFECT_PARM *args)
 // Doublestep plays Gust's one, two or three strikes as the variant grows.
 //
 // Abilities: Doublestep.
-FLURRY_DEFINE_BY_VARIANT(btEffectRunDoublestep, FLURRY_GUST, FLURRY_GUST_DOUBLE, FLURRY_GUST_TRIPLE)
+FLURRY_DEFINE_BY_VARIANT(btEffectRunDoublestep,
+                         FLURRY_GUST,
+                         FLURRY_GUST_DOUBLE,
+                         FLURRY_GUST_TRIPLE)
 
-// The motes in PARTICLES, waiting above the target; the wave, smoke and orb pictures follow them in
-// the map cell buffer.
+// The motes in PARTICLES, waiting above the target; the wave, smoke and orb
+// pictures follow them in the map cell buffer.
 #define FLURRY_MOTE_COUNT          256
-// Each strike's own run of the motes, of which it throws FlurryStyles' FLURRY_MOTES.
+// Each strike's own run of the motes, of which it throws FlurryStyles'
+// FLURRY_MOTES.
 #define FLURRY_STRIKE_MOTES        32
 // The wave pictures, past the motes, where the effect's own pictures begin.
 #define FLURRY_WAVE_PICTURES       (RamMapMetatileBuffer + 9216)
@@ -114,13 +124,14 @@ FLURRY_DEFINE_BY_VARIANT(btEffectRunDoublestep, FLURRY_GUST, FLURRY_GUST_DOUBLE,
 #define FLURRY_SMOKE_PICTURES      5000
 // Where BlueArcSheetA or BlueArcSheetB is decoded in the effect's pictures.
 #define FLURRY_BLUE_ARC_PICTURES   3200
-// The yellow orb's pictures, packed to half width past the smoke: an offset into the effect's
-// pictures.
+// The yellow orb's pictures, packed to half width past the smoke: an offset
+// into the effect's pictures.
 #define FLURRY_ORB_PICTURES        11912
 // The level the canvas fills with on each hit, where the style flashes.
 #define FLURRY_FLASH_LEVEL         47
 
-// Vanish Claw's smoke: sixteen puffs, each through six pictures four ticks apart.
+// Vanish Claw's smoke: sixteen puffs, each through six pictures four ticks
+// apart.
 #define FLURRY_SMOKE_PUFFS         16
 #define FLURRY_SMOKE_PICTURE_TICKS 4
 #define FLURRY_SMOKE_TICKS         (6 * FLURRY_SMOKE_PICTURE_TICKS)
@@ -131,15 +142,17 @@ typedef enum FLURRY_COLUMN
     FLURRY_ARC_SHEET, // the arcs (FLURRY_ARC)
     FLURRY_PALETTE,   // whose palette (FLURRY_PAL)
     FLURRY_STRIKES,
-    FLURRY_MOTES,     // motes thrown by each strike, at most its run of FLURRY_STRIKE_MOTES
+    FLURRY_MOTES,     // motes thrown by each strike, at most its run of
+                      // FLURRY_STRIKE_MOTES
     FLURRY_INTERVAL,  // ticks between strikes
     FLURRY_TICKS,     // ticks in the whole effect
     FLURRY_FLASH,     // 1 fills the canvas with FLURRY_FLASH_LEVEL on each hit
     FLURRY_EXTRA      // what else plays around the target (FLURRY_EXTRA_KIND)
 } FLURRY_COLUMN;
 
-// The user closes on the first target and strikes it again and again, each strike an arc or a wave
-// with a flash and a spray of motes; the last knocks the target back.
+// The user closes on the first target and strikes it again and again, each
+// strike an arc or a wave with a flash and a spray of motes; the last knocks
+// the target back.
 void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     SCREEN_POINT         actorPos;
@@ -169,23 +182,25 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
     btEffectStartCanvasLayer(0);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     if (args->prelude == 1)
-        btEffectRunDjinniEntrance(args,
-                                  DJINNI_ENTRANCE(ELEMENT_JUPITER + DJINNI_ENTRANCE_LONG,
-                                                  args->side,
-                                                  DJINNI_ANCHOR_OVER_USER),
-                                  screen,
-                                  otherPoint);
+        btEffectRunDjinniEntrance(
+            args,
+            DJINNI_ENTRANCE(ELEMENT_JUPITER + DJINNI_ENTRANCE_LONG,
+                            args->side,
+                            DJINNI_ANCHOR_OVER_USER),
+            screen,
+            otherPoint);
 
     // The pictures and the palette.
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
-    // The orb's pictures, packed to half width: the canvas is shown twice as wide.
+    // The orb's pictures, packed to half width: the canvas is shown twice as
+    // wide.
     btResourceLoadAndDecompress(RESOURCE_YELLOW_ORB_SHEET, state->sheet, 1, 0);
     for (row = 0; row != YELLOW_ORB_PICTURES * YELLOW_ORB_HEIGHT; row++)
     {
         for (column = 0; column != YELLOW_ORB_WIDTH; column++)
         {
-            Sint32 dest                          = row * YELLOW_ORB_PACKED_WIDTH + column / 2;
-            Sint32 src                           = row * YELLOW_ORB_WIDTH + column;
+            Sint32 dest = row * YELLOW_ORB_PACKED_WIDTH + column / 2;
+            Sint32 src  = row * YELLOW_ORB_WIDTH + column;
 
             pictures[dest + FLURRY_ORB_PICTURES] = state->sheet[src];
         }
@@ -193,21 +208,32 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
     // The glints' sprite sheet takes the orb's place.
     btResourceLoadAndDecompress(RESOURCE_TORNADO_SHEET, state->sheet, 1, 0);
     if (FlurryStyles[mode][FLURRY_ARC_SHEET] == FLURRY_ARCS_AND_WAVES)
-        btResourceLoadAndDecompress(
-            RESOURCE_BLUE_ARC_SHEET_A, state->sheet + FLURRY_BLUE_ARC_PICTURES, 1, 1);
+        btResourceLoadAndDecompress(RESOURCE_BLUE_ARC_SHEET_A,
+                                    state->sheet + FLURRY_BLUE_ARC_PICTURES,
+                                    1,
+                                    1);
     else
-        btResourceLoadAndDecompress(
-            RESOURCE_BLUE_ARC_SHEET_B, state->sheet + FLURRY_BLUE_ARC_PICTURES, 1, 1);
+        btResourceLoadAndDecompress(RESOURCE_BLUE_ARC_SHEET_B,
+                                    state->sheet + FLURRY_BLUE_ARC_PICTURES,
+                                    1,
+                                    1);
     btResourceLoadAndDecompress(RESOURCE_WAVE_SHEET, pictures, 1, 0);
-    btResourceLoadAndDecompress(RESOURCE_SMOKE_SHEET, pictures + FLURRY_SMOKE_PICTURES, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_SMOKE_SHEET, pictures + FLURRY_SMOKE_PICTURES, 1, 0);
     switch (FlurryStyles[mode][FLURRY_PALETTE])
     {
-        case FLURRY_PALETTE_MARS_DJINNI: resource = RESOURCE_MARS_DJINN_SHEET; break;
-        case FLURRY_PALETTE_LIME       : resource = RESOURCE_LIME_PALETTE; break;
-        case FLURRY_PALETTE_BLUE_ARC   : resource = RESOURCE_BLUE_ARC_SHEET_B; break;
-        default                        : resource = RESOURCE_EMBER_STREAK_SHEET; break;
+        case FLURRY_PALETTE_MARS_DJINNI:
+            resource = RESOURCE_MARS_DJINN_SHEET;
+            break;
+        case FLURRY_PALETTE_LIME: resource = RESOURCE_LIME_PALETTE; break;
+        case FLURRY_PALETTE_BLUE_ARC:
+            resource = RESOURCE_BLUE_ARC_SHEET_B;
+            break;
+        default: resource = RESOURCE_EMBER_STREAK_SHEET; break;
     }
-    syWordsCopyEntry((void *)BG_PLTT, syResourceGetTableEntry(resource), SHEET_PALETTE_BYTES);
+    syWordsCopyEntry((void *)BG_PLTT,
+                     syResourceGetTableEntry(resource),
+                     SHEET_PALETTE_BYTES);
 
     // The user closes in; Claw Attack lunges further and waits.
     if (mode == FLURRY_CLAW_ATTACK)
@@ -223,11 +249,13 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     btEffectPosProjectScaledBattler(args->targets[0], &targetPos);
     // Each transfer leaves 3/4 of the last tick behind as an afterimage.
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     if (FlurryStyles[mode][FLURRY_EXTRA] == FLURRY_EXTRA_RIPPLE)
         sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
 
-    // The motes wait 25 pixels above the target, aimed away from the caster; none is out yet.
+    // The motes wait 25 pixels above the target, aimed away from the caster;
+    // none is out yet.
     target = btObjectGetStub(args->targets[0])->object;
     for (i = 0; i != FLURRY_MOTE_COUNT; i++)
     {
@@ -259,10 +287,12 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
         Sint32 *lines;
         Sint32  strikes;
 
-        // The ripple's line table: each line of BG2 swings up to six pixels on a sine wave.
+        // The ripple's line table: each line of BG2 swings up to six pixels on
+        // a sine wave.
         lines = state->bg2xLines;
         for (i = 0; i != DISPLAY_HEIGHT; i++)
-            *lines++ = CANVAS_WAVE_BG2X(toFIXED(6) - sySin((frame + i) * (TRIG_TURN / 32)) * 6);
+            *lines++ = CANVAS_WAVE_BG2X(
+                toFIXED(6) - sySin((frame + i) * (TRIG_TURN / 32)) * 6);
         if (mode == FLURRY_CRUSHER_GRIP && frame == 8)
             sySoundPlayStub(SE_RISE_WITH_SPARKS);
         strikes = FlurryStyles[mode][FLURRY_STRIKES];
@@ -272,16 +302,20 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // The arcs and waves, mirrored on odd strikes.
         if (args->side == EFFECT_SIDE_ENEMIES)
         {
-            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
             EFFECT_LOAD_BLITTER(
-                HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y, BLITTER_MAX);
+                HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
+                                BLITTER_MAX);
         }
         else
         {
-            EFFECT_LOAD_BLITTER(
-                HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
-            EFFECT_LOAD_BLITTER(
-                HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP, BLITTER_MAX);
+            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                                BLITTER_MAX);
+            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
+                                BLITTER_MAX);
         }
         draw[0] = RamHeapSlots->ramCode;
         draw[1] = RamHeapSlots->ramCodePaired;
@@ -293,7 +327,8 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 Sint32 step = frame - start;
 
-                if ((i & 3) <= 1 || FlurryStyles[mode][FLURRY_ARC_SHEET] == FLURRY_ARCS)
+                if ((i & 3) <= 1
+                    || FlurryStyles[mode][FLURRY_ARC_SHEET] == FLURRY_ARCS)
                 {
                     // The arc's six pictures.
                     if (args->side == EFFECT_SIDE_ENEMIES)
@@ -336,29 +371,36 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (frame == start + 2)
             {
                 if (FlurryStyles[mode][FLURRY_FLASH] == 1)
-                    syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(FLURRY_FLASH_LEVEL));
-                btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
+                    syWordsFillEntry(canvas,
+                                     CANVAS_BYTES,
+                                     CANVAS_FILL_WORD(FLURRY_FLASH_LEVEL));
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
                 if (i == strikes - 1)
                 {
-                    btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_HURL);
+                    btMotionApplyKnockbackStub(args->targets[0],
+                                               KNOCKBACK_HURL);
                     state->shakeFrame = 8;
                     EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
                 }
                 else
                 {
                     if (i & 1)
-                        btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_JOLT);
+                        btMotionApplyKnockbackStub(args->targets[0],
+                                                   KNOCKBACK_JOLT);
                     state->shakeFrame = 4;
                     sySoundPlayStub(SE_HEAVY_IMPACT);
                 }
                 for (j = 0; j != FlurryStyles[mode][FLURRY_MOTES]; j++)
-                    PARTICLES[i * FLURRY_STRIKE_MOTES + j].variant = (syRandom() & 7) + 15;
+                    PARTICLES[i * FLURRY_STRIKE_MOTES + j].variant =
+                        (syRandom() & 7) + 15;
             }
             // The orb's six pictures, two ticks each.
             if (frame >= start + 2 && frame < start + 14)
                 draw[0](canvas,
                         pictures + FLURRY_ORB_PICTURES
-                            + ((frame - start - 2) / 2) * PICTURE_BYTES(YELLOW_ORB_PACKED),
+                            + ((frame - start - 2) / 2)
+                                  * PICTURE_BYTES(YELLOW_ORB_PACKED),
                         targetPos.x / 2 - YELLOW_ORB_PACKED_WIDTH / 2,
                         targetPos.y - YELLOW_ORB_PACKED_HEIGHT / 2,
                         YELLOW_ORB_PACKED_WIDTH,
@@ -368,8 +410,10 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
         // The motes, until their life runs out, bouncing off the ground.
         EFFECT_VIEW_FROM_CAMERA(camera);
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
         draw[0] = RamHeapSlots->ramCode;
         draw[1] = RamHeapSlots->ramCodePaired;
         for (i = 0; i != FLURRY_MOTE_COUNT; i++)
@@ -383,7 +427,8 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 pos.x  /= 2;
                 size  >>= 3;
                 size++;
-                EFFECT_DRAW_MOTE(draw[(i / 2) & 1], canvas, sheet, pos.x, pos.y, size);
+                EFFECT_DRAW_MOTE(
+                    draw[(i / 2) & 1], canvas, sheet, pos.x, pos.y, size);
                 btParticleAdvanceWithGravity3D(mote, 60, -toFIXED(1) / 64);
                 if (mote->y < toFIXED(8))
                     mote->velocityY = -mote->velocityY / 2;
@@ -394,9 +439,10 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
         if (frame > 3)
         {
-            // The glints: three a tick around the target, each with its own random flip, until
-            // tick 31.
-            if (FlurryStyles[mode][FLURRY_EXTRA] == FLURRY_EXTRA_GLINTS && frame <= 31)
+            // The glints: three a tick around the target, each with its own
+            // random flip, until tick 31.
+            if (FlurryStyles[mode][FLURRY_EXTRA] == FLURRY_EXTRA_GLINTS
+                && frame <= 31)
             {
                 btEffectPosProjectScaledBattler(args->targets[0], &spot);
                 for (i = 0; i != 3; i++)
@@ -404,44 +450,51 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     Sint32 angle   = syRandom() & TRIG_ANGLE_MASK;
                     Sint32 picture = frame & 3;
                     Sint32 radius  = (syRandom() & 31) + 4;
-                    Sint32 x       = spot.x / 2 + (FIXEDtoINT(sySin(angle) * radius) >> 1)
+                    Sint32 x = spot.x / 2
+                             + (FIXEDtoINT(sySin(angle) * radius) >> 1)
                              - BattleEffectGlintPictureWidths[picture] / 2;
                     Sint32 y = spot.y - (FIXEDtoINT(syCos(angle) * radius) >> 1)
                              - BattleEffectGlintPictureHeights[picture] / 2;
                     Uint32 flip = syRandom();
                     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
-                                        FlurryGlintFlips[flip & 3] | COMPOSITE_CLIP_X
+                                        FlurryGlintFlips[flip & 3]
+                                            | COMPOSITE_CLIP_X
                                             | COMPOSITE_CLIP_Y,
                                         BLITTER_ADDITIVE);
-                    (RamHeapSlots->ramCodePaired)(canvas,
-                                                  state->sheet + BattleEffectGlintPictures[picture],
-                                                  x,
-                                                  y,
-                                                  BattleEffectGlintPictureWidths[picture],
-                                                  BattleEffectGlintPictureHeights[picture]);
+                    (RamHeapSlots->ramCodePaired)(
+                        canvas,
+                        state->sheet + BattleEffectGlintPictures[picture],
+                        x,
+                        y,
+                        BattleEffectGlintPictureWidths[picture],
+                        BattleEffectGlintPictureHeights[picture]);
                     syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                 }
             }
             // The smoke: the puffs rise from the target's feet.
             if (FlurryStyles[mode][FLURRY_EXTRA] == FLURRY_EXTRA_RIPPLE)
             {
-                EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+                EFFECT_LOAD_BLITTER(
+                    HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
                 draw[0] = RamHeapSlots->ramCode;
                 for (i = 0; i != FLURRY_SMOKE_PUFFS; i++)
                 {
                     PARTICLE *puff = &state->particles[i];
 
-                    if (puff->variant >= 0 && puff->variant < FLURRY_SMOKE_TICKS)
+                    if (puff->variant >= 0
+                        && puff->variant < FLURRY_SMOKE_TICKS)
                     {
-                        draw[0](canvas,
-                                pictures + FLURRY_SMOKE_PICTURES
-                                    + (puff->variant / FLURRY_SMOKE_PICTURE_TICKS)
-                                          * PICTURE_BYTES(SMOKE_PUFF),
-                                FIXED_INTEGER_PART(puff->x) - SMOKE_PUFF_WIDTH / 2,
-                                FIXED_INTEGER_PART(puff->y) - SMOKE_PUFF_HEIGHT / 2,
-                                SMOKE_PUFF_WIDTH,
-                                SMOKE_PUFF_HEIGHT);
-                        btParticleAdvanceWithGravity2D(puff, 62, -toFIXED(1) / 16);
+                        draw[0](
+                            canvas,
+                            pictures + FLURRY_SMOKE_PICTURES
+                                + (puff->variant / FLURRY_SMOKE_PICTURE_TICKS)
+                                      * PICTURE_BYTES(SMOKE_PUFF),
+                            FIXED_INTEGER_PART(puff->x) - SMOKE_PUFF_WIDTH / 2,
+                            FIXED_INTEGER_PART(puff->y) - SMOKE_PUFF_HEIGHT / 2,
+                            SMOKE_PUFF_WIDTH,
+                            SMOKE_PUFF_HEIGHT);
+                        btParticleAdvanceWithGravity2D(
+                            puff, 62, -toFIXED(1) / 16);
                     }
                     puff->variant++;
                 }

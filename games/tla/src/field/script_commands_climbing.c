@@ -1,37 +1,42 @@
-// Jumping, climbing and stepping onto and off ropes and tightropes. Part of script_commands.c.
+// Jumping, climbing and stepping onto and off ropes and tightropes. Part of
+// script_commands.c.
 
-// Whether the ground at position stops a jump: anything but flat ground or a plain slope
-// (TERRAIN_FLAT to TERRAIN_SLOPE_Y) on a field map; never on the world map or with no map.
+// Whether the ground at position stops a jump: anything but flat ground or a
+// plain slope (TERRAIN_FLAT to TERRAIN_SLOPE_Y) on a field map; never on the
+// world map or with no map.
 Bool fdMapGridBlocksJump(ACTOR *actor, Sint32 *pos)
 {
     MAP_STATE   *map   = RamHeapSlots->mapGrid;
     FIELD_STATE *event = RamHeapSlots->fieldState;
 
     if (map == 0 || event->mode == ACTOR_SYSTEM_WORLD_MAP
-        || fdMapGridGetTerrainKindStub(actor->layer, pos[0], pos[2]) <= TERRAIN_SLOPE_Y)
+        || fdMapGridGetTerrainKindStub(actor->layer, pos[0], pos[2])
+               <= TERRAIN_SLOPE_Y)
         return FALSE;
     return TRUE;
 }
 
 // The middle pixel of the map metatile a whole pixel lies in.
-#define METATILE_MIDDLE(pixels)                                                                    \
+#define METATILE_MIDDLE(pixels)                                                \
     (MAPGRID_METATILE_PIXELS / 2 + ((pixels) & MAPGRID_METATILE_PIXEL_MASK))
 
-// The leader jumps two metatiles forward, over the metatile in front, when it faces a quarter turn,
-// the map allows it (fdMapGridBlocksJump and the step check) or a platform actor
-// (ACTOR_PRIORITY_PLATFORM) waits 16 pixels below the landing, and no solid actor stands there. A
-// log underfoot (a SPRITE_LOG_WEST_EAST or SPRITE_LOG_NORTH_SOUTH under the party) dips 2 pixels
-// with the leader. Each jump adds to the walking distance, and the leader keeps jumping while it
-// lands on METATILE_BEHAVIOR_JUMP_FORWARD. Returns 0 after a jump, -1 when the leader cannot jump.
+// The leader jumps two metatiles forward, over the metatile in front, when it
+// faces a quarter turn, the map allows it (fdMapGridBlocksJump and the step
+// check) or a platform actor (ACTOR_PRIORITY_PLATFORM) waits 16 pixels below
+// the landing, and no solid actor stands there. A log underfoot (a
+// SPRITE_LOG_WEST_EAST or SPRITE_LOG_NORTH_SOUTH under the party) dips 2 pixels
+// with the leader. Each jump adds to the walking distance, and the leader keeps
+// jumping while it lands on METATILE_BEHAVIOR_JUMP_FORWARD. Returns 0 after a
+// jump, -1 when the leader cannot jump.
 Sint32 fdTryJumpForward(void)
 {
-    ACTOR           *leader      = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    Sint32           result      = -1;
-    Sint32           angle       = leader->facing;
-    Uint8           *flags       = &leader->motionFlags;
-    Uint8            saved       = *flags;
-    FIELD_STATE     *state       = RamHeapSlots->fieldState;
-    Sint16           spriteFlags = SPRITE_FLAG_SHADOW;
+    ACTOR       *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    Sint32       result = -1;
+    Sint32       angle  = leader->facing;
+    Uint8       *flags  = &leader->motionFlags;
+    Uint8        saved  = *flags;
+    FIELD_STATE *state  = RamHeapSlots->fieldState;
+    Sint16       spriteFlags = SPRITE_FLAG_SHADOW;
     FIELD_COORDINATE pos[3];
     ACTOR           *entry;
     ACTOR           *platform;
@@ -108,7 +113,8 @@ again:
     entry = RamHeapSlots->actors;
     for (i = 0; i < ACTOR_COUNT; i++, entry++)
     {
-        if (entry->script != NULL && !(entry->priorityFlags & ACTOR_PRIORITY_PLATFORM)
+        if (entry->script != NULL
+            && !(entry->priorityFlags & ACTOR_PRIORITY_PLATFORM)
             && entry != leader && entry->collisionFlags != 0
             && FIELD_METATILE(pos[0].fixed - entry->x.fixed + toFIXED(8)) == 0
             && FIELD_METATILE(pos[2].fixed - entry->z.fixed + toFIXED(8)) == 0)
@@ -145,9 +151,11 @@ again:
         leader->acceleration  = toFIXED(2);
         leader->velocityY     = toFIXED(4);
         *flags               &= ACTOR_JUMP_KEEPS_MOTION;
-        fdActorSetSpriteFlagsStub(leader, spriteFlags & (Uint8)~SPRITE_FLAG_SHADOW);
-        fdActorMoveToAndWaitById(
-            MainRoutineStateWork.leaderActorId, pos[0].part[0].integer, pos[2].part[0].integer);
+        fdActorSetSpriteFlagsStub(leader,
+                                  spriteFlags & (Uint8)~SPRITE_FLAG_SHADOW);
+        fdActorMoveToAndWaitById(MainRoutineStateWork.leaderActorId,
+                                 pos[0].part[0].integer,
+                                 pos[2].part[0].integer);
         fdActorSelectAnimationStub(leader, ANIM_LEADER_SPRING);
         fdActorSetSpriteFlagsStub(leader, spriteFlags);
 
@@ -165,12 +173,17 @@ again:
                 metatiles = map->layers[leader->layer & 3].metatiles;
             metatiles += metatileX + metatileZ * MAPGRID_SIZE;
             if (metatiles->attributeB & MAP_METATILE_WATER)
-                fdActorSpawnWaterSplashStub(leader, GROUND_EFFECTS_WADING(attribute));
+                fdActorSpawnWaterSplashStub(leader,
+                                            GROUND_EFFECTS_WADING(attribute));
         }
 
         // A log underfoot dips 2 pixels with the leader and comes back up.
-        if (((platform = fdActorFindNearestFacingTarget(leader, SPRITE_LOG_WEST_EAST)) != NULL
-             || (platform = fdActorFindNearestFacingTarget(leader, SPRITE_LOG_NORTH_SOUTH)) != NULL)
+        if (((platform =
+                  fdActorFindNearestFacingTarget(leader, SPRITE_LOG_WEST_EAST))
+                 != NULL
+             || (platform = fdActorFindNearestFacingTarget(
+                     leader, SPRITE_LOG_NORTH_SOUTH))
+                    != NULL)
             && (platform->priorityFlags & ACTOR_PRIORITY_UNDERFOOT))
         {
             fdActorSelectAnimationStub(platform, 7);
@@ -193,8 +206,10 @@ again:
         *flags = saved;
         fdScriptEnd();
         if (state != NULL)
-            state->walkingDistance += syMulFX(state->walkingDistanceScale, toFIXED(32));
-        if (fdMapGridGetMetatileBehaviorAtStub(leader->layer, pos[0].fixed, pos[2].fixed)
+            state->walkingDistance +=
+                syMulFX(state->walkingDistanceScale, toFIXED(32));
+        if (fdMapGridGetMetatileBehaviorAtStub(
+                leader->layer, pos[0].fixed, pos[2].fixed)
             == METATILE_BEHAVIOR_JUMP_FORWARD)
         {
             fdActorSelectAnimationStub(leader, ANIM_STAND);
@@ -208,8 +223,8 @@ again:
     return result;
 }
 
-// Climbs down onto the wall below the leader, as The Broken Seal's fdClimbDown does, or lets go and
-// falls when it cannot.
+// Climbs down onto the wall below the leader, as The Broken Seal's fdClimbDown
+// does, or lets go and falls when it cannot.
 Sint32 fdClimbDown(void)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -239,19 +254,23 @@ Sint32 fdClimbDown(void)
         Sint32        radius;
         Sint32        i;
 
-        ground   = &map->layers[leader->layer].metatiles[metatileX + metatileZ * MAPGRID_SIZE];
+        ground   = &map->layers[leader->layer]
+                        .metatiles[metatileX + metatileZ * MAPGRID_SIZE];
         metatile = ground;
         south    = metatile + MAPGRID_SIZE;
         if (!(metatile->attributeB & MAP_METATILE_CLIMBABLE)
             || !(south->attributeB & MAP_METATILE_CLIMBABLE))
             goto failure;
-        metatile = &map->layers[MAPGRID_LAYER_OVERHEAD]
-                        .metatiles[metatileX + (metatileZ - metatileY) * MAPGRID_SIZE];
+        metatile =
+            &map->layers[MAPGRID_LAYER_OVERHEAD]
+                 .metatiles[metatileX + (metatileZ - metatileY) * MAPGRID_SIZE];
         south = metatile + MAPGRID_SIZE;
         if (south->collisionCode == METATILE_BEHAVIOR_WALL)
             goto failure;
-        if (fdMapGridGetTerrainHeightStub(leader->layer, toFIXED(gridX), toFIXED(gridZ))
-            <= fdMapGridGetTerrainHeightStub(leader->layer, toFIXED(gridX), INTtoFIXED(gridZ + 16)))
+        if (fdMapGridGetTerrainHeightStub(
+                leader->layer, toFIXED(gridX), toFIXED(gridZ))
+            <= fdMapGridGetTerrainHeightStub(
+                leader->layer, toFIXED(gridX), INTtoFIXED(gridZ + 16)))
             goto failure;
         position[0] = leader->x.fixed;
         position[1] = leader->y.fixed - toFIXED(16);
@@ -265,27 +284,33 @@ Sint32 fdClimbDown(void)
         entry       = RamHeapSlots->actors;
         for (i = 0; i < ACTOR_COUNT; i++, entry++)
         {
-            if (entry->script != NULL && (entry->collisionFlags & ACTOR_SOLID) && entry != leader
-                && fdCheckSpheresOverlapStub(&entry->x.fixed, radius, position, entry->radius - 2)
+            if (entry->script != NULL && (entry->collisionFlags & ACTOR_SOLID)
+                && entry != leader
+                && fdCheckSpheresOverlapStub(
+                       &entry->x.fixed, radius, position, entry->radius - 2)
                        >= 0)
                 goto failure;
         }
 
         // Step to the middle of the tile, face north and climb down a tile.
-        fdActorMoveToAndWaitById(MainRoutineStateWork.leaderActorId, gridX, gridZ);
+        fdActorMoveToAndWaitById(
+            MainRoutineStateWork.leaderActorId, gridX, gridZ);
         leader->speedLimit = toFIXED(1);
-        fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
+        fdActorFaceDirectionById(
+            MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
         fdActorWaitForScriptEndById(MainRoutineStateWork.leaderActorId);
         leader->steeringFlags  = ACTOR_FACES_MOTION;
         leader->motionFlags    = 0;
         spriteFlags           &= (Uint8)~SPRITE_FLAG_SHADOW;
         fdActorSetSpriteFlagsStub(leader, spriteFlags);
         fdActorSelectAnimationStub(leader, ANIM_LEADER_CLIMB_DOWN_FROM_TOP);
-        fdActorSetMoveTargetStub(
-            leader, toFIXED(gridX), leader->y.fixed - toFIXED(16), toFIXED(gridZ) + toFIXED(16));
+        fdActorSetMoveTargetStub(leader,
+                                 toFIXED(gridX),
+                                 leader->y.fixed - toFIXED(16),
+                                 toFIXED(gridZ) + toFIXED(16));
         fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
         MainRoutineStateWork.movementMode = LEADER_MOVEMENT_KEYS;
-        leader->z.fixed                   = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+        leader->z.fixed = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     }
     else
     {
@@ -311,16 +336,18 @@ failure:
     return -1;
 }
 
-// Climbs up the wall in front of the leader, as The Broken Seal's fdClimbUp does.
+// Climbs up the wall in front of the leader, as The Broken Seal's fdClimbUp
+// does.
 Sint32 fdClimbUp(void)
 {
-    ACTOR        *leader      = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    MAP_STATE    *map         = RamHeapSlots->mapGrid;
+    ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    MAP_STATE    *map    = RamHeapSlots->mapGrid;
     Sint16        spriteFlags = SPRITE_FLAG_SHADOW;
     MAP_METATILE *ground;
     Sint32        gridX = METATILE_MIDDLE(FIXEDtoINT(leader->x.fixed));
-    Sint32        gridY = MAPGRID_METATILE_PIXELS / 2
-                 + (FIXEDtoINT(leader->y.fixed) & ~(MAPGRID_METATILE_PIXELS - 1));
+    Sint32        gridY =
+        MAPGRID_METATILE_PIXELS / 2
+        + (FIXEDtoINT(leader->y.fixed) & ~(MAPGRID_METATILE_PIXELS - 1));
     Sint32 gridZ = METATILE_MIDDLE(FIXEDtoINT(leader->z.fixed));
     FIXED  position[3];
     Sint32 result;
@@ -336,19 +363,23 @@ Sint32 fdClimbUp(void)
         Sint32        metatileY = gridY >> 4;
         Sint32        metatileZ = gridZ >> 4;
 
-        ground   = &map->layers[leader->layer].metatiles[metatileX + metatileZ * MAPGRID_SIZE];
+        ground   = &map->layers[leader->layer]
+                        .metatiles[metatileX + metatileZ * MAPGRID_SIZE];
         metatile = ground;
         north    = metatile - MAPGRID_SIZE;
         if (!(metatile->attributeB & MAP_METATILE_CLIMBABLE)
             || !(north->attributeB & MAP_METATILE_CLIMBABLE))
             goto failure;
-        metatile = &map->layers[MAPGRID_LAYER_OVERHEAD]
-                        .metatiles[metatileX + (metatileZ - metatileY) * MAPGRID_SIZE];
+        metatile =
+            &map->layers[MAPGRID_LAYER_OVERHEAD]
+                 .metatiles[metatileX + (metatileZ - metatileY) * MAPGRID_SIZE];
         north = metatile - MAPGRID_SIZE;
         if (north->collisionCode == METATILE_BEHAVIOR_WALL)
             goto failure;
-        if (fdMapGridGetTerrainHeightStub(leader->layer, toFIXED(gridX), toFIXED(gridZ))
-            >= fdMapGridGetTerrainHeightStub(leader->layer, toFIXED(gridX), INTtoFIXED(gridZ - 16)))
+        if (fdMapGridGetTerrainHeightStub(
+                leader->layer, toFIXED(gridX), toFIXED(gridZ))
+            >= fdMapGridGetTerrainHeightStub(
+                leader->layer, toFIXED(gridX), INTtoFIXED(gridZ - 16)))
             goto failure;
         position[0] = leader->x.fixed;
         position[1] = leader->y.fixed;
@@ -359,7 +390,8 @@ Sint32 fdClimbUp(void)
 
         // Step to the middle of the tile, crouch, jump and grab the wall.
         leader->steeringFlags = result;
-        fdActorMoveToAndWaitById(MainRoutineStateWork.leaderActorId, gridX, gridZ);
+        fdActorMoveToAndWaitById(
+            MainRoutineStateWork.leaderActorId, gridX, gridZ);
         fdActorSelectAnimationStub(leader, ANIM_LEADER_SPRING);
         sySynch(4);
         fdActorSelectAnimationStub(leader, ANIM_LEADER_LEAP);
@@ -390,8 +422,10 @@ Sint32 fdClimbUp(void)
         entry       = RamHeapSlots->actors;
         for (; i < ACTOR_COUNT; i++, entry++)
         {
-            if (entry->script != NULL && (entry->collisionFlags & ACTOR_SOLID) && entry != leader
-                && fdCheckSpheresOverlapStub(&entry->x.fixed, radius, position, entry->radius - 2)
+            if (entry->script != NULL && (entry->collisionFlags & ACTOR_SOLID)
+                && entry != leader
+                && fdCheckSpheresOverlapStub(
+                       &entry->x.fixed, radius, position, entry->radius - 2)
                        >= 0)
                 goto failure;
         }
@@ -399,8 +433,10 @@ Sint32 fdClimbUp(void)
         // Climb over the top: up 8 pixels and a tile north.
         leader->motionFlags = 0;
         fdActorSelectAnimationStub(leader, ANIM_LEADER_CLIMB_OVER_TOP);
-        fdActorSetMoveTargetStub(
-            leader, toFIXED(gridX), leader->y.fixed + toFIXED(8), toFIXED(gridZ) - toFIXED(16));
+        fdActorSetMoveTargetStub(leader,
+                                 toFIXED(gridX),
+                                 leader->y.fixed + toFIXED(8),
+                                 toFIXED(gridZ) - toFIXED(16));
         fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
         leader->motionFlags   = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         leader->groundHeight  = leader->y.fixed;
@@ -420,7 +456,8 @@ failure:
     return -1;
 }
 
-// How near a rope or tightrope node must be for the leader to hop onto it, in pixels.
+// How near a rope or tightrope node must be for the leader to hop onto it, in
+// pixels.
 #define ROPE_NODE_REACH 32
 
 // Returns the nearest crossable rope node within reach of position, or NULL.
@@ -448,12 +485,14 @@ ROPE_NODE *fdRopeFindNodeNear(Sint32 *position)
             if (node->kind == ROPE_NODE_CROSSABLE)
             {
                 // In pixels, squared.
-                Sint32 dx       = (position[0] - node->x) >> 8;
-                Sint32 dy       = (position[1] - node->y) >> 8;
-                Sint32 dz       = (position[2] - node->z) >> 8;
-                Sint32 distance = syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz);
+                Sint32 dx = (position[0] - node->x) >> 8;
+                Sint32 dy = (position[1] - node->y) >> 8;
+                Sint32 dz = (position[2] - node->z) >> 8;
+                Sint32 distance =
+                    syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz);
 
-                if (distance <= ROPE_NODE_REACH * ROPE_NODE_REACH && best > distance)
+                if (distance <= ROPE_NODE_REACH * ROPE_NODE_REACH
+                    && best > distance)
                 {
                     best  = distance;
                     found = node;
@@ -465,8 +504,8 @@ ROPE_NODE *fdRopeFindNodeNear(Sint32 *position)
     return result;
 }
 
-// Hops the leader onto the nearest crossable rope node, to cross the rope (LEADER_MOVEMENT_ROPE);
-// returns 0 when none is in reach.
+// Hops the leader onto the nearest crossable rope node, to cross the rope
+// (LEADER_MOVEMENT_ROPE); returns 0 when none is in reach.
 Bool fdLeaderStepOntoRope(void)
 {
     ACTOR     *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
@@ -496,8 +535,8 @@ Bool fdLeaderStepOntoRope(void)
     return TRUE;
 }
 
-// Hops the leader off a tied rope a metatile in the direction the pad holds, when that metatile is
-// open; returns 0 otherwise.
+// Hops the leader off a tied rope a metatile in the direction the pad holds,
+// when that metatile is open; returns 0 otherwise.
 Bool fdLeaderStepOffRope(void)
 {
     ACTOR *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
@@ -537,7 +576,8 @@ Bool fdLeaderStepOffRope(void)
     return TRUE;
 }
 
-// Returns the nearest crossable tightrope node within reach of position, or NULL.
+// Returns the nearest crossable tightrope node within reach of position, or
+// NULL.
 TIGHTROPE_NODE *fdTightropeFindNodeNear(Sint32 *position)
 {
     TIGHTROPE_NODE *found;
@@ -562,12 +602,14 @@ TIGHTROPE_NODE *fdTightropeFindNodeNear(Sint32 *position)
             if (node->kind == ROPE_NODE_CROSSABLE)
             {
                 // In pixels, squared.
-                Sint32 dx       = (position[0] - node->x) >> 8;
-                Sint32 dy       = (position[1] - node->y) >> 8;
-                Sint32 dz       = (position[2] - node->z) >> 8;
-                Sint32 distance = syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz);
+                Sint32 dx = (position[0] - node->x) >> 8;
+                Sint32 dy = (position[1] - node->y) >> 8;
+                Sint32 dz = (position[2] - node->z) >> 8;
+                Sint32 distance =
+                    syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz);
 
-                if (distance <= ROPE_NODE_REACH * ROPE_NODE_REACH && best > distance)
+                if (distance <= ROPE_NODE_REACH * ROPE_NODE_REACH
+                    && best > distance)
                 {
                     best  = distance;
                     found = node;
@@ -579,8 +621,8 @@ TIGHTROPE_NODE *fdTightropeFindNodeNear(Sint32 *position)
     return result;
 }
 
-// Hops the leader onto the nearest crossable tightrope node (LEADER_MOVEMENT_TIGHTROPE); returns 0
-// when none is in reach.
+// Hops the leader onto the nearest crossable tightrope node
+// (LEADER_MOVEMENT_TIGHTROPE); returns 0 when none is in reach.
 Bool fdLeaderStepOntoTightrope(void)
 {
     MAIN_ROUTINE_STATE *state  = &MainRoutineStateWork;
@@ -611,8 +653,8 @@ Bool fdLeaderStepOntoTightrope(void)
     return TRUE;
 }
 
-// Hops the leader off a tightrope a metatile in the direction the pad holds, when that metatile is
-// open; returns 0 otherwise.
+// Hops the leader off a tightrope a metatile in the direction the pad holds,
+// when that metatile is open; returns 0 otherwise.
 Bool fdLeaderStepOffTightrope(void)
 {
     ACTOR *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);

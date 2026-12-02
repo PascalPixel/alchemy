@@ -1,49 +1,59 @@
 // Cottage rooms A (SceneIdCottageRoomsA) is a rooms map drawn as cottages.
 //
-// The game packs rooms that share a tile style onto one map, and every room on this one is Vale's.
+// The game packs rooms that share a tile style onto one map, and every room on
+// this one is Vale's.
 //
-// Each room is an entrance with a camera box of its own, named for the door it is entered by. Its
-// door takes the exit of the same number back out.
+// Each room is an entrance with a camera box of its own, named for the door it
+// is entered by. Its door takes the exit of the same number back out.
 //
 // Here are the rooms in story order, by the exits that lead in:
 //
-// - From the village (SceneIdVale, and on the stormy night SceneIdValePrologue): the house of
-//   Garet's family (COTTAGE_ROOMS_A_FROM_VALE_EAST), his grandfather the mayor, his grandmother and
-//   his parents; the house of Jenna's grandparents (COTTAGE_ROOMS_A_FROM_VALE_NORTH); and two more
-//   houses (COTTAGE_ROOMS_A_FROM_VALE_SOUTH and COTTAGE_ROOMS_A_FROM_VALE_WEST).
+// - From the village (SceneIdVale, and on the stormy night
+//   SceneIdValePrologue): the house of Garet's family
+//   (COTTAGE_ROOMS_A_FROM_VALE_EAST), his grandfather the mayor, his
+//   grandmother and his parents; the house of Jenna's grandparents
+//   (COTTAGE_ROOMS_A_FROM_VALE_NORTH); and two more houses
+//   (COTTAGE_ROOMS_A_FROM_VALE_SOUTH and COTTAGE_ROOMS_A_FROM_VALE_WEST).
 // - From the part of Vale with the Psynergy Stone (SceneIdValePlaza): the shops
-//   (COTTAGE_ROOMS_A_FROM_VALE_PLAZA_SOUTH), where the item, weapon and armor shops each open
-//   across a counter, and three houses (COTTAGE_ROOMS_A_FROM_VALE_PLAZA_NORTH,
-//   COTTAGE_ROOMS_A_FROM_VALE_PLAZA_WEST and COTTAGE_ROOMS_A_FROM_VALE_PLAZA_EAST).
-// - Unused: a ninth room drawn at the map's lower left, whose camera box no entrance gives, so no
-//   door leads in.
+//   (COTTAGE_ROOMS_A_FROM_VALE_PLAZA_SOUTH), where the item, weapon and armor
+//   shops each open across a counter, and three houses
+//   (COTTAGE_ROOMS_A_FROM_VALE_PLAZA_NORTH,
+//   COTTAGE_ROOMS_A_FROM_VALE_PLAZA_WEST and
+//   COTTAGE_ROOMS_A_FROM_VALE_PLAZA_EAST).
+// - Unused: a ninth room drawn at the map's lower left, whose camera box no
+//   entrance gives, so no door leads in.
 //
 // The actor placements and cues follow the story:
 //
-// - The stormy night of the prologue (FLAG_VALE_STORM). Everyone is out: scInit removes every
-//   resident and flashes the lightning outside, and the doors out to the village lead into the
-//   storm's scene (SceneIdValePrologue) instead (scGetExits). The jars and the barrel are empty,
-//   and six more bookcases than by day can be read, a notebook called "Study of Alchemy" among
-//   them.
-// - Three years later, the day the story begins. The villagers talk of Kraden's visitors and of
-//   Vale's law that keeps Psynergy secret from outsiders. The jars and the barrel hold coins, an
-//   Antidote and a Smoke Bomb, each found once.
-// - After the party has left Vale (FLAG_VALE_PARTY_LEFT), Jenna having been taken on Mt. Aleph.
-//   Her grandmother lies sick in bed (scInit, from COTTAGE_ROOMS_A_FROM_VALE_NORTH). The villagers
-//   talk of the quest and of Felix, and the item merchant gives Isaac a Herb as a farewell gift
+// - The stormy night of the prologue (FLAG_VALE_STORM). Everyone is out: scInit
+//   removes every resident and flashes the lightning outside, and the doors out
+//   to the village lead into the storm's scene (SceneIdValePrologue) instead
+//   (scGetExits). The jars and the barrel are empty, and six more bookcases
+//   than by day can be read, a notebook called "Study of Alchemy" among them.
+// - Three years later, the day the story begins. The villagers talk of Kraden's
+//   visitors and of Vale's law that keeps Psynergy secret from outsiders. The
+//   jars and the barrel hold coins, an Antidote and a Smoke Bomb, each found
+//   once.
+// - After the party has left Vale (FLAG_VALE_PARTY_LEFT), Jenna having been
+//   taken on Mt. Aleph. Her grandmother lies sick in bed (scInit, from
+//   COTTAGE_ROOMS_A_FROM_VALE_NORTH). The villagers talk of the quest and of
+//   Felix, and the item merchant gives Isaac a Herb as a farewell gift
 //   (FLAG_VALE_FAREWELL_HERB_RECEIVED).
-// - Back from Kalay (FLAG_KALAY_REACHED), with Ivan and Mia in the party. The first time the party
-//   enters Garet's house, scCottageRoomsAGaretComesHome plays (FLAG_GARET_CAME_HOME). His parents
-//   are wondering whether to look for him when his grandmother sees him. The family greets him,
-//   Ivan and Mia introduce themselves ("I am Mia, from Imil."), and his father is left pacing. The
-//   villagers now worry about Dora, ill since Isaac left.
+// - Back from Kalay (FLAG_KALAY_REACHED), with Ivan and Mia in the party. The
+//   first time the party enters Garet's house, scCottageRoomsAGaretComesHome
+//   plays (FLAG_GARET_CAME_HOME). His parents are wondering whether to look for
+//   him when his grandmother sees him. The family greets him, Ivan and Mia
+//   introduce themselves ("I am Mia, from Imil."), and his father is left
+//   pacing. The villagers now worry about Dora, ill since Isaac left.
 //
-// While Garet's grandfather dozes in scCottageRoomsAGaretComesHome, three letters Z
-// (ACTOR_FIRST_SLEEP_Z and the two after it) rise from him. One appears at each of ticks 10, 20 and
-// 30 of every 180 (scCottageRoomsASpawnSleepZ).
+// While Garet's grandfather dozes in scCottageRoomsAGaretComesHome, three
+// letters Z (ACTOR_FIRST_SLEEP_Z and the two after it) rise from him. One
+// appears at each of ticks 10, 20 and 30 of every 180
+// (scCottageRoomsASpawnSleepZ).
 //
-// Each starts 24 pixels above him at two fifths of its size. It grows a fortieth a tick as it
-// climbs ever more slowly and drifts right ever faster (scCottageRoomsAAdvanceSleepZ).
+// Each starts 24 pixels above him at two fifths of its size. It grows a
+// fortieth a tick as it climbs ever more slowly and drifts right ever faster
+// (scCottageRoomsAAdvanceSleepZ).
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -71,8 +81,9 @@ extern CUE            CottageRoomsACues[];
 extern CUE            CottageRoomsACuesAfterLeaving[];
 extern CUE            CottageRoomsACuesAfterKalay[];
 
-// The metatiles the rooms' things answer when searched: the barrel and the four jars (empty on the
-// stormy night), and the bookcases and notebooks, by the title their message gives.
+// The metatiles the rooms' things answer when searched: the barrel and the four
+// jars (empty on the stormy night), and the bookcases and notebooks, by the
+// title their message gives.
 typedef enum COTTAGE_ROOMS_A_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_ANTIDOTE_BARREL           = 100,
@@ -94,67 +105,88 @@ typedef enum COTTAGE_ROOMS_A_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_BEING_AN_ADEPT_BOOK       = 211
 } COTTAGE_ROOMS_A_METATILE_BEHAVIOR;
 
-// The placed actors, numbered in the order of the actor placement tables, which all place them
-// alike.
+// The placed actors, numbered in the order of the actor placement tables, which
+// all place them alike.
 //
-// CottageRoomsAActorPlacementsAfterKalay adds Garet, Ivan and Mia, who keep their characters' ids,
-// and the drifting sprites.
+// CottageRoomsAActorPlacementsAfterKalay adds Garet, Ivan and Mia, who keep
+// their characters' ids, and the drifting sprites.
 //
 // The villagers' notes quote what they say on the day the story begins.
 typedef enum COTTAGE_ROOMS_A_ACTOR_ID
 {
-    // Garet's grandfather, the mayor, an old man with white hair and a cane ("your grandpa's the
-    // mayor", vale.c). "Isaac, please take care of my grandson, Garet."
-    ACTOR_GARETS_GRANDFATHER = ACTOR_FIRST_PLACED,
-    // Garet's grandmother, an old woman with white hair. "Grandma! What's the matter? Are you
-    // choking?"
-    ACTOR_GARETS_GRANDMOTHER,
-    // Garet's father, a man with brown hair in a teal shirt. "I'm proud of you, Garet. My own
-    // son...on such an important quest!"
-    ACTOR_GARETS_FATHER,
-    // Garet's mother, a woman with orange hair under a green headscarf. "As mothers, Dora and I
-    // will always worry about you."
-    ACTOR_GARETS_MOTHER,
-    // Jenna's grandfather, a bent old man with a white beard and a cane. "My granddaughter, Jenna,
-    // is finally happy again..."
-    ACTOR_JENNAS_GRANDFATHER,
-    // Jenna's grandmother, an old woman with white hair. "Please return my precious granddaughter,
-    // Jenna, to me." Once Jenna is taken, ACTOR_WOMAN_ON_THE_SPITTING_IMAGE says she "grew sick
-    // with despair", and she lies in bed.
-    ACTOR_JENNAS_GRANDMOTHER,
-    // A woman in a green dress in Jenna's grandparents' house. "Jenna is the spitting image of her
-    // mother, whom we lost that day..."
-    ACTOR_WOMAN_ON_THE_SPITTING_IMAGE,
-    // A burly grey-haired man. "So Kraden came to Vale to study Mt. Aleph, right?"
-    ACTOR_MAN_ON_KRADENS_STUDIES,
-    // A woman in a green dress. "If there are visitors in town, we can't use our Psynergy."
-    ACTOR_WOMAN_ON_VISITORS_IN_TOWN,
-    // A young man with brown hair. "Do you ever dream of seeing the world outside the village?"
-    ACTOR_YOUNG_MAN_DREAMING_OF_LEAVING,
-    // A woman with fair hair. "Few people outside of Vale possess the power of Psynergy. That's why
-    // we need permission to leave the village..."
-    ACTOR_WOMAN_ON_PERMISSION_TO_LEAVE,
-    // A strongman. "I hear old man Kraden's got some visitors. Let's go use our Psynergy to scare
-    // 'em!"
-    ACTOR_STRONGMAN_SCARING_VISITORS,
+    ACTOR_GARETS_GRANDFATHER = ACTOR_FIRST_PLACED, // Garet's grandfather, the
+                                                   // mayor, an old man with
+                                                   // white hair and a cane
+                                                   // ("your grandpa's the
+                                                   // mayor", vale.c). "Isaac,
+                                                   // please take care of my
+                                                   // grandson, Garet."
+    ACTOR_GARETS_GRANDMOTHER,                      // Garet's grandmother, an
+                                                   // old woman with white hair.
+                                                   // "Grandma! What's the
+                                                   // matter? Are you choking?"
+    ACTOR_GARETS_FATHER,                           // Garet's father, a man with
+                                                   // brown hair in a teal
+                                                   // shirt. "I'm proud of you,
+                                                   // Garet. My own son...on
+                                                   // such an important quest!"
+    ACTOR_GARETS_MOTHER,                           // Garet's mother, a woman
+                                                   // with orange hair under a
+                                                   // green headscarf. "As
+                                                   // mothers, Dora and I will
+                                                   // always worry about you."
+    ACTOR_JENNAS_GRANDFATHER,                      // Jenna's grandfather, a
+                                                   // bent old man with a white
+                                                   // beard and a cane. "My
+                                                   // granddaughter, Jenna, is
+                                                   // finally happy again..."
+    ACTOR_JENNAS_GRANDMOTHER,            // Jenna's grandmother, an old woman
+                                         // with white hair. "Please return my
+                                         // precious granddaughter, Jenna, to
+                                         // me." Once Jenna is taken,
+                                         // ACTOR_WOMAN_ON_THE_SPITTING_IMAGE
+                                         // says she "grew sick with despair",
+                                         // and she lies in bed.
+    ACTOR_WOMAN_ON_THE_SPITTING_IMAGE,   // A woman in a green dress in Jenna's
+                                         // grandparents' house. "Jenna is the
+                                         // spitting image of her mother, whom
+                                         // we lost that day..."
+    ACTOR_MAN_ON_KRADENS_STUDIES,        // A burly grey-haired man. "So Kraden
+                                         // came to Vale to study Mt. Aleph,
+                                         // right?"
+    ACTOR_WOMAN_ON_VISITORS_IN_TOWN,     // A woman in a green dress. "If there
+                                         // are visitors in town, we can't use
+                                         // our Psynergy."
+    ACTOR_YOUNG_MAN_DREAMING_OF_LEAVING, // A young man with brown hair. "Do you
+                                         // ever dream of seeing the world
+                                         // outside the village?"
+    ACTOR_WOMAN_ON_PERMISSION_TO_LEAVE,  // A woman with fair hair. "Few people
+                                         // outside of Vale possess the power of
+                                         // Psynergy. That's why we need
+                                         // permission to leave the village..."
+    ACTOR_STRONGMAN_SCARING_VISITORS,    // A strongman. "I hear old man
+                                         // Kraden's got some visitors. Let's go
+                                         // use our Psynergy to scare 'em!"
     ACTOR_ITEM_MERCHANT,
-    // A bald man in a red tunic.
-    ACTOR_WEAPON_MERCHANT,
-    // A young man with brown hair in a green shirt.
-    ACTOR_ARMOR_MERCHANT,
-    // Three letters Z that drift up from Garet's grandfather as he sleeps.
-    ACTOR_FIRST_SLEEP_Z
+    ACTOR_WEAPON_MERCHANT,               // A bald man in a red tunic.
+    ACTOR_ARMOR_MERCHANT,                // A young man with brown hair in a
+                                         // green shirt.
+    ACTOR_FIRST_SLEEP_Z                  // Three letters Z that drift up from
+                                         // Garet's grandfather as he sleeps.
 } COTTAGE_ROOMS_A_ACTOR_ID;
 
-// Animations of the houses' sprites beyond ACTOR_ANIMATION, as their animation tables and ticks
-// under graphics/sprite draw them.
+// Animations of the houses' sprites beyond ACTOR_ANIMATION, as their animation
+// tables and ticks under graphics/sprite draw them.
 typedef enum COTTAGE_ROOMS_A_ANIMATION
 {
-    // Garet's grandfather standing with his eyes shut, asleep (old_man_with_white_hair.png).
-    ANIM_GRANDFATHER_ASLEEP     = 5,
-    // Garet's grandfather glancing quickly from side to side (old_man_with_white_hair.png).
-    ANIM_GRANDFATHER_LOOK_ABOUT = 6,
-    // Jenna's grandmother lying in bed, only her head on the pillow (old_woman.png).
+    ANIM_GRANDFATHER_ASLEEP     = 5, // Garet's grandfather standing with his
+                                     // eyes shut, asleep
+                                     // (old_man_with_white_hair.png).
+    ANIM_GRANDFATHER_LOOK_ABOUT = 6, // Garet's grandfather glancing quickly
+                                     // from side to side
+                                     // (old_man_with_white_hair.png).
+    // Jenna's grandmother lying in bed, only her head on the pillow
+    // (old_woman.png).
     ANIM_GRANDMOTHER_IN_BED     = 5
 } COTTAGE_ROOMS_A_ANIMATION;
 
@@ -166,8 +198,8 @@ enum
     SHOP_VALE_ITEMS   = 3
 };
 
-// The map's paused tileset animation that redraws Jenna's grandmother's bed with her lying sick in
-// it.
+// The map's paused tileset animation that redraws Jenna's grandmother's bed
+// with her lying sick in it.
 #define JENNAS_GRANDMOTHERS_SICKBED_ANIMATION 4
 
 static void scCottageRoomsAGaretComesHome(void);
@@ -205,8 +237,8 @@ const Uint32 *scGetExits(void)
     return CottageRoomsAExits;
 }
 
-// Selects the actor placements for the current visit to Vale, and marks which of their actors are
-// in view.
+// Selects the actor placements for the current visit to Vale, and marks which
+// of their actors are in view.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     ACTOR_PLACE *table;
@@ -245,8 +277,9 @@ static void scCottageRoomsAAskAboutKradensStudies(void)
     fdScriptStart();
     fdScriptSetMessageId(MsgValeKradenCameToStudyMt);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_MAN_ON_KRADENS_STUDIES, 6);
-    // "So Kraden came to Vale to study Mt. Aleph, right?" Yes: "He said he was studying Mt. Aleph
-    // and Alchemy and the..." No: "But I thought... Well, whatever. If he furthers the wisdom..."
+    // "So Kraden came to Vale to study Mt. Aleph, right?" Yes: "He said he was
+    // studying Mt. Aleph and Alchemy and the..." No: "But I thought... Well,
+    // whatever. If he furthers the wisdom..."
     fdScriptAskYesNo(ACTOR_MAN_ON_KRADENS_STUDIES, 0);
     fdScriptEnd();
 }
@@ -256,16 +289,17 @@ static void scCottageRoomsAAskToScareVisitors(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgValeLetsScareKradensVisitors);
-    fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_STRONGMAN_SCARING_VISITORS, 6);
-    // "I hear old man Kraden's got some visitors. Let's go use our..." Yes: "You're more of a
-    // prankster than I thought, Isaac. I like that." No: "What? You're too serious, Isaac... Only
-    // someone who has..."
+    fdActorFaceEachOther(
+        ACTOR_PARTY_LEADER, ACTOR_STRONGMAN_SCARING_VISITORS, 6);
+    // "I hear old man Kraden's got some visitors. Let's go use our..." Yes:
+    // "You're more of a prankster than I thought, Isaac. I like that." No:
+    // "What? You're too serious, Isaac... Only someone who has..."
     fdScriptAskYesNo(ACTOR_STRONGMAN_SCARING_VISITORS, 0);
     fdScriptEnd();
 }
 
-// In Vale's shops after the party has left Vale, the item merchant gives Isaac a Herb as a farewell
-// gift, and afterwards urges him to save Jenna.
+// In Vale's shops after the party has left Vale, the item merchant gives Isaac
+// a Herb as a farewell gift, and afterwards urges him to save Jenna.
 static void scCottageRoomsAGiveFarewellHerb(void)
 {
     Sint32 gift;
@@ -277,7 +311,8 @@ static void scCottageRoomsAGiveFarewellHerb(void)
         // "You must save Jenna! You must, Isaac!"
         fdScriptShowMessage(ACTOR_ITEM_MERCHANT, 0);
         scFieldActorWatchAndStartScript(ACTOR_ITEM_MERCHANT,
-                                        ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
+                                        ACTOR_WATCH_KEEP_MOTION
+                                            | ACTOR_PARTY_LEADER,
                                         CottageRoomsAFaceTargetScript);
     }
     else
@@ -294,15 +329,15 @@ static void scCottageRoomsAGiveFarewellHerb(void)
     fdScriptEnd();
 }
 
-// A woman in a green dress asks whether the people who caused the eruption had strange powers, in a
-// house of Vale after the party has left.
+// A woman in a green dress asks whether the people who caused the eruption had
+// strange powers, in a house of Vale after the party has left.
 static void scCottageRoomsAAskAboutStrangePowers(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgValeTheCulpritsHadStrangePowers);
-    // "They say the people who caused this whole mess had strange..." Yes: "If they were using
-    // Psynergy... That means there are towns..." No: "If that's the case, then I don't need to
-    // worry. It means..."
+    // "They say the people who caused this whole mess had strange..." Yes: "If
+    // they were using Psynergy... That means there are towns..." No: "If that's
+    // the case, then I don't need to worry. It means..."
     fdScriptAskYesNo(ACTOR_WOMAN_ON_VISITORS_IN_TOWN, 0);
     fdScriptEnd();
 }
@@ -312,8 +347,9 @@ static void scCottageRoomsAAskAboutDora(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgValeDidYouHearAboutDora);
-    // "Did you hear us talking about Dora just now?" Yes: "Dora told us not to worry...that it's
-    // just a fever. Don't..." No: "You didn't hear? But you look concerned. We'll be looking..."
+    // "Did you hear us talking about Dora just now?" Yes: "Dora told us not to
+    // worry...that it's just a fever. Don't..." No: "You didn't hear? But you
+    // look concerned. We'll be looking..."
     fdScriptAskYesNo(ACTOR_GARETS_FATHER, 0);
     fdScriptEnd();
 }
@@ -334,16 +370,18 @@ static void scCottageRoomsALeaveThroughDoor(Sint32 exitNumber)
     if (gmFlagGet(FLAG_VALE_STORM) != 0)
         fdWeatherStopLightning();
     sySoundPlay(SE_MAP_EXIT);
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     syImportScriptSetExitRequest(exitNumber);
 }
 
-// The rooms' doors: stepping on a door's metatile, whose metatile behavior is its exit's number,
-// takes that exit back out, in every table. On the stormy night the exits to SceneIdVale lead to
-// the storm's scene (SceneIdValePrologue) instead. A room's exit has its entrance's number.
+// The rooms' doors: stepping on a door's metatile, whose metatile behavior is
+// its exit's number, takes that exit back out, in every table. On the stormy
+// night the exits to SceneIdVale lead to the storm's scene
+// (SceneIdValePrologue) instead. A room's exit has its entrance's number.
 
 // Leaves the house where a young man dreams of leaving.
 static void scCottageRoomsALeaveToValeWest(void)
@@ -396,7 +434,8 @@ static void scCottageRoomsALeaveToValePlazaNorth(void)
 // Sets up a house of Vale as the party arrives.
 Sint32 scInit(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     // On the stormy night every resident is out, and lightning flashes outside.
     if (gmFlagGet(FLAG_VALE_STORM) != 0)
     {
@@ -433,7 +472,8 @@ Sint32 scInit(void)
                 scCottageRoomsAGaretComesHome();
             }
         }
-        fdActorGet(ACTOR_GARETS_FATHER)->collisionFlags |= ACTOR_BLOCKED_BY_SOLID;
+        fdActorGet(ACTOR_GARETS_FATHER)->collisionFlags |=
+            ACTOR_BLOCKED_BY_SOLID;
     }
     // Once Jenna is taken, her grandmother lies sick in bed.
     if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_A_FROM_VALE_NORTH)
@@ -442,14 +482,16 @@ Sint32 scInit(void)
         {
             fdActorSetPos(ACTOR_JENNAS_GRANDMOTHER, 454, 150);
             fdActorSetSpriteFlags(fdActorGet(ACTOR_JENNAS_GRANDMOTHER), 0);
-            fdActorSetAnimation(ACTOR_JENNAS_GRANDMOTHER, ANIM_GRANDMOTHER_IN_BED);
+            fdActorSetAnimation(ACTOR_JENNAS_GRANDMOTHER,
+                                ANIM_GRANDMOTHER_IN_BED);
             fdTilesetAnimationResume(JENNAS_GRANDMOTHERS_SICKBED_ANIMATION);
         }
     }
     return 0;
 }
 
-// In Vale's shops, opens the weapon shop across the counter, or the merchant speaks.
+// In Vale's shops, opens the weapon shop across the counter, or the merchant
+// speaks.
 static void scCottageRoomsATalkToWeaponMerchant(void)
 {
     if (FACING_IS_NORTH(fdActorGet(ACTOR_PARTY_LEADER)->facing))
@@ -462,8 +504,9 @@ static void scCottageRoomsATalkToWeaponMerchant(void)
     if (gmFlagGet(FLAG_KALAY_REACHED) != 0)
     {
         fdScriptSetMessageId(MsgValeYouCameBack);
-        // "Oh, it's you, Isaac. You came back?" Yes: "Vale won't be very quiet anymore... But I'm
-        // glad to see you...." No: "Oh, you're not back for good? That's too bad."
+        // "Oh, it's you, Isaac. You came back?" Yes: "Vale won't be very quiet
+        // anymore... But I'm glad to see you...." No: "Oh, you're not back for
+        // good? That's too bad."
         fdScriptAskYesNo(ACTOR_WEAPON_MERCHANT, 0);
     }
     else
@@ -481,7 +524,8 @@ static void scCottageRoomsATalkToWeaponMerchant(void)
     fdScriptEnd();
 }
 
-// In Vale's shops, opens the armor shop across the counter, or the merchant speaks.
+// In Vale's shops, opens the armor shop across the counter, or the merchant
+// speaks.
 static void scCottageRoomsATalkToArmorMerchant(void)
 {
     if (FACING_IS_NORTH(fdActorGet(ACTOR_PARTY_LEADER)->facing))
@@ -511,7 +555,8 @@ static void scCottageRoomsATalkToArmorMerchant(void)
     }
 }
 
-// In Vale's shops, opens the item shop across the counter, or the merchant speaks.
+// In Vale's shops, opens the item shop across the counter, or the merchant
+// speaks.
 static void scCottageRoomsATalkToItemMerchant(void)
 {
     if (FACING_IS_NORTH(fdActorGet(ACTOR_PARTY_LEADER)->facing))
@@ -556,7 +601,8 @@ static inline void scCottageRoomsAFamilyNods(void)
 }
 
 // Has an actor squash and spring back once while it plays an animation through.
-static inline void scCottageRoomsAPlayRepeatedAnimationAndWait(Sint32 actorId, Sint32 animation)
+static inline void scCottageRoomsAPlayRepeatedAnimationAndWait(Sint32 actorId,
+                                                               Sint32 animation)
 {
     fdActorStartRepeatedMotion(actorId, 1);
     fdActorSetAnimationAndWait(actorId, animation);
@@ -570,7 +616,8 @@ static void scCottageRoomsAGaretComesHome(void)
     EVENT_FUNC    timedUpdate;
     const Sint32 *partyScript;
 
-    // The party walks in while Garet's grandfather dozes, sleep drifting up from him.
+    // The party walks in while Garet's grandfather dozes, sleep drifting up
+    // from him.
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     sySynch(1);
@@ -587,7 +634,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorGet(ACTOR_FIRST_SLEEP_Z)->motionFlags     = motionFlags;
     fdActorGet(ACTOR_FIRST_SLEEP_Z + 1)->motionFlags = motionFlags;
     fdActorGet(ACTOR_FIRST_SLEEP_Z + 2)->motionFlags = motionFlags;
-    timedUpdate                                      = scCottageRoomsASpawnSleepZ;
+    timedUpdate = scCottageRoomsASpawnSleepZ;
     sySetTickEvent(timedUpdate, EVENT_PASS_TICK);
     sySynch(1);
     FieldStateWork->transitionFrame = 32;
@@ -617,18 +664,26 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorSetAnimation(ACTOR_IVAN, ANIM_STAND);
     fdScriptWait(10);
     scFieldActorWatchAndStartScript(ACTOR_PARTY_LEADER,
-                                    ACTOR_WATCH_KEEP_MOTION | ACTOR_GARETS_FATHER,
+                                    ACTOR_WATCH_KEEP_MOTION
+                                        | ACTOR_GARETS_FATHER,
                                     CottageRoomsAFaceTargetScript);
-    scFieldActorWatchAndStartScript(
-        ACTOR_GARET, ACTOR_WATCH_KEEP_MOTION | ACTOR_GARETS_FATHER, CottageRoomsAFaceTargetScript);
-    scFieldActorWatchAndStartScript(
-        ACTOR_IVAN, ACTOR_WATCH_KEEP_MOTION | ACTOR_GARETS_FATHER, CottageRoomsAFaceTargetScript);
-    scFieldActorWatchAndStartScript(
-        ACTOR_MIA, ACTOR_WATCH_KEEP_MOTION | ACTOR_GARETS_FATHER, CottageRoomsAFaceTargetScript);
+    scFieldActorWatchAndStartScript(ACTOR_GARET,
+                                    ACTOR_WATCH_KEEP_MOTION
+                                        | ACTOR_GARETS_FATHER,
+                                    CottageRoomsAFaceTargetScript);
+    scFieldActorWatchAndStartScript(ACTOR_IVAN,
+                                    ACTOR_WATCH_KEEP_MOTION
+                                        | ACTOR_GARETS_FATHER,
+                                    CottageRoomsAFaceTargetScript);
+    scFieldActorWatchAndStartScript(ACTOR_MIA,
+                                    ACTOR_WATCH_KEEP_MOTION
+                                        | ACTOR_GARETS_FATHER,
+                                    CottageRoomsAFaceTargetScript);
     fdScriptWait(300);
     fdCameraGetActor()->motionFlags = motionFlags;
-    // The camera pans slowly up to Garet's parents. His father, pacing, asks whether they should
-    // look for Garet; Isaac still does not know about Dora. His mother teases that he misses Garet.
+    // The camera pans slowly up to Garet's parents. His father, pacing, asks
+    // whether they should look for Garet; Isaac still does not know about Dora.
+    // His mother teases that he misses Garet.
     fdCameraSetSpeed(0.1);
     fdCameraMoveTo(786, 0, 430, 1);
     fdScriptWait(240);
@@ -642,45 +697,61 @@ static void scCottageRoomsAGaretComesHome(void)
     fdScriptSetMessageId(MsgValeHeyEllipsis);
     // "Hey..."
     scFieldScriptShowMessageThenWait(
-        SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_GARETS_FATHER, 0, 20);
+        SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_GARETS_FATHER,
+        0,
+        20);
     fdActorStop(ACTOR_PARTY_LEADER);
     fdActorStop(ACTOR_GARET);
     fdActorStop(ACTOR_IVAN);
     fdActorStop(ACTOR_MIA);
-    fdActorShowEmote(ACTOR_GARETS_MOTHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorShowEmote(
+        ACTOR_GARETS_MOTHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     // "What?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 20);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_GARETS_FATHER, 2);
     fdScriptWait(40);
     // "Shouldn't we look for Garet?"
     scFieldScriptShowMessageThenWait(
-        SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_GARETS_FATHER, 0, 10);
+        SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_GARETS_FATHER,
+        0,
+        10);
     fdActorFaceDirection(ACTOR_GARETS_MOTHER, FACING_SOUTH_SOUTHWEST, 10);
     // "Why?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 40);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 40);
     fdActorRunRepeatedMotion(ACTOR_GARETS_FATHER, 2);
     fdScriptWait(20);
     // "Isaac still doesn't know about Dora...right? Someone should..."
     scFieldScriptShowMessageThenWait(
-        SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_GARETS_FATHER, 0, 20);
+        SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_GARETS_FATHER,
+        0,
+        20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 80);
-    fdActorShowEmote(ACTOR_GARETS_MOTHER, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
+    fdActorShowEmote(
+        ACTOR_GARETS_MOTHER, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     // "You miss Garet, don't you? You're looking for an excuse to..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 40);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 40);
     fdActorStartRepeatedMotion(ACTOR_GARETS_FATHER, 2);
     fdActorShowEmote(ACTOR_GARETS_FATHER, EMOTE_IN_FRONT | EMOTE_WINCE, 20);
     fdActorSetAnimation(ACTOR_GARETS_FATHER, ANIM_SHAKE_HEAD);
     // "What? No! I just..."
-    fdScriptShowMessageThenWait(
-        SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_GARETS_FATHER, 0, 10);
+    fdScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT
+                                    | ACTOR_GARETS_FATHER,
+                                0,
+                                10);
     scCottageRoomsAPlayRepeatedAnimationAndWait(ACTOR_GARETS_MOTHER, ANIM_NOD);
     fdScriptWait(20);
-    scCottageRoomsAPlayRepeatedAnimationAndWait(ACTOR_GARETS_FATHER, ANIM_SHAKE_HEAD);
+    scCottageRoomsAPlayRepeatedAnimationAndWait(ACTOR_GARETS_FATHER,
+                                                ANIM_SHAKE_HEAD);
     scCottageRoomsAPlayRepeatedAnimationAndWait(ACTOR_GARETS_MOTHER, ANIM_NOD);
-    scCottageRoomsAPlayRepeatedAnimationAndWait(ACTOR_GARETS_FATHER, ANIM_SHAKE_HEAD);
-    // Garet's grandmother sees him and chokes on her words; his mother asks if she is choking, his
-    // father thinks she misses Garet too.
-    fdActorShowEmote(ACTOR_GARETS_GRANDMOTHER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+    scCottageRoomsAPlayRepeatedAnimationAndWait(ACTOR_GARETS_FATHER,
+                                                ANIM_SHAKE_HEAD);
+    // Garet's grandmother sees him and chokes on her words; his mother asks if
+    // she is choking, his father thinks she misses Garet too.
+    fdActorShowEmote(
+        ACTOR_GARETS_GRANDMOTHER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorRunRepeatedMotion(ACTOR_GARETS_GRANDMOTHER, 1);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_GARETS_GRANDMOTHER, FACING_EAST_SOUTHEAST, 40);
@@ -689,35 +760,41 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorRunRepeatedMotion(ACTOR_GARETS_GRANDMOTHER, 3);
     fdScriptWait(40);
     // "Guh... Gah... Ugh..."
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 40);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 40);
     fdActorSetAnimation(ACTOR_GARETS_MOTHER, ANIM_STILL);
     fdActorRunRepeatedMotion(ACTOR_GARETS_MOTHER, 2);
     // "Grandma! What's the matter? Are you choking?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDMOTHER, ANIM_SHAKE_HEAD);
     fdActorRunRepeatedMotion(ACTOR_GARETS_GRANDMOTHER, 2);
     // "It's... It's Garet!"
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 10);
-    fdActorShowEmote(ACTOR_GARETS_FATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 10);
+    fdActorShowEmote(
+        ACTOR_GARETS_FATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirection(ACTOR_GARETS_FATHER, FACING_SOUTH_SOUTHWEST, 40);
     fdActorSetAnimationAndWait(ACTOR_GARETS_FATHER, ANIM_NOD);
     // "She must miss Garet, too..."
-    fdScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_FATHER, 0, 10);
+    fdScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_FATHER, 0, 10);
     // No, it really is Garet: both parents turn and call his name together.
     fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDMOTHER, ANIM_SHAKE_HEAD);
     fdActorFaceDirection(ACTOR_GARETS_GRANDMOTHER, FACING_NORTH_NORTHEAST, 10);
     fdActorJump(ACTOR_GARETS_GRANDMOTHER, 2, 0);
     fdActorSetAnimation(ACTOR_GARETS_GRANDMOTHER, ANIM_SHAKE_HEAD);
     // "No, it's really Garet! Look, look!"
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 10);
     fdActorShowEmote(ACTOR_GARETS_MOTHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARETS_FATHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorFaceDirection(ACTOR_GARETS_FATHER, FACING_NORTH_NORTHEAST, 80);
     fdActorFaceDirection(ACTOR_GARETS_FATHER, FACING_SOUTH_SOUTHWEST, 60);
     fdActorStartRepeatedMotion(ACTOR_GARETS_FATHER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARETS_MOTHER, 2);
-    // His father's "Garet!" and his mother's "Oh, Garet...!" at once, each window and portrait
-    // placed in tiles.
+    // His father's "Garet!" and his mother's "Oh, Garet...!" at once, each
+    // window and portrait placed in tiles.
     scFieldScriptShowTwoMessagesAndWait(
         ACTOR_GARETS_FATHER, 11, 6, 6, 6, ACTOR_GARETS_MOTHER, 12, 1, 7, 1, 0);
     fdScriptWait(20);
@@ -732,27 +809,32 @@ static void scCottageRoomsAGaretComesHome(void)
     // His grandfather wakes, and the sleep stops drifting.
     syCloseEvent(timedUpdate);
     fdScriptWait(40);
-    fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDFATHER, ANIM_GRANDFATHER_LOOK_ABOUT);
+    fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDFATHER,
+                               ANIM_GRANDFATHER_LOOK_ABOUT);
     fdScriptWait(20);
     // "What, Garet?"
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDFATHER, 0, 20);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDFATHER, 0, 20);
     // The grandfather looks about, then jumps up with Garet's name.
     fdCameraMoveTo(750, 0, 451, 1);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_GARETS_MOTHER, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_GARETS_FATHER, FACING_SOUTH_SOUTHWEST, 10);
     fdActorFaceDirection(ACTOR_GARETS_GRANDFATHER, FACING_EAST_SOUTHEAST, 40);
-    fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorShowEmote(
+        ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorFaceDirection(ACTOR_GARETS_GRANDFATHER, FACING_SOUTH_SOUTHEAST, 20);
     fdActorFaceDirection(ACTOR_GARETS_GRANDFATHER, FACING_EAST_SOUTHEAST, 20);
     fdActorFaceDirection(ACTOR_GARETS_GRANDFATHER, FACING_SOUTH_SOUTHEAST, 40);
-    fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDFATHER, ANIM_GRANDFATHER_LOOK_ABOUT);
+    fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDFATHER,
+                               ANIM_GRANDFATHER_LOOK_ABOUT);
     fdScriptWait(60);
     fdActorJump(ACTOR_GARETS_GRANDFATHER, 6, 0);
     // "Oh, Garet...!"
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDFATHER, 0, 20);
-    // Garet goes to him; the grandfather asks whether the Wise One's mission is done, and a no
-    // skips one line of Garet's father.
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDFATHER, 0, 20);
+    // Garet goes to him; the grandfather asks whether the Wise One's mission is
+    // done, and a no skips one line of Garet's father.
     fdActorSetSpeed(ACTOR_GARET, 1.6);
     fdActorWalkToAndWait(ACTOR_GARET, 789, 473);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST_SOUTHWEST, 20);
@@ -775,12 +857,14 @@ static void scCottageRoomsAGaretComesHome(void)
     fdCameraMoveTo(777, 0, 428, 1);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_GARETS_FATHER, 2);
-    // Yes: "Oh, you mean it's going well? You probably have to continue on soon, then." No: "Not
-    // yet? Well, I'm glad you're home, even if it's just for a little while..."
+    // Yes: "Oh, you mean it's going well? You probably have to continue on
+    // soon, then." No: "Not yet? Well, I'm glad you're home, even if it's just
+    // for a little while..."
     fdScriptShowMessage(ACTOR_GARETS_FATHER, 0);
     fdActorSetAnimationAndWait(ACTOR_GARETS_MOTHER, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
-    // His mother knows he is leaving again soon; his grandparents are glad to see him well.
+    // His mother knows he is leaving again soon; his grandparents are glad to
+    // see him well.
     fdScriptSetMessageId(MsgValeYoureLeavingAgainSoon);
     // "You're leaving again soon...aren't you?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0);
@@ -850,7 +934,8 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorFaceDirection(ACTOR_GARETS_MOTHER, FACING_SOUTH_SOUTHWEST, 0);
     fdActorShowEmote(ACTOR_GARETS_MOTHER, EMOTE_IN_FRONT | EMOTE_SMILE, 40);
     // "Nice to meet you. Please look after young Garet for us."
-    fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 20);
+    fdScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 20);
     fdCameraMoveTo(777, 0, 468, 1);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_IVAN, FACING_WEST_SOUTHWEST, 0);
@@ -860,7 +945,8 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorSetAnimation(ACTOR_IVAN, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
     fdScriptWait(20);
-    // His father sends them off to rest; the party walks out and he goes back to pacing.
+    // His father sends them off to rest; the party walks out and he goes back
+    // to pacing.
     fdActorRunRepeatedMotion(ACTOR_GARETS_FATHER, 1);
     fdScriptWait(20);
     fdActorSetAnimation(ACTOR_GARETS_FATHER, ANIM_NOD);
@@ -914,7 +1000,8 @@ static void scCottageRoomsASpawnSleepZ(void)
     {
         fdActorSetPosFX(actorId, origin->x.fixed, origin->z.fixed);
     }
-    // The Z starts again above his head at two fifths of full size, drifting east and up.
+    // The Z starts again above his head at two fifths of full size, drifting
+    // east and up.
     actor->scaleX = toFIXED(2) / 5;
     actor->scaleY = toFIXED(2) / 5;
     {
@@ -934,8 +1021,9 @@ Sint32 CottageRoomsAFaceTargetScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// Garet's father paces the room: he walks west, turns slowly through south to face east, walks back
-// and turns about to face west, a quarter or half turn over 16 ticks.
+// Garet's father paces the room: he walks west, turns slowly through south to
+// face east, walks back and turns about to face west, a quarter or half turn
+// over 16 ticks.
 Sint32 CottageRoomsAFatherPacingScript[] = {
     SC_SPEED(0.6),
     SC_ACCELERATION(0.3),
@@ -976,7 +1064,8 @@ Sint32 CottageRoomsAPartyLeavesScript[] = {
     SC_END,
 };
 
-// A Z drifts up for 60 ticks, then is taken off the stage until it is sent again.
+// A Z drifts up for 60 ticks, then is taken off the stage until it is sent
+// again.
 Sint32 CottageRoomsASleepZScript[] = {
     SC_CALL(scCottageRoomsAAdvanceSleepZ),
     SC_WAIT(1),
@@ -987,7 +1076,15 @@ Sint32 CottageRoomsASleepZScript[] = {
 };
 
 SCENE_ENTRANCE CottageRoomsAEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 120,
+     0, 100,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {COTTAGE_ROOMS_A_FROM_VALE_WEST,
      CONDITION_ALWAYS, 96,
      0, 222,
@@ -1049,33 +1146,55 @@ SCENE_ENTRANCE CottageRoomsAEntrances[] = {
 
 Uint32 CottageRoomsAExits[] = {
     SCENE_EXITS(CottageRoomsA),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_WEST, Vale, VALE_FROM_COTTAGE_ROOMS_A_WEST),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_NORTH, Vale, VALE_FROM_COTTAGE_ROOMS_A_NORTH),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_A_WEST),
     SCENE_EXIT(
-        COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_A_SOUTH),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_SOUTH, Vale, VALE_FROM_COTTAGE_ROOMS_A_SOUTH),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_EAST, Vale, VALE_FROM_COTTAGE_ROOMS_A_EAST),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_A_EAST),
+        COTTAGE_ROOMS_A_TO_VALE_WEST, Vale, VALE_FROM_COTTAGE_ROOMS_A_WEST),
     SCENE_EXIT(
-        COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_A_NORTH),
+        COTTAGE_ROOMS_A_TO_VALE_NORTH, Vale, VALE_FROM_COTTAGE_ROOMS_A_NORTH),
+    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_WEST),
+    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_SOUTH),
+    SCENE_EXIT(
+        COTTAGE_ROOMS_A_TO_VALE_SOUTH, Vale, VALE_FROM_COTTAGE_ROOMS_A_SOUTH),
+    SCENE_EXIT(
+        COTTAGE_ROOMS_A_TO_VALE_EAST, Vale, VALE_FROM_COTTAGE_ROOMS_A_EAST),
+    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_EAST),
+    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_NORTH),
     SCENE_EXITS_END,
 };
 
 Uint32 CottageRoomsAStormExits[] = {
     SCENE_EXITS(CottageRoomsA),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_WEST, ValePrologue, VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_WEST),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_A_TO_VALE_NORTH, ValePrologue, VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_NORTH),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_A_WEST),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_A_SOUTH),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_A_TO_VALE_SOUTH, ValePrologue, VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_SOUTH),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_EAST, ValePrologue, VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_EAST),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_A_EAST),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_A_NORTH),
+    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_WEST,
+               ValePrologue,
+               VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_WEST),
+    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_NORTH,
+               ValePrologue,
+               VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_NORTH),
+    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_WEST),
+    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_SOUTH),
+    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_SOUTH,
+               ValePrologue,
+               VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_SOUTH),
+    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_EAST,
+               ValePrologue,
+               VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_EAST),
+    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_EAST),
+    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_NORTH),
     SCENE_EXITS_END,
 };
 

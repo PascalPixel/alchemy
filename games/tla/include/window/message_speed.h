@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_MESSAGE_SPEED_H
 #define ALCHEMY_MESSAGE_SPEED_H
 
-// The message speed setting and the typing tables it picks a row of (message_speed.c).
+// The message speed setting and the typing tables it picks a row of
+// (message_speed.c).
 
 #include "types.h"
 

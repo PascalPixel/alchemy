@@ -1,21 +1,25 @@
 // Condemn. Part of battle_effect.c.
 
-#define CONDEMN_TICKS                      104
-#define CONDEMN_SWING_TICK                 72 // the reaper swings, in a white flash
+#define CONDEMN_TICKS      104
+#define CONDEMN_SWING_TICK 72 // the reaper swings, in a white flash
 // How far the reaper sways across and up and down as it circles, in pixels.
-#define CONDEMN_SWAY_X                     16
-#define CONDEMN_SWAY_Y                     4
+#define CONDEMN_SWAY_X     16
+#define CONDEMN_SWAY_Y     4
 
-// The pictures Condemn draws: the reaper raised and swinging, the crescent its scythe leaves and
-// the crescent's four fades.
-#define CONDEMN_PICTURES                   7
-// Where `picture`, one of Condemn's pictures, is drawn, by the casting side's `column` and `row`.
-#define CONDEMN_PICTURE_X(column, picture) CondemnPictureX[(column) * CONDEMN_PICTURES + (picture)]
-#define CONDEMN_PICTURE_Y(row, picture)    CondemnPictureY[(row) * CONDEMN_PICTURES + (picture)]
+// The pictures Condemn draws: the reaper raised and swinging, the crescent its
+// scythe leaves and the crescent's four fades.
+#define CONDEMN_PICTURES   7
+// Where `picture`, one of Condemn's pictures, is drawn, by the casting side's
+// `column` and `row`.
+#define CONDEMN_PICTURE_X(column, picture)                                     \
+    CondemnPictureX[(column) * CONDEMN_PICTURES + (picture)]
+#define CONDEMN_PICTURE_Y(row, picture)                                        \
+    CondemnPictureY[(row) * CONDEMN_PICTURES + (picture)]
 
-// A hooded reaper with a scythe circles in, fading out through a ripple as it jumps closer twice,
-// the second time onto the first target; the screen flashes white, the reaper swings, and the red
-// crescent its scythe leaves fades while the target is knocked back and the screen shakes.
+// A hooded reaper with a scythe circles in, fading out through a ripple as it
+// jumps closer twice, the second time onto the first target; the screen flashes
+// white, the reaper swings, and the red crescent its scythe leaves fades while
+// the target is knocked back and the screen shakes.
 //
 // Abilities: Condemn.
 void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
@@ -25,26 +29,30 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
     // what the canvas is cleared to after each copy
     Sint32               transferValue = 0;
     BLITTER_PAIR         draw;
-    // LEFTOVER(frame): position[1], which the ROM's frame reserves and never touches; as one
-    // SCREEN_POINT.
+    // LEFTOVER(frame): position[1], which the ROM's frame reserves and never
+    // touches; as one SCREEN_POINT.
     SCREEN_POINT         pos[2];
     FIXED                swayCenter[2];
     Sint32               drawReaper;
     Sint32               pictureColumn;
     Sint32               pictureRow;
-    Uint8               *cells; // the cell buffer, held across the reveal sheet's load
+    Uint8               *cells; // the cell buffer, held across the reveal
+                                // sheet's load
     Sint32               frame;
 
     btEffectStartTiledCanvas(BGCNT_WRAP);
     REG_BG2PA    = Q_8_8(1);
     cells        = MapGridMetatileBuffer;
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    btResourceLoadAndDecompress(RESOURCE_COUNTER_REVEAL_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_COUNTER_REVEAL_SHEET, state->sheet, 1, 1);
     btResourceLoadAndDecompress(RESOURCE_RED_CRESCENT_SHEET_A, cells, 1, 0);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
-    draw[0] = RamHeapSlots->ramCode;
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_TRANSPARENT);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
+    draw[0] = RamHeapSlots->ramCode;
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        BLITTER_TRANSPARENT);
     draw[1] = RamHeapSlots->ramCodePaired;
     sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, transferValue);
@@ -69,10 +77,13 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
         Sint32 *scanline;
 
         spin    = frame * (TRIG_TURN / 128);
-        screenX = FIXEDtoINT(swayCenter[0]) + FIXEDtoINT(sySin(spin) * CONDEMN_SWAY_X) + 48;
-        screenY = FIXEDtoINT(swayCenter[1]) + FIXEDtoINT(syCos(spin) * CONDEMN_SWAY_Y) + 16;
+        screenX = FIXEDtoINT(swayCenter[0])
+                + FIXEDtoINT(sySin(spin) * CONDEMN_SWAY_X) + 48;
+        screenY = FIXEDtoINT(swayCenter[1])
+                + FIXEDtoINT(syCos(spin) * CONDEMN_SWAY_Y) + 16;
 
-        // The second pass, lower and further across, hidden for the tick of the jump.
+        // The second pass, lower and further across, hidden for the tick of the
+        // jump.
         if (frame == 24)
         {
             if (args->side == EFFECT_SIDE_PARTY)
@@ -104,8 +115,8 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
             drawReaper   = 1;
         }
 
-        // Each of the first two passes ripples harder as the reaper fades out over its last eight
-        // ticks.
+        // Each of the first two passes ripples harder as the reaper fades out
+        // over its last eight ticks.
         scanline = state->bg2xLines;
         ripple   = 0;
         if (frame <= 23)
@@ -127,7 +138,8 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
         if (ripple < 0)
             ripple = 0;
 
-        // The reaper moves by scrolling the canvas line by line, not by where it is drawn.
+        // The reaper moves by scrolling the canvas line by line, not by where
+        // it is drawn.
         i          = 0;
         lineOffset = (6 - screenX) << 8;
         angle      = frame * (TRIG_TURN / 32);
@@ -137,8 +149,8 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
             angle       += TRIG_TURN / 32;
         }
 
-        // The reaper, then from the swing its swung pose and the crescent fading, each picture
-        // shown for two ticks.
+        // The reaper, then from the swing its swung pose and the crescent
+        // fading, each picture shown for two ticks.
         if (drawReaper != 0)
         {
             // FAKEMATCH(temporary): side, the side copied into a local for the
@@ -182,49 +194,61 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
                                     REAPER_SHEET_SWUNG,
                                     CONDEMN_PICTURE_X(pictureColumn, 1),
                                     CONDEMN_PICTURE_Y(pictureRow, 1) + screenY);
-                if (frame >= CONDEMN_SWING_TICK && frame <= CONDEMN_SWING_TICK + 1)
-                    syWordsFillEntry(
-                        canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
-                if (frame >= CONDEMN_SWING_TICK + 2 && frame <= CONDEMN_SWING_TICK + 3)
+                if (frame >= CONDEMN_SWING_TICK
+                    && frame <= CONDEMN_SWING_TICK + 1)
+                    syWordsFillEntry(canvas,
+                                     CANVAS_BYTES,
+                                     CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+                if (frame >= CONDEMN_SWING_TICK + 2
+                    && frame <= CONDEMN_SWING_TICK + 3)
                     EFFECT_DRAW_PICTURE(draw[args->side],
                                         canvas,
                                         state->sheet,
                                         REAPER_SHEET_CRESCENT,
                                         CONDEMN_PICTURE_X(pictureColumn, 2),
-                                        CONDEMN_PICTURE_Y(pictureRow, 2) + screenY);
-                if (frame >= CONDEMN_SWING_TICK + 4 && frame <= CONDEMN_SWING_TICK + 5)
+                                        CONDEMN_PICTURE_Y(pictureRow, 2)
+                                            + screenY);
+                if (frame >= CONDEMN_SWING_TICK + 4
+                    && frame <= CONDEMN_SWING_TICK + 5)
                     EFFECT_DRAW_PICTURE(draw[args->side],
                                         canvas,
                                         MapGridMetatileBuffer,
                                         RED_CRESCENT_FADE_A,
                                         CONDEMN_PICTURE_X(pictureColumn, 3),
-                                        CONDEMN_PICTURE_Y(pictureRow, 3) + screenY);
-                if (frame >= CONDEMN_SWING_TICK + 6 && frame <= CONDEMN_SWING_TICK + 7)
+                                        CONDEMN_PICTURE_Y(pictureRow, 3)
+                                            + screenY);
+                if (frame >= CONDEMN_SWING_TICK + 6
+                    && frame <= CONDEMN_SWING_TICK + 7)
                     EFFECT_DRAW_PICTURE(draw[args->side],
                                         canvas,
                                         MapGridMetatileBuffer,
                                         RED_CRESCENT_FADE_B,
                                         CONDEMN_PICTURE_X(pictureColumn, 4),
-                                        CONDEMN_PICTURE_Y(pictureRow, 4) + screenY);
-                if (frame >= CONDEMN_SWING_TICK + 8 && frame <= CONDEMN_SWING_TICK + 9)
+                                        CONDEMN_PICTURE_Y(pictureRow, 4)
+                                            + screenY);
+                if (frame >= CONDEMN_SWING_TICK + 8
+                    && frame <= CONDEMN_SWING_TICK + 9)
                     EFFECT_DRAW_PICTURE(draw[args->side],
                                         canvas,
                                         MapGridMetatileBuffer,
                                         RED_CRESCENT_FADE_C,
                                         CONDEMN_PICTURE_X(pictureColumn, 5),
-                                        CONDEMN_PICTURE_Y(pictureRow, 5) + screenY);
-                if (frame >= CONDEMN_SWING_TICK + 10 && frame <= CONDEMN_SWING_TICK + 11)
+                                        CONDEMN_PICTURE_Y(pictureRow, 5)
+                                            + screenY);
+                if (frame >= CONDEMN_SWING_TICK + 10
+                    && frame <= CONDEMN_SWING_TICK + 11)
                     EFFECT_DRAW_PICTURE(draw[args->side],
                                         canvas,
                                         MapGridMetatileBuffer,
                                         RED_CRESCENT_FADE_D,
                                         CONDEMN_PICTURE_X(pictureColumn, 6),
-                                        CONDEMN_PICTURE_Y(pictureRow, 6) + screenY);
+                                        CONDEMN_PICTURE_Y(pictureRow, 6)
+                                            + screenY);
             }
         }
 
-        // A sound as the scythe rises; on the swing the target is knocked back, the screen shakes
-        // and the results begin.
+        // A sound as the scythe rises; on the swing the target is knocked back,
+        // the screen shakes and the results begin.
         if (frame == CONDEMN_SWING_TICK - 4)
             sySoundPlayStub(SE_POWER_UP);
         if (frame == CONDEMN_SWING_TICK)
@@ -239,8 +263,9 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
 
     syCloseEvent(btEffectTransferCanvas);
     syCloseEvent(btEffectArmBg2AffineHBlankDMA);
-    btBackgroundLoadStub(
-        BATTLE_BACKGROUND_FIXED, RamHeapSlots->battleState->bg, BACKGROUND_DARKENED_LEVEL);
+    btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED,
+                         RamHeapSlots->battleState->bg,
+                         BACKGROUND_DARKENED_LEVEL);
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }

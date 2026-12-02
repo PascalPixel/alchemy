@@ -1,6 +1,6 @@
-// The flight paths of two battle effects: Atalanta's as her shafts of light gather, and that of the
-// flame Dragon Cloud sends from its user. Each is resource data (ResourceIdAtalantaPath and
-// ResourceIdDragonCloudFlamePath).
+// The flight paths of two battle effects: Atalanta's as her shafts of light
+// gather, and that of the flame Dragon Cloud sends from its user. Each is
+// resource data (ResourceIdAtalantaPath and ResourceIdDragonCloudFlamePath).
 
 #include "types.h"
 

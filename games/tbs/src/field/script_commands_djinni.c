@@ -1,5 +1,5 @@
-// A Djinni's hop before its battle, a Djinni joining the party, and the field effect sprites the
-// joining lights are drawn with. Part of script_commands.c.
+// A Djinni's hop before its battle, a Djinni joining the party, and the field
+// effect sprites the joining lights are drawn with. Part of script_commands.c.
 
 #include "script_commands_internal.h"
 
@@ -11,9 +11,9 @@ void fdActorMoveHalfwayTowardTarget(ACTOR *actor)
 
 #define DJINNI_AFTERIMAGES 8 // afterimages of the leaping Djinni
 
-// A Djinni's battle start: the Djinni (actor id) bounces twice, turns to face the leader, hops back
-// 16 pixels three times, then leaps 64 pixels at the party trailing eight afterimages tinted for
-// its element.
+// A Djinni's battle start: the Djinni (actor id) bounces twice, turns to face
+// the leader, hops back 16 pixels three times, then leaps 64 pixels at the
+// party trailing eight afterimages tinted for its element.
 void fdDjinnRunBattleStartHop(Sint32 djinniId)
 {
     ACTOR        *djinni;
@@ -29,7 +29,8 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
     UNUSED ACTOR *copies[DJINNI_AFTERIMAGES];
 
     djinni    = fdActorGetById(djinniId);
-    direction = FACING_NEAREST_CARDINAL(fdActorGetById(MainRoutineStateWork.leaderActorId)->facing);
+    direction = FACING_NEAREST_CARDINAL(
+        fdActorGetById(MainRoutineStateWork.leaderActorId)->facing);
     fdScriptStart();
     sySynch(10);
     sySoundPlayStub(SE_NOTE_LOW);
@@ -62,23 +63,24 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
     fdActorWaitForMoveStub(djinni);
     sySynch(20);
 
-    // Afterimages of the same sprite at AFTERIMAGE_SCALE, each closing half the distance to the one
-    // before it every tick, tinted by the Djinni's sprite.
+    // Afterimages of the same sprite at AFTERIMAGE_SCALE, each closing half the
+    // distance to the one before it every tick, tinted by the Djinni's sprite.
     sprite = djinni->sprite->entries[0]->animationId;
     tint   = SPRITE_COLOR_BLUE_TINT;
     if (sprite == SPRITE_VENUS_DJINNI)
         tint = SPRITE_COLOR_RBG;
     if (sprite == SPRITE_MARS_DJINNI)
         tint = SPRITE_COLOR_RED_TINT;
-    // DEAD: tint is already SPRITE_COLOR_BLUE_TINT for SPRITE_MERCURY_DJINNI; the ROM keeps the
-    // test and the store.
+    // DEAD: tint is already SPRITE_COLOR_BLUE_TINT for SPRITE_MERCURY_DJINNI;
+    // the ROM keeps the test and the store.
     if (sprite == SPRITE_MERCURY_DJINNI)
         tint = SPRITE_COLOR_BLUE_TINT;
     sharedSprite = NULL;
     prev         = djinni;
     for (i = 0; i < DJINNI_AFTERIMAGES; i++)
     {
-        copy      = fdActorCreateStub(sprite, djinni->x.fixed, djinni->y.fixed, djinni->z.fixed);
+        copy = fdActorCreateStub(
+            sprite, djinni->x.fixed, djinni->y.fixed, djinni->z.fixed);
         // DEAD: nothing reads copies; the ROM keeps the store and its slot.
         copies[i] = copy;
         if (copy != NULL)
@@ -94,15 +96,17 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
             fdActorSetSpriteColorModeStub(copy, tint);
             fdActorSelectAnimationStub(copy, ANIM_STILL);
             fdActorSetSpriteFlagsStub(copy, 0);
-            sharedSprite       = fdSpriteShareVRAMCacheEntry(copy->sprite, sharedSprite);
+            sharedSprite =
+                fdSpriteShareVRAMCacheEntry(copy->sprite, sharedSprite);
             copy->watchedActor = (union ACTOR_OR_EFFECT *)prev;
             prev               = copy;
         }
     }
 
-    // Leap 64 pixels at the leader, 12 pixels a tick upward, and after 24 ticks freeze wherever it
-    // is, landed or not.
-    fdActorSetTargetPosFromMagnitudeAngle(djinni, toFIXED(64), direction + DEGtoANG(180));
+    // Leap 64 pixels at the leader, 12 pixels a tick upward, and after 24 ticks
+    // freeze wherever it is, landed or not.
+    fdActorSetTargetPosFromMagnitudeAngle(
+        djinni, toFIXED(64), direction + DEGtoANG(180));
     sySoundPlayStub(SE_WHOOSH);
     fdActorJump(djinniId, 12, 0);
     sySynch(24);
@@ -118,9 +122,10 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
     fdScriptEnd();
 }
 
-// A Djinni joins the party: djinn (0 to 19) of element goes to the party member with the fewest
-// Djinn, or to no one and only its flag while FLAG_DJINN_LESSON is set. Its actor, actorId (-1 for
-// none), plays its element's joining and leaves the scene.
+// A Djinni joins the party: djinn (0 to 19) of element goes to the party member
+// with the fewest Djinn, or to no one and only its flag while FLAG_DJINN_LESSON
+// is set. Its actor, actorId (-1 for none), plays its element's joining and
+// leaves the scene.
 void fdDjinnJoinParty(Sint32 actorId, Sint32 element, Sint32 djinn)
 {
     FIELD_STATE *state;
@@ -143,8 +148,8 @@ void fdDjinnJoinParty(Sint32 actorId, Sint32 element, Sint32 djinn)
         fdWorldMapFreeze();
         if (actorId != -1)
         {
-            // On the World Map the actors far from the view are removed while the Djinni's joining
-            // plays and placed again after it.
+            // On the World Map the actors far from the view are removed while
+            // the Djinni's joining plays and placed again after it.
             if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
                 fdActorClearOutOfBounds();
 
@@ -168,24 +173,29 @@ void fdDjinnJoinParty(Sint32 actorId, Sint32 element, Sint32 djinn)
     }
 }
 
-// Puts a Djinni's actor back where its battle started from: for a pending Djinni battle
-// (pendingDjinni DJINNI_BATTLE_SCRIPT_FIRST plus the Djinni's number, FLAG_KEEP_PARTY_POSITION set,
-// the battle over) the scene's actor placed for that Djinni (condition = its flag) goes back to its
-// placement's position, or 32 pixels north of the leader when the script has DJINN_NO_HOP set, and
-// stands.
+// Puts a Djinni's actor back where its battle started from: for a pending
+// Djinni battle (pendingDjinni DJINNI_BATTLE_SCRIPT_FIRST plus the Djinni's
+// number, FLAG_KEEP_PARTY_POSITION set, the battle over) the scene's actor
+// placed for that Djinni (condition = its flag) goes back to its placement's
+// position, or 32 pixels north of the leader when the script has DJINN_NO_HOP
+// set, and stands.
 void fdDjinnRestoreActorAfterBattle(void)
 {
     Sint32 flags = MainRoutineStateWork.pendingDjinni & DJINN_PENDING_KIND_MASK;
-    Uint32 event = MainRoutineStateWork.pendingDjinni & DJINN_PENDING_SCRIPT_MASK;
+    Uint32 event =
+        MainRoutineStateWork.pendingDjinni & DJINN_PENDING_SCRIPT_MASK;
     Sint32 id;
 
     // Only a Djinni battle; a mimic chest's is skipped.
-    if (gmFlagGetStub(FLAG_KEEP_PARTY_POSITION) != 0 && flags == PENDING_DJINNI_BATTLE)
+    if (gmFlagGetStub(FLAG_KEEP_PARTY_POSITION) != 0
+        && flags == PENDING_DJINNI_BATTLE)
     {
         flags  = event & DJINN_NO_HOP;
         event &= DJINN_PENDING_BATTLE_SCRIPT_MASK;
-        // script is unsigned: scripts below DJINNI_BATTLE_SCRIPT_FIRST fail the range test too.
-        if (event - DJINNI_BATTLE_SCRIPT_FIRST <= ELEMENT_COUNT * DJINN_PER_ELEMENT
+        // script is unsigned: scripts below DJINNI_BATTLE_SCRIPT_FIRST fail the
+        // range test too.
+        if (event - DJINNI_BATTLE_SCRIPT_FIRST
+                <= ELEMENT_COUNT * DJINN_PER_ELEMENT
             && MainRoutineStateWork.engineResult > 0)
         {
             for (id = ACTOR_FIRST_PLACED; id <= ACTOR_LAST_ID; id++)
@@ -200,8 +210,9 @@ void fdDjinnRestoreActorAfterBattle(void)
                 actor = fdActorLookup(id);
                 if (actor == NULL)
                     continue;
-                // Without DJINN_NO_HOP, back at its placement's position in a new actor's ground
-                // state: no ground height yet, following the ground and falling.
+                // Without DJINN_NO_HOP, back at its placement's position in a
+                // new actor's ground state: no ground height yet, following the
+                // ground and falling.
                 if (flags == 0)
                 {
                     actor->groundHeight = flags;
@@ -211,10 +222,14 @@ void fdDjinnRestoreActorAfterBattle(void)
                 }
                 else
                 {
-                    ACTOR *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
+                    ACTOR *leader =
+                        fdActorLookup(MainRoutineStateWork.leaderActorId);
 
-                    fdActorSetPosAndResetMotionStub(
-                        actor, leader->x.fixed, leader->y.fixed, leader->z.fixed - toFIXED(32));
+                    fdActorSetPosAndResetMotionStub(actor,
+                                                    leader->x.fixed,
+                                                    leader->y.fixed,
+                                                    leader->z.fixed
+                                                        - toFIXED(32));
                 }
                 fdActorSelectAnimationStub(actor, ANIM_STAND);
             }
@@ -222,15 +237,16 @@ void fdDjinnRestoreActorAfterBattle(void)
     }
 }
 
-// Settles a pending Djinni or mimic battle as a scene loads, from the battle's result in
-// engineResult (the enemies defeated, BATTLE_OUTCOME_FLED when the party fled, BATTLE_OUTCOME_LOST
-// when it lost): with shown 0, before the scene shows, a lost or fled Djinni hides again and a
-// beaten mimic's flag is set; once it shows, a beaten Djinni joins the party.
+// Settles a pending Djinni or mimic battle as a scene loads, from the battle's
+// result in engineResult (the enemies defeated, BATTLE_OUTCOME_FLED when the
+// party fled, BATTLE_OUTCOME_LOST when it lost): with shown 0, before the scene
+// shows, a lost or fled Djinni hides again and a beaten mimic's flag is set;
+// once it shows, a beaten Djinni joins the party.
 void fdDjinnResolvePending(Sint32 shown)
 {
     MAIN_ROUTINE_STATE *routine = &MainRoutineStateWork;
-    Sint32              kind    = routine->pendingDjinni & DJINN_PENDING_KIND_MASK;
-    Sint32              flag    = routine->pendingDjinni & DJINN_PENDING_SCRIPT_MASK;
+    Sint32              kind = routine->pendingDjinni & DJINN_PENDING_KIND_MASK;
+    Sint32 flag = routine->pendingDjinni & DJINN_PENDING_SCRIPT_MASK;
 
     if (shown == 0)
     {
@@ -238,12 +254,15 @@ void fdDjinnResolvePending(Sint32 shown)
         {
             flag &= DJINN_PENDING_BATTLE_SCRIPT_MASK;
             if (flag < DJINNI_BATTLE_SCRIPT_FIRST
-                || flag > DJINNI_BATTLE_SCRIPT_FIRST + ELEMENT_COUNT * DJINN_PER_ELEMENT)
+                || flag > DJINNI_BATTLE_SCRIPT_FIRST
+                              + ELEMENT_COUNT * DJINN_PER_ELEMENT)
                 return;
             // Won: the script waits for the call once the scene is shown.
-            if (routine->engineResult > 0 && routine->engineResult != BATTLE_OUTCOME_FLED)
+            if (routine->engineResult > 0
+                && routine->engineResult != BATTLE_OUTCOME_FLED)
                 return;
-            gmFlagSetStub(flag - (DJINNI_BATTLE_SCRIPT_FIRST - FLAG_DJINN_HIDING_FIRST));
+            gmFlagSetStub(
+                flag - (DJINNI_BATTLE_SCRIPT_FIRST - FLAG_DJINN_HIDING_FIRST));
             routine->pendingDjinni = kind;
         }
         else if (kind == PENDING_MIMIC_CHEST)
@@ -258,7 +277,8 @@ void fdDjinnResolvePending(Sint32 shown)
     {
         flag &= DJINN_PENDING_BATTLE_SCRIPT_MASK;
         if (flag >= DJINNI_BATTLE_SCRIPT_FIRST
-            && flag <= DJINNI_BATTLE_SCRIPT_FIRST + ELEMENT_COUNT * DJINN_PER_ELEMENT)
+            && flag <= DJINNI_BATTLE_SCRIPT_FIRST
+                           + ELEMENT_COUNT * DJINN_PER_ELEMENT)
         {
             flag &= DJINN_PENDING_BATTLE_SCRIPT_MASK;
             if (routine->engineResult > 0)
@@ -268,11 +288,13 @@ void fdDjinnResolvePending(Sint32 shown)
                 Sint32 index   = djinni % DJINN_PER_ELEMENT;
                 Sint32 actorId;
 
-                for (actorId = ACTOR_FIRST_PLACED; actorId <= ACTOR_LAST_ID; actorId++)
+                for (actorId = ACTOR_FIRST_PLACED; actorId <= ACTOR_LAST_ID;
+                     actorId++)
                 {
                     ACTOR_PLACE *found = fdFindActorPlacement(actorId);
                     if (found != 0
-                        && found->condition - FLAG_DJINN_FIRST == flag - DJINNI_BATTLE_SCRIPT_FIRST)
+                        && found->condition - FLAG_DJINN_FIRST
+                               == flag - DJINNI_BATTLE_SCRIPT_FIRST)
                     {
                         sySynch(40);
                         fdDjinnJoinParty(actorId, element, index);
@@ -291,19 +313,20 @@ void fdEffectUpdateAllSlots(void)
     fdEffectUpdateEffectSlots();
 }
 
-// Allocates and clears the field effect sprites (HEAP_SLOT_FIELD_EFFECT) and starts their update
-// event.
+// Allocates and clears the field effect sprites (HEAP_SLOT_FIELD_EFFECT) and
+// starts their update event.
 void fdEffectInitSlots(void)
 {
     void *state;
 
-    state = syHeapSlotAllocate(HEAP_SLOT_FIELD_EFFECT, sizeof(FIELD_EFFECT_STATE));
+    state =
+        syHeapSlotAllocate(HEAP_SLOT_FIELD_EFFECT, sizeof(FIELD_EFFECT_STATE));
     DMA_FILL32(0, state, sizeof(FIELD_EFFECT_STATE));
     sySetEvent(fdEffectUpdateAllSlots, EVENT_PASS_TICK);
 }
 
-// Stops the field effect sprites: removes their event, frees every slot still in use and releases
-// their heap block, FieldEffectStateWork with it.
+// Stops the field effect sprites: removes their event, frees every slot still
+// in use and releases their heap block, FieldEffectStateWork with it.
 void fdEffectReleaseSlots(void)
 {
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
@@ -327,8 +350,8 @@ void fdEffectAdvanceSpinAngle(ACTOR *actor)
     actor->facing += DEGtoANG(45);
 }
 
-// The ticks a Jupiter Djinni's light widens, and later closes in over, so that it ends where it
-// began; and the ticks it circles and drifts.
+// The ticks a Jupiter Djinni's light widens, and later closes in over, so that
+// it ends where it began; and the ticks it circles and drifts.
 #define DJINNI_LIGHT_RADIUS_TICKS   60
 #define DJINNI_LIGHT_CIRCLING_TICKS 40
 #define DJINNI_LIGHT_DRIFTING_TICKS 40
@@ -343,10 +366,11 @@ typedef enum DJINNI_LIGHT_STATE
     DJINNI_LIGHT_DONE     = 4  // frees its slot
 } DJINNI_LIGHT_STATE;
 
-// Field effect sprite callback of a Jupiter Djinni's light particles, the ring of coloured lights a
-// joining Jupiter Djinni bursts into: each circles its centre while it widens, circles, drifts
-// toward a point 20 pixels over the leader and closes in on it, and is freed. It turns 1/32 turn a
-// tick throughout, and its radius grows, then shrinks, by 1 pixel a tick.
+// Field effect sprite callback of a Jupiter Djinni's light particles, the ring
+// of coloured lights a joining Jupiter Djinni bursts into: each circles its
+// centre while it widens, circles, drifts toward a point 20 pixels over the
+// leader and closes in on it, and is freed. It turns 1/32 turn a tick
+// throughout, and its radius grows, then shrinks, by 1 pixel a tick.
 void fdEffectRunAngledApproachPhases(FIELD_PARTICLE *particle)
 {
     ACTOR  *target;
@@ -404,8 +428,9 @@ void fdEffectRunAngledApproachPhases(FIELD_PARTICLE *particle)
     }
     pos.x = particle->originX;
     pos.z = particle->originZ;
-    syVectorAddPolarOffset(
-        toFIXED(particle->orbitRadius), particle->orbitAngle * (TRIG_TURN / 32), (FIXED *)&pos);
+    syVectorAddPolarOffset(toFIXED(particle->orbitRadius),
+                           particle->orbitAngle * (TRIG_TURN / 32),
+                           (FIXED *)&pos);
     particle->x = pos.x;
     particle->z = pos.z;
 }

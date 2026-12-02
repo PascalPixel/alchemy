@@ -1,19 +1,22 @@
-// Player control: the configured keys and moving actors by the pad. Part of field.c.
+// Player control: the configured keys and moving actors by the pad. Part of
+// field.c.
 
 #include "field_internal.h"
 
-// On the World Map, the keys whose R and L open the map screen and the zoomed map (newly pressed in
-// every edition but the Japanese, held before), and how far ahead of the leader each step is
-// probed, in pixels.
-#define FIELD_SHORTCUT_KEYS          WHEN(WORLD_MAP_SHORTCUT_FOLLOWS_PRESSED_KEY, PerPush, PerData)
-#define WORLD_MAP_PROBE_RADIUS       WHEN(WORLD_MAP_SHORTCUT_FOLLOWS_PRESSED_KEY, toFIXED(7), toFIXED(8))
+// On the World Map, the keys whose R and L open the map screen and the zoomed
+// map (newly pressed in every edition but the Japanese, held before), and how
+// far ahead of the leader each step is probed, in pixels.
+#define FIELD_SHORTCUT_KEYS                                                    \
+    WHEN(WORLD_MAP_SHORTCUT_FOLLOWS_PRESSED_KEY, PerPush, PerData)
+#define WORLD_MAP_PROBE_RADIUS                                                 \
+    WHEN(WORLD_MAP_SHORTCUT_FOLLOWS_PRESSED_KEY, toFIXED(7), toFIXED(8))
 
-// The leader's speeds and accelerations, in pixels a tick as 16.16 fixed point: the top 16 bits are
-// whole pixels, so toFIXED(1) is one pixel.
-#define FIELD_WALK_SPEED             toFIXED(1)       // 1 pixel a tick
-#define FIELD_RUN_SPEED              (toFIXED(3) / 2) // 1.5, with a dash key held
-#define FIELD_ACCELERATION           (toFIXED(1) / 4) // a quarter pixel faster each tick
-#define FIELD_FAST_WALK_SPEED        toFIXED(4)       // 4, B held with FLAG_FAST_WALK
+// The leader's speeds and accelerations, in pixels a tick as 16.16 fixed point:
+// the top 16 bits are whole pixels, so toFIXED(1) is one pixel.
+#define FIELD_WALK_SPEED   toFIXED(1)       // 1 pixel a tick
+#define FIELD_RUN_SPEED    (toFIXED(3) / 2) // 1.5, with a dash key held
+#define FIELD_ACCELERATION (toFIXED(1) / 4) // a quarter pixel faster each tick
+#define FIELD_FAST_WALK_SPEED        toFIXED(4) // 4, B held with FLAG_FAST_WALK
 #define FIELD_FAST_WALK_ACCELERATION toFIXED(1)
 #define WORLD_MAP_WALK_SPEED         (toFIXED(1) / 2) // half a pixel a tick
 #define WORLD_MAP_RUN_SPEED          toFIXED(1)       // 1, with a dash key held
@@ -21,22 +24,23 @@
 #define WORLD_MAP_ACCELERATION       (toFIXED(1) / 4)
 #define WORLD_MAP_FAST_SPEED         toFIXED(4)       // 4, while L repeats
 
-// 22.5 degrees: a step is probed this far either side of its heading, and a blocked step tries
-// headings one, two and three times this far off.
+// 22.5 degrees: a step is probed this far either side of its heading, and a
+// blocked step tries headings one, two and three times this far off.
 #define FIELD_PROBE_ANGLE            (TRIG_TURN / 16)
 // A blocked leader turns toward the pad at most 22.5 degrees a tick.
 #define FIELD_BLOCKED_TURN_MAX       (TRIG_TURN / 16)
-// The World Map camera turns toward the pad's yaw by at most about 2.8 degrees a tick.
+// The World Map camera turns toward the pad's yaw by at most about 2.8 degrees
+// a tick.
 #define WORLD_MAP_YAW_STEP_MAX       (TRIG_TURN / 128)
 // The ticks between footprints, running and walking.
 #define FOOTPRINT_RUN_INTERVAL       12
 #define FOOTPRINT_WALK_INTERVAL      18
 
 // Puts position distance along heading from actor: where a step is probed.
-#define PROBE_FROM(actor, distance, heading, position)                                             \
-    ((position).x = (actor)->x.fixed,                                                              \
-     (position).y = (actor)->y.fixed,                                                              \
-     (position).z = (actor)->z.fixed,                                                              \
+#define PROBE_FROM(actor, distance, heading, position)                         \
+    ((position).x = (actor)->x.fixed,                                          \
+     (position).y = (actor)->y.fixed,                                          \
+     (position).z = (actor)->z.fixed,                                          \
      syVectorAddPolarOffset(distance, heading, (FIXED *)&(position)))
 
 // What a shortcut key's assignment requests: its top two bits.
@@ -46,32 +50,37 @@ typedef enum FIELD_SHORTCUT_KIND
     FIELD_SHORTCUT_ITEM     = 1  // FIELD_STATE.item
 } FIELD_SHORTCUT_KIND;
 
-// A shortcut key's assignment: its kind in the top two bits, from this one, and its request id in
-// the bits below.
+// A shortcut key's assignment: its kind in the top two bits, from this one, and
+// its request id in the bits below.
 #define FIELD_SHORTCUT_KIND_SHIFT       14
 #define FIELD_SHORTCUT_ID_MASK          ((1 << FIELD_SHORTCUT_KIND_SHIFT) - 1)
 
 // The debug beep sounds while fewer resource blocks than this are free.
 #define DEBUG_RESOURCE_BEEP_FREE_BLOCKS 136
 
-// The World Map camera's turn is finished at once when its step is smaller than this.
+// The World Map camera's turn is finished at once when its step is smaller than
+// this.
 #define WORLD_MAP_YAW_STEP_MIN          16
 
-// What stopped the leader's step this tick (fdActorUpdatePlayerControl, fdActorMoveOnWorldMap).
+// What stopped the leader's step this tick (fdActorUpdatePlayerControl,
+// fdActorMoveOnWorldMap).
 typedef enum PLAYER_STEP_BLOCK
 {
     PLAYER_STEP_BLOCKED_BY_MAP   = 1, // every heading tried runs into the map
-    PLAYER_STEP_BLOCKED_BY_ACTOR = 2, // a solid actor ahead, or one with no room to be pushed
+    PLAYER_STEP_BLOCKED_BY_ACTOR = 2, // a solid actor ahead, or one with no
+                                      // room to be pushed
     PLAYER_STEP_BLOCKED          = 3, // either of the two
-    PLAYER_STEP_STOPPED          = 4  // no step, not blocked: pad not held or climb hits a wall
+    PLAYER_STEP_STOPPED          = 4  // no step, not blocked: pad not held or
+                                      // climb hits a wall
 } PLAYER_STEP_BLOCK;
 
-// The footprints left in snow such as Imil's (FIELD_SPRITE_FOOTPRINT, footprints.png), and the
-// leader's userValue that asks for the pair next.
+// The footprints left in snow such as Imil's (FIELD_SPRITE_FOOTPRINT,
+// footprints.png), and the leader's userValue that asks for the pair next.
 typedef enum FOOTPRINT_ANIMATION
 {
     FOOTPRINT_ONE_FOOT  = 1, // one print, fading
-    FOOTPRINT_BOTH_FEET = 2  // Two prints side by side, fading: laid first after a stop
+    FOOTPRINT_BOTH_FEET = 2  // Two prints side by side, fading: laid first
+                             // after a stop
 } FOOTPRINT_ANIMATION;
 
 // Unused: stores value as a word in the actor's update function.
@@ -87,9 +96,9 @@ UNUSED void fdActorSetUpdateValue(void *rawActor, Sint32 value)
 // (FIELD_SHORTCUT_KIND) and the low 14 bits which one.
 Uint32 fdRequestShortcut(Uint32 encodedAssignment)
 {
-    Uint32       assignmentKind = encodedAssignment >> FIELD_SHORTCUT_KIND_SHIFT;
-    Uint32       requestId      = FIELD_SHORTCUT_ID_MASK & encodedAssignment;
-    FIELD_STATE *state          = FieldStateWork;
+    Uint32 assignmentKind = encodedAssignment >> FIELD_SHORTCUT_KIND_SHIFT;
+    Uint32 requestId      = FIELD_SHORTCUT_ID_MASK & encodedAssignment;
+    FIELD_STATE *state    = FieldStateWork;
 
     if (gmFlagGetStub(FLAG_MENUS_RAISE_CUE) != 0)
     {
@@ -118,9 +127,9 @@ Uint32 fdRequestShortcut(Uint32 encodedAssignment)
     return requestId;
 }
 
-// Checks the keys the player has configured: Select, A and Start set their flag in the field state
-// and return 1; the two shortcut keys pass on their assignment (fdRequestShortcut) and return its
-// request id.
+// Checks the keys the player has configured: Select, A and Start set their flag
+// in the field state and return 1; the two shortcut keys pass on their
+// assignment (fdRequestShortcut) and return its request id.
 Sint32 fdCheckConfiguredKeys(void)
 {
     FIELD_STATE *state  = FieldStateWork;
@@ -154,28 +163,34 @@ Sint32 fdCheckConfiguredKeys(void)
     return result;
 }
 
-// Returns 0 when two spheres overlap: at positions a and b (16.16 pixels) with radii radiusA and
-// radiusB (pixels); -1 otherwise.
-Sint32 fdCheckSpheresOverlap(FIXED *firstPos, Sint32 radiusA, FIXED *secondPos, Sint32 radiusB)
+// Returns 0 when two spheres overlap: at positions a and b (16.16 pixels) with
+// radii radiusA and radiusB (pixels); -1 otherwise.
+Sint32 fdCheckSpheresOverlap(FIXED *firstPos,
+                             Sint32 radiusA,
+                             FIXED *secondPos,
+                             Sint32 radiusB)
 {
     const FIELD_POS *firstPoint       = (const FIELD_POS *)firstPos;
     const FIELD_POS *secondPoint      = (const FIELD_POS *)secondPos;
     const Sint32    *firstCoordinate  = &firstPoint->x;
     const Sint32    *secondCoordinate = &secondPoint->x;
-    Sint32           dx               = FIXEDtoINT(*firstCoordinate++ - *secondCoordinate++);
-    Sint32           dy               = FIXEDtoINT(*firstCoordinate++ - *secondCoordinate++);
-    Sint32           dz               = FIXEDtoINT(*firstCoordinate - *secondCoordinate);
-    Sint32           radius           = radiusA + radiusB;
+    Sint32           dx = FIXEDtoINT(*firstCoordinate++ - *secondCoordinate++);
+    Sint32           dy = FIXEDtoINT(*firstCoordinate++ - *secondCoordinate++);
+    Sint32           dz = FIXEDtoINT(*firstCoordinate - *secondCoordinate);
+    Sint32           radius = radiusA + radiusB;
 
-    // The bound is 64 pixels in 16.16, the units before the shift, but dx and dz are already whole
-    // pixels (at most 32768), so these tests always pass and only the distance decides.
-    if (!(dx > toFIXED(64)) && !(dz > toFIXED(64)) && dx * dx + dy * dy + dz * dz < radius * radius)
+    // The bound is 64 pixels in 16.16, the units before the shift, but dx and
+    // dz are already whole pixels (at most 32768), so these tests always pass
+    // and only the distance decides.
+    if (!(dx > toFIXED(64)) && !(dz > toFIXED(64))
+        && dx * dx + dy * dy + dz * dz < radius * radius)
         return 0;
     return -1;
 }
 
-// SC_PLAYER: moves the player on the field by the direction pad: walking or running, sliding around
-// walls, pushing movable actors, turning, playing the matching animation and leaving footprints.
+// SC_PLAYER: moves the player on the field by the direction pad: walking or
+// running, sliding around walls, pushing movable actors, turning, playing the
+// matching animation and leaving footprints.
 Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
 {
     FIELD_POS pos;
@@ -210,7 +225,8 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         if (freeBlocks - DEBUG_RESOURCE_BEEP_FREE_BLOCKS < 0)
             sySoundPlayStub(SE_CLICK);
     }
-    // Debug: holding L stalls each tick in four empty loops, the last three counting in a halfword.
+    // Debug: holding L stalls each tick in four empty loops, the last three
+    // counting in a halfword.
     if (DebugMode != 0)
     {
         if (PerData & KEY_L)
@@ -232,7 +248,8 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
             }
         }
     }
-    // Walk, or run with the dash keys; with FLAG_FAST_WALK, B moves faster still.
+    // Walk, or run with the dash keys; with FLAG_FAST_WALK, B moves faster
+    // still.
     if (PerData & MainRoutineStateWork.dashKeys)
     {
         actor->speedLimit   = FIELD_RUN_SPEED;
@@ -252,9 +269,9 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         movementAnimation   = ANIM_LEADER_RUN;
     }
 
-    // Step 8 pixels the way the direction pad points, when that step and the ones 22.5 and 45
-    // degrees either side are clear (debug L walks through walls); otherwise try headings up
-    // to 67.5 degrees off.
+    // Step 8 pixels the way the direction pad points, when that step and the
+    // ones 22.5 and 45 degrees either side are clear (debug L walks through
+    // walls); otherwise try headings up to 67.5 degrees off.
     angle = WorldMapKeyHeadings[DPAD_INDEX(PerData)];
     if ((Uint16)angle == WORLD_MAP_KEY_HEADING_NONE)
     {
@@ -272,17 +289,32 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         {
             if (fdMapGridCheckCollision(actor, &pos) == COLLISION_NONE)
             {
-                PROBE_FROM(actor, toFIXED(8), (Uint16)angle + FIELD_PROBE_ANGLE, testPos);
+                PROBE_FROM(actor,
+                           toFIXED(8),
+                           (Uint16)angle + FIELD_PROBE_ANGLE,
+                           testPos);
                 if (fdMapGridCheckCollision(actor, &testPos) == COLLISION_NONE)
                 {
-                    PROBE_FROM(actor, toFIXED(8), (Uint16)angle - FIELD_PROBE_ANGLE, testPos);
-                    if (fdMapGridCheckCollision(actor, &testPos) == COLLISION_NONE)
+                    PROBE_FROM(actor,
+                               toFIXED(8),
+                               (Uint16)angle - FIELD_PROBE_ANGLE,
+                               testPos);
+                    if (fdMapGridCheckCollision(actor, &testPos)
+                        == COLLISION_NONE)
                     {
-                        PROBE_FROM(actor, toFIXED(8), (Uint16)angle + DEGtoANG(45), testPos);
-                        if (fdMapGridCheckCollision(actor, &testPos) == COLLISION_NONE)
+                        PROBE_FROM(actor,
+                                   toFIXED(8),
+                                   (Uint16)angle + DEGtoANG(45),
+                                   testPos);
+                        if (fdMapGridCheckCollision(actor, &testPos)
+                            == COLLISION_NONE)
                         {
-                            PROBE_FROM(actor, toFIXED(8), (Uint16)angle - DEGtoANG(45), testPos);
-                            if (fdMapGridCheckCollision(actor, &testPos) == COLLISION_NONE)
+                            PROBE_FROM(actor,
+                                       toFIXED(8),
+                                       (Uint16)angle - DEGtoANG(45),
+                                       testPos);
+                            if (fdMapGridCheckCollision(actor, &testPos)
+                                == COLLISION_NONE)
                             {
                                 heading = angle;
                                 goto push_actors;
@@ -291,8 +323,8 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
                     }
                 }
             }
-            // The pad's way is blocked: try 22.5, 45 and 67.5 degrees off, nearest first, each
-            // needing the same five clear probes.
+            // The pad's way is blocked: try 22.5, 45 and 67.5 degrees off,
+            // nearest first, each needing the same five clear probes.
             direction                    = angle;
             headingCount                 = 0;
             angleOffsets[headingCount++] = direction + FIELD_PROBE_ANGLE;
@@ -307,16 +339,24 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
                 PROBE_FROM(actor, toFIXED(8), (Uint16)heading, pos);
                 if (fdMapGridCheckCollision(actor, &pos) != COLLISION_NONE)
                     continue;
-                PROBE_FROM(actor, toFIXED(8), (Uint16)heading + FIELD_PROBE_ANGLE, testPos);
+                PROBE_FROM(actor,
+                           toFIXED(8),
+                           (Uint16)heading + FIELD_PROBE_ANGLE,
+                           testPos);
                 if (fdMapGridCheckCollision(actor, &testPos) != COLLISION_NONE)
                     continue;
-                PROBE_FROM(actor, toFIXED(8), (Uint16)heading - FIELD_PROBE_ANGLE, testPos);
+                PROBE_FROM(actor,
+                           toFIXED(8),
+                           (Uint16)heading - FIELD_PROBE_ANGLE,
+                           testPos);
                 if (fdMapGridCheckCollision(actor, &testPos) != COLLISION_NONE)
                     continue;
-                PROBE_FROM(actor, toFIXED(8), (Uint16)heading + DEGtoANG(45), testPos);
+                PROBE_FROM(
+                    actor, toFIXED(8), (Uint16)heading + DEGtoANG(45), testPos);
                 if (fdMapGridCheckCollision(actor, &testPos) != COLLISION_NONE)
                     continue;
-                PROBE_FROM(actor, toFIXED(8), (Uint16)heading - DEGtoANG(45), testPos);
+                PROBE_FROM(
+                    actor, toFIXED(8), (Uint16)heading - DEGtoANG(45), testPos);
                 if (fdMapGridCheckCollision(actor, &testPos) == COLLISION_NONE)
                     goto push_actors;
             }
@@ -327,12 +367,13 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
             collision |= PLAYER_STEP_BLOCKED_BY_MAP;
 
         push_actors:
-            // Push the movable actors (ACTOR_PUSHABLE) just ahead 4 pixels further, when they have
-            // room; any other solid actor there blocks the step (bit 1 of collision). Pushing slows
-            // the player down.
+            // Push the movable actors (ACTOR_PUSHABLE) just ahead 4 pixels
+            // further, when they have room; any other solid actor there blocks
+            // the step (bit 1 of collision). Pushing slows the player down.
             PROBE_FROM(actor, toFIXED(4), (Uint16)heading, contact);
             pushedActor = ActorsWork;
-            for (angleIndex = 0; angleIndex < ACTOR_COUNT; angleIndex++, pushedActor++)
+            for (angleIndex = 0; angleIndex < ACTOR_COUNT;
+                 angleIndex++, pushedActor++)
             {
                 Sint32 radius;
 
@@ -343,14 +384,18 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
                     continue;
                 if (pushedActor == actor)
                     continue;
-                if (fdCheckSpheresOverlap(
-                        &pushedActor->x.fixed, radius, &contact.x, pushedActor->radius - 2)
+                if (fdCheckSpheresOverlap(&pushedActor->x.fixed,
+                                          radius,
+                                          &contact.x,
+                                          pushedActor->radius - 2)
                     < 0)
                     continue;
-                // A movable actor that is not paused slides a quarter pixel away from the player,
-                // if no solid actor is there and the ground 10 pixels on, straight and 22.5 degrees
-                // either side, is clear.
-                if ((pushedActor->collisionFlags & ACTOR_PUSHABLE) != 0 && pushedActor->paused == 0)
+                // A movable actor that is not paused slides a quarter pixel
+                // away from the player, if no solid actor is there and the
+                // ground 10 pixels on, straight and 22.5 degrees either side,
+                // is clear.
+                if ((pushedActor->collisionFlags & ACTOR_PUSHABLE) != 0
+                    && pushedActor->paused == 0)
                 {
                     direction = syAtan(pushedActor->z.fixed - actor->z.fixed,
                                        pushedActor->x.fixed - actor->x.fixed);
@@ -358,27 +403,39 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
                     testPos.y = pushedActor->y.fixed;
                     testPos.z = pushedActor->z.fixed;
                     heading   = direction;
-                    syVectorAddPolarOffset(toFIXED(1) / 4, direction, (FIXED *)&testPos);
-                    if (!fdActorScriptCheckOverlap(pushedActor, (Sint32 *)&testPos))
+                    syVectorAddPolarOffset(
+                        toFIXED(1) / 4, direction, (FIXED *)&testPos);
+                    if (!fdActorScriptCheckOverlap(pushedActor,
+                                                   (Sint32 *)&testPos))
                     {
-                        PROBE_FROM(pushedActor, toFIXED(10), direction, testPos);
-                        if (fdMapGridCheckCollision(pushedActor, &testPos) == COLLISION_NONE)
+                        PROBE_FROM(
+                            pushedActor, toFIXED(10), direction, testPos);
+                        if (fdMapGridCheckCollision(pushedActor, &testPos)
+                            == COLLISION_NONE)
                         {
-                            PROBE_FROM(
-                                pushedActor, toFIXED(10), direction + FIELD_PROBE_ANGLE, testPos);
+                            PROBE_FROM(pushedActor,
+                                       toFIXED(10),
+                                       direction + FIELD_PROBE_ANGLE,
+                                       testPos);
                             // The same probe is tested twice.
-                            if (fdMapGridCheckCollision(pushedActor, &testPos) == COLLISION_NONE
-                                && fdMapGridCheckCollision(pushedActor, &testPos) == COLLISION_NONE)
+                            if (fdMapGridCheckCollision(pushedActor, &testPos)
+                                    == COLLISION_NONE
+                                && fdMapGridCheckCollision(pushedActor,
+                                                           &testPos)
+                                       == COLLISION_NONE)
                             {
                                 PROBE_FROM(pushedActor,
                                            toFIXED(10),
                                            direction - FIELD_PROBE_ANGLE,
                                            testPos);
-                                if (fdMapGridCheckCollision(pushedActor, &testPos)
+                                if (fdMapGridCheckCollision(pushedActor,
+                                                            &testPos)
                                     == COLLISION_NONE)
                                 {
                                     syVectorAddPolarOffset(
-                                        toFIXED(1) / 4, direction, (FIXED *)&pushedActor->x.fixed);
+                                        toFIXED(1) / 4,
+                                        direction,
+                                        (FIXED *)&pushedActor->x.fixed);
                                     pushedActor->targetX  = ACTOR_NO_TARGET;
                                     pushedActor->targetY  = ACTOR_NO_TARGET;
                                     pushedActor->targetZ  = ACTOR_NO_TARGET;
@@ -399,8 +456,9 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
             }
         }
     }
-    // Count the blocked steps, and pick the animation: pushing; stopped, standing and in time
-    // glancing about (leaning back when the leader has no HP); or walking or running.
+    // Count the blocked steps, and pick the animation: pushing; stopped,
+    // standing and in time glancing about (leaning back when the leader has no
+    // HP); or walking or running.
     if (FieldStateWork != NULL)
     {
         if (collision & PLAYER_STEP_BLOCKED)
@@ -426,8 +484,8 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         fdActorSelectAnimation(actor, movementAnimation);
     }
 
-    // Blocked: stop and turn towards the pad, at most 22.5 degrees a tick; the next footprint is
-    // the pair.
+    // Blocked: stop and turn towards the pad, at most 22.5 degrees a tick; the
+    // next footprint is the pair.
     if (collision != 0)
     {
         actor->targetX   = ACTOR_NO_TARGET;
@@ -455,31 +513,35 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         FIXED speed;
 
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed            = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
+        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
                            + syMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = 0;
         actor->velocityZ = 0;
-        syVectorAddPolarOffset(speed, (Uint16)heading, (FIXED *)&actor->velocityX);
+        syVectorAddPolarOffset(
+            speed, (Uint16)heading, (FIXED *)&actor->velocityX);
         if (actor->footprintTicks != 0)
             actor->footprintTicks--;
     }
 
-    // Leave a footprint every 18 walking or 12 running ticks on maps that show them, alternating
-    // left and right; timer counts down the ticks to the next.
+    // Leave a footprint every 18 walking or 12 running ticks on maps that show
+    // them, alternating left and right; timer counts down the ticks to the
+    // next.
     footprintAngle = (Uint16)angle;
-    if (((MAP_GRID_SCROLL_STATE *)MapGridState[0])->footprints != 0 && actor->footprintTicks == 0
-        && collision == 0)
+    if (((MAP_GRID_SCROLL_STATE *)MapGridState[0])->footprints != 0
+        && actor->footprintTicks == 0 && collision == 0)
     {
         ACTOR *effect;
 
-        effect =
-            fdActorCreate(FIELD_SPRITE_FOOTPRINT, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+        effect = fdActorCreate(FIELD_SPRITE_FOOTPRINT,
+                               actor->x.fixed,
+                               actor->y.fixed,
+                               actor->z.fixed);
         if (effect != 0)
         {
             SPR *animation;
 
-            // collision is 0 here: the footprint takes no motion flags (it stays where it is laid)
-            // and its sprite no shadow.
+            // collision is 0 here: the footprint takes no motion flags (it
+            // stays where it is laid) and its sprite no shadow.
             effect->groundHeight = actor->groundHeight;
             animation            = effect->sprite;
             fdActorStartScript(effect, WorldMapFootprintActions);
@@ -492,8 +554,8 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
                 animation->rotation       = footprintAngle + DEGtoANG(90);
                 animation->image.priority = 3;
             }
-            // The first footprint after a stop is the pair and restarts the sides; each second one
-            // faces a half turn round.
+            // The first footprint after a stop is the pair and restarts the
+            // sides; each second one faces a half turn round.
             if (actor->footprintSide == FOOTPRINT_BOTH_FEET)
             {
                 fdSpriteStartAnimation(animation, FOOTPRINT_BOTH_FEET);
@@ -513,8 +575,8 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
     return 1;
 }
 
-// SC_WORLD: moves the player on the World Map by the direction pad, as SC_PLAYER does on the field,
-// and turns the World Map camera with the pad.
+// SC_WORLD: moves the player on the World Map by the direction pad, as
+// SC_PLAYER does on the field, and turns the World Map camera with the pad.
 Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
 {
     FIELD_POS pos;
@@ -578,23 +640,36 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
 #if WORLD_MAP_FIVE_PROBE_STEPS
             if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&pos) == 0)
             {
-                PROBE_FROM(
-                    actor, WORLD_MAP_PROBE_RADIUS, direction + FIELD_PROBE_ANGLE, testPosition);
-                if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&testPosition) == 0)
+                PROBE_FROM(actor,
+                           WORLD_MAP_PROBE_RADIUS,
+                           direction + FIELD_PROBE_ANGLE,
+                           testPosition);
+                if (fdWorldMapIsWalkable((Sint32)actor,
+                                         (WORLD_POS *)&testPosition)
+                    == 0)
                 {
-                    PROBE_FROM(
-                        actor, WORLD_MAP_PROBE_RADIUS, direction - FIELD_PROBE_ANGLE, testPosition);
-                    if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&testPosition) == 0)
+                    PROBE_FROM(actor,
+                               WORLD_MAP_PROBE_RADIUS,
+                               direction - FIELD_PROBE_ANGLE,
+                               testPosition);
+                    if (fdWorldMapIsWalkable((Sint32)actor,
+                                             (WORLD_POS *)&testPosition)
+                        == 0)
                     {
-                        PROBE_FROM(
-                            actor, WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(45), testPosition);
-                        if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&testPosition) == 0)
+                        PROBE_FROM(actor,
+                                   WORLD_MAP_PROBE_RADIUS,
+                                   direction + DEGtoANG(45),
+                                   testPosition);
+                        if (fdWorldMapIsWalkable((Sint32)actor,
+                                                 (WORLD_POS *)&testPosition)
+                            == 0)
                         {
                             PROBE_FROM(actor,
                                        WORLD_MAP_PROBE_RADIUS,
                                        direction - DEGtoANG(45),
                                        testPosition);
-                            if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&testPosition)
+                            if (fdWorldMapIsWalkable((Sint32)actor,
+                                                     (WORLD_POS *)&testPosition)
                                 == 0)
                                 goto update_actor;
                         }
@@ -616,19 +691,37 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
                 PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction, pos);
                 if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&pos) != 0)
                     continue;
-                PROBE_FROM(
-                    actor, WORLD_MAP_PROBE_RADIUS, direction + FIELD_PROBE_ANGLE, testPosition);
-                if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&testPosition) != 0)
+                PROBE_FROM(actor,
+                           WORLD_MAP_PROBE_RADIUS,
+                           direction + FIELD_PROBE_ANGLE,
+                           testPosition);
+                if (fdWorldMapIsWalkable((Sint32)actor,
+                                         (WORLD_POS *)&testPosition)
+                    != 0)
                     continue;
-                PROBE_FROM(
-                    actor, WORLD_MAP_PROBE_RADIUS, direction - FIELD_PROBE_ANGLE, testPosition);
-                if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&testPosition) != 0)
+                PROBE_FROM(actor,
+                           WORLD_MAP_PROBE_RADIUS,
+                           direction - FIELD_PROBE_ANGLE,
+                           testPosition);
+                if (fdWorldMapIsWalkable((Sint32)actor,
+                                         (WORLD_POS *)&testPosition)
+                    != 0)
                     continue;
-                PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(45), testPosition);
-                if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&testPosition) != 0)
+                PROBE_FROM(actor,
+                           WORLD_MAP_PROBE_RADIUS,
+                           direction + DEGtoANG(45),
+                           testPosition);
+                if (fdWorldMapIsWalkable((Sint32)actor,
+                                         (WORLD_POS *)&testPosition)
+                    != 0)
                     continue;
-                PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(45), testPosition);
-                if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&testPosition) != 0)
+                PROBE_FROM(actor,
+                           WORLD_MAP_PROBE_RADIUS,
+                           direction - DEGtoANG(45),
+                           testPosition);
+                if (fdWorldMapIsWalkable((Sint32)actor,
+                                         (WORLD_POS *)&testPosition)
+                    != 0)
                     continue;
                 angle = (Sint16)direction;
                 goto update_actor;
@@ -636,11 +729,19 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
             collision |= PLAYER_STEP_BLOCKED_BY_MAP;
 
 #else
-            PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), leftPosition);
-            PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), rightPosition);
+            PROBE_FROM(actor,
+                       WORLD_MAP_PROBE_RADIUS,
+                       direction + DEGtoANG(30),
+                       leftPosition);
+            PROBE_FROM(actor,
+                       WORLD_MAP_PROBE_RADIUS,
+                       direction - DEGtoANG(30),
+                       rightPosition);
             if ((fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&pos)
-                 | fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&leftPosition)
-                 | fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&rightPosition))
+                 | fdWorldMapIsWalkable((Sint32)actor,
+                                        (WORLD_POS *)&leftPosition)
+                 | fdWorldMapIsWalkable((Sint32)actor,
+                                        (WORLD_POS *)&rightPosition))
                 != 0)
             {
                 angleOffsets[count++] = direction + FIELD_PROBE_ANGLE;
@@ -653,13 +754,19 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
                 {
                     direction = angleOffsets[angleIndex];
                     PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction, pos);
-                    PROBE_FROM(
-                        actor, WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), leftPosition);
-                    PROBE_FROM(
-                        actor, WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), rightPosition);
+                    PROBE_FROM(actor,
+                               WORLD_MAP_PROBE_RADIUS,
+                               direction + DEGtoANG(30),
+                               leftPosition);
+                    PROBE_FROM(actor,
+                               WORLD_MAP_PROBE_RADIUS,
+                               direction - DEGtoANG(30),
+                               rightPosition);
                     if ((fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&pos)
-                         | fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&leftPosition)
-                         | fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&rightPosition))
+                         | fdWorldMapIsWalkable((Sint32)actor,
+                                                (WORLD_POS *)&leftPosition)
+                         | fdWorldMapIsWalkable((Sint32)actor,
+                                                (WORLD_POS *)&rightPosition))
                         != 0)
                         continue;
                     angle = (Sint16)direction;
@@ -707,18 +814,20 @@ update_actor:
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed            = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
+        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
                            + syMulFX(actor->velocityZ, actor->velocityZ));
         // collision is 0 here: keep the speed, along the chosen heading.
         actor->velocityX = collision;
         actor->velocityZ = collision;
-        syVectorAddPolarOffset(speed, (Uint16)angle, (FIXED *)&actor->velocityX);
+        syVectorAddPolarOffset(
+            speed, (Uint16)angle, (FIXED *)&actor->velocityX);
         if (actor->footprintTicks != 0)
             actor->footprintTicks--;
     }
 
-    // Turn the camera towards the pad's yaw by an eighth of the difference a tick, at most
-    // WORLD_MAP_YAW_STEP_MAX, finishing the turn once the step falls under WORLD_MAP_YAW_STEP_MIN.
+    // Turn the camera towards the pad's yaw by an eighth of the difference a
+    // tick, at most WORLD_MAP_YAW_STEP_MAX, finishing the turn once the step
+    // falls under WORLD_MAP_YAW_STEP_MIN.
     perspective     = MapGridState[0];
     targetCameraYaw = WorldMapKeyYaws[DPAD_INDEX(PerData)];
     yawStep         = (Sint16)(targetCameraYaw - perspective->yaw) / 8;
@@ -747,13 +856,16 @@ update_actor:
             playerSprite->entries[1]->priority = 9;
             playerSprite->flags                = SPRITE_FLAG_SHADOW;
         }
-        // In shallow water a ripple follows every 10 ticks of walking: it lasts 30 ticks, takes no
-        // motion flags, and its sprite, with no shadow, is drawn semi-transparent at priority 2.
-        if (terrainCollision == WORLD_MAP_COLLISION_SHALLOW_WATER && actor->footprintTicks == 0
-            && collision == 0)
+        // In shallow water a ripple follows every 10 ticks of walking: it lasts
+        // 30 ticks, takes no motion flags, and its sprite, with no shadow, is
+        // drawn semi-transparent at priority 2.
+        if (terrainCollision == WORLD_MAP_COLLISION_SHALLOW_WATER
+            && actor->footprintTicks == 0 && collision == 0)
         {
-            ripple =
-                fdActorCreate(FIELD_SPRITE_RIPPLE, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            ripple = fdActorCreate(FIELD_SPRITE_RIPPLE,
+                                   actor->x.fixed,
+                                   actor->y.fixed,
+                                   actor->z.fixed);
             if (ripple != 0)
             {
                 rippleSprite = ripple->sprite;
@@ -784,8 +896,8 @@ Sint32 fdActorScriptCheckKeys(ACTOR *actor)
     return 1;
 }
 
-// SC_KEYS: moves an actor 8 pixels at a time by the direction pad, with up and down changing its
-// height (y) rather than its depth.
+// SC_KEYS: moves an actor 8 pixels at a time by the direction pad, with up and
+// down changing its height (y) rather than its depth.
 Sint32 fdActorMoveByKeys(ACTOR *actor)
 {
     FIELD_POS          pos;
@@ -810,8 +922,9 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
     }
     else
     {
-        // The animation by the pad's heading: climbing east for headings below a sixteenth of a
-        // turn, west for the sixteenth from a half turn on, up or down for the rest.
+        // The animation by the pad's heading: climbing east for headings below
+        // a sixteenth of a turn, west for the sixteenth from a half turn on, up
+        // or down for the rest.
         animation = ANIM_LEADER_CLIMB_EAST;
         if (FACING_SIXTEENTH(angle) != 0)
         {
@@ -824,8 +937,9 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
         pos.y          = 0;
         pos.z          = 0;
         syVectorAddPolarOffset(toFIXED(8), angle, (FIXED *)&pos);
-        // The step's depth becomes height: pad up climbs, pad down descends, and the actor's angle
-        // becomes FACING_NORTH going up the map and FACING_SOUTH going down.
+        // The step's depth becomes height: pad up climbs, pad down descends,
+        // and the actor's angle becomes FACING_NORTH going up the map and
+        // FACING_SOUTH going down.
         pos.x  += actor->x.fixed;
         deltaZ  = pos.z;
         if (deltaZ < 0)
@@ -834,18 +948,16 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
             actor->facing = FACING_SOUTH;
         pos.y = actor->y.fixed - pos.z;
         pos.z = actor->z.fixed;
-        // The metatiles (16 pixels) under the actor and the step; a step into a metatile with
-        // another metatile behavior is refused.
+        // The metatiles (16 pixels) under the actor and the step; a step into a
+        // metatile with another metatile behavior is refused.
         sourceMetatile =
-            &((MAP_GRID_METATILE *)
-                  RamMapGridMetatileBuffer)[actor->x.fixed / toFIXED(MAPGRID_METATILE_PIXELS)
-                                            + (pos.z / toFIXED(MAPGRID_METATILE_PIXELS))
-                                                  * MAPGRID_SIZE];
+            &((MAP_GRID_METATILE *)RamMapGridMetatileBuffer)
+                [actor->x.fixed / toFIXED(MAPGRID_METATILE_PIXELS)
+                 + (pos.z / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE];
         destinationMetatile =
-            &((MAP_GRID_METATILE *)
-                  RamMapGridMetatileBuffer)[pos.x / toFIXED(MAPGRID_METATILE_PIXELS)
-                                            + (pos.z / toFIXED(MAPGRID_METATILE_PIXELS))
-                                                  * MAPGRID_SIZE];
+            &((MAP_GRID_METATILE *)RamMapGridMetatileBuffer)
+                [pos.x / toFIXED(MAPGRID_METATILE_PIXELS)
+                 + (pos.z / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE];
         if (fdMapGridIsWallAt((WORLD_POS *)&pos) != 0
             || sourceMetatile->behavior != destinationMetatile->behavior)
         {
@@ -854,15 +966,18 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
         }
         else if (PerData & KEY_UP)
         {
-            // Climbing needs the ground a metatile further up to stand at least 16 pixels above the
-            // actor; descending needs the ground at the step at least 8 pixels below it.
-            groundHeight = fdMapGridGetTerrainHeight(actor->layer, pos.x, pos.z - toFIXED(16));
+            // Climbing needs the ground a metatile further up to stand at least
+            // 16 pixels above the actor; descending needs the ground at the
+            // step at least 8 pixels below it.
+            groundHeight = fdMapGridGetTerrainHeight(
+                actor->layer, pos.x, pos.z - toFIXED(16));
             if (groundHeight - actor->y.fixed < toFIXED(16))
                 goto refused;
         }
         else if (PerData & KEY_DOWN)
         {
-            groundHeight = fdMapGridGetTerrainHeight(actor->layer, pos.x, pos.z);
+            groundHeight =
+                fdMapGridGetTerrainHeight(actor->layer, pos.x, pos.z);
             if (groundHeight - actor->y.fixed > -toFIXED(8))
             {
             refused:

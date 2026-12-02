@@ -1,17 +1,21 @@
-// The Ankohl Ruins, where Felix, once Gaia Rock has given him Sand, climbs through the old ruins to
-// the Left Prong of the Trident of Ankohl lying on their top. Past the forest at the doorway, the
-// first floor comes first: Whirlwind clears its weeds, some of which hide the way on, and Move
-// pushes each of the seven stone faces in the north wall off its ledge to open the doorway behind
-// it. On the second floor Move pushes the left half of a stone face against its right half and sand
-// pours down into a slope. Move also pushes pillars aside, one by the Nut's chest, one on the third
-// floor, three on the fourth floor and one on the fifth floor. In each of the two sand rooms a
-// switch makes the great stone face in the north wall pour sand until the room is full, and a
-// button on the far ledge, reached on the sand, opens the way on. On the fourth floor flowing sand
-// carries Felix down a slide. On the third floor Move pushes the right half of the great face into
-// place, its eyes glow, and stepping into its corridor sets it sliding down at Felix, who hides
-// from it under the Sand. On the fifth floor Reveal shows a gap that Move pushes a half face into;
-// it lands on the fourth floor, where Move pushes it against the other half and sand pours into a
-// slope. From the fifth floor a way leads out onto the top of the ruins.
+// The Ankohl Ruins, where Felix, once Gaia Rock has given him Sand, climbs
+// through the old ruins to the Left Prong of the Trident of Ankohl lying on
+// their top. Past the forest at the doorway, the first floor comes first:
+// Whirlwind clears its weeds, some of which hide the way on, and Move pushes
+// each of the seven stone faces in the north wall off its ledge to open the
+// doorway behind it. On the second floor Move pushes the left half of a stone
+// face against its right half and sand pours down into a slope. Move also
+// pushes pillars aside, one by the Nut's chest, one on the third floor, three
+// on the fourth floor and one on the fifth floor. In each of the two sand rooms
+// a switch makes the great stone face in the north wall pour sand until the
+// room is full, and a button on the far ledge, reached on the sand, opens the
+// way on. On the fourth floor flowing sand carries Felix down a slide. On the
+// third floor Move pushes the right half of the great face into place, its eyes
+// glow, and stepping into its corridor sets it sliding down at Felix, who hides
+// from it under the Sand. On the fifth floor Reveal shows a gap that Move
+// pushes a half face into; it lands on the fourth floor, where Move pushes it
+// against the other half and sand pours into a slope. From the fifth floor a
+// way leads out onto the top of the ruins.
 #include "shared/actor_set_sprite_priority.c"
 #include "field/actor_script.h"
 #include "field/script.h"
@@ -25,55 +29,62 @@
 #include "field/script_inline.h"
 #include "field/call.h"
 
-// The seven stone faces Move pushes off their ledge on the first floor, one flag a face; the macro
-// takes the face's actor.
-#define FLAG_STONE_FACE_A_MOVED             0x9d2
-#define FLAG_STONE_FACE_MOVED(face)         (FLAG_STONE_FACE_A_MOVED - ACTOR_STONE_FACE_A + (face))
-// The ruins' weeds Whirlwind scatters, one flag a clump: the fourteen of the first floor from
-// FLAG_FIRST_FLOOR_WEEDS_A_SCATTERED, the second floor's three, then the fourth floor's seven; the
-// macros take the clump's actor.
+// The seven stone faces Move pushes off their ledge on the first floor, one
+// flag a face; the macro takes the face's actor.
+#define FLAG_STONE_FACE_A_MOVED 0x9d2
+#define FLAG_STONE_FACE_MOVED(face)                                            \
+    (FLAG_STONE_FACE_A_MOVED - ACTOR_STONE_FACE_A + (face))
+// The ruins' weeds Whirlwind scatters, one flag a clump: the fourteen of the
+// first floor from FLAG_FIRST_FLOOR_WEEDS_A_SCATTERED, the second floor's
+// three, then the fourth floor's seven; the macros take the clump's actor.
 #define FLAG_FIRST_FLOOR_WEEDS_A_SCATTERED  0x990
 #define FLAG_SECOND_FLOOR_WEEDS_A_SCATTERED 0x99e
 #define FLAG_FOURTH_FLOOR_WEEDS_A_SCATTERED 0x9a1
-#define FLAG_FIRST_FLOOR_WEEDS_SCATTERED(weeds)                                                    \
+#define FLAG_FIRST_FLOOR_WEEDS_SCATTERED(weeds)                                \
     (FLAG_FIRST_FLOOR_WEEDS_A_SCATTERED - ACTOR_FIRST_FLOOR_WEEDS_A + (weeds))
-#define FLAG_SECOND_FLOOR_WEEDS_SCATTERED(weeds)                                                   \
+#define FLAG_SECOND_FLOOR_WEEDS_SCATTERED(weeds)                               \
     (FLAG_SECOND_FLOOR_WEEDS_A_SCATTERED - ACTOR_SECOND_FLOOR_WEEDS_A + (weeds))
-#define FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(weeds)                                                   \
+#define FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(weeds)                               \
     (FLAG_FOURTH_FLOOR_WEEDS_A_SCATTERED - ACTOR_FOURTH_FLOOR_WEEDS_A + (weeds))
-// The pillars Move has pushed to the end of their tracks: the one by the Nut's chest, the third
-// floor's one, the fourth floor's three and the fifth floor's one.
+// The pillars Move has pushed to the end of their tracks: the one by the Nut's
+// chest, the third floor's one, the fourth floor's three and the fifth floor's
+// one.
 #define FLAG_NUT_CHEST_PILLAR_MOVED           0x9c6
 #define FLAG_THIRD_FLOOR_PILLAR_MOVED         0x9c7
 #define FLAG_FOURTH_FLOOR_PILLAR_MOVED        0x9c8
 #define FLAG_FOURTH_FLOOR_SECOND_PILLAR_MOVED 0x9c9
 #define FLAG_FOURTH_FLOOR_THIRD_PILLAR_MOVED  0x9ca
 #define FLAG_FIFTH_FLOOR_PILLAR_MOVED         0x9cb
-// The halves of stone faces pushed into place: the fourth floor's two, the half pushed into the
-// fifth floor's gap, the second floor's half, and the great face's right half.
+// The halves of stone faces pushed into place: the fourth floor's two, the half
+// pushed into the fifth floor's gap, the second floor's half, and the great
+// face's right half.
 #define FLAG_LEFT_FACE_HALF_PLACED            0x9d9
 #define FLAG_RIGHT_FACE_HALF_PLACED           0x9da
 #define FLAG_FACE_HALF_PUSHED_INTO_GAP        0x9db
 #define FLAG_SECOND_FLOOR_FACE_HALF_PLACED    0x9dc
 #define FLAG_GREAT_FACE_HALF_PLACED           0x9dd
-// The doors the buttons on the sand rooms' far ledges open, the first room's and the second's.
+// The doors the buttons on the sand rooms' far ledges open, the first room's
+// and the second's.
 #define FLAG_FIRST_SAND_DOOR_OPENED           0x9e2
 #define FLAG_SECOND_SAND_DOOR_OPENED          0x9e3
-// The sand rooms' switches pressed, for this visit: the sand is rising or has risen in each.
+// The sand rooms' switches pressed, for this visit: the sand is rising or has
+// risen in each.
 #define FLAG_FIRST_SAND_SWITCH_PRESSED        FLAG_SCENE_TEMP(0x02)
 #define FLAG_SECOND_SAND_SWITCH_PRESSED       FLAG_SCENE_TEMP(0x03)
-// Set while Reveal is up: the sand rooms stop trimming the sand's edge, and in every edition but
-// the Japanese the fifth floor's gap lies open to a pushed half face.
+// Set while Reveal is up: the sand rooms stop trimming the sand's edge, and in
+// every edition but the Japanese the fifth floor's gap lies open to a pushed
+// half face.
 #define FLAG_ANKOHL_RUINS_REVEAL_SHOWN        FLAG_SCENE_TEMP(0x05)
-// Set once the great face has slid to the foot of its corridor, for this visit: the corridor stays
-// closed behind it.
+// Set once the great face has slid to the foot of its corridor, for this visit:
+// the corridor stays closed behind it.
 #define FLAG_GREAT_FACE_AT_REST               FLAG_SCENE_TEMP(0x01)
 // Set once a sand room's sand has risen to the top, for this visit.
 #define FLAG_SAND_ROOM_FULL                   FLAG_SCENE_TEMP(0x04)
 
-// The metatile behaviours the rooms' cue tables answer: the foot of the great face's corridor and
-// the metatile right in front of the face at its top; the sand rooms' switches and their far
-// ledges' buttons; and the pit on the fifth floor Felix jumps down to the fourth floor.
+// The metatile behaviours the rooms' cue tables answer: the foot of the great
+// face's corridor and the metatile right in front of the face at its top; the
+// sand rooms' switches and their far ledges' buttons; and the pit on the fifth
+// floor Felix jumps down to the fourth floor.
 enum
 {
     METATILE_BEHAVIOR_GREAT_FACE_CORRIDOR_FOOT = 40,
@@ -85,8 +96,8 @@ enum
     METATILE_BEHAVIOR_PIT_TO_FOURTH_FLOOR      = 13
 };
 
-// The cues the rooms' code raises: the flowing sand carrying Felix off a ledge, and each sand
-// room's next rise.
+// The cues the rooms' code raises: the flowing sand carrying Felix off a ledge,
+// and each sand room's next rise.
 enum
 {
     CUE_CARRIED_OFF_LEDGE = 66,
@@ -95,11 +106,12 @@ enum
 };
 
 // The attribute bit that marks the metatiles whose sand flows south here
-// (scAnkohlRuinsFlowWithSand); the field engine reads it elsewhere as MAP_METATILE_SECOND_ZONE.
+// (scAnkohlRuinsFlowWithSand); the field engine reads it elsewhere as
+// MAP_METATILE_SECOND_ZONE.
 #define MAP_METATILE_FLOWING_SAND MAP_METATILE_SECOND_ZONE
 
-// The metatile column each pillar Move pushes stands in at its track's end, where its flag is set
-// and the set-up places it again.
+// The metatile column each pillar Move pushes stands in at its track's end,
+// where its flag is set and the set-up places it again.
 enum
 {
     NUT_CHEST_PILLAR_END_COLUMN           = 4,
@@ -117,15 +129,17 @@ enum
 #define GAP_COLUMN          26
 #define GAP_ROW             35
 
-// The ways between the rooms of each floor, named by the room a way leaves and the room it leads
-// to; a way's exit, the step trigger that takes it and the entrance at its foot share its number,
-// so the way back is the entrance the exit leads to.
+// The ways between the rooms of each floor, named by the room a way leaves and
+// the room it leads to; a way's exit, the step trigger that takes it and the
+// entrance at its foot share its number, so the way back is the entrance the
+// exit leads to.
 //
-// The first floor's: the entry hall the forest leads into, the hall of the seven stone faces north
-// of it, the rooms south-west and east of that hall, the two rooms of three chests south-east and
-// north-east of the entry hall, the rooms behind the first, second, third, fifth and sixth faces,
-// and the lit hall in the north-west corner. The fourth face's way leads to the sand rooms and the
-// seventh's up to the fifth floor.
+// The first floor's: the entry hall the forest leads into, the hall of the
+// seven stone faces north of it, the rooms south-west and east of that hall,
+// the two rooms of three chests south-east and north-east of the entry hall,
+// the rooms behind the first, second, third, fifth and sixth faces, and the lit
+// hall in the north-west corner. The fourth face's way leads to the sand rooms
+// and the seventh's up to the fifth floor.
 typedef enum ANKOHL_RUINS_FIRST_FLOOR_WAY
 {
     WAY_FIRST_FLOOR_ENTRY_HALL_TO_STONE_FACES = 2,
@@ -154,9 +168,9 @@ typedef enum ANKOHL_RUINS_FIRST_FLOOR_WAY
     WAY_FIRST_FLOOR_NORTH_HALL_TO_BEHIND_SIXTH_FACE
 } ANKOHL_RUINS_FIRST_FLOOR_WAY;
 
-// The second floor's: the south hall the stairs from the first floor reach, the hall of the face
-// half north of it, up two ways of stairs, east and west, and the room of three weeds and the room
-// of a chest south-east of them.
+// The second floor's: the south hall the stairs from the first floor reach, the
+// hall of the face half north of it, up two ways of stairs, east and west, and
+// the room of three weeds and the room of a chest south-east of them.
 typedef enum ANKOHL_RUINS_SECOND_FLOOR_WAY
 {
     WAY_SECOND_FLOOR_WEEDS_TO_CHEST = 11,
@@ -167,8 +181,9 @@ typedef enum ANKOHL_RUINS_SECOND_FLOOR_WAY
     WAY_SECOND_FLOOR_FACE_HALL_TO_SOUTH_HALL_WEST
 } ANKOHL_RUINS_SECOND_FLOOR_WAY;
 
-// The third floor's: the lit hall in the north-east, with the pillar, and the room south of it
-// whose corridor runs round in a loop, each with a way at its west and east end.
+// The third floor's: the lit hall in the north-east, with the pillar, and the
+// room south of it whose corridor runs round in a loop, each with a way at its
+// west and east end.
 typedef enum ANKOHL_RUINS_THIRD_FLOOR_WAY
 {
     WAY_THIRD_FLOOR_NORTH_HALL_TO_SOUTH_LOOP_WEST = 5,
@@ -177,8 +192,8 @@ typedef enum ANKOHL_RUINS_THIRD_FLOOR_WAY
     WAY_THIRD_FLOOR_SOUTH_LOOP_TO_NORTH_HALL_EAST = 10
 } ANKOHL_RUINS_THIRD_FLOOR_WAY;
 
-// The fourth floor's: the hall along its north side, the hall of the face halves in the
-// south-west, and the corridor of weeds in the south-east.
+// The fourth floor's: the hall along its north side, the hall of the face
+// halves in the south-west, and the corridor of weeds in the south-east.
 typedef enum ANKOHL_RUINS_FOURTH_FLOOR_WAY
 {
     WAY_FOURTH_FLOOR_NORTH_HALL_TO_FACE_HALVES = 3,
@@ -187,9 +202,10 @@ typedef enum ANKOHL_RUINS_FOURTH_FLOOR_WAY
     WAY_FOURTH_FLOOR_FACE_HALVES_TO_NORTH_HALL = 14
 } ANKOHL_RUINS_FOURTH_FLOOR_WAY;
 
-// The fifth floor's: the room where the stone face pours sand in the south-east and the room
-// south-west of it, the room of brown and red blocks and the pillar's room north of it, and the lit
-// hall in the north-west and the small room of the pit below it.
+// The fifth floor's: the room where the stone face pours sand in the south-east
+// and the room south-west of it, the room of brown and red blocks and the
+// pillar's room north of it, and the lit hall in the north-west and the small
+// room of the pit below it.
 typedef enum ANKOHL_RUINS_FIFTH_FLOOR_WAY
 {
     WAY_FIFTH_FLOOR_SAND_FACE_TO_SOUTHWEST = 1,
@@ -200,17 +216,18 @@ typedef enum ANKOHL_RUINS_FIFTH_FLOOR_WAY
     WAY_FIFTH_FLOOR_PIT_TO_NORTHWEST
 } ANKOHL_RUINS_FIFTH_FLOOR_WAY;
 
-// The fourth floor's first entrance into the hall of the face halves, where the sand flows; the
-// hall's entrances are numbered on from it.
-#define FOURTH_FLOOR_HALL_FIRST_ENTRANCE                                                           \
+// The fourth floor's first entrance into the hall of the face halves, where the
+// sand flows; the hall's entrances are numbered on from it.
+#define FOURTH_FLOOR_HALL_FIRST_ENTRANCE                                       \
     ANKOHL_RUINS_FOURTH_FLOOR_FROM_ANKOHL_RUINS_SECOND_FLOOR_WEST
-// The hall's last entrance where the placed halves sound as the party arrives: in every edition but
-// the Japanese the way down from the fifth floor's pit too.
+// The hall's last entrance where the placed halves sound as the party arrives:
+// in every edition but the Japanese the way down from the fifth floor's pit
+// too.
 #if FACE_HALVES_CHIME_ON_PIT_ARRIVAL
-#    define FOURTH_FLOOR_HALL_SOUND_LAST_ENTRANCE                                                  \
+#    define FOURTH_FLOOR_HALL_SOUND_LAST_ENTRANCE                              \
         ANKOHL_RUINS_FOURTH_FLOOR_FROM_ANKOHL_RUINS_FIFTH_FLOOR_SOUTHWEST
 #else
-#    define FOURTH_FLOOR_HALL_SOUND_LAST_ENTRANCE                                                  \
+#    define FOURTH_FLOOR_HALL_SOUND_LAST_ENTRANCE                              \
         ANKOHL_RUINS_FOURTH_FLOOR_FROM_ANKOHL_RUINS_FIFTH_FLOOR_SOUTH_B
 #endif
 
@@ -218,12 +235,13 @@ typedef enum ANKOHL_RUINS_FIFTH_FLOOR_WAY
 #define SAND_RISE_MOVES 16
 #define SAND_ROWS_END   99
 
-// The sprite the sand's edge masks the screen with: 16 by 16 pixels, four tiles of colour 1.
+// The sprite the sand's edge masks the screen with: 16 by 16 pixels, four tiles
+// of colour 1.
 #define SAND_MASK_BYTES (4 * TILE_SIZE_4BPP)
 
-// How each of a sand room's masks moves as the sand rises (scAnkohlRuinsDrawSand): out west or east
-// along a ledge's edge, up and out of the way once the sand is 16 pixels deep, or straight up until
-// then.
+// How each of a sand room's masks moves as the sand rises
+// (scAnkohlRuinsDrawSand): out west or east along a ledge's edge, up and out of
+// the way once the sand is 16 pixels deep, or straight up until then.
 typedef enum ANKOHL_RUINS_SAND_MASK
 {
     SAND_MASK_WEST_SHALLOW,
@@ -236,14 +254,15 @@ typedef enum ANKOHL_RUINS_SAND_MASK
 // The first floor (AnkohlRuinsFirstFloorPlacements).
 typedef enum ANKOHL_RUINS_FIRST_FLOOR_ACTOR_ID
 {
-    // The pillar beside the Nut's chest, in the room behind the westmost face.
-    ACTOR_NUT_CHEST_PILLAR = ACTOR_FIRST_PLACED,
+    ACTOR_NUT_CHEST_PILLAR = ACTOR_FIRST_PLACED, // The pillar beside the Nut's
+                                                 // chest, in the room behind
+                                                 // the westmost face.
     // The seven stone faces in the north wall, west to east.
     ACTOR_STONE_FACE_A     = ACTOR_FIRST_PLACED + 2,
     ACTOR_STONE_FACE_B,
     ACTOR_STONE_FACE_C,
-    // Unused: placed at (0, 0), off the room; at its place in the row the wall's own face stands
-    // split open on a doorway.
+    // Unused: placed at (0, 0), off the room; at its place in the row the
+    // wall's own face stands split open on a doorway.
     ACTOR_STONE_FACE_D,
     ACTOR_STONE_FACE_E,
     ACTOR_STONE_FACE_F,
@@ -268,8 +287,9 @@ typedef enum ANKOHL_RUINS_FIRST_FLOOR_ACTOR_ID
 // The second floor (AnkohlRuinsSecondFloorPlacements).
 typedef enum ANKOHL_RUINS_SECOND_FLOOR_ACTOR_ID
 {
-    // The left half of a stone face, pushed into place.
-    ACTOR_SECOND_FLOOR_FACE_HALF = ACTOR_FIRST_PLACED,
+    ACTOR_SECOND_FLOOR_FACE_HALF = ACTOR_FIRST_PLACED, // The left half of a
+                                                       // stone face, pushed
+                                                       // into place.
     // Its three clumps of weeds.
     ACTOR_SECOND_FLOOR_WEEDS_A,
     ACTOR_SECOND_FLOOR_WEEDS_B,
@@ -280,19 +300,18 @@ typedef enum ANKOHL_RUINS_SECOND_FLOOR_ACTOR_ID
 typedef enum ANKOHL_RUINS_THIRD_FLOOR_ACTOR_ID
 {
     ACTOR_THIRD_FLOOR_PILLAR = ACTOR_FIRST_PLACED,
-    // The great stone face, which slides down its corridor once its right half is in place.
-    ACTOR_GREAT_FACE,
-    // Its right half, which Move pushes against it.
-    ACTOR_GREAT_FACE_HALF
+    ACTOR_GREAT_FACE,     // The great stone face, which slides down its
+                          // corridor once its right half is in place.
+    ACTOR_GREAT_FACE_HALF // Its right half, which Move pushes against it.
 } ANKOHL_RUINS_THIRD_FLOOR_ACTOR_ID;
 
 // The fourth floor (AnkohlRuinsFourthFloorPlacements).
 typedef enum ANKOHL_RUINS_FOURTH_FLOOR_ACTOR_ID
 {
     ACTOR_FOURTH_FLOOR_PILLAR = ACTOR_FIRST_PLACED,
-    // The two halves of a stone face: the left one stands in the room, the right one falls in
-    // through the fifth floor's gap.
-    ACTOR_LEFT_FACE_HALF,
+    ACTOR_LEFT_FACE_HALF, // The two halves of a stone face: the left one stands
+                          // in the room, the right one falls in through the
+                          // fifth floor's gap.
     ACTOR_RIGHT_FACE_HALF,
     // Its seven clumps of weeds.
     ACTOR_FOURTH_FLOOR_WEEDS_A,
@@ -310,8 +329,8 @@ typedef enum ANKOHL_RUINS_FOURTH_FLOOR_ACTOR_ID
 typedef enum ANKOHL_RUINS_FIFTH_FLOOR_ACTOR_ID
 {
     ACTOR_FIFTH_FLOOR_PILLAR = ACTOR_FIRST_PLACED,
-    // The half face pushed into the gap Reveal shows.
-    ACTOR_FACE_HALF_FOR_THE_GAP
+    ACTOR_FACE_HALF_FOR_THE_GAP // The half face pushed into the gap Reveal
+                                // shows.
 } ANKOHL_RUINS_FIFTH_FLOOR_ACTOR_ID;
 
 // The Left Prong, lying on the top of the ruins.
@@ -362,33 +381,39 @@ const Uint32 *scGetExits(void)
 }
 
 // Jumps actor `id` down a ledge (fdActorJumpDownLedge).
-static __inline__ void scAnkohlRuinsJumpActorDownLedge(Sint32 id, Sint32 pose, Sint32 flags)
+static __inline__ void
+scAnkohlRuinsJumpActorDownLedge(Sint32 id, Sint32 pose, Sint32 flags)
 {
     fdActorJumpDownLedge(id, pose, flags);
 }
 
-// Felix walks south into the pit in the middle of a small room on the fifth floor and jumps down
-// it; the screen fades and he drops onto the fourth floor beside the left half of the stone face,
-// landing in a ring of dust (scAnkohlRuinsLandFromFall).
+// Felix walks south into the pit in the middle of a small room on the fifth
+// floor and jumps down it; the screen fades and he drops onto the fourth floor
+// beside the left half of the stone face, landing in a ring of dust
+// (scAnkohlRuinsLandFromFall).
 void scAnkohlRuinsJumpDownPit(void)
 {
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
-    scAnkohlRuinsJumpActorDownLedge(
-        MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, LEDGE_JUMP_NO_LANDING_WAIT);
+    scAnkohlRuinsJumpActorDownLedge(MainRoutineStateWork.leaderActorId,
+                                    ANIM_LEADER_SPRING,
+                                    LEDGE_JUMP_NO_LANDING_WAIT);
     fdScriptPlaySound(SE_FALL);
     fdScriptSetFlag(FLAG_ARRIVE_FALLING);
-    scFieldScriptSetExitRequest(ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTHWEST);
+    scFieldScriptSetExitRequest(
+        ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTHWEST);
 }
 
-// The Japanese edition has no landing in a ring of dust, nor the effect update it uses.
+// The Japanese edition has no landing in a ring of dust, nor the effect update
+// it uses.
 #if PIT_FALL_DUST_LANDING
 #    include "../field/field_effect_advance_motion.c"
 #endif
 
 #if PIT_FALL_DUST_LANDING
 
-// Felix drops onto the fourth floor from the pit above, lands sitting in a ring of dust and shakes
-// the ground, then stands up. In every edition but the Japanese.
+// Felix drops onto the fourth floor from the pit above, lands sitting in a ring
+// of dust and shakes the ground, then stands up. In every edition but the
+// Japanese.
 void scAnkohlRuinsLandFromFall(void)
 {
     ACTOR         *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -432,8 +457,8 @@ void scAnkohlRuinsLandFromFall(void)
                            velocity[0],
                            velocity[1],
                            velocity[2],
-                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE
-                               | EFFECT_SCRIPT_MEDIUM,
+                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE
+                               | EFFECT_USE_PALETTE | EFFECT_SCRIPT_MEDIUM,
                            &options);
         i++;
     } while (i <= DUST_RING_PUFFS);
@@ -457,8 +482,8 @@ void scAnkohlRuinsLandFromFall(void)
 
 #endif
 
-// The call AnkohlRuinsWeedsScript makes: clears the clump's sprite flags, draws it at priority 2
-// and stands it four pixels lower.
+// The call AnkohlRuinsWeedsScript makes: clears the clump's sprite flags, draws
+// it at priority 2 and stands it four pixels lower.
 Sint32 scAnkohlRuinsSetUpWeeds(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
@@ -497,24 +522,27 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return AnkohlRuinsPlacements;
 }
 
-// Felix sinks into the ground with Sand and moves on the sand layer, under the ruins' blocks and
-// pillars.
+// Felix sinks into the ground with Sand and moves on the sand layer, under the
+// ruins' blocks and pillars.
 void scAnkohlRuinsSinkIntoSand(void)
 {
-    fdActorGet(MainRoutineStateWork.leaderActorId)->layer = MAPGRID_LAYER_OVERHEAD;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->layer =
+        MAPGRID_LAYER_OVERHEAD;
 }
 
 // Felix comes up out of the Sand and walks on the ground again.
 void scAnkohlRuinsRiseFromSand(void)
 {
-    fdActorGet(MainRoutineStateWork.leaderActorId)->layer = MAPGRID_LAYER_GROUND;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->layer =
+        MAPGRID_LAYER_GROUND;
 }
 
-// Nothing visible happens as Felix starts to cast Move on one of the ruins' pillars; the game
-// rewrites the floor metatiles around the pillar for the push. It rewrites the metatiles beside the
-// pillar by the Nut's chest, the third floor's pillar, the fourth floor's three and the fifth
-// floor's one. For the half face beside the fifth floor's gap it copies in the gap's metatiles, in
-// every edition but the Japanese only while Reveal shows the gap.
+// Nothing visible happens as Felix starts to cast Move on one of the ruins'
+// pillars; the game rewrites the floor metatiles around the pillar for the
+// push. It rewrites the metatiles beside the pillar by the Nut's chest, the
+// third floor's pillar, the fourth floor's three and the fifth floor's one. For
+// the half face beside the fifth floor's gap it copies in the gap's metatiles,
+// in every edition but the Japanese only while Reveal shows the gap.
 void scAnkohlRuinsStartMovingPillar(Sint32 unused, Sint32 id)
 {
     if (MainRoutineStateWork.next == SCENE_ANKOHL_RUINS_FIRST_FLOOR)
@@ -556,21 +584,24 @@ void scAnkohlRuinsStartMovingPillar(Sint32 unused, Sint32 id)
 #if !ANKOHL_GAP_OPENS_FOR_MOVE_ONLY_WHILE_REVEALED
         if (id == ACTOR_FACE_HALF_FOR_THE_GAP)
 #else
-        if (id == ACTOR_FACE_HALF_FOR_THE_GAP && fdScriptGetFlag(FLAG_ANKOHL_RUINS_REVEAL_SHOWN))
+        if (id == ACTOR_FACE_HALF_FOR_THE_GAP
+            && fdScriptGetFlag(FLAG_ANKOHL_RUINS_REVEAL_SHOWN))
 #endif
             fdMapGridCopyMetatiles(35, 98, 3, 5, 25, 98);
     }
 }
 
-// Felix pushes one of the ruins' pillars a metatile along with Move, and pushed to the end of its
-// short track it stays there for good: the one beside the Nut's chest slides east into its groove.
-// The game fixes the metatiles the pillar has left and entered, and at the track's end sets the
-// pillar's flag, so that the set-up puts it there again.
+// Felix pushes one of the ruins' pillars a metatile along with Move, and pushed
+// to the end of its short track it stays there for good: the one beside the
+// Nut's chest slides east into its groove. The game fixes the metatiles the
+// pillar has left and entered, and at the track's end sets the pillar's flag,
+// so that the set-up puts it there again.
 void scAnkohlRuinsFinishMovingPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
-    if (id == ACTOR_NUT_CHEST_PILLAR && MainRoutineStateWork.next == SCENE_ANKOHL_RUINS_FIRST_FLOOR)
+    if (id == ACTOR_NUT_CHEST_PILLAR
+        && MainRoutineStateWork.next == SCENE_ANKOHL_RUINS_FIRST_FLOOR)
     {
         if (FIELD_METATILE(actor->x.fixed) == NUT_CHEST_PILLAR_END_COLUMN)
         {
@@ -596,20 +627,23 @@ void scAnkohlRuinsFinishMovingPillar(Sint32 unused, Sint32 id)
         if (id == ACTOR_FOURTH_FLOOR_PILLAR)
         {
             fdMapGridCopyMetatileAttributes(3, 114, 1, 1, 3, 113);
-            if (FIELD_METATILE(actor->x.fixed) == FOURTH_FLOOR_PILLAR_END_COLUMN)
+            if (FIELD_METATILE(actor->x.fixed)
+                == FOURTH_FLOOR_PILLAR_END_COLUMN)
                 fdScriptSetFlag(FLAG_FOURTH_FLOOR_PILLAR_MOVED);
         }
         if (id == ACTOR_FOURTH_FLOOR_SECOND_PILLAR)
         {
             fdMapGridCopyMetatileAttributes(40, 94, 1, 1, 40, 93);
-            if (FIELD_METATILE(actor->x.fixed) == FOURTH_FLOOR_SECOND_PILLAR_END_COLUMN)
+            if (FIELD_METATILE(actor->x.fixed)
+                == FOURTH_FLOOR_SECOND_PILLAR_END_COLUMN)
                 fdScriptSetFlag(FLAG_FOURTH_FLOOR_SECOND_PILLAR_MOVED);
         }
         if (id == ACTOR_FOURTH_FLOOR_THIRD_PILLAR)
         {
             fdMapGridCopyMetatileAttributes(36, 72, 1, 1, 38, 72);
             fdMapGridCopyMetatileAttributes(37, 74, 1, 1, 37, 73);
-            if (FIELD_METATILE(actor->x.fixed) == FOURTH_FLOOR_THIRD_PILLAR_END_COLUMN)
+            if (FIELD_METATILE(actor->x.fixed)
+                == FOURTH_FLOOR_THIRD_PILLAR_END_COLUMN)
             {
                 fdMapGridCopyMetatileAttributes(37, 70, 1, 1, 37, 71);
                 fdScriptSetFlag(FLAG_FOURTH_FLOOR_THIRD_PILLAR_MOVED);
@@ -630,9 +664,9 @@ void scAnkohlRuinsFinishMovingPillar(Sint32 unused, Sint32 id)
     }
 }
 
-// Felix pushes one of the seven stone faces in the north wall of the first floor south off its
-// ledge with Move; it falls with a puff of dust and is gone for good, leaving open the doorway it
-// stood in front of.
+// Felix pushes one of the seven stone faces in the north wall of the first
+// floor south off its ledge with Move; it falls with a puff of dust and is gone
+// for good, leaving open the doorway it stood in front of.
 void scAnkohlRuinsPushStoneFaceOffLedge(Sint32 unused, Sint32 face)
 {
     Sint32 id    = face;
@@ -671,8 +705,8 @@ void scAnkohlRuinsPushStoneFaceOffLedge(Sint32 unused, Sint32 face)
 
 #include "shared/actor_wait_to_land_with_snd.c"
 
-// Sand pours down from above: `rows` rows of `count` grains a metatile apart, each row two pixels
-// further south, `ticks` apart.
+// Sand pours down from above: `rows` rows of `count` grains a metatile apart,
+// each row two pixels further south, `ticks` apart.
 void scAnkohlRuinsPourSand(
     Sint32 rows, Sint32 ticks, Sint32 x, Sint32 y, Sint32 startZ, Sint32 count)
 {
@@ -707,7 +741,8 @@ void scAnkohlRuinsPourSand(
                                    0,
                                    0,
                                    toFIXED(1) / 256,
-                                   EFFECT_USE_START_SCALE | EFFECT_SCRIPT_MEDIUM,
+                                   EFFECT_USE_START_SCALE
+                                       | EFFECT_SCRIPT_MEDIUM,
                                    &options);
             }
             scFieldScriptWait(ticks);
@@ -717,11 +752,13 @@ void scAnkohlRuinsPourSand(
     }
 }
 
-// Felix pushes a half of the stone face on the fourth floor with Move, and once it reaches its
-// place, the left half at metatile (12, 45) and the right half beside it at (14, 45), it settles
-// with a boom. When both halves are in place the ground shakes, the camera looks at the face, and
-// sand pours down below it, row by row, into a slope. The slope is the face's metatiles copied in
-// from beside the room, a row at a time, as in scAnkohlRuinsPlaceSecondFloorFaceHalf.
+// Felix pushes a half of the stone face on the fourth floor with Move, and once
+// it reaches its place, the left half at metatile (12, 45) and the right half
+// beside it at (14, 45), it settles with a boom. When both halves are in place
+// the ground shakes, the camera looks at the face, and sand pours down below
+// it, row by row, into a slope. The slope is the face's metatiles copied in
+// from beside the room, a row at a time, as in
+// scAnkohlRuinsPlaceSecondFloorFaceHalf.
 void scAnkohlRuinsPlaceFaceHalves(Sint32 unused, Sint32 id)
 {
     ACTOR *actor  = fdActorGetById(id);
@@ -743,7 +780,8 @@ void scAnkohlRuinsPlaceFaceHalves(Sint32 unused, Sint32 id)
         fdScriptSetFlag(FLAG_RIGHT_FACE_HALF_PLACED);
         scActorWaitToLandWithSound(ACTOR_RIGHT_FACE_HALF, SE_BOOM);
     }
-    if (!syGameFlagGet(FLAG_RIGHT_FACE_HALF_PLACED) || !syGameFlagGet(FLAG_LEFT_FACE_HALF_PLACED))
+    if (!syGameFlagGet(FLAG_RIGHT_FACE_HALF_PLACED)
+        || !syGameFlagGet(FLAG_LEFT_FACE_HALF_PLACED))
         return;
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -779,10 +817,11 @@ void scAnkohlRuinsPlaceFaceHalves(Sint32 unused, Sint32 id)
     fdScriptEnd();
 }
 
-// Felix pushes the left half of the stone face in the back room of the second floor east with Move,
-// and when it meets the right half in the wall, at metatile (12, 5), it settles with a boom: the
-// ground shakes, the camera looks at the face, and sand pours down from it, row by row, and fills
-// the hall below it.
+// Felix pushes the left half of the stone face in the back room of the second
+// floor east with Move, and when it meets the right half in the wall, at
+// metatile (12, 5), it settles with a boom: the ground shakes, the camera looks
+// at the face, and sand pours down from it, row by row, and fills the hall
+// below it.
 void scAnkohlRuinsPlaceSecondFloorFaceHalf(Sint32 unused, Sint32 id)
 {
     ACTOR *half   = fdActorGetById(id);
@@ -823,10 +862,10 @@ void scAnkohlRuinsPlaceSecondFloorFaceHalf(Sint32 unused, Sint32 id)
     fdScriptEnd();
 }
 
-// Felix pushes the right half of the great stone face west with Move, and when it meets the face,
-// at metatile (15, 24), it sinks into place with a thump, the face is whole, and its eyes glow
-// green. Now stepping into the face's corridor sets it sliding
-// (scAnkohlRuinsStartGreatFaceSliding).
+// Felix pushes the right half of the great stone face west with Move, and when
+// it meets the face, at metatile (15, 24), it sinks into place with a thump,
+// the face is whole, and its eyes glow green. Now stepping into the face's
+// corridor sets it sliding (scAnkohlRuinsStartGreatFaceSliding).
 void scAnkohlRuinsPlaceGreatFaceHalf(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
@@ -854,11 +893,11 @@ void scAnkohlRuinsPlaceGreatFaceHalf(Sint32 unused, Sint32 id)
     }
 }
 
-// Felix, standing on the sand that flows down the fourth floor's slide or the fifth floor's sand,
-// drifts south with it, and where it runs over a drop it carries him off
-// (scAnkohlRuinsCarriedOffLedge). It runs every tick from the room's set-up, and moves him and the
-// camera half a pixel south on metatiles marked MAP_METATILE_FLOWING_SAND, unless he is under the
-// Sand.
+// Felix, standing on the sand that flows down the fourth floor's slide or the
+// fifth floor's sand, drifts south with it, and where it runs over a drop it
+// carries him off (scAnkohlRuinsCarriedOffLedge). It runs every tick from the
+// room's set-up, and moves him and the camera half a pixel south on metatiles
+// marked MAP_METATILE_FLOWING_SAND, unless he is under the Sand.
 void scAnkohlRuinsFlowWithSand(void)
 {
     ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -882,7 +921,8 @@ void scAnkohlRuinsFlowWithSand(void)
         ground = map->layers[MAPGRID_LAYER_GROUND].metatiles;
         upper  = map->layers[MAPGRID_LAYER_OVERHEAD].metatiles;
     }
-    index   = FIELD_METATILE(leader->x.fixed) + (FIELD_METATILE(leader->z.fixed) << 7);
+    index   = FIELD_METATILE(leader->x.fixed)
+            + (FIELD_METATILE(leader->z.fixed) << 7);
     ground += index;
     upper  += index;
     if (((ground->attributeB & MAP_METATILE_FLOWING_SAND)
@@ -900,8 +940,8 @@ void scAnkohlRuinsFlowWithSand(void)
     camera->z.fixed += toFIXED(1) / 2;
 }
 
-// Felix, carried by the flowing sand to the edge of a drop on the fifth floor, slides over it,
-// starts with a "!" and falls to the floor below with a thump.
+// Felix, carried by the flowing sand to the edge of a drop on the fifth floor,
+// slides over it, starts with a "!" and falls to the floor below with a thump.
 void scAnkohlRuinsCarriedOffLedge(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -915,7 +955,9 @@ void scAnkohlRuinsCarriedOffLedge(void)
     actor->steeringFlags = 0;
     fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 0, 8);
     scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-    fdActorShowEmoteById(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmoteById(MainRoutineStateWork.leaderActorId,
+                         EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                         0);
     scFieldScriptWait(10);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdScriptPlaySound(SE_DUST_PUFF);
@@ -924,11 +966,12 @@ void scAnkohlRuinsCarriedOffLedge(void)
     fdScriptEnd();
 }
 
-// Felix pushes a face half or a pillar on the fourth floor by walking into it: once he has leant on
-// it a moment where the floor lets him push, the field engine shoves it a metatile ahead
-// (fdRunPushMetatile) and then this runs, the halves going on as scAnkohlRuinsPlaceFaceHalves and
-// the pillars as scAnkohlRuinsFinishMovingPillar, as after Move. A push by Move does not come here:
-// its own rows run those two directly.
+// Felix pushes a face half or a pillar on the fourth floor by walking into it:
+// once he has leant on it a moment where the floor lets him push, the field
+// engine shoves it a metatile ahead (fdRunPushMetatile) and then this runs, the
+// halves going on as scAnkohlRuinsPlaceFaceHalves and the pillars as
+// scAnkohlRuinsFinishMovingPillar, as after Move. A push by Move does not come
+// here: its own rows run those two directly.
 void scAnkohlRuinsFinishPushing(Sint32 unused, Sint32 id)
 {
     if (id == ACTOR_LEFT_FACE_HALF || id == ACTOR_RIGHT_FACE_HALF)
@@ -937,11 +980,12 @@ void scAnkohlRuinsFinishPushing(Sint32 unused, Sint32 id)
         scAnkohlRuinsFinishMovingPillar(unused, id);
 }
 
-// Felix casts Whirlwind ("Conjure wind to scatter weeds.") on a clump of weeds on the first, second
-// or fourth floor: the leaves blow away and the clump is gone for good. Most hide nothing; a few
-// hide the way on, such as the one in the middle of the entrance hall and the one at the upper left
-// of the first floor, over a stairway. Whirlwind itself blows the clump away; this only sets its
-// flag, so that the set-up leaves it out next time.
+// Felix casts Whirlwind ("Conjure wind to scatter weeds.") on a clump of weeds
+// on the first, second or fourth floor: the leaves blow away and the clump is
+// gone for good. Most hide nothing; a few hide the way on, such as the one in
+// the middle of the entrance hall and the one at the upper left of the first
+// floor, over a stairway. Whirlwind itself blows the clump away; this only sets
+// its flag, so that the set-up leaves it out next time.
 void scAnkohlRuinsScatterWeeds(Sint32 unused, Sint32 id)
 {
     if (MainRoutineStateWork.next == SCENE_ANKOHL_RUINS_FIRST_FLOOR)
@@ -952,24 +996,26 @@ void scAnkohlRuinsScatterWeeds(Sint32 unused, Sint32 id)
         fdScriptSetFlag(FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(id));
 }
 
-// The rising sand of the sand rooms, drawn each tick: the sand's picture is raised to its level,
-// and its edges against the ledges are trimmed. Until the sand is 32 pixels deep, and while Reveal
-// is not up, eight sprites drawn into the object window mask its edge, each moved by the level as
-// its kind says; map layer 1, the sand, is scrolled by the level over its base.
+// The rising sand of the sand rooms, drawn each tick: the sand's picture is
+// raised to its level, and its edges against the ledges are trimmed. Until the
+// sand is 32 pixels deep, and while Reveal is not up, eight sprites drawn into
+// the object window mask its edge, each moved by the level as its kind says;
+// map layer 1, the sand, is scrolled by the level over its base.
 void scAnkohlRuinsDrawSand(void)
 {
     MAP_STATE              *map    = RamHeapSlots->mapGrid;
     Sint32                  viewX  = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
     Sint32                  viewZ  = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     ANKOHL_RUINS_SPR_STATE *state  = &AnkohlRuinsSand;
-    // DEAD: viewY, subtracted from both y and z, cancels in screenY; the ROM keeps its load and its
-    // store to the stack.
+    // DEAD: viewY, subtracted from both y and z, cancels in screenY; the ROM
+    // keeps its load and its store to the stack.
     Sint32                  viewY  = map->origin[1];
     Sint32                  tile   = VramCacheEntries[state->tile].offset >> 5;
     ANKOHL_RUINS_SPR       *sprite = state->sprites;
     Sint32                  i;
 
-    if (fdScriptGetFlag(FLAG_ANKOHL_RUINS_REVEAL_SHOWN) == 0 && state->level < toFIXED(32))
+    if (fdScriptGetFlag(FLAG_ANKOHL_RUINS_REVEAL_SHOWN) == 0
+        && state->level < toFIXED(32))
     {
         for (i = 0; i <= 7; i++)
         {
@@ -1014,14 +1060,15 @@ void scAnkohlRuinsDrawSand(void)
             screenY  = z - y;
             screenX  = FIXEDtoINT(x) - 8;
             screenY  = FIXEDtoINT(screenY) - 8;
-            if (screenX >= -15 && screenX <= 319 && screenY >= -15 && screenY <= 239)
+            if (screenX >= -15 && screenX <= 319 && screenY >= -15
+                && screenY <= 239)
             {
                 screenX        &= 511;
                 screenY        &= 255;
                 sprite->oam[0]  = 0;
-                sprite->oam[1] =
-                    screenY | OBJ_X(screenX) | OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_WINDOW);
-                sprite->oam[2] = tile | OBJ_PRIORITY(1);
+                sprite->oam[1]  = screenY | OBJ_X(screenX) | OBJ_SIZE_16X16
+                                | OBJ_MODE(OBJ_MODE_WINDOW);
+                sprite->oam[2]  = tile | OBJ_PRIORITY(1);
                 syOAMAddSpriteAtDepthClamped(sprite->oam, OAM_DEPTH_FRONT);
             }
             sprite++;
@@ -1034,15 +1081,16 @@ void scAnkohlRuinsDrawSand(void)
     }
 }
 
-// Sets up the sand rooms' rising sand on entering one: the tile of the masks that trim its edge,
-// the window they draw into, the event that draws it, and the masks for the room the entrance leads
-// into.
+// Sets up the sand rooms' rising sand on entering one: the tile of the masks
+// that trim its edge, the window they draw into, the event that draws it, and
+// the masks for the room the entrance leads into.
 void scAnkohlRuinsInitSand(Sint32 unused)
 {
     ANKOHL_RUINS_SPR_STATE *state = &AnkohlRuinsSand;
     Uint32                 *tiles = syHeapAllocate(SAND_MASK_BYTES);
     Uint32                 *pixel = tiles;
-    MAP_LAYER        *layer  = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
+    MAP_LAYER              *layer =
+        &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
     ANKOHL_RUINS_SPR *sprite = state->sprites;
     Sint32            i;
 
@@ -1057,14 +1105,16 @@ void scAnkohlRuinsInitSand(Sint32 unused)
     syHeapRelease(tiles);
     state->baseOffsetX = layer->offsetX;
     state->baseOffsetY = layer->offsetY;
-    IO_WRITE16(WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3
-                   | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG3
-                   | WINOUT_WINOBJ_OBJ,
+    IO_WRITE16(WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
+                   | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_BG0
+                   | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG3 | WINOUT_WINOBJ_OBJ,
                &REG_WINOUT);
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
     sySetTickEvent(scAnkohlRuinsDrawSand, EVENT_PASS_TICK);
-    if (MainRoutineStateWork.entrance == ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_THIRD_FLOOR
-        || MainRoutineStateWork.entrance == ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_FIFTH_FLOOR)
+    if (MainRoutineStateWork.entrance
+            == ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_THIRD_FLOOR
+        || MainRoutineStateWork.entrance
+               == ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_FIFTH_FLOOR)
     {
         sprite->x    = toFIXED(40);
         sprite->kind = SAND_MASK_WEST;
@@ -1124,8 +1174,8 @@ void scAnkohlRuinsInitSand(Sint32 unused)
     }
 }
 
-// Counts the time to the sand's next rise after the switch; when it runs out, the room's sand rises
-// again (CUE_RAISE_FIRST_SAND or CUE_RAISE_SECOND_SAND).
+// Counts the time to the sand's next rise after the switch; when it runs out,
+// the room's sand rises again (CUE_RAISE_FIRST_SAND or CUE_RAISE_SECOND_SAND).
 void scAnkohlRuinsCountSandTime(void)
 {
     FIELD_STATE *state = (FIELD_STATE *)RamHeapSlots->fieldState;
@@ -1145,16 +1195,17 @@ void scAnkohlRuinsCountSandTime(void)
 
 extern ANKOHL_RUINS_SAND_ROW AnkohlRuinsFirstSandRows[];
 
-// The sand in the first sand room rises a step as the ground shakes and the great stone face in the
-// north wall pours, lifting Felix if he stands on it, until the room is full and the door button on
-// the far ledge can be reached. A step takes SAND_RISE_MOVES moves; after it the room's metatiles,
-// read from AnkohlRuinsFirstSandRows, follow the new level, and while the sand is below 32 pixels
-// the next rise is timed (scAnkohlRuinsCountSandTime).
+// The sand in the first sand room rises a step as the ground shakes and the
+// great stone face in the north wall pours, lifting Felix if he stands on it,
+// until the room is full and the door button on the far ledge can be reached. A
+// step takes SAND_RISE_MOVES moves; after it the room's metatiles, read from
+// AnkohlRuinsFirstSandRows, follow the new level, and while the sand is below
+// 32 pixels the next rise is timed (scAnkohlRuinsCountSandTime).
 void                         scAnkohlRuinsRaiseFirstSand(void)
 {
-    ACTOR                  *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-    MAP_STATE              *map    = (MAP_STATE *)RamHeapSlots->mapGrid;
-    ANKOHL_RUINS_SPR_STATE *state  = &AnkohlRuinsSand;
+    ACTOR     *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
+    MAP_STATE *map    = (MAP_STATE *)RamHeapSlots->mapGrid;
+    ANKOHL_RUINS_SPR_STATE *state = &AnkohlRuinsSand;
     Sint16                  level;
     Sint16                  i;
     Sint16                  j;
@@ -1178,7 +1229,8 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
             scFieldScriptWait(1);
         state->level += AnkohlRuinsSandStep;
         metatiles     = map->layers[MAPGRID_LAYER_OVERHEAD].metatiles;
-        metatiles    += leader->x.fixed / toFIXED(16) + ((leader->z.fixed / toFIXED(16)) << 7);
+        metatiles    += leader->x.fixed / toFIXED(16)
+                      + ((leader->z.fixed / toFIXED(16)) << 7);
         if (metatiles->collisionCode == METATILE_BEHAVIOR_SAND)
         {
             leader->y.fixed      += AnkohlRuinsSandStep;
@@ -1219,18 +1271,20 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
             {
                 for (dx = 0; dx < AnkohlRuinsFirstSandRows[row].width; dx++)
                 {
-                    fdMapGridCopyMetatileAttributes(21,
-                                                    14 - i,
-                                                    1,
-                                                    1,
-                                                    AnkohlRuinsFirstSandRows[row].x + dx,
-                                                    AnkohlRuinsFirstSandRows[row].z + dz);
-                    fdMapGridCopyMetatileAttributes(25,
-                                                    14 - i,
-                                                    1,
-                                                    1,
-                                                    AnkohlRuinsFirstSandRows[row].x + dx,
-                                                    AnkohlRuinsFirstSandRows[row].z + dz + 64);
+                    fdMapGridCopyMetatileAttributes(
+                        21,
+                        14 - i,
+                        1,
+                        1,
+                        AnkohlRuinsFirstSandRows[row].x + dx,
+                        AnkohlRuinsFirstSandRows[row].z + dz);
+                    fdMapGridCopyMetatileAttributes(
+                        25,
+                        14 - i,
+                        1,
+                        1,
+                        AnkohlRuinsFirstSandRows[row].x + dx,
+                        AnkohlRuinsFirstSandRows[row].z + dz + 64);
                 }
             }
         }
@@ -1249,13 +1303,13 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
 
 extern ANKOHL_RUINS_SAND_ROW AnkohlRuinsSecondSandRows[];
 
-// The sand in the second sand room rises a step, as in the first (scAnkohlRuinsRaiseFirstSand), the
-// shaking harder.
+// The sand in the second sand room rises a step, as in the first
+// (scAnkohlRuinsRaiseFirstSand), the shaking harder.
 void                         scAnkohlRuinsRaiseSecondSand(void)
 {
-    ACTOR                  *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-    MAP_STATE              *map    = (MAP_STATE *)RamHeapSlots->mapGrid;
-    ANKOHL_RUINS_SPR_STATE *state  = &AnkohlRuinsSand;
+    ACTOR     *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
+    MAP_STATE *map    = (MAP_STATE *)RamHeapSlots->mapGrid;
+    ANKOHL_RUINS_SPR_STATE *state = &AnkohlRuinsSand;
     Sint32                  level;
     Sint16                  i;
     Sint16                  j;
@@ -1279,7 +1333,8 @@ void                         scAnkohlRuinsRaiseSecondSand(void)
             scFieldScriptWait(1);
         state->level += AnkohlRuinsSandStep;
         metatiles     = map->layers[MAPGRID_LAYER_OVERHEAD].metatiles;
-        metatiles    += leader->x.fixed / toFIXED(16) + ((leader->z.fixed / toFIXED(16)) << 7);
+        metatiles    += leader->x.fixed / toFIXED(16)
+                      + ((leader->z.fixed / toFIXED(16)) << 7);
         if (metatiles->collisionCode == METATILE_BEHAVIOR_SAND)
         {
             leader->y.fixed      += AnkohlRuinsSandStep;
@@ -1320,18 +1375,20 @@ void                         scAnkohlRuinsRaiseSecondSand(void)
             {
                 for (dx = 0; dx < AnkohlRuinsSecondSandRows[row].width; dx++)
                 {
-                    fdMapGridCopyMetatileAttributes(21,
-                                                    14 - i,
-                                                    1,
-                                                    1,
-                                                    AnkohlRuinsSecondSandRows[row].x + dx,
-                                                    AnkohlRuinsSecondSandRows[row].z + dz);
-                    fdMapGridCopyMetatileAttributes(25,
-                                                    14 - i,
-                                                    1,
-                                                    1,
-                                                    AnkohlRuinsSecondSandRows[row].x + dx,
-                                                    AnkohlRuinsSecondSandRows[row].z + dz + 64);
+                    fdMapGridCopyMetatileAttributes(
+                        21,
+                        14 - i,
+                        1,
+                        1,
+                        AnkohlRuinsSecondSandRows[row].x + dx,
+                        AnkohlRuinsSecondSandRows[row].z + dz);
+                    fdMapGridCopyMetatileAttributes(
+                        25,
+                        14 - i,
+                        1,
+                        1,
+                        AnkohlRuinsSecondSandRows[row].x + dx,
+                        AnkohlRuinsSecondSandRows[row].z + dz + 64);
                 }
             }
         }
@@ -1348,9 +1405,10 @@ void                         scAnkohlRuinsRaiseSecondSand(void)
         fdMapGridCopyMetatileAttributes(18, 7, 1, 1, 4, 23);
 }
 
-// Felix steps onto the grey switch on the west ledge of the first sand room (metatile (1, 7)): the
-// great stone face in the north wall opens its mouth and pours sand, which rises a step, then
-// slowly another and another until the room is full. Saving is barred while it rises.
+// Felix steps onto the grey switch on the west ledge of the first sand room
+// (metatile (1, 7)): the great stone face in the north wall opens its mouth and
+// pours sand, which rises a step, then slowly another and another until the
+// room is full. Saving is barred while it rises.
 void scAnkohlRuinsPressFirstSandSwitch(void)
 {
     Sint32 done = scAnkohlRuinsFlagCheck(FLAG_FIRST_SAND_SWITCH_PRESSED);
@@ -1375,38 +1433,44 @@ void scAnkohlRuinsPressFirstSandSwitch(void)
     }
 }
 
-// Defines a sand room's door button: the first time it is stepped on, under `flag`, it clicks and
-// the door at column `column` slides open with a boom, its three metatiles drawn open from row
-// `pictureRow` down, and the door's metatile on `row` takes the attributes of (`openColumn`, `row`)
-// so the party can walk through.
-#define DEFINE_SAND_DOOR_BUTTON(name, flag, column, pictureRow, openColumn, row)                   \
-    void name(void)                                                                                \
-    {                                                                                              \
-        if (scAnkohlRuinsFlagCheck(flag) == 0)                                                     \
-        {                                                                                          \
-            fdScriptSetFlag(flag);                                                                 \
-            fdScriptPlaySound(SE_BUTTON_PRESS);                                                    \
-            fdScriptStart();                                                                       \
-            scFieldScriptEndLastingPsynergy(0);                                                    \
-            fdMapGridCopyMetatiles(26, 70, 1, 3, column, pictureRow);                              \
-            scFieldScriptWait(20);                                                                 \
-            fdScriptPlaySound(SE_BOOM);                                                            \
-            fdMapGridCopyMetatiles(26, 67, 1, 3, column, pictureRow);                              \
-            fdMapGridCopyMetatileAttributes(openColumn, row, 1, 1, column, row);                   \
-            fdScriptEnd();                                                                         \
-        }                                                                                          \
+// Defines a sand room's door button: the first time it is stepped on, under
+// `flag`, it clicks and the door at column `column` slides open with a boom,
+// its three metatiles drawn open from row `pictureRow` down, and the door's
+// metatile on `row` takes the attributes of (`openColumn`, `row`) so the party
+// can walk through.
+#define DEFINE_SAND_DOOR_BUTTON(                                               \
+    name, flag, column, pictureRow, openColumn, row)                           \
+    void name(void)                                                            \
+    {                                                                          \
+        if (scAnkohlRuinsFlagCheck(flag) == 0)                                 \
+        {                                                                      \
+            fdScriptSetFlag(flag);                                             \
+            fdScriptPlaySound(SE_BUTTON_PRESS);                                \
+            fdScriptStart();                                                   \
+            scFieldScriptEndLastingPsynergy(0);                                \
+            fdMapGridCopyMetatiles(26, 70, 1, 3, column, pictureRow);          \
+            scFieldScriptWait(20);                                             \
+            fdScriptPlaySound(SE_BOOM);                                        \
+            fdMapGridCopyMetatiles(26, 67, 1, 3, column, pictureRow);          \
+            fdMapGridCopyMetatileAttributes(                                   \
+                openColumn, row, 1, 1, column, row);                           \
+            fdScriptEnd();                                                     \
+        }                                                                      \
     }
 
-// Felix steps on the first sand room's door button and the door in its north-east wall, metatile
-// (14, 5), slides open. The button is the block 16 pixels high at metatile (11, 5), east of the
-// great stone face: once the sand has risen two steps, to 16 pixels, scAnkohlRuinsRaiseFirstSand
-// gives that metatile the button's behaviour from metatile (18, 8), which the map keeps east of the
-// rooms where no camera shows it, and the next rise takes it away again.
-DEFINE_SAND_DOOR_BUTTON(scAnkohlRuinsOpenFirstSandDoor, FLAG_FIRST_SAND_DOOR_OPENED, 14, 65, 15, 5)
+// Felix steps on the first sand room's door button and the door in its
+// north-east wall, metatile (14, 5), slides open. The button is the block 16
+// pixels high at metatile (11, 5), east of the great stone face: once the sand
+// has risen two steps, to 16 pixels, scAnkohlRuinsRaiseFirstSand gives that
+// metatile the button's behaviour from metatile (18, 8), which the map keeps
+// east of the rooms where no camera shows it, and the next rise takes it away
+// again.
+DEFINE_SAND_DOOR_BUTTON(
+    scAnkohlRuinsOpenFirstSandDoor, FLAG_FIRST_SAND_DOOR_OPENED, 14, 65, 15, 5)
 
-// Felix steps onto the grey switch on the east ledge of the second sand room (metatile (12, 25)):
-// the great stone face in the north wall pours sand, which rises as in the first sand room but
-// faster.
+// Felix steps onto the grey switch on the east ledge of the second sand room
+// (metatile (12, 25)): the great stone face in the north wall pours sand, which
+// rises as in the first sand room but faster.
 void scAnkohlRuinsPressSecondSandSwitch(void)
 {
     Sint32 done = scAnkohlRuinsFlagCheck(FLAG_SECOND_SAND_SWITCH_PRESSED);
@@ -1431,21 +1495,26 @@ void scAnkohlRuinsPressSecondSandSwitch(void)
     }
 }
 
-// Felix steps on the second sand room's door button and the door in its north-west wall, metatile
-// (2, 23), slides open. The button is the block 16 pixels high at metatile (4, 23), two metatiles
-// east of the door: once the sand has risen two steps, to 16 pixels, scAnkohlRuinsRaiseSecondSand
-// gives that metatile the button's behaviour from metatile (18, 7), which the map keeps east of the
-// rooms where no camera shows it, and the next rise takes it away again.
-DEFINE_SAND_DOOR_BUTTON(scAnkohlRuinsOpenSecondSandDoor, FLAG_SECOND_SAND_DOOR_OPENED, 2, 83, 1, 23)
+// Felix steps on the second sand room's door button and the door in its
+// north-west wall, metatile (2, 23), slides open. The button is the block 16
+// pixels high at metatile (4, 23), two metatiles east of the door: once the
+// sand has risen two steps, to 16 pixels, scAnkohlRuinsRaiseSecondSand gives
+// that metatile the button's behaviour from metatile (18, 7), which the map
+// keeps east of the rooms where no camera shows it, and the next rise takes it
+// away again.
+DEFINE_SAND_DOOR_BUTTON(
+    scAnkohlRuinsOpenSecondSandDoor, FLAG_SECOND_SAND_DOOR_OPENED, 2, 83, 1, 23)
 
-// The great stone face slides south down its corridor, shoving Felix ahead of it if he stands in
-// its way and carrying him along if he stands right behind it, unless he is under the Sand; it
-// stops at the corridor's foot. It moves four fifths of a pixel a tick. While it passes the sand
-// patch midway, from row 31 until it reaches row 37, Sand cannot end (FLAG_SAND_CANNOT_END). Past
-// row 41 it stops, the shaking dies away with a sound, and the six metatiles at the corridor's foot
-// where it comes to rest, (13, 41) to (15, 42), where the corridor opens onto the hall below,
-// become wall: Felix cannot walk through the face there, and the metatiles that set the slide off
-// are gone with them. FLAG_GREAT_FACE_AT_REST keeps them so for this visit.
+// The great stone face slides south down its corridor, shoving Felix ahead of
+// it if he stands in its way and carrying him along if he stands right behind
+// it, unless he is under the Sand; it stops at the corridor's foot. It moves
+// four fifths of a pixel a tick. While it passes the sand patch midway, from
+// row 31 until it reaches row 37, Sand cannot end (FLAG_SAND_CANNOT_END). Past
+// row 41 it stops, the shaking dies away with a sound, and the six metatiles at
+// the corridor's foot where it comes to rest, (13, 41) to (15, 42), where the
+// corridor opens onto the hall below, become wall: Felix cannot walk through
+// the face there, and the metatiles that set the slide off are gone with them.
+// FLAG_GREAT_FACE_AT_REST keeps them so for this visit.
 void scAnkohlRuinsSlideGreatFace(void)
 {
     ACTOR       *camera = FieldStateWork->camera;
@@ -1460,21 +1529,25 @@ void scAnkohlRuinsSlideGreatFace(void)
         return;
     face->z.fixed += toFIXED(4) / 5;
     column         = FIELD_METATILE(leader->x.fixed);
-    if (MainRoutineStateWork.movementMode != LEADER_MOVEMENT_SAND && column > 12 && column <= 15)
+    if (MainRoutineStateWork.movementMode != LEADER_MOVEMENT_SAND && column > 12
+        && column <= 15)
     {
-        if (face->z.fixed + toFIXED(24) >= leader->z.fixed && leader->z.fixed >= face->z.fixed)
+        if (face->z.fixed + toFIXED(24) >= leader->z.fixed
+            && leader->z.fixed >= face->z.fixed)
         {
             leader->z.fixed = face->z.fixed + toFIXED(24);
             camera->z.fixed = face->z.fixed + toFIXED(24);
         }
-        if (face->z.fixed >= leader->z.fixed && leader->z.fixed >= face->z.fixed - toFIXED(16))
+        if (face->z.fixed >= leader->z.fixed
+            && leader->z.fixed >= face->z.fixed - toFIXED(16))
         {
             leader->z.fixed = face->z.fixed - toFIXED(16);
             camera->z.fixed = face->z.fixed - toFIXED(16);
         }
     }
     row = FIELD_METATILE(face->z.fixed);
-    if ((Uint16)(row - 31) <= 4 && !scAnkohlRuinsFlagCheck(FLAG_SAND_CANNOT_END))
+    if ((Uint16)(row - 31) <= 4
+        && !scAnkohlRuinsFlagCheck(FLAG_SAND_CANNOT_END))
     {
         fdMapGridCopyMetatileAttributes(35, 83, 5, 4, 12, 96);
         fdScriptSetFlag(FLAG_SAND_CANNOT_END);
@@ -1496,10 +1569,11 @@ void scAnkohlRuinsSlideGreatFace(void)
     }
 }
 
-// Once the great face is whole, Felix stepping into the foot of its corridor (metatiles (13, 42) to
-// (15, 42)) sets it moving: there is a rush, the ground shakes, the camera looks up the corridor at
-// the face as it starts to slide down towards him, and then follows Felix again. Saving and battles
-// are barred while it slides.
+// Once the great face is whole, Felix stepping into the foot of its corridor
+// (metatiles (13, 42) to (15, 42)) sets it moving: there is a rush, the ground
+// shakes, the camera looks up the corridor at the face as it starts to slide
+// down towards him, and then follows Felix again. Saving and battles are barred
+// while it slides.
 void scAnkohlRuinsStartGreatFaceSliding(void)
 {
     Sint32 z = FIELD_METATILE(fdActorGet(ACTOR_GREAT_FACE)->z.fixed);
@@ -1530,8 +1604,9 @@ void scAnkohlRuinsStartGreatFaceSliding(void)
     }
 }
 
-// Once the great face is whole, Felix stepping right in front of it at the top of its corridor
-// (metatile (13, 26)) sets it sliding at once, the ground shaking, with no look up the corridor.
+// Once the great face is whole, Felix stepping right in front of it at the top
+// of its corridor (metatile (13, 26)) sets it sliding at once, the ground
+// shaking, with no look up the corridor.
 void scAnkohlRuinsStartGreatFaceSlidingUpClose(void)
 {
     Sint32 z = FIELD_METATILE(fdActorGet(ACTOR_GREAT_FACE)->z.fixed);
@@ -1562,21 +1637,24 @@ extern CUE AnkohlRuinsFifthFloorCues[];
 extern CUE AnkohlRuinsSandRoomsCues[];
 extern CUE AnkohlRuinsLeftProngCues[];
 
-// Felix pushes the half face in the room of brown and red blocks on the fifth floor into the gap
-// Reveal shows (metatile (26, 35)): it falls in, and the screen fades to the fourth floor below,
-// where it drops in from above with a thump, then back to Felix.
+// Felix pushes the half face in the room of brown and red blocks on the fifth
+// floor into the gap Reveal shows (metatile (26, 35)): it falls in, and the
+// screen fades to the fourth floor below, where it drops in from above with a
+// thump, then back to Felix.
 void       scAnkohlRuinsPushFaceHalfIntoGap(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_FACE_HALF_FOR_THE_GAP);
 
-    if (FIELD_METATILE(actor->x.fixed) == GAP_COLUMN && FIELD_METATILE(actor->z.fixed) == GAP_ROW)
+    if (FIELD_METATILE(actor->x.fixed) == GAP_COLUMN
+        && FIELD_METATILE(actor->z.fixed) == GAP_ROW)
     {
         fdScriptSetFlag(FLAG_FACE_HALF_PUSHED_INTO_GAP);
         fdScriptPlaySound(SE_DUST_PUFF);
         scActorWaitToLandWithSound(ACTOR_FACE_HALF_FOR_THE_GAP, 0);
         fdActorSetPos(ACTOR_FACE_HALF_FOR_THE_GAP, 0, 0);
         fdActorTableSnapshot();
-        scFieldScriptSetExitRequest(ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH_C);
+        scFieldScriptSetExitRequest(
+            ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH_C);
     }
 // The Japanese edition copies metatiles here.
 #if !ANKOHL_GAP_OPENS_FOR_MOVE_ONLY_WHILE_REVEALED
@@ -1584,8 +1662,8 @@ void       scAnkohlRuinsPushFaceHalfIntoGap(void)
 #endif
 }
 
-// Reveal on the fifth floor shows a gap in the floor of the room of brown and red blocks, beside
-// the half face (metatiles (25, 34) to (27, 38)).
+// Reveal on the fifth floor shows a gap in the floor of the room of brown and
+// red blocks, beside the half face (metatiles (25, 34) to (27, 38)).
 void scAnkohlRuinsRevealGap(void)
 {
 // The Japanese edition leaves the flag alone.
@@ -1606,8 +1684,8 @@ void scAnkohlRuinsHideGap(void)
     fdMapGridCopyMetatiles(40, 98, 3, 3, 25, 98);
 }
 
-// Nothing visible happens to the sand when Felix casts Reveal in the sand rooms; the game stops
-// trimming the sand's edge while Reveal is up.
+// Nothing visible happens to the sand when Felix casts Reveal in the sand
+// rooms; the game stops trimming the sand's edge while Reveal is up.
 void scAnkohlRuinsStartReveal(void)
 {
     syGameFlagSet(FLAG_ANKOHL_RUINS_REVEAL_SHOWN);
@@ -1640,10 +1718,10 @@ const CUE *scGetCues(void)
 
 #include "shared/prong_sparkle.c"
 
-// Sets up the room the party comes into: what Move and Whirlwind have done stays done, the great
-// face rests where it slid, the fourth floor's sand slope stands and the half pushed through the
-// gap drops in, the sand flows, the sand rooms' sand stands at its level, and the Left Prong
-// sparkles.
+// Sets up the room the party comes into: what Move and Whirlwind have done
+// stays done, the great face rests where it slid, the fourth floor's sand slope
+// stands and the half pushed through the gap drops in, the sand flows, the sand
+// rooms' sand stands at its level, and the Left Prong sparkles.
 Sint32 scInit(Sint32 unused)
 {
     MAIN_ROUTINE_STATE *state = &MainRoutineStateWork;
@@ -1667,33 +1745,47 @@ Sint32 scInit(Sint32 unused)
             fdActorSetPos(ACTOR_STONE_FACE_F, 0, 0);
         if (syGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_G)))
             fdActorSetPos(ACTOR_STONE_FACE_G, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_A)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_A)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_A, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_B)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_B)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_B, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_C)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_C)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_C, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_D)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_D)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_D, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_E)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_E)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_E, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_F)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_F)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_F, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_G)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_G)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_G, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_H)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_H)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_H, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_I)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_I)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_I, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_J)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_J)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_J, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_K)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_K)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_K, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_L)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_L)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_L, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_M)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_M)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_M, 0, 0);
-        if (syGameFlagGet(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_N)))
+        if (syGameFlagGet(
+                FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_N)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_N, 0, 0);
         if (syGameFlagGet(FLAG_NUT_CHEST_PILLAR_MOVED))
         {
@@ -1703,11 +1795,14 @@ Sint32 scInit(Sint32 unused)
     }
     else if (scene == SCENE_ANKOHL_RUINS_SECOND_FLOOR)
     {
-        if (syGameFlagGet(FLAG_SECOND_FLOOR_WEEDS_SCATTERED(ACTOR_SECOND_FLOOR_WEEDS_A)))
+        if (syGameFlagGet(
+                FLAG_SECOND_FLOOR_WEEDS_SCATTERED(ACTOR_SECOND_FLOOR_WEEDS_A)))
             fdActorSetPos(ACTOR_SECOND_FLOOR_WEEDS_A, 0, 0);
-        if (syGameFlagGet(FLAG_SECOND_FLOOR_WEEDS_SCATTERED(ACTOR_SECOND_FLOOR_WEEDS_B)))
+        if (syGameFlagGet(
+                FLAG_SECOND_FLOOR_WEEDS_SCATTERED(ACTOR_SECOND_FLOOR_WEEDS_B)))
             fdActorSetPos(ACTOR_SECOND_FLOOR_WEEDS_B, 0, 0);
-        if (syGameFlagGet(FLAG_SECOND_FLOOR_WEEDS_SCATTERED(ACTOR_SECOND_FLOOR_WEEDS_C)))
+        if (syGameFlagGet(
+                FLAG_SECOND_FLOOR_WEEDS_SCATTERED(ACTOR_SECOND_FLOOR_WEEDS_C)))
             fdActorSetPos(ACTOR_SECOND_FLOOR_WEEDS_C, 0, 0);
         if (syGameFlagGet(FLAG_SECOND_FLOOR_FACE_HALF_PLACED))
         {
@@ -1719,9 +1814,12 @@ Sint32 scInit(Sint32 unused)
             column = 10;
             fdMapGridCopyMetatiles(35, 6, 7, 16, column, 7);
             fdMapGridCopyMetatiles(35, 70, 7, 16, column, 71);
-            if (state->entrance == ANKOHL_RUINS_SECOND_FLOOR_FROM_ANKOHL_RUINS_THIRD_FLOOR_EAST
-                || state->entrance == WAY_SECOND_FLOOR_FACE_HALL_TO_SOUTH_HALL_WEST
-                || state->entrance == WAY_SECOND_FLOOR_FACE_HALL_TO_SOUTH_HALL_EAST)
+            if (state->entrance
+                    == ANKOHL_RUINS_SECOND_FLOOR_FROM_ANKOHL_RUINS_THIRD_FLOOR_EAST
+                || state->entrance
+                       == WAY_SECOND_FLOOR_FACE_HALL_TO_SOUTH_HALL_WEST
+                || state->entrance
+                       == WAY_SECOND_FLOOR_FACE_HALL_TO_SOUTH_HALL_EAST)
                 fdScriptPlaySound(SE_ANKOHL_RUINS_PIECE);
         }
     }
@@ -1748,19 +1846,26 @@ Sint32 scInit(Sint32 unused)
     }
     else if (scene == SCENE_ANKOHL_RUINS_FOURTH_FLOOR)
     {
-        if (syGameFlagGet(FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_A)))
+        if (syGameFlagGet(
+                FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_A)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_A, 0, 0);
-        if (syGameFlagGet(FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_B)))
+        if (syGameFlagGet(
+                FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_B)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_B, 0, 0);
-        if (syGameFlagGet(FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_C)))
+        if (syGameFlagGet(
+                FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_C)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_C, 0, 0);
-        if (syGameFlagGet(FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_D)))
+        if (syGameFlagGet(
+                FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_D)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_D, 0, 0);
-        if (syGameFlagGet(FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_E)))
+        if (syGameFlagGet(
+                FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_E)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_E, 0, 0);
-        if (syGameFlagGet(FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_F)))
+        if (syGameFlagGet(
+                FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_F)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_F, 0, 0);
-        if (syGameFlagGet(FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_G)))
+        if (syGameFlagGet(
+                FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_G)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_G, 0, 0);
         if (syGameFlagGet(FLAG_FOURTH_FLOOR_PILLAR_MOVED))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_PILLAR, 40, 776);
@@ -1788,12 +1893,15 @@ Sint32 scInit(Sint32 unused)
         {
             fdActorSetPos(ACTOR_RIGHT_FACE_HALF, 328, 760);
         }
-        if (syGameFlagGet(FLAG_RIGHT_FACE_HALF_PLACED) && syGameFlagGet(FLAG_LEFT_FACE_HALF_PLACED))
+        if (syGameFlagGet(FLAG_RIGHT_FACE_HALF_PLACED)
+            && syGameFlagGet(FLAG_LEFT_FACE_HALF_PLACED))
         {
             Sint32 column;
 
-            if (MainRoutineStateWork.entrance >= FOURTH_FLOOR_HALL_FIRST_ENTRANCE
-                && MainRoutineStateWork.entrance <= FOURTH_FLOOR_HALL_SOUND_LAST_ENTRANCE)
+            if (MainRoutineStateWork.entrance
+                    >= FOURTH_FLOOR_HALL_FIRST_ENTRANCE
+                && MainRoutineStateWork.entrance
+                       <= FOURTH_FLOOR_HALL_SOUND_LAST_ENTRANCE)
                 fdScriptPlaySound(SE_ANKOHL_RUINS_PIECE);
             column = 12;
             fdMapGridCopyMetatiles(16, 27, 3, 13, column, 47);
@@ -1813,7 +1921,8 @@ Sint32 scInit(Sint32 unused)
         {
             MAIN_ROUTINE_STATE *state = &MainRoutineStateWork;
 
-            if (state->entrance == ANKOHL_RUINS_FOURTH_FLOOR_FROM_ANKOHL_RUINS_FIFTH_FLOOR_SOUTH_C)
+            if (state->entrance
+                == ANKOHL_RUINS_FOURTH_FLOOR_FROM_ANKOHL_RUINS_FIFTH_FLOOR_SOUTH_C)
             {
                 Sint32 ticks;
 
@@ -1856,10 +1965,11 @@ Sint32 scInit(Sint32 unused)
             fdActorSetPos(ACTOR_FIFTH_FLOOR_PILLAR, 280, 312);
             fdMapGridCopyMetatileAttributes(16, 84, 1, 1, 18, 84);
         }
-        // Coming into the room where the face pours sand, from the south-west room or down from the
-        // Left Prong.
+        // Coming into the room where the face pours sand, from the south-west
+        // room or down from the Left Prong.
         if (state->entrance == WAY_FIFTH_FLOOR_SAND_FACE_TO_SOUTHWEST
-            || state->entrance == ANKOHL_RUINS_FIFTH_FLOOR_FROM_ANKOHL_RUINS_LEFT_PRONG)
+            || state->entrance
+                   == ANKOHL_RUINS_FIFTH_FLOOR_FROM_ANKOHL_RUINS_LEFT_PRONG)
         {
             fdScriptPlaySound(SE_ANKOHL_RUINS_PIECE);
             sySetTickEvent(scAnkohlRuinsFlowWithSand, EVENT_PASS_TICK);
@@ -1868,7 +1978,8 @@ Sint32 scInit(Sint32 unused)
     else if (scene == SCENE_ANKOHL_RUINS_SAND_ROOMS)
     {
         // Coming into either sand room from outside.
-        if (state->entrance <= ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_FOURTH_FLOOR_NORTH)
+        if (state->entrance
+            <= ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_FOURTH_FLOOR_NORTH)
             scAnkohlRuinsInitSand(unused);
         if (syGameFlagGet(FLAG_FIRST_SAND_DOOR_OPENED))
         {
@@ -1884,14 +1995,17 @@ Sint32 scInit(Sint32 unused)
             fdMapGridCopyMetatiles(26, 67, 1, 3, x, 83);
             fdMapGridCopyMetatileAttributes(1, 23, 1, 1, x, 23);
         }
-        if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) && syGameFlagGet(FLAG_SAND_ROOM_FULL))
+        if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
+            && syGameFlagGet(FLAG_SAND_ROOM_FULL))
         {
             FIXED level           = toFIXED(32);
 
             AnkohlRuinsSand.level = level;
             // The first sand room's two entrances.
-            if (state->entrance >= ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_THIRD_FLOOR
-                && state->entrance <= ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_FIFTH_FLOOR)
+            if (state->entrance
+                    >= ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_THIRD_FLOOR
+                && state->entrance
+                       <= ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_FIFTH_FLOOR)
             {
                 Sint32 z;
                 Sint32 x;
@@ -1909,8 +2023,10 @@ Sint32 scInit(Sint32 unused)
                 fdMapGridCopyMetatilesLayered(69, 6, 1, 2, 68, z);
             }
             // The second sand room's two entrances.
-            if (state->entrance >= ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH
-                && state->entrance <= ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_FOURTH_FLOOR_NORTH)
+            if (state->entrance
+                    >= ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH
+                && state->entrance
+                       <= ANKOHL_RUINS_SAND_ROOMS_FROM_ANKOHL_RUINS_FOURTH_FLOOR_NORTH)
             {
                 Sint32 z;
                 Sint32 x;

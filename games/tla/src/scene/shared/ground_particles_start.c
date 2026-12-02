@@ -1,10 +1,10 @@
-// Starts the rain about a doused stone: its tiles decoded into VRAM and every drop at the map's
-// origin with a staggered timer, drawn semi-transparent (fdGroundParticlesDraw); the overlay's copy
-// of fdEffectInitSparkles.
+// Starts the rain about a doused stone: its tiles decoded into VRAM and every
+// drop at the map's origin with a staggered timer, drawn semi-transparent
+// (fdGroundParticlesDraw); the overlay's copy of fdEffectInitSparkles.
 void fdGroundParticlesStart(void)
 {
-    GROUND_PARTICLE_STATE *state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_WEATHER, sizeof(GROUND_PARTICLE_STATE));
+    GROUND_PARTICLE_STATE *state = syHeapSlotAllocateEWRAM(
+        HEAP_SLOT_WEATHER, sizeof(GROUND_PARTICLE_STATE));
     WEATHER_PARTICLE *p = state->particles;
     Uint8            *buf;
     Uint32            i;
@@ -13,8 +13,10 @@ void fdGroundParticlesStart(void)
 
     size = 0;
     zero = size;
-    syDMAXCopy(
-        (const void *)&zero, state, DMA_FILL_WORDS(sizeof(GROUND_PARTICLE_STATE) / 4), REG_DMA3);
+    syDMAXCopy((const void *)&zero,
+               state,
+               DMA_FILL_WORDS(sizeof(GROUND_PARTICLE_STATE) / 4),
+               REG_DMA3);
     buf = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
     syDecompressByteLZ(FieldGroundTiles, buf);
     state->entry    = syVRAMCacheFindFreeEntry();

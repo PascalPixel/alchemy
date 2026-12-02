@@ -1,18 +1,20 @@
-// Daila, the village in the north of Indra that Felix reaches first after the tidal wave, in two
-// scenes that share this overlay.
+// Daila, the village in the north of Indra that Felix reaches first after the
+// tidal wave, in two scenes that share this overlay.
 //
-// On the first visit (SCENE_DAILA_FLOODED) the wave's salt water still stands in pools in the
-// streets, an old man lies where it knocked him over, and the villagers wonder where Riki and Tavi
-// have gone. Once Tavi is rescued from the Shrine of the Sea God the village is SCENE_DAILA: the
-// water has drained to six small puddles, and walking up to the mayor's door on his rise in the
-// east brings Alex out of it, off to Madra to find a boat (scDailaMeetAlex). The getters pick each
-// scene's tables by MainRoutineStateWork.next.
+// On the first visit (SCENE_DAILA_FLOODED) the wave's salt water still stands
+// in pools in the streets, an old man lies where it knocked him over, and the
+// villagers wonder where Riki and Tavi have gone. Once Tavi is rescued from the
+// Shrine of the Sea God the village is SCENE_DAILA: the water has drained to
+// six small puddles, and walking up to the mayor's door on his rise in the east
+// brings Alex out of it, off to Madra to find a boat (scDailaMeetAlex). The
+// getters pick each scene's tables by MainRoutineStateWork.next.
 //
-// In both, six doors lead into the houses (scDailaEnterDoor), the sanctuary stands at the top of
-// the steps in the north, and the village is left by the south road or the far northwest corner. In
-// the drained village Felix hops over a puddle he walks into (scDailaJumpForward), Parch dries one
-// up, Frost freezes one into a pillar of ice, and Scoop beside the puddle west of the big tree in
-// the southeast digs up a Psy Crystal.
+// In both, six doors lead into the houses (scDailaEnterDoor), the sanctuary
+// stands at the top of the steps in the north, and the village is left by the
+// south road or the far northwest corner. In the drained village Felix hops
+// over a puddle he walks into (scDailaJumpForward), Parch dries one up, Frost
+// freezes one into a pillar of ice, and Scoop beside the puddle west of the big
+// tree in the southeast digs up a Psy Crystal.
 
 #include "field/field.h"
 #include "game/game.h"
@@ -23,24 +25,25 @@
 #include "field/actor_script.h"
 #include "shop/shop.h"
 
-// The map metatiles the cue tables answer, as map.txt numbers them. Each door's metatile is the
-// number of the exit it leaves by, in both scenes.
+// The map metatiles the cue tables answer, as map.txt numbers them. Each door's
+// metatile is the number of the exit it leaves by, in both scenes.
 typedef enum DAILA_METATILE
 {
-    METATILE_RIKIS_HOUSE_DOOR           = DAILA_FLOODED_TO_DAILA_ROOMS_HOUSES_WEST,
-    METATILE_TAVIS_HOUSE_DOOR           = DAILA_FLOODED_TO_DAILA_ROOMS_HOUSES_NORTHWEST,
-    METATILE_MIDDLE_HOUSE_DOOR          = DAILA_FLOODED_TO_DAILA_ROOMS_HOUSES_NORTHEAST,
-    METATILE_MAYORS_HOUSE_DOOR          = DAILA_FLOODED_TO_DAILA_ROOMS_HOUSES_EAST,
-    METATILE_INN_DOOR                   = DAILA_FLOODED_TO_DAILA_ROOMS_HOUSES_SOUTHWEST,
-    METATILE_WEAPON_AND_ARMOR_SHOP_DOOR = DAILA_FLOODED_TO_DAILA_ROOMS_HOUSES_SOUTHEAST,
-    METATILE_SANCTUARY_DOOR             = DAILA_FLOODED_TO_DAILA_ROOMS_SANCTUM,
-    METATILE_SOUTH_ROAD                 = DAILA_FLOODED_TO_WORLD_MAP_SOUTH,
-    METATILE_NORTHWEST_ROAD             = DAILA_FLOODED_TO_WORLD_MAP_NORTH,
-    // Just south of the mayor's door, metatile (29, 17).
-    METATILE_BEFORE_MAYORS_DOOR         = 20,
-    // The metatiles beside each puddle, named by the side they lie on: walking from one into the
-    // puddle hops over it.
-    METATILE_NORTH_OF_PUDDLE            = 30,
+    METATILE_RIKIS_HOUSE_DOOR  = DAILA_FLOODED_TO_DAILA_ROOMS_HOUSES_WEST,
+    METATILE_TAVIS_HOUSE_DOOR  = DAILA_FLOODED_TO_DAILA_ROOMS_HOUSES_NORTHWEST,
+    METATILE_MIDDLE_HOUSE_DOOR = DAILA_FLOODED_TO_DAILA_ROOMS_HOUSES_NORTHEAST,
+    METATILE_MAYORS_HOUSE_DOOR = DAILA_FLOODED_TO_DAILA_ROOMS_HOUSES_EAST,
+    METATILE_INN_DOOR          = DAILA_FLOODED_TO_DAILA_ROOMS_HOUSES_SOUTHWEST,
+    METATILE_WEAPON_AND_ARMOR_SHOP_DOOR =
+        DAILA_FLOODED_TO_DAILA_ROOMS_HOUSES_SOUTHEAST,
+    METATILE_SANCTUARY_DOOR     = DAILA_FLOODED_TO_DAILA_ROOMS_SANCTUM,
+    METATILE_SOUTH_ROAD         = DAILA_FLOODED_TO_WORLD_MAP_SOUTH,
+    METATILE_NORTHWEST_ROAD     = DAILA_FLOODED_TO_WORLD_MAP_NORTH,
+    METATILE_BEFORE_MAYORS_DOOR = 20, // Just south of the mayor's door,
+                                      // metatile (29, 17).
+    // The metatiles beside each puddle, named by the side they lie on: walking
+    // from one into the puddle hops over it.
+    METATILE_NORTH_OF_PUDDLE    = 30,
     METATILE_WEST_OF_PUDDLE,
     METATILE_EAST_OF_PUDDLE,
     METATILE_SOUTH_OF_PUDDLE,
@@ -51,53 +54,66 @@ typedef enum DAILA_METATILE
     METATILE_THIRD_PUDDLE,
     METATILE_FIFTH_PUDDLE,
     METATILE_SIXTH_PUDDLE,
-    // Metatile (30, 22), northeast of the third puddle, where the Psy Crystal lies.
-    METATILE_BURIED_PSY_CRYSTAL = 100,
+    METATILE_BURIED_PSY_CRYSTAL = 100, // Metatile (30, 22), northeast of the
+                                       // third puddle, where the Psy Crystal
+                                       // lies.
     // The well west of the middle house, metatiles (14, 19) to (15, 20).
     METATILE_WELL               = 200
 } DAILA_METATILE;
 
-// The drained village's puddles dried by Parch for this visit, one flag each, in the order of the
-// puddles' rows.
+// The drained village's puddles dried by Parch for this visit, one flag each,
+// in the order of the puddles' rows.
 #define FLAG_DAILA_FIRST_PUDDLE_PARCHED  0x210
 #define FLAG_DAILA_SECOND_PUDDLE_PARCHED 0x211
 #define FLAG_DAILA_THIRD_PUDDLE_PARCHED  0x212
 #define FLAG_DAILA_FOURTH_PUDDLE_PARCHED 0x213
 #define FLAG_DAILA_FIFTH_PUDDLE_PARCHED  0x214
 #define FLAG_DAILA_SIXTH_PUDDLE_PARCHED  0x215
-// The first of six flags, one for each of the drained village's puddles that Frost has frozen into
-// a pillar for this visit, by DailaRoomsPillarFrozenFlags.
+// The first of six flags, one for each of the drained village's puddles that
+// Frost has frozen into a pillar for this visit, by
+// DailaRoomsPillarFrozenFlags.
 #define FLAG_DAILA_PUDDLE_FROZEN_FIRST   0x216
 
-// The people and puddles the scripts move, numbering the rows of DailaActorPlacements (the flooded
-// village's rows to ACTOR_ITEM_SHOPKEEPER are alike).
+// The people and puddles the scripts move, numbering the rows of
+// DailaActorPlacements (the flooded village's rows to ACTOR_ITEM_SHOPKEEPER are
+// alike).
 typedef enum DAILA_ACTOR_ID
 {
-    // "You don't look familiar. Have you been to Daila before?"
-    ACTOR_VILLAGER_ASKING_IF_BEEN_BEFORE = ACTOR_FIRST_PLACED,
-    // "Didn't it feel like all of Indra moved when that wave hit?"
-    ACTOR_WOMAN_WHO_FELT_INDRA_MOVE,
-    // "I saw a bright light in the northwestern sky earlier... Somewhere over Gondowan."
-    ACTOR_MAN_WHO_SAW_A_LIGHT,
-    // "Thank goodness for that mountain range to the north..."
-    ACTOR_VILLAGER_THANKFUL_FOR_THE_MOUNTAINS,
+    ACTOR_VILLAGER_ASKING_IF_BEEN_BEFORE =
+        ACTOR_FIRST_PLACED,                      // "You don't look
+                                                 // familiar. Have you
+                                                 // been to Daila
+                                                 // before?"
+    ACTOR_WOMAN_WHO_FELT_INDRA_MOVE,             // "Didn't it feel like all of
+                                                 // Indra moved when that wave
+                                                 // hit?"
+    ACTOR_MAN_WHO_SAW_A_LIGHT,                   // "I saw a bright light in the
+                                                 // northwestern sky earlier...
+                                                 // Somewhere over Gondowan."
+    ACTOR_VILLAGER_THANKFUL_FOR_THE_MOUNTAINS,   // "Thank goodness for that
+                                                 // mountain range to the
+                                                 // north..."
     ACTOR_FALLEN_OLD_MAN,
-    // "That ancient tower to the east? It's the Shrine of the Sea God..."
-    ACTOR_VILLAGER_ON_THE_SHRINE,
-    // "Riki and Tavi sure are out late..."
-    ACTOR_VILLAGER_WAITING_UP_FOR_RIKI_AND_TAVI,
-    // "I wonder if those two are still out there... They know it's off-limits."
-    ACTOR_VILLAGER_ON_RIKI_AND_TAVI,
-    // "Our village survived the wave, but all our boats were destroyed..."
-    ACTOR_SAILOR_WITHOUT_A_BOAT,
-    // "Hm? You want a boat?"
-    ACTOR_SAILOR_ON_THE_BOATS,
-    // "That tidal wave left a lot of standing water in our village..."
-    ACTOR_MAN_ON_THE_STANDING_WATER,
-    // "Yaaay! Puddles in the village! Yaaay!"
-    ACTOR_CHILD_WHO_LOVES_PUDDLES,
-    // "Bleah! I fell in a puddle and got my clothes dirty! Mom's gonna have a fit!"
-    ACTOR_CHILD_WHO_FELL_IN_A_PUDDLE,
+    ACTOR_VILLAGER_ON_THE_SHRINE,                // "That ancient tower to the
+                                                 // east? It's the Shrine of the
+                                                 // Sea God..."
+    ACTOR_VILLAGER_WAITING_UP_FOR_RIKI_AND_TAVI, // "Riki and Tavi sure are out
+                                                 // late..."
+    ACTOR_VILLAGER_ON_RIKI_AND_TAVI,             // "I wonder if those two are
+                                                 // still out there... They know
+                                                 // it's off-limits."
+    ACTOR_SAILOR_WITHOUT_A_BOAT,                 // "Our village survived the
+                                                 // wave, but all our boats were
+                                                 // destroyed..."
+    ACTOR_SAILOR_ON_THE_BOATS,                   // "Hm? You want a boat?"
+    ACTOR_MAN_ON_THE_STANDING_WATER,             // "That tidal wave left a lot
+                                                 // of standing water in our
+                                                 // village..."
+    ACTOR_CHILD_WHO_LOVES_PUDDLES,               // "Yaaay! Puddles in the
+                                                 // village! Yaaay!"
+    ACTOR_CHILD_WHO_FELL_IN_A_PUDDLE,            // "Bleah! I fell in a puddle
+                                                 // and got my clothes dirty!
+                                                 // Mom's gonna have a fit!"
     // The keeper of the item stall east of the inn.
     ACTOR_ITEM_SHOPKEEPER,
     ACTOR_FIRST_PUDDLE,
@@ -107,11 +123,12 @@ typedef enum DAILA_ACTOR_ID
     ACTOR_FIFTH_PUDDLE,
     ACTOR_ALEX,
     ACTOR_KRADEN,
-    // After Jenna's and Sheba's rows, which place the party's own actors.
-    ACTOR_SIXTH_PUDDLE
+    ACTOR_SIXTH_PUDDLE // After Jenna's and Sheba's rows, which place the
+                       // party's own actors.
 } DAILA_ACTOR_ID;
 
-// The buried Psy Crystal: the village's third scene item, after the jar and the barrel.
+// The buried Psy Crystal: the village's third scene item, after the jar and the
+// barrel.
 #define ACTOR_PSY_CRYSTAL (FIELD_TREASURE_ACTOR + 2)
 
 extern SCENE_ENTRANCE DailaEntrances[];
@@ -151,11 +168,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
         return DailaFloodedActorPlacements;
 }
 
-// Felix walks in at the door of one of the village's six houses: Riki's in the west (metatile (7,
-// 20)), Tavi's (metatile (12, 17)), the middle house (metatile (21, 19)), the mayor's on its rise
-// (metatile (29, 16)), the inn (metatile (13, 27)) or the weapon and armor shop (metatile (23,
-// 27)). The door sound plays, he steps on into the dark doorway, and the screen closes in a circle
-// on him before he appears inside. The door's metatile is the number of the exit taken.
+// Felix walks in at the door of one of the village's six houses: Riki's in the
+// west (metatile (7, 20)), Tavi's (metatile (12, 17)), the middle house
+// (metatile (21, 19)), the mayor's on its rise (metatile (29, 16)), the inn
+// (metatile (13, 27)) or the weapon and armor shop (metatile (23, 27)). The
+// door sound plays, he steps on into the dark doorway, and the screen closes in
+// a circle on him before he appears inside. The door's metatile is the number
+// of the exit taken.
 void scDailaEnterDoor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -175,9 +194,9 @@ void scDailaEnterDoor(void)
     fdScriptEnd();
 }
 
-// Scoop just northeast of the puddle west of the big tree, in the village's southeast (metatile
-// (30, 22)), digs up a Psy Crystal: a hand scoops at the earth, the crystal pops out and Felix
-// holds it up.
+// Scoop just northeast of the puddle west of the big tree, in the village's
+// southeast (metatile (30, 22)), digs up a Psy Crystal: a hand scoops at the
+// earth, the crystal pops out and Felix holds it up.
 void scDailaDigUpPsyCrystal(Sint32 mode)
 {
     fdScriptDigUpTreasure(mode, ACTOR_PSY_CRYSTAL, FLAG_DAILA_PSY_CRYSTAL_DUG);
@@ -191,8 +210,9 @@ const CUE *scGetCues(void)
         return DailaFloodedCues;
 }
 
-// The villager wandering at the west edge of the flooded village asks once whether Felix has been
-// to Daila before, and answers yes or no; after that he marvels that the wave hurt no one.
+// The villager wandering at the west edge of the flooded village asks once
+// whether Felix has been to Daila before, and answers yes or no; after that he
+// marvels that the wave hurt no one.
 void scDailaTalkBeenBefore(void)
 {
     Sint32 msg;
@@ -203,9 +223,10 @@ void scDailaTalkBeenBefore(void)
         fdScriptEndLastingPsynergy(0);
         msg = (Sint32)MsgDailaBeenBefore;
         fdScriptSetMessageId(msg);
-        // "You don't look familiar. Have you been to Daila before?" Yes: "Strange... I just don't
-        // remember ever seeing you around here before." No: "Well then, welcome to Daila, the
-        // northernmost town on the continent of Indra!"
+        // "You don't look familiar. Have you been to Daila before?" Yes:
+        // "Strange... I just don't remember ever seeing you around here
+        // before." No: "Well then, welcome to Daila, the northernmost town on
+        // the continent of Indra!"
         fdMessageShowAtActor(ACTOR_VILLAGER_ASKING_IF_BEEN_BEFORE, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
         {
@@ -224,13 +245,14 @@ void scDailaTalkBeenBefore(void)
     else
     {
         fdScriptSetMessageId((Sint32)MsgDailaWaveNoInjuries);
-        // "We were hit by a gigantic tidal wave, but there were no injuries......"
+        // "We were hit by a gigantic tidal wave, but there were no
+        // injuries......"
         fdScriptShowMessageAndWait(ACTOR_VILLAGER_ASKING_IF_BEEN_BEFORE, 0);
     }
 }
 
-// A woman in the flooded village asks whether all of Indra seemed to move when the tidal wave hit,
-// and answers yes or no.
+// A woman in the flooded village asks whether all of Indra seemed to move when
+// the tidal wave hit, and answers yes or no.
 void scDailaTalkIndraMoved(void)
 {
     Sint32 msg;
@@ -239,8 +261,9 @@ void scDailaTalkIndraMoved(void)
     fdScriptEndLastingPsynergy(0);
     msg = (Sint32)MsgDailaIndraMoved;
     fdScriptSetMessageId(msg);
-    // "Didn't it feel like all of Indra moved when that wave hit?" Yes: "I knew it! You felt it,
-    // too!..." No: "Wow... The wave must have knocked you silly if you didn't notice it..."
+    // "Didn't it feel like all of Indra moved when that wave hit?" Yes: "I knew
+    // it! You felt it, too!..." No: "Wow... The wave must have knocked you
+    // silly if you didn't notice it..."
     fdMessageShowAtActor(ACTOR_WOMAN_WHO_FELT_INDRA_MOVE, 0);
     if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
     {
@@ -256,12 +279,16 @@ void scDailaTalkIndraMoved(void)
     fdScriptEnd();
 }
 
-// The actor the boat sailor's question and answer open at. BUG: the question and its answer open at
-// the woman who felt Indra move, as in scDailaTalkIndraMoved, not at the sailor who asks.
-#define BOAT_ASKER                                                                                 \
-    WHEN(FIX_DAILA_BOAT_SAILOR_SPEAKER, ACTOR_SAILOR_ON_THE_BOATS, ACTOR_WOMAN_WHO_FELT_INDRA_MOVE)
+// The actor the boat sailor's question and answer open at. BUG: the question
+// and its answer open at the woman who felt Indra move, as in
+// scDailaTalkIndraMoved, not at the sailor who asks.
+#define BOAT_ASKER                                                             \
+    WHEN(FIX_DAILA_BOAT_SAILOR_SPEAKER,                                        \
+         ACTOR_SAILOR_ON_THE_BOATS,                                            \
+         ACTOR_WOMAN_WHO_FELT_INDRA_MOVE)
 
-// A sailor in the flooded village asks whether Felix wants a boat, and answers yes or no.
+// A sailor in the flooded village asks whether Felix wants a boat, and answers
+// yes or no.
 void scDailaTalkBoat(void)
 {
     Sint32 msg;
@@ -270,8 +297,8 @@ void scDailaTalkBoat(void)
     fdScriptEndLastingPsynergy(0);
     msg = (Sint32)MsgDailaWantBoat;
     fdScriptSetMessageId(msg);
-    // "Hm? You want a boat?" Yes: "What kind of insensitive jerk are you?..." No: "Of course not!
-    // The tidal wave ruined all our boats..."
+    // "Hm? You want a boat?" Yes: "What kind of insensitive jerk are you?..."
+    // No: "Of course not! The tidal wave ruined all our boats..."
     fdMessageShowAtActor(BOAT_ASKER, 0);
     if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
     {
@@ -287,9 +314,9 @@ void scDailaTalkBoat(void)
     fdScriptEnd();
 }
 
-// The keeper of the item stall east of the inn sells to Felix when he talks to her from in front of
-// the counter, facing north; from any other side she worries that Tavi and Riki have not been seen
-// lately.
+// The keeper of the item stall east of the inn sells to Felix when he talks to
+// her from in front of the counter, facing north; from any other side she
+// worries that Tavi and Riki have not been seen lately.
 void scDailaAskAfterTaviAndRiki(Sint32 keeper)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -303,14 +330,16 @@ void scDailaAskAfterTaviAndRiki(Sint32 keeper)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdScriptSetMessageId((Sint32)MsgDailaTaviRikiWorry);
-        // "I haven't seen Tavi and Riki around lately... I like those little..."
+        // "I haven't seen Tavi and Riki around lately... I like those
+        // little..."
         fdScriptShowMessageAndWait(keeper, 0);
         fdScriptEnd();
     }
 }
 
-// The old man the wave knocked over, on his feet again once the village drains, asks whether Felix
-// thought it was the wave that hurt his hip, and answers yes or no.
+// The old man the wave knocked over, on his feet again once the village drains,
+// asks whether Felix thought it was the wave that hurt his hip, and answers yes
+// or no.
 void scDailaTalkHip(void)
 {
     Sint32 msg;
@@ -319,9 +348,10 @@ void scDailaTalkHip(void)
     fdScriptEndLastingPsynergy(0);
     msg = (Sint32)MsgDailaHurtHip;
     fdScriptSetMessageId(msg);
-    // "I bet you thought it was the wave that knocked me over and hurt my hip, huh?" Yes: "It'd
-    // take more than a little water to knock this old-timer down!..." No: "Nobody believes me when
-    // I tell them the continent moved..."
+    // "I bet you thought it was the wave that knocked me over and hurt my hip,
+    // huh?" Yes: "It'd take more than a little water to knock this old-timer
+    // down!..." No: "Nobody believes me when I tell them the continent
+    // moved..."
     fdMessageShowAtActor(ACTOR_FALLEN_OLD_MAN, 0);
     if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
     {
@@ -337,8 +367,9 @@ void scDailaTalkHip(void)
     fdScriptEnd();
 }
 
-// Once Tavi and Riki are home, the keeper of the item stall sells to Felix from in front of the
-// counter, as before, and from any other side tells of their return.
+// Once Tavi and Riki are home, the keeper of the item stall sells to Felix from
+// in front of the counter, as before, and from any other side tells of their
+// return.
 void scDailaTaviAndRikiAreHome(Sint32 keeper)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -352,13 +383,15 @@ void scDailaTaviAndRikiAreHome(Sint32 keeper)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdScriptSetMessageId((Sint32)MsgDailaTaviRikiHome);
-        // "Tavi and Riki are back home, safe and sound... They stopped by to..."
+        // "Tavi and Riki are back home, safe and sound... They stopped by
+        // to..."
         fdScriptShowMessageAndWait(keeper, 0);
         fdScriptEnd();
     }
 }
 
-// The party member walks into Felix and vanishes, as the party does when a scene ends.
+// The party member walks into Felix and vanishes, as the party does when a
+// scene ends.
 static inline void scActorJoinLeader(Sint32 actor)
 {
     ACTOR *leader;
@@ -366,27 +399,28 @@ static inline void scActorJoinLeader(Sint32 actor)
     fdActorSetAnimationById(actor, ANIM_WALK);
     leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     if (leader != 0)
-        fdActorSetDestinationById(actor, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestinationById(
+            actor, leader->x.part[0].integer, leader->z.part[0].integer);
     fdActorWaitForMoveById(actor);
     fdActorSetPos(actor, 0, 0);
 }
 
-// Where the meeting's lines, from MsgDailaFelixCall on, go their own way after Jenna asks whether
-// to go to Madra with Alex.
+// Where the meeting's lines, from MsgDailaFelixCall on, go their own way after
+// Jenna asks whether to go to Madra with Alex.
 typedef enum MEET_ALEX_MESSAGE
 {
-    // "Ah... You...want to travel with me?"
-    MEET_ALEX_TRAVEL_WITH_ME  = 11,
-    // "Ah. Felix doesn't think it's a good idea."
-    MEET_ALEX_NOT_A_GOOD_IDEA = 13,
+    MEET_ALEX_TRAVEL_WITH_ME  = 11, // "Ah... You...want to travel with me?"
+    MEET_ALEX_NOT_A_GOOD_IDEA = 13, // "Ah. Felix doesn't think it's a good
+                                    // idea."
     // "No, that's not it. I'm just...preoccupied."
     MEET_ALEX_PREOCCUPIED     = 15
 } MEET_ALEX_MESSAGE;
 
-// As Felix walks up to the mayor's door (metatile (29, 17)), Alex steps out of it and calls to him.
-// The party gathers, Alex says the mayor told him to try Madra for a boat, Jenna asks whether to go
-// with him, and whatever Felix answers Alex prefers to work alone and walks off south. It happens
-// once, and only before Felix has been to Madra's gate and before Piers joins.
+// As Felix walks up to the mayor's door (metatile (29, 17)), Alex steps out of
+// it and calls to him. The party gathers, Alex says the mayor told him to try
+// Madra for a boat, Jenna asks whether to go with him, and whatever Felix
+// answers Alex prefers to work alone and walks off south. It happens once, and
+// only before Felix has been to Madra's gate and before Piers joins.
 void scDailaMeetAlex(void)
 {
     Sint32 msg;
@@ -404,7 +438,8 @@ void scDailaMeetAlex(void)
     fdActorSetPos(ACTOR_ALEX, 472, 264);
     fdScriptWait(30);
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 504, 296);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
     fdActorMoveToAndWait(ACTOR_ALEX, 472, 280);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHEAST, 0);
     fdScriptWait(30);
@@ -442,7 +477,8 @@ void scDailaMeetAlex(void)
     // "That's what Kraden said..."
     fdScriptShowMessageAndWait(ACTOR_SHEBA, 0);
     fdScriptWait(30);
-    fdActorTurnToFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_KRADEN, 0);
+    fdActorTurnToFaceEachOther(
+        MainRoutineStateWork.leaderActorId, ACTOR_KRADEN, 0);
     fdScriptWait(30);
     fdActorFaceActorById(ACTOR_KRADEN, ACTOR_ALEX, 0);
     fdActorFaceActorById(MainRoutineStateWork.leaderActorId, ACTOR_ALEX, 0);
@@ -573,53 +609,87 @@ void scDailaMeetAlex(void)
     syGameFlagSet(FLAG_DAILA_MET_ALEX);
 }
 
-// Parch on a puddle dries it for the visit: the puddle disappears, its flag is set, and the
-// metatile just west of it (column fromX of row y) is copied over its own at toX.
-#define DEFINE_DAILA_PARCH_PUDDLE(name, fromX, y, toX, actor, flag)                                \
-    void name(void)                                                                                \
-    {                                                                                              \
-        fdScriptStart();                                                                           \
-        fdScriptEndLastingPsynergy(0);                                                             \
-        fdMapGridCopyMetatileAttributes(fromX, y, 1, 1, toX, y);                                   \
-        fdActorSetPos(actor, 0, 0);                                                                \
-        syGameFlagSet(flag);                                                                       \
-        fdScriptEnd();                                                                             \
+// Parch on a puddle dries it for the visit: the puddle disappears, its flag is
+// set, and the metatile just west of it (column fromX of row y) is copied over
+// its own at toX.
+#define DEFINE_DAILA_PARCH_PUDDLE(name, fromX, y, toX, actor, flag)            \
+    void name(void)                                                            \
+    {                                                                          \
+        fdScriptStart();                                                       \
+        fdScriptEndLastingPsynergy(0);                                         \
+        fdMapGridCopyMetatileAttributes(fromX, y, 1, 1, toX, y);               \
+        fdActorSetPos(actor, 0, 0);                                            \
+        syGameFlagSet(flag);                                                   \
+        fdScriptEnd();                                                         \
     }
 
-// Parch on the puddle west of the well (metatile (11, 19)) dries it up: the puddle disappears, and
-// its metatile becomes like the ground beside it for the rest of the visit.
-DEFINE_DAILA_PARCH_PUDDLE(
-    DailaParchFirstPuddle, 10, 19, 11, ACTOR_FIRST_PUDDLE, FLAG_DAILA_FIRST_PUDDLE_PARCHED)
+// Parch on the puddle west of the well (metatile (11, 19)) dries it up: the
+// puddle disappears, and its metatile becomes like the ground beside it for the
+// rest of the visit.
+DEFINE_DAILA_PARCH_PUDDLE(DailaParchFirstPuddle,
+                          10,
+                          19,
+                          11,
+                          ACTOR_FIRST_PUDDLE,
+                          FLAG_DAILA_FIRST_PUDDLE_PARCHED)
 
-// Parch on the puddle east of the middle house (metatile (26, 20)) dries it up: the puddle
-// disappears, and its metatile becomes like the ground beside it for the rest of the visit.
-DEFINE_DAILA_PARCH_PUDDLE(
-    DailaParchSecondPuddle, 25, 20, 26, ACTOR_SECOND_PUDDLE, FLAG_DAILA_SECOND_PUDDLE_PARCHED)
+// Parch on the puddle east of the middle house (metatile (26, 20)) dries it up:
+// the puddle disappears, and its metatile becomes like the ground beside it for
+// the rest of the visit.
+DEFINE_DAILA_PARCH_PUDDLE(DailaParchSecondPuddle,
+                          25,
+                          20,
+                          26,
+                          ACTOR_SECOND_PUDDLE,
+                          FLAG_DAILA_SECOND_PUDDLE_PARCHED)
 
-// Parch on the puddle west of the big tree in the southeast (metatile (29, 23)) dries it up: the
-// puddle disappears, and its metatile becomes like the ground beside it for the rest of the visit.
-DEFINE_DAILA_PARCH_PUDDLE(
-    DailaParchThirdPuddle, 28, 23, 29, ACTOR_THIRD_PUDDLE, FLAG_DAILA_THIRD_PUDDLE_PARCHED)
+// Parch on the puddle west of the big tree in the southeast (metatile (29, 23))
+// dries it up: the puddle disappears, and its metatile becomes like the ground
+// beside it for the rest of the visit.
+DEFINE_DAILA_PARCH_PUDDLE(DailaParchThirdPuddle,
+                          28,
+                          23,
+                          29,
+                          ACTOR_THIRD_PUDDLE,
+                          FLAG_DAILA_THIRD_PUDDLE_PARCHED)
 
-// Parch on the puddle below the sanctuary's steps (metatile (18, 11)) dries it up: the puddle
-// disappears, and its metatile becomes like the ground beside it for the rest of the visit.
-DEFINE_DAILA_PARCH_PUDDLE(
-    DailaParchFourthPuddle, 17, 11, 18, ACTOR_FOURTH_PUDDLE, FLAG_DAILA_FOURTH_PUDDLE_PARCHED)
+// Parch on the puddle below the sanctuary's steps (metatile (18, 11)) dries it
+// up: the puddle disappears, and its metatile becomes like the ground beside it
+// for the rest of the visit.
+DEFINE_DAILA_PARCH_PUDDLE(DailaParchFourthPuddle,
+                          17,
+                          11,
+                          18,
+                          ACTOR_FOURTH_PUDDLE,
+                          FLAG_DAILA_FOURTH_PUDDLE_PARCHED)
 
-// Parch on the puddle beside the mayor's door (metatile (31, 17)) dries it up: the puddle
-// disappears, and its metatile becomes like the ground beside it for the rest of the visit.
-DEFINE_DAILA_PARCH_PUDDLE(
-    DailaParchFifthPuddle, 30, 17, 31, ACTOR_FIFTH_PUDDLE, FLAG_DAILA_FIFTH_PUDDLE_PARCHED)
+// Parch on the puddle beside the mayor's door (metatile (31, 17)) dries it up:
+// the puddle disappears, and its metatile becomes like the ground beside it for
+// the rest of the visit.
+DEFINE_DAILA_PARCH_PUDDLE(DailaParchFifthPuddle,
+                          30,
+                          17,
+                          31,
+                          ACTOR_FIFTH_PUDDLE,
+                          FLAG_DAILA_FIFTH_PUDDLE_PARCHED)
 
-// The actor Parch on the sixth puddle hides. BUG: hides actor 31, which the sixth puddle would be
-// if Jenna's and Sheba's rows took numbers of their own; they place the party's actors, so the
-// puddle is actor 29, no actor 31 exists, and the puddle stays on its dried metatile.
-#define SIXTH_PUDDLE_HIDDEN                                                                        \
-    WHEN(FIX_DAILA_SIXTH_PUDDLE_STAYS_IN_SIGHT, ACTOR_SIXTH_PUDDLE, (ACTOR_SIXTH_PUDDLE + 2))
-// Parch on the puddle north of the item stall (metatile (17, 23)) dries its metatile like the
-// others, but without `BUGFIX` the puddle itself stays in sight.
-DEFINE_DAILA_PARCH_PUDDLE(
-    DailaParchSixthPuddle, 16, 23, 17, SIXTH_PUDDLE_HIDDEN, FLAG_DAILA_SIXTH_PUDDLE_PARCHED)
+// The actor Parch on the sixth puddle hides. BUG: hides actor 31, which the
+// sixth puddle would be if Jenna's and Sheba's rows took numbers of their own;
+// they place the party's actors, so the puddle is actor 29, no actor 31 exists,
+// and the puddle stays on its dried metatile.
+#define SIXTH_PUDDLE_HIDDEN                                                    \
+    WHEN(FIX_DAILA_SIXTH_PUDDLE_STAYS_IN_SIGHT,                                \
+         ACTOR_SIXTH_PUDDLE,                                                   \
+         (ACTOR_SIXTH_PUDDLE + 2))
+// Parch on the puddle north of the item stall (metatile (17, 23)) dries its
+// metatile like the others, but without `BUGFIX` the puddle itself stays in
+// sight.
+DEFINE_DAILA_PARCH_PUDDLE(DailaParchSixthPuddle,
+                          16,
+                          23,
+                          17,
+                          SIXTH_PUDDLE_HIDDEN,
+                          FLAG_DAILA_SIXTH_PUDDLE_PARCHED)
 
 #include "shared/scene_freeze_puddle_into_pillar.c"
 
@@ -631,7 +701,8 @@ Sint32 scInit(void)
     else if (MainRoutineStateWork.next == SCENE_DAILA)
         fdFlagBlockPlaceAll(DailaRoomsPillarFrozenFlags);
     fdActorSetSpritePriority(ACTOR_ITEM_SHOPKEEPER, 1);
-    if (MainRoutineStateWork.next == SCENE_DAILA && syGameFlagGet(FLAG_DAILA_PSY_CRYSTAL_DUG) == 0)
+    if (MainRoutineStateWork.next == SCENE_DAILA
+        && syGameFlagGet(FLAG_DAILA_PSY_CRYSTAL_DUG) == 0)
         fdActorSetWideSprite(ACTOR_PSY_CRYSTAL, TREASURE_SPOT_PUT_AWAY);
     return 0;
 }
@@ -656,8 +727,9 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Felix hops over a puddle of the drained village when he walks into it from the metatile beside it
-// on any side, landing on the far side if the ground there is clear.
+// Felix hops over a puddle of the drained village when he walks into it from
+// the metatile beside it on any side, landing on the far side if the ground
+// there is clear.
 void scDailaJumpForward(void)
 {
     fdTryJumpForward();
@@ -1136,26 +1208,48 @@ ACTOR_PLACE DailaActorPlacements[] = {
 };
 
 CUE DailaFloodedCues[] = {
-    {CUE_STEP, METATILE_RIKIS_HOUSE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaEnterDoor)},
-    {CUE_STEP, METATILE_TAVIS_HOUSE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaEnterDoor)},
-    {CUE_STEP, METATILE_MIDDLE_HOUSE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaEnterDoor)},
-    {CUE_STEP, METATILE_MAYORS_HOUSE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaEnterDoor)},
-    {CUE_STEP, METATILE_INN_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaEnterDoor)},
-    {CUE_STEP, METATILE_WEAPON_AND_ARMOR_SHOP_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaEnterDoor)},
-    {CUE_EXIT, METATILE_SANCTUARY_DOOR, CONDITION_ALWAYS, DAILA_FLOODED_TO_DAILA_ROOMS_SANCTUM},
-    {CUE_EXIT, METATILE_SOUTH_ROAD, CONDITION_ALWAYS, DAILA_FLOODED_TO_WORLD_MAP_SOUTH},
-    {CUE_EXIT, METATILE_NORTHWEST_ROAD, CONDITION_ALWAYS, DAILA_FLOODED_TO_WORLD_MAP_NORTH},
+    {CUE_STEP,
+     METATILE_RIKIS_HOUSE_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaEnterDoor)},
+    {CUE_STEP,
+     METATILE_TAVIS_HOUSE_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaEnterDoor)},
+    {CUE_STEP,
+     METATILE_MIDDLE_HOUSE_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaEnterDoor)},
+    {CUE_STEP,
+     METATILE_MAYORS_HOUSE_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaEnterDoor)},
+    {CUE_STEP,
+     METATILE_INN_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaEnterDoor)},
+    {CUE_STEP,
+     METATILE_WEAPON_AND_ARMOR_SHOP_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaEnterDoor)},
+    {CUE_EXIT,
+     METATILE_SANCTUARY_DOOR, CONDITION_ALWAYS,
+     DAILA_FLOODED_TO_DAILA_ROOMS_SANCTUM},
+    {CUE_EXIT,
+     METATILE_SOUTH_ROAD, CONDITION_ALWAYS,
+     DAILA_FLOODED_TO_WORLD_MAP_SOUTH},
+    {CUE_EXIT,
+     METATILE_NORTHWEST_ROAD, CONDITION_ALWAYS,
+     DAILA_FLOODED_TO_WORLD_MAP_NORTH},
     {CUE_TALK,
      ACTOR_VILLAGER_ASKING_IF_BEEN_BEFORE, CONDITION_ALWAYS,
      SCRIPT_REF(scDailaTalkBeenBefore)},
     {CUE_TALK,
      ACTOR_WOMAN_WHO_FELT_INDRA_MOVE, CONDITION_ALWAYS,
      SCRIPT_REF(scDailaTalkIndraMoved)},
-    {CUE_TALK, ACTOR_MAN_WHO_SAW_A_LIGHT, CONDITION_ALWAYS, MSGNO(MsgFieldISawABrightLightIn)},
+    {CUE_TALK,
+     ACTOR_MAN_WHO_SAW_A_LIGHT, CONDITION_ALWAYS,
+     MSGNO(MsgFieldISawABrightLightIn)},
     {CUE_TALK,
      ACTOR_VILLAGER_THANKFUL_FOR_THE_MOUNTAINS, CONDITION_ALWAYS,
      MSGNO(MsgFieldThankGoodnessForThatMountainRange)},
-    {CUE_TALK, ACTOR_FALLEN_OLD_MAN, CONDITION_ALWAYS, MSGNO(MsgFieldOhhhThatWaveKnockedMeOver)},
+    {CUE_TALK,
+     ACTOR_FALLEN_OLD_MAN, CONDITION_ALWAYS,
+     MSGNO(MsgFieldOhhhThatWaveKnockedMeOver)},
     {CUE_TALK,
      ACTOR_VILLAGER_ON_THE_SHRINE, CONDITION_ALWAYS,
      MSGNO(MsgFieldThatAncientTowerToTheEast)},
@@ -1168,7 +1262,9 @@ CUE DailaFloodedCues[] = {
     {CUE_TALK,
      ACTOR_SAILOR_WITHOUT_A_BOAT, CONDITION_ALWAYS,
      MSGNO(MsgFieldOurVillageSurvivedTheWaveBut)},
-    {CUE_TALK, ACTOR_SAILOR_ON_THE_BOATS, CONDITION_ALWAYS, SCRIPT_REF(scDailaTalkBoat)},
+    {CUE_TALK,
+     ACTOR_SAILOR_ON_THE_BOATS, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaTalkBoat)},
     {CUE_TALK,
      ACTOR_MAN_ON_THE_STANDING_WATER, CONDITION_ALWAYS,
      MSGNO(MsgFieldThatTidalWaveLeftALot)},
@@ -1178,7 +1274,9 @@ CUE DailaFloodedCues[] = {
     {CUE_TALK,
      ACTOR_CHILD_WHO_FELL_IN_A_PUDDLE, CONDITION_ALWAYS,
      MSGNO(MsgFieldBleahIFellInAPuddle)},
-    {CUE_TALK, ACTOR_ITEM_SHOPKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scDailaAskAfterTaviAndRiki)},
+    {CUE_TALK,
+     ACTOR_ITEM_SHOPKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaAskAfterTaviAndRiki)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_VILLAGER_ASKING_IF_BEEN_BEFORE, CONDITION_ALWAYS,
      MSGNO(MsgFieldThatWaveTurnedThisPlaceInto)},
@@ -1228,16 +1326,30 @@ CUE DailaFloodedCues[] = {
 };
 
 CUE DailaCues[] = {
-    {CUE_STEP, METATILE_RIKIS_HOUSE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaEnterDoor)},
-    {CUE_STEP, METATILE_TAVIS_HOUSE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaEnterDoor)},
-    {CUE_STEP, METATILE_MIDDLE_HOUSE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaEnterDoor)},
-    {CUE_STEP, METATILE_MAYORS_HOUSE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaEnterDoor)},
-    {CUE_STEP, METATILE_INN_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaEnterDoor)},
-    {CUE_STEP, METATILE_WEAPON_AND_ARMOR_SHOP_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaEnterDoor)},
+    {CUE_STEP,
+     METATILE_RIKIS_HOUSE_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaEnterDoor)},
+    {CUE_STEP,
+     METATILE_TAVIS_HOUSE_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaEnterDoor)},
+    {CUE_STEP,
+     METATILE_MIDDLE_HOUSE_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaEnterDoor)},
+    {CUE_STEP,
+     METATILE_MAYORS_HOUSE_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaEnterDoor)},
+    {CUE_STEP,
+     METATILE_INN_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaEnterDoor)},
+    {CUE_STEP,
+     METATILE_WEAPON_AND_ARMOR_SHOP_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaEnterDoor)},
     {CUE_EXIT, METATILE_SANCTUARY_DOOR, CONDITION_ALWAYS, 7},
     {CUE_EXIT, METATILE_SOUTH_ROAD, CONDITION_ALWAYS, 8},
     {CUE_EXIT, METATILE_NORTHWEST_ROAD, CONDITION_ALWAYS, 9},
-    {CUE_STEP, METATILE_BEFORE_MAYORS_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scDailaMeetAlex)},
+    {CUE_STEP,
+     METATILE_BEFORE_MAYORS_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaMeetAlex)},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
      METATILE_NORTH_OF_PUDDLE, CONDITION_ALWAYS,
      SCRIPT_REF(scDailaJumpForward)},
@@ -1262,7 +1374,9 @@ CUE DailaCues[] = {
     {CUE_TALK,
      ACTOR_VILLAGER_THANKFUL_FOR_THE_MOUNTAINS, CONDITION_ALWAYS,
      MSGNO(MsgFieldAhTheSeaIsCalmAgain)},
-    {CUE_TALK, ACTOR_FALLEN_OLD_MAN, CONDITION_ALWAYS, SCRIPT_REF(scDailaTalkHip)},
+    {CUE_TALK,
+     ACTOR_FALLEN_OLD_MAN, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaTalkHip)},
     {CUE_TALK,
      ACTOR_VILLAGER_ON_THE_SHRINE, CONDITION_ALWAYS,
      MSGNO(MsgFieldIveAlwaysHeardThatTheShrine)},
@@ -1275,15 +1389,21 @@ CUE DailaCues[] = {
     {CUE_TALK,
      ACTOR_SAILOR_WITHOUT_A_BOAT, CONDITION_ALWAYS,
      MSGNO(MsgFieldIThoughtISawSomethingWhen)},
-    {CUE_TALK, ACTOR_SAILOR_ON_THE_BOATS, CONDITION_ALWAYS, MSGNO(MsgFieldSoIHearTheyCaughtThe)},
+    {CUE_TALK,
+     ACTOR_SAILOR_ON_THE_BOATS, CONDITION_ALWAYS,
+     MSGNO(MsgFieldSoIHearTheyCaughtThe)},
     {CUE_TALK,
      ACTOR_MAN_ON_THE_STANDING_WATER, CONDITION_ALWAYS,
      MSGNO(MsgFieldItWasCreepyRightBeforeThe)},
     {CUE_TALK,
      ACTOR_CHILD_WHO_LOVES_PUDDLES, CONDITION_ALWAYS,
      MSGNO(MsgFieldThePuddlesAreGoneAndNow)},
-    {CUE_TALK, ACTOR_CHILD_WHO_FELL_IN_A_PUDDLE, CONDITION_ALWAYS, MSGNO(MsgFieldIGotHurtWhenIWas)},
-    {CUE_TALK, ACTOR_ITEM_SHOPKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scDailaTaviAndRikiAreHome)},
+    {CUE_TALK,
+     ACTOR_CHILD_WHO_FELL_IN_A_PUDDLE, CONDITION_ALWAYS,
+     MSGNO(MsgFieldIGotHurtWhenIWas)},
+    {CUE_TALK,
+     ACTOR_ITEM_SHOPKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(scDailaTaviAndRikiAreHome)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_VILLAGER_ASKING_IF_BEEN_BEFORE, CONDITION_ALWAYS,
      MSGNO(MsgFieldThankOurLuckyStarsOurLittle)},
@@ -1329,9 +1449,10 @@ CUE DailaCues[] = {
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_PARCH, PSYNERGY_PHASE_ACTS),
      METATILE_FIRST_PUDDLE, FLAG_DAILA_FIRST_PUDDLE_PARCHED,
      SCRIPT_REF(DailaParchFirstPuddle)},
-// BUG: the rows for the fourth, second and third puddles take the flags of the second, third and
-// fourth, so drying the second puddle turns off Parch on the fourth, the third the second's, and
-// the fourth the third's, for the rest of the visit.
+// BUG: the rows for the fourth, second and third puddles take the flags of the
+// second, third and fourth, so drying the second puddle turns off Parch on the
+// fourth, the third the second's, and the fourth the third's, for the rest of
+// the visit.
 #if FIX_DAILA_PUDDLE_FLAGS_CROSSED
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_PARCH, PSYNERGY_PHASE_ACTS),
      METATILE_FOURTH_PUDDLE, FLAG_DAILA_FOURTH_PUDDLE_PARCHED,

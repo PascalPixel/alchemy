@@ -1,5 +1,5 @@
-// The text's tables: each glyph's width, the text colours' pens, and the party status's divider
-// columns.
+// The text's tables: each glyph's width, the text colours' pens, and the party
+// status's divider columns.
 
 #include "types.h"
 #include "edition.h"
@@ -47,9 +47,9 @@ const Uint8 FontColorPens[16] = {
 };
 // clang-format on
 
-// The party status's divider columns, in tiles: the Djinn column's line first, then the members',
-// ending at -1; mnWindowDrawColumnBorders reads from index 0 or 1 to that end. A second list
-// follows, which it never reaches.
+// The party status's divider columns, in tiles: the Djinn column's line first,
+// then the members', ending at -1; mnWindowDrawColumnBorders reads from index 0
+// or 1 to that end. A second list follows, which it never reaches.
 const Sint8 WindowPartyColumnOffsets[] = {
     0,
     6,
@@ -65,8 +65,9 @@ const Sint8 WindowPartyColumnOffsets[] = {
 };
 
 #if !UNUSED_HP_PP_LABEL_TILES_DROPPED
-// Unused: the HP and PP labels' tile numbers (WINDOW_TILE_HP_LABEL and WINDOW_TILE_PP_LABEL, each
-// with its second tile and a 0), which nothing reads; the French edition drops them.
+// Unused: the HP and PP labels' tile numbers (WINDOW_TILE_HP_LABEL and
+// WINDOW_TILE_PP_LABEL, each with its second tile and a 0), which nothing
+// reads; the French edition drops them.
 const Uint8 WindowUnusedPartyColumnBytes[] = {
 #    if LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_ITALIAN
     29,

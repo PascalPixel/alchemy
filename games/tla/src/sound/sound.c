@@ -1,5 +1,6 @@
-// The game's own sound code over the sound driver, as The Broken Seal's: sySoundPlay, which takes
-// every sound number, the music's volume and tempo ramps, and the music's return after a jingle.
+// The game's own sound code over the sound driver, as The Broken Seal's:
+// sySoundPlay, which takes every sound number, the music's volume and tempo
+// ramps, and the music's return after a jingle.
 
 #include "sound/sound.h"
 #include "sound/sound_driver_symbols.h"
@@ -13,9 +14,9 @@ void sySoundNoOperation(void)
 {
 }
 
-// Starts the sound driver at power-on: no music, the volume and tempo ramps at rest, no player's
-// last sound, and the fixed 31536 Hz output rate. As The Broken Seal's, but here no music is
-// MUS_SILENCE, sound 0.
+// Starts the sound driver at power-on: no music, the volume and tempo ramps at
+// rest, no player's last sound, and the fixed 31536 Hz output rate. As The
+// Broken Seal's, but here no music is MUS_SILENCE, sound 0.
 void sySoundInit(void)
 {
     Uint16 *lastSound;
@@ -39,16 +40,17 @@ void sySoundInit(void)
     sySoundSetFixedSampleFrequency(SOUND_MODE_FREQ_GAME);
 }
 
-// Returns the reverb code sySoundPlay gives music `sound`: SOUND_REVERB_LONG for every one, where
-// The Broken Seal's gives it to three.
+// Returns the reverb code sySoundPlay gives music `sound`: SOUND_REVERB_LONG
+// for every one, where The Broken Seal's gives it to three.
 Sint32 sySoundGetReverbCode(Sint32 sound)
 {
     return SOUND_REVERB_LONG;
 }
 
-// Plays a sound number, the game's one way of playing a sound: a fade control, a sound effect, a
-// jingle or music, as The Broken Seal's with this game's ranges (enum SoundControl). Every sound is
-// first marked as heard (sySoundFlagSet), and none plays while the tick wait runs the driver's
+// Plays a sound number, the game's one way of playing a sound: a fade control,
+// a sound effect, a jingle or music, as The Broken Seal's with this game's
+// ranges (enum SoundControl). Every sound is first marked as heard
+// (sySoundFlagSet), and none plays while the tick wait runs the driver's
 // update.
 void sySoundPlay(Sint32 id)
 {
@@ -63,8 +65,8 @@ void sySoundPlay(Sint32 id)
 
     if (id == SOUND_FADE_OUT_BGM)
     {
-        // Fade the music out, once until the next music starts: 16 steps 7 Frames apart, 112
-        // frames.
+        // Fade the music out, once until the next music starts: 16 steps 7
+        // Frames apart, 112 frames.
         if (BgmFadeRequested != 0)
             return;
         m4aMPlayFadeOut(&MPlayInfoBGM, 7);
@@ -89,8 +91,9 @@ void sySoundPlay(Sint32 id)
     }
     else if (id >= SOUND_SE_FIRST)
     {
-        // A sound on MUSIC_PLAYER_SE_LAST borrows a free effect player, searching back to
-        // MUSIC_PLAYER_SE_FIRST; with all four busy, MUSIC_PLAYER_SE_LAST's sound is cut off.
+        // A sound on MUSIC_PLAYER_SE_LAST borrows a free effect player,
+        // searching back to MUSIC_PLAYER_SE_FIRST; with all four busy,
+        // MUSIC_PLAYER_SE_LAST's sound is cut off.
         player = SongTable[id].ms;
         if (player == MUSIC_PLAYER_SE_LAST)
         {
@@ -109,8 +112,9 @@ void sySoundPlay(Sint32 id)
     }
     else if (id >= SOUND_JINGLE_FIRST)
     {
-        // A jingle, on its own player: the music's tracks 0 to 7 go silent at once but keep
-        // playing, and fade back in once the jingle has ended (sySoundUpdateBGMRamps).
+        // A jingle, on its own player: the music's tracks 0 to 7 go silent at
+        // once but keep playing, and fade back in once the jingle has ended
+        // (sySoundUpdateBGMRamps).
         m4aMPlayVolumeControl(&MPlayInfoBGM, TRACKS_ALL, 0);
         BgmVolumeTarget = 0;
         BgmVolume       = 0;
@@ -139,15 +143,15 @@ void sySoundPlay(Sint32 id)
     }
 }
 
-// Restores BGM after a jingle and steps its volume and combined tempo/pitch ramps once per frame,
-// clamping each ramp when it crosses its target, as The Broken Seal's without the DMA restart count
-// (sySoundVSync here).
+// Restores BGM after a jingle and steps its volume and combined tempo/pitch
+// ramps once per frame, clamping each ramp when it crosses its target, as The
+// Broken Seal's without the DMA restart count (sySoundVSync here).
 void sySoundUpdateBGMRamps(void)
 {
     Sint32 delta;
 
-    // After a jingle starts, count down to 1, then hold there until the jingle's player has no
-    // track left and let the music fade back in.
+    // After a jingle starts, count down to 1, then hold there until the
+    // jingle's player has no track left and let the music fade back in.
     if (BgmRestoreDelay != 0)
     {
         if (BgmRestoreDelay == 1)
@@ -163,8 +167,8 @@ void sySoundUpdateBGMRamps(void)
             BgmRestoreDelay -= 1;
         }
     }
-    // A step that changes the sign of target - value has crossed the target, and the value stops on
-    // it.
+    // A step that changes the sign of target - value has crossed the target,
+    // and the value stops on it.
     if ((Sint16)BgmVolumeTarget != (Sint16)BgmVolume)
     {
         delta = (Sint16)BgmVolumeTarget - (Sint16)BgmVolume;
@@ -185,9 +189,10 @@ void sySoundUpdateBGMRamps(void)
             BgmTempoPitch -= BgmTempoPitchStep;
         if ((((Sint16)BgmTempoPitchTarget - (Sint16)BgmTempoPitch) ^ delta) < 0)
             BgmTempoPitch = BgmTempoPitchTarget;
-        // The tempo scale and the pitch move together, like a record played at another speed, but
-        // in a straight line: an octave for each BGM_UNITY_SCALE of scale (pitch is in 1/256
-        // semitone), so twice the scale plays an octave up.
+        // The tempo scale and the pitch move together, like a record played at
+        // another speed, but in a straight line: an octave for each
+        // BGM_UNITY_SCALE of scale (pitch is in 1/256 semitone), so twice the
+        // scale plays an octave up.
         m4aMPlayTempoControl(&MPlayInfoBGM, BgmTempoPitch);
         m4aMPlayPitchControl(&MPlayInfoBGM,
                              TRACKS_ALL,
@@ -197,13 +202,15 @@ void sySoundUpdateBGMRamps(void)
 }
 
 // Runs the sound driver's VBlank work: the DMA restart count The Broken Seal's
-// sySoundUpdateBGMRamps ran at its end. Reached through the stub call slot that function had.
+// sySoundUpdateBGMRamps ran at its end. Reached through the stub call slot that
+// function had.
 void sySoundVSync(void)
 {
     m4aSoundVSync();
 }
 
-// Sets the BGM tempo scale directly; BGM_UNITY_SCALE preserves its native tempo.
+// Sets the BGM tempo scale directly; BGM_UNITY_SCALE preserves its native
+// tempo.
 void sySoundSetBGMTempo(Uint16 tempoScale)
 {
     m4aMPlayTempoControl(&MPlayInfoBGM, tempoScale);
@@ -215,15 +222,16 @@ void sySoundSetBGMPitch(Uint16 pitch)
     m4aMPlayPitchControl(&MPlayInfoBGM, TRACKS_ALL, pitch);
 }
 
-// Sets the target and per-VBlank step of the combined BGM tempo/pitch ramp (BGM_UNITY_SCALE the
-// music's own).
+// Sets the target and per-VBlank step of the combined BGM tempo/pitch ramp
+// (BGM_UNITY_SCALE the music's own).
 void sySoundSetBGMTempoPitchTarget(Uint16 targetScale, Uint16 step)
 {
     BgmTempoPitchTarget = targetScale;
     BgmTempoPitchStep   = step;
 }
 
-// Sets BGM volume (BGM_UNITY_SCALE full) immediately and cancels any outstanding volume ramp.
+// Sets BGM volume (BGM_UNITY_SCALE full) immediately and cancels any
+// outstanding volume ramp.
 void sySoundSetBGMVolume(Sint16 volume)
 {
     m4aMPlayVolumeControl(&MPlayInfoBGM, TRACKS_ALL, volume);
@@ -250,15 +258,15 @@ void sySoundResumeAllMusicPlayers(void)
     m4aMPlayAllContinue();
 }
 
-// Returns nonzero while a jingle holds the music: from its start until its player falls silent and
-// the music begins to fade back in.
+// Returns nonzero while a jingle holds the music: from its start until its
+// player falls silent and the music begins to fade back in.
 Uint8 sySoundGetBGMRestoreDelay(void)
 {
     return BgmRestoreDelay;
 }
 
-// Waits until a jingle has ended and the music has begun to come back, giving up after
-// BGM_WAIT_TIMEOUT_TICKS.
+// Waits until a jingle has ended and the music has begun to come back, giving
+// up after BGM_WAIT_TIMEOUT_TICKS.
 void sySoundWaitForBGMRestore(void)
 {
     Sint32 ticksWaited = 0;

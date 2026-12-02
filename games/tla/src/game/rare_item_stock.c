@@ -1,11 +1,12 @@
-// Each item's place among the shops' rare item counters, and two short lists a new game reads. Part
-// of game.c.
+// Each item's place among the shops' rare item counters, and two short lists a
+// new game reads. Part of game.c.
 
-// Four rows of five numbers that gmMainRoutineStateInitDefaults copies after RareItemStock. Every
-// value is below 18, the Djinn of one element, and there are four rows, as there are elements. XXX
-// (no evidence): what reads the copy, and so what the numbers are; no object of the main image or
-// of any overlay reads SceneLocalState or RareItemStock that far in or holds the copy's address,
-// and The Broken Seal has no such table.
+// Four rows of five numbers that gmMainRoutineStateInitDefaults copies after
+// RareItemStock. Every value is below 18, the Djinn of one element, and there
+// are four rows, as there are elements. XXX (no evidence): what reads the copy,
+// and so what the numbers are; no object of the main image or of any overlay
+// reads SceneLocalState or RareItemStock that far in or holds the copy's
+// address, and The Broken Seal has no such table.
 const Uint8 NewGameSceneStateTable[4][5] = {
     {15, 16, 10, 11, 12},
     {1,  8,  15, 16, 17},

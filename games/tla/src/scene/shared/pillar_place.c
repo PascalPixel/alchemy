@@ -1,5 +1,6 @@
-// Places each pillar of a list of three-halfword entries (actor, kind, flag) ended by
-// ACTOR_LIST_END, its collision bit cleared, raised or sunk by its flag (fdActorSetMetatileOpen).
+// Places each pillar of a list of three-halfword entries (actor, kind, flag)
+// ended by ACTOR_LIST_END, its collision bit cleared, raised or sunk by its
+// flag (fdActorSetMetatileOpen).
 void scPillarPlace(const Uint16 *list)
 {
     const Uint16 *entry;

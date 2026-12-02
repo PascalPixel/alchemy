@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_PLAYBACK_QUEUE_H
 #define ALCHEMY_PLAYBACK_QUEUE_H
 
-// The playback queue: the commands btPlaybackPush queues and the playback phases that play them.
+// The playback queue: the commands btPlaybackPush queues and the playback
+// phases that play them.
 
 #include "edition.h"
 #include "static_assert.h"
@@ -12,24 +13,31 @@ enum
     BATTLE_PLAYBACK_CAPACITY = 64
 };
 
-// BATTLE_PLAYBACK_STATE.phase: how far btPlaybackRun has got through the action's targets. Its
-// message phases (PLAY_MESSAGE and the like) are private to battle_playback.c.
+// BATTLE_PLAYBACK_STATE.phase: how far btPlaybackRun has got through the
+// action's targets. Its message phases (PLAY_MESSAGE and the like) are private
+// to battle_playback.c.
 typedef enum BATTLE_PLAYBACK_PHASE
 {
-    BATTLE_PLAYBACK_PHASE_IDLE           = 0, // paused until the effect resumes it
-    BATTLE_PLAYBACK_PHASE_RESOLVE_TARGET = 1, // Resolves the next target's commands
-    BATTLE_PLAYBACK_PHASE_DISPATCH       = 2, // plays the queued commands in order
+    BATTLE_PLAYBACK_PHASE_IDLE           = 0, // paused until the effect resumes
+                                              // it
+    BATTLE_PLAYBACK_PHASE_RESOLVE_TARGET = 1, // Resolves the next target's
+                                              // commands
+    BATTLE_PLAYBACK_PHASE_DISPATCH       = 2, // plays the queued commands in
+                                              // order
     BATTLE_PLAYBACK_PHASE_READY          = 4  // every target has been played
 } BATTLE_PLAYBACK_PHASE;
 
 // The playback queue: up to BATTLE_PLAYBACK_CAPACITY commands, each an opcode
-// (BATTLE_PLAYBACK_COMMAND) and one operand, in the order they play. It lives in
-// BATTLE_STATE.playback.queue: btPlaybackPush appends to it and playback reads it.
+// (BATTLE_PLAYBACK_COMMAND) and one operand, in the order they play. It lives
+// in BATTLE_STATE.playback.queue: btPlaybackPush appends to it and playback
+// reads it.
 typedef struct BATTLE_PLAYBACK_QUEUE
 {
     Uint8  opcodes[BATTLE_PLAYBACK_CAPACITY];  // BATTLE_PLAYBACK_COMMAND
-    Uint32 operands[BATTLE_PLAYBACK_CAPACITY]; // unit/item/ability id, number, message, or sound
-    Sint32 targetIndex;                        // the plan's next target to resolve
+    Uint32 operands[BATTLE_PLAYBACK_CAPACITY]; // unit/item/ability id, number,
+                                               // message, or sound
+    Sint32 targetIndex;                        // the plan's next target to
+                                               // resolve
     Sint32 count;                              // commands queued
 } BATTLE_PLAYBACK_QUEUE;
 
@@ -38,9 +46,10 @@ STATIC_ASSERT(offsetof(BATTLE_PLAYBACK_QUEUE, operands) == 64);
 STATIC_ASSERT(offsetof(BATTLE_PLAYBACK_QUEUE, targetIndex) == 320);
 STATIC_ASSERT(offsetof(BATTLE_PLAYBACK_QUEUE, count) == 324);
 
-// The playback commands btPlaybackPush queues, each with one operand, for btPlaybackRun (or
-// btPlaybackRunAll) to play in order. The names, numbers and messages build what the player reads:
-// the arguments first, then the message that shows them.
+// The playback commands btPlaybackPush queues, each with one operand, for
+// btPlaybackRun (or btPlaybackRunAll) to play in order. The names, numbers and
+// messages build what the player reads: the arguments first, then the message
+// that shows them.
 typedef enum BATTLE_PLAYBACK_COMMAND
 {
     PLAYBACK_UNIT_NAME       = 0,  // a unit's name for the next message

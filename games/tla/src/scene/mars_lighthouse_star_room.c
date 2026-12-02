@@ -1,13 +1,15 @@
-// The Mars Lighthouse's dragon hall, high in the frozen lighthouse, where two Flame Dragons sleep
-// in a block of ice below a great dragon's head carved in the north wall, with the corridor and the
-// small room that lead to it.
+// The Mars Lighthouse's dragon hall, high in the frozen lighthouse, where two
+// Flame Dragons sleep in a block of ice below a great dragon's head carved in
+// the north wall, with the corridor and the small room that lead to it.
 //
-// Two torches stand on stands before the frozen dragons, the east one burning. Blaze from the
-// burning torch lights the other, which sends two sparkles round the hall, each launching a
-// fireball into the ice, which cracks; Burst on the crack frees the dragons, which wake and fight.
-// Beaten, they are Agatio and Karst, too weak and cold to go on: they ask Felix to light the beacon
-// and leave him the Mars Star. Taken up into the Mythril Bag and set in the dragon head's face, the
-// star turns the lighthouse back to fire and its ice is gone, here and in every room below.
+// Two torches stand on stands before the frozen dragons, the east one burning.
+// Blaze from the burning torch lights the other, which sends two sparkles round
+// the hall, each launching a fireball into the ice, which cracks; Burst on the
+// crack frees the dragons, which wake and fight. Beaten, they are Agatio and
+// Karst, too weak and cold to go on: they ask Felix to light the beacon and
+// leave him the Mars Star. Taken up into the Mythril Bag and set in the dragon
+// head's face, the star turns the lighthouse back to fire and its ice is gone,
+// here and in every room below.
 
 #include "graphics/palette_buffers.h"
 #include "scene/flame_throwers.h"
@@ -30,24 +32,26 @@
 
 // Felix has taken the Mars Star from the floor by Agatio.
 #define FLAG_MARS_STAR_TAKEN            0xa3a
-// Agatio and Karst have woken after the battle and asked Felix to light the beacon.
+// Agatio and Karst have woken after the battle and asked Felix to light the
+// beacon.
 #define FLAG_ADEPTS_WOKE                0xa3b
 // The east fireball cracked the ice.
 #define FLAG_DRAGON_ICE_CRACKED         0xa4a
 // Set on coming back from the Flame Dragons' battle.
 #define FLAG_FLAME_DRAGONS_BEATEN       0xa4b
-// In every edition but the Japanese: the Mars Star was set in the statue once, and the lighthouse
-// thawed; set again, it only rises and falls back.
+// In every edition but the Japanese: the Mars Star was set in the statue once,
+// and the lighthouse thawed; set again, it only rises and falls back.
 #define FLAG_MARS_STAR_SET              0xa9e
 // Both fireballs have reached the ice: Burst can break it.
 #define FLAG_BURST_CAN_BREAK_DRAGON_ICE FLAG_SCENE_TEMP(0x33)
-// In every edition but the Japanese: the ice is burst, and fireballs still on their way no longer
-// crack it.
+// In every edition but the Japanese: the ice is burst, and fireballs still on
+// their way no longer crack it.
 #define FLAG_DRAGON_ICE_BURST           FLAG_SCENE_TEMP(0x38)
 
-// The room's own ways between its parts: the dragon hall's south end and the west doorway of a long
-// corridor lead to each other, and the corridor's east doorway to the south end of a small room,
-// whose north doorway leads out. Each exit leads to the entrance of the same name.
+// The room's own ways between its parts: the dragon hall's south end and the
+// west doorway of a long corridor lead to each other, and the corridor's east
+// doorway to the south end of a small room, whose north doorway leads out. Each
+// exit leads to the entrance of the same name.
 enum
 {
     ENTRANCE_HALL_SOUTH_END = 1,
@@ -69,30 +73,31 @@ enum
 #define DRAGON_WAKE_CUE      20
 // The metatiles of the ice the dragons sleep in, which Burst breaks.
 #define METATILE_DRAGON_ICE  20
-// The metatile before the great dragon head on the north wall, which asks for something to be
-// placed in it, and on which the Mars Star is used.
+// The metatile before the great dragon head on the north wall, which asks for
+// something to be placed in it, and on which the Mars Star is used.
 #define METATILE_STATUE_FACE 21
 
 enum
 {
-    // The two torches on stands before the frozen dragons: the east one burns, the west one is
-    // unlit. Blaze's cast starts at the east one and hits the west one, which sends out the
-    // sparkles.
-    ACTOR_EAST_TORCH    = 8,
+    ACTOR_EAST_TORCH    = 8,  // The two torches on stands before the frozen
+                              // dragons: the east one burns, the west one is
+                              // unlit. Blaze's cast starts at the east one and
+                              // hits the west one, which sends out the
+                              // sparkles.
     ACTOR_WEST_TORCH    = 9,
-    // The crack the fireballs leave in the ice the dragons sleep in.
-    ACTOR_ICE_CRACK     = 10,
-    // The Flame Dragon that was Agatio.
-    ACTOR_AGATIO_DRAGON = 11,
+    ACTOR_ICE_CRACK     = 10, // The crack the fireballs leave in the ice the
+                              // dragons sleep in.
+    ACTOR_AGATIO_DRAGON = 11, // The Flame Dragon that was Agatio.
     // The Flame Dragon that was Karst.
     ACTOR_KARST_DRAGON  = 12,
     ACTOR_AGATIO        = 13,
     ACTOR_KARST         = 14,
-    // The lights that rise from the dragons as they turn back into Adepts.
-    ACTOR_AGATIO_LIGHT  = 15,
+    ACTOR_AGATIO_LIGHT  = 15, // The lights that rise from the dragons as they
+                              // turn back into Adepts.
     ACTOR_KARST_LIGHT   = 16,
-    // The sparkles Blaze sends from the west torch round each side of the hall; at the end of its
-    // way each launches its fireball, which rolls into the ice and cracks it.
+    // The sparkles Blaze sends from the west torch round each side of the hall;
+    // at the end of its way each launches its fireball, which rolls into the
+    // ice and cracks it.
     ACTOR_EAST_SPARKLE  = 17,
     ACTOR_WEST_SPARKLE  = 18,
     ACTOR_EAST_FIREBALL = 19,
@@ -126,13 +131,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// Felix casts Blaze at the burning torch on the east stand before the frozen dragons, and its jet
-// of flame comes out long and fast. Cast westward from beside it, the jet runs through the torch
-// and on across the floor to the unlit torch on the west stand, which flashes white and gives off
-// sparks.
+// Felix casts Blaze at the burning torch on the east stand before the frozen
+// dragons, and its jet of flame comes out long and fast. Cast westward from
+// beside it, the jet runs through the torch and on across the floor to the
+// unlit torch on the west stand, which flashes white and gives off sparks.
 //
-// The cast sets `blazeLongSpray`, which gives Blaze its long jet in place of the short one; every
-// cast clears it again as it starts.
+// The cast sets `blazeLongSpray`, which gives Blaze its long jet in place of
+// the short one; every cast clears it again as it starts.
 void scMarsLighthouseStarRoomStartBlazeOnEastTorch(void)
 {
     FIELD_STATE *state    = RamHeapSlots->fieldState;
@@ -140,14 +145,15 @@ void scMarsLighthouseStarRoomStartBlazeOnEastTorch(void)
     state->blazeLongSpray = 1;
 }
 
-// Blaze's flame reaches the unlit torch on the west stand before the frozen dragons, which sends
-// out the two sparkles that launch the fireballs.
+// Blaze's flame reaches the unlit torch on the west stand before the frozen
+// dragons, which sends out the two sparkles that launch the fireballs.
 void scMarsLighthouseStarRoomBlazeWestTorch(void)
 {
     scMarsLighthouseStarRoomShootFireballs();
 }
 
-// Nothing happens when Blaze ends at the west torch; the sparkles and fireballs go on alone.
+// Nothing happens when Blaze ends at the west torch; the sparkles and fireballs
+// go on alone.
 void scMarsLighthouseStarRoomEndBlazeOnWestTorch(void)
 {
 }
@@ -165,9 +171,9 @@ extern Sint16 SlideOnIceSteerAngles[];
 
 extern Uint32 DebrisScript[];
 
-// Six chips of ice burst from an actor and bounce away: the wind stone's sprite, tinted to ice.
-// Each flies off on a random heading at up to 8 pixels a tick, and rises at 2 to 6, higher the
-// further round its heading is.
+// Six chips of ice burst from an actor and bounce away: the wind stone's
+// sprite, tinted to ice. Each flies off on a random heading at up to 8 pixels a
+// tick, and rises at 2 to 6, higher the further round its heading is.
 void          scMarsLighthouseStarRoomScatterIceChips(Sint32 id)
 {
     ACTOR *src = fdActorGet(id);
@@ -206,7 +212,8 @@ void          scMarsLighthouseStarRoomScatterIceChips(Sint32 id)
     }
 }
 
-// The west fireball reaches the ice: a small crack shows, unless the east one came first.
+// The west fireball reaches the ice: a small crack shows, unless the east one
+// came first.
 void scMarsLighthouseStarRoomWestFireballCracksIce(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_ICE_CRACK);
@@ -234,7 +241,8 @@ void scMarsLighthouseStarRoomWestFireballCracksIce(void)
     }
 }
 
-// The east fireball reaches the ice: the whole crack shows, and Burst can break it.
+// The east fireball reaches the ice: the whole crack shows, and Burst can break
+// it.
 void scMarsLighthouseStarRoomEastFireballCracksIce(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_ICE_CRACK);
@@ -263,8 +271,9 @@ void scMarsLighthouseStarRoomEastFireballCracksIce(void)
 
 void scMarsLighthouseStarRoomClearDragonIce(void);
 
-// Felix casts Burst on the cracked ice the Flame Dragons sleep in, metatiles (41, 14) to (43, 14):
-// a flash, the ice gone, chips flying, and the dragons wake.
+// Felix casts Burst on the cracked ice the Flame Dragons sleep in, metatiles
+// (41, 14) to (43, 14): a flash, the ice gone, chips flying, and the dragons
+// wake.
 void scMarsLighthouseStarRoomBurstIce(Sint32 phase, Sint32 frame)
 {
     if (phase == 1)
@@ -296,11 +305,11 @@ const CUE *scGetCues(void)
 
 #include "shared/actor_freeze.c"
 
-void                                  scMarsLighthouseStarRoomWakeAfterBattle(void);
-void                                  scMarsLighthouseStarRoomCreateMarsStar(Sint32 rise);
-void                                  scMarsLighthouseStarRoomLayDownAdept(Sint32 actor);
-void                                  scFlameThrowersCreate(void);
-void                                  scCrackedTileDropIn(void);
+void scMarsLighthouseStarRoomWakeAfterBattle(void);
+void scMarsLighthouseStarRoomCreateMarsStar(Sint32 rise);
+void scMarsLighthouseStarRoomLayDownAdept(Sint32 actor);
+void scFlameThrowersCreate(void);
+void scCrackedTileDropIn(void);
 ACTOR *MarsLighthouseStarRoomMarsStar BSS_DATA;
 
 Sint32                                scInit(void)
@@ -326,9 +335,10 @@ Sint32                                scInit(void)
             fdMapGridCopyMetatilesLayered(76, 64, 9, 22, 102, 23);
         }
         // Through the crack in the floor above: the party lands below it.
-        if (entrance == MARS_LIGHTHOUSE_STAR_ROOM_FROM_MARS_LIGHTHOUSE_CRACKED_ICE_NORTHWEST_B)
+        if (entrance
+            == MARS_LIGHTHOUSE_STAR_ROOM_FROM_MARS_LIGHTHOUSE_CRACKED_ICE_NORTHWEST_B)
         {
-            ACTOR       *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
+            ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
             FIELD_STATE *state  = RamHeapSlots->fieldState;
             Sint32       column = scFieldGameFlagGetByte(FLAG_BYTE_FALL_COLUMN);
             Sint32       row    = scFieldGameFlagGetByte(FLAG_BYTE_FALL_ROW);
@@ -345,8 +355,10 @@ Sint32                                scInit(void)
             if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
                 scCrackedTileDropIn();
         }
-        if (entrance == MARS_LIGHTHOUSE_STAR_ROOM_FROM_MARS_LIGHTHOUSE_DRAGON_FACE_EAST
-            || entrance == MARS_LIGHTHOUSE_STAR_ROOM_FROM_MARS_LIGHTHOUSE_DRAGON_FACE_WEST)
+        if (entrance
+                == MARS_LIGHTHOUSE_STAR_ROOM_FROM_MARS_LIGHTHOUSE_DRAGON_FACE_EAST
+            || entrance
+                   == MARS_LIGHTHOUSE_STAR_ROOM_FROM_MARS_LIGHTHOUSE_DRAGON_FACE_WEST)
         {
             if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
                 scCrackedTileDropIn();
@@ -391,15 +403,17 @@ Sint32                                scInit(void)
                         scMarsLighthouseStarRoomLayDownAdept(ACTOR_KARST);
                     }
                 }
-                // With the Adepts lying in the hall, the cells under them take the attributes
-                // scMarsLighthouseStarRoomLayDownAdept gives them.
+                // With the Adepts lying in the hall, the cells under them take
+                // the attributes scMarsLighthouseStarRoomLayDownAdept gives
+                // them.
                 if (fdActorGetById(ACTOR_AGATIO)->x.fixed > toFIXED(400))
                 {
                     fdMapGridCopyMetatileAttributes(39, 22, 2, 1, 43, 13);
                     fdMapGridCopyMetatileAttributes(31, 21, 2, 2, 40, 12);
                 }
             }
-            else if (entrance == MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE)
+            else if (entrance
+                     == MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE)
             {
                 scMarsLighthouseStarRoomWakeAfterBattle();
             }
@@ -411,8 +425,11 @@ Sint32                                scInit(void)
 Sint32 scPrepareMap(void)
 {
     if (fdScriptGetFlag(FLAG_MARS_LIGHTHOUSE_THAWED))
-        fdMapCopyPalette(MainRoutineStateWork.mapId + MARS_LIGHTHOUSE_THAWED_MAPS, (Sint32)BG_PLTT);
-    if (MainRoutineStateWork.entrance == MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE)
+        fdMapCopyPalette(MainRoutineStateWork.mapId
+                             + MARS_LIGHTHOUSE_THAWED_MAPS,
+                         (Sint32)BG_PLTT);
+    if (MainRoutineStateWork.entrance
+        == MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE)
         fdScriptSetFlag(FLAG_FLAME_DRAGONS_BEATEN);
     return 0;
 }
@@ -425,7 +442,8 @@ void scMarsLighthouseStarRoomWakeFlameDragons(void)
     scMarsLighthouseStarRoomClearDragonIce();
     fdScriptPlaySound(MUS_SILENCE);
     scFieldScriptWait(40);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
@@ -454,8 +472,9 @@ void scMarsLighthouseStarRoomWakeFlameDragons(void)
     fdActorSetAnimation(ACTOR_KARST_DRAGON, 4);
     scFieldScriptWait(60);
     MainRoutineStateWork.battleType = BATTLE_TYPE_NO_ESCAPE;
-    scFieldScriptSetAfterBattleDestination((Sint32)&SceneIdMarsLighthouseStarRoom,
-                                           MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE);
+    scFieldScriptSetAfterBattleDestination(
+        (Sint32)&SceneIdMarsLighthouseStarRoom,
+        MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE);
     MainRoutineStateWork.battleBg = RESOURCE_BEAST_WALL_BACKDROP;
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 0);
 }
@@ -466,9 +485,9 @@ extern Sint32 MarsLighthouseStarRoomLightSinkScript[];
 extern Sint32 MarsLighthouseStarRoomAgatioDragonShrinkScript[];
 extern Sint32 MarsLighthouseStarRoomKarstDragonShrinkScript[];
 
-// After the battle the dragons shrink into two lights that sink to the floor, and Agatio and Karst
-// lie there: lost in the frozen lighthouse, its eye took their will, and they ask Felix to light
-// the beacon with the Mars Star.
+// After the battle the dragons shrink into two lights that sink to the floor,
+// and Agatio and Karst lie there: lost in the frozen lighthouse, its eye took
+// their will, and they ask Felix to light the beacon with the Mars Star.
 void          scMarsLighthouseStarRoomWakeAfterBattle(void)
 {
     Sint32 answer;
@@ -483,10 +502,13 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
     scMarsLighthouseStarRoomClearDragonIce();
     fdActorSetSpriteFlags(fdActorGet(ACTOR_AGATIO), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_KARST), 0);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_AGATIO_LIGHT), SPRITE_COLOR_WHITE);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_KARST_LIGHT), SPRITE_COLOR_WHITE);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_AGATIO_LIGHT),
+                               SPRITE_COLOR_WHITE);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_KARST_LIGHT),
+                               SPRITE_COLOR_WHITE);
     sySynch(1);
-    scFieldActorSetPosAndResetMotion(dragon, dragon->x.fixed, 0, dragon->z.fixed - toFIXED(8));
+    scFieldActorSetPosAndResetMotion(
+        dragon, dragon->x.fixed, 0, dragon->z.fixed - toFIXED(8));
     agatioLight->motionFlags = 0;
     agatioLight->scaleX      = toFIXED(1) / 4;
     agatioLight->scaleY      = toFIXED(1) / 4;
@@ -503,8 +525,10 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     scFieldScriptWait(20);
     fdScriptPlaySound(SE_LIGHT_APPEAR);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_AGATIO_DRAGON), SPRITE_COLOR_WHITE);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_KARST_DRAGON), SPRITE_COLOR_WHITE);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_AGATIO_DRAGON),
+                               SPRITE_COLOR_WHITE);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_KARST_DRAGON),
+                               SPRITE_COLOR_WHITE);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_AGATIO), SPRITE_COLOR_WHITE);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_KARST), SPRITE_COLOR_WHITE);
     scFieldScriptWait(20);
@@ -512,14 +536,20 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
     fdActorPlaceOnActor(ACTOR_AGATIO_LIGHT, ACTOR_AGATIO_DRAGON);
     fdActorPlaceOnActor(ACTOR_KARST_LIGHT, ACTOR_KARST_DRAGON);
     sySynch(1);
-    fdActorSetScript(ACTOR_AGATIO_DRAGON, (Sint32)&MarsLighthouseStarRoomAgatioDragonShrinkScript);
-    fdActorSetScript(ACTOR_KARST_DRAGON, (Sint32)&MarsLighthouseStarRoomKarstDragonShrinkScript);
-    fdActorSetScript(ACTOR_AGATIO_LIGHT, (Sint32)&MarsLighthouseStarRoomLightRiseScript);
-    fdActorRunScriptAndWait(ACTOR_KARST_LIGHT, (Sint32)&MarsLighthouseStarRoomLightRiseScript);
+    fdActorSetScript(ACTOR_AGATIO_DRAGON,
+                     (Sint32)&MarsLighthouseStarRoomAgatioDragonShrinkScript);
+    fdActorSetScript(ACTOR_KARST_DRAGON,
+                     (Sint32)&MarsLighthouseStarRoomKarstDragonShrinkScript);
+    fdActorSetScript(ACTOR_AGATIO_LIGHT,
+                     (Sint32)&MarsLighthouseStarRoomLightRiseScript);
+    fdActorRunScriptAndWait(ACTOR_KARST_LIGHT,
+                            (Sint32)&MarsLighthouseStarRoomLightRiseScript);
     scMarsLighthouseStarRoomLayDownAdept(ACTOR_AGATIO);
     scMarsLighthouseStarRoomLayDownAdept(ACTOR_KARST);
-    fdActorSetScript(ACTOR_AGATIO_LIGHT, (Sint32)&MarsLighthouseStarRoomLightSinkScript);
-    fdActorRunScriptAndWait(ACTOR_KARST_LIGHT, (Sint32)&MarsLighthouseStarRoomLightSinkScript);
+    fdActorSetScript(ACTOR_AGATIO_LIGHT,
+                     (Sint32)&MarsLighthouseStarRoomLightSinkScript);
+    fdActorRunScriptAndWait(ACTOR_KARST_LIGHT,
+                            (Sint32)&MarsLighthouseStarRoomLightSinkScript);
     scFieldScriptWait(10);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_AGATIO), SPRITE_COLOR_NORMAL);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_KARST), SPRITE_COLOR_NORMAL);
@@ -570,7 +600,8 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
     fdActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     // "Felix? Is that you?"
     fdScriptOpenMessage(ACTOR_AGATIO, 0);
-    answer = scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    answer = scFieldScriptAskYesNoWithActorAnimation(
+        MainRoutineStateWork.leaderActorId, 0);
     if (answer == 0)
     {
         fdActorWaitForAnimationChange(MainRoutineStateWork.leaderActorId);
@@ -588,15 +619,18 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
         fdScriptShowMessage(ACTOR_AGATIO, 0);
     }
     scFieldScriptWait(40);
-    // "Felix, you must complete our quest... Please... You have to light the beacon..."
+    // "Felix, you must complete our quest... Please... You have to light the
+    // beacon..."
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     scFieldActorStartRepeatedMotion(ACTOR_KARST, 2);
-    // "We can't even stand... We're in no condition to go on. Light the beacon for us... Please."
+    // "We can't even stand... We're in no condition to go on. Light the beacon
+    // for us... Please."
     fdScriptShowMessage(ACTOR_KARST, 0);
     // "You'll need the Mars Star. Go on... Take it."
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     scMarsLighthouseStarRoomCreateMarsStar(1);
-    // "Please hurry... If I can just see the light of the beacon, I'll know that I haven't died..."
+    // "Please hurry... If I can just see the light of the beacon, I'll know
+    // that I haven't died..."
     fdScriptShowMessage(ACTOR_KARST, 0);
     fdActorSetAnimationAndWait(ACTOR_AGATIO, 7);
     // "We're counting on you..."
@@ -611,15 +645,19 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
 // The Mars Star's update: drawn at the leader's sprite priority.
 void scMarsLighthouseStarRoomDrawStarWithLeader(ACTOR *actor)
 {
-    ACTOR *leader                          = fdActorGet(MainRoutineStateWork.leaderActorId);
+    ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
-    ((FIELD_SPR *)actor->sprite)->priority = ((FIELD_SPR *)leader->sprite)->priority;
+    ((FIELD_SPR *)actor->sprite)->priority =
+        ((FIELD_SPR *)leader->sprite)->priority;
 }
 
-// Loads the Mars Star's item icon into the sprite's tiles, for an actor that shows the star.
-static __inline__ void scMarsLighthouseStarRoomLoadMarsStarIcon(FIELD_SPR *sprite)
+// Loads the Mars Star's item icon into the sprite's tiles, for an actor that
+// shows the star.
+static __inline__ void
+scMarsLighthouseStarRoomLoadMarsStarIcon(FIELD_SPR *sprite)
 {
-    ICON_TRANSFER *glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    ICON_TRANSFER *glyph =
+        syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
 
     gmItemLoadIcon(ITEM_MARS_STAR);
     mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
@@ -633,13 +671,14 @@ void scMarsLighthouseStarRoomCreateMarsStar(Sint32 rise)
     ICON_TRANSFER *glyph;
     ACTOR         *actor;
     FIELD_SPR     *sprite;
-    // FAKEMATCH(temporary): size and clear, the icon buffer's size and a zero held in locals; as
-    // sizeof(ICON_TRANSFER) and 0 written in place.
+    // FAKEMATCH(temporary): size and clear, the icon buffer's size and a zero
+    // held in locals; as sizeof(ICON_TRANSFER) and 0 written in place.
     Sint32         size;
     Uint8          clear = 0;
 
-    actor                = scFieldActorCreate(SPRITE_UNSEEN_MARKER, toFIXED(702), 0, toFIXED(224));
-    *slot                = actor;
+    actor =
+        scFieldActorCreate(SPRITE_UNSEEN_MARKER, toFIXED(702), 0, toFIXED(224));
+    *slot = actor;
     if (actor == NULL)
         return;
     sprite                   = actor->sprite;
@@ -652,7 +691,7 @@ void scMarsLighthouseStarRoomCreateMarsStar(Sint32 rise)
     size                     = sizeof(ICON_TRANSFER);
     sprite->flags            = clear;
     sprite->count            = clear;
-    glyph                    = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, size);
+    glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, size);
     gmItemLoadIcon(ITEM_MARS_STAR);
     mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
@@ -667,24 +706,27 @@ void scMarsLighthouseStarRoomCreateMarsStar(Sint32 rise)
     }
 }
 
-// Felix talks to Karst, lying on the floor of the dragon hall where her dragon fell: "Your
-// hand...so warm... People have such warm hands..."
+// Felix talks to Karst, lying on the floor of the dragon hall where her dragon
+// fell: "Your hand...so warm... People have such warm hands..."
 void scMarsLighthouseStarRoomHoldWarmHand(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdActorSetAnimation(ACTOR_KARST, 5);
-    scFieldScriptSetMessageId((Sint32)MsgMarsLighthouseStarRoomYourHandSoWarmPeople);
-    // "Your hand...so warm... People have such warm hands... I had forgotten..."
+    scFieldScriptSetMessageId(
+        (Sint32)MsgMarsLighthouseStarRoomYourHandSoWarmPeople);
+    // "Your hand...so warm... People have such warm hands... I had
+    // forgotten..."
     fdScriptShowMessage(ACTOR_KARST, 0);
     fdActorSetAnimation(ACTOR_KARST, 9);
     fdScriptEnd();
 }
 
-// Felix talks to Agatio, lying on the floor of the dragon hall: "It's too late for us now... Hurry,
-// light the beacon." The first time, the Mars Star flies up from the floor to Felix and goes into
-// the Mythril Bag, and the view turns to the great dragon head on the north wall, which glows and
-// speaks: "You who hold the star, open your heart..."
+// Felix talks to Agatio, lying on the floor of the dragon hall: "It's too late
+// for us now... Hurry, light the beacon." The first time, the Mars Star flies
+// up from the floor to Felix and goes into the Mythril Bag, and the view turns
+// to the great dragon head on the north wall, which glows and speaks: "You who
+// hold the star, open your heart..."
 void scMarsLighthouseStarRoomTakeMarsStar(void)
 {
     ACTOR  *leader;
@@ -702,20 +744,25 @@ void scMarsLighthouseStarRoomTakeMarsStar(void)
     if (!fdScriptGetFlag(FLAG_MARS_STAR_TAKEN))
     {
         leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTH);
-        fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
+        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                    FACING_SOUTH);
+        fdActorSetAnimation(MainRoutineStateWork.leaderActorId,
+                            ANIM_LEADER_ARMS_RAISED);
         actor               = MarsLighthouseStarRoomMarsStar;
         actor->motionFlags  = 0;
         actor->speedLimit   = toFIXED(4);
         actor->acceleration = toFIXED(2);
-        scFieldActorSetMoveTargetFX(
-            actor, leader->x.fixed, leader->y.fixed + toFIXED(32), leader->z.fixed);
+        scFieldActorSetMoveTargetFX(actor,
+                                    leader->x.fixed,
+                                    leader->y.fixed + toFIXED(32),
+                                    leader->z.fixed);
         scFieldActorWaitForMove(MarsLighthouseStarRoomMarsStar);
         fdScriptPlaySound(MUS_TREASURE_FOUND);
         gmPartyInventoryRemove(ITEM_MYTHRIL_BAG);
         gmInventoryAddItem(FELIX, ITEM_MYTHRIL_BAG_MARS_STAR);
         // "Felix got the Mars Star!"
-        mnMessageShowCentered((Sint32)MsgMarsLighthouseStarRoomFelixGotMarsStar, 1);
+        mnMessageShowCentered((Sint32)MsgMarsLighthouseStarRoomFelixGotMarsStar,
+                              1);
         for (i = 0; i < INVENTORY_SLOTS; i++)
         {
             if ((gmUnitGet(FELIX)->inventory[i] & INVENTORY_ITEM_ID_MASK)
@@ -727,7 +774,8 @@ void scMarsLighthouseStarRoomTakeMarsStar(void)
         }
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
         fdScriptSetFlag(FLAG_MARS_STAR_TAKEN);
-        scFieldActorSetPosAndResetMotion(MarsLighthouseStarRoomMarsStar, 0, 0, 0);
+        scFieldActorSetPosAndResetMotion(
+            MarsLighthouseStarRoomMarsStar, 0, 0, 0);
         sySynch(1);
         fdActorRelease(MarsLighthouseStarRoomMarsStar);
         sySynch(1);
@@ -740,7 +788,8 @@ void scMarsLighthouseStarRoomTakeMarsStar(void)
         sySynch(20);
         *color = RGB_WHITE;
         sySynch(1);
-        mnFieldMessageShowCentered((Sint32)MsgMarsLighthouseStarRoomYouWhoHoldStarOpen, 0, 0);
+        mnFieldMessageShowCentered(
+            (Sint32)MsgMarsLighthouseStarRoomYouWhoHoldStarOpen, 0, 0);
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
         fdPaletteFadeInterpolate(20);
         sySynch(20);
@@ -779,9 +828,9 @@ void scMarsLighthouseStarRoomLayDownAdept(Sint32 id)
     }
 }
 
-// Felix examines the great dragon head on the north wall of the dragon hall, metatile (42, 8):
-// "There's a space for you to place something." Then the field menu opens, for the party to choose
-// what to place.
+// Felix examines the great dragon head on the north wall of the dragon hall,
+// metatile (42, 8): "There's a space for you to place something." Then the
+// field menu opens, for the party to choose what to place.
 void scMarsLighthouseStarRoomExamineStatue(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -798,9 +847,10 @@ void scMarsLighthouseStarRoomSpawnRisingSparks(void);
 
 #if !MARS_STAR_REUSE_SHORT_SCENE
 
-// Felix uses the Mars Star on the great dragon head on the north wall of the dragon hall and sets
-// it in the head's face: the room shakes, sparks rise, the ice melts into lava and the lighthouse
-// turns back to fire; the star falls back out.
+// Felix uses the Mars Star on the great dragon head on the north wall of the
+// dragon hall and sets it in the head's face: the room shakes, sparks rise, the
+// ice melts into lava and the lighthouse turns back to fire; the star falls
+// back out.
 void scMarsLighthouseStarRoomUseMarsStar(void)
 {
     ACTOR       **slot;
@@ -812,12 +862,14 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     // "Felix used the Mars Star!"
-    mnMessageShowCentered((Sint32)MsgMarsLighthouseStarRoomFelixUsedMarsStar, 1);
+    mnMessageShowCentered((Sint32)MsgMarsLighthouseStarRoomFelixUsedMarsStar,
+                          1);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     sySynch(1);
     fdScriptPlaySound(SE_GEM_SET);
     slot  = &MarsLighthouseStarRoomMarsStar;
-    actor = scFieldActorCreate(SPRITE_UNSEEN_MARKER, toFIXED(680), toFIXED(8), toFIXED(147));
+    actor = scFieldActorCreate(
+        SPRITE_UNSEEN_MARKER, toFIXED(680), toFIXED(8), toFIXED(147));
     *slot = actor;
     if (actor != 0)
     {
@@ -866,7 +918,8 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     fdMapGridCopyMetatilesLayered(65, 65, 9, 21, 38, 24);
     fdMapGridCopyMetatilesLayered(76, 64, 9, 22, 38, 87);
     fdMapGridCopyMetatilesLayered(76, 64, 9, 22, 102, 23);
-    fdMapCopyPalette(MainRoutineStateWork.mapId + MARS_LIGHTHOUSE_THAWED_MAPS, fade);
+    fdMapCopyPalette(MainRoutineStateWork.mapId + MARS_LIGHTHOUSE_THAWED_MAPS,
+                     fade);
     fade->palette[0] = RGB(0, 0, 0); // the backdrop
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeInterpolate(120);
@@ -893,17 +946,21 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     }
     scFieldScriptWait(20);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 670, 170);
     scFieldScriptWait(1);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
-    actor                                                          = *slot;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |=
+        ACTOR_FACES_MOTION;
+    actor = *slot;
     if (actor != 0)
         fdActorRelease(actor);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 680, 186);
     scFieldScriptWait(1);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |=
+        ACTOR_FACES_MOTION;
     gmPlayMusic();
     fdScriptSetFlag(FLAG_MARS_LIGHTHOUSE_THAWED);
     MainRoutineStateWork.battleBg = RESOURCE_DRAGON_HALL_A_BACKDROP;
@@ -912,10 +969,11 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
 
 #else
 
-// Felix uses the Mars Star on the great dragon head on the north wall of the dragon hall and sets
-// it in the head's face: the room shakes, sparks rise, the ice melts into lava and the lighthouse
-// turns back to fire; the star falls back out. Used again once the lighthouse has thawed, the star
-// only falls back out while Felix wonders.
+// Felix uses the Mars Star on the great dragon head on the north wall of the
+// dragon hall and sets it in the head's face: the room shakes, sparks rise, the
+// ice melts into lava and the lighthouse turns back to fire; the star falls
+// back out. Used again once the lighthouse has thawed, the star only falls back
+// out while Felix wonders.
 void scMarsLighthouseStarRoomUseMarsStar(void)
 {
     ACTOR    **slot, **placedStarSlot;
@@ -928,7 +986,8 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
         // "Felix used the Mars Star!"
-        mnMessageShowCentered((Sint32)MsgMarsLighthouseStarRoomFelixUsedMarsStar, 1);
+        mnMessageShowCentered(
+            (Sint32)MsgMarsLighthouseStarRoomFelixUsedMarsStar, 1);
         fdScriptPlaySound(SOUND_FADE_OUT_BGM);
         sySynch(1);
         fdScriptPlaySound(SE_GEM_SET);
@@ -952,8 +1011,11 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
         scFieldScriptWait(20);
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 680, 186);
-        fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 80);
-        fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
+        fdActorFaceDirection(
+            MainRoutineStateWork.leaderActorId, FACING_NORTH, 80);
+        fdActorShowEmote(MainRoutineStateWork.leaderActorId,
+                         EMOTE_IN_FRONT | EMOTE_QUESTION,
+                         40);
         actor = *slot;
         if (actor != 0)
         {
@@ -973,14 +1035,17 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
         }
         scFieldScriptWait(20);
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
-        fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &= ~ACTOR_FACES_MOTION;
+        fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &=
+            ~ACTOR_FACES_MOTION;
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 670, 170);
         scFieldScriptWait(1);
-        fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
-        actor                                                          = *slot;
+        fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |=
+            ACTOR_FACES_MOTION;
+        actor = *slot;
         if (actor != 0)
             fdActorRelease(actor);
-        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTH);
+        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                    FACING_SOUTH);
         gmPlayMusic();
         fdScriptEnd();
         return;
@@ -989,13 +1054,15 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     // "Felix used the Mars Star!"
-    mnMessageShowCentered((Sint32)MsgMarsLighthouseStarRoomFelixUsedMarsStar, 1);
+    mnMessageShowCentered((Sint32)MsgMarsLighthouseStarRoomFelixUsedMarsStar,
+                          1);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     sySynch(1);
     fdScriptPlaySound(SE_GEM_SET);
     // The star set in the dragon head's face, made as the star above.
     placedStarSlot = &MarsLighthouseStarRoomMarsStar;
-    placedStar = scFieldActorCreate(SPRITE_UNSEEN_MARKER, toFIXED(680), toFIXED(8), toFIXED(147));
+    placedStar     = scFieldActorCreate(
+        SPRITE_UNSEEN_MARKER, toFIXED(680), toFIXED(8), toFIXED(147));
     *placedStarSlot = placedStar;
     if (placedStar != 0)
     {
@@ -1044,7 +1111,8 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     fdMapGridCopyMetatilesLayered(65, 65, 9, 21, 38, 24);
     fdMapGridCopyMetatilesLayered(76, 64, 9, 22, 38, 87);
     fdMapGridCopyMetatilesLayered(76, 64, 9, 22, 102, 23);
-    fdMapCopyPalette(MainRoutineStateWork.mapId + MARS_LIGHTHOUSE_THAWED_MAPS, palette);
+    fdMapCopyPalette(MainRoutineStateWork.mapId + MARS_LIGHTHOUSE_THAWED_MAPS,
+                     palette);
     *palette = RGB(0, 0, 0); // the backdrop
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeInterpolate(120);
@@ -1071,14 +1139,17 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     }
     scFieldScriptWait(20);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 670, 170);
     scFieldScriptWait(1);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
-    placedStar                                                     = *placedStarSlot;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |=
+        ACTOR_FACES_MOTION;
+    placedStar = *placedStarSlot;
     if (placedStar != 0)
         fdActorRelease(placedStar);
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTH);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_SOUTH);
     gmPlayMusic();
     fdScriptSetFlag(FLAG_MARS_LIGHTHOUSE_THAWED);
     fdScriptSetFlag(FLAG_MARS_STAR_SET);
@@ -1089,7 +1160,8 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
 #endif
 
 #define RISING_SPARK_TICKS             60 // a spark's life
-// The ticks a rising spark has left, kept where an actor keeps its watched actor.
+// The ticks a rising spark has left, kept where an actor keeps its watched
+// actor.
 #define RISING_SPARK_TICKS_LEFT(actor) (*(Sint32 *)&(actor)->watchedActor)
 
 // A spark rises and grows for a second, then is gone.
@@ -1108,8 +1180,8 @@ void scMarsLighthouseStarRoomUpdateRisingSpark(ACTOR *actor)
         fdActorRelease(actor);
 }
 
-// The two strips of the hall's floor the sparks rise from, each 28 pixels wide and 120 deep: their
-// west edges and their north edge.
+// The two strips of the hall's floor the sparks rise from, each 28 pixels wide
+// and 120 deep: their west edges and their north edge.
 #define WEST_SPARKS_X 620
 #define EAST_SPARKS_X 712
 #define SPARKS_Z      460
@@ -1126,9 +1198,10 @@ void scMarsLighthouseStarRoomSpawnRisingSparks(void)
 
     if (tick & 1)
         return;
-    // Each side makes its own spark, in turn: x is a random 28 pixels from the strip's west edge, z
-    // a random 120 from SPARKS_Z. FAKEMATCH(temporary): the random numbers scaled by shifts of a
-    // local; as toFIXED(syRandomBelow(28)) and toFIXED(syRandomBelow(120)).
+    // Each side makes its own spark, in turn: x is a random 28 pixels from the
+    // strip's west edge, z a random 120 from SPARKS_Z. FAKEMATCH(temporary):
+    // the random numbers scaled by shifts of a local; as
+    // toFIXED(syRandomBelow(28)) and toFIXED(syRandomBelow(120)).
     if ((tick >> 1) & 1)
     {
         r       = syRandom();
@@ -1144,7 +1217,8 @@ void scMarsLighthouseStarRoomSpawnRisingSparks(void)
         z       = FIXEDtoINT((Uint32)z);
         z       = toFIXED(z);
         z      += toFIXED(SPARKS_Z);
-        actor   = scMarsLighthouseStarRoomCreateActor(SPRITE_DUST_CLOUD, x, toFIXED(32), z);
+        actor   = scMarsLighthouseStarRoomCreateActor(
+            SPRITE_DUST_CLOUD, x, toFIXED(32), z);
     }
     else
     {
@@ -1161,7 +1235,8 @@ void scMarsLighthouseStarRoomSpawnRisingSparks(void)
         z       = FIXEDtoINT((Uint32)z);
         z       = toFIXED(z);
         z      += toFIXED(SPARKS_Z);
-        actor   = scMarsLighthouseStarRoomCreateActor(SPRITE_DUST_CLOUD, x, toFIXED(32), z);
+        actor   = scMarsLighthouseStarRoomCreateActor(
+            SPRITE_DUST_CLOUD, x, toFIXED(32), z);
     }
     if (actor != NULL)
     {
@@ -1175,7 +1250,7 @@ void scMarsLighthouseStarRoomSpawnRisingSparks(void)
         actor->scaleX                  = toFIXED(1) / 2;
         actor->scaleY                  = toFIXED(1) / 2;
         RISING_SPARK_TICKS_LEFT(actor) = RISING_SPARK_TICKS;
-        actor->update                  = scMarsLighthouseStarRoomUpdateRisingSpark;
+        actor->update = scMarsLighthouseStarRoomUpdateRisingSpark;
         fdActorSelectAnimation(actor, 5);
         fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);
     }
@@ -1184,8 +1259,9 @@ void scMarsLighthouseStarRoomSpawnRisingSparks(void)
 extern Sint32 MarsLighthouseStarRoomWestSparkleRoute[];
 extern Sint32 MarsLighthouseStarRoomEastSparkleRoute[];
 
-// The west torch sends its two sparkles round the hall, west and east; each launches its fireball
-// at the ice, the west one rolling east and the east one west.
+// The west torch sends its two sparkles round the hall, west and east; each
+// launches its fireball at the ice, the west one rolling east and the east one
+// west.
 void          scMarsLighthouseStarRoomShootFireballs(void)
 {
     scActorAttach(ACTOR_WEST_TORCH,
@@ -1224,19 +1300,20 @@ Bool fdActorIsBeside(ACTOR *a, ACTOR *b);
 
 void scFlameThrowerUpdateSpark();
 
-// A flame thrower's spark (FLAME_SPARK): a dust cloud thrown from `pos`, a little east or west, up
-// by chance and south at `speed` and more, spinning, blended over the room
-// (scFlameThrowerUpdateSpark). It ignores `offScreen`: unlike a flame's, a spark's picture is never
-// kept loaded out of sight.
+// A flame thrower's spark (FLAME_SPARK): a dust cloud thrown from `pos`, a
+// little east or west, up by chance and south at `speed` and more, spinning,
+// blended over the room (scFlameThrowerUpdateSpark). It ignores `offScreen`:
+// unlike a flame's, a spark's picture is never kept loaded out of sight.
 void scFlameThrowerSendSpark(Sint32 *pos, Sint32 speed, Sint32 offScreen)
 {
-    ACTOR *actor =
-        scMarsLighthouseStarRoomCreateActor(SPRITE_DUST_CLOUD, pos[0], pos[1], pos[2] - toFIXED(2));
+    ACTOR *actor = scMarsLighthouseStarRoomCreateActor(
+        SPRITE_DUST_CLOUD, pos[0], pos[1], pos[2] - toFIXED(2));
     Sint32 spin;
 
     if (actor != 0)
     {
-        actor->bounce    = syCos((syRandomBelow(TRIG_TURN * 3 / 16)) + TRIG_TURN * 3 / 16);
+        actor->bounce =
+            syCos((syRandomBelow(TRIG_TURN * 3 / 16)) + TRIG_TURN * 3 / 16);
         actor->gravity   = (Uint16)syRandom();
         actor->sceneWord = (Uint16)(syRandom() << 1) + speed;
         spin             = (Uint16)syRandom() - DEGtoANG(180);
@@ -1288,17 +1365,19 @@ void scMarsLighthouseStarRoomKnockBackIfHit(void)
         fdLeaderKnockBack();
 }
 
-// A rolling fireball hits Felix in the dragon hall once the Flame Dragons are beaten: he is hurt,
-// sits down blinking, and is carried along with the fireball until it stops.
+// A rolling fireball hits Felix in the dragon hall once the Flame Dragons are
+// beaten: he is hurt, sits down blinking, and is carried along with the
+// fireball until it stops.
 //
-// The fireball is the hit state's `car`; Felix moves by its step each tick, stopping at the centre
-// of a metatile where the floor ends.
+// The fireball is the hit state's `car`; Felix moves by its step each tick,
+// stopping at the centre of a metatile where the floor ends.
 Sint32 scFireballCarryLeader(void)
 {
     FIELD_STATE     *state = RamHeapSlots->fieldState;
     FLAME_HIT_STATE *ride;
     ACTOR           *leader;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
+    // touches.
     UNUSED Sint32    unused[3];
 
     if (state->transitionActive == 0)
@@ -1315,8 +1394,8 @@ Sint32 scFireballCarryLeader(void)
 #if FIX_FUNCTION_SIGNATURES
     gmPartyTakeFallDamage();
 #else
-    // UB: the fall damage takes no arguments and returns nothing; it is passed the arguments it
-    // gives fdPartyAddHp.
+    // UB: the fall damage takes no arguments and returns nothing; it is passed
+    // the arguments it gives fdPartyAddHp.
     ((Sint32 (*)())gmPartyTakeFallDamage)(-FALL_DAMAGE, 0);
 #endif
     fdCameraSetSpeed(7);
@@ -1340,9 +1419,11 @@ Sint32 scFireballCarryLeader(void)
         else
         {
             if (ride->car->stepX != 0)
-                leader->x.fixed = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+                leader->x.fixed =
+                    (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
             if (ride->car->stepZ != 0)
-                leader->z.fixed = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+                leader->z.fixed =
+                    (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         }
         ride->active = 0;
         sySynch(1);
@@ -1578,24 +1659,34 @@ SCENE_ENTRANCE SceneEntrances[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(MarsLighthouseStarRoom),
+    SCENE_EXIT(EXIT_TO_CORRIDOR_WEST_DOORWAY,
+               MarsLighthouseStarRoom,
+               ENTRANCE_CORRIDOR_WEST_DOORWAY),
+    SCENE_EXIT(EXIT_TO_HALL_SOUTH_END,
+               MarsLighthouseStarRoom,
+               ENTRANCE_HALL_SOUTH_END),
+    SCENE_EXIT(EXIT_TO_SMALL_ROOM_SOUTH_END,
+               MarsLighthouseStarRoom,
+               ENTRANCE_SMALL_ROOM_SOUTH_END),
+    SCENE_EXIT(EXIT_TO_CORRIDOR_EAST_DOORWAY,
+               MarsLighthouseStarRoom,
+               ENTRANCE_CORRIDOR_EAST_DOORWAY),
     SCENE_EXIT(
-        EXIT_TO_CORRIDOR_WEST_DOORWAY, MarsLighthouseStarRoom, ENTRANCE_CORRIDOR_WEST_DOORWAY),
-    SCENE_EXIT(EXIT_TO_HALL_SOUTH_END, MarsLighthouseStarRoom, ENTRANCE_HALL_SOUTH_END),
-    SCENE_EXIT(EXIT_TO_SMALL_ROOM_SOUTH_END, MarsLighthouseStarRoom, ENTRANCE_SMALL_ROOM_SOUTH_END),
+        MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_CRACKED_ICE_SOUTHEAST,
+        MarsLighthouseCrackedIce,
+        MARS_LIGHTHOUSE_CRACKED_ICE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_SOUTHEAST),
     SCENE_EXIT(
-        EXIT_TO_CORRIDOR_EAST_DOORWAY, MarsLighthouseStarRoom, ENTRANCE_CORRIDOR_EAST_DOORWAY),
-    SCENE_EXIT(MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_CRACKED_ICE_SOUTHEAST,
-               MarsLighthouseCrackedIce,
-               MARS_LIGHTHOUSE_CRACKED_ICE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_SOUTHEAST),
-    SCENE_EXIT(MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_DRAGON_FACE_SOUTHEAST,
-               MarsLighthouseDragonFace,
-               MARS_LIGHTHOUSE_DRAGON_FACE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_SOUTHEAST),
-    SCENE_EXIT(MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_CRACKED_ICE_NORTHWEST_A,
-               MarsLighthouseCrackedIce,
-               MARS_LIGHTHOUSE_CRACKED_ICE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_NORTHWEST_A),
-    SCENE_EXIT(MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_DRAGON_FACE_NORTHWEST,
-               MarsLighthouseDragonFace,
-               MARS_LIGHTHOUSE_DRAGON_FACE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_NORTHWEST),
+        MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_DRAGON_FACE_SOUTHEAST,
+        MarsLighthouseDragonFace,
+        MARS_LIGHTHOUSE_DRAGON_FACE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_SOUTHEAST),
+    SCENE_EXIT(
+        MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_CRACKED_ICE_NORTHWEST_A,
+        MarsLighthouseCrackedIce,
+        MARS_LIGHTHOUSE_CRACKED_ICE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_NORTHWEST_A),
+    SCENE_EXIT(
+        MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_DRAGON_FACE_NORTHWEST,
+        MarsLighthouseDragonFace,
+        MARS_LIGHTHOUSE_DRAGON_FACE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_NORTHWEST),
     SCENE_EXITS_END,
 };
 
@@ -1721,14 +1812,18 @@ ACTOR_PLACE ActorPlacements[] = {
 };
 
 CUE SceneCues[] = {
-    {CUE_EXIT, EXIT_TO_CORRIDOR_WEST_DOORWAY, CONDITION_ALWAYS, EXIT_TO_CORRIDOR_WEST_DOORWAY},
+    {CUE_EXIT,
+     EXIT_TO_CORRIDOR_WEST_DOORWAY, CONDITION_ALWAYS,
+     EXIT_TO_CORRIDOR_WEST_DOORWAY},
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER,
      EXIT_TO_HALL_SOUTH_END, CONDITION_ALWAYS,
      EXIT_TO_HALL_SOUTH_END},
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER,
      EXIT_TO_SMALL_ROOM_SOUTH_END, CONDITION_ALWAYS,
      EXIT_TO_SMALL_ROOM_SOUTH_END},
-    {CUE_EXIT, EXIT_TO_CORRIDOR_EAST_DOORWAY, CONDITION_ALWAYS, EXIT_TO_CORRIDOR_EAST_DOORWAY},
+    {CUE_EXIT,
+     EXIT_TO_CORRIDOR_EAST_DOORWAY, CONDITION_ALWAYS,
+     EXIT_TO_CORRIDOR_EAST_DOORWAY},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_CRACKED_ICE_SOUTHEAST, CONDITION_ALWAYS,
      MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_CRACKED_ICE_SOUTHEAST},
@@ -1741,7 +1836,8 @@ CUE SceneCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_DRAGON_FACE_NORTHWEST, CONDITION_ALWAYS,
      MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_DRAGON_FACE_NORTHWEST},
-    // Unused: no metatile of the map carries exit 9, 10 or 11, and SceneExits has no row for them.
+    // Unused: no metatile of the map carries exit 9, 10 or 11, and SceneExits
+    // has no row for them.
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 9, CONDITION_ALWAYS, 9},
     {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
     {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
@@ -1763,11 +1859,15 @@ CUE SceneCues[] = {
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS),
      METATILE_DRAGON_ICE, IF_FLAG_SET(FLAG_BURST_CAN_BREAK_DRAGON_ICE),
      SCRIPT_REF(scMarsLighthouseStarRoomBurstIce)},
-    {CUE_TALK, ACTOR_KARST, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseStarRoomHoldWarmHand)},
+    {CUE_TALK,
+     ACTOR_KARST, CONDITION_ALWAYS,
+     SCRIPT_REF(scMarsLighthouseStarRoomHoldWarmHand)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_KARST, CONDITION_ALWAYS,
      MSGNO(MsgMarsLighthouseStarRoomImSoColdColderThan)},
-    {CUE_TALK, ACTOR_AGATIO, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseStarRoomTakeMarsStar)},
+    {CUE_TALK,
+     ACTOR_AGATIO, CONDITION_ALWAYS,
+     SCRIPT_REF(scMarsLighthouseStarRoomTakeMarsStar)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_AGATIO, CONDITION_ALWAYS,
      MSGNO(MsgMarsLighthouseStarRoomImSoTiredFog)},

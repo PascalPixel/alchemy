@@ -1,5 +1,5 @@
-// Lookup tables of field Psynergy after Burst's glow: the Ring's picture map, the sprite shapes'
-// sizes and the darkening maps of the colour ramp.
+// Lookup tables of field Psynergy after Burst's glow: the Ring's picture map,
+// the sprite shapes' sizes and the darkening maps of the colour ramp.
 
 #include "window/window.h"
 

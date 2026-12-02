@@ -1,73 +1,85 @@
-// Lunpa Fortress, the stronghold of the thief Dodonpa at the top of Lunpa, where he holds Hammet,
-// the great merchant of Kalay, for ransom; and the cave and the cells under it, where Hammet is
-// kept.
+// Lunpa Fortress, the stronghold of the thief Dodonpa at the top of Lunpa,
+// where he holds Hammet, the great merchant of Kalay, for ransom; and the cave
+// and the cells under it, where Hammet is kept.
 //
-// The party slips in by the door at the back of the Lunpa Fortress Gates (lunpa.c) and sneaks
-// through the dark halls under Cloak. The halls are lit only in circles of light, round the torches
-// and round each guard. A guard who sees Isaac stops him ("Who are you? How did you get in here?")
-// and throws the party back out to the gates. The rooms off the halls are lit, and their people
-// only talk. In story order:
+// The party slips in by the door at the back of the Lunpa Fortress Gates
+// (lunpa.c) and sneaks through the dark halls under Cloak. The halls are lit
+// only in circles of light, round the torches and round each guard. A guard who
+// sees Isaac stops him ("Who are you? How did you get in here?") and throws the
+// party back out to the gates. The rooms off the halls are lit, and their
+// people only talk. In story order:
 //
-// - The ground floor (`LunpaFortressGroundFloor`). A small room inside the door opens on a long
-//   winding hall, where a guard at its west end and two sentries at its east end keep watch;
-//   stairs at its west end lead up. Off it are a feast room where Dodonpa's men eat and drink on
-//   Hammet's ransom; a winding hall in the north-east, with one guard, and beyond it a room of
-//   barrels where a startled old man hides and a barrel holds a Vial; and a hall in the east
-//   walked by a patrolling guard, where a locked cell door at its north-west keeps a room of four
-//   chests (an Elixir, a Lucky Medal, a Mythril Circlet and 100 coins). In the hall at the top of
-//   the map a second cell door shuts off the stairs down to the cave from the rest of the floor.
-// - The upper floor (`LunpaFortressUpperFloor`). Two guards walk to and fro across the tall west
-//   hall in step, one above the other. Past it, three red-capped guards in a room in the north
-//   fight the party together as three Brigands, and a guard in the doorway of Donpa's room,
-//   another in the middle hall and another in the Cell Key room each fight it as one Brigand.
-//   Donpa, Dodonpa's old father, lies asleep in his room; a guard walks the east hall; the Cell Key
-//   lies on a stool just inside a cell door of the Cell Key room, where Catch reaches it from the
-//   passage outside. Dodonpa's wife and children, and the women he brought to the fortress, talk
-//   in their rooms. Stairs from the Cell Key room lead down to the north end of the ground floor,
-//   by the stairs to the cave.
-// - The cave (`LunpaFortressCave`), a ring of ledges round an underground lake. Whirlwind blows
-//   ivy off two switches hidden in its walls, Reveal shows them, and each opens a sealed doorway.
-//   More ivy hides a passage to the cells, and a stack of crates pushed down a corridor fills a
-//   gap at its foot.
-// - The cells (`LunpaFortressToadonpa`): a row of three cells, the middle one holding a Power
-//   Bread, and the cell where Hammet is held. Walking in to him, Dodonpa traps the party and sets
-//   his monster Toadonpa on it (scLunpaFortressFindHammet). After the battle Dodonpa lies pinned
-//   under the fallen monster, and his father Donpa comes down and locks him in Hammet's cell
-//   (scLunpaFortressDonpaJudgesDodonpa), which sets FLAG_DODONPA_LOCKED_UP and changes all of
-//   Lunpa. The party leaves with Hammet, and may come back to Donpa for his reward, Tonic, a
-//   Mercury Djinni.
+// - The ground floor (`LunpaFortressGroundFloor`). A small room inside the door
+//   opens on a long winding hall, where a guard at its west end and two
+//   sentries at its east end keep watch; stairs at its west end lead up. Off it
+//   are a feast room where Dodonpa's men eat and drink on Hammet's ransom; a
+//   winding hall in the north-east, with one guard, and beyond it a room of
+//   barrels where a startled old man hides and a barrel holds a Vial; and a
+//   hall in the east walked by a patrolling guard, where a locked cell door at
+//   its north-west keeps a room of four chests (an Elixir, a Lucky Medal, a
+//   Mythril Circlet and 100 coins). In the hall at the top of the map a second
+//   cell door shuts off the stairs down to the cave from the rest of the floor.
+// - The upper floor (`LunpaFortressUpperFloor`). Two guards walk to and fro
+//   across the tall west hall in step, one above the other. Past it, three
+//   red-capped guards in a room in the north fight the party together as three
+//   Brigands, and a guard in the doorway of Donpa's room, another in the middle
+//   hall and another in the Cell Key room each fight it as one Brigand. Donpa,
+//   Dodonpa's old father, lies asleep in his room; a guard walks the east hall;
+//   the Cell Key lies on a stool just inside a cell door of the Cell Key room,
+//   where Catch reaches it from the passage outside. Dodonpa's wife and
+//   children, and the women he brought to the fortress, talk in their rooms.
+//   Stairs from the Cell Key room lead down to the north end of the ground
+//   floor, by the stairs to the cave.
+// - The cave (`LunpaFortressCave`), a ring of ledges round an underground lake.
+//   Whirlwind blows ivy off two switches hidden in its walls, Reveal shows
+//   them, and each opens a sealed doorway. More ivy hides a passage to the
+//   cells, and a stack of crates pushed down a corridor fills a gap at its
+//   foot.
+// - The cells (`LunpaFortressToadonpa`): a row of three cells, the middle one
+//   holding a Power Bread, and the cell where Hammet is held. Walking in to
+//   him, Dodonpa traps the party and sets his monster Toadonpa on it
+//   (scLunpaFortressFindHammet). After the battle Dodonpa lies pinned under the
+//   fallen monster, and his father Donpa comes down and locks him in Hammet's
+//   cell (scLunpaFortressDonpaJudgesDodonpa), which sets FLAG_DODONPA_LOCKED_UP
+//   and changes all of Lunpa. The party leaves with Hammet, and may come back
+//   to Donpa for his reward, Tonic, a Mercury Djinni.
 //
-// The four scenes share this overlay and the area name Lunpa Fortress. The getters choose by
-// `MainRoutineStateWork.next`; the cave and the cells share one exit table. Every return to the
-// Lunpa Fortress Gates clears the fortress's puzzle and beaten-guard flags, so the fortress starts
-// over.
+// The four scenes share this overlay and the area name Lunpa Fortress. The
+// getters choose by `MainRoutineStateWork.next`; the cave and the cells share
+// one exit table. Every return to the Lunpa Fortress Gates clears the
+// fortress's puzzle and beaten-guard flags, so the fortress starts over.
 //
-// A guard on screen sees the leader in his own column up to six rows away, or within a row of his
-// up to six columns away, whatever stands between them, unless Cloak is on
-// (scLunpaFortressCanGuardSeeLeader). Each watching guard has an event, started by the entrance the
-// party arrives by (scLunpaFortressInitGroundFloor, scLunpaFortressInitUpperFloor), that raises one
-// of the RAISED_*_SPOTTED cues when he sees the leader; its script throws the party out
-// (scLunpaFortressGuardThrowsPartyOut, EXIT_THROWN_OUT). A cloaked Isaac who comes within four
-// metatiles of a patrolling guard loses Cloak (CLOAK_END).
+// A guard on screen sees the leader in his own column up to six rows away, or
+// within a row of his up to six columns away, whatever stands between them,
+// unless Cloak is on (scLunpaFortressCanGuardSeeLeader). Each watching guard
+// has an event, started by the entrance the party arrives by
+// (scLunpaFortressInitGroundFloor, scLunpaFortressInitUpperFloor), that raises
+// one of the RAISED_*_SPOTTED cues when he sees the leader; its script throws
+// the party out (scLunpaFortressGuardThrowsPartyOut, EXIT_THROWN_OUT). A
+// cloaked Isaac who comes within four metatiles of a patrolling guard loses
+// Cloak (CLOAK_END).
 //
-// The patrolling guards walk actor scripts (LunpaFortressFirstPatrolRoute and the others) and stand
-// still while a menu, Psynergy or an item is in use. Each carries his circle of light, drawn on
-// MAPGRID_LAYER_OVERHEAD, which his event moves with him and shakes by a pixel every tick, so the
-// light flickers. Each has stretches of its rounds where it cannot see the leader. The pair in the
-// upper floor's west hall walk east and west across columns 5 to 12, one in row 12 and one in row
-// 18, and never see Isaac in rows 5 to 7 west of column 11, at the hall's top, or in columns 8 and
-// 9 below row 22, at its foot (scLunpaFortressIsLeaderHiddenFromPatrolPair).
+// The patrolling guards walk actor scripts (LunpaFortressFirstPatrolRoute and
+// the others) and stand still while a menu, Psynergy or an item is in use. Each
+// carries his circle of light, drawn on MAPGRID_LAYER_OVERHEAD, which his event
+// moves with him and shakes by a pixel every tick, so the light flickers. Each
+// has stretches of its rounds where it cannot see the leader. The pair in the
+// upper floor's west hall walk east and west across columns 5 to 12, one in row
+// 12 and one in row 18, and never see Isaac in rows 5 to 7 west of column 11,
+// at the hall's top, or in columns 8 and 9 below row 22, at its foot
+// (scLunpaFortressIsLeaderHiddenFromPatrolPair).
 //
-// The guards who fight greet the party with one of four challenges, drawn at random on every
-// arrival (LunpaFortressRandomPick).
+// The guards who fight greet the party with one of four challenges, drawn at
+// random on every arrival (LunpaFortressRandomPick).
 //
-// With the Cell Key in the party, walking up to a cell door opens it, in all four scenes. Each
-// opened door is remembered in an area flag from FLAG_AREA_TEMP(0x50) (TOADONPA_DOOR_FLAG and the
-// others).
+// With the Cell Key in the party, walking up to a cell door opens it, in all
+// four scenes. Each opened door is remembered in an area flag from
+// FLAG_AREA_TEMP(0x50) (TOADONPA_DOOR_FLAG and the others).
 //
-// Unused: four item pickups that would give an Arctic Blade, a Masamune, a Silver Blade and a
-// Shamshir from chests the ground floor places out of sight, and copies of West Lunpa Cave's exits
-// and actor placements, which these scenes never read.
+// Unused: four item pickups that would give an Arctic Blade, a Masamune, a
+// Silver Blade and a Shamshir from chests the ground floor places out of sight,
+// and copies of West Lunpa Cave's exits and actor placements, which these
+// scenes never read.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -103,35 +115,46 @@ extern Uint32         LunpaFortressCaveDoorMetatiles[];
 extern Uint32         LunpaFortressUpperFloorDoorMetatiles[];
 extern Uint32         LunpaFortressGroundFloorDoorMetatiles[];
 
-// The ground floor's people, numbered in the order of LunpaFortressGroundFloorActorPlacements from
-// ACTOR_FIRST_PLACED, past its first four rows. Those four are chests placed out of sight at the
-// map's origin (see ACTOR_FIRST_SWORD_CHEST). Dodonpa's men, here and upstairs, wear the sprite of
-// a man with a mop of orange hair (SPRITE_MAN_WITH_ORANGE_HAIR). The guards who watch the dark
-// halls are recoloured green (SPRITE_COLOR_GRB).
+// The ground floor's people, numbered in the order of
+// LunpaFortressGroundFloorActorPlacements from ACTOR_FIRST_PLACED, past its
+// first four rows. Those four are chests placed out of sight at the map's
+// origin (see ACTOR_FIRST_SWORD_CHEST). Dodonpa's men, here and upstairs, wear
+// the sprite of a man with a mop of orange hair (SPRITE_MAN_WITH_ORANGE_HAIR).
+// The guards who watch the dark halls are recoloured green (SPRITE_COLOR_GRB).
 enum
 {
-    // The guard at the west end of the long hall, by the stairs up.
-    ACTOR_GROUND_FLOOR_ENTRANCE_GUARD = ACTOR_FIRST_PLACED + 4,
-    // The first of the two sentries at the long hall's east end, the one who speaks when they catch
-    // the party.
-    ACTOR_GROUND_FLOOR_FIRST_SENTRY,
-    // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR), wondering where Dodonpa has gone.
-    ACTOR_GROUND_FLOOR_WOMAN_SEEKING_DODONPA,
-    // One of Dodonpa's men (the guards' sprite), feasting on Kalay's ransom.
-    ACTOR_GROUND_FLOOR_FEASTING_MAN,
-    // One of Dodonpa's men, drinking and boasting of Hammet.
-    ACTOR_GROUND_FLOOR_BOASTING_MAN,
-    // The guard in the winding north-east hall.
-    ACTOR_GROUND_FLOOR_NORTHEAST_HALL_GUARD,
-    // The guard who walks his rounds of the east hall.
-    ACTOR_GROUND_FLOOR_PATROL_GUARD,
-    // A man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), talking of Donpa's poor health.
-    ACTOR_GROUND_FLOOR_MAN_WONDERING_ABOUT_DONPA,
-    // A bent old man with a cane (SPRITE_OLD_MAN_WITH_CANE), startled when the party first speaks
-    // to him (scLunpaFortressTalkToStartledOldMan).
-    ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN,
-    // The other man standing watch with ACTOR_GROUND_FLOOR_FIRST_SENTRY.
-    ACTOR_GROUND_FLOOR_SECOND_SENTRY
+    ACTOR_GROUND_FLOOR_ENTRANCE_GUARD = ACTOR_FIRST_PLACED
+        + 4,                                  // The guard at the
+                                              // west end of the long
+                                              // hall, by the stairs
+                                              // up.
+    ACTOR_GROUND_FLOOR_FIRST_SENTRY,          // The first of the two sentries
+                                              // at the long hall's east end,
+                                              // the one who speaks when they
+                                              // catch the party.
+    ACTOR_GROUND_FLOOR_WOMAN_SEEKING_DODONPA, // A woman with fair hair
+                                              // (SPRITE_WOMAN_WITH_FAIR_HAIR),
+                                              // wondering where Dodonpa has
+                                              // gone.
+    ACTOR_GROUND_FLOOR_FEASTING_MAN,          // One of Dodonpa's men (the
+                                              // guards' sprite), feasting on
+                                              // Kalay's ransom.
+    ACTOR_GROUND_FLOOR_BOASTING_MAN,          // One of Dodonpa's men, drinking
+                                              // and boasting of Hammet.
+    ACTOR_GROUND_FLOOR_NORTHEAST_HALL_GUARD,  // The guard in the winding
+                                              // north-east hall.
+    ACTOR_GROUND_FLOOR_PATROL_GUARD,          // The guard who walks his rounds
+                                              // of the east hall.
+    ACTOR_GROUND_FLOOR_MAN_WONDERING_ABOUT_DONPA, // A man with brown hair
+                                                  // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR),
+                                                  // talking of Donpa's poor
+                                                  // health.
+    ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, // A bent old man with a cane
+                                         // (SPRITE_OLD_MAN_WITH_CANE), startled
+                                         // when the party first speaks to him
+                                         // (scLunpaFortressTalkToStartledOldMan).
+    ACTOR_GROUND_FLOOR_SECOND_SENTRY // The other man standing watch with
+                                     // ACTOR_GROUND_FLOOR_FIRST_SENTRY.
 };
 
 // The upper floor's people and the Cell Key, numbered in the order of
@@ -139,158 +162,217 @@ enum
 enum
 {
     ACTOR_UPPER_FLOOR_CELL_KEY = ACTOR_FIRST_PLACED,
-    // The pair who walk to and fro across the west hall in step, the first to the north of the
-    // second.
-    ACTOR_UPPER_FLOOR_FIRST_PATROL,
+    ACTOR_UPPER_FLOOR_FIRST_PATROL,      // The pair who walk to and fro across
+                                         // the west hall in step, the first to
+                                         // the north of the second.
     ACTOR_UPPER_FLOOR_SECOND_PATROL,
-    // The guard in the narrow way north out of the middle hall, to the family's room.
-    ACTOR_UPPER_FLOOR_MIDDLE_HALL_GUARD,
+    ACTOR_UPPER_FLOOR_MIDDLE_HALL_GUARD, // The guard in the narrow way north
+                                         // out of the middle hall, to the
+                                         // family's room.
     // The three guards who fight together, by where they stand once beaten
     // (scLunpaFortressPlaceThreeBeatenGuards): west, middle and east in a row.
     ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST,
     ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE,
     ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST,
-    // The guard beside the Cell Key in the Cell Key room.
-    ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD,
-    // The guard in the doorway up to Donpa's room.
-    ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD,
-    // The guard who walks his rounds of the east hall.
-    ACTOR_UPPER_FLOOR_HALL_PATROL,
-    // Dodonpa's wife, a woman in a green dress (SPRITE_WOMAN_IN_GREEN_DRESS), the "Mama" of his
-    // children, looking for him.
-    ACTOR_UPPER_FLOOR_DODONPAS_WIFE,
-    // Donpappa, a small boy (SPRITE_BOY_WITH_FAIR_HAIR), Dodonpa's son, as he names himself to Mind
-    // Read.
-    ACTOR_UPPER_FLOOR_DONPAPPA,
-    // Dodonpa's daughter, a little girl (SPRITE_GIRL_WITH_PIGTAILS).
-    ACTOR_UPPER_FLOOR_DODONPAS_DAUGHTER,
-    // An old woman (SPRITE_OLD_WOMAN) who pities Donpappa.
-    ACTOR_UPPER_FLOOR_OLD_WOMAN_PRAISING_DONPAPPA,
-    // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR) who fears for Donpa.
-    ACTOR_UPPER_FLOOR_WOMAN_FEARING_FOR_DONPA,
-    // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR), one of the women Dodonpa has brought to
-    // the fortress.
-    ACTOR_UPPER_FLOOR_CAPTIVE_WOMAN,
-    // Donpa, asleep (SPRITE_DONPA).
-    ACTOR_UPPER_FLOOR_DONPA,
-    // Donpa's attendant, a woman in a green dress (SPRITE_WOMAN_IN_GREEN_DRESS).
-    ACTOR_UPPER_FLOOR_ATTENDANT,
-    // Tonic, a Mercury Djinni, Donpa's reward.
-    ACTOR_UPPER_FLOOR_TONIC
+    ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD, // The guard beside the Cell Key in
+                                           // the Cell Key room.
+    ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD,   // The guard in the doorway up to
+                                           // Donpa's room.
+    ACTOR_UPPER_FLOOR_HALL_PATROL,         // The guard who walks his rounds of
+                                           // the east hall.
+    ACTOR_UPPER_FLOOR_DODONPAS_WIFE,       // Dodonpa's wife, a woman in a green
+                                           // dress
+                                           // (SPRITE_WOMAN_IN_GREEN_DRESS), the
+                                           // "Mama" of his children, looking
+                                           // for him.
+    ACTOR_UPPER_FLOOR_DONPAPPA,            // Donpappa, a small boy
+                                           // (SPRITE_BOY_WITH_FAIR_HAIR),
+                                           // Dodonpa's son, as he names himself
+                                           // to Mind Read.
+    ACTOR_UPPER_FLOOR_DODONPAS_DAUGHTER,   // Dodonpa's daughter, a little girl
+                                           // (SPRITE_GIRL_WITH_PIGTAILS).
+    ACTOR_UPPER_FLOOR_OLD_WOMAN_PRAISING_DONPAPPA, // An old woman
+                                                   // (SPRITE_OLD_WOMAN) who
+                                                   // pities Donpappa.
+    ACTOR_UPPER_FLOOR_WOMAN_FEARING_FOR_DONPA,     // A woman with fair hair
+                                               // (SPRITE_WOMAN_WITH_FAIR_HAIR)
+                                               // who fears for Donpa.
+    ACTOR_UPPER_FLOOR_CAPTIVE_WOMAN, // A woman with fair hair
+                                     // (SPRITE_WOMAN_WITH_FAIR_HAIR), one of
+                                     // the women Dodonpa has brought to the
+                                     // fortress.
+    ACTOR_UPPER_FLOOR_DONPA,         // Donpa, asleep (SPRITE_DONPA).
+    ACTOR_UPPER_FLOOR_ATTENDANT,     // Donpa's attendant, a woman in a green
+                                     // dress (SPRITE_WOMAN_IN_GREEN_DRESS).
+    ACTOR_UPPER_FLOOR_TONIC          // Tonic, a Mercury Djinni, Donpa's reward.
 };
 
-// The cave's ivy and crates, numbered in the order of LunpaFortressCaveActorPlacements from
-// ACTOR_FIRST_PLACED.
+// The cave's ivy and crates, numbered in the order of
+// LunpaFortressCaveActorPlacements from ACTOR_FIRST_PLACED.
 enum
 {
-    // Ivy on the north wall of the room at the foot of the stairs, west of its sealed doorway,
-    // hiding the first switch.
-    ACTOR_CAVE_FIRST_SWITCH_IVY = ACTOR_FIRST_PLACED,
-    // Ivy on the north wall of the cave's east ledge, hiding the passage to the cells.
-    ACTOR_CAVE_PASSAGE_IVY,
-    // Ivy on the wall of the small north-west chamber, west of its sealed doorway, hiding the
-    // second switch.
-    ACTOR_CAVE_SECOND_SWITCH_IVY,
-    // An invisible solid actor (SPRITE_BLANK, ACTOR_SOLID) at (504, 168). It makes the jar the
-    // layout draws there, in the metatile behind the cave's eastern door, stop the leader. The
-    // layout's metatile behavior lets him walk onto the jar, and with this actor he stops 14 pixels
-    // short of it. A blank sprite draws only its shadow, which scLunpaFortressInitCave turns off.
-    ACTOR_INVISIBLE_CAVE_JAR,
-    // A stack of wooden crates (the sprite of the crates at the Bilibin Barricade and on Tolbi
-    // Docks) in a nook behind the cave's middle cell door, pushed or moved with Move down the
-    // corridor into its gap.
-    ACTOR_CAVE_CRATES
+    ACTOR_CAVE_FIRST_SWITCH_IVY = ACTOR_FIRST_PLACED, // Ivy on the north wall
+                                                      // of the room at the foot
+                                                      // of the stairs, west of
+                                                      // its sealed doorway,
+                                                      // hiding the first
+                                                      // switch.
+    ACTOR_CAVE_PASSAGE_IVY,                           // Ivy on the north wall
+                                                      // of the cave's east
+                                                      // ledge, hiding the
+                                                      // passage to the cells.
+    ACTOR_CAVE_SECOND_SWITCH_IVY,                     // Ivy on the wall of the
+                                                      // small north-west
+                                                      // chamber, west of its
+                                                      // sealed doorway, hiding
+                                                      // the second switch.
+    ACTOR_INVISIBLE_CAVE_JAR,                         // An invisible solid
+                                                      // actor (SPRITE_BLANK,
+                                                      // ACTOR_SOLID) at (504,
+                                                      // 168). It makes the jar
+                                                      // the layout draws there,
+                                                      // in the metatile behind
+                                                      // the cave's eastern
+                                                      // door, stop the leader.
+                                                      // The layout's metatile
+                                                      // behavior lets him walk
+                                                      // onto the jar, and with
+                                                      // this actor he stops 14
+                                                      // pixels short of it. A
+                                                      // blank sprite draws only
+                                                      // its shadow, which
+                                                      // scLunpaFortressInitCave
+                                                      // turns off.
+    ACTOR_CAVE_CRATES                                 // A stack of wooden
+                                                      // crates (the sprite of
+                                                      // the crates at the
+                                                      // Bilibin Barricade and
+                                                      // on Tolbi Docks) in a
+                                                      // nook behind the cave's
+                                                      // middle cell door,
+                                                      // pushed or moved with
+                                                      // Move down the corridor
+                                                      // into its gap.
 };
 
-// The cells' people, numbered in the order of LunpaFortressToadonpaActorPlacements from
-// ACTOR_FIRST_PLACED. Its rows for Ivan, Mia and Garet keep the party's own slots.
+// The cells' people, numbered in the order of
+// LunpaFortressToadonpaActorPlacements from ACTOR_FIRST_PLACED. Its rows for
+// Ivan, Mia and Garet keep the party's own slots.
 enum
 {
-    // Three invisible solid actors (SPRITE_BLANK, ACTOR_SOLID) at (56, 72), (136, 72) and (216,
-    // 72). They stand in line with the cell doors LunpaFortressToadonpaDoorMetatiles lists
-    // third, second and first. They make the jar, chest and jar the layout draws in those cells
-    // stop the leader. The layout's metatile behaviors let him walk onto the two jars. The chest's
-    // own metatiles already stop him, so the middle actor changes nothing. scInit turns off the
-    // shadows their blank sprites would draw and lays them underfoot.
+    // Three invisible solid actors (SPRITE_BLANK, ACTOR_SOLID) at (56, 72),
+    // (136, 72) and (216, 72). They stand in line with the cell doors
+    // LunpaFortressToadonpaDoorMetatiles lists third, second and first. They
+    // make the jar, chest and jar the layout draws in those cells stop the
+    // leader. The layout's metatile behaviors let him walk onto the two jars.
+    // The chest's own metatiles already stop him, so the middle actor changes
+    // nothing. scInit turns off the shadows their blank sprites would draw and
+    // lays them underfoot.
     ACTOR_INVISIBLE_TOADONPA_WEST_JAR = ACTOR_FIRST_PLACED,
     ACTOR_INVISIBLE_TOADONPA_CHEST,
     ACTOR_INVISIBLE_TOADONPA_EAST_JAR,
-    // The monster Dodonpa frees on the party (scLunpaFortressFindHammet).
-    ACTOR_TOADONPA_BOSS,
+    ACTOR_TOADONPA_BOSS,                // The monster Dodonpa frees on the
+                                        // party (scLunpaFortressFindHammet).
     ACTOR_TOADONPA_HAMMET,
-    // Dodonpa (SPRITE_DODONPA).
-    ACTOR_TOADONPA_DODONPA,
+    ACTOR_TOADONPA_DODONPA,             // Dodonpa (SPRITE_DODONPA).
     ACTOR_TOADONPA_DONPA,
-    // A blank sprite (SPRITE_BLANK_LARGE) laid underfoot with Toadonpa and moving with it, drawn
-    // 4/5 as wide.
-    ACTOR_INVISIBLE_TOADONPA_BOSS_PART,
-    // One of Dodonpa's men, a man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), placed by
-    // Dodonpa's cell after Donpa's judgment. Read with Mind Read: "Actually, Dodonpa's in here,
-    // but only a few people know that."
-    ACTOR_TOADONPA_CELL_GUARD,
-    // An invisible actor that stands before Dodonpa's cell after Donpa's judgment. Talking to
-    // it or reading its mind reaches Dodonpa.
-    ACTOR_INVISIBLE_TOADONPA_DODONPA
+    ACTOR_INVISIBLE_TOADONPA_BOSS_PART, // A blank sprite (SPRITE_BLANK_LARGE)
+                                        // laid underfoot with Toadonpa and
+                                        // moving with it, drawn 4/5 as wide.
+    ACTOR_TOADONPA_CELL_GUARD,          // One of Dodonpa's men, a man with
+                                        // brown hair
+                                        // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR),
+                                        // placed by Dodonpa's cell after
+                                        // Donpa's judgment. Read with Mind
+                                        // Read: "Actually, Dodonpa's in here,
+                                        // but only a few people know that."
+    ACTOR_INVISIBLE_TOADONPA_DODONPA    // An invisible actor that stands before
+                                        // Dodonpa's cell after Donpa's
+                                        // judgment. Talking to it or reading
+                                        // its mind reaches Dodonpa.
 };
 
-// Animations of the fortress's sprites beyond ACTOR_ANIMATION, as their animation tables and ticks
-// under graphics/sprite draw them.
+// Animations of the fortress's sprites beyond ACTOR_ANIMATION, as their
+// animation tables and ticks under graphics/sprite draw them.
 typedef enum LUNPA_FORTRESS_ANIMATION
 {
-    // One of Dodonpa's men lying beaten on the floor (man_with_orange_hair.png), as the three
-    // guards lie after their fight.
-    ANIM_GUARD_BEATEN            = 5,
-    // Donpa lying in bed, only his head on the pillow showing (donpa.png).
-    ANIM_DONPA_IN_BED            = 5,
-    // Sprawled on its side (toadonpa.png).
-    ANIM_TOADONPA_FALLEN         = 3,
-    // Reared up, its mouth open (toadonpa.png).
-    ANIM_TOADONPA_REAR_UP        = 4,
-    // Dodonpa lying on his front, propped on his hands, his head raised (dodonpa.png).
-    ANIM_DODONPA_PRONE           = 7,
-    // ANIM_DODONPA_PRONE with his head sinking to the floor and lifting again, over and over.
-    ANIM_DODONPA_PRONE_SLUMP     = 5,
+    ANIM_GUARD_BEATEN            = 5, // One of Dodonpa's men lying beaten on
+                                      // the floor (man_with_orange_hair.png),
+                                      // as the three guards lie after their
+                                      // fight.
+    ANIM_DONPA_IN_BED            = 5, // Donpa lying in bed, only his head on
+                                      // the pillow showing (donpa.png).
+    ANIM_TOADONPA_FALLEN         = 3, // Sprawled on its side (toadonpa.png).
+    ANIM_TOADONPA_REAR_UP        = 4, // Reared up, its mouth open
+                                      // (toadonpa.png).
+    ANIM_DODONPA_PRONE           = 7, // Dodonpa lying on his front, propped on
+                                      // his hands, his head raised
+                                      // (dodonpa.png).
+    ANIM_DODONPA_PRONE_SLUMP     = 5, // ANIM_DODONPA_PRONE with his head
+                                      // sinking to the floor and lifting again,
+                                      // over and over.
     // ANIM_DODONPA_PRONE dropping his head, then ANIM_DODONPA_PRONE_SLUMP.
     ANIM_DODONPA_PRONE_HEAD_DOWN = 6
 } LUNPA_FORTRESS_ANIMATION;
 
-// The metatile behaviors the fortress's cues answer. Each scene numbers its own, so a number can
-// mean one thing on one floor and another below.
+// The metatile behaviors the fortress's cues answer. Each scene numbers its
+// own, so a number can mean one thing on one floor and another below.
 typedef enum LUNPA_FORTRESS_METATILE_BEHAVIOR
 {
-    // A cell door, in every scene.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR                = 99,
-    // The cave's two sealed doorways, which only their hidden switches open.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_SEALED_DOOR                = 98,
-    // The metatiles either side of a scene's first cell door; its other doors count on from
-    // here.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR                 = 40,
-    // Unused: no metatile of the ground floor has these. Walking onto them would have had the
-    // entrance guard, or the sentries, throw the party out.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_ENTRANCE_GUARD_POST        = 50,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_SENTRIES_POST              = 51,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR = 99, // A cell door, in every
+                                                       // scene.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_SEALED_DOOR = 98, // The cave's two sealed
+                                                       // doorways, which only
+                                                       // their hidden switches
+                                                       // open.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR  = 40, // The metatiles either
+                                                       // side of a scene's
+                                                       // first cell door; its
+                                                       // other doors count on
+                                                       // from here.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_ENTRANCE_GUARD_POST = 50, // Unused: no
+                                                               // metatile of
+                                                               // the ground
+                                                               // floor has
+                                                               // these. Walking
+                                                               // onto them
+                                                               // would have had
+                                                               // the entrance
+                                                               // guard, or the
+                                                               // sentries,
+                                                               // throw the
+                                                               // party out.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_SENTRIES_POST       = 51,
     // The upper floor: the floor in front of each guard who fights.
     METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_MIDDLE_HALL_GUARD   = 30,
     METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_THREE_GUARDS        = 31,
     METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_DONPAS_DOOR_GUARD   = 32,
     METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_CELL_KEY_ROOM_GUARD = 33,
-    // The cave: the floor Isaac can push the crates over, from their nook down the corridor.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_PATH                = 70,
-    // The cave: the end of the crates' corridor, at the edge of the gap.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_GAP                 = 50,
-    // The cave: where each hidden switch is searched while Reveal shows it.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_SECOND_SWITCH              = 51,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_SWITCH               = 52,
-    // The cells: the row just inside the door of Hammet's cell.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_CELL               = 20,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_PATH   = 70, // The cave: the floor
+                                                         // Isaac can push the
+                                                         // crates over, from
+                                                         // their nook down the
+                                                         // corridor.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_GAP    = 50, // The cave: the end of
+                                                         // the crates'
+                                                         // corridor, at the
+                                                         // edge of the gap.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_SECOND_SWITCH = 51, // The cave: where each
+                                                         // hidden switch is
+                                                         // searched while
+                                                         // Reveal shows it.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_SWITCH  = 52,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_CELL  = 20, // The cells: the row
+                                                         // just inside the door
+                                                         // of Hammet's cell.
     // The ground floor's room of four chests, and the barrel room's barrel.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_ELIXIR               = 100,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_LUCKY_MEDAL          = 101,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_MYTHRIL_CIRCLET      = 102,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_COINS                = 103,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_BARREL_VIAL                = 104,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_ELIXIR  = 100,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_LUCKY_MEDAL     = 101,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_MYTHRIL_CIRCLET = 102,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_COINS           = 103,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_BARREL_VIAL           = 104,
     // The chest in the middle one of the three cells.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_POWER_BREAD          = 101
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_POWER_BREAD     = 101
 } LUNPA_FORTRESS_METATILE_BEHAVIOR;
 
 // The scripts a watching guard raises on spotting the party.
@@ -310,7 +392,8 @@ enum
     EXIT_THROWN_OUT = 60
 };
 
-// The battles the fortress's guards and Dodonpa start, by their slot of ENCOUNTER_ZONE_SCRIPTED.
+// The battles the fortress's guards and Dodonpa start, by their slot of
+// ENCOUNTER_ZONE_SCRIPTED.
 enum
 {
     ENCOUNTER_SLOT_BRIGAND        = 2,
@@ -318,8 +401,9 @@ enum
     ENCOUNTER_SLOT_TOADONPA       = 4
 };
 
-// The first of the flags that remember which cell doors the Cell Key opened, per scene: one
-// for each door cue from METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR.
+// The first of the flags that remember which cell doors the Cell Key opened,
+// per scene: one for each door cue from
+// METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR.
 enum
 {
     TOADONPA_DOOR_FLAG     = FLAG_AREA_TEMP(0x50),
@@ -329,8 +413,8 @@ enum
 };
 
 // Hammet's reunion with Ivan in his cell and Dodonpa's interruption
-// (scLunpaFortressFindHammet), in order. The scene shows its own MsgLunpaDodonpaPulledLever in
-// place of REUNION_DODONPA_PULLS_LEVER.
+// (scLunpaFortressFindHammet), in order. The scene shows its own
+// MsgLunpaDodonpaPulledLever in place of REUNION_DODONPA_PULLS_LEVER.
 typedef enum REUNION_MESSAGE
 {
     REUNION_HAMMET_ASKS_IF_TIME_TO_EAT,
@@ -359,8 +443,8 @@ typedef enum REUNION_MESSAGE
     REUNION_DODONPA_SPRINGS_TRAP
 } REUNION_MESSAGE;
 
-// The talk over Dodonpa pinned under his beaten monster (scLunpaFortressDonpaJudgesDodonpa), in
-// order.
+// The talk over Dodonpa pinned under his beaten monster
+// (scLunpaFortressDonpaJudgesDodonpa), in order.
 typedef enum AFTERMATH_MESSAGE
 {
     AFTERMATH_DODONPA_CRIES_OUT,
@@ -408,8 +492,8 @@ typedef enum PUNISHMENT_MESSAGE
     PUNISHMENT_DONPA_LEAVES_DODONPA
 } PUNISHMENT_MESSAGE;
 
-// Donpa's judgment of his son and his request to the party (scLunpaFortressDonpaJudgesDodonpa), in
-// order.
+// Donpa's judgment of his son and his request to the party
+// (scLunpaFortressDonpaJudgesDodonpa), in order.
 typedef enum JUDGMENT_MESSAGE
 {
     JUDGMENT_DODONPA_CALLS_FATHER,
@@ -455,17 +539,20 @@ typedef enum JUDGMENT_MESSAGE
     JUDGMENT_DODONPA_PROMISES_TO_BEHAVE
 } JUDGMENT_MESSAGE;
 
-// The map layers the dark halls show (fdMapGridSetShownLayers): the ground, the walls, and
-// MAPGRID_LAYER_OVERHEAD with the circles of light over them.
-#define LUNPA_FORTRESS_PASSAGE_LAYERS (DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON)
-// The map layers the lit rooms show: the ground and the walls, without the circles of light.
-#define LUNPA_FORTRESS_ROOM_LAYERS    (DISPCNT_BG2_ON | DISPCNT_BG3_ON)
+// The map layers the dark halls show (fdMapGridSetShownLayers): the ground, the
+// walls, and MAPGRID_LAYER_OVERHEAD with the circles of light over them.
+#define LUNPA_FORTRESS_PASSAGE_LAYERS                                          \
+    (DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON)
+// The map layers the lit rooms show: the ground and the walls, without the
+// circles of light.
+#define LUNPA_FORTRESS_ROOM_LAYERS   (DISPCNT_BG2_ON | DISPCNT_BG3_ON)
 
-// Where the west hall's pair have their circles of light on the overhead layer, 136 pixels across;
-// the layer scrolls by the first guard's distance from it, so the circles walk with the pair. It is
-// written as a double, so that subtraction is worked out in floating point and turned back
-// into 16.16; toFIXED(136) is the same value in integers.
-#define PAIRED_PATROL_LAYER_ORIGIN_X  (136.0 * toFIXED(1))
+// Where the west hall's pair have their circles of light on the overhead layer,
+// 136 pixels across; the layer scrolls by the first guard's distance from it,
+// so the circles walk with the pair. It is written as a double, so that
+// subtraction is worked out in floating point and turned back into 16.16;
+// toFIXED(136) is the same value in integers.
+#define PAIRED_PATROL_LAYER_ORIGIN_X (136.0 * toFIXED(1))
 
 static Sint32 scLunpaFortressTryTakeChestItem(Sint32 actorId, Sint32 itemId);
 static void   scLunpaFortressCheckSecondEntranceSentry(void);
@@ -491,12 +578,13 @@ static void   scLunpaFortressRestoreToadonpaDoors(void);
 #define FLAG_LUNPA_FORTRESS_DODONPA_JUDGED              FLAG_AREA_TEMP(0x01)
 // Donpa's attendant has told the party of Donpa and his spoiled son.
 #define FLAG_LUNPA_FORTRESS_ATTENDANT_TOLD_OF_DONPA     FLAG_AREA_TEMP(0x13)
-// Donpa's attendant has shown the party his reward, Tonic, and stands at the door to its room.
+// Donpa's attendant has shown the party his reward, Tonic, and stands at the
+// door to its room.
 #define FLAG_LUNPA_FORTRESS_REWARD_SHOWN                FLAG_AREA_TEMP(0x14)
 // A guard has spotted the party.
 #define FLAG_LUNPA_FORTRESS_PARTY_SPOTTED               FLAG_SCENE_TEMP(0x14)
-// Unused: set beside FLAG_LUNPA_FORTRESS_PARTY_SPOTTED whenever a guard sees the leader, and never
-// read.
+// Unused: set beside FLAG_LUNPA_FORTRESS_PARTY_SPOTTED whenever a guard sees
+// the leader, and never read.
 #define FLAG_LUNPA_FORTRESS_UNUSED_SPOTTED              FLAG_SCENE_TEMP(0x15)
 // The cave's first switch is still hidden by its ivy.
 #define FLAG_LUNPA_FORTRESS_FIRST_SWITCH_UNDER_IVY      FLAG_SCENE_TEMP(0x17)
@@ -545,7 +633,8 @@ const Uint32 *scGetExits(void)
     {
         return LunpaFortressUpperFloorExits;
     }
-    if (sceneId == SCENE_LUNPA_FORTRESS_CAVE || sceneId == SCENE_LUNPA_FORTRESS_TOADONPA)
+    if (sceneId == SCENE_LUNPA_FORTRESS_CAVE
+        || sceneId == SCENE_LUNPA_FORTRESS_TOADONPA)
     {
         return LunpaFortressCaveAndToadonpaExits;
     }
@@ -601,12 +690,13 @@ const CUE *scGetCues(void)
     return LunpaFortressCuesOther;
 }
 
-// The crates settle in the gap at the foot of the cave's middle corridor, at metatile (15, 23), as
-// a step the party can walk across down to the ledge below.
+// The crates settle in the gap at the foot of the cave's middle corridor, at
+// metatile (15, 23), as a step the party can walk across down to the ledge
+// below.
 //
-// The ledge metatile at the corridor's end, (15, 22), takes the walkable floor of (15, 20), and
-// (15, 23) to (15, 25) take the metatiles of (17, 23) to (17, 25); the crates are drawn underfoot
-// from then on.
+// The ledge metatile at the corridor's end, (15, 22), takes the walkable floor
+// of (15, 20), and (15, 23) to (15, 25) take the metatiles of (17, 23) to (17,
+// 25); the crates are drawn underfoot from then on.
 static void scLunpaFortressLowerCrates(void)
 {
     ACTOR *cratesActor;
@@ -622,8 +712,9 @@ static void scLunpaFortressLowerCrates(void)
     }
 }
 
-// Walking into the stack of crates in the cave pushes it one metatile along: out of its nook behind
-// the middle cell door, through the room below and down the corridor to the gap at its foot.
+// Walking into the stack of crates in the cave pushes it one metatile along:
+// out of its nook behind the middle cell door, through the room below and down
+// the corridor to the gap at its foot.
 //
 // The floor of the nook, the doorway, the room and the corridor is
 // METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_PATH; standing there and pushing runs
@@ -633,8 +724,9 @@ static void scLunpaFortressPushCrates(void)
     scPushedActorAdvancePair();
 }
 
-// Pushing the crates on from the end of the cave's middle corridor, at metatile (15, 21), drops
-// them into the gap at its foot, where they settle as a step and Isaac can walk on down over them.
+// Pushing the crates on from the end of the cave's middle corridor, at metatile
+// (15, 21), drops them into the gap at its foot, where they settle as a step
+// and Isaac can walk on down over them.
 static void scLunpaFortressCratesSink(void)
 {
     fdActorSetSpeed(ACTOR_CAVE_CRATES, 1);
@@ -646,9 +738,10 @@ static void scLunpaFortressCratesSink(void)
     gmFlagSet(FLAG_LUNPA_FORTRESS_CRATES_MOVED);
 }
 
-// Casting Move on the stack of crates in the cave: once they stand over the gap at the foot of the
-// middle corridor, the cave shakes, they clatter down and settle in it as when pushed. Anywhere
-// else nothing happens but Move's hand pushing at them.
+// Casting Move on the stack of crates in the cave: once they stand over the gap
+// at the foot of the middle corridor, the cave shakes, they clatter down and
+// settle in it as when pushed. Anywhere else nothing happens but Move's hand
+// pushing at them.
 //
 // They count as over the gap once they stand south of row 22.
 static void scLunpaFortressMoveCrates(void)
@@ -683,20 +776,27 @@ static void scLunpaFortressRestoreLoweredCrates(void)
 static void scLunpaFortressOpenToadonpaDoor(Sint32 doorIndex)
 {
     Sint32 doorMetatileX = LunpaFortressToadonpaDoorMetatiles[doorIndex * 2];
-    Sint32 doorMetatileY = LunpaFortressToadonpaDoorMetatiles[doorIndex * 2 + 1];
+    Sint32 doorMetatileY =
+        LunpaFortressToadonpaDoorMetatiles[doorIndex * 2 + 1];
 
     fdMapGridCopyMetatiles(0, 77, 1, 3, doorMetatileX, doorMetatileY);
     fdMapGridCopyMetatiles(1, 77, 1, 1, doorMetatileX + 1, doorMetatileY);
-    fdMapGridCopyMetatiles(
-        doorMetatileX, doorMetatileY - 48, 1, 1, doorMetatileX, doorMetatileY - 46);
+    fdMapGridCopyMetatiles(doorMetatileX,
+                           doorMetatileY - 48,
+                           1,
+                           1,
+                           doorMetatileX,
+                           doorMetatileY - 46);
 }
 
-// Walking up to one of the cells' doors with the Cell Key in the party opens it, and the screen
-// shakes. These are the doors of the three cells in a row and the door of Hammet's cell; after
-// Donpa's judgment Dodonpa is behind that last one, and it stays shut.
+// Walking up to one of the cells' doors with the Cell Key in the party opens
+// it, and the screen shakes. These are the doors of the three cells in a row
+// and the door of Hammet's cell; after Donpa's judgment Dodonpa is behind that
+// last one, and it stays shut.
 //
-// The doors are listed in LunpaFortressToadonpaDoorMetatiles, east cell first; the fourth, at
-// metatile (28, 39), lies outside both rooms, where the party never goes.
+// The doors are listed in LunpaFortressToadonpaDoorMetatiles, east cell first;
+// the fourth, at metatile (28, 39), lies outside both rooms, where the party
+// never goes.
 static void scLunpaFortressUnlockToadonpaDoor(void)
 {
     FIELD_STATE *state;
@@ -714,13 +814,15 @@ static void scLunpaFortressUnlockToadonpaDoor(void)
             sySoundPlay(SE_GATE_MOVE);
             fdMapGridSetShake(3, 3, 1);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-            gmFlagSet(doorCue + (TOADONPA_DOOR_FLAG - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR));
+            gmFlagSet(doorCue
+                      + (TOADONPA_DOOR_FLAG
+                         - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR));
         }
     }
 }
 
-// Draws one of the cave's cell doors open and lets the party through. The middle door, to the
-// crates' nook, opens two metatiles.
+// Draws one of the cave's cell doors open and lets the party through. The
+// middle door, to the crates' nook, opens two metatiles.
 static void scLunpaFortressOpenCaveDoor(Sint32 doorIndex)
 {
     Sint32 doorMetatileX;
@@ -732,17 +834,26 @@ static void scLunpaFortressOpenCaveDoor(Sint32 doorIndex)
     fdMapGridCopyMetatiles(0, 77, 1, 3, doorMetatileX, doorMetatileY);
     fdMapGridCopyMetatiles(1, 77, 1, 1, doorMetatileX + 1, doorMetatileY);
     attributeMetatileY = doorMetatileY - 44;
-    fdMapGridCopyMetatileAttributes(
-        doorMetatileX, doorMetatileY - 45, 1, 1, doorMetatileX, attributeMetatileY);
+    fdMapGridCopyMetatileAttributes(doorMetatileX,
+                                    doorMetatileY - 45,
+                                    1,
+                                    1,
+                                    doorMetatileX,
+                                    attributeMetatileY);
     if (doorIndex == 1)
-        fdMapGridCopyMetatileAttributes(
-            doorMetatileX, attributeMetatileY, 1, 1, doorMetatileX, doorMetatileY - 43);
+        fdMapGridCopyMetatileAttributes(doorMetatileX,
+                                        attributeMetatileY,
+                                        1,
+                                        1,
+                                        doorMetatileX,
+                                        doorMetatileY - 43);
 }
 
-// Walking up to one of the cave's three cell doors with the Cell Key in the party opens it,
-// and the screen shakes. The doors stand in the north wall of the ledge above the lake: the east
-// one at metatile (31, 17), the middle one, to the crates, at metatile (15, 13), and the west one,
-// to the chamber of the second switch, at metatile (6, 17).
+// Walking up to one of the cave's three cell doors with the Cell Key in the
+// party opens it, and the screen shakes. The doors stand in the north wall of
+// the ledge above the lake: the east one at metatile (31, 17), the middle one,
+// to the crates, at metatile (15, 13), and the west one, to the chamber of the
+// second switch, at metatile (6, 17).
 static void scLunpaFortressUnlockCaveDoor(void)
 {
     FIELD_STATE *state;
@@ -752,11 +863,14 @@ static void scLunpaFortressUnlockCaveDoor(void)
     if (gmPartyInventoryFindMember(ITEM_CELL_KEY) != -1)
     {
         doorCue = state->stepCue;
-        scLunpaFortressOpenCaveDoor(doorCue - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR);
+        scLunpaFortressOpenCaveDoor(
+            doorCue - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR);
         sySoundPlay(SE_GATE_MOVE);
         fdMapGridSetShake(3, 3, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-        gmFlagSet(doorCue + (CAVE_DOOR_FLAG - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR));
+        gmFlagSet(
+            doorCue
+            + (CAVE_DOOR_FLAG - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR));
     }
 }
 
@@ -764,18 +878,23 @@ static void scLunpaFortressUnlockCaveDoor(void)
 static void scLunpaFortressOpenUpperFloorDoor(Sint32 doorIndex)
 {
     Sint32 doorMetatileX = LunpaFortressUpperFloorDoorMetatiles[doorIndex * 2];
-    Sint32 doorMetatileY = LunpaFortressUpperFloorDoorMetatiles[doorIndex * 2 + 1];
+    Sint32 doorMetatileY =
+        LunpaFortressUpperFloorDoorMetatiles[doorIndex * 2 + 1];
 
     fdMapGridCopyMetatiles(55, 121, 1, 3, doorMetatileX, doorMetatileY);
     fdMapGridCopyMetatiles(56, 121, 1, 1, doorMetatileX + 1, doorMetatileY);
-    fdMapGridCopyMetatiles(
-        doorMetatileX, doorMetatileY - 63, 1, 1, doorMetatileX, doorMetatileY - 62);
+    fdMapGridCopyMetatiles(doorMetatileX,
+                           doorMetatileY - 63,
+                           1,
+                           1,
+                           doorMetatileX,
+                           doorMetatileY - 62);
 }
 
-// Walking up to the north cell door of the Cell Key room, at metatile (16, 51), with the
-// Cell Key in the party opens it, and the screen shakes.
-// scLunpaFortressCheckUpperFloorDoorApproach opens the room's south door, at metatile (16, 57), the
-// same way.
+// Walking up to the north cell door of the Cell Key room, at metatile (16, 51),
+// with the Cell Key in the party opens it, and the screen shakes.
+// scLunpaFortressCheckUpperFloorDoorApproach opens the room's south door, at
+// metatile (16, 57), the same way.
 static void scLunpaFortressUnlockUpperFloorDoor(void)
 {
     FIELD_STATE *state;
@@ -785,32 +904,40 @@ static void scLunpaFortressUnlockUpperFloorDoor(void)
     if (gmPartyInventoryFindMember(ITEM_CELL_KEY) != -1)
     {
         doorCue = state->stepCue;
-        scLunpaFortressOpenUpperFloorDoor(doorCue - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR);
+        scLunpaFortressOpenUpperFloorDoor(
+            doorCue - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR);
         sySoundPlay(SE_GATE_MOVE);
         fdMapGridSetShake(3, 3, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-        gmFlagSet(doorCue + (UPPER_FLOOR_DOOR_FLAG - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR));
+        gmFlagSet(doorCue
+                  + (UPPER_FLOOR_DOOR_FLAG
+                     - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR));
     }
 }
 
 // Draws one of the ground floor's cell doors open and lets the party through.
 static void scLunpaFortressOpenGroundFloorDoor(Sint32 doorIndex)
 {
-    // BUG: the third door's cue and flag (GROUND_FLOOR_DOOR_FLAG + 2) ask for index 2, past the two
-    // doors LunpaFortressGroundFloorDoorMetatiles holds.
+    // BUG: the third door's cue and flag (GROUND_FLOOR_DOOR_FLAG + 2) ask for
+    // index 2, past the two doors LunpaFortressGroundFloorDoorMetatiles holds.
     Sint32 doorMetatileX = LunpaFortressGroundFloorDoorMetatiles[doorIndex * 2];
-    Sint32 doorMetatileY = LunpaFortressGroundFloorDoorMetatiles[doorIndex * 2 + 1];
+    Sint32 doorMetatileY =
+        LunpaFortressGroundFloorDoorMetatiles[doorIndex * 2 + 1];
 
     fdMapGridCopyMetatiles(1, 80, 1, 3, doorMetatileX, doorMetatileY);
     fdMapGridCopyMetatiles(2, 80, 1, 1, doorMetatileX + 1, doorMetatileY);
-    fdMapGridCopyMetatileAttributeRect(
-        doorMetatileX, doorMetatileY - 63, 1, 1, doorMetatileX, doorMetatileY - 62);
+    fdMapGridCopyMetatileAttributeRect(doorMetatileX,
+                                       doorMetatileY - 63,
+                                       1,
+                                       1,
+                                       doorMetatileX,
+                                       doorMetatileY - 62);
 }
 
-// Walking up to the cell door in the hall at the top of the ground floor, at metatile (28, 10),
-// from either side with the Cell Key in the party opens it, and the screen shakes.
-// scLunpaFortressCheckGroundFloorDoorApproach opens the east hall's door to the room of chests, at
-// metatile (43, 30), the same way.
+// Walking up to the cell door in the hall at the top of the ground floor, at
+// metatile (28, 10), from either side with the Cell Key in the party opens it,
+// and the screen shakes. scLunpaFortressCheckGroundFloorDoorApproach opens the
+// east hall's door to the room of chests, at metatile (43, 30), the same way.
 static void scLunpaFortressUnlockGroundFloorDoor(void)
 {
     FIELD_STATE *state;
@@ -820,16 +947,19 @@ static void scLunpaFortressUnlockGroundFloorDoor(void)
     if (gmPartyInventoryFindMember(ITEM_CELL_KEY) != -1)
     {
         doorCue = state->stepCue;
-        scLunpaFortressOpenGroundFloorDoor(doorCue - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR);
+        scLunpaFortressOpenGroundFloorDoor(
+            doorCue - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR);
         sySoundPlay(SE_GATE_MOVE);
         fdMapGridSetShake(3, 3, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-        gmFlagSet(doorCue + (GROUND_FLOOR_DOOR_FLAG - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR));
+        gmFlagSet(doorCue
+                  + (GROUND_FLOOR_DOOR_FLAG
+                     - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR));
     }
 }
 
-// Searching any cell door of the fortress without the Cell Key shows "The door is tightly
-// locked."
+// Searching any cell door of the fortress without the Cell Key shows "The door
+// is tightly locked."
 static void scLunpaFortressSearchLockedDoor(void)
 {
     if (gmPartyInventoryFindMember(ITEM_CELL_KEY) == -1)
@@ -838,18 +968,19 @@ static void scLunpaFortressSearchLockedDoor(void)
     }
 }
 
-// Searching one of the cave's two sealed doorways shows "The door is tightly locked." No key opens
-// them: one is in the middle of the north wall of the room at the foot of the stairs, at metatile
-// (21, 34), the other in the small north-west chamber, at metatile (6, 10), and each opens to its
-// hidden switch.
+// Searching one of the cave's two sealed doorways shows "The door is tightly
+// locked." No key opens them: one is in the middle of the north wall of the
+// room at the foot of the stairs, at metatile (21, 34), the other in the small
+// north-west chamber, at metatile (6, 10), and each opens to its hidden switch.
 static void scLunpaFortressSearchSealedDoor(void)
 {
     mnFieldMessageShow(MsgFieldDoorTightlyLocked, 1);
 }
 
-// The four chests, from ACTOR_FIRST_SWORD_CHEST, that the unused sword pickups open: the ground
-// floor's, whose first four placements are chests at the map's origin. In the other three scenes
-// those slots hold the Cell Key and three guards, the cave's ivy, and the cells' blank actors.
+// The four chests, from ACTOR_FIRST_SWORD_CHEST, that the unused sword pickups
+// open: the ground floor's, whose first four placements are chests at the map's
+// origin. In the other three scenes those slots hold the Cell Key and three
+// guards, the cave's ivy, and the cells' blank actors.
 enum
 {
     ACTOR_FIRST_SWORD_CHEST = ACTOR_FIRST_PLACED
@@ -857,14 +988,16 @@ enum
 
 // Unused: nothing calls this pickup or the three after it.
 //
-// Each opens one of four chests (ACTOR_FIRST_SWORD_CHEST on) and gives its sword, showing the
-// picture before the leader. With no room the chest peeks and shuts. Each sets a flag nothing
-// tests.
+// Each opens one of four chests (ACTOR_FIRST_SWORD_CHEST on) and gives its
+// sword, showing the picture before the leader. With no room the chest peeks
+// and shuts. Each sets a flag nothing tests.
 //
 // This one gives the Arctic Blade, from the first chest.
 static void UNUSED scLunpaFortressUnusedTakeArcticBlade(void)
 {
-    if (scLunpaFortressTryTakeChestItem(ACTOR_FIRST_SWORD_CHEST, ITEM_ARCTIC_BLADE) != 0)
+    if (scLunpaFortressTryTakeChestItem(ACTOR_FIRST_SWORD_CHEST,
+                                        ITEM_ARCTIC_BLADE)
+        != 0)
     {
         gmFlagSet(FLAG_LUNPA_FORTRESS_ARCTIC_BLADE);
     }
@@ -873,7 +1006,9 @@ static void UNUSED scLunpaFortressUnusedTakeArcticBlade(void)
 // Unused: the Masamune, from the second chest.
 static void UNUSED scLunpaFortressUnusedTakeMasamune(void)
 {
-    if (scLunpaFortressTryTakeChestItem(ACTOR_FIRST_SWORD_CHEST + 1, ITEM_MASAMUNE) != 0)
+    if (scLunpaFortressTryTakeChestItem(ACTOR_FIRST_SWORD_CHEST + 1,
+                                        ITEM_MASAMUNE)
+        != 0)
     {
         gmFlagSet(FLAG_LUNPA_FORTRESS_MASAMUNE);
     }
@@ -882,7 +1017,9 @@ static void UNUSED scLunpaFortressUnusedTakeMasamune(void)
 // Unused: the Silver Blade, from the third chest.
 static void UNUSED scLunpaFortressUnusedTakeSilverBlade(void)
 {
-    if (scLunpaFortressTryTakeChestItem(ACTOR_FIRST_SWORD_CHEST + 2, ITEM_SILVER_BLADE) != 0)
+    if (scLunpaFortressTryTakeChestItem(ACTOR_FIRST_SWORD_CHEST + 2,
+                                        ITEM_SILVER_BLADE)
+        != 0)
     {
         gmFlagSet(FLAG_LUNPA_FORTRESS_SILVER_BLADE);
     }
@@ -891,7 +1028,9 @@ static void UNUSED scLunpaFortressUnusedTakeSilverBlade(void)
 // Unused: the Shamshir, from the fourth chest.
 static void UNUSED scLunpaFortressUnusedTakeShamshir(void)
 {
-    if (scLunpaFortressTryTakeChestItem(ACTOR_FIRST_SWORD_CHEST + 3, ITEM_SHAMSHIR) != 0)
+    if (scLunpaFortressTryTakeChestItem(ACTOR_FIRST_SWORD_CHEST + 3,
+                                        ITEM_SHAMSHIR)
+        != 0)
     {
         gmFlagSet(FLAG_LUNPA_FORTRESS_SHAMSHIR);
     }
@@ -937,14 +1076,15 @@ static void UNUSED scLunpaFortressNoOperationD(void)
 {
 }
 
-// Isaac takes the Cell Key, which lies on a stool just inside the north cell door of the
-// Cell Key room, on the upper floor. Catch on it from the passage outside the door, or talking
-// to it, walks him up to the door at metatile (16, 49), turns him to face the key, and he holds it
-// up while a window says he got the Cell Key.
+// Isaac takes the Cell Key, which lies on a stool just inside the north cell
+// door of the Cell Key room, on the upper floor. Catch on it from the passage
+// outside the door, or talking to it, walks him up to the door at metatile (16,
+// 49), turns him to face the key, and he holds it up while a window says he got
+// the Cell Key.
 //
-// Talked to from inside the room, the same walk takes him north into the shut door, where he stands
-// on top of it while he holds the key up. The key is put out of sight once taken, and
-// FLAG_LUNPA_FORTRESS_CELL_KEY keeps it gone.
+// Talked to from inside the room, the same walk takes him north into the shut
+// door, where he stands on top of it while he holds the key up. The key is put
+// out of sight once taken, and FLAG_LUNPA_FORTRESS_CELL_KEY keeps it gone.
 static void scLunpaFortressTakeCellKey(void)
 {
     fdActorWalkTo(ACTOR_PARTY_LEADER, 264, 792);
@@ -959,8 +1099,9 @@ static void scLunpaFortressTakeCellKey(void)
     fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY, 0, 0);
 }
 
-// Where the pair in the upper floor's west hall cannot see Isaac: the top of the hall, rows 5 to 7
-// west of column 11, and the foot of it by the stairs, columns 8 and 9 below row 22.
+// Where the pair in the upper floor's west hall cannot see Isaac: the top of
+// the hall, rows 5 to 7 west of column 11, and the foot of it by the stairs,
+// columns 8 and 9 below row 22.
 static Bool scLunpaFortressIsLeaderHiddenFromPatrolPair(void)
 {
     ACTOR *leader       = fdActorGet(ACTOR_PARTY_LEADER);
@@ -978,16 +1119,19 @@ static Bool scLunpaFortressIsLeaderHiddenFromPatrolPair(void)
     return FALSE;
 }
 
-// Every tick in the upper floor's west hall: walks the two patrolling guards' circles of light with
-// them, and raises RAISED_PATROL_PAIR_SPOTTED when either sees an uncloaked Isaac.
+// Every tick in the upper floor's west hall: walks the two patrolling guards'
+// circles of light with them, and raises RAISED_PATROL_PAIR_SPOTTED when either
+// sees an uncloaked Isaac.
 //
-// A cloaked Isaac who comes within four metatiles of either loses Cloak instead.
+// A cloaked Isaac who comes within four metatiles of either loses Cloak
+// instead.
 static void scLunpaFortressCheckPatrolPair(void)
 {
-    ACTOR                 *firstGuard  = fdActorGet(ACTOR_UPPER_FLOOR_FIRST_PATROL);
-    ACTOR                 *secondGuard = fdActorGet(ACTOR_UPPER_FLOOR_SECOND_PATROL);
+    ACTOR *firstGuard  = fdActorGet(ACTOR_UPPER_FLOOR_FIRST_PATROL);
+    ACTOR *secondGuard = fdActorGet(ACTOR_UPPER_FLOOR_SECOND_PATROL);
     MAP_GRID_LAYER_SCROLL *patrolLayer =
-        &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->layers[MAPGRID_LAYER_OVERHEAD];
+        &((MAP_GRID_SCROLL_STATE *)MapGridState[0])
+             ->layers[MAPGRID_LAYER_OVERHEAD];
     FIELD_STATE *state = FieldStateWork;
 
     if (TickCount & 1)
@@ -1009,21 +1153,25 @@ static void scLunpaFortressCheckPatrolPair(void)
     {
         firstGuard->paused  = 0;
         secondGuard->paused = 0;
-        if (!gmFlagGet(FLAG_LUNPA_FORTRESS_PARTY_SPOTTED) && firstGuard->paused == 0)
+        if (!gmFlagGet(FLAG_LUNPA_FORTRESS_PARTY_SPOTTED)
+            && firstGuard->paused == 0)
         {
-            patrolLayer->phaseX = PAIRED_PATROL_LAYER_ORIGIN_X - firstGuard->x.fixed;
+            patrolLayer->phaseX =
+                PAIRED_PATROL_LAYER_ORIGIN_X - firstGuard->x.fixed;
         }
         if (!scLunpaFortressIsLeaderHiddenFromPatrolPair())
         {
             if (MainRoutineStateWork.cloaked != 0)
             {
-                if (scLunpaFortressIsLeaderNearGuard(ACTOR_UPPER_FLOOR_FIRST_PATROL)
+                if (scLunpaFortressIsLeaderNearGuard(
+                        ACTOR_UPPER_FLOOR_FIRST_PATROL)
                     && MainRoutineStateWork.cloaked != 0)
                 {
                     state->psynergy = CLOAK_END;
                     return;
                 }
-                if (scLunpaFortressIsLeaderNearGuard(ACTOR_UPPER_FLOOR_SECOND_PATROL)
+                if (scLunpaFortressIsLeaderNearGuard(
+                        ACTOR_UPPER_FLOOR_SECOND_PATROL)
                     && MainRoutineStateWork.cloaked != 0)
                 {
                     state->psynergy = CLOAK_END;
@@ -1032,12 +1180,14 @@ static void scLunpaFortressCheckPatrolPair(void)
             }
             if (MainRoutineStateWork.cloaked == 0)
             {
-                if (scLunpaFortressCanGuardSeeLeader(ACTOR_UPPER_FLOOR_FIRST_PATROL))
+                if (scLunpaFortressCanGuardSeeLeader(
+                        ACTOR_UPPER_FLOOR_FIRST_PATROL))
                 {
                     gmFlagSet(FLAG_LUNPA_FORTRESS_UNUSED_SPOTTED);
                     gmFlagSet(FLAG_LUNPA_FORTRESS_PARTY_SPOTTED);
                 }
-                if (scLunpaFortressCanGuardSeeLeader(ACTOR_UPPER_FLOOR_SECOND_PATROL))
+                if (scLunpaFortressCanGuardSeeLeader(
+                        ACTOR_UPPER_FLOOR_SECOND_PATROL))
                 {
                     gmFlagSet(FLAG_LUNPA_FORTRESS_UNUSED_SPOTTED);
                     gmFlagSet(FLAG_LUNPA_FORTRESS_PARTY_SPOTTED);
@@ -1051,8 +1201,9 @@ static void scLunpaFortressCheckPatrolPair(void)
     }
 }
 
-// When the pair patrolling the upper floor's west hall see Isaac, both stop; the northern one
-// stares, and the southern one throws the party out to the Lunpa Fortress Gates.
+// When the pair patrolling the upper floor's west hall see Isaac, both stop;
+// the northern one stares, and the southern one throws the party out to the
+// Lunpa Fortress Gates.
 static void scLunpaFortressPatrolPairThrowsPartyOut(void)
 {
     fdScriptStart();
@@ -1060,13 +1211,15 @@ static void scLunpaFortressPatrolPairThrowsPartyOut(void)
     fdActorSetDestinationOffset(ACTOR_UPPER_FLOOR_FIRST_PATROL, 0, 0);
     fdActorSetAnimation(ACTOR_UPPER_FLOOR_FIRST_PATROL, ANIM_STILL);
     fdActorFaceActor(ACTOR_UPPER_FLOOR_FIRST_PATROL, ACTOR_PARTY_LEADER, 0);
-    fdActorShowEmote(ACTOR_UPPER_FLOOR_FIRST_PATROL, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_UPPER_FLOOR_FIRST_PATROL, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scLunpaFortressGuardThrowsPartyOut(ACTOR_UPPER_FLOOR_SECOND_PATROL);
     fdScriptEnd();
 }
 
-// Whether Isaac and the east hall's patrol are in its two parallel north-south corridors, columns
-// 52 and 57, one each, where the guard passes without seeing him.
+// Whether Isaac and the east hall's patrol are in its two parallel north-south
+// corridors, columns 52 and 57, one each, where the guard passes without seeing
+// him.
 static Bool scLunpaFortressIsLeaderPassingHallPatrol(void)
 {
     ACTOR *leader       = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1075,24 +1228,27 @@ static Bool scLunpaFortressIsLeaderPassingHallPatrol(void)
     Sint32 guardRow     = guard->z.fixed / toFIXED(16);
     Sint32 guardColumn  = guard->x.fixed / toFIXED(16);
 
-    if (leaderColumn == 52 && guardColumn == 57 && guardRow > 34 && guardRow <= 40)
+    if (leaderColumn == 52 && guardColumn == 57 && guardRow > 34
+        && guardRow <= 40)
     {
         return TRUE;
     }
-    if (leaderColumn == 57 && guardColumn == 52 && guardRow > 34 && guardRow <= 40)
+    if (leaderColumn == 57 && guardColumn == 52 && guardRow > 34
+        && guardRow <= 40)
     {
         return TRUE;
     }
     return FALSE;
 }
 
-// Every tick in the upper floor's east hall: as scLunpaFortressCheckPatrolPair, for the guard who
-// walks its rounds.
+// Every tick in the upper floor's east hall: as scLunpaFortressCheckPatrolPair,
+// for the guard who walks its rounds.
 static void scLunpaFortressCheckHallPatrol(void)
 {
     ACTOR                 *guard = fdActorGet(ACTOR_UPPER_FLOOR_HALL_PATROL);
     MAP_GRID_LAYER_SCROLL *patrolLayer =
-        &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->layers[MAPGRID_LAYER_OVERHEAD];
+        &((MAP_GRID_SCROLL_STATE *)MapGridState[0])
+             ->layers[MAPGRID_LAYER_OVERHEAD];
     FIELD_STATE *state = FieldStateWork;
 
     // DEAD: the camera's actor looked up and dropped; the ROM keeps the call.
@@ -1121,7 +1277,8 @@ static void scLunpaFortressCheckHallPatrol(void)
         }
         if (!scLunpaFortressIsLeaderPassingHallPatrol())
         {
-            // DEAD: whether the guard is on screen, asked and dropped; the ROM keeps the call.
+            // DEAD: whether the guard is on screen, asked and dropped; the ROM
+            // keeps the call.
             scLunpaFortressIsGuardNearViewCenter(ACTOR_UPPER_FLOOR_HALL_PATROL);
             if (scLunpaFortressIsLeaderNearGuard(ACTOR_UPPER_FLOOR_HALL_PATROL)
                 && MainRoutineStateWork.cloaked != 0)
@@ -1131,7 +1288,8 @@ static void scLunpaFortressCheckHallPatrol(void)
             }
             if (MainRoutineStateWork.cloaked == 0)
             {
-                if (scLunpaFortressCanGuardSeeLeader(ACTOR_UPPER_FLOOR_HALL_PATROL))
+                if (scLunpaFortressCanGuardSeeLeader(
+                        ACTOR_UPPER_FLOOR_HALL_PATROL))
                 {
                     gmFlagSet(FLAG_LUNPA_FORTRESS_UNUSED_SPOTTED);
                     gmFlagSet(FLAG_LUNPA_FORTRESS_PARTY_SPOTTED);
@@ -1145,24 +1303,25 @@ static void scLunpaFortressCheckHallPatrol(void)
     }
 }
 
-// When the guard walking the upper floor's east hall sees Isaac, he stops and throws the party out
-// to the Lunpa Fortress Gates.
+// When the guard walking the upper floor's east hall sees Isaac, he stops and
+// throws the party out to the Lunpa Fortress Gates.
 static void scLunpaFortressHallPatrolThrowsPartyOut(void)
 {
     scLunpaFortressGuardThrowsPartyOut(ACTOR_UPPER_FLOOR_HALL_PATROL);
     fdScriptEnd();
 }
 
-// Where the guard walking the ground floor's east hall cannot see Isaac: three stretches of his
-// rounds, columns 41 to 44 in rows 26 to 28, column 41 in rows 38 to 41, and columns 54 to 56 in
-// rows 31 to 40.
+// Where the guard walking the ground floor's east hall cannot see Isaac: three
+// stretches of his rounds, columns 41 to 44 in rows 26 to 28, column 41 in rows
+// 38 to 41, and columns 54 to 56 in rows 31 to 40.
 static Bool scLunpaFortressIsLeaderHiddenFromGroundFloorPatrol(void)
 {
     ACTOR *leader       = fdActorGet(ACTOR_PARTY_LEADER);
     Sint32 leaderRow    = leader->z.fixed / toFIXED(16);
     Sint32 leaderColumn = leader->x.fixed / toFIXED(16);
 
-    if (leaderColumn >= 41 && leaderColumn <= 44 && leaderRow > 25 && leaderRow <= 28)
+    if (leaderColumn >= 41 && leaderColumn <= 44 && leaderRow > 25
+        && leaderRow <= 28)
     {
         return TRUE;
     }
@@ -1170,20 +1329,22 @@ static Bool scLunpaFortressIsLeaderHiddenFromGroundFloorPatrol(void)
     {
         return TRUE;
     }
-    if (leaderColumn >= 54 && leaderColumn <= 56 && leaderRow > 30 && leaderRow <= 40)
+    if (leaderColumn >= 54 && leaderColumn <= 56 && leaderRow > 30
+        && leaderRow <= 40)
     {
         return TRUE;
     }
     return FALSE;
 }
 
-// Every tick in the ground floor's east hall: as scLunpaFortressCheckPatrolPair, for the guard who
-// walks its rounds.
+// Every tick in the ground floor's east hall: as
+// scLunpaFortressCheckPatrolPair, for the guard who walks its rounds.
 static void scLunpaFortressCheckGroundFloorPatrol(void)
 {
     ACTOR                 *guard = fdActorGet(ACTOR_GROUND_FLOOR_PATROL_GUARD);
     MAP_GRID_LAYER_SCROLL *patrolLayer =
-        &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->layers[MAPGRID_LAYER_OVERHEAD];
+        &((MAP_GRID_SCROLL_STATE *)MapGridState[0])
+             ->layers[MAPGRID_LAYER_OVERHEAD];
     FIELD_STATE *state = FieldStateWork;
 
     if (TickCount & 1)
@@ -1210,7 +1371,8 @@ static void scLunpaFortressCheckGroundFloorPatrol(void)
         }
         if (!scLunpaFortressIsLeaderHiddenFromGroundFloorPatrol())
         {
-            if (scLunpaFortressIsLeaderNearGuard(ACTOR_GROUND_FLOOR_PATROL_GUARD)
+            if (scLunpaFortressIsLeaderNearGuard(
+                    ACTOR_GROUND_FLOOR_PATROL_GUARD)
                 && MainRoutineStateWork.cloaked != 0)
             {
                 state->psynergy = CLOAK_END;
@@ -1218,7 +1380,8 @@ static void scLunpaFortressCheckGroundFloorPatrol(void)
             }
             if (MainRoutineStateWork.cloaked == 0)
             {
-                if (scLunpaFortressCanGuardSeeLeader(ACTOR_GROUND_FLOOR_PATROL_GUARD))
+                if (scLunpaFortressCanGuardSeeLeader(
+                        ACTOR_GROUND_FLOOR_PATROL_GUARD))
                 {
                     gmFlagSet(FLAG_LUNPA_FORTRESS_UNUSED_SPOTTED);
                     gmFlagSet(FLAG_LUNPA_FORTRESS_PARTY_SPOTTED);
@@ -1232,31 +1395,33 @@ static void scLunpaFortressCheckGroundFloorPatrol(void)
     }
 }
 
-// When the guard walking the ground floor's east hall sees Isaac, he stops and throws the party out
-// to the Lunpa Fortress Gates.
+// When the guard walking the ground floor's east hall sees Isaac, he stops and
+// throws the party out to the Lunpa Fortress Gates.
 static void scLunpaFortressGroundFloorPatrolThrowsPartyOut(void)
 {
     scLunpaFortressGuardThrowsPartyOut(ACTOR_GROUND_FLOOR_PATROL_GUARD);
     fdScriptEnd();
 }
 
-// Whether Isaac is anywhere but rows 15 and 16 east of column 45, the stretch of the ground floor's
-// north-east hall its guard watches.
+// Whether Isaac is anywhere but rows 15 and 16 east of column 45, the stretch
+// of the ground floor's north-east hall its guard watches.
 static Bool scLunpaFortressIsLeaderOutsideNortheastHall(void)
 {
     ACTOR *leader       = fdActorGet(ACTOR_PARTY_LEADER);
     Sint32 leaderRow    = leader->z.fixed / toFIXED(16);
     Sint32 leaderColumn = leader->x.fixed / toFIXED(16);
 
-    if (leaderColumn > 45 && leaderRow > 14 && leaderColumn <= 64 && leaderRow <= 16)
+    if (leaderColumn > 45 && leaderRow > 14 && leaderColumn <= 64
+        && leaderRow <= 16)
     {
         return FALSE;
     }
     return TRUE;
 }
 
-// Every tick in the ground floor's north-east hall: raises RAISED_NORTHEAST_HALL_SPOTTED when its
-// guard sees an uncloaked Isaac in the stretch he watches.
+// Every tick in the ground floor's north-east hall: raises
+// RAISED_NORTHEAST_HALL_SPOTTED when its guard sees an uncloaked Isaac in the
+// stretch he watches.
 static void scLunpaFortressCheckNortheastHallGuard(void)
 {
     FIELD_STATE *state;
@@ -1268,7 +1433,9 @@ static void scLunpaFortressCheckNortheastHallGuard(void)
         {
             if (MainRoutineStateWork.cloaked == 0)
             {
-                if (scLunpaFortressCanGuardSeeLeader(ACTOR_GROUND_FLOOR_NORTHEAST_HALL_GUARD) != 0)
+                if (scLunpaFortressCanGuardSeeLeader(
+                        ACTOR_GROUND_FLOOR_NORTHEAST_HALL_GUARD)
+                    != 0)
                 {
                     gmFlagSet(FLAG_LUNPA_FORTRESS_UNUSED_SPOTTED);
                     gmFlagSet(FLAG_LUNPA_FORTRESS_PARTY_SPOTTED);
@@ -1282,17 +1449,17 @@ static void scLunpaFortressCheckNortheastHallGuard(void)
     }
 }
 
-// When the guard in the ground floor's winding north-east hall sees Isaac, he throws the party out
-// to the Lunpa Fortress Gates.
+// When the guard in the ground floor's winding north-east hall sees Isaac, he
+// throws the party out to the Lunpa Fortress Gates.
 static void scLunpaFortressNortheastHallGuardThrowsPartyOut(void)
 {
     scLunpaFortressGuardThrowsPartyOut(ACTOR_GROUND_FLOOR_NORTHEAST_HALL_GUARD);
     fdScriptEnd();
 }
 
-// Every tick after the party comes into the ground floor's long hall, or the small room inside the
-// door: raises RAISED_ENTRANCE_GUARD_SPOTTED once, when the guard at the hall's west end sees an
-// uncloaked Isaac.
+// Every tick after the party comes into the ground floor's long hall, or the
+// small room inside the door: raises RAISED_ENTRANCE_GUARD_SPOTTED once, when
+// the guard at the hall's west end sees an uncloaked Isaac.
 static void scLunpaFortressCheckEntranceGuard(void)
 {
     FIELD_STATE *state = FieldStateWork;
@@ -1305,9 +1472,9 @@ static void scLunpaFortressCheckEntranceGuard(void)
     }
 }
 
-// Every tick after the party comes into the ground floor's long hall, or the small room inside the
-// door: raises RAISED_SENTRIES_SPOTTED once for both sentries, when the first of them sees an
-// uncloaked Isaac.
+// Every tick after the party comes into the ground floor's long hall, or the
+// small room inside the door: raises RAISED_SENTRIES_SPOTTED once for both
+// sentries, when the first of them sees an uncloaked Isaac.
 static void scLunpaFortressCheckFirstEntranceSentry(void)
 {
     FIELD_STATE *state;
@@ -1315,7 +1482,8 @@ static void scLunpaFortressCheckFirstEntranceSentry(void)
     state = FieldStateWork;
     if (fdScriptGetFlag(FLAG_LUNPA_FORTRESS_SENTRIES_CAUGHT_PARTY) == 0)
     {
-        if (scLunpaFortressCanGuardSeeLeader(ACTOR_GROUND_FLOOR_FIRST_SENTRY) != 0)
+        if (scLunpaFortressCanGuardSeeLeader(ACTOR_GROUND_FLOOR_FIRST_SENTRY)
+            != 0)
         {
             if (MainRoutineStateWork.cloaked == 0)
             {
@@ -1336,7 +1504,8 @@ static void scLunpaFortressCheckSecondEntranceSentry(void)
     state = FieldStateWork;
     if (fdScriptGetFlag(FLAG_LUNPA_FORTRESS_SENTRIES_CAUGHT_PARTY) == 0)
     {
-        if (scLunpaFortressCanGuardSeeLeader(ACTOR_GROUND_FLOOR_SECOND_SENTRY) != 0)
+        if (scLunpaFortressCanGuardSeeLeader(ACTOR_GROUND_FLOOR_SECOND_SENTRY)
+            != 0)
         {
             if (MainRoutineStateWork.cloaked == 0)
             {
@@ -1408,7 +1577,8 @@ static Bool scLunpaFortressCanGuardSeeLeader(Sint32 actorId)
     return FALSE;
 }
 
-// Whether the leader is within four metatiles, walking, of the metatile below the guard.
+// Whether the leader is within four metatiles, walking, of the metatile below
+// the guard.
 static Bool scLunpaFortressIsLeaderNearGuard(Sint32 actorId)
 {
     ACTOR *guard        = fdActorGet(actorId);
@@ -1437,7 +1607,8 @@ static Bool scLunpaFortressIsLeaderNearGuard(Sint32 actorId)
     return FALSE;
 }
 
-// Whether the guard is on screen: within seven columns and five rows of the view's center.
+// Whether the guard is on screen: within seven columns and five rows of the
+// view's center.
 static Bool scLunpaFortressIsGuardNearViewCenter(Sint32 actorId)
 {
     ACTOR *guard       = fdActorGet(actorId);
@@ -1465,8 +1636,8 @@ static Bool scLunpaFortressIsGuardNearViewCenter(Sint32 actorId)
     return TRUE;
 }
 
-// Every tick in the ground floor's east hall: walking into the column of its cell door, at
-// metatile (43, 30), with the Cell Key in the party opens it.
+// Every tick in the ground floor's east hall: walking into the column of its
+// cell door, at metatile (43, 30), with the Cell Key in the party opens it.
 static void scLunpaFortressCheckGroundFloorDoorApproach(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1487,8 +1658,9 @@ static void scLunpaFortressCheckGroundFloorDoorApproach(void)
     }
 }
 
-// Every tick in the Cell Key room: walking north or south into the column of its south cell door,
-// at metatile (16, 57), with the Cell Key in the party opens it.
+// Every tick in the Cell Key room: walking north or south into the column of
+// its south cell door, at metatile (16, 57), with the Cell Key in the party
+// opens it.
 static void scLunpaFortressCheckUpperFloorDoorApproach(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1499,7 +1671,8 @@ static void scLunpaFortressCheckUpperFloorDoorApproach(void)
         Sint32 leaderRow    = leader->z.fixed / toFIXED(16);
 
         if (leaderColumn == 16 && leaderRow > 55 && leaderRow <= 58
-            && (leader->facing == FACING_NORTH || leader->facing == FACING_SOUTH))
+            && (leader->facing == FACING_NORTH
+                || leader->facing == FACING_SOUTH))
         {
             Sint16 *stepCue = &FieldStateWork->stepCue;
             Sint32  doorCue = METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR;
@@ -1510,14 +1683,15 @@ static void scLunpaFortressCheckUpperFloorDoorApproach(void)
     }
 }
 
-// Unused: nothing calls it. The northern guard of the pair patrolling the upper floor's west hall
-// would stop, ask who the party is and send it out; the pair throws the party out through
-// scLunpaFortressPatrolPairThrowsPartyOut instead.
+// Unused: nothing calls it. The northern guard of the pair patrolling the upper
+// floor's west hall would stop, ask who the party is and send it out; the pair
+// throws the party out through scLunpaFortressPatrolPairThrowsPartyOut instead.
 static void UNUSED scLunpaFortressUnusedFirstPatrolThrowsPartyOut(void)
 {
     fdScriptStart();
     fdActorSetDestinationOffset(ACTOR_UPPER_FLOOR_FIRST_PATROL, 0, 0);
-    fdActorSetMovementTypeById(ACTOR_UPPER_FLOOR_FIRST_PATROL, MOVEMENT_TYPE_STAND);
+    fdActorSetMovementTypeById(ACTOR_UPPER_FLOOR_FIRST_PATROL,
+                               MOVEMENT_TYPE_STAND);
     fdActorStop(ACTOR_UPPER_FLOOR_FIRST_PATROL);
     fdActorSetAnimation(ACTOR_UPPER_FLOOR_FIRST_PATROL, ANIM_STILL);
     fdActorSetMovementTypeById(ACTOR_PARTY_LEADER, MOVEMENT_TYPE_STAND);
@@ -1537,14 +1711,14 @@ static void UNUSED scLunpaFortressUnusedFirstPatrolThrowsPartyOut(void)
     fdScriptEnd();
 }
 
-// A guard who has seen Isaac stops with a start, turns to him and asks "Who are you? How did you
-// get in here?"; Isaac winces, the screen fades, and the party is back outside at the Lunpa
-// Fortress Gates.
+// A guard who has seen Isaac stops with a start, turns to him and asks "Who are
+// you? How did you get in here?"; Isaac winces, the screen fades, and the party
+// is back outside at the Lunpa Fortress Gates.
 static void scLunpaFortressGuardThrowsPartyOut(Sint32 actorId)
 {
     fdScriptStart();
-    // DEAD: a second start, which sets again what the first has just set (its event, sySetEvent
-    // finds already running); the ROM keeps the call.
+    // DEAD: a second start, which sets again what the first has just set (its
+    // event, sySetEvent finds already running); the ROM keeps the call.
     fdScriptStart();
     fdActorShowEmote(actorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 1);
     fdActorSetDestinationOffset(actorId, 0, 0);
@@ -1575,8 +1749,8 @@ static void scLunpaFortressGuardThrowsPartyOut(Sint32 actorId)
     fdScriptEnd();
 }
 
-// A guard who fights turns to Isaac with one of four challenges, drawn at random when the party
-// came in.
+// A guard who fights turns to Isaac with one of four challenges, drawn at
+// random when the party came in.
 static void scLunpaFortressGuardChallengesParty(Sint32 actorId)
 {
     fdActorFaceActor(actorId, ACTOR_PARTY_LEADER, 0);
@@ -1676,46 +1850,55 @@ static void scLunpaFortressCallPartyScoundrel(Sint32 actorId)
     fdScriptShowMessage(actorId, 0);
 }
 
-// Walking up to the guard beside the Cell Key, on the floor in front of him in the Cell Key
-// room (metatiles (17, 52) to (24, 53)), he starts, challenges the party and fights it as a
-// Brigand, and is gone after the battle.
+// Walking up to the guard beside the Cell Key, on the floor in front of him in
+// the Cell Key room (metatiles (17, 52) to (24, 53)), he starts, challenges the
+// party and fights it as a Brigand, and is gone after the battle.
 static void scLunpaFortressFightCellKeyRoomGuard(void)
 {
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     sySoundPlay(SE_MENU_CANCEL);
-    fdActorShowEmote(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+    fdActorShowEmote(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     60);
     scLunpaFortressGuardChallengesParty(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_BRIGAND);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED,
+                                      ENCOUNTER_SLOT_BRIGAND);
     fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD, 0, 0);
     fdScriptEnd();
     gmFlagSet(FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN);
 }
 
-// Walking up the narrow way north out of the upper floor's middle hall, metatiles (28, 25) to (28,
-// 28), the guard standing in it starts, challenges the party and fights it as a Brigand, and is
-// gone after the battle.
+// Walking up the narrow way north out of the upper floor's middle hall,
+// metatiles (28, 25) to (28, 28), the guard standing in it starts, challenges
+// the party and fights it as a Brigand, and is gone after the battle.
 static void scLunpaFortressFightMiddleHallGuard(void)
 {
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     sySoundPlay(SE_MENU_CANCEL);
-    fdActorShowEmote(ACTOR_UPPER_FLOOR_MIDDLE_HALL_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+    fdActorShowEmote(ACTOR_UPPER_FLOOR_MIDDLE_HALL_GUARD,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     60);
     scLunpaFortressGuardChallengesParty(ACTOR_UPPER_FLOOR_MIDDLE_HALL_GUARD);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_BRIGAND);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED,
+                                      ENCOUNTER_SLOT_BRIGAND);
     fdActorSetPos(ACTOR_UPPER_FLOOR_MIDDLE_HALL_GUARD, 0, 0);
     fdScriptEnd();
     gmFlagSet(FLAG_LUNPA_FORTRESS_MIDDLE_HALL_GUARD_BEATEN);
 }
 
-// Walking up to the three red-capped guards in the guard room at the north of the upper floor, onto
-// the floor round them (metatiles (40, 4) to (47, 6)), they turn on Isaac, argue over whether he
-// has come for Hammet, and fight the party together as three Brigands. "Who are you!?"
+// Walking up to the three red-capped guards in the guard room at the north of
+// the upper floor, onto the floor round them (metatiles (40, 4) to (47, 6)),
+// they turn on Isaac, argue over whether he has come for Hammet, and fight the
+// party together as three Brigands. "Who are you!?"
 //
-// After the battle the party is back in the room, and the three lie beaten on the floor
-// (scLunpaFortressPlaceThreeBeatenGuards).
+// After the battle the party is back in the room, and the three lie beaten on
+// the floor (scLunpaFortressPlaceThreeBeatenGuards).
 static void scLunpaFortressFightThreeGuards(void)
 {
     Sint32 msgBase;
@@ -1725,21 +1908,33 @@ static void scLunpaFortressFightThreeGuards(void)
     fdActorSetAnimation(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, ANIM_STAND);
     fdActorSetAnimation(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, ANIM_STAND);
     sySoundPlay(SE_MENU_CANCEL);
-    fdActorShowEmote(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     0);
     fdScriptWait(30);
-    fdActorFaceActor(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, ACTOR_PARTY_LEADER, 0);
+    fdActorFaceActor(
+        ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, ACTOR_PARTY_LEADER, 0);
     msgBase = MsgLunpaWhoAreYouShouted;
     fdScriptSetMessageId(msgBase);
     // "Who are you!?"
     fdScriptShowMessage(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, 0);
-    fdActorShowEmote(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorFaceActor(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, ACTOR_PARTY_LEADER, 0);
-    fdActorFaceActor(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, ACTOR_PARTY_LEADER, 0);
-    fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, 0);
+    fdActorShowEmote(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     0);
+    fdActorShowEmote(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     0);
+    fdActorFaceActor(
+        ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, ACTOR_PARTY_LEADER, 0);
+    fdActorFaceActor(
+        ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, ACTOR_PARTY_LEADER, 0);
+    fdActorFaceActor(
+        ACTOR_PARTY_LEADER, ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, 0);
     fdScriptWait(65);
-    fdActorFaceDirection(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, FACING_SOUTH_SOUTHWEST, 0);
-    fdActorFaceDirection(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, FACING_NORTH_NORTHEAST, 0);
     fdScriptSetMessageId(msgBase + 1);
     // "Could this be the guy who's come to get Hammet back?"
     fdScriptShowMessage(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, 0);
@@ -1760,24 +1955,30 @@ static void scLunpaFortressFightThreeGuards(void)
     fdScriptShowMessage(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, 0);
     fdActorSetAnimationAndWait(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, ANIM_NOD);
     fdScriptWait(60);
-    fdActorFaceActor(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, ACTOR_PARTY_LEADER, 0);
-    fdActorFaceActor(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, ACTOR_PARTY_LEADER, 0);
+    fdActorFaceActor(
+        ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, ACTOR_PARTY_LEADER, 0);
+    fdActorFaceActor(
+        ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(70);
     fdActorWalkTo(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, 672, 88);
     fdActorWaitForMoveById(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST);
 #if THREE_GUARDS_WEST_FACES_LEADER
-    fdActorFaceActor(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, ACTOR_PARTY_LEADER, 0);
+    fdActorFaceActor(
+        ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, ACTOR_PARTY_LEADER, 0);
 #endif
     fdActorSetAnimationAndWait(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, ANIM_NOD);
     fdScriptWait(30);
     fdScriptSetMessageId(msgBase + 6);
     // "You're not going any farther! Not without some serious..."
     fdScriptShowMessage(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, 0);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
-    fdScriptSetAfterBattleDestination(SCENE_LUNPA_FORTRESS_UPPER_FLOOR,
-                                      LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_AFTER_BATTLE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+    fdScriptSetAfterBattleDestination(
+        SCENE_LUNPA_FORTRESS_UPPER_FLOOR,
+        LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_AFTER_BATTLE);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_THREE_BRIGANDS);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED,
+                                      ENCOUNTER_SLOT_THREE_BRIGANDS);
     fdActorSetPos(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, 0, 0);
     fdActorSetPos(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, 0, 0);
     fdActorSetPos(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, 0, 0);
@@ -1785,7 +1986,8 @@ static void scLunpaFortressFightThreeGuards(void)
     gmFlagSet(FLAG_LUNPA_FORTRESS_THREE_GUARDS_BEATEN);
 }
 
-// The three guards lie beaten on the guard room's floor, side by side, where they fought.
+// The three guards lie beaten on the guard room's floor, side by side, where
+// they fought.
 static void scLunpaFortressPlaceThreeBeatenGuards(void)
 {
     fdScriptStart();
@@ -1793,35 +1995,42 @@ static void scLunpaFortressPlaceThreeBeatenGuards(void)
     fdActorSetPos(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, 704, 88);
     fdActorSetPos(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, 720, 96);
     fdActorSetAnimation(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, ANIM_GUARD_BEATEN);
-    fdActorSetAnimation(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, ANIM_GUARD_BEATEN);
+    fdActorSetAnimation(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE,
+                        ANIM_GUARD_BEATEN);
     fdActorSetAnimation(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, ANIM_GUARD_BEATEN);
-    fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, 0);
+    fdActorFaceActor(
+        ACTOR_PARTY_LEADER, ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, 0);
     fdScriptEnd();
     fdScriptStartScreenTransition();
 }
 
-// Walking up to the guard in the doorway up to Donpa's room, in the upper floor's south hall
-// (metatiles (41, 52) to (43, 53)), he starts, challenges the party and fights it as a Brigand, and
-// is gone after the battle.
+// Walking up to the guard in the doorway up to Donpa's room, in the upper
+// floor's south hall (metatiles (41, 52) to (43, 53)), he starts, challenges
+// the party and fights it as a Brigand, and is gone after the battle.
 static void scLunpaFortressFightDonpasDoorGuard(void)
 {
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     sySoundPlay(SE_MENU_CANCEL);
-    fdActorShowEmote(ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+    fdActorShowEmote(ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     60);
     scLunpaFortressGuardChallengesParty(ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_BRIGAND);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED,
+                                      ENCOUNTER_SLOT_BRIGAND);
     fdActorSetPos(ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD, 0, 0);
     fdScriptEnd();
     gmFlagSet(FLAG_LUNPA_FORTRESS_DONPAS_DOOR_GUARD_BEATEN);
 }
 
-// When the guard at the west end of the ground floor's long hall sees Isaac, he stops him, "Who are
-// you? How did you get in here?", and the party is back outside at the Lunpa Fortress Gates.
+// When the guard at the west end of the ground floor's long hall sees Isaac, he
+// stops him, "Who are you? How did you get in here?", and the party is back
+// outside at the Lunpa Fortress Gates.
 //
-// Its step row, METATILE_BEHAVIOR_LUNPA_FORTRESS_ENTRANCE_GUARD_POST, is on no metatile of the map:
-// only scLunpaFortressCheckEntranceGuard starts it.
+// Its step row, METATILE_BEHAVIOR_LUNPA_FORTRESS_ENTRANCE_GUARD_POST, is on no
+// metatile of the map: only scLunpaFortressCheckEntranceGuard starts it.
 static void scLunpaFortressEntranceGuardThrowsPartyOut(void)
 {
     fdScriptStart();
@@ -1830,7 +2039,9 @@ static void scLunpaFortressEntranceGuardThrowsPartyOut(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorFaceActor(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD, ACTOR_PARTY_LEADER, 0);
     sySoundPlay(SE_MENU_CANCEL);
-    fdActorShowEmote(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+    fdActorShowEmote(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     60);
     {
         Sint32 challengeMsg = MsgLunpaWhoAreYou;
 
@@ -1849,12 +2060,12 @@ static void scLunpaFortressEntranceGuardThrowsPartyOut(void)
     gmFlagSet(FLAG_LUNPA_FORTRESS_ENTRANCE_GUARD_CAUGHT_PARTY);
 }
 
-// When the two sentries at the east end of the ground floor's long hall see Isaac, both start and
-// turn to him, the first asks "Who are you? How did you get in here?", and the party is back
-// outside at the Lunpa Fortress Gates.
+// When the two sentries at the east end of the ground floor's long hall see
+// Isaac, both start and turn to him, the first asks "Who are you? How did you
+// get in here?", and the party is back outside at the Lunpa Fortress Gates.
 //
-// Its step row, METATILE_BEHAVIOR_LUNPA_FORTRESS_SENTRIES_POST, is on no metatile of the map: only
-// the sentries' events start it.
+// Its step row, METATILE_BEHAVIOR_LUNPA_FORTRESS_SENTRIES_POST, is on no
+// metatile of the map: only the sentries' events start it.
 static void scLunpaFortressSentriesThrowPartyOut(void)
 {
     Sint32 challengeMsg;
@@ -1864,8 +2075,12 @@ static void scLunpaFortressSentriesThrowPartyOut(void)
     fdActorSetMovementTypeById(ACTOR_PARTY_LEADER, MOVEMENT_TYPE_STAND);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     sySoundPlay(SE_MENU_CANCEL);
-    fdActorShowEmote(ACTOR_GROUND_FLOOR_SECOND_SENTRY, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_GROUND_FLOOR_FIRST_SENTRY, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+    fdActorShowEmote(ACTOR_GROUND_FLOOR_SECOND_SENTRY,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     0);
+    fdActorShowEmote(ACTOR_GROUND_FLOOR_FIRST_SENTRY,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     60);
     fdActorFaceActor(ACTOR_GROUND_FLOOR_SECOND_SENTRY, ACTOR_PARTY_LEADER, 0);
     fdActorFaceActor(ACTOR_GROUND_FLOOR_FIRST_SENTRY, ACTOR_PARTY_LEADER, 0);
     challengeMsg = MsgLunpaWhoAreYou;
@@ -1883,33 +2098,35 @@ static void scLunpaFortressSentriesThrowPartyOut(void)
     gmFlagSet(FLAG_LUNPA_FORTRESS_SENTRIES_CAUGHT_PARTY);
 }
 
-// The sealed doorway in the north wall of the room at the foot of the stairs, at metatile (21, 34),
-// opens on the way to the lake.
+// The sealed doorway in the north wall of the room at the foot of the stairs,
+// at metatile (21, 34), opens on the way to the lake.
 static void scLunpaFortressOpenFirstSwitchPassage(void)
 {
     fdMapGridCopyMetatiles(2, 82, 1, 2, 21, 81);
     fdMapGridCopyMetatileAttributes(21, 32, 1, 1, 21, 34);
 }
 
-// The sealed doorway of the small north-west chamber, at metatile (6, 10), opens on the stairs down
-// to Hammet's cell.
+// The sealed doorway of the small north-west chamber, at metatile (6, 10),
+// opens on the stairs down to Hammet's cell.
 static void scLunpaFortressOpenSecondSwitchPassage(void)
 {
     fdMapGridCopyMetatiles(2, 84, 1, 2, 6, 55);
     fdMapGridCopyMetatileAttributes(5, 9, 1, 1, 6, 10);
 }
 
-// The passage behind the ivy on the north wall of the cave's east ledge, at metatile (27, 17),
-// opens on the way to the cells.
+// The passage behind the ivy on the north wall of the cave's east ledge, at
+// metatile (27, 17), opens on the way to the cells.
 static void scLunpaFortressOpenIvyPassage(void)
 {
     fdMapGridCopyMetatiles(2, 86, 1, 2, 27, 62);
     fdMapGridCopyMetatileAttributes(26, 16, 1, 1, 27, 17);
 }
 
-// The switch is drawn flipping, two pictures five ticks apart, and then its doorway opens.
-static inline void
-scLunpaFortressFlipHiddenSwitch(Sint32 metatileX, Sint32 metatileY, void (*openPassage)(void))
+// The switch is drawn flipping, two pictures five ticks apart, and then its
+// doorway opens.
+static inline void scLunpaFortressFlipHiddenSwitch(Sint32 metatileX,
+                                                   Sint32 metatileY,
+                                                   void   (*openPassage)(void))
 {
     fdMapGridCopyMetatiles(6, 77, 1, 2, metatileX, metatileY);
     fdScriptWait(5);
@@ -1918,12 +2135,12 @@ scLunpaFortressFlipHiddenSwitch(Sint32 metatileX, Sint32 metatileY, void (*openP
     openPassage();
 }
 
-// Searching the wall behind where the ivy grew, west of the sealed doorway in the room at the foot
-// of the stairs (metatile (17, 35)), while Reveal shows the switch there: "Isaac flipped the
-// switch.", and the doorway opens.
+// Searching the wall behind where the ivy grew, west of the sealed doorway in
+// the room at the foot of the stairs (metatile (17, 35)), while Reveal shows
+// the switch there: "Isaac flipped the switch.", and the doorway opens.
 //
-// The switch can be searched only once Whirlwind has blown the ivy away, and only while Reveal
-// lasts (scLunpaFortressRevealSwitches).
+// The switch can be searched only once Whirlwind has blown the ivy away, and
+// only while Reveal lasts (scLunpaFortressRevealSwitches).
 static void scLunpaFortressFlipFirstSwitch(void)
 {
     if (FieldStateWork->revealActive != 0)
@@ -1933,15 +2150,17 @@ static void scLunpaFortressFlipFirstSwitch(void)
             mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
             sySoundPlay(SE_THUMP);
             fdScriptWait(1);
-            scLunpaFortressFlipHiddenSwitch(17, 82, scLunpaFortressOpenFirstSwitchPassage);
+            scLunpaFortressFlipHiddenSwitch(
+                17, 82, scLunpaFortressOpenFirstSwitchPassage);
             gmFlagSet(FLAG_LUNPA_FORTRESS_FIRST_SWITCH_FLIPPED);
         }
     }
 }
 
-// Searching the wall behind where the ivy grew in the small north-west chamber (metatile (3, 10)),
-// while Reveal shows the switch there: "Isaac flipped the switch.", and the chamber's sealed
-// doorway opens on the stairs down to Hammet's cell.
+// Searching the wall behind where the ivy grew in the small north-west chamber
+// (metatile (3, 10)), while Reveal shows the switch there: "Isaac flipped the
+// switch.", and the chamber's sealed doorway opens on the stairs down to
+// Hammet's cell.
 static void scLunpaFortressFlipSecondSwitch(void)
 {
     if (FieldStateWork->revealActive != 0)
@@ -1951,18 +2170,20 @@ static void scLunpaFortressFlipSecondSwitch(void)
             mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
             sySoundPlay(SE_THUMP);
             fdScriptWait(1);
-            scLunpaFortressFlipHiddenSwitch(3, 55, scLunpaFortressOpenSecondSwitchPassage);
+            scLunpaFortressFlipHiddenSwitch(
+                3, 55, scLunpaFortressOpenSecondSwitchPassage);
             gmFlagSet(FLAG_LUNPA_FORTRESS_SECOND_SWITCH_FLIPPED);
         }
     }
 }
 
-// Casting Reveal in the cave shows the two switches hidden in its walls, behind where the ivy grew,
-// and lets them be searched.
+// Casting Reveal in the cave shows the two switches hidden in its walls, behind
+// where the ivy grew, and lets them be searched.
 //
-// The cave turns grey but for Reveal's circle round Isaac. Each switch's picture is drawn into its
-// wall, and the metatile in front of it, (17, 35) or (3, 10), takes the switch's metatile behavior
-// from the spare copy at (15, 33) or (3, 8).
+// The cave turns grey but for Reveal's circle round Isaac. Each switch's
+// picture is drawn into its wall, and the metatile in front of it, (17, 35) or
+// (3, 10), takes the switch's metatile behavior from the spare copy at (15, 33)
+// or (3, 8).
 static void scLunpaFortressRevealSwitches(void)
 {
     fdMapGridCopyMetatiles(5, 77, 1, 2, 17, 82);
@@ -1971,8 +2192,8 @@ static void scLunpaFortressRevealSwitches(void)
     fdMapGridCopyMetatileAttributes(3, 8, 1, 1, 3, 10);
 }
 
-// As Reveal wears off in the cave, the two switches hide in the wall again and can no longer be
-// searched.
+// As Reveal wears off in the cave, the two switches hide in the wall again and
+// can no longer be searched.
 static void scLunpaFortressHideSwitches(void)
 {
     fdMapGridCopyMetatiles(8, 77, 1, 2, 17, 82);
@@ -1981,8 +2202,8 @@ static void scLunpaFortressHideSwitches(void)
     fdMapGridCopyMetatileAttributes(2, 10, 1, 1, 3, 10);
 }
 
-// Whirlwind on the ivy west of the sealed doorway, in the room at the foot of the stairs, blows it
-// away from the wall where the first switch hides.
+// Whirlwind on the ivy west of the sealed doorway, in the room at the foot of
+// the stairs, blows it away from the wall where the first switch hides.
 static void scLunpaFortressBlowAwayFirstSwitchIvy(void)
 {
     gmFlagSet(FLAG_LUNPA_FORTRESS_FIRST_SWITCH_IVY_BLOWN_AWAY);
@@ -1990,8 +2211,8 @@ static void scLunpaFortressBlowAwayFirstSwitchIvy(void)
     fdActorSetPos(ACTOR_CAVE_FIRST_SWITCH_IVY, 0, 0);
 }
 
-// Whirlwind on the ivy on the north wall of the cave's east ledge blows it away, and the passage
-// behind it to the cells opens.
+// Whirlwind on the ivy on the north wall of the cave's east ledge blows it
+// away, and the passage behind it to the cells opens.
 static void scLunpaFortressBlowAwayPassageIvy(void)
 {
     gmFlagSet(FLAG_LUNPA_FORTRESS_PASSAGE_IVY_BLOWN_AWAY);
@@ -1999,8 +2220,8 @@ static void scLunpaFortressBlowAwayPassageIvy(void)
     fdActorSetPos(ACTOR_CAVE_PASSAGE_IVY, 0, 0);
 }
 
-// Whirlwind on the ivy in the small north-west chamber, west of its sealed doorway, blows it away
-// from the wall where the second switch hides.
+// Whirlwind on the ivy in the small north-west chamber, west of its sealed
+// doorway, blows it away from the wall where the second switch hides.
 static void scLunpaFortressBlowAwaySecondSwitchIvy(void)
 {
     gmFlagSet(FLAG_LUNPA_FORTRESS_SECOND_SWITCH_IVY_BLOWN_AWAY);
@@ -2035,8 +2256,8 @@ static void scLunpaFortressGatherPartyAroundHammet(void)
     fdScriptWait(15);
 }
 
-// Dodonpa's lever: the cell rumbles and shakes, its north wall crashes open on the den behind
-// it, and everyone starts.
+// Dodonpa's lever: the cell rumbles and shakes, its north wall crashes open on
+// the den behind it, and everyone starts.
 static void scLunpaFortressActivateLeverTrap(void)
 {
     fdMapGridSetShake(4, 4, 1);
@@ -2051,12 +2272,14 @@ static void scLunpaFortressActivateLeverTrap(void)
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdScriptWait(60);
 }
 
-// The camera goes up through the opened wall to Toadonpa in its den; Dodonpa cries "Prepare to
-// become monster fodder!", and the monster lumbers down into the cell and rears up.
+// The camera goes up through the opened wall to Toadonpa in its den; Dodonpa
+// cries "Prepare to become monster fodder!", and the monster lumbers down into
+// the cell and rears up.
 static void scLunpaFortressRevealMonster(void)
 {
     fdCameraMoveToActorById(ACTOR_TOADONPA_BOSS, 1);
@@ -2093,14 +2316,15 @@ static void scLunpaFortressPartyFacesMonster(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
 }
 
-// Walking into Hammet's cell, through its cell door and up to the row at metatile (26, 15)
-// to (30, 15), the party finds Hammet on his straw mat; Ivan and Hammet are reunited, then Dodonpa
-// appears in the doorway behind them, pulls a lever that opens the cell's north wall on his
-// monster Toadonpa, and the battle with Toadonpa begins.
+// Walking into Hammet's cell, through its cell door and up to the row at
+// metatile (26, 15) to (30, 15), the party finds Hammet on his straw mat; Ivan
+// and Hammet are reunited, then Dodonpa appears in the doorway behind them,
+// pulls a lever that opens the cell's north wall on his monster Toadonpa, and
+// the battle with Toadonpa begins.
 //
-// After a lost battle, coming back into the cell skips the reunion and goes straight to
-// Dodonpa's "Back for more? I guess you didn't learn your lesson!" and his trap. Once Donpa has
-// judged Dodonpa, the cell starts nothing.
+// After a lost battle, coming back into the cell skips the reunion and goes
+// straight to Dodonpa's "Back for more? I guess you didn't learn your lesson!"
+// and his trap. Once Donpa has judged Dodonpa, the cell starts nothing.
 static void scLunpaFortressFindHammet(void)
 {
     Sint32 msgBase;
@@ -2116,10 +2340,12 @@ static void scLunpaFortressFindHammet(void)
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 456, 216);
         fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_TOADONPA_HAMMET, 0);
         scLunpaFortressGatherPartyAroundHammet();
-        fdActorShowEmote(ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+        fdActorShowEmote(
+            ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
         fdActorFaceDirection(ACTOR_TOADONPA_HAMMET, FACING_WEST, 0);
         fdActorJump(ACTOR_TOADONPA_HAMMET, 4, 0);
-        fdActorSetSpriteFlags(fdActorGet(ACTOR_TOADONPA_HAMMET), SPRITE_FLAG_SHADOW);
+        fdActorSetSpriteFlags(fdActorGet(ACTOR_TOADONPA_HAMMET),
+                              SPRITE_FLAG_SHADOW);
         fdScriptWait(30);
         fdActorSetSpeed(ACTOR_IVAN, 0.7);
         fdActorWalkTo(ACTOR_IVAN, 464, 192);
@@ -2161,12 +2387,14 @@ static void scLunpaFortressFindHammet(void)
         // "Go ahead-keep trying! You'll never win!"
         fdScriptShowMessage(ACTOR_TOADONPA_DODONPA, 0);
         scLunpaFortressRevealMonster();
-        FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+        FieldStateWork->transition =
+            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
         fdScriptWait(1);
         SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
         fdScriptSetAfterBattleDestination(SCENE_LUNPA_FORTRESS_TOADONPA,
                                           LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE);
-        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_TOADONPA);
+        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED,
+                                          ENCOUNTER_SLOT_TOADONPA);
     }
     else
     {
@@ -2182,7 +2410,8 @@ static void scLunpaFortressFindHammet(void)
         fdScriptWait(140);
         fdActorFaceDirection(ACTOR_TOADONPA_HAMMET, FACING_WEST, 0);
         fdActorJump(ACTOR_TOADONPA_HAMMET, 4, 0);
-        fdActorSetSpriteFlags(fdActorGet(ACTOR_TOADONPA_HAMMET), SPRITE_FLAG_SHADOW);
+        fdActorSetSpriteFlags(fdActorGet(ACTOR_TOADONPA_HAMMET),
+                              SPRITE_FLAG_SHADOW);
         fdScriptSetMessageId(msgBase + REUNION_HAMMET_ASKS_WHO);
         // "...Who are you?"
         fdScriptShowMessage(ACTOR_TOADONPA_HAMMET, 0);
@@ -2197,7 +2426,8 @@ static void scLunpaFortressFindHammet(void)
         fdScriptSetMessageId(msgBase + REUNION_IVAN_NAMES_HAMMET);
         // "Hammet..."
         fdScriptShowMessage(ACTOR_IVAN, 0);
-        fdActorShowEmote(ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        fdActorShowEmote(
+            ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdScriptWait(110);
         sySoundPlay(MUS_WIND_ADEPTS);
         fdScriptSetMessageId(msgBase + REUNION_HAMMET_KNOWS_IVAN);
@@ -2226,7 +2456,8 @@ static void scLunpaFortressFindHammet(void)
         fdScriptWait(40);
         fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
         fdScriptWait(20);
-        fdActorShowEmote(ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_SMILE, 0);
+        fdActorShowEmote(
+            ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_SMILE, 0);
         fdScriptWait(120);
         fdScriptSetMessageId(msgBase + REUNION_HAMMET_SEES_JOURNEY_BEGUN);
         // "Then it would appear your journey has begun, Ivan."
@@ -2275,7 +2506,8 @@ static void scLunpaFortressFindHammet(void)
         fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
-        fdActorShowEmote(ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
+        fdActorShowEmote(
+            ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdScriptWait(60);
         fdActorFaceActor(ACTOR_TOADONPA_HAMMET, ACTOR_TOADONPA_DODONPA, 0);
         fdActorStartRepeatedMotion(ACTOR_TOADONPA_HAMMET, 2);
@@ -2324,7 +2556,8 @@ static void scLunpaFortressFindHammet(void)
         fdScriptSetMessageId(msgBase + REUNION_IVAN_ACCUSES_DODONPA);
         // "What kind of scum takes ransom money and then doesn't free..."
         fdScriptShowMessage(ACTOR_IVAN, 0);
-        fdActorShowEmote(ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+        fdActorShowEmote(
+            ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
         fdScriptWait(60);
         fdScriptSetMessageId(msgBase + REUNION_HAMMET_LEARNS_OF_EXTORTION);
         // "I see. So, you've been extorting money from Layana, have you?"
@@ -2345,7 +2578,8 @@ static void scLunpaFortressFindHammet(void)
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
-        fdActorShowEmote(ACTOR_TOADONPA_DODONPA, EMOTE_IN_FRONT | EMOTE_SMILE, 0);
+        fdActorShowEmote(
+            ACTOR_TOADONPA_DODONPA, EMOTE_IN_FRONT | EMOTE_SMILE, 0);
         fdScriptWait(60);
         fdScriptSetMessageId(msgBase + REUNION_DODONPA_CALLS_HAMMET_MONEY_TREE);
         // "Hammet is what I like to call my little money tree."
@@ -2386,24 +2620,28 @@ static void scLunpaFortressFindHammet(void)
         scLunpaFortressPartyFacesMonster();
         scLunpaFortressRevealMonster();
         gmFlagSet(FLAG_LUNPA_FORTRESS_TRAP_SEEN);
-        FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+        FieldStateWork->transition =
+            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
         fdScriptWait(1);
         SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
         fdScriptSetAfterBattleDestination(SCENE_LUNPA_FORTRESS_TOADONPA,
                                           LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE);
-        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_TOADONPA);
+        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED,
+                                          ENCOUNTER_SLOT_TOADONPA);
     }
     fdScriptEnd();
 }
 
-// After the battle with Toadonpa, the monster has fallen on Dodonpa and pinned him; Isaac is asked
-// whether to lift it off him and they lift it either way, argue over what to do with him, and his
-// father Donpa comes down, locks him in Hammet's cell to think over what he has done, and asks
-// the party to slip out with Hammet before Dodonpa's loyal men find them.
+// After the battle with Toadonpa, the monster has fallen on Dodonpa and pinned
+// him; Isaac is asked whether to lift it off him and they lift it either way,
+// argue over what to do with him, and his father Donpa comes down, locks him in
+// Hammet's cell to think over what he has done, and asks the party to slip out
+// with Hammet before Dodonpa's loyal men find them.
 //
-// It plays as the party comes back from the battle (LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE). It sets
-// FLAG_DODONPA_LOCKED_UP, which changes all of Lunpa, and ends with the party and Hammet leaving
-// for the Lunpa Fortress Gates.
+// It plays as the party comes back from the battle
+// (LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE). It sets FLAG_DODONPA_LOCKED_UP, which
+// changes all of Lunpa, and ends with the party and Hammet leaving for the
+// Lunpa Fortress Gates.
 static void scLunpaFortressDonpaJudgesDodonpa(void)
 {
     ACTOR *actor;
@@ -2416,7 +2654,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdMapGridCopyMetatiles(16, 75, 7, 4, 26, 55);
     scLunpaFortressOpenToadonpaDoor(4);
     fdScriptStart();
-    fdActorSetSpriteFlags(fdActorGet(ACTOR_TOADONPA_HAMMET), SPRITE_FLAG_SHADOW);
+    fdActorSetSpriteFlags(fdActorGet(ACTOR_TOADONPA_HAMMET),
+                          SPRITE_FLAG_SHADOW);
     fdActorSetPos(ACTOR_PARTY_LEADER, 456, 184);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorSetPos(ACTOR_GARET, 440, 192);
@@ -2444,7 +2683,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     // "Uhnn! Get it off me!"
     fdScriptShowMessage(ACTOR_TOADONPA_DODONPA, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
-    fdScriptSetMessageId(aftermathMsg + AFTERMATH_GARET_ASKS_HOW_DODONPA_WAS_TRAPPED);
+    fdScriptSetMessageId(aftermathMsg
+                         + AFTERMATH_GARET_ASKS_HOW_DODONPA_WAS_TRAPPED);
     // "How did Dodonpa get trapped under the monster?"
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 1);
@@ -2770,14 +3010,16 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptWait(30);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_TOADONPA_DODONPA, 0);
     fdActorFaceActor(ACTOR_MIA, ACTOR_TOADONPA_DODONPA, 0);
-    // Dodonpa is turned to face himself, which syAtan(0, 0) makes FACING_EAST, while Ivan is
-    // left facing Garet. Nothing visible happens: the prone Dodonpa's picture stays the same.
+    // Dodonpa is turned to face himself, which syAtan(0, 0) makes FACING_EAST,
+    // while Ivan is left facing Garet. Nothing visible happens: the prone
+    // Dodonpa's picture stays the same.
     fdActorFaceActor(ACTOR_TOADONPA_DODONPA, ACTOR_TOADONPA_DODONPA, 0);
     fdActorFaceActor(ACTOR_TOADONPA_HAMMET, ACTOR_TOADONPA_DODONPA, 0);
     fdScriptWait(80);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     fdScriptWait(30);
-    fdScriptSetMessageId(punishmentMsg + PUNISHMENT_GARET_WANTS_DODONPA_LOCKED_UP);
+    fdScriptSetMessageId(punishmentMsg
+                         + PUNISHMENT_GARET_WANTS_DODONPA_LOCKED_UP);
     // "We should lock him up here, just like he did to Hammet."
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdActorStartRepeatedMotion(ACTOR_TOADONPA_DODONPA, 2);
@@ -2791,7 +3033,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptShowMessage(ACTOR_MIA, 0);
     fdActorFaceActor(ACTOR_IVAN, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(80);
-    fdScriptSetMessageId(punishmentMsg + PUNISHMENT_IVAN_ASKS_TO_LOCK_DODONPA_UP);
+    fdScriptSetMessageId(punishmentMsg
+                         + PUNISHMENT_IVAN_ASKS_TO_LOCK_DODONPA_UP);
     // "What should we do, Isaac? Should we lock Dodonpa up?"
     fdScriptOpenMessage(ACTOR_IVAN, 0);
     fdActorFaceActor(ACTOR_GARET, ACTOR_PARTY_LEADER, 0);
@@ -2849,7 +3092,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptSetMessageId(donpaMsg + JUDGMENT_DONPA_DEMANDS_AMENDS);
     // "You must right all of the misdeeds you've done!"
     fdScriptShowMessage(ACTOR_TOADONPA_DONPA, 0);
-    fdActorShowEmote(ACTOR_TOADONPA_DODONPA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 80);
+    fdActorShowEmote(
+        ACTOR_TOADONPA_DODONPA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 80);
     fdActorSetAnimation(ACTOR_TOADONPA_DONPA, ANIM_SHAKE_HEAD);
     fdScriptWait(80);
     fdActorFaceDirection(ACTOR_TOADONPA_DONPA, FACING_SOUTH_SOUTHEAST, 0);
@@ -2873,7 +3117,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptSetMessageId(donpaMsg + JUDGMENT_DODONPA_DOUBTS_DONPA);
     // "You're not serious, are you, Dad?"
     fdScriptShowMessage(ACTOR_TOADONPA_DODONPA, 0);
-    fdActorShowEmote(ACTOR_TOADONPA_DONPA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 60);
+    fdActorShowEmote(
+        ACTOR_TOADONPA_DONPA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 60);
     fdScriptSetMessageId(donpaMsg + JUDGMENT_DONPA_INSISTS);
     // "I most certainly am!"
     fdScriptShowMessage(ACTOR_TOADONPA_DONPA, 0);
@@ -2909,7 +3154,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptSetMessageId(donpaMsg + JUDGMENT_HAMMET_DECLINES_APOLOGY);
     // "Thank you, Donpa, but you do not need to apologize."
     fdScriptShowMessage(ACTOR_TOADONPA_HAMMET, 0);
-    fdActorShowEmote(ACTOR_TOADONPA_DONPA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 70);
+    fdActorShowEmote(
+        ACTOR_TOADONPA_DONPA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 70);
     fdScriptSetMessageId(donpaMsg + JUDGMENT_DONPA_ASKS_FORGIVENESS);
     // "Then you forgive me?"
     fdScriptShowMessage(ACTOR_TOADONPA_DONPA, 0);
@@ -2927,7 +3173,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptSetMessageId(donpaMsg + JUDGMENT_DONPA_HAS_REQUEST);
     // "I am sorry about the trouble, but I do have one request."
     fdScriptShowMessage(ACTOR_TOADONPA_DONPA, 0);
-    fdActorShowEmote(ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_QUESTION, 80);
+    fdActorShowEmote(
+        ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_QUESTION, 80);
     fdScriptSetMessageId(donpaMsg + JUDGMENT_HAMMET_ASKS_ABOUT_REQUEST);
     // "A request?"
     fdScriptShowMessage(ACTOR_TOADONPA_HAMMET, 0);
@@ -2987,7 +3234,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptSetMessageId(donpaMsg + JUDGMENT_DONPA_FEARS_CELL_CHECK);
     // "And they may come to check his cell, right?"
     fdScriptShowMessage(ACTOR_TOADONPA_DONPA, 0);
-    fdActorShowEmote(ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+    fdActorShowEmote(
+        ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     fdScriptSetMessageId(donpaMsg + JUDGMENT_HAMMET_FORESEES_RELEASE);
     // "I see. Then they'd free Dodonpa, wouldn't they?"
     fdScriptShowMessage(ACTOR_TOADONPA_HAMMET, 0);
@@ -3073,12 +3321,14 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_TOADONPA_HAMMET, ANIM_NOD);
     fdScriptWait(100);
-    // Garet, Ivan and Mia, one by one, walk into Isaac and are put out of sight, back in the party.
+    // Garet, Ivan and Mia, one by one, walk into Isaac and are put out of
+    // sight, back in the party.
     fdActorSetAnimation(ACTOR_GARET, ANIM_WALK);
     actor = fdActorGet(ACTOR_PARTY_LEADER);
     if (actor != NULL)
     {
-        fdActorSetDestination(ACTOR_GARET, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_GARET, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_GARET);
     fdActorSetPos(ACTOR_GARET, 0, 0);
@@ -3086,7 +3336,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     actor = fdActorGet(ACTOR_PARTY_LEADER);
     if (actor != NULL)
     {
-        fdActorSetDestination(ACTOR_IVAN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_IVAN, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_IVAN);
     fdActorSetPos(ACTOR_IVAN, 0, 0);
@@ -3094,7 +3345,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     actor = fdActorGet(ACTOR_PARTY_LEADER);
     if (actor != NULL)
     {
-        fdActorSetDestination(ACTOR_MIA, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_MIA, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_MIA);
     fdActorSetPos(ACTOR_MIA, 0, 0);
@@ -3151,19 +3403,22 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdActorWalkTo(ACTOR_TOADONPA_HAMMET, 352, 360);
     fdScriptWait(20);
     sySoundPlay(SOUND_FADE_OUT_BGM);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
     fdScriptFinishScreenTransition();
     fdScriptWait(1);
     fdScriptWait(210);
-    syImportScriptSetExitRequest(LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_GATES);
+    syImportScriptSetExitRequest(
+        LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_GATES);
     fdScriptEnd();
 }
 
-// Mind Read on the second sentry at the east end of the ground floor's long hall shows one of seven
-// thoughts, drawn at random when the party came in: Hammet as their best source of income, dozing
-// in the warmth, Dodonpa's orders, missing Colosso in Tolbi, someone he could swear is right there,
-// being a coward told to stand guard; or he looks round and vows "I'll take care of anybody that
-// might show up!"
+// Mind Read on the second sentry at the east end of the ground floor's long
+// hall shows one of seven thoughts, drawn at random when the party came in:
+// Hammet as their best source of income, dozing in the warmth, Dodonpa's
+// orders, missing Colosso in Tolbi, someone he could swear is right there,
+// being a coward told to stand guard; or he looks round and vows "I'll take
+// care of anybody that might show up!"
 static void scLunpaFortressReadSentryMind(void)
 {
     switch (LunpaFortressRandomPick)
@@ -3205,11 +3460,14 @@ static void scLunpaFortressReadSentryMind(void)
             fdScriptShowMessage(ACTOR_GROUND_FLOOR_SECOND_SENTRY, 0);
             break;
         case 5:
-            fdActorFaceDirection(ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_NORTH_NORTHEAST, 0);
+            fdActorFaceDirection(
+                ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_NORTH_NORTHEAST, 0);
             fdScriptWait(50);
-            fdActorFaceDirection(ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_NORTH_NORTHWEST, 0);
+            fdActorFaceDirection(
+                ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_NORTH_NORTHWEST, 0);
             fdScriptWait(50);
-            fdActorFaceDirection(ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_SOUTH_SOUTHWEST, 0);
+            fdActorFaceDirection(
+                ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_SOUTH_SOUTHWEST, 0);
             fdScriptWait(50);
             fdScriptSetMessageId(MsgLunpaTakeCareAnybody);
             // "I'll take care of anybody that might show up!"
@@ -3218,18 +3476,23 @@ static void scLunpaFortressReadSentryMind(void)
     }
 }
 
-// Talking to the second sentry at the east end of the ground floor's long hall, he looks round for
-// whoever he heard: "Huh? I could swear I just heard someone!"
+// Talking to the second sentry at the east end of the ground floor's long hall,
+// he looks round for whoever he heard: "Huh? I could swear I just heard
+// someone!"
 static void scLunpaFortressTalkToSentry(void)
 {
     Sint32 msgBase;
 
-    fdActorShowEmote(ACTOR_GROUND_FLOOR_SECOND_SENTRY, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
-    fdActorFaceDirection(ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_NORTH_NORTHEAST, 0);
+    fdActorShowEmote(
+        ACTOR_GROUND_FLOOR_SECOND_SENTRY, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
+    fdActorFaceDirection(
+        ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_NORTH_NORTHEAST, 0);
     fdScriptWait(50);
-    fdActorFaceDirection(ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_NORTH_NORTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_NORTH_NORTHWEST, 0);
     fdScriptWait(50);
-    fdActorFaceDirection(ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_SOUTH_SOUTHWEST, 0);
     fdScriptWait(50);
     msgBase = MsgLunpaLeftGuardHearsSomeone;
     fdScriptSetMessageId(msgBase);
@@ -3237,19 +3500,21 @@ static void scLunpaFortressTalkToSentry(void)
     fdScriptShowMessage(ACTOR_GROUND_FLOOR_SECOND_SENTRY, 0);
     fdActorSetAnimation(ACTOR_GROUND_FLOOR_SECOND_SENTRY, ANIM_SHAKE_HEAD);
     fdScriptWait(60);
-    fdActorFaceDirection(ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_NORTH_NORTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_GROUND_FLOOR_SECOND_SENTRY, FACING_NORTH_NORTHWEST, 0);
     fdScriptWait(40);
     fdScriptSetMessageId(msgBase + 1);
     // "You're crazy! Still, this place is kind of creepy. I never..."
     fdScriptShowMessage(ACTOR_GROUND_FLOOR_SECOND_SENTRY, 0);
 }
 
-// Talking to the woman at Donpa's bedside, in his room on the upper floor: before the rescue she
-// hushes the party ("Shhh! Please don't wake Donpa!"), tells of Donpa's despair over Dodonpa and
-// asks whether Isaac is the one Donpa said would come to punish him; after it she says Donpa is
-// grateful.
+// Talking to the woman at Donpa's bedside, in his room on the upper floor:
+// before the rescue she hushes the party ("Shhh! Please don't wake Donpa!"),
+// tells of Donpa's despair over Dodonpa and asks whether Isaac is the one Donpa
+// said would come to punish him; after it she says Donpa is grateful.
 //
-// She tells it all once; after that she only hopes Dodonpa's eyes will be opened.
+// She tells it all once; after that she only hopes Dodonpa's eyes will be
+// opened.
 static void scLunpaFortressTalkToAttendant(void)
 {
     Sint32 whisperMsg;
@@ -3259,10 +3524,11 @@ static void scLunpaFortressTalkToAttendant(void)
     if (gmFlagGet(FLAG_DODONPA_LOCKED_UP) != 0)
     {
         fdScriptSetMessageId(MsgLunpaDonpaGrateful);
-        // BUG: the line is the attendant's, but it names Dodonpa's wife, in the family room at the
-        // far side of the fortress, as the speaker: the window opens at the screen's lower left,
-        // away from the attendant, where her other lines open beside her. "Donpa is very grateful
-        // for what you have done."
+        // BUG: the line is the attendant's, but it names Dodonpa's wife, in the
+        // family room at the far side of the fortress, as the speaker: the
+        // window opens at the screen's lower left, away from the attendant,
+        // where her other lines open beside her. "Donpa is very grateful for
+        // what you have done."
 #if FIX_DONPA_ATTENDANT_GRATEFUL_SPEAKER
         fdScriptShowMessage(ACTOR_UPPER_FLOOR_ATTENDANT, 0);
 #else
@@ -3281,29 +3547,38 @@ static void scLunpaFortressTalkToAttendant(void)
         }
         else
         {
-            fdActorShowEmote(ACTOR_UPPER_FLOOR_ATTENDANT, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
-            fdActorFaceActor(ACTOR_UPPER_FLOOR_ATTENDANT, ACTOR_PARTY_LEADER, 0);
+            fdActorShowEmote(
+                ACTOR_UPPER_FLOOR_ATTENDANT, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
+            fdActorFaceActor(
+                ACTOR_UPPER_FLOOR_ATTENDANT, ACTOR_PARTY_LEADER, 0);
             whisperMsg = MsgLunpaShhhPleaseDont;
             fdScriptSetMessageId(whisperMsg);
             // "Shhh! Please don't wake Donpa!"
             fdScriptShowMessage(ACTOR_UPPER_FLOOR_ATTENDANT, 0);
-            fdActorFaceActor(ACTOR_UPPER_FLOOR_ATTENDANT, ACTOR_UPPER_FLOOR_DONPA, 0);
+            fdActorFaceActor(
+                ACTOR_UPPER_FLOOR_ATTENDANT, ACTOR_UPPER_FLOOR_DONPA, 0);
             fdCameraMoveToActorById(ACTOR_UPPER_FLOOR_DONPA, 1);
             fdCameraWaitForMove();
             fdScriptWait(60);
             fdCameraMoveToActorById(ACTOR_PARTY_LEADER, 1);
             fdScriptWait(20);
-            fdActorShowEmote(ACTOR_UPPER_FLOOR_ATTENDANT, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
+            fdActorShowEmote(ACTOR_UPPER_FLOOR_ATTENDANT,
+                             EMOTE_IN_FRONT | EMOTE_ELLIPSIS,
+                             60);
             fdScriptSetMessageId(whisperMsg + 1);
             // "He's been driven to despair after battling a terrible foe."
             fdScriptShowMessage(ACTOR_UPPER_FLOOR_ATTENDANT, 0);
-            fdActorShowEmote(ACTOR_UPPER_FLOOR_ATTENDANT, EMOTE_IN_FRONT | EMOTE_SCOWL, 60);
+            fdActorShowEmote(
+                ACTOR_UPPER_FLOOR_ATTENDANT, EMOTE_IN_FRONT | EMOTE_SCOWL, 60);
             fdScriptSetMessageId(whisperMsg + 2);
             // "It is all because of that Dodonpa!"
             fdScriptShowMessage(ACTOR_UPPER_FLOOR_ATTENDANT, 0);
             fdScriptWait(70);
-            fdActorShowEmote(ACTOR_UPPER_FLOOR_ATTENDANT, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
-            fdActorFaceActor(ACTOR_UPPER_FLOOR_ATTENDANT, ACTOR_PARTY_LEADER, 0);
+            fdActorShowEmote(ACTOR_UPPER_FLOOR_ATTENDANT,
+                             EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                             60);
+            fdActorFaceActor(
+                ACTOR_UPPER_FLOOR_ATTENDANT, ACTOR_PARTY_LEADER, 0);
             fdScriptSetMessageId(whisperMsg + 3);
             // "Are you the one who Donpa said would come to punish Dodonpa?"
             fdScriptOpenMessage(ACTOR_UPPER_FLOOR_ATTENDANT, 0);
@@ -3316,18 +3591,22 @@ static void scLunpaFortressTalkToAttendant(void)
             else
             {
                 fdScriptSetMessageId(whisperMsg + 5);
-                // "Oh, you're not? Well...can you do it anyway? Someone has to..."
+                // "Oh, you're not? Well...can you do it anyway? Someone has
+                // to..."
                 fdScriptOpenMessage(ACTOR_UPPER_FLOOR_ATTENDANT, 0);
             }
             fdScriptWait(60);
-            fdActorShowEmote(ACTOR_UPPER_FLOOR_ATTENDANT, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
+            fdActorShowEmote(ACTOR_UPPER_FLOOR_ATTENDANT,
+                             EMOTE_IN_FRONT | EMOTE_ELLIPSIS,
+                             60);
             familyMsg = MsgLunpaDonpaKnowsCoddled;
             fdScriptSetMessageId(familyMsg);
             // "Donpa knows that he coddled Dodonpa too much as a child."
             fdScriptOpenMessage(ACTOR_UPPER_FLOOR_ATTENDANT, 0);
             fdActorRunRepeatedMotion(ACTOR_UPPER_FLOOR_ATTENDANT, 1);
             fdScriptSetMessageId(familyMsg + 1);
-            // "It pains him so much. He can't die with things the way they are."
+            // "It pains him so much. He can't die with things the way they
+            // are."
             fdScriptOpenMessage(ACTOR_UPPER_FLOOR_ATTENDANT, 0);
             fdActorSetAnimationAndWait(ACTOR_UPPER_FLOOR_ATTENDANT, ANIM_NOD);
             fdScriptSetMessageId(familyMsg + 2);
@@ -3339,9 +3618,9 @@ static void scLunpaFortressTalkToAttendant(void)
     }
 }
 
-// Mind Read on the woman at Donpa's bedside: before the rescue she hopes someone will punish
-// Dodonpa, for which Donpa would surely give a reward; after it she thinks how hard it is for Donpa
-// to teach his child a lesson.
+// Mind Read on the woman at Donpa's bedside: before the rescue she hopes
+// someone will punish Dodonpa, for which Donpa would surely give a reward;
+// after it she thinks how hard it is for Donpa to teach his child a lesson.
 static void scLunpaFortressReadAttendantMind(void)
 {
     if (gmFlagGet(FLAG_DODONPA_LOCKED_UP))
@@ -3358,9 +3637,9 @@ static void scLunpaFortressReadAttendantMind(void)
     }
 }
 
-// Mind Read on Donpa, asleep in his bed on the upper floor: before the rescue he is sorry about
-// Dodonpa and sure someone will teach him a lesson someday; after it he would like to let Dodonpa
-// out of his cell already.
+// Mind Read on Donpa, asleep in his bed on the upper floor: before the rescue
+// he is sorry about Dodonpa and sure someone will teach him a lesson someday;
+// after it he would like to let Dodonpa out of his cell already.
 static void scLunpaFortressReadDonpaMind(void)
 {
     if (gmFlagGet(FLAG_DODONPA_LOCKED_UP))
@@ -3377,12 +3656,13 @@ static void scLunpaFortressReadDonpaMind(void)
     }
 }
 
-// Talking to Donpa in his bed on the upper floor: before the rescue he only snores, "Z-z-z-z...
-// Z-z-z-z..."; after it he thanks the party for teaching Dodonpa a lesson and has his attendant
-// show it his reward, a creature he once fought, in the room behind his.
+// Talking to Donpa in his bed on the upper floor: before the rescue he only
+// snores, "Z-z-z-z... Z-z-z-z..."; after it he thanks the party for teaching
+// Dodonpa a lesson and has his attendant show it his reward, a creature he once
+// fought, in the room behind his.
 //
-// Once the reward has been shown, or Tonic has joined, he only worries whether Dodonpa will really
-// turn over a new leaf.
+// Once the reward has been shown, or Tonic has joined, he only worries whether
+// Dodonpa will really turn over a new leaf.
 static void scLunpaFortressTalkToDonpa(void)
 {
     Sint32 rewardMsg;
@@ -3411,7 +3691,8 @@ static void scLunpaFortressTalkToDonpa(void)
             // "I have a little something for you, for your teaching Dodonpa..."
             fdScriptShowMessage(ACTOR_UPPER_FLOOR_DONPA, 0);
             fdActorRunRepeatedMotion(ACTOR_UPPER_FLOOR_DONPA, 1);
-            fdActorFaceActor(ACTOR_UPPER_FLOOR_ATTENDANT, ACTOR_UPPER_FLOOR_DONPA, 0);
+            fdActorFaceActor(
+                ACTOR_UPPER_FLOOR_ATTENDANT, ACTOR_UPPER_FLOOR_DONPA, 0);
             fdScriptSetMessageId(rewardMsg + 2);
             // "Give these people a token of my gratitude."
             fdScriptShowMessage(ACTOR_UPPER_FLOOR_DONPA, 0);
@@ -3421,7 +3702,8 @@ static void scLunpaFortressTalkToDonpa(void)
             fdActorSetSpeed(ACTOR_UPPER_FLOOR_ATTENDANT, 0.4);
             fdActorWalkTo(ACTOR_UPPER_FLOOR_ATTENDANT, 880, 112);
             fdActorWaitForMoveById(ACTOR_UPPER_FLOOR_ATTENDANT);
-            fdActorFaceDirection(ACTOR_UPPER_FLOOR_ATTENDANT, FACING_NORTH_NORTHEAST, 0);
+            fdActorFaceDirection(
+                ACTOR_UPPER_FLOOR_ATTENDANT, FACING_NORTH_NORTHEAST, 0);
             fdScriptSetMessageId(rewardMsg + 3);
             // "Deep within there is an interesting creature that I fought..."
             fdScriptShowMessage(ACTOR_UPPER_FLOOR_DONPA, 0);
@@ -3435,7 +3717,8 @@ static void scLunpaFortressTalkToDonpa(void)
             fdScriptShowMessage(ACTOR_UPPER_FLOOR_DONPA, 0);
             fdActorWalkTo(ACTOR_PARTY_LEADER, 896, 120);
             fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
-            fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_UPPER_FLOOR_ATTENDANT, 0);
+            fdActorFaceEachOther(
+                ACTOR_PARTY_LEADER, ACTOR_UPPER_FLOOR_ATTENDANT, 0);
             fdScriptWait(60);
             fdActorSetAnimation(ACTOR_UPPER_FLOOR_ATTENDANT, ANIM_NOD);
             fdScriptWait(30);
@@ -3456,15 +3739,18 @@ static void scLunpaFortressTalkToDonpa(void)
     }
 }
 
-// Talking to Tonic, the Mercury Djinni in the room behind Donpa's, it joins the party.
+// Talking to Tonic, the Mercury Djinni in the room behind Donpa's, it joins the
+// party.
 static void scLunpaFortressDjinniJoins(void)
 {
-    fdDjinnJoinParty(ACTOR_UPPER_FLOOR_TONIC, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_TONIC));
+    fdDjinnJoinParty(
+        ACTOR_UPPER_FLOOR_TONIC, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_TONIC));
     gmFlagSet(FLAG_LUNPA_FORTRESS_REWARD_TAKEN);
 }
 
-// Talking to the east one of the three beaten guards in the upper floor's guard room, he whimpers
-// and tells the party to go down to the cave and save Hammet. "Owww! Hey! Don't hurt me again..."
+// Talking to the east one of the three beaten guards in the upper floor's guard
+// room, he whimpers and tells the party to go down to the cave and save Hammet.
+// "Owww! Hey! Don't hurt me again..."
 static void scLunpaFortressTalkToBeatenEastGuardOfThree(void)
 {
     fdActorRunRepeatedMotion(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, 2);
@@ -3473,8 +3759,8 @@ static void scLunpaFortressTalkToBeatenEastGuardOfThree(void)
     fdScriptShowMessage(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, 0);
 }
 
-// Talking to the middle one of the three beaten guards in the upper floor's guard room, he gives up
-// and says Hammet is down in the cave. "We give up!"
+// Talking to the middle one of the three beaten guards in the upper floor's
+// guard room, he gives up and says Hammet is down in the cave. "We give up!"
 static void scLunpaFortressTalkToBeatenMiddleGuardOfThree(void)
 {
     fdActorRunRepeatedMotion(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, 2);
@@ -3483,8 +3769,9 @@ static void scLunpaFortressTalkToBeatenMiddleGuardOfThree(void)
     fdScriptShowMessage(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, 0);
 }
 
-// Talking to the west one of the three beaten guards in the upper floor's guard room, he says the
-// party is tougher than they thought and lets it go. "Who'd have thought they'd be so tough?"
+// Talking to the west one of the three beaten guards in the upper floor's guard
+// room, he says the party is tougher than they thought and lets it go. "Who'd
+// have thought they'd be so tough?"
 static void scLunpaFortressTalkToBeatenWestGuardOfThree(void)
 {
     fdActorRunRepeatedMotion(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, 2);
@@ -3493,19 +3780,21 @@ static void scLunpaFortressTalkToBeatenWestGuardOfThree(void)
     fdScriptShowMessage(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, 0);
 }
 
-// Talking to Dodonpa's wife in the family's room on the upper floor, she asks "Do you know where
-// Dodonpa is?"
+// Talking to Dodonpa's wife in the family's room on the upper floor, she asks
+// "Do you know where Dodonpa is?"
 static void scLunpaFortressAskWhereDodonpaIs(void)
 {
     fdScriptSetMessageId(MsgLunpaKnowWhereDodonpa);
-    // "Do you know where Dodonpa is?" Yes: "Really? That's fine, as long as he's in the fortress."
-    // No: "Sigh. Don't tell me he's gone off, trying to relive his..."
+    // "Do you know where Dodonpa is?" Yes: "Really? That's fine, as long as
+    // he's in the fortress." No: "Sigh. Don't tell me he's gone off, trying to
+    // relive his..."
     fdScriptAskYesNo(ACTOR_UPPER_FLOOR_DODONPAS_WIFE, 0);
 }
 
-// Talking to the old man hiding in the ground floor's room of barrels, he jumps the first time
-// ("Wh-Wh-Who goes there!"), then asks whether the party sneaked into the fortress in search of
-// something; told yes, he promises to keep quiet.
+// Talking to the old man hiding in the ground floor's room of barrels, he jumps
+// the first time ("Wh-Wh-Who goes there!"), then asks whether the party sneaked
+// into the fortress in search of something; told yes, he promises to keep
+// quiet.
 static void scLunpaFortressTalkToStartledOldMan(void)
 {
     Sint32 frightMsg;
@@ -3520,7 +3809,8 @@ static void scLunpaFortressTalkToStartledOldMan(void)
     else
     {
         fdScriptStart();
-        fdActorFaceActor(ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, ACTOR_PARTY_LEADER, 0);
+        fdActorFaceActor(
+            ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, ACTOR_PARTY_LEADER, 0);
         if (gmFlagGet(FLAG_LUNPA_FORTRESS_OLD_MAN_STARTLED) == 0)
         {
             fdActorJump(ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, 4, 0);
@@ -3531,19 +3821,24 @@ static void scLunpaFortressTalkToStartledOldMan(void)
             fdScriptSetMessageId(frightMsg);
             // "Wh-Wh-Who goes there!"
             fdScriptShowMessage(ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, 0);
-            fdActorShowEmote(ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
+            fdActorShowEmote(ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN,
+                             EMOTE_IN_FRONT | EMOTE_WINCE,
+                             30);
             fdScriptSetMessageId(frightMsg + 1);
             // "Wh-Who are you?"
             fdScriptShowMessage(ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, 0);
             fdScriptWait(30);
-            fdActorSetAnimation(ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, ANIM_SHAKE_HEAD);
+            fdActorSetAnimation(ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN,
+                                ANIM_SHAKE_HEAD);
             fdScriptWait(30);
         }
         purposeMsg = MsgLunpaDontLookNearly;
         fdScriptSetMessageId(purposeMsg);
         // "You don't look nearly as mean as the thieves in the fortress."
         fdScriptShowMessage(ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, 0);
-        fdActorShowEmote(ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
+        fdActorShowEmote(ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN,
+                         EMOTE_IN_FRONT | EMOTE_QUESTION,
+                         40);
         fdScriptSetMessageId(purposeMsg + 1);
         // "Did you sneak into Lunpa Fortress in search of something?"
         fdScriptOpenMessage(ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, 0);
@@ -3565,9 +3860,9 @@ static void scLunpaFortressTalkToStartledOldMan(void)
     }
 }
 
-// Mind Read on the old man in the room of barrels: once he has promised to keep quiet he wonders
-// whether Hammet is why the lower caves are closed off; before that he starts and talks as
-// scLunpaFortressTalkToStartledOldMan.
+// Mind Read on the old man in the room of barrels: once he has promised to keep
+// quiet he wonders whether Hammet is why the lower caves are closed off; before
+// that he starts and talks as scLunpaFortressTalkToStartledOldMan.
 static void scLunpaFortressReadStartledOldManMind(void)
 {
     if (gmFlagGet(FLAG_LUNPA_FORTRESS_OLD_MAN_PROMISED_SILENCE))
@@ -3589,9 +3884,10 @@ static void UNUSED scLunpaFortressNoOperationF(void)
 {
 }
 
-// Talking to Dodonpa behind the door of Hammet's old cell, after Donpa's judgment, he begs his
-// father's forgiveness: "I was wrong! I'll turn over a new leaf, Dad! Please forgive me!" With the
-// Cell Key in the party, "The key doesn't work. Maybe Donpa changed the locks."
+// Talking to Dodonpa behind the door of Hammet's old cell, after Donpa's
+// judgment, he begs his father's forgiveness: "I was wrong! I'll turn over a
+// new leaf, Dad! Please forgive me!" With the Cell Key in the party, "The key
+// doesn't work. Maybe Donpa changed the locks."
 //
 // The party talks to an invisible actor standing in front of the door
 // (ACTOR_INVISIBLE_TOADONPA_DODONPA).
@@ -3609,8 +3905,8 @@ static void scLunpaFortressTalkToJailedDodonpa(void)
     }
 }
 
-// Mind Read on Dodonpa in his cell after Donpa's judgment: "I can't believe what you did to me!
-// When I get out of here, I'll get you all!"
+// Mind Read on Dodonpa in his cell after Donpa's judgment: "I can't believe
+// what you did to me! When I get out of here, I'll get you all!"
 static void scLunpaFortressReadJailedDodonpaMind(void)
 {
     fdScriptSetMessageId(MsgLunpaCantBelieveWhen);
@@ -3618,10 +3914,11 @@ static void scLunpaFortressReadJailedDodonpaMind(void)
     fdScriptShowMessage(ACTOR_TOADONPA_DODONPA, 0);
 }
 
-// Sets each of the four scenes up. In the cells, coming back by the stairs after Donpa's
-// judgment, Hammet is gone, one of Dodonpa's men stands by the door of the cell where Dodonpa
-// is locked up, and Dodonpa is behind it; coming back from the battle with Toadonpa plays the
-// judgment (scLunpaFortressDonpaJudgesDodonpa).
+// Sets each of the four scenes up. In the cells, coming back by the stairs
+// after Donpa's judgment, Hammet is gone, one of Dodonpa's men stands by the
+// door of the cell where Dodonpa is locked up, and Dodonpa is behind it; coming
+// back from the battle with Toadonpa plays the judgment
+// (scLunpaFortressDonpaJudgesDodonpa).
 Sint32 scInit(void)
 {
     ACTOR *mapActor;
@@ -3638,8 +3935,8 @@ Sint32 scInit(void)
         scLunpaFortressInitCave();
     if (MainRoutineStateWork.next == SCENE_LUNPA_FORTRESS_TOADONPA)
     {
-        FieldStateWork->transition =
-            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+        FieldStateWork->transition = SCENE_TRANSITION(
+            TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_TOADONPA_HAMMET), 0);
         fdActorFaceDirection(ACTOR_TOADONPA_HAMMET, FACING_EAST, 0);
         fdActorSetAnimation(ACTOR_TOADONPA_HAMMET, ANIM_STILL);
@@ -3657,7 +3954,8 @@ Sint32 scInit(void)
             fdActorSetSpriteFlags(mapActor, 0);
         mapActor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
         fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
-        if (MainRoutineStateWork.entrance == LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE)
+        if (MainRoutineStateWork.entrance
+            == LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE)
         {
             fdMapGridSetShownLayers(LUNPA_FORTRESS_ROOM_LAYERS);
             scLunpaFortressDonpaJudgesDodonpa();
@@ -3670,11 +3968,14 @@ Sint32 scInit(void)
             {
                 fdActorSetPos(ACTOR_TOADONPA_HAMMET, 0, 0);
                 fdActorSetPos(ACTOR_TOADONPA_CELL_GUARD, 432, 344);
-                fdActorFaceDirection(ACTOR_TOADONPA_CELL_GUARD, FACING_SOUTH_SOUTHWEST, 0);
+                fdActorFaceDirection(
+                    ACTOR_TOADONPA_CELL_GUARD, FACING_SOUTH_SOUTHWEST, 0);
                 fdActorSetPos(ACTOR_TOADONPA_DODONPA, 456, 288);
-                fdActorFaceDirection(ACTOR_TOADONPA_DODONPA, FACING_SOUTH_SOUTHWEST, 0);
+                fdActorFaceDirection(
+                    ACTOR_TOADONPA_DODONPA, FACING_SOUTH_SOUTHWEST, 0);
                 fdActorSetPos(ACTOR_INVISIBLE_TOADONPA_DODONPA, 456, 320);
-                fdActorSetSpriteFlags(fdActorGet(ACTOR_INVISIBLE_TOADONPA_DODONPA), 0);
+                fdActorSetSpriteFlags(
+                    fdActorGet(ACTOR_INVISIBLE_TOADONPA_DODONPA), 0);
             }
         }
         mapActor = fdActorGet(ACTOR_INVISIBLE_TOADONPA_BOSS_PART);
@@ -3686,24 +3987,26 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Sets the ground floor up by the way the party came in: the guards who watch that part of the
-// floor, and the cell doors already opened.
+// Sets the ground floor up by the way the party came in: the guards who watch
+// that part of the floor, and the cell doors already opened.
 static void scLunpaFortressInitGroundFloor(void)
 {
     scLunpaFortressRestoreGroundFloorDoors();
     switch (MainRoutineStateWork.entrance)
     {
-        case LUNPA_FORTRESS_GROUND_FLOOR_ENTRANCE_FROM_MAIN_PASSAGE:
-        case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_ENTRANCE:
-        case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTH_PASSAGE:
-        case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_FEAST_ROOM:
+        case LUNPA_FORTRESS_GROUND_FLOOR_ENTRANCE_FROM_MAIN_PASSAGE         :
+        case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_ENTRANCE         :
+        case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTH_PASSAGE    :
+        case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_FEAST_ROOM       :
         case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTHEAST_PASSAGE:
         case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_EAST_PASSAGE:
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
             sySetTickEvent(scLunpaFortressCheckEntranceGuard, EVENT_PASS_TICK);
-            sySetTickEvent(scLunpaFortressCheckFirstEntranceSentry, EVENT_PASS_TICK);
-            sySetTickEvent(scLunpaFortressCheckSecondEntranceSentry, EVENT_PASS_TICK);
+            sySetTickEvent(scLunpaFortressCheckFirstEntranceSentry,
+                           EVENT_PASS_TICK);
+            sySetTickEvent(scLunpaFortressCheckSecondEntranceSentry,
+                           EVENT_PASS_TICK);
             fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
             break;
         case LUNPA_FORTRESS_GROUND_FLOOR_FEAST_ROOM_FROM_MAIN_PASSAGE:
@@ -3712,20 +4015,22 @@ static void scLunpaFortressInitGroundFloor(void)
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
             fdMapGridSetShownLayers(LUNPA_FORTRESS_ROOM_LAYERS);
             break;
-        case LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_MAIN_PASSAGE:
+        case LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_MAIN_PASSAGE     :
         case LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_NORTHEAST_PASSAGE:
         case LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_TREASURE_ROOM:
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
-            sySetTickEvent(scLunpaFortressCheckGroundFloorPatrol, EVENT_PASS_TICK);
-            sySetTickEvent(scLunpaFortressCheckGroundFloorDoorApproach, EVENT_PASS_TICK);
+            sySetTickEvent(scLunpaFortressCheckGroundFloorPatrol,
+                           EVENT_PASS_TICK);
+            sySetTickEvent(scLunpaFortressCheckGroundFloorDoorApproach,
+                           EVENT_PASS_TICK);
             sySynch(1);
             fdMapGridCenterOnFollowedPoint();
             sySynch(1);
-            // Here the overhead layer scrolls with the hall's patrolling guard, so the circle of
-            // light drawn round the north-east hall's guard, at (110, 9) to (119, 16) on the map
-            // grid (cell (46, 9) of the overhead layer), is painted over with the plain dark at
-            // (101, 9).
+            // Here the overhead layer scrolls with the hall's patrolling guard,
+            // so the circle of light drawn round the north-east hall's guard,
+            // at (110, 9) to (119, 16) on the map grid (cell (46, 9) of the
+            // overhead layer), is painted over with the plain dark at (101, 9).
             fdMapGridCopyMetatiles(101, 9, 10, 8, 110, 9);
             fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
             break;
@@ -3734,7 +4039,8 @@ static void scLunpaFortressInitGroundFloor(void)
         case LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_BARREL_ROOM:
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
-            sySetTickEvent(scLunpaFortressCheckNortheastHallGuard, EVENT_PASS_TICK);
+            sySetTickEvent(scLunpaFortressCheckNortheastHallGuard,
+                           EVENT_PASS_TICK);
             break;
         default:
             FieldStateWork->transition =
@@ -3742,24 +4048,30 @@ static void scLunpaFortressInitGroundFloor(void)
             fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
             break;
     }
-    fdActorSetSpriteColorById(ACTOR_GROUND_FLOOR_PATROL_GUARD, SPRITE_COLOR_GRB);
-    fdActorSetSpriteColorById(ACTOR_GROUND_FLOOR_NORTHEAST_HALL_GUARD, SPRITE_COLOR_GRB);
-    fdActorSetSpriteColorById(ACTOR_GROUND_FLOOR_SECOND_SENTRY, SPRITE_COLOR_GRB);
-    fdActorSetSpriteColorById(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD, SPRITE_COLOR_GRB);
-    fdActorSetSpriteColorById(ACTOR_GROUND_FLOOR_FIRST_SENTRY, SPRITE_COLOR_GRB);
+    fdActorSetSpriteColorById(ACTOR_GROUND_FLOOR_PATROL_GUARD,
+                              SPRITE_COLOR_GRB);
+    fdActorSetSpriteColorById(ACTOR_GROUND_FLOOR_NORTHEAST_HALL_GUARD,
+                              SPRITE_COLOR_GRB);
+    fdActorSetSpriteColorById(ACTOR_GROUND_FLOOR_SECOND_SENTRY,
+                              SPRITE_COLOR_GRB);
+    fdActorSetSpriteColorById(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD,
+                              SPRITE_COLOR_GRB);
+    fdActorSetSpriteColorById(ACTOR_GROUND_FLOOR_FIRST_SENTRY,
+                              SPRITE_COLOR_GRB);
     sySynch(1);
 }
 
-// Sets the upper floor up by the way the party came in: the guards who watch that part, the guards
-// already beaten, the Cell Key once taken, and Donpa's attendant at the door to Tonic's room
-// once the reward has been shown.
+// Sets the upper floor up by the way the party came in: the guards who watch
+// that part, the guards already beaten, the Cell Key once taken, and Donpa's
+// attendant at the door to Tonic's room once the reward has been shown.
 static void scLunpaFortressInitUpperFloor(void)
 {
     ACTOR *keyActor;
 
     scLunpaFortressRestoreUpperFloorDoors();
     fdActorSetSpriteColorById(ACTOR_UPPER_FLOOR_FIRST_PATROL, SPRITE_COLOR_GRB);
-    fdActorSetSpriteColorById(ACTOR_UPPER_FLOOR_SECOND_PATROL, SPRITE_COLOR_GRB);
+    fdActorSetSpriteColorById(ACTOR_UPPER_FLOOR_SECOND_PATROL,
+                              SPRITE_COLOR_GRB);
     fdActorSetSpriteColorById(ACTOR_UPPER_FLOOR_HALL_PATROL, SPRITE_COLOR_GRB);
     if (gmFlagGet(FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN))
     {
@@ -3780,7 +4092,7 @@ static void scLunpaFortressInitUpperFloor(void)
     switch (MainRoutineStateWork.entrance)
     {
         case LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH:
-        case LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_NORTH_PASSAGE:
+        case LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_NORTH_PASSAGE       :
         case LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_MIDDLE_PASSAGE:
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
@@ -3791,9 +4103,9 @@ static void scLunpaFortressInitUpperFloor(void)
             sySynch(1);
             break;
         case LUNPA_FORTRESS_UPPER_FLOOR_FAMILY_ROOM_FROM_MIDDLE_PASSAGE:
-        case LUNPA_FORTRESS_UPPER_FLOOR_WOMENS_ROOM_FROM_NORTH_PASSAGE:
-        case LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_SOUTH_PASSAGE:
-        case LUNPA_FORTRESS_UPPER_FLOOR_TONIC_ROOM_FROM_DONPAS_ROOM:
+        case LUNPA_FORTRESS_UPPER_FLOOR_WOMENS_ROOM_FROM_NORTH_PASSAGE :
+        case LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_SOUTH_PASSAGE :
+        case LUNPA_FORTRESS_UPPER_FLOOR_TONIC_ROOM_FROM_DONPAS_ROOM    :
         case LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_TONIC_ROOM:
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
@@ -3824,14 +4136,15 @@ static void scLunpaFortressInitUpperFloor(void)
             }
             break;
         case LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_AFTER_BATTLE:
-            FieldStateWork->transition =
-                SCENE_TRANSITION(TRANSITION_WINDOW, LUNPA_RETURN_TRANSITION_VARIANT);
+            FieldStateWork->transition = SCENE_TRANSITION(
+                TRANSITION_WINDOW, LUNPA_RETURN_TRANSITION_VARIANT);
             scLunpaFortressPlaceThreeBeatenGuards();
             break;
         case LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_FROM_MIDDLE_PASSAGE:
-        case LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_FROM_EAST_PASSAGE:
+        case LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_FROM_EAST_PASSAGE  :
         case LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_NORTH:
-            sySetTickEvent(scLunpaFortressCheckUpperFloorDoorApproach, EVENT_PASS_TICK);
+            sySetTickEvent(scLunpaFortressCheckUpperFloorDoorApproach,
+                           EVENT_PASS_TICK);
             break;
         default:
             FieldStateWork->transition =
@@ -3847,12 +4160,14 @@ static void scLunpaFortressInitUpperFloor(void)
     keyActor->scaleY = toFIXED(3) / 4;
 }
 
-// Sets the cave up: the crates and ivy as the party left them, and the doorways already opened.
+// Sets the cave up: the crates and ivy as the party left them, and the doorways
+// already opened.
 static void scLunpaFortressInitCave(void)
 {
     ACTOR *mapActor;
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     scLunpaFortressRestoreCaveDoors();
     if (gmFlagGet(FLAG_LUNPA_FORTRESS_CRATES_MOVED))
     {
@@ -3987,8 +4302,8 @@ static void scLunpaFortressRestoreToadonpaDoors(void)
     }
 }
 
-// Lunpa Fortress keeps its pushed-actor tables with its read-only data, though the shared
-// declarations in field.h and pushed_actor.c are not const.
+// Lunpa Fortress keeps its pushed-actor tables with its read-only data, though
+// the shared declarations in field.h and pushed_actor.c are not const.
 #define PUSHED_ACTOR_TABLES_READ_ONLY
 #include "shared/pushed_actor_tables.c"
 // clang-format off

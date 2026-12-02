@@ -1,8 +1,9 @@
 // strings.c
 //
-// Owned string lists and checked numeric input. Lists copy their entries and release them together.
-// Tokenizers copy ranges directly, preserving empty delimited fields while discarding whitespace
-// between words. Numeric parsing rejects trailing or out-of-range input.
+// Owned string lists and checked numeric input. Lists copy their entries and
+// release them together. Tokenizers copy ranges directly, preserving empty
+// delimited fields while discarding whitespace between words. Numeric parsing
+// rejects trailing or out-of-range input.
 #include "shared.h"
 #include <ctype.h>
 #include <errno.h>
@@ -68,8 +69,8 @@ void sortStrings(Strings *strings)
         qsort(strings->items, strings->len, sizeof(char *), compareStrings);
 }
 
-// Preserve empty fields, including the one after a trailing separator. TSV column positions depend
-// on those fields.
+// Preserve empty fields, including the one after a trailing separator. TSV
+// column positions depend on those fields.
 Strings split(const char *text, char separator)
 {
     Strings     result = {0};
@@ -114,7 +115,8 @@ void freeStrings(Strings *strings)
 
 uint64_t decimalOrHex(const char *text, uint64_t maximum)
 {
-    return !strncmp(text, "0x", 2) ? number(text + 2, 16, maximum) : number(text, 10, maximum);
+    return !strncmp(text, "0x", 2) ? number(text + 2, 16, maximum)
+                                   : number(text, 10, maximum);
 }
 
 // Require one complete nonnegative number in the requested base.
@@ -169,7 +171,8 @@ void emitHexBytes(Buffer *out, const char *hex)
 {
     for (; hex[0]; hex += 2)
     {
-        if (!hex[1] || !isxdigit((unsigned char)hex[0]) || !isxdigit((unsigned char)hex[1]))
+        if (!hex[1] || !isxdigit((unsigned char)hex[0])
+            || !isxdigit((unsigned char)hex[1]))
             fail("bad hex bytes: %s", hex);
         print(out, "\t.byte 0x%c%c\n", hex[0], hex[1]);
     }

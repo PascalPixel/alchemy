@@ -1,9 +1,10 @@
-// Jupiter Lighthouse's aerie, the open top of the tower between its two archer statues, with the
-// lid over the well guarded by two angels. A block Move pushes into the gap at the end of each
-// archer's path lights the path (scJupiterLighthousePlacePathBlock), the archer shoots a golden
-// trident at its angel (scJupiterLighthouseStartBeam), and the angel rises and tilts the lid
-// (scJupiterLighthouseRaiseAngels); with both, the lid is lifted off the well
-// (FLAG_JUPITER_LIGHTHOUSE_LID_LIFTED).
+// Jupiter Lighthouse's aerie, the open top of the tower between its two archer
+// statues, with the lid over the well guarded by two angels. A block Move
+// pushes into the gap at the end of each archer's path lights the path
+// (scJupiterLighthousePlacePathBlock), the archer shoots a golden trident at
+// its angel (scJupiterLighthouseStartBeam), and the angel rises and tilts the
+// lid (scJupiterLighthouseRaiseAngels); with both, the lid is lifted off the
+// well (FLAG_JUPITER_LIGHTHOUSE_LID_LIFTED).
 
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
 #define OWN_fdMapGridGetMetatileBehavior
@@ -19,17 +20,20 @@
 #include "field/actor_script.h"
 #include "scene/lighthouse_palettes.h"
 
-// The placed actors between the archers and the lid (ACTOR_RIGHT_ARCHER and ACTOR_LID,
-// scene/jupiter_lighthouse_aerie.h).
+// The placed actors between the archers and the lid (ACTOR_RIGHT_ARCHER and
+// ACTOR_LID, scene/jupiter_lighthouse_aerie.h).
 typedef enum JUPITER_LIGHTHOUSE_AERIE_ACTOR_ID
 {
-    // The blocks Move pushes into the gaps at the ends of the archers' paths.
-    ACTOR_LEFT_PATH_BLOCK = ACTOR_RIGHT_ARCHER + 1,
+    ACTOR_LEFT_PATH_BLOCK = ACTOR_RIGHT_ARCHER + 1, // The blocks Move pushes
+                                                    // into the gaps at the ends
+                                                    // of the archers' paths.
     ACTOR_RIGHT_PATH_BLOCK,
-    // The chains hanging down the wall below the well (fdHangingVinePlace).
-    ACTOR_WEST_CHAIN,
+    ACTOR_WEST_CHAIN,                               // The chains hanging down
+                                                    // the wall below the well
+                                                    // (fdHangingVinePlace).
     ACTOR_EAST_CHAIN,
-    // The six platforms floating over the shafts either side of the well, west to east.
+    // The six platforms floating over the shafts either side of the well, west
+    // to east.
     ACTOR_FLOATING_PLATFORM_A,
     ACTOR_FLOATING_PLATFORM_B,
     ACTOR_FLOATING_PLATFORM_C,
@@ -38,8 +42,8 @@ typedef enum JUPITER_LIGHTHOUSE_AERIE_ACTOR_ID
     ACTOR_FLOATING_PLATFORM_F
 } JUPITER_LIGHTHOUSE_AERIE_ACTOR_ID;
 
-// What scJupiterLighthouseRaiseAngels raises: one angel, or the second of the two and then the lid
-// with both angels.
+// What scJupiterLighthouseRaiseAngels raises: one angel, or the second of the
+// two and then the lid with both angels.
 typedef enum ANGEL_RISE
 {
     RISE_LEFT_ANGEL,
@@ -55,40 +59,44 @@ typedef enum BEAM_SIDE
     BEAM_RIGHT
 } BEAM_SIDE;
 
-// The path blocks' glows, pictures of FieldPathGlowTiles: the lit channel of the path piece each
-// block carries, from east round to south on the left block and from west round to south on the
-// right.
+// The path blocks' glows, pictures of FieldPathGlowTiles: the lit channel of
+// the path piece each block carries, from east round to south on the left block
+// and from west round to south on the right.
 enum
 {
     GLOW_PATH_EAST_SOUTH = 3,
     GLOW_PATH_WEST_SOUTH = 5
 };
 
-// The metatiles of the gaps at the ends of the archers' paths, which a path block fills.
+// The metatiles of the gaps at the ends of the archers' paths, which a path
+// block fills.
 #define LEFT_GAP_METATILE_X      6
 #define RIGHT_GAP_METATILE_X     57
 #define GAP_METATILE_Z           12
 
-// A path block's metatile heights, in 8-pixel steps: the ledge it stands on, and its top, 16 pixels
-// higher, which keeps the leader from walking through it.
+// A path block's metatile heights, in 8-pixel steps: the ledge it stands on,
+// and its top, 16 pixels higher, which keeps the leader from walking through
+// it.
 #define LEDGE_HEIGHT             (32 / 8)
 #define PATH_BLOCK_TOP_HEIGHT    (48 / 8)
 // The ticks a path block set down in its gap is given to land.
 #define PATH_BLOCK_LANDING_TICKS 30
 
-// A path block dropped into its gap: the gap's metatiles become the path's, in their pictures and
-// as floor Felix can walk on.
-#define scJupiterLighthouseFillLeftGap()                                                           \
-    (fdMapGridCopyMetatilesLayered(66, 39, 1, 1, 70, 10),                                          \
-     fdMapGridCopyMetatilesLayered(5, 75, 1, 1, 6, 75),                                            \
+// A path block dropped into its gap: the gap's metatiles become the path's, in
+// their pictures and as floor Felix can walk on.
+#define scJupiterLighthouseFillLeftGap()                                       \
+    (fdMapGridCopyMetatilesLayered(66, 39, 1, 1, 70, 10),                      \
+     fdMapGridCopyMetatilesLayered(5, 75, 1, 1, 6, 75),                        \
      fdMapGridCopyMetatileAttributes(5, 12, 1, 1, 6, 12))
-#define scJupiterLighthouseFillRightGap()                                                          \
-    (fdMapGridCopyMetatilesLayered(68, 39, 1, 1, 121, 10),                                         \
-     fdMapGridCopyMetatilesLayered(58, 75, 1, 1, 57, 75),                                          \
+#define scJupiterLighthouseFillRightGap()                                      \
+    (fdMapGridCopyMetatilesLayered(68, 39, 1, 1, 121, 10),                     \
+     fdMapGridCopyMetatilesLayered(58, 75, 1, 1, 57, 75),                      \
      fdMapGridCopyMetatileAttributes(58, 12, 1, 1, 57, 12))
 // The path to an archer lit, once its gap is filled.
-#define scJupiterLighthouseLightLeftPath()  fdMapGridCopyMetatilesLayered(70, 39, 1, 1, 71, 10)
-#define scJupiterLighthouseLightRightPath() fdMapGridCopyMetatilesLayered(72, 39, 1, 1, 120, 10)
+#define scJupiterLighthouseLightLeftPath()                                     \
+    fdMapGridCopyMetatilesLayered(70, 39, 1, 1, 71, 10)
+#define scJupiterLighthouseLightRightPath()                                    \
+    fdMapGridCopyMetatilesLayered(72, 39, 1, 1, 120, 10)
 
 extern Sint32      PaletteCycleTick;
 
@@ -100,10 +108,11 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 
 extern Sint32                PaletteCyclePausesInScripts;
 Sint32 WhirlwindRiding       BSS_DATA;
-// A copy of the room's cycling palette, BG palette CYCLE_PALETTE, which the cycle takes its colours
-// from (scJupiterLighthouseLoadPalettes).
+// A copy of the room's cycling palette, BG palette CYCLE_PALETTE, which the
+// cycle takes its colours from (scJupiterLighthouseLoadPalettes).
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colours; it is copied whole, with the unlit colours after them.
+// Palette 13's first two colours; it is copied whole, with the unlit colours
+// after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -118,25 +127,25 @@ struct EFFECT_OPTIONS;
 struct EFFECT_SPR;
 struct LIGHT_OAM;
 
-void          scLightSpritesSetPriority(Sint32 value);
+void scLightSpritesSetPriority(Sint32 value);
 
-void          scJupiterLighthouseStartBeamFlicker(ACTOR *actor);
-void          scJupiterLighthouseStopBeamFlicker(ACTOR *actor);
+void scJupiterLighthouseStartBeamFlicker(ACTOR *actor);
+void scJupiterLighthouseStopBeamFlicker(ACTOR *actor);
 
-void          scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side);
-void          scLightSpritesInitPathGlows(void);
-void          scLightSpritesAdd(Sint32 id, Sint32 value);
+void scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side);
+void scLightSpritesInitPathGlows(void);
+void scLightSpritesAdd(Sint32 id, Sint32 value);
 
-void          scFieldEffectSpawn(Sint32                x,
-                                 Sint32                y,
-                                 Sint32                z,
-                                 Sint32                velocityX,
-                                 Sint32                velocityY,
-                                 Sint32                velocityZ,
-                                 Uint32                flags,
-                                 const EFFECT_OPTIONS *options);
+void scFieldEffectSpawn(Sint32                x,
+                        Sint32                y,
+                        Sint32                z,
+                        Sint32                velocityX,
+                        Sint32                velocityY,
+                        Sint32                velocityZ,
+                        Uint32                flags,
+                        const EFFECT_OPTIONS *options);
 
-void          scJupiterLighthouseUpdateBeam(void);
+void scJupiterLighthouseUpdateBeam(void);
 
 extern Uint32 FieldEffectMediumScript[];
 extern Uint32 FieldEffectLongScript[];
@@ -180,8 +189,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// A shot angel rises and tilts the lid away from its side; the second of the two then lifts both
-// angels and the lid off the well, to the puzzle's jingle.
+// A shot angel rises and tilts the lid away from its side; the second of the
+// two then lifts both angels and the lid off the well, to the puzzle's jingle.
 void scJupiterLighthouseRaiseAngels(Sint32 mode)
 {
     ACTOR     *left   = fdActorGet(ACTOR_LEFT_ANGEL);
@@ -190,7 +199,8 @@ void scJupiterLighthouseRaiseAngels(Sint32 mode)
     FIELD_SPR *sprite = lid->sprite;
     Sint32     i;
 
-    scFieldActorSetPosAndResetMotion(lid, lid->x.fixed, lid->y.fixed, lid->z.fixed);
+    scFieldActorSetPosAndResetMotion(
+        lid, lid->x.fixed, lid->y.fixed, lid->z.fixed);
     if (mode == RISE_LEFT_ANGEL || mode == RISE_LEFT_ANGEL_AND_LID)
     {
         fdScriptPlaySound(SE_RISE_WITH_SPARKS_HIGH);
@@ -238,8 +248,8 @@ void scJupiterLighthouseRaiseAngels(Sint32 mode)
     lid->motionFlags   = ACTOR_FLOATS;
 }
 
-// The left archer shoots its beam at the left angel, which rises; the second angel of the two lifts
-// the lid off.
+// The left archer shoots its beam at the left angel, which rises; the second
+// angel of the two lifts the lid off.
 void scJupiterLighthouseShootAtLeftAngel(void)
 {
     fdScriptSetFlag(FLAG_JUPITER_LIGHTHOUSE_LEFT_ANGEL_SHOT);
@@ -247,7 +257,8 @@ void scJupiterLighthouseShootAtLeftAngel(void)
     scFieldScriptEndLastingPsynergy(0);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
-    scJupiterLighthouseStartBeam(ACTOR_LEFT_ARCHER, ACTOR_LEFT_ANGEL, BEAM_LEFT);
+    scJupiterLighthouseStartBeam(
+        ACTOR_LEFT_ARCHER, ACTOR_LEFT_ANGEL, BEAM_LEFT);
     scFieldScriptWait(40);
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_RIGHT_ANGEL_SHOT) == 0)
     {
@@ -268,8 +279,8 @@ void scJupiterLighthouseShootAtLeftAngel(void)
     fdScriptEnd();
 }
 
-// The right archer shoots its beam at the right angel, which rises; the second angel of the two
-// lifts the lid off.
+// The right archer shoots its beam at the right angel, which rises; the second
+// angel of the two lifts the lid off.
 void scJupiterLighthouseShootAtRightAngel(void)
 {
     fdScriptSetFlag(FLAG_JUPITER_LIGHTHOUSE_RIGHT_ANGEL_SHOT);
@@ -277,7 +288,8 @@ void scJupiterLighthouseShootAtRightAngel(void)
     scFieldScriptEndLastingPsynergy(0);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_WEST, 0);
-    scJupiterLighthouseStartBeam(ACTOR_RIGHT_ARCHER, ACTOR_RIGHT_ANGEL, BEAM_RIGHT);
+    scJupiterLighthouseStartBeam(
+        ACTOR_RIGHT_ARCHER, ACTOR_RIGHT_ANGEL, BEAM_RIGHT);
     scFieldScriptWait(40);
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_LEFT_ANGEL_SHOT) == 0)
     {
@@ -298,8 +310,8 @@ void scJupiterLighthouseShootAtRightAngel(void)
     fdScriptEnd();
 }
 
-// Move (or a push) takes hold of the block on the ledge by an archer statue: the metatile it leaves
-// drops back to the ledge's height.
+// Move (or a push) takes hold of the block on the ledge by an archer statue:
+// the metatile it leaves drops back to the ledge's height.
 void scJupiterLighthouseLiftPathBlock(Sint32 unused, Sint32 actorId)
 {
     ACTOR *actor = fdActorGet(actorId);
@@ -307,11 +319,13 @@ void scJupiterLighthouseLiftPathBlock(Sint32 unused, Sint32 actorId)
     fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, LEDGE_HEIGHT);
 }
 
-// Move sets down the block on the ledge by the archer statue at the west or east end of the aerie.
-// Pushed into the gap at the end of the archer's path (metatile (6, 12) in the west, (57, 12) in
-// the east), it drops in with a heavy thud, the path lights up, and the archer shoots at the angel
-// on its side of the well, which rises and lifts its half of the lid; once both angels have risen
-// the lid is off the well. Set down anywhere else, the block stands in Felix's way.
+// Move sets down the block on the ledge by the archer statue at the west or
+// east end of the aerie. Pushed into the gap at the end of the archer's path
+// (metatile (6, 12) in the west, (57, 12) in the east), it drops in with a
+// heavy thud, the path lights up, and the archer shoots at the angel on its
+// side of the well, which rises and lifts its half of the lid; once both angels
+// have risen the lid is off the well. Set down anywhere else, the block stands
+// in Felix's way.
 void scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -334,7 +348,8 @@ void scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
                     i++;
                     if (i > PATH_BLOCK_LANDING_TICKS - 1)
                         break;
-                } while (actor->y.fixed > actor->groundHeight || actor->velocityY != 0);
+                } while (actor->y.fixed > actor->groundHeight
+                         || actor->velocityY != 0);
             }
             actor->motionFlags = 0;
             scFieldActorStop(MainRoutineStateWork.leaderActorId);
@@ -349,7 +364,8 @@ void scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
         }
         else
         {
-            fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, PATH_BLOCK_TOP_HEIGHT);
+            fdMapGridSetMetatileHeight(
+                actor->x.fixed, actor->z.fixed, 0, PATH_BLOCK_TOP_HEIGHT);
         }
     }
     if (id == ACTOR_RIGHT_PATH_BLOCK)
@@ -369,7 +385,8 @@ void scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
                     i++;
                     if (i > PATH_BLOCK_LANDING_TICKS - 1)
                         break;
-                } while (actor->y.fixed > actor->groundHeight || actor->velocityY != 0);
+                } while (actor->y.fixed > actor->groundHeight
+                         || actor->velocityY != 0);
             }
             actor->motionFlags = 0;
             scFieldActorStop(MainRoutineStateWork.leaderActorId);
@@ -384,7 +401,8 @@ void scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
         }
         else
         {
-            fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, PATH_BLOCK_TOP_HEIGHT);
+            fdMapGridSetMetatileHeight(
+                actor->x.fixed, actor->z.fixed, 0, PATH_BLOCK_TOP_HEIGHT);
         }
     }
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_LEFT_ANGEL_SHOT)
@@ -397,12 +415,13 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Sets up the aerie as the party enters: the window in, the palettes, the chains, the floating
-// platforms the leader may step onto, and the angels and the lid as far as they have risen. Returns
-// 0.
+// Sets up the aerie as the party enters: the window in, the palettes, the
+// chains, the floating platforms the leader may step onto, and the angels and
+// the lid as far as they have risen. Returns 0.
 Sint32 scInit(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     if (MainRoutineStateWork.entrance
             == JUPITER_LIGHTHOUSE_AERIE_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST
         || MainRoutineStateWork.entrance
@@ -414,18 +433,24 @@ Sint32 scInit(void)
     syImportHangingVinePlace(ACTOR_EAST_CHAIN, 1);
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-    fdActorGet(ACTOR_FLOATING_PLATFORM_A)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    fdActorGet(ACTOR_FLOATING_PLATFORM_B)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    fdActorGet(ACTOR_FLOATING_PLATFORM_C)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    fdActorGet(ACTOR_FLOATING_PLATFORM_D)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    fdActorGet(ACTOR_FLOATING_PLATFORM_E)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    fdActorGet(ACTOR_FLOATING_PLATFORM_F)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
+    fdActorGet(ACTOR_FLOATING_PLATFORM_A)->priorityFlags |=
+        ACTOR_PRIORITY_PLATFORM;
+    fdActorGet(ACTOR_FLOATING_PLATFORM_B)->priorityFlags |=
+        ACTOR_PRIORITY_PLATFORM;
+    fdActorGet(ACTOR_FLOATING_PLATFORM_C)->priorityFlags |=
+        ACTOR_PRIORITY_PLATFORM;
+    fdActorGet(ACTOR_FLOATING_PLATFORM_D)->priorityFlags |=
+        ACTOR_PRIORITY_PLATFORM;
+    fdActorGet(ACTOR_FLOATING_PLATFORM_E)->priorityFlags |=
+        ACTOR_PRIORITY_PLATFORM;
+    fdActorGet(ACTOR_FLOATING_PLATFORM_F)->priorityFlags |=
+        ACTOR_PRIORITY_PLATFORM;
     scJupiterLighthousePlaceRaisedActors();
     return 0;
 }
 
-// Lays out the path blocks: gone into their gaps, their paths lit, for each angel already shot, and
-// glowing where they stand otherwise. Returns 0.
+// Lays out the path blocks: gone into their gaps, their paths lit, for each
+// angel already shot, and glowing where they stand otherwise. Returns 0.
 Sint32 scPrepareMap(void)
 {
     ACTOR *actor;
@@ -441,11 +466,13 @@ Sint32 scPrepareMap(void)
     else
     {
         scLightSpritesAdd(ACTOR_LEFT_PATH_BLOCK, GLOW_PATH_EAST_SOUTH);
-        fdActorGet(ACTOR_LEFT_PATH_BLOCK)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+        fdActorGet(ACTOR_LEFT_PATH_BLOCK)->priorityFlags |=
+            ACTOR_PRIORITY_IGNORES_RISES;
     }
     actor              = fdActorGet(ACTOR_LEFT_PATH_BLOCK);
     actor->motionFlags = 0;
-    fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, PATH_BLOCK_TOP_HEIGHT);
+    fdMapGridSetMetatileHeight(
+        actor->x.fixed, actor->z.fixed, 0, PATH_BLOCK_TOP_HEIGHT);
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_RIGHT_ANGEL_SHOT))
     {
         fdActorSetPos(ACTOR_RIGHT_PATH_BLOCK, 0, 0);
@@ -455,13 +482,15 @@ Sint32 scPrepareMap(void)
     else
     {
         scLightSpritesAdd(ACTOR_RIGHT_PATH_BLOCK, GLOW_PATH_WEST_SOUTH);
-        fdActorGet(ACTOR_RIGHT_PATH_BLOCK)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+        fdActorGet(ACTOR_RIGHT_PATH_BLOCK)->priorityFlags |=
+            ACTOR_PRIORITY_IGNORES_RISES;
     }
     actor              = fdActorGet(ACTOR_RIGHT_PATH_BLOCK);
     actor->motionFlags = 0;
-    fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, PATH_BLOCK_TOP_HEIGHT);
-    // The archer statues cannot be pushed (fdLeaderCanPushObjectAhead refuses an actor whose
-    // sceneCount is set).
+    fdMapGridSetMetatileHeight(
+        actor->x.fixed, actor->z.fixed, 0, PATH_BLOCK_TOP_HEIGHT);
+    // The archer statues cannot be pushed (fdLeaderCanPushObjectAhead refuses
+    // an actor whose sceneCount is set).
     fdActorGet(ACTOR_LEFT_ARCHER)->sceneCount  = 1;
     fdActorGet(ACTOR_RIGHT_ARCHER)->sceneCount = 1;
     return 0;
@@ -478,15 +507,16 @@ Sint32 scPrepareMap(void)
 
 extern Sint32 WhirlwindEndScript[];
 
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// The ROM's callers here are compiled against this form, which returns an
+// Sint32 where the definition returns a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 #include "shared/whirlwind_update.c"
 #include "shared/whirlwind_spawn.c"
 #include "shared/actor_emit_smoke.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 
-// An actor's update: flickers its sprite between filled and its beam's colours, a step a tick.
+// An actor's update: flickers its sprite between filled and its beam's colours,
+// a step a tick.
 void scJupiterLighthouseFlickerBeam(ACTOR *actor)
 {
     Uint8 *fill  = &DecodeFillByte;
@@ -518,12 +548,14 @@ void scJupiterLighthouseStopBeamFlicker(ACTOR *actor)
     fdActorSetSpriteColorMode(actor, SPRITE_COLOR_GBR);
 }
 
-// The beam's pictures, at a byte a pixel: four 8 by 8 sparkles, and the 32 by 16 golden trident.
+// The beam's pictures, at a byte a pixel: four 8 by 8 sparkles, and the 32 by
+// 16 golden trident.
 #define SPARKLE_BYTES (4 * 8 * 8)
 #define TRIDENT_BYTES (32 * 16)
 
-// An archer's beam (scJupiterLighthouseStartBeam), in the menu's heap slot: the sparks' and the
-// trident's pictures and sprites, the beam's path, and where its steps have reached.
+// An archer's beam (scJupiterLighthouseStartBeam), in the menu's heap slot: the
+// sparks' and the trident's pictures and sprites, the beam's path, and where
+// its steps have reached.
 typedef struct BEAM_STATE
 {
     Uint8      tiles[TRIDENT_BYTES];
@@ -568,8 +600,9 @@ typedef enum BEAM_STEP
 // The ticks a spark lives, as it fades through its four pictures.
 #define BEAM_SPARK_TICKS 16
 
-// An event: one tick of an archer's beam, step by step: its sparks gather, the golden trident grows
-// and is carried to the angel, and shrinks there as the angel starts to flicker.
+// An event: one tick of an archer's beam, step by step: its sparks gather, the
+// golden trident grows and is carried to the angel, and shrinks there as the
+// angel starts to flicker.
 void scJupiterLighthouseUpdateBeam(void)
 {
     BEAM_STATE *state   = RamHeapSlots->menuState;
@@ -589,14 +622,14 @@ void scJupiterLighthouseUpdateBeam(void)
     switch (state->step)
     {
         case BEAM_GATHER:
-            state->duration  = 30;
-            aside            = state->side == BEAM_LEFT ? toFIXED(10) : -toFIXED(10);
-            a[0]             = state->from[0] - aside;
-            a[1]             = state->from[1] + toFIXED(24);
-            a[2]             = state->from[2];
-            b[0]             = state->from[0];
-            b[1]             = state->from[1];
-            b[2]             = state->from[2];
+            state->duration = 30;
+            aside = state->side == BEAM_LEFT ? toFIXED(10) : -toFIXED(10);
+            a[0]  = state->from[0] - aside;
+            a[1]  = state->from[1] + toFIXED(24);
+            a[2]  = state->from[2];
+            b[0]  = state->from[0];
+            b[1]  = state->from[1];
+            b[2]  = state->from[2];
             state->pointA[0] = LERP(a[0], b[0], t, state->duration);
             state->pointA[1] = LERP(a[1], b[1], t, state->duration);
             state->pointA[2] = LERP(a[2], b[2], t, state->duration);
@@ -611,14 +644,14 @@ void scJupiterLighthouseUpdateBeam(void)
             }
             break;
         case BEAM_GROW:
-            state->duration  = 60;
-            aside            = state->side == BEAM_LEFT ? toFIXED(30) : -toFIXED(30);
-            a[0]             = state->from[0];
-            a[1]             = state->from[1];
-            a[2]             = state->from[2];
-            b[0]             = state->from[0] - aside;
-            b[1]             = state->from[1];
-            b[2]             = state->from[2];
+            state->duration = 60;
+            aside = state->side == BEAM_LEFT ? toFIXED(30) : -toFIXED(30);
+            a[0]  = state->from[0];
+            a[1]  = state->from[1];
+            a[2]  = state->from[2];
+            b[0]  = state->from[0] - aside;
+            b[1]  = state->from[1];
+            b[2]  = state->from[2];
             state->pointA[0] = LERP(a[0], b[0], t, state->duration);
             state->pointA[1] = LERP(a[1], b[1], t, state->duration);
             state->pointA[2] = LERP(a[2], b[2], t, state->duration);
@@ -636,7 +669,7 @@ void scJupiterLighthouseUpdateBeam(void)
         case BEAM_SPREAD:
             if (state->frame == 0)
                 state->still = 1;
-            aside             = state->side == BEAM_LEFT ? toFIXED(1) / 2 : -toFIXED(1) / 2;
+            aside = state->side == BEAM_LEFT ? toFIXED(1) / 2 : -toFIXED(1) / 2;
             state->pointA[0] += aside;
             state->pointB[0] += aside;
             if (state->frame == 14)
@@ -648,15 +681,19 @@ void scJupiterLighthouseUpdateBeam(void)
         case BEAM_CARRY:
             if (t == 0)
                 sySoundPlay(SE_PSYNERGY_SPARKLE);
-            state->carried[0] =
-                ((state->from[0] >> 2)
-                 + ((state->to[0] >> 2) - (state->from[0] >> 2)) * t / BEAM_CARRY_TICKS)
-                << 2;
-            state->carried[1] = LERP(state->from[1], state->to[1], t, BEAM_CARRY_TICKS);
-            state->carried[2] = LERP(state->from[2], state->to[2], t, BEAM_CARRY_TICKS);
-            fdActorSetPosAndResetMotion(
-                carrier, state->carried[0], state->carried[1], state->carried[2]);
-            aside            = state->side == BEAM_LEFT ? toFIXED(16) : -toFIXED(16);
+            state->carried[0] = ((state->from[0] >> 2)
+                                 + ((state->to[0] >> 2) - (state->from[0] >> 2))
+                                       * t / BEAM_CARRY_TICKS)
+                             << 2;
+            state->carried[1] =
+                LERP(state->from[1], state->to[1], t, BEAM_CARRY_TICKS);
+            state->carried[2] =
+                LERP(state->from[2], state->to[2], t, BEAM_CARRY_TICKS);
+            fdActorSetPosAndResetMotion(carrier,
+                                        state->carried[0],
+                                        state->carried[1],
+                                        state->carried[2]);
+            aside = state->side == BEAM_LEFT ? toFIXED(16) : -toFIXED(16);
             state->pointA[0] = state->carried[0] - aside;
             state->pointA[1] = state->carried[1];
             state->pointA[2] = state->carried[2];
@@ -705,7 +742,8 @@ void scJupiterLighthouseUpdateBeam(void)
     large->x = pos[0];
     large->y = pos[2];
     syImportEffectSpriteDraw(large);
-    for (i = 0, spark = state->sparks, sprite = state->sprites; i <= 7; i++, sprite++, spark++)
+    for (i = 0, spark = state->sparks, sprite = state->sprites; i <= 7;
+         i++, sprite++, spark++)
     {
         if (spark->age == 0)
         {
@@ -748,11 +786,11 @@ void scJupiterLighthouseUpdateBeam(void)
 
 #undef LERP
 
-// An archer shoots its beam at an angel: loads the sparks and the trident into VRAM and holds the
-// script until the beam's event has finished.
+// An archer shoots its beam at an angel: loads the sparks and the trident into
+// VRAM and holds the script until the beam's event has finished.
 void scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side)
 {
-    BEAM_STATE *state   = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(BEAM_STATE));
+    BEAM_STATE *state = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(BEAM_STATE));
     ACTOR      *carrier = FieldStateWork->camera;
     EFFECT_SPR *sprite;
     BEAM_SPARK *spark;
@@ -765,7 +803,8 @@ void scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side)
 
     state->archer = fdActorGet(archerId);
     state->angel  = fdActorGet(angelId);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE), state);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE),
+                         state);
     smallEntry       = syVRAMCacheFindFreeEntry();
     smallTile        = mnVRAMLoad(smallEntry, SPARKLE_BYTES, state);
     state->smallTile = smallTile;
@@ -781,7 +820,8 @@ void scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side)
         sprite->depth         = OAM_DEPTH_WINDOW;
         spark->age            = age;
     }
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GOLDEN_TRIDENT), state);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GOLDEN_TRIDENT),
+                         state);
     largeEntry       = syVRAMCacheFindFreeEntry();
     largeTile        = mnVRAMLoad(largeEntry, TRIDENT_BYTES, state);
     state->largeTile = largeTile;
@@ -817,7 +857,8 @@ void scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side)
     carrier->speedLimit   = toFIXED(1) / 2;
     carrier->acceleration = toFIXED(1) / 2;
     fdActorStartIdle(carrier);
-    scFieldActorSetMoveTargetFX(carrier, state->carried[0], state->carried[1], state->carried[2]);
+    scFieldActorSetMoveTargetFX(
+        carrier, state->carried[0], state->carried[1], state->carried[2]);
     fdScriptPlaySound(SE_SWIRL);
     scJupiterLighthouseStartBeamFlicker(state->archer);
     scFieldScriptWait(40);
@@ -869,9 +910,9 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #include "shared/cracked_tile_drop_in.c"
 #include "shared/cracked_tile_step.c"
 
-// Unused here, where there is no cracked floor to fall through: in the rooms with one, it puts the
-// leader who has fallen through on the metatile the flag bytes saved, offset by (dx, dz), and
-// starts the screen transition.
+// Unused here, where there is no cracked floor to fall through: in the rooms
+// with one, it puts the leader who has fallen through on the metatile the flag
+// bytes saved, offset by (dx, dz), and starts the screen transition.
 UNUSED void scCrackedTilePlaceLanding(Sint32 dx, Sint32 dz, Sint32 transition)
 {
     ACTOR           *actor = fdActorGet(MainRoutineStateWork.leaderActorId);

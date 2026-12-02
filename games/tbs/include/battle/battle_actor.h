@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_BATTLE_ACTOR_H
 #define ALCHEMY_BATTLE_ACTOR_H
 
-// BATTLE_ACTOR, the view of ACTOR one battle function gives a unit its sprites through.
+// BATTLE_ACTOR, the view of ACTOR one battle function gives a unit its sprites
+// through.
 
 #include "edition.h"
 #include "static_assert.h"
@@ -10,9 +11,10 @@
 
 struct ACTOR;
 
-// ACTOR, field for field, as btObjectSpawnObjectsForList sees a battle unit's actor while it gives
-// it its sprites: the sprite word untyped (void *), and the cursor, wait and userValue unsigned.
-// The plain form reads the actor through ACTOR.
+// ACTOR, field for field, as btObjectSpawnObjectsForList sees a battle unit's
+// actor while it gives it its sprites: the sprite word untyped (void *), and
+// the cursor, wait and userValue unsigned. The plain form reads the actor
+// through ACTOR.
 typedef struct BATTLE_ACTOR
 {
     const Sint32        *script;
@@ -38,7 +40,8 @@ typedef struct BATTLE_ACTOR
     Sint32               bounce;
     Sint32               gravity;
     Sint32               sceneWord;
-    void                *sprite; // one sprite, or a list of a two-part enemy's two
+    void                *sprite; // one sprite, or a list of a two-part enemy's
+                                 // two
     Uint8                spriteStorageKind;
     Uint8                motionFlags;
     Uint8                arrivalAxis;
@@ -60,9 +63,10 @@ typedef struct BATTLE_ACTOR
     void                 (*update)(struct ACTOR *actor);
 } BATTLE_ACTOR;
 
-// The gravity a battle unit falls under, about 0.67 pixels a tick per tick in 16.16:
-// btMotionReturnToSpot sets it whenever a unit goes back to its spot, and effects that change a
-// unit's gravity for a leap or a lift give it this one back.
+// The gravity a battle unit falls under, about 0.67 pixels a tick per tick in
+// 16.16: btMotionReturnToSpot sets it whenever a unit goes back to its spot,
+// and effects that change a unit's gravity for a leap or a lift give it this
+// one back.
 #define BATTLE_UNIT_GRAVITY (toFIXED(67) / 100)
 
 STATIC_ASSERT(sizeof(BATTLE_ACTOR) == 112);

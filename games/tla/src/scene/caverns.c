@@ -1,14 +1,16 @@
-// The four small caves that each keep a Summon's stone tablet, in four scenes that share this
-// overlay. In Indra Cavern, west of where the Lemurian ship lands on Indra (SceneIdIndraCavern),
-// Lash ties a rope up to a ledge and Move pushes a stone pillar across a gap, so that Felix can
-// leap to Zagan's tablet (scCavernsJumpEastAcrossGap). In Osenia Cavern, far north of Mikasalla
-// (OseniaCavern), a maze of rocks walls Megaera's tablet in: Felix climbs down a hole into a
-// tunnel, and Scoop digs the hole at its other end (scCavernsScoopOseniaPassage). In Atteka Cavern,
-// which only the flying ship reaches (AttekaCavern), Parch dries the pool before Coatlicue's
-// tablet (scCavernsParchAttekaWater). In Angara Cavern, north of Loho (AngaraCavern), a stone door
-// leads down to Haurus's chamber (scCavernsOpenAngaraDoor), where two grey spiral blocks are
-// pushed, Moved and Carried until one stands on the other as a step up to the tablet
-// (scCavernsFinishMovingAngaraBlock).
+// The four small caves that each keep a Summon's stone tablet, in four scenes
+// that share this overlay. In Indra Cavern, west of where the Lemurian ship
+// lands on Indra (SceneIdIndraCavern), Lash ties a rope up to a ledge and Move
+// pushes a stone pillar across a gap, so that Felix can leap to Zagan's tablet
+// (scCavernsJumpEastAcrossGap). In Osenia Cavern, far north of Mikasalla
+// (OseniaCavern), a maze of rocks walls Megaera's tablet in: Felix climbs down
+// a hole into a tunnel, and Scoop digs the hole at its other end
+// (scCavernsScoopOseniaPassage). In Atteka Cavern, which only the flying ship
+// reaches (AttekaCavern), Parch dries the pool before Coatlicue's tablet
+// (scCavernsParchAttekaWater). In Angara Cavern, north of Loho (AngaraCavern),
+// a stone door leads down to Haurus's chamber (scCavernsOpenAngaraDoor), where
+// two grey spiral blocks are pushed, Moved and Carried until one stands on the
+// other as a step up to the tablet (scCavernsFinishMovingAngaraBlock).
 
 #include "field/script_inline.h"
 #include "field/actor_script.h"
@@ -18,11 +20,12 @@
 #include "field/map_grid.h"
 #include "field/field_psynergy_state.h"
 
-// Story flags: Osenia Cavern's passage dug open by Scoop, Atteka Cavern's water dried by Parch.
+// Story flags: Osenia Cavern's passage dug open by Scoop, Atteka Cavern's water
+// dried by Parch.
 #define FLAG_OSENIA_CAVERN_SCOOPED   0x9af
 #define FLAG_ATTEKA_CAVERN_PARCHED   0x917
-// Angara Cavern: one block carried on top of the other, and the metatiles about the block's path
-// raised while it moves.
+// Angara Cavern: one block carried on top of the other, and the metatiles about
+// the block's path raised while it moves.
 #define FLAG_ANGARA_BLOCK_ON_TOP     FLAG_SCENE_TEMP(0x12)
 #define FLAG_ANGARA_METATILES_RAISED FLAG_SCENE_TEMP(0x13)
 // Indra Cavern: set once Lash has tied the rope between its posts.
@@ -31,18 +34,19 @@
 // The map metatiles the caves' step, examine and Psynergy cues answer.
 typedef enum CAVERNS_METATILE_BEHAVIOR
 {
-    // Osenia Cavern's two holes down to the tunnel: the west one, and the one Scoop digs. Each
-    // takes the number of the exit it leads down by.
-    METATILE_BEHAVIOR_WEST_HOLE    = 2,
+    METATILE_BEHAVIOR_WEST_HOLE    = 2,  // Osenia Cavern's two holes down to
+                                         // the tunnel: the west one, and the
+                                         // one Scoop digs. Each takes the
+                                         // number of the exit it leads down by.
     METATILE_BEHAVIOR_SCOOPED_HOLE = 3,
-    // The sand in the pocket of rocks where Scoop digs the second hole.
-    METATILE_BEHAVIOR_SCOOP_SAND   = 10,
-    // Indra Cavern's ledge edge by Zagan's tablet, over the gap.
-    METATILE_BEHAVIOR_GAP_EDGE     = 10,
-    // Atteka Cavern's green pool before Coatlicue's tablet.
-    METATILE_BEHAVIOR_GREEN_POOL   = 60,
-    // Angara Cavern's stone door to Haurus's chamber, which takes the number of the exit it leads
-    // through.
+    METATILE_BEHAVIOR_SCOOP_SAND   = 10, // The sand in the pocket of rocks
+                                         // where Scoop digs the second hole.
+    METATILE_BEHAVIOR_GAP_EDGE     = 10, // Indra Cavern's ledge edge by Zagan's
+                                         // tablet, over the gap.
+    METATILE_BEHAVIOR_GREEN_POOL   = 60, // Atteka Cavern's green pool before
+                                         // Coatlicue's tablet.
+    // Angara Cavern's stone door to Haurus's chamber, which takes the number of
+    // the exit it leads through.
     METATILE_BEHAVIOR_HAURUS_DOOR  = 8
 } CAVERNS_METATILE_BEHAVIOR;
 
@@ -117,9 +121,10 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 #include "shared/actor_wait_until_landed.c"
 
-// Nothing visible happens: Angara Cavern's two spiral blocks are made solid where they stand. The
-// ground under each is raised by a block's height, two steps, and its metatile marked as one the
-// leader jumps onto, so that Felix can climb onto a block and stand on it.
+// Nothing visible happens: Angara Cavern's two spiral blocks are made solid
+// where they stand. The ground under each is raised by a block's height, two
+// steps, and its metatile marked as one the leader jumps onto, so that Felix
+// can climb onto a block and stand on it.
 void scCavernsPlaceAngaraBlocks(const Sint16 *data)
 {
     const Uint16 *ids    = (const Uint16 *)data;
@@ -135,8 +140,9 @@ void scCavernsPlaceAngaraBlocks(const Sint16 *data)
         actor->collisionFlags = 0;
         actor->bounce         = 0;
         fdActorSetSpriteFlags((ACTOR *)actor, 0);
-        height =
-            METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed)) + 2;
+        height = METATILE_HEIGHT_STEPS(
+                     fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed))
+               + 2;
         fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, height);
         fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 2, height);
         metatile = scMapMetatileGetAttributes(
@@ -150,8 +156,8 @@ void scCavernsPlaceAngaraBlocks(const Sint16 *data)
     if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         sySynch(1);
-        leader->y.fixed = leader->groundHeight =
-            fdMapGetTerrainHeight(leader->layer, leader->x.fixed, leader->z.fixed);
+        leader->y.fixed = leader->groundHeight = fdMapGetTerrainHeight(
+            leader->layer, leader->x.fixed, leader->z.fixed);
         leader->velocityY = 0;
         leader->targetY   = ACTOR_NO_TARGET;
         fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
@@ -170,28 +176,30 @@ static __inline__ Sint32 scActorGetPixelZ(ACTOR *actor)
     return actor->z.part[0].integer;
 }
 
-// Sets the layer 2 metatile at (x, z), 16.16 pixels, to the ground height there plus offset, in
-// height steps, with `height` keeping it.
-#define SET_METATILE_HEIGHT(x, z)                                                                  \
-    height = METATILE_HEIGHT_STEPS(scCavernsGetLayer2Height(x, z)) + offset;                       \
+// Sets the layer 2 metatile at (x, z), 16.16 pixels, to the ground height there
+// plus offset, in height steps, with `height` keeping it.
+#define SET_METATILE_HEIGHT(x, z)                                              \
+    height = METATILE_HEIGHT_STEPS(scCavernsGetLayer2Height(x, z)) + offset;   \
     scFieldMapGridSetMetatileHeight(x, z, 2, height)
 
-// The z of Angara Cavern's two rows of metatiles the blocks start in: the second block's, and the
-// first's south of it.
+// The z of Angara Cavern's two rows of metatiles the blocks start in: the
+// second block's, and the first's south of it.
 #define ANGARA_NORTH_ROW_Z 536
 #define ANGARA_SOUTH_ROW_Z 552
 
-// Nothing visible happens: while a spiral block moves, the floor around its path in Angara's
-// chamber is raised out of its way (`offset` 1) and lowered back afterwards (-1), by eight steps:
-// the two metatiles by the ledge while the block is up on it, else the three metatiles of whichever
-// of the two rows the block is not in.
+// Nothing visible happens: while a spiral block moves, the floor around its
+// path in Angara's chamber is raised out of its way (`offset` 1) and lowered
+// back afterwards (-1), by eight steps: the two metatiles by the ledge while
+// the block is up on it, else the three metatiles of whichever of the two rows
+// the block is not in.
 void scCavernsShiftAngaraMetatileHeights(Sint32 offset)
 {
     ACTOR *block = FieldStateWork->movedBlock;
     Sint32 height;
 
     offset <<= 3;
-    if (block->y.part[0].integer > 31 || fdScriptGetFlag(FLAG_ANGARA_METATILES_RAISED))
+    if (block->y.part[0].integer > 31
+        || fdScriptGetFlag(FLAG_ANGARA_METATILES_RAISED))
     {
         SET_METATILE_HEIGHT(toFIXED(568), toFIXED(ANGARA_NORTH_ROW_Z));
         SET_METATILE_HEIGHT(toFIXED(584), toFIXED(ANGARA_SOUTH_ROW_Z));
@@ -206,8 +214,8 @@ void scCavernsShiftAngaraMetatileHeights(Sint32 offset)
         SET_METATILE_HEIGHT(toFIXED(536), toFIXED(ANGARA_SOUTH_ROW_Z));
         SET_METATILE_HEIGHT(toFIXED(552), toFIXED(ANGARA_SOUTH_ROW_Z));
         SET_METATILE_HEIGHT(toFIXED(568), toFIXED(ANGARA_SOUTH_ROW_Z));
-        // DEAD: offset is 8 or -8, never 6, so this branch only clears the flag; the ROM keeps the
-        // compare and the set.
+        // DEAD: offset is 8 or -8, never 6, so this branch only clears the
+        // flag; the ROM keeps the compare and the set.
         if (offset == 6)
             fdScriptSetFlag(FLAG_ANGARA_METATILES_RAISED);
         else
@@ -221,10 +229,10 @@ void scCavernsShiftAngaraMetatileHeights(Sint32 offset)
     }
 }
 
-// Nothing visible happens as Felix starts to push, Move or Carry one of the two spiral blocks in
-// Angara Cavern's chamber: the game finds the block (the one ahead of him, or the one the
-// Psynergy's hand holds) and lowers the ground under it back to the floor, so that the block can
-// leave its metatile.
+// Nothing visible happens as Felix starts to push, Move or Carry one of the two
+// spiral blocks in Angara Cavern's chamber: the game finds the block (the one
+// ahead of him, or the one the Psynergy's hand holds) and lowers the ground
+// under it back to the floor, so that the block can leave its metatile.
 void scCavernsStartMovingAngaraBlock(void)
 {
     FIXED               pos[3];
@@ -266,23 +274,27 @@ void scCavernsStartMovingAngaraBlock(void)
         state->movedBlock = actor;
         scCavernsShiftAngaraMetatileHeights(1);
     }
-    height = METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed)) - 2;
+    height = METATILE_HEIGHT_STEPS(
+                 fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed))
+           - 2;
     fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, height);
     fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 2, height);
-    scMapMetatileSetAttributes(
-        0, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed), actor->sceneWord);
+    scMapMetatileSetAttributes(0,
+                               FIELD_METATILE(actor->x.fixed),
+                               FIELD_METATILE(actor->z.fixed),
+                               actor->sceneWord);
 }
 
-// A dust puff loses a DUST_DRAG_X-th of its speed east or west each tick, and a DUST_DRAG_Z-th of
-// its speed north or south.
+// A dust puff loses a DUST_DRAG_X-th of its speed east or west each tick, and a
+// DUST_DRAG_Z-th of its speed north or south.
 enum
 {
     DUST_DRAG_X = 12,
     DUST_DRAG_Z = 10
 };
 
-// One puff of the ring of dust a fallen block throws up: each tick it drifts outwards, slows, grows
-// and spins.
+// One puff of the ring of dust a fallen block throws up: each tick it drifts
+// outwards, slows, grows and spins.
 void scCavernsDriftDust(FIELD_OBJECT *object)
 {
     FIELD_EFFECT *effect      = &object->effect;
@@ -297,8 +309,8 @@ void scCavernsDriftDust(FIELD_OBJECT *object)
     effect->sprite->rotation += effect->spin;
 }
 
-// The block stacked on top of the other, each tick: Felix is drawn in front of it while he stands
-// south of it, and behind it otherwise.
+// The block stacked on top of the other, each tick: Felix is drawn in front of
+// it while he stands south of it, and behind it otherwise.
 void scCavernsLayerLeaderByTopBlock(ACTOR *actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -309,16 +321,18 @@ void scCavernsLayerLeaderByTopBlock(ACTOR *actor)
     }
     else
     {
-        leader->priorityFlags &= ~(ACTOR_PRIORITY_UNDERFOOT | ACTOR_PRIORITY_OVERHEAD);
+        leader->priorityFlags &=
+            ~(ACTOR_PRIORITY_UNDERFOOT | ACTOR_PRIORITY_OVERHEAD);
     }
 }
 
-// When a push, Move or Carry has finished moving one of the spiral blocks in Angara Cavern's
-// chamber, a block left with no ground under it drops: onto the floor below with a thump and a ring
-// of dust, or onto the other block, where it stays, the two stacked into a step up to Haurus's
-// tablet. Then the ground under the block rises again so that it stands solid where it is. A block
-// dropping onto a metatile that has a behaviour sinks out of sight instead, as a yellow block, and
-// is gone.
+// When a push, Move or Carry has finished moving one of the spiral blocks in
+// Angara Cavern's chamber, a block left with no ground under it drops: onto the
+// floor below with a thump and a ring of dust, or onto the other block, where
+// it stays, the two stacked into a step up to Haurus's tablet. Then the ground
+// under the block rises again so that it stands solid where it is. A block
+// dropping onto a metatile that has a behaviour sinks out of sight instead, as
+// a yellow block, and is gone.
 void scCavernsFinishMovingAngaraBlock(void)
 {
     FIXED               velocity[3];
@@ -347,13 +361,15 @@ void scCavernsFinishMovingAngaraBlock(void)
     {
         scCavernsShiftAngaraMetatileHeights(-1);
     }
-    if (fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed) != actor->y.fixed)
+    if (fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed)
+        != actor->y.fixed)
     {
         actor->layer       = 2;
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         actor->bounce      = 0;
         sySynch(1);
-        kind = fdMapGridGetMetatileBehaviorAt(2, actor->x.fixed, actor->z.fixed);
+        kind =
+            fdMapGridGetMetatileBehaviorAt(2, actor->x.fixed, actor->z.fixed);
         if (kind != 0)
         {
             actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -362,10 +378,11 @@ void scCavernsFinishMovingAngaraBlock(void)
             // FAKEMATCH(temporary): sum holds kind + 2 for the one call; as
             // * kind + 2 at its use.
             sum                   = kind + 2;
-            spawned               = scPlaceTranslucentBlackActorFX(actor->x.fixed,
-                                                     0,
-                                                     actor->z.fixed + FIELD_METATILE_ORIGIN(sum),
-                                                     SPRITE_YELLOW_BLOCK);
+            spawned               = scPlaceTranslucentBlackActorFX(
+                actor->x.fixed,
+                0,
+                actor->z.fixed + FIELD_METATILE_ORIGIN(sum),
+                SPRITE_YELLOW_BLOCK);
             sySoundPlay(SE_DUST_PUFF);
             scActorWaitUntilLanded(actor);
             scActorWaitUntilLanded(actor);
@@ -393,18 +410,20 @@ void scCavernsFinishMovingAngaraBlock(void)
                 velocity[2]  = sySin(angle) * 2;
                 velocity[0] += velocity[0] >> 1;
                 velocity[0] += (Uint16)(syRandom() * 3 >> 2) - (toFIXED(3) / 8);
-                velocity[2] += (Uint16)(syRandom() * 3 >> 3) - (toFIXED(3) / 16);
+                velocity[2] +=
+                    (Uint16)(syRandom() * 3 >> 3) - (toFIXED(3) / 16);
                 // FAKEMATCH(dead): sum, never read again, assigned the flags
                 // * inside the call's arguments.
-                scFieldEffectSpawn(actor->x.fixed,
-                                   actor->y.fixed,
-                                   actor->z.fixed,
-                                   velocity[0],
-                                   velocity[1],
-                                   velocity[2],
-                                   sum = EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE
-                                       | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
-                                   &options);
+                scFieldEffectSpawn(
+                    actor->x.fixed,
+                    actor->y.fixed,
+                    actor->z.fixed,
+                    velocity[0],
+                    velocity[1],
+                    velocity[2],
+                    sum = EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE
+                        | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
+                    &options);
                 i++;
             } while (i <= DUST_RING_PUFFS);
         }
@@ -423,7 +442,9 @@ void scCavernsFinishMovingAngaraBlock(void)
             syGameFlagSet(FLAG_ANGARA_BLOCK_ON_TOP);
         }
     }
-    height = METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed)) + 2;
+    height = METATILE_HEIGHT_STEPS(
+                 fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed))
+           + 2;
     fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, height);
     fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 2, height);
     value = scMapMetatileGetAttributes(
@@ -472,13 +493,15 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Indra Cavern's row of metatiles the pillar stands and moves in (z 168), and the column of its
-// metatile marked as a gap to jump onto, which is copied under the pillar.
+// Indra Cavern's row of metatiles the pillar stands and moves in (z 168), and
+// the column of its metatile marked as a gap to jump onto, which is copied
+// under the pillar.
 #define INDRA_PILLAR_ROW 10
 #define INDRA_GAP_COLUMN 16
 
-// Indra Cavern's things: the post on the floor with the rope Lash throws, the post up on the east
-// ledge it is tied to, and the stone pillar Move pushes across the gap between the ledges.
+// Indra Cavern's things: the post on the floor with the rope Lash throws, the
+// post up on the east ledge it is tied to, and the stone pillar Move pushes
+// across the gap between the ledges.
 typedef enum INDRA_CAVERN_ACTOR_ID
 {
     ACTOR_LOWER_ROPE_POST = ACTOR_FIRST_PLACED,
@@ -486,16 +509,17 @@ typedef enum INDRA_CAVERN_ACTOR_ID
     ACTOR_PILLAR
 } INDRA_CAVERN_ACTOR_ID;
 
-// Indra Cavern on entry: the rope lies by its post, or runs up to the ledge once Lash has tied it
-// (FLAG_INDRA_ROPE_TIED); the stone pillar stands still, and its metatile is one the leader jumps
-// onto.
+// Indra Cavern on entry: the rope lies by its post, or runs up to the ledge
+// once Lash has tied it (FLAG_INDRA_ROPE_TIED); the stone pillar stands still,
+// and its metatile is one the leader jumps onto.
 void scCavernsInitIndra(void)
 {
     ACTOR *actor;
 
     fdActorGetById(ACTOR_FELIX)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdRopeInit();
-    fdRopePlace(0, FLAG_INDRA_ROPE_TIED, ACTOR_LOWER_ROPE_POST, ACTOR_UPPER_ROPE_POST);
+    fdRopePlace(
+        0, FLAG_INDRA_ROPE_TIED, ACTOR_LOWER_ROPE_POST, ACTOR_UPPER_ROPE_POST);
     actor              = fdActorGetById(ACTOR_PILLAR);
     actor->motionFlags = 0;
     {
@@ -506,17 +530,21 @@ void scCavernsInitIndra(void)
     }
 }
 
-// Move on the stone pillar at the edge of the ledge by Zagan's tablet pushes it one metatile east
-// into the gap; afterwards its new metatile is the one the leader jumps onto, and the metatiles it
-// left are plain floor again.
+// Move on the stone pillar at the edge of the ledge by Zagan's tablet pushes it
+// one metatile east into the gap; afterwards its new metatile is the one the
+// leader jumps onto, and the metatiles it left are plain floor again.
 void scCavernsMoveIndraPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor       = fdActorGetById(id);
 
     actor->motionFlags = 0;
     fdMapCopyMetatileAttributeRect(13, 12, 2, 1, 13, INDRA_PILLAR_ROW);
-    fdMapCopyMetatileAttributeRect(
-        INDRA_GAP_COLUMN, INDRA_PILLAR_ROW, 1, 1, FIELD_METATILE(actor->x.fixed), INDRA_PILLAR_ROW);
+    fdMapCopyMetatileAttributeRect(INDRA_GAP_COLUMN,
+                                   INDRA_PILLAR_ROW,
+                                   1,
+                                   1,
+                                   FIELD_METATILE(actor->x.fixed),
+                                   INDRA_PILLAR_ROW);
 }
 
 Bool scCavernsJumpAcross(ACTOR *actor, FIELD_COORDINATE *pos)
@@ -554,17 +582,18 @@ Bool scCavernsJumpAcross(ACTOR *actor, FIELD_COORDINATE *pos)
     return FALSE;
 }
 
-// Walking east off the ledge by Zagan's tablet in Indra Cavern (metatile (12, 10)) makes Felix
-// spring and leap two metatiles east over the gap, when nothing blocks where he would land.
+// Walking east off the ledge by Zagan's tablet in Indra Cavern (metatile (12,
+// 10)) makes Felix spring and leap two metatiles east over the gap, when
+// nothing blocks where he would land.
 void scCavernsJumpEastAcrossGap(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 position[3];
     FIXED  x;
 
-    // Once Move has pushed the stone pillar east into the gap, Felix does not leap: walking east
-    // from the ledge he steps onto the pillar's top, level with the ledges, and on onto the far
-    // ledge by the rope's post.
+    // Once Move has pushed the stone pillar east into the gap, Felix does not
+    // leap: walking east from the ledge he steps onto the pillar's top, level
+    // with the ledges, and on onto the far ledge by the rope's post.
     x  = leader->x.fixed;
     x += toFIXED(32);
     SET_VECTOR(position, x, leader->y.fixed, leader->z.fixed);
@@ -593,9 +622,9 @@ void scCavernsPrepareOsenia(void)
     return;
 }
 
-// Digs Osenia Cavern's second hole into the map: a hole and the metatiles around it, copied with
-// their behaviours from a spare one beside the cave, over the sand in the pocket of rocks
-// (metatiles (18, 12) to (20, 14)).
+// Digs Osenia Cavern's second hole into the map: a hole and the metatiles
+// around it, copied with their behaviours from a spare one beside the cave,
+// over the sand in the pocket of rocks (metatiles (18, 12) to (20, 14)).
 void scCavernsOpenOseniaPassage(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(35, 12, 18, 12, 3, 3);
@@ -604,9 +633,9 @@ void scCavernsOpenOseniaPassage(void)
     return;
 }
 
-// Felix, over one of Osenia Cavern's two holes, turns his back and climbs down into it, and the
-// screen leaves for the tunnel below: from the west hole to its west end, from the hole Scoop dug
-// to its east end.
+// Felix, over one of Osenia Cavern's two holes, turns his back and climbs down
+// into it, and the screen leaves for the tunnel below: from the west hole to
+// its west end, from the hole Scoop dug to its east end.
 void scCavernsWalkIntoPassage(void)
 {
     Sint32 value = ((FIELD_STATE *)RamHeapSlots->fieldState)->stepCue;
@@ -630,9 +659,9 @@ void scCavernsWalkIntoPassage(void)
     syImportScriptSetExitRequest(value);
 }
 
-// Walking east into one of Osenia Cavern's holes in the floor (metatile (8, 13), or (18, 13) once
-// Scoop has dug the second) brings Felix round over the hole, and he climbs down into it to the
-// tunnel below.
+// Walking east into one of Osenia Cavern's holes in the floor (metatile (8,
+// 13), or (18, 13) once Scoop has dug the second) brings Felix round over the
+// hole, and he climbs down into it to the tunnel below.
 void scCavernsWalkEastIntoPassage(void)
 {
     fdActorWalkByAndWait(ACTOR_FELIX, 0, -14);
@@ -642,9 +671,9 @@ void scCavernsWalkEastIntoPassage(void)
     return;
 }
 
-// Walking west into one of Osenia Cavern's holes in the floor (metatile (10, 13), or (20, 13) once
-// Scoop has dug the second) brings Felix round over the hole, and he climbs down into it to the
-// tunnel below.
+// Walking west into one of Osenia Cavern's holes in the floor (metatile (10,
+// 13), or (20, 13) once Scoop has dug the second) brings Felix round over the
+// hole, and he climbs down into it to the tunnel below.
 void scCavernsWalkWestIntoPassage(void)
 {
     fdActorWalkByAndWait(ACTOR_FELIX, 0, -14);
@@ -654,9 +683,9 @@ void scCavernsWalkWestIntoPassage(void)
     return;
 }
 
-// Walking south into one of Osenia Cavern's holes in the floor (metatile (9, 12), or (19, 12) once
-// Scoop has dug the second) has Felix turn his back, as on a ladder, and climb down into it to the
-// tunnel below.
+// Walking south into one of Osenia Cavern's holes in the floor (metatile (9,
+// 12), or (19, 12) once Scoop has dug the second) has Felix turn his back, as
+// on a ladder, and climb down into it to the tunnel below.
 void scCavernsWalkSouthIntoPassage(void)
 {
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
@@ -665,8 +694,9 @@ void scCavernsWalkSouthIntoPassage(void)
     return;
 }
 
-// Scoop on the sand in the pocket of rocks east of Osenia Cavern's middle (metatile (19, 13)) digs
-// a second hole there for good, the tunnel's way up to Megaera's side of the rocks.
+// Scoop on the sand in the pocket of rocks east of Osenia Cavern's middle
+// (metatile (19, 13)) digs a second hole there for good, the tunnel's way up to
+// Megaera's side of the rocks.
 void scCavernsScoopOseniaPassage(Sint32 mode)
 {
     if (mode == SCOOP_STAGE_DUG)
@@ -692,8 +722,9 @@ void scCavernsPrepareAtteka(void)
     return;
 }
 
-// Parch on the green pool before Coatlicue's tablet in Atteka Cavern dries it up for good in a
-// burst of heat and a white flash, opening the way to the tablet.
+// Parch on the green pool before Coatlicue's tablet in Atteka Cavern dries it
+// up for good in a burst of heat and a white flash, opening the way to the
+// tablet.
 void scCavernsParchAttekaWater(void)
 {
     fdScriptStart();
@@ -706,11 +737,13 @@ void scCavernsParchAttekaWater(void)
     return;
 }
 
-// Angara Cavern's map: when the party arrives by entrance 5 or 6, the two staircases at metatiles
-// (28, 5) and (36, 5) lead on by the exits of metatiles (28, 0) and (36, 0) instead of their own.
+// Angara Cavern's map: when the party arrives by entrance 5 or 6, the two
+// staircases at metatiles (28, 5) and (36, 5) lead on by the exits of metatiles
+// (28, 0) and (36, 0) instead of their own.
 void scCavernsPrepareAngara(void)
 {
-    if (MainRoutineStateWork.entrance >= 5 && MainRoutineStateWork.entrance <= 6)
+    if (MainRoutineStateWork.entrance >= 5
+        && MainRoutineStateWork.entrance <= 6)
     {
         fdMapGridCopyMetatileAttributes(28, 0, 1, 1, 28, 5);
         fdMapCopyMetatileAttributeRect(36, 0, 1, 1, 36, 5);
@@ -720,28 +753,36 @@ void scCavernsPrepareAngara(void)
 // Angara Cavern's things in Haurus's chamber, numbering AngaraCavernPlacements.
 typedef enum ANGARA_CAVERN_ACTOR_ID
 {
-    // The two grey blocks carved with a spiral, one on the floor and one up on the ledge, carried
-    // until one stands on top of the other.
-    ACTOR_FIRST_BLOCK = ACTOR_FIRST_PLACED,
+    ACTOR_FIRST_BLOCK = ACTOR_FIRST_PLACED, // The two grey blocks carved with a
+                                            // spiral, one on the floor and one
+                                            // up on the ledge, carried until
+                                            // one stands on top of the other.
     ACTOR_SECOND_BLOCK,
-    // The lit candlesticks on either side of Haurus's tablet, which the searches for a block skip.
-    ACTOR_WEST_CANDLESTICK,
+    ACTOR_WEST_CANDLESTICK,                 // The lit candlesticks on either
+                                            // side of Haurus's tablet, which
+                                            // the searches for a block skip.
     ACTOR_EAST_CANDLESTICK
 } ANGARA_CAVERN_ACTOR_ID;
 
-// Angara Cavern on entry: the two spiral blocks stand solid where they were left, are drawn over
-// the ground's rises, and the tablet's candlesticks are left out of the search for a block to push.
+// Angara Cavern on entry: the two spiral blocks stand solid where they were
+// left, are drawn over the ground's rises, and the tablet's candlesticks are
+// left out of the search for a block to push.
 void scCavernsInitAngara(void)
 {
     scCavernsPlaceAngaraBlocks(AngaraCavernBlocks);
-    fdActorGetById(ACTOR_FIRST_BLOCK)->priorityFlags       |= ACTOR_PRIORITY_IGNORES_RISES;
-    fdActorGetById(ACTOR_SECOND_BLOCK)->priorityFlags      |= ACTOR_PRIORITY_IGNORES_RISES;
-    fdActorGetById(ACTOR_WEST_CANDLESTICK)->collisionFlags |= ACTOR_NOT_TARGETED;
-    fdActorGetById(ACTOR_EAST_CANDLESTICK)->collisionFlags |= ACTOR_NOT_TARGETED;
+    fdActorGetById(ACTOR_FIRST_BLOCK)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGetById(ACTOR_SECOND_BLOCK)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGetById(ACTOR_WEST_CANDLESTICK)->collisionFlags |=
+        ACTOR_NOT_TARGETED;
+    fdActorGetById(ACTOR_EAST_CANDLESTICK)->collisionFlags |=
+        ACTOR_NOT_TARGETED;
 }
 
-// Walking north into the grey stone door at the west end of the small cave room in Angara Cavern
-// (metatile (6, 32)) opens it, and the screen wipes to Haurus's chamber beyond.
+// Walking north into the grey stone door at the west end of the small cave room
+// in Angara Cavern (metatile (6, 32)) opens it, and the screen wipes to
+// Haurus's chamber beyond.
 void scCavernsOpenAngaraDoor(void)
 {
     fdScriptStart();

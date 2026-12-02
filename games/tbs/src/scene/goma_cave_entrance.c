@@ -1,24 +1,30 @@
-// Goma Cave Entrance (SceneIdGomaCaveEntrance), the foot of the cliffs in the Goma Range between
-// Vault and Bilibin, where Ivan joins the party. The cave's mouth is high on a column of rock
-// beside a waterfall, hidden behind tall ivy, with a stump caught in ivy in front of it.
+// Goma Cave Entrance (SceneIdGomaCaveEntrance), the foot of the cliffs in the
+// Goma Range between Vault and Bilibin, where Ivan joins the party. The cave's
+// mouth is high on a column of rock beside a waterfall, hidden behind tall ivy,
+// with a stump caught in ivy in front of it.
 //
-// The party comes in from the World Map at the bottom of the map, crosses the river on a stump sunk
-// in it (ACTOR_SUNKEN_STUMP) and climbs the cliffs. On the way a stone pillar stands by a ladder at
-// the foot of a cliff: walked into or moved with Move, it slides a step at a time, blocking the
-// ladder while it stands in front of it (FLAG_GOMA_CAVE_ENTRANCE_WEST_PILLAR_ONE_STEP and
-// _TWO_STEPS). Higher up, Move pulls the second pillar off its ledge into the gap beside it, where
-// its top makes a bridge (FLAG_GOMA_CAVE_ENTRANCE_EAST_PILLAR_IN_PLACE).
+// The party comes in from the World Map at the bottom of the map, crosses the
+// river on a stump sunk in it (ACTOR_SUNKEN_STUMP) and climbs the cliffs. On
+// the way a stone pillar stands by a ladder at the foot of a cliff: walked into
+// or moved with Move, it slides a step at a time, blocking the ladder while it
+// stands in front of it (FLAG_GOMA_CAVE_ENTRANCE_WEST_PILLAR_ONE_STEP and
+// _TWO_STEPS). Higher up, Move pulls the second pillar off its ledge into the
+// gap beside it, where its top makes a bridge
+// (FLAG_GOMA_CAVE_ENTRANCE_EAST_PILLAR_IN_PLACE).
 //
-// On the column by the cave, Move on the ivy-bound stump makes Garet say their Psynergy can't free
-// it. Once the thieves in Vault are jailed (FLAG_VAULT_THIEVES_JAILED), Ivan then comes up,
-// blows the ivy off with Whirlwind and joins the party with the Shaman's Rod
-// (FLAG_GOMA_CAVE_IVAN_JOINED). Move then sends the stump leaping off the column into the pool
-// under the waterfall, where it sinks until only its top shows and can be jumped across
-// (FLAG_GOMA_CAVE_ENTRANCE_STUMP_MOVED). Whirlwind on the tall ivy blows it away for good and opens
-// the cave's mouth (FLAG_GOMA_CAVE_ENTRANCE_IVY_BLOWN_AWAY).
+// On the column by the cave, Move on the ivy-bound stump makes Garet say their
+// Psynergy can't free it. Once the thieves in Vault are jailed
+// (FLAG_VAULT_THIEVES_JAILED), Ivan then comes up, blows the ivy off with
+// Whirlwind and joins the party with the Shaman's Rod
+// (FLAG_GOMA_CAVE_IVAN_JOINED). Move then sends the stump leaping off the
+// column into the pool under the waterfall, where it sinks until only its top
+// shows and can be jumped across (FLAG_GOMA_CAVE_ENTRANCE_STUMP_MOVED).
+// Whirlwind on the tall ivy blows it away for good and opens the cave's mouth
+// (FLAG_GOMA_CAVE_ENTRANCE_IVY_BLOWN_AWAY).
 //
-// Retreat does not work here. GOMA_CAVE_ENTRANCE_TO_GOMA_CAVE_STREAM leads into Goma Cave
-// (SceneIdGomaCaveStream) and GOMA_CAVE_ENTRANCE_TO_WORLD_MAP out to the World Map.
+// Retreat does not work here. GOMA_CAVE_ENTRANCE_TO_GOMA_CAVE_STREAM leads into
+// Goma Cave (SceneIdGomaCaveStream) and GOMA_CAVE_ENTRANCE_TO_WORLD_MAP out to
+// the World Map.
 
 #include "ability_ids.h"
 #include "item_ids.h"
@@ -38,30 +44,29 @@ extern CUE            GomaCaveEntranceCues[];
 
 // The room's actors.
 //
-// Garet's and Ivan's rows go to their party slots, and the rows after them number from
-// ACTOR_FIRST_PLACED.
+// Garet's and Ivan's rows go to their party slots, and the rows after them
+// number from ACTOR_FIRST_PLACED.
 typedef enum GOMA_CAVE_ENTRANCE_ACTOR_ID
 {
-    // The stump caught in ivy in front of the cave's mouth.
-    ACTOR_STUMP = ACTOR_FIRST_PLACED,
-    // The pillar by the ladder at the foot of a cliff.
-    ACTOR_WEST_PILLAR,
-    // The pillar on the ledge that Move pulls into the gap beside it.
-    ACTOR_EAST_PILLAR,
-    // A second stump, sunk in the river until only its top shows, that the party crosses on.
-    ACTOR_SUNKEN_STUMP,
-    // Unused: two Move hands and a third stump, placed at the map's origin outside the camera's
-    // bounds.
+    ACTOR_STUMP = ACTOR_FIRST_PLACED, // The stump caught in ivy in front of the
+                                      // cave's mouth.
+    ACTOR_WEST_PILLAR,                // The pillar by the ladder at the foot of
+                                      // a cliff.
+    ACTOR_EAST_PILLAR,                // The pillar on the ledge that Move pulls
+                                      // into the gap beside it.
+    ACTOR_SUNKEN_STUMP,               // A second stump, sunk in the river until
+                                      // only its top shows, that the party
+                                      // crosses on.
+    // Unused: two Move hands and a third stump, placed at the map's origin
+    // outside the camera's bounds.
     //
-    // Nothing in the overlay addresses them, and Move spawns its own hand (fdEffectSpawnMoveHand),
-    // so the player never sees them.
+    // Nothing in the overlay addresses them, and Move spawns its own hand
+    // (fdEffectSpawnMoveHand), so the player never sees them.
     ACTOR_UNUSED_FIRST_MOVE_HAND,
     ACTOR_UNUSED_SECOND_MOVE_HAND,
     ACTOR_UNUSED_STUMP,
-    // The ivy holding the stump, until Ivan blows it away.
-    ACTOR_STUMP_IVY,
-    // The tall ivy over the cave's mouth.
-    ACTOR_IVY
+    ACTOR_STUMP_IVY, // The ivy holding the stump, until Ivan blows it away.
+    ACTOR_IVY        // The tall ivy over the cave's mouth.
 } GOMA_CAVE_ENTRANCE_ACTOR_ID;
 
 static void scGomaCaveEntranceWhirlwindOnStumpIvy(void);
@@ -98,12 +103,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return GomaCaveEntranceActorPlacements;
 }
 
-// Isaac casts Move on the pillar by the ladder at the foot of the cliff, and each push of it ends
-// here: in front of the ladder, metatile (16, 18), it blocks the climb, and to either side of it
-// the ladder climbs the cliff again.
+// Isaac casts Move on the pillar by the ladder at the foot of the cliff, and
+// each push of it ends here: in front of the ladder, metatile (16, 18), it
+// blocks the climb, and to either side of it the ladder climbs the cliff again.
 //
-// The ladder's two metatiles are copied from a spare stretch of the map: climbing metatiles, or
-// flat ground while the pillar stands there. The flags keep the pillar's place for the next visit.
+// The ladder's two metatiles are copied from a spare stretch of the map:
+// climbing metatiles, or flat ground while the pillar stands there. The flags
+// keep the pillar's place for the next visit.
 static void scGomaCaveEntranceMoveWestPillar(void)
 {
     Sint32 column;
@@ -127,8 +133,9 @@ static void scGomaCaveEntranceMoveWestPillar(void)
     }
 }
 
-// Isaac casts Move on the pillar on the ledge across the gap: pulled west into the gap, metatile
-// (23, 17), it drops in until its top is level with the ground, and Isaac can walk across it.
+// Isaac casts Move on the pillar on the ledge across the gap: pulled west into
+// the gap, metatile (23, 17), it drops in until its top is level with the
+// ground, and Isaac can walk across it.
 static void scGomaCaveEntranceMoveEastPillar(void)
 {
     Sint32 column;
@@ -145,16 +152,16 @@ static void scGomaCaveEntranceMoveEastPillar(void)
     }
 }
 
-// The metatiles beside the pillar by the ladder from which walking into it pushes it east, from its
-// west side, and west, from its east side.
+// The metatiles beside the pillar by the ladder from which walking into it
+// pushes it east, from its west side, and west, from its east side.
 enum
 {
     CUE_PUSH_WEST_PILLAR_EAST = 5,
     CUE_PUSH_WEST_PILLAR_WEST = 6
 };
 
-// Isaac walks into the pillar by the ladder from the west or the east, leans on it and pushes it
-// one step.
+// Isaac walks into the pillar by the ladder from the west or the east, leans on
+// it and pushes it one step.
 static void scGomaCaveEntrancePushWestPillar(void)
 {
     FIELD_STATE *state;
@@ -167,8 +174,10 @@ static void scGomaCaveEntrancePushWestPillar(void)
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.2);
     fdActorSetSpeed(ACTOR_WEST_PILLAR, 0.2);
     sySoundPlay(SE_PUSH);
-    // A metatile east from CUE_PUSH_WEST_PILLAR_EAST, west from CUE_PUSH_WEST_PILLAR_WEST.
-    offsetX  = CUE_PUSH_WEST_PILLAR_EAST + CUE_PUSH_WEST_PILLAR_WEST - state->stepCue * 2;
+    // A metatile east from CUE_PUSH_WEST_PILLAR_EAST, west from
+    // CUE_PUSH_WEST_PILLAR_WEST.
+    offsetX  = CUE_PUSH_WEST_PILLAR_EAST + CUE_PUSH_WEST_PILLAR_WEST
+             - state->stepCue * 2;
     offsetX *= MAPGRID_METATILE_PIXELS;
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, offsetX, 0);
     fdActorSetDestinationOffset(ACTOR_WEST_PILLAR, offsetX, 0);
@@ -189,8 +198,8 @@ UNUSED static void scGomaCaveEntranceNoOperationB(void)
 {
 }
 
-// Isaac casts Whirlwind on the tall ivy over the cave's mouth: it is blown away for good, and the
-// way into the cave is open.
+// Isaac casts Whirlwind on the tall ivy over the cave's mouth: it is blown away
+// for good, and the way into the cave is open.
 static void scGomaCaveEntranceBlowAwayIvy(void)
 {
     fdScriptStart();
@@ -203,8 +212,9 @@ const CUE *scGetCues(void)
     return GomaCaveEntranceCues;
 }
 
-// Sets up Goma Cave Entrance as the party arrives: Retreat is barred, the waterfall's sound plays,
-// and the stump, the pillars and the metatiles that go with them are where the party left them.
+// Sets up Goma Cave Entrance as the party arrives: Retreat is barred, the
+// waterfall's sound plays, and the stump, the pillars and the metatiles that go
+// with them are where the party left them.
 Sint32 scInit(void)
 {
     gmFlagSet(FLAG_RETREAT_BLOCKED);
@@ -224,8 +234,8 @@ Sint32 scInit(void)
 
         ivy->collisionFlags = ACTOR_NOT_TARGETED | ivy->collisionFlags;
     }
-    // The metatile scGomaCaveEntranceIvanJoins copies once the stump's ivy is gone, copied again on
-    // each arrival.
+    // The metatile scGomaCaveEntranceIvanJoins copies once the stump's ivy is
+    // gone, copied again on each arrival.
     if (gmFlagGet(FLAG_GOMA_CAVE_IVAN_JOINED) != 0)
     {
         fdMapGridCopyMetatileAttributes(74, 11, 1, 1, 73, 11);
@@ -238,9 +248,9 @@ Sint32 scInit(void)
         fdMapGridCopyMetatileAttributes(39, 12, 3, 1, 8, 12);
         fdMapGridCopyMetatileAttributes(43, 11, 3, 1, 12, 11);
     }
-    // One step along, the west pillar stands on column 16, and the two metatiles there are plain
-    // ground where they are otherwise a climb; two steps along it has cleared them and the climb is
-    // back.
+    // One step along, the west pillar stands on column 16, and the two
+    // metatiles there are plain ground where they are otherwise a climb; two
+    // steps along it has cleared them and the climb is back.
     if (gmFlagGet(FLAG_GOMA_CAVE_ENTRANCE_WEST_PILLAR_ONE_STEP) != 0)
     {
         fdActorSetPos(ACTOR_WEST_PILLAR, 264, 312);
@@ -248,8 +258,8 @@ Sint32 scInit(void)
     }
     else
     {
-        // The metatiles scGomaCaveEntranceMoveWestPillar copies as it sets the flag, copied again
-        // on each arrival.
+        // The metatiles scGomaCaveEntranceMoveWestPillar copies as it sets the
+        // flag, copied again on each arrival.
         if (gmFlagGet(FLAG_GOMA_CAVE_ENTRANCE_WEST_PILLAR_TWO_STEPS) != 0)
         {
             fdActorSetPos(ACTOR_WEST_PILLAR, 280, 312);
@@ -267,9 +277,10 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Isaac casts Move on the ivy-bound stump in front of the cave's mouth. Garet shakes his head:
-// "It's no use. Our Psynergy isn't strong enough to free that stump." Once the thieves in Vault are
-// jailed, Ivan then comes up from the east, blows the ivy off with Whirlwind and joins the party.
+// Isaac casts Move on the ivy-bound stump in front of the cave's mouth. Garet
+// shakes his head: "It's no use. Our Psynergy isn't strong enough to free that
+// stump." Once the thieves in Vault are jailed, Ivan then comes up from the
+// east, blows the ivy off with Whirlwind and joins the party.
 static void scGomaCaveEntranceIvanJoins(void)
 {
     ACTOR *leader;
@@ -304,8 +315,9 @@ static void scGomaCaveEntranceIvanJoins(void)
         leader = fdActorGet(ACTOR_PARTY_LEADER);
         if (leader != NULL)
         {
-            fdActorSetDestination(
-                ACTOR_GARET, leader->x.part[0].integer, leader->z.part[0].integer);
+            fdActorSetDestination(ACTOR_GARET,
+                                  leader->x.part[0].integer,
+                                  leader->z.part[0].integer);
         }
         fdActorWaitForMoveById(ACTOR_GARET);
         fdActorSetPos(ACTOR_GARET, 0, 0);
@@ -326,7 +338,8 @@ static void scGomaCaveEntranceIvanJoins(void)
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 0);
         fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH, 0);
         fdScriptWait(20);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
         fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
         fdActorWalkToAndWait(ACTOR_IVAN, 264, 200);
@@ -349,7 +362,8 @@ static void scGomaCaveEntranceIvanJoins(void)
         fdActorFaceDirection(ACTOR_IVAN, FACING_WEST, 20);
         // "Isn't there anything we can do?"
         fdScriptShowMessageThenWait(ACTOR_IVAN, 0, 120);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
         fdActorTurnToFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_GARET, 0);
         fdScriptWait(60);
@@ -380,7 +394,8 @@ static void scGomaCaveEntranceIvanJoins(void)
 #if GOMA_STUMP_WATERFALL_RESUMES_IN_EVENT
         fdPlayQueuedMusic();
 #endif
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
         fdActorJump(ACTOR_GARET, 2, 0);
         fdScriptWait(20);
@@ -396,9 +411,11 @@ static void scGomaCaveEntranceIvanJoins(void)
         fdScriptWait(20);
         // "I did it!"
         scGomaCaveEntranceSayThenWait(ACTOR_IVAN, 60);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdScriptWait(60);
         fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 0);
@@ -424,7 +441,8 @@ static void scGomaCaveEntranceIvanJoins(void)
         fdScriptWait(20);
         // "Don't get me wrong! I didn't come here to ask for your help."
         scGomaCaveEntranceSayThenWait(ACTOR_IVAN, 30);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdScriptWait(80);
         fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
@@ -434,8 +452,10 @@ static void scGomaCaveEntranceIvanJoins(void)
         fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 1);
         fdActorStartRepeatedMotion(ACTOR_GARET, 1);
         fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                 ATTACHED_EFFECT_IN_FRONT
+                                     | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(60);
         fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD);
         fdScriptWait(20);
@@ -449,7 +469,8 @@ static void scGomaCaveEntranceIvanJoins(void)
         fdScriptWait(30);
         fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
         fdScriptWait(20);
-        // "I couldn't just leave, not with all these terrible things happening."
+        // "I couldn't just leave, not with all these terrible things
+        // happening."
         scGomaCaveEntranceSayThenWait(ACTOR_IVAN, 30);
         fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD);
         fdScriptWait(20);
@@ -501,9 +522,10 @@ static void scGomaCaveEntranceIvanJoins(void)
     }
 }
 
-// Isaac casts Move on the freed stump in front of the cave's mouth: pushed west to the column's
-// edge, it tips, leaps spinning into the pool under the waterfall with a crash and a splash, and
-// sinks until only its top shows (FLAG_GOMA_CAVE_ENTRANCE_STUMP_MOVED).
+// Isaac casts Move on the freed stump in front of the cave's mouth: pushed west
+// to the column's edge, it tips, leaps spinning into the pool under the
+// waterfall with a crash and a splash, and sinks until only its top shows
+// (FLAG_GOMA_CAVE_ENTRANCE_STUMP_MOVED).
 //
 // The metatiles by the pool change so that Isaac can jump across on it.
 static void scGomaCaveEntranceMoveStump(void)
@@ -539,8 +561,8 @@ static void scGomaCaveEntranceWhirlwindOnStumpIvy(void)
     fdPsynergyStopCasterUpdate();
 }
 
-// Where the stump lands from the ledge and where it bounces on to and sinks, in pixels, and the
-// ground's height there.
+// Where the stump lands from the ledge and where it bounces on to and sinks, in
+// pixels, and the ground's height there.
 #define STUMP_LANDING_X    160
 #define STUMP_LANDING_Z    192
 #define STUMP_RESTING_X    139
@@ -550,13 +572,15 @@ static void scGomaCaveEntranceWhirlwindOnStumpIvy(void)
 
 #include "shared/item_equip.c"
 
-// The tries at making room for the Shaman's Rod before a slot is cleared by force.
+// The tries at making room for the Shaman's Rod before a slot is cleared by
+// force.
 #define SHAMANS_ROD_TRIES 1000
 
 // Gives Ivan the Shaman's Rod and equips it.
 //
-// While his pack is full, a weapon of his is thrown away to make room, or failing that a consumable
-// item; after SHAMANS_ROD_TRIES tries a slot is emptied by force.
+// While his pack is full, a weapon of his is thrown away to make room, or
+// failing that a consumable item; after SHAMANS_ROD_TRIES tries a slot is
+// emptied by force.
 static void scGomaCaveEntranceGiveShamansRod(void)
 {
     UNIT                  *member;
@@ -597,7 +621,8 @@ retry:
         for (i = 0; i <= INVENTORY_SLOTS - 1; i++)
         {
             item = gmItemGetDefinition(member->inventory[i]);
-            if (item->type == ITEM_TYPE_NONE && (item->flags & ITEM_INDISPENSABLE) == 0
+            if (item->type == ITEM_TYPE_NONE
+                && (item->flags & ITEM_INDISPENSABLE) == 0
                 && item->useType == ITEM_USE_CONSUMED)
             {
                 gmInventoryDiscard(IVAN, i);
@@ -628,7 +653,15 @@ Sint32 GomaCaveEntranceTallIvyScript[] = {
 };
 
 SCENE_ENTRANCE GomaCaveEntranceEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 192, 0, 197, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 192,
+     0, 197,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {GOMA_CAVE_ENTRANCE_FROM_WORLD_MAP,
      CONDITION_ALWAYS, 96,
      0, 440,
@@ -655,7 +688,9 @@ Uint32 GomaCaveEntranceExits[] = {
     SCENE_EXIT(GOMA_CAVE_ENTRANCE_TO_GOMA_CAVE_STREAM,
                GomaCaveStream,
                GOMA_CAVE_STREAM_FROM_GOMA_CAVE_ENTRANCE),
-    SCENE_EXIT(GOMA_CAVE_ENTRANCE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_GOMA_CAVE_ENTRANCE),
+    SCENE_EXIT(GOMA_CAVE_ENTRANCE_TO_WORLD_MAP,
+               WorldMap,
+               WORLD_MAP_FROM_GOMA_CAVE_ENTRANCE),
     SCENE_EXITS_END,
 };
 

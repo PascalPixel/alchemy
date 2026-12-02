@@ -1,5 +1,5 @@
-// The ship takes flight: it powers up for at most 20 ticks, less over a place a step cue answers,
-// then glows in flight.
+// The ship takes flight: it powers up for at most 20 ticks, less over a place a
+// step cue answers, then glows in flight.
 void scShipTakeFlight(void)
 {
     ACTOR *ship = fdActorGet(scFieldPartyGetLeaderActor());
@@ -11,7 +11,8 @@ void scShipTakeFlight(void)
     {
         Sint32 behavior = fdWorldMapGetBlockMetatileBehavior(&ship->x.fixed);
 
-        if (behavior != 0 && scSceneCueFindActiveRecord(CUE_STEP, behavior) != 0)
+        if (behavior != 0
+            && scSceneCueFindActiveRecord(CUE_STEP, behavior) != 0)
             break;
         sySynch(1);
     }

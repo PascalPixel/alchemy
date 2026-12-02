@@ -8,8 +8,8 @@
 #include "static_assert.h"
 #include "types.h"
 
-// A particle of an animation: its position, its velocity and a value each animation uses its own
-// way (a size, a timer, -1 for idle).
+// A particle of an animation: its position, its velocity and a value each
+// animation uses its own way (a size, a timer, -1 for idle).
 typedef struct PARTICLE
 {
 #if FIX_POINTER_OUTSIDE_OBJECT
@@ -17,36 +17,27 @@ typedef struct PARTICLE
     {
         struct
         {
-            // 16.16 fixed-point pixels.
-            FIXED x;
-            // 16.16 fixed-point pixels.
-            FIXED y;
-            // 16.16 fixed-point pixels.
-            FIXED z;
+            FIXED x; // 16.16 fixed-point pixels.
+            FIXED y; // 16.16 fixed-point pixels.
+            FIXED z; // 16.16 fixed-point pixels.
         };
 
         Sint32 coordinates[3];
     };
 #else
-    // 16.16 fixed-point pixels.
-    FIXED x;
-    // 16.16 fixed-point pixels.
-    FIXED y;
-    // 16.16 fixed-point pixels.
-    FIXED z;
+    FIXED x; // 16.16 fixed-point pixels.
+    FIXED y; // 16.16 fixed-point pixels.
+    FIXED z; // 16.16 fixed-point pixels.
 #endif
-    // 16.16 fixed-point pixels per tick.
-    FIXED  velocityX;
-    // 16.16 fixed-point pixels per tick.
-    FIXED  velocityY;
-    // 16.16 fixed-point pixels per tick.
-    FIXED  velocityZ;
-    // Each animation's own: a size, a countdown, -1 for idle.
-    Sint32 variant;
+    FIXED  velocityX; // 16.16 fixed-point pixels per tick.
+    FIXED  velocityY; // 16.16 fixed-point pixels per tick.
+    FIXED  velocityZ; // 16.16 fixed-point pixels per tick.
+    Sint32 variant;   // Each animation's own: a size, a countdown, -1 for idle.
 } PARTICLE;
 
-// Returns the particle's three coordinates as an array. UB: indexing from &x crosses the particle's
-// separate scalar members. UBFIX supplies a real coordinate array without including motion state.
+// Returns the particle's three coordinates as an array. UB: indexing from &x
+// crosses the particle's separate scalar members. UBFIX supplies a real
+// coordinate array without including motion state.
 static inline const Sint32 *btParticleCoordinates(const PARTICLE *step)
 {
 #if FIX_POINTER_OUTSIDE_OBJECT
@@ -60,34 +51,28 @@ static inline const Sint32 *btParticleCoordinates(const PARTICLE *step)
 typedef struct SCREEN_POINT
 {
 #if FIX_POINTER_OUTSIDE_OBJECT
-    // Projection writes three coordinates; animations read their named components.
-    union
+    union // Projection writes three coordinates; animations read their named
+          // components.
     {
         struct
         {
-            // Screen pixels.
-            Sint32 x;
-            // Screen pixels.
-            Sint32 y;
-            // Projected depth, larger further away.
-            Sint32 depth;
+            Sint32 x;     // Screen pixels.
+            Sint32 y;     // Screen pixels.
+            Sint32 depth; // Projected depth, larger further away.
         };
 
         Sint32 coordinates[3];
     };
 #else
-    // Screen pixels.
-    Sint32 x;
-    // Screen pixels.
-    Sint32 y;
-    // Projected depth, larger further away.
-    Sint32 depth;
+    Sint32 x;     // Screen pixels.
+    Sint32 y;     // Screen pixels.
+    Sint32 depth; // Projected depth, larger further away.
 #endif
 } SCREEN_POINT;
 
-// Returns the position's three coordinates as an array. UB: indexing from &x crosses separate
-// scalar members of the point. UBFIX provides a real array while keeping the animations' named
-// coordinates.
+// Returns the position's three coordinates as an array. UB: indexing from &x
+// crosses separate scalar members of the point. UBFIX provides a real array
+// while keeping the animations' named coordinates.
 static inline Sint32 *fdScreenPointCoordinates(SCREEN_POINT *pos)
 {
 #if FIX_POINTER_OUTSIDE_OBJECT

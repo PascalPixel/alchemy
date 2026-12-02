@@ -1,9 +1,11 @@
-// The line scroll: per-line scroll offsets fed by HBlank DMA. Part of script_commands.c.
+// The line scroll: per-line scroll offsets fed by HBlank DMA. Part of
+// script_commands.c.
 
 #include "script_commands_internal.h"
 
-// VBlank-pass event for the line scroll: restarts DMA 0 each VBlank to copy the current page's BG1
-// to BG3 scroll offsets into the scroll registers one scanline at a time.
+// VBlank-pass event for the line scroll: restarts DMA 0 each VBlank to copy the
+// current page's BG1 to BG3 scroll offsets into the scroll registers one
+// scanline at a time.
 void fdLineScrollArmDMA(void)
 {
     volatile Uint16   *dma;
@@ -34,9 +36,9 @@ void fdLineScrollArmDMA(void)
     syDMAXCopy(src, (void *)dest, control, (volatile Uint32 *)dma);
 }
 
-// Event for the line scroll: fills the hidden page with each scanline's BG3, BG2 and BG1 offsets,
-// the scroll plus a sine wave for x and for y (an axis with no step stays flat), then shows that
-// page.
+// Event for the line scroll: fills the hidden page with each scanline's BG3,
+// BG2 and BG1 offsets, the scroll plus a sine wave for x and for y (an axis
+// with no step stays flat), then shows that page.
 void fdLineScrollBuildPage(void)
 {
     LINE_SCROLL_STATE *state = LineScroll;
@@ -74,10 +76,11 @@ void fdLineScrollBuildPage(void)
         amplitude      = state->ampX;
         for (scanline = 0; scanline != DISPLAY_HEIGHT; scanline++)
         {
-            wave = syMulFX(LineScrollWaveSine[FIXEDtoINT(phase) & (LINE_SCROLL_WAVE_ENTRIES - 1)],
+            wave = syMulFX(LineScrollWaveSine[FIXEDtoINT(phase)
+                                              & (LINE_SCROLL_WAVE_ENTRIES - 1)],
                            amplitude)
                  / LINE_SCROLL_WAVE_SCALE;
-            *row   = scroll3 + wave;
+            *row = scroll3 + wave;
             row   += 2;
             *row   = scroll2 + wave;
             row   += 2;
@@ -107,10 +110,11 @@ void fdLineScrollBuildPage(void)
         amplitude      = state->ampY;
         for (scanline = 0; scanline != DISPLAY_HEIGHT; scanline++)
         {
-            wave = syMulFX(LineScrollWaveSine[FIXEDtoINT(phase) & (LINE_SCROLL_WAVE_ENTRIES - 1)],
+            wave = syMulFX(LineScrollWaveSine[FIXEDtoINT(phase)
+                                              & (LINE_SCROLL_WAVE_ENTRIES - 1)],
                            amplitude)
                  / LINE_SCROLL_WAVE_SCALE;
-            *row   = scroll3 + wave;
+            *row = scroll3 + wave;
             row   += 2;
             *row   = scroll2 + wave;
             row   += 2;
@@ -133,8 +137,9 @@ void fdLineScrollStop(void)
 
     syCloseEvent(fdLineScrollArmDMA);
     syCloseEvent(fdLineScrollBuildPage);
-    dma0                  = REG_DMA0;
-    dma0[DMA_CNT_H_INDEX] = (Uint16)~DMA_START_TIMING_DRQ_REPEAT & dma0[DMA_CNT_H_INDEX];
+    dma0 = REG_DMA0;
+    dma0[DMA_CNT_H_INDEX] =
+        (Uint16)~DMA_START_TIMING_DRQ_REPEAT & dma0[DMA_CNT_H_INDEX];
     dma0[DMA_CNT_H_INDEX] = (Uint16)~DMA_ENABLE & dma0[DMA_CNT_H_INDEX];
     (void)dma0[DMA_CNT_H_INDEX];
 }

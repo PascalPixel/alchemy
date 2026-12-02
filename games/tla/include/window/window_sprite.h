@@ -1,8 +1,8 @@
 #ifndef ALCHEMY_WINDOW_SPRITE_H
 #define ALCHEMY_WINDOW_SPRITE_H
 
-// Sprites as OAM takes them, and the window sprites: the characters, icons and portraits a window
-// carries.
+// Sprites as OAM takes them, and the window sprites: the characters, icons and
+// portraits a window carries.
 
 #include "types.h"
 #include "static_assert.h"
@@ -33,14 +33,20 @@ typedef struct ICON_SPR
 
 struct WINDOW;
 
-// Shows ability `abilityId`'s icon as a 16x16 sprite at (x, y) pixels of `window`.
-Sint32 mnWindowSpriteCreateAbilityIcon(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 abilityId);
+// Shows ability `abilityId`'s icon as a 16x16 sprite at (x, y) pixels of
+// `window`.
+Sint32 mnWindowSpriteCreateAbilityIcon(struct WINDOW *window,
+                                       Sint32         x,
+                                       Sint32         y,
+                                       Sint32         abilityId);
 
-// OAM_DATA.matrix's bits for a sprite that is not affine: mirrored left to right, top to bottom.
+// OAM_DATA.matrix's bits for a sprite that is not affine: mirrored left to
+// right, top to bottom.
 #define OAM_MIRROR_X 8
 #define OAM_MIRROR_Y 16
 
-// Attributes zero through two as the hardware lays them out in OAM, plus the halfword after them.
+// Attributes zero through two as the hardware lays them out in OAM, plus the
+// halfword after them.
 typedef struct OAM_DATA
 {
     Uint16 y          : 8;  // screen pixels
@@ -50,35 +56,40 @@ typedef struct OAM_DATA
     Uint16 fullColor  : 1;  // 256 colours instead of a 16-colour palette
     Uint16 shape      : 2;  // 0 square, 1 wide, 2 tall
     Uint16 x          : 9;  // screen pixels
-    Uint16 matrix     : 5;  // affine matrix; plain sprite: 8 mirrors left-right, 16 top-bottom
+    Uint16 matrix     : 5;  // affine matrix; plain sprite: 8 mirrors
+                            // left-right, 16 top-bottom
     Uint16 size       : 2;  // with shape, the sprite's size
     Uint16 index      : 10; // first sprite tile in VRAM
-    Uint16 priority   : 2;  // 0 to 3: drawn over backgrounds of the same or larger priority
+    Uint16 priority   : 2;  // 0 to 3: drawn over backgrounds of the same or
+                            // larger priority
     Uint16 palette    : 4;  // 16-colour palette
     Uint16 high;
 } OAM_DATA;
 
-// A sprite as the depth queue takes it: syOAMAddSpriteAtDepth writes the link to the next sprite
-// queued at the same depth, and the OAM attributes follow.
+// A sprite as the depth queue takes it: syOAMAddSpriteAtDepth writes the link
+// to the next sprite queued at the same depth, and the OAM attributes follow.
 typedef struct QUEUED_SPR
 {
     struct QUEUED_SPR *next; // the next sprite queued at its depth
     OAM_DATA           oam;
 } QUEUED_SPR;
 
-// A window sprite: a sprite in a window's sprite list (a character, an icon or a portrait), with
-// its VRAM cache slot and OAM attributes.
+// A window sprite: a sprite in a window's sprite list (a character, an icon or
+// a portrait), with its VRAM cache slot and OAM attributes.
 typedef struct WINDOW_SPR
 {
     struct WINDOW_SPR *next;          // the next sprite in its list
     Sint8              kind;          // a WINDOW_SPR_KIND
-    Sint8              motion;        // its WINDOW_SPRITE_MOTION_ motion; 0 while free
+    Sint8              motion;        // its WINDOW_SPRITE_MOTION_ motion; 0
+                                      // while free
     Uint16             x;             // screen pixels
     Uint16             y;             // screen pixels
     Uint16             unused;
     Uint16             animationStep; // step of its motion's animation
-    Sint8              index;         // VRAM cache slot, or a glyph's tile after glyphTiles
-    Uint8              depth;         // depth slot (syOAMAddSpriteAtDepth); higher draws in front
+    Sint8              index;         // VRAM cache slot, or a glyph's tile
+                                      // after glyphTiles
+    Uint8              depth;         // depth slot (syOAMAddSpriteAtDepth);
+                                      // higher draws in front
     QUEUED_SPR         sprite;        // queued at its depth each tick
 } WINDOW_SPR;
 

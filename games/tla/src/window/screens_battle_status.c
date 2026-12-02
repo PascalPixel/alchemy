@@ -1,28 +1,30 @@
-// The Status screen of a battle: a party member's stats and conditions, Psynergy, Djinn and items,
-// on four pages that A turns. Part of screens.c.
+// The Status screen of a battle: a party member's stats and conditions,
+// Psynergy, Djinn and items, on four pages that A turns. Part of screens.c.
 
 #include "battle/battle_actor.h"
 
-// Room for the help line of an item and of a Djinni, as measured: the item line grows from German
-// on, the Djinni line from French on.
+// Room for the help line of an item and of a Djinni, as measured: the item line
+// grows from German on, the Djinni line from French on.
 #define SUMMARY_ITEM_HELP_CAPACITY  WHEN(LONG_STATUS_ITEM_HELP, 52, 32)
 #define SUMMARY_DJINN_HELP_CAPACITY WHEN(LONG_STATUS_DJINN_HELP, 52, 32)
-// Room for a help line no edition lengthens: no items, an item that cannot be used, no Djinn, a
-// Djinni ready to summon.
+// Room for a help line no edition lengthens: no items, an item that cannot be
+// used, no Djinn, a Djinni ready to summon.
 #define SUMMARY_HELP_CAPACITY       32
 
-// Japanese text is shorter: its help lines and Psynergy descriptions take smaller buffers, and its
-// stat numbers sit one tile further left. It decodes the item, Psynergy and Djinn lines raw where
-// the other languages copy them expanded (BATTLE_MENU_MESSAGE_COPY); the lines that take a number
-// are copied expanded in every language.
+// Japanese text is shorter: its help lines and Psynergy descriptions take
+// smaller buffers, and its stat numbers sit one tile further left. It decodes
+// the item, Psynergy and Djinn lines raw where the other languages copy them
+// expanded (BATTLE_MENU_MESSAGE_COPY); the lines that take a number are copied
+// expanded in every language.
 #define SUMMARY_HELP_TEXT_LENGTH    JAPANESE_OR(64, 128)
 #define SUMMARY_STAT_VALUE_X        JAPANESE_OR(176, 184)
 
-// The condition icons the Status screen shows at most: Normal, or each condition the unit has, in a
-// row.
+// The condition icons the Status screen shows at most: Normal, or each
+// condition the unit has, in a row.
 #define STATUS_ICON_COUNT           11
 
-// The Status screen's labels, in their message order up to MsgExp (OWNER_STATUS_LABEL).
+// The Status screen's labels, in their message order up to MsgExp
+// (OWNER_STATUS_LABEL).
 typedef enum BATTLE_SUMMARY_LABEL
 {
     OWNER_STATUS_LABEL_ATTACK        = 0,
@@ -39,7 +41,8 @@ typedef enum BATTLE_SUMMARY_LABEL
 } BATTLE_SUMMARY_LABEL;
 
 // The message of label row (enum above), counted back from MsgExp.
-#define OWNER_STATUS_LABEL(row) ((Sint32)MsgExp - OWNER_STATUS_LABEL_EXP + (row))
+#define OWNER_STATUS_LABEL(row)                                                \
+    ((Sint32)MsgExp - OWNER_STATUS_LABEL_EXP + (row))
 
 // The Status screen's pages, which A turns.
 typedef enum BATTLE_SUMMARY_PAGE
@@ -51,8 +54,9 @@ typedef enum BATTLE_SUMMARY_PAGE
     STATUS_PAGE_COUNT    = 4
 } BATTLE_SUMMARY_PAGE;
 
-// The Status screen's cursor groups, each with its table of cursor stops. The name, experience, HP,
-// PP, class, Djinn and element rows (OwnerStatusStatCursors).
+// The Status screen's cursor groups, each with its table of cursor stops. The
+// name, experience, HP, PP, class, Djinn and element rows
+// (OwnerStatusStatCursors).
 #define STATUS_CURSOR_GENERAL           0
 // Attack, Defense, Agility and Luck (OwnerStatusEquipmentCursors).
 #define STATUS_CURSOR_COMBAT_STATS      1
@@ -65,59 +69,69 @@ typedef enum BATTLE_SUMMARY_PAGE
 // The items page's rows.
 #define STATUS_CURSOR_ITEMS             5
 
-// The general group's stops (OwnerStatusStatCursors): nine for a member with Djinn, then the seven
-// of one without.
+// The general group's stops (OwnerStatusStatCursors): nine for a member with
+// Djinn, then the seven of one without.
 #define STATUS_STAT_STOPS               9
 #define STATUS_STAT_STOPS_WITHOUT_DJINN 7
 
-// What a pass of mnBattleStatusScreenRun redraws: the whole page, for a new page or party member,
-// or the lists and help line, when the cursor moves to another entry. Both redraw the same.
+// What a pass of mnBattleStatusScreenRun redraws: the whole page, for a new
+// page or party member, or the lists and help line, when the cursor moves to
+// another entry. Both redraw the same.
 #define STATUS_REDRAW_PAGE              1
 #define STATUS_REDRAW_LIST              2
 
-// The party members who fight: the first four of the battle's party list. The Status screen marks
-// the others "In the back".
+// The party members who fight: the first four of the battle's party list. The
+// Status screen marks the others "In the back".
 #define PARTY_FRONT_ROW_SIZE            4
 
 // The conditions the Status screen looks for stop once it shows eight.
 #define STATUS_CONDITIONS_LISTED        8
 
-// The cursor's affine index field, of a sprite with no affine transform: its bit 3 flips the hand
-// horizontally, as on the stats page.
+// The cursor's affine index field, of a sprite with no affine transform: its
+// bit 3 flips the hand horizontally, as on the stats page.
 #define STATUS_CURSOR_FLIP              8
-void   btObjectSpawnObjectsForListStub(Uint16 *unitIds, Sint32 refreshPoses, Sint32 releaseOthers);
+void   btObjectSpawnObjectsForListStub(Uint16 *unitIds,
+                                       Sint32  refreshPoses,
+                                       Sint32  releaseOthers);
 Sint32 gmUnitGetExperienceForLevelStub(Sint32 member, Sint32 level);
 
-// The four list-page scroll marks, one tile per page of four rows (Psynergy and items).
-#define SUMMARY_DRAW_PAGE_MARKS(window, count, rowBase)                                            \
-    {                                                                                              \
-        for (j = 0; j < ((count) + 3) / 4; j++)                                                    \
-        {                                                                                          \
-            Sint32 tile = PAGE_NUMBER_TILE + j;                                                    \
-            if (j == (rowBase) / 4)                                                                \
-                tile = PAGE_NUMBER_LIT_TILE + j;                                                   \
-            mnWindowSetTilemapEntry(window,                                                        \
-                                    tile,                                                          \
-                                    (window)->width - ((count) + 3) / 4 + j - 10,                  \
-                                    7,                                                             \
-                                    TILEMAP_ENTRY_PLAIN);                                          \
-        }                                                                                          \
-        mnWindowSetTilemapEntry(window,                                                            \
-                                STATUS_TILE_PAGES_LEFT,                                            \
-                                (window)->width - ((count) + 3) / 4 - 11,                          \
-                                7,                                                                 \
-                                TILEMAP_ENTRY_PLAIN);                                              \
-        mnWindowSetTilemapEntry(                                                                   \
-            window, STATUS_TILE_PAGES_RIGHT, (window)->width - 10, 7, TILEMAP_ENTRY_PLAIN);        \
+// The four list-page scroll marks, one tile per page of four rows (Psynergy and
+// items).
+#define SUMMARY_DRAW_PAGE_MARKS(window, count, rowBase)                        \
+    {                                                                          \
+        for (j = 0; j < ((count) + 3) / 4; j++)                                \
+        {                                                                      \
+            Sint32 tile = PAGE_NUMBER_TILE + j;                                \
+            if (j == (rowBase) / 4)                                            \
+                tile = PAGE_NUMBER_LIT_TILE + j;                               \
+            mnWindowSetTilemapEntry(window,                                    \
+                                    tile,                                      \
+                                    (window)->width - ((count) + 3) / 4 + j    \
+                                        - 10,                                  \
+                                    7,                                         \
+                                    TILEMAP_ENTRY_PLAIN);                      \
+        }                                                                      \
+        mnWindowSetTilemapEntry(window,                                        \
+                                STATUS_TILE_PAGES_LEFT,                        \
+                                (window)->width - ((count) + 3) / 4 - 11,      \
+                                7,                                             \
+                                TILEMAP_ENTRY_PLAIN);                          \
+        mnWindowSetTilemapEntry(window,                                        \
+                                STATUS_TILE_PAGES_RIGHT,                       \
+                                (window)->width - 10,                          \
+                                7,                                             \
+                                TILEMAP_ENTRY_PLAIN);                          \
     }
 
-// Runs the Status screen for party member `member` until B is pressed or the link battle's time
-// runs out: the party member's level, experience, HP and PP, class, stats, Djinn, elements and
-// statuses, with a help line for the item under the cursor. With `listCount` nonzero, L and R step
-// through the party members of `list` (BATTLE_UNIT_LIST_END ends it, BATTLE_UNIT_REMOVED is an
-// empty place). The link timer's window is closed while it is open (BATTLE_MENU_STATE.timerHidden),
-// and the party status window is redrawn on the way out. Returns 0. mnBattleCollectPartyCommands
-// opens it from the Status command and from L or R in a party member's command row.
+// Runs the Status screen for party member `member` until B is pressed or the
+// link battle's time runs out: the party member's level, experience, HP and PP,
+// class, stats, Djinn, elements and statuses, with a help line for the item
+// under the cursor. With `listCount` nonzero, L and R step through the party
+// members of `list` (BATTLE_UNIT_LIST_END ends it, BATTLE_UNIT_REMOVED is an
+// empty place). The link timer's window is closed while it is open
+// (BATTLE_MENU_STATE.timerHidden), and the party status window is redrawn on
+// the way out. Returns 0. mnBattleCollectPartyCommands opens it from the Status
+// command and from L or R in a party member's command row.
 Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
 {
     SUMMARY_OAM        figureSprite;
@@ -196,8 +210,9 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
     }
     for (i = 0; i <= 3; i++)
     {
-        iconSlots[i]              = syVRAMCacheAllocateEntry(128);
-        iconSprites[i].oam.f.tile = syVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
+        iconSlots[i] = syVRAMCacheAllocateEntry(128);
+        iconSprites[i].oam.f.tile =
+            syVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
     }
     if (listCount != 0)
     {
@@ -214,10 +229,12 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             }
         }
     }
-    cursorPos.x  = 0;
-    cursorPos.y  = 0;
-    statusWindow = mnWindowCreate(0, 0, 30, 20, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-    helpWindow   = mnWindowCreate(0, 14, 30, 6, WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS);
+    cursorPos.x = 0;
+    cursorPos.y = 0;
+    statusWindow =
+        mnWindowCreate(0, 0, 30, 20, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
+    helpWindow = mnWindowCreate(
+        0, 14, 30, 6, WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS);
     mnWindowMarkVisibleTextTiles();
 
     for (;;)
@@ -227,7 +244,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
         mnBattleStatusDrawPageArrows(STATUS_PAGE_ARROW_VRAM);
         if (redraw != 0)
             mnPortraitLoad(member, portraitSlot);
-        MENU_SPR_INIT(*sprite, OBJ_SIZE_32X32 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+        MENU_SPR_INIT(*sprite,
+                      OBJ_SIZE_32X32 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
         sprite->oam.f.tile    = VramCacheEntries[portraitSlot].offset >> 5;
         sprite->oam.f.x       = 8;
         sprite->oam.f.y       = 24;
@@ -275,9 +293,10 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
         if (PerWork.push & KEY_A)
         {
             page                            = (page + 1) % STATUS_PAGE_COUNT;
-            // page + 3 is the list group of the page after the new one, so a list goes back to its
-            // top on the turn to the page before it; A turns only forward, so each list still opens
-            // at its top. The switch above sets the group again from the help entry.
+            // page + 3 is the list group of the page after the new one, so a
+            // list goes back to its top on the turn to the page before it; A
+            // turns only forward, so each list still opens at its top. The
+            // switch above sets the group again from the help entry.
             cursor.group                    = page + 3;
             cursor.groupPositions[page + 3] = 0;
             cursor.groupSize                = 1;
@@ -353,7 +372,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     if (groupPos >= cursor.groupSize)
                     {
                         cursor.group = STATUS_CURSOR_GENERAL;
-                        groupPos     = cursor.groupPositions[STATUS_CURSOR_GENERAL];
+                        groupPos = cursor.groupPositions[STATUS_CURSOR_GENERAL];
                     }
                     sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                 }
@@ -364,7 +383,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     if (groupPos < 0)
                     {
                         cursor.group = STATUS_CURSOR_GENERAL;
-                        groupPos     = cursor.groupPositions[STATUS_CURSOR_GENERAL];
+                        groupPos = cursor.groupPositions[STATUS_CURSOR_GENERAL];
                     }
                     sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                 }
@@ -377,9 +396,11 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 }
                 cursor.groupPositions[cursor.group] = groupPos;
             }
-            else if (cursor.group == STATUS_CURSOR_PSYNERGY || cursor.group == STATUS_CURSOR_ITEMS)
+            else if (cursor.group == STATUS_CURSOR_PSYNERGY
+                     || cursor.group == STATUS_CURSOR_ITEMS)
             {
-                // Four rows a page: up and down step, left and right turn the page.
+                // Four rows a page: up and down step, left and right turn the
+                // page.
                 groupPos = cursor.groupPositions[cursor.group];
                 if (keys & KEY_DOWN)
                 {
@@ -420,7 +441,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     redraw   |= STATUS_REDRAW_LIST;
                     groupPos -= 4;
                     if (groupPos < 0)
-                        groupPos = cursor.groupSize / 4 * 4 + (groupPos + 4) % 4;
+                        groupPos =
+                            cursor.groupSize / 4 * 4 + (groupPos + 4) % 4;
                 }
                 if (groupPos >= cursor.groupSize)
                     groupPos = cursor.groupSize - 1;
@@ -430,9 +452,10 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             }
             else if (cursor.group == STATUS_CURSOR_DJINN)
             {
-                // Three Djinn a column, stepped as the list pages' rows are, except that Right into
-                // a short last column goes back to the first column, where the lists' Right into a
-                // short last page stops on its last entry; so the two stay apart.
+                // Three Djinn a column, stepped as the list pages' rows are,
+                // except that Right into a short last column goes back to the
+                // first column, where the lists' Right into a short last page
+                // stops on its last entry; so the two stay apart.
                 Sint32 djinnPos = cursor.groupPositions[cursor.group];
 
                 if (keys & KEY_DOWN)
@@ -469,7 +492,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     redraw   |= STATUS_REDRAW_LIST;
                     djinnPos -= 3;
                     if (djinnPos < 0)
-                        djinnPos = cursor.groupSize / 3 * 3 + (djinnPos + 3) % 3;
+                        djinnPos =
+                            cursor.groupSize / 3 * 3 + (djinnPos + 3) % 3;
                 }
                 if (djinnPos >= cursor.groupSize)
                     djinnPos = cursor.groupSize - 1;
@@ -482,7 +506,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
         if (cursor.group == STATUS_CURSOR_GENERAL)
         {
             const BATTLE_SUMMARY_STAT_CURSOR *stop;
-            Sint32                            k = cursor.groupPositions[cursor.group];
+            Sint32 k = cursor.groupPositions[cursor.group];
 
             if (hasDjinn == 0)
                 k += STATUS_STAT_STOPS;
@@ -499,19 +523,32 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
         else if (cursor.group == STATUS_CURSOR_COMBAT_STATS)
         {
             cursor.helpEntry =
-                OwnerStatusEquipmentCursors[cursor.groupPositions[cursor.group]].entry;
-            cursor.column = OwnerStatusEquipmentCursors[cursor.groupPositions[cursor.group]].column;
-            cursor.row    = OwnerStatusEquipmentCursors[cursor.groupPositions[cursor.group]].row;
+                OwnerStatusEquipmentCursors[cursor.groupPositions[cursor.group]]
+                    .entry;
+            cursor.column =
+                OwnerStatusEquipmentCursors[cursor.groupPositions[cursor.group]]
+                    .column;
+            cursor.row =
+                OwnerStatusEquipmentCursors[cursor.groupPositions[cursor.group]]
+                    .row;
         }
         else if (cursor.group == STATUS_CURSOR_CONDITIONS)
         {
             cursor.helpEntry =
-                OwnerStatusConditionCursors[cursor.groupPositions[cursor.group]].entry;
-            cursor.column = OwnerStatusConditionCursors[cursor.groupPositions[cursor.group]].column;
-            cursor.row    = OwnerStatusConditionCursors[cursor.groupPositions[cursor.group]].row;
+                OwnerStatusConditionCursors[cursor.groupPositions[cursor.group]]
+                    .entry;
+            cursor.column =
+                OwnerStatusConditionCursors[cursor.groupPositions[cursor.group]]
+                    .column;
+            cursor.row =
+                OwnerStatusConditionCursors[cursor.groupPositions[cursor.group]]
+                    .row;
             if (statusKinds[0] == OWNER_CONDITION_NORMAL)
-                mnWindowHighlightRect(
-                    statusWindow->x + 15, statusWindow->y + 1, 10, 1, HIGHLIGHT_PALETTE);
+                mnWindowHighlightRect(statusWindow->x + 15,
+                                      statusWindow->y + 1,
+                                      10,
+                                      1,
+                                      HIGHLIGHT_PALETTE);
             else
                 mnWindowHighlightRect(statusWindow->x + cursor.column + 1,
                                       statusWindow->y + cursor.row + 1,
@@ -519,7 +556,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                                       2,
                                       HIGHLIGHT_PALETTE);
         }
-        else if (cursor.group == STATUS_CURSOR_PSYNERGY || cursor.group == STATUS_CURSOR_ITEMS)
+        else if (cursor.group == STATUS_CURSOR_PSYNERGY
+                 || cursor.group == STATUS_CURSOR_ITEMS)
         {
             Sint8 pos  = cursor.groupPositions[cursor.group];
 
@@ -528,8 +566,11 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 cursor.column = -2;
             else
                 cursor.column = -1;
-            mnWindowHighlightRect(
-                statusWindow->x + 1, statusWindow->y + cursor.row + 1, 20, 1, HIGHLIGHT_PALETTE);
+            mnWindowHighlightRect(statusWindow->x + 1,
+                                  statusWindow->y + cursor.row + 1,
+                                  20,
+                                  1,
+                                  HIGHLIGHT_PALETTE);
         }
         else
         {
@@ -565,7 +606,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             SUMMARY_OAM *figure = btObjectGetStub(member)->object->records;
 
             MENU_SPR_INIT(figureSprite,
-                          OBJ_SIZE_64X64 | OBJ_256_COLORS | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+                          OBJ_SIZE_64X64 | OBJ_256_COLORS
+                              | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
             if (figure != NULL)
             {
                 figureSprite.oam.f.tile = figure->oam.f.tile;
@@ -577,15 +619,19 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             }
         }
 
-        MENU_SPR_INIT(cursorSprite, OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
-        cursorSprite.oam.f.tile = syVRAMCacheReload(cursorSlot, PointingHandTiles);
+        MENU_SPR_INIT(cursorSprite,
+                      OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+        cursorSprite.oam.f.tile =
+            syVRAMCacheReload(cursorSlot, PointingHandTiles);
         {
-            Sint32 bob           = TickCount & 4;
-            Sint32 x             = statusWindow->x * 8 + cursorPos.x + 16;
+            Sint32 bob = TickCount & 4;
+            Sint32 x   = statusWindow->x * 8 + cursorPos.x + 16;
 
-            cursorSprite.oam.f.x = page == STATUS_PAGE_STATS ? x - bob / 4 : x + bob / 4;
+            cursorSprite.oam.f.x =
+                page == STATUS_PAGE_STATS ? x - bob / 4 : x + bob / 4;
         }
-        cursorSprite.oam.f.y = cursorPos.y + statusWindow->y * 8 - (Sint32)(TickCount & 4) / 4 + 16;
+        cursorSprite.oam.f.y = cursorPos.y + statusWindow->y * 8
+                             - (Sint32)(TickCount & 4) / 4 + 16;
         if (page != STATUS_PAGE_STATS)
             cursorSprite.oam.f.affineIndex = 0;
         else
@@ -610,18 +656,22 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
 
                 count = 0;
                 j     = -1;
-                for (index = 0; index != INVENTORY_SLOTS && (item = unit->inventory[index]) != 0;
+                for (index = 0; index != INVENTORY_SLOTS
+                                && (item = unit->inventory[index]) != 0;
                      index++)
                 {
                     gmItemGetDefinitionStub(item);
-                    if (mnItemCheckBattleUse(member, item) == ITEM_BATTLE_USE_OK)
+                    if (mnItemCheckBattleUse(member, item)
+                        == ITEM_BATTLE_USE_OK)
                         entries[count++] = item;
                 }
-                for (index = 0; index != INVENTORY_SLOTS && (item = unit->inventory[index]) != 0;
+                for (index = 0; index != INVENTORY_SLOTS
+                                && (item = unit->inventory[index]) != 0;
                      index++)
                 {
                     gmItemGetDefinitionStub(item);
-                    if (mnItemCheckBattleUse(member, item) != ITEM_BATTLE_USE_OK)
+                    if (mnItemCheckBattleUse(member, item)
+                        != ITEM_BATTLE_USE_OK)
                         entries[count++] = item;
                 }
                 entries[count] = 0;
@@ -629,39 +679,49 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 if (count <= cursor.groupPositions[STATUS_CURSOR_ITEMS])
                     cursor.groupPositions[STATUS_CURSOR_ITEMS] = count - 1;
                 rowBase = cursor.groupPositions[STATUS_CURSOR_ITEMS] / 4 * 4;
-                row     = (Sint8)(cursor.groupPositions[STATUS_CURSOR_ITEMS] % 4);
+                row = (Sint8)(cursor.groupPositions[STATUS_CURSOR_ITEMS] % 4);
                 if (count != 0)
                 {
                     Uint16 *entry = entries + rowBase + row;
 
                     // An item whose Psynergy works only outside battle says so.
-                    if (mnItemCheckBattleUse(member, *entry) == ITEM_BATTLE_USE_NOT_IN_BATTLE)
+                    if (mnItemCheckBattleUse(member, *entry)
+                        == ITEM_BATTLE_USE_NOT_IN_BATTLE)
                         BATTLE_MENU_MESSAGE_COPY(
-                            (Sint32)MsgBattleItemUnavailable, itemText, SUMMARY_HELP_CAPACITY);
+                            (Sint32)MsgBattleItemUnavailable,
+                            itemText,
+                            SUMMARY_HELP_CAPACITY);
                     else
-                        BATTLE_MENU_MESSAGE_COPY((*entry & INVENTORY_ITEM_ID_MASK)
-                                                     + (Sint32)MsgItemDescription,
-                                                 itemText,
-                                                 SUMMARY_ITEM_HELP_CAPACITY);
+                        BATTLE_MENU_MESSAGE_COPY(
+                            (*entry & INVENTORY_ITEM_ID_MASK)
+                                + (Sint32)MsgItemDescription,
+                            itemText,
+                            SUMMARY_ITEM_HELP_CAPACITY);
                 }
                 else
                 {
-                    BATTLE_MENU_MESSAGE_COPY(
-                        (Sint32)MsgBattleNoItems, itemText, SUMMARY_HELP_CAPACITY);
+                    BATTLE_MENU_MESSAGE_COPY((Sint32)MsgBattleNoItems,
+                                             itemText,
+                                             SUMMARY_HELP_CAPACITY);
                 }
                 mnWindowSpriteRedrawSavedRect(statusWindow);
-                mnWindowMapTextCanvasTiles(
-                    helpWindow->x, helpWindow->y, helpWindow->width, helpWindow->height, 0);
+                mnWindowMapTextCanvasTiles(helpWindow->x,
+                                           helpWindow->y,
+                                           helpWindow->width,
+                                           helpWindow->height,
+                                           0);
                 mnTextFillCanvasBackground();
                 mnTextDrawWideStringAtOffset(itemText, helpWindow, 0, 20);
                 if (rowBase != j)
                 {
                     mnWindowDrawDividerLine(statusWindow, 0, 16, 29, 16);
-                    for (j = 0; j <= 3 && (item = entries[rowBase + j]) != 0; j++)
+                    for (j = 0; j <= 3 && (item = entries[rowBase + j]) != 0;
+                         j++)
                     {
                         gmItemGetDefinitionStub(item);
                         mnTextSetColor(TEXT_COLOR_WHITE);
-                        if (mnItemCheckBattleUse(member, item) != ITEM_BATTLE_USE_OK)
+                        if (mnItemCheckBattleUse(member, item)
+                            != ITEM_BATTLE_USE_OK)
                             mnTextSetColor(TEXT_COLOR_YELLOW);
                         else if (item & INVENTORY_BROKEN)
                             mnTextSetColor(TEXT_COLOR_RED);
@@ -671,7 +731,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                                                  32,
                                                  64 + j * 16);
                         mnTextSetColor(TEXT_COLOR_WHITE);
-                        iconSprites[j].oam.f.tile = mnItemIconLoadIntoSlot(item, iconSlots[j]);
+                        iconSprites[j].oam.f.tile =
+                            mnItemIconLoadIntoSlot(item, iconSlots[j]);
                     }
                     // FAKEMATCH(dead): a store nothing reads, which keeps the
                     // list loop's exit on the fill loop's test.
@@ -685,8 +746,9 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             }
             else if (page == STATUS_PAGE_PSYNERGY)
             {
-                // Battle Psynergy: grey when it cannot be used in battle, red when the PP are
-                // short, another colour while Psynergy is sealed.
+                // Battle Psynergy: grey when it cannot be used in battle, red
+                // when the PP are short, another colour while Psynergy is
+                // sealed.
                 Uint16 *entries = BattleMenuStateWork->listAbilities;
                 Sint32  count;
                 Sint32  shownRow;
@@ -697,12 +759,14 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 j     = -1;
                 mnWindowSpriteRedrawSavedRect(statusWindow);
                 shownRow = j;
-                for (index = 0;
-                     index != PSYNERGY_SLOTS
-                     && (id = unit->psynergy[index].encodedAction & PSYNERGY_ABILITY_MASK) != 0;
+                for (index = 0; index != PSYNERGY_SLOTS
+                                && (id = unit->psynergy[index].encodedAction
+                                       & PSYNERGY_ABILITY_MASK)
+                                       != 0;
                      index++)
                 {
-                    if (gmAbilityGetDefinitionStub(id)->flags & ABILITY_USABLE_IN_BATTLE)
+                    if (gmAbilityGetDefinitionStub(id)->flags
+                        & ABILITY_USABLE_IN_BATTLE)
                         entries[count++] = id;
                 }
                 entries[count] = 0;
@@ -710,32 +774,40 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 if (count <= cursor.groupPositions[STATUS_CURSOR_PSYNERGY])
                     cursor.groupPositions[STATUS_CURSOR_PSYNERGY] = count - 1;
                 rowBase = cursor.groupPositions[STATUS_CURSOR_PSYNERGY] / 4 * 4;
-                row     = (Sint8)(cursor.groupPositions[STATUS_CURSOR_PSYNERGY] % 4);
+                row =
+                    (Sint8)(cursor.groupPositions[STATUS_CURSOR_PSYNERGY] % 4);
                 if (rowBase != j || row != shownRow)
                 {
                     state->holdTilemapUpload = 1;
                     mnTextFillCanvasBackground();
                     if (count != 0)
-                        BATTLE_MENU_MESSAGE_COPY((entries[rowBase + row] & PSYNERGY_ABILITY_MASK)
-                                                     + (Sint32)MsgAbilityDescription,
-                                                 psynergyText,
-                                                 BATTLE_MENU_MESSAGE_CAPACITY);
+                        BATTLE_MENU_MESSAGE_COPY(
+                            (entries[rowBase + row] & PSYNERGY_ABILITY_MASK)
+                                + (Sint32)MsgAbilityDescription,
+                            psynergyText,
+                            BATTLE_MENU_MESSAGE_CAPACITY);
                     else
                         BATTLE_MENU_MESSAGE_COPY((Sint32)MsgBattleNoPsynergy,
                                                  psynergyText,
                                                  BATTLE_MENU_MESSAGE_CAPACITY);
                     mnWindowSpriteRedrawSavedRect(statusWindow);
-                    mnWindowMapTextCanvasTiles(
-                        helpWindow->x, helpWindow->y, helpWindow->width, helpWindow->height, 0);
-                    mnTextDrawWideStringAtOffset(psynergyText, helpWindow, 0, 20);
+                    mnWindowMapTextCanvasTiles(helpWindow->x,
+                                               helpWindow->y,
+                                               helpWindow->width,
+                                               helpWindow->height,
+                                               0);
+                    mnTextDrawWideStringAtOffset(
+                        psynergyText, helpWindow, 0, 20);
                     if (rowBase != j)
                     {
                         mnWindowDrawDividerLine(statusWindow, 0, 16, 29, 16);
-                        for (j = 0; j <= 3 && (id = entries[rowBase + j]) != 0; j++)
+                        for (j = 0; j <= 3 && (id = entries[rowBase + j]) != 0;
+                             j++)
                         {
-                            ABILITY_DEFINITION *ability = gmAbilityGetDefinitionStub(id);
-                            Sint32              range;
-                            Sint32              tileFlags;
+                            ABILITY_DEFINITION *ability =
+                                gmAbilityGetDefinitionStub(id);
+                            Sint32 range;
+                            Sint32 tileFlags;
 
                             mnWindowSetTilemapEntry(statusWindow,
                                                     WINDOW_TILE_PP_LABEL,
@@ -747,7 +819,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                                                     12,
                                                     j * 2 + 8,
                                                     TILEMAP_ENTRY_PLAIN);
-                            iconSprites[j].oam.f.tile = mnAbilityIconLoadIntoSlot(id, iconSlots[j]);
+                            iconSprites[j].oam.f.tile =
+                                mnAbilityIconLoadIntoSlot(id, iconSlots[j]);
                             if (!(ability->flags & ABILITY_USABLE_IN_BATTLE))
                                 mnTextSetColor(TEXT_COLOR_YELLOW);
                             else if (ability->ppCost > unit->pp)
@@ -757,14 +830,21 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                             tileFlags          = TILEMAP_ENTRY_PLAIN;
                             state->textPalette = BASIC_COLORS_PALETTE;
                             mnTextDrawMessageAsTiles(
-                                id + (Sint32)MsgAbilityName, statusWindow, 16, 64 + j * 16);
-                            mnTextDrawNumberAtOffset(
-                                ability->ppCost, 2, statusWindow, 104, 64 + j * 16);
+                                id + (Sint32)MsgAbilityName,
+                                statusWindow,
+                                16,
+                                64 + j * 16);
+                            mnTextDrawNumberAtOffset(ability->ppCost,
+                                                     2,
+                                                     statusWindow,
+                                                     104,
+                                                     64 + j * 16);
                             mnTextSetColor(TEXT_COLOR_WHITE);
                             state->textPalette = WINDOW_PALETTE;
                             if (ability->element != ELEMENT_NONE)
                                 mnWindowSetTilemapEntry(statusWindow,
-                                                        ELEMENT_ICON_TILE + ability->element,
+                                                        ELEMENT_ICON_TILE
+                                                            + ability->element,
                                                         15,
                                                         j * 2 + 8,
                                                         tileFlags);
@@ -773,14 +853,15 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                                 range = RANGE_ICON_ALL;
                             else
                                 range--;
-                            mnRangeIconDraw(statusWindow, 16, j * 2 + 8, range, 0);
+                            mnRangeIconDraw(
+                                statusWindow, 16, j * 2 + 8, range, 0);
                         }
                         // FAKEMATCH(dead): a store nothing reads, which keeps
                         // the list loop's exit on the fill loop's test.
                         id = 0;
                         for (; j <= 3; j++)
-                            iconSprites[j].oam.f.tile =
-                                syVRAMCacheReload(iconSlots[j], VRAM_CACHE_CLEAR);
+                            iconSprites[j].oam.f.tile = syVRAMCacheReload(
+                                iconSlots[j], VRAM_CACHE_CLEAR);
                     }
                     if (count > 4)
                         SUMMARY_DRAW_PAGE_MARKS(statusWindow, count, rowBase);
@@ -790,8 +871,9 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             }
             else if (page == STATUS_PAGE_DJINN)
             {
-                // Djinn: each element's set ones, then those on standby or recovering
-                // (BATTLE_DJINN_UNSET, the turns left in BATTLE_DJINN_TURNS).
+                // Djinn: each element's set ones, then those on standby or
+                // recovering (BATTLE_DJINN_UNSET, the turns left in
+                // BATTLE_DJINN_TURNS).
                 Sint32 rowBase   = 0;
                 Sint32 shownBase = -1;
                 Sint32 released  = 0;
@@ -800,8 +882,11 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 Uint32 entry;
 
                 mnWindowSpriteRedrawSavedRect(statusWindow);
-                mnWindowMapTextCanvasTiles(
-                    helpWindow->x, helpWindow->y, helpWindow->width, helpWindow->height, 0);
+                mnWindowMapTextCanvasTiles(helpWindow->x,
+                                           helpWindow->y,
+                                           helpWindow->width,
+                                           helpWindow->height,
+                                           0);
                 mnWindowDrawDividerLine(statusWindow, 0, 16, 29, 16);
                 djinnCount = 0;
                 for (element = 0; element < ELEMENT_COUNT; element++)
@@ -810,31 +895,35 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     {
                         if (unit->djinnSet[element] & (1 << bit))
                         {
-                            djinnList[djinnCount] = (element << BATTLE_DJINN_ELEMENT_SHIFT) | bit;
+                            djinnList[djinnCount] =
+                                (element << BATTLE_DJINN_ELEMENT_SHIFT) | bit;
                             djinnCount++;
                         }
                         else if (unit->djinnHeld[element] & (1 << bit))
                         {
                             DJINN_RECOVERY_LIST *recovery =
-                                &((DJINN_RECOVERY_TABLE *)gmDjinnGetRecoveryTableStub((Uint32)member
-                                                                                      > ALLY_MAX))
+                                &((DJINN_RECOVERY_TABLE *)
+                                      gmDjinnGetRecoveryTableStub((Uint32)member
+                                                                  > ALLY_MAX))
                                      ->list;
                             Sint32 k;
                             Sint32 value;
 
-                            for (k = 0; k < recovery->count
-                                        && !(recovery->entries[k].unitId == member
-                                             && recovery->entries[k].element == element
-                                             && recovery->entries[k].index == bit);
+                            for (k = 0;
+                                 k < recovery->count
+                                 && !(recovery->entries[k].unitId == member
+                                      && recovery->entries[k].element == element
+                                      && recovery->entries[k].index == bit);
                                  k++)
                                 ;
-                            value =
-                                (element << BATTLE_DJINN_ELEMENT_SHIFT) | bit | BATTLE_DJINN_UNSET;
+                            value = (element << BATTLE_DJINN_ELEMENT_SHIFT)
+                                  | bit | BATTLE_DJINN_UNSET;
                             djinnList[djinnCount] = value;
                             if (recovery->entries[k].turns > 0)
                                 djinnList[djinnCount] =
                                     value
-                                    | (recovery->entries[k].turns << BATTLE_DJINN_TURNS_SHIFT);
+                                    | (recovery->entries[k].turns
+                                       << BATTLE_DJINN_TURNS_SHIFT);
                             djinnCount++;
                         }
                     }
@@ -842,7 +931,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 djinnList[djinnCount] = BATTLE_DJINN_END;
                 if (cursor.groupPositions[STATUS_CURSOR_DJINN] >= djinnCount)
                     cursor.groupPositions[STATUS_CURSOR_DJINN] = djinnCount - 1;
-                entry                    = djinnList[cursor.groupPositions[STATUS_CURSOR_DJINN]];
+                entry = djinnList[cursor.groupPositions[STATUS_CURSOR_DJINN]];
                 state->holdTilemapUpload = 1;
                 if (djinnCount != 0)
                 {
@@ -851,30 +940,35 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     {
                         if (entry & BATTLE_DJINN_TURNS)
                         {
-                            mnMessageArgumentPush((entry & BATTLE_DJINN_TURNS)
-                                                      >> BATTLE_DJINN_TURNS_SHIFT,
-                                                  MESSAGE_ARGUMENT_NUMBER);
-                            BATTLE_MENU_MESSAGE_COPY(BATTLE_DJINNI(entry) + (Sint32)MsgDjinnEffect,
-                                                     psynergyText,
-                                                     SUMMARY_DJINN_HELP_CAPACITY);
+                            mnMessageArgumentPush(
+                                (entry & BATTLE_DJINN_TURNS)
+                                    >> BATTLE_DJINN_TURNS_SHIFT,
+                                MESSAGE_ARGUMENT_NUMBER);
+                            BATTLE_MENU_MESSAGE_COPY(
+                                BATTLE_DJINNI(entry) + (Sint32)MsgDjinnEffect,
+                                psynergyText,
+                                SUMMARY_DJINN_HELP_CAPACITY);
                         }
                         else
                         {
-                            mnMessageCopyExpanded(
-                                (Sint32)MsgReadyToSummon, psynergyText, SUMMARY_HELP_CAPACITY);
+                            mnMessageCopyExpanded((Sint32)MsgReadyToSummon,
+                                                  psynergyText,
+                                                  SUMMARY_HELP_CAPACITY);
                         }
                     }
                     else
                     {
-                        BATTLE_MENU_MESSAGE_COPY(BATTLE_DJINNI(entry) + (Sint32)MsgDjinnEffect,
+                        BATTLE_MENU_MESSAGE_COPY(BATTLE_DJINNI(entry)
+                                                     + (Sint32)MsgDjinnEffect,
                                                  psynergyText,
                                                  SUMMARY_DJINN_HELP_CAPACITY);
                     }
                 }
                 else
                 {
-                    BATTLE_MENU_MESSAGE_COPY(
-                        (Sint32)MsgNoDjinn, psynergyText, SUMMARY_HELP_CAPACITY);
+                    BATTLE_MENU_MESSAGE_COPY((Sint32)MsgNoDjinn,
+                                             psynergyText,
+                                             SUMMARY_HELP_CAPACITY);
                 }
                 state->holdTilemapUpload = released;
                 mnTextFillCanvasBackground();
@@ -887,14 +981,16 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
 
                     for (j = 0; j <= 8; j++)
                     {
-                        // rowBase is this page's 0, as pages 1 and 3 index their lists.
+                        // rowBase is this page's 0, as pages 1 and 3 index
+                        // their lists.
                         shown   = djinnList[rowBase + j];
                         column  = j / 3 * 7;
                         tileRow = j % 3 * 2 + 9;
                         if (shown == BATTLE_DJINN_END)
                             break;
                         mnWindowSetTilemapEntry(statusWindow,
-                                                BATTLE_DJINN_ELEMENT_OF(shown) + ELEMENT_ICON_TILE,
+                                                BATTLE_DJINN_ELEMENT_OF(shown)
+                                                    + ELEMENT_ICON_TILE,
                                                 column,
                                                 tileRow,
                                                 TILEMAP_ENTRY_PLAIN);
@@ -902,26 +998,29 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                             mnTextSetColor(TEXT_COLOR_YELLOW);
                         else if (shown & BATTLE_DJINN_UNSET)
                             mnTextSetColor(TEXT_COLOR_RED);
-                        mnTextDrawMessageAsTiles(BATTLE_DJINNI(shown) + (Sint32)MsgDjinnName,
+                        mnTextDrawMessageAsTiles(BATTLE_DJINNI(shown)
+                                                     + (Sint32)MsgDjinnName,
                                                  statusWindow,
                                                  column * 8 + 8,
                                                  tileRow * 8);
 // Spanish and Italian leave a recovering Djinni's turns off the list.
 #if !STATUS_DJINN_TURNS_HIDDEN
                         if (shown & BATTLE_DJINN_TURNS)
-                            mnTextDrawNumberAtOffset((shown & BATTLE_DJINN_TURNS)
-                                                         >> BATTLE_DJINN_TURNS_SHIFT,
-                                                     2,
-                                                     statusWindow,
-                                                     column * 8 + 40,
-                                                     tileRow * 8);
+                            mnTextDrawNumberAtOffset(
+                                (shown & BATTLE_DJINN_TURNS)
+                                    >> BATTLE_DJINN_TURNS_SHIFT,
+                                2,
+                                statusWindow,
+                                column * 8 + 40,
+                                tileRow * 8);
 #endif
                         mnTextSetColor(TEXT_COLOR_WHITE);
                     }
                 }
-                // LEFTOVER(template): the scroll marks under a count past four, as
-                // mnBattleStatusScreenRun's item and Psynergy pages draw theirs with
-                // SUMMARY_DRAW_PAGE_MARKS; this page's count stays 0; as no arm.
+                // LEFTOVER(template): the scroll marks under a count past four,
+                // as mnBattleStatusScreenRun's item and Psynergy pages draw
+                // theirs with SUMMARY_DRAW_PAGE_MARKS; this page's count stays
+                // 0; as no arm.
                 if (released > 4)
                     SUMMARY_DRAW_PAGE_MARKS(statusWindow, released, rowBase);
                 state->dirty             = 1;
@@ -933,88 +1032,139 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 if (page == STATUS_PAGE_STATS)
                 {
                     mnWindowSpriteRedrawSavedRect(statusWindow);
-                    mnWindowMapTextCanvasTiles(
-                        helpWindow->x, helpWindow->y, helpWindow->width, helpWindow->height, page);
+                    mnWindowMapTextCanvasTiles(helpWindow->x,
+                                               helpWindow->y,
+                                               helpWindow->width,
+                                               helpWindow->height,
+                                               page);
                     mnWindowDrawDividerLine(statusWindow, 0, 14, 29, 14);
                 }
                 mnTextDrawStringAtOffset(unit->name, statusWindow, 0, 0);
                 if (memberIndex >= PARTY_FRONT_ROW_SIZE)
-                    mnTextDrawMessageAsTiles((Sint32)MsgInTheBack, statusWindow, 40, 16);
+                    mnTextDrawMessageAsTiles(
+                        (Sint32)MsgInTheBack, statusWindow, 40, 16);
 #if BATTLE_LABELS_BY_HEADER_LANGUAGE
-                // The European editions share one image and choose the level's label, drawing the
-                // name again under it, at run time.
+                // The European editions share one image and choose the level's
+                // label, drawing the name again under it, at run time.
                 switch (syGetLanguage())
                 {
                     case CARTRIDGE_LANGUAGE_FRENCH:
-                        mnTextDrawStringAtOffset(unit->name, statusWindow, 0, 0);
-                        mnTextDrawStringAtOffset(OwnerStatusNivString, statusWindow, 51, 0);
-                        mnTextDrawNumberInWindow(unit->level, 2, statusWindow, 72, 0);
+                        mnTextDrawStringAtOffset(
+                            unit->name, statusWindow, 0, 0);
+                        mnTextDrawStringAtOffset(
+                            OwnerStatusNivString, statusWindow, 51, 0);
+                        mnTextDrawNumberInWindow(
+                            unit->level, 2, statusWindow, 72, 0);
                         break;
                     case CARTRIDGE_LANGUAGE_SPANISH:
-                        mnTextDrawStringAtOffset(unit->name, statusWindow, 0, 0);
-                        mnTextDrawStringAtOffset(OwnerStatusNvString, statusWindow, 56, 0);
-                        mnTextDrawNumberInWindow(unit->level, 2, statusWindow, 72, 0);
+                        mnTextDrawStringAtOffset(
+                            unit->name, statusWindow, 0, 0);
+                        mnTextDrawStringAtOffset(
+                            OwnerStatusNvString, statusWindow, 56, 0);
+                        mnTextDrawNumberInWindow(
+                            unit->level, 2, statusWindow, 72, 0);
                         break;
                     default:
-                        mnTextDrawStringAtOffset(unit->name, statusWindow, 0, 0);
-                        mnTextDrawStringAtOffset(OwnerStatusLevelString, statusWindow, 56, 0);
-                        mnTextDrawNumberInWindow(unit->level, 2, statusWindow, 72, 0);
+                        mnTextDrawStringAtOffset(
+                            unit->name, statusWindow, 0, 0);
+                        mnTextDrawStringAtOffset(
+                            OwnerStatusLevelString, statusWindow, 56, 0);
+                        mnTextDrawNumberInWindow(
+                            unit->level, 2, statusWindow, 72, 0);
                         break;
                 }
 #else
-                mnTextDrawStringAtOffset(OwnerStatusLevelString, statusWindow, 56, 0);
+                mnTextDrawStringAtOffset(
+                    OwnerStatusLevelString, statusWindow, 56, 0);
                 mnTextDrawNumberInWindow(unit->level, 2, statusWindow, 72, 0);
 #endif
                 mnTextDrawMessageAsTiles((Sint32)MsgExp, statusWindow, 0, 8);
-                mnTextDrawNumberInWindow(unit->experience, 8, statusWindow, 40, 8);
+                mnTextDrawNumberInWindow(
+                    unit->experience, 8, statusWindow, 40, 8);
 #if BATTLE_LABELS_BY_HEADER_LANGUAGE
                 switch (syGetLanguage())
                 {
                     case CARTRIDGE_LANGUAGE_GERMAN:
-                        mnTextDrawStringAtOffset(OwnerStatusKpString, statusWindow, 40, 24);
+                        mnTextDrawStringAtOffset(
+                            OwnerStatusKpString, statusWindow, 40, 24);
                         break;
                     case CARTRIDGE_LANGUAGE_FRENCH:
                     case CARTRIDGE_LANGUAGE_SPANISH:
-                        mnTextDrawStringAtOffset(OwnerStatusPvString, statusWindow, 40, 24);
+                        mnTextDrawStringAtOffset(
+                            OwnerStatusPvString, statusWindow, 40, 24);
                         break;
                     case CARTRIDGE_LANGUAGE_ITALIAN:
-                        mnTextDrawStringAtOffset(OwnerStatusHpString, statusWindow, 40, 24);
+                        mnTextDrawStringAtOffset(
+                            OwnerStatusHpString, statusWindow, 40, 24);
                         break;
                 }
 #else
-                mnTextDrawStringAtOffset(OwnerStatusHpString, statusWindow, 40, 24);
+                mnTextDrawStringAtOffset(
+                    OwnerStatusHpString, statusWindow, 40, 24);
 #endif
                 mnTextDrawNumberInWindow(unit->hp, 4, statusWindow, 56, 24);
-                mnTextDrawStringAtOffset(OwnerStatusSlashString, statusWindow, 88, 24);
+                mnTextDrawStringAtOffset(
+                    OwnerStatusSlashString, statusWindow, 88, 24);
                 mnTextDrawNumberInWindow(unit->hpMax, 4, statusWindow, 96, 24);
-                mnTextDrawStringAtOffset(OwnerStatusPpString, statusWindow, 40, 32);
+                mnTextDrawStringAtOffset(
+                    OwnerStatusPpString, statusWindow, 40, 32);
                 mnTextDrawNumberInWindow(unit->pp, 4, statusWindow, 56, 32);
-                mnTextDrawStringAtOffset(OwnerStatusSlashString, statusWindow, 88, 32);
+                mnTextDrawStringAtOffset(
+                    OwnerStatusSlashString, statusWindow, 88, 32);
                 mnTextDrawNumberInWindow(unit->ppMax, 4, statusWindow, 96, 32);
                 mnTextDrawMessageAsTiles(
-                    OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_ATTACK), statusWindow, 136, 16);
-                mnTextDrawNumberInWindow(unit->attack, 3, statusWindow, SUMMARY_STAT_VALUE_X, 16);
+                    OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_ATTACK),
+                    statusWindow,
+                    136,
+                    16);
+                mnTextDrawNumberInWindow(
+                    unit->attack, 3, statusWindow, SUMMARY_STAT_VALUE_X, 16);
                 mnTextDrawMessageAsTiles(
-                    OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_DEFENSE), statusWindow, 136, 24);
-                mnTextDrawNumberInWindow(unit->defense, 3, statusWindow, SUMMARY_STAT_VALUE_X, 24);
+                    OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_DEFENSE),
+                    statusWindow,
+                    136,
+                    24);
+                mnTextDrawNumberInWindow(
+                    unit->defense, 3, statusWindow, SUMMARY_STAT_VALUE_X, 24);
                 mnTextDrawMessageAsTiles(
-                    OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_AGILITY), statusWindow, 136, 32);
-                mnTextDrawNumberInWindow(unit->agility, 3, statusWindow, SUMMARY_STAT_VALUE_X, 32);
+                    OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_AGILITY),
+                    statusWindow,
+                    136,
+                    32);
+                mnTextDrawNumberInWindow(
+                    unit->agility, 3, statusWindow, SUMMARY_STAT_VALUE_X, 32);
                 mnTextDrawMessageAsTiles(
-                    OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_LUCK), statusWindow, 136, 40);
-                mnTextDrawNumberInWindow(unit->luck, 3, statusWindow, SUMMARY_STAT_VALUE_X, 40);
-                mnTextDrawMessageAsTiles((Sint32)MsgClassName + unit->classId, statusWindow, 0, 48);
+                    OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_LUCK),
+                    statusWindow,
+                    136,
+                    40);
+                mnTextDrawNumberInWindow(
+                    unit->luck, 3, statusWindow, SUMMARY_STAT_VALUE_X, 40);
+                mnTextDrawMessageAsTiles(
+                    (Sint32)MsgClassName + unit->classId, statusWindow, 0, 48);
                 if (page == STATUS_PAGE_STATS)
                 {
                     if (hasDjinn != 0)
                         mnTextDrawMessageAsTiles(
-                            OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_DJINN), statusWindow, 0, 72);
+                            OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_DJINN),
+                            statusWindow,
+                            0,
+                            72);
                     mnTextDrawMessageAsTiles(
-                        OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_ELEMENT_LEVEL), statusWindow, 0, 80);
+                        OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_ELEMENT_LEVEL),
+                        statusWindow,
+                        0,
+                        80);
                     mnTextDrawMessageAsTiles(
-                        OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_POWER), statusWindow, 0, 88);
+                        OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_POWER),
+                        statusWindow,
+                        0,
+                        88);
                     mnTextDrawMessageAsTiles(
-                        OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_RESIST), statusWindow, 0, 96);
+                        OWNER_STATUS_LABEL(OWNER_STATUS_LABEL_RESIST),
+                        statusWindow,
+                        0,
+                        96);
                     for (j = 0; j < ELEMENT_COUNT; j++)
                     {
                         Sint32 iconRow = 1;
@@ -1028,19 +1178,37 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                                                 TILEMAP_ENTRY_PLAIN);
                         if (hasDjinn != 0)
                         {
-                            mnTextDrawNumberInWindow(
-                                unit->djinnSetCounts[j], 1, statusWindow, 40 + j * 32, 72);
-                            mnTextDrawStringAtOffset(
-                                OwnerStatusSlashString, statusWindow, 48 + j * 32, 72);
-                            mnTextDrawNumberInWindow(
-                                unit->djinnHeldCounts[j], 1, statusWindow, 48 + j * 32 + 8, 72);
+                            mnTextDrawNumberInWindow(unit->djinnSetCounts[j],
+                                                     1,
+                                                     statusWindow,
+                                                     40 + j * 32,
+                                                     72);
+                            mnTextDrawStringAtOffset(OwnerStatusSlashString,
+                                                     statusWindow,
+                                                     48 + j * 32,
+                                                     72);
+                            mnTextDrawNumberInWindow(unit->djinnHeldCounts[j],
+                                                     1,
+                                                     statusWindow,
+                                                     48 + j * 32 + 8,
+                                                     72);
                         }
                         mnTextDrawNumberInWindow(
-                            gmUnitGetElementLevelStub(member, j), 2, statusWindow, 48 + j * 32, 80);
-                        mnTextDrawNumberInWindow(
-                            unit->element[j].power, 3, statusWindow, 40 + j * 32, 88);
-                        mnTextDrawNumberInWindow(
-                            unit->element[j].resistance, 3, statusWindow, 40 + j * 32, 96);
+                            gmUnitGetElementLevelStub(member, j),
+                            2,
+                            statusWindow,
+                            48 + j * 32,
+                            80);
+                        mnTextDrawNumberInWindow(unit->element[j].power,
+                                                 3,
+                                                 statusWindow,
+                                                 40 + j * 32,
+                                                 88);
+                        mnTextDrawNumberInWindow(unit->element[j].resistance,
+                                                 3,
+                                                 statusWindow,
+                                                 40 + j * 32,
+                                                 96);
                     }
                 }
 
@@ -1156,7 +1324,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     }
                 } while (0);
                 for (j = 0; j < i; j++)
-                    mnMiscellaneousIconLoadIntoSlot(statusKinds[j], statusSlots[j]);
+                    mnMiscellaneousIconLoadIntoSlot(statusKinds[j],
+                                                    statusSlots[j]);
                 if (i == 0)
                 {
                     statusKinds[0] = OWNER_CONDITION_NORMAL;
@@ -1169,8 +1338,9 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 }
                 statusCount = i;
                 if (statusKinds[0] == OWNER_CONDITION_NORMAL)
-                    mnTextDrawMessageAsTiles(unit->hp != 0 ? (Sint32)MsgNormal
-                                                           : (Sint32)MsgCantFight,
+                    mnTextDrawMessageAsTiles(unit->hp != 0
+                                                 ? (Sint32)MsgNormal
+                                                 : (Sint32)MsgCantFight,
                                              statusWindow,
                                              112,
                                              0);
@@ -1178,11 +1348,14 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
 
             if (page == STATUS_PAGE_STATS)
             {
-                Uint16 *helpText = syHeapAllocate(SUMMARY_HELP_TEXT_LENGTH * sizeof(*helpText));
+                Uint16 *helpText = syHeapAllocate(SUMMARY_HELP_TEXT_LENGTH
+                                                  * sizeof(*helpText));
 
                 if ((Uint32)cursor.helpEntry >= OWNER_STATUS_HELP_CONDITION)
                 {
-                    Sint32 statusKind = statusKinds[cursor.helpEntry - OWNER_STATUS_HELP_CONDITION];
+                    Sint32 statusKind =
+                        statusKinds[cursor.helpEntry
+                                    - OWNER_STATUS_HELP_CONDITION];
                     UNIT  *savedUnit;
                     Sint32 attackDelta;
                     Sint32 defenseDelta;
@@ -1208,16 +1381,31 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     syHeapRelease(savedUnit);
                     switch (statusKind)
                     {
-                        case OWNER_CONDITION_GRIM_REAPER : helpValue = unit->grimReaper; break;
-                        case OWNER_CONDITION_ATTACK_UP   : helpValue = attackDelta; break;
-                        case OWNER_CONDITION_ATTACK_DOWN : helpValue = -attackDelta; break;
-                        case OWNER_CONDITION_DEFENSE_UP  : helpValue = defenseDelta; break;
-                        case OWNER_CONDITION_DEFENSE_DOWN: helpValue = -defenseDelta; break;
-                        case OWNER_CONDITION_AGILITY_UP  : helpValue = agilityDelta; break;
-                        case OWNER_CONDITION_AGILITY_DOWN: helpValue = -agilityDelta; break;
+                        case OWNER_CONDITION_GRIM_REAPER:
+                            helpValue = unit->grimReaper;
+                            break;
+                        case OWNER_CONDITION_ATTACK_UP:
+                            helpValue = attackDelta;
+                            break;
+                        case OWNER_CONDITION_ATTACK_DOWN:
+                            helpValue = -attackDelta;
+                            break;
+                        case OWNER_CONDITION_DEFENSE_UP:
+                            helpValue = defenseDelta;
+                            break;
+                        case OWNER_CONDITION_DEFENSE_DOWN:
+                            helpValue = -defenseDelta;
+                            break;
+                        case OWNER_CONDITION_AGILITY_UP:
+                            helpValue = agilityDelta;
+                            break;
+                        case OWNER_CONDITION_AGILITY_DOWN:
+                            helpValue = -agilityDelta;
+                            break;
                         case OWNER_CONDITION_RESISTANCE_UP:
                         case OWNER_CONDITION_RESISTANCE_DOWN:
-                            helpValue = unit->resistanceStage * RESISTANCE_PER_STAGE;
+                            helpValue =
+                                unit->resistanceStage * RESISTANCE_PER_STAGE;
                             if (helpValue < 0)
                                 helpValue = -helpValue;
                             break;
@@ -1228,21 +1416,25 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     do
                     {
                     } while (0);
-                    mnMessageCopyExpanded(
-                        statusKind + (Sint32)MsgNormalStatus, helpText, SUMMARY_HELP_TEXT_LENGTH);
+                    mnMessageCopyExpanded(statusKind + (Sint32)MsgNormalStatus,
+                                          helpText,
+                                          SUMMARY_HELP_TEXT_LENGTH);
                 }
                 else if (cursor.helpEntry == OWNER_STATUS_HELP_EXPERIENCE
                          && unit->level < UNIT_LEVEL_MAX)
                 {
-                    mnMessageArgumentPush(gmUnitGetExperienceForLevelStub(member, unit->level + 1)
-                                              - unit->experience,
-                                          MESSAGE_ARGUMENT_NUMBER);
-                    mnMessageCopyExpanded(
-                        (Sint32)MsgOwnerStatusNextLevel, helpText, SUMMARY_HELP_TEXT_LENGTH);
+                    mnMessageArgumentPush(
+                        gmUnitGetExperienceForLevelStub(member, unit->level + 1)
+                            - unit->experience,
+                        MESSAGE_ARGUMENT_NUMBER);
+                    mnMessageCopyExpanded((Sint32)MsgOwnerStatusNextLevel,
+                                          helpText,
+                                          SUMMARY_HELP_TEXT_LENGTH);
                 }
                 else
                 {
-                    mnMessageCopyExpanded(cursor.helpEntry + (Sint32)MsgOwnerStatusEntryHelp,
+                    mnMessageCopyExpanded(cursor.helpEntry
+                                              + (Sint32)MsgOwnerStatusEntryHelp,
                                           helpText,
                                           SUMMARY_HELP_TEXT_LENGTH);
                 }
@@ -1260,9 +1452,13 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
 
             sprite = statusSprites;
             slot   = statusSlots;
-            for (i = 0, entry = VramCacheEntries, iconX = 112; i < STATUS_ICON_COUNT; i++)
+            for (i = 0, entry = VramCacheEntries, iconX = 112;
+                 i < STATUS_ICON_COUNT;
+                 i++)
             {
-                MENU_SPR_INIT(*sprite, OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+                MENU_SPR_INIT(*sprite,
+                              OBJ_SIZE_16X16
+                                  | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
                 sprite->oam.f.tile = entry[*slot++].offset >> 5;
                 sprite->oam.f.x    = iconX;
                 sprite->oam.f.y    = statusWindow->y * 8 + 8;
@@ -1276,10 +1472,16 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 VRAM_CACHE_ENTRY *iconEntry;
                 Sint32            iconRow;
 
-                for (i = 0, iconEntry = VramCacheEntries, sprite = iconSprites, iconRow = 0; i <= 3;
+                for (i        = 0,
+                    iconEntry = VramCacheEntries,
+                    sprite    = iconSprites,
+                    iconRow   = 0;
+                     i <= 3;
                      i++)
                 {
-                    MENU_SPR_INIT(*sprite, OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+                    MENU_SPR_INIT(*sprite,
+                                  OBJ_SIZE_16X16
+                                      | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
                     sprite->oam.f.tile = iconEntry[iconSlots[i]].offset >> 5;
                     if (page == STATUS_PAGE_ITEMS)
                         sprite->oam.f.x = 24;

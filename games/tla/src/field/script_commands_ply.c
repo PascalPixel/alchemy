@@ -1,17 +1,20 @@
-// Ply: swaying particles, shrinking orbits and sparks. Part of script_commands.c.
+// Ply: swaying particles, shrinking orbits and sparks. Part of
+// script_commands.c.
 
 // Per-tick update: sways 4 pixels either side of targetX, once every 128 ticks.
 void fdEffectSwayParticle(ACTOR *actor)
 {
     FIXED amplitude = toFIXED(4);
 
-    actor->x.fixed  = actor->targetX + syMulFX(amplitude, sySin(actor->timer * (TRIG_TURN / 128)));
+    actor->x.fixed =
+        actor->targetX
+        + syMulFX(amplitude, sySin(actor->timer * (TRIG_TURN / 128)));
     actor->timer++;
     actor->timer = (actor->timer + 128) % 128;
 }
 
-// The particle circles 10 pixels above the scene's position, its radius in pixels the ticks it has
-// left; at 0 it runs the shared particle script.
+// The particle circles 10 pixels above the scene's position, its radius in
+// pixels the ticks it has left; at 0 it runs the shared particle script.
 void fdEffectUpdateShrinkingOrbitActor(ACTOR *particle)
 {
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;
@@ -31,7 +34,8 @@ void fdEffectUpdateShrinkingOrbitActor(ACTOR *particle)
             pos.y = effectState->y + toFIXED(10);
             pos.z = effectState->z;
             syVectorAddPolarOffset(toFIXED(remainingTicks),
-                                   particle->orbitAngle + remainingTicks * (TRIG_TURN / 32),
+                                   particle->orbitAngle
+                                       + remainingTicks * (TRIG_TURN / 32),
                                    &pos);
             particle->x.fixed = pos.x;
             particle->y.fixed = pos.y;
@@ -44,8 +48,9 @@ void fdEffectUpdateShrinkingOrbitActor(ACTOR *particle)
     }
 }
 
-// Per-tick update: sways 6 pixels either side (a 64-tick cycle) 16 pixels above the Psynergy's
-// position, and every 3 ticks sheds a spark that sways as it slowly falls.
+// Per-tick update: sways 6 pixels either side (a 64-tick cycle) 16 pixels above
+// the Psynergy's position, and every 3 ticks sheds a spark that sways as it
+// slowly falls.
 void fdEffectRunSparkEmitter(ACTOR *emitter)
 {
     FIELD_EFFECT_STATE *effectState;
@@ -57,11 +62,12 @@ void fdEffectRunSparkEmitter(ACTOR *emitter)
     {
         FIXED amplitude = toFIXED(6);
 
-        SET_ACTOR_POSITION(emitter,
-                           effectState->x
-                               + syMulFX(amplitude, sySin(emitter->timer * (TRIG_TURN / 64))),
-                           effectState->y + toFIXED(16),
-                           effectState->z);
+        SET_ACTOR_POSITION(
+            emitter,
+            effectState->x
+                + syMulFX(amplitude, sySin(emitter->timer * (TRIG_TURN / 64))),
+            effectState->y + toFIXED(16),
+            effectState->z);
         emitter->timer++;
         emitter->timer = (emitter->timer + 64) % 64;
     }
@@ -99,8 +105,8 @@ void fdPsynergyPlyOnTarget(void)
 // Ply's flashing figure: its steps, of 2 ticks each.
 #define PLY_FLASH_STEPS 30
 
-// Ply: eight winged figures spiral in on the Psynergy's position, one a tick; then one in the
-// centre flashes for 60 ticks, sheds sparks and flies off.
+// Ply: eight winged figures spiral in on the Psynergy's position, one a tick;
+// then one in the centre flashes for 60 ticks, sheds sparks and flies off.
 void fdPsynergyPly(void)
 {
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;
@@ -116,27 +122,29 @@ void fdPsynergyPly(void)
     last = 0;
     for (i = 0; i < 8; i++)
     {
-        actor = fdActorSpawn(
-            SPRITE_WINGED_FIGURE, target->x.fixed, target->y.fixed + toFIXED(32), target->z.fixed);
+        actor = fdActorSpawn(SPRITE_WINGED_FIGURE,
+                             target->x.fixed,
+                             target->y.fixed + toFIXED(32),
+                             target->z.fixed);
         if (actor != 0)
         {
-            actor->scaleY      = toFIXED(7) / 10;
-            actor->scaleX      = toFIXED(7) / 10;
-            actor->update      = (OBJECT_UPDATE)fdEffectUpdateShrinkingOrbitActor;
+            actor->scaleY = toFIXED(7) / 10;
+            actor->scaleX = toFIXED(7) / 10;
+            actor->update = (OBJECT_UPDATE)fdEffectUpdateShrinkingOrbitActor;
             actor->orbitTicks  = 120;
             actor->orbitAngle  = i * (TRIG_TURN / 8);
             actor->motionFlags = ACTOR_FLOATS;
-            last               = fdSpriteShareVRAMCacheEntry(actor->sprite, last);
+            last = fdSpriteShareVRAMCacheEntry(actor->sprite, last);
         }
         sySynch(1);
     }
 
-    // The particles share one sprite cache; keep its slot to free at the end. last is read with no
-    // check that any particle spawned.
+    // The particles share one sprite cache; keep its slot to free at the end.
+    // last is read with no check that any particle spawned.
     resourceSlot = last->slot;
     sySoundPlayStub(SE_PSYNERGY_START);
-    // The last particle spawned 7 ticks ago with 120 ticks to live: wait until the spiral is nearly
-    // closed.
+    // The last particle spawned 7 ticks ago with 120 ticks to live: wait until
+    // the spiral is nearly closed.
     sySynch(110);
 
     // The one in the centre.
@@ -180,22 +188,24 @@ void fdPsynergyPly(void)
     {
         target->update = (OBJECT_UPDATE)fdEffectRunSparkEmitter;
         target->timer  = 0;
-        // Cast on a target (enabled cleared by fdPsynergyDispatch), the sparks fall for 192 ticks
-        // instead of 128.
+        // Cast on a target (enabled cleared by fdPsynergyDispatch), the sparks
+        // fall for 192 ticks instead of 128.
         if (effectState->aimAhead != 0)
             sySynch(128);
         else
             sySynch(192);
     }
 
-    // Fly away: 192 pixels at angle TRIG_TURN * 29 / 32, and release it once it arrives.
+    // Fly away: 192 pixels at angle TRIG_TURN * 29 / 32, and release it once it
+    // arrives.
     if (target != 0)
     {
         target->timer         = -1;
         target->speedLimit    = toFIXED(5);
         target->acceleration  = toFIXED(2) / 5;
         target->steeringFlags = 0;
-        fdActorSetTargetPosFromMagnitudeAngle(target, toFIXED(192), TRIG_TURN * 29 / 32);
+        fdActorSetTargetPosFromMagnitudeAngle(
+            target, toFIXED(192), TRIG_TURN * 29 / 32);
         fdActorWaitForMoveStub(target);
         fdActorReleaseStub(target);
     }

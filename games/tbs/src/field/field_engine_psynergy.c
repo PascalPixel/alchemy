@@ -2,8 +2,9 @@
 
 #include "field_engine_internal.h"
 
-// Uses Psynergy on the field. code holds the Psynergy (bits 0 to 9), its user (bits 10 to 13;
-// UNIT_NONE for ISAAC) and ACT_PACKED to use it without paying PP.
+// Uses Psynergy on the field. code holds the Psynergy (bits 0 to 9), its user
+// (bits 10 to 13; UNIT_NONE for ISAAC) and ACT_PACKED to use it without paying
+// PP.
 Sint32 fdUsePsynergy(Uint32 code)
 {
     Sint32       abilityId  = ABILITY_ID(code);
@@ -35,7 +36,8 @@ Sint32 fdUsePsynergy(Uint32 code)
         PSYNERGY_MESSAGE(userId, abilityId, MsgNothingHappened);
         return 0;
     }
-    if (fieldState->mode == ACTOR_SYSTEM_WORLD_MAP && abilityId == ABILITY_REVEAL)
+    if (fieldState->mode == ACTOR_SYSTEM_WORLD_MAP
+        && abilityId == ABILITY_REVEAL)
     {
         // "Reveal!!! ...Nothing happened."
         PSYNERGY_MESSAGE(userId, ABILITY_REVEAL, MsgNothingHappened);
@@ -54,7 +56,8 @@ Sint32 fdUsePsynergy(Uint32 code)
         mnMessageArgumentPushStub(ABILITY_RETREAT, MESSAGE_ARGUMENT_ABILITY);
         // "Use Retreat?" Yes: the party retreats; No: nothing more.
         mnFieldMessageShowStub(MsgUseAbilityConfirm,
-                               FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN | FIELD_MESSAGE_LOWER);
+                               FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN
+                                   | FIELD_MESSAGE_LOWER);
         declined = fdYesNoAsk(1); // 0 is yes
         mnMessageCloseFinishedWindowsStub();
         if (declined != 0)
@@ -82,8 +85,8 @@ Sint32 fdUsePsynergy(Uint32 code)
         {
             // "[Psynergy]... Not enough PP."
             PSYNERGY_MESSAGE(userId, abilityId, MsgNotEnoughPp);
-            // Retreat was already accepted: take its exit back (the scene and entrance it chose
-            // stay in the main routine's state).
+            // Retreat was already accepted: take its exit back (the scene and
+            // entrance it chose stay in the main routine's state).
             if (retreat)
                 fieldState->exit = 0;
             return 0;
@@ -92,15 +95,19 @@ Sint32 fdUsePsynergy(Uint32 code)
     }
 
     // Find the scene's scripts, and choose how the Psynergy plays.
-    before = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_BEFORE_CAST), abilityGroup, &target);
-    after  = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_AFTER_CAST), abilityGroup, &target);
-    during = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), abilityGroup, &target);
+    before = fdFindPsynergyCue(
+        PSYNERGY_CUE(PSYNERGY_PHASE_BEFORE_CAST), abilityGroup, &target);
+    after = fdFindPsynergyCue(
+        PSYNERGY_CUE(PSYNERGY_PHASE_AFTER_CAST), abilityGroup, &target);
+    during = fdFindPsynergyCue(
+        PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), abilityGroup, &target);
     target = -1;
     gmFlagSetStub(FLAG_PLAY_PSYNERGY_CAST);
     gmFlagSetStub(FLAG_PSYNERGY_TARGET);
     if (before || after || during)
     {
-        target = fdFindNearbyPsynergyTarget(MainRoutineStateWork.leaderActorId, abilityGroup);
+        target = fdFindNearbyPsynergyTarget(MainRoutineStateWork.leaderActorId,
+                                            abilityGroup);
         // The after script plays the Psynergy itself.
         if (after && (after->subject & CUE_SUBJECT_OWN_EFFECT))
         {
@@ -140,8 +147,8 @@ Sint32 fdUsePsynergy(Uint32 code)
     return 0;
 }
 
-// Returns whether the scene has a Psynergy cue, in any phase, for Psynergy of group and what the
-// leader faces.
+// Returns whether the scene has a Psynergy cue, in any phase, for Psynergy of
+// group and what the leader faces.
 Bool fdHasPsynergyCue(Sint32 group)
 {
     Sint32 target;

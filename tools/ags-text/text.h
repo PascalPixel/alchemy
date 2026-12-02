@@ -1,7 +1,7 @@
 // text.h
 //
-// Catalogue shared by PO input, symbol encoding, and archive output. The catalogue owns its
-// messages and their encoded symbols until freeCatalog.
+// Catalogue shared by PO input, symbol encoding, and archive output. The
+// catalogue owns its messages and their encoded symbols until freeCatalog.
 #ifndef AGS_TEXT_H
 #define AGS_TEXT_H
 

@@ -1,6 +1,7 @@
 // Poison Beat, Spinning Beat and Spider Web. Part of battle_effect.c.
 
-// The swirl swipe's modes (btEffectRunSwirlSwipe), each named for the effect that plays it.
+// The swirl swipe's modes (btEffectRunSwirlSwipe), each named for the effect
+// that plays it.
 typedef enum SWIRL_SWIPE_MODE
 {
     SWIRL_SWIPE_POISON_BEAT,  // lime; the target recoils at once, 48 ticks
@@ -42,23 +43,28 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
     EFFECT_START_NARROW_CANVAS(0);
     if (state->args->side == EFFECT_SIDE_PARTY)
     {
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_TRANSPARENT);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_TRANSPARENT);
         draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     }
     else
     {
-        EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_TRANSPARENT);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            COMPOSITE_TRANSPARENT);
         draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     }
-    btResourceLoadAndDecompress(RESOURCE_MAGENTA_SWIRL_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(RESOURCE_MAGENTA_TAIL_SHEET, RamMapGridMetatileBuffer, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_MAGENTA_SWIRL_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_MAGENTA_TAIL_SHEET, RamMapGridMetatileBuffer, 1, 0);
     if (mode == SWIRL_SWIPE_POISON_BEAT)
     {
         void *palette = syResourceGetTableEntry(RESOURCE_LIME_PALETTE);
         syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     }
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     actor = btObjectGetStub(state->args->targets[0])->actor;
     btProjectionScaledUnit(state->args->targets[0], &pos);
     if (state->args->side == EFFECT_SIDE_ENEMIES)
@@ -94,12 +100,17 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (mode == SWIRL_SWIPE_POISON_BEAT)
             {
                 EFFECT_SHOW_DAMAGE(SE_IMPACT);
-                btMotionApplyKnockbackStub(state->args->targets[0], KNOCKBACK_HOP);
+                btMotionApplyKnockbackStub(state->args->targets[0],
+                                           KNOCKBACK_HOP);
             }
             else
             {
                 sySoundPlayStub(SE_HEAVY_IMPACT);
-                btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
+                btEffectTintBattler(state->args->targets[0],
+                                    SPRITE_COLOR_WHITE,
+                                    POSE_DAMAGE,
+                                    0,
+                                    4);
             }
             state->shakeFrame = 8;
         }
@@ -128,12 +139,12 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
 // SpiderWebSheet's quarter of the web, drawn four times mirrored.
 #define SPIDER_WEB_QUARTER_WIDTH  32
 #define SPIDER_WEB_QUARTER_HEIGHT 32
-// The web's middle on the canvas, which the canvas puts over the targets' middle; the quarters to
-// its left and above take its column and row too.
+// The web's middle on the canvas, which the canvas puts over the targets'
+// middle; the quarters to its left and above take its column and row too.
 #define SPIDER_WEB_CENTER_X       (CANVAS_SIZE / 2)
 #define SPIDER_WEB_CENTER_Y       72
-#define SPIDER_WEB_LEFT           (SPIDER_WEB_CENTER_X - SPIDER_WEB_QUARTER_WIDTH + 1)
-#define SPIDER_WEB_TOP            (SPIDER_WEB_CENTER_Y - SPIDER_WEB_QUARTER_HEIGHT + 1)
+#define SPIDER_WEB_LEFT (SPIDER_WEB_CENTER_X - SPIDER_WEB_QUARTER_WIDTH + 1)
+#define SPIDER_WEB_TOP  (SPIDER_WEB_CENTER_Y - SPIDER_WEB_QUARTER_HEIGHT + 1)
 
 // A spider web spreads over the targets in four mirrored quarters.
 //
@@ -154,7 +165,8 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
     REG_BG2PA    = Q_8_8(1);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(0); // invisible to start with
     btProjectionScaledUnit(state->args->targets[0], &first);
-    btProjectionScaledUnit(state->args->targets[state->args->targetCount - 1], &last);
+    btProjectionScaledUnit(state->args->targets[state->args->targetCount - 1],
+                           &last);
     first.x  += (last.x - first.x) / 2;
     REG_BG2X  = (SPIDER_WEB_CENTER_X - first.x) << 8;
     btResourceLoadAndDecompress(RESOURCE_SPIDER_WEB_SHEET, state->sheet, 1, 1);
@@ -166,7 +178,8 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
             REG_BLDALPHA = EFFECT_BLEND_CANVAS(frame << 1);
         if (frame > 53)
             REG_BLDALPHA = EFFECT_BLEND_CANVAS(124 - (frame << 1));
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_TRANSPARENT);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_TRANSPARENT);
         EFFECT_BLITTERS[HEAP_SLOT_RAM_CODE](canvas,
                                             state->sheet,
                                             SPIDER_WEB_LEFT,
@@ -174,8 +187,9 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
                                             SPIDER_WEB_QUARTER_WIDTH,
                                             SPIDER_WEB_QUARTER_HEIGHT);
         syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-        EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_TRANSPARENT);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            COMPOSITE_TRANSPARENT);
         EFFECT_BLITTERS[HEAP_SLOT_RAM_CODE](canvas,
                                             state->sheet,
                                             SPIDER_WEB_CENTER_X,
@@ -183,8 +197,9 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
                                             SPIDER_WEB_QUARTER_WIDTH,
                                             SPIDER_WEB_QUARTER_HEIGHT);
         syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-        EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y, COMPOSITE_TRANSPARENT);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
+                            COMPOSITE_TRANSPARENT);
         EFFECT_BLITTERS[HEAP_SLOT_RAM_CODE](canvas,
                                             state->sheet,
                                             SPIDER_WEB_LEFT,
@@ -192,8 +207,9 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
                                             SPIDER_WEB_QUARTER_WIDTH,
                                             SPIDER_WEB_QUARTER_HEIGHT);
         syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-        EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP, COMPOSITE_TRANSPARENT);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
+                            COMPOSITE_TRANSPARENT);
         EFFECT_BLITTERS[HEAP_SLOT_RAM_CODE](canvas,
                                             state->sheet,
                                             SPIDER_WEB_CENTER_X,
@@ -206,7 +222,11 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
         EFFECT_FOR_EACH_TARGET(i, state->args)
         {
             if (frame == 10)
-                btEffectTintBattler(state->args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
+                btEffectTintBattler(state->args->targets[i],
+                                    SPRITE_COLOR_WHITE,
+                                    TINT_KEEP,
+                                    i,
+                                    8);
         }
         EFFECT_END_TICK(state);
     }

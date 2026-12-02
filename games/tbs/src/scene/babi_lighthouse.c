@@ -1,36 +1,42 @@
-// Babi Lighthouse, the half-built tower north of Lalivero, and the road up to it. The kidnappers
-// who took Sheba came this way, and the party follows them through the lighthouse to a stone door,
-// beyond which lie the Tunnel Ruins.
+// Babi Lighthouse, the half-built tower north of Lalivero, and the road up to
+// it. The kidnappers who took Sheba came this way, and the party follows them
+// through the lighthouse to a stone door, beyond which lie the Tunnel Ruins.
 //
-// On the Road to Babi Lighthouse four workers have downed tools. A grey carved pillar stands on a
-// ledge east of the path, below the chest with the Lucky Pepper. Moved west and lifted with Carry
-// into the dip at metatile (20, 12), on the chest's ledge, it fills the dip and Isaac can walk
-// across to the chest.
+// On the Road to Babi Lighthouse four workers have downed tools. A grey carved
+// pillar stands on a ledge east of the path, below the chest with the Lucky
+// Pepper. Moved west and lifted with Carry into the dip at metatile (20, 12),
+// on the chest's ledge, it fills the dip and Isaac can walk across to the
+// chest.
 //
-// At the Babi Lighthouse Entry two of Babi's soldiers and two burly men lie trembling in the court,
-// knocked down by the kidnappers. A grey pillar stands at the lighthouse's foot on each side,
-// beside a hole with a ladder down to the Tunnel Ruins; the east one starts on top of its hole.
-// Pushed or moved, the pillars cover and uncover the holes. Growth on the sprout in the north-east
-// corner makes a vine up the lighthouse's side, the way to its upper doorway.
+// At the Babi Lighthouse Entry two of Babi's soldiers and two burly men lie
+// trembling in the court, knocked down by the kidnappers. A grey pillar stands
+// at the lighthouse's foot on each side, beside a hole with a ladder down to
+// the Tunnel Ruins; the east one starts on top of its hole. Pushed or moved,
+// the pillars cover and uncover the holes. Growth on the sprout in the
+// north-east corner makes a vine up the lighthouse's side, the way to its upper
+// doorway.
 //
-// Inside are four rooms. The upper doorway opens on the second floor, a room round a deep pit with
-// three slides down its sides. The lower doorway opens on the ground floor, where Luff, a Jupiter
-// Djinni, stands on a pillar in the middle of the pit; the east slide from upstairs lands Isaac
-// beside it. A slide from Luff's pillar and stairs lead down to a basement room, and stairs from
-// there to a room with a locked door. The north-west slide upstairs drops Isaac all the way through
-// the floors into the cave before the stone door.
+// Inside are four rooms. The upper doorway opens on the second floor, a room
+// round a deep pit with three slides down its sides. The lower doorway opens on
+// the ground floor, where Luff, a Jupiter Djinni, stands on a pillar in the
+// middle of the pit; the east slide from upstairs lands Isaac beside it. A
+// slide from Luff's pillar and stairs lead down to a basement room, and stairs
+// from there to a room with a locked door. The north-west slide upstairs drops
+// Isaac all the way through the floors into the cave before the stone door.
 //
-// There Faran and three men wait, sure that no one can open the door the kidnappers went through,
-// and Iodem, who came with the party, steps out to meet them. Faran asks the party to prove itself
-// by opening it. Reveal shows a switch beside the door, and searching it under Reveal's light opens
-// the door; without it, the party reads "The truth of this door is open to those seeing with their
-// true heart." The door slides shut behind the party whichever way it goes through, and from the
-// far side it opens as Isaac walks up to it. The cave's south-west passage comes out through the
-// locked door downstairs, which stays open from then on.
+// There Faran and three men wait, sure that no one can open the door the
+// kidnappers went through, and Iodem, who came with the party, steps out to
+// meet them. Faran asks the party to prove itself by opening it. Reveal shows a
+// switch beside the door, and searching it under Reveal's light opens the door;
+// without it, the party reads "The truth of this door is open to those seeing
+// with their true heart." The door slides shut behind the party whichever way
+// it goes through, and from the far side it opens as Isaac walks up to it. The
+// cave's south-west passage comes out through the locked door downstairs, which
+// stays open from then on.
 //
-// The four places share this overlay and one exit table; the other tables are chosen by
-// MainRoutineStateWork.next, with the road as the fallback. Retreat anywhere but on the road leads
-// back to the Entry.
+// The four places share this overlay and one exit table; the other tables are
+// chosen by MainRoutineStateWork.next, with the road as the fallback. Retreat
+// anywhere but on the road leads back to the Entry.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -58,19 +64,17 @@ extern CUE               BabiLighthouseLuffCues[];
 extern CUE               BabiLighthouseStoneDoorCues[];
 extern CUE               BabiLighthouseRoadCues[];
 
-// The cave before the stone door (BabiLighthouseStoneDoor): the door's two halves, Iodem, the
-// strongman who saw the kidnappers go through, a grey-haired man, a young man and Faran.
+// The cave before the stone door (BabiLighthouseStoneDoor): the door's two
+// halves, Iodem, the strongman who saw the kidnappers go through, a grey-haired
+// man, a young man and Faran.
 enum
 {
     ACTOR_LEFT_DOOR = ACTOR_FIRST_PLACED,
     ACTOR_RIGHT_DOOR,
     ACTOR_IODEM,
-    // A strongman.
-    ACTOR_WITNESS,
-    // A burly grey-haired man with his arms folded.
-    ACTOR_DOUBTING_THE_DOOR,
-    // A young man with brown hair in a purple shirt.
-    ACTOR_WORRIED_FOR_SHEBA,
+    ACTOR_WITNESS,           // A strongman.
+    ACTOR_DOUBTING_THE_DOOR, // A burly grey-haired man with his arms folded.
+    ACTOR_WORRIED_FOR_SHEBA, // A young man with brown hair in a purple shirt.
     ACTOR_FARAN
 };
 
@@ -80,44 +84,41 @@ enum
     ACTOR_LUFF = ACTOR_FIRST_PLACED
 };
 
-// The Entry (BabiLighthouseEntry): the two pillars at the lighthouse's foot, the sprout for Growth
-// and the four the kidnappers knocked down on their way in.
+// The Entry (BabiLighthouseEntry): the two pillars at the lighthouse's foot,
+// the sprout for Growth and the four the kidnappers knocked down on their way
+// in.
 //
-// The four are two of Babi's soldiers, a strongman and a bald, muscular man. They lie on the
-// ground, each named by what he says.
+// The four are two of Babi's soldiers, a strongman and a bald, muscular man.
+// They lie on the ground, each named by what he says.
 //
-// The pillars have the sprite of the pillars Move or a push shifts in Venus Lighthouse.
+// The pillars have the sprite of the pillars Move or a push shifts in Venus
+// Lighthouse.
 enum
 {
     ACTOR_LEFT_PILLAR = ACTOR_FIRST_PLACED,
     ACTOR_RIGHT_PILLAR,
-    // The sprout in the north-east corner, which Growth grows into a vine.
-    ACTOR_SPROUT,
-    // A soldier lying on the ground.
-    ACTOR_FALLEN_SOLDIER_NO_MATCH,
-    // A strongman in a red top lying on the ground.
-    ACTOR_FALLEN_STRONGMAN_ONLY_TWO,
-    // A soldier lying on the ground.
-    ACTOR_FALLEN_SOLDIER_KICKED_ASIDE,
-    // A bald, muscular man lying on the ground.
-    ACTOR_FALLEN_MAN_SCORCHED_GROUND
+    ACTOR_SPROUT,                      // The sprout in the north-east corner,
+                                       // which Growth grows into a vine.
+    ACTOR_FALLEN_SOLDIER_NO_MATCH,     // A soldier lying on the ground.
+    ACTOR_FALLEN_STRONGMAN_ONLY_TWO,   // A strongman in a red top lying on the
+                                       // ground.
+    ACTOR_FALLEN_SOLDIER_KICKED_ASIDE, // A soldier lying on the ground.
+    ACTOR_FALLEN_MAN_SCORCHED_GROUND   // A bald, muscular man lying on the
+                                       // ground.
 };
 
-// The Road to Babi Lighthouse (RoadToBabiLighthouse): four workers and the grey pillar for Move and
-// Carry.
+// The Road to Babi Lighthouse (RoadToBabiLighthouse): four workers and the grey
+// pillar for Move and Carry.
 //
-// The workers are a bald, muscular man, a strongman and two men with pickaxes, each named by what
-// he says. The pillar has the sprite of the pillars Carry takes across a gap in Venus Lighthouse.
+// The workers are a bald, muscular man, a strongman and two men with pickaxes,
+// each named by what he says. The pillar has the sprite of the pillars Carry
+// takes across a gap in Venus Lighthouse.
 enum
 {
-    // A bald, muscular man.
-    ACTOR_WORKER_DAY_OFF = ACTOR_FIRST_PLACED,
-    // A strongman in a red top.
-    ACTOR_WORKER_STRANGE_FOLK,
-    // A man with a pickaxe.
-    ACTOR_WORKER_ODD_PLACE,
-    // A man with a pickaxe.
-    ACTOR_WORKER_CUTTING_STONES,
+    ACTOR_WORKER_DAY_OFF = ACTOR_FIRST_PLACED, // A bald, muscular man.
+    ACTOR_WORKER_STRANGE_FOLK,                 // A strongman in a red top.
+    ACTOR_WORKER_ODD_PLACE,                    // A man with a pickaxe.
+    ACTOR_WORKER_CUTTING_STONES,               // A man with a pickaxe.
     ACTOR_ROAD_PILLAR
 };
 
@@ -127,67 +128,97 @@ enum
     SPIRAL_PILLAR_ANIMATION_ROAD = 2
 };
 
-// The metatiles that start a script, by place. An exit's metatile carries its exit's number, except
-// inside the lighthouse, where the first exits' metatiles are numbered otherwise
-// (BabiLighthouseLuffCues).
+// The metatiles that start a script, by place. An exit's metatile carries its
+// exit's number, except inside the lighthouse, where the first exits' metatiles
+// are numbered otherwise (BabiLighthouseLuffCues).
 typedef enum BABI_LIGHTHOUSE_METATILE_BEHAVIOR
 {
-    // The Entry: the metatiles round each grey pillar, from which Isaac pushes it.
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_BESIDE_PILLAR      = 10,
-    // The Entry: the ladder holes down to the Tunnel Ruins and the metatiles north of them, (6, 19)
-    // to (6, 20) and (18, 19) to (18, 20).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LADDER_HOLE        = 11,
-    // The locked stone door in the room at the foot of the basement stairs, (45, 9).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LOCKED_DOOR        = 20,
-    // The second floor's east slide, (11, 10).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_EAST_SLIDE         = 25,
-    // The slide below Luff's pillar, (29, 12).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LUFF_SLIDE         = 26,
-    // The second floor's south-west slide, (8, 12).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_SOUTHWEST_SLIDE    = 27,
-    // The second floor's north-west slide, (9, 9).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_NORTHWEST_SLIDE    = 28,
-    // The stone door's cave: across its mouth, (17, 23) to (20, 23).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_CAVE_MOUTH         = 10,
-    // Just south of the stone door, (18, 16) and (19, 16).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_SOUTH_OF_DOOR      = 20,
-    // Two rows north of the stone door, (18, 10) and (19, 10).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_PAST_DOOR          = 21,
-    // Just north of the stone door, (18, 11) and (19, 11).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_NORTH_OF_DOOR      = 22,
-    // The hidden switch beside the stone door, (17, 15).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_DOOR_SWITCH        = 60,
-    // The road: the ledge where the grey pillar stands, (15, 13) to (25, 16).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_PILLAR_LEDGE       = 50,
-    // The road: the ladders up to and on the ledge, (16, 12) to (16, 13), (22,
-    // 13) to (22, 14) and (24, 13) to (24, 14).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LADDER             = 51,
-    // The road: the chest with the Lucky Pepper, (23, 12).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LUCKY_PEPPER_CHEST = 100,
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_BESIDE_PILLAR = 10, // The Entry: the
+                                                          // metatiles round
+                                                          // each grey pillar,
+                                                          // from which Isaac
+                                                          // pushes it.
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LADDER_HOLE = 11, // The Entry: the ladder
+                                                        // holes down to the
+                                                        // Tunnel Ruins and the
+                                                        // metatiles north of
+                                                        // them, (6, 19) to (6,
+                                                        // 20) and (18, 19) to
+                                                        // (18, 20).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LOCKED_DOOR = 20, // The locked stone door
+                                                        // in the room at the
+                                                        // foot of the basement
+                                                        // stairs, (45, 9).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_EAST_SLIDE  = 25, // The second floor's
+                                                        // east slide, (11, 10).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LUFF_SLIDE  = 26, // The slide below
+                                                        // Luff's pillar, (29,
+                                                        // 12).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_SOUTHWEST_SLIDE =
+        27,                                             // The second floor's
+                                                        // south-west slide,
+                                                        // (8, 12).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_NORTHWEST_SLIDE =
+        28,                                             // The second floor's
+                                                        // north-west slide,
+                                                        // (9, 9).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_CAVE_MOUTH = 10, // The stone door's cave:
+                                                       // across its mouth, (17,
+                                                       // 23) to (20, 23).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_SOUTH_OF_DOOR = 20, // Just south of the
+                                                          // stone door, (18,
+                                                          // 16) and (19, 16).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_PAST_DOOR = 21, // Two rows north of the
+                                                      // stone door, (18, 10)
+                                                      // and (19, 10).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_NORTH_OF_DOOR = 22, // Just north of the
+                                                          // stone door, (18,
+                                                          // 11) and (19, 11).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_DOOR_SWITCH   = 60, // The hidden switch
+                                                          // beside the stone
+                                                          // door, (17, 15).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_PILLAR_LEDGE  = 50, // The road: the ledge
+                                                          // where the grey
+                                                          // pillar stands, (15,
+                                                          // 13) to (25, 16).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LADDER = 51,        // The road: the
+                                                   // ladders up to and on
+                                                   // the ledge, (16, 12)
+                                                   // to (16, 13), (22,
+                                                   // 13) to (22, 14) and
+                                                   // (24, 13) to (24,
+                                                   // 14).
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LUCKY_PEPPER_CHEST =
+        100, // The road: the chest
+             // with the Lucky
+             // Pepper, (23, 12).
 } BABI_LIGHTHOUSE_METATILE_BEHAVIOR;
 
 enum
 {
-    // Growth has grown the Entry's sprout into a vine.
-    FLAG_GROWTH_PASSAGE_OPEN = FLAG_AREA_TEMP(0x00),
+    FLAG_GROWTH_PASSAGE_OPEN = FLAG_AREA_TEMP(0x00), // Growth has grown the
+                                                     // Entry's sprout into a
+                                                     // vine.
     // The party is on the far side of the stone door, towards the Tunnel Ruins.
     FLAG_BEYOND_DOOR         = FLAG_AREA_TEMP(0x01)
 };
 
-// What scPlaceTranslucentBlackActor places at the far edge of a slide's pit, so that Isaac vanishes
-// below the edge as he drops over it.
+// What scPlaceTranslucentBlackActor places at the far edge of a slide's pit, so
+// that Isaac vanishes below the edge as he drops over it.
 //
-// It is a crate drawn solid black (SPRITE_COLOR_BLACK) and translucent in front of the actors, so
-// it shows the background through him where they overlap.
+// It is a crate drawn solid black (SPRITE_COLOR_BLACK) and translucent in front
+// of the actors, so it shows the background through him where they overlap.
 enum
 {
     PIT_MASK = SPRITE_CRATE
 };
 
-// Walking through the open stone door slides it shut behind the party: on the far side at metatiles
-// (18, 10) and (19, 10), coming back at (18, 16) and (19, 16).
+// Walking through the open stone door slides it shut behind the party: on the
+// far side at metatiles (18, 10) and (19, 10), coming back at (18, 16) and (19,
+// 16).
 //
-// The first opening's scene closes it too, in Iodem's face as he steps up to it.
+// The first opening's scene closes it too, in Iodem's face as he steps up to
+// it.
 static void scBabiLighthouseCloseTruthDoor(void);
 static void scBabiLighthouseRedrawPillarMetatiles(void);
 
@@ -196,8 +227,8 @@ static void scBabiLighthouseRedrawPillarMetatiles(void);
 #include "shared/field_effect_create.c"
 #include "shared/field_effect_spawn.c"
 
-// Talking to Luff, the Jupiter Djinni on the pillar in the ground floor's pit, starts a battle with
-// it.
+// Talking to Luff, the Jupiter Djinni on the pillar in the ground floor's pit,
+// starts a battle with it.
 static void scBabiLighthouseStartDjinnBattle(void)
 {
     fdRequestDjinnBattle(ACTOR_LUFF, DJINNI_LUFF);
@@ -206,9 +237,9 @@ static void scBabiLighthouseStartDjinnBattle(void)
 #include "shared/actor_wait_until_landed.c"
 #include "shared/field_effect_advance.c"
 
-// Coming down a slide, Isaac drops in from the floor above, lands with a thud that shakes the
-// screen, throws up a ring of dust and is startled. It plays on Luff's pillar, in the basement room
-// and in the cave before the stone door.
+// Coming down a slide, Isaac drops in from the floor above, lands with a thud
+// that shakes the screen, throws up a ring of dust and is startled. It plays on
+// Luff's pillar, in the basement room and in the cave before the stone door.
 static void scBabiLighthouseLandWithParticles(void)
 {
     Uint32         particle;
@@ -228,7 +259,8 @@ static void scBabiLighthouseLandWithParticles(void)
     fdScriptWaitTransitionTicks();
     fdScriptWait(30);
     sySoundPlay(SE_DUST_PUFF);
-    fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+    fdActorGet(ACTOR_PARTY_LEADER)->motionFlags =
+        ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(24);
     leader              = fdActorGet(ACTOR_PARTY_LEADER);
     options.palette     = SPRITE_COLOR_WHITE;
@@ -237,7 +269,10 @@ static void scBabiLighthouseLandWithParticles(void)
     options.startScaleY = toFIXED(4) / 5;
     for (particle = 0; particle <= TRIG_TURN / FACING_STEP; particle++)
     {
-        SET_VECTOR(velocity, syCos(particle * FACING_STEP), 0, sySin(particle * FACING_STEP));
+        SET_VECTOR(velocity,
+                   syCos(particle * FACING_STEP),
+                   0,
+                   sySin(particle * FACING_STEP));
         velocity[0] += velocity[0] / 2;
         fdEffectSpawn(leader->x.fixed,
                       leader->y.fixed,
@@ -245,24 +280,27 @@ static void scBabiLighthouseLandWithParticles(void)
                       velocity[0],
                       velocity[1],
                       velocity[2],
-                      EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE
-                          | EFFECT_SCRIPT_MEDIUM,
+                      EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE
+                          | EFFECT_USE_PALETTE | EFFECT_SCRIPT_MEDIUM,
                       &options);
     }
     sySoundPlay(SE_THUMP);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_LEAN_BACK);
     fdMapGridSetShake(5, 5, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     fdActorGet(ACTOR_PARTY_LEADER)->gravity = toFIXED(1);
     fdActorGet(ACTOR_PARTY_LEADER)->bounce  = toFIXED(1) / 4;
     fdScriptEnd();
 }
 
-// Coming down the north-west or south-west slide, Isaac drops through a room without landing and
-// falls on through the hole below, out through the given exit.
+// Coming down the north-west or south-west slide, Isaac drops through a room
+// without landing and falls on through the hole below, out through the given
+// exit.
 static void scBabiLighthouseFallToExit(Sint32 exit)
 {
     fdScriptStart();
@@ -278,8 +316,9 @@ static void scBabiLighthouseFallToExit(Sint32 exit)
     fdScriptWaitTransitionTicks();
     fdScriptWait(10);
     sySoundPlay(SE_DUST_PUFF);
-    fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    fdActorGet(ACTOR_PARTY_LEADER)->velocityY   = -toFIXED(5);
+    fdActorGet(ACTOR_PARTY_LEADER)->motionFlags =
+        ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+    fdActorGet(ACTOR_PARTY_LEADER)->velocityY = -toFIXED(5);
     scActorWaitUntilLanded(fdActorGet(ACTOR_PARTY_LEADER));
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     syImportScriptSetExitRequest(exit);
@@ -305,8 +344,9 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return BabiLighthouseRoadEntrances;
 }
 
-// Only the Entry has regions: the three holes with ladders down to the Tunnel Ruins, beside the two
-// pillars and in the north-east corner. A leader below the ground there has climbed down one.
+// Only the Entry has regions: the three holes with ladders down to the Tunnel
+// Ruins, beside the two pillars and in the north-east corner. A leader below
+// the ground there has climbed down one.
 const SCENE_EXIT_REGION *scGetExitRegions(void)
 {
     if (MainRoutineStateWork.next == SCENE_BABI_LIGHTHOUSE_ENTRY)
@@ -341,21 +381,21 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return BabiLighthouseRoadActorPlacements;
 }
 
-// The holes with ladders down to the Tunnel Ruins at the Babi Lighthouse Entry, beside the west
-// pillar at metatile (6, 20) and under the east one at (18, 20), and the last column of the Entry's
-// west half.
+// The holes with ladders down to the Tunnel Ruins at the Babi Lighthouse Entry,
+// beside the west pillar at metatile (6, 20) and under the east one at (18,
+// 20), and the last column of the Entry's west half.
 #define HOLE_WEST_COLUMN            6
 #define HOLE_EAST_COLUMN            18
 #define HOLE_ROW                    20
 #define ENTRY_WEST_HALF_LAST_COLUMN 12
 
-// Move on the west or east grey pillar at the lighthouse's foot slides it a metatile, pushing it
-// the way Isaac faces. If it slides onto the ladder hole where Isaac stands, metatile (6, 20) or
-// (18, 20), he starts ("!") and hops out of its way, east or north. Each push of a pillar ends here
-// too.
+// Move on the west or east grey pillar at the lighthouse's foot slides it a
+// metatile, pushing it the way Isaac faces. If it slides onto the ladder hole
+// where Isaac stands, metatile (6, 20) or (18, 20), he starts ("!") and hops
+// out of its way, east or north. Each push of a pillar ends here too.
 //
-// Last the pillars' metatiles are redrawn, so that the moved pillar blocks its new metatile and
-// covers the hole it stands on.
+// Last the pillars' metatiles are redrawn, so that the moved pillar blocks its
+// new metatile and covers the hole it stands on.
 static void scBabiLighthouseHopClearOfPillar(void)
 {
     ACTOR *leader;
@@ -368,14 +408,17 @@ static void scBabiLighthouseHopClearOfPillar(void)
     {
         leader->targetX = ACTOR_NO_TARGET;
         leader->targetZ = ACTOR_NO_TARGET;
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 2);
         fdActorJump(ACTOR_PARTY_LEADER, 4, 0);
         {
             Uint16 facing = leader->facing;
             // Facing roughly north or south, he steps aside to the east.
-            if ((facing > FACING_NORTH_NORTHWEST && facing <= FACING_NORTH_NORTHEAST)
-                || (facing > FACING_SOUTH_SOUTHEAST && facing <= FACING_SOUTH_SOUTHWEST))
+            if ((facing > FACING_NORTH_NORTHWEST
+                 && facing <= FACING_NORTH_NORTHEAST)
+                || (facing > FACING_SOUTH_SOUTHEAST
+                    && facing <= FACING_SOUTH_SOUTHWEST))
             {
                 fdActorSetDestinationOffsetById(ACTOR_PARTY_LEADER, 16, 0);
                 fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
@@ -393,9 +436,9 @@ static void scBabiLighthouseHopClearOfPillar(void)
     fdScriptEnd();
 }
 
-// Walking into the west or east grey pillar at the lighthouse's foot pushes it a metatile. Pushed
-// east from where it starts, the west pillar slides onto the ladder hole at metatile (6, 20) and
-// covers it.
+// Walking into the west or east grey pillar at the lighthouse's foot pushes it
+// a metatile. Pushed east from where it starts, the west pillar slides onto the
+// ladder hole at metatile (6, 20) and covers it.
 static void scBabiLighthousePushEntryPillar(void)
 {
     fdScriptStart();
@@ -404,14 +447,16 @@ static void scBabiLighthousePushEntryPillar(void)
     fdScriptEnd();
 }
 
-// Walking south into the ladder hole beside the west pillar or under the east one, from metatile
-// (6, 19) or (18, 19), climbs Isaac down the ladder into the Tunnel Ruins. If the grey pillar
-// stands on the hole, he pushes it south instead.
+// Walking south into the ladder hole beside the west pillar or under the east
+// one, from metatile (6, 19) or (18, 19), climbs Isaac down the ladder into the
+// Tunnel Ruins. If the grey pillar stands on the hole, he pushes it south
+// instead.
 static void scBabiLighthousePushPillarOrClimbDownHole(void)
 {
     ACTOR *pillar = fdActorGet(ACTOR_RIGHT_PILLAR);
 
-    if (FIELD_METATILE(fdActorGet(ACTOR_PARTY_LEADER)->x.fixed) <= ENTRY_WEST_HALF_LAST_COLUMN)
+    if (FIELD_METATILE(fdActorGet(ACTOR_PARTY_LEADER)->x.fixed)
+        <= ENTRY_WEST_HALF_LAST_COLUMN)
     {
         pillar = fdActorGet(ACTOR_LEFT_PILLAR);
         if (FIELD_METATILE(pillar->x.fixed) == HOLE_WEST_COLUMN)
@@ -437,7 +482,8 @@ static void scBabiLighthousePushPillarOrClimbDownHole(void)
     fdClimbDown();
 }
 
-// Isaac jumps down the slide ahead (scFieldActorJumpDownLedge), and the screen closes behind him.
+// Isaac jumps down the slide ahead (scFieldActorJumpDownLedge), and the screen
+// closes behind him.
 static void scBabiLighthouseJumpIntoPit(void)
 {
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
@@ -446,54 +492,62 @@ static void scBabiLighthouseJumpIntoPit(void)
     fdScriptWaitTransitionTicks();
 }
 
-// Walking south onto the east slide of the second floor's pit, metatile (11, 10), Isaac jumps down
-// it and lands on the pillar beside Luff on the ground floor.
+// Walking south onto the east slide of the second floor's pit, metatile (11,
+// 10), Isaac jumps down it and lands on the pillar beside Luff on the ground
+// floor.
 static void scBabiLighthouseDropFromWestRoomEastPit(void)
 {
     fdScriptStart();
     scBabiLighthouseJumpIntoPit();
-    syImportScriptSetExitRequest(BABI_LIGHTHOUSE_LUFF_WEST_ROOM_TO_EAST_ROOM_PIT_EAST);
+    syImportScriptSetExitRequest(
+        BABI_LIGHTHOUSE_LUFF_WEST_ROOM_TO_EAST_ROOM_PIT_EAST);
     fdScriptEnd();
 }
 
-// Walking south onto the slide below Luff's pillar on the ground floor, metatile (29, 12), Isaac
-// jumps down it and lands in the basement room.
+// Walking south onto the slide below Luff's pillar on the ground floor,
+// metatile (29, 12), Isaac jumps down it and lands in the basement room.
 static void scBabiLighthouseDropFromEastRoomPit(void)
 {
     fdScriptStart();
     scPlaceTranslucentBlackActor(464, 0, 290, PIT_MASK);
     scBabiLighthouseJumpIntoPit();
-    syImportScriptSetExitRequest(BABI_LIGHTHOUSE_LUFF_EAST_ROOM_TO_SOUTH_ROOM_PIT);
+    syImportScriptSetExitRequest(
+        BABI_LIGHTHOUSE_LUFF_EAST_ROOM_TO_SOUTH_ROOM_PIT);
     fdScriptEnd();
 }
 
-// Walking south onto the south-west slide of the second floor's pit, metatile (8, 12), Isaac jumps
-// down it, drops through the ground floor and lands in the basement room.
+// Walking south onto the south-west slide of the second floor's pit, metatile
+// (8, 12), Isaac jumps down it, drops through the ground floor and lands in the
+// basement room.
 //
-// The pit's far edge and the pillar beside it are staged in front of him so that he vanishes below
-// them.
+// The pit's far edge and the pillar beside it are staged in front of him so
+// that he vanishes below them.
 static void scBabiLighthouseDropFromWestRoomSouthwestPit(void)
 {
     fdScriptStart();
     scPlaceTranslucentBlackActor(143, 0, 290, PIT_MASK);
     scPlaceTranslucentBlackActor(121, 0, 286, SPRITE_CAPPED_PILLAR);
     scBabiLighthouseJumpIntoPit();
-    syImportScriptSetExitRequest(BABI_LIGHTHOUSE_LUFF_WEST_ROOM_TO_EAST_ROOM_PIT_SOUTHWEST);
+    syImportScriptSetExitRequest(
+        BABI_LIGHTHOUSE_LUFF_WEST_ROOM_TO_EAST_ROOM_PIT_SOUTHWEST);
     fdScriptEnd();
 }
 
-// Walking south onto the north-west slide of the second floor's pit, metatile (9, 9), Isaac jumps
-// down it and drops through the ground floor and the basement into the cave before the stone door.
+// Walking south onto the north-west slide of the second floor's pit, metatile
+// (9, 9), Isaac jumps down it and drops through the ground floor and the
+// basement into the cave before the stone door.
 static void scBabiLighthouseDropFromWestRoomNorthwestPit(void)
 {
     fdScriptStart();
     scBabiLighthouseJumpIntoPit();
-    syImportScriptSetExitRequest(BABI_LIGHTHOUSE_LUFF_WEST_ROOM_TO_EAST_ROOM_PIT_NORTHWEST);
+    syImportScriptSetExitRequest(
+        BABI_LIGHTHOUSE_LUFF_WEST_ROOM_TO_EAST_ROOM_PIT_NORTHWEST);
     fdScriptEnd();
 }
 
-// Searching the stone door in the room at the foot of the basement stairs, metatile (45, 9): "It
-// seems to be locked." It opens only from the cave beyond.
+// Searching the stone door in the room at the foot of the basement stairs,
+// metatile (45, 9): "It seems to be locked." It opens only from the cave
+// beyond.
 static void scBabiLighthouseInspectLockedDoor(void)
 {
     fdScriptStart();
@@ -502,10 +556,12 @@ static void scBabiLighthouseInspectLockedDoor(void)
     fdScriptEnd();
 }
 
-// The first time the party walks north into the cave before the stone door, across metatiles (17,
-// 23) to (20, 23), Iodem steps out beside Isaac to meet Faran and three men, who say the door has
-// never opened. Faran doubts the party, and asks it to prove its power by opening the door that the
-// kidnappers went through.
+// The first time the party walks north into the cave before the stone door,
+// across metatiles (17,
+// 23) to (20, 23), Iodem steps out beside Isaac to meet Faran and three men,
+//     who say the door has
+// never opened. Faran doubts the party, and asks it to prove its power by
+// opening the door that the kidnappers went through.
 static void scBabiLighthouseFaranAsksPartyToOpenDoor(void)
 {
     gmFlagSet(FLAG_BABI_LIGHTHOUSE_ASKED_TO_FOLLOW);
@@ -544,7 +600,8 @@ static void scBabiLighthouseFaranAsksPartyToOpenDoor(void)
     // "Well? Does the door open?"
     fdScriptShowMessage(ACTOR_FARAN, 0);
     fdScriptWait(10);
-    // The witnesses try the stone door and disagree about who passed through it.
+    // The witnesses try the stone door and disagree about who passed through
+    // it.
     fdActorStartRepeatedMotion(ACTOR_WORRIED_FOR_SHEBA, 2);
     fdActorRunRepeatedMotion(ACTOR_DOUBTING_THE_DOOR, 2);
     fdScriptWait(40);
@@ -584,7 +641,8 @@ static void scBabiLighthouseFaranAsksPartyToOpenDoor(void)
     // "And I'm saying no one has ever gone through here..."
     fdScriptShowMessage(ACTOR_WORRIED_FOR_SHEBA, 0);
     fdScriptWait(20);
-    fdActorShowEmote(ACTOR_WORRIED_FOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 75);
+    fdActorShowEmote(
+        ACTOR_WORRIED_FOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 75);
     fdActorShowEmote(ACTOR_FARAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorFaceDirection(ACTOR_DOUBTING_THE_DOOR, FACING_SOUTH, 0);
     fdScriptWait(20);
@@ -808,9 +866,10 @@ static void scBabiLighthouseFaranAsksPartyToOpenDoor(void)
     fdScriptEnd();
 }
 
-// The first time the stone door opens, Iodem, Faran and the men gather before it in wonder. As
-// Iodem steps up to follow, the door slides shut in his face: it will not let those without
-// Psynergy through. Faran and Iodem agree to stay behind and let the party go on alone.
+// The first time the stone door opens, Iodem, Faran and the men gather before
+// it in wonder. As Iodem steps up to follow, the door slides shut in his face:
+// it will not let those without Psynergy through. Faran and Iodem agree to stay
+// behind and let the party go on alone.
 static void scBabiLighthouseExplainTruthDoor(void)
 {
     // Everyone reacts to the opened door before trying to follow the party.
@@ -841,8 +900,10 @@ static void scBabiLighthouseExplainTruthDoor(void)
     fdActorJump(ACTOR_IODEM, 4, 30);
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_WITNESS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_DOUBTING_THE_DOOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_WORRIED_FOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_DOUBTING_THE_DOOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_WORRIED_FOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_FARAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_FARAN, FACING_NORTH_NORTHWEST, 0);
@@ -859,7 +920,8 @@ static void scBabiLighthouseExplainTruthDoor(void)
     // "Incredible! It really does open."
     fdScriptShowMessage(ACTOR_WORRIED_FOR_SHEBA, 0);
     fdScriptWait(20);
-    fdActorShowEmote(ACTOR_DOUBTING_THE_DOOR, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
+    fdActorShowEmote(
+        ACTOR_DOUBTING_THE_DOOR, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     fdActorFaceDirection(ACTOR_DOUBTING_THE_DOOR, FACING_WEST, 0);
     fdScriptWait(25);
     // "How in the world did you open the door?"
@@ -919,7 +981,8 @@ static void scBabiLighthouseExplainTruthDoor(void)
     fdScriptWait(30);
     fdCameraFollowActor(ACTOR_IODEM, 1);
     fdActorWalkByAndWait(ACTOR_IODEM, 0, -32);
-    // Demonstrate that the door closes again when someone without Psynergy enters.
+    // Demonstrate that the door closes again when someone without Psynergy
+    // enters.
     scBabiLighthouseCloseTruthDoor();
     gmFlagClear(FLAG_BEYOND_DOOR);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
@@ -938,8 +1001,10 @@ static void scBabiLighthouseExplainTruthDoor(void)
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
     fdScriptWait(30);
     fdActorShowEmote(ACTOR_WITNESS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_DOUBTING_THE_DOOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_WORRIED_FOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_DOUBTING_THE_DOOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_WORRIED_FOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_FARAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 70);
     fdCameraMoveTo(280, CAMERA_KEEP, 312, 1);
     fdCameraWaitForMove();
@@ -991,7 +1056,8 @@ static void scBabiLighthouseExplainTruthDoor(void)
         fdScriptWait(30);
         fdActorRunRepeatedMotion(ACTOR_FARAN, 2);
         fdScriptWait(20);
-        // "Since we can't even open the door, we'd just be getting in your way."
+        // "Since we can't even open the door, we'd just be getting in your
+        // way."
         fdScriptShowMessage(ACTOR_FARAN, 0);
         FieldStateWork->msg++;
     }
@@ -1001,7 +1067,8 @@ static void scBabiLighthouseExplainTruthDoor(void)
         fdActorRunRepeatedMotion(ACTOR_FARAN, 2);
         fdScriptWait(20);
         FieldStateWork->msg++;
-        // "It won't stop you, but if we can't open the door, we can't go with you."
+        // "It won't stop you, but if we can't open the door, we can't go with
+        // you."
         fdScriptShowMessage(ACTOR_FARAN, 0);
     }
     fdScriptWait(10);
@@ -1053,7 +1120,8 @@ static void scBabiLighthouseExplainTruthDoor(void)
         fdActorSetAnimationAndWait(ACTOR_IODEM, ANIM_SHAKE_HEAD);
         fdScriptWait(20);
         FieldStateWork->msg++;
-        // "The power they just displayed is but a fraction of their true might."
+        // "The power they just displayed is but a fraction of their true
+        // might."
         fdScriptShowMessage(ACTOR_IODEM, 0);
     }
     fdScriptWait(10);
@@ -1113,8 +1181,8 @@ static void scBabiLighthouseExplainTruthDoor(void)
     fdScriptEnd();
 }
 
-// Reveal in the cave shows a switch on the wall beside the stone door, metatile (17, 15), flipped
-// one way or the other as the door stands.
+// Reveal in the cave shows a switch on the wall beside the stone door, metatile
+// (17, 15), flipped one way or the other as the door stands.
 static void scBabiLighthouseShowTruthDoorSwitch(void)
 {
     if (gmFlagGet(FLAG_BABI_LIGHTHOUSE_DOOR_OPEN) == 0)
@@ -1127,15 +1195,16 @@ static void scBabiLighthouseShowTruthDoorSwitch(void)
     }
 }
 
-// As Reveal's light fades in the cave, the switch beside the stone door is hidden again.
+// As Reveal's light fades in the cave, the switch beside the stone door is
+// hidden again.
 static void scBabiLighthouseHideTruthDoorSwitch(void)
 {
     fdMapGridCopyMetatilesLayered(32, 78, 1, 2, 17, 78);
 }
 
-// The stone door's two halves slide apart with a grinding of stone. It runs when the switch is
-// flipped, and when Isaac walks up to the closed door from the far side, metatiles (18, 11) and
-// (19, 11).
+// The stone door's two halves slide apart with a grinding of stone. It runs
+// when the switch is flipped, and when Isaac walks up to the closed door from
+// the far side, metatiles (18, 11) and (19, 11).
 static void scBabiLighthouseOpenTruthDoor(void)
 {
     if (fdScriptGetFlag(FLAG_BABI_LIGHTHOUSE_DOOR_OPEN) == 0)
@@ -1180,9 +1249,10 @@ static void scBabiLighthouseCloseTruthDoor(void)
     }
 }
 
-// Searching the switch beside the stone door, metatile (17, 15), under Reveal's light: "flipped the
-// switch", and the door opens. Without Reveal, the wall there reads "The truth of this door is open
-// to those seeing with their true heart."
+// Searching the switch beside the stone door, metatile (17, 15), under Reveal's
+// light: "flipped the switch", and the door opens. Without Reveal, the wall
+// there reads "The truth of this door is open to those seeing with their true
+// heart."
 static void scBabiLighthouseInspectTruthDoorSwitch(void)
 {
     FIELD_STATE *state = FieldStateWork;
@@ -1204,15 +1274,17 @@ static void scBabiLighthouseInspectTruthDoorSwitch(void)
     else
     {
         fdScriptSetMessageId(MsgBabiTruthDoorOpenThoseSeeing);
-        // The wall's writing, with no speaker (-1): "The truth of this door is open to those seeing
-        // with their true heart."
+        // The wall's writing, with no speaker (-1): "The truth of this door is
+        // open to those seeing with their true heart."
         fdScriptShowMessage(-1, 0);
     }
     fdScriptEnd();
 }
 
-// The metatile one direction-table step ahead of the actor, at its ground height.
-static inline void scBabiLighthouseFindMetatileAhead(FIELD_POS *ahead, ACTOR *actor)
+// The metatile one direction-table step ahead of the actor, at its ground
+// height.
+static inline void scBabiLighthouseFindMetatileAhead(FIELD_POS *ahead,
+                                                     ACTOR     *actor)
 {
     Sint32 step = PushedActorDirectionSteps[FACING_INDEX(actor->facing)];
 
@@ -1221,7 +1293,8 @@ static inline void scBabiLighthouseFindMetatileAhead(FIELD_POS *ahead, ACTOR *ac
     ahead->y    = fdMapGridGetTerrainHeight(actor->layer, ahead->x, ahead->z);
 }
 
-// Finds the pushed actor one direction-table step ahead, including ground height.
+// Finds the pushed actor one direction-table step ahead, including ground
+// height.
 static ACTOR *scBabiLighthouseFindActorAhead(ACTOR *actor)
 {
     FIELD_POS ahead;
@@ -1230,19 +1303,20 @@ static ACTOR *scBabiLighthouseFindActorAhead(ACTOR *actor)
     return scPushedActorFindAtTile(&ahead, actor);
 }
 
-// When Carry is cast on the grey pillar on the Road to Babi Lighthouse, the pillar lands in a ring
-// of puffs of dust where it is set down.
+// When Carry is cast on the grey pillar on the Road to Babi Lighthouse, the
+// pillar lands in a ring of puffs of dust where it is set down.
 //
-// It only asks Carry (through sceneVariant) to wait for the dropped pillar to land and throw the
-// puffs.
+// It only asks Carry (through sceneVariant) to wait for the dropped pillar to
+// land and throw the puffs.
 static void scBabiLighthouseLandCarriedPillarInPuffs(void)
 {
     ((FIELD_EFFECT_STATE *)FieldEffectStateWork)->sceneVariant = 1;
 }
 
-// After Move or Carry on the grey pillar on the Road to Babi Lighthouse, a pillar set down in the
-// dip at metatile (20, 12), on the chest's ledge, settles into it level with the ledge, and from
-// then on Isaac can walk over it.
+// After Move or Carry on the grey pillar on the Road to Babi Lighthouse, a
+// pillar set down in the dip at metatile (20, 12), on the chest's ledge,
+// settles into it level with the ledge, and from then on Isaac can walk over
+// it.
 static void scBabiLighthouseUpdateMovedPillar(void)
 {
     ACTOR *pillar = fdActorGet(ACTOR_ROAD_PILLAR);
@@ -1260,14 +1334,15 @@ static void scBabiLighthouseUpdateMovedPillar(void)
             {
                 Sint32 targetColumn = column, targetRow = row;
 
-                fdMapGridCopyMetatileAttributes(38, 12, 1, 1, targetColumn, targetRow);
+                fdMapGridCopyMetatileAttributes(
+                    38, 12, 1, 1, targetColumn, targetRow);
             }
         }
     }
 }
 
-// Walking into the grey pillar on the Road to Babi Lighthouse pushes it a metatile, but only when
-// Isaac stands on the same level as it.
+// Walking into the grey pillar on the Road to Babi Lighthouse pushes it a
+// metatile, but only when Isaac stands on the same level as it.
 static void scBabiLighthousePushRoadPillar(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1289,8 +1364,9 @@ static void scBabiLighthousePushRoadPillar(void)
     scPushedActorAdvancePair();
 }
 
-// On the ledge of the Road to Babi Lighthouse, walking north or south on a ladder climbs it, and
-// walking into the grey pillar from a ladder's metatile pushes it.
+// On the ledge of the Road to Babi Lighthouse, walking north or south on a
+// ladder climbs it, and walking into the grey pillar from a ladder's metatile
+// pushes it.
 static void scBabiLighthouseClimbOrPushRoadPillar(void)
 {
     ACTOR *leader         = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1298,7 +1374,8 @@ static void scBabiLighthouseClimbOrPushRoadPillar(void)
     Sint32 climbDirection = FACING_NEAREST_CARDINAL(leader->facing);
     Sint32 climbResult    = -1;
 
-    if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_CLIMB || ahead == NULL)
+    if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_CLIMB
+        || ahead == NULL)
     {
         if (climbDirection == FACING_NORTH)
         {
@@ -1337,8 +1414,8 @@ const CUE *scGetCues(void)
     return BabiLighthouseRoadCues;
 }
 
-// Growth on the sprout in the north-east corner of the Babi Lighthouse Entry, metatile (18, 8),
-// grows it into a vine Isaac can climb.
+// Growth on the sprout in the north-east corner of the Babi Lighthouse Entry,
+// metatile (18, 8), grows it into a vine Isaac can climb.
 static void scBabiLighthouseOpenGrowthPassage(void)
 {
     fdMapGridCopyMetatileAttributes(82, 7, 1, 2, 18, 7);
@@ -1346,8 +1423,8 @@ static void scBabiLighthouseOpenGrowthPassage(void)
     gmFlagSet(FLAG_GROWTH_PASSAGE_OPEN);
 }
 
-// Redraws the metatiles round the Entry's two pillars and their ladder holes, then blocks the
-// metatiles under the pillars.
+// Redraws the metatiles round the Entry's two pillars and their ladder holes,
+// then blocks the metatiles under the pillars.
 static void scBabiLighthouseRedrawPillarMetatiles(void)
 {
     ACTOR *leftPillar = fdActorGet(ACTOR_LEFT_PILLAR);
@@ -1372,9 +1449,9 @@ static void scBabiLighthouseRedrawPillarMetatiles(void)
 }
 
 #if BABI_PILLARS_MATCH_LEADER_PRIORITY
-// The Entry's pillars' update function, from the second patch: a pillar north of Isaac is drawn at
-// his own sprite priority, and one level in front of him otherwise, so that he passes behind a
-// pillar south of him.
+// The Entry's pillars' update function, from the second patch: a pillar north
+// of Isaac is drawn at his own sprite priority, and one level in front of him
+// otherwise, so that he passes behind a pillar south of him.
 static void scBabiLighthouseMatchLeaderPriority(ACTOR *updated)
 {
     SPR   *sprite;
@@ -1382,7 +1459,8 @@ static void scBabiLighthouseMatchLeaderPriority(ACTOR *updated)
     Sint32 priority;
 
     sprite = fdActorGet(ACTOR_PARTY_LEADER)->sprite;
-    if (fdActorGet(ACTOR_LEFT_PILLAR)->z.fixed < fdActorGet(ACTOR_PARTY_LEADER)->z.fixed)
+    if (fdActorGet(ACTOR_LEFT_PILLAR)->z.fixed
+        < fdActorGet(ACTOR_PARTY_LEADER)->z.fixed)
     {
         fdActorSetSpritePriority(ACTOR_LEFT_PILLAR, sprite->image.priority);
     }
@@ -1392,9 +1470,11 @@ static void scBabiLighthouseMatchLeaderPriority(ACTOR *updated)
         if (priority != 1)
             priority--;
         fdActorSetSpritePriority(ACTOR_LEFT_PILLAR, priority);
-        fdActorGet(ACTOR_LEFT_PILLAR)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+        fdActorGet(ACTOR_LEFT_PILLAR)->priorityFlags |=
+            ACTOR_PRIORITY_AUTOMATIC;
     }
-    if (fdActorGet(ACTOR_RIGHT_PILLAR)->z.fixed < fdActorGet(ACTOR_PARTY_LEADER)->z.fixed)
+    if (fdActorGet(ACTOR_RIGHT_PILLAR)->z.fixed
+        < fdActorGet(ACTOR_PARTY_LEADER)->z.fixed)
     {
         fdActorSetSpritePriority(ACTOR_RIGHT_PILLAR, sprite->image.priority);
     }
@@ -1404,15 +1484,17 @@ static void scBabiLighthouseMatchLeaderPriority(ACTOR *updated)
         if (priority != 1)
             priority--;
         fdActorSetSpritePriority(ACTOR_RIGHT_PILLAR, priority);
-        fdActorGet(ACTOR_RIGHT_PILLAR)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+        fdActorGet(ACTOR_RIGHT_PILLAR)->priorityFlags |=
+            ACTOR_PRIORITY_AUTOMATIC;
     }
 }
 #endif
 
-// Sets up the scene being entered: on the road, the pillar where it was left; at the Entry, the
-// pillars, the vine and the four lying trembling; inside, Isaac landing or falling on through as
-// the slide he took sends him; and before the stone door, its halves and those waiting there as far
-// as the story has gone. Returns 0.
+// Sets up the scene being entered: on the road, the pillar where it was left;
+// at the Entry, the pillars, the vine and the four lying trembling; inside,
+// Isaac landing or falling on through as the slide he took sends him; and
+// before the stone door, its halves and those waiting there as far as the story
+// has gone. Returns 0.
 Sint32 scInit(void)
 {
     ACTOR *placedActor;
@@ -1427,9 +1509,10 @@ Sint32 scInit(void)
     sceneId = MainRoutineStateWork.next;
     if (sceneId != SCENE_ROAD_TO_BABI_LIGHTHOUSE)
     {
-        MainRoutineStateWork.retreatEntrance = BABI_LIGHTHOUSE_ENTRY_FROM_ROAD_TO_BABI_LIGHTHOUSE;
-        MainRoutineStateWork.retreatScene    = SCENE_BABI_LIGHTHOUSE_ENTRY;
-        lighthouseSceneId                    = MainRoutineStateWork.next;
+        MainRoutineStateWork.retreatEntrance =
+            BABI_LIGHTHOUSE_ENTRY_FROM_ROAD_TO_BABI_LIGHTHOUSE;
+        MainRoutineStateWork.retreatScene = SCENE_BABI_LIGHTHOUSE_ENTRY;
+        lighthouseSceneId                 = MainRoutineStateWork.next;
     }
     // The road: the moved pillar's metatile behavior where it stands.
     if (sceneId == SCENE_ROAD_TO_BABI_LIGHTHOUSE)
@@ -1463,23 +1546,25 @@ Sint32 scInit(void)
             fdActorSetPos(ACTOR_RIGHT_PILLAR, 312, 328);
         }
         scBabiLighthouseRedrawPillarMetatiles();
-        fdActorGet(ACTOR_RIGHT_PILLAR)->y.fixed = fdActorGet(ACTOR_RIGHT_PILLAR)->groundHeight;
+        fdActorGet(ACTOR_RIGHT_PILLAR)->y.fixed =
+            fdActorGet(ACTOR_RIGHT_PILLAR)->groundHeight;
         if (gmFlagGet(FLAG_GROWTH_PASSAGE_OPEN) != 0)
         {
             fdActorSetAnimation(ACTOR_SPROUT, SPROUT_ANIMATION_GROWN);
             fdActorGet(ACTOR_SPROUT)->collisionFlags = (Uint8)~ACTOR_SOLID;
             scBabiLighthouseOpenGrowthPassage();
         }
-        // Their script waits stagger the first animations of the four lying on the ground.
-        placedActor                         = fdActorGet(ACTOR_FALLEN_SOLDIER_NO_MATCH);
-        placedActor->collisionFlags         = 0;
-        placedActor->priorityFlags          = 0;
-        placedActor->wait                   = 0;
+        // Their script waits stagger the first animations of the four lying on
+        // the ground.
+        placedActor                 = fdActorGet(ACTOR_FALLEN_SOLDIER_NO_MATCH);
+        placedActor->collisionFlags = 0;
+        placedActor->priorityFlags  = 0;
+        placedActor->wait           = 0;
         placedActor->sprite->image.priority = 3;
         placedActor->sprite->flags          = 0;
         placedActor->sprite->rotation       = TRIG_TURN * 3 / 4;
         fdActorSetAnimation(ACTOR_FALLEN_SOLDIER_NO_MATCH, ANIM_STILL);
-        placedActor                         = fdActorGet(ACTOR_FALLEN_STRONGMAN_ONLY_TWO);
+        placedActor = fdActorGet(ACTOR_FALLEN_STRONGMAN_ONLY_TWO);
         placedActor->collisionFlags         = 0;
         placedActor->priorityFlags          = 0;
         placedActor->wait                   = 30;
@@ -1487,7 +1572,7 @@ Sint32 scInit(void)
         placedActor->sprite->flags          = 0;
         placedActor->sprite->rotation       = DEGtoANG(90);
         fdActorSetAnimation(ACTOR_FALLEN_STRONGMAN_ONLY_TWO, ANIM_STILL);
-        placedActor                         = fdActorGet(ACTOR_FALLEN_SOLDIER_KICKED_ASIDE);
+        placedActor = fdActorGet(ACTOR_FALLEN_SOLDIER_KICKED_ASIDE);
         placedActor->collisionFlags         = 0;
         placedActor->priorityFlags          = 0;
         placedActor->wait                   = 60;
@@ -1495,7 +1580,7 @@ Sint32 scInit(void)
         placedActor->sprite->flags          = 0;
         placedActor->sprite->rotation       = DEGtoANG(180);
         fdActorSetAnimation(ACTOR_FALLEN_SOLDIER_KICKED_ASIDE, ANIM_STILL);
-        placedActor                         = fdActorGet(ACTOR_FALLEN_MAN_SCORCHED_GROUND);
+        placedActor = fdActorGet(ACTOR_FALLEN_MAN_SCORCHED_GROUND);
         placedActor->collisionFlags         = 0;
         placedActor->priorityFlags          = 0;
         placedActor->wait                   = 90;
@@ -1506,13 +1591,14 @@ Sint32 scInit(void)
     }
     else if (lighthouseSceneId == SCENE_BABI_LIGHTHOUSE_LUFF)
     {
-        // Isaac comes in as the way he took drops him: landing from a slide, or falling on through
-        // this floor to the one below.
+        // Isaac comes in as the way he took drops him: landing from a slide, or
+        // falling on through this floor to the one below.
         switch (MainRoutineStateWork.entrance)
         {
             case BABI_LIGHTHOUSE_LUFF_FROM_BABI_LIGHTHOUSE_STONE_DOOR_WEST:
                 gmFlagSet(FLAG_BABI_LIGHTHOUSE_BACK_FROM_STONE_DOOR);
-                // Both entrances restore the same remembered metatile changes. fall through
+                // Both entrances restore the same remembered metatile changes.
+                // fall through
             case BABI_LIGHTHOUSE_LUFF_LOCKED_DOOR_ROOM_FROM_SOUTH_ROOM:
                 if (gmFlagGet(FLAG_BABI_LIGHTHOUSE_BACK_FROM_STONE_DOOR) != 0)
                 {
@@ -1523,20 +1609,23 @@ Sint32 scInit(void)
             case BABI_LIGHTHOUSE_LUFF_EAST_ROOM_FROM_WEST_ROOM_PIT_SOUTHWEST:
                 scPlaceTranslucentBlackActor(440, 0, 290, PIT_MASK);
                 fdMapGridCopyMetatileAttributes(22, 13, 1, 1, 27, 13);
-                scBabiLighthouseFallToExit(BABI_LIGHTHOUSE_LUFF_EAST_ROOM_TO_SOUTH_ROOM_FALL_SOUTH);
+                scBabiLighthouseFallToExit(
+                    BABI_LIGHTHOUSE_LUFF_EAST_ROOM_TO_SOUTH_ROOM_FALL_SOUTH);
                 break;
             case BABI_LIGHTHOUSE_LUFF_EAST_ROOM_FROM_WEST_ROOM_PIT_NORTHWEST:
                 scPlaceTranslucentBlackActor(448, 0, 290, PIT_MASK);
                 fdMapGridCopyMetatileAttributes(22, 12, 1, 1, 28, 10);
-                scBabiLighthouseFallToExit(BABI_LIGHTHOUSE_LUFF_EAST_ROOM_TO_SOUTH_ROOM_FALL_NORTH);
+                scBabiLighthouseFallToExit(
+                    BABI_LIGHTHOUSE_LUFF_EAST_ROOM_TO_SOUTH_ROOM_FALL_NORTH);
                 break;
             case BABI_LIGHTHOUSE_LUFF_SOUTH_ROOM_FROM_EAST_ROOM_FALL_NORTH:
                 scPlaceTranslucentBlackActor(232, 0, 594, PIT_MASK);
                 fdMapGridCopyMetatileAttributes(22, 12, 1, 1, 14, 33);
-                scBabiLighthouseFallToExit(BABI_LIGHTHOUSE_LUFF_TO_BABI_LIGHTHOUSE_STONE_DOOR_EAST);
+                scBabiLighthouseFallToExit(
+                    BABI_LIGHTHOUSE_LUFF_TO_BABI_LIGHTHOUSE_STONE_DOOR_EAST);
                 break;
             case BABI_LIGHTHOUSE_LUFF_EAST_ROOM_FROM_WEST_ROOM_PIT_EAST:
-            case BABI_LIGHTHOUSE_LUFF_SOUTH_ROOM_FROM_EAST_ROOM_PIT:
+            case BABI_LIGHTHOUSE_LUFF_SOUTH_ROOM_FROM_EAST_ROOM_PIT    :
             case BABI_LIGHTHOUSE_LUFF_SOUTH_ROOM_FROM_EAST_ROOM_FALL_SOUTH:
                 if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
                 {
@@ -1581,8 +1670,10 @@ Sint32 scInit(void)
             fdActorSetPos(ACTOR_IODEM, 312, 312);
             fdActorFaceDirection(ACTOR_IODEM, FACING_NORTH_NORTHWEST, 0);
             fdActorFaceDirection(ACTOR_WITNESS, FACING_NORTH_NORTHWEST, 0);
-            fdActorFaceDirection(ACTOR_DOUBTING_THE_DOOR, FACING_NORTH_NORTHWEST, 0);
-            fdActorFaceDirection(ACTOR_WORRIED_FOR_SHEBA, FACING_NORTH_NORTHWEST, 0);
+            fdActorFaceDirection(
+                ACTOR_DOUBTING_THE_DOOR, FACING_NORTH_NORTHWEST, 0);
+            fdActorFaceDirection(
+                ACTOR_WORRIED_FOR_SHEBA, FACING_NORTH_NORTHWEST, 0);
             fdActorFaceDirection(ACTOR_FARAN, FACING_NORTH_NORTHWEST, 0);
             fdScriptWait(5);
         }
@@ -1620,8 +1711,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The four the kidnappers knocked down tremble where they lie: two quick twitches, narrower and
-// taller and back, then two seconds still.
+// The four the kidnappers knocked down tremble where they lie: two quick
+// twitches, narrower and taller and back, then two seconds still.
 Sint32 BabiLighthouseTrembleScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
@@ -1655,7 +1746,15 @@ Sint32 BabiLighthouseTrembleScript[] = {
 };
 
 SCENE_ENTRANCE BabiLighthouseEntryEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 136, 0, 376, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 136,
+     0, 376,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {BABI_LIGHTHOUSE_ENTRY_FROM_ROAD_TO_BABI_LIGHTHOUSE,
      CONDITION_ALWAYS, 200,
      0, 424,
@@ -1702,7 +1801,15 @@ SCENE_ENTRANCE BabiLighthouseEntryEntrances[] = {
 };
 
 SCENE_ENTRANCE BabiLighthouseLuffEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 136, 0, 376, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 136,
+     0, 376,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {BABI_LIGHTHOUSE_LUFF_SOUTH_ROOM_FROM_EAST_ROOM_WEST_STEPS,
      CONDITION_ALWAYS, 232,
      0, 488,
@@ -1851,7 +1958,13 @@ SCENE_ENTRANCE BabiLighthouseStoneDoorEntrances[] = {
 };
 
 SCENE_ENTRANCE BabiLighthouseRoadEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 328, 0, 240, FACING_NORTH, 0, 0, 0, 464, 400, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 328,
+     0, 240,
+     FACING_NORTH, 0,
+     0, 0,
+     464, 400,
+     0},
     {ROAD_TO_BABI_LIGHTHOUSE_FROM_WORLD_MAP,
      CONDITION_ALWAYS, 112,
      0, 360,
@@ -1974,8 +2087,9 @@ Uint32 BabiLighthouseExits[] = {
                BabiLighthouseLuff,
                BABI_LIGHTHOUSE_LUFF_FROM_BABI_LIGHTHOUSE_STONE_DOOR_WEST),
     SCENE_EXITS(RoadToBabiLighthouse),
-    SCENE_EXIT(
-        ROAD_TO_BABI_LIGHTHOUSE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_ROAD_TO_BABI_LIGHTHOUSE),
+    SCENE_EXIT(ROAD_TO_BABI_LIGHTHOUSE_TO_WORLD_MAP,
+               WorldMap,
+               WORLD_MAP_FROM_ROAD_TO_BABI_LIGHTHOUSE),
     SCENE_EXIT(ROAD_TO_BABI_LIGHTHOUSE_TO_BABI_LIGHTHOUSE_ENTRY,
                BabiLighthouseEntry,
                BABI_LIGHTHOUSE_ENTRY_FROM_ROAD_TO_BABI_LIGHTHOUSE),

@@ -1,6 +1,7 @@
-// The Ring, the field Psynergy of the unused ability "Ma????" (named here for the ring of light it
-// draws): its event, its burst of sparkles, and moving the view (opening the whole map to it,
-// swinging it and giving the bounds back). Part of field_psynergy.c.
+// The Ring, the field Psynergy of the unused ability "Ma????" (named here for
+// the ring of light it draws): its event, its burst of sparkles, and moving the
+// view (opening the whole map to it, swinging it and giving the bounds back).
+// Part of field_psynergy.c.
 
 #include "field/view_move.h"
 #include "edition.h"
@@ -16,57 +17,61 @@
 #define RING_PALETTE        15
 // The ring's inner radius in pixels: its four bands run out to 3 more.
 #define RING_RADIUS         52
-// The colour of the ring's band n, 0 innermost: every fourth colour of the cycling palette, so the
-// bands shimmer one after another.
+// The colour of the ring's band n, 0 innermost: every fourth colour of the
+// cycling palette, so the bands shimmer one after another.
 #define RING_BAND_COLOR(n)  (RING_PALETTE * PALETTE_COLORS + (n) * 4 + 3)
-// The arc the sparkles sweep, and the ring is drawn over, each tick: half a turn in 32 ticks, the
-// picture's lower half being its upper half turned round (RingPictureTiles).
+// The arc the sparkles sweep, and the ring is drawn over, each tick: half a
+// turn in 32 ticks, the picture's lower half being its upper half turned round
+// (RingPictureTiles).
 #define RING_ARC_STEP       (TRIG_TURN / 64)
 
 // The stages of drawing the Ring, 32, 32 and 16 ticks.
 typedef enum RING_DRAW_PHASE
 {
-    // The sparkles rise from two points sweeping half a turn round the caster.
-    RING_SPARKS_CIRCLE  = 0,
-    // They sweep the half turn again, and the ring is drawn behind them.
-    RING_DRAWN          = 1,
-    RING_SPARKS_DIE_OUT = 2 // no new sparkles start; the last ones rise away
+    RING_SPARKS_CIRCLE  = 0, // The sparkles rise from two points sweeping half
+                             // a turn round the caster.
+    RING_DRAWN          = 1, // They sweep the half turn again, and the ring is
+                             // drawn behind them.
+    RING_SPARKS_DIE_OUT = 2  // no new sparkles start; the last ones rise away
 } RING_DRAW_PHASE;
 
-// The Ring's state (heap slot battleEffect): the sparkle picture, the 64 sparkles that rise round
-// the caster as the ring is drawn and burst when it ends, the motes that circle it after, and what
-// the per-tick event shows.
+// The Ring's state (heap slot battleEffect): the sparkle picture, the 64
+// sparkles that rise round the caster as the ring is drawn and burst when it
+// ends, the motes that circle it after, and what the per-tick event shows.
 typedef struct RING_STATE
 {
     // The sparkle picture, then the motes', then the burst's.
     Uint8                   tiles[4096];
     EFFECT_SPR              sparkSprites[RING_SPARK_COUNT];
     FIELD_PSYNERGY_PARTICLE sparks[RING_SPARK_COUNT];
-    // The motes, placed round the caster; the event draws the first 16.
-    EFFECT_SPR              sprites[RING_MOTE_COUNT];
+    EFFECT_SPR              sprites[RING_MOTE_COUNT]; // The motes, placed round
+                                                      // the caster; the event
+                                                      // draws the first 16.
     FIELD_PSYNERGY_PARTICLE motes[RING_MOTE_COUNT];
-    // The motes' VRAM cache entry.
-    Sint16                  entry;
-    // The motes' first tile.
-    Uint16                  tile;
-    // The event draws RING_CIRCLING_MOTES motes round the caster.
-    Sint8                   sparkling;
-    // The ring sways round the caster as its time runs down.
-    Sint8                   orbiting;
-    // The event cycles BG and OBJ palette RING_PALETTE.
-    Sint8                   cycling;
+    Sint16                  entry;                    // The motes' VRAM cache
+                                                      // entry.
+    Uint16                  tile;                     // The motes' first tile.
+    Sint8                   sparkling;                // The event draws
+                                                      // RING_CIRCLING_MOTES
+                                                      // motes round the caster.
+    Sint8                   orbiting;                 // The ring sways round
+                                                      // the caster as its time
+                                                      // runs down.
+    Sint8                   cycling;                  // The event cycles BG and
+                                                      // OBJ palette
+                                                      // RING_PALETTE.
     Uint8                   unused;
-    // The colour cycle's step.
-    Uint16                  phase;
+    Uint16                  phase;                    // The colour cycle's
+                                                      // step.
 } RING_STATE;
 
 // Event of the Ring: its motes and colours each tick.
 void fdPsynergyUpdateRing(void)
 {
-    RING_STATE              *state = RamHeapSlots->battleEffect;
-    FIELD_STATE             *field = RamHeapSlots->fieldState;
-    ACTOR                   *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    Sint32                   pos[3];
+    RING_STATE  *state = RamHeapSlots->battleEffect;
+    FIELD_STATE *field = RamHeapSlots->fieldState;
+    ACTOR       *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    Sint32       pos[3];
     FIELD_PSYNERGY_PARTICLE *entry;
     EFFECT_SPR              *sprite;
     Sint32                   x;
@@ -84,7 +89,8 @@ void fdPsynergyUpdateRing(void)
     pos[1] = actor->y.fixed + toFIXED(16);
     pos[2] = actor->z.fixed;
     if (state->orbiting != 0)
-        syVectorAddPolarOffset(toFIXED(2), -(field->ringFrame * (TRIG_TURN / 32)), pos);
+        syVectorAddPolarOffset(
+            toFIXED(2), -(field->ringFrame * (TRIG_TURN / 32)), pos);
     fdCameraWorldToScreen(pos);
     x                 = FIXEDtoINT(pos[0]);
     BgScrollWork[0].x = 64 - x;
@@ -100,11 +106,13 @@ void fdPsynergyUpdateRing(void)
     cycle:
         sine  = sySin(((*phase >> 1) + i) * (TRIG_TURN / 32));
         green = sine * GLOW_GREEN_SWING;
-        sine  = sySin(((*phase >> 2) + i) * (TRIG_TURN / 32) + TRIG_TURN * 9 / 32);
+        sine =
+            sySin(((*phase >> 2) + i) * (TRIG_TURN / 32) + TRIG_TURN * 9 / 32);
         blue  = sine * GLOW_BLUE_SWING;
         green = FIXEDtoINT(green) + GLOW_GREEN;
         blue  = FIXEDtoINT(blue) + GLOW_BLUE;
-        IO_WRITE16(RGB(red, green, blue), &((Uint16 *)&BG_PLTT_COLOR(RING_PALETTE, 0))[i]);
+        IO_WRITE16(RGB(red, green, blue),
+                   &((Uint16 *)&BG_PLTT_COLOR(RING_PALETTE, 0))[i]);
         ((Uint16 *)&OBJ_PLTT_COLOR(RING_PALETTE, 0))[i] =
             ((Uint16 *)&BG_PLTT_COLOR(RING_PALETTE, 0))[i];
         if (++i < PALETTE_COLORS)
@@ -126,7 +134,9 @@ void fdPsynergyUpdateRing(void)
                 pos[2]        = timer;
                 pos[1]        = timer;
                 pos[0]        = timer;
-                syVectorAddPolarOffset(toFIXED(RING_RADIUS + 2), sprite->angle + DEGtoANG(45), pos);
+                syVectorAddPolarOffset(toFIXED(RING_RADIUS + 2),
+                                       sprite->angle + DEGtoANG(45),
+                                       pos);
                 SET_POSITION(entry, pos[0], pos[1] + toFIXED(16), pos[2]);
                 timer = entry->timer;
             }
@@ -150,13 +160,15 @@ void fdPsynergyUpdateRing(void)
         field->psynergy = ABILITY_MAGNET | ACT_PACKED;
 }
 
-// The Ring: a ring of light is drawn round the caster among rising sparkles, then motes twinkle on
-// it as it sways. fdPsynergyUpdateRing keeps it for RING_TICKS ticks, then casts it again without
-// PP (ABILITY_MAGNET | ACT_PACKED), and that cast ends it (fdPsynergyEndRing). Cast again by the
+// The Ring: a ring of light is drawn round the caster among rising sparkles,
+// then motes twinkle on it as it sways. fdPsynergyUpdateRing keeps it for
+// RING_TICKS ticks, then casts it again without PP (ABILITY_MAGNET |
+// ACT_PACKED), and that cast ends it (fdPsynergyEndRing). Cast again by the
 // player while it lasts, it only starts its ticks again.
 void fdPsynergyRing(void)
 {
-    RING_STATE *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof(RING_STATE));
+    RING_STATE *state =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof(RING_STATE));
     FIELD_EFFECT_STATE      *scene  = RamHeapSlots->fieldEffectState;
     FIELD_STATE             *field  = RamHeapSlots->fieldState;
     ACTOR                   *caster = scene->caster;
@@ -193,8 +205,8 @@ void fdPsynergyRing(void)
         posPtr[1]    = scene->caster->y.fixed + toFIXED(16);
         posPtr[2]    = scene->caster->z.fixed;
         fdCameraWorldToScreen(posPtr);
-        // BG0's 128-pixel ring picture is centred on the caster's place on screen, its whole
-        // pixels.
+        // BG0's 128-pixel ring picture is centred on the caster's place on
+        // screen, its whole pixels.
         {
             Sint32 x = ((FIELD_COORDINATE *)posPtr)[0].part[0].integer;
             Sint32 y;
@@ -210,9 +222,11 @@ void fdPsynergyRing(void)
         IWRAM_FILL_WORDS(picture, 8192, 0);
 
         sySynch(1);
-        syDMAXCopy(picture, (void *)BG_CHAR_BLOCK(0), DMA_COPY_WORDS(2048), REG_DMA3);
+        syDMAXCopy(
+            picture, (void *)BG_CHAR_BLOCK(0), DMA_COPY_WORDS(2048), REG_DMA3);
         IO_WRITE16(BGCNT_SCREEN_BASE(4) | BGCNT_256_COLORS, &REG_BG0CNT);
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE), state);
+        syDecompressTaggedLZ(
+            syResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE), state);
         entry = syVRAMCacheFindFreeEntry();
         tile  = syVRAMCacheLoad(entry, 256, state);
         for (i = 0, mote = state->sparks; i < RING_SPARK_COUNT; i++, mote++)
@@ -244,13 +258,20 @@ void fdPsynergyRing(void)
                 arc = arcStart;
                 for (i = 0; i < 8; i++)
                 {
-                    fdCanvasPlotPolarPixel(picture, toFIXED(RING_RADIUS), arc, RING_BAND_COLOR(0));
                     fdCanvasPlotPolarPixel(
-                        picture, toFIXED(RING_RADIUS + 1), arc, RING_BAND_COLOR(1));
-                    fdCanvasPlotPolarPixel(
-                        picture, toFIXED(RING_RADIUS + 2), arc, RING_BAND_COLOR(2));
-                    fdCanvasPlotPolarPixel(
-                        picture, toFIXED(RING_RADIUS + 3), arc, RING_BAND_COLOR(3));
+                        picture, toFIXED(RING_RADIUS), arc, RING_BAND_COLOR(0));
+                    fdCanvasPlotPolarPixel(picture,
+                                           toFIXED(RING_RADIUS + 1),
+                                           arc,
+                                           RING_BAND_COLOR(1));
+                    fdCanvasPlotPolarPixel(picture,
+                                           toFIXED(RING_RADIUS + 2),
+                                           arc,
+                                           RING_BAND_COLOR(2));
+                    fdCanvasPlotPolarPixel(picture,
+                                           toFIXED(RING_RADIUS + 3),
+                                           arc,
+                                           RING_BAND_COLOR(3));
                     arc += RING_ARC_STEP / 8;
                 }
                 canvas->command = CANVAS_UPLOAD_TO_BG;
@@ -262,10 +283,14 @@ void fdPsynergyRing(void)
                 {
                     Sint32 heading = angle + (i & 1) * DEGtoANG(180);
 
-                    SET_POSITION(
-                        mote, caster->x.fixed, caster->y.fixed + toFIXED(16), caster->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(RING_RADIUS + 3), heading, &mote->x);
-                    syVectorAddPolarOffset(syRandom() * 6, syRandom(), &mote->x);
+                    SET_POSITION(mote,
+                                 caster->x.fixed,
+                                 caster->y.fixed + toFIXED(16),
+                                 caster->z.fixed);
+                    syVectorAddPolarOffset(
+                        toFIXED(RING_RADIUS + 3), heading, &mote->x);
+                    syVectorAddPolarOffset(
+                        syRandom() * 6, syRandom(), &mote->x);
                 }
                 if ((Uint32)mote->timer <= 15)
                 {
@@ -306,9 +331,12 @@ void fdPsynergyRing(void)
             timer++;
         } while (phase != FIELD_PSYNERGY_FINISHED);
 
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_RING_ARCS), picture);
-        syDMAXCopy(picture, (void *)BG_CHAR_BLOCK(0), DMA_COPY_WORDS(2048), REG_DMA3);
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_RING_WAVES), state);
+        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_RING_ARCS),
+                             picture);
+        syDMAXCopy(
+            picture, (void *)BG_CHAR_BLOCK(0), DMA_COPY_WORDS(2048), REG_DMA3);
+        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_RING_WAVES),
+                             state);
         {
             Sint32 heading;
             Sint32 moteEntry = syVRAMCacheFindFreeEntry();
@@ -349,14 +377,14 @@ void fdPsynergyRing(void)
     sySetEvent(fdPsynergyUpdateRing, EVENT_PASS_TICK);
 }
 
-// Ends the Ring, if one is up: the ring gives way to a burst of 64 sparkles from round the leader,
-// four more setting off each tick, that fly out and fall for 40 ticks, and the window graphics come
-// back to BG0.
+// Ends the Ring, if one is up: the ring gives way to a burst of 64 sparkles
+// from round the leader, four more setting off each tick, that fly out and fall
+// for 40 ticks, and the window graphics come back to BG0.
 void fdPsynergyEndRing(void)
 {
-    RING_STATE              *state = RamHeapSlots->battleEffect;
-    FIELD_STATE             *field = RamHeapSlots->fieldState;
-    ACTOR                   *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    RING_STATE  *state = RamHeapSlots->battleEffect;
+    FIELD_STATE *field = RamHeapSlots->fieldState;
+    ACTOR       *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_PSYNERGY_PARTICLE *mote;
     EFFECT_SPR              *sprite;
     Sint32                   slot;
@@ -373,7 +401,8 @@ void fdPsynergyEndRing(void)
     syCloseEvent(fdPsynergyUpdateRing);
     sySynch(1);
     sySoundPlayStub(SE_MAP_TRANSITION);
-    IWRAM_FILL_WORDS((void *)BG_SCREEN_BLOCK(4), 1280, WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
+    IWRAM_FILL_WORDS(
+        (void *)BG_SCREEN_BLOCK(4), 1280, WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
     syWindowLoadGraphics();
     IO_WRITE16(BGCNT_SCREEN_BASE(4), &REG_BG0CNT);
     BgScrollWork[0].x     = 0;
@@ -390,12 +419,15 @@ void fdPsynergyEndRing(void)
     for (; i < RING_SPARK_COUNT; i++, sprite++, mote++)
     {
         angle = syRandom();
-        SET_POSITION(mote, actor->x.fixed, actor->y.fixed + toFIXED(16), actor->z.fixed);
-        syVectorAddPolarOffset(syRandom() * 4 + toFIXED(RING_RADIUS), angle, &mote->x);
+        SET_POSITION(
+            mote, actor->x.fixed, actor->y.fixed + toFIXED(16), actor->z.fixed);
+        syVectorAddPolarOffset(
+            syRandom() * 4 + toFIXED(RING_RADIUS), angle, &mote->x);
         mote->velocityX = 0;
         mote->velocityY = -toFIXED(4);
         mote->velocityZ = 0;
-        syVectorAddPolarOffset(syRandom() * 3 + toFIXED(2), angle, &mote->velocityX);
+        syVectorAddPolarOffset(
+            syRandom() * 3 + toFIXED(2), angle, &mote->velocityX);
         mote->timer = -i / 4;
         fdEffectSpriteInit(sprite, 4, 4, 0, tile);
         sprite->oam.fullColor = 1;
@@ -414,7 +446,8 @@ void fdPsynergyEndRing(void)
         {
             if (mote->timer >= 0)
             {
-                // angle carries the spark's age here, as it carried each spark's heading above.
+                // angle carries the spark's age here, as it carried each
+                // spark's heading above.
                 angle            = mote->timer;
                 spark->oam.index = tile + (angle & 3) * 2;
                 fdEffectSpriteDrawAtWorldPos(spark, mote);
@@ -445,10 +478,11 @@ typedef struct MAP_BOUNDS
 // Writes a map's view bounds from its header, in 8-pixel units.
 void fdMapGetCameraBoundsStub(Sint32 map, MAP_BOUNDS *bounds);
 
-// Opens the whole map to the view: keeps the view centre's position and the map's view bounds for
-// fdViewMoveEnd to restore, notes which edges the view is beside, and sets the bounds to the map's
-// own. Where the view may not move (on the World Map, and outside the Japanese release on a map
-// whose view keeps to its camera boxes), it shakes the screen along the asked direction instead.
+// Opens the whole map to the view: keeps the view centre's position and the
+// map's view bounds for fdViewMoveEnd to restore, notes which edges the view is
+// beside, and sets the bounds to the map's own. Where the view may not move (on
+// the World Map, and outside the Japanese release on a map whose view keeps to
+// its camera boxes), it shakes the screen along the asked direction instead.
 void fdViewMoveStart(Sint32 direction)
 {
     FIELD_STATE     *field  = RamHeapSlots->fieldState;
@@ -533,10 +567,11 @@ void fdViewMoveStart(Sint32 direction)
 // The swing's size at an angle: its sine without the sign.
 #define SWING_SINE(angle) (sySin(angle) >= 0 ? sySin(angle) : -sySin(angle))
 
-// Swings the view centre away from where fdViewMoveStart found it, along the asked directions, by
-// amplitude times the sine of the phase. The swing goes into the room: away from the edge the view
-// is beside, or forward when it is beside neither. Where fdViewMoveStart shook the screen instead,
-// nothing moves.
+// Swings the view centre away from where fdViewMoveStart found it, along the
+// asked directions, by amplitude times the sine of the phase. The swing goes
+// into the room: away from the edge the view is beside, or forward when it is
+// beside neither. Where fdViewMoveStart shook the screen instead, nothing
+// moves.
 void fdViewMoveSwing(Sint32 direction, Sint32 phase, FIXED amplitude)
 {
     FIELD_STATE     *field  = RamHeapSlots->fieldState;
@@ -558,11 +593,14 @@ void fdViewMoveSwing(Sint32 direction, Sint32 phase, FIXED amplitude)
     {
         edge = state->edgeX;
         if (edge == -1)
-            x = state->x + syMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
+            x = state->x
+              + syMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
         else if (edge == 1)
-            x = state->x + syMulFX(-SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
+            x = state->x
+              + syMulFX(-SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
         else
-            x = state->x + syMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
+            x = state->x
+              + syMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
     }
     else
     {
@@ -573,11 +611,14 @@ void fdViewMoveSwing(Sint32 direction, Sint32 phase, FIXED amplitude)
     {
         edge = state->edgeZ;
         if (edge == -1)
-            z = state->z + syMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
+            z = state->z
+              + syMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
         else if (edge == 1)
-            z = state->z + syMulFX(-SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
+            z = state->z
+              + syMulFX(-SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
         else
-            z = state->z + syMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
+            z = state->z
+              + syMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
     }
     else
     {
@@ -587,8 +628,9 @@ void fdViewMoveSwing(Sint32 direction, Sint32 phase, FIXED amplitude)
     SET_ACTOR_POSITION(center, x, state->y, z);
 }
 
-// Ends a view move: gives the map back the view bounds fdViewMoveStart kept and lets the view
-// follow the caster again. Where fdViewMoveStart shook the screen instead, it only stops the shake.
+// Ends a view move: gives the map back the view bounds fdViewMoveStart kept and
+// lets the view follow the caster again. Where fdViewMoveStart shook the screen
+// instead, it only stops the shake.
 void fdViewMoveEnd(void)
 {
     VIEW_MOVE_STATE    *state = RamHeapSlots->battleEffect;
@@ -615,8 +657,9 @@ void fdViewMoveEnd(void)
     }
 }
 
-// Gathers up to eight actors near enough to the caster to shake (fdMeasurePsynergyReach), with each
-// one's sprite rotation, for Tremor's sway to rock.
+// Gathers up to eight actors near enough to the caster to shake
+// (fdMeasurePsynergyReach), with each one's sprite rotation, for Tremor's sway
+// to rock.
 void fdViewMoveSaveNearbySprites(void)
 {
     FIELD_EFFECT_STATE *scene = RamHeapSlots->fieldEffectState;
@@ -634,7 +677,9 @@ void fdViewMoveSaveNearbySprites(void)
         if (actor == NULL || actor->script == NULL || actor == scene->caster)
             continue;
         if (fdMeasurePsynergyReach(
-                (Sint16)(scene->fieldPsynergy | REACH_SHAKEN_OBJECTS), scene->casterId, i)
+                (Sint16)(scene->fieldPsynergy | REACH_SHAKEN_OBJECTS),
+                scene->casterId,
+                i)
             == -1)
             continue;
         group->actors[group->count]          = actor;

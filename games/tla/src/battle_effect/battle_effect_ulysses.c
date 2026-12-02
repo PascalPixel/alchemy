@@ -1,9 +1,12 @@
-// Drawing helpers several effects share (a sprite from the pool, the grey ramp, shaded discs, the
-// mirrored palette), then the Ulysses summon. Part of battle_effect.c.
+// Drawing helpers several effects share (a sprite from the pool, the grey ramp,
+// shaded discs, the mirrored palette), then the Ulysses summon. Part of
+// battle_effect.c.
 
-// Takes the first free sprite of the actor system's pool with a new animation entry. Its callers
-// also pass the sprite's OAM shape and mode, which it leaves for the caller to set.
-void *btEffectSpriteAcquire(Sint32 width, Sint32 height, Uint32 shape, Sint32 mode)
+// Takes the first free sprite of the actor system's pool with a new animation
+// entry. Its callers also pass the sprite's OAM shape and mode, which it leaves
+// for the caller to set.
+void *
+btEffectSpriteAcquire(Sint32 width, Sint32 height, Uint32 shape, Sint32 mode)
 {
     SPR   *sprite = RamHeapSlots->sprites;
     SPR   *found  = NULL;
@@ -33,7 +36,8 @@ void *btEffectSpriteAcquire(Sint32 width, Sint32 height, Uint32 shape, Sint32 mo
     return found;
 }
 
-// Fills BG palette colours 1 to 63, the canvas's levels, with a grey ramp, each level i / 2.
+// Fills BG palette colours 1 to 63, the canvas's levels, with a grey ramp, each
+// level i / 2.
 void btGraphicsLoadGreyRamp(void)
 {
     Sint32  i     = 0;
@@ -51,9 +55,10 @@ void btGraphicsLoadGreyRamp(void)
     } while (i != CANVAS_LEVEL_BRIGHTEST);
 }
 
-// Draws the upper left quarter of a shaded disc into a map `size` / 2 bytes wide and `size` rows
-// tall, centred on its bottom right corner and squeezed to half width: each ring is darker than the
-// one inside it by a cosine falloff, scaled by `scale` (toFIXED(1) at full strength) and clamped at
+// Draws the upper left quarter of a shaded disc into a map `size` / 2 bytes
+// wide and `size` rows tall, centred on its bottom right corner and squeezed to
+// half width: each ring is darker than the one inside it by a cosine falloff,
+// scaled by `scale` (toFIXED(1) at full strength) and clamped at
 // CANVAS_LEVEL_BRIGHTEST.
 void btEffectDrawShadedDiscQuarter(Uint8 *map, Sint32 size, FIXED scale)
 {
@@ -71,7 +76,8 @@ void btEffectDrawShadedDiscQuarter(Uint8 *map, Sint32 size, FIXED scale)
         Sint32 shade;
         Sint32 column;
 
-        shade = FIXEDtoINT(syCos(radius * DEGtoANG(90) / last) * CANVAS_LEVEL_BRIGHTEST);
+        shade = FIXEDtoINT(syCos(radius * DEGtoANG(90) / last)
+                           * CANVAS_LEVEL_BRIGHTEST);
         shade = shade * scale / (toFIXED(1));
 
         if (shade > CANVAS_LEVEL_BRIGHTEST)
@@ -92,8 +98,9 @@ void btEffectDrawShadedDiscQuarter(Uint8 *map, Sint32 size, FIXED scale)
     }
 }
 
-// Draws the whole shaded disc btEffectDrawShadedDiscQuarter draws a quarter of, mirrored into the
-// four quarters of a map `size` bytes wide and twice `size` rows tall.
+// Draws the whole shaded disc btEffectDrawShadedDiscQuarter draws a quarter of,
+// mirrored into the four quarters of a map `size` bytes wide and twice `size`
+// rows tall.
 void btEffectDrawShadedDisc(Uint8 *map, Sint32 size, Sint32 scale)
 {
     Sint32 center = size / 2 - 1;
@@ -110,25 +117,26 @@ void btEffectDrawShadedDisc(Uint8 *map, Sint32 size, Sint32 scale)
         Sint32 column;
         Sint32 row;
 
-        shade = FIXEDtoINT(syCos(radius * DEGtoANG(90) / last) * CANVAS_LEVEL_BRIGHTEST);
+        shade = FIXEDtoINT(syCos(radius * DEGtoANG(90) / last)
+                           * CANVAS_LEVEL_BRIGHTEST);
         shade = shade * scale / (toFIXED(1));
         if (shade > CANVAS_LEVEL_BRIGHTEST)
             shade = CANVAS_LEVEL_BRIGHTEST;
         for (; x >= y; y++)
         {
-            column                                                 = center - x / 2;
-            row                                                    = last - y;
-            map[row * size + column]                               = shade;
-            map[(size * 2 - row - 1) * size + column]              = shade;
-            map[row * size + (size - column) - 1]                  = shade;
+            column                                    = center - x / 2;
+            row                                       = last - y;
+            map[row * size + column]                  = shade;
+            map[(size * 2 - row - 1) * size + column] = shade;
+            map[row * size + (size - column) - 1]     = shade;
             map[(size * 2 - row - 1) * size + (size - column) - 1] = shade;
-            column                                                 = center - y / 2;
-            row                                                    = last - x;
-            map[row * size + column]                               = shade;
-            map[(size * 2 - row - 1) * size + column]              = shade;
-            map[row * size + (size - column) - 1]                  = shade;
+            column                                    = center - y / 2;
+            row                                       = last - x;
+            map[row * size + column]                  = shade;
+            map[(size * 2 - row - 1) * size + column] = shade;
+            map[row * size + (size - column) - 1]     = shade;
             map[(size * 2 - row - 1) * size + (size - column) - 1] = shade;
-            error                                                  = error - y * 2 - 1;
+            error = error - y * 2 - 1;
             if (error < 0)
             {
                 error = error + x * 2 - 2;
@@ -138,9 +146,9 @@ void btEffectDrawShadedDisc(Uint8 *map, Sint32 size, Sint32 scale)
     }
 }
 
-// Turns the canvas's ramp end for end: BG colours 1 to 63 swap places, the brightest with the
-// darkest, and the backdrop keeps its colour. Leaves the canvas blended at full weight over half
-// the battle.
+// Turns the canvas's ramp end for end: BG colours 1 to 63 swap places, the
+// brightest with the darkest, and the backdrop keeps its colour. Leaves the
+// canvas blended at full weight over half the battle.
 void btPaletteMirrorBgColors(void)
 {
     Uint16 saved[SHEET_PALETTE_COLORS];
@@ -155,18 +163,20 @@ void btPaletteMirrorBgColors(void)
     REG_BLDALPHA = BLEND_ALPHA(16, 8);
 }
 
-// The mage is effect sprites 0 to 6, on UlyssesObjectX and UlyssesObjectZ, and sprite 7 is a white
-// flake: its animations from ULYSSES_FLAKE_ANIMATION are the flake turning.
+// The mage is effect sprites 0 to 6, on UlyssesObjectX and UlyssesObjectZ, and
+// sprite 7 is a white flake: its animations from ULYSSES_FLAKE_ANIMATION are
+// the flake turning.
 #define ULYSSES_MAGE_SPRITES    7
 #define ULYSSES_FLAKE_SPRITE    ULYSSES_MAGE_SPRITES
 #define ULYSSES_FLAKE_ANIMATION 7
 
 // The particle the last flake flies by: the state's last.
-#define ULYSSES_FLAKE           (state->particles[ARRAY_COUNT(state->particles) - 1])
+#define ULYSSES_FLAKE (state->particles[ARRAY_COUNT(state->particles) - 1])
 
-// A tick event of Ulysses's end (btEffectRunUlysses adds and removes it): the white flake flutters
-// away from where the mage stood, its speed in depth rising for 20 ticks and then falling, drifting
-// sideways from tick 12, and turning through its eight pictures, seven ticks each.
+// A tick event of Ulysses's end (btEffectRunUlysses adds and removes it): the
+// white flake flutters away from where the mage stood, its speed in depth
+// rising for 20 ticks and then falling, drifting sideways from tick 12, and
+// turning through its eight pictures, seven ticks each.
 void btUlyssesFlutterFlake(void)
 {
     BATTLE_EFFECT_STATE *state = RamHeapSlots->battleEffect;
@@ -197,34 +207,37 @@ void btUlyssesFlutterFlake(void)
 // The mage's sprite scale, one to one.
 extern const SCALE UlyssesMageScale;
 
-// Where UlyssesSilhouette, then FlutteringFlakeSheet's pictures, are decoded in the effect's
-// pictures, and the silhouette's size.
+// Where UlyssesSilhouette, then FlutteringFlakeSheet's pictures, are decoded in
+// the effect's pictures, and the silhouette's size.
 #define ULYSSES_PICTURES               6017
 #define ULYSSES_SILHOUETTE_WIDTH       80
 #define ULYSSES_SILHOUETTE_HEIGHT      112
 // FlutteringFlakeSheet's eighteen pictures of the white flake turning.
 #define ULYSSES_FLAKE_PICTURES         18
-// Where RuneCircleSheet and YellowOrbSheet are decoded in the effect's pictures.
+// Where RuneCircleSheet and YellowOrbSheet are decoded in the effect's
+// pictures.
 #define ULYSSES_RUNE_CIRCLE_PICTURES   10113
 #define ULYSSES_YELLOW_ORB_PICTURES    7831
-// FadingCrescentSheet, in the map cell buffer: a crescent of light closing to a disc and shrinking,
-// seven pictures.
+// FadingCrescentSheet, in the map cell buffer: a crescent of light closing to a
+// disc and shrinking, seven pictures.
 #define ULYSSES_CRESCENT_WIDTH         64
 #define ULYSSES_CRESCENT_HEIGHT        64
-// A crescent's scale `t` ticks into its sweep: a sine that turns a sixty-fourth of a turn a tick,
-// at 48 sixty-fourths, so it swells to three quarters of its size and shrinks a little.
+// A crescent's scale `t` ticks into its sweep: a sine that turns a sixty-fourth
+// of a turn a tick, at 48 sixty-fourths, so it swells to three quarters of its
+// size and shrinks a little.
 #define ULYSSES_CRESCENT_SCALE(t)      ((sySin((t) << 10) * 48) / 64)
 
 // The whole summon: the flake and the runes, the mage's strikes and the fire.
 #define ULYSSES_TICKS                  326
-// The flame bursts and the rune circles open, the second ULYSSES_RUNE_CIRCLE_INTERVAL ticks after
-// the first; the mage's silhouette glows in them, and the mage appears.
+// The flame bursts and the rune circles open, the second
+// ULYSSES_RUNE_CIRCLE_INTERVAL ticks after the first; the mage's silhouette
+// glows in them, and the mage appears.
 #define ULYSSES_RUNE_CIRCLES_TICK      76
 #define ULYSSES_RUNE_CIRCLE_INTERVAL   16
 #define ULYSSES_SILHOUETTE_TICK        92
 #define ULYSSES_APPEAR_TICK            108
-// The mage has faded in; the silhouette's layer is turned off, leaving the rune circles, and the
-// glow's colours fade out to ULYSSES_RUNE_CIRCLES_FADE_TICK.
+// The mage has faded in; the silhouette's layer is turned off, leaving the rune
+// circles, and the glow's colours fade out to ULYSSES_RUNE_CIRCLES_FADE_TICK.
 #define ULYSSES_SILHOUETTE_END_TICK    116
 // The rune circles' colours fade, then the strikes begin.
 #define ULYSSES_RUNE_CIRCLES_FADE_TICK 124
@@ -235,55 +248,62 @@ extern const SCALE UlyssesMageScale;
 
 // The flake drifts down, swaying 8 pixels either way, in 1/65536 turns a tick.
 #define ULYSSES_FLAKE_SWAY             860
-// The silhouette swells and shrinks back as it zooms in, in 1/65536 turns a tick.
+// The silhouette swells and shrinks back as it zooms in, in 1/65536 turns a
+// tick.
 #define ULYSSES_SILHOUETTE_SWELL       800
-// The silhouette is drawn in the two BG palettes from ULYSSES_GLOW_PALETTE, which glow violet:
-// brighter over its first ULYSSES_GLOW_TICKS, and gone ULYSSES_GLOW_END ticks after it shows.
+// The silhouette is drawn in the two BG palettes from ULYSSES_GLOW_PALETTE,
+// which glow violet: brighter over its first ULYSSES_GLOW_TICKS, and gone
+// ULYSSES_GLOW_END ticks after it shows.
 #define ULYSSES_GLOW_PALETTE           8
 #define ULYSSES_GLOW_COLORS            32
 #define ULYSSES_GLOW_TICKS             16
 #define ULYSSES_GLOW_END               32
-// Colour `i` of the glow's at `level` (0 to 16): violet, brighter up the ramp, its red three
-// quarters of its blue.
+// Colour `i` of the glow's at `level` (0 to 16): violet, brighter up the ramp,
+// its red three quarters of its blue.
 #define ULYSSES_GLOW_RED(i, level)     (((i) * (((level) * 9 * 4) / 16)) / 64)
 #define ULYSSES_GLOW_BLUE(i, level)    (((i) * (level) * 3) / 64)
 
-// The rune circles: the first grows to three quarters of its size, holds and spreads out from
-// ULYSSES_RUNE_CIRCLE_HOLD_TICKS; the second rises from lying flat over
-// ULYSSES_RUNE_CIRCLE_TILT_TICKS, then shrinks.
+// The rune circles: the first grows to three quarters of its size, holds and
+// spreads out from ULYSSES_RUNE_CIRCLE_HOLD_TICKS; the second rises from lying
+// flat over ULYSSES_RUNE_CIRCLE_TILT_TICKS, then shrinks.
 #define ULYSSES_RUNE_CIRCLE_HOLD_TICKS 40
 #define ULYSSES_RUNE_CIRCLE_TILT_TICKS 24
-#define ULYSSES_RUNE_CIRCLE_TILT_X(t)  (ULYSSES_RUNE_CIRCLE_TILT_TICKS * 682 - (t) * 682)
-#define ULYSSES_RUNE_CIRCLE_TILT_Z(t)  ((t) * 169 + TRIG_TURN - ULYSSES_RUNE_CIRCLE_TILT_TICKS * 169)
+#define ULYSSES_RUNE_CIRCLE_TILT_X(t)                                          \
+    (ULYSSES_RUNE_CIRCLE_TILT_TICKS * 682 - (t) * 682)
+#define ULYSSES_RUNE_CIRCLE_TILT_Z(t)                                          \
+    ((t) * 169 + TRIG_TURN - ULYSSES_RUNE_CIRCLE_TILT_TICKS * 169)
 
-// A flame of the opening burst and of the flare: six pictures, three or four ticks each.
-#define ULYSSES_BURST_FLAME_TICKS      18
-#define ULYSSES_FLARE_FLAME_TICKS      24
-#define ULYSSES_FLARE_FLAMES           32 // flames of the flare, in a column
+// A flame of the opening burst and of the flare: six pictures, three or four
+// ticks each.
+#define ULYSSES_BURST_FLAME_TICKS     18
+#define ULYSSES_FLARE_FLAME_TICKS     24
+#define ULYSSES_FLARE_FLAMES          32 // flames of the flare, in a column
 
-// The mage's six strikes, each ULYSSES_STRIKE_INTERVAL ticks after the last, by the strike's own
-// tick: violet flames at the mage's hand, then a flake flies, a crescent of light sweeps round the
-// targets and closes, and the strike lands, with a burst of light and sparks.
-#define ULYSSES_STRIKES                6
-#define ULYSSES_STRIKE_INTERVAL        8
-#define ULYSSES_STRIKE_FLAME_TICKS     36
-#define ULYSSES_STRIKE_FLAKE_TICK      12
-#define ULYSSES_STRIKE_FLAKE_TICKS     32
-#define ULYSSES_STRIKE_CRESCENT_TICK   44
-#define ULYSSES_STRIKE_CRESCENT_TICKS  22
-#define ULYSSES_STRIKE_CLOSE_TICK      59
-#define ULYSSES_STRIKE_POWER_TICK      60
-#define ULYSSES_STRIKE_HIT_TICK        64
-#define ULYSSES_STRIKE_BURST_TICKS     12
+// The mage's six strikes, each ULYSSES_STRIKE_INTERVAL ticks after the last, by
+// the strike's own tick: violet flames at the mage's hand, then a flake flies,
+// a crescent of light sweeps round the targets and closes, and the strike
+// lands, with a burst of light and sparks.
+#define ULYSSES_STRIKES               6
+#define ULYSSES_STRIKE_INTERVAL       8
+#define ULYSSES_STRIKE_FLAME_TICKS    36
+#define ULYSSES_STRIKE_FLAKE_TICK     12
+#define ULYSSES_STRIKE_FLAKE_TICKS    32
+#define ULYSSES_STRIKE_CRESCENT_TICK  44
+#define ULYSSES_STRIKE_CRESCENT_TICKS 22
+#define ULYSSES_STRIKE_CLOSE_TICK     59
+#define ULYSSES_STRIKE_POWER_TICK     60
+#define ULYSSES_STRIKE_HIT_TICK       64
+#define ULYSSES_STRIKE_BURST_TICKS    12
 // The sparks each strike throws, in the effect's pictures.
-#define ULYSSES_SPARKS                 19352
-#define ULYSSES_STRIKE_SPARKS          16
-#define ULYSSES_SPARK_COUNT            (ULYSSES_STRIKES * ULYSSES_STRIKE_SPARKS)
+#define ULYSSES_SPARKS                19352
+#define ULYSSES_STRIKE_SPARKS         16
+#define ULYSSES_SPARK_COUNT           (ULYSSES_STRIKES * ULYSSES_STRIKE_SPARKS)
 
-// A white flake drifts down, a flame bursts and a ring of red runes opens with the mage's
-// silhouette glowing violet in it; the mage appears, and six times violet flames gather at the
-// mage's hand and a crescent of light sweeps round the foes and strikes; then fire flares over the
-// mage, who fades, and a white flake flutters away.
+// A white flake drifts down, a flame bursts and a ring of red runes opens with
+// the mage's silhouette glowing violet in it; the mage appears, and six times
+// violet flames gather at the mage's hand and a crescent of light sweeps round
+// the foes and strikes; then fire flares over the mage, who fades, and a white
+// flake flutters away.
 //
 // Abilities: Ulysses.
 void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
@@ -358,11 +378,12 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
     }
     btEffectStartCanvasLayer(0);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
-                        DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_OBJ_ON,
+                        DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
+                            | DISPCNT_OBJ_ON,
                         IO_WRITE_HALFWORD);
     sySynch(1);
-    // BG1 shows a canvas-sized picture from BG character block 2, as btEffectBuildCanvasTilemap
-    // writes it: the rune circles.
+    // BG1 shows a canvas-sized picture from BG character block 2, as
+    // btEffectBuildCanvasTilemap writes it: the rune circles.
     {
         Uint32 *map = (Uint32 *)BG_SCREEN_BLOCK(BATTLE_BG1_SCREEN_BLOCK);
         Uint32  v;
@@ -371,7 +392,9 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
 
         syWordsFill(map, 4 * MAP_ROW_BYTES, -1);
         map += 4 * MAP_ROW_WORDS;
-        syWordsFill(map, 2 * MAP_ROW_BYTES, MAP_ENTRY_PAIR(BG1_CLEAR_TILE, BG1_CLEAR_TILE));
+        syWordsFill(map,
+                    2 * MAP_ROW_BYTES,
+                    MAP_ENTRY_PAIR(BG1_CLEAR_TILE, BG1_CLEAR_TILE));
         v    = MAP_ENTRY_PAIR(BG1_BLOCK2_FIRST_TILE, BG1_BLOCK2_FIRST_TILE + 1);
         map += 2 * MAP_ROW_WORDS;
         for (y = 0; y != CANVAS_TILES; y++)
@@ -388,17 +411,20 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
         }
     }
     btEffectCreateSprites(ULYSSES_MAGE_SPRITES + 1, SPRITE_ULYSSES, 3);
-    // DEAD: the half scale is replaced at once by one to one; the ROM keeps both writes.
+    // DEAD: the half scale is replaced at once by one to one; the ROM keeps
+    // both writes.
     REG_BG2PA    = Q_8_8(0.5);
     REG_BG2PA    = Q_8_8(1);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-    REG_BG1CNT = BGCNT_PRIORITY(3) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
+    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+                 | BLDCNT_TGT2_ALL;
+    REG_BG1CNT   = BGCNT_PRIORITY(3) | BGCNT_256_COLORS
+                 | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
     sySynch(1);
     blit = blits;
     btEffectBuildCanvasBlitters(0, blit);
-    // The silhouette, in the glow's palettes, goes to BG2's tiles and stays there while the rune
-    // circles go to BG1's.
+    // The silhouette, in the glow's palettes, goes to BG2's tiles and stays
+    // there while the rune circles go to BG1's.
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
     cells = state->sheet + ULYSSES_PICTURES;
     btResourceLoadAndDecompress(RESOURCE_ULYSSES_SILHOUETTE, cells, 0, 0);
@@ -410,10 +436,16 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
         }
     }
     picture = state->sheet + ULYSSES_PICTURES;
-    blits[0](canvas, picture, 24, 8, ULYSSES_SILHOUETTE_WIDTH, ULYSSES_SILHOUETTE_HEIGHT);
+    blits[0](canvas,
+             picture,
+             24,
+             8,
+             ULYSSES_SILHOUETTE_WIDTH,
+             ULYSSES_SILHOUETTE_HEIGHT);
     EFFECT_PRESENT_CANVAS(state);
     syCloseEvent(btEffectTransferCanvas);
-    btResourceLoadAndDecompress(RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 0);
     btResourceLoadAndDecompress(RESOURCE_FLUTTERING_FLAKE_SHEET, picture, 1, 1);
     btResourceLoadAndDecompress(RESOURCE_BLUE_GLOW_SHEET, sprites, 0, 0);
     loaded           = 0;
@@ -421,14 +453,14 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
     mage.z           = toFIXED(84);
     background->busy = 1;
     syWordsClear(canvas, CANVAS_VIEW_BYTES);
-    REG_DISPCNT = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_OBJ_ON
-                | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
+    REG_DISPCNT = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
+                | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
     sySynch(1);
     for (frame = 0; frame != ULYSSES_TICKS; frame++)
     {
         PARTICLE *particle;
-        // Once A or B is pressed, odd ticks are not drawn or waited for: the rest plays twice as
-        // fast.
+        // Once A or B is pressed, odd ticks are not drawn or waited for: the
+        // rest plays twice as fast.
         draw = 1;
         if (PerWork.repeat & (KEY_A | KEY_B))
         {
@@ -444,22 +476,30 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
 
             if (!loaded)
             {
-                sySetEvent(btEffectProcessPendingBlock2Transfer, EVENT_PASS_VBLANK + 15);
+                sySetEvent(btEffectProcessPendingBlock2Transfer,
+                           EVENT_PASS_VBLANK + 15);
                 sySetEvent(btDisplayApplyBg2Affine, EVENT_PASS_VBLANK_FIRST);
-                btResourceLoadAndDecompress(
-                    RESOURCE_RUNE_CIRCLE_SHEET, state->sheet + ULYSSES_RUNE_CIRCLE_PICTURES, 1, 0);
+                btResourceLoadAndDecompress(RESOURCE_RUNE_CIRCLE_SHEET,
+                                            state->sheet
+                                                + ULYSSES_RUNE_CIRCLE_PICTURES,
+                                            1,
+                                            0);
                 loaded = 1;
             }
             BgScrollWork[1].x = -112;
             REG_BLDALPHA      = EFFECT_BLEND_ADD;
             REG_DISPCNT       = EFFECT_DISPCNT;
-            REG_BG2CNT        = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
-            REG_BG1CNT        = BGCNT_256_COLORS | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
-            EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+            REG_BG2CNT =
+                BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
+            REG_BG1CNT =
+                BGCNT_256_COLORS | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
+            EFFECT_SET_TRANSFER(
+                state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
             syWordsCopyEntry((void *)BG_PLTT,
                              syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
                              SHEET_PALETTE_BYTES);
-            // Nine flames are set out, each two ticks behind the last; the burst draws four.
+            // Nine flames are set out, each two ticks behind the last; the
+            // burst draws four.
             for (i = 0; i != 9; i++)
             {
                 flame          = &state->particles[i];
@@ -472,12 +512,14 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
         if (frame < ULYSSES_RUNE_CIRCLES_TICK)
         {
             Sint32 pictureIndex = (frame / 4) % ULYSSES_FLAKE_PICTURES;
-            Sint32 x            = 60 - (FIXEDtoINT(sySin(frame * ULYSSES_FLAKE_SWAY) << 3));
-            Sint32 y            = frame - 8;
-            Uint8 *src          = state->sheet + ULYSSES_PICTURES + UlyssesPictures[pictureIndex];
-            Uint8  width        = UlyssesPictureWidths[pictureIndex];
-            Sint32 left         = x - (width >> 1);
-            Uint8  height       = UlyssesPictureHeights[pictureIndex];
+            Sint32 x =
+                60 - (FIXEDtoINT(sySin(frame * ULYSSES_FLAKE_SWAY) << 3));
+            Sint32 y = frame - 8;
+            Uint8 *src =
+                state->sheet + ULYSSES_PICTURES + UlyssesPictures[pictureIndex];
+            Uint8  width  = UlyssesPictureWidths[pictureIndex];
+            Sint32 left   = x - (width >> 1);
+            Uint8  height = UlyssesPictureHeights[pictureIndex];
 
             blit[1](canvas, src, left, y - (height >> 1), width, height);
         }
@@ -492,15 +534,20 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 pictureIndex = flame->variant / 3;
                     Sint32 side         = i & 1;
-                    Uint8 *src   = state->sheet + BattleEffectEmberStreakPictures[pictureIndex];
-                    Uint8  width = BattleEffectEmberStreakPictureWidths[pictureIndex];
+                    Uint8 *src = state->sheet
+                               + BattleEffectEmberStreakPictures[pictureIndex];
+                    Uint8  width =
+                        BattleEffectEmberStreakPictureWidths[pictureIndex];
 
-                    blit[side](canvas,
-                               src,
-                               flame->x - (width >> 1),
-                               flame->y + BattleEffectEmberStreakPictureBiasY[pictureIndex] - 32,
-                               width,
-                               BattleEffectEmberStreakPictureHeights[pictureIndex]);
+                    blit[side](
+                        canvas,
+                        src,
+                        flame->x - (width >> 1),
+                        flame->y
+                            + BattleEffectEmberStreakPictureBiasY[pictureIndex]
+                            - 32,
+                        width,
+                        BattleEffectEmberStreakPictureHeights[pictureIndex]);
                 }
                 flame->variant++;
             }
@@ -510,7 +557,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             REG_BLDALPHA = BLEND_ALPHA(16, 0);
         }
         // The mage fades in over the battle.
-        if (frame >= ULYSSES_APPEAR_TICK && frame <= ULYSSES_SILHOUETTE_END_TICK)
+        if (frame >= ULYSSES_APPEAR_TICK
+            && frame <= ULYSSES_SILHOUETTE_END_TICK)
         {
             REG_BLDALPHA = BLEND_ALPHA(16, (frame - ULYSSES_APPEAR_TICK) * 2);
         }
@@ -518,7 +566,9 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
         if (frame >= ULYSSES_SILHOUETTE_TICK && frame < ULYSSES_STRIKES_TICK)
         {
             Sint32 silhouetteTick = frame - ULYSSES_SILHOUETTE_TICK;
-            FIXED  distance = syCos(silhouetteTick * ULYSSES_SILHOUETTE_SWELL) / 3 + toFIXED(1);
+            FIXED  distance =
+                syCos(silhouetteTick * ULYSSES_SILHOUETTE_SWELL) / 3
+                + toFIXED(1);
             Sint32 zoom;
             Sint32 level = -1;
 
@@ -547,17 +597,20 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                     Sint32 red  = ULYSSES_GLOW_RED(i, level);
                     Sint32 blue = ULYSSES_GLOW_BLUE(i, level);
 
-                    ((Uint16 *)&BG_PLTT_COLOR(ULYSSES_GLOW_PALETTE, 0))[i] = RGB(red, 0, blue);
+                    ((Uint16 *)&BG_PLTT_COLOR(ULYSSES_GLOW_PALETTE, 0))[i] =
+                        RGB(red, 0, blue);
                 }
             }
             if (frame == ULYSSES_SILHOUETTE_END_TICK)
             {
-                REG_DISPCNT = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON
-                            | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
+                REG_DISPCNT = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP
+                            | DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON
+                            | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
             }
         }
         // The rune circles' colours fade by 3 a tick.
-        if (frame >= ULYSSES_RUNE_CIRCLES_FADE_TICK && frame < ULYSSES_STRIKES_TICK)
+        if (frame >= ULYSSES_RUNE_CIRCLES_FADE_TICK
+            && frame < ULYSSES_STRIKES_TICK)
         {
             volatile Uint16 *color = (volatile Uint16 *)BG_PLTT;
 
@@ -590,20 +643,25 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                 syCloseEvent(btEffectProcessPendingBlock2Transfer);
                 syCloseEvent(btDisplayApplyBg2Affine);
                 sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK + 15);
-                btResourceLoadAndDecompress(
-                    RESOURCE_YELLOW_ORB_SHEET, state->sheet + ULYSSES_YELLOW_ORB_PICTURES, 1, 0);
+                btResourceLoadAndDecompress(RESOURCE_YELLOW_ORB_SHEET,
+                                            state->sheet
+                                                + ULYSSES_YELLOW_ORB_PICTURES,
+                                            1,
+                                            0);
                 loaded = 0;
             }
-            REG_DISPCNT = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_OBJ_ON
-                        | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
-            REG_BG2X     = -(8 << 8);
-            REG_BG2Y     = -(BATTLE_VIEW_TOP << 8);
-            REG_BG2PA    = Q_8_8(0.8);
-            REG_BG2PD    = Q_8_8(1);
-            REG_BG2CNT   = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
+            REG_DISPCNT = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
+                        | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
+            REG_BG2X    = -(8 << 8);
+            REG_BG2Y    = -(BATTLE_VIEW_TOP << 8);
+            REG_BG2PA   = Q_8_8(0.8);
+            REG_BG2PD   = Q_8_8(1);
+            REG_BG2CNT =
+                BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
             REG_BLDALPHA = EFFECT_BLEND_ADD;
-            syWordsCopyEntry(
-                (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_RUNE_SHEET), SHEET_PALETTE_BYTES);
+            syWordsCopyEntry((void *)BG_PLTT,
+                             syResourceGetTableEntry(RESOURCE_RUNE_SHEET),
+                             SHEET_PALETTE_BYTES);
         }
         if (frame == ULYSSES_STRIKES_TICK + 1)
         {
@@ -612,18 +670,21 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
 
             syWordsFill(canvas, CANVAS_VIEW_BYTES, 0);
             syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
-            REG_DISPCNT = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG2_ON
-                        | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
-            spark = (PARTICLE *)(state->sheet + ULYSSES_SPARKS);
+            REG_DISPCNT = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
+                        | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
+                        | DISPCNT_WIN1_ON;
+            spark       = (PARTICLE *)(state->sheet + ULYSSES_SPARKS);
             for (i = 0; i != ULYSSES_STRIKES; i++)
             {
-                strike            = &state->particles[i];
-                strike->x         = toFIXED(UlyssesParticleStarts[i][0]);
-                strike->variant   = -ULYSSES_STRIKE_INTERVAL * i;
-                strike->y         = toFIXED(UlyssesParticleStarts[i][1]);
-                strike->z         = UlyssesParticleStarts[i][2] << 6;
-                strike->velocityX = UlyssesParticleStarts[i][3] * (toFIXED(1) / 2);
-                strike->velocityY = UlyssesParticleStarts[i][4] * (toFIXED(1) / 2);
+                strike          = &state->particles[i];
+                strike->x       = toFIXED(UlyssesParticleStarts[i][0]);
+                strike->variant = -ULYSSES_STRIKE_INTERVAL * i;
+                strike->y       = toFIXED(UlyssesParticleStarts[i][1]);
+                strike->z       = UlyssesParticleStarts[i][2] << 6;
+                strike->velocityX =
+                    UlyssesParticleStarts[i][3] * (toFIXED(1) / 2);
+                strike->velocityY =
+                    UlyssesParticleStarts[i][4] * (toFIXED(1) / 2);
                 strike->velocityZ = 0;
             }
             for (i = 0; i != ULYSSES_SPARK_COUNT; i++)
@@ -656,8 +717,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             model  = btRenderAllocateModelList(1);
             shade  = 0;
             sparks = (PARTICLE *)(state->sheet + ULYSSES_SPARKS);
-            // Once the first strike has landed, the strikes' violet steps toward the Mars Djinn's
-            // red.
+            // Once the first strike has landed, the strikes' violet steps
+            // toward the Mars Djinn's red.
             if (frame > ULYSSES_STRIKES_TICK + ULYSSES_STRIKE_HIT_TICK)
             {
                 btEffectStepPaletteToResource(RESOURCE_MARS_DJINN_SHEET);
@@ -669,7 +730,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             model->texture    = &texture;
             model->mesh       = BattleEffectSquareMesh;
             model->vertices   = verts;
-            for (i = 0, particle = state->particles; i != ULYSSES_STRIKES; particle++, i++)
+            for (i = 0, particle = state->particles; i != ULYSSES_STRIKES;
+                 particle++, i++)
             {
                 Sint32    delay   = i * ULYSSES_STRIKE_INTERVAL;
                 // Where this strike landed, kept for its burst of light.
@@ -695,39 +757,48 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                 if ((Uint32)strikeTick < ULYSSES_STRIKE_FLAME_TICKS)
                 {
                     Sint32 pictureIndex = (strikeTick / 6) % 6;
-                    Uint8 *src   = state->sheet + BattleEffectEmberStreakPictures[pictureIndex];
-                    Uint8  width = BattleEffectEmberStreakPictureWidths[pictureIndex];
+                    Uint8 *src = state->sheet
+                               + BattleEffectEmberStreakPictures[pictureIndex];
+                    Uint8  width =
+                        BattleEffectEmberStreakPictureWidths[pictureIndex];
 
-                    blits[0](canvas,
-                             src,
-                             FIXEDtoINT(particle->x) - (width >> 1),
-                             FIXEDtoINT(particle->y)
-                                 + BattleEffectEmberStreakPictureBiasY[pictureIndex] - 36,
-                             width,
-                             BattleEffectEmberStreakPictureHeights[pictureIndex]);
+                    blits[0](
+                        canvas,
+                        src,
+                        FIXEDtoINT(particle->x) - (width >> 1),
+                        FIXEDtoINT(particle->y)
+                            + BattleEffectEmberStreakPictureBiasY[pictureIndex]
+                            - 36,
+                        width,
+                        BattleEffectEmberStreakPictureHeights[pictureIndex]);
                     strikeTick = particle->variant;
                 }
                 // A flake flies out.
-                if ((Uint32)(strikeTick - ULYSSES_STRIKE_FLAKE_TICK) < ULYSSES_STRIKE_FLAKE_TICKS)
+                if ((Uint32)(strikeTick - ULYSSES_STRIKE_FLAKE_TICK)
+                    < ULYSSES_STRIKE_FLAKE_TICKS)
                 {
                     Sint32 pictureIndex =
-                        ((strikeTick - ULYSSES_STRIKE_FLAKE_TICK) / 4) % ULYSSES_FLAKE_PICTURES;
-                    Uint8 *src    = state->sheet + ULYSSES_PICTURES + UlyssesPictures[pictureIndex];
+                        ((strikeTick - ULYSSES_STRIKE_FLAKE_TICK) / 4)
+                        % ULYSSES_FLAKE_PICTURES;
+                    Uint8 *src    = state->sheet + ULYSSES_PICTURES
+                                  + UlyssesPictures[pictureIndex];
                     Sint32 x      = FIXEDtoINT(particle->x);
                     Uint8  width  = UlyssesPictureWidths[pictureIndex];
                     Sint32 left   = x - (width >> 1);
                     Sint32 y      = FIXEDtoINT(particle->y);
                     Uint8  height = UlyssesPictureHeights[pictureIndex];
 
-                    blit[1](canvas, src, left, y - (height >> 1), width, height);
+                    blit[1](
+                        canvas, src, left, y - (height >> 1), width, height);
                     strikeTick = particle->variant;
                 }
-                // The crescent of light sweeps round the targets, wobbling, and closes from
-                // ULYSSES_STRIKE_CLOSE_TICK.
+                // The crescent of light sweeps round the targets, wobbling, and
+                // closes from ULYSSES_STRIKE_CLOSE_TICK.
                 if ((Uint32)(strikeTick - ULYSSES_STRIKE_CRESCENT_TICK)
                     < ULYSSES_STRIKE_CRESCENT_TICKS)
                 {
-                    FIXED scale = ULYSSES_CRESCENT_SCALE(strikeTick - ULYSSES_STRIKE_CRESCENT_TICK);
+                    FIXED scale = ULYSSES_CRESCENT_SCALE(
+                        strikeTick - ULYSSES_STRIKE_CRESCENT_TICK);
                     Sint32 vx;
                     Sint32 x       = particle->x;
                     FIXED  mx      = x - toFIXED(64);
@@ -756,29 +827,34 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                     }
                     if (particle->z >= 0)
                     {
-                        particle->z += FIXEDtoINT(sySin(particle->velocityZ) * 3 << 8);
+                        particle->z +=
+                            FIXEDtoINT(sySin(particle->velocityZ) * 3 << 8);
                     }
                     else
                     {
-                        particle->z -= FIXEDtoINT(sySin(particle->velocityZ) * 3 << 8);
+                        particle->z -=
+                            FIXEDtoINT(sySin(particle->velocityZ) * 3 << 8);
                     }
                     particle->velocityZ += TRIG_TURN / 64;
                     if (draw)
                     {
                         // As an integer sum, the offset first.
-                        texture.pixels = (Uint8 *)(closing * PICTURE_BYTES(ULYSSES_CRESCENT)
-                                                   + (Sint32)crescents);
+                        texture.pixels =
+                            (Uint8 *)(closing * PICTURE_BYTES(ULYSSES_CRESCENT)
+                                      + (Sint32)crescents);
                         syInitMatrix();
                         syTranslate(mx, my, 0);
                         syRotX(TRIG_TURN * 3 / 4);
                         syRotY(particle->z);
                         syMatrixScaleUniform(scale);
-                        btRenderTransformVertices(BattleEffectGroundSquareCorners, verts, 4);
+                        btRenderTransformVertices(
+                            BattleEffectGroundSquareCorners, verts, 4);
                         btRenderDrawModelList(model);
                     }
                     strikeTick = particle->variant;
                 }
-                // The strike lands: sparks fly, and every target is jolted and flashes.
+                // The strike lands: sparks fly, and every target is jolted and
+                // flashes.
                 if (strikeTick == ULYSSES_STRIKE_HIT_TICK)
                 {
                     landing->x = FIXEDtoINT(particle->x);
@@ -788,7 +864,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                         Sint32 first = i * ULYSSES_STRIKE_SPARKS;
 
                         // As an integer sum, the offset first.
-                        spark = (PARTICLE *)(first * (Sint32)sizeof(*spark) + (Sint32)sparks);
+                        spark = (PARTICLE *)(first * (Sint32)sizeof(*spark)
+                                             + (Sint32)sparks);
                     }
                     for (; j != ULYSSES_STRIKE_SPARKS; j++, spark++)
                     {
@@ -810,8 +887,13 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                                                  toFIXED(2),
                                                  toFIXED(8),
                                                  lift,
-                                                 delay + (syRandom() & 31) + 52);
-                        btEffectTintBattler(args->targets[j], SPRITE_COLOR_WHITE, TINT_KEEP, j, 4);
+                                                 delay + (syRandom() & 31)
+                                                     + 52);
+                        btEffectTintBattler(args->targets[j],
+                                            SPRITE_COLOR_WHITE,
+                                            TINT_KEEP,
+                                            j,
+                                            4);
                     }
                 }
                 // A burst of light where it landed.
@@ -819,7 +901,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                     && (Uint32)(particle->variant - ULYSSES_STRIKE_HIT_TICK)
                            < ULYSSES_STRIKE_BURST_TICKS)
                 {
-                    Sint32 pictureIndex = ((particle->variant - ULYSSES_STRIKE_HIT_TICK) / 2) % 6;
+                    Sint32 pictureIndex =
+                        ((particle->variant - ULYSSES_STRIKE_HIT_TICK) / 2) % 6;
 
                     blit[1](canvas,
                             state->sheet + ULYSSES_YELLOW_ORB_PICTURES
@@ -877,8 +960,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             j                     = 0;
             for (; j != 2; j++)
             {
-                Sint32 circleTick =
-                    frame - ULYSSES_RUNE_CIRCLES_TICK - j * ULYSSES_RUNE_CIRCLE_INTERVAL;
+                Sint32 circleTick = frame - ULYSSES_RUNE_CIRCLES_TICK
+                                  - j * ULYSSES_RUNE_CIRCLE_INTERVAL;
 
                 if (circleTick >= 0)
                 {
@@ -905,7 +988,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                     {
                         if (circleTick >= ULYSSES_RUNE_CIRCLE_TILT_TICKS)
                         {
-                            scale = toFIXED(7) / 4 - circleTick * (toFIXED(1) / 32);
+                            scale =
+                                toFIXED(7) / 4 - circleTick * (toFIXED(1) / 32);
                             syMatrixScaleUniform(scale);
                         }
                         else
@@ -915,7 +999,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                         }
                         syRotY(circleTick * (TRIG_TURN / 128));
                     }
-                    btRenderTransformVertices(BattleEffectGroundSquareCorners, verts, 4);
+                    btRenderTransformVertices(
+                        BattleEffectGroundSquareCorners, verts, 4);
                     btRenderDrawModelList(model);
                 }
             }
@@ -923,7 +1008,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             syHeapRelease(verts);
         }
 
-        // The mage stands from ULYSSES_APPEAR_TICK, swaying once the strikes begin.
+        // The mage stands from ULYSSES_APPEAR_TICK, swaying once the strikes
+        // begin.
         if (frame >= ULYSSES_APPEAR_TICK && frame < ULYSSES_FLAKE_TICK)
         {
             mageScale = UlyssesMageScale;
@@ -931,8 +1017,10 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 swayTick = frame - ULYSSES_STRIKES_TICK;
 
-                mage.x          = (sySin(swayTick * (TRIG_TURN / 32)) << 1) + toFIXED(200);
-                mage.z          = (sySin(swayTick * (TRIG_TURN / 64)) << 1) + toFIXED(84);
+                mage.x =
+                    (sySin(swayTick * (TRIG_TURN / 32)) << 1) + toFIXED(200);
+                mage.z =
+                    (sySin(swayTick * (TRIG_TURN / 64)) << 1) + toFIXED(84);
             }
             if (draw)
             {
@@ -956,27 +1044,35 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                 REG_BG2X  = -(NARROW_CANVAS_PARTY_X << 8);
                 REG_BG2PA = Q_8_8(1);
                 REG_BG2PD = Q_8_8(1);
-                for (i = 0, flame = state->particles; i != ULYSSES_FLARE_FLAMES; i++, flame++)
+                for (i = 0, flame = state->particles; i != ULYSSES_FLARE_FLAMES;
+                     i++, flame++)
                 {
                     flame->x       = syRandom() % 48 + 40;
                     flame->y       = syRandom() % 96 + 16;
                     flame->variant = -i / 2;
                 }
             }
-            for (i = 0, particle = state->particles; i != ULYSSES_FLARE_FLAMES; i++, particle++)
+            for (i = 0, particle = state->particles; i != ULYSSES_FLARE_FLAMES;
+                 i++, particle++)
             {
-                if ((Uint32)particle->variant < ULYSSES_FLARE_FLAME_TICKS && draw)
+                if ((Uint32)particle->variant < ULYSSES_FLARE_FLAME_TICKS
+                    && draw)
                 {
                     Sint32 pictureIndex = (particle->variant / 4) % 6;
-                    Uint8 *src   = state->sheet + BattleEffectEmberStreakPictures[pictureIndex];
-                    Uint8  width = BattleEffectEmberStreakPictureWidths[pictureIndex];
+                    Uint8 *src = state->sheet
+                               + BattleEffectEmberStreakPictures[pictureIndex];
+                    Uint8  width =
+                        BattleEffectEmberStreakPictureWidths[pictureIndex];
 
-                    blits[0](canvas,
-                             src,
-                             particle->x - (width >> 1),
-                             particle->y + BattleEffectEmberStreakPictureBiasY[pictureIndex] - 48,
-                             width,
-                             BattleEffectEmberStreakPictureHeights[pictureIndex]);
+                    blits[0](
+                        canvas,
+                        src,
+                        particle->x - (width >> 1),
+                        particle->y
+                            + BattleEffectEmberStreakPictureBiasY[pictureIndex]
+                            - 48,
+                        width,
+                        BattleEffectEmberStreakPictureHeights[pictureIndex]);
                 }
                 particle->variant++;
             }
@@ -998,7 +1094,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
     }
 
     EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
-    REG_BG1CNT = BGCNT_PRIORITY(3) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
+    REG_BG1CNT = BGCNT_PRIORITY(3) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
     sySynch(1);
     // FAKEMATCH(dead): a once-only block.
     {
@@ -1010,7 +1107,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
     syWordsFill((void *)BG_CHAR_BLOCK(2), BATTLE_BACKGROUND_BYTES, 0);
     sySynch(1);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
-    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+                 | BLDCNT_TGT2_ALL;
     REG_DISPCNT  = EFFECT_DISPCNT;
     syCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
@@ -1021,16 +1119,19 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
     BgScrollWork[1].y      = state->savedBg1Y;
     ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
-    syWordsClear((void *)&BG_PLTT_COLOR(6, 0), BATTLE_BACKGROUND_COLORS * sizeof(Uint16));
+    syWordsClear((void *)&BG_PLTT_COLOR(6, 0),
+                 BATTLE_BACKGROUND_COLORS * sizeof(Uint16));
     sySynch(1);
     btBackgroundLoadStub(BATTLE_BACKGROUND_ZOOMED, battle->bg, -1);
-    REG_BG2CNT = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
+    REG_BG2CNT = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(7);
     syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
     syCloseEvent(btEffectDarkenBackgroundStep);
     BgScrollWork[1].y = BATTLE_BACKGROUND_SCROLL_Y;
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
-                        DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON
-                            | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON,
+                        DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
+                            | DISPCNT_BG1_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
+                            | DISPCNT_WIN1_ON,
                         IO_WRITE_HALFWORD);
     REG_BLDCNT = 0;
     sySynch(1);
@@ -1085,8 +1186,9 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
         sySynch(1);
     }
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
-                        DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG2_ON
-                            | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON,
+                        DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
+                            | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
+                            | DISPCNT_WIN1_ON,
                         IO_WRITE_HALFWORD);
     if (flakeAway == 1)
     {

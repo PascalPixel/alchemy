@@ -1,17 +1,19 @@
-// Grind: the screen shakes up and down while spray rises round the target, a sea rock is ground
-// away, and the plain sway Grind makes at nothing. Part of field_psynergy.c.
+// Grind: the screen shakes up and down while spray rises round the target, a
+// sea rock is ground away, and the plain sway Grind makes at nothing. Part of
+// field_psynergy.c.
 
 // The splashes of spray Grind keeps.
 #define GRIND_SPLASH_COUNT       64
 // The largest picture Grind grinds down, in bytes, a byte a pixel.
 #define GRIND_PICTURE_SIZE       2048
-// The tiles of each frame of the splash picture (RESOURCE_WATER_SPLASH), 16 by 16 pixels in 256
-// colours.
+// The tiles of each frame of the splash picture (RESOURCE_WATER_SPLASH), 16 by
+// 16 pixels in 256 colours.
 #define GRIND_SPLASH_FRAME_TILES SPRITE_TILES_8BPP(16, 16)
 // How far in front of or behind the target the spray is drawn.
 #define GRIND_SPRAY_DEPTH        15
 
-// Grind's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the splash picture and the splash particles.
+// Grind's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the splash picture and the
+// splash particles.
 typedef struct GRIND_STATE
 {
     Uint8                   unused[32]; // no code names it
@@ -28,17 +30,19 @@ typedef enum GRIND_MODE
     GRIND_ON_NOTHING = 2  // spray rises before the caster
 } GRIND_MODE;
 
-// Grind ("Pulverize large objects."): the screen shakes harder and harder while spray rises round
-// the target, or round the spot 32 pixels before the caster. A sea rock (SPRITE_SEA_ROCK) is ground
-// down row by row; otherwise the place's Grind script runs while the shaking is at its height.
+// Grind ("Pulverize large objects."): the screen shakes harder and harder while
+// spray rises round the target, or round the spot 32 pixels before the caster.
+// A sea rock (SPRITE_SEA_ROCK) is ground down row by row; otherwise the place's
+// Grind script runs while the shaking is at its height.
 void fdPsynergyGrindOnTarget(void)
 {
-    GRIND_STATE        *state  = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(GRIND_STATE));
-    FIELD_EFFECT_STATE *scene  = RamHeapSlots->fieldEffectState;
-    ACTOR              *caster = scene->caster;
-    ACTOR              *child  = scene->target;
-    SPR                *animation = child->sprite;
-    EFFECT_SPR         *sprite;
+    GRIND_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(GRIND_STATE));
+    FIELD_EFFECT_STATE      *scene     = RamHeapSlots->fieldEffectState;
+    ACTOR                   *caster    = scene->caster;
+    ACTOR                   *child     = scene->target;
+    SPR                     *animation = child->sprite;
+    EFFECT_SPR              *sprite;
     FIELD_PSYNERGY_PARTICLE *particle;
     void                    *src;
     Uint8                   *dest;
@@ -68,7 +72,8 @@ void fdPsynergyGrindOnTarget(void)
     next      = 0;
     mode      = GRIND_ON_TARGET;
     selector  = fdSelectPsynergyTarget(scene->fieldPsynergy);
-    pending = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), scene->fieldPsynergy, selector);
+    pending   = fdFindPsynergyCue(
+        PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), scene->fieldPsynergy, selector);
     if (child != NULL)
     {
         if (animation != NULL)
@@ -121,8 +126,9 @@ void fdPsynergyGrindOnTarget(void)
     if (child != NULL && animation != NULL && isSeaRock == 1)
     {
         fdSpriteSetAnimationSpeedStub(animation, 0);
-        fdPsynergyDecodePicture(
-            (PICTURE_SOURCE *)animation->entries[0], picture, animation->width * animation->height);
+        fdPsynergyDecodePicture((PICTURE_SOURCE *)animation->entries[0],
+                                picture,
+                                animation->width * animation->height);
     }
     fdViewMoveStart(VIEW_MOVE_Z);
     sySynch(1);
@@ -156,16 +162,20 @@ void fdPsynergyGrindOnTarget(void)
             {
                 sprite->oam.priority = fdActorGetSpritePriority(child);
                 if (angle < TRIG_TURN / 2)
-                    sprite->depth = fdActorGetSpriteDepth(child) + GRIND_SPRAY_DEPTH;
+                    sprite->depth =
+                        fdActorGetSpriteDepth(child) + GRIND_SPRAY_DEPTH;
                 else
-                    sprite->depth = fdActorGetSpriteDepth(child) - GRIND_SPRAY_DEPTH;
+                    sprite->depth =
+                        fdActorGetSpriteDepth(child) - GRIND_SPRAY_DEPTH;
             }
             particle->timer = 0;
             SET_POSITION(particle, scene->x, scene->y + toFIXED(5), scene->z);
             if (radius > toFIXED(5))
-                syVectorAddPolarOffset(radius + syRandom() * 5, angle, &particle->x);
+                syVectorAddPolarOffset(
+                    radius + syRandom() * 5, angle, &particle->x);
             else
-                syVectorAddPolarOffset(radius - (syRandom() << 2), angle, &particle->x);
+                syVectorAddPolarOffset(
+                    radius - (syRandom() << 2), angle, &particle->x);
             next++;
             next %= GRIND_SPLASH_COUNT;
         }
@@ -191,11 +201,14 @@ void fdPsynergyGrindOnTarget(void)
         {
             Sint32 size = animation->width * animation->height;
             dest =
-                (Uint8 *)OBJ_VRAM0 + syVRAMCacheLoad(animation->slot, size, NULL) * TILE_SIZE_4BPP;
+                (Uint8 *)OBJ_VRAM0
+                + syVRAMCacheLoad(animation->slot, size, NULL) * TILE_SIZE_4BPP;
             if (shifts % 3 == 0)
-                fdBattleEffectShiftRowsDown(picture, animation->width, animation->height);
+                fdBattleEffectShiftRowsDown(
+                    picture, animation->width, animation->height);
             shifts++;
-            ((void (*)(void *, Sint32, Sint32, void *))RamHeapSlots->pictureUploader)(
+            ((void (*)(
+                void *, Sint32, Sint32, void *))RamHeapSlots->pictureUploader)(
                 picture, animation->width, animation->height, dest);
         }
         fdViewMoveSwing(VIEW_MOVE_Z, counter++, amplitude);
@@ -220,7 +233,8 @@ void fdPsynergyGrindOnTarget(void)
                         timer = -1;
                     }
                     if (pending != NULL)
-                        ((void (*)(Sint32, Sint32, Sint32))pending->value)(0, timer, selector);
+                        ((void (*)(Sint32, Sint32, Sint32))pending->value)(
+                            0, timer, selector);
                 }
                 else
                 {
@@ -263,8 +277,9 @@ end:
 
 // FIELD_PSYNERGY_GRIND as fdPsynergyRun casts it: the view sways.
 
-// Sways the view up and down the screen: the swing grows from SWAY_START to SWAY_PEAK, holds for
-// SWAY_HOLD_TICKS, shrinks back and stops; then the map's view bounds come back.
+// Sways the view up and down the screen: the swing grows from SWAY_START to
+// SWAY_PEAK, holds for SWAY_HOLD_TICKS, shrinks back and stops; then the map's
+// view bounds come back.
 void fdPsynergyGrind(void)
 {
     FIELD_EFFECT_STATE *scene;

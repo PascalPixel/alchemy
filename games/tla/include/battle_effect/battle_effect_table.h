@@ -1,13 +1,13 @@
 #ifndef ALCHEMY_BATTLE_EFFECT_TABLE_H
 #define ALCHEMY_BATTLE_EFFECT_TABLE_H
 
-// The rows and columns of the battle effects' tables, which battle_effect_table.c fills and the
-// effects read.
+// The rows and columns of the battle effects' tables, which
+// battle_effect_table.c fills and the effects read.
 
 #include "types.h"
 
-// The projectile volley's modes (btEffectRunProjectileVolley), each named for the effect that fires
-// it; the casting impacts fire some of them.
+// The projectile volley's modes (btEffectRunProjectileVolley), each named for
+// the effect that fires it; the casting impacts fire some of them.
 typedef enum PROJECTILE_VOLLEY_MODE
 {
     PROJECTILE_VOLLEY_SLASH,         // comets, picked by the variant
@@ -50,8 +50,9 @@ typedef struct SPARK_MOTION
     Sint32 steps;   // steps a tick, the spark drawn at each
 } SPARK_MOTION;
 
-// The columns of FumeLevels, one row per Fume level (effect->variant): the plume's width, the tick
-// its tail starts, its arc's height, the sparks' spread, count and lift.
+// The columns of FumeLevels, one row per Fume level (effect->variant): the
+// plume's width, the tick its tail starts, its arc's height, the sparks'
+// spread, count and lift.
 typedef enum FUME_LEVEL_COLUMN
 {
     FUME_WIDTH,
@@ -78,8 +79,8 @@ enum
     WHIRLWIND_SHAKE      // btCameraShake's range
 };
 
-// The spark groups' variants past the three strengths (EFFECT_VARIANT), which their callers set
-// before the run: rows 3 to 5 of SparkGroupsShapes.
+// The spark groups' variants past the three strengths (EFFECT_VARIANT), which
+// their callers set before the run: rows 3 to 5 of SparkGroupsShapes.
 enum
 {
     SPARK_GROUPS_SEVERE_BLOW = 3, // 340 sparks in one burst: Severe Blow

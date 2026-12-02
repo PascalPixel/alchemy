@@ -1,8 +1,9 @@
 #ifndef ALCHEMY_MENU_STUBS_H
 #define ALCHEMY_MENU_STUBS_H
 
-// The menu, title and credits modules' stub calls: the Item, Psynergy, Djinn and Status screens,
-// the party member chooser, the title, the logos and the staff credits.
+// The menu, title and credits modules' stub calls: the Item, Psynergy, Djinn
+// and Status screens, the party member chooser, the title, the logos and the
+// staff credits.
 
 #include "types.h"
 
@@ -12,7 +13,7 @@ Sint32 mnPsynergyMenuRunStub(void);
 Sint32 mnStatusScreenRunStub(void);
 Sint32 mnPartyMemberChooserOpenStub(void);
 void   mnCreatePartyFiguresStub(
-      void *src, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused);
+    void *src, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused);
 void   mnReleasePartyFiguresStub(void);
 void   mnIconShowStub(struct WINDOW_SPR *object);
 Sint32 mnDjinnMenuRunStub(void);

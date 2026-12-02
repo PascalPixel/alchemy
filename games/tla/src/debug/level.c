@@ -1,7 +1,7 @@
-// The debug room Increase item and level, as The Broken Seal's: its actors raise the party's
-// levels, give any item and show the game's icons and portraits. Through entrances 96 to 99 the
-// same scene is instead one of four rooms of people in rows, each of whom says their name when
-// talked to.
+// The debug room Increase item and level, as The Broken Seal's: its actors
+// raise the party's levels, give any item and show the game's icons and
+// portraits. Through entrances 96 to 99 the same scene is instead one of four
+// rooms of people in rows, each of whom says their name when talked to.
 
 #include "debug/debug.h"
 #include "field/field.h"
@@ -31,8 +31,8 @@ void               dbIncreaseItemAndLevelKeepPortraitBrowserInPlace(void);
 void               dbIncreaseItemAndLevelOpenIconBrowser(void);
 void               dbIncreaseItemAndLevelOpenPortraitBrowser(void);
 
-// The entrances that open a room of names in place of the debug room: each has its own actor
-// placements and the cues of IncreaseItemAndLevelNameCues.
+// The entrances that open a room of names in place of the debug room: each has
+// its own actor placements and the cues of IncreaseItemAndLevelNameCues.
 enum
 {
     ENTRANCE_NAMES_FOURTH = 96,
@@ -41,26 +41,29 @@ enum
     ENTRANCE_NAMES_FIRST  = 99
 };
 
-// Entrances up to ENTRANCE_DEBUG_ROOM_LAST open the debug room; those above ENTRANCE_NAMES_ABOVE
-// take the rooms of names' cues.
+// Entrances up to ENTRANCE_DEBUG_ROOM_LAST open the debug room; those above
+// ENTRANCE_NAMES_ABOVE take the rooms of names' cues.
 enum
 {
     ENTRANCE_DEBUG_ROOM_LAST = 89,
     ENTRANCE_NAMES_ABOVE     = 94
 };
 
-// The debug room's actors, numbering the rows of IncreaseItemAndLevelActorPlacements.
+// The debug room's actors, numbering the rows of
+// IncreaseItemAndLevelActorPlacements.
 typedef enum INCREASE_ITEM_AND_LEVEL_ACTOR_ID
 {
-    // The lady statue: dbIncreaseItemAndLevelSelectItem.
-    ACTOR_ITEM_BROWSER = ACTOR_FIRST_PLACED,
-    // The winged statue: dbIncreaseItemAndLevelOpenIconBrowser.
-    ACTOR_ICON_BROWSER,
-    // The sun disc statue: dbIncreaseItemAndLevelOpenPortraitBrowser; Force cast at it runs
-    // dbIncreaseItemAndLevelRunMotionTest.
-    ACTOR_PORTRAIT_BROWSER,
-    // The cat: dbIncreaseItemAndLevelRunLevelEditor, drawn larger than the others.
-    ACTOR_LEVEL_EDITOR
+    ACTOR_ITEM_BROWSER =
+        ACTOR_FIRST_PLACED, // The lady statue:
+                            // dbIncreaseItemAndLevelSelectItem.
+    ACTOR_ICON_BROWSER,     // The winged statue:
+                            // dbIncreaseItemAndLevelOpenIconBrowser.
+    ACTOR_PORTRAIT_BROWSER, // The sun disc statue:
+                            // dbIncreaseItemAndLevelOpenPortraitBrowser; Force
+                            // cast at it runs
+                            // dbIncreaseItemAndLevelRunMotionTest.
+    ACTOR_LEVEL_EDITOR      // The cat: dbIncreaseItemAndLevelRunLevelEditor,
+                            // drawn larger than the others.
 } INCREASE_ITEM_AND_LEVEL_ACTOR_ID;
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -78,7 +81,8 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-// The scene's actor placements: a room of names for its entrance, else the debug room's.
+// The scene's actor placements: a room of names for its entrance, else the
+// debug room's.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.entrance == ENTRANCE_NAMES_FIRST)
@@ -95,29 +99,35 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // How much larger ACTOR_LEVEL_EDITOR is drawn in the debug room.
 #define LEVEL_EDITOR_SCALE (toFIXED(17) / 10)
 
-// Shows the name of the person talked to in a room of names: actor `actorId` says the message its
-// room's list of names gives it, counted from the room's first name: "Master Poi" in the first
-// room, "Susa" in the second, "Alex" in the third and "Weapons Shop" in the fourth.
+// Shows the name of the person talked to in a room of names: actor `actorId`
+// says the message its room's list of names gives it, counted from the room's
+// first name: "Master Poi" in the first room, "Susa" in the second, "Alex" in
+// the third and "Weapons Shop" in the fourth.
 void dbIncreaseItemAndLevelShowName(Sint32 actorId)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     if (MainRoutineStateWork.entrance == ENTRANCE_NAMES_FIRST)
-        fdScriptSetMessageId(actorId - ACTOR_FIRST_PLACED + (Sint32)MsgNamesMasterPoi);
+        fdScriptSetMessageId(actorId - ACTOR_FIRST_PLACED
+                             + (Sint32)MsgNamesMasterPoi);
     else if (MainRoutineStateWork.entrance == ENTRANCE_NAMES_SECOND)
-        fdScriptSetMessageId(actorId - ACTOR_FIRST_PLACED + (Sint32)MsgNamesSusa);
+        fdScriptSetMessageId(actorId - ACTOR_FIRST_PLACED
+                             + (Sint32)MsgNamesSusa);
     else if (MainRoutineStateWork.entrance == ENTRANCE_NAMES_THIRD)
-        fdScriptSetMessageId(actorId - ACTOR_FIRST_PLACED + (Sint32)MsgNamesAlex);
+        fdScriptSetMessageId(actorId - ACTOR_FIRST_PLACED
+                             + (Sint32)MsgNamesAlex);
     else
-        fdScriptSetMessageId(actorId - ACTOR_FIRST_PLACED + (Sint32)MsgNamesWeaponsShop);
+        fdScriptSetMessageId(actorId - ACTOR_FIRST_PLACED
+                             + (Sint32)MsgNamesWeaponsShop);
     fdScriptShowMessageAndWait(actorId, 0);
     fdScriptEnd();
 }
 
-// Shows a party member's name when they are talked to in a room of names, the line of the list from
-// MsgNamesIsaac at their character number, with the character as the message's actor argument. The
-// list runs Isaac, Garet, Ivan, Mia, Jenna, Sheba, Piers with no Felix, so from JENNA on each says
-// the next name: Jenna "Sheba", Sheba "Piers" and Piers "Alex".
+// Shows a party member's name when they are talked to in a room of names, the
+// line of the list from MsgNamesIsaac at their character number, with the
+// character as the message's actor argument. The list runs Isaac, Garet, Ivan,
+// Mia, Jenna, Sheba, Piers with no Felix, so from JENNA on each says the next
+// name: Jenna "Sheba", Sheba "Piers" and Piers "Alex".
 void dbIncreaseItemAndLevelShowCharacterName(Sint32 character)
 {
     fdScriptStart();
@@ -125,15 +135,16 @@ void dbIncreaseItemAndLevelShowCharacterName(Sint32 character)
     fdScriptSetMessageId(character + (Sint32)MsgNamesIsaac);
     mnMessageArgumentPush(character, MESSAGE_ARGUMENT_ACTOR);
     fdScriptShowMessageAndWait(character, 0);
-    // Garet's name is followed by Isaac saying the list's next line, "Ivan". XXX (no evidence):
-    // why; the debug room's scripts cannot be recorded, and no text or code of either game says.
+    // Garet's name is followed by Isaac saying the list's next line, "Ivan".
+    // XXX (no evidence): why; the debug room's scripts cannot be recorded, and
+    // no text or code of either game says.
     if (character == GARET)
         fdScriptShowMessageAndWait(ISAAC, 0);
     fdScriptEnd();
 }
 
-// The scene's cues: the rooms of names' for any entrance above ENTRANCE_NAMES_ABOVE, else the debug
-// room's.
+// The scene's cues: the rooms of names' for any entrance above
+// ENTRANCE_NAMES_ABOVE, else the debug room's.
 const CUE *scGetCues(void)
 {
     if (MainRoutineStateWork.entrance > ENTRANCE_NAMES_ABOVE)
@@ -160,10 +171,11 @@ void dbIncreaseItemAndLevelRaisePartyLevels(Sint32 amount)
         dbIncreaseItemAndLevelRaiseMemberLevel(ownerIds[i], amount);
 }
 
-// Displays the leader's level and changes the whole party's: talking to ACTOR_LEVEL_EDITOR
-// shows `Raise everyone's level.` over the leader's name and level; Start or
-// Select raises the whole party five levels to the Super Lucky jingle, A one level to the Lucky
-// one. B closes the window and works out the stats of Isaac, Garet, Mia and Ivan again.
+// Displays the leader's level and changes the whole party's: talking to
+// ACTOR_LEVEL_EDITOR shows `Raise everyone's level.` over the leader's name and
+// level; Start or Select raises the whole party five levels to the Super Lucky
+// jingle, A one level to the Lucky one. B closes the window and works out the
+// stats of Isaac, Garet, Mia and Ivan again.
 void dbIncreaseItemAndLevelRunLevelEditor(void)
 {
     UNIT   *unit;
@@ -187,7 +199,8 @@ void dbIncreaseItemAndLevelRunLevelEditor(void)
         {
             mnWindowSpriteRedrawSavedRect(window);
             mnTextDrawStringAtOffset(unit->name, window, 0, 48);
-            mnTextDrawStringInWindow(IncreaseItemAndLevelLvLabel, window, 48, 48);
+            mnTextDrawStringInWindow(
+                IncreaseItemAndLevelLvLabel, window, 48, 48);
             redraw = 0;
             mnTextDrawNumberInWindow(unit->level, 0, window, 72, 48);
         }
@@ -227,10 +240,11 @@ void dbIncreaseItemAndLevelRunLevelEditor(void)
 // The browser's item numbers, 0 to 511, wrapping.
 #define ITEM_BROWSER_ITEM_COUNT 512
 
-// Browses nonempty item definitions and gives the selected item to the party: talking to
-// ACTOR_ITEM_BROWSER. Up and Down step one number, Right and Left ten, R and L thirty,
-// passing over numbers whose item has no icon; A gives the item to the first party member with
-// room, and B, or A with every bag full, closes the browser.
+// Browses nonempty item definitions and gives the selected item to the party:
+// talking to ACTOR_ITEM_BROWSER. Up and Down step one number, Right and Left
+// ten, R and L thirty, passing over numbers whose item has no icon; A gives the
+// item to the first party member with room, and B, or A with every bag full,
+// closes the browser.
 void dbIncreaseItemAndLevelSelectItem(void)
 {
     void  *window;
@@ -252,41 +266,48 @@ void dbIncreaseItemAndLevelSelectItem(void)
 #else
     details = mnWindowCreate(0, 9, 18, 10, WINDOW_FLAG_INSTANT);
 #endif
-    // Lend the highlight palette to the item icons: sprite palette 0 into it, then the window
-    // background colour over its text background.
+    // Lend the highlight palette to the item icons: sprite palette 0 into it,
+    // then the window background colour over its text background.
     syDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
-    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
-               DMA_COPY_HALFWORDS(1),
-               REG_DMA3);
+    syDMAXCopy(
+        (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
+        (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
+        DMA_COPY_HALFWORDS(1),
+        REG_DMA3);
     sySynch(1);
     while (1)
     {
         if (redraw)
         {
-            redraw         = 0;
+            redraw = 0;
             // Wrap the number into 0 to 511 (a step back from 0 is 511).
-            selectedItemId = (selectedItemId + ITEM_BROWSER_ITEM_COUNT) % entryCount;
+            selectedItemId =
+                (selectedItemId + ITEM_BROWSER_ITEM_COUNT) % entryCount;
             mnWindowSpriteRedrawSavedRect(window);
             mnWindowSpriteClearList(window);
-            mnTextDrawStringInWindow(IncreaseItemAndLevelItemPrompt, window, 0, 0);
+            mnTextDrawStringInWindow(
+                IncreaseItemAndLevelItemPrompt, window, 0, 0);
             mnTextDrawNumberAtOffset(selectedItemId, 0, window, 80, 0);
             if (gmPartyInventoryHasSpace())
             {
-                mnTextDrawStringInWindow(IncreaseItemAndLevelItemHelp, window, 0, 32);
+                mnTextDrawStringInWindow(
+                    IncreaseItemAndLevelItemHelp, window, 0, 32);
                 itemId = selectedItemId & INVENTORY_ITEM_ID_MASK;
                 gmItemGetDefinition(itemId);
-                mnTextDrawMessageAsTiles(itemId + (Sint32)MsgItemName, window, 120, 0);
-                mnTextDrawMessage(itemId + (Sint32)MsgItemDescription, window, 0, 16);
+                mnTextDrawMessageAsTiles(
+                    itemId + (Sint32)MsgItemName, window, 120, 0);
+                mnTextDrawMessage(
+                    itemId + (Sint32)MsgItemDescription, window, 0, 16);
                 mnWindowSpriteRedrawSavedRect(details);
                 mnItemMenuDrawItemDetails(details, selectedItemId);
             }
             else
             {
-                mnTextDrawStringInWindow(IncreaseItemAndLevelItemFull, window, 0, 32);
+                mnTextDrawStringInWindow(
+                    IncreaseItemAndLevelItemFull, window, 0, 32);
             }
         }
         if (PerWork.push & KEY_A)
@@ -348,15 +369,23 @@ void dbIncreaseItemAndLevelSelectItem(void)
         // Skip items with no icon in the chosen direction.
         if (seekDirection == -1)
         {
-            selectedItemId = (selectedItemId + ITEM_BROWSER_ITEM_COUNT) % entryCount;
-            while (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
-                selectedItemId = (selectedItemId + ITEM_BROWSER_ITEM_COUNT - 1) % entryCount;
+            selectedItemId =
+                (selectedItemId + ITEM_BROWSER_ITEM_COUNT) % entryCount;
+            while (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)
+                       ->icon
+                   == 0)
+                selectedItemId =
+                    (selectedItemId + ITEM_BROWSER_ITEM_COUNT - 1) % entryCount;
         }
         if (seekDirection == 1)
         {
-            selectedItemId = (selectedItemId + ITEM_BROWSER_ITEM_COUNT) % entryCount;
-            while (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
-                selectedItemId = (selectedItemId + ITEM_BROWSER_ITEM_COUNT + 1) % entryCount;
+            selectedItemId =
+                (selectedItemId + ITEM_BROWSER_ITEM_COUNT) % entryCount;
+            while (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)
+                       ->icon
+                   == 0)
+                selectedItemId =
+                    (selectedItemId + ITEM_BROWSER_ITEM_COUNT + 1) % entryCount;
         }
         seekDirection = 0;
         sySynch(1);
@@ -382,10 +411,42 @@ char           IncreaseItemAndLevelItemFull[20]   = "ITEM FULL........";
 SCENE_ENTRANCE SceneEntrances[]                   = {
     {0, CONDITION_ALWAYS, 80, 0, 72, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {10, CONDITION_ALWAYS, 80, 0, 272, FACING_NORTH, 0, -1, -1, -1, -1, 0},
-    {ENTRANCE_NAMES_FOURTH, CONDITION_ALWAYS, 192, 0, 240, FACING_NORTH, 0, -1, -1, -1, -1, 0},
-    {ENTRANCE_NAMES_THIRD, CONDITION_ALWAYS, 192, 0, 240, FACING_NORTH, 0, -1, -1, -1, -1, 0},
-    {ENTRANCE_NAMES_SECOND, CONDITION_ALWAYS, 176, 0, 240, FACING_NORTH, 0, -1, -1, -1, -1, 0},
-    {ENTRANCE_NAMES_FIRST, CONDITION_ALWAYS, 176, 0, 240, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_NAMES_FOURTH,
+     CONDITION_ALWAYS, 192,
+     0, 240,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {ENTRANCE_NAMES_THIRD,
+     CONDITION_ALWAYS, 192,
+     0, 240,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {ENTRANCE_NAMES_SECOND,
+     CONDITION_ALWAYS, 176,
+     0, 240,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {ENTRANCE_NAMES_FIRST,
+     CONDITION_ALWAYS, 176,
+     0, 240,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {SCENE_TABLE_END},
 };
 
@@ -1005,11 +1066,12 @@ ACTOR_PLACE IncreaseItemAndLevelFourthNamePlacements[] = {
 };
 
 // A row that runs script when actor is talked to.
-#define TALK_CUE(actor, script) {CUE_TALK, actor, CONDITION_ALWAYS, SCRIPT_REF(script)}
+#define TALK_CUE(actor, script)                                                \
+    {CUE_TALK, actor, CONDITION_ALWAYS, SCRIPT_REF(script)}
 
-// Force cast at the sun disc statue runs the motion test; the second row, on the same statue and
-// run before the cast, sets the effect's child mode, so Force's shot leaves the statue where it
-// stands.
+// Force cast at the sun disc statue runs the motion test; the second row, on
+// the same statue and run before the cast, sets the effect's child mode, so
+// Force's shot leaves the statue where it stands.
 // clang-format off
 #define FORCE_CUES                                                                                 \
     {PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_PORTRAIT_BROWSER, CONDITION_ALWAYS,                   \
@@ -1018,8 +1080,8 @@ ACTOR_PLACE IncreaseItemAndLevelFourthNamePlacements[] = {
      CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelKeepPortraitBrowserInPlace)}
 // clang-format on
 
-// Talking to each statue, or the cat, runs its tool, and Force at the sun disc statue its test, as
-// in The Broken Seal's Japanese edition.
+// Talking to each statue, or the cat, runs its tool, and Force at the sun disc
+// statue its test, as in The Broken Seal's Japanese edition.
 CUE IncreaseItemAndLevelCues[] = {
     TALK_CUE(ACTOR_ITEM_BROWSER, dbIncreaseItemAndLevelSelectItem),
     TALK_CUE(ACTOR_ICON_BROWSER, dbIncreaseItemAndLevelOpenIconBrowser),
@@ -1029,9 +1091,11 @@ CUE IncreaseItemAndLevelCues[] = {
     {CUE_TABLE_END},
 };
 
-// The rooms of names' cues: each party member says their name, and each of the first 25 people
-// placed theirs. The debug room's two Force rows stay at the end.
-#define NAME_CUE(person) TALK_CUE(ACTOR_FIRST_PLACED + (person), dbIncreaseItemAndLevelShowName)
+// The rooms of names' cues: each party member says their name, and each of the
+// first 25 people placed theirs. The debug room's two Force rows stay at the
+// end.
+#define NAME_CUE(person)                                                       \
+    TALK_CUE(ACTOR_FIRST_PLACED + (person), dbIncreaseItemAndLevelShowName)
 CUE IncreaseItemAndLevelNameCues[] = {
     TALK_CUE(ISAAC, dbIncreaseItemAndLevelShowCharacterName),
     TALK_CUE(GARET, dbIncreaseItemAndLevelShowCharacterName),
@@ -1072,7 +1136,8 @@ CUE IncreaseItemAndLevelNameCues[] = {
 #undef FORCE_CUES
 #undef TALK_CUE
 
-// Unused: requests an exit through a window transition over 24 ticks; no cue row names it.
+// Unused: requests an exit through a window transition over 24 ticks; no cue
+// row names it.
 void dbIncreaseItemAndLevelRequestExit(Sint32 countdown)
 {
     FIELD_STATE *event     = RamHeapSlots->fieldState;
@@ -1082,8 +1147,8 @@ void dbIncreaseItemAndLevelRequestExit(Sint32 countdown)
     syImportScriptSetExitRequest(countdown);
 }
 
-// Opens the room through the window transition, and in the debug room draws the cat 1.7 times its
-// size.
+// Opens the room through the window transition, and in the debug room draws the
+// cat 1.7 times its size.
 Sint32 scInit(void)
 {
     FIELD_STATE *event     = RamHeapSlots->fieldState;
@@ -1098,8 +1163,9 @@ Sint32 scInit(void)
     return 0;
 }
 
-// The motion test, Force cast at the sun disc statue: the statue takes its walk and the cat shakes
-// its head, and once the statue's animation has changed the cat moves to (312, 416).
+// The motion test, Force cast at the sun disc statue: the statue takes its walk
+// and the cat shakes its head, and once the statue's animation has changed the
+// cat moves to (312, 416).
 void dbIncreaseItemAndLevelRunMotionTest(void)
 {
     fdScriptStart();
@@ -1111,8 +1177,9 @@ void dbIncreaseItemAndLevelRunMotionTest(void)
     fdScriptEnd();
 }
 
-// Keeps Force from moving ACTOR_PORTRAIT_BROWSER: run just before Force is cast at it, this sets
-// the effect's childMode, and Force's shot then leaves its target where it is.
+// Keeps Force from moving ACTOR_PORTRAIT_BROWSER: run just before Force is cast
+// at it, this sets the effect's childMode, and Force's shot then leaves its
+// target where it is.
 void dbIncreaseItemAndLevelKeepPortraitBrowserInPlace(void)
 {
     FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;

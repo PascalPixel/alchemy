@@ -1,17 +1,19 @@
-// The Anemos Inner Sanctum, the hidden dungeon under Contigo, reached by Teleport from the circle
-// in the middle of the town.
+// The Anemos Inner Sanctum, the hidden dungeon under Contigo, reached by
+// Teleport from the circle in the middle of the town.
 //
-// The party arrives in a room with four element symbols on its floor. Stepping onto each, Felix
-// lights a plate for every Djinni of its element the party has; with all eighteen of an element,
-// its torch over the north door lights, and with all four lit the door opens
-// (scAnemosInnerSanctumLightSymbol). Beyond it, Charon's slate speaks as the party comes up to it
-// (scAnemosInnerSanctumApproachCharonSlate). Below, mimic stones copy Felix's steps, mirrored,
-// until they reach a button that opens a door (scAnemosInnerSanctumMimicLeader); seven round
-// switches make a lift float, ready to carry the party up (scAnemosInnerSanctumPressRoundSwitch);
-// pillars are moved onto their places with Move, and a switch holds a door open while something
-// stands on it; cracked floors give way under the party, and Sand lets Felix pass along stretches
-// of sand. The last room, with its six symbol blocks and the Dullahan, is
-// anemos_inner_sanctum_dullahan.c.
+// The party arrives in a room with four element symbols on its floor. Stepping
+// onto each, Felix lights a plate for every Djinni of its element the party
+// has; with all eighteen of an element, its torch over the north door lights,
+// and with all four lit the door opens (scAnemosInnerSanctumLightSymbol).
+// Beyond it, Charon's slate speaks as the party comes up to it
+// (scAnemosInnerSanctumApproachCharonSlate). Below, mimic stones copy Felix's
+// steps, mirrored, until they reach a button that opens a door
+// (scAnemosInnerSanctumMimicLeader); seven round switches make a lift float,
+// ready to carry the party up (scAnemosInnerSanctumPressRoundSwitch); pillars
+// are moved onto their places with Move, and a switch holds a door open while
+// something stands on it; cracked floors give way under the party, and Sand
+// lets Felix pass along stretches of sand. The last room, with its six symbol
+// blocks and the Dullahan, is anemos_inner_sanctum_dullahan.c.
 
 #include "field/field_engine.h"
 #include "field/script_inline.h"
@@ -28,9 +30,9 @@ struct ACTOR;
 struct METATILE_TARGET;
 struct METATILE_TARGET_ENTRY;
 
-// A spark sent spiralling in to a Djinni's plate, as an actor's motion fields hold it: the plate it
-// closes on (originX, originZ), the radius, angle and spin of its spiral, and its height, which
-// drops by `fall` each step.
+// A spark sent spiralling in to a Djinni's plate, as an actor's motion fields
+// hold it: the plate it closes on (originX, originZ), the radius, angle and
+// spin of its spiral, and its height, which drops by `fall` each step.
 typedef struct SPARK
 {
     const Sint32 *script;
@@ -64,8 +66,8 @@ typedef struct SPARK
     Sint16        spin;
 } SPARK;
 
-// The Teleport circle's shimmer, cycled by shared/teleport_shimmer.c: the palette slots and colours
-// it cycles and where the cycle stands.
+// The Teleport circle's shimmer, cycled by shared/teleport_shimmer.c: the
+// palette slots and colours it cycles and where the cycle stands.
 Uint16 PaletteCycleBright         BSS_DATA;
 Uint16 *PaletteCycleSlots         BSS_DATA;
 Uint16 PaletteCycleTimer          BSS_DATA;
@@ -97,26 +99,26 @@ void                              scAnemosInnerSanctumSinkIntoSand(void);
 void                              scAnemosInnerSanctumEndSand(void);
 void                              scAnemosInnerSanctumPressSwitch(void);
 void                              scAnemosInnerSanctumStepOffSwitch(void);
-void                              scAnemosInnerSanctumFallThroughFirstCracks(void);
-void                              scAnemosInnerSanctumFallThroughSecondCracks(void);
+void          scAnemosInnerSanctumFallThroughFirstCracks(void);
+void          scAnemosInnerSanctumFallThroughSecondCracks(void);
 
-void                              scAnemosInnerSanctumStartMimicStone(void);
-void                              scAnemosInnerSanctumDropMimicStone(void);
-void                              scAnemosInnerSanctumOpenMimicStoneDoor(void);
-void                              scAnemosInnerSanctumApproachCharonSlate(void);
-void                              scAnemosInnerSanctumTeleportOut(void);
+void          scAnemosInnerSanctumStartMimicStone(void);
+void          scAnemosInnerSanctumDropMimicStone(void);
+void          scAnemosInnerSanctumOpenMimicStoneDoor(void);
+void          scAnemosInnerSanctumApproachCharonSlate(void);
+void          scAnemosInnerSanctumTeleportOut(void);
 
-extern Uint32                     AnemosInnerSanctumShortScript[];
-extern Uint32                     AnemosInnerSanctumMediumScript[];
-extern Uint32                     AnemosInnerSanctumLongScript[];
-extern Uint32                     FieldEffectLongScript[];
-extern Sint32                     AnemosInnerSanctumNoShadowScript[];
-extern Sint16                     AnemosInnerSanctumMimicStoneDoorFrames[];
-extern Sint32                     AnemosInnerSanctumOrbScript[];
+extern Uint32 AnemosInnerSanctumShortScript[];
+extern Uint32 AnemosInnerSanctumMediumScript[];
+extern Uint32 AnemosInnerSanctumLongScript[];
+extern Uint32 FieldEffectLongScript[];
+extern Sint32 AnemosInnerSanctumNoShadowScript[];
+extern Sint16 AnemosInnerSanctumMimicStoneDoorFrames[];
+extern Sint32 AnemosInnerSanctumOrbScript[];
 
-// The actors of the rooms Move and the lifts work in, numbering each room's placement table: stone
-// pillars (SPRITE_STONE_PILLAR) Moved onto their places, and the lifts (SPRITE_ARROW_PANEL) the
-// round switches ready.
+// The actors of the rooms Move and the lifts work in, numbering each room's
+// placement table: stone pillars (SPRITE_STONE_PILLAR) Moved onto their places,
+// and the lifts (SPRITE_ARROW_PANEL) the round switches ready.
 typedef enum ANEMOS_INNER_SANCTUM_ELEVATOR_ACTOR_ID
 {
     ACTOR_ELEVATOR_FIRST_PILLAR = ACTOR_FIRST_PLACED,
@@ -134,10 +136,12 @@ typedef enum ANEMOS_INNER_SANCTUM_BOULDER_ACTOR_ID
     ACTOR_BOULDER_PILLAR_A,
     ACTOR_BOULDER_PILLAR_B,
     ACTOR_BOULDER_THIRD_PILLAR,
-    // An unseen marker standing on the switch, 14 pixels down, as a platform: taken away as the
-    // switch is pressed (scAnemosInnerSanctumPressSwitch), put back as the leader steps off it
-    // (scAnemosInnerSanctumStepOffSwitch).
-    ACTOR_BOULDER_SWITCH_MARKER
+    ACTOR_BOULDER_SWITCH_MARKER // An unseen marker standing on the switch, 14
+                                // pixels down, as a platform: taken away as the
+                                // switch is pressed
+                                // (scAnemosInnerSanctumPressSwitch), put back
+                                // as the leader steps off it
+                                // (scAnemosInnerSanctumStepOffSwitch).
 } ANEMOS_INNER_SANCTUM_BOULDER_ACTOR_ID;
 
 // The cracked floor room.
@@ -148,9 +152,10 @@ typedef enum ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_ACTOR_ID
     ACTOR_CRACKED_FLOOR_SECOND_PILLAR
 } ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_ACTOR_ID;
 
-// The mimic stones room's three mimic stones (SPRITE_MIMIC_STONE), one in each room off its north
-// side: entered from the south by entrance 1, 3 or 5, that room's stone mirrors the leader's steps
-// (scAnemosInnerSanctumMimicLeader) until it reaches its button or falls into a hole.
+// The mimic stones room's three mimic stones (SPRITE_MIMIC_STONE), one in each
+// room off its north side: entered from the south by entrance 1, 3 or 5, that
+// room's stone mirrors the leader's steps (scAnemosInnerSanctumMimicLeader)
+// until it reaches its button or falls into a hole.
 #define ACTOR_MIMIC_STONE_A ACTOR_FIRST_PLACED
 #define ACTOR_MIMIC_STONE_B (ACTOR_FIRST_PLACED + 1)
 #define ACTOR_MIMIC_STONE_C (ACTOR_FIRST_PLACED + 2)
@@ -169,18 +174,18 @@ enum
 #define FLAG_MIMIC_STONE_B_ON_BUTTON FLAG_AREA_TEMP(0x02)
 #define FLAG_MIMIC_STONE_C_ON_BUTTON FLAG_AREA_TEMP(0x03)
 
-// Set while the leader stands on one of the gate room's element symbols, so that it lights
-// its plates once a visit to it.
+// Set while the leader stands on one of the gate room's element symbols, so
+// that it lights its plates once a visit to it.
 #define FLAG_ON_SYMBOL               FLAG_SCENE_TEMP(0x00)
 // Set while the boulder room's switch is held down by the leader.
 #define FLAG_SWITCH_PRESSED          FLAG_SCENE_TEMP(0x00)
-// Set while the mimic stones room's mimic stone follows the leader or rests on its button, so that
-// stepping onto its floor starts it no more.
+// Set while the mimic stones room's mimic stone follows the leader or rests on
+// its button, so that stepping onto its floor starts it no more.
 #define FLAG_MIMIC_STONE_STARTED     FLAG_SCENE_TEMP(0x00)
 
-// The step cues of the gate room: its four element symbols, whose plates light for the Djinn
-// of the element the party has (scAnemosInnerSanctumLightSymbol), the floor between them, and the
-// Teleport circle in its middle.
+// The step cues of the gate room: its four element symbols, whose plates light
+// for the Djinn of the element the party has (scAnemosInnerSanctumLightSymbol),
+// the floor between them, and the Teleport circle in its middle.
 typedef enum ANEMOS_INNER_SANCTUM_SYMBOL_CUE
 {
     CUE_TELEPORT_CIRCLE = 30,
@@ -191,17 +196,19 @@ typedef enum ANEMOS_INNER_SANCTUM_SYMBOL_CUE
     CUE_FLOOR_BETWEEN_SYMBOLS
 } ANEMOS_INNER_SANCTUM_SYMBOL_CUE;
 
-// The first of the seven round switches' step cues (scAnemosInnerSanctumPressRoundSwitch).
+// The first of the seven round switches' step cues
+// (scAnemosInnerSanctumPressRoundSwitch).
 enum
 {
     CUE_FIRST_ROUND_SWITCH = 50,
     ROUND_SWITCHES         = 7
 };
 
-// Set as each round switch is pressed, lighting it; the macro takes the switch's place from the
-// first.
+// Set as each round switch is pressed, lighting it; the macro takes the
+// switch's place from the first.
 #define FLAG_ROUND_SWITCH_PRESSED(n) (FLAG_SCENE_TEMP(0x00) + (n))
-// Set once all seven round switches are pressed: the room's lift floats, ready to carry the party.
+// Set once all seven round switches are pressed: the room's lift floats, ready
+// to carry the party.
 #define FLAG_LIFT_READY              FLAG_SCENE_TEMP(0x07)
 
 // The ready lift's step cue, in the elevator and cracked floor rooms.
@@ -210,8 +217,8 @@ enum
     CUE_LIFT = 11
 };
 
-// The boulder room's step cues: the switch, and the metatile east of it that a leader stepping off
-// it crosses.
+// The boulder room's step cues: the switch, and the metatile east of it that a
+// leader stepping off it crosses.
 enum
 {
     CUE_SWITCH = 50,
@@ -224,8 +231,9 @@ enum
     CUE_BEFORE_CHARON_SLATE = 30
 };
 
-// The sanctum's lasting flags: each pillar Moved onto its place, each element's torch lit, the
-// gate room's north door opened by all four, and Charon's slate's words heard.
+// The sanctum's lasting flags: each pillar Moved onto its place, each element's
+// torch lit, the gate room's north door opened by all four, and Charon's
+// slate's words heard.
 #define FLAG_ANEMOS_ELEVATOR_FIRST_PILLAR_PLACED      0xa80
 #define FLAG_ANEMOS_ELEVATOR_SECOND_PILLAR_PLACED     0xa81
 #define FLAG_ANEMOS_BOULDER_FIRST_PILLAR_PLACED       0xa82
@@ -240,20 +248,23 @@ enum
 #define FLAG_ANEMOS_NORTH_DOOR_OPEN                   0xa8b
 #define FLAG_ANEMOS_CHARON_SLATE_SPOKE                0xa8c
 
-// The mimic stones room's lift (SPRITE_ARROW_PANEL), which brings the party up from the cracked
-// floor room (scAnemosInnerSanctumArriveOnMimicStonesLift).
+// The mimic stones room's lift (SPRITE_ARROW_PANEL), which brings the party up
+// from the cracked floor room (scAnemosInnerSanctumArriveOnMimicStonesLift).
 #define ACTOR_MIMIC_STONES_LIFT                       (ACTOR_FIRST_PLACED + 3)
 
-// The first column of the middle layer's metatiles in these rooms' maps (their map_layer 128, 0):
-// the gate room draws its plates, torches' light and pillar of light there.
+// The first column of the middle layer's metatiles in these rooms' maps (their
+// map_layer 128, 0): the gate room draws its plates, torches' light and pillar
+// of light there.
 #define MIDDLE_LAYER_COLUMN                           (MAPGRID_SIZE / 2)
-// The first row of the overhead layer's metatiles in these rooms' maps (their map_layer 0, 128).
+// The first row of the overhead layer's metatiles in these rooms' maps (their
+// map_layer 0, 128).
 #define OVERHEAD_LAYER_ROW                            (MAPGRID_SIZE / 2)
-// How far below a plate or the pillar of light its lit picture is kept, in metatiles.
+// How far below a plate or the pillar of light its lit picture is kept, in
+// metatiles.
 #define LIT_PICTURE_ROWS                              26
 
-// The four torches over the gate room's north door, on the wall's row z 152: each element's
-// x and the height its flame burns at.
+// The four torches over the gate room's north door, on the wall's row z 152:
+// each element's x and the height its flame burns at.
 #define VENUS_TORCH_X                                 520
 #define VENUS_TORCH_Y                                 48
 #define MERCURY_TORCH_X                               552
@@ -267,12 +278,13 @@ enum
 // A spark ring's sixteenths of a turn; an orb starts at every second one.
 #define SPARK_RING_STEPS                              16
 
-// The ways between the rooms each of these maps holds, named by the room a way leaves and the room
-// it leads to, each room by where it lies on its map; a way's exit and the entrance at its foot
-// share its number, so the way back is the entrance the exit leads to.
+// The ways between the rooms each of these maps holds, named by the room a way
+// leaves and the room it leads to, each room by where it lies on its map; a
+// way's exit and the entrance at its foot share its number, so the way back is
+// the entrance the exit leads to.
 //
-// The elevator's: the north-west and south-west halls, the room above the lift, the round switches'
-// room below it, and the east and south-east rooms.
+// The elevator's: the north-west and south-west halls, the room above the lift,
+// the round switches' room below it, and the east and south-east rooms.
 typedef enum ANEMOS_INNER_SANCTUM_ELEVATOR_WAY
 {
     WAY_ELEVATOR_NORTHWEST_TO_SOUTHWEST = 1,
@@ -289,12 +301,11 @@ typedef enum ANEMOS_INNER_SANCTUM_ELEVATOR_WAY
     WAY_ELEVATOR_EAST_TO_ROUND_SWITCHES,
     WAY_ELEVATOR_SOUTHEAST_TO_SOUTHWEST,
     WAY_ELEVATOR_ABOVE_THE_LIFT_TO_NORTHWEST = 17,
-    // Where the lift arrives in the room above.
-    ENTRANCE_UP_THE_LIFT
+    ENTRANCE_UP_THE_LIFT // Where the lift arrives in the room above.
 } ANEMOS_INNER_SANCTUM_ELEVATOR_WAY;
 
-// The boulder room's: its north, north-east, west, middle and south rooms, the north-east
-// one with two ways down, west and east.
+// The boulder room's: its north, north-east, west, middle and south rooms, the
+// north-east one with two ways down, west and east.
 typedef enum ANEMOS_INNER_SANCTUM_BOULDER_WAY
 {
     WAY_BOULDER_NORTH_TO_MIDDLE          = 1,
@@ -309,8 +320,8 @@ typedef enum ANEMOS_INNER_SANCTUM_BOULDER_WAY
     WAY_BOULDER_SOUTH_TO_MIDDLE = 17
 } ANEMOS_INNER_SANCTUM_BOULDER_WAY;
 
-// The cracked floor room's: its north-east and south-east rooms, and the second cracked floor's
-// room west of them.
+// The cracked floor room's: its north-east and south-east rooms, and the second
+// cracked floor's room west of them.
 typedef enum ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_WAY
 {
     WAY_CRACKED_FLOOR_NORTHEAST_TO_SOUTHEAST = 3,
@@ -328,42 +339,42 @@ typedef enum ANEMOS_INNER_SANCTUM_MIMIC_STONES_WAY
 
 // Set when the elevator room's lift has carried the party up; it stays above.
 #define FLAG_ELEVATOR_LIFT_RISEN     FLAG_AREA_TEMP(0x00)
-// Set when the cracked floor room's lift has carried the party up to the mimic stones room; it
-// stays there, and the round switches below stay pressed.
+// Set when the cracked floor room's lift has carried the party up to the mimic
+// stones room; it stays there, and the round switches below stay pressed.
 #define FLAG_MIMIC_STONES_LIFT_RISEN FLAG_AREA_TEMP(0x04)
 
-// The cracked floor room's two cracked floors: a metatile's step cue is its floor's when whole,
-// the next when cracked.
+// The cracked floor room's two cracked floors: a metatile's step cue is its
+// floor's when whole, the next when cracked.
 enum
 {
     CUE_FIRST_CRACKED_FLOOR  = 33,
     CUE_SECOND_CRACKED_FLOOR = CUE_FIRST_CRACKED_FLOOR + 2
 };
 
-// The cracked floor room's ways down through its cracked floors, each an exit and the entrance
-// below of one number.
+// The cracked floor room's ways down through its cracked floors, each an exit
+// and the entrance below of one number.
 enum
 {
     THROUGH_FIRST_CRACKED_FLOOR  = 11,
     THROUGH_SECOND_CRACKED_FLOOR = 12
 };
 
-// The row the mimic stones start on: one follows the leader's steps only while he is north of it,
-// and never goes south of it.
+// The row the mimic stones start on: one follows the leader's steps only while
+// he is north of it, and never goes south of it.
 #define MIMIC_STONE_LINE_Z 248
 
-// The mimic stones room's step cues by the mimic stones: the floor where the leader's steps start
-// one following, and the metatile behaviors a following stone stops on, a hole it falls into and
-// the button that opens its door.
+// The mimic stones room's step cues by the mimic stones: the floor where the
+// leader's steps start one following, and the metatile behaviors a following
+// stone stops on, a hole it falls into and the button that opens its door.
 typedef enum ANEMOS_INNER_SANCTUM_MIMIC_STONE_CUE
 {
     CUE_MIMIC_STONE_START = 50,
     CUE_MIMIC_STONE_HOLE,
     CUE_MIMIC_STONE_BUTTON,
-    // Raised when the stone falls into a hole (scAnemosInnerSanctumDropMimicStone).
-    CUE_MIMIC_STONE_IN_HOLE = 200,
-    // Raised when the stone reaches the button (scAnemosInnerSanctumOpenMimicStoneDoor).
-    CUE_MIMIC_STONE_ON_BUTTON
+    CUE_MIMIC_STONE_IN_HOLE = 200, // Raised when the stone falls into a hole
+                                   // (scAnemosInnerSanctumDropMimicStone).
+    CUE_MIMIC_STONE_ON_BUTTON      // Raised when the stone reaches the button
+                                   // (scAnemosInnerSanctumOpenMimicStoneDoor).
 } ANEMOS_INNER_SANCTUM_MIMIC_STONE_CUE;
 
 #include "shared/teleport_shimmer.c"
@@ -374,12 +385,14 @@ typedef enum ANEMOS_INNER_SANCTUM_MIMIC_STONE_CUE
 
 extern Sint32 AnemosInnerSanctumDurationScripts[];
 
-// Spawns a field effect at x, y, z moving at the velocity given, its type, scale, palette,
-// priority, script, rotation, spin and update chosen by the EFFECT_USE_ flags from the options.
+// Spawns a field effect at x, y, z moving at the velocity given, its type,
+// scale, palette, priority, script, rotation, spin and update chosen by the
+// EFFECT_USE_ flags from the options.
 //
-// This overlay's own copy of shared/field_effect_spawn.c, which it does not include: this one
-// takes actor 0's sprite priority rather than the leader's, picks from the overlay's own duration
-// scripts, and sets a requested priority on the sprite itself as well as on the actor.
+// This overlay's own copy of shared/field_effect_spawn.c, which it does not
+// include: this one takes actor 0's sprite priority rather than the leader's,
+// picks from the overlay's own duration scripts, and sets a requested priority
+// on the sprite itself as well as on the actor.
 void          scFieldEffectSpawn(Sint32                x,
                                  Sint32                y,
                                  Sint32                z,
@@ -398,13 +411,15 @@ void          scFieldEffectSpawn(Sint32                x,
     if ((flags & EFFECT_USE_TYPE) != 0 && options != 0)
         effect = (FIELD_EFFECT *)syImportActorCreate(options->type, x, y, z);
     else
-        effect = (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
+        effect =
+            (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
     if (effect == 0)
         return;
 
     sprite = effect->sprite;
     fdActorSelectAnimation(effect, (flags + 1) & EFFECT_SCRIPT_MASK);
-    fdActorStartScript(effect, AnemosInnerSanctumDurationScripts[flags & EFFECT_SCRIPT_MASK]);
+    fdActorStartScript(
+        effect, AnemosInnerSanctumDurationScripts[flags & EFFECT_SCRIPT_MASK]);
     effect->motionFlags = 0;
     fdActorSetSpriteFlags(effect, 0);
     effect->update     = fdEffectUpdateMotionScaleAndSpin;
@@ -443,14 +458,14 @@ void          scFieldEffectSpawn(Sint32                x,
         if (start != 0)
         {
             effect->scaleRateX = (targetX - effect->scaleX) / count;
-            effect->scaleRateY =
-                (options->targetScaleY - effect->scaleY) / script[EFFECT_SCRIPT_REPEAT_COUNT];
+            effect->scaleRateY = (options->targetScaleY - effect->scaleY)
+                               / script[EFFECT_SCRIPT_REPEAT_COUNT];
         }
         else
         {
             effect->scaleRateX = (targetX - toFIXED(1)) / count;
-            effect->scaleRateY =
-                (options->targetScaleY - toFIXED(1)) / script[EFFECT_SCRIPT_REPEAT_COUNT];
+            effect->scaleRateY = (options->targetScaleY - toFIXED(1))
+                               / script[EFFECT_SCRIPT_REPEAT_COUNT];
         }
     }
     if ((flags & EFFECT_USE_SCRIPT) != 0)
@@ -473,15 +488,17 @@ Sint32 scAnemosInnerSanctumClearScriptedActorSpriteFlags(Sint32 actorId)
     return 0;
 }
 
-// A spark ring's orb: it circles its centre at its own speed while the radius shrinks a pixel a
-// tick; 0 once it reaches the centre.
+// A spark ring's orb: it circles its centre at its own speed while the radius
+// shrinks a pixel a tick; 0 once it reaches the centre.
 Bool scAnemosInnerSanctumCircleOrb(ACTOR *actor)
 {
     FIXED radius;
 
     actor->circleAngle += actor->circleTurn;
-    SET_ACTOR_POSITION(actor, actor->bounce, actor->gravity, toFIXED(TORCH_ROW_Z));
-    scFieldVectorAddPolarOffsetFX(actor->sceneWord, actor->circleAngle, &actor->x.fixed);
+    SET_ACTOR_POSITION(
+        actor, actor->bounce, actor->gravity, toFIXED(TORCH_ROW_Z));
+    scFieldVectorAddPolarOffsetFX(
+        actor->sceneWord, actor->circleAngle, &actor->x.fixed);
     radius           = actor->sceneWord - toFIXED(1);
     actor->sceneWord = radius;
     if (radius)
@@ -494,7 +511,8 @@ extern Uint32 AnemosInnerSanctumFadingSparkScript[];
 // Leaves a fading spark of the source's palette where the source is.
 void          scAnemosInnerSanctumLeaveSpark(ACTOR *src)
 {
-    ACTOR *actor = (scFieldActorCreate(SPRITE_PARTICLE, src->x.fixed, src->y.fixed, src->z.fixed));
+    ACTOR *actor       = (scFieldActorCreate(
+        SPRITE_PARTICLE, src->x.fixed, src->y.fixed, src->z.fixed));
 
     actor->motionFlags = 0;
     scFieldActorSetSpriteColor(actor, src->sceneCount);
@@ -505,8 +523,8 @@ void          scAnemosInnerSanctumLeaveSpark(ACTOR *src)
     fdActorSetBlendMode(actor, 1);
 }
 
-// A spark's update: two steps a tick along its spiral, closing in and falling, leaving a fading
-// spark at each; 0 once it reaches its plate.
+// A spark's update: two steps a tick along its spiral, closing in and falling,
+// leaving a fading spark at each; 0 once it reaches its plate.
 Bool scAnemosInnerSanctumSpiralIn(SPARK *spark)
 {
     if (spark->radius < spark->step)
@@ -529,7 +547,8 @@ Bool scAnemosInnerSanctumSpiralIn(SPARK *spark)
     return TRUE;
 }
 
-// A spark reaches its plate: a puff of sparks of its palette, and the plate shows its lit picture.
+// A spark reaches its plate: a puff of sparks of its palette, and the plate
+// shows its lit picture.
 Sint32 scAnemosInnerSanctumLightPlate(ACTOR *actor)
 {
     EFFECT_OPTIONS options;
@@ -601,7 +620,8 @@ Sint16        palette;
     SPARK *spark;
     Sint32 x, z, distance;
 
-    spark              = ((SPARK *)scFieldActorCreate(SPRITE_PARTICLE, from->x, from->y, from->z));
+    spark              = ((SPARK *)scFieldActorCreate(
+        SPRITE_PARTICLE, from->x, from->y, from->z));
     x                  = FIXEDtoINT(from->x - to->x);
     z                  = FIXEDtoINT(from->z - to->z);
     spark->angle       = syAtan(from->z - to->z, from->x - to->x);
@@ -625,9 +645,10 @@ Sint16        palette;
     scAnemosInnerSanctumSpiralIn(spark);
 }
 
-// Rings a torch at x, y (16.16) with eight orbs of the given palette that circle in on it at the
-// given speed. Each orb keeps its circle in its actor's fields: its centre in bounce (x) and
-// gravity (y), its radius in sceneWord, its angle in circleAngle and its speed in circleTurn.
+// Rings a torch at x, y (16.16) with eight orbs of the given palette that
+// circle in on it at the given speed. Each orb keeps its circle in its actor's
+// fields: its centre in bounce (x) and gravity (y), its radius in sceneWord,
+// its angle in circleAngle and its speed in circleTurn.
 void   scAnemosInnerSanctumSparkRing(x, y, palette, speed) Sint32 x;
 Sint32 y;
 Sint16 palette;
@@ -637,7 +658,8 @@ Sint16 speed;
 
     for (i = 0; i != SPARK_RING_STEPS;)
     {
-        ACTOR *orb   = (scFieldActorCreate(SPRITE_PARTICLE, x, y, toFIXED(TORCH_ROW_Z)));
+        ACTOR *orb =
+            (scFieldActorCreate(SPRITE_PARTICLE, x, y, toFIXED(TORCH_ROW_Z)));
         Sint32 angle = i * (TRIG_TURN / SPARK_RING_STEPS);
 
         scFieldVectorAddPolarOffset(32, angle, &orb->x.fixed);
@@ -659,15 +681,16 @@ Sint16 speed;
     }
 }
 
-// Leaves a flame of the given palette burning on the torch at x and height y on the torches' row.
+// Leaves a flame of the given palette burning on the torch at x and height y on
+// the torches' row.
 void   scAnemosInnerSanctumLightTorch(x, y, palette) Sint32 x;
 Sint32 y;
 Sint16 palette;
 {
     ACTOR *flame;
 
-    flame =
-        scFieldActorCreate(SPRITE_PARTICLE, toFIXED(x), INTtoFIXED(y + 3), toFIXED(TORCH_ROW_Z));
+    flame = scFieldActorCreate(
+        SPRITE_PARTICLE, toFIXED(x), INTtoFIXED(y + 3), toFIXED(TORCH_ROW_Z));
     flame->motionFlags = ACTOR_FLOATS;
     scFieldActorSetSpriteColor(flame, (Uint16)palette);
     scSetActorSpritePriority(flame, 2);
@@ -679,11 +702,13 @@ extern Uint32 AnemosInnerSanctumDjinniRisesScript[];
 extern Sint32 AnemosInnerSanctumDjinniSinksScript[];
 extern Sint32 AnemosInnerSanctumPlateOffsets[][2];
 
-// Stepping onto an element's symbol in the gate room: the leader raises his arms in a pillar
-// of light and a Djinni of the element rises over him, and each of the element's Djinn the party
-// has found sends a spark to its own plate. Short of all eighteen, the plates and the light go out
-// again; with all eighteen, the element's torch over the north door is lit, and with all four lit
-// the door opens. Nothing if the torch is lit already or the party has none of the element's Djinn.
+// Stepping onto an element's symbol in the gate room: the leader raises his
+// arms in a pillar of light and a Djinni of the element rises over him, and
+// each of the element's Djinn the party has found sends a spark to its own
+// plate. Short of all eighteen, the plates and the light go out again; with all
+// eighteen, the element's torch over the north door is lit, and with all four
+// lit the door opens. Nothing if the torch is lit already or the party has none
+// of the element's Djinn.
 void          scAnemosInnerSanctumLightSymbol(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -785,10 +810,14 @@ void          scAnemosInnerSanctumLightSymbol(void)
         fdActorWalkTo(MainRoutineStateWork.leaderActorId, x, z);
         fdCameraMoveToFX(toFIXED(x), -1, toFIXED(z), 1);
         scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTH);
-        fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
-        djinni              = (scFieldActorCreate(
-            (Uint16)type, leader->x.fixed, leader->y.fixed + toFIXED(8), leader->z.fixed));
+        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                    FACING_SOUTH);
+        fdActorSetAnimation(MainRoutineStateWork.leaderActorId,
+                            ANIM_LEADER_ARMS_RAISED);
+        djinni              = (scFieldActorCreate((Uint16)type,
+                                                  leader->x.fixed,
+                                                  leader->y.fixed + toFIXED(8),
+                                                  leader->z.fixed));
         djinni->motionFlags = 0;
         djinni->scaleY      = toFIXED(1) / 10;
         djinni->scaleX      = toFIXED(1) / 10;
@@ -838,9 +867,11 @@ void          scAnemosInnerSanctumLightSymbol(void)
             from.y = leader->y.fixed + toFIXED(syRandom() & 15) + toFIXED(8);
             from.z = leader->z.fixed + toFIXED(syRandom() & 15) - toFIXED(8);
             slot   = order[i];
-            to.x   = leader->x.fixed + toFIXED(AnemosInnerSanctumPlateOffsets[slot][0]);
+            to.x   = leader->x.fixed
+                   + toFIXED(AnemosInnerSanctumPlateOffsets[slot][0]);
             to.y   = leader->y.fixed;
-            to.z   = leader->z.fixed + toFIXED(AnemosInnerSanctumPlateOffsets[slot][1]);
+            to.z   = leader->z.fixed
+                   + toFIXED(AnemosInnerSanctumPlateOffsets[slot][1]);
             scAnemosInnerSanctumSendSpark(&from, &to, palette);
             if (i & 1)
                 fdScriptPlaySound(SE_SPARKS);
@@ -870,16 +901,22 @@ void          scAnemosInnerSanctumLightSymbol(void)
                 fdMapGridCopyMetatilesTo(
                     MIDDLE_LAYER_COLUMN,
                     0,
-                    FIELD_METATILE(leader->x.fixed
-                                   + toFIXED(AnemosInnerSanctumPlateOffsets[slot][0]))
+                    FIELD_METATILE(
+                        leader->x.fixed
+                        + toFIXED(AnemosInnerSanctumPlateOffsets[slot][0]))
                         + MIDDLE_LAYER_COLUMN,
-                    FIELD_METATILE(leader->z.fixed
-                                   + toFIXED(AnemosInnerSanctumPlateOffsets[slot][1])),
+                    FIELD_METATILE(
+                        leader->z.fixed
+                        + toFIXED(AnemosInnerSanctumPlateOffsets[slot][1])),
                     1,
                     1);
             }
-            fdMapGridCopyMetatilesTo(
-                MIDDLE_LAYER_COLUMN, 0, MIDDLE_LAYER_COLUMN + column - 1, row - 3, 3, 5);
+            fdMapGridCopyMetatilesTo(MIDDLE_LAYER_COLUMN,
+                                     0,
+                                     MIDDLE_LAYER_COLUMN + column - 1,
+                                     row - 3,
+                                     3,
+                                     5);
             fdBlendScriptResume();
             fdScriptWaitTransitionTicks();
         }
@@ -897,11 +934,14 @@ void          scAnemosInnerSanctumLightSymbol(void)
                 FIXED ringX = toFIXED(targetX);
                 FIXED ringY = toFIXED(targetY);
 
-                scAnemosInnerSanctumSparkRing(ringX, ringY, palette, TRIG_TURN * 8 / 256);
+                scAnemosInnerSanctumSparkRing(
+                    ringX, ringY, palette, TRIG_TURN * 8 / 256);
                 scFieldScriptWait(10);
-                scAnemosInnerSanctumSparkRing(ringX, ringY, palette, TRIG_TURN * 9 / 256);
+                scAnemosInnerSanctumSparkRing(
+                    ringX, ringY, palette, TRIG_TURN * 9 / 256);
                 scFieldScriptWait(10);
-                scAnemosInnerSanctumSparkRing(ringX, ringY, palette, TRIG_TURN * 10 / 256);
+                scAnemosInnerSanctumSparkRing(
+                    ringX, ringY, palette, TRIG_TURN * 10 / 256);
             }
             scFieldScriptWait(12);
             sySynch(16);
@@ -938,8 +978,8 @@ void          scAnemosInnerSanctumLightSymbol(void)
     }
 }
 
-// Nothing visible happens as Felix steps off a symbol onto the floor between them; the game lets
-// the symbols be stepped onto again.
+// Nothing visible happens as Felix steps off a symbol onto the floor between
+// them; the game lets the symbols be stepped onto again.
 void scAnemosInnerSanctumStepOffSymbol(void)
 {
     syGameFlagClear(FLAG_ON_SYMBOL);
@@ -949,10 +989,10 @@ extern Sint16 AnemosInnerSanctumElevatorBlocks[];
 extern Sint16 AnemosInnerSanctumBoulderBlocks[];
 extern Sint16 AnemosInnerSanctumCrackedFloorBlocks[];
 
-// Nothing visible of its own happens as Felix starts to move a pillar with Move; in the boulder
-// and cracked floor rooms, the game closes the stretch of sand by the pillar's place while
-// it is moving, so that a mound of sand cannot pass under it, and opens a metatile or two beside
-// it.
+// Nothing visible of its own happens as Felix starts to move a pillar with
+// Move; in the boulder and cracked floor rooms, the game closes the stretch of
+// sand by the pillar's place while it is moving, so that a mound of sand cannot
+// pass under it, and opens a metatile or two beside it.
 void          scAnemosInnerSanctumStartMovingBlock(void)
 {
     if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ELEVATOR)
@@ -964,39 +1004,56 @@ void          scAnemosInnerSanctumStartMovingBlock(void)
         if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_BOULDER)
         {
             fdActorLiftTargetBlock((Sint32)AnemosInnerSanctumBoulderBlocks);
-            fdSetMetatileBehaviorAt(
-                MAPGRID_LAYER_OVERHEAD, toFIXED(72), toFIXED(440), METATILE_BEHAVIOR_WALL);
+            fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                    toFIXED(72),
+                                    toFIXED(440),
+                                    METATILE_BEHAVIOR_WALL);
         }
         else
         {
-            if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
+            if (MainRoutineStateWork.next
+                == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
             {
-                fdActorLiftTargetBlock((Sint32)AnemosInnerSanctumCrackedFloorBlocks);
-                fdSetMetatileBehaviorAt(
-                    MAPGRID_LAYER_OVERHEAD, toFIXED(280), toFIXED(344), METATILE_BEHAVIOR_WALL);
-                fdSetMetatileBehaviorAt(
-                    MAPGRID_LAYER_OVERHEAD, toFIXED(280), toFIXED(376), METATILE_BEHAVIOR_WALL);
-                fdSetMetatileBehaviorAt(
-                    MAPGRID_LAYER_OVERHEAD, toFIXED(296), toFIXED(360), METATILE_BEHAVIOR_WALL);
-                fdSetMetatileBehaviorAt(
-                    MAPGRID_LAYER_OVERHEAD, toFIXED(280), toFIXED(360), METATILE_BEHAVIOR_SAND);
-                fdSetMetatileBehaviorAt(
-                    MAPGRID_LAYER_OVERHEAD, toFIXED(520), toFIXED(632), METATILE_BEHAVIOR_WALL);
-                fdSetMetatileBehaviorAt(
-                    MAPGRID_LAYER_OVERHEAD, toFIXED(520), toFIXED(616), METATILE_BEHAVIOR_SAND);
+                fdActorLiftTargetBlock(
+                    (Sint32)AnemosInnerSanctumCrackedFloorBlocks);
+                fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                        toFIXED(280),
+                                        toFIXED(344),
+                                        METATILE_BEHAVIOR_WALL);
+                fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                        toFIXED(280),
+                                        toFIXED(376),
+                                        METATILE_BEHAVIOR_WALL);
+                fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                        toFIXED(296),
+                                        toFIXED(360),
+                                        METATILE_BEHAVIOR_WALL);
+                fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                        toFIXED(280),
+                                        toFIXED(360),
+                                        METATILE_BEHAVIOR_SAND);
+                fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                        toFIXED(520),
+                                        toFIXED(632),
+                                        METATILE_BEHAVIOR_WALL);
+                fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                        toFIXED(520),
+                                        toFIXED(616),
+                                        METATILE_BEHAVIOR_SAND);
             }
         }
     }
 }
 
-// Once Felix has moved a pillar with Move: a pillar left in the place it belongs stays there on
-// later visits, as a shortcut. In the boulder room, the pillar moved onto the switch presses it
-// with a click, and the door west of it opens with a thump, for good.
+// Once Felix has moved a pillar with Move: a pillar left in the place it
+// belongs stays there on later visits, as a shortcut. In the boulder room, the
+// pillar moved onto the switch presses it with a click, and the door west of it
+// opens with a thump, for good.
 //
-// The stretches of sand scAnemosInnerSanctumStartMovingBlock closed are opened again. Each place is
-// checked in half metatiles. In the boulder room whichever pillar is set down on pillar B's place
-// counts as pillar B, the game trading the two actors' places while the third pillar is not on its
-// own.
+// The stretches of sand scAnemosInnerSanctumStartMovingBlock closed are opened
+// again. Each place is checked in half metatiles. In the boulder room whichever
+// pillar is set down on pillar B's place counts as pillar B, the game trading
+// the two actors' places while the third pillar is not on its own.
 void scAnemosInnerSanctumFinishMovingBlock(void)
 {
     ACTOR *block = FieldStateWork->movedBlock;
@@ -1010,22 +1067,34 @@ void scAnemosInnerSanctumFinishMovingBlock(void)
     z = FIELD_HALF_METATILE(block->z.fixed);
     if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_BOULDER)
     {
-        fdSetMetatileBehaviorAt(
-            MAPGRID_LAYER_OVERHEAD, toFIXED(72), toFIXED(440), METATILE_BEHAVIOR_SAND);
+        fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                toFIXED(72),
+                                toFIXED(440),
+                                METATILE_BEHAVIOR_SAND);
         if (x != 8)
-            fdSetMetatileBehaviorAt(
-                MAPGRID_LAYER_OVERHEAD, toFIXED(72), toFIXED(424), METATILE_BEHAVIOR_SAND);
+            fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                    toFIXED(72),
+                                    toFIXED(424),
+                                    METATILE_BEHAVIOR_SAND);
     }
     if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
     {
-        fdSetMetatileBehaviorAt(
-            MAPGRID_LAYER_OVERHEAD, toFIXED(280), toFIXED(344), METATILE_BEHAVIOR_NORMAL);
-        fdSetMetatileBehaviorAt(
-            MAPGRID_LAYER_OVERHEAD, toFIXED(280), toFIXED(376), METATILE_BEHAVIOR_SAND);
-        fdSetMetatileBehaviorAt(
-            MAPGRID_LAYER_OVERHEAD, toFIXED(296), toFIXED(360), METATILE_BEHAVIOR_NORMAL);
-        fdSetMetatileBehaviorAt(
-            MAPGRID_LAYER_OVERHEAD, toFIXED(520), toFIXED(632), METATILE_BEHAVIOR_SAND);
+        fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                toFIXED(280),
+                                toFIXED(344),
+                                METATILE_BEHAVIOR_NORMAL);
+        fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                toFIXED(280),
+                                toFIXED(376),
+                                METATILE_BEHAVIOR_SAND);
+        fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                toFIXED(296),
+                                toFIXED(360),
+                                METATILE_BEHAVIOR_NORMAL);
+        fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
+                                toFIXED(520),
+                                toFIXED(632),
+                                METATILE_BEHAVIOR_SAND);
     }
     if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ELEVATOR)
     {
@@ -1061,26 +1130,31 @@ void scAnemosInnerSanctumFinishMovingBlock(void)
         {
             if (!fdScriptGetFlag(FLAG_ANEMOS_BOULDER_THIRD_PILLAR_PLACED))
             {
-                Sint32 fromX = toFIXED(FIXEDtoINT(fdActorGet(ACTOR_BOULDER_PILLAR_B)->x.fixed));
+                Sint32 fromX = toFIXED(
+                    FIXEDtoINT(fdActorGet(ACTOR_BOULDER_PILLAR_B)->x.fixed));
 
-                fdActorSetPosFX(ACTOR_BOULDER_THIRD_PILLAR,
-                                fromX,
-                                toFIXED(FIXEDtoINT(fdActorGet(ACTOR_BOULDER_PILLAR_B)->z.fixed)));
+                fdActorSetPosFX(
+                    ACTOR_BOULDER_THIRD_PILLAR,
+                    fromX,
+                    toFIXED(FIXEDtoINT(
+                        fdActorGet(ACTOR_BOULDER_PILLAR_B)->z.fixed)));
                 fdActorSetPos(ACTOR_BOULDER_PILLAR_B, 728, 472);
             }
             syGameFlagSet(FLAG_ANEMOS_BOULDER_PILLAR_B_PLACED);
         }
     }
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR && x == 33 && z == 45)
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR
+        && x == 33 && z == 45)
         syGameFlagSet(FLAG_ANEMOS_CRACKED_FLOOR_FIRST_PILLAR_PLACED);
     fdScriptEnd();
 }
 
 extern Sint32 AnemosInnerSanctumSwitchGlowScript[];
 
-// A round switch stepped on: it lights under the leader in a burst of blue rings and its scene flag
-// is set; once all seven are pressed, the room's lift floats up with its arrow pointing up
-// (FLAG_LIFT_READY), ready to carry the party.
+// A round switch stepped on: it lights under the leader in a burst of blue
+// rings and its scene flag is set; once all seven are pressed, the room's lift
+// floats up with its arrow pointing up (FLAG_LIFT_READY), ready to carry the
+// party.
 void          scAnemosInnerSanctumPressRoundSwitch(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -1094,21 +1168,24 @@ void          scAnemosInnerSanctumPressRoundSwitch(void)
         fdMapGridCopyMetatilesTo(17,
                                  71,
                                  FIELD_METATILE(leader->x.fixed),
-                                 FIELD_METATILE(leader->z.fixed) + OVERHEAD_LAYER_ROW,
+                                 FIELD_METATILE(leader->z.fixed)
+                                     + OVERHEAD_LAYER_ROW,
                                  1,
                                  1);
     else
         fdMapGridCopyMetatilesTo(54,
                                  87,
                                  FIELD_METATILE(leader->x.fixed),
-                                 FIELD_METATILE(leader->z.fixed) + OVERHEAD_LAYER_ROW,
+                                 FIELD_METATILE(leader->z.fixed)
+                                     + OVERHEAD_LAYER_ROW,
                                  1,
                                  1);
     fdScriptPlaySound(SE_DRIP);
-    actor                 = scFieldActorCreate(SPRITE_ENERGY_CHARGE,
-                               FIELD_METATILE_ORIGIN(FIELD_METATILE(leader->x.fixed)) + toFIXED(8),
-                               0,
-                               FIELD_METATILE_ORIGIN(FIELD_METATILE(leader->z.fixed)) + toFIXED(8));
+    actor = scFieldActorCreate(
+        SPRITE_ENERGY_CHARGE,
+        FIELD_METATILE_ORIGIN(FIELD_METATILE(leader->x.fixed)) + toFIXED(8),
+        0,
+        FIELD_METATILE_ORIGIN(FIELD_METATILE(leader->z.fixed)) + toFIXED(8));
     actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
     actor->motionFlags    = 0;
     scFieldActorSetSpriteColor(actor, SPRITE_COLOR_GBR);
@@ -1118,7 +1195,8 @@ void          scAnemosInnerSanctumPressRoundSwitch(void)
     fdActorSelectAnimation(actor, ENERGY_CHARGE_ANIMATION_BURST);
     fdActorSetSpriteFlags(actor, 0);
     fdActorStartScript(actor, AnemosInnerSanctumSwitchGlowScript);
-    fdScriptSetFlag(FLAG_ROUND_SWITCH_PRESSED(state->stepCue - CUE_FIRST_ROUND_SWITCH));
+    fdScriptSetFlag(
+        FLAG_ROUND_SWITCH_PRESSED(state->stepCue - CUE_FIRST_ROUND_SWITCH));
     all = fdScriptGetFlag(FLAG_ROUND_SWITCH_PRESSED(0));
     for (i = 1; i != ROUND_SWITCHES; i++)
         all &= fdScriptGetFlag(FLAG_ROUND_SWITCH_PRESSED(i));
@@ -1129,7 +1207,8 @@ void          scAnemosInnerSanctumPressRoundSwitch(void)
         scFieldScriptWait(10);
         fdCameraSetSpeed(0.8);
         id = ACTOR_ELEVATOR_LIFT;
-        if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
+        if (MainRoutineStateWork.next
+            == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
             id = ACTOR_CRACKED_FLOOR_LIFT;
         fdCameraMoveToActorById(id, 1);
         fdCameraWaitForArrival();
@@ -1143,8 +1222,8 @@ void          scAnemosInnerSanctumPressRoundSwitch(void)
     }
 }
 
-// Felix steps onto the lift once it floats ready: he walks to its middle, turns to face south, and
-// it carries the party up out of the room to the room above.
+// Felix steps onto the lift once it floats ready: he walks to its middle, turns
+// to face south, and it carries the party up out of the room to the room above.
 void scAnemosInnerSanctumRideLiftUp(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1176,44 +1255,49 @@ void scAnemosInnerSanctumRideLiftUp(void)
     lift->speedLimit   = toFIXED(2);
     lift->acceleration = toFIXED(1) / 32;
     fdScriptPlaySound(SE_KOLIMA_BRIDGE_POST);
-    scFieldActorSetMoveTargetFX(lift, lift->x.fixed, lift->y.fixed + toFIXED(4), lift->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        lift, lift->x.fixed, lift->y.fixed + toFIXED(4), lift->z.fixed);
     scFieldActorWaitForMove(lift);
     scSetActorSpritePriority(leader, 1);
     scSetActorSpritePriority(lift, 1);
-    scFieldActorSetMoveTargetFX(lift, lift->x.fixed, lift->y.fixed + toFIXED(128), lift->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        lift, lift->x.fixed, lift->y.fixed + toFIXED(128), lift->z.fixed);
     scFieldScriptWait(80);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
 }
 
-// Felix casts Sand standing on sand and sinks into it; as a mound of sand he can then travel along
-// the stretch of sand, where on foot he cannot pass, until it wears off.
+// Felix casts Sand standing on sand and sinks into it; as a mound of sand he
+// can then travel along the stretch of sand, where on foot he cannot pass,
+// until it wears off.
 //
-// While it lasts the leader moves on the overhead layer, where the sand's own metatiles are.
+// While it lasts the leader moves on the overhead layer, where the sand's own
+// metatiles are.
 void scAnemosInnerSanctumSinkIntoSand(void)
 {
     ACTOR *actor;
     Sint32 behavior;
 
-    actor = fdActorGet(MainRoutineStateWork.leaderActorId);
-    behavior =
-        scFieldMapGridGetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD, actor->x.fixed, actor->z.fixed);
+    actor    = fdActorGet(MainRoutineStateWork.leaderActorId);
+    behavior = scFieldMapGridGetMetatileBehaviorAt(
+        MAPGRID_LAYER_OVERHEAD, actor->x.fixed, actor->z.fixed);
     if (behavior == METATILE_BEHAVIOR_SAND)
     {
         actor->layer = MAPGRID_LAYER_OVERHEAD;
     }
 }
 
-// Nothing visible of its own: as Sand wears off and Felix rises from the sand, the game sets him
-// walking on the ground's metatiles again.
+// Nothing visible of its own: as Sand wears off and Felix rises from the sand,
+// the game sets him walking on the ground's metatiles again.
 void scAnemosInnerSanctumEndSand(void)
 {
-    fdActorGet(MainRoutineStateWork.leaderActorId)->layer = MAPGRID_LAYER_GROUND;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->layer =
+        MAPGRID_LAYER_GROUND;
 }
 
-// Stepping onto the switch: the leader walks onto its middle, it sinks with a click and the door
-// west of it opens with a thump.
+// Stepping onto the switch: the leader walks onto its middle, it sinks with a
+// click and the door west of it opens with a thump.
 void scAnemosInnerSanctumPressSwitch(void)
 {
     fdScriptStart();
@@ -1233,8 +1317,8 @@ void scAnemosInnerSanctumPressSwitch(void)
     fdScriptEnd();
 }
 
-// Stepping off the pressed switch to the east: it rises again with a click and its door shuts with
-// a thump.
+// Stepping off the pressed switch to the east: it rises again with a click and
+// its door shuts with a thump.
 void scAnemosInnerSanctumStepOffSwitch(void)
 {
     ACTOR *platform;
@@ -1260,21 +1344,21 @@ void scAnemosInnerSanctumStepOffSwitch(void)
 
 Bool scCrackedTileStep();
 
-// Defines a step cue on a cracked floor: when a tile gives way under the leader, the party leaves
-// by exit `exit`, through the floor.
-#define DEFINE_ANEMOS_INNER_SANCTUM_EXIT_IF(name, exit)                                            \
-    void name(void)                                                                                \
-    {                                                                                              \
-        Sint32 fell;                                                                               \
-        fell = scCrackedTileStep();                                                                \
-        if (fell != 0)                                                                             \
-        {                                                                                          \
-            scFieldScriptSetExitRequest(exit);                                                     \
-        }                                                                                          \
+// Defines a step cue on a cracked floor: when a tile gives way under the
+// leader, the party leaves by exit `exit`, through the floor.
+#define DEFINE_ANEMOS_INNER_SANCTUM_EXIT_IF(name, exit)                        \
+    void name(void)                                                            \
+    {                                                                          \
+        Sint32 fell;                                                           \
+        fell = scCrackedTileStep();                                            \
+        if (fell != 0)                                                         \
+        {                                                                      \
+            scFieldScriptSetExitRequest(exit);                                 \
+        }                                                                      \
     }
 
-// Stepping onto the first cracked floor: once a tile gives way, the party falls through to the part
-// of the room below.
+// Stepping onto the first cracked floor: once a tile gives way, the party falls
+// through to the part of the room below.
 DEFINE_ANEMOS_INNER_SANCTUM_EXIT_IF(scAnemosInnerSanctumFallThroughFirstCracks,
                                     THROUGH_FIRST_CRACKED_FLOOR)
 
@@ -1284,10 +1368,11 @@ DEFINE_ANEMOS_INNER_SANCTUM_EXIT_IF(scAnemosInnerSanctumFallThroughSecondCracks,
 
 extern Sint32 AnemosInnerSanctumDustScript[];
 
-// A mimic stone's update: each step the leader takes, it takes too, mirrored east for west,
-// scraping up dust, unless a wall stands in its way; on its button or over a hole it stops and
-// raises that cue. Once the leader goes back south of its row, it settles on its metatile and may
-// be started again. sceneWord and acceleration hold the leader's last x and z.
+// A mimic stone's update: each step the leader takes, it takes too, mirrored
+// east for west, scraping up dust, unless a wall stands in its way; on its
+// button or over a hole it stops and raises that cue. Once the leader goes back
+// south of its row, it settles on its metatile and may be started again.
+// sceneWord and acceleration hold the leader's last x and z.
 void          scAnemosInnerSanctumMimicLeader(ACTOR *self)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1296,7 +1381,8 @@ void          scAnemosInnerSanctumMimicLeader(ACTOR *self)
     ACTOR *dust;
     Sint32 behavior;
 
-    if (FIXEDtoINT(fdActorGet(MainRoutineStateWork.leaderActorId)->z.fixed) > MIMIC_STONE_LINE_Z)
+    if (FIXEDtoINT(fdActorGet(MainRoutineStateWork.leaderActorId)->z.fixed)
+        > MIMIC_STONE_LINE_Z)
     {
         self->update = 0;
         fdScriptClearFlag(FLAG_MIMIC_STONE_STARTED);
@@ -1307,9 +1393,11 @@ void          scAnemosInnerSanctumMimicLeader(ACTOR *self)
     ahead[0] = next[0] = self->x.fixed - (leader->x.fixed - self->sceneWord);
     ahead[1]           = leader->y.fixed;
     ahead[2] = next[1] = self->z.fixed + (leader->z.fixed - self->acceleration);
-    if (self->sceneWord != leader->x.fixed || self->acceleration != leader->z.fixed)
+    if (self->sceneWord != leader->x.fixed
+        || self->acceleration != leader->z.fixed)
     {
-        dust = (scFieldActorCreate(SPRITE_PARTICLE, self->x.fixed, self->y.fixed, self->z.fixed));
+        dust               = (scFieldActorCreate(
+            SPRITE_PARTICLE, self->x.fixed, self->y.fixed, self->z.fixed));
         dust->x.fixed     += toFIXED((syRandom() & 15) - 8);
         dust->y.fixed     += toFIXED((syRandom() & 31) - 4);
         dust->motionFlags  = 0;
@@ -1334,7 +1422,7 @@ void          scAnemosInnerSanctumMimicLeader(ACTOR *self)
 
         self->x.fixed = x;
         self->z.fixed = next[1];
-        behavior      = scFieldMapGridGetMetatileBehaviorAt(self->layer, x, next[1]);
+        behavior = scFieldMapGridGetMetatileBehaviorAt(self->layer, x, next[1]);
     }
     if (behavior == CUE_MIMIC_STONE_BUTTON)
     {
@@ -1352,8 +1440,8 @@ void          scAnemosInnerSanctumMimicLeader(ACTOR *self)
 
 void scTeleportStartFastShimmer(void);
 
-// Stepping onto the floor before a mimic stone: the stone of the room the party came into starts to
-// mirror the leader's steps.
+// Stepping onto the floor before a mimic stone: the stone of the room the party
+// came into starts to mirror the leader's steps.
 void scAnemosInnerSanctumStartMimicStone(void)
 {
     ACTOR *actor;
@@ -1364,19 +1452,22 @@ void scAnemosInnerSanctumStartMimicStone(void)
         actor = fdActorGet(ACTOR_MIMIC_STONE_B);
     else
         actor = fdActorGet(ACTOR_MIMIC_STONE_C);
-    if (fdActorGet(MainRoutineStateWork.leaderActorId)->z.part[0].integer < MIMIC_STONE_LINE_Z)
+    if (fdActorGet(MainRoutineStateWork.leaderActorId)->z.part[0].integer
+        < MIMIC_STONE_LINE_Z)
     {
-        actor->motionFlags  = 0;
-        actor->update       = scAnemosInnerSanctumMimicLeader;
-        actor->sceneWord    = fdActorGet(MainRoutineStateWork.leaderActorId)->x.fixed;
-        actor->acceleration = fdActorGet(MainRoutineStateWork.leaderActorId)->z.fixed;
+        actor->motionFlags = 0;
+        actor->update      = scAnemosInnerSanctumMimicLeader;
+        actor->sceneWord =
+            fdActorGet(MainRoutineStateWork.leaderActorId)->x.fixed;
+        actor->acceleration =
+            fdActorGet(MainRoutineStateWork.leaderActorId)->z.fixed;
         fdScriptSetFlag(FLAG_MIMIC_STONE_STARTED);
     }
 }
 
-// A mimic stone falls into a hole: it slides to the hole's middle and drops in with a puff of dust,
-// hidden below the hole's edge by a crate's silhouette drawn as an object window, and is taken
-// away.
+// A mimic stone falls into a hole: it slides to the hole's middle and drops in
+// with a puff of dust, hidden below the hole's edge by a crate's silhouette
+// drawn as an object window, and is taken away.
 void scAnemosInnerSanctumDropMimicStone(void)
 {
     ACTOR     *stone;
@@ -1397,13 +1488,14 @@ void scAnemosInnerSanctumDropMimicStone(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     scFieldActorSetMoveTargetFX(stone, pos[0], 0, pos[2]);
-    mask = scPlaceTranslucentBlackActorFX(stone->x.fixed, 0, pos[2] + toFIXED(59), SPRITE_CRATE);
+    mask = scPlaceTranslucentBlackActorFX(
+        stone->x.fixed, 0, pos[2] + toFIXED(59), SPRITE_CRATE);
     mask->scaleX       = toFIXED(3) / 2;
     mask->scaleY       = toFIXED(3) / 2;
     sprite             = mask->sprite;
     sprite->objectMode = OBJ_MODE_WINDOW;
-    REG_WINOUT = WINOUT_WIN01_ALL | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2
-               | WINOUT_WINOBJ_BG3 | WINOUT_WINOBJ_CLR;
+    REG_WINOUT   = WINOUT_WIN01_ALL | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1
+                 | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_BG3 | WINOUT_WINOBJ_CLR;
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
     fdScriptPlaySound(SE_DUST_PUFF);
     stone->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -1411,14 +1503,15 @@ void scAnemosInnerSanctumDropMimicStone(void)
     stone->x.fixed = 0;
     stone->y.fixed = 0;
     stone->z.fixed = 0;
-    // Stone A goes too, whichever stone fell; the room places it again when it is next entered.
+    // Stone A goes too, whichever stone fell; the room places it again when it
+    // is next entered.
     fdActorSetPos(ACTOR_MIMIC_STONE_A, 0, 0);
     fdActorRelease(mask);
     fdScriptEnd();
 }
 
-// A mimic stone reaches its button: it settles on the button's middle with a thump, and its room's
-// north door opens, its flag keeping both so.
+// A mimic stone reaches its button: it settles on the button's middle with a
+// thump, and its room's north door opens, its flag keeping both so.
 void scAnemosInnerSanctumOpenMimicStoneDoor(void)
 {
     ACTOR *stone;
@@ -1458,12 +1551,14 @@ void scAnemosInnerSanctumOpenMimicStoneDoor(void)
     sySynch(5);
     fdMapGridCopyMetatilesTo(18, 7, column, 4, 1, 2);
     sySynch(5);
-    fdMapGridSetMetatileHeight(FIELD_METATILE_ORIGIN(column), toFIXED(88), 0, 0);
+    fdMapGridSetMetatileHeight(
+        FIELD_METATILE_ORIGIN(column), toFIXED(88), 0, 0);
     fdScriptEnd();
 }
 
-// The first time Felix comes up to Charon's slate, the room's colours warm and the slate speaks:
-// the power of the land to create a great darkness is for whoever attacks it.
+// The first time Felix comes up to Charon's slate, the room's colours warm and
+// the slate speaks: the power of the land to create a great darkness is for
+// whoever attacks it.
 void scAnemosInnerSanctumApproachCharonSlate(void)
 {
     fdScriptStart();
@@ -1472,8 +1567,8 @@ void scAnemosInnerSanctumApproachCharonSlate(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
     fdPaletteFadeInterpolate(60);
     scFieldScriptWait(60);
-    // "We inherited the power of the land to create a great darkness. If you crave this power,
-    // attack this slate!"
+    // "We inherited the power of the land to create a great darkness. If you
+    // crave this power, attack this slate!"
     mnFieldMessageShowCentered((Sint32)MsgSummonInheritedEarthDarkness, 0, 6);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeInterpolate(60);
@@ -1504,29 +1599,32 @@ const CUE *scGetCues(void)
     return AnemosInnerSanctumCues;
 }
 
-// Felix casts Teleport on the circle in the middle of the symbols' room: sparks fly as the colours
-// cycle, and the party teleports back to Contigo.
+// Felix casts Teleport on the circle in the middle of the symbols' room: sparks
+// fly as the colours cycle, and the party teleports back to Contigo.
 void scAnemosInnerSanctumTeleportOut(void)
 {
     scTeleportStartShimmer();
     fdTeleportPlaySparks();
     MainRoutineStateWork.teleportState = TELEPORT_ARRIVING;
-    fdScriptSetDestination(SCENE_CONTIGO, CONTIGO_FROM_ANEMOS_INNER_SANCTUM_GATE);
+    fdScriptSetDestination(SCENE_CONTIGO,
+                           CONTIGO_FROM_ANEMOS_INNER_SANCTUM_GATE);
     scFieldScriptWait(40);
     scTeleportStopShimmer();
 }
 
-extern Sint16          AnemosInnerSanctumNorthDoorFrames[];
-extern MAP_EDIT        AnemosInnerSanctumMimicStoneDoors[];
+extern Sint16   AnemosInnerSanctumNorthDoorFrames[];
+extern MAP_EDIT AnemosInnerSanctumMimicStoneDoors[];
 
 // Plays a door's map edit at x, y.
-static __inline__ void scAnemosInnerSanctumAnimateDoor(const void *steps, Sint32 x, Sint32 y)
+static __inline__ void
+scAnemosInnerSanctumAnimateDoor(const void *steps, Sint32 x, Sint32 y)
 {
     fdMapGridPlayMapEdit(steps, x, y);
 }
 
-// Unused: stills every placed actor, opens the north door or a mimic stone's door by the step cue's
-// number, and walks the leader out by the exit of that number.
+// Unused: stills every placed actor, opens the north door or a mimic stone's
+// door by the step cue's number, and walks the leader out by the exit of that
+// number.
 UNUSED void scAnemosInnerSanctumEnterTheRoom(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -1550,9 +1648,10 @@ UNUSED void scAnemosInnerSanctumEnterTheRoom(void)
     {
         Sint32 index = state->stepCue / 2 - 1;
 
-        scAnemosInnerSanctumAnimateDoor(AnemosInnerSanctumMimicStoneDoors[index].steps,
-                                        AnemosInnerSanctumMimicStoneDoors[index].x,
-                                        AnemosInnerSanctumMimicStoneDoors[index].y);
+        scAnemosInnerSanctumAnimateDoor(
+            AnemosInnerSanctumMimicStoneDoors[index].steps,
+            AnemosInnerSanctumMimicStoneDoors[index].x,
+            AnemosInnerSanctumMimicStoneDoors[index].y);
     }
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
@@ -1564,8 +1663,8 @@ UNUSED void scAnemosInnerSanctumEnterTheRoom(void)
     fdScriptEnd();
 }
 
-// The party arrives up the lift in the elevator room: it rises the last of the way into the room
-// with Felix on it and stays there.
+// The party arrives up the lift in the elevator room: it rises the last of the
+// way into the room with Felix on it and stays there.
 void scAnemosInnerSanctumArriveOnElevatorLift(void)
 {
     ACTOR *lift = fdActorGet(ACTOR_ELEVATOR_LIFT);
@@ -1580,7 +1679,8 @@ void scAnemosInnerSanctumArriveOnElevatorLift(void)
     fdScriptStartScreenTransition();
     lift->acceleration = toFIXED(1);
     lift->speedLimit   = toFIXED(1);
-    scFieldActorSetMoveTargetFX(lift, lift->x.fixed, lift->y.fixed + toFIXED(48), lift->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        lift, lift->x.fixed, lift->y.fixed + toFIXED(48), lift->z.fixed);
     scFieldActorWaitForMove(lift);
     fdScriptSetFlag(FLAG_ELEVATOR_LIFT_RISEN);
     fdScriptEnd();
@@ -1599,7 +1699,8 @@ void scAnemosInnerSanctumArriveOnMimicStonesLift(void)
     fdScriptStartScreenTransition();
     lift->acceleration = toFIXED(1);
     lift->speedLimit   = toFIXED(1);
-    scFieldActorSetMoveTargetFX(lift, lift->x.fixed, lift->y.fixed + toFIXED(48), lift->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        lift, lift->x.fixed, lift->y.fixed + toFIXED(48), lift->z.fixed);
     scFieldActorWaitForMove(lift);
     fdScriptSetFlag(FLAG_MIMIC_STONES_LIFT_RISEN);
     fdScriptEnd();
@@ -1612,10 +1713,11 @@ extern Uint16 TeleportCircleColors[];
 extern Uint16 TeleportCircleShimmerColors[];
 extern Uint16 TeleportCircleShimmerSlots[];
 
-// Sets up the room the party comes into: the gate room's lit torches and opened north door;
-// the pillars left in their places; the lifts, below or above as they last carried the party, and
-// the round switches already pressed; the cracked floors; and the mimic stones resting on their
-// buttons, their doors open.
+// Sets up the room the party comes into: the gate room's lit torches and opened
+// north door; the pillars left in their places; the lifts, below or above as
+// they last carried the party, and the round switches already pressed; the
+// cracked floors; and the mimic stones resting on their buttons, their doors
+// open.
 Sint32        scInit(void)
 {
     Sint32 scene;
@@ -1632,22 +1734,26 @@ Sint32        scInit(void)
                                (Sint32)TeleportCircleShimmerSlots);
         if (fdScriptGetFlag(FLAG_ANEMOS_VENUS_TORCH_LIT))
         {
-            scAnemosInnerSanctumLightTorch(VENUS_TORCH_X, VENUS_TORCH_Y, SPRITE_COLOR_NORMAL);
+            scAnemosInnerSanctumLightTorch(
+                VENUS_TORCH_X, VENUS_TORCH_Y, SPRITE_COLOR_NORMAL);
             fdMapGridCopyMetatilesTo(85, 34, 85, 8, 9, 8);
         }
         if (fdScriptGetFlag(FLAG_ANEMOS_MERCURY_TORCH_LIT))
         {
-            scAnemosInnerSanctumLightTorch(MERCURY_TORCH_X, MERCURY_TORCH_Y, SPRITE_COLOR_BGR);
+            scAnemosInnerSanctumLightTorch(
+                MERCURY_TORCH_X, MERCURY_TORCH_Y, SPRITE_COLOR_BGR);
             fdMapGridCopyMetatilesTo(101, 34, 101, 8, 9, 8);
         }
         if (fdScriptGetFlag(FLAG_ANEMOS_MARS_TORCH_LIT))
         {
-            scAnemosInnerSanctumLightTorch(MARS_TORCH_X, MARS_TORCH_Y, SPRITE_COLOR_RED_TINT);
+            scAnemosInnerSanctumLightTorch(
+                MARS_TORCH_X, MARS_TORCH_Y, SPRITE_COLOR_RED_TINT);
             fdMapGridCopyMetatilesTo(85, 46, 85, 20, 9, 8);
         }
         if (fdScriptGetFlag(FLAG_ANEMOS_JUPITER_TORCH_LIT))
         {
-            scAnemosInnerSanctumLightTorch(JUPITER_TORCH_X, JUPITER_TORCH_Y, SPRITE_COLOR_RBG);
+            scAnemosInnerSanctumLightTorch(
+                JUPITER_TORCH_X, JUPITER_TORCH_Y, SPRITE_COLOR_RBG);
             fdMapGridCopyMetatilesTo(101, 46, 101, 20, 9, 8);
         }
         if (fdScriptGetFlag(FLAG_ANEMOS_NORTH_DOOR_OPEN))
@@ -1666,12 +1772,15 @@ Sint32        scInit(void)
         }
         if (fdScriptGetFlag(FLAG_ANEMOS_ELEVATOR_SECOND_PILLAR_PLACED))
             fdActorSetPos(ACTOR_ELEVATOR_SECOND_PILLAR, 440, 760);
-        Call1((void (*)())fdActorPlaceBlocks, (Sint32)AnemosInnerSanctumElevatorBlocks);
+        Call1((void (*)())fdActorPlaceBlocks,
+              (Sint32)AnemosInnerSanctumElevatorBlocks);
         fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
             ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-        fdActorGet(ACTOR_ELEVATOR_LIFT)->motionFlags    = 0;
-        fdActorGet(ACTOR_ELEVATOR_LIFT)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-        if (MainRoutineStateWork.entrance == WAY_ELEVATOR_ABOVE_THE_LIFT_TO_NORTHWEST
+        fdActorGet(ACTOR_ELEVATOR_LIFT)->motionFlags = 0;
+        fdActorGet(ACTOR_ELEVATOR_LIFT)->priorityFlags |=
+            ACTOR_PRIORITY_PLATFORM;
+        if (MainRoutineStateWork.entrance
+                == WAY_ELEVATOR_ABOVE_THE_LIFT_TO_NORTHWEST
             && fdScriptGetFlag(FLAG_ELEVATOR_LIFT_RISEN))
         {
             fdActorSetAnimation(ACTOR_ELEVATOR_LIFT, ARROW_PANEL_ANIMATION_UP);
@@ -1680,7 +1789,8 @@ Sint32        scInit(void)
         if (MainRoutineStateWork.entrance == ENTRANCE_UP_THE_LIFT
             && syGameFlagGet(FLAG_ELEVATOR_LIFT_RISEN) == 0)
             scAnemosInnerSanctumArriveOnElevatorLift();
-        if (MainRoutineStateWork.entrance == WAY_ELEVATOR_ROUND_SWITCHES_TO_EAST)
+        if (MainRoutineStateWork.entrance
+            == WAY_ELEVATOR_ROUND_SWITCHES_TO_EAST)
         {
             if (fdScriptGetFlag(FLAG_ELEVATOR_LIFT_RISEN))
                 fdActorSetPos(ACTOR_ELEVATOR_LIFT, 0, 0);
@@ -1729,30 +1839,39 @@ Sint32        scInit(void)
         {
             if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
                 && !fdScriptGetFlag(FLAG_ANEMOS_BOULDER_THIRD_PILLAR_PLACED))
-                fdActorSetPosFX(ACTOR_BOULDER_THIRD_PILLAR,
-                                toFIXED(fdActorGet(ACTOR_BOULDER_PILLAR_B)->x.part[0].integer),
-                                toFIXED(fdActorGet(ACTOR_BOULDER_PILLAR_B)->z.part[0].integer));
+                fdActorSetPosFX(
+                    ACTOR_BOULDER_THIRD_PILLAR,
+                    toFIXED(
+                        fdActorGet(ACTOR_BOULDER_PILLAR_B)->x.part[0].integer),
+                    toFIXED(
+                        fdActorGet(ACTOR_BOULDER_PILLAR_B)->z.part[0].integer));
             fdActorSetPos(ACTOR_BOULDER_PILLAR_B, 728, 472);
         }
-        Call1((void (*)())fdActorPlaceBlocks, (Sint32)AnemosInnerSanctumBoulderBlocks);
+        Call1((void (*)())fdActorPlaceBlocks,
+              (Sint32)AnemosInnerSanctumBoulderBlocks);
     }
     else if (scene == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
     {
         if (fdScriptGetFlag(FLAG_ANEMOS_CRACKED_FLOOR_FIRST_PILLAR_PLACED))
             fdActorSetPos(ACTOR_CRACKED_FLOOR_FIRST_PILLAR, 264, 360);
-        Call1((void (*)())fdActorPlaceBlocks, (Sint32)AnemosInnerSanctumCrackedFloorBlocks);
+        Call1((void (*)())fdActorPlaceBlocks,
+              (Sint32)AnemosInnerSanctumCrackedFloorBlocks);
         entrance = MainRoutineStateWork.entrance;
         if (entrance
             == ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTHWEST)
         {
-            scCrackedTileFind(
-                CUE_FIRST_CRACKED_FLOOR, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 18, 68);
+            scCrackedTileFind(CUE_FIRST_CRACKED_FLOOR,
+                              FLAG_SCENE_TEMP(0x80),
+                              FLAG_AREA_TEMP(0x80),
+                              18,
+                              68);
             if (fdScriptGetFlag(FLAG_MIMIC_STONES_LIFT_RISEN) == 0)
             {
                 fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                     ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-                fdActorGet(ACTOR_CRACKED_FLOOR_LIFT)->motionFlags    = 0;
-                fdActorGet(ACTOR_CRACKED_FLOOR_LIFT)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
+                fdActorGet(ACTOR_CRACKED_FLOOR_LIFT)->motionFlags = 0;
+                fdActorGet(ACTOR_CRACKED_FLOOR_LIFT)->priorityFlags |=
+                    ACTOR_PRIORITY_PLATFORM;
             }
             else
             {
@@ -1766,7 +1885,8 @@ Sint32        scInit(void)
                 fdScriptSetFlag(FLAG_ROUND_SWITCH_PRESSED(6));
             }
             if (fdScriptGetFlag(FLAG_LIFT_READY))
-                fdActorGet(ACTOR_CRACKED_FLOOR_LIFT)->motionFlags = ACTOR_FLOATS;
+                fdActorGet(ACTOR_CRACKED_FLOOR_LIFT)->motionFlags =
+                    ACTOR_FLOATS;
             if (fdScriptGetFlag(FLAG_ROUND_SWITCH_PRESSED(0)))
                 fdMapGridCopyMetatilesTo(17, 71, 8, 69, 1, 1);
             if (fdScriptGetFlag(FLAG_ROUND_SWITCH_PRESSED(5)))
@@ -1784,26 +1904,41 @@ Sint32        scInit(void)
         }
         else if (entrance == THROUGH_FIRST_CRACKED_FLOOR)
         {
-            scCrackedTileFind(
-                CUE_FIRST_CRACKED_FLOOR, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 18, 68);
+            scCrackedTileFind(CUE_FIRST_CRACKED_FLOOR,
+                              FLAG_SCENE_TEMP(0x80),
+                              FLAG_AREA_TEMP(0x80),
+                              18,
+                              68);
             scCrackedTilePlaceLanding(
-                22, 0, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
+                22,
+                0,
+                SCENE_TRANSITION(TRANSITION_WINDOW,
+                                 WINDOW_TRANSITION_INTERLACED_WIPE));
         }
         else if (entrance == THROUGH_SECOND_CRACKED_FLOOR)
         {
-            scCrackedTileFind(
-                CUE_SECOND_CRACKED_FLOOR, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 18, 68);
+            scCrackedTileFind(CUE_SECOND_CRACKED_FLOOR,
+                              FLAG_SCENE_TEMP(0x80),
+                              FLAG_AREA_TEMP(0x80),
+                              18,
+                              68);
             if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
                 scCrackedTilePlaceLanding(
                     36,
                     -36,
-                    SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
+                    SCENE_TRANSITION(TRANSITION_WINDOW,
+                                     WINDOW_TRANSITION_INTERLACED_WIPE));
         }
-        else if (MainRoutineStateWork.entrance >= WAY_CRACKED_FLOOR_WEST_TO_SOUTHEAST
-                 && MainRoutineStateWork.entrance <= WAY_CRACKED_FLOOR_WEST_TO_SOUTHEAST + 1)
+        else if (MainRoutineStateWork.entrance
+                     >= WAY_CRACKED_FLOOR_WEST_TO_SOUTHEAST
+                 && MainRoutineStateWork.entrance
+                        <= WAY_CRACKED_FLOOR_WEST_TO_SOUTHEAST + 1)
         {
-            scCrackedTileFind(
-                CUE_SECOND_CRACKED_FLOOR, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 18, 68);
+            scCrackedTileFind(CUE_SECOND_CRACKED_FLOOR,
+                              FLAG_SCENE_TEMP(0x80),
+                              FLAG_AREA_TEMP(0x80),
+                              18,
+                              68);
         }
     }
     else if (scene == SCENE_ANEMOS_INNER_SANCTUM_MIMIC_STONES)
@@ -1818,10 +1953,13 @@ Sint32        scInit(void)
             case ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHWEST:
                 fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                     ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-                fdActorSetAnimation(ACTOR_MIMIC_STONES_LIFT, ARROW_PANEL_ANIMATION_UP);
-                fdActorGet(ACTOR_MIMIC_STONES_LIFT)->motionFlags    = 0;
-                fdActorGet(ACTOR_MIMIC_STONES_LIFT)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-                fdActorSetAnimation(ACTOR_MIMIC_STONES_LIFT, ARROW_PANEL_ANIMATION_UP);
+                fdActorSetAnimation(ACTOR_MIMIC_STONES_LIFT,
+                                    ARROW_PANEL_ANIMATION_UP);
+                fdActorGet(ACTOR_MIMIC_STONES_LIFT)->motionFlags = 0;
+                fdActorGet(ACTOR_MIMIC_STONES_LIFT)->priorityFlags |=
+                    ACTOR_PRIORITY_PLATFORM;
+                fdActorSetAnimation(ACTOR_MIMIC_STONES_LIFT,
+                                    ARROW_PANEL_ANIMATION_UP);
                 if (fdScriptGetFlag(FLAG_MIMIC_STONES_LIFT_RISEN) == 0
                     && MainRoutineStateWork.entrance
                            == ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHWEST)
@@ -1882,7 +2020,8 @@ Sint32 scPrepareMap(void)
 
 #include "shared/field_effect_set_sprite_priority.c"
 
-// An effect's update: moves it by its velocity, grows it by its scale rates and spins its sprite.
+// An effect's update: moves it by its velocity, grows it by its scale rates and
+// spins its sprite.
 void scEffectMoveLocal(FIELD_OBJECT *object)
 {
     Sint32     x;
@@ -1904,9 +2043,9 @@ void scEffectMoveLocal(FIELD_OBJECT *object)
 extern Sint32 FieldEffectDurationScripts[];
 void          scEffectSetSpritePriority(ACTOR *actor, Sint32 priority);
 
-// As scFieldEffectSpawn, the effect taking the leader's sprite priority and moved by
-// scEffectMoveLocal: the shared spawner's update and priority setter are fixed, so this copy is
-// written out too.
+// As scFieldEffectSpawn, the effect taking the leader's sprite priority and
+// moved by scEffectMoveLocal: the shared spawner's update and priority setter
+// are fixed, so this copy is written out too.
 void          scFieldEffectSpawnLocal(Sint32                x,
                                       Sint32                y,
                                       Sint32                z,
@@ -1916,7 +2055,8 @@ void          scFieldEffectSpawnLocal(Sint32                x,
                                       Uint32                flags,
                                       const EFFECT_OPTIONS *options)
 {
-    FIELD_EFFECT *party = ((FIELD_EFFECT *)fdActorGetById(MainRoutineStateWork.leaderActorId));
+    FIELD_EFFECT *party =
+        ((FIELD_EFFECT *)fdActorGetById(MainRoutineStateWork.leaderActorId));
     FIELD_EFFECT *effect;
     FIELD_SPR    *sprite;
     const Sint32 *script;
@@ -1925,13 +2065,15 @@ void          scFieldEffectSpawnLocal(Sint32                x,
     if ((flags & EFFECT_USE_TYPE) != 0 && options != 0)
         effect = (FIELD_EFFECT *)syImportActorCreate(options->type, x, y, z);
     else
-        effect = (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
+        effect =
+            (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
     if (effect == 0)
         return;
 
     sprite = effect->sprite;
     fdActorSelectAnimation(effect, (flags + 1) & EFFECT_SCRIPT_MASK);
-    fdActorStartScript(effect, FieldEffectDurationScripts[flags & EFFECT_SCRIPT_MASK]);
+    fdActorStartScript(effect,
+                       FieldEffectDurationScripts[flags & EFFECT_SCRIPT_MASK]);
     effect->motionFlags = 0;
     fdActorSetSpriteFlags(effect, 0);
     effect->update     = scEffectMoveLocal;
@@ -1969,14 +2111,14 @@ void          scFieldEffectSpawnLocal(Sint32                x,
         if (start != 0)
         {
             effect->scaleRateX = (targetX - effect->scaleX) / count;
-            effect->scaleRateY =
-                (options->targetScaleY - effect->scaleY) / script[EFFECT_SCRIPT_REPEAT_COUNT];
+            effect->scaleRateY = (options->targetScaleY - effect->scaleY)
+                               / script[EFFECT_SCRIPT_REPEAT_COUNT];
         }
         else
         {
             effect->scaleRateX = (targetX - toFIXED(1)) / count;
-            effect->scaleRateY =
-                (options->targetScaleY - toFIXED(1)) / script[EFFECT_SCRIPT_REPEAT_COUNT];
+            effect->scaleRateY = (options->targetScaleY - toFIXED(1))
+                               / script[EFFECT_SCRIPT_REPEAT_COUNT];
         }
     }
     if ((flags & EFFECT_USE_SCRIPT) != 0)
@@ -2043,15 +2185,16 @@ void scCrackedTileDropIn(void)
         velocity[2]  = sySin(angle);
         velocity[0] += velocity[0] >> 1;
         velocity[0] += (syRandom() * (toFIXED(3) / 4) >> 16) - (toFIXED(3) / 8);
-        velocity[2] += (syRandom() * (toFIXED(3) / 8) >> 16) - (toFIXED(3) / 16);
+        velocity[2] +=
+            (syRandom() * (toFIXED(3) / 8) >> 16) - (toFIXED(3) / 16);
         scFieldEffectSpawnLocal(leader->x.fixed,
                                 leader->y.fixed,
                                 leader->z.fixed,
                                 velocity[0],
                                 velocity[1],
                                 velocity[2],
-                                EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE
-                                    | EFFECT_SCRIPT_MEDIUM,
+                                EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE
+                                    | EFFECT_USE_PALETTE | EFFECT_SCRIPT_MEDIUM,
                                 &options);
     }
     fdScriptPlaySound(SE_THUMP);

@@ -1,9 +1,10 @@
-// The Game Ticket counter, the gift items and every shop's stock. Part of shop.c.
+// The Game Ticket counter, the gift items and every shop's stock. Part of
+// shop.c.
 
 #include "shop_internal.h"
 
-// Gives a Game Ticket once the party's spending in shops reaches the next ticket's cost, and lets
-// the player choose who takes it.
+// Gives a Game Ticket once the party's spending in shops reaches the next
+// ticket's cost, and lets the player choose who takes it.
 void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
 {
     SHOP_STATE *shop = MenuState;
@@ -18,11 +19,12 @@ void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
     redraw            = 1;
     unitId            = 0;
     savedSelectedItem = shop->selectedItem;
-    creditCost        = ShopGameTicketCreditCosts[MainRoutineStateWork.holdings.shopGifts];
-    memberIndex       = 0;
+    creditCost =
+        ShopGameTicketCreditCosts[MainRoutineStateWork.holdings.shopGifts];
+    memberIndex = 0;
 
-    // A ticket is paid for by the coins already spent, which it uses up; the party's coins are left
-    // alone.
+    // A ticket is paid for by the coins already spent, which it uses up; the
+    // party's coins are left alone.
     if (creditCost > MainRoutineStateWork.holdings.shopCredit)
         return;
     shop->selectedItem = ITEM_GAME_TICKET;
@@ -38,9 +40,10 @@ void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
     {
         if (redraw != 0)
         {
-            redraw      = 0;
-            memberIndex = (memberIndex + shop->partyMemberCount) % shop->partyMemberCount;
-            unitId      = shop->partyMemberIds[memberIndex];
+            redraw = 0;
+            memberIndex =
+                (memberIndex + shop->partyMemberCount) % shop->partyMemberCount;
+            unitId = shop->partyMemberIds[memberIndex];
             mnCursorPlace(window, memberIndex * 24 - 12, 0);
             shop->cursorMoveTicks = 3;
             mnShopDrawParty(window, memberIndex, shop->selectedItem);
@@ -48,19 +51,22 @@ void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
         }
         if ((PerPush & KEY_A) != 0)
         {
-            // The ticket goes into the pack to see that it fits, and comes out again until the
-            // shopkeeper has handed it over.
+            // The ticket goes into the pack to see that it fits, and comes out
+            // again until the shopkeeper has handed it over.
             slot = gmInventoryAddItemStub(unitId, shop->selectedItem);
             if (slot < 0)
             {
                 sySoundPlayStub(SE_MENU_CANCEL);
                 mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);
-                mnMessageArgumentPushStub(shop->selectedItem, MESSAGE_ARGUMENT_ITEM);
+                mnMessageArgumentPushStub(shop->selectedItem,
+                                          MESSAGE_ARGUMENT_ITEM);
                 if (gmInventoryCountStub(unitId) == INVENTORY_SLOTS)
-                    // "Your pack is full, (the member). Who will you give this to?"
+                    // "Your pack is full, (the member). Who will you give this
+                    // to?"
                     mnShopShowKeeperMessage(MsgPackFull);
                 else
-                    // "You can't carry any more of this item, (the member), so who gets it?"
+                    // "You can't carry any more of this item, (the member), so
+                    // who gets it?"
                     mnShopShowKeeperMessage(MsgCannotCarryItem);
                 continue;
             }
@@ -103,8 +109,8 @@ Sint32 mnShopStockGetRowCount(void)
     return SHOP_STOCK_ROWS;
 }
 
-// Adds a shop's artifacts to the shared stock on its first visit, so an item two shops list can be
-// bought twice.
+// Adds a shop's artifacts to the shared stock on its first visit, so an item
+// two shops list can be bought twice.
 void mnShopStockAddArtifacts(Sint32 stockRow)
 {
     const Sint16 *stockEntries;
@@ -136,8 +142,8 @@ void mnShopStockAddArtifacts(Sint32 stockRow)
     }
 }
 
-// Copies the shop's ordinary stock, up to 24 items, to `output` with a 0 after, and returns how
-// many.
+// Copies the shop's ordinary stock, up to 24 items, to `output` with a 0 after,
+// and returns how many.
 Sint32 mnShopStockCopyItems(Sint32 stockRow, Sint16 *output)
 {
     const Sint16 *src;
@@ -165,7 +171,8 @@ Sint32 mnShopStockCopyItems(Sint32 stockRow, Sint16 *output)
     return count;
 }
 
-// Returns the shop's type from the last column of its stock row (enum SHOP_TYPE).
+// Returns the shop's type from the last column of its stock row (enum
+// SHOP_TYPE).
 Sint32 mnShopStockGetType(Sint32 stockRow)
 {
     return ShopStockTable[stockRow][SHOP_STOCK_TYPE];

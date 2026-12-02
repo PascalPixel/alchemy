@@ -1,7 +1,8 @@
 // Swelling arcs around a caster or target. Part of field_psynergy.c.
 #define ARC_GROUPS_WAIT_TICKS 90
 
-// Waits, at most ARC_GROUPS_WAIT_TICKS, until both pairs of swelling arcs have run their 32 ticks.
+// Waits, at most ARC_GROUPS_WAIT_TICKS, until both pairs of swelling arcs have
+// run their 32 ticks.
 void fdBattleEffectWaitForArcGroups(void)
 {
     ARC_EFFECT_STATE *state = RamHeapSlots->arcEffect;
@@ -16,8 +17,8 @@ void fdBattleEffectWaitForArcGroups(void)
     }
 }
 
-// Per-tick update: flashes an actor white for 2 ticks in every 4 and spawns the swelling arcs on it
-// every 16.
+// Per-tick update: flashes an actor white for 2 ticks in every 4 and spawns the
+// swelling arcs on it every 16.
 void fdEffectFlickerActorAndSpawnArcs(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
@@ -34,8 +35,8 @@ void fdEffectFlickerActorAndSpawnArcs(ACTOR *actor)
     }
 }
 
-// Per-tick update: cycles an actor through colour modes 0 to 5, one step every 2 ticks, and spawns
-// the swelling arcs on it every 16.
+// Per-tick update: cycles an actor through colour modes 0 to 5, one step every
+// 2 ticks, and spawns the swelling arcs on it every 16.
 void fdEffectCycleActorAndSpawnArcs(ACTOR *actor)
 {
     if (TickCount & 1)
@@ -62,8 +63,9 @@ void fdBattleEffectSetObjectUpdateMode(ACTOR *actor, Sint32 mode)
     }
 }
 
-// Sets up the current group's two arc sprites from the effect's tiles, at the target's priority,
-// then restarts that group's age, records the target and switches to the other group.
+// Sets up the current group's two arc sprites from the effect's tiles, at the
+// target's priority, then restarts that group's age, records the target and
+// switches to the other group.
 void fdBattleEffectSpawnScaledArcObjects(ACTOR *target)
 {
     ARC_EFFECT_STATE *state = RamHeapSlots->arcEffect;
@@ -85,9 +87,10 @@ void fdBattleEffectSpawnScaledArcObjects(ACTOR *target)
     state->group      ^= 1;
 }
 
-// Each tick: draws the two pairs of swelling arcs on their actor: each pair swells and shrinks over
-// 32 ticks (scale sin(age / 64 turn)) as it rises a pixel a tick, the second arc of a pair upside
-// down, one in front of the actor and one behind.
+// Each tick: draws the two pairs of swelling arcs on their actor: each pair
+// swells and shrinks over 32 ticks (scale sin(age / 64 turn)) as it rises a
+// pixel a tick, the second arc of a pair upside down, one in front of the actor
+// and one behind.
 void fdBattleEffectUpdateArcEffect(void)
 {
     ARC_EFFECT_STATE *state  = RamHeapSlots->arcEffect;
@@ -141,9 +144,10 @@ void fdBattleEffectUpdateArcEffect(void)
 // fdBattleEffectUpdateArcEffect with no pair showing.
 void fdBattleEffectStartArcEffect(void)
 {
-    ARC_EFFECT_STATE *state = syHeapSlotAllocate(HEAP_SLOT_ARC_EFFECT, sizeof(*state));
+    ARC_EFFECT_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_ARC_EFFECT, sizeof(*state));
 
-    state->resource         = syVRAMCacheFindFreeEntry();
+    state->resource = syVRAMCacheFindFreeEntry();
     syVRAMCacheLoad(state->resource, 256, FieldEffectSparkTiles);
     state->group  = 0;
     state->age[0] = ARC_GROUP_UNSPAWNED;
@@ -152,7 +156,8 @@ void fdBattleEffectStartArcEffect(void)
     sySetEvent((Sint32)fdBattleEffectUpdateArcEffect, EVENT_PASS_TICK);
 }
 
-// Ends the swelling arcs: frees their tiles and their state, and stops their event.
+// Ends the swelling arcs: frees their tiles and their state, and stops their
+// event.
 void fdBattleEffectEndArcEffect(void)
 {
     ARC_EFFECT_STATE *state = RamHeapSlots->arcEffect;

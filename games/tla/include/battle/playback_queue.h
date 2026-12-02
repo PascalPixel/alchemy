@@ -1,29 +1,34 @@
 #ifndef ALCHEMY_PLAYBACK_QUEUE_H
 #define ALCHEMY_PLAYBACK_QUEUE_H
 
-// The battle event queue: the names, numbers, messages, hits and defeats an action queues for its
-// playback to show in order.
+// The battle event queue: the names, numbers, messages, hits and defeats an
+// action queues for its playback to show in order.
 
 #include "edition.h"
 #include "static_assert.h"
 
-// The most events a playback queues (BATTLE_PLAYBACK_STATE's opcodes and operands).
+// The most events a playback queues (BATTLE_PLAYBACK_STATE's opcodes and
+// operands).
 enum
 {
     BATTLE_PLAYBACK_CAPACITY = 64
 };
 
-// BATTLE_PLAYBACK_STATE.phase: how far btPlaybackRun has got through the plan's targets.
+// BATTLE_PLAYBACK_STATE.phase: how far btPlaybackRun has got through the plan's
+// targets.
 typedef enum BATTLE_PLAYBACK_PHASE
 {
-    BATTLE_PLAYBACK_PHASE_IDLE           = 0, // paused until the effect resumes it
-    BATTLE_PLAYBACK_PHASE_RESOLVE_TARGET = 1, // resolves the next target's events
-    BATTLE_PLAYBACK_PHASE_DISPATCH       = 2, // plays the queued events in order
+    BATTLE_PLAYBACK_PHASE_IDLE           = 0, // paused until the effect resumes
+                                              // it
+    BATTLE_PLAYBACK_PHASE_RESOLVE_TARGET = 1, // resolves the next target's
+                                              // events
+    BATTLE_PLAYBACK_PHASE_DISPATCH       = 2, // plays the queued events in
+                                              // order
     BATTLE_PLAYBACK_PHASE_READY          = 4  // every target has been played
 } BATTLE_PLAYBACK_PHASE;
 
-// The battle event queue: up to 64 events, each an opcode (enum BATTLE_PLAYBACK_COMMAND) and one
-// operand, in the order they play.
+// The battle event queue: up to 64 events, each an opcode (enum
+// BATTLE_PLAYBACK_COMMAND) and one operand, in the order they play.
 typedef struct BATTLE_PLAYBACK_QUEUE
 {
     Uint8  opcodes[BATTLE_PLAYBACK_CAPACITY];
@@ -37,9 +42,10 @@ STATIC_ASSERT(offsetof(BATTLE_PLAYBACK_QUEUE, operands) == 64);
 STATIC_ASSERT(offsetof(BATTLE_PLAYBACK_QUEUE, targetIndex) == 320);
 STATIC_ASSERT(offsetof(BATTLE_PLAYBACK_QUEUE, count) == 324);
 
-// The battle events btPlaybackPush queues, each with one operand, for btPlaybackRun (or
-// btPlaybackRunAll) to play in order. The names, numbers and messages build what the player reads:
-// the arguments first, then the message that shows them.
+// The battle events btPlaybackPush queues, each with one operand, for
+// btPlaybackRun (or btPlaybackRunAll) to play in order. The names, numbers and
+// messages build what the player reads: the arguments first, then the message
+// that shows them.
 typedef enum BATTLE_PLAYBACK_COMMAND
 {
     PLAYBACK_UNIT_NAME       = 0,  // a unit's name for the next message
@@ -57,6 +63,7 @@ typedef enum BATTLE_PLAYBACK_COMMAND
     PLAYBACK_REMOVE_UNIT     = 12, // an enemy leaves the battle
     PLAYBACK_DJINN_BONUS     = 13, // later defeats give the Djinn bonus
     PLAYBACK_SOUND           = 14, // plays a sound
-    PLAYBACK_BLOW_AWAY       = 15  // the unit leaves the lists, as one that flees
+    PLAYBACK_BLOW_AWAY       = 15  // the unit leaves the lists, as one that
+                                   // flees
 } BATTLE_PLAYBACK_COMMAND;
 #endif

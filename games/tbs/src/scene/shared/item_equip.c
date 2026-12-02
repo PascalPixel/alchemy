@@ -1,4 +1,5 @@
-// Colosseum Final 1, 2 and 3, and Goma Cave Entrance: giving a character an item and putting it on.
+// Colosseum Final 1, 2 and 3, and Goma Cave Entrance: giving a character an
+// item and putting it on.
 
 #include "game/inventory.h"
 

@@ -1,14 +1,16 @@
 // ags-text.c
 //
-// Encode an editable PO catalogue as assembly or C message declarations. Catalogue parsing, symbol
-// conversion, and context compression have separate owners. Assembly mode validates message text
-// before replacing a file; --header emits IDs without encoding.
+// Encode an editable PO catalogue as assembly or C message declarations.
+// Catalogue parsing, symbol conversion, and context compression have separate
+// owners. Assembly mode validates message text before replacing a file;
+// --header emits IDs without encoding.
 #include "text.h"
 
 int main(int argc, char **argv)
 {
-    const char *usage = "usage: ags-text CATALOG.po OUTPUT.inc|OUTPUT.h [--label NAME] "
-                        "[--header] [--as-value] [--charmap FILE]";
+    const char *usage =
+        "usage: ags-text CATALOG.po OUTPUT.inc|OUTPUT.h [--label NAME] "
+        "[--header] [--as-value] [--charmap FILE]";
     startTool(argc, argv, usage);
     if (argc < 3)
         fail("%s", usage);
@@ -46,16 +48,17 @@ int main(int argc, char **argv)
                       (unsigned long long)number(c.messages[i].id, 10, 65535));
         print(&out, "#define TEXT_MESSAGE_NUMBER_MsgEnd %zu\n", c.count);
         if (asValue)
-            print(&out,
-                  "/* A message's name is its linker symbol, whose value is the "
-                  "message's\n * number. C can name a link-time value only as an "
-                  "address, so each\n * name below stands for that address read "
-                  "as an "
-                  "s32. A macro is not\n * expanded again inside its own "
-                  "replacement "
-                  "(C89 3.8.3.4): the name in\n * the cast is the symbol, which "
-                  "the "
-                  "code still loads from a relocated\n * pool word. */\n");
+            print(
+                &out,
+                "/* A message's name is its linker symbol, whose value is the "
+                "message's\n * number. C can name a link-time value only as an "
+                "address, so each\n * name below stands for that address read "
+                "as an "
+                "s32. A macro is not\n * expanded again inside its own "
+                "replacement "
+                "(C89 3.8.3.4): the name in\n * the cast is the symbol, which "
+                "the "
+                "code still loads from a relocated\n * pool word. */\n");
         for (size_t i = 0; i <= c.count; i++)
         {
             const char *name = i == c.count ? "MsgEnd" : c.messages[i].name;

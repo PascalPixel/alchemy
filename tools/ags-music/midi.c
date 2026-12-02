@@ -1,8 +1,9 @@
 // midi.c
 //
-// Read standard MIDI tracks while retaining order and absolute ticks. Track parsing expands MIDI
-// running status but keeps metadata and channel payloads intact. The sequence converter decides
-// which events have meaning to the sound driver.
+// Read standard MIDI tracks while retaining order and absolute ticks. Track
+// parsing expands MIDI running status but keeps metadata and channel payloads
+// intact. The sequence converter decides which events have meaning to the sound
+// driver.
 #include "midi.h"
 
 static unsigned be16(const uint8_t *p)
@@ -36,8 +37,8 @@ static uint32_t vlq(const Buffer *data, size_t *at)
     fail("overlong MIDI variable-length quantity");
 }
 
-// Only channel events can reuse running status. Metadata and system-exclusive events clear it
-// before the next event is read.
+// Only channel events can reuse running status. Metadata and system-exclusive
+// events clear it before the next event is read.
 static Track track(const uint8_t *bytes, size_t size)
 {
     Buffer   data    = {(uint8_t *)bytes, size, size};
@@ -87,7 +88,8 @@ static Track track(const uint8_t *bytes, size_t size)
             for (size_t i = 0; i < length; i++)
                 if (event.data.data[i] >= 128)
                     fail("invalid MIDI channel parameter");
-        result.events                 = resize(result.events, result.count + 1, sizeof(MidiEvent));
+        result.events =
+            resize(result.events, result.count + 1, sizeof(MidiEvent));
         result.events[result.count++] = event;
     }
     return result;
@@ -95,7 +97,8 @@ static Track track(const uint8_t *bytes, size_t size)
 
 Midi readMidi(const Buffer *data)
 {
-    if (data->len < 14 || memcmp(data->data, "MThd", 4) || be32(data->data + 4) != 6)
+    if (data->len < 14 || memcmp(data->data, "MThd", 4)
+        || be32(data->data + 4) != 6)
         fail("invalid MIDI header");
     unsigned format = be16(data->data + 8), count = be16(data->data + 10),
              division = be16(data->data + 12);

@@ -1,5 +1,5 @@
-// Drawing sprites: composing their animations' pictures and placing projected sprites on screen.
-// Part of field.c.
+// Drawing sprites: composing their animations' pictures and placing projected
+// sprites on screen. Part of field.c.
 
 #include "field/facing.h"
 #include "macros.h"
@@ -12,14 +12,16 @@ typedef enum SPR_PICTURE_CODEC
     SPRITE_PICTURE_LZ        = 3  // LZ-compressed
 } SPR_PICTURE_CODEC;
 
-// Facing table `table`'s entry for facing angle `direction`, the turn cut into as many sectors as
-// the table has entries.
-#define FACING_TABLE_ENTRY(table, direction) ((table)[FACING_SECTOR(direction, ARRAY_COUNT(table))])
+// Facing table `table`'s entry for facing angle `direction`, the turn cut into
+// as many sectors as the table has entries.
+#define FACING_TABLE_ENTRY(table, direction)                                   \
+    ((table)[FACING_SECTOR(direction, ARRAY_COUNT(table))])
 
-// Runs each of the sprite's sprite animations on to its next stop (an end, hold, jump or play
-// command), taking the pictures and settings on the way, and leaves the stop to run next; marks the
-// sprite and each sprite animation changed. The battle's motion calls it before it releases a
-// borrowed sprite buffer.
+// Runs each of the sprite's sprite animations on to its next stop (an end,
+// hold, jump or play command), taking the pictures and settings on the way, and
+// leaves the stop to run next; marks the sprite and each sprite animation
+// changed. The battle's motion calls it before it releases a borrowed sprite
+// buffer.
 void fdSpriteSkipToStop(SPR *sprite)
 {
     Sint32 i;
@@ -38,17 +40,21 @@ void fdSpriteSkipToStop(SPR *sprite)
             argument = spriteAnimation->script[spriteAnimation->scriptOffset++];
             switch (command)
             {
-                case ANIMCMD_SET_KIND                            : spriteAnimation->kind = argument; continue;
-                case ANIMCMD_OFFSET_X                            : sprite->offsetX = argument; continue;
-                case ANIMCMD_OFFSET_Y                            : sprite->offsetY = argument; continue;
-                case ANIMCMD_BLANK                               : spriteAnimation->pictureBase = SPRITE_PICTURE_NONE; continue;
+                case ANIMCMD_SET_KIND:
+                    spriteAnimation->kind = argument;
+                    continue;
+                case ANIMCMD_OFFSET_X: sprite->offsetX = argument; continue;
+                case ANIMCMD_OFFSET_Y: sprite->offsetY = argument; continue;
+                case ANIMCMD_BLANK:
+                    spriteAnimation->pictureBase = SPRITE_PICTURE_NONE;
+                    continue;
                 case ANIMCMD_UNUSED_FIRST ... ANIMCMD_UNUSED_LAST:
                 case ANIMCMD_SOUND                               : continue;
-                default                                          : spriteAnimation->pictureBase = command; continue;
-                case ANIMCMD_END                                 :
-                case ANIMCMD_HOLD                                :
-                case ANIMCMD_JUMP                                :
-                case ANIMCMD_PLAY                                : break;
+                default: spriteAnimation->pictureBase = command; continue;
+                case ANIMCMD_END :
+                case ANIMCMD_HOLD:
+                case ANIMCMD_JUMP:
+                case ANIMCMD_PLAY: break;
             }
             break;
         }
@@ -58,10 +64,10 @@ void fdSpriteSkipToStop(SPR *sprite)
     }
 }
 
-// Advances a sprite's animations by one tick, picks each sprite animation's picture for the facing
-// direction, and when any picture changed redraws the sprite: the sprite animations composed by
-// priority into one pixel buffer, an optional outline, and the result uploaded to the sprite's VRAM
-// tiles.
+// Advances a sprite's animations by one tick, picks each sprite animation's
+// picture for the facing direction, and when any picture changed redraws the
+// sprite: the sprite animations composed by priority into one pixel buffer, an
+// optional outline, and the result uploaded to the sprite's VRAM tiles.
 Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
 {
     Bool                mirrored;
@@ -132,7 +138,7 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
                     sprite->count--;
                     picture = SPRITE_PICTURE_NONE;
                     goto select_direction;
-                case ANIMCMD_UNUSED_FIRST:
+                case ANIMCMD_UNUSED_FIRST                    :
                 case ANIMCMD_WAIT + 1 ... ANIMCMD_UNUSED_LAST: break;
                 default:
                     layer->pictureBase  = picture;
@@ -152,20 +158,25 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
                 break;
             case ANIM_FACING_FRONT_BACK:
             case ANIM_FACING_TWO_PART:
-                facing = FACING_TABLE_ENTRY(AnimationFacingFrontBack, direction);
+                facing =
+                    FACING_TABLE_ENTRY(AnimationFacingFrontBack, direction);
                 break;
             case ANIM_FACING_FRONT_BACK_SWAPPED:
-                facing = FACING_TABLE_ENTRY(AnimationFacingFrontBackSwapped, direction);
+                facing = FACING_TABLE_ENTRY(AnimationFacingFrontBackSwapped,
+                                            direction);
                 break;
             case ANIM_FACING_THREE_PICTURES:
-                facing = FACING_TABLE_ENTRY(AnimationFacingThreePictures, direction);
+                facing =
+                    FACING_TABLE_ENTRY(AnimationFacingThreePictures, direction);
                 break;
             case ANIM_FACING_FIVE_PICTURES:
-                facing = FACING_TABLE_ENTRY(AnimationFacingFivePictures, direction);
+                facing =
+                    FACING_TABLE_ENTRY(AnimationFacingFivePictures, direction);
                 break;
             case ANIM_FACING_EIGHT_PICTURES:
                 // Half a sector on, so each sector is centred on its direction.
-                facing = AnimationFacingEightPictures[FACING_SECTOR(direction + FACING_STEP, 8)];
+                facing = AnimationFacingEightPictures[FACING_SECTOR(
+                    direction + FACING_STEP, 8)];
                 break;
             default: facing = 0; break;
         }
@@ -181,7 +192,8 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
 
     if (sprite->flags & SPRITE_FLAG_KEEP_PICTURE)
     {
-        if (FACING_TABLE_ENTRY(AnimationFacingFrontBack, direction) & ANIM_FACING_MIRRORED)
+        if (FACING_TABLE_ENTRY(AnimationFacingFrontBack, direction)
+            & ANIM_FACING_MIRRORED)
             mirrored = TRUE;
     }
     else if (sprite->dirty != 0)
@@ -237,36 +249,47 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
                 if (layer->colorMode != 0)
                 {
                     unpacked = syHeapAllocate(1024);
-                    decodePicture(fdDecompressLZ(layer->pictures[layer->picture], unpacked),
-                                  pixels,
-                                  layer->colorMode);
+                    decodePicture(
+                        fdDecompressLZ(layer->pictures[layer->picture],
+                                       unpacked),
+                        pixels,
+                        layer->colorMode);
                     syHeapRelease(unpacked);
                 }
                 else
                 {
-                    decoded = syDecompressSpritePicture(layer->pictures[layer->picture], pixels);
+                    decoded = syDecompressSpritePicture(
+                        layer->pictures[layer->picture], pixels);
                     if (decoded != 0)
                         decodePicture(decoded, pixels, 0);
                 }
             }
             else
             {
-                decodePicture(layer->pictures[layer->picture], pixels, layer->colorMode);
+                decodePicture(
+                    layer->pictures[layer->picture], pixels, layer->colorMode);
             }
         }
 
-        if (sprite->flags & (SPRITE_FLAG_OUTLINED | SPRITE_FLAG_SHADED | SPRITE_FLAG_SUNK))
+        if (sprite->flags
+            & (SPRITE_FLAG_OUTLINED | SPRITE_FLAG_SHADED | SPRITE_FLAG_SUNK))
         {
             if (sprite->flags & SPRITE_FLAG_OUTLINED)
             {
                 OUTLINE_FN outline;
 
-                RAM_CODE_LOAD(outline, fdGridDrawOutlineCode, GridDrawOutlineCodeSize);
-                outline(sprite->width, sprite->height, pixels, system->edge, system->fill);
+                RAM_CODE_LOAD(
+                    outline, fdGridDrawOutlineCode, GridDrawOutlineCodeSize);
+                outline(sprite->width,
+                        sprite->height,
+                        pixels,
+                        system->edge,
+                        system->fill);
                 syHeapRelease(outline);
             }
-            // A sunk sprite's picture is pushed down sunkRows rows, into the ground, with its
-            // bottom four rows left clear; a shaded one has its bottom sunkRows rows tinted.
+            // A sunk sprite's picture is pushed down sunkRows rows, into the
+            // ground, with its bottom four rows left clear; a shaded one has
+            // its bottom sunkRows rows tinted.
             if (sprite->flags & SPRITE_FLAG_SUNK)
             {
                 Sint32  height;
@@ -319,7 +342,8 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
 
         tile = syVRAMCacheLoad(sprite->slot, size, 0);
         vram = (void *)(tile * TILE_SIZE_4BPP + OBJ_VRAM0);
-        ((UPLOAD_FN)RamHeapSlots->pictureUploader)(pixels, sprite->width, sprite->height, vram);
+        ((UPLOAD_FN)RamHeapSlots->pictureUploader)(
+            pixels, sprite->width, sprite->height, vram);
         sprite->image.tile  = tile;
         sprite->dirty       = 0;
         system->used       += size;
@@ -331,11 +355,16 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
     return mirrored;
 }
 
-// Positions a sprite's image (part 0) and shadow (part 1) on the screen: the image centred on
-// screenX and raised height above screenY, the shadow at groundHeight. scale is the sprite's (x, y)
-// scale (16.16); above 1.0 both parts use the double-size affine mode.
-void fdRenderPlaceSpritePartPair(
-    SPR *sprite, FIXED screenX, Sint32 height, Sint32 screenY, Sint32 groundHeight, FIXED *scale)
+// Positions a sprite's image (part 0) and shadow (part 1) on the screen: the
+// image centred on screenX and raised height above screenY, the shadow at
+// groundHeight. scale is the sprite's (x, y) scale (16.16); above 1.0 both
+// parts use the double-size affine mode.
+void fdRenderPlaceSpritePartPair(SPR   *sprite,
+                                 FIXED  screenX,
+                                 Sint32 height,
+                                 Sint32 screenY,
+                                 Sint32 groundHeight,
+                                 FIXED *scale)
 {
     Uint32              halfWidth  = sprite->width >> 1;
     Uint32              halfHeight = sprite->height / 2;
@@ -358,7 +387,8 @@ void fdRenderPlaceSpritePartPair(
     }
     x = FIXEDtoINT(screenX) - halfWidth;
     y = FIXEDtoINT(screenY - height) - halfHeight
-      - FIXEDtoINT(((sprite->height / 2) - sprite->offsetY) * scaleY + (toFIXED(1) - 1));
+      - FIXEDtoINT(((sprite->height / 2) - sprite->offsetY) * scaleY
+                   + (toFIXED(1) - 1));
     sprite->image.affine = affine;
     sprite->image.x      = x;
     sprite->image.y      = y;
@@ -370,15 +400,18 @@ void fdRenderPlaceSpritePartPair(
     shadow->y            = y;
 }
 
-// The depth slot fdRenderApplyProjectedPlacement gives a sprite's shadow: two behind the sprite's
-// own, PLACEMENT_IMAGE_DEPTH (field/field.h).
+// The depth slot fdRenderApplyProjectedPlacement gives a sprite's shadow: two
+// behind the sprite's own, PLACEMENT_IMAGE_DEPTH (field/field.h).
 #define PLACEMENT_SHADOW_DEPTH (PLACEMENT_IMAGE_DEPTH - 2)
 
-// Places a sprite for the scrolling camera and queues it for drawing: the sprite at the screen
-// point of a projected position (x, height, y, ground), scaled by scale[0] and scale[1] and turned
-// by its rotation, and its shadow on the ground below; both go into the depth list by their screen
-// row.
-void fdRenderApplyProjectedPlacement(SPR *sprite, Sint32 *pos, Sint32 *scale, Sint32 mode)
+// Places a sprite for the scrolling camera and queues it for drawing: the
+// sprite at the screen point of a projected position (x, height, y, ground),
+// scaled by scale[0] and scale[1] and turned by its rotation, and its shadow on
+// the ground below; both go into the depth list by their screen row.
+void fdRenderApplyProjectedPlacement(SPR    *sprite,
+                                     Sint32 *pos,
+                                     Sint32 *scale,
+                                     Sint32  mode)
 {
     Sint32              matrix;
     Uint32              halfWidth;
@@ -411,7 +444,8 @@ void fdRenderApplyProjectedPlacement(SPR *sprite, Sint32 *pos, Sint32 *scale, Si
     pz         = *pos++;
     pw         = *pos;
     flip       = fdSpriteComposePicture(sprite, mode);
-    if (flip == 0 && scaleX == toFIXED(1) && scaleY == scaleX && sprite->rotation == 0)
+    if (flip == 0 && scaleX == toFIXED(1) && scaleY == scaleX
+        && sprite->rotation == 0)
     {
         affine = OAM_AFFINE_OFF;
         matrix = 0;
@@ -441,7 +475,8 @@ void fdRenderApplyProjectedPlacement(SPR *sprite, Sint32 *pos, Sint32 *scale, Si
         part->affine = OAM_AFFINE_OFF;
         part->x      = FIXEDtoINT(px) - SHADOW_HALF_WIDTH;
         part->y      = y;
-        syOAMAddSpriteAtDepthClamped(part, FIXEDtoINT(pz + pw) + PLACEMENT_SHADOW_DEPTH);
+        syOAMAddSpriteAtDepthClamped(
+            part, FIXEDtoINT(pz + pw) + PLACEMENT_SHADOW_DEPTH);
     }
 
     if (scaleX == 0 || scaleY == 0)
@@ -464,8 +499,10 @@ void fdRenderApplyProjectedPlacement(SPR *sprite, Sint32 *pos, Sint32 *scale, Si
         anchorY        = syMulFX(cos, offsetY) - syMulFX(sin, offsetX);
     }
     x = FIXEDtoINT(px) - halfWidth + FIXEDtoINT(anchorX + (toFIXED(1) - 1));
-    y = FIXEDtoINT(pz - py) - halfHeight - FIXEDtoINT(anchorY + (toFIXED(1) - 1));
-    // Only the right and bottom edges are tested; OAM wraps a negative position.
+    y = FIXEDtoINT(pz - py) - halfHeight
+      - FIXEDtoINT(anchorY + (toFIXED(1) - 1));
+    // Only the right and bottom edges are tested; OAM wraps a negative
+    // position.
     if (x < DISPLAY_WIDTH && y < DISPLAY_HEIGHT)
     {
         part              = &sprite->image;
@@ -473,13 +510,15 @@ void fdRenderApplyProjectedPlacement(SPR *sprite, Sint32 *pos, Sint32 *scale, Si
         part->y           = y;
         part->affine      = affine;
         part->affineIndex = matrix;
-        syOAMAddSpriteAtDepthClamped(part, FIXEDtoINT(py + pz) + PLACEMENT_IMAGE_DEPTH);
+        syOAMAddSpriteAtDepthClamped(
+            part, FIXEDtoINT(py + pz) + PLACEMENT_IMAGE_DEPTH);
     }
 }
 
-// fdRenderApplyProjectedPlacement into the given draw slot: the sprite and its shadow both go to
-// depth, and mode chooses the picture as facing does there. Unlike it, it also moves a double-size
-// sprite's shadow out by twice its half size.
+// fdRenderApplyProjectedPlacement into the given draw slot: the sprite and its
+// shadow both go to depth, and mode chooses the picture as facing does there.
+// Unlike it, it also moves a double-size sprite's shadow out by twice its half
+// size.
 void fdRenderApplyProjectedPlacementAtDepth(
     SPR *sprite, Sint32 *pos, Sint32 *scale, Sint32 mode, Sint32 depth)
 {
@@ -522,7 +561,8 @@ void fdRenderApplyProjectedPlacementAtDepth(
     pz      = *pos++;
     pw      = *pos;
     flip    = fdSpriteComposePicture(sprite, mode);
-    if (flip == 0 && scaleX == toFIXED(1) && scaleY == scaleX && sprite->rotation == 0)
+    if (flip == 0 && scaleX == toFIXED(1) && scaleY == scaleX
+        && sprite->rotation == 0)
     {
         affine = OAM_AFFINE_OFF;
         matrix = 0;
@@ -581,7 +621,8 @@ void fdRenderApplyProjectedPlacementAtDepth(
         anchorY = syMulFX(cos, extentY) - syMulFX(sin, extentX);
     }
     x = FIXEDtoINT(px) - halfWidth + FIXEDtoINT(anchorX + (toFIXED(1) - 1));
-    y = FIXEDtoINT(pz - py) - halfHeight - FIXEDtoINT(anchorY + (toFIXED(1) - 1));
+    y = FIXEDtoINT(pz - py) - halfHeight
+      - FIXEDtoINT(anchorY + (toFIXED(1) - 1));
     if (x < DISPLAY_WIDTH && y < DISPLAY_HEIGHT)
     {
         part              = &sprite->image;
@@ -593,21 +634,21 @@ void fdRenderApplyProjectedPlacementAtDepth(
     }
 }
 
-// How far past the screen's left, right and top edges a projected sprite's point may lie and still
-// be drawn, and past its bottom edge.
+// How far past the screen's left, right and top edges a projected sprite's
+// point may lie and still be drawn, and past its bottom edge.
 #define PROJECTED_MARGIN        32
 #define PROJECTED_MARGIN_BELOW  48
-// The depth slot of a projected sprite at depth 0; the slot falls by one for each two units of
-// depth.
+// The depth slot of a projected sprite at depth 0; the slot falls by one for
+// each two units of depth.
 #define PROJECTED_NEAREST_DEPTH 384
-// The size, shape, colours, mosaic and mode of a sprite's OAM attributes 0 and 1, which placing it
-// keeps.
+// The size, shape, colours, mosaic and mode of a sprite's OAM attributes 0 and
+// 1, which placing it keeps.
 #define OAM_ATTR01_KEPT_BITS    0xc000fc00
 
-// Places a sprite at a 3D point for the fixed camera and queues it for drawing: projected to the
-// screen and scaled by its distance (unless useOwnScale keeps its own scale), with an affine matrix
-// as needed and its shadow on the ground below. depth 0 sorts it by distance; any other value is
-// its draw slot.
+// Places a sprite at a 3D point for the fixed camera and queues it for drawing:
+// projected to the screen and scaled by its distance (unless useOwnScale keeps
+// its own scale), with an affine matrix as needed and its shadow on the ground
+// below. depth 0 sorts it by distance; any other value is its draw slot.
 void fdRenderPlaceProjectedSprite(
     SPR *sprite, Sint32 *point, Sint32 *scale, Sint32 facing, Sint32 depth)
 {
@@ -630,9 +671,11 @@ void fdRenderPlaceProjectedSprite(
     {
         z = syConvert3Dto2D(point, screen);
         if (screen[2] != 0
-            && (Uint32)(screen[0] + PROJECTED_MARGIN) <= DISPLAY_WIDTH + 2 * PROJECTED_MARGIN
+            && (Uint32)(screen[0] + PROJECTED_MARGIN)
+                   <= DISPLAY_WIDTH + 2 * PROJECTED_MARGIN
             && (Uint32)(screen[1] + PROJECTED_MARGIN)
-                   <= DISPLAY_HEIGHT + PROJECTED_MARGIN + PROJECTED_MARGIN_BELOW)
+                   <= DISPLAY_HEIGHT + PROJECTED_MARGIN
+                          + PROJECTED_MARGIN_BELOW)
         {
             if (sprite->useOwnScale)
                 z = toFIXED(1);
@@ -643,8 +686,9 @@ void fdRenderPlaceProjectedSprite(
             rounded   = ((z + 1) >> 1) * (toFIXED(1) / 32);
             scaleX    = syMulFX(rounded, scale[0]);
             scaleY    = syMulFX(rounded, scale[1]);
-            // Held below 2 (2 less 1/32): a scaled sprite is drawn in a double-size box, which the
-            // picture fills at 2 and would overflow beyond it.
+            // Held below 2 (2 less 1/32): a scaled sprite is drawn in a
+            // double-size box, which the picture fills at 2 and would overflow
+            // beyond it.
             if (scaleX > toFIXED(63) / 32)
                 scaleX = toFIXED(63) / 32;
             if (scaleY > toFIXED(63) / 32)
@@ -661,27 +705,30 @@ void fdRenderPlaceProjectedSprite(
             else
             {
                 affine = OAM_AFFINE_ON;
-                if (scaleX == toFIXED(1) && sprite->rotation == 0 && scaleY == scaleX)
+                if (scaleX == toFIXED(1) && sprite->rotation == 0
+                    && scaleY == scaleX)
                     affine = OAM_AFFINE_OFF;
             }
             if (flip)
                 scaleX = -scaleX;
             if (affine)
-                matrix = syAffineMatrixBuild(sprite->rotation, scaleX >> 8, scaleY >> 8);
+                matrix = syAffineMatrixBuild(
+                    sprite->rotation, scaleX >> 8, scaleY >> 8);
             else
             {
-                // A plain sprite has no matrix: 8 in the matrix field is OAM's horizontal flip bit,
-                // set while scaleX is negative.
+                // A plain sprite has no matrix: 8 in the matrix field is OAM's
+                // horizontal flip bit, set while scaleX is negative.
                 matrix   = scaleX < 0;
                 matrix <<= 3;
             }
             if (scaleX != 0 && scaleY != 0)
             {
                 offsetX = syMulFX(sprite->offsetX, scaleX);
-                // OBJ_POSITION as shifts: x's 9 bits into attribute 1, y's 8 into attribute 0.
+                // OBJ_POSITION as shifts: x's 9 bits into attribute 1, y's 8
+                // into attribute 0.
                 ((Uint32 *)&sprite->image)[1] =
-                    (((Uint32 *)&sprite->image)[1] & OAM_ATTR01_KEPT_BITS) | (affine << 8)
-                    | OBJ_AFFINE_MATRIX(matrix) |
+                    (((Uint32 *)&sprite->image)[1] & OAM_ATTR01_KEPT_BITS)
+                    | (affine << 8) | OBJ_AFFINE_MATRIX(matrix) |
 
                     ((Uint32)(screen[0] - halfWidth + offsetX) << 23 >> 7)
                     | (Uint8)(screen[1] - halfHeight + offsetY);
@@ -729,8 +776,8 @@ void fdRenderPlaceProjectedSprite(
     }
 }
 
-// Sets the colour mode (SPR_COL_MODE) of the sprite's first sprite animation and has it drawn
-// again.
+// Sets the colour mode (SPR_COL_MODE) of the sprite's first sprite animation
+// and has it drawn again.
 void fdSpriteSetFirstAnimationColorMode(SPR *sprite, Uint32 colorMode)
 {
     if (sprite != NULL)
@@ -740,8 +787,8 @@ void fdSpriteSetFirstAnimationColorMode(SPR *sprite, Uint32 colorMode)
     }
 }
 
-// Sets the colour mode of every sprite animation of the sprite that is not hidden
-// (SPRITE_COLOR_HIDDEN) and has it drawn again.
+// Sets the colour mode of every sprite animation of the sprite that is not
+// hidden (SPRITE_COLOR_HIDDEN) and has it drawn again.
 void fdSpriteSetAnimationColorModes(SPR *sprite, Uint32 colorMode)
 {
     Sint32 i;

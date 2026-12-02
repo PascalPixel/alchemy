@@ -1,8 +1,9 @@
-// An ability classified for target selection, and a reserve member chosen for a party slot. Part of
-// screens.c.
+// An ability classified for target selection, and a reserve member chosen for a
+// party slot. Part of screens.c.
 
-// Classifies ability `act`'s effect for target selection: the hint mnBattleTargetRunSelection shows
-// on a party member and starts on (enum BATTLE_TARGET_HINT).
+// Classifies ability `act`'s effect for target selection: the hint
+// mnBattleTargetRunSelection shows on a party member and starts on (enum
+// BATTLE_TARGET_HINT).
 Sint32 mnBattleClassifyEntryKind(const ABILITY_DEFINITION *act)
 {
     Sint32 abilityKind;
@@ -25,9 +26,10 @@ Sint32 mnBattleClassifyEntryKind(const ABILITY_DEFINITION *act)
     return targetKind;
 }
 
-// Lets the player choose which reserve member takes a party slot in battle, previewing each choice
-// in place: left and right cycle through the reserve, A confirms and swaps the two in
-// MainRoutineStateWork.party, and B puts the slot's member back.
+// Lets the player choose which reserve member takes a party slot in battle,
+// previewing each choice in place: left and right cycle through the reserve, A
+// confirms and swaps the two in MainRoutineStateWork.party, and B puts the
+// slot's member back.
 Sint32 mnBattlePartyChooseReserve(Sint32 slot)
 {
     Uint16             owners[6];
@@ -44,7 +46,8 @@ Sint32 mnBattlePartyChooseReserve(Sint32 slot)
 
     if (count <= 0)
         return -1;
-    // mnBattleTargetRunSelection's PLACE_PARTY | place: the place is its low byte.
+    // mnBattleTargetRunSelection's PLACE_PARTY | place: the place is its low
+    // byte.
     slot    &= 0xff;
     current  = battle->partyUnits[slot];
     sySoundPlayStub(SE_MENU_CONFIRM);
@@ -58,7 +61,8 @@ Sint32 mnBattlePartyChooseReserve(Sint32 slot)
             sySoundPlayStub(SE_MENU_CANCEL);
             break;
         }
-        // Japanese also takes A on the first tick, before the first preview has been drawn.
+        // Japanese also takes A on the first tick, before the first preview has
+        // been drawn.
 #if PARTY_SWAP_WAITS_FOR_PREVIEW
         if ((PerWork.push & KEY_A) && !redraw)
         {
@@ -66,8 +70,8 @@ Sint32 mnBattlePartyChooseReserve(Sint32 slot)
         if (PerWork.push & KEY_A)
         {
 #endif
-            // The preview already stands in the slot: a swap that would leave no one standing is
-            // refused.
+            // The preview already stands in the slot: a swap that would leave
+            // no one standing is refused.
             if (btUnitListLivingIdsStub(BATTLE_SIDE_MASK_PARTY, 0) == 0)
             {
                 sySoundPlayStub(SE_MENU_ERROR);
@@ -112,7 +116,8 @@ Sint32 mnBattlePartyChooseReserve(Sint32 slot)
             place                            = (ACTOR *)from->object;
             actor                            = (ACTOR *)to->object;
             to->anchorZ                      = from->anchorZ;
-            fdActorSetPosAndResetMotionStub(actor, place->x.fixed, place->y.fixed, place->z.fixed);
+            fdActorSetPosAndResetMotionStub(
+                actor, place->x.fixed, place->y.fixed, place->z.fixed);
             mnPartyStatusDraw(RamHeapSlots->battleState->partyStatus);
             btObjectPutStub();
             selected[0] = newId;
@@ -131,23 +136,26 @@ Sint32 mnBattlePartyChooseReserve(Sint32 slot)
     return result;
 }
 
-// Lists the units still standing on the sides in sideMask, party first, into unitIds when it is not
-// null, and returns how many.
+// Lists the units still standing on the sides in sideMask, party first, into
+// unitIds when it is not null, and returns how many.
 Sint32 btUnitListLivingStub(Sint32 sideMask, Uint16 *unitIds);
 
-// The first half of The Broken Seal's btBuildPartyActions: each action of a living party member
-// who is asleep, confused, charmed or stunned is lost (COMMAND_NONE) and written at *cursor, which
-// moves past them, their count going to *forcedCount; every other member's actions are listed in
-// ready to be chosen. Returns how many are listed.
-Sint32 mnBattlePartySplitChoosers(Uint16 *ready, BATTLE_ACTION_RECORD **cursor, Sint32 *forcedCount)
+// The first half of The Broken Seal's btBuildPartyActions: each action of a
+// living party member who is asleep, confused, charmed or stunned is lost
+// (COMMAND_NONE) and written at *cursor, which moves past them, their count
+// going to *forcedCount; every other member's actions are listed in ready to be
+// chosen. Returns how many are listed.
+Sint32 mnBattlePartySplitChoosers(Uint16                *ready,
+                                  BATTLE_ACTION_RECORD **cursor,
+                                  Sint32                *forcedCount)
 {
-    Uint16               *unitIds    = syHeapAllocateEWRAM(9);
-    BATTLE_ACTION_RECORD *entries    = *cursor;
-    Sint32                count      = btUnitListLivingStub(BATTLE_SIDE_MASK_PARTY, unitIds);
-    Sint32                readyCount = 0;
-    Sint32                forced     = 0;
-    Sint32                i;
-    Sint32                action;
+    Uint16               *unitIds = syHeapAllocateEWRAM(9);
+    BATTLE_ACTION_RECORD *entries = *cursor;
+    Sint32 count      = btUnitListLivingStub(BATTLE_SIDE_MASK_PARTY, unitIds);
+    Sint32 readyCount = 0;
+    Sint32 forced     = 0;
+    Sint32 i;
+    Sint32 action;
 
     for (i = 0; i < count; i++)
     {
@@ -155,7 +163,8 @@ Sint32 mnBattlePartySplitChoosers(Uint16 *ready, BATTLE_ACTION_RECORD **cursor, 
 
         for (action = 0; action < unit->actionsPerTurn; action++)
         {
-            if (unit->sleep != 0 || unit->confusion != 0 || unit->charm != 0 || unit->stun != 0)
+            if (unit->sleep != 0 || unit->confusion != 0 || unit->charm != 0
+                || unit->stun != 0)
             {
                 BATTLE_ACTION_RECORD *entry = &entries[forced];
 

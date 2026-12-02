@@ -1,14 +1,16 @@
 // Inside Garoh's houses, in three scenes that share this overlay. The first
-// (SceneIdGarohRoomsHouses) holds four round houses side by side: the home of the young werewolf's
-// family, the old couple's home, the weapons and armor shop, and the inn. The second is the Item
-// Shopkeeper's house (SceneIdGarohRoomsShop) and the third the sanctum (SceneIdGarohRoomsSanctum).
+// (SceneIdGarohRoomsHouses) holds four round houses side by side: the home of
+// the young werewolf's family, the old couple's home, the weapons and armor
+// shop, and the inn. The second is the Item Shopkeeper's house
+// (SceneIdGarohRoomsShop) and the third the sanctum (SceneIdGarohRoomsSanctum).
 // Stairs in some of the houses lead down into the tunnels under the village.
 //
-// Garoh is first seen on a night of the full moon (FLAG_GAROH_NIGHT), when its people hide that
-// they are werewolves: the weapons and armor shop sells only claws and fangs, and two travelers who
-// climbed Air's Rock for nothing lie asleep at the inn. After the night with Maha the party wakes
-// at the inn and is told the stay is on the house (scGarohRoomsWakeAtInn); from then on it is day
-// (FLAG_GAROH_SECRET_SHARED) and everyone talks openly.
+// Garoh is first seen on a night of the full moon (FLAG_GAROH_NIGHT), when its
+// people hide that they are werewolves: the weapons and armor shop sells only
+// claws and fangs, and two travelers who climbed Air's Rock for nothing lie
+// asleep at the inn. After the night with Maha the party wakes at the inn and
+// is told the stay is on the house (scGarohRoomsWakeAtInn); from then on it is
+// day (FLAG_GAROH_SECRET_SHARED) and everyone talks openly.
 
 #include "field/field_engine_script.h"
 #include "field/field.h"
@@ -24,7 +26,8 @@ enum
     ENTRANCE_WAKE_AT_INN = 99
 };
 
-// The actors of the four houses, numbering the rows of GarohRoomsHousesActorPlacements.
+// The actors of the four houses, numbering the rows of
+// GarohRoomsHousesActorPlacements.
 typedef enum GAROH_HOUSES_ACTOR_ID
 {
     // The father of the young werewolf who led the party to Maha. His script is
@@ -32,28 +35,31 @@ typedef enum GAROH_HOUSES_ACTOR_ID
     ACTOR_PUPS_FATHER = ACTOR_FIRST_PLACED,
     ACTOR_PUPS_MOTHER,
     ACTOR_PUPS_BROTHER,
-    // A werewolf who climbed Air's Rock for Maha's powers and did not gain them. His script is
-    // scGarohRoomsAskAboutReveal.
+    // A werewolf who climbed Air's Rock for Maha's powers and did not gain
+    // them. His script is scGarohRoomsAskAboutReveal.
     ACTOR_REVEAL_SEEKER,
     ACTOR_REVEAL_SEEKERS_MATE,
     ACTOR_WEAPONS_VENDOR,
     ACTOR_ARMOR_VENDOR,
-    // scGarohRoomsTalkToInnkeeper checks the party in.
-    ACTOR_INNKEEPER,
-    // The woman beside him, who greets the party the morning after.
-    ACTOR_INN_WORKER,
-    // A traveler who climbed Air's Rock and found nothing, asleep at night.
-    ACTOR_DISAPPOINTED_TRAVELER,
-    // His companion, still puzzling over the rock that would not spin.
-    ACTOR_STUBBORN_TRAVELER,
-    // Unseen markers on the two beds the travelers sleep in at night, so that talking to a bed, or
-    // reading its sleeper's mind, reaches the traveler lying in it; they are taken away in the
-    // morning.
-    ACTOR_DISAPPOINTED_TRAVELERS_BED,
+    ACTOR_INNKEEPER,                  // scGarohRoomsTalkToInnkeeper checks the
+                                      // party in.
+    ACTOR_INN_WORKER,                 // The woman beside him, who greets the
+                                      // party the morning after.
+    ACTOR_DISAPPOINTED_TRAVELER,      // A traveler who climbed Air's Rock and
+                                      // found nothing, asleep at night.
+    ACTOR_STUBBORN_TRAVELER,          // His companion, still puzzling over the
+                                      // rock that would not spin.
+    ACTOR_DISAPPOINTED_TRAVELERS_BED, // Unseen markers on the two beds the
+                                      // travelers sleep in at night, so that
+                                      // talking to a bed, or reading its
+                                      // sleeper's mind, reaches the traveler
+                                      // lying in it; they are taken away in the
+                                      // morning.
     ACTOR_STUBBORN_TRAVELERS_BED
 } GAROH_HOUSES_ACTOR_ID;
 
-// The Item Shopkeeper's house's actors, numbering the rows of GarohRoomsShopActorPlacements.
+// The Item Shopkeeper's house's actors, numbering the rows of
+// GarohRoomsShopActorPlacements.
 typedef enum GAROH_SHOP_ACTOR_ID
 {
     ACTOR_AIRS_ROCK_GUARDIAN = ACTOR_FIRST_PLACED,
@@ -68,20 +74,19 @@ typedef enum GAROH_SANCTUM_ACTOR_ID
     ACTOR_PRIEST = ACTOR_FIRST_PLACED
 } GAROH_SANCTUM_ACTOR_ID;
 
-// The stoves, by their metatiles' behaviour in the map, each with something different cooking on
-// it.
+// The stoves, by their metatiles' behaviour in the map, each with something
+// different cooking on it.
 typedef enum GAROH_ROOMS_METATILE_BEHAVIOR
 {
-    // Bug larvae frying, in the young werewolf's family's home.
-    METATILE_BEHAVIOR_LARVAE_STOVE = 209,
-    // Lamb on the bone, at the inn.
-    METATILE_BEHAVIOR_LAMB_STOVE,
-    // Lobster grilled in the shell, in the Item Shopkeeper's house.
-    METATILE_BEHAVIOR_LOBSTER_STOVE,
-    // Newts on skewers, in the old couple's home.
-    METATILE_BEHAVIOR_NEWT_STOVE,
-    // A pot of strange plants, in the weapons and armor shop.
-    METATILE_BEHAVIOR_PLANT_POT_STOVE
+    METATILE_BEHAVIOR_LARVAE_STOVE = 209, // Bug larvae frying, in the young
+                                          // werewolf's family's home.
+    METATILE_BEHAVIOR_LAMB_STOVE,         // Lamb on the bone, at the inn.
+    METATILE_BEHAVIOR_LOBSTER_STOVE,      // Lobster grilled in the shell, in
+                                          // the Item Shopkeeper's house.
+    METATILE_BEHAVIOR_NEWT_STOVE,         // Newts on skewers, in the old
+                                          // couple's home.
+    METATILE_BEHAVIOR_PLANT_POT_STOVE     // A pot of strange plants, in the
+                                          // weapons and armor shop.
 } GAROH_ROOMS_METATILE_BEHAVIOR;
 
 extern ACTOR_PLACE    GarohRoomsNoActorPlacements[];
@@ -139,9 +144,10 @@ enum
     GAROH_INN = 3
 };
 
-// Talking to the Weapons Vendor, the bald man in red behind the counter of the weapons and armor
-// shop. By day, from in front of the counter, his shop opens; at night he is sorry, but on nights
-// of the full moon they only sell claws and fangs.
+// Talking to the Weapons Vendor, the bald man in red behind the counter of the
+// weapons and armor shop. By day, from in front of the counter, his shop opens;
+// at night he is sorry, but on nights of the full moon they only sell claws and
+// fangs.
 void scGarohRoomsTalkToWeaponsVendor(Sint32 actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -155,18 +161,20 @@ void scGarohRoomsTalkToWeaponsVendor(Sint32 actor)
     else
     {
         if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
-            // "What do you think? I'll bet these weapons suit you better than any fangs would!"
+            // "What do you think? I'll bet these weapons suit you better than
+            // any fangs would!"
             fdScriptSetMessageId((Sint32)MsgGarohRoomsWhatDoYouThinkIll);
         else
-            // "I'm sorry, but on nights of the full moon, we only sell claws and fangs."
+            // "I'm sorry, but on nights of the full moon, we only sell claws
+            // and fangs."
             fdScriptSetMessageId((Sint32)MsgGarohRoomsImSorryButOnNights);
         fdScriptShowMessageAndWait(actor, 0);
     }
 }
 
-// Talking to the Armor Vendor, the man with the orange beard beside the Weapons Vendor. By day,
-// from in front of the counter, his shop opens; at night he only says it is unfortunate they came
-// on a night of the full moon.
+// Talking to the Armor Vendor, the man with the orange beard beside the Weapons
+// Vendor. By day, from in front of the counter, his shop opens; at night he
+// only says it is unfortunate they came on a night of the full moon.
 void scGarohRoomsTalkToArmorVendor(Sint32 actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -183,15 +191,17 @@ void scGarohRoomsTalkToArmorVendor(Sint32 actor)
             // "When we change form, it's best to be unclothed."
             fdScriptSetMessageId((Sint32)MsgGarohRoomsWhenWeChangeFormIts);
         else
-            // "Unfortunate that you should come on a night of the full moon, sir..."
-            fdScriptSetMessageId((Sint32)MsgGarohRoomsUnfortunateThatYouShouldCome);
+            // "Unfortunate that you should come on a night of the full moon,
+            // sir..."
+            fdScriptSetMessageId(
+                (Sint32)MsgGarohRoomsUnfortunateThatYouShouldCome);
         fdScriptShowMessageAndWait(actor, 0);
     }
 }
 
-// Talking to the Item Shopkeeper, the woman with a ponytail in her house: from in front of the
-// counter her shop opens, night or day. From anywhere else she talks; at night she asks whether the
-// party came from Alhafra.
+// Talking to the Item Shopkeeper, the woman with a ponytail in her house: from
+// in front of the counter her shop opens, night or day. From anywhere else she
+// talks; at night she asks whether the party came from Alhafra.
 void scGarohRoomsTalkToItemShopkeeper(Sint32 actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -212,8 +222,9 @@ void scGarohRoomsTalkToItemShopkeeper(Sint32 actor)
     {
         Sint32 msg = (Sint32)MsgGarohRoomsDidYouComeHereFrom;
 
-        // "Did you come here from Alhafra?" Yes: "Really? You must have gone through the cave..."
-        // No: "Oh, so you must have come by way of Mikasalla."
+        // "Did you come here from Alhafra?" Yes: "Really? You must have gone
+        // through the cave..." No: "Oh, so you must have come by way of
+        // Mikasalla."
         fdScriptSetMessageId(msg);
         fdMessageShowAtActor(actor, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
@@ -230,8 +241,8 @@ void scGarohRoomsTalkToItemShopkeeper(Sint32 actor)
     }
 }
 
-// Talking to the innkeeper behind the inn's counter: from in front of it he offers a night's stay,
-// and from elsewhere he only chats.
+// Talking to the innkeeper behind the inn's counter: from in front of it he
+// offers a night's stay, and from elsewhere he only chats.
 void scGarohRoomsTalkToInnkeeper(Sint32 actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -248,19 +259,22 @@ void scGarohRoomsTalkToInnkeeper(Sint32 actor)
             // "If you can pass the tests of Air's Rock, you can do anything!"
             fdScriptSetMessageId((Sint32)MsgGarohRoomsIfYouCanPassThe);
         else
-            // "A clear night around here always means fair weather on the morrow..."
+            // "A clear night around here always means fair weather on the
+            // morrow..."
             fdScriptSetMessageId((Sint32)MsgGarohRoomsAClearNightAroundHere);
         fdScriptShowMessageAndWait(actor, 0);
     }
 }
 
-// Talking to the priest in Garoh's sanctum: he turns to Felix, and from in front of his counter
-// offers the sanctum's services; from elsewhere he only chats. He then faces south again.
+// Talking to the priest in Garoh's sanctum: he turns to Felix, and from in
+// front of his counter offers the sanctum's services; from elsewhere he only
+// chats. He then faces south again.
 void scGarohRoomsTalkToPriest(void)
 {
     Sint16 facing;
 
-    facing = FACING_NEAREST_CARDINAL(fdActorGetById(MainRoutineStateWork.leaderActorId)->facing);
+    facing = FACING_NEAREST_CARDINAL(
+        fdActorGetById(MainRoutineStateWork.leaderActorId)->facing);
     fdActorFaceActorById(ACTOR_PRIEST, MainRoutineStateWork.leaderActorId, 0);
     if ((Uint16)facing == FACING_NORTH)
     {
@@ -269,19 +283,21 @@ void scGarohRoomsTalkToPriest(void)
     else
     {
         if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
-            // "I've heard about you. They say you're special, like the people in this town."
+            // "I've heard about you. They say you're special, like the people
+            // in this town."
             fdScriptSetMessageId((Sint32)MsgGarohRoomsIveHeardAboutYouThey);
         else
-            // "The people here may be different, but they certainly are nice..."
+            // "The people here may be different, but they certainly are
+            // nice..."
             fdScriptSetMessageId((Sint32)MsgGarohRoomsThePeopleHereMayBe);
         fdScriptShowMessageAndWait(ACTOR_PRIEST, 0);
     }
     fdActorFaceDirection(ACTOR_PRIEST, FACING_SOUTH, 0);
 }
 
-// Talking at night to the young werewolf's father, the man with brown hair pacing his family's
-// home: "Good evening, wanderers! Are you looking for something?", and then whether they are
-// searching for werewolves.
+// Talking at night to the young werewolf's father, the man with brown hair
+// pacing his family's home: "Good evening, wanderers! Are you looking for
+// something?", and then whether they are searching for werewolves.
 void scGarohRoomsAskWhatTheWanderersSeek(Sint32 actor)
 {
     Sint32 msg;
@@ -292,35 +308,44 @@ void scGarohRoomsAskWhatTheWanderersSeek(Sint32 actor)
     fdScriptSetMessageId(msg);
     // "Good evening, wanderers! Are you looking for something?"
     fdMessageShowAtActor(actor, 0);
-    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId,
+                                           0)
+        == 0)
     {
         fdScriptSetMessageId(msg + 2);
         // "Searching for werewolves, eh?"
         fdMessageShowAtActor(actor, 0);
-        if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+        if (fdScriptAskYesNoWithActorAnimation(
+                MainRoutineStateWork.leaderActorId, 0)
+            == 0)
         {
-            // "You don't really believe they exist, do you? If so, you'd best..."
+            // "You don't really believe they exist, do you? If so, you'd
+            // best..."
             fdScriptShowMessageAndWait(actor, 0);
         }
         else
         {
-            // Past "You don't really believe they exist, do you?" to the next line.
+            // Past "You don't really believe they exist, do you?" to the next
+            // line.
             FieldStateWork->msg++;
-            // "Hehrrr... Sorry. Just thought I'd ask. We get some crazy folk..."
+            // "Hehrrr... Sorry. Just thought I'd ask. We get some crazy
+            // folk..."
             fdScriptShowMessageAndWait(actor, 0);
         }
     }
     else
     {
-        // "Just...staying up late, eh? Can't say I blame you, on a night like..."
+        // "Just...staying up late, eh? Can't say I blame you, on a night
+        // like..."
         fdScriptShowMessageAndWait(actor, 0);
     }
     fdScriptEnd();
 }
 
-// Talking to the disappointed traveler, one of the two warriors in golden helmets at the inn. At
-// night, asleep in his bed, he mumbles "What a waste... Just a big rock..."; by day he grumbles
-// that the wolves were noisy again last night.
+// Talking to the disappointed traveler, one of the two warriors in golden
+// helmets at the inn. At night, asleep in his bed, he mumbles "What a waste...
+// Just a big rock..."; by day he grumbles that the wolves were noisy again last
+// night.
 void scGarohRoomsTalkToDisappointedTraveler(void)
 {
     fdScriptStart();
@@ -335,9 +360,9 @@ void scGarohRoomsTalkToDisappointedTraveler(void)
     fdScriptEnd();
 }
 
-// Talking to the stubborn traveler, the other warrior in a golden helmet at the inn. At night,
-// asleep in his bed, he mumbles "Whirlwind? Wind Stone?"; by day he wants to stay and try climbing
-// Air's Rock once more.
+// Talking to the stubborn traveler, the other warrior in a golden helmet at the
+// inn. At night, asleep in his bed, he mumbles "Whirlwind? Wind Stone?"; by day
+// he wants to stay and try climbing Air's Rock once more.
 void scGarohRoomsTalkToStubbornTraveler(void)
 {
     fdScriptStart();
@@ -352,8 +377,9 @@ void scGarohRoomsTalkToStubbornTraveler(void)
     fdScriptEnd();
 }
 
-// Mind Read on the disappointed traveler at the inn. At night he is bitter that he climbed all over
-// that stupid rock for nothing; by day he is scared of wolves and keeps indoors at night.
+// Mind Read on the disappointed traveler at the inn. At night he is bitter that
+// he climbed all over that stupid rock for nothing; by day he is scared of
+// wolves and keeps indoors at night.
 void scGarohRoomsReadDisappointedTravelersMind(void)
 {
     fdScriptStart();
@@ -368,8 +394,8 @@ void scGarohRoomsReadDisappointedTravelersMind(void)
     fdScriptEnd();
 }
 
-// Mind Read on the stubborn traveler at the inn. At night he wonders how he was supposed to make so
-// huge a rock spin; by day he thinks a lever would do it.
+// Mind Read on the stubborn traveler at the inn. At night he wonders how he was
+// supposed to make so huge a rock spin; by day he thinks a lever would do it.
 void scGarohRoomsReadStubbornTravelersMind(void)
 {
     fdScriptStart();
@@ -384,8 +410,9 @@ void scGarohRoomsReadStubbornTravelersMind(void)
     fdScriptEnd();
 }
 
-// Talking by day to the old man with a cane in the old couple's home, the first time: "You... Is it
-// true that you learned Reveal?", with an answer for Yes and one for No.
+// Talking by day to the old man with a cane in the old couple's home, the first
+// time: "You... Is it true that you learned Reveal?", with an answer for Yes
+// and one for No.
 void scGarohRoomsAskAboutReveal(void)
 {
     Sint32 msg = (Sint32)MsgGarohRoomsYouIsItTrueThat;
@@ -407,8 +434,8 @@ void scGarohRoomsAskAboutReveal(void)
     syGameFlagSet(FLAG_GAROH_ASKED_ABOUT_REVEAL);
 }
 
-// Returns the room's cues: the night's until the secret is shared, the morning's after, and the
-// inn's morning ones as the party wakes there.
+// Returns the room's cues: the night's until the secret is shared, the
+// morning's after, and the inn's morning ones as the party wakes there.
 const CUE *scGetCues(void)
 {
     Sint32              shared = syGameFlagGet(FLAG_GAROH_SECRET_SHARED);
@@ -441,12 +468,12 @@ const CUE *scGetCues(void)
     return GarohRoomsDoorCues;
 }
 
-// The map layers the rooms show at night (fdMapGridSetShownLayers), which leave out the light
-// falling through the windows.
+// The map layers the rooms show at night (fdMapGridSetShownLayers), which leave
+// out the light falling through the windows.
 #define GAROH_ROOMS_NIGHT_LAYERS (DISPCNT_BG1_ON | DISPCNT_BG3_ON)
 
-// Sets up the room being entered: the travelers in their beds at night, or up once the secret is
-// shared; waking at the inn, and night's layers.
+// Sets up the room being entered: the travelers in their beds at night, or up
+// once the secret is shared; waking at the inn, and night's layers.
 Sint32 scInit(void)
 {
     Sint32 turn;
@@ -462,12 +489,14 @@ Sint32 scInit(void)
         {
             fdActorSetPos(ACTOR_DISAPPOINTED_TRAVELERS_BED, 0, 0);
             fdActorSetPos(ACTOR_STUBBORN_TRAVELERS_BED, 0, 0);
-            fdActorSetMovementTypeById(ACTOR_STUBBORN_TRAVELER, MOVEMENT_TYPE_WANDER_NEAR);
+            fdActorSetMovementTypeById(ACTOR_STUBBORN_TRAVELER,
+                                       MOVEMENT_TYPE_WANDER_NEAR);
         }
         else
         {
             turn = FACING_SOUTHEAST;
-            fdActorSetPosAndFacing(ACTOR_DISAPPOINTED_TRAVELER, toFIXED(306), toFIXED(335), turn);
+            fdActorSetPosAndFacing(
+                ACTOR_DISAPPOINTED_TRAVELER, toFIXED(306), toFIXED(335), turn);
             {
                 Sint32 angle = FACING_SOUTHWEST;
                 FIXED  z     = toFIXED(336);
@@ -475,8 +504,10 @@ Sint32 scInit(void)
                 fdActorSetHorizontalPosAndAngleWithTerrain(
                     ACTOR_STUBBORN_TRAVELER, toFIXED(345), z, angle);
             }
-            fdActorSetSpriteFlags(fdActorGetById(ACTOR_DISAPPOINTED_TRAVELERS_BED), 0);
-            fdActorSetSpriteFlags(fdActorGetById(ACTOR_STUBBORN_TRAVELERS_BED), 0);
+            fdActorSetSpriteFlags(
+                fdActorGetById(ACTOR_DISAPPOINTED_TRAVELERS_BED), 0);
+            fdActorSetSpriteFlags(fdActorGetById(ACTOR_STUBBORN_TRAVELERS_BED),
+                                  0);
             fdActorGetById(ACTOR_DISAPPOINTED_TRAVELER)->motionFlags      = 0;
             fdActorGetById(ACTOR_DISAPPOINTED_TRAVELER)->y.fixed          = 0;
             fdActorGetById(ACTOR_STUBBORN_TRAVELER)->motionFlags          = 0;
@@ -485,8 +516,10 @@ Sint32 scInit(void)
             fdActorGetById(ACTOR_DISAPPOINTED_TRAVELERS_BED)->y.fixed     = 0;
             fdActorGetById(ACTOR_STUBBORN_TRAVELERS_BED)->motionFlags     = 0;
             fdActorGetById(ACTOR_STUBBORN_TRAVELERS_BED)->y.fixed         = 0;
-            fdActorSetSpriteRotationById(ACTOR_DISAPPOINTED_TRAVELER, DEGtoANG(315));
-            fdActorSetSpriteFlags(fdActorGetById(ACTOR_DISAPPOINTED_TRAVELER), 0);
+            fdActorSetSpriteRotationById(ACTOR_DISAPPOINTED_TRAVELER,
+                                         DEGtoANG(315));
+            fdActorSetSpriteFlags(fdActorGetById(ACTOR_DISAPPOINTED_TRAVELER),
+                                  0);
             fdActorSetSpriteRotationById(ACTOR_STUBBORN_TRAVELER, turn);
             fdActorSetSpriteFlags(fdActorGetById(ACTOR_STUBBORN_TRAVELER), 0);
         }
@@ -506,9 +539,10 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// The morning after the night with Maha, at the inn: "Felix and party stayed the night at the
-// inn.", the woman at the counter says they did not sleep much, and the innkeeper says Master Maha
-// told them all about the party, the bill is on them, and bids them farewell.
+// The morning after the night with Maha, at the inn: "Felix and party stayed
+// the night at the inn.", the woman at the counter says they did not sleep
+// much, and the innkeeper says Master Maha told them all about the party, the
+// bill is on them, and bids them farewell.
 void scGarohRoomsWakeAtInn(void)
 {
     syGameFlagSet(FLAG_GAROH_SECRET_SHARED);
@@ -518,7 +552,8 @@ void scGarohRoomsWakeAtInn(void)
     fdActorSystemSuspendProjectionAndShowSprites();
     sySoundPlay(MUS_OVERNIGHT_AT_THE_INN);
     // "Felix and party stayed the night at the inn."
-    mnFieldMessageShowCentered((Sint32)MsgGarohRoomsAndPartyStayedTheNight, 0, 0);
+    mnFieldMessageShowCentered(
+        (Sint32)MsgGarohRoomsAndPartyStayedTheNight, 0, 0);
     fdScriptWait(20);
     fdActorSystemResumeProjectionAndHideLayers();
     fdMapGridCenterOnFollowedPoint();
@@ -530,7 +565,8 @@ void scGarohRoomsWakeAtInn(void)
     fdScriptShowMessageThenWait(ACTOR_INN_WORKER, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_INNKEEPER, 2);
     fdScriptWait(20);
-    // "Master Maha told us all about you. Don't you worry about the bill. It's on us."
+    // "Master Maha told us all about you. Don't you worry about the bill. It's
+    // on us."
     fdScriptShowMessageThenWait(ACTOR_INNKEEPER, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_INNKEEPER, ANIM_NOD);
     fdScriptWait(30);
@@ -572,15 +608,19 @@ Uint32 SceneExits[] = {
                       GarohTunnels,
                       GAROH_TUNNELS_FROM_GAROH_ROOMS_SHOP_WEST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        GAROH_ROOMS_SHOP_TO_GAROH, Garoh, GAROH_FROM_GAROH_ROOMS_SHOP, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_ROOMS_SHOP_TO_GAROH,
+                      Garoh,
+                      GAROH_FROM_GAROH_ROOMS_SHOP,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_ROOMS_SHOP_TO_GAROH_TUNNELS_EAST,
                       GarohTunnels,
                       GAROH_TUNNELS_FROM_GAROH_ROOMS_SHOP_EAST,
                       EXIT_FLAG_NONE),
     SCENE_EXITS(GarohRoomsSanctum),
-    SCENE_EXIT_UNLESS(
-        GAROH_ROOMS_SANCTUM_TO_GAROH, Garoh, GAROH_FROM_GAROH_ROOMS_SANCTUM, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_ROOMS_SANCTUM_TO_GAROH,
+                      Garoh,
+                      GAROH_FROM_GAROH_ROOMS_SANCTUM,
+                      EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -655,8 +695,12 @@ CUE GarohRoomsHousesNightCues[] = {
     {CUE_TALK,
      ACTOR_PUPS_FATHER, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohRoomsAskWhatTheWanderersSeek)},
-    {CUE_TALK, ACTOR_PUPS_MOTHER, CONDITION_ALWAYS, MSGNO(MsgGarohRoomsOurOldestSonIsAlways)},
-    {CUE_TALK, ACTOR_PUPS_BROTHER, CONDITION_ALWAYS, MSGNO(MsgGarohRoomsNoFairMyBrotherAlways)},
+    {CUE_TALK,
+     ACTOR_PUPS_MOTHER, CONDITION_ALWAYS,
+     MSGNO(MsgGarohRoomsOurOldestSonIsAlways)},
+    {CUE_TALK,
+     ACTOR_PUPS_BROTHER, CONDITION_ALWAYS,
+     MSGNO(MsgGarohRoomsNoFairMyBrotherAlways)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_PUPS_FATHER, CONDITION_ALWAYS,
      MSGNO(MsgGarohRoomsOutsidersCouldNeverUnderstandThe)},
@@ -666,24 +710,36 @@ CUE GarohRoomsHousesNightCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_PUPS_BROTHER, CONDITION_ALWAYS,
      MSGNO(MsgGarohRoomsWhatMadeMasterMahaTake)},
-    {CUE_TALK, ACTOR_REVEAL_SEEKER, CONDITION_ALWAYS, MSGNO(MsgGarohRoomsWhenOurPeopleGrowOlder)},
-    {CUE_TALK, ACTOR_REVEAL_SEEKERS_MATE, CONDITION_ALWAYS, MSGNO(MsgGarohRoomsMyMateIsCloseTo)},
+    {CUE_TALK,
+     ACTOR_REVEAL_SEEKER, CONDITION_ALWAYS,
+     MSGNO(MsgGarohRoomsWhenOurPeopleGrowOlder)},
+    {CUE_TALK,
+     ACTOR_REVEAL_SEEKERS_MATE, CONDITION_ALWAYS,
+     MSGNO(MsgGarohRoomsMyMateIsCloseTo)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_REVEAL_SEEKER, CONDITION_ALWAYS,
      MSGNO(MsgGarohRoomsICastWhirlwindOnThe)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_REVEAL_SEEKERS_MATE, CONDITION_ALWAYS,
      MSGNO(MsgGarohRooms16)},
-    {CUE_TALK, ACTOR_WEAPONS_VENDOR, CONDITION_ALWAYS, SCRIPT_REF(scGarohRoomsTalkToWeaponsVendor)},
+    {CUE_TALK,
+     ACTOR_WEAPONS_VENDOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scGarohRoomsTalkToWeaponsVendor)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_WEAPONS_VENDOR, CONDITION_ALWAYS,
      MSGNO(MsgGarohRoomsIShouldBeOutsideHowling)},
-    {CUE_TALK, ACTOR_ARMOR_VENDOR, CONDITION_ALWAYS, SCRIPT_REF(scGarohRoomsTalkToArmorVendor)},
+    {CUE_TALK,
+     ACTOR_ARMOR_VENDOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scGarohRoomsTalkToArmorVendor)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_ARMOR_VENDOR, CONDITION_ALWAYS,
      MSGNO(MsgGarohRoomsTheseStrangersSeemNormalEnough)},
-    {CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scGarohRoomsTalkToInnkeeper)},
-    {CUE_TALK, ACTOR_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgGarohRoomsAirsRockCanGetQuite)},
+    {CUE_TALK,
+     ACTOR_INNKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(scGarohRoomsTalkToInnkeeper)},
+    {CUE_TALK,
+     ACTOR_INN_WORKER, CONDITION_ALWAYS,
+     MSGNO(MsgGarohRoomsAirsRockCanGetQuite)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_INNKEEPER, CONDITION_ALWAYS,
      MSGNO(MsgGarohRoomsItOnlyRainsAFew)},
@@ -757,7 +813,9 @@ CUE GarohRoomsShopNightCues[] = {
 
 CUE GarohRoomsSanctumCues[] = {
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
-    {CUE_TALK, ACTOR_PRIEST, CONDITION_ALWAYS, SCRIPT_REF(scGarohRoomsTalkToPriest)},
+    {CUE_TALK,
+     ACTOR_PRIEST, CONDITION_ALWAYS,
+     SCRIPT_REF(scGarohRoomsTalkToPriest)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_PRIEST, FLAG_GAROH_SECRET_SHARED,
      MSGNO(MsgGarohRooms32)},
@@ -766,8 +824,12 @@ CUE GarohRoomsSanctumCues[] = {
      MSGNO(MsgGarohRoomsAmITheOnlyOne)},
     // The same rows again for an actor 9, which the sanctum does not place.
     {CUE_TALK, 9, CONDITION_ALWAYS, SCRIPT_REF(scGarohRoomsTalkToPriest)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 9, FLAG_GAROH_SECRET_SHARED, MSGNO(MsgGarohRooms32)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 9, CONDITION_ALWAYS, MSGNO(MsgGarohRoomsAmITheOnlyOne)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     9, FLAG_GAROH_SECRET_SHARED,
+     MSGNO(MsgGarohRooms32)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     9, CONDITION_ALWAYS,
+     MSGNO(MsgGarohRoomsAmITheOnlyOne)},
     {CUE_TABLE_END},
 };
 
@@ -779,9 +841,15 @@ CUE GarohRoomsHousesMorningCues[] = {
     {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
     {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
     {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
-    {CUE_TALK, ACTOR_PUPS_FATHER, CONDITION_ALWAYS, MSGNO(MsgGarohRoomsHeyItsYouThanksFor)},
-    {CUE_TALK, ACTOR_PUPS_MOTHER, CONDITION_ALWAYS, MSGNO(MsgGarohRoomsEveryoneIsAmazedThatYou)},
-    {CUE_TALK, ACTOR_PUPS_BROTHER, CONDITION_ALWAYS, MSGNO(MsgGarohRoomsMyBrotherShouldHaveGotten)},
+    {CUE_TALK,
+     ACTOR_PUPS_FATHER, CONDITION_ALWAYS,
+     MSGNO(MsgGarohRoomsHeyItsYouThanksFor)},
+    {CUE_TALK,
+     ACTOR_PUPS_MOTHER, CONDITION_ALWAYS,
+     MSGNO(MsgGarohRoomsEveryoneIsAmazedThatYou)},
+    {CUE_TALK,
+     ACTOR_PUPS_BROTHER, CONDITION_ALWAYS,
+     MSGNO(MsgGarohRoomsMyBrotherShouldHaveGotten)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_PUPS_FATHER, CONDITION_ALWAYS,
      MSGNO(MsgGarohRoomsTheYoungerTheWerewolfThe)},
@@ -794,24 +862,36 @@ CUE GarohRoomsHousesMorningCues[] = {
     {CUE_TALK,
      ACTOR_REVEAL_SEEKER, FLAG_GAROH_ASKED_ABOUT_REVEAL,
      SCRIPT_REF(scGarohRoomsAskAboutReveal)},
-    {CUE_TALK, ACTOR_REVEAL_SEEKER, CONDITION_ALWAYS, MSGNO(MsgGarohRoomsToThinkIveWastedSo)},
-    {CUE_TALK, ACTOR_REVEAL_SEEKERS_MATE, CONDITION_ALWAYS, MSGNO(MsgGarohRoomsHesWorkedSoHardBut)},
+    {CUE_TALK,
+     ACTOR_REVEAL_SEEKER, CONDITION_ALWAYS,
+     MSGNO(MsgGarohRoomsToThinkIveWastedSo)},
+    {CUE_TALK,
+     ACTOR_REVEAL_SEEKERS_MATE, CONDITION_ALWAYS,
+     MSGNO(MsgGarohRoomsHesWorkedSoHardBut)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_REVEAL_SEEKER, CONDITION_ALWAYS,
      MSGNO(MsgGarohRoomsIThoughtICouldBecome)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_REVEAL_SEEKERS_MATE, CONDITION_ALWAYS,
      MSGNO(MsgGarohRoomsSoNowEvenOutsidersAre)},
-    {CUE_TALK, ACTOR_WEAPONS_VENDOR, CONDITION_ALWAYS, SCRIPT_REF(scGarohRoomsTalkToWeaponsVendor)},
+    {CUE_TALK,
+     ACTOR_WEAPONS_VENDOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scGarohRoomsTalkToWeaponsVendor)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_WEAPONS_VENDOR, CONDITION_ALWAYS,
      MSGNO(MsgGarohRoomsIPreferTheToothAnd)},
-    {CUE_TALK, ACTOR_ARMOR_VENDOR, CONDITION_ALWAYS, SCRIPT_REF(scGarohRoomsTalkToArmorVendor)},
+    {CUE_TALK,
+     ACTOR_ARMOR_VENDOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scGarohRoomsTalkToArmorVendor)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_ARMOR_VENDOR, CONDITION_ALWAYS,
      MSGNO(MsgGarohRoomsMahaSaysThatWhenWere)},
-    {CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scGarohRoomsTalkToInnkeeper)},
-    {CUE_TALK, ACTOR_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgGarohRoomsMahaCameAlongAndSaid)},
+    {CUE_TALK,
+     ACTOR_INNKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(scGarohRoomsTalkToInnkeeper)},
+    {CUE_TALK,
+     ACTOR_INN_WORKER, CONDITION_ALWAYS,
+     MSGNO(MsgGarohRoomsMahaCameAlongAndSaid)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_INNKEEPER, CONDITION_ALWAYS,
      MSGNO(MsgGarohRoomsIveHeardStoriesAboutOtherPlaces)},

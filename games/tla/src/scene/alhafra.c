@@ -1,13 +1,15 @@
-// Alhafra, the port town of Osenia north of the Yampi Desert, where the tidal wave wrecked every
-// ship but one sailboat, whose mast it broke.
+// Alhafra, the port town of Osenia north of the Yampi Desert, where the tidal
+// wave wrecked every ship but one sailboat, whose mast it broke.
 //
-// As Felix comes into town, the mayor and elder of Madra and their soldiers arrive behind him,
-// hunting Briggs, and ask the way to Alhafra's mayor (scAlhafraMadransArrive); one of Briggs's
-// pirates, watching the road by a wall, sees the mayor of Madra and runs off to warn his crew
-// (scAlhafraPirateSeesMadrasMayor). Once Briggs is caught, the hungry boy too weak to move eats the
-// party's Large Bread (scAlhafraGiveBreadToHungryBoy) and his father, at the back way into the cave
-// by the mayor's home, lets the party pass (scAlhafraFatherLetsPartyToCave). Frost freezes the
-// puddles of seawater, Reveal finds the Psy Crystal chest among the gravestones, and the townsfolk
+// As Felix comes into town, the mayor and elder of Madra and their soldiers
+// arrive behind him, hunting Briggs, and ask the way to Alhafra's mayor
+// (scAlhafraMadransArrive); one of Briggs's pirates, watching the road by a
+// wall, sees the mayor of Madra and runs off to warn his crew
+// (scAlhafraPirateSeesMadrasMayor). Once Briggs is caught, the hungry boy too
+// weak to move eats the party's Large Bread (scAlhafraGiveBreadToHungryBoy) and
+// his father, at the back way into the cave by the mayor's home, lets the party
+// pass (scAlhafraFatherLetsPartyToCave). Frost freezes the puddles of seawater,
+// Reveal finds the Psy Crystal chest among the gravestones, and the townsfolk
 // change once the mast is cleared and again once Briggs has stolen the ship
 // (FLAG_ALHAFRA_SHIP_GONE).
 
@@ -25,8 +27,8 @@
 #include "text/msg_ids.h"
 #include "shop/shop.h"
 
-// How the pirate's scene starts: the leader stepping past him, or reading his mind, which lets the
-// party question him before he runs.
+// How the pirate's scene starts: the leader stepping past him, or reading his
+// mind, which lets the party question him before he runs.
 typedef enum ALHAFRA_PIRATE_SCENE
 {
     PIRATE_STEPPED_PAST,
@@ -36,8 +38,8 @@ typedef enum ALHAFRA_PIRATE_SCENE
 void                  scAlhafraPirateSeesMadrasMayor(Sint32 how);
 void                  scAlhafraTalkToHungryBoy(Sint32 id);
 void                  scAlhafraTakeLeadersLayer(void);
-// The ROM's caller here is compiled against this form, with no parameter list where the definition
-// takes the actor.
+// The ROM's caller here is compiled against this form, with no parameter list
+// where the definition takes the actor.
 Sint32                fdActorTakeLeaderLayer();
 void                  scAlhafraReadPiratesMind(void);
 void                  scAlhafraDrawPirateBehind(void);
@@ -81,124 +83,150 @@ const Uint32 *scGetExits(void)
 // The chest Reveal shows among the six gravestones, holding a Psy Crystal.
 #define ACTOR_PSY_CRYSTAL_CHEST 64
 
-// The Alhafrans of AlhafraActorPlacements, who keep their rows, sprites and places to
-// ACTOR_SAILOR_BUILDING_HOUSES once Briggs is caught and once the ship is stolen; what each says
-// changes with the story.
+// The Alhafrans of AlhafraActorPlacements, who keep their rows, sprites and
+// places to ACTOR_SAILOR_BUILDING_HOUSES once Briggs is caught and once the
+// ship is stolen; what each says changes with the story.
 typedef enum ALHAFRA_ACTOR_ID
 {
     ACTOR_WEAPON_MERCHANT = ACTOR_FIRST_PLACED,
     ACTOR_ARMOR_MERCHANT,
-    // The soldiers at the mayor's manor: "The mayor is in a meeting..."
-    ACTOR_MANOR_GUARD,
+    ACTOR_MANOR_GUARD,                      // The soldiers at the mayor's
+                                            // manor: "The mayor is in a
+                                            // meeting..."
     ACTOR_SECOND_MANOR_GUARD,
-    // The man at the back way into the cave under the manor, the hungry boy's father: "No one is
-    // allowed beyond this point."
-    ACTOR_HUNGRY_BOYS_FATHER,
-    // "Welcome to Alhafra. This is the largest town in western Osenia..."
-    ACTOR_WELCOMING_YOUNG_MAN,
-    // "A massive tidal wave hit us and destroyed every ship in Alhafra."
-    ACTOR_WOMAN_ON_THE_LOST_SHIPS,
-    // "I hear the tidal wave knocked Indra into Osenia. Is that true?"
-    ACTOR_MAN_ASKING_ABOUT_INDRA,
-    // "Right after my boat got crushed, a group of men came by..."
-    ACTOR_BOY_WITH_A_CRUSHED_BOAT,
-    // "Uh... The mayor? Just keep going down this road."
-    ACTOR_ALHAFRAN_GIVING_DIRECTIONS,
-    // "Those people that just came through looked totally exhausted."
-    ACTOR_OLD_WOMAN_ON_THE_TRAVELERS,
-    // "We've had a lot of strangers coming through here lately"; once Briggs is caught, "Hey! You
-    // there! Sailor boy! Get back to work!"
-    ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK,
-    // "Our port was ruined by the tidal wave, so kids aren't allowed there..."
-    ACTOR_GIRL_KEPT_FROM_THE_PORT,
-    // "I wonder if my partner has finished up that canoe yet..."
-    ACTOR_PARTNER_WAITING_FOR_THE_CANOE,
-    // "Let me guess... You're here because you want to buy a canoe, right?"
-    ACTOR_MAN_FINISHING_A_CANOE,
-    // "That boat at the wharf uses a sail..."
-    ACTOR_SAILOR_ON_THE_SAILBOAT,
-    // "Why would the mayor go and sell our boat to a bunch of foreigners?"; once Briggs is caught,
-    // "What does a sailor like me know about building houses, anyway?"
-    ACTOR_SAILOR_BUILDING_HOUSES,
-    // One of Briggs's pirates, watching the road before Briggs is caught.
-    ACTOR_PIRATE,
+    ACTOR_HUNGRY_BOYS_FATHER,               // The man at the back way into the
+                                            // cave under the manor, the hungry
+                                            // boy's father: "No one is allowed
+                                            // beyond this point."
+    ACTOR_WELCOMING_YOUNG_MAN,              // "Welcome to Alhafra. This is the
+                                            // largest town in western
+                                            // Osenia..."
+    ACTOR_WOMAN_ON_THE_LOST_SHIPS,          // "A massive tidal wave hit us and
+                                            // destroyed every ship in Alhafra."
+    ACTOR_MAN_ASKING_ABOUT_INDRA,           // "I hear the tidal wave knocked
+                                            // Indra into Osenia. Is that true?"
+    ACTOR_BOY_WITH_A_CRUSHED_BOAT,          // "Right after my boat got crushed,
+                                            // a group of men came by..."
+    ACTOR_ALHAFRAN_GIVING_DIRECTIONS,       // "Uh... The mayor? Just keep going
+                                            // down this road."
+    ACTOR_OLD_WOMAN_ON_THE_TRAVELERS,       // "Those people that just came
+                                            // through looked totally
+                                            // exhausted."
+    ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, // "We've had a lot of strangers
+                                            // coming through here lately"; once
+                                            // Briggs is caught, "Hey! You
+                                            // there! Sailor boy! Get back to
+                                            // work!"
+    ACTOR_GIRL_KEPT_FROM_THE_PORT,          // "Our port was ruined by the tidal
+                                            // wave, so kids aren't allowed
+                                            // there..."
+    ACTOR_PARTNER_WAITING_FOR_THE_CANOE,    // "I wonder if my partner has
+                                            // finished up that canoe yet..."
+    ACTOR_MAN_FINISHING_A_CANOE,            // "Let me guess... You're here
+                                            // because you want to buy a canoe,
+                                            // right?"
+    ACTOR_SAILOR_ON_THE_SAILBOAT,           // "That boat at the wharf uses a
+                                            // sail..."
+    ACTOR_SAILOR_BUILDING_HOUSES,           // "Why would the mayor go and sell
+                                            // our boat to a bunch of
+                                            // foreigners?"; once Briggs is
+                                            // caught, "What does a sailor like
+                                            // me know about building houses,
+                                            // anyway?"
+    ACTOR_PIRATE,                           // One of Briggs's pirates, watching
+                                            // the road before Briggs is caught.
     // The three puddles of seawater Frost freezes.
     ACTOR_PUDDLE_A,
     ACTOR_PUDDLE_B,
     ACTOR_PUDDLE_C,
-    // Madra's elder, the mayor's father (his sprite, as in the Yampi Desert, where he calls the
-    // mayor his son): "We're here to bring in Briggs the Champa."
-    ACTOR_MADRAS_ELDER,
-    // Madra's mayor (his sprite, as Madra's ACTOR_MAYOR): "Madra's a pretty big place, but this
-    // town is huge!"
-    ACTOR_MADRAS_MAYOR,
-    // Madra's soldiers (the drawbridge guard's sprite).
-    ACTOR_FIRST_MADRAN_SOLDIER,
+    ACTOR_MADRAS_ELDER,                 // Madra's elder, the mayor's father
+                                        // (his sprite, as in the Yampi Desert,
+                                        // where he calls the mayor his son):
+                                        // "We're here to bring in Briggs the
+                                        // Champa."
+    ACTOR_MADRAS_MAYOR,                 // Madra's mayor (his sprite, as Madra's
+                                        // ACTOR_MAYOR): "Madra's a pretty big
+                                        // place, but this town is huge!"
+    ACTOR_FIRST_MADRAN_SOLDIER,         // Madra's soldiers (the drawbridge
+                                        // guard's sprite).
     ACTOR_SECOND_MADRAN_SOLDIER,
-    // "We-We're here?" ... "He's coming now..."
-    ACTOR_MADRAN_WAITING_FOR_THE_ELDER,
-    // A weary Madran who arrives before the elder: "Haaa hoo hooo... Are we...here?"
-    ACTOR_WEARY_MADRAN,
-    // A bald, bearded Madran who walks in beside the one waiting for the elder and never speaks.
-    ACTOR_SILENT_MADRAN
+    ACTOR_MADRAN_WAITING_FOR_THE_ELDER, // "We-We're here?" ... "He's coming
+                                        // now..."
+    ACTOR_WEARY_MADRAN,                 // A weary Madran who arrives before the
+                                        // elder: "Haaa hoo hooo... Are
+                                        // we...here?"
+    ACTOR_SILENT_MADRAN                 // A bald, bearded Madran who walks in
+                                        // beside the one waiting for the elder
+                                        // and never speaks.
 } ALHAFRA_ACTOR_ID;
 
-// The families whose houses are being rebuilt, after the townsfolk once Briggs is caught and again
-// once the ship is stolen.
+// The families whose houses are being rebuilt, after the townsfolk once Briggs
+// is caught and again once the ship is stolen.
 typedef enum ALHAFRA_ONCE_BRIGGS_IS_CAUGHT_ACTOR_ID
 {
-    // "Once they fix the old folks' home, it'll be our turn..."
-    ACTOR_YOUNG_MAN_WAITING_AT_THE_INN = ACTOR_SAILOR_BUILDING_HOUSES + 1,
-    // "I was afraid my house would never get repaired..."
-    ACTOR_WOMAN_WAITING_AT_THE_INN,
-    // The boy too hungry to move.
-    ACTOR_HUNGRY_BOY,
-    // The family on the step where the mother finds five gold coins: "What a stroke of luck!"
+    ACTOR_YOUNG_MAN_WAITING_AT_THE_INN = ACTOR_SAILOR_BUILDING_HOUSES
+        + 1,                        // "Once they fix the old folks' home, it'll
+                                    // be our turn..."
+    ACTOR_WOMAN_WAITING_AT_THE_INN, // "I was afraid my house would never get
+                                    // repaired..."
+    ACTOR_HUNGRY_BOY,               // The boy too hungry to move.
+    // The family on the step where the mother finds five gold coins: "What a
+    // stroke of luck!"
     ACTOR_LUCKY_MOTHERS_HUSBAND,
     ACTOR_LUCKY_MOTHER,
     ACTOR_LUCKY_MOTHERS_CHILD,
-    // "I wonder if there's any more money hidden around here..."
-    ACTOR_BOY_HUNTING_FOR_COINS
+    ACTOR_BOY_HUNTING_FOR_COINS // "I wonder if there's any more money hidden
+                                // around here..."
 } ALHAFRA_ONCE_BRIGGS_IS_CAUGHT_ACTOR_ID;
 
-// The Alhafrans the town's setup moves once the mast is cleared, until the ship is stolen
-// (AlhafraActorPlacementsOnceTheMastIsCleared).
+// The Alhafrans the town's setup moves once the mast is cleared, until the ship
+// is stolen (AlhafraActorPlacementsOnceTheMastIsCleared).
 typedef enum ALHAFRA_ONCE_THE_MAST_IS_CLEARED_ACTOR_ID
 {
-    // "The whole town is grateful to you..."
-    ACTOR_GRATEFUL_YOUNG_MAN = ACTOR_FIRST_PLACED,
-    // "I'm just standing guard, in case Briggs decides to..."
-    ACTOR_YOUNG_MAN_STANDING_GUARD,
-    // "Our sailboat looks fabulous with its mast repaired!"
-    ACTOR_WOMAN_ADMIRING_THE_MAST,
-    // "I wonder where Briggs and his crew went..."
-    ACTOR_WOMAN_WONDERING_WHERE_BRIGGS_WENT,
-    // "I heard you made it so we could fix our sailboat!"
-    ACTOR_WOMAN_GLAD_OF_THE_SAILBOAT,
-    // "Ever since we heard Briggs broke out of jail..."
-    ACTOR_MAN_WARY_OF_BRIGGS,
-    // "I don't know why everyone's so excited about fixing the ship..."
-    ACTOR_MAN_NOT_EXCITED_BY_THE_SHIP,
-    // "Oh! It's you! Where have you been?"
-    ACTOR_MAN_GLAD_TO_SEE_FELIX,
-    // "With that ship, Alhafra's going to become a big, important town..."
-    ACTOR_WOMAN_ON_ALHAFRAS_FUTURE,
-    // "Once that stone was taken care of, it was really quite..."
-    ACTOR_WOMAN_ON_THE_STONE,
-    // "If Briggs is smart, he's probably long gone..."
-    ACTOR_WOMAN_SURE_BRIGGS_IS_GONE,
-    // "I've been waiting for this day for years!"
-    ACTOR_OLD_MAN_WAITING_FOR_THIS_DAY,
-    // "The secret to harnessing the wind's power is building a small..."
-    ACTOR_OLD_MAN_ON_SAILS,
-    // "I'm sure it's just a coincidence, but whenever you show up..."
-    ACTOR_OLD_MAN_ON_COINCIDENCES,
-    // "The mayor was actually singing and skipping..."
-    ACTOR_OLD_WOMAN_ON_THE_SINGING_MAYOR,
-    // "Weird... Have you ever had the feeling that someone just..."
-    ACTOR_OLD_WOMAN_FEELING_WATCHED,
-    // "Huge boats carry more, but we need smaller ships to catch the fish..."
-    ACTOR_OLD_WOMAN_ON_FISHING_BOATS
+    ACTOR_GRATEFUL_YOUNG_MAN = ACTOR_FIRST_PLACED, // "The whole town is
+                                                   // grateful to you..."
+    ACTOR_YOUNG_MAN_STANDING_GUARD,                // "I'm just standing guard,
+                                                   // in case Briggs decides
+                                                   // to..."
+    ACTOR_WOMAN_ADMIRING_THE_MAST,                 // "Our sailboat looks
+                                                   // fabulous with its mast
+                                                   // repaired!"
+    ACTOR_WOMAN_WONDERING_WHERE_BRIGGS_WENT,       // "I wonder where Briggs and
+                                                   // his crew went..."
+    ACTOR_WOMAN_GLAD_OF_THE_SAILBOAT,              // "I heard you made it so we
+                                                   // could fix our sailboat!"
+    ACTOR_MAN_WARY_OF_BRIGGS,                      // "Ever since we heard
+                                                   // Briggs broke out of
+                                                   // jail..."
+    ACTOR_MAN_NOT_EXCITED_BY_THE_SHIP,             // "I don't know why
+                                                   // everyone's so excited
+                                                   // about fixing the ship..."
+    ACTOR_MAN_GLAD_TO_SEE_FELIX,                   // "Oh! It's you! Where have
+                                                   // you been?"
+    ACTOR_WOMAN_ON_ALHAFRAS_FUTURE,                // "With that ship, Alhafra's
+                                                   // going to become a big,
+                                                   // important town..."
+    ACTOR_WOMAN_ON_THE_STONE,                      // "Once that stone was taken
+                                                   // care of, it was really
+                                                   // quite..."
+    ACTOR_WOMAN_SURE_BRIGGS_IS_GONE,               // "If Briggs is smart, he's
+                                                   // probably long gone..."
+    ACTOR_OLD_MAN_WAITING_FOR_THIS_DAY,            // "I've been waiting for
+                                                   // this day for years!"
+    ACTOR_OLD_MAN_ON_SAILS,                        // "The secret to harnessing
+                                                   // the wind's power is
+                                                   // building a small..."
+    ACTOR_OLD_MAN_ON_COINCIDENCES,                 // "I'm sure it's just a
+                                                   // coincidence, but whenever
+                                                   // you show up..."
+    ACTOR_OLD_WOMAN_ON_THE_SINGING_MAYOR,          // "The mayor was actually
+                                                   // singing and skipping..."
+    ACTOR_OLD_WOMAN_FEELING_WATCHED,               // "Weird... Have you ever
+                                                   // had the feeling that
+                                                   // someone just..."
+    ACTOR_OLD_WOMAN_ON_FISHING_BOATS               // "Huge boats carry more,
+                                                   // but we need smaller ships
+                                                   // to catch the fish..."
 } ALHAFRA_ONCE_THE_MAST_IS_CLEARED_ACTOR_ID;
 
 extern ACTOR_PLACE AlhafraActorPlacements[];
@@ -220,15 +248,17 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return AlhafraActorPlacements;
 }
 
-// A door of the town opens as Felix walks into it, he walks through, and the screen wipes to the
-// room behind it (AlhafraRooms, the jail, the cave or the manor, by the exit given).
+// A door of the town opens as Felix walks into it, he walks through, and the
+// screen wipes to the room behind it (AlhafraRooms, the jail, the cave or the
+// manor, by the exit given).
 void scAlhafraOpenDoorAndEnter(MAP_EDIT *step, Sint32 exit, Sint32 unused)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     sySoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(step->steps, step->x, step->y);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags = ACTOR_FALLS;
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags =
+        ACTOR_FALLS;
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorCenterAndWalk(MainRoutineStateWork.leaderActorId, 2, -8);
@@ -239,12 +269,13 @@ void scAlhafraOpenDoorAndEnter(MAP_EDIT *step, Sint32 exit, Sint32 unused)
     fdScriptEnd();
 }
 
-// Felix walks north into one of the town's doors: the houses' and the inn's, the jail's, the back
-// way into the cave by the mayor's home, or the manor's. The door opens, he walks in, and the
-// screen wipes to the room inside (scAlhafraOpenDoorAndEnter).
+// Felix walks north into one of the town's doors: the houses' and the inn's,
+// the jail's, the back way into the cave by the mayor's home, or the manor's.
+// The door opens, he walks in, and the screen wipes to the room inside
+// (scAlhafraOpenDoorAndEnter).
 //
-// Each door's metatile behaviour is the number of the exit it leads by, and of its row of
-// AlhafraDoors.
+// Each door's metatile behaviour is the number of the exit it leads by, and of
+// its row of AlhafraDoors.
 void scAlhafraEnterDoor(Sint32 index)
 {
     MAP_EDIT *table = AlhafraDoors;
@@ -259,9 +290,10 @@ enum
     SHOP_ALHAFRA_ARMOR   = 8
 };
 
-// The metatile behaviors of the town's step cues: the pirate drawn behind or in front of the wall
-// as the leader passes, the Madrans arriving (from the first Felix stands in their way and steps
-// aside, from the second he only turns to them), and the pirate running off to warn the crew.
+// The metatile behaviors of the town's step cues: the pirate drawn behind or in
+// front of the wall as the leader passes, the Madrans arriving (from the first
+// Felix stands in their way and steps aside, from the second he only turns to
+// them), and the pirate running off to warn the crew.
 typedef enum ALHAFRA_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_PIRATE_BEHIND = 18,
@@ -283,8 +315,8 @@ void scAlhafraOpenArmorShop(Sint32 keeperId)
     mnShopRun(SHOP_ALHAFRA_ARMOR, keeperId);
 }
 
-// A townsman asks whether the tidal wave really knocked Indra into Osenia; a yes is remembered, and
-// after it he only marvels that it is true.
+// A townsman asks whether the tidal wave really knocked Indra into Osenia; a
+// yes is remembered, and after it he only marvels that it is true.
 void scAlhafraAskWhetherIndraMoved(Sint32 actor)
 {
     Sint32 msg;
@@ -314,8 +346,8 @@ void scAlhafraAskWhetherIndraMoved(Sint32 actor)
     }
 }
 
-// The man finishing a canoe guesses the party wants to buy one; yes or no, he is too backlogged
-// with preorders to make it.
+// The man finishing a canoe guesses the party wants to buy one; yes or no, he
+// is too backlogged with preorders to make it.
 void scAlhafraBackloggedWithCanoes(Sint32 actor)
 {
     Sint32 msg = (Sint32)&MsgAlhafraLetMeGuessYoureHere;
@@ -338,7 +370,8 @@ void scAlhafraBackloggedWithCanoes(Sint32 actor)
     fdScriptShowMessageAndWait(actor, 0);
 }
 
-// The manor's guard asks whether the party wants to see the mayor, who is in a meeting.
+// The manor's guard asks whether the party wants to see the mayor, who is in a
+// meeting.
 void scAlhafraMayorInAMeeting(Sint32 actor)
 {
     Sint32 msg = (Sint32)&MsgAlhafraDidYouWantToSee;
@@ -349,7 +382,8 @@ void scAlhafraMayorInAMeeting(Sint32 actor)
     if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
     {
         fdScriptWait(10);
-        // Yes: "Sorry, but he's meeting with some visitors from Madra right now..."
+        // Yes: "Sorry, but he's meeting with some visitors from Madra right
+        // now..."
         fdScriptSetMessageId(msg + 1);
     }
     else
@@ -361,29 +395,32 @@ void scAlhafraMayorInAMeeting(Sint32 actor)
     fdScriptShowMessageAndWait(actor, 0);
 }
 
-// Mind Read on the pirate: he sees the mayor of Madra, and the party can question him before he
-// runs to warn the crew.
+// Mind Read on the pirate: he sees the mayor of Madra, and the party can
+// question him before he runs to warn the crew.
 void scAlhafraReadPiratesMind(void)
 {
     scAlhafraPirateSeesMadrasMayor(PIRATE_READ_BY_MIND_READ);
 }
 
-// Stepping past the pirate: he sees the mayor of Madra and runs to warn the crew.
+// Stepping past the pirate: he sees the mayor of Madra and runs to warn the
+// crew.
 void scAlhafraPirateRunsToWarnTheCrew(void)
 {
     scAlhafraPirateSeesMadrasMayor(PIRATE_STEPPED_PAST);
 }
 
-// Nothing visible happens as Felix walks past the wall where Briggs's pirate keeps watch (metatiles
-// (10, 44) to (11, 45)); the game sets the pirate to be drawn behind the wall from where Felix now
-// stands.
+// Nothing visible happens as Felix walks past the wall where Briggs's pirate
+// keeps watch (metatiles (10, 44) to (11, 45)); the game sets the pirate to be
+// drawn behind the wall from where Felix now stands.
 void scAlhafraDrawPirateBehind(void)
 {
     scFieldActorSetSpritePriority(ACTOR_PIRATE, 2);
 }
 
-// Nothing visible happens as Felix walks back past the pirate's wall, south of it (metatiles (12,
-// 46) and (12, 47)); the game sets the pirate to be drawn in front of the wall again.
+// Nothing visible happens as Felix walks back past the pirate's wall, south of
+// it (metatiles (12,
+// 46) and (12, 47)); the game sets the pirate to be drawn in front of the wall
+//     again.
 void scAlhafraDrawPirateInFront(void)
 {
     scFieldActorSetSpritePriority(ACTOR_PIRATE, 3);
@@ -391,37 +428,44 @@ void scAlhafraDrawPirateInFront(void)
 
 extern Sint16 AlhafraPuddles[];
 
-// Felix casts Frost on one of the three puddles of seawater the tidal wave left in town, and it
-// freezes into a pillar of ice.
+// Felix casts Frost on one of the three puddles of seawater the tidal wave left
+// in town, and it freezes into a pillar of ice.
 void          scAlhafraFreezePuddle(Sint32 unused, Sint32 actorId)
 {
     fdFlagBlockApplyFlags((Sint32)AlhafraPuddles);
     fdActorGetById(actorId)->priorityFlags = 0;
 }
 
-// The sailor building houses grumbles, and the woman beside him tells him to get back to work.
+// The sailor building houses grumbles, and the woman beside him tells him to
+// get back to work.
 void scAlhafraSailorToldToWork(void)
 {
     fdScriptSetMessageId((Sint32)MsgAlhafraWhatDoesASailorLike);
     // "What does a sailor like me know about building houses, anyway?"
     scFieldScriptShowMessageThenWait(ACTOR_SAILOR_BUILDING_HOUSES, 0, 10);
     // She turns to the sailor, just north of east.
-    fdActorFaceDirectionById(
-        ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, FACING_EAST - TRIG_TURN / 256, 0);
+    fdActorFaceDirectionById(ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK,
+                             FACING_EAST - TRIG_TURN / 256,
+                             0);
     fdScriptWait(10);
-    fdActorShowEmoteById(ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
+    fdActorShowEmoteById(ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK,
+                         EMOTE_IN_FRONT | EMOTE_SCOWL,
+                         30);
     // "Hey! You there! Sailor boy! Get back to work!"
-    scFieldScriptShowMessageThenWait(ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_SAILOR_BUILDING_HOUSES, 3);
     fdEffectSetAttached(ACTOR_SAILOR_BUILDING_HOUSES,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
-    fdActorFaceDirection(ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, FACING_WEST, 0);
+    fdActorFaceDirection(
+        ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, FACING_WEST, 0);
     // "Hey! Give me a break! I'm on it!"
     scFieldScriptShowMessageThenWait(ACTOR_SAILOR_BUILDING_HOUSES, 0, 0);
 }
 
-// Giving the hungry boy Large Bread: he eats it, jumps up full of energy and talks to the party.
+// Giving the hungry boy Large Bread: he eats it, jumps up full of energy and
+// talks to the party.
 void scAlhafraGiveBreadToHungryBoy(void)
 {
     syGameFlagSet(FLAG_HUNGRY_BOY_FED);
@@ -430,7 +474,8 @@ void scAlhafraGiveBreadToHungryBoy(void)
     fdScriptEndLastingPsynergy(0);
     fdScriptSetMessageId((Sint32)MsgAlhafraThanksMister);
     fdScriptWait(10);
-    fdActorFaceActorById(ACTOR_HUNGRY_BOY, MainRoutineStateWork.leaderActorId, 0);
+    fdActorFaceActorById(
+        ACTOR_HUNGRY_BOY, MainRoutineStateWork.leaderActorId, 0);
     fdScriptWait(10);
     // "Thanks, mister."
     fdScriptShowMessageThenWait(ACTOR_HUNGRY_BOY, 0, 10);
@@ -446,8 +491,8 @@ void scAlhafraGiveBreadToHungryBoy(void)
     fdScriptEnd();
 }
 
-// The hungry boy: too hungry to move until fed, then he tells the party of the caves under the
-// mayor's manor if they like adventures.
+// The hungry boy: too hungry to move until fed, then he tells the party of the
+// caves under the mayor's manor if they like adventures.
 void scAlhafraTalkToHungryBoy(Sint32 id)
 {
     if (!syGameFlagGet(FLAG_HUNGRY_BOY_FED))
@@ -460,7 +505,8 @@ void scAlhafraTalkToHungryBoy(Sint32 id)
     else if (fdScriptGetFlag(FLAG_BOY_TOLD_OF_CAVE))
     {
         fdScriptSetMessageId(MsgAlhafraImFeelingALotBetter);
-        // "I'm feeling a lot better now thanks to you, mister. If you get any..."
+        // "I'm feeling a lot better now thanks to you, mister. If you get
+        // any..."
         fdScriptShowMessageAndWait(id, 0);
     }
     else
@@ -478,7 +524,8 @@ void scAlhafraTalkToHungryBoy(Sint32 id)
         {
             syGameFlagSet(FLAG_BOY_TOLD_OF_CAVE);
             fdScriptWait(20);
-            // "Then you totally have to go check out the caves under the mayor's..."
+            // "Then you totally have to go check out the caves under the
+            // mayor's..."
             fdScriptShowMessageThenWait(id, 0, 10);
             FieldStateWork->msg++;
         }
@@ -486,14 +533,15 @@ void scAlhafraTalkToHungryBoy(Sint32 id)
         {
             fdScriptWait(30);
             FieldStateWork->msg++;
-            // "Really? Wow... You're so boring. Well, if you change your mind..."
+            // "Really? Wow... You're so boring. Well, if you change your
+            // mind..."
             fdScriptShowMessageThenWait(id, 0, 10);
         }
     }
 }
 
-// Stepping by the family on the step: the mother finds five gold coins, and her husband and child
-// cheer.
+// Stepping by the family on the step: the mother finds five gold coins, and her
+// husband and child cheer.
 void scAlhafraFindGoldCoins(void)
 {
     syGameFlagSet(FLAG_GOLD_COINS_FOUND);
@@ -524,7 +572,8 @@ void scAlhafraFindGoldCoins(void)
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_LUCKY_MOTHER, ANIM_NOD);
     fdScriptWait(20);
-    fdActorShowEmoteById(ACTOR_LUCKY_MOTHERS_CHILD, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
+    fdActorShowEmoteById(
+        ACTOR_LUCKY_MOTHERS_CHILD, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Way to go, Mom! So... How much did you find?"
     scFieldScriptShowMessageThenWait(ACTOR_LUCKY_MOTHERS_CHILD, 0, 10);
     fdActorShowEmoteById(ACTOR_LUCKY_MOTHER, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
@@ -560,8 +609,9 @@ void scAlhafraFindGoldCoins(void)
     fdScriptEnd();
 }
 
-// The hungry boy's father, by the way into the cave under the mayor's manor: once the boy is fed he
-// asks whether the party wants to see the cave, and a yes has him step aside for good.
+// The hungry boy's father, by the way into the cave under the mayor's manor:
+// once the boy is fed he asks whether the party wants to see the cave, and a
+// yes has him step aside for good.
 void scAlhafraFatherLetsPartyToCave(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgAlhafraYoureTheOneWhoGave;
@@ -569,19 +619,22 @@ void scAlhafraFatherLetsPartyToCave(Sint32 actor)
     if (fdScriptGetFlag(FLAG_LET_INTO_CAVE) != 0)
     {
         fdScriptSetMessageId(msg + 4);
-        // "I've heard that the deeper you go into the cave, the more dangerous..."
+        // "I've heard that the deeper you go into the cave, the more
+        // dangerous..."
         fdMessageShowAtActor(actor, 0);
     }
     else
     {
         fdScriptSetMessageId(msg);
-        // "You're the one who gave my son some food, aren't you? Did you want to go see the cave?"
+        // "You're the one who gave my son some food, aren't you? Did you want
+        // to go see the cave?"
         fdMessageShowAtActor(actor, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) != 0)
         {
             fdScriptWait(20);
             fdScriptSetMessageId(msg + 1);
-            // No: "If you were up for a little spelunking, I'd be glad to let you..."
+            // No: "If you were up for a little spelunking, I'd be glad to let
+            // you..."
             fdScriptShowMessageAndWait(actor, 0);
         }
         else
@@ -589,34 +642,38 @@ void scAlhafraFatherLetsPartyToCave(Sint32 actor)
             syGameFlagSet(FLAG_LET_INTO_CAVE);
             fdScriptWait(20);
             fdScriptSetMessageId(msg + 2);
-            // Yes: "I'm only letting you pass because you did good by my son..."
+            // Yes: "I'm only letting you pass because you did good by my
+            // son..."
             fdScriptShowMessage(actor, 0);
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 72, 344);
-            fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
+            fdActorFaceDirectionById(
+                MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
             fdScriptWait(10);
             fdActorSetSpeed(actor, 1);
             fdActorWalkToAndWait(actor, 56, 328);
-            fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
+            fdActorFaceDirection(
+                MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
             fdActorFaceDirectionById(actor, FACING_SOUTHEAST, 0);
             fdScriptWait(20);
             fdActorSetAnimationAndWait(actor, 3);
             fdScriptWait(10);
-            // "I'm only letting you by so you can explore a little. Make sure you don't lay a hand
-            // on any of the mayor's treasure."
+            // "I'm only letting you by so you can explore a little. Make sure
+            // you don't lay a hand on any of the mayor's treasure."
             fdScriptShowMessageAndWait(actor, 0);
         }
     }
 }
 
-// Felix casts Reveal in town: in the grey world Reveal shows, a red treasure chest stands in the
-// middle of the six gravestones by the cliff, the hidden Psy Crystal chest, which can be opened
-// while it lasts.
+// Felix casts Reveal in town: in the grey world Reveal shows, a red treasure
+// chest stands in the middle of the six gravestones by the cliff, the hidden
+// Psy Crystal chest, which can be opened while it lasts.
 void scAlhafraRevealTreasureSpot(void)
 {
     fdTreasureSpotSetPos(ACTOR_PSY_CRYSTAL_CHEST, toFIXED(184), toFIXED(552));
 }
 
-// Nothing visible: as Reveal fades, the Psy Crystal chest's spot is hidden again.
+// Nothing visible: as Reveal fades, the Psy Crystal chest's spot is hidden
+// again.
 void scAlhafraHideTreasureSpot(void)
 {
     fdTreasureSpotSetPos(ACTOR_PSY_CRYSTAL_CHEST, -1, -1);
@@ -721,15 +778,18 @@ Sint32 scInit(void)
         if (syGameFlagGet(FLAG_PIRATE_LEFT))
             fdActorSetPos(ACTOR_PIRATE, 0, 0);
         fdFlagBlockPlaceAllMarkingEdges((Sint32)&AlhafraPuddles);
-        fdActorSetMovementType(fdActorGetById(ACTOR_PUDDLE_A), MOVEMENT_TYPE_TAKE_LEADER_LAYER);
-        fdActorSetMovementType(fdActorGetById(ACTOR_PUDDLE_B), MOVEMENT_TYPE_TAKE_LEADER_LAYER);
-        fdActorSetMovementType(fdActorGetById(ACTOR_PUDDLE_C), MOVEMENT_TYPE_TAKE_LEADER_LAYER);
+        fdActorSetMovementType(fdActorGetById(ACTOR_PUDDLE_A),
+                               MOVEMENT_TYPE_TAKE_LEADER_LAYER);
+        fdActorSetMovementType(fdActorGetById(ACTOR_PUDDLE_B),
+                               MOVEMENT_TYPE_TAKE_LEADER_LAYER);
+        fdActorSetMovementType(fdActorGetById(ACTOR_PUDDLE_C),
+                               MOVEMENT_TYPE_TAKE_LEADER_LAYER);
     }
     return 0;
 }
 
-// The pool of seawater the tidal wave left by the east road: its four colours in their palette, and
-// the palette holding the dry ground's.
+// The pool of seawater the tidal wave left by the east road: its four colours
+// in their palette, and the palette holding the dry ground's.
 enum
 {
     SEAWATER_POOL_PALETTE = 7,
@@ -737,19 +797,28 @@ enum
     SEAWATER_POOL_COLOR   = 11
 };
 
-// Once Briggs is caught the pool has dried up: its colours take the dry ground's.
+// Once Briggs is caught the pool has dried up: its colours take the dry
+// ground's.
 Sint32 scPrepareMap(void)
 {
     if (syGameFlagGet(FLAG_BRIGGS_CAUGHT))
     {
-        Uint16 *src = (Uint16 *)&BG_PLTT_COLOR(DRY_GROUND_PALETTE, SEAWATER_POOL_COLOR);
+        Uint16 *src =
+            (Uint16 *)&BG_PLTT_COLOR(DRY_GROUND_PALETTE, SEAWATER_POOL_COLOR);
 
-        IO_WRITE16(*src, &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR));
+        IO_WRITE16(*src,
+                   &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR));
         src++;
-        IO_WRITE16(*src, &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR + 1));
+        IO_WRITE16(
+            *src,
+            &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR + 1));
         src++;
-        IO_WRITE16(*src, &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR + 2));
-        IO_WRITE16(src[1], &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR + 3));
+        IO_WRITE16(
+            *src,
+            &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR + 2));
+        IO_WRITE16(
+            src[1],
+            &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR + 3));
         fdMapGridCopyMetatileAttributes(37, 18, 2, 2, 37, 33);
         fdMapGridCopyMetatileAttributes(37, 18, 2, 3, 39, 31);
         fdMapGridCopyMetatileAttributes(50, 80, 7, 5, 35, 95);
@@ -757,8 +826,8 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// An actor's update: it takes the party leader's display layer, so it is drawn over or under what
-// the leader is.
+// An actor's update: it takes the party leader's display layer, so it is drawn
+// over or under what the leader is.
 void scAlhafraTakeLeadersLayer(void)
 {
     fdActorTakeLeaderLayer();
@@ -783,8 +852,8 @@ extern Uint32 AlhafraFirstSoldierFollowsBehindFelixScript[];
 extern Sint32 AlhafraSilentMadranFollowsBehindFelixScript[];
 extern Uint32 AlhafraSecondSoldierFollowsBehindFelixScript[];
 
-// The mayor and elder of Madra arrive with their soldiers and townsfolk, ask the way to Alhafra's
-// mayor and follow an Alhafran to the manor.
+// The mayor and elder of Madra arrive with their soldiers and townsfolk, ask
+// the way to Alhafra's mayor and follow an Alhafran to the manor.
 void          scAlhafraMadransArrive(Sint32 metatileBehavior)
 {
     syGameFlagSet(FLAG_ALHAFRA_MADRANS_ARRIVED);
@@ -841,7 +910,8 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     // "We-We're here?"
     scFieldScriptShowMessageThenWait(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 0, 10);
     fdActorFaceDirection(ACTOR_FIRST_MADRAN_SOLDIER, FACING_SOUTH, 0);
-    fdActorFaceDirection(ACTOR_SECOND_MADRAN_SOLDIER, FACING_SOUTH_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_SECOND_MADRAN_SOLDIER, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(20);
     fdActorWalkBy(ACTOR_SILENT_MADRAN, 0, -48);
     fdActorWalkByAndWait(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 0, -48);
@@ -852,8 +922,10 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdScriptWait(10);
     // "Where's the Elder?"
     scFieldScriptShowMessageThenWait(ACTOR_FIRST_MADRAN_SOLDIER, 0, 10);
-    fdActorShowEmote(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
-    fdActorFaceDirection(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, FACING_SOUTH_SOUTHEAST, 0);
+    fdActorShowEmote(
+        ACTOR_MADRAN_WAITING_FOR_THE_ELDER, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
+    fdActorFaceDirection(
+        ACTOR_MADRAN_WAITING_FOR_THE_ELDER, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 2);
     fdScriptWait(20);
@@ -878,7 +950,8 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     // "Haaa hoo hooo... Are we...here? I feel like I just walked 500 miles."
     scFieldScriptShowMessageThenWait(ACTOR_WEARY_MADRAN, 0, 10);
     fdActorFaceDirection(ACTOR_FIRST_MADRAN_SOLDIER, FACING_SOUTH, 0);
-    fdActorFaceDirection(ACTOR_SECOND_MADRAN_SOLDIER, FACING_SOUTH_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_SECOND_MADRAN_SOLDIER, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, FACING_SOUTH, 0);
     fdScriptWait(20);
     fdActorWalkByAndWait(ACTOR_WEARY_MADRAN, 0, -32);
@@ -905,9 +978,12 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorSetAnimationById(ACTOR_MADRAS_MAYOR, ANIM_STAND);
     fdScriptWait(1);
     fdActorSetAnimation(ACTOR_MADRAS_ELDER, 5);
-    scFieldActorWatchAndSetScript(ACTOR_FIRST_MADRAN_SOLDIER, ACTOR_MADRAS_MAYOR);
-    scFieldActorWatchAndSetScript(ACTOR_SECOND_MADRAN_SOLDIER, ACTOR_MADRAS_MAYOR);
-    scFieldActorWatchAndSetScript(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, ACTOR_MADRAS_MAYOR);
+    scFieldActorWatchAndSetScript(ACTOR_FIRST_MADRAN_SOLDIER,
+                                  ACTOR_MADRAS_MAYOR);
+    scFieldActorWatchAndSetScript(ACTOR_SECOND_MADRAN_SOLDIER,
+                                  ACTOR_MADRAS_MAYOR);
+    scFieldActorWatchAndSetScript(ACTOR_MADRAN_WAITING_FOR_THE_ELDER,
+                                  ACTOR_MADRAS_MAYOR);
     scFieldActorWatchAndSetScript(ACTOR_WEARY_MADRAN, ACTOR_MADRAS_MAYOR);
     fdActorWatchAndSetScript(ACTOR_SILENT_MADRAN, ACTOR_MADRAS_MAYOR);
     fdScriptWait(20);
@@ -922,7 +998,8 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorSetAnimation(ACTOR_WEARY_MADRAN, ANIM_STAND);
     // "So...is this Alhafra?"
     scFieldScriptShowMessageThenWait(ACTOR_MADRAS_MAYOR, 0, 10);
-    fdActorSetMovementTypeById(ACTOR_MADRAS_ELDER, (Sint32)AlhafraElderStepsBackScript);
+    fdActorSetMovementTypeById(ACTOR_MADRAS_ELDER,
+                               (Sint32)AlhafraElderStepsBackScript);
     fdScriptWait(20);
     fdActorWalkByAndWait(ACTOR_MADRAS_MAYOR, 0, -32);
     fdActorWalkByAndWaitById(ACTOR_MADRAS_MAYOR, -32, 0);
@@ -947,7 +1024,8 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorFaceDirection(ACTOR_MADRAS_MAYOR, FACING_NORTHEAST, 0);
     fdScriptWait(20);
     // "I know that!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_MAYOR, 0, 10);
     fdActorSetAnimationById(ACTOR_MADRAS_ELDER, ANIM_STAND);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_MADRAS_ELDER, ANIM_NOD);
@@ -967,7 +1045,8 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorFaceDirection(ACTOR_FIRST_MADRAN_SOLDIER, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_SECOND_MADRAN_SOLDIER, FACING_SOUTHEAST, 0);
     fdScriptWait(20);
-    fdActorSetMovementTypeById(ACTOR_WOMAN_ON_THE_LOST_SHIPS, (Sint32)AlhafraWomanWalksOffScript);
+    fdActorSetMovementTypeById(ACTOR_WOMAN_ON_THE_LOST_SHIPS,
+                               (Sint32)AlhafraWomanWalksOffScript);
     scFieldActorJump(ACTOR_FIRST_MADRAN_SOLDIER, 6, 15);
     scFieldActorJump(ACTOR_FIRST_MADRAN_SOLDIER, 6, 23);
     // "We're in no shape to go present ourselves to the mayor right now!"
@@ -981,7 +1060,8 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_SECOND_MADRAN_SOLDIER, FACING_WEST, 0);
     fdScriptWait(20);
-    fdActorFaceDirectionById(ACTOR_SECOND_MADRAN_SOLDIER, FACING_EAST_SOUTHEAST, 0);
+    fdActorFaceDirectionById(
+        ACTOR_SECOND_MADRAN_SOLDIER, FACING_EAST_SOUTHEAST, 0);
     fdScriptWait(20);
     // "Look, Briggs is obviously not here, and besides, we already know..."
     scFieldScriptShowMessageThenWait(ACTOR_SECOND_MADRAN_SOLDIER, 0, 10);
@@ -1017,7 +1097,8 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorWalkByAndWait(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 32, 36);
     fdActorWalkByAndWait(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 32, 0);
     fdActorWalkToAndWait(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 504, 808);
-    fdActorFaceDirectionById(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirectionById(
+        ACTOR_MADRAN_WAITING_FOR_THE_ELDER, FACING_NORTH_NORTHEAST, 0);
     fdScriptWait(30);
     scFieldActorStartRepeatedMotion(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 3);
     fdEffectSetAttached(ACTOR_MADRAN_WAITING_FOR_THE_ELDER,
@@ -1034,8 +1115,10 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorFaceDirectionById(ACTOR_MADRAS_ELDER, FACING_EAST, 0);
     fdScriptWait(20);
     // "That would explain why Alhafra doesn't seem to have any boats for..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MADRAS_ELDER, 0, 10);
-    fdActorShowEmoteById(ACTOR_WEARY_MADRAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_MADRAS_ELDER, 0, 10);
+    fdActorShowEmoteById(
+        ACTOR_WEARY_MADRAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     // "You know, just looking around, I get the impression they only had..."
     scFieldScriptShowMessageThenWait(ACTOR_WEARY_MADRAN, 0, 10);
     fdActorFaceDirection(ACTOR_MADRAS_ELDER, FACING_WEST, 0);
@@ -1075,13 +1158,16 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorWalkToAndWait(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 448, 808);
     fdActorWalkByAndWait(ACTOR_MADRAS_MAYOR, 8, 0);
     // "Um... Say, excuse me..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_MAYOR, 0, 10);
-    fdActorShowEmoteById(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_MAYOR, 0, 10);
+    fdActorShowEmoteById(
+        ACTOR_ALHAFRAN_GIVING_DIRECTIONS, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     fdActorFaceDirection(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, FACING_WEST, 0);
     fdScriptWait(20);
     fdActorShowEmoteById(ACTOR_MADRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Where would we find the mayor of Alhafra?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_MAYOR, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 2);
     fdScriptWait(10);
     FieldStateWork->fastForward = 0;
@@ -1102,15 +1188,19 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     if (metatileBehavior == METATILE_BEHAVIOR_MADRANS_ARRIVE_BESIDE_FELIX)
     {
         scFieldActorSetSpritePriority(ACTOR_MADRAS_MAYOR, 2);
-        scFieldActorWatchAndSetScript(ACTOR_FIRST_MADRAN_SOLDIER, ACTOR_MADRAS_ELDER);
-        scFieldActorWatchAndSetScript(ACTOR_SECOND_MADRAN_SOLDIER, ACTOR_MADRAS_ELDER);
+        scFieldActorWatchAndSetScript(ACTOR_FIRST_MADRAN_SOLDIER,
+                                      ACTOR_MADRAS_ELDER);
+        scFieldActorWatchAndSetScript(ACTOR_SECOND_MADRAN_SOLDIER,
+                                      ACTOR_MADRAS_ELDER);
         scFieldActorWatchAndSetScript(ACTOR_WEARY_MADRAN, ACTOR_MADRAS_ELDER);
-        fdActorSetMovementTypeById(ACTOR_ALHAFRAN_GIVING_DIRECTIONS,
-                                   (Sint32)AlhafraAlhafranLeadsBesideFelixScript);
-        fdActorSetMovementTypeById(ACTOR_MADRAS_ELDER,
-                                   (Sint32)AlhafraElderFollowsBesideFelixScript);
-        fdActorSetMovementTypeById(ACTOR_MADRAN_WAITING_FOR_THE_ELDER,
-                                   (Sint32)AlhafraWaitingMadranFollowsBesideFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_ALHAFRAN_GIVING_DIRECTIONS,
+            (Sint32)AlhafraAlhafranLeadsBesideFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_MADRAS_ELDER, (Sint32)AlhafraElderFollowsBesideFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_MADRAN_WAITING_FOR_THE_ELDER,
+            (Sint32)AlhafraWaitingMadranFollowsBesideFelixScript);
         fdScriptWait(80);
         scFieldActorSetSpritePriority(ACTOR_MADRAS_ELDER, 3);
         scFieldActorSetSpritePriority(ACTOR_MADRAS_MAYOR, 3);
@@ -1121,38 +1211,47 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
         scFieldActorSetSpritePriority(ACTOR_SILENT_MADRAN, 3);
         scFieldActorSetSpritePriority(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 3);
         scFieldActorWatchAndSetScript(ACTOR_SILENT_MADRAN, ACTOR_MADRAS_ELDER);
-        fdActorSetMovementTypeById(ACTOR_MADRAS_MAYOR,
-                                   (Sint32)AlhafraMayorFollowsBesideFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_MADRAS_MAYOR, (Sint32)AlhafraMayorFollowsBesideFelixScript);
         fdScriptWait(170);
-        fdActorSetMovementTypeById(ACTOR_SECOND_MADRAN_SOLDIER,
-                                   (Sint32)AlhafraSecondSoldierFollowsBesideFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_SECOND_MADRAN_SOLDIER,
+            (Sint32)AlhafraSecondSoldierFollowsBesideFelixScript);
         fdScriptWait(10);
-        fdActorSetMovementTypeById(ACTOR_FIRST_MADRAN_SOLDIER,
-                                   (Sint32)AlhafraFirstSoldierFollowsBesideFelixScript);
-        fdActorSetMovementTypeById(ACTOR_WEARY_MADRAN,
-                                   (Sint32)AlhafraWearyMadranFollowsBesideFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_FIRST_MADRAN_SOLDIER,
+            (Sint32)AlhafraFirstSoldierFollowsBesideFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_WEARY_MADRAN,
+            (Sint32)AlhafraWearyMadranFollowsBesideFelixScript);
         fdScriptWait(60);
-        fdActorSetMovementTypeById(ACTOR_SILENT_MADRAN,
-                                   (Sint32)AlhafraSilentMadranFollowsBesideFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_SILENT_MADRAN,
+            (Sint32)AlhafraSilentMadranFollowsBesideFelixScript);
     }
     else
     {
         scFieldActorSetSpritePriority(ACTOR_MADRAS_MAYOR, 2);
-        scFieldActorWatchAndSetScript(ACTOR_MADRAS_MAYOR, ACTOR_ALHAFRAN_GIVING_DIRECTIONS);
-        scFieldActorWatchAndSetScript(ACTOR_FIRST_MADRAN_SOLDIER, ACTOR_MADRAS_MAYOR);
-        scFieldActorWatchAndSetScript(ACTOR_SECOND_MADRAN_SOLDIER, ACTOR_MADRAS_MAYOR);
+        scFieldActorWatchAndSetScript(ACTOR_MADRAS_MAYOR,
+                                      ACTOR_ALHAFRAN_GIVING_DIRECTIONS);
+        scFieldActorWatchAndSetScript(ACTOR_FIRST_MADRAN_SOLDIER,
+                                      ACTOR_MADRAS_MAYOR);
+        scFieldActorWatchAndSetScript(ACTOR_SECOND_MADRAN_SOLDIER,
+                                      ACTOR_MADRAS_MAYOR);
         scFieldActorWatchAndSetScript(ACTOR_WEARY_MADRAN, ACTOR_MADRAS_MAYOR);
-        fdActorSetMovementTypeById(ACTOR_ALHAFRAN_GIVING_DIRECTIONS,
-                                   (Sint32)AlhafraAlhafranLeadsBehindFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_ALHAFRAN_GIVING_DIRECTIONS,
+            (Sint32)AlhafraAlhafranLeadsBehindFelixScript);
         fdScriptWait(60);
-        fdActorSetMovementTypeById(ACTOR_MADRAS_ELDER,
-                                   (Sint32)AlhafraElderFollowsBehindFelixScript);
-        fdActorSetMovementTypeById(ACTOR_MADRAN_WAITING_FOR_THE_ELDER,
-                                   (Sint32)AlhafraWaitingMadranFollowsBehindFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_MADRAS_ELDER, (Sint32)AlhafraElderFollowsBehindFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_MADRAN_WAITING_FOR_THE_ELDER,
+            (Sint32)AlhafraWaitingMadranFollowsBehindFelixScript);
         fdScriptWait(70);
         scFieldActorWatchAndSetScript(ACTOR_SILENT_MADRAN, ACTOR_MADRAS_ELDER);
-        fdActorSetMovementTypeById(ACTOR_MADRAS_MAYOR,
-                                   (Sint32)AlhafraMayorFollowsBehindFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_MADRAS_MAYOR, (Sint32)AlhafraMayorFollowsBehindFelixScript);
         scFieldActorSetSpritePriority(ACTOR_MADRAS_ELDER, 3);
         scFieldActorSetSpritePriority(ACTOR_MADRAS_MAYOR, 3);
         scFieldActorSetSpritePriority(ACTOR_FIRST_MADRAN_SOLDIER, 3);
@@ -1162,16 +1261,20 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
         scFieldActorSetSpritePriority(ACTOR_SILENT_MADRAN, 3);
         fdActorSetSpritePriority(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 3);
         fdScriptWait(120);
-        fdActorSetMovementTypeById(ACTOR_WEARY_MADRAN,
-                                   (Sint32)AlhafraWearyMadranFollowsBehindFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_WEARY_MADRAN,
+            (Sint32)AlhafraWearyMadranFollowsBehindFelixScript);
         fdScriptWait(40);
-        fdActorSetMovementTypeById(ACTOR_FIRST_MADRAN_SOLDIER,
-                                   (Sint32)AlhafraFirstSoldierFollowsBehindFelixScript);
-        fdActorSetMovementTypeById(ACTOR_SILENT_MADRAN,
-                                   (Sint32)AlhafraSilentMadranFollowsBehindFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_FIRST_MADRAN_SOLDIER,
+            (Sint32)AlhafraFirstSoldierFollowsBehindFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_SILENT_MADRAN,
+            (Sint32)AlhafraSilentMadranFollowsBehindFelixScript);
         fdScriptWait(30);
-        fdActorSetMovementTypeById(ACTOR_SECOND_MADRAN_SOLDIER,
-                                   (Sint32)AlhafraSecondSoldierFollowsBehindFelixScript);
+        fdActorSetMovementTypeById(
+            ACTOR_SECOND_MADRAN_SOLDIER,
+            (Sint32)AlhafraSecondSoldierFollowsBehindFelixScript);
     }
     fdScriptWait(300);
     fdActorWaitForScriptEndById(ACTOR_WEARY_MADRAN);
@@ -1180,7 +1283,8 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdCameraWaitForArrival();
     // "Just keep going down this road. It's the last house. You can't miss it."
     scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 0, 10);
-    fdActorFaceDirectionById(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, FACING_SOUTH_SOUTHEAST, 0);
+    fdActorFaceDirectionById(
+        ACTOR_ALHAFRAN_GIVING_DIRECTIONS, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, ANIM_NOD);
     fdScriptWait(20);
@@ -1237,8 +1341,8 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdScriptEnd();
 }
 
-// The pirate recognizes the mayor of Madra and runs to warn Briggs's crew, after answering the
-// party if they read his mind.
+// The pirate recognizes the mayor of Madra and runs to warn Briggs's crew,
+// after answering the party if they read his mind.
 void scAlhafraPirateSeesMadrasMayor(Sint32 how)
 {
     fdScriptSetFlag(FLAG_PIRATE_LEFT);
@@ -1249,7 +1353,8 @@ void scAlhafraPirateSeesMadrasMayor(Sint32 how)
     {
         scFieldScriptWait(10);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 168, 736);
-        fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
+        fdActorFaceDirection(
+            MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
     }
     fdActorShowEmote(ACTOR_PIRATE, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Ooo... This ain't good!"
@@ -1270,7 +1375,8 @@ void scAlhafraPirateSeesMadrasMayor(Sint32 how)
         fdActorWalkByAndWaitById(ACTOR_PIRATE, -8, 0);
         fdScriptWait(15);
         fdActorStartRepeatedMotion(ACTOR_PIRATE, 3);
-        fdEffectSetAttached(ACTOR_PIRATE, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdEffectSetAttached(ACTOR_PIRATE,
+                            ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
         fdActorGetById(ACTOR_PIRATE)->steeringFlags &= ~ACTOR_FACES_MOTION;
         fdActorWalkToAndWaitById(ACTOR_PIRATE, 192, 736);
@@ -1287,7 +1393,8 @@ void scAlhafraPirateSeesMadrasMayor(Sint32 how)
             fdScriptWait(30);
             fdActorRunRepeatedMotion(ACTOR_PIRATE, 2);
             fdScriptWait(20);
-            // Yes: "Ah, who cares what you think? I've got stuff to do, so scram, kid!"
+            // Yes: "Ah, who cares what you think? I've got stuff to do, so
+            // scram, kid!"
             fdScriptShowMessageThenWait(ACTOR_PIRATE, 0, 10);
             FieldStateWork->msg = (FieldStateWork->msg + 1);
         }
@@ -1309,7 +1416,8 @@ void scAlhafraPirateSeesMadrasMayor(Sint32 how)
         fdActorFaceDirectionById(ACTOR_PIRATE, FACING_NORTHEAST, 0);
         fdScriptWait(70);
         fdActorShowEmote(ACTOR_PIRATE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
-        // "Where was I? Oh yeah, I was going to tell them about the mayor of Madra!"
+        // "Where was I? Oh yeah, I was going to tell them about the mayor of
+        // Madra!"
         fdScriptShowMessageThenWait(ACTOR_PIRATE, 0, 10);
     }
     fdActorWalkToAndWait(ACTOR_PIRATE, 184, 728);

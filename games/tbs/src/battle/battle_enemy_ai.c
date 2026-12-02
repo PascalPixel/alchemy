@@ -5,10 +5,10 @@
 // The choices an enemy may fail to carry out before it defends instead.
 #define AI_MAX_FAILED_CHOICES 16
 
-// Chooses an enemy's action: one of the eight in its definition, picked by its strategy, and a
-// target worth it; if a pick fails after more than AI_MAX_FAILED_CHOICES have failed before it, the
-// enemy defends. acting is 0 as the turn is built, when only a guard is chosen, and 1 when the
-// enemy acts.
+// Chooses an enemy's action: one of the eight in its definition, picked by its
+// strategy, and a target worth it; if a pick fails after more than
+// AI_MAX_FAILED_CHOICES have failed before it, the enemy defends. acting is 0
+// as the turn is built, when only a guard is chosen, and 1 when the enemy acts.
 UNREAD_RESULT btAIChooseAction(BATTLE_ACTION *request, Sint32 acting)
 {
     Uint32                  selection;
@@ -35,8 +35,8 @@ UNREAD_RESULT btAIChooseAction(BATTLE_ACTION *request, Sint32 acting)
     Uint8                   effect;
     Uint8                   targetMode;
 
-    // Picks a place in the action list from a 0-255 roll and eight weights: the first place whose
-    // running total passes the roll, else place 0.
+    // Picks a place in the action list from a 0-255 roll and eight weights: the
+    // first place whose running total passes the roll, else place 0.
     Sint32                  btEnemySelectWeightedAction(const Uint8 *weights)
     {
         Sint32 roll;
@@ -86,14 +86,16 @@ select_again:
     {
         // The three weight tables are in battle_tables.c.
         case ACTION_STRATEGY_EVEN:
-            selection = btEnemySelectWeightedAction(BattleAIActionWeights[ACTION_STRATEGY_EVEN]);
+            selection = btEnemySelectWeightedAction(
+                BattleAIActionWeights[ACTION_STRATEGY_EVEN]);
             break;
         case ACTION_STRATEGY_FALLING:
-            selection = btEnemySelectWeightedAction(BattleAIActionWeights[ACTION_STRATEGY_FALLING]);
+            selection = btEnemySelectWeightedAction(
+                BattleAIActionWeights[ACTION_STRATEGY_FALLING]);
             break;
         case ACTION_STRATEGY_FIRST_FAVOURED:
-            selection =
-                btEnemySelectWeightedAction(BattleAIActionWeights[ACTION_STRATEGY_FIRST_FAVOURED]);
+            selection = btEnemySelectWeightedAction(
+                BattleAIActionWeights[ACTION_STRATEGY_FIRST_FAVOURED]);
             break;
         case ACTION_STRATEGY_RANDOM_START:
             if (selectionMemory->initialized == 0)
@@ -103,7 +105,8 @@ select_again:
             }
             // fall through
         case ACTION_STRATEGY_IN_ORDER:
-            // It moves on only when the enemy acts, wrapping from 7 to 0 in its three bits.
+            // It moves on only when the enemy acts, wrapping from 7 to 0 in its
+            // three bits.
             selection = selectionMemory->selection;
             if (acting != 0)
             {
@@ -114,8 +117,8 @@ select_again:
         case ACTION_STRATEGY_SAME     : break;
     }
 
-    // A place marked for an item: use the first item held, if any. Once an item is refused, later
-    // picks take the place's ability instead.
+    // A place marked for an item: use the first item held, if any. Once an item
+    // is refused, later picks take the place's ability instead.
     useItem           = (*itemActionMask >> selection) & 1;
     useItem          &= itemsAllowed;
     abilityId         = enemy->abilities[selection];
@@ -128,8 +131,9 @@ select_again:
             if (enemy->targetStrategy == TARGET_STRATEGY_MOST_HP)
             {
                 request->command = COMMAND_ITEM;
-                // BUG: the ability Can't Use, read by the item command as inventory slot 509; the
-                // enemy defends (README.md, "The party's commands").
+                // BUG: the ability Can't Use, read by the item command as
+                // inventory slot 509; the enemy defends (README.md, "The
+                // party's commands").
                 request->param   = ABILITY_CANT_USE;
                 return;
             }
@@ -163,7 +167,8 @@ select_again:
 
     if (needsChoice != 0)
     {
-        // A guard or a flight becomes its own command, aimed at the user itself.
+        // A guard or a flight becomes its own command, aimed at the user
+        // itself.
         ability = gmAbilityGetDefinitionStub(abilityId);
         effect  = ability->effect;
         switch (effect)
@@ -182,32 +187,39 @@ select_again:
                 break;
         }
 
-        // As the turn is built, only a guard is kept; anything else waits for the enemy's action.
+        // As the turn is built, only a guard is kept; anything else waits for
+        // the enemy's action.
         if (acting == 0)
         {
             switch (request->command)
             {
-                case COMMAND_DEFEND:
+                case COMMAND_DEFEND       :
                 case COMMAND_TOTAL_DEFENSE: break;
                 default                   : goto done;
             }
         }
 
-        // Psynergy: an enemy whose strategy is not TARGET_STRATEGY_MOST_HP avoids it without the
-        // PP, and with TARGET_STRATEGY_RANDOM also while sealed.
-        if (request->command != COMMAND_ITEM && btAbilityIsPsynergy(abilityId) != 0)
+        // Psynergy: an enemy whose strategy is not TARGET_STRATEGY_MOST_HP
+        // avoids it without the PP, and with TARGET_STRATEGY_RANDOM also while
+        // sealed.
+        if (request->command != COMMAND_ITEM
+            && btAbilityIsPsynergy(abilityId) != 0)
         {
             request->command = COMMAND_PSYNERGY;
             request->param   = abilityId;
-            if ((ability->ppCost > unit->pp && enemy->targetStrategy != TARGET_STRATEGY_MOST_HP)
-                || (unit->psySeal != 0 && enemy->targetStrategy == TARGET_STRATEGY_RANDOM))
+            if ((ability->ppCost > unit->pp
+                 && enemy->targetStrategy != TARGET_STRATEGY_MOST_HP)
+                || (unit->psySeal != 0
+                    && enemy->targetStrategy == TARGET_STRATEGY_RANDOM))
                 goto next_candidate;
         }
-        // A challenged enemy won't flee, and when it acts it no longer chooses a guard (guards are
-        // settled as the turn is built): both pick again.
+        // A challenged enemy won't flee, and when it acts it no longer chooses
+        // a guard (guards are settled as the turn is built): both pick again.
         command = request->command;
         if ((command == COMMAND_FLEE && (Uint8)unit->challenge != 0)
-            || (acting != 0 && (command == COMMAND_DEFEND || command == COMMAND_TOTAL_DEFENSE)))
+            || (acting != 0
+                && (command == COMMAND_DEFEND
+                    || command == COMMAND_TOTAL_DEFENSE)))
             goto next_candidate;
 
         if (command == COMMAND_ENEMY_ABILITY)
@@ -217,8 +229,8 @@ select_again:
                 request->command = COMMAND_ATTACK;
         }
 
-        // The target: with no one on the side, a random place on the enemy's own side; with no one
-        // worth it, the enemy picks again.
+        // The target: with no one on the side, a random place on the enemy's
+        // own side; with no one worth it, the enemy picks again.
         request->range = ability->range;
         targetMode     = ability->targetMode;
         switch (targetMode)
@@ -254,7 +266,9 @@ select_again:
                     needsChoice     = 0;
                 }
                 break;
-            case ABILITY_TARGET_UNUSED: request->target = btFindUnitPlace(request->unitId); break;
+            case ABILITY_TARGET_UNUSED:
+                request->target = btFindUnitPlace(request->unitId);
+                break;
             default:
                 opponentTarget  = btFindUnitPlace(request->unitId);
                 request->target = opponentTarget;

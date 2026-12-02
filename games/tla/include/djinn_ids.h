@@ -5,22 +5,23 @@
 
 // The numbers each element's Djinn take, its spares among them.
 #define DJINN_PER_ELEMENT  20
-// The first of each element's two spares, after its eighteen Djinn (a DJINNI_INDEX): the text names
-// the spares after the element ("Earth18").
+// The first of each element's two spares, after its eighteen Djinn (a
+// DJINNI_INDEX): the text names the spares after the element ("Earth18").
 #define DJINNI_SPARE_FIRST 18
-// The place of each element's first Djinni this game adds (DJINNI_ECHO's), after The Broken Seal's
-// seven.
+// The place of each element's first Djinni this game adds (DJINNI_ECHO's),
+// after The Broken Seal's seven.
 #define DJINN_OWN_FIRST    7
 
-// A Djinni's place among its element's Djinn, from 0, as fdDjinnJoinParty and the party members'
-// Djinn lists take it.
+// A Djinni's place among its element's Djinn, from 0, as fdDjinnJoinParty and
+// the party members' Djinn lists take it.
 #define DJINNI_INDEX(id)   ((id) % DJINN_PER_ELEMENT)
 
-// Djinn, numbered as fdRequestDjinnBattle and FLAG_DJINN_FIRST count them: DJINN_PER_ELEMENT to an
-// element, in the order Venus, Mercury, Mars, Jupiter. A Djinni's English name is the message
-// MsgDjinnName + its number. Each element has eighteen; the two numbers after them are spares,
-// which the text names after the element ("Earth18") and whose rows of DjinnDefinitionTable hold
-// only their abilities.
+// Djinn, numbered as fdRequestDjinnBattle and FLAG_DJINN_FIRST count them:
+// DJINN_PER_ELEMENT to an element, in the order Venus, Mercury, Mars, Jupiter.
+// A Djinni's English name is the message MsgDjinnName + its number. Each
+// element has eighteen; the two numbers after them are spares, which the text
+// names after the element ("Earth18") and whose rows of DjinnDefinitionTable
+// hold only their abilities.
 typedef enum DJINNI_ID
 {
     DJINNI_FLINT,
@@ -41,7 +42,8 @@ typedef enum DJINNI_ID
     DJINNI_GEODE,
     DJINNI_MOLD,
     DJINNI_CRYSTAL,
-    // The spare the text names "Earth19", which Treasure Isle places (its fifth room's placements).
+    // The spare the text names "Earth19", which Treasure Isle places (its fifth
+    // room's placements).
     DJINNI_EARTH19 = DJINNI_CRYSTAL + 2,
     DJINNI_FIZZ    = DJINN_PER_ELEMENT,
     DJINNI_SLEET,
@@ -61,8 +63,8 @@ typedef enum DJINNI_ID
     DJINNI_EDDY,
     DJINNI_BALM,
     DJINNI_SERAC,
-    // The spare the text names "Water19", which Prox's houses place and scProxMercuryDjinniJoins
-    // gives.
+    // The spare the text names "Water19", which Prox's houses place and
+    // scProxMercuryDjinniJoins gives.
     DJINNI_WATER19 = DJINNI_SERAC + 2,
     DJINNI_FORGE   = DJINN_PER_ELEMENT * 2,
     DJINNI_FEVER,
@@ -103,9 +105,9 @@ typedef enum DJINNI_ID
     DJINNI_GASP,
     DJINNI_LULL,
     DJINNI_GALE,
-    // The spare the text names "Wind19", which the settlements join to the party
-    // (scSettlementsMeetLostJupiterDjinni).
-    DJINNI_WIND19 = DJINNI_GALE + 2,
+    DJINNI_WIND19 = DJINNI_GALE + 2, // The spare the text names "Wind19", which
+                                     // the settlements join to the party
+                                     // (scSettlementsMeetLostJupiterDjinni).
 } DJINNI_ID;
 
 #endif

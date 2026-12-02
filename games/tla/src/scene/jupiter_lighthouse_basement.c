@@ -1,11 +1,14 @@
-// The grey caves beneath Jupiter Lighthouse, reached by the teleporter in the sandy dead end of its
-// grounds (SceneIdJupiterLighthouseBasement). The party arrives on the near teleporter
-// in the west. Cyclone scatters the weeds round each teleporter and a patch in the lower right
-// corner of the cave, where a Mad Plant hides (scJupiterLighthouseUncoverMadPlant). Hover on the
-// purple tile crosses to the far teleporter in the east, whose Cyclone takes the party up to the
-// ground floor inside the main gates (scJupiterLighthouseTeleportToGroundFloor), and the near one
-// back up to the grounds. Its side room (SceneIdJupiterLighthouseBasementPsynergyStone) holds a
-// Psynergy Stone, and sixteen sparks rise and sway out of the dark in its middle.
+// The grey caves beneath Jupiter Lighthouse, reached by the teleporter in the
+// sandy dead end of its grounds (SceneIdJupiterLighthouseBasement). The party
+// arrives on the near teleporter in the west. Cyclone scatters the weeds round
+// each teleporter and a patch in the lower right corner of the cave, where a
+// Mad Plant hides (scJupiterLighthouseUncoverMadPlant). Hover on the purple
+// tile crosses to the far teleporter in the east, whose Cyclone takes the party
+// up to the ground floor inside the main gates
+// (scJupiterLighthouseTeleportToGroundFloor), and the near one back up to the
+// grounds. Its side room (SceneIdJupiterLighthouseBasementPsynergyStone) holds
+// a Psynergy Stone, and sixteen sparks rise and sway out of the dark in its
+// middle.
 
 // This file declares fdMapGridGetMetatileBehavior its own way, below.
 #define OWN_fdMapGridGetMetatileBehavior
@@ -21,12 +24,14 @@
 #include "field/actor_script.h"
 #include "scene/lighthouse_palettes.h"
 
-// The side room's sparks, which take turns at the particle sprite sheet's two swells.
+// The side room's sparks, which take turns at the particle sprite sheet's two
+// swells.
 #define JUPITER_LIGHTHOUSE_BASEMENT_SPARK_COUNT 16
 
-// The metatiles Cyclone acts on in the teleporters' cave: the weeds round the near teleporter, the
-// five of the Mad Plant's patch that hide nothing, the weeds round the far teleporter, the two
-// teleporters (metatiles (5, 26) and (46, 32)) and the Mad Plant's own, metatile (26, 30).
+// The metatiles Cyclone acts on in the teleporters' cave: the weeds round the
+// near teleporter, the five of the Mad Plant's patch that hide nothing, the
+// weeds round the far teleporter, the two teleporters (metatiles (5, 26) and
+// (46, 32)) and the Mad Plant's own, metatile (26, 30).
 enum
 {
     METATILE_NEAR_WEEDS = 30,
@@ -37,10 +42,11 @@ enum
     METATILE_MAD_PLANT = 38
 };
 
-// The passage between the teleporters' cave's west half and its east half, both ways: a way's exit,
-// the metatile that takes it and the entrance at its mouth share its number, so the way back is the
-// entrance the exit leads to. The west half's mouth is entrance 2, (536, 168), at the east end of
-// its northern tunnel; the east half's is entrance 3, (664, 280), at its west edge.
+// The passage between the teleporters' cave's west half and its east half, both
+// ways: a way's exit, the metatile that takes it and the entrance at its mouth
+// share its number, so the way back is the entrance the exit leads to. The west
+// half's mouth is entrance 2, (536, 168), at the east end of its northern
+// tunnel; the east half's is entrance 3, (664, 280), at its west edge.
 enum
 {
     WAY_WEST_HALF_TO_EAST_HALF = 2,
@@ -58,14 +64,16 @@ void                         scFieldEffectSpawn(Sint32                x,
                                                 Uint32                flags,
                                                 const EFFECT_OPTIONS *options);
 
-// The state of the code every Jupiter Lighthouse room's overlay keeps its own copy of: a
-// whirlwind's ride (shared/whirlwind_*.c), the palette cycle (shared/palette_cycle_step.c), the lit
-// actors' sprites (shared/light_sprites_*.c) and the cracked tiles (shared/cracked_tile_*.c). These
-// caves have no whirlwind, lit actor or cracked tile, but their copies of that code keep their
-// state here all the same.
+// The state of the code every Jupiter Lighthouse room's overlay keeps its own
+// copy of: a whirlwind's ride (shared/whirlwind_*.c), the palette cycle
+// (shared/palette_cycle_step.c), the lit actors' sprites
+// (shared/light_sprites_*.c) and the cracked tiles (shared/cracked_tile_*.c).
+// These caves have no whirlwind, lit actor or cracked tile, but their copies of
+// that code keep their state here all the same.
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colors; it is copied whole, with the unlit colors after them.
+// Palette 13's first two colors; it is copied whole, with the unlit colors
+// after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -75,24 +83,28 @@ LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
 METATILE_TARGET CrackedTiles BSS_DATA;
-// Sets a map metatile's ground height (fdMapGridSetMetatileHeight, through the overlay's import).
-void          syImportMapGridSetMetatileHeight(Sint32 x, Sint32 z, Sint32 layer, Sint32 height);
+// Sets a map metatile's ground height (fdMapGridSetMetatileHeight, through the
+// overlay's import).
+void                         syImportMapGridSetMetatileHeight(Sint32 x,
+                                                              Sint32 z,
+                                                              Sint32 layer,
+                                                              Sint32 height);
 
-void          scLeaderCenterInMetatile(void);
+void                         scLeaderCenterInMetatile(void);
 
-void          scJupiterLighthouseScatterMadPlantWeeds(void);
+void                         scJupiterLighthouseScatterMadPlantWeeds(void);
 
-void          scJupiterLighthouseScatterFarWeeds(void);
+void                         scJupiterLighthouseScatterFarWeeds(void);
 
-void          scJupiterLighthouseTeleportToEntrance(void);
+void                         scJupiterLighthouseTeleportToEntrance(void);
 
-extern Uint32 FieldEffectShortScript[];
-extern Uint32 FieldEffectMediumScript[];
-extern Uint32 FieldEffectLongScript[];
+extern Uint32                FieldEffectShortScript[];
+extern Uint32                FieldEffectMediumScript[];
+extern Uint32                FieldEffectLongScript[];
 
-// These rooms read the metatile behavior back as a whole Sint32; the field defines it returning a
-// Uint8.
-Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+// These rooms read the metatile behavior back as a whole Sint32; the field
+// defines it returning a Uint8.
+Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -117,68 +129,74 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 extern CUE JupiterLighthouseBasementCues[];
 extern CUE JupiterLighthouseBasementPsynergyStoneCues[];
 
-// Cyclone cast in the weeds round the near teleporter in the west of the cave, the one up to the
-// grounds, scatters those within two metatiles of Felix.
+// Cyclone cast in the weeds round the near teleporter in the west of the cave,
+// the one up to the grounds, scatters those within two metatiles of Felix.
 void       scJupiterLighthouseScatterNearWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(69, 0, 4, 4, 67, 24, 1);
 }
 
-// Cyclone cast in the patch of weeds in the lower right corner of the cave (metatiles (25, 28) to
-// (28, 29)) scatters those within two metatiles of Felix; only from the patch's middle, metatile
-// (26, 30), does it uncover the Mad Plant.
+// Cyclone cast in the patch of weeds in the lower right corner of the cave
+// (metatiles (25, 28) to (28, 29)) scatters those within two metatiles of
+// Felix; only from the patch's middle, metatile (26, 30), does it uncover the
+// Mad Plant.
 void scJupiterLighthouseScatterMadPlantWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(64, 0, 4, 3, 89, 28, 1);
 }
 
-// Cyclone cast standing on metatile (26, 30), in the middle of the weeds in the cave's lower right
-// corner, scatters them, and until it is beaten a Mad Plant leaps out at Felix and a battle with it
-// begins, one the party cannot run from.
+// Cyclone cast standing on metatile (26, 30), in the middle of the weeds in the
+// cave's lower right corner, scatters them, and until it is beaten a Mad Plant
+// leaps out at Felix and a battle with it begins, one the party cannot run
+// from.
 void scJupiterLighthouseUncoverMadPlant(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(64, 0, 4, 3, 89, 28, 1);
     if (!fdScriptGetFlag(FLAG_MAD_PLANT(3)))
     {
         scFieldMadPlantLeapAtLeader(SPRITE_MAD_PLANT, 424, 488);
-        // Its flag is set once the battle is won, and the weeds hide nothing after.
+        // Its flag is set once the battle is won, and the weeds hide nothing
+        // after.
         MainRoutineStateWork.pendingDjinni = IF_FLAG_SET(FLAG_MAD_PLANT(3));
         SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
         fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_MAD_PLANTS, 3);
     }
 }
 
-// Cyclone cast in the weeds round the far teleporter in the east of the cave, the one up to the
-// ground floor, scatters those within two metatiles of Felix.
+// Cyclone cast in the weeds round the far teleporter in the east of the cave,
+// the one up to the ground floor, scatters those within two metatiles of Felix.
 void scJupiterLighthouseScatterFarWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(69, 1, 4, 3, 108, 31, 1);
 }
 
-// Cyclone on the near teleporter, metatile (5, 26), lifts the party back up to the grounds before
-// the lighthouse.
+// Cyclone on the near teleporter, metatile (5, 26), lifts the party back up to
+// the grounds before the lighthouse.
 void scJupiterLighthouseTeleportToEntrance(void)
 {
-    syImportScriptSetExitRequest(JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_ENTRANCE);
+    syImportScriptSetExitRequest(
+        JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_ENTRANCE);
 }
 
-// Cyclone on the far teleporter, metatile (46, 32), lifts the party up into the lighthouse's ground
-// floor, inside its gates.
+// Cyclone on the far teleporter, metatile (46, 32), lifts the party up into the
+// lighthouse's ground floor, inside its gates.
 void scJupiterLighthouseTeleportToGroundFloor(void)
 {
-    syImportScriptSetExitRequest(JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_GROUND_FLOOR);
+    syImportScriptSetExitRequest(
+        JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_GROUND_FLOOR);
 }
 
 const CUE *scGetCues(void)
 {
-    if (MainRoutineStateWork.next == (Sint32)&SceneIdJupiterLighthouseBasementPsynergyStone)
+    if (MainRoutineStateWork.next
+        == (Sint32)&SceneIdJupiterLighthouseBasementPsynergyStone)
         return JupiterLighthouseBasementPsynergyStoneCues;
     return JupiterLighthouseBasementCues;
 }
 
-// Starts a spark's life again, 32 pixels below the floor at a random point 8 to 40 pixels from the
-// middle of the dark (one time in 256 it starts from where it is), swelling slowly or quickly as
-// its lifetime is long or short.
+// Starts a spark's life again, 32 pixels below the floor at a random point 8 to
+// 40 pixels from the middle of the dark (one time in 256 it starts from where
+// it is), swelling slowly or quickly as its lifetime is long or short.
 void scJupiterLighthouseRestartSpark(ACTOR *actor)
 {
     if (syRandom() & 0xff)
@@ -200,14 +218,15 @@ void scJupiterLighthouseRestartSpark(ACTOR *actor)
         fdActorSelectAnimation(actor, ANIM_PARTICLE_QUICK_SWELL);
 }
 
-// A spark's update: it stands still, and the room's tile animations with it, while Psynergy or a
-// menu is up; otherwise it waits out its starting delay, then rises, swaying east and west, until
-// its life starts again.
+// A spark's update: it stands still, and the room's tile animations with it,
+// while Psynergy or a menu is up; otherwise it waits out its starting delay,
+// then rises, swaying east and west, until its life starts again.
 void scJupiterLighthouseUpdateSpark(ACTOR *actor)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
-    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0)
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0
+        || state->item != 0)
     {
         fdActorSetAnimationSpeed(actor, 0);
         fdTilesetAnimationSuspendAll();
@@ -224,15 +243,16 @@ void scJupiterLighthouseUpdateSpark(ACTOR *actor)
     if (actor->moteTicksLeft == 0)
         scJupiterLighthouseRestartSpark(actor);
     actor->moteTicksLeft--;
-    actor->x.fixed +=
-        syCos((FIXEDtoINT_FOUR_TIMES(actor->z.fixed) + FIXEDtoINT_TWICE(actor->y.fixed))
-              * (TRIG_TURN / 256))
-        / 2;
+    actor->x.fixed += syCos((FIXEDtoINT_FOUR_TIMES(actor->z.fixed)
+                             + FIXEDtoINT_TWICE(actor->y.fixed))
+                            * (TRIG_TURN / 256))
+                    / 2;
     actor->y.fixed += actor->speedLimit;
 }
 
-// Places the side room's sixteen sparks, each starting 64 ticks after the one before and rising a
-// sixteenth of a pixel a tick faster; every second one swells slowly.
+// Places the side room's sixteen sparks, each starting 64 ticks after the one
+// before and rising a sixteenth of a pixel a tick faster; every second one
+// swells slowly.
 void scJupiterLighthouseSpawnSparks(void)
 {
     Sint32 i;
@@ -264,9 +284,10 @@ void scJupiterLighthouseSpawnSparks(void)
     }
 }
 
-// Sets up the basement room being entered: the teleporters' palettes, cycling whether or not the
-// lighthouse is lit, and the whirlwind Felix spins down in when the party arrives by teleporter, or
-// the Psynergy Stone room's blended sparks. Returns 0.
+// Sets up the basement room being entered: the teleporters' palettes, cycling
+// whether or not the lighthouse is lit, and the whirlwind Felix spins down in
+// when the party arrives by teleporter, or the Psynergy Stone room's blended
+// sparks. Returns 0.
 Sint32 scInit(void)
 {
     FieldStateWork->transition =
@@ -283,7 +304,8 @@ Sint32 scInit(void)
                    == JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_GROUND_FLOOR)
             fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     }
-    if (MainRoutineStateWork.next == (Sint32)&SceneIdJupiterLighthouseBasementPsynergyStone)
+    if (MainRoutineStateWork.next
+        == (Sint32)&SceneIdJupiterLighthouseBasementPsynergyStone)
     {
         REG_BLDALPHA = BLEND_ALPHA(8, 16);
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
@@ -307,8 +329,8 @@ extern Sint32 PaletteCyclePausesInScripts;
 
 extern Sint32      PaletteCycleTick;
 
-// Sets how many ticks the palette cycle has run, which picks the place its colours stand at
-// (fdPaletteCycleStep); 0 starts it from the first.
+// Sets how many ticks the palette cycle has run, which picks the place its
+// colours stand at (fdPaletteCycleStep); 0 starts it from the first.
 static inline void scPaletteCycleSetTick(Sint32 value)
 {
     PaletteCycleTick = value;
@@ -317,8 +339,8 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 #include "shared/palette_cycle_step.c"
 #include "shared/jupiter_lighthouse_load_palettes.c"
 
-// Lifts an actor 32 pixels over its ground as a platform others may stand on, and raises the map
-// metatile under it six height steps to match.
+// Lifts an actor 32 pixels over its ground as a platform others may stand on,
+// and raises the map metatile under it six height steps to match.
 void scActorRaiseFromMetatile(Sint32 id)
 {
     ACTOR *actor;
@@ -330,10 +352,12 @@ void scActorRaiseFromMetatile(Sint32 id)
     actor->bounce         = 0;
     actor->y.fixed        = height + toFIXED(32);
     actor->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    height                = fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
+    height =
+        fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
     syImportMapGridSetMetatileHeight(
         actor->x.fixed, actor->z.fixed, 0, METATILE_HEIGHT_STEPS(height) + 6);
-    fdMapGridSetMetatileAttributesAt(actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
+    fdMapGridSetMetatileAttributesAt(
+        actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
 }
 
 #include "shared/whirlwind_carry_leader_lower.c"
@@ -351,7 +375,8 @@ extern Sint32 WhirlwindEndScript[];
 #include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
-// Sets the priority the lit actors' sprites are drawn at; -1 takes each one's own.
+// Sets the priority the lit actors' sprites are drawn at; -1 takes each one's
+// own.
 void scLightSpritesSetPriority(Sint32 value)
 {
     LightSpritePriority = value;

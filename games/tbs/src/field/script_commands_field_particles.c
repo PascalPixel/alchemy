@@ -1,9 +1,10 @@
-// Field effect sprites: the particles field Psynergy moves and draws. Part of script_commands.c.
+// Field effect sprites: the particles field Psynergy moves and draws. Part of
+// script_commands.c.
 
 #include "script_commands_internal.h"
 
-// Updates one field effect sprite: counts its age, runs its callback (after any delay), moves it
-// and draws it.
+// Updates one field effect sprite: counts its age, runs its callback (after any
+// delay), moves it and draws it.
 void fdParticleUpdate(FIELD_PARTICLE *effect)
 {
     if (effect->active != 0)
@@ -13,7 +14,8 @@ void fdParticleUpdate(FIELD_PARTICLE *effect)
             effect->callbackDelay--;
         else if (effect->callback != 0)
             effect->callback(effect);
-        // A callback may release its own slot; do not move or draw it afterward.
+        // A callback may release its own slot; do not move or draw it
+        // afterward.
         if (effect->active != 0)
         {
             if (effect->updateMotion != 0)
@@ -24,8 +26,8 @@ void fdParticleUpdate(FIELD_PARTICLE *effect)
     }
 }
 
-// Draws a field effect sprite at its screen position and scale, when it is near the screen: x from
-// -32 to 272 pixels and z from -32 to 224, both exclusive.
+// Draws a field effect sprite at its screen position and scale, when it is near
+// the screen: x from -32 to 272 pixels and z from -32 to 224, both exclusive.
 void fdParticleDraw(FIELD_PARTICLE *particle)
 {
     SPR          *sprite;
@@ -43,14 +45,14 @@ void fdParticleDraw(FIELD_PARTICLE *particle)
     pos.height       = offset;
     pos.y            = particle->z + offset;
     pos.groundHeight = 0;
-    if (particle->x > -toFIXED(32) && particle->x < toFIXED(272) && particle->z > -toFIXED(32)
-        && particle->z < toFIXED(224))
+    if (particle->x > -toFIXED(32) && particle->x < toFIXED(272)
+        && particle->z > -toFIXED(32) && particle->z < toFIXED(224))
         fdRenderApplyProjectedPlacementStub(sprite, &pos, &scale, 0);
 }
 
-// Moves a field effect sprite toward its target, turning at most turnStepMax a tick when
-// turnStepLimited is set and speeding up by acceleration to speedMax. One that stops at its target
-// lands on it once within 8 pixels.
+// Moves a field effect sprite toward its target, turning at most turnStepMax a
+// tick when turnStepLimited is set and speeding up by acceleration to speedMax.
+// One that stops at its target lands on it once within 8 pixels.
 void fdParticleUpdateMotion(FIELD_PARTICLE *effect)
 {
     Sint32 deltaX;
@@ -68,15 +70,16 @@ void fdParticleUpdateMotion(FIELD_PARTICLE *effect)
         return;
     deltaX = effect->targetX - effect->x;
     deltaZ = effect->targetZ - effect->z;
-    // The distance in whole pixels first; under 128 pixels, the exact 16.16 one decides whether it
-    // is within 8 pixels.
+    // The distance in whole pixels first; under 128 pixels, the exact 16.16 one
+    // decides whether it is within 8 pixels.
     if (effect->stopAtTarget != 0)
     {
         pixelX   = deltaX / toFIXED(1);
         pixelZ   = deltaZ / toFIXED(1);
         distance = toFIXED(sySquartIWRAM(pixelX * pixelX + pixelZ * pixelZ));
         if (distance < toFIXED(128))
-            distance = sySquartFX(syMulFX(deltaX, deltaX) + syMulFX(deltaZ, deltaZ));
+            distance =
+                sySquartFX(syMulFX(deltaX, deltaX) + syMulFX(deltaZ, deltaZ));
         if (distance <= toFIXED(8))
         {
             fdParticleSetPos(effect, effect->targetX, effect->targetZ);
@@ -113,8 +116,8 @@ void fdParticleUpdateMotion(FIELD_PARTICLE *effect)
     effect->z     += syMulFX(sySin(angle), speed);
 }
 
-// Returns 1 while a field effect sprite that stops at its target still has one (it has not
-// arrived), 0 once it has arrived or when it never stops.
+// Returns 1 while a field effect sprite that stops at its target still has one
+// (it has not arrived), 0 once it has arrived or when it never stops.
 Uint32 fdParticleHasPendingTarget(FIELD_PARTICLE *effect)
 {
     if (effect->stopAtTarget == 0)
@@ -151,8 +154,8 @@ void fdParticleSetCallback(FIELD_PARTICLE *effect, EFFECT_CALLBACK callback)
     effect->state         = 0;
 }
 
-// Gives a field effect sprite a new sprite of kind at (x, z): stopping at its target, top speed 2,
-// acceleration and scale 1, drawn, animation 1.
+// Gives a field effect sprite a new sprite of kind at (x, z): stopping at its
+// target, top speed 2, acceleration and scale 1, drawn, animation 1.
 void fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, FIXED z)
 {
     SPR *sprite;
@@ -169,9 +172,10 @@ void fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, FIXED z)
     effect->acceleration = toFIXED(1);
     effect->originX      = x;
     effect->originZ      = z;
-    // BUG: fdSpriteCreateStub can return NULL, but this and the animation setup below still require
-    // a sprite. Callers also immediately use it, so guarding this store alone would not establish
-    // allocation-failure recovery.
+    // BUG: fdSpriteCreateStub can return NULL, but this and the animation setup
+    // below still require a sprite. Callers also immediately use it, so
+    // guarding this store alone would not establish allocation-failure
+    // recovery.
     {
         SPR *created   = effect->sprite;
         created->flags = 0;

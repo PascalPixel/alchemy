@@ -1,7 +1,7 @@
 #include "scene/palette_cycle_places.h"
 
-// Steps the palette cycle, unless a script, Reveal, the pause menu or any field Psynergy but Hover
-// holds the field.
+// Steps the palette cycle, unless a script, Reveal, the pause menu or any field
+// Psynergy but Hover holds the field.
 void fdPaletteCycleStep(void)
 {
     Uint16 colors[16];
@@ -21,7 +21,8 @@ void fdPaletteCycleStep(void)
             return;
     }
     for (i = 0; i <= CYCLE_PLACES - 1; i++)
-        colors[(phase + i) % CYCLE_PLACES] = PaletteCycleColors[i + CYCLE_FIRST_COLOR];
+        colors[(phase + i) % CYCLE_PLACES] =
+            PaletteCycleColors[i + CYCLE_FIRST_COLOR];
     syDMAXCopy(colors,
                (void *)&BG_PLTT_COLOR(CYCLE_PALETTE, CYCLE_FIRST_COLOR),
                DMA_COPY_WORDS((CYCLE_PLACES - 1) / 2),

@@ -5,12 +5,13 @@
 #define HELM_SPLITTER_STAR_PICTURES 16000
 // PinkStarSheet's six stars, each 16 pixels square.
 #define HELM_SPLITTER_STAR_SIZE     16
-#define HELM_SPLITTER_CLEARED_SLOTS PARTICLE_POOL_COUNT // PARTICLES slots freed first
-#define HELM_SPLITTER_SPARKS        16                  // sparks scattered by the strike
-#define HELM_SPLITTER_SPARK_SLOTS   128                 // spark slots moved and drawn
+#define HELM_SPLITTER_CLEARED_SLOTS                                            \
+    PARTICLE_POOL_COUNT               // PARTICLES slots freed first
+#define HELM_SPLITTER_SPARKS      16  // sparks scattered by the strike
+#define HELM_SPLITTER_SPARK_SLOTS 128 // spark slots moved and drawn
 
-// The user leaps at the first target and strikes through a fire swirl; the target reels and sparks
-// scatter, bouncing off the ground.
+// The user leaps at the first target and strikes through a fire swirl; the
+// target reels and sparks scatter, bouncing off the ground.
 //
 // Abilities: Helm Splitter.
 void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
@@ -33,8 +34,10 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
     EFFECT_START_NARROW_CANVAS(0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, graphics, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_FIRE_SWIRL_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(
-        RESOURCE_PINK_STAR_SHEET, state->sheet + HELM_SPLITTER_STAR_PICTURES, 1, 0);
+    btResourceLoadAndDecompress(RESOURCE_PINK_STAR_SHEET,
+                                state->sheet + HELM_SPLITTER_STAR_PICTURES,
+                                1,
+                                0);
     btEffectBuildCanvasBlitters(state->args->side, draw);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
@@ -96,8 +99,8 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
             {
                 draw[0](canvas,
                         state->sheet + HelmSplitterPictures[picture],
-                        -HelmSplitterPictureBiasX[picture] - HelmSplitterPictureWidths[picture]
-                            + 108,
+                        -HelmSplitterPictureBiasX[picture]
+                            - HelmSplitterPictureWidths[picture] + 108,
                         HelmSplitterPictureBiasY[picture] + pos.y - 60,
                         HelmSplitterPictureWidths[picture],
                         HelmSplitterPictureHeights[picture]);
@@ -107,8 +110,10 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
         if (tick == HELM_SPLITTER_STRIKE_TICK)
         {
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
-            btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
-            btMotionApplyKnockbackStub(state->args->targets[0], KNOCKBACK_BOUNCE);
+            btEffectTintBattler(
+                state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
+            btMotionApplyKnockbackStub(state->args->targets[0],
+                                       KNOCKBACK_BOUNCE);
             state->shakeFrame = 4;
             for (i = 0; i != HELM_SPLITTER_SPARKS; i++)
             {
@@ -134,7 +139,8 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
                 {
                     spark->velocityY = -spark->velocityY / 2;
                 }
-                else if ((spark->x >= 0 && spark->x <= toFIXED(127) - 1) && spark->y >= 0)
+                else if ((spark->x >= 0 && spark->x <= toFIXED(127) - 1)
+                         && spark->y >= 0)
                 {
                     Sint32 starX = FIXEDtoINT(spark->x);
                     Sint32 starY = FIXEDtoINT(spark->y);
@@ -142,7 +148,8 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
                     draw[0](canvas,
                             state->sheet + HELM_SPLITTER_STAR_PICTURES
                                 + (tick + i) / 4 % 6
-                                      * (HELM_SPLITTER_STAR_SIZE * HELM_SPLITTER_STAR_SIZE),
+                                      * (HELM_SPLITTER_STAR_SIZE
+                                         * HELM_SPLITTER_STAR_SIZE),
                             starX - HELM_SPLITTER_STAR_SIZE / 2,
                             starY - HELM_SPLITTER_STAR_SIZE / 2,
                             HELM_SPLITTER_STAR_SIZE,

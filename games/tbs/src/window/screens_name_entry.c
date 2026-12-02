@@ -1,23 +1,23 @@
 // The name entry screen. Part of screens.c.
 
 #if LANGUAGE != LANGUAGE_JAPANESE
-// The international name entry screen has no voicing marks: where the Japanese edition checks a
-// mark against the letter before it, this edition keeps a function that accepts every character.
-// Nothing calls it.
+// The international name entry screen has no voicing marks: where the Japanese
+// edition checks a mark against the letter before it, this edition keeps a
+// function that accepts every character. Nothing calls it.
 UNUSED Sint32 mnNameEntryAcceptsMark(Sint32 mark, Sint32 letter)
 {
     return 1;
 }
 #else
 
-// The keyboard's keys for the kana voicing marks (TEXT_MARK_VOICED and TEXT_MARK_SEMIVOICED), as
-// its tilemap's low bytes hold them.
+// The keyboard's keys for the kana voicing marks (TEXT_MARK_VOICED and
+// TEXT_MARK_SEMIVOICED), as its tilemap's low bytes hold them.
 #    define NAME_VOICED_KEY     254
 #    define NAME_SEMIVOICED_KEY 255
 
-// Returns whether `mark` may follow `letter` in a Japanese name: any character but a voicing mark
-// may, and a voicing mark only after a letter in its table of ranges (pairs of first and last
-// letter, ended by 0).
+// Returns whether `mark` may follow `letter` in a Japanese name: any character
+// but a voicing mark may, and a voicing mark only after a letter in its table
+// of ranges (pairs of first and last letter, ended by 0).
 Bool mnNameEntryAcceptsMark(Sint32 mark, Sint32 letter)
 {
     const Uint8 *range;
@@ -36,7 +36,8 @@ Bool mnNameEntryAcceptsMark(Sint32 mark, Sint32 letter)
     return FALSE;
 }
 
-// Returns how many letters the Japanese name `name` has, not counting the voicing marks.
+// Returns how many letters the Japanese name `name` has, not counting the
+// voicing marks.
 Sint32 mnNameEntryCountLetters(const Uint8 *name)
 {
     Sint32 count;
@@ -52,8 +53,9 @@ Sint32 mnNameEntryCountLetters(const Uint8 *name)
 }
 #endif
 
-// Decompresses the type-01 tilemap `src` and copies it over `window`'s rectangle, both into
-// WINDOW_TILEMAP_VRAM and into the UI tilemap that mirrors it.
+// Decompresses the type-01 tilemap `src` and copies it over `window`'s
+// rectangle, both into WINDOW_TILEMAP_VRAM and into the UI tilemap that mirrors
+// it.
 void mnWindowCopyTilemapRegion(const WINDOW *window, const void *src)
 {
     WIN_STATE *state  = WINDOW_STATE;
@@ -86,12 +88,17 @@ void mnWindowCopyTilemapRegion(const WINDOW *window, const void *src)
     syHeapRelease(buf);
 }
 
-// Puts the tilemap entries of the `width` x `height` tile rectangle at (x, y) inside `window` in
-// `palette`, clipped to the screen: the key or choice under the cursor flashes so between
-// WINDOW_PALETTE and HIGHLIGHT_PALETTE. Only the palette number's lowest bit is cleared before
-// `palette` is ORed in, as those two differ in it alone.
-void mnWindowSetInteriorPalette(
-    const WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height, Uint32 palette)
+// Puts the tilemap entries of the `width` x `height` tile rectangle at (x, y)
+// inside `window` in `palette`, clipped to the screen: the key or choice under
+// the cursor flashes so between WINDOW_PALETTE and HIGHLIGHT_PALETTE. Only the
+// palette number's lowest bit is cleared before `palette` is ORed in, as those
+// two differ in it alone.
+void mnWindowSetInteriorPalette(const WINDOW *window,
+                                Sint32        x,
+                                Sint32        y,
+                                Sint32        width,
+                                Sint32        height,
+                                Uint32        palette)
 {
     Uint8 *tilemap  = WindowStateWork[0];
 
@@ -112,8 +119,8 @@ void mnWindowSetInteriorPalette(
         height += y;
         y       = 0;
     }
-    // BUG: tests the bottom against the screen's width, so a window reaching below the screen draws
-    // into the map's unseen rows.
+    // BUG: tests the bottom against the screen's width, so a window reaching
+    // below the screen draws into the map's unseen rows.
 #if FIX_RECT_BOTTOM_CLIP
     if (y + height > DISPLAY_TILE_HEIGHT - 1)
     {
@@ -159,14 +166,14 @@ void mnNameEntryLoadCaretTiles(Sint32 slot)
     syVRAMCacheLoad(slot, 2 * 2 * TILE_SIZE_4BPP, NameEntryCaretTiles);
 }
 
-// The name entry screen: a keyboard window of letter keys, with a column of command keys on its
-// right (Delete and End, and in Japanese the keyboard switch), the name above it and the
-// character's portrait.
+// The name entry screen: a keyboard window of letter keys, with a column of
+// command keys on its right (Delete and End, and in Japanese the keyboard
+// switch), the name above it and the character's portrait.
 #define NAME_COMMAND_COLUMN     18 // the keyboard column of the command keys
 #define NAME_LAST_LETTER_COLUMN 16
-// The keyboard's last row, where the command column has End, and the row of its Delete; the
-// Japanese keyboard's switch is on its first row, and its two blocks of letters have an empty row
-// between them.
+// The keyboard's last row, where the command column has End, and the row of its
+// Delete; the Japanese keyboard's switch is on its first row, and its two
+// blocks of letters have an empty row between them.
 #if LANGUAGE == LANGUAGE_JAPANESE
 #    define NAME_LAST_ROW   10
 #    define NAME_DELETE_ROW 8
@@ -177,13 +184,14 @@ void mnNameEntryLoadCaretTiles(Sint32 slot)
 #    define NAME_DELETE_ROW 4
 #endif
 // The empty columns between the keyboard's groups of letters.
-#define NAME_IS_GAP_COLUMN(column) ((column) == 5 || (column) == 11 || (column) == 17)
-#define NAME_MAX_LETTERS           5
-#define NAME_MAX_BYTES             14 // stored name bytes, excluding its terminator
+#define NAME_IS_GAP_COLUMN(column)                                             \
+    ((column) == 5 || (column) == 11 || (column) == 17)
+#define NAME_MAX_LETTERS 5
+#define NAME_MAX_BYTES   14 // stored name bytes, excluding its terminator
 
 #if LANGUAGE != LANGUAGE_JAPANESE
-// Copies the name `str` into the window state's text buffer and returns its width in pixels, where
-// the caret stands after it.
+// Copies the name `str` into the window state's text buffer and returns its
+// width in pixels, where the caret stands after it.
 Sint32 mnTextSetString(const Uint8 *str)
 {
     WIN_STATE *state;
@@ -210,13 +218,14 @@ Sint32 mnTextSetString(const Uint8 *str)
     return width;
 }
 
-// The text control code that sets the colour of the text after it, from the byte that follows
-// ({text_color:N} in the message catalogs).
+// The text control code that sets the colour of the text after it, from the
+// byte that follows ({text_color:N} in the message catalogs).
 #    define TEXT_COLOR_COMMAND 8
 
-// Draws the name being entered, `name`, at the top left of `window`, followed in TEXT_COLOR_RED by
-// an underscore for each of the NAME_MAX_LETTERS places still free: the loop fills the text to 7
-// bytes, the name and the two-byte colour code before the underscores.
+// Draws the name being entered, `name`, at the top left of `window`, followed
+// in TEXT_COLOR_RED by an underscore for each of the NAME_MAX_LETTERS places
+// still free: the loop fills the text to 7 bytes, the name and the two-byte
+// colour code before the underscores.
 void mnNameEntryDrawName(WINDOW *window, Uint8 *name)
 {
     Uint8  text[20];
@@ -242,17 +251,19 @@ void mnNameEntryDrawName(WINDOW *window, Uint8 *name)
 // The width of the window showing the name, in tiles.
 #    define NAME_LABEL_WIDTH BY_LANGUAGE(8, 8, 8, 9, 8, 9)
 
-// Whether the edition draws the Delete and End key labels as text over the keyboard, and how wide
-// its End key is, in tiles.
-#    if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH
+// Whether the edition draws the Delete and End key labels as text over the
+// keyboard, and how wide its End key is, in tiles.
+#    if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH            \
+        || LANGUAGE == LANGUAGE_FRENCH
 #        define NAME_KEY_LABELS 1
 #    else
 #        define NAME_KEY_LABELS 0
 #    endif
 #    define NAME_END_KEY_WIDTH GERMAN_OR(4, 3)
 
-// The name entry screen for party member `member`: the player types a name of up to
-// NAME_MAX_LETTERS letters on the keyboard and ends with End (or Start, which jumps there).
+// The name entry screen for party member `member`: the player types a name of
+// up to NAME_MAX_LETTERS letters on the keyboard and ends with End (or Start,
+// which jumps there).
 Sint32 mnNameEntryEditMemberName(Sint32 member)
 {
     WINDOW         *nameWindow;
@@ -276,7 +287,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     // The keyboard, the name and the portrait.
     syWindowLoadGraphics();
     keyboardWindow = (WINDOW *)mnWindowCreate(3, 6, 24, 9, WINDOW_FLAG_INSTANT);
-    nameWindow     = (WINDOW *)mnWindowCreate(8, 3, NAME_LABEL_WIDTH, 3, WINDOW_FLAG_INSTANT);
+    nameWindow     = (WINDOW *)mnWindowCreate(
+        8, 3, NAME_LABEL_WIDTH, 3, WINDOW_FLAG_INSTANT);
     mnPortraitOpenWindow(mnPortraitGetForSpeaker(member), 0, 3, 1);
     mnWindowCopyTilemapRegion(keyboardWindow, NameEntryKeyboardTilemap);
 #    if NAME_KEY_LABELS
@@ -285,8 +297,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 #    endif
     mnWindowDrawDividerLine(keyboardWindow, 18, 0, 18, 7);
     state->dirty = 1;
-    // A zero byte before editedName, as in the Japanese entry, where it is the letter before the
-    // first; nothing here reads it.
+    // A zero byte before editedName, as in the Japanese entry, where it is the
+    // letter before the first; nothing here reads it.
     text[0]      = 0;
     {
         Sint32 i;
@@ -306,35 +318,42 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     editedName[NAME_MAX_BYTES] = 0;
     mnNameEntryDrawName(nameWindow, originalName);
     vramSlot  = syVRAMCacheFindFreeEntry();
-    // The cursor starts on End. Without a free VRAM cache entry a sprite is not made, though the
-    // loop below still uses it.
+    // The cursor starts on End. Without a free VRAM cache entry a sprite is not
+    // made, though the loop below still uses it.
     keyColumn = NAME_COMMAND_COLUMN;
     keyRow    = NAME_LAST_ROW;
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
         syVRAMCacheLoad(vramSlot, 2 * 2 * TILE_SIZE_4BPP, PointingHandTiles);
-        sprite = mnWindowSpriteCreate(vramSlot, WINDOW_SPRITE_SIZE_16X16, keyboardWindow, 0, 0);
+        sprite = mnWindowSpriteCreate(
+            vramSlot, WINDOW_SPRITE_SIZE_16X16, keyboardWindow, 0, 0);
         keyCursor.sprite = sprite;
-        mnCursorSetPosImmediateStub(
-            &keyCursor.cursor, keyboardWindow->x * 8 + 140, keyboardWindow->y * 8 + 52);
+        mnCursorSetPosImmediateStub(&keyCursor.cursor,
+                                    keyboardWindow->x * 8 + 140,
+                                    keyboardWindow->y * 8 + 52);
     }
     vramSlot = syVRAMCacheFindFreeEntry();
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
         syVRAMCacheLoad(vramSlot, 2 * 2 * TILE_SIZE_4BPP, NameEntryCaretTiles);
-        sprite = mnWindowSpriteCreate(vramSlot, WINDOW_SPRITE_SIZE_16X16, keyboardWindow, 0, 0);
+        sprite = mnWindowSpriteCreate(
+            vramSlot, WINDOW_SPRITE_SIZE_16X16, keyboardWindow, 0, 0);
         nameCaret.sprite            = sprite;
         sprite->depth               = OAM_DEPTH_FRONT;
         sprite->sprite.oam.priority = 0;
         // The caret stands after the name, at its width in pixels.
-        mnCursorSetPosImmediateStub(&nameCaret.cursor, mnTextSetString(editedName) + 70, 22);
+        mnCursorSetPosImmediateStub(
+            &nameCaret.cursor, mnTextSetString(editedName) + 70, 22);
     }
-    // The key under the cursor flashes between WINDOW_PALETTE and HIGHLIGHT_PALETTE, a copy of it
-    // with WINDOW_BACKGROUND_COLOR grey.
+    // The key under the cursor flashes between WINDOW_PALETTE and
+    // HIGHLIGHT_PALETTE, a copy of it with WINDOW_BACKGROUND_COLOR grey.
     palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0), palette, DMA_COPY_WORDS(8), REG_DMA3);
+    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+               palette,
+               DMA_COPY_WORDS(8),
+               REG_DMA3);
     palette[WINDOW_BACKGROUND_COLOR] = RGB(24, 24, 24);
-    end                              = (Uint8 *)(originalLength + (Sint32)editedName);
+    end = (Uint8 *)(originalLength + (Sint32)editedName);
     while (1)
     {
         Sint32 width = 1;
@@ -348,9 +367,11 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                 width = NAME_END_KEY_WIDTH;
         }
         // Flash the key under the cursor, then move the cursor and the caret.
-        mnWindowSetInteriorPalette(keyboardWindow, keyColumn, keyRow, width, 1, HIGHLIGHT_PALETTE);
+        mnWindowSetInteriorPalette(
+            keyboardWindow, keyColumn, keyRow, width, 1, HIGHLIGHT_PALETTE);
         sySynch(1);
-        mnWindowSetInteriorPalette(keyboardWindow, keyColumn, keyRow, width, 1, WINDOW_PALETTE);
+        mnWindowSetInteriorPalette(
+            keyboardWindow, keyColumn, keyRow, width, 1, WINDOW_PALETTE);
         if (cursorDirty)
         {
             cursorDirty = FALSE;
@@ -362,7 +383,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         if (textDirty)
         {
             textDirty = FALSE;
-            mnCursorSetStub(&nameCaret.cursor, mnTextSetString(editedName) + 70, 22, 3);
+            mnCursorSetStub(
+                &nameCaret.cursor, mnTextSetString(editedName) + 70, 22, 3);
         }
         mnCursorAdvanceStub(&keyCursor.cursor);
         mnCursorMoveTowardTargetStub(&nameCaret.cursor);
@@ -371,10 +393,11 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 
             sprite               = nameCaret.sprite;
             sprite->sprite.oam.x = sprite->x + NameEntryCaretWave[frame];
-            sprite->sprite.oam.y = sprite->y + NameEntryCaretWave[(frame + 5) & 7];
+            sprite->sprite.oam.y =
+                sprite->y + NameEntryCaretWave[(frame + 5) & 7];
         }
-        // The D-pad moves over the keys, skipping the gaps between groups and wrapping around;
-        // Start jumps to End.
+        // The D-pad moves over the keys, skipping the gaps between groups and
+        // wrapping around; Start jumps to End.
         if (PerRepeat & KEY_UP)
         {
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
@@ -413,8 +436,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyColumn--;
-            // Left of column 0 wraps to the command column on the rows it has keys, else to the
-            // last letter column.
+            // Left of column 0 wraps to the command column on the rows it has
+            // keys, else to the last letter column.
             if (keyColumn == -1)
             {
                 keyColumn = NAME_COMMAND_COLUMN;
@@ -470,9 +493,10 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         {
             if (keyRow == NAME_LAST_ROW)
             {
-                // End: an empty name shows the old one again for 10 ticks, the caret hidden
-                // (WINDOW_SPRITE_MOTION_HIDDEN), and keeps it; otherwise the name's bytes and their
-                // terminator are copied over the unit's name.
+                // End: an empty name shows the old one again for 10 ticks, the
+                // caret hidden (WINDOW_SPRITE_MOTION_HIDDEN), and keeps it;
+                // otherwise the name's bytes and their terminator are copied
+                // over the unit's name.
                 if (letterCount == 0)
                 {
                     nameCaret.sprite->motion = WINDOW_SPRITE_MOTION_HIDDEN;
@@ -540,8 +564,9 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 }
 #else
 
-// The name entry screen for party member `member`: the player types a name of up to
-// NAME_MAX_LETTERS letters on the keyboard and ends with End (or Start, which jumps there).
+// The name entry screen for party member `member`: the player types a name of
+// up to NAME_MAX_LETTERS letters on the keyboard and ends with End (or Start,
+// which jumps there).
 Sint32 mnNameEntryEditMemberName(Sint32 member)
 {
     WINDOW         *nameWindow;
@@ -565,14 +590,15 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 
     // The keyboard, the name and the portrait.
     syWindowLoadGraphics();
-    keyboardWindow = (WINDOW *)mnWindowCreate(3, 6, 24, 13, WINDOW_FLAG_INSTANT);
-    nameWindow     = (WINDOW *)mnWindowCreate(8, 3, 8, 3, WINDOW_FLAG_INSTANT);
+    keyboardWindow =
+        (WINDOW *)mnWindowCreate(3, 6, 24, 13, WINDOW_FLAG_INSTANT);
+    nameWindow = (WINDOW *)mnWindowCreate(8, 3, 8, 3, WINDOW_FLAG_INSTANT);
     mnPortraitOpenWindow(mnPortraitGetForSpeaker(member), 0, 3, 1);
     mnWindowCopyTilemapRegion(keyboardWindow, NameEntryKeyboardTilemap);
     mnWindowDrawDividerLine(keyboardWindow, 18, 0, 18, 12);
     state->dirty = 1;
-    // A zero byte before editedName: the letter before the first, which mnNameEntryAcceptsMark
-    // reads when a voicing mark is entered first.
+    // A zero byte before editedName: the letter before the first, which
+    // mnNameEntryAcceptsMark reads when a voicing mark is entered first.
     text[0]      = 0;
     {
         Sint32 i;
@@ -599,27 +625,33 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
         syVRAMCacheLoad(vramSlot, 2 * 2 * TILE_SIZE_4BPP, PointingHandTiles);
-        sprite = mnWindowSpriteCreate(vramSlot, WINDOW_SPRITE_SIZE_16X16, keyboardWindow, 0, 0);
+        sprite = mnWindowSpriteCreate(
+            vramSlot, WINDOW_SPRITE_SIZE_16X16, keyboardWindow, 0, 0);
         keyCursor.sprite = sprite;
-        mnCursorSetPosImmediateStub(
-            &keyCursor.cursor, keyboardWindow->x * 8 + 140, keyboardWindow->y * 8 + 92);
+        mnCursorSetPosImmediateStub(&keyCursor.cursor,
+                                    keyboardWindow->x * 8 + 140,
+                                    keyboardWindow->y * 8 + 92);
     }
     vramSlot = syVRAMCacheFindFreeEntry();
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
         syVRAMCacheLoad(vramSlot, 2 * 2 * TILE_SIZE_4BPP, NameEntryCaretTiles);
-        sprite = mnWindowSpriteCreate(vramSlot, WINDOW_SPRITE_SIZE_16X16, keyboardWindow, 0, 0);
+        sprite = mnWindowSpriteCreate(
+            vramSlot, WINDOW_SPRITE_SIZE_16X16, keyboardWindow, 0, 0);
         nameCaret.sprite            = sprite;
         sprite->depth               = OAM_DEPTH_FRONT;
         sprite->sprite.oam.priority = 0;
         // The caret stands after the name: its letters are 10 pixels apart.
-        x                           = 72 + mnNameEntryCountLetters(editedName) * 10;
+        x = 72 + mnNameEntryCountLetters(editedName) * 10;
         mnCursorSetPosImmediateStub(&nameCaret.cursor, x, 22);
     }
-    // The key under the cursor flashes between WINDOW_PALETTE and HIGHLIGHT_PALETTE, a copy of it
-    // with WINDOW_BACKGROUND_COLOR grey.
+    // The key under the cursor flashes between WINDOW_PALETTE and
+    // HIGHLIGHT_PALETTE, a copy of it with WINDOW_BACKGROUND_COLOR grey.
     palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0), palette, DMA_COPY_WORDS(8), REG_DMA3);
+    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+               palette,
+               DMA_COPY_WORDS(8),
+               REG_DMA3);
     palette[WINDOW_BACKGROUND_COLOR] = RGB(24, 24, 24);
     while (1)
     {
@@ -636,9 +668,11 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                 width = 3;
         }
         // Flash the key under the cursor, then move the cursor and the caret.
-        mnWindowSetInteriorPalette(keyboardWindow, keyColumn, keyRow, width, 1, HIGHLIGHT_PALETTE);
+        mnWindowSetInteriorPalette(
+            keyboardWindow, keyColumn, keyRow, width, 1, HIGHLIGHT_PALETTE);
         sySynch(1);
-        mnWindowSetInteriorPalette(keyboardWindow, keyColumn, keyRow, width, 1, WINDOW_PALETTE);
+        mnWindowSetInteriorPalette(
+            keyboardWindow, keyColumn, keyRow, width, 1, WINDOW_PALETTE);
         if (cursorDirty)
         {
             cursorDirty = FALSE;
@@ -660,16 +694,18 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 
             sprite               = nameCaret.sprite;
             sprite->sprite.oam.x = sprite->x + NameEntryCaretWave[frame];
-            sprite->sprite.oam.y = sprite->y + NameEntryCaretWave[(frame + 5) & 7];
+            sprite->sprite.oam.y =
+                sprite->y + NameEntryCaretWave[(frame + 5) & 7];
         }
-        // The D-pad moves over the keys, skipping the gaps between groups and wrapping around;
-        // Start jumps to End.
+        // The D-pad moves over the keys, skipping the gaps between groups and
+        // wrapping around; Start jumps to End.
         if (PerRepeat & KEY_UP)
         {
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyRow--;
-            // Letters skip the gap row; the command column cycles the switch, Delete and End.
+            // Letters skip the gap row; the command column cycles the switch,
+            // Delete and End.
             if (keyColumn != NAME_COMMAND_COLUMN)
             {
                 if (keyRow == -1)
@@ -761,9 +797,11 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         change_keyboard:
             keyboard ^= 1;
             if (keyboard)
-                mnWindowCopyTilemapRegion(keyboardWindow, NameEntryAlternateKeyboardTilemap);
+                mnWindowCopyTilemapRegion(keyboardWindow,
+                                          NameEntryAlternateKeyboardTilemap);
             else
-                mnWindowCopyTilemapRegion(keyboardWindow, NameEntryKeyboardTilemap);
+                mnWindowCopyTilemapRegion(keyboardWindow,
+                                          NameEntryKeyboardTilemap);
             mnWindowDrawDividerLine(keyboardWindow, 18, 0, 18, 12);
             state->dirty = 1;
             continue;
@@ -861,7 +899,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             if (letter == NAME_SEMIVOICED_KEY)
                 letter = TEXT_MARK_SEMIVOICED;
             // A full name still takes a voicing mark on its last letter.
-            if (letterCount == NAME_MAX_LETTERS && (Uint8)(letter - TEXT_MARK_VOICED) > 1)
+            if (letterCount == NAME_MAX_LETTERS
+                && (Uint8)(letter - TEXT_MARK_VOICED) > 1)
                 continue;
             dest = editedName + bytes;
             if (!mnNameEntryAcceptsMark(letter, editedName[bytes - 1]))

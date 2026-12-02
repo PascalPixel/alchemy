@@ -1,8 +1,9 @@
 // lz.c
 //
-// Byte LZ matching and the general, palette, and move-to-front streams. Pair chains preserve the
-// nearest-match tie break. The packing input chooses tokens; the shipped input supplies literals
-// and validates copy reconstruction. This distinction supports documented edits made after
+// Byte LZ matching and the general, palette, and move-to-front streams. Pair
+// chains preserve the nearest-match tie break. The packing input chooses
+// tokens; the shipped input supplies literals and validates copy
+// reconstruction. This distinction supports documented edits made after
 // compression.
 #include "compress.h"
 
@@ -44,8 +45,8 @@ static Matcher matcher(const Buffer *data)
     return m;
 }
 
-// Search newest candidates first and replace only a strictly shorter match. Overlapping copies are
-// legal and retain the nearest-match tie break.
+// Search newest candidates first and replace only a strictly shorter match.
+// Overlapping copies are legal and retain the nearest-match tie break.
 static Token search(const Matcher *m, size_t at, size_t longest, size_t lowest)
 {
     Token  best = {1, 0};
@@ -126,9 +127,10 @@ static void distanceBits(Bits *b, size_t at, size_t distance)
     }
 }
 
-// Lazy matching can defer a copy by one literal. Palette streams reset that deferral each token,
-// while general streams carry it into the next choice.
-static Buffer encode(const Buffer *ship, const Buffer *pack, LzMachine machine, LzFormat kind)
+// Lazy matching can defer a copy by one literal. Palette streams reset that
+// deferral each token, while general streams carry it into the next choice.
+static Buffer
+encode(const Buffer *ship, const Buffer *pack, LzMachine machine, LzFormat kind)
 {
     Matcher       m        = matcher(pack);
     size_t        at       = 0;
@@ -150,17 +152,23 @@ static Buffer encode(const Buffer *ship, const Buffer *pack, LzMachine machine, 
     size_t reach  = palette ? 4095 : machine.distance;
     while (at < pack->len)
     {
-        size_t old  = oldest(at, pack->len, window, ahead);
-        Token  t    = search(&m, at, palette ? 272 : 137, lowest(old, at, reach));
+        size_t old = oldest(at, pack->len, window, ahead);
+        Token  t = search(&m, at, palette ? 272 : 137, lowest(old, at, reach));
         bool   lazy = !deferred;
         if (palette)
             deferred = false;
-        if (kind != LZ_MOVE_TO_FRONT && lazy && t.length > 1 && at + t.length < pack->len)
+        if (kind != LZ_MOVE_TO_FRONT && lazy && t.length > 1
+            && at + t.length < pack->len)
         {
-            size_t alt = search(&m, at + 1, palette ? 272 : 137, lowest(old, at + 1, reach)).length;
-            size_t next =
-                search(&m, at + t.length, palette ? 272 : 137, lowest(old, at + t.length, reach))
+            size_t alt =
+                search(
+                    &m, at + 1, palette ? 272 : 137, lowest(old, at + 1, reach))
                     .length;
+            size_t next = search(&m,
+                                 at + t.length,
+                                 palette ? 272 : 137,
+                                 lowest(old, at + t.length, reach))
+                              .length;
             if (alt > 2 && alt + 1 >= t.length + next)
             {
                 t        = (Token){1, 0};
@@ -183,7 +191,9 @@ static Buffer encode(const Buffer *ship, const Buffer *pack, LzMachine machine, 
             if (t.distance)
             {
                 out.data[flagAt] |= 1 << (7 - group);
-                byte(&out, (t.distance >> 8) << 4 | (t.length <= 16 ? t.length - 1 : 0));
+                byte(&out,
+                     (t.distance >> 8) << 4
+                         | (t.length <= 16 ? t.length - 1 : 0));
                 byte(&out, t.distance);
                 if (t.length >= 17)
                     byte(&out, t.length - 17);
@@ -203,7 +213,8 @@ static Buffer encode(const Buffer *ship, const Buffer *pack, LzMachine machine, 
             unsigned value = ship->data[at];
             if (kind == LZ_MOVE_TO_FRONT)
             {
-                unsigned lo = moveToFront(table, value & 15), hi = moveToFront(table, value >> 4);
+                unsigned lo    = moveToFront(table, value & 15),
+                         hi    = moveToFront(table, value >> 4);
                 unsigned width = bitLength(lo > hi ? lo : hi);
                 if (width < 2)
                     width = 2;
@@ -245,7 +256,10 @@ static Buffer encode(const Buffer *ship, const Buffer *pack, LzMachine machine, 
 }
 
 // Tagged output chooses the shorter encoding; ties select the palette form.
-Buffer compressLz(const Buffer *ship, const Buffer *pack, const char *kind, LzMachine machine)
+Buffer compressLz(const Buffer *ship,
+                  const Buffer *pack,
+                  const char   *kind,
+                  LzMachine     machine)
 {
     if (ship->len != pack->len)
         fail("packing inputs differ in length");
@@ -258,7 +272,8 @@ Buffer compressLz(const Buffer *ship, const Buffer *pack, const char *kind, LzMa
         return encode(ship, pack, packer, LZ_MOVE_TO_FRONT);
     if (strcmp(kind, "lz") && strcmp(kind, "tagged"))
         fail("unknown LZ kind: %s", kind);
-    Buffer a = encode(ship, pack, machine, LZ_GENERAL), b = encode(ship, pack, machine, LZ_PALETTE);
+    Buffer a = encode(ship, pack, machine, LZ_GENERAL),
+           b = encode(ship, pack, machine, LZ_PALETTE);
     if (b.len <= a.len)
     {
         free(a.data);

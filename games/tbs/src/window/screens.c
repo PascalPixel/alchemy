@@ -1,21 +1,26 @@
-// The menu object of the window module: the screens built on the window system (window.c). It holds
-// the party status window, the file list, the name entry screen, the joined-party messages, the
-// command icon row, the Djinn change preview and the Status screen, the battle menus (Djinn,
-// summons, items, Psynergy, targets and the party's commands), the command icon menus of the field
-// and title screens, and the debug menus.
+// The menu object of the window module: the screens built on the window system
+// (window.c). It holds the party status window, the file list, the name entry
+// screen, the joined-party messages, the command icon row, the Djinn change
+// preview and the Status screen, the battle menus (Djinn, summons, items,
+// Psynergy, targets and the party's commands), the command icon menus of the
+// field and title screens, and the debug menus.
 //
-// screens_internal.h holds what every part shares (includes, edition values, macros and the link
-// turn state); the code is in the files under screens/, included here in link order, one group to a
-// part. README.md in this folder gives the words, prefixes and spellings the parts use. Where to
-// start:
+// screens_internal.h holds what every part shares (includes, edition values,
+// macros and the link turn state); the code is in the files under screens/,
+// included here in link order, one group to a part. README.md in this folder
+// gives the words, prefixes and spellings the parts use. Where to start:
 //
-// - party status: mnPartyStatusCreateWindow and mnPartyStatusDraw (screens_party_status.c);
+// - party status: mnPartyStatusCreateWindow and mnPartyStatusDraw
+//   (screens_party_status.c);
 // - saving: mnFileListSelectFile and mnSaveToChosenFile (screens_save.c);
-// - battle menus: mnBattleCollectPartyCommands (screens_battle_party_commands.c), which runs
-//   mnBattleCommandRowRun (screens_battle_command_row.c) and the menus of
-//   screens_battle_djinn_menu.c, screens_battle_summon_menu.c, screens_battle_item_menu.c,
-//   screens_battle_psynergy_menu.c and screens_battle_targets.c;
-// - icon menus: mnFieldMenuSelectCommand and mnFileListSelectAction (screens_icon_menu.c).
+// - battle menus: mnBattleCollectPartyCommands
+//   (screens_battle_party_commands.c), which runs mnBattleCommandRowRun
+//   (screens_battle_command_row.c) and the menus of
+//   screens_battle_djinn_menu.c, screens_battle_summon_menu.c,
+//   screens_battle_item_menu.c, screens_battle_psynergy_menu.c and
+//   screens_battle_targets.c;
+// - icon menus: mnFieldMenuSelectCommand and mnFileListSelectAction
+//   (screens_icon_menu.c).
 
 #include "screens_internal.h"
 

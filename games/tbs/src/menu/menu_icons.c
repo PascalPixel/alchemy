@@ -1,9 +1,11 @@
-// The stat and Djinn arrows and the Psynergy icons the menus load into VRAM blocks. Part of menu.c.
+// The stat and Djinn arrows and the Psynergy icons the menus load into VRAM
+// blocks. Part of menu.c.
 
 #include "menu_internal.h"
 
-// Loads the Djinn menu's up and down arrows (djinn_arrow_up and djinn_arrow_down) into two free
-// VRAM blocks, kept in the state's resourceSlots[0] and [1] for mnIconCreateDjinnArrow.
+// Loads the Djinn menu's up and down arrows (djinn_arrow_up and
+// djinn_arrow_down) into two free VRAM blocks, kept in the state's
+// resourceSlots[0] and [1] for mnIconCreateDjinnArrow.
 void mnLoadDjinnArrows(void)
 {
     Sint32           firstSlot;
@@ -11,8 +13,9 @@ void mnLoadDjinnArrows(void)
     ITEM_MENU_STATE *activeState;
 
     activeState                   = MenuState;
-    // syVRAMCacheFindFreeEntry returns VRAM_CACHE_ENTRY_COUNT (96), never -1, when no slot is free,
-    // so these tests always pass; syVRAMCacheLoad refuses slot 96 itself.
+    // syVRAMCacheFindFreeEntry returns VRAM_CACHE_ENTRY_COUNT (96), never -1,
+    // when no slot is free, so these tests always pass; syVRAMCacheLoad refuses
+    // slot 96 itself.
     firstSlot                     = syVRAMCacheFindFreeEntry();
     activeState->resourceSlots[0] = firstSlot;
     if (firstSlot != -1)
@@ -27,8 +30,9 @@ void mnLoadDjinnArrows(void)
     }
 }
 
-// Releases both cached icon resources used by the menu: the two arrows in the state's
-// resourceSlots, which mnItemMenuRun and mnDjinnMenuRun free as they close.
+// Releases both cached icon resources used by the menu: the two arrows in the
+// state's resourceSlots, which mnItemMenuRun and mnDjinnMenuRun free as they
+// close.
 void mnIconMenuReleaseArrows(void)
 {
     ITEM_MENU_STATE *menu;
@@ -38,9 +42,10 @@ void mnIconMenuReleaseArrows(void)
     syVRAMCacheFreeEntry(menu->resourceSlots[1]);
 }
 
-// Loads ability abilityId's Psynergy icon into VRAM block slot: its tiles are built
-// (mnAbilityBuildIconTilesStub) in a scratch ICON_TRANSFER in HEAP_SLOT_ICON_TRANSFER, which is
-// released again. Returns the block's first tile.
+// Loads ability abilityId's Psynergy icon into VRAM block slot: its tiles are
+// built (mnAbilityBuildIconTilesStub) in a scratch ICON_TRANSFER in
+// HEAP_SLOT_ICON_TRANSFER, which is released again. Returns the block's first
+// tile.
 Sint32 mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot)
 {
     Sint32         decodedResource;
@@ -48,17 +53,21 @@ Sint32 mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot)
     Sint32         firstTile;
     ICON_TRANSFER *allocation;
 
-    allocation   = syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    allocation =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     selectedSlot = slot;
-    mnAbilityBuildIconTilesStub(abilityId, 0, &selectedSlot, &decodedResource, 1);
+    mnAbilityBuildIconTilesStub(
+        abilityId, 0, &selectedSlot, &decodedResource, 1);
     firstTile = syVRAMCacheReload(slot, (Sint32)allocation->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return firstTile;
 }
 
-// Shows ability abilityId's Psynergy icon at (x, y) of window, in a free VRAM block, for the Djinn
-// preview's Psynergy lists; with no block free, nothing. Returns no value; callers ignore it.
-Sint32 mnIconCreatePsynergyIcon(WINDOW *window, Sint32 x, Sint32 y, Sint32 abilityId)
+// Shows ability abilityId's Psynergy icon at (x, y) of window, in a free VRAM
+// block, for the Djinn preview's Psynergy lists; with no block free, nothing.
+// Returns no value; callers ignore it.
+Sint32
+mnIconCreatePsynergyIcon(WINDOW *window, Sint32 x, Sint32 y, Sint32 abilityId)
 {
     Sint32 slot;
 
@@ -74,10 +83,12 @@ Sint32 mnIconCreatePsynergyIcon(WINDOW *window, Sint32 x, Sint32 y, Sint32 abili
 #endif
 }
 
-// Shows the up arrow (STAT_ARROW_UP) or down arrow (STAT_ARROW_DOWN) loaded by mnLoadStatArrows at
-// (x, y) of window, beside a stat the equipment preview changes (mnTextDrawStatComparison). Returns
-// 1, or -1 when the window has no sprite free.
-Sint32 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
+// Shows the up arrow (STAT_ARROW_UP) or down arrow (STAT_ARROW_DOWN) loaded by
+// mnLoadStatArrows at (x, y) of window, beside a stat the equipment preview
+// changes (mnTextDrawStatComparison). Returns 1, or -1 when the window has no
+// sprite free.
+Sint32
+mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
 {
     WINDOW_SPR      *object;
     Uint32           resource;
@@ -87,7 +98,8 @@ Sint32 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 va
         resource = menu->resourceSlots[0];
     else
         resource = menu->resourceSlots[1];
-    object = mnWindowSpriteCreateStub(resource, WINDOW_SPRITE_SIZE_16X16, window, x, y);
+    object = mnWindowSpriteCreateStub(
+        resource, WINDOW_SPRITE_SIZE_16X16, window, x, y);
     if (object == 0)
     {
         // FAKEMATCH(dead): a test whose two arms both return -1.
@@ -96,17 +108,20 @@ Sint32 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 va
         else
             return -1;
     }
-    // A glyph to the window, so that clearing it leaves the shared arrow block loaded.
+    // A glyph to the window, so that clearing it leaves the shared arrow block
+    // loaded.
     object->kind          = WINDOW_SPRITE_PLAIN;
     object->animationStep = 0;
     object->motion        = ICON_SHOWN;
     return 1;
 }
 
-// Shows the Djinn menu's up arrow (STAT_ARROW_UP) or down arrow at (x, y) of window, beside a stat
-// the Djinn preview changes, as mnIconCreateStatChangeArrow does: raised 3 pixels for the up arrow
-// and 4 for the down one.
-Sint32 mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
+// Shows the Djinn menu's up arrow (STAT_ARROW_UP) or down arrow at (x, y) of
+// window, beside a stat the Djinn preview changes, as
+// mnIconCreateStatChangeArrow does: raised 3 pixels for the up arrow and 4 for
+// the down one.
+Sint32
+mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
 {
     WINDOW_SPR      *object;
     Uint32           resource;
@@ -122,7 +137,8 @@ Sint32 mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant
         resource  = menu->resourceSlots[1];
         y        -= 4;
     }
-    object = mnWindowSpriteCreateStub(resource, WINDOW_SPRITE_SIZE_16X16, window, x, y);
+    object = mnWindowSpriteCreateStub(
+        resource, WINDOW_SPRITE_SIZE_16X16, window, x, y);
     if (object == 0)
     {
         // FAKEMATCH(dead): a test whose two arms both return -1.

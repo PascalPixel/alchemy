@@ -1,14 +1,15 @@
 // The Neptune summon. Part of battle_effect.c.
 
-// Ticks of the first stage, Neptune's leap, which A or B cuts short after its first 16, and of the
-// second, the columns of water.
+// Ticks of the first stage, Neptune's leap, which A or B cuts short after its
+// first 16, and of the second, the columns of water.
 #define NEPTUNE_LEAP_TICKS        244
 #define NEPTUNE_COLUMN_TICKS      144
-// The first stage's sounds: flares converge on Neptune's head from NEPTUNE_FLARES_TICK, looked at
-// for NEPTUNE_FLARES_WINDOW ticks, while the flare on the head grows and from NEPTUNE_BEAM_TICK the
-// beam joins it to the sky; the flare swells from NEPTUNE_SWELL_TICK, and again from
-// NEPTUNE_SECOND_SWELL_TICK with a second flare beside it, until the splash curls up from
-// NEPTUNE_SPLASH_TICK and it bursts at NEPTUNE_BURST_TICK.
+// The first stage's sounds: flares converge on Neptune's head from
+// NEPTUNE_FLARES_TICK, looked at for NEPTUNE_FLARES_WINDOW ticks, while the
+// flare on the head grows and from NEPTUNE_BEAM_TICK the beam joins it to the
+// sky; the flare swells from NEPTUNE_SWELL_TICK, and again from
+// NEPTUNE_SECOND_SWELL_TICK with a second flare beside it, until the splash
+// curls up from NEPTUNE_SPLASH_TICK and it bursts at NEPTUNE_BURST_TICK.
 #define NEPTUNE_FLARES_TICK       152
 #define NEPTUNE_FLARES_WINDOW     88
 #define NEPTUNE_BEAM_TICK         176
@@ -17,7 +18,8 @@
 #define NEPTUNE_SPLASH_TICK       214
 #define NEPTUNE_BURST_TICK        222
 
-// Sets BG2's horizontal scale back to one texel a pixel above the stretched lines.
+// Sets BG2's horizontal scale back to one texel a pixel above the stretched
+// lines.
 void btEffectResetBg2Pa(void)
 {
     REG_BG2PA = Q_8_8(1);
@@ -35,35 +37,39 @@ void btEffectSetBg2AffineScaleHalf(void)
 // A water column's head, after its shaft: BlueFlameSheet's pictures.
 #define NEPTUNE_COLUMN_HEAD         PICTURE_BYTES(BLUE_FLAME_COLUMN)
 
-// Neptune is drawn by eight 32x32 sprites, at NeptuneObjectX and NeptuneObjectY.
+// Neptune is drawn by eight 32x32 sprites, at NeptuneObjectX and
+// NeptuneObjectY.
 #define NEPTUNE_SPRITES             8
 // The drops of the first spray, as Neptune leaps out of the sea.
 #define NEPTUNE_FIRST_SPRAY_DROPS   712
-// The sea's waves along the canvas, from this row down; the spray is gone once it falls halfway
-// into them.
+// The sea's waves along the canvas, from this row down; the spray is gone once
+// it falls halfway into them.
 #define NEPTUNE_SEA_Y               88
-// From NEPTUNE_FLARES_TICK the canvas is drawn at its own width above this screen line and twice as
-// wide below it, rather than all twice as wide.
+// From NEPTUNE_FLARES_TICK the canvas is drawn at its own width above this
+// screen line and twice as wide below it, rather than all twice as wide.
 #define NEPTUNE_NARROW_LINES        96
-// The flares that gather on Neptune's head, each closing in for NEPTUNE_FLARE_TICKS ticks on the
-// canvas point NEPTUNE_FLARES_X, NEPTUNE_FLARES_Y.
+// The flares that gather on Neptune's head, each closing in for
+// NEPTUNE_FLARE_TICKS ticks on the canvas point NEPTUNE_FLARES_X,
+// NEPTUNE_FLARES_Y.
 #define NEPTUNE_FLARE_COUNT         32
 #define NEPTUNE_FLARE_TICKS         32
 #define NEPTUNE_FLARES_X            112
 #define NEPTUNE_FLARES_Y            62
 // The sparks of the burst, falling from it.
 #define NEPTUNE_BURST_SPARKS        64
-// The beam's width in lines: thin as the flares gather, wide from the burst, and wider still on the
-// burst's second and third ticks. Its middle line is the brightest, each line out four levels
-// dimmer, none below NEPTUNE_BEAM_LEVEL_MIN.
+// The beam's width in lines: thin as the flares gather, wide from the burst,
+// and wider still on the burst's second and third ticks. Its middle line is the
+// brightest, each line out four levels dimmer, none below
+// NEPTUNE_BEAM_LEVEL_MIN.
 #define NEPTUNE_BEAM_THIN           5
 #define NEPTUNE_BEAM_WIDE           40
 #define NEPTUNE_BEAM_FLASH          60
 #define NEPTUNE_BEAM_LEVEL_MIN      12
-// The columns of water: NEPTUNE_COLUMN_SLOTS set out, the first NEPTUNE_COLUMNS falling
-// NEPTUNE_COLUMN_INTERVAL ticks apart at NEPTUNE_COLUMN_SPEED pixels a tick until they reach the
-// canvas row NEPTUNE_COLUMN_GROUND, where each stands NEPTUNE_COLUMN_LANDED_TICKS ticks, shaking
-// the battle for the first NEPTUNE_COLUMN_SHAKE_TICKS.
+// The columns of water: NEPTUNE_COLUMN_SLOTS set out, the first NEPTUNE_COLUMNS
+// falling NEPTUNE_COLUMN_INTERVAL ticks apart at NEPTUNE_COLUMN_SPEED pixels a
+// tick until they reach the canvas row NEPTUNE_COLUMN_GROUND, where each stands
+// NEPTUNE_COLUMN_LANDED_TICKS ticks, shaking the battle for the first
+// NEPTUNE_COLUMN_SHAKE_TICKS.
 #define NEPTUNE_COLUMN_SLOTS        16
 #define NEPTUNE_COLUMNS             5
 #define NEPTUNE_COLUMN_INTERVAL     16
@@ -72,9 +78,10 @@ void btEffectSetBg2AffineScaleHalf(void)
 #define NEPTUNE_COLUMN_LANDED_TICKS 32
 #define NEPTUNE_COLUMN_SHAKE_TICKS  8
 
-// Under storm clouds Neptune leaps out of the sea in a burst of spray, light gathers at its head
-// and a beam of light joins its head to the sky, with a splash there; then five columns of water
-// crash down on the targets, throwing up drops.
+// Under storm clouds Neptune leaps out of the sea in a burst of spray, light
+// gathers at its head and a beam of light joins its head to the sky, with a
+// splash there; then five columns of water crash down on the targets, throwing
+// up drops.
 //
 // Abilities: Neptune.
 void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
@@ -109,11 +116,12 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     SPR_SCALE                scale;
     Sint32                   ground = NEPTUNE_COLUMN_GROUND;
 
-    heap                            = (Uint32 *)&HeapSlots[HEAP_SLOT_BATTLE_CANVAS];
-    canvas                          = (void *)heap[0];
-    state                           = (BATTLE_EFFECT_STATE *)HEAP_SLOT_FROM(
+    heap   = (Uint32 *)&HeapSlots[HEAP_SLOT_BATTLE_CANVAS];
+    canvas = (void *)heap[0];
+    state  = (BATTLE_EFFECT_STATE *)HEAP_SLOT_FROM(
         heap, HEAP_SLOT_BATTLE_CANVAS, HEAP_SLOT_BATTLE_EFFECT);
-    motes       = (Uint8 *)HEAP_SLOT_FROM(heap, HEAP_SLOT_BATTLE_CANVAS, HEAP_SLOT_BATTLE_SHEET);
+    motes = (Uint8 *)HEAP_SLOT_FROM(
+        heap, HEAP_SLOT_BATTLE_CANVAS, HEAP_SLOT_BATTLE_SHEET);
     state->args = args;
     btEffectStartCanvasLayer(0);
     btEffectConfigureEffectDisplay();
@@ -123,7 +131,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     syIntFunction(IRQ_VCOUNT, 0, btEffectSetBg2AffineScaleHalf);
     state->transferMode = CANVAS_COPY;
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
-    // Setup: wipe the battle away, swap in the storm clouds and load the pictures.
+    // Setup: wipe the battle away, swap in the storm clouds and load the
+    // pictures.
     REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_CLR;
     btEffectWipeCanvas(CANVAS_WIPE_ACROSS, CANVAS_WIPE_FILL);
     REG_WIN0H = WIN_RANGE(240, 240);
@@ -131,10 +140,12 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     btEffectCreateSprites(NEPTUNE_SPRITES, SPRITE_NEPTUNE, 1);
     ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
     sySynch(1);
-    btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, RESOURCE_DUSK_CLOUDS_BACKDROP, 0);
+    btBackgroundLoadStub(
+        BATTLE_BACKGROUND_FIXED, RESOURCE_DUSK_CLOUDS_BACKDROP, 0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_WATER_SPRAY_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(RESOURCE_BLUE_GLOW_SHEET, state->sheet + NEPTUNE_FLARE_SHEET, 0, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_BLUE_GLOW_SHEET, state->sheet + NEPTUNE_FLARE_SHEET, 0, 0);
     EFFECT_SHOW_WIDE_CANVAS(BLEND_WEIGHT_MAX);
     windowEdgeStep   = 1;
     neptuneX         = toFIXED(280);
@@ -143,13 +154,17 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     neptuneVelocityZ = -toFIXED(8);
     savedBg1ScrollX  = BgScrollWork[1].x;
     view             = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_BACKGROUND);
-    EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_SET_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     view->busy = 1;
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
     blit[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     blit[1]    = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
-    REG_BG2CNT = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
+    REG_BG2CNT = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(7);
 
     for (i = 0; i != PARTICLE_POOL_COUNT; i++)
     {
@@ -174,15 +189,18 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
         Sint32 angle           = syRandom() & TRIG_ANGLE_MASK;
         PARTICLES[i].x         = ((sySin(angle) * radius) >> 3) + toFIXED(128);
         PARTICLES[i].y         = ((syCos(angle) * radius) >> 4) + toFIXED(96);
-        PARTICLES[i].velocityX = (-(syRandom() & 0x1fff) - toFIXED(1) / 32) << 5;
+        PARTICLES[i].velocityX = (-(syRandom() & 0x1fff) - toFIXED(1) / 32)
+                              << 5;
         PARTICLES[i].velocityY = (-(syRandom() & 0xfff) - toFIXED(3) / 32) << 5;
         PARTICLES[i].variant   = 0;
     }
 
-    for (frame = 0; frame != NEPTUNE_LEAP_TICKS && (frame <= 16 || !(PerRepeat & (KEY_A | KEY_B)));
+    for (frame = 0; frame != NEPTUNE_LEAP_TICKS
+                    && (frame <= 16 || !(PerRepeat & (KEY_A | KEY_B)));
          frame++)
     {
-        // The first stage: Neptune leaps from the sea and the beam joins it to the sky.
+        // The first stage: Neptune leaps from the sea and the beam joins it to
+        // the sky.
         if (frame == 24)
         {
             sySoundPlayStub(SE_WAVE);
@@ -270,23 +288,29 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
             place.height       = 0;
             for (i = 0; i != NEPTUNE_SPRITES; i++)
             {
-                place.x = toFIXED((NeptuneObjectX[i] * 3) >> 1) + neptuneX - toFIXED(32);
-                place.y = toFIXED((NeptuneObjectY[i] * 3) >> 1) + neptuneZ - toFIXED(24);
-                fdRenderApplyProjectedPlacementStub(state->sprites[i], &place, &scale, 0);
+                place.x = toFIXED((NeptuneObjectX[i] * 3) >> 1) + neptuneX
+                        - toFIXED(32);
+                place.y = toFIXED((NeptuneObjectY[i] * 3) >> 1) + neptuneZ
+                        - toFIXED(24);
+                fdRenderApplyProjectedPlacementStub(
+                    state->sprites[i], &place, &scale, 0);
             }
         }
 
         if (frame == 76)
         {
-            // A second spray, in every drop the first did not use or has let fall into the sea.
+            // A second spray, in every drop the first did not use or has let
+            // fall into the sea.
             for (i = 0; i != PARTICLE_POOL_COUNT; i++)
             {
                 if (PARTICLES[i].variant == -1)
                 {
-                    Sint32 radius          = syRandom() & 255;
-                    Sint32 angle           = syRandom() & TRIG_ANGLE_MASK;
-                    PARTICLES[i].x         = ((sySin(angle) * radius) >> 3) + toFIXED(64);
-                    PARTICLES[i].y         = ((syCos(angle) * radius) >> 4) + toFIXED(96);
+                    Sint32 radius = syRandom() & 255;
+                    Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
+                    PARTICLES[i].x =
+                        ((sySin(angle) * radius) >> 3) + toFIXED(64);
+                    PARTICLES[i].y =
+                        ((syCos(angle) * radius) >> 4) + toFIXED(96);
                     PARTICLES[i].velocityX = (32 - (syRandom() & 63)) << 12;
                     PARTICLES[i].velocityY = (-(syRandom() & 31) - 16) << 13;
                     PARTICLES[i].variant   = 0;
@@ -295,7 +319,9 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
         }
         if (frame == NEPTUNE_FLARES_TICK)
         {
-            syIntFunction(IRQ_VCOUNT, NEPTUNE_NARROW_LINES, btEffectSetBg2AffineScaleHalf);
+            syIntFunction(IRQ_VCOUNT,
+                          NEPTUNE_NARROW_LINES,
+                          btEffectSetBg2AffineScaleHalf);
             state->fadeFrame = BACKGROUND_DARKEN_TICKS;
             state->fadeStep  = 0;
         }
@@ -308,7 +334,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
             {
                 flare = &state->particles[i];
                 if (frame >= i / 4 + NEPTUNE_FLARES_TICK
-                    && frame < i / 4 + NEPTUNE_FLARES_TICK + NEPTUNE_FLARE_TICKS)
+                    && frame
+                           < i / 4 + NEPTUNE_FLARES_TICK + NEPTUNE_FLARE_TICKS)
                 {
                     Sint32 flareX = FIXEDtoINT(flare->x) + NEPTUNE_FLARES_X;
                     Sint32 flareY = FIXEDtoINT(flare->y) + NEPTUNE_FLARES_Y;
@@ -327,11 +354,12 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        // The burst's sparks, one more every two ticks. Each keeps its start in z and velocityY, to
-        // start again from there once it rises past the top, but velocityY is also its fall: it
-        // drops by its start height a tick, so it shows at its start and once or twice lower and is
-        // off the canvas's foot within three ticks, never to start again, too brief to pick out
-        // under the burst's flash.
+        // The burst's sparks, one more every two ticks. Each keeps its start in
+        // z and velocityY, to start again from there once it rises past the
+        // top, but velocityY is also its fall: it drops by its start height a
+        // tick, so it shows at its start and once or twice lower and is off the
+        // canvas's foot within three ticks, never to start again, too brief to
+        // pick out under the burst's flash.
         if (frame == NEPTUNE_BURST_TICK)
         {
             for (i = 0; i != NEPTUNE_BURST_SPARKS; i++)
@@ -374,7 +402,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                 if (frame >= i / 2 + NEPTUNE_BURST_TICK)
                 {
                     blit[0](canvas,
-                            state->sheet + pictures[size - 1] + NEPTUNE_FLARE_SHEET,
+                            state->sheet + pictures[size - 1]
+                                + NEPTUNE_FLARE_SHEET,
                             state->particles[i].x - size,
                             state->particles[i].y - size,
                             size * 2,
@@ -397,13 +426,14 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
             if (frame >= NEPTUNE_BURST_TICK)
             {
                 beamLines = NEPTUNE_BEAM_FLASH;
-                if (frame != NEPTUNE_BURST_TICK + 1 && frame != NEPTUNE_BURST_TICK + 2)
+                if (frame != NEPTUNE_BURST_TICK + 1
+                    && frame != NEPTUNE_BURST_TICK + 2)
                 {
                     beamLines = NEPTUNE_BEAM_WIDE;
                 }
             }
-            // DEAD: never true, as beamLines is one of the three widths here; the ROM keeps the
-            // compare and the store.
+            // DEAD: never true, as beamLines is one of the three widths here;
+            // the ROM keeps the compare and the store.
             if (beamLines > NEPTUNE_BEAM_FLASH)
             {
                 beamLines = NEPTUNE_BEAM_FLASH;
@@ -425,13 +455,17 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                 {
                     offset = -offset;
                 }
-                btEffectDrawClippedCanvasLine(
-                    offset + 48, 0, offset / 2 + 111, 63 - (offset + 1) / 2, level);
+                btEffectDrawClippedCanvasLine(offset + 48,
+                                              0,
+                                              offset / 2 + 111,
+                                              63 - (offset + 1) / 2,
+                                              level);
             }
         }
 
         // The flare at the burst grows, then the splash covers it.
-        if (flareFrame >= 0 && flareFrame < NEPTUNE_SWELL_TICK - NEPTUNE_FLARES_TICK)
+        if (flareFrame >= 0
+            && flareFrame < NEPTUNE_SWELL_TICK - NEPTUNE_FLARES_TICK)
         {
             Sint32 size;
             size = flareFrame / 2 + 1;
@@ -439,7 +473,12 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
             {
                 size = 4;
             }
-            EFFECT_DRAW_FLARE(blit[1], canvas, state->sheet + NEPTUNE_FLARE_SHEET, 108, 60, size);
+            EFFECT_DRAW_FLARE(blit[1],
+                              canvas,
+                              state->sheet + NEPTUNE_FLARE_SHEET,
+                              108,
+                              60,
+                              size);
         }
         if (frame >= NEPTUNE_SWELL_TICK && frame < NEPTUNE_SECOND_SWELL_TICK)
         {
@@ -449,7 +488,12 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
             {
                 size = 6;
             }
-            EFFECT_DRAW_FLARE(blit[1], canvas, state->sheet + NEPTUNE_FLARE_SHEET, 108, 60, size);
+            EFFECT_DRAW_FLARE(blit[1],
+                              canvas,
+                              state->sheet + NEPTUNE_FLARE_SHEET,
+                              108,
+                              60,
+                              size);
         }
         if (frame >= NEPTUNE_SECOND_SWELL_TICK)
         {
@@ -460,7 +504,12 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
             {
                 size = 8;
             }
-            EFFECT_DRAW_FLARE(blit[1], canvas, state->sheet + NEPTUNE_FLARE_SHEET, 108, 60, size);
+            EFFECT_DRAW_FLARE(blit[1],
+                              canvas,
+                              state->sheet + NEPTUNE_FLARE_SHEET,
+                              108,
+                              60,
+                              size);
             if (frame < NEPTUNE_SPLASH_TICK)
             {
                 size = swellFrame / 4 + 1;
@@ -468,8 +517,12 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                 {
                     size = 4;
                 }
-                EFFECT_DRAW_FLARE(
-                    blit[1], canvas, state->sheet + NEPTUNE_FLARE_SHEET, 100, 52, size);
+                EFFECT_DRAW_FLARE(blit[1],
+                                  canvas,
+                                  state->sheet + NEPTUNE_FLARE_SHEET,
+                                  100,
+                                  52,
+                                  size);
             }
         }
         if (frame >= NEPTUNE_SPLASH_TICK && frame < NEPTUNE_BURST_TICK)
@@ -481,7 +534,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                 picture = 2;
             }
             blit[1](canvas,
-                    state->sheet + NEPTUNE_SPLASH + picture * PICTURE_BYTES(WATER_SPLASH),
+                    state->sheet + NEPTUNE_SPLASH
+                        + picture * PICTURE_BYTES(WATER_SPLASH),
                     63,
                     18,
                     WATER_SPLASH_WIDTH,
@@ -492,7 +546,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
             Sint32 picture;
             picture = (frame - NEPTUNE_BURST_TICK) / 2 % 4 + 3;
             blit[0](canvas,
-                    state->sheet + NEPTUNE_SPLASH + picture * PICTURE_BYTES(WATER_SPLASH),
+                    state->sheet + NEPTUNE_SPLASH
+                        + picture * PICTURE_BYTES(WATER_SPLASH),
                     72,
                     30,
                     WATER_SPLASH_WIDTH,
@@ -500,7 +555,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
             if (picture == 5)
             {
                 blit[0](canvas,
-                        state->sheet + NEPTUNE_SPLASH + 2 * PICTURE_BYTES(WATER_SPLASH),
+                        state->sheet + NEPTUNE_SPLASH
+                            + 2 * PICTURE_BYTES(WATER_SPLASH),
                         66,
                         22,
                         WATER_SPLASH_WIDTH,
@@ -523,10 +579,12 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                                      FIXEDtoINT(PARTICLES[i].x),
                                      FIXEDtoINT(PARTICLES[i].y),
                                      size);
-                    btParticleAdvanceWithGravity2D(&PARTICLES[i], 62, NeptuneGravity[i & 3]);
+                    btParticleAdvanceWithGravity2D(
+                        &PARTICLES[i], 62, NeptuneGravity[i & 3]);
                     PARTICLES[i].variant++;
                     if (PARTICLES[i].velocityY > 0
-                        && FIXEDtoINT(PARTICLES[i].y) > NEPTUNE_SEA_Y + WATER_WAVE_HEIGHT / 2)
+                        && FIXEDtoINT(PARTICLES[i].y)
+                               > NEPTUNE_SEA_Y + WATER_WAVE_HEIGHT / 2)
                     {
                         PARTICLES[i].variant = -1;
                     }
@@ -538,7 +596,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
         {
             blit[1](canvas,
                     state->sheet,
-                    i * WATER_WAVE_WIDTH + ((frame / 4) & 31) - WATER_WAVE_WIDTH,
+                    i * WATER_WAVE_WIDTH + ((frame / 4) & 31)
+                        - WATER_WAVE_WIDTH,
                     NEPTUNE_SEA_Y,
                     WATER_WAVE_WIDTH,
                     WATER_WAVE_HEIGHT);
@@ -553,7 +612,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     btEffectSetupBlendedDisplay();
     syCloseEvent(btEffectResetBg2Pa);
     REG_WIN0H = WIN_RANGE(0, 240);
-    EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_SET_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     for (i = 0; i != PARTICLE_POOL_COUNT; i++)
     {
         PARTICLES[i].variant = 0;
@@ -591,7 +651,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
             if (frame >= i * NEPTUNE_COLUMN_INTERVAL
                 && column->variant < NEPTUNE_COLUMN_LANDED_TICKS)
             {
-                Sint32 wobble = frame * NEPTUNE_COLUMN_SPEED % BLUE_FLAME_COLUMN_HEIGHT;
+                Sint32 wobble =
+                    frame * NEPTUNE_COLUMN_SPEED % BLUE_FLAME_COLUMN_HEIGHT;
                 blit[1](canvas,
                         state->sheet,
                         column->x - BLUE_FLAME_COLUMN_WIDTH / 2,
@@ -633,12 +694,14 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                             Sint32 speed = (syRandom() & 0x3ff) + 32;
                             Sint32 angle;
 
-                            angle                  = (syRandom() & 0x7fff) - DEGtoANG(90);
-                            PARTICLES[j].x         = toFIXED(dropOriginX);
-                            PARTICLES[j].y         = toFIXED(ground);
-                            PARTICLES[j].velocityX = (sySin(angle) * speed) >> 7;
-                            PARTICLES[j].velocityY = -(syCos(angle) * speed * 2) >> 7;
-                            PARTICLES[j].variant   = (syRandom() & 7) + 32;
+                            angle = (syRandom() & 0x7fff) - DEGtoANG(90);
+                            PARTICLES[j].x = toFIXED(dropOriginX);
+                            PARTICLES[j].y = toFIXED(ground);
+                            PARTICLES[j].velocityX =
+                                (sySin(angle) * speed) >> 7;
+                            PARTICLES[j].velocityY =
+                                -(syCos(angle) * speed * 2) >> 7;
+                            PARTICLES[j].variant = (syRandom() & 7) + 32;
                             if (++emittedDrops == 4)
                             {
                                 break;
@@ -652,8 +715,13 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
         {
             if (frame == i * NEPTUNE_COLUMN_INTERVAL + 8)
             {
-                btEffectTintBattler(state->args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 8);
-                btMotionApplyKnockbackStub(state->args->targets[i], KNOCKBACK_LEAP);
+                btEffectTintBattler(state->args->targets[i],
+                                    SPRITE_COLOR_WHITE,
+                                    POSE_DAMAGE,
+                                    i,
+                                    8);
+                btMotionApplyKnockbackStub(state->args->targets[i],
+                                           KNOCKBACK_LEAP);
             }
         }
         for (i = 0; i != PARTICLE_POOL_COUNT; i++)
@@ -664,13 +732,15 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                 Sint32 y;
                 // Drops fall and bounce.
                 PARTICLES[i].variant--;
-                btParticleAdvanceWithGravity2D(&PARTICLES[i], 60, toFIXED(1) / 4);
+                btParticleAdvanceWithGravity2D(
+                    &PARTICLES[i], 60, toFIXED(1) / 4);
                 y = FIXEDtoINT(PARTICLES[i].y);
                 if (y > 120)
                 {
                     PARTICLES[i].velocityY = -PARTICLES[i].velocityY / 2;
                 }
-                else if (PARTICLES[i].x >= 0 && (x = FIXEDtoINT(PARTICLES[i].x)) <= 126
+                else if (PARTICLES[i].x >= 0
+                         && (x = FIXEDtoINT(PARTICLES[i].x)) <= 126
                          && PARTICLES[i].y >= 0)
                 {
                     Sint32 size = PARTICLES[i].variant / 8 + 3;

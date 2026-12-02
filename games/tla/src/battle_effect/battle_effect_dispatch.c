@@ -1,4 +1,5 @@
-// Running summon and table effects, and shared target helpers. Part of battle_effect.c.
+// Running summon and table effects, and shared target helpers. Part of
+// battle_effect.c.
 
 // Calls the empty btEffectNoOperation count times: a busy delay.
 void btEffectCallNoOperation(Sint32 count)
@@ -9,9 +10,9 @@ void btEffectCallNoOperation(Sint32 count)
         btEffectNoOperation();
 }
 
-// Runs one of the large battle effects, the summons and the scenes of a few abilities: takes the
-// effect's sprite sheet, state and canvas, runs the effect of args->kind (SUMMON_EFFECT_ID) and
-// frees them again.
+// Runs one of the large battle effects, the summons and the scenes of a few
+// abilities: takes the effect's sprite sheet, state and canvas, runs the effect
+// of args->kind (SUMMON_EFFECT_ID) and frees them again.
 void btEffectRunSummon(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
@@ -30,35 +31,37 @@ void btEffectRunSummon(BATTLE_EFFECT_PARM *args)
     {
         switch (args->kind)
         {
-            case SUMMON_EFFECT_RAMSES         : btEffectRunRamses(args); break;
-            case SUMMON_EFFECT_NEREID         : btEffectRunNereid(args); break;
-            case SUMMON_EFFECT_KIRIN          : btEffectRunKirin(args); break;
-            case SUMMON_EFFECT_ATALANTA       : btEffectRunAtalanta(args); break;
-            case SUMMON_EFFECT_CYBELE         : btEffectRunCybele(args); break;
-            case SUMMON_EFFECT_NEPTUNE        : btEffectRunNeptune(args); break;
-            case SUMMON_EFFECT_TIAMAT         : btEffectRunTiamat(args); break;
-            case SUMMON_EFFECT_PROCNE         : btEffectRunProcne(args); break;
-            case SUMMON_EFFECT_JUDGMENT       : btEffectRunJudgment(args); break;
-            case SUMMON_EFFECT_BOREAS         : btEffectRunBoreas(args); break;
-            case SUMMON_EFFECT_METEOR         : btEffectRunMeteor(args); break;
-            case SUMMON_EFFECT_THOR           : btEffectRunThor(args); break;
-            case SUMMON_EFFECT_ZAGAN          : btEffectRunZagan(args); break;
-            case SUMMON_EFFECT_MEGAERA        : btEffectRunMegaera(args); break;
-            case SUMMON_EFFECT_FLORA          : btEffectRunFlora(args); break;
-            case SUMMON_EFFECT_MOLOCH         : btEffectRunMoloch(args); break;
-            case SUMMON_EFFECT_ULYSSES        : btEffectRunUlysses(args); break;
-            case SUMMON_EFFECT_HAURES         : btEffectRunHaures(args); break;
-            case SUMMON_EFFECT_ECLIPSE        : btEffectRunEclipse(args); break;
-            case SUMMON_EFFECT_COATLICUE      : btEffectRunCoatlicue(args); break;
-            case SUMMON_EFFECT_DAEDALUS       : btEffectRunDaedalus(args); break;
-            case SUMMON_EFFECT_AZUL           : btEffectRunAzul(args); break;
-            case SUMMON_EFFECT_CATASTROPHE    : btEffectRunCatastrophe(args); break;
-            case SUMMON_EFFECT_CHARON         : btEffectRunCharon(args); break;
-            case SUMMON_EFFECT_IRIS           : btEffectRunIris(args); break;
-            case SUMMON_EFFECT_DAEDALUS_STRIKE: btEffectRunDaedalusStrike(args); break;
-            case SUMMON_EFFECT_TRIDENT        : btEffectRunTrident(args); break;
-            case SUMMON_EFFECT_CRUEL_RUIN     : btEffectRunCruelRuin(args); break;
-            case SUMMON_EFFECT_METEOR_BLOW    : btEffectRunMeteorBlow(args); break;
+            case SUMMON_EFFECT_RAMSES     : btEffectRunRamses(args); break;
+            case SUMMON_EFFECT_NEREID     : btEffectRunNereid(args); break;
+            case SUMMON_EFFECT_KIRIN      : btEffectRunKirin(args); break;
+            case SUMMON_EFFECT_ATALANTA   : btEffectRunAtalanta(args); break;
+            case SUMMON_EFFECT_CYBELE     : btEffectRunCybele(args); break;
+            case SUMMON_EFFECT_NEPTUNE    : btEffectRunNeptune(args); break;
+            case SUMMON_EFFECT_TIAMAT     : btEffectRunTiamat(args); break;
+            case SUMMON_EFFECT_PROCNE     : btEffectRunProcne(args); break;
+            case SUMMON_EFFECT_JUDGMENT   : btEffectRunJudgment(args); break;
+            case SUMMON_EFFECT_BOREAS     : btEffectRunBoreas(args); break;
+            case SUMMON_EFFECT_METEOR     : btEffectRunMeteor(args); break;
+            case SUMMON_EFFECT_THOR       : btEffectRunThor(args); break;
+            case SUMMON_EFFECT_ZAGAN      : btEffectRunZagan(args); break;
+            case SUMMON_EFFECT_MEGAERA    : btEffectRunMegaera(args); break;
+            case SUMMON_EFFECT_FLORA      : btEffectRunFlora(args); break;
+            case SUMMON_EFFECT_MOLOCH     : btEffectRunMoloch(args); break;
+            case SUMMON_EFFECT_ULYSSES    : btEffectRunUlysses(args); break;
+            case SUMMON_EFFECT_HAURES     : btEffectRunHaures(args); break;
+            case SUMMON_EFFECT_ECLIPSE    : btEffectRunEclipse(args); break;
+            case SUMMON_EFFECT_COATLICUE  : btEffectRunCoatlicue(args); break;
+            case SUMMON_EFFECT_DAEDALUS   : btEffectRunDaedalus(args); break;
+            case SUMMON_EFFECT_AZUL       : btEffectRunAzul(args); break;
+            case SUMMON_EFFECT_CATASTROPHE: btEffectRunCatastrophe(args); break;
+            case SUMMON_EFFECT_CHARON     : btEffectRunCharon(args); break;
+            case SUMMON_EFFECT_IRIS       : btEffectRunIris(args); break;
+            case SUMMON_EFFECT_DAEDALUS_STRIKE:
+                btEffectRunDaedalusStrike(args);
+                break;
+            case SUMMON_EFFECT_TRIDENT    : btEffectRunTrident(args); break;
+            case SUMMON_EFFECT_CRUEL_RUIN : btEffectRunCruelRuin(args); break;
+            case SUMMON_EFFECT_METEOR_BLOW: btEffectRunMeteorBlow(args); break;
         }
     }
     syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
@@ -66,8 +69,8 @@ void btEffectRunSummon(BATTLE_EFFECT_PARM *args)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
 }
 
-// Runs an ordinary battle effect from BattleEffectHandlers, with the sprite sheet, state and canvas
-// it lends.
+// Runs an ordinary battle effect from BattleEffectHandlers, with the sprite
+// sheet, state and canvas it lends.
 void btEffectRunFromTable(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
@@ -84,7 +87,8 @@ void btEffectRunFromTable(BATTLE_EFFECT_PARM *args)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
 }
 
-// Builds window 0's right edge for every line and restarts the DMA that writes it.
+// Builds window 0's right edge for every line and restarts the DMA that writes
+// it.
 void btEffectBuildWindowEdgeTable(void)
 {
     Uint16 *baseRightEdge;
@@ -139,8 +143,8 @@ void btEffectShowLivingTargets(BATTLE_EFFECT_PARM *args)
     btActorSpawnObjectsForListStub(list, 0);
 }
 
-// Shows the battle background, as dark as the canvas's fade left it, behind a cleared canvas, and
-// fades out the action's sound effects.
+// Shows the battle background, as dark as the canvas's fade left it, behind a
+// cleared canvas, and fades out the action's sound effects.
 void btEffectSetupBlendedDisplay(void)
 {
     BATTLE_STATE *battle = RamHeapSlots->battleState;
@@ -148,26 +152,31 @@ void btEffectSetupBlendedDisplay(void)
 
     REG_DISPCNT          = DISPCNT_MODE_1;
     BgScrollWork[1].y    = BATTLE_BACKGROUND_SCROLL_Y;
-    btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, battle->bg, BACKGROUND_DARKENED_LEVEL);
+    btBackgroundLoadStub(
+        BATTLE_BACKGROUND_FIXED, battle->bg, BACKGROUND_DARKENED_LEVEL);
     IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, 0);
     IWRAM_FILL_WORDS((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES, 0);
     sySynch(1);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
-    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+                 | BLDCNT_TGT2_ALL;
     REG_DISPCNT  = EFFECT_DISPCNT;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
     sySoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
 }
 
-// Tints one unit's battle object and sets its pose, for every sprite it is made of, and starts that
-// unit's flash timer.
+// Tints one unit's battle object and sets its pose, for every sprite it is made
+// of, and starts that unit's flash timer.
 //
 // palette: a SPR_COL_MODE, SPRITE_COLOR_NORMAL for the unit's own palette,
 //                      or TINT_KEEP.
-// animation: the pose to start, or TINT_KEEP. timerSlot: the state->actorTimers entry to set to
-// timerTicks, or TINT_KEEP.
-void btEffectTintBattler(
-    Sint32 unitId, Sint32 palette, Sint32 animation, Sint32 timerSlot, Sint32 timerTicks)
+// animation: the pose to start, or TINT_KEEP. timerSlot: the state->actorTimers
+// entry to set to timerTicks, or TINT_KEEP.
+void btEffectTintBattler(Sint32 unitId,
+                         Sint32 palette,
+                         Sint32 animation,
+                         Sint32 timerSlot,
+                         Sint32 timerTicks)
 {
     BATTLE_OBJECT       *slot;
     SPR                 *group;
@@ -177,7 +186,8 @@ void btEffectTintBattler(
     slot  = btObjectGetStub(unitId);
     state = RamHeapSlots->battleEffect;
 
-    for (groupIndex = 0; (group = btActorGetSpriteStub(slot->object, groupIndex)) != NULL;
+    for (groupIndex = 0;
+         (group = btActorGetSpriteStub(slot->object, groupIndex)) != NULL;
          groupIndex++)
     {
         if (timerSlot != TINT_KEEP)
@@ -192,12 +202,14 @@ void btEffectTintBattler(
                 {
                     SPR_ANIMATION *part = group->entries[partIndex];
 
-                    if (part != NULL && part != slot->shadowEntry && part != slot->animationEntry)
+                    if (part != NULL && part != slot->shadowEntry
+                        && part != slot->animationEntry)
                     {
                         Uint8 oldPalette = part->colorMode;
 
                         if (palette == SPRITE_COLOR_NORMAL)
-                            part->colorMode = btMotionGetSlotPaletteStub(unitId);
+                            part->colorMode =
+                                btMotionGetSlotPaletteStub(unitId);
                         else
                             part->colorMode = palette;
                         if (part->colorMode != oldPalette)

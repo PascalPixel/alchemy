@@ -6,8 +6,10 @@
 #include "types.h"
 #include "field/field_functions.h"
 
-static inline Sint32
-scScriptCheckSpheresOverlap(Sint32 *a, Sint32 radiusA, Sint32 *b, Sint32 radiusB)
+static inline Sint32 scScriptCheckSpheresOverlap(Sint32 *a,
+                                                 Sint32  radiusA,
+                                                 Sint32 *b,
+                                                 Sint32  radiusB)
 {
     return fdCheckSpheresOverlap(a, radiusA, b, radiusB);
 }

@@ -1,6 +1,6 @@
-// The second golden ring of a pair (scStaffCreditSpawnGrowingPair): drawn upside down, it rises
-// behind the actor it watches, swelling and shrinking over half a sine wave, and is released after
-// 32 ticks.
+// The second golden ring of a pair (scStaffCreditSpawnGrowingPair): drawn
+// upside down, it rises behind the actor it watches, swelling and shrinking
+// over half a sine wave, and is released after 32 ticks.
 void scActorGrowDown(ACTOR *actor)
 {
     ACTOR *anchor = (ACTOR *)actor->watchedActor;
@@ -18,5 +18,6 @@ void scActorGrowDown(ACTOR *actor)
 
     actor->x.fixed  = anchor->x.fixed;
     actor->y.fixed += toFIXED(1);
-    actor->z.fixed  = anchor->z.fixed - (toFIXED(1) - amplitude) * 5 + toFIXED(16);
+    actor->z.fixed =
+        anchor->z.fixed - (toFIXED(1) - amplitude) * 5 + toFIXED(16);
 }

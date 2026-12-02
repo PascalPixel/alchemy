@@ -1,4 +1,5 @@
-// A map metatile's collision code and attributes, read on a layer or from the metatile buffer.
+// A map metatile's collision code and attributes, read on a layer or from the
+// metatile buffer.
 
 #include "field/map_grid.h"
 

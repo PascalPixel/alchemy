@@ -1,39 +1,43 @@
-// Drawing sprites: composing their animations and placing them on screen. Part of field.c.
+// Drawing sprites: composing their animations and placing them on screen. Part
+// of field.c.
 
 #include "field_internal.h"
 
-// Draws one sprite animation's picture into a sprite's pixel buffer (fdRenderDecodePicture, run
-// from RAM).
+// Draws one sprite animation's picture into a sprite's pixel buffer
+// (fdRenderDecodePicture, run from RAM).
 typedef void (*SPR_DRAW_FN)(const void *src, void *dest, Sint32 param);
 // Uploads a finished sprite buffer to sprite VRAM (fdTileCopyStrided).
 typedef void (*SPR_UPLOAD_FN)(const void *src, Uint32 w, Uint32 h, void *vram);
 
-// Animation commands this game steps over: those from ANIMCMD_WAIT + 1 to ANIMCMD_UNUSED_LAST, and
-// ANIMCMD_SOUND, with which The Lost Age plays a sound. 251 is not among them: it shows as a
-// picture.
-#define ANIMCMD_UNUSED_LAST                  250
-#define ANIMCMD_SOUND                        252
+// Animation commands this game steps over: those from ANIMCMD_WAIT + 1 to
+// ANIMCMD_UNUSED_LAST, and ANIMCMD_SOUND, with which The Lost Age plays a
+// sound. 251 is not among them: it shows as a picture.
+#define ANIMCMD_UNUSED_LAST      250
+#define ANIMCMD_SOUND            252
 
-// A facing table entry's picture offset from the base picture; its FACING_MIRRORED_BIT mirrors the
-// picture.
-#define ANIM_FACING_PICTURE_MASK             7
+// A facing table entry's picture offset from the base picture; its
+// FACING_MIRRORED_BIT mirrors the picture.
+#define ANIM_FACING_PICTURE_MASK 7
 // The sector a facing angle lies in, a turn cut into `sectors`.
-#define FACING_SECTOR(direction, sectors)    ((direction) / (TRIG_TURN / (sectors)))
-// Facing table `table`'s entry for facing angle `direction`, the turn cut into as many sectors as
-// the table has entries.
-#define FACING_TABLE_ENTRY(table, direction) ((table)[FACING_SECTOR(direction, ARRAY_COUNT(table))])
-// The eighth of a turn a facing angle lies nearest: its top three bits once it is turned half an
-// eighth on, worked in the upper halfword so the sum wraps.
-#define FACING_NEAREST_EIGHTH_SECTOR(direction)                                                    \
+#define FACING_SECTOR(direction, sectors)                                      \
+    ((direction) / (TRIG_TURN / (sectors)))
+// Facing table `table`'s entry for facing angle `direction`, the turn cut into
+// as many sectors as the table has entries.
+#define FACING_TABLE_ENTRY(table, direction)                                   \
+    ((table)[FACING_SECTOR(direction, ARRAY_COUNT(table))])
+// The eighth of a turn a facing angle lies nearest: its top three bits once it
+// is turned half an eighth on, worked in the upper halfword so the sum wraps.
+#define FACING_NEAREST_EIGHTH_SECTOR(direction)                                \
     (((Uint32)((direction) << 16) + (FACING_STEP << 16)) >> 29)
 
-// A sprite's shadow, 16 by 8 pixels: its half width and half height, both doubled when the sprite
-// is drawn double-size.
+// A sprite's shadow, 16 by 8 pixels: its half width and half height, both
+// doubled when the sprite is drawn double-size.
 #define SHADOW_HALF_WIDTH  8
 #define SHADOW_HALF_HEIGHT 4
 
-// How a sprite part is drawn (its OAM affine bits): as it is, through an affine matrix, or through
-// one in a box twice its size, so that a part scaled up past full size is not cut off.
+// How a sprite part is drawn (its OAM affine bits): as it is, through an affine
+// matrix, or through one in a box twice its size, so that a part scaled up past
+// full size is not cut off.
 typedef enum SPR_PART_AFFINE
 {
     SPRITE_PART_PLAIN         = 0,
@@ -44,10 +48,11 @@ typedef enum SPR_PART_AFFINE
 // A plain part's matrix field holds OAM's horizontal flip bit instead.
 #define SPRITE_PART_MIRRORED 8
 
-// Advances a sprite's animations by one tick, picks each sprite animation's picture for the facing
-// direction, and when any picture changed redraws the sprite: the sprite animations composed by
-// priority into one pixel buffer, an optional outline, and the result uploaded to the sprite's VRAM
-// tiles. Returns 1 when the first sprite animation's picture is to be mirrored.
+// Advances a sprite's animations by one tick, picks each sprite animation's
+// picture for the facing direction, and when any picture changed redraws the
+// sprite: the sprite animations composed by priority into one pixel buffer, an
+// optional outline, and the result uploaded to the sprite's VRAM tiles. Returns
+// 1 when the first sprite animation's picture is to be mirrored.
 Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
 {
     Bool                mirrored;
@@ -70,26 +75,28 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
     Uint32              facing;
     Sint32              tile;
 
-    // The actor system's state and the picture decoder sit in the heap slot table; load the decoder
-    // into RAM for this call if no one else has.
+    // The actor system's state and the picture decoder sit in the heap slot
+    // table; load the decoder into RAM for this call if no one else has.
     mirrored         = FALSE;
     system           = ActorSystemStateWork;
     decoderWasLoaded = TRUE;
     decodePicture    = (SPR_DRAW_FN)HEAP_SLOT_BLOCK(HEAP_SLOT_TICK_SCRATCH);
     if (decodePicture == 0)
     {
-        code = syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH, (Sint32)RenderDecodePictureCodeSize);
-        syDMAXCopy(
-            fdRenderDecodePicture,
-            code,
-            DMA_COPY_WORDS(((Uint32)fdRenderDecodePictureEnd - (Uint32)fdRenderDecodePicture) >> 2),
-            REG_DMA3);
+        code = syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH,
+                                  (Sint32)RenderDecodePictureCodeSize);
+        syDMAXCopy(fdRenderDecodePicture,
+                   code,
+                   DMA_COPY_WORDS(((Uint32)fdRenderDecodePictureEnd
+                                   - (Uint32)fdRenderDecodePicture)
+                                  >> 2),
+                   REG_DMA3);
         decodePicture    = (SPR_DRAW_FN)HEAP_SLOT_BLOCK(HEAP_SLOT_TICK_SCRATCH);
         decoderWasLoaded = FALSE;
     }
 
-    // Step each sprite animation's script: read commands until one shows a picture for a while,
-    // else count the current picture's time down.
+    // Step each sprite animation's script: read commands until one shows a
+    // picture for a while, else count the current picture's time down.
     for (i = 0; i < sprite->count; i++)
     {
         layer = sprite->entries[i];
@@ -112,41 +119,43 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
                     fdSpriteAnimationStart(layer, operand);
                     sprite->lastNo = operand;
                     break;
-                case ANIMCMD_JUMP    : layer->scriptOffset = operand; break;
-                case ANIMCMD_WAIT    : layer->timer += operand * SPRITE_ANIMATION_NORMAL_STEP; break;
-                case ANIMCMD_HOLD    : layer->scriptOffset -= 2; goto show_picture;
+                case ANIMCMD_JUMP: layer->scriptOffset = operand; break;
+                case ANIMCMD_WAIT:
+                    layer->timer += operand * SPRITE_ANIMATION_NORMAL_STEP;
+                    break;
+                case ANIMCMD_HOLD: layer->scriptOffset -= 2; goto show_picture;
                 case ANIMCMD_SET_KIND: layer->kind = operand; break;
                 case ANIMCMD_BLANK:
-                    layer->pictureBase  = SPRITE_PICTURE_NONE;
-                    picture             = SPRITE_PICTURE_NONE;
-                    layer->timer       += operand * SPRITE_ANIMATION_NORMAL_STEP;
+                    layer->pictureBase = SPRITE_PICTURE_NONE;
+                    picture            = SPRITE_PICTURE_NONE;
+                    layer->timer += operand * SPRITE_ANIMATION_NORMAL_STEP;
                     goto select_direction;
                 case ANIMCMD_END:
                     layer->pictureBase = SPRITE_PICTURE_NONE;
                     layer->script      = 0;
                     picture            = SPRITE_PICTURE_NONE;
-                    // Ending any sprite animation lowers the sprite's animation count, as if the
-                    // last had ended.
+                    // Ending any sprite animation lowers the sprite's animation
+                    // count, as if the last had ended.
                     sprite->count--;
                     goto select_direction;
-                case ANIMCMD_HOLD + 1 ... ANIMCMD_WAIT - 1:
+                case ANIMCMD_HOLD + 1 ... ANIMCMD_WAIT - 1   :
                 case ANIMCMD_WAIT + 1 ... ANIMCMD_UNUSED_LAST:
                 case ANIMCMD_SOUND                           : break;
                 default:
-                    layer->pictureBase  = picture;
-                    layer->timer       += operand * SPRITE_ANIMATION_NORMAL_STEP;
+                    layer->pictureBase = picture;
+                    layer->timer += operand * SPRITE_ANIMATION_NORMAL_STEP;
                     goto select_direction;
             }
             goto read_command;
         }
-        // Time is left on this picture: count it down by the sprite animation's step
-        // (SPRITE_ANIMATION_NORMAL_STEP takes a tick off each tick).
+        // Time is left on this picture: count it down by the sprite animation's
+        // step (SPRITE_ANIMATION_NORMAL_STEP takes a tick off each tick).
         layer->timer = layer->timer - layer->step;
     show_picture:
         picture = layer->pictureBase;
     select_direction:
-        // The facing table of the sprite animation's kind gives an offset from the base picture and
-        // whether to mirror it.
+        // The facing table of the sprite animation's kind gives an offset from
+        // the base picture and whether to mirror it.
         switch (layer->kind)
         {
             case ANIM_FACING_ONE_PICTURE:
@@ -155,29 +164,37 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
                 break;
             case ANIM_FACING_FRONT_BACK:
             case ANIM_FACING_TWO_PART:
-                facing = FACING_TABLE_ENTRY(AnimationFacingFrontBack, direction);
+                facing =
+                    FACING_TABLE_ENTRY(AnimationFacingFrontBack, direction);
                 break;
             case ANIM_FACING_FRONT_BACK_SWAPPED:
-                facing = FACING_TABLE_ENTRY(AnimationFacingFrontBackSwapped, direction);
+                facing = FACING_TABLE_ENTRY(AnimationFacingFrontBackSwapped,
+                                            direction);
                 break;
             case ANIM_FACING_THREE_PICTURES:
-                facing = FACING_TABLE_ENTRY(AnimationFacingThreePictures, direction);
+                facing =
+                    FACING_TABLE_ENTRY(AnimationFacingThreePictures, direction);
                 break;
             case ANIM_FACING_FOUR_PICTURES:
-                facing = FACING_TABLE_ENTRY(AnimationFacingFourPictures, direction);
+                facing =
+                    FACING_TABLE_ENTRY(AnimationFacingFourPictures, direction);
                 break;
             case ANIM_FACING_FIVE_PICTURES:
-                facing = FACING_TABLE_ENTRY(AnimationFacingFivePictures, direction);
+                facing =
+                    FACING_TABLE_ENTRY(AnimationFacingFivePictures, direction);
                 break;
             case ANIM_FACING_SIX_PICTURES:
-                facing = FACING_TABLE_ENTRY(AnimationFacingSixPictures, direction);
+                facing =
+                    FACING_TABLE_ENTRY(AnimationFacingSixPictures, direction);
                 break;
             case ANIM_FACING_EIGHT_PICTURES:
-                facing = AnimationFacingEightPictures[FACING_NEAREST_EIGHTH_SECTOR(direction)];
+                facing =
+                    AnimationFacingEightPictures[FACING_NEAREST_EIGHTH_SECTOR(
+                        direction)];
                 break;
             case ANIM_FACING_EIGHT_PICTURES_MIRRORED:
-                facing =
-                    AnimationFacingEightPicturesMirrored[FACING_NEAREST_EIGHTH_SECTOR(direction)];
+                facing = AnimationFacingEightPicturesMirrored
+                    [FACING_NEAREST_EIGHTH_SECTOR(direction)];
                 break;
             default: facing = 0; break;
         }
@@ -199,8 +216,8 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
         pixels = syHeapAllocate(size);
         syWordsClear(pixels, size);
 
-        // Sort the visible sprite animations by priority (0-3), then by index, with an insertion
-        // sort on keys of (priority << 8) | index.
+        // Sort the visible sprite animations by priority (0-3), then by index,
+        // with an insertion sort on keys of (priority << 8) | index.
         drawCount = -1;
         for (i = sprite->count - 1; i >= 0; i--)
         {
@@ -256,14 +273,17 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
                 if (layer->colorMode != 0)
                 {
                     unpacked = syHeapAllocate(1024);
-                    decodePicture(fdDecompressLZ(layer->pictures[layer->picture], unpacked),
-                                  pixels,
-                                  layer->colorMode);
+                    decodePicture(
+                        fdDecompressLZ(layer->pictures[layer->picture],
+                                       unpacked),
+                        pixels,
+                        layer->colorMode);
                     syHeapRelease(unpacked);
                 }
                 else
                 {
-                    decoded = syDecompressSpritePicture(layer->pictures[layer->picture], pixels);
+                    decoded = syDecompressSpritePicture(
+                        layer->pictures[layer->picture], pixels);
                     if (decoded != 0)
                     {
                         decodePicture(decoded, pixels, 0);
@@ -272,12 +292,13 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
             }
             else
             {
-                decodePicture(layer->pictures[layer->picture], pixels, layer->colorMode);
+                decodePicture(
+                    layer->pictures[layer->picture], pixels, layer->colorMode);
             }
         }
 
-        // Outline: a pixel whose four neighbours are all drawn becomes the fill colour, and any
-        // other drawn pixel the edge colour.
+        // Outline: a pixel whose four neighbours are all drawn becomes the fill
+        // colour, and any other drawn pixel the edge colour.
         if ((sprite->flags & SPRITE_FLAG_OUTLINED) != 0)
         {
             Uint8 *inside;
@@ -300,7 +321,8 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
             {
                 for (k = 1; k < width - 1; k++)
                 {
-                    if (src[-1] != 0 && src[1] != 0 && *(src - width) != 0 && src[width] != 0)
+                    if (src[-1] != 0 && src[1] != 0 && *(src - width) != 0
+                        && src[width] != 0)
                     {
                         *dest = 1;
                     }
@@ -348,11 +370,16 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
     return mirrored;
 }
 
-// Positions a sprite's image (part 0) and shadow (part 1) on the screen: the image centred on
-// screenX and raised height above screenY, the shadow at groundHeight. scale is the sprite's (x, y)
-// scale (16.16); above 1.0 both parts use the double-size affine mode.
-void fdRenderPlaceSpritePartPair(
-    SPR *sprite, FIXED screenX, Sint32 height, Sint32 screenY, Sint32 groundHeight, FIXED *scale)
+// Positions a sprite's image (part 0) and shadow (part 1) on the screen: the
+// image centred on screenX and raised height above screenY, the shadow at
+// groundHeight. scale is the sprite's (x, y) scale (16.16); above 1.0 both
+// parts use the double-size affine mode.
+void fdRenderPlaceSpritePartPair(SPR   *sprite,
+                                 FIXED  screenX,
+                                 Sint32 height,
+                                 Sint32 screenY,
+                                 Sint32 groundHeight,
+                                 FIXED *scale)
 {
     Uint32              halfWidth  = sprite->width >> 1;
     Uint32              halfHeight = sprite->height / 2;
@@ -375,10 +402,12 @@ void fdRenderPlaceSpritePartPair(
         halfHeight <<= 1;
     }
     x = FIXEDtoINT(screenX) - halfWidth;
-    // The point is offsetY pixels above the image's bottom edge: the box is raised by half the
-    // height less offsetY, scaled and rounded up to a whole pixel.
+    // The point is offsetY pixels above the image's bottom edge: the box is
+    // raised by half the height less offsetY, scaled and rounded up to a whole
+    // pixel.
     y = FIXEDtoINT(screenY - height) - halfHeight
-      - FIXEDtoINT(((sprite->height / 2) - sprite->offsetY) * scaleY + (toFIXED(1) - 1));
+      - FIXEDtoINT(((sprite->height / 2) - sprite->offsetY) * scaleY
+                   + (toFIXED(1) - 1));
     sprite->image.affine = affine;
     sprite->image.x      = x;
     sprite->image.y      = y;
@@ -391,14 +420,14 @@ void fdRenderPlaceSpritePartPair(
     shadow->y            = y;
 }
 
-// The two rearmost depth slots: shadows drawn under everything, and the sprites drawn behind every
-// other sprite, just in front of those shadows.
+// The two rearmost depth slots: shadows drawn under everything, and the sprites
+// drawn behind every other sprite, just in front of those shadows.
 #define DEPTH_SLOT_BACK_SHADOWS 0
 #define DEPTH_SLOT_BACK         1
 
-// fdRenderApplyProjectedPlacement's draw slots: a sprite one slot further in front for every two
-// screen rows lower, on from PLACEMENT_IMAGE_SLOT, and its shadow in PLACEMENT_SHADOW_SLOT, behind
-// them.
+// fdRenderApplyProjectedPlacement's draw slots: a sprite one slot further in
+// front for every two screen rows lower, on from PLACEMENT_IMAGE_SLOT, and its
+// shadow in PLACEMENT_SHADOW_SLOT, behind them.
 #define PLACEMENT_IMAGE_SLOT    10
 #define PLACEMENT_SHADOW_SLOT   2
 
@@ -423,7 +452,8 @@ void fdRenderApplyProjectedPlacement(SPR                 *sprite,
     Sint32              screenY      = *posValues++;
     Sint32              groundHeight = *posValues;
     Sint32              imageSlot;
-    // LEFTOVER(frame): two unused locals the ROM's frame reserves and never touches.
+    // LEFTOVER(frame): two unused locals the ROM's frame reserves and never
+    // touches.
     UNUSED Sint32       ground[3];
     UNUSED Sint32       screen[3];
     AFFINE_TRANSFORM    effect;
@@ -433,9 +463,11 @@ void fdRenderApplyProjectedPlacement(SPR                 *sprite,
     Sint32              shadowSlot;
     ANIMATION_SPR_PART *part;
 
-    // Reuse an untransformed sprite when mirroring, scale and rotation allow it.
+    // Reuse an untransformed sprite when mirroring, scale and rotation allow
+    // it.
     flip = fdSpriteComposePicture(sprite, facing);
-    if (flip == 0 && scaleX == toFIXED(1) && scaleY == scaleX && sprite->rotation == 0)
+    if (flip == 0 && scaleX == toFIXED(1) && scaleY == scaleX
+        && sprite->rotation == 0)
     {
         affine = SPRITE_PART_PLAIN;
         matrix = 0;
@@ -483,10 +515,13 @@ void fdRenderApplyProjectedPlacement(SPR                 *sprite,
             syOAMAddSpriteAtDepth(part, shadowSlot);
         }
     }
-    x = FIXEDtoINT(screenX) - halfWidth + FIXEDtoINT(sprite->offsetX * scaleX + (toFIXED(1) - 1));
+    x = FIXEDtoINT(screenX) - halfWidth
+      + FIXEDtoINT(sprite->offsetX * scaleX + (toFIXED(1) - 1));
     y = FIXEDtoINT(screenY - height) - halfHeight
-      - FIXEDtoINT(scaleY * ((sprite->height >> 1) - sprite->offsetY) + (toFIXED(1) - 1));
-    // Only the right and bottom edges are tested; OAM wraps a negative position.
+      - FIXEDtoINT(scaleY * ((sprite->height >> 1) - sprite->offsetY)
+                   + (toFIXED(1) - 1));
+    // Only the right and bottom edges are tested; OAM wraps a negative
+    // position.
     if (x < DISPLAY_WIDTH && y < DISPLAY_HEIGHT)
     {
         part              = &sprite->image;
@@ -498,19 +533,20 @@ void fdRenderApplyProjectedPlacement(SPR                 *sprite,
     }
 }
 
-// How far past the screen's left, right and top edges a projected sprite's point may lie and still
-// be drawn, and past its bottom edge.
+// How far past the screen's left, right and top edges a projected sprite's
+// point may lie and still be drawn, and past its bottom edge.
 #define PROJECTED_MARGIN       32
 #define PROJECTED_MARGIN_BELOW 48
-// A projected sprite at depth PROJECTED_MIDDLE_DEPTH draws in the middle of the 256 depth slots,
-// PROJECTED_MIDDLE_SLOT, and one slot further in front for every two units nearer.
+// A projected sprite at depth PROJECTED_MIDDLE_DEPTH draws in the middle of the
+// 256 depth slots, PROJECTED_MIDDLE_SLOT, and one slot further in front for
+// every two units nearer.
 #define PROJECTED_MIDDLE_DEPTH 512
 #define PROJECTED_MIDDLE_SLOT  128
 
-// Places a sprite at 3D point for the fixed camera and queues it for drawing: projected to the
-// screen and scaled by its distance (unless useOwnScale keeps its own scale), with an affine matrix
-// as needed and its shadow on the ground below. depth 0 sorts it by distance; any other value is
-// its draw slot.
+// Places a sprite at 3D point for the fixed camera and queues it for drawing:
+// projected to the screen and scaled by its distance (unless useOwnScale keeps
+// its own scale), with an affine matrix as needed and its shadow on the ground
+// below. depth 0 sorts it by distance; any other value is its draw slot.
 void fdRenderPlaceProjectedSprite(
     SPR *sprite, Sint32 *point, Sint32 *scale, Sint32 facing, Sint32 depth)
 {
@@ -537,7 +573,8 @@ void fdRenderPlaceProjectedSprite(
     {
         z = syConvert3Dto2D(point, screen);
         if (screen[2] != 0 && screen[0] >= -PROJECTED_MARGIN
-            && screen[0] <= DISPLAY_WIDTH + PROJECTED_MARGIN && screen[1] >= -PROJECTED_MARGIN
+            && screen[0] <= DISPLAY_WIDTH + PROJECTED_MARGIN
+            && screen[1] >= -PROJECTED_MARGIN
             && screen[1] <= DISPLAY_HEIGHT + PROJECTED_MARGIN_BELOW)
         {
             if (sprite->useOwnScale)
@@ -548,14 +585,14 @@ void fdRenderPlaceProjectedSprite(
             halfHeight   = sprite->height >> 1;
             size         = SHADOW_HALF_WIDTH;
             flip         = fdSpriteComposePicture(sprite, facing);
-            // Round the perspective scale to the nearest 1/32 before combining it with the sprite's
-            // own scale.
+            // Round the perspective scale to the nearest 1/32 before combining
+            // it with the sprite's own scale.
             roundedScale = (z + toFIXED(1) / 64) & -(toFIXED(1) / 32);
             scaleX       = syMulFX(roundedScale, *scale++);
             scaleY       = syMulFX(roundedScale, *scale);
-            // Hold each scale below 2 (toFIXED(63) / 32, 2 less 1/32): a scaled sprite is drawn in
-            // a double-size box, which the picture exactly fills at 2 and would overflow, cut off
-            // at its edges, beyond it.
+            // Hold each scale below 2 (toFIXED(63) / 32, 2 less 1/32): a scaled
+            // sprite is drawn in a double-size box, which the picture exactly
+            // fills at 2 and would overflow, cut off at its edges, beyond it.
             if (scaleX >= toFIXED(63) / 32)
                 scaleX = toFIXED(63) / 32;
             if (scaleY >= toFIXED(63) / 32)
@@ -569,7 +606,8 @@ void fdRenderPlaceProjectedSprite(
                 halfHeight <<= 1;
                 size         = 2 * SHADOW_HALF_WIDTH;
             }
-            else if (scaleX == toFIXED(1) && sprite->rotation == 0 && scaleY == scaleX)
+            else if (scaleX == toFIXED(1) && sprite->rotation == 0
+                     && scaleY == scaleX)
             {
                 affine = SPRITE_PART_PLAIN;
             }
@@ -603,11 +641,12 @@ void fdRenderPlaceProjectedSprite(
                 image->affine             = affine;
                 image->affineIndex        = matrix;
             }
-            // The slot falls as the projected depth screen[2] rises, and stays in front of the
-            // shadows' slot.
+            // The slot falls as the projected depth screen[2] rises, and stays
+            // in front of the shadows' slot.
             if (depth == 0)
             {
-                slot = (PROJECTED_MIDDLE_DEPTH - screen[2]) / 2 + PROJECTED_MIDDLE_SLOT;
+                slot = (PROJECTED_MIDDLE_DEPTH - screen[2]) / 2
+                     + PROJECTED_MIDDLE_SLOT;
                 if (slot <= 0)
                     slot = DEPTH_SLOT_BACK;
                 syOAMAddSpriteAtDepth(sprite, slot);
@@ -616,7 +655,8 @@ void fdRenderPlaceProjectedSprite(
             {
                 syOAMAddSpriteAtDepth(sprite, depth);
             }
-            // Project the ground point separately so jumping does not lift the shadow.
+            // Project the ground point separately so jumping does not lift the
+            // shadow.
             if (sprite->flags & SPRITE_FLAG_SHADOW)
             {
                 ANIMATION_SPR_PART *shadow;
@@ -625,8 +665,8 @@ void fdRenderPlaceProjectedSprite(
                 syConvert3Dto2D(ground, screen);
                 shadow              = &sprite->shadow;
                 shadow->x           = screen[0] - size;
-                // Centred 2 pixels below the ground point, so the feet stand on the shadow's upper
-                // half, as the leader's do on the World Map.
+                // Centred 2 pixels below the ground point, so the feet stand on
+                // the shadow's upper half, as the leader's do on the World Map.
                 shadow->y           = screen[1] - (size >> 1) + 2;
                 shadow->affine      = affine;
                 shadow->affineIndex = matrix;
@@ -638,8 +678,9 @@ void fdRenderPlaceProjectedSprite(
             return;
         }
     }
-    // Invisible sprites release cached tiles unless their display flags hold them; marked dirty,
-    // the sprite is redrawn into new VRAM when it next comes on screen.
+    // Invisible sprites release cached tiles unless their display flags hold
+    // them; marked dirty, the sprite is redrawn into new VRAM when it next
+    // comes on screen.
     if (!sprite->retainCacheEntry)
     {
         syVRAMCacheReleaseVRAM(sprite->slot);
@@ -647,8 +688,9 @@ void fdRenderPlaceProjectedSprite(
     }
 }
 
-// Sets the colour mode (SPR_COL_MODE) of each of a sprite's animations to colorMode, except sprite
-// animations drawn hidden (SPRITE_COLOR_HIDDEN), and marks the sprite for redrawing.
+// Sets the colour mode (SPR_COL_MODE) of each of a sprite's animations to
+// colorMode, except sprite animations drawn hidden (SPRITE_COLOR_HIDDEN), and
+// marks the sprite for redrawing.
 void fdSpriteSetAnimationColorModes(void *rawSprite, Uint32 colorMode)
 {
     SPR *sprite = rawSprite;

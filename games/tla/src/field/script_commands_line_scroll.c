@@ -1,20 +1,24 @@
-// The line scroll: per-line scroll offsets fed by HBlank DMA. Part of script_commands.c.
+// The line scroll: per-line scroll offsets fed by HBlank DMA. Part of
+// script_commands.c.
 
-// LINE_SCROLL_STATE.mode: 0 waves BG1, BG2 and BG3 alike; any other mode waves BG3 alone (Mars
-// Lighthouse's rain ledges).
+// LINE_SCROLL_STATE.mode: 0 waves BG1, BG2 and BG3 alike; any other mode waves
+// BG3 alone (Mars Lighthouse's rain ledges).
 #define LINE_SCROLL_ALL_LAYERS   0
 // LineScrollWaveSine's entries, a whole cycle: a phase is 16.16 entries.
 #define LINE_SCROLL_WAVE_ENTRIES 256
-// The sine's units in a pixel: its peak, 4096, is 16 pixels at an amplitude of toFIXED(1).
+// The sine's units in a pixel: its peak, 4096, is 16 pixels at an amplitude of
+// toFIXED(1).
 #define LINE_SCROLL_WAVE_UNITS   256
 // The wave's offset in pixels at phase, for a 16.16 amplitude.
-#define LINE_SCROLL_WAVE(phase, amplitude)                                                         \
-    (syMulFX(LineScrollWaveSine[FIXEDtoINT(phase) & (LINE_SCROLL_WAVE_ENTRIES - 1)], (amplitude))  \
+#define LINE_SCROLL_WAVE(phase, amplitude)                                     \
+    (syMulFX(LineScrollWaveSine[FIXEDtoINT(phase)                              \
+                                & (LINE_SCROLL_WAVE_ENTRIES - 1)],             \
+             (amplitude))                                                      \
      / LINE_SCROLL_WAVE_UNITS)
 
-// VBlank-pass event for the line scroll: restarts DMA 0 each VBlank to copy the current page's BG1
-// to BG3 scroll offsets into the scroll registers one scanline at a time, but not while Reveal
-// shows or a battle is due.
+// VBlank-pass event for the line scroll: restarts DMA 0 each VBlank to copy the
+// current page's BG1 to BG3 scroll offsets into the scroll registers one
+// scanline at a time, but not while Reveal shows or a battle is due.
 void fdLineScrollArmDMA(void)
 {
     LINE_SCROLL_STATE *state = RamHeapSlots->lineScroll;
@@ -45,15 +49,17 @@ void fdLineScrollArmDMA(void)
     *dest = *line++;
     syDMAXCopy(line,
                (void *)target,
-               (DMA_ENABLE | DMA_START_HBLANK | DMA_REPEAT | DMA_DEST_RELOAD | DMA_32BIT)
+               (DMA_ENABLE | DMA_START_HBLANK | DMA_REPEAT | DMA_DEST_RELOAD
+                | DMA_32BIT)
                        << DMA_CONTROL_SHIFT
                    | sizeof(state->rows[0][0]) / 4,
                REG_DMA0);
 }
 
-// Event for the line scroll: fills the hidden page with each scanline's BG1, BG2 and BG3 offsets,
-// the scroll plus a sine wave for x and for y (an axis with no step stays flat; outside
-// LINE_SCROLL_ALL_LAYERS only BG3 waves), its phase following BG1's y, then shows that page.
+// Event for the line scroll: fills the hidden page with each scanline's BG1,
+// BG2 and BG3 offsets, the scroll plus a sine wave for x and for y (an axis
+// with no step stays flat; outside LINE_SCROLL_ALL_LAYERS only BG3 waves), its
+// phase following BG1's y, then shows that page.
 void fdLineScrollBuildPage(void)
 {
     LINE_SCROLL_STATE *state = RamHeapSlots->lineScroll;
@@ -205,10 +211,11 @@ static inline void fdWaitDMA(volatile DMA_REGISTERS *channel)
     }
 }
 
-// Starts the line scroll: its state (heap slot HEAP_SLOT_LINE_SCROLL) holds the mode and, for x and
-// y, how fast the wave runs from tick to tick, its step from one scanline to the next and its
-// amplitude; two events, one in the vertical blank pass and one in the tick pass, build and send
-// each tick's line offsets.
+// Starts the line scroll: its state (heap slot HEAP_SLOT_LINE_SCROLL) holds the
+// mode and, for x and y, how fast the wave runs from tick to tick, its step
+// from one scanline to the next and its amplitude; two events, one in the
+// vertical blank pass and one in the tick pass, build and send each tick's line
+// offsets.
 void fdLineScrollInitWave(Sint32 mode,
                           Sint32 frequencyX,
                           Sint32 stepX,
@@ -219,7 +226,8 @@ void fdLineScrollInitWave(Sint32 mode,
 {
     LINE_SCROLL_STATE *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_LINE_SCROLL, sizeof(LINE_SCROLL_STATE));
+    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_LINE_SCROLL,
+                                    sizeof(LINE_SCROLL_STATE));
     DMA_FILL32(0, state, sizeof(LINE_SCROLL_STATE));
     fdWaitDMA((volatile DMA_REGISTERS *)&REG_DMA3SAD);
     state->mode       = mode;

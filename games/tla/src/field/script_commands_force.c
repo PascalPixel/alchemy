@@ -6,15 +6,15 @@ void fdPsynergyForceOnTarget(Sint32 unused)
     fdPsynergyForce();
 }
 
-// Force's ring of particles round the caster, one every 2 ticks, and the ticks it waits at most for
-// the fist to strike.
+// Force's ring of particles round the caster, one every 2 ticks, and the ticks
+// it waits at most for the fist to strike.
 #define FORCE_RING_PARTICLES 12
 #define FORCE_STRIKE_TICKS   60
 
-// Force: a ring of particles round the caster, then a fist (SPRITE_MOVE_HAND) grows in front of
-// them and strikes 56 pixels ahead, or at the target, with three afterimages; the target is pushed
-// 16 pixels the way the fist flew (and thrown up when its option asks), and the scene's Force
-// script runs.
+// Force: a ring of particles round the caster, then a fist (SPRITE_MOVE_HAND)
+// grows in front of them and strikes 56 pixels ahead, or at the target, with
+// three afterimages; the target is pushed 16 pixels the way the fist flew (and
+// thrown up when its option asks), and the scene's Force script runs.
 void fdPsynergyForce(void)
 {
     ACTOR              *copies[4];
@@ -40,12 +40,14 @@ void fdPsynergyForce(void)
     for (i = 0; i < FORCE_RING_PARTICLES; i++)
     {
         src = scene->caster;
-        SET_POSITION(&pos, src->x.fixed, src->y.fixed + toFIXED(16), src->z.fixed);
+        SET_POSITION(
+            &pos, src->x.fixed, src->y.fixed + toFIXED(16), src->z.fixed);
         fdCameraWorldToScreen(&pos);
         fdParticleInit(slot, SPRITE_PARTICLE, pos.x, pos.z);
         fdParticleSetCallback(slot, fdEffectUpdateRadialBurst);
         fdParticleSetAnimation(slot, ANIM_PARTICLE_TWINKLE);
-        fdSpriteSetAnimationColorModesStub(slot->sprite, SPRITE_COLOR_BLUE_TINT);
+        fdSpriteSetAnimationColorModesStub(slot->sprite,
+                                           SPRITE_COLOR_BLUE_TINT);
         slot->scaleY = toFIXED(7) / 10;
         slot->scaleX = toFIXED(7) / 10;
         sySynch(2);
@@ -86,8 +88,8 @@ void fdPsynergyForce(void)
     resource = NULL;
     for (i = 2; i >= 0; i--)
     {
-        copy = copies[i] =
-            fdActorSpawn(SPRITE_MOVE_HAND, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+        copy = copies[i] = fdActorSpawn(
+            SPRITE_MOVE_HAND, actor->x.fixed, actor->y.fixed, actor->z.fixed);
         if (copy != NULL)
         {
             copy->scaleY       = AFTERIMAGE_SCALE;
@@ -106,7 +108,8 @@ void fdPsynergyForce(void)
     if (scene->aimAhead != 0)
     {
         src = scene->caster;
-        SET_POSITION(&pos, src->x.fixed, src->y.fixed + toFIXED(16), src->z.fixed);
+        SET_POSITION(
+            &pos, src->x.fixed, src->y.fixed + toFIXED(16), src->z.fixed);
         syVectorAddPolarOffset(toFIXED(56), scene->angle, &pos);
     }
     else

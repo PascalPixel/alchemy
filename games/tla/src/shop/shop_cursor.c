@@ -1,20 +1,21 @@
-// The quantity bar, the price digits and their sprites, the field's tint behind the sanctum and
-// the Djinn, the hand cursor's glides, and loading a picture into VRAM. Part of shop.c.
+// The quantity bar, the price digits and their sprites, the field's tint behind
+// the sanctum and the Djinn, the hand cursor's glides, and loading a picture
+// into VRAM. Part of shop.c.
 
 #include "graphics/palette_buffers.h"
 
 // The ticks the field's colours take to fade to a tint and back.
 #define SHOP_TINT_TICKS 16
 
-// Paints the first `segments` segments of the quantity bar in `color` (a QUANTITY_BAR_ colour),
-// over what was painted before.
+// Paints the first `segments` segments of the quantity bar in `color` (a
+// QUANTITY_BAR_ colour), over what was painted before.
 void mnQuantityBarFill(Sint32 segments, Sint32 color, Uint8 *tileBuf)
 {
     Uint32        shifted = color << 4;
     const Uint16 *offset;
 
-    // A segment is one byte, two pixels: colour 1 on the left (the low nibble) and `color` on the
-    // right.
+    // A segment is one byte, two pixels: colour 1 on the left (the low nibble)
+    // and `color` on the right.
     color = shifted + 1;
 
     if (segments > 0)
@@ -36,8 +37,9 @@ void mnQuantityBarFill(Sint32 segments, Sint32 color, Uint8 *tileBuf)
     }
 }
 
-// Copies decimal glyph `digit` into its price-tile position, stopping at zero source bytes: two
-// bytes of each of its four rows in the digit's tile, and two more in the same row of the next.
+// Copies decimal glyph `digit` into its price-tile position, stopping at zero
+// source bytes: two bytes of each of its four rows in the digit's tile, and two
+// more in the same row of the next.
 void mnShopDrawPriceDigit(Sint32 digit, Uint8 *tileBuf, Uint32 digitPos)
 {
     Uint8 *src  = ShopGlyphBytes + digit * TILE_SIZE_4BPP;
@@ -64,9 +66,10 @@ void mnShopDrawPriceDigit(Sint32 digit, Uint8 *tileBuf, Uint32 digitPos)
     }
 }
 
-// Builds a price of up to five digits as a sprite on window at (x, y). Returns the sprite, or NULL
-// with no free slot.
-WINDOW_SPR *mnShopCreatePriceSprite(Sint32 value, WINDOW *window, Sint32 x, Sint32 y)
+// Builds a price of up to five digits as a sprite on window at (x, y). Returns
+// the sprite, or NULL with no free slot.
+WINDOW_SPR *
+mnShopCreatePriceSprite(Sint32 value, WINDOW *window, Sint32 x, Sint32 y)
 {
     Uint8      *tileBuf;
     Sint32      resourceSlot;
@@ -75,7 +78,10 @@ WINDOW_SPR *mnShopCreatePriceSprite(Sint32 value, WINDOW *window, Sint32 x, Sint
     tileBuf     = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
     priceSprite = 0;
     // The blank price's eight tiles.
-    syDMAXCopy(ShopPriceTiles, tileBuf, DMA_COPY_WORDS(8 * TILE_SIZE_4BPP / 4), REG_DMA3);
+    syDMAXCopy(ShopPriceTiles,
+               tileBuf,
+               DMA_COPY_WORDS(8 * TILE_SIZE_4BPP / 4),
+               REG_DMA3);
     mnShopDrawPriceDigit(value % 10, tileBuf, 0);
     value = value / 10;
     if (value != 0)
@@ -101,15 +107,16 @@ WINDOW_SPR *mnShopCreatePriceSprite(Sint32 value, WINDOW *window, Sint32 x, Sint
     if (resourceSlot != VRAM_CACHE_ENTRY_COUNT)
     {
         syVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, tileBuf);
-        priceSprite =
-            mnWindowSpriteCreateStub(resourceSlot, WINDOW_SPRITE_SIZE_16X32, window, x, y);
+        priceSprite = mnWindowSpriteCreateStub(
+            resourceSlot, WINDOW_SPRITE_SIZE_16X32, window, x, y);
     }
     syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     return priceSprite;
 }
 
-// Saves the field's colours and fades them to `tint` (a PALETTE_TINT_ mode) over SHOP_TINT_TICKS
-// ticks: the grey of the sanctum's healing, and the element's colour as a Djinni joins the party.
+// Saves the field's colours and fades them to `tint` (a PALETTE_TINT_ mode)
+// over SHOP_TINT_TICKS ticks: the grey of the sanctum's healing, and the
+// element's colour as a Djinni joins the party.
 void mnShopSaveAndTintFieldPalette(Sint32 tint)
 {
     FIELD_STATE  *state          = RamHeapSlots->fieldState;
@@ -128,7 +135,8 @@ void mnShopSaveAndTintFieldPalette(Sint32 tint)
     fdPaletteFadeStartInterpolationStub(SHOP_TINT_TICKS);
 }
 
-// Fades back to the colours mnShopSaveAndTintFieldPalette saved, over SHOP_TINT_TICKS ticks.
+// Fades back to the colours mnShopSaveAndTintFieldPalette saved, over
+// SHOP_TINT_TICKS ticks.
 void mnShopRestoreFieldPalette(void)
 {
     fdPaletteFadeSetTargetStub((Sint32)FieldStateWork->savedFadeTarget, 1);
@@ -151,10 +159,12 @@ void mnCursorAdvance(MENU_CURSOR *cursor)
         return;
     sprite    = cursor->anchor;
     elapsed   = ++cursor->frame;
-    cursorX   = cursor->x + (cursor->targetX - (Sint16)cursor->x) * elapsed / durationTicks;
+    cursorX   = cursor->x
+              + (cursor->targetX - (Sint16)cursor->x) * elapsed / durationTicks;
     sprite->x = cursorX;
     sprite->sprite.oam.x = cursorX & OBJ_X_MASK;
-    cursorY   = cursor->y + (cursor->targetY - (Sint16)cursor->y) * elapsed / durationTicks;
+    cursorY   = cursor->y
+              + (cursor->targetY - (Sint16)cursor->y) * elapsed / durationTicks;
     sprite->y = cursorY;
     sprite->sprite.oam.y = cursorY;
     if (elapsed == durationTicks)
@@ -164,7 +174,8 @@ void mnCursorAdvance(MENU_CURSOR *cursor)
     }
 }
 
-// Moves each cursor axis one quarter of the remaining distance, with a minimum one-pixel step.
+// Moves each cursor axis one quarter of the remaining distance, with a minimum
+// one-pixel step.
 void mnCursorMoveTowardTarget(MENU_CURSOR *cursor)
 {
     WINDOW_SPR *sprite;
@@ -218,9 +229,12 @@ void mnCursorMoveTowardTarget(MENU_CURSOR *cursor)
     }
 }
 
-// Starts a glide of the cursor from where it is to (targetX, targetY) over `ticks` ticks, for
-// mnCursorAdvance to run.
-void mnCursorSet(MENU_CURSOR *cursor, Sint32 targetX, Sint32 targetY, Sint8 ticks)
+// Starts a glide of the cursor from where it is to (targetX, targetY) over
+// `ticks` ticks, for mnCursorAdvance to run.
+void mnCursorSet(MENU_CURSOR *cursor,
+                 Sint32       targetX,
+                 Sint32       targetY,
+                 Sint8        ticks)
 {
     WINDOW_SPR *anchor = cursor->anchor;
 
@@ -232,8 +246,8 @@ void mnCursorSet(MENU_CURSOR *cursor, Sint32 targetX, Sint32 targetY, Sint8 tick
     cursor->frame      = 0;
 }
 
-// Places the cursor and its sprite at (x, y) at once, with a one-tick glide that has already
-// arrived.
+// Places the cursor and its sprite at (x, y) at once, with a one-tick glide
+// that has already arrived.
 void mnCursorSetPosImmediate(MENU_CURSOR *cursor, Sint32 x, Sint32 y)
 {
     {
@@ -255,13 +269,14 @@ void mnCursorSetPosImmediate(MENU_CURSOR *cursor, Sint32 x, Sint32 y)
     }
 }
 
-// Starts the hand cursor's glide to (x, y) pixels inside `window` (the screen when it is NULL),
-// over the ticks shop->cursorFrame holds.
+// Starts the hand cursor's glide to (x, y) pixels inside `window` (the screen
+// when it is NULL), over the ticks shop->cursorFrame holds.
 void mnCursorPlace(WINDOW *window, Sint32 x, Sint32 y)
 {
     SHOP_STATE *shop = RamHeapSlots->menuState;
 
-    // A window's position is in tiles, and its interior starts one tile (its border) in.
+    // A window's position is in tiles, and its interior starts one tile (its
+    // border) in.
     if (window != NULL)
     {
         x += window->x * 8 + 8;
@@ -270,8 +285,8 @@ void mnCursorPlace(WINDOW *window, Sint32 x, Sint32 y)
     mnCursorSet(&shop->cursor, x, y, (Sint8)shop->cursorFrame);
 }
 
-// Decompresses resource `resourceId` and loads its first `size` bytes into VRAM cache entry
-// `entryId`; does nothing for an entry past the cache.
+// Decompresses resource `resourceId` and loads its first `size` bytes into VRAM
+// cache entry `entryId`; does nothing for an entry past the cache.
 void mnVRAMBlockLoadResource(Sint32 entryId, Sint32 size, Sint32 resourceId)
 {
     void *src;

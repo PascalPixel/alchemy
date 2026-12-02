@@ -1,13 +1,15 @@
-// Showing a found item, and Reveal's sparkles on hidden things. Part of field_engine.c.
+// Showing a found item, and Reveal's sparkles on hidden things. Part of
+// field_engine.c.
 
 #include "field_engine_internal.h"
 
-// Keeps the party leader off the treasure spots: a leader within 16 pixels of a treasure spot's
-// centre is moved 20 pixels from that centre, in the direction it stood, and loses its move target.
+// Keeps the party leader off the treasure spots: a leader within 16 pixels of a
+// treasure spot's centre is moved 20 pixels from that centre, in the direction
+// it stood, and loses its move target.
 void fdTreasureSpotMoveLeaderAway(void)
 {
-    ACTOR         *leader      = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    TREASURE_SPOT *marker      = FieldStateWork->treasureSpots;
+    ACTOR         *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
+    TREASURE_SPOT *marker = FieldStateWork->treasureSpots;
     Sint32         markerIndex = 0;
     FIXED          x;
     FIXED          z;
@@ -27,14 +29,16 @@ void fdTreasureSpotMoveLeaderAway(void)
             dx        = x - metatileX - toFIXED(8);
             metatileZ = marker->row * toFIXED(MAPGRID_METATILE_PIXELS);
             dz        = z - metatileZ - toFIXED(8);
-            if ((dx > -toFIXED(MAPGRID_METATILE_PIXELS) && dx < toFIXED(MAPGRID_METATILE_PIXELS))
+            if ((dx > -toFIXED(MAPGRID_METATILE_PIXELS)
+                 && dx < toFIXED(MAPGRID_METATILE_PIXELS))
                 && (dz > -toFIXED(MAPGRID_METATILE_PIXELS)
                     && dz < toFIXED(MAPGRID_METATILE_PIXELS)))
             {
                 leader->x.fixed = metatileX + toFIXED(8);
                 leader->z.fixed = metatileZ + toFIXED(8);
-                syVectorAddPolarOffset(
-                    toFIXED(20), (Uint16)syAtan(dz, dx), (FIXED *)&leader->x.fixed);
+                syVectorAddPolarOffset(toFIXED(20),
+                                       (Uint16)syAtan(dz, dx),
+                                       (FIXED *)&leader->x.fixed);
                 leader->targetX = ACTOR_NO_TARGET;
                 leader->targetY = ACTOR_NO_TARGET;
                 leader->targetZ = ACTOR_NO_TARGET;
@@ -48,7 +52,8 @@ void fdTreasureSpotMoveLeaderAway(void)
     }
 }
 
-// Starts a sparkle twinkling, drawn at priority 1; one that could not be spawned is left out.
+// Starts a sparkle twinkling, drawn at priority 1; one that could not be
+// spawned is left out.
 static inline void fdActorInitSparkle(ACTOR *actor)
 {
     if (actor != 0)
@@ -59,16 +64,19 @@ static inline void fdActorInitSparkle(ACTOR *actor)
     }
 }
 
-// Each tick of a found item's picture: one time in ten, a sparkle appears within 16 pixels of it.
+// Each tick of a found item's picture: one time in ten, a sparkle appears
+// within 16 pixels of it.
 void fdItemDisplayEmitSparkles(ACTOR *emitter)
 {
     POLAR_OFFSET_POS pos;
     ACTOR           *object;
     Uint32           randomRadius;
 
-    // Once the picture's rise has all but stopped, clearing its motion flags (ACTOR_FALLS and
-    // ACTOR_FOLLOWS_TERRAIN) ends gravity, so it hangs at the top of its rise.
-    if (emitter->velocityY > -(toFIXED(1) / 256) && emitter->velocityY < toFIXED(1) / 256)
+    // Once the picture's rise has all but stopped, clearing its motion flags
+    // (ACTOR_FALLS and ACTOR_FOLLOWS_TERRAIN) ends gravity, so it hangs at the
+    // top of its rise.
+    if (emitter->velocityY > -(toFIXED(1) / 256)
+        && emitter->velocityY < toFIXED(1) / 256)
         emitter->motionFlags = 0;
 
     // Test the chance before drawing the radius and angle from the RNG.
@@ -80,20 +88,22 @@ void fdItemDisplayEmitSparkles(ACTOR *emitter)
     pos.vector.z = emitter->z.fixed;
     randomRadius = syRandom();
     syVectorAddPolarOffset(randomRadius << 4, syRandom(), pos.coordinates);
-    object = fdActorSpawn(SPRITE_SPARKLE, pos.vector.x, pos.vector.y, pos.vector.z);
+    object =
+        fdActorSpawn(SPRITE_SPARKLE, pos.vector.x, pos.vector.y, pos.vector.z);
     fdActorInitSparkle(object);
 }
 
-// Shows the picture of item (0 for none) at the centre of the metatile 16 pixels in front of
-// character actorId, at a height of 16 pixels whatever the actor's, with sparkles.
+// Shows the picture of item (0 for none) at the centre of the metatile 16
+// pixels in front of character actorId, at a height of 16 pixels whatever the
+// actor's, with sparkles.
 ACTOR *fdItemDisplayShowItemInFront(Sint32 actorId, Sint32 item)
 {
-    ACTOR           *picture;
+    ACTOR *picture;
 
-    Sint32           state       = (Sint32)FieldStateWork;
-    Uint32           actorOffset = (actorId * 4) + offsetof(FIELD_STATE, actors);
+    Sint32 state       = (Sint32)FieldStateWork;
+    Uint32 actorOffset = (actorId * 4) + offsetof(FIELD_STATE, actors);
 
-    Sint32           src         = (Sint32)*(ACTOR **)(state + actorOffset);
+    Sint32 src         = (Sint32)*(ACTOR **)(state + actorOffset);
     POLAR_OFFSET_POS picturePos;
     FIXED            pictureX;
 
@@ -103,14 +113,16 @@ ACTOR *fdItemDisplayShowItemInFront(Sint32 actorId, Sint32 item)
     picturePos.vector.x = ((ACTOR *)src)->x.fixed;
     picturePos.vector.y = ((ACTOR *)src)->y.fixed;
     picturePos.vector.z = ((ACTOR *)src)->z.fixed;
-    syVectorAddPolarOffset(toFIXED(16), ((ACTOR *)src)->facing, picturePos.coordinates);
+    syVectorAddPolarOffset(
+        toFIXED(16), ((ACTOR *)src)->facing, picturePos.coordinates);
     pictureX = (picturePos.vector.x & FIELD_METATILE_MASK) + toFIXED(8);
     // source now holds the metatile's z, no longer the actor.
     src      = (picturePos.vector.z & FIELD_METATILE_MASK) + toFIXED(8);
 
     if (((FIELD_STATE *)state)->revealActive != 0)
     {
-        // Stop both the marker emitters and the sparkle actors they already made.
+        // Stop both the marker emitters and the sparkle actors they already
+        // made.
         ACTOR *effect = ActorsWork;
 
         // state now counts the actors.
@@ -141,8 +153,8 @@ ACTOR *fdItemDisplayShowItemInFront(Sint32 actorId, Sint32 item)
         SPR  *sprite = picture->sprite;
         void *iconBuf;
 
-        // No shadow, outline or sprite animations: a 16-colour sprite in OBJ palette 0 whose tiles
-        // are the item's icon.
+        // No shadow, outline or sprite animations: a 16-colour sprite in OBJ
+        // palette 0 whose tiles are the item's icon.
         sprite->flags           = 0;
         sprite->count           = 0;
         sprite->image.fullColor = 0;
@@ -152,12 +164,16 @@ ACTOR *fdItemDisplayShowItemInFront(Sint32 actorId, Sint32 item)
         picture->velocityY      = toFIXED(2);
         picture->gravity        = toFIXED(1) / 4;
 
-        // Draw the item's icon into HEAP_SLOT_ICON_TRANSFER, then send its tiles to the sprite's.
-        iconBuf = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+        // Draw the item's icon into HEAP_SLOT_ICON_TRANSFER, then send its
+        // tiles to the sprite's.
+        iconBuf =
+            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         mnIconDrawItemStub(item);
 
-        sprite->image.tile = syVRAMCacheLoad(
-            sprite->slot, ICON_TILE_BYTES, (Uint8 *)iconBuf + offsetof(ICON_TRANSFER, tiles));
+        sprite->image.tile =
+            syVRAMCacheLoad(sprite->slot,
+                            ICON_TILE_BYTES,
+                            (Uint8 *)iconBuf + offsetof(ICON_TRANSFER, tiles));
 
         syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
         picture->update = fdItemDisplayEmitSparkles;
@@ -173,8 +189,8 @@ void fdActorReleaseIfPresent(void *object)
         fdActorReleaseStub(object);
 }
 
-// Raises a found item's picture to 36 pixels above the party leader, who holds it up
-// (ANIM_LEADER_ARMS_RAISED) facing the screen.
+// Raises a found item's picture to 36 pixels above the party leader, who holds
+// it up (ANIM_LEADER_ARMS_RAISED) facing the screen.
 void fdItemDisplayRaiseAboveLeader(ACTOR *actor)
 {
     ACTOR *leader;
@@ -183,8 +199,8 @@ void fdItemDisplayRaiseAboveLeader(ACTOR *actor)
         return;
 
     leader              = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    // Up to 2 pixels a tick, gaining 1 a tick, in free flight: no motion flags, so it neither falls
-    // nor follows the ground.
+    // Up to 2 pixels a tick, gaining 1 a tick, in free flight: no motion flags,
+    // so it neither falls nor follows the ground.
     actor->acceleration = toFIXED(1);
     actor->speedLimit   = toFIXED(2);
     actor->motionFlags  = 0;
@@ -197,9 +213,9 @@ void fdItemDisplayRaiseAboveLeader(ACTOR *actor)
     leader->facing = FACING_SOUTH;
 }
 
-// Shows a found item's picture, with sparkles (ITEM_DISPLAY_SPARKLES) or held up by the leader
-// (ITEM_DISPLAY_RAISED); with both it sparkles for 60 ticks before he raises it, and he holds
-// it 80.
+// Shows a found item's picture, with sparkles (ITEM_DISPLAY_SPARKLES) or held
+// up by the leader (ITEM_DISPLAY_RAISED); with both it sparkles for 60 ticks
+// before he raises it, and he holds it 80.
 void fdItemDisplayShowPicture(void *object, Sint32 flags)
 {
     void *leader;
@@ -231,14 +247,18 @@ void fdItemDisplayShowPicture(void *object, Sint32 flags)
     }
 }
 
-// Shows the picture of item 36 pixels above the party leader for 80 ticks, with sparkles
-// (ITEM_DISPLAY_SPARKLES) or held up as a found item (ITEM_DISPLAY_RAISED).
+// Shows the picture of item 36 pixels above the party leader for 80 ticks, with
+// sparkles (ITEM_DISPLAY_SPARKLES) or held up as a found item
+// (ITEM_DISPLAY_RAISED).
 void fdItemDisplayShowItem(Sint32 item, Sint32 flags)
 {
-    ACTOR *leader  = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    void  *iconBuf = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
-    ACTOR *actor   = fdActorCreateStub(
-        SPRITE_BLANK, leader->x.fixed, leader->y.fixed + toFIXED(36), leader->z.fixed);
+    ACTOR *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
+    void  *iconBuf =
+        syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    ACTOR *actor = fdActorCreateStub(SPRITE_BLANK,
+                                     leader->x.fixed,
+                                     leader->y.fixed + toFIXED(36),
+                                     leader->z.fixed);
 
     if (actor != 0)
     {
@@ -251,8 +271,9 @@ void fdItemDisplayShowItem(Sint32 item, Sint32 flags)
         sprite->image.priority  = 1;
 
         mnIconDrawItemStub(item);
-        syVRAMCacheLoad(
-            sprite->slot, ICON_TILE_BYTES, (Uint8 *)iconBuf + offsetof(ICON_TRANSFER, tiles));
+        syVRAMCacheLoad(sprite->slot,
+                        ICON_TILE_BYTES,
+                        (Uint8 *)iconBuf + offsetof(ICON_TRANSFER, tiles));
         syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 
         if (flags & ITEM_DISPLAY_SPARKLES)
@@ -266,7 +287,8 @@ void fdItemDisplayShowItem(Sint32 item, Sint32 flags)
     }
 }
 
-// The German, Spanish, French and Italian editions stop Reveal's sparkles while a menu is open.
+// The German, Spanish, French and Italian editions stop Reveal's sparkles while
+// a menu is open.
 #if FIELD_MENU_STOPS_REVEAL_SPARKLES
 
 // While Reveal is active, releases all its sparkles, leaving its marks.
@@ -291,7 +313,8 @@ void fdEffectReleaseRevealSparkles(void)
 
 #endif
 
-// Each tick of a Reveal marker: one time in ten, a sparkle appears within 16 pixels of it.
+// Each tick of a Reveal marker: one time in ten, a sparkle appears within 16
+// pixels of it.
 void fdRevealEmitSparkles(ACTOR *actor)
 {
     const ACTOR     *src = (const ACTOR *)actor;
@@ -311,7 +334,8 @@ void fdRevealEmitSparkles(ACTOR *actor)
     pos.vector.z = src->z.fixed;
     randomRadius = syRandom();
     syVectorAddPolarOffset(randomRadius << 4, syRandom(), pos.coordinates);
-    object = fdActorSpawn(SPRITE_SPARKLE, pos.vector.x, pos.vector.y, pos.vector.z);
+    object =
+        fdActorSpawn(SPRITE_SPARKLE, pos.vector.x, pos.vector.y, pos.vector.z);
     fdActorInitSparkle(object);
 }
 
@@ -328,9 +352,10 @@ Bool fdIsRevealActive(ACTOR *interpreter)
         return FALSE;
 }
 
-// Reveal: marks with sparkles the hidden things within 8 metatiles left or right and 5 up or down
-// of the leader: treasure spots (ids 100 to 239) with no actor placed, whose examine cue
-// (CUE_EXAMINE) gives an item, coins, a Psynergy Stone or a mimic and whose flag is not yet set.
+// Reveal: marks with sparkles the hidden things within 8 metatiles left or
+// right and 5 up or down of the leader: treasure spots (ids 100 to 239) with no
+// actor placed, whose examine cue (CUE_EXAMINE) gives an item, coins, a
+// Psynergy Stone or a mimic and whose flag is not yet set.
 void fdEffectSpawnRevealMarkers(void)
 {
     Uint8     *markerData;
@@ -342,8 +367,8 @@ void fdEffectSpawnRevealMarkers(void)
     Sint32     row;
     Sint32     id;
 
-    // The layout's treasure spots: (column, row, id) triples, ended by TREASURE_SPOT_LIST_END
-    // twice, as fdPlaceTreasureSpots reads them.
+    // The layout's treasure spots: (column, row, id) triples, ended by
+    // TREASURE_SPOT_LIST_END twice, as fdPlaceTreasureSpots reads them.
     markerData   = ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->markers;
     actor        = fdActorLookup(MainRoutineStateWork.leaderActorId);
     leaderColumn = FIELD_METATILE(actor->x.fixed);
@@ -352,7 +377,8 @@ void fdEffectSpawnRevealMarkers(void)
     {
         while (column = *markerData++,
                row    = *markerData++,
-               column != TREASURE_SPOT_LIST_END || row != TREASURE_SPOT_LIST_END)
+               column != TREASURE_SPOT_LIST_END
+                   || row != TREASURE_SPOT_LIST_END)
         {
             id = *markerData++;
             if (fdTreasureSpotGetActor(id) != NULL)
@@ -378,26 +404,31 @@ void fdEffectSpawnRevealMarkers(void)
                 continue;
             for (; entry->kind != -1; entry++)
             {
-                if (entry->subject == id && (entry->kind & CUE_KIND_MASK) == CUE_EXAMINE)
+                if (entry->subject == id
+                    && (entry->kind & CUE_KIND_MASK) == CUE_EXAMINE)
                 {
                     switch (entry->value & FIND_TYPE_MASK)
                     {
-                        case 0:
-                        case FIND_ITEM(0):
-                        case FIND_COINS(0):
+                        case 0                  :
+                        case FIND_ITEM(0)       :
+                        case FIND_COINS(0)      :
                         case FIND_PSYNERGY_STONE:
                         case FIND_MIMIC:
-                            if (entry->condition != -1 && gmFlagGetStub(entry->condition) == 0)
+                            if (entry->condition != -1
+                                && gmFlagGetStub(entry->condition) == 0)
                             {
                                 // actor now holds the spawned marker.
                                 actor = fdActorCreateStub(
                                     SPRITE_BLANK,
-                                    column * toFIXED(MAPGRID_METATILE_PIXELS) + toFIXED(8),
+                                    column * toFIXED(MAPGRID_METATILE_PIXELS)
+                                        + toFIXED(8),
                                     0,
-                                    row * toFIXED(MAPGRID_METATILE_PIXELS) + toFIXED(8));
+                                    row * toFIXED(MAPGRID_METATILE_PIXELS)
+                                        + toFIXED(8));
                                 if (actor != 0)
                                 {
-                                    fdActorStartScriptStub(actor, RevealMarkerScript);
+                                    fdActorStartScriptStub(actor,
+                                                           RevealMarkerScript);
                                     fdActorSetSpriteFlagsStub(actor, 0);
                                     actor->update = fdRevealEmitSparkles;
                                 }

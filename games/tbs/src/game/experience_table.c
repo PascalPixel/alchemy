@@ -1,4 +1,5 @@
-// Each character's lighthouse group and the experience each needs for each level.
+// Each character's lighthouse group and the experience each needs for each
+// level.
 
 #include "game/game.h"
 

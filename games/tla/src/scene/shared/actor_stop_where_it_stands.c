@@ -3,7 +3,8 @@
 #include "field/field_script.h"
 #include "macros.h"
 
-// Stops an actor where it stands: no movement target, no speed, and its timer back to 0.
+// Stops an actor where it stands: no movement target, no speed, and its timer
+// back to 0.
 void scActorStopWhereItStands(ACTOR *actor)
 {
     actor->targetX = ACTOR_NO_TARGET;

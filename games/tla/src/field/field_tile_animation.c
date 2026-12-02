@@ -1,55 +1,61 @@
-// World map tile preloading and still image, and timed map changes: the map animations, the blend
-// script, the palette cycle and the World Map region tint. Part of field.c.
+// World map tile preloading and still image, and timed map changes: the map
+// animations, the blend script, the palette cycle and the World Map region
+// tint. Part of field.c.
 
 #include "graphics/palette_cycles.h"
 
-// A tileset animation script's commands, a halfword each where a source tile would stand
-// (fdTilesetAnimationUpdate and fdTilesetAnimationStartAll).
+// A tileset animation script's commands, a halfword each where a source tile
+// would stand (fdTilesetAnimationUpdate and fdTilesetAnimationStartAll).
 
-#define TILESET_ANIM_LOOP                  0xffff // back to the start of the script
-#define TILESET_ANIM_OPCODE_MASK           0xff00 // the high byte: the command
-#define TILESET_ANIM_JUMP                  0xfe00 // low byte: the halfword pair to jump to
-#define TILESET_ANIM_STOP                  0xff   // TILESET_ANIM_JUMP's low byte to stop
-#define TILESET_ANIM_ARGUMENT_MASK         0xff   // the low byte: the command's argument
+#define TILESET_ANIM_LOOP        0xffff // back to the start of the script
+#define TILESET_ANIM_OPCODE_MASK 0xff00 // the high byte: the command
+#define TILESET_ANIM_JUMP 0xfe00 // low byte: the halfword pair to jump to
+#define TILESET_ANIM_STOP 0xff   // TILESET_ANIM_JUMP's low byte to stop
+#define TILESET_ANIM_ARGUMENT_MASK 0xff // the low byte: the command's argument
 
-// A layout with wide tiles animates 64-byte (256-colour) tiles in char block 2; others animate
-// 16-colour ones in char block 1.
-#define TILESET_ANIM_WIDE_TILE_BYTES       (TILE_SIZE_4BPP * 2)
+// A layout with wide tiles animates 64-byte (256-colour) tiles in char block 2;
+// others animate 16-colour ones in char block 1.
+#define TILESET_ANIM_WIDE_TILE_BYTES (TILE_SIZE_4BPP * 2)
 
 // Marker command and flags; a marker comes before an animation's script.
-#define TILESET_ANIM_MARKER                0xfd00 // low four bits: the animation it starts
-#define TILESET_ANIM_MARKER_PAUSED         0x80   // a marker's bit: start it paused
-#define TILESET_ANIM_MARKER_ANIMATION_MASK 0xf    // a marker's animation
+#define TILESET_ANIM_MARKER 0xfd00 // low four bits: the animation it starts
+#define TILESET_ANIM_MARKER_PAUSED 0x80 // a marker's bit: start it paused
+#define TILESET_ANIM_MARKER_ANIMATION_MASK 0xf // a marker's animation
 
-// The first source tile read from MapGridAnimationTiles rather than VRAM, for 32-byte and for
-// 64-byte (wide) tiles: both bases put it at its start.
+// The first source tile read from MapGridAnimationTiles rather than VRAM, for
+// 32-byte and for 64-byte (wide) tiles: both bases put it at its start.
 #define TILESET_ANIM_RAM_TILE              1536
 #define TILESET_ANIM_RAM_WIDE_TILE         512
 
-// The blend script's other commands (fdBlendScriptRun; BLEND_SCRIPT_LOOP and BLEND_SCRIPT_JUMP are
-// map_grid.h's): as the tileset animations', and a BLDCNT value, told apart by its top four bits.
+// The blend script's other commands (fdBlendScriptRun; BLEND_SCRIPT_LOOP and
+// BLEND_SCRIPT_JUMP are map_grid.h's): as the tileset animations', and a BLDCNT
+// value, told apart by its top four bits.
 #define BLEND_SCRIPT_OPCODE_MASK           0xff00
 #define BLEND_SCRIPT_STOP                  0xff
 #define BLEND_SCRIPT_ARGUMENT_MASK         0xff
 #define BLEND_SCRIPT_BLDCNT_MASK           0xf000
 #define BLEND_SCRIPT_BLDCNT                (BLDCNT_TGT2_OBJ | BLDCNT_TGT2_BD)
 
-// A world map collision tile: 4 by 4 values of 4 bits, each for 4 by 4 pixels, in 8 bytes. The
-// collision buffer holds the 256 tiles of the lower layer's, then the upper layer's.
+// A world map collision tile: 4 by 4 values of 4 bits, each for 4 by 4 pixels,
+// in 8 bytes. The collision buffer holds the 256 tiles of the lower layer's,
+// then the upper layer's.
 #define WORLD_MAP_COLLISION_TILE_BYTES     8
 #define WORLD_MAP_COLLISION_TILES          256
 
-// The last world map collision the flying ship crosses once it is up, counting on from the sea and
-// the shallows (fdWorldMapIsFlyable); of the collisions after it, only 10 lets it over.
+// The last world map collision the flying ship crosses once it is up, counting
+// on from the sea and the shallows (fdWorldMapIsFlyable); of the collisions
+// after it, only 10 lets it over.
 #define WORLD_MAP_COLLISION_FLYABLE_LAST   8
 
-// The ticks a world map graphics set takes to reload, one step a tick, counted down from this: its
-// palette, animations and shapes, then each tile set decoded and copied to VRAM.
+// The ticks a world map graphics set takes to reload, one step a tick, counted
+// down from this: its palette, animations and shapes, then each tile set
+// decoded and copied to VRAM.
 #define WORLD_MAP_RELOAD_STEPS             12
 
-// Loads the first of the 2x2 world map tiles around the player that is not shown yet (at most one a
-// tick), without drawing it. When the region under the party picks another graphics set, reloads
-// that set over the next WORLD_MAP_RELOAD_STEPS ticks, unless a screen transition is running.
+// Loads the first of the 2x2 world map tiles around the player that is not
+// shown yet (at most one a tick), without drawing it. When the region under the
+// party picks another graphics set, reloads that set over the next
+// WORLD_MAP_RELOAD_STEPS ticks, unless a screen transition is running.
 void fdWorldMapPreloadCurrentTileBlock(void)
 {
     WORLD_MAP_VIEW     *perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
@@ -81,24 +87,30 @@ void fdWorldMapPreloadCurrentTileBlock(void)
         {
             for (column = 0; column <= 1; column++)
             {
-                tile  = WORLD_MAP_TILE_INDEX(firstQuarterX + column, firstQuarterY + row);
+                tile  = WORLD_MAP_TILE_INDEX(firstQuarterX + column,
+                                             firstQuarterY + row);
                 tile  = perspective->tileIds[tile];
                 tile += layer * WORLD_MAP_LAYER_TILES;
-                if (fdWorldMapWriteLayerMetatileTile(
-                        layer, firstQuarterX + column, firstQuarterY + row, tile, 0)
+                if (fdWorldMapWriteLayerMetatileTile(layer,
+                                                     firstQuarterX + column,
+                                                     firstQuarterY + row,
+                                                     tile,
+                                                     0)
                     != 0)
                     return;
             }
         }
     }
     block = (WORLD_MAP_METATILE *)RamMapBlocks
-          + (((x / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
-             + (((y / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
+          + (((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
+              & (WORLD_MAP_VIEW_METATILES - 1))
+             + (((y / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                 & (WORLD_MAP_VIEW_METATILES - 1))
                 * WORLD_MAP_VIEW_METATILES));
     fdWorldMapUpdateRegionTint(block->region, 1);
-    value = block->region;
-    resources =
-        WorldMapGraphicsResources[fdWorldMapGetRegionGroupGraphics(value / WORLD_MAP_REGION_GROUP)];
+    value     = block->region;
+    resources = WorldMapGraphicsResources[fdWorldMapGetRegionGroupGraphics(
+        value / WORLD_MAP_REGION_GROUP)];
     if (resources != perspective->resources)
     {
         perspective->resources   = resources;
@@ -116,24 +128,31 @@ void fdWorldMapPreloadCurrentTileBlock(void)
         {
             Sint16 backdropColor = *(Sint16 *)BG_PLTT;
 
-            syDecompressByteLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_PALETTE]), buf);
+            syDecompressByteLZ(
+                syResourceGetTableEntry(resources[WORLD_MAP_SET_PALETTE]), buf);
             *(Sint16 *)buf = backdropColor;
-            syDMAXCopy(buf, (void *)BG_PLTT, DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2), REG_DMA3);
+            syDMAXCopy(buf,
+                       (void *)BG_PLTT,
+                       DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2),
+                       REG_DMA3);
             {
                 Uint8 *animation = MAPGRID_ANIMATION_SCRIPT;
                 fdPaletteFadeLoadPaletteStub(buf);
-                syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_ANIMATION]),
-                                     animation);
+                syDecompressTaggedLZ(
+                    syResourceGetTableEntry(resources[WORLD_MAP_SET_ANIMATION]),
+                    animation);
                 fdTilesetAnimationStartAll((const Uint16 *)animation);
             }
             syDecompressTaggedLZ(
-                syResourceGetTableEntry(resources[WORLD_MAP_SET_METATILE_ATTRIBUTES]),
+                syResourceGetTableEntry(
+                    resources[WORLD_MAP_SET_METATILE_ATTRIBUTES]),
                 MapGridShapes);
             break;
         }
         case 11:
-            syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_1]),
-                                 BgTileBuffer);
+            syDecompressTaggedLZ(
+                syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_1]),
+                BgTileBuffer);
             break;
         case 10:
             syDMAXCopy(BgTileBuffer,
@@ -142,8 +161,9 @@ void fdWorldMapPreloadCurrentTileBlock(void)
                        REG_DMA3);
             break;
         case 9:
-            syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_2]),
-                                 WORLD_MAP_TILE_SET(1));
+            syDecompressTaggedLZ(
+                syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_2]),
+                WORLD_MAP_TILE_SET(1));
             break;
         case 8:
             syDMAXCopy(WORLD_MAP_TILE_SET(1),
@@ -152,8 +172,9 @@ void fdWorldMapPreloadCurrentTileBlock(void)
                        REG_DMA3);
             break;
         case 7:
-            syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_3]),
-                                 WORLD_MAP_TILE_SET(2));
+            syDecompressTaggedLZ(
+                syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_3]),
+                WORLD_MAP_TILE_SET(2));
             break;
         case 6:
             syDMAXCopy(WORLD_MAP_TILE_SET(2),
@@ -162,8 +183,9 @@ void fdWorldMapPreloadCurrentTileBlock(void)
                        REG_DMA3);
             break;
         case 5:
-            syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_4]),
-                                 WORLD_MAP_TILE_SET(3));
+            syDecompressTaggedLZ(
+                syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_4]),
+                WORLD_MAP_TILE_SET(3));
             break;
         case 4:
             syDMAXCopy(WORLD_MAP_TILE_SET(3),
@@ -172,12 +194,14 @@ void fdWorldMapPreloadCurrentTileBlock(void)
                        REG_DMA3);
             break;
         case 3:
-            syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_5]),
-                                 MapGridAnimationTiles);
+            syDecompressTaggedLZ(
+                syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_5]),
+                MapGridAnimationTiles);
             break;
         case 1:
-            syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_6]),
-                                 &WorldMapStateWork);
+            syDecompressTaggedLZ(
+                syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_6]),
+                &WorldMapStateWork);
             break;
     }
     perspective->reloadSteps--;
@@ -187,44 +211,50 @@ void fdWorldMapPreloadCurrentTileBlock(void)
 // VBlank: shows BG1 and copies the decoded picture's tiles into VRAM.
 void fdWorldMapPresentStillImage(void)
 {
-    IO_WRITE16(BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8) | BGCNT_WRAP
-                   | BGCNT_SIZE(2),
+    IO_WRITE16(BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8)
+                   | BGCNT_WRAP | BGCNT_SIZE(2),
                &REG_BG3CNT);
-    IO_WRITE16(BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(10) | BGCNT_WRAP
-                   | BGCNT_SIZE(2),
+    IO_WRITE16(BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(10)
+                   | BGCNT_WRAP | BGCNT_SIZE(2),
                &REG_BG2CNT);
-    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6), &REG_BG1CNT);
-    syDMAXCopy(
-        RamMapMetatileBuffer,
-        BG_CHAR_BLOCK(0) + STILL_IMAGE_FIRST_TILE * TILE_SIZE_8BPP,
-        DMA_COPY_WORDS(STILL_IMAGE_TILES_ACROSS * STILL_IMAGE_TILE_ROWS * TILE_SIZE_8BPP / 4),
-        REG_DMA3);
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6),
+               &REG_BG1CNT);
+    syDMAXCopy(RamMapMetatileBuffer,
+               BG_CHAR_BLOCK(0) + STILL_IMAGE_FIRST_TILE * TILE_SIZE_8BPP,
+               DMA_COPY_WORDS(STILL_IMAGE_TILES_ACROSS * STILL_IMAGE_TILE_ROWS
+                              * TILE_SIZE_8BPP / 4),
+               REG_DMA3);
 }
 
-// Freezes the world map's perspective view as a still image on BG1: decodes the area's tiles again
-// where a field Psynergy used their buffer, saves BG1's tiles, draws the current affine frame into
-// pixels and hands the window and VBlank to it.
+// Freezes the world map's perspective view as a still image on BG1: decodes the
+// area's tiles again where a field Psynergy used their buffer, saves BG1's
+// tiles, draws the current affine frame into pixels and hands the window and
+// VBlank to it.
 void fdWorldMapStartStillImage(void)
 {
     WORLD_MAP_AFFINE_STATE *affineState = RamHeapSlots->worldMapAffine;
-    WORLD_MAP_VIEW         *perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
-    const Uint32           *resources;
+    WORLD_MAP_VIEW *perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
+    const Uint32   *resources;
 
     perspective->animationActive = 1;
     sySuspendEvent(fdTilesetAnimationUpdate);
     perspective->viewHeld = 1;
     resources             = perspective->resources;
-    syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_1]), BgTileBuffer);
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_1]),
+        BgTileBuffer);
     if (perspective->tileBufUsed != 0)
-        syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_2]),
-                             WORLD_MAP_TILE_SET(1));
+        syDecompressTaggedLZ(
+            syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_2]),
+            WORLD_MAP_TILE_SET(1));
     perspective->tileBufUsed = 0;
     syDMAXCopy((void *)BG_CHAR_BLOCK(1),
                DecodeBuffer,
                DMA_COPY_WORDS(WORLD_MAP_TILE_SET_BYTES / 4),
                REG_DMA3);
     sySynch(1);
-    fdTileMapDrawRowsFromRam(affineState->pages[TickCount & 1], RamMapMetatileBuffer);
+    fdTileMapDrawRowsFromRam(affineState->pages[TickCount & 1],
+                             RamMapMetatileBuffer);
     perspective->windowTop       = STILL_IMAGE_WINDOW_TOP;
     perspective->windowBottom    = STILL_IMAGE_WINDOW_BOTTOM;
     UserFunction                 = fdWorldMapPresentStillImage;
@@ -234,11 +264,11 @@ void fdWorldMapStartStillImage(void)
 // VBlank: shows BG1 and copies the area's tiles back into VRAM.
 void fdWorldMapEndStillImage(void)
 {
-    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8) | BGCNT_WRAP
-                   | BGCNT_SIZE(2),
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8)
+                   | BGCNT_WRAP | BGCNT_SIZE(2),
                &REG_BG3CNT);
-    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(10) | BGCNT_WRAP
-                   | BGCNT_SIZE(2),
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(10)
+                   | BGCNT_WRAP | BGCNT_SIZE(2),
                &REG_BG2CNT);
     IO_WRITE16(BGCNT_PRIORITY(1) | BGCNT_SCREEN_BASE(5), &REG_BG1CNT);
     syDMAXCopy(BgTileBuffer,
@@ -247,8 +277,8 @@ void fdWorldMapEndStillImage(void)
                REG_DMA3);
 }
 
-// Reloads the world map area's palette and tiles after the still image, puts the default metatiles
-// back and returns to the perspective view.
+// Reloads the world map area's palette and tiles after the still image, puts
+// the default metatiles back and returns to the perspective view.
 void fdWorldMapLoadAreaGraphics(void)
 {
     WORLD_MAP_VIEW *perspective;
@@ -260,27 +290,39 @@ void fdWorldMapLoadAreaGraphics(void)
     buf           = RamMapMetatileBuffer;
     resources     = perspective->resources;
     backdropColor = *(Sint16 *)BG_PLTT;
-    syDecompressByteLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_PALETTE]), buf);
+    syDecompressByteLZ(
+        syResourceGetTableEntry(resources[WORLD_MAP_SET_PALETTE]), buf);
     *(Sint16 *)buf = backdropColor;
-    syDMAXCopy(buf, (void *)BG_PLTT, DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2), REG_DMA3);
-    syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_1]), BgTileBuffer);
-    syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_2]),
-                         WORLD_MAP_TILE_SET(1));
-    syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_3]),
-                         WORLD_MAP_TILE_SET(2));
-    syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_4]),
-                         WORLD_MAP_TILE_SET(3));
-    syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_5]),
-                         MapGridAnimationTiles);
-    syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_6]),
-                         &WorldMapStateWork);
-    // The VBlank copies the tiles back and the next tick shows the ground; only then is the still
-    // image's buffer refilled with the metatiles.
+    syDMAXCopy(buf,
+               (void *)BG_PLTT,
+               DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2),
+               REG_DMA3);
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_1]),
+        BgTileBuffer);
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_2]),
+        WORLD_MAP_TILE_SET(1));
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_3]),
+        WORLD_MAP_TILE_SET(2));
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_4]),
+        WORLD_MAP_TILE_SET(3));
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_5]),
+        MapGridAnimationTiles);
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_6]),
+        &WorldMapStateWork);
+    // The VBlank copies the tiles back and the next tick shows the ground; only
+    // then is the still image's buffer refilled with the metatiles.
     UserFunction              = fdWorldMapEndStillImage;
     perspective->windowTop    = 0;
     perspective->windowBottom = DISPLAY_HEIGHT - 1;
     sySynch(1);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES), buf);
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES), buf);
     fdWorldMapUpdateCurrentTileBlock();
     perspective->animationActive = 0;
     syResumeEvent(fdTilesetAnimationUpdate);
@@ -290,8 +332,8 @@ void fdWorldMapLoadAreaGraphics(void)
     sySynch(1);
 }
 
-// Puts the default world map metatiles back after the still image and returns to the perspective
-// view, without reloading the area's palette or tiles.
+// Puts the default world map metatiles back after the still image and returns
+// to the perspective view, without reloading the area's palette or tiles.
 void fdWorldMapLoadDefaultMetatilesAndUpdateBlock(void)
 {
     WORLD_MAP_VIEW *perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
@@ -300,8 +342,9 @@ void fdWorldMapLoadDefaultMetatilesAndUpdateBlock(void)
     perspective->windowTop      = 0;
     perspective->windowBottom   = DISPLAY_HEIGHT - 1;
     sySynch(1);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES),
-                         RamMapMetatileBuffer);
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES),
+        RamMapMetatileBuffer);
     fdWorldMapUpdateCurrentTileBlock();
     syResumeEvent(fdTilesetAnimationUpdate);
     sySynch(1);
@@ -313,19 +356,22 @@ void fdTilesetAnimationUpdate(void)
     MAP_STATE *map = RamHeapSlots->mapGrid;
     Uint32     channelIndex;
 
-    for (channelIndex = 0; channelIndex < ARRAY_COUNT(map->animation); channelIndex++)
+    for (channelIndex = 0; channelIndex < ARRAY_COUNT(map->animation);
+         channelIndex++)
     {
         const Uint16 *commands;
         Uint32        srcTileOrOpcode;
         Uint32        tileCount;
         Uint32        destTile;
 
-        // A tileset animation with no script, or paused by a script, keeps its place.
+        // A tileset animation with no script, or paused by a script, keeps its
+        // place.
         if ((map->animation + channelIndex)->start == NULL
             || (map->animation + channelIndex)->paused != 0)
             continue;
-        // While the wait lasts the tileset animation only counts down; when it is over, commands
-        // run in this same tick until one sets a new wait or stops.
+        // While the wait lasts the tileset animation only counts down; when it
+        // is over, commands run in this same tick until one sets a new wait or
+        // stops.
     next:
         if ((map->animation + channelIndex)->timer == 0)
         {
@@ -333,15 +379,18 @@ void fdTilesetAnimationUpdate(void)
             srcTileOrOpcode = *commands++;
             if (srcTileOrOpcode == TILESET_ANIM_LOOP)
             {
-                (map->animation + channelIndex)->cursor = (map->animation + channelIndex)->start;
+                (map->animation + channelIndex)->cursor =
+                    (map->animation + channelIndex)->start;
                 goto next;
             }
-            // TILESET_ANIM_STOP leaves the cursor on itself, so the tileset animation stays stopped
-            // until it is started again; TILESET_ANIM_JUMP jumps to the halfword pair its low byte
-            // names.
-            if ((srcTileOrOpcode & TILESET_ANIM_OPCODE_MASK) == TILESET_ANIM_JUMP)
+            // TILESET_ANIM_STOP leaves the cursor on itself, so the tileset
+            // animation stays stopped until it is started again;
+            // TILESET_ANIM_JUMP jumps to the halfword pair its low byte names.
+            if ((srcTileOrOpcode & TILESET_ANIM_OPCODE_MASK)
+                == TILESET_ANIM_JUMP)
             {
-                if ((srcTileOrOpcode & TILESET_ANIM_ARGUMENT_MASK) == TILESET_ANIM_STOP)
+                if ((srcTileOrOpcode & TILESET_ANIM_ARGUMENT_MASK)
+                    == TILESET_ANIM_STOP)
                     continue;
                 (map->animation + channelIndex)->cursor =
                     (map->animation + channelIndex)->start
@@ -351,17 +400,20 @@ void fdTilesetAnimationUpdate(void)
             tileCount                              = *commands++;
             destTile                               = commands[0];
             (map->animation + channelIndex)->timer = commands[1];
-            // A source tile from TILESET_ANIM_RAM_TILE (TILESET_ANIM_RAM_WIDE_TILE for 64-byte
-            // tiles) is read from RAM, at the start of MapGridAnimationTiles.
+            // A source tile from TILESET_ANIM_RAM_TILE
+            // (TILESET_ANIM_RAM_WIDE_TILE for 64-byte tiles) is read from RAM,
+            // at the start of MapGridAnimationTiles.
             if (map->wideTiles == 0)
             {
                 if (srcTileOrOpcode >= TILESET_ANIM_RAM_TILE)
-                    syDMAXCopy(RamDecodeBuffer + srcTileOrOpcode * TILE_SIZE_4BPP,
+                    syDMAXCopy(RamDecodeBuffer
+                                   + srcTileOrOpcode * TILE_SIZE_4BPP,
                                BG_CHAR_BLOCK(1) + destTile * TILE_SIZE_4BPP,
                                DMA_COPY_WORDS(tileCount * (TILE_SIZE_4BPP / 4)),
                                REG_DMA3);
                 else
-                    syDMAXCopy(BG_CHAR_BLOCK(1) + srcTileOrOpcode * TILE_SIZE_4BPP,
+                    syDMAXCopy(BG_CHAR_BLOCK(1)
+                                   + srcTileOrOpcode * TILE_SIZE_4BPP,
                                BG_CHAR_BLOCK(1) + destTile * TILE_SIZE_4BPP,
                                DMA_COPY_WORDS(tileCount * (TILE_SIZE_4BPP / 4)),
                                REG_DMA3);
@@ -369,15 +421,23 @@ void fdTilesetAnimationUpdate(void)
             else
             {
                 if (srcTileOrOpcode >= TILESET_ANIM_RAM_WIDE_TILE)
-                    syDMAXCopy(RamMapBlocks + srcTileOrOpcode * TILESET_ANIM_WIDE_TILE_BYTES,
-                               BG_CHAR_BLOCK(2) + destTile * TILESET_ANIM_WIDE_TILE_BYTES,
-                               DMA_COPY_WORDS(tileCount * (TILESET_ANIM_WIDE_TILE_BYTES / 4)),
-                               REG_DMA3);
+                    syDMAXCopy(
+                        RamMapBlocks
+                            + srcTileOrOpcode * TILESET_ANIM_WIDE_TILE_BYTES,
+                        BG_CHAR_BLOCK(2)
+                            + destTile * TILESET_ANIM_WIDE_TILE_BYTES,
+                        DMA_COPY_WORDS(tileCount
+                                       * (TILESET_ANIM_WIDE_TILE_BYTES / 4)),
+                        REG_DMA3);
                 else
-                    syDMAXCopy(BG_CHAR_BLOCK(2) + srcTileOrOpcode * TILESET_ANIM_WIDE_TILE_BYTES,
-                               BG_CHAR_BLOCK(2) + destTile * TILESET_ANIM_WIDE_TILE_BYTES,
-                               DMA_COPY_WORDS(tileCount * (TILESET_ANIM_WIDE_TILE_BYTES / 4)),
-                               REG_DMA3);
+                    syDMAXCopy(
+                        BG_CHAR_BLOCK(2)
+                            + srcTileOrOpcode * TILESET_ANIM_WIDE_TILE_BYTES,
+                        BG_CHAR_BLOCK(2)
+                            + destTile * TILESET_ANIM_WIDE_TILE_BYTES,
+                        DMA_COPY_WORDS(tileCount
+                                       * (TILESET_ANIM_WIDE_TILE_BYTES / 4)),
+                        REG_DMA3);
             }
             // A copy with a wait of 0 lets the next command run at once.
             (map->animation + channelIndex)->cursor += 4;
@@ -408,8 +468,9 @@ void fdTilesetAnimationPause(Uint32 channelIndex)
     channel->paused        = 1;
 }
 
-// Starts the tileset animations a map's animation script lists: each TILESET_ANIM_MARKER starts the
-// tileset animation its low four bits name there (paused with TILESET_ANIM_MARKER_PAUSED).
+// Starts the tileset animations a map's animation script lists: each
+// TILESET_ANIM_MARKER starts the tileset animation its low four bits name there
+// (paused with TILESET_ANIM_MARKER_PAUSED).
 void fdTilesetAnimationStartAll(const Uint16 *script)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
@@ -418,17 +479,19 @@ void fdTilesetAnimationStartAll(const Uint16 *script)
 
     channelsStarted = 0;
     syWordsClearEntry(map->animation, sizeof(map->animation));
-    // Each tileset animation's script starts just after its marker and runs on through the rest of
-    // the stream; the scan steps over the halfwords between markers.
+    // Each tileset animation's script starts just after its marker and runs on
+    // through the rest of the stream; the scan steps over the halfwords between
+    // markers.
     marker = *script++;
-    // The stream ends at the TILESET_ANIM_LOOP every script after a marker runs on to.
+    // The stream ends at the TILESET_ANIM_LOOP every script after a marker runs
+    // on to.
     while (marker != TILESET_ANIM_LOOP)
     {
         if ((marker & TILESET_ANIM_OPCODE_MASK) == TILESET_ANIM_MARKER)
         {
             MAP_ANIMATION *channel;
-            Uint32         channelIndex = marker & TILESET_ANIM_MARKER_ANIMATION_MASK;
-            Uint32         paused       = 0;
+            Uint32 channelIndex = marker & TILESET_ANIM_MARKER_ANIMATION_MASK;
+            Uint32 paused       = 0;
 
             if (marker & TILESET_ANIM_MARKER_PAUSED)
                 paused = 1;
@@ -441,7 +504,8 @@ void fdTilesetAnimationStartAll(const Uint16 *script)
         }
         marker = *script++;
     }
-    // A map with no tileset animations never adds the update, nor adds it twice.
+    // A map with no tileset animations never adds the update, nor adds it
+    // twice.
     if (channelsStarted != 0 && syFindEvent(fdTilesetAnimationUpdate) == -1)
         sySetEvent(fdTilesetAnimationUpdate, EVENT_PASS_TICK);
 }
@@ -476,8 +540,8 @@ void fdBlendScriptRun(void)
     if (blend->paused != 0)
         return;
 
-    // As with the tileset animations, commands run in one tick until a level sets a wait; a BLDCNT
-    // command and the jumps take no time.
+    // As with the tileset animations, commands run in one tick until a level
+    // sets a wait; a BLDCNT command and the jumps take no time.
 again:
     delayOrJumpIndex = blend->delay;
     delay            = delayOrJumpIndex;
@@ -501,8 +565,8 @@ again:
             goto again;
         }
 
-        // A BLDCNT value is told apart by its top four bits being 3, its second target's sprite and
-        // backdrop bits.
+        // A BLDCNT value is told apart by its top four bits being 3, its second
+        // target's sprite and backdrop bits.
         if ((instruction & BLEND_SCRIPT_BLDCNT_MASK) == BLEND_SCRIPT_BLDCNT)
         {
             REG_BLDCNT        = instruction;
@@ -511,7 +575,8 @@ again:
             goto again;
         }
 
-        // An alpha blend takes the level as BLDALPHA; a fade to white or black takes it as BLDY.
+        // An alpha blend takes the level as BLDALPHA; a fade to white or black
+        // takes it as BLDY.
         if ((map->blendControl & BLDCNT_EFFECT_MASK) == BLDCNT_EFFECT_BLEND)
             REG_BLDALPHA = instruction;
         else
@@ -524,20 +589,23 @@ again:
     blend->delay = delayOrJumpIndex - 1;
 }
 
-// Starts a map's blend script, unless it is empty. Clears the map state's three-word blend state
-// first, then adds fdBlendScriptRun as an event.
+// Starts a map's blend script, unless it is empty. Clears the map state's
+// three-word blend state first, then adds fdBlendScriptRun as an event.
 void fdBlendScriptStart(Uint16 *script)
 {
     BLEND_SCRIPT_STATE *blend;
     Sint32              hasScript;
     volatile Uint32     zero;
 
-    // A fixed-source DMA of the zero word clears script, cursor, delay and paused; a script that is
-    // only its end marker leaves the blend unset.
+    // A fixed-source DMA of the zero word clears script, cursor, delay and
+    // paused; a script that is only its end marker leaves the blend unset.
     hasScript = 0;
     zero      = 0;
     blend     = &((MAP_STATE *)RamHeapSlots->mapGrid)->blend;
-    syDMAXCopy((const void *)&zero, blend, DMA_FILL_WORDS(sizeof(*blend) / 4), REG_DMA3);
+    syDMAXCopy((const void *)&zero,
+               blend,
+               DMA_FILL_WORDS(sizeof(*blend) / 4),
+               REG_DMA3);
     if (*script != BLEND_SCRIPT_LOOP)
     {
         blend->script = script;
@@ -566,7 +634,8 @@ void fdBlendScriptResume(void)
 
 #include "palette_cycle_add.c"
 
-// Unused: stops the palette cycles and frees their queue (HEAP_SLOT_PALETTE_CYCLES).
+// Unused: stops the palette cycles and frees their queue
+// (HEAP_SLOT_PALETTE_CYCLES).
 UNUSED void fdPaletteQueueStop(void)
 {
     syCloseEvent(fdPaletteCycleStep);
@@ -579,8 +648,8 @@ UNUSED void fdPaletteCycleStart(void)
     sySetEvent(fdPaletteCycleStep, EVENT_PASS_TICK);
 }
 
-// Each tick: advances each palette cycle whose timer has run out by one colour, writing the rotated
-// colours back to the palette.
+// Each tick: advances each palette cycle whose timer has run out by one colour,
+// writing the rotated colours back to the palette.
 void fdPaletteCycleStep(void)
 {
     PALETTE_CYCLE_STATE *paletteQueue = RamHeapSlots->paletteCycles;
@@ -600,15 +669,21 @@ void fdPaletteCycleStep(void)
             Uint16 *savedColors    = cycle->colors;
             Uint8   colorIndex;
 
-            // Each saved colour moves rotationOffset places down, the first ones wrapping round to
-            // the end.
-            for (colorIndex = colorCount - rotationOffset; colorIndex < colorCount; colorIndex++)
+            // Each saved colour moves rotationOffset places down, the first
+            // ones wrapping round to the end.
+            for (colorIndex = colorCount - rotationOffset;
+                 colorIndex < colorCount;
+                 colorIndex++)
                 rotatedColors[colorIndex] = *savedColors++;
-            for (colorIndex = 0; colorIndex < colorCount - rotationOffset; colorIndex++)
+            for (colorIndex = 0; colorIndex < colorCount - rotationOffset;
+                 colorIndex++)
                 rotatedColors[colorIndex] = *savedColors++;
-            syDMAXCopy(rotatedColors, paletteColors, DMA_COPY_HALFWORDS(colorCount), REG_DMA3);
-            // The next step rotates one place further, back to none after a full turn, and waits
-            // delay ticks.
+            syDMAXCopy(rotatedColors,
+                       paletteColors,
+                       DMA_COPY_HALFWORDS(colorCount),
+                       REG_DMA3);
+            // The next step rotates one place further, back to none after a
+            // full turn, and waits delay ticks.
             rotationOffset++;
             if (rotationOffset >= colorCount)
                 rotationOffset = 0;
@@ -622,17 +697,19 @@ void fdPaletteCycleStep(void)
     }
 }
 
-// The encounter regions the world map is tinted in (WORLD_MAP_ENCOUNTER_REGION), and their tints in
-// BLDY's sixteenths: the Sea of Time brightened, and the land around Kibombo darkened until the
-// Gabomba ceremony ends.
+// The encounter regions the world map is tinted in
+// (WORLD_MAP_ENCOUNTER_REGION), and their tints in BLDY's sixteenths: the Sea
+// of Time brightened, and the land around Kibombo darkened until the Gabomba
+// ceremony ends.
 #define TINT_SEA_OF_TIME_REGION 9
 #define TINT_BRIGHT             12
 #define TINT_KIBOMBO_REGION     18
 #define TINT_DARK               6
 
-// Tints the world map for the encounter region under the party, any region but the Sea of Time's
-// and Kibombo's clearing the tint. Gradually, the tint moves one step every 16 ticks; at
-// once, it jumps there. While a menu is open the tint stays as it is.
+// Tints the world map for the encounter region under the party, any region but
+// the Sea of Time's and Kibombo's clearing the tint. Gradually, the tint moves
+// one step every 16 ticks; at once, it jumps there. While a menu is open the
+// tint stays as it is.
 void fdWorldMapUpdateRegionTint(Sint32 region, Sint32 gradual)
 {
     WORLD_MAP_VIEW *perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
@@ -642,7 +719,8 @@ void fdWorldMapUpdateRegionTint(Sint32 region, Sint32 gradual)
         perspective->tintRegion = region;
         if (region == TINT_SEA_OF_TIME_REGION)
             perspective->tintTarget = TINT_BRIGHT;
-        else if (region == TINT_KIBOMBO_REGION && !syGameFlagGet(FLAG_GABOMBA_CEREMONY_ENDED))
+        else if (region == TINT_KIBOMBO_REGION
+                 && !syGameFlagGet(FLAG_GABOMBA_CEREMONY_ENDED))
             perspective->tintTarget = -TINT_DARK;
         else
             perspective->tintTarget = 0;
@@ -672,7 +750,8 @@ void fdWorldMapUpdateRegionTint(Sint32 region, Sint32 gradual)
                             BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3
                                 | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL,
                             IO_WRITE_HALFWORD);
-        IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDY, (Uint16)perspective->tint, IO_WRITE_HALFWORD);
+        IO_WRITE_QUEUE_PUSH(
+            (Uint32)&REG_BLDY, (Uint16)perspective->tint, IO_WRITE_HALFWORD);
     }
     else
     {
@@ -680,6 +759,7 @@ void fdWorldMapUpdateRegionTint(Sint32 region, Sint32 gradual)
                             BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3
                                 | BLDCNT_EFFECT_DARKEN | BLDCNT_TGT2_ALL,
                             IO_WRITE_HALFWORD);
-        IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDY, (Uint16)-perspective->tint, IO_WRITE_HALFWORD);
+        IO_WRITE_QUEUE_PUSH(
+            (Uint32)&REG_BLDY, (Uint16)-perspective->tint, IO_WRITE_HALFWORD);
     }
 }

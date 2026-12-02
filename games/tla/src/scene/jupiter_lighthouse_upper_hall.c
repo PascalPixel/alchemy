@@ -1,10 +1,12 @@
-// The hall of Jupiter Lighthouse where the lighthouse is woken, between the room of locked doors
-// below and the cracked floor's room and the terraces above. Below the platform in its center a
-// voice asks the holder of the star to show the power of Anemos (scJupiterLighthouseHearTheVoice),
-// and Hover cast at the foot of the ladder up to it activates the lighthouse
-// (scJupiterLighthouseActivateTheLighthouse): its grey blocks rise to hover in every room and a
-// beam of light stands in the hall. Later, on the way to the fight by the aerie, Alex stops the
-// party here and heals it (scJupiterLighthouseAlexHealsTheParty).
+// The hall of Jupiter Lighthouse where the lighthouse is woken, between the
+// room of locked doors below and the cracked floor's room and the terraces
+// above. Below the platform in its center a voice asks the holder of the star
+// to show the power of Anemos (scJupiterLighthouseHearTheVoice), and Hover cast
+// at the foot of the ladder up to it activates the lighthouse
+// (scJupiterLighthouseActivateTheLighthouse): its grey blocks rise to hover in
+// every room and a beam of light stands in the hall. Later, on the way to the
+// fight by the aerie, Alex stops the party here and heals it
+// (scJupiterLighthouseAlexHealsTheParty).
 
 // This file declares fdMapGridGetMetatileBehavior its own way, below.
 #define OWN_fdMapGridGetMetatileBehavior
@@ -24,37 +26,38 @@
 #include "text/msg_ids.h"
 #include "scene/lighthouse_palettes.h"
 
-// Set while the leader stands in the center of the hall, so the voice speaks once each time he
-// steps in.
+// Set while the leader stands in the center of the hall, so the voice speaks
+// once each time he steps in.
 #define FLAG_VOICE_HEARD                    0xa0e
 // The grey block Moved onto the empty socket has risen to hover over it.
 #define FLAG_UPPER_HALL_SOCKET_BLOCK_RAISED 0xa09
-// Set as Alex stops the party here; he stays in the hall until Isaac and Ivan have fallen.
+// Set as Alex stops the party here; he stays in the hall until Isaac and Ivan
+// have fallen.
 #define FLAG_ALEX_WAITING                   0xa22
 
 // The hall's actors, numbering the rows of ActorPlacements.
 typedef enum JUPITER_LIGHTHOUSE_UPPER_HALL_ACTOR_ID
 {
-    // The three grey blocks over the spikes at the west end, which hover once the lighthouse is
-    // activated; the middle one is Moved onto the empty socket between the others to rise with
-    // them.
+    // The three grey blocks over the spikes at the west end, which hover once
+    // the lighthouse is activated; the middle one is Moved onto the empty
+    // socket between the others to rise with them.
     ACTOR_WEST_HOVERING_BLOCK = ACTOR_FIRST_PLACED + 2,
     ACTOR_SOCKET_BLOCK,
     ACTOR_EAST_HOVERING_BLOCK,
-    // The four grey blocks the activation raises before the party's eyes.
-    ACTOR_FIRST_RISING_BLOCK,
+    ACTOR_FIRST_RISING_BLOCK, // The four grey blocks the activation raises
+                              // before the party's eyes.
     ACTOR_LAST_RISING_BLOCK = ACTOR_FIRST_RISING_BLOCK + 3,
     // The three yellow blocks pushed or Moved about the floor.
     ACTOR_FIRST_PUSHED_BLOCK,
     ACTOR_LAST_PUSHED_BLOCK = ACTOR_FIRST_PUSHED_BLOCK + 2,
     ACTOR_ALEX              = ACTOR_LAST_PUSHED_BLOCK + 3,
-    // The two halves of the beam of light the activation raises.
-    ACTOR_LOWER_BEAM,
+    ACTOR_LOWER_BEAM, // The two halves of the beam of light the activation
+                      // raises.
     ACTOR_UPPER_BEAM
 } JUPITER_LIGHTHOUSE_UPPER_HALL_ACTOR_ID;
 
-// The step cues of the hall's center under the platform, of the metatiles round it, and of the
-// way to the fight by the aerie where Alex stops the party.
+// The step cues of the hall's center under the platform, of the metatiles round
+// it, and of the way to the fight by the aerie where Alex stops the party.
 enum
 {
     CUE_HALL_CENTER          = 21,
@@ -62,10 +65,11 @@ enum
     CUE_ALEX_STOPS_THE_PARTY = 100
 };
 
-// The ways between the rooms: stairs up from the north room's doorway, where the stairs from the
-// room of locked doors come up, to the room of the grey blocks over the spikes at the hall's west
-// end, and back down; and from the spike room's south-east corner into the hall's north-east
-// doorway, and back. A way's exit, the metatile that takes it and the entrance at its mouth share
+// The ways between the rooms: stairs up from the north room's doorway, where
+// the stairs from the room of locked doors come up, to the room of the grey
+// blocks over the spikes at the hall's west end, and back down; and from the
+// spike room's south-east corner into the hall's north-east doorway, and back.
+// A way's exit, the metatile that takes it and the entrance at its mouth share
 // its number, so the way back is the entrance the exit leads to.
 typedef enum JUPITER_LIGHTHOUSE_UPPER_HALL_WAY
 {
@@ -78,7 +82,8 @@ typedef enum JUPITER_LIGHTHOUSE_UPPER_HALL_WAY
 // The empty socket between the west grey blocks.
 #define EMPTY_SOCKET_METATILE_X 13
 #define EMPTY_SOCKET_METATILE_Z 34
-// The metatile, just north of where the voice speaks, where Hover wakes the lighthouse.
+// The metatile, just north of where the voice speaks, where Hover wakes the
+// lighthouse.
 #define ACTIVATION_METATILE_X   42
 #define ACTIVATION_METATILE_Z   41
 // The times the ring of sparks pulses, each pause shorter than the last.
@@ -92,23 +97,29 @@ struct METATILE_TARGET_ENTRY;
 
 extern Uint32 OrbRisingScript[];
 
-void          scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to);
+void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to);
 
-void          scJupiterLighthouseUpdateSparkRing(void);
+void scJupiterLighthouseUpdateSparkRing(void);
 
-// Fills an effect sprite: its OAM attributes, its tiles and its size from its shape, pivoted at
-// (pivotX, pivotY) (fdEffectSpriteInit, through the overlay's own import row).
-void          scJupiterLighthouseInitSparkSprite(
-             EFFECT_SPR *sprite, Sint32 pivotX, Sint32 pivotY, Uint32 attributes, Sint32 tile);
+// Fills an effect sprite: its OAM attributes, its tiles and its size from its
+// shape, pivoted at (pivotX, pivotY) (fdEffectSpriteInit, through the overlay's
+// own import row).
+void scJupiterLighthouseInitSparkSprite(EFFECT_SPR *sprite,
+                                        Sint32      pivotX,
+                                        Sint32      pivotY,
+                                        Uint32      attributes,
+                                        Sint32      tile);
 
-// The state of the code every Jupiter Lighthouse room's overlay keeps its own copy of: a
-// whirlwind's ride (shared/whirlwind_*.c), the palette cycle (shared/palette_cycle_step.c), the lit
-// actors' sprites (shared/light_sprites_*.c) and the cracked tiles (shared/cracked_tile_*.c). This
-// hall has neither whirlwind nor cracked tile, but its copies of that code keep their state here
-// all the same.
+// The state of the code every Jupiter Lighthouse room's overlay keeps its own
+// copy of: a whirlwind's ride (shared/whirlwind_*.c), the palette cycle
+// (shared/palette_cycle_step.c), the lit actors' sprites
+// (shared/light_sprites_*.c) and the cracked tiles (shared/cracked_tile_*.c).
+// This hall has neither whirlwind nor cracked tile, but its copies of that code
+// keep their state here all the same.
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colors; it is copied whole, with the unlit colors after them.
+// Palette 13's first two colors; it is copied whole, with the unlit colors
+// after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -121,13 +132,13 @@ METATILE_TARGET CrackedTiles BSS_DATA;
 
 void                         scLeaderCenterInMetatile(void);
 
-void          scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
+void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
-void          scJupiterLighthouseHearTheVoice(void);
+void scJupiterLighthouseHearTheVoice(void);
 
-void          scJupiterLighthouseLeaveTheCenter(void);
+void scJupiterLighthouseLeaveTheCenter(void);
 
-void          scJupiterLighthouseAlexHealsTheParty(void);
+void scJupiterLighthouseAlexHealsTheParty(void);
 
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
@@ -135,8 +146,8 @@ extern Uint32 FieldEffectLongScript[];
 
 struct FIELD_EFFECT;
 
-// Queues an effect sprite for this tick at its depth, turned and scaled about its pivot
-// (fdEffectSpriteDraw, through the overlay's own import row).
+// Queues an effect sprite for this tick at its depth, turned and scaled about
+// its pivot (fdEffectSpriteDraw, through the overlay's own import row).
 void                  scJupiterLighthouseDrawSparkSprite(EFFECT_SPR *sprite);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -169,8 +180,9 @@ void          scJupiterLighthouseLiftPushedBlock(void)
 
 void scActorRaiseFromMetatile(Sint32 id);
 
-// As a block is set down: the middle grey block, once the lighthouse is activated and it sits on
-// the empty socket, rises 32 pixels and hovers for good; any other block is set on its metatiles.
+// As a block is set down: the middle grey block, once the lighthouse is
+// activated and it sits on the empty socket, rises 32 pixels and hovers for
+// good; any other block is set on its metatiles.
 void scJupiterLighthousePlacePushedBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *actor;
@@ -200,8 +212,8 @@ void scJupiterLighthousePlacePushedBlock(Sint32 unused, Sint32 id)
 
 #include "shared/actor_cycle_pictures.c"
 
-// An actor's update while the lighthouse wakes: every other tick its sprite steps through six
-// color modes.
+// An actor's update while the lighthouse wakes: every other tick its sprite
+// steps through six color modes.
 void scJupiterLighthouseFlashColors(ACTOR *actor)
 {
     Uint32 tick = TickCount;
@@ -230,9 +242,9 @@ void scOrbUpdate(ACTOR *self)
     self->timer   += -TRIG_TURN / 32;
 }
 
-// Every third tick, starts a particle circling the beam of light, up to 63 pixels over a point 28
-// below the beam's foot; with FLAG_SCENE_TEMP(0x01), which nothing in the hall sets, every tick and
-// up to 255 pixels.
+// Every third tick, starts a particle circling the beam of light, up to 63
+// pixels over a point 28 below the beam's foot; with FLAG_SCENE_TEMP(0x01),
+// which nothing in the hall sets, every tick and up to 255 pixels.
 void scOrbSpawnRising(void)
 {
     ACTOR     *center;
@@ -248,22 +260,24 @@ void scOrbSpawnRising(void)
         Uint32 random;
 
         random = syRandom();
-        effect = scFieldActorCreate(SPRITE_PARTICLE,
-                                    center->x.fixed,
-                                    (Sint32)toFIXED(FIXEDtoINT((Uint32)(random << 8)))
-                                        + center->y.fixed - toFIXED(28),
-                                    center->z.fixed);
+        effect = scFieldActorCreate(
+            SPRITE_PARTICLE,
+            center->x.fixed,
+            (Sint32)toFIXED(FIXEDtoINT((Uint32)(random << 8))) + center->y.fixed
+                - toFIXED(28),
+            center->z.fixed);
     }
     else
     {
         Uint32 random;
 
         random = syRandom();
-        effect = scFieldActorCreate(SPRITE_PARTICLE,
-                                    center->x.fixed,
-                                    (Sint32)toFIXED(FIXEDtoINT((Uint32)(random << 6)))
-                                        + center->y.fixed - toFIXED(28),
-                                    center->z.fixed);
+        effect = scFieldActorCreate(
+            SPRITE_PARTICLE,
+            center->x.fixed,
+            (Sint32)toFIXED(FIXEDtoINT((Uint32)(random << 6))) + center->y.fixed
+                - toFIXED(28),
+            center->z.fixed);
     }
     if (effect != 0)
     {
@@ -275,9 +289,10 @@ void scOrbSpawnRising(void)
         effect->circleAngle = angle;
         effect->userValue   = 0;
         effect->update      = (OBJECT_UPDATE)scOrbUpdate;
-        effect->speedLimit  = sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
-        sprite->flags       = 0;
-        sprite->priority    = 1;
+        effect->speedLimit =
+            sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
+        sprite->flags    = 0;
+        sprite->priority = 1;
     }
 }
 
@@ -286,8 +301,8 @@ extern Sint32 JupiterLighthouseSparkSoundOn;
 
 void          scJupiterLighthouseAddSparks(Sint32 count);
 
-// A tick event while the lighthouse wakes: adds this tick's sparks to the ring, with the rising
-// sound until the tower starts to shake.
+// A tick event while the lighthouse wakes: adds this tick's sparks to the ring,
+// with the rising sound until the tower starts to shake.
 void          scJupiterLighthouseFeedSparkRing(void)
 {
     if (JupiterLighthouseSparkSoundOn != 0)
@@ -300,8 +315,9 @@ extern Sint32          JupiterLighthouseNarrowBeamScript[];
 
 void                   scJupiterLighthouseEndSparkRing(void);
 
-// Shows one half of the beam of light, white and drawn under the actors standing in it, a tenth of
-// its width and upside down at first, and starts the script that widens it.
+// Shows one half of the beam of light, white and drawn under the actors
+// standing in it, a tenth of its width and upside down at first, and starts the
+// script that widens it.
 static __inline__ void scJupiterLighthouseBringInBeam(Sint32 id)
 {
     ACTOR *actor;
@@ -316,10 +332,11 @@ static __inline__ void scJupiterLighthouseBringInBeam(Sint32 id)
     fdActorSetMovementTypeById(id, JupiterLighthouseBringInScript);
 }
 
-// Hover cast at the ladder's foot wakes the lighthouse: the leader faces north and flashes in
-// shifting colors, a ring of sparks pulses faster and faster toward the hall's far end as the
-// tower shakes, the beam of light rises there with particles circling it, the hall's floor changes
-// and its lights cycle, and the four grey blocks over the spikes beside the ladder rise to hover.
+// Hover cast at the ladder's foot wakes the lighthouse: the leader faces north
+// and flashes in shifting colors, a ring of sparks pulses faster and faster
+// toward the hall's far end as the tower shakes, the beam of light rises there
+// with particles circling it, the hall's floor changes and its lights cycle,
+// and the four grey blocks over the spikes beside the ladder rise to hover.
 void scJupiterLighthouseActivateTheLighthouse(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -336,7 +353,8 @@ void scJupiterLighthouseActivateTheLighthouse(void)
         return;
     fdScriptSetFlag(FLAG_JUPITER_LIGHTHOUSE_ACTIVATED);
     scFieldScriptEndLastingPsynergy(0);
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_NORTH);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_NORTH);
     scFieldScriptWait(30);
     leader->update = scJupiterLighthouseFlashColors;
     scFieldScriptWait(30);
@@ -396,7 +414,8 @@ void scJupiterLighthouseActivateTheLighthouse(void)
     sySynch(1);
     leader->update = 0;
     fdActorSetAnimationSpeed(leader, ANIM_STEP_NORMAL);
-    fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), SPRITE_FLAG_SHADOW);
+    fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
+                          SPRITE_FLAG_SHADOW);
     fdActorSetScript(ACTOR_LOWER_BEAM, JupiterLighthouseNarrowBeamScript);
     fdActorSetScript(ACTOR_UPPER_BEAM, JupiterLighthouseNarrowBeamScript);
     JupiterLighthouseSparksPerTick = 2;
@@ -447,8 +466,8 @@ void          scFieldEffectSpawn(Sint32                x,
                                  Uint32                flags,
                                  const EFFECT_OPTIONS *options);
 
-// Stepping into the hall's center: the screen warms and a voice asks for the power of Anemos, once
-// until the party leaves the center.
+// Stepping into the hall's center: the screen warms and a voice asks for the
+// power of Anemos, once until the party leaves the center.
 void          scJupiterLighthouseHearTheVoice(void)
 {
     if (!fdScriptGetFlag(FLAG_VOICE_HEARD))
@@ -500,20 +519,21 @@ void scJupiterLighthouseAlexAppears(void)
         scFieldScriptWait(1);
         if (!(frame & 1))
         {
-            // A whole pixel from 12 west of Alex to 11 east, and up to 31 over the 32 above his
-            // feet.
-            random  = syRandom();
-            x       = actor->x.fixed + toFIXED(FIXEDtoINT(random * 24)) - toFIXED(12);
+            // A whole pixel from 12 west of Alex to 11 east, and up to 31 over
+            // the 32 above his feet.
+            random = syRandom();
+            x = actor->x.fixed + toFIXED(FIXEDtoINT(random * 24)) - toFIXED(12);
             randomY = syRandom();
             y       = actor->y.fixed;
             scFieldEffectSpawn(x,
-                               y + toFIXED(FIXEDtoINT(randomY << 5)) + toFIXED(32),
+                               y + toFIXED(FIXEDtoINT(randomY << 5))
+                                   + toFIXED(32),
                                actor->z.fixed,
                                0,
                                -toFIXED(4),
                                0,
-                               EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
-                                   | EFFECT_USE_PALETTE,
+                               EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
+                                   | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
                                &params);
         }
         if (frame == 20)
@@ -523,14 +543,15 @@ void scJupiterLighthouseAlexAppears(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ALEX), SPRITE_FLAG_SHADOW);
 }
 
-// The healer raises arcs of light over the target, which spins and flashes for two seconds to the
-// revival jingle and then stands facing north.
+// The healer raises arcs of light over the target, which spins and flashes for
+// two seconds to the revival jingle and then stands facing north.
 void scJupiterLighthouseHealTarget(Sint32 healer, Sint32 target)
 {
     Sint32 frame;
 
     fdBattleEffectStartArcEffect();
-    fdBattleEffectSetObjectUpdateMode(fdActorGet(healer), CASTER_LOOK_CYCLING_COLORS);
+    fdBattleEffectSetObjectUpdateMode(fdActorGet(healer),
+                                      CASTER_LOOK_CYCLING_COLORS);
     fdScriptPlaySound(SE_ASCEND);
     sySynch(50);
     fdScriptPlaySound(MUS_RECOVERING_AFTER_COMBAT);
@@ -543,7 +564,8 @@ void scJupiterLighthouseHealTarget(Sint32 healer, Sint32 target)
             actor->facing = facing + FACING_STEP;
         }
         scFieldActorSetSpriteColor(fdActorGet(target),
-                                   (frame & 4) ? SPRITE_COLOR_WHITE : SPRITE_COLOR_NORMAL);
+                                   (frame & 4) ? SPRITE_COLOR_WHITE
+                                               : SPRITE_COLOR_NORMAL);
         sySynch(1);
     }
     fdActorGet(target)->facing = FACING_NORTH;
@@ -554,9 +576,10 @@ void scJupiterLighthouseHealTarget(Sint32 healer, Sint32 target)
     fdActorSetAnimation(target, ANIM_STAND);
 }
 
-// On the way to the fight by the aerie, Alex's voice stops Felix, who looks about; Alex appears
-// before him, asks whether he will light the beacon, tells him to save his friends and heals the
-// party. From then on there are no encounters and Retreat is blocked.
+// On the way to the fight by the aerie, Alex's voice stops Felix, who looks
+// about; Alex appears before him, asks whether he will light the beacon, tells
+// him to save his friends and heals the party. From then on there are no
+// encounters and Retreat is blocked.
 void scJupiterLighthouseAlexHealsTheParty(void)
 {
     Sint32 angle;
@@ -584,14 +607,15 @@ void scJupiterLighthouseAlexHealsTheParty(void)
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_NORTH);
     scFieldScriptWait(10);
     fdActorSetSpriteFlags(((void *)fdActorGet(ACTOR_ALEX)), 0);
-    scFieldActorSetSpriteColor(((void *)fdActorGet(ACTOR_ALEX)), SPRITE_COLOR_HIDDEN);
+    scFieldActorSetSpriteColor(((void *)fdActorGet(ACTOR_ALEX)),
+                               SPRITE_COLOR_HIDDEN);
     angle = FACING_SOUTH;
     fdActorSetPosAndFacing(ACTOR_ALEX, toFIXED(64), toFIXED(225), angle);
     scJupiterLighthouseAlexAppears();
     scFieldScriptWait(40);
     fdCameraMoveTo(68, CAMERA_KEEP, 240, 1);
-    // "Have you come here to light the beacon?" Yes: "And you're sure that's all you're going
-    // to..." No: "Hmph. They consider you their enemy, and..."
+    // "Have you come here to light the beacon?" Yes: "And you're sure that's
+    // all you're going to..." No: "Hmph. They consider you their enemy, and..."
     fdScriptOpenMessage(ACTOR_ALEX, 0);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
@@ -645,8 +669,8 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Sets up the hall: Alex while he waits for the party, the beam of light hidden until the
-// lighthouse is activated, then shown with its particles.
+// Sets up the hall: Alex while he waits for the party, the beam of light hidden
+// until the lighthouse is activated, then shown with its particles.
 Sint32 scInit(void)
 {
     ACTOR *actor;
@@ -662,7 +686,8 @@ Sint32 scInit(void)
         fdActorSetPosAndFacing(ACTOR_ALEX, toFIXED(64), toFIXED(225), angle);
     }
     fdActorPlaceBlocks(JupiterLighthousePushedBlocks);
-    fdActorSetMovementType(fdActorGet(FIELD_TREASURE_ACTOR), MOVEMENT_TYPE_TAKE_LEADER_LAYER);
+    fdActorSetMovementType(fdActorGet(FIELD_TREASURE_ACTOR),
+                           MOVEMENT_TYPE_TAKE_LEADER_LAYER);
     actor              = fdActorGet(ACTOR_LOWER_BEAM);
     actor->scaleX      = 0;
     actor->motionFlags = 0;
@@ -683,9 +708,9 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Sets the scene's arrival flags and loads the lighthouse's palettes. Once the lighthouse is
-// activated, metatile (13, 42) takes Hover and the grey blocks hover, the Moved one once it is on
-// its socket.
+// Sets the scene's arrival flags and loads the lighthouse's palettes. Once the
+// lighthouse is activated, metatile (13, 42) takes Hover and the grey blocks
+// hover, the Moved one once it is on its socket.
 Sint32 scPrepareMap(void)
 {
     scSetArrivalFlags(0);
@@ -693,8 +718,10 @@ Sint32 scPrepareMap(void)
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_ACTIVATED))
-        fdMapGridSetMetatileBehavior(
-            toFIXED(208), toFIXED(672), MAPGRID_LAYER_OVERHEAD, METATILE_BEHAVIOR_HOVER);
+        fdMapGridSetMetatileBehavior(toFIXED(208),
+                                     toFIXED(672),
+                                     MAPGRID_LAYER_OVERHEAD,
+                                     METATILE_BEHAVIOR_HOVER);
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_ACTIVATED))
     {
         scActorRaiseFromMetatile(ACTOR_WEST_HOVERING_BLOCK);
@@ -732,8 +759,8 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 
 extern Sint32 WhirlwindEndScript[];
 
-// These rooms read the metatile behavior back as a whole Sint32; the field defines it returning a
-// Uint8.
+// These rooms read the metatile behavior back as a whole Sint32; the field
+// defines it returning a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 #include "shared/whirlwind_update.c"
 #include "shared/whirlwind_spawn.c"
@@ -742,8 +769,9 @@ Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 #include "shared/actor_emit_smoke.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 
-// One spark of the ring: its sideways and upward swing, in pixels, and its age along the way from
-// one end to the other; it is drawn only while its age runs from 0 to its duration.
+// One spark of the ring: its sideways and upward swing, in pixels, and its age
+// along the way from one end to the other; it is drawn only while its age runs
+// from 0 to its duration.
 typedef struct SPARK
 {
     Uint8  unused[12]; // never read or written
@@ -753,8 +781,8 @@ typedef struct SPARK
     Sint32 age;
 } SPARK;
 
-// The spark ring in its heap slot: the orbs' pictures, the sparks and their sprites, the ring's two
-// ends and its VRAM entry.
+// The spark ring in its heap slot: the orbs' pictures, the sparks and their
+// sprites, the ring's two ends and its VRAM entry.
 typedef struct SPARK_RING_STATE
 {
     Uint8      tiles[ORB_PICTURES * TILE_SIZE_8BPP];
@@ -767,8 +795,8 @@ typedef struct SPARK_RING_STATE
     Sint16     vramEntry;
 } SPARK_RING_STATE;
 
-// A tick event: moves each live spark along the way between the ring's ends, swinging out and back
-// on a half sine, and draws it.
+// A tick event: moves each live spark along the way between the ring's ends,
+// swinging out and back on a half sine, and draws it.
 void scJupiterLighthouseUpdateSparkRing(void)
 {
     SPARK_RING_STATE *state  = RamHeapSlots->menuState;
@@ -783,11 +811,16 @@ void scJupiterLighthouseUpdateSparkRing(void)
         duration = spark->duration;
         if (spark->age < 0 || spark->age > duration)
             continue;
-        pos[0] = state->from[0] + (state->to[0] - state->from[0]) * spark->age / duration
-               + sySin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration)) * spark->dx;
-        pos[1] = state->from[1] + (state->to[1] - state->from[1]) * spark->age / duration
-               + sySin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration)) * spark->dy;
-        pos[2] = state->from[2] + (state->to[2] - state->from[2]) * spark->age / duration;
+        pos[0] = state->from[0]
+               + (state->to[0] - state->from[0]) * spark->age / duration
+               + sySin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration))
+                     * spark->dx;
+        pos[1] = state->from[1]
+               + (state->to[1] - state->from[1]) * spark->age / duration
+               + sySin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration))
+                     * spark->dy;
+        pos[2] = state->from[2]
+               + (state->to[2] - state->from[2]) * spark->age / duration;
         fdCameraWorldToScreen(pos);
         sprite->x = pos[0];
         sprite->y = pos[2];
@@ -796,8 +829,8 @@ void scJupiterLighthouseUpdateSparkRing(void)
     }
 }
 
-// Sends count new sparks along the ring, each swinging up to 64 pixels out to a random side (never
-// straight down) and taking 16 to 31 ticks to arrive.
+// Sends count new sparks along the ring, each swinging up to 64 pixels out to a
+// random side (never straight down) and taking 16 to 31 ticks to arrive.
 void scJupiterLighthouseAddSparks(Sint32 count)
 {
     SPARK_RING_STATE *state = RamHeapSlots->menuState;
@@ -826,17 +859,19 @@ void scJupiterLighthouseAddSparks(Sint32 count)
     }
 }
 
-// Starts the spark ring between two points: loads the colored orbs' pictures, readies the sparks'
-// sprites at the leader's priority and just in front of him, and starts the update event.
+// Starts the spark ring between two points: loads the colored orbs' pictures,
+// readies the sparks' sprites at the leader's priority and just in front of
+// him, and starts the update event.
 void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to)
 {
-    SPARK_RING_STATE *state  = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(SPARK_RING_STATE));
-    ACTOR            *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-    EFFECT_SPR       *sprite;
-    SPARK            *spark;
-    Sint32            entry;
-    Sint32            tile;
-    Sint32            i;
+    SPARK_RING_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(SPARK_RING_STATE));
+    ACTOR      *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
+    EFFECT_SPR *sprite;
+    SPARK      *spark;
+    Sint32      entry;
+    Sint32      tile;
+    Sint32      i;
 
     state->from[0] = from[0];
     state->from[1] = from[1];
@@ -844,15 +879,18 @@ void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to)
     state->to[0]   = to[0];
     state->to[1]   = to[1];
     state->to[2]   = to[2];
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_COLOURED_ORBS), state);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_COLOURED_ORBS),
+                         state);
     entry            = syVRAMCacheFindFreeEntry();
     tile             = mnVRAMLoad(entry, sizeof(state->tiles), state);
     state->tile      = tile;
     state->vramEntry = entry;
-    for (i = 0, spark = state->sparks, sprite = state->sprites; i < ACTIVATION_SPARKS;
+    for (i = 0, spark = state->sparks, sprite = state->sprites;
+         i < ACTIVATION_SPARKS;
          i++, sprite++, spark++)
     {
-        scJupiterLighthouseInitSparkSprite(sprite, 4, 4, 0, tile + (i & (ORB_PICTURES - 1)) * 2);
+        scJupiterLighthouseInitSparkSprite(
+            sprite, 4, 4, 0, tile + (i & (ORB_PICTURES - 1)) * 2);
         sprite->oam.fullColor = 1;
         sprite->oam.palette   = 0;
         sprite->oam.priority  = fdActorGetSpritePriority(leader);
@@ -860,8 +898,8 @@ void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to)
         spark->age            = -1;
     }
     {
-        // FAKEMATCH(temporary): firstSlot, a local holding the first spark's 0 in a block of its
-        // own; as state->next = 0.
+        // FAKEMATCH(temporary): firstSlot, a local holding the first spark's 0
+        // in a block of its own; as state->next = 0.
         Sint32 firstSlot = 0;
 
         state->next      = firstSlot;

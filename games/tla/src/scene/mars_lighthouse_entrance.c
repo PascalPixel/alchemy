@@ -1,21 +1,26 @@
-// The Mars Lighthouse from its doors up to the dragons' hall: the steps outside in the storm and
-// the frozen lower floors inside, in seven scenes that share this overlay.
+// The Mars Lighthouse from its doors up to the dragons' hall: the steps outside
+// in the storm and the frozen lower floors inside, in seven scenes that share
+// this overlay.
 //
-// Felix climbs the ladders outside in the rain to the doors. Inside is the main hall, a maze of ice
-// cones that Pound hammers flat, with arched doorways along its north wall. Up the stairs from one
-// of them, at a dead end, a shaft of ice pokes through the floor: Grind on it sends a crack down
-// into the ice wall in the small room east of the main hall, and Burst then blows that wall away.
-// Behind it a room holds a teleport circle, and west of that a chamber of dragon heads breathes
-// fire down at the floor until a white dragon statue, pushed all the way east, blocks the last of
-// them. Past black ice where Felix slides until something stops him, white urn torches lit by Blaze
-// send fireballs that crack a sheet of ice for Burst and melt the ice in their path, and Reveal
-// shows a hidden circle in a room of stone posts. Balm, the Mercury Djinni, waits at the end of a
-// black ice slide, and the Teleport Lapis lies in a chest on a ledge above the first room's circle.
-// Teleport from the hidden circle leads on to the dragon face's rooms, where a dragon face wakes
-// and crawls west breathing fire while Felix crosses the ice ahead of it, and holes in the floor
-// drop him to the dragons' hall; the jumping puzzle round the Sol Blade chest has cracked tiles
-// that do the same. Last of all, Blaze at the main hall's westernmost torch cracks its big sheet of
-// ice, on the way to the Mars Djinni Fugue.
+// Felix climbs the ladders outside in the rain to the doors. Inside is the main
+// hall, a maze of ice cones that Pound hammers flat, with arched doorways along
+// its north wall. Up the stairs from one of them, at a dead end, a shaft of ice
+// pokes through the floor: Grind on it sends a crack down into the ice wall in
+// the small room east of the main hall, and Burst then blows that wall away.
+// Behind it a room holds a teleport circle, and west of that a chamber of
+// dragon heads breathes fire down at the floor until a white dragon statue,
+// pushed all the way east, blocks the last of them. Past black ice where Felix
+// slides until something stops him, white urn torches lit by Blaze send
+// fireballs that crack a sheet of ice for Burst and melt the ice in their path,
+// and Reveal shows a hidden circle in a room of stone posts. Balm, the Mercury
+// Djinni, waits at the end of a black ice slide, and the Teleport Lapis lies in
+// a chest on a ledge above the first room's circle. Teleport from the hidden
+// circle leads on to the dragon face's rooms, where a dragon face wakes and
+// crawls west breathing fire while Felix crosses the ice ahead of it, and holes
+// in the floor drop him to the dragons' hall; the jumping puzzle round the Sol
+// Blade chest has cracked tiles that do the same. Last of all, Blaze at the
+// main hall's westernmost torch cracks its big sheet of ice, on the way to the
+// Mars Djinni Fugue.
 
 #include "graphics/palette_buffers.h"
 #include "scene/flame_throwers.h"
@@ -52,11 +57,13 @@
 #define FLAG_HIDDEN_CIRCLE_SHEET_SHOWN        FLAG_SCENE_TEMP(0x32)
 #define FLAG_DRAGON_FACE_AWAKE                FLAG_SCENE_TEMP(0x34)
 
-// The teleport circles that lead within one scene, each the metatile behaviour of its circle, the
-// exit Teleport takes from it and the entrance on it. In the entrance rooms the south circle
-// is the one behind the burst ice wall and the north circle the one by the Teleport Lapis chest; in
-// the dragon face's rooms the north circle is in the room by the long hall and the south one below
-// it, by a dragon head on the wall. Each circle sends the party to the other of its pair.
+// The teleport circles that lead within one scene, each the metatile behaviour
+// of its circle, the exit Teleport takes from it and the entrance on it. In the
+// entrance rooms the south circle is the one behind the burst ice wall and the
+// north circle the one by the Teleport Lapis chest; in the dragon face's rooms
+// the north circle is in the room by the long hall and the south one below it,
+// by a dragon head on the wall. Each circle sends the party to the other of its
+// pair.
 typedef enum MARS_LIGHTHOUSE_ENTRANCE_TELEPORT_CIRCLE
 {
     ENTRANCE_SOUTH_CIRCLE    = 17,
@@ -65,12 +72,13 @@ typedef enum MARS_LIGHTHOUSE_ENTRANCE_TELEPORT_CIRCLE
     DRAGON_FACE_SOUTH_CIRCLE = 13
 } MARS_LIGHTHOUSE_ENTRANCE_TELEPORT_CIRCLE;
 
-// The other metatile behaviours this overlay's cue rows answer, besides the circles' and the holes'
-// (a hole's behaviour is the exit Felix drops through). Black ice Felix slides across; the cracked
-// ice room's cracked tiles, of which those with MAP_METATILE_FLOOR_HOLE give way, and its pillar
-// tops; the metatile at the head of the dragon face rooms' slide that wakes the dragon face; the
-// ice wall Grind cracks and the sheet over the lower passage, and the main hall's big sheet of ice,
-// each answering Burst.
+// The other metatile behaviours this overlay's cue rows answer, besides the
+// circles' and the holes' (a hole's behaviour is the exit Felix drops through).
+// Black ice Felix slides across; the cracked ice room's cracked tiles, of which
+// those with MAP_METATILE_FLOOR_HOLE give way, and its pillar tops; the
+// metatile at the head of the dragon face rooms' slide that wakes the dragon
+// face; the ice wall Grind cracks and the sheet over the lower passage, and the
+// main hall's big sheet of ice, each answering Burst.
 enum
 {
     METATILE_BEHAVIOR_BLACK_ICE        = 30,
@@ -81,15 +89,16 @@ enum
     METATILE_BEHAVIOR_BIG_ICE_SHEET    = 81
 };
 
-// Balm's room's entrance at the north end of its east hall, where the flame thrower is, which the
-// set-up reads.
+// Balm's room's entrance at the north end of its east hall, where the flame
+// thrower is, which the set-up reads.
 enum
 {
     BALM_EAST_HALL_NORTH_ENTRANCE = 10
 };
 
-// The dragon face rooms' entrances that the set-up reads: onto its southwest floor from the
-// southeast and the middle east floors, and onto its north floor from the middle west one.
+// The dragon face rooms' entrances that the set-up reads: onto its southwest
+// floor from the southeast and the middle east floors, and onto its north floor
+// from the middle west one.
 enum
 {
     DRAGON_FACE_SOUTHWEST_FROM_SOUTHEAST   = 2,
@@ -97,12 +106,14 @@ enum
     DRAGON_FACE_NORTH_FROM_MIDDLE_WEST     = 11
 };
 
-// The passages between the parts of a scene's map (scene_exits.h names only the exits between
-// scenes). An exit and the entrance on its side share a number; most join a doorway in one part's
-// north wall to the foot of a passage leading south out of another.
+// The passages between the parts of a scene's map (scene_exits.h names only the
+// exits between scenes). An exit and the entrance on its side share a number;
+// most join a doorway in one part's north wall to the foot of a passage leading
+// south out of another.
 
-// The ice shaft scene's passages between its parts: the east room, where the shaft stands, the west
-// room and the corridors north-west and north-east of them.
+// The ice shaft scene's passages between its parts: the east room, where the
+// shaft stands, the west room and the corridors north-west and north-east of
+// them.
 enum
 {
     ICE_SHAFT_EAST_TO_NORTHWEST = 3,
@@ -118,8 +129,9 @@ enum
     ICE_SHAFT_NORTHEAST_FROM_EAST
 };
 
-// The entrance rooms' passages between their parts: the south-west hall, the room south-east of it,
-// the north rooms and the flame chamber north-west of them.
+// The entrance rooms' passages between their parts: the south-west hall, the
+// room south-east of it, the north rooms and the flame chamber north-west of
+// them.
 enum
 {
     ENTRANCE_SOUTHWEST_TO_SOUTHEAST_WEST = 6,
@@ -144,7 +156,8 @@ enum
     ENTRANCE_FLAME_CHAMBER_FROM_NORTH_EAST
 };
 
-// Balm's rooms' passages into the long corridor between their south-west room and their east hall.
+// Balm's rooms' passages into the long corridor between their south-west room
+// and their east hall.
 enum
 {
     BALM_SOUTHWEST_TO_CORRIDOR = 8,
@@ -156,8 +169,9 @@ enum
     BALM_CORRIDOR_FROM_EAST_HALL = 11
 };
 
-// The hidden circle rooms' passages between their parts: the south hall, the north-east room, the
-// north-west room, the middle room below it and the south-east room.
+// The hidden circle rooms' passages between their parts: the south hall, the
+// north-east room, the north-west room, the middle room below it and the
+// south-east room.
 enum
 {
     HIDDEN_CIRCLE_SOUTH_TO_NORTHEAST = 3,
@@ -182,8 +196,8 @@ enum
     HIDDEN_CIRCLE_SOUTHEAST_FROM_MIDDLE
 };
 
-// The dragon face rooms' other passages between their floors: south-west, south-east, middle east,
-// middle west and north.
+// The dragon face rooms' other passages between their floors: south-west,
+// south-east, middle east, middle west and north.
 enum
 {
     DRAGON_FACE_SOUTHWEST_TO_SOUTHEAST = 2,
@@ -201,8 +215,8 @@ enum
     DRAGON_FACE_MIDDLE_WEST_FROM_MIDDLE_EAST
 };
 
-// The cracked ice rooms' passages between the south-west room of cracked tiles, the corridor north
-// of it and the north-west room of the two dragon statues.
+// The cracked ice rooms' passages between the south-west room of cracked tiles,
+// the corridor north of it and the north-west room of the two dragon statues.
 enum
 {
     CRACKED_ICE_SOUTHWEST_TO_NORTH = 2,
@@ -215,8 +229,9 @@ enum
     CRACKED_ICE_NORTHWEST_FROM_NORTH = 6
 };
 
-// The Mars Star rooms' passages from their hall to the corridor south-west of it and from that to
-// the small room north of it, as mars_lighthouse_star_room.c names them.
+// The Mars Star rooms' passages from their hall to the corridor south-west of
+// it and from that to the small room north of it, as
+// mars_lighthouse_star_room.c names them.
 enum
 {
     STAR_ROOM_HALL_TO_CORRIDOR = 1,
@@ -229,12 +244,13 @@ enum
     STAR_ROOM_SMALL_ROOM_FROM_CORRIDOR
 };
 
-// The attribute bit that makes a floor metatile here a hole Felix drops through to the room below;
-// the field engine reads it elsewhere as MAP_METATILE_CLIMBABLE.
+// The attribute bit that makes a floor metatile here a hole Felix drops through
+// to the room below; the field engine reads it elsewhere as
+// MAP_METATILE_CLIMBABLE.
 #define MAP_METATILE_FLOOR_HOLE MAP_METATILE_CLIMBABLE
 
-// The pose of the ice cone sprite (SPRITE_STAKE) that a standing cone takes; the next is the cone
-// Pound has flattened.
+// The pose of the ice cone sprite (SPRITE_STAKE) that a standing cone takes;
+// the next is the cone Pound has flattened.
 enum
 {
     ICE_CONE_STANDING = 7
@@ -243,26 +259,27 @@ enum
 // The ticks Felix takes to shrink and sink out of sight through a hole.
 #define SINK_TICKS 40
 
-// The metatile columns where a pushed white dragon statue stands in the flames' way: under the last
-// dragon head at the east end of the flame chamber, and under the dragon head on the wall of the
-// dragon face rooms' urn torch.
+// The metatile columns where a pushed white dragon statue stands in the flames'
+// way: under the last dragon head at the east end of the flame chamber, and
+// under the dragon head on the wall of the dragon face rooms' urn torch.
 enum
 {
     ENTRANCE_STATUE_BLOCKING_COLUMN    = 20,
     DRAGON_FACE_STATUE_BLOCKING_COLUMN = 5
 };
 
-// The metatile columns Balm's room's dragon statue stops in on the black ice: pushed west from its
-// place, from where it slides on to the ice's west end, and pushed east from there, from where it
-// slides back.
+// The metatile columns Balm's room's dragon statue stops in on the black ice:
+// pushed west from its place, from where it slides on to the ice's west end,
+// and pushed east from there, from where it slides back.
 enum
 {
     ICE_STATUE_PUSHED_WEST_COLUMN = 11,
     ICE_STATUE_PUSHED_EAST_COLUMN = 10
 };
 
-// The rooms up the main hall's doorways (the ice shaft scene): two ice cones, the first placed out
-// of sight at the map's corner, the shaft of ice Grind cracks (an unseen marker on it) and Fugue.
+// The rooms up the main hall's doorways (the ice shaft scene): two ice cones,
+// the first placed out of sight at the map's corner, the shaft of ice Grind
+// cracks (an unseen marker on it) and Fugue.
 typedef enum MARS_LIGHTHOUSE_ICE_SHAFT_ACTOR_ID
 {
     ACTOR_ICE_SHAFT_ICE_CONE_A = ACTOR_FIRST_PLACED,
@@ -271,10 +288,11 @@ typedef enum MARS_LIGHTHOUSE_ICE_SHAFT_ACTOR_ID
     ACTOR_FUGUE
 } MARS_LIGHTHOUSE_ICE_SHAFT_ACTOR_ID;
 
-// The main hall and the rooms behind it (the entrance scene): the white dragon statue pushed
-// into the flames, the flame chamber's four dragon heads, the urn torches at the main hall's west
-// end (one lit in the same place as an unlit one, each shown by whether the lighthouse has thawed),
-// two ice cones, the first placed out of sight at the map's corner, and the two ice sheets.
+// The main hall and the rooms behind it (the entrance scene): the white dragon
+// statue pushed into the flames, the flame chamber's four dragon heads, the urn
+// torches at the main hall's west end (one lit in the same place as an unlit
+// one, each shown by whether the lighthouse has thawed), two ice cones, the
+// first placed out of sight at the map's corner, and the two ice sheets.
 typedef enum MARS_LIGHTHOUSE_ENTRANCE_ACTOR_ID
 {
     ACTOR_PUSHED_STATUE = ACTOR_FIRST_PLACED,
@@ -292,12 +310,13 @@ typedef enum MARS_LIGHTHOUSE_ENTRANCE_ACTOR_ID
     ACTOR_SECOND_ICE_SHEET,
     ACTOR_ENTRANCE_SPARKLE,         // the sparkle that leaves the lit torch
     ACTOR_ENTRANCE_FIREBALL,        // the fireball the sparkle sets rolling
-    ACTOR_TELEPORT_LAPIS_CHEST = 64 // the Teleport Lapis chest, first actor its map's chests make
+    ACTOR_TELEPORT_LAPIS_CHEST = 64 // the Teleport Lapis chest, first actor its
+                                    // map's chests make
 } MARS_LIGHTHOUSE_ENTRANCE_ACTOR_ID;
 
-// Balm's rooms: the dragon head and the urn torch its flames light, which sends fireballs down the
-// corridor of ice cones, the two white dragon statues beside the doorway onto the black ice, five
-// ice cones and Balm.
+// Balm's rooms: the dragon head and the urn torch its flames light, which sends
+// fireballs down the corridor of ice cones, the two white dragon statues beside
+// the doorway onto the black ice, five ice cones and Balm.
 typedef enum MARS_LIGHTHOUSE_BALM_ACTOR_ID
 {
     ACTOR_BALM_FLAME_THROWER = ACTOR_FIRST_PLACED,
@@ -315,8 +334,8 @@ typedef enum MARS_LIGHTHOUSE_BALM_ACTOR_ID
     ACTOR_BALM_FIREBALL        // the fireball the sparkle sets rolling
 } MARS_LIGHTHOUSE_BALM_ACTOR_ID;
 
-// The hidden circle's rooms: on each side a lit urn torch and the urn torch Blaze sends a fireball
-// from, and the ice sheet the west fireball cracks.
+// The hidden circle's rooms: on each side a lit urn torch and the urn torch
+// Blaze sends a fireball from, and the ice sheet the west fireball cracks.
 typedef enum MARS_LIGHTHOUSE_HIDDEN_CIRCLE_ACTOR_ID
 {
     ACTOR_WEST_LIT_TORCH = ACTOR_FIRST_PLACED,
@@ -328,9 +347,9 @@ typedef enum MARS_LIGHTHOUSE_HIDDEN_CIRCLE_ACTOR_ID
     ACTOR_HIDDEN_CIRCLE_FIREBALL // the fireball the sparkle sets rolling
 } MARS_LIGHTHOUSE_HIDDEN_CIRCLE_ACTOR_ID;
 
-// The dragon face's rooms: the white dragon statue pushed into the flames, the dragon head on the
-// wall and its urn torch, the dragon face that wakes and the torch below it, six ice cones, and the
-// sparkle and fireball a torch sends.
+// The dragon face's rooms: the white dragon statue pushed into the flames, the
+// dragon head on the wall and its urn torch, the dragon face that wakes and the
+// torch below it, six ice cones, and the sparkle and fireball a torch sends.
 typedef enum MARS_LIGHTHOUSE_DRAGON_FACE_ACTOR_ID
 {
     ACTOR_UPPER_FLAME_THROWER = ACTOR_FIRST_PLACED + 1,
@@ -354,15 +373,16 @@ Sint32 scMarsLighthouseEntranceSetUpTorch(ACTOR *actor)
     return 0;
 }
 
-// Talking to the Mars Djinni Fugue, east of the shaft of ice in the room at the dead end up the
-// main hall's stairs, from its east or south side, starts the battle with it.
+// Talking to the Mars Djinni Fugue, east of the shaft of ice in the room at the
+// dead end up the main hall's stairs, from its east or south side, starts the
+// battle with it.
 void scMarsLighthouseEntranceFightFugue(void)
 {
     fdRequestDjinnBattle(ACTOR_FUGUE, DJINNI_FUGUE);
 }
 
-// Talking to the Mercury Djinni Balm, at the west end of the black ice below the two white dragon
-// statues, starts the battle with it.
+// Talking to the Mercury Djinni Balm, at the west end of the black ice below
+// the two white dragon statues, starts the battle with it.
 void scMarsLighthouseEntranceFightBalm(void)
 {
     fdRequestDjinnBattle(ACTOR_BALM, DJINNI_BALM);
@@ -392,8 +412,8 @@ extern ACTOR_PLACE MarsLighthouseHiddenCirclePlacements[];
 extern ACTOR_PLACE MarsLighthouseDragonFacePlacements[];
 extern ACTOR_PLACE MarsLighthouseCrackedIcePlacements[];
 
-// The waking dragon face in the dragon face rooms' long hall has crawled to its west end and
-// stops breathing fire.
+// The waking dragon face in the dragon face rooms' long hall has crawled to its
+// west end and stops breathing fire.
 Sint32             scMarsLighthouseEntranceDryDragonFace(void)
 {
     scFlameThrowerSet(0, FLAME_THROWER_DRY | 1);
@@ -420,8 +440,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // Unused: as the dragon hall's, makes the next cast of Blaze a long spray
-// (FIELD_STATE.blazeLongSpray): cast at a target, Blaze then takes BLAZE_LONG_SPRAY over
-// BLAZE_SPRAY, and each cast clears it as it starts.
+// (FIELD_STATE.blazeLongSpray): cast at a target, Blaze then takes
+// BLAZE_LONG_SPRAY over BLAZE_SPRAY, and each cast clears it as it starts.
 UNUSED void scMarsLighthouseEntranceStartBlazeOnStatue(void)
 {
     FIELD_STATE *state    = RamHeapSlots->fieldState;
@@ -434,37 +454,38 @@ UNUSED void scMarsLighthouseEntranceStartBlazeOnStatue(void)
 
 #include "shared/actor_set_sprite_priority.c"
 
-void                                                  fdTeleportPlayWhirl(void);
-void                                                  fdTeleportPlaySparks(void);
-// Set while a whirlwind carries the leader in the two Jupiter Lighthouse rooms that raise one
-// (jupiter_lighthouse_terraces.c and jupiter_lighthouse_right_tower_upper.c);
-// shared/whirlwind_update.c clears it as the ride ends. The rooms of this overlay have no
-// whirlwind, and nothing here but scInit's clear touches it.
-Sint32 WhirlwindRiding                                BSS_DATA;
+void                              fdTeleportPlayWhirl(void);
+void                              fdTeleportPlaySparks(void);
+// Set while a whirlwind carries the leader in the two Jupiter Lighthouse rooms
+// that raise one (jupiter_lighthouse_terraces.c and
+// jupiter_lighthouse_right_tower_upper.c); shared/whirlwind_update.c clears it
+// as the ride ends. The rooms of this overlay have no whirlwind, and nothing
+// here but scInit's clear touches it.
+Sint32 WhirlwindRiding            BSS_DATA;
 // The teleport circle's shimmer, a palette cycle that fdPaletteCycleFade steps.
-Uint16 PaletteCycleBright                             BSS_DATA;
-Uint16 *PaletteCycleSlots                             BSS_DATA;
-Uint16 PaletteCycleTimer                              BSS_DATA;
-Uint16 PaletteCycleDelay BSS_DATA                     ALIGNED(4);
-Uint16 *PaletteSlots                                  BSS_DATA;
-Uint16 *PaletteColors                                 BSS_DATA;
-Uint16 *PaletteCycleColors                            BSS_DATA;
-Uint16 PaletteCycleLength                             BSS_DATA;
-Uint16 PaletteCycleIndex BSS_DATA                     ALIGNED(4);
+Uint16 PaletteCycleBright         BSS_DATA;
+Uint16 *PaletteCycleSlots         BSS_DATA;
+Uint16 PaletteCycleTimer          BSS_DATA;
+Uint16 PaletteCycleDelay BSS_DATA ALIGNED(4);
+Uint16 *PaletteSlots              BSS_DATA;
+Uint16 *PaletteColors             BSS_DATA;
+Uint16 *PaletteCycleColors        BSS_DATA;
+Uint16 PaletteCycleLength         BSS_DATA;
+Uint16 PaletteCycleIndex BSS_DATA ALIGNED(4);
 Sint16 MarsLighthouseEntranceDragonFireTimer BSS_DATA ALIGNED(4);
 Uint16 MarsLighthouseEntranceHoleMaskVram             BSS_DATA;
-Uint32                            MarsLighthouseEntranceHoleMaskSprite[3] BSS_DATA;
+Uint32 MarsLighthouseEntranceHoleMaskSprite[3] BSS_DATA;
 volatile Sint16 SlideOnIceStopped BSS_DATA;
 METATILE_TARGET CrackedTiles      BSS_DATA;
 
-Sint32                            scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 z);
-Sint32                            fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
-void                              scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
+Sint32 scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 z);
+Sint32 fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
+void   scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
 
-// Sets the metatiles under an ice cone: standing, it blocks the way, the ground there is raised and
-// it is drawn in front; flattened (its flag, ACTOR.flag, set), the metatiles are clear and
-// the ground is lowered again.
-void                              scMarsLighthouseEntranceSetIceConeMetatiles(ACTOR *actor)
+// Sets the metatiles under an ice cone: standing, it blocks the way, the ground
+// there is raised and it is drawn in front; flattened (its flag, ACTOR.flag,
+// set), the metatiles are clear and the ground is lowered again.
+void   scMarsLighthouseEntranceSetIceConeMetatiles(ACTOR *actor)
 {
     Sint32 z, upperMetatile, height, groundMetatile, x;
     ACTOR *cone;
@@ -476,8 +497,8 @@ void                              scMarsLighthouseEntranceSetIceConeMetatiles(AC
     groundMetatile = scMapMetatileGetAttributes(0, x, z);
     upperMetatile  = scMapMetatileGetAttributes(2, x, z);
     layer          = &cone->layer;
-    height =
-        METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(cone->layer, cone->x.fixed, cone->z.fixed));
+    height         = METATILE_HEIGHT_STEPS(
+        fdMapGetTerrainHeight(cone->layer, cone->x.fixed, cone->z.fixed));
     if (fdScriptGetFlag(cone->flag))
     {
         upperMetatile  &= ~METATILE_CODE_BITS;
@@ -495,12 +516,13 @@ void                              scMarsLighthouseEntranceSetIceConeMetatiles(AC
     }
     scMapMetatileSetAttributes(0, x, z, groundMetatile);
     scMapMetatileSetAttributes(2, x, z, upperMetatile);
-    fdMapGridSetMetatileHeight(FIELD_METATILE_ORIGIN(x), FIELD_METATILE_ORIGIN(z), *layer, height);
+    fdMapGridSetMetatileHeight(
+        FIELD_METATILE_ORIGIN(x), FIELD_METATILE_ORIGIN(z), *layer, height);
 }
 
-// Places the ice cones of a list ended by ACTOR_LIST_END, each row three halfwords: the cone, its
-// standing pose and the flag set once Pound has flattened it, which picks the flattened pose after
-// it.
+// Places the ice cones of a list ended by ACTOR_LIST_END, each row three
+// halfwords: the cone, its standing pose and the flag set once Pound has
+// flattened it, which picks the flattened pose after it.
 void scMarsLighthouseEntrancePlaceIceCones(Uint16 *table)
 {
     Uint16      *row;
@@ -517,7 +539,8 @@ void scMarsLighthouseEntrancePlaceIceCones(Uint16 *table)
         flag      = row[2];
 
         fdActorSetSpriteFlags(object, 0);
-        fdActorSelectAnimation(object, (Uint16)animation + fdScriptGetFlag((Uint16)flag));
+        fdActorSelectAnimation(
+            object, (Uint16)animation + fdScriptGetFlag((Uint16)flag));
         object->motionFlags     = 0;
         object->collisionFlags &= ~ACTOR_SOLID;
         object->timer           = flag;
@@ -525,10 +548,11 @@ void scMarsLighthouseEntrancePlaceIceCones(Uint16 *table)
     }
 }
 
-// Each tick of Pound on an ice cone: while the great fist falls, eight ticks, the cone grows
-// shorter and a chip of blue ice flies off it, lower each time; once the fist has landed the cone
-// is gone, its flag set and its metatiles cleared (scMarsLighthouseEntranceSetIceConeMetatiles), so
-// Felix can walk over the spot.
+// Each tick of Pound on an ice cone: while the great fist falls, eight ticks,
+// the cone grows shorter and a chip of blue ice flies off it, lower each time;
+// once the fist has landed the cone is gone, its flag set and its metatiles
+// cleared (scMarsLighthouseEntranceSetIceConeMetatiles), so Felix can walk over
+// the spot.
 void scMarsLighthouseEntrancePoundIceCone(Sint32 stage, Sint32 tick)
 {
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;
@@ -549,8 +573,8 @@ void scMarsLighthouseEntrancePoundIceCone(Sint32 stage, Sint32 tick)
                            ((syRandom() & 15) - 8) << 13,
                            0,
                            0,
-                           EFFECT_USE_ROTATION | EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
-                               | EFFECT_USE_PRIORITY,
+                           EFFECT_USE_ROTATION | EFFECT_USE_TYPE
+                               | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY,
                            &options);
         actor->scaleY -= toFIXED(31) / 256;
     }
@@ -558,16 +582,18 @@ void scMarsLighthouseEntrancePoundIceCone(Sint32 stage, Sint32 tick)
     {
         actor->scaleY = toFIXED(1);
         fdScriptSetFlag(actor->flag);
-        scMarsLighthouseEntranceSetIceConeMetatiles(fdActorGet(effectState->targetId));
+        scMarsLighthouseEntranceSetIceConeMetatiles(
+            fdActorGet(effectState->targetId));
         actor->x.fixed = actor->y.fixed = actor->z.fixed = 0;
     }
 }
 
-// Felix casts Pound on one of the ice cones that stand on the lighthouse's frozen floors (one up
-// the main hall's stairs, one in the main hall, five in the corridor of Balm's rooms, six in the
-// dragon face rooms' long hall): a great fist beats it down into the floor, chips of ice flying,
-// until it is gone and the way is clear. Each tick comes here with Pound's stage and the tick's
-// count, and scMarsLighthouseEntrancePoundIceCone does the work.
+// Felix casts Pound on one of the ice cones that stand on the lighthouse's
+// frozen floors (one up the main hall's stairs, one in the main hall, five in
+// the corridor of Balm's rooms, six in the dragon face rooms' long hall): a
+// great fist beats it down into the floor, chips of ice flying, until it is
+// gone and the way is clear. Each tick comes here with Pound's stage and the
+// tick's count, and scMarsLighthouseEntrancePoundIceCone does the work.
 void scMarsLighthouseEntranceStartPoundIceCone(Sint32 stage, Sint32 tick)
 {
     scMarsLighthouseEntrancePoundIceCone(stage, tick);
@@ -575,9 +601,9 @@ void scMarsLighthouseEntranceStartPoundIceCone(Sint32 stage, Sint32 tick)
 
 extern Uint32 DebrisScript[];
 
-// Throws six chips of ice from an actor as its ice cracks or breaks, as the star room's
-// scMarsLighthouseStarRoomScatterIceChips does; each overlay keeps its own, this one creating them
-// through its other import row.
+// Throws six chips of ice from an actor as its ice cracks or breaks, as the
+// star room's scMarsLighthouseStarRoomScatterIceChips does; each overlay keeps
+// its own, this one creating them through its other import row.
 void          scMarsLighthouseEntranceScatterIceChips(Sint32 id)
 {
     ACTOR *source = fdActorGet(id);
@@ -586,10 +612,11 @@ void          scMarsLighthouseEntranceScatterIceChips(Sint32 id)
     for (i = 0; i < 6; i++)
     {
         FIXED  x     = source->x.fixed + (syRandom() << 4) - (syRandom() << 4);
-        ACTOR *actor = scFieldActorCreate(SPRITE_WIND_STONE,
-                                          x,
-                                          (syRandom() << 3) + source->y.fixed + toFIXED(4),
-                                          source->z.fixed + (syRandom() << 4) - (syRandom() << 4));
+        ACTOR *actor = scFieldActorCreate(
+            SPRITE_WIND_STONE,
+            x,
+            (syRandom() << 3) + source->y.fixed + toFIXED(4),
+            source->z.fixed + (syRandom() << 4) - (syRandom() << 4));
 
         if (actor != NULL)
         {
@@ -615,10 +642,11 @@ void          scMarsLighthouseEntranceScatterIceChips(Sint32 id)
     }
 }
 
-// Felix casts Grind on the shaft of ice poking up through the floor of the dead-end room up the
-// main hall's stairs: it crumbles away in bursts of ice chips, and the scene cuts to the small room
-// east of the main hall below, where the floor shakes and a crack runs through the ice wall, ready
-// for Burst, before Felix is brought back.
+// Felix casts Grind on the shaft of ice poking up through the floor of the
+// dead-end room up the main hall's stairs: it crumbles away in bursts of ice
+// chips, and the scene cuts to the small room east of the main hall below,
+// where the floor shakes and a crack runs through the ice wall, ready for
+// Burst, before Felix is brought back.
 void scMarsLighthouseEntranceGrindIce(void)
 {
     Sint32 x;
@@ -634,24 +662,29 @@ void scMarsLighthouseEntranceGrindIce(void)
         x += 3;
     }
     fdActorTableSnapshot();
-    scFieldScriptSetExitRequest(MARS_LIGHTHOUSE_ICE_SHAFT_TO_MARS_LIGHTHOUSE_ENTRANCE_EAST_B);
+    scFieldScriptSetExitRequest(
+        MARS_LIGHTHOUSE_ICE_SHAFT_TO_MARS_LIGHTHOUSE_ENTRANCE_EAST_B);
 }
 
-// Felix examines the shaft of ice in the dead-end room up the main hall's stairs: "Felix checked
-// the ice." and "A shaft of ice is poking up through the floor."
+// Felix examines the shaft of ice in the dead-end room up the main hall's
+// stairs: "Felix checked the ice." and "A shaft of ice is poking up through the
+// floor."
 void scMarsLighthouseEntranceCheckIce(void)
 {
     // "Felix checked the ice."
-    mnFieldMessageShow((Sint32)MsgMarsLighthouseEntranceCheckedIce, FIELD_MESSAGE_ZOOM);
+    mnFieldMessageShow((Sint32)MsgMarsLighthouseEntranceCheckedIce,
+                       FIELD_MESSAGE_ZOOM);
     // "A shaft of ice is poking up through the floor."
-    mnFieldMessageShow((Sint32)MsgMarsLighthouseEntranceCheckedIce + 1, FIELD_MESSAGE_ZOOM);
+    mnFieldMessageShow((Sint32)MsgMarsLighthouseEntranceCheckedIce + 1,
+                       FIELD_MESSAGE_ZOOM);
     FieldStateWork->fieldMenu = 1;
 }
 
-// Felix casts Teleport on the north circle, beside the Teleport Lapis chest: the screen turns grey,
-// sparks swirl round him and he appears on the south circle in the room behind the burst ice wall.
-// The first time, the game moves him and the camera there itself; after that it takes the exit
-// between the two circles.
+// Felix casts Teleport on the north circle, beside the Teleport Lapis chest:
+// the screen turns grey, sparks swirl round him and he appears on the south
+// circle in the room behind the burst ice wall. The first time, the game moves
+// him and the camera there itself; after that it takes the exit between the two
+// circles.
 void scMarsLighthouseEntranceTeleportFromNorthCircle(void)
 {
     if (!fdScriptGetFlag(FLAG_TELEPORTED_ONCE))
@@ -661,9 +694,11 @@ void scMarsLighthouseEntranceTeleportFromNorthCircle(void)
         scFieldScriptEndLastingPsynergy(0);
         fdTeleportPlaySparks();
         fdActorGet(MainRoutineStateWork.leaderActorId)->update = NULL;
-        scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId),
-                                   SPRITE_COLOR_NORMAL);
-        fdActorSetPosFX(MainRoutineStateWork.leaderActorId, toFIXED(688), toFIXED(360));
+        scFieldActorSetSpriteColor(
+            fdActorGet(MainRoutineStateWork.leaderActorId),
+            SPRITE_COLOR_NORMAL);
+        fdActorSetPosFX(
+            MainRoutineStateWork.leaderActorId, toFIXED(688), toFIXED(360));
         fdCameraMoveTo(688, CAMERA_KEEP, 360, 1);
         fdCameraWaitForArrival();
         fdTeleportPlayWhirl();
@@ -685,8 +720,9 @@ void scMarsLighthouseEntranceTeleportFromNorthCircle(void)
     }
 }
 
-// Felix casts Teleport on the south circle, in the room behind the burst ice wall: in a swirl of
-// sparks he appears on the north circle, on the ledge beside the Teleport Lapis chest.
+// Felix casts Teleport on the south circle, in the room behind the burst ice
+// wall: in a swirl of sparks he appears on the north circle, on the ledge
+// beside the Teleport Lapis chest.
 void scMarsLighthouseEntranceTeleportFromSouthCircle(void)
 {
     scTeleportStartShimmer();
@@ -697,9 +733,12 @@ void scMarsLighthouseEntranceTeleportFromSouthCircle(void)
     scTeleportStopShimmer();
 }
 
-// Felix casts Burst on the cracked ice wall in the small room east of the main hall (metatiles (51,
-// 41) to (53, 41)): it blows apart in fiery blasts, chips of ice flying, and the arched doorway
-// behind it is clear. Written out as DEFINE_BURST_ICE_SHEET's work, for a wall ten metatiles wide.
+// Felix casts Burst on the cracked ice wall in the small room east of the main
+// hall (metatiles (51,
+// 41) to (53, 41)): it blows apart in fiery blasts, chips of ice flying, and
+//     the arched doorway
+// behind it is clear. Written out as DEFINE_BURST_ICE_SHEET's work, for a wall
+// ten metatiles wide.
 void scMarsLighthouseEntranceBurstIceSheet(Sint32 stage, Sint32 tick)
 {
     if (stage == BURST_STAGE_DYING_DOWN)
@@ -721,15 +760,15 @@ void scMarsLighthouseEntranceBurstIceSheet(Sint32 stage, Sint32 tick)
     }
 }
 
-// Felix casts Blaze at the urn torch at the west end of the main hall: a fireball sets off east
-// along the hall toward the big sheet of ice.
+// Felix casts Blaze at the urn torch at the west end of the main hall: a
+// fireball sets off east along the hall toward the big sheet of ice.
 void scMarsLighthouseEntranceBlazeTorch(void)
 {
     scMarsLighthouseEntranceShootFireballAtIceSheet();
 }
 
-// As the fireball from the main hall's west torch rolls east, the camera follows it along the hall
-// to the sheet of ice it cracks and holds there.
+// As the fireball from the main hall's west torch rolls east, the camera
+// follows it along the hall to the sheet of ice it cracks and holds there.
 void scMarsLighthouseEntranceWatchFireballCrackIce(void)
 {
     FieldStateWork->psynergy = 0;
@@ -758,8 +797,8 @@ void scMarsLighthouseEntranceDrawCrackedSheet(void)
     fdMapGridCopyMetatileAttributes(64, 64, 14, 3, 14, 105);
 }
 
-// The fireball from the main hall's west torch reaches the big sheet of ice and cracks it, with a
-// crack of ice.
+// The fireball from the main hall's west torch reaches the big sheet of ice and
+// cracks it, with a crack of ice.
 void scMarsLighthouseEntranceCrackIceSheet(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SECOND_ICE_SHEET);
@@ -775,37 +814,48 @@ void scMarsLighthouseEntranceCrackIceSheet(void)
     }
 }
 
-// Defines what Burst does to a sheet of ice, each tick of the cast: as the great blast dies down
-// the sheet is gone and the colours come back; eight columns from x are drawn broken at row z, rows
-// high, from the metatiles at row brokenZ, and take the ground of the metatiles at column
-// groundSourceX, groundRows high from row groundZ; the sheet's actor goes and its flag is set.
-// Chips of ice scatter from it every half second, and the screen fades to white at the end.
-#define DEFINE_BURST_ICE_SHEET(                                                                    \
-    name, x, brokenZ, rows, z, groundSourceX, groundZ, groundRows, sheet, flag)                    \
-    void name(Sint32 stage, Sint32 tick)                                                           \
-    {                                                                                              \
-        if (stage == BURST_STAGE_DYING_DOWN)                                                       \
-        {                                                                                          \
-            fdScriptPlaySound(SE_FLASH);                                                           \
-            fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);                             \
-            fdPaletteFadeInterpolate(60);                                                          \
-            fdMapGridCopyMetatilesLayered(x, brokenZ, 8, rows, x, z);                              \
-            fdMapGridCopyMetatileAttributes(groundSourceX, groundZ, 8, groundRows, x, groundZ);    \
-            fdActorSetPos(sheet, 0, 0);                                                            \
-            fdScriptSetFlag(flag);                                                                 \
-        }                                                                                          \
-        if (tick > 96 && tick < 272 && tick % 30 == 0)                                             \
-            scMarsLighthouseEntranceScatterIceChips(sheet);                                        \
-        if (tick == 276)                                                                           \
-        {                                                                                          \
-            fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);                               \
-            fdPaletteFadeInterpolate(20);                                                          \
-        }                                                                                          \
+// Defines what Burst does to a sheet of ice, each tick of the cast: as the
+// great blast dies down the sheet is gone and the colours come back; eight
+// columns from x are drawn broken at row z, rows high, from the metatiles at
+// row brokenZ, and take the ground of the metatiles at column groundSourceX,
+// groundRows high from row groundZ; the sheet's actor goes and its flag is set.
+// Chips of ice scatter from it every half second, and the screen fades to white
+// at the end.
+#define DEFINE_BURST_ICE_SHEET(name,                                           \
+                               x,                                              \
+                               brokenZ,                                        \
+                               rows,                                           \
+                               z,                                              \
+                               groundSourceX,                                  \
+                               groundZ,                                        \
+                               groundRows,                                     \
+                               sheet,                                          \
+                               flag)                                           \
+    void name(Sint32 stage, Sint32 tick)                                       \
+    {                                                                          \
+        if (stage == BURST_STAGE_DYING_DOWN)                                   \
+        {                                                                      \
+            fdScriptPlaySound(SE_FLASH);                                       \
+            fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);         \
+            fdPaletteFadeInterpolate(60);                                      \
+            fdMapGridCopyMetatilesLayered(x, brokenZ, 8, rows, x, z);          \
+            fdMapGridCopyMetatileAttributes(                                   \
+                groundSourceX, groundZ, 8, groundRows, x, groundZ);            \
+            fdActorSetPos(sheet, 0, 0);                                        \
+            fdScriptSetFlag(flag);                                             \
+        }                                                                      \
+        if (tick > 96 && tick < 272 && tick % 30 == 0)                         \
+            scMarsLighthouseEntranceScatterIceChips(sheet);                    \
+        if (tick == 276)                                                       \
+        {                                                                      \
+            fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);           \
+            fdPaletteFadeInterpolate(20);                                      \
+        }                                                                      \
     }
 
-// Felix casts Burst on the big sheet of ice in the east of the main hall (metatiles (29, 43) and
-// (30, 43)), once the west torch's fireball has cracked it: it blows apart in fiery blasts and the
-// way past it is clear.
+// Felix casts Burst on the big sheet of ice in the east of the main hall
+// (metatiles (29, 43) and (30, 43)), once the west torch's fireball has cracked
+// it: it blows apart in fiery blasts and the way past it is clear.
 DEFINE_BURST_ICE_SHEET(MarsLighthouseEntranceBurstSecondIceSheet,
                        28,
                        92,
@@ -817,10 +867,11 @@ DEFINE_BURST_ICE_SHEET(MarsLighthouseEntranceBurstSecondIceSheet,
                        ACTOR_SECOND_ICE_SHEET,
                        FLAG_ENTRANCE_SECOND_SHEET_BURST)
 
-// Each time Felix pushes or Moves the white dragon statue along the flame chamber, west of the room
-// behind the burst ice wall, the game checks where it stands. Once it is under the last dragon head
-// at the chamber's east end (metatile (20, 7)), it settles a pixel south into the head's flames,
-// blocks them, and stays there from then on.
+// Each time Felix pushes or Moves the white dragon statue along the flame
+// chamber, west of the room behind the burst ice wall, the game checks where it
+// stands. Once it is under the last dragon head at the chamber's east end
+// (metatile (20, 7)), it settles a pixel south into the head's flames, blocks
+// them, and stays there from then on.
 void scMarsLighthouseEntrancePushStatueIntoFlames(Sint32 unused, Sint32 id)
 {
     if (id == ACTOR_PUSHED_STATUE)
@@ -838,30 +889,33 @@ void scMarsLighthouseEntrancePushStatueIntoFlames(Sint32 unused, Sint32 id)
     }
 }
 
-// Felix examines the Teleport Lapis chest, on the ledge above the north circle; besides the chest
-// opening as usual, Retreat stops working, and casting it answers "Retreat... It doesn't work
-// here." Retreat works again once the party enters another scene: every ordinary arrival clears the
-// flag (gmArrive), but walking on within this scene does not.
+// Felix examines the Teleport Lapis chest, on the ledge above the north circle;
+// besides the chest opening as usual, Retreat stops working, and casting it
+// answers "Retreat... It doesn't work here." Retreat works again once the party
+// enters another scene: every ordinary arrival clears the flag (gmArrive), but
+// walking on within this scene does not.
 void scMarsLighthouseEntranceBlockRetreatAtChest(void)
 {
     syGameFlagSet(FLAG_RETREAT_BLOCKED);
 }
 
-// Felix casts Teleport on the circle in the room of the Orihalcon chest: in a swirl of sparks he
-// appears on the hidden circle among the stone posts.
+// Felix casts Teleport on the circle in the room of the Orihalcon chest: in a
+// swirl of sparks he appears on the hidden circle among the stone posts.
 void scMarsLighthouseEntranceTeleportFromBalm(void)
 {
     scTeleportStartShimmer();
     fdTeleportPlaySparks();
     MainRoutineStateWork.teleportState = TELEPORT_ARRIVING;
-    scFieldScriptSetExitRequest(MARS_LIGHTHOUSE_BALM_TO_MARS_LIGHTHOUSE_HIDDEN_CIRCLE_NORTH_B);
+    scFieldScriptSetExitRequest(
+        MARS_LIGHTHOUSE_BALM_TO_MARS_LIGHTHOUSE_HIDDEN_CIRCLE_NORTH_B);
     scFieldScriptWait(40);
     scTeleportStopShimmer();
 }
 
-// Felix Moves the west one of the two white dragon statues beside the doorway onto Balm's black
-// ice: pushed west, it slides along the ice to the wall (x 152), where it will stop Felix's own
-// slides; pushed east from there, it slides back to its place by the doorway (x 200).
+// Felix Moves the west one of the two white dragon statues beside the doorway
+// onto Balm's black ice: pushed west, it slides along the ice to the wall (x
+// 152), where it will stop Felix's own slides; pushed east from there, it
+// slides back to its place by the doorway (x 200).
 void scMarsLighthouseEntranceSlideStatueOnIce(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -870,19 +924,21 @@ void scMarsLighthouseEntranceSlideStatueOnIce(Sint32 unused, Sint32 id)
     {
         actor->speedLimit   = toFIXED(1) / 4;
         actor->acceleration = toFIXED(1) / 8;
-        scFieldActorSetMoveTargetFX(actor, toFIXED(152), actor->y.fixed, toFIXED(792));
+        scFieldActorSetMoveTargetFX(
+            actor, toFIXED(152), actor->y.fixed, toFIXED(792));
     }
     if (FIELD_METATILE(actor->x.fixed) == ICE_STATUE_PUSHED_EAST_COLUMN)
     {
         actor->speedLimit   = toFIXED(1) / 4;
         actor->acceleration = toFIXED(1) / 8;
-        scFieldActorSetMoveTargetFX(actor, toFIXED(200), actor->y.fixed, toFIXED(792));
+        scFieldActorSetMoveTargetFX(
+            actor, toFIXED(200), actor->y.fixed, toFIXED(792));
     }
 }
 
-// Felix casts Blaze at the urn torch at the west end of the room beyond the first black ice: the
-// camera moves to the torch as it sends a fireball east toward the sheet of ice over the lower
-// passage.
+// Felix casts Blaze at the urn torch at the west end of the room beyond the
+// first black ice: the camera moves to the torch as it sends a fireball east
+// toward the sheet of ice over the lower passage.
 void scMarsLighthouseEntranceBlazeHiddenCircleWestTorch(void)
 {
     fdCameraSetSpeed(1);
@@ -890,7 +946,8 @@ void scMarsLighthouseEntranceBlazeHiddenCircleWestTorch(void)
     scMarsLighthouseEntranceShootFireballAtHiddenCircleIceSheet();
 }
 
-// The camera holds for two seconds on the sheet of ice the west torch's fireball cracks.
+// The camera holds for two seconds on the sheet of ice the west torch's
+// fireball cracks.
 void scMarsLighthouseEntranceWatchFireballCrackHiddenCircleIce(void)
 {
     FieldStateWork->psynergy = 0;
@@ -903,8 +960,8 @@ void scMarsLighthouseEntranceWatchFireballCrackHiddenCircleIce(void)
     fdScriptEnd();
 }
 
-// The west torch's fireball reaches the sheet of ice before the hidden circle's rooms, which cracks
-// with a crack of ice, unless Burst has broken it already.
+// The west torch's fireball reaches the sheet of ice before the hidden circle's
+// rooms, which cracks with a crack of ice, unless Burst has broken it already.
 void scMarsLighthouseEntranceCrackHiddenCircleIceSheet(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_HIDDEN_CIRCLE_ICE_SHEET);
@@ -919,15 +976,16 @@ void scMarsLighthouseEntranceCrackHiddenCircleIceSheet(void)
     }
 }
 
-// Felix casts Blaze at the urn torch under the great carved dragon face in the right-hand room of
-// ice cones: the torch sends a fireball rolling south through the ice.
+// Felix casts Blaze at the urn torch under the great carved dragon face in the
+// right-hand room of ice cones: the torch sends a fireball rolling south
+// through the ice.
 void scMarsLighthouseEntranceBlazeHiddenCircleEastTorch(void)
 {
     scMarsLighthouseEntranceShootFireballThroughIce();
 }
 
-// The camera follows the east torch's fireball south as it melts the ice in its path, and holds on
-// the cleared way.
+// The camera follows the east torch's fireball south as it melts the ice in its
+// path, and holds on the cleared way.
 void scMarsLighthouseEntranceWatchFireballMeltIce(void)
 {
     FieldStateWork->psynergy = 0;
@@ -945,35 +1003,38 @@ void scMarsLighthouseEntranceWatchFireballMeltIce(void)
     fdScriptEnd();
 }
 
-// Felix casts Teleport on the hidden circle among the stone posts: in a swirl of sparks he appears
-// on the circle in the room of the Orihalcon chest.
+// Felix casts Teleport on the hidden circle among the stone posts: in a swirl
+// of sparks he appears on the circle in the room of the Orihalcon chest.
 void scMarsLighthouseEntranceTeleportFromHiddenCircle(void)
 {
     scTeleportStartShimmer();
     fdTeleportPlaySparks();
     MainRoutineStateWork.teleportState = TELEPORT_ARRIVING;
-    scFieldScriptSetExitRequest(MARS_LIGHTHOUSE_HIDDEN_CIRCLE_TO_MARS_LIGHTHOUSE_BALM_NORTH_B);
+    scFieldScriptSetExitRequest(
+        MARS_LIGHTHOUSE_HIDDEN_CIRCLE_TO_MARS_LIGHTHOUSE_BALM_NORTH_B);
     scFieldScriptWait(40);
     scTeleportStopShimmer();
 }
 
-// While Felix's Reveal lasts, the teleport circle hidden in the floor among the room's six stone
-// posts shows (metatiles (53, 48) to (56, 50)).
+// While Felix's Reveal lasts, the teleport circle hidden in the floor among the
+// room's six stone posts shows (metatiles (53, 48) to (56, 50)).
 void scMarsLighthouseEntranceRevealTeleportCircle(void)
 {
     fdMapGridCopyMetatiles(53, 30, 4, 3, 53, 48);
     fdMapGridCopyMetatilesLayered(117, 30, 4, 3, 117, 48);
 }
 
-// As Reveal fades, the hidden teleport circle among the stone posts is covered again.
+// As Reveal fades, the hidden teleport circle among the stone posts is covered
+// again.
 void scMarsLighthouseEntranceHideTeleportCircle(void)
 {
     fdMapGridCopyMetatiles(53, 40, 4, 3, 53, 48);
     fdMapGridCopyMetatilesLayered(117, 45, 4, 3, 117, 48);
 }
 
-// Felix casts Burst on the sheet of ice the west torch's fireball cracked (metatiles (14, 42) and
-// (15, 42)): it blows apart in fiery blasts and the lower passage is open.
+// Felix casts Burst on the sheet of ice the west torch's fireball cracked
+// (metatiles (14, 42) and (15, 42)): it blows apart in fiery blasts and the
+// lower passage is open.
 DEFINE_BURST_ICE_SHEET(MarsLighthouseEntranceBurstHiddenCircleIceSheet,
                        12,
                        95,
@@ -985,7 +1046,8 @@ DEFINE_BURST_ICE_SHEET(MarsLighthouseEntranceBurstHiddenCircleIceSheet,
                        ACTOR_HIDDEN_CIRCLE_ICE_SHEET,
                        FLAG_HIDDEN_CIRCLE_SHEET_BURST)
 
-// The east torch's fireball melts the ice in its path and opens the way south to the doorway.
+// The east torch's fireball melts the ice in its path and opens the way south
+// to the doorway.
 void scMarsLighthouseEntranceMeltIceInPath(void)
 {
     fdMapGridCopyMetatileAttributes(35, 11, 3, 6, 53, 11);
@@ -994,16 +1056,16 @@ void scMarsLighthouseEntranceMeltIceInPath(void)
     fdScriptSetFlag(FLAG_HIDDEN_CIRCLE_ICE_MELTED);
 }
 
-// The fireball in the dragon face rooms' long hall has passed: the metatiles of its row are
-// cleared.
+// The fireball in the dragon face rooms' long hall has passed: the metatiles of
+// its row are cleared.
 void scMarsLighthouseEntranceClearFireballRow(void)
 {
     fdMapGridCopyMetatileAttributes(25, 9, 11, 3, 26, 9);
 }
 
-// Felix casts Teleport on the north circle of the dragon face's rooms (metatiles (12, 25) to (15,
-// 27)): in a swirl of sparks he appears on the south circle in the room below, by the dragon head
-// on its west wall.
+// Felix casts Teleport on the north circle of the dragon face's rooms
+// (metatiles (12, 25) to (15, 27)): in a swirl of sparks he appears on the
+// south circle in the room below, by the dragon head on its west wall.
 void scMarsLighthouseEntranceTeleportFromDragonFaceNorth(void)
 {
     scTeleportStartShimmer();
@@ -1014,8 +1076,9 @@ void scMarsLighthouseEntranceTeleportFromDragonFaceNorth(void)
     scTeleportStopShimmer();
 }
 
-// Felix casts Teleport on the south circle of the dragon face's rooms (metatiles (11, 44) to (14,
-// 46)), by the dragon head on its west wall: in a swirl of sparks he appears on the north circle.
+// Felix casts Teleport on the south circle of the dragon face's rooms
+// (metatiles (11, 44) to (14, 46)), by the dragon head on its west wall: in a
+// swirl of sparks he appears on the north circle.
 void scMarsLighthouseEntranceTeleportFromDragonFaceSouth(void)
 {
     scTeleportStartShimmer();
@@ -1026,16 +1089,19 @@ void scMarsLighthouseEntranceTeleportFromDragonFaceSouth(void)
     scTeleportStopShimmer();
 }
 
-// Felix Moves the white dragon statue on the ledge at the west of the south circle's room: pushed
-// one metatile east (metatile (5, 43)), it stands under the small dragon head on the wall and
-// blocks the flames it breathes at the urn torch, and stays there from then on.
-void scMarsLighthouseEntrancePushStatueIntoDragonFaceFlames(Sint32 unused, Sint32 id)
+// Felix Moves the white dragon statue on the ledge at the west of the south
+// circle's room: pushed one metatile east (metatile (5, 43)), it stands under
+// the small dragon head on the wall and blocks the flames it breathes at the
+// urn torch, and stays there from then on.
+void scMarsLighthouseEntrancePushStatueIntoDragonFaceFlames(Sint32 unused,
+                                                            Sint32 id)
 {
     if (id == ACTOR_PUSHED_STATUE)
     {
         ACTOR *actor = fdActorGet(ACTOR_PUSHED_STATUE);
 
-        if (FIELD_METATILE(actor->x.fixed) == DRAGON_FACE_STATUE_BLOCKING_COLUMN)
+        if (FIELD_METATILE(actor->x.fixed)
+            == DRAGON_FACE_STATUE_BLOCKING_COLUMN)
         {
             scFieldScriptWait(5);
             actor->z.fixed += toFIXED(1);
@@ -1044,22 +1110,24 @@ void scMarsLighthouseEntrancePushStatueIntoDragonFaceFlames(Sint32 unused, Sint3
     }
 }
 
-// Each tick of a fall through the floor: the mask sprite is drawn over Felix's metatile, so that he
-// sinks out of sight through the hole.
+// Each tick of a fall through the floor: the mask sprite is drawn over Felix's
+// metatile, so that he sinks out of sight through the hole.
 void scMarsLighthouseEntranceDrawHoleMask(void)
 {
     MAP_STATE *map     = RamHeapSlots->mapGrid;
     Sint32     x       = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
     Sint32     cameraZ = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     Sint32     originY = map->origin[1];
-    Sint32     tile    = VramCacheEntries[MarsLighthouseEntranceHoleMaskVram].offset >> 5;
-    ACTOR     *leader  = fdActorGet(MainRoutineStateWork.leaderActorId);
-    Sint32     y, z, depth, screenX, screenY;
-    Uint32    *word;
+    Sint32     tile =
+        VramCacheEntries[MarsLighthouseEntranceHoleMaskVram].offset >> 5;
+    ACTOR  *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
+    Sint32  y, z, depth, screenX, screenY;
+    Uint32 *word;
 
-    x       = FIELD_METATILE_ORIGIN(FIELD_METATILE(leader->x.fixed)) - x;
-    y       = fdMapGetTerrainHeight(0, leader->x.fixed, leader->z.fixed) - originY;
-    z       = FIELD_METATILE_ORIGIN(FIELD_METATILE(leader->z.fixed)) - cameraZ - originY;
+    x = FIELD_METATILE_ORIGIN(FIELD_METATILE(leader->x.fixed)) - x;
+    y = fdMapGetTerrainHeight(0, leader->x.fixed, leader->z.fixed) - originY;
+    z = FIELD_METATILE_ORIGIN(FIELD_METATILE(leader->z.fixed)) - cameraZ
+      - originY;
     screenY = z - y;
     screenX = FIXEDtoINT(x);
     screenY = FIXEDtoINT(screenY) + 16;
@@ -1070,14 +1138,15 @@ void scMarsLighthouseEntranceDrawHoleMask(void)
     screenY &= OBJ_Y_MASK;
     word     = MarsLighthouseEntranceHoleMaskSprite;
     *word++  = 0;
-    *word++  = screenY | OBJ_X(screenX) | OBJ_SIZE_16X32 | OBJ_MODE(OBJ_MODE_WINDOW);
-    *word    = tile | OBJ_PRIORITY(1);
+    *word++ =
+        screenY | OBJ_X(screenX) | OBJ_SIZE_16X32 | OBJ_MODE(OBJ_MODE_WINDOW);
+    *word = tile | OBJ_PRIORITY(1);
     syOAMAddSpriteAtDepthClamped(MarsLighthouseEntranceHoleMaskSprite, depth);
 }
 
-// Hides Felix's sprite below the floor as he drops through it: a sprite of colour 1 in a VRAM block
-// of its own, drawn each tick in the OBJ window over his metatile
-// (scMarsLighthouseEntranceDrawHoleMask).
+// Hides Felix's sprite below the floor as he drops through it: a sprite of
+// colour 1 in a VRAM block of its own, drawn each tick in the OBJ window over
+// his metatile (scMarsLighthouseEntranceDrawHoleMask).
 void scMarsLighthouseEntranceStartHoleMask(void)
 {
     Uint32 *buf  = syHeapAllocate(HOLE_MASK_BYTES);
@@ -1094,20 +1163,23 @@ void scMarsLighthouseEntranceStartHoleMask(void)
     sySetTickEvent(scMarsLighthouseEntranceDrawHoleMask, EVENT_PASS_TICK);
 }
 
-// Shows every layer and the sprites outside the windows, and every layer inside the sprite window.
-#define SET_SPRITE_WINDOW_LAYERS()                                                                 \
-    do                                                                                             \
-    {                                                                                              \
-        Uint16 winout = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3  \
-                      | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1                   \
-                      | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_BG3;                                     \
-        REG_WINOUT = winout;                                                                       \
+// Shows every layer and the sprites outside the windows, and every layer inside
+// the sprite window.
+#define SET_SPRITE_WINDOW_LAYERS()                                             \
+    do                                                                         \
+    {                                                                          \
+        Uint16 winout = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 \
+                      | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ                    \
+                      | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1                  \
+                      | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_BG3;                 \
+        REG_WINOUT    = winout;                                                \
     } while (0)
 
-// Felix walks onto one of the purple holes on the upper floor of the dragon face's rooms (metatiles
-// (15, 43) to (16, 46) east of the south circle, and (54, 8) to (55, 11) in the long hall):
-// startled, he raises his arms and sinks out of sight, the screen closes in on him, and he drops
-// into a room of the dragons' hall below, landing in a puff of dust. The metatile's behaviour is
+// Felix walks onto one of the purple holes on the upper floor of the dragon
+// face's rooms (metatiles (15, 43) to (16, 46) east of the south circle, and
+// (54, 8) to (55, 11) in the long hall): startled, he raises his arms and sinks
+// out of sight, the screen closes in on him, and he drops into a room of the
+// dragons' hall below, landing in a puff of dust. The metatile's behaviour is
 // the exit he takes.
 void scMarsLighthouseEntranceFallIntoHole(Sint32 exitId)
 {
@@ -1141,8 +1213,8 @@ void scMarsLighthouseEntranceFallIntoHole(Sint32 exitId)
         metatiles = map->layers[actor->layer & 3].metatiles;
     else
         metatiles = buf;
-    // Unless the metatile south of him is a hole too, his sinking sprite would hang over the floor
-    // in front of the hole: the mask hides it.
+    // Unless the metatile south of him is a hole too, his sinking sprite would
+    // hang over the floor in front of the hole: the mask hides it.
     metatiles += x + (z << 7) + MAPGRID_SIZE;
     if (!(metatiles->attributeB & MAP_METATILE_FLOOR_HOLE))
     {
@@ -1150,7 +1222,8 @@ void scMarsLighthouseEntranceFallIntoHole(Sint32 exitId)
         REG_DISPCNT |= DISPCNT_OBJWIN_ON;
         scMarsLighthouseEntranceStartHoleMask();
     }
-    fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
+    fdActorSetAnimation(MainRoutineStateWork.leaderActorId,
+                        ANIM_LEADER_ARMS_RAISED);
     scFieldScriptWait(16);
     for (i = 0; i < SINK_TICKS; i++)
     {
@@ -1162,7 +1235,8 @@ void scMarsLighthouseEntranceFallIntoHole(Sint32 exitId)
         sySynch(1);
     }
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     scFieldScriptSetExitRequest(exitId);
@@ -1178,24 +1252,26 @@ extern CUE    MarsLighthouseHiddenCircleCues[];
 extern CUE    MarsLighthouseDragonFaceCues[];
 extern CUE    MarsLighthouseCrackedIceCues[];
 
-// Felix steps onto metatile (52, 8) in the dragon face rooms' long hall, at the head of the slide
-// down the ice: with a click the dragon face wakes, and the game can no longer be saved. Great
-// fireballs roll east along the ice towards him, shattering the ice blocks in their way and
-// bursting into flames at the hall's east end, and the face crawls along the hall's north wall,
-// coming east almost to Felix, then turning and crawling back west out of sight, still spitting
-// fire. Felix has to cross the ice ahead of it. While he stays at the head of the slide nothing
-// else happens to him.
+// Felix steps onto metatile (52, 8) in the dragon face rooms' long hall, at the
+// head of the slide down the ice: with a click the dragon face wakes, and the
+// game can no longer be saved. Great fireballs roll east along the ice towards
+// him, shattering the ice blocks in their way and bursting into flames at the
+// hall's east end, and the face crawls along the hall's north wall, coming east
+// almost to Felix, then turning and crawling back west out of sight, still
+// spitting fire. Felix has to cross the ice ahead of it. While he stays at the
+// head of the slide nothing else happens to him.
 void          scMarsLighthouseEntranceWakeDragonFace(void)
 {
     fdScriptPlaySound(SE_BUTTON_PRESS);
     fdScriptSetFlag(FLAG_NO_PLACE_TO_SAVE);
-    fdActorSetScript(ACTOR_DRAGON_FACE, MarsLighthouseEntranceDragonFaceCrawlsWest);
+    fdActorSetScript(ACTOR_DRAGON_FACE,
+                     MarsLighthouseEntranceDragonFaceCrawlsWest);
     scFlameThrowerSet(0, FLAME_FORWARD | 3);
     fdScriptSetFlag(FLAG_DRAGON_FACE_AWAKE);
 }
 
-// Stepping onto the black ice in the dragon face rooms' long hall, Felix slides on across it; if
-// a fireball has hit him he rides along with it.
+// Stepping onto the black ice in the dragon face rooms' long hall, Felix slides
+// on across it; if a fireball has hit him he rides along with it.
 void scMarsLighthouseEntranceSlideFromEdge(void)
 {
     scLeaderSlideOnIceFromEdge();
@@ -1204,10 +1280,11 @@ void scMarsLighthouseEntranceSlideFromEdge(void)
 
 void syGameFlagSetByte(Sint32 flag, Sint32 value);
 
-// Felix drops through a cracked tile of the cracked ice room: startled, he raises his arms and
-// sinks out of sight, and lands in the room below. The metatile he fell through is kept, so the
-// landing room can place him under it; `metatile` is the one south of it, which tells whether his
-// sinking sprite needs the hole's mask.
+// Felix drops through a cracked tile of the cracked ice room: startled, he
+// raises his arms and sinks out of sight, and lands in the room below. The
+// metatile he fell through is kept, so the landing room can place him under it;
+// `metatile` is the one south of it, which tells whether his sinking sprite
+// needs the hole's mask.
 void scMarsLighthouseEntranceFallThroughCrack(const MAP_METATILE *metatile)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1220,8 +1297,9 @@ void scMarsLighthouseEntranceFallThroughCrack(const MAP_METATILE *metatile)
     scFieldScriptEndLastingPsynergy(0);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 0);
     leader->update = NULL;
-    scFieldActorShowEmote(
-        MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    scFieldActorShowEmote(MainRoutineStateWork.leaderActorId,
+                          EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                          0);
     fdActorSelectAnimation(leader, ANIM_LEADER_WALK_BACKWARDS);
     fdActorSetAnimationSpeed(leader, ANIM_STEP_NORMAL * 3);
     sySynch(30);
@@ -1230,16 +1308,18 @@ void scMarsLighthouseEntranceFallThroughCrack(const MAP_METATILE *metatile)
     if ((metatile->attributeB & MAP_METATILE_FLOOR_HOLE) == 0)
     {
         {
-            Uint16 winout = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
-                          | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_BG0
-                          | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_BG3;
+            Uint16 winout =
+                WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
+                | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_BG0
+                | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_BG3;
 
             REG_WINOUT = winout;
         }
         REG_DISPCNT |= DISPCNT_OBJWIN_ON;
         scMarsLighthouseEntranceStartHoleMask();
     }
-    fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
+    fdActorSetAnimation(MainRoutineStateWork.leaderActorId,
+                        ANIM_LEADER_ARMS_RAISED);
     scFieldScriptWait(16);
     for (i = 0; i < SINK_TICKS; i++)
     {
@@ -1251,25 +1331,28 @@ void scMarsLighthouseEntranceFallThroughCrack(const MAP_METATILE *metatile)
         sySynch(1);
     }
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     scFieldScriptSetExitRequest(
         MARS_LIGHTHOUSE_CRACKED_ICE_TO_MARS_LIGHTHOUSE_STAR_ROOM_NORTHWEST_B);
 }
 
-// Felix walks onto one of the pillar tops of the cracked ice room's jumping puzzle (metatiles (13,
-// 28), (7, 30), (11, 34), (8, 36) and (14, 37)): he hops on across the gap the way he is walking
-// where there is somewhere to land, and otherwise slides on as on ice.
+// Felix walks onto one of the pillar tops of the cracked ice room's jumping
+// puzzle (metatiles (13, 28), (7, 30), (11, 34), (8, 36) and (14, 37)): he hops
+// on across the gap the way he is walking where there is somewhere to land, and
+// otherwise slides on as on ice.
 void scMarsLighthouseEntranceJumpOrSlide(void)
 {
     fdTryJumpForward();
     fdLeaderSlideOnIceAhead();
 }
 
-// Felix steps on one of the pale cracked tiles among the pillar tops of the cracked ice room (on
-// its upper floor, metatiles (8, 29) to (14, 38)): those that give way drop him through to the room
-// below, as scMarsLighthouseEntranceFallThroughCrack shows; the others hold.
+// Felix steps on one of the pale cracked tiles among the pillar tops of the
+// cracked ice room (on its upper floor, metatiles (8, 29) to (14, 38)): those
+// that give way drop him through to the room below, as
+// scMarsLighthouseEntranceFallThroughCrack shows; the others hold.
 void scMarsLighthouseEntranceCheckCrackedFloor(void)
 {
     MAP_STATE          *map   = RamHeapSlots->mapGrid;
@@ -1315,8 +1398,8 @@ const CUE *scGetCues(void)
 
 extern Sint16 MarsLighthouseEntranceDragonFireOn;
 
-// The dragon face at the west end of the long hall breathes fire for a second and stops for four,
-// in turn.
+// The dragon face at the west end of the long hall breathes fire for a second
+// and stops for four, in turn.
 void          scMarsLighthouseEntrancePulseDragonFire(void)
 {
     if (MarsLighthouseEntranceDragonFireTimer < 60)
@@ -1349,7 +1432,8 @@ void scMarsLighthouseEntranceFlickerDragonFace(ACTOR *actor)
     }
 }
 
-// An ice cone the dragon face's fireball reaches spins and flies off east, shrinking.
+// An ice cone the dragon face's fireball reaches spins and flies off east,
+// shrinking.
 void scMarsLighthouseEntranceFlingIceCone(ACTOR *actor)
 {
     FIELD_SPR *sprite  = actor->sprite;
@@ -1371,8 +1455,8 @@ void scMarsLighthouseEntranceFlingIceCone(ACTOR *actor)
     }
 }
 
-// An ice cone waits until the dragon face's fireball comes within 32 pixels across, then is flung
-// away.
+// An ice cone waits until the dragon face's fireball comes within 32 pixels
+// across, then is flung away.
 void scMarsLighthouseEntranceWaitForDragonFace(ACTOR *actor)
 {
     if (ABS(actor->x.fixed - actor->watchedActor->actor.x.fixed) > toFIXED(32))
@@ -1381,17 +1465,21 @@ void scMarsLighthouseEntranceWaitForDragonFace(ACTOR *actor)
     actor->update = (OBJECT_UPDATE)scMarsLighthouseEntranceFlingIceCone;
 }
 
-// Each tick in the dragon face's rooms: once the dragon face's fireball has hit Felix on the ice,
-// he sits blinking on it, red, as it carries him east across the ice to the hole at its end, where
-// "!" shows over him and he falls through to the room below; his own slide on the ice is held
-// stopped meanwhile, so that only the fireball moves him.
+// Each tick in the dragon face's rooms: once the dragon face's fireball has hit
+// Felix on the ice, he sits blinking on it, red, as it carries him east across
+// the ice to the hole at its end, where "!" shows over him and he falls through
+// to the room below; his own slide on the ice is held stopped meanwhile, so
+// that only the fireball moves him.
 void scMarsLighthouseEntranceStopSlideWhileRiding(void)
 {
     if (scFlameThrowersHasHitLeader())
         scLeaderSetSlideStopped(1);
 }
 
-void          scFlameThrowersStart(Uint16 *targets, Uint16 *stops, Sint32 onStopped, Sint32 hitCue);
+void          scFlameThrowersStart(Uint16 *targets,
+                                   Uint16 *stops,
+                                   Sint32  onStopped,
+                                   Sint32  hitCue);
 void          scFlameThrowerSetPuffsOffScreen(Sint32 index, Sint16 value);
 void          scPaletteSetColorsFade(Uint16 *slots,
                                      Uint16 *colours,
@@ -1465,13 +1553,15 @@ Sint32        scInit(void)
         else if (fdScriptGetFlag(FLAG_ICE_SHAFT_GROUND))
         {
             fdScriptSetFlag(FLAG_ENTRANCE_SHEET_CRACKED);
-            fdActorGet(ACTOR_ICE_SHEET)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+            fdActorGet(ACTOR_ICE_SHEET)->priorityFlags |=
+                ACTOR_PRIORITY_UNDERFOOT;
         }
         else
         {
             fdActorSetPos(ACTOR_ICE_SHEET, 0, 0);
         }
-        fdActorGet(ACTOR_SECOND_ICE_SHEET)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGet(ACTOR_SECOND_ICE_SHEET)->priorityFlags |=
+            ACTOR_PRIORITY_UNDERFOOT;
         scFieldActorSetSpritePriority(ACTOR_SECOND_ICE_SHEET, 2);
         if (fdScriptGetFlag(FLAG_ENTRANCE_SECOND_SHEET_BURST))
         {
@@ -1499,7 +1589,8 @@ Sint32        scInit(void)
             fdActorSetPos(ACTOR_UNLIT_TORCH, 0, 0);
         else
             fdActorSetPos(ACTOR_LIT_TORCH, 0, 0);
-        if (entrance == MARS_LIGHTHOUSE_ENTRANCE_FROM_MARS_LIGHTHOUSE_ICE_SHAFT_EAST)
+        if (entrance
+            == MARS_LIGHTHOUSE_ENTRANCE_FROM_MARS_LIGHTHOUSE_ICE_SHAFT_EAST)
         {
             fdScriptStart();
             scFieldScriptEndLastingPsynergy(0);
@@ -1507,7 +1598,8 @@ Sint32        scInit(void)
             fdMapGridSetShake(0, 2, 1);
             fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
             fdActorSetPos(ACTOR_ICE_SHEET, 0, 0);
-            fdActorGet(ACTOR_ICE_SHEET)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+            fdActorGet(ACTOR_ICE_SHEET)->priorityFlags |=
+                ACTOR_PRIORITY_UNDERFOOT;
             fdScriptStartScreenTransition();
             fdScriptWaitTransitionTicks();
             actor = fdActorGet(ACTOR_ICE_SHEET);
@@ -1521,7 +1613,8 @@ Sint32        scInit(void)
             fdScriptSetFlag(FLAG_ICE_SHAFT_GROUND);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
             scFieldScriptWait(120);
-            scFieldScriptSetExitRequest(MARS_LIGHTHOUSE_ENTRANCE_TO_MARS_LIGHTHOUSE_ICE_SHAFT_EAST);
+            scFieldScriptSetExitRequest(
+                MARS_LIGHTHOUSE_ENTRANCE_TO_MARS_LIGHTHOUSE_ICE_SHAFT_EAST);
             fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
         }
     }
@@ -1529,12 +1622,14 @@ Sint32        scInit(void)
     {
         fdEffectStartBlankOverlay(0);
         if (entrance == BALM_EAST_HALL_NORTH_ENTRANCE
-            || entrance == MARS_LIGHTHOUSE_BALM_FROM_MARS_LIGHTHOUSE_HIDDEN_CIRCLE_SOUTH)
+            || entrance
+                   == MARS_LIGHTHOUSE_BALM_FROM_MARS_LIGHTHOUSE_HIDDEN_CIRCLE_SOUTH)
         {
-            scFlameThrowersStart(MarsLighthouseBalmFlameThrowers,
-                                 MarsLighthouseBalmFlameStops,
-                                 (Sint32)scMarsLighthouseEntranceShootBalmFireball,
-                                 STEP_CUE_FLAME_HIT);
+            scFlameThrowersStart(
+                MarsLighthouseBalmFlameThrowers,
+                MarsLighthouseBalmFlameStops,
+                (Sint32)scMarsLighthouseEntranceShootBalmFireball,
+                STEP_CUE_FLAME_HIT);
             scFlameThrowerSetPuffsOffScreen(0, 1);
         }
         scMarsLighthouseEntrancePlaceIceCones(MarsLighthouseBalmIceCones);
@@ -1542,7 +1637,8 @@ Sint32        scInit(void)
     else if (scene == SCENE_MARS_LIGHTHOUSE_HIDDEN_CIRCLE)
     {
         fdEffectStartBlankOverlay(0);
-        fdActorGet(ACTOR_HIDDEN_CIRCLE_ICE_SHEET)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGet(ACTOR_HIDDEN_CIRCLE_ICE_SHEET)->priorityFlags |=
+            ACTOR_PRIORITY_UNDERFOOT;
         if (fdScriptGetFlag(FLAG_HIDDEN_CIRCLE_SHEET_BURST))
         {
             fdMapGridCopyMetatilesLayered(12, 95, 8, 6, 12, 101);
@@ -1565,38 +1661,46 @@ Sint32        scInit(void)
         fdEffectStartBlankOverlay(0);
         if (entrance == DRAGON_FACE_SOUTHWEST_FROM_SOUTHEAST
             || entrance == DRAGON_FACE_SOUTHWEST_FROM_MIDDLE_EAST
-            || entrance == MARS_LIGHTHOUSE_DRAGON_FACE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_SOUTHEAST
+            || entrance
+                   == MARS_LIGHTHOUSE_DRAGON_FACE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_SOUTHEAST
             || entrance == DRAGON_FACE_SOUTH_CIRCLE)
         {
-            scFlameThrowersStart(MarsLighthouseDragonFaceUpperFlameThrowers,
-                                 MarsLighthouseDragonFaceUpperFlameStops,
-                                 (Sint32)scMarsLighthouseEntranceShootDragonFaceUpperFireball,
-                                 STEP_CUE_FLAME_HIT);
+            scFlameThrowersStart(
+                MarsLighthouseDragonFaceUpperFlameThrowers,
+                MarsLighthouseDragonFaceUpperFlameStops,
+                (Sint32)scMarsLighthouseEntranceShootDragonFaceUpperFireball,
+                STEP_CUE_FLAME_HIT);
             scFlameThrowerSetPuffsOffScreen(0, 1);
         }
         if (entrance == MARS_LIGHTHOUSE_DRAGON_FACE_FROM_MARS_LIGHTHOUSE_BALM
-            || entrance == MARS_LIGHTHOUSE_DRAGON_FACE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_NORTHWEST
+            || entrance
+                   == MARS_LIGHTHOUSE_DRAGON_FACE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_NORTHWEST
             || entrance == DRAGON_FACE_NORTH_FROM_MIDDLE_WEST)
         {
             ACTOR *target;
 
-            scFlameThrowersStart(MarsLighthouseDragonFaceLowerFlameThrowers,
-                                 MarsLighthouseDragonFaceLowerFlameStops,
-                                 (Sint32)scMarsLighthouseEntranceShootDragonFaceLowerFireball,
-                                 STEP_CUE_FLAME_HIT);
+            scFlameThrowersStart(
+                MarsLighthouseDragonFaceLowerFlameThrowers,
+                MarsLighthouseDragonFaceLowerFlameStops,
+                (Sint32)scMarsLighthouseEntranceShootDragonFaceLowerFireball,
+                STEP_CUE_FLAME_HIT);
             scFlameThrowerSetPuffsOffScreen(0, 1);
             if (entrance == DRAGON_FACE_NORTH_FROM_MIDDLE_WEST)
             {
-                fdActorSetScript(ACTOR_DRAGON_FACE, MarsLighthouseEntranceDragonFaceAtWestEnd);
+                fdActorSetScript(ACTOR_DRAGON_FACE,
+                                 MarsLighthouseEntranceDragonFaceAtWestEnd);
                 scFlameThrowerSet(0, FLAME_FORWARD | 3);
-                sySetTickEvent(scMarsLighthouseEntrancePulseDragonFire, EVENT_PASS_TICK);
+                sySetTickEvent(scMarsLighthouseEntrancePulseDragonFire,
+                               EVENT_PASS_TICK);
                 fdScriptSetFlag(FLAG_NO_PLACE_TO_SAVE);
             }
-            sySetTickEvent(scMarsLighthouseEntranceStopSlideWhileRiding, EVENT_PASS_TICK);
+            sySetTickEvent(scMarsLighthouseEntranceStopSlideWhileRiding,
+                           EVENT_PASS_TICK);
             fdActorGet(ACTOR_DRAGON_FACE)->update =
                 (OBJECT_UPDATE)scMarsLighthouseEntranceFlickerDragonFace;
             scFlameThrowersSetMode(1);
-            scMarsLighthouseEntrancePlaceIceCones(MarsLighthouseDragonFaceIceCones);
+            scMarsLighthouseEntrancePlaceIceCones(
+                MarsLighthouseDragonFaceIceCones);
             target = fdActorGet(ACTOR_DRAGON_FACE_FIREBALL);
             fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_A)->update =
                 (OBJECT_UPDATE)scMarsLighthouseEntranceWaitForDragonFace;
@@ -1610,14 +1714,21 @@ Sint32        scInit(void)
                 (OBJECT_UPDATE)scMarsLighthouseEntranceWaitForDragonFace;
             fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_F)->update =
                 (OBJECT_UPDATE)scMarsLighthouseEntranceWaitForDragonFace;
-            fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_A)->watchedActor = (FIELD_OBJECT *)target;
-            fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_B)->watchedActor = (FIELD_OBJECT *)target;
-            fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_C)->watchedActor = (FIELD_OBJECT *)target;
-            fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_D)->watchedActor = (FIELD_OBJECT *)target;
-            fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_E)->watchedActor = (FIELD_OBJECT *)target;
-            fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_F)->watchedActor = (FIELD_OBJECT *)target;
+            fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_A)->watchedActor =
+                (FIELD_OBJECT *)target;
+            fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_B)->watchedActor =
+                (FIELD_OBJECT *)target;
+            fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_C)->watchedActor =
+                (FIELD_OBJECT *)target;
+            fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_D)->watchedActor =
+                (FIELD_OBJECT *)target;
+            fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_E)->watchedActor =
+                (FIELD_OBJECT *)target;
+            fdActorGet(ACTOR_DRAGON_FACE_ICE_CONE_F)->watchedActor =
+                (FIELD_OBJECT *)target;
         }
-        fdActorGet(ACTOR_UPPER_FLAME_THROWER)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGet(ACTOR_UPPER_FLAME_THROWER)->priorityFlags |=
+            ACTOR_PRIORITY_UNDERFOOT;
         if (fdScriptGetFlag(FLAG_DRAGON_FACE_STATUE_BLOCKS_FLAMES))
             fdActorSetPos(ACTOR_PUSHED_STATUE, 88, 696);
     }
@@ -1625,7 +1736,8 @@ Sint32        scInit(void)
     {
         fdEffectStartBlankOverlay(0);
     }
-    if (scene == SCENE_MARS_LIGHTHOUSE_DRAGON_FACE && entrance == DRAGON_FACE_SOUTH_CIRCLE)
+    if (scene == SCENE_MARS_LIGHTHOUSE_DRAGON_FACE
+        && entrance == DRAGON_FACE_SOUTH_CIRCLE)
         fdScriptClearFlag(FLAG_FIELD_HANDLING_REQUESTS);
     scPaletteSetColorsFade(TeleportCirclePaletteSlots,
                            TeleportCircleColors,
@@ -1644,12 +1756,14 @@ extern Sint32 MarsLighthouseEntranceFireballToIceSheet[];
 Sint32        scPrepareMap(void)
 {
     if (fdScriptGetFlag(FLAG_MARS_LIGHTHOUSE_THAWED))
-        fdMapCopyPalette(MainRoutineStateWork.mapId + MARS_LIGHTHOUSE_THAWED_MAPS, (Sint32)BG_PLTT);
+        fdMapCopyPalette(MainRoutineStateWork.mapId
+                             + MARS_LIGHTHOUSE_THAWED_MAPS,
+                         (Sint32)BG_PLTT);
     return 0;
 }
 
-// The flames of the dragon face rooms' dragon head reach the urn torch below it, and its fireball
-// sets off east.
+// The flames of the dragon face rooms' dragon head reach the urn torch below
+// it, and its fireball sets off east.
 void scMarsLighthouseEntranceShootDragonFaceUpperFireball(void)
 {
     scActorAttach(ACTOR_UPPER_TORCH,
@@ -1659,8 +1773,8 @@ void scMarsLighthouseEntranceShootDragonFaceUpperFireball(void)
                   MarsLighthouseDragonFaceUpperFireballPath);
 }
 
-// The flames reach the urn torch at the west end of the long hall, and its fireball sets off east
-// along the hall.
+// The flames reach the urn torch at the west end of the long hall, and its
+// fireball sets off east along the hall.
 void scMarsLighthouseEntranceShootDragonFaceLowerFireball(void)
 {
     scActorAttach(ACTOR_LOWER_TORCH,
@@ -1670,8 +1784,8 @@ void scMarsLighthouseEntranceShootDragonFaceLowerFireball(void)
                   MarsLighthouseDragonFaceLowerFireballPath);
 }
 
-// The dragon head's flames reach the urn torch at the head of the corridor of ice cones in Balm's
-// rooms, and its fireball sets off south down it.
+// The dragon head's flames reach the urn torch at the head of the corridor of
+// ice cones in Balm's rooms, and its fireball sets off south down it.
 void scMarsLighthouseEntranceShootBalmFireball(void)
 {
     scActorAttach(ACTOR_BALM_TORCH,
@@ -1792,15 +1906,17 @@ void scMarsLighthouseEntranceKnockBackIfHit(void)
         fdLeaderKnockBack();
 }
 
-// A rolling fireball hits Felix in Balm's corridor of ice cones or the dragon face's rooms: the
-// party takes damage, and he sits blinking on the fireball and is carried along with it until it
-// stops (FLAME_HIT_STATE.car), kept to a metatile's centre over rounded ground.
+// A rolling fireball hits Felix in Balm's corridor of ice cones or the dragon
+// face's rooms: the party takes damage, and he sits blinking on the fireball
+// and is carried along with it until it stops (FLAME_HIT_STATE.car), kept to a
+// metatile's centre over rounded ground.
 Sint32 scMarsLighthouseEntranceRideFireball(void)
 {
     FIELD_STATE     *state = RamHeapSlots->fieldState;
     FLAME_HIT_STATE *ride;
     ACTOR           *leader;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
+    // touches.
     Sint32           frame[3];
 
     if (state->transitionActive == 0)
@@ -1817,8 +1933,8 @@ Sint32 scMarsLighthouseEntranceRideFireball(void)
 #if FIX_FUNCTION_SIGNATURES
     gmPartyTakeFallDamage();
 #else
-    // UB: the fall damage takes no arguments and returns nothing; it is passed the arguments it
-    // gives fdPartyAddHp.
+    // UB: the fall damage takes no arguments and returns nothing; it is passed
+    // the arguments it gives fdPartyAddHp.
     ((Sint32 (*)())gmPartyTakeFallDamage)(-FALL_DAMAGE, 0);
 #endif
     fdCameraSetSpeed(7);
@@ -1842,9 +1958,11 @@ Sint32 scMarsLighthouseEntranceRideFireball(void)
         else
         {
             if (ride->car->stepX != 0)
-                leader->x.fixed = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+                leader->x.fixed =
+                    (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
             if (ride->car->stepZ != 0)
-                leader->z.fixed = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+                leader->z.fixed =
+                    (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         }
         ride->active = 0;
         sySynch(1);
@@ -1853,16 +1971,17 @@ Sint32 scMarsLighthouseEntranceRideFireball(void)
     leader->update = NULL;
     fdActorSetSpriteColorMode(leader, SPRITE_COLOR_NORMAL);
     ride->active = 0;
-    // UB: no value is returned; the cue that runs it and scMarsLighthouseEntranceRideFireballIfHit
-    // read none.
+    // UB: no value is returned; the cue that runs it and
+    // scMarsLighthouseEntranceRideFireballIfHit read none.
 #if FIX_FUNCTION_SIGNATURES
     return 0;
 #endif
 }
 
-// Stepping onto the south circle of the dragon face's rooms while a fireball has hit him, Felix is
-// carried along with it (scMarsLighthouseEntranceRideFireball); otherwise nothing happens. The
-// slide from the ice's edge asks the same, ignoring the answer.
+// Stepping onto the south circle of the dragon face's rooms while a fireball
+// has hit him, Felix is carried along with it
+// (scMarsLighthouseEntranceRideFireball); otherwise nothing happens. The slide
+// from the ice's edge asks the same, ignoring the answer.
 Bool scMarsLighthouseEntranceRideFireballIfHit(void)
 {
     if (FLAME_THROWERS_STATE->active)
@@ -1890,15 +2009,20 @@ extern Uint32 IceChipsScript[];
 
 #include "shared/actor_roll_and_crumble.c"
 
-// Sends a sparkle from a torch along its path, at whose end it sets a fireball rolling toward
-// `facing` (scActorPark). Its callers take it as returning a word; it returns none.
-Sint32
-scActorAttach(Sint32 torchId, Sint32 sparkleId, Sint32 fireballId, Sint32 facing, const void *path)
+// Sends a sparkle from a torch along its path, at whose end it sets a fireball
+// rolling toward `facing` (scActorPark). Its callers take it as returning a
+// word; it returns none.
+Sint32 scActorAttach(Sint32      torchId,
+                     Sint32      sparkleId,
+                     Sint32      fireballId,
+                     Sint32      facing,
+                     const void *path)
 {
     ACTOR *src   = fdActorGet(torchId);
     ACTOR *actor = fdActorGet(sparkleId);
 
-    scFieldActorSetPosAndResetMotion(actor, src->x.fixed, src->y.fixed, src->z.fixed);
+    scFieldActorSetPosAndResetMotion(
+        actor, src->x.fixed, src->y.fixed, src->z.fixed);
     fdActorStartScript(actor, path);
     fdActorSetSpriteFlags(actor, 0);
     actor->motionFlags = 0;
@@ -1945,9 +2069,9 @@ void scLeaderSetSlideStopped(Sint32 value)
 #undef DEFINE_BURST_ICE_SHEET
 extern Sint32 FieldEffectDurationScripts[];
 
-// Puts a short-lived effect sprite, dust unless `options` names another, at a point, moving off at
-// the velocity given and drawn at the leader's priority: this overlay's own copy of
-// field_effect_spawn.c.
+// Puts a short-lived effect sprite, dust unless `options` names another, at a
+// point, moving off at the velocity given and drawn at the leader's priority:
+// this overlay's own copy of field_effect_spawn.c.
 void          scFieldEffectSpawn(Sint32                x,
                                  Sint32                y,
                                  Sint32                z,
@@ -1965,13 +2089,15 @@ void          scFieldEffectSpawn(Sint32                x,
     if ((flags & EFFECT_USE_TYPE) != 0 && options != 0)
         effect = (FIELD_EFFECT *)syImportActorCreate(options->type, x, y, z);
     else
-        effect = (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
+        effect =
+            (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
     if (effect == 0)
         return;
 
     sprite = effect->sprite;
     fdActorSelectAnimation(effect, (flags + 1) & EFFECT_SCRIPT_MASK);
-    fdActorStartScript(effect, FieldEffectDurationScripts[flags & EFFECT_SCRIPT_MASK]);
+    fdActorStartScript(effect,
+                       FieldEffectDurationScripts[flags & EFFECT_SCRIPT_MASK]);
     effect->motionFlags = 0;
     fdActorSetSpriteFlags(effect, 0);
     effect->update     = fdEffectUpdateMotionScaleAndSpin;
@@ -2008,12 +2134,14 @@ void          scFieldEffectSpawn(Sint32                x,
         if ((flags & EFFECT_USE_START_SCALE) != 0)
         {
             effect->scaleRateX = (target - effect->scaleX) / ticks;
-            effect->scaleRateY = (options->targetScaleY - effect->scaleY) / script[3];
+            effect->scaleRateY =
+                (options->targetScaleY - effect->scaleY) / script[3];
         }
         else
         {
             effect->scaleRateX = (target - toFIXED(1)) / ticks;
-            effect->scaleRateY = (options->targetScaleY - toFIXED(1)) / script[3];
+            effect->scaleRateY =
+                (options->targetScaleY - toFIXED(1)) / script[3];
         }
     }
     if ((flags & EFFECT_USE_SCRIPT) != 0)
@@ -2056,15 +2184,17 @@ void scCrackedTileFall(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry)
     actor->motionFlags = 0;
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 0);
     {
-        Uint32 winout = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3
-                      | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2
+        Uint32 winout = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
+                      | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_BG0
+                      | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2
                       | WINOUT_WINOBJ_BG3;
 
-        REG_WINOUT = winout;
+        REG_WINOUT    = winout;
     }
     REG_DISPCNT  |= DISPCNT_OBJWIN_ON;
     table->shown  = 1;
-    fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
+    fdActorSetAnimation(MainRoutineStateWork.leaderActorId,
+                        ANIM_LEADER_ARMS_RAISED);
     scFieldScriptWait(16);
     for (x = 0; x < SINK_TICKS; x++)
     {
@@ -2077,7 +2207,8 @@ void scCrackedTileFall(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry)
     }
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
     table->shown                                                      = 0;
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
 }
@@ -2848,7 +2979,9 @@ CUE MarsLighthouseIceShaftCues[] = {
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER,
      ICE_SHAFT_EAST_TO_NORTHWEST, CONDITION_ALWAYS,
      ICE_SHAFT_EAST_TO_NORTHWEST},
-    {CUE_EXIT, ICE_SHAFT_NORTHWEST_TO_EAST, CONDITION_ALWAYS, ICE_SHAFT_NORTHWEST_TO_EAST},
+    {CUE_EXIT,
+     ICE_SHAFT_NORTHWEST_TO_EAST, CONDITION_ALWAYS,
+     ICE_SHAFT_NORTHWEST_TO_EAST},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      MARS_LIGHTHOUSE_ICE_SHAFT_TO_MARS_LIGHTHOUSE_BALM_WEST, CONDITION_ALWAYS,
      MARS_LIGHTHOUSE_ICE_SHAFT_TO_MARS_LIGHTHOUSE_BALM_WEST},
@@ -2858,12 +2991,17 @@ CUE MarsLighthouseIceShaftCues[] = {
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER,
      ICE_SHAFT_WEST_TO_NORTHWEST, CONDITION_ALWAYS,
      ICE_SHAFT_WEST_TO_NORTHWEST},
-    {CUE_EXIT, ICE_SHAFT_NORTHWEST_TO_WEST, CONDITION_ALWAYS, ICE_SHAFT_NORTHWEST_TO_WEST},
+    {CUE_EXIT,
+     ICE_SHAFT_NORTHWEST_TO_WEST, CONDITION_ALWAYS,
+     ICE_SHAFT_NORTHWEST_TO_WEST},
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER,
      ICE_SHAFT_EAST_TO_NORTHEAST, CONDITION_ALWAYS,
      ICE_SHAFT_EAST_TO_NORTHEAST},
-    {CUE_EXIT, ICE_SHAFT_NORTHEAST_TO_EAST, CONDITION_ALWAYS, ICE_SHAFT_NORTHEAST_TO_EAST},
-    // Unused: no metatile of the map carries exits 11 to 16, and SceneExits has no row for them.
+    {CUE_EXIT,
+     ICE_SHAFT_NORTHEAST_TO_EAST, CONDITION_ALWAYS,
+     ICE_SHAFT_NORTHEAST_TO_EAST},
+    // Unused: no metatile of the map carries exits 11 to 16, and SceneExits has
+    // no row for them.
     {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
     {CUE_EXIT, 12, CONDITION_ALWAYS, 12},
     {CUE_EXIT, 13, CONDITION_ALWAYS, 13},
@@ -2919,8 +3057,12 @@ CUE MarsLighthouseEntranceCues[] = {
     {CUE_EXIT,
      ENTRANCE_SOUTHEAST_TO_SOUTHWEST_EAST, CONDITION_ALWAYS,
      ENTRANCE_SOUTHEAST_TO_SOUTHWEST_EAST},
-    {CUE_EXIT, ENTRANCE_SOUTHEAST_TO_NORTH, CONDITION_ALWAYS, ENTRANCE_SOUTHEAST_TO_NORTH},
-    {CUE_EXIT, ENTRANCE_NORTH_TO_SOUTHEAST, CONDITION_ALWAYS, ENTRANCE_NORTH_TO_SOUTHEAST},
+    {CUE_EXIT,
+     ENTRANCE_SOUTHEAST_TO_NORTH, CONDITION_ALWAYS,
+     ENTRANCE_SOUTHEAST_TO_NORTH},
+    {CUE_EXIT,
+     ENTRANCE_NORTH_TO_SOUTHEAST, CONDITION_ALWAYS,
+     ENTRANCE_NORTH_TO_SOUTHEAST},
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER,
      ENTRANCE_NORTH_TO_FLAME_CHAMBER_WEST, CONDITION_ALWAYS,
      ENTRANCE_NORTH_TO_FLAME_CHAMBER_WEST},
@@ -2936,7 +3078,9 @@ CUE MarsLighthouseEntranceCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      MARS_LIGHTHOUSE_ENTRANCE_TO_MARS_LIGHTHOUSE_BALM_SOUTH, CONDITION_ALWAYS,
      MARS_LIGHTHOUSE_ENTRANCE_TO_MARS_LIGHTHOUSE_BALM_SOUTH},
-    {CUE_STEP, STEP_CUE_FLAME_HIT, CONDITION_ALWAYS, SCRIPT_REF(fdLeaderKnockBack)},
+    {CUE_STEP,
+     STEP_CUE_FLAME_HIT, CONDITION_ALWAYS,
+     SCRIPT_REF(fdLeaderKnockBack)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
      ACTOR_ENTRANCE_ICE_CONE_A, FLAG_SCENE_TEMP(0x02),
      SCRIPT_REF(scMarsLighthouseEntranceStartPoundIceCone)},
@@ -2952,7 +3096,9 @@ CUE MarsLighthouseEntranceCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
      ACTOR_PUSHED_STATUE, FLAG_ENTRANCE_STATUE_BLOCKS_FLAMES,
      SCRIPT_REF(scMarsLighthouseEntrancePushStatueIntoFlames)},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseEntrancePushStatueIntoFlames)},
+    {CUE_PUSHED,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMarsLighthouseEntrancePushStatueIntoFlames)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS),
      METATILE_BEHAVIOR_CRACKED_ICE_WALL, IF_FLAG_SET(FLAG_ENTRANCE_SHEET_CRACKED),
      SCRIPT_REF(scMarsLighthouseEntranceBurstIceSheet)},
@@ -2999,27 +3145,38 @@ CUE MarsLighthouseBalmCues[] = {
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER,
      BALM_SOUTHWEST_TO_CORRIDOR, CONDITION_ALWAYS,
      BALM_SOUTHWEST_TO_CORRIDOR},
-    {CUE_EXIT, BALM_CORRIDOR_TO_SOUTHWEST, CONDITION_ALWAYS, BALM_CORRIDOR_TO_SOUTHWEST},
+    {CUE_EXIT,
+     BALM_CORRIDOR_TO_SOUTHWEST, CONDITION_ALWAYS,
+     BALM_CORRIDOR_TO_SOUTHWEST},
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER,
      BALM_EAST_HALL_TO_CORRIDOR, CONDITION_ALWAYS,
      BALM_EAST_HALL_TO_CORRIDOR},
-    {CUE_EXIT, BALM_CORRIDOR_TO_EAST_HALL, CONDITION_ALWAYS, BALM_CORRIDOR_TO_EAST_HALL},
-    // Unused: no metatile of the map carries exit 12, 13 or 15, and SceneExits has no row for them.
+    {CUE_EXIT,
+     BALM_CORRIDOR_TO_EAST_HALL, CONDITION_ALWAYS,
+     BALM_CORRIDOR_TO_EAST_HALL},
+    // Unused: no metatile of the map carries exit 12, 13 or 15, and SceneExits
+    // has no row for them.
     {CUE_EXIT, 12, CONDITION_ALWAYS, 12},
     {CUE_EXIT, 13, CONDITION_ALWAYS, 13},
     {CUE_EXIT, 15, CONDITION_ALWAYS, 15},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      MARS_LIGHTHOUSE_BALM_TO_MARS_LIGHTHOUSE_ENTRANCE_SOUTH, CONDITION_ALWAYS,
      MARS_LIGHTHOUSE_BALM_TO_MARS_LIGHTHOUSE_ENTRANCE_SOUTH},
-    {CUE_STEP, METATILE_BEHAVIOR_BLACK_ICE, CONDITION_ALWAYS, SCRIPT_REF(fdLeaderSlideOnIce)},
+    {CUE_STEP,
+     METATILE_BEHAVIOR_BLACK_ICE, CONDITION_ALWAYS,
+     SCRIPT_REF(fdLeaderSlideOnIce)},
     {CUE_STEP,
      STEP_CUE_FIREBALL_HIT, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseEntranceRideFireball)},
-    {CUE_TALK, ACTOR_BALM, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseEntranceFightBalm)},
+    {CUE_TALK,
+     ACTOR_BALM, CONDITION_ALWAYS,
+     SCRIPT_REF(scMarsLighthouseEntranceFightBalm)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_ACTS),
      ACTOR_BALM_WEST_STATUE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseEntranceSlideStatueOnIce)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_BALM_EAST_STATUE, CONDITION_ALWAYS, 0},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_BALM_EAST_STATUE, CONDITION_ALWAYS,
+     0},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
      ACTOR_BALM_ICE_CONE_A, FLAG_SCENE_TEMP(0x04),
      SCRIPT_REF(scMarsLighthouseEntranceStartPoundIceCone)},
@@ -3081,7 +3238,9 @@ CUE MarsLighthouseHiddenCircleCues[] = {
     {CUE_EXIT,
      HIDDEN_CIRCLE_SOUTHEAST_TO_MIDDLE, CONDITION_ALWAYS,
      HIDDEN_CIRCLE_SOUTHEAST_TO_MIDDLE},
-    {CUE_STEP, METATILE_BEHAVIOR_BLACK_ICE, CONDITION_ALWAYS, SCRIPT_REF(fdLeaderSlideOnIce)},
+    {CUE_STEP,
+     METATILE_BEHAVIOR_BLACK_ICE, CONDITION_ALWAYS,
+     SCRIPT_REF(fdLeaderSlideOnIce)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_BLAZE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_WEST_LIT_TORCH, CONDITION_ALWAYS,
      0},
@@ -3204,7 +3363,9 @@ CUE MarsLighthouseCrackedIceCues[] = {
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER,
      MARS_LIGHTHOUSE_CRACKED_ICE_TO_MARS_LIGHTHOUSE_DRAGON_FACE, CONDITION_ALWAYS,
      MARS_LIGHTHOUSE_CRACKED_ICE_TO_MARS_LIGHTHOUSE_DRAGON_FACE},
-    {CUE_EXIT, CRACKED_ICE_SOUTHWEST_TO_NORTH, CONDITION_ALWAYS, CRACKED_ICE_SOUTHWEST_TO_NORTH},
+    {CUE_EXIT,
+     CRACKED_ICE_SOUTHWEST_TO_NORTH, CONDITION_ALWAYS,
+     CRACKED_ICE_SOUTHWEST_TO_NORTH},
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER,
      CRACKED_ICE_NORTH_TO_SOUTHWEST, CONDITION_ALWAYS,
      CRACKED_ICE_NORTH_TO_SOUTHWEST},
@@ -3214,12 +3375,14 @@ CUE MarsLighthouseCrackedIceCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      MARS_LIGHTHOUSE_CRACKED_ICE_TO_MARS_LIGHTHOUSE_STAR_ROOM_SOUTHEAST, CONDITION_ALWAYS,
      MARS_LIGHTHOUSE_CRACKED_ICE_TO_MARS_LIGHTHOUSE_STAR_ROOM_SOUTHEAST},
-    {CUE_EXIT, CRACKED_ICE_NORTHWEST_TO_NORTH, CONDITION_ALWAYS, CRACKED_ICE_NORTHWEST_TO_NORTH},
+    {CUE_EXIT,
+     CRACKED_ICE_NORTHWEST_TO_NORTH, CONDITION_ALWAYS,
+     CRACKED_ICE_NORTHWEST_TO_NORTH},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      MARS_LIGHTHOUSE_CRACKED_ICE_TO_MARS_LIGHTHOUSE_STAR_ROOM_NORTHWEST_A, CONDITION_ALWAYS,
      MARS_LIGHTHOUSE_CRACKED_ICE_TO_MARS_LIGHTHOUSE_STAR_ROOM_NORTHWEST_A},
-    // Unused: no metatile of the map carries exits 8 to 16, and SceneExits has a row only for exit
-    // 11, which the fall through a cracked tile takes.
+    // Unused: no metatile of the map carries exits 8 to 16, and SceneExits has
+    // a row only for exit 11, which the fall through a cracked tile takes.
     {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
     {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
     {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
@@ -3231,7 +3394,9 @@ CUE MarsLighthouseCrackedIceCues[] = {
     {CUE_EXIT, 14, CONDITION_ALWAYS, 14},
     {CUE_EXIT, 15, CONDITION_ALWAYS, 15},
     {CUE_EXIT, 16, CONDITION_ALWAYS, 16},
-    {CUE_STEP, METATILE_BEHAVIOR_BLACK_ICE, CONDITION_ALWAYS, SCRIPT_REF(fdLeaderSlideOnIce)},
+    {CUE_STEP,
+     METATILE_BEHAVIOR_BLACK_ICE, CONDITION_ALWAYS,
+     SCRIPT_REF(fdLeaderSlideOnIce)},
     {CUE_STEP,
      METATILE_BEHAVIOR_CRACKED_ICE_TILE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseEntranceCheckCrackedFloor)},

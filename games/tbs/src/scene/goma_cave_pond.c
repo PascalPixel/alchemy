@@ -1,21 +1,23 @@
-// Goma Cave (SceneIdGomaCavePond), the room below the room of two pillars and a stump, in the cave
-// in the Goma Range that the mayor of Vault tells the party to pass through on the way to Bilibin.
+// Goma Cave (SceneIdGomaCavePond), the room below the room of two pillars and a
+// stump, in the cave in the Goma Range that the mayor of Vault tells the party
+// to pass through on the way to Bilibin.
 //
-// The room is reached only from the room above (goma_cave_pillar.c). Its three exits lead back up
-// to that room's GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_POND_WEST, _SOUTH and _EAST. It has no scripts of
-// its own.
+// The room is reached only from the room above (goma_cave_pillar.c). Its three
+// exits lead back up to that room's GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_POND_WEST,
+// _SOUTH and _EAST. It has no scripts of its own.
 //
-// Its one placed actor is the stump the party pushes over the edge up there with Move. Once it has
-// fallen (FLAG_GOMA_CAVE_STUMP_FELL), entering finds it sunk in the pond until only its top shows
-// (STUMP_ANIMATION_SINK), drawn underfoot with no collision flags.
+// Its one placed actor is the stump the party pushes over the edge up there
+// with Move. Once it has fallen (FLAG_GOMA_CAVE_STUMP_FELL), entering finds it
+// sunk in the pond until only its top shows (STUMP_ANIMATION_SINK), drawn
+// underfoot with no collision flags.
 //
 // The five by five metatiles around it are open water in the room's render
 // (places/goma-cave-pond/map-1.png). They are replaced by a copy that adds
-// METATILE_BEHAVIOR_JUMP_FORWARD metatiles, so the leader can jump across the water by way of the
-// stump.
+// METATILE_BEHAVIOR_JUMP_FORWARD metatiles, so the leader can jump across the
+// water by way of the stump.
 //
-// The flag is an area temp flag, so the stump is back up in the room above once the party leaves
-// Goma Cave's four scenes.
+// The flag is an area temp flag, so the stump is back up in the room above once
+// the party leaves Goma Cave's four scenes.
 
 #include "debug/debug.h"
 #include "field/script.h"
@@ -64,15 +66,17 @@ Sint32 scInit(void)
 {
     FIELD_STATE *state;
 
-    state                  = FieldStateWork;
-    state->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+    state = FieldStateWork;
+    state->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     state->transitionFrame = 24;
     if (gmFlagGet(FLAG_GOMA_CAVE_STUMP_FELL) != 0)
     {
         fdActorSetPos(ACTOR_FALLEN_STUMP, 216, 136);
         fdActorSetAnimation(ACTOR_FALLEN_STUMP, STUMP_ANIMATION_SINK);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_FALLEN_STUMP), 0);
-        fdActorGet(ACTOR_FALLEN_STUMP)->priorityFlags  = ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGet(ACTOR_FALLEN_STUMP)->priorityFlags =
+            ACTOR_PRIORITY_UNDERFOOT;
         fdActorGet(ACTOR_FALLEN_STUMP)->collisionFlags = 0;
         fdMapGridCopyMetatileAttributes(11, 36, 5, 5, 11, 6);
     }
@@ -80,7 +84,15 @@ Sint32 scInit(void)
 }
 
 SCENE_ENTRANCE GomaCavePondEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 172,
+     0, 149,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {GOMA_CAVE_POND_FROM_GOMA_CAVE_PILLAR_WEST,
      CONDITION_ALWAYS, 120,
      0, 88,
@@ -128,10 +140,14 @@ ACTOR_PLACE GomaCavePondActorPlacements[] = {
 // clang-format on
 
 CUE GomaCavePondCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 5, CONDITION_ALWAYS, GOMA_CAVE_POND_TO_GOMA_CAVE_PILLAR_WEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     5, CONDITION_ALWAYS,
+     GOMA_CAVE_POND_TO_GOMA_CAVE_PILLAR_WEST},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      6, CONDITION_ALWAYS,
      GOMA_CAVE_POND_TO_GOMA_CAVE_PILLAR_SOUTH},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS, GOMA_CAVE_POND_TO_GOMA_CAVE_PILLAR_EAST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     7, CONDITION_ALWAYS,
+     GOMA_CAVE_POND_TO_GOMA_CAVE_PILLAR_EAST},
     {CUE_TABLE_END},
 };

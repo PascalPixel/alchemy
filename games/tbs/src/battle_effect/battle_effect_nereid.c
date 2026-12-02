@@ -1,7 +1,8 @@
 // The Nereid summon. Part of battle_effect.c.
 
-// Nereid's drops burst up from the targets, fall back and later rise away; one that falls back into
-// the waves frees its slot. The Titan Blade throws its dust the same way.
+// Nereid's drops burst up from the targets, fall back and later rise away; one
+// that falls back into the waves frees its slot. The Titan Blade throws its
+// dust the same way.
 
 #define NEREID_TICKS            124
 // The columns of water rise among the targets, from the crash to the clatter.
@@ -16,29 +17,29 @@
 #define NEREID_DROPS            PARTICLE_POOL_COUNT
 // Where the column of water starts in the sheet.
 #define NEREID_COLUMN_PICTURE   1764
-// The drops burst up: every free one of the first NEREID_BURST_DROPS as the columns gather, then
-// NEREID_DROPS_A_TICK a tick while they rise.
+// The drops burst up: every free one of the first NEREID_BURST_DROPS as the
+// columns gather, then NEREID_DROPS_A_TICK a tick while they rise.
 #define NEREID_BURST_DROPS      256
 #define NEREID_DROPS_A_TICK     16
 // The canvas line below which a falling drop has sunk into the waves.
 #define NEREID_WAVES_Y          104
 // Throws a drop up from a random point among the targets.
-#define NEREID_THROW_DROP(drop)                                                                    \
-    {                                                                                              \
-        Sint32 radius     = syRandom() & 63;                                                       \
-        Sint32 angle      = syRandom() & TRIG_ANGLE_MASK;                                          \
-        (drop)->x         = ((sySin(angle) * radius) >> 3) + toFIXED(32);                          \
-        (drop)->y         = ((syCos(angle) * radius) >> 2) + toFIXED(96);                          \
-        (drop)->velocityX = ((syRandom() & 63) - 32) << 14;                                        \
-        (drop)->velocityY = (-(syRandom() & 63) - 8) << 13;                                        \
-        (drop)->variant   = 0;                                                                     \
+#define NEREID_THROW_DROP(drop)                                                \
+    {                                                                          \
+        Sint32 radius     = syRandom() & 63;                                   \
+        Sint32 angle      = syRandom() & TRIG_ANGLE_MASK;                      \
+        (drop)->x         = ((sySin(angle) * radius) >> 3) + toFIXED(32);      \
+        (drop)->y         = ((syCos(angle) * radius) >> 2) + toFIXED(96);      \
+        (drop)->velocityX = ((syRandom() & 63) - 32) << 14;                    \
+        (drop)->velocityY = (-(syRandom() & 63) - 8) << 13;                    \
+        (drop)->variant   = 0;                                                 \
     }
 // Particles given a place and a delay that nothing reads.
 #define NEREID_UNREAD_FIRST 24
 #define NEREID_UNREAD_COUNT 16
 
-// Nereid rides in on her turtle over rising waves, columns of water and spray rise over the
-// targets, and she bursts away.
+// Nereid rides in on her turtle over rising waves, columns of water and spray
+// rise over the targets, and she bursts away.
 //
 // Abilities: Nereid.
 void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
@@ -64,8 +65,10 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
     resource  = syResourceGetTableEntry(RESOURCE_FIRE_PILLAR_SHEET_A);
     resource += SHEET_PALETTE_BYTES;
     syDecompressTaggedLZ(resource, state->sheet + NEREID_COLUMN_PICTURE);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET), motes);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
+                         motes);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     {
         VECTOR2   focus;
         VECTOR2   velocity;
@@ -81,9 +84,10 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
         focus.y    = toFIXED(88);
         velocity.x = -toFIXED(16);
         velocity.y = -toFIXED(4);
-        EFFECT_FREE_PARTICLES(k, state->particles, ARRAY_COUNT(state->particles));
-        // DEAD: particles NEREID_UNREAD_FIRST on get a place and delay nothing reads; the ROM keeps
-        // the stores.
+        EFFECT_FREE_PARTICLES(
+            k, state->particles, ARRAY_COUNT(state->particles));
+        // DEAD: particles NEREID_UNREAD_FIRST on get a place and delay nothing
+        // reads; the ROM keeps the stores.
         for (k = 0; k != NEREID_UNREAD_COUNT; k++)
         {
             point          = &state->particles[NEREID_UNREAD_FIRST + k];
@@ -99,7 +103,8 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
         for (frame = 0; frame != NEREID_TICKS; frame++)
         {
             // A or B, once the columns rise, skips to the last ticks.
-            if ((PerRepeat & (KEY_A | KEY_B)) && frame > NEREID_COLUMNS_TICK && frame <= 97)
+            if ((PerRepeat & (KEY_A | KEY_B)) && frame > NEREID_COLUMNS_TICK
+                && frame <= 97)
                 frame = 98;
             if (frame == 120)
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
@@ -116,7 +121,8 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
                 if (focus.x < toFIXED(120))
                     velocity.x += toFIXED(1) / 2;
             }
-            btEffectPlaceFormationSprites(SUMMON_FORMATION_NEREID, focus.x, focus.y);
+            btEffectPlaceFormationSprites(
+                SUMMON_FORMATION_NEREID, focus.x, focus.y);
 
             // Drops burst up among the targets.
             if (frame == 28)
@@ -158,17 +164,21 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
             {
                 for (k = 0; k != NEREID_COLUMNS; k++)
                 {
-                    Sint32 span = (frame * 16 - 256 + k * 25) % FIRE_PILLAR_HEIGHT;
+                    Sint32 span =
+                        (frame * 16 - 256 + k * 25) % FIRE_PILLAR_HEIGHT;
 
                     draw[0](canvas,
                             state->sheet + NEREID_COLUMN_PICTURE,
-                            NereidColumns[k][NEREID_COLUMN_X] - FIRE_PILLAR_WIDTH / 2,
-                            NereidColumns[k][NEREID_COLUMN_Y] - span - FIRE_PILLAR_HEIGHT,
+                            NereidColumns[k][NEREID_COLUMN_X]
+                                - FIRE_PILLAR_WIDTH / 2,
+                            NereidColumns[k][NEREID_COLUMN_Y] - span
+                                - FIRE_PILLAR_HEIGHT,
                             FIRE_PILLAR_WIDTH,
                             FIRE_PILLAR_HEIGHT);
                     draw[0](canvas,
                             state->sheet + NEREID_COLUMN_PICTURE,
-                            NereidColumns[k][NEREID_COLUMN_X] - FIRE_PILLAR_WIDTH / 2,
+                            NereidColumns[k][NEREID_COLUMN_X]
+                                - FIRE_PILLAR_WIDTH / 2,
                             NereidColumns[k][NEREID_COLUMN_Y] - span,
                             FIRE_PILLAR_WIDTH,
                             span);
@@ -206,11 +216,13 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
                                      size);
                     drop->x += drop->velocityX;
                     drop->y += drop->velocityY;
-                    EFFECT_FALL_MOTE(drop->velocityY, NereidGravity[k & 3], frame);
+                    EFFECT_FALL_MOTE(
+                        drop->velocityY, NereidGravity[k & 3], frame);
                     drop->velocityX = drop->velocityX * 62 / DAMPING_SCALE;
                     drop->velocityY = drop->velocityY * 62 / DAMPING_SCALE;
                     drop->variant++;
-                    if (drop->velocityY > 0 && FIXEDtoINT(drop->y) > NEREID_WAVES_Y)
+                    if (drop->velocityY > 0
+                        && FIXEDtoINT(drop->y) > NEREID_WAVES_Y)
                         drop->variant = -1;
                 }
             }
@@ -226,7 +238,8 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
 
                         if (phase == 0)
                         {
-                            ACTOR *actor = btObjectGetStub(state->args->targets[k])->actor;
+                            ACTOR *actor =
+                                btObjectGetStub(state->args->targets[k])->actor;
 
                             btEffectTintBattler(state->args->targets[k],
                                                 SPRITE_COLOR_WHITE,

@@ -13,8 +13,10 @@ typedef struct SELECTION_SPR
 {
     struct SELECTION_SPR *next;          // the sprite queue's link
     Uint8                 y;             // screen pixels
-    Uint8                 affine   : 2;  // 0 plain, 1 affine, 3 affine at double size
-    Uint8                 mode     : 2;  // 0 normal, 1 semi-transparent, 2 OBJ window
+    Uint8                 affine   : 2;  // 0 plain, 1 affine, 3 affine at
+                                         // double size
+    Uint8                 mode     : 2;  // 0 normal, 1 semi-transparent, 2 OBJ
+                                         // window
     Uint8                 mosaic   : 1;
     Uint8                 colors   : 1;  // 1 for 256 colours
     Uint8                 shape    : 2;  // 0 square, 1 wide, 2 tall
@@ -26,16 +28,18 @@ typedef struct SELECTION_SPR
     Uint16                palette  : 4;  // 16-colour palette
 } SELECTION_SPR;
 
-// An icon of the selection screen: its list links, the entry it shows (kind/base from
-// SELECTION_MENU_STATE.kinds and .bases; for an arrow, kind is TRUE while shown and base is the
-// ticks left of its nudge after a scroll), its place and its slide toward a target, its zoom and
-// its sprite.
+// An icon of the selection screen: its list links, the entry it shows
+// (kind/base from SELECTION_MENU_STATE.kinds and .bases; for an arrow, kind is
+// TRUE while shown and base is the ticks left of its nudge after a scroll), its
+// place and its slide toward a target, its zoom and its sprite.
 typedef struct SELECTION_NODE
 {
     struct SELECTION_NODE *prev;      // the icon before it in its row
     struct SELECTION_NODE *next;      // the icon after it in its row
-    Uint16                 base;      // entry number in kind (arrow: scroll-nudge ticks left)
-    Uint16                 kind;      // entry kind, ICON_KIND_NONE if free (arrow: TRUE shown)
+    Uint16                 base;      // entry number in kind (arrow:
+                                      // scroll-nudge ticks left)
+    Uint16                 kind;      // entry kind, ICON_KIND_NONE if free
+                                      // (arrow: TRUE shown)
     Uint16                 slot;      // VRAM cache slot of its picture
     Uint16                 tile;      // first sprite tile of its picture
     Sint16                 x;         // screen pixels
@@ -44,8 +48,10 @@ typedef struct SELECTION_NODE
     Sint16                 dy;        // pixels a tick
     Sint16                 targetX;   // screen pixels
     Sint16                 targetY;   // screen pixels
-    Sint16                 homeX;     // screen pixels, where it stood when chosen
-    Sint16                 homeY;     // screen pixels, where it stood when chosen
+    Sint16                 homeX;     // screen pixels, where it stood when
+                                      // chosen
+    Sint16                 homeY;     // screen pixels, where it stood when
+                                      // chosen
     Uint16                 msg;       // its name, shown in the screen's window
     Sint16                 scale;     // 8.8 fixed point, Q_8_8(1) full size
     Sint16                 scaleStep; // 8.8 fixed point a tick
@@ -63,53 +69,58 @@ typedef enum SELECTION_RECORD
     SELECTION_RECORD_COUNT      = 16
 } SELECTION_RECORD;
 
-// The selection screen (heap block 18): the row of icons the player picks from, with arrows at each
-// end and a pointing hand over the chosen target.
+// The selection screen (heap block 18): the row of icons the player picks from,
+// with arrows at each end and a pointing hand over the chosen target.
 typedef struct SELECTION_MENU_STATE
 {
-    // 0 and 1 the arrows at the row's ends, 2 to 8 the row's icons, 9 to 13 the icons chosen so
-    // far, 14 the pointing hand, whose picture is loaded at setup, and 15 the large icon.
-    SELECTION_NODE   records[SELECTION_RECORD_COUNT];
-    // A zooming icon's scale.
-    AFFINE_TRANSFORM transform;
-    // The first icon of the row.
-    SELECTION_NODE  *head;
-    // The icons chosen so far.
-    SELECTION_NODE  *path;
-    // The window naming the chosen entry.
-    WINDOW          *window;
-    // The listed entries, up to 16 (mnSelectionMenuAddEntry): each one's kind (ICON_KIND) and its
-    // command, item or ability number.
+    SELECTION_NODE   records[SELECTION_RECORD_COUNT]; // 0 and 1 the arrows at
+                                                      // the row's ends, 2 to 8
+                                                      // the row's icons, 9 to
+                                                      // 13 the icons chosen so
+                                                      // far, 14 the pointing
+                                                      // hand, whose picture is
+                                                      // loaded at setup, and 15
+                                                      // the large icon.
+    AFFINE_TRANSFORM transform;                       // A zooming icon's scale.
+    SELECTION_NODE  *head;                            // The first icon of the
+                                                      // row.
+    SELECTION_NODE  *path;                            // The icons chosen so
+                                                      // far.
+    WINDOW          *window;                          // The window naming the
+                                                      // chosen entry.
+    // The listed entries, up to 16 (mnSelectionMenuAddEntry): each one's kind
+    // (ICON_KIND) and its command, item or ability number.
     Uint16           kinds[16];
     Uint16           bases[16];
     Uint16           count;
-    // Screen pixels.
-    Uint16           baseX;
-    // Screen pixels.
-    Uint16           baseY;
-    // Cleared with the list and on each step down; nothing reads it.
-    Uint16           unread;
-    // The first listed entry shown.
-    Uint16           top;
-    // The entry under the hand, from top; SELECTION_CURSOR_RESET asks the next list to start again
-    // from its first entry.
-    Uint16           cursorIndex;
-    // Pixels added to the icons' y; 32 at setup.
-    Uint16           verticalScroll;
-    // SELECTION_STATUS_SCROLLING while the cursor steps, SELECTION_STATUS_SHOWN after
-    // (window_selection.c); each tick drawn adds 1.
-    Uint16           status;
-    // top, kept for each icon chosen on the path.
-    Uint16           pathTop[5];
-    // cursorIndex, kept for each icon chosen on the path.
-    Uint16           pathCursor[5];
-    // 999 from setup and once a yes or no window opens, 1 from mnRunSelectionForValue.
-    Uint16           locked;
+    Uint16           baseX;          // Screen pixels.
+    Uint16           baseY;          // Screen pixels.
+    Uint16           unread;         // Cleared with the list and on each step
+                                     // down; nothing reads it.
+    Uint16           top;            // The first listed entry shown.
+    Uint16           cursorIndex;    // The entry under the hand, from top;
+                                     // SELECTION_CURSOR_RESET asks the next
+                                     // list to start again from its first
+                                     // entry.
+    Uint16           verticalScroll; // Pixels added to the icons' y; 32 at
+                                     // setup.
+    Uint16           status;         // SELECTION_STATUS_SCROLLING while the
+                                     // cursor steps, SELECTION_STATUS_SHOWN
+                                     // after (window_selection.c); each tick
+                                     // drawn adds 1.
+    Uint16           pathTop[5];     // top, kept for each icon chosen on the
+                                     // path.
+    Uint16           pathCursor[5];  // cursorIndex, kept for each icon chosen
+                                     // on the path.
+    Uint16           locked;         // 999 from setup and once a yes or no
+                                     // window opens, 1 from
+                                     // mnRunSelectionForValue.
     Uint8            unused[42];
 } SELECTION_MENU_STATE;
 
-// The bit of SELECTION_MENU_STATE.cursorIndex set as an entry is chosen, on which
-// mnSelectionMenuClear puts the next list's top and cursor back to its first entry.
+// The bit of SELECTION_MENU_STATE.cursorIndex set as an entry is chosen, on
+// which mnSelectionMenuClear puts the next list's top and cursor back to its
+// first entry.
 #define SELECTION_CURSOR_RESET 0x80
 
 STATIC_ASSERT(sizeof(SELECTION_SPR) == 12);

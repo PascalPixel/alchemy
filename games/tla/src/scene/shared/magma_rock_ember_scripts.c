@@ -1,5 +1,5 @@
-// The scripts of the embers that fly up in Magma Rock, which its outside and its inside keep a copy
-// of.
+// The scripts of the embers that fly up in Magma Rock, which its outside and
+// its inside keep a copy of.
 
 // An ember's actor script.
 Uint32 MagmaRockEmberScript[] = {

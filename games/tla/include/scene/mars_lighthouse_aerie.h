@@ -1,28 +1,28 @@
 #ifndef ALCHEMY_SCENE_MARS_LIGHTHOUSE_AERIE_H
 #define ALCHEMY_SCENE_MARS_LIGHTHOUSE_AERIE_H
 
-// Mars Lighthouse's aerie, where the Doom Dragon is fought and the beacon lit: its event functions,
-// its actor scripts, and a byte view of a field sprite that the beacon's lighting reads.
+// Mars Lighthouse's aerie, where the Doom Dragon is fought and the beacon lit:
+// its event functions, its actor scripts, and a byte view of a field sprite
+// that the beacon's lighting reads.
 
 #include "fixed_math.h"
 #include "types.h"
 
 struct ACTOR;
 
-// A field sprite (FIELD_SPR) read a byte at a time, as the aerie's flames take the beacon fire's
-// priority and the Mars Star's sprite its colours and the star's icon.
+// A field sprite (FIELD_SPR) read a byte at a time, as the aerie's flames take
+// the beacon fire's priority and the Mars Star's sprite its colours and the
+// star's icon.
 typedef struct MARS_LIGHTHOUSE_AERIE_SPR
 {
     Uint8 link[4];
-    // Attribute 0's y.
-    Uint8 y;
+    Uint8 y; // Attribute 0's y.
     // Attribute 0's high byte.
     Uint8 affineModeMosaic : 5;
     Uint8 fullColor        : 1;
     Uint8 shape            : 2;
     Uint8 attr1[2];
-    // Attribute 2's low byte.
-    Uint8 tileLow;
+    Uint8 tileLow; // Attribute 2's low byte.
     // Attribute 2's high byte: tileHigh holds tile number bits 9..8.
     Uint8 tileHigh : 2;
     Uint8 priority : 2;
@@ -33,14 +33,10 @@ typedef struct MARS_LIGHTHOUSE_AERIE_SPR
     Uint8 vramBlock;
     Uint8 cacheFlags;
     Uint8 rotation[2];
-    // Width, height and the x and y offsets.
-    Uint8 size[4];
-    // The animation number last selected.
-    Uint8 lastAnimation;
-    // Nonzero redraws its pixels.
-    Uint8 dirty;
-    // The sprite flags (SPR_FLAG).
-    Uint8 flags;
+    Uint8 size[4];       // Width, height and the x and y offsets.
+    Uint8 lastAnimation; // The animation number last selected.
+    Uint8 dirty;         // Nonzero redraws its pixels.
+    Uint8 flags;         // The sprite flags (SPR_FLAG).
     Uint8 layerCount;
 } MARS_LIGHTHOUSE_AERIE_SPR;
 

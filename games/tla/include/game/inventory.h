@@ -1,8 +1,8 @@
 #ifndef ALCHEMY_INVENTORY_H
 #define ALCHEMY_INVENTORY_H
 
-// A unit's fifteen inventory slots: counting, finding, adding and taking items, and finding who in
-// the party carries one.
+// A unit's fifteen inventory slots: counting, finding, adding and taking items,
+// and finding who in the party carries one.
 
 #include "game/item.h"
 

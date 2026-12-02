@@ -1,9 +1,11 @@
-// The Northern Reaches, the icy sea where a great wall of ice blocks the ship's way north to Prox.
+// The Northern Reaches, the icy sea where a great wall of ice blocks the ship's
+// way north to Prox.
 //
-// Sailing up to the wall before the ship carries the cannon from Loho, the crew calls Kraden to see
-// it. With the cannon aboard, Kraden says to use it and to take the ship between the two blocks of
-// ice before the wall for shelter. There, Felix fires the Magma Ball, the wall bursts in fire and
-// is gone, and the ship sails off north.
+// Sailing up to the wall before the ship carries the cannon from Loho, the crew
+// calls Kraden to see it. With the cannon aboard, Kraden says to use it and to
+// take the ship between the two blocks of ice before the wall for shelter.
+// There, Felix fires the Magma Ball, the wall bursts in fire and is gone, and
+// the ship sails off north.
 
 #include "field/field_sprite.h"
 #include "graphics/palette_buffers.h"
@@ -27,9 +29,9 @@
 // The crew has talked the ice wall over.
 #define FLAG_ICE_WALL_DISCUSSED 0x90c
 
-// The metatiles of the sea before the ice wall that start its scripts: a row close under the wall,
-// (90, 11) to (96, 11); the gap between the two blocks of ice, (92, 13) and (93, 13); and a row
-// further south, (89, 15) to (91, 15).
+// The metatiles of the sea before the ice wall that start its scripts: a row
+// close under the wall, (90, 11) to (96, 11); the gap between the two blocks of
+// ice, (92, 13) and (93, 13); and a row further south, (89, 15) to (91, 15).
 enum
 {
     METATILE_UNDER_ICE_WALL     = 22,
@@ -40,31 +42,35 @@ enum
 // Ways in that no exit reaches.
 enum
 {
-    // Unused: the party below the ice wall, which still stands.
-    ENTRANCE_BELOW_ICE_WALL          = 2,
-    // Unused: the party below the ice wall, drawn already gone.
-    ENTRANCE_ICE_WALL_GONE           = 3,
-    // Unused: loads the cannon aboard, hands the ship to the player and enters again by the north
-    // way in.
+    ENTRANCE_BELOW_ICE_WALL          = 2, // Unused: the party below the ice
+                                          // wall, which still stands.
+    ENTRANCE_ICE_WALL_GONE           = 3, // Unused: the party below the ice
+                                          // wall, drawn already gone.
+    // Unused: loads the cannon aboard, hands the ship to the player and enters
+    // again by the north way in.
     ENTRANCE_ABOARD_SHIP_WITH_CANNON = 90
 };
 
-// The Northern Reaches, by the rows of `ActorPlacements`; the rows for Jenna, Sheba and Piers go to
-// their party slots.
+// The Northern Reaches, by the rows of `ActorPlacements`; the rows for Jenna,
+// Sheba and Piers go to their party slots.
 typedef enum NORTHERN_REACHES_ACTOR_ID
 {
-    ACTOR_SHIP = ACTOR_FIRST_PLACED, // the ship, placed blank; sails north once the wall is gone
+    ACTOR_SHIP = ACTOR_FIRST_PLACED, // the ship, placed blank; sails north once
+                                     // the wall is gone
     ACTOR_MAGMA_BALL_SHOT,           // the Magma Ball fired at the ice wall
-    ACTOR_CANNON_SMOKE,              // a puff of smoke at the bow as the cannon fires
+    ACTOR_CANNON_SMOKE,              // a puff of smoke at the bow as the cannon
+                                     // fires
     ACTOR_KRADEN
 } NORTHERN_REACHES_ACTOR_ID;
 
-void          scNorthernReachesShatterIceWall(FIXED *blast, FIXED *pos, void (*callback)(void));
+void          scNorthernReachesShatterIceWall(FIXED *blast,
+                                              FIXED *pos,
+                                              void   (*callback)(void));
 
 extern Sint32 NorthernReachesShipAtRest[];
 
-// One of the ice wall's shards: its place and speed in 16.16 pixels, as a PARTICLE has them, and
-// how many ticks it has flown, counted unsigned.
+// One of the ice wall's shards: its place and speed in 16.16 pixels, as a
+// PARTICLE has them, and how many ticks it has flown, counted unsigned.
 typedef struct ICE_SHARD
 {
     FIXED  x;
@@ -76,8 +82,9 @@ typedef struct ICE_SHARD
     Uint32 age;
 } ICE_SHARD;
 
-// One of the sparks the Magma Ball's explosion throws over the wall: the link the sprite list
-// threads it by, its sprite, and its age in ticks, negative while it waits to appear.
+// One of the sparks the Magma Ball's explosion throws over the wall: the link
+// the sprite list threads it by, its sprite, and its age in ticks, negative
+// while it waits to appear.
 typedef struct EXPLOSION_SPARK
 {
     struct EXPLOSION_SPARK *next;
@@ -85,15 +92,16 @@ typedef struct EXPLOSION_SPARK
     Sint32                  age;
 } EXPLOSION_SPARK;
 
-// The wall breaks into 54 shards, nine columns of six, and the explosion's sparks
-// (`EXPLOSION_SPARK_COUNT`) fly about it.
+// The wall breaks into 54 shards, nine columns of six, and the explosion's
+// sparks (`EXPLOSION_SPARK_COUNT`) fly about it.
 #define ICE_SHARD_COUNT   54
 // How long a shard flies, in ticks.
 #define ICE_SHARD_TICKS   60
 // The buffer a sprite sheet is unpacked into.
 #define SHEET_BUFFER_SIZE 4096
 
-// The shattering's state: the shards' sprite sheet, and each shard's sprite and motion.
+// The shattering's state: the shards' sprite sheet, and each shard's sprite and
+// motion.
 typedef struct ICE_WALL_STATE
 {
     Uint8      sheet[SHEET_BUFFER_SIZE];
@@ -123,7 +131,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// Draws the ice wall gone, as the Magma Ball leaves it and on every later visit.
+// Draws the ice wall gone, as the Magma Ball leaves it and on every later
+// visit.
 void scNorthernReachesClearIceWall(void)
 {
     fdMapGridCopyMetatilesLayered(47, 9, 9, 4, 25, 9);
@@ -131,9 +140,10 @@ void scNorthernReachesClearIceWall(void)
     fdMapGridCopyMetatileAttributes(111, 8, 9, 5, 89, 8);
 }
 
-// The ship sails up to the ice wall, metatiles (90, 11) to (96, 11), before it carries the cannon:
-// Jenna calls "Kraden, come look at this... There's a huge ice wall blocking our path," and Kraden
-// says they will go no farther unless they do something about it. Once a visit.
+// The ship sails up to the ice wall, metatiles (90, 11) to (96, 11), before it
+// carries the cannon: Jenna calls "Kraden, come look at this... There's a huge
+// ice wall blocking our path," and Kraden says they will go no farther unless
+// they do something about it. Once a visit.
 void scNorthernReachesSightIceWall(void)
 {
     if (fdScriptGetFlag(FLAG_ICE_WALL_SIGHTED) != 0)
@@ -152,9 +162,10 @@ void scNorthernReachesSightIceWall(void)
     fdScriptEnd();
 }
 
-// The ship, carrying the cannon, sails north toward the ice wall, metatiles (89, 15) to (91, 15):
-// the view turns to the wall, and Kraden says to use the cannon they got in Loho and to take the
-// ship between the two blocks of ice before it for shelter. Only once.
+// The ship, carrying the cannon, sails north toward the ice wall, metatiles
+// (89, 15) to (91, 15): the view turns to the wall, and Kraden says to use the
+// cannon they got in Loho and to take the ship between the two blocks of ice
+// before it for shelter. Only once.
 void scNorthernReachesDiscussIceWall(void)
 {
     if (fdScriptGetFlag(FLAG_ICE_WALL_DISCUSSED) != 0)
@@ -186,24 +197,27 @@ void scNorthernReachesDiscussIceWall(void)
 }
 
 // Shrinks an actor evenly by step, as the ship sails off into the distance.
-#define ACTOR_SHRINK_BY(actor, step)                                                               \
-    {                                                                                              \
-        Sint32 scale    = (actor)->scaleY;                                                         \
-        (actor)->scaleY = scale - (step);                                                          \
-        (actor)->scaleX = scale - (step);                                                          \
+#define ACTOR_SHRINK_BY(actor, step)                                           \
+    {                                                                          \
+        Sint32 scale    = (actor)->scaleY;                                     \
+        (actor)->scaleY = scale - (step);                                      \
+        (actor)->scaleX = scale - (step);                                      \
     }
 
-// The Magma Ball grows from half its size to full, a thirty-second a tick, over its first
-// MAGMA_BALL_GROW_TICKS ticks of flight.
+// The Magma Ball grows from half its size to full, a thirty-second a tick, over
+// its first MAGMA_BALL_GROW_TICKS ticks of flight.
 #define MAGMA_BALL_GROW_TICKS 16
-// The ship's last shrink as it sails off: SHIP_SHRINK_STEPS steps of seven ticks.
+// The ship's last shrink as it sails off: SHIP_SHRINK_STEPS steps of seven
+// ticks.
 #define SHIP_SHRINK_STEPS     20
 
-// The ship, carrying the cannon, comes between the two blocks of ice before the ice wall, metatile
-// (92, 13) or (93, 13). Piers says they should be safe firing from here, and Kraden asks Felix to
-// aim at the wall and fire when ready. With a Yes the ship jolts back as the cannon fires, the
-// Magma Ball flies into the wall, which bursts in flames and white light and is gone, and after the
-// crew's cheers the ship sails off north. With a No it pulls back to try again.
+// The ship, carrying the cannon, comes between the two blocks of ice before the
+// ice wall, metatile (92, 13) or (93, 13). Piers says they should be safe
+// firing from here, and Kraden asks Felix to aim at the wall and fire when
+// ready. With a Yes the ship jolts back as the cannon fires, the Magma Ball
+// flies into the wall, which bursts in flames and white light and is gone, and
+// after the crew's cheers the ship sails off north. With a No it pulls back to
+// try again.
 void scNorthernReachesFireMagmaBall(void)
 {
     FIXED  from[3];
@@ -236,15 +250,18 @@ void scNorthernReachesFireMagmaBall(void)
     fdActorSetPos(ACTOR_PIERS, 464, 216);
     fdActorSetPos(ACTOR_JENNA, 464, 216);
     fdActorSetPos(ACTOR_SHEBA, 464, 216);
-    // Piers speaks only the first time; Kraden's call, the next message, comes either way.
+    // Piers speaks only the first time; Kraden's call, the next message, comes
+    // either way.
     if (fdScriptGetFlag(FLAG_SAFE_DISTANCE_TOLD) == 0)
     {
         fdScriptSetFlag(FLAG_SAFE_DISTANCE_TOLD);
         // "We should be safe if we fire from this distance."
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_PIERS, 0, 5);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_PIERS, 0, 5);
     }
     scFieldScriptSetMessageId((Sint32)MsgShipSafeFiringDistance + 1);
-    // "OK, here we go! Felix, aim right at the ice wall and fire when ready!" Yes: fire; No: wait.
+    // "OK, here we go! Felix, aim right at the ice wall and fire when ready!"
+    // Yes: fire; No: wait.
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
@@ -266,7 +283,8 @@ void scNorthernReachesFireMagmaBall(void)
         scFieldScriptWait(4);
         smoke->scaleX = toFIXED(3) / 2;
         smoke->scaleY = toFIXED(3) / 2;
-        fdActorSetSpriteColorMode(fdActorGet(ACTOR_CANNON_SMOKE), SPRITE_COLOR_GREY);
+        fdActorSetSpriteColorMode(fdActorGet(ACTOR_CANNON_SMOKE),
+                                  SPRITE_COLOR_GREY);
         fdActorSetPos(ACTOR_CANNON_SMOKE, 464, 200);
         fdActorSetAnimation(ACTOR_CANNON_SMOKE, 1);
         ball->scaleX = toFIXED(1) / 2;
@@ -290,30 +308,33 @@ void scNorthernReachesFireMagmaBall(void)
         to[0]   = toFIXED(400);
         to[1]   = 0;
         to[2]   = toFIXED(80);
-        scNorthernReachesShatterIceWall(from, to, scNorthernReachesClearIceWall);
+        scNorthernReachesShatterIceWall(
+            from, to, scNorthernReachesClearIceWall);
         scFieldScriptWait(20);
         fdActorSetPos(ACTOR_CANNON_SMOKE, 0, 0);
         fdActorSetPos(ACTOR_MAGMA_BALL_SHOT, 0, 0);
-        // The screen, white from the blast, clears over 100 ticks; the scene's later transitions
-        // take 8.
+        // The screen, white from the blast, clears over 100 ticks; the scene's
+        // later transitions take 8.
         FieldStateWork->transitionFrame = 100;
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         FieldStateWork->transitionFrame = 8;
         // "Great! We did it! We can keep going now!"
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 5);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 5);
         // "All right, let's head for the Northern Seas."
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
         // "Let's go!"
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 5);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 5);
         fdActorSetSpeed(ACTOR_SHIP, 0.8);
         fdActorMoveToAndWait(ACTOR_SHIP, 464, 176);
         scScriptCameraFollowActor(ACTOR_SHIP, 1);
         fdActorMoveToAndWait(ACTOR_SHIP, 464, 152);
         fdActorSetSpeed(ACTOR_SHIP, 0.6);
-        // Off toward the horizon: five steps of 16 pixels north, written out as the script's other
-        // steps are, the ship a sixteenth smaller at each.
+        // Off toward the horizon: five steps of 16 pixels north, written out as
+        // the script's other steps are, the ship a sixteenth smaller at each.
         ACTOR_SHRINK_BY(ship, toFIXED(1) / 16);
         fdActorSetDestinationOffset(ACTOR_SHIP, 0, -16);
         scFieldActorWaitForMoveById(ACTOR_SHIP);
@@ -360,13 +381,15 @@ Sint32 scInit(void)
 
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     state                      = &MainRoutineStateWork;
-    fdActorGet(state->leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGet(state->leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     if (state->entrance == ENTRANCE_ABOARD_SHIP_WITH_CANNON)
     {
         fdScriptSetFlag(FLAG_SHIP_CARRIES_CANNON);
         // The player steers the ship (ACTOR_SHIP) in place of the leader.
         state->ownerOverride = 1;
-        fdScriptSetDestination(SCENE_NORTHERN_REACHES, NORTHERN_REACHES_FROM_WORLD_MAP_NORTH);
+        fdScriptSetDestination(SCENE_NORTHERN_REACHES,
+                               NORTHERN_REACHES_FROM_WORLD_MAP_NORTH);
     }
     fdRisingParticlesStart();
     return 0;
@@ -381,11 +404,14 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// The Magma Ball's explosion over the ice wall: sparks fly, the screen fades to white, `callback`
-// draws the wall gone and its shards fly apart from `pos`. The caller passes where the ball struck
-// as `blast`, but nothing reads it: the sparks burst at random over a fixed stretch of the screen,
-// 52 to 179 pixels across and 16 to 79 down, wherever the ball landed.
-void scNorthernReachesShatterIceWall(FIXED *blast, FIXED *pos, void (*callback)(void))
+// The Magma Ball's explosion over the ice wall: sparks fly, the screen fades to
+// white, `callback` draws the wall gone and its shards fly apart from `pos`.
+// The caller passes where the ball struck as `blast`, but nothing reads it: the
+// sparks burst at random over a fixed stretch of the screen, 52 to 179 pixels
+// across and 16 to 79 down, wherever the ball landed.
+void scNorthernReachesShatterIceWall(FIXED *blast,
+                                     FIXED *pos,
+                                     void   (*callback)(void))
 {
     ICE_WALL_STATE  *state;
     ICE_SHARD       *shard;
@@ -393,15 +419,17 @@ void scNorthernReachesShatterIceWall(FIXED *blast, FIXED *pos, void (*callback)(
     EFFECT_SPR      *flySprite;
     EXPLOSION_SPARK *sparks;
     EXPLOSION_SPARK *spark;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
+    // touches.
     Uint8            frameSlot[4];
     void            *sheet;
-    Sint32           i, frame, column, entry, sparkEntry, tiles, flying, sparkTiles;
-    Sint32           size;
+    Sint32 i, frame, column, entry, sparkEntry, tiles, flying, sparkTiles;
+    Sint32 size;
 
     state  = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ICE_WALL_STATE));
     flying = 0;
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_ICE_SHARD), state);
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_ICE_SHARD), state);
     entry  = syVRAMCacheFindFreeEntry();
     tiles  = syVRAMCacheLoad(entry, 1280, state);
     i      = 0;
@@ -426,12 +454,14 @@ void scNorthernReachesShatterIceWall(FIXED *blast, FIXED *pos, void (*callback)(
         shard->age       = 0;
         shard++;
     }
-    // FAKEMATCH(temporary): size, the sprite sheet's size held in a local before the sparks are
-    // allocated; as SHEET_BUFFER_SIZE at the allocation.
-    size   = SHEET_BUFFER_SIZE;
-    sparks = syHeapAllocateEWRAM(EXPLOSION_SPARK_COUNT * sizeof(EXPLOSION_SPARK));
-    sheet  = syHeapAllocate(size);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), sheet);
+    // FAKEMATCH(temporary): size, the sprite sheet's size held in a local
+    // before the sparks are allocated; as SHEET_BUFFER_SIZE at the allocation.
+    size = SHEET_BUFFER_SIZE;
+    sparks =
+        syHeapAllocateEWRAM(EXPLOSION_SPARK_COUNT * sizeof(EXPLOSION_SPARK));
+    sheet = syHeapAllocate(size);
+    syDecompressTaggedLZ(
+        syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), sheet);
     sparkEntry = syVRAMCacheFindFreeEntry();
     sparkTiles = syVRAMCacheLoad(sparkEntry, 1024, sheet);
     syHeapRelease(sheet);
@@ -523,8 +553,24 @@ Sint32 NorthernReachesShipAtRest[] = {
 
 SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 440, 0, 520, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ENTRANCE_BELOW_ICE_WALL, CONDITION_ALWAYS, 470, 0, 192, FACING_NORTH, 0, -1, -1, -1, -1, 0},
-    {ENTRANCE_ICE_WALL_GONE, CONDITION_ALWAYS, 470, 0, 192, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_BELOW_ICE_WALL,
+     CONDITION_ALWAYS, 470,
+     0, 192,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {ENTRANCE_ICE_WALL_GONE,
+     CONDITION_ALWAYS, 470,
+     0, 192,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {SCENE_TABLE_END},
 };
 

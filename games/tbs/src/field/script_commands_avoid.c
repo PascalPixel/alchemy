@@ -1,10 +1,11 @@
-// Avoid: the caster spins among falling arcs and flashes, and monsters attack less often until it
-// wears off. Part of script_commands.c.
+// Avoid: the caster spins among falling arcs and flashes, and monsters attack
+// less often until it wears off. Part of script_commands.c.
 
 #include "script_commands_internal.h"
 
-// End of the Psynergy: switches the caster's sprite between SPRITE_FLAG_SHADOW |
-// SPRITE_FLAG_OUTLINED and SPRITE_FLAG_SHADOW on a 5-tick cycle, so it flashes as a dark outline.
+// End of the Psynergy: switches the caster's sprite between SPRITE_FLAG_SHADOW
+// | SPRITE_FLAG_OUTLINED and SPRITE_FLAG_SHADOW on a 5-tick cycle, so it
+// flashes as a dark outline.
 void fdEffectBlinkAvoidCaster(void)
 {
     ACTOR         *caster;
@@ -29,8 +30,8 @@ void fdEffectBlinkAvoidCaster(void)
     }
 }
 
-// The caster during the Psynergy: sheds a pair of falling arcs every 5 ticks (7 on the World Map),
-// and spins in phase 1, 3/64 turn a tick.
+// The caster during the Psynergy: sheds a pair of falling arcs every 5 ticks (7
+// on the World Map), and spins in phase 1, 3/64 turn a tick.
 void fdEffectUpdateAvoidCaster(ACTOR *caster)
 {
     Sint16 phase;
@@ -53,9 +54,10 @@ void fdEffectUpdateAvoidCaster(ACTOR *caster)
         caster->facing += TRIG_TURN * 3 / 64;
 }
 
-// Says that Avoid, or the Sacred Feather, has worn off: "Avoid's effects wore off." Clears
-// MainRoutineStateWork.avoidDistance. Reached through fdPsynergyRunEnd when the Psynergy request
-// the leader's walking raises as Avoid runs out (field_engine_walking.c) is handled.
+// Says that Avoid, or the Sacred Feather, has worn off: "Avoid's effects wore
+// off." Clears MainRoutineStateWork.avoidDistance. Reached through
+// fdPsynergyRunEnd when the Psynergy request the leader's walking raises as
+// Avoid runs out (field_engine_walking.c) is handled.
 void fdPsynergyShowAvoidWoreOff(void)
 {
     MainRoutineStateWork.avoidDistance = 0;
@@ -73,8 +75,8 @@ void fdPsynergyShowAvoidWoreOff(void)
 #define AVOID_BLINK_TICKS 70 // the outline flashes
 #define AVOID_NOTE_TICK   15 // SE_NOTE_MID, into the outline's flashing
 
-// The caster spins among falling arcs and flashes white, then flashes as an outline, and encounters
-// are kept away until Avoid wears off.
+// The caster spins among falling arcs and flashes white, then flashes as an
+// outline, and encounters are kept away until Avoid wears off.
 void fdPsynergyAvoid(void)
 {
     FIELD_EFFECT_STATE *effectState;
@@ -91,8 +93,8 @@ void fdPsynergyAvoid(void)
     entry                    = sprite->entries[0];
     angle                    = actor->facing;
     slot                     = syVRAMCacheFindFreeEntry();
-    // The arcs' tiles (256 bytes) stay loaded until the Psynergy's end; the distance is 2,400
-    // pixels in 16.16.
+    // The arcs' tiles (256 bytes) stay loaded until the Psynergy's end; the
+    // distance is 2,400 pixels in 16.16.
     effectState->arcTileSlot = slot;
     syVRAMCacheLoad((Sint16)slot, 256, FieldEffectArcSparkTiles);
     MainRoutineStateWork.avoidDistance = toFIXED(2400);
@@ -123,7 +125,8 @@ void fdPsynergyAvoid(void)
     sySoundPlayStub(SE_NOTE_MID);
     sySynch(AVOID_BLINK_TICKS - AVOID_NOTE_TICK);
     syCloseEvent(fdEffectBlinkAvoidCaster);
-    // Back to the caster's own look: outlined while Cloak is on, else with its shadow.
+    // Back to the caster's own look: outlined while Cloak is on, else with its
+    // shadow.
     if (MainRoutineStateWork.cloaked != 0)
         fdActorSetSpriteFlagsStub(actor, SPRITE_FLAG_OUTLINED);
     else

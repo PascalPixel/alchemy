@@ -1,4 +1,5 @@
-// Arrow: the unused "A??" field Psynergy's bow and flaming arrow. Part of field_psynergy.c.
+// Arrow: the unused "A??" field Psynergy's bow and flaming arrow. Part of
+// field_psynergy.c.
 
 // Moves the state on to its next phase, its timer restarted.
 #define BOW_NEXT_PHASE(state) ((state)->phase++, (state)->timer = -1)
@@ -18,8 +19,9 @@ typedef enum ARROW_PHASE
     ARROW_BOW_SHRINKS = 5  // ends once the bow is gone
 } ARROW_PHASE;
 
-// Each tick of the Arrow, the field Psynergy of the unused ability "A??" (named here for the bow it
-// draws and the arrow it looses): the bow and the flaming arrow.
+// Each tick of the Arrow, the field Psynergy of the unused ability "A??" (named
+// here for the bow it draws and the arrow it looses): the bow and the flaming
+// arrow.
 void fdPsynergyUpdateArrow(void)
 {
     FIELD_EFFECT_STATE *scene  = RamHeapSlots->fieldEffectState;
@@ -60,7 +62,8 @@ again:
                 sprite->scaleX = sprite->scaleY = toFIXED(1);
                 motion                          = &state->arrowMotion;
                 pos[0] = pos[1] = pos[2] = 0;
-                syVectorAddPolarOffset(toFIXED(3) / 20, scene->angle8 + DEGtoANG(180), pos);
+                syVectorAddPolarOffset(
+                    toFIXED(3) / 20, scene->angle8 + DEGtoANG(180), pos);
                 motion->velocityX  = pos[0];
                 motion->velocityY  = pos[1];
                 motion->velocityZ  = pos[2];
@@ -122,9 +125,11 @@ again:
             for (actorIndex = 0; actorIndex < FIELD_ACTOR_COUNT; actorIndex++)
             {
                 actor = field->actors[actorIndex];
-                if (actor != NULL && actor->script != NULL && (actor->collisionFlags & ACTOR_SOLID)
+                if (actor != NULL && actor->script != NULL
+                    && (actor->collisionFlags & ACTOR_SOLID)
                     && actor != scene->caster
-                    && fdPsynergyCheckOverlap(&motion->x, 2, &actor->x.fixed, actor->radius - 2)
+                    && fdPsynergyCheckOverlap(
+                           &motion->x, 2, &actor->x.fixed, actor->radius - 2)
                            >= 0)
                 {
                     state->done   = 1;
@@ -165,7 +170,8 @@ again:
                     memcpy(wobble, ArrowWobbleAngles, sizeof(wobble));
                     memcpy(fade, ArrowWobbleFades, sizeof(fade));
                     w             = wobble[state->timer & 7];
-                    sprite->angle = scene->angle8 + w * fade[state->timer / 8] / (TRIG_TURN);
+                    sprite->angle = scene->angle8
+                                  + w * fade[state->timer / 8] / (TRIG_TURN);
                 }
                 if (state->timer == 32)
                     state->bowShrinking = 1;
@@ -228,11 +234,19 @@ again:
         switch (state->frame)
         {
             case 10: sprite->oam.index = state->bowTile + BOW_POSE_TILES; break;
-            case 20: sprite->oam.index = state->bowTile + BOW_POSE_TILES * 2; break;
+            case 20:
+                sprite->oam.index = state->bowTile + BOW_POSE_TILES * 2;
+                break;
             case 54: sprite->oam.index = state->bowTile + BOW_POSE_TILES; break;
-            case 62: sprite->oam.index = state->bowTile + BOW_POSE_TILES * 3; break;
-            case 65: sprite->oam.index = state->bowTile + BOW_POSE_TILES * 4; break;
-            case 68: sprite->oam.index = state->bowTile + BOW_POSE_TILES * 5; break;
+            case 62:
+                sprite->oam.index = state->bowTile + BOW_POSE_TILES * 3;
+                break;
+            case 65:
+                sprite->oam.index = state->bowTile + BOW_POSE_TILES * 4;
+                break;
+            case 68:
+                sprite->oam.index = state->bowTile + BOW_POSE_TILES * 5;
+                break;
             case 58:
             case 71: sprite->oam.index = state->bowTile; break;
             case 72: state->frame = BOW_TICK_IDLE; break;
@@ -305,19 +319,20 @@ again:
     state->timer++;
 }
 
-// The Arrow cast on a target: runs fdPsynergyArrow. Nothing calls it, as the dispatch of Psynergy
-// cast on a target has no case for the Arrow.
+// The Arrow cast on a target: runs fdPsynergyArrow. Nothing calls it, as the
+// dispatch of Psynergy cast on a target has no case for the Arrow.
 void fdPsynergyArrowOnTarget(void)
 {
     fdPsynergyArrow();
 }
 
-// The Arrow: a bow grows in front of the caster and draws, throwing off glints, and looses a
-// flaming arrow that flies up to 80 pixels; an actor it strikes becomes the field state's
-// psynergyHitObject.
+// The Arrow: a bow grows in front of the caster and draws, throwing off glints,
+// and looses a flaming arrow that flies up to 80 pixels; an actor it strikes
+// becomes the field state's psynergyHitObject.
 void fdPsynergyArrow(void)
 {
-    BOW_STATE          *state = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BOW_STATE));
+    BOW_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BOW_STATE));
     FIELD_EFFECT_STATE *scene = RamHeapSlots->fieldEffectState;
     FIELD_STATE        *field = RamHeapSlots->fieldState;
     CANVAS_SPR_STATE   *canvas;
@@ -338,11 +353,12 @@ void fdPsynergyArrow(void)
     for (i = 0; i < BOW_SPARK_COUNT; i++)
     {
         ((BOW_MOTION *)sprite)->delay = -i;
-        sprite                        = (EFFECT_SPR *)((BOW_MOTION *)sprite + 1);
+        sprite = (EFFECT_SPR *)((BOW_MOTION *)sprite + 1);
     }
 
     state->tiles = syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, BOW_TILE_BYTES);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_BOW_DRAW), state->tiles);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_BOW_DRAW),
+                         state->tiles);
     bowSlot        = syVRAMCacheFindFreeEntry();
     tile           = syVRAMCacheLoad(bowSlot, BOW_TILE_BYTES, state->tiles);
     state->bowTile = tile;
@@ -361,7 +377,8 @@ void fdPsynergyArrow(void)
     syVectorAddPolarOffset(toFIXED(8), scene->angle8, pos);
     SET_POSITION(motion, pos[0], toFIXED(16), pos[2]);
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FLAMING_ARROW), state->tiles);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FLAMING_ARROW),
+                         state->tiles);
     arrowSlot = syVRAMCacheFindFreeEntry();
     tile      = syVRAMCacheLoad(arrowSlot, 256, state->tiles);
     sprite    = &state->arrow;

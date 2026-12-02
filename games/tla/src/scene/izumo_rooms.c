@@ -1,13 +1,15 @@
-// Inside Izumo's houses on stilts, one room each: two houses in the east, the inn, the shop,
-// Kushinada's house, the Sanctum, and the hall of Susa's house in the north, which has a cast and a
-// story of its own.
+// Inside Izumo's houses on stilts, one room each: two houses in the east, the
+// inn, the shop, Kushinada's house, the Sanctum, and the hall of Susa's house
+// in the north, which has a cast and a story of its own.
 //
-// Before the Serpent is slain the village mourns: Kushinada sits on her seat of stones and, taking
-// Felix for Susa, begs him not to come for her, and in Susa's house Lady Uzume says he has gone to
-// fight the Serpent. Once it is slain the party's first visit to Susa's house becomes the heroes'
-// welcome (scIzumoRoomsRecognizeTheHeroes): Lady Uzume and Kushinada learn who slew it, Susa comes
-// home, and Kraden explains Psynergy. Afterwards Lady Uzume takes the Dancing Idol and gives the
-// party Coal, the Mars Djinni (scIzumoRoomsGiveUzumeTheDoll).
+// Before the Serpent is slain the village mourns: Kushinada sits on her seat of
+// stones and, taking Felix for Susa, begs him not to come for her, and in
+// Susa's house Lady Uzume says he has gone to fight the Serpent. Once it is
+// slain the party's first visit to Susa's house becomes the heroes' welcome
+// (scIzumoRoomsRecognizeTheHeroes): Lady Uzume and Kushinada learn who slew it,
+// Susa comes home, and Kraden explains Psynergy. Afterwards Lady Uzume takes
+// the Dancing Idol and gives the party Coal, the Mars Djinni
+// (scIzumoRoomsGiveUzumeTheDoll).
 
 #include "item_ids.h"
 #include "field/script_inline.h"
@@ -19,20 +21,21 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-// Story flags: Lady Uzume has told the party where Susa went; her prayer for him has been read with
-// Mind Read; Kushinada has begged "Susa" not to come for her; and Lady Uzume has caught the party
-// reading her mind ("Trying again, Felix?").
+// Story flags: Lady Uzume has told the party where Susa went; her prayer for
+// him has been read with Mind Read; Kushinada has begged "Susa" not to come for
+// her; and Lady Uzume has caught the party reading her mind ("Trying again,
+// Felix?").
 #define FLAG_UZUME_SPOKE_OF_SUSA              0x922
 #define FLAG_UZUMES_PRAYER_READ               0x923
 #define FLAG_KUSHINADA_ASKED_SUSA_NOT_TO_COME 0x925
 #define FLAG_UZUME_MIND_READ                  0x92b
-// Set as Susa's house welcomes the heroes (and again as Lady Uzume takes the Dancing Idol), and
-// cleared on entering any other room: while it is set, the two women in red and the old men by the
-// drums stay off stage.
+// Set as Susa's house welcomes the heroes (and again as Lady Uzume takes the
+// Dancing Idol), and cleared on entering any other room: while it is set, the
+// two women in red and the old men by the drums stay off stage.
 #define FLAG_HEROES_JUST_RECOGNIZED           FLAG_AREA_TEMP(0x50)
 
-// The metatiles across the hall of Susa's house, on its east and west sides, where the heroes'
-// welcome starts.
+// The metatiles across the hall of Susa's house, on its east and west sides,
+// where the heroes' welcome starts.
 enum
 {
     METATILE_EAST_SIDE_OF_THE_HALL = 22,
@@ -60,30 +63,30 @@ extern Sint32 IzumoRoomsFirstDancerScript[];
 extern Sint32 IzumoRoomsSecondDancerScript[];
 extern Sint32 IzumoRoomsHeavingScript[];
 
-// Whether the other of the two women dancing in Susa's house is clear of the spot by the doorway
-// this one steps to; each one's dance waits on it.
-#define DEFINE_IZUMO_ROOMS_IS_CLEAR(name, n1, n2)                                                  \
-    Sint32 name(void)                                                                              \
-    {                                                                                              \
-        ACTOR *actor = fdActorGetById(n1);                                                         \
-        if ((Uint32)(actor->x.fixed - n2) <= toFIXED(8))                                           \
-        {                                                                                          \
-            Sint32 z = actor->z.fixed;                                                             \
-            if (z >= toFIXED(620))                                                                 \
-            {                                                                                      \
-                if (z <= toFIXED(628))                                                             \
-                    return 0;                                                                      \
-            }                                                                                      \
-        }                                                                                          \
-        return 1;                                                                                  \
+// Whether the other of the two women dancing in Susa's house is clear of the
+// spot by the doorway this one steps to; each one's dance waits on it.
+#define DEFINE_IZUMO_ROOMS_IS_CLEAR(name, n1, n2)                              \
+    Sint32 name(void)                                                          \
+    {                                                                          \
+        ACTOR *actor = fdActorGetById(n1);                                     \
+        if ((Uint32)(actor->x.fixed - n2) <= toFIXED(8))                       \
+        {                                                                      \
+            Sint32 z = actor->z.fixed;                                         \
+            if (z >= toFIXED(620))                                             \
+            {                                                                  \
+                if (z <= toFIXED(628))                                         \
+                    return 0;                                                  \
+            }                                                                  \
+        }                                                                      \
+        return 1;                                                              \
     }
 
-// Whether the second dancer is clear of the spot the first steps to; the first dancer's script
-// waits on it.
+// Whether the second dancer is clear of the spot the first steps to; the first
+// dancer's script waits on it.
 DEFINE_IZUMO_ROOMS_IS_CLEAR(IzumoRoomsIsFirstDancerClear, 10, toFIXED(148))
 
-// Whether the first dancer is clear of the spot the second steps to; the second dancer's script
-// waits on it.
+// Whether the first dancer is clear of the spot the second steps to; the second
+// dancer's script waits on it.
 DEFINE_IZUMO_ROOMS_IS_CLEAR(IzumoRoomsIsSecondDancerClear, 9, toFIXED(132))
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -119,9 +122,9 @@ const CUE *scGetCues(void)
     return IzumoRoomsCues;
 }
 
-// Before the Serpent is slain: Kushinada, whose turn it is to be offered to it, and the Sanctum's
-// priest ("Why would our guardian spirit demand a sacrifice?"), who stands behind the same counter
-// once it is slain.
+// Before the Serpent is slain: Kushinada, whose turn it is to be offered to it,
+// and the Sanctum's priest ("Why would our guardian spirit demand a
+// sacrifice?"), who stands behind the same counter once it is slain.
 enum
 {
     ACTOR_KUSHINADA         = 17,
@@ -129,9 +132,9 @@ enum
     ACTOR_PRIEST_ONCE_SLAIN = 12
 };
 
-// Susa's house before the Serpent is slain: Lady Uzume, Susa's sister ("If the serpent defeats
-// Susa, I'll...be alone."), with two women dancing ("There's no point dancing if Okuni's not
-// here...") and two old men by the drums.
+// Susa's house before the Serpent is slain: Lady Uzume, Susa's sister ("If the
+// serpent defeats Susa, I'll...be alone."), with two women dancing ("There's no
+// point dancing if Okuni's not here...") and two old men by the drums.
 enum
 {
     ACTOR_SUSAS_HOUSE_UZUME = 8,
@@ -141,10 +144,11 @@ enum
     ACTOR_SUSAS_HOUSE_EAST_VILLAGER
 };
 
-// Once the Serpent is slain, Susa's house holds Lady Uzume ("This is my home, and I am having a
-// private conversation."), the same four, Kushinada, Susa, the villager who saw the heroes come
-// down the mountain ("Yes... After the serpent's roar, these warriors appeared."), the party for
-// the welcome, and Coal.
+// Once the Serpent is slain, Susa's house holds Lady Uzume ("This is my home,
+// and I am having a private conversation."), the same four, Kushinada, Susa,
+// the villager who saw the heroes come down the mountain ("Yes... After the
+// serpent's roar, these warriors appeared."), the party for the welcome, and
+// Coal.
 enum
 {
     ACTOR_UZUME = 15,
@@ -159,9 +163,9 @@ enum
     ACTOR_COAL // the Mars Djinni Uzume gives the party
 };
 
-// Talking to the priest in the Sanctum across his counter opens the Sanctum's healing. From any
-// other side he asks why the guardian spirit would demand a sacrifice, or once the Serpent is slain
-// says the island is flourishing.
+// Talking to the priest in the Sanctum across his counter opens the Sanctum's
+// healing. From any other side he asks why the guardian spirit would demand a
+// sacrifice, or once the Serpent is slain says the island is flourishing.
 void scIzumoRoomsTalkToPriest(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -177,7 +181,8 @@ void scIzumoRoomsTalkToPriest(Sint32 actor)
         if (syGameFlagGet(FLAG_SERPENT_SLAIN))
         {
             fdScriptSetMessageId((Sint32)MsgNowThatPeace);
-            // "Now that peace has been restored, our island is flourishing once..."
+            // "Now that peace has been restored, our island is flourishing
+            // once..."
             fdScriptShowMessageAndWait(ACTOR_PRIEST_ONCE_SLAIN, 0);
         }
         else
@@ -190,9 +195,10 @@ void scIzumoRoomsTalkToPriest(Sint32 actor)
     }
 }
 
-// The fifth animation of these villagers' sprites, as Kushinada's room and Susa's house show them
-// before the Serpent is slain: Kushinada kneeling on her seat, the women in red dancing with their
-// arms out, and the old men beating the drums.
+// The fifth animation of these villagers' sprites, as Kushinada's room and
+// Susa's house show them before the Serpent is slain: Kushinada kneeling on her
+// seat, the women in red dancing with their arms out, and the old men beating
+// the drums.
 enum
 {
     ANIM_KNEEL     = 5,
@@ -206,9 +212,9 @@ enum
     IZUMO_INN = 9
 };
 
-// Talking to the innkeeper across his counter offers a night at Izumo's inn. From any other side he
-// says he never believed the legend of the Serpent, or once it is slain that Briggs from Champa
-// hasn't been by selling fish.
+// Talking to the innkeeper across his counter offers a night at Izumo's inn.
+// From any other side he says he never believed the legend of the Serpent, or
+// once it is slain that Briggs from Champa hasn't been by selling fish.
 void scIzumoRoomsTalkToInnkeeper(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -225,15 +231,16 @@ void scIzumoRoomsTalkToInnkeeper(Sint32 actor)
             fdScriptSetMessageId((Sint32)MsgBriggsFromChampa);
         else
             fdScriptSetMessageId((Sint32)MsgOfCourseI);
-        // "Of course, I knew the legend of the great serpent... Everyone does!..."
+        // "Of course, I knew the legend of the great serpent... Everyone
+        // does!..."
         fdScriptShowMessageAndWait(actor, 0);
         fdScriptEnd();
     }
 }
 
-// Talking to the shopkeeper across her counter opens Izumo's shop. From any other side she speaks
-// of the special powers of Izumo's leaders, or once the Serpent is slain of the wonders the party
-// must see on its travels.
+// Talking to the shopkeeper across her counter opens Izumo's shop. From any
+// other side she speaks of the special powers of Izumo's leaders, or once the
+// Serpent is slain of the wonders the party must see on its travels.
 void scIzumoRoomsTalkToMerchant(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -256,9 +263,10 @@ void scIzumoRoomsTalkToMerchant(Sint32 actor)
     }
 }
 
-// Talking to Lady Uzume in Susa's house before the Serpent is slain: the first time she says Susa
-// has gone to fight the Serpent to save Kushinada, all for naught since a hero will surely appear,
-// and each time she fears she will be alone if it defeats him.
+// Talking to Lady Uzume in Susa's house before the Serpent is slain: the first
+// time she says Susa has gone to fight the Serpent to save Kushinada, all for
+// naught since a hero will surely appear, and each time she fears she will be
+// alone if it defeats him.
 void scIzumoRoomsAskAfterSusa(void)
 {
     fdScriptStart();
@@ -269,12 +277,15 @@ void scIzumoRoomsAskAfterSusa(void)
         // "Susa's not here. I believe he went to Mt. Mikage."
         fdScriptShowMessageAndWait(ACTOR_SUSAS_HOUSE_UZUME, 0);
         fdScriptWait(30);
-        fdActorShowEmoteById(ACTOR_SUSAS_HOUSE_UZUME, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
+        fdActorShowEmoteById(
+            ACTOR_SUSAS_HOUSE_UZUME, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
         fdScriptWait(60);
-        // "He believes he can save Kushinada, and so he has gone to fight the..."
+        // "He believes he can save Kushinada, and so he has gone to fight
+        // the..."
         fdScriptShowMessageAndWait(ACTOR_SUSAS_HOUSE_UZUME, 0);
         fdScriptWait(30);
-        fdActorShowEmoteById(ACTOR_SUSAS_HOUSE_UZUME, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+        fdActorShowEmoteById(
+            ACTOR_SUSAS_HOUSE_UZUME, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
         fdScriptWait(60);
         // "He truly believes he can defeat the Great Serpent of Mikage."
         fdScriptShowMessageAndWait(ACTOR_SUSAS_HOUSE_UZUME, 0);
@@ -294,8 +305,8 @@ void scIzumoRoomsAskAfterSusa(void)
     fdScriptEnd();
 }
 
-// Mind Read on Lady Uzume before the Serpent is slain shows her prayer that the guardian's anger is
-// not aroused and that Susa will be protected.
+// Mind Read on Lady Uzume before the Serpent is slain shows her prayer that the
+// guardian's anger is not aroused and that Susa will be protected.
 void scIzumoRoomsReadPrayerForSusa(void)
 {
     syGameFlagSet(FLAG_UZUMES_PRAYER_READ);
@@ -304,9 +315,10 @@ void scIzumoRoomsReadPrayerForSusa(void)
     fdScriptShowMessageAndWait(ACTOR_SUSAS_HOUSE_UZUME, 0);
 }
 
-// Talking to Lady Uzume in Susa's house once the Serpent is slain: she invites the party to enjoy
-// the festival, and if one of the party carries the Dancing Idol the field menu opens so that it
-// can be given to her. Once she has it, she says she can explore Mt. Mikage on her own with it.
+// Talking to Lady Uzume in Susa's house once the Serpent is slain: she invites
+// the party to enjoy the festival, and if one of the party carries the Dancing
+// Idol the field menu opens so that it can be given to her. Once she has it,
+// she says she can explore Mt. Mikage on her own with it.
 void scIzumoRoomsTalkToUzume(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -323,7 +335,8 @@ void scIzumoRoomsTalkToUzume(void)
     else
     {
         fdScriptSetMessageId((Sint32)MsgIfYouHave);
-        // "If you have time, won't you enjoy a little of our celebratory festival?"
+        // "If you have time, won't you enjoy a little of our celebratory
+        // festival?"
         fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
         if (gmPartyInventoryFindMember(ITEM_DANCING_IDOL) != -1)
             state->fieldMenu = 1;
@@ -332,9 +345,10 @@ void scIzumoRoomsTalkToUzume(void)
     fdScriptEnd();
 }
 
-// The west one of the two women in red in Susa's house, once the Serpent is slain, asks whether the
-// party went into the mountain too: either way she tells of the legend of a dancing doll of
-// mysterious power hidden up there, which Lady Uzume would love to have.
+// The west one of the two women in red in Susa's house, once the Serpent is
+// slain, asks whether the party went into the mountain too: either way she
+// tells of the legend of a dancing doll of mysterious power hidden up there,
+// which Lady Uzume would love to have.
 void scIzumoRoomsAskAboutMtMikage(void)
 {
     Sint32 msg;
@@ -359,9 +373,10 @@ void scIzumoRoomsAskAboutMtMikage(void)
     fdScriptEnd();
 }
 
-// Mind Read on Lady Uzume once the Serpent is slain: she notices it ("And what were you planning to
-// do, once you'd read my mind, hm?"), and scolds Felix if her prayer was read before; tried again,
-// she calls him a pest who can see her mind but not her heart.
+// Mind Read on Lady Uzume once the Serpent is slain: she notices it ("And what
+// were you planning to do, once you'd read my mind, hm?"), and scolds Felix if
+// her prayer was read before; tried again, she calls him a pest who can see her
+// mind but not her heart.
 void scIzumoRoomsReadUzumesMind(void)
 {
     fdScriptStart();
@@ -370,7 +385,8 @@ void scIzumoRoomsReadUzumesMind(void)
     if (fdScriptGetFlag(FLAG_UZUME_MIND_READ))
     {
         fdScriptSetMessageId((Sint32)MsgTryingAgainWhat);
-        // "Trying again, Felix? What a pest. You can see my mind, but you are..."
+        // "Trying again, Felix? What a pest. You can see my mind, but you
+        // are..."
         fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
     }
     else
@@ -380,12 +396,15 @@ void scIzumoRoomsReadUzumesMind(void)
         fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
         if (syGameFlagGet(FLAG_UZUMES_PRAYER_READ))
         {
+            fdActorShowEmoteById(MainRoutineStateWork.leaderActorId,
+                                 EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                                 30);
             fdActorShowEmoteById(
-                MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
-            fdActorShowEmoteById(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
+                ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
             fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
-            fdActorShowEmoteById(
-                MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
+            fdActorShowEmoteById(MainRoutineStateWork.leaderActorId,
+                                 EMOTE_IN_FRONT | EMOTE_WINCE,
+                                 30);
             fdActorSetAnimationById(ACTOR_UZUME, ANIM_SHAKE_HEAD);
             fdScriptWait(30);
             fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
@@ -396,10 +415,11 @@ void scIzumoRoomsReadUzumesMind(void)
     fdScriptEnd();
 }
 
-// Talking to Kushinada on her seat of stones in her house in the north-west, before the Serpent is
-// slain: she takes Felix for Susa without looking up. The first time she begs him not to come for
-// her, lest she lose the courage to be offered for Izumo; after that only "Susa, please... Don't
-// try to save me." Each time Felix steps back from her.
+// Talking to Kushinada on her seat of stones in her house in the north-west,
+// before the Serpent is slain: she takes Felix for Susa without looking up. The
+// first time she begs him not to come for her, lest she lose the courage to be
+// offered for Izumo; after that only "Susa, please... Don't try to save me."
+// Each time Felix steps back from her.
 Sint32 scIzumoRoomsKushinadaAsksSusaNotToCome(void)
 {
     fdScriptStart();
@@ -410,7 +430,8 @@ Sint32 scIzumoRoomsKushinadaAsksSusaNotToCome(void)
         // "Susa, don't come for me..."
         fdScriptShowMessageAndWait(ACTOR_KUSHINADA, 0);
         fdScriptWait(60);
-        // "If I see you, I'll surely lose the courage to sacrifice myself for..."
+        // "If I see you, I'll surely lose the courage to sacrifice myself
+        // for..."
         fdScriptShowMessageAndWait(ACTOR_KUSHINADA, 0);
         fdScriptWait(60);
         fdScriptWait(15);
@@ -434,60 +455,71 @@ Sint32 scIzumoRoomsKushinadaAsksSusaNotToCome(void)
         // "Susa, please... Don't try to save me."
         fdScriptShowMessageAndWait(ACTOR_KUSHINADA, 0);
     }
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     fdActorWalkByById(MainRoutineStateWork.leaderActorId, 0, 16);
     fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags |=
+        ACTOR_FACES_MOTION;
     fdScriptEnd();
     return 0;
 }
 
-// The first time the party comes into Susa's house after the Serpent is slain, Felix walking up the
-// east side of the hall (metatile (12, 35)) comes upon Lady Uzume and Kushinada hearing that
-// warriors came out of the mountain, and the welcome of the heroes begins.
+// The first time the party comes into Susa's house after the Serpent is slain,
+// Felix walking up the east side of the hall (metatile (12, 35)) comes upon
+// Lady Uzume and Kushinada hearing that warriors came out of the mountain, and
+// the welcome of the heroes begins.
 void scIzumoRoomsHeroesComeFromTheEast(void)
 {
     scIzumoRoomsRecognizeTheHeroes(HEROES_FROM_THE_EAST);
 }
 
-// The first time the party comes into Susa's house after the Serpent is slain, Felix walking up the
-// west side of the hall (metatile (5, 35)) comes upon Lady Uzume and Kushinada hearing that
-// warriors came out of the mountain, and the welcome of the heroes begins.
+// The first time the party comes into Susa's house after the Serpent is slain,
+// Felix walking up the west side of the hall (metatile (5, 35)) comes upon Lady
+// Uzume and Kushinada hearing that warriors came out of the mountain, and the
+// welcome of the heroes begins.
 void scIzumoRoomsHeroesComeFromTheWest(void)
 {
     scIzumoRoomsRecognizeTheHeroes(HEROES_FROM_THE_WEST);
 }
 
-// Susa's answers to Sheba's "Don't forget, Susa dealt the finishing blow, didn't he?", from
-// MsgYouReNotImplying on.
+// Susa's answers to Sheba's "Don't forget, Susa dealt the finishing blow,
+// didn't he?", from MsgYouReNotImplying on.
 typedef enum FINISHING_BLOW_MESSAGE
 {
-    // "Finishing blow? All I did was stab it with the Cloud Brand."
-    SUSA_ALL_I_DID_WAS_STAB_IT   = 10,
-    // "That's right. Piercing it with the Cloud Brand was hardly a finishing blow."
+    SUSA_ALL_I_DID_WAS_STAB_IT   = 10, // "Finishing blow? All I did was stab it
+                                       // with the Cloud Brand."
+    // "That's right. Piercing it with the Cloud Brand was hardly a finishing
+    // blow."
     SUSA_HARDLY_A_FINISHING_BLOW = 11
 } FINISHING_BLOW_MESSAGE;
 
-// The party's answers to Kraden's "Even Felix agrees, don't you, Felix?", from MsgIDisagree on.
+// The party's answers to Kraden's "Even Felix agrees, don't you, Felix?", from
+// MsgIDisagree on.
 typedef enum SUSAS_REWARD_MESSAGE
 {
-    // Yes: "I do, too.", "We weren't fighting in hopes of getting a reward, were we?", "We'll be
-    // satisfied just learning your Psynergy."
-    PARTY_WANTS_NO_REWARD    = 4,
-    // No: "Are you asking for a reward? That's just plain greedy!", "We couldn't possibly take any
-    // sort of reward.", "Learning new Psynergy will be reward enough."
+    PARTY_WANTS_NO_REWARD    = 4, // Yes: "I do, too.", "We weren't fighting in
+                                  // hopes of getting a reward, were we?",
+                                  // "We'll be satisfied just learning your
+                                  // Psynergy."
+    // No: "Are you asking for a reward? That's just plain greedy!", "We
+    // couldn't possibly take any sort of reward.", "Learning new Psynergy will
+    // be reward enough."
     PARTY_CALLS_FELIX_GREEDY = 7
 } SUSAS_REWARD_MESSAGE;
 
-// The heroes' welcome in Susa's house. A villager tells Lady Uzume and Kushinada that warriors came
-// out of the mountain after the Serpent's roar; Lady Uzume orders the strangers out of her home
-// until the villager knows them for the heroes, and she bids them welcome. The party introduce
-// themselves, and Lady Uzume shows them her Move. Susa walks in from the entrance, Kraden explains
-// Psynergy and Alchemy, and Felix answers three questions: whether the party slew the Serpent only
-// for its quest, whether Susa dealt the finishing blow, and whether Susa deserves the reward. The
-// party say they must leave for Lemuria and vow to return.
+// The heroes' welcome in Susa's house. A villager tells Lady Uzume and
+// Kushinada that warriors came out of the mountain after the Serpent's roar;
+// Lady Uzume orders the strangers out of her home until the villager knows them
+// for the heroes, and she bids them welcome. The party introduce themselves,
+// and Lady Uzume shows them her Move. Susa walks in from the entrance, Kraden
+// explains Psynergy and Alchemy, and Felix answers three questions: whether the
+// party slew the Serpent only for its quest, whether Susa dealt the finishing
+// blow, and whether Susa deserves the reward. The party say they must leave for
+// Lemuria and vow to return.
 //
-// The party, Lady Uzume, the villager and Susa walk on the side of the hall Felix came up.
+// The party, Lady Uzume, the villager and Susa walk on the side of the hall
+// Felix came up.
 void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
 {
     ACTOR *leader;
@@ -521,7 +553,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_WITNESS, 0);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     scFieldActorStartRepeatedMotion(ACTOR_WITNESS, 3);
-    fdActorSetAttachedEffect(ACTOR_WITNESS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_WITNESS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(30);
     // "Lady Kushinada, please forgive me..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_WITNESS, 0);
@@ -558,7 +591,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
         fdActorWalkToAndWait(ACTOR_UZUME, 120, 536);
     }
     fdActorFaceDirection(ACTOR_UZUME, FACING_SOUTH, 0);
-    fdActorFaceActor(ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
+    fdActorFaceActor(
+        ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
     // "Who are you?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
@@ -566,14 +600,17 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     // "This is my home, and I am having a private conversation. Leave at once!"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
     scFieldActorJump(ACTOR_WITNESS, 4, 0);
-    fdActorSetAttachedEffect(ACTOR_WITNESS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
+    fdActorSetAttachedEffect(ACTOR_WITNESS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_SAVED_KUSHINADA, FACING_SOUTH, 30);
-    fdActorShowEmote(ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
+    fdActorShowEmote(
+        ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "What is it?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
     fdActorFaceActor(ACTOR_WITNESS, ACTOR_SAVED_KUSHINADA, 0);
-    fdActorSetAttachedEffect(ACTOR_WITNESS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
+    fdActorSetAttachedEffect(ACTOR_WITNESS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     // "There can be no doubt... These are the heroes who appeared on Mt...."
     fdScriptShowMessage(ACTOR_WITNESS, 0);
     scFieldScriptWait(30);
@@ -582,7 +619,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
     scFieldActorStartRepeatedMotion(ACTOR_SAVED_KUSHINADA, 2);
     scFieldScriptWait(30);
-    fdActorFaceActor(ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
+    fdActorFaceActor(
+        ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
     // "So it was you..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
@@ -669,7 +707,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorFaceEachOther(ACTOR_UZUME, ACTOR_SAVED_KUSHINADA, 0);
     scFieldScriptWait(60);
     fdActorFaceActor(ACTOR_UZUME, MainRoutineStateWork.leaderActorId, 0);
-    fdActorFaceActor(ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
+    fdActorFaceActor(
+        ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
     scFieldScriptWait(30);
     fdActorSetAnimation(ACTOR_SAVED_KUSHINADA, ANIM_SHAKE_HEAD);
     scFieldScriptWait(30);
@@ -687,7 +726,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     // "Psynergy is many things... The power to move things with one's mind..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldScriptWait(30);
     // "All with one's mind?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
@@ -714,7 +754,9 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     scFieldScriptWait(30);
     // "Is that the power you're talking about?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
-    fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(MainRoutineStateWork.leaderActorId,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -730,16 +772,20 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     scFieldScriptWait(30);
     // "It's not mine alone. Kushinada and Susa possess it as well."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
-    fdActorShowEmote(ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
+    fdActorShowEmote(
+        ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     scFieldScriptWait(30);
     // "This is the power we possess. I assume you have something like it..."
     fdScriptOpenMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
-    answer = fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    answer = fdScriptAskYesNoWithActorAnimation(
+        MainRoutineStateWork.leaderActorId, 0);
     if (answer == 1)
     {
         scFieldScriptSetMessageId((Sint32)MsgIThoughtSo);
-        fdActorShowEmote(ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
-        // "I thought so. Only those who can wield the power can see it. And you..."
+        fdActorShowEmote(
+            ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+        // "I thought so. Only those who can wield the power can see it. And
+        // you..."
         fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
         fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
         fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
@@ -765,8 +811,10 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorSetAnimation(ACTOR_UZUME, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SAVED_KUSHINADA, ANIM_NOD);
     scFieldScriptWait(60);
-    fdActorShowEmote(ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
-    fdActorFaceActor(ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
+    fdActorShowEmote(
+        ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
+    fdActorFaceActor(
+        ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
     scFieldScriptWait(30);
     // "If you already have Psynergy, why do you need more of this power?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
@@ -926,7 +974,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorTurnToFaceEachOther(ACTOR_UZUME, ACTOR_SAVED_KUSHINADA, 0);
     fdScriptWait(30);
     fdActorFaceActorById(ACTOR_UZUME, MainRoutineStateWork.leaderActorId, 0);
-    fdActorFaceActorById(ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
+    fdActorFaceActorById(
+        ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
     // "Felix, our gratitude to you and your friends grows deeper each..."
     fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
     fdActorSetAnimationById(ACTOR_UZUME, ANIM_NOD);
@@ -939,15 +988,18 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorSetAnimationById(ACTOR_KRADEN, ANIM_NOD);
     fdScriptWait(30);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
-    // "Susa, you spoke of different types of power. Tell me, what did you mean?"
+    // "Susa, you spoke of different types of power. Tell me, what did you
+    // mean?"
     fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
     fdActorFaceActorById(ACTOR_SUSA, MainRoutineStateWork.leaderActorId, 0);
     // "I can only describe what I saw, my sister. Ask Felix here about it."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorFaceActorById(ACTOR_UZUME, MainRoutineStateWork.leaderActorId, 0);
-    fdActorFaceActorById(ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
+    fdActorFaceActorById(
+        ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
     fdScriptWait(30);
-    fdActorShowEmoteById(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
+    fdActorShowEmoteById(
+        MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorSetAnimationById(ACTOR_KRADEN, ANIM_NOD);
     fdScriptWait(30);
     // "Ah, yes. Psynergy... I have dedicated most of my life to its study..."
@@ -973,7 +1025,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdScriptWait(30);
     // "Yes, that's right. Everything you see around you is some combination..."
     fdScriptShowMessageAndWait(ACTOR_KRADEN, 0);
-    fdActorShowEmoteById(ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 30);
+    fdActorShowEmoteById(
+        ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 30);
     // "Does this mean that there are as many types of Psynergy as there are..."
     fdScriptShowMessageAndWait(ACTOR_SAVED_KUSHINADA, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
@@ -1022,7 +1075,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorSetAnimationById(ACTOR_UZUME, ANIM_NOD);
     // "And you only defeated the Great Serpent of Mikage to accomplish this..."
     fdScriptOpenMessage(ACTOR_UZUME, 0);
-    answer = fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    answer = fdScriptAskYesNoWithActorAnimation(
+        MainRoutineStateWork.leaderActorId, 0);
     if (answer == 0)
     {
         fdScriptSetMessageId((Sint32)MsgRegardlessOfYour);
@@ -1087,10 +1141,12 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorFaceActorById(ACTOR_PIERS, MainRoutineStateWork.leaderActorId, 0);
     fdActorFaceActorById(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId, 0);
     fdActorFaceActorById(ACTOR_UZUME, MainRoutineStateWork.leaderActorId, 0);
-    fdActorFaceActorById(ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
+    fdActorFaceActorById(
+        ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
     fdActorFaceActorById(ACTOR_SUSA, MainRoutineStateWork.leaderActorId, 0);
     fdScriptWait(30);
-    answer = fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    answer = fdScriptAskYesNoWithActorAnimation(
+        MainRoutineStateWork.leaderActorId, 0);
     if (answer == 0)
     {
         fdScriptSetMessageId(msg + SUSA_ALL_I_DID_WAS_STAB_IT);
@@ -1131,7 +1187,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdScriptWait(30);
     // "Even Felix agrees, don't you, Felix?"
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
-    answer = fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    answer = fdScriptAskYesNoWithActorAnimation(
+        MainRoutineStateWork.leaderActorId, 0);
     if (answer == 0)
     {
         fdScriptSetMessageId(msg + PARTY_WANTS_NO_REWARD);
@@ -1171,7 +1228,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorSetAnimationById(ACTOR_SAVED_KUSHINADA, ANIM_NOD);
     fdScriptWait(30);
     fdActorFaceActorById(ACTOR_UZUME, MainRoutineStateWork.leaderActorId, 0);
-    fdActorFaceActorById(ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
+    fdActorFaceActorById(
+        ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
     fdActorStartRepeatedMotion(ACTOR_SUSA, 1);
     fdScriptWait(15);
     fdActorShowEmote(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
@@ -1196,7 +1254,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdScriptWait(30);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmoteById(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdScriptWait(30);
     // "You're leaving so soon?"
@@ -1232,14 +1291,16 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdScriptWait(30);
     // "I understand... We must vow to return, everyone."
     fdScriptShowMessageAndWait(ACTOR_PIERS, 0);
-    fdActorTurnToFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_PIERS, 0);
+    fdActorTurnToFaceEachOther(
+        MainRoutineStateWork.leaderActorId, ACTOR_PIERS, 0);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdActorSetAnimationById(ACTOR_PIERS, ANIM_NOD);
     fdActorTurnToFaceEachOther(ACTOR_JENNA, ACTOR_SHEBA, 0);
     fdActorSetAnimationById(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimationById(ACTOR_SHEBA, ANIM_NOD);
     fdScriptWait(15);
-    fdActorTurnToFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_JENNA, 0);
+    fdActorTurnToFaceEachOther(
+        MainRoutineStateWork.leaderActorId, ACTOR_JENNA, 0);
     fdActorTurnToFaceEachOther(ACTOR_PIERS, ACTOR_SHEBA, 0);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdActorSetAnimationById(ACTOR_PIERS, ANIM_NOD);
@@ -1304,8 +1365,8 @@ Sint32 scIzumoRoomsFindNoMoveTarget(void)
     return -1;
 }
 
-// Lady Uzume casts Move in the welcome ("Tell me, is it something like...this?") with nothing to
-// move.
+// Lady Uzume casts Move in the welcome ("Tell me, is it something
+// like...this?") with nothing to move.
 void scIzumoRoomsShowMove(void)
 {
     fdPsynergyLoadResources(ABILITY_MOVE, 1);
@@ -1320,21 +1381,23 @@ void scIzumoRoomsShowMove(void)
     fdPsynergyEnd();
 }
 
-// Using the Dancing Idol on Lady Uzume in Susa's house: Felix steps up to her, she asks whether it
-// was found at the peak of the mountain, and in thanks gives the party her pet, Coal, the Mars
-// Djinni.
+// Using the Dancing Idol on Lady Uzume in Susa's house: Felix steps up to her,
+// she asks whether it was found at the peak of the mountain, and in thanks
+// gives the party her pet, Coal, the Mars Djinni.
 void scIzumoRoomsGiveUzumeTheDoll(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptSetMessageId((Sint32)&MsgAhCouldIt);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 144, 536);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     fdScriptWait(15);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     // "Ah... Could it be? Is this the dancing doll of Mt. Mikage?"
     fdScriptOpenMessage(ACTOR_UZUME, 0);
-    if (!fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0))
+    if (!fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId,
+                                            0))
     {
         fdScriptSetMessageId((Sint32)&MsgAhCouldIt + 1);
         // "You found this at the peak of Mt. Mikage?"
@@ -1343,7 +1406,8 @@ void scIzumoRoomsGiveUzumeTheDoll(void)
     else
     {
         fdScriptSetMessageId((Sint32)&MsgAhCouldIt + 2);
-        // "Don't lie to me. The style, the craftsmanship... You must have found..."
+        // "Don't lie to me. The style, the craftsmanship... You must have
+        // found..."
         fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
     }
     fdActorShowEmoteById(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 60);
@@ -1355,7 +1419,8 @@ void scIzumoRoomsGiveUzumeTheDoll(void)
     // "I think I may have something that might please you."
     fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
     fdBattleEffectStartArcEffect();
-    fdBattleEffectSetObjectUpdateMode(fdActorGetById(ACTOR_UZUME), CASTER_LOOK_CYCLING_COLORS);
+    fdBattleEffectSetObjectUpdateMode(fdActorGetById(ACTOR_UZUME),
+                                      CASTER_LOOK_CYCLING_COLORS);
     sySoundPlay(SE_ASCEND);
     fdScriptWait(60);
     fdActorSetPos(ACTOR_COAL, 144, 520);
@@ -1364,7 +1429,8 @@ void scIzumoRoomsGiveUzumeTheDoll(void)
     fdActorWaitForMoveById(ACTOR_COAL);
     fdActorFaceDirectionById(ACTOR_COAL, FACING_SOUTH, 0);
     fdScriptWait(60);
-    fdBattleEffectSetObjectUpdateMode(fdActorGetById(ACTOR_UZUME), CASTER_LOOK_NORMAL);
+    fdBattleEffectSetObjectUpdateMode(fdActorGetById(ACTOR_UZUME),
+                                      CASTER_LOOK_NORMAL);
     fdBattleEffectWaitForArcGroups();
     fdBattleEffectEndArcEffect();
     fdScriptWait(30);
@@ -1394,7 +1460,8 @@ void scIzumoRoomsGiveUzumeTheDoll(void)
     // "Please, accept this gift."
     fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
     fdActorJump(ACTOR_COAL, 2, 20);
-    fdDjinnJoinParty(ACTOR_COAL, DJINNI_COAL / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_COAL));
+    fdDjinnJoinParty(
+        ACTOR_COAL, DJINNI_COAL / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_COAL));
     fdScriptEnd();
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1410,15 +1477,17 @@ void scIzumoRoomsGiveUzumeTheDoll(void)
     fdScriptEnd();
 }
 
-// Sets up the room the party enters: the window in, Susa's house for the heroes' welcome or after
-// it, Kushinada sobbing on her seat before the Serpent is slain, and the dancers and old men in
-// Susa's house before it. Returns 0.
+// Sets up the room the party enters: the window in, Susa's house for the
+// heroes' welcome or after it, Kushinada sobbing on her seat before the Serpent
+// is slain, and the dancers and old men in Susa's house before it. Returns 0.
 Sint32 scInit(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     if (MainRoutineStateWork.entrance != IZUMO_ROOMS_FROM_IZUMO_NORTH)
         fdScriptClearFlag(FLAG_HEROES_JUST_RECOGNIZED);
-    if (syGameFlagGet(FLAG_SERPENT_SLAIN) && !syGameFlagGet(FLAG_IZUMO_RECOGNIZED_THE_HEROES)
+    if (syGameFlagGet(FLAG_SERPENT_SLAIN)
+        && !syGameFlagGet(FLAG_IZUMO_RECOGNIZED_THE_HEROES)
         && MainRoutineStateWork.entrance == IZUMO_ROOMS_FROM_IZUMO_NORTH)
     {
         fdScriptPlaySound(MUS_IZUMO);
@@ -1429,7 +1498,8 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_WEST_VILLAGER, 0, 0);
         fdActorSetPos(ACTOR_EAST_VILLAGER, 0, 0);
     }
-    if (syGameFlagGet(FLAG_SERPENT_SLAIN) && syGameFlagGet(FLAG_IZUMO_RECOGNIZED_THE_HEROES)
+    if (syGameFlagGet(FLAG_SERPENT_SLAIN)
+        && syGameFlagGet(FLAG_IZUMO_RECOGNIZED_THE_HEROES)
         && MainRoutineStateWork.entrance == IZUMO_ROOMS_FROM_IZUMO_NORTH
         && syGameFlagGet(FLAG_HEROES_JUST_RECOGNIZED))
     {
@@ -1443,8 +1513,8 @@ Sint32 scInit(void)
         && !syGameFlagGet(FLAG_SERPENT_SLAIN))
     {
         fdActorSetAnimation(ACTOR_KUSHINADA, ANIM_KNEEL);
-        fdActorSetAttachedEffect(ACTOR_KUSHINADA,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
+        fdActorSetAttachedEffect(
+            ACTOR_KUSHINADA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     }
     if (MainRoutineStateWork.entrance == IZUMO_ROOMS_FROM_IZUMO_NORTH
         && !syGameFlagGet(FLAG_SERPENT_SLAIN))
@@ -1455,8 +1525,9 @@ Sint32 scInit(void)
         fdActorSetAnimation(ACTOR_SUSAS_HOUSE_SECOND_DANCER, ANIM_DANCE);
         fdActorSetAnimation(ACTOR_SUSAS_HOUSE_WEST_VILLAGER, ANIM_BEAT_DRUM);
         fdActorSetAnimation(ACTOR_SUSAS_HOUSE_EAST_VILLAGER, ANIM_BEAT_DRUM);
-        actor         = fdActorGetById(ACTOR_SUSAS_HOUSE_WEST_VILLAGER);
-        actor->scaleX = -fdActorGetById(ACTOR_SUSAS_HOUSE_WEST_VILLAGER)->scaleX;
+        actor = fdActorGetById(ACTOR_SUSAS_HOUSE_WEST_VILLAGER);
+        actor->scaleX =
+            -fdActorGetById(ACTOR_SUSAS_HOUSE_WEST_VILLAGER)->scaleX;
     }
     return 0;
 }
@@ -1469,8 +1540,9 @@ Sint32 scPrepareMap(void)
 
 extern Sint32 IzumoRoomsKushinadaHeavingScript[];
 
-// The two women dancing in Susa's house before the Serpent is slain step to the doorway and back
-// with a hop, each waiting until the other is clear of the spot.
+// The two women dancing in Susa's house before the Serpent is slain step to the
+// doorway and back with a hop, each waiting until the other is clear of the
+// spot.
 Sint32        IzumoRoomsFirstDancerScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.2),
@@ -1699,16 +1771,26 @@ Uint32 SceneExits[] = {
                       Izumo,
                       IZUMO_FROM_IZUMO_ROOMS_SOUTHEAST_B,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        IZUMO_ROOMS_TO_IZUMO_SOUTHWEST, Izumo, IZUMO_FROM_IZUMO_ROOMS_SOUTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        IZUMO_ROOMS_TO_IZUMO_SOUTH, Izumo, IZUMO_FROM_IZUMO_ROOMS_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        IZUMO_ROOMS_TO_IZUMO_NORTHWEST, Izumo, IZUMO_FROM_IZUMO_ROOMS_NORTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        IZUMO_ROOMS_TO_IZUMO_NORTHEAST, Izumo, IZUMO_FROM_IZUMO_ROOMS_NORTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        IZUMO_ROOMS_TO_IZUMO_NORTH, Izumo, IZUMO_FROM_IZUMO_ROOMS_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(IZUMO_ROOMS_TO_IZUMO_SOUTHWEST,
+                      Izumo,
+                      IZUMO_FROM_IZUMO_ROOMS_SOUTHWEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(IZUMO_ROOMS_TO_IZUMO_SOUTH,
+                      Izumo,
+                      IZUMO_FROM_IZUMO_ROOMS_SOUTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(IZUMO_ROOMS_TO_IZUMO_NORTHWEST,
+                      Izumo,
+                      IZUMO_FROM_IZUMO_ROOMS_NORTHWEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(IZUMO_ROOMS_TO_IZUMO_NORTHEAST,
+                      Izumo,
+                      IZUMO_FROM_IZUMO_ROOMS_NORTHEAST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(IZUMO_ROOMS_TO_IZUMO_NORTH,
+                      Izumo,
+                      IZUMO_FROM_IZUMO_ROOMS_NORTH,
+                      EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -1823,12 +1905,24 @@ CUE IzumoRoomsCues[] = {
     {CUE_EXIT,
      IZUMO_ROOMS_TO_IZUMO_SOUTHEAST_B, CONDITION_ALWAYS,
      IZUMO_ROOMS_TO_IZUMO_SOUTHEAST_B},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_SOUTHWEST, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_SOUTHWEST},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_SOUTH, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_SOUTH},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_NORTHWEST, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_NORTHWEST},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_NORTHEAST, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_NORTHEAST},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_NORTH, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_NORTH},
-    {CUE_STEP, 21, CONDITION_ALWAYS, SCRIPT_REF(scIzumoRoomsKushinadaAsksSusaNotToCome)},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_SOUTHWEST, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_SOUTHWEST},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_SOUTH, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_SOUTH},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_NORTHWEST, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_NORTHWEST},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_NORTHEAST, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_NORTHEAST},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_NORTH, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_NORTH},
+    {CUE_STEP,
+     21, CONDITION_ALWAYS,
+     SCRIPT_REF(scIzumoRoomsKushinadaAsksSusaNotToCome)},
     {CUE_TALK, 8, CONDITION_ALWAYS, MSGNO(MsgOkuniKushinadaAnd)},
     {CUE_TALK, 9, CONDITION_ALWAYS, MSGNO(MsgIfLadyUzume)},
     {CUE_TALK, 10, CONDITION_ALWAYS, MSGNO(MsgIMSoRelieved)},
@@ -1845,22 +1939,54 @@ CUE IzumoRoomsCues[] = {
     {CUE_TALK, 22, CONDITION_ALWAYS, SCRIPT_REF(scIzumoRoomsTalkToPriest)},
     {CUE_TALK, 23, CONDITION_ALWAYS, MSGNO(MsgSniffHowCould)},
     {CUE_TALK, 24, CONDITION_ALWAYS, MSGNO(MsgWhenIGet)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 8, CONDITION_ALWAYS, MSGNO(MsgSusaSBeen)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 9, CONDITION_ALWAYS, MSGNO(MsgLadyUzumeS)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 10, CONDITION_ALWAYS, MSGNO(MsgIOnlySuggested)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 11, CONDITION_ALWAYS, MSGNO(MsgTheSerpentIs)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 12, CONDITION_ALWAYS, MSGNO(MsgIWonderIfAll)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 13, CONDITION_ALWAYS, MSGNO(MsgTheSerpentWill)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 14, CONDITION_ALWAYS, MSGNO(MsgAccordingToLegend)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 15, CONDITION_ALWAYS, MSGNO(MsgOurGuardianSerpent)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 16, CONDITION_ALWAYS, MSGNO(MsgThereSNo)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 18, CONDITION_ALWAYS, MSGNO(MsgThePowerThat)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 19, CONDITION_ALWAYS, MSGNO(MsgItWasThe)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 20, CONDITION_ALWAYS, MSGNO(MsgThingsLikeThis)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 21, CONDITION_ALWAYS, MSGNO(MsgWhatDoesThat)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 22, CONDITION_ALWAYS, MSGNO(MsgIfOnlyI)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 23, CONDITION_ALWAYS, MSGNO(MsgIDonTWantThe)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 24, CONDITION_ALWAYS, MSGNO(MsgNobodyWantsTo)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     8, CONDITION_ALWAYS,
+     MSGNO(MsgSusaSBeen)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     9, CONDITION_ALWAYS,
+     MSGNO(MsgLadyUzumeS)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     10, CONDITION_ALWAYS,
+     MSGNO(MsgIOnlySuggested)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     11, CONDITION_ALWAYS,
+     MSGNO(MsgTheSerpentIs)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     12, CONDITION_ALWAYS,
+     MSGNO(MsgIWonderIfAll)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     13, CONDITION_ALWAYS,
+     MSGNO(MsgTheSerpentWill)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     14, CONDITION_ALWAYS,
+     MSGNO(MsgAccordingToLegend)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     15, CONDITION_ALWAYS,
+     MSGNO(MsgOurGuardianSerpent)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     16, CONDITION_ALWAYS,
+     MSGNO(MsgThereSNo)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     18, CONDITION_ALWAYS,
+     MSGNO(MsgThePowerThat)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     19, CONDITION_ALWAYS,
+     MSGNO(MsgItWasThe)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     20, CONDITION_ALWAYS,
+     MSGNO(MsgThingsLikeThis)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     21, CONDITION_ALWAYS,
+     MSGNO(MsgWhatDoesThat)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     22, CONDITION_ALWAYS,
+     MSGNO(MsgIfOnlyI)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     23, CONDITION_ALWAYS,
+     MSGNO(MsgIDonTWantThe)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     24, CONDITION_ALWAYS,
+     MSGNO(MsgNobodyWantsTo)},
     {CUE_TABLE_END},
 };
 
@@ -1871,16 +1997,36 @@ CUE IzumoRoomsSusasHouseCues[] = {
     {CUE_EXIT,
      IZUMO_ROOMS_TO_IZUMO_SOUTHEAST_B, CONDITION_ALWAYS,
      IZUMO_ROOMS_TO_IZUMO_SOUTHEAST_B},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_SOUTHWEST, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_SOUTHWEST},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_SOUTH, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_SOUTH},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_NORTHWEST, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_NORTHWEST},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_NORTHEAST, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_NORTHEAST},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_NORTH, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_NORTH},
-    {CUE_TALK, ACTOR_SUSAS_HOUSE_UZUME, CONDITION_ALWAYS, SCRIPT_REF(scIzumoRoomsAskAfterSusa)},
-    {CUE_TALK, ACTOR_SUSAS_HOUSE_FIRST_DANCER, CONDITION_ALWAYS, MSGNO(MsgThereSNoPoint)},
-    {CUE_TALK, ACTOR_SUSAS_HOUSE_SECOND_DANCER, CONDITION_ALWAYS, MSGNO(MsgTheSerpentAttacked)},
-    {CUE_TALK, ACTOR_SUSAS_HOUSE_WEST_VILLAGER, CONDITION_ALWAYS, MSGNO(MsgTheSerpentAte)},
-    {CUE_TALK, ACTOR_SUSAS_HOUSE_EAST_VILLAGER, CONDITION_ALWAYS, MSGNO(MsgTheSerpentLives)},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_SOUTHWEST, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_SOUTHWEST},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_SOUTH, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_SOUTH},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_NORTHWEST, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_NORTHWEST},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_NORTHEAST, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_NORTHEAST},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_NORTH, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_NORTH},
+    {CUE_TALK,
+     ACTOR_SUSAS_HOUSE_UZUME, CONDITION_ALWAYS,
+     SCRIPT_REF(scIzumoRoomsAskAfterSusa)},
+    {CUE_TALK,
+     ACTOR_SUSAS_HOUSE_FIRST_DANCER, CONDITION_ALWAYS,
+     MSGNO(MsgThereSNoPoint)},
+    {CUE_TALK,
+     ACTOR_SUSAS_HOUSE_SECOND_DANCER, CONDITION_ALWAYS,
+     MSGNO(MsgTheSerpentAttacked)},
+    {CUE_TALK,
+     ACTOR_SUSAS_HOUSE_WEST_VILLAGER, CONDITION_ALWAYS,
+     MSGNO(MsgTheSerpentAte)},
+    {CUE_TALK,
+     ACTOR_SUSAS_HOUSE_EAST_VILLAGER, CONDITION_ALWAYS,
+     MSGNO(MsgTheSerpentLives)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_SUSAS_HOUSE_UZUME, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoRoomsReadPrayerForSusa)},
@@ -1906,11 +2052,21 @@ CUE IzumoRoomsCuesOnceTheSerpentIsSlain[] = {
     {CUE_EXIT,
      IZUMO_ROOMS_TO_IZUMO_SOUTHEAST_B, CONDITION_ALWAYS,
      IZUMO_ROOMS_TO_IZUMO_SOUTHEAST_B},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_SOUTHWEST, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_SOUTHWEST},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_SOUTH, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_SOUTH},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_NORTHWEST, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_NORTHWEST},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_NORTHEAST, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_NORTHEAST},
-    {CUE_EXIT, IZUMO_ROOMS_TO_IZUMO_NORTH, CONDITION_ALWAYS, IZUMO_ROOMS_TO_IZUMO_NORTH},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_SOUTHWEST, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_SOUTHWEST},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_SOUTH, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_SOUTH},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_NORTHWEST, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_NORTHWEST},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_NORTHEAST, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_NORTHEAST},
+    {CUE_EXIT,
+     IZUMO_ROOMS_TO_IZUMO_NORTH, CONDITION_ALWAYS,
+     IZUMO_ROOMS_TO_IZUMO_NORTH},
     {CUE_STEP,
      METATILE_EAST_SIDE_OF_THE_HALL, FLAG_IZUMO_RECOGNIZED_THE_HEROES,
      SCRIPT_REF(scIzumoRoomsHeroesComeFromTheEast)},
@@ -1924,20 +2080,42 @@ CUE IzumoRoomsCuesOnceTheSerpentIsSlain[] = {
     {CUE_TALK, 12, CONDITION_ALWAYS, SCRIPT_REF(scIzumoRoomsTalkToPriest)},
     {CUE_TALK, 13, CONDITION_ALWAYS, MSGNO(MsgNowThatTheSerpent)},
     {CUE_TALK, 14, CONDITION_ALWAYS, MSGNO(MsgIfYouReA)},
-    {CUE_TALK, ACTOR_UZUME, CONDITION_ALWAYS, SCRIPT_REF(scIzumoRoomsTalkToUzume)},
-    {CUE_TALK, ACTOR_FIRST_DANCER, CONDITION_ALWAYS, SCRIPT_REF(scIzumoRoomsAskAboutMtMikage)},
-    {CUE_TALK, ACTOR_SECOND_DANCER, CONDITION_ALWAYS, MSGNO(MsgSupposedlyTheDoll)},
+    {CUE_TALK,
+     ACTOR_UZUME, CONDITION_ALWAYS,
+     SCRIPT_REF(scIzumoRoomsTalkToUzume)},
+    {CUE_TALK,
+     ACTOR_FIRST_DANCER, CONDITION_ALWAYS,
+     SCRIPT_REF(scIzumoRoomsAskAboutMtMikage)},
+    {CUE_TALK,
+     ACTOR_SECOND_DANCER, CONDITION_ALWAYS,
+     MSGNO(MsgSupposedlyTheDoll)},
     {CUE_TALK, ACTOR_WEST_VILLAGER, CONDITION_ALWAYS, MSGNO(MsgLadyUzumeHas)},
     {CUE_TALK, ACTOR_EAST_VILLAGER, CONDITION_ALWAYS, MSGNO(MsgLadyUzumeSNew)},
-    {CUE_TALK, ACTOR_SAVED_KUSHINADA, CONDITION_ALWAYS, MSGNO(MsgSomedaySusaAnd)},
+    {CUE_TALK,
+     ACTOR_SAVED_KUSHINADA, CONDITION_ALWAYS,
+     MSGNO(MsgSomedaySusaAnd)},
     {CUE_TALK, ACTOR_SUSA, CONDITION_ALWAYS, MSGNO(MsgIMSureYou)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 8, CONDITION_ALWAYS, MSGNO(MsgIDLoveTo)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 9, CONDITION_ALWAYS, MSGNO(MsgThisMayBe)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 10, CONDITION_ALWAYS, MSGNO(MsgIfBriggsS)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 11, CONDITION_ALWAYS, MSGNO(MsgIUnderstandNow)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 12, CONDITION_ALWAYS, MSGNO(MsgIThankThe)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 13, CONDITION_ALWAYS, MSGNO(MsgMaybeNowKushinada)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 14, CONDITION_ALWAYS, MSGNO(MsgThatDragonWanted)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     8, CONDITION_ALWAYS,
+     MSGNO(MsgIDLoveTo)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     9, CONDITION_ALWAYS,
+     MSGNO(MsgThisMayBe)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     10, CONDITION_ALWAYS,
+     MSGNO(MsgIfBriggsS)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     11, CONDITION_ALWAYS,
+     MSGNO(MsgIUnderstandNow)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     12, CONDITION_ALWAYS,
+     MSGNO(MsgIThankThe)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     13, CONDITION_ALWAYS,
+     MSGNO(MsgMaybeNowKushinada)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     14, CONDITION_ALWAYS,
+     MSGNO(MsgThatDragonWanted)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_UZUME | CUE_SUBJECT_OWN_EFFECT,
      CONDITION_ALWAYS, SCRIPT_REF(scIzumoRoomsReadUzumesMind)},
@@ -1956,7 +2134,9 @@ CUE IzumoRoomsCuesOnceTheSerpentIsSlain[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_SAVED_KUSHINADA, CONDITION_ALWAYS,
      MSGNO(MsgIfSDescendants)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SUSA, CONDITION_ALWAYS, MSGNO(MsgIMNo)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_SUSA, CONDITION_ALWAYS,
+     MSGNO(MsgIMNo)},
     {USE_ITEM_ON_ACTOR(ITEM_DANCING_IDOL),
      ACTOR_UZUME, FLAG_UZUME_HAS_THE_DOLL,
      SCRIPT_REF(scIzumoRoomsGiveUzumeTheDoll)},

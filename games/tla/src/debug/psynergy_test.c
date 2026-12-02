@@ -1,8 +1,10 @@
-// The debug room Psynergy test: the shops, an inn and a Sanctum to try, the party's levels, items
-// and Djinn to set, and spots for the field Psynergy The Lost Age adds, each answered by a small
-// script: Scoop digs up a hole, a puddle, a Wicked Mace and a statue before a battle; Cyclone
-// clears leaves and sends the leader away and back in a ring of light; Pound lights a torch and
-// Parch dries a pool; Blaze startles Kraden; Sand drops Felix to the sand layer.
+// The debug room Psynergy test: the shops, an inn and a Sanctum to try, the
+// party's levels, items and Djinn to set, and spots for the field Psynergy The
+// Lost Age adds, each answered by a small script: Scoop digs up a hole, a
+// puddle, a Wicked Mace and a statue before a battle; Cyclone clears leaves and
+// sends the leader away and back in a ring of light; Pound lights a torch and
+// Parch dries a pool; Blaze startles Kraden; Sand drops Felix to the sand
+// layer.
 
 #include "field/field_engine.h"
 #include "field/field.h"
@@ -19,11 +21,12 @@
 #include "scene/sparkle.h"
 #include "shop/shop.h"
 
-// A Mad Plant leaps at the leader (fdMadPlantLeapAtLeader, through the room's own import).
+// A Mad Plant leaps at the leader (fdMadPlantLeapAtLeader, through the room's
+// own import).
 void syImportDebugMadPlantLeap(Sint32 sprite, Sint32 x, Sint32 z);
 
-// The room's flags: the four Scoop spots dug, the Wicked Mace picked up, and whether Blaze has sent
-// Kraden to his second spot.
+// The room's flags: the four Scoop spots dug, the Wicked Mace picked up, and
+// whether Blaze has sent Kraden to his second spot.
 #define FLAG_HOLE_DUG          FLAG_AREA_TEMP(0x00)
 #define FLAG_PUDDLE_DUG        FLAG_AREA_TEMP(0x01)
 #define FLAG_WICKED_MACE_DUG   FLAG_AREA_TEMP(0x02)
@@ -34,75 +37,74 @@ void syImportDebugMadPlantLeap(Sint32 sprite, Sint32 x, Sint32 z);
 // The room's own metatiles, as map.txt has them.
 typedef enum PSYNERGY_TEST_METATILE_BEHAVIOR
 {
-    // The tile marked "Ouch!" in Japanese, metatile (11, 2).
-    METATILE_BEHAVIOR_OUCH_TILE = 10,
-    // The tile marked LV, metatile (11, 4).
-    METATILE_BEHAVIOR_LV_TILE,
-    // Marked with the kanji for treasure, metatile (11, 6).
-    METATILE_BEHAVIOR_TREASURE_TILE,
-    // The tile marked with a red cross, metatile (11, 8).
-    METATILE_BEHAVIOR_RED_CROSS_TILE,
-    // The floor of a dug hole, copied in from metatile (36, 28): its number is the exit it leaves
-    // by (psynergy_test_exits.c), back to entrance 2.
-    METATILE_BEHAVIOR_HOLE_EXIT = 20,
+    METATILE_BEHAVIOR_OUCH_TILE = 10, // The tile marked "Ouch!" in Japanese,
+                                      // metatile (11, 2).
+    METATILE_BEHAVIOR_LV_TILE,        // The tile marked LV, metatile (11, 4).
+    METATILE_BEHAVIOR_TREASURE_TILE,  // Marked with the kanji for treasure,
+                                      // metatile (11, 6).
+    METATILE_BEHAVIOR_RED_CROSS_TILE, // The tile marked with a red cross,
+                                      // metatile (11, 8).
+    METATILE_BEHAVIOR_HOLE_EXIT = 20, // The floor of a dug hole, copied in from
+                                      // metatile (36, 28): its number is the
+                                      // exit it leaves by
+                                      // (psynergy_test_exits.c), back to
+                                      // entrance 2.
     // The four Scoop spots, corner to corner from (10, 10) to (13, 13).
     METATILE_BEHAVIOR_HOLE_SPOT = 50,
     METATILE_BEHAVIOR_PUDDLE_SPOT,
     METATILE_BEHAVIOR_WICKED_MACE_SPOT,
     METATILE_BEHAVIOR_STATUE_SPOT,
-    // The patch of leaves at (2, 10), 5 by 4 metatiles.
-    METATILE_BEHAVIOR_LEAVES = 55,
-    // One of its leaves, metatile (5, 11).
-    METATILE_BEHAVIOR_RING_LEAF,
-    // Its top left leaf, metatile (2, 10).
-    METATILE_BEHAVIOR_MAD_PLANT_LEAF,
-    // The pool of water, 2 by 4 metatiles at (16, 10).
-    METATILE_BEHAVIOR_POOL  = 60,
+    METATILE_BEHAVIOR_LEAVES = 55,    // The patch of leaves at (2, 10), 5 by 4
+                                      // metatiles.
+    METATILE_BEHAVIOR_RING_LEAF,      // One of its leaves, metatile (5, 11).
+    METATILE_BEHAVIOR_MAD_PLANT_LEAF, // Its top left leaf, metatile (2, 10).
+    METATILE_BEHAVIOR_POOL  = 60,     // The pool of water, 2 by 4 metatiles at
+                                      // (16, 10).
     // The chest, metatile (14, 9).
     METATILE_BEHAVIOR_CHEST = 100
 } PSYNERGY_TEST_METATILE_BEHAVIOR;
 
-// The entrances Cyclone's spots bring the party back in by: there the leader leaves in a ring of
-// light, or arrives in one (scInit).
+// The entrances Cyclone's spots bring the party back in by: there the leader
+// leaves in a ring of light, or arrives in one (scInit).
 enum
 {
     ENTRANCE_DEPART_IN_RING = 6,
     ENTRANCE_ARRIVE_IN_RING = 8
 };
 
-// The room's actors that run its tests, numbered in the order of ActorPlacements after the party's
-// four rows.
+// The room's actors that run its tests, numbered in the order of
+// ActorPlacements after the party's four rows.
 typedef enum PSYNERGY_TEST_ACTOR_ID
 {
-    // The four shops, one for each side he is talked to from.
-    ACTOR_SHOPKEEPER = ACTOR_FIRST_PLACED,
-    // Lies on the floor; talking to him does nothing.
-    ACTOR_FALLEN_MAN,
-    // Lies on the floor too: the inn from the south, the Sanctum otherwise.
-    ACTOR_INNKEEPER,
-    // The shops' and the Sanctum's lines, one set for each side.
-    ACTOR_MESSAGE_BROWSER,
-    // Lies on its side; Mind Read hears it.
-    ACTOR_MARS_DJINNI,
-    // The icon browser.
-    ACTOR_WEEDS,
-    // Ignores Force.
-    ACTOR_SPROUT,
-    // A puddle frozen as the room starts: Isaac's name entry from the north, the item picker from
-    // elsewhere; it ignores Force, Whirlwind, Catch, Tremor and Grind.
-    ACTOR_ICE_PILLAR,
-    // Burns; Blaze at it does nothing.
-    ACTOR_FLAME,
-    // In Kraden's sprite, he answers Blaze as Daila's practising man.
-    ACTOR_KRADEN,
-    // Grows out of the second Scoop spot.
-    ACTOR_PUDDLE,
-    // The item's icon, which drops onto the third.
-    ACTOR_WICKED_MACE,
-    // Placed off the map; nothing moves it.
-    ACTOR_WINGED_STATUE,
-    // Pound or A?? lights it.
-    ACTOR_TORCH
+    ACTOR_SHOPKEEPER = ACTOR_FIRST_PLACED, // The four shops, one for each side
+                                           // he is talked to from.
+    ACTOR_FALLEN_MAN,                      // Lies on the floor; talking to him
+                                           // does nothing.
+    ACTOR_INNKEEPER,                       // Lies on the floor too: the inn
+                                           // from the south, the Sanctum
+                                           // otherwise.
+    ACTOR_MESSAGE_BROWSER,                 // The shops' and the Sanctum's
+                                           // lines, one set for each side.
+    ACTOR_MARS_DJINNI,                     // Lies on its side; Mind Read hears
+                                           // it.
+    ACTOR_WEEDS,                           // The icon browser.
+    ACTOR_SPROUT,                          // Ignores Force.
+    ACTOR_ICE_PILLAR,                      // A puddle frozen as the room
+                                           // starts: Isaac's name entry from
+                                           // the north, the item picker from
+                                           // elsewhere; it ignores Force,
+                                           // Whirlwind, Catch, Tremor and
+                                           // Grind.
+    ACTOR_FLAME,                           // Burns; Blaze at it does nothing.
+    ACTOR_KRADEN,                          // In Kraden's sprite, he answers
+                                           // Blaze as Daila's practising man.
+    ACTOR_PUDDLE,                          // Grows out of the second Scoop
+                                           // spot.
+    ACTOR_WICKED_MACE,                     // The item's icon, which drops onto
+                                           // the third.
+    ACTOR_WINGED_STATUE,                   // Placed off the map; nothing moves
+                                           // it.
+    ACTOR_TORCH                            // Pound or A?? lights it.
 } PSYNERGY_TEST_ACTOR_ID;
 
 void dbPsynergyTestDigMetatiles(Sint32 stage,
@@ -114,11 +116,13 @@ void dbPsynergyTestDigMetatiles(Sint32 stage,
                                 Sint32 destY);
 void dbPsynergyTestGrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z);
 void dbPsynergyTestDropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z);
-void dbPsynergyTestRaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sint32 column);
+void dbPsynergyTestRaiseStatue(
+    Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sint32 column);
 void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state);
 void dbPsynergyTestStopRings(ACTOR *actor);
 
-// The light rings' tiles, and the rings Mia raises about herself and the leader.
+// The light rings' tiles, and the rings Mia raises about herself and the
+// leader.
 // clang-format off
 extern Uint32 LightRingTiles[];
 SPARKLE_STATE PsynergyTestLeaderRings BSS_DATA ALIGNED(16);
@@ -170,18 +174,21 @@ void dbPsynergyTestIgnorePsynergy(void)
 {
 }
 
-// Closes the finished message windows, opens the message in the window a shopkeeper's lines open
-// (mnShopShowKeeperMessage) and waits until it is typed out, then a tick more.
+// Closes the finished message windows, opens the message in the window a
+// shopkeeper's lines open (mnShopShowKeeperMessage) and waits until it is typed
+// out, then a tick more.
 void dbPsynergyTestShowMessageAndWait(Sint32 msg)
 {
     mnMessageCloseFinishedWindows();
-    mnMessageOpenWindow(msg, 5, 0, MESSAGE_WINDOW_FIXED_X | MESSAGE_WINDOW_UNREAD);
+    mnMessageOpenWindow(
+        msg, 5, 0, MESSAGE_WINDOW_FIXED_X | MESSAGE_WINDOW_UNREAD);
     while (mnMessageAllTyped() == 0)
         sySynch(1);
     sySynch(1);
 }
 
-// Browses `count` messages from `msg`: A or Down for the next, Up for the one before, B to close.
+// Browses `count` messages from `msg`: A or Down for the next, Up for the one
+// before, B to close.
 void dbPsynergyTestBrowseMessageRange(Sint32 msg, Sint32 count)
 {
     Sint32  i;
@@ -190,8 +197,8 @@ void dbPsynergyTestBrowseMessageRange(Sint32 msg, Sint32 count)
     window = mnPortraitOpenWindow(SPRITE_YOUNG_MAN_IN_GREEN, 0, 0, 0);
     for (i = 0; i < count; i++)
     {
-        // Sample name, item and number substitutions before each message: Garet, the Shamshir and
-        // 123456.
+        // Sample name, item and number substitutions before each message:
+        // Garet, the Shamshir and 123456.
         mnMessageArgumentPush(GARET, MESSAGE_ARGUMENT_ACTOR);
         mnMessageArgumentPush(ITEM_SHAMSHIR, MESSAGE_ARGUMENT_ITEM);
         mnMessageArgumentPush(123456, MESSAGE_ARGUMENT_NUMBER);
@@ -221,16 +228,19 @@ done:
     mnWindowClose(window, 2);
 }
 
-// The shop and sanctum message browsers: talking to ACTOR_MESSAGE_BROWSER from each side.
+// The shop and sanctum message browsers: talking to ACTOR_MESSAGE_BROWSER from
+// each side.
 void dbPsynergyTestBrowseWeaponShopMessages(void)
 {
-    dbPsynergyTestBrowseMessageRange((Sint32)MsgWeaponShopWelcome, SHOP_MESSAGES);
+    dbPsynergyTestBrowseMessageRange((Sint32)MsgWeaponShopWelcome,
+                                     SHOP_MESSAGES);
 }
 
 // Browses the armor shop's messages.
 void dbPsynergyTestBrowseArmorShopMessages(void)
 {
-    dbPsynergyTestBrowseMessageRange((Sint32)MsgArmorShopWelcome, SHOP_MESSAGES);
+    dbPsynergyTestBrowseMessageRange((Sint32)MsgArmorShopWelcome,
+                                     SHOP_MESSAGES);
 }
 
 // Browses the item shop's messages.
@@ -242,11 +252,13 @@ void dbPsynergyTestBrowseItemShopMessages(void)
 // Browses the Sanctum's messages.
 void dbPsynergyTestBrowseSanctumMessages(void)
 {
-    dbPsynergyTestBrowseMessageRange((Sint32)MsgWelcomeWearyWanderers, SANCTUM_MESSAGES);
+    dbPsynergyTestBrowseMessageRange((Sint32)MsgWelcomeWearyWanderers,
+                                     SANCTUM_MESSAGES);
 }
 
-// The shops: talking to ACTOR_SHOPKEEPER from each side opens Daila's weapon, armor or item shop or
-// Izumo's general store. Each passes on the keeper's actor id.
+// The shops: talking to ACTOR_SHOPKEEPER from each side opens Daila's weapon,
+// armor or item shop or Izumo's general store. Each passes on the keeper's
+// actor id.
 void dbPsynergyTestOpenWeaponShop(Sint32 keeper)
 {
     mnShopRun(SHOP_DAILA_WEAPONS, keeper);
@@ -281,7 +293,8 @@ void dbPsynergyTestIgnoreTalk(void)
 {
 }
 
-// Raises Felix, Jenna and Sheba ten levels: examining METATILE_BEHAVIOR_LV_TILE.
+// Raises Felix, Jenna and Sheba ten levels: examining
+// METATILE_BEHAVIOR_LV_TILE.
 void dbPsynergyTestRaisePartyLevels(void)
 {
     // "You went up a level!"
@@ -310,8 +323,9 @@ void dbPsynergyTestGiveTreasureTestStock(void)
     gmUnitCalculate(SHEBA);
 }
 
-// Takes HP and PP from Felix, Jenna and Sheba, then poisons and haunts Felix and binds Jenna and
-// gives her deadly poison: examining METATILE_BEHAVIOR_OUCH_TILE.
+// Takes HP and PP from Felix, Jenna and Sheba, then poisons and haunts Felix
+// and binds Jenna and gives her deadly poison: examining
+// METATILE_BEHAVIOR_OUCH_TILE.
 void dbPsynergyTestDamageAndAfflictParty(void)
 {
     UNIT *felix;
@@ -336,9 +350,12 @@ void dbPsynergyTestDamageAndAfflictParty(void)
     gmUnitCalculate(SHEBA);
 }
 
-// Gives `owner` the Djinni `djinn` of `element` (its DJINNI_INDEX) and sets its flag; with
-// `activate` 1 the Djinni is also set.
-void dbPsynergyTestGiveDjinni(Sint32 owner, Sint32 element, Sint32 djinn, Sint32 activate)
+// Gives `owner` the Djinni `djinn` of `element` (its DJINNI_INDEX) and sets its
+// flag; with `activate` 1 the Djinni is also set.
+void dbPsynergyTestGiveDjinni(Sint32 owner,
+                              Sint32 element,
+                              Sint32 djinn,
+                              Sint32 activate)
 {
     fdScriptSetFlag(FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinn));
     gmDjinnGive(owner, element, djinn);
@@ -346,39 +363,58 @@ void dbPsynergyTestGiveDjinni(Sint32 owner, Sint32 element, Sint32 djinn, Sint32
         gmDjinnSet(owner, element, djinn);
 }
 
-// Gives and sets Djinn: Felix seven of Venus, Jenna seven of Mars and Sheba six of Mercury:
-// examining METATILE_BEHAVIOR_RED_CROSS_TILE.
+// Gives and sets Djinn: Felix seven of Venus, Jenna seven of Mars and Sheba six
+// of Mercury: examining METATILE_BEHAVIOR_RED_CROSS_TILE.
 void dbPsynergyTestGivePartyDjinn(void)
 {
     // "You got a Djinni!"
     mnMessageShowCentered((Sint32)MsgYouGotA, FIELD_MESSAGE_ZOOM);
-    dbPsynergyTestGiveDjinni(FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_FLINT), 1);
-    dbPsynergyTestGiveDjinni(FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_GRANITE), 1);
-    dbPsynergyTestGiveDjinni(FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_QUARTZ), 1);
-    dbPsynergyTestGiveDjinni(FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_VINE), 1);
+    dbPsynergyTestGiveDjinni(
+        FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_FLINT), 1);
+    dbPsynergyTestGiveDjinni(
+        FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_GRANITE), 1);
+    dbPsynergyTestGiveDjinni(
+        FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_QUARTZ), 1);
+    dbPsynergyTestGiveDjinni(
+        FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_VINE), 1);
     dbPsynergyTestGiveDjinni(FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_SAP), 1);
-    dbPsynergyTestGiveDjinni(FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_GROUND), 1);
-    dbPsynergyTestGiveDjinni(FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_BANE), 1);
-    dbPsynergyTestGiveDjinni(JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_FORGE), 1);
-    dbPsynergyTestGiveDjinni(JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_FEVER), 1);
-    dbPsynergyTestGiveDjinni(JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_CORONA), 1);
-    dbPsynergyTestGiveDjinni(JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_SCORCH), 1);
-    dbPsynergyTestGiveDjinni(JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_EMBER), 1);
-    dbPsynergyTestGiveDjinni(JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_FLASH), 1);
-    dbPsynergyTestGiveDjinni(JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_TORCH), 1);
-    dbPsynergyTestGiveDjinni(SHEBA, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_FIZZ), 1);
-    dbPsynergyTestGiveDjinni(SHEBA, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_SLEET), 1);
-    dbPsynergyTestGiveDjinni(SHEBA, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_MIST), 1);
-    dbPsynergyTestGiveDjinni(SHEBA, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_SPRITZ), 1);
-    dbPsynergyTestGiveDjinni(SHEBA, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_HAIL), 1);
-    dbPsynergyTestGiveDjinni(SHEBA, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_TONIC), 1);
+    dbPsynergyTestGiveDjinni(
+        FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_GROUND), 1);
+    dbPsynergyTestGiveDjinni(
+        FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_BANE), 1);
+    dbPsynergyTestGiveDjinni(
+        JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_FORGE), 1);
+    dbPsynergyTestGiveDjinni(
+        JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_FEVER), 1);
+    dbPsynergyTestGiveDjinni(
+        JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_CORONA), 1);
+    dbPsynergyTestGiveDjinni(
+        JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_SCORCH), 1);
+    dbPsynergyTestGiveDjinni(
+        JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_EMBER), 1);
+    dbPsynergyTestGiveDjinni(
+        JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_FLASH), 1);
+    dbPsynergyTestGiveDjinni(
+        JENNA, ELEMENT_MARS, DJINNI_INDEX(DJINNI_TORCH), 1);
+    dbPsynergyTestGiveDjinni(
+        SHEBA, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_FIZZ), 1);
+    dbPsynergyTestGiveDjinni(
+        SHEBA, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_SLEET), 1);
+    dbPsynergyTestGiveDjinni(
+        SHEBA, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_MIST), 1);
+    dbPsynergyTestGiveDjinni(
+        SHEBA, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_SPRITZ), 1);
+    dbPsynergyTestGiveDjinni(
+        SHEBA, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_HAIL), 1);
+    dbPsynergyTestGiveDjinni(
+        SHEBA, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_TONIC), 1);
     gmUnitCalculate(FELIX);
     gmUnitCalculate(JENNA);
     gmUnitCalculate(SHEBA);
 }
 
-// While Felix is Sand he reads his ground height from layer 2, and from layer 0 again once Sand
-// fades.
+// While Felix is Sand he reads his ground height from layer 2, and from layer 0
+// again once Sand fades.
 void dbPsynergyTestSetSandLayer(void)
 {
     fdActorGetById(FELIX)->layer = 2;
@@ -390,8 +426,9 @@ void dbPsynergyTestClearSandLayer(void)
     fdActorGetById(FELIX)->layer = 0;
 }
 
-// As Blaze reaches him, Kraden shouts and jumps to the other of his two spots, as Daila's
-// practising man would (scDailaRoomsPracticeShout, which Daila never runs).
+// As Blaze reaches him, Kraden shouts and jumps to the other of his two spots,
+// as Daila's practising man would (scDailaRoomsPracticeShout, which Daila never
+// runs).
 void dbPsynergyTestPracticeShout(Sint32 unused, Sint32 actor)
 {
     scFieldActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
@@ -419,8 +456,8 @@ void dbPsynergyTestPracticeShout(Sint32 unused, Sint32 actor)
     scFieldScriptWait(20);
 }
 
-// Once Blaze has ended, Kraden turns to Felix, startled, as Daila's practising man would
-// (scDailaRoomsStartleAtTheLeader).
+// Once Blaze has ended, Kraden turns to Felix, startled, as Daila's practising
+// man would (scDailaRoomsStartleAtTheLeader).
 void dbPsynergyTestStartleAfterBlaze(Sint32 unused, Sint32 actor)
 {
     fdActorFaceActor(actor, FELIX, 0);
@@ -450,8 +487,8 @@ void dbPsynergyTestStartleAgain(Sint32 unused, Sint32 actor)
     scFieldScriptWait(10);
 }
 
-// Once A?? has ended at the torch, it lights, and the 4 by 6 block of metatiles at (57, 16) is
-// copied over the one at (25, 0).
+// Once A?? has ended at the torch, it lights, and the 4 by 6 block of metatiles
+// at (57, 16) is copied over the one at (25, 0).
 void dbPsynergyTestLightTorch(void)
 {
     Sint32 destX;
@@ -479,8 +516,8 @@ void dbPsynergyTestPoundTorch(Sint32 stage)
     }
 }
 
-// Cyclone at the patch of leaves blows them away: each metatile of the patch it touched takes its
-// picture from the same place of the bare block at (34, 26).
+// Cyclone at the patch of leaves blows them away: each metatile of the patch it
+// touched takes its picture from the same place of the bare block at (34, 26).
 void dbPsynergyTestBlowAwayLeaves(void)
 {
     Sint32 windowX;
@@ -490,35 +527,40 @@ void dbPsynergyTestBlowAwayLeaves(void)
     windowX = 2;
     windowZ = 10;
     layer   = 0;
-    scFieldTileCopiesCopyTouchedMetatiles(34, 26, 5, 4, windowX, windowZ, layer);
+    scFieldTileCopiesCopyTouchedMetatiles(
+        34, 26, 5, 4, windowX, windowZ, layer);
 }
 
-// Cyclone at METATILE_BEHAVIOR_RING_LEAF blows the leaves away too, then brings the party back in
-// by ENTRANCE_DEPART_IN_RING.
+// Cyclone at METATILE_BEHAVIOR_RING_LEAF blows the leaves away too, then brings
+// the party back in by ENTRANCE_DEPART_IN_RING.
 void dbPsynergyTestDepartInRing(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(34, 26, 5, 4, 2, 10, 0);
     fdScriptSetDestination(SCENE_PSYNERGY_TEST, ENTRANCE_DEPART_IN_RING);
 }
 
-// Cyclone at METATILE_BEHAVIOR_RED_CROSS_TILE brings the party back in by ENTRANCE_ARRIVE_IN_RING.
+// Cyclone at METATILE_BEHAVIOR_RED_CROSS_TILE brings the party back in by
+// ENTRANCE_ARRIVE_IN_RING.
 void dbPsynergyTestArriveInRing(void)
 {
     fdScriptSetDestination(SCENE_PSYNERGY_TEST, ENTRANCE_ARRIVE_IN_RING);
 }
 
-// Cyclone at METATILE_BEHAVIOR_MAD_PLANT_LEAF: a Mad Plant leaps at the leader, and a battle with
-// no escape starts, ENCOUNTER_ZONE_WORLD_MAP_BEACH_AND_GRASSLAND's first formation, one or two
+// Cyclone at METATILE_BEHAVIOR_MAD_PLANT_LEAF: a Mad Plant leaps at the leader,
+// and a battle with no escape starts,
+// ENCOUNTER_ZONE_WORLD_MAP_BEACH_AND_GRASSLAND's first formation, one or two
 // Giant Bats.
 void dbPsynergyTestFightMadPlant(void)
 {
     syImportDebugMadPlantLeap(SPRITE_MAD_PLANT, 40, 168);
     MainRoutineStateWork.battleType = BATTLE_TYPE_NO_ESCAPE;
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_WORLD_MAP_BEACH_AND_GRASSLAND, 0);
+    fdRequestBattleFromEncounterTable(
+        ENCOUNTER_ZONE_WORLD_MAP_BEACH_AND_GRASSLAND, 0);
 }
 
-// The four Scoop spots, the grass patches set corner to corner east of the leaves, each run while
-// its flag is clear. This one opens a hole, whose floor is METATILE_BEHAVIOR_HOLE_EXIT.
+// The four Scoop spots, the grass patches set corner to corner east of the
+// leaves, each run while its flag is clear. This one opens a hole, whose floor
+// is METATILE_BEHAVIOR_HOLE_EXIT.
 void dbPsynergyTestDigUpHole(Sint32 stage)
 {
     fdScriptSetFlag(FLAG_HOLE_DUG);
@@ -543,14 +585,16 @@ void dbPsynergyTestDigUpWickedMace(Sint32 stage)
 void dbPsynergyTestDigUpStatue(Sint32 stage)
 {
     fdScriptSetFlag(FLAG_STATUE_DUG);
-    dbPsynergyTestRaiseStatue(stage, 216, 216, ENCOUNTER_ZONE_WORLD_MAP_BEACH_AND_GRASSLAND, 0);
+    dbPsynergyTestRaiseStatue(
+        stage, 216, 216, ENCOUNTER_ZONE_WORLD_MAP_BEACH_AND_GRASSLAND, 0);
 }
 
 // Talking to the Wicked Mace picks it up.
 void dbPsynergyTestPickUpItem(void)
 {
-    fdScriptPickUpItem(
-        ACTOR_WICKED_MACE, fdActorGet(ACTOR_WICKED_MACE)->iconItem, FLAG_WICKED_MACE_TAKEN);
+    fdScriptPickUpItem(ACTOR_WICKED_MACE,
+                       fdActorGet(ACTOR_WICKED_MACE)->iconItem,
+                       FLAG_WICKED_MACE_TAKEN);
 }
 
 // Parch at the pool dries it, copying in the dry metatiles at (48, 26).
@@ -590,9 +634,9 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Sets the shops' rare stock, freezes the puddle, lays the fallen actors down, puts back what the
-// Scoop spots and the Wicked Mace have already done, and sends the leader away or brings it in by
-// ring at the entrances for them.
+// Sets the shops' rare stock, freezes the puddle, lays the fallen actors down,
+// puts back what the Scoop spots and the Wicked Mace have already done, and
+// sends the leader away or brings it in by ring at the entrances for them.
 Sint32 scInit(void)
 {
     FIELD_STATE *state        = RamHeapSlots->fieldState;
@@ -600,8 +644,8 @@ Sint32 scInit(void)
     state->transition         = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     state->sceneAttributeHigh = 0;
     state->sceneAttributeLow  = 0;
-    // How many of each rare item the shops may sell, as in The Broken Seal's Menu test, with a Fire
-    // Brand where it had a Masamune.
+    // How many of each rare item the shops may sell, as in The Broken Seal's
+    // Menu test, with a Fire Brand where it had a Masamune.
     gmItemAdjustRareItemStock(ITEM_SHAMSHIR, 1);
     gmItemAdjustRareItemStock(ITEM_SHAMSHIR, 1);
     gmItemAdjustRareItemStock(ITEM_SHAMSHIR, 1);
@@ -619,14 +663,18 @@ Sint32 scInit(void)
     MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_FAST;
     fdActorSetAnimation(ACTOR_ICE_PILLAR, 2);
     fdActorSetAnimation(ACTOR_FLAME, 2);
-    Call3((void (*)())fdActorFallOverWithAnimationById, ACTOR_FALLEN_MAN, FACING_WEST, ANIM_STILL);
+    Call3((void (*)())fdActorFallOverWithAnimationById,
+          ACTOR_FALLEN_MAN,
+          FACING_WEST,
+          ANIM_STILL);
     Call2((void (*)())fdActorFallOverById, ACTOR_INNKEEPER, FACING_WEST);
     fdActorFallOverById(ACTOR_MARS_DJINNI, FACING_EAST);
     if (fdScriptGetFlag(FLAG_HOLE_DUG))
         fdMapGridCopyMetatiles(36, 28, 1, 1, 10, 10);
     if (fdScriptGetFlag(FLAG_PUDDLE_DUG))
         fdActorSetPos(ACTOR_PUDDLE, 184, 184);
-    if (fdScriptGetFlag(FLAG_WICKED_MACE_DUG) && !fdScriptGetFlag(FLAG_WICKED_MACE_TAKEN))
+    if (fdScriptGetFlag(FLAG_WICKED_MACE_DUG)
+        && !fdScriptGetFlag(FLAG_WICKED_MACE_TAKEN))
         fdActorSetPos(ACTOR_WICKED_MACE, 200, 200);
     fdActorSetItemIcon(fdActorGet(ACTOR_WICKED_MACE), ITEM_WICKED_MACE);
     if (MainRoutineStateWork.entrance == ENTRANCE_DEPART_IN_RING)
@@ -654,15 +702,20 @@ void dbPsynergyTestOpenSanctum(Sint32 keeper)
 }
 
 // As the ground opens, copies the metatiles of the hole in.
-void dbPsynergyTestDigMetatiles(
-    Sint32 stage, Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY)
+void dbPsynergyTestDigMetatiles(Sint32 stage,
+                                Sint32 srcX,
+                                Sint32 srcY,
+                                Sint32 width,
+                                Sint32 height,
+                                Sint32 destX,
+                                Sint32 destY)
 {
     if (stage == SCOOP_STAGE_DUG)
         fdMapGridCopyMetatiles(srcX, srcY, width, height, destX, destY);
 }
 
-// As the ground opens, places the actor at (x, z) in pixels with no size; twenty ticks later, grows
-// it to full size.
+// As the ground opens, places the actor at (x, z) in pixels with no size;
+// twenty ticks later, grows it to full size.
 void dbPsynergyTestGrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
 {
     ACTOR *actor;
@@ -690,7 +743,8 @@ void dbPsynergyTestGrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
     }
 }
 
-// Twenty ticks after the ground opens, drops the actor onto (x, z) in pixels from 32 pixels up.
+// Twenty ticks after the ground opens, drops the actor onto (x, z) in pixels
+// from 32 pixels up.
 void dbPsynergyTestDropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
 {
     ACTOR *actor;
@@ -706,16 +760,19 @@ void dbPsynergyTestDropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
     }
 }
 
-// As the ground opens, places a brown boulder at (x, z) in pixels; twenty ticks later, grows a
-// winged statue there from two fifths to full size while it turns, turns it opposite the leader's
-// facing and starts a battle with the formation at `column` of encounter zone `row`.
-void dbPsynergyTestRaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sint32 column)
+// As the ground opens, places a brown boulder at (x, z) in pixels; twenty ticks
+// later, grows a winged statue there from two fifths to full size while it
+// turns, turns it opposite the leader's facing and starts a battle with the
+// formation at `column` of encounter zone `row`.
+void dbPsynergyTestRaiseStatue(
+    Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sint32 column)
 {
     ACTOR *actor;
 
     if (stage == SCOOP_STAGE_DUG)
     {
-        actor = scFieldActorCreate(SPRITE_BROWN_BOULDER, toFIXED(x), 0, toFIXED(z));
+        actor =
+            scFieldActorCreate(SPRITE_BROWN_BOULDER, toFIXED(x), 0, toFIXED(z));
         if (actor != NULL)
         {
             fdActorSetSpriteFlags(actor, 0);
@@ -724,7 +781,8 @@ void dbPsynergyTestRaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sin
     }
     if (stage == SCOOP_STAGE_DUG_UP)
     {
-        actor = (scFieldActorCreate(SPRITE_WINGED_STATUE, toFIXED(x), 0, toFIXED(z)));
+        actor = (scFieldActorCreate(
+            SPRITE_WINGED_STATUE, toFIXED(x), 0, toFIXED(z)));
         if (actor != NULL)
         {
             Sint32 scale;
@@ -743,16 +801,18 @@ void dbPsynergyTestRaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sin
             }
             actor->scaleX = toFIXED(1);
             actor->scaleY = toFIXED(1);
-            actor->facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing + DEGtoANG(180);
+            actor->facing =
+                fdActorGet(MainRoutineStateWork.leaderActorId)->facing
+                + DEGtoANG(180);
             fdRequestBattleFromEncounterTable(row, column);
         }
     }
 }
 
-// Each tick of an actor's rings: a ring climbs RING_CLIMB pixels up the actor, swelling and
-// shrinking as it goes, and the next starts with a chime RING_INTERVAL ticks later, two at a time,
-// while the actor's colours cycle. Once stopped, the rings climb out and the actor's colours come
-// back.
+// Each tick of an actor's rings: a ring climbs RING_CLIMB pixels up the actor,
+// swelling and shrinking as it goes, and the next starts with a chime
+// RING_INTERVAL ticks later, two at a time, while the actor's colours cycle.
+// Once stopped, the rings climb out and the actor's colours come back.
 void dbPsynergyTestUpdateRings(ACTOR *actor)
 {
     VECTOR3        pos;
@@ -765,8 +825,9 @@ void dbPsynergyTestUpdateRings(ACTOR *actor)
 
     // Every other tick, the next of the normal colours and the five swaps.
     if (*count & 1)
-        fdActorSetSpriteColorMode(
-            actor, (Uint8)((Uint32)((COUNTER_BITS *)count)->rest % (SPRITE_COLOR_BRG + 1)));
+        fdActorSetSpriteColorMode(actor,
+                                  (Uint8)((Uint32)((COUNTER_BITS *)count)->rest
+                                          % (SPRITE_COLOR_BRG + 1)));
     if (actor->sceneCount == 0)
     {
         if ((*count & (RING_INTERVAL - 1)) == 0)
@@ -879,8 +940,15 @@ ACTOR_PLACE ActorPlacements[] = {
                     FACING_SOUTH,
                     TALK_FACING_PARTY,
                     0),
-    ACTOR_PLACEMENT(
-        MIA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 40, 0, 136, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(MIA,
+                    CONDITION_ALWAYS,
+                    MOVEMENT_TYPE_STAND,
+                    40,
+                    0,
+                    136,
+                    FACING_SOUTH,
+                    TALK_FACING_PARTY,
+                    0),
     ACTOR_PLACEMENT(SPRITE_BALD_MAN_IN_RED,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND,
@@ -1019,8 +1087,8 @@ ACTOR_PLACE ActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The room's scripts: talking to its people, Mind Read on them, the metatiles examined, and the
-// field Psynergy each spot answers.
+// The room's scripts: talking to its people, Mind Read on them, the metatiles
+// examined, and the field Psynergy each spot answers.
 CUE SceneCues[] = {
     {CUE_TALK, JENNA, CONDITION_ALWAYS, SCRIPT_REF(dbPsynergyTestNoOperation)},
     {CUE_TALK, IVAN, CONDITION_ALWAYS, SCRIPT_REF(dbPsynergyTestNoOperation)},
@@ -1037,11 +1105,15 @@ CUE SceneCues[] = {
     {TALK_CUE_FACING(FACING_SOUTH),
      ACTOR_SHOPKEEPER, CONDITION_ALWAYS,
      SCRIPT_REF(dbPsynergyTestOpenGeneralStore)},
-    {CUE_TALK, ACTOR_FALLEN_MAN, CONDITION_ALWAYS, SCRIPT_REF(dbPsynergyTestIgnoreTalk)},
+    {CUE_TALK,
+     ACTOR_FALLEN_MAN, CONDITION_ALWAYS,
+     SCRIPT_REF(dbPsynergyTestIgnoreTalk)},
     {TALK_CUE_FACING(FACING_SOUTH),
      ACTOR_INNKEEPER, CONDITION_ALWAYS,
      SCRIPT_REF(dbPsynergyTestOpenInn)},
-    {CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(dbPsynergyTestOpenSanctum)},
+    {CUE_TALK,
+     ACTOR_INNKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(dbPsynergyTestOpenSanctum)},
     {TALK_CUE_FACING(FACING_NORTH),
      ACTOR_MESSAGE_BROWSER, CONDITION_ALWAYS,
      SCRIPT_REF(dbPsynergyTestBrowseWeaponShopMessages)},
@@ -1054,23 +1126,36 @@ CUE SceneCues[] = {
     {TALK_CUE_FACING(FACING_SOUTH),
      ACTOR_MESSAGE_BROWSER, CONDITION_ALWAYS,
      SCRIPT_REF(dbPsynergyTestBrowseSanctumMessages)},
-    {CUE_TALK, ACTOR_MARS_DJINNI, CONDITION_ALWAYS, SCRIPT_REF(dbPsynergyTestNoOperation)},
-    {CUE_TALK, ACTOR_WEEDS, CONDITION_ALWAYS, SCRIPT_REF(dbPsynergyTestOpenIconBrowser)},
-    {CUE_TALK, ACTOR_SPROUT, CONDITION_ALWAYS, SCRIPT_REF(dbPsynergyTestNoOperation)},
+    {CUE_TALK,
+     ACTOR_MARS_DJINNI, CONDITION_ALWAYS,
+     SCRIPT_REF(dbPsynergyTestNoOperation)},
+    {CUE_TALK,
+     ACTOR_WEEDS, CONDITION_ALWAYS,
+     SCRIPT_REF(dbPsynergyTestOpenIconBrowser)},
+    {CUE_TALK,
+     ACTOR_SPROUT, CONDITION_ALWAYS,
+     SCRIPT_REF(dbPsynergyTestNoOperation)},
     {TALK_CUE_FACING(FACING_NORTH),
      ACTOR_ICE_PILLAR, CONDITION_ALWAYS,
      SCRIPT_REF(dbPsynergyTestEditIsaacName)},
-    {CUE_TALK, ACTOR_ICE_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(dbPsynergyTestOpenItemPicker)},
-    {CUE_TALK, ACTOR_WICKED_MACE, CONDITION_ALWAYS, SCRIPT_REF(dbPsynergyTestPickUpItem)},
-// Mind Read hears what Eastern Alhafra's men say after Briggs's attack. The Japanese table has one
-// more row, for the innkeeper, which the later editions dropped, whose line is "Any time you like;
-// I've been kept waiting till I'm worn out."
+    {CUE_TALK,
+     ACTOR_ICE_PILLAR, CONDITION_ALWAYS,
+     SCRIPT_REF(dbPsynergyTestOpenItemPicker)},
+    {CUE_TALK,
+     ACTOR_WICKED_MACE, CONDITION_ALWAYS,
+     SCRIPT_REF(dbPsynergyTestPickUpItem)},
+// Mind Read hears what Eastern Alhafra's men say after Briggs's attack. The
+// Japanese table has one more row, for the innkeeper, which the later editions
+// dropped, whose line is "Any time you like; I've been kept waiting till I'm
+// worn out."
 #if !PSYNERGY_TEST_DROPS_ANY_TIME_YOU_LIKE_LINE
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_INNKEEPER, CONDITION_ALWAYS,
      MSGNO(MsgAnyTimeYouLike)},
 #endif
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SHOPKEEPER, CONDITION_ALWAYS, MSGNO(MsgOooogOw)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_SHOPKEEPER, CONDITION_ALWAYS,
+     MSGNO(MsgOooogOw)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_FALLEN_MAN, CONDITION_ALWAYS,
      MSGNO(MsgWhyDoThese)},
@@ -1083,7 +1168,9 @@ CUE SceneCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_MARS_DJINNI, CONDITION_ALWAYS,
      MSGNO(MsgIJustCame)},
-    {CUE_EXIT, METATILE_BEHAVIOR_HOLE_EXIT, CONDITION_ALWAYS, METATILE_BEHAVIOR_HOLE_EXIT},
+    {CUE_EXIT,
+     METATILE_BEHAVIOR_HOLE_EXIT, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_HOLE_EXIT},
     {EXAMINE_CUE(EXAMINE_SILENT),
      METATILE_BEHAVIOR_OUCH_TILE, CONDITION_ALWAYS,
      SCRIPT_REF(dbPsynergyTestDamageAndAfflictParty)},
@@ -1096,7 +1183,9 @@ CUE SceneCues[] = {
     {EXAMINE_CUE(EXAMINE_SILENT),
      METATILE_BEHAVIOR_RED_CROSS_TILE, CONDITION_ALWAYS,
      SCRIPT_REF(dbPsynergyTestGivePartyDjinn)},
-    {EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_CHEST, CONDITION_ALWAYS, FIND_COINS(333)},
+    {EXAMINE_CUE(EXAMINE_CHEST),
+     METATILE_BEHAVIOR_CHEST, CONDITION_ALWAYS,
+     FIND_COINS(333)},
     {PSYNERGY_ON_ACTOR(ABILITY_FORCE),
      ACTOR_SPROUT, CONDITION_ALWAYS,
      SCRIPT_REF(dbPsynergyTestIgnorePsynergy)},
@@ -1181,8 +1270,8 @@ CUE SceneCues[] = {
     {CUE_TABLE_END},
 };
 
-// Starts an actor's rings, kept in `state`: loads their tiles and hooks dbPsynergyTestUpdateRings
-// to the actor.
+// Starts an actor's rings, kept in `state`: loads their tiles and hooks
+// dbPsynergyTestUpdateRings to the actor.
 void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state)
 {
     EFFECT_SPR *sprite;
@@ -1193,14 +1282,14 @@ void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state)
 
     state->vramEntry = syVRAMCacheFindFreeEntry();
     mnVRAMLoad(state->vramEntry, 8 * TILE_SIZE_4BPP, LightRingTiles);
-    state->nextPair     = 0;
-    state->heights[0]   = RING_NOT_STARTED;
-    state->heights[1]   = RING_NOT_STARTED;
-    state->actor        = actor;
-    actor->sceneCount   = 0;
-    actor->sceneByte    = 0;
-    actor->update       = dbPsynergyTestUpdateRings;
-    tile                = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
+    state->nextPair   = 0;
+    state->heights[0] = RING_NOT_STARTED;
+    state->heights[1] = RING_NOT_STARTED;
+    state->actor      = actor;
+    actor->sceneCount = 0;
+    actor->sceneByte  = 0;
+    actor->update     = dbPsynergyTestUpdateRings;
+    tile = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
     actor->watchedActor = (union FIELD_OBJECT *)state;
     for (row = 0; row <= 1; row++)
     {

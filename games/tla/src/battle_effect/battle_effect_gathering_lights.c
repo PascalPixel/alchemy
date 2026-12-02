@@ -1,7 +1,7 @@
 // Demon Night, Rumble, Haunting and Thorny Grave. Part of battle_effect.c.
 
-// The evil spirits' modes (btEffectRunGatheringLights), each named for the effect that plays it,
-// and its row of GatheringLightsCounts.
+// The evil spirits' modes (btEffectRunGatheringLights), each named for the
+// effect that plays it, and its row of GatheringLightsCounts.
 typedef enum GATHERING_SPIRITS_MODE
 {
     GATHERING_SPIRITS_DEMON_NIGHT, // pink
@@ -18,7 +18,8 @@ void btEffectRunDemonNight(BATTLE_EFFECT_PARM *args)
     btEffectRunGatheringLights(args, GATHERING_SPIRITS_DEMON_NIGHT);
 }
 
-// Eight spirits in Mars Djinn colours burst out of the user and are pulled into each target.
+// Eight spirits in Mars Djinn colours burst out of the user and are pulled into
+// each target.
 //
 // Abilities: Rumble.
 void btEffectRunRumble(BATTLE_EFFECT_PARM *args)
@@ -26,7 +27,8 @@ void btEffectRunRumble(BATTLE_EFFECT_PARM *args)
     btEffectRunGatheringLights(args, GATHERING_SPIRITS_RUMBLE);
 }
 
-// Twelve spirits in Mercury Djinn colours burst out of the user and are pulled into each target.
+// Twelve spirits in Mercury Djinn colours burst out of the user and are pulled
+// into each target.
 //
 // Abilities: Haunting.
 void btEffectRunHaunting(BATTLE_EFFECT_PARM *args)
@@ -34,8 +36,8 @@ void btEffectRunHaunting(BATTLE_EFFECT_PARM *args)
     btEffectRunGatheringLights(args, GATHERING_SPIRITS_HAUNTING);
 }
 
-// Sixteen dark spirits edged in white burst out of the user, are pulled into each target and push
-// it back as they arrive.
+// Sixteen dark spirits edged in white burst out of the user, are pulled into
+// each target and push it back as they arrive.
 //
 // Abilities: Thorny Grave.
 void btEffectRunThornyGrave(BATTLE_EFFECT_PARM *args)
@@ -43,23 +45,24 @@ void btEffectRunThornyGrave(BATTLE_EFFECT_PARM *args)
     btEffectRunGatheringLights(args, GATHERING_SPIRITS_THORNY_GRAVE);
 }
 
-#define GATHERING_SPIRITS_SLOTS          128 // particles reserved for each target
+#define GATHERING_SPIRITS_SLOTS        128 // particles reserved for each target
 // The targets' turns, this many ticks apart: each is struck by its spirits from
 // GATHERING_SPIRITS_HIT_TICK.
-#define GATHERING_SPIRITS_TARGET_TICKS   20
-#define GATHERING_SPIRITS_HIT_TICK       70
+#define GATHERING_SPIRITS_TARGET_TICKS 20
+#define GATHERING_SPIRITS_HIT_TICK     70
 // The background's widest sway, in pixels, at the effect's midpoint.
-#define GATHERING_SPIRITS_SWAY           16
+#define GATHERING_SPIRITS_SWAY         16
 // A layer's BGnHOFS and BGnVOFS as one word, as an HBlank DMA writes them.
 #define BG_OFFSETS(horizontal, vertical) ((horizontal) | (vertical) << 16)
 // The spirits' pictures, three of the sprite sheet's four drawn.
 #define SPIRIT_WIDTH                     20
 #define SPIRIT_HEIGHT                    32
 
-// For each target in turn, spirits burst out of the user every way and from 30 ticks on are pulled
-// toward the middle of the target's body, vanishing once they have crossed it, in the mode's
-// colours. The battle background sways sideways, swelling and dying away over the effect. In Thorny
-// Grave every spirit that arrives also pushes its target back.
+// For each target in turn, spirits burst out of the user every way and from 30
+// ticks on are pulled toward the middle of the target's body, vanishing once
+// they have crossed it, in the mode's colours. The battle background sways
+// sideways, swelling and dying away over the effect. In Thorny Grave every
+// spirit that arrives also pushes its target back.
 void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     SCREEN_POINT         screenPos;
@@ -76,8 +79,10 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
     canvas = RamHeapSlots->battleCanvas;
     camera = RamHeapSlots->cameraState;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
-    btResourceLoadAndDecompress(RESOURCE_MEMBER_BURST_IMAGE, state->sheet, 0, 0);
-    if (mode == GATHERING_SPIRITS_DEMON_NIGHT || mode == GATHERING_SPIRITS_THORNY_GRAVE)
+    btResourceLoadAndDecompress(
+        RESOURCE_MEMBER_BURST_IMAGE, state->sheet, 0, 0);
+    if (mode == GATHERING_SPIRITS_DEMON_NIGHT
+        || mode == GATHERING_SPIRITS_THORNY_GRAVE)
         paletteId = RESOURCE_PINK_BURST_SHEET;
     else if (mode == GATHERING_SPIRITS_RUMBLE)
         paletteId = RESOURCE_MARS_DJINN_SHEET;
@@ -88,7 +93,8 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
         btPaletteMirrorBgColors();
     btEffectBuildCanvasBlitters(args->side, draw);
 
-    // The spirits fly off the user's body every way, at up to two pixels a tick.
+    // The spirits fly off the user's body every way, at up to two pixels a
+    // tick.
     EFFECT_FREE_PARTICLES(i, PARTICLES, PARTICLE_POOL_COUNT);
     EFFECT_FOR_EACH_TARGET(k, args)
     {
@@ -109,7 +115,8 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
 
     sySetEvent(btEffectArmBg1HBlankDMA, EVENT_PASS_VBLANK);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     sySoundPlayStub(SE_ENEMY_CRY);
 
     for (frame = 0; frame
@@ -132,17 +139,21 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
         EFFECT_VIEW_FROM_CAMERA(camera);
 
-        // The battle background sways line by line, by up to GATHERING_SPIRITS_SWAY pixels at the
-        // effect's midpoint. A negative scroll wraps into the halfword one short of 65536.
-        row     = state->bg2xLines;
-        sway    = FIXEDtoINT(sySin(frame * (TRIG_TURN / 2)
-                                / (GatheringLightsCounts[mode * 2 + 1]
-                                   + args->targetCount * GATHERING_SPIRITS_TARGET_TICKS))
-                          * GATHERING_SPIRITS_SWAY);
+        // The battle background sways line by line, by up to
+        // GATHERING_SPIRITS_SWAY pixels at the effect's midpoint. A negative
+        // scroll wraps into the halfword one short of 65536.
+        row  = state->bg2xLines;
+        sway = FIXEDtoINT(
+            sySin(frame * (TRIG_TURN / 2)
+                  / (GatheringLightsCounts[mode * 2 + 1]
+                     + args->targetCount * GATHERING_SPIRITS_TARGET_TICKS))
+            * GATHERING_SPIRITS_SWAY);
         scrollX = BgScrollWork[1].x;
         for (i = 0; i != DISPLAY_HEIGHT; i++)
         {
-            Sint32 x = (FIXEDtoINT(sySin((frame + i) * (TRIG_TURN / 64)) * sway)) + scrollX;
+            Sint32 x =
+                (FIXEDtoINT(sySin((frame + i) * (TRIG_TURN / 64)) * sway))
+                + scrollX;
 
             if (x < 0)
                 x += 65535;
@@ -152,24 +163,31 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_FOR_EACH_TARGET(k, args)
         {
             MOTION_OBJECT *target = btObjectGetStub(args->targets[k])->object;
-            Sint32         half   = btUnitGetEffectHeightStub(args->targets[k]) / 2;
+            Sint32 half = btUnitGetEffectHeightStub(args->targets[k]) / 2;
 
-            if (frame == k * GATHERING_SPIRITS_TARGET_TICKS + GATHERING_SPIRITS_HIT_TICK + 1)
+            if (frame
+                == k * GATHERING_SPIRITS_TARGET_TICKS
+                       + GATHERING_SPIRITS_HIT_TICK + 1)
             {
                 if (mode == GATHERING_SPIRITS_DEMON_NIGHT)
                     sySoundPlayStub(SE_HEAVY_IMPACT);
                 else if (mode != GATHERING_SPIRITS_THORNY_GRAVE)
                     sySoundPlayStub(SE_IMPACT);
             }
-            if (frame == k * GATHERING_SPIRITS_TARGET_TICKS + GATHERING_SPIRITS_HIT_TICK)
-                btEffectTintBattler(args->targets[k], SPRITE_COLOR_WHITE, POSE_DAMAGE, k, 26);
+            if (frame
+                == k * GATHERING_SPIRITS_TARGET_TICKS
+                       + GATHERING_SPIRITS_HIT_TICK)
+                btEffectTintBattler(
+                    args->targets[k], SPRITE_COLOR_WHITE, POSE_DAMAGE, k, 26);
             if (frame > k * GATHERING_SPIRITS_TARGET_TICKS)
             {
                 for (i = 0; i != GatheringLightsCounts[mode * 2]; i++)
                 {
-                    PARTICLE *spirit = &PARTICLES[k * GATHERING_SPIRITS_SLOTS + i];
+                    PARTICLE *spirit =
+                        &PARTICLES[k * GATHERING_SPIRITS_SLOTS + i];
 
-                    if (frame > k * GATHERING_SPIRITS_TARGET_TICKS + i * 2 && spirit->variant >= 0)
+                    if (frame > k * GATHERING_SPIRITS_TARGET_TICKS + i * 2
+                        && spirit->variant >= 0)
                     {
                         btEffectPosProjectPoint((Sint32 *)spirit, &screenPos);
                         screenPos.x >>= 1;
@@ -194,14 +212,17 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             spirit->velocityX += dx;
                             spirit->velocityY += dy;
                             spirit->velocityZ += dz;
-                            // It has crossed once it is as far out from the middle of the field as
-                            // its target is, on the target's side.
-                            targetDistance     = target->x < 0 ? -target->x : target->x;
-                            spiritDistance     = x;
+                            // It has crossed once it is as far out from the
+                            // middle of the field as its target is, on the
+                            // target's side.
+                            targetDistance =
+                                target->x < 0 ? -target->x : target->x;
+                            spiritDistance = x;
                             if (spiritDistance < 0)
                                 spiritDistance = -spiritDistance;
-                            // DEAD: each arm stores its sign test in crossed, which is never read;
-                            // the ROM keeps the 0/1 value each store makes.
+                            // DEAD: each arm stores its sign test in crossed,
+                            // which is never read; the ROM keeps the 0/1 value
+                            // each store makes.
                             if (targetDistance <= spiritDistance
                                 && ((x < 0 && (crossed = target->x < 0))
                                     || (x >= 0 && (crossed = target->x >= 0))))

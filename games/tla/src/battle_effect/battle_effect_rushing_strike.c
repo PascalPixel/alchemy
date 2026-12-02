@@ -1,5 +1,5 @@
-// Rushing strikes (Bone Charge, Brute Force, Onslaught, Headbutt, Stun Muscle, Living Armor). Part
-// of battle_effect.c.
+// Rushing strikes (Bone Charge, Brute Force, Onslaught, Headbutt, Stun Muscle,
+// Living Armor). Part of battle_effect.c.
 
 // Abilities: Bone Charge.
 void btEffectRunBoneCharge(BATTLE_EFFECT_PARM *args)
@@ -50,7 +50,8 @@ void btEffectRunLivingArmor(BATTLE_EFFECT_PARM *args)
 #define RUSHING_STRIKE_SPARK_LIFE              16
 // Living Armor's.
 #define RUSHING_STRIKE_EXPLOSIONS              16
-// The explosions set up at the hit, of which RUSHING_STRIKE_EXPLOSIONS are drawn.
+// The explosions set up at the hit, of which RUSHING_STRIKE_EXPLOSIONS are
+// drawn.
 #define RUSHING_STRIKE_EXPLOSION_SLOTS         64
 #define RUSHING_STRIKE_EXPLOSION_PICTURE_TICKS 4
 // FlashBurstSheet's six pictures, four ticks apiece.
@@ -61,10 +62,10 @@ void btEffectRunLivingArmor(BATTLE_EFFECT_PARM *args)
 #define RUSHING_STRIKE_BURST_HEIGHT            64
 #define RUSHING_STRIKE_PLUME_SIZE              32
 // Where FlashBurstSheet is decoded in the effect's pictures, after the burst.
-#define RUSHING_STRIKE_EXPLOSION_PICTURES      PICTURE_BYTES(RUSHING_STRIKE_BURST)
+#define RUSHING_STRIKE_EXPLOSION_PICTURES PICTURE_BYTES(RUSHING_STRIKE_BURST)
 
-// The user rushes at the first target in a burst of light; a ring flares where it hits and sparks
-// scatter, and Living Armor's hit raises explosions.
+// The user rushes at the first target in a burst of light; a ring flares where
+// it hits and sparks scatter, and Living Armor's hit raises explosions.
 void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     MODEL_TEXTURE        texture;
@@ -94,40 +95,57 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     btEffectBuildCanvasBlitters(0, draw);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motePictures, 0, 0);
-    btResourceLoadAndDecompress(RESOURCE_FIRE_RING_TEXTURE, RamMapMetatileBuffer, 0, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_FIRE_RING_TEXTURE, RamMapMetatileBuffer, 0, 0);
 
     // The burst: the plume, then the same plume upside down below it.
     btResourceLoadAndDecompress(RESOURCE_FLAME_PLUME_SHEET, state->sheet, 0, 0);
     for (row = 0; row != RUSHING_STRIKE_PLUME_SIZE; row++)
         for (column = 0; column != RUSHING_STRIKE_PLUME_SIZE; column++)
             state->sheet[RUSHING_STRIKE_PLUME_SIZE * RUSHING_STRIKE_PLUME_SIZE
-                         + (RUSHING_STRIKE_PLUME_SIZE - 1 - row) * RUSHING_STRIKE_PLUME_SIZE
-                         + column] = state->sheet[row * RUSHING_STRIKE_PLUME_SIZE + column];
-    btResourceLoadAndDecompress(
-        RESOURCE_FLASH_BURST_SHEET, state->sheet + RUSHING_STRIKE_EXPLOSION_PICTURES, 1, 0);
+                         + (RUSHING_STRIKE_PLUME_SIZE - 1 - row)
+                               * RUSHING_STRIKE_PLUME_SIZE
+                         + column] =
+                state->sheet[row * RUSHING_STRIKE_PLUME_SIZE + column];
+    btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET,
+                                state->sheet
+                                    + RUSHING_STRIKE_EXPLOSION_PICTURES,
+                                1,
+                                0);
     switch (mode)
     {
-        case RUSHING_STRIKE_UNUSED      : resource = RESOURCE_FIRE_PILLAR_SHEET_B; break;
-        case RUSHING_STRIKE_BRUTE_FORCE : resource = RESOURCE_ICE_BLOCK_SHEET; break;
-        case RUSHING_STRIKE_ONSLAUGHT   : resource = RESOURCE_PINK_BURST_SHEET; break;
-        case RUSHING_STRIKE_HEADBUTT    :
-        case RUSHING_STRIKE_LIVING_ARMOR: resource = RESOURCE_BLAST_SHEET; break;
-        default                         : resource = RESOURCE_ORANGE_PALETTE_B; break;
+        case RUSHING_STRIKE_UNUSED:
+            resource = RESOURCE_FIRE_PILLAR_SHEET_B;
+            break;
+        case RUSHING_STRIKE_BRUTE_FORCE:
+            resource = RESOURCE_ICE_BLOCK_SHEET;
+            break;
+        case RUSHING_STRIKE_ONSLAUGHT:
+            resource = RESOURCE_PINK_BURST_SHEET;
+            break;
+        case RUSHING_STRIKE_HEADBUTT:
+        case RUSHING_STRIKE_LIVING_ARMOR:
+            resource = RESOURCE_BLAST_SHEET;
+            break;
+        default: resource = RESOURCE_ORANGE_PALETTE_B; break;
     }
-    syWordsCopyEntry((void *)BG_PLTT, syResourceGetTableEntry(resource), SHEET_PALETTE_BYTES);
+    syWordsCopyEntry((void *)BG_PLTT,
+                     syResourceGetTableEntry(resource),
+                     SHEET_PALETTE_BYTES);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     // The user rushes at the target.
     btEffectSetApproachMotion(args->user, args->targets[0], 10, 80);
-    fdActorSetAnimationSpeedStub(btObjectGetStub(args->user)->object, ANIM_STEP_NORMAL * 3);
+    fdActorSetAnimationSpeedStub(btObjectGetStub(args->user)->object,
+                                 ANIM_STEP_NORMAL * 3);
     targetObject = btObjectGetStub(args->targets[0])->object;
     btEffectPosProjectBattler(args->targets[0], &target);
 
     for (frame = 0; frame != RUSHING_STRIKE_TICKS; frame++)
     {
-        // The first tick readies the sparks and Living Armor's explosions at the target, 8 pixels
-        // out from it, flying back the way the user came.
+        // The first tick readies the sparks and Living Armor's explosions at
+        // the target, 8 pixels out from it, flying back the way the user came.
         if (frame == 0)
         {
             PARTICLE *spark = EXTRA_PARTICLES;
@@ -184,7 +202,8 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             syInitMatrix();
             syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-            syTranslate(INTtoFIXED(caster.x - 128), INTtoFIXED(caster.y - 88), 0);
+            syTranslate(
+                INTtoFIXED(caster.x - 128), INTtoFIXED(caster.y - 88), 0);
             syScale(RushingStrikeScales[mode] << 1,
                     RushingStrikeScales[mode] << 1,
                     RushingStrikeScales[mode]);
@@ -194,10 +213,11 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
             btRenderDrawModelList(quad);
         }
 
-        // The ring where it hits swells, four times as tall as it is wide, and darkens after its
-        // fifth tick.
+        // The ring where it hits swells, four times as tall as it is wide, and
+        // darkens after its fifth tick.
         ringFrame = frame - RUSHING_STRIKE_TICK;
-        if (frame >= RUSHING_STRIKE_TICK && frame < RUSHING_STRIKE_TICK + RUSHING_STRIKE_RING_TICKS)
+        if (frame >= RUSHING_STRIKE_TICK
+            && frame < RUSHING_STRIKE_TICK + RUSHING_STRIKE_RING_TICKS)
         {
             if (mode == RUSHING_STRIKE_STUN_MUSCLE)
                 scale = ringFrame * (toFIXED(1) / 16) + toFIXED(1) / 16;
@@ -215,9 +235,11 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
             syInitMatrix();
             syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
             if (args->side == EFFECT_SIDE_ENEMIES)
-                syTranslate(INTtoFIXED(target.x - 144), INTtoFIXED(target.y - 84), 0);
+                syTranslate(
+                    INTtoFIXED(target.x - 144), INTtoFIXED(target.y - 84), 0);
             else
-                syTranslate(INTtoFIXED(target.x - 112), INTtoFIXED(target.y - 84), 0);
+                syTranslate(
+                    INTtoFIXED(target.x - 112), INTtoFIXED(target.y - 84), 0);
             syScale(scale, scale << 2, scale);
             btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
             btRenderDrawModelList(quad);
@@ -235,9 +257,10 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
             state->shakeFrame = 8;
         }
 
-        // From the hit on, the sparks fly and burn down, drawn by turns with the two blitters;
-        // their sprites shrink as they burn. DEAD: tick < 64 is always true, as the loop ends at
-        // RUSHING_STRIKE_TICKS; the ROM keeps the compare.
+        // From the hit on, the sparks fly and burn down, drawn by turns with
+        // the two blitters; their sprites shrink as they burn. DEAD: tick < 64
+        // is always true, as the loop ends at RUSHING_STRIKE_TICKS; the ROM
+        // keeps the compare.
         if (frame >= RUSHING_STRIKE_TICK && frame < 64)
         {
             PARTICLE *spark;
@@ -257,12 +280,14 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     screen.x >>= 1;
                     height     = size * 2;
                     draw[i & 1](canvas,
-                                motePictures + BattleEffectMotePictures[size - 1],
+                                motePictures
+                                    + BattleEffectMotePictures[size - 1],
                                 screen.x - size / 2,
                                 screen.y - size,
                                 size,
                                 height);
-                    btParticleAdvanceWithGravity3D(spark, 60, -toFIXED(1) / 128);
+                    btParticleAdvanceWithGravity3D(
+                        spark, 60, -toFIXED(1) / 128);
                     spark->variant--;
                 }
             }
@@ -277,7 +302,8 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                     if (life >= 0 && life < RUSHING_STRIKE_EXPLOSION_TICKS)
                     {
-                        Sint32 picture = life / RUSHING_STRIKE_EXPLOSION_PICTURE_TICKS;
+                        Sint32 picture =
+                            life / RUSHING_STRIKE_EXPLOSION_PICTURE_TICKS;
 
                         btEffectPosProjectPoint(&explosion->x, &screen);
                         screen.x >>= 1;
@@ -288,7 +314,8 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 screen.y - FLASH_BURST_HEIGHT / 2,
                                 FLASH_BURST_WIDTH,
                                 FLASH_BURST_HEIGHT);
-                        btParticleAdvanceWithGravity3D(explosion, 60, toFIXED(1) / 8);
+                        btParticleAdvanceWithGravity3D(
+                            explosion, 60, toFIXED(1) / 8);
                         explosion->variant++;
                     }
                 }

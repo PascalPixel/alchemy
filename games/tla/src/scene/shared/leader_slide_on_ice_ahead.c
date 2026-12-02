@@ -1,6 +1,6 @@
-// The leader slides metatile by metatile over ice the way they face, turned to the nearest
-// cardinal, until a wall, ground more than 8 pixels up, a solid actor or the end of the ice stops
-// them.
+// The leader slides metatile by metatile over ice the way they face, turned to
+// the nearest cardinal, until a wall, ground more than 8 pixels up, a solid
+// actor or the end of the ice stops them.
 void fdLeaderSlideOnIceAhead(void)
 {
     VECTOR3 probe;
@@ -34,11 +34,14 @@ void fdLeaderSlideOnIceAhead(void)
         x                = startX;
         z                = startZ;
         layer            = &actor->layer;
-        startBehavior    = scFieldMapGridGetMetatileBehaviorAt(*layer, startX, startZ);
+        startBehavior =
+            scFieldMapGridGetMetatileBehaviorAt(*layer, startX, startZ);
         scFieldVectorAddPolarOffset(16, heading, &probe);
-        nextBehavior = scFieldMapGridGetMetatileBehaviorAt(*layer, probe.x, probe.z);
+        nextBehavior =
+            scFieldMapGridGetMetatileBehaviorAt(*layer, probe.x, probe.z);
         if (nextBehavior == METATILE_BEHAVIOR_WALL
-            || fdMapGetTerrainHeight(*layer, probe.x, probe.z) - actor->y.fixed > toFIXED(8))
+            || fdMapGetTerrainHeight(*layer, probe.x, probe.z) - actor->y.fixed
+                   > toFIXED(8))
         {
             actor->facing    = heading;
             actor->velocityX = 0;
@@ -58,12 +61,14 @@ void fdLeaderSlideOnIceAhead(void)
         for (;;)
         {
             scFieldVectorAddPolarOffset(16, heading, &probe);
-            nextBehavior = scFieldMapGridGetMetatileBehaviorAt(*layer, probe.x, probe.z);
+            nextBehavior =
+                scFieldMapGridGetMetatileBehaviorAt(*layer, probe.x, probe.z);
             if (nextBehavior == METATILE_BEHAVIOR_WALL)
             {
                 break;
             }
-            if (fdMapGetTerrainHeight(*layer, probe.x, probe.z) - actor->y.fixed > toFIXED(8))
+            if (fdMapGetTerrainHeight(*layer, probe.x, probe.z) - actor->y.fixed
+                > toFIXED(8))
             {
                 break;
             }
@@ -71,12 +76,16 @@ void fdLeaderSlideOnIceAhead(void)
                 Sint32 radius = actor->radius - 2;
                 other         = RamHeapSlots->actors;
                 flags         = &other->collisionFlags;
-                for (i = 0; i < ACTOR_COUNT; i++, flags += sizeof(ACTOR), other++)
+                for (i = 0; i < ACTOR_COUNT;
+                     i++, flags += sizeof(ACTOR), other++)
                 {
-                    if (other->script != NULL && (*flags & ACTOR_SOLID) && other != actor)
+                    if (other->script != NULL && (*flags & ACTOR_SOLID)
+                        && other != actor)
                     {
-                        if (scScriptCheckSpheresOverlap(
-                                &other->x.fixed, radius, &probe.x, other->radius - 2)
+                        if (scScriptCheckSpheresOverlap(&other->x.fixed,
+                                                        radius,
+                                                        &probe.x,
+                                                        other->radius - 2)
                             >= 0)
                         {
                             goto stop;

@@ -1,14 +1,17 @@
 // The battle summon menu. Part of screens.c.
 
-// Where the Japanese layout differs: the summon list's window and its Djinn costs, in tiles.
+// Where the Japanese layout differs: the summon list's window and its Djinn
+// costs, in tiles.
 #define SUMMON_MENU_WINDOW_X     JAPANESE_OR(14, 13)
 #define SUMMON_MENU_WINDOW_WIDTH JAPANESE_OR(16, 17)
 #define SUMMON_COST_X            JAPANESE_OR(10, 11)
 
-// The battle summon list: the summons the party holds enough Djinn for (gmSummonListLearnedStub,
-// DJINN_RECOVERY_TABLE.summonMask), four to a page, those `standby` can pay for first, each with
-// its Djinn cost by element, the others in TEXT_COLOR_RED.
-Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
+// The battle summon list: the summons the party holds enough Djinn for
+// (gmSummonListLearnedStub, DJINN_RECOVERY_TABLE.summonMask), four to a page,
+// those `standby` can pay for first, each with its Djinn cost by element, the
+// others in TEXT_COLOR_RED.
+Sint32
+mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
 {
     MENU_SPR   cursorStorage;
     MENU_SPR   sprites[4];
@@ -52,10 +55,15 @@ Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standb
     drawnRow        = -1;
     drawnFirstEntry = -1;
     cursorHandle    = (Sint16)syVRAMCacheAllocateEntry(128);
-    description     = mnWindowCreate(
-        0, 4, 30, 4, WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS | WINDOW_FLAG_BORDERED_CANVAS);
-    counts = mnWindowCreate(20, 8, 10, 3, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-    mask   = 0;
+    description = mnWindowCreate(0,
+                                 4,
+                                 30,
+                                 4,
+                                 WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS
+                                     | WINDOW_FLAG_BORDERED_CANVAS);
+    counts =
+        mnWindowCreate(20, 8, 10, 3, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
+    mask = 0;
     BATTLE_MENU_GET_CURSOR(firstEntry, selectedRow, preferredRow);
     window = mnWindowCreate(SUMMON_MENU_WINDOW_X,
                             11,
@@ -129,16 +137,20 @@ Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standb
         if (firstEntry != drawnFirstEntry || selectedRow != drawnRow)
         {
             state->holdTilemapUpload = 1;
-            mnWindowHighlightRect(
-                window->x + 1, window->y + drawnRow * 2 + 1, window->width - 2, 1, WINDOW_PALETTE);
+            mnWindowHighlightRect(window->x + 1,
+                                  window->y + drawnRow * 2 + 1,
+                                  window->width - 2,
+                                  1,
+                                  WINDOW_PALETTE);
             mnTextFillCanvasBackground();
             {
                 const SUMMON_DEFINITION *definition;
                 Sint32                   element;
 
-                definition =
-                    gmSummonDefinitionGetNearStub(orderedSummons[firstEntry + selectedRow]);
-                BATTLE_MENU_MESSAGE_COPY(definition->abilityId + (Sint32)MsgAbilityDescription,
+                definition = gmSummonDefinitionGetNearStub(
+                    orderedSummons[firstEntry + selectedRow]);
+                BATTLE_MENU_MESSAGE_COPY(definition->abilityId
+                                             + (Sint32)MsgAbilityDescription,
                                          text,
                                          BATTLE_MENU_MESSAGE_CAPACITY);
                 mnTextDrawWideStringAtOffset(text, description, 0, 4);
@@ -163,11 +175,17 @@ Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standb
 
                     for (element = 0; element <= 3; element++)
                     {
-                        mnWindowSetTilemapEntry(
-                            counts, element + ELEMENT_ICON_TILE, element * 2, 0, 0);
+                        mnWindowSetTilemapEntry(counts,
+                                                element + ELEMENT_ICON_TILE,
+                                                element * 2,
+                                                0,
+                                                0);
                         tile = DJINN_COUNT_TILE(standby[element]);
-                        mnWindowSetTilemapEntry(
-                            counts, tile, element * 2 + 1, 0, GLYPH_DRAW_CHARACTER);
+                        mnWindowSetTilemapEntry(counts,
+                                                tile,
+                                                element * 2 + 1,
+                                                0,
+                                                GLYPH_DRAW_CHARACTER);
                     }
                 }
                 {
@@ -183,32 +201,40 @@ Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standb
                         column = 0;
                         for (element = 0; element <= 3; element++)
                         {
-                            if (summon->djinnRequired[element] > standby[element])
+                            if (summon->djinnRequired[element]
+                                > standby[element])
                                 break;
                         }
                         affordable = element == ELEMENT_COUNT;
-                        mnAbilityBuildIconTiles(
-                            summon->abilityId & ACTION_ID_MASK, 0, &iconSlots[index], &glyph, 1);
+                        mnAbilityBuildIconTiles(summon->abilityId
+                                                    & ACTION_ID_MASK,
+                                                0,
+                                                &iconSlots[index],
+                                                &glyph,
+                                                1);
                         y                         = index * 2;
                         sprites[index].oam.f.tile = glyph;
                         if (!affordable)
                             mnTextSetColor(TEXT_COLOR_RED);
-                        mnTextDrawMessageAsTiles(gmSummonDefinitionGetNearStub(id)->abilityId
-                                                     + (Sint32)MsgAbilityName,
-                                                 window,
-                                                 16,
-                                                 index * 16);
+                        mnTextDrawMessageAsTiles(
+                            gmSummonDefinitionGetNearStub(id)->abilityId
+                                + (Sint32)MsgAbilityName,
+                            window,
+                            16,
+                            index * 16);
                         for (element = 0; element <= 3; element++)
                         {
                             if (summon->djinnRequired[element] != 0)
                             {
-                                mnWindowSetTilemapEntry(window,
-                                                        element + ELEMENT_ICON_TILE,
-                                                        column * 2 + SUMMON_COST_X,
-                                                        y,
-                                                        0);
+                                mnWindowSetTilemapEntry(
+                                    window,
+                                    element + ELEMENT_ICON_TILE,
+                                    column * 2 + SUMMON_COST_X,
+                                    y,
+                                    0);
                                 mnWindowPutGlyph(window,
-                                                 summon->djinnRequired[element] + '0',
+                                                 summon->djinnRequired[element]
+                                                     + '0',
                                                  column * 2 + SUMMON_COST_X + 1,
                                                  y,
                                                  GLYPH_DRAW_CHARACTER);
@@ -217,7 +243,9 @@ Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standb
                         }
                         mnTextSetColor(TEXT_COLOR_WHITE);
                         visibleSummons[index++] = 1;
-                        if (index <= 3 && (id = orderedSummons[firstEntry + index]) != SUMMON_END)
+                        if (index <= 3
+                            && (id = orderedSummons[firstEntry + index])
+                                   != SUMMON_END)
                             goto next;
                     }
                     while (index <= 3)
@@ -233,8 +261,12 @@ Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standb
                     tile = index + PAGE_NUMBER_TILE;
                     if (index == firstEntry / 4)
                         tile = index + PAGE_NUMBER_LIT_TILE;
-                    mnWindowSetTilemapEntry(
-                        window, tile, window->width - (count + 3) / 4 + index - 2, -1, 0);
+                    mnWindowSetTilemapEntry(window,
+                                            tile,
+                                            window->width - (count + 3) / 4
+                                                + index - 2,
+                                            -1,
+                                            0);
                 }
             }
             mnWindowHighlightRect(window->x + 1,
@@ -253,9 +285,10 @@ Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standb
         }
 
         MENU_PLACE_CURSOR(cursorPos, window, selectedRow, 2, sprite);
-        sprite->oam.f.tile = syVRAMCacheReload((Uint16)cursorHandle, PointingHandTiles);
-        sprite->oam.f.x    = cursorPos.x + ((TickCount & 4) >> 1) - 4;
-        sprite->oam.f.y    = cursorPos.y - ((TickCount & 4) >> 2) - 8;
+        sprite->oam.f.tile =
+            syVRAMCacheReload((Uint16)cursorHandle, PointingHandTiles);
+        sprite->oam.f.x = cursorPos.x + ((TickCount & 4) >> 1) - 4;
+        sprite->oam.f.y = cursorPos.y - ((TickCount & 4) >> 2) - 8;
         syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW + 2);
 
         {
@@ -269,7 +302,8 @@ Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standb
                 palette = WINDOW_PALETTE - (blink != 0);
                 if ((1 << element & mask) == 0)
                     palette = WINDOW_PALETTE;
-                mnWindowHighlightRect(counts->x + element * 2 + 1, counts->y + 1, 2, 1, palette);
+                mnWindowHighlightRect(
+                    counts->x + element * 2 + 1, counts->y + 1, 2, 1, palette);
             }
         }
 
@@ -280,12 +314,20 @@ Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standb
                 tile = index + PAGE_NUMBER_TILE;
                 if ((TickCount & 15) <= 11 && index == firstEntry / 4)
                     tile = index + PAGE_NUMBER_LIT_TILE;
-                mnWindowSetTilemapEntry(
-                    window, tile, window->width - (count + 3) / 4 + index - 2, -1, 0);
+                mnWindowSetTilemapEntry(window,
+                                        tile,
+                                        window->width - (count + 3) / 4 + index
+                                            - 2,
+                                        -1,
+                                        0);
             }
+            mnWindowSetTilemapEntry(window,
+                                    LIST_TILE_PAGES_LEFT,
+                                    window->width - (count + 3) / 4 - 3,
+                                    -1,
+                                    0);
             mnWindowSetTilemapEntry(
-                window, LIST_TILE_PAGES_LEFT, window->width - (count + 3) / 4 - 3, -1, 0);
-            mnWindowSetTilemapEntry(window, LIST_TILE_PAGES_RIGHT, window->width - 2, -1, 0);
+                window, LIST_TILE_PAGES_RIGHT, window->width - 2, -1, 0);
             WINDOW_MARK_TILEMAP_ROW(state, window->y - 1);
         }
 

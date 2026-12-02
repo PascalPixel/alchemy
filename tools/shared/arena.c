@@ -1,8 +1,9 @@
 // arena.c
 //
-// Compress sprite pictures against their previously encoded arena. Candidate sources are bytes of
-// earlier encoded pictures, not decoded pixels. Plan copies before emitting split literal/code
-// streams, and retain the raw form when compression fails the format's size and savings limits.
+// Compress sprite pictures against their previously encoded arena. Candidate
+// sources are bytes of earlier encoded pictures, not decoded pixels. Plan
+// copies before emitting split literal/code streams, and retain the raw form
+// when compression fails the format's size and savings limits.
 #include "compress.h"
 
 // Find candidates first, then choose copy lengths from the end of the picture.
@@ -93,7 +94,8 @@ static void emitArenaCopies(const Buffer *data,
         else
         {
             size_t   distance = base - sources[at];
-            unsigned value    = (unsigned)distance | (step <= 17 ? (unsigned)(step - 2) << 12 : 0);
+            unsigned value    = (unsigned)distance
+                              | (step <= 17 ? (unsigned)(step - 2) << 12 : 0);
             byte(coded, value >> 8);
             byte(coded, value);
             if (step >= 18)
@@ -104,16 +106,17 @@ static void emitArenaCopies(const Buffer *data,
     }
 }
 
-// The split field points past the literal block. Keep raw data only when its final zero is the sole
-// terminator and compression is not worthwhile.
+// The split field points past the literal block. Keep raw data only when its
+// final zero is the sole terminator and compression is not worthwhile.
 Buffer compressArena(const Buffer *data, const Buffer *arena)
 {
     size_t n = data->len, base = arena->len + 2;
     size_t low = base > 4095 ? base - 4095 : 0;
     if (low > arena->len)
         low = arena->len;
-    size_t *lengths = allocate(n, sizeof(size_t)), *sources = allocate(n, sizeof(size_t)),
-           *steps = allocate(n, sizeof(size_t));
+    size_t *lengths = allocate(n, sizeof(size_t)),
+           *sources = allocate(n, sizeof(size_t)),
+           *steps   = allocate(n, sizeof(size_t));
     planArenaCopies(data, arena, low, lengths, sources, steps);
     Buffer literals = {0}, coded = {0};
     emitArenaCopies(data, base, sources, steps, &literals, &coded);

@@ -1,13 +1,14 @@
-// The interrupt handlers: the table the IWRAM dispatcher calls through, and the handlers start-up
-// copies into it.
+// The interrupt handlers: the table the IWRAM dispatcher calls through, and the
+// handlers start-up copies into it.
 
 #include "system.h"
 
-// The handler the IWRAM dispatcher calls for each interrupt source; empty until start-up copies
-// DefaultIrqHandlers in.
+// The handler the IWRAM dispatcher calls for each interrupt source; empty until
+// start-up copies DefaultIrqHandlers in.
 INTERRUPT_HANDLER       IrqHandlers[IRQ_COUNT]        = {0};
 
-// The handlers start-up copies into IrqHandlers: only the keypad interrupt has one of its own.
+// The handlers start-up copies into IrqHandlers: only the keypad interrupt has
+// one of its own.
 const INTERRUPT_HANDLER DefaultIrqHandlers[IRQ_COUNT] = {
     [IRQ_VBLANK]  = syIRQIgnore,
     [IRQ_HBLANK]  = syIRQIgnore,

@@ -1,7 +1,7 @@
-// The colour tables of the sprite colour modes (SPR_COL_MODE) that remap a pixel's colour, 256
-// bytes each: five that swap a sprite's colour channels, SPRITE_COLOR_GRB to SPRITE_COLOR_BRG (also
-// used by fdSpritePictureCacheLoad for variants 1 to 5), then the grey one and the blue, red and
-// green tints.
+// The colour tables of the sprite colour modes (SPR_COL_MODE) that remap a
+// pixel's colour, 256 bytes each: five that swap a sprite's colour channels,
+// SPRITE_COLOR_GRB to SPRITE_COLOR_BRG (also used by fdSpritePictureCacheLoad
+// for variants 1 to 5), then the grey one and the blue, red and green tints.
 
 #include "field/field.h"
 

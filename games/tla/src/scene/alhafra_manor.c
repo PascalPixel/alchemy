@@ -1,6 +1,7 @@
-// The mayor of Alhafra's manor, where the party stays as his guests once Briggs is caught and hears
-// in the night that Briggs has escaped (scAlhafraManorBriggsEscapes), with other people about once
-// the boat's mast is cleared (FLAG_ALHAFRA_MAST_CLEARED).
+// The mayor of Alhafra's manor, where the party stays as his guests once Briggs
+// is caught and hears in the night that Briggs has escaped
+// (scAlhafraManorBriggsEscapes), with other people about once the boat's mast
+// is cleared (FLAG_ALHAFRA_MAST_CLEARED).
 
 // This unit declares its own form of fdActorTakeLeaderLayer, below.
 #define OWN_fdActorTakeLeaderLayer
@@ -12,8 +13,9 @@
 #include "field/script_inline.h"
 #include "graphics/palette_buffers.h"
 
-// Talks each person gives once, the first time spoken to: Madra's mayor complains of Alhafra's,
-// Jiya defends him, and Alhafra's mayor tells of the Eastern Sea.
+// Talks each person gives once, the first time spoken to: Madra's mayor
+// complains of Alhafra's, Jiya defends him, and Alhafra's mayor tells of the
+// Eastern Sea.
 #define FLAG_COMPLAINED_ABOUT_THE_MAYOR 0x8ba
 #define FLAG_DEFENDED_THE_MAYOR         0x8bb
 #define FLAG_TOLD_OF_THE_EASTERN_SEA    0x8bc
@@ -21,41 +23,47 @@
 // The manor's entrances its set-up tests or sets.
 typedef enum ALHAFRA_MANOR_ENTRANCE
 {
-    // The mayor's room, by its south door, where the party is left after Briggs escapes.
-    ENTRANCE_MAYORS_ROOM    = 8,
-    // The watchtower, where the man gazing at Air's Rock stands.
-    ENTRANCE_WATCHTOWER     = 14,
-    // Where Eastern Alhafra sends the party to see Briggs escape from the manor
-    // (scAlhafraManorBriggsEscapes).
-    ENTRANCE_BRIGGS_ESCAPES = 81,
-    // Unused: no exit leads here. The camera pans west across the room and waits for a key, then
-    // the party enters again by ALHAFRA_MANOR_FROM_WORLD_MAP_VIEW.
+    ENTRANCE_MAYORS_ROOM    = 8,  // The mayor's room, by its south door, where
+                                  // the party is left after Briggs escapes.
+    ENTRANCE_WATCHTOWER     = 14, // The watchtower, where the man gazing at
+                                  // Air's Rock stands.
+    ENTRANCE_BRIGGS_ESCAPES = 81, // Where Eastern Alhafra sends the party to
+                                  // see Briggs escape from the manor
+                                  // (scAlhafraManorBriggsEscapes).
+    // Unused: no exit leads here. The camera pans west across the room and
+    // waits for a key, then the party enters again by
+    // ALHAFRA_MANOR_FROM_WORLD_MAP_VIEW.
     ENTRANCE_PAN_WEST       = 99
 } ALHAFRA_MANOR_ENTRANCE;
 
 // The household and guests of ActorPlacements, while the mast lies fallen.
 typedef enum ALHAFRA_MANOR_ACTOR_ID
 {
-    // Jiya, the mayor's aide: "Milord, these things take time..."
-    ACTOR_JIYA = ACTOR_FIRST_PLACED,
-    // Alhafra's mayor, who plans a sailing ship to trade across the sea.
-    ACTOR_MAYOR,
-    // "You should go to the watchtower and gaze southward."
-    ACTOR_BOY_ON_THE_WATCHTOWER = ACTOR_FIRST_PLACED + 2,
-    // Who asks what the party thinks of Alhafra; her thought: "Why do they always tell me to send
-    // adventure-seekers to South Osenia?"
-    ACTOR_WOMAN_ON_SOUTH_OSENIA,
-    // "Our town was rife with pirates until just recently."
-    ACTOR_WOMAN_ON_THE_PIRATES,
-    // "The mountains to the east of Alhafra are the Balloo Range."
-    ACTOR_OLD_WOMAN_ON_THE_BALLOO_RANGE,
-    // "Lookee here! Can't you see Air's Rock..." (scAlhafraManorPointOutAirsRock)
-    ACTOR_MAN_GAZING_AT_AIRS_ROCK = ACTOR_FIRST_PLACED + 6,
-    // "I'd been saying Indra wasn't in the right place for some time now."
-    ACTOR_OLD_MAN_ON_INDRA,
-    // Who asks whether the party are the heroes; her thought: "I wish someone would go do something
-    // about that cursed village south of us."
-    ACTOR_WOMAN_ON_THE_CURSED_VILLAGE,
+    ACTOR_JIYA = ACTOR_FIRST_PLACED, // Jiya, the mayor's aide: "Milord, these
+                                     // things take time..."
+    ACTOR_MAYOR,                     // Alhafra's mayor, who plans a sailing
+                                     // ship to trade across the sea.
+    ACTOR_BOY_ON_THE_WATCHTOWER = ACTOR_FIRST_PLACED + 2, // "You should go to
+                                                          // the watchtower and
+                                                          // gaze southward."
+    ACTOR_WOMAN_ON_SOUTH_OSENIA,         // Who asks what the party thinks of
+                                         // Alhafra; her thought: "Why do they
+                                         // always tell me to send
+                                         // adventure-seekers to South Osenia?"
+    ACTOR_WOMAN_ON_THE_PIRATES,          // "Our town was rife with pirates
+                                         // until just recently."
+    ACTOR_OLD_WOMAN_ON_THE_BALLOO_RANGE, // "The mountains to the east of
+                                         // Alhafra are the Balloo Range."
+    ACTOR_MAN_GAZING_AT_AIRS_ROCK = ACTOR_FIRST_PLACED
+        + 6,                             // "Lookee here! Can't you see Air's
+                                         // Rock..."
+                                         // (scAlhafraManorPointOutAirsRock)
+    ACTOR_OLD_MAN_ON_INDRA,              // "I'd been saying Indra wasn't in the
+                                         // right place for some time now."
+    ACTOR_WOMAN_ON_THE_CURSED_VILLAGE,   // Who asks whether the party are the
+                                         // heroes; her thought: "I wish someone
+                                         // would go do something about that
+                                         // cursed village south of us."
     // "I heard the pirates talking about the warriors who beat them."
     ACTOR_GIRL_ON_THE_WARRIORS,
     ACTOR_MADRAS_MAYOR,
@@ -63,13 +71,14 @@ typedef enum ALHAFRA_MANOR_ACTOR_ID
 } ALHAFRA_MANOR_ACTOR_ID;
 
 // Who is in the manor the night Briggs escapes, once the mast is cleared
-// (AlhafraManorActorPlacementsOnceTheMastIsCleared, Jiya and the mayor first as before).
+// (AlhafraManorActorPlacementsOnceTheMastIsCleared, Jiya and the mayor first as
+// before).
 typedef enum ALHAFRA_MANOR_ONCE_THE_MAST_IS_CLEARED_ACTOR_ID
 {
-    // "Briggs destroyed the prison and escaped with his pirates!"
-    ACTOR_JAIL_GUARD = ACTOR_FIRST_PLACED + 3,
-    // "Mayor! The mast has been raised!"
-    ACTOR_WORKER,
+    ACTOR_JAIL_GUARD = ACTOR_FIRST_PLACED + 3, // "Briggs destroyed the prison
+                                               // and escaped with his pirates!"
+    ACTOR_WORKER,                              // "Mayor! The mast has been
+                                               // raised!"
     ACTOR_KRADEN
 } ALHAFRA_MANOR_ONCE_THE_MAST_IS_CLEARED_ACTOR_ID;
 
@@ -117,7 +126,8 @@ void scAlhafraManorAskAboutAlhafra(Sint32 actor)
     if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
     {
         fdScriptWait(10);
-        // Yes: "Then you are welcome to stay here and relax for as long as you please..."
+        // Yes: "Then you are welcome to stay here and relax for as long as you
+        // please..."
         fdScriptSetMessageId(msg + 1);
     }
     else
@@ -129,8 +139,8 @@ void scAlhafraManorAskAboutAlhafra(Sint32 actor)
     fdScriptShowMessageAndWait(actor, 0);
 }
 
-// The man gazing south asks whether the party can see Air's Rock; on a yes the leader steps up
-// beside him and the world map shows it.
+// The man gazing south asks whether the party can see Air's Rock; on a yes the
+// leader steps up beside him and the world map shows it.
 void scAlhafraManorPointOutAirsRock(Sint32 actor)
 {
     Sint32 msg = (Sint32)&MsgAlhafraManorLookeeHereCantYouSee;
@@ -145,8 +155,10 @@ void scAlhafraManorPointOutAirsRock(Sint32 actor)
         fdScriptWait(20);
         fdActorWatchAndSetScript(actor, MainRoutineStateWork.leaderActorId);
         fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 760, 320);
-        fdActorFaceDirection(ACTOR_MAN_GAZING_AT_AIRS_ROCK, FACING_SOUTH_SOUTHWEST, 0);
-        fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
+        fdActorFaceDirection(
+            ACTOR_MAN_GAZING_AT_AIRS_ROCK, FACING_SOUTH_SOUTHWEST, 0);
+        fdActorFaceDirectionById(
+            MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
         fdScriptWait(10);
         fdScriptSetDestination(SCENE_WORLD_MAP, WORLD_MAP_ALHAFRA_MANOR_VIEW);
     }
@@ -159,7 +171,8 @@ void scAlhafraManorPointOutAirsRock(Sint32 actor)
     fdScriptEnd();
 }
 
-// The woman who asks whether the party are the heroes who beat the pirates, and answers yes or no.
+// The woman who asks whether the party are the heroes who beat the pirates, and
+// answers yes or no.
 void scAlhafraManorAskIfTheHeroes(Sint32 actor)
 {
     Sint32 msg = (Sint32)&MsgAlhafraManorAreYouTheBraveHero;
@@ -170,20 +183,22 @@ void scAlhafraManorAskIfTheHeroes(Sint32 actor)
     if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
     {
         fdScriptWait(10);
-        // Yes: "Well, I wonder if even a hero like you can stand up against a creature..."
+        // Yes: "Well, I wonder if even a hero like you can stand up against a
+        // creature..."
         fdScriptSetMessageId(msg + 1);
     }
     else
     {
         fdScriptWait(20);
-        // No: "I know you're the one who beat the pirates... Don't try to act humble..."
+        // No: "I know you're the one who beat the pirates... Don't try to act
+        // humble..."
         fdScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessageAndWait(actor, 0);
 }
 
-// Talking to the mayor of Madra, or reading his mind, once: he complains that Alhafra's mayor never
-// meant to fix the mast.
+// Talking to the mayor of Madra, or reading his mind, once: he complains that
+// Alhafra's mayor never meant to fix the mast.
 void scAlhafraManorComplainAboutTheMayor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -193,8 +208,10 @@ void scAlhafraManorComplainAboutTheMayor(void)
     fdScriptEndLastingPsynergy(0);
     fdScriptSetMessageId((Sint32)&MsgAlhafraManorDarnThatMayor);
     if (state->psynergy != 0)
-        fdActorShowEmote(ACTOR_MADRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
-    fdActorFaceActorById(ACTOR_MADRAS_MAYOR, MainRoutineStateWork.leaderActorId, 0);
+        fdActorShowEmote(
+            ACTOR_MADRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+    fdActorFaceActorById(
+        ACTOR_MADRAS_MAYOR, MainRoutineStateWork.leaderActorId, 0);
     fdActorShowEmote(ACTOR_MADRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SCOWL, 20);
     // "Darn that mayor..."
     fdScriptShowMessageThenWait(ACTOR_MADRAS_MAYOR, 0, 10);
@@ -208,8 +225,8 @@ void scAlhafraManorComplainAboutTheMayor(void)
     fdScriptEnd();
 }
 
-// Talking to Jiya, or reading his mind, once: he explains why the mayor keeps the pirates' money
-// for Alhafra's own repairs.
+// Talking to Jiya, or reading his mind, once: he explains why the mayor keeps
+// the pirates' money for Alhafra's own repairs.
 void scAlhafraManorDefendTheMayor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -223,7 +240,8 @@ void scAlhafraManorDefendTheMayor(void)
     fdActorWatchAndSetScript(ACTOR_JIYA, MainRoutineStateWork.leaderActorId);
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 304, 152);
     fdActorFaceDirectionById(ACTOR_JIYA, FACING_EAST, 0);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_WEST, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_WEST, 0);
     fdScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_JIYA, 2);
     fdScriptWait(10);
@@ -253,15 +271,16 @@ void scAlhafraManorDefendTheMayor(void)
     fdScriptEnd();
 }
 
-// Talking to Alhafra's mayor, or reading his mind, once: he tells of the towns Briggs speaks of
-// across the eastern sea.
+// Talking to Alhafra's mayor, or reading his mind, once: he tells of the towns
+// Briggs speaks of across the eastern sea.
 void scAlhafraManorTellOfTheEasternSea(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
     if (state->psynergy != 0)
     {
-        fdActorFaceActorById(ACTOR_MAYOR, MainRoutineStateWork.leaderActorId, 0);
+        fdActorFaceActorById(
+            ACTOR_MAYOR, MainRoutineStateWork.leaderActorId, 0);
         fdScriptWait(10);
     }
     syGameFlagSet(FLAG_TOLD_OF_THE_EASTERN_SEA);
@@ -300,13 +319,15 @@ void scAlhafraManorTellOfTheEasternSea(void)
     fdScriptShowMessageThenWait(ACTOR_MAYOR, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_MAYOR, 2);
     fdScriptWait(10);
-    // "What do you say? Do we have a deal?" Yes: "Great! Why don't you just stay here in
-    // Alhafra..." No: "Ah, such a pity that you don't see the potential..."
+    // "What do you say? Do we have a deal?" Yes: "Great! Why don't you just
+    // stay here in Alhafra..." No: "Ah, such a pity that you don't see the
+    // potential..."
     fdMessageShowAtActor(ACTOR_MAYOR, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
         fdScriptWait(20);
-        // "Great! Why don't you just stay here in Alhafra until we're ready for..."
+        // "Great! Why don't you just stay here in Alhafra until we're ready
+        // for..."
         fdScriptShowMessageThenWait(ACTOR_MAYOR, 0, 10);
         FieldStateWork->msg++;
     }
@@ -333,27 +354,34 @@ Sint32 scInit(void)
     FIXED   cameraZ = toFIXED(320);
     Sint16 *entrance;
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    fdActorGetById(ACTOR_OLD_MAN_ON_INDRA)->update = scAlhafraManorKeepToTheLeadersLayer;
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    fdActorGetById(ACTOR_OLD_MAN_ON_INDRA)->update =
+        scAlhafraManorKeepToTheLeadersLayer;
     if (MainRoutineStateWork.entrance == ALHAFRA_MANOR_FROM_WORLD_MAP_VIEW)
     {
-        MainRoutineStateWork.entrance = MainRoutineStateWork.returnEntrance = ENTRANCE_WATCHTOWER;
-        fdActorFaceDirectionById(ACTOR_MAN_GAZING_AT_AIRS_ROCK, FACING_SOUTH_SOUTHWEST, 0);
+        MainRoutineStateWork.entrance = MainRoutineStateWork.returnEntrance =
+            ENTRANCE_WATCHTOWER;
+        fdActorFaceDirectionById(
+            ACTOR_MAN_GAZING_AT_AIRS_ROCK, FACING_SOUTH_SOUTHWEST, 0);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         fdScriptWait(10);
         fdScriptSetMessageId((Sint32)&MsgAlhafraManorFromHereItJustLooks);
-        // "From here, it just looks like a regular old rock, but from up close..."
+        // "From here, it just looks like a regular old rock, but from up
+        // close..."
         fdScriptShowMessageAndWait(ACTOR_MAN_GAZING_AT_AIRS_ROCK, 0);
         syGameFlagClear(FLAG_SHOW_AREA_NAME);
     }
     entrance = &MainRoutineStateWork.entrance;
     if (*entrance == ENTRANCE_BRIGGS_ESCAPES)
     {
-        MainRoutineStateWork.entrance = MainRoutineStateWork.returnEntrance = ENTRANCE_MAYORS_ROOM;
+        MainRoutineStateWork.entrance = MainRoutineStateWork.returnEntrance =
+            ENTRANCE_MAYORS_ROOM;
         scAlhafraManorBriggsEscapes();
     }
-    if (!syGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED) && syGameFlagGet(FLAG_GABOMBA_MESSAGE_CARRIED))
+    if (!syGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED)
+        && syGameFlagGet(FLAG_GABOMBA_MESSAGE_CARRIED))
     {
         fdActorSetPos(ACTOR_MADRAS_MAYOR, 0, 0);
         fdActorSetPos(ACTOR_MADRAS_ELDER, 0, 0);
@@ -361,7 +389,8 @@ Sint32 scInit(void)
     if (MainRoutineStateWork.entrance == ENTRANCE_PAN_WEST)
     {
         fdCameraMoveWithinMapBounds(toFIXED(304), cameraY, cameraZ, 0);
-        FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
+        FieldStateWork->transition =
+            SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         fdScriptWait(10);
@@ -369,7 +398,8 @@ Sint32 scInit(void)
         fdCameraMoveWithinMapBounds(toFIXED(144), cameraY, cameraZ, 1);
         while (PerWork.data == 0)
             sySynch(1);
-        fdScriptSetDestination(SCENE_ALHAFRA_MANOR, ALHAFRA_MANOR_FROM_WORLD_MAP_VIEW);
+        fdScriptSetDestination(SCENE_ALHAFRA_MANOR,
+                               ALHAFRA_MANOR_FROM_WORLD_MAP_VIEW);
     }
     return 0;
 }
@@ -379,28 +409,29 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Counts one more weird answer Felix gives (fdScriptCountAnswer, through the overlay's own import
-// row).
+// Counts one more weird answer Felix gives (fdScriptCountAnswer, through the
+// overlay's own import row).
 void scAlhafraManorCountAnswer(void);
 
 // Walks actor `id` to the controlled character's metatile, when it has one.
-#define WALK_TO_LEADER(id)                                                                         \
-    {                                                                                              \
-        ACTOR *leader_;                                                                            \
-        fdActorSetSpeed((id), 1.2);                                                                \
-        fdActorSetAnimationById((id), 2);                                                          \
-        leader_ = fdActorGetById(MainRoutineStateWork.leaderActorId);                              \
-        if (leader_ != 0)                                                                          \
-            fdActorSetDestinationById(                                                             \
-                (id), leader_->x.part[0].integer, leader_->z.part[0].integer);                     \
-        fdActorWaitForMoveById((id));                                                              \
-        fdActorSetPos((id), 0, 0);                                                                 \
+#define WALK_TO_LEADER(id)                                                     \
+    {                                                                          \
+        ACTOR *leader_;                                                        \
+        fdActorSetSpeed((id), 1.2);                                            \
+        fdActorSetAnimationById((id), 2);                                      \
+        leader_ = fdActorGetById(MainRoutineStateWork.leaderActorId);          \
+        if (leader_ != 0)                                                      \
+            fdActorSetDestinationById(                                         \
+                (id), leader_->x.part[0].integer, leader_->z.part[0].integer); \
+        fdActorWaitForMoveById((id));                                          \
+        fdActorSetPos((id), 0, 0);                                             \
     }
 
-// The night at the mayor's manor: the party thanks the mayor for his house, Jenna and Sheba doubt
-// he will hand the boat over to Madra, the mayor asks Jiya after the repairs, and a guard runs in
-// with news: Briggs has escaped. Felix saying yes to going after Briggs for the mayor counts among
-// his weird answers.
+// The night at the mayor's manor: the party thanks the mayor for his house,
+// Jenna and Sheba doubt he will hand the boat over to Madra, the mayor asks
+// Jiya after the repairs, and a guard runs in with news: Briggs has escaped.
+// Felix saying yes to going after Briggs for the mayor counts among his weird
+// answers.
 void scAlhafraManorBriggsEscapes(void)
 {
     fdScriptStart();
@@ -416,7 +447,7 @@ void scAlhafraManorBriggsEscapes(void)
     fdScriptWait(30);
     fdCameraMoveTo(344, CAMERA_KEEP, 120, 0);
     FieldStateWork->transitionFrame = 60;
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
+    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(10);
@@ -426,10 +457,12 @@ void scAlhafraManorBriggsEscapes(void)
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_MAYOR, 4);
     // "Don't be silly. You've done us a great deed."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorShowEmote(ACTOR_MAYOR, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "It was the least I could do."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHEAST, 0);
@@ -446,11 +479,14 @@ void scAlhafraManorBriggsEscapes(void)
     fdActorFaceDirection(ACTOR_MAYOR, FACING_SOUTH_SOUTHWEST, 0);
     fdScriptWait(20);
     // "I'm sorry, did you girls have something you'd like to share with us?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_SHEBA, 3);
-    fdActorSetAttachedEffect(ACTOR_SHEBA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_SHEBA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_JENNA, 3);
-    fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JENNA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
@@ -461,7 +497,8 @@ void scAlhafraManorBriggsEscapes(void)
     fdActorSetAnimationAndWait(ACTOR_MAYOR, 3);
     fdScriptWait(20);
     // "I see!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_MAYOR, FACING_WEST, 0);
     fdScriptWait(40);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
@@ -483,7 +520,8 @@ void scAlhafraManorBriggsEscapes(void)
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
     fdActorStartRepeatedMotion(ACTOR_MAYOR, 3);
-    fdActorSetAttachedEffect(ACTOR_MAYOR, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MAYOR,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
@@ -495,9 +533,11 @@ void scAlhafraManorBriggsEscapes(void)
     fdScriptWait(35);
     fdActorShowEmote(ACTOR_MAYOR, EMOTE_IN_FRONT | EMOTE_SMILE, 50);
     fdActorStartRepeatedMotion(ACTOR_SHEBA, 3);
-    fdActorSetAttachedEffect(ACTOR_SHEBA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_SHEBA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_JENNA, 3);
-    fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JENNA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     fdActorSetAnimationAndWait(ACTOR_MAYOR, 3);
     fdScriptWait(30);
@@ -627,7 +667,8 @@ void scAlhafraManorBriggsEscapes(void)
     fdScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_JIYA, 2);
     fdScriptWait(10);
-    // "What are you standing around for!? Search the area! Find Briggs at once!"
+    // "What are you standing around for!? Search the area! Find Briggs at
+    // once!"
     fdScriptShowMessageThenWait(ACTOR_WORKER, 0, 10);
     fdActorFaceDirectionById(ACTOR_JAIL_GUARD, FACING_EAST, 0);
     fdActorFaceDirectionById(ACTOR_WORKER, FACING_EAST, 0);
@@ -688,11 +729,13 @@ void scAlhafraManorBriggsEscapes(void)
     fdActorStop(ACTOR_SHEBA);
     fdActorShowEmoteById(ACTOR_MAYOR, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 30);
     // "Oh, and Felix and his crew were there, too, weren't they?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorFaceDirectionById(ACTOR_MAYOR, FACING_NORTH_NORTHWEST, 0);
     fdScriptWait(20);
     // "I treated you like an honored guest in my home..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorFaceDirectionById(ACTOR_SHEBA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHWEST, 0);
@@ -701,7 +744,8 @@ void scAlhafraManorBriggsEscapes(void)
     fdScriptWait(50);
     fdActorShowEmoteById(ACTOR_MAYOR, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Usually, one feels a certain obligation to those who do them such a..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTHEAST, 0);
@@ -749,8 +793,9 @@ void scAlhafraManorBriggsEscapes(void)
     fdActorFaceDirectionById(ACTOR_PIERS, FACING_EAST, 0);
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     fdScriptWait(20);
-    // "Well, so what do we do? Do we go after Briggs?" Yes: "Don't feel like you have to do them
-    // any favors!" No: "That's right! Why should we help the mayor..."
+    // "Well, so what do we do? Do we go after Briggs?" Yes: "Don't feel like
+    // you have to do them any favors!" No: "That's right! Why should we help
+    // the mayor..."
     fdMessageShowAtActor(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
@@ -767,19 +812,22 @@ void scAlhafraManorBriggsEscapes(void)
         fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
         fdScriptWait(10);
         (FieldStateWork->msg)++;
-        // "That's right! Why should we help the mayor, after the way he treated..."
+        // "That's right! Why should we help the mayor, after the way he
+        // treated..."
         fdScriptShowMessageThenWait(ACTOR_SHEBA, 0, 10);
     }
     fdActorSetAnimationAndWait(ACTOR_KRADEN, 3);
     fdScriptWait(10);
     // "Felix can decide for himself what to do..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHEAST, 0);
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
     fdScriptWait(30);
     fdActorShowEmoteById(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "At the very least, I want to go see the sailing ship now that it's..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, 3);
     fdScriptWait(10);
     // "Let's just go outside and take a quick look."
@@ -796,12 +844,13 @@ void scAlhafraManorBriggsEscapes(void)
     fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdScriptEnd();
     FieldStateWork->transitionFrame = 16;
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     syGameFlagClear(FLAG_SHOW_AREA_NAME);
 }
 
-// The ROM's caller here is compiled against this form, which takes nothing and returns nothing
-// where the definition takes the actor and returns an Sint32.
+// The ROM's caller here is compiled against this form, which takes nothing and
+// returns nothing where the definition takes the actor and returns an Sint32.
 void fdActorTakeLeaderLayer(void);
 
 // The old man's update: he takes the party leader's display layer.
@@ -828,14 +877,24 @@ SCENE_ENTRANCE SceneEntrances[] = {
      224, 16,
      464, 192,
      0},
-    {ENTRANCE_PAN_WEST, CONDITION_ALWAYS, 520, 0, 520, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_PAN_WEST,
+     CONDITION_ALWAYS, 520,
+     0, 520,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {SCENE_TABLE_END},
 };
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(AlhafraManor),
-    SCENE_EXIT_UNLESS(
-        ALHAFRA_MANOR_TO_ALHAFRA, Alhafra, ALHAFRA_FROM_ALHAFRA_MANOR, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ALHAFRA_MANOR_TO_ALHAFRA,
+                      Alhafra,
+                      ALHAFRA_FROM_ALHAFRA_MANOR,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, AlhafraManor, 7, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(3, AlhafraManor, ENTRANCE_MAYORS_ROOM, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(4, AlhafraManor, 9, EXIT_FLAG_NONE),
@@ -1053,7 +1112,9 @@ ACTOR_PLACE AlhafraManorActorPlacementsOnceTheMastIsCleared[] = {
 };
 
 CUE SceneCues[] = {
-    {CUE_EXIT, ALHAFRA_MANOR_TO_ALHAFRA, CONDITION_ALWAYS, ALHAFRA_MANOR_TO_ALHAFRA},
+    {CUE_EXIT,
+     ALHAFRA_MANOR_TO_ALHAFRA, CONDITION_ALWAYS,
+     ALHAFRA_MANOR_TO_ALHAFRA},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
@@ -1130,15 +1191,21 @@ CUE SceneCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_MADRAS_MAYOR | CUE_SUBJECT_OWN_EFFECT,
      FLAG_COMPLAINED_ABOUT_THE_MAYOR, SCRIPT_REF(scAlhafraManorComplainAboutTheMayor)},
-    {CUE_TALK, ACTOR_MADRAS_MAYOR, CONDITION_ALWAYS, MSGNO(MsgAlhafraManorImStartingToThinkThe)},
-    {CUE_TALK, ACTOR_MADRAS_ELDER, CONDITION_ALWAYS, MSGNO(MsgAlhafraManorHesAlreadyBeenPaidTo)},
+    {CUE_TALK,
+     ACTOR_MADRAS_MAYOR, CONDITION_ALWAYS,
+     MSGNO(MsgAlhafraManorImStartingToThinkThe)},
+    {CUE_TALK,
+     ACTOR_MADRAS_ELDER, CONDITION_ALWAYS,
+     MSGNO(MsgAlhafraManorHesAlreadyBeenPaidTo)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_MADRAS_MAYOR, CONDITION_ALWAYS,
      MSGNO(MsgAlhafraManorIfWeLeaveTheBoat)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_MADRAS_ELDER, CONDITION_ALWAYS,
      MSGNO(MsgAlhafraManorTheMoneyBriggsUsedTo)},
-    {CUE_TALK, ACTOR_JIYA, FLAG_DEFENDED_THE_MAYOR, SCRIPT_REF(scAlhafraManorDefendTheMayor)},
+    {CUE_TALK,
+     ACTOR_JIYA, FLAG_DEFENDED_THE_MAYOR,
+     SCRIPT_REF(scAlhafraManorDefendTheMayor)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_JIYA | CUE_SUBJECT_OWN_EFFECT,
      FLAG_DEFENDED_THE_MAYOR, SCRIPT_REF(scAlhafraManorDefendTheMayor)},
@@ -1148,8 +1215,12 @@ CUE SceneCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_MAYOR | CUE_SUBJECT_OWN_EFFECT,
      FLAG_TOLD_OF_THE_EASTERN_SEA, SCRIPT_REF(scAlhafraManorTellOfTheEasternSea)},
-    {CUE_TALK, ACTOR_MAYOR, CONDITION_ALWAYS, MSGNO(MsgAlhafraManorIAmPlanningAGlorious)},
-    {CUE_TALK, ACTOR_JIYA, CONDITION_ALWAYS, MSGNO(MsgAlhafraManorTheMayorWontHelpFix)},
+    {CUE_TALK,
+     ACTOR_MAYOR, CONDITION_ALWAYS,
+     MSGNO(MsgAlhafraManorIAmPlanningAGlorious)},
+    {CUE_TALK,
+     ACTOR_JIYA, CONDITION_ALWAYS,
+     MSGNO(MsgAlhafraManorTheMayorWontHelpFix)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_MAYOR, CONDITION_ALWAYS,
      MSGNO(MsgAlhafraManorThisIsSuchAFantastic)},

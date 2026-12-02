@@ -11,8 +11,8 @@
 // The ticks from one column's start to the next's.
 #define COLUMN_INTERVAL                       4
 
-// Growing columns and thorns spring up one after another, each shaking the screen and flaring at
-// its root, and the targets react a few ticks later.
+// Growing columns and thorns spring up one after another, each shaking the
+// screen and flaring at its root, and the targets react a few ticks later.
 
 // The impact flare's pictures in the vine sprite sheet, after the vines.
 #define GROWING_COLUMNS_VINE_FLARE_PICTURES   7769
@@ -42,7 +42,8 @@ void btEffectRunPunji(BATTLE_EFFECT_PARM *args)
     btEffectRunGrowingColumns(args, GROWING_COLUMNS_PILLARS);
 }
 
-// Vines or green pillars grow one after another, alternately mirrored, each flaring at its root.
+// Vines or green pillars grow one after another, alternately mirrored, each
+// flaring at its root.
 void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state;
@@ -73,7 +74,8 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
     REG_BLDCNT = 0;
     if (mode == GROWING_COLUMNS_PILLARS)
     {
-        btResourceLoadAndDecompress(RESOURCE_GREEN_PILLAR_SHEET, state->sheet, 1, 1);
+        btResourceLoadAndDecompress(
+            RESOURCE_GREEN_PILLAR_SHEET, state->sheet, 1, 1);
     }
     else
     {
@@ -83,10 +85,12 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         REG_BG2X = -(NARROW_CANVAS_PARTY_X << 8);
     }
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
-    rectangle[0] = RamHeapSlots->ramCode;
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_TRANSPARENT);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
+    rectangle[0] = RamHeapSlots->ramCode;
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        BLITTER_TRANSPARENT);
     rectangle[1] = RamHeapSlots->ramCodePaired;
 
     duration     = GrowthColumnCounts[args->variant] * COLUMN_INTERVAL + 56;
@@ -125,7 +129,8 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (frame >= fadeStart && frame < fadeEnd)
         {
             // Fade out over the last 16 ticks.
-            REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+            REG_BLDCNT =
+                BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
             REG_BLDALPHA = EFFECT_BLEND_CANVAS((duration - frame) - 5);
         }
         if (frame < fadeEnd)
@@ -157,7 +162,8 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         Uint32 width;
 
                         // FAKEMATCH(temporary): side holds 1 before it is
-                        // * masked with i, here and for the pillars; as side = 1
+                        // * masked with i, here and for the pillars; as side =
+                        //   1
                         // * & i.
                         side   = 1;
                         side  &= i;
@@ -206,8 +212,11 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             {
                                 sySoundPlayStub(SE_IMPACT);
                             }
-                            btEffectTintBattler(
-                                args->targets[n], SPRITE_COLOR_WHITE, POSE_DAMAGE, n, 3);
+                            btEffectTintBattler(args->targets[n],
+                                                SPRITE_COLOR_WHITE,
+                                                POSE_DAMAGE,
+                                                n,
+                                                3);
                         }
                         n++;
                     } while (n != args->targetCount);
@@ -220,12 +229,13 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 // Impact flares at the root.
                 if ((frame == reactFrame) || (frame == (start + 8)))
                 {
-                    for (n = 0, flare = PARTICLES; n != GROWTH_FLARES; flare++, n++)
+                    for (n = 0, flare = PARTICLES; n != GROWTH_FLARES;
+                         flare++, n++)
                     {
                         if (flare->variant == -1)
                         {
-                            flare->x       = ((syRandom() & 15) + column->x) - 8;
-                            flare->y       = (syRandom() & 15) + 80;
+                            flare->x = ((syRandom() & 15) + column->x) - 8;
+                            flare->y = (syRandom() & 15) + 80;
                             flare->variant = 0;
                             break;
                         }
@@ -247,18 +257,22 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     flarePictures = GROWING_COLUMNS_PILLAR_FLARE_PICTURES;
                 }
-                rectangle[0](canvas,
-                             state->sheet + (GrowthPuffPictures[picture] + flarePictures),
-                             flare->x - GrowthPuffWidths[picture],
-                             flare->y - (Sint8)GrowthPuffHeights[picture] / 2,
-                             GrowthPuffWidths[picture],
-                             (Sint8)GrowthPuffHeights[picture]);
-                rectangle[1](canvas,
-                             state->sheet + (GrowthPuffPictures[picture] + flarePictures),
-                             flare->x,
-                             flare->y - (Sint8)GrowthPuffHeights[picture] / 2,
-                             GrowthPuffWidths[picture],
-                             (Sint8)GrowthPuffHeights[picture]);
+                rectangle[0](
+                    canvas,
+                    state->sheet
+                        + (GrowthPuffPictures[picture] + flarePictures),
+                    flare->x - GrowthPuffWidths[picture],
+                    flare->y - (Sint8)GrowthPuffHeights[picture] / 2,
+                    GrowthPuffWidths[picture],
+                    (Sint8)GrowthPuffHeights[picture]);
+                rectangle[1](
+                    canvas,
+                    state->sheet
+                        + (GrowthPuffPictures[picture] + flarePictures),
+                    flare->x,
+                    flare->y - (Sint8)GrowthPuffHeights[picture] / 2,
+                    GrowthPuffWidths[picture],
+                    (Sint8)GrowthPuffHeights[picture]);
                 flare->variant++;
                 if (flare->variant == GROWTH_FLARE_TICKS)
                 {
@@ -273,14 +287,17 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
     EFFECT_FINISH_CANVAS();
 }
 
-#define VINE_COLUMNS        16 // columns that rise
-#define VINE_TICKS          70
-#define VINE_REACH_TICK     32 // The tick the vines reach the targets, which flash
-#define GREEN_VINE_WIDTH    32 // GreenVineSheet: five 32 by 32 pictures of a vine, drawn in turn
+#define VINE_COLUMNS    16 // columns that rise
+#define VINE_TICKS      70
+#define VINE_REACH_TICK 32 // The tick the vines reach the targets, which flash
+#define GREEN_VINE_WIDTH                                                       \
+    32                     // GreenVineSheet: five 32 by 32 pictures of a vine,
+                           // drawn in turn
 #define GREEN_VINE_HEIGHT   32
 #define GREEN_VINE_PICTURES 5
 
-// Sixteen green vines grow from the middle of the row of targets, 2 ticks apart, and shrink back.
+// Sixteen green vines grow from the middle of the row of targets, 2 ticks
+// apart, and shrink back.
 //
 // Abilities: Vine.
 void btEffectRunVine(BATTLE_EFFECT_PARM *args)
@@ -307,25 +324,31 @@ void btEffectRunVine(BATTLE_EFFECT_PARM *args)
     btEffectStartCanvasLayer(0);
     btEffectRunDjinniEntrance(
         args,
-        DJINNI_ENTRANCE(ELEMENT_VENUS + DJINNI_ENTRANCE_LONG, args->side, DJINNI_ANCHOR_CENTRE),
+        DJINNI_ENTRANCE(ELEMENT_VENUS + DJINNI_ENTRANCE_LONG,
+                        args->side,
+                        DJINNI_ANCHOR_CENTRE),
         origin,
         originWorld);
-    REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
+    REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(7);
     REG_BG2PA  = Q_8_8(1);
     REG_BLDCNT = 0;
     btResourceLoadAndDecompress(RESOURCE_GREEN_VINE_SHEET, state->sheet, 1, 1);
 
     // Centre the vines between the first and last targets.
     btEffectPosProjectScaledBattler(args->targets[0], &first);
-    btEffectPosProjectScaledBattler(args->targets[args->targetCount - 1], &last);
+    btEffectPosProjectScaledBattler(args->targets[args->targetCount - 1],
+                                    &last);
     middle    = first.x;
     middle   += (last.x - middle) / 2;
     first.x   = middle;
     REG_BG2X  = (CANVAS_SIZE / 2 - first.x) << 8;
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
-    draw[0] = heap->ramCode;
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_TRANSPARENT);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
+    draw[0] = heap->ramCode;
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        BLITTER_TRANSPARENT);
     draw[1] = heap->ramCodePaired;
     column  = state->particles;
     for (i = 0; i != VINE_COLUMNS; i++)
@@ -339,7 +362,8 @@ void btEffectRunVine(BATTLE_EFFECT_PARM *args)
         {
             sySoundPlayStub(SE_CRACK);
             for (i = 0; i != args->targetCount; i++)
-                btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 16);
+                btEffectTintBattler(
+                    args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 16);
         }
         for (i = 0, column = state->particles; i != VINE_COLUMNS; i++, column++)
         {
@@ -363,7 +387,8 @@ void btEffectRunVine(BATTLE_EFFECT_PARM *args)
                 }
                 if (height > 0)
                     draw[i & 1](canvas,
-                                state->sheet + picture * PICTURE_BYTES(GREEN_VINE),
+                                state->sheet
+                                    + picture * PICTURE_BYTES(GREEN_VINE),
                                 column->x - GREEN_VINE_WIDTH / 2,
                                 (i & 7) - height + 104,
                                 GREEN_VINE_WIDTH,
@@ -418,10 +443,12 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
     {
         REG_BG2X = -(NARROW_CANVAS_PARTY_X << 8);
     }
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
-    draw = heap->ramCode;
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_TRANSPARENT);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
+    draw = heap->ramCode;
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        BLITTER_TRANSPARENT);
     drawFlip = heap->ramCodePaired;
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
     frameCount = ThornCounts[args->variant] * THORN_INTERVAL + 56;
@@ -437,7 +464,8 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
         if (frame >= frameCount - 16)
         {
             // Fade out over the last 16 ticks.
-            REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+            REG_BLDCNT =
+                BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
             REG_BLDALPHA = EFFECT_BLEND_CANVAS(frameCount - frame - 1);
         }
 
@@ -548,7 +576,11 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
                 if (frame == start + 4)
                 {
                     sySoundPlayStub(SE_IMPACT);
-                    btEffectTintBattler(args->targets[j], SPRITE_COLOR_WHITE, POSE_DAMAGE, j, 3);
+                    btEffectTintBattler(args->targets[j],
+                                        SPRITE_COLOR_WHITE,
+                                        POSE_DAMAGE,
+                                        j,
+                                        3);
                 }
             }
         }

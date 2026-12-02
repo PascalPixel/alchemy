@@ -1,7 +1,7 @@
 // Planet Diver. Part of battle_effect.c.
 
-// One chip of Planet Diver's impact. Chips are kept in particle-sized slots, but with their own
-// layout: the x velocity where a particle keeps z.
+// One chip of Planet Diver's impact. Chips are kept in particle-sized slots,
+// but with their own layout: the x velocity where a particle keeps z.
 typedef struct IMPACT_CHIP
 {
     FIXED  x;               // canvas position, 16.16 fixed point
@@ -21,8 +21,8 @@ typedef struct IMPACT_CHIP
 #define PLANET_DIVER_CHIPS         256  // chips the fireball bursts into
 #define PLANET_DIVER_FLASH_BURSTS  16   // the ring of flashes round the user
 
-// The user flashes and leaps into the air, turns into a ball of fire, falls onto the first target
-// and bursts into chips that bounce on the ground.
+// The user flashes and leaps into the air, turns into a ball of fire, falls
+// onto the first target and bursts into chips that bounce on the ground.
 //
 // Abilities: Planet Diver.
 void btEffectRunPlanetDiver(BATTLE_EFFECT_PARM *args)
@@ -44,17 +44,21 @@ void btEffectRunPlanetDiver(BATTLE_EFFECT_PARM *args)
     motes       = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_SHEET);
     state->args = args;
     btEffectStartCanvasLayer(0);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET), motes);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
+                         motes);
     resource = syResourceGetTableEntry(RESOURCE_FLASH_BURST_SHEET);
     syWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
     resource += SHEET_PALETTE_BYTES;
     syDecompressTaggedLZ(resource, state->sheet);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
-    draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_LIGHTEN);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+    draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        COMPOSITE_LIGHTEN);
     draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     for (i = 0; i != PLANET_DIVER_CLEARED_CHIPS; i++)
         PLANET_DIVER_IMPACT_CHIPS[i].life = 0;
@@ -90,10 +94,12 @@ void btEffectRunPlanetDiver(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 angle = i * (TRIG_TURN / PLANET_DIVER_FLASH_BURSTS);
                 Sint32 x     = screenPos.x + FIXEDtoINT(frame * sySin(angle));
-                Sint32 y     = screenPos.y + FIXEDtoINT(frame * syCos(angle)) - frame;
+                Sint32 y =
+                    screenPos.y + FIXEDtoINT(frame * syCos(angle)) - frame;
 
                 draw[0](canvas,
-                        state->sheet + (frame - 4) / 2 * PICTURE_BYTES(FLASH_BURST),
+                        state->sheet
+                            + (frame - 4) / 2 * PICTURE_BYTES(FLASH_BURST),
                         x - FLASH_BURST_WIDTH / 2,
                         y - FLASH_BURST_HEIGHT,
                         FLASH_BURST_WIDTH,
@@ -132,12 +138,13 @@ void btEffectRunPlanetDiver(BATTLE_EFFECT_PARM *args)
             {
                 user->x.fixed += stepX;
                 user->y.fixed -= toFIXED(8);
-                // The nudge after drawing lasts only to this tick's landing test, where the chips
-                // start; the next tick projects the user afresh. On EFFECT_SIDE_PARTY the nudge
-                // moves y, so the chips start 8 pixels lower rather than 8 pixels across. XXX (no
-                // evidence): whether the party side's nudge was meant to move x, as the enemies'
-                // side does; The Lost Age's Planet Diver was rewritten without it, and nothing else
-                // shows the intent.
+                // The nudge after drawing lasts only to this tick's landing
+                // test, where the chips start; the next tick projects the user
+                // afresh. On EFFECT_SIDE_PARTY the nudge moves y, so the chips
+                // start 8 pixels lower rather than 8 pixels across. XXX (no
+                // evidence): whether the party side's nudge was meant to move
+                // x, as the enemies' side does; The Lost Age's Planet Diver was
+                // rewritten without it, and nothing else shows the intent.
                 if (state->args->side == EFFECT_SIDE_ENEMIES)
                 {
                     draw[0](canvas,
@@ -179,8 +186,13 @@ void btEffectRunPlanetDiver(BATTLE_EFFECT_PARM *args)
                 }
                 state->shakeFrame = 8;
                 EFFECT_SHOW_DAMAGE(SE_CRASH);
-                btMotionApplyKnockbackStub(state->args->targets[0], KNOCKBACK_HURL);
-                btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
+                btMotionApplyKnockbackStub(state->args->targets[0],
+                                           KNOCKBACK_HURL);
+                btEffectTintBattler(state->args->targets[0],
+                                    SPRITE_COLOR_WHITE,
+                                    POSE_DAMAGE,
+                                    0,
+                                    8);
             }
         }
 
@@ -197,17 +209,23 @@ void btEffectRunPlanetDiver(BATTLE_EFFECT_PARM *args)
                 chip->life--;
                 chip->y         = y;
                 chip->velocityX = chip->velocityX * 56 / DAMPING_SCALE;
-                chip->velocityY = chip->velocityY * 56 / DAMPING_SCALE + toFIXED(1) / 8;
+                chip->velocityY =
+                    chip->velocityY * 56 / DAMPING_SCALE + toFIXED(1) / 8;
                 if (chip->y > toFIXED(112))
                 {
                     chip->velocityY = -chip->velocityY / 2;
                 }
-                else if ((chip->x >= 0 && chip->x < toFIXED(127)) && chip->y >= 0)
+                else if ((chip->x >= 0 && chip->x < toFIXED(127))
+                         && chip->y >= 0)
                 {
                     Sint32 size = chip->life / 8 + 1;
 
-                    EFFECT_DRAW_MOTE(
-                        draw[i & 1], canvas, motes, FIXEDtoINT(chip->x), FIXEDtoINT(chip->y), size);
+                    EFFECT_DRAW_MOTE(draw[i & 1],
+                                     canvas,
+                                     motes,
+                                     FIXEDtoINT(chip->x),
+                                     FIXEDtoINT(chip->y),
+                                     size);
                 }
             }
         }

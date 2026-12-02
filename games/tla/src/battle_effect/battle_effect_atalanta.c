@@ -1,7 +1,7 @@
 // The Atalanta summon. Part of battle_effect.c.
 
-// The pictures in the slash sprite sheet (Atalanta's arrows of light): five flash pictures, then
-// the shaft in three parts, each in its own size.
+// The pictures in the slash sprite sheet (Atalanta's arrows of light): five
+// flash pictures, then the shaft in three parts, each in its own size.
 #define ATALANTA_SHAFT_FLASH_A_WIDTH         14
 #define ATALANTA_SHAFT_FLASH_A_HEIGHT        28
 #define ATALANTA_SHAFT_FLASH_B_WIDTH         23
@@ -32,27 +32,31 @@
 // Where each picture starts in SlashSheet, in bytes.
 typedef enum SLASH_SHEET_PICTURE
 {
-    ATALANTA_SHAFT_FLASH_A     = 0,
-    ATALANTA_SHAFT_FLASH_B     = ATALANTA_SHAFT_FLASH_A + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_A),
-    ATALANTA_SHAFT_FLASH_C_TOP = ATALANTA_SHAFT_FLASH_B + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_B),
-    ATALANTA_SHAFT_FLASH_C_BOTTOM =
-        ATALANTA_SHAFT_FLASH_C_TOP + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_C_TOP),
-    ATALANTA_SHAFT_FLASH_D_TOP =
-        ATALANTA_SHAFT_FLASH_C_BOTTOM + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_C_BOTTOM),
-    ATALANTA_SHAFT_FLASH_D_MIDDLE =
-        ATALANTA_SHAFT_FLASH_D_TOP + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_D_TOP),
-    ATALANTA_SHAFT_FLASH_D_BOTTOM =
-        ATALANTA_SHAFT_FLASH_D_MIDDLE + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_D_MIDDLE),
-    ATALANTA_SHAFT_FLASH_E_TOP =
-        ATALANTA_SHAFT_FLASH_D_BOTTOM + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_D_BOTTOM),
-    ATALANTA_SHAFT_FLASH_E_MIDDLE =
-        ATALANTA_SHAFT_FLASH_E_TOP + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_E_TOP),
-    ATALANTA_SHAFT_FLASH_E_BOTTOM =
-        ATALANTA_SHAFT_FLASH_E_MIDDLE + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_E_MIDDLE),
-    ATALANTA_SHAFT_TOP =
-        ATALANTA_SHAFT_FLASH_E_BOTTOM + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_E_BOTTOM),
-    ATALANTA_SHAFT_MIDDLE = ATALANTA_SHAFT_TOP + PICTURE_BYTES(ATALANTA_SHAFT_TOP),
-    ATALANTA_SHAFT_BOTTOM = ATALANTA_SHAFT_MIDDLE + PICTURE_BYTES(ATALANTA_SHAFT_MIDDLE)
+    ATALANTA_SHAFT_FLASH_A = 0,
+    ATALANTA_SHAFT_FLASH_B = ATALANTA_SHAFT_FLASH_A
+        + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_A),
+    ATALANTA_SHAFT_FLASH_C_TOP = ATALANTA_SHAFT_FLASH_B
+        + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_B),
+    ATALANTA_SHAFT_FLASH_C_BOTTOM = ATALANTA_SHAFT_FLASH_C_TOP
+        + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_C_TOP),
+    ATALANTA_SHAFT_FLASH_D_TOP = ATALANTA_SHAFT_FLASH_C_BOTTOM
+        + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_C_BOTTOM),
+    ATALANTA_SHAFT_FLASH_D_MIDDLE = ATALANTA_SHAFT_FLASH_D_TOP
+        + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_D_TOP),
+    ATALANTA_SHAFT_FLASH_D_BOTTOM = ATALANTA_SHAFT_FLASH_D_MIDDLE
+        + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_D_MIDDLE),
+    ATALANTA_SHAFT_FLASH_E_TOP = ATALANTA_SHAFT_FLASH_D_BOTTOM
+        + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_D_BOTTOM),
+    ATALANTA_SHAFT_FLASH_E_MIDDLE = ATALANTA_SHAFT_FLASH_E_TOP
+        + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_E_TOP),
+    ATALANTA_SHAFT_FLASH_E_BOTTOM = ATALANTA_SHAFT_FLASH_E_MIDDLE
+        + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_E_MIDDLE),
+    ATALANTA_SHAFT_TOP = ATALANTA_SHAFT_FLASH_E_BOTTOM
+        + PICTURE_BYTES(ATALANTA_SHAFT_FLASH_E_BOTTOM),
+    ATALANTA_SHAFT_MIDDLE = ATALANTA_SHAFT_TOP
+        + PICTURE_BYTES(ATALANTA_SHAFT_TOP),
+    ATALANTA_SHAFT_BOTTOM = ATALANTA_SHAFT_MIDDLE
+        + PICTURE_BYTES(ATALANTA_SHAFT_MIDDLE)
 } SLASH_SHEET_PICTURE;
 
 // The trail particles' random rotations, after the particles in PARTICLES.
@@ -61,7 +65,8 @@ typedef enum SLASH_SHEET_PICTURE
 // Atalanta's sprites: four rows of three 32x32 pieces, the last row two.
 #define ATALANTA_PIECES              11
 
-// The gathering's length, unless A or B cuts it short, and the ticks Atalanta flies across in it.
+// The gathering's length, unless A or B cuts it short, and the ticks Atalanta
+// flies across in it.
 #define ATALANTA_GATHER_TICKS        220
 #define ATALANTA_FLIGHT_LAST_TICK    209
 // The tick of the gathering the sky starts to darken.
@@ -78,9 +83,10 @@ typedef enum SLASH_SHEET_PICTURE
 // The particles the falling shafts are set up in, more than fall.
 #define ATALANTA_FALLING_SHAFT_SLOTS 32
 
-// The gathering shafts' timing: the first one's trail gathers from tick ATALANTA_SHAFT_FIRST_TICK
-// and each next one ATALANTA_SHAFT_INTERVAL ticks later; a trail gathers for ATALANTA_TRAIL_TICKS,
-// the shaft flashes in for ATALANTA_FLASH_TICKS, one a picture, then flies off.
+// The gathering shafts' timing: the first one's trail gathers from tick
+// ATALANTA_SHAFT_FIRST_TICK and each next one ATALANTA_SHAFT_INTERVAL ticks
+// later; a trail gathers for ATALANTA_TRAIL_TICKS, the shaft flashes in for
+// ATALANTA_FLASH_TICKS, one a picture, then flies off.
 #define ATALANTA_SHAFT_FIRST_TICK    64
 #define ATALANTA_SHAFT_INTERVAL      8
 #define ATALANTA_TRAIL_TICKS         16
@@ -89,16 +95,18 @@ typedef enum SLASH_SHEET_PICTURE
 // How far below its projected point a trail mote is drawn.
 #define ATALANTA_TRAIL_DROP          16
 
-// A landed shaft's burst: EmberStreakSheet's six flame pictures, four ticks each, the shaft still
-// showing over the first three.
+// A landed shaft's burst: EmberStreakSheet's six flame pictures, four ticks
+// each, the shaft still showing over the first three.
 #define ATALANTA_BURST_PICTURES      6
 #define ATALANTA_BURST_PICTURE_TICKS 4
-#define ATALANTA_BURST_TICKS         (ATALANTA_BURST_PICTURES * ATALANTA_BURST_PICTURE_TICKS)
-#define ATALANTA_BURST_SHAFT_TICKS   (3 * ATALANTA_BURST_PICTURE_TICKS)
+#define ATALANTA_BURST_TICKS                                                   \
+    (ATALANTA_BURST_PICTURES * ATALANTA_BURST_PICTURE_TICKS)
+#define ATALANTA_BURST_SHAFT_TICKS (3 * ATALANTA_BURST_PICTURE_TICKS)
 
-// Under a violet sky Atalanta flies across the screen while sixteen shafts of light gather trails
-// of motes, flash and fly off; then 24 shafts rain down diagonally on the targets and burst in
-// light, hitting each target as they land.
+// Under a violet sky Atalanta flies across the screen while sixteen shafts of
+// light gather trails of motes, flash and fly off; then 24 shafts rain down
+// diagonally on the targets and burst in light, hitting each target as they
+// land.
 //
 // Abilities: Atalanta.
 void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
@@ -148,7 +156,8 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
     syDecompressTaggedLZ(picture, tiles);
     for (i = 0; i != ATALANTA_PIECES; i++)
     {
-        SPR *piece = btEffectSpriteCreateWithTiles(32, 32, OBJ_SIZE_32X32 | OBJ_256_COLORS, 0);
+        SPR *piece = btEffectSpriteCreateWithTiles(
+            32, 32, OBJ_SIZE_32X32 | OBJ_256_COLORS, 0);
 
         piece->image.priority = 1;
         state->sprites[i]     = piece;
@@ -164,12 +173,14 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
     path = syResourceGetTableEntry(RESOURCE_ATALANTA_PATH);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     draw[0]                = RamHeapSlots->ramCode;
     draw[1]                = RamHeapSlots->ramCodePaired;
     ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
     sySynch(1);
-    btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, RESOURCE_VIOLET_SKY_BACKDROP, 0);
+    btBackgroundLoadStub(
+        BATTLE_BACKGROUND_FIXED, RESOURCE_VIOLET_SKY_BACKDROP, 0);
     state->scrollTimer    = 0;
     state->scrollInterval = 4;
     state->scrollStepX    = -1;
@@ -181,7 +192,8 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
     pathX = 0;
     pathY = 0;
 
-    // Each shaft starts at a random spot with its trail of motes, each turned at random.
+    // Each shaft starts at a random spot with its trail of motes, each turned
+    // at random.
     for (i = 0; i != ATALANTA_SHAFTS; i++)
     {
         PARTICLE *shaft  = &state->particles[i];
@@ -199,14 +211,17 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
             syRotX(syRandom() & TRIG_ANGLE_MASK);
             syRotY(syRandom() & TRIG_ANGLE_MASK);
             syGetMatrix(
-                (FIXED *)(ATALANTA_MATRICES + (i * ATALANTA_TRAIL_MOTES + j) * sizeof(MATRIX)));
+                (FIXED *)(ATALANTA_MATRICES
+                          + (i * ATALANTA_TRAIL_MOTES + j) * sizeof(MATRIX)));
         }
     }
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
 
     // The gathering (A or B ends it).
-    for (frame = 0; frame != ATALANTA_GATHER_TICKS && !(PerWork.repeat & (KEY_A | KEY_B)); frame++)
+    for (frame = 0;
+         frame != ATALANTA_GATHER_TICKS && !(PerWork.repeat & (KEY_A | KEY_B));
+         frame++)
     {
         // Atalanta flies along her path: where she starts, then a step a tick.
         if (frame <= ATALANTA_FLIGHT_LAST_TICK)
@@ -235,10 +250,11 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
                         pos.y = toFIXED(64 - pathY + row * 32);
                         if (row == 3)
                             pos.x = toFIXED(pathX + 80 + column * 32 + 32);
-                        fdRenderApplyProjectedPlacementStub(state->sprites[row * 3 + column],
-                                                            sySpritePlacementValues(&pos),
-                                                            AtalantaUnitScale,
-                                                            0);
+                        fdRenderApplyProjectedPlacementStub(
+                            state->sprites[row * 3 + column],
+                            sySpritePlacementValues(&pos),
+                            AtalantaUnitScale,
+                            0);
                     }
                 }
             }
@@ -251,10 +267,12 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
             state->fadeStep  = 0;
         }
 
-        // The shafts appear one after another: each one's trail draws in, it flashes and flies off.
+        // The shafts appear one after another: each one's trail draws in, it
+        // flashes and flies off.
         for (i = 0; i != ATALANTA_SHAFTS; i++)
         {
-            Sint32 start = i * ATALANTA_SHAFT_INTERVAL + ATALANTA_SHAFT_FIRST_TICK;
+            Sint32 start =
+                i * ATALANTA_SHAFT_INTERVAL + ATALANTA_SHAFT_FIRST_TICK;
 
             if (frame >= start)
             {
@@ -262,20 +280,34 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
                 Sint32    x     = FIXED_INTEGER_PART(shaft->x);
                 Sint32    y     = FIXED_INTEGER_PART(shaft->y);
 
-                if (frame == start + ATALANTA_TRAIL_TICKS + ATALANTA_FLASH_TICKS - 1)
+                if (frame
+                    == start + ATALANTA_TRAIL_TICKS + ATALANTA_FLASH_TICKS - 1)
                     sySoundPlayStub(SE_POWER_UP);
-                if (frame >= start + ATALANTA_TRAIL_TICKS + ATALANTA_FLASH_TICKS)
+                if (frame
+                    >= start + ATALANTA_TRAIL_TICKS + ATALANTA_FLASH_TICKS)
                 {
                     shaft->x         += shaft->velocityX;
                     shaft->y         += shaft->velocityY;
                     shaft->velocityX -= toFIXED(1);
                     shaft->velocityY += toFIXED(2);
-                    EFFECT_DRAW_PICTURE(
-                        draw[0], canvas, state->sheet, ATALANTA_SHAFT_TOP, x + 4, y - 40);
-                    EFFECT_DRAW_PICTURE(
-                        draw[0], canvas, state->sheet, ATALANTA_SHAFT_MIDDLE, x - 16, y - 19);
-                    EFFECT_DRAW_PICTURE(
-                        draw[0], canvas, state->sheet, ATALANTA_SHAFT_BOTTOM, x - 20, y + 16);
+                    EFFECT_DRAW_PICTURE(draw[0],
+                                        canvas,
+                                        state->sheet,
+                                        ATALANTA_SHAFT_TOP,
+                                        x + 4,
+                                        y - 40);
+                    EFFECT_DRAW_PICTURE(draw[0],
+                                        canvas,
+                                        state->sheet,
+                                        ATALANTA_SHAFT_MIDDLE,
+                                        x - 16,
+                                        y - 19);
+                    EFFECT_DRAW_PICTURE(draw[0],
+                                        canvas,
+                                        state->sheet,
+                                        ATALANTA_SHAFT_BOTTOM,
+                                        x - 20,
+                                        y + 16);
                 }
                 else if (frame >= start + ATALANTA_TRAIL_TICKS)
                 {
@@ -357,19 +389,22 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
                 {
                     for (j = 0; j != ATALANTA_TRAIL_MOTES; j++)
                     {
-                        PARTICLE *trail = &PARTICLES[i * ATALANTA_TRAIL_MOTES + j];
+                        PARTICLE *trail =
+                            &PARTICLES[i * ATALANTA_TRAIL_MOTES + j];
 
                         if (trail->x > 0)
                         {
                             syLoadMatrix(
                                 (const FIXED *)(ATALANTA_MATRICES
-                                                + (i * ATALANTA_TRAIL_MOTES + j) * sizeof(MATRIX)));
+                                                + (i * ATALANTA_TRAIL_MOTES + j)
+                                                      * sizeof(MATRIX)));
                             point[0] = trail->x;
                             btEffectPosProjectPoint(point, &screen);
                             screen.x  = (screen.x >> 1) + x;
                             screen.y  = screen.y + y + ATALANTA_TRAIL_DROP;
                             trail->x -= 4;
-                            EFFECT_DRAW_MOTE(draw[1], canvas, sheet, screen.x, screen.y, 5);
+                            EFFECT_DRAW_MOTE(
+                                draw[1], canvas, sheet, screen.x, screen.y, 5);
                         }
                     }
                 }
@@ -378,7 +413,8 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    // Atalanta leaves: the sky stops, the palettes are restored and her sprites go.
+    // Atalanta leaves: the sky stops, the palettes are restored and her sprites
+    // go.
     syCloseEvent(btEffectAdvanceScrollOnInterval);
     view->busy        = 0;
     BgScrollWork[1].x = scrollX;
@@ -394,10 +430,12 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     REG_BG2PA   = Q_8_8(0.5);
     REG_DISPCNT = EFFECT_DISPCNT;
-    btResourceLoadAndDecompress(RESOURCE_EMBER_STREAK_SHEET, RamMapMetatileBuffer, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_EMBER_STREAK_SHEET, RamMapMetatileBuffer, 1, 0);
 
-    // The shafts start above the sky. They take the six places of a side in turn: one whose place
-    // holds a target is aimed at it, the others fall at random.
+    // The shafts start above the sky. They take the six places of a side in
+    // turn: one whose place holds a target is aimed at it, the others fall at
+    // random.
     for (i = 0; i != ATALANTA_FALLING_SHAFT_SLOTS; i++)
     {
         PARTICLE *shaft  = &state->particles[i];
@@ -430,25 +468,37 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
                     // A landed shaft bursts in light.
                     if (shaft->variant < ATALANTA_BURST_TICKS)
                     {
-                        Sint32 flame = shaft->variant / ATALANTA_BURST_PICTURE_TICKS;
+                        Sint32 flame =
+                            shaft->variant / ATALANTA_BURST_PICTURE_TICKS;
                         Uint32 width;
 
-                        // UB: width is assigned in one argument and read in another.
+                        // UB: width is assigned in one argument and read in
+                        // another.
 #if FIX_UNSEQUENCED_SIDE_EFFECT
                         width = BattleEffectEmberStreakPictureWidths[flame];
-                        draw[i & 1](canvas,
-                                    RamMapMetatileBuffer + BattleEffectEmberStreakPictures[flame],
-                                    shaft->x - (width >> 1) - 8,
-                                    shaft->y + BattleEffectEmberStreakPictureBiasY[flame] - 40,
-                                    width,
-                                    BattleEffectEmberStreakPictureHeights[flame]);
+                        draw[i & 1](
+                            canvas,
+                            RamMapMetatileBuffer
+                                + BattleEffectEmberStreakPictures[flame],
+                            shaft->x - (width >> 1) - 8,
+                            shaft->y
+                                + BattleEffectEmberStreakPictureBiasY[flame]
+                                - 40,
+                            width,
+                            BattleEffectEmberStreakPictureHeights[flame]);
 #else
                         draw[i & 1](
                             canvas,
-                            RamMapMetatileBuffer + BattleEffectEmberStreakPictures[flame],
-                            shaft->x - ((width = BattleEffectEmberStreakPictureWidths[flame]) >> 1)
+                            RamMapMetatileBuffer
+                                + BattleEffectEmberStreakPictures[flame],
+                            shaft->x
+                                - ((width = BattleEffectEmberStreakPictureWidths
+                                        [flame])
+                                   >> 1)
                                 - 8,
-                            shaft->y + BattleEffectEmberStreakPictureBiasY[flame] - 40,
+                            shaft->y
+                                + BattleEffectEmberStreakPictureBiasY[flame]
+                                - 40,
                             width,
                             BattleEffectEmberStreakPictureHeights[flame]);
 #endif
@@ -508,7 +558,8 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
                         member = i % 6;
                         if (member < args->targetCount)
                         {
-                            EFFECT_STRIKE_TARGET(args, member, 8, KNOCKBACK_HOP);
+                            EFFECT_STRIKE_TARGET(
+                                args, member, 8, KNOCKBACK_HOP);
                         }
                     }
                 }

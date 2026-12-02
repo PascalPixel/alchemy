@@ -1,5 +1,5 @@
-// The order the two sides take their turn-end effects in, and two tables after it that no code
-// names.
+// The order the two sides take their turn-end effects in, and two tables after
+// it that no code names.
 
 #include "battle/battle_side.h"
 #include "system.h"

@@ -1,5 +1,5 @@
-// Lets an actor fall to the ground and waits there: a thump as it lands, ten ticks, and it stands
-// still again.
+// Lets an actor fall to the ground and waits there: a thump as it lands, ten
+// ticks, and it stands still again.
 void fdActorDropAndWait(ACTOR *actor)
 {
     Uint8 *flags = &actor->motionFlags;

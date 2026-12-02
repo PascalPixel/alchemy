@@ -1,14 +1,15 @@
-// Weather drawn in sprites on the field, and the storm's lightning: floating motes, rain, rising
-// sparkles, and the flashes of the palettes. Part of script_commands.c.
+// Weather drawn in sprites on the field, and the storm's lightning: floating
+// motes, rain, rising sparkles, and the flashes of the palettes. Part of
+// script_commands.c.
 
 // The ticks the first motes and sparkles are spread over as they start.
 #define FIRST_SPAWN_TICKS  16
 
 #define syDecompressByteLZ ((void (*)(const void *, void *))syDecompressByteLZ)
 
-// Unused: nothing calls it, nor its stub call in engine_stubs.s. Starts the 64 floating motes
-// (fdMotesUpdate): loads their tiles and puts each under the leader with staggered timers, drawn
-// semi-transparent.
+// Unused: nothing calls it, nor its stub call in engine_stubs.s. Starts the 64
+// floating motes (fdMotesUpdate): loads their tiles and puts each under the
+// leader with staggered timers, drawn semi-transparent.
 void fdMotesStart(void)
 {
     WEATHER_STATE    *state;
@@ -25,8 +26,9 @@ void fdMotesStart(void)
     DMA_FILL32(size, state, sizeof(*state));
     tiles = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
     syDecompressByteLZ(FieldEffectMoteTiles, tiles);
-    state->entry    = syVRAMCacheFindFreeEntry();
-    state->tileBase = syVRAMCacheLoad(state->entry, 6 * WEATHER_PICTURE_BYTES, tiles);
+    state->entry = syVRAMCacheFindFreeEntry();
+    state->tileBase =
+        syVRAMCacheLoad(state->entry, 6 * WEATHER_PICTURE_BYTES, tiles);
     syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     i    = 0;
     heap = RamHeapSlots;
@@ -34,8 +36,8 @@ void fdMotesStart(void)
     {
         MAP_STATE *view = heap->mapGrid;
         Sint32    *pos;
-        // p walks the sprite's attribute words, then holds the x, as size carries the fill's 0
-        // above.
+        // p walks the sprite's attribute words, then holds the x, as size
+        // carries the fill's 0 above.
         Uint32     p;
         Sint32     z;
 
@@ -62,9 +64,10 @@ void fdMotesStart(void)
 
 #undef syDecompressByteLZ
 
-// Starts fdWeatherUpdateRain's raindrops: allocates and clears HEAP_SLOT_WEATHER, decodes the
-// streak tiles into VRAM, sets each of the 64 drops' sprite words and places it on the ground at
-// the map's focus with its first fall staggered, turns on alpha blending of all layers at 16/16,
+// Starts fdWeatherUpdateRain's raindrops: allocates and clears
+// HEAP_SLOT_WEATHER, decodes the streak tiles into VRAM, sets each of the 64
+// drops' sprite words and places it on the ground at the map's focus with its
+// first fall staggered, turns on alpha blending of all layers at 16/16,
 // schedules the update and, when asked, plays SE_KIRIN (fdQueueMusic).
 void fdWeatherStartRain(Sint32 withSound)
 {
@@ -82,9 +85,10 @@ void fdWeatherStartRain(Sint32 withSound)
     DMA_FILL32(size, state, sizeof(*state));
     tiles = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
     syDecompressByteLZ(FieldEffectStreakTiles, tiles);
-    state->entry    = syVRAMCacheFindFreeEntry();
+    state->entry = syVRAMCacheFindFreeEntry();
     // As many bytes as the motes' six pictures, though streak.png has two.
-    state->tileBase = syVRAMCacheLoad(state->entry, 6 * WEATHER_PICTURE_BYTES, tiles);
+    state->tileBase =
+        syVRAMCacheLoad(state->entry, 6 * WEATHER_PICTURE_BYTES, tiles);
     syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     i    = 0;
     heap = RamHeapSlots;
@@ -92,8 +96,8 @@ void fdWeatherStartRain(Sint32 withSound)
     {
         MAP_STATE *view = heap->mapGrid;
         Sint32    *focus;
-        // p walks the sprite's attribute words, then holds the x, as size carries the fill's 0
-        // above.
+        // p walks the sprite's attribute words, then holds the x, as size
+        // carries the fill's 0 above.
         Uint32     p;
         Sint32     z;
 
@@ -120,16 +124,17 @@ void fdWeatherStartRain(Sint32 withSound)
         fdQueueMusic(SE_KIRIN);
 }
 
-// Stops fdWeatherStartRain's particles. Unused: nothing calls it, nor its stub call in
-// engine_stubs.s.
+// Stops fdWeatherStartRain's particles. Unused: nothing calls it, nor its stub
+// call in engine_stubs.s.
 void fdWeatherStopRain(void)
 {
     syCloseEvent(fdWeatherUpdateRain);
 }
 
-// The sparkles each tick: now and then a burst of four rises from a random spot within 128 pixels
-// of the map's focus, each a tick of FieldEffectSparklePictures every two ticks and started 4 ticks
-// after the one before; FLAG_WEATHER_HELD holds them where they are.
+// The sparkles each tick: now and then a burst of four rises from a random spot
+// within 128 pixels of the map's focus, each a tick of
+// FieldEffectSparklePictures every two ticks and started 4 ticks after the one
+// before; FLAG_WEATHER_HELD holds them where they are.
 void fdEffectUpdateSparkles(void)
 {
     WEATHER_STATE    *state;
@@ -171,15 +176,18 @@ void fdEffectUpdateSparkles(void)
             cameraZ = camera[1];
             if (syGameFlagGet(FLAG_WEATHER_HELD) != 0)
                 sparkle->timer++;
-            frame   = (const Uint16 *)&FieldEffectSparklePictures[sparkle->timer >> 1];
+            frame   = (const Uint16 *)&FieldEffectSparklePictures[sparkle->timer
+                                                                  >> 1];
             a       = syRandom();
             b       = syRandom();
-            x       = FIXEDtoINT(sparkle->posX - cameraX) + (((a & 1) + (b & 1)) >> 1);
+            x       = FIXEDtoINT(sparkle->posX - cameraX)
+                    + (((a & 1) + (b & 1)) >> 1);
             screenX = x - 1;
-            screenY =
-                (sparkle->posZ - sparkle->posY - cameraZ) / toFIXED(1) + *(const Sint16 *)frame;
+            screenY = (sparkle->posZ - sparkle->posY - cameraZ) / toFIXED(1)
+                    + *(const Sint16 *)frame;
             frame++;
-            if (x >= -15 && x <= DISPLAY_WIDTH && screenY >= -32 && screenY < DISPLAY_HEIGHT)
+            if (x >= -15 && x <= DISPLAY_WIDTH && screenY >= -32
+                && screenY < DISPLAY_HEIGHT)
             {
                 sparkle->tile  = state->tileBase + *frame;
                 sparkle->x     = screenX;
@@ -188,7 +196,8 @@ void fdEffectUpdateSparkles(void)
 #if FIX_TYPE_PUNNING
                 ticks = TickCount;
 #else
-                // UB: this reads a Uint32 as unsigned long; UBFIX reads the declared type.
+                // UB: this reads a Uint32 as unsigned long; UBFIX reads the
+                // declared type.
                 ticks = *(unsigned long *)&TickCount;
 #endif
                 sparkle->y           = screenY;
@@ -204,13 +213,15 @@ void fdEffectUpdateSparkles(void)
                 // The rest of a burst, on the first sparkle's spot.
                 sparkle->posX = spawnX;
                 sparkle->posZ = spawnZ;
-                // BUG: the ground's height is read at the last sparkle drawn's screen place taken
-                // as a 16.16 position, near the map's top left corner, rather than under the burst;
-                // the same below.
+                // BUG: the ground's height is read at the last sparkle drawn's
+                // screen place taken as a 16.16 position, near the map's top
+                // left corner, rather than under the burst; the same below.
 #if FIX_SPARKLE_GROUND_HEIGHT
-                sparkle->posY = fdMapGridGetTerrainHeightStub(0, spawnX, spawnZ);
+                sparkle->posY =
+                    fdMapGridGetTerrainHeightStub(0, spawnX, spawnZ);
 #else
-                sparkle->posY = fdMapGridGetTerrainHeightStub(0, screenX, screenY);
+                sparkle->posY =
+                    fdMapGridGetTerrainHeightStub(0, screenX, screenY);
 #endif
                 sparkle->timer = 62 - delay;
                 sparkle->delay = 0;
@@ -226,9 +237,11 @@ void fdEffectUpdateSparkles(void)
                 sparkle->posX = spawnX;
                 sparkle->posZ = spawnZ;
 #if FIX_SPARKLE_GROUND_HEIGHT
-                sparkle->posY = fdMapGridGetTerrainHeightStub(0, spawnX, spawnZ);
+                sparkle->posY =
+                    fdMapGridGetTerrainHeightStub(0, spawnX, spawnZ);
 #else
-                sparkle->posY = fdMapGridGetTerrainHeightStub(0, screenX, screenY);
+                sparkle->posY =
+                    fdMapGridGetTerrainHeightStub(0, screenX, screenY);
 #endif
                 sparkle->timer = 30;
                 sparkle->delay = delay;
@@ -243,9 +256,10 @@ void fdEffectUpdateSparkles(void)
 
 #define syDecompressByteLZ ((void (*)(const void *, void *))syDecompressByteLZ)
 
-// Unused: nothing calls it or its stub; Aqua Rock and the Apojii Islands keep their own copy
-// (shared/ground_particles_start.c). Starts the sparkles (fdEffectUpdateSparkles): loads their
-// tiles and lays every sparkle at the map's top left corner with a staggered timer.
+// Unused: nothing calls it or its stub; Aqua Rock and the Apojii Islands keep
+// their own copy (shared/ground_particles_start.c). Starts the sparkles
+// (fdEffectUpdateSparkles): loads their tiles and lays every sparkle at the
+// map's top left corner with a staggered timer.
 void fdEffectInitSparkles(void)
 {
     Uint32            size  = sizeof(WEATHER_STATE);
@@ -261,8 +275,9 @@ void fdEffectInitSparkles(void)
     DMA_FILL32_CELL(zero, size, state, sizeof(WEATHER_STATE));
     buf = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
     syDecompressByteLZ(FieldEffectSparkleTiles, buf);
-    state->entry    = syVRAMCacheFindFreeEntry();
-    state->tileBase = syVRAMCacheLoad(state->entry, 4 * WEATHER_PICTURE_BYTES, buf);
+    state->entry = syVRAMCacheFindFreeEntry();
+    state->tileBase =
+        syVRAMCacheLoad(state->entry, 4 * WEATHER_PICTURE_BYTES, buf);
     syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
 
     i     = 0;
@@ -280,7 +295,8 @@ void fdEffectInitSparkles(void)
         *(Uint32 *)attribute  = clear;
         attribute            += sizeof(Uint32);
         leader                = view->origin;
-        *(Uint32 *)attribute  = OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
+        *(Uint32 *)attribute =
+            OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
         attribute            += sizeof(Uint32);
         *(Uint32 *)attribute  = OBJ_PRIORITY(1) | OBJ_PALETTE(WEATHER_PALETTE);
         attribute             = leader[0];
@@ -295,20 +311,23 @@ void fdEffectInitSparkles(void)
     sySetEvent(fdEffectUpdateSparkles, EVENT_PASS_TICK);
 }
 
-// Starts the storm's lightning (fdWeatherUpdateLightning): builds the dark (PALETTE_TINT_WARM) and
-// lit (PALETTE_TINT_PALE) BG colours and their 12-step fade, and arms the first burst to end in 600
-// ticks, repeating.
+// Starts the storm's lightning (fdWeatherUpdateLightning): builds the dark
+// (PALETTE_TINT_WARM) and lit (PALETTE_TINT_PALE) BG colours and their 12-step
+// fade, and arms the first burst to end in 600 ticks, repeating.
 void fdWeatherStartLightning(void)
 {
     FIELD_BLEND_STATE *state;
     PALETTE_FADE      *buffers;
     volatile Uint32    zero;
 
-    state   = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND, sizeof(FIELD_BLEND_STATE));
+    state   = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND,
+                                      sizeof(FIELD_BLEND_STATE));
     buffers = RamHeapSlots->paletteFade;
     DMA_FILL32_CELL(zero, 0, state, sizeof(*state));
-    fdPaletteFadeBuild(PALETTE_TINT_WARM, (Uint16 *)buffers, (Uint16 *)state, 1);
-    fdPaletteFadeBuild(PALETTE_TINT_PALE, (Uint16 *)buffers, (Uint16 *)state->to, 1);
+    fdPaletteFadeBuild(
+        PALETTE_TINT_WARM, (Uint16 *)buffers, (Uint16 *)state, 1);
+    fdPaletteFadeBuild(
+        PALETTE_TINT_PALE, (Uint16 *)buffers, (Uint16 *)state->to, 1);
     fdPaletteFadeCalculateSteps(state->to, state->from, state->delta, 12);
     fdPaletteFadeBuild((Sint32)state, 0, buffers->target, 1);
     state->timer   = 600;
@@ -319,8 +338,8 @@ void fdWeatherStartLightning(void)
 // Stops the lightning: no flash for 32767 ticks, and none after.
 void fdWeatherStopLightning(void)
 {
-    FIELD_BLEND_STATE *state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND, sizeof(FIELD_BLEND_STATE));
+    FIELD_BLEND_STATE *state = syHeapSlotAllocateEWRAM(
+        HEAP_SLOT_FIELD_BLEND, sizeof(FIELD_BLEND_STATE));
     state->timer   = 32767;
     state->enabled = 0;
 }
@@ -329,8 +348,8 @@ void fdWeatherStopLightning(void)
 // fdWeatherUpdateLightning flashes at 11), then no more.
 void fdWeatherLastLightning(void)
 {
-    FIELD_BLEND_STATE *state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND, sizeof(FIELD_BLEND_STATE));
+    FIELD_BLEND_STATE *state = syHeapSlotAllocateEWRAM(
+        HEAP_SLOT_FIELD_BLEND, sizeof(FIELD_BLEND_STATE));
     state->timer   = 12;
     state->enabled = 0;
 }
@@ -338,15 +357,15 @@ void fdWeatherLastLightning(void)
 // Restarts the lightning: the next burst ends in 128 ticks, and bursts repeat.
 void fdWeatherResumeLightning(void)
 {
-    FIELD_BLEND_STATE *state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND, sizeof(FIELD_BLEND_STATE));
+    FIELD_BLEND_STATE *state = syHeapSlotAllocateEWRAM(
+        HEAP_SLOT_FIELD_BLEND, sizeof(FIELD_BLEND_STATE));
     state->timer   = 128;
     state->enabled = 1;
 }
 
-// Flashes the palette with the storm's event: one burst of three flashes of palette to, each fading
-// back to palette from (fdPaletteFadeBuild modes) on the BG colours, ending 120 ticks from now, and
-// no more after.
+// Flashes the palette with the storm's event: one burst of three flashes of
+// palette to, each fading back to palette from (fdPaletteFadeBuild modes) on
+// the BG colours, ending 120 ticks from now, and no more after.
 void fdWeatherStartLightningFlash(Sint32 from, Sint32 to)
 {
     FIELD_BLEND_STATE *state;
@@ -354,7 +373,8 @@ void fdWeatherStartLightningFlash(Sint32 from, Sint32 to)
     volatile Uint32    zero;
     Sint16            *target;
 
-    state   = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND, sizeof(FIELD_BLEND_STATE));
+    state   = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND,
+                                      sizeof(FIELD_BLEND_STATE));
     buffers = RamHeapSlots->paletteFade;
     DMA_FILL32_CELL(zero, 0, state, sizeof(*state));
     fdPaletteFadeBuild(from, (Uint16 *)buffers, (Uint16 *)state, 1);

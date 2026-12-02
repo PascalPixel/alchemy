@@ -1,14 +1,14 @@
 #ifndef ALCHEMY_SCENE_EXITS_H
 #define ALCHEMY_SCENE_EXITS_H
 
-// The ways between scenes: each scene's entrances, named by where the party arrives from, and its
-// exits, named by where they lead, in the exit tables' numbers (SCENE_EXIT). A door is named the
-// same from both sides. Exits between rooms of one map are named by their rooms
-// (<MAP>_<ROOM>_TO_<ROOM>).
+// The ways between scenes: each scene's entrances, named by where the party
+// arrives from, and its exits, named by where they lead, in the exit tables'
+// numbers (SCENE_EXIT). A door is named the same from both sides. Exits between
+// rooms of one map are named by their rooms (<MAP>_<ROOM>_TO_<ROOM>).
 
-// The entrance a scene's table lists first: gmTakeExit sends the party there when an exit has no
-// row of its own, and the debug scene selector starts there. A scene that gives it a place of its
-// own names it below.
+// The entrance a scene's table lists first: gmTakeExit sends the party there
+// when an exit has no row of its own, and the debug scene selector starts
+// there. A scene that gives it a place of its own names it below.
 typedef enum DEFAULT_ENTRANCE
 {
     ENTRANCE_DEFAULT = 0
@@ -100,28 +100,37 @@ enum
     WORLD_MAP_FROM_TOLBI_SHIP_DECK_REACH_TOLBI      = 70,
     WORLD_MAP_FROM_KALAY_TUNNEL_ENTRANCE_SOUTH      = 71,
     WORLD_MAP_FROM_FILE_SCREEN                      = 72,
-    // After the look back at Venus Lighthouse, the lighthouse shakes in clouds of dust and
-    // WORLD_MAP_TO_VENUS_LIGHTHOUSE_AERIE sends the party on to Sheba's fall
-    // (scWorldMapShakeVenusLighthouse).
+    // After the look back at Venus Lighthouse, the lighthouse shakes in clouds
+    // of dust and WORLD_MAP_TO_VENUS_LIGHTHOUSE_AERIE sends the party on to
+    // Sheba's fall (scWorldMapShakeVenusLighthouse).
     WORLD_MAP_BEFORE_SHEBAS_FALL                    = 73,
     WORLD_MAP_FROM_TOLBI_SHIP_DECK_CROSSBONE_ISLE   = 74,
     WORLD_MAP_FROM_SHIP_ROOMS                       = 75,
     WORLD_MAP_FROM_CROSSBONE_ISLE                   = 76,
-    // Where one of the Suhalla Desert's storms sets the party down, still in the air, beside the
-    // world map's own storm.
-    WORLD_MAP_FROM_SUHALLA_DESERT_SANDSTORM         = 77,
-    // Where a defeat returns after Iodem hands over the Black Orb: the orb is discarded and
-    // WORLD_MAP_TO_ROCK_ROOMS leads on.
-    WORLD_MAP_AFTER_BLACK_ORB_DEFEAT                = 78,
-    WORLD_MAP_JENNA_AND_KRADEN_ADRIFT               = 80,
-    // The ball of light that swells over Mercury Lighthouse once its beacon is lit
-    // (scWorldMapPlayLighthouseTransition); then on to the aerie.
-    WORLD_MAP_AFTER_MERCURY_LIGHTHOUSE_LIT          = 90,
-    // As WORLD_MAP_AFTER_MERCURY_LIGHTHOUSE_LIT, over Venus Lighthouse; then back to the aerie.
-    WORLD_MAP_AFTER_VENUS_LIGHTHOUSE_LIT            = 91,
-    // The world map's debug entrance, which sets FLAG_NO_ENCOUNTERS, FLAG_NO_ENCOUNTERS_IN_AREA and
-    // FLAG_DEBUG_STEPS_OFF.
-    WORLD_MAP_FROM_DEBUG                            = 99,
+    WORLD_MAP_FROM_SUHALLA_DESERT_SANDSTORM = 77, // Where one of the Suhalla
+                                                  // Desert's storms sets the
+                                                  // party down, still in the
+                                                  // air, beside the world map's
+                                                  // own storm.
+    WORLD_MAP_AFTER_BLACK_ORB_DEFEAT        = 78, // Where a defeat returns
+                                                  // after Iodem hands over the
+                                                  // Black Orb: the orb is
+                                                  // discarded and
+                                                  // WORLD_MAP_TO_ROCK_ROOMS
+                                                  // leads on.
+    WORLD_MAP_JENNA_AND_KRADEN_ADRIFT       = 80,
+    WORLD_MAP_AFTER_MERCURY_LIGHTHOUSE_LIT  = 90, // The ball of light that
+                                                  // swells over Mercury
+                                                  // Lighthouse once its beacon
+                                                  // is lit
+    // (scWorldMapPlayLighthouseTransition);
+    // then on to the aerie.
+    WORLD_MAP_AFTER_VENUS_LIGHTHOUSE_LIT =
+        91,                    // As WORLD_MAP_AFTER_MERCURY_LIGHTHOUSE_LIT,
+                               // over Venus Lighthouse; then back to the aerie.
+    WORLD_MAP_FROM_DEBUG = 99, // The world map's debug entrance, which sets
+                               // FLAG_NO_ENCOUNTERS, FLAG_NO_ENCOUNTERS_IN_AREA
+                               // and FLAG_DEBUG_STEPS_OFF.
 };
 
 // SceneIdWorldMap's exits.
@@ -200,13 +209,15 @@ enum
 };
 
 // SceneIdValePrologue's entrances. VALE_PROLOGUE_DEBUG_BY_STONE_BUILDING,
-// VALE_PROLOGUE_DEBUG_BY_HILLSIDE_STEPS and VALE_PROLOGUE_DEBUG_BY_WEST_COTTAGE are arrivals no
-// exit leads to, which only the debug scene selector reaches (it exits to any entrance from 0 to
-// 99).
+// VALE_PROLOGUE_DEBUG_BY_HILLSIDE_STEPS and VALE_PROLOGUE_DEBUG_BY_WEST_COTTAGE
+// are arrivals no exit leads to, which only the debug scene selector reaches
+// (it exits to any entrance from 0 to 99).
 enum
 {
-    // Before the stone building on the village's north side.
-    VALE_PROLOGUE_DEBUG_BY_STONE_BUILDING           = 1,
+    VALE_PROLOGUE_DEBUG_BY_STONE_BUILDING           = 1, // Before the stone
+                                                         // building on the
+                                                         // village's north
+                                                         // side.
     // At the foot of the stone steps up the hillside to the north-west.
     VALE_PROLOGUE_DEBUG_BY_HILLSIDE_STEPS           = 2,
     VALE_PROLOGUE_FROM_VALE_KRADENS_COTTAGE_NORTH   = 3,
@@ -258,7 +269,8 @@ enum
     VALE_FROM_COTTAGE_ROOMS_A_NORTH                = 9,
     VALE_FROM_COTTAGE_ROOMS_A_WEST                 = 10,
     // Beside the door of the house west of the river, which
-    // VALE_TO_COTTAGE_ROOMS_A_NORTH_WEST_BANK_DOOR leaves by; no exit leads here.
+    // VALE_TO_COTTAGE_ROOMS_A_NORTH_WEST_BANK_DOOR leaves by; no exit leads
+    // here.
     VALE_FROM_COTTAGE_ROOMS_A_NORTH_WEST_BANK_DOOR = 11,
     VALE_FROM_TITLE                                = 16,
     VALE_FROM_ROOF_MENDED                          = 17,
@@ -284,25 +296,29 @@ enum
 // SceneIdValePlaza's entrances.
 enum
 {
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_NORTH   = 1,
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH   = 2,
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_WEST    = 3,
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_EAST    = 4,
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_SOUTH   = 5,
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST    = 6,
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH   = 7,
-    VALE_PLAZA_FROM_VALE                    = 8,
-    VALE_PLAZA_FROM_WORLD_MAP               = 10,
-    VALE_PLAZA_FROM_CHEST_CAVE              = 11,
-    VALE_PLAZA_FROM_SANCTUM                 = 12,
-    // Beside VALE_PLAZA_FROM_CHEST_CAVE, facing north; no exit leads here.
-    VALE_PLAZA_CHEST_CAVE_UNUSED            = 15,
-    // Where the battle with the travelers on the stormy night returns, won or lost
-    // (scValePlazaFightTravelers).
-    VALE_PLAZA_AFTER_TRAVELERS_BATTLE       = 19,
-    // Entrances only the debug scene selector reaches: no table places them and no exit leads to
-    // them. The first replays the travelers leaving, the second sets FLAG_CHILDHOOD, the third a
-    // preset of story flags (scValePlazaSetProgressFlagsAndExit).
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_NORTH = 1,
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH = 2,
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_WEST  = 3,
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_EAST  = 4,
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_SOUTH = 5,
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST  = 6,
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH = 7,
+    VALE_PLAZA_FROM_VALE                  = 8,
+    VALE_PLAZA_FROM_WORLD_MAP             = 10,
+    VALE_PLAZA_FROM_CHEST_CAVE            = 11,
+    VALE_PLAZA_FROM_SANCTUM               = 12,
+    VALE_PLAZA_CHEST_CAVE_UNUSED          = 15, // Beside
+                                                // VALE_PLAZA_FROM_CHEST_CAVE,
+                                                // facing north; no exit leads
+                                                // here.
+    VALE_PLAZA_AFTER_TRAVELERS_BATTLE     = 19, // Where the battle with the
+                                                // travelers on the stormy night
+                                                // returns, won or lost
+                                                // (scValePlazaFightTravelers).
+    // Entrances only the debug scene selector reaches: no table places them and
+    // no exit leads to them. The first replays the travelers leaving, the
+    // second sets FLAG_CHILDHOOD, the third a preset of story flags
+    // (scValePlazaSetProgressFlagsAndExit).
     VALE_PLAZA_DEBUG_BEFORE_TRAVELERS_LEAVE = 97,
     VALE_PLAZA_DEBUG_CHILDHOOD              = 98,
     VALE_PLAZA_DEBUG_STORY_FLAGS            = 99,
@@ -333,8 +349,9 @@ enum
     VALE_KRADENS_COTTAGE_FROM_VALE_SOUTH             = 2,
     VALE_KRADENS_COTTAGE_FROM_COTTAGE_ROOMS_B_NORTH  = 3,
     VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_WEST   = 4,
-    // Cleared of the area name with VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_EAST, but no exit
-    // leads here and the entrance table has no row for it.
+    // Cleared of the area name with
+    // VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_EAST, but no exit leads here
+    // and the entrance table has no row for it.
     VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_UNUSED = 5,
     VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_EAST   = 6,
     VALE_KRADENS_COTTAGE_FROM_COTTAGE_ROOMS_B_SOUTH  = 10,
@@ -422,11 +439,12 @@ enum
 // SceneIdSanctum's entrances.
 enum
 {
-    // no exit leads here and it places nobody; the area names call it Sanctum
-    SANCTUM_UNUSED             = 0,
+    SANCTUM_UNUSED             = 0, // no exit leads here and it places nobody;
+                                    // the area names call it Sanctum
     SANCTUM_FROM_VALE          = 1,
-    // Vale Sanctum, inside by the healers and facing south, where a party defeated in Vale wakes
-    // (its return point in field/return_rules.s); no exit leads here.
+    // Vale Sanctum, inside by the healers and facing south, where a party
+    // defeated in Vale wakes (its return point in field/return_rules.s); no
+    // exit leads here.
     SANCTUM_VALE_AFTER_DEFEAT  = 2,
     SANCTUM_FROM_VAULT         = 10,
     SANCTUM_FROM_VAULT_REVISIT = 11,
@@ -436,9 +454,10 @@ enum
     SANCTUM_FROM_ALTIN         = 29,
     SANCTUM_FROM_XIAN          = 32,
     SANCTUM_FROM_BILIBIN       = 35,
-    // Plays the quest's gathering like SANCTUM_FROM_VALE_ERUPTION; no exit leads here and the
-    // entrance table has no row for it.
-    SANCTUM_QUEST_UNUSED       = 50,
+    SANCTUM_QUEST_UNUSED       = 50, // Plays the quest's gathering like
+                                     // SANCTUM_FROM_VALE_ERUPTION; no exit
+                                     // leads here and the entrance table has no
+                                     // row for it.
 };
 
 // SceneIdSanctum's exits.
@@ -470,9 +489,9 @@ enum
 // SceneIdSolSanctumLunaSolRooms's entrances.
 enum
 {
-    SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_RELIEFS               = 1,
-    SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE                = 2,
-    SOL_SANCTUM_LUNA_SOL_ROOMS_UNUSED                                 = 3, // no exit leads here
+    SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_RELIEFS = 1,
+    SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE  = 2,
+    SOL_SANCTUM_LUNA_SOL_ROOMS_UNUSED = 3, // no exit leads here
     SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE_TRAP_DISARMED  = 4,
     SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE_TRAP_TRIGGERED = 5,
     SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE_LIGHTS_SHOWN   = 6,
@@ -503,10 +522,18 @@ enum
     SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_TRIGGERED = 4,
     SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_LIGHTS_SHOWN   = 5,
     SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_UNUSED         = 6,
-    // Where the Luna and Sol rooms' script exits arrive, at (576, 136) facing south, once more. No
-    // exit leads to it: only the debug scene selector, which exits to any entrance from 0 to 99,
-    // reaches it.
-    SOL_SANCTUM_STATUE_DEBUG_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS          = 99,
+    SOL_SANCTUM_STATUE_DEBUG_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS =
+        99, // Where the Luna and
+            // Sol rooms' script
+            // exits arrive, at
+            // (576, 136) facing
+            // south, once more. No
+            // exit leads to it:
+            // only the debug scene
+            // selector, which
+            // exits to any
+            // entrance from 0 to
+            // 99, reaches it.
 };
 
 // SceneIdSolSanctumStatue's exits.
@@ -645,7 +672,8 @@ enum
 enum
 {
     VAULT_FROM_WORLD_MAP_SOUTH             = 1,
-    VAULT_NORTH_UNUSED                     = 2, // inside the north gate; no exit leads here
+    VAULT_NORTH_UNUSED                     = 2, // inside the north gate; no
+                                                // exit leads here
     VAULT_FROM_WORLD_MAP_NORTH             = 3,
     VAULT_FROM_LOG_ROOMS_A_EAST_SOUTHEAST  = 5,
     VAULT_FROM_LOG_ROOMS_A_SOUTHEAST       = 6,
@@ -678,22 +706,26 @@ enum
 // SceneIdLogRoomsA's entrances.
 enum
 {
-    LOG_ROOMS_A_FROM_VAULT_EAST_SOUTHEAST    = 5,
-    LOG_ROOMS_A_FROM_VAULT_SOUTHEAST         = 6,
-    LOG_ROOMS_A_FROM_VAULT_SOUTHWEST         = 7,
-    LOG_ROOMS_A_FROM_VAULT_EAST              = 8,
-    LOG_ROOMS_A_FROM_VAULT_NORTH_NORTHEAST   = 9,
-    LOG_ROOMS_A_FROM_VAULT_NORTHWEST         = 10,
-    LOG_ROOMS_A_INN_FROM_INN_UPSTAIRS        = 11,
-    LOG_ROOMS_A_INN_UPSTAIRS_FROM_INN        = 12,
-    LOG_ROOMS_A_FROM_VAULT_WEST              = 13,
-    LOG_ROOMS_A_CRATE_ROOM_FROM_LOFT         = 14,
-    LOG_ROOMS_A_LOFT_FROM_CRATE_ROOM         = 15,
-    // The inn's loft after the party loses the battle with the three thieves
-    // (scLogRoomsALoseToThieves).
-    LOG_ROOMS_A_LOFT_AFTER_LOSING_TO_THIEVES = 16,
-    // The inn's loft after the party beats the three thieves (scLogRoomsADefeatThieves).
-    LOG_ROOMS_A_LOFT_AFTER_THIEVES_DEFEATED  = 17,
+    LOG_ROOMS_A_FROM_VAULT_EAST_SOUTHEAST  = 5,
+    LOG_ROOMS_A_FROM_VAULT_SOUTHEAST       = 6,
+    LOG_ROOMS_A_FROM_VAULT_SOUTHWEST       = 7,
+    LOG_ROOMS_A_FROM_VAULT_EAST            = 8,
+    LOG_ROOMS_A_FROM_VAULT_NORTH_NORTHEAST = 9,
+    LOG_ROOMS_A_FROM_VAULT_NORTHWEST       = 10,
+    LOG_ROOMS_A_INN_FROM_INN_UPSTAIRS      = 11,
+    LOG_ROOMS_A_INN_UPSTAIRS_FROM_INN      = 12,
+    LOG_ROOMS_A_FROM_VAULT_WEST            = 13,
+    LOG_ROOMS_A_CRATE_ROOM_FROM_LOFT       = 14,
+    LOG_ROOMS_A_LOFT_FROM_CRATE_ROOM       = 15,
+    LOG_ROOMS_A_LOFT_AFTER_LOSING_TO_THIEVES =
+        16,                                       // The inn's loft after the
+                                                  // party loses the battle with
+                                                  // the three thieves
+                                                  // (scLogRoomsALoseToThieves).
+    LOG_ROOMS_A_LOFT_AFTER_THIEVES_DEFEATED = 17, // The inn's loft after the
+                                                  // party beats the three
+                                                  // thieves
+                                                  // (scLogRoomsADefeatThieves).
 };
 
 // SceneIdLogRoomsA's exits.
@@ -909,8 +941,8 @@ enum
 // SceneIdCottageRoomsC's entrances.
 enum
 {
-    // The rooms behind Bilibin's doors, each reached through the exit of its name
-    // (COTTAGE_ROOMS_C_HOUSE_EAST through BILIBIN_TO_HOUSE_EAST).
+    // The rooms behind Bilibin's doors, each reached through the exit of its
+    // name (COTTAGE_ROOMS_C_HOUSE_EAST through BILIBIN_TO_HOUSE_EAST).
     COTTAGE_ROOMS_C_HOUSE_EAST            = 1,
     COTTAGE_ROOMS_C_HOUSE_WEST            = 2,
     COTTAGE_ROOMS_C_HOUSE_NORTH           = 3,
@@ -1077,39 +1109,46 @@ enum
 // SceneIdLogRoomsC's entrances.
 enum
 {
-    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_FROM_WEAPON_AND_ARMOR_SHOP             = 1,
-    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_FROM_WEAPON_AND_ARMOR_SHOP_THIRD_FLOOR = 2,
-    LOG_ROOMS_C_ITEM_SHOP_FROM_KOLIMA                                                     = 3,
-    LOG_ROOMS_C_INN_FROM_KOLIMA                                                           = 4,
-    LOG_ROOMS_C_INN_FROM_INN_SECOND_FLOOR                                                 = 5,
-    LOG_ROOMS_C_INN_THIRD_FLOOR_FROM_INN_SECOND_FLOOR                                     = 6,
-    LOG_ROOMS_C_HOUSE_FROM_KOLIMA_SOUTH                                                   = 7,
-    LOG_ROOMS_C_HOUSE_FROM_KOLIMA_NORTH                                                   = 8,
-    LOG_ROOMS_C_FROM_KOLIMA_TUNNEL                                                        = 9,
-    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_FROM_KOLIMA                                         = 10,
-    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_FROM_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR             = 11,
-    LOG_ROOMS_C_INN_SECOND_FLOOR_FROM_INN                                                 = 12,
-    LOG_ROOMS_C_INN_SECOND_FLOOR_FROM_INN_THIRD_FLOOR                                     = 13,
-    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_THIRD_FLOOR_FROM_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR = 14,
+    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_FROM_WEAPON_AND_ARMOR_SHOP =
+        1,
+    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_FROM_WEAPON_AND_ARMOR_SHOP_THIRD_FLOOR =
+        2,
+    LOG_ROOMS_C_ITEM_SHOP_FROM_KOLIMA                 = 3,
+    LOG_ROOMS_C_INN_FROM_KOLIMA                       = 4,
+    LOG_ROOMS_C_INN_FROM_INN_SECOND_FLOOR             = 5,
+    LOG_ROOMS_C_INN_THIRD_FLOOR_FROM_INN_SECOND_FLOOR = 6,
+    LOG_ROOMS_C_HOUSE_FROM_KOLIMA_SOUTH               = 7,
+    LOG_ROOMS_C_HOUSE_FROM_KOLIMA_NORTH               = 8,
+    LOG_ROOMS_C_FROM_KOLIMA_TUNNEL                    = 9,
+    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_FROM_KOLIMA     = 10,
+    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_FROM_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR =
+        11,
+    LOG_ROOMS_C_INN_SECOND_FLOOR_FROM_INN             = 12,
+    LOG_ROOMS_C_INN_SECOND_FLOOR_FROM_INN_THIRD_FLOOR = 13,
+    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_THIRD_FLOOR_FROM_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR =
+        14,
 };
 
 // SceneIdLogRoomsC's exits.
 enum
 {
-    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_TO_WEAPON_AND_ARMOR_SHOP             = 1,
-    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_TO_WEAPON_AND_ARMOR_SHOP_THIRD_FLOOR = 2,
-    LOG_ROOMS_C_ITEM_SHOP_TO_KOLIMA                                                     = 3,
-    LOG_ROOMS_C_INN_TO_KOLIMA                                                           = 4,
-    LOG_ROOMS_C_INN_TO_INN_SECOND_FLOOR                                                 = 5,
-    LOG_ROOMS_C_INN_THIRD_FLOOR_TO_INN_SECOND_FLOOR                                     = 6,
-    LOG_ROOMS_C_HOUSE_TO_KOLIMA_SOUTH                                                   = 7,
-    LOG_ROOMS_C_HOUSE_TO_KOLIMA_NORTH                                                   = 8,
-    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_TO_KOLIMA                                         = 9,
-    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_TO_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR             = 10,
-    LOG_ROOMS_C_INN_SECOND_FLOOR_TO_INN                                                 = 11,
-    LOG_ROOMS_C_INN_SECOND_FLOOR_TO_INN_THIRD_FLOOR                                     = 12,
-    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_THIRD_FLOOR_TO_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR = 13,
-    LOG_ROOMS_C_TO_KOLIMA_TUNNEL                                                        = 14,
+    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_TO_WEAPON_AND_ARMOR_SHOP = 1,
+    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_TO_WEAPON_AND_ARMOR_SHOP_THIRD_FLOOR =
+        2,
+    LOG_ROOMS_C_ITEM_SHOP_TO_KOLIMA                 = 3,
+    LOG_ROOMS_C_INN_TO_KOLIMA                       = 4,
+    LOG_ROOMS_C_INN_TO_INN_SECOND_FLOOR             = 5,
+    LOG_ROOMS_C_INN_THIRD_FLOOR_TO_INN_SECOND_FLOOR = 6,
+    LOG_ROOMS_C_HOUSE_TO_KOLIMA_SOUTH               = 7,
+    LOG_ROOMS_C_HOUSE_TO_KOLIMA_NORTH               = 8,
+    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_TO_KOLIMA     = 9,
+    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_TO_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR =
+        10,
+    LOG_ROOMS_C_INN_SECOND_FLOOR_TO_INN             = 11,
+    LOG_ROOMS_C_INN_SECOND_FLOOR_TO_INN_THIRD_FLOOR = 12,
+    LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_THIRD_FLOOR_TO_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR =
+        13,
+    LOG_ROOMS_C_TO_KOLIMA_TUNNEL = 14,
 };
 
 // SceneIdKolimaTunnel's entrances.
@@ -1143,7 +1182,8 @@ enum
 // SceneIdKolimaForestEntrance's entrances.
 enum
 {
-    // Only the two unused exits lead here, and the entrance table has no row for it.
+    // Only the two unused exits lead here, and the entrance table has no row
+    // for it.
     KOLIMA_FOREST_ENTRANCE_UNUSED                   = 1,
     KOLIMA_FOREST_ENTRANCE_FROM_KOLIMA_FOREST_GLADE = 2,
     KOLIMA_FOREST_ENTRANCE_FROM_WORLD_MAP           = 4,
@@ -1153,7 +1193,8 @@ enum
 enum
 {
     KOLIMA_FOREST_ENTRANCE_TO_KOLIMA_FOREST_GLADE = 1,
-    // Two exits no script takes, back into this scene (KOLIMA_FOREST_ENTRANCE_UNUSED).
+    // Two exits no script takes, back into this scene
+    // (KOLIMA_FOREST_ENTRANCE_UNUSED).
     KOLIMA_FOREST_ENTRANCE_UNUSED_EXIT_A          = 2,
     KOLIMA_FOREST_ENTRANCE_UNUSED_EXIT_B          = 3,
     KOLIMA_FOREST_ENTRANCE_TO_WORLD_MAP           = 4,
@@ -1234,18 +1275,19 @@ enum
     TREE_ROOMS_TRET_FROM_ENTRANCE                    = 15,
     TREE_ROOMS_ENTRANCE_FROM_TRET                    = 16,
     // The fall from the fifth floor's centre leaf to Tret: from
-    // TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF on the fourth floor the leader falls on through the
-    // third floor, the second floor and the entrance room, each entrance ten lower than the last,
-    // and lands in Tret's room at TREE_ROOMS_FALL_LANDING.
+    // TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF on the fourth floor the leader
+    // falls on through the third floor, the second floor and the entrance room,
+    // each entrance ten lower than the last, and lands in Tret's room at
+    // TREE_ROOMS_FALL_LANDING.
     TREE_ROOMS_FALL_LANDING                          = 10,
     TREE_ROOMS_FALL_THROUGH_C                        = 20,
     TREE_ROOMS_FALL_THROUGH_B                        = 30,
     TREE_ROOMS_FALL_THROUGH_A                        = 40,
     TREE_ROOMS_AFTER_FIGHT_TRET                      = 19,
     // The landings below the leaves, each numbered as its leaf's cell behavior
-    // (scTreeRoomsStepOnLeaf) and lying straight below it, one room down. The second floor's nine
-    // leaves drop into the entrance room. They are lettered A to I row by row from the north, west
-    // to east within a row.
+    // (scTreeRoomsStepOnLeaf) and lying straight below it, one room down. The
+    // second floor's nine leaves drop into the entrance room. They are lettered
+    // A to I row by row from the north, west to east within a row.
     TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_A              = 21,
     TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_B              = 22,
     TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_C              = 23,
@@ -1256,24 +1298,28 @@ enum
     TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_G              = 27,
     TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_H              = 28,
     TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_I              = 29,
-    // The third floor's two leaves drop onto the second floor. The leaf drawn on the southwest web
-    // has no step cue.
-    TREE_ROOMS_FROM_THIRD_FLOOR_WEST_LEAF            = 31,
-    TREE_ROOMS_FROM_THIRD_FLOOR_EAST_LEAF            = 32,
-    // The way down to Tret: the leader falls on from here.
-    TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF          = 50,
+    TREE_ROOMS_FROM_THIRD_FLOOR_WEST_LEAF          = 31, // The third floor's
+                                                         // two leaves drop onto
+                                                         // the second floor.
+                                                         // The leaf drawn on
+                                                         // the southwest web
+                                                         // has no step cue.
+    TREE_ROOMS_FROM_THIRD_FLOOR_EAST_LEAF          = 32,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF        = 50, // The way down to
+                                                         // Tret: the leader
+                                                         // falls on from here.
     // The fifth floor's other leaves drop onto the fourth floor.
-    TREE_ROOMS_FROM_FIFTH_FLOOR_NORTHWEST_LEAF       = 51,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_NORTH_LEAF           = 52,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_NORTHEAST_LEAF       = 53,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_WEST_LEAF            = 54,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_EAST_LEAF            = 55,
-    // Lands where TREE_ROOMS_FROM_FIFTH_FLOOR_WEST_LEAF does, two cells north of its leaf, though
-    // the cell below it is open ground.
-    TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTHWEST_LEAF       = 56,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTH_LEAF           = 57,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTHEAST_LEAF       = 58,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF   = 59,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_NORTHWEST_LEAF     = 51,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_NORTH_LEAF         = 52,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_NORTHEAST_LEAF     = 53,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_WEST_LEAF          = 54,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_EAST_LEAF          = 55,
+    // Lands where TREE_ROOMS_FROM_FIFTH_FLOOR_WEST_LEAF does, two cells north
+    // of its leaf, though the cell below it is open ground.
+    TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTHWEST_LEAF     = 56,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTH_LEAF         = 57,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTHEAST_LEAF     = 58,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF = 59,
 };
 
 // SceneIdTreeRooms's exits.
@@ -1412,12 +1458,14 @@ enum
 // SceneIdIceRooms's entrances.
 enum
 {
-    // the room behind Imil's house southwest door; through IMIL_TO_HOUSE_SOUTHWEST
-    ICE_ROOMS_HOUSE_SOUTHWEST          = 1,
+    ICE_ROOMS_HOUSE_SOUTHWEST          = 1, // the room behind Imil's house
+                                            // southwest door; through
+                                            // IMIL_TO_HOUSE_SOUTHWEST
     ICE_ROOMS_FROM_IMIL_WEST_SOUTHWEST = 2,
-    // the room behind Imil's house west door; through IMIL_TO_HOUSE_WEST
-    ICE_ROOMS_HOUSE_WEST               = 3,
-    // the room behind Imil's house northeast door; through IMIL_TO_HOUSE_NORTHEAST
+    ICE_ROOMS_HOUSE_WEST               = 3, // the room behind Imil's house west
+                                            // door; through IMIL_TO_HOUSE_WEST
+    // the room behind Imil's house northeast door; through
+    // IMIL_TO_HOUSE_NORTHEAST
     ICE_ROOMS_HOUSE_NORTHEAST          = 4,
     ICE_ROOMS_INN                      = 5,
     ICE_ROOMS_INN_UPSTAIRS_FROM_INN    = 6,
@@ -1453,35 +1501,47 @@ enum
 // SceneIdMercuryLighthouseEntrance's entrances.
 enum
 {
-    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_EXTERIOR             = 1,
-    MERCURY_LIGHTHOUSE_ENTRANCE_SIX_STATUES_FROM_GODDESS                     = 2,
-    MERCURY_LIGHTHOUSE_ENTRANCE_GODDESS_FROM_SIX_STATUES                     = 3,
-    MERCURY_LIGHTHOUSE_ENTRANCE_GODDESS_FROM_TWIN_FOUNTAINS_WEST             = 4,
-    MERCURY_LIGHTHOUSE_ENTRANCE_GODDESS_FROM_TWIN_FOUNTAINS_EAST             = 5,
-    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_HOLE           = 6,
-    MERCURY_LIGHTHOUSE_ENTRANCE_TWIN_FOUNTAINS_FROM_WEST_WATERFALLS          = 7,
-    MERCURY_LIGHTHOUSE_ENTRANCE_TWIN_FOUNTAINS_FROM_GODDESS_EAST             = 8,
-    MERCURY_LIGHTHOUSE_ENTRANCE_TWIN_FOUNTAINS_FROM_GODDESS_WEST             = 9,
-    MERCURY_LIGHTHOUSE_ENTRANCE_TWIN_FOUNTAINS_FROM_EAST_WATERFALLS          = 10,
-    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_WEST           = 11,
-    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_WEST_NORTHWEST = 12,
-    MERCURY_LIGHTHOUSE_ENTRANCE_DRY_FOUNTAIN_FROM_WEST_WATERFALLS            = 13,
-    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_NORTHEAST      = 14,
-    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_EAST_NORTHEAST = 15,
-    MERCURY_LIGHTHOUSE_ENTRANCE_CHEST_FOUNTAIN_FROM_EAST_WATERFALLS          = 16,
-    MERCURY_LIGHTHOUSE_ENTRANCE_WEST_WATERFALLS_FROM_TWIN_FOUNTAINS          = 17,
-    MERCURY_LIGHTHOUSE_ENTRANCE_WEST_WATERFALLS_FROM_EAST_WATERFALLS         = 18,
-    MERCURY_LIGHTHOUSE_ENTRANCE_EAST_WATERFALLS_FROM_TWIN_FOUNTAINS          = 19,
-    MERCURY_LIGHTHOUSE_ENTRANCE_EAST_WATERFALLS_FROM_WEST_WATERFALLS         = 20,
-    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_PIPE           = 25,
-    // Where Mia tries the doorway again and again while the Lizard Man blocks it.
-    MERCURY_LIGHTHOUSE_ENTRANCE_SIX_STATUES_BEFORE_LIZARD_MAN                = 30,
-    // Where the party comes back from the battle with the Lizard Man.
-    MERCURY_LIGHTHOUSE_ENTRANCE_SIX_STATUES_AFTER_LIZARD_MAN                 = 31,
-    // no exit leads here
-    MERCURY_LIGHTHOUSE_ENTRANCE_SIX_STATUES_UNUSED_NORTH                     = 60,
-    // No exit leads here.
-    MERCURY_LIGHTHOUSE_ENTRANCE_SIX_STATUES_UNUSED_MIDDLE                    = 99,
+    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_EXTERIOR    = 1,
+    MERCURY_LIGHTHOUSE_ENTRANCE_SIX_STATUES_FROM_GODDESS            = 2,
+    MERCURY_LIGHTHOUSE_ENTRANCE_GODDESS_FROM_SIX_STATUES            = 3,
+    MERCURY_LIGHTHOUSE_ENTRANCE_GODDESS_FROM_TWIN_FOUNTAINS_WEST    = 4,
+    MERCURY_LIGHTHOUSE_ENTRANCE_GODDESS_FROM_TWIN_FOUNTAINS_EAST    = 5,
+    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_HOLE  = 6,
+    MERCURY_LIGHTHOUSE_ENTRANCE_TWIN_FOUNTAINS_FROM_WEST_WATERFALLS = 7,
+    MERCURY_LIGHTHOUSE_ENTRANCE_TWIN_FOUNTAINS_FROM_GODDESS_EAST    = 8,
+    MERCURY_LIGHTHOUSE_ENTRANCE_TWIN_FOUNTAINS_FROM_GODDESS_WEST    = 9,
+    MERCURY_LIGHTHOUSE_ENTRANCE_TWIN_FOUNTAINS_FROM_EAST_WATERFALLS = 10,
+    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_WEST  = 11,
+    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_WEST_NORTHWEST =
+        12,
+    MERCURY_LIGHTHOUSE_ENTRANCE_DRY_FOUNTAIN_FROM_WEST_WATERFALLS       = 13,
+    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_NORTHEAST = 14,
+    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_EAST_NORTHEAST =
+        15,
+    MERCURY_LIGHTHOUSE_ENTRANCE_CHEST_FOUNTAIN_FROM_EAST_WATERFALLS  = 16,
+    MERCURY_LIGHTHOUSE_ENTRANCE_WEST_WATERFALLS_FROM_TWIN_FOUNTAINS  = 17,
+    MERCURY_LIGHTHOUSE_ENTRANCE_WEST_WATERFALLS_FROM_EAST_WATERFALLS = 18,
+    MERCURY_LIGHTHOUSE_ENTRANCE_EAST_WATERFALLS_FROM_TWIN_FOUNTAINS  = 19,
+    MERCURY_LIGHTHOUSE_ENTRANCE_EAST_WATERFALLS_FROM_WEST_WATERFALLS = 20,
+    MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_PIPE   = 25,
+    MERCURY_LIGHTHOUSE_ENTRANCE_SIX_STATUES_BEFORE_LIZARD_MAN =
+        30, // Where Mia tries the
+            // doorway again and
+            // again while the
+            // Lizard Man blocks
+            // it.
+    MERCURY_LIGHTHOUSE_ENTRANCE_SIX_STATUES_AFTER_LIZARD_MAN =
+        31, // Where the party
+    // comes back
+    // from the
+    // battle
+    // with the
+    // Lizard
+    // Man.
+    MERCURY_LIGHTHOUSE_ENTRANCE_SIX_STATUES_UNUSED_NORTH =
+        60, // no exit leads here
+    MERCURY_LIGHTHOUSE_ENTRANCE_SIX_STATUES_UNUSED_MIDDLE =
+        99, // No exit leads here.
 };
 
 // SceneIdMercuryLighthouseEntrance's exits.
@@ -1514,18 +1574,20 @@ enum
 // SceneIdMercuryLighthouseLower's entrances.
 enum
 {
-    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_WEST           = 1,
-    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_WEST_NORTHWEST = 2,
-    MERCURY_LIGHTHOUSE_LOWER_POOL_FROM_STATUE                                = 3,
-    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_EAST_NORTHEAST = 4,
-    MERCURY_LIGHTHOUSE_LOWER_WATERFALLS_FROM_STATUE                          = 5,
-    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_SOUTH            = 6,
-    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_SOUTHWEST      = 7,
-    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_UPPER                   = 8,
-    MERCURY_LIGHTHOUSE_LOWER_STATUE_FROM_POOL                                = 9,
-    MERCURY_LIGHTHOUSE_LOWER_STATUE_FROM_WATERFALLS                          = 10,
-    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTH            = 11,
-    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_PIPE           = 15,
+    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_WEST = 1,
+    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_WEST_NORTHWEST =
+        2,
+    MERCURY_LIGHTHOUSE_LOWER_POOL_FROM_STATUE = 3,
+    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_EAST_NORTHEAST =
+        4,
+    MERCURY_LIGHTHOUSE_LOWER_WATERFALLS_FROM_STATUE                     = 5,
+    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_SOUTH       = 6,
+    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_SOUTHWEST = 7,
+    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_UPPER              = 8,
+    MERCURY_LIGHTHOUSE_LOWER_STATUE_FROM_POOL                           = 9,
+    MERCURY_LIGHTHOUSE_LOWER_STATUE_FROM_WATERFALLS                     = 10,
+    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTH       = 11,
+    MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_PIPE      = 15,
 };
 
 // SceneIdMercuryLighthouseLower's exits.
@@ -1558,7 +1620,7 @@ enum
     MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTHEAST       = 7,
     MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_EAST_NORTHEAST  = 8,
     MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTH_NORTHEAST = 9,
-    MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTHWEST       = 10,
+    MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTHWEST = 10,
 };
 
 // SceneIdMercuryLighthouseMiddle's exits.
@@ -1588,13 +1650,13 @@ enum
     MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_LOWER                  = 7,
     MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_ROW_STATUES                          = 8,
     MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_JETS                                 = 9,
-    MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_EAST          = 10,
-    MERCURY_LIGHTHOUSE_UPPER_GAP_FROM_WATERFALLS                            = 11,
-    MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_WEST          = 12,
-    MERCURY_LIGHTHOUSE_UPPER_WATERFALLS_FROM_GAP                            = 13,
-    MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE                                 = 14,
-    MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_JETS_STATUE_FALLS                    = 15,
-    MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE_STATUE_FALLS                    = 16,
+    MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_EAST = 10,
+    MERCURY_LIGHTHOUSE_UPPER_GAP_FROM_WATERFALLS                   = 11,
+    MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_WEST = 12,
+    MERCURY_LIGHTHOUSE_UPPER_WATERFALLS_FROM_GAP                   = 13,
+    MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE                        = 14,
+    MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_JETS_STATUE_FALLS           = 15,
+    MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE_STATUE_FALLS           = 16,
 };
 
 // SceneIdMercuryLighthouseUpper's exits.
@@ -1628,8 +1690,8 @@ enum
     MERCURY_LIGHTHOUSE_EXTERIOR_WATERFALL_FROM_UPPER_PATH          = 10,
     MERCURY_LIGHTHOUSE_EXTERIOR_FROM_WORLD_MAP                     = 11,
     MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_ENTRANCE   = 12,
-    MERCURY_LIGHTHOUSE_EXTERIOR_UNUSED                             = 13, // no exit leads here
-    MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_AERIE      = 15,
+    MERCURY_LIGHTHOUSE_EXTERIOR_UNUSED = 13, // no exit leads here
+    MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_AERIE = 15,
 };
 
 // SceneIdMercuryLighthouseExterior's exits.
@@ -1649,10 +1711,11 @@ enum
 // SceneIdMercuryLighthouseAerie's entrances.
 enum
 {
-    // the world map sends the party here after its lighthouse cut
-    MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT                 = 1,
-    // scMercuryLighthouseAerieConfrontSaturos
-    MERCURY_LIGHTHOUSE_AERIE_AFTER_SATUROS_BATTLE             = 2,
+    MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT = 1, // the world map sends the
+                                                   // party here after its
+                                                   // lighthouse cut
+    MERCURY_LIGHTHOUSE_AERIE_AFTER_SATUROS_BATTLE =
+        2, // scMercuryLighthouseAerieConfrontSaturos
     MERCURY_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EXTERIOR = 5,
 };
 
@@ -1668,9 +1731,11 @@ enum
     FUCHIN_TEMPLE_GROUNDS_FROM_WORLD_MAP                  = 1,
     FUCHIN_TEMPLE_GROUNDS_FROM_LACQUER_ROOMS_A            = 2,
     FUCHIN_TEMPLE_GROUNDS_FROM_FUCHIN_FALLS_CAVE_ENTRANCE = 3,
-    // In front of the traveling healer, where a party defeated anywhere at Fuchin Temple wakes (its
-    // return point in field/return_rules.s).
-    FUCHIN_TEMPLE_GROUNDS_AFTER_DEFEAT                    = 5,
+    FUCHIN_TEMPLE_GROUNDS_AFTER_DEFEAT = 5, // In front of the traveling healer,
+                                            // where a party defeated anywhere
+                                            // at Fuchin Temple wakes (its
+                                            // return point in
+                                            // field/return_rules.s).
 };
 
 // SceneIdFuchinTempleGrounds's exits.
@@ -1780,10 +1845,12 @@ enum
 // SceneIdFuchinFallsCaveOrbOfForce's entrances.
 enum
 {
-    FUCHIN_FALLS_CAVE_ORB_OF_FORCE_NORTH_HALF_FROM_SOUTH_HALF                = 1,
-    FUCHIN_FALLS_CAVE_ORB_OF_FORCE_SOUTH_HALF_FROM_NORTH_HALF                = 2,
-    FUCHIN_FALLS_CAVE_ORB_OF_FORCE_FROM_FUCHIN_FALLS_CAVE_DRAGON_STATUE_WEST = 3,
-    FUCHIN_FALLS_CAVE_ORB_OF_FORCE_FROM_FUCHIN_FALLS_CAVE_DRAGON_STATUE_EAST = 4,
+    FUCHIN_FALLS_CAVE_ORB_OF_FORCE_NORTH_HALF_FROM_SOUTH_HALF = 1,
+    FUCHIN_FALLS_CAVE_ORB_OF_FORCE_SOUTH_HALF_FROM_NORTH_HALF = 2,
+    FUCHIN_FALLS_CAVE_ORB_OF_FORCE_FROM_FUCHIN_FALLS_CAVE_DRAGON_STATUE_WEST =
+        3,
+    FUCHIN_FALLS_CAVE_ORB_OF_FORCE_FROM_FUCHIN_FALLS_CAVE_DRAGON_STATUE_EAST =
+        4,
 };
 
 // SceneIdFuchinFallsCaveOrbOfForce's exits.
@@ -1798,18 +1865,20 @@ enum
 // SceneIdFuchinFallsCaveDragonStatue's entrances.
 enum
 {
-    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_EAST = 1,
-    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_WEST = 2,
-    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ARCTIC_BLADE      = 3,
-    FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_FROM_SOUTH_HALF_WEST          = 4,
-    FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_FROM_SOUTH_HALF_MIDDLE        = 5,
-    FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_FROM_SOUTH_HALF_EAST          = 6,
-    FUCHIN_FALLS_CAVE_DRAGON_STATUE_SOUTH_HALF_FROM_NORTH_HALF_WEST          = 7,
-    FUCHIN_FALLS_CAVE_DRAGON_STATUE_SOUTH_HALF_FROM_NORTH_HALF_MIDDLE        = 8,
-    FUCHIN_FALLS_CAVE_DRAGON_STATUE_SOUTH_HALF_FROM_NORTH_HALF_EAST          = 9,
-    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_DRAGONS_EYE       = 10,
-    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ENTRANCE_EAST     = 11,
-    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ENTRANCE_WEST     = 12,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_EAST =
+        1,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_WEST =
+        2,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ARCTIC_BLADE  = 3,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_FROM_SOUTH_HALF_WEST      = 4,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_FROM_SOUTH_HALF_MIDDLE    = 5,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_FROM_SOUTH_HALF_EAST      = 6,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_SOUTH_HALF_FROM_NORTH_HALF_WEST      = 7,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_SOUTH_HALF_FROM_NORTH_HALF_MIDDLE    = 8,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_SOUTH_HALF_FROM_NORTH_HALF_EAST      = 9,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_DRAGONS_EYE   = 10,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ENTRANCE_EAST = 11,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ENTRANCE_WEST = 12,
 };
 
 // SceneIdFuchinFallsCaveDragonStatue's exits.
@@ -1907,8 +1976,8 @@ enum
     MOGALL_FOREST_KILLER_APE_RIVER_FROM_BRIDGES                  = 11,
     MOGALL_FOREST_KILLER_APE_BRIDGES_FROM_RIVER                  = 12,
     MOGALL_FOREST_KILLER_APE_FROM_WORLD_MAP                      = 13,
-    // scMogallForestKillerApeAttacks
-    MOGALL_FOREST_KILLER_APE_AFTER_KILLER_APE_ATTACKS            = 15,
+    MOGALL_FOREST_KILLER_APE_AFTER_KILLER_APE_ATTACKS =
+        15, // scMogallForestKillerApeAttacks
 };
 
 // SceneIdMogallForestKillerApe's exits.
@@ -1996,20 +2065,23 @@ enum
 // SceneIdLacquerRoomsB's entrances.
 enum
 {
-    // The room behind Xian's house door; through XIAN_TO_HOUSE.
-    LACQUER_ROOMS_B_HOUSE                            = 1,
-    // The room holds the hsus house; through XIAN_TO_HOUSE_NORTH.
-    LACQUER_ROOMS_B_HOUSE_NORTH                      = 2,
-    LACQUER_ROOMS_B_FROM_XIAN_EAST                   = 3,
-    // The room holds the inn; through XIAN_TO_INN.
-    LACQUER_ROOMS_B_INN_SOUTH                        = 4,
-    LACQUER_ROOMS_B_INN_GUEST_ROOMS_FROM_INN         = 5,
-    // Through XIAN_TO_WEAPON_AND_ARMOR_SHOP.
-    LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP            = 6,
-    // The room holds the inn.
-    LACQUER_ROOMS_B_INN_FROM_INN_GUEST_ROOMS         = 7,
-    // The room behind LacquerRoomsA's house door; through LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE.
-    LACQUER_ROOMS_B_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL = 8,
+    LACQUER_ROOMS_B_HOUSE                    = 1, // The room behind Xian's
+                                                  // house door; through
+                                                  // XIAN_TO_HOUSE.
+    LACQUER_ROOMS_B_HOUSE_NORTH              = 2, // The room holds the hsus
+                                                  // house; through
+                                                  // XIAN_TO_HOUSE_NORTH.
+    LACQUER_ROOMS_B_FROM_XIAN_EAST           = 3,
+    LACQUER_ROOMS_B_INN_SOUTH                = 4, // The room holds the inn;
+                                                  // through XIAN_TO_INN.
+    LACQUER_ROOMS_B_INN_GUEST_ROOMS_FROM_INN = 5,
+    LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP = 6,    // Through
+                                               // XIAN_TO_WEAPON_AND_ARMOR_SHOP.
+    LACQUER_ROOMS_B_INN_FROM_INN_GUEST_ROOMS = 7, // The room holds the inn.
+    LACQUER_ROOMS_B_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL = 8, // The room behind
+                                                          // LacquerRoomsA's
+                                                          // house door; through
+    // LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE.
 };
 
 // SceneIdLacquerRoomsB's exits.
@@ -2304,9 +2376,13 @@ enum
     LAMA_TEMPLE_FROM_WORLD_MAP                  = 1,
     LAMA_TEMPLE_FROM_LACQUER_ROOMS_A_HAMAS_ROOM = 2,
     LAMA_TEMPLE_FROM_ALPINE_CROSSING            = 3,
-    // In front of the traveling healer, where a party defeated anywhere in Lama Temple wakes (its
-    // return point in field/return_rules.s).
-    LAMA_TEMPLE_AFTER_DEFEAT                    = 5,
+    LAMA_TEMPLE_AFTER_DEFEAT                    = 5, // In front of the
+                                                     // traveling healer, where
+                                                     // a party defeated
+                                                     // anywhere in Lama Temple
+                                                     // wakes (its return point
+                                                     // in
+                                                     // field/return_rules.s).
 };
 
 // SceneIdLamaTemple's exits.
@@ -2631,9 +2707,9 @@ enum
 enum
 {
     KALAY_SANCTUM_FROM_KALAY   = 1,
-    // Behind the counter, where a party defeated in Kalay wakes (its return point in
-    // field/return_rules.s).
-    KALAY_SANCTUM_AFTER_DEFEAT = 2,
+    KALAY_SANCTUM_AFTER_DEFEAT = 2, // Behind the counter, where a party
+                                    // defeated in Kalay wakes (its return point
+                                    // in field/return_rules.s).
 };
 
 // SceneIdKalaySanctum's exits.
@@ -2733,8 +2809,10 @@ enum
 // SceneIdRockRooms's entrances and exits.
 enum
 {
-    // The house at the gate to Suhalla, the one room of the rooms map that is not Lunpa's.
-    ROCK_ROOMS_FROM_SUHALLA_GATE_CHECKPOINT = 10,
+    ROCK_ROOMS_FROM_SUHALLA_GATE_CHECKPOINT = 10, // The house at the gate to
+                                                  // Suhalla, the one room of
+                                                  // the rooms map that is not
+                                                  // Lunpa's.
 };
 
 // SceneIdWestLunpaCave's entrances.
@@ -2742,8 +2820,9 @@ enum
 {
     WEST_LUNPA_CAVE_FROM_WORLD_MAP    = 1,
     WEST_LUNPA_CAVE_FROM_LUNPA        = 2,
-    // WEST_LUNPA_CAVE_FROM_LUNPA again with a shorter camera; no exit leads here.
-    WEST_LUNPA_CAVE_FROM_LUNPA_UNUSED = 3,
+    WEST_LUNPA_CAVE_FROM_LUNPA_UNUSED = 3, // WEST_LUNPA_CAVE_FROM_LUNPA again
+                                           // with a shorter camera; no exit
+                                           // leads here.
 };
 
 // SceneIdWestLunpaCave's exits.
@@ -2865,22 +2944,22 @@ enum
     SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_MONSTERS    = 13,
     SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_TURN        = 14,
     SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK  = 15,
-    // scShipRoomsFightRowingDeckMonsters
-    SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE          = 16,
+    SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE =
+        16, // scShipRoomsFightRowingDeckMonsters
     SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SECOND_ATTACK = 17,
+    SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE =
+        18, // scShipRoomsFightRowingDeckMonsters
+    SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK = 19,
     // scShipRoomsFightRowingDeckMonsters
-    SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE         = 18,
-    SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK  = 19,
-    // scShipRoomsFightRowingDeckMonsters
-    SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE          = 20,
-    SHIP_ROOMS_FROM_WORLD_MAP                                 = 21,
-    SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_ISLAND      = 22,
-    SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND              = 23,
-    SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SWITCH_TEAMS  = 24,
-    // Where a defeat in the monster attacks or the Kraken battle returns the party
-    // (MainRoutineStateWork.restartEntrance): the voyage's flags are cleared and the party goes up
-    // on deck.
-    SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT                    = 30,
+    SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE         = 20,
+    SHIP_ROOMS_FROM_WORLD_MAP                                = 21,
+    SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_ISLAND     = 22,
+    SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND             = 23,
+    SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SWITCH_TEAMS = 24,
+    SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT =
+        30, // Where a defeat in the monster attacks or the Kraken battle
+            // returns the party (MainRoutineStateWork.restartEntrance): the
+            // voyage's flags are cleared and the party goes up on deck.
 };
 
 // SceneIdShipRooms's exits.
@@ -3066,9 +3145,11 @@ enum
 {
     CROSSBONE_ISLE_FLOATING_LOGS_FROM_CROSSBONE_ISLE_NINTH_FLOOR_EAST = 1,
     CROSSBONE_ISLE_FLOATING_LOGS_FROM_CROSSBONE_ISLE_NINTH_FLOOR_WEST = 2,
-    // The middle of the room, facing south. No exit leads to it: only the debug scene selector,
-    // which exits to any entrance from 0 to 99, reaches it.
-    CROSSBONE_ISLE_FLOATING_LOGS_MIDDLE                               = 99,
+    CROSSBONE_ISLE_FLOATING_LOGS_MIDDLE = 99, // The middle of the room, facing
+                                              // south. No exit leads to it:
+                                              // only the debug scene selector,
+                                              // which exits to any entrance
+                                              // from 0 to 99, reaches it.
 };
 
 // SceneIdCrossboneIsleFloatingLogs's exits.
@@ -3283,9 +3364,11 @@ enum
     TOLBI_FROM_COLOSSEUM_ENTRANCE    = 12,
     TOLBI_FROM_LUCKY_DICE            = 13,
     TOLBI_FROM_TOLBI_SPRING          = 20,
-    // Beside the sprout on the town's east side, facing north. No exit leads to it: only the debug
-    // scene selector, which exits to any entrance from 0 to 99, reaches it.
-    TOLBI_DEBUG_BY_SPROUT            = 30,
+    TOLBI_DEBUG_BY_SPROUT            = 30, // Beside the sprout on the town's
+                                           // east side, facing north. No exit
+                                           // leads to it: only the debug scene
+                                           // selector, which exits to any
+                                           // entrance from 0 to 99, reaches it.
 };
 
 // SceneIdTolbi's exits.
@@ -3310,24 +3393,31 @@ enum
 // SceneIdStuccoRoomsB's entrances.
 enum
 {
-    // The room behind Tolbi's house east door; through TOLBI_TO_HOUSE_EAST.
-    STUCCO_ROOMS_B_HOUSE_EAST                            = 1,
-    // The room behind Tolbi's house north door; through TOLBI_TO_HOUSE_NORTH.
-    STUCCO_ROOMS_B_HOUSE_NORTH                           = 2,
-    // The room behind Tolbi's house southeast door; through TOLBI_TO_HOUSE_SOUTHEAST.
-    STUCCO_ROOMS_B_HOUSE_SOUTHEAST                       = 3,
-    // The room behind Tolbi's house northwest door; through TOLBI_TO_HOUSE_NORTHWEST.
-    STUCCO_ROOMS_B_HOUSE_NORTHWEST                       = 4,
-    // The room behind Tolbi's house southwest door; through TOLBI_TO_HOUSE_SOUTHWEST.
-    STUCCO_ROOMS_B_HOUSE_SOUTHWEST                       = 5,
-    // Through TOLBI_TO_WEAPON_AND_ARMOR_SHOP.
-    STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP                 = 6,
-    // The room behind Tolbi's sanctum door; the room holds the sanctum; through TOLBI_TO_SANCTUM.
-    STUCCO_ROOMS_B_SANCTUM                               = 8,
+    STUCCO_ROOMS_B_HOUSE_EAST            = 1, // The room behind Tolbi's house
+                                              // east door; through
+                                              // TOLBI_TO_HOUSE_EAST.
+    STUCCO_ROOMS_B_HOUSE_NORTH           = 2, // The room behind Tolbi's house
+                                              // north door; through
+                                              // TOLBI_TO_HOUSE_NORTH.
+    STUCCO_ROOMS_B_HOUSE_SOUTHEAST       = 3, // The room behind Tolbi's house
+                                              // southeast door; through
+                                              // TOLBI_TO_HOUSE_SOUTHEAST.
+    STUCCO_ROOMS_B_HOUSE_NORTHWEST       = 4, // The room behind Tolbi's house
+                                              // northwest door; through
+                                              // TOLBI_TO_HOUSE_NORTHWEST.
+    STUCCO_ROOMS_B_HOUSE_SOUTHWEST       = 5, // The room behind Tolbi's house
+                                              // southwest door; through
+                                              // TOLBI_TO_HOUSE_SOUTHWEST.
+    STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP = 6, // Through
+                                              // TOLBI_TO_WEAPON_AND_ARMOR_SHOP.
+    STUCCO_ROOMS_B_SANCTUM               = 8, // The room behind Tolbi's sanctum
+                                              // door; the room holds the
+                                              // sanctum; through
+                                              // TOLBI_TO_SANCTUM.
     // The room behind Tolbi's inn door; through TOLBI_TO_INN.
-    STUCCO_ROOMS_B_INN                                   = 9,
-    STUCCO_ROOMS_B_INN_FROM_INN_PASSAGE                  = 10,
-    STUCCO_ROOMS_B_INN_PASSAGE_FROM_INN                  = 11,
+    STUCCO_ROOMS_B_INN                   = 9,
+    STUCCO_ROOMS_B_INN_FROM_INN_PASSAGE  = 10,
+    STUCCO_ROOMS_B_INN_PASSAGE_FROM_INN  = 11,
     STUCCO_ROOMS_B_INN_PASSAGE_FROM_GUEST_ROOM_SOUTHWEST = 12,
     STUCCO_ROOMS_B_INN_PASSAGE_FROM_GUEST_ROOM_SOUTHEAST = 13,
     STUCCO_ROOMS_B_INN_PASSAGE_FROM_GUEST_ROOM_NORTHWEST = 14,
@@ -3336,8 +3426,7 @@ enum
     STUCCO_ROOMS_B_GUEST_ROOM_SOUTHWEST_FROM_INN_PASSAGE = 17,
     STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_FROM_INN_PASSAGE = 18,
     STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_FROM_INN_PASSAGE = 19,
-    // The room holds the sanctum.
-    STUCCO_ROOMS_B_SANCTUM_NORTH                         = 30,
+    STUCCO_ROOMS_B_SANCTUM_NORTH = 30, // The room holds the sanctum.
 };
 
 // SceneIdStuccoRoomsB's exits.
@@ -3368,12 +3457,11 @@ enum
 // SceneIdStuccoRoomsC's entrances.
 enum
 {
-    STUCCO_ROOMS_C_LUCKY_DICE_FROM_TOLBI    = 10,
-    STUCCO_ROOMS_C_LUCKY_WHEELS_FROM_TOLBI  = 11,
-    // scStuccoRoomsCOfferLuckyWheels
-    STUCCO_ROOMS_C_AFTER_OFFER_LUCKY_WHEELS = 12,
-    // scStuccoRoomsCOfferLuckyDice
-    STUCCO_ROOMS_C_AFTER_OFFER_LUCKY_DICE   = 13,
+    STUCCO_ROOMS_C_LUCKY_DICE_FROM_TOLBI   = 10,
+    STUCCO_ROOMS_C_LUCKY_WHEELS_FROM_TOLBI = 11,
+    STUCCO_ROOMS_C_AFTER_OFFER_LUCKY_WHEELS =
+        12, // scStuccoRoomsCOfferLuckyWheels
+    STUCCO_ROOMS_C_AFTER_OFFER_LUCKY_DICE = 13, // scStuccoRoomsCOfferLuckyDice
 };
 
 // SceneIdStuccoRoomsC's exits.
@@ -3425,9 +3513,16 @@ enum
     BABI_PALACE_SHEBAS_LANDING_FROM_CARPET_ROOM    = 43,
     BABI_PALACE_SHEBAS_LANDING_FROM_SHEBAS_ROOM    = 44,
     BABI_PALACE_SHEBAS_ROOM_FROM_SHEBAS_LANDING    = 45,
-    // In no table row and led to by no exit or script: only the debug scene selector, which exits
-    // to any entrance by number, reaches it. Arriving by it sets FLAG_BABI_SAVED.
-    BABI_PALACE_AFTER_BABI_SAVED                   = 90,
+    BABI_PALACE_AFTER_BABI_SAVED                   = 90, // In no table row and
+                                                         // led to by no exit or
+                                                         // script: only the
+                                                         // debug scene
+                                                         // selector, which
+                                                         // exits to any
+                                                         // entrance by number,
+                                                         // reaches it. Arriving
+                                                         // by it sets
+                                                         // FLAG_BABI_SAVED.
     // As BABI_PALACE_AFTER_BABI_SAVED, and it sets FLAG_COLOSSO_OVER as well.
     BABI_PALACE_AFTER_COLOSSO                      = 91,
     BABI_PALACE_FROM_COLOSSEUM_AZART_MATCH         = 98,
@@ -3569,10 +3664,12 @@ enum
     COLOSSEUM_AZART_MATCH_RACE_FROM_LEND_A_HAND = 1,
     COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST   = 2,
     COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM        = 3,
-    // The return from the battle with Azart when Isaac wins.
-    COLOSSEUM_AZART_MATCH_AFTER_MATCH_WON       = 4,
-    // The return from the battle with Azart when Isaac loses.
-    COLOSSEUM_AZART_MATCH_AFTER_MATCH_LOST      = 5,
+    COLOSSEUM_AZART_MATCH_AFTER_MATCH_WON       = 4, // The return from the
+                                                     // battle with Azart when
+                                                     // Isaac wins.
+    COLOSSEUM_AZART_MATCH_AFTER_MATCH_LOST      = 5, // The return from the
+                                                     // battle with Azart when
+                                                     // Isaac loses.
 };
 
 // SceneIdColosseumAzartMatch's exits.
@@ -3590,10 +3687,12 @@ enum
     COLOSSEUM_SATRAGE_MATCH_RACE_FROM_LEND_A_HAND = 1,
     COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST   = 2,
     COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_WEST   = 3,
-    // The return from the battle with Satrage when Isaac wins.
-    COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_WON       = 4,
-    // The return from the battle with Satrage when Isaac loses.
-    COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_LOST      = 5,
+    COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_WON       = 4, // The return from the
+                                                       // battle with Satrage
+                                                       // when Isaac wins.
+    COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_LOST      = 5, // The return from the
+                                                       // battle with Satrage
+                                                       // when Isaac loses.
 };
 
 // SceneIdColosseumSatrageMatch's exits.
@@ -3611,10 +3710,12 @@ enum
     COLOSSEUM_NAVAMPA_MATCH_RACE_FROM_LEND_A_HAND = 1,
     COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH  = 2,
     COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_NORTH  = 3,
-    // The return from the battle with Navampa when Isaac wins.
-    COLOSSEUM_NAVAMPA_MATCH_AFTER_MATCH_WON       = 4,
-    // The return from the battle with Navampa when Isaac loses.
-    COLOSSEUM_NAVAMPA_MATCH_AFTER_MATCH_LOST      = 5,
+    COLOSSEUM_NAVAMPA_MATCH_AFTER_MATCH_WON       = 4, // The return from the
+                                                       // battle with Navampa
+                                                       // when Isaac wins.
+    COLOSSEUM_NAVAMPA_MATCH_AFTER_MATCH_LOST      = 5, // The return from the
+                                                       // battle with Navampa
+                                                       // when Isaac loses.
 };
 
 // SceneIdColosseumNavampaMatch's exits.
@@ -3848,8 +3949,8 @@ enum
     LUNPA_FORTRESS_GATES_FROM_LUNPA_FORTRESS_GROUND_FLOOR = 1,
     LUNPA_FORTRESS_GATES_FROM_LUNPA                       = 2,
     LUNPA_FORTRESS_GATES_FROM_LUNPA_FORTRESS_TOADONPA     = 3,
-    // where a guard who catches the party in the fortress sends it:
-    LUNPA_FORTRESS_GATES_AFTER_CAUGHT                     = 4,
+    LUNPA_FORTRESS_GATES_AFTER_CAUGHT = 4, // where a guard who catches the
+                                           // party in the fortress sends it:
     // "You're on your way out now!" (scLunpaFortressGuardThrowsPartyOut)
 };
 
@@ -3937,10 +4038,14 @@ enum
     LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_FROM_SOUTH_PASSAGE        = 22,
     LUNPA_FORTRESS_UPPER_FLOOR_TONIC_ROOM_FROM_DONPAS_ROOM            = 23,
     LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_TONIC_ROOM            = 24,
-    // no exit or script leads here
-    LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_UNUSED                  = 30,
-    // Where the party comes back after the battle with the three guards in the guard room.
-    LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_AFTER_BATTLE                = 31,
+    LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_UNUSED = 30, // no exit or script
+                                                           // leads here
+    LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_AFTER_BATTLE =
+        31,                                                // Where the party
+            // comes back after the
+            // battle with the
+            // three guards in the
+            // guard room.
 };
 
 // SceneIdLunpaFortressUpperFloor's exits.
@@ -4000,8 +4105,8 @@ enum
     LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTH     = 1,
     LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTHEAST = 2,
     LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTHWEST = 3,
-    // Where the party comes back after the battle with Toadonpa.
-    LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE                       = 4,
+    LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE = 4, // Where the party comes back
+                                              // after the battle with Toadonpa.
 };
 
 // SceneIdLunpaFortressToadonpa's exits.
@@ -4071,13 +4176,16 @@ enum
     SUHALLA_FROM_SHOP        = 3,
     SUHALLA_FROM_HOUSE_SOUTH = 4,
     SUHALLA_FROM_HOUSE_EAST  = 5,
-    // In the table at (120, 272), facing east, but led to by no exit.
-    SUHALLA_SIXTH_UNUSED     = 6,
+    SUHALLA_SIXTH_UNUSED     = 6,  // In the table at (120, 272), facing east,
+                                   // but led to by no exit.
     SUHALLA_FROM_WORLD_MAP   = 10,
-    // In no table row and led to by no exit or script: only the debug scene selector reaches it.
-    // Arriving by it sets FLAG_BABI_SPOKE_AFTER_COLOSSO, marking Babi's audience as held, as Babi's
-    // Palace's BABI_PALACE_AFTER_COLOSSO sets the story's flags up to Colosso.
-    SUHALLA_AFTER_BABI_SPOKE = 90,
+    SUHALLA_AFTER_BABI_SPOKE = 90, // In no table row and led to by no exit or
+                                   // script: only the debug scene selector
+                                   // reaches it. Arriving by it sets
+                                   // FLAG_BABI_SPOKE_AFTER_COLOSSO, marking
+                                   // Babi's audience as held, as Babi's
+                                   // Palace's BABI_PALACE_AFTER_COLOSSO sets
+                                   // the story's flags up to Colosso.
 };
 
 // SceneIdSuhalla's exits.
@@ -4097,17 +4205,22 @@ enum
 enum
 {
     TIMBER_ROOMS_A_INN                      = 1,
-    // The room behind Suhalla's sanctum door; the room holds the sanctum; through
-    // SUHALLA_TO_SANCTUM.
-    TIMBER_ROOMS_A_SANCTUM                  = 2,
-    // The shop behind Suhalla's south-west door; through SUHALLA_TO_SHOP.
-    TIMBER_ROOMS_A_SHOP                     = 3,
-    // The room behind Suhalla's house south door; through SUHALLA_TO_HOUSE_SOUTH.
-    TIMBER_ROOMS_A_HOUSE_SOUTH              = 4,
-    // The room behind Suhalla's house east door; through SUHALLA_TO_HOUSE_EAST.
-    TIMBER_ROOMS_A_HOUSE_EAST               = 5,
-    // Before the priest in Suhalla Sanctum, where a party defeated in Suhalla wakes.
-    TIMBER_ROOMS_A_SANCTUM_NORTH            = 6,
+    TIMBER_ROOMS_A_SANCTUM                  = 2, // The room behind Suhalla's
+                                                 // sanctum door; the room holds
+                                                 // the sanctum; through
+                                                 // SUHALLA_TO_SANCTUM.
+    TIMBER_ROOMS_A_SHOP                     = 3, // The shop behind Suhalla's
+                                                 // south-west door; through
+                                                 // SUHALLA_TO_SHOP.
+    TIMBER_ROOMS_A_HOUSE_SOUTH              = 4, // The room behind Suhalla's
+                                                 // house south door; through
+                                                 // SUHALLA_TO_HOUSE_SOUTH.
+    TIMBER_ROOMS_A_HOUSE_EAST               = 5, // The room behind Suhalla's
+                                                 // house east door; through
+                                                 // SUHALLA_TO_HOUSE_EAST.
+    TIMBER_ROOMS_A_SANCTUM_NORTH            = 6, // Before the priest in Suhalla
+                                                 // Sanctum, where a party
+                                                 // defeated in Suhalla wakes.
     // No exit leads here.
     TIMBER_ROOMS_A_SHOP_UNUSED              = 7,
     TIMBER_ROOMS_A_INN_FROM_GUEST_ROOM_WEST = 10,
@@ -4116,9 +4229,14 @@ enum
     TIMBER_ROOMS_A_GUEST_ROOM_EAST_FROM_INN = 13,
     TIMBER_ROOMS_A_INN_FROM_LOFT            = 14,
     TIMBER_ROOMS_A_LOFT_FROM_INN            = 15,
-    // In no table row and led to by no exit or script: only the debug scene selector reaches it.
-    // Arriving by it marks Babi's audience as held, as SUHALLA_AFTER_BABI_SPOKE does.
-    TIMBER_ROOMS_A_AFTER_BABI_SPOKE         = 90,
+    TIMBER_ROOMS_A_AFTER_BABI_SPOKE         = 90, // In no table row and led to
+                                                  // by no exit or script: only
+                                                  // the debug scene selector
+                                                  // reaches it. Arriving by it
+                                                  // marks Babi's audience as
+                                                  // held, as
+                                                  // SUHALLA_AFTER_BABI_SPOKE
+                                                  // does.
 };
 
 // SceneIdTimberRoomsA's exits.
@@ -4431,8 +4549,8 @@ enum
     TIMBER_ROOMS_B_FROM_LALIVERO_SOUTH                           = 9,
     TIMBER_ROOMS_B_FROM_LALIVERO_EAST_SOUTHEAST                  = 10,
     TIMBER_ROOMS_B_FROM_LALIVERO_NORTHEAST                       = 11,
-    // stepping in makes the sanctum where a defeated party wakes
-    TIMBER_ROOMS_B_SANCTUM                                       = 12,
+    TIMBER_ROOMS_B_SANCTUM = 12, // stepping in makes the sanctum where a
+                                 // defeated party wakes
 };
 
 // SceneIdTimberRoomsB's exits.
@@ -4465,8 +4583,9 @@ enum
     TIMBER_ROOMS_C_GUEST_ROOM_EAST_FROM_INN_UPSTAIRS = 29,
     TIMBER_ROOMS_C_FROM_LALIVERO_NORTHWEST           = 30,
     TIMBER_ROOMS_C_FROM_LEMURIAN_SHIP                = 31,
-    // back from Venus Lighthouse, the party is led straight to Faran
-    TIMBER_ROOMS_C_FROM_VENUS_LIGHTHOUSE_AERIE       = 99,
+    TIMBER_ROOMS_C_FROM_VENUS_LIGHTHOUSE_AERIE = 99, // back from Venus
+                                                     // Lighthouse, the party is
+                                                     // led straight to Faran
 };
 
 // SceneIdTimberRoomsC's exits.
@@ -4646,129 +4765,157 @@ enum
 // SceneIdVenusLighthouseThirdFloor's entrances.
 enum
 {
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST  = 1,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_FROM_SPARKLING_PASSAGES             = 2,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_FROM_SPARKLING_PASSAGES              = 3,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_NORTHWEST_ROOM             = 4,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_DRAGON_SCALES              = 5,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_DRIFTING_FLOOR             = 6,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST = 7,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_FROM_DRIFTING_FLOOR                 = 8,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_SPARKLING_PASSAGES             = 9,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST = 10,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_SOUTHWEST_ROOM                 = 11,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST       = 12,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST       = 13,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_PILLAR_SOCKETS                 = 14,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_FROM_DRIFTING_FLOOR                 = 15,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_FROM_WEST_ROOM                      = 16,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR                 = 17,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_FROM_PILLAR_SOCKETS                      = 18,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHWEST       = 19,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_EAST_NORTHEAST  = 20,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST =
+        1,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_FROM_SPARKLING_PASSAGES = 2,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_FROM_SPARKLING_PASSAGES  = 3,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_NORTHWEST_ROOM = 4,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_DRAGON_SCALES  = 5,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_DRIFTING_FLOOR = 6,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST =
+        7,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_FROM_DRIFTING_FLOOR     = 8,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_SPARKLING_PASSAGES = 9,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST =
+        10,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_SOUTHWEST_ROOM = 11,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST =
+        12,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST =
+        13,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_PILLAR_SOCKETS = 14,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_FROM_DRIFTING_FLOOR = 15,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_FROM_WEST_ROOM      = 16,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR = 17,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_FROM_PILLAR_SOCKETS      = 18,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHWEST =
+        19,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_EAST_NORTHEAST =
+        20,
 };
 
 // SceneIdVenusLighthouseThirdFloor's exits.
 enum
 {
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST  = 1,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_TO_SPARKLING_PASSAGES             = 2,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_TO_SPARKLING_PASSAGES              = 3,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_NORTHWEST_ROOM             = 4,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRAGON_SCALES              = 5,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRIFTING_FLOOR             = 6,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST = 7,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_TO_DRIFTING_FLOOR                 = 8,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SPARKLING_PASSAGES             = 9,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST = 10,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SOUTHWEST_ROOM                 = 11,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST       = 12,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST       = 13,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_PILLAR_SOCKETS                 = 14,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_DRIFTING_FLOOR                 = 15,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_WEST_ROOM                      = 16,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR                 = 17,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_TO_PILLAR_SOCKETS                      = 18,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHWEST       = 19,
-    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_EAST_NORTHEAST  = 20,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST =
+        1,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_TO_SPARKLING_PASSAGES = 2,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_TO_SPARKLING_PASSAGES  = 3,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_NORTHWEST_ROOM = 4,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRAGON_SCALES  = 5,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRIFTING_FLOOR = 6,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST =
+        7,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_TO_DRIFTING_FLOOR     = 8,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SPARKLING_PASSAGES = 9,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST =
+        10,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SOUTHWEST_ROOM = 11,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST =
+        12,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST =
+        13,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_PILLAR_SOCKETS = 14,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_DRIFTING_FLOOR = 15,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_WEST_ROOM      = 16,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR = 17,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_TO_PILLAR_SOCKETS      = 18,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHWEST =
+        19,
+    VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_EAST_NORTHEAST =
+        20,
 };
 
 // SceneIdVenusLighthouseFourthFloor's entrances.
 enum
 {
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST  = 1,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_FROM_WALL_SWITCHES                        = 2,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLARS                        = 3,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST = 4,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST = 5,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PSYNERGY_STONE                 = 6,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST       = 7,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLAR_SOCKETS_EAST            = 8,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST       = 9,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_GAIA_BLADE_WEST                = 10,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_GAIA_BLADE_EAST                = 11,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLAR_SOCKETS_SOUTH           = 12,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_FROM_WALL_SWITCHES_WEST                = 13,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_FROM_WALL_SWITCHES_EAST                = 14,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_FROM_WALL_SWITCHES_SOUTH           = 15,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_FROM_WALL_SWITCHES_EAST            = 16,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_FROM_WALL_SWITCHES                 = 17,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST       = 18,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_EAST_NORTHEAST  = 19,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PSYNERGY_STONE_RISING          = 20,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST =
+        1,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_FROM_WALL_SWITCHES = 2,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLARS = 3,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST =
+        4,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST =
+        5,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PSYNERGY_STONE = 6,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST =
+        7,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLAR_SOCKETS_EAST = 8,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST =
+        9,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_GAIA_BLADE_WEST      = 10,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_GAIA_BLADE_EAST      = 11,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLAR_SOCKETS_SOUTH = 12,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_FROM_WALL_SWITCHES_WEST      = 13,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_FROM_WALL_SWITCHES_EAST      = 14,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_FROM_WALL_SWITCHES_SOUTH = 15,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_FROM_WALL_SWITCHES_EAST  = 16,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_FROM_WALL_SWITCHES       = 17,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST =
+        18,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_EAST_NORTHEAST =
+        19,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PSYNERGY_STONE_RISING = 20,
 };
 
 // SceneIdVenusLighthouseFourthFloor's exits.
 enum
 {
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST  = 1,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_TO_WALL_SWITCHES                        = 2,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLARS                        = 3,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST = 4,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST = 5,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PSYNERGY_STONE                 = 6,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST       = 7,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_EAST            = 8,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST       = 9,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_WEST                = 10,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_EAST                = 11,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_SOUTH           = 12,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_WEST                = 13,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_EAST                = 14,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_SOUTH           = 15,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_EAST            = 16,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES                 = 17,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST       = 18,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_EAST_NORTHEAST  = 19,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES_RISING          = 20,
-    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_AERIE                       = 21,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST =
+        1,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_TO_WALL_SWITCHES = 2,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLARS = 3,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST =
+        4,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST =
+        5,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PSYNERGY_STONE           = 6,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST = 7,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_EAST      = 8,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST = 9,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_WEST      = 10,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_EAST      = 11,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_SOUTH = 12,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_WEST      = 13,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_EAST      = 14,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_SOUTH = 15,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_EAST  = 16,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES       = 17,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST =
+        18,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_EAST_NORTHEAST =
+        19,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES_RISING = 20,
+    VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_AERIE              = 21,
 };
 
 // SceneIdVenusLighthouseAerie's entrances and exits.
 enum
 {
     VENUS_LIGHTHOUSE_AERIE_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR = 1,
-    // After Saturos and Menardi.
-    VENUS_LIGHTHOUSE_AERIE_AFTER_FIRST_BATTLE                 = 2,
-    // After their fused form.
-    VENUS_LIGHTHOUSE_AERIE_AFTER_SECOND_BATTLE                = 3,
-    VENUS_LIGHTHOUSE_AERIE_FROM_WORLD_MAP                     = 4,
-    // After either battle is lost.
-    VENUS_LIGHTHOUSE_AERIE_AFTER_DEFEAT                       = 9,
+    VENUS_LIGHTHOUSE_AERIE_AFTER_FIRST_BATTLE  = 2, // After Saturos and
+                                                    // Menardi.
+    VENUS_LIGHTHOUSE_AERIE_AFTER_SECOND_BATTLE = 3, // After their fused form.
+    VENUS_LIGHTHOUSE_AERIE_FROM_WORLD_MAP      = 4,
+    VENUS_LIGHTHOUSE_AERIE_AFTER_DEFEAT        = 9, // After either battle is
+                                                    // lost.
     // The world map sends the party back here after its lighthouse cut.
-    VENUS_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT                   = 93,
-    VENUS_LIGHTHOUSE_AERIE_TO_WORLD_MAP                       = 1,
-    VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_C                  = 2,
-    VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_B                  = 9,
+    VENUS_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT    = 93,
+    VENUS_LIGHTHOUSE_AERIE_TO_WORLD_MAP        = 1,
+    VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_C   = 2,
+    VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_B   = 9,
 };
 
 // SceneIdLemurianShip's entrances.
 enum
 {
     LEMURIAN_SHIP_FROM_TIMBER_ROOMS_C = 1,
-    // In no table row and led to by no exit: only the debug scene selector, which exits to any
-    // entrance from 0 to 99, reaches it. Arriving by it hands the leader the Black Orb.
-    LEMURIAN_SHIP_WITH_BLACK_ORB      = 99,
+    LEMURIAN_SHIP_WITH_BLACK_ORB      = 99, // In no table row and led to by no
+                                            // exit: only the debug scene
+                                            // selector, which exits to any
+                                            // entrance from 0 to 99, reaches
+                                            // it. Arriving by it hands the
+                                            // leader the Black Orb.
 };
 
 // SceneIdLemurianShip's exits.

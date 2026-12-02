@@ -1,10 +1,14 @@
-// Where on the screen an effect draws: points and units projected through the battle camera, each
-// set 16 pixels higher. Also btEffectRunByIdRange, which runs the casting impacts, the plain
-// attacks and the critical hits by effect kind; their own files draw them. Part of battle_effect.c.
+// Where on the screen an effect draws: points and units projected through the
+// battle camera, each set 16 pixels higher. Also btEffectRunByIdRange, which
+// runs the casting impacts, the plain attacks and the critical hits by effect
+// kind; their own files draw them. Part of battle_effect.c.
 
-// Unused: moves a particle one tick in three dimensions, as btParticleAdvanceWithGravity3D does,
-// which the effects call; nothing calls this copy.
-UNUSED void btEffectPosAdvanceWithGravity3D(PARTICLE *particle, Sint32 damping, Sint32 gravity)
+// Unused: moves a particle one tick in three dimensions, as
+// btParticleAdvanceWithGravity3D does, which the effects call; nothing calls
+// this copy.
+UNUSED void btEffectPosAdvanceWithGravity3D(PARTICLE *particle,
+                                            Sint32    damping,
+                                            Sint32    gravity)
 {
     Sint32 vx    = particle->velocityX;
     Sint32 vy    = particle->velocityY;
@@ -19,9 +23,11 @@ UNUSED void btEffectPosAdvanceWithGravity3D(PARTICLE *particle, Sint32 damping, 
                  vz * damping / DAMPING_SCALE);
 }
 
-// Unused: moves a particle one tick on the screen, as btParticleAdvanceWithGravity2D does; nothing
-// calls this copy.
-UNUSED void btEffectPosAdvanceWithGravity2D(PARTICLE *particle, Sint32 damping, Sint32 gravity)
+// Unused: moves a particle one tick on the screen, as
+// btParticleAdvanceWithGravity2D does; nothing calls this copy.
+UNUSED void btEffectPosAdvanceWithGravity2D(PARTICLE *particle,
+                                            Sint32    damping,
+                                            Sint32    gravity)
 {
     Sint32 x             = particle->x;
     Sint32 vx            = particle->velocityX;
@@ -33,8 +39,8 @@ UNUSED void btEffectPosAdvanceWithGravity2D(PARTICLE *particle, Sint32 damping, 
     particle->velocityY  = (vy + gravity) * damping / DAMPING_SCALE;
 }
 
-// Projects a 16.16 point onto the screen through the current transform, 16 pixels higher; returns
-// syConvert3Dto2D's result.
+// Projects a 16.16 point onto the screen through the current transform, 16
+// pixels higher; returns syConvert3Dto2D's result.
 Sint32 btEffectPosProjectPoint(const void *point, SCREEN_POINT *pos)
 {
     Sint32 result  = syConvert3Dto2D(point, fdScreenPointCoordinates(pos));
@@ -42,7 +48,8 @@ Sint32 btEffectPosProjectPoint(const void *point, SCREEN_POINT *pos)
     return result;
 }
 
-// Projects a unit's sprite onto the screen, raised by half its height, 16 pixels higher.
+// Projects a unit's sprite onto the screen, raised by half its height, 16
+// pixels higher.
 void btEffectPosProjectSprite(Sint32 id, SCREEN_POINT *pos)
 {
     btUnitProjectToScreen(id, fdScreenPointCoordinates(pos));
@@ -72,13 +79,15 @@ void btEffectGetTargetsMidpoint(SCREEN_POINT *pos)
 
     state = RamHeapSlots->battleEffect;
     btEffectPosProjectBattler(state->args->targets[0], &first);
-    btEffectPosProjectBattler(state->args->targets[state->args->targetCount - 1], &last);
+    btEffectPosProjectBattler(
+        state->args->targets[state->args->targetCount - 1], &last);
     pos->x     = first.x + (last.x - first.x) / 2;
     pos->y     = first.y;
     pos->depth = first.depth;
 }
 
-// Projects a unit onto the screen, raised by half its height, from the battle camera.
+// Projects a unit onto the screen, raised by half its height, from the battle
+// camera.
 Sint32 btUnitProjectToScreen(Sint32 unit, Sint32 *screen)
 {
     BATTLE_CAMERA *camera;
@@ -90,12 +99,14 @@ Sint32 btUnitProjectToScreen(Sint32 unit, Sint32 *screen)
     object = btObjectGetStub(unit)->object;
     sprite = btActorGetSpriteStub(object, 0);
     EFFECT_VIEW_FROM_CAMERA(camera);
-    scale      = syMulFX(syConvert3Dto2D(&object->x, screen), sprite->scale);
-    screen[1] -= syMulFX(scale, FIXEDtoINT(btUnitGetEffectHeightStub(unit)) >> 1);
+    scale = syMulFX(syConvert3Dto2D(&object->x, screen), sprite->scale);
+    screen[1] -=
+        syMulFX(scale, FIXEDtoINT(btUnitGetEffectHeightStub(unit)) >> 1);
     return 0;
 }
 
-// Unused: reads the held keys when the first target is an enemy and does nothing with them.
+// Unused: reads the held keys when the first target is an enemy and does
+// nothing with them.
 UNUSED void btEffectReadKeysForEnemyTarget(void)
 {
     BATTLE_EFFECT_STATE *state;
@@ -104,19 +115,21 @@ UNUSED void btEffectReadKeysForEnemyTarget(void)
     state = RamHeapSlots->battleEffect;
     args  = state->args;
 
-    // DEAD: nothing uses the held keys read here; the ROM keeps the test and the load.
+    // DEAD: nothing uses the held keys read here; the ROM keeps the test and
+    // the load.
     if (args->targets[0] >= FIRST_ENEMY_UNIT)
         (void)PerWork.data;
 }
 
-// Where the casting impacts' effect kinds start, CASTING_IMPACT_KINDS of them. Below them are the
-// classes' plain attacks (ATTACK_EFFECT), and from EFFECT_ID_CRITICAL_OFFSET on the same attacks
-// landing as critical hits.
+// Where the casting impacts' effect kinds start, CASTING_IMPACT_KINDS of them.
+// Below them are the classes' plain attacks (ATTACK_EFFECT), and from
+// EFFECT_ID_CRITICAL_OFFSET on the same attacks landing as critical hits.
 #define EFFECT_RANGE_CASTING_IMPACT 100
 #define CASTING_IMPACT_KINDS        101
 
-// Runs a battle effect from the second range of kinds: the casting impacts, the plain attacks and
-// their critical hits, and the ball an enemy class throws (ATTACK_EFFECT_BURST).
+// Runs a battle effect from the second range of kinds: the casting impacts, the
+// plain attacks and their critical hits, and the ball an enemy class throws
+// (ATTACK_EFFECT_BURST).
 void btEffectRunByIdRange(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
@@ -135,7 +148,8 @@ void btEffectRunByIdRange(BATTLE_EFFECT_PARM *args)
     {
         btEffectRunCastingImpact(args, impact);
     }
-    else if (kind == EFFECT_ID_CRITICAL_OFFSET + ATTACK_EFFECT_BURST || kind == ATTACK_EFFECT_BURST)
+    else if (kind == EFFECT_ID_CRITICAL_OFFSET + ATTACK_EFFECT_BURST
+             || kind == ATTACK_EFFECT_BURST)
     {
         btEffectRunBallAttack(args);
     }

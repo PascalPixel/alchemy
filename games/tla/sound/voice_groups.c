@@ -1,61 +1,76 @@
-// The voice groups (the sound library's ToneData): one row a voice, its kind, key, length and pan,
-// then its sample, wave pattern, duty or sub-group, and its attack, decay, sustain and release.
+// The voice groups (the sound library's ToneData): one row a voice, its kind,
+// key, length and pan, then its sample, wave pattern, duty or sub-group, and
+// its attack, decay, sustain and release.
 
 #include "sdk/sound_driver_types.h"
 
-#define VOICE_DIRECT(key, length, pan, target, attack, decay, sustain, release)                    \
+#define VOICE_DIRECT(                                                          \
+    key, length, pan, target, attack, decay, sustain, release)                 \
     {0, key, length, pan, target, attack, decay, sustain, release}
-#define VOICE_DIRECT_FIXED(key, length, pan, target, attack, decay, sustain, release)              \
-    {TONEDATA_TYPE_FIX, key, length, pan, target, attack, decay, sustain, release}
-#define VOICE_SQUARE1(key, length, pan, duty, attack, decay, sustain, release)                     \
-    {CGB_CHANNEL_SWEEP_SQUARE,                                                                     \
-     key,                                                                                          \
-     length,                                                                                       \
-     pan,                                                                                          \
-     (const void *)(u32)(duty),                                                                    \
-     attack,                                                                                       \
-     decay,                                                                                        \
-     sustain,                                                                                      \
+#define VOICE_DIRECT_FIXED(                                                    \
+    key, length, pan, target, attack, decay, sustain, release)                 \
+    {TONEDATA_TYPE_FIX,                                                        \
+     key,                                                                      \
+     length,                                                                   \
+     pan,                                                                      \
+     target,                                                                   \
+     attack,                                                                   \
+     decay,                                                                    \
+     sustain,                                                                  \
      release}
-#define VOICE_SQUARE1_ALT(key, length, pan, duty, attack, decay, sustain, release)                 \
-    {CGB_CHANNEL_SWEEP_SQUARE | TONEDATA_TYPE_FIX,                                                 \
-     key,                                                                                          \
-     length,                                                                                       \
-     pan,                                                                                          \
-     (const void *)(u32)(duty),                                                                    \
-     attack,                                                                                       \
-     decay,                                                                                        \
-     sustain,                                                                                      \
+#define VOICE_SQUARE1(key, length, pan, duty, attack, decay, sustain, release) \
+    {CGB_CHANNEL_SWEEP_SQUARE,                                                 \
+     key,                                                                      \
+     length,                                                                   \
+     pan,                                                                      \
+     (const void *)(u32)(duty),                                                \
+     attack,                                                                   \
+     decay,                                                                    \
+     sustain,                                                                  \
      release}
-#define VOICE_SQUARE2_ALT(key, length, pan, duty, attack, decay, sustain, release)                 \
-    {CGB_CHANNEL_SQUARE | TONEDATA_TYPE_FIX,                                                       \
-     key,                                                                                          \
-     length,                                                                                       \
-     pan,                                                                                          \
-     (const void *)(u32)(duty),                                                                    \
-     attack,                                                                                       \
-     decay,                                                                                        \
-     sustain,                                                                                      \
+#define VOICE_SQUARE1_ALT(                                                     \
+    key, length, pan, duty, attack, decay, sustain, release)                   \
+    {CGB_CHANNEL_SWEEP_SQUARE | TONEDATA_TYPE_FIX,                             \
+     key,                                                                      \
+     length,                                                                   \
+     pan,                                                                      \
+     (const void *)(u32)(duty),                                                \
+     attack,                                                                   \
+     decay,                                                                    \
+     sustain,                                                                  \
      release}
-#define VOICE_WAVE_ALT(key, length, pan, target, attack, decay, sustain, release)                  \
-    {CGB_CHANNEL_WAVE | TONEDATA_TYPE_FIX,                                                         \
-     key,                                                                                          \
-     length,                                                                                       \
-     pan,                                                                                          \
-     target,                                                                                       \
-     attack,                                                                                       \
-     decay,                                                                                        \
-     sustain,                                                                                      \
+#define VOICE_SQUARE2_ALT(                                                     \
+    key, length, pan, duty, attack, decay, sustain, release)                   \
+    {CGB_CHANNEL_SQUARE | TONEDATA_TYPE_FIX,                                   \
+     key,                                                                      \
+     length,                                                                   \
+     pan,                                                                      \
+     (const void *)(u32)(duty),                                                \
+     attack,                                                                   \
+     decay,                                                                    \
+     sustain,                                                                  \
      release}
-#define VOICE_NOISE_ALT(key, length, pan, width, attack, decay, sustain, release)                  \
-    {CGB_CHANNEL_NOISE | TONEDATA_TYPE_FIX,                                                        \
-     key,                                                                                          \
-     length,                                                                                       \
-     pan,                                                                                          \
-     (const void *)(u32)(width),                                                                   \
-     attack,                                                                                       \
-     decay,                                                                                        \
-     sustain,                                                                                      \
+#define VOICE_WAVE_ALT(                                                        \
+    key, length, pan, target, attack, decay, sustain, release)                 \
+    {CGB_CHANNEL_WAVE | TONEDATA_TYPE_FIX,                                     \
+     key,                                                                      \
+     length,                                                                   \
+     pan,                                                                      \
+     target,                                                                   \
+     attack,                                                                   \
+     decay,                                                                    \
+     sustain,                                                                  \
+     release}
+#define VOICE_NOISE_ALT(                                                       \
+    key, length, pan, width, attack, decay, sustain, release)                  \
+    {CGB_CHANNEL_NOISE | TONEDATA_TYPE_FIX,                                    \
+     key,                                                                      \
+     length,                                                                   \
+     pan,                                                                      \
+     (const void *)(u32)(width),                                               \
+     attack,                                                                   \
+     decay,                                                                    \
+     sustain,                                                                  \
      release}
 #define VOICE_DRUMS(target) {0x80, 0, 0, 0, target, 0, 0, 0, 0}
 extern const u8              SoundCgbWavePickBass[16];
@@ -270,9 +285,9 @@ const struct ToneData        SoundBgmVoices[128] = {
     VOICE_DRUMS(SoundDrumVoices - 35),
 };
 
-// The drum kit, one voice a key from key 35, in General MIDI's percussion order: bass drums, side
-// stick, snares and clap, then the toms (one sample pitched and panned apart) among the hi-hats,
-// the crash and the ride.
+// The drum kit, one voice a key from key 35, in General MIDI's percussion
+// order: bass drums, side stick, snares and clap, then the toms (one sample
+// pitched and panned apart) among the hi-hats, the crash and the ride.
 const struct ToneData SoundDrumVoices[17] = {
     VOICE_DIRECT(60, 0, 192, SoundWaveAcousticBassDrum, 255, 0, 255, 165),
     VOICE_DIRECT_FIXED(60, 0, 192, SoundWaveBassDrum, 255, 0, 255, 216),

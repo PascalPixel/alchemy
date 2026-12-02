@@ -1,10 +1,11 @@
-// The staff credits, played over the world map after the farewell at Prox: each entrance is one
-// stretch of the credits. Between them the camera flies to each of the four lighthouses and shows
-// its beacon's light (scStaffCreditShowBeacon), and last the four beams meet over Mt. Aleph and a
+// The staff credits, played over the world map after the farewell at Prox: each
+// entrance is one stretch of the credits. Between them the camera flies to each
+// of the four lighthouses and shows its beacon's light
+// (scStaffCreditShowBeacon), and last the four beams meet over Mt. Aleph and a
 // light falls from where they meet; then the scene goes on to the summit.
 //
-// The overlay links the world map's flight, gauge and placed actors as well; what of them the
-// credits never call is marked UNUSED.
+// The overlay links the world map's flight, gauge and placed actors as well;
+// what of them the credits never call is marked UNUSED.
 #include "macros.h"
 #include "field/actor_script.h"
 #include "field/call.h"
@@ -20,11 +21,12 @@
 
 #include "scene/ship_flight.h"
 
-// The beacon's buffer: the glow's or the beams' tiles, then from BEACON_MAPS their maps.
+// The beacon's buffer: the glow's or the beams' tiles, then from BEACON_MAPS
+// their maps.
 #define BEACON_BUFFER_SIZE 24576
 #define BEACON_MAPS        8192
-// The glow is drawn as a 64-pixel square, one byte a pixel, in levels of light 1 to 15, each a
-// colour of the picture palette.
+// The glow is drawn as a 64-pixel square, one byte a pixel, in levels of light
+// 1 to 15, each a colour of the picture palette.
 #define GLOW_GRID_SIZE     64
 #define GLOW_LEVEL_MAX     (PALETTE_COLORS - 1)
 // Two pixels of colour 1, the glow's darkest: the tiles' blank rows.
@@ -35,19 +37,19 @@
 #define BEAM_TILES         256
 // The picture layer's tiles the glow clears before it is drawn.
 #define GLOW_CLEARED_TILES 256
-// Where the four beams meet, in pixels from where the last flight ends: the light there stands west
-// and north of it.
+// Where the four beams meet, in pixels from where the last flight ends: the
+// light there stands west and north of it.
 #define BEAM_MEET_OFFSET_X (-50)
 #define BEAM_MEET_OFFSET_Z (-30)
-// The camera's turn back each tick of the flight home, and each tick of the flight out until the
-// turn ends.
+// The camera's turn back each tick of the flight home, and each tick of the
+// flight out until the turn ends.
 #define FLIGHT_TURN_STEP   (TRIG_TURN / 2048)
 
 // The beams' palette when they light up.
 extern Sint32                     StaffCreditBeamsLightPalette[];
 
-// The beacon light's blend over the map (scStaffCreditBlendBeacon), and whether it has stopped
-// flickering.
+// The beacon light's blend over the map (scStaffCreditBlendBeacon), and whether
+// it has stopped flickering.
 Uint16 StaffCreditBlendLevel      BSS_DATA;
 Uint16 StaffCreditBlendSteady     BSS_DATA;
 // The actors the World Map has placed (world_map_objects.c).
@@ -58,19 +60,19 @@ Uint16 StaffCreditTransitionBlend BSS_DATA;
 Sint16 GaugeShown BSS_DATA        ALIGNED(4);
 Sint16 GaugeVram                  BSS_DATA;
 Sint16 GaugeCountdown             BSS_DATA;
-// The Psynergy gauge's sprite, its tiles as drawn, and the pictures they are drawn from
-// (world_map_gauge.c).
+// The Psynergy gauge's sprite, its tiles as drawn, and the pictures they are
+// drawn from (world_map_gauge.c).
 Uint32                            GaugeSprite[3] BSS_DATA;
 Uint8                             GaugeTiles[8][32] BSS_DATA;
 Uint8                             GaugeSourceTiles[12][32] BSS_DATA;
-// The beacon scene's pictures: the beacons' palettes, the beams' palette, their maps and their
-// tiles.
+// The beacon scene's pictures: the beacons' palettes, the beams' palette, their
+// maps and their tiles.
 extern Uint8                      StaffCreditBeaconPalettes[];
 extern Uint8                      StaffCreditBeamsPalette[];
 extern Uint8                      StaffCreditBeamsMaps[];
 extern Uint8                      StaffCreditBeamsTiles[];
-// Scrolls the credits from the page CREDITS_FROM_PAGE gives (mnCreditsRun, through the overlay's
-// own import row).
+// Scrolls the credits from the page CREDITS_FROM_PAGE gives (mnCreditsRun,
+// through the overlay's own import row).
 void                              scStaffCreditRunCredits(Sint32 mode);
 
 const SCENE_ENTRANCE             *scGetEntrances(void)
@@ -98,21 +100,26 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Sets the layer blend, switching its alpha every two ticks unless StaffCreditBlendSteady is set.
+// Sets the layer blend, switching its alpha every two ticks unless
+// StaffCreditBlendSteady is set.
 void scStaffCreditBlendBeacon(void)
 {
-    scQueueIOWrite16((Uint32)&REG_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
+    scQueueIOWrite16((Uint32)&REG_BLDCNT,
+                     BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
     if ((TickCount & 2) && StaffCreditBlendSteady == 0)
     {
-        scQueueIOWrite16((Uint32)&REG_BLDALPHA, StaffCreditBlendLevel | (BLEND_WEIGHT_MAX - 1));
+        scQueueIOWrite16((Uint32)&REG_BLDALPHA,
+                         StaffCreditBlendLevel | (BLEND_WEIGHT_MAX - 1));
     }
     else
     {
-        scQueueIOWrite16((Uint32)&REG_BLDALPHA, StaffCreditBlendLevel | BLEND_WEIGHT_MAX);
+        scQueueIOWrite16((Uint32)&REG_BLDALPHA,
+                         StaffCreditBlendLevel | BLEND_WEIGHT_MAX);
     }
 }
 
-// Adds a red, green and blue step to each colour of a palette, clamped to 0 to 31.
+// Adds a red, green and blue step to each colour of a palette, clamped to 0 to
+// 31.
 void scStaffCreditStepPaletteColors(
     Uint16 *colors, Sint32 count, Sint32 red, Sint32 green, Sint32 blue)
 {
@@ -140,7 +147,8 @@ void scStaffCreditStepPaletteColors(
     }
 }
 
-// Draws the beacon's glow as rings of light about a corner, brightest at the middle.
+// Draws the beacon's glow as rings of light about a corner, brightest at the
+// middle.
 void scStaffCreditDrawGlowRings(Uint8 *grid, Sint32 count, Sint32 scale)
 {
     Sint32 i            = 0;
@@ -159,8 +167,8 @@ void scStaffCreditDrawGlowRings(Uint8 *grid, Sint32 count, Sint32 scale)
         Sint32 x     = i;
         Sint32 error = i;
 
-        level        = FIXEDtoINT(syCos(i * (TRIG_TURN / 4) / last) * GLOW_LEVEL_MAX);
-        level        = level * scale / toFIXED(1);
+        level = FIXEDtoINT(syCos(i * (TRIG_TURN / 4) / last) * GLOW_LEVEL_MAX);
+        level = level * scale / toFIXED(1);
         if (level > GLOW_LEVEL_MAX)
             level = GLOW_LEVEL_MAX;
         if (level <= 0)
@@ -201,11 +209,12 @@ extern Sint32 StaffCreditEndZooms[];
 extern Uint8  StaffCreditFlightTicks[];
 extern Uint8  StaffCreditFlightTurns[];
 extern Uint16 StaffCreditGlowFadeIn[];
-// The glow layer's scroll as each stage starts, which sets it over its lighthouse.
+// The glow layer's scroll as each stage starts, which sets it over its
+// lighthouse.
 extern Sint8  StaffCreditGlowPositions[][2];
 
-// The lighthouses whose beacons the credits fly to, in the order they are shown, and last the four
-// beams meeting over Mt. Aleph.
+// The lighthouses whose beacons the credits fly to, in the order they are
+// shown, and last the four beams meeting over Mt. Aleph.
 typedef enum BEACON_STAGE
 {
     BEACON_MARS,
@@ -215,16 +224,16 @@ typedef enum BEACON_STAGE
     BEACON_BEAMS_MEET
 } BEACON_STAGE;
 
-// The staff credits' one placed actor, a beacon's glow (SPRITE_MARS_BEACON) placed atop Mars
-// Lighthouse; scStaffCreditShowBeacon puts it out of sight, and in the last stage grows it where
-// the four beams meet.
+// The staff credits' one placed actor, a beacon's glow (SPRITE_MARS_BEACON)
+// placed atop Mars Lighthouse; scStaffCreditShowBeacon puts it out of sight,
+// and in the last stage grows it where the four beams meet.
 enum
 {
     ACTOR_BEACON = ACTOR_FIRST_PLACED
 };
 
-// Flies the camera to a lit lighthouse and shows its beacon's glow, then flies back;
-// BEACON_BEAMS_MEET is the four beams meeting over Mt. Aleph.
+// Flies the camera to a lit lighthouse and shows its beacon's glow, then flies
+// back; BEACON_BEAMS_MEET is the four beams meeting over Mt. Aleph.
 void scStaffCreditShowBeacon(Sint32 stage)
 {
     WORLD_MAP_VIEW *map = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
@@ -256,7 +265,8 @@ void scStaffCreditShowBeacon(Sint32 stage)
     scFieldWorldMapStartZoom(StaffCreditStartZooms[stage], 1);
     map->yaw   = TRIG_TURN / 16;
     map->pitch = TRIG_TURN * 13 / 16;
-    syWordsClearEntry((void *)&BG_PLTT_COLOR(PICTURE_PALETTE, 0), PALETTE_COLORS * 2);
+    syWordsClearEntry((void *)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
+                      PALETTE_COLORS * 2);
     sySynch(1);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
     FieldStateWork->transitionFrame                                       = 64;
@@ -290,8 +300,10 @@ void scStaffCreditShowBeacon(Sint32 stage)
 
         syDecompressTaggedLZ(StaffCreditBeamsTiles, buf);
         syDecompressTaggedLZ(StaffCreditBeamsMaps, maps);
-        IO_WRITE_QUEUE_PUSH(VRAM, (Uint32)buf, DMA_COPY_WORDS(BEAM_TILES * TILE_SIZE_4BPP / 4));
-        IO_WRITE_QUEUE_PUSH(PICTURE_MAP, (Uint32)maps, DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
+        IO_WRITE_QUEUE_PUSH(
+            VRAM, (Uint32)buf, DMA_COPY_WORDS(BEAM_TILES * TILE_SIZE_4BPP / 4));
+        IO_WRITE_QUEUE_PUSH(
+            PICTURE_MAP, (Uint32)maps, DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
         grid = maps;
         sySynch(1);
     }
@@ -299,26 +311,33 @@ void scStaffCreditShowBeacon(Sint32 stage)
     {
         Uint16 *tiles = (Uint16 *)buf;
 
-        IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
-                            (Uint32)(StaffCreditBeaconPalettes + palette * PALETTE_COLORS * 2),
-                            DMA_COPY_HALFWORDS(PALETTE_COLORS));
-        syWordsClear((void *)PICTURE_TILES, GLOW_CLEARED_TILES * TILE_SIZE_4BPP);
+        IO_WRITE_QUEUE_PUSH(
+            (Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
+            (Uint32)(StaffCreditBeaconPalettes + palette * PALETTE_COLORS * 2),
+            DMA_COPY_HALFWORDS(PALETTE_COLORS));
+        syWordsClear((void *)PICTURE_TILES,
+                     GLOW_CLEARED_TILES * TILE_SIZE_4BPP);
         sySynch(1);
-        // The glow's map: its quarter drawn four times, mirrored across and down into a whole disc,
-        // and blank rows below.
+        // The glow's map: its quarter drawn four times, mirrored across and
+        // down into a whole disc, and blank rows below.
         for (y = 0; y != 8; y++)
         {
             for (x = 0; x != 16; x++)
             {
-                Sint32 tile       = y * 16 + x + PICTURE_FIRST_TILE;
+                Sint32 tile = y * 16 + x + PICTURE_FIRST_TILE;
 
-                tiles[y * 32 + x] = tile | (Sint16)BG_TILE_PALETTE(PICTURE_PALETTE);
+                tiles[y * 32 + x] =
+                    tile | (Sint16)BG_TILE_PALETTE(PICTURE_PALETTE);
                 tiles[y * 32 - x + 31] =
-                    tile | (Sint16)(BG_TILE_PALETTE(PICTURE_PALETTE) | TILE_HFLIP);
+                    tile
+                    | (Sint16)(BG_TILE_PALETTE(PICTURE_PALETTE) | TILE_HFLIP);
                 tiles[(15 - y) * 32 + x] =
-                    tile | (Sint16)(BG_TILE_PALETTE(PICTURE_PALETTE) | TILE_VFLIP);
+                    tile
+                    | (Sint16)(BG_TILE_PALETTE(PICTURE_PALETTE) | TILE_VFLIP);
                 tiles[(15 - y) * 32 - x + 31] =
-                    tile | (Sint16)(BG_TILE_PALETTE(PICTURE_PALETTE) | TILE_HFLIP | TILE_VFLIP);
+                    tile
+                    | (Sint16)(BG_TILE_PALETTE(PICTURE_PALETTE) | TILE_HFLIP
+                               | TILE_VFLIP);
             }
         }
         for (y = 0; y != 16; y++)
@@ -328,7 +347,9 @@ void scStaffCreditShowBeacon(Sint32 stage)
                     BG_TILE_PALETTE(PICTURE_PALETTE) | PICTURE_FIRST_TILE;
         }
         IO_WRITE_QUEUE_PUSH(
-            PICTURE_MAP, (Uint32)buf, DMA_COPY_HALFWORDS(BG_SCREEN_WIDTH * BG_SCREEN_WIDTH));
+            PICTURE_MAP,
+            (Uint32)buf,
+            DMA_COPY_HALFWORDS(BG_SCREEN_WIDTH * BG_SCREEN_WIDTH));
         sySynch(1);
     }
     fdScriptStart();
@@ -347,25 +368,26 @@ void scStaffCreditShowBeacon(Sint32 stage)
                 IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
                                     (Uint32)StaffCreditBeamsPalette,
                                     DMA_COPY_HALFWORDS(PALETTE_COLORS));
-                IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(BEAM_LIGHT_PALETTE, 0),
-                                    (Uint32)StaffCreditBeamsLightPalette,
-                                    DMA_COPY_HALFWORDS(PALETTE_COLORS));
+                IO_WRITE_QUEUE_PUSH(
+                    (Uint32)&BG_PLTT_COLOR(BEAM_LIGHT_PALETTE, 0),
+                    (Uint32)StaffCreditBeamsLightPalette,
+                    DMA_COPY_HALFWORDS(PALETTE_COLORS));
             }
             else
             {
                 BgScrollWork[0].x = StaffCreditGlowPositions[stage][0];
                 BgScrollWork[0].y = StaffCreditGlowPositions[stage][1];
-                IO_WRITE_QUEUE_PUSH(
-                    (Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
-                    (Uint32)(StaffCreditBeaconPalettes + palette * PALETTE_COLORS * 2),
-                    DMA_COPY_HALFWORDS(PALETTE_COLORS));
+                IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
+                                    (Uint32)(StaffCreditBeaconPalettes
+                                             + palette * PALETTE_COLORS * 2),
+                                    DMA_COPY_HALFWORDS(PALETTE_COLORS));
             }
         }
         if (stage == BEACON_BEAMS_MEET)
         {
-            // The four beams arc in from the lighthouses over the first 28 ticks, seven pictures
-            // four ticks apart. From tick 23 ACTOR_BEACON is grown where they meet, whole by tick
-            // 85.
+            // The four beams arc in from the lighthouses over the first 28
+            // ticks, seven pictures four ticks apart. From tick 23 ACTOR_BEACON
+            // is grown where they meet, whole by tick 85.
             {
                 Sint16 *flightEnds = (Sint16 *)StaffCreditFlightEnds;
                 Sint32  endX;
@@ -377,7 +399,9 @@ void scStaffCreditShowBeacon(Sint32 stage)
                 offsetZ = toFIXED(BEAM_MEET_OFFSET_Z);
                 offsetX = toFIXED(BEAM_MEET_OFFSET_X);
 
-                fdActorSetPosFX(ACTOR_BEACON, toFIXED(endX) + offsetX, toFIXED(endZ) + offsetZ);
+                fdActorSetPosFX(ACTOR_BEACON,
+                                toFIXED(endX) + offsetX,
+                                toFIXED(endZ) + offsetZ);
             }
             fdActorSetBlendMode(fdActorGetById(ACTOR_BEACON), 1);
             fdActorSetAnimation(ACTOR_BEACON, 0);
@@ -397,12 +421,14 @@ void scStaffCreditShowBeacon(Sint32 stage)
                 Sint32 step = tick / 4;
 
                 if (step <= 6)
-                    IO_WRITE_QUEUE_PUSH(PICTURE_MAP,
-                                        (Uint32)(buf + step * PICTURE_MAP_BYTES + BEACON_MAPS),
-                                        DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
+                    IO_WRITE_QUEUE_PUSH(
+                        PICTURE_MAP,
+                        (Uint32)(buf + step * PICTURE_MAP_BYTES + BEACON_MAPS),
+                        DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
                 StaffCreditBlendLevel = BLEND_ALPHA(0, 10);
             }
-            // Their blend then steadies and strengthens step by step to full by tick 56.
+            // Their blend then steadies and strengthens step by step to full by
+            // tick 56.
             if (tick == 32)
             {
                 StaffCreditBlendSteady = 1;
@@ -420,43 +446,53 @@ void scStaffCreditShowBeacon(Sint32 stage)
                 StaffCreditBlendLevel = BLEND_ALPHA(0, 15);
             if (tick == 56)
                 StaffCreditBlendLevel = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
-            // Four more pictures two ticks apart: a light falls from where the beams meet down onto
-            // Mt. Aleph.
+            // Four more pictures two ticks apart: a light falls from where the
+            // beams meet down onto Mt. Aleph.
             if (tick == 70)
-                IO_WRITE_QUEUE_PUSH(PICTURE_MAP,
-                                    (Uint32)(buf + BEACON_MAPS + 7 * PICTURE_MAP_BYTES),
-                                    DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
+                IO_WRITE_QUEUE_PUSH(
+                    PICTURE_MAP,
+                    (Uint32)(buf + BEACON_MAPS + 7 * PICTURE_MAP_BYTES),
+                    DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
             if (tick == 72)
-                IO_WRITE_QUEUE_PUSH(PICTURE_MAP,
-                                    (Uint32)(buf + BEACON_MAPS + 8 * PICTURE_MAP_BYTES),
-                                    DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
+                IO_WRITE_QUEUE_PUSH(
+                    PICTURE_MAP,
+                    (Uint32)(buf + BEACON_MAPS + 8 * PICTURE_MAP_BYTES),
+                    DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
             if (tick == 74)
-                IO_WRITE_QUEUE_PUSH(PICTURE_MAP,
-                                    (Uint32)(buf + BEACON_MAPS + 9 * PICTURE_MAP_BYTES),
-                                    DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
+                IO_WRITE_QUEUE_PUSH(
+                    PICTURE_MAP,
+                    (Uint32)(buf + BEACON_MAPS + 9 * PICTURE_MAP_BYTES),
+                    DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
             if (tick == 76)
-                IO_WRITE_QUEUE_PUSH(PICTURE_MAP,
-                                    (Uint32)(buf + BEACON_MAPS + 10 * PICTURE_MAP_BYTES),
-                                    DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
-            // From tick 80 the whole screen brightens a step every other tick until it is white,
-            // and from tick 154 it darkens to black before the summit.
+                IO_WRITE_QUEUE_PUSH(
+                    PICTURE_MAP,
+                    (Uint32)(buf + BEACON_MAPS + 10 * PICTURE_MAP_BYTES),
+                    DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
+            // From tick 80 the whole screen brightens a step every other tick
+            // until it is white, and from tick 154 it darkens to black before
+            // the summit.
             if (tick > 153)
             {
                 StaffCreditBlendLevel = 0;
-                scStaffCreditStepPaletteColors((Uint16 *)&BG_PLTT_COLOR(0, 0), 256, -2, -2, -2);
-                scStaffCreditStepPaletteColors((Uint16 *)&OBJ_PLTT_COLOR(0, 0), 256, -2, -2, -2);
+                scStaffCreditStepPaletteColors(
+                    (Uint16 *)&BG_PLTT_COLOR(0, 0), 256, -2, -2, -2);
+                scStaffCreditStepPaletteColors(
+                    (Uint16 *)&OBJ_PLTT_COLOR(0, 0), 256, -2, -2, -2);
             }
             else if (tick > 79 && (tick & 1))
             {
-                scStaffCreditStepPaletteColors((Uint16 *)&BG_PLTT_COLOR(0, 0), 256, 1, 1, 1);
-                scStaffCreditStepPaletteColors((Uint16 *)&OBJ_PLTT_COLOR(0, 0), 256, 1, 1, 1);
+                scStaffCreditStepPaletteColors(
+                    (Uint16 *)&BG_PLTT_COLOR(0, 0), 256, 1, 1, 1);
+                scStaffCreditStepPaletteColors(
+                    (Uint16 *)&OBJ_PLTT_COLOR(0, 0), 256, 1, 1, 1);
             }
         }
         else if (tick >= 0)
         {
             grid = buf + BEACON_MAPS;
 
-            // The glow swells, drawn afresh each tick with one more ring, until tick 55.
+            // The glow swells, drawn afresh each tick with one more ring, until
+            // tick 55.
             if (tick + 8 <= 63)
             {
                 Sint32 offset = 0;
@@ -467,9 +503,10 @@ void scStaffCreditShowBeacon(Sint32 stage)
                 Uint8 *fill;
 
                 scStaffCreditDrawGlowRings(grid, tick + 8, toFIXED(1));
-                // The 64-pixel grid into tiles, one row of tiles at a time (by): eight blank tiles,
-                // then the row's eight tiles of the glow (bx), each eight lines of four bytes, two
-                // pixels to a byte.
+                // The 64-pixel grid into tiles, one row of tiles at a time
+                // (by): eight blank tiles, then the row's eight tiles of the
+                // glow (bx), each eight lines of four bytes, two pixels to a
+                // byte.
                 by      = 0;
                 rowBase = 0;
                 goto blockRowTest;
@@ -516,9 +553,10 @@ void scStaffCreditShowBeacon(Sint32 stage)
             blockRowTest:
                 if (by != 8)
                     goto blockRow;
-                IO_WRITE_QUEUE_PUSH(PICTURE_TILES,
-                                    (Uint32)buf,
-                                    DMA_COPY_WORDS(PICTURE_FIRST_TILE * TILE_SIZE_4BPP / 4));
+                IO_WRITE_QUEUE_PUSH(
+                    PICTURE_TILES,
+                    (Uint32)buf,
+                    DMA_COPY_WORDS(PICTURE_FIRST_TILE * TILE_SIZE_4BPP / 4));
             }
         }
         if (stage != BEACON_BEAMS_MEET)
@@ -526,13 +564,14 @@ void scStaffCreditShowBeacon(Sint32 stage)
             Uint16 *alpha       = &StaffCreditBlendLevel;
             Uint32  scrollTicks = tick - 32;
 
-            // DEAD: the fade-in's level, at once overwritten with full strength; the ROM keeps the
-            // table read and its store.
-            *alpha = tick <= 6 ? StaffCreditGlowFadeIn[tick % 6] : BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
+            // DEAD: the fade-in's level, at once overwritten with full
+            // strength; the ROM keeps the table read and its store.
+            *alpha              = tick <= 6 ? StaffCreditGlowFadeIn[tick % 6]
+                                            : BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
             StaffCreditBlendLevel = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
-            // From tick 65 the glow brightens to white a step every other tick; its blend steadies
-            // at tick 138, and from tick 141 it darkens again. From tick 32 it rises a pixel a
-            // tick for 96 ticks.
+            // From tick 65 the glow brightens to white a step every other tick;
+            // its blend steadies at tick 138, and from tick 141 it darkens
+            // again. From tick 32 it rises a pixel a tick for 96 ticks.
             if (tick == 138)
                 StaffCreditBlendSteady = 1;
             if (tick > 64 && (tick & 1))
@@ -540,7 +579,11 @@ void scStaffCreditShowBeacon(Sint32 stage)
                     (Uint16 *)&BG_PLTT_COLOR(PICTURE_PALETTE, 0), 16, 1, 1, 1);
             if (tick > 140)
                 scStaffCreditStepPaletteColors(
-                    (Uint16 *)&BG_PLTT_COLOR(PICTURE_PALETTE, 0), 16, -2, -2, -2);
+                    (Uint16 *)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
+                    16,
+                    -2,
+                    -2,
+                    -2);
             if (scrollTicks <= 95)
                 BgScrollWork[0].y++;
         }
@@ -581,37 +624,35 @@ void scStaffCreditShowBeacon(Sint32 stage)
     fdScriptSetFlag(FLAG_SKIP_SCENE_CHANGE_SOUND);
 }
 
-// The staff credits' entrances, each a stretch of the credits: the summit enters the first two, and
-// each beacon's stretch enters the next.
+// The staff credits' entrances, each a stretch of the credits: the summit
+// enters the first two, and each beacon's stretch enters the next.
 typedef enum STAFF_CREDIT_ENTRANCE
 {
-    // Then back to the summit.
-    STAFF_CREDIT_OPENING,
+    STAFF_CREDIT_OPENING, // Then back to the summit.
     // Then on to the beacons.
     STAFF_CREDIT_TO_BEACONS,
     STAFF_CREDIT_MARS_BEACON,
     STAFF_CREDIT_MERCURY_BEACON,
     STAFF_CREDIT_VENUS_BEACON,
     STAFF_CREDIT_JUPITER_BEACON,
-    // The four beams over Mt. Aleph, then the summit.
-    STAFF_CREDIT_BEAMS_MEET
+    STAFF_CREDIT_BEAMS_MEET // The four beams over Mt. Aleph, then the summit.
 } STAFF_CREDIT_ENTRANCE;
 
-// mnCreditsRun's mode for the scrolling credits from the given page (mode 1 is the title's slide
-// show).
+// mnCreditsRun's mode for the scrolling credits from the given page (mode 1 is
+// the title's slide show).
 #define CREDITS_FROM_PAGE(page) ((page) + 2)
 
-// The summit's entrances the credits return to (mt_aleph_summit.c): Alex sees the Golden Sun begin
-// to form, and Alex takes the Golden Sun's power.
+// The summit's entrances the credits return to (mt_aleph_summit.c): Alex sees
+// the Golden Sun begin to form, and Alex takes the Golden Sun's power.
 enum
 {
     SUMMIT_GOLDEN_SUN_FORMS     = 2,
     SUMMIT_ALEX_TAKES_THE_POWER = 3
 };
 
-// Chooses where the credits go next by the entrance they were entered from: each beacon's entrance
-// first shows its lighthouse's beacon, the last the beams meeting, and each but the last runs the
-// next stretch of credits.
+// Chooses where the credits go next by the entrance they were entered from:
+// each beacon's entrance first shows its lighthouse's beacon, the last the
+// beams meeting, and each but the last runs the next stretch of credits.
 Sint32 scInit(void)
 {
     FIELD_STATE *state;
@@ -629,30 +670,35 @@ Sint32 scInit(void)
         case STAFF_CREDIT_OPENING:
             syResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
             scStaffCreditRunCredits(CREDITS_FROM_PAGE(0));
-            fdScriptSetDestination(SCENE_MT_ALEPH_SUMMIT, SUMMIT_GOLDEN_SUN_FORMS);
+            fdScriptSetDestination(SCENE_MT_ALEPH_SUMMIT,
+                                   SUMMIT_GOLDEN_SUN_FORMS);
             break;
         case STAFF_CREDIT_TO_BEACONS:
             syResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
             scStaffCreditRunCredits(CREDITS_FROM_PAGE(1));
-            fdScriptSetDestination(SCENE_STAFF_CREDIT, STAFF_CREDIT_MARS_BEACON);
+            fdScriptSetDestination(SCENE_STAFF_CREDIT,
+                                   STAFF_CREDIT_MARS_BEACON);
             break;
         case STAFF_CREDIT_MARS_BEACON:
             scStaffCreditShowBeacon(BEACON_MARS);
             syResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
             scStaffCreditRunCredits(CREDITS_FROM_PAGE(2));
-            fdScriptSetDestination(SCENE_STAFF_CREDIT, STAFF_CREDIT_MERCURY_BEACON);
+            fdScriptSetDestination(SCENE_STAFF_CREDIT,
+                                   STAFF_CREDIT_MERCURY_BEACON);
             break;
         case STAFF_CREDIT_MERCURY_BEACON:
             scStaffCreditShowBeacon(BEACON_MERCURY);
             syResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
             scStaffCreditRunCredits(CREDITS_FROM_PAGE(3));
-            fdScriptSetDestination(SCENE_STAFF_CREDIT, STAFF_CREDIT_VENUS_BEACON);
+            fdScriptSetDestination(SCENE_STAFF_CREDIT,
+                                   STAFF_CREDIT_VENUS_BEACON);
             break;
         case STAFF_CREDIT_VENUS_BEACON:
             scStaffCreditShowBeacon(BEACON_VENUS);
             syResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
             scStaffCreditRunCredits(CREDITS_FROM_PAGE(4));
-            fdScriptSetDestination(SCENE_STAFF_CREDIT, STAFF_CREDIT_JUPITER_BEACON);
+            fdScriptSetDestination(SCENE_STAFF_CREDIT,
+                                   STAFF_CREDIT_JUPITER_BEACON);
             break;
         case STAFF_CREDIT_JUPITER_BEACON:
             scStaffCreditShowBeacon(BEACON_JUPITER);
@@ -662,7 +708,8 @@ Sint32 scInit(void)
             break;
         case STAFF_CREDIT_BEAMS_MEET:
             scStaffCreditShowBeacon(BEACON_BEAMS_MEET);
-            fdScriptSetDestination(SCENE_MT_ALEPH_SUMMIT, SUMMIT_ALEX_TAKES_THE_POWER);
+            fdScriptSetDestination(SCENE_MT_ALEPH_SUMMIT,
+                                   SUMMIT_ALEX_TAKES_THE_POWER);
             break;
     }
     return 0;
@@ -701,7 +748,8 @@ void          scStaffCreditGlowInFlight(ACTOR *actor)
 {
     if (TickCount & 1)
     {
-        fdActorSetSpriteColorMode(actor, StaffCreditGlowColorModes[StaffCreditGlowColorStep]);
+        fdActorSetSpriteColorMode(
+            actor, StaffCreditGlowColorModes[StaffCreditGlowColorStep]);
         StaffCreditGlowColorStep = (StaffCreditGlowColorStep + 1) & 3;
     }
     if (!(TickCount & 3))
@@ -739,11 +787,12 @@ UNUSED void scStaffCreditEndFlight(void)
 }
 
 // The copy of the world map's scWorldMapUpdateTransitionBlend, which
-// scStaffCreditPlayLighthouseTransition runs each tick: every other two ticks the blend alternates
-// between two strengths.
+// scStaffCreditPlayLighthouseTransition runs each tick: every other two ticks
+// the blend alternates between two strengths.
 void scStaffCreditUpdateTransitionBlend(void)
 {
-    scQueueIOWrite16((Uint32)&REG_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
+    scQueueIOWrite16((Uint32)&REG_BLDCNT,
+                     BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
     if (TickCount & 2)
     {
         scQueueIOWrite16((Uint32)&REG_BLDALPHA,
@@ -751,22 +800,23 @@ void scStaffCreditUpdateTransitionBlend(void)
     }
     else
     {
-        scQueueIOWrite16((Uint32)&REG_BLDALPHA, StaffCreditTransitionBlend | BLEND_WEIGHT_MAX);
+        scQueueIOWrite16((Uint32)&REG_BLDALPHA,
+                         StaffCreditTransitionBlend | BLEND_WEIGHT_MAX);
     }
 }
 
 #include "shared/camera_jitter.c"
 
-// The lighthouses scStaffCreditPlayLighthouseTransition can show lit, as world_map.c's own: each
-// the row of WorldMapPalettes its picture takes.
+// The lighthouses scStaffCreditPlayLighthouseTransition can show lit, as
+// world_map.c's own: each the row of WorldMapPalettes its picture takes.
 typedef enum LIGHTHOUSE_VIEW
 {
     LIGHTHOUSE_VIEW_VENUS   = 1,
     LIGHTHOUSE_VIEW_JUPITER = 2
 } LIGHTHOUSE_VIEW;
 
-// Unused: the copy of the world map's scWorldMapPlayLighthouseTransition, the view of a lighthouse
-// lit, which the credits never call.
+// Unused: the copy of the world map's scWorldMapPlayLighthouseTransition, the
+// view of a lighthouse lit, which the credits never call.
 UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 view)
 {
     Uint8 *buf;
@@ -786,12 +836,15 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 view)
     fdWorldMapFreeze();
     buf = syHeapAllocateEWRAM(16384);
     syDecompressTaggedLZ(WorldMapPackedTiles, buf);
-    syDecompressTaggedLZ(WorldMapPackedPictures, buf + PICTURE_FIRST_TILE * TILE_SIZE_4BPP);
+    syDecompressTaggedLZ(WorldMapPackedPictures,
+                         buf + PICTURE_FIRST_TILE * TILE_SIZE_4BPP);
     IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
                         (Uint32)(WorldMapPalettes + view * PALETTE_COLORS * 2),
                         DMA_COPY_HALFWORDS(PALETTE_COLORS));
     IO_WRITE_QUEUE_PUSH(
-        PICTURE_TILES, (Uint32)buf, DMA_COPY_WORDS(PICTURE_FIRST_TILE * TILE_SIZE_4BPP / 4));
+        PICTURE_TILES,
+        (Uint32)buf,
+        DMA_COPY_WORDS(PICTURE_FIRST_TILE * TILE_SIZE_4BPP / 4));
     sySetTickEvent(scStaffCreditUpdateTransitionBlend, EVENT_PASS_TICK);
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -870,8 +923,8 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 view)
     fdScriptSetFlag(FLAG_SKIP_SCENE_CHANGE_SOUND);
 }
 
-// Unused: the copy of the world map's scWorldMapFlashWithSparks: the actor flashes white, with a
-// pair of golden rings every sixteenth tick.
+// Unused: the copy of the world map's scWorldMapFlashWithSparks: the actor
+// flashes white, with a pair of golden rings every sixteenth tick.
 UNUSED void scStaffCreditFlashWithSparks(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
@@ -888,8 +941,9 @@ UNUSED void scStaffCreditFlashWithSparks(ACTOR *actor)
     }
 }
 
-// Unused: steps an actor's sprite through the six colour swaps, SPRITE_COLOR_NORMAL to
-// SPRITE_COLOR_BRG, one every two ticks, with a pair of golden rings every sixteenth tick.
+// Unused: steps an actor's sprite through the six colour swaps,
+// SPRITE_COLOR_NORMAL to SPRITE_COLOR_BRG, one every two ticks, with a pair of
+// golden rings every sixteenth tick.
 UNUSED void scActorAnimateAndEmit(ACTOR *actor)
 {
     Uint32 tick = TickCount;
@@ -904,12 +958,13 @@ UNUSED void scActorAnimateAndEmit(ACTOR *actor)
 #include "shared/actor_grow_up.c"
 #include "shared/actor_grow_down.c"
 
-// The golden rings' sprite, 32 by 16 pixels: size 2 of OBJ_SHAPE_HORIZONTAL (GBATEK, "LCD OBJ -
-// OAM Attributes").
+// The golden rings' sprite, 32 by 16 pixels: size 2 of OBJ_SHAPE_HORIZONTAL
+// (GBATEK, "LCD OBJ - OAM Attributes").
 #define RING_OAM_SIZE_32X16 2
 
-// Unused: two golden rings rise from the actor, one growing and one shrinking (actor_grow_up.c and
-// actor_grow_down.c); only the unused routines above call it.
+// Unused: two golden rings rise from the actor, one growing and one shrinking
+// (actor_grow_up.c and actor_grow_down.c); only the unused routines above call
+// it.
 UNUSED void scStaffCreditSpawnGrowingPair(ACTOR *parent)
 {
     ACTOR               *pair[2];
@@ -920,8 +975,10 @@ UNUSED void scStaffCreditSpawnGrowingPair(ACTOR *parent)
 
     for (i = 0; i < 2; i++)
     {
-        child   = (scFieldActorCreate(
-            SPRITE_GOLDEN_RINGS, parent->x.fixed, parent->y.fixed, parent->z.fixed));
+        child   = (scFieldActorCreate(SPRITE_GOLDEN_RINGS,
+                                      parent->x.fixed,
+                                      parent->y.fixed,
+                                      parent->z.fixed));
         pair[i] = child;
         if (child != NULL)
         {
@@ -938,7 +995,8 @@ UNUSED void scStaffCreditSpawnGrowingPair(ACTOR *parent)
                 sprite->slot             = state->vramBlock;
                 sprite->retainCacheEntry = 1;
                 sprite->image.tile =
-                    VramCacheEntries[sprite->slot].offset / TILE_SIZE_4BPP & OBJ_TILE_MASK;
+                    VramCacheEntries[sprite->slot].offset / TILE_SIZE_4BPP
+                    & OBJ_TILE_MASK;
                 sprite->image.fullColor     = OBJ_COLORS_16;
                 sprite->image.shape         = OBJ_SHAPE_HORIZONTAL;
                 sprite->image.size          = RING_OAM_SIZE_32X16;
@@ -979,12 +1037,13 @@ Uint32 StaffCreditGlowColorModes[] = {
 };
 // clang-format on
 
-// The World Map's entrance table, in a copy of its own: from 7 on each row is the spot by a place
-// where the party comes out onto the World Map, numbered as world_map.c's (scene_exits.h's
-// WORLD_MAP_FROM_* names; 72 is by Jupiter Lighthouse), though a few spots lie some pixels apart
-// from the World Map's, 65 and 68 stand elsewhere, and 98 to 103 the World Map has not. The credits
-// are entered only by 0 to 6 (STAFF_CREDIT_ENTRANCE) and by mt_aleph_summit.c's unused skip to 72;
-// nothing enters the rest.
+// The World Map's entrance table, in a copy of its own: from 7 on each row is
+// the spot by a place where the party comes out onto the World Map, numbered as
+// world_map.c's (scene_exits.h's WORLD_MAP_FROM_* names; 72 is by Jupiter
+// Lighthouse), though a few spots lie some pixels apart from the World Map's,
+// 65 and 68 stand elsewhere, and 98 to 103 the World Map has not. The credits
+// are entered only by 0 to 6 (STAFF_CREDIT_ENTRANCE) and by mt_aleph_summit.c's
+// unused skip to 72; nothing enters the rest.
 LATE_DATA SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 9850, 0, 9748, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {1, CONDITION_ALWAYS, 10150, 0, 8180, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
@@ -1097,7 +1156,8 @@ LATE_DATA CUE SceneCues[] = {
     {CUE_TABLE_END},
 };
 
-// Where each beacon flight's camera starts, in pixels (scStaffCreditShowBeacon).
+// Where each beacon flight's camera starts, in pixels
+// (scStaffCreditShowBeacon).
 // clang-format off
 LATE_DATA Sint16 StaffCreditFlightStarts[][2] = {
     {9276, 1782}, {10754, 3137}, {10160, 6268}, {8243, 7334}, {8926, 5100},

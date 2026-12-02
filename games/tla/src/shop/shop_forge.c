@@ -1,7 +1,8 @@
-// The forge: its recipes, the materials the party holds and the roll for the result. Part of
-// shop.c.
+// The forge: its recipes, the materials the party holds and the roll for the
+// result. Part of shop.c.
 
-// The forge's recipe for an item, or NULL when it has none; the table ends at an item of -1.
+// The forge's recipe for an item, or NULL when it has none; the table ends at
+// an item of -1.
 const FORGE_RECIPE *mnForgeFindRecipe(Sint32 itemId)
 {
     const FORGE_RECIPE *recipe;
@@ -15,8 +16,8 @@ const FORGE_RECIPE *mnForgeFindRecipe(Sint32 itemId)
     return NULL;
 }
 
-// Returns what the forge makes of an item, counted from MsgItemCondition: 0 for an item it has no
-// recipe for, then FORGE_CONDITION plus one.
+// Returns what the forge makes of an item, counted from MsgItemCondition: 0 for
+// an item it has no recipe for, then FORGE_CONDITION plus one.
 Sint32 mnForgeGetItemCondition(Sint32 itemId)
 {
     const FORGE_RECIPE *recipe = mnForgeFindRecipe(itemId);
@@ -26,8 +27,8 @@ Sint32 mnForgeGetItemCondition(Sint32 itemId)
     return 0;
 }
 
-// Rolls what the forge makes of a material: one of its recipe's results, each as likely as its
-// weight; 0 for an item with no recipe.
+// Rolls what the forge makes of a material: one of its recipe's results, each
+// as likely as its weight; 0 for an item with no recipe.
 Sint32 mnForgeRollResult(Sint32 itemId)
 {
     const FORGE_RECIPE *recipe = mnForgeFindRecipe(itemId);

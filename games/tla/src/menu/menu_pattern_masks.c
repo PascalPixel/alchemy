@@ -1,5 +1,5 @@
-// Pairs of 4bpp rows of dots in colour 5, each reaching further right than the last, that
-// mnBuildPatternTiles XORs into its tile pairs.
+// Pairs of 4bpp rows of dots in colour 5, each reaching further right than the
+// last, that mnBuildPatternTiles XORs into its tile pairs.
 
 #include "types.h"
 

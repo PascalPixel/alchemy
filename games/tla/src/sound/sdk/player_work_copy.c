@@ -1,5 +1,5 @@
-// Two player functions of an older copy of the SDK's sound library that the ROM keeps beside the
-// driver. Nothing in the build calls them.
+// Two player functions of an older copy of the SDK's sound library that the ROM
+// keeps beside the driver. Nothing in the build calls them.
 
 #include "sdk/sound_driver.h"
 

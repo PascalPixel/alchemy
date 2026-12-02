@@ -1,41 +1,44 @@
 // Fire Puppet and Whiplash. Part of battle_effect.c.
 
-#define FIRE_PUPPET_TICKS       103
-// The ghost's trail is PUPPET_SEGMENTS pairs of corners, laid in the map cell buffer: the corners,
-// those btRenderTransformVertices makes of them at PUPPET_STRIP_VERTICES, and the trail's mesh at
-// PUPPET_STRIP_MESH, whose quads each take 4 texels of StreakTexture across and its 32 down.
-#define PUPPET_SEGMENTS         33
-#define PUPPET_CORNERS          (PUPPET_SEGMENTS * 2)
-#define PUPPET_QUADS            (PUPPET_SEGMENTS - 1)
-#define PUPPET_STRIP_VERTICES   (RamMapMetatileBuffer + 4096)
-#define PUPPET_STRIP_MESH       (RamMapMetatileBuffer + 8192)
+#define FIRE_PUPPET_TICKS     103
+// The ghost's trail is PUPPET_SEGMENTS pairs of corners, laid in the map cell
+// buffer: the corners, those btRenderTransformVertices makes of them at
+// PUPPET_STRIP_VERTICES, and the trail's mesh at PUPPET_STRIP_MESH, whose quads
+// each take 4 texels of StreakTexture across and its 32 down.
+#define PUPPET_SEGMENTS       33
+#define PUPPET_CORNERS        (PUPPET_SEGMENTS * 2)
+#define PUPPET_QUADS          (PUPPET_SEGMENTS - 1)
+#define PUPPET_STRIP_VERTICES (RamMapMetatileBuffer + 4096)
+#define PUPPET_STRIP_MESH     (RamMapMetatileBuffer + 8192)
 // The last particle keeps a copy of the target's place and scale.
-#define PUPPET_TARGET_COPY      (state->particles[ARRAY_COUNT(state->particles) - 1])
+#define PUPPET_TARGET_COPY (state->particles[ARRAY_COUNT(state->particles) - 1])
 
-// The ghost rises at PUPPET_RISE_TICK, its trail curling a further PUPPET_CURL_SPEED a segment each
-// tick up to PUPPET_CURL_MAX; it strikes at PUPPET_STRIKE_TICK, and from PUPPET_RETURN_TICK it
-// uncurls and shrinks back into the caster over PUPPET_RETURN_TICKS.
-#define PUPPET_RISE_TICK        16
-#define PUPPET_CURL_SPEED       44
-#define PUPPET_CURL_MAX         1424
-#define PUPPET_STRIKE_TICK      54
-#define PUPPET_RETURN_TICK      74
+// The ghost rises at PUPPET_RISE_TICK, its trail curling a further
+// PUPPET_CURL_SPEED a segment each tick up to PUPPET_CURL_MAX; it strikes at
+// PUPPET_STRIKE_TICK, and from PUPPET_RETURN_TICK it uncurls and shrinks back
+// into the caster over PUPPET_RETURN_TICKS.
+#define PUPPET_RISE_TICK   16
+#define PUPPET_CURL_SPEED  44
+#define PUPPET_CURL_MAX    1424
+#define PUPPET_STRIKE_TICK 54
+#define PUPPET_RETURN_TICK 74
 #define PUPPET_RETURN_TICKS     32
 // The caster kneels, grey, until this tick.
 #define PUPPET_CASTER_RISE_TICK 100
-// The skull grows from half size by this much a step of the curl, to about full size at
-// PUPPET_CURL_MAX.
+// The skull grows from half size by this much a step of the curl, to about full
+// size at PUPPET_CURL_MAX.
 #define PUPPET_SKULL_GROWTH     23
 
-// The trail is PUPPET_WIDTH wide, pinched by up to PUPPET_PINCH along a sine that runs
-// PUPPET_PINCH_STEP a segment, starting five segments before the caster: 33 pixels at the caster, 6
-// at its narrowest, near the middle, and 47 at the skull.
+// The trail is PUPPET_WIDTH wide, pinched by up to PUPPET_PINCH along a sine
+// that runs PUPPET_PINCH_STEP a segment, starting five segments before the
+// caster: 33 pixels at the caster, 6 at its narrowest, near the middle, and 47
+// at the skull.
 #define PUPPET_WIDTH            50
 #define PUPPET_PINCH            44
 #define PUPPET_PINCH_STEP       862
 #define PUPPET_PINCH_START      (5 * PUPPET_PINCH_STEP)
-// The trail sways up to PUPPET_SWAY pixels at the skull, less towards the caster, a wave that runs
-// along it a segment a tick.
+// The trail sways up to PUPPET_SWAY pixels at the skull, less towards the
+// caster, a wave that runs along it a segment a tick.
 #define PUPPET_SWAY             16
 // The skull's turn at the trail's end, against the trail's own turn there.
 #define PUPPET_SKULL_TURN       22384
@@ -43,10 +46,10 @@
 // Where GhostSkullTexture is decoded in the effect's pictures.
 #define FIRE_PUPPET_GHOST_SKULL 16384
 
-// The caster kneels, grey, and its ghost rises from it: a trail of blue streaks that curls up and
-// over the battle with a skull at its head. The skull dives on the targets, the screen flashes
-// white and every target is thrown back; then the ghost shrinks back into the caster, who stands
-// again.
+// The caster kneels, grey, and its ghost rises from it: a trail of blue streaks
+// that curls up and over the battle with a skull at its head. The skull dives
+// on the targets, the screen flashes white and every target is thrown back;
+// then the ghost shrinks back into the caster, who stands again.
 //
 // Abilities: Fire Puppet.
 void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
@@ -73,11 +76,14 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
     btEffectStartCanvasLayer(0);
     if (args->side == EFFECT_SIDE_ENEMIES)
     {
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     }
     else
     {
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            BLITTER_MAX);
     }
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
@@ -94,8 +100,10 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(RESOURCE_STREAK_TEXTURE, state->sheet, 0, 0);
     // DEAD: Fire Puppet draws none of these motes; the ROM keeps the load.
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
-    btResourceLoadAndDecompress(
-        RESOURCE_GHOST_SKULL_TEXTURE, state->sheet + FIRE_PUPPET_GHOST_SKULL, 0, 0);
+    btResourceLoadAndDecompress(RESOURCE_GHOST_SKULL_TEXTURE,
+                                state->sheet + FIRE_PUPPET_GHOST_SKULL,
+                                0,
+                                0);
     // The ghost takes the Mercury Djinn's blues.
     syWordsCopyEntry((void *)BG_PLTT,
                      syResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SHEET),
@@ -108,29 +116,37 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
         EFFECT_VIEW_FROM_CAMERA(camera);
         if (frame == 0)
         {
-            btEffectTintBattler(args->user, SPRITE_COLOR_GREY, POSE_PARTY_HELD, 0, -1);
+            btEffectTintBattler(
+                args->user, SPRITE_COLOR_GREY, POSE_PARTY_HELD, 0, -1);
         }
         if (frame == 8)
         {
             sySoundPlayStub(SE_CURSE);
         }
-        // The caster takes its own colours and its first animation, a party member's stance between
-        // turns: it stands again.
+        // The caster takes its own colours and its first animation, a party
+        // member's stance between turns: it stands again.
         if (frame == PUPPET_CASTER_RISE_TICK)
         {
-            btEffectTintBattler(args->user, SPRITE_COLOR_NORMAL, POSE_STILL, 0, -1);
+            btEffectTintBattler(
+                args->user, SPRITE_COLOR_NORMAL, POSE_STILL, 0, -1);
         }
         if (frame == PUPPET_STRIKE_TICK)
         {
-            syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFillEntry(
+                canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             sySoundPlayStub(SE_POWER_UP);
             EFFECT_SHOW_DAMAGE(SE_POWER_UP);
             state->shakeFrame = 8;
             for (i = 0; i != args->targetCount; i++)
             {
-                btEffectStartActorMotion(
-                    args->targets[i], 1, toFIXED(2), toFIXED(4), toFIXED(4), 150);
-                btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 8);
+                btEffectStartActorMotion(args->targets[i],
+                                         1,
+                                         toFIXED(2),
+                                         toFIXED(4),
+                                         toFIXED(4),
+                                         150);
+                btEffectTintBattler(
+                    args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 8);
             }
         }
         if (frame >= PUPPET_RISE_TICK)
@@ -149,18 +165,21 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
             }
             if (frame >= PUPPET_RETURN_TICK)
             {
-                curl = PUPPET_CURL_MAX - (frame - PUPPET_RETURN_TICK) * PUPPET_CURL_SPEED;
+                curl = PUPPET_CURL_MAX
+                     - (frame - PUPPET_RETURN_TICK) * PUPPET_CURL_SPEED;
             }
 
-            // The trail curls about a point beside its root: segment j lies j * curl round it, its
-            // two corners the trail's width apart.
+            // The trail curls about a point beside its root: segment j lies j *
+            // curl round it, its two corners the trail's width apart.
             for (j = 0; j != PUPPET_SEGMENTS; j++)
             {
                 Sint32 width = PUPPET_WIDTH
-                             - (FIXEDtoINT(sySin(j * PUPPET_PINCH_STEP + PUPPET_PINCH_START)
+                             - (FIXEDtoINT(sySin(j * PUPPET_PINCH_STEP
+                                                 + PUPPET_PINCH_START)
                                            * PUPPET_PINCH));
-                Sint32 sway = (FIXEDtoINT(sySin((frame + j) * (TRIG_TURN / 32)) * PUPPET_SWAY)) * j
-                            / (PUPPET_SEGMENTS - 1);
+                Sint32 sway  = (FIXEDtoINT(sySin((frame + j) * (TRIG_TURN / 32))
+                                           * PUPPET_SWAY))
+                             * j / (PUPPET_SEGMENTS - 1);
                 Sint32 outer;
 
                 i     = 0;
@@ -168,16 +187,18 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
                 for (; i != 2; i++)
                 {
                     corners[j][i].x =
-                        (FIXEDtoINT(syCos(j * curl) * (i * width + sway + 16))) - outer / 2 - 16;
-                    corners[j][i].y = -(FIXEDtoINT(sySin(j * curl) * (i * width + j + sway + 32)));
+                        (FIXEDtoINT(syCos(j * curl) * (i * width + sway + 16)))
+                        - outer / 2 - 16;
+                    corners[j][i].y = -(FIXEDtoINT(
+                        sySin(j * curl) * (i * width + j + sway + 32)));
                     corners[j][i].z = 0;
                 }
                 // The skull's place, the middle of the last segment.
                 if (j == PUPPET_SEGMENTS - 1)
                 {
-                    endX =
-                        (FIXEDtoINT(syCos(curl * (PUPPET_SEGMENTS - 1)) * (width / 2 + sway + 16)))
-                        - (width + sway) / 2 - 16;
+                    endX = (FIXEDtoINT(syCos(curl * (PUPPET_SEGMENTS - 1))
+                                       * (width / 2 + sway + 16)))
+                         - (width + sway) / 2 - 16;
                     endY = -(FIXEDtoINT(sySin(curl * (PUPPET_SEGMENTS - 1))
                                         * (width / 2 + j + sway + 32)));
                 }
@@ -198,8 +219,9 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
             model->scrollV = 0;
             model->scrollU = TEXTURE_SCROLL_MASK & ~(frame << 2);
             syInitMatrix();
-            syTranslate(
-                INTtoFIXED(caster.x / 2 - CANVAS_SIZE / 2), toFIXED(caster.y) - toFIXED(42), 0);
+            syTranslate(INTtoFIXED(caster.x / 2 - CANVAS_SIZE / 2),
+                        toFIXED(caster.y) - toFIXED(42),
+                        0);
             syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
             if (args->side == EFFECT_SIDE_PARTY)
             {
@@ -209,12 +231,16 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
             if (frame >= PUPPET_RETURN_TICK)
             {
                 syMatrixScaleUniform(
-                    toFIXED(1) - (frame - PUPPET_RETURN_TICK) * (toFIXED(1) / PUPPET_RETURN_TICKS));
+                    toFIXED(1)
+                    - (frame - PUPPET_RETURN_TICK)
+                          * (toFIXED(1) / PUPPET_RETURN_TICKS));
             }
-            btRenderTransformVertices(RamMapMetatileBuffer, PUPPET_STRIP_VERTICES, PUPPET_CORNERS);
+            btRenderTransformVertices(
+                RamMapMetatileBuffer, PUPPET_STRIP_VERTICES, PUPPET_CORNERS);
             btRenderDrawModelList(model);
 
-            // The skull at the trail's end, swelling from half its size as the trail curls out.
+            // The skull at the trail's end, swelling from half its size as the
+            // trail curls out.
             model->mesh       = BattleEffectSquareMesh;
             texture.logWidth  = 6;
             texture.logHeight = 6;
@@ -239,33 +265,33 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-#define WHIPLASH_TICKS              52
+#define WHIPLASH_TICKS         52
 // The tick the lash strikes the target.
-#define WHIPLASH_HIT_TICK           18
-// SlashFlameSheet: the violet lash in five pictures, shown one after another for
-// WHIPLASH_LASH_PICTURE_TICKS apiece.
-#define WHIPLASH_LASH_A             0
-#define WHIPLASH_LASH_A_WIDTH       48
-#define WHIPLASH_LASH_A_HEIGHT      96
-#define WHIPLASH_LASH_B             (WHIPLASH_LASH_A + PICTURE_BYTES(WHIPLASH_LASH_A))
-#define WHIPLASH_LASH_B_WIDTH       38
-#define WHIPLASH_LASH_B_HEIGHT      92
-#define WHIPLASH_LASH_C             (WHIPLASH_LASH_B + PICTURE_BYTES(WHIPLASH_LASH_B))
-#define WHIPLASH_LASH_C_WIDTH       30
-#define WHIPLASH_LASH_C_HEIGHT      76
-#define WHIPLASH_LASH_D             (WHIPLASH_LASH_C + PICTURE_BYTES(WHIPLASH_LASH_C))
-#define WHIPLASH_LASH_D_WIDTH       56
-#define WHIPLASH_LASH_D_HEIGHT      96
-#define WHIPLASH_LASH_E             (WHIPLASH_LASH_D + PICTURE_BYTES(WHIPLASH_LASH_D))
-#define WHIPLASH_LASH_E_WIDTH       56
+#define WHIPLASH_HIT_TICK      18
+// SlashFlameSheet: the violet lash in five pictures, shown one after another
+// for WHIPLASH_LASH_PICTURE_TICKS apiece.
+#define WHIPLASH_LASH_A        0
+#define WHIPLASH_LASH_A_WIDTH  48
+#define WHIPLASH_LASH_A_HEIGHT 96
+#define WHIPLASH_LASH_B       (WHIPLASH_LASH_A + PICTURE_BYTES(WHIPLASH_LASH_A))
+#define WHIPLASH_LASH_B_WIDTH 38
+#define WHIPLASH_LASH_B_HEIGHT 92
+#define WHIPLASH_LASH_C       (WHIPLASH_LASH_B + PICTURE_BYTES(WHIPLASH_LASH_B))
+#define WHIPLASH_LASH_C_WIDTH 30
+#define WHIPLASH_LASH_C_HEIGHT 76
+#define WHIPLASH_LASH_D       (WHIPLASH_LASH_C + PICTURE_BYTES(WHIPLASH_LASH_C))
+#define WHIPLASH_LASH_D_WIDTH 56
+#define WHIPLASH_LASH_D_HEIGHT 96
+#define WHIPLASH_LASH_E       (WHIPLASH_LASH_D + PICTURE_BYTES(WHIPLASH_LASH_D))
+#define WHIPLASH_LASH_E_WIDTH 56
 #define WHIPLASH_LASH_E_HEIGHT      88
 #define WHIPLASH_LASH_PICTURE_TICKS 6
 // The motes the lash's crack sprays, kept as particles in the map cell buffer.
 #define WHIPLASH_MOTES              256
 
-// A lash of violet light swings out from the caster and cracks down on the target, which is thrown
-// up and flashes, and motes spray from where the lash struck, half of them rising and half falling
-// as they burn down.
+// A lash of violet light swings out from the caster and cracks down on the
+// target, which is thrown up and flashes, and motes spray from where the lash
+// struck, half of them rising and half falling as they burn down.
 //
 // Abilities: Whiplash.
 void btEffectRunWhiplash(BATTLE_EFFECT_PARM *args)
@@ -290,18 +316,22 @@ void btEffectRunWhiplash(BATTLE_EFFECT_PARM *args)
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     if (args->side == EFFECT_SIDE_ENEMIES)
     {
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
         draw[0] = heap->ramCode;
     }
     else
     {
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            BLITTER_MAX);
         draw[0] = heap->ramCode;
     }
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_SLASH_FLAME_SHEET, state->sheet, 0, 0);
-    syWordsCopyEntry(
-        (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_F), SHEET_PALETTE_BYTES);
+    syWordsCopyEntry((void *)BG_PLTT,
+                     syResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_F),
+                     SHEET_PALETTE_BYTES);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
     for (frame = 0; frame != WHIPLASH_TICKS; frame++)
@@ -401,11 +431,13 @@ void btEffectRunWhiplash(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        // The hit, and the motes sprayed from 48 pixels out, towards the target.
+        // The hit, and the motes sprayed from 48 pixels out, towards the
+        // target.
         if (frame == WHIPLASH_HIT_TICK)
         {
             btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_HOP);
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             state->shakeFrame = 8;
             for (i = 0; i != WHIPLASH_MOTES; i++)
@@ -422,9 +454,11 @@ void btEffectRunWhiplash(BATTLE_EFFECT_PARM *args)
                 angle   = (syRandom() & 0x7fff) + DEGtoANG(90);
                 speed   = syRandom() & 255;
                 if (args->side == EFFECT_SIDE_ENEMIES)
-                    mote->velocityX = ((sySin(angle) * speed) >> 4) - toFIXED(8);
+                    mote->velocityX =
+                        ((sySin(angle) * speed) >> 4) - toFIXED(8);
                 else
-                    mote->velocityX = ((sySin(angle) * speed) >> 4) + toFIXED(8);
+                    mote->velocityX =
+                        ((sySin(angle) * speed) >> 4) + toFIXED(8);
                 mote->velocityY = (syCos(angle) * (speed + 64)) >> 5;
                 mote->variant   = (syRandom() & 15) + 16;
             }
@@ -445,9 +479,11 @@ void btEffectRunWhiplash(BATTLE_EFFECT_PARM *args)
                                      FIXED_INTEGER_PART(mote->y),
                                      size);
                     if (i & 1)
-                        btParticleAdvanceWithGravity2D(mote, 60, -toFIXED(1) / 8);
+                        btParticleAdvanceWithGravity2D(
+                            mote, 60, -toFIXED(1) / 8);
                     else
-                        btParticleAdvanceWithGravity2D(mote, 60, toFIXED(1) / 16);
+                        btParticleAdvanceWithGravity2D(
+                            mote, 60, toFIXED(1) / 16);
                     mote->variant--;
                 }
             }

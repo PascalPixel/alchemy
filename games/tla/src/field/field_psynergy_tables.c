@@ -1,5 +1,5 @@
-// Tables of field Psynergy after Burst's palette: what Scoop digs up, Hover's glow, the Summon
-// tablet's squash and the World Map markers' blend.
+// Tables of field Psynergy after Burst's palette: what Scoop digs up, Hover's
+// glow, the Summon tablet's squash and the World Map markers' blend.
 
 #include "item_ids.h"
 #include "field/actor_script.h"
@@ -29,8 +29,8 @@ const Uint8 HoverGlowLevels[96] = {
 
 // clang-format on
 
-// Sets full size, then squashes and stretches for ever, as RepeatedSquashScript does
-// (fdSummonTabletPlayRunes).
+// Sets full size, then squashes and stretches for ever, as RepeatedSquashScript
+// does (fdSummonTabletPlayRunes).
 const Sint32 SummonTabletSquashScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
@@ -52,9 +52,9 @@ const Sint32 SummonTabletSquashScript[] = {
     SC_LOOP(SC_FOREVER, SC_TO(1)),
 };
 
-// The World Map markers' blend weight in sixteenths, against the picture's 16 less it ((TickCount
-// >> 1) & 31, fdMapScreenUpdateMarkers): solid for 32 ticks, then down to half and back over the
-// next 32; as The Broken Seal's.
+// The World Map markers' blend weight in sixteenths, against the picture's 16
+// less it ((TickCount >> 1) & 31, fdMapScreenUpdateMarkers): solid for 32
+// ticks, then down to half and back over the next 32; as The Broken Seal's.
 const Uint8 WorldMapMarkerBlendCycle[32] = {
     16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
     16, 15, 15, 14, 12, 10, 9,  9,  8,  9,  9,  10, 12, 14, 14, 15,

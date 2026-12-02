@@ -1,12 +1,13 @@
-// Log rooms B (SceneIdLogRoomsB), a rooms map drawn in logs, holds only Vault's rooms: the town's
-// houses, shops and inn once the party has reached Kalay.
+// Log rooms B (SceneIdLogRoomsB), a rooms map drawn in logs, holds only Vault's
+// rooms: the town's houses, shops and inn once the party has reached Kalay.
 //
-// They replace the first visit's rooms (log_rooms_a.c), as SceneIdVaultRevisit (vault_revisit.c)
-// replaces the town. Each of its six house doors leads to the entrance here named for the same
-// door, and each room leads back out through it.
+// They replace the first visit's rooms (log_rooms_a.c), as SceneIdVaultRevisit
+// (vault_revisit.c) replaces the town. Each of its six house doors leads to the
+// entrance here named for the same door, and each room leads back out through
+// it.
 //
-// The thieves have broken out of jail. The talk is of them and of Colosso, the festival about to
-// begin in Tolbi.
+// The thieves have broken out of jail. The talk is of them and of Colosso, the
+// festival about to begin in Tolbi.
 //
 // The rooms, by entrance:
 // - LOG_ROOMS_B_FROM_VAULT_REVISIT_SOUTHEAST, the gem owner's
@@ -30,19 +31,20 @@
 //   FLAG_VAULT_WARNED_OF_ESCAPED_THIEVES). A Mind Read on him before that
 //   plays the welcome first.
 //
-// The Bones are how the party gets the dog in Vault to show its hidden passage. The girl's offer
-// gives one Bone each time it is accepted. FLAG_VAULT_BONE_RECEIVED, shared with log_rooms_a.c,
-// changes only her words. Searching the barrel beside her, with the Bone on it
+// The Bones are how the party gets the dog in Vault to show its hidden passage.
+// The girl's offer gives one Bone each time it is accepted.
+// FLAG_VAULT_BONE_RECEIVED, shared with log_rooms_a.c, changes only her words.
+// Searching the barrel beside her, with the Bone on it
 // (METATILE_BEHAVIOR_LOG_ROOMS_A_INN_BARREL, scVaultFindBone) gives another.
 //
 // While Isaac stands beside that Bone, scVaultUpdateLeaderBesideBoneFlag sets
-// FLAG_VAULT_LEADER_BESIDE_BONE, which turns her talk row off, so that the A button there picks the
-// Bone up instead of talking to her.
+// FLAG_VAULT_LEADER_BESIDE_BONE, which turns her talk row off, so that the A
+// button there picks the Bone up instead of talking to her.
 //
 // The shopkeepers open their shops only when spoken to across the counter.
 //
-// A jar, two barrels and a wooden box keep the first visit's flags, so what the party took then
-// stays taken. Two bookcases can be read.
+// A jar, two barrels and a wooden box keep the first visit's flags, so what the
+// party took then stays taken. Two bookcases can be read.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -60,39 +62,33 @@ extern Uint32         LogRoomsBExits[];
 extern ACTOR_PLACE    LogRoomsBActorPlacements[];
 extern CUE            LogRoomsBCues[];
 
-// The townspeople, numbering the actor placement rows from ACTOR_FIRST_PLACED and named by what
-// they say on the party's return.
+// The townspeople, numbering the actor placement rows from ACTOR_FIRST_PLACED
+// and named by what they say on the party's return.
 enum
 {
-    // A young man whose precious stone, he says, a cat ate.
-    ACTOR_GEM_OWNER = ACTOR_FIRST_PLACED,
-    // A woman with fair hair.
-    ACTOR_GEM_OWNERS_WIFE,
-    // A burly grey-haired man in the boy's house.
-    ACTOR_VILLAGER_HEARD_PRISONERS,
-    // A small boy.
-    ACTOR_BOY,
-    // An old man with a cane who would like to see Colosso once more.
-    ACTOR_COLOSSO_HUSBAND,
-    // An old woman.
-    ACTOR_COLOSSO_WIFE,
-    // A small boy in the mayor's house.
-    ACTOR_BOY_ON_THE_THIEVES_ESCAPE,
-    // A little girl in the mayor's house.
-    ACTOR_GIRL_CURIOUS_ABOUT_THE_FESTIVAL,
-    // The mayor, an old man with white hair.
-    ACTOR_MAYOR,
-    // A woman in a green dress.
-    ACTOR_MAYORS_WIFE,
-    // The girl at the inn, as the Bone's description calls her, a young woman with fair hair.
+    ACTOR_GEM_OWNER = ACTOR_FIRST_PLACED,  // A young man whose precious stone,
+                                           // he says, a cat ate.
+    ACTOR_GEM_OWNERS_WIFE,                 // A woman with fair hair.
+    ACTOR_VILLAGER_HEARD_PRISONERS,        // A burly grey-haired man in the
+                                           // boy's house.
+    ACTOR_BOY,                             // A small boy.
+    ACTOR_COLOSSO_HUSBAND,                 // An old man with a cane who would
+                                           // like to see Colosso once more.
+    ACTOR_COLOSSO_WIFE,                    // An old woman.
+    ACTOR_BOY_ON_THE_THIEVES_ESCAPE,       // A small boy in the mayor's house.
+    ACTOR_GIRL_CURIOUS_ABOUT_THE_FESTIVAL, // A little girl in the mayor's
+                                           // house.
+    ACTOR_MAYOR,                           // The mayor, an old man with white
+                                           // hair.
+    ACTOR_MAYORS_WIFE,                     // A woman in a green dress.
+    // The girl at the inn, as the Bone's description calls her, a young woman
+    // with fair hair.
     ACTOR_GIRL_AT_THE_INN,
     ACTOR_VAULT_WEAPON_MERCHANT,
     ACTOR_VAULT_ARMOR_MERCHANT,
     ACTOR_VAULT_ITEM_MERCHANT,
-    // A man with dark hair behind the inn's counter.
-    ACTOR_VAULT_INNKEEPER,
-    // A woman in an apron, upstairs at the inn.
-    ACTOR_COOK
+    ACTOR_VAULT_INNKEEPER, // A man with dark hair behind the inn's counter.
+    ACTOR_COOK             // A woman in an apron, upstairs at the inn.
 };
 
 // Set once the mayor has told Isaac the thieves escaped from jail.
@@ -118,8 +114,9 @@ const Uint32 *scGetExits(void)
     return LogRoomsBExits;
 }
 
-// Gives the actor placements' condition 0 whether each lies inside the view bounds of the room
-// entered (fdAssignViewFlags), so only that room's people appear.
+// Gives the actor placements' condition 0 whether each lies inside the view
+// bounds of the room entered (fdAssignViewFlags), so only that room's people
+// appear.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     ACTOR_PLACE *placements = LogRoomsBActorPlacements;
@@ -145,30 +142,33 @@ static inline void scLogRoomsBFaceAndSpeak(Sint32 actorId, Sint32 msg)
     scLogRoomsBShowStandingActorMessage(actorId);
 }
 
-// In the gem owner's house, his wife says she saw the cat get up on the table and paw the gemstone,
-// and then it was gone.
+// In the gem owner's house, his wife says she saw the cat get up on the table
+// and paw the gemstone, and then it was gone.
 static void scLogRoomsBWifeSawCatTakeGem(void)
 {
     scLogRoomsBFaceAndSpeak(ACTOR_GEM_OWNERS_WIFE, MsgVaultThoughtSawCatGetUp);
 }
 
-// In the house of the burly grey-haired man, a small boy points out that Dodonpa's henchmen never
-// attacked Vault, so maybe the thieves were not from Lunpa after all.
+// In the house of the burly grey-haired man, a small boy points out that
+// Dodonpa's henchmen never attacked Vault, so maybe the thieves were not from
+// Lunpa after all.
 static void scLogRoomsBBoyDoubtsThievesWereFromLunpa(void)
 {
     scLogRoomsBFaceAndSpeak(ACTOR_BOY, MsgVaultDodonpasHenchmenNeverAttackedUs);
 }
 
-// In the item shop, an old man with a cane says it is near time for Colosso to start in Tolbi, and
-// he would like to go once more before he dies.
+// In the item shop, an old man with a cane says it is near time for Colosso to
+// start in Tolbi, and he would like to go once more before he dies.
 static void scLogRoomsBHusbandLongsForColosso(void)
 {
-    scLogRoomsBFaceAndSpeak(ACTOR_COLOSSO_HUSBAND, MsgVaultItsNearTimeForColosso);
+    scLogRoomsBFaceAndSpeak(ACTOR_COLOSSO_HUSBAND,
+                            MsgVaultItsNearTimeForColosso);
 }
 
-// The first time Isaac speaks to Vault's mayor after reaching Kalay, the mayor welcomes him back
-// and warns that the thieves he caught have escaped from jail. Asked whether they have run into
-// them, a Yes has him say to watch out for suspicious shadows, a No that it's good, but be careful.
+// The first time Isaac speaks to Vault's mayor after reaching Kalay, the mayor
+// welcomes him back and warns that the thieves he caught have escaped from
+// jail. Asked whether they have run into them, a Yes has him say to watch out
+// for suspicious shadows, a No that it's good, but be careful.
 static void scLogRoomsBWelcomeIsaacBack(void)
 {
     fdScriptStart();
@@ -184,8 +184,8 @@ static void scLogRoomsBWelcomeIsaacBack(void)
     fdActorShowEmote(ACTOR_MAYOR, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     // "Those thieves you caught have escaped from jail."
     fdScriptShowMessageThenWait(ACTOR_MAYOR, 0, 30);
-    // The negative answer advances to the next message before continuing. "We were worried that
-    // they might come after you. Have you run..."
+    // The negative answer advances to the next message before continuing. "We
+    // were worried that they might come after you. Have you run..."
     fdScriptOpenMessage(ACTOR_MAYOR, 0);
     if (fdScriptAskYesNoWithActorAnimation(0, 0) != 0)
     {
@@ -197,22 +197,25 @@ static void scLogRoomsBWelcomeIsaacBack(void)
     fdScriptEnd();
 }
 
-// Spoken to again after his welcome, Vault's mayor tells the party that the escaped thieves really
-// wanted revenge on them, so they should take good care of themselves.
+// Spoken to again after his welcome, Vault's mayor tells the party that the
+// escaped thieves really wanted revenge on them, so they should take good care
+// of themselves.
 static void scLogRoomsBWarnOfThievesRevenge(void)
 {
     scLogRoomsBFaceAndSpeak(ACTOR_MAYOR, MsgVaultThoseGuysReallyWantedRevenge);
 }
 
-// Unused: the cook upstairs at the inn offers the party her leftover bones, but gives none.
+// Unused: the cook upstairs at the inn offers the party her leftover bones, but
+// gives none.
 static void scLogRoomsBUnusedOfferLeftoverBones(void)
 {
     scLogRoomsBFaceAndSpeak(ACTOR_COOK, MsgVaultDidSomeCookingNowIve);
 }
 
-// At Vault's inn, the girl at the inn offers Isaac leftover bones from dinner, or asks "You want
-// more bones?" once he has had one (FLAG_VAULT_BONE_RECEIVED). Accepting gives a Bone, unless his
-// bags are full and she calls him a greedy lad.
+// At Vault's inn, the girl at the inn offers Isaac leftover bones from dinner,
+// or asks "You want more bones?" once he has had one
+// (FLAG_VAULT_BONE_RECEIVED). Accepting gives a Bone, unless his bags are full
+// and she calls him a greedy lad.
 static void scLogRoomsBOfferBones(void)
 {
     fdScriptStart();
@@ -236,7 +239,8 @@ static void scLogRoomsBOfferBones(void)
         fdScriptWait(20);
         fdActorRunRepeatedMotion(ACTOR_GIRL_AT_THE_INN, 2);
         fdScriptWait(20);
-        // Give the Bone only after the offer is accepted and space is available.
+        // Give the Bone only after the offer is accepted and space is
+        // available.
         if (gmPartyInventoryHasSpace() == 0)
         {
             fdActorSetAnimationAndWait(ACTOR_GIRL_AT_THE_INN, ANIM_SHAKE_HEAD);
@@ -247,7 +251,8 @@ static void scLogRoomsBOfferBones(void)
         }
         else
         {
-            fdItemDisplayShowItem(ITEM_BONE, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
+            fdItemDisplayShowItem(ITEM_BONE,
+                                  ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
             fdPartyInventoryGiveItem(ITEM_BONE, 0);
             gmFlagSet(FLAG_VAULT_BONE_RECEIVED);
         }
@@ -265,8 +270,8 @@ static void scLogRoomsBOfferBones(void)
     fdScriptEnd();
 }
 
-// Mind Read on Vault's mayor before he has welcomed Isaac back: he notices the party, and his
-// welcome plays as if Isaac had spoken to him.
+// Mind Read on Vault's mayor before he has welcomed Isaac back: he notices the
+// party, and his welcome plays as if Isaac had spoken to him.
 static void scLogRoomsBReadMindAndWelcomeIsaacBack(void)
 {
     Uint8 *paused;
@@ -285,8 +290,8 @@ static void scLogRoomsBReadMindAndWelcomeIsaacBack(void)
 
 #include "shared/vault_bone.c"
 
-// Spoken to across the counter, Vault's weapon merchant opens his shop. From anywhere else he talks
-// of the river of fire on the other side of Mt. Aleph.
+// Spoken to across the counter, Vault's weapon merchant opens his shop. From
+// anywhere else he talks of the river of fire on the other side of Mt. Aleph.
 static void scLogRoomsBTalkToWeaponMerchant(void)
 {
     Uint32 leaderFacing;
@@ -308,8 +313,8 @@ static void scLogRoomsBTalkToWeaponMerchant(void)
     fdScriptEnd();
 }
 
-// Spoken to across the counter, Vault's armor merchant opens his shop. From anywhere else he says
-// the volcano on Mt. Aleph has torn the continent in two.
+// Spoken to across the counter, Vault's armor merchant opens his shop. From
+// anywhere else he says the volcano on Mt. Aleph has torn the continent in two.
 static void scLogRoomsBTalkToArmorMerchant(void)
 {
     Uint32 leaderFacing;
@@ -331,8 +336,8 @@ static void scLogRoomsBTalkToArmorMerchant(void)
     fdScriptEnd();
 }
 
-// Spoken to across the counter, Vault's item merchant opens her shop. From anywhere else she says
-// they haven't been getting many customers lately.
+// Spoken to across the counter, Vault's item merchant opens her shop. From
+// anywhere else she says they haven't been getting many customers lately.
 static void scLogRoomsBTalkToItemMerchant(void)
 {
     Uint32 leaderFacing;
@@ -354,8 +359,8 @@ static void scLogRoomsBTalkToItemMerchant(void)
     fdScriptEnd();
 }
 
-// Spoken to across the counter, Vault's innkeeper offers a room. From anywhere else he grumbles
-// that there is nothing to do.
+// Spoken to across the counter, Vault's innkeeper offers a room. From anywhere
+// else he grumbles that there is nothing to do.
 static void scLogRoomsBTalkToInnkeeper(void)
 {
     Uint32 leaderFacing;
@@ -377,9 +382,9 @@ static void scLogRoomsBTalkToInnkeeper(void)
     fdScriptEnd();
 }
 
-// Mind Read on the girl at the inn: before she has given Isaac a Bone she is tempted to taste the
-// cooking; after, she thinks Isaac really likes bones and wonders whether he has a calcium
-// deficiency.
+// Mind Read on the girl at the inn: before she has given Isaac a Bone she is
+// tempted to taste the cooking; after, she thinks Isaac really likes bones and
+// wonders whether he has a calcium deficiency.
 static void scLogRoomsBReadInnGirlsMind(void)
 {
     fdScriptStart();
@@ -401,14 +406,16 @@ const CUE *scGetCues(void)
     return LogRoomsBCues;
 }
 
-// Opens the room entered with the window transition. In the gem owner's house the table is drawn
-// bare; at the inn the Bone is set on the barrel beside the girl at the inn.
+// Opens the room entered with the window transition. In the gem owner's house
+// the table is drawn bare; at the inn the Bone is set on the barrel beside the
+// girl at the inn.
 Sint32 scInit(void)
 {
     Sint32 entrance;
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    entrance                   = MainRoutineStateWork.entrance;
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    entrance = MainRoutineStateWork.entrance;
 
     if (entrance == LOG_ROOMS_B_FROM_VAULT_REVISIT_SOUTHEAST)
     {
@@ -421,7 +428,8 @@ Sint32 scInit(void)
     else if (entrance == LOG_ROOMS_B_FROM_VAULT_REVISIT_SOUTHWEST
              || entrance == LOG_ROOMS_B_INN_FROM_INN_UPSTAIRS)
     {
-        scVaultPlaceItemIcon(ITEM_BONE, toFIXED(568), toFIXED(16), toFIXED(672));
+        scVaultPlaceItemIcon(
+            ITEM_BONE, toFIXED(568), toFIXED(16), toFIXED(672));
         sySetTickEvent(scVaultUpdateLeaderBesideBoneFlag, EVENT_PASS_TICK);
     }
 
@@ -431,7 +439,15 @@ Sint32 scInit(void)
 #include "shared/vault_item_icon.c"
 
 SCENE_ENTRANCE LogRoomsBEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 172,
+     0, 149,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {LOG_ROOMS_B_FROM_VAULT_REVISIT_SOUTHEAST,
      CONDITION_ALWAYS, 192,
      0, 220,
@@ -496,20 +512,27 @@ Uint32 LogRoomsBExits[] = {
     SCENE_EXIT(LOG_ROOMS_B_TO_VAULT_REVISIT_SOUTHEAST,
                VaultRevisit,
                VAULT_REVISIT_FROM_LOG_ROOMS_B_SOUTHEAST),
-    SCENE_EXIT(
-        LOG_ROOMS_B_TO_VAULT_REVISIT_SOUTH, VaultRevisit, VAULT_REVISIT_FROM_LOG_ROOMS_B_SOUTH),
+    SCENE_EXIT(LOG_ROOMS_B_TO_VAULT_REVISIT_SOUTH,
+               VaultRevisit,
+               VAULT_REVISIT_FROM_LOG_ROOMS_B_SOUTH),
     SCENE_EXIT(LOG_ROOMS_B_TO_VAULT_REVISIT_SOUTHWEST,
                VaultRevisit,
                VAULT_REVISIT_FROM_LOG_ROOMS_B_SOUTHWEST),
-    SCENE_EXIT(
-        LOG_ROOMS_B_TO_VAULT_REVISIT_EAST, VaultRevisit, VAULT_REVISIT_FROM_LOG_ROOMS_B_EAST),
-    SCENE_EXIT(
-        LOG_ROOMS_B_TO_VAULT_REVISIT_NORTH, VaultRevisit, VAULT_REVISIT_FROM_LOG_ROOMS_B_NORTH),
+    SCENE_EXIT(LOG_ROOMS_B_TO_VAULT_REVISIT_EAST,
+               VaultRevisit,
+               VAULT_REVISIT_FROM_LOG_ROOMS_B_EAST),
+    SCENE_EXIT(LOG_ROOMS_B_TO_VAULT_REVISIT_NORTH,
+               VaultRevisit,
+               VAULT_REVISIT_FROM_LOG_ROOMS_B_NORTH),
     SCENE_EXIT(LOG_ROOMS_B_TO_VAULT_REVISIT_NORTHWEST,
                VaultRevisit,
                VAULT_REVISIT_FROM_LOG_ROOMS_B_NORTHWEST),
-    SCENE_EXIT(LOG_ROOMS_B_INN_UPSTAIRS_TO_INN, LogRoomsB, LOG_ROOMS_B_INN_FROM_INN_UPSTAIRS),
-    SCENE_EXIT(LOG_ROOMS_B_INN_TO_INN_UPSTAIRS, LogRoomsB, LOG_ROOMS_B_INN_UPSTAIRS_FROM_INN),
+    SCENE_EXIT(LOG_ROOMS_B_INN_UPSTAIRS_TO_INN,
+               LogRoomsB,
+               LOG_ROOMS_B_INN_FROM_INN_UPSTAIRS),
+    SCENE_EXIT(LOG_ROOMS_B_INN_TO_INN_UPSTAIRS,
+               LogRoomsB,
+               LOG_ROOMS_B_INN_UPSTAIRS_FROM_INN),
     SCENE_EXITS_END,
 };
 

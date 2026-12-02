@@ -1,6 +1,7 @@
-// The Venus Lighthouse, as the prologue opens on it: Felix moves a statue onto the floor switch
-// with Psynergy and goes on alone, and Jenna and Kraden, doubting they should leave, meet Alex and
-// set off for Idejima (SceneIdVenusLighthouse).
+// The Venus Lighthouse, as the prologue opens on it: Felix moves a statue onto
+// the floor switch with Psynergy and goes on alone, and Jenna and Kraden,
+// doubting they should leave, meet Alex and set off for Idejima
+// (SceneIdVenusLighthouse).
 #include "edition.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
@@ -12,30 +13,45 @@
 #include "shared/actor_set_sprite_priority.c"
 #include "scene/pushed_actor.h"
 
-// Set once the statue Felix moved onto the floor switch has sunk into it and holds it down; the
-// barrier no longer throws the leader back.
+// Set once the statue Felix moved onto the floor switch has sunk into it and
+// holds it down; the barrier no longer throws the leader back.
 #define FLAG_VENUS_LIGHTHOUSE_SWITCH_HELD            FLAG_SCENE_TEMP(0x00)
 // Set while the leader stands on the floor switch, pressed down.
 #define FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH FLAG_SCENE_TEMP(0x01)
 
-// The metatile behaviors the scene's scripts answer, as The Broken Seal numbers them on this floor.
+// The metatile behaviors the scene's scripts answer, as The Broken Seal numbers
+// them on this floor.
 typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
 {
-    // The first of the five reliefs scVenusLighthouseReadRelief shows the words of.
-    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF      = 35,
-    // The relief by the stairs down from the floor switch's room (scVenusLighthouseReadTrueHeart).
-    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_TRUE_HEART_RELIEF = 40,
-    // The floor of yellow lightning south of the floor switch, which throws the leader back until
-    // the switch is held (scVenusLighthouseRepelLeader).
-    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_BARRIER           = 45,
-    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOOR_SWITCH      = 46
+    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF =
+        35, // The first of the
+            // five reliefs
+            // scVenusLighthouseReadRelief
+            // shows the words of.
+    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_TRUE_HEART_RELIEF =
+        40, // The relief by
+            // the stairs
+            // down from the
+            // floor switch's
+            // room
+            // (scVenusLighthouseReadTrueHeart).
+    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_BARRIER =
+        45, // The floor of yellow
+            // lightning south of the
+            // floor switch, which
+            // throws the leader back
+            // until the switch is held
+            // (scVenusLighthouseRepelLeader).
+    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOOR_SWITCH = 46
 } VENUS_LIGHTHOUSE_METATILE_BEHAVIOR;
 
-// The ways between the rooms of this floor, The Broken Seal's ground floor, by its names: each exit
-// leads to the entrance of the same rooms the other way round. The stairs down at the south of the
-// floor switch's room, where the prologue opens, lead to the room of the spiral pillars: Jenna,
-// Kraden and Alex leave by VENUS_LIGHTHOUSE_FLOOR_SWITCH_TO_PILLARS, and in every edition but the
-// Japanese the game restarts at VENUS_LIGHTHOUSE_FLOOR_SWITCH_FROM_PILLARS.
+// The ways between the rooms of this floor, The Broken Seal's ground floor, by
+// its names: each exit leads to the entrance of the same rooms the other way
+// round. The stairs down at the south of the floor switch's room, where the
+// prologue opens, lead to the room of the spiral pillars: Jenna, Kraden and
+// Alex leave by VENUS_LIGHTHOUSE_FLOOR_SWITCH_TO_PILLARS, and in every edition
+// but the Japanese the game restarts at
+// VENUS_LIGHTHOUSE_FLOOR_SWITCH_FROM_PILLARS.
 typedef enum VENUS_LIGHTHOUSE_WAY
 {
     VENUS_LIGHTHOUSE_FRONT_ROOM_TO_RELIEFS          = 2,
@@ -60,8 +76,9 @@ typedef enum VENUS_LIGHTHOUSE_WAY
     VENUS_LIGHTHOUSE_CARRY_STONE_TO_RELIEFS_WEST    = 30,
     VENUS_LIGHTHOUSE_CARRY_STONE_TO_RELIEFS_EAST    = 31,
     VENUS_LIGHTHOUSE_CARRY_STONE_TO_PILLARS         = 32,
-    // The floor switch room's other stairs, The Broken Seal's way on to its first floor; with no
-    // row in SceneExits, gmTakeExit sends the party to ENTRANCE_DEFAULT.
+    // The floor switch room's other stairs, The Broken Seal's way on to its
+    // first floor; with no row in SceneExits, gmTakeExit sends the party to
+    // ENTRANCE_DEFAULT.
     VENUS_LIGHTHOUSE_FLOOR_SWITCH_STAIRS            = 23,
     VENUS_LIGHTHOUSE_FRONT_ROOM_FROM_RELIEFS        = 2,
     VENUS_LIGHTHOUSE_RELIEFS_FROM_FRONT_ROOM        = 3,
@@ -87,35 +104,36 @@ typedef enum VENUS_LIGHTHOUSE_WAY
     VENUS_LIGHTHOUSE_CARRY_STONE_FROM_PILLARS       = 32
 } VENUS_LIGHTHOUSE_WAY;
 
-// The scene's actors, numbering the rows of ActorPlacements: The Broken Seal's ground floor's, with
-// Kraden and Alex in place of Garet and its three scholars set aside in the corner. At
-// VENUS_LIGHTHOUSE_FROM_TITLE Felix and Jenna are placed as the first two rows of
-// VenusLighthouseOpeningActorPlacements and keep their own ids.
+// The scene's actors, numbering the rows of ActorPlacements: The Broken Seal's
+// ground floor's, with Kraden and Alex in place of Garet and its three scholars
+// set aside in the corner. At VENUS_LIGHTHOUSE_FROM_TITLE Felix and Jenna are
+// placed as the first two rows of VenusLighthouseOpeningActorPlacements and
+// keep their own ids.
 typedef enum VENUS_LIGHTHOUSE_ACTOR_ID
 {
     ACTOR_KRADEN = ACTOR_FIRST_PLACED,
     ACTOR_ALEX,
-    // The lady statue Felix moves onto the floor switch with Move; it sinks in and holds the switch
-    // down.
-    ACTOR_FLOOR_SWITCH_STATUE,
-    // The Broken Seal's three scholars of this floor (SPRITE_OLD_MAN_IN_BLUE_CAP and
-    // SPRITE_MAN_WITH_GLASSES), under its names, kept at (8, 8) out of sight; they never speak
-    // here.
+    ACTOR_FLOOR_SWITCH_STATUE, // The lady statue Felix moves onto the floor
+                               // switch with Move; it sinks in and holds the
+                               // switch down.
+    // The Broken Seal's three scholars of this floor
+    // (SPRITE_OLD_MAN_IN_BLUE_CAP and SPRITE_MAN_WITH_GLASSES), under its
+    // names, kept at (8, 8) out of sight; they never speak here.
     ACTOR_SCHOLAR_ATTACKED_ANYWAY,
     ACTOR_SCHOLAR_NOT_THE_ENTRANCE,
     ACTOR_DOOR_SCHOLAR,
-    // The two spiral pillars below the stairs of VENUS_LIGHTHOUSE_PILLARS_FROM_FLOOR_SWITCH.
-    ACTOR_EAST_SPIRAL_PILLAR,
+    ACTOR_EAST_SPIRAL_PILLAR,   // The two spiral pillars below the stairs of
+                                // VENUS_LIGHTHOUSE_PILLARS_FROM_FLOOR_SWITCH.
     ACTOR_WEST_SPIRAL_PILLAR,
-    // The small model of the lighthouse (VenusMiniatureLighthouseScript).
-    ACTOR_MINIATURE_LIGHTHOUSE,
-    // The first of the nine lady statues drawn grey (VenusGreyStatueScript), in the two rooms by
-    // the entrance.
-    ACTOR_FIRST_GREY_STATUE
+    ACTOR_MINIATURE_LIGHTHOUSE, // The small model of the lighthouse
+                                // (VenusMiniatureLighthouseScript).
+    ACTOR_FIRST_GREY_STATUE     // The first of the nine lady statues drawn grey
+                                // (VenusGreyStatueScript), in the two rooms by
+                                // the entrance.
 } VENUS_LIGHTHOUSE_ACTOR_ID;
 
-// An actor's timer as VenusGreyStatueScript sets it. It holds a tag in the upper bits and a colour
-// mode (SPR_COL_MODE) in the low four.
+// An actor's timer as VenusGreyStatueScript sets it. It holds a tag in the
+// upper bits and a colour mode (SPR_COL_MODE) in the low four.
 #define VENUS_COLOR_MARK(mode) (VENUS_COLOR_MARK_TAG << 4 | (mode))
 
 // The tag that marks the timer.
@@ -127,14 +145,13 @@ enum
 // Alex's own animations (alex.tsv), past a person's ANIM_SHAKE_HEAD.
 enum
 {
-    // Three slow nods, each held a third of a second.
-    ANIM_ALEX_NOD_SLOWLY = 6,
+    ANIM_ALEX_NOD_SLOWLY = 6, // Three slow nods, each held a third of a second.
     // His head bowed for a second.
     ANIM_ALEX_BOW        = 7
 };
 
-// The scene's name for the byte Actor keeps for scene code. A statue with SW_VENUS_IMMOVABLE set
-// cannot be pushed.
+// The scene's name for the byte Actor keeps for scene code. A statue with
+// SW_VENUS_IMMOVABLE set cannot be pushed.
 enum
 {
     SW_VENUS_IMMOVABLE = SW_SCENE_COUNTER
@@ -149,10 +166,13 @@ void scVenusLighthouseConfigurePassageEffect(ACTOR *actor, Sint32 colorMode)
     scFieldActorSetSpriteColor(actor, colorMode);
 }
 
-// Unused: creates a mask over a hole, an actor of sprite type drawn solid black and translucent, as
-// The Broken Seal's Venus Lighthouse drops the leader or a pillar through its floor; nothing here
-// calls it.
-UNUSED ACTOR *scVenusLighthouseCreateBlendedPassageEffect(Sint32 x, Sint32 y, Sint32 z, Sint32 type)
+// Unused: creates a mask over a hole, an actor of sprite type drawn solid black
+// and translucent, as The Broken Seal's Venus Lighthouse drops the leader or a
+// pillar through its floor; nothing here calls it.
+UNUSED ACTOR *scVenusLighthouseCreateBlendedPassageEffect(Sint32 x,
+                                                          Sint32 y,
+                                                          Sint32 z,
+                                                          Sint32 type)
 {
     ACTOR *effect = scFieldActorCreate(type, x, y, z);
 
@@ -166,10 +186,13 @@ UNUSED ACTOR *scVenusLighthouseCreateBlendedPassageEffect(Sint32 x, Sint32 y, Si
     return 0;
 }
 
-// Unused: creates an actor drawn hidden that keeps the leader on screen while a pillar sinks by
-// him, as The Broken Seal's Venus Lighthouse does; nothing here calls it.
-UNUSED ACTOR *
-scVenusLighthouseCreateOccludingPassageEffect(Sint32 x, Sint32 y, Sint32 z, Sint32 type)
+// Unused: creates an actor drawn hidden that keeps the leader on screen while a
+// pillar sinks by him, as The Broken Seal's Venus Lighthouse does; nothing here
+// calls it.
+UNUSED ACTOR *scVenusLighthouseCreateOccludingPassageEffect(Sint32 x,
+                                                            Sint32 y,
+                                                            Sint32 z,
+                                                            Sint32 type)
 {
     ACTOR *actor = scFieldActorCreate(type, x, y, z);
 
@@ -187,9 +210,9 @@ scVenusLighthouseCreateOccludingPassageEffect(Sint32 x, Sint32 y, Sint32 z, Sint
 
 extern const Sint32 *FieldEffectDurationScripts[];
 
-// Puts a short-lived effect sprite, dust unless `options` names another, at a point, moving off at
-// the velocity given and drawn at the leader's priority: this overlay's own copy of
-// field_effect_spawn.c.
+// Puts a short-lived effect sprite, dust unless `options` names another, at a
+// point, moving off at the velocity given and drawn at the leader's priority:
+// this overlay's own copy of field_effect_spawn.c.
 void                 scFieldEffectSpawn(Sint32                x,
                                         Sint32                y,
                                         Sint32                z,
@@ -199,7 +222,8 @@ void                 scFieldEffectSpawn(Sint32                x,
                                         Uint32                flags,
                                         const EFFECT_OPTIONS *options)
 {
-    FIELD_EFFECT *leader = (FIELD_EFFECT *)fdActorGetById(MainRoutineStateWork.leaderActorId);
+    FIELD_EFFECT *leader =
+        (FIELD_EFFECT *)fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
     FIELD_SPR    *sprite;
     const Sint32 *script;
@@ -208,13 +232,15 @@ void                 scFieldEffectSpawn(Sint32                x,
     if ((flags & EFFECT_USE_TYPE) != 0 && options != 0)
         effect = (FIELD_EFFECT *)syImportActorCreate(options->type, x, y, z);
     else
-        effect = (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
+        effect =
+            (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
     if (effect == 0)
         return;
 
     sprite = effect->sprite;
     fdActorSelectAnimation((void *)effect, (flags + 1) & EFFECT_SCRIPT_MASK);
-    fdActorStartScript(effect, FieldEffectDurationScripts[flags & EFFECT_SCRIPT_MASK]);
+    fdActorStartScript(effect,
+                       FieldEffectDurationScripts[flags & EFFECT_SCRIPT_MASK]);
     effect->motionFlags = 0;
     sprite->flags       = 0;
     effect->update      = fdEffectUpdateMotionScaleAndSpin;
@@ -252,12 +278,14 @@ void                 scFieldEffectSpawn(Sint32                x,
         if (start != 0)
         {
             effect->scaleRateX = (targetX - effect->scaleX) / count;
-            effect->scaleRateY = (options->targetScaleY - effect->scaleY) / script[3];
+            effect->scaleRateY =
+                (options->targetScaleY - effect->scaleY) / script[3];
         }
         else
         {
             effect->scaleRateX = (targetX - toFIXED(1)) / count;
-            effect->scaleRateY = (options->targetScaleY - toFIXED(1)) / script[3];
+            effect->scaleRateY =
+                (options->targetScaleY - toFIXED(1)) / script[3];
         }
     }
     if ((flags & EFFECT_USE_SCRIPT) != 0)
@@ -278,9 +306,10 @@ void                 scFieldEffectSpawn(Sint32                x,
 
 extern Sint32 PushLeaderSteps[];
 
-// Unused: the leader pushes what stands in front of him a metatile on, unless something solid is
-// beyond it or on top of it, the ground beyond refuses it or it is still moving, as The Broken
-// Seal's pushing scenes do; nothing here calls it.
+// Unused: the leader pushes what stands in front of him a metatile on, unless
+// something solid is beyond it or on top of it, the ground beyond refuses it or
+// it is still moving, as The Broken Seal's pushing scenes do; nothing here
+// calls it.
 UNUSED void   scPushedActorAdvancePair(void)
 {
     POS    targetPos;
@@ -308,14 +337,16 @@ UNUSED void   scPushedActorAdvancePair(void)
     step          = toFIXED(step);
     targetPos.z   = pillar->z.fixed + step;
     blockingActor = scActorFindInMetatile((Sint32 *)&targetPos, pillar);
-    if (blockingActor != 0 && (blockingActor->collisionFlags & ACTOR_SOLID) != 0)
+    if (blockingActor != 0
+        && (blockingActor->collisionFlags & ACTOR_SOLID) != 0)
         return;
 
     targetPos.x   = pillar->x.fixed;
     targetPos.y   = pillar->y.fixed + toFIXED(16);
     targetPos.z   = pillar->z.fixed;
     blockingActor = scActorFindInMetatile((Sint32 *)&targetPos, pillar);
-    if (blockingActor != 0 && (blockingActor->collisionFlags & ACTOR_SOLID) != 0)
+    if (blockingActor != 0
+        && (blockingActor->collisionFlags & ACTOR_SOLID) != 0)
         return;
 
     pillar->layer = MAPGRID_LAYER_OVERHEAD;
@@ -362,7 +393,8 @@ UNUSED void scVenusLighthouseNoOperation(void)
 {
 }
 
-// Flashes the leader white every fourth tick, with the sound of a breaking item every eighth.
+// Flashes the leader white every fourth tick, with the sound of a breaking item
+// every eighth.
 Sint32 scVenusLighthouseFlashStruckLeader(void *actor)
 {
     if ((TickCount & 3) == 0)
@@ -375,8 +407,8 @@ Sint32 scVenusLighthouseFlashStruckLeader(void *actor)
     return 0;
 }
 
-// The update of the leader the barrier threw back: every eighth tick a small black puff of dust
-// rises from somewhere on him.
+// The update of the leader the barrier threw back: every eighth tick a small
+// black puff of dust rises from somewhere on him.
 Sint32 scVenusLighthouseEmitRisingParticles(ACTOR *actor)
 {
     EFFECT_OPTIONS options;
@@ -390,16 +422,17 @@ Sint32 scVenusLighthouseEmitRisingParticles(ACTOR *actor)
         options.startScaleX = toFIXED(2) / 5;
         options.startScaleY = toFIXED(2) / 5;
         options.palette     = SPRITE_COLOR_BLACK;
-        particleX           = actor->x.fixed + INTtoFIXED((Sint32)(syRandomBelow(9)) - 4);
-        particleY           = actor->y.fixed + toFIXED(32 - (Sint32)(syRandomBelow(32)));
-        riseSpeed           = (toFIXED((Sint32)(syRandomBelow(5))) + toFIXED(5)) / 10;
+        particleX = actor->x.fixed + INTtoFIXED((Sint32)(syRandomBelow(9)) - 4);
+        particleY = actor->y.fixed + toFIXED(32 - (Sint32)(syRandomBelow(32)));
+        riseSpeed = (toFIXED((Sint32)(syRandomBelow(5))) + toFIXED(5)) / 10;
         scFieldEffectSpawn(particleX,
                            particleY,
                            actor->z.fixed,
                            0,
                            riseSpeed,
                            0,
-                           EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY | EFFECT_USE_START_SCALE,
+                           EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY
+                               | EFFECT_USE_START_SCALE,
                            &options);
     }
     return 0;
@@ -452,8 +485,8 @@ extern Sint32 VenusGreyStatueScript[];
 extern Sint32 VenusMiniatureLighthouseScript[];
 extern Sint32 VenusLeaderDazedScript[];
 
-// Until the statue holds the floor switch down, stepping onto the barrier throws the leader back,
-// dazed and flashing.
+// Until the statue holds the floor switch down, stepping onto the barrier
+// throws the leader back, dazed and flashing.
 void          scVenusLighthouseRepelLeader(void)
 {
     Sint32 leader = fdPartyGetLeaderActor();
@@ -467,7 +500,8 @@ void          scVenusLighthouseRepelLeader(void)
     fdActorSetSpriteColor(fdActorGetById(leader), SPRITE_COLOR_GREY);
     actor->velocityY = toFIXED(4);
     fdActorSetSpeed(leader, 4);
-    // Thrown back off the barrier the way he came, north to z 840 or south to z 952.
+    // Thrown back off the barrier the way he came, north to z 840 or south to z
+    // 952.
     if (FIELD_METATILE(actor->z.fixed) <= 54)
     {
         fdActorGetById(leader)->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -493,8 +527,9 @@ void          scVenusLighthouseRepelLeader(void)
     fdScriptEnd();
 }
 
-// Standing on the floor switch presses it (FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH) and lowers
-// the leader into it; stepping off releases it.
+// Standing on the floor switch presses it
+// (FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH) and lowers the leader into it;
+// stepping off releases it.
 void scVenusLighthouseStepOnFloorSwitch(void)
 {
     ACTOR *leader = fdActorGetById(fdPartyGetLeaderActor());
@@ -526,8 +561,8 @@ void scVenusLighthouseStepOnFloorSwitch(void)
     }
 }
 
-// The statue Felix moved onto the floor switch, in column 42, sinks in and holds it down, and the
-// barrier lets the leader by.
+// The statue Felix moved onto the floor switch, in column 42, sinks in and
+// holds it down, and the barrier lets the leader by.
 void scVenusLighthouseSinkStatue(void)
 {
     ACTOR *statue;
@@ -570,7 +605,8 @@ void scVenusLighthouseReadTrueHeart(void)
     fdScriptEnd();
 }
 
-// Reveal fades: the two ways it opened are reliefs again (scVenusLighthouseRevealPaths).
+// Reveal fades: the two ways it opened are reliefs again
+// (scVenusLighthouseRevealPaths).
 void scVenusLighthouseHidePaths(void)
 {
     fdMapGridCopyMetatileAttributes(35, 8, 1, 3, 23, 8);
@@ -581,10 +617,11 @@ void scVenusLighthouseHidePaths(void)
     fdMapGridCopyMetatilesTo(121, 55, 110, 55, 3, 3);
 }
 
-// Reveal shows two hidden ways, each from metatiles kept beside the map: the fifth relief in the
-// room of reliefs, metatile (23, 10), becomes an archway,
-// VENUS_LIGHTHOUSE_RELIEFS_TO_CARRY_STONE_WEST, and the True Heart relief by the stairs in the
-// floor switch's room, (47, 57), becomes VENUS_LIGHTHOUSE_FLOOR_SWITCH_TO_GREAT_STATUE.
+// Reveal shows two hidden ways, each from metatiles kept beside the map: the
+// fifth relief in the room of reliefs, metatile (23, 10), becomes an archway,
+// VENUS_LIGHTHOUSE_RELIEFS_TO_CARRY_STONE_WEST, and the True Heart relief by
+// the stairs in the floor switch's room, (47, 57), becomes
+// VENUS_LIGHTHOUSE_FLOOR_SWITCH_TO_GREAT_STATUE.
 void scVenusLighthouseRevealPaths(void)
 {
     fdMapGridCopyMetatileAttributes(36, 8, 1, 3, 23, 8);
@@ -620,23 +657,35 @@ void scVenusLighthouseFelixMovesStatue(void)
     fdPsynergyEnd();
 }
 
-// Draws the lady statues grey: the floor switch's, and the nine of the two rooms by the entrance.
+// Draws the lady statues grey: the floor switch's, and the nine of the two
+// rooms by the entrance.
 static inline void scVenusLighthouseGreyStatues(void)
 {
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FLOOR_SWITCH_STATUE), SPRITE_COLOR_GREY);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE), SPRITE_COLOR_GREY);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 1), SPRITE_COLOR_GREY);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 2), SPRITE_COLOR_GREY);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 3), SPRITE_COLOR_GREY);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 4), SPRITE_COLOR_GREY);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 5), SPRITE_COLOR_GREY);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 6), SPRITE_COLOR_GREY);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 7), SPRITE_COLOR_GREY);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 8), SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FLOOR_SWITCH_STATUE),
+                               SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE),
+                               SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 1),
+                               SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 2),
+                               SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 3),
+                               SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 4),
+                               SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 5),
+                               SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 6),
+                               SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 7),
+                               SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_FIRST_GREY_STATUE + 8),
+                               SPRITE_COLOR_GREY);
 }
 
-// The Japanese form; in every edition but the Japanese, the form below also saves this scene and
-// VENUS_LIGHTHOUSE_FLOOR_SWITCH_FROM_PILLARS as where the game restarts.
+// The Japanese form; in every edition but the Japanese, the form below also
+// saves this scene and VENUS_LIGHTHOUSE_FLOOR_SWITCH_FROM_PILLARS as where the
+// game restarts.
 #if !NEW_GAME_SETS_RESTART_POINT
 Sint32 scInit(void)
 {
@@ -696,8 +745,9 @@ static inline void scVenusLighthouseGoDownStairs(Sint32 actor, Sint32 side)
     fdExitPrepareActorAnimation(actor, side);
 }
 
-// The prologue's opening: Felix nods to Jenna and Kraden, moves the statue onto the floor switch
-// with Psynergy, nods again and goes off alone by the room's other stairs, beyond the switch.
+// The prologue's opening: Felix nods to Jenna and Kraden, moves the statue onto
+// the floor switch with Psynergy, nods again and goes off alone by the room's
+// other stairs, beyond the switch.
 void scVenusLighthouseFelixLeaves(void)
 {
     FIELD_STATE *state;
@@ -756,14 +806,15 @@ void scVenusLighthouseFelixLeaves(void)
     fdActorSetPos(ACTOR_FELIX, 0, 0);
 }
 
-// Jenna doubts they should have left Felix; Alex appears in sparks and asks after him, and the
-// three go down the stairs to leave the lighthouse.
+// Jenna doubts they should have left Felix; Alex appears in sparks and asks
+// after him, and the three go down the stairs to leave the lighthouse.
 void scVenusLighthouseDoubtLeaving(void)
 {
     ACTOR       *actor;
     FIELD_STATE *state;
 
-    scFieldScriptSetMessageId((Sint32)MsgVenusLighthouseAreYouSureWeShouldBeLeaving);
+    scFieldScriptSetMessageId(
+        (Sint32)MsgVenusLighthouseAreYouSureWeShouldBeLeaving);
     scScriptCameraFollowActor(ACTOR_KRADEN, 1);
     fdCameraWaitForArrival();
     scFieldScriptWait(30);
@@ -1208,14 +1259,16 @@ void scVenusLighthouseDoubtLeaving(void)
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     actor = (ACTOR *)fdActorGet(ACTOR_JENNA);
     if (actor != NULL)
-        fdActorSetDestination(ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
     fdActorSetSpeed(ACTOR_ALEX, 1.2);
     fdActorSetAnimation(ACTOR_ALEX, ANIM_WALK);
     actor = (ACTOR *)fdActorGet(ACTOR_JENNA);
     if (actor != NULL)
-        fdActorSetDestination(ACTOR_ALEX, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_ALEX, actor->x.part[0].integer, actor->z.part[0].integer);
     scFieldActorWaitForMoveById(ACTOR_ALEX);
     fdActorSetPos(ACTOR_ALEX, 0, 0);
     scFieldScriptWait(10);
@@ -1232,7 +1285,8 @@ void scVenusLighthouseDoubtLeaving(void)
     fdScriptPlaySound(SE_STAIRS_DOWN);
     scVenusLighthouseGoDownStairs(ACTOR_JENNA, -1);
     scFieldScriptWait(40);
-    // Behind them the floor switch springs back up and the statue stands where it was.
+    // Behind them the floor switch springs back up and the statue stands where
+    // it was.
     fdMapGridCopyMetatilesTo(53, 50, 42, 49, 1, 1);
     fdMapGridCopyMetatilesTo(55, 117, 41, 117, 3, 5);
     fdScriptClearFlag(FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH);
@@ -1288,9 +1342,10 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The leader's actor script as the barrier throws him back (scVenusLighthouseRepelLeader). He
-// stands stiff with his back to us, as clinging to a wall, and swells and shrinks ten times,
-// flashing (scVenusLighthouseFlashStruckLeader).
+// The leader's actor script as the barrier throws him back
+// (scVenusLighthouseRepelLeader). He stands stiff with his back to us, as
+// clinging to a wall, and swells and shrinks ten times, flashing
+// (scVenusLighthouseFlashStruckLeader).
 Sint32 VenusLeaderDazedScript[] = {
     SC_ANIMATION(ANIM_LEADER_CLING),
     SC_SET(SW_HOOK, (Sint32)scVenusLighthouseFlashStruckLeader),
@@ -1412,8 +1467,8 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-// The statues' actor script. They are drawn grey (VENUS_COLOR_MARK), and never pushed
-// (SW_VENUS_IMMOVABLE).
+// The statues' actor script. They are drawn grey (VENUS_COLOR_MARK), and never
+// pushed (SW_VENUS_IMMOVABLE).
 Sint32 VenusGreyStatueScript[] = {
     SC_SET(SW_TIMER, VENUS_COLOR_MARK(SPRITE_COLOR_GREY)),
     SC_SET(SW_VENUS_IMMOVABLE, 1),
@@ -1421,8 +1476,8 @@ Sint32 VenusGreyStatueScript[] = {
     SC_END,
 };
 
-// The actor script of the World Map's picture of Venus Lighthouse, placed at three fifths of its
-// size, with no collision.
+// The actor script of the World Map's picture of Venus Lighthouse, placed at
+// three fifths of its size, with no collision.
 Sint32 VenusMiniatureLighthouseScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(3) / 5),
     SC_SET(SW_SCALE_Y, toFIXED(3) / 5),

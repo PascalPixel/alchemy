@@ -1,7 +1,8 @@
-// Event: the drops of rain falling about the stone Douse has struck (scGroundParticlesSetAnchor),
-// the overlay's copy of fdGroundParticlesUpdate. Each plays its ticks of GroundParticleFrames,
-// falling and then splashing on the ground (held while FLAG_WEATHER_HELD is set), and falls again
-// at a random spot within a screen of that actor, or at the origin when there is none.
+// Event: the drops of rain falling about the stone Douse has struck
+// (scGroundParticlesSetAnchor), the overlay's copy of fdGroundParticlesUpdate.
+// Each plays its ticks of GroundParticleFrames, falling and then splashing on
+// the ground (held while FLAG_WEATHER_HELD is set), and falls again at a random
+// spot within a screen of that actor, or at the origin when there is none.
 void fdGroundParticlesDraw(void)
 {
     MAP_STATE             *view     = RamHeapSlots->mapGrid;
@@ -23,7 +24,7 @@ void fdGroundParticlesDraw(void)
             particle->timer++;
         frame = &GroundParticleFrames[5 * particle->timer];
         x     = (particle->posX - cameraX) / toFIXED(1) + *frame++;
-        y     = (particle->posZ - particle->posY - cameraZ) / toFIXED(1) + *frame++;
+        y = (particle->posZ - particle->posY - cameraZ) / toFIXED(1) + *frame++;
         if (x >= -16 && x < DISPLAY_WIDTH && y >= -32 && y < DISPLAY_HEIGHT)
         {
             particle->priority = 1;
@@ -41,8 +42,10 @@ void fdGroundParticlesDraw(void)
 
             if (leader != NULL)
             {
-                x = leader[0] + syRandom() * DISPLAY_WIDTH - toFIXED(DISPLAY_WIDTH / 2);
-                y = leader[2] + syRandom() * DISPLAY_HEIGHT - toFIXED(DISPLAY_HEIGHT / 2);
+                x               = leader[0] + syRandom() * DISPLAY_WIDTH
+                                - toFIXED(DISPLAY_WIDTH / 2);
+                y               = leader[2] + syRandom() * DISPLAY_HEIGHT
+                                - toFIXED(DISPLAY_HEIGHT / 2);
                 particle->posX  = x;
                 particle->posZ  = y;
                 particle->posY  = fdMapGetTerrainHeight(0, x, y);

@@ -1,16 +1,16 @@
-// An ability applied to one target, btAbilityApplyToTarget: damage, healing and its added effect.
-// Part of battle.c.
+// An ability applied to one target, btAbilityApplyToTarget: damage, healing and
+// its added effect. Part of battle.c.
 
 #include "battle_internal.h"
 
-// Returns 1 for an effect that still applies when the damage has just knocked the target out: the
-// drains.
+// Returns 1 for an effect that still applies when the damage has just knocked
+// the target out: the drains.
 Bool btAbilityEffectAppliesToDowned(Sint32 effect)
 {
     switch (effect)
     {
-        case ABILITY_EFFECT_DRAIN_HP:
-        case ABILITY_EFFECT_DRAIN_PP:
+        case ABILITY_EFFECT_DRAIN_HP     :
+        case ABILITY_EFFECT_DRAIN_PP     :
         case ABILITY_EFFECT_DRAIN_HALF_HP:
         case ABILITY_EFFECT_PSY_LEECH    : return TRUE;
         default                          : return FALSE;
@@ -19,26 +19,29 @@ Bool btAbilityEffectAppliesToDowned(Sint32 effect)
 
 // The target's checks, effect and messages
 
-// Zephyr's Agility stage, beyond the usual highest (STAT_STAGE_MAX, battle_targeting.c): twice the
-// Agility.
+// Zephyr's Agility stage, beyond the usual highest (STAT_STAGE_MAX,
+// battle_targeting.c): twice the Agility.
 #define AGILITY_STAGE_DOUBLED 8
 
-// The turns a stat change or a status lasts; a status or a lowered stat may end sooner.
+// The turns a stat change or a status lasts; a status or a lowered stat may end
+// sooner.
 #define STAT_CHANGE_TURNS     7
 #define AGILITY_CHANGE_TURNS  5
 #define STATUS_TURNS          7
 // The Grim Reaper's countdown.
 #define CURSE_TURNS           7
 
-// The rate gmBattleCalculatePsynergyPowerStub and gmBattleCalculateRecoveryStub scale by: 256 is 1.
+// The rate gmBattleCalculatePsynergyPowerStub and gmBattleCalculateRecoveryStub
+// scale by: 256 is 1.
 #define FULL_RATE             256
 
 // The element power an item, or an ability with no element, acts with.
 #define ITEM_ELEMENT_POWER    100
 
-// An unleashed Djinni gives the Djinn bonus (more coins and experience, and a likelier item, from
-// the enemies that fall) against a target weakest to its element, with a chance in percent of the
-// user's power less the target's resistance, plus this many.
+// An unleashed Djinni gives the Djinn bonus (more coins and experience, and a
+// likelier item, from the enemies that fall) against a target weakest to its
+// element, with a chance in percent of the user's power less the target's
+// resistance, plus this many.
 #define DJINN_BONUS_CHANCE    30
 
 // A message operand that shows nothing: the event only waits for the player.
@@ -48,38 +51,39 @@ Bool btAbilityEffectAppliesToDowned(Sint32 effect)
 #define IS_PARTY_UNIT(unitId) ((unitId) >= 0 && (unitId) <= ALLY_MAX)
 
 // Holds a stat stage within STAT_STAGE_MIN to STAT_STAGE_MAX.
-#define CLAMP_STAT_STAGE(stage)                                                                    \
-    {                                                                                              \
-        if ((stage) < STAT_STAGE_MIN)                                                              \
-            (stage) = STAT_STAGE_MIN;                                                              \
-        if ((stage) > STAT_STAGE_MAX)                                                              \
-            (stage) = STAT_STAGE_MAX;                                                              \
+#define CLAMP_STAT_STAGE(stage)                                                \
+    {                                                                          \
+        if ((stage) < STAT_STAGE_MIN)                                          \
+            (stage) = STAT_STAGE_MIN;                                          \
+        if ((stage) > STAT_STAGE_MAX)                                          \
+            (stage) = STAT_STAGE_MAX;                                          \
     }
 
 // Pushes one message for a unit of the party and another for an enemy.
-#define PUSH_SIDE_MESSAGE(unitId, partyMessage, enemyMessage)                                      \
-    {                                                                                              \
-        if (IS_PARTY_UNIT(unitId))                                                                 \
-            PUSH_MESSAGE(partyMessage);                                                            \
-        else                                                                                       \
-            PUSH_MESSAGE(enemyMessage);                                                            \
+#define PUSH_SIDE_MESSAGE(unitId, partyMessage, enemyMessage)                  \
+    {                                                                          \
+        if (IS_PARTY_UNIT(unitId))                                             \
+            PUSH_MESSAGE(partyMessage);                                        \
+        else                                                                   \
+            PUSH_MESSAGE(enemyMessage);                                        \
     }
 
 // A guarding unit takes half the damage, or a tenth behind Total Defense.
-#define REDUCE_BY_GUARD(damage, unit)                                                              \
-    {                                                                                              \
-        Sint32 guard = (unit)->defendLevel;                                                        \
-        if (guard != 0)                                                                            \
-        {                                                                                          \
-            if (guard == DEFEND_NORMAL)                                                            \
-                (damage) /= 2;                                                                     \
-            else                                                                                   \
-                (damage) /= 10;                                                                    \
-        }                                                                                          \
+#define REDUCE_BY_GUARD(damage, unit)                                          \
+    {                                                                          \
+        Sint32 guard = (unit)->defendLevel;                                    \
+        if (guard != 0)                                                        \
+        {                                                                      \
+            if (guard == DEFEND_NORMAL)                                        \
+                (damage) /= 2;                                                 \
+            else                                                               \
+                (damage) /= 10;                                                \
+        }                                                                      \
     }
 
-// Applies the action's ability to one of its targets, slot, in the seven steps README.md lists
-// under "Weapon unleashes and 7-step ability resolution", queueing what playback will show.
+// Applies the action's ability to one of its targets, slot, in the seven steps
+// README.md lists under "Weapon unleashes and 7-step ability resolution",
+// queueing what playback will show.
 UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
 {
     Sint32              distance; // steps from the aimed position, 0 to 5
@@ -89,18 +93,25 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
     Sint32              abilityId;
     Sint32              elementBonus; // elemental power less resistance
     BATTLE_STATE       *battle;
-    Sint32              halveDefense; // the attack counts half the target's Defense
-    Sint32              multiplier;   // 0 on a miss, 2 or 3 for a double or triple blow
-    Sint32              damageDealt;  // HP or PP the target lost (negative if healed)
+    Sint32              halveDefense; // the attack counts half the target's
+                                      // Defense
+    Sint32              multiplier;   // 0 on a miss, 2 or 3 for a double or
+                                      // triple blow
+    Sint32              damageDealt;  // HP or PP the target lost (negative if
+                                      // healed)
     Sint32              leaveOneHp;   // the blow leaves the target 1 HP at most
     Sint32              hit;          // the ability's effect lands
     Sint32              critical;     // BATTLE_CRITICAL
-    Sint32              skipDamage;   // no damage step: instant death replaces it
+    Sint32              skipDamage;   // no damage step: instant death replaces
+                                      // it
     Sint32              kind;         // the ability kind: ABILITY_FORMULA
-    Sint32              affinity;     // -1 a resisted element, 1 a weakness, else 0
-    // A copy of the target as it was, to measure each stat's change; a heap block freed at the end.
+    Sint32              affinity;     // -1 a resisted element, 1 a weakness,
+                                      // else 0
+    // A copy of the target as it was, to measure each stat's change; a heap
+    // block freed at the end.
     UNIT               *savedTarget;
-    Sint32              elementPower; // the user's power in the ability's element
+    Sint32              elementPower; // the user's power in the ability's
+                                      // element
     Sint32              targetId;
     Sint32              element;
     UNIT               *target;
@@ -166,7 +177,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
             affinity = 1;
     }
 
-    // The user's power in the ability's element; items always use ITEM_ELEMENT_POWER.
+    // The user's power in the ability's element; items always use
+    // ITEM_ELEMENT_POWER.
     if (plan->element >= ELEMENT_VENUS && plan->element <= ELEMENT_JUPITER
         && plan->command != COMMAND_ITEM)
         elementPower = actor->element[plan->element].power;
@@ -175,7 +187,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
 
     // 2. The Djinn bonus, and whether the effect lands.
     if (plan->command == COMMAND_DJINN
-        && (plan->element >= ELEMENT_VENUS && plan->element <= ELEMENT_JUPITER) && affinity > 0)
+        && (plan->element >= ELEMENT_VENUS && plan->element <= ELEMENT_JUPITER)
+        && affinity > 0)
     {
         Sint32 chance;
 
@@ -188,8 +201,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
             btPlaybackPush(PLAYBACK_DJINN_BONUS, 5);
     }
 
-    // Whether the effect lands: a roll made when the action was built, or one made now, less likely
-    // the farther the target is.
+    // Whether the effect lands: a roll made when the action was built, or one
+    // made now, less likely the farther the target is.
     kind = ability->flags & ABILITY_FORMULA_MASK;
     {
         Sint32 plannedHit;
@@ -197,13 +210,18 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
         plannedHit = plan->targetHit[slot];
         if (plannedHit == HIT_NOT_ROLLED)
             hit = gmBattleRollEffectSuccessStub(
-                unitId, targetId, element, ability->effect, RangeFalloffEffectChance[distance]);
+                unitId,
+                targetId,
+                element,
+                ability->effect,
+                RangeFalloffEffectChance[distance]);
         else
             hit = plannedHit;
     }
 
     // 3. Calling an ally; Speed Surge is an enemy splitting in two.
-    if (ability->effect == ABILITY_EFFECT_CALL_ALLY || ability->effect == ABILITY_EFFECT_CALL_HELP)
+    if (ability->effect == ABILITY_EFFECT_CALL_ALLY
+        || ability->effect == ABILITY_EFFECT_CALL_HELP)
     {
         Sint32 enemyId;
         Sint32 newUnitId;
@@ -216,8 +234,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
         {
             Sint32 suffix;
 
-            // The newcomer's name letter; on the first duplicate the enemy already there takes a
-            // letter too.
+            // The newcomer's name letter; on the first duplicate the enemy
+            // already there takes a letter too.
             suffix = btEnemyClaimNameLetter(enemyId, 1);
             if (suffix & ENEMY_LETTER_FIRST_TOO)
                 btEnemyLetterFirstOfKind(enemyId);
@@ -241,8 +259,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                     }
                 }
             }
-            // Lay the enemies out again and put the newcomer's sprite in place (the anchors
-            // are 16.16 fixed point).
+            // Lay the enemies out again and put the newcomer's sprite in place
+            // (the anchors are 16.16 fixed point).
             btPlacementRelayoutEnemies();
             {
                 BATTLE_OBJECT *battleObject;
@@ -325,8 +343,11 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
         }
     }
 
-    // 5. Damage and healing; a downed target is skipped unless the ability revives.
-    if (skipDamage == 0 && (target->hp != 0 || gmBattleIsReviveEffectStub(ability->effect) != 0))
+    // 5. Damage and healing; a downed target is skipped unless the ability
+    //    revives.
+    if (skipDamage == 0
+        && (target->hp != 0
+            || gmBattleIsReviveEffectStub(ability->effect) != 0))
     {
         Sint32 pp;
         Sint32 newHp;
@@ -348,12 +369,13 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 defense     = baseDefense;
                 if (halveDefense != 0)
                     defense = (Uint32)baseDefense / 2;
-                // The loop runs only its pass 1: the element bonus always applies and the critical
-                // hit message is never shown.
+                // The loop runs only its pass 1: the element bonus always
+                // applies and the critical hit message is never shown.
                 for (pass = 1; pass <= 1; pass++)
                 {
                     if (element != ELEMENT_NONE)
-                        elementBonus = elementPower - target->element[element].resistance;
+                        elementBonus =
+                            elementPower - target->element[element].resistance;
                     if (pass == 0)
                         elementBonus = 0;
                     power = ability->power;
@@ -365,8 +387,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                         amount = gmBattleCalculateAttackDamageStub(
                             actor->attack, defense, power, elementBonus);
                     amount *= multiplier;
-                    // A critical hit adds a quarter (a half for an ability's), then the target's
-                    // level / 5 + 6.
+                    // A critical hit adds a quarter (a half for an ability's),
+                    // then the target's level / 5 + 6.
                     if (critical != CRITICAL_NONE)
                     {
                         if (critical == CRITICAL_HIT)
@@ -380,8 +402,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                             {
                                 Sint32 msg;
 
-                                // "A critical hit!", or "A bitter blow!" (the next message) when it
-                                // lands on the party.
+                                // "A critical hit!", or "A bitter blow!" (the
+                                // next message) when it lands on the party.
                                 msg = MsgCritical;
                                 if (IS_PARTY_UNIT(targetId))
                                     msg++;
@@ -403,20 +425,23 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                         }
                     }
                     // In the Djinn tutorial a Djinni's blow always leaves 1 HP.
-                    if (gmFlagGetStub(FLAG_DJINN_LESSON) != 0 && plan->command == COMMAND_DJINN
-                        && hp <= amount)
+                    if (gmFlagGetStub(FLAG_DJINN_LESSON) != 0
+                        && plan->command == COMMAND_DJINN && hp <= amount)
                     {
                         amount = hp - 1;
                     }
                 }
-                // The flinch, then "<target> takes <amount> damage"; a fall queues the defeat
-                // before its message, and a target still standing is redrawn.
+                // The flinch, then "<target> takes <amount> damage"; a fall
+                // queues the defeat before its message, and a target still
+                // standing is redrawn.
                 hp -= amount;
                 btPlaybackPush(PLAYBACK_HIT, targetId);
                 btPlaybackPush(PLAYBACK_UNIT_NAME, targetId);
                 btPlaybackPush(PLAYBACK_NUMBER, amount);
                 // The affinity picks "damage.", "damage!" or "damage!!!".
-                PUSH_MESSAGE((IS_PARTY_UNIT(targetId) ? MsgDmgEmphP : MsgDmgEmphE) + affinity);
+                PUSH_MESSAGE(
+                    (IS_PARTY_UNIT(targetId) ? MsgDmgEmphP : MsgDmgEmphE)
+                    + affinity);
 
                 if (hp <= 0)
                 {
@@ -439,9 +464,11 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                     break;
                 pp = target->pp;
                 if (element != ELEMENT_NONE)
-                    elementBonus = elementPower - target->element[element].resistance;
-                power   = ability->power;
-                amount  = gmBattleCalculatePsynergyPowerStub(power, elementBonus, FULL_RATE);
+                    elementBonus =
+                        elementPower - target->element[element].resistance;
+                power  = ability->power;
+                amount = gmBattleCalculatePsynergyPowerStub(
+                    power, elementBonus, FULL_RATE);
                 amount  = amount * RangeFalloffPpLoss[distance] / 100;
                 amount *= multiplier;
                 REDUCE_BY_GUARD(amount, target);
@@ -463,18 +490,21 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 break;
             }
 
-            // Healing, no further than the maximum: "HP fully restored" there, else the amount
-            // restored.
+            // Healing, no further than the maximum: "HP fully restored" there,
+            // else the amount restored.
             case ABILITY_FORMULA_HEAL_HP:
             {
                 if (ability->power == 0)
                     break;
                 newHp  = target->hp;
 
-                // An ability with no element (an item) heals at ITEM_ELEMENT_POWER.
+                // An ability with no element (an item) heals at
+                // ITEM_ELEMENT_POWER.
                 power  = ability->power;
                 amount = gmBattleCalculateRecoveryStub(
-                    power, element == ELEMENT_NONE ? ITEM_ELEMENT_POWER : elementPower, FULL_RATE);
+                    power,
+                    element == ELEMENT_NONE ? ITEM_ELEMENT_POWER : elementPower,
+                    FULL_RATE);
                 amount  = amount * RangeFalloffHealHp[distance] / 100;
                 amount *= multiplier;
                 amount += gmBattleRandomStub() & 3;
@@ -498,17 +528,19 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 break;
             }
 
-            // Never reached, as the ability kind is 0 to 15: PP damage that, unlike
-            // ABILITY_FORMULA_PP_DAMAGE, does not count as damage dealt.
+            // Never reached, as the ability kind is 0 to 15: PP damage that,
+            // unlike ABILITY_FORMULA_PP_DAMAGE, does not count as damage dealt.
             case -1:
             {
                 if (ability->power == 0)
                     break;
                 pp = target->pp;
                 if (element != ELEMENT_NONE)
-                    elementBonus = elementPower - target->element[element].resistance;
-                power   = ability->power;
-                amount  = gmBattleCalculatePsynergyPowerStub(power, elementBonus, FULL_RATE);
+                    elementBonus =
+                        elementPower - target->element[element].resistance;
+                power  = ability->power;
+                amount = gmBattleCalculatePsynergyPowerStub(
+                    power, elementBonus, FULL_RATE);
                 amount  = amount * RangeFalloffPpDamage[distance] / 100;
                 amount *= multiplier;
                 REDUCE_BY_GUARD(amount, target);
@@ -525,9 +557,9 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 break;
             }
 
-            // HP damage from the ability's power, each ability kind with its own fall-off by
-            // distance.
-            case ABILITY_FORMULA_DAMAGE:
+            // HP damage from the ability's power, each ability kind with its
+            // own fall-off by distance.
+            case ABILITY_FORMULA_DAMAGE      :
             case ABILITY_FORMULA_ENEMY_DAMAGE:
             case ABILITY_FORMULA_SUMMON:
             {
@@ -540,20 +572,22 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 for (pass = 1; pass <= 1; pass++)
                 {
                     if (element != ELEMENT_NONE)
-                        elementBonus = elementPower - target->element[element].resistance;
+                        elementBonus =
+                            elementPower - target->element[element].resistance;
                     if (pass == 0)
                         elementBonus = 0;
                     power = ability->power;
-                    // A summon adds 3% of the target's max HP for each Djinni it costs.
+                    // A summon adds 3% of the target's max HP for each Djinni
+                    // it costs.
                     if (plan->command == COMMAND_SUMMON)
                     {
                         Sint32 maxHpPercent;
 
                         switch (abilityId)
                         {
-                            case ABILITY_VENUS:
-                            case ABILITY_MERCURY:
-                            case ABILITY_MARS:
+                            case ABILITY_VENUS   :
+                            case ABILITY_MERCURY :
+                            case ABILITY_MARS    :
                             case ABILITY_JUPITER : maxHpPercent = 3; break;
                             case ABILITY_RAMSES  :
                             case ABILITY_NEREID  :
@@ -564,39 +598,45 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                             case ABILITY_TIAMAT  :
                             case ABILITY_PROCNE  : maxHpPercent = 9; break;
                             case ABILITY_JUDGMENT:
-                            case ABILITY_BOREAS:
-                            case ABILITY_METEOR:
+                            case ABILITY_BOREAS  :
+                            case ABILITY_METEOR  :
                             case ABILITY_THOR:
                                 maxHpPercent = 12;
                                 break;
-                                // BUG: another id with summon-kind data leaves this uninitialized.
-                                // It has no known summon bonus, so use its base power alone.
+                                // BUG: another id with summon-kind data leaves
+                                // this uninitialized. It has no known summon
+                                // bonus, so use its base power alone.
 #if FIX_UNINITIALIZED_READ
                             default: maxHpPercent = 0; break;
 #endif
                         }
                         power += target->hpMax * maxHpPercent / 100;
                     }
-                    amount  = gmBattleCalculatePsynergyPowerStub(power, elementBonus, FULL_RATE);
+                    amount = gmBattleCalculatePsynergyPowerStub(
+                        power, elementBonus, FULL_RATE);
                     amount *= multiplier;
-                    // The fall-off by distance. FAKEMATCH(dead): the ability kind masked again.
+                    // The fall-off by distance. FAKEMATCH(dead): the ability
+                    // kind masked again.
                     switch (kind & ABILITY_FORMULA_MASK)
                     {
                         case ABILITY_FORMULA_DAMAGE:
-                            amount = amount * RangeFalloffPsynergyDamage[distance] / 100;
+                            amount = amount
+                                   * RangeFalloffPsynergyDamage[distance] / 100;
                             break;
                         case ABILITY_FORMULA_SUMMON:
-                            amount = amount * RangeFalloffSummonDamage[distance] / 100;
+                            amount = amount * RangeFalloffSummonDamage[distance]
+                                   / 100;
                             break;
                         case ABILITY_FORMULA_ENEMY_DAMAGE:
-                            amount = amount * RangeFalloffEnemyDamage[distance] / 100;
+                            amount = amount * RangeFalloffEnemyDamage[distance]
+                                   / 100;
                             break;
                     }
                     amount += gmBattleRandomStub() & 3;
                     REDUCE_BY_GUARD(amount, target);
                     // In the Djinn tutorial a summon always fells its target.
-                    if (gmFlagGetStub(FLAG_DJINN_LESSON) != 0 && plan->command == COMMAND_SUMMON
-                        && newHp > amount)
+                    if (gmFlagGetStub(FLAG_DJINN_LESSON) != 0
+                        && plan->command == COMMAND_SUMMON && newHp > amount)
                     {
                         amount = newHp;
                     }
@@ -604,7 +644,9 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 btPlaybackPush(PLAYBACK_HIT, targetId);
                 btPlaybackPush(PLAYBACK_NUMBER, amount);
                 btPlaybackPush(PLAYBACK_UNIT_NAME, targetId);
-                PUSH_MESSAGE((IS_PARTY_UNIT(targetId) ? MsgDmgEmphP : MsgDmgEmphE) + affinity);
+                PUSH_MESSAGE(
+                    (IS_PARTY_UNIT(targetId) ? MsgDmgEmphP : MsgDmgEmphE)
+                    + affinity);
                 newHp -= amount;
 
                 if (newHp <= 0)
@@ -612,7 +654,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                     btPlaybackPush(PLAYBACK_DEFEAT, targetId);
                     btPlaybackPush(PLAYBACK_UNIT_NAME, targetId);
                     newHp = 0;
-                    PUSH_MESSAGE(IS_PARTY_UNIT(targetId) ? MsgGoesDown : MsgFelled);
+                    PUSH_MESSAGE(IS_PARTY_UNIT(targetId) ? MsgGoesDown
+                                                         : MsgFelled);
                 }
                 else
                     btPlaybackPush(PLAYBACK_REFRESH_UNIT, targetId);
@@ -629,7 +672,9 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 pp     = target->pp;
                 power  = ability->power;
                 amount = gmBattleCalculateRecoveryStub(
-                    power, element == ELEMENT_NONE ? ITEM_ELEMENT_POWER : elementPower, FULL_RATE);
+                    power,
+                    element == ELEMENT_NONE ? ITEM_ELEMENT_POWER : elementPower,
+                    FULL_RATE);
                 amount  = amount * RangeFalloffHealPp[distance] / 100;
                 amount *= multiplier;
                 pp     += amount;
@@ -652,11 +697,12 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
             }
 
             // The ability kinds with no damage or healing.
-            case ABILITY_FORMULA_BLANK:
+            case ABILITY_FORMULA_BLANK      :
             case ABILITY_FORMULA_EFFECT_ONLY:
             case ABILITY_FORMULA_NO_POWER   : break;
 
-            // An effect ability: its power deals damage only if the effect lands.
+            // An effect ability: its power deals damage only if the effect
+            // lands.
             case ABILITY_FORMULA_EFFECT:
                 if (hit != 0)
                 {
@@ -664,9 +710,11 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                         break;
                     newHp = target->hp;
                     if (element != ELEMENT_NONE)
-                        elementBonus = elementPower - target->element[element].resistance;
-                    power   = ability->power;
-                    amount  = gmBattleCalculatePsynergyPowerStub(power, elementBonus, FULL_RATE);
+                        elementBonus =
+                            elementPower - target->element[element].resistance;
+                    power  = ability->power;
+                    amount = gmBattleCalculatePsynergyPowerStub(
+                        power, elementBonus, FULL_RATE);
                     amount *= multiplier;
                     amount  = amount * RangeFalloffEffectDamage[distance] / 100;
                     REDUCE_BY_GUARD(amount, target);
@@ -705,7 +753,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
     {
         switch (ability->effect)
         {
-            // Tonic leaves confusion and charm, and ends sleep without a message.
+            // Tonic leaves confusion and charm, and ends sleep without a
+            // message.
             case ABILITY_EFFECT_CURE_ALL:
                 if (target->delusion != 0)
                 {
@@ -791,8 +840,9 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 Uint16 *stat;
 #endif
 
-                // UB: a pointer walks from hp down past it to hpMax, reading each stat twice,
-                // unsigned and signed; the member reads behind UBFIX share one load each.
+                // UB: a pointer walks from hp down past it to hpMax, reading
+                // each stat twice, unsigned and signed; the member reads behind
+                // UBFIX share one load each.
 #if FIX_POINTER_OUTSIDE_OBJECT
                 oldHp     = (Uint16)target->hp;
                 newHp     = target->hp;
@@ -856,13 +906,14 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 break;
             }
 
-            // The stat changes show how far the stat itself moved, 0 at its limit; Zephyr and Vine
-            // set Agility's stage outright.
+            // The stat changes show how far the stat itself moved, 0 at its
+            // limit; Zephyr and Vine set Agility's stage outright.
             case ABILITY_EFFECT_AGILITY_UP:
                 target->agilityStage = AGILITY_STAGE_DOUBLED;
                 target->agilityTurns = AGILITY_CHANGE_TURNS;
                 gmUnitCalculateStub(targetId);
-                btPlaybackPush(PLAYBACK_NUMBER, target->agility - savedTarget->agility);
+                btPlaybackPush(PLAYBACK_NUMBER,
+                               target->agility - savedTarget->agility);
                 PUSH_MESSAGE(MsgAgiUp);
                 break;
 
@@ -870,7 +921,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->agilityStage = STAT_STAGE_MIN;
                 target->agilityTurns = AGILITY_CHANGE_TURNS;
                 gmUnitCalculateStub(targetId);
-                btPlaybackPush(PLAYBACK_NUMBER, savedTarget->agility - target->agility);
+                btPlaybackPush(PLAYBACK_NUMBER,
+                               savedTarget->agility - target->agility);
                 PUSH_MESSAGE(MsgAgiDown);
                 break;
 
@@ -878,7 +930,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->attackStage--;
                 CLAMP_STAT_STAGE(target->attackStage);
                 gmUnitCalculateStub(targetId);
-                btPlaybackPush(PLAYBACK_NUMBER, savedTarget->attack - target->attack);
+                btPlaybackPush(PLAYBACK_NUMBER,
+                               savedTarget->attack - target->attack);
                 PUSH_MESSAGE(MsgAtkDown);
                 target->attackTurns = STAT_CHANGE_TURNS;
                 break;
@@ -887,7 +940,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->attackStage -= 2;
                 CLAMP_STAT_STAGE(target->attackStage);
                 gmUnitCalculateStub(targetId);
-                btPlaybackPush(PLAYBACK_NUMBER, savedTarget->attack - target->attack);
+                btPlaybackPush(PLAYBACK_NUMBER,
+                               savedTarget->attack - target->attack);
                 PUSH_MESSAGE(MsgAtkDown);
                 target->attackTurns = STAT_CHANGE_TURNS;
                 break;
@@ -896,7 +950,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->attackStage++;
                 CLAMP_STAT_STAGE(target->attackStage);
                 gmUnitCalculateStub(targetId);
-                btPlaybackPush(PLAYBACK_NUMBER, target->attack - savedTarget->attack);
+                btPlaybackPush(PLAYBACK_NUMBER,
+                               target->attack - savedTarget->attack);
                 PUSH_MESSAGE(MsgAtkUp);
                 target->attackTurns = STAT_CHANGE_TURNS;
                 break;
@@ -905,7 +960,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->attackStage += 2;
                 CLAMP_STAT_STAGE(target->attackStage);
                 gmUnitCalculateStub(targetId);
-                btPlaybackPush(PLAYBACK_NUMBER, target->attack - savedTarget->attack);
+                btPlaybackPush(PLAYBACK_NUMBER,
+                               target->attack - savedTarget->attack);
                 PUSH_MESSAGE(MsgAtkUp);
                 target->attackTurns = STAT_CHANGE_TURNS;
                 break;
@@ -914,7 +970,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->defenseStage--;
                 CLAMP_STAT_STAGE(target->defenseStage);
                 gmUnitCalculateStub(targetId);
-                btPlaybackPush(PLAYBACK_NUMBER, savedTarget->defense - target->defense);
+                btPlaybackPush(PLAYBACK_NUMBER,
+                               savedTarget->defense - target->defense);
                 PUSH_MESSAGE(MsgDefDown);
                 target->defenseTurns = STAT_CHANGE_TURNS;
                 break;
@@ -923,7 +980,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->defenseStage -= 2;
                 CLAMP_STAT_STAGE(target->defenseStage);
                 gmUnitCalculateStub(targetId);
-                btPlaybackPush(PLAYBACK_NUMBER, savedTarget->defense - target->defense);
+                btPlaybackPush(PLAYBACK_NUMBER,
+                               savedTarget->defense - target->defense);
                 PUSH_MESSAGE(MsgDefDown);
                 target->defenseTurns = STAT_CHANGE_TURNS;
                 break;
@@ -932,7 +990,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->defenseStage++;
                 CLAMP_STAT_STAGE(target->defenseStage);
                 gmUnitCalculateStub(targetId);
-                btPlaybackPush(PLAYBACK_NUMBER, target->defense - savedTarget->defense);
+                btPlaybackPush(PLAYBACK_NUMBER,
+                               target->defense - savedTarget->defense);
                 PUSH_MESSAGE(MsgDefUp);
                 target->defenseTurns = STAT_CHANGE_TURNS;
                 break;
@@ -941,12 +1000,14 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->defenseStage += 2;
                 CLAMP_STAT_STAGE(target->defenseStage);
                 gmUnitCalculateStub(targetId);
-                btPlaybackPush(PLAYBACK_NUMBER, target->defense - savedTarget->defense);
+                btPlaybackPush(PLAYBACK_NUMBER,
+                               target->defense - savedTarget->defense);
                 PUSH_MESSAGE(MsgDefUp);
                 target->defenseTurns = STAT_CHANGE_TURNS;
                 break;
 
-            // The revivals bring back a downed target with all, half or 80% of its HP.
+            // The revivals bring back a downed target with all, half or 80% of
+            // its HP.
             case ABILITY_EFFECT_REVIVE:
                 if (target->hp != 0)
                     break;
@@ -977,14 +1038,15 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->poison = 0;
                 break;
 
-            // A Resistance change needs no recalculation to show: it is the change in stages times
-            // RESISTANCE_PER_STAGE.
+            // A Resistance change needs no recalculation to show: it is the
+            // change in stages times RESISTANCE_PER_STAGE.
             case ABILITY_EFFECT_RESISTANCE_DOWN:
                 target->resistanceStage--;
                 CLAMP_STAT_STAGE(target->resistanceStage);
-                btPlaybackPush(PLAYBACK_NUMBER,
-                               (savedTarget->resistanceStage - target->resistanceStage)
-                                   * RESISTANCE_PER_STAGE);
+                btPlaybackPush(
+                    PLAYBACK_NUMBER,
+                    (savedTarget->resistanceStage - target->resistanceStage)
+                        * RESISTANCE_PER_STAGE);
                 PUSH_MESSAGE(MsgResDown);
                 target->resistanceTurns = STAT_CHANGE_TURNS;
                 break;
@@ -992,9 +1054,10 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
             case ABILITY_EFFECT_RESISTANCE_DOWN_SHARPLY:
                 target->resistanceStage -= 2;
                 CLAMP_STAT_STAGE(target->resistanceStage);
-                btPlaybackPush(PLAYBACK_NUMBER,
-                               (savedTarget->resistanceStage - target->resistanceStage)
-                                   * RESISTANCE_PER_STAGE);
+                btPlaybackPush(
+                    PLAYBACK_NUMBER,
+                    (savedTarget->resistanceStage - target->resistanceStage)
+                        * RESISTANCE_PER_STAGE);
                 PUSH_MESSAGE(MsgResDown);
                 target->resistanceTurns = STAT_CHANGE_TURNS;
                 break;
@@ -1002,9 +1065,10 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
             case ABILITY_EFFECT_RESISTANCE_UP:
                 target->resistanceStage++;
                 CLAMP_STAT_STAGE(target->resistanceStage);
-                btPlaybackPush(PLAYBACK_NUMBER,
-                               (target->resistanceStage - savedTarget->resistanceStage)
-                                   * RESISTANCE_PER_STAGE);
+                btPlaybackPush(
+                    PLAYBACK_NUMBER,
+                    (target->resistanceStage - savedTarget->resistanceStage)
+                        * RESISTANCE_PER_STAGE);
                 PUSH_MESSAGE(MsgResUp);
                 target->resistanceTurns = STAT_CHANGE_TURNS;
                 break;
@@ -1012,15 +1076,16 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
             case ABILITY_EFFECT_RESISTANCE_UP_SHARPLY:
                 target->resistanceStage += 2;
                 CLAMP_STAT_STAGE(target->resistanceStage);
-                btPlaybackPush(PLAYBACK_NUMBER,
-                               (target->resistanceStage - savedTarget->resistanceStage)
-                                   * RESISTANCE_PER_STAGE);
+                btPlaybackPush(
+                    PLAYBACK_NUMBER,
+                    (target->resistanceStage - savedTarget->resistanceStage)
+                        * RESISTANCE_PER_STAGE);
                 PUSH_MESSAGE(MsgResUp);
                 target->resistanceTurns = STAT_CHANGE_TURNS;
                 break;
 
-            // Poison does nothing to a poisoned target, deadly poison nothing to one that already
-            // has it.
+            // Poison does nothing to a poisoned target, deadly poison nothing
+            // to one that already has it.
             case ABILITY_EFFECT_POISON:
                 if (target->poison != 0)
                     break;
@@ -1070,8 +1135,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->psySeal |= PSY_SEAL_LUFF;
                 break;
 
-            // Instant death: "X goes down!" on the party, Drown's "X suffocates!" or "X's spirit
-            // has been drained!" on an enemy.
+            // Instant death: "X goes down!" on the party, Drown's "X
+            // suffocates!" or "X's spirit has been drained!" on an enemy.
             case ABILITY_EFFECT_INSTANT_DEATH:
                 btPlaybackPush(PLAYBACK_DEFEAT, targetId);
                 if (target->side == BATTLE_SIDE_PARTY)
@@ -1094,7 +1159,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->reflect = STATUS_TURNS;
                 break;
 
-            // The drains give the damage dealt back to the user: Drain all of it as HP, Sap half.
+            // The drains give the damage dealt back to the user: Drain all of
+            // it as HP, Sap half.
             case ABILITY_EFFECT_DRAIN_HP:
             case ABILITY_EFFECT_DRAIN_HALF_HP:
             {
@@ -1152,8 +1218,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 break;
             }
 
-            // Psy Leech: a tenth of the damage as PP, as far as the target has it and the user has
-            // room.
+            // Psy Leech: a tenth of the damage as PP, as far as the target has
+            // it and the user has room.
             case ABILITY_EFFECT_PSY_LEECH:
                 amount = damageDealt / 10;
                 if (target->pp < amount)
@@ -1167,8 +1233,9 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 gmUnitAddPpStub(unitId, amount);
                 break;
 
-            // Break returns raised Attack, Defense, Resistance and Agility stages to 0, leaving
-            // lowered ones, and takes away a summon's boost.
+            // Break returns raised Attack, Defense, Resistance and Agility
+            // stages to 0, leaving lowered ones, and takes away a summon's
+            // boost.
             case ABILITY_EFFECT_BREAK:
                 if (target->attackStage > 0)
                 {
@@ -1194,15 +1261,15 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 PUSH_MESSAGE(MsgBuffsReset);
                 break;
 
-            // "An evil spirit grips" the target: from now on its own blows may hurt it (the share
-            // at the end of this function).
+            // "An evil spirit grips" the target: from now on its own blows may
+            // hurt it (the share at the end of this function).
             case ABILITY_EFFECT_HAUNT:
                 PUSH_MESSAGE(MsgEvilSpirit);
                 target->haunt = 1;
                 break;
 
-            // The Grim Reaper counts down to the target's death; each later curse brings it a turn
-            // closer.
+            // The Grim Reaper counts down to the target's death; each later
+            // curse brings it a turn closer.
             case ABILITY_EFFECT_CURSE:
                 if (target->grimReaper == 0)
                 {
@@ -1217,14 +1284,15 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 PUSH_MESSAGE(MsgDeathCount);
                 break;
 
-            // Kite: the target acts twice in the next turn (the count drops at each turn's end).
+            // Kite: the target acts twice in the next turn (the count drops at
+            // each turn's end).
             case ABILITY_EFFECT_ACT_TWICE:
                 PUSH_MESSAGE(MsgReadies);
                 target->ready = 2;
                 break;
 
-            // The target rises to the challenge and won't flee; on the party, no one may run ("This
-            // is no time to be running away!").
+            // The target rises to the challenge and won't flee; on the party,
+            // no one may run ("This is no time to be running away!").
             case ABILITY_EFFECT_CHALLENGE:
                 PUSH_MESSAGE(MsgChallenge);
                 target->challenge = 1;
@@ -1238,7 +1306,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->immobile = 1;
                 break;
 
-            // The guards: the message shows either way, but a guard is never lowered.
+            // The guards: the message shows either way, but a guard is never
+            // lowered.
             case ABILITY_EFFECT_DEFEND:
                 PUSH_MESSAGE(MsgDefendAura);
                 if (target->defendLevel > 0)
@@ -1253,7 +1322,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 target->defendLevel = DEFEND_TOTAL;
                 break;
 
-            // Contain, Threaten and Tremble do nothing; the player only reads their message.
+            // Contain, Threaten and Tremble do nothing; the player only reads
+            // their message.
             case ABILITY_EFFECT_THREATEN: PUSH_MESSAGE(MESSAGE_NONE); break;
 
             default                     : break;
@@ -1263,9 +1333,10 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
     // 7. Waking from damage, and the stats worked out again.
     btPlaybackPush(PLAYBACK_CLEAR_ARGUMENTS, 0);
 
-    // Damage wakes a sleeping target one time in four, unless it fell asleep this turn.
-    if (target->hp != 0 && target->sleep != 0 && target->sleep < STATUS_TURNS && damageDealt > 0
-        && (gmBattleRandomStub() & 3) == 0)
+    // Damage wakes a sleeping target one time in four, unless it fell asleep
+    // this turn.
+    if (target->hp != 0 && target->sleep != 0 && target->sleep < STATUS_TURNS
+        && damageDealt > 0 && (gmBattleRandomStub() & 3) == 0)
     {
         target->sleep = 0;
         btPlaybackPush(PLAYBACK_UNIT_NAME, targetId);
@@ -1277,8 +1348,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
     mnPartyStatusDrawStub(BattleStateWork->partyStatus);
     if (target->hp != 0)
         btPlaybackPush(PLAYBACK_REFRESH_UNIT, targetId);
-    // A haunted user takes, one time in four, a quarter of the HP or PP it took from the target (at
-    // least 1), at the end of its action.
+    // A haunted user takes, one time in four, a quarter of the HP or PP it took
+    // from the target (at least 1), at the end of its action.
     if (actor->haunt != 0 && (gmBattleRandomStub() & 3) == 0 && damageDealt > 0)
     {
         Sint32 share;

@@ -1,5 +1,5 @@
-// Four "?" bubbles pop up over an actor in turn, to its right and its left, each tilted, a quarter
-// of a second apart: someone at a loss.
+// Four "?" bubbles pop up over an actor in turn, to its right and its left,
+// each tilted, a quarter of a second apart: someone at a loss.
 void scActorPopQuestionMarks(Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);

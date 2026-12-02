@@ -1,15 +1,19 @@
-// The level of Jupiter Lighthouse above its central room, with the red and blue locked doors that
-// lead out to the two towers. Felix first comes up here by the Cyclone teleporter in front of the
-// red door, at metatile (9, 22), and the Red Key opens it (scJupiterLighthouseUseRedKey); the
-// teleporter in front of the blue door, at metatile (41, 22), only takes him back down
-// (scJupiterLighthouseLeaveByRedDoorCyclone, scJupiterLighthouseLeaveByBlueDoorCyclone), and the
-// Blue Key opens that door (scJupiterLighthouseUseBlueKey). In the room at the back, Reveal shows
-// the hidden floor across to the jumping puzzle room, and once the lighthouse is activated a hidden
-// block among six hovering ones, the way to the Psy Crystal (scJupiterLighthouseRevealThePassage).
-// Further south, the beam of light from the central room rises through the floor, lights circling
-// up it (scJupiterLighthouseSendUpBeamLights), and brings Felix up among a row of hovering blocks;
-// the grey block in the pit west of them, Moved one metatile east, rises into line with the row,
-// the way to the Potion's chest (scJupiterLighthouseFinishMovingBlock).
+// The level of Jupiter Lighthouse above its central room, with the red and blue
+// locked doors that lead out to the two towers. Felix first comes up here by
+// the Cyclone teleporter in front of the red door, at metatile (9, 22), and the
+// Red Key opens it (scJupiterLighthouseUseRedKey); the teleporter in front of
+// the blue door, at metatile (41, 22), only takes him back down
+// (scJupiterLighthouseLeaveByRedDoorCyclone,
+// scJupiterLighthouseLeaveByBlueDoorCyclone), and the Blue Key opens that door
+// (scJupiterLighthouseUseBlueKey). In the room at the back, Reveal shows the
+// hidden floor across to the jumping puzzle room, and once the lighthouse is
+// activated a hidden block among six hovering ones, the way to the Psy Crystal
+// (scJupiterLighthouseRevealThePassage). Further south, the beam of light from
+// the central room rises through the floor, lights circling up it
+// (scJupiterLighthouseSendUpBeamLights), and brings Felix up among a row of
+// hovering blocks; the grey block in the pit west of them, Moved one metatile
+// east, rises into line with the row, the way to the Potion's chest
+// (scJupiterLighthouseFinishMovingBlock).
 
 // This file declares fdMapGridGetMetatileBehavior its own way, below.
 #define OWN_fdMapGridGetMetatileBehavior
@@ -31,11 +35,12 @@
 // Set as each locked door opens to its key.
 #define FLAG_RED_DOOR_OPENED     0xa07
 #define FLAG_BLUE_DOOR_OPENED    0xa08
-// Set once Move has set the bridge block on its metatile, where it rises to bridge the gap.
+// Set once Move has set the bridge block on its metatile, where it rises to
+// bridge the gap.
 #define FLAG_BRIDGE_BLOCK_RAISED 0xa06
 
-// The bridge block's metatile, at the west end of the row of hovering blocks round the beam, where
-// it rises into line with them.
+// The bridge block's metatile, at the west end of the row of hovering blocks
+// round the beam, where it rises into line with them.
 enum
 {
     BRIDGE_BLOCK_METATILE_X = 10,
@@ -47,15 +52,18 @@ typedef enum JUPITER_LIGHTHOUSE_LOCKED_DOORS_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_RED_DOOR            = 20, // metatile (10, 20)
     METATILE_BEHAVIOR_BLUE_DOOR           = 21, // metatile (40, 20)
-    METATILE_BEHAVIOR_RED_DOOR_TELEPORTER = 40, // pad in front of the red door, metatile (9, 22)
-    METATILE_BEHAVIOR_BLUE_DOOR_TELEPORTER      // pad in front of the blue door, metatile (41, 22)
+    METATILE_BEHAVIOR_RED_DOOR_TELEPORTER = 40, // pad in front of the red door,
+                                                // metatile (9, 22)
+    METATILE_BEHAVIOR_BLUE_DOOR_TELEPORTER      // pad in front of the blue
+                                                // door, metatile (41, 22)
 } JUPITER_LIGHTHOUSE_LOCKED_DOORS_METATILE_BEHAVIOR;
 
-// The ways between the level's rooms. The room the stairs up from the side halls reach has three
-// arched doorways in its north wall: the west one leads into the hall of the locked doors south of
-// the red door, the east one south of the blue door, and the middle one into the beam's room, at
-// its south-east corner. A way's exit, the metatile that takes it and the entrance at its mouth
-// share its number, so the way back is the entrance the exit leads to.
+// The ways between the level's rooms. The room the stairs up from the side
+// halls reach has three arched doorways in its north wall: the west one leads
+// into the hall of the locked doors south of the red door, the east one south
+// of the blue door, and the middle one into the beam's room, at its south-east
+// corner. A way's exit, the metatile that takes it and the entrance at its
+// mouth share its number, so the way back is the entrance the exit leads to.
 typedef enum JUPITER_LIGHTHOUSE_LOCKED_DOORS_WAY
 {
     WAY_STAIRS_ROOM_WEST_TO_RED_DOOR = 3,
@@ -64,33 +72,41 @@ typedef enum JUPITER_LIGHTHOUSE_LOCKED_DOORS_WAY
     WAY_BEAM_ROOM_TO_STAIRS_ROOM,
     WAY_STAIRS_ROOM_EAST_TO_BLUE_DOOR,
     WAY_BLUE_DOOR_TO_STAIRS_ROOM_EAST,
-    // Unused: onto the top of the beam, where riding it up from the central room lands (its
-    // entrance, JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM). No metatile
-    // of the map takes this exit and no script asks for it.
+    // Unused: onto the top of the beam, where riding it up from the central
+    // room lands (its entrance,
+    // JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM). No
+    // metatile of the map takes this exit and no script asks for it.
     WAY_ONTO_BEAM_TOP = 11
 } JUPITER_LIGHTHOUSE_LOCKED_DOORS_WAY;
 
 // The level's blocks, numbering the rows of ActorPlacements.
 typedef enum JUPITER_LIGHTHOUSE_LOCKED_DOORS_ACTOR_ID
 {
-    // The first of the six blocks in the room at the back that rise once the lighthouse is
-    // activated.
-    ACTOR_FIRST_BACK_ROOM_BLOCK = ACTOR_FIRST_PLACED,
-    // The block Reveal shows on the hidden passage.
-    ACTOR_HIDDEN_BLOCK          = ACTOR_FIRST_PLACED + 6,
-    // The block in the pit west of the beam's row, which Move sets on its metatile to bridge the
-    // gap.
-    ACTOR_BRIDGE_BLOCK,
-    // The first of the three in the row round the beam that rise once the lighthouse is activated.
-    ACTOR_FIRST_BEAM_ROW_BLOCK,
-    // The unseen block at the top of the beam of light, (232, 520), in the row of hovering blocks:
-    // once the lighthouse is activated, Felix carried up the beam stands on it, nothing drawn under
-    // him.
+    ACTOR_FIRST_BACK_ROOM_BLOCK = ACTOR_FIRST_PLACED, // The first of the six
+                                                      // blocks in the room at
+                                                      // the back that rise once
+                                                      // the lighthouse is
+                                                      // activated.
+    ACTOR_HIDDEN_BLOCK = ACTOR_FIRST_PLACED + 6,      // The block Reveal shows
+                                                      // on the hidden passage.
+    ACTOR_BRIDGE_BLOCK,                               // The block in the pit
+                                                      // west of the beam's row,
+                                                      // which Move sets on its
+                                                      // metatile to bridge the
+                                                      // gap.
+    ACTOR_FIRST_BEAM_ROW_BLOCK,                       // The first of the three
+                                                      // in the row round the
+                                                      // beam that rise once the
+                                                      // lighthouse is
+                                                      // activated.
+    // The unseen block at the top of the beam of light, (232, 520), in the row
+    // of hovering blocks: once the lighthouse is activated, Felix carried up
+    // the beam stands on it, nothing drawn under him.
     ACTOR_BEAM_TOP_BLOCK = ACTOR_FIRST_BEAM_ROW_BLOCK + 3
 } JUPITER_LIGHTHOUSE_LOCKED_DOORS_ACTOR_ID;
 
-// The beam of light from the room below: where it stands, and how far below the floor its lights,
-// and the party it carries up, start rising.
+// The beam of light from the room below: where it stands, and how far below the
+// floor its lights, and the party it carries up, start rising.
 enum
 {
     BEAM_X     = 232,
@@ -98,7 +114,8 @@ enum
     BEAM_DEPTH = 120
 };
 
-// The most steps the beam lifts the party, 3 pixels each; the floor stops it first.
+// The most steps the beam lifts the party, 3 pixels each; the floor stops it
+// first.
 #define BEAM_RISE_MAX_STEPS  90
 // The step at which a beam light starts to fade, 6 pixels below the floor.
 #define BEAM_LIGHT_FADE_STEP 38
@@ -106,7 +123,8 @@ enum
 void                         scActorRaiseFromMetatile(Sint32 id);
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colors; it is copied whole, with the unlit colors after them.
+// Palette 13's first two colors; it is copied whole, with the unlit colors
+// after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -115,8 +133,8 @@ ACTOR                       *LightSpriteActors[16] BSS_DATA;
 LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
-// The metatiles scCrackedTileStep watches, and the metatile it copies over the one the leader steps
-// on.
+// The metatiles scCrackedTileStep watches, and the metatile it copies over the
+// one the leader steps on.
 METATILE_TARGET CrackedTiles BSS_DATA;
 void                         scJupiterLighthouseHideThePassage(void);
 void                         scJupiterLighthouseLeaveByRedDoorCyclone(void);
@@ -144,10 +162,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// Felix casts Reveal in the room at the back: a hidden stretch of floor shows at metatile (19, 10),
-// and he can jump across the gap there. Once the lighthouse is activated, Reveal also shows a
-// hidden block hovering at metatile (31, 10), in the middle of the six hovering blocks, which he
-// can jump across too.
+// Felix casts Reveal in the room at the back: a hidden stretch of floor shows
+// at metatile (19, 10), and he can jump across the gap there. Once the
+// lighthouse is activated, Reveal also shows a hidden block hovering at
+// metatile (31, 10), in the middle of the six hovering blocks, which he can
+// jump across too.
 void scJupiterLighthouseRevealThePassage(void)
 {
     fdMapGridCopyMetatilesLayered(17, 10, 1, 4, 19, 10);
@@ -163,8 +182,8 @@ void scJupiterLighthouseRevealThePassage(void)
     }
 }
 
-// As Reveal wears off, and on entering the level: the hidden floor and the hidden block vanish
-// again.
+// As Reveal wears off, and on entering the level: the hidden floor and the
+// hidden block vanish again.
 void scJupiterLighthouseHideThePassage(void)
 {
     fdMapGridCopyMetatilesLayered(16, 10, 1, 4, 19, 10);
@@ -173,16 +192,18 @@ void scJupiterLighthouseHideThePassage(void)
     fdMapGridCopyMetatileAttributes(30, 10, 1, 1, 31, 10);
 }
 
-// Nothing visible happens as Move takes hold of the grey block in the pit west of the beam's row;
-// its sprite's drawing order is set (`fdActorSetSpritePriority`) for the slide.
+// Nothing visible happens as Move takes hold of the grey block in the pit west
+// of the beam's row; its sprite's drawing order is set
+// (`fdActorSetSpritePriority`) for the slide.
 void scJupiterLighthouseStartMovingBlock(Sint32 unused, Sint32 id)
 {
     fdActorSetSpritePriority(id, 2);
 }
 
-// The grey block in the pit west of the beam's row, Moved one metatile east to metatile (10, 32),
-// rises out of the pit and hovers there for good in line with the others, a step for Felix on the
-// way to the Potion's chest. Moved anywhere else, it stays in the pit.
+// The grey block in the pit west of the beam's row, Moved one metatile east to
+// metatile (10, 32), rises out of the pit and hovers there for good in line
+// with the others, a step for Felix on the way to the Potion's chest. Moved
+// anywhere else, it stays in the pit.
 void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *actor;
@@ -203,16 +224,18 @@ void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
     }
 }
 
-// Felix casts Cyclone on the purple teleporter pad in front of the red door, metatile (9, 22): the
-// party goes back down to the south hall below, by its west side.
+// Felix casts Cyclone on the purple teleporter pad in front of the red door,
+// metatile (9, 22): the party goes back down to the south hall below, by its
+// west side.
 void scJupiterLighthouseLeaveByRedDoorCyclone(void)
 {
     syImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST);
 }
 
-// Felix casts Cyclone on the purple teleporter pad in front of the blue door, metatile (41, 22):
-// the party goes back down to the south hall below, by its east side.
+// Felix casts Cyclone on the purple teleporter pad in front of the blue door,
+// metatile (41, 22): the party goes back down to the south hall below, by its
+// east side.
 void scJupiterLighthouseLeaveByBlueDoorCyclone(void)
 {
     syImportScriptSetExitRequest(
@@ -233,8 +256,8 @@ void scJupiterLighthouseOpenBlueDoor(void)
     fdMapGridCopyMetatileAttributes(40, 9, 1, 1, 40, 20);
 }
 
-// Felix uses the Red Key at the red door, metatile (10, 20), north of the teleporter pad: the door
-// opens with a heavy thud and the key is gone.
+// Felix uses the Red Key at the red door, metatile (10, 20), north of the
+// teleporter pad: the door opens with a heavy thud and the key is gone.
 void scJupiterLighthouseUseRedKey(Sint32 item)
 {
     fdScriptSetFlag(FLAG_RED_DOOR_OPENED);
@@ -243,8 +266,8 @@ void scJupiterLighthouseUseRedKey(Sint32 item)
     gmPartyInventoryRemove(item);
 }
 
-// Felix uses the Blue Key at the blue door, metatile (40, 20), north of the teleporter pad: the
-// door opens with a heavy thud and the key is gone.
+// Felix uses the Blue Key at the blue door, metatile (40, 20), north of the
+// teleporter pad: the door opens with a heavy thud and the key is gone.
 void scJupiterLighthouseUseBlueKey(Sint32 item)
 {
     fdScriptSetFlag(FLAG_BLUE_DOOR_OPENED);
@@ -256,8 +279,8 @@ void scJupiterLighthouseUseBlueKey(Sint32 item)
 // Felix checks the red or the blue door before it is open: "The door's locked."
 void scJupiterLighthouseTryLockedDoor(void)
 {
-    // As A pressed with nothing ahead does, this asks for the field menu, which the field engine
-    // opens once the script is over.
+    // As A pressed with nothing ahead does, this asks for the field menu, which
+    // the field engine opens once the script is over.
     FieldStateWork->fieldMenu = 1;
     // "The door's locked."
     mnMessageShowCentered(MsgFieldDoorLocked, FIELD_MESSAGE_ZOOM);
@@ -268,17 +291,18 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// A light's step up the beam: it circles the beam at its angle (beamAngle) and radius and rises 3
-// pixels with each step (beamClimb), twinkling from its first step and fading near the floor, and
-// starts over once above it; drawn in front of the beam while the sine is negative and behind it
-// otherwise.
+// A light's step up the beam: it circles the beam at its angle (beamAngle) and
+// radius and rises 3 pixels with each step (beamClimb), twinkling from its
+// first step and fading near the floor, and starts over once above it; drawn in
+// front of the beam while the sine is negative and behind it otherwise.
 void scJupiterLighthouseCircleUpTheBeam(ACTOR *actor)
 {
     Sint16 angle  = actor->beamAngle;
     Sint16 height = actor->beamClimb;
 
     SET_ACTOR_POSITION(actor,
-                       syMulFX(syCos(angle), actor->speedLimit) + toFIXED(BEAM_X),
+                       syMulFX(syCos(angle), actor->speedLimit)
+                           + toFIXED(BEAM_X),
                        (height * toFIXED(3)) - toFIXED(BEAM_DEPTH),
                        toFIXED(BEAM_Z));
     if (actor->beamClimb == 1)
@@ -295,8 +319,8 @@ void scJupiterLighthouseCircleUpTheBeam(ACTOR *actor)
     actor->beamClimb++;
 }
 
-// Sends seven lights circling up the beam, each at its own radius, speed and angle and five steps
-// of rise apart.
+// Sends seven lights circling up the beam, each at its own radius, speed and
+// angle and five steps of rise apart.
 void scJupiterLighthouseSendUpBeamLights(void)
 {
     ACTOR *actor;
@@ -311,9 +335,9 @@ void scJupiterLighthouseSendUpBeamLights(void)
         actor->priorityFlags = 0;
         actor->speedLimit    = (syRandom() << 2) + toFIXED(6);
         actor->acceleration  = syRandomBelow(2048) + DEGtoANG(45) / 4;
-        actor->update        = (OBJECT_UPDATE)scJupiterLighthouseCircleUpTheBeam;
-        actor->beamAngle     = syRandom();
-        actor->beamClimb     = phase;
+        actor->update    = (OBJECT_UPDATE)scJupiterLighthouseCircleUpTheBeam;
+        actor->beamAngle = syRandom();
+        actor->beamClimb = phase;
         fdActorSetSpriteFlags(actor, 0);
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RBG);
         ((FIELD_SPR *)actor->sprite)->priority  = 1;
@@ -321,10 +345,10 @@ void scJupiterLighthouseSendUpBeamLights(void)
     }
 }
 
-// Sets up the level as the party enters: the hidden floor hidden, each opened door open, the lights
-// sent up the beam, and Felix, come from the central room, carried spinning up the beam to land
-// among the hovering blocks, or, come by Cyclone from the south hall, arriving in a ring. Returns
-// 0.
+// Sets up the level as the party enters: the hidden floor hidden, each opened
+// door open, the lights sent up the beam, and Felix, come from the central
+// room, carried spinning up the beam to land among the hovering blocks, or,
+// come by Cyclone from the south hall, arriving in a ring. Returns 0.
 Sint32 scInit(void)
 {
     ACTOR *leader;
@@ -357,20 +381,22 @@ Sint32 scInit(void)
         scFieldScriptWait(10);
         for (i = 0; i < BEAM_RISE_MAX_STEPS && leader->y.fixed < 0; i++)
         {
-            leader->groundHeight = leader->y.fixed  = leader->y.fixed + toFIXED(3);
-            leader->facing                         += TRIG_TURN * 3 / 32;
+            leader->groundHeight = leader->y.fixed =
+                leader->y.fixed + toFIXED(3);
+            leader->facing += TRIG_TURN * 3 / 32;
             sySynch(2);
         }
         leader->groundHeight = leader->y.fixed = 0;
         leader->facing                         = FACING_SOUTH;
-        leader->motionFlags                    = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        leader->velocityY                      = toFIXED(3);
-        leader->gravity                        = toFIXED(1) / 2;
+        leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+        leader->velocityY   = toFIXED(3);
+        leader->gravity     = toFIXED(1) / 2;
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
         scFieldScriptWait(40);
         leader->gravity        = toFIXED(1);
         leader->priorityFlags |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-        fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+        fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+            ACTOR_PRIORITY_AUTOMATIC;
         fdScriptEnd();
     }
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
@@ -380,9 +406,9 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Sets the scene's arrival flags and loads the lighthouse's palettes; lets Felix walk onto the
-// blocks, raises them once the lighthouse is activated, and puts the bridge block back in line.
-// Returns 0.
+// Sets the scene's arrival flags and loads the lighthouse's palettes; lets
+// Felix walk onto the blocks, raises them once the lighthouse is activated, and
+// puts the bridge block back in line. Returns 0.
 Sint32 scPrepareMap(void)
 {
     scSetArrivalFlags(0);
@@ -435,8 +461,8 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 #include "shared/position_flat_distance.c"
 
 extern Sint32 WhirlwindEndScript[];
-// These rooms read the metatile behavior back as a whole Sint32; the field defines it returning a
-// Uint8.
+// These rooms read the metatile behavior back as a whole Sint32; the field
+// defines it returning a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
 #include "shared/whirlwind_update.c"
@@ -639,8 +665,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
 #undef FLAG_BLUE_DOOR_OPENED
 #undef FLAG_BRIDGE_BLOCK_RAISED
 
-void                 scLeaderCenterInMetatile(void);
-void                 scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
+void scLeaderCenterInMetatile(void);
+void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
 extern const Sint32 *FieldEffectDurationScripts[];
 

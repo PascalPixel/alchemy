@@ -1,6 +1,7 @@
-// A second copy of the ten sprite colour tables in field/sprite_color_tables.c, the five conversion
-// tables then the five byte remap tables, in the field engine module: the picture decoder's data
-// (picture_decode.s) points at this copy.
+// A second copy of the ten sprite colour tables in field/sprite_color_tables.c,
+// the five conversion tables then the five byte remap tables, in the field
+// engine module: the picture decoder's data (picture_decode.s) points at this
+// copy.
 
 #include "types.h"
 

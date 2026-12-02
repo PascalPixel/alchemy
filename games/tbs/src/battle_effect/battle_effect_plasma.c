@@ -1,7 +1,7 @@
 // Plasma, and the spark groups of Blast and Dynamite. Part of battle_effect.c.
 
-// The lightning pillars throw their sparks into one pool in PARTICLES, as Volcano's fire pillars
-// do, and the sparks bounce off the ground.
+// The lightning pillars throw their sparks into one pool in PARTICLES, as
+// Volcano's fire pillars do, and the sparks bounce off the ground.
 
 // Sparks in PARTICLES, shared by every pillar.
 #define PLASMA_SPARK_COUNT            PARTICLE_POOL_COUNT
@@ -14,10 +14,11 @@
 // PlasmaColumns has seven pillars for each side.
 #define PLASMA_COLUMN_X(side, pillar) PlasmaColumns[(side)][(pillar)]
 
-// Pillars of lightning strike one after another, each with a white flash, throwing sparks up from
-// the ground and knocking the targets back.
+// Pillars of lightning strike one after another, each with a white flash,
+// throwing sparks up from the ground and knocking the targets back.
 //
-// Abilities: Plasma, Shine Plasma, Spark Plasma, Thunderclap, Thunderbolt, Thunderstorm.
+// Abilities: Plasma, Shine Plasma, Spark Plasma, Thunderclap, Thunderbolt,
+// Thunderstorm.
 void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
 {
     BLITTER_PAIR         draw;
@@ -38,12 +39,15 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
     state->args = args;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
-    draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_LIGHTEN);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
+    draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        COMPOSITE_LIGHTEN);
     draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
-    btResourceLoadAndDecompress(RESOURCE_LIGHTNING_PILLAR_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_LIGHTNING_PILLAR_SHEET, state->sheet, 1, 1);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     if (state->args->variant != EFFECT_VARIANT_STRONGEST)
     {
@@ -57,8 +61,8 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     count = PlasmaCounts[state->args->variant];
 
-    // Seven ticks a pillar and 48 more: after the last strike, 49 ticks at the least, time for its
-    // sparks (41 ticks at the most) to die out.
+    // Seven ticks a pillar and 48 more: after the last strike, 49 ticks at the
+    // least, time for its sparks (41 ticks at the most) to die out.
     for (frame = 0; frame != count * 7 + 48; frame++)
     {
         if (state->args->variant == EFFECT_VARIANT_STRONGEST && frame <= 63)
@@ -66,8 +70,8 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
             BATTLE_CAMERA *camera = BattleCameraWork;
             Sint32         speed;
 
-            // The strongest strength swings the camera round, a 256th of a turn a tick, slowing
-            // from tick 56.
+            // The strongest strength swings the camera round, a 256th of a turn
+            // a tick, slowing from tick 56.
             if (frame <= 55)
                 speed = TRIG_TURN / 256;
             else
@@ -94,14 +98,16 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
                 if (frame >= start + 1 && frame < start + 2)
                     draw[0](canvas,
                             state->sheet,
-                            PLASMA_COLUMN_X(state->args->side, i) - LIGHTNING_PILLAR_WIDTH / 2,
+                            PLASMA_COLUMN_X(state->args->side, i)
+                                - LIGHTNING_PILLAR_WIDTH / 2,
                             0,
                             LIGHTNING_PILLAR_WIDTH,
                             LIGHTNING_PILLAR_HEIGHT);
                 if (frame >= start + 2 && frame < start + 4)
                     draw[0](canvas,
                             state->sheet + PLASMA_SECOND_PICTURE,
-                            PLASMA_COLUMN_X(state->args->side, i) - LIGHTNING_PILLAR_WIDTH / 2,
+                            PLASMA_COLUMN_X(state->args->side, i)
+                                - LIGHTNING_PILLAR_WIDTH / 2,
                             0,
                             LIGHTNING_PILLAR_WIDTH,
                             LIGHTNING_PILLAR_HEIGHT);
@@ -119,20 +125,25 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
                             Sint32 speed;
                             Sint32 angle;
 
-                            speed            = (syRandom() & 0x3ff) + 32;
-                            angle            = (syRandom() & 0x7fff) - DEGtoANG(90);
+                            speed = (syRandom() & 0x3ff) + 32;
+                            angle = (syRandom() & 0x7fff) - DEGtoANG(90);
 
-                            spark->x         = toFIXED(PLASMA_COLUMN_X(state->args->side, i));
+                            spark->x =
+                                toFIXED(PLASMA_COLUMN_X(state->args->side, i));
                             spark->y         = toFIXED(104);
                             spark->velocityX = (sySin(angle) * speed) >> 7;
-                            spark->velocityY = -((syCos(angle) * speed) << 1) >> 7;
-                            spark->variant   = (syRandom() & 7) + 32;
+                            spark->velocityY =
+                                -((syCos(angle) * speed) << 1) >> 7;
+                            spark->variant = (syRandom() & 7) + 32;
                             spawned++;
-                            if (spawned == PlasmaSparks[state->args->variant][PLASMA_SPARKS])
+                            if (spawned
+                                == PlasmaSparks[state->args->variant]
+                                               [PLASMA_SPARKS])
                                 break;
                         }
                     }
-                    state->shakeFrame = PlasmaSparks[state->args->variant][PLASMA_SHAKE_TICKS];
+                    state->shakeFrame =
+                        PlasmaSparks[state->args->variant][PLASMA_SHAKE_TICKS];
                 }
             }
             // The targets recoil.
@@ -140,9 +151,13 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
             {
                 EFFECT_FOR_EACH_TARGET(k, state->args)
                 {
-                    btMotionApplyKnockbackStub(state->args->targets[k], KNOCKBACK_HOP);
-                    btEffectTintBattler(
-                        state->args->targets[k], SPRITE_COLOR_WHITE, POSE_DAMAGE, k, 8);
+                    btMotionApplyKnockbackStub(state->args->targets[k],
+                                               KNOCKBACK_HOP);
+                    btEffectTintBattler(state->args->targets[k],
+                                        SPRITE_COLOR_WHITE,
+                                        POSE_DAMAGE,
+                                        k,
+                                        8);
                 }
             }
         }
@@ -169,7 +184,8 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
                     {
                         y    = FIXEDtoINT(spark->y);
                         size = spark->variant / 8 + 1;
-                        EFFECT_DRAW_MOTE(draw[k & 1], canvas, motes, x, y, size);
+                        EFFECT_DRAW_MOTE(
+                            draw[k & 1], canvas, motes, x, y, size);
                     }
                 }
             }
@@ -181,7 +197,8 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS();
 }
 
-// Bursts of light go off among the targets, each ringed by fading flashes and throwing sparks.
+// Bursts of light go off among the targets, each ringed by fading flashes and
+// throwing sparks.
 //
 // Abilities: Blast, Nova, Supernova, Fire Bomb, Cluster Bomb, Carpet Bomb.
 void btEffectRunNova(BATTLE_EFFECT_PARM *args)
@@ -201,16 +218,20 @@ void btEffectRunDynamite(BATTLE_EFFECT_PARM *args)
 #define SPARK_GROUPS_SPACING     8  // ticks between bursts
 #define SPARK_GROUPS_RING        12 // of which drawn as the ring
 #define SPARK_GROUPS_FLASH_DRAWN 18 // a flash is drawn over its final 18 ticks
-#define SPARK_GROUPS_FLASH_LIFE  25 // a ring flash's ticks, a tick more for every second flash out
+#define SPARK_GROUPS_FLASH_LIFE                                                \
+    25                              // a ring flash's ticks, a tick more for
+                                    // every second flash out
 
-// Where a burst goes off: this far across from the origin, mirrored on the enemies' side, less its
-// SPARK_GROUPS_OFFSET. The weaker strengths' one burst (offset 16) goes off 12 pixels across, the
-// strongest's three (offsets 0, 24 and 48) 28, 4 and -20.
+// Where a burst goes off: this far across from the origin, mirrored on the
+// enemies' side, less its SPARK_GROUPS_OFFSET. The weaker strengths' one burst
+// (offset 16) goes off 12 pixels across, the strongest's three (offsets 0, 24
+// and 48) 28, 4 and -20.
 #define SPARK_GROUPS_BURST_REACH 28
 
-// One to three bursts go off: each flashes, rings itself with smaller flashes that fade, and throws
-// out sparks that bounce on the ground, knocking the targets back. Nova and Dynamite set them in
-// the field; Thrash sets them under the user, with the sparks rising.
+// One to three bursts go off: each flashes, rings itself with smaller flashes
+// that fade, and throws out sparks that bounce on the ground, knocking the
+// targets back. Nova and Dynamite set them in the field; Thrash sets them under
+// the user, with the sparks rising.
 void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     SCREEN_POINT         screenPos;
@@ -252,25 +273,31 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
         originY = screenPos.y + 48;
     }
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
     draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
     btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET, state->sheet, 1, 1);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     if (mode == SPARK_GROUPS_DYNAMITE)
     {
-        syWordsCopy(
-            BG_PLTT, syResourceGetTableEntry(RESOURCE_VOLCANO_ORANGE_PALETTE), SHEET_PALETTE_BYTES);
+        syWordsCopy(BG_PLTT,
+                    syResourceGetTableEntry(RESOURCE_VOLCANO_ORANGE_PALETTE),
+                    SHEET_PALETTE_BYTES);
     }
     else if (mode == SPARK_GROUPS_RISING)
     {
-        syWordsCopy(
-            BG_PLTT, syResourceGetTableEntry(RESOURCE_LIGHTNING_BOLT_SHEET), SHEET_PALETTE_BYTES);
+        syWordsCopy(BG_PLTT,
+                    syResourceGetTableEntry(RESOURCE_LIGHTNING_BOLT_SHEET),
+                    SHEET_PALETTE_BYTES);
     }
     sparks = PARTICLES;
 
-    for (i = 0; i != SparkGroupsShapes[state->args->variant][SPARK_GROUPS_BURSTS]; i++)
+    for (i = 0;
+         i != SparkGroupsShapes[state->args->variant][SPARK_GROUPS_BURSTS];
+         i++)
     {
         for (j = 0; j != SPARK_GROUPS_FLASHES; j++)
         {
@@ -284,33 +311,44 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
             point->y       = -(syCos(angle) * radius);
             point->variant = j / 2 + SPARK_GROUPS_FLASH_LIFE;
         }
-        for (j = 0; j != SparkGroupsShapes[state->args->variant][SPARK_GROUPS_SPARKS]; j++)
+        for (j = 0;
+             j != SparkGroupsShapes[state->args->variant][SPARK_GROUPS_SPARKS];
+             j++)
         {
             Sint32 speed;
             Sint32 angle;
 
-            spark = &sparks[i * SparkGroupsShapes[state->args->variant][SPARK_GROUPS_SPARKS]] + j;
+            spark = &sparks[i
+                            * SparkGroupsShapes[state->args->variant]
+                                               [SPARK_GROUPS_SPARKS]]
+                  + j;
             speed = (syRandom() & 0x3ff) + 32;
             angle = syRandom() & TRIG_ANGLE_MASK;
             if (state->args->side == EFFECT_SIDE_PARTY)
-                spark->x = INTtoFIXED(
-                    originX - SparkGroupsShapes[state->args->variant][SPARK_GROUPS_OFFSET + i]
-                    + SPARK_GROUPS_BURST_REACH);
+                spark->x =
+                    INTtoFIXED(originX
+                               - SparkGroupsShapes[state->args->variant]
+                                                  [SPARK_GROUPS_OFFSET + i]
+                               + SPARK_GROUPS_BURST_REACH);
             else
-                spark->x = INTtoFIXED(
-                    originX + SparkGroupsShapes[state->args->variant][SPARK_GROUPS_OFFSET + i]
-                    - SPARK_GROUPS_BURST_REACH);
+                spark->x =
+                    INTtoFIXED(originX
+                               + SparkGroupsShapes[state->args->variant]
+                                                  [SPARK_GROUPS_OFFSET + i]
+                               - SPARK_GROUPS_BURST_REACH);
             spark->y         = toFIXED(originY);
             spark->velocityX = (sySin(angle) * speed) >> 6;
             spark->velocityY = -((syCos(angle) * speed) << 1) >> 6;
             spark->variant   = (syRandom() & 7) + 32;
         }
     }
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     for (frame = 0;
          frame
-         != SparkGroupsShapes[state->args->variant][SPARK_GROUPS_BURSTS] * SPARK_GROUPS_SPACING
+         != SparkGroupsShapes[state->args->variant][SPARK_GROUPS_BURSTS]
+                    * SPARK_GROUPS_SPACING
                 + 56;
          frame++)
     {
@@ -326,7 +364,8 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
         // Severe Blow's flash over the whole canvas.
         if (state->args->variant == SPARK_GROUPS_SEVERE_BLOW && frame == 4)
-            syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFill(
+                canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         if (mode == SPARK_GROUPS_DYNAMITE || mode == SPARK_GROUPS_RISING)
         {
             if (frame == 2)
@@ -341,7 +380,9 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
 
         // Each burst flashes, then its ring and sparks, and the targets reel.
-        for (i = 0; i != SparkGroupsShapes[state->args->variant][SPARK_GROUPS_BURSTS]; i++)
+        for (i = 0;
+             i != SparkGroupsShapes[state->args->variant][SPARK_GROUPS_BURSTS];
+             i++)
         {
             start = i * SPARK_GROUPS_SPACING;
             if (frame == start)
@@ -352,8 +393,10 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     draw[0](canvas,
                             state->sheet,
                             originX
-                                - SparkGroupsShapes[state->args->variant][SPARK_GROUPS_OFFSET + i]
-                                + SPARK_GROUPS_BURST_REACH - FLASH_BURST_WIDTH / 2,
+                                - SparkGroupsShapes[state->args->variant]
+                                                   [SPARK_GROUPS_OFFSET + i]
+                                + SPARK_GROUPS_BURST_REACH
+                                - FLASH_BURST_WIDTH / 2,
                             originY - FLASH_BURST_HEIGHT / 2,
                             FLASH_BURST_WIDTH,
                             FLASH_BURST_HEIGHT);
@@ -361,8 +404,10 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     draw[0](canvas,
                             state->sheet,
                             originX
-                                + SparkGroupsShapes[state->args->variant][SPARK_GROUPS_OFFSET + i]
-                                - SPARK_GROUPS_BURST_REACH - FLASH_BURST_WIDTH / 2,
+                                + SparkGroupsShapes[state->args->variant]
+                                                   [SPARK_GROUPS_OFFSET + i]
+                                - SPARK_GROUPS_BURST_REACH
+                                - FLASH_BURST_WIDTH / 2,
                             originY - FLASH_BURST_HEIGHT / 2,
                             FLASH_BURST_WIDTH,
                             FLASH_BURST_HEIGHT);
@@ -378,13 +423,16 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     y     = FIXED_INTEGER_PART(point->y) + originY;
                     if (state->args->side == EFFECT_SIDE_PARTY)
                         x = FIXED_INTEGER_PART(point->x) + originX
-                          - SparkGroupsShapes[state->args->variant][SPARK_GROUPS_OFFSET + i]
+                          - SparkGroupsShapes[state->args->variant]
+                                             [SPARK_GROUPS_OFFSET + i]
                           + SPARK_GROUPS_BURST_REACH;
                     else
                         x = FIXED_INTEGER_PART(point->x) + originX
-                          + SparkGroupsShapes[state->args->variant][SPARK_GROUPS_OFFSET + i]
+                          + SparkGroupsShapes[state->args->variant]
+                                             [SPARK_GROUPS_OFFSET + i]
                           - SPARK_GROUPS_BURST_REACH;
-                    if (point->variant >= 0 && point->variant < SPARK_GROUPS_FLASH_DRAWN)
+                    if (point->variant >= 0
+                        && point->variant < SPARK_GROUPS_FLASH_DRAWN)
                         draw[0](canvas,
                                 state->sheet
                                     + PlasmaFlashPictures[point->variant / 3]
@@ -408,11 +456,15 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     gravity = -toFIXED(1) / 16;
                 else
                     gravity = toFIXED(1) / 16;
-                for (j = 0; j != SparkGroupsShapes[state->args->variant][SPARK_GROUPS_SPARKS]; j++)
+                for (j = 0; j
+                            != SparkGroupsShapes[state->args->variant]
+                                                [SPARK_GROUPS_SPARKS];
+                     j++)
                 {
-                    spark =
-                        &sparks[i * SparkGroupsShapes[state->args->variant][SPARK_GROUPS_SPARKS]]
-                        + j;
+                    spark = &sparks[i
+                                    * SparkGroupsShapes[state->args->variant]
+                                                       [SPARK_GROUPS_SPARKS]]
+                          + j;
                     if (spark->variant > 0)
                     {
                         btParticleAdvanceWithGravity2D(spark, 60, gravity);
@@ -421,13 +473,15 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         {
                             spark->velocityY = -spark->velocityY / 2;
                         }
-                        else if (spark->x >= 0 && spark->x < toFIXED(127) && spark->y >= 0)
+                        else if (spark->x >= 0 && spark->x < toFIXED(127)
+                                 && spark->y >= 0)
                         {
                             Sint16 x    = FIXEDtoINT(spark->x);
                             Sint16 y    = FIXEDtoINT(spark->y);
                             Sint32 size = spark->variant / 5 + 1;
 
-                            EFFECT_DRAW_MOTE(draw[j & 1], canvas, motes, x, y, size);
+                            EFFECT_DRAW_MOTE(
+                                draw[j & 1], canvas, motes, x, y, size);
                         }
                     }
                 }
@@ -436,9 +490,13 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 if (frame == start + 6)
                 {
-                    btEffectTintBattler(
-                        state->args->targets[j], SPRITE_COLOR_WHITE, POSE_DAMAGE, j, 10);
-                    btMotionApplyKnockbackStub(state->args->targets[j], KNOCKBACK_HURL);
+                    btEffectTintBattler(state->args->targets[j],
+                                        SPRITE_COLOR_WHITE,
+                                        POSE_DAMAGE,
+                                        j,
+                                        10);
+                    btMotionApplyKnockbackStub(state->args->targets[j],
+                                               KNOCKBACK_HURL);
                 }
             }
         }

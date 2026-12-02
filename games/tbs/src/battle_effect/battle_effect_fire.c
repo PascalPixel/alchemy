@@ -5,8 +5,8 @@
 // The ticks of an impact flare: its six pictures, two ticks each.
 #define FIRE_FLARE_TICKS 12
 
-// Embers burst from the top of the user and home in on the targets, and each that lands shows an
-// impact flare as its target flinches.
+// Embers burst from the top of the user and home in on the targets, and each
+// that lands shows an impact flare as its target flinches.
 //
 // Abilities: Fire, Fireball, Inferno.
 void btEffectRunFire(BATTLE_EFFECT_PARM *args)
@@ -31,11 +31,14 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
         btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     else
         btEffectStartCanvasLayer(0);
-    btResourceLoadAndDecompress(RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 1);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     draw[1]      = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
 
@@ -61,9 +64,11 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
     state->cameraDelta = 0;
     state->cameraPhase = CAMERA_PHASE_IDLE;
     sySetEvent(btCameraApplyPhasedDelta, EVENT_PASS_VBLANK);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
-    for (frame = 0; frame != (FireCounts[state->args->variant] >> 1) + 132; frame++)
+    for (frame = 0; frame != (FireCounts[state->args->variant] >> 1) + 132;
+         frame++)
     {
         // The camera turns while the embers fly.
         if (frame > 16 && frame < 80)
@@ -89,7 +94,8 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
                 btProjectionPoint(ember, &screen);
                 screen.x >>= 1;
                 CLAMP(screen.depth, MOTE_DEPTH_NEAR, MOTE_DEPTH_FAR);
-                size = MOTE_SIZE_MAX - (screen.depth - MOTE_DEPTH_NEAR) / MOTE_DEPTH_STEP;
+                size = MOTE_SIZE_MAX
+                     - (screen.depth - MOTE_DEPTH_NEAR) / MOTE_DEPTH_STEP;
                 EFFECT_DRAW_MOTE(draw[frame < launchFrame + 48 ? 1 : 0],
                                  canvas,
                                  sheet,
@@ -109,7 +115,9 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
                 Sint32 vy;
                 Sint32 vz;
 
-                target = btObjectGetStub(state->args->targets[i % state->args->targetCount])->actor;
+                target = btObjectGetStub(
+                             state->args->targets[i % state->args->targetCount])
+                             ->actor;
                 vx = ember->velocityX += (target->x.fixed - ember->x) >> 9;
                 vy = ember->velocityY += (target->y.fixed - ember->y) >> 9;
                 vz = ember->velocityZ += (target->z.fixed - ember->z) >> 9;
@@ -128,11 +136,12 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
                     ember->x       = screen.x;
                     ember->y       = screen.y;
                     sySoundPlayStub(SE_WHOOSH);
-                    btEffectTintBattler(state->args->targets[i % state->args->targetCount],
-                                        SPRITE_COLOR_RED_TINT,
-                                        POSE_DAMAGE,
-                                        i % state->args->targetCount,
-                                        4);
+                    btEffectTintBattler(
+                        state->args->targets[i % state->args->targetCount],
+                        SPRITE_COLOR_RED_TINT,
+                        POSE_DAMAGE,
+                        i % state->args->targetCount,
+                        4);
                     state->shakeFrame = 2;
                 }
             }

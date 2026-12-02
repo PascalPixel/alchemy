@@ -1,5 +1,5 @@
-// Script commands on actors: their callbacks, sprite priority and still pictures. Part of
-// script_commands.c.
+// Script commands on actors: their callbacks, sprite priority and still
+// pictures. Part of script_commands.c.
 
 #include "field/field_engine.h"
 #include "field/speaker.h"
@@ -20,8 +20,9 @@ void fdActorClearDestinationAndStand(Uint32 actorId)
     }
 }
 
-// The script command "actor face direction": the actor turns toward angle (TRIG_TURN a full turn;
-// fdActorStepAngle), then the script waits the given number of ticks.
+// The script command "actor face direction": the actor turns toward angle
+// (TRIG_TURN a full turn; fdActorStepAngle), then the script waits the given
+// number of ticks.
 void fdActorFaceDirectionById(Sint32 actorId, Sint32 angle, Sint32 ticks)
 {
     ACTOR *actor = fdActorLookup(actorId);
@@ -34,7 +35,8 @@ void fdActorFaceDirectionById(Sint32 actorId, Sint32 angle, Sint32 ticks)
     }
 }
 
-// Turns an actor a step toward angle (ActorStepAngleScript) and waits for the script to end.
+// Turns an actor a step toward angle (ActorStepAngleScript) and waits for the
+// script to end.
 void fdActorFaceDirectionAndRefreshById(Sint32 actorId, Sint32 angle)
 {
     ACTOR *actor = fdActorLookup(actorId);
@@ -47,13 +49,16 @@ void fdActorFaceDirectionAndRefreshById(Sint32 actorId, Sint32 angle)
     }
 }
 
-// The script command "set actor sprite priority": fixes the priority of the actor's sprite and its
-// shadow, which then no longer follow its depth: clears ACTOR_PRIORITY_AUTOMATIC.
+// The script command "set actor sprite priority": fixes the priority of the
+// actor's sprite and its shadow, which then no longer follow its depth: clears
+// ACTOR_PRIORITY_AUTOMATIC.
 void fdActorSetSpritePriority(Uint32 actorId, Sint32 priority)
 {
     ACTOR *actor = fdActorLookup(actorId);
 
-    if (actor != NULL && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
+    if (actor != NULL
+        && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
+               == ACTOR_SPRITE_ONE)
     {
         SPR *sprite              = actor->sprite;
 
@@ -63,8 +68,8 @@ void fdActorSetSpritePriority(Uint32 actorId, Sint32 priority)
     }
 }
 
-// Makes the target actor's sprite show the source actor's graphics (its VRAM block and tile).
-// Neither actor is checked for NULL.
+// Makes the target actor's sprite show the source actor's graphics (its VRAM
+// block and tile). Neither actor is checked for NULL.
 void fdActorCopyGraphics(Uint32 targetId, Uint32 srcId)
 {
     ACTOR *actor;
@@ -103,8 +108,9 @@ void fdActorSetSpriteRotationById(Sint32 id, Sint32 rotation)
         sprite->rotation = rotation;
 }
 
-// Lays actor id down along angle, a quarter turn rounded: shows its first tick turned, shifted by
-// the side it falls to, and blocks its metatile and the metatile beyond it.
+// Lays actor id down along angle, a quarter turn rounded: shows its first tick
+// turned, shifted by the side it falls to, and blocks its metatile and the
+// metatile beyond it.
 void fdActorFallOverById(Uint32 id, Uint32 angle)
 {
     FIXED  pos[3];
@@ -117,9 +123,11 @@ void fdActorFallOverById(Uint32 id, Uint32 angle)
         angle  = (angle + DEGtoANG(45)) & TRIG_TURN * 3 / 4;
         pos[0] = actor->x.fixed;
         pos[2] = actor->z.fixed;
-        fdMapGridSetMetatileBehaviorAtStub(actor->layer, pos[0], pos[2], METATILE_BEHAVIOR_WALL);
+        fdMapGridSetMetatileBehaviorAtStub(
+            actor->layer, pos[0], pos[2], METATILE_BEHAVIOR_WALL);
         syVectorAddPolarOffset(toFIXED(16), angle, pos);
-        fdMapGridSetMetatileBehaviorAtStub(actor->layer, pos[0], pos[2], METATILE_BEHAVIOR_WALL);
+        fdMapGridSetMetatileBehaviorAtStub(
+            actor->layer, pos[0], pos[2], METATILE_BEHAVIOR_WALL);
         switch (angle)
         {
             case FACING_EAST:
@@ -140,8 +148,8 @@ void fdActorFallOverById(Uint32 id, Uint32 angle)
     }
 }
 
-// fdActorFallOverById with an animation of the actor's sprite sheet (-1 for none) and the fall
-// moving the actor itself half a metatile the way it falls.
+// fdActorFallOverById with an animation of the actor's sprite sheet (-1 for
+// none) and the fall moving the actor itself half a metatile the way it falls.
 void fdActorFallOverWithAnimationById(Sint32 id, Uint32 angle, Sint32 animation)
 {
     ACTOR *actor  = fdActorGetById(id);
@@ -155,9 +163,11 @@ void fdActorFallOverWithAnimationById(Sint32 id, Uint32 angle, Sint32 animation)
     pos[0] = actor->x.fixed;
     angle  = (angle + DEGtoANG(45)) & TRIG_TURN * 3 / 4;
     pos[2] = actor->z.fixed;
-    fdMapGridSetMetatileBehaviorAtStub(actor->layer, pos[0], pos[2], METATILE_BEHAVIOR_WALL);
+    fdMapGridSetMetatileBehaviorAtStub(
+        actor->layer, pos[0], pos[2], METATILE_BEHAVIOR_WALL);
     syVectorAddPolarOffset(toFIXED(16), angle, pos);
-    fdMapGridSetMetatileBehaviorAtStub(actor->layer, pos[0], pos[2], METATILE_BEHAVIOR_WALL);
+    fdMapGridSetMetatileBehaviorAtStub(
+        actor->layer, pos[0], pos[2], METATILE_BEHAVIOR_WALL);
     switch (angle)
     {
         case FACING_EAST:
@@ -187,8 +197,8 @@ void fdActorFallOverWithAnimationById(Sint32 id, Uint32 angle, Sint32 animation)
 // Item 0's icon, a gold coin, which an actor shows for coins.
 #define COIN_ICON_ITEM 0
 
-// Shows an actor as an item's icon, its sprite's only picture: the item, or for coins
-// (SCOOPED_COINS) COIN_ICON_ITEM's.
+// Shows an actor as an item's icon, its sprite's only picture: the item, or for
+// coins (SCOOPED_COINS) COIN_ICON_ITEM's.
 void fdActorShowItemIconById(Sint32 id, Sint32 item)
 {
     ACTOR         *actor = fdActorGetById(id);
@@ -205,12 +215,14 @@ void fdActorShowItemIconById(Sint32 id, Sint32 item)
             sprite = actor->sprite;
             if (item & SCOOPED_COINS)
                 item = COIN_ICON_ITEM;
-            icon = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            icon = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
+                                      sizeof(ICON_TRANSFER));
             DMA_FILL32(0, icon->tiles, ICON_TILE_BYTES);
 #if FIX_FUNCTION_SIGNATURES
             mnIconDrawItemStub(item);
 #else
-            // UB: mnIconDrawItem takes the item alone; the call passes the tiles too.
+            // UB: mnIconDrawItem takes the item alone; the call passes the
+            // tiles too.
             ((void (*)(Sint32, Uint8 *))mnIconDrawItemStub)(item, icon->tiles);
 #endif
             tile = syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
@@ -227,15 +239,15 @@ void fdActorShowItemIconById(Sint32 id, Sint32 item)
     }
 }
 
-// The script command "set message": the number of the script's next message, written to the field
-// state's message.
+// The script command "set message": the number of the script's next message,
+// written to the field state's message.
 void fdScriptSetMessageId(Sint32 msg)
 {
     FieldStateWork->msg = msg;
 }
 
-// Returns the sprite (the first animation's id) of the actor whose id is key's under
-// SPEAKER_ACTOR_MASK, or -1 if there is no such animated actor.
+// Returns the sprite (the first animation's id) of the actor whose id is key's
+// under SPEAKER_ACTOR_MASK, or -1 if there is no such animated actor.
 Sint32 fdActorGetSpriteById(Sint32 key)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -247,7 +259,8 @@ Sint32 fdActorGetSpriteById(Sint32 key)
     return result;
 }
 
-// Returns the first of the scene's placed actors (from ACTOR_FIRST_PLACED) showing spriteId, or -1.
+// Returns the first of the scene's placed actors (from ACTOR_FIRST_PLACED)
+// showing spriteId, or -1.
 Sint32 fdActorFindBySprite(Sint32 spriteId)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;

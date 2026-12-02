@@ -1,9 +1,10 @@
 // Actor movement helpers and movement types. Part of script_commands.c.
 extern const Uint8 ActorWaitScript[];
 
-// The script command "actor set attached effect", by ATTACHED_EFFECT_FLAG: removes the actor
-// attached to an actor, attaches one (SPRITE_RAY_ARC, animation 1) unless one already is, or shows
-// a one-off one (animation 2) that ends by itself (ActorWaitScript).
+// The script command "actor set attached effect", by ATTACHED_EFFECT_FLAG:
+// removes the actor attached to an actor, attaches one (SPRITE_RAY_ARC,
+// animation 1) unless one already is, or shows a one-off one (animation 2) that
+// ends by itself (ActorWaitScript).
 void               fdEffectSetAttached(Sint32 actorId, Sint32 flags)
 {
     ACTOR *actor = fdActorLookup(actorId);
@@ -22,8 +23,8 @@ void               fdEffectSetAttached(Sint32 actorId, Sint32 flags)
         if ((flags & 3) == ATTACHED_EFFECT_ONCE
             || fdActorIsNotAttachedEffect((ACTOR *)actor->watchedActor))
         {
-            effect =
-                fdActorCreateStub(SPRITE_RAY_ARC, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            effect = fdActorCreateStub(
+                SPRITE_RAY_ARC, actor->x.fixed, actor->y.fixed, actor->z.fixed);
         }
     }
     else
@@ -65,11 +66,12 @@ void               fdEffectSetAttached(Sint32 actorId, Sint32 flags)
     if (flags & ATTACHED_EFFECT_IN_FRONT)
         ((PLACED_SPR *)visual)->priority = 1;
     else
-        ((PLACED_SPR *)visual)->priority = ((PLACED_SPR *)actor->sprite)->priority;
+        ((PLACED_SPR *)visual)->priority =
+            ((PLACED_SPR *)actor->sprite)->priority;
 }
 
-// The SC_CALL function of MOVEMENT_TYPE_CLEAR_COLLISION: clears an actor's sprite flags and its
-// collision flags, so nothing collides with it.
+// The SC_CALL function of MOVEMENT_TYPE_CLEAR_COLLISION: clears an actor's
+// sprite flags and its collision flags, so nothing collides with it.
 Sint32 fdActorClearSpriteAndCollisionFlags(void *object)
 {
     fdActorSetSpriteFlagsStub(object, 0);
@@ -84,15 +86,17 @@ Sint32 fdActorClearSpriteFlags(ACTOR *object)
     return 0;
 }
 
-// Actor script hook: the actor takes its metatiles' priority even where the ground in front rises.
+// Actor script hook: the actor takes its metatiles' priority even where the
+// ground in front rises.
 Sint32 fdActorIgnoreRises(ACTOR *actor)
 {
     actor->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     return 0;
 }
 
-// The SC_CALL function of MOVEMENT_TYPE_FOLLOW_WATCHED: walks toward the watched actor, setting out
-// each tick for 16/timer of the way there, and stands once within its timer's pixels of it.
+// The SC_CALL function of MOVEMENT_TYPE_FOLLOW_WATCHED: walks toward the
+// watched actor, setting out each tick for 16/timer of the way there, and
+// stands once within its timer's pixels of it.
 Sint32 fdActorMoveTowardTarget(ACTOR *actor)
 {
     Sint32 step;
@@ -118,8 +122,10 @@ Sint32 fdActorMoveTowardTarget(ACTOR *actor)
         if (distance >= step)
         {
             // A target 16 pixels on for each pixel of distance, over the step.
-            newX = actor->x.fixed + (Sint32)((Uint32)pixelsX * toFIXED(16)) / step;
-            newZ = actor->z.fixed + (Sint32)((Uint32)pixelsZ * toFIXED(16)) / step;
+            newX =
+                actor->x.fixed + (Sint32)((Uint32)pixelsX * toFIXED(16)) / step;
+            newZ =
+                actor->z.fixed + (Sint32)((Uint32)pixelsZ * toFIXED(16)) / step;
             fdActorSetMoveTargetStub(actor, newX, actor->y.fixed, newZ);
             fdActorSelectAnimationStub(actor, ANIM_WALK);
         }
@@ -131,8 +137,8 @@ Sint32 fdActorMoveTowardTarget(ACTOR *actor)
     return 1;
 }
 
-// The SC_CALL function of MOVEMENT_TYPE_FACE_LEADER: turns the actor toward its watched actor, at
-// most 1/16 turn a tick.
+// The SC_CALL function of MOVEMENT_TYPE_FACE_LEADER: turns the actor toward its
+// watched actor, at most 1/16 turn a tick.
 Sint32 fdActorTurnTowardWatchedActor(ACTOR *actor)
 {
     Sint16 turnStep;
@@ -145,8 +151,8 @@ Sint32 fdActorTurnTowardWatchedActor(ACTOR *actor)
     {
         // Clear ACTOR_FACES_MOTION, so moving does not turn it away again.
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
-        targetAngle =
-            (Uint16)syAtan(target->z.fixed - actor->z.fixed, target->x.fixed - actor->x.fixed);
+        targetAngle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
+                                      target->x.fixed - actor->x.fixed);
         currentAngle = actor->facing;
         turnStep     = targetAngle - currentAngle;
         if (turnStep != 0)
@@ -168,8 +174,8 @@ void fdActorWatchActor(ACTOR *actor, ACTOR *target)
     actor->update       = fdActorTurnTowardWatchedActor;
 }
 
-// Gives an actor the leader's sprite priority, so it is drawn in front of and behind what he is,
-// and keeps it there.
+// Gives an actor the leader's sprite priority, so it is drawn in front of and
+// behind what he is, and keeps it there.
 Sint32 fdActorTakeLeaderLayer(ACTOR *actor)
 {
     ACTOR *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
@@ -198,28 +204,42 @@ extern const Uint8 MovementTypeTakeLeaderLayerScript[];
 extern const Uint8 MovementTypeIgnoreRisesScript[];
 extern const Uint8 MovementTypeClearSpriteFlagsScript[];
 
-// Starts an actor's movement type: an MOVEMENT_TYPE, or any other value as the actor script to run
-// itself.
+// Starts an actor's movement type: an MOVEMENT_TYPE, or any other value as the
+// actor script to run itself.
 void               fdActorSetMovementType(ACTOR *actor, Sint32 kind)
 {
     switch (kind)
     {
-        case MOVEMENT_TYPE_STAND         : kind = (Sint32)MovementTypeStandScript; break;
-        case MOVEMENT_TYPE_WANDER        : kind = (Sint32)MovementTypeWanderScript; break;
-        case MOVEMENT_TYPE_WANDER_NEAR   : kind = (Sint32)MovementTypeWanderNearScript; break;
-        case MOVEMENT_TYPE_WANDER_CLOSE  : kind = (Sint32)MovementTypeWanderCloseScript; break;
-        case MOVEMENT_TYPE_FOLLOW_WATCHED: kind = (Sint32)MovementTypeFollowWatchedScript; break;
+        case MOVEMENT_TYPE_STAND: kind = (Sint32)MovementTypeStandScript; break;
+        case MOVEMENT_TYPE_WANDER:
+            kind = (Sint32)MovementTypeWanderScript;
+            break;
+        case MOVEMENT_TYPE_WANDER_NEAR:
+            kind = (Sint32)MovementTypeWanderNearScript;
+            break;
+        case MOVEMENT_TYPE_WANDER_CLOSE:
+            kind = (Sint32)MovementTypeWanderCloseScript;
+            break;
+        case MOVEMENT_TYPE_FOLLOW_WATCHED:
+            kind = (Sint32)MovementTypeFollowWatchedScript;
+            break;
         case MOVEMENT_TYPE_FACE_LEADER:
-            actor->watchedActor =
-                (union FIELD_OBJECT *)fdActorGetById(MainRoutineStateWork.leaderActorId);
+            actor->watchedActor = (union FIELD_OBJECT *)fdActorGetById(
+                MainRoutineStateWork.leaderActorId);
             kind = (Sint32)MovementTypeFaceLeaderScript;
             break;
-        case MOVEMENT_TYPE_CLEAR_COLLISION: kind = (Sint32)MovementTypeClearCollisionScript; break;
-        case MOVEMENT_TYPE_SQUASH         : kind = (Sint32)MovementTypeSquashScript; break;
+        case MOVEMENT_TYPE_CLEAR_COLLISION:
+            kind = (Sint32)MovementTypeClearCollisionScript;
+            break;
+        case MOVEMENT_TYPE_SQUASH:
+            kind = (Sint32)MovementTypeSquashScript;
+            break;
         case MOVEMENT_TYPE_TAKE_LEADER_LAYER:
             kind = (Sint32)MovementTypeTakeLeaderLayerScript;
             break;
-        case MOVEMENT_TYPE_IGNORE_RISES: kind = (Sint32)MovementTypeIgnoreRisesScript; break;
+        case MOVEMENT_TYPE_IGNORE_RISES:
+            kind = (Sint32)MovementTypeIgnoreRisesScript;
+            break;
         case MOVEMENT_TYPE_CLEAR_SPRITE_FLAGS:
             kind = (Sint32)MovementTypeClearSpriteFlagsScript;
             break;
@@ -227,14 +247,15 @@ void               fdActorSetMovementType(ACTOR *actor, Sint32 kind)
     fdActorStartScriptStub(actor, (const void *)kind);
 }
 
-// fdActorFindNearestFacingTarget's reach in pixels, and the distance past which an actor counts
-// only within 3/16 turn of the facing.
+// fdActorFindNearestFacingTarget's reach in pixels, and the distance past which
+// an actor counts only within 3/16 turn of the facing.
 #define FACING_TARGET_REACH 40
 #define FACING_TARGET_NEAR  23
 
-// Finds the nearest animated actor to self within FACING_TARGET_REACH and 48 pixels of height,
-// ignoring actors more than 3/16 turn to either side once they are past FACING_TARGET_NEAR; returns
-// it if its first sprite animation is sprite id, as The Broken Seal's.
+// Finds the nearest animated actor to self within FACING_TARGET_REACH and 48
+// pixels of height, ignoring actors more than 3/16 turn to either side once
+// they are past FACING_TARGET_NEAR; returns it if its first sprite animation is
+// sprite id, as The Broken Seal's.
 ACTOR *fdActorFindNearestFacingTarget(ACTOR *self, Sint32 id)
 {
     ACTOR *entry;
@@ -275,7 +296,8 @@ ACTOR *fdActorFindNearestFacingTarget(ACTOR *self, Sint32 id)
         distance = sySquartIWRAM(dx * dx + dz * dz);
         if (distance >= best)
             continue;
-        angle = (Uint16)syAtan(entry->z.fixed - self->z.fixed, entry->x.fixed - self->x.fixed);
+        angle = (Uint16)syAtan(entry->z.fixed - self->z.fixed,
+                               entry->x.fixed - self->x.fixed);
         if (distance > FACING_TARGET_NEAR)
         {
             turn = (Sint16)(angle - self->facing);

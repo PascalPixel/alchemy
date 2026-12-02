@@ -1,9 +1,11 @@
-// A Mars Djinni joining the party, the fast shrink that ends a spin, and a Venus Djinni's motes and
-// particles. Part of script_commands.c.
+// A Mars Djinni joining the party, the fast shrink that ends a spin, and a
+// Venus Djinni's motes and particles. Part of script_commands.c.
 
-// A Mars Djinni joins the party: it turns to the camera, bounces three times, spins ever faster and
-// shrinks away in a fountain of sparks (fdEffectUpdateMarsSpark). The leader turns to the camera
-// and raises its arms, the sparks swarm it while it pulses for 100 ticks, and the sparks vanish.
+// A Mars Djinni joins the party: it turns to the camera, bounces three times,
+// spins ever faster and shrinks away in a fountain of sparks
+// (fdEffectUpdateMarsSpark). The leader turns to the camera and raises its
+// arms, the sparks swarm it while it pulses for 100 ticks, and the sparks
+// vanish.
 void fdDjinnRunMarsJoinEffect(Sint32 djinniId)
 {
     VECTOR3             pos;
@@ -24,7 +26,8 @@ void fdDjinnRunMarsJoinEffect(Sint32 djinniId)
     // Tint the screen red.
     mnShopSaveAndTintFieldPaletteStub(PALETTE_TINT_CUSTOM | RGB(16, 4, 4));
     sySynch(30);
-    // Turn to face the camera (FACING_SOUTH), then bounce three times, a rising note on each.
+    // Turn to face the camera (FACING_SOUTH), then bounce three times, a rising
+    // note on each.
     fdActorFaceDirectionById(djinniId, FACING_SOUTH, 0);
     sySynch(20);
     sySoundPlayStub(SE_NOTE_LOW);
@@ -50,12 +53,14 @@ void fdDjinnRunMarsJoinEffect(Sint32 djinniId)
 
     // One spark a tick into each field effect sprite.
     effect = effectState->particles;
-    for (remaining = 0; remaining < (Sint32)ARRAY_COUNT(effectState->particles); remaining++)
+    for (remaining = 0; remaining < (Sint32)ARRAY_COUNT(effectState->particles);
+         remaining++)
     {
         fdParticleInit(effect, SPRITE_PARTICLE, pos.x, pos.z);
         fdParticleSetCallback(effect, fdEffectUpdateMarsSpark);
         fdParticleSetAnimation(effect, ANIM_PARTICLE_TWINKLE);
-        fdSpriteSetAnimationColorModesStub(effect->sprite, SPRITE_COLOR_RED_TINT);
+        fdSpriteSetAnimationColorModesStub(effect->sprite,
+                                           SPRITE_COLOR_RED_TINT);
         scale          = syRandom() / 3 + toFIXED(1); // 1.0 to 1.33
         effect->scaleY = scale;
         effect->scaleX = scale;
@@ -64,10 +69,12 @@ void fdDjinnRunMarsJoinEffect(Sint32 djinniId)
     }
 
     sySynch(60);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     sySynch(20);
-    fdActorSelectAnimationStub(fdActorGetById(MainRoutineStateWork.leaderActorId),
-                               ANIM_LEADER_ARMS_RAISED);
+    fdActorSelectAnimationStub(
+        fdActorGetById(MainRoutineStateWork.leaderActorId),
+        ANIM_LEADER_ARMS_RAISED);
 
     // Every spark still in use stops its fountain.
     sySynch(20);
@@ -100,8 +107,8 @@ void fdDjinnRunMarsJoinEffect(Sint32 djinniId)
     fdEffectReleaseSlots();
 }
 
-// Spins an actor 1/8 turn and shrinks it by 1/64 a tick, releasing it once its scale falls below
-// 3/16: 53 ticks from full size.
+// Spins an actor 1/8 turn and shrinks it by 1/64 a tick, releasing it once its
+// scale falls below 3/16: 53 ticks from full size.
 void fdEffectShrinkActorAndDestroyFast(void *object)
 {
     ACTOR *actor = object;
@@ -121,9 +128,10 @@ void fdEffectShrinkActorAndDestroyFast(void *object)
         fdActorReleaseStub(actor);
 }
 
-// Per-tick update of a Venus Djinni's falling motes: each circles the leader on a shrinking spiral
-// (radius timer * 0.4 pixels) while it sinks a pixel a tick, and is released 20 pixels above the
-// leader's feet. Set by fdDjinnRunVenusJoinEffect, the Venus Djinni's effect.
+// Per-tick update of a Venus Djinni's falling motes: each circles the leader on
+// a shrinking spiral (radius timer * 0.4 pixels) while it sinks a pixel a tick,
+// and is released 20 pixels above the leader's feet. Set by
+// fdDjinnRunVenusJoinEffect, the Venus Djinni's effect.
 void fdEffectUpdateDescendingOrbitActor(ACTOR *mote)
 {
     VECTOR3 pos;
@@ -138,8 +146,9 @@ void fdEffectUpdateDescendingOrbitActor(ACTOR *mote)
     ticks            = mote->orbitTicks;
     pos.x            = leader->x.fixed;
     pos.z            = leader->z.fixed;
-    syVectorAddPolarOffset(
-        ticks * (toFIXED(2) / 5), ticks * (TRIG_TURN / 32) + mote->orbitAngle, &pos);
+    syVectorAddPolarOffset(ticks * (toFIXED(2) / 5),
+                           ticks * (TRIG_TURN / 32) + mote->orbitAngle,
+                           &pos);
     mote->x.fixed = pos.x;
     mote->z.fixed = pos.z;
     y             = mote->y.fixed - toFIXED(1);
@@ -148,9 +157,10 @@ void fdEffectUpdateDescendingOrbitActor(ACTOR *mote)
         fdActorReleaseStub(mote);
 }
 
-// Field effect sprite callback of a Venus Djinni's particles: each starts on screen at a random
-// point 10 to 20 pixels round the leader and flies 120 pixels up the screen, over and over, until
-// it is set to VENUS_PARTICLE_LAST_RISE and freed once it arrives.
+// Field effect sprite callback of a Venus Djinni's particles: each starts on
+// screen at a random point 10 to 20 pixels round the leader and flies 120
+// pixels up the screen, over and over, until it is set to
+// VENUS_PARTICLE_LAST_RISE and freed once it arrives.
 void fdEffectUpdateRadialSpread(FIELD_PARTICLE *effect)
 {
     VECTOR3 pos;

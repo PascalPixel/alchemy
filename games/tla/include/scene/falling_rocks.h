@@ -1,8 +1,8 @@
 #ifndef ALCHEMY_FALLING_ROCKS_H
 #define ALCHEMY_FALLING_ROCKS_H
 
-// Falling rocks and particles: the effects Prox, Magma Rock, Eastern Alhafra and Tundaria Tower
-// each keep a copy of the code for.
+// Falling rocks and particles: the effects Prox, Magma Rock, Eastern Alhafra
+// and Tundaria Tower each keep a copy of the code for.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -23,9 +23,9 @@ typedef struct ROCK
     Sint32 timer;
 } ROCK;
 
-// The falling rocks' state, in the menu state's heap slot: their tiles, the rocks and their
-// sprites, in a ring that next walks round, the first sprite tile their tiles were loaded to and
-// the VRAM cache entry holding them.
+// The falling rocks' state, in the menu state's heap slot: their tiles, the
+// rocks and their sprites, in a ring that next walks round, the first sprite
+// tile their tiles were loaded to and the VRAM cache entry holding them.
 typedef struct ROCK_STATE
 {
     Uint8      tiles[ROCK_SHEET_BYTES];
@@ -38,8 +38,8 @@ typedef struct ROCK_STATE
 
 STATIC_ASSERT(offsetof(ROCK_STATE, resource) == 5636);
 
-// A falling particle's sprite: EFFECT_SPR with OAM attribute 2 read whole, as the particles change
-// its tile.
+// A falling particle's sprite: EFFECT_SPR with OAM attribute 2 read whole, as
+// the particles change its tile.
 typedef struct PARTICLE_SPR
 {
     EFFECT_SPR *next;
@@ -59,8 +59,9 @@ typedef struct PARTICLE_SPR
     Sint16      pivotY;
 } PARTICLE_SPR;
 
-// The falling particles' state, in the menu state's heap slot: their tiles, 64 particles and their
-// sprites, the next particle to start and the first sprite tile their tiles were loaded to.
+// The falling particles' state, in the menu state's heap slot: their tiles, 64
+// particles and their sprites, the next particle to start and the first sprite
+// tile their tiles were loaded to.
 typedef struct PARTICLE_STATE
 {
     Uint8        tiles[ROCK_SHEET_BYTES];

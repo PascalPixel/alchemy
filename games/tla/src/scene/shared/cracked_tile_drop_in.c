@@ -1,4 +1,5 @@
-// The leader drops in from above through a cracked tile, lands with a burst of dust and a shake.
+// The leader drops in from above through a cracked tile, lands with a burst of
+// dust and a shake.
 void scCrackedTileDropIn(void)
 {
     ACTOR         *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -36,15 +37,16 @@ void scCrackedTileDropIn(void)
         velocity[2]  = sySin(angle);
         velocity[0] += velocity[0] >> 1;
         velocity[0] += (syRandom() * (toFIXED(3) / 4) >> 16) - (toFIXED(3) / 8);
-        velocity[2] += (syRandom() * (toFIXED(3) / 8) >> 16) - (toFIXED(3) / 16);
+        velocity[2] +=
+            (syRandom() * (toFIXED(3) / 8) >> 16) - (toFIXED(3) / 16);
         scFieldEffectSpawn(leader->x.fixed,
                            leader->y.fixed,
                            leader->z.fixed,
                            velocity[0],
                            velocity[1],
                            velocity[2],
-                           EFFECT_USE_PALETTE | EFFECT_USE_START_SCALE | EFFECT_USE_UPDATE
-                               | EFFECT_SCRIPT_MEDIUM,
+                           EFFECT_USE_PALETTE | EFFECT_USE_START_SCALE
+                               | EFFECT_USE_UPDATE | EFFECT_SCRIPT_MEDIUM,
                            &options);
     }
     fdScriptPlaySound(SE_THUMP);

@@ -1,5 +1,5 @@
-// The Djinn figures the Status and Djinn menus show, the five status icons, and the statuses the
-// Status screens list. Part of menu.c.
+// The Djinn figures the Status and Djinn menus show, the five status icons, and
+// the statuses the Status screens list. Part of menu.c.
 
 // Shows the Djinn figures of the top row (nonzero) or hides them (0).
 void mnDjinnFiguresSetShown(Sint32 shown)
@@ -9,8 +9,9 @@ void mnDjinnFiguresSetShown(Sint32 shown)
     menu->figuresShown    = shown;
 }
 
-// An event while the Djinn figures show: places each at its position, depth and scale; a positive
-// scale eases a quarter of the way to full size each tick, a negative one holds at its size.
+// An event while the Djinn figures show: places each at its position, depth and
+// scale; a positive scale eases a quarter of the way to full size each tick, a
+// negative one holds at its size.
 void mnDjinnFiguresUpdateTopRow(void)
 {
     ITEM_MENU_STATE *menu = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
@@ -27,7 +28,7 @@ void mnDjinnFiguresUpdateTopRow(void)
         if (figure != NULL)
         {
             // 114.5 less half the figure's screen y, in 16.16.
-            FIXED  top     = toFIXED(229) / 2 - menu->memberY[i] * (toFIXED(1) / 2);
+            FIXED  top = toFIXED(229) / 2 - menu->memberY[i] * (toFIXED(1) / 2);
             Sint32 current = menu->figureScales[i];
             Sint32 next;
 
@@ -48,8 +49,11 @@ void mnDjinnFiguresUpdateTopRow(void)
             pos.height       = top;
             pos.y            = toFIXED(menu->figureY[i]) + top;
             pos.groundHeight = 0;
-            fdRenderApplyProjectedPlacementAtDepthStub(
-                figure, &pos, &scale, menu->figureFacings[i], MENU_FIGURE_DEPTH);
+            fdRenderApplyProjectedPlacementAtDepthStub(figure,
+                                                       &pos,
+                                                       &scale,
+                                                       menu->figureFacings[i],
+                                                       MENU_FIGURE_DEPTH);
         }
     }
 }
@@ -57,13 +61,14 @@ void mnDjinnFiguresUpdateTopRow(void)
 // The four Djinn figures' sprites, one an element (menu_tables.c).
 extern Sint32 DjinnFiguresSpriteIds[];
 
-// The x a new row's figures stand at, parked below the screen (MENU_FIGURE_HIDDEN_Y), until their
-// screen places them.
+// The x a new row's figures stand at, parked below the screen
+// (MENU_FIGURE_HIDDEN_Y), until their screen places them.
 #define FIGURE_START_X 16
 
-// Replaces the four Djinn figures with one Djinni of each element (DjinnFiguresSpriteIds) walking
-// (ANIM_WALK), at FIGURE_START_X and MENU_FIGURE_HIDDEN_Y until the screen moves them, and starts
-// placing them each tick (mnDjinnFiguresUpdateTopRow).
+// Replaces the four Djinn figures with one Djinni of each element
+// (DjinnFiguresSpriteIds) walking (ANIM_WALK), at FIGURE_START_X and
+// MENU_FIGURE_HIDDEN_Y until the screen moves them, and starts placing them
+// each tick (mnDjinnFiguresUpdateTopRow).
 void mnDjinnFiguresInitTopRow(void)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -113,8 +118,8 @@ void mnDjinnFiguresReleaseTopRow(void)
     syCloseEvent(mnDjinnFiguresUpdateTopRow);
 }
 
-// Replaces Djinn figure `index` with a Djinni of element `kind` (DjinnFiguresSpriteIds) playing
-// `animation`.
+// Replaces Djinn figure `index` with a Djinni of element `kind`
+// (DjinnFiguresSpriteIds) playing `animation`.
 void mnDjinnFiguresReplaceSlot(Sint32 index, Sint32 kind, Sint32 animation)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -155,8 +160,8 @@ void mnDjinnFiguresSetSlotFacing(Sint32 index, Sint32 facing)
         menu->figureFacings[index] = facing;
 }
 
-// Sets Djinn figure `index`'s scale, if it exists: a positive scale grows towards full size, a
-// negative one holds at its size.
+// Sets Djinn figure `index`'s scale, if it exists: a positive scale grows
+// towards full size, a negative one holds at its size.
 void mnDjinnFiguresSetSlotPhase(Sint32 index, Sint32 scale)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -185,9 +190,10 @@ void mnIconPushSlots(void)
 
 extern Uint16 StatusScreenStatusIcons[CHARACTER_AILMENT_COUNT];
 
-// Loads the five status icons (StatusScreenStatusIcons), one for each status mnPanelDrawEntryList
-// lists (UNIT_STAT), into free VRAM cache slots, and starts drawing them (mnIconPushSlots). They
-// are the battle Status screen's pictures for Down, Poison, Venom, Curse and Haunt.
+// Loads the five status icons (StatusScreenStatusIcons), one for each status
+// mnPanelDrawEntryList lists (UNIT_STAT), into free VRAM cache slots, and
+// starts drawing them (mnIconPushSlots). They are the battle Status screen's
+// pictures for Down, Poison, Venom, Curse and Haunt.
 void          mnIconLoadSlots(void)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -246,9 +252,13 @@ void mnIconSetActive(Sint32 active)
     menu->menuIconsShown  = active;
 }
 
-// Lists the statuses `enabled` marks into `panel` from (x, y), one a 16-pixel row with its icon, or
-// "Your status is normal." when there are none; the icons of the others go off screen.
-void mnPanelDrawEntryList(WINDOW *panel, Sint32 x, Sint32 y, const Uint8 *enabled)
+// Lists the statuses `enabled` marks into `panel` from (x, y), one a 16-pixel
+// row with its icon, or "Your status is normal." when there are none; the icons
+// of the others go off screen.
+void mnPanelDrawEntryList(WINDOW      *panel,
+                          Sint32       x,
+                          Sint32       y,
+                          const Uint8 *enabled)
 {
     Sint32 count = 0;
     Sint32 iconX = panel->x * 8 + x + 8;
@@ -260,7 +270,8 @@ void mnPanelDrawEntryList(WINDOW *panel, Sint32 x, Sint32 y, const Uint8 *enable
         if (enabled[i] != 0)
         {
             mnIconSetSlot(i, iconX, iconY);
-            mnTextDrawMessageAsTilesStub((Sint32)MsgStatusNameDown + i, panel, x + 16, y);
+            mnTextDrawMessageAsTilesStub(
+                (Sint32)MsgStatusNameDown + i, panel, x + 16, y);
             y     += 16;
             iconY += 16;
             count++;
@@ -274,9 +285,10 @@ void mnPanelDrawEntryList(WINDOW *panel, Sint32 x, Sint32 y, const Uint8 *enable
         mnTextDrawMessageAsTilesStub((Sint32)MsgStatusNameNormal, panel, x, y);
 }
 
-// Fills `ailments` (UNIT_STAT) with party member `memberId`'s statuses, Down only when `requested`
-// is 1, and returns how many they have.
-Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memberId)
+// Fills `ailments` (UNIT_STAT) with party member `memberId`'s statuses, Down
+// only when `requested` is 1, and returns how many they have.
+Sint32
+mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memberId)
 {
     UNIT  *unit;
     Sint32 ailmentIndex;
@@ -284,7 +296,8 @@ Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memb
     Sint32 poison;
 
     unit = gmUnitGet(memberId);
-    for (ailmentIndex = 0; ailmentIndex < CHARACTER_AILMENT_COUNT; ailmentIndex++)
+    for (ailmentIndex = 0; ailmentIndex < CHARACTER_AILMENT_COUNT;
+         ailmentIndex++)
         ailments[ailmentIndex] = 0;
 
     count = 0;

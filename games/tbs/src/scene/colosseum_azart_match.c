@@ -1,50 +1,61 @@
-// Colosseum Final 1 (SceneIdColosseumAzartMatch) is the site of the first finals match, where Isaac
-// races Azart through four stages to the arena and fights him there.
+// Colosseum Final 1 (SceneIdColosseumAzartMatch) is the site of the first
+// finals match, where Isaac races Azart through four stages to the arena and
+// fights him there.
 //
-// Azart is the second-best of the warriors who cleared the trials. Babi has put Isaac in the finals
-// himself, and only Isaac may race. Garet, Ivan and Mia help from the stages.
+// Azart is the second-best of the warriors who cleared the trials. Babi has put
+// Isaac in the finals himself, and only Isaac may race. Garet, Ivan and Mia
+// help from the stages.
 //
-// The stages, by their attendants' names, are the Rock Challenge, the Pipeworks, the Broken Bridge
-// and the Lumber Water Crossing Area.
+// The stages, by their attendants' names, are the Rock Challenge, the
+// Pipeworks, the Broken Bridge and the Lumber Water Crossing Area.
 //
-// Isaac comes here three times, each time at its own entrance. scInit blocks Retreat and restores
-// the stages from their temporary flags (FLAG_PIPES_MOVED, FLAG_PIPEWORKS_PIPE_PUSHED,
-// FLAG_PLANT_GROWN and the rock's column in FLAG_SECOND_ROCK_COLUMN), so that what the friends
-// changed stays changed for the race. Then it sets up the visit that entrance stands for.
+// Isaac comes here three times, each time at its own entrance. scInit blocks
+// Retreat and restores the stages from their temporary flags (FLAG_PIPES_MOVED,
+// FLAG_PIPEWORKS_PIPE_PUSHED, FLAG_PLANT_GROWN and the rock's column in
+// FLAG_SECOND_ROCK_COLUMN), so that what the friends changed stays changed for
+// the race. Then it sets up the visit that entrance stands for.
 //
-// - COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM, the tour, from the Colosseum's east passage. The guide
-//   (scColosseumAzartMatchExplainFinalsRules) tells the party that warriors enter without their
-//   own equipment and race through the stages to the arena. There the first to arrive takes the
-//   better of two prizes and keeps it for the next match. He pans over the stages if asked. Each
-//   stage's attendant names it, the first time with a demonstration. Isaac appears on the stage to
-//   show how it is crossed, or, at the Pipeworks, a pointer shows how the pipes work. The
-//   attendant then offers a place to cheer there. The friend Isaac picks walks to the stage and
-//   leaves the party (scColossoOfferCheeringSpot). When all three are placed, the guide sends
-//   Isaac on to the Colosseum's waiting room (COLOSSEUM_AZART_MATCH_TO_COLOSSEUM_WEST).
-// - COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST, after the warriors have marched out. The lettering
-//   reads `Lend a Hand`, and Garet, Ivan and Mia in turn are the party alone, starting where they
-//   chose to cheer. Each may use Psynergy on the stages for Isaac. Douse on the Pipeworks' west
-//   pipe fills it, Growth grows the plant before the Broken Bridge, and Move shifts the Rock
-//   Challenge's rocks. A friend's turn ends when they use Psynergy (scColossoTakePlaceForMatch) or
-//   tell a stage's attendant they are done (scColossoAskDoneCheering), and where they stand is
-//   kept as their place. After Mia, COLOSSEUM_AZART_MATCH_LEND_A_HAND_TO_RACE starts the race.
-// - COLOSSEUM_AZART_MATCH_RACE_FROM_LEND_A_HAND, the race. After the lettering `The 1st Match` and
-//   a count of three, Isaac runs alone against Azart, who follows a recorded path
-//   (scColossoStartOpponent). A gauge at the top of the screen shows how near each is to the
-//   finish (scColossoStartRaceGauge). Azart runs east of the finish, which is 1,304 pixels across,
-//   where the prizes stand. His path is the mirror of one through Isaac's own stages, so he is seen
-//   only as he comes into the arena. At the arena (scColossoReachArena) the first to arrive takes
-//   the Iron Shield and the second the Padded Gloves, which Isaac is given and equipped with. Then
-//   the two fight. The battle is ENCOUNTER_ZONE_COLOSSO's first or second group, the Azart who has
-//   the shield or the one who has not.
+// - COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM, the tour, from the Colosseum's east
+//   passage. The guide (scColosseumAzartMatchExplainFinalsRules) tells the
+//   party that warriors enter without their own equipment and race through the
+//   stages to the arena. There the first to arrive takes the better of two
+//   prizes and keeps it for the next match. He pans over the stages if asked.
+//   Each stage's attendant names it, the first time with a demonstration. Isaac
+//   appears on the stage to show how it is crossed, or, at the Pipeworks, a
+//   pointer shows how the pipes work. The attendant then offers a place to
+//   cheer there. The friend Isaac picks walks to the stage and leaves the party
+//   (scColossoOfferCheeringSpot). When all three are placed, the guide sends
+//   Isaac on to the Colosseum's waiting room
+//   (COLOSSEUM_AZART_MATCH_TO_COLOSSEUM_WEST).
+// - COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST, after the warriors have marched
+//   out. The lettering reads `Lend a Hand`, and Garet, Ivan and Mia in turn are
+//   the party alone, starting where they chose to cheer. Each may use Psynergy
+//   on the stages for Isaac. Douse on the Pipeworks' west pipe fills it, Growth
+//   grows the plant before the Broken Bridge, and Move shifts the Rock
+//   Challenge's rocks. A friend's turn ends when they use Psynergy
+//   (scColossoTakePlaceForMatch) or tell a stage's attendant they are done
+//   (scColossoAskDoneCheering), and where they stand is kept as their place.
+//   After Mia, COLOSSEUM_AZART_MATCH_LEND_A_HAND_TO_RACE starts the race.
+// - COLOSSEUM_AZART_MATCH_RACE_FROM_LEND_A_HAND, the race. After the lettering
+//   `The 1st Match` and a count of three, Isaac runs alone against Azart, who
+//   follows a recorded path (scColossoStartOpponent). A gauge at the top of the
+//   screen shows how near each is to the finish (scColossoStartRaceGauge).
+//   Azart runs east of the finish, which is 1,304 pixels across, where the
+//   prizes stand. His path is the mirror of one through Isaac's own stages, so
+//   he is seen only as he comes into the arena. At the arena
+//   (scColossoReachArena) the first to arrive takes the Iron Shield and the
+//   second the Padded Gloves, which Isaac is given and equipped with. Then the
+//   two fight. The battle is ENCOUNTER_ZONE_COLOSSO's first or second group,
+//   the Azart who has the shield or the one who has not.
 //
-// A win returns to COLOSSEUM_AZART_MATCH_AFTER_MATCH_WON, which shows the result and sends Isaac
-// back to the Colosseum (COLOSSEUM_AZART_MATCH_TO_COLOSSEUM_EAST, to
+// A win returns to COLOSSEUM_AZART_MATCH_AFTER_MATCH_WON, which shows the
+// result and sends Isaac back to the Colosseum
+// (COLOSSEUM_AZART_MATCH_TO_COLOSSEUM_EAST, to
 // COLOSSEUM_FROM_COLOSSEUM_AZART_MATCH_EAST).
 //
 // A loss returns to COLOSSEUM_AZART_MATCH_AFTER_MATCH_LOST, and
-// COLOSSEUM_AZART_MATCH_TO_BABI_PALACE wakes the party in Babi's Palace, where Isaac's friends tell
-// him he was only dreaming of the finals.
+// COLOSSEUM_AZART_MATCH_TO_BABI_PALACE wakes the party in Babi's Palace, where
+// Isaac's friends tell him he was only dreaming of the finals.
 
 #include "ability_ids.h"
 #include "item_ids.h"
@@ -64,14 +75,15 @@
 #include "sound/sound_driver_symbols.h"
 #include "text/msg_ids.h"
 
-// The match held here, as the lettering `The 1st Match` reads; the friends' turns open with `Lend a
-// Hand!` instead (scColossoShowOpeningLettering).
+// The match held here, as the lettering `The 1st Match` reads; the friends'
+// turns open with `Lend a Hand!` instead (scColossoShowOpeningLettering).
 enum
 {
     FINALS_MATCH = 1
 };
 
-// The stages, as their attendants number them: "This is stage 1 of the first finals".
+// The stages, as their attendants number them: "This is stage 1 of the first
+// finals".
 typedef enum COLOSSEUM_AZART_MATCH_STAGE
 {
     STAGE_ROCK_CHALLENGE        = 1,
@@ -91,14 +103,17 @@ extern Uint32         ColosseumAzartMatchBridgeTimer;
 extern CUE            ColosseumAzartMatchCues[];
 extern char           HexDigits[20];
 
-// UB: each of these calls a void function through an Sint32 function type, the call the bytes show;
-// UBFIX calls it as declared.
+// UB: each of these calls a void function through an Sint32 function type, the
+// call the bytes show; UBFIX calls it as declared.
 #if FIX_FUNCTION_SIGNATURES
-#    define COLOSSEUM_AZART_MATCH_FACE_DIRECTION  fdActorFaceDirectionById
-#    define COLOSSEUM_AZART_MATCH_MOVE_RIDING_LOG scColosseumAzartMatchMoveRidingLog
+#    define COLOSSEUM_AZART_MATCH_FACE_DIRECTION fdActorFaceDirectionById
+#    define COLOSSEUM_AZART_MATCH_MOVE_RIDING_LOG                              \
+        scColosseumAzartMatchMoveRidingLog
 #else
-#    define COLOSSEUM_AZART_MATCH_FACE_DIRECTION  ((Sint32 (*)())fdActorFaceDirectionById)
-#    define COLOSSEUM_AZART_MATCH_MOVE_RIDING_LOG ((Sint32 (*)())scColosseumAzartMatchMoveRidingLog)
+#    define COLOSSEUM_AZART_MATCH_FACE_DIRECTION                               \
+        ((Sint32 (*)())fdActorFaceDirectionById)
+#    define COLOSSEUM_AZART_MATCH_MOVE_RIDING_LOG                              \
+        ((Sint32 (*)())scColosseumAzartMatchMoveRidingLog)
 #endif
 
 static void   scColosseumAzartMatchExplainFinalsRules(Sint32 guide);
@@ -109,61 +124,66 @@ static void   scColossoWaitForOpponentToFinish(void);
 static Sint32 scColossoTakePrize(Sint32 firstItem, Sint32 secondItem);
 static void   scColossoPushActorAhead(void);
 
-// The first finals match's actors, numbering its actor placements from ACTOR_FIRST_PLACED, named by
-// the guide's and attendants' explanations.
+// The first finals match's actors, numbering its actor placements from
+// ACTOR_FIRST_PLACED, named by the guide's and attendants' explanations.
 //
-// Four stages lead to the arena where the two warriors fight: the Rock Challenge, the Pipeworks,
-// the Broken Bridge and the Lumber Water Crossing Area.
+// Four stages lead to the arena where the two warriors fight: the Rock
+// Challenge, the Pipeworks, the Broken Bridge and the Lumber Water Crossing
+// Area.
 enum
 {
-    // Azart, racing Isaac to the arena.
-    ACTOR_OPPONENT = ACTOR_FIRST_PLACED,
-    // The Rock Challenge's three rocks, stone pillars the party moves to clear a path.
+    ACTOR_OPPONENT = ACTOR_FIRST_PLACED, // Azart, racing Isaac to the arena.
+    // The Rock Challenge's three rocks, stone pillars the party moves to clear
+    // a path.
     ACTOR_ROCK_A,
     ACTOR_ROCK_B,
     ACTOR_ROCK_C,
-    // A loose length of pipe, pushed west to let water into the Pipeworks' channel. It is drawn as
-    // mercury_lighthouse.c's ACTOR_THIRD_PIPE.
-    ACTOR_PIPEWORKS_PIPE,
-    // The white pans hanging under the Pipeworks' two water pipes, which rise and sink against each
-    // other as water fills one, like scales.
-    ACTOR_PIPE_WEST,
+    ACTOR_PIPEWORKS_PIPE,  // A loose length of pipe, pushed west to let water
+                           // into the Pipeworks' channel. It is drawn as
+                           // mercury_lighthouse.c's ACTOR_THIRD_PIPE.
+    ACTOR_PIPE_WEST,       // The white pans hanging under the Pipeworks' two
+                           // water pipes, which rise and sink against each
+                           // other as water fills one, like scales.
     ACTOR_PIPE_EAST,
-    // The plant Growth grows into a vine before the Broken Bridge.
-    ACTOR_GROWTH_PLANT,
-    // A young man with fair hair who works the Broken Bridge.
-    ACTOR_BRIDGE_OPERATOR,
-    // The Lumber Water Crossing Area's two floating logs.
-    ACTOR_LOG_NORTH_SOUTH,
+    ACTOR_GROWTH_PLANT,    // The plant Growth grows into a vine before the
+                           // Broken Bridge.
+    ACTOR_BRIDGE_OPERATOR, // A young man with fair hair who works the Broken
+                           // Bridge.
+    ACTOR_LOG_NORTH_SOUTH, // The Lumber Water Crossing Area's two floating
+                           // logs.
     ACTOR_LOG_EAST_WEST,
-    // A soldier who explains the finals.
-    ACTOR_GUIDE,
+    ACTOR_GUIDE,           // A soldier who explains the finals.
     // The stages' attendants, young men with fair hair in white tunics.
     ACTOR_ROCK_ATTENDANT,
     ACTOR_PIPEWORKS_ATTENDANT,
     ACTOR_BRIDGE_ATTENDANT,
     ACTOR_LUMBER_ATTENDANT,
-    // The arena's prizes, drawn as item icons at two blank actors (scColossoShowItemIcon).
-    ACTOR_PRIZE_A,
+    ACTOR_PRIZE_A, // The arena's prizes, drawn as item icons at two blank
+                   // actors (scColossoShowItemIcon).
     ACTOR_PRIZE_B
 };
 
-// The temporary flags that keep what the friends changed on the stages for the race; scInit
-// restores the stages from them.
+// The temporary flags that keep what the friends changed on the stages for the
+// race; scInit restores the stages from them.
 enum
 {
-    // The Pipeworks' pans have tipped, the west one full of water and down.
-    FLAG_PIPES_MOVED           = FLAG_AREA_TEMP(0x01),
-    // The loose length of pipe has been pushed west under the spout.
-    FLAG_PIPEWORKS_PIPE_PUSHED = FLAG_AREA_TEMP(0x02),
-    // Growth has grown the sprout before the Broken Bridge into a vine.
-    FLAG_PLANT_GROWN           = FLAG_AREA_TEMP(0x03),
+    FLAG_PIPES_MOVED           = FLAG_AREA_TEMP(0x01), // The Pipeworks' pans
+                                                       // have tipped, the west
+                                                       // one full of water and
+                                                       // down.
+    FLAG_PIPEWORKS_PIPE_PUSHED = FLAG_AREA_TEMP(0x02), // The loose length of
+                                                       // pipe has been pushed
+                                                       // west under the spout.
+    FLAG_PLANT_GROWN           = FLAG_AREA_TEMP(0x03), // Growth has grown the
+                                                       // sprout before the
+                                                       // Broken Bridge into a
+                                                       // vine.
     // The byte of flags that keeps the Rock Challenge's second rock's column.
     FLAG_SECOND_ROCK_COLUMN    = FLAG_AREA_TEMP(0x10)
 };
 
-// The chests along the stages have been opened: a Nut, an Oil Drop and a second Nut, from west to
-// east.
+// The chests along the stages have been opened: a Nut, an Oil Drop and a second
+// Nut, from west to east.
 #define FLAG_COLOSSEUM_AZART_MATCH_FIRST_NUT_CHEST_OPENED  FLAG_AREA_TEMP(0x08)
 #define FLAG_COLOSSEUM_AZART_MATCH_OIL_DROP_CHEST_OPENED   FLAG_AREA_TEMP(0x09)
 #define FLAG_COLOSSEUM_AZART_MATCH_SECOND_NUT_CHEST_OPENED FLAG_AREA_TEMP(0x0a)
@@ -171,57 +191,78 @@ enum
 // Metatile behaviors the stages' cues answer.
 typedef enum COLOSSEUM_AZART_MATCH_METATILE_BEHAVIOR
 {
-    // The Rock Challenge's floor round its pillars, (17..21, 9..11), where walking into a pillar
-    // pushes it.
-    METATILE_BEHAVIOR_ROCK_CHALLENGE_FLOOR       = 10,
-    // Metatile (27, 11), at the Rock Challenge's east end, where walking into a pillar pushes it
-    // too.
-    METATILE_BEHAVIOR_ROCK_CHALLENGE_EAST_END    = 11,
-    // The east edge of the Rock Challenge's raised square, metatile (22, 12).
-    METATILE_BEHAVIOR_ROCK_CHALLENGE_SQUARE_EDGE = 90,
-    // East of the Pipeworks' loose pipe, metatiles (38, 7..10), where walking west pushes it.
-    METATILE_BEHAVIOR_PIPEWORKS_PIPE             = 12,
-    // On the north-south log, as at (64..66, 24): walking north or south rides it.
-    METATILE_BEHAVIOR_LOG_NORTH_SOUTH            = 20,
-    // On the east-west log, as at (63, 25..27): walking east or west rides it.
-    METATILE_BEHAVIOR_LOG_EAST_WEST              = 21,
-    // The way into the arena, metatiles (79, 9..14).
-    METATILE_BEHAVIOR_ARENA_ENTRY                = 50,
-    // The chests: a Nut at (28, 5), an Oil Drop at (48, 6) and a Nut at (61, 13), opened facing
-    // west.
+    METATILE_BEHAVIOR_ROCK_CHALLENGE_FLOOR       = 10, // The Rock Challenge's
+                                                       // floor round its
+                                                       // pillars, (17..21,
+                                                       // 9..11), where walking
+                                                       // into a pillar pushes
+                                                       // it.
+    METATILE_BEHAVIOR_ROCK_CHALLENGE_EAST_END    = 11, // Metatile (27, 11), at
+                                                       // the Rock Challenge's
+                                                       // east end, where
+                                                       // walking into a pillar
+                                                       // pushes it too.
+    METATILE_BEHAVIOR_ROCK_CHALLENGE_SQUARE_EDGE = 90, // The east edge of the
+                                                       // Rock Challenge's
+                                                       // raised square,
+                                                       // metatile (22, 12).
+    METATILE_BEHAVIOR_PIPEWORKS_PIPE             = 12, // East of the Pipeworks'
+                                                       // loose pipe, metatiles
+                                                       // (38, 7..10), where
+                                                       // walking west pushes
+                                                       // it.
+    METATILE_BEHAVIOR_LOG_NORTH_SOUTH            = 20, // On the north-south
+                                                       // log, as at (64..66,
+                                                       // 24): walking north or
+                                                       // south rides it.
+    METATILE_BEHAVIOR_LOG_EAST_WEST              = 21, // On the east-west log,
+                                                       // as at (63, 25..27):
+                                                       // walking east or west
+                                                       // rides it.
+    METATILE_BEHAVIOR_ARENA_ENTRY                = 50, // The way into the
+                                                       // arena, metatiles (79,
+                                                       // 9..14).
+    // The chests: a Nut at (28, 5), an Oil Drop at (48, 6) and a Nut at (61,
+    // 13), opened facing west.
     METATILE_BEHAVIOR_FIRST_NUT_CHEST            = 100,
     METATILE_BEHAVIOR_OIL_DROP_CHEST             = 101,
     METATILE_BEHAVIOR_SECOND_NUT_CHEST           = 103
 } COLOSSEUM_AZART_MATCH_METATILE_BEHAVIOR;
 
-// Metatiles kept off the course whose attributes (behavior and height) the stages' changes copy.
+// Metatiles kept off the course whose attributes (behavior and height) the
+// stages' changes copy.
 typedef enum COLOSSEUM_AZART_MATCH_SPARE_METATILE
 {
-    // A square to hop to (METATILE_BEHAVIOR_JUMP_FORWARD), stamped on a pillar's top.
-    HOP_SQUARE_COLUMN      = 14,
+    HOP_SQUARE_COLUMN      = 14, // A square to hop to
+                                 // (METATILE_BEHAVIOR_JUMP_FORWARD), stamped on
+                                 // a pillar's top.
     HOP_SQUARE_ROW         = 13,
-    // Three metatiles of low ground with no behavior, laid over the Rock Challenge's (23..25, 12)
-    // before the pillars' tops are stamped again.
-    LOW_GROUND_COLUMN      = 27,
+    LOW_GROUND_COLUMN      = 27, // Three metatiles of low ground with no
+                                 // behavior, laid over the Rock Challenge's
+                                 // (23..25, 12) before the pillars' tops are
+                                 // stamped again.
     LOW_GROUND_ROW         = 13,
-    // The grown vine's metatile, climbed (METATILE_BEHAVIOR_CLIMB).
-    VINE_COLUMN            = 47,
+    VINE_COLUMN            = 47, // The grown vine's metatile, climbed
+                                 // (METATILE_BEHAVIOR_CLIMB).
     VINE_ROW               = 24,
-    // The Broken Bridge's row of six, (50..55, 12), with the bridge lying down and standing up.
-    BRIDGE_DOWN_ROW        = 25,
+    BRIDGE_DOWN_ROW        = 25, // The Broken Bridge's row of six, (50..55,
+                                 // 12), with the bridge lying down and standing
+                                 // up.
     BRIDGE_UP_ROW          = 24,
-    // Three metatiles to ride the north-south log (METATILE_BEHAVIOR_LOG_NORTH_SOUTH), across, and
-    // three to ride the east-west one, down.
+    // Three metatiles to ride the north-south log
+    // (METATILE_BEHAVIOR_LOG_NORTH_SOUTH), across, and three to ride the
+    // east-west one, down.
     LOG_NORTH_SOUTH_COLUMN = 64,
     LOG_NORTH_SOUTH_ROW    = 24,
     LOG_EAST_WEST_COLUMN   = 63,
     LOG_EAST_WEST_ROW      = 25
 } COLOSSEUM_AZART_MATCH_SPARE_METATILE;
 
-// Pictures kept on layer 1 (map rows 28 and down) at columns 92 to 100: the Broken Bridge's spans
-// standing up, swinging and lying down, two metatiles square, drawn at the spans' places (50, 38)
-// and (54, 38); and the five steps of water pouring into the Pipeworks' channel, one metatile by
-// three each, drawn at (34, 38).
+// Pictures kept on layer 1 (map rows 28 and down) at columns 92 to 100: the
+// Broken Bridge's spans standing up, swinging and lying down, two metatiles
+// square, drawn at the spans' places (50, 38) and (54, 38); and the five steps
+// of water pouring into the Pipeworks' channel, one metatile by three each,
+// drawn at (34, 38).
 typedef enum COLOSSEUM_AZART_MATCH_PICTURE_METATILE
 {
     BRIDGE_PICTURE_COLUMN       = 92,
@@ -232,27 +273,30 @@ typedef enum COLOSSEUM_AZART_MATCH_PICTURE_METATILE
     WATER_PICTURE_ROW           = 29
 } COLOSSEUM_AZART_MATCH_PICTURE_METATILE;
 
-// The Broken Bridge's cycle, in ticks counted down from BRIDGE_CYCLE_TICKS: the bridge starts to
-// swing down at BRIDGE_SWINGS_DOWN_TICK, lies down, walkable, from BRIDGE_DOWN_TICK, starts to
-// swing up at BRIDGE_SWINGS_UP_TICK and stands up again at 0. The attendant's demonstration sets
-// Isaac walking across at BRIDGE_DEMONSTRATION_TICK.
+// The Broken Bridge's cycle, in ticks counted down from BRIDGE_CYCLE_TICKS: the
+// bridge starts to swing down at BRIDGE_SWINGS_DOWN_TICK, lies down, walkable,
+// from BRIDGE_DOWN_TICK, starts to swing up at BRIDGE_SWINGS_UP_TICK and stands
+// up again at 0. The attendant's demonstration sets Isaac walking across at
+// BRIDGE_DEMONSTRATION_TICK.
 #define BRIDGE_CYCLE_TICKS        120
 #define BRIDGE_SWINGS_DOWN_TICK   66
 #define BRIDGE_DOWN_TICK          60
 #define BRIDGE_DEMONSTRATION_TICK 22
 #define BRIDGE_SWINGS_UP_TICK     6
 
-// The Lumber Water Crossing Area's logs float on fixed lines. The north-south log lies across
-// columns 64 to 66 and floats three metatiles between row 8 and LOG_SOUTH_ROW, where it bars the
-// way of the east-west log; that one lies across rows 9 to 11 and floats ten metatiles from the
-// west bank's column 63 to the east bank, or six from column 67, where the other log stops it.
+// The Lumber Water Crossing Area's logs float on fixed lines. The north-south
+// log lies across columns 64 to 66 and floats three metatiles between row 8 and
+// LOG_SOUTH_ROW, where it bars the way of the east-west log; that one lies
+// across rows 9 to 11 and floats ten metatiles from the west bank's column 63
+// to the east bank, or six from column 67, where the other log stops it.
 #define LOG_NORTH_ROW             8
 #define LOG_SOUTH_ROW             11
 #define LOG_NORTH_SOUTH_FLOAT     48
 #define LOG_EAST_WEST_FLOAT       160
 #define LOG_EAST_WEST_SHORT_FLOAT 96
 
-// The Broken Bridge's operator's poses as the bridge swings (young_man_with_fair_hair.tsv).
+// The Broken Bridge's operator's poses as the bridge swings
+// (young_man_with_fair_hair.tsv).
 typedef enum BRIDGE_OPERATOR_ANIMATION
 {
     BRIDGE_OPERATOR_ANIMATION_SWINGING    = 10, // as the bridge starts to move
@@ -268,7 +312,8 @@ typedef enum PIPE_ANIMATION
     PIPE_ANIMATION_ROLLING = 2 // its four pictures in turn
 } PIPE_ANIMATION;
 
-// SPRITE_WHITE_PLATFORM's animations for the Pipeworks' pans (white_platform.tsv).
+// SPRITE_WHITE_PLATFORM's animations for the Pipeworks' pans
+// (white_platform.tsv).
 typedef enum PAN_ANIMATION
 {
     PAN_ANIMATION_EMPTY = 2,
@@ -295,18 +340,28 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ColosseumAzartMatchActorPlacements;
 }
 
-// Each tick the Broken Bridge, the third stage, goes on through its cycle, its operator working
-// it: it swings down and lies across the gap, then swings up again and leaves the gap open.
+// Each tick the Broken Bridge, the third stage, goes on through its cycle, its
+// operator working it: it swings down and lies across the gap, then swings up
+// again and leaves the gap open.
 static void scColosseumAzartMatchUpdateBrokenBridge(void)
 {
     switch (ColosseumAzartMatchBridgeTimer)
     {
         case BRIDGE_SWINGS_DOWN_TICK:
-            fdMapGridCopyMetatilesLayered(
-                BRIDGE_PICTURE_COLUMN, BRIDGE_SWINGING_PICTURE_ROW, 2, 2, 50, 38);
-            fdMapGridCopyMetatilesLayered(
-                BRIDGE_PICTURE_COLUMN, BRIDGE_SWINGING_PICTURE_ROW, 2, 2, 54, 38);
-            fdActorSetAnimation(ACTOR_BRIDGE_OPERATOR, BRIDGE_OPERATOR_ANIMATION_SWINGING);
+            fdMapGridCopyMetatilesLayered(BRIDGE_PICTURE_COLUMN,
+                                          BRIDGE_SWINGING_PICTURE_ROW,
+                                          2,
+                                          2,
+                                          50,
+                                          38);
+            fdMapGridCopyMetatilesLayered(BRIDGE_PICTURE_COLUMN,
+                                          BRIDGE_SWINGING_PICTURE_ROW,
+                                          2,
+                                          2,
+                                          54,
+                                          38);
+            fdActorSetAnimation(ACTOR_BRIDGE_OPERATOR,
+                                BRIDGE_OPERATOR_ANIMATION_SWINGING);
             break;
         case BRIDGE_DOWN_TICK:
             // The bridge lies down, and its metatiles can be walked on.
@@ -315,22 +370,34 @@ static void scColosseumAzartMatchUpdateBrokenBridge(void)
             fdMapGridCopyMetatilesLayered(
                 BRIDGE_PICTURE_COLUMN, BRIDGE_DOWN_PICTURE_ROW, 2, 2, 54, 38);
             fdMapGridCopyMetatileAttributes(50, BRIDGE_DOWN_ROW, 6, 1, 50, 12);
-            fdActorSetAnimation(ACTOR_BRIDGE_OPERATOR, BRIDGE_OPERATOR_ANIMATION_BRIDGE_DOWN);
+            fdActorSetAnimation(ACTOR_BRIDGE_OPERATOR,
+                                BRIDGE_OPERATOR_ANIMATION_BRIDGE_DOWN);
             break;
         case BRIDGE_SWINGS_UP_TICK:
-            fdMapGridCopyMetatilesLayered(
-                BRIDGE_PICTURE_COLUMN, BRIDGE_SWINGING_PICTURE_ROW, 2, 2, 50, 38);
-            fdMapGridCopyMetatilesLayered(
-                BRIDGE_PICTURE_COLUMN, BRIDGE_SWINGING_PICTURE_ROW, 2, 2, 54, 38);
-            fdActorSetAnimation(ACTOR_BRIDGE_OPERATOR, BRIDGE_OPERATOR_ANIMATION_SWINGING);
+            fdMapGridCopyMetatilesLayered(BRIDGE_PICTURE_COLUMN,
+                                          BRIDGE_SWINGING_PICTURE_ROW,
+                                          2,
+                                          2,
+                                          50,
+                                          38);
+            fdMapGridCopyMetatilesLayered(BRIDGE_PICTURE_COLUMN,
+                                          BRIDGE_SWINGING_PICTURE_ROW,
+                                          2,
+                                          2,
+                                          54,
+                                          38);
+            fdActorSetAnimation(ACTOR_BRIDGE_OPERATOR,
+                                BRIDGE_OPERATOR_ANIMATION_SWINGING);
             break;
         case 0:
-            // The bridge stands up again, and its metatiles are a gap once more.
+            // The bridge stands up again, and its metatiles are a gap once
+            // more.
             fdMapGridCopyMetatilesLayered(
                 BRIDGE_PICTURE_COLUMN, BRIDGE_UP_PICTURE_ROW, 2, 2, 50, 38);
             fdMapGridCopyMetatilesLayered(
                 BRIDGE_PICTURE_COLUMN, BRIDGE_UP_PICTURE_ROW, 2, 2, 54, 38);
-            fdActorSetAnimation(ACTOR_BRIDGE_OPERATOR, BRIDGE_OPERATOR_ANIMATION_BRIDGE_UP);
+            fdActorSetAnimation(ACTOR_BRIDGE_OPERATOR,
+                                BRIDGE_OPERATOR_ANIMATION_BRIDGE_UP);
             fdMapGridCopyMetatileAttributes(50, BRIDGE_UP_ROW, 6, 1, 50, 12);
             ColosseumAzartMatchBridgeTimer = BRIDGE_CYCLE_TICKS;
             break;
@@ -356,41 +423,45 @@ static void scColosseumAzartMatchStartBrokenBridge(void)
     sySetTickEvent(scColosseumAzartMatchUpdateBrokenBridge, EVENT_PASS_TICK);
 }
 
-// Waits, for at most one cycle of the Broken Bridge, until it lies down far enough into its time
-// for the demonstration to walk Isaac across.
+// Waits, for at most one cycle of the Broken Bridge, until it lies down far
+// enough into its time for the demonstration to walk Isaac across.
 static void scColosseumAzartMatchWaitForBridgeOpening(void)
 {
     Sint32 i;
 
     sySynch(10);
-    for (i = 0;
-         i < BRIDGE_CYCLE_TICKS && ColosseumAzartMatchBridgeTimer != BRIDGE_DEMONSTRATION_TICK;
+    for (i = 0; i < BRIDGE_CYCLE_TICKS
+                && ColosseumAzartMatchBridgeTimer != BRIDGE_DEMONSTRATION_TICK;
          i++)
         sySynch(1);
 }
 
-// Gives the metatile a stone pillar stands on the square to hop to, so its top is a step.
+// Gives the metatile a stone pillar stands on the square to hop to, so its top
+// is a step.
 static inline void scColosseumAzartMatchStampHopSquare(ACTOR *pillar)
 {
     Sint32 column = FIELD_METATILE(pillar->x.fixed);
     Sint32 row    = FIELD_METATILE(pillar->z.fixed);
 
-    fdMapGridCopyMetatileAttributes(HOP_SQUARE_COLUMN, HOP_SQUARE_ROW, 1, 1, column, row);
+    fdMapGridCopyMetatileAttributes(
+        HOP_SQUARE_COLUMN, HOP_SQUARE_ROW, 1, 1, column, row);
 }
 
-// Move on one of the stone pillars in the Rock Challenge, the first stage, slides it a metatile,
-// which can clear the way or give the racers a step.
+// Move on one of the stone pillars in the Rock Challenge, the first stage,
+// slides it a metatile, which can clear the way or give the racers a step.
 //
-// The same work follows every push. Once the first pillar has come down to the low ground, level
-// with its floor, it is drawn under the party and its top becomes a square to hop across. The
-// second pillar's top is always such a square, and the column it stands in is kept in
-// FLAG_SECOND_ROCK_COLUMN, so that a friend's Move during Lend a Hand still holds for the race.
+// The same work follows every push. Once the first pillar has come down to the
+// low ground, level with its floor, it is drawn under the party and its top
+// becomes a square to hop across. The second pillar's top is always such a
+// square, and the column it stands in is kept in FLAG_SECOND_ROCK_COLUMN, so
+// that a friend's Move during Lend a Hand still holds for the race.
 static void scColosseumAzartMatchUpdateRockMetatiles(void)
 {
     ACTOR *actor;
     FIXED  height;
 
-    fdMapGridCopyMetatileAttributes(LOW_GROUND_COLUMN, LOW_GROUND_ROW, 3, 1, 23, 12);
+    fdMapGridCopyMetatileAttributes(
+        LOW_GROUND_COLUMN, LOW_GROUND_ROW, 3, 1, 23, 12);
     actor  = fdActorGet(ACTOR_ROCK_A);
     height = fdMapGridGetTerrainHeight(0, actor->x.fixed, actor->z.fixed);
     if (actor->y.fixed == 0 && height == 0)
@@ -400,29 +471,32 @@ static void scColosseumAzartMatchUpdateRockMetatiles(void)
         scColosseumAzartMatchStampHopSquare(actor);
     }
     actor = fdActorGet(ACTOR_ROCK_B);
-    scFieldGameFlagSetByte(FLAG_SECOND_ROCK_COLUMN, FIELD_METATILE(actor->x.fixed));
+    scFieldGameFlagSetByte(FLAG_SECOND_ROCK_COLUMN,
+                           FIELD_METATILE(actor->x.fixed));
     scColosseumAzartMatchStampHopSquare(actor);
 }
 
-// Walking into a stone pillar in the Rock Challenge pushes it a metatile, with Isaac leaning on it,
-// if nothing is in the way.
+// Walking into a stone pillar in the Rock Challenge pushes it a metatile, with
+// Isaac leaning on it, if nothing is in the way.
 static void scColosseumAzartMatchPushRock(void)
 {
     scColossoPushActorAhead();
     scColosseumAzartMatchUpdateRockMetatiles();
 }
 
-// Growth on the sprout before the Broken Bridge, the third stage, grows it into a vine up the wall
-// beside the bridge's scaffold (metatile (47, 12)), a shortcut up to the bridge.
+// Growth on the sprout before the Broken Bridge, the third stage, grows it into
+// a vine up the wall beside the bridge's scaffold (metatile (47, 12)), a
+// shortcut up to the bridge.
 static void scColosseumAzartMatchGrowPlant(void)
 {
     fdMapGridCopyMetatileAttributes(VINE_COLUMN, VINE_ROW, 1, 1, 47, 12);
     gmFlagSet(FLAG_PLANT_GROWN);
 }
 
-// Douse on the white pan under the Pipeworks' west pipe, the second stage, fills it with water. The
-// camera moves over, the full pan sinks and the one under the east pipe rises, as the attendant
-// says the pipes form a kind of scale, and the way on to the next stage opens (metatile (41, 12)).
+// Douse on the white pan under the Pipeworks' west pipe, the second stage,
+// fills it with water. The camera moves over, the full pan sinks and the one
+// under the east pipe rises, as the attendant says the pipes form a kind of
+// scale, and the way on to the next stage opens (metatile (41, 12)).
 static void scColosseumAzartMatchDousePipe(void)
 {
     ACTOR *actor;
@@ -437,12 +511,14 @@ static void scColosseumAzartMatchDousePipe(void)
     actor->motionFlags  = 0;
     actor->acceleration = toFIXED(2) / 5;
     actor->speedLimit   = toFIXED(4) / 5;
-    scFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(8), actor->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        actor, actor->x.fixed, toFIXED(8), actor->z.fixed);
     actor               = fdActorGet(ACTOR_PIPE_EAST);
     actor->motionFlags  = 0;
     actor->acceleration = toFIXED(2) / 5;
     actor->speedLimit   = toFIXED(4) / 5;
-    scFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(32), actor->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        actor, actor->x.fixed, toFIXED(32), actor->z.fixed);
     fdActorWaitForMove(actor);
     fdScriptWait(45);
     // The way on, (41, 12), becomes a square to hop to, as (43, 12) is.
@@ -450,10 +526,11 @@ static void scColosseumAzartMatchDousePipe(void)
     fdScriptEnd();
 }
 
-// Rolls one of the Lumber Water Crossing Area's logs across the water by the offset, in pixels,
-// with Isaac on top walking backwards as it turns under him, and stops both in the middle of their
-// metatiles.
-static void scColosseumAzartMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, Sint32 offsetZ)
+// Rolls one of the Lumber Water Crossing Area's logs across the water by the
+// offset, in pixels, with Isaac on top walking backwards as it turns under him,
+// and stops both in the middle of their metatiles.
+static void
+scColosseumAzartMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, Sint32 offsetZ)
 {
     ACTOR *rider;
     ACTOR *log;
@@ -463,15 +540,17 @@ static void scColosseumAzartMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, Sin
     rider = fdActorGet(MainRoutineStateWork.leaderActorId);
     log   = fdActorGet(logId);
     fdScriptStart();
-    x                   = ((rider->x.fixed + toFIXED(offsetX)) & FIELD_METATILE_MASK) + toFIXED(8);
-    z                   = ((rider->z.fixed + toFIXED(offsetZ)) & FIELD_METATILE_MASK) + toFIXED(8);
+    x = ((rider->x.fixed + toFIXED(offsetX)) & FIELD_METATILE_MASK)
+      + toFIXED(8);
+    z = ((rider->z.fixed + toFIXED(offsetZ)) & FIELD_METATILE_MASK)
+      + toFIXED(8);
 
     rider->speedLimit   = toFIXED(1);
     rider->acceleration = toFIXED(1) / 2;
     scFieldActorSetMoveTargetFX(rider, x, rider->y.fixed, z);
     fdActorSelectAnimation(rider, ANIM_LEADER_WALK_BACKWARDS);
-    x                 = ((log->x.fixed + toFIXED(offsetX)) & FIELD_METATILE_MASK) + toFIXED(8);
-    z                 = ((log->z.fixed + toFIXED(offsetZ)) & FIELD_METATILE_MASK) + toFIXED(8);
+    x = ((log->x.fixed + toFIXED(offsetX)) & FIELD_METATILE_MASK) + toFIXED(8);
+    z = ((log->z.fixed + toFIXED(offsetZ)) & FIELD_METATILE_MASK) + toFIXED(8);
 
     log->speedLimit   = toFIXED(1);
     log->acceleration = toFIXED(1) / 2;
@@ -491,8 +570,9 @@ static void scColosseumAzartMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, Sin
     fdScriptEnd();
 }
 
-// Walking north or south on the Lumber Water Crossing Area's north-south log rolls it three
-// metatiles across the pool with Isaac on top, to the other end of its line.
+// Walking north or south on the Lumber Water Crossing Area's north-south log
+// rolls it three metatiles across the pool with Isaac on top, to the other end
+// of its line.
 static void scColosseumAzartMatchRollLogNorthSouth(void)
 {
     ACTOR *actor;
@@ -506,25 +586,27 @@ static void scColosseumAzartMatchRollLogNorthSouth(void)
     {
         offset = LOG_NORTH_SOUTH_FLOAT;
     }
-    // Its row goes back to water, three metatiles of the pool beside the log's north line, and its
-    // new row is the log's.
+    // Its row goes back to water, three metatiles of the pool beside the log's
+    // north line, and its new row is the log's.
     fdMapGridCopyMetatileAttributes(67, 8, 3, 1, 64, row);
     scColosseumAzartMatchMoveRidingLog(ACTOR_LOG_NORTH_SOUTH, 0, offset);
     actor = fdActorGet(ACTOR_LOG_NORTH_SOUTH);
     row   = FIELD_METATILE(actor->z.fixed);
-    fdMapGridCopyMetatileAttributes(LOG_NORTH_SOUTH_COLUMN, LOG_NORTH_SOUTH_ROW, 3, 1, 64, row);
+    fdMapGridCopyMetatileAttributes(
+        LOG_NORTH_SOUTH_COLUMN, LOG_NORTH_SOUTH_ROW, 3, 1, 64, row);
 }
 
-// Walking east or west on the east-west log rolls it across the pool with Isaac on top, the way
-// the pad is held: to the far bank, or only as far as the north-south log where that one bars the
-// way at LOG_SOUTH_ROW.
+// Walking east or west on the east-west log rolls it across the pool with Isaac
+// on top, the way the pad is held: to the far bank, or only as far as the
+// north-south log where that one bars the way at LOG_SOUTH_ROW.
 static void scColosseumAzartMatchRollLogEastWest(void)
 {
     Sint32 column;
     Sint32 offset;
     Sint32 direction;
 
-    column = FIELD_METATILE(fdActorGet(MainRoutineStateWork.leaderActorId)->x.fixed);
+    column =
+        FIELD_METATILE(fdActorGet(MainRoutineStateWork.leaderActorId)->x.fixed);
     if ((PerData & KEY_LEFT) != 0)
     {
         direction = -1;
@@ -562,31 +644,40 @@ static void scColosseumAzartMatchRollLogEastWest(void)
         }
         offset = -offset;
     }
-    // Its column goes back to water, three metatiles of the pool, and its new column is the log's.
+    // Its column goes back to water, three metatiles of the pool, and its new
+    // column is the log's.
     fdMapGridCopyMetatileAttributes(72, 9, 1, 3, column, 9);
     scColosseumAzartMatchMoveRidingLog(ACTOR_LOG_EAST_WEST, offset, 0);
     column = FIELD_METATILE(fdActorGet(ACTOR_LOG_EAST_WEST)->x.fixed);
-    fdMapGridCopyMetatileAttributes(LOG_EAST_WEST_COLUMN, LOG_EAST_WEST_ROW, 1, 3, column, 9);
+    fdMapGridCopyMetatileAttributes(
+        LOG_EAST_WEST_COLUMN, LOG_EAST_WEST_ROW, 1, 3, column, 9);
 }
 
-// Water pours down into the Pipeworks' channel, in five pictures three ticks apart.
+// Water pours down into the Pipeworks' channel, in five pictures three ticks
+// apart.
 static inline void scColosseumAzartMatchAnimatePipeworksWater(void)
 {
-    fdMapGridCopyMetatiles(WATER_PICTURE_COLUMN, WATER_PICTURE_ROW, 1, 3, 34, 38);
+    fdMapGridCopyMetatiles(
+        WATER_PICTURE_COLUMN, WATER_PICTURE_ROW, 1, 3, 34, 38);
     fdScriptWait(3);
-    fdMapGridCopyMetatiles(WATER_PICTURE_COLUMN + 1, WATER_PICTURE_ROW, 1, 3, 34, 38);
+    fdMapGridCopyMetatiles(
+        WATER_PICTURE_COLUMN + 1, WATER_PICTURE_ROW, 1, 3, 34, 38);
     fdScriptWait(3);
-    fdMapGridCopyMetatiles(WATER_PICTURE_COLUMN + 2, WATER_PICTURE_ROW, 1, 3, 34, 38);
+    fdMapGridCopyMetatiles(
+        WATER_PICTURE_COLUMN + 2, WATER_PICTURE_ROW, 1, 3, 34, 38);
     fdScriptWait(3);
-    fdMapGridCopyMetatiles(WATER_PICTURE_COLUMN + 3, WATER_PICTURE_ROW, 1, 3, 34, 38);
+    fdMapGridCopyMetatiles(
+        WATER_PICTURE_COLUMN + 3, WATER_PICTURE_ROW, 1, 3, 34, 38);
     fdScriptWait(3);
-    fdMapGridCopyMetatiles(WATER_PICTURE_COLUMN + 4, WATER_PICTURE_ROW, 1, 3, 34, 38);
+    fdMapGridCopyMetatiles(
+        WATER_PICTURE_COLUMN + 4, WATER_PICTURE_ROW, 1, 3, 34, 38);
 }
 
-// Walking west into the loose length of pipe in the Pipeworks pushes it three metatiles west, under
-// the spout, and the camera follows it. Water then runs down into the channel, and if the pans have
-// not tipped already, the west pan fills and sinks and the east one rises, opening the way on
-// (metatile (41, 12)).
+// Walking west into the loose length of pipe in the Pipeworks pushes it three
+// metatiles west, under the spout, and the camera follows it. Water then runs
+// down into the channel, and if the pans have not tipped already, the west pan
+// fills and sinks and the east one rises, opening the way on (metatile (41,
+// 12)).
 static void scColosseumAzartMatchPushPipeworksPipe(void)
 {
     Sint32 leaderId;
@@ -604,14 +695,17 @@ static void scColosseumAzartMatchPushPipeworksPipe(void)
     actor->acceleration = toFIXED(1) / 5;
     sySoundPlay(SE_HEAVY_MOVE);
     fdActorSelectAnimation(actor, PIPE_ANIMATION_ROLLING);
-    scFieldActorSetMoveTargetFX(actor, actor->x.fixed - toFIXED(48), 0, actor->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        actor, actor->x.fixed - toFIXED(48), 0, actor->z.fixed);
     fdScriptWait(6);
     fdActorSetAnimation(leaderId, ANIM_WALK);
-    fdActorStartCamera(
-        ((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))->camera,
-        (Sint32)actor);
+    fdActorStartCamera(((FIELD_STATE *)syHeapSlotAllocateEWRAM(
+                            HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))
+                           ->camera,
+                       (Sint32)actor);
     fdActorSetSpeedAndAcceleration(leaderId, 0.3, 0.2);
-    scFieldActorSetMoveTargetFX(leader, leader->x.fixed - toFIXED(24), 0, leader->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        leader, leader->x.fixed - toFIXED(24), 0, leader->z.fixed);
     fdActorWaitForMoveById(leaderId);
     fdActorSetAnimation(leaderId, ANIM_STAND);
     fdActorWaitForMove(actor);
@@ -620,8 +714,8 @@ static void scColosseumAzartMatchPushPipeworksPipe(void)
     sySoundPlay(SE_HEAVY_STOP);
     fdScriptWait(15);
     fdScriptEnd();
-    // The pipe's column of wall, (37, 7..10), moves to where it now lies, and the floor beside it,
-    // column 36, takes its place.
+    // The pipe's column of wall, (37, 7..10), moves to where it now lies, and
+    // the floor beside it, column 36, takes its place.
     fdMapGridCopyMetatileAttributes(37, 7, 1, 4, 34, 7);
     fdMapGridCopyMetatileAttributes(36, 7, 1, 4, 37, 7);
     if (fdScriptGetFlag(FLAG_PIPES_MOVED) != 0)
@@ -644,14 +738,16 @@ static void scColosseumAzartMatchPushPipeworksPipe(void)
     actor->motionFlags  = 0;
     actor->acceleration = toFIXED(2) / 5;
     actor->speedLimit   = toFIXED(4) / 5;
-    scFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(8), actor->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        actor, actor->x.fixed, toFIXED(8), actor->z.fixed);
     fdActorSelectAnimation(actor, PAN_ANIMATION_FULL);
     scColosseumAzartMatchAnimatePipeworksWater();
     actor               = fdActorGet(ACTOR_PIPE_EAST);
     actor->motionFlags  = 0;
     actor->acceleration = toFIXED(2) / 5;
     actor->speedLimit   = toFIXED(4) / 5;
-    scFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(32), actor->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        actor, actor->x.fixed, toFIXED(32), actor->z.fixed);
     fdActorWaitForMove(actor);
     fdScriptWait(15);
     fdScriptEnd();
@@ -664,8 +760,9 @@ UNUSED static void scColosseumAzartMatchSetCourseFlag(void)
     gmFlagSet(FLAG_AREA_TEMP(0x00));
 }
 
-// The arena at the east end, where Isaac and Azart meet: the Iron Shield and the Padded Gloves are
-// the prizes, and the two stand in line along z 192, Azart to the east.
+// The arena at the east end, where Isaac and Azart meet: the Iron Shield and
+// the Padded Gloves are the prizes, and the two stand in line along z 192,
+// Azart to the east.
 #define COLOSSO_BETTER_PRIZE     ITEM_IRON_SHIELD
 #define COLOSSO_OTHER_PRIZE      ITEM_PADDED_GLOVES
 #define COLOSSO_ARENA_X          1304
@@ -676,9 +773,10 @@ UNUSED static void scColosseumAzartMatchSetCourseFlag(void)
 #define COLOSSO_AFTER_MATCH_LOST COLOSSEUM_AZART_MATCH_AFTER_MATCH_LOST
 #include "shared/colosso_arena.c"
 
-// Walking on from the east edge of the Rock Challenge's raised square (metatile (22, 12)) pushes
-// the stone pillar ahead if there is one. With no pillar there, Isaac hops forward across the gap
-// where there is somewhere to land, and otherwise nothing happens.
+// Walking on from the east edge of the Rock Challenge's raised square (metatile
+// (22, 12)) pushes the stone pillar ahead if there is one. With no pillar
+// there, Isaac hops forward across the gap where there is somewhere to land,
+// and otherwise nothing happens.
 static void scColosseumAzartMatchPushRockOrHopAcross(void)
 {
     if (scColossoFindActorAhead() == 0)
@@ -698,8 +796,9 @@ const CUE *scGetCues(void)
 
 #include "shared/colosso_match_result.c"
 
-// A friend whose cheering spot is the vine's metatile before the Broken Bridge, half metatiles
-// (94..95, 24..26), is put on layer 1 for the race, the layer the plant itself stands on.
+// A friend whose cheering spot is the vine's metatile before the Broken Bridge,
+// half metatiles (94..95, 24..26), is put on layer 1 for the race, the layer
+// the plant itself stands on.
 static void scColosseumAzartMatchSetLayerOnVineMetatile(Sint32 actorId)
 {
     ACTOR *target;
@@ -746,7 +845,8 @@ Sint32 scInit(void)
     actor->x.fixed       = FIELD_METATILE_CENTER(column);
     actor->motionFlags   = 0;
     actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-    fdMapGridCopyMetatileAttributes(HOP_SQUARE_COLUMN, HOP_SQUARE_ROW, 1, 1, column, 12);
+    fdMapGridCopyMetatileAttributes(
+        HOP_SQUARE_COLUMN, HOP_SQUARE_ROW, 1, 1, column, 12);
     sySetTickEvent(scColosseumAzartMatchUpdateBrokenBridge, EVENT_PASS_TICK);
     actor        = fdActorGet(ACTOR_GROWTH_PLANT);
     actor->layer = 1;
@@ -755,7 +855,8 @@ Sint32 scInit(void)
         fdActorSelectAnimation(actor, SPROUT_ANIMATION_GROWN);
         fdActorSetSpriteFlags(actor, 0);
         actor->collisionFlags = 0;
-        actor->priorityFlags  = ACTOR_PRIORITY_AUTOMATIC | ACTOR_PRIORITY_UNDERFOOT;
+        actor->priorityFlags =
+            ACTOR_PRIORITY_AUTOMATIC | ACTOR_PRIORITY_UNDERFOOT;
         fdMapGridCopyMetatileAttributes(VINE_COLUMN, VINE_ROW, 1, 1, 47, 12);
     }
     actor                = fdActorGet(ACTOR_LOG_NORTH_SOUTH);
@@ -768,14 +869,17 @@ Sint32 scInit(void)
     metatile             = FIELD_METATILE(actor->x.fixed);
     actor->motionFlags   = 0;
     actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-    fdMapGridCopyMetatileAttributes(LOG_EAST_WEST_COLUMN, LOG_EAST_WEST_ROW, 1, 3, metatile, 9);
-    // With the Pipeworks' loose pipe pushed under the spout, water pours down into the channel.
+    fdMapGridCopyMetatileAttributes(
+        LOG_EAST_WEST_COLUMN, LOG_EAST_WEST_ROW, 1, 3, metatile, 9);
+    // With the Pipeworks' loose pipe pushed under the spout, water pours down
+    // into the channel.
     if (gmFlagGet(FLAG_PIPEWORKS_PIPE_PUSHED))
     {
         fdMapGridCopyMetatileAttributes(37, 7, 1, 4, 34, 7);
         fdMapGridCopyMetatileAttributes(36, 7, 1, 4, 37, 7);
         // the water's last step
-        fdMapGridCopyMetatiles(WATER_PICTURE_COLUMN + 4, WATER_PICTURE_ROW, 1, 3, 34, 38);
+        fdMapGridCopyMetatiles(
+            WATER_PICTURE_COLUMN + 4, WATER_PICTURE_ROW, 1, 3, 34, 38);
     }
     actor = fdActorGet(ACTOR_PIPE_WEST);
     if (gmFlagGet(FLAG_PIPES_MOVED))
@@ -804,8 +908,8 @@ Sint32 scInit(void)
                                     toFIXED(COLOSSO_ARENA_Z),
                                     ACTOR_PRIZE_A,
                                     ACTOR_PRIZE_B);
-            // The doorway Isaac sets out from, (19, 2..3), takes the two metatiles kept at (127,
-            // 0..1) for the race.
+            // The doorway Isaac sets out from, (19, 2..3), takes the two
+            // metatiles kept at (127, 0..1) for the race.
             fdMapGridCopyMetatilesLayered(127, 0, 1, 2, 19, 2);
             fdActorReleaseById(ACTOR_GUIDE);
             fdActorReleaseById(ACTOR_ROCK_ATTENDANT);
@@ -847,7 +951,8 @@ Sint32 scInit(void)
             break;
         case COLOSSEUM_AZART_MATCH_AFTER_MATCH_WON:
             scColossoRestoreMatchResult(1);
-            syImportScriptSetExitRequest(COLOSSEUM_AZART_MATCH_TO_COLOSSEUM_EAST);
+            syImportScriptSetExitRequest(
+                COLOSSEUM_AZART_MATCH_TO_COLOSSEUM_EAST);
             break;
         case COLOSSEUM_AZART_MATCH_AFTER_MATCH_LOST:
             scColossoRestoreMatchResult(-1);
@@ -857,7 +962,8 @@ Sint32 scInit(void)
     return 0;
 }
 
-// The guide gives the party the tour of Colosseum Final 1 (COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM).
+// The guide gives the party the tour of Colosseum Final 1
+// (COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM).
 static void scColosseumAzartMatchExplainFinalsRules(Sint32 guide)
 {
     ACTOR *actor;
@@ -893,9 +999,9 @@ static void scColosseumAzartMatchExplainFinalsRules(Sint32 guide)
     // "That's too hard for Isaac. We must support him as well we can..."
     fdScriptShowMessage(ACTOR_MIA, 0);
     fdActorShowEmote(guide, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
-    // Pan over each stage while the guide explains the finals rules. "Um, don't you want to hear my
-    // explanation?" Yes: "All right. Then let me explain in detail..." No: "Ask the attendants for
-    // explanations of the stages."
+    // Pan over each stage while the guide explains the finals rules. "Um, don't
+    // you want to hear my explanation?" Yes: "All right. Then let me explain in
+    // detail..." No: "Ask the attendants for explanations of the stages."
     if (fdScriptAskYesNo(guide, 0) == 0)
     {
         do
@@ -930,8 +1036,8 @@ static void scColosseumAzartMatchExplainFinalsRules(Sint32 guide)
             fdCameraSetSpeed(3);
             fdCameraMoveTo(1240, CAMERA_KEEP, 168, 1);
             fdCameraWaitForMove();
-            // BUG: FACING_SOUTHWEST is passed where an actor id belongs; no actor has it, so the
-            // guide does not turn.
+            // BUG: FACING_SOUTHWEST is passed where an actor id belongs; no
+            // actor has it, so the guide does not turn.
             fdActorFaceActor(guide, FACING_SOUTHWEST, 0);
             // "This is the battle arena. After getting here, the warriors..."
             fdScriptShowMessage(guide, 0);
@@ -942,7 +1048,8 @@ static void scColosseumAzartMatchExplainFinalsRules(Sint32 guide)
             fdScriptShowMessage(guide, 0);
             // "So you'll have the advantage if you get here first."
             fdScriptShowMessage(guide, 0);
-            // "Also, you can use the equipment you get here in your next match."
+            // "Also, you can use the equipment you get here in your next
+            // match."
             fdScriptShowMessage(guide, 0);
             fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
             fdActorRunRepeatedMotion(guide, 2);
@@ -985,7 +1092,8 @@ static void scColosseumAzartMatchTalkToRockAttendant(Sint32 attendant)
 {
     Sint32 path;
 
-    if (MainRoutineStateWork.entrance == COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST)
+    if (MainRoutineStateWork.entrance
+        == COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST)
     {
         scColossoAskDoneCheering(attendant);
     }
@@ -1005,13 +1113,15 @@ static void scColosseumAzartMatchTalkToRockAttendant(Sint32 attendant)
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 360, 200);
             fdScriptWait(30);
-            fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
+            fdActorShowEmote(
+                ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
             // "Warriors must create steps they can use to get through here."
             fdScriptShowMessage(attendant, 0);
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 312, 200);
             fdScriptWait(30);
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 10);
-            fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 60);
+            fdActorShowEmote(
+                ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 60);
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
             scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 296, 184);
             scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 296, 152);
@@ -1049,8 +1159,10 @@ static void scColosseumAzartMatchTalkToRockAttendant(Sint32 attendant)
     }
 }
 
-// Sets one of the Pipeworks' pans moving to a height, at the pace the scales always move.
-static inline void scColosseumAzartMatchSetPipeHeight(ACTOR *actor, FIXED height)
+// Sets one of the Pipeworks' pans moving to a height, at the pace the scales
+// always move.
+static inline void scColosseumAzartMatchSetPipeHeight(ACTOR *actor,
+                                                      FIXED  height)
 {
     actor->motionFlags  = 0;
     actor->acceleration = toFIXED(2) / 5;
@@ -1064,7 +1176,8 @@ static void scColosseumAzartMatchTalkToPipeworksAttendant(Sint32 attendant)
     Sint32 path;
     ACTOR *eastPan;
 
-    if (MainRoutineStateWork.entrance == COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST)
+    if (MainRoutineStateWork.entrance
+        == COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST)
     {
         scColossoAskDoneCheering(attendant);
     }
@@ -1092,12 +1205,14 @@ static void scColosseumAzartMatchTalkToPipeworksAttendant(Sint32 attendant)
             fdScriptShowMessage(attendant, 0);
             scColossoHidePointer();
             sySynch(2);
-            scColosseumAzartMatchSetPipeHeight(fdActorGet(ACTOR_PIPE_WEST), toFIXED(8));
+            scColosseumAzartMatchSetPipeHeight(fdActorGet(ACTOR_PIPE_WEST),
+                                               toFIXED(8));
             eastPan = fdActorGet(ACTOR_PIPE_EAST);
             scColosseumAzartMatchSetPipeHeight(eastPan, toFIXED(32));
             fdActorWaitForMove(eastPan);
             fdScriptWait(45);
-            scColosseumAzartMatchSetPipeHeight(fdActorGet(ACTOR_PIPE_WEST), toFIXED(24));
+            scColosseumAzartMatchSetPipeHeight(fdActorGet(ACTOR_PIPE_WEST),
+                                               toFIXED(24));
             eastPan = fdActorGet(ACTOR_PIPE_EAST);
             scColosseumAzartMatchSetPipeHeight(eastPan, 0);
             fdActorWaitForMove(eastPan);
@@ -1110,7 +1225,8 @@ static void scColosseumAzartMatchTalkToPipeworksAttendant(Sint32 attendant)
             fdScriptWait(40);
             scColossoMovePointer(56, 64, 10);
             fdScriptWait(70);
-            // "Using this premise, you must find a way to reach the next stage."
+            // "Using this premise, you must find a way to reach the next
+            // stage."
             fdScriptShowMessage(attendant, 0);
             scColossoHidePointer();
             sySynch(2);
@@ -1133,7 +1249,8 @@ static void scColosseumAzartMatchTalkToBridgeAttendant(Sint32 attendant)
 {
     Sint32 path;
 
-    if (MainRoutineStateWork.entrance == COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST)
+    if (MainRoutineStateWork.entrance
+        == COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST)
     {
         scColossoAskDoneCheering(attendant);
     }
@@ -1155,13 +1272,16 @@ static void scColosseumAzartMatchTalkToBridgeAttendant(Sint32 attendant)
             // "Carefully time your bridge crossings to reach the next stage."
             fdScriptShowMessage(attendant, 0);
             scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 736, 200);
-            COLOSSEUM_AZART_MATCH_FACE_DIRECTION(ACTOR_PARTY_LEADER, FACING_EAST, 0);
+            COLOSSEUM_AZART_MATCH_FACE_DIRECTION(
+                ACTOR_PARTY_LEADER, FACING_EAST, 0);
             scColosseumAzartMatchWaitForBridgeOpening();
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 816, 200);
             fdScriptWait(30);
-            fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
-            // "If your timing is off, you'll fall down, which will cost you time."
+            fdActorShowEmote(
+                ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
+            // "If your timing is off, you'll fall down, which will cost you
+            // time."
             fdScriptShowMessage(attendant, 0);
             scColossoRestoreWarrior(ACTOR_PARTY_LEADER);
             fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
@@ -1178,12 +1298,14 @@ static void scColosseumAzartMatchTalkToBridgeAttendant(Sint32 attendant)
     }
 }
 
-// The Lumber Water Crossing Area's attendant explains stage 4 of Colosseum Final 1.
+// The Lumber Water Crossing Area's attendant explains stage 4 of Colosseum
+// Final 1.
 static void scColosseumAzartMatchTalkToLumberAttendant(Sint32 attendant)
 {
     Sint32 path;
 
-    if (MainRoutineStateWork.entrance == COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST)
+    if (MainRoutineStateWork.entrance
+        == COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST)
     {
         scColossoAskDoneCheering(attendant);
         return;
@@ -1208,13 +1330,15 @@ static void scColosseumAzartMatchTalkToLumberAttendant(Sint32 attendant)
         // "If you can get all the way across in one go, you don't have to..."
         fdScriptShowMessage(attendant, 0);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 30);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 60);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 60);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
         scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1000, 192);
         scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1000, 176);
         scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1016, 168);
         fdScriptWait(15);
-        COLOSSEUM_AZART_MATCH_MOVE_RIDING_LOG(ACTOR_LOG_EAST_WEST, LOG_EAST_WEST_FLOAT, 0);
+        COLOSSEUM_AZART_MATCH_MOVE_RIDING_LOG(
+            ACTOR_LOG_EAST_WEST, LOG_EAST_WEST_FLOAT, 0);
         fdCameraMoveTo(1088, CAMERA_KEEP, 168, 1);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
         fdScriptWait(10);

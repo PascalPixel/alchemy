@@ -1,5 +1,5 @@
-// The hideout in the Gondowan Cliffs where four warriors from Kibombo camp round a fire, until
-// Briggs is caught (FLAG_BRIGGS_CAUGHT).
+// The hideout in the Gondowan Cliffs where four warriors from Kibombo camp
+// round a fire, until Briggs is caught (FLAG_BRIGGS_CAUGHT).
 
 #include "field/field_engine.h"
 #include "game/game.h"
@@ -8,12 +8,12 @@
 #include "field/script_inline.h"
 #include "field/actor_script.h"
 
-// The hideout's placed actors: an unseen marker and the fire at one spot, then the four Kibombo
-// warriors, named for what each says when spoken to.
+// The hideout's placed actors: an unseen marker and the fire at one spot, then
+// the four Kibombo warriors, named for what each says when spoken to.
 typedef enum GONDOWAN_CLIFFS_HIDEOUT_ACTOR_ID
 {
-    // An unseen marker at the fire (SPRITE_EXCLAMATION_BUBBLE's blank first picture), which the
-    // camera pans to as the warriors are found.
+    // An unseen marker at the fire (SPRITE_EXCLAMATION_BUBBLE's blank first
+    // picture), which the camera pans to as the warriors are found.
     ACTOR_FIRE_MARKER = ACTOR_FIRST_PLACED,
     ACTOR_FIRE,
     ACTOR_WARRIOR_FROM_KIBOMBO,
@@ -55,7 +55,8 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Felix walks in on the four warriors: they jump, turn to him and talk over one another, once.
+// Felix walks in on the four warriors: they jump, turn to him and talk over one
+// another, once.
 void scGondowanCliffsHideoutWarriorsAreFound(void)
 {
     if (!syGameFlagGet(FLAG_BRIGGS_CAUGHT))
@@ -68,19 +69,23 @@ void scGondowanCliffsHideoutWarriorsAreFound(void)
         fdCameraWaitForArrival();
         fdActorFaceActorById(ACTOR_WARRIOR_FROM_KIBOMBO, ACTOR_FELIX, 2);
         fdActorSetAttachedEffect(ACTOR_WARRIOR_FROM_KIBOMBO,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                 ATTACHED_EFFECT_IN_FRONT
+                                     | ATTACHED_EFFECT_ONCE);
         fdActorJump(ACTOR_WARRIOR_FROM_KIBOMBO, 4, 15);
         // "We've been found!"
         fdScriptShowMessageAndWait(ACTOR_WARRIOR_FROM_KIBOMBO, 0);
-        fdActorFaceActorById(ACTOR_WARRIOR_BLAMING_THE_COLLISION, ACTOR_FELIX, 0);
+        fdActorFaceActorById(
+            ACTOR_WARRIOR_BLAMING_THE_COLLISION, ACTOR_FELIX, 0);
         fdActorFaceActorById(ACTOR_WARRIOR_CLAIMING_TO_CAMP, ACTOR_FELIX, 0);
         fdActorFaceActorById(ACTOR_WARRIOR_AWAITING_FRIENDS, ACTOR_FELIX, 0);
         fdActorJump(ACTOR_WARRIOR_BLAMING_THE_COLLISION, 2, 15);
         // "You wanna fight, punk?"
         fdScriptShowMessageAndWait(ACTOR_WARRIOR_BLAMING_THE_COLLISION, 0);
-        fdActorFaceActorById(
-            ACTOR_WARRIOR_CLAIMING_TO_CAMP, ACTOR_WARRIOR_BLAMING_THE_COLLISION, 0);
-        fdActorSetAnimationAndWait(ACTOR_WARRIOR_CLAIMING_TO_CAMP, ANIM_SHAKE_HEAD);
+        fdActorFaceActorById(ACTOR_WARRIOR_CLAIMING_TO_CAMP,
+                             ACTOR_WARRIOR_BLAMING_THE_COLLISION,
+                             0);
+        fdActorSetAnimationAndWait(ACTOR_WARRIOR_CLAIMING_TO_CAMP,
+                                   ANIM_SHAKE_HEAD);
         // "No one said anything about fighting yet!"
         fdScriptShowMessageAndWait(ACTOR_WARRIOR_CLAIMING_TO_CAMP, 0);
         fdActorFaceActorById(ACTOR_WARRIOR_CLAIMING_TO_CAMP, ACTOR_FELIX, 0);
@@ -97,7 +102,8 @@ void scGondowanCliffsHideoutWarriorsAreFound(void)
 // Entering the hideout: the fire and its marker cast no shadow.
 Sint32 scInit(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_FIRE_MARKER), 0);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_FIRE), 0);
     return 0;
@@ -106,7 +112,8 @@ Sint32 scInit(void)
 // The leader ignores the ground's rises in the hideout.
 Sint32 scPrepareMap(void)
 {
-    fdActorGetById(fdPartyGetLeaderActor())->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGetById(fdPartyGetLeaderActor())->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     return 0;
 }
 

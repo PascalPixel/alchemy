@@ -1,10 +1,11 @@
-// The area name shown on entering an area, the debug Psynergy shortcut picker and the unused
-// selection state. Part of window.c.
+// The area name shown on entering an area, the debug Psynergy shortcut picker
+// and the unused selection state. Part of window.c.
 
-// The entries of the debug shortcut picker's list, which mnFindShortcutEntries searches whole.
+// The entries of the debug shortcut picker's list, which mnFindShortcutEntries
+// searches whole.
 #define SHORTCUT_LIST_ENTRIES 448
-// A shortcut (MainRoutineStateWork.firstShortcut and secondShortcut) is member <<
-// SHORTCUT_MEMBER_SHIFT | action, as mnDebugSelectShortcuts stores it.
+// A shortcut (MainRoutineStateWork.firstShortcut and secondShortcut) is member
+// << SHORTCUT_MEMBER_SHIFT | action, as mnDebugSelectShortcuts stores it.
 #define SHORTCUT_MEMBER_SHIFT 10
 #define SHORTCUT_ABILITY_MASK 0x3ff
 
@@ -23,12 +24,13 @@ void mnAreaNameWindowShow(void)
     state   = FieldStateWork;
     x       = 8;
     y       = 8;
-    areaMsg = fdAreaGetNameIndexStub(MainRoutineStateWork.next, MainRoutineStateWork.entrance)
+    areaMsg = fdAreaGetNameIndexStub(MainRoutineStateWork.next,
+                                     MainRoutineStateWork.entrance)
             + MsgDebugAreaName;
     mnTextGetMessageSize(areaMsg, &x, &y, &width, &height);
-    x                     = (DISPLAY_TILE_WIDTH - width) >> 1;
-    y                     = (10 - height) >> 1;
-    nameWindow            = mnWindowCreate(x, y, width, height, WINDOW_FLAG_INSTANT);
+    x          = (DISPLAY_TILE_WIDTH - width) >> 1;
+    y          = (10 - height) >> 1;
+    nameWindow = mnWindowCreate(x, y, width, height, WINDOW_FLAG_INSTANT);
     state->areaNameWindow = nameWindow;
     mnTextDrawMessage(areaMsg, nameWindow, 0, 0);
     state->areaNameCountdown = AREA_NAME_WINDOW_TICKS;
@@ -41,9 +43,10 @@ void mnAreaNameWindowUpdate(void)
     FIELD_STATE *state;
     Uint16       ticksLeft;
 
-    state                    = FieldStateWork;
+    state = FieldStateWork;
     // Adding (Uint16)-1 takes one off in 16 bits.
-    state->areaNameCountdown = (ticksLeft = state->areaNameCountdown + (Uint16)-1);
+    state->areaNameCountdown =
+        (ticksLeft = state->areaNameCountdown + (Uint16)-1);
     if (ticksLeft == 0)
     {
         mnWindowClose(state->areaNameWindow, WINDOW_FLAG_INSTANT);
@@ -88,16 +91,18 @@ UNUSED void mnSettingsMenuStepWindowHue(Sint32 keys)
     MainRoutineStateWork.windowHue = hue;
 }
 
-// A Psynergy the debug shortcut picker lists: its party member and the Psynergy.
+// A Psynergy the debug shortcut picker lists: its party member and the
+// Psynergy.
 typedef struct ABILITY_LIST_ENTRY
 {
     Uint16 member;  // the party member's unit id
     Uint16 ability; // the action id (SHORTCUT_ABILITY_MASK in a shortcut)
 } ABILITY_LIST_ENTRY;
 
-// Lets the player pick two Psynergy shortcuts from all the party's Psynergy, showing each one's
-// cost and description, and stores them in MainRoutineStateWork.firstShortcut and secondShortcut
-// (member << SHORTCUT_MEMBER_SHIFT | Psynergy).
+// Lets the player pick two Psynergy shortcuts from all the party's Psynergy,
+// showing each one's cost and description, and stores them in
+// MainRoutineStateWork.firstShortcut and secondShortcut (member <<
+// SHORTCUT_MEMBER_SHIFT | Psynergy).
 void mnDebugSelectShortcuts(void)
 {
     ABILITY_LIST_ENTRY *list;
@@ -136,26 +141,31 @@ void mnDebugSelectShortcuts(void)
         picks = mnWindowCreate(4, 6, 20, 7, WINDOW_FLAG_INSTANT);
         title = mnWindowCreate(4, 3, 20, 3, WINDOW_FLAG_INSTANT);
         info  = mnWindowCreate(4, 14, 20, 5, WINDOW_FLAG_INSTANT);
-        // syVRAMCacheFindFreeEntry reports no free entry as VRAM_CACHE_ENTRY_COUNT, not 0: this
-        // test lets that through, and with entry 0 it leaves cursor NULL for the writes below.
+        // syVRAMCacheFindFreeEntry reports no free entry as
+        // VRAM_CACHE_ENTRY_COUNT, not 0: this test lets that through, and with
+        // entry 0 it leaves cursor NULL for the writes below.
         slot  = syVRAMCacheFindFreeEntry();
         if (slot != 0)
         {
             syVRAMCacheLoad(slot, 128, PointingHandTiles);
-            cursor = mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_16X16, picks, 0, 0);
+            cursor = mnWindowSpriteCreate(
+                slot, WINDOW_SPRITE_SIZE_16X16, picks, 0, 0);
         }
-        // The picker borrows the status panel's labels: "HP/Max" over it, "Status" over the picks,
-        // "Attack" and "Defense" (the two messages before "Status") before them. slot, done with
-        // the cursor's VRAM entry, carries the first.
+        // The picker borrows the status panel's labels: "HP/Max" over it,
+        // "Status" over the picks, "Attack" and "Defense" (the two messages
+        // before "Status") before them. slot, done with the cursor's VRAM
+        // entry, carries the first.
         slot = MsgPanelHpMaxLabel;
         mnTextDrawMessageAsTiles(slot, title, 16, 0);
-        // Each redraw shows both picks, and the description and cost of the one under the cursor.
+        // Each redraw shows both picks, and the description and cost of the one
+        // under the cursor.
         while (!done)
         {
             if (redraw != 0)
             {
                 redraw               = 0;
-                // Wrap both picks and the row; a step below 0 wraps through the unsigned sum.
+                // Wrap both picks and the row; a step below 0 wraps through the
+                // unsigned sum.
                 first                = (first + count) % count;
                 second               = (second + count) % count;
                 row                  = (row + 2) % 2;
@@ -165,27 +175,37 @@ void mnDebugSelectShortcuts(void)
                 mnWindowSpriteRedrawSavedRect(picks);
                 mnWindowDrawDividerLine(picks, 1, 2, 17, 2);
                 mnTextDrawMessageAsTiles(MsgPanelStatusLabel, picks, 48, 0);
-                mnTextDrawMessageAsTiles(list[first].ability + MsgAbilityName, picks, 56, 16);
-                mnTextDrawMessageAsTiles(list[second].ability + MsgAbilityName, picks, 56, 32);
-                mnTextDrawMessageAsTiles(MsgPanelStatusLabel - 2, picks, 16, 16);
-                mnTextDrawMessageAsTiles(MsgPanelStatusLabel - 1, picks, 16, 32);
-                mnTextDrawMessageAsTiles(list[first].member + MsgCharacterName, picks, 104, 16);
-                mnTextDrawMessageAsTiles(list[second].member + MsgCharacterName, picks, 104, 32);
+                mnTextDrawMessageAsTiles(
+                    list[first].ability + MsgAbilityName, picks, 56, 16);
+                mnTextDrawMessageAsTiles(
+                    list[second].ability + MsgAbilityName, picks, 56, 32);
+                mnTextDrawMessageAsTiles(
+                    MsgPanelStatusLabel - 2, picks, 16, 16);
+                mnTextDrawMessageAsTiles(
+                    MsgPanelStatusLabel - 1, picks, 16, 32);
+                mnTextDrawMessageAsTiles(
+                    list[first].member + MsgCharacterName, picks, 104, 16);
+                mnTextDrawMessageAsTiles(
+                    list[second].member + MsgCharacterName, picks, 104, 32);
                 mnWindowSpriteRedrawSavedRect(info);
-                // The second line: "You need more PP." and, from x 64, the Psynergy's cost.
+                // The second line: "You need more PP." and, from x 64, the
+                // Psynergy's cost.
                 mnTextDrawMessageAsTiles(MsgPsynergyNeedMorePp, info, 0, 16);
                 if (row != 0)
                 {
-                    cost    = gmAbilityGetDefinitionStub(list[second].ability)->ppCost;
+                    cost    = gmAbilityGetDefinitionStub(list[second].ability)
+                                  ->ppCost;
                     ability = list[second].ability;
                 }
                 else
                 {
-                    cost    = gmAbilityGetDefinitionStub(list[first].ability)->ppCost;
+                    cost =
+                        gmAbilityGetDefinitionStub(list[first].ability)->ppCost;
                     ability = list[first].ability;
                 }
                 mnTextDrawNumberAtOffset(cost, 2, info, 64, 16);
-                mnTextDrawMessageAsTiles(ability + MsgAbilityDescription, info, 0, 0);
+                mnTextDrawMessageAsTiles(
+                    ability + MsgAbilityDescription, info, 0, 0);
             }
             sySynch(1);
             if (PerRepeat & KEY_LEFT)
@@ -233,7 +253,8 @@ void mnDebugSelectShortcuts(void)
         MainRoutineStateWork.firstShortcut =
             (list[first].member << SHORTCUT_MEMBER_SHIFT) | list[first].ability;
         MainRoutineStateWork.secondShortcut =
-            (list[second].member << SHORTCUT_MEMBER_SHIFT) | list[second].ability;
+            (list[second].member << SHORTCUT_MEMBER_SHIFT)
+            | list[second].ability;
         mnWindowClose(picks, 1);
         mnWindowClose(title, 1);
         mnWindowClose(info, 1);
@@ -242,9 +263,9 @@ void mnDebugSelectShortcuts(void)
     syHeapRelease(list);
 }
 
-// Lists every Psynergy of the active party members as (party member, Psynergy) pairs in output and
-// returns how many. output must hold every party member's nonzero action slots; there is no
-// capacity argument.
+// Lists every Psynergy of the active party members as (party member, Psynergy)
+// pairs in output and returns how many. output must hold every party member's
+// nonzero action slots; there is no capacity argument.
 Sint32 mnPartyListPsynergy(ABILITY_LIST_ENTRY *output)
 {
     Uint16 memberIds[14];
@@ -261,8 +282,8 @@ Sint32 mnPartyListPsynergy(ABILITY_LIST_ENTRY *output)
 
         member = memberIds[i];
         unit   = gmUnitGetStub(member);
-        for (slotIndex = 0;
-             slotIndex < (Sint32)(sizeof(unit->psynergy) / sizeof(unit->psynergy[0]));
+        for (slotIndex = 0; slotIndex < (Sint32)(sizeof(unit->psynergy)
+                                                 / sizeof(unit->psynergy[0]));
              slotIndex++)
         {
             ability = unit->psynergy[slotIndex].encodedAction & ACTION_ID_MASK;
@@ -278,8 +299,8 @@ Sint32 mnPartyListPsynergy(ABILITY_LIST_ENTRY *output)
     return outputCount;
 }
 
-// Finds the two Psynergy shortcuts in a list from mnPartyListPsynergy, and returns their indexes (0
-// for one not found).
+// Finds the two Psynergy shortcuts in a list from mnPartyListPsynergy, and
+// returns their indexes (0 for one not found).
 void mnFindShortcutEntries(Uint32                   *firstIndex,
                            Uint32                   *secondIndex,
                            const ABILITY_LIST_ENTRY *entries)
@@ -294,7 +315,8 @@ void mnFindShortcutEntries(Uint32                   *firstIndex,
         if (entries[entryIndex].ability
                 == (MainRoutineStateWork.firstShortcut & SHORTCUT_ABILITY_MASK)
             && entries[entryIndex].member
-                   == (MainRoutineStateWork.firstShortcut >> SHORTCUT_MEMBER_SHIFT))
+                   == (MainRoutineStateWork.firstShortcut
+                       >> SHORTCUT_MEMBER_SHIFT))
         {
             *firstIndex = entryIndex;
             break;
@@ -306,7 +328,8 @@ void mnFindShortcutEntries(Uint32                   *firstIndex,
         if (entries[entryIndex].ability
                 == (MainRoutineStateWork.secondShortcut & SHORTCUT_ABILITY_MASK)
             && entries[entryIndex].member
-                   == (MainRoutineStateWork.secondShortcut >> SHORTCUT_MEMBER_SHIFT))
+                   == (MainRoutineStateWork.secondShortcut
+                       >> SHORTCUT_MEMBER_SHIFT))
         {
             *secondIndex = entryIndex;
             break;
@@ -320,16 +343,18 @@ void mnRunSelectionHook(void)
     mnDebugSelectShortcuts();
 }
 
-// The state block of HEAP_SLOT_SELECTION_STATE (SelectionStateWork): two VRAM cache entries with
-// their flags and a window, among fields nothing here uses. Only the two unused functions below
-// touch it.
+// The state block of HEAP_SLOT_SELECTION_STATE (SelectionStateWork): two VRAM
+// cache entries with their flags and a window, among fields nothing here uses.
+// Only the two unused functions below touch it.
 typedef struct SELECTION_STATE
 {
     Uint8   unusedBeforeFirst[70];
-    Uint16  firstActive;    // nonzero when firstResource is a VRAM cache entry to free on release
+    Uint16  firstActive;    // nonzero when firstResource is a VRAM cache entry
+                            // to free on release
     Uint16  firstResource;  // a VRAM cache entry
     Uint8   unusedBetweenResources[850 - 74];
-    Uint16  secondActive;   // nonzero when secondResource is a VRAM cache entry to free on release
+    Uint16  secondActive;   // nonzero when secondResource is a VRAM cache entry
+                            // to free on release
     Uint16  secondResource; // a VRAM cache entry
     Uint8   unusedBeforeWindow[4084 - 854];
     WINDOW *window;         // closed, and waited for, on release
@@ -338,18 +363,20 @@ typedef struct SELECTION_STATE
 
 STATIC_ASSERT(sizeof(SELECTION_STATE) == 4100);
 
-// Unused: allocates the state block of HEAP_SLOT_SELECTION_STATE and clears its two flags.
+// Unused: allocates the state block of HEAP_SLOT_SELECTION_STATE and clears its
+// two flags.
 UNUSED void mnAllocateSelectionState(void)
 {
     SELECTION_STATE *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_STATE, sizeof(SELECTION_STATE));
+    state               = syHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_STATE,
+                                                  sizeof(SELECTION_STATE));
     state->firstActive  = 0;
     state->secondActive = 0;
 }
 
-// Unused: closes the window of HEAP_SLOT_SELECTION_STATE's state block, frees the VRAM cache
-// entries its flags mark and frees the block.
+// Unused: closes the window of HEAP_SLOT_SELECTION_STATE's state block, frees
+// the VRAM cache entries its flags mark and frees the block.
 UNUSED void mnReleaseSelectionState(void)
 {
     SELECTION_STATE *state;

@@ -1,8 +1,9 @@
-// The second debug room of Psynergy tests, on the east side of the Psynergy test's map, where a
-// fire, a stake sunk flat and two posts stand: Douse and Pound take the fire away, Grind stands the
-// stake up and Tremor on it does nothing, talking to it scatters rocks, and a rope is coiled
-// between the posts. Its Burst row answers the Psynergy test's first Scoop spot, west of this
-// room's view, and its battle row a metatile behavior no metatile holds.
+// The second debug room of Psynergy tests, on the east side of the Psynergy
+// test's map, where a fire, a stake sunk flat and two posts stand: Douse and
+// Pound take the fire away, Grind stands the stake up and Tremor on it does
+// nothing, talking to it scatters rocks, and a rope is coiled between the
+// posts. Its Burst row answers the Psynergy test's first Scoop spot, west of
+// this room's view, and its battle row a metatile behavior no metatile holds.
 
 #include "field/field.h"
 #include "game/game.h"
@@ -19,9 +20,10 @@
 // The metatile behaviors the room's cues answer.
 typedef enum PSYNERGY_TEST2_METATILE_BEHAVIOR
 {
-    // A step here starts a battle; no metatile of the map holds it.
-    METATILE_BEHAVIOR_BATTLE_STEP = 30,
-    // The Psynergy test's first Scoop spot, metatile (10, 10), west of this room.
+    METATILE_BEHAVIOR_BATTLE_STEP = 30, // A step here starts a battle; no
+                                        // metatile of the map holds it.
+    // The Psynergy test's first Scoop spot, metatile (10, 10), west of this
+    // room.
     METATILE_BEHAVIOR_HOLE_SPOT   = 50
 } PSYNERGY_TEST2_METATILE_BEHAVIOR;
 
@@ -29,15 +31,17 @@ typedef enum PSYNERGY_TEST2_METATILE_BEHAVIOR
 typedef enum PSYNERGY_TEST2_ACTOR_ID
 {
     ACTOR_FIRE = ACTOR_FIRST_PLACED, // Douse and Pound take it off the map
-    ACTOR_STAKE,                     // Grind and Tremor are tried on it; talked to, rocks fly
-    ACTOR_FIRST_POST,                // the rope's first end; Lash at it does nothing
+    ACTOR_STAKE,                     // Grind and Tremor are tried on it; talked
+                                     // to, rocks fly
+    ACTOR_FIRST_POST,                // the rope's first end; Lash at it does
+                                     // nothing
     ACTOR_SECOND_POST,               // the rope's other end
 } PSYNERGY_TEST2_ACTOR_ID;
 
 #define ROCK_TICKS 20                // how long a rock flies
 
-// The rocks a talk scatters, in the menu's heap slot: the scenes' struct ROCK_STATE with each rock
-// read as a particle.
+// The rocks a talk scatters, in the menu's heap slot: the scenes' struct
+// ROCK_STATE with each rock read as a particle.
 typedef struct ROCK_PARTICLE_STATE
 {
     Uint8      tiles[ROCK_SHEET_BYTES];
@@ -48,10 +52,10 @@ typedef struct ROCK_PARTICLE_STATE
     Sint16     resource;
 } ROCK_PARTICLE_STATE;
 
-void                  dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
+void dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
 
-void                  dbPsynergyTest2StartRocks(void);
-void                  dbPsynergyTest2EndRocks(void);
+void dbPsynergyTest2StartRocks(void);
+void dbPsynergyTest2EndRocks(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -97,8 +101,9 @@ void dbPsynergyTest2GrindStake(void)
     fdActorSetAnimationById(ACTOR_STAKE, 3);
 }
 
-// Burst at METATILE_BEHAVIOR_HOLE_SPOT, as its great blast dies down, copies the 1 by 2 block of
-// metatiles at (49, 1) over (34, 1), and its metatile behaviors over (34, 3).
+// Burst at METATILE_BEHAVIOR_HOLE_SPOT, as its great blast dies down, copies
+// the 1 by 2 block of metatiles at (49, 1) over (34, 1), and its metatile
+// behaviors over (34, 3).
 void dbPsynergyTest2BurstMetatiles(Sint32 stage)
 {
     if (stage == BURST_STAGE_DYING_DOWN)
@@ -108,24 +113,27 @@ void dbPsynergyTest2BurstMetatiles(Sint32 stage)
     }
 }
 
-// Stepping onto METATILE_BEHAVIOR_BATTLE_STEP starts a battle, the first time only; no metatile
-// holds it, so it never runs.
+// Stepping onto METATILE_BEHAVIOR_BATTLE_STEP starts a battle, the first time
+// only; no metatile holds it, so it never runs.
 void dbPsynergyTest2StepIntoBattle(void)
 {
     if (!fdScriptGetFlag(FLAG_BATTLE_FOUGHT))
     {
         fdScriptSetFlag(FLAG_BATTLE_FOUGHT);
-        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_WORLD_MAP_BEACH_AND_GRASSLAND, 0);
+        fdRequestBattleFromEncounterTable(
+            ENCOUNTER_ZONE_WORLD_MAP_BEACH_AND_GRASSLAND, 0);
     }
 }
 
-// Talking to ACTOR_STAKE: twenty rocks burst out around it and fall for 20 ticks.
+// Talking to ACTOR_STAKE: twenty rocks burst out around it and fall for 20
+// ticks.
 void dbPsynergyTest2ScatterRocks(Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
     dbPsynergyTest2StartRocks();
-    dbPsynergyTest2SpawnRocks(actor->x.fixed, actor->y.fixed, actor->z.fixed, 20);
+    dbPsynergyTest2SpawnRocks(
+        actor->x.fixed, actor->y.fixed, actor->z.fixed, 20);
     sySynch(20);
     dbPsynergyTest2EndRocks();
 }
@@ -135,15 +143,15 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Fades the room in over the backdrop, sets the fast message speed, coils the rope and shows the
-// stake sunk flat.
+// Fades the room in over the backdrop, sets the fast message speed, coils the
+// rope and shows the stake sunk flat.
 Sint32 scInit(void)
 {
-    FIELD_STATE *state            = RamHeapSlots->fieldState;
+    FIELD_STATE *state        = RamHeapSlots->fieldState;
 
-    state->transition             = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    state->sceneAttributeHigh     = 0;
-    state->sceneAttributeLow      = 0;
+    state->transition         = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
+    state->sceneAttributeHigh = 0;
+    state->sceneAttributeLow  = 0;
     MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_FAST;
     fdRopeInit();
     // Coils rope 0 between the two posts.
@@ -157,8 +165,8 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Each tick of the rocks: each rock younger than ROCK_TICKS is drawn, its picture one of eight as
-// it ages, and falls.
+// Each tick of the rocks: each rock younger than ROCK_TICKS is drawn, its
+// picture one of eight as it ages, and falls.
 void dbPsynergyTest2UpdateRocks(void)
 {
     ROCK_PARTICLE_STATE *state    = RamHeapSlots->menuState;
@@ -171,7 +179,8 @@ void dbPsynergyTest2UpdateRocks(void)
     {
         if ((Uint32)particle->variant < ROCK_TICKS)
         {
-            sprite->oam.index = state->tileBase + ((particle->variant >> 2) & 7) * 8;
+            sprite->oam.index =
+                state->tileBase + ((particle->variant >> 2) & 7) * 8;
             fdEffectSpriteDrawAtWorldPos(sprite, particle);
             fdBattleEffectStepVector3(particle, 63, step);
             particle->variant++;
@@ -231,7 +240,9 @@ ACTOR_PLACE ActorPlacements[] = {
 };
 
 CUE SceneCues[] = {
-    {CUE_TALK, ACTOR_STAKE, CONDITION_ALWAYS, SCRIPT_REF(dbPsynergyTest2ScatterRocks)},
+    {CUE_TALK,
+     ACTOR_STAKE, CONDITION_ALWAYS,
+     SCRIPT_REF(dbPsynergyTest2ScatterRocks)},
     {CUE_STEP,
      METATILE_BEHAVIOR_BATTLE_STEP, CONDITION_ALWAYS,
      SCRIPT_REF(dbPsynergyTest2StepIntoBattle)},
@@ -254,8 +265,8 @@ CUE SceneCues[] = {
     {CUE_TABLE_END},
 };
 
-// Throws `count` rocks out of (x, y, z): each starts 8 pixels or more away at a random angle and
-// flies up and outward.
+// Throws `count` rocks out of (x, y, z): each starts 8 pixels or more away at a
+// random angle and flies up and outward.
 void dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
 {
     ROCK_PARTICLE_STATE *state = RamHeapSlots->menuState;
@@ -274,11 +285,13 @@ void dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
             rock->x       = x;
             rock->y       = y;
             rock->z       = z;
-            scFieldVectorAddPolarOffsetFX((syRandom() << 3) + toFIXED(8), angle, &rock->x);
+            scFieldVectorAddPolarOffsetFX(
+                (syRandom() << 3) + toFIXED(8), angle, &rock->x);
             rock->velocityX = 0;
             rock->velocityY = toFIXED(5);
             rock->velocityZ = 0;
-            scFieldVectorAddPolarOffsetFX((syRandom() << 1) + toFIXED(2), angle, &rock->velocityX);
+            scFieldVectorAddPolarOffsetFX(
+                (syRandom() << 1) + toFIXED(2), angle, &rock->velocityX);
             state->next++;
             state->next &= ROCK_COUNT - 1;
             i--;
@@ -286,15 +299,17 @@ void dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
     }
 }
 
-// Loads the rocks' tiles, hides every rock and starts dbPsynergyTest2UpdateRocks.
+// Loads the rocks' tiles, hides every rock and starts
+// dbPsynergyTest2UpdateRocks.
 void dbPsynergyTest2StartRocks(void)
 {
-    ROCK_PARTICLE_STATE *state = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_PARTICLE_STATE));
-    Sint32               entry;
-    Sint32               tile;
-    Sint32               i;
-    PARTICLE            *rock;
-    EFFECT_SPR          *sprite;
+    ROCK_PARTICLE_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_PARTICLE_STATE));
+    Sint32      entry;
+    Sint32      tile;
+    Sint32      i;
+    PARTICLE   *rock;
+    EFFECT_SPR *sprite;
 
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FALLING_ROCK), state);
     entry           = syVRAMCacheFindFreeEntry();
@@ -328,15 +343,21 @@ void dbPsynergyTest2EndRocks(void)
 }
 
 // Unused: the Psynergy test's dbPsynergyTestDigMetatiles again.
-UNUSED void dbPsynergyTest2DigMetatiles(
-    Sint32 stage, Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY)
+UNUSED void dbPsynergyTest2DigMetatiles(Sint32 stage,
+                                        Sint32 srcX,
+                                        Sint32 srcY,
+                                        Sint32 width,
+                                        Sint32 height,
+                                        Sint32 destX,
+                                        Sint32 destY)
 {
     if (stage == SCOOP_STAGE_DUG)
         fdMapGridCopyMetatiles(srcX, srcY, width, height, destX, destY);
 }
 
 // Unused: the Psynergy test's dbPsynergyTestGrowActor again.
-UNUSED void dbPsynergyTest2GrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
+UNUSED void
+dbPsynergyTest2GrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
 {
     ACTOR *actor;
     Sint32 scale;
@@ -364,7 +385,8 @@ UNUSED void dbPsynergyTest2GrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z
 }
 
 // Unused: the Psynergy test's dbPsynergyTestDropActor again.
-UNUSED void dbPsynergyTest2DropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
+UNUSED void
+dbPsynergyTest2DropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
 {
     ACTOR *actor;
 
@@ -380,13 +402,15 @@ UNUSED void dbPsynergyTest2DropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z
 }
 
 // Unused: the Psynergy test's dbPsynergyTestRaiseStatue again.
-UNUSED void dbPsynergyTest2RaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sint32 column)
+UNUSED void dbPsynergyTest2RaiseStatue(
+    Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sint32 column)
 {
     ACTOR *actor;
 
     if (stage == SCOOP_STAGE_DUG)
     {
-        actor = scFieldActorCreate(SPRITE_BROWN_BOULDER, toFIXED(x), 0, toFIXED(z));
+        actor =
+            scFieldActorCreate(SPRITE_BROWN_BOULDER, toFIXED(x), 0, toFIXED(z));
         if (actor != NULL)
         {
             fdActorSetSpriteFlags(actor, 0);
@@ -395,7 +419,8 @@ UNUSED void dbPsynergyTest2RaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 
     }
     if (stage == SCOOP_STAGE_DUG_UP)
     {
-        actor = (scFieldActorCreate(SPRITE_WINGED_STATUE, toFIXED(x), 0, toFIXED(z)));
+        actor = (scFieldActorCreate(
+            SPRITE_WINGED_STATUE, toFIXED(x), 0, toFIXED(z)));
         if (actor != NULL)
         {
             Sint32 scale;
@@ -414,7 +439,9 @@ UNUSED void dbPsynergyTest2RaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 
             }
             actor->scaleX = toFIXED(1);
             actor->scaleY = toFIXED(1);
-            actor->facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing + DEGtoANG(180);
+            actor->facing =
+                fdActorGet(MainRoutineStateWork.leaderActorId)->facing
+                + DEGtoANG(180);
             fdRequestBattleFromEncounterTable(row, column);
         }
     }

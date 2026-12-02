@@ -1,21 +1,23 @@
-// Enemy formations: choosing, levelling and building a formation's enemies and assigning their name
-// suffixes. Part of battle.c.
+// Enemy formations: choosing, levelling and building a formation's enemies and
+// assigning their name suffixes. Part of battle.c.
 
-// The formation a battle falls back on when its own is out of range or has no sure member: the
-// unused Echo alone, the first of the Djinni battles.
+// The formation a battle falls back on when its own is out of range or has no
+// sure member: the unused Echo alone, the first of the Djinni battles.
 #define FORMATION_FALLBACK       1
 // The random swaps that shuffle a FORMATION_LAYOUT_SHUFFLED formation.
 #define FORMATION_SHUFFLE_SWAPS  10
 
-// btFormationAverageLevel's reasons a formation may not be chosen: no member always appears, an
-// enemy in it is one the party has not defeated, or no member has a definition.
+// btFormationAverageLevel's reasons a formation may not be chosen: no member
+// always appears, an enemy in it is one the party has not defeated, or no
+// member has a definition.
 #define FORMATION_NO_SURE_MEMBER -1
 #define FORMATION_UNMET_ENEMY    -2
 #define FORMATION_NO_ENEMY       -3
 
-// Returns a formation's average enemy level for the monster battles, or a negative reason it may
-// not be chosen. Every enemy in it must have been defeated (ENEMY_DEFEATED_FLAG), unless
-// FLAG_MONSTER_BATTLE_ANY_ENEMY opens them all.
+// Returns a formation's average enemy level for the monster battles, or a
+// negative reason it may not be chosen. Every enemy in it must have been
+// defeated (ENEMY_DEFEATED_FLAG), unless FLAG_MONSTER_BATTLE_ANY_ENEMY opens
+// them all.
 Sint32 btFormationAverageLevel(Sint32 formationId)
 {
     FORMATION              *formation;
@@ -24,7 +26,8 @@ Sint32 btFormationAverageLevel(Sint32 formationId)
     Sint32                  enemyId;
     Sint32                  levelTotal;
     Sint32                  enemyCount;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
+    // touches.
     UNUSED Sint32           levels[7];
     enemyCount = 0;
     levelTotal = 0;
@@ -55,7 +58,8 @@ Sint32 btFormationAverageLevel(Sint32 formationId)
     return levelTotal / enemyCount;
 }
 
-// A formation that may be chosen for the party's level, with its enemies' average level.
+// A formation that may be chosen for the party's level, with its enemies'
+// average level.
 typedef struct FORMATION_CANDIDATE
 {
     Sint16 formationId; // the formation's row
@@ -66,22 +70,24 @@ typedef struct FORMATION_CANDIDATE
 #define FORMATION_POOL_SIZE       32
 // How far above the party's level a monster battle's formation may be.
 #define FORMATION_LEVEL_MARGIN    3
-// Above any formation's average level: where the search for the pool's lowest entry starts.
+// Above any formation's average level: where the search for the pool's lowest
+// entry starts.
 #define FORMATION_SCORE_ABOVE_ALL 999
 
-// Chooses a monster battle's formation for the party's level plus its winning streak, at random
-// among those at most FORMATION_LEVEL_MARGIN above it, and returns it with the levels its enemies
-// must gain in outMargin.
+// Chooses a monster battle's formation for the party's level plus its winning
+// streak, at random among those at most FORMATION_LEVEL_MARGIN above it, and
+// returns it with the levels its enemies must gain in outMargin.
 Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
 {
     Sint32               matchCount = 0;
-    FORMATION_CANDIDATE *pool       = syHeapAllocateEWRAM(FORMATION_POOL_SIZE * sizeof *pool);
-    Uint16               party[8];
-    Sint32               targetLevel = 0;
-    Sint32               unitCount   = btPartyPrepareMembers(party);
-    Sint32               i;
-    Sint32               poolIndex;
-    Sint32               result;
+    FORMATION_CANDIDATE *pool =
+        syHeapAllocateEWRAM(FORMATION_POOL_SIZE * sizeof *pool);
+    Uint16 party[8];
+    Sint32 targetLevel = 0;
+    Sint32 unitCount   = btPartyPrepareMembers(party);
+    Sint32 i;
+    Sint32 poolIndex;
+    Sint32 result;
 
     if (unitCount > 0)
     {
@@ -109,8 +115,9 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
     for (i = 0; i < FORMATION_POOL_SIZE; i++)
         pool[i].score = FORMATION_NO_SURE_MEMBER;
 
-    // A boss beaten in another of its forms marks one form beaten: the Serpent's four-beam one, the
-    // Knight's second, Moapa's third, and the Doom Dragon's first only once its last has fallen.
+    // A boss beaten in another of its forms marks one form beaten: the
+    // Serpent's four-beam one, the Knight's second, Moapa's third, and the Doom
+    // Dragon's first only once its last has fallen.
     if (syGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT)))
         syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_FOUR_BEAMS));
     if (syGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_ONE_BEAM)))
@@ -132,9 +139,10 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
     // Forget the defeated enemies the monster battles exclude.
     for (i = 0; i < ARRAY_COUNT(BattleFormationExcludedEnemies); i++)
         syGameFlagClear(ENEMY_DEFEATED_FLAG(BattleFormationExcludedEnemies[i]));
-    // BUG: the three enemies formations 241 to 248 are made of are set by their enemy ids, not
-    // their defeated flags, so they stay unavailable unless beaten, and FLAG_DJINNI(DJINNI_SPRITZ),
-    // FLAG_DJINNI(DJINNI_ETHER) and flag 0xe6 are set instead.
+    // BUG: the three enemies formations 241 to 248 are made of are set by their
+    // enemy ids, not their defeated flags, so they stay unavailable unless
+    // beaten, and FLAG_DJINNI(DJINNI_SPRITZ), FLAG_DJINNI(DJINNI_ETHER) and
+    // flag 0xe6 are set instead.
 #if FIX_MONSTER_BATTLE_DEFEATED_FLAGS
     syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_PUNCH_ANT));
     syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_GIANT_BAT));
@@ -145,8 +153,8 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
     syGameFlagSet(ENEMY_WILD_WOLF);
 #endif
 
-    // Each qualifying formation replaces the pool's lowest entry; empty entries score below any
-    // level, so the pool fills first.
+    // Each qualifying formation replaces the pool's lowest entry; empty entries
+    // score below any level, so the pool fills first.
     for (i = 0; (Uint32)i < FORMATION_COUNT; i++)
     {
         Sint32 score = btFormationAverageLevel(i);
@@ -197,8 +205,9 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
     return result;
 }
 
-// What an enemy gains a level (btEnemyAdjustLevel), each stat in tenths of a point: 9.7 HP, 1.5
-// PP, 12.3 Attack, 3.3 Defense and 5.1 Agility; and its element power in whole points.
+// What an enemy gains a level (btEnemyAdjustLevel), each stat in tenths of a
+// point: 9.7 HP, 1.5 PP, 12.3 Attack, 3.3 Defense and 5.1 Agility; and its
+// element power in whole points.
 #define HP_GAIN_TENTHS      97
 #define PP_GAIN_TENTHS      15
 #define ATTACK_GAIN_TENTHS  123
@@ -206,8 +215,8 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
 #define AGILITY_GAIN_TENTHS 51
 #define ELEMENT_POWER_GAIN  15
 
-// Raises an enemy by levels, or lowers it for a negative count, each stat by a fixed amount a level
-// and no lower than 70 percent of what it was.
+// Raises an enemy by levels, or lowers it for a negative count, each stat by a
+// fixed amount a level and no lower than 70 percent of what it was.
 UNREAD_RESULT btEnemyAdjustLevel(Sint32 unitId, Sint32 levels)
 {
     BATTLE_BASE_STATS *base = syHeapAllocateEWRAM(sizeof *base);
@@ -249,9 +258,9 @@ UNREAD_RESULT btEnemyAdjustLevel(Sint32 unitId, Sint32 levels)
     syHeapRelease(base);
 }
 
-// Raises a unit's base HP by half and base Attack and Defense by a quarter, at least 70 percent of
-// the old values and at most UNIT_ENEMY_HP_MAX and UNIT_STAT_MAX: an enemy on the HARD level
-// (FLAG_HARD_LEVEL).
+// Raises a unit's base HP by half and base Attack and Defense by a quarter, at
+// least 70 percent of the old values and at most UNIT_ENEMY_HP_MAX and
+// UNIT_STAT_MAX: an enemy on the HARD level (FLAG_HARD_LEVEL).
 void btUnitStrengthen(Sint32 unitId)
 {
     BATTLE_BASE_STATS *saved = syHeapAllocateEWRAM(sizeof *saved);
@@ -275,9 +284,10 @@ void btUnitStrengthen(Sint32 unitId)
 // The suffixes a kind's mask holds, one bit each.
 #define NAME_SUFFIX_MASK_BITS 32
 
-// Gives an enemy its name suffix, which tells it from others of its kind: digits abroad and the
-// alphabet in Japanese. The first of a kind goes without one (NAME_SUFFIX_COUNT) until a second
-// arrives. Returns -1 when five kinds are already listed.
+// Gives an enemy its name suffix, which tells it from others of its kind:
+// digits abroad and the alphabet in Japanese. The first of a kind goes without
+// one (NAME_SUFFIX_COUNT) until a second arrives. Returns -1 when five kinds
+// are already listed.
 Sint32 btEnemyClaimNameLetter(Sint32 enemyId, Sint32 unused)
 {
     BATTLE_STATE *battle;
@@ -302,17 +312,19 @@ Sint32 btEnemyClaimNameLetter(Sint32 enemyId, Sint32 unused)
             battle->nameLetterMasks[kindIndex] = 3;
             return ENEMY_LETTER_FIRST_TOO | 1;
         }
-        // The next suffix after the last given that is free; after 32 tries the last one tried is
-        // reused.
+        // The next suffix after the last given that is free; after 32 tries the
+        // last one tried is reused.
         for (; attempt < NAME_SUFFIX_MASK_BITS; attempt++)
         {
             battle->lastNameLetter[kindIndex] =
                 (battle->lastNameLetter[kindIndex] + 1) % NAME_SUFFIX_COUNT;
-            if ((battle->nameLetterMasks[kindIndex] & (1 << battle->lastNameLetter[kindIndex]))
+            if ((battle->nameLetterMasks[kindIndex]
+                 & (1 << battle->lastNameLetter[kindIndex]))
                 == 0)
                 break;
         }
-        battle->nameLetterMasks[kindIndex] |= 1 << battle->lastNameLetter[kindIndex];
+        battle->nameLetterMasks[kindIndex] |= 1
+                                           << battle->lastNameLetter[kindIndex];
         return battle->lastNameLetter[kindIndex];
     }
     if (kindCount <= 4)
@@ -356,8 +368,9 @@ UNREAD_RESULT btEnemyReleaseNameLetter(Sint32 unitId)
             break;
     }
 
-    // UB: an empty name shifts by NAME_SUFFIX_MASK_BITS, which the ARM turns into 0, so no suffix
-    // is freed. A name with no suffix instead uses its last character as one.
+    // UB: an empty name shifts by NAME_SUFFIX_MASK_BITS, which the ARM turns
+    // into 0, so no suffix is freed. A name with no suffix instead uses its
+    // last character as one.
     suffix = NAME_SUFFIX_MASK_BITS;
 #if FIX_UNDEFINED_SHIFT
     if (nameLength == 0)
@@ -368,8 +381,8 @@ UNREAD_RESULT btEnemyReleaseNameLetter(Sint32 unitId)
     battle->nameLetterMasks[index] &= ~(1 << suffix);
 }
 
-// Gives the first enemy of the kind on the field the first suffix (0), appended to its name, once a
-// second of its kind arrives.
+// Gives the first enemy of the kind on the field the first suffix (0), appended
+// to its name, once a second of its kind arrives.
 Sint32 btEnemyLetterFirstOfKind(Sint32 enemyId)
 {
     UNIT  *unit;
@@ -386,8 +399,8 @@ Sint32 btEnemyLetterFirstOfKind(Sint32 enemyId)
             continue;
         if (unit->enemyId != enemyId)
             continue;
-        // nameByte still holds BATTLE_SIDE_ENEMY here, used as the index after the suffix;
-        // nameIndex holds the terminator, 0.
+        // nameByte still holds BATTLE_SIDE_ENEMY here, used as the index after
+        // the suffix; nameIndex holds the terminator, 0.
         nameIndex = 0;
         if (unit->name[0] == 0)
         {
@@ -446,12 +459,14 @@ Sint32 btFormationGetRandomMember(Sint32 formationId)
     return choices[(syRandom() * count) >> 16];
 }
 
-// The enemy sprite slots an enemy takes: one for a small enemy, two for any other.
+// The enemy sprite slots an enemy takes: one for a small enemy, two for any
+// other.
 #define ENEMY_SLOTS_TAKEN(enemyId) (2 - (btSpriteIsSmall(enemyId) != 0))
 
-// Builds the battle's enemies from a formation and returns how many there are: each member its
-// fewest times and at random up to its most while the sprite slots hold them, laid out as the
-// formation says. A monster battle chooses the formation for the party's level instead.
+// Builds the battle's enemies from a formation and returns how many there are:
+// each member its fewest times and at random up to its most while the sprite
+// slots hold them, laid out as the formation says. A monster battle chooses the
+// formation for the party's level instead.
 Sint32 btFormationBuildEnemyList(Sint32 formationId)
 {
     Uint16       *enemyIds;
@@ -483,7 +498,8 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
     if ((Uint32)formationId >= FORMATION_COUNT)
         formationId = FORMATION_FALLBACK;
     formation = &Formations[formationId];
-    for (memberIndex = 0; memberIndex < FORMATION_MEMBERS && formation->minCounts[memberIndex] == 0;
+    for (memberIndex = 0; memberIndex < FORMATION_MEMBERS
+                          && formation->minCounts[memberIndex] == 0;
          memberIndex++)
         ;
     if (memberIndex == FORMATION_MEMBERS)
@@ -495,9 +511,10 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
     {
         if (formation->minCounts[i] != 0)
         {
-            Sint32 requiredSlots  = ENEMY_SLOTS_TAKEN(formation->memberIds[i] + ENEMY_ID_FIRST);
+            Sint32 requiredSlots =
+                ENEMY_SLOTS_TAKEN(formation->memberIds[i] + ENEMY_ID_FIRST);
 
-            freeSpriteSlots      -= requiredSlots * formation->minCounts[i];
+            freeSpriteSlots -= requiredSlots * formation->minCounts[i];
         }
     }
 
@@ -511,9 +528,10 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
         additionalRoom            = maximum - minimum;
         if (additionalRoom > 0)
         {
-            Sint32 memberSlots = ENEMY_SLOTS_TAKEN(formation->memberIds[i] + ENEMY_ID_FIRST);
+            Sint32 memberSlots =
+                ENEMY_SLOTS_TAKEN(formation->memberIds[i] + ENEMY_ID_FIRST);
 
-            fittingCount       = freeSpriteSlots / memberSlots;
+            fittingCount = freeSpriteSlots / memberSlots;
             if (fittingCount < additionalRoom)
                 additionalRoom = fittingCount;
             extraCounts[i] = ((additionalRoom + 1) * syRandom()) >> 16;
@@ -569,7 +587,8 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
                 Sint32 slot = memberOrder[i];
 
                 for (copyIndex = 0; copyIndex < memberCounts[slot]; copyIndex++)
-                    enemyIds[enemyCount++] = formation->memberIds[slot] + ENEMY_ID_FIRST;
+                    enemyIds[enemyCount++] =
+                        formation->memberIds[slot] + ENEMY_ID_FIRST;
             }
             break;
         case FORMATION_LAYOUT_INTERLEAVED:
@@ -586,8 +605,9 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
                 if (remainingKinds == 0)
                     break;
                 // One of the members still owed a copy, at random.
-                member                 = memberOrder[(syRandom() * remainingKinds) >> 16];
-                enemyIds[enemyCount++] = formation->memberIds[member] + ENEMY_ID_FIRST;
+                member = memberOrder[(syRandom() * remainingKinds) >> 16];
+                enemyIds[enemyCount++] =
+                    formation->memberIds[member] + ENEMY_ID_FIRST;
                 memberCounts[member]--;
             }
             break;
@@ -595,7 +615,8 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
             for (i = 0; i < FORMATION_MEMBERS; i++)
             {
                 for (copies = 0; copies < memberCounts[i]; copies++)
-                    enemyIds[enemyCount++] = formation->memberIds[i] + ENEMY_ID_FIRST;
+                    enemyIds[enemyCount++] =
+                        formation->memberIds[i] + ENEMY_ID_FIRST;
             }
             break;
     }
@@ -617,18 +638,21 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
 
             if (suffix & ENEMY_LETTER_FIRST_TOO)
                 btEnemyLetterFirstOfKind(enemyIds[i]);
-            gmBattleUnitSetStub(i + FIRST_ENEMY_UNIT, enemyIds[i], suffix & ENEMY_LETTER_MASK);
+            gmBattleUnitSetStub(
+                i + FIRST_ENEMY_UNIT, enemyIds[i], suffix & ENEMY_LETTER_MASK);
             unit = gmUnitGet(i + FIRST_ENEMY_UNIT);
             if (levelAdjustment != 0)
                 btEnemyAdjustLevel(i + FIRST_ENEMY_UNIT, levelAdjustment);
-            else if (!syGameFlagGet(FLAG_MONSTER_BATTLE) && syGameFlagGet(FLAG_HARD_LEVEL))
+            else if (!syGameFlagGet(FLAG_MONSTER_BATTLE)
+                     && syGameFlagGet(FLAG_HARD_LEVEL))
                 btUnitStrengthen(i + FIRST_ENEMY_UNIT);
-            // Poseidon fights behind his force field, but not in the monster battles.
+            // Poseidon fights behind his force field, but not in the monster
+            // battles.
             battle->forceField = 0;
             enemyId            = unit->enemyId;
             switch (enemyId)
             {
-                case ENEMY_POSEIDON:
+                case ENEMY_POSEIDON              :
                 case ENEMY_POSEIDON_SECOND_ACTION:
                 case ENEMY_POSEIDON_3:
                     if (!syGameFlagGet(FLAG_MONSTER_BATTLE))

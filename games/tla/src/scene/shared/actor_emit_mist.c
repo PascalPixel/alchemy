@@ -1,6 +1,7 @@
-// Mist about an actor, as the leader walks into Aqua Rock's waterfall: every other tick a dust
-// cloud at 0.8 of its size, white and pale blue by turns, sinks from 26 pixels above it at up
-// to 1.4 pixels a tick, the clouds sweeping from 8 pixels right of it to 7 left every 16 ticks.
+// Mist about an actor, as the leader walks into Aqua Rock's waterfall: every
+// other tick a dust cloud at 0.8 of its size, white and pale blue by turns,
+// sinks from 26 pixels above it at up to 1.4 pixels a tick, the clouds sweeping
+// from 8 pixels right of it to 7 left every 16 ticks.
 Sint32 scActorEmitMist(ACTOR *actor)
 {
     EFFECT_OPTIONS mist;
@@ -26,7 +27,8 @@ Sint32 scActorEmitMist(ACTOR *actor)
                            0,
                            -drift,
                            0,
-                           EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY | EFFECT_USE_START_SCALE,
+                           EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY
+                               | EFFECT_USE_START_SCALE,
                            &mist);
     }
     return 0;

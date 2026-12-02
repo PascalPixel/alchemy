@@ -3,12 +3,13 @@
 // The eruption's modes (btEffectRunEruption).
 typedef enum ERUPTION_MODE
 {
-    ERUPTION_BLAST,     // fire streak colours; the variant picks the counts and the targets recoil
+    ERUPTION_BLAST,     // fire streak colours; the variant picks the counts and
+                        // the targets recoil
     ERUPTION_SMOKE_BOMB // greys, with Mad Blast's counts
 } ERUPTION_MODE;
 
-// A fountain of grey motes and puffs of smoke bursts up beside the targets and falls back, flashing
-// each target.
+// A fountain of grey motes and puffs of smoke bursts up beside the targets and
+// falls back, flashing each target.
 //
 // Abilities: Smoke Bomb, Sleep Bomb.
 void btEffectRunSmokeBomb(BATTLE_EFFECT_PARM *args)
@@ -16,8 +17,8 @@ void btEffectRunSmokeBomb(BATTLE_EFFECT_PARM *args)
     btEffectRunEruption(args, ERUPTION_SMOKE_BOMB);
 }
 
-// A fountain of fire-coloured motes and puffs of smoke bursts up beside the targets and falls back,
-// flashing each target and making it recoil.
+// A fountain of fire-coloured motes and puffs of smoke bursts up beside the
+// targets and falls back, flashing each target and making it recoil.
 //
 // Abilities: Blast, Mad Blast, Fiery Blast.
 void btEffectRunBlast(BATTLE_EFFECT_PARM *args)
@@ -36,16 +37,18 @@ enum
 // The mote pictures in the sprite sheet: two sets, MOTE_SET_BYTES apart.
 #define ERUPTION_MOTE_PICTURES 12800
 
-// The puffs of smoke given a start; the variant's ERUPTION_FIELD_PUFFS of them are thrown.
+// The puffs of smoke given a start; the variant's ERUPTION_FIELD_PUFFS of them
+// are thrown.
 #define ERUPTION_PUFFS         32
-// A puff shows each of its seven pictures (EruptionPuffPictures) for three ticks, then is gone.
+// A puff shows each of its seven pictures (EruptionPuffPictures) for three
+// ticks, then is gone.
 #define ERUPTION_PUFF_TICKS    21
-// A mote is drawn ERUPTION_MOTE_LARGEST pixels wide (and twice as tall) at MOTE_DEPTH_NEAR or
-// nearer, a size smaller for every MOTE_DEPTH_STEP farther.
+// A mote is drawn ERUPTION_MOTE_LARGEST pixels wide (and twice as tall) at
+// MOTE_DEPTH_NEAR or nearer, a size smaller for every MOTE_DEPTH_STEP farther.
 #define ERUPTION_MOTE_LARGEST  9
 
-// A fountain of motes and puffs of smoke bursts up beside the targets and falls back, hitting the
-// targets one after another.
+// A fountain of motes and puffs of smoke bursts up beside the targets and falls
+// back, hitting the targets one after another.
 void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state;
@@ -75,8 +78,9 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     else
     {
-        syWordsCopy(
-            BG_PLTT, syResourceGetTableEntry(RESOURCE_FIRE_STREAK_SHEET), SHEET_PALETTE_BYTES);
+        syWordsCopy(BG_PLTT,
+                    syResourceGetTableEntry(RESOURCE_FIRE_STREAK_SHEET),
+                    SHEET_PALETTE_BYTES);
         variant = state->args->variant;
     }
 
@@ -114,11 +118,14 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
         mote->variant = 0;
     }
 
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
-    for (frame = 0; frame != EruptionCounts[variant][ERUPTION_FIELD_TICKS]; frame++)
+    for (frame = 0; frame != EruptionCounts[variant][ERUPTION_FIELD_TICKS];
+         frame++)
     {
         BATTLE_CAMERA *camera = BattleCameraWork;
 
@@ -141,16 +148,19 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 screen.x >>= 1;
                 screen.x  += state->args->side * 32 - 16;
                 CLAMP(screen.depth, MOTE_DEPTH_NEAR, MOTE_DEPTH_FAR);
-                size = ERUPTION_MOTE_LARGEST - (screen.depth - MOTE_DEPTH_NEAR) / MOTE_DEPTH_STEP;
+                size = ERUPTION_MOTE_LARGEST
+                     - (screen.depth - MOTE_DEPTH_NEAR) / MOTE_DEPTH_STEP;
                 draw[0](canvas,
                         state->sheet
-                            + (BattleEffectMotePictures[size - 1] + (i & 1) * MOTE_SET_BYTES)
+                            + (BattleEffectMotePictures[size - 1]
+                               + (i & 1) * MOTE_SET_BYTES)
                             + ERUPTION_MOTE_PICTURES,
                         screen.x - size / 2,
                         screen.y - size,
                         size,
                         size * 2);
-                btParticleAdvanceWithGravity3D(mote, PARTICLE_DAMPING_NONE, -toFIXED(1) / 8);
+                btParticleAdvanceWithGravity3D(
+                    mote, PARTICLE_DAMPING_NONE, -toFIXED(1) / 8);
             }
         }
 
@@ -166,12 +176,14 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     btProjectionPoint(puff, &screen);
                     screen.x >>= 1;
                     screen.x  += state->args->side * 32 - 16;
-                    if (puff->variant >= 0 && puff->variant < ERUPTION_PUFF_TICKS)
+                    if (puff->variant >= 0
+                        && puff->variant < ERUPTION_PUFF_TICKS)
                     {
                         Sint32 picture = puff->variant / 3;
                         Uint32 width;
 
-                        // UB: width is assigned in one argument and read in another.
+                        // UB: width is assigned in one argument and read in
+                        // another.
 #if FIX_UNSEQUENCED_SIDE_EFFECT
                         width = EruptionPuffSizes[picture];
                         draw[0](canvas,
@@ -181,17 +193,20 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 width,
                                 width);
 #else
-                        draw[0](canvas,
-                                state->sheet + EruptionPuffPictures[picture],
-                                screen.x - ((width = EruptionPuffSizes[picture]) >> 1),
-                                screen.y - (width >> 1),
-                                width,
-                                width);
+                        draw[0](
+                            canvas,
+                            state->sheet + EruptionPuffPictures[picture],
+                            screen.x
+                                - ((width = EruptionPuffSizes[picture]) >> 1),
+                            screen.y - (width >> 1),
+                            width,
+                            width);
 #endif
                     }
                     if (puff->variant < ERUPTION_PUFF_TICKS)
                         puff->variant++;
-                    btParticleAdvanceWithGravity3D(puff, PARTICLE_DAMPING_NONE, -toFIXED(1) / 8);
+                    btParticleAdvanceWithGravity3D(
+                        puff, PARTICLE_DAMPING_NONE, -toFIXED(1) / 8);
                 }
             }
         }
@@ -203,9 +218,13 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 if (frame == i + 6)
                 {
-                    btEffectTintBattler(
-                        state->args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 10);
-                    btMotionApplyKnockbackStub(state->args->targets[i], KNOCKBACK_LEAP);
+                    btEffectTintBattler(state->args->targets[i],
+                                        SPRITE_COLOR_WHITE,
+                                        POSE_DAMAGE,
+                                        i,
+                                        10);
+                    btMotionApplyKnockbackStub(state->args->targets[i],
+                                               KNOCKBACK_LEAP);
                 }
             }
         }
@@ -214,8 +233,11 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
             EFFECT_FOR_EACH_TARGET(i, state->args)
             {
                 if (frame == i + 6)
-                    btEffectTintBattler(
-                        state->args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 10);
+                    btEffectTintBattler(state->args->targets[i],
+                                        SPRITE_COLOR_WHITE,
+                                        POSE_DAMAGE,
+                                        i,
+                                        10);
             }
         }
         if (frame == 2)
@@ -227,8 +249,9 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
 
-// Creates the `count` sprites a summon's figure is drawn from, all of sprite `spriteId`, into
-// state->sprites: sprite n plays animation n, its piece of the figure, at BG priority `priority`.
+// Creates the `count` sprites a summon's figure is drawn from, all of sprite
+// `spriteId`, into state->sprites: sprite n plays animation n, its piece of the
+// figure, at BG priority `priority`.
 void btEffectCreateSprites(Sint32 count, Sint32 spriteId, Uint32 priority)
 {
     BATTLE_EFFECT_STATE *state = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
@@ -252,7 +275,8 @@ void btEffectCreateSprites(Sint32 count, Sint32 spriteId, Uint32 priority)
     }
 }
 
-// Does nothing; Annihilation calls it 10,000 times as a busy wait (btEffectCallNoOperation).
+// Does nothing; Annihilation calls it 10,000 times as a busy wait
+// (btEffectCallNoOperation).
 void btEffectNoOperation(void)
 {
 }

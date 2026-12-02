@@ -1,5 +1,6 @@
-// The 165 enemies, by enemy id less ENEMY_ID_FIRST. Each name is the English release's; the name
-// field itself is blank, and gmBattleUnitSet takes the name from the messages.
+// The 165 enemies, by enemy id less ENEMY_ID_FIRST. Each name is the English
+// release's; the name field itself is blank, and gmBattleUnitSet takes the name
+// from the messages.
 
 #include "ability_ids.h"
 #include "item_ids.h"

@@ -1,16 +1,19 @@
-// The Mars Lighthouse's central hall, the four ledges in the rain that lead from it to the element
-// towers, and the beacon ledge at the top of each tower, all sharing this overlay.
+// The Mars Lighthouse's central hall, the four ledges in the rain that lead
+// from it to the element towers, and the beacon ledge at the top of each tower,
+// all sharing this overlay.
 //
-// Felix reaches the hall up the stairs from the lighthouse's entrance. The great dragon statue at
-// its head speaks as he steps in: without the Mars Star it tells him to begone; with it, once the
-// lighthouse has thawed, it bids him set the four spirits aflame. Four inscriptions hang beside the
-// statue, two on the floor by its chin and two on the gallery by its head, naming the peoples who
-// ruled earth, water, fire and wind. Each tower comes out on a beacon ledge in the rain, where
-// Blaze at the torch lights that element's flame. Each flame lit burns on one of the hall's four
-// robed statues and makes its element's inscription glow. With all four lit the statue says the
-// heavens await, a fireball from its mouth breaks the floor before it to show a round carving, and
-// Teleport there carries the party up to the aerie. Once the lighthouse has thawed, the gallery's
-// arched doorways light purple as Felix walks up to them.
+// Felix reaches the hall up the stairs from the lighthouse's entrance. The
+// great dragon statue at its head speaks as he steps in: without the Mars Star
+// it tells him to begone; with it, once the lighthouse has thawed, it bids him
+// set the four spirits aflame. Four inscriptions hang beside the statue, two on
+// the floor by its chin and two on the gallery by its head, naming the peoples
+// who ruled earth, water, fire and wind. Each tower comes out on a beacon ledge
+// in the rain, where Blaze at the torch lights that element's flame. Each flame
+// lit burns on one of the hall's four robed statues and makes its element's
+// inscription glow. With all four lit the statue says the heavens await, a
+// fireball from its mouth breaks the floor before it to show a round carving,
+// and Teleport there carries the party up to the aerie. Once the lighthouse has
+// thawed, the gallery's arched doorways light purple as Felix walks up to them.
 
 #include "graphics/palette_buffers.h"
 #include "item_ids.h"
@@ -39,8 +42,9 @@
 // "If you do not hold the star, you shall not ascend to the heavens... Begone!"
 #define FLAG_TOLD_TO_BEGONE       0xa2f
 
-// The hall's own entrances, through its four doorways: arriving from the passage toward each
-// element's tower, the party comes in under that doorway's arch with its light shown.
+// The hall's own entrances, through its four doorways: arriving from the
+// passage toward each element's tower, the party comes in under that doorway's
+// arch with its light shown.
 enum
 {
     ENTRANCE_THROUGH_VENUS_DOORWAY   = 8,
@@ -49,8 +53,9 @@ enum
     ENTRANCE_THROUGH_JUPITER_DOORWAY = 14
 };
 
-// The step metatiles before the hall's doorways, two to each in the doorways' order: the metatile
-// under the arch, which fades its light in, then the metatiles beside it, which fade it out.
+// The step metatiles before the hall's doorways, two to each in the doorways'
+// order: the metatile under the arch, which fades its light in, then the
+// metatiles beside it, which fade it out.
 enum
 {
     METATILE_BEHAVIOR_VENUS_DOORWAY   = 20,
@@ -59,7 +64,8 @@ enum
     METATILE_BEHAVIOR_JUPITER_DOORWAY = 26
 };
 
-// The hall's doorways, in the order of their step metatiles (MarsLighthouseHallDoorway).
+// The hall's doorways, in the order of their step metatiles
+// (MarsLighthouseHallDoorway).
 enum
 {
     DOORWAY_VENUS,
@@ -68,8 +74,9 @@ enum
     DOORWAY_JUPITER
 };
 
-// The hall's other metatiles: the carving Teleport is cast on, the four inscriptions, and the steps
-// up from the stairs where the dragon statue speaks.
+// The hall's other metatiles: the carving Teleport is cast on, the four
+// inscriptions, and the steps up from the stairs where the dragon statue
+// speaks.
 enum
 {
     METATILE_AERIE_CARVING     = 1,
@@ -83,20 +90,20 @@ enum
 // The beacon ledge's doorway back into its tower.
 #define METATILE_LEDGE_DOORWAY      1
 
-// The inscriptions' colours: BG palettes 8 and 9 hold six for each element, the hall's four
-// inscriptions glowing in them once that element's flame is lit, and the ledge's inscription takes
-// its tower's six into palette 13.
+// The inscriptions' colours: BG palettes 8 and 9 hold six for each element, the
+// hall's four inscriptions glowing in them once that element's flame is lit,
+// and the ledge's inscription takes its tower's six into palette 13.
 #define INSCRIPTION_FIRST_PALETTE   8
 #define LEDGE_INSCRIPTION_PALETTE   13
 // The hall's palette whose last six colours are an unlit inscription's.
 #define UNLIT_INSCRIPTION_PALETTE   2
-// An inscription's glow: a run of INSCRIPTION_GLOW_COLORS colours that turns round, one colour on
-// every INSCRIPTION_GLOW_STEP_TICKS ticks.
+// An inscription's glow: a run of INSCRIPTION_GLOW_COLORS colours that turns
+// round, one colour on every INSCRIPTION_GLOW_STEP_TICKS ticks.
 #define INSCRIPTION_GLOW_COLORS     6
 #define INSCRIPTION_GLOW_STEP_TICKS 8
 
-// The first of each element's six colours in palettes 8 and 9, and of the ledge inscription's in
-// palette 13.
+// The first of each element's six colours in palettes 8 and 9, and of the ledge
+// inscription's in palette 13.
 enum
 {
     JUPITER_GLOW = 4,
@@ -115,8 +122,8 @@ enum
     FLAME_ANIMATION_MERCURY = 5
 };
 
-// The beacon ledge: the torch Blaze is cast at, tinted to its tower's element, its flame, the point
-// above it Blaze reaches, and two dragon statues.
+// The beacon ledge: the torch Blaze is cast at, tinted to its tower's element,
+// its flame, the point above it Blaze reaches, and two dragon statues.
 enum
 {
     ACTOR_LEDGE_TORCH        = 8,
@@ -124,8 +131,9 @@ enum
     ACTOR_LEDGE_BLAZE_TARGET = 10
 };
 
-// The hall: four robed statues (actors 8 to 11), the four elements' flames on them, shown once lit,
-// and the dragon statue's mouth, which lets fall the fireball that breaks the floor.
+// The hall: four robed statues (actors 8 to 11), the four elements' flames on
+// them, shown once lit, and the dragon statue's mouth, which lets fall the
+// fireball that breaks the floor.
 enum
 {
     ACTOR_VENUS_FLAME   = 12,
@@ -139,17 +147,21 @@ enum
 struct ACTOR;
 struct VECTOR3;
 
-Sint32 fdLeaderKnockBack(void);
+Sint32        fdLeaderKnockBack(void);
 
-Sint32 scFireballCarryLeader(void);
-void   fdActorLaunchAhead(ACTOR *self);
+Sint32        scFireballCarryLeader(void);
+void          fdActorLaunchAhead(ACTOR *self);
 
-void   scTeleportStartShimmer(void);
+void          scTeleportStartShimmer(void);
 
-void   scMarsLighthouseHallFadeDoorway(void);
+void          scMarsLighthouseHallFadeDoorway(void);
 
-void   scMarsLighthouseHallBreakFloorTile(
-      Sint32 x, Sint32 z, Sint32 srcX, Sint32 srcY, Sint32 metatileX, Sint32 metatileY);
+void          scMarsLighthouseHallBreakFloorTile(Sint32 x,
+                                                 Sint32 z,
+                                                 Sint32 srcX,
+                                                 Sint32 srcY,
+                                                 Sint32 metatileX,
+                                                 Sint32 metatileY);
 
 void          scMarsLighthouseHallCycleLedgeInscription(void);
 
@@ -186,23 +198,24 @@ Uint16 *PaletteColors             BSS_DATA;
 Uint16 *PaletteCycleColors        BSS_DATA;
 Uint16 PaletteCycleLength         BSS_DATA;
 Uint16 PaletteCycleIndex BSS_DATA ALIGNED(4);
-// The beacon ledge inscription's colours: the element palettes as loaded, the palette the glow is
-// built in, and the inscription's own palette as loaded.
-Uint16 MarsLighthouseHallLedgeElementColors[2 * PALETTE_COLORS] BSS_DATA ALIGNED(4);
+// The beacon ledge inscription's colours: the element palettes as loaded, the
+// palette the glow is built in, and the inscription's own palette as loaded.
+Uint16 MarsLighthouseHallLedgeElementColors[2 * PALETTE_COLORS] BSS_DATA
+       ALIGNED(4);
 Uint16 MarsLighthouseHallLedgePalette[2 * PALETTE_COLORS] BSS_DATA;
 Uint16 MarsLighthouseHallLedgeSavedPalette[PALETTE_COLORS] BSS_DATA;
 HALL_COL MarsLighthouseHallHallElementColors BSS_DATA;
 HALL_COL MarsLighthouseHallHallPalette       BSS_DATA;
-// BG palette 2's first ten colours; it is saved whole, with the unlit inscription colours after
-// them.
-Uint16                                       MarsLighthouseHallHallSavedPalette[10] BSS_DATA;
-Uint16                                       MarsLighthouseHallUnlitInscriptionColors[6] BSS_DATA;
-Sint16 MarsLighthouseHallDoorwayBlend        BSS_DATA;
-Sint16 MarsLighthouseHallDoorwayBlendTarget  BSS_DATA;
-Sint16 MarsLighthouseHallDoorway             BSS_DATA;
-Sint16 MarsLighthouseHallDoorwayStep         BSS_DATA;
+// BG palette 2's first ten colours; it is saved whole, with the unlit
+// inscription colours after them.
+Uint16 MarsLighthouseHallHallSavedPalette[10] BSS_DATA;
+Uint16 MarsLighthouseHallUnlitInscriptionColors[6] BSS_DATA;
+Sint16 MarsLighthouseHallDoorwayBlend       BSS_DATA;
+Sint16 MarsLighthouseHallDoorwayBlendTarget BSS_DATA;
+Sint16 MarsLighthouseHallDoorway            BSS_DATA;
+Sint16 MarsLighthouseHallDoorwayStep        BSS_DATA;
 
-const SCENE_ENTRANCE                        *scGetEntrances(void)
+const SCENE_ENTRANCE                       *scGetEntrances(void)
 {
     return SceneEntrances;
 }
@@ -219,8 +232,8 @@ const Uint32 *scGetExits(void)
 
 void   scTeleportStopShimmer(void);
 
-// A script call of the beacon ledge's torch and of Blaze's mark above it: they stand without a
-// shadow.
+// A script call of the beacon ledge's torch and of Blaze's mark above it: they
+// stand without a shadow.
 Sint32 scMarsLighthouseHallSetUpTorch(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
@@ -264,9 +277,9 @@ void               scTeleportStartFastShimmer(void);
 Bool               scActorIsAbove(ACTOR *a, ACTOR *b);
 void               scFlameThrowerUpdateSpark(ACTOR *actor);
 void               scActorSetupScripted(ACTOR *actor);
-void               scMarsLighthouseHallSpawnFlamePuff(Sint32 x, Sint32 z, Sint32 kind);
-void               scActorHoldDuringScript(ACTOR *actor);
-void               fdTeleportPlayWhirl(void);
+void scMarsLighthouseHallSpawnFlamePuff(Sint32 x, Sint32 z, Sint32 kind);
+void scActorHoldDuringScript(ACTOR *actor);
+void fdTeleportPlayWhirl(void);
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -281,8 +294,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 extern Sint32 MarsLighthouseHallLedgeCycleTick;
 
-// Each tick on the beacon ledge: once its flame is lit, the inscription on the wall behind it glows
-// in its element's colours, turning round.
+// Each tick on the beacon ledge: once its flame is lit, the inscription on the
+// wall behind it glows in its element's colours, turning round.
 void          scMarsLighthouseHallCycleLedgeInscription(void)
 {
     Sint32       entrance = MainRoutineStateWork.entrance;
@@ -309,41 +322,45 @@ void          scMarsLighthouseHallCycleLedgeInscription(void)
                          sizeof(MarsLighthouseHallLedgeElementColors));
         MarsLighthouseHallLedgeCycleTick = 0;
     }
-    base = MarsLighthouseHallLedgeCycleTick / INSCRIPTION_GLOW_STEP_TICKS % INSCRIPTION_GLOW_COLORS;
+    base = MarsLighthouseHallLedgeCycleTick / INSCRIPTION_GLOW_STEP_TICKS
+         % INSCRIPTION_GLOW_COLORS;
     syWordsCopyEntry(MarsLighthouseHallLedgePalette,
                      MarsLighthouseHallLedgeSavedPalette,
                      sizeof(MarsLighthouseHallLedgeSavedPalette));
-    if (entrance == MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_VENUS_TOWER
+    if (entrance
+            == MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_VENUS_TOWER
         && fdScriptGetFlag(FLAG_VENUS_FLAME_LIT))
     {
         for (i = 0; i < INSCRIPTION_GLOW_COLORS; i++)
             MarsLighthouseHallLedgePalette[LEDGE_GLOW + i] =
-                MarsLighthouseHallLedgeElementColors[VENUS_GLOW
-                                                     + (base + i) % INSCRIPTION_GLOW_COLORS];
+                MarsLighthouseHallLedgeElementColors
+                    [VENUS_GLOW + (base + i) % INSCRIPTION_GLOW_COLORS];
     }
-    if (entrance == MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_MERCURY_TOWER
+    if (entrance
+            == MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_MERCURY_TOWER
         && fdScriptGetFlag(FLAG_MERCURY_FLAME_LIT))
     {
         for (i = 0; i < INSCRIPTION_GLOW_COLORS; i++)
             MarsLighthouseHallLedgePalette[LEDGE_GLOW + i] =
-                MarsLighthouseHallLedgeElementColors[MERCURY_GLOW
-                                                     + (base + i) % INSCRIPTION_GLOW_COLORS];
+                MarsLighthouseHallLedgeElementColors
+                    [MERCURY_GLOW + (base + i) % INSCRIPTION_GLOW_COLORS];
     }
     if (entrance == MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_MARS_TOWER
         && fdScriptGetFlag(FLAG_MARS_FLAME_LIT))
     {
         for (i = 0; i < INSCRIPTION_GLOW_COLORS; i++)
             MarsLighthouseHallLedgePalette[LEDGE_GLOW + i] =
-                MarsLighthouseHallLedgeElementColors[MARS_GLOW
-                                                     + (base + i) % INSCRIPTION_GLOW_COLORS];
+                MarsLighthouseHallLedgeElementColors
+                    [MARS_GLOW + (base + i) % INSCRIPTION_GLOW_COLORS];
     }
-    if (entrance == MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_JUPITER_TOWER
+    if (entrance
+            == MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_JUPITER_TOWER
         && fdScriptGetFlag(FLAG_JUPITER_FLAME_LIT))
     {
         for (i = 0; i < INSCRIPTION_GLOW_COLORS; i++)
             MarsLighthouseHallLedgePalette[LEDGE_GLOW + i] =
-                MarsLighthouseHallLedgeElementColors[JUPITER_GLOW
-                                                     + (base + i) % INSCRIPTION_GLOW_COLORS];
+                MarsLighthouseHallLedgeElementColors
+                    [JUPITER_GLOW + (base + i) % INSCRIPTION_GLOW_COLORS];
     }
     IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(LEDGE_INSCRIPTION_PALETTE, 0),
                         (Uint32)MarsLighthouseHallLedgePalette,
@@ -351,17 +368,17 @@ void          scMarsLighthouseHallCycleLedgeInscription(void)
     MarsLighthouseHallLedgeCycleTick++;
 }
 
-// Walking back into the doorway at the top of the beacon ledge's steps (metatile (31, 17)) takes
-// Felix back into the tower he came up through.
+// Walking back into the doorway at the top of the beacon ledge's steps
+// (metatile (31, 17)) takes Felix back into the tower he came up through.
 void scMarsLighthouseHallLeaveLedge(void)
 {
     fdScriptPlaySound(SE_MAP_EXIT);
     scFieldScriptSetExitRequest(MainRoutineStateWork.entrance);
 }
 
-// Nothing visible happens yet when Felix casts Blaze at the torch on the beacon ledge; the game
-// only marks this cast's jet of flame as the long one, so that it carries past the torch up to the
-// beacon flame.
+// Nothing visible happens yet when Felix casts Blaze at the torch on the beacon
+// ledge; the game only marks this cast's jet of flame as the long one, so that
+// it carries past the torch up to the beacon flame.
 void scMarsLighthouseHallStartBlazeOnTorch(void)
 {
     FIELD_STATE *event    = RamHeapSlots->fieldState;
@@ -369,16 +386,16 @@ void scMarsLighthouseHallStartBlazeOnTorch(void)
     event->blazeLongSpray = 1;
 }
 
-// As Felix's Blaze on the beacon ledge's torch flies on past it, the camera follows the fire up to
-// the unlit beacon.
+// As Felix's Blaze on the beacon ledge's torch flies on past it, the camera
+// follows the fire up to the unlit beacon.
 void scMarsLighthouseHallWatchBlazeReachFlame(void)
 {
     fdCameraMoveToActorById(ACTOR_LEDGE_BLAZE_TARGET, 1);
     fdCameraWaitForArrival();
 }
 
-// Blaze reaches the beacon above the ledge's torch: the screen flashes white with a chime, and the
-// beacon of the tower Felix came up through is lit.
+// Blaze reaches the beacon above the ledge's torch: the screen flashes white
+// with a chime, and the beacon of the tower Felix came up through is lit.
 void scMarsLighthouseHallLightFlame(void)
 {
     FIELD_STATE *state;
@@ -416,8 +433,8 @@ void scMarsLighthouseHallLightFlame(void)
 
 extern Sint32 MarsLighthouseHallHallCycleTick;
 
-// Each tick in the hall: the inscription of each element whose flame is lit glows in its colours,
-// turning round, and the others show unlit.
+// Each tick in the hall: the inscription of each element whose flame is lit
+// glows in its colours, turning round, and the others show unlit.
 void          scMarsLighthouseHallCycleHallInscriptions(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -443,7 +460,8 @@ void          scMarsLighthouseHallCycleHallInscriptions(void)
                          sizeof(MarsLighthouseHallHallElementColors));
         MarsLighthouseHallHallCycleTick = 0;
     }
-    base = MarsLighthouseHallHallCycleTick / INSCRIPTION_GLOW_STEP_TICKS % INSCRIPTION_GLOW_COLORS;
+    base = MarsLighthouseHallHallCycleTick / INSCRIPTION_GLOW_STEP_TICKS
+         % INSCRIPTION_GLOW_COLORS;
     for (i = 0; i < INSCRIPTION_GLOW_COLORS; i++)
     {
         MarsLighthouseHallHallPalette.colors[JUPITER_GLOW + i] =
@@ -481,25 +499,28 @@ void          scMarsLighthouseHallCycleHallInscriptions(void)
     MarsLighthouseHallHallCycleTick++;
 }
 
-// Each tick, the purple light in the arched doorway Felix last stepped up to fades one step in or
-// out. Fully lit, the doorway opens a way through the wall (the metatiles under its arch are copied
-// from the open template); faded out, the wall closes again.
+// Each tick, the purple light in the arched doorway Felix last stepped up to
+// fades one step in or out. Fully lit, the doorway opens a way through the wall
+// (the metatiles under its arch are copied from the open template); faded out,
+// the wall closes again.
 void scMarsLighthouseHallFadeDoorway(void)
 {
     Sint32 step;
 
     if (MarsLighthouseHallDoorwayBlend == MarsLighthouseHallDoorwayBlendTarget)
         return;
-    step = MarsLighthouseHallDoorwayBlendTarget - MarsLighthouseHallDoorwayBlend;
+    step =
+        MarsLighthouseHallDoorwayBlendTarget - MarsLighthouseHallDoorwayBlend;
     if (step < 0)
         step = -1;
     else
         step = 1;
     MarsLighthouseHallDoorwayBlend += step;
-    IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA,
-                        BLEND_ALPHA(MarsLighthouseHallDoorwayBlend,
-                                    BLEND_WEIGHT_MAX - MarsLighthouseHallDoorwayBlend),
-                        IO_WRITE_HALFWORD);
+    IO_WRITE_QUEUE_PUSH(
+        (Uint32)&REG_BLDALPHA,
+        BLEND_ALPHA(MarsLighthouseHallDoorwayBlend,
+                    BLEND_WEIGHT_MAX - MarsLighthouseHallDoorwayBlend),
+        IO_WRITE_HALFWORD);
     if (MarsLighthouseHallDoorwayBlend == 0)
     {
         if (MarsLighthouseHallDoorway == DOORWAY_VENUS)
@@ -524,10 +545,11 @@ void scMarsLighthouseHallFadeDoorway(void)
     }
 }
 
-// Once the lighthouse has thawed, stepping under one of the hall's four arched doorways, two each
-// side of the dragon statue, lights its opening purple with a hum, and stepping to the metatiles
-// beside it fades it out again. The arch under Venus's doorway is metatile (18, 10), Mercury's (9,
-// 11), Mars's (18, 11) and Jupiter's (9, 10); the last doorway lit is put away first.
+// Once the lighthouse has thawed, stepping under one of the hall's four arched
+// doorways, two each side of the dragon statue, lights its opening purple with
+// a hum, and stepping to the metatiles beside it fades it out again. The arch
+// under Venus's doorway is metatile (18, 10), Mercury's (9, 11), Mars's (18,
+// 11) and Jupiter's (9, 10); the last doorway lit is put away first.
 void scMarsLighthouseHallStepTowardDoorway(Sint32 state)
 {
     Sint32  next;
@@ -540,8 +562,8 @@ void scMarsLighthouseHallStepTowardDoorway(Sint32 state)
         fdScriptPlaySound(SE_MARS_LIGHTHOUSE_DOORWAY);
     MarsLighthouseHallDoorwayStep = state;
     odd                           = state & 1;
-    flash                         = (Uint16 *)&MarsLighthouseHallDoorwayBlendTarget;
-    next                          = state - METATILE_BEHAVIOR_VENUS_DOORWAY;
+    flash = (Uint16 *)&MarsLighthouseHallDoorwayBlendTarget;
+    next  = state - METATILE_BEHAVIOR_VENUS_DOORWAY;
     if (odd)
         *flash = 0;
     else
@@ -565,8 +587,8 @@ void scMarsLighthouseHallStepTowardDoorway(Sint32 state)
         fdMapGridCopyMetatilesLayered(0, 125, 3, 3, 8, 67);
 }
 
-// As the dragon statue speaks, the four arched doorways light up purple together, flicker and fade
-// away.
+// As the dragon statue speaks, the four arched doorways light up purple
+// together, flicker and fade away.
 void scMarsLighthouseHallFlashDoorways(void)
 {
     fdMapGridCopyMetatilesLayered(0, 125, 3, 3, 17, 67);
@@ -593,9 +615,9 @@ void scMarsLighthouseHallFlashDoorways(void)
     sySynch(1);
 }
 
-// On arriving in the hall through one of its arched doorways, that doorway is shown lit purple
-// behind Felix (one step short of full, so the next fade opens its way); arriving any other way,
-// all four are dark.
+// On arriving in the hall through one of its arched doorways, that doorway is
+// shown lit purple behind Felix (one step short of full, so the next fade opens
+// its way); arriving any other way, all four are dark.
 void scMarsLighthouseHallStartDoorways(Sint32 entrance)
 {
     Sint32  metatile = -1;
@@ -622,9 +644,9 @@ void scMarsLighthouseHallStartDoorways(Sint32 entrance)
         Sint32 step;
         *blend                               = BLEND_WEIGHT_MAX - 1;
         MarsLighthouseHallDoorwayBlendTarget = BLEND_WEIGHT_MAX;
-        step                                 = (metatile - METATILE_BEHAVIOR_VENUS_DOORWAY) / 2;
-        MarsLighthouseHallDoorway            = step;
-        MarsLighthouseHallDoorwayStep        = metatile;
+        step = (metatile - METATILE_BEHAVIOR_VENUS_DOORWAY) / 2;
+        MarsLighthouseHallDoorway     = step;
+        MarsLighthouseHallDoorwayStep = metatile;
         if (step == DOORWAY_VENUS)
             fdMapGridCopyMetatilesLayered(0, 125, 3, 3, 17, 67);
         if (MarsLighthouseHallDoorway == DOORWAY_MERCURY)
@@ -634,19 +656,21 @@ void scMarsLighthouseHallStartDoorways(Sint32 entrance)
         if (MarsLighthouseHallDoorway == DOORWAY_JUPITER)
             fdMapGridCopyMetatilesLayered(0, 125, 3, 3, 8, 67);
     }
-    IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA,
-                        BLEND_ALPHA(MarsLighthouseHallDoorwayBlend,
-                                    BLEND_WEIGHT_MAX - MarsLighthouseHallDoorwayBlend),
-                        IO_WRITE_HALFWORD);
+    IO_WRITE_QUEUE_PUSH(
+        (Uint32)&REG_BLDALPHA,
+        BLEND_ALPHA(MarsLighthouseHallDoorwayBlend,
+                    BLEND_WEIGHT_MAX - MarsLighthouseHallDoorwayBlend),
+        IO_WRITE_HALFWORD);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDCNT,
                         BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL,
                         IO_WRITE_HALFWORD);
     sySetTickEvent(scMarsLighthouseHallFadeDoorway, EVENT_PASS_TICK);
 }
 
-// Felix casts Teleport on the round carving the dragon statue's fireball uncovered in the floor
-// before it (metatiles (12, 12) to (15, 14)): the screen turns red, sparks swirl round the party,
-// and they arrive on the carved octagon of the Mars Lighthouse Aerie in the storm.
+// Felix casts Teleport on the round carving the dragon statue's fireball
+// uncovered in the floor before it (metatiles (12, 12) to (15, 14)): the screen
+// turns red, sparks swirl round the party, and they arrive on the carved
+// octagon of the Mars Lighthouse Aerie in the storm.
 void scMarsLighthouseHallTeleportToAerie(void)
 {
     scTeleportStartShimmer();
@@ -666,13 +690,18 @@ const CUE *scGetCues(void)
         return MarsLighthouseHallFlameCues;
     if (scene == SCENE_MARS_LIGHTHOUSE_HALL)
         return MarsLighthouseHallInscriptionsCues;
-    if (scene == SCENE_MARS_LIGHTHOUSE_MERCURY_LEDGE || scene == SCENE_MARS_LIGHTHOUSE_JUPITER_LEDGE
-        || scene == SCENE_MARS_LIGHTHOUSE_MARS_LEDGE || scene == SCENE_MARS_LIGHTHOUSE_VENUS_LEDGE)
+    if (scene == SCENE_MARS_LIGHTHOUSE_MERCURY_LEDGE
+        || scene == SCENE_MARS_LIGHTHOUSE_JUPITER_LEDGE
+        || scene == SCENE_MARS_LIGHTHOUSE_MARS_LEDGE
+        || scene == SCENE_MARS_LIGHTHOUSE_VENUS_LEDGE)
         return MarsLighthouseHallLedgesCues;
     return MarsLighthouseHallCues;
 }
 
-void          scPaletteSetColorsFade(Uint16 *slots, Uint16 *colours, Uint16 *a, Uint16 *b);
+void          scPaletteSetColorsFade(Uint16 *slots,
+                                     Uint16 *colours,
+                                     Uint16 *a,
+                                     Uint16 *b);
 
 extern Uint16 TeleportCirclePaletteSlots[];
 extern Uint16 TeleportCircleColors[];
@@ -693,11 +722,12 @@ Sint32        scInit(void)
                            (Sint32)TeleportCircleColors,
                            (Sint32)TeleportCircleShimmerColors,
                            (Sint32)TeleportCircleShimmerSlots);
-    if (scene != SCENE_MARS_LIGHTHOUSE_BEACON_LEDGE && scene == SCENE_MARS_LIGHTHOUSE_HALL)
+    if (scene != SCENE_MARS_LIGHTHOUSE_BEACON_LEDGE
+        && scene == SCENE_MARS_LIGHTHOUSE_HALL)
     {
         Call1((void (*)())fdEffectStartBlankOverlay, 0);
-        FieldStateWork->transition =
-            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+        FieldStateWork->transition = SCENE_TRANSITION(
+            TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
         if (entrance == MARS_LIGHTHOUSE_HALL_FROM_MARS_LIGHTHOUSE_AERIE
             || entrance == MARS_LIGHTHOUSE_HALL_FROM_MARS_LIGHTHOUSE_ICE_SHAFT
             || entrance == ENTRANCE_THROUGH_VENUS_DOORWAY
@@ -708,7 +738,8 @@ Sint32        scInit(void)
             Sint32 unset = fdScriptGetFlag(FLAG_WAY_TO_AERIE_OPEN);
 
             if (unset == 0 && fdScriptGetFlag(FLAG_VENUS_FLAME_LIT)
-                && fdScriptGetFlag(FLAG_MERCURY_FLAME_LIT) && fdScriptGetFlag(FLAG_MARS_FLAME_LIT)
+                && fdScriptGetFlag(FLAG_MERCURY_FLAME_LIT)
+                && fdScriptGetFlag(FLAG_MARS_FLAME_LIT)
                 && fdScriptGetFlag(FLAG_JUPITER_FLAME_LIT))
             {
                 ACTOR  *actor;
@@ -738,7 +769,8 @@ Sint32        scInit(void)
                 fdCameraMoveTo(224, 16, 216, 1);
                 fdCameraWaitForArrival();
                 scFieldScriptWait(40);
-                // unset is zero here: the mouth stands still and watches nothing.
+                // unset is zero here: the mouth stands still and watches
+                // nothing.
                 actor                  = fdActorGet(ACTOR_STATUE_MOUTH);
                 actor->motionFlags     = unset;
                 actor->y.fixed         = toFIXED(16);
@@ -775,7 +807,8 @@ Sint32        scInit(void)
     return 0;
 }
 
-// The line scroll's wave across and down that the rain ledges start with the rain.
+// The line scroll's wave across and down that the rain ledges start with the
+// rain.
 static __inline__ void scMarsLighthouseHallStartRainWave(Sint32 mode,
                                                          FIXED  frequencyX,
                                                          Sint32 stepX,
@@ -784,7 +817,8 @@ static __inline__ void scMarsLighthouseHallStartRainWave(Sint32 mode,
                                                          Sint32 stepY,
                                                          FIXED  ampY)
 {
-    fdLineScrollInitWave(mode, frequencyX, stepX, ampX, frequencyY, stepY, ampY);
+    fdLineScrollInitWave(
+        mode, frequencyX, stepX, ampX, frequencyY, stepY, ampY);
 }
 
 Sint32 scPrepareMap(void)
@@ -793,39 +827,54 @@ Sint32 scPrepareMap(void)
     Sint32 entrance = MainRoutineStateWork.entrance;
     ACTOR *actor;
 
-    if (scene == SCENE_MARS_LIGHTHOUSE_BEACON_LEDGE || scene == SCENE_MARS_LIGHTHOUSE_MERCURY_LEDGE
-        || scene == SCENE_MARS_LIGHTHOUSE_JUPITER_LEDGE || scene == SCENE_MARS_LIGHTHOUSE_MARS_LEDGE
+    if (scene == SCENE_MARS_LIGHTHOUSE_BEACON_LEDGE
+        || scene == SCENE_MARS_LIGHTHOUSE_MERCURY_LEDGE
+        || scene == SCENE_MARS_LIGHTHOUSE_JUPITER_LEDGE
+        || scene == SCENE_MARS_LIGHTHOUSE_MARS_LEDGE
         || scene == SCENE_MARS_LIGHTHOUSE_VENUS_LEDGE)
     {
         fdWeatherStartRain(1);
-        scMarsLighthouseHallStartRainWave(
-            1, toFIXED(1), toFIXED(4), toFIXED(2), toFIXED(1), toFIXED(1) / 2, toFIXED(1) / 4);
+        scMarsLighthouseHallStartRainWave(1,
+                                          toFIXED(1),
+                                          toFIXED(4),
+                                          toFIXED(2),
+                                          toFIXED(1),
+                                          toFIXED(1) / 2,
+                                          toFIXED(1) / 4);
     }
     if (scene == SCENE_MARS_LIGHTHOUSE_BEACON_LEDGE)
     {
         switch (entrance)
         {
             case MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_VENUS_TOWER:
-                scFieldActorSetSpriteColor(fdActorGet(ACTOR_LEDGE_TORCH), SPRITE_COLOR_GRB);
-                scMarsLighthouseHallShowFlame(ACTOR_LEDGE_FLAME, FLAME_ANIMATION_VENUS);
+                scFieldActorSetSpriteColor(fdActorGet(ACTOR_LEDGE_TORCH),
+                                           SPRITE_COLOR_GRB);
+                scMarsLighthouseHallShowFlame(ACTOR_LEDGE_FLAME,
+                                              FLAME_ANIMATION_VENUS);
                 fdTilesetAnimationResume(4);
                 fdTilesetAnimationResume(5);
                 break;
             case MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_MERCURY_TOWER:
-                scFieldActorSetSpriteColor(fdActorGet(ACTOR_LEDGE_TORCH), SPRITE_COLOR_BGR);
-                scMarsLighthouseHallShowFlame(ACTOR_LEDGE_FLAME, FLAME_ANIMATION_MERCURY);
+                scFieldActorSetSpriteColor(fdActorGet(ACTOR_LEDGE_TORCH),
+                                           SPRITE_COLOR_BGR);
+                scMarsLighthouseHallShowFlame(ACTOR_LEDGE_FLAME,
+                                              FLAME_ANIMATION_MERCURY);
                 fdTilesetAnimationResume(6);
                 fdTilesetAnimationResume(7);
                 break;
             case MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_MARS_TOWER:
-                scFieldActorSetSpriteColor(fdActorGet(ACTOR_LEDGE_TORCH), SPRITE_COLOR_NORMAL);
-                scMarsLighthouseHallShowFlame(ACTOR_LEDGE_FLAME, FLAME_ANIMATION_MARS);
+                scFieldActorSetSpriteColor(fdActorGet(ACTOR_LEDGE_TORCH),
+                                           SPRITE_COLOR_NORMAL);
+                scMarsLighthouseHallShowFlame(ACTOR_LEDGE_FLAME,
+                                              FLAME_ANIMATION_MARS);
                 fdTilesetAnimationResume(0);
                 fdTilesetAnimationResume(1);
                 break;
             case MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_JUPITER_TOWER:
-                scFieldActorSetSpriteColor(fdActorGet(ACTOR_LEDGE_TORCH), SPRITE_COLOR_GBR);
-                scMarsLighthouseHallShowFlame(ACTOR_LEDGE_FLAME, FLAME_ANIMATION_JUPITER);
+                scFieldActorSetSpriteColor(fdActorGet(ACTOR_LEDGE_TORCH),
+                                           SPRITE_COLOR_GBR);
+                scMarsLighthouseHallShowFlame(ACTOR_LEDGE_FLAME,
+                                              FLAME_ANIMATION_JUPITER);
                 fdTilesetAnimationResume(2);
                 fdTilesetAnimationResume(3);
                 break;
@@ -833,7 +882,8 @@ Sint32 scPrepareMap(void)
         actor              = fdActorGet(ACTOR_LEDGE_BLAZE_TARGET);
         actor->motionFlags = 0;
         actor->z.fixed     = toFIXED(104);
-        scFieldSetTickEvent(scMarsLighthouseHallCycleLedgeInscription, EVENT_PASS_TICK);
+        scFieldSetTickEvent(scMarsLighthouseHallCycleLedgeInscription,
+                            EVENT_PASS_TICK);
     }
     else if (scene == SCENE_MARS_LIGHTHOUSE_HALL)
     {
@@ -854,12 +904,17 @@ Sint32 scPrepareMap(void)
             {
                 Sint32 priority = EVENT_PASS_TICK;
 
-                scFieldSetTickEvent(scMarsLighthouseHallCycleHallInscriptions, priority);
+                scFieldSetTickEvent(scMarsLighthouseHallCycleHallInscriptions,
+                                    priority);
             }
-            scMarsLighthouseHallShowFlame(ACTOR_VENUS_FLAME, FLAME_ANIMATION_VENUS);
-            scMarsLighthouseHallShowFlame(ACTOR_MERCURY_FLAME, FLAME_ANIMATION_MERCURY);
-            scMarsLighthouseHallShowFlame(ACTOR_MARS_FLAME, FLAME_ANIMATION_MARS);
-            scMarsLighthouseHallShowFlame(ACTOR_JUPITER_FLAME, FLAME_ANIMATION_JUPITER);
+            scMarsLighthouseHallShowFlame(ACTOR_VENUS_FLAME,
+                                          FLAME_ANIMATION_VENUS);
+            scMarsLighthouseHallShowFlame(ACTOR_MERCURY_FLAME,
+                                          FLAME_ANIMATION_MERCURY);
+            scMarsLighthouseHallShowFlame(ACTOR_MARS_FLAME,
+                                          FLAME_ANIMATION_MARS);
+            scMarsLighthouseHallShowFlame(ACTOR_JUPITER_FLAME,
+                                          FLAME_ANIMATION_JUPITER);
             if (!fdScriptGetFlag(FLAG_VENUS_FLAME_LIT))
                 fdActorSetPos(ACTOR_VENUS_FLAME, 0, 0);
             if (!fdScriptGetFlag(FLAG_MERCURY_FLAME_LIT))
@@ -872,14 +927,16 @@ Sint32 scPrepareMap(void)
     }
     if (fdScriptGetFlag(FLAG_MARS_LIGHTHOUSE_THAWED))
     {
-        fdMapCopyPalette(MainRoutineStateWork.mapId + MARS_LIGHTHOUSE_THAWED_MAPS, (Sint32)BG_PLTT);
+        fdMapCopyPalette(MainRoutineStateWork.mapId
+                             + MARS_LIGHTHOUSE_THAWED_MAPS,
+                         (Sint32)BG_PLTT);
     }
     return 0;
 }
 
-// Felix reads the inscription on the hall's gallery east of the dragon statue's head: the screen
-// turns yellow-green and "Mankind... With the power of wisdom, they ruled the earth." appears
-// across it.
+// Felix reads the inscription on the hall's gallery east of the dragon statue's
+// head: the screen turns yellow-green and "Mankind... With the power of wisdom,
+// they ruled the earth." appears across it.
 void scMarsLighthouseHallReadEarthInscription(void)
 {
     Uint16 *color = (Uint16 *)&CENTERED_TEXT_COLOR;
@@ -892,15 +949,17 @@ void scMarsLighthouseHallReadEarthInscription(void)
     sySynch(20);
     *color = RGB_WHITE;
     sySynch(1);
-    scScriptMessageShowCentered((Sint32)MsgMarsLighthouseHallMankindWithPowerOfWisdom, 0, 0);
+    scScriptMessageShowCentered(
+        (Sint32)MsgMarsLighthouseHallMankindWithPowerOfWisdom, 0, 0);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(20);
     sySynch(20);
     fdScriptEnd();
 }
 
-// Felix reads the inscription on the hall's floor west of the dragon statue's chin: the screen
-// turns yellow-green and "Fish... With cold courage, they ruled the water." appears across it.
+// Felix reads the inscription on the hall's floor west of the dragon statue's
+// chin: the screen turns yellow-green and "Fish... With cold courage, they
+// ruled the water." appears across it.
 void scMarsLighthouseHallReadWaterInscription(void)
 {
     Uint16 *color = (Uint16 *)&CENTERED_TEXT_COLOR;
@@ -913,15 +972,17 @@ void scMarsLighthouseHallReadWaterInscription(void)
     sySynch(20);
     *color = RGB_WHITE;
     sySynch(1);
-    scScriptMessageShowCentered((Sint32)MsgMarsLighthouseHallFishWithColdCourageThey, 0, 0);
+    scScriptMessageShowCentered(
+        (Sint32)MsgMarsLighthouseHallFishWithColdCourageThey, 0, 0);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(20);
     sySynch(20);
     fdScriptEnd();
 }
 
-// Felix reads the inscription on the hall's floor east of the dragon statue's chin: the screen
-// turns yellow-green and "Dragons... Burning with might, they ruled the fires." appears across it.
+// Felix reads the inscription on the hall's floor east of the dragon statue's
+// chin: the screen turns yellow-green and "Dragons... Burning with might, they
+// ruled the fires." appears across it.
 void scMarsLighthouseHallReadFireInscription(void)
 {
     Uint16 *color = (Uint16 *)&CENTERED_TEXT_COLOR;
@@ -934,15 +995,17 @@ void scMarsLighthouseHallReadFireInscription(void)
     sySynch(20);
     *color = RGB_WHITE;
     sySynch(1);
-    scScriptMessageShowCentered((Sint32)MsgMarsLighthouseHallDragonsBurningWithMightThey, 0, 0);
+    scScriptMessageShowCentered(
+        (Sint32)MsgMarsLighthouseHallDragonsBurningWithMightThey, 0, 0);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(20);
     sySynch(20);
     fdScriptEnd();
 }
 
-// Felix reads the inscription on the hall's gallery west of the dragon statue's head: the screen
-// turns yellow-green and "Bird... On the wings of truth, they ruled the winds." appears across it.
+// Felix reads the inscription on the hall's gallery west of the dragon statue's
+// head: the screen turns yellow-green and "Bird... On the wings of truth, they
+// ruled the winds." appears across it.
 void scMarsLighthouseHallReadWindInscription(void)
 {
     Uint16 *color = (Uint16 *)&CENTERED_TEXT_COLOR;
@@ -955,15 +1018,16 @@ void scMarsLighthouseHallReadWindInscription(void)
     sySynch(20);
     *color = RGB_WHITE;
     sySynch(1);
-    scScriptMessageShowCentered((Sint32)MsgMarsLighthouseHallBirdOnWingsOfTruth, 0, 0);
+    scScriptMessageShowCentered(
+        (Sint32)MsgMarsLighthouseHallBirdOnWingsOfTruth, 0, 0);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(20);
     sySynch(20);
     fdScriptEnd();
 }
 
-// A puff of flame where the fireball breaks the floor: one that swells as it rises and shrinks
-// back, or one thrown off at random.
+// A puff of flame where the fireball breaks the floor: one that swells as it
+// rises and shrinks back, or one thrown off at random.
 void scMarsLighthouseHallSpawnFlamePuff(Sint32 x, Sint32 z, Sint32 kind)
 {
     ACTOR *actor;
@@ -981,17 +1045,22 @@ void scMarsLighthouseHallSpawnFlamePuff(Sint32 x, Sint32 z, Sint32 kind)
         else
         {
             ((PLACED_SPR *)actor->sprite)->priority = 1;
-            actor->velocityX                        = toFIXED(syRandomBelow(8) - 4);
-            actor->velocityY                        = toFIXED(4);
+            actor->velocityX = toFIXED(syRandomBelow(8) - 4);
+            actor->velocityY = toFIXED(4);
             fdActorStartScript(actor, MarsLighthouseHallFlamePuffThrownScript);
         }
     }
 }
 
-// One floor tile before the statue breaks in a burst of flame with a clatter, showing its part of
-// the round carving beneath: the metatile (metatileX, metatileY) takes the picture at (srcX, srcY).
-void scMarsLighthouseHallBreakFloorTile(
-    Sint32 x, Sint32 z, Sint32 srcX, Sint32 srcY, Sint32 metatileX, Sint32 metatileY)
+// One floor tile before the statue breaks in a burst of flame with a clatter,
+// showing its part of the round carving beneath: the metatile (metatileX,
+// metatileY) takes the picture at (srcX, srcY).
+void scMarsLighthouseHallBreakFloorTile(Sint32 x,
+                                        Sint32 z,
+                                        Sint32 srcX,
+                                        Sint32 srcY,
+                                        Sint32 metatileX,
+                                        Sint32 metatileY)
 {
     Uint32 i;
     Sint32 px;
@@ -1009,12 +1078,13 @@ void scMarsLighthouseHallBreakFloorTile(
     fdMapGridCopyMetatilesTo(srcX, srcY, metatileX + 64, metatileY, 1, 1);
 }
 
-// The great dragon statue at the head of the hall speaks as Felix steps in from the stairs
-// (metatiles (11, 16) to (16, 16)): the camera rises to it and the screen turns yellow-green.
-// Without the Mars Star it says "If you do not hold the star, you shall not ascend to the
-// heavens... Begone!", once. With the star it bids the party set the four spirits aflame and the
-// gallery's four doorways flash, after which it speaks no more; in every edition but the Japanese
-// it waits for the lighthouse to have thawed as well.
+// The great dragon statue at the head of the hall speaks as Felix steps in from
+// the stairs (metatiles (11, 16) to (16, 16)): the camera rises to it and the
+// screen turns yellow-green. Without the Mars Star it says "If you do not hold
+// the star, you shall not ascend to the heavens... Begone!", once. With the
+// star it bids the party set the four spirits aflame and the gallery's four
+// doorways flash, after which it speaks no more; in every edition but the
+// Japanese it waits for the lighthouse to have thawed as well.
 void scMarsLighthouseHallHearDragonStatue(void)
 {
     if (gmPartyInventoryFindMember(ITEM_MYTHRIL_BAG_MARS_STAR) == -1)
@@ -1035,7 +1105,8 @@ void scMarsLighthouseHallHearDragonStatue(void)
             sySynch(20);
             *color = RGB_WHITE;
             sySynch(1);
-            scScriptMessageShowCentered((Sint32)MsgMarsLighthouseHallIfYouDoNotHold, 0, 4);
+            scScriptMessageShowCentered(
+                (Sint32)MsgMarsLighthouseHallIfYouDoNotHold, 0, 4);
             fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
             fdPaletteFadeStartInterpolation(20);
             sySynch(20);
@@ -1064,9 +1135,11 @@ void scMarsLighthouseHallHearDragonStatue(void)
         sySynch(20);
         *color = RGB_WHITE;
         sySynch(1);
-        scScriptMessageShowCentered((Sint32)MsgMarsLighthouseHallYouWhoHoldStarOpen, 0, 4);
+        scScriptMessageShowCentered(
+            (Sint32)MsgMarsLighthouseHallYouWhoHoldStarOpen, 0, 4);
         sySynch(10);
-        scScriptMessageShowCentered((Sint32)MsgMarsLighthouseHallYouWhoHoldStarOpen + 1, 0, 3);
+        scScriptMessageShowCentered(
+            (Sint32)MsgMarsLighthouseHallYouWhoHoldStarOpen + 1, 0, 3);
         fdCameraMoveTo(224, 88, 216, 1);
         fdCameraWaitForArrival();
         scFieldScriptWait(20);
@@ -1101,11 +1174,13 @@ Bool fdActorIsBeside(ACTOR *a, ACTOR *b);
 #include "shared/flame_update_forward.c"
 #include "shared/actor_reset_scripted_for.c"
 
-// A flame thrower's flame (FLAME_FORWARD), sent south from `pos` at `speed` (scFlameUpdateForward);
-// `offScreen` keeps its sprite's picture loaded out of sight.
+// A flame thrower's flame (FLAME_FORWARD), sent south from `pos` at `speed`
+// (scFlameUpdateForward); `offScreen` keeps its sprite's picture loaded out of
+// sight.
 void scFlameThrowerSendForward(VECTOR3 *pos, Sint32 speed, Sint32 offScreen)
 {
-    ACTOR *actor = scFieldActorCreate(SPRITE_BLAZE_FLAME, pos->x, pos->y, pos->z);
+    ACTOR *actor =
+        scFieldActorCreate(SPRITE_BLAZE_FLAME, pos->x, pos->y, pos->z);
 
     if (actor != 0)
     {
@@ -1127,10 +1202,12 @@ Bool fdActorIsBeside(ACTOR *a, ACTOR *b);
 #include "shared/actor_setup_scripted_part.c"
 
 // A flame thrower's flame (FLAME_BACKWARD), sent north from `pos` at `speed`
-// (scFlameUpdateForward); `offScreen` keeps its sprite's picture loaded out of sight.
+// (scFlameUpdateForward); `offScreen` keeps its sprite's picture loaded out of
+// sight.
 void scFlameThrowerSendBackward(VECTOR3 *pos, Sint32 speed, Sint32 offScreen)
 {
-    ACTOR *actor = scFieldActorCreate(SPRITE_BLAZE_FLAME, pos->x, pos->y, pos->z);
+    ACTOR *actor =
+        scFieldActorCreate(SPRITE_BLAZE_FLAME, pos->x, pos->y, pos->z);
 
     if (actor != 0)
     {
@@ -1145,11 +1222,13 @@ void scFlameThrowerSendBackward(VECTOR3 *pos, Sint32 speed, Sint32 offScreen)
     }
 }
 
-// A flame thrower's flame (FLAME_EAST), sent east from `pos` at `speed` (scFlameUpdateSideways);
-// `offScreen` keeps its sprite's picture loaded out of sight.
+// A flame thrower's flame (FLAME_EAST), sent east from `pos` at `speed`
+// (scFlameUpdateSideways); `offScreen` keeps its sprite's picture loaded out of
+// sight.
 void scFlameThrowerSendEast(VECTOR3 *pos, Sint32 speed, Sint32 offScreen)
 {
-    ACTOR *actor = scFieldActorCreate(SPRITE_BLAZE_FLAME, pos->x, pos->y, pos->z);
+    ACTOR *actor =
+        scFieldActorCreate(SPRITE_BLAZE_FLAME, pos->x, pos->y, pos->z);
 
     if (actor != 0)
     {
@@ -1164,11 +1243,13 @@ void scFlameThrowerSendEast(VECTOR3 *pos, Sint32 speed, Sint32 offScreen)
     }
 }
 
-// A flame thrower's flame (FLAME_WEST), sent west from `pos` at `speed` (scFlameUpdateSideways);
-// `offScreen` keeps its sprite's picture loaded out of sight.
+// A flame thrower's flame (FLAME_WEST), sent west from `pos` at `speed`
+// (scFlameUpdateSideways); `offScreen` keeps its sprite's picture loaded out of
+// sight.
 void scFlameThrowerSendWest(VECTOR3 *pos, Sint32 speed, Sint32 offScreen)
 {
-    ACTOR *actor = scFieldActorCreate(SPRITE_BLAZE_FLAME, pos->x, pos->y, pos->z);
+    ACTOR *actor =
+        scFieldActorCreate(SPRITE_BLAZE_FLAME, pos->x, pos->y, pos->z);
 
     if (actor != 0)
     {
@@ -1190,12 +1271,14 @@ void scFlameThrowerSendWest(VECTOR3 *pos, Sint32 speed, Sint32 offScreen)
 // A spark puffed from a flame thrower, drifting off in a random direction.
 void scFlameThrowerSendSpark(VECTOR3 *pos, Sint32 speed, Sint32 offScreen)
 {
-    ACTOR *actor = scFieldActorCreate(SPRITE_DUST_CLOUD, pos->x, pos->y, pos->z - toFIXED(2));
+    ACTOR *actor = scFieldActorCreate(
+        SPRITE_DUST_CLOUD, pos->x, pos->y, pos->z - toFIXED(2));
     Sint32 spin;
 
     if (actor != 0)
     {
-        actor->bounce    = syCos(syRandomBelow(TRIG_TURN * 3 / 16) + TRIG_TURN * 3 / 16);
+        actor->bounce =
+            syCos(syRandomBelow(TRIG_TURN * 3 / 16) + TRIG_TURN * 3 / 16);
         actor->gravity   = (Uint16)syRandom();
         actor->sceneWord = (Uint16)(syRandom() * 2) + speed;
         spin             = (Uint16)syRandom() - DEGtoANG(180);
@@ -1248,8 +1331,8 @@ void scMarsLighthouseHallKnockBackIfHit(void)
         fdLeaderKnockBack();
 }
 
-// Hit by a rolling fireball: the leader is hurt, blinks, and is carried along with it until it
-// stops.
+// Hit by a rolling fireball: the leader is hurt, blinks, and is carried along
+// with it until it stops.
 Sint32 scFireballCarryLeader(void)
 {
     FIELD_STATE     *event = RamHeapSlots->fieldState;
@@ -1273,8 +1356,8 @@ Sint32 scFireballCarryLeader(void)
 #if FIX_FUNCTION_SIGNATURES
     gmPartyTakeFallDamage();
 #else
-    // UB: the fall damage takes no arguments and returns nothing; it is passed the arguments it
-    // gives fdPartyAddHp.
+    // UB: the fall damage takes no arguments and returns nothing; it is passed
+    // the arguments it gives fdPartyAddHp.
     ((Sint32 (*)())gmPartyTakeFallDamage)(-FALL_DAMAGE, 0);
 #endif
     fdCameraSetSpeed(7);
@@ -1289,7 +1372,8 @@ Sint32 scFireballCarryLeader(void)
     fdActorSelectAnimation(leader, ANIM_LEADER_SIT);
     while (ride->car->timer == 0)
     {
-        Sint32 kind = fdMapGridGetTerrainKindOrBumpAt(0, leader->x.fixed, leader->z.fixed);
+        Sint32 kind = fdMapGridGetTerrainKindOrBumpAt(
+            0, leader->x.fixed, leader->z.fixed);
 
         if (kind != TERRAIN_ROUNDED_SQUARE)
         {
@@ -1299,9 +1383,11 @@ Sint32 scFireballCarryLeader(void)
         else
         {
             if (ride->car->stepX != 0)
-                leader->x.fixed = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+                leader->x.fixed =
+                    (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
             if (ride->car->stepZ != 0)
-                leader->z.fixed = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+                leader->z.fixed =
+                    (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         }
         ride->active = 0;
         sySynch(1);

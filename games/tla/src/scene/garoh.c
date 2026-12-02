@@ -1,18 +1,22 @@
-// Garoh, the village of werewolves that guards Air's Rock, in five scenes that share this overlay:
-// the entrance from the world map (SceneIdGarohEntrance), the path up to the village
-// (SceneIdGarohPath, whose chest holds the Hypnos Sword), the village itself (SceneIdGaroh), the
-// tunnels under its houses (SceneIdGarohTunnels) and the cave behind the rock by the sanctum
+// Garoh, the village of werewolves that guards Air's Rock, in five scenes that
+// share this overlay: the entrance from the world map (SceneIdGarohEntrance),
+// the path up to the village (SceneIdGarohPath, whose chest holds the Hypnos
+// Sword), the village itself (SceneIdGaroh), the tunnels under its houses
+// (SceneIdGarohTunnels) and the cave behind the rock by the sanctum
 // (SceneIdGarohWerewolfCave).
 //
-// The party first comes on a night of the full moon. Climbing through the entrance, the light turns
-// to evening and then to night (scGarohCrossLowerTwilightLine, scGarohCrossUpperTwilightLine); on
-// the path a werewolf howls and runs past into the village (scGarohWerewolfRunsPast). The hooded
-// villagers say there are no werewolves, and by the sanctum an old werewolf peers out of the big
-// grey rock and hides again (scGarohWerewolfPeersFromCave). With Reveal from Air's Rock the party
-// opens the rock, follows the little werewolf into the cave (scGarohFollowWerewolfIntoCave) and is
-// surrounded by the werewolves, whose elder Maha tells them to come back later
-// (scGarohWerewolvesRevealThemselves). By day the villagers show their faces, and Maha tells the
-// werewolves' legend and gives the party Ether (scGarohMahaTellsTheLegend).
+// The party first comes on a night of the full moon. Climbing through the
+// entrance, the light turns to evening and then to night
+// (scGarohCrossLowerTwilightLine, scGarohCrossUpperTwilightLine); on the path a
+// werewolf howls and runs past into the village (scGarohWerewolfRunsPast). The
+// hooded villagers say there are no werewolves, and by the sanctum an old
+// werewolf peers out of the big grey rock and hides again
+// (scGarohWerewolfPeersFromCave). With Reveal from Air's Rock the party opens
+// the rock, follows the little werewolf into the cave
+// (scGarohFollowWerewolfIntoCave) and is surrounded by the werewolves, whose
+// elder Maha tells them to come back later (scGarohWerewolvesRevealThemselves).
+// By day the villagers show their faces, and Maha tells the werewolves' legend
+// and gives the party Ether (scGarohMahaTellsTheLegend).
 
 // This unit declares its own form of fdRopeLash, below.
 #define OWN_fdRopeLash
@@ -20,8 +24,9 @@
 #include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
-// fdRopeLash as this scene's callers see it, with no parameter list and a Sint32 result; the
-// definition takes the rope and its two posts and returns nothing.
+// fdRopeLash as this scene's callers see it, with no parameter list and a
+// Sint32 result; the definition takes the rope and its two posts and returns
+// nothing.
 Sint32 fdRopeLash();
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
@@ -74,37 +79,49 @@ extern Uint16      GarohHouseDoorOpening[];
 extern Uint16      GarohShopDoorOpening[];
 extern Uint16      GarohSanctumDoorOpening[];
 void               scGarohLashRope(void);
-// BG2's horizontal offset for each screen line while the path's layer ripples by night
-// (scGarohWavePathLayer).
+// BG2's horizontal offset for each screen line while the path's layer ripples
+// by night (scGarohWavePathLayer).
 Uint16 GarohWaveLines[DISPLAY_HEIGHT] BSS_DATA ALIGNED(16);
 
-// The village's people by night and by day (SceneIdGaroh), numbering the rows of
-// GarohVillageActorPlacements and GarohVillageDayActorPlacements: the five who go hooded by night
-// show their faces by day.
+// The village's people by night and by day (SceneIdGaroh), numbering the rows
+// of GarohVillageActorPlacements and GarohVillageDayActorPlacements: the five
+// who go hooded by night show their faces by day.
 typedef enum GAROH_VILLAGE_ACTOR_ID
 {
-    // By night he asks whether the party has seen a werewolf; by day he has heard from Maha that
-    // the party is special.
-    ACTOR_VILLAGER_ASKING_ABOUT_THE_WEREWOLF = ACTOR_FIRST_PLACED,
-    // "Forgive me for not taking my hood off..."
-    ACTOR_HOODED_VILLAGER,
-    // "Gaaaroooooo!" ... "I was just calling my dog."
-    ACTOR_HOWLING_VILLAGER,
-    // "Strangers should not go about at night..."
-    ACTOR_VILLAGER_WARNING_STRANGERS,
-    // "Don't you love the sight of the full moon?"
-    ACTOR_VILLAGER_ON_THE_FULL_MOON,
-    // By day only: "I was in the cave with Maha! I was that little werewolf!"
-    ACTOR_LITTLE_WEREWOLF,
-    // The old werewolf who peers out of the cave's entrance by the Sanctum the first night: Maha,
-    // on his sprite in the cave.
-    ACTOR_MAHA_AT_THE_CAVE_ENTRANCE = ACTOR_FIRST_PLACED + 13,
+    ACTOR_VILLAGER_ASKING_ABOUT_THE_WEREWOLF =
+        ACTOR_FIRST_PLACED,           // By night he asks
+                                      // whether the party
+                                      // has seen a werewolf;
+                                      // by day he has heard
+                                      // from Maha that the
+                                      // party is special.
+    ACTOR_HOODED_VILLAGER,            // "Forgive me for not taking my hood
+                                      // off..."
+    ACTOR_HOWLING_VILLAGER,           // "Gaaaroooooo!" ... "I was just calling
+                                      // my dog."
+    ACTOR_VILLAGER_WARNING_STRANGERS, // "Strangers should not go about at
+                                      // night..."
+    ACTOR_VILLAGER_ON_THE_FULL_MOON,  // "Don't you love the sight of the full
+                                      // moon?"
+    ACTOR_LITTLE_WEREWOLF,            // By day only: "I was in the cave with
+                                      // Maha! I was that little werewolf!"
+    ACTOR_MAHA_AT_THE_CAVE_ENTRANCE = ACTOR_FIRST_PLACED + 13, // The old
+                                                               // werewolf who
+                                                               // peers out of
+                                                               // the cave's
+                                                               // entrance by
+                                                               // the Sanctum
+                                                               // the first
+                                                               // night: Maha,
+                                                               // on his sprite
+                                                               // in the cave.
     ACTOR_CAVE_ENTRANCE
 } GAROH_VILLAGE_ACTOR_ID;
 
 // The path up to the village and the werewolves' cave (SceneIdGarohPath and
-// SceneIdGarohWerewolfCave), numbering the rows of GarohWerewolfCaveActorPlacements; GarohPath
-// places the werewolf and Kraden on the same rows.
+// SceneIdGarohWerewolfCave), numbering the rows of
+// GarohWerewolfCaveActorPlacements; GarohPath places the werewolf and Kraden on
+// the same rows.
 typedef enum GAROH_WEREWOLF_ACTOR_ID
 {
     ACTOR_WEREWOLF = ACTOR_FIRST_PLACED,
@@ -112,22 +129,26 @@ typedef enum GAROH_WEREWOLF_ACTOR_ID
     ACTOR_MAHA,
     ACTOR_CAVE_PASSAGE,
     ACTOR_ETHER,
-    // The cave's fires, shrunk to lamps on its walls (GarohWallLampScript); the first two, which
-    // burn in hollows of the rock, keep sprite priority 1 (scInit).
-    ACTOR_FIRE_A = ACTOR_FIRST_PLACED + 5,
+    ACTOR_FIRE_A = ACTOR_FIRST_PLACED + 5, // The cave's fires, shrunk to lamps
+                                           // on its walls
+                                           // (GarohWallLampScript); the first
+                                           // two, which burn in hollows of the
+                                           // rock, keep sprite priority 1
+                                           // (scInit).
     ACTOR_FIRE_B
 } GAROH_WEREWOLF_ACTOR_ID;
 
-// The tightrope posts on the path up to the village: Jenna, Sheba and Piers take their own numbers,
-// so the posts follow the werewolf and Kraden.
+// The tightrope posts on the path up to the village: Jenna, Sheba and Piers
+// take their own numbers, so the posts follow the werewolf and Kraden.
 enum
 {
     ACTOR_PATH_TIGHTROPE_POST_A = ACTOR_FIRST_PLACED + 2,
     ACTOR_PATH_TIGHTROPE_POST_B
 };
 
-// The stone pillars in the entrance (SceneIdGarohEntrance), numbering the rows of
-// GarohEntranceActorPlacements: Move or a push takes each onto the slot where it sinks.
+// The stone pillars in the entrance (SceneIdGarohEntrance), numbering the rows
+// of GarohEntranceActorPlacements: Move or a push takes each onto the slot
+// where it sinks.
 typedef enum GAROH_ENTRANCE_ACTOR_ID
 {
     ACTOR_FIRST_PILLAR = ACTOR_FIRST_PLACED,
@@ -136,23 +157,28 @@ typedef enum GAROH_ENTRANCE_ACTOR_ID
     ACTOR_FOURTH_PILLAR
 } GAROH_ENTRANCE_ACTOR_ID;
 
-// The metatiles the step and examine cues answer, by their behavior in each scene's map. A door's
-// or an opening's behavior is the exit it leaves by.
+// The metatiles the step and examine cues answer, by their behavior in each
+// scene's map. A door's or an opening's behavior is the exit it leaves by.
 typedef enum GAROH_METATILE_BEHAVIOR
 {
-    // The village: east of the sanctum's door, metatile (20, 16).
-    METATILE_BEHAVIOR_BY_SANCTUM_DOOR     = 20,
-    // The village: the well, metatiles (19..20, 18..19).
-    METATILE_BEHAVIOR_GAROH_WELL          = 200,
-    // The path up to the village: across it at metatiles (9..11, 19).
-    METATILE_BEHAVIOR_WEREWOLF_RUNS_PAST  = 30,
-    // The entrance: where the light turns to evening, metatile (13, 26), and to night, metatile
-    // (16, 22).
-    METATILE_BEHAVIOR_LOWER_TWILIGHT_LINE = 20,
+    METATILE_BEHAVIOR_BY_SANCTUM_DOOR     = 20,  // The village: east of the
+                                                 // sanctum's door, metatile
+                                                 // (20, 16).
+    METATILE_BEHAVIOR_GAROH_WELL          = 200, // The village: the well,
+                                                 // metatiles (19..20, 18..19).
+    METATILE_BEHAVIOR_WEREWOLF_RUNS_PAST  = 30,  // The path up to the village:
+                                                 // across it at metatiles
+                                                 // (9..11, 19).
+    METATILE_BEHAVIOR_LOWER_TWILIGHT_LINE = 20,  // The entrance: where the
+                                                 // light turns to evening,
+                                                 // metatile (13, 26), and to
+                                                 // night, metatile (16, 22).
     METATILE_BEHAVIOR_UPPER_TWILIGHT_LINE = 21,
-    // The werewolves' cave: below the cleft, metatiles (17..18, 49), and below where Maha stands,
-    // metatiles (19..21, 15).
-    METATILE_BEHAVIOR_CAVE_MOUTH          = 30,
+    METATILE_BEHAVIOR_CAVE_MOUTH          = 30,  // The werewolves' cave: below
+                                                 // the cleft, metatiles
+                                                 // (17..18, 49), and below
+                                                 // where Maha stands, metatiles
+                                                 // (19..21, 15).
     METATILE_BEHAVIOR_BELOW_MAHA          = 31
 } GAROH_METATILE_BEHAVIOR;
 
@@ -162,19 +188,21 @@ typedef enum GAROH_METATILE_BEHAVIOR
 #define FLAG_GAROH_FOLLOWED_WEREWOLF 0x91d
 #define FLAG_GAROH_MET_WEREWOLVES    0x91e
 #define FLAG_GAROH_HEARD_MAHA        0x91f
-// For this visit to the area: the old werewolf has peered from the cave, the little werewolf has
-// thanked the party, and the entrance is in the evening's light, between its two lines.
+// For this visit to the area: the old werewolf has peered from the cave, the
+// little werewolf has thanked the party, and the entrance is in the evening's
+// light, between its two lines.
 #define FLAG_WEREWOLF_PEERED_OUT     FLAG_AREA_TEMP(0x20)
 #define FLAG_LITTLE_WEREWOLF_THANKED FLAG_AREA_TEMP(0x01)
 #define FLAG_EVENING                 FLAG_AREA_TEMP(0x18)
-// By night the village's actors take the warm tint as well as its map. Nothing in the code sets it,
-// so they keep their own colours.
+// By night the village's actors take the warm tint as well as its map. Nothing
+// in the code sets it, so they keep their own colours.
 #define FLAG_NIGHT_TINTS_ACTORS      FLAG_AREA_TEMP(0x11)
 
-// The passages within the werewolves' cave (scene_exits.h names only the exits between scenes). An
-// exit and the entrance on its side share a number. Two doorways in the north wall of its south
-// half, the way in from Garoh, lead up to its north half; and behind the round grey rock there,
-// which Reveal opens (scGarohEnterOpening), a passage leads to the little room beyond it.
+// The passages within the werewolves' cave (scene_exits.h names only the exits
+// between scenes). An exit and the entrance on its side share a number. Two
+// doorways in the north wall of its south half, the way in from Garoh, lead up
+// to its north half; and behind the round grey rock there, which Reveal opens
+// (scGarohEnterOpening), a passage leads to the little room beyond it.
 typedef enum GAROH_WEREWOLF_CAVE_PASSAGE
 {
     GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_EAST = 2,
@@ -191,9 +219,10 @@ typedef enum GAROH_WEREWOLF_CAVE_PASSAGE
     GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_FROM_CAVE
 } GAROH_WEREWOLF_CAVE_PASSAGE;
 
-// The passages within the tunnels under the houses, between its three parts, each with a camera of
-// its own: the north tunnel in from Garoh's west, the long middle one, and the south one in from
-// Garoh's south. Each is a doorway near a part's west end.
+// The passages within the tunnels under the houses, between its three parts,
+// each with a camera of its own: the north tunnel in from Garoh's west, the
+// long middle one, and the south one in from Garoh's south. Each is a doorway
+// near a part's west end.
 typedef enum GAROH_TUNNELS_PASSAGE
 {
     GAROH_TUNNELS_NORTH_TO_MIDDLE = 2,
@@ -217,23 +246,24 @@ enum
 #define FLAG_SECOND_PILLAR_SUNK          FLAG_SCENE_TEMP(0x02)
 #define FLAG_GAROH_ROPE_LASHED           FLAG_SCENE_TEMP(0x03)
 #define FLAG_FOURTH_PILLAR_SUNK          FLAG_SCENE_TEMP(0x04)
-// The two lines in the entrance where the light changes, crossed since the party came in.
+// The two lines in the entrance where the light changes, crossed since the
+// party came in.
 #define FLAG_CROSSED_LOWER_TWILIGHT_LINE FLAG_SCENE_TEMP(0x10)
 #define FLAG_CROSSED_UPPER_TWILIGHT_LINE FLAG_SCENE_TEMP(0x11)
 
-// The houses' lit windows, colour 14 of BG palette 1, kept white when the village darkens for the
-// night.
+// The houses' lit windows, colour 14 of BG palette 1, kept white when the
+// village darkens for the night.
 #define WINDOW_LIGHT                     14
 
-// The way into the path up to the village that no exit uses: by night it tints the path purple
-// rather than warm and dark.
+// The way into the path up to the village that no exit uses: by night it tints
+// the path purple rather than warm and dark.
 #define ENTRANCE_PATH_PURPLE_NIGHT       12
 
 // The steps in which the Ether grows from two fifths of its size to full.
 #define ETHER_GROW_STEPS                 20
 
-// By day the second map layer of the path up to the village takes the first layer's scale and
-// wrap.
+// By day the second map layer of the path up to the village takes the first
+// layer's scale and wrap.
 void scGarohMatchSecondLayer(void)
 {
     MAP_STATE *map  = RamHeapSlots->mapGrid;
@@ -246,16 +276,16 @@ void scGarohMatchSecondLayer(void)
     to->maskY       = from->maskY;
 }
 
-// By night the second map layer of the path up to the village ripples: each line is offset by two
-// sines of the tick count, handed to an HBlank DMA.
+// By night the second map layer of the path up to the village ripples: each
+// line is offset by two sines of the tick count, handed to an HBlank DMA.
 void scGarohWavePathLayer(void)
 {
-    Sint32     x;
-    // sySin itself, its address read from the second word of its stub, so the loop calls it without
-    // passing through the stub.
-    Sint32     (*sine)(Sint32) = *(Sint32 (**)(Sint32))(((Uint32)sySin & ~3) + 4);
-    MAP_LAYER *layer           = fdMapGridGetLayer(1);
-    Uint16    *line            = GarohWaveLines;
+    Sint32 x;
+    // sySin itself, its address read from the second word of its stub, so the
+    // loop calls it without passing through the stub.
+    Sint32 (*sine)(Sint32) = *(Sint32 (**)(Sint32))(((Uint32)sySin & ~3) + 4);
+    MAP_LAYER *layer       = fdMapGridGetLayer(1);
+    Uint16    *line        = GarohWaveLines;
 
     if (FieldStateWork->revealActive == 0)
     {
@@ -273,8 +303,8 @@ void scGarohWavePathLayer(void)
         // FAKEMATCH(dead): a once-only block that places the two waves' steps
         // * and angles around the loop; as them declared with z.
         {
-            // The two waves: their angles at the top line, and the steps each line turns them on
-            // by.
+            // The two waves: their angles at the top line, and the steps each
+            // line turns them on by.
             Sint32 stepA = TRIG_TURN * 51 / 256;
             Sint32 stepB = TRIG_TURN * 153 / 2048;
             Sint32 a     = z * stepA + tick * (TRIG_TURN / 64);
@@ -296,40 +326,46 @@ void scGarohWavePathLayer(void)
         }
         line         = GarohWaveLines;
         REG_BG2HOFS  = line[0];
-        // Stops DMA 0's transfer of the last frame (dma[5] is its control, DMA0CNT_H) and starts
-        // this one's, a line's offset at each HBlank.
+        // Stops DMA 0's transfer of the last frame (dma[5] is its control,
+        // DMA0CNT_H) and starts this one's, a line's offset at each HBlank.
         dma          = REG_DMA0;
         dma[5]      &= ~DMA_START_TIMING_DRQ_REPEAT;
         dma[5]      &= ~DMA_ENABLE;
         (void)dma[5];
-        syDMAXCopy(
-            line + 1, (void *)&REG_BG2HOFS, DMA_HBLANK_HALFWORD_PER_LINE, (volatile Uint32 *)dma);
+        syDMAXCopy(line + 1,
+                   (void *)&REG_BG2HOFS,
+                   DMA_HBLANK_HALFWORD_PER_LINE,
+                   (volatile Uint32 *)dma);
     }
 }
 
 extern Uint16 GarohPathDayColors[];
 extern Uint16 GarohPathNightColors[];
 
-// Writes count colours from first on, from a table of red, green and blue halfwords, to the BG
-// palette and the palette fade's source.
-#define DEFINE_GAROH_LOAD_PALETTE(name, components, first, count)                                  \
-    void name(void)                                                                                \
-    {                                                                                              \
-        PALETTE_FADE *buffers = RamHeapSlots->paletteFade;                                         \
-        Uint32        i;                                                                           \
-        for (i = 0; i < count; i++)                                                                \
-        {                                                                                          \
-            BG_PLTT[first + i] =                                                                   \
-                components[i * 3 + 2] << 10 | components[i * 3 + 1] << 5 | components[i * 3];      \
-            buffers->palette[first + i] = BG_PLTT[first + i];                                      \
-        }                                                                                          \
+// Writes count colours from first on, from a table of red, green and blue
+// halfwords, to the BG palette and the palette fade's source.
+#define DEFINE_GAROH_LOAD_PALETTE(name, components, first, count)              \
+    void name(void)                                                            \
+    {                                                                          \
+        PALETTE_FADE *buffers = RamHeapSlots->paletteFade;                     \
+        Uint32        i;                                                       \
+        for (i = 0; i < count; i++)                                            \
+        {                                                                      \
+            BG_PLTT[first + i]          = components[i * 3 + 2] << 10          \
+                                        | components[i * 3 + 1] << 5           \
+                                        | components[i * 3];                   \
+            buffers->palette[first + i] = BG_PLTT[first + i];                  \
+        }                                                                      \
     }
 
 // By day the path's colours: BG palette 1's colours 8 to 15.
 DEFINE_GAROH_LOAD_PALETTE(scGarohLoadPathDayColors, GarohPathDayColors, 24, 8)
 
 // By night the path's colours: BG palette 6's colours 1 to 9.
-DEFINE_GAROH_LOAD_PALETTE(scGarohLoadPathNightColors, GarohPathNightColors, 97, 9)
+DEFINE_GAROH_LOAD_PALETTE(scGarohLoadPathNightColors,
+                          GarohPathNightColors,
+                          97,
+                          9)
 
 // A script command that draws the wall lamp it runs on without a shadow.
 Sint32 scGarohHideScriptedShadow(ACTOR *actor)
@@ -362,8 +398,8 @@ extern ACTOR_PLACE GarohWerewolfCaveActorPlacements[];
 
 extern MAP_EDIT    GarohDoors[];
 
-// The people of the scene being entered: in the village, the hooded villagers by night or their
-// faces once Maha has shared the secret.
+// The people of the scene being entered: in the village, the hooded villagers
+// by night or their faces once Maha has shared the secret.
 const void        *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
@@ -385,12 +421,14 @@ const void        *scGetActorPlacements(void)
     return GarohActorPlacements;
 }
 
-// Walking north into the door of one of Garoh's round houses, or of the sanctum, opens it and Felix
-// walks inside, while the villagers stand still: the young werewolf's family's home at metatile
-// (14, 23), the old couple's at (8, 14), the weapons and armor shop's at (10, 24), the inn at
-// (21, 25) and the sanctum's wide arched door at (14, 15).
+// Walking north into the door of one of Garoh's round houses, or of the
+// sanctum, opens it and Felix walks inside, while the villagers stand still:
+// the young werewolf's family's home at metatile (14, 23), the old couple's at
+// (8, 14), the weapons and armor shop's at (10, 24), the inn at (21, 25) and
+// the sanctum's wide arched door at (14, 15).
 //
-// The door's metatile behavior is the exit it leaves by, which also picks its row of GarohDoors.
+// The door's metatile behavior is the exit it leaves by, which also picks its
+// row of GarohDoors.
 void scGarohOpenDoorAndEnter(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -411,14 +449,15 @@ void scGarohOpenDoorAndEnter(void)
     index = state->stepCue;
     fdScriptPlaySound(SE_DOOR_OPEN);
     index--;
-    fdMapGridAnimateMetatiles(GarohDoors[index].steps, GarohDoors[index].x, GarohDoors[index].y);
+    fdMapGridAnimateMetatiles(
+        GarohDoors[index].steps, GarohDoors[index].x, GarohDoors[index].y);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     {
         Sint32 leader = MainRoutineStateWork.leaderActorId;
 
-        // The sanctum's wide door is entered straight on, the others from the centre of their
-        // metatile.
+        // The sanctum's wide door is entered straight on, the others from the
+        // centre of their metatile.
         if (index == GAROH_TO_GAROH_ROOMS_SANCTUM - 1)
             fdActorSetDestinationOffset(leader, 0, -4);
         else
@@ -431,16 +470,17 @@ void scGarohOpenDoorAndEnter(void)
     fdScriptEnd();
 }
 
-// Talking at night to the hooded villager outside the young werewolf's family's home: "So, uh...you
-// say you saw a werewolf?" Yes gets "Don't be ridiculous... There's no such thing as werewolves!";
-// No gets its own reply.
+// Talking at night to the hooded villager outside the young werewolf's family's
+// home: "So, uh...you say you saw a werewolf?" Yes gets "Don't be ridiculous...
+// There's no such thing as werewolves!"; No gets its own reply.
 void scGarohAskIfSawWerewolf(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgGarohSoUhYouSayYou;
 
     scFieldScriptSetMessageId(msg);
     fdScriptOpenMessage(actor, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0)
+        == 0)
     {
         scFieldScriptWait(10);
         scFieldScriptSetMessageId(msg + 1);
@@ -453,16 +493,17 @@ void scGarohAskIfSawWerewolf(Sint32 actor)
     fdScriptShowMessage(actor, 0);
 }
 
-// Talking at night to the hooded villager outside the Item Shopkeeper's house: "Don't you love the
-// sight of the full moon?" Yes gets "Yes, I agree... But it brings me grief."; No gets its own
-// reply.
+// Talking at night to the hooded villager outside the Item Shopkeeper's house:
+// "Don't you love the sight of the full moon?" Yes gets "Yes, I agree... But it
+// brings me grief."; No gets its own reply.
 void scGarohAskAboutFullMoon(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgGarohDontYouLoveTheSight;
 
     scFieldScriptSetMessageId(msg);
     fdScriptOpenMessage(actor, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0)
+        == 0)
     {
         scFieldScriptWait(10);
         scFieldScriptSetMessageId(msg + 1);
@@ -475,16 +516,18 @@ void scGarohAskAboutFullMoon(Sint32 actor)
     fdScriptShowMessage(actor, 0);
 }
 
-// Talking by day to the woman in green south-west of the well, the villager who warned strangers
-// off at night: "Maha said that you were the only outsiders we could share our secret with...", and
-// she asks whether it bothers them that everyone here is a werewolf.
+// Talking by day to the woman in green south-west of the well, the villager who
+// warned strangers off at night: "Maha said that you were the only outsiders we
+// could share our secret with...", and she asks whether it bothers them that
+// everyone here is a werewolf.
 void scGarohAskAboutSecret(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgGarohMahaSaidThatYouWere;
 
     scFieldScriptSetMessageId(msg);
     fdScriptOpenMessage(actor, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0)
+        == 0)
     {
         scFieldScriptWait(10);
         scFieldScriptSetMessageId(msg + 1);
@@ -497,8 +540,9 @@ void scGarohAskAboutSecret(Sint32 actor)
     fdScriptShowMessage(actor, 0);
 }
 
-// Talking by day to the grey-haired man west of the well, who claimed at night to be calling his
-// dog: he howls "Awoooooh!" and is glad he no longer has to hide it.
+// Talking by day to the grey-haired man west of the well, who claimed at night
+// to be calling his dog: he howls "Awoooooh!" and is glad he no longer has to
+// hide it.
 void scGarohHowlOutLoud(Sint32 actor)
 {
     fdScriptStart();
@@ -511,10 +555,11 @@ void scGarohHowlOutLoud(Sint32 actor)
     fdScriptEnd();
 }
 
-// Talking at night to the hooded villager west of the well: he howls "Gaaaroooooo!", catches
-// himself ("Gah! Whoops...") and says he was just calling his dog. His code would cut him to the
-// howl alone once FLAG_AREA_TEMP(0x00) is set, but nothing in Garoh, its paths, tunnels, cave or
-// rooms sets that flag, so the player always hears all three lines.
+// Talking at night to the hooded villager west of the well: he howls
+// "Gaaaroooooo!", catches himself ("Gah! Whoops...") and says he was just
+// calling his dog. His code would cut him to the howl alone once
+// FLAG_AREA_TEMP(0x00) is set, but nothing in Garoh, its paths, tunnels, cave
+// or rooms sets that flag, so the player always hears all three lines.
 void scGarohHowlForDog(Sint32 actor)
 {
     Sint32 flag;
@@ -540,9 +585,10 @@ void scGarohHowlForDog(Sint32 actor)
     fdScriptEnd();
 }
 
-// Talking by day to the fair-haired boy running about by the sanctum, or reading his mind the first
-// time: "Hey, it's you guys! Thanks for last night!", and he explains he was the little werewolf in
-// the cave. Later he says he is the reason the village no longer needs its hoods.
+// Talking by day to the fair-haired boy running about by the sanctum, or
+// reading his mind the first time: "Hey, it's you guys! Thanks for last
+// night!", and he explains he was the little werewolf in the cave. Later he
+// says he is the reason the village no longer needs its hoods.
 void scGarohLittleWerewolfThanks(void)
 {
     fdScriptStart();
@@ -561,10 +607,13 @@ void scGarohLittleWerewolfThanks(void)
         // "Hey, it's you guys! Thanks for last night!"
         scFieldScriptShowMessageThenWait(ACTOR_LITTLE_WEREWOLF, 0, 10);
         scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 15);
-        scFieldActorShowEmote(ACTOR_LITTLE_WEREWOLF, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 10);
-        // "Oh, yeah... That's right... You probably don't recognize me in my..."
+        scFieldActorShowEmote(
+            ACTOR_LITTLE_WEREWOLF, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 10);
+        // "Oh, yeah... That's right... You probably don't recognize me in
+        // my..."
         scFieldScriptShowMessageThenWait(ACTOR_LITTLE_WEREWOLF, 0, 5);
-        scFieldActorShowEmote(ACTOR_LITTLE_WEREWOLF, EMOTE_IN_FRONT | EMOTE_SMILE, 15);
+        scFieldActorShowEmote(
+            ACTOR_LITTLE_WEREWOLF, EMOTE_IN_FRONT | EMOTE_SMILE, 15);
         // "I was in the cave with Maha! I was that little werewolf!"
         scFieldScriptShowMessageThenWait(ACTOR_LITTLE_WEREWOLF, 0, 5);
     }
@@ -575,10 +624,11 @@ void scGarohLittleWerewolfThanks(void)
     fdScriptEnd();
 }
 
-// Walking past the sanctum's door at night before meeting the werewolves, metatile (20, 16): the
-// camera looks up at the big grey rock on the ledge above, an old grey-maned werewolf opens it with
-// Reveal and steps out, cries "What!? Outsiders, here?" and slips back inside, the rock closing
-// behind him. Once a visit.
+// Walking past the sanctum's door at night before meeting the werewolves,
+// metatile (20, 16): the camera looks up at the big grey rock on the ledge
+// above, an old grey-maned werewolf opens it with Reveal and steps out, cries
+// "What!? Outsiders, here?" and slips back inside, the rock closing behind him.
+// Once a visit.
 void scGarohWerewolfPeersFromCave(void)
 {
     Sint32 flag;
@@ -610,23 +660,31 @@ void scGarohWerewolfPeersFromCave(void)
         scFieldScriptEndLastingPsynergy(0);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_CAVE_ENTRANCE), 0);
         facing = FACING_SOUTH;
-        fdActorSetPosAndFacing(ACTOR_CAVE_ENTRANCE, toFIXED(360), toFIXED(199), facing);
+        fdActorSetPosAndFacing(
+            ACTOR_CAVE_ENTRANCE, toFIXED(360), toFIXED(199), facing);
         fdCameraMoveTo(359, CAMERA_KEEP, 220, 1);
         fdCameraWaitForArrival();
         scGarohOpenCaveEntrance(ACTOR_CAVE_ENTRANCE);
         scFieldScriptWait(30);
-        fdActorSetPosAndFacing(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, toFIXED(360), toFIXED(199), facing);
+        fdActorSetPosAndFacing(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE,
+                               toFIXED(360),
+                               toFIXED(199),
+                               facing);
         fdActorWalkByAndWait(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 0, 16);
         scGarohCloseCaveEntrance(ACTOR_CAVE_ENTRANCE);
         scFieldScriptSetMessageId((Sint32)MsgGarohWhatOutsidersHere);
-        fdActorFaceDirectionAndWait(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, FACING_SOUTH_SOUTHWEST);
+        fdActorFaceDirectionAndWait(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE,
+                                    FACING_SOUTH_SOUTHWEST);
         fdActorRunRepeatedMotion(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 2);
         scFieldScriptWait(20);
         fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
         // "What!? Outsiders, here?"
-        scFieldScriptShowMessageThenWait(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 0, 10);
-        scFieldActorShowEmote(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
-        fdActorGet(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE)->steeringFlags &= ~ACTOR_FACES_MOTION;
+        scFieldScriptShowMessageThenWait(
+            ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 0, 10);
+        scFieldActorShowEmote(
+            ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
+        fdActorGet(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE)->steeringFlags &=
+            ~ACTOR_FACES_MOTION;
         fdActorFaceDirection(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, facing, 0);
         scFieldScriptWait(30);
         scGarohOpenCaveEntrance(ACTOR_CAVE_ENTRANCE);
@@ -653,23 +711,25 @@ extern CUE    GarohWerewolfCaveCues[];
 
 extern Sint32 GarohHowlTicks;
 
-// Walking north into an opening Reveal has shown takes the party through it: the cleft at the foot
-// of the big grey rock north-east of the sanctum, metatile (22, 11), leads down into the
-// werewolves' cave, and the passage behind the round grey rock in the cave leads on.
+// Walking north into an opening Reveal has shown takes the party through it:
+// the cleft at the foot of the big grey rock north-east of the sanctum,
+// metatile (22, 11), leads down into the werewolves' cave, and the passage
+// behind the round grey rock in the cave leads on.
 void          scGarohEnterOpening(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
     fdScriptPlaySound(SE_MAP_EXIT);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdScriptSetFlag(FLAG_ARRIVAL_STAIRS_DOWN);
     scFieldScriptSetExitRequest(state->stepCue);
 }
 
-// Walking north to metatiles (19..21, 15) of the werewolves' cave, below where Maha stands: the
-// first night the werewolves surround the party, and by day Maha is waiting there to tell the
-// legend.
+// Walking north to metatiles (19..21, 15) of the werewolves' cave, below where
+// Maha stands: the first night the werewolves surround the party, and by day
+// Maha is waiting there to tell the legend.
 void scGarohMeetInTheCave(void)
 {
     if (!fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED))
@@ -684,8 +744,8 @@ void scGarohMeetInTheCave(void)
     }
 }
 
-// The cues of the scene being entered: in the village, the night's until Maha has shared the secret
-// and the day's after.
+// The cues of the scene being entered: in the village, the night's until Maha
+// has shared the secret and the day's after.
 const void *scGetCues(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
@@ -713,7 +773,8 @@ const void *scGetCues(void)
 // A wolf howls in the distance every 1,024 ticks while it is night.
 void scGarohHowlAtNight(void)
 {
-    if (!fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED) && fdScriptGetFlag(FLAG_GAROH_NIGHT))
+    if (!fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED)
+        && fdScriptGetFlag(FLAG_GAROH_NIGHT))
     {
         GarohHowlTicks++;
         if ((GarohHowlTicks & HOWL_PERIOD_MASK) == 0)
@@ -723,17 +784,18 @@ void scGarohHowlAtNight(void)
 
 void   scGarohInitPath(void);
 
-// Sets up the scene being entered: the cave's lamps, and Maha once he has told the legend; the
-// village by night or day; the path up to the village; or the entrance, which also makes the
-// sanctum the place a defeat returns the party to once they have reached the village.
+// Sets up the scene being entered: the cave's lamps, and Maha once he has told
+// the legend; the village by night or day; the path up to the village; or the
+// entrance, which also makes the sanctum the place a defeat returns the party
+// to once they have reached the village.
 Sint32 scInit(void)
 {
     FIELD_STATE *state;
 
     if (MainRoutineStateWork.next == SCENE_GAROH_TUNNELS)
     {
-        FieldStateWork->transition =
-            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+        FieldStateWork->transition = SCENE_TRANSITION(
+            TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     }
     else if (MainRoutineStateWork.next == SCENE_GAROH_WEREWOLF_CAVE)
     {
@@ -741,19 +803,22 @@ Sint32 scInit(void)
         scFieldActorSetSpritePriority(ACTOR_FIRE_B, 1);
         if (fdScriptGetFlag(FLAG_GAROH_HEARD_MAHA))
         {
-            fdActorSetPosAndFacing(ACTOR_MAHA, toFIXED(328), toFIXED(162), FACING_SOUTH);
+            fdActorSetPosAndFacing(
+                ACTOR_MAHA, toFIXED(328), toFIXED(162), FACING_SOUTH);
         }
-        FieldStateWork->transition =
-            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+        FieldStateWork->transition = SCENE_TRANSITION(
+            TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
         fdEffectStartBlankOverlay(0);
-        if (MainRoutineStateWork.entrance == GAROH_WEREWOLF_CAVE_FROM_ROOM_BEHIND_ROCK)
+        if (MainRoutineStateWork.entrance
+            == GAROH_WEREWOLF_CAVE_FROM_ROOM_BEHIND_ROCK)
         {
-            state             = RamHeapSlots->fieldState;
-            state->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+            state = RamHeapSlots->fieldState;
+            state->transition =
+                SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
             fdScriptClearFlag(FLAG_ARRIVAL_STAIRS_UP);
             fdScriptClearFlag(FLAG_ARRIVAL_STAIRS_DOWN);
-            FieldStateWork->transition =
-                SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+            FieldStateWork->transition = SCENE_TRANSITION(
+                TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
             fdScriptStartScreenTransition();
             fdScriptWaitTransitionTicks();
         }
@@ -775,8 +840,9 @@ Sint32 scInit(void)
             scGarohInitEntrance();
             if (fdScriptGetFlag(FLAG_GAROH_REACHED_VILLAGE))
             {
-                MainRoutineStateWork.restartScene    = SCENE_GAROH_ROOMS_SANCTUM;
-                MainRoutineStateWork.restartEntrance = GAROH_ROOMS_SANCTUM_FROM_GAROH;
+                MainRoutineStateWork.restartScene = SCENE_GAROH_ROOMS_SANCTUM;
+                MainRoutineStateWork.restartEntrance =
+                    GAROH_ROOMS_SANCTUM_FROM_GAROH;
             }
         }
     }
@@ -788,13 +854,14 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// The village: by night darkened, the wolves howling and its houses' windows lit white; by day
-// three of those windows are drawn dark, on both map layers.
+// The village: by night darkened, the wolves howling and its houses' windows
+// lit white; by day three of those windows are drawn dark, on both map layers.
 void scGarohInitVillage(void)
 {
     scFieldSetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
     FieldStateWork->transition = 0;
-    if (fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED) == 0 || fdScriptGetFlag(FLAG_GAROH_NIGHT) != 0)
+    if (fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED) == 0
+        || fdScriptGetFlag(FLAG_GAROH_NIGHT) != 0)
     {
         fdScriptSetFlag(FLAG_GAROH_NIGHT);
         fdPaletteFadeApplyTarget(PALETTE_TINT_WARM_DARK, PALETTES_BG);
@@ -804,7 +871,7 @@ void scGarohInitVillage(void)
         fdScriptWaitTransitionTicks();
         fdPaletteFadePackTarget();
         {
-            PALETTE_FADE *fade                                  = RamHeapSlots->paletteFade;
+            PALETTE_FADE *fade = RamHeapSlots->paletteFade;
 
             *(volatile Uint16 *)&BG_PLTT_COLOR(1, WINDOW_LIGHT) = RGB_WHITE;
             fade->palette[PALETTE_COLORS + WINDOW_LIGHT] =
@@ -825,7 +892,8 @@ void scGarohInitVillage(void)
     {
         FIELD_STATE *state = RamHeapSlots->fieldState;
 
-        state->transition  = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+        state->transition =
+            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
         fdScriptClearFlag(FLAG_ARRIVAL_STAIRS_UP);
         fdScriptClearFlag(FLAG_ARRIVAL_STAIRS_DOWN);
         fdScriptStartScreenTransition();
@@ -834,19 +902,21 @@ void scGarohInitVillage(void)
     }
 }
 
-// The path up to the village: the tightrope strung; by night darkened, with the full moon shining
-// in the pond below the falls and the second map layer rippling; by day the pond's blue water and
-// the falls drawn over the moon.
+// The path up to the village: the tightrope strung; by night darkened, with the
+// full moon shining in the pond below the falls and the second map layer
+// rippling; by day the pond's blue water and the falls drawn over the moon.
 void scGarohInitPath(void)
 {
     sySetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
     fdTightropeInit();
-    fdTightropePlace(0, ACTOR_PATH_TIGHTROPE_POST_A, ACTOR_PATH_TIGHTROPE_POST_B);
+    fdTightropePlace(
+        0, ACTOR_PATH_TIGHTROPE_POST_A, ACTOR_PATH_TIGHTROPE_POST_B);
     if (fdScriptGetFlag(FLAG_GAROH_NIGHT))
     {
         if (MainRoutineStateWork.entrance == ENTRANCE_PATH_PURPLE_NIGHT)
         {
-            fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(9, 6, 18), PALETTES_BG);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(9, 6, 18),
+                                     PALETTES_BG);
         }
         else
         {
@@ -872,8 +942,8 @@ void scGarohInitPath(void)
 
 extern Sint16 GarohPillars[];
 
-// The entrance from the world map: the four stone pillars where they were left, in the evening's or
-// the night's light once the party has climbed into it.
+// The entrance from the world map: the four stone pillars where they were left,
+// in the evening's or the night's light once the party has climbed into it.
 void          scGarohInitEntrance(void)
 {
     scFieldSetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
@@ -889,21 +959,24 @@ void          scGarohInitEntrance(void)
     fdScriptWaitTransitionTicks();
 }
 
-// Nothing visible happens as Felix starts casting Move on one of the stone pillars in the entrance;
-// the game lifts the pillar off the map's metatiles so that Move can slide it.
+// Nothing visible happens as Felix starts casting Move on one of the stone
+// pillars in the entrance; the game lifts the pillar off the map's metatiles so
+// that Move can slide it.
 void scGarohLiftPillar(void)
 {
     fdActorLiftTargetBlock(GarohPillars);
 }
 
-// Nothing visible happens as Felix starts pushing one of the stone pillars in the entrance; as with
-// Move, the game first lifts the pillar off the map's metatiles so that it can slide.
+// Nothing visible happens as Felix starts pushing one of the stone pillars in
+// the entrance; as with Move, the game first lifts the pillar off the map's
+// metatiles so that it can slide.
 void scGarohLiftPushedPillar(void)
 {
     fdActorLiftTargetBlock(GarohPillars);
 }
 
-// A pillar set down on its slot sinks 32 pixels into the ground with a whoosh and a ring of dust.
+// A pillar set down on its slot sinks 32 pixels into the ground with a whoosh
+// and a ring of dust.
 void scGarohSinkPillar(Sint32 id, ACTOR *actor)
 {
     Sint32 i;
@@ -920,41 +993,51 @@ void scGarohSinkPillar(Sint32 id, ACTOR *actor)
     scGarohScatterDustRing(saved);
 }
 
-// Defines a check that sinks pillar actorId (scGarohSinkPillar) once it stands on metatile
-// (metatileX, metatileZ), and sets flag so it sinks once.
-#define DEFINE_GAROH_SINK_PILLAR_ON_METATILE(name, actorId, flag, metatileX, metatileZ)            \
-    void name(void)                                                                                \
-    {                                                                                              \
-        ACTOR *actor = fdActorGet(actorId);                                                        \
-        Sint32 x     = FIELD_METATILE(actor->x.fixed);                                             \
-        Sint32 raw;                                                                                \
-        Sint32 z;                                                                                  \
-        raw = actor->z.fixed;                                                                      \
-        z   = FIELD_METATILE(raw);                                                                 \
-        if (!fdScriptGetFlag(flag) && x == metatileX && z == metatileZ)                            \
-        {                                                                                          \
-            scGarohSinkPillar(actorId, actor);                                                     \
-            fdScriptSetFlag(flag);                                                                 \
-        }                                                                                          \
+// Defines a check that sinks pillar actorId (scGarohSinkPillar) once it stands
+// on metatile (metatileX, metatileZ), and sets flag so it sinks once.
+#define DEFINE_GAROH_SINK_PILLAR_ON_METATILE(                                  \
+    name, actorId, flag, metatileX, metatileZ)                                 \
+    void name(void)                                                            \
+    {                                                                          \
+        ACTOR *actor = fdActorGet(actorId);                                    \
+        Sint32 x     = FIELD_METATILE(actor->x.fixed);                         \
+        Sint32 raw;                                                            \
+        Sint32 z;                                                              \
+        raw = actor->z.fixed;                                                  \
+        z   = FIELD_METATILE(raw);                                             \
+        if (!fdScriptGetFlag(flag) && x == metatileX && z == metatileZ)        \
+        {                                                                      \
+            scGarohSinkPillar(actorId, actor);                                 \
+            fdScriptSetFlag(flag);                                             \
+        }                                                                      \
     }
 
-// The first pillar sinks once it stands on metatile (10, 29), one west of where it starts.
-DEFINE_GAROH_SINK_PILLAR_ON_METATILE(
-    scGarohSinkFirstPillarOnMetatile, ACTOR_FIRST_PILLAR, FLAG_FIRST_PILLAR_SUNK, 10, 29)
+// The first pillar sinks once it stands on metatile (10, 29), one west of where
+// it starts.
+DEFINE_GAROH_SINK_PILLAR_ON_METATILE(scGarohSinkFirstPillarOnMetatile,
+                                     ACTOR_FIRST_PILLAR,
+                                     FLAG_FIRST_PILLAR_SUNK,
+                                     10,
+                                     29)
 
-// The second pillar sinks once it stands on metatile (15, 28), one east of where it starts.
-DEFINE_GAROH_SINK_PILLAR_ON_METATILE(
-    scGarohSinkSecondPillarOnMetatile, ACTOR_SECOND_PILLAR, FLAG_SECOND_PILLAR_SUNK, 15, 28)
+// The second pillar sinks once it stands on metatile (15, 28), one east of
+// where it starts.
+DEFINE_GAROH_SINK_PILLAR_ON_METATILE(scGarohSinkSecondPillarOnMetatile,
+                                     ACTOR_SECOND_PILLAR,
+                                     FLAG_SECOND_PILLAR_SUNK,
+                                     15,
+                                     28)
 
-// The third pillar has no slot to sink into: its check reads the pillar and the rope's flag and
-// does nothing.
+// The third pillar has no slot to sink into: its check reads the pillar and the
+// rope's flag and does nothing.
 void scGarohCheckThirdPillar(void)
 {
     fdActorGet(ACTOR_THIRD_PILLAR);
     fdScriptGetFlag(FLAG_GAROH_ROPE_LASHED);
 }
 
-// The fourth pillar sinks once it stands on metatile (15, 25), one south of where it starts.
+// The fourth pillar sinks once it stands on metatile (15, 25), one south of
+// where it starts.
 void scGarohSinkFourthPillarOnMetatile(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_FOURTH_PILLAR);
@@ -968,40 +1051,43 @@ void scGarohSinkFourthPillarOnMetatile(void)
     }
 }
 
-// Move on the first stone pillar, on the lowest ledge of the entrance at metatile (11, 29): slid
-// one metatile west, onto metatile (10, 29), it drops off the ledge and sinks into the ground with
-// a whoosh and a ring of dust until its top is level with the ledge, so that Felix can walk west
-// off the ledge onto it. From the ledge its top is a dead end: holding west or south there takes
-// him no further, and he can only step back east onto the ledge. The second pillar's top is the
-// same (scGarohPlaceSecondPillar).
+// Move on the first stone pillar, on the lowest ledge of the entrance at
+// metatile (11, 29): slid one metatile west, onto metatile (10, 29), it drops
+// off the ledge and sinks into the ground with a whoosh and a ring of dust
+// until its top is level with the ledge, so that Felix can walk west off the
+// ledge onto it. From the ledge its top is a dead end: holding west or south
+// there takes him no further, and he can only step back east onto the ledge.
+// The second pillar's top is the same (scGarohPlaceSecondPillar).
 void scGarohPlaceFirstPillar(void)
 {
     fdActorPlaceMovedBlock();
     scGarohSinkFirstPillarOnMetatile();
 }
 
-// Move on the second stone pillar, east of the first at metatile (14, 28): slid one metatile east,
-// onto metatile (15, 28), it drops off its ledge onto the path below and sinks into the ground with
-// a whoosh and a ring of dust until its top is level with the ledge. Felix can walk east onto its
-// top, but holding east or south there takes him no further.
+// Move on the second stone pillar, east of the first at metatile (14, 28): slid
+// one metatile east, onto metatile (15, 28), it drops off its ledge onto the
+// path below and sinks into the ground with a whoosh and a ring of dust until
+// its top is level with the ledge. Felix can walk east onto its top, but
+// holding east or south there takes him no further.
 void scGarohPlaceSecondPillar(void)
 {
     fdActorPlaceMovedBlock();
     scGarohSinkSecondPillarOnMetatile();
 }
 
-// Move on the third stone pillar, on the ledge above at metatile (10, 24): it slides where Move
-// sends it, and has no slot to sink into.
+// Move on the third stone pillar, on the ledge above at metatile (10, 24): it
+// slides where Move sends it, and has no slot to sink into.
 void scGarohPlaceThirdPillar(void)
 {
     fdActorPlaceMovedBlock();
     scGarohCheckThirdPillar();
 }
 
-// Move on the fourth stone pillar, east of the third at metatile (15, 24): cast from the ledge
-// north of it and slid one metatile south, onto metatile (15, 25), it drops off the ledge onto the
-// path below and sinks into the ground with a whoosh and a ring of dust until its top is level with
-// the ledge. Felix can walk south onto its top, but like the first two it is a dead end: holding
+// Move on the fourth stone pillar, east of the third at metatile (15, 24): cast
+// from the ledge north of it and slid one metatile south, onto metatile (15,
+// 25), it drops off the ledge onto the path below and sinks into the ground
+// with a whoosh and a ring of dust until its top is level with the ledge. Felix
+// can walk south onto its top, but like the first two it is a dead end: holding
 // south, west or east there takes him no further.
 void scGarohPlaceFourthPillar(void)
 {
@@ -1009,8 +1095,9 @@ void scGarohPlaceFourthPillar(void)
     scGarohSinkFourthPillarOnMetatile();
 }
 
-// Pushing a stone pillar in the entrance sinks it just as Move does when it comes to rest on its
-// slot: the first on metatile (10, 29), the second on (15, 28), the fourth on (15, 25).
+// Pushing a stone pillar in the entrance sinks it just as Move does when it
+// comes to rest on its slot: the first on metatile (10, 29), the second on (15,
+// 28), the fourth on (15, 25).
 //
 // The push rows answer only while the first pillar has not sunk.
 void scGarohPlacePushedPillar(void)
@@ -1022,8 +1109,8 @@ void scGarohPlacePushedPillar(void)
     scGarohSinkFourthPillarOnMetatile();
 }
 
-// Reveal in the village shows the cleft at the foot of the big grey rock north-east of the sanctum,
-// metatile (22, 11), as a way in.
+// Reveal in the village shows the cleft at the foot of the big grey rock
+// north-east of the sanctum, metatile (22, 11), as a way in.
 void scGarohRevealCaveEntrance(void)
 {
     fdMapGridCopyMetatilesTo(98, 8, 86, 8, 1, 2);
@@ -1037,8 +1124,8 @@ void scGarohRevealTunnelPassage(void)
     fdMapGridCopyMetatileAttributes(25, 47, 1, 1, 11, 33);
 }
 
-// Reveal in the werewolves' cave shows a passage through the round grey rock in its middle,
-// metatiles (19..21, 5..7).
+// Reveal in the werewolves' cave shows a passage through the round grey rock in
+// its middle, metatiles (19..21, 5..7).
 void scGarohRevealCavePassage(void)
 {
     fdMapGridCopyMetatilesTo(44, 5, 19, 5, 3, 3);
@@ -1053,15 +1140,16 @@ void scGarohHideCaveEntrance(void)
     fdMapGridCopyMetatileAttributes(22, 10, 1, 1, 22, 11);
 }
 
-// Reveal wearing off on the path up to the village. At night the path's dark colours come back as
-// they were without its help: it only asks whether it is night in Garoh, and does nothing with the
-// answer.
+// Reveal wearing off on the path up to the village. At night the path's dark
+// colours come back as they were without its help: it only asks whether it is
+// night in Garoh, and does nothing with the answer.
 Sint32 scGarohIsNight(void)
 {
     return fdScriptGetFlag(FLAG_GAROH_NIGHT);
 }
 
-// Reveal wearing off in the entrance brings back the evening's or the night's light.
+// Reveal wearing off in the entrance brings back the evening's or the night's
+// light.
 void scGarohRestoreEntranceLight(void)
 {
     if (fdScriptGetFlag(FLAG_GAROH_NIGHT))
@@ -1089,9 +1177,10 @@ void scGarohHideCavePassage(void)
     fdMapGridCopyMetatileAttributes(39, 5, 3, 3, 19, 5);
 }
 
-// Climbing through the entrance from the world map before the werewolves' secret is shared, the
-// step onto metatile (13, 26), the lower of its two lines, turns the daylight to a golden evening;
-// coming down from the path, the same step brings the daylight back. Once a visit.
+// Climbing through the entrance from the world map before the werewolves'
+// secret is shared, the step onto metatile (13, 26), the lower of its two
+// lines, turns the daylight to a golden evening; coming down from the path, the
+// same step brings the daylight back. Once a visit.
 void scGarohCrossLowerTwilightLine(void)
 {
     FIELD_STATE *state;
@@ -1117,9 +1206,10 @@ void scGarohCrossLowerTwilightLine(void)
     }
 }
 
-// Climbing on up past metatile (16, 22), the upper of the entrance's two lines, the evening darkens
-// into night; coming down from the path, the same step turns the night to evening. Once a visit,
-// before the werewolves' secret is shared.
+// Climbing on up past metatile (16, 22), the upper of the entrance's two lines,
+// the evening darkens into night; coming down from the path, the same step
+// turns the night to evening. Once a visit, before the werewolves' secret is
+// shared.
 void scGarohCrossUpperTwilightLine(void)
 {
     FIELD_STATE *state;
@@ -1160,8 +1250,8 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-// A ring of puffs of dust spreads out from the actor, one every eighth of a turn: nine, the first
-// and last both to the east.
+// A ring of puffs of dust spreads out from the actor, one every eighth of a
+// turn: nine, the first and last both to the east.
 void scGarohScatterDustRing(Sint32 id)
 {
     ACTOR         *actor;
@@ -1199,16 +1289,17 @@ void scGarohScatterDustRing(Sint32 id)
 
 extern Uint32 GarohQuestionMarkScript[];
 
-// Unused: Lash ties a rope between the third and fourth stone pillars in the entrance; no cue runs
-// it.
+// Unused: Lash ties a rope between the third and fourth stone pillars in the
+// entrance; no cue runs it.
 void          scGarohLashRope(void)
 {
     fdRopeLash(1, ACTOR_THIRD_PILLAR, ACTOR_FOURTH_PILLAR);
     fdScriptSetFlag(FLAG_GAROH_ROPE_LASHED);
 }
 
-// Until the secret is shared, whether the party has met the werewolves; after it, nothing is
-// returned. Its one caller, the end of the first night in the cave, ignores the answer.
+// Until the secret is shared, whether the party has met the werewolves; after
+// it, nothing is returned. Its one caller, the end of the first night in the
+// cave, ignores the answer.
 Sint32 scGarohMetWerewolves(void)
 {
     if (!fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED))
@@ -1236,8 +1327,8 @@ Sint32 ticks;
     }
 }
 
-// Two question marks pop up over the actor's head in turn, right and left, each tilted, a third of
-// a second apart.
+// Two question marks pop up over the actor's head in turn, right and left, each
+// tilted, a third of a second apart.
 void scGarohPopQuestionMarks(Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -1258,24 +1349,28 @@ void scGarohPopQuestionMarks(Sint32 id)
     scFieldScriptWait(20);
 }
 
-// Defines Reveal's effect played on actor at the cave's passage: the step of Reveal it runs, and
-// the passage's 3 by 3 metatiles redrawn from column fromX.
-#define DEFINE_GAROH_PLAY_EFFECT(name, handler, fromX)                                             \
-    void name(Sint32 actor)                                                                        \
-    {                                                                                              \
-        fdPsynergyLoadResources(ABILITY_REVEAL, 1);                                                \
-        fdPsynergySetupActorPair(actor, 0);                                                        \
-        fdPsynergyRunHandler(handler);                                                             \
-        fdMapGridCopyMetatilesLayered(fromX, 5, 3, 3, 19, 5);                                      \
-        fdBattleEffectStopMainActor();                                                             \
-        fdPsynergyEnd();                                                                           \
+// Defines Reveal's effect played on actor at the cave's passage: the step of
+// Reveal it runs, and the passage's 3 by 3 metatiles redrawn from column fromX.
+#define DEFINE_GAROH_PLAY_EFFECT(name, handler, fromX)                         \
+    void name(Sint32 actor)                                                    \
+    {                                                                          \
+        fdPsynergyLoadResources(ABILITY_REVEAL, 1);                            \
+        fdPsynergySetupActorPair(actor, 0);                                    \
+        fdPsynergyRunHandler(handler);                                         \
+        fdMapGridCopyMetatilesLayered(fromX, 5, 3, 3, 19, 5);                  \
+        fdBattleEffectStopMainActor();                                         \
+        fdPsynergyEnd();                                                       \
     }
 
 // Reveal's effect played on the cave's passage as it opens.
-DEFINE_GAROH_PLAY_EFFECT(scGarohOpenCavePassage, FIELD_PSYNERGY_HANDLER_ON_TARGET, 44)
+DEFINE_GAROH_PLAY_EFFECT(scGarohOpenCavePassage,
+                         FIELD_PSYNERGY_HANDLER_ON_TARGET,
+                         44)
 
 // Reveal's effect played on the cave's passage as it closes.
-DEFINE_GAROH_PLAY_EFFECT(scGarohCloseCavePassage, FIELD_PSYNERGY_HANDLER_END, 39)
+DEFINE_GAROH_PLAY_EFFECT(scGarohCloseCavePassage,
+                         FIELD_PSYNERGY_HANDLER_END,
+                         39)
 
 // Sends an actor walking to where the leader stands, if there is a leader.
 static inline void scWalkTowardLeader(Sint32 actorId)
@@ -1284,12 +1379,13 @@ static inline void scWalkTowardLeader(Sint32 actorId)
 
     if (leader != NULL)
     {
-        fdActorSetDestination(actorId, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            actorId, leader->x.part[0].integer, leader->z.part[0].integer);
     }
 }
 
-// An actor walks into the leader and is taken off the map, as the party closes up into one walking
-// sprite at the end of a script.
+// An actor walks into the leader and is taken off the map, as the party closes
+// up into one walking sprite at the end of a script.
 static inline void scWalkIntoLeader(Sint32 actorId)
 {
     ACTOR *leader;
@@ -1298,7 +1394,8 @@ static inline void scWalkIntoLeader(Sint32 actorId)
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     if (leader != NULL)
     {
-        fdActorSetDestination(actorId, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            actorId, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     scFieldActorWaitForMoveById(actorId);
     fdActorSetPos(actorId, 0, 0);
@@ -1310,17 +1407,18 @@ static inline Sint32 scGarohPathStep(Sint32 from, Sint32 to, Sint32 i)
     return from + ((to - from) * i) / 8;
 }
 
-// How far, in pixels, the werewolf weaves either side of the path as it runs past: across the
-// screen, and up and down it.
+// How far, in pixels, the werewolf weaves either side of the path as it runs
+// past: across the screen, and up and down it.
 enum
 {
     WEAVE_ACROSS = 12,
     WEAVE_DOWN   = 7
 };
 
-// Walking up the path to the village the first night, metatiles (9..11, 19): a werewolf howls
-// "Gaaaroooooo!" and bounds down the path past the pond and off into the village, and Kraden
-// explains to the startled party what a werewolf is.
+// Walking up the path to the village the first night, metatiles (9..11, 19): a
+// werewolf howls "Gaaaroooooo!" and bounds down the path past the pond and off
+// into the village, and Kraden explains to the startled party what a werewolf
+// is.
 void scGarohWerewolfRunsPast(void)
 {
     ACTOR  *werewolf;
@@ -1381,21 +1479,27 @@ void scGarohWerewolfRunsPast(void)
     fdCameraWaitForArrival();
     werewolf = fdActorGet(ACTOR_WEREWOLF);
     fdActorSetAnimation(ACTOR_WEREWOLF, ANIM_WALK);
-    // The werewolf lopes down the path in eight bounds at random speeds, weaving from side to side.
+    // The werewolf lopes down the path in eight bounds at random speeds,
+    // weaving from side to side.
     for (i = 0; i <= 7; i++)
     {
         Sint32 tenths;
         Sint32 wave;
 
-        wave      = sySin(i * (DEGtoANG(45)));
-        posPtr    = pos;
-        posPtr[0] = scGarohPathStep(toFIXED(104), toFIXED(88), i) - wave * WEAVE_ACROSS;
-        wave      = sySin(i * (DEGtoANG(45)));
-        pos[2]    = scGarohPathStep(toFIXED(32), toFIXED(120), i) - wave * WEAVE_DOWN;
-        pos[1]    = 0;
-        tenths    = syRandomBelow(10) + 4;
-        fdActorSetSpeedFX(ACTOR_WEREWOLF, tenths * (toFIXED(1) / 10), tenths * (toFIXED(1) / 20));
-        fdActorWalkToAndWait(ACTOR_WEREWOLF, pos[0] / toFIXED(1), pos[2] / toFIXED(1));
+        wave   = sySin(i * (DEGtoANG(45)));
+        posPtr = pos;
+        posPtr[0] =
+            scGarohPathStep(toFIXED(104), toFIXED(88), i) - wave * WEAVE_ACROSS;
+        wave = sySin(i * (DEGtoANG(45)));
+        pos[2] =
+            scGarohPathStep(toFIXED(32), toFIXED(120), i) - wave * WEAVE_DOWN;
+        pos[1] = 0;
+        tenths = syRandomBelow(10) + 4;
+        fdActorSetSpeedFX(ACTOR_WEREWOLF,
+                          tenths * (toFIXED(1) / 10),
+                          tenths * (toFIXED(1) / 20));
+        fdActorWalkToAndWait(
+            ACTOR_WEREWOLF, pos[0] / toFIXED(1), pos[2] / toFIXED(1));
     }
     fdActorSetAnimation(ACTOR_WEREWOLF, ANIM_STAND);
     scFieldScriptWait(10);
@@ -1424,8 +1528,11 @@ void scGarohWerewolfRunsPast(void)
         pos[2] = scGarohPathStep(z, toZ, i);
         pos[1] = 0;
         tenths = syRandomBelow(10) + 4;
-        fdActorSetSpeedFX(ACTOR_WEREWOLF, tenths * (toFIXED(1) / 10), tenths * (toFIXED(1) / 20));
-        fdActorWalkToAndWait(ACTOR_WEREWOLF, pos[0] / toFIXED(1), pos[2] / toFIXED(1));
+        fdActorSetSpeedFX(ACTOR_WEREWOLF,
+                          tenths * (toFIXED(1) / 10),
+                          tenths * (toFIXED(1) / 20));
+        fdActorWalkToAndWait(
+            ACTOR_WEREWOLF, pos[0] / toFIXED(1), pos[2] / toFIXED(1));
     }
     fdActorSetAnimation(ACTOR_WEREWOLF, ANIM_STAND);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTH_SOUTHEAST, 0);
@@ -1453,7 +1560,8 @@ void scGarohWerewolfRunsPast(void)
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_NORTH, 0);
     scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_WEREWOLF, 3);
-    fdActorSetAttachedEffect(ACTOR_WEREWOLF, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_WEREWOLF,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_WEST, 0);
     scFieldScriptWait(10);
@@ -1493,7 +1601,8 @@ void scGarohWerewolfRunsPast(void)
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
     scFieldScriptWait(10);
     // "So, what are you waiting for!? Tell us!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "I suspect it may have been...a lycanthrope."
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
@@ -1513,7 +1622,8 @@ void scGarohWerewolfRunsPast(void)
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
     scFieldScriptWait(10);
     // "Kind of like Adepts, you mean?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Yes, that sounds right. Sheba, you've put it quite well."
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
@@ -1553,14 +1663,16 @@ void scGarohWerewolfRunsPast(void)
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
     scFieldScriptWait(10);
     // "Lycanthropes... Werewolves... A whole village in hiding..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH_NORTHWEST, 0);
     scFieldScriptWait(20);
-    // "Is it just me... Or does Kraden seem a little TOO happy to have found werewolves?" Yes:
-    // "What? Me? Happy to find werewolves? You must be joking!" No: "I would love to study them,
-    // but still...they do frighten me..."
+    // "Is it just me... Or does Kraden seem a little TOO happy to have found
+    // werewolves?" Yes: "What? Me? Happy to find werewolves? You must be
+    // joking!" No: "I would love to study them, but still...they do frighten
+    // me..."
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTHEAST, 0);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
@@ -1573,7 +1685,8 @@ void scGarohWerewolfRunsPast(void)
         if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
             fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
         // "What? Me? Happy to find werewolves? You must be joking!"
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
         FieldStateWork->msg++;
     }
     else
@@ -1587,17 +1700,20 @@ void scGarohWerewolfRunsPast(void)
             fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
         FieldStateWork->msg++;
         // "I would love to study them, but still...they do frighten me..."
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     }
     scFieldActorJump(ACTOR_KRADEN, 6, 15);
     scFieldActorJump(ACTOR_KRADEN, 6, 23);
     // "I guess I'm just curious about all of the secrets of these new lands..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
     scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     scFieldScriptWait(15);
-    // "Any real scholar would be thrilled to explore a new land full of mystery, huh?"
+    // "Any real scholar would be thrilled to explore a new land full of
+    // mystery, huh?"
     scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
     scFieldScriptWait(25);
@@ -1609,16 +1725,20 @@ void scGarohWerewolfRunsPast(void)
     scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "So, are there werewolves only on Osenia?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     // "Ummm..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     scGarohPopQuestionMarks(ACTOR_SHEBA);
     scFieldScriptWait(20);
     // "If so, how could you even have known about them, Kraden?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_KRADEN, 0.4);
@@ -1627,10 +1747,12 @@ void scGarohWerewolfRunsPast(void)
     scFieldScriptWait(1);
     fdActorGet(ACTOR_KRADEN)->steeringFlags |= ACTOR_FACES_MOTION;
     scFieldScriptWait(20);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     // "Er... I, uh..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
     scFieldScriptWait(20);
     // "Yeah... That is weird."
@@ -1658,7 +1780,8 @@ void scGarohWerewolfRunsPast(void)
     scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     // "All right, so I lied!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
@@ -1667,7 +1790,8 @@ void scGarohWerewolfRunsPast(void)
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     scFieldScriptWait(10);
     // "I'm glad we found werewolves! There! Are you happy!?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorSetSpeed(ACTOR_KRADEN, 2);
     fdActorWalkByAndWait(ACTOR_KRADEN, -16, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
@@ -1680,10 +1804,12 @@ void scGarohWerewolfRunsPast(void)
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD, 33);
     // "And you know what!? I even want to get a closer look if I can!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
     // "So let's go! Let's find us some werewolves!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     scFieldActorJump(ACTOR_KRADEN, 6, 15);
     scFieldActorJump(ACTOR_KRADEN, 6, 23);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
@@ -1715,9 +1841,10 @@ void scGarohWerewolfRunsPast(void)
     fdScriptEnd();
 }
 
-// Coming down into the werewolves' cave through the cleft by the sanctum, metatiles (17..18, 49): a
-// howl echoes, the little werewolf from the path comes into sight, Kraden cries "Look! It's that
-// werewolf!", and it looks around and runs off deeper into the cave; Kraden wants to follow it.
+// Coming down into the werewolves' cave through the cleft by the sanctum,
+// metatiles (17..18, 49): a howl echoes, the little werewolf from the path
+// comes into sight, Kraden cries "Look! It's that werewolf!", and it looks
+// around and runs off deeper into the cave; Kraden wants to follow it.
 void scGarohFollowWerewolfIntoCave(void)
 {
     fdScriptSetFlag(FLAG_GAROH_FOLLOWED_WEREWOLF);
@@ -1737,9 +1864,11 @@ void scGarohFollowWerewolfIntoCave(void)
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
-    fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FELIX,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(45);
     // "Aow-aow-oooo!!!"
     scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
@@ -1818,9 +1947,9 @@ void scGarohFollowWerewolfIntoCave(void)
     fdScriptEnd();
 }
 
-// The first night in the werewolves' cave, at metatiles (19..21, 15): Kraden wonders where the
-// werewolf went, the werewolves surround the party, and their elder Maha speaks with them and tells
-// them to come back later.
+// The first night in the werewolves' cave, at metatiles (19..21, 15): Kraden
+// wonders where the werewolf went, the werewolves surround the party, and their
+// elder Maha speaks with them and tells them to come back later.
 void scGarohWerewolvesRevealThemselves(void)
 {
     fdScriptSetFlag(FLAG_GAROH_MET_WEREWOLVES);
@@ -1856,8 +1985,8 @@ void scGarohWerewolvesRevealThemselves(void)
     fdCameraMoveToActorById(ACTOR_FELIX, 1);
     fdCameraWaitForArrival();
     fdCameraSetSpeed(1.5);
-    // "Do you think we lost him somewhere?" Yes: "That would be a shame..." No: "I hope we
-    // didn't... Or rather, I'd be quite unhappy if we did..."
+    // "Do you think we lost him somewhere?" Yes: "That would be a shame..." No:
+    // "I hope we didn't... Or rather, I'd be quite unhappy if we did..."
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
     if (!scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
@@ -1984,7 +2113,8 @@ void scGarohWerewolvesRevealThemselves(void)
     // "He does look kind of...small..."
     scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_WEREWOLF, 3);
-    fdActorSetAttachedEffect(ACTOR_WEREWOLF, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_WEREWOLF,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     // "Grrrrrrr..."
     scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
@@ -2009,9 +2139,9 @@ void scGarohWerewolvesRevealThemselves(void)
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
     scFieldScriptWait(10);
-    // "Could it be? Do you outsiders possess the power to reveal the unseen?" Yes: "Of course... I
-    // was certain that you must." No: "Impossible... Without Reveal, you could not have entered
-    // this cave."
+    // "Could it be? Do you outsiders possess the power to reveal the unseen?"
+    // Yes: "Of course... I was certain that you must." No: "Impossible...
+    // Without Reveal, you could not have entered this cave."
     fdScriptOpenMessage(ACTOR_MAHA, 0);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
@@ -2037,7 +2167,8 @@ void scGarohWerewolvesRevealThemselves(void)
     fdActorFaceDirection(ACTOR_MAHA, FACING_EAST, 0);
     scFieldScriptWait(30);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    // "Yes, you are correct. They must have passed the challenge of Air's Rock."
+    // "Yes, you are correct. They must have passed the challenge of Air's
+    // Rock."
     scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Er... How come that kid doesn't talk, like you?"
@@ -2047,7 +2178,8 @@ void scGarohWerewolvesRevealThemselves(void)
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH, 0);
     scFieldScriptWait(20);
-    // "When we become werewolves, speaking the human tongue becomes more difficult."
+    // "When we become werewolves, speaking the human tongue becomes more
+    // difficult."
     scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 30);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
@@ -2055,7 +2187,8 @@ void scGarohWerewolvesRevealThemselves(void)
     // "But you can... You must be someone special, then..."
     scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
-    // "Hurh hurr hrrr... 'Special'? Perhaps. Why don't you just call me Maha..."
+    // "Hurh hurr hrrr... 'Special'? Perhaps. Why don't you just call me
+    // Maha..."
     scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "So... I assume you also can use Whirlwind..."
@@ -2069,9 +2202,9 @@ void scGarohWerewolvesRevealThemselves(void)
     }
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    // "If you learned Reveal on Air's Rock, you must also know Whirlwind." Yes: "That's right... I
-    // think we can tell Maha that we're Adepts." No: "I don't think we need to hide the fact that
-    // we're Adepts from Maha..."
+    // "If you learned Reveal on Air's Rock, you must also know Whirlwind." Yes:
+    // "That's right... I think we can tell Maha that we're Adepts." No: "I
+    // don't think we need to hide the fact that we're Adepts from Maha..."
     fdMessageShowAtActor(ACTOR_MAHA, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
@@ -2086,7 +2219,8 @@ void scGarohWerewolvesRevealThemselves(void)
         scFieldScriptWait(40);
         fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
         scFieldScriptWait(20);
-        // "I don't think we need to hide the fact that we're Adepts from Maha..."
+        // "I don't think we need to hide the fact that we're Adepts from
+        // Maha..."
         scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
     }
@@ -2118,13 +2252,16 @@ void scGarohWerewolvesRevealThemselves(void)
     scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH, 0);
     scFieldScriptWait(30);
-    // "He wanted to know what an Adept is... A question I would like answered as well."
+    // "He wanted to know what an Adept is... A question I would like answered
+    // as well."
     scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    // "Adepts tap the power of elemental energies to generate forces like Whirlwind..."
+    // "Adepts tap the power of elemental energies to generate forces like
+    // Whirlwind..."
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
-    // "Elementals... You mean the four elements, the powers of earth and fire, water and wind?"
+    // "Elementals... You mean the four elements, the powers of earth and fire,
+    // water and wind?"
     scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
@@ -2138,7 +2275,8 @@ void scGarohWerewolvesRevealThemselves(void)
     scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
     scFieldScriptWait(20);
-    // "That is correct. These elements together comprise everything in our world..."
+    // "That is correct. These elements together comprise everything in our
+    // world..."
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
     scFieldScriptWait(30);
@@ -2181,8 +2319,8 @@ void scGarohWerewolvesRevealThemselves(void)
     scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
     scFieldScriptWait(10);
-    // "...Once, our people were burned at the stake as abominations... They called this
-    // 'purification.'"
+    // "...Once, our people were burned at the stake as abominations... They
+    // called this 'purification.'"
     scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD, 33);
     // "Horrible..."
@@ -2219,10 +2357,12 @@ void scGarohWerewolvesRevealThemselves(void)
     scFieldActorJump(ACTOR_WEREWOLF, 6, 0);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_WEST, 0);
     scFieldScriptWait(30);
-    fdActorSetAttachedEffect(ACTOR_WEREWOLF, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_WEREWOLF,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorAnimateThenWait(ACTOR_WEREWOLF, ANIM_NOD, 20);
     scFieldScriptWait(15);
-    fdActorSetAttachedEffect(ACTOR_WEREWOLF, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_WEREWOLF,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorAnimateThenWait(ACTOR_WEREWOLF, ANIM_NOD, 20);
     scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
@@ -2242,7 +2382,8 @@ void scGarohWerewolvesRevealThemselves(void)
     // "Aarrrooo?"
     scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
-    // "They are Adepts, not unlike us werewolves... They guard an ancient secret."
+    // "They are Adepts, not unlike us werewolves... They guard an ancient
+    // secret."
     scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
     scFieldScriptWait(45);
@@ -2396,9 +2537,9 @@ void scGarohWerewolvesRevealThemselves(void)
     fdScriptEnd();
 }
 
-// By day in the werewolves' cave, at metatiles (19..21, 15): "Ah, you came... I've been waiting for
-// you." Maha tells the werewolves' legend and of Mt. Aleph, and gives the party the Jupiter Djinni
-// Ether.
+// By day in the werewolves' cave, at metatiles (19..21, 15): "Ah, you came...
+// I've been waiting for you." Maha tells the werewolves' legend and of Mt.
+// Aleph, and gives the party the Jupiter Djinni Ether.
 void scGarohMahaTellsTheLegend(void)
 {
     Sint32 step;
@@ -2478,7 +2619,8 @@ void scGarohMahaTellsTheLegend(void)
     fdActorWalkByAndWait(ACTOR_MAHA, -8, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
     scFieldScriptWait(20);
-    // "You want to know the reason we possess the power to transform into beasts?"
+    // "You want to know the reason we possess the power to transform into
+    // beasts?"
     scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
@@ -2502,8 +2644,8 @@ void scGarohMahaTellsTheLegend(void)
     fdActorWalkByAndWait(ACTOR_MAHA, 16, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
     scFieldScriptWait(20);
-    // "Think about the caterpillar for a moment. When the time is right, does it not transform into
-    // a beautiful butterfly?"
+    // "Think about the caterpillar for a moment. When the time is right, does
+    // it not transform into a beautiful butterfly?"
     scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
@@ -2511,7 +2653,8 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTHEAST, 0);
     scFieldScriptWait(20);
-    // "And the pill bug and hedgehog? Do they not change their shapes to protect themselves?"
+    // "And the pill bug and hedgehog? Do they not change their shapes to
+    // protect themselves?"
     scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
@@ -2531,7 +2674,8 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptWait(25);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
     scFieldScriptWait(10);
-    // "In light of all this, do you mean to tell me you find werewolves so abnormal?"
+    // "In light of all this, do you mean to tell me you find werewolves so
+    // abnormal?"
     scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
@@ -2570,8 +2714,8 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH, 0);
     scFieldScriptWait(30);
-    // "I realized that weaker species have survived by evolving...by transforming. Don't you
-    // agree?"
+    // "I realized that weaker species have survived by evolving...by
+    // transforming. Don't you agree?"
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
@@ -2580,12 +2724,13 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
     scFieldScriptWait(10);
-    // "Think about it for a moment. Without changing their bodies with weapons and armor... Humans
-    // would be very weak creatures indeed."
+    // "Think about it for a moment. Without changing their bodies with weapons
+    // and armor... Humans would be very weak creatures indeed."
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
     scFieldScriptWait(10);
-    // "I believe that evolving into werewolves is just one way for humanity to survive..."
+    // "I believe that evolving into werewolves is just one way for humanity to
+    // survive..."
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     scFieldScriptWait(10);
@@ -2643,8 +2788,8 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptWait(25);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     scFieldScriptWait(10);
-    // "Master Maha, do you know of a continent called Angara? It lies far north of the Eastern
-    // Sea."
+    // "Master Maha, do you know of a continent called Angara? It lies far north
+    // of the Eastern Sea."
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Angara?"
@@ -2657,7 +2802,8 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
     scFieldScriptWait(10);
-    // "Mt. Aleph? ...Then it's true! Our legends say this peak has stood since this world began!"
+    // "Mt. Aleph? ...Then it's true! Our legends say this peak has stood since
+    // this world began!"
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "If Mt. Aleph does exist, then perhaps our legends are true!"
@@ -2670,7 +2816,8 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptWait(30);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
     scFieldScriptWait(10);
-    // "These two hail from the village at the base of Mt. Aleph, a village called Vale."
+    // "These two hail from the village at the base of Mt. Aleph, a village
+    // called Vale."
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
     scFieldScriptWait(15);
@@ -2687,11 +2834,12 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptWait(25);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
     scFieldScriptWait(10);
-    // "And they are both Adepts. And while their powers may vary... Everyone from Vale is an Adept
-    // to a certain degree."
+    // "And they are both Adepts. And while their powers may vary... Everyone
+    // from Vale is an Adept to a certain degree."
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_MAHA, 3);
-    fdActorSetAttachedEffect(ACTOR_MAHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MAHA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
     scFieldScriptWait(30);
@@ -2699,7 +2847,8 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
     scFieldScriptWait(10);
-    // "In Vale, the myths say that Mt. Aleph itself gave birth to the Adepts..."
+    // "In Vale, the myths say that Mt. Aleph itself gave birth to the
+    // Adepts..."
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "This is not what the legends of Garoh tell us..."
@@ -2728,8 +2877,8 @@ void scGarohMahaTellsTheLegend(void)
     fdCameraMoveTo(344, CAMERA_KEEP, 208, 1);
     fdCameraWaitForArrival();
     scFieldScriptWait(20);
-    // "The mystical stones on Mt. Aleph... The Psynergy Stones... They are closely linked to the
-    // powers of the townsfolk."
+    // "The mystical stones on Mt. Aleph... The Psynergy Stones... They are
+    // closely linked to the powers of the townsfolk."
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorSetSpeed(ACTOR_MAHA, 1.2);
     fdActorWalkByAndWait(ACTOR_MAHA, 16, 16);
@@ -2747,7 +2896,8 @@ void scGarohMahaTellsTheLegend(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHWEST, 0);
     scFieldScriptWait(30);
-    // "If there were similar stones in Garoh, it might explain your powers as well."
+    // "If there were similar stones in Garoh, it might explain your powers as
+    // well."
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
     scFieldScriptWait(10);
@@ -2776,8 +2926,9 @@ void scGarohMahaTellsTheLegend(void)
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
     scFieldScriptWait(20);
-    // "I wonder... Could it be the wind?" Yes: "You probably figured it out for yourself already,
-    // Felix." No: "I guess I couldn't have expected you to understand, Felix..."
+    // "I wonder... Could it be the wind?" Yes: "You probably figured it out for
+    // yourself already, Felix." No: "I guess I couldn't have expected you to
+    // understand, Felix..."
     fdScriptOpenMessage(ACTOR_SHEBA, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
@@ -2810,7 +2961,8 @@ void scGarohMahaTellsTheLegend(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 0);
     scFieldScriptWait(30);
-    // "There were strong winds blowing within Air's Rock... Those winds would carry far..."
+    // "There were strong winds blowing within Air's Rock... Those winds would
+    // carry far..."
     scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Carry? Carry what?"
@@ -2819,7 +2971,8 @@ void scGarohMahaTellsTheLegend(void)
     // "Ugh! You're so dense! The power of the Psynergy Stone!"
     scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
-    // "How is that possible? How could the stone's power be carried on the wind?"
+    // "How is that possible? How could the stone's power be carried on the
+    // wind?"
     scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     scFieldScriptWait(20);
@@ -2833,7 +2986,8 @@ void scGarohMahaTellsTheLegend(void)
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
     scFieldScriptWait(10);
-    // "I mean, the wind at Air's Rock was strong enough to blow us off the ground!"
+    // "I mean, the wind at Air's Rock was strong enough to blow us off the
+    // ground!"
     scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
@@ -2847,12 +3001,15 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
     scFieldScriptWait(10);
-    // "So why couldn't the wind carry particles of the stone all the way to Garoh?"
+    // "So why couldn't the wind carry particles of the stone all the way to
+    // Garoh?"
     scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_MAHA, 3);
-    fdActorSetAttachedEffect(ACTOR_MAHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MAHA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
@@ -2866,28 +3023,33 @@ void scGarohMahaTellsTheLegend(void)
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
     scFieldScriptWait(10);
     // "She's right!", said by both at once.
-    scFieldScriptShowTwoMessagesAndWait(ACTOR_MAHA, 9, 2, 9, 5, ACTOR_KRADEN, 17, 14, 20, 9, 0);
+    scFieldScriptShowTwoMessagesAndWait(
+        ACTOR_MAHA, 9, 2, 9, 5, ACTOR_KRADEN, 17, 14, 20, 9, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHWEST, 0);
     }
     scFieldActorStartRepeatedMotion(ACTOR_MAHA, 3);
-    fdActorSetAttachedEffect(ACTOR_MAHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MAHA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     // "Those particles from the Psynergy Stone must be charged with its power!"
     scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
-    // "This explains why your Psynergy is weaker than that of Vale's people... You've been exposed
-    // to smaller particles."
+    // "This explains why your Psynergy is weaker than that of Vale's people...
+    // You've been exposed to smaller particles."
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
-    // "The wind patterns might also affect who among us in Garoh can use Whirlwind."
+    // "The wind patterns might also affect who among us in Garoh can use
+    // Whirlwind."
     scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
     scFieldScriptWait(10);
-    // "Of course, this is all mere conjecture, but it does offer us some clues..."
+    // "Of course, this is all mere conjecture, but it does offer us some
+    // clues..."
     scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
     scFieldScriptWait(10);
@@ -2914,7 +3076,8 @@ void scGarohMahaTellsTheLegend(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     scFieldScriptWait(20);
     // "This is Jenna..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
@@ -2927,7 +3090,8 @@ void scGarohMahaTellsTheLegend(void)
     {
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
         // "Piers..."
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
         fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
         scFieldScriptWait(20);
         fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
@@ -2971,7 +3135,8 @@ void scGarohMahaTellsTheLegend(void)
     fdActorWalkByAndWait(ACTOR_MAHA, 16, 0);
     scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_MAHA, 3);
-    fdActorSetAttachedEffect(ACTOR_MAHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MAHA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_MAHA, FACING_WEST, 0);
     scFieldScriptWait(20);
@@ -2987,7 +3152,8 @@ void scGarohMahaTellsTheLegend(void)
     fdActorFaceDirection(ACTOR_MAHA, FACING_NORTH, 0);
     scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_MAHA, 3);
-    fdActorSetAttachedEffect(ACTOR_MAHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MAHA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorWalkByAndWait(ACTOR_MAHA, 0, -12);
     scFieldScriptWait(20);
@@ -3014,7 +3180,7 @@ void scGarohMahaTellsTheLegend(void)
     growth = 0;
     for (step = 0; step <= ETHER_GROW_STEPS; step++)
     {
-        sprite->scale  = syMathDivide(growth, ETHER_GROW_STEPS) + toFIXED(2) / 5;
+        sprite->scale = syMathDivide(growth, ETHER_GROW_STEPS) + toFIXED(2) / 5;
         ether->facing += FACING_STEP;
         sySynch(1);
         growth += toFIXED(3) / 5;
@@ -3031,7 +3197,8 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptWait(5);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "It's a Djinni!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHEAST, 0);
     scFieldScriptWait(20);
@@ -3044,8 +3211,9 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
     scFieldScriptWait(20);
-    // "I suppose you'll be continuing your journey now?" Yes: "So you intend to travel by sea? That
-    // is a long journey..." No: "So, you still can't tell just what sort of journeys await you..."
+    // "I suppose you'll be continuing your journey now?" Yes: "So you intend to
+    // travel by sea? That is a long journey..." No: "So, you still can't tell
+    // just what sort of journeys await you..."
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
@@ -3059,7 +3227,8 @@ void scGarohMahaTellsTheLegend(void)
     {
         scFieldScriptWait(30);
         // "So you intend to travel by sea? That is a long journey..."
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
     }
     else
@@ -3067,7 +3236,8 @@ void scGarohMahaTellsTheLegend(void)
         scFieldScriptWait(40);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
         // "So, you still can't tell just what sort of journeys await you..."
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     }
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
@@ -3079,7 +3249,8 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
     scFieldScriptWait(10);
-    // "In that case, I think you will get more use out of this 'Djinni' than I will."
+    // "In that case, I think you will get more use out of this 'Djinni' than I
+    // will."
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorSetSpeed(ACTOR_MAHA, 2.4);
     fdActorGet(ACTOR_MAHA)->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -3098,7 +3269,9 @@ void scGarohMahaTellsTheLegend(void)
         fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
     }
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
-    fdDjinnJoinParty(ACTOR_ETHER, DJINNI_ETHER / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_ETHER));
+    fdDjinnJoinParty(ACTOR_ETHER,
+                     DJINNI_ETHER / DJINN_PER_ELEMENT,
+                     DJINNI_INDEX(DJINNI_ETHER));
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_STAND);
     scFieldScriptWait(20);
@@ -3129,7 +3302,8 @@ void scGarohMahaTellsTheLegend(void)
     scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Good luck with the... werewolf thing, Maha..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHEAST, 0);
     scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
@@ -3569,8 +3743,12 @@ CUE           GarohVillageCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      GAROH_TO_GAROH_TUNNELS_SOUTH, CONDITION_ALWAYS,
      GAROH_TO_GAROH_TUNNELS_SOUTH},
-    {CUE_EXIT, GAROH_TO_GAROH_PATH_EAST, CONDITION_ALWAYS, GAROH_TO_GAROH_PATH_EAST},
-    {CUE_EXIT, GAROH_TO_GAROH_PATH_WEST, CONDITION_ALWAYS, GAROH_TO_GAROH_PATH_WEST},
+    {CUE_EXIT,
+     GAROH_TO_GAROH_PATH_EAST, CONDITION_ALWAYS,
+     GAROH_TO_GAROH_PATH_EAST},
+    {CUE_EXIT,
+     GAROH_TO_GAROH_PATH_WEST, CONDITION_ALWAYS,
+     GAROH_TO_GAROH_PATH_WEST},
     {STEP_CUE_FACING(FACING_NORTH),
      GAROH_TO_GAROH_WEREWOLF_CAVE, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohEnterOpening)},
@@ -3580,8 +3758,12 @@ CUE           GarohVillageCues[] = {
     {CUE_TALK,
      ACTOR_VILLAGER_ASKING_ABOUT_THE_WEREWOLF, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohAskIfSawWerewolf)},
-    {CUE_TALK, ACTOR_HOODED_VILLAGER, CONDITION_ALWAYS, MSGNO(MsgGarohGoodEveningForgiveMeFor)},
-    {CUE_TALK, ACTOR_HOWLING_VILLAGER, CONDITION_ALWAYS, SCRIPT_REF(scGarohHowlForDog)},
+    {CUE_TALK,
+     ACTOR_HOODED_VILLAGER, CONDITION_ALWAYS,
+     MSGNO(MsgGarohGoodEveningForgiveMeFor)},
+    {CUE_TALK,
+     ACTOR_HOWLING_VILLAGER, CONDITION_ALWAYS,
+     SCRIPT_REF(scGarohHowlForDog)},
     {CUE_TALK,
      ACTOR_VILLAGER_WARNING_STRANGERS, CONDITION_ALWAYS,
      MSGNO(MsgGarohYouThereStrangersShouldNot)},
@@ -3643,23 +3825,33 @@ CUE GarohVillageDayCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      GAROH_TO_GAROH_TUNNELS_SOUTH, CONDITION_ALWAYS,
      GAROH_TO_GAROH_TUNNELS_SOUTH},
-    {CUE_EXIT, GAROH_TO_GAROH_PATH_EAST, CONDITION_ALWAYS, GAROH_TO_GAROH_PATH_EAST},
-    {CUE_EXIT, GAROH_TO_GAROH_PATH_WEST, CONDITION_ALWAYS, GAROH_TO_GAROH_PATH_WEST},
+    {CUE_EXIT,
+     GAROH_TO_GAROH_PATH_EAST, CONDITION_ALWAYS,
+     GAROH_TO_GAROH_PATH_EAST},
+    {CUE_EXIT,
+     GAROH_TO_GAROH_PATH_WEST, CONDITION_ALWAYS,
+     GAROH_TO_GAROH_PATH_WEST},
     {STEP_CUE_FACING(FACING_NORTH),
      GAROH_TO_GAROH_WEREWOLF_CAVE, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohEnterOpening)},
     {CUE_TALK,
      ACTOR_VILLAGER_ASKING_ABOUT_THE_WEREWOLF, CONDITION_ALWAYS,
      MSGNO(MsgGarohIHearTellFromMaster)},
-    {CUE_TALK, ACTOR_HOODED_VILLAGER, CONDITION_ALWAYS, MSGNO(MsgGarohLastNightWhenYouSaw)},
-    {CUE_TALK, ACTOR_HOWLING_VILLAGER, CONDITION_ALWAYS, SCRIPT_REF(scGarohHowlOutLoud)},
+    {CUE_TALK,
+     ACTOR_HOODED_VILLAGER, CONDITION_ALWAYS,
+     MSGNO(MsgGarohLastNightWhenYouSaw)},
+    {CUE_TALK,
+     ACTOR_HOWLING_VILLAGER, CONDITION_ALWAYS,
+     SCRIPT_REF(scGarohHowlOutLoud)},
     {CUE_TALK,
      ACTOR_VILLAGER_WARNING_STRANGERS, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohAskAboutSecret)},
     {CUE_TALK,
      ACTOR_VILLAGER_ON_THE_FULL_MOON, CONDITION_ALWAYS,
      MSGNO(MsgGarohIHeardThereWereOther)},
-    {CUE_TALK, ACTOR_LITTLE_WEREWOLF, CONDITION_ALWAYS, SCRIPT_REF(scGarohLittleWerewolfThanks)},
+    {CUE_TALK,
+     ACTOR_LITTLE_WEREWOLF, CONDITION_ALWAYS,
+     SCRIPT_REF(scGarohLittleWerewolfThanks)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_VILLAGER_ASKING_ABOUT_THE_WEREWOLF, CONDITION_ALWAYS,
      MSGNO(MsgGarohHowCouldTheseOutsidersHave)},
@@ -3694,9 +3886,15 @@ CUE GarohVillageDayCues[] = {
 };
 
 CUE GarohPathCues[] = {
-    {CUE_EXIT, GAROH_PATH_TO_GAROH_ENTRANCE, CONDITION_ALWAYS, GAROH_PATH_TO_GAROH_ENTRANCE},
-    {CUE_EXIT, GAROH_PATH_TO_GAROH_EAST, CONDITION_ALWAYS, GAROH_PATH_TO_GAROH_EAST},
-    {CUE_EXIT, GAROH_PATH_TO_GAROH_WEST, CONDITION_ALWAYS, GAROH_PATH_TO_GAROH_WEST},
+    {CUE_EXIT,
+     GAROH_PATH_TO_GAROH_ENTRANCE, CONDITION_ALWAYS,
+     GAROH_PATH_TO_GAROH_ENTRANCE},
+    {CUE_EXIT,
+     GAROH_PATH_TO_GAROH_EAST, CONDITION_ALWAYS,
+     GAROH_PATH_TO_GAROH_EAST},
+    {CUE_EXIT,
+     GAROH_PATH_TO_GAROH_WEST, CONDITION_ALWAYS,
+     GAROH_PATH_TO_GAROH_WEST},
     {CUE_STEP,
      METATILE_BEHAVIOR_WEREWOLF_RUNS_PAST, FLAG_GAROH_SAW_WEREWOLF,
      SCRIPT_REF(scGarohWerewolfRunsPast)},
@@ -3706,10 +3904,15 @@ CUE GarohPathCues[] = {
     {CUE_TABLE_END},
 };
 
-// No end row: the room reads on into the tunnels' table, whose exits and Reveal answer here too.
+// No end row: the room reads on into the tunnels' table, whose exits and Reveal
+// answer here too.
 CUE GarohEntranceCues[] = {
-    {CUE_EXIT, GAROH_ENTRANCE_TO_WORLD_MAP, CONDITION_ALWAYS, GAROH_ENTRANCE_TO_WORLD_MAP},
-    {CUE_EXIT, GAROH_ENTRANCE_TO_GAROH_PATH, CONDITION_ALWAYS, GAROH_ENTRANCE_TO_GAROH_PATH},
+    {CUE_EXIT,
+     GAROH_ENTRANCE_TO_WORLD_MAP, CONDITION_ALWAYS,
+     GAROH_ENTRANCE_TO_WORLD_MAP},
+    {CUE_EXIT,
+     GAROH_ENTRANCE_TO_GAROH_PATH, CONDITION_ALWAYS,
+     GAROH_ENTRANCE_TO_GAROH_PATH},
     {CUE_STEP,
      METATILE_BEHAVIOR_LOWER_TWILIGHT_LINE, FLAG_CROSSED_LOWER_TWILIGHT_LINE,
      SCRIPT_REF(scGarohCrossLowerTwilightLine)},
@@ -3741,14 +3944,18 @@ CUE GarohEntranceCues[] = {
      ACTOR_FOURTH_PILLAR, FLAG_FOURTH_PILLAR_SUNK,
      SCRIPT_REF(scGarohPlaceFourthPillar)},
     {CUE_PUSH, 0, FLAG_FIRST_PILLAR_SUNK, SCRIPT_REF(scGarohLiftPushedPillar)},
-    {CUE_PUSHED, 0, FLAG_FIRST_PILLAR_SUNK, SCRIPT_REF(scGarohPlacePushedPillar)},
+    {CUE_PUSHED,
+     0, FLAG_FIRST_PILLAR_SUNK,
+     SCRIPT_REF(scGarohPlacePushedPillar)},
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES),
      0, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohRestoreEntranceLight)},
 };
 
 CUE GarohTunnelsCues[] = {
-    {CUE_EXIT, GAROH_TUNNELS_TO_GAROH_WEST, CONDITION_ALWAYS, GAROH_TUNNELS_TO_GAROH_WEST},
+    {CUE_EXIT,
+     GAROH_TUNNELS_TO_GAROH_WEST, CONDITION_ALWAYS,
+     GAROH_TUNNELS_TO_GAROH_WEST},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      GAROH_TUNNELS_NORTH_TO_MIDDLE, CONDITION_ALWAYS,
      GAROH_TUNNELS_NORTH_TO_MIDDLE},
@@ -3810,14 +4017,18 @@ CUE GarohWerewolfCaveCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_TO_CAVE, CONDITION_ALWAYS,
      GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_TO_CAVE},
-    // Stairs up to an exit 10 that SceneExits does not hold, on metatile (30, 57), in the rock
-    // east of the way back up to Garoh, where no one can walk.
+    // Stairs up to an exit 10 that SceneExits does not hold, on metatile (30,
+    // 57), in the rock east of the way back up to Garoh, where no one can walk.
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 10, CONDITION_ALWAYS, 10},
     {CUE_STEP,
      METATILE_BEHAVIOR_CAVE_MOUTH, FLAG_GAROH_FOLLOWED_WEREWOLF,
      SCRIPT_REF(scGarohFollowWerewolfIntoCave)},
-    {CUE_STEP, METATILE_BEHAVIOR_BELOW_MAHA, CONDITION_ALWAYS, SCRIPT_REF(scGarohMeetInTheCave)},
-    {CUE_TALK, ACTOR_MAHA, CONDITION_ALWAYS, MSGNO(MsgGarohTakeCareInYourTravels)},
+    {CUE_STEP,
+     METATILE_BEHAVIOR_BELOW_MAHA, CONDITION_ALWAYS,
+     SCRIPT_REF(scGarohMeetInTheCave)},
+    {CUE_TALK,
+     ACTOR_MAHA, CONDITION_ALWAYS,
+     MSGNO(MsgGarohTakeCareInYourTravels)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_MAHA, CONDITION_ALWAYS,
      MSGNO(MsgGarohIWishThatIWere)},
@@ -3833,8 +4044,8 @@ CUE GarohWerewolfCaveCues[] = {
 // The ticks counted at night; a wolf howls every 1,024.
 Sint32 GarohHowlTicks            = 0;
 
-// A "?" bubble's script, run once the wait scGarohPopQuestionMark gives it has passed: the bubble
-// is released.
+// A "?" bubble's script, run once the wait scGarohPopQuestionMark gives it has
+// passed: the bubble is released.
 Uint32 GarohQuestionMarkScript[] = {
     SC_RELEASE,
 };

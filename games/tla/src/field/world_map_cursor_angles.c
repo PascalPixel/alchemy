@@ -1,4 +1,5 @@
-// Which way the cursor of the map screen moves for the +Control Pad (fdMapScreenUpdateMarkers).
+// Which way the cursor of the map screen moves for the +Control Pad
+// (fdMapScreenUpdateMarkers).
 
 #include "field/script_commands.h"
 #include "field/scene_tables.h"

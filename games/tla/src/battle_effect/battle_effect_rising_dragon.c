@@ -1,28 +1,32 @@
 // Rising Dragon and Heartbreak. Part of battle_effect.c.
 
-// The first strike drives the target to this percent of its place's x, and every strike after it to
-// LATER_STRIKE_ANCHOR_PERCENT, lowered in every edition but the Japanese.
+// The first strike drives the target to this percent of its place's x, and
+// every strike after it to LATER_STRIKE_ANCHOR_PERCENT, lowered in every
+// edition but the Japanese.
 #define FIRST_STRIKE_ANCHOR_PERCENT 150
-#define LATER_STRIKE_ANCHOR_PERCENT WHEN(RISING_DRAGON_SHORTER_KNOCKBACK, 200, 300)
+#define LATER_STRIKE_ANCHOR_PERCENT                                            \
+    WHEN(RISING_DRAGON_SHORTER_KNOCKBACK, 200, 300)
 
-#define DRAGON_SEGMENTS             33
+#define DRAGON_SEGMENTS        33
 // The corners of one dragon's strip, two to a segment.
-#define DRAGON_CORNERS              (DRAGON_SEGMENTS * 2)
+#define DRAGON_CORNERS         (DRAGON_SEGMENTS * 2)
 // The sparks each strike scatters.
-#define DRAGON_SPARKS               32
-// How far round its arc a dragon's head and tail travel, DRAGON_ARC_SPEED a tick.
-#define DRAGON_ARC_END              950
-#define DRAGON_ARC_SPEED            44
-// The strips' widths, as a fraction of their rows' widths, and the heads' scale.
-#define DRAGON_SCALE                toFIXED(0.3169)
+#define DRAGON_SPARKS          32
+// How far round its arc a dragon's head and tail travel, DRAGON_ARC_SPEED a
+// tick.
+#define DRAGON_ARC_END         950
+#define DRAGON_ARC_SPEED       44
+// The strips' widths, as a fraction of their rows' widths, and the heads'
+// scale.
+#define DRAGON_SCALE           toFIXED(0.3169)
 // How far the second dragon's arc is turned from the first's.
-#define DRAGON_SECOND_TURN          14192
+#define DRAGON_SECOND_TURN     14192
 // A head's turn at the start of its arc, less 32 for each unit of the arc.
-#define DRAGON_HEAD_TURN            12384
-// The dragons' buffers in the map cell buffer: the strips' corners, then their transformed
-// vertices, then the strip mesh.
-#define RISING_DRAGON_VERTICES      4096
-#define RISING_DRAGON_STRIP         8192
+#define DRAGON_HEAD_TURN       12384
+// The dragons' buffers in the map cell buffer: the strips' corners, then their
+// transformed vertices, then the strip mesh.
+#define RISING_DRAGON_VERTICES 4096
+#define RISING_DRAGON_STRIP    8192
 
 // A strip's vertex, as btRenderTransformVertices reads it.
 typedef struct STRIP_VERTEX
@@ -33,12 +37,14 @@ typedef struct STRIP_VERTEX
     Sint8 pad;
 } STRIP_VERTEX;
 
-// Where ClawSlashSheet, a dragon's head of flame, is decoded in the effect's pictures, in bytes.
+// Where ClawSlashSheet, a dragon's head of flame, is decoded in the effect's
+// pictures, in bytes.
 #define RISING_DRAGON_HEAD_PICTURE 16384
 
-// A dragon of blue flame (two at the next variant) rises from the caster and arcs onto the target:
-// a scrolling band of flame of DRAGON_SEGMENTS segments, widening to its head, a dragon's head of
-// flame. Each strikes ten ticks after the last, scattering DRAGON_SPARKS sparks.
+// A dragon of blue flame (two at the next variant) rises from the caster and
+// arcs onto the target: a scrolling band of flame of DRAGON_SEGMENTS segments,
+// widening to its head, a dragon's head of flame. Each strikes ten ticks after
+// the last, scattering DRAGON_SPARKS sparks.
 //
 // Abilities: Rising Dragon (the Masamune's unleash).
 void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
@@ -68,11 +74,14 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     if (args->side == EFFECT_SIDE_ENEMIES)
     {
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     }
     else
     {
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            BLITTER_MAX);
     }
     blit[0]      = RamHeapSlots->ramCode;
     REG_BLDALPHA = EFFECT_BLEND_ADD;
@@ -85,16 +94,21 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
         fdActorSelectAnimationStub(caster, POSE_LEAP);
         btEffectPosProjectBattler(args->user, &src);
         btEffectPosProjectBattler(args->targets[0], &target);
-        btResourceLoadAndDecompress(RESOURCE_SMOKE_BAND_SHEET, state->sheet, 1, 1);
-        btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
         btResourceLoadAndDecompress(
-            RESOURCE_CLAW_SLASH_SHEET, state->sheet + RISING_DRAGON_HEAD_PICTURE, 1, 1);
+            RESOURCE_SMOKE_BAND_SHEET, state->sheet, 1, 1);
+        btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
+        btResourceLoadAndDecompress(RESOURCE_CLAW_SLASH_SHEET,
+                                    state->sheet + RISING_DRAGON_HEAD_PICTURE,
+                                    1,
+                                    1);
         syWordsCopyEntry((void *)BG_PLTT,
                          syResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
                          SHEET_PALETTE_BYTES);
         REG_BG2PA = Q_8_8(0.5);
-        btRenderBuildQuadStrip(
-            MapGridMetatileBuffer + RISING_DRAGON_STRIP, 4, 32, DRAGON_SEGMENTS - 1);
+        btRenderBuildQuadStrip(MapGridMetatileBuffer + RISING_DRAGON_STRIP,
+                               4,
+                               32,
+                               DRAGON_SEGMENTS - 1);
 
         for (frame = 0; frame != args->variant * 10 + 60; frame++)
         {
@@ -105,7 +119,8 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
                 arcs[1] = 0;
                 arcs[2] = 0;
                 arcs[3] = 0;
-                EFFECT_FREE_PARTICLES(i, state->particles, ARRAY_COUNT(state->particles));
+                EFFECT_FREE_PARTICLES(
+                    i, state->particles, ARRAY_COUNT(state->particles));
             }
 
             // Each dragon's strike.
@@ -131,7 +146,9 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
                     spark->velocityY = (syCos(angle) * speed) >> 6;
                     spark->variant   = (syRandom() & 15) + 16;
                 }
-                syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+                syWordsFillEntry(canvas,
+                                 CANVAS_BYTES,
+                                 CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                 state->shakeFrame = 8;
                 if (frame == 28)
                 {
@@ -160,7 +177,8 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
                                              toFIXED(7),
                                              LATER_STRIKE_ANCHOR_PERCENT);
                 }
-                btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
             }
             for (i = 0; i != ARRAY_COUNT(state->particles); i++)
             {
@@ -182,13 +200,14 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
 
             if (frame > 15)
             {
-                STRIP_VERTEX *strips    = (STRIP_VERTEX *)MapGridMetatileBuffer;
-                Sint32        scale     = DRAGON_SCALE;
-                const Uint8  *stripMesh = MapGridMetatileBuffer + RISING_DRAGON_STRIP;
+                STRIP_VERTEX *strips = (STRIP_VERTEX *)MapGridMetatileBuffer;
+                Sint32        scale  = DRAGON_SCALE;
+                const Uint8  *stripMesh =
+                    MapGridMetatileBuffer + RISING_DRAGON_STRIP;
 
-                // The arcs' heads and tails: the first dragon's head sets out at tick 16 and its
-                // tail at 32, the second's at 30 and 46.
-                arcs[0]                 = (frame - 16) * DRAGON_ARC_SPEED;
+                // The arcs' heads and tails: the first dragon's head sets out
+                // at tick 16 and its tail at 32, the second's at 30 and 46.
+                arcs[0] = (frame - 16) * DRAGON_ARC_SPEED;
                 if (arcs[0] > DRAGON_ARC_END)
                 {
                     arcs[0] = DRAGON_ARC_END;
@@ -222,7 +241,8 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
                 for (j = 0; j != DRAGON_SEGMENTS; j++)
                 {
                     Sint32 distance = src.x / 4 - target.x / 4;
-                    Sint32 angle    = j * (arcs[0] - arcs[1]) + arcs[1] * DRAGON_SEGMENTS;
+                    Sint32 angle =
+                        j * (arcs[0] - arcs[1]) + arcs[1] * DRAGON_SEGMENTS;
                     Sint32 height;
                     Sint32 width;
                     Sint32 start;
@@ -244,20 +264,25 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
                         STRIP_VERTEX *corner = strips + (j * 2 + i);
 
                         corner->x =
-                            (FIXEDtoINT(syCos(angle) * (distance + start + i * width))) - distance;
-                        corner->y = -(FIXEDtoINT(sySin(angle) * (height + start + i * width)));
+                            (FIXEDtoINT(syCos(angle)
+                                        * (distance + start + i * width)))
+                            - distance;
+                        corner->y = -(FIXEDtoINT(
+                            sySin(angle) * (height + start + i * width)));
                         corner->z = 0;
                     }
                     if (j == DRAGON_SEGMENTS - 1)
                     {
-                        endX[0] = (FIXEDtoINT(syCos(angle) * distance)) - distance;
+                        endX[0] =
+                            (FIXEDtoINT(syCos(angle) * distance)) - distance;
                         endY[0] = -(FIXEDtoINT(sySin(angle) * height));
                     }
                 }
                 for (j = 0; j != DRAGON_SEGMENTS; j++)
                 {
                     Sint32 distance = src.x / 4 - target.x / 4;
-                    Sint32 angle    = j * (arcs[2] - arcs[3]) + arcs[3] * DRAGON_SEGMENTS;
+                    Sint32 angle =
+                        j * (arcs[2] - arcs[3]) + arcs[3] * DRAGON_SEGMENTS;
                     Sint32 height;
                     Sint32 width;
                     Sint32 start;
@@ -277,27 +302,32 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
                     for (i = 0; i != 2; i++)
                     {
                         STRIP_VERTEX *secondStrip =
-                            (STRIP_VERTEX *)RamMapMetatileBuffer + DRAGON_CORNERS;
+                            (STRIP_VERTEX *)RamMapMetatileBuffer
+                            + DRAGON_CORNERS;
                         STRIP_VERTEX *corner = secondStrip + (j * 2 + i);
 
                         corner->x =
-                            (FIXEDtoINT(syCos(angle) * (distance + start + i * width))) - distance;
-                        corner->y = FIXEDtoINT(sySin(angle) * (height + start + i * width));
+                            (FIXEDtoINT(syCos(angle)
+                                        * (distance + start + i * width)))
+                            - distance;
+                        corner->y = FIXEDtoINT(sySin(angle)
+                                               * (height + start + i * width));
                         corner->z = 0;
                     }
                     if (j == DRAGON_SEGMENTS - 1)
                     {
-                        endX[1] = (FIXEDtoINT(syCos(angle) * distance)) - distance;
+                        endX[1] =
+                            (FIXEDtoINT(syCos(angle) * distance)) - distance;
                         endY[1] = FIXEDtoINT(sySin(angle) * height);
                     }
                 }
 
-                model           = btRenderAllocateModelList(1);
-                vertices        = MapGridMetatileBuffer + RISING_DRAGON_VERTICES;
-                model->texture  = &texture;
-                model->shade    = 0;
-                model->kind     = MODEL_SHADED_MAX;
-                model->scrollV  = 0;
+                model          = btRenderAllocateModelList(1);
+                vertices       = MapGridMetatileBuffer + RISING_DRAGON_VERTICES;
+                model->texture = &texture;
+                model->shade   = 0;
+                model->kind    = MODEL_SHADED_MAX;
+                model->scrollV = 0;
                 model->vertices = vertices;
                 for (i = 0; i != args->variant + 1; i++)
                 {
@@ -313,11 +343,15 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
                     syInitMatrix();
                     if (args->side == EFFECT_SIDE_ENEMIES)
                     {
-                        syTranslate(INTtoFIXED(src.x / 2 - 68), toFIXED(src.y) - toFIXED(96), 0);
+                        syTranslate(INTtoFIXED(src.x / 2 - 68),
+                                    toFIXED(src.y) - toFIXED(96),
+                                    0);
                     }
                     else
                     {
-                        syTranslate(INTtoFIXED(src.x / 2 - 52), toFIXED(src.y) - toFIXED(96), 0);
+                        syTranslate(INTtoFIXED(src.x / 2 - 52),
+                                    toFIXED(src.y) - toFIXED(96),
+                                    0);
                     }
                     syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                     if (args->side == EFFECT_SIDE_PARTY)
@@ -335,11 +369,13 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
                         texture.logHeight = 6;
                         model->scrollU    = 0;
                         model->mesh       = BattleEffectSquareMesh;
-                        texture.pixels    = state->sheet + RISING_DRAGON_HEAD_PICTURE;
+                        texture.pixels =
+                            state->sheet + RISING_DRAGON_HEAD_PICTURE;
                         syTranslate(toFIXED(endX[i]), toFIXED(endY[i]), 0);
                         syRotZ(DRAGON_HEAD_TURN - (arcs[i * 2] << 5));
                         syMatrixScaleUniform(DRAGON_SCALE);
-                        btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
+                        btRenderTransformVertices(
+                            BattleEffectSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
                     }
                 }
@@ -356,37 +392,41 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-#define FIGURE_TICKS               108
-#define FIGURE_SPARK_BURST_TICK    30 // The burst at its hand flashes the screen
-#define FIGURE_HIT_TICK            80 // the blow, which starts the result phase
+#define FIGURE_TICKS              108
+#define FIGURE_SPARK_BURST_TICK   30 // The burst at its hand flashes the screen
+#define FIGURE_HIT_TICK           80 // the blow, which starts the result phase
 
-// The parts of the figure in HeartbreakSheet, decoded into the map cell buffer one after another.
-#define FIGURE_BODY                0
-#define FIGURE_BODY_WIDTH          96
-#define FIGURE_BODY_HEIGHT         83
-#define FIGURE_ARM_CLENCHED        (FIGURE_BODY + PICTURE_BYTES(FIGURE_BODY))
-#define FIGURE_ARM_CLENCHED_WIDTH  42
+// The parts of the figure in HeartbreakSheet, decoded into the map cell buffer
+// one after another.
+#define FIGURE_BODY               0
+#define FIGURE_BODY_WIDTH         96
+#define FIGURE_BODY_HEIGHT        83
+#define FIGURE_ARM_CLENCHED       (FIGURE_BODY + PICTURE_BYTES(FIGURE_BODY))
+#define FIGURE_ARM_CLENCHED_WIDTH 42
 #define FIGURE_ARM_CLENCHED_HEIGHT 35
-#define FIGURE_ARM_REACHING        (FIGURE_ARM_CLENCHED + PICTURE_BYTES(FIGURE_ARM_CLENCHED))
+#define FIGURE_ARM_REACHING                                                    \
+    (FIGURE_ARM_CLENCHED + PICTURE_BYTES(FIGURE_ARM_CLENCHED))
 #define FIGURE_ARM_REACHING_WIDTH  48
 #define FIGURE_ARM_REACHING_HEIGHT 51
 // A burst of sparks growing, four pictures (HeartbreakSparkBurstPictures).
-#define FIGURE_SPARK_BURST         (FIGURE_ARM_REACHING + PICTURE_BYTES(FIGURE_ARM_REACHING))
-// A heart, then seven pictures of green flame burning it away (HeartbreakHeartBurnPictures); the
-// first is also the heart held up.
-#define FIGURE_HEART               20125
-#define FIGURE_HEART_WIDTH         32
-#define FIGURE_HEART_HEIGHT        29
+#define FIGURE_SPARK_BURST                                                     \
+    (FIGURE_ARM_REACHING + PICTURE_BYTES(FIGURE_ARM_REACHING))
+// A heart, then seven pictures of green flame burning it away
+// (HeartbreakHeartBurnPictures); the first is also the heart held up.
+#define FIGURE_HEART        20125
+#define FIGURE_HEART_WIDTH  32
+#define FIGURE_HEART_HEIGHT 29
 // The figure sways on a circle of this radius, a 256th of a turn a tick.
-#define FIGURE_SWAY                8
+#define FIGURE_SWAY         8
 
-// A great cloaked figure with a horned skull for a head sweeps down on the target from above the
-// far side, swaying and fading in through the blend, its clawed hand reaching out. From tick 28 a
-// burst of sparks grows at its hand and the screen flashes white; from tick 40 a heart is held up,
-// from tick 48 the hand closes into a fist, and from tick 62 green flame burns the heart away. At
-// tick 80 the blow lands and the result phase starts; from tick 92 the figure fades out and rises
-// away, and the battle background is reloaded at the end. On the far side the whole figure is drawn
-// mirrored.
+// A great cloaked figure with a horned skull for a head sweeps down on the
+// target from above the far side, swaying and fading in through the blend, its
+// clawed hand reaching out. From tick 28 a burst of sparks grows at its hand
+// and the screen flashes white; from tick 40 a heart is held up, from tick 48
+// the hand closes into a fist, and from tick 62 green flame burns the heart
+// away. At tick 80 the blow lands and the result phase starts; from tick 92 the
+// figure fades out and rises away, and the battle background is reloaded at the
+// end. On the far side the whole figure is drawn mirrored.
 //
 // Abilities: Heartbreak (the Thanatos Mace's unleash).
 void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
@@ -408,18 +448,20 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
     btEffectStartTiledCanvas(BGCNT_WRAP | BGCNT_PRIORITY(1));
     REG_BG2PA = Q_8_8(1);
     btResourceLoadAndDecompress(RESOURCE_HEARTBREAK_SHEET, parts, 1, 1);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
-    draw[0] = heap->ramCode;
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_TRANSPARENT);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
+    draw[0] = heap->ramCode;
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        BLITTER_TRANSPARENT);
     draw[1] = heap->ramCodePaired;
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
     btEffectPosProjectScaledBattler(args->targets[0], &target);
 
     for (frame = 0; frame != FIGURE_TICKS; frame++)
     {
-        // It starts 100 pixels above the canvas and to the target's far side, and comes down at it
-        // for 32 ticks.
+        // It starts 100 pixels above the canvas and to the target's far side,
+        // and comes down at it for 32 ticks.
         if (frame == 0)
         {
             if (args->side == EFFECT_SIDE_ENEMIES)
@@ -449,14 +491,15 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
             Sint32 level = FIGURE_TICKS - frame;
 
             REG_BLDALPHA = ((BLEND_WEIGHT_MAX - level / 2) << 8) | level;
-            btParticleAdvanceWithGravity2D(&state->particles[0], 60, -toFIXED(1) / 2);
+            btParticleAdvanceWithGravity2D(
+                &state->particles[0], 60, -toFIXED(1) / 2);
         }
 
         // The sway, and the canvas moved with the figure.
-        x = FIXED_INTEGER_PART(state->particles[0].x)
-          + (FIXEDtoINT(sySin(frame * (TRIG_TURN / 256)) * FIGURE_SWAY));
-        y = FIXED_INTEGER_PART(state->particles[0].y)
-          + (FIXEDtoINT(syCos(frame * (TRIG_TURN / 256)) * FIGURE_SWAY));
+        x        = FIXED_INTEGER_PART(state->particles[0].x)
+                 + (FIXEDtoINT(sySin(frame * (TRIG_TURN / 256)) * FIGURE_SWAY));
+        y        = FIXED_INTEGER_PART(state->particles[0].y)
+                 + (FIXEDtoINT(syCos(frame * (TRIG_TURN / 256)) * FIGURE_SWAY));
         REG_BG2X = -x << 8;
 
         // The body, and the arm reaching until tick 48, then clenched.
@@ -518,7 +561,8 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
                                  RamMapMetatileBuffer + FIGURE_SPARK_BURST
                                      + HeartbreakSparkBurstPictures[picture],
                                  46 - HeartbreakSparkBurstWidths[picture] / 2,
-                                 y - HeartbreakSparkBurstHeights[picture] / 2 + 61,
+                                 y - HeartbreakSparkBurstHeights[picture] / 2
+                                     + 61,
                                  HeartbreakSparkBurstWidths[picture],
                                  HeartbreakSparkBurstHeights[picture]);
             }
@@ -529,14 +573,15 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
                                      + HeartbreakSparkBurstPictures[picture],
                                  HeartbreakSparkBurstWidths[picture] / 2
                                      - HeartbreakSparkBurstWidths[picture] + 82,
-                                 y - HeartbreakSparkBurstHeights[picture] / 2 + 61,
+                                 y - HeartbreakSparkBurstHeights[picture] / 2
+                                     + 61,
                                  HeartbreakSparkBurstWidths[picture],
                                  HeartbreakSparkBurstHeights[picture]);
             }
         }
 
-        // The heart: held up until tick 47, then in the closed fist, where from tick 62 it burns
-        // away, a picture every six ticks.
+        // The heart: held up until tick 47, then in the closed fist, where from
+        // tick 62 it burns away, a picture every six ticks.
         if (frame > 39)
         {
             if (frame <= 47)
@@ -565,21 +610,23 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
                 if (picture <= 7)
                 {
                     if (args->side == EFFECT_SIDE_ENEMIES)
-                        draw[args->side](canvas,
-                                         RamMapMetatileBuffer + FIGURE_HEART
-                                             + HeartbreakHeartBurnPictures[picture],
-                                         63,
-                                         y + HeartbreakHeartBurnY[picture] - 8,
-                                         FIGURE_HEART_WIDTH,
-                                         HeartbreakHeartBurnHeights[picture]);
+                        draw[args->side](
+                            canvas,
+                            RamMapMetatileBuffer + FIGURE_HEART
+                                + HeartbreakHeartBurnPictures[picture],
+                            63,
+                            y + HeartbreakHeartBurnY[picture] - 8,
+                            FIGURE_HEART_WIDTH,
+                            HeartbreakHeartBurnHeights[picture]);
                     else
-                        draw[args->side](canvas,
-                                         RamMapMetatileBuffer + FIGURE_HEART
-                                             + HeartbreakHeartBurnPictures[picture],
-                                         33,
-                                         y + HeartbreakHeartBurnY[picture] - 8,
-                                         FIGURE_HEART_WIDTH,
-                                         HeartbreakHeartBurnHeights[picture]);
+                        draw[args->side](
+                            canvas,
+                            RamMapMetatileBuffer + FIGURE_HEART
+                                + HeartbreakHeartBurnPictures[picture],
+                            33,
+                            y + HeartbreakHeartBurnY[picture] - 8,
+                            FIGURE_HEART_WIDTH,
+                            HeartbreakHeartBurnHeights[picture]);
                 }
             }
         }
@@ -588,14 +635,17 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
         {
             state->shakeFrame = 6;
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
         }
         if (frame == FIGURE_SPARK_BURST_TICK)
         {
-            syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFillEntry(
+                canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             state->shakeFrame = 3;
             sySoundPlayStub(SE_POWER_UP);
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
         }
 
         btCameraShake(4, 4);
@@ -603,8 +653,9 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
     }
 
     syCloseEvent(btEffectTransferCanvas);
-    btBackgroundLoadStub(
-        BATTLE_BACKGROUND_FIXED, RamHeapSlots->battleState->bg, BACKGROUND_DARKEN_TICKS);
+    btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED,
+                         RamHeapSlots->battleState->bg,
+                         BACKGROUND_DARKEN_TICKS);
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }

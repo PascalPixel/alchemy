@@ -1,18 +1,23 @@
-// Eastern Alhafra, the harbour east of the town, where the sailing ship Briggs's Champa crew bought
-// lies at the end of a pier with its broken mast fallen across the water to the eastern dock, the
-// sail spread under it and a huge block of stone pinning its tip. On the first visit the party,
-// coming aboard, overhears the sailors at the mast give up (scEasternAlhafraOverhearWorkers), then
-// catches Briggs below decks (eastern_alhafra_ship.c). Coming out again, Kraden asks whether the
-// party means to help (scEasternAlhafraAskToHelpWithMast), and the mast is cleared as a puzzle: the
-// rocks pushed off the sail's poles into the water (scEasternAlhafraFinishPushing), the log rolled
-// in (scEasternAlhafraRollLog), the crates Moved in as stepping stones, the stake on the cliff
-// Pounded to free the ropes (scEasternAlhafraPoundStake), and at last, once the party has Burst
-// from Tundaria Tower, the block blasted apart (scEasternAlhafraBurstMastBlock). Two workers see
-// the block gone and run for the mayor (scEasternAlhafraWorkersSeeBlockGone), who comes down the
-// pier to look and invites the party to his manor (scEasternAlhafraWorkersTellMayor), where Briggs
-// escapes. Back at the pier, Briggs sails off in the ship (scEasternAlhafraBriggsStealsShip) and
-// the mayor blames everyone (scEasternAlhafraMayorFindsShipGone). The harbour's water ripples all
-// the while (scEasternAlhafraStartWave).
+// Eastern Alhafra, the harbour east of the town, where the sailing ship
+// Briggs's Champa crew bought lies at the end of a pier with its broken mast
+// fallen across the water to the eastern dock, the sail spread under it and a
+// huge block of stone pinning its tip. On the first visit the party, coming
+// aboard, overhears the sailors at the mast give up
+// (scEasternAlhafraOverhearWorkers), then catches Briggs below decks
+// (eastern_alhafra_ship.c). Coming out again, Kraden asks whether the party
+// means to help (scEasternAlhafraAskToHelpWithMast), and the mast is cleared as
+// a puzzle: the rocks pushed off the sail's poles into the water
+// (scEasternAlhafraFinishPushing), the log rolled in (scEasternAlhafraRollLog),
+// the crates Moved in as stepping stones, the stake on the cliff Pounded to
+// free the ropes (scEasternAlhafraPoundStake), and at last, once the party has
+// Burst from Tundaria Tower, the block blasted apart
+// (scEasternAlhafraBurstMastBlock). Two workers see the block gone and run for
+// the mayor (scEasternAlhafraWorkersSeeBlockGone), who comes down the pier to
+// look and invites the party to his manor (scEasternAlhafraWorkersTellMayor),
+// where Briggs escapes. Back at the pier, Briggs sails off in the ship
+// (scEasternAlhafraBriggsStealsShip) and the mayor blames everyone
+// (scEasternAlhafraMayorFindsShipGone). The harbour's water ripples all the
+// while (scEasternAlhafraStartWave).
 #include "field/field.h"
 #include "game/game.h"
 #include "field/script_inline.h"
@@ -42,9 +47,9 @@
 #define FLAG_WORKERS_SAW_BLOCK_GONE        0x904
 
 // Where the party is brought back to the docks once Briggs has taken the ship
-// (scEasternAlhafraBriggsStealsShip), the workers knocked down; and four spots about the mast that
-// nothing enters by: no exit of the game, no script, and not the debug menu's warp, which comes in
-// by EASTERN_ALHAFRA_FROM_ALHAFRA.
+// (scEasternAlhafraBriggsStealsShip), the workers knocked down; and four spots
+// about the mast that nothing enters by: no exit of the game, no script, and
+// not the debug menu's warp, which comes in by EASTERN_ALHAFRA_FROM_ALHAFRA.
 enum
 {
     ENTRANCE_BELOW_THE_BLOCK   = 0,
@@ -54,111 +59,127 @@ enum
     ENTRANCE_AFTER_SHIP_STOLEN = 99
 };
 
-// Alhafra Manor's entrance where the party arrives as Briggs escapes, as alhafra_manor.c names it.
+// Alhafra Manor's entrance where the party arrives as Briggs escapes, as
+// alhafra_manor.c names it.
 enum
 {
     ENTRANCE_MANOR_BRIGGS_ESCAPES = 81
 };
 
-// What the map's metatiles hold for this scene's cues, besides the two exits (whose metatiles hold
-// their exit numbers).
+// What the map's metatiles hold for this scene's cues, besides the two exits
+// (whose metatiles hold their exit numbers).
 typedef enum EASTERN_ALHAFRA_METATILE
 {
-    // Under the huge block on the mast's tip, metatile (30, 25).
-    METATILE_MAST_BLOCK        = 10,
-    // Beside the log's west end, metatiles (19, 27) to (19, 31).
-    METATILE_BESIDE_LOG        = 11,
-    // Along the sail's west pole, where the rock under the log rolls, metatiles (21, 28) to (21,
-    // 31), and the pole's south tip at (21, 32).
-    METATILE_WEST_POLE         = 12,
+    METATILE_MAST_BLOCK        = 10, // Under the huge block on the mast's tip,
+                                     // metatile (30, 25).
+    METATILE_BESIDE_LOG        = 11, // Beside the log's west end, metatiles
+                                     // (19, 27) to (19, 31).
+    METATILE_WEST_POLE         = 12, // Along the sail's west pole, where the
+                                     // rock under the log rolls, metatiles (21,
+                                     // 28) to (21, 31), and the pole's south
+                                     // tip at (21, 32).
     METATILE_WEST_POLE_TIP     = 13,
-    // The deck just southwest of the cabin door, metatile (14, 24).
-    METATILE_BY_CABIN_DOOR     = 20,
-    // Halfway down the pier, metatiles (8, 32) and (9, 32), and at its foot, (7, 34) to (9, 34).
-    METATILE_PIER              = 21,
+    METATILE_BY_CABIN_DOOR     = 20, // The deck just southwest of the cabin
+                                     // door, metatile (14, 24).
+    METATILE_PIER              = 21, // Halfway down the pier, metatiles (8, 32)
+                                     // and (9, 32), and at its foot, (7, 34) to
+                                     // (9, 34).
     METATILE_PIER_FOOT         = 22,
-    // Across the deck south of the cabin door, metatiles (14, 26) to (18, 26).
-    METATILE_ACROSS_DECK       = 23,
-    // Two steps south of the huge block, metatile (30, 27), and right beside it, (30, 26).
-    METATILE_BELOW_MAST_BLOCK  = 24,
+    METATILE_ACROSS_DECK       = 23, // Across the deck south of the cabin door,
+                                     // metatiles (14, 26) to (18, 26).
+    METATILE_BELOW_MAST_BLOCK  = 24, // Two steps south of the huge block,
+                                     // metatile (30, 27), and right beside it,
+                                     // (30, 26).
     METATILE_BESIDE_MAST_BLOCK = 25,
 } EASTERN_ALHAFRA_METATILE;
 
 // The dock's things and people before Briggs is caught, numbering the rows of
-// EasternAlhafraPlacements whose sprites are not the party's; the things keep their rows in
-// EasternAlhafraPlacementsAfterBriggsCaught.
+// EasternAlhafraPlacements whose sprites are not the party's; the things keep
+// their rows in EasternAlhafraPlacementsAfterBriggsCaught.
 typedef enum EASTERN_ALHAFRA_ACTOR_ID
 {
-    // The posts Lash ties a rope between (fdRopePlace): one at the tip of the ship's bow, where
-    // Lash is cast, and one on the cliff to its east.
-    ACTOR_ROPE_POST = ACTOR_FIRST_PLACED,
+    ACTOR_ROPE_POST = ACTOR_FIRST_PLACED, // The posts Lash ties a rope between
+                                          // (fdRopePlace): one at the tip of
+                                          // the ship's bow, where Lash is cast,
+                                          // and one on the cliff to its east.
     ACTOR_SECOND_ROPE_POST,
-    // The two crates pushed or Moved into the water, where each sinks and stays as a stepping stone
-    // Felix hops across: the one on the dock east of the sail, and the one at the foot of the sail.
-    ACTOR_DOCK_CRATE,
+    ACTOR_DOCK_CRATE,                     // The two crates pushed or Moved into
+                                          // the water, where each sinks and
+                                          // stays as a stepping stone Felix
+                                          // hops across: the one on the dock
+                                          // east of the sail, and the one at
+                                          // the foot of the sail.
     ACTOR_SAIL_CRATE,
-    // The ends of the tightrope from the top of the sail's west pole across to its east pole
-    // (fdTightropePlace).
-    ACTOR_TIGHTROPE_START,
+    ACTOR_TIGHTROPE_START,                // The ends of the tightrope from the
+                                          // top of the sail's west pole across
+                                          // to its east pole
+                                          // (fdTightropePlace).
     ACTOR_TIGHTROPE_END,
-    // The stake on the cliff top east of the sail, which Pound drives down, freeing the two ropes
-    // it holds taut.
-    ACTOR_STAKE,
-    // The log lying across the sail's west pole, rolled into the water (scEasternAlhafraRollLog).
-    ACTOR_LOG,
-    // The two pale round rocks among the junk: one on the sail's west pole just south of the log,
-    // which rolls only once this rock has sunk, and one on the sail's east pole.
-    ACTOR_ROCK_UNDER_LOG,
+    ACTOR_STAKE,                          // The stake on the cliff top east of
+                                          // the sail, which Pound drives down,
+                                          // freeing the two ropes it holds
+                                          // taut.
+    ACTOR_LOG,                            // The log lying across the sail's
+                                          // west pole, rolled into the water
+                                          // (scEasternAlhafraRollLog).
+    ACTOR_ROCK_UNDER_LOG,                 // The two pale round rocks among the
+                                          // junk: one on the sail's west pole
+                                          // just south of the log, which rolls
+                                          // only once this rock has sunk, and
+                                          // one on the sail's east pole.
     ACTOR_EAST_POLE_ROCK,
-    // The two ropes from the sail's east pole to the stake, each from its start on the pole to its
-    // end at the stake, until the stake is Pounded.
+    // The two ropes from the sail's east pole to the stake, each from its start
+    // on the pole to its end at the stake, until the stake is Pounded.
     ACTOR_FIRST_STAKE_ROPE_START,
     ACTOR_FIRST_STAKE_ROPE_END,
     ACTOR_SECOND_STAKE_ROPE_START,
     ACTOR_SECOND_STAKE_ROPE_END,
-    // The Champa sailors working on the mast: "It's... It's no use!"
-    ACTOR_SAILOR_GIVING_UP,
-    // "We paid big money for this ship. It's ours now..."
-    ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP,
-    // "We sent my pal into town to get some supplies..."
-    ACTOR_SAILOR_WAITING_FOR_HIS_PAL,
-    // "If we could just raise the mast, we could head back to Champa..."
-    ACTOR_SAILOR_LONGING_FOR_CHAMPA,
-    // Kraden, after the party's own rows, in both tables.
-    ACTOR_KRADEN
+    ACTOR_SAILOR_GIVING_UP,             // The Champa sailors working on the
+                                        // mast: "It's... It's no use!"
+    ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, // "We paid big money for this ship.
+                                        // It's ours now..."
+    ACTOR_SAILOR_WAITING_FOR_HIS_PAL,   // "We sent my pal into town to get some
+                                        // supplies..."
+    ACTOR_SAILOR_LONGING_FOR_CHAMPA,    // "If we could just raise the mast, we
+                                        // could head back to Champa..."
+    ACTOR_KRADEN                        // Kraden, after the party's own rows,
+                                        // in both tables.
 } EASTERN_ALHAFRA_ACTOR_ID;
 
-// The people of EasternAlhafraPlacementsAfterBriggsCaught, after the things of the first table.
+// The people of EasternAlhafraPlacementsAfterBriggsCaught, after the things of
+// the first table.
 typedef enum EASTERN_ALHAFRA_AFTER_BRIGGS_ACTOR_ID
 {
     ACTOR_BRIGGS = ACTOR_SAILOR_GIVING_UP,
     ACTOR_CHAUCHA,
     ACTOR_EOLEO,
-    // The Alhafran Mayor: "My prize ship, stolen by a bunch of filthy pirate scum!"
-    ACTOR_ALHAFRAS_MAYOR,
-    // Jiya, the mayor's aide (AlhafraManor's): "Excellent news, Mayor!"
-    ACTOR_JIYA = ACTOR_KRADEN + 1,
-    // The workers who find the block on the mast gone and tell the mayor, running by
-    // EasternAlhafraFirstWorkerCheerScript and the second's.
-    ACTOR_FIRST_WORKER,
+    ACTOR_ALHAFRAS_MAYOR,          // The Alhafran Mayor: "My prize ship, stolen
+                                   // by a bunch of filthy pirate scum!"
+    ACTOR_JIYA = ACTOR_KRADEN + 1, // Jiya, the mayor's aide (AlhafraManor's):
+                                   // "Excellent news, Mayor!"
+    ACTOR_FIRST_WORKER,            // The workers who find the block on the mast
+                                   // gone and tell the mayor, running by
+                                   // EasternAlhafraFirstWorkerCheerScript and
+                                   // the second's.
     ACTOR_SECOND_WORKER,
-    // The Alhafrans Briggs's pirates knock down as they take the ship: "Briggs's pirates... They
-    // attacked us..."
-    ACTOR_YOUNG_MAN_KNOCKED_DOWN,
-    // "I just came down to see the repaired mast, and they jumped..."
-    ACTOR_MAN_KNOCKED_DOWN
+    ACTOR_YOUNG_MAN_KNOCKED_DOWN,  // The Alhafrans Briggs's pirates knock down
+                                   // as they take the ship: "Briggs's
+                                   // pirates... They attacked us..."
+    ACTOR_MAN_KNOCKED_DOWN         // "I just came down to see the repaired
+                                   // mast, and they jumped..."
 } EASTERN_ALHAFRA_AFTER_BRIGGS_ACTOR_ID;
 
-// A townsperson's own animation 13: lying flat on the ground, as the people Briggs's pirates
-// knocked down lie at the pier's foot.
+// A townsperson's own animation 13: lying flat on the ground, as the people
+// Briggs's pirates knocked down lie at the pier's foot.
 enum
 {
     ANIM_LYING_DOWN = 13
 };
 
-// The junk's own animations: the log (SPRITE_LOG_WEST_EAST) rolling as it is pushed south, dropping
-// into the water with a splash, and bobbing there; a crate (SPRITE_TALL_CRATE) settling into the
-// water, and sunk to its lid (a white rock's sprite has neither: a rock is gone once sunk).
+// The junk's own animations: the log (SPRITE_LOG_WEST_EAST) rolling as it is
+// pushed south, dropping into the water with a splash, and bobbing there; a
+// crate (SPRITE_TALL_CRATE) settling into the water, and sunk to its lid (a
+// white rock's sprite has neither: a rock is gone once sunk).
 typedef enum EASTERN_ALHAFRA_JUNK_ANIMATION
 {
     ANIM_LOG_ROLL_SOUTH  = 3,
@@ -168,9 +189,9 @@ typedef enum EASTERN_ALHAFRA_JUNK_ANIMATION
     ANIM_CRATE_SINK      = 4
 } EASTERN_ALHAFRA_JUNK_ANIMATION;
 
-// Briggs's own animations as he taunts the party from the ship: raising his hands to his face, then
-// sticking his tongue out (also the two at once, and slower), and wagging his head from side to
-// side.
+// Briggs's own animations as he taunts the party from the ship: raising his
+// hands to his face, then sticking his tongue out (also the two at once, and
+// slower), and wagging his head from side to side.
 typedef enum EASTERN_ALHAFRA_BRIGGS_ANIMATION
 {
     ANIM_BRIGGS_PULL_FACE        = 5,
@@ -202,7 +223,8 @@ static inline void scActorRejoinLeader(Sint32 id)
     leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     if (leader != 0)
     {
-        fdActorSetDestination(id, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            id, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     scFieldActorWaitForMoveById(id);
     fdActorSetPos(id, 0, 0);
@@ -223,29 +245,33 @@ extern Uint32 EasternAlhafraFirstWorkerRunScript[];
 extern Uint32 EasternAlhafraSecondWorkerRunScript[];
 extern Sint32 EasternAlhafraRunOffScript[];
 
-// Sets up a falling rock's width by height sprite of the given shape at its first tile.
-void          scEasternAlhafraInitRockSprite(
-             EFFECT_SPR *sprite, Sint32 width, Sint32 height, Uint32 attributes, Sint32 tile);
+// Sets up a falling rock's width by height sprite of the given shape at its
+// first tile.
+void          scEasternAlhafraInitRockSprite(EFFECT_SPR *sprite,
+                                             Sint32      width,
+                                             Sint32      height,
+                                             Uint32      attributes,
+                                             Sint32      tile);
 
 void          scParticleUpdateFalling(void);
 
 extern Uint16 PushKinds[];
 
-ACTOR        *scPushTargetFindAhead(Sint32 *direction, Sint32 *number, Sint32 *kind);
+ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *number, Sint32 *kind);
 
-void          scActorStopAtPushTarget(ACTOR *actor);
+void   scActorStopAtPushTarget(ACTOR *actor);
 
-void          fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
+void fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 
-// fdLeaderPushObjectAhead through this overlay's own stub: pushes the object ahead of the leader on
-// by a metatile.
-Sint32        scEasternAlhafraPushObjectAhead();
-// The harbour water's two tables of BG1 offsets, a halfword a screen line: one an HBlank DMA reads
-// while the other is filled for the next tick.
+// fdLeaderPushObjectAhead through this overlay's own stub: pushes the object
+// ahead of the leader on by a metatile.
+Sint32 scEasternAlhafraPushObjectAhead();
+// The harbour water's two tables of BG1 offsets, a halfword a screen line: one
+// an HBlank DMA reads while the other is filled for the next tick.
 Uint16 EasternAlhafraWaveLines[2][DISPLAY_HEIGHT] BSS_DATA ALIGNED(16);
 
-extern Uint16                                              EasternAlhafraPoundStakes[];
-extern ACTOR_PLACE                                         EasternAlhafraPlacements[];
+extern Uint16         EasternAlhafraPoundStakes[];
+extern ACTOR_PLACE    EasternAlhafraPlacements[];
 extern ACTOR_PLACE    EasternAlhafraPlacementsAfterBriggsCaught[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -270,9 +296,10 @@ void *scGetActorPlacements(void)
     return EasternAlhafraPlacements;
 }
 
-// Felix casts Burst on the huge block pinning the mast's tip, at the east end of the mast by the
-// dock (metatile (30, 25)), and it is blasted apart. Each small blast throws two chips of rock from
-// it and the great one thirty; as the blasts die down the mast is clear.
+// Felix casts Burst on the huge block pinning the mast's tip, at the east end
+// of the mast by the dock (metatile (30, 25)), and it is blasted apart. Each
+// small blast throws two chips of rock from it and the great one thirty; as the
+// blasts die down the mast is clear.
 void scEasternAlhafraBurstMastBlock(Sint32 mode, Sint32 frame)
 {
     if (frame == 0)
@@ -290,9 +317,10 @@ void scEasternAlhafraBurstMastBlock(Sint32 mode, Sint32 frame)
         scRockEndFalling();
 }
 
-// Felix Pounds the stake on the cliff top east of the sail: it sinks into the ground, and the two
-// ropes it held taut fall slack onto the sail's east pole. The ropes are redrawn each tick, for up
-// to a second, until both their loose ends have arrived.
+// Felix Pounds the stake on the cliff top east of the sail: it sinks into the
+// ground, and the two ropes it held taut fall slack onto the sail's east pole.
+// The ropes are redrawn each tick, for up to a second, until both their loose
+// ends have arrived.
 void scEasternAlhafraPoundStake(Sint32 mode, Sint32 frame)
 {
     ACTOR *firstEnd;
@@ -308,32 +336,38 @@ void scEasternAlhafraPoundStake(Sint32 mode, Sint32 frame)
         firstEnd->acceleration  = toFIXED(1) / 2;
         secondEnd->acceleration = toFIXED(1) / 2;
         secondEnd->speedLimit   = toFIXED(4);
-        scFieldActorSetPosAndResetMotion(firstEnd, toFIXED(488), firstEnd->y.fixed, toFIXED(312));
+        scFieldActorSetPosAndResetMotion(
+            firstEnd, toFIXED(488), firstEnd->y.fixed, toFIXED(312));
         scFieldActorSetMoveTarget(firstEnd, 440, 0, 312);
-        scFieldActorSetPosAndResetMotion(secondEnd, toFIXED(488), secondEnd->y.fixed, toFIXED(312));
+        scFieldActorSetPosAndResetMotion(
+            secondEnd, toFIXED(488), secondEnd->y.fixed, toFIXED(312));
         scFieldActorSetMoveTarget(secondEnd, 440, 0, 376);
         fdTightropeRelease(1);
         fdTightropeRelease(2);
         ticks = 0;
         do
         {
-            fdTightropePlace(1, ACTOR_FIRST_STAKE_ROPE_START, ACTOR_FIRST_STAKE_ROPE_END);
-            fdTightropePlace(2, ACTOR_SECOND_STAKE_ROPE_START, ACTOR_SECOND_STAKE_ROPE_END);
+            fdTightropePlace(
+                1, ACTOR_FIRST_STAKE_ROPE_START, ACTOR_FIRST_STAKE_ROPE_END);
+            fdTightropePlace(
+                2, ACTOR_SECOND_STAKE_ROPE_START, ACTOR_SECOND_STAKE_ROPE_END);
             sySynch(1);
             fdTightropeRelease(1);
             fdTightropeRelease(2);
-            if (fdActorHasArrived(firstEnd) != 0 && fdActorHasArrived(secondEnd) != 0)
+            if (fdActorHasArrived(firstEnd) != 0
+                && fdActorHasArrived(secondEnd) != 0)
                 break;
             ticks++;
         } while (ticks < 60);
     }
 }
 
-// Nothing visible happens as Felix begins to push or Move one of the crates or rocks of the mast's
-// junk; the game only lets it keep its height as it moves, instead of following the ground under
-// it. When he stands just west of the dock crate, on its first two metatiles, his own metatile is
-// walled until scEasternAlhafraFinishPushing, so that a pull of Move cannot drag the crate onto
-// him.
+// Nothing visible happens as Felix begins to push or Move one of the crates or
+// rocks of the mast's junk; the game only lets it keep its height as it moves,
+// instead of following the ground under it. When he stands just west of the
+// dock crate, on its first two metatiles, his own metatile is walled until
+// scEasternAlhafraFinishPushing, so that a pull of Move cannot drag the crate
+// onto him.
 void scEasternAlhafraStartPushing(Sint32 unused, Sint32 id)
 {
     ACTOR *leader;
@@ -363,11 +397,12 @@ void scEasternAlhafraStartPushing(Sint32 unused, Sint32 id)
 
 extern MAP_EDIT EasternAlhafraShipDoor;
 
-// A crate or rock that Felix has pushed or Moved off the junk into the water falls in and sinks
-// with three splashes. Each has its own spot: the dock crate at metatile (31, 32), the crate at the
-// foot of the sail at (25, 33), the rock under the log at (21, 33) and the east pole's rock at (27,
-// 33). A crate stays there just under the water as a stepping stone Felix can hop across; a rock is
-// gone. Stopping anywhere else, nothing happens.
+// A crate or rock that Felix has pushed or Moved off the junk into the water
+// falls in and sinks with three splashes. Each has its own spot: the dock crate
+// at metatile (31, 32), the crate at the foot of the sail at (25, 33), the rock
+// under the log at (21, 33) and the east pole's rock at (27, 33). A crate stays
+// there just under the water as a stepping stone Felix can hop across; a rock
+// is gone. Stopping anywhere else, nothing happens.
 void            scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
 {
     ACTOR *actor;
@@ -425,8 +460,8 @@ void            scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
         fdActorSelectAnimation(actor, ANIM_CRATE_SINK);
         for (i = 0; i <= 2; i++)
         {
-            splash =
-                (scFieldActorCreate(SPRITE_SPLASH, actor->x.fixed, actor->y.fixed, actor->z.fixed));
+            splash         = (scFieldActorCreate(
+                SPRITE_SPLASH, actor->x.fixed, actor->y.fixed, actor->z.fixed));
             splashes[i]    = splash;
             splash->scaleX = toFIXED(13) / 20;
             fdActorSelectAnimation(splash, 1);
@@ -442,26 +477,36 @@ void            scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
     }
 }
 
-// Nothing visible happens as Felix begins to push the rock under the log along the sail's west
-// pole. The game walls the metatiles on either side of the pole, so that the rock can only roll
-// along it, and opens the water at the pole's south tip (metatile (21, 33)) for it to fall into.
+// Nothing visible happens as Felix begins to push the rock under the log along
+// the sail's west pole. The game walls the metatiles on either side of the
+// pole, so that the rock can only roll along it, and opens the water at the
+// pole's south tip (metatile (21, 33)) for it to fall into.
 void scEasternAlhafraStartPushingRockUnderLog(Sint32 unused, Sint32 id)
 {
     scEasternAlhafraStartPushing(unused, id);
-    scFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(464), 2, METATILE_BEHAVIOR_WALL);
-    scFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(480), 2, METATILE_BEHAVIOR_WALL);
-    scFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(496), 2, METATILE_BEHAVIOR_WALL);
-    scFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(512), 2, METATILE_BEHAVIOR_WALL);
-    scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(464), 2, METATILE_BEHAVIOR_WALL);
-    scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(480), 2, METATILE_BEHAVIOR_WALL);
-    scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(496), 2, METATILE_BEHAVIOR_WALL);
-    scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(512), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(
+        toFIXED(320), toFIXED(464), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(
+        toFIXED(320), toFIXED(480), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(
+        toFIXED(320), toFIXED(496), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(
+        toFIXED(320), toFIXED(512), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(
+        toFIXED(352), toFIXED(464), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(
+        toFIXED(352), toFIXED(480), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(
+        toFIXED(352), toFIXED(496), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(
+        toFIXED(352), toFIXED(512), 2, METATILE_BEHAVIOR_WALL);
     scFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, 0);
 }
 
-// The rock under the log stops after a push along the sail's west pole. If it has come off the
-// pole's south tip into the water (metatile (21, 33)), the camera turns to watch it sink and comes
-// back to Felix. The walls beside the pole come down again.
+// The rock under the log stops after a push along the sail's west pole. If it
+// has come off the pole's south tip into the water (metatile (21, 33)), the
+// camera turns to watch it sink and comes back to Felix. The walls beside the
+// pole come down again.
 void scEasternAlhafraFinishPushingRockUnderLog(Sint32 mode, Sint32 id)
 {
     ACTOR *actor;
@@ -483,7 +528,8 @@ void scEasternAlhafraFinishPushingRockUnderLog(Sint32 mode, Sint32 id)
     scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(480), 2, 0);
     scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(496), 2, 0);
     scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(512), 2, 0);
-    scFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(
+        toFIXED(336), toFIXED(528), 2, METATILE_BEHAVIOR_WALL);
     if (open)
         fdCameraMoveTo(336, CAMERA_KEEP, 560, 1);
     scEasternAlhafraFinishPushing(mode, id);
@@ -494,12 +540,14 @@ void scEasternAlhafraFinishPushingRockUnderLog(Sint32 mode, Sint32 id)
 void scEasternAlhafraOverhearWorkers(void);
 void scPushTargetPush(PUSH_TARGET target);
 
-// Felix walks into the log lying across the sail's west pole from its west end (metatiles (19, 27)
-// to (19, 31)). Once the rock under the log has sunk, pushing it south: the camera pans down the
-// pole, the log rolls south off it and drops into the water with a splash, where it floats by the
-// ship's stern, and the camera comes back to Felix, the way along the pole open. Pushing it north
-// instead takes the ordinary push (scPushTargetPush). Nothing visible happens when he walks into
-// it, from the north or the south, before the rock has sunk: the log does not move.
+// Felix walks into the log lying across the sail's west pole from its west end
+// (metatiles (19, 27) to (19, 31)). Once the rock under the log has sunk,
+// pushing it south: the camera pans down the pole, the log rolls south off it
+// and drops into the water with a splash, where it floats by the ship's stern,
+// and the camera comes back to Felix, the way along the pole open. Pushing it
+// north instead takes the ordinary push (scPushTargetPush). Nothing visible
+// happens when he walks into it, from the north or the south, before the rock
+// has sunk: the log does not move.
 void scEasternAlhafraRollLog(void)
 {
     ACTOR      *log;
@@ -508,16 +556,19 @@ void scEasternAlhafraRollLog(void)
     Sint32      facing;
     Sint32      ticks;
 
-    log  = fdActorGetById(ACTOR_LOG);
-    rock = fdActorGetById(ACTOR_ROCK_UNDER_LOG);
+    log    = fdActorGetById(ACTOR_LOG);
+    rock   = fdActorGetById(ACTOR_ROCK_UNDER_LOG);
     // The cardinal heading nearest the leader's facing.
-    facing =
-        FACING_QUARTER(fdActorGetById(MainRoutineStateWork.leaderActorId)->facing + DEGtoANG(45));
+    facing = FACING_QUARTER(
+        fdActorGetById(MainRoutineStateWork.leaderActorId)->facing
+        + DEGtoANG(45));
     if (rock != NULL && fdScriptGetFlag(FLAG_ROCK_UNDER_LOG_SUNK) == 0)
-        fdMapGridSetMetatileBehavior(rock->x.fixed, rock->z.fixed, 2, METATILE_BEHAVIOR_WALL);
+        fdMapGridSetMetatileBehavior(
+            rock->x.fixed, rock->z.fixed, 2, METATILE_BEHAVIOR_WALL);
     if (scPushTargetFindStop(&target) != 0)
     {
-        if (fdScriptGetFlag(FLAG_ROCK_UNDER_LOG_SUNK) == 0 || facing == FACING_NORTH)
+        if (fdScriptGetFlag(FLAG_ROCK_UNDER_LOG_SUNK) == 0
+            || facing == FACING_NORTH)
         {
             scPushTargetPush(target);
         }
@@ -528,12 +579,18 @@ void scEasternAlhafraRollLog(void)
             scFieldScriptEndLastingPsynergy(0);
             fdCameraMoveTo(336, CAMERA_KEEP, 560, 1);
             scPushTargetPush(target);
-            fdMapGridSetMetatileBehavior(log->x.fixed - toFIXED(24), log->z.fixed, 0, 0);
-            fdMapGridSetMetatileBehavior(log->x.fixed + toFIXED(8), log->z.fixed, 0, 0);
-            fdMapGridSetMetatileBehavior(log->x.fixed - toFIXED(24), log->z.fixed, 2, 0);
-            fdMapGridSetMetatileBehavior(log->x.fixed - toFIXED(8), log->z.fixed, 2, 0);
-            fdMapGridSetMetatileBehavior(log->x.fixed + toFIXED(8), log->z.fixed, 2, 0);
-            fdMapGridSetMetatileBehavior(log->x.fixed + toFIXED(24), log->z.fixed, 2, 0);
+            fdMapGridSetMetatileBehavior(
+                log->x.fixed - toFIXED(24), log->z.fixed, 0, 0);
+            fdMapGridSetMetatileBehavior(
+                log->x.fixed + toFIXED(8), log->z.fixed, 0, 0);
+            fdMapGridSetMetatileBehavior(
+                log->x.fixed - toFIXED(24), log->z.fixed, 2, 0);
+            fdMapGridSetMetatileBehavior(
+                log->x.fixed - toFIXED(8), log->z.fixed, 2, 0);
+            fdMapGridSetMetatileBehavior(
+                log->x.fixed + toFIXED(8), log->z.fixed, 2, 0);
+            fdMapGridSetMetatileBehavior(
+                log->x.fixed + toFIXED(24), log->z.fixed, 2, 0);
             fdActorSetAnimation(ACTOR_LOG, ANIM_LOG_ROLL_SOUTH);
             fdActorSetDestinationOffset(ACTOR_LOG, 0, 16);
             scFieldScriptWait(20);
@@ -559,9 +616,10 @@ void scEasternAlhafraRollLog(void)
         fdMapGridSetMetatileBehavior(rock->x.fixed, rock->z.fixed, 2, 0);
 }
 
-// Felix walks north or south into the rock under the log, along the sail's west pole (metatiles
-// (21, 28) to (21, 32)), and pushes it a metatile along the pole; if the log is ahead of him
-// instead, he pushes the log (scEasternAlhafraRollLog).
+// Felix walks north or south into the rock under the log, along the sail's west
+// pole (metatiles (21, 28) to (21, 32)), and pushes it a metatile along the
+// pole; if the log is ahead of him instead, he pushes the log
+// (scEasternAlhafraRollLog).
 void scEasternAlhafraPushAhead(Sint32 mode)
 {
     Sint32 target;
@@ -580,24 +638,28 @@ void scEasternAlhafraPushAhead(Sint32 mode)
     }
 }
 
-// Felix talks to the Champa sailor standing by the log at the edge of the ship, who has given up on
-// the mast. He asks whether the party is new in town and curious about the ship, and tells what a
-// sailing ship is; Mind Read on him before talking starts the same talk.
+// Felix talks to the Champa sailor standing by the log at the edge of the ship,
+// who has given up on the mast. He asks whether the party is new in town and
+// curious about the ship, and tells what a sailing ship is; Mind Read on him
+// before talking starts the same talk.
 void scEasternAlhafraTalkToSailor(void)
 {
     fdScriptSetFlag(FLAG_TALKED_TO_SAILOR);
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     scFieldScriptSetMessageId(MsgWhatSYour);
-    fdActorShowEmote(ACTOR_SAILOR_GIVING_UP, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
-    fdActorFaceActor(ACTOR_SAILOR_GIVING_UP, MainRoutineStateWork.leaderActorId, 0);
+    fdActorShowEmote(
+        ACTOR_SAILOR_GIVING_UP, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
+    fdActorFaceActor(
+        ACTOR_SAILOR_GIVING_UP, MainRoutineStateWork.leaderActorId, 0);
     scFieldScriptWait(20);
     // "What's your problem?"
     scFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_SAILOR_GIVING_UP, 2);
     scFieldScriptWait(10);
-    // "You're new in town, aren't you?" Yes: "You're probably curious about this here ship..." No:
-    // "Well, I've never seen you before, but whatever..."
+    // "You're new in town, aren't you?" Yes: "You're probably curious about
+    // this here ship..." No: "Well, I've never seen you before, but
+    // whatever..."
     fdScriptOpenMessage(ACTOR_SAILOR_GIVING_UP, 0);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
     {
@@ -609,34 +671,38 @@ void scEasternAlhafraTalkToSailor(void)
     {
         scFieldScriptWait(20);
         FieldStateWork->msg += 1;
-        // "You're probably curious about this here ship, huh?" Yes: "They call this a "sailing"
-        // ship... Wind is..." No: "Masted ships like this were originally built..."
+        // "You're probably curious about this here ship, huh?" Yes: "They call
+        // this a "sailing" ship... Wind is..." No: "Masted ships like this were
+        // originally built..."
         fdScriptOpenMessage(ACTOR_SAILOR_GIVING_UP, 0);
         if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
         {
             scFieldScriptWait(30);
-            // "Masted ships like this were originally built by the Champa... Oh..."
+            // "Masted ships like this were originally built by the Champa...
+            // Oh..."
             scFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 0);
         }
         else
         {
             scFieldScriptWait(20);
             FieldStateWork->msg += 1;
-            // "They call this a "sailing" ship... Wind is the only thing that'll..." Yes: "Yeah,
-            // well, think how surprised we were to..." No: "You kids today, with your "been there,
-            // done..."
+            // "They call this a "sailing" ship... Wind is the only thing
+            // that'll..." Yes: "Yeah, well, think how surprised we were to..."
+            // No: "You kids today, with your "been there, done..."
             fdScriptOpenMessage(ACTOR_SAILOR_GIVING_UP, 0);
             if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
             {
                 scFieldScriptWait(30);
-                // "You kids today, with your "been there, done that" attitudes... It's..."
+                // "You kids today, with your "been there, done that"
+                // attitudes... It's..."
                 scFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 0);
             }
             else
             {
                 scFieldScriptWait(20);
                 FieldStateWork->msg += 1;
-                // "Yeah, well, think how surprised we were to find that Alhafra had..."
+                // "Yeah, well, think how surprised we were to find that Alhafra
+                // had..."
                 scFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 0);
             }
         }
@@ -645,12 +711,13 @@ void scEasternAlhafraTalkToSailor(void)
     fdScriptEnd();
 }
 
-// Felix walks over the deck just southwest of the cabin door (metatile (14, 24)). The first time,
-// before Briggs is caught, the party overhears the sailors at the mast
-// (scEasternAlhafraOverhearWorkers). After he is caught, once the dock crate has sunk while no one
-// has Burst, Kraden asks whether the party is finished here (scEasternAlhafraAskIfFinished). Once
-// the block is Burst, two workers see it gone (scEasternAlhafraWorkersSeeBlockGone). Otherwise
-// nothing happens.
+// Felix walks over the deck just southwest of the cabin door (metatile (14,
+// 24)). The first time, before Briggs is caught, the party overhears the
+// sailors at the mast (scEasternAlhafraOverhearWorkers). After he is caught,
+// once the dock crate has sunk while no one has Burst, Kraden asks whether the
+// party is finished here (scEasternAlhafraAskIfFinished). Once the block is
+// Burst, two workers see it gone (scEasternAlhafraWorkersSeeBlockGone).
+// Otherwise nothing happens.
 void scEasternAlhafraStepByCabinDoor(void)
 {
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED))
@@ -663,7 +730,8 @@ void scEasternAlhafraStepByCabinDoor(void)
     }
     else if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
     {
-        if (fdScriptGetFlag(FLAG_DOCK_CRATE_SUNK) && gmPartyFindOwnerWithAction(ABILITY_BURST) == -1
+        if (fdScriptGetFlag(FLAG_DOCK_CRATE_SUNK)
+            && gmPartyFindOwnerWithAction(ABILITY_BURST) == -1
             && fdScriptGetFlag(FLAG_ASKED_IF_FINISHED) == 0)
         {
             fdScriptSetFlag(FLAG_ASKED_IF_FINISHED);
@@ -679,36 +747,38 @@ void scEasternAlhafraStepByCabinDoor(void)
 
 #include "shared/leader_open_door_and_enter.c"
 
-// Felix walks north into the cabin door at the north end of the ship's deck (metatile (16, 23)); it
-// opens and he goes inside, down into the ship.
+// Felix walks north into the cabin door at the north end of the ship's deck
+// (metatile (16, 23)); it opens and he goes inside, down into the ship.
 void scEasternAlhafraEnterShip(Sint32 countdown)
 {
     scLeaderOpenDoorAndEnter(&EasternAlhafraShipDoor, countdown, 0);
 }
 
-// Nothing happens when Felix walks diagonally into the log or the rock under it on the sail's west
-// pole (toward the northwest or southeast, or between those and north or south); only walking
-// straight north or south pushes them.
+// Nothing happens when Felix walks diagonally into the log or the rock under it
+// on the sail's west pole (toward the northwest or southeast, or between those
+// and north or south); only walking straight north or south pushes them.
 void scEasternAlhafraIgnoreDiagonalStep(void)
 {
 }
 
-// Nothing visible happens when Felix steps up beside the huge block on the mast's tip (metatile
-// (30, 26)); the game only notes it, so that walking away again without Burst has Jenna speak
-// (scEasternAlhafraGiveUpOnMastBlock).
+// Nothing visible happens when Felix steps up beside the huge block on the
+// mast's tip (metatile (30, 26)); the game only notes it, so that walking away
+// again without Burst has Jenna speak (scEasternAlhafraGiveUpOnMastBlock).
 void scEasternAlhafraReachMastBlock(void)
 {
     syGameFlagSet(FLAG_REACHED_MAST_BLOCK);
 }
 
-// Walking south away from the huge block on the mast (metatile (30, 27)) after standing beside it,
-// while no one in the party has Burst, Jenna comes up to Felix: "I don't know what we're going to
-// do about this rock...". She says it once; after that, and once anyone can Burst, nothing happens.
+// Walking south away from the huge block on the mast (metatile (30, 27)) after
+// standing beside it, while no one in the party has Burst, Jenna comes up to
+// Felix: "I don't know what we're going to do about this rock...". She says it
+// once; after that, and once anyone can Burst, nothing happens.
 void scEasternAlhafraGiveUpOnMastBlock(void)
 {
     ACTOR *leader;
 
-    while (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) && fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED) == 0
+    while (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT)
+           && fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED) == 0
            && fdScriptGetFlag(FLAG_REACHED_MAST_BLOCK))
     {
         if (gmPartyFindOwnerWithAction(ABILITY_BURST) != -1)
@@ -721,13 +791,15 @@ void scEasternAlhafraGiveUpOnMastBlock(void)
         fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_WEST);
         scFieldScriptWait(20);
         scFieldScriptSetMessageId(MsgIDonTKnowWhatWe);
-        // "I don't know what we're going to do about this rock... I think we've..."
+        // "I don't know what we're going to do about this rock... I think
+        // we've..."
         scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
         fdActorSetAnimation(ACTOR_JENNA, ANIM_WALK);
         leader = fdActorGet(MainRoutineStateWork.leaderActorId);
         if (leader != NULL)
-            fdActorSetDestination(
-                ACTOR_JENNA, leader->x.part[0].integer, leader->z.part[0].integer);
+            fdActorSetDestination(ACTOR_JENNA,
+                                  leader->x.part[0].integer,
+                                  leader->z.part[0].integer);
         scFieldActorWaitForMoveById(ACTOR_JENNA);
         fdActorSetPos(ACTOR_JENNA, 0, 0);
         fdScriptEnd();
@@ -742,11 +814,12 @@ const CUE *scGetCues(void)
 
 extern Uint8 EasternAlhafraWaveTableIndex[];
 
-// Each VBlank, starts DMA 0 copying the finished table of the water's line offsets into BG1's
-// vertical offset at each HBlank, while the other table is filled for the next tick.
+// Each VBlank, starts DMA 0 copying the finished table of the water's line
+// offsets into BG1's vertical offset at each HBlank, while the other table is
+// filled for the next tick.
 void         scEasternAlhafraStartWaveDMA(void)
 {
-    Uint16          *line = EasternAlhafraWaveLines[EasternAlhafraWaveTableIndex[0] ^ 1];
+    Uint16 *line = EasternAlhafraWaveLines[EasternAlhafraWaveTableIndex[0] ^ 1];
     volatile Uint16 *channel;
 
     REG_BG1VOFS  = line[0];
@@ -755,12 +828,15 @@ void         scEasternAlhafraStartWaveDMA(void)
     channel[5]  &= ~DMA_ENABLE;
     line++;
     (void)channel[5];
-    syDMAXCopy(
-        line, (void *)&REG_BG1VOFS, DMA_HBLANK_HALFWORD_PER_LINE, (volatile Uint32 *)channel);
+    syDMAXCopy(line,
+               (void *)&REG_BG1VOFS,
+               DMA_HBLANK_HALFWORD_PER_LINE,
+               (volatile Uint32 *)channel);
 }
 
-// Fills the other table: each line of the screen takes layer 2's vertical scroll plus a sine of up
-// to 2 pixels that moves up the screen a line each tick.
+// Fills the other table: each line of the screen takes layer 2's vertical
+// scroll plus a sine of up to 2 pixels that moves up the screen a line each
+// tick.
 void scEasternAlhafraFillWaveLines(void)
 {
     MAP_LAYER *layer = fdMapGridGetLayer(2);
@@ -770,16 +846,19 @@ void scEasternAlhafraFillWaveLines(void)
     line         = EasternAlhafraWaveLines[EasternAlhafraWaveTableIndex[0] ^ 1];
     for (i = 0; i != DISPLAY_HEIGHT; i++)
     {
-        *line++ = FIXEDtoINT(layer->y)
-                + FIXEDtoINT_TWICE(
-                      sySin(((Uint8)TickCount - i - FIXEDtoINT(layer->y) + DISPLAY_HEIGHT) << 9));
+        *line++ =
+            FIXEDtoINT(layer->y)
+            + FIXEDtoINT_TWICE(sySin(
+                ((Uint8)TickCount - i - FIXEDtoINT(layer->y) + DISPLAY_HEIGHT)
+                << 9));
     }
     EasternAlhafraWaveTableIndex[0] ^= 1;
 }
 
-// The harbour's water ripples from the moment the scene starts: each line of the background layer
-// BG1 is shifted up or down by up to 2 pixels along a wave that climbs the screen. A table of the
-// lines is filled each tick and handed to an HBlank DMA in the VBlank pass.
+// The harbour's water ripples from the moment the scene starts: each line of
+// the background layer BG1 is shifted up or down by up to 2 pixels along a wave
+// that climbs the screen. A table of the lines is filled each tick and handed
+// to an HBlank DMA in the VBlank pass.
 void scEasternAlhafraStartWave(void)
 {
     sySetTickEvent(scEasternAlhafraFillWaveLines, EVENT_PASS_TICK);
@@ -788,11 +867,12 @@ void scEasternAlhafraStartWave(void)
 
 void   scPillarPlace(const Uint16 *list);
 
-// Sets up the harbour: the rippling water; once the workers have fetched the mayor, the ship gone
-// from the pier with all the junk, and until Briggs has sailed off, the people his pirates knocked
-// down lying at the pier's foot; the mayor finding the ship gone, when the party comes back after
-// Briggs sails off; and the junk the party has sunk, the Lashed rope, the ropes to the stake and
-// the stake.
+// Sets up the harbour: the rippling water; once the workers have fetched the
+// mayor, the ship gone from the pier with all the junk, and until Briggs has
+// sailed off, the people his pirates knocked down lying at the pier's foot; the
+// mayor finding the ship gone, when the party comes back after Briggs sails
+// off; and the junk the party has sunk, the Lashed rope, the ropes to the stake
+// and the stake.
 Sint32 scInit(void)
 {
     ACTOR *actor;
@@ -800,7 +880,8 @@ Sint32 scInit(void)
 
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     scEasternAlhafraStartWave();
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED) != 0)
     {
         if (fdScriptGetFlag(FLAG_WORKERS_TOLD_MAYOR) != 0
@@ -810,32 +891,38 @@ Sint32 scInit(void)
             fdActorSetPos(ACTOR_MAN_KNOCKED_DOWN, 136, 600);
             fdActorSetPos(ACTOR_FIRST_WORKER, 168, 584);
             fdActorFaceDirection(ACTOR_FIRST_WORKER, FACING_SOUTH, 0);
-            fdActorFallOverWithAnimationById(ACTOR_YOUNG_MAN_KNOCKED_DOWN, 0, ANIM_LYING_DOWN);
+            fdActorFallOverWithAnimationById(
+                ACTOR_YOUNG_MAN_KNOCKED_DOWN, 0, ANIM_LYING_DOWN);
             Call3(fdActorFallOverWithAnimationById,
                   ACTOR_MAN_KNOCKED_DOWN,
                   FACING_WEST,
                   ANIM_LYING_DOWN);
-            fdActorFallOverWithAnimationById(ACTOR_FIRST_WORKER, 0, ANIM_LYING_DOWN);
+            fdActorFallOverWithAnimationById(
+                ACTOR_FIRST_WORKER, 0, ANIM_LYING_DOWN);
             fdActorSetPos(ACTOR_ALHAFRAS_MAYOR, 112, 432);
             fdActorSetPos(ACTOR_JIYA, 176, 408);
             fdActorSetPos(ACTOR_SECOND_WORKER, 152, 376);
             fdActorFaceDirection(ACTOR_SECOND_WORKER, FACING_SOUTH, 0);
-            scFieldActorSetSpriteRotationById(ACTOR_ALHAFRAS_MAYOR, DEGtoANG(90));
+            scFieldActorSetSpriteRotationById(ACTOR_ALHAFRAS_MAYOR,
+                                              DEGtoANG(90));
             fdActorSetSpriteFlags(fdActorGet(ACTOR_ALHAFRAS_MAYOR), 0);
             scFieldActorSetSpriteRotationById(ACTOR_JIYA, TRIG_TURN * 3 / 4);
             fdActorSetSpriteFlags(fdActorGet(ACTOR_JIYA), 0);
-            scFieldActorSetSpriteRotationById(ACTOR_SECOND_WORKER, DEGtoANG(90));
+            scFieldActorSetSpriteRotationById(ACTOR_SECOND_WORKER,
+                                              DEGtoANG(90));
             fdActorSetSpriteFlags(fdActorGet(ACTOR_SECOND_WORKER), 0);
             fdActorSetAnimation(ACTOR_ALHAFRAS_MAYOR, ANIM_LYING_DOWN);
             fdActorSetAnimation(ACTOR_JIYA, ANIM_LYING_DOWN);
             fdActorSetAnimation(ACTOR_SECOND_WORKER, ANIM_LYING_DOWN);
         }
-        // Once the workers have fetched the mayor the ship is gone from the pier: open water, kept
-        // on the map outside the room, is copied over it, and the posts, crates and log go too.
-        // The first copy covers the ship and its sail; the second the same square amidships in
-        // layer 1, whose metatiles the map numbers from 64 across, from 176 to 336 pixels across
-        // and 240 to 400 down. The last gives the metatile east of the pier's (10, 24),
-        // where the ship lay alongside, the pier's height: 32 pixels where it was 40.
+        // Once the workers have fetched the mayor the ship is gone from the
+        // pier: open water, kept on the map outside the room, is copied over
+        // it, and the posts, crates and log go too. The first copy covers the
+        // ship and its sail; the second the same square amidships in layer 1,
+        // whose metatiles the map numbers from 64 across, from 176 to 336
+        // pixels across and 240 to 400 down. The last gives the metatile east
+        // of the pier's (10, 24), where the ship lay alongside, the pier's
+        // height: 32 pixels where it was 40.
         if (fdScriptGetFlag(FLAG_WORKERS_TOLD_MAYOR) != 0)
         {
             fdMapGridCopyMetatilesLayered(40, 0, 24, 31, 11, 6);
@@ -857,9 +944,11 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_YOUNG_MAN_KNOCKED_DOWN, 184, 616);
         fdActorSetPos(ACTOR_MAN_KNOCKED_DOWN, 136, 600);
         fdActorSetPos(ACTOR_FIRST_WORKER, 160, 584);
-        scFieldActorSetSpriteRotationById(ACTOR_YOUNG_MAN_KNOCKED_DOWN, DEGtoANG(90));
+        scFieldActorSetSpriteRotationById(ACTOR_YOUNG_MAN_KNOCKED_DOWN,
+                                          DEGtoANG(90));
         fdActorSetSpriteFlags(fdActorGet(ACTOR_YOUNG_MAN_KNOCKED_DOWN), 0);
-        scFieldActorSetSpriteRotationById(ACTOR_MAN_KNOCKED_DOWN, TRIG_TURN * 3 / 4);
+        scFieldActorSetSpriteRotationById(ACTOR_MAN_KNOCKED_DOWN,
+                                          TRIG_TURN * 3 / 4);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_MAN_KNOCKED_DOWN), 0);
         scFieldActorSetSpriteRotationById(ACTOR_FIRST_WORKER, DEGtoANG(90));
         fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_WORKER), 0);
@@ -886,9 +975,13 @@ Sint32 scInit(void)
     if (fdScriptGetFlag(FLAG_LOG_ROLLED) == 0)
         scPushTargetFillRectangle(ACTOR_LOG);
     fdRopeInit();
-    fdRopePlace(0, FLAG_EASTERN_ALHAFRA_ROPE_LASHED, ACTOR_ROPE_POST, ACTOR_SECOND_ROPE_POST);
-    fdActorGet(ACTOR_ROPE_POST)->priorityFlags        |= ACTOR_PRIORITY_IGNORES_RISES;
-    fdActorGet(ACTOR_SECOND_ROPE_POST)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdRopePlace(0,
+                FLAG_EASTERN_ALHAFRA_ROPE_LASHED,
+                ACTOR_ROPE_POST,
+                ACTOR_SECOND_ROPE_POST);
+    fdActorGet(ACTOR_ROPE_POST)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGet(ACTOR_SECOND_ROPE_POST)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     fdTightropeInit();
     fdTightropePlace(0, ACTOR_TIGHTROPE_START, ACTOR_TIGHTROPE_END);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_TIGHTROPE_START), 0);
@@ -903,24 +996,27 @@ Sint32 scInit(void)
         actor                  = fdActorGet(ACTOR_FIRST_STAKE_ROPE_END);
         actor->motionFlags     = flag;
         actor->y.fixed         = toFIXED(16);
-        fdTightropePlace(1, ACTOR_FIRST_STAKE_ROPE_START, ACTOR_FIRST_STAKE_ROPE_END);
+        fdTightropePlace(
+            1, ACTOR_FIRST_STAKE_ROPE_START, ACTOR_FIRST_STAKE_ROPE_END);
         fdTightropeSettle(1);
         actor                  = fdActorGet(ACTOR_SECOND_STAKE_ROPE_START);
         actor->collisionFlags |= ACTOR_NOT_TARGETED;
         actor                  = fdActorGet(ACTOR_SECOND_STAKE_ROPE_END);
         actor->motionFlags     = flag;
         actor->y.fixed         = toFIXED(16);
-        fdTightropePlace(2, ACTOR_SECOND_STAKE_ROPE_START, ACTOR_SECOND_STAKE_ROPE_END);
+        fdTightropePlace(
+            2, ACTOR_SECOND_STAKE_ROPE_START, ACTOR_SECOND_STAKE_ROPE_END);
     }
     actor = fdActorGet(ACTOR_ROCK_UNDER_LOG);
     fdActorSetSpriteFlags(actor, 0);
     actor = fdActorGet(ACTOR_EAST_POLE_ROCK);
     fdActorSetSpriteFlags(actor, 0);
     scFieldActorSetSpritePriority(ACTOR_DOCK_CRATE, 2);
-    // The sailor who paid for the ship can never be pushed (fdLeaderCanPushObjectAhead refuses an
-    // actor whose sceneCount is set).
+    // The sailor who paid for the ship can never be pushed
+    // (fdLeaderCanPushObjectAhead refuses an actor whose sceneCount is set).
     fdActorGet(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP)->sceneCount = 1;
-    if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) != 0 && fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED) == 0)
+    if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) != 0
+        && fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED) == 0)
     {
         fdActorSetPos(ACTOR_BRIGGS, 0, 0);
         fdActorSetPos(ACTOR_CHAUCHA, 0, 0);
@@ -935,9 +1031,9 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Puts the log and crates the party has sunk under the water, where Felix can hop across the
-// crates, takes the sunk rocks away, and once the block is Burst clears its metatiles from the
-// mast's tip.
+// Puts the log and crates the party has sunk under the water, where Felix can
+// hop across the crates, takes the sunk rocks away, and once the block is Burst
+// clears its metatiles from the mast's tip.
 void scEasternAlhafraPlaceClearedDebris(void)
 {
     ACTOR *actor;
@@ -972,7 +1068,8 @@ void scEasternAlhafraPlaceClearedDebris(void)
         actor->collisionFlags  = 0;
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
         scFieldMapGridSetMetatileBehavior(actor->x.fixed, actor->z.fixed, 0, 0);
-        fdMapGridSetMetatileAttributesAt(actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
+        fdMapGridSetMetatileAttributesAt(
+            actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
     }
     if (fdScriptGetFlag(FLAG_SAIL_CRATE_SUNK))
     {
@@ -982,7 +1079,8 @@ void scEasternAlhafraPlaceClearedDebris(void)
         actor->collisionFlags  = 0;
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
         scFieldMapGridSetMetatileBehavior(actor->x.fixed, actor->z.fixed, 0, 0);
-        fdMapGridSetMetatileAttributesAt(actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
+        fdMapGridSetMetatileAttributesAt(
+            actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
     }
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED))
     {
@@ -990,10 +1088,11 @@ void scEasternAlhafraPlaceClearedDebris(void)
     }
 }
 
-// The first time Felix comes aboard and walks by the cabin door, the party lines up at the deck's
-// edge to watch the Champa sailors at the mast: "It's... It's no use!" They grumble that the junk
-// has to come off the mast, the rope has to be untangled and the huge rock is beyond them, and that
-// they can do nothing until Zack finishes the canoe.
+// The first time Felix comes aboard and walks by the cabin door, the party
+// lines up at the deck's edge to watch the Champa sailors at the mast: "It's...
+// It's no use!" They grumble that the junk has to come off the mast, the rope
+// has to be untangled and the huge rock is beyond them, and that they can do
+// nothing until Zack finishes the canoe.
 void scEasternAlhafraOverhearWorkers(void)
 {
     fdScriptStart();
@@ -1025,7 +1124,8 @@ void scEasternAlhafraOverhearWorkers(void)
     scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, 0, 10);
     fdActorFaceDirection(ACTOR_SAILOR_GIVING_UP, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, FACING_SOUTHEAST, 0);
-    fdActorFaceDirection(ACTOR_SAILOR_LONGING_FOR_CHAMPA, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_SAILOR_LONGING_FOR_CHAMPA, FACING_SOUTH_SOUTHWEST, 0);
     scFieldScriptWait(20);
     scScriptCameraMoveToActor(ACTOR_SAIL_CRATE, 1);
     fdCameraWaitForArrival();
@@ -1035,7 +1135,8 @@ void scEasternAlhafraOverhearWorkers(void)
     scScriptCameraMoveToActor(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, 1);
     fdCameraWaitForArrival();
     scFieldScriptWait(10);
-    fdActorSetAnimationAndWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, ANIM_SHAKE_HEAD);
+    fdActorSetAnimationAndWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL,
+                               ANIM_SHAKE_HEAD);
     // "There's more to it than that, though..."
     scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, 0, 10);
     fdActorFaceDirection(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, FACING_NORTHEAST, 0);
@@ -1050,7 +1151,8 @@ void scEasternAlhafraOverhearWorkers(void)
     // "We still have to do something about that rope over there."
     scFieldScriptShowMessageThenWait(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 0, 10);
     fdActorFaceDirection(ACTOR_SAILOR_GIVING_UP, FACING_EAST, 0);
-    fdActorFaceDirection(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, FACING_NORTH_NORTHEAST, 0);
     scFieldScriptWait(20);
     scScriptCameraMoveToActor(ACTOR_STAKE, 1);
     fdCameraWaitForArrival();
@@ -1066,7 +1168,8 @@ void scEasternAlhafraOverhearWorkers(void)
     fdCameraMoveTo(488, 0, 416, 1);
     fdCameraWaitForArrival();
     scFieldScriptWait(20);
-    fdActorShowEmote(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
+    fdActorShowEmote(
+        ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
     fdActorFaceDirection(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, FACING_EAST, 0);
     scFieldScriptWait(20);
     // "Oh yeah... The rock..."
@@ -1083,18 +1186,23 @@ void scEasternAlhafraOverhearWorkers(void)
     fdCameraMoveTo(392, 16, 416, 1);
     fdCameraWaitForArrival();
     scFieldScriptWait(20);
-    fdActorSetAnimationAndWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, ANIM_SHAKE_HEAD);
+    fdActorSetAnimationAndWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL,
+                               ANIM_SHAKE_HEAD);
     // "There's no way we're gonna move it by ourselves..."
     scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, 0, 10);
     fdActorFaceDirection(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, FACING_WEST, 0);
     scFieldScriptWait(30);
-    fdActorShowEmote(ACTOR_SAILOR_GIVING_UP, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
-    fdActorShowEmote(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
-    fdActorShowEmote(ACTOR_SAILOR_LONGING_FOR_CHAMPA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
+    fdActorShowEmote(
+        ACTOR_SAILOR_GIVING_UP, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+    fdActorShowEmote(
+        ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+    fdActorShowEmote(
+        ACTOR_SAILOR_LONGING_FOR_CHAMPA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
     scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 2);
     scFieldScriptWait(10);
-    fdActorFaceDirection(ACTOR_SAILOR_LONGING_FOR_CHAMPA, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_SAILOR_LONGING_FOR_CHAMPA, FACING_SOUTH_SOUTHWEST, 0);
     scFieldScriptWait(20);
     // "Well, either way, we can't do anything until Zack finishes the canoe."
     scFieldScriptShowMessageThenWait(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 0, 20);
@@ -1103,7 +1211,8 @@ void scEasternAlhafraOverhearWorkers(void)
     fdActorSetAnimationAndWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, ANIM_NOD);
     scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_SAILOR_GIVING_UP, FACING_EAST, 0);
-    fdActorFaceDirection(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SAILOR_LONGING_FOR_CHAMPA, FACING_NORTHEAST, 0);
     scFieldScriptWait(20);
@@ -1118,9 +1227,10 @@ void scEasternAlhafraOverhearWorkers(void)
     fdScriptEnd();
 }
 
-// After Briggs is caught, when Felix crosses the deck from the cabin door (metatiles (14, 26) to
-// (18, 26)), Kraden asks: "You do plan to help with the mast, right?" Sheba and Jenna talk it over,
-// and the party agrees to get to work. It happens once, and not after the mast is clear.
+// After Briggs is caught, when Felix crosses the deck from the cabin door
+// (metatiles (14, 26) to (18, 26)), Kraden asks: "You do plan to help with the
+// mast, right?" Sheba and Jenna talk it over, and the party agrees to get to
+// work. It happens once, and not after the mast is clear.
 void scEasternAlhafraAskToHelpWithMast(void)
 {
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) == 0)
@@ -1176,9 +1286,10 @@ void scEasternAlhafraAskToHelpWithMast(void)
     fdScriptEnd();
 }
 
-// Once the dock crate has sunk and only the huge block is left, while no one in the party has
-// Burst, Kraden asks: "Are you finished here, Felix?" Sheba and Jenna differ over giving up;
-// without Piers, Kraden muses on asking the Madrans for their ship, and the party moves on.
+// Once the dock crate has sunk and only the huge block is left, while no one in
+// the party has Burst, Kraden asks: "Are you finished here, Felix?" Sheba and
+// Jenna differ over giving up; without Piers, Kraden muses on asking the
+// Madrans for their ship, and the party moves on.
 void scEasternAlhafraAskIfFinished(void)
 {
     fdScriptStart();
@@ -1203,7 +1314,8 @@ void scEasternAlhafraAskIfFinished(void)
     {
         scFieldScriptWait(20);
         fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
-        // "Wait, you wanted to do this, and now you're telling me we should just give up?"
+        // "Wait, you wanted to do this, and now you're telling me we should
+        // just give up?"
         scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 10);
         fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
@@ -1246,8 +1358,10 @@ void scEasternAlhafraAskIfFinished(void)
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
         // "...Not that I was planning on "borrowing" the Madran's ship!"
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
-        scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
-        // "Although...I did plan on asking them if we could use it once we got back to Madra..."
+        scFieldActorShowEmote(
+            ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
+        // "Although...I did plan on asking them if we could use it once we got
+        // back to Madra..."
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
         fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH, 0);
@@ -1281,9 +1395,9 @@ void scEasternAlhafraAskIfFinished(void)
 
 extern Uint32 QuestionMarkScript[];
 
-// Pops a "?" bubble up at (x, y, z), tilted by rotation, for the given ticks, as
-// shared/question_mark_pop.c does but on sprite priority 1.
-void          scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint32 ticks)
+// Pops a "?" bubble up at (x, y, z), tilted by rotation, for the given ticks,
+// as shared/question_mark_pop.c does but on sprite priority 1.
+void scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint32 ticks)
 {
     ACTOR *mark;
     SPR   *sprite;
@@ -1304,9 +1418,10 @@ void          scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint
 
 #include "shared/actor_pop_question_marks.c"
 
-// Heading off the ship once the block is Burst, Felix sees two workers below the ship find it gone:
-// "Hey! That block on the mast has disappeared!" They run to tell the mayor, and Chaucha, brought
-// by Eoleo, guesses the party did it and goes to tell Briggs.
+// Heading off the ship once the block is Burst, Felix sees two workers below
+// the ship find it gone: "Hey! That block on the mast has disappeared!" They
+// run to tell the mayor, and Chaucha, brought by Eoleo, guesses the party did
+// it and goes to tell Briggs.
 void scEasternAlhafraWorkersSeeBlockGone(void)
 {
     fdScriptStart();
@@ -1327,9 +1442,11 @@ void scEasternAlhafraWorkersSeeBlockGone(void)
     fdCameraWaitForArrival();
     scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_FIRST_WORKER, 3);
-    fdActorSetAttachedEffect(ACTOR_FIRST_WORKER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FIRST_WORKER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(50);
-    scFieldActorShowEmote(ACTOR_SECOND_WORKER, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
+    scFieldActorShowEmote(
+        ACTOR_SECOND_WORKER, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Hey! Now, we can raise the mast and use the sail again!"
     scFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
     fdActorFaceDirection(ACTOR_FIRST_WORKER, FACING_WEST, 0);
@@ -1423,10 +1540,11 @@ void scEasternAlhafraWorkersSeeBlockGone(void)
     fdScriptEnd();
 }
 
-// Walking down the pier toward town once the block is Burst (metatiles (8, 32) and (9, 32)), Felix
-// meets the workers bringing the mayor and Jiya to see: "It's gone! That huge block is really
-// gone!" The mayor sends the workers to gather the townspeople to raise the mast and invites the
-// party back to his manor to rest, where a guard brings word that Briggs has escaped.
+// Walking down the pier toward town once the block is Burst (metatiles (8, 32)
+// and (9, 32)), Felix meets the workers bringing the mayor and Jiya to see:
+// "It's gone! That huge block is really gone!" The mayor sends the workers to
+// gather the townspeople to raise the mast and invites the party back to his
+// manor to rest, where a guard brings word that Briggs has escaped.
 void scEasternAlhafraWorkersTellMayor(void)
 {
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED) == 0)
@@ -1468,7 +1586,8 @@ void scEasternAlhafraWorkersTellMayor(void)
     fdActorSetSpeed(ACTOR_FIRST_WORKER, 3);
     fdActorSetSpeed(ACTOR_SECOND_WORKER, 3);
     fdActorSetScript(ACTOR_FIRST_WORKER, EasternAlhafraFirstWorkerCheerScript);
-    fdActorSetScript(ACTOR_SECOND_WORKER, EasternAlhafraSecondWorkerCheerScript);
+    fdActorSetScript(ACTOR_SECOND_WORKER,
+                     EasternAlhafraSecondWorkerCheerScript);
     scFieldActorWaitForScriptEndById(ACTOR_FIRST_WORKER);
     scFieldActorWaitForScriptEndById(ACTOR_SECOND_WORKER);
     scFieldScriptWait(10);
@@ -1484,9 +1603,11 @@ void scEasternAlhafraWorkersTellMayor(void)
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 1.6);
     fdActorSetSpeed(ACTOR_JIYA, 1.6);
     scFieldActorStartRepeatedMotion(ACTOR_ALHAFRAS_MAYOR, 3);
-    fdActorSetAttachedEffect(ACTOR_ALHAFRAS_MAYOR, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_ALHAFRAS_MAYOR,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_JIYA, 3);
-    fdActorSetAttachedEffect(ACTOR_JIYA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JIYA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorSetScript(ACTOR_FIRST_WORKER, EasternAlhafraFirstWorkerRunScript);
     fdActorSetScript(ACTOR_SECOND_WORKER, EasternAlhafraSecondWorkerRunScript);
@@ -1504,9 +1625,11 @@ void scEasternAlhafraWorkersTellMayor(void)
     scFieldActorWaitForScriptEndById(ACTOR_SECOND_WORKER);
     scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_ALHAFRAS_MAYOR, 3);
-    fdActorSetAttachedEffect(ACTOR_ALHAFRAS_MAYOR, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_ALHAFRAS_MAYOR,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_JIYA, 3);
-    fdActorSetAttachedEffect(ACTOR_JIYA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JIYA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdCameraSetSpeed(6);
     fdCameraMoveTo(384, CAMERA_KEEP, 480, 1);
@@ -1530,7 +1653,8 @@ void scEasternAlhafraWorkersTellMayor(void)
     fdCameraMoveTo(192, CAMERA_KEEP, 616, 1);
     fdCameraWaitForArrival();
     scFieldScriptWait(20);
-    scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
+    scFieldActorShowEmote(
+        ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH, 0);
     scFieldScriptWait(20);
     // "It's gone! That huge block is really gone!"
@@ -1558,19 +1682,24 @@ void scEasternAlhafraWorkersTellMayor(void)
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JIYA, FACING_NORTH_NORTHWEST, 0);
     scFieldScriptWait(40);
-    scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
+    scFieldActorShowEmote(
+        ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "But that can wait. Who was able to move the block?"
     scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_FIRST_WORKER, 3);
-    fdActorSetAttachedEffect(ACTOR_FIRST_WORKER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FIRST_WORKER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_SECOND_WORKER, 3);
-    fdActorSetAttachedEffect(ACTOR_SECOND_WORKER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_SECOND_WORKER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(50);
     fdActorFaceDirection(ACTOR_FIRST_WORKER, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_SECOND_WORKER, FACING_NORTH_NORTHWEST, 0);
     scFieldScriptWait(40);
-    scFieldActorShowEmote(ACTOR_FIRST_WORKER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    scFieldActorShowEmote(ACTOR_SECOND_WORKER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    scFieldActorShowEmote(
+        ACTOR_FIRST_WORKER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    scFieldActorShowEmote(
+        ACTOR_SECOND_WORKER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_JIYA, FACING_NORTH_NORTHWEST, 0);
     scFieldScriptWait(20);
@@ -1590,7 +1719,8 @@ void scEasternAlhafraWorkersTellMayor(void)
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JIYA, FACING_NORTH_NORTHWEST, 0);
     scFieldScriptWait(20);
-    scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+    scFieldActorShowEmote(
+        ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Felix, did you do this?"
     scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorWalkToAndWait(ACTOR_FELIX, 136, 520);
@@ -1601,21 +1731,25 @@ void scEasternAlhafraWorkersTellMayor(void)
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     scFieldScriptWait(10);
     // "Surprised to see us, Mayor?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_NOD);
     scFieldScriptWait(10);
     // "Did you do this?"
     scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "We left Alhafra some time ago, but we just returned and destroyed..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
-    scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldActorShowEmote(
+        ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Exploring? What brought you back to Alhafra right now?"
     scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
     scFieldScriptWait(20);
     // "Felix had a hunch that we might be needed here."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_JIYA, 2);
     scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
@@ -1623,7 +1757,8 @@ void scEasternAlhafraWorkersTellMayor(void)
     scFieldScriptWait(20);
     // "Mayor, not to interrupt, but shouldn't we begin repairs on your ship..."
     scFieldScriptShowMessageThenWait(ACTOR_JIYA, 0, 10);
-    scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+    scFieldActorShowEmote(
+        ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_EAST, 0);
     scFieldScriptWait(20);
     // "Yes, yes... You're right, of course."
@@ -1670,7 +1805,8 @@ void scEasternAlhafraWorkersTellMayor(void)
         scFieldScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
         // "We could use the rest, Felix. We should accept the mayor's offer."
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
         FieldStateWork->msg += 1;
     }
     else
@@ -1682,7 +1818,8 @@ void scEasternAlhafraWorkersTellMayor(void)
         scFieldScriptWait(10);
         FieldStateWork->msg += 1;
         // "You're too kind, Mayor. We'd be happy to..."
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     }
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     scFieldScriptWait(20);
@@ -1720,10 +1857,11 @@ void scEasternAlhafraWorkersTellMayor(void)
     fdScriptEnd();
 }
 
-// Back at the foot of the pier after Briggs's escape (metatiles (7, 34) to (9, 34)), Felix sees
-// Briggs sailing off in the ship with Chaucha: "Briggs, where are you taking my boat?" Briggs says
-// he paid for it fair and square, taunts the party from the deck ("Neener neener neener!") and
-// sails away. The music fades, and the party finds itself back on the pier with the mayor
+// Back at the foot of the pier after Briggs's escape (metatiles (7, 34) to (9,
+// 34)), Felix sees Briggs sailing off in the ship with Chaucha: "Briggs, where
+// are you taking my boat?" Briggs says he paid for it fair and square, taunts
+// the party from the deck ("Neener neener neener!") and sails away. The music
+// fades, and the party finds itself back on the pier with the mayor
 // (scEasternAlhafraMayorFindsShipGone).
 void scEasternAlhafraBriggsStealsShip(void)
 {
@@ -1760,7 +1898,8 @@ void scEasternAlhafraBriggsStealsShip(void)
     fdActorSetPos(ACTOR_BRIGGS, 224, 8);
     // "Did you call me a thief?"
     scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
-    // The camera may now leave the room for the whole map, out to the ship at sea off its edge.
+    // The camera may now leave the room for the whole map, out to the ship at
+    // sea off its edge.
     ((MAP_STATE *)RamHeapSlots->mapGrid)->minX = 0;
     ((MAP_STATE *)RamHeapSlots->mapGrid)->maxX = toFIXED(1024);
     ((MAP_STATE *)RamHeapSlots->mapGrid)->minZ = 0;
@@ -1778,7 +1917,8 @@ void scEasternAlhafraBriggsStealsShip(void)
     {
         ACTOR *center = FieldStateWork->camera;
 
-        scFieldActorSetPosAndResetMotion(center, center->x.fixed, center->y.fixed, center->z.fixed);
+        scFieldActorSetPosAndResetMotion(
+            center, center->x.fixed, center->y.fixed, center->z.fixed);
     }
     scFieldScriptWait(50);
     scFieldActorSetSpritePriority(ACTOR_BRIGGS, 1);
@@ -1825,7 +1965,8 @@ void scEasternAlhafraBriggsStealsShip(void)
     scFieldActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
     scFieldActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
-    fdActorSetAttachedEffect(ACTOR_BRIGGS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_BRIGGS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorWalkByAndWait(ACTOR_BRIGGS, 0, 16);
     scFieldScriptWait(20);
@@ -1939,12 +2080,14 @@ void scEasternAlhafraBriggsStealsShip(void)
     scFieldActorJump(ACTOR_BRIGGS, 6, 15);
     scFieldActorJump(ACTOR_BRIGGS, 6, 23);
     // "Hey! Felix! You guys take care! And keep Alhafra safe from thieves..."
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_BRIGGS, 0, 10);
     // "What!?!"
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "I doubt we'll ever meet again, but if we do, remember this!"
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_BRIGGS, 0, 20);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_BRIGGS, 0, 20);
     fdActorSetAnimation(ACTOR_BRIGGS, ANIM_BRIGGS_WAG_HEAD);
     scFieldScriptWait(10);
     // "Neener neener neener! Neener neener neener!"
@@ -1966,8 +2109,10 @@ void scEasternAlhafraBriggsStealsShip(void)
     scFieldScriptWait(20);
     scFieldActorJump(ACTOR_CHAUCHA, 6, 15);
     scFieldActorJump(ACTOR_CHAUCHA, 6, 23);
-    // "That may have been a bit much. If you make him mad, he might chase us right back to Champa."
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_CHAUCHA, 0, 15);
+    // "That may have been a bit much. If you make him mad, he might chase us
+    // right back to Champa."
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_CHAUCHA, 0, 15);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
     scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
@@ -1977,9 +2122,10 @@ void scEasternAlhafraBriggsStealsShip(void)
     map                                        = RamHeapSlots->mapGrid;
     fdActorGetById(ACTOR_BRIGGS)->motionFlags  = 0;
     fdActorGetById(ACTOR_CHAUCHA)->motionFlags = 0;
-    // The ship sails off north: the two map layers it is drawn on scroll it up the screen a pixel a
-    // tick for 240 ticks, Briggs and Chaucha carried along, and the four rows under its stern are
-    // copied twice below themselves so that water fills in behind it.
+    // The ship sails off north: the two map layers it is drawn on scroll it up
+    // the screen a pixel a tick for 240 ticks, Briggs and Chaucha carried
+    // along, and the four rows under its stern are copied twice below
+    // themselves so that water fills in behind it.
     fdMapGridCopyMetatilesLayered(42, 60, 17, 4, 42, 64);
     fdMapGridCopyMetatilesLayered(42, 60, 17, 4, 42, 68);
     fdMapGridCopyMetatilesLayered(106, 60, 17, 4, 106, 64);
@@ -1999,19 +2145,21 @@ void scEasternAlhafraBriggsStealsShip(void)
     fdScriptSetDestination(SCENE_EASTERN_ALHAFRA, ENTRANCE_AFTER_SHIP_STOLEN);
 }
 
-// Moves an actor dz pixels south (north when negative) and waits a tick, without turning it to
-// face the way it moves: the mayor stepping back and lunging, and the worker and Jiya hauled up a
-// few pixels at a time, turned a little further round between hauls so that each spins as he is
-// dragged to his feet.
-#define STEP_WITHOUT_TURNING(id, dz)                                                               \
-    fdActorGetById(id)->steeringFlags &= ~ACTOR_FACES_MOTION;                                      \
-    fdActorWalkByAndWait(id, 0, dz);                                                               \
-    scFieldScriptWait(1);                                                                          \
+// Moves an actor dz pixels south (north when negative) and waits a tick,
+// without turning it to face the way it moves: the mayor stepping back and
+// lunging, and the worker and Jiya hauled up a few pixels at a time, turned a
+// little further round between hauls so that each spins as he is dragged to his
+// feet.
+#define STEP_WITHOUT_TURNING(id, dz)                                           \
+    fdActorGetById(id)->steeringFlags &= ~ACTOR_FACES_MOTION;                  \
+    fdActorWalkByAndWait(id, 0, dz);                                           \
+    scFieldScriptWait(1);                                                      \
     fdActorGetById(id)->steeringFlags |= ACTOR_FACES_MOTION
 
-// Back on the pier after Briggs has sailed off: the mayor shouts "What!!! You let Briggs get
-// away!", hauls the knocked-down workers to their feet, blames them all, tells Felix there will be
-// no reward and storms off to his manor. Kraden thinks Briggs is heading back to Champa.
+// Back on the pier after Briggs has sailed off: the mayor shouts "What!!! You
+// let Briggs get away!", hauls the knocked-down workers to their feet, blames
+// them all, tells Felix there will be no reward and storms off to his manor.
+// Kraden thinks Briggs is heading back to Champa.
 void scEasternAlhafraMayorFindsShipGone(void)
 {
     fdScriptStart();
@@ -2021,7 +2169,8 @@ void scEasternAlhafraMayorFindsShipGone(void)
     {
         ACTOR *center = FieldStateWork->camera;
 
-        scFieldActorSetPosAndResetMotion(center, center->x.fixed, center->y.fixed, center->z.fixed);
+        scFieldActorSetPosAndResetMotion(
+            center, center->x.fixed, center->y.fixed, center->z.fixed);
     }
     scFieldScriptWait(30);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
@@ -2033,22 +2182,28 @@ void scEasternAlhafraMayorFindsShipGone(void)
     fdCameraMoveTo(152, CAMERA_KEEP, 392, 1);
     fdCameraWaitForArrival();
     scFieldScriptWait(20);
-    scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
+    scFieldActorShowEmote(
+        ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     // "You and your friends talk a good game, but when trouble happens..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_SOUTH_SOUTHWEST, 0);
     scFieldScriptWait(30);
     // "Well, isn't this a fine mess!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     scFieldActorJump(ACTOR_ALHAFRAS_MAYOR, 6, 15);
     scFieldActorJump(ACTOR_ALHAFRAS_MAYOR, 6, 23);
     scFieldScriptWait(10);
-    scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
+    scFieldActorShowEmote(
+        ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "My prize ship, stolen by a bunch of filthy pirate scum!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH_NORTHEAST, 0);
     scFieldScriptWait(30);
-    scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+    scFieldActorShowEmote(
+        ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 0.7);
     STEP_WITHOUT_TURNING(ACTOR_ALHAFRAS_MAYOR, 8);
     scFieldScriptWait(20);
@@ -2073,13 +2228,16 @@ void scEasternAlhafraMayorFindsShipGone(void)
     scFieldScriptWait(20);
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags |= ACTOR_FACES_MOTION;
     // "Get up!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorSetPos(ACTOR_SECOND_WORKER, 168, 368);
     scFieldActorSetSpriteRotationById(ACTOR_SECOND_WORKER, 0);
-    fdActorSetSpriteFlags(fdActorGetById(ACTOR_SECOND_WORKER), SPRITE_FLAG_SHADOW);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_SECOND_WORKER),
+                          SPRITE_FLAG_SHADOW);
     fdActorFaceDirection(ACTOR_SECOND_WORKER, FACING_SOUTH_SOUTHWEST, 0);
     scFieldActorJump(ACTOR_SECOND_WORKER, 6, 40);
-    scFieldActorShowEmote(ACTOR_SECOND_WORKER, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
+    scFieldActorShowEmote(
+        ACTOR_SECOND_WORKER, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdActorFaceDirectionById(ACTOR_ALHAFRAS_MAYOR, FACING_SOUTH_SOUTHEAST, 0);
     scFieldScriptWait(30);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 0.7);
@@ -2101,7 +2259,8 @@ void scEasternAlhafraMayorFindsShipGone(void)
     fdActorGetById(ACTOR_JIYA)->facing = FACING_SOUTH_SOUTHWEST;
     scFieldScriptWait(20);
     // "They're gone, and you let them escape!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorSetPos(ACTOR_JIYA, 168, 424);
     scFieldActorSetSpriteRotationById(ACTOR_JIYA, 0);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_JIYA), SPRITE_FLAG_SHADOW);
@@ -2110,27 +2269,35 @@ void scEasternAlhafraMayorFindsShipGone(void)
     scFieldActorShowEmote(ACTOR_JIYA, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdActorFaceDirectionById(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH_NORTHEAST, 0);
     scFieldScriptWait(30);
-    scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
+    scFieldActorShowEmote(
+        ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "You guys have royally botched this one. This ruins everything!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
-    scFieldActorShowEmote(ACTOR_SECOND_WORKER, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 50);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldActorShowEmote(
+        ACTOR_SECOND_WORKER, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 50);
     fdActorFaceDirectionById(ACTOR_ALHAFRAS_MAYOR, FACING_SOUTH_SOUTHEAST, 0);
     scFieldScriptWait(30);
-    scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
+    scFieldActorShowEmote(
+        ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "You all ought to be ashamed! All of you were cowering, while I was..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     scFieldActorShowEmote(ACTOR_JIYA, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
     fdActorSetAnimation(ACTOR_ALHAFRAS_MAYOR, ANIM_MAYOR_KEEP_SHAKING_HEAD);
     scFieldScriptWait(30);
     // "All of you!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirectionById(ACTOR_SECOND_WORKER, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirectionById(ACTOR_JIYA, FACING_NORTH_NORTHEAST, 0);
     scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_SECOND_WORKER, 3);
-    fdActorSetAttachedEffect(ACTOR_SECOND_WORKER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_SECOND_WORKER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_JIYA, 3);
-    fdActorSetAttachedEffect(ACTOR_JIYA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JIYA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorSetSpeed(ACTOR_SECOND_WORKER, 1.8);
     fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 16, 16);
@@ -2142,7 +2309,8 @@ void scEasternAlhafraMayorFindsShipGone(void)
     fdActorFaceDirectionById(ACTOR_SECOND_WORKER, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirectionById(ACTOR_JIYA, FACING_NORTH_NORTHWEST, 0);
     // "I'm going back to my manor!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorSetAnimation(ACTOR_JIYA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_SECOND_WORKER, ANIM_NOD);
     scFieldScriptWait(20);
@@ -2171,25 +2339,32 @@ void scEasternAlhafraMayorFindsShipGone(void)
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_SHAKE_HEAD);
     // "And you, Felix. I am extremely disappointed in you."
     scFieldScriptShowMessageThenWait(
-        SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+        SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_ALHAFRAS_MAYOR,
+        0,
+        10);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
-    fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FELIX,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorWalkBy(ACTOR_JIYA, 0, 64);
     fdActorWalkBy(ACTOR_SECOND_WORKER, 0, 64);
     fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, 64);
-    scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
+    scFieldActorShowEmote(
+        ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     // "There will be no reward for you, Felix!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_SOUTHEAST, 0);
     scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_NOD);
     scFieldScriptWait(20);
     // "You let that Briggs steal MY ship! You're lucky I don't lock you up..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, 16);
     scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_ALHAFRAS_MAYOR, 2);
@@ -2202,19 +2377,23 @@ void scEasternAlhafraMayorFindsShipGone(void)
     scFieldScriptWait(20);
     fdActorSetPos(ACTOR_FIRST_WORKER, 176, 592);
     scFieldActorSetSpriteRotationById(ACTOR_FIRST_WORKER, 0);
-    fdActorSetSpriteFlags(fdActorGetById(ACTOR_FIRST_WORKER), SPRITE_FLAG_SHADOW);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_FIRST_WORKER),
+                          SPRITE_FLAG_SHADOW);
     scFieldActorJump(ACTOR_FIRST_WORKER, 6, 20);
     fdActorFaceDirectionById(ACTOR_FIRST_WORKER, FACING_WEST, 0);
     fdActorSetPos(ACTOR_MAN_KNOCKED_DOWN, 128, 608);
     scFieldActorSetSpriteRotationById(ACTOR_MAN_KNOCKED_DOWN, 0);
-    fdActorSetSpriteFlags(fdActorGetById(ACTOR_MAN_KNOCKED_DOWN), SPRITE_FLAG_SHADOW);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_MAN_KNOCKED_DOWN),
+                          SPRITE_FLAG_SHADOW);
     scFieldActorJump(ACTOR_MAN_KNOCKED_DOWN, 6, 20);
     fdActorFaceDirectionById(ACTOR_MAN_KNOCKED_DOWN, FACING_NORTH_NORTHEAST, 0);
     fdActorSetPos(ACTOR_YOUNG_MAN_KNOCKED_DOWN, 192, 616);
     scFieldActorSetSpriteRotationById(ACTOR_YOUNG_MAN_KNOCKED_DOWN, 0);
-    fdActorSetSpriteFlags(fdActorGetById(ACTOR_YOUNG_MAN_KNOCKED_DOWN), SPRITE_FLAG_SHADOW);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_YOUNG_MAN_KNOCKED_DOWN),
+                          SPRITE_FLAG_SHADOW);
     scFieldActorJump(ACTOR_YOUNG_MAN_KNOCKED_DOWN, 6, 20);
-    fdActorFaceDirectionById(ACTOR_YOUNG_MAN_KNOCKED_DOWN, FACING_NORTH_NORTHWEST, 0);
+    fdActorFaceDirectionById(
+        ACTOR_YOUNG_MAN_KNOCKED_DOWN, FACING_NORTH_NORTHWEST, 0);
     scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_SHAKE_HEAD);
     // "We don't have a boat, so there's no reason for anyone to be here at..."
@@ -2225,7 +2404,8 @@ void scEasternAlhafraMayorFindsShipGone(void)
     scFieldScriptWait(30);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_ALHAFRAS_MAYOR);
     scFieldActorWatchAndSetScript(ACTOR_KRADEN, ACTOR_ALHAFRAS_MAYOR);
-    scFieldActorWatchAndSetScript(ACTOR_YOUNG_MAN_KNOCKED_DOWN, ACTOR_ALHAFRAS_MAYOR);
+    scFieldActorWatchAndSetScript(ACTOR_YOUNG_MAN_KNOCKED_DOWN,
+                                  ACTOR_ALHAFRAS_MAYOR);
     scFieldActorWatchAndSetScript(ACTOR_MAN_KNOCKED_DOWN, ACTOR_ALHAFRAS_MAYOR);
     scFieldActorWatchAndSetScript(ACTOR_FIRST_WORKER, ACTOR_ALHAFRAS_MAYOR);
     fdActorSetScript(ACTOR_ALHAFRAS_MAYOR, EasternAlhafraRunOffScript);
@@ -2264,7 +2444,8 @@ void scEasternAlhafraMayorFindsShipGone(void)
     {
         scFieldScriptWait(40);
         FieldStateWork->msg += 1;
-        // "You can stay calm after listening to that windbag? That's quite mature of you."
+        // "You can stay calm after listening to that windbag? That's quite
+        // mature of you."
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     }
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
@@ -2280,7 +2461,8 @@ void scEasternAlhafraMayorFindsShipGone(void)
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_EAST, 0);
     scFieldScriptWait(20);
-    // "Well, it doesn't matter. I think I've had enough of this town. Shall we be leaving?"
+    // "Well, it doesn't matter. I think I've had enough of this town. Shall we
+    // be leaving?"
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
     {
@@ -2308,8 +2490,9 @@ void scEasternAlhafraMayorFindsShipGone(void)
         ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
         if (leader != NULL)
-            fdActorSetDestination(
-                ACTOR_KRADEN, leader->x.part[0].integer, leader->z.part[0].integer);
+            fdActorSetDestination(ACTOR_KRADEN,
+                                  leader->x.part[0].integer,
+                                  leader->z.part[0].integer);
     }
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
@@ -2319,11 +2502,12 @@ void scEasternAlhafraMayorFindsShipGone(void)
 
 #include "shared/particle_update_falling.c"
 
-// Spawns count rocks around (x, y, z), each pushed out at a random angle and thrown up and out
-// along it.
+// Spawns count rocks around (x, y, z), each pushed out at a random angle and
+// thrown up and out along it.
 #include "shared/rock_spawn.c"
 
-// Loads the falling rocks' tiles and sprites into the menu heap slot and starts their update.
+// Loads the falling rocks' tiles and sprites into the menu heap slot and starts
+// their update.
 void scEasternAlhafraStartFallingRocks(void)
 {
     ROCK_STATE *state = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_STATE));
@@ -2694,7 +2878,8 @@ Sint32 EasternAlhafraRunOffScript[] = {
 };
 // clang-format on
 
-// The "?" bubbles scActorPopQuestionMarks pops: each frees itself once its wait is over.
+// The "?" bubbles scActorPopQuestionMarks pops: each frees itself once its wait
+// is over.
 Uint32 QuestionMarkScript[] = {
     SC_RELEASE,
 };

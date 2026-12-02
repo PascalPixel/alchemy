@@ -1,40 +1,43 @@
-// Froth's bubbles that burst into whirling vortices, and Whirlwind's tornadoes. Part of
-// battle_effect.c.
+// Froth's bubbles that burst into whirling vortices, and Whirlwind's tornadoes.
+// Part of battle_effect.c.
 
 #define WHIRLWIND_TICKS             80
 
-// The vortex sheet: three turns of the vortex's left half, drawn with its mirror beside it, then
-// the bubble.
+// The vortex sheet: three turns of the vortex's left half, drawn with its
+// mirror beside it, then the bubble.
 #define FROTH_VORTEX_HALF_WIDTH     16
 #define FROTH_VORTEX_HALF_HEIGHT    64
 #define FROTH_VORTEX_TURNS          3
 #define FROTH_BUBBLE_PICTURE_WIDTH  12
 #define FROTH_BUBBLE_PICTURE_HEIGHT 24
-#define FROTH_BUBBLE_PICTURE        (FROTH_VORTEX_TURNS * PICTURE_BYTES(FROTH_VORTEX_HALF))
-// The bubbles set out in the effect's particles, of which each variant flies its
-// FROTH_BUBBLE_COUNT; the targets' places follow from FROTH_FIRST_TARGET.
-#define FROTH_BUBBLE_SLOTS          30
-#define FROTH_FIRST_TARGET          32
+#define FROTH_BUBBLE_PICTURE                                                   \
+    (FROTH_VORTEX_TURNS * PICTURE_BYTES(FROTH_VORTEX_HALF))
+// The bubbles set out in the effect's particles, of which each variant flies
+// its FROTH_BUBBLE_COUNT; the targets' places follow from FROTH_FIRST_TARGET.
+#define FROTH_BUBBLE_SLOTS         30
+#define FROTH_FIRST_TARGET         32
 // The ticks a vortex whirls where a bubble landed.
-#define FROTH_VORTEX_TICKS          16
+#define FROTH_VORTEX_TICKS         16
 
 // The glints that sparkle on the tornadoes, four on each of at most four.
-#define WHIRLWIND_GLINTS_EACH       4
-#define WHIRLWIND_GLINTS            (4 * WHIRLWIND_GLINTS_EACH)
-// A glint shows three pictures, two ticks each, then starts again elsewhere on its tornado.
-#define WHIRLWIND_GLINT_TICKS       6
-// The sweep sways this far either way, a sway every 64 ticks, and each tornado turns round it
-// every 32.
-#define WHIRLWIND_SWEEP_SWAY        16
+#define WHIRLWIND_GLINTS_EACH      4
+#define WHIRLWIND_GLINTS           (4 * WHIRLWIND_GLINTS_EACH)
+// A glint shows three pictures, two ticks each, then starts again elsewhere on
+// its tornado.
+#define WHIRLWIND_GLINT_TICKS      6
+// The sweep sways this far either way, a sway every 64 ticks, and each tornado
+// turns round it every 32.
+#define WHIRLWIND_SWEEP_SWAY       16
 
-// The tornado pictures, after the six glint pictures in the sheet: a tornado is three strips
-// stacked, in three turns, the sheet holding each turn's top and bottom strips in pairs, then the
-// three middle strips.
-#define WHIRLWIND_TORNADO_PICTURES  GLINT_SET_BYTES
-#define WHIRLWIND_SECTION_BYTES     PICTURE_BYTES(TORNADO_STRIP)
+// The tornado pictures, after the six glint pictures in the sheet: a tornado is
+// three strips stacked, in three turns, the sheet holding each turn's top and
+// bottom strips in pairs, then the three middle strips.
+#define WHIRLWIND_TORNADO_PICTURES GLINT_SET_BYTES
+#define WHIRLWIND_SECTION_BYTES    PICTURE_BYTES(TORNADO_STRIP)
 
-// Bubbles fly out of the user, hang, and home in on the targets; each that lands bursts into a
-// whirling vortex, knocking back its target, while the camera swings round.
+// Bubbles fly out of the user, hang, and home in on the targets; each that
+// lands bursts into a whirling vortex, knocking back its target, while the
+// camera swings round.
 //
 // Abilities: Froth, Froth Sphere, Froth Spiral.
 void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
@@ -65,10 +68,12 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
     syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     palette += SHEET_PALETTE_BYTES;
     syDecompressTaggedLZ(palette, state->sheet);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
-    draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP, COMPOSITE_LIGHTEN);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+    draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
+                        COMPOSITE_LIGHTEN);
     REG_BLDALPHA = BLEND_ALPHA(15, 15);
     draw[1]      = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
     src          = btObjectGetStub(state->args->user)->actor;
@@ -93,10 +98,12 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
     state->cameraDelta = 0;
     state->cameraPhase = CAMERA_PHASE_IDLE;
     sySetEvent(btCameraApplyPhasedDelta, EVENT_PASS_VBLANK);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     sySoundPlayStub(SE_SCATTER);
 
-    for (frame = 0; frame != VorticesCounts[state->args->variant][FROTH_TICKS]; frame++)
+    for (frame = 0; frame != VorticesCounts[state->args->variant][FROTH_TICKS];
+         frame++)
     {
         camera = HEAP_SLOT_BLOCK(HEAP_SLOT_CAMERA);
         if (frame >= 17 && frame < 64)
@@ -106,7 +113,9 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
         if (frame == VorticesCounts[state->args->variant][FROTH_TICKS] - 16)
             EFFECT_SHOW_DAMAGE(SE_WATER);
         EFFECT_VIEW_FROM_CAMERA(camera);
-        for (i = 0; i != VorticesCounts[state->args->variant][FROTH_BUBBLE_COUNT]; i++)
+        for (i = 0;
+             i != VorticesCounts[state->args->variant][FROTH_BUBBLE_COUNT];
+             i++)
         {
             bubble = &state->particles[i];
             // The bubbles set out one every two ticks.
@@ -114,7 +123,8 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
             {
                 btProjectionPoint(bubble, &screenPos);
                 screenPos.x >>= 1;
-                // DEAD: the clamped depth is never read; the ROM keeps the clamp.
+                // DEAD: the clamped depth is never read; the ROM keeps the
+                // clamp.
                 CLAMP(screenPos.depth, MOTE_DEPTH_NEAR, MOTE_DEPTH_FAR);
                 draw[0](canvas,
                         state->sheet + FROTH_BUBBLE_PICTURE,
@@ -126,10 +136,12 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
                 bubble->y += bubble->velocityY;
                 bubble->z += bubble->velocityZ;
             }
-            // From 48 ticks out a bubble homes in on its target, held back until 85 ticks out.
+            // From 48 ticks out a bubble homes in on its target, held back
+            // until 85 ticks out.
             if (frame > i * 2 + 48 && struck[i] == 0)
             {
-                aim = &state->particles[FROTH_FIRST_TARGET + i % state->args->targetCount];
+                aim = &state->particles[FROTH_FIRST_TARGET
+                                        + i % state->args->targetCount];
                 bubble->velocityX += (aim->x - bubble->x) >> 9;
                 bubble->velocityY += (aim->y - bubble->y) >> 9;
                 bubble->velocityZ += (aim->z - bubble->z) >> 9;
@@ -140,21 +152,23 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
                                  bubble->velocityY * 60 / DAMPING_SCALE,
                                  bubble->velocityZ * 60 / DAMPING_SCALE);
                 }
-                // On the ground it strikes, and from then its x and y hold the vortex's place on
-                // the canvas.
+                // On the ground it strikes, and from then its x and y hold the
+                // vortex's place on the canvas.
                 if (bubble->y < 0)
                 {
                     struck[i]       = 1;
                     bubble->variant = 0;
                     bubble->x       = screenPos.x;
                     bubble->y       = screenPos.y + (syRandom() & 31) - 16;
-                    btEffectTintBattler(state->args->targets[i % state->args->targetCount],
-                                        SPRITE_COLOR_WHITE,
-                                        POSE_DAMAGE,
-                                        i % state->args->targetCount,
-                                        4);
-                    btMotionApplyKnockbackStub(state->args->targets[i % state->args->targetCount],
-                                               KNOCKBACK_NUDGE);
+                    btEffectTintBattler(
+                        state->args->targets[i % state->args->targetCount],
+                        SPRITE_COLOR_WHITE,
+                        POSE_DAMAGE,
+                        i % state->args->targetCount,
+                        4);
+                    btMotionApplyKnockbackStub(
+                        state->args->targets[i % state->args->targetCount],
+                        KNOCKBACK_NUDGE);
                     state->shakeFrame = 4;
                     sySoundPlayStub(SE_WATER);
                 }
@@ -181,7 +195,8 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
                 bubble->variant++;
             }
         }
-        btCameraShake(state->args->variant * 2 + 2, state->args->variant * 2 + 2);
+        btCameraShake(state->args->variant * 2 + 2,
+                      state->args->variant * 2 + 2);
         if (state->cameraPhase == CAMERA_PHASE_IDLE)
             state->cameraPhase = CAMERA_PHASE_TICK_DONE;
         EFFECT_END_TICK(state);
@@ -191,7 +206,8 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS();
 }
 
-// Tornadoes sweep across the targets, sparkling with glints, and the targets reel again and again.
+// Tornadoes sweep across the targets, sparkling with glints, and the targets
+// reel again and again.
 //
 // Abilities: Whirlwind, Tornado, Tempest, Gale, Typhoon, Hurricane.
 void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
@@ -219,10 +235,12 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
     syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     palette += SHEET_PALETTE_BYTES;
     syDecompressTaggedLZ(palette, state->sheet);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
-    draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_LIGHTEN);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+    draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        COMPOSITE_LIGHTEN);
     draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
 
     for (j = 0; j != WHIRLWIND_GLINTS; j++)
@@ -239,7 +257,8 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
 
     for (frame = 0; frame != WHIRLWIND_TICKS; frame++)
     {
-        // The sweep sways from side to side, over the targets' side of the field.
+        // The sweep sways from side to side, over the targets' side of the
+        // field.
         sweep = sySin(frame * (TRIG_TURN / 64)) * WHIRLWIND_SWEEP_SWAY;
         if (frame == 32)
             EFFECT_SHOW_DAMAGE(SE_IMPACT);
@@ -258,13 +277,17 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
             REG_BLDALPHA = EFFECT_BLEND_CANVAS(frame);
         if (frame > 63)
             REG_BLDALPHA = EFFECT_BLEND_CANVAS(WHIRLWIND_TICKS - 1 - frame);
-        for (i = 0; i != VorticesShapes[state->args->variant][WHIRLWIND_TORNADOES]; i++)
+        for (i = 0;
+             i != VorticesShapes[state->args->variant][WHIRLWIND_TORNADOES];
+             i++)
         {
-            x = FIXEDtoINT(VorticesShapes[state->args->variant][WHIRLWIND_SWAY]
-                               * sySin(frame * (TRIG_TURN / 32) + i * DEGtoANG(90))
-                           + sweep)
+            x = FIXEDtoINT(
+                    VorticesShapes[state->args->variant][WHIRLWIND_SWAY]
+                        * sySin(frame * (TRIG_TURN / 32) + i * DEGtoANG(90))
+                    + sweep)
               + 40;
-            y       = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32) + i * DEGtoANG(90)) * 2);
+            y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32) + i * DEGtoANG(90))
+                           * 2);
             // Its top, middle and bottom strips, a turn every two ticks.
             segment = (frame / 2) % 3;
             draw[0](canvas,
@@ -276,18 +299,20 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
                     TORNADO_STRIP_HEIGHT);
             draw[0](canvas,
                     state->sheet + segment * WHIRLWIND_SECTION_BYTES
-                        + (WHIRLWIND_TORNADO_PICTURES + 6 * WHIRLWIND_SECTION_BYTES),
+                        + (WHIRLWIND_TORNADO_PICTURES
+                           + 6 * WHIRLWIND_SECTION_BYTES),
                     x,
                     y + 48,
                     TORNADO_STRIP_WIDTH,
                     TORNADO_STRIP_HEIGHT);
-            draw[0](canvas,
-                    state->sheet + segment * (2 * WHIRLWIND_SECTION_BYTES)
-                        + (WHIRLWIND_TORNADO_PICTURES + WHIRLWIND_SECTION_BYTES),
-                    x,
-                    y + 80,
-                    TORNADO_STRIP_WIDTH,
-                    TORNADO_STRIP_HEIGHT);
+            draw[0](
+                canvas,
+                state->sheet + segment * (2 * WHIRLWIND_SECTION_BYTES)
+                    + (WHIRLWIND_TORNADO_PICTURES + WHIRLWIND_SECTION_BYTES),
+                x,
+                y + 80,
+                TORNADO_STRIP_WIDTH,
+                TORNADO_STRIP_HEIGHT);
             // Its glints, of the sheet's two kinds, every other one mirrored.
             for (j = 0; j != WHIRLWIND_GLINTS_EACH; j++)
             {
@@ -296,7 +321,8 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
                 {
                     picture = glint->variant / 2 + (j / 2) * 3;
                     draw[j & 1](canvas,
-                                state->sheet + BattleEffectGlintPictures[picture],
+                                state->sheet
+                                    + BattleEffectGlintPictures[picture],
                                 glint->x + x,
                                 glint->y + y,
                                 BattleEffectGlintPictureWidths[picture],
@@ -318,15 +344,20 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
             {
                 if (frame == i * 8 + j * 3 + 16)
                 {
-                    btEffectTintBattler(
-                        state->args->targets[j], SPRITE_COLOR_WHITE, POSE_DAMAGE, j, 4);
-                    btMotionApplyKnockbackStub(state->args->targets[j], KNOCKBACK_BOUNCE);
+                    btEffectTintBattler(state->args->targets[j],
+                                        SPRITE_COLOR_WHITE,
+                                        POSE_DAMAGE,
+                                        j,
+                                        4);
+                    btMotionApplyKnockbackStub(state->args->targets[j],
+                                               KNOCKBACK_BOUNCE);
                 }
             }
         }
         state->shakeFrame = 1;
         btCameraShake(VorticesShapes[state->args->variant][WHIRLWIND_SHAKE],
-                      VorticesShapes[state->args->variant][WHIRLWIND_SHAKE] * 2);
+                      VorticesShapes[state->args->variant][WHIRLWIND_SHAKE]
+                          * 2);
         EFFECT_END_TICK(state);
     }
 

@@ -1,15 +1,16 @@
-// C software mesh renderers: filled, textured and wireframe meshes. Part of battle_effect.c.
+// C software mesh renderers: filled, textured and wireframe meshes. Part of
+// battle_effect.c.
 
 // Swaps two integers without a temporary.
-#define XOR_SWAP(a, b)                                                                             \
-    {                                                                                              \
-        (a) ^= (b);                                                                                \
-        (b) ^= (a);                                                                                \
-        (a) ^= (b);                                                                                \
+#define XOR_SWAP(a, b)                                                         \
+    {                                                                          \
+        (a) ^= (b);                                                            \
+        (b) ^= (a);                                                            \
+        (a) ^= (b);                                                            \
     }
 
-// A triangle of the model: where its three corners start in the vertex buffer (in words) and its
-// colour.
+// A triangle of the model: where its three corners start in the vertex buffer
+// (in words) and its colour.
 typedef struct SOLID_FACE
 {
     Sint32 corner[3];
@@ -18,30 +19,31 @@ typedef struct SOLID_FACE
     Uint8  padding[3];
 } SOLID_FACE;
 
-// Fills one scanline of the canvas (8x8 tiles, 16 to a row) from xa to xb, keeping the brighter of
-// each pixel's colour and color.
-#define FILL_SPAN(row, xa, xb)                                                                     \
-    {                                                                                              \
-        Sint32 left  = FIXEDtoINT(xa);                                                             \
-        Sint32 right = FIXEDtoINT(xb);                                                             \
-        Sint32 rowOffset;                                                                          \
-        Sint32 x;                                                                                  \
-        if (left > right)                                                                          \
-            XOR_SWAP(left, right);                                                                 \
-        rowOffset = CANVAS_ROW_OFFSET(row);                                                        \
-        for (x = left; x != right; x++)                                                            \
-        {                                                                                          \
-            Sint32 pixel = ((x >> 3) << 6) + (x & 7) + rowOffset;                                  \
-            if (canvas[pixel] < color)                                                             \
-                canvas[pixel] = color;                                                             \
-        }                                                                                          \
+// Fills one scanline of the canvas (8x8 tiles, 16 to a row) from xa to xb,
+// keeping the brighter of each pixel's colour and color.
+#define FILL_SPAN(row, xa, xb)                                                 \
+    {                                                                          \
+        Sint32 left  = FIXEDtoINT(xa);                                         \
+        Sint32 right = FIXEDtoINT(xb);                                         \
+        Sint32 rowOffset;                                                      \
+        Sint32 x;                                                              \
+        if (left > right)                                                      \
+            XOR_SWAP(left, right);                                             \
+        rowOffset = CANVAS_ROW_OFFSET(row);                                    \
+        for (x = left; x != right; x++)                                        \
+        {                                                                      \
+            Sint32 pixel = ((x >> 3) << 6) + (x & 7) + rowOffset;              \
+            if (canvas[pixel] < color)                                         \
+                canvas[pixel] = color;                                         \
+        }                                                                      \
     }
 
-// Unused: nothing calls it. A solid renderer, the filled twin of btRenderDrawMeshWireframe.
-// Transforms the vertexCount points in the sheet block by the current matrix, then fills every face
-// of the effect state's list that faces the camera into the canvas, centred at (64, 64), keeping
-// the brighter colour where faces overlap. Each triangle is sorted by y and filled in two halves,
-// top to middle and middle to bottom, along 16.16 edge slopes.
+// Unused: nothing calls it. A solid renderer, the filled twin of
+// btRenderDrawMeshWireframe. Transforms the vertexCount points in the sheet
+// block by the current matrix, then fills every face of the effect state's list
+// that faces the camera into the canvas, centred at (64, 64), keeping the
+// brighter colour where faces overlap. Each triangle is sorted by y and filled
+// in two halves, top to middle and middle to bottom, along 16.16 edge slopes.
 UNUSED void btRenderFillMesh(Sint32 vertexCount, Sint32 faceCount)
 {
     Uint8      *canvas   = RamHeapSlots->battleCanvas;
@@ -72,9 +74,12 @@ UNUSED void btRenderFillMesh(Sint32 vertexCount, Sint32 faceCount)
         ay  = ax + 1;
         by  = ax + 4;
         mul = syMulFX;
-        syDMAXCopy(&vertices[faces[i].corner[0]], ax, DMA_COPY_WORDS(3), REG_DMA3);
-        syDMAXCopy(&vertices[faces[i].corner[1]], bx, DMA_COPY_WORDS(3), REG_DMA3);
-        syDMAXCopy(&vertices[faces[i].corner[2]], cx, DMA_COPY_WORDS(3), REG_DMA3);
+        syDMAXCopy(
+            &vertices[faces[i].corner[0]], ax, DMA_COPY_WORDS(3), REG_DMA3);
+        syDMAXCopy(
+            &vertices[faces[i].corner[1]], bx, DMA_COPY_WORDS(3), REG_DMA3);
+        syDMAXCopy(
+            &vertices[faces[i].corner[2]], cx, DMA_COPY_WORDS(3), REG_DMA3);
 
         // The z of the edges' cross product: negative for a face turned away.
         facing = mul(*bx - *ax, *cy - *ay) - mul(*cx - *ax, *by - *ay);
@@ -142,8 +147,8 @@ UNUSED void btRenderFillMesh(Sint32 vertexCount, Sint32 faceCount)
     }
 }
 
-// One mesh face: its three corners as word offsets into the vertex buffer (vertex index * 3),
-// padded to an effect step's 28 bytes.
+// One mesh face: its three corners as word offsets into the vertex buffer
+// (vertex index * 3), padded to an effect step's 28 bytes.
 typedef struct MESH_POLYGON
 {
     Sint32 vertex[3];
@@ -153,54 +158,60 @@ typedef struct MESH_POLYGON
 // The size of v.
 #define DIFF_ABS(v) ((v) >= 0 ? (v) : -(v))
 
-// One textured scanline at canvas row y, from xA to xB, keeping the brighter of the canvas and
-// texture colour.
-#define DRAW_SPAN(y)                                                                               \
-    {                                                                                              \
-        Uint8 *row = state->sheet;                                                                 \
-        Sint32 left, right, u, v;                                                                  \
-        Sint32 rowOffset;                                                                          \
-        Sint32 x;                                                                                  \
-        row   += ((FIXEDtoINT(vA)) << textureShift) + (FIXEDtoINT(uA));                            \
-        left   = FIXEDtoINT(xA);                                                                   \
-        right  = FIXEDtoINT(xB);                                                                   \
-        u      = 0;                                                                                \
-        v      = 0;                                                                                \
-        if (left > right)                                                                          \
-            XOR_SWAP(left, right);                                                                 \
-        rowOffset = CANVAS_ROW_OFFSET(y);                                                          \
-        for (x = left; x != right; x++)                                                            \
-        {                                                                                          \
-            Sint32 texel = (FIXEDtoINT(u)) + ((FIXEDtoINT(v)) << textureShift);                    \
-            Sint32 at    = ((x >> 3) << 6) + (x & 7) + rowOffset;                                  \
-            if (canvas[at] < row[texel])                                                           \
-                canvas[at] = row[texel];                                                           \
-            u += dudx;                                                                             \
-            v += dvdx;                                                                             \
-        }                                                                                          \
+// One textured scanline at canvas row y, from xA to xB, keeping the brighter of
+// the canvas and texture colour.
+#define DRAW_SPAN(y)                                                           \
+    {                                                                          \
+        Uint8 *row = state->sheet;                                             \
+        Sint32 left, right, u, v;                                              \
+        Sint32 rowOffset;                                                      \
+        Sint32 x;                                                              \
+        row   += ((FIXEDtoINT(vA)) << textureShift) + (FIXEDtoINT(uA));        \
+        left   = FIXEDtoINT(xA);                                               \
+        right  = FIXEDtoINT(xB);                                               \
+        u      = 0;                                                            \
+        v      = 0;                                                            \
+        if (left > right)                                                      \
+            XOR_SWAP(left, right);                                             \
+        rowOffset = CANVAS_ROW_OFFSET(y);                                      \
+        for (x = left; x != right; x++)                                        \
+        {                                                                      \
+            Sint32 texel =                                                     \
+                (FIXEDtoINT(u)) + ((FIXEDtoINT(v)) << textureShift);           \
+            Sint32 at = ((x >> 3) << 6) + (x & 7) + rowOffset;                 \
+            if (canvas[at] < row[texel])                                       \
+                canvas[at] = row[texel];                                       \
+            u += dudx;                                                         \
+            v += dvdx;                                                         \
+        }                                                                      \
     }
 
 // The texture steps along a scanline, from the middle corner's row.
-#define STEP_RIGHTWARD()                                                                           \
-    {                                                                                              \
-        width = DIFF_ABS(ax[3] - ax[0] - syMulFX(dxB, ax[4] - ax[1]));                             \
-        dudx  = syDivFX(width, uv[1][0] - uv[0][0] - syMulFX(duB, ax[4] - ax[1]));                 \
-        dvdx  = syDivFX(width, uv[1][1] - uv[0][1] - syMulFX(dvB, ax[4] - ax[1]));                 \
-        XOR_SWAP(duA, duB);                                                                        \
-        XOR_SWAP(dvA, dvB);                                                                        \
+#define STEP_RIGHTWARD()                                                       \
+    {                                                                          \
+        width = DIFF_ABS(ax[3] - ax[0] - syMulFX(dxB, ax[4] - ax[1]));         \
+        dudx =                                                                 \
+            syDivFX(width, uv[1][0] - uv[0][0] - syMulFX(duB, ax[4] - ax[1])); \
+        dvdx =                                                                 \
+            syDivFX(width, uv[1][1] - uv[0][1] - syMulFX(dvB, ax[4] - ax[1])); \
+        XOR_SWAP(duA, duB);                                                    \
+        XOR_SWAP(dvA, dvB);                                                    \
     }
-#define STEP_LEFTWARD()                                                                            \
-    {                                                                                              \
-        width = DIFF_ABS(syMulFX(dxB, ax[4] - ax[1]) - (ax[3] - ax[0]));                           \
-        dudx  = syDivFX(width, syMulFX(duB, ax[4] - ax[1]) - (uv[1][0] - uv[0][0]));               \
-        dvdx  = syDivFX(width, syMulFX(dvB, ax[4] - ax[1]) - (uv[1][1] - uv[0][1]));               \
+#define STEP_LEFTWARD()                                                        \
+    {                                                                          \
+        width = DIFF_ABS(syMulFX(dxB, ax[4] - ax[1]) - (ax[3] - ax[0]));       \
+        dudx  = syDivFX(width,                                                 \
+                        syMulFX(duB, ax[4] - ax[1]) - (uv[1][0] - uv[0][0]));  \
+        dvdx  = syDivFX(width,                                                 \
+                        syMulFX(dvB, ax[4] - ax[1]) - (uv[1][1] - uv[0][1]));  \
     }
 
-// Unused: nothing calls it. Transforms vertexCount vertices (16.16 x, y, z in the heap's vertex
-// buffer) in place, then draws each front-facing face of the mesh at the start of the effect state
-// as an affine-textured triangle: uvs gives each face's three texture corners (16.16), the texture
-// is the effect sprite sheet, textureShift its row length as a power of two. Coordinates are offset
-// by 64 pixels into the canvas.
+// Unused: nothing calls it. Transforms vertexCount vertices (16.16 x, y, z in
+// the heap's vertex buffer) in place, then draws each front-facing face of the
+// mesh at the start of the effect state as an affine-textured triangle: uvs
+// gives each face's three texture corners (16.16), the texture is the effect
+// sprite sheet, textureShift its row length as a power of two. Coordinates are
+// offset by 64 pixels into the canvas.
 UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
                                      Sint32 faceCount,
                                      Sint32 (*uvs)[3][2],
@@ -236,9 +247,12 @@ UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
         cy = &vertices[vertexCount + 7];
         ay = &vertices[vertexCount + 1];
         by = &vertices[vertexCount + 4];
-        syDMAXCopy(&vertices[faces[i].vertex[0]], ax, DMA_COPY_WORDS(3), REG_DMA3);
-        syDMAXCopy(&vertices[faces[i].vertex[1]], bx, DMA_COPY_WORDS(3), REG_DMA3);
-        syDMAXCopy(&vertices[faces[i].vertex[2]], cx, DMA_COPY_WORDS(3), REG_DMA3);
+        syDMAXCopy(
+            &vertices[faces[i].vertex[0]], ax, DMA_COPY_WORDS(3), REG_DMA3);
+        syDMAXCopy(
+            &vertices[faces[i].vertex[1]], bx, DMA_COPY_WORDS(3), REG_DMA3);
+        syDMAXCopy(
+            &vertices[faces[i].vertex[2]], cx, DMA_COPY_WORDS(3), REG_DMA3);
 
         // Back faces are skipped.
         if (syMulFX(*bx - *ax, *cy - *ay) - syMulFX(*cx - *ax, *by - *ay) >= 0)
@@ -252,7 +266,8 @@ UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
             *cx += toFIXED(64);
             *cy += toFIXED(64);
 
-            // Sort the corners from top to bottom. bx[1] is *by and cx[1] is *cy.
+            // Sort the corners from top to bottom. bx[1] is *by and cx[1] is
+            // *cy.
             if (*ay > *by)
             {
                 XOR_SWAP(*ax, *bx);
@@ -325,7 +340,8 @@ UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
                 vB += dvB;
             }
 
-            // The lower half: edge A now runs from the middle corner to the bottom.
+            // The lower half: edge A now runs from the middle corner to the
+            // bottom.
             if (middle != bottom)
             {
                 Sint32 height = ax[7] - ax[4];
@@ -361,8 +377,10 @@ UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
                     uA += duA;
                     vA += dvA;
                     // LEFTOVER(template): edge B's steps, as btRenderFillMesh's
-                    // * lower half steps both its edges and this routine's upper
-                    // * half steps all six values, idle here; as the loop without
+                    // * lower half steps both its edges and this routine's
+                    //   upper
+                    // * half steps all six values, idle here; as the loop
+                    //   without
                     // * them.
                     uB += duB;
                     vB += dvB;
@@ -372,8 +390,8 @@ UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
     }
 }
 
-// A triangle of the wireframe model: where its three corners start in the vertex buffer (in words)
-// and the colour its edges are drawn in.
+// A triangle of the wireframe model: where its three corners start in the
+// vertex buffer (in words) and the colour its edges are drawn in.
 typedef struct WIRE_FACE
 {
     Sint32 corner[3];
@@ -382,10 +400,11 @@ typedef struct WIRE_FACE
     Uint8  padding[3];
 } WIRE_FACE;
 
-// Unused: nothing calls it. A wireframe renderer. Transforms the vertexCount points in the sheet
-// block by the current matrix, then draws the three edges of every face of the effect state's list
-// that faces the camera (its corners run counter-clockwise on screen) as clipped lines into the
-// canvas, centred at (64, 64).
+// Unused: nothing calls it. A wireframe renderer. Transforms the vertexCount
+// points in the sheet block by the current matrix, then draws the three edges
+// of every face of the effect state's list that faces the camera (its corners
+// run counter-clockwise on screen) as clipped lines into the canvas, centred at
+// (64, 64).
 UNUSED void btRenderDrawMeshWireframe(Sint32 vertexCount, Sint32 faceCount)
 {
     Sint32    *vertices = RamHeapSlots->battleSheet;
@@ -408,9 +427,12 @@ UNUSED void btRenderDrawMeshWireframe(Sint32 vertexCount, Sint32 faceCount)
         Sint32 *y0 = x0 + 1;
         Sint32 *y1 = x0 + 4;
 
-        syDMAXCopy(&vertices[faces[i].corner[0]], x0, DMA_COPY_WORDS(3), REG_DMA3);
-        syDMAXCopy(&vertices[faces[i].corner[1]], x1, DMA_COPY_WORDS(3), REG_DMA3);
-        syDMAXCopy(&vertices[faces[i].corner[2]], x2, DMA_COPY_WORDS(3), REG_DMA3);
+        syDMAXCopy(
+            &vertices[faces[i].corner[0]], x0, DMA_COPY_WORDS(3), REG_DMA3);
+        syDMAXCopy(
+            &vertices[faces[i].corner[1]], x1, DMA_COPY_WORDS(3), REG_DMA3);
+        syDMAXCopy(
+            &vertices[faces[i].corner[2]], x2, DMA_COPY_WORDS(3), REG_DMA3);
 
         // The z of the edges' cross product: negative for a face turned away.
         facing = syMulFX(*x1 - *x0, *y2 - *y0) - syMulFX(*x2 - *x0, *y1 - *y0);

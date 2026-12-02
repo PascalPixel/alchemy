@@ -1,7 +1,8 @@
 // The spoils: coins, experience, items and level ups. Part of battle.c.
 
-// What a level up raised, as places in the halfwords gmUnitTryLevelUp fills (LEVEL_UP_RESULT's
-// fields, read here as an array): each is shown when it is not 0.
+// What a level up raised, as places in the halfwords gmUnitTryLevelUp fills
+// (LEVEL_UP_RESULT's fields, read here as an array): each is shown when it is
+// not 0.
 typedef enum LEVEL_UP_GAIN
 {
     GAIN_HP = 2,
@@ -13,9 +14,10 @@ typedef enum LEVEL_UP_GAIN
     GAIN_COUNT
 } LEVEL_UP_GAIN;
 
-// Returns an item's rank among the spoils, by which the four kept are chosen and handed out best
-// first: its item id (INVENTORY_ITEM_ID_MASK's nine bits), with ITEM_RARE's bit above it and
-// ITEM_INDISPENSABLE's above that; 0 for none.
+// Returns an item's rank among the spoils, by which the four kept are chosen
+// and handed out best first: its item id (INVENTORY_ITEM_ID_MASK's nine bits),
+// with ITEM_RARE's bit above it and ITEM_INDISPENSABLE's above that; 0 for
+// none.
 Uint32 btSpoilsRankItem(Uint32 inventoryEntry)
 {
     Uint32 priority = 0;
@@ -36,7 +38,8 @@ Uint32 btSpoilsRankItem(Uint32 inventoryEntry)
     return priority;
 }
 
-// Above every item's rank: the search for the lowest of the spoils' four starts here.
+// Above every item's rank: the search for the lowest of the spoils' four starts
+// here.
 #define SPOILS_RANK_CEILING (1 << 30)
 
 // Empties the battle's spoils and the party's pending item. Called by btRun.
@@ -56,13 +59,13 @@ void btSpoilsClear(void)
         items[index] = 0;
 }
 
-// The name suffixes the scan reads back (NAME_SUFFIX_COUNT of them): the digits 1 to 9 outside
-// Japan, and the letters A to Z in the Japanese release.
+// The name suffixes the scan reads back (NAME_SUFFIX_COUNT of them): the digits
+// 1 to 9 outside Japan, and the letters A to Z in the Japanese release.
 #define FIRST_DIGIT_BASE  JAPANESE_OR('A', '1')
 #define FIRST_DIGIT_COUNT JAPANESE_OR(26, 9)
 
-// Returns an enemy name's suffix: its first digit less one (its first letter's place in the
-// alphabet in Japanese), or FIRST_DIGIT_COUNT when it has none.
+// Returns an enemy name's suffix: its first digit less one (its first letter's
+// place in the alphabet in Japanese), or FIRST_DIGIT_COUNT when it has none.
 Sint32 btStringFindFirstDigit(Uint8 *name)
 {
     Sint32 i;
@@ -75,8 +78,8 @@ Sint32 btStringFindFirstDigit(Uint8 *name)
     return FIRST_DIGIT_COUNT;
 }
 
-// Returns an enemy's coins with the Djinn bonus: its own, plus a six-sided die for every ten levels
-// and one more, at least 30 percent of its own.
+// Returns an enemy's coins with the Djinn bonus: its own, plus a six-sided die
+// for every ten levels and one more, at least 30 percent of its own.
 static __inline__ Sint32 btEnemyCalculateCoinReward(UNIT *unit, Uint16 *reward)
 {
     Sint32 rollIndex;
@@ -93,9 +96,10 @@ static __inline__ Sint32 btEnemyCalculateCoinReward(UNIT *unit, Uint16 *reward)
     return bonus + base;
 }
 
-// Returns an enemy's experience with the Djinn bonus: its own plus a four-sided die for every ten
-// levels and one more, at least 30 percent more.
-static __inline__ Sint32 btEnemyCalculateExperienceReward(UNIT *unit, Uint16 *reward)
+// Returns an enemy's experience with the Djinn bonus: its own plus a four-sided
+// die for every ten levels and one more, at least 30 percent more.
+static __inline__ Sint32 btEnemyCalculateExperienceReward(UNIT   *unit,
+                                                          Uint16 *reward)
 {
     Sint32 rollIndex;
     Sint32 bonus = 0;
@@ -111,10 +115,12 @@ static __inline__ Sint32 btEnemyCalculateExperienceReward(UNIT *unit, Uint16 *re
     return bonus + base;
 }
 
-// Counts a fallen enemy and adds its spoils, The Broken Seal's btEnemyRecordDefeat with the battle
-// state from its heap slot. This game also keeps the last two defeated enemies (their ids and
-// btStringFindFirstDigit's first digit of their names, alternating slots, with a count up to 2) and
-// sets the defeated flag only for the enemies that have one, below ENEMY_DEFEATED_FLAG_COUNT.
+// Counts a fallen enemy and adds its spoils, The Broken Seal's
+// btEnemyRecordDefeat with the battle state from its heap slot. This game also
+// keeps the last two defeated enemies (their ids and btStringFindFirstDigit's
+// first digit of their names, alternating slots, with a count up to 2) and sets
+// the defeated flag only for the enemies that have one, below
+// ENEMY_DEFEATED_FLAG_COUNT.
 Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
 {
     UNIT                   *unit;
@@ -145,8 +151,8 @@ Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
         spoils->queueCount++;
     classSlot  = 0;
     classIndex = 0;
-    // UB: the search runs to a sixth kind, one past enemyKinds: it reads kindsEnd, the halfword
-    // after them.
+    // UB: the search runs to a sixth kind, one past enemyKinds: it reads
+    // kindsEnd, the halfword after them.
     if (battle->enemyKinds[0] != unit->enemyId)
     {
         do
@@ -157,8 +163,9 @@ Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
     }
     if (classIndex != ENEMY_BATTLE_SIZE)
         classSlot = classIndex;
-    // The first class to fall names the victory message. XXX (no evidence): whether
-    // DEFEAT_BY_PARTY_MEMBER was meant; no state is 2, so the test never fails.
+    // The first class to fall names the victory message. XXX (no evidence):
+    // whether DEFEAT_BY_PARTY_MEMBER was meant; no state is 2, so the test
+    // never fails.
     if (battle->defeatState != 2)
     {
         if (classSlot < battle->firstDefeated)
@@ -177,7 +184,8 @@ Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
         if (enemy->coins != 0)
             spoils->coins += btEnemyCalculateCoinReward(unit, &enemy->coins);
         if (enemy->experience != 0)
-            spoils->experience += btEnemyCalculateExperienceReward(unit, &enemy->experience);
+            spoils->experience +=
+                btEnemyCalculateExperienceReward(unit, &enemy->experience);
     }
     else
     {
@@ -216,15 +224,16 @@ Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
                     lowestSlot         = itemIndex;
                 }
             }
-            if ((Sint32)btSpoilsRankItem(enemy->spoilsItem) > lowestItemPriority)
+            if ((Sint32)btSpoilsRankItem(enemy->spoilsItem)
+                > lowestItemPriority)
                 spoils->items[lowestSlot] = enemy->spoilsItem;
         }
     }
     return 0;
 }
 
-// Hands out the spoils after a victory: experience to each party member still standing, with every
-// level gained, then the coins, then the items best first.
+// Hands out the spoils after a victory: experience to each party member still
+// standing, with every level gained, then the coins, then the items best first.
 void btAwardSpoils(void)
 {
     BATTLE_SPOILS *spoils;
@@ -281,7 +290,8 @@ void btAwardSpoils(void)
             {
                 learned = unit->psynergy[entry].encodedAction;
                 // A class ability the copy lacks is newly learned.
-                if ((learned & ACTION_ID_MASK) && (learned >> PSYNERGY_FROM_CLASS_SHIFT))
+                if ((learned & ACTION_ID_MASK)
+                    && (learned >> PSYNERGY_FROM_CLASS_SHIFT))
                 {
                     for (j = 0; j < PSYNERGY_SLOTS; j++)
                     {
@@ -291,51 +301,60 @@ void btAwardSpoils(void)
                     if (j == PSYNERGY_SLOTS)
                     {
                         mnMessageArgumentClearAllStub();
-                        mnMessageArgumentPushStub(unit->classId, MESSAGE_ARGUMENT_CLASS);
-                        mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);
+                        mnMessageArgumentPushStub(unit->classId,
+                                                  MESSAGE_ARGUMENT_CLASS);
+                        mnMessageArgumentPushStub(unitId,
+                                                  MESSAGE_ARGUMENT_ACTOR);
                         mnMessageArgumentPushStub(learned & ACTION_ID_MASK,
                                                   MESSAGE_ARGUMENT_ABILITY);
                         sySoundPlayStub(SE_CAST);
                         // "Mastered the <class>'s <ability>"
-                        mnBattleMessageShowAndWaitStub((Sint32)MsgMasteredAbility);
+                        mnBattleMessageShowAndWaitStub(
+                            (Sint32)MsgMasteredAbility);
                         btMessageWaitForAdvance();
                     }
                 }
             }
             if (gains[GAIN_HP] != 0)
             {
-                mnMessageArgumentPushStub(gains[GAIN_HP], MESSAGE_ARGUMENT_NUMBER);
+                mnMessageArgumentPushStub(gains[GAIN_HP],
+                                          MESSAGE_ARGUMENT_NUMBER);
                 // "Maximum HP rises by N!"
                 mnBattleMessageShowAndWaitStub((Sint32)MsgMaxHpRises);
                 btMessageWaitForAdvance();
             }
             if (gains[GAIN_PP] != 0)
             {
-                mnMessageArgumentPushStub(gains[GAIN_PP], MESSAGE_ARGUMENT_NUMBER);
+                mnMessageArgumentPushStub(gains[GAIN_PP],
+                                          MESSAGE_ARGUMENT_NUMBER);
                 mnBattleMessageShowAndWaitStub((Sint32)MsgMaxPpRises);
                 btMessageWaitForAdvance();
             }
             if (gains[GAIN_ATTACK] != 0)
             {
-                mnMessageArgumentPushStub(gains[GAIN_ATTACK], MESSAGE_ARGUMENT_NUMBER);
+                mnMessageArgumentPushStub(gains[GAIN_ATTACK],
+                                          MESSAGE_ARGUMENT_NUMBER);
                 mnBattleMessageShowAndWaitStub((Sint32)MsgAttackRises);
                 btMessageWaitForAdvance();
             }
             if (gains[GAIN_DEFENSE] != 0)
             {
-                mnMessageArgumentPushStub(gains[GAIN_DEFENSE], MESSAGE_ARGUMENT_NUMBER);
+                mnMessageArgumentPushStub(gains[GAIN_DEFENSE],
+                                          MESSAGE_ARGUMENT_NUMBER);
                 mnBattleMessageShowAndWaitStub((Sint32)MsgDefenseRises);
                 btMessageWaitForAdvance();
             }
             if (gains[GAIN_AGILITY] != 0)
             {
-                mnMessageArgumentPushStub(gains[GAIN_AGILITY], MESSAGE_ARGUMENT_NUMBER);
+                mnMessageArgumentPushStub(gains[GAIN_AGILITY],
+                                          MESSAGE_ARGUMENT_NUMBER);
                 mnBattleMessageShowAndWaitStub((Sint32)MsgAgilityRises);
                 btMessageWaitForAdvance();
             }
             if (gains[GAIN_LUCK] != 0)
             {
-                mnMessageArgumentPushStub(gains[GAIN_LUCK], MESSAGE_ARGUMENT_NUMBER);
+                mnMessageArgumentPushStub(gains[GAIN_LUCK],
+                                          MESSAGE_ARGUMENT_NUMBER);
                 // "Luck rises by N!"
                 mnBattleMessageShowAndWaitStub((Sint32)MsgLuckRises);
                 btMessageWaitForAdvance();
@@ -370,7 +389,8 @@ void btAwardSpoils(void)
         }
         if (bestSlot == -1)
             break;
-        mnMessageArgumentPushStub(spoils->items[bestSlot], MESSAGE_ARGUMENT_ITEM);
+        mnMessageArgumentPushStub(spoils->items[bestSlot],
+                                  MESSAGE_ARGUMENT_ITEM);
         // "You got <item>."
         mnBattleMessageShowAndWaitStub((Sint32)MsgGotItem);
         btMessageWaitForAdvance();

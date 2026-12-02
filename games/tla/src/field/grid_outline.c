@@ -1,5 +1,5 @@
-// The grid outliner, compiled as ARM code and copied to RAM to run, entered in Thumb through
-// fdGridDrawOutlineCode (field_arm_entries.s).
+// The grid outliner, compiled as ARM code and copied to RAM to run, entered in
+// Thumb through fdGridDrawOutlineCode (field_arm_entries.s).
 
 #include "types.h"
 
@@ -8,9 +8,11 @@
 // A blank pixel the first pass found inside the shape.
 #define GRID_OUTLINE_INSIDE_BLANK 255
 
-// Redraws a width by height picture of 8-bit pixels as an outline: each drawn pixel inside the
-// shape (its four neighbours drawn too) takes colour fill, and every other drawn pixel colour edge.
-void fdGridDrawOutlineArm(Uint32 width, Uint32 height, Uint8 *grid, Uint32 edge, Uint32 fill)
+// Redraws a width by height picture of 8-bit pixels as an outline: each drawn
+// pixel inside the shape (its four neighbours drawn too) takes colour fill, and
+// every other drawn pixel colour edge.
+void fdGridDrawOutlineArm(
+    Uint32 width, Uint32 height, Uint8 *grid, Uint32 edge, Uint32 fill)
 {
     Uint32 size  = width * height;
     Uint8 *next  = grid + width + 1;

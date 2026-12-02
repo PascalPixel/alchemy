@@ -1,9 +1,10 @@
 #ifndef ALCHEMY_FACING_H
 #define ALCHEMY_FACING_H
 
-// The constant tables of facing.c: which picture of an animation an actor shows for each way it
-// faces, and beside them the sprite dissolve's pixel order, the fixed camera's matrix, a floating
-// actor's bob, the actor scripts' end script and the World Map camera's lean for the direction pad.
+// The constant tables of facing.c: which picture of an animation an actor shows
+// for each way it faces, and beside them the sprite dissolve's pixel order, the
+// fixed camera's matrix, a floating actor's bob, the actor scripts' end script
+// and the World Map camera's lean for the direction pad.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -27,17 +28,17 @@ extern const Sint16 ActorScriptEndScriptTail[8];
 
 extern const Sint32 WorldMapKeyYaws[16];
 
-// A facing table entry: the picture to draw, counted from the sprite animation's base picture (bits
-// 0-2), mirrored when bit 7 is set.
+// A facing table entry: the picture to draw, counted from the sprite
+// animation's base picture (bits 0-2), mirrored when bit 7 is set.
 #define FACING_MIRRORED_BIT        0x80
 #define MIRRORED(picture)          (FACING_MIRRORED_BIT | (picture))
 
-// A scene's key-heading table entry when no direction is held, or only an opposite pair, where the
-// others are facings.
+// A scene's key-heading table entry when no direction is held, or only an
+// opposite pair, where the others are facings.
 #define KEY_HEADING_NONE           (-1)
 
-// WorldMapKeyHeadings' entry when no direction is held, or only an opposite pair: no heading, since
-// every real one is a multiple of an eighth turn.
+// WorldMapKeyHeadings' entry when no direction is held, or only an opposite
+// pair: no heading, since every real one is a multiple of an eighth turn.
 #define WORLD_MAP_KEY_HEADING_NONE 65535
 
 #endif

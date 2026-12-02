@@ -1,5 +1,5 @@
-// A flame thrower's spark in flight: it drifts on, slowing, growing and spinning; just over the
-// leader's head it stops going on and rises away.
+// A flame thrower's spark in flight: it drifts on, slowing, growing and
+// spinning; just over the leader's head it stops going on and rises away.
 void scFlameThrowerUpdateSpark(ACTOR *actor)
 {
     ACTOR     *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -21,7 +21,8 @@ void scFlameThrowerUpdateSpark(ACTOR *actor)
     actor->scaleX     = scale + rate;
     actor->scaleY    += actor->acceleration;
     sprite->rotation += actor->spin;
-    if (leader->y.fixed == leader->groundHeight && scActorIsAbove(actor, leader))
+    if (leader->y.fixed == leader->groundHeight
+        && scActorIsAbove(actor, leader))
     {
         actor->z.fixed   -= actor->sceneWord;
         actor->gravity   += actor->sceneWord >> 2;

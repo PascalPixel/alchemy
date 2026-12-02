@@ -1,5 +1,5 @@
-// Blinks an actor red, four ticks in every eight: the update of a leader a flame or a fireball has
-// hurt.
+// Blinks an actor red, four ticks in every eight: the update of a leader a
+// flame or a fireball has hurt.
 void fdActorBlink(ACTOR *actor)
 {
     switch (TickCount & 7)

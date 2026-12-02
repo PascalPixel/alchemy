@@ -1,9 +1,10 @@
 #include "scene/pillar_stand_in.h"
 
-// Unused: as scMagmaRockInsideRestoreCrumblingPillars, in a room whose pillars share one sprite, as
-// Dehkan Plateau's scCrumblingPillarPlaceWithStandIn does: first loads the stand-in's and the two
-// pictures' sprites beside the leader, the cracked one showing its cracks, then puts them out of
-// sight; a cracked pillar takes the cracked picture.
+// Unused: as scMagmaRockInsideRestoreCrumblingPillars, in a room whose pillars
+// share one sprite, as Dehkan Plateau's scCrumblingPillarPlaceWithStandIn does:
+// first loads the stand-in's and the two pictures' sprites beside the leader,
+// the cracked one showing its cracks, then puts them out of sight; a cracked
+// pillar takes the cracked picture.
 UNUSED void scMagmaRockInsideRestorePillars(Uint16 *list)
 {
     MAP_STATE    *map = RamHeapSlots->mapGrid;
@@ -17,9 +18,12 @@ UNUSED void scMagmaRockInsideRestorePillars(Uint16 *list)
     Sint32        index;
     Uint8        *grid = MapShapeGrid;
 
-    fdActorPlaceOnActor(ACTOR_PILLAR_STAND_IN, MainRoutineStateWork.leaderActorId);
-    fdActorPlaceOnActor(ACTOR_CRACKED_PILLAR_SPRITE, MainRoutineStateWork.leaderActorId);
-    fdActorPlaceOnActor(ACTOR_WHOLE_PILLAR_SPRITE, MainRoutineStateWork.leaderActorId);
+    fdActorPlaceOnActor(ACTOR_PILLAR_STAND_IN,
+                        MainRoutineStateWork.leaderActorId);
+    fdActorPlaceOnActor(ACTOR_CRACKED_PILLAR_SPRITE,
+                        MainRoutineStateWork.leaderActorId);
+    fdActorPlaceOnActor(ACTOR_WHOLE_PILLAR_SPRITE,
+                        MainRoutineStateWork.leaderActorId);
     sySynch(1);
     scPillarTakeOutOfPlay(ACTOR_PILLAR_STAND_IN);
     scPillarTakeOutOfPlay(ACTOR_CRACKED_PILLAR_SPRITE);
@@ -32,13 +36,14 @@ UNUSED void scMagmaRockInsideRestorePillars(Uint16 *list)
     sySynch(1);
     while (*list != ACTOR_LIST_END)
     {
-        id                       = list[0];
-        actor                    = fdActorGet(id);
-        flag                     = list[1];
-        nextFlag                 = flag + 1;
-        metatiles                = map->layers[actor->layer].metatiles;
-        shapes                   = grid + (metatiles - (MAP_METATILE *)RamMapMetatileBuffer);
-        actor->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
+        id        = list[0];
+        actor     = fdActorGet(id);
+        flag      = list[1];
+        nextFlag  = flag + 1;
+        metatiles = map->layers[actor->layer].metatiles;
+        shapes    = grid + (metatiles - (MAP_METATILE *)RamMapMetatileBuffer);
+        actor->retainSpriteCache =
+            ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
         if (fdScriptGetFlag(nextFlag))
         {
             fdActorSetPos(id, 0, 0);
@@ -52,11 +57,14 @@ UNUSED void scMagmaRockInsideRestorePillars(Uint16 *list)
             index    = fdActorGetMetatileIndex(actor);
             metatile = &metatiles[index];
             slot     = shapes + index;
-            shape    = fdMapGridGetTerrainKind(actor->layer, actor->x.fixed, actor->z.fixed);
-            height   = fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
+            shape    = fdMapGridGetTerrainKind(
+                actor->layer, actor->x.fixed, actor->z.fixed);
+            height = fdMapGetTerrainHeight(
+                actor->layer, actor->x.fixed, actor->z.fixed);
             fdActorDisableById(id);
             metatile->attributeB = MAP_METATILE_JUMP;
-            *slot = fdMapShapeFindOrAdd(actor->layer, shape, METATILE_HEIGHT_STEPS(height) + 4);
+            *slot                = fdMapShapeFindOrAdd(
+                actor->layer, shape, METATILE_HEIGHT_STEPS(height) + 4);
             if (fdScriptGetFlag(flag))
                 fdActorCopyGraphics(id, ACTOR_CRACKED_PILLAR_SPRITE);
         }

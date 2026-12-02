@@ -1,41 +1,46 @@
-// The Sanctum, the room of the Healers that Vale, Vault, Bilibin, Xian and Altin each have
-// (SceneIdSanctum). One room serves them all: the door the party comes in by decides whose Sanctum
-// it is, which people stand in it, and which town its door leads back out to. The Healer stands at
-// the top of the room before the altar, behind a small stone counter. Talking to him across it,
-// facing north, opens the Sanctum's services; from any other side he only talks.
+// The Sanctum, the room of the Healers that Vale, Vault, Bilibin, Xian and
+// Altin each have (SceneIdSanctum). One room serves them all: the door the
+// party comes in by decides whose Sanctum it is, which people stand in it, and
+// which town its door leads back out to. The Healer stands at the top of the
+// room before the altar, behind a small stone counter. Talking to him across
+// it, facing north, opens the Sanctum's services; from any other side he only
+// talks.
 //
 // - Vale's Sanctum: the Great Healer, with a Healer on each side of the room
 //   who speaks of Psynergy. After the eruption of Mt. Aleph, the Great
 // Healer brings Isaac and Garet here from Vale (vale_eruption.c, entrance
-// SANCTUM_FROM_VALE_ERUPTION). Dora and the Mayor are waiting. Isaac and Garet act out what
-// happened in Sol Sanctum while the room is tinted sepia, the Great Healer tells what the Wise One
-// showed him, and he asks Isaac to take on the quest. For these visits the stone counter is taken
-// away and the Great Healer stands beside the altar.
+// SANCTUM_FROM_VALE_ERUPTION). Dora and the Mayor are waiting. Isaac and Garet
+// act out what happened in Sol Sanctum while the room is tinted sepia, the
+// Great Healer tells what the Wise One showed him, and he asks Isaac to take on
+// the quest. For these visits the stone counter is taken away and the Great
+// Healer stands beside the altar.
 //
-// A yes brings the Wise One down over the altar to give Isaac and Garet their mission; the screen
-// fades to black over the inn's night music, and the two are in Vale's plaza (vale_plaza.c). A no
-// leaves everyone waiting in the room: the Great Healer asks again when spoken to, he warns Isaac
-// as he heads for the door, and stepping out ends the game, "And so the world began drifting toward
-// its fated destruction...", with a choice to start again from the Great Healer
-// (SANCTUM_FROM_QUEST_RESTART, without the acting out) or to go to the file screen. After the party
-// has left Vale (FLAG_VALE_PARTY_LEFT), and again after it has reached Kalay (FLAG_KALAY_REACHED),
-// the three Healers talk of what the eruption and the Wise One changed.
+// A yes brings the Wise One down over the altar to give Isaac and Garet their
+// mission; the screen fades to black over the inn's night music, and the two
+// are in Vale's plaza (vale_plaza.c). A no leaves everyone waiting in the room:
+// the Great Healer asks again when spoken to, he warns Isaac as he heads for
+// the door, and stepping out ends the game, "And so the world began drifting
+// toward its fated destruction...", with a choice to start again from the Great
+// Healer (SANCTUM_FROM_QUEST_RESTART, without the acting out) or to go to the
+// file screen. After the party has left Vale (FLAG_VALE_PARTY_LEFT), and again
+// after it has reached Kalay (FLAG_KALAY_REACHED), the three Healers talk of
+// what the eruption and the Wise One changed.
 // - Vault's Sanctum: the Healer, and a man with long brown hair in a long robe
 //   who wanders the room. A gold statue was stolen from them during the
 //   eruption. Once the party has caught the thieves at the inn
 //   (FLAG_VAULT_THIEVES_JAILED) the statue stands back behind the Healer,
-// and on the party's later visit through Vault (vault_revisit.c) it has been polished and the
-// Healer worries about earthquakes on Mt. Aleph.
-// - Bilibin's Sanctum: the Healer and a man like Vault's, who talk of
-//   Kolima's curse, before and after it is lifted
+// and on the party's later visit through Vault (vault_revisit.c) it has been
+// polished and the Healer worries about earthquakes on Mt. Aleph.
+// - Bilibin's Sanctum: the Healer and a man like Vault's, who talk of Kolima's
+//   curse, before and after it is lifted
 // (FLAG_KOLIMA_CURSE_LIFTED).
 // - Xian's Sanctum: a Healer who came to Xian from very distant lands.
 // - Altin's Sanctum: a Healer who tells of the water-spewing beasts in the
 //   mine, until the party has saved Altin from them
 //   (FLAG_HYDROS_STATUES_DEFEATED).
 //
-// Entrance SANCTUM_UNUSED, which no exit leads to, places nobody and gives the room the name
-// Sanctum alone.
+// Entrance SANCTUM_UNUSED, which no exit leads to, places nobody and gives the
+// room the name Sanctum alone.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -76,61 +81,66 @@ extern Sint32         SanctumSparkEndScript[];
 // The metatiles the room's step cues answer.
 typedef enum SANCTUM_METATILE_BEHAVIOR
 {
-    // The doorway, metatiles (10, 16) to (14, 16).
-    METATILE_BEHAVIOR_SANCTUM_DOORWAY = 1,
-    // The row just inside it, metatiles (10, 15) to (14, 15).
-    METATILE_BEHAVIOR_SANCTUM_BEFORE_DOOR
+    METATILE_BEHAVIOR_SANCTUM_DOORWAY = 1, // The doorway, metatiles (10, 16) to
+                                           // (14, 16).
+    METATILE_BEHAVIOR_SANCTUM_BEFORE_DOOR  // The row just inside it, metatiles
+                                           // (10, 15) to (14, 15).
 } SANCTUM_METATILE_BEHAVIOR;
 
-// After the quest is refused, the Great Healer has warned Isaac at the door that stepping outside
-// the village is final.
+// After the quest is refused, the Great Healer has warned Isaac at the door
+// that stepping outside the village is final.
 #define FLAG_SANCTUM_WARNED_BEFORE_LEAVING FLAG_SCENE_TEMP(0x00)
-// The party is starting again from the Great Healer after refusing the quest, so the account of Sol
-// Sanctum is skipped.
+// The party is starting again from the Great Healer after refusing the quest,
+// so the account of Sol Sanctum is skipped.
 #define FLAG_SANCTUM_QUEST_RESTARTED       FLAG_SCENE_TEMP(0x01)
 
-// The placed actors, numbering the rows of the table scGetActorPlacements returns for the entrance.
+// The placed actors, numbering the rows of the table scGetActorPlacements
+// returns for the entrance.
 //
 // The party's rows take their own ids. Every place's first row is its healer.
 typedef enum SANCTUM_ACTOR_ID
 {
-    // The town's Healer, a man with a white beard in a tall hat and a long purple and blue robe,
-    // before the altar at the top of the room.
+    // The town's Healer, a man with a white beard in a tall hat and a long
+    // purple and blue robe, before the altar at the top of the room.
     //
-    // He is the Great Healer in Vale's Sanctum.
-    ACTOR_HEALER = ACTOR_FIRST_PLACED,
-    // Vale Sanctum (SanctumValeActorPlacements, and SanctumQuestActorPlacements at the quest). The
-    // western of Vale's two other Healers, men with long brown hair in long robes, standing on
-    // either side of the stone counter.
+    ACTOR_HEALER = ACTOR_FIRST_PLACED, // He is the Great Healer in Vale's
+                                       // Sanctum.
+    // Vale Sanctum (SanctumValeActorPlacements, and SanctumQuestActorPlacements
+    // at the quest). The western of Vale's two other Healers, men with long
+    // brown hair in long robes, standing on either side of the stone counter.
     //
-    // Mind Read hears a villager in cottage_rooms_a.c call the Sanctum's people so: "The healers
-    // are supposed to guard Sol Sanctum." Before the quest: "Our Psynergy was given to us by the
-    // sacred power of Mt. Aleph."
-    ACTOR_WEST_HEALER,
-    // The eastern one. "Psynergy is a power that should only be used for good... Never for evil!"
-    ACTOR_EAST_HEALER,
-    // The quest (SanctumQuestActorPlacements). Isaac's mother, a woman with fair hair tied up.
-    ACTOR_DORA,
+    ACTOR_WEST_HEALER, // Mind Read hears a villager in cottage_rooms_a.c call
+                       // the Sanctum's people so: "The healers are supposed to
+                       // guard Sol Sanctum." Before the quest: "Our Psynergy
+                       // was given to us by the sacred power of Mt. Aleph."
+    ACTOR_EAST_HEALER, // The eastern one. "Psynergy is a power that should only
+                       // be used for good... Never for evil!"
+    ACTOR_DORA,        // The quest (SanctumQuestActorPlacements). Isaac's
+                       // mother, a woman with fair hair tied up.
     // The Mayor, Garet's grandfather, an old man with white hair and a cane.
     //
-    // The Great Healer calls him so: "That is all, Mayor."
-    ACTOR_GARETS_GRANDFATHER,
-    // Appears to the Great Healer.
-    ACTOR_WISE_ONE,
-    // A copy of the Great Healer for its afterimages.
-    ACTOR_HEALER_AFTERIMAGE,
-    // Vault Sanctum and Bilibin Sanctum (SanctumVaultBilibinActorPlacements). The other man of
-    // Vault's and Bilibin's Sanctums, who wanders the room.
+    ACTOR_GARETS_GRANDFATHER, // The Great Healer calls him so: "That is all,
+                              // Mayor."
+    ACTOR_WISE_ONE,           // Appears to the Great Healer.
+    ACTOR_HEALER_AFTERIMAGE,  // A copy of the Great Healer for its afterimages.
+    // Vault Sanctum and Bilibin Sanctum (SanctumVaultBilibinActorPlacements).
+    // The other man of Vault's and Bilibin's Sanctums, who wanders the room.
     //
-    // He wears the western Healer's sprite (a man with long brown hair in a long robe). He speaks
-    // of the healer as someone else and of "our teachings" and "our meditations". In Vault: "I
-    // wonder if we'll ever see our stolen gold statue again..."
-    ACTOR_SANCTUM_MEMBER = ACTOR_FIRST_PLACED + 1,
-    // Vault Sanctum's gold statue, placed off the map until the thieves are jailed
-    // (FLAG_VAULT_THIEVES_JAILED).
+    ACTOR_SANCTUM_MEMBER = ACTOR_FIRST_PLACED + 1, // He wears the western
+                                                   // Healer's sprite (a man
+                                                   // with long brown hair in a
+                                                   // long robe). He speaks of
+                                                   // the healer as someone else
+                                                   // and of "our teachings" and
+                                                   // "our meditations". In
+                                                   // Vault: "I wonder if we'll
+                                                   // ever see our stolen gold
+                                                   // statue again..."
+    // Vault Sanctum's gold statue, placed off the map until the thieves are
+    // jailed (FLAG_VAULT_THIEVES_JAILED).
     //
-    // Its sprite is that of the one a chest gives back in log_rooms_a.c.
-    ACTOR_GOLD_STATUE
+    ACTOR_GOLD_STATUE // Its sprite is that of the one a chest gives back in
+                      // log_rooms_a.c.
 } SANCTUM_ACTOR_ID;
 
 static void scSanctumAskToAcceptQuest(void);
@@ -143,22 +153,25 @@ static void scSanctumSpawnOrbitingEffect(Sint32 actorId, Sint32 angleStep);
 // How far each sparkle circling the Great Healer goes around him in a tick.
 #define SANCTUM_SPARKLE_ORBIT_STEP (TRIG_TURN * 9 / 128)
 
-// The sparks the Wise One gives off as he shrinks away after giving Isaac and Garet their mission,
-// one each four ticks.
+// The sparks the Wise One gives off as he shrinks away after giving Isaac and
+// Garet their mission, one each four ticks.
 #define WISE_ONE_VANISH_SPARKS     32
-static Sint32        scSanctumChooseRestartOption(void);
-static void          scSanctumActOutSolSanctum(void);
-static void          scSanctumRaiseItemIcon(Sint32 item, FIXED fixedX, FIXED fixedY, FIXED fixedZ);
+static Sint32 scSanctumChooseRestartOption(void);
+static void   scSanctumActOutSolSanctum(void);
+static void
+scSanctumRaiseItemIcon(Sint32 item, FIXED fixedX, FIXED fixedY, FIXED fixedZ);
 static void          scSanctumSpawnActorSpark(Sint32 id);
 static void          scSanctumRemoveCounter(void);
 
-// An update function: the actor keeps turned towards the actor whose id its faceActorId holds.
+// An update function: the actor keeps turned towards the actor whose id its
+// faceActorId holds.
 static UNREAD_RESULT scSanctumKeepFacingActor(ACTOR *actor)
 {
     ACTOR *target;
 
     target        = fdActorGet(actor->faceActorId);
-    actor->facing = syAtan(target->z.fixed - actor->z.fixed, target->x.fixed - actor->x.fixed);
+    actor->facing = syAtan(target->z.fixed - actor->z.fixed,
+                           target->x.fixed - actor->x.fixed);
     RETURN_UNREAD(0);
 }
 
@@ -178,19 +191,19 @@ const Uint32 *scGetExits(void)
     return SanctumExits;
 }
 
-// Who stands in the room depends on the door the party came in by: the town's Healers, the
-// gathering after the eruption, or nobody.
+// Who stands in the room depends on the door the party came in by: the town's
+// Healers, the gathering after the eruption, or nobody.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     switch (MainRoutineStateWork.entrance)
     {
-        case SANCTUM_FROM_VALE:
+        case SANCTUM_FROM_VALE         :
         case SANCTUM_VALE_AFTER_DEFEAT : return SanctumValeActorPlacements;
 
         case SANCTUM_FROM_VAULT        :
         case SANCTUM_FROM_VAULT_REVISIT:
         case SANCTUM_FROM_LOG_ROOMS_A  :
-        case SANCTUM_FROM_BILIBIN      : return SanctumVaultBilibinActorPlacements;
+        case SANCTUM_FROM_BILIBIN: return SanctumVaultBilibinActorPlacements;
 
         case SANCTUM_FROM_VALE_ERUPTION:
         case SANCTUM_FROM_QUEST_RESTART: return SanctumQuestActorPlacements;
@@ -202,13 +215,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     }
 }
 
-// The cues by the door the party came in by; Vale's Sanctum also changes once the party has left
-// Vale and again once it has reached Kalay.
+// The cues by the door the party came in by; Vale's Sanctum also changes once
+// the party has left Vale and again once it has reached Kalay.
 const CUE *scGetCues(void)
 {
     switch (MainRoutineStateWork.entrance)
     {
-        case SANCTUM_FROM_VAULT:
+        case SANCTUM_FROM_VAULT        :
         case SANCTUM_FROM_LOG_ROOMS_A  : return SanctumVaultCues;
         case SANCTUM_FROM_VAULT_REVISIT: return SanctumVaultRevisitCues;
         case SANCTUM_FROM_VALE_ERUPTION:
@@ -231,10 +244,11 @@ const CUE *scGetCues(void)
     return SanctumValeCues;
 }
 
-// Talking to the man in a long robe wandering Vault's Sanctum: while the gold statue is missing he
-// starts to say what worries the Healer, then thinks better of it; once it is back he speaks of
-// fate guiding those who stray. On the later visit through Vault he has polished it: "It's so
-// shiny, you won't even recognize it!"
+// Talking to the man in a long robe wandering Vault's Sanctum: while the gold
+// statue is missing he starts to say what worries the Healer, then thinks
+// better of it; once it is back he speaks of fate guiding those who stray. On
+// the later visit through Vault he has polished it: "It's so shiny, you won't
+// even recognize it!"
 static void scSanctumTalkAboutGoldenStatue(void)
 {
     fdScriptStart();
@@ -260,10 +274,11 @@ static void scSanctumTalkAboutGoldenStatue(void)
     fdScriptEnd();
 }
 
-// Mind Read on the man in a long robe wandering Vault's Sanctum: while the gold statue is missing
-// he wonders if they will ever see it again; once it is back he thinks of a child who has awakened
-// to their teachings; on the later visit through Vault, of how well the dirty statue cleaned up. He
-// stops to be read and wanders on after.
+// Mind Read on the man in a long robe wandering Vault's Sanctum: while the gold
+// statue is missing he wonders if they will ever see it again; once it is back
+// he thinks of a child who has awakened to their teachings; on the later visit
+// through Vault, of how well the dirty statue cleaned up. He stops to be read
+// and wanders on after.
 static void scSanctumReadMindAboutGoldenStatue(void)
 {
     fdScriptStart();
@@ -290,11 +305,12 @@ static void scSanctumReadMindAboutGoldenStatue(void)
     fdScriptEnd();
 }
 
-// Talking to the Great Healer after Isaac has refused the quest: he asks "Are you sure?", then
-// whether Isaac would like to think it over, then whether he will take the fate of the world in his
-// hands. A yes to the first keeps the refusal; no, yes and yes accept. Isaac then walks back to his
-// place before the Great Healer, who first steps aside if he was turned to the altar, and the Wise
-// One gives the mission as after a first yes.
+// Talking to the Great Healer after Isaac has refused the quest: he asks "Are
+// you sure?", then whether Isaac would like to think it over, then whether he
+// will take the fate of the world in his hands. A yes to the first keeps the
+// refusal; no, yes and yes accept. Isaac then walks back to his place before
+// the Great Healer, who first steps aside if he was turned to the altar, and
+// the Wise One gives the mission as after a first yes.
 static void scSanctumAskQuestAgain(void)
 {
     fdScriptStart();
@@ -325,10 +341,12 @@ static void scSanctumAskQuestAgain(void)
                     fdActorSetSpeed(ACTOR_HEALER, 0.5);
                     fdActorFaceDirection(ACTOR_HEALER, FACING_EAST, 0);
                     fdScriptWait(10);
-                    fdActorGet(ACTOR_HEALER)->steeringFlags &= ~ACTOR_FACES_MOTION;
+                    fdActorGet(ACTOR_HEALER)->steeringFlags &=
+                        ~ACTOR_FACES_MOTION;
                     fdActorWalkToAndWait(ACTOR_HEALER, 152, 120);
                     fdScriptWait(1);
-                    fdActorGet(ACTOR_HEALER)->steeringFlags |= ACTOR_FACES_MOTION;
+                    fdActorGet(ACTOR_HEALER)->steeringFlags |=
+                        ACTOR_FACES_MOTION;
                     fdScriptWait(20);
                     fdActorSetAnimationAndWait(ACTOR_HEALER, ANIM_NOD);
                     fdScriptWait(20);
@@ -336,14 +354,16 @@ static void scSanctumAskQuestAgain(void)
                     fdActorWalkTo(ACTOR_PARTY_LEADER, 192, 168);
                     fdScriptWait(20);
                     fdActorWalkToAndWait(ACTOR_HEALER, 168, 120);
-                    fdActorFaceDirection(ACTOR_HEALER, FACING_SOUTH_SOUTHEAST, 0);
+                    fdActorFaceDirection(
+                        ACTOR_HEALER, FACING_SOUTH_SOUTHEAST, 0);
                     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
                 }
                 else
                 {
                     fdActorWalkTo(ACTOR_PARTY_LEADER, 192, 168);
                     fdScriptWait(20);
-                    fdActorFaceDirection(ACTOR_HEALER, FACING_SOUTH_SOUTHEAST, 0);
+                    fdActorFaceDirection(
+                        ACTOR_HEALER, FACING_SOUTH_SOUTHEAST, 0);
                     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
                 }
                 scSanctumReceiveWiseOnesMission();
@@ -360,16 +380,18 @@ static void scSanctumAskQuestAgain(void)
     fdScriptEnd();
 }
 
-// Who answers "......" when the healer asks whether Isaac's new friends are Adepts: Ivan in every
-// edition but the Japanese, Garet before.
-#define SANCTUM_NEW_FRIENDS_SPEAKER                                                                \
+// Who answers "......" when the healer asks whether Isaac's new friends are
+// Adepts: Ivan in every edition but the Japanese, Garet before.
+#define SANCTUM_NEW_FRIENDS_SPEAKER                                            \
     WHEN(IVAN_REACTS_TO_NEW_FRIENDS_QUESTION, ACTOR_IVAN, ACTOR_GARET)
 
-// Talking to the Healer on the west side of Vale's Sanctum once the party has reached Kalay:
-// "Isaac, are your new friends Adepts by any chance?" A yes makes him marvel that others besides
-// Valeans have Psynergy. A no draws a silent "......" from two of the party, and he sees that
-// Isaac's friend is angered by his words. The silent pair is Ivan and Mia in the editions of the
-// first patch on, which first bring Ivan into the room; before it, Garet and Mia.
+// Talking to the Healer on the west side of Vale's Sanctum once the party has
+// reached Kalay: "Isaac, are your new friends Adepts by any chance?" A yes
+// makes him marvel that others besides Valeans have Psynergy. A no draws a
+// silent "......" from two of the party, and he sees that Isaac's friend is
+// angered by his words. The silent pair is Ivan and Mia in the editions of the
+// first patch on, which first bring Ivan into the room; before it, Garet and
+// Mia.
 static void scSanctumAskAboutNewAdepts(void)
 {
     fdScriptStart();
@@ -389,17 +411,27 @@ static void scSanctumAskAboutNewAdepts(void)
     {
         FieldStateWork->msg++;
         // "......" from both at once.
-        scFieldScriptShowTwoMessagesAndWait(
-            SANCTUM_NEW_FRIENDS_SPEAKER, 16, 1, 24, 1, ACTOR_MIA, 7, 16, 1, 14, 0);
+        scFieldScriptShowTwoMessagesAndWait(SANCTUM_NEW_FRIENDS_SPEAKER,
+                                            16,
+                                            1,
+                                            24,
+                                            1,
+                                            ACTOR_MIA,
+                                            7,
+                                            16,
+                                            1,
+                                            14,
+                                            0);
         // "Your friend seems angered by your words, Isaac... That..."
         fdScriptShowMessage(ACTOR_WEST_HEALER, 0);
     }
     fdScriptEnd();
 }
 
-// Talking to the Healer on the east side of Vale's Sanctum once the party has left Vale: he turns
-// to Isaac and asks "Do you feel any change in your Psynergy?" A yes makes him wish the Wise One
-// would come to him too; a no, recall that the Great Healer's powers grew when he met the Wise One.
+// Talking to the Healer on the east side of Vale's Sanctum once the party has
+// left Vale: he turns to Isaac and asks "Do you feel any change in your
+// Psynergy?" A yes makes him wish the Wise One would come to him too; a no,
+// recall that the Great Healer's powers grew when he met the Wise One.
 static void scSanctumAskAboutPsynergyChanges(void)
 {
     fdScriptStart();
@@ -418,19 +450,21 @@ static void scSanctumAskAboutPsynergyChanges(void)
     fdScriptEnd();
 }
 
-// Every visit but a plain one to Vale's Sanctum opens without the area name. In Vault's, the gold
-// statue stands behind the Healer once the thieves are jailed. Brought here after the eruption, or
-// starting again after refusing, the stone counter is taken away and the Great Healer's question
-// begins; a return from a battle or the menu (FLAG_KEEP_PARTY_POSITION) skips it.
+// Every visit but a plain one to Vale's Sanctum opens without the area name. In
+// Vault's, the gold statue stands behind the Healer once the thieves are
+// jailed. Brought here after the eruption, or starting again after refusing,
+// the stone counter is taken away and the Great Healer's question begins; a
+// return from a battle or the menu (FLAG_KEEP_PARTY_POSITION) skips it.
 Sint32 scInit(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(1);
     fdScriptWait(1);
     switch (MainRoutineStateWork.entrance)
     {
-        case SANCTUM_FROM_VAULT:
+        case SANCTUM_FROM_VAULT        :
         case SANCTUM_FROM_VAULT_REVISIT:
         case SANCTUM_FROM_LOG_ROOMS_A:
             if (gmFlagGet(FLAG_VAULT_THIEVES_JAILED) != 0)
@@ -446,8 +480,8 @@ Sint32 scInit(void)
                 scSanctumAskToAcceptQuest();
             }
             // Fall through.
-        case SANCTUM_FROM_ALTIN:
-        case SANCTUM_FROM_XIAN:
+        case SANCTUM_FROM_ALTIN  :
+        case SANCTUM_FROM_XIAN   :
         case SANCTUM_FROM_BILIBIN: gmFlagClear(FLAG_SHOW_AREA_NAME); break;
         case SANCTUM_FROM_QUEST_RESTART:
             scSanctumRemoveCounter();
@@ -462,10 +496,11 @@ Sint32 scInit(void)
     return 0;
 }
 
-// When Isaac heads for the door of Vale's Sanctum after refusing the quest (the row just inside it,
-// metatiles (10, 15) to (14, 15)), the view pans back up the room, the Great Healer turns to him
-// and shakes his head: "Once you step outside the village, you cannot take back your decision." He
-// warns only once (FLAG_SANCTUM_WARNED_BEFORE_LEAVING).
+// When Isaac heads for the door of Vale's Sanctum after refusing the quest (the
+// row just inside it, metatiles (10, 15) to (14, 15)), the view pans back up
+// the room, the Great Healer turns to him and shakes his head: "Once you step
+// outside the village, you cannot take back your decision." He warns only once
+// (FLAG_SANCTUM_WARNED_BEFORE_LEAVING).
 static void scSanctumWarnBeforeLeaving(void)
 {
     fdScriptStart();
@@ -484,14 +519,17 @@ static void scSanctumWarnBeforeLeaving(void)
     fdScriptEnd();
 }
 
-// The last and palest colour of the room's first palette, a pale cream on its brightest highlights.
+// The last and palest colour of the room's first palette, a pale cream on its
+// brightest highlights.
 #define ROOM_PALEST_COLOR 15
 
-// Stepping into the doorway of Vale's Sanctum after refusing the quest (metatiles (10, 16) to (14,
-// 16)) ends the game. Everyone freezes and the room fades to sepia, with its palest colour turning
-// white; "And so the world began drifting toward its fated destruction..." shows across the screen,
-// the screen fades to black, and the player chooses to start again "From the Great Healer" or to go
-// "To the File Screen" ("Restart the game" when there is no saved file).
+// Stepping into the doorway of Vale's Sanctum after refusing the quest
+// (metatiles (10, 16) to (14, 16)) ends the game. Everyone freezes and the room
+// fades to sepia, with its palest colour turning white; "And so the world began
+// drifting toward its fated destruction..." shows across the screen, the screen
+// fades to black, and the player chooses to start again "From the Great Healer"
+// or to go "To the File Screen" ("Restart the game" when there is no saved
+// file).
 static void scSanctumLeaveAfterRefusing(void)
 {
     PALETTE_FADE *paletteState;
@@ -507,12 +545,14 @@ static void scSanctumLeaveAfterRefusing(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_SEPIA, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(120);
     fdScriptWait(180);
-    paletteState                                    = PaletteFadeState;
-    // ROOM_PALEST_COLOR fades to white rather than sepia: its blue, green and red channels, each
-    // held in blue's place.
-    paletteState->target[3 * ROOM_PALEST_COLOR]     = RGB_LEVEL_MAX << BLUE_SHIFT;
-    paletteState->target[3 * ROOM_PALEST_COLOR + 1] = RGB_LEVEL_MAX << BLUE_SHIFT;
-    paletteState->target[3 * ROOM_PALEST_COLOR + 2] = RGB_LEVEL_MAX << BLUE_SHIFT;
+    paletteState                                = PaletteFadeState;
+    // ROOM_PALEST_COLOR fades to white rather than sepia: its blue, green and
+    // red channels, each held in blue's place.
+    paletteState->target[3 * ROOM_PALEST_COLOR] = RGB_LEVEL_MAX << BLUE_SHIFT;
+    paletteState->target[3 * ROOM_PALEST_COLOR + 1] = RGB_LEVEL_MAX
+                                                   << BLUE_SHIFT;
+    paletteState->target[3 * ROOM_PALEST_COLOR + 2] = RGB_LEVEL_MAX
+                                                   << BLUE_SHIFT;
     paletteState->page                              = 0;
     paletteState->duration                          = 1;
     paletteState->step                              = 1;
@@ -539,12 +579,15 @@ static void scSanctumLeaveAfterRefusing(void)
 // Keeps this actor at the party leader's drawing priority.
 static UNREAD_RESULT scSanctumMatchLeaderPriority(ACTOR *actor)
 {
-    actor->sprite->image.priority  = fdActorGet(ACTOR_PARTY_LEADER)->sprite->image.priority;
-    actor->sprite->shadow.priority = fdActorGet(ACTOR_PARTY_LEADER)->sprite->image.priority;
+    actor->sprite->image.priority =
+        fdActorGet(ACTOR_PARTY_LEADER)->sprite->image.priority;
+    actor->sprite->shadow.priority =
+        fdActorGet(ACTOR_PARTY_LEADER)->sprite->image.priority;
     RETURN_UNREAD(0);
 }
 
-// Has Isaac, Garet, Dora, the Mayor and the two healers nod, waiting for the last of them.
+// Has Isaac, Garet, Dora, the Mayor and the two healers nod, waiting for the
+// last of them.
 static inline void scSanctumNodAll(void)
 {
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
@@ -577,12 +620,13 @@ static inline void scSanctumShowAllEmotes(void)
     fdActorShowEmote(ACTOR_EAST_HEALER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
 }
 
-// Back in Vale's Sanctum after the eruption, Isaac and Garet tell the Great Healer, Dora, the Mayor
-// and the Healers what happened in Sol Sanctum, and the Great Healer asks Isaac to take on the
-// quest. The account of Jenna and Kraden's capture is acted out in sepia, and the Great Healer
-// tells of the hovering stone, the Wise One, who showed him all of it. Starting again after a
-// refusal skips straight to the question. A yes gives the mission; a no leaves Isaac free to walk
-// out.
+// Back in Vale's Sanctum after the eruption, Isaac and Garet tell the Great
+// Healer, Dora, the Mayor and the Healers what happened in Sol Sanctum, and the
+// Great Healer asks Isaac to take on the quest. The account of Jenna and
+// Kraden's capture is acted out in sepia, and the Great Healer tells of the
+// hovering stone, the Wise One, who showed him all of it. Starting again after
+// a refusal skips straight to the question. A yes gives the mission; a no
+// leaves Isaac free to walk out.
 static void scSanctumAskToAcceptQuest(void)
 {
     Uint32 effectIndex;
@@ -599,7 +643,8 @@ static void scSanctumAskToAcceptQuest(void)
         fdActorFaceActor(ACTOR_EAST_HEALER, ACTOR_PARTY_LEADER, 0);
         fdCameraMoveTo(192, CAMERA_KEEP, 160, 1);
         fdCameraWaitForMove();
-        FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
+        FieldStateWork->transition =
+            SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
         FieldStateWork->transitionFrame = 64;
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
@@ -612,7 +657,8 @@ static void scSanctumAskToAcceptQuest(void)
         fdScriptWait(1);
         fdCameraMoveTo(192, CAMERA_KEEP, 160, 1);
         fdCameraWaitForMove();
-        FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+        FieldStateWork->transition =
+            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         scSanctumActOutSolSanctum();
@@ -626,7 +672,8 @@ static void scSanctumAskToAcceptQuest(void)
         fdActorFaceActor(ACTOR_GARET, ACTOR_GARETS_GRANDFATHER, 0);
         fdScriptWait(20);
         fdActorSetMovementTypeById(ACTOR_HEALER, MOVEMENT_TYPE_STAND);
-        fdActorSetMovementTypeById(ACTOR_GARETS_GRANDFATHER, MOVEMENT_TYPE_STAND);
+        fdActorSetMovementTypeById(ACTOR_GARETS_GRANDFATHER,
+                                   MOVEMENT_TYPE_STAND);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
         fdActorSetSpeed(ACTOR_GARET, 0.8);
         fdActorSetSpeed(ACTOR_DORA, 0.8);
@@ -705,7 +752,8 @@ static void scSanctumAskToAcceptQuest(void)
         fdActorSetAnimation(ACTOR_WEST_HEALER, ANIM_NOD);
         fdActorSetAnimationAndWait(ACTOR_EAST_HEALER, ANIM_NOD);
         fdScriptWait(30);
-        fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        fdActorShowEmote(
+            ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdScriptWait(60);
         fdActorFaceActor(ACTOR_GARETS_GRANDFATHER, ACTOR_HEALER, 0);
         fdScriptWait(20);
@@ -735,7 +783,8 @@ static void scSanctumAskToAcceptQuest(void)
         // "That hovering stone, the one that appeared before Isaac..."
         fdScriptShowMessage(ACTOR_HEALER, 0);
         fdScriptWait(20);
-        fdActorFaceDirection(ACTOR_GARETS_GRANDFATHER, FACING_SOUTH_SOUTHWEST, 0);
+        fdActorFaceDirection(
+            ACTOR_GARETS_GRANDFATHER, FACING_SOUTH_SOUTHWEST, 0);
         fdScriptWait(60);
         fdActorFaceActor(ACTOR_GARETS_GRANDFATHER, ACTOR_HEALER, 0);
         fdScriptWait(20);
@@ -751,13 +800,16 @@ static void scSanctumAskToAcceptQuest(void)
         // "I have seen it before in my dreams."
         fdScriptShowMessage(ACTOR_HEALER, 0);
         fdScriptWait(20);
-        fdActorFaceDirection(ACTOR_GARETS_GRANDFATHER, FACING_SOUTH_SOUTHWEST, 0);
+        fdActorFaceDirection(
+            ACTOR_GARETS_GRANDFATHER, FACING_SOUTH_SOUTHWEST, 0);
         fdScriptWait(60);
         fdActorFaceActor(ACTOR_GARETS_GRANDFATHER, ACTOR_HEALER, 0);
         fdScriptWait(50);
-        fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        fdActorShowEmote(
+            ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdScriptWait(40);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_WEST_HEALER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -768,12 +820,16 @@ static void scSanctumAskToAcceptQuest(void)
         // "In my mind's eye, it appeared again just now and spoke to me."
         fdScriptShowMessage(ACTOR_HEALER, 0);
         fdScriptWait(10);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-        fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-        fdActorShowEmote(ACTOR_WEST_HEALER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-        fdActorShowEmote(ACTOR_EAST_HEALER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        fdActorShowEmote(
+            ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        fdActorShowEmote(
+            ACTOR_WEST_HEALER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        fdActorShowEmote(
+            ACTOR_EAST_HEALER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdScriptWait(60);
         fdActorRunRepeatedMotion(ACTOR_GARET, 2);
         fdScriptWait(10);
@@ -785,7 +841,8 @@ static void scSanctumAskToAcceptQuest(void)
         // "It must be the Wise One, guardian of the Elemental Stars."
         fdScriptShowMessage(ACTOR_HEALER, 0);
         fdScriptWait(10);
-        fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
+        fdActorShowEmote(
+            ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 1);
         fdActorStartRepeatedMotion(ACTOR_GARET, 1);
         fdActorStartRepeatedMotion(ACTOR_DORA, 1);
@@ -828,7 +885,8 @@ static void scSanctumAskToAcceptQuest(void)
         fdScriptWait(16);
         for (effectIndex = 0; effectIndex < 6; effectIndex++)
         {
-            scSanctumSpawnOrbitingEffect(ACTOR_HEALER, SANCTUM_SPARKLE_ORBIT_STEP);
+            scSanctumSpawnOrbitingEffect(ACTOR_HEALER,
+                                         SANCTUM_SPARKLE_ORBIT_STEP);
             fdScriptWait(8);
         }
         fdScriptWait(8);
@@ -847,15 +905,19 @@ static void scSanctumAskToAcceptQuest(void)
         fdScriptShowMessage(ACTOR_HEALER, 0);
         fdScriptWait(20);
         fdActorSetAttachedEffect(ACTOR_GARETS_GRANDFATHER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                 ATTACHED_EFFECT_IN_FRONT
+                                     | ATTACHED_EFFECT_ONCE);
         fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        fdActorSetAttachedEffect(ACTOR_DORA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        fdActorSetAttachedEffect(ACTOR_WEST_HEALER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        fdActorSetAttachedEffect(ACTOR_EAST_HEALER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                 ATTACHED_EFFECT_IN_FRONT
+                                     | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_DORA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_WEST_HEALER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_EAST_HEALER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(60);
         fdActorRunRepeatedMotion(ACTOR_EAST_HEALER, 1);
         fdScriptWait(20);
@@ -869,7 +931,8 @@ static void scSanctumAskToAcceptQuest(void)
         fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_HEALER, 0);
         fdActorFaceActor(ACTOR_GARET, ACTOR_HEALER, 0);
         fdScriptWait(20);
-        // "Vale will be safe. The Wise One will prevent the lava from reaching us."
+        // "Vale will be safe. The Wise One will prevent the lava from reaching
+        // us."
         fdScriptShowMessage(ACTOR_HEALER, 0);
         fdScriptWait(30);
         fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_GARET, 0);
@@ -914,7 +977,8 @@ static void scSanctumAskToAcceptQuest(void)
         fdActorStartRepeatedMotion(ACTOR_EAST_HEALER, 1);
         for (effectIndex = 0; effectIndex < 6; effectIndex++)
         {
-            scSanctumSpawnOrbitingEffect(ACTOR_HEALER, SANCTUM_SPARKLE_ORBIT_STEP);
+            scSanctumSpawnOrbitingEffect(ACTOR_HEALER,
+                                         SANCTUM_SPARKLE_ORBIT_STEP);
             fdScriptWait(8);
         }
         fdScriptWait(8);
@@ -928,7 +992,8 @@ static void scSanctumAskToAcceptQuest(void)
         fdActorSetAnimation(ACTOR_HEALER, ANIM_STAND);
         fdActorRunRepeatedMotion(ACTOR_HEALER, 2);
         fdScriptWait(30);
-        fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+        fdActorShowEmote(
+            ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
         fdScriptWait(20);
         fdActorFaceEachOther(ACTOR_WEST_HEALER, ACTOR_EAST_HEALER, 0);
         fdScriptWait(40);
@@ -949,7 +1014,8 @@ static void scSanctumAskToAcceptQuest(void)
         fdActorStartRepeatedMotion(ACTOR_EAST_HEALER, 1);
         fdActorFaceEachOther(ACTOR_WEST_HEALER, ACTOR_EAST_HEALER, 0);
         fdActorSetAttachedEffect(ACTOR_GARETS_GRANDFATHER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                 ATTACHED_EFFECT_IN_FRONT
+                                     | ATTACHED_EFFECT_ONCE);
         fdScriptWait(60);
         // "Something even more dreadful than Vale's destruction looms ahead."
         fdScriptShowMessage(ACTOR_HEALER, 0);
@@ -967,10 +1033,12 @@ static void scSanctumAskToAcceptQuest(void)
         // "A terrible power."
         fdScriptShowMessage(ACTOR_HEALER, 0);
         fdScriptWait(20);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
-        fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        fdActorShowEmote(
+            ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_WEST_HEALER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_EAST_HEALER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdScriptWait(60);
@@ -1001,13 +1069,15 @@ static void scSanctumAskToAcceptQuest(void)
         fdScriptWait(50);
         fdActorFaceActor(ACTOR_HEALER, ACTOR_PARTY_LEADER, 0);
         fdScriptWait(20);
-        // "Once the power of the gems has been released, the whole world will..."
+        // "Once the power of the gems has been released, the whole world
+        // will..."
         fdScriptShowMessage(ACTOR_HEALER, 0);
         fdScriptWait(30);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
-        fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
+        fdActorShowEmote(
+            ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdActorShowEmote(ACTOR_WEST_HEALER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdActorShowEmote(ACTOR_EAST_HEALER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdScriptWait(80);
@@ -1018,28 +1088,35 @@ static void scSanctumAskToAcceptQuest(void)
         fdScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_HEALER, ANIM_SHAKE_HEAD);
         fdScriptWait(20);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
-        fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        fdActorShowEmote(
+            ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_WEST_HEALER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_EAST_HEALER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdScriptWait(80);
         fdActorRunRepeatedMotion(ACTOR_HEALER, 1);
         fdScriptWait(20);
-        // "This world is ours, to save or to destroy. Our inaction may bring..."
+        // "This world is ours, to save or to destroy. Our inaction may
+        // bring..."
         fdScriptShowMessage(ACTOR_HEALER, 0);
         fdScriptWait(20);
         fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        fdActorSetAttachedEffect(ACTOR_DORA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                 ATTACHED_EFFECT_IN_FRONT
+                                     | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_DORA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdActorSetAttachedEffect(ACTOR_GARETS_GRANDFATHER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        fdActorSetAttachedEffect(ACTOR_WEST_HEALER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        fdActorSetAttachedEffect(ACTOR_EAST_HEALER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                 ATTACHED_EFFECT_IN_FRONT
+                                     | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_WEST_HEALER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_EAST_HEALER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(60);
         fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDFATHER, ANIM_SHAKE_HEAD);
         fdScriptWait(20);
@@ -1088,17 +1165,21 @@ static void scSanctumAskToAcceptQuest(void)
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdScriptWait(60);
-        fdActorSetAttachedEffect(ACTOR_DORA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_DORA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdActorRunRepeatedMotion(ACTOR_DORA, 1);
-        // "Are you suggesting we place the fate of the world... in the hands..."
+        // "Are you suggesting we place the fate of the world... in the
+        // hands..."
         fdScriptShowMessage(ACTOR_DORA, 0);
         fdScriptWait(30);
         fdActorSetAnimationAndWait(ACTOR_HEALER, ANIM_NOD);
         fdScriptWait(30);
-        fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
+        fdActorShowEmote(
+            ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdActorStartRepeatedMotion(ACTOR_GARETS_GRANDFATHER, 1);
         fdScriptWait(20);
-        // "Garet is only a child. You can't expect him to bear such a burden..."
+        // "Garet is only a child. You can't expect him to bear such a
+        // burden..."
         fdScriptShowMessage(ACTOR_GARETS_GRANDFATHER, 0);
         fdScriptWait(30);
         fdActorWalkToAndWait(ACTOR_HEALER, 168, 120);
@@ -1126,7 +1207,8 @@ static void scSanctumAskToAcceptQuest(void)
         fdScriptShowMessage(ACTOR_HEALER, 0);
         fdScriptWait(20);
         fdActorFaceActor(ACTOR_GARETS_GRANDFATHER, ACTOR_PARTY_LEADER, 0);
-        fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdActorRunRepeatedMotion(ACTOR_GARET, 2);
         fdActorFaceActor(ACTOR_GARET, ACTOR_PARTY_LEADER, 0);
         fdScriptWait(20);
@@ -1159,20 +1241,24 @@ static void scSanctumAskToAcceptQuest(void)
         // "I can't blame you... I couldn't do it if I were in your shoes."
         fdScriptShowMessage(ACTOR_GARETS_GRANDFATHER, 0);
         fdScriptWait(20);
-        fdActorGet(ACTOR_EAST_HEALER)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-        fdActorGet(ACTOR_EAST_HEALER)->update = (void (*)(ACTOR *))scSanctumMatchLeaderPriority;
+        fdActorGet(ACTOR_EAST_HEALER)->priorityFlags &=
+            ~ACTOR_PRIORITY_AUTOMATIC;
+        fdActorGet(ACTOR_EAST_HEALER)->update =
+            (void (*)(ACTOR *))scSanctumMatchLeaderPriority;
     }
     fdScriptEnd();
 }
 
-// Once Isaac accepts, Garet protests and the Mayor tells him the choice was Isaac's; the Great
-// Healer calls on the Wise One, who comes down over the altar to give Isaac and Garet their mission
-// while a red glow shimmers about the Great Healer and sparkles circle him.
+// Once Isaac accepts, Garet protests and the Mayor tells him the choice was
+// Isaac's; the Great Healer calls on the Wise One, who comes down over the
+// altar to give Isaac and Garet their mission while a red glow shimmers about
+// the Great Healer and sparkles circle him.
 static void scSanctumReceiveWiseOnesMission(void)
 {
     Uint32 sparkIndex;
 
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdScriptWait(20);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
@@ -1213,7 +1299,8 @@ static void scSanctumReceiveWiseOnesMission(void)
     fdScriptWait(20);
     fdActorFaceActor(ACTOR_GARETS_GRANDFATHER, ACTOR_GARET, 0);
     fdActorStartRepeatedMotion(ACTOR_GARETS_GRANDFATHER, 2);
-    fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
+    fdActorShowEmote(
+        ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdScriptWait(60);
     // "You chose to leave your decision to Isaac. There shall be no..."
     fdScriptShowMessage(ACTOR_GARETS_GRANDFATHER, 0);
@@ -1335,14 +1422,16 @@ static void scSanctumReceiveWiseOnesMission(void)
     fdScriptWait(30);
     fdActorShowEmote(ACTOR_HEALER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(30);
-    // "Find the lighthouses... You'll have the guidance of the Elemental Star..."
+    // "Find the lighthouses... You'll have the guidance of the Elemental
+    // Star..."
     fdScriptShowMessage(ACTOR_HEALER, 0);
     fdScriptWait(20);
     scSanctumNodAll();
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_HEALER, ANIM_NOD);
     fdScriptWait(180);
-    fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+    fdActorShowEmote(
+        ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdScriptWait(60);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_GARET, 0);
     fdActorFaceEachOther(ACTOR_WEST_HEALER, ACTOR_EAST_HEALER, 0);
@@ -1368,7 +1457,8 @@ static void scSanctumReceiveWiseOnesMission(void)
     fdScriptWait(80);
     fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
-    // "Surely, that cannot be all the advice you can offer them, Great Healer..."
+    // "Surely, that cannot be all the advice you can offer them, Great
+    // Healer..."
     fdScriptShowMessage(ACTOR_GARETS_GRANDFATHER, 0);
     fdScriptWait(30);
     fdActorShowEmote(ACTOR_HEALER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
@@ -1401,7 +1491,8 @@ static void scSanctumReceiveWiseOnesMission(void)
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
-    fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_WEST_HEALER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_EAST_HEALER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdScriptWait(60);
@@ -1419,7 +1510,8 @@ static void scSanctumReceiveWiseOnesMission(void)
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_WEST_HEALER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_EAST_HEALER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdScriptWait(60);
@@ -1497,7 +1589,8 @@ static void scSanctumReceiveWiseOnesMission(void)
     fdActorWalkToAndWait(ACTOR_EAST_HEALER, 200, 272);
     fdActorSetPos(ACTOR_WEST_HEALER, 0, 0);
     fdActorSetPos(ACTOR_EAST_HEALER, 0, 0);
-    fdActorShowEmote(ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+    fdActorShowEmote(
+        ACTOR_GARETS_GRANDFATHER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdScriptWait(60);
     fdActorWalkToAndWait(ACTOR_GARETS_GRANDFATHER, 200, 136);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_GARETS_GRANDFATHER, 0);
@@ -1578,13 +1671,15 @@ static void scSanctumShowHealerAfterimage(void)
     actor = fdActorGet(ACTOR_HEALER);
     if (actor != NULL)
     {
-        fdActorSetPosFX(ACTOR_HEALER_AFTERIMAGE, actor->x.fixed, actor->z.fixed);
+        fdActorSetPosFX(
+            ACTOR_HEALER_AFTERIMAGE, actor->x.fixed, actor->z.fixed);
     }
     fdActorSetAnimation(ACTOR_HEALER_AFTERIMAGE, ANIM_STILL);
-    afterimage                                  = fdActorGet(ACTOR_HEALER_AFTERIMAGE);
-    afterimage->facing                          = fdActorGet(ACTOR_HEALER)->facing;
-    fdActorGet(ACTOR_HEALER_AFTERIMAGE)->update = scSanctumUpdateHealerAfterimage;
-    sprite                                      = fdActorGet(ACTOR_HEALER_AFTERIMAGE)->sprite;
+    afterimage         = fdActorGet(ACTOR_HEALER_AFTERIMAGE);
+    afterimage->facing = fdActorGet(ACTOR_HEALER)->facing;
+    fdActorGet(ACTOR_HEALER_AFTERIMAGE)->update =
+        scSanctumUpdateHealerAfterimage;
+    sprite = fdActorGet(ACTOR_HEALER_AFTERIMAGE)->sprite;
     for (entryIndex = 0; entryIndex < sprite->count; entryIndex++)
     {
         SPR_ANIMATION *entry = sprite->entries[entryIndex];
@@ -1594,9 +1689,10 @@ static void scSanctumShowHealerAfterimage(void)
             entry->colorMode = SPRITE_COLOR_RED_TINT;
         }
     }
-    sprite->dirty                                       = 1;
-    fdActorGet(ACTOR_HEALER_AFTERIMAGE)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-    sprite->image.priority                              = 2;
+    sprite->dirty = 1;
+    fdActorGet(ACTOR_HEALER_AFTERIMAGE)->priorityFlags &=
+        ~ACTOR_PRIORITY_AUTOMATIC;
+    sprite->image.priority = 2;
 }
 
 // Takes the Great Healer's red glow away.
@@ -1607,8 +1703,8 @@ static void scSanctumHideHealerAfterimage(void)
     fdActorSetPos(ACTOR_HEALER_AFTERIMAGE, 0, 0);
 }
 
-// Each tick moves the red copy a few pixels to another side of the Great Healer, so that it
-// shimmers about him.
+// Each tick moves the red copy a few pixels to another side of the Great
+// Healer, so that it shimmers about him.
 static void scSanctumUpdateHealerAfterimage(ACTOR *actor)
 {
     ACTOR *healer;
@@ -1619,9 +1715,15 @@ static void scSanctumUpdateHealerAfterimage(ACTOR *actor)
     actor->targetZ = actor->z.fixed = healer->z.fixed - toFIXED(2);
     switch (TickCount & 3)
     {
-        case 0: actor->targetX = actor->x.fixed = healer->x.fixed - toFIXED(7) / 2; break;
-        case 1: actor->targetX = actor->x.fixed = healer->x.fixed + toFIXED(3); break;
-        case 2: actor->targetY = actor->y.fixed = healer->y.fixed + toFIXED(2); break;
+        case 0:
+            actor->targetX = actor->x.fixed = healer->x.fixed - toFIXED(7) / 2;
+            break;
+        case 1:
+            actor->targetX = actor->x.fixed = healer->x.fixed + toFIXED(3);
+            break;
+        case 2:
+            actor->targetY = actor->y.fixed = healer->y.fixed + toFIXED(2);
+            break;
         case 3: actor->targetZ = actor->z.fixed = healer->z.fixed; break;
     }
 }
@@ -1647,8 +1749,8 @@ static void scSanctumUpdateOrbitingEffect(ACTOR *effect)
     effect->circleAngle += effect->circleTurn;
 }
 
-// Starts a sparkle circling the actor, high above his feet, going around by the given angle each
-// tick.
+// Starts a sparkle circling the actor, high above his feet, going around by the
+// given angle each tick.
 static void scSanctumSpawnOrbitingEffect(Sint32 actorId, Sint32 angleStep)
 {
     ACTOR *center;
@@ -1659,8 +1761,10 @@ static void scSanctumSpawnOrbitingEffect(Sint32 actorId, Sint32 angleStep)
     center = fdActorGet(actorId);
     if (center != NULL)
     {
-        effect = scFieldActorCreate(
-            SPRITE_SPARKLE, center->x.fixed, center->y.fixed + toFIXED(45), center->z.fixed);
+        effect = scFieldActorCreate(SPRITE_SPARKLE,
+                                    center->x.fixed,
+                                    center->y.fixed + toFIXED(45),
+                                    center->z.fixed);
         if (effect != NULL)
         {
             sprite = effect->sprite;
@@ -1677,13 +1781,14 @@ static void scSanctumSpawnOrbitingEffect(Sint32 actorId, Sint32 angleStep)
     }
 }
 
-// The question's window after the refusal ending, in tiles, and its cursor's x in pixels.
+// The question's window after the refusal ending, in tiles, and its cursor's x
+// in pixels.
 #define QUESTION_X     JAPANESE_OR(7, 2)
 #define QUESTION_WIDTH JAPANESE_OR(17, 25)
 #define CURSOR_X       JAPANESE_OR(64, 24)
 
-// After the refusal ending, clears the room and asks whether to start again "From the Great Healer"
-// (0) or go to the file screen (1).
+// After the refusal ending, clears the room and asks whether to start again
+// "From the Great Healer" (0) or go to the file screen (1).
 static Sint32 scSanctumChooseRestartOption(void)
 {
     Sint32   slot;
@@ -1734,8 +1839,8 @@ static Sint32 scSanctumChooseRestartOption(void)
     return choice;
 }
 
-// Isaac and Garet act out, in sepia, what happened in Sol Sanctum, the item each part of the story
-// turns on rising over them.
+// Isaac and Garet act out, in sepia, what happened in Sol Sanctum, the item
+// each part of the story turns on rising over them.
 static void scSanctumActOutSolSanctum(void)
 {
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
@@ -1800,7 +1905,8 @@ static void scSanctumActOutSolSanctum(void)
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdScriptWait(10);
     // The Mars Star rises over them.
-    scSanctumRaiseItemIcon(ITEM_MARS_STAR, toFIXED(184), toFIXED(27), toFIXED(168));
+    scSanctumRaiseItemIcon(
+        ITEM_MARS_STAR, toFIXED(184), toFIXED(27), toFIXED(168));
     fdActorFaceActor(ACTOR_GARET, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
@@ -1837,10 +1943,12 @@ static void scSanctumActOutSolSanctum(void)
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     fdScriptWait(10);
-    fdActorGet(ACTOR_HEALER)->faceActorId             = ACTOR_GARET;
-    fdActorGet(ACTOR_HEALER)->update                  = (void (*)(ACTOR *))scSanctumKeepFacingActor;
+    fdActorGet(ACTOR_HEALER)->faceActorId = ACTOR_GARET;
+    fdActorGet(ACTOR_HEALER)->update =
+        (void (*)(ACTOR *))scSanctumKeepFacingActor;
     fdActorGet(ACTOR_GARETS_GRANDFATHER)->faceActorId = ACTOR_GARET;
-    fdActorGet(ACTOR_GARETS_GRANDFATHER)->update      = (void (*)(ACTOR *))scSanctumKeepFacingActor;
+    fdActorGet(ACTOR_GARETS_GRANDFATHER)->update =
+        (void (*)(ACTOR *))scSanctumKeepFacingActor;
     fdActorWalkToAndWait(ACTOR_GARET, 196, 180);
     fdActorWalkToAndWait(ACTOR_GARET, 184, 184);
     fdActorWalkToAndWait(ACTOR_GARET, 180, 180);
@@ -1962,8 +2070,10 @@ static void scSanctumActOutSolSanctum(void)
     fdScriptWait(60);
 }
 
-// An item's menu icon leaps up from a place (16.16) and hangs where it stops, for a second in all.
-static void scSanctumRaiseItemIcon(Sint32 item, FIXED fixedX, FIXED fixedY, FIXED fixedZ)
+// An item's menu icon leaps up from a place (16.16) and hangs where it stops,
+// for a second in all.
+static void
+scSanctumRaiseItemIcon(Sint32 item, FIXED fixedX, FIXED fixedY, FIXED fixedZ)
 {
     ACTOR         *icon;
     SPR           *sprite;
@@ -1984,13 +2094,15 @@ static void scSanctumRaiseItemIcon(Sint32 item, FIXED fixedX, FIXED fixedY, FIXE
             sprite->image.palette   = 0;
             icon->velocityY         = toFIXED(2);
             icon->gravity           = toFIXED(1) / 4;
-            glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
+                                       sizeof(ICON_TRANSFER));
             mnIconDrawItem(item);
             syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
             syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
             for (frame = 0; frame < 60; frame++)
             {
-                if (icon->velocityY > -toFIXED(1) / 256 && icon->velocityY < toFIXED(1) / 256)
+                if (icon->velocityY > -toFIXED(1) / 256
+                    && icon->velocityY < toFIXED(1) / 256)
                     icon->motionFlags = 0;
                 sySynch(1);
             }
@@ -1999,8 +2111,8 @@ static void scSanctumRaiseItemIcon(Sint32 item, FIXED fixedX, FIXED fixedY, FIXE
     }
 }
 
-// A glint's update: it drifts up, twinkling between full size and three fifths, and goes once its
-// ticks run out.
+// A glint's update: it drifts up, twinkling between full size and three fifths,
+// and goes once its ticks run out.
 static void scSanctumUpdateRisingSpark(ACTOR *spark)
 {
     FIXED scale;
@@ -2022,7 +2134,8 @@ static void scSanctumUpdateRisingSpark(ACTOR *spark)
         fdActorStartScript(spark, SanctumSparkEndScript);
 }
 
-// A glint rises from beside the actor, for half a second to a second and a half.
+// A glint rises from beside the actor, for half a second to a second and a
+// half.
 static void scSanctumSpawnActorSpark(Sint32 id)
 {
     ACTOR *actor;
@@ -2037,9 +2150,10 @@ static void scSanctumSpawnActorSpark(Sint32 id)
     randomOffset  = syMathRemainderUnsigned(syRandomNext(), 20);
     x             = actor->x.fixed + toFIXED(randomOffset);
     x            -= toFIXED(10);
-    spark         = scFieldActorCreate(SPRITE_GLINT,
+    spark = scFieldActorCreate(SPRITE_GLINT,
                                x,
-                               actor->y.fixed + INTtoFIXED(syRandomNext() & 15) - toFIXED(8),
+                               actor->y.fixed + INTtoFIXED(syRandomNext() & 15)
+                                   - toFIXED(8),
                                actor->z.fixed);
     if (spark == NULL)
         return;
@@ -2052,8 +2166,8 @@ static void scSanctumSpawnActorSpark(Sint32 id)
     sprite->image.priority = actor->sprite->image.priority;
 }
 
-// Takes away the small stone counter before the altar for the quest's visits: its picture goes, and
-// its metatiles (11, 8) to (13, 9) become plain floor.
+// Takes away the small stone counter before the altar for the quest's visits:
+// its picture goes, and its metatiles (11, 8) to (13, 9) become plain floor.
 static void scSanctumRemoveCounter(void)
 {
     fdMapGridCopyMetatilesTo(0, 64, 11, 68, 3, 2);
@@ -2073,10 +2187,11 @@ static Bool scSanctumIsLeaderFacingHealer(void)
     return FALSE;
 }
 
-// Talking to the Great Healer in Vale's Sanctum: across the counter, the Sanctum's services. From
-// any other side he says that wielders of Psynergy are called Adepts, messengers of good; once the
-// party has left Vale, that his control over Psynergy has grown since he met the Wise One; once it
-// has reached Kalay, that the path to Sol Sanctum is still closed.
+// Talking to the Great Healer in Vale's Sanctum: across the counter, the
+// Sanctum's services. From any other side he says that wielders of Psynergy are
+// called Adepts, messengers of good; once the party has left Vale, that his
+// control over Psynergy has grown since he met the Wise One; once it has
+// reached Kalay, that the path to Sol Sanctum is still closed.
 static void scSanctumTalkToHealer(void)
 {
     if (scSanctumIsLeaderFacingHealer() != 0)
@@ -2096,12 +2211,13 @@ static void scSanctumTalkToHealer(void)
     fdScriptEnd();
 }
 
-// Talking to the Healer of Vault's Sanctum: across the counter, the Sanctum's services. From any
-// other side, "We will help you anytime, as long as you are pure of heart" while the gold statue is
-// missing, "It was the hand of fate that returned the gold statue" once it is back, and on the
-// later visit through Vault, that there seem to be a lot of earthquakes on Mt. Aleph. It also asks
-// Isaac again (`scSanctumAskQuestAgain`) if run during the quest's visits, whose own cue table runs
-// that directly instead.
+// Talking to the Healer of Vault's Sanctum: across the counter, the Sanctum's
+// services. From any other side, "We will help you anytime, as long as you are
+// pure of heart" while the gold statue is missing, "It was the hand of fate
+// that returned the gold statue" once it is back, and on the later visit
+// through Vault, that there seem to be a lot of earthquakes on Mt. Aleph. It
+// also asks Isaac again (`scSanctumAskQuestAgain`) if run during the quest's
+// visits, whose own cue table runs that directly instead.
 static void scSanctumTalkToVaultHealer(void)
 {
     Sint32 entrance;
@@ -2145,9 +2261,9 @@ static void scSanctumTalkToVaultHealer(void)
     fdScriptEnd();
 }
 
-// Talking to the Healer of Bilibin's Sanctum: across the counter, the Sanctum's services. From any
-// other side, that this is only a beginning while Kolima is cursed, and once the curse is lifted,
-// that it is still not safe outside town.
+// Talking to the Healer of Bilibin's Sanctum: across the counter, the Sanctum's
+// services. From any other side, that this is only a beginning while Kolima is
+// cursed, and once the curse is lifted, that it is still not safe outside town.
 static void scSanctumTalkAboutCurse(void)
 {
     if (scSanctumIsLeaderFacingHealer() != 0)
@@ -2165,9 +2281,10 @@ static void scSanctumTalkAboutCurse(void)
     fdScriptEnd();
 }
 
-// Talking to the Healer of Altin's Sanctum: across the counter, the Sanctum's services. From any
-// other side, how the water-spewing beasts appeared in the mine after the night the gems fell from
-// the sky; once the party has beaten them, that saving Altin was the hand of Fate.
+// Talking to the Healer of Altin's Sanctum: across the counter, the Sanctum's
+// services. From any other side, how the water-spewing beasts appeared in the
+// mine after the night the gems fell from the sky; once the party has beaten
+// them, that saving Altin was the hand of Fate.
 static void scSanctumTalkAboutAltinMonsters(void)
 {
     if (scSanctumIsLeaderFacingHealer() != 0)
@@ -2184,8 +2301,9 @@ static void scSanctumTalkAboutAltinMonsters(void)
     fdScriptEnd();
 }
 
-// Talking to the Healer of Xian's Sanctum: across the counter, the Sanctum's services; from any
-// other side, "I came to Xian from very distant lands to spread good will."
+// Talking to the Healer of Xian's Sanctum: across the counter, the Sanctum's
+// services; from any other side, "I came to Xian from very distant lands to
+// spread good will."
 static void scSanctumTalkAboutJourneyFromXian(void)
 {
     if (scSanctumIsLeaderFacingHealer() != 0)
@@ -2473,7 +2591,8 @@ CUE SanctumXianCues[] = {
 };
 // clang-format on
 
-// The choice cursor's offset to the right in pixels, swaying a step every two ticks.
+// The choice cursor's offset to the right in pixels, swaying a step every two
+// ticks.
 Sint32 SanctumCursorOffsets[] = {
     0,
     0,
@@ -2493,7 +2612,8 @@ Sint32 SanctumCursorOffsets[] = {
     1,
 };
 
-// A sparkle circling the Great Healer rises half a pixel a tick for 96 ticks, then is gone.
+// A sparkle circling the Great Healer rises half a pixel a tick for 96 ticks,
+// then is gone.
 Sint32 SanctumOrbitingSparkleScript[] = {
     SC_ADD(SW_Y, -toFIXED(1) / 2),
     SC_ADD(SW_TARGET_Y, -toFIXED(1) / 2),

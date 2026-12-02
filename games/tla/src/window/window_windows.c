@@ -1,20 +1,22 @@
-// The window system's setup and tilemap upload, the pool of window sprites, opening and closing
-// windows, and starting a message typing into one. Part of window.c.
+// The window system's setup and tilemap upload, the pool of window sprites,
+// opening and closing windows, and starting a message typing into one. Part of
+// window.c.
 
 void mnWindowDrawOpened(WINDOW *window);
 void mnWindowWaitZoom(void *window);
 
-// A text tile battle keeps for the bottom border's lower rows: neither taken nor shown, it is never
-// free (WIN_STATE.textTileState).
+// A text tile battle keeps for the bottom border's lower rows: neither taken
+// nor shown, it is never free (WIN_STATE.textTileState).
 #define TEXT_TILE_RESERVED 4
 
-// The tilemap uploads in five bands of four tile rows, each a bit of WIN_STATE.dirty above bit 0,
-// which asks for them all.
+// The tilemap uploads in five bands of four tile rows, each a bit of
+// WIN_STATE.dirty above bit 0, which asks for them all.
 #define TILEMAP_BANDS      5
 #define TILEMAP_BAND_SIZE  (4 * BG_SCREEN_WIDTH * sizeof(Uint16))
 #define TILEMAP_DIRTY_ALL  ((1 << (TILEMAP_BANDS + 1)) - 1)
 
-// Takes the first window sprite from the free list, or returns NULL when every sprite is in use.
+// Takes the first window sprite from the free list, or returns NULL when every
+// sprite is in use.
 WINDOW_SPR *mnWindowSpriteAcquireFree(void)
 {
     WIN_STATE  *state = WINDOW_STATE;
@@ -30,13 +32,14 @@ WINDOW_SPR *mnWindowSpriteAcquireFree(void)
     return out;
 }
 
-// Returns a window sprite to the end of the free list. A sprite from outside the window system's
-// pool is ignored.
+// Returns a window sprite to the end of the free list. A sprite from outside
+// the window system's pool is ignored.
 void mnWindowSpriteReleaseFree(WINDOW_SPR *out)
 {
     WIN_STATE *state = WINDOW_STATE;
 
-    if ((Uint32)out >= (Uint32)state->sprites && (Uint32)out < (Uint32)&state->freeSprites.head)
+    if ((Uint32)out >= (Uint32)state->sprites
+        && (Uint32)out < (Uint32)&state->freeSprites.head)
     {
         WINDOW_SPR **tail           = state->freeSprites.tailLink;
 
@@ -67,61 +70,75 @@ void mnWindowSpriteInitFreeList(void)
     state->freeSprites.tailLink = &next->next;
 }
 
-// Sets up the window system for the field (and the other screens outside battle): allocates and
-// clears its state, blanks the tilemap, frees every window sprite and starts the two per-tick
-// events, the tilemap upload and the window update.
+// Sets up the window system for the field (and the other screens outside
+// battle): allocates and clears its state, blanks the tilemap, frees every
+// window sprite and starts the two per-tick events, the tilemap upload and the
+// window update.
 void mnWindowSystemInitField(void)
 {
     WIN_STATE *state;
 
-    state = (WIN_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_WINDOW, sizeof(WIN_STATE));
+    state = (WIN_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_WINDOW,
+                                                 sizeof(WIN_STATE));
     syWordsClearEntry(state, sizeof(WIN_STATE));
     state->dirty         = 1;
     state->glyphResource = NO_GLYPH_RESOURCE;
     state->textPalette   = WINDOW_PALETTE;
-    syWordsFill(state->tilemap, sizeof(state->tilemap), WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
+    syWordsFill(state->tilemap,
+                sizeof(state->tilemap),
+                WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
     mnWindowSpriteInitFreeList();
     mnPortraitClearSlots();
     sySetEvent((Sint32)mnWindowSystemUploadTilemap, EVENT_PASS_VBLANK);
     mnWindowSystemStartFieldUpdate();
 }
 
-// Sets up the window system for battle, as mnWindowSystemInitField does for the field, starting the
-// field's window update when loadGlyphTiles is set (mnWindowSystemStartBattleUpdate).
+// Sets up the window system for battle, as mnWindowSystemInitField does for the
+// field, starting the field's window update when loadGlyphTiles is set
+// (mnWindowSystemStartBattleUpdate).
 void mnWindowSystemInitBattle(Sint32 loadGlyphTiles)
 {
     WIN_STATE *state;
     Sint32     i;
-    // Copies pixel rows 4 to 6 of tile sourceTile to rows 0 to 2 of destinationTile and clears the
-    // rest of it.
-    Sint32     mnWindowSystemCopyTileLowerRows(Uint32 sourceTile, Uint32 destinationTile)
+    // Copies pixel rows 4 to 6 of tile sourceTile to rows 0 to 2 of
+    // destinationTile and clears the rest of it.
+    Sint32     mnWindowSystemCopyTileLowerRows(Uint32 sourceTile,
+                                               Uint32 destinationTile)
     {
         sourceTile      &= TILE_NUMBER_MASK;
         destinationTile &= TILE_NUMBER_MASK;
-        syDMAXCopy(BG_CHAR_BLOCK(0) + sourceTile * TILE_SIZE_4BPP + 4 * TILE_ROW_SIZE_4BPP,
+        syDMAXCopy(BG_CHAR_BLOCK(0) + sourceTile * TILE_SIZE_4BPP
+                       + 4 * TILE_ROW_SIZE_4BPP,
                    BG_CHAR_BLOCK(0) + destinationTile * TILE_SIZE_4BPP,
                    DMA_COPY_HALFWORDS(4 * TILE_ROW_SIZE_4BPP / 2),
                    REG_DMA3);
-        return syWordsClearEntry(BG_CHAR_BLOCK(0) + destinationTile * TILE_SIZE_4BPP
+        return syWordsClearEntry(BG_CHAR_BLOCK(0)
+                                     + destinationTile * TILE_SIZE_4BPP
                                      + 3 * TILE_ROW_SIZE_4BPP,
                                  5 * TILE_ROW_SIZE_4BPP);
     }
 
-    state = (WIN_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_WINDOW, sizeof(WIN_STATE));
+    state = (WIN_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_WINDOW,
+                                                 sizeof(WIN_STATE));
     syWordsClearEntry(state, sizeof(WIN_STATE));
     state->dirty         = 1;
     state->glyphResource = NO_GLYPH_RESOURCE;
     state->battleMode    = WINDOW_BATTLE;
     state->textPalette   = WINDOW_PALETTE;
-    syWordsFillEntry(state->tilemap, sizeof(state->tilemap), WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
+    syWordsFillEntry(state->tilemap,
+                     sizeof(state->tilemap),
+                     WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
     mnWindowSpriteInitFreeList();
     sySetEvent((Sint32)mnWindowSystemUploadTilemap, EVENT_PASS_VBLANK);
     mnWindowSystemStartBattleUpdate(loadGlyphTiles);
-    // The first three text tiles take the lower rows of the bottom border tiles, and are kept from
-    // text.
-    mnWindowSystemCopyTileLowerRows(WINDOW_TILE_BORDER_BOTTOM_LEFT, TEXT_TILE_FIRST);
-    mnWindowSystemCopyTileLowerRows(WINDOW_TILE_BORDER_BOTTOM, TEXT_TILE_FIRST + 1);
-    mnWindowSystemCopyTileLowerRows(WINDOW_TILE_BORDER_BOTTOM_RIGHT, TEXT_TILE_FIRST + 2);
+    // The first three text tiles take the lower rows of the bottom border
+    // tiles, and are kept from text.
+    mnWindowSystemCopyTileLowerRows(WINDOW_TILE_BORDER_BOTTOM_LEFT,
+                                    TEXT_TILE_FIRST);
+    mnWindowSystemCopyTileLowerRows(WINDOW_TILE_BORDER_BOTTOM,
+                                    TEXT_TILE_FIRST + 1);
+    mnWindowSystemCopyTileLowerRows(WINDOW_TILE_BORDER_BOTTOM_RIGHT,
+                                    TEXT_TILE_FIRST + 2);
     {
         Uint8 mode = TEXT_TILE_RESERVED;
 
@@ -130,8 +147,8 @@ void mnWindowSystemInitBattle(Sint32 loadGlyphTiles)
     }
 }
 
-// The tilemap upload, a VBlank-pass event: copies each band of the tilemap marked in the dirty bits
-// to VRAM.
+// The tilemap upload, a VBlank-pass event: copies each band of the tilemap
+// marked in the dirty bits to VRAM.
 void mnWindowSystemUploadTilemap(void)
 {
     WIN_STATE *state = WINDOW_STATE;
@@ -154,7 +171,10 @@ void mnWindowSystemUploadTilemap(void)
             do
             {
                 if (bands & 1)
-                    syDMAXCopy(src, dest, DMA_COPY_WORDS(TILEMAP_BAND_SIZE / 4), REG_DMA3);
+                    syDMAXCopy(src,
+                               dest,
+                               DMA_COPY_WORDS(TILEMAP_BAND_SIZE / 4),
+                               REG_DMA3);
                 bands >>= 1;
                 src    += TILEMAP_BAND_SIZE;
                 dest   += TILEMAP_BAND_SIZE;
@@ -164,8 +184,9 @@ void mnWindowSystemUploadTilemap(void)
     }
 }
 
-// Erases a window's rectangle of the tilemap (x, y, width and height in tiles) and frees the text
-// tiles it showed; in battle the rows of the command window go back to its panel.
+// Erases a window's rectangle of the tilemap (x, y, width and height in tiles)
+// and frees the text tiles it showed; in battle the rows of the command window
+// go back to its panel.
 void mnWindowEraseBorderRect(Sint32 x, Sint32 y, Uint32 width, Uint32 height)
 {
     WIN_STATE *canvas = WINDOW_STATE;
@@ -218,8 +239,9 @@ void mnWindowEraseBorderRect(Sint32 x, Sint32 y, Uint32 width, Uint32 height)
     canvas->dirty = 1;
 }
 
-// Draws a window at its full size: its border, and for a text canvas window the canvas, filled with
-// colour 4 under a border when the window is bordered and transparent otherwise.
+// Draws a window at its full size: its border, and for a text canvas window the
+// canvas, filled with colour 4 under a border when the window is bordered and
+// transparent otherwise.
 void mnWindowDrawOpened(WINDOW *window)
 {
     Uint32     flags;
@@ -241,7 +263,9 @@ void mnWindowDrawOpened(WINDOW *window)
         if (WINDOW_FLAG_BORDERED_CANVAS & flags)
         {
             mnWindowDrawBorder(x, y, width, height);
-            syWordsFill(TEXT_CANVAS_VRAM, TEXT_CANVAS_SIZE, TEXT_CANVAS_BACKGROUND_WORD);
+            syWordsFill(TEXT_CANVAS_VRAM,
+                        TEXT_CANVAS_SIZE,
+                        TEXT_CANVAS_BACKGROUND_WORD);
         }
         else
         {
@@ -256,9 +280,11 @@ void mnWindowDrawOpened(WINDOW *window)
     state->dirty = 1;
 }
 
-// Opens a window at tile (x, y) of width by height tiles in the first free window slot, and returns
-// it, or NULL when all slots are in use. attributes takes the WINDOW_FLAG_ flags.
-WINDOW *mnWindowCreate(Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 attributes)
+// Opens a window at tile (x, y) of width by height tiles in the first free
+// window slot, and returns it, or NULL when all slots are in use. attributes
+// takes the WINDOW_FLAG_ flags.
+WINDOW *mnWindowCreate(
+    Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 attributes)
 {
     WINDOW *slot;
     WINDOW *found;
@@ -327,7 +353,8 @@ WINDOW *mnWindowCreate(Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 a
 // Waits until a zooming window has finished opening or closing.
 void mnWindowWaitZoom(void *window)
 {
-    if (!(WINDOW_FLAG_INSTANT & ((WINDOW *)window)->flags) && (((WINDOW *)window)->duration != 0))
+    if (!(WINDOW_FLAG_INSTANT & ((WINDOW *)window)->flags)
+        && (((WINDOW *)window)->duration != 0))
     {
         do
         {
@@ -336,9 +363,9 @@ void mnWindowWaitZoom(void *window)
     }
 }
 
-// Closes a window, its sprites and contents going at once: with instant set (callers pass
-// WINDOW_FLAG_INSTANT or 1) its rectangle is erased and its slot freed now, else its tick shrinks
-// away over WINDOW_CLOSE_TICKS.
+// Closes a window, its sprites and contents going at once: with instant set
+// (callers pass WINDOW_FLAG_INSTANT or 1) its rectangle is erased and its slot
+// freed now, else its tick shrinks away over WINDOW_CLOSE_TICKS.
 void mnWindowClose(WINDOW *window, Sint32 instant)
 {
     if (window == 0)
@@ -353,7 +380,8 @@ void mnWindowClose(WINDOW *window, Sint32 instant)
 
     if (instant != 0)
     {
-        mnWindowEraseBorderRect(window->x, window->y, window->width, window->height);
+        mnWindowEraseBorderRect(
+            window->x, window->y, window->width, window->height);
         window->sprites.head     = NULL;
         window->sprites.tailLink = NULL;
         window->width            = 0;
@@ -378,8 +406,8 @@ void mnWindowClose(WINDOW *window, Sint32 instant)
     }
 }
 
-// Clears a window's contents: redraws it empty and releases the window sprites it carries. A text
-// canvas window is left alone.
+// Clears a window's contents: redraws it empty and releases the window sprites
+// it carries. A text canvas window is left alone.
 void mnWindowSpritePrepareForRedraw(WINDOW *window)
 {
     if (!(WINDOW_FLAG_TEXT_CANVAS & window->flags))
@@ -395,8 +423,8 @@ void mnWindowSpriteRedrawSavedRect(WINDOW *window)
     mnWindowDrawBorder(window->x, window->y, window->width, window->height);
 }
 
-// Releases every window sprite in a list and empties it. sprites is the list, or a window (whose
-// sprite list comes first); NULL is ignored.
+// Releases every window sprite in a list and empties it. sprites is the list,
+// or a window (whose sprite list comes first); NULL is ignored.
 void mnWindowSpriteClearList(void *sprites)
 {
     WINDOW_SPR_LIST *list = sprites;
@@ -419,8 +447,9 @@ void mnWindowSpriteClearList(void *sprites)
     }
 }
 
-// Clears an area of a window's interior to the window fill. left, top, right and bottom are pixels
-// inside the window, and the area covers every tile they touch.
+// Clears an area of a window's interior to the window fill. left, top, right
+// and bottom are pixels inside the window, and the area covers every tile they
+// touch.
 void mnWindowClearInteriorTiles(
     const WINDOW *window, Uint32 left, Uint32 top, Uint32 right, Uint32 bottom)
 {
@@ -451,8 +480,8 @@ void mnWindowClearInteriorTiles(
     top       = y + 1;
     width     = right - x;
     height    = bottom - y;
-    // UB: mnWindowClearTextTilesInRect returns nothing; this call goes through a function type that
-    // returns Sint32.
+    // UB: mnWindowClearTextTilesInRect returns nothing; this call goes through
+    // a function type that returns Sint32.
 #if FIX_FUNCTION_SIGNATURES
     mnWindowClearTextTilesInRect(left, top, width, height);
 #else
@@ -469,7 +498,8 @@ void mnWindowClearInteriorTiles(
     state->dirty = 1;
 }
 
-// Points a list's tail link back at its last sprite, after the list has been edited by hand.
+// Points a list's tail link back at its last sprite, after the list has been
+// edited by hand.
 void mnWindowSpriteUpdateListTail(WINDOW_SPR_LIST *list)
 {
     WINDOW_SPR  *node = list->head;
@@ -489,8 +519,8 @@ void mnWindowSpriteAppendToList(WINDOW_SPR_LIST *list, WINDOW_SPR *node)
     if (list != NULL)
     {
         *list->tailLink = node;
-        // UB: the new tail is stored as node (next is its first member) through a WINDOW_SPR * view
-        // of tailLink.
+        // UB: the new tail is stored as node (next is its first member) through
+        // a WINDOW_SPR * view of tailLink.
 #if FIX_TYPE_PUNNING
         list->tailLink = &node->next;
 #else
@@ -499,8 +529,8 @@ void mnWindowSpriteAppendToList(WINDOW_SPR_LIST *list, WINDOW_SPR *node)
     }
 }
 
-// Frees a window sprite: returns it to the free list, releases its VRAM cache entry unless it is a
-// glyph, and for a portrait frees its palette slot too.
+// Frees a window sprite: returns it to the free list, releases its VRAM cache
+// entry unless it is a glyph, and for a portrait frees its palette slot too.
 void mnWindowSpriteRelease(WINDOW_SPR *entry)
 {
     mnWindowSpriteReleaseFree(entry);
@@ -509,19 +539,25 @@ void mnWindowSpriteRelease(WINDOW_SPR *entry)
         syVRAMCacheFreeEntry((Uint8)entry->index);
         if ((Uint8)entry->kind == WINDOW_SPRITE_PORTRAIT)
         {
-            WINDOW_STATE->portraitPictures[entry->sprite.oam.palette - PORTRAIT_PALETTE] =
+            WINDOW_STATE->portraitPictures[entry->sprite.oam.palette
+                                           - PORTRAIT_PALETTE] =
                 PORTRAIT_SLOT_EMPTY;
         }
     }
     entry->motion = 0;
 }
 
-// Starts a free message typing the decoded text that begins at entry into window, with the pen at
-// pixel (x, y). spacing gives each of four lines an extra gap between characters, in 1/256 pixels
-// (or none for NULL), and is copied, so the caller's array need not outlive the call; flags is kept
-// with the message (nonzero keeps the window's size from page to page).
-MESSAGE *
-mnMessageStart(WINDOW *window, Sint32 entry, Sint32 x, Sint32 y, Uint16 *spacing, Sint32 flags)
+// Starts a free message typing the decoded text that begins at entry into
+// window, with the pen at pixel (x, y). spacing gives each of four lines an
+// extra gap between characters, in 1/256 pixels (or none for NULL), and is
+// copied, so the caller's array need not outlive the call; flags is kept with
+// the message (nonzero keeps the window's size from page to page).
+MESSAGE *mnMessageStart(WINDOW *window,
+                        Sint32  entry,
+                        Sint32  x,
+                        Sint32  y,
+                        Uint16 *spacing,
+                        Sint32  flags)
 {
     WIN_STATE *state  = WINDOW_STATE;
     MESSAGE   *render = state->msgs;
@@ -569,9 +605,10 @@ mnMessageStart(WINDOW *window, Sint32 entry, Sint32 x, Sint32 y, Uint16 *spacing
 
 void     mnTextStartCanvasScroll(MESSAGE *msg);
 
-// Starts a message typing the decoded text at entry into the battle message window. A message that
-// already serves a typed-out window continues below its last line (scrolling up once both lines are
-// used) unless keepPos is set. Returns the message, or NULL when all three are busy.
+// Starts a message typing the decoded text at entry into the battle message
+// window. A message that already serves a typed-out window continues below its
+// last line (scrolling up once both lines are used) unless keepPos is set.
+// Returns the message, or NULL when all three are busy.
 MESSAGE *mnBattleMessageContinue(WINDOW *window, Sint32 entry, Sint32 keepPos)
 {
     MESSAGE *slot;
@@ -593,8 +630,8 @@ MESSAGE *mnBattleMessageContinue(WINDOW *window, Sint32 entry, Sint32 keepPos)
 
     if (selected != 0)
     {
-        // Positions are in 1/256 pixel: the first line is 10 pixels down, the second 13 pixels
-        // below it, and after the second the text scrolls up.
+        // Positions are in 1/256 pixel: the first line is 10 pixels down, the
+        // second 13 pixels below it, and after the second the text scrolls up.
         if (selected->window == 0)
         {
             selected->y      = 10 << 8;
@@ -648,11 +685,12 @@ Sint32 mnTextClearCanvas(void)
 // Fills the text canvas with the window background colour (4).
 Sint32 mnTextFillCanvasBackground(void)
 {
-    return syWordsFill(TEXT_CANVAS_VRAM, TEXT_CANVAS_SIZE, TEXT_CANVAS_BACKGROUND_WORD);
+    return syWordsFill(
+        TEXT_CANVAS_VRAM, TEXT_CANVAS_SIZE, TEXT_CANVAS_BACKGROUND_WORD);
 }
 
-// Resets the pen and text style of the first idle message, clearing the canvas when the message
-// still has a window.
+// Resets the pen and text style of the first idle message, clearing the canvas
+// when the message still has a window.
 void mnMessageResetIdle(void)
 {
     MESSAGE *slot      = WINDOW_STATE->msgs;
@@ -682,8 +720,8 @@ void mnMessageResetIdle(void)
     }
 }
 
-// Makes the message's text colour, style and line spacing the ones glyphs are drawn with, before it
-// draws its next character.
+// Makes the message's text colour, style and line spacing the ones glyphs are
+// drawn with, before it draws its next character.
 void mnMessageApplyStyle(MESSAGE *msg)
 {
     WIN_STATE *state   = WINDOW_STATE;
@@ -693,8 +731,9 @@ void mnMessageApplyStyle(MESSAGE *msg)
     state->lineSpacing = msg->lineSpacing;
 }
 
-// Starts a message scrolling its canvas up a line: 12 pixel rows, 6 a tick over two ticks
-// (mnMessageType, mnTextScrollCanvasUp), during which the message types nothing.
+// Starts a message scrolling its canvas up a line: 12 pixel rows, 6 a tick over
+// two ticks (mnMessageType, mnTextScrollCanvasUp), during which the message
+// types nothing.
 void mnTextStartCanvasScroll(MESSAGE *msg)
 {
     msg->scrollFrame = 2;

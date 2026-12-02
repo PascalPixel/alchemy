@@ -15,26 +15,28 @@ Sint32 mnPsynergyMenuRunStub(void);
 
 // The field menu's Status screen.
 Sint32 mnStatusScreenRunStub(void);
-// Turns an icon's window sprite on and copies its screen position into its OAM attributes, with no
-// affine matrix.
+// Turns an icon's window sprite on and copies its screen position into its OAM
+// attributes, with no affine matrix.
 void   mnIconShowStub(struct WINDOW_SPR *object);
 
 // The field menu's Djinn screen; returns 1 to open the field menu again.
 Sint32 mnDjinnMenuRunStub(void);
 // Describes item in window with the entry's own count.
 void   mnItemMenuDrawItemDetailsStub(void *window, Sint32 item);
-// Describes an item (an inventory entry) in window, one 8-pixel row a line, with count as its
-// count.
-void   mnItemMenuDrawItemDetailsWithCountStub(void *window, Sint32 item, Sint32 count);
+// Describes an item (an inventory entry) in window, one 8-pixel row a line,
+// with count as its count.
+void   mnItemMenuDrawItemDetailsWithCountStub(void  *window,
+                                              Sint32 item,
+                                              Sint32 count);
 // Lends HIGHLIGHT_PALETTE to the element icons.
 void   mnPaletteLoadIconsIntoHighlightStub(void);
 
-// Replaces the menu's party figures with up to four party members' figures, from party place first
-// on.
+// Replaces the menu's party figures with up to four party members' figures,
+// from party place first on.
 void   mnCreatePartyFiguresStub(Sint32 first);
 
-// Creates the first four party members' figures in a row from tile (originX, originY) inside
-// window, three tiles apart.
+// Creates the first four party members' figures in a row from tile (originX,
+// originY) inside window, three tiles apart.
 void   mnShowPartyFiguresStub(void *window, Sint32 originX, Sint32 originY);
 
 // Destroys the menu's party figures and stops placing them.

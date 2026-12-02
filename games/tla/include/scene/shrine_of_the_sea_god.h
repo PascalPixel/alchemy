@@ -7,8 +7,8 @@
 
 struct ACTOR;
 
-// A footprint of the Shrine of the Sea God (ShrineOfTheSeaGodFootprintsTable): where it lies
-// in 16.16 pixels, its scale and its turn.
+// A footprint of the Shrine of the Sea God (ShrineOfTheSeaGodFootprintsTable):
+// where it lies in 16.16 pixels, its scale and its turn.
 typedef struct SHRINE_OF_THE_SEA_GOD_SPOT
 {
     Sint32 x;
@@ -64,38 +64,38 @@ void          scShrineOfTheSeaGodEndSand(void);
 
 extern Uint32 FieldEffectMediumScript[];
 
-void          scShrineOfTheSeaGodLandBrokenBridge(struct ACTOR *actor, Sint32 base);
-void          scShrineOfTheSeaGodKeepFirstBridgeWithLeader(void);
+void scShrineOfTheSeaGodLandBrokenBridge(struct ACTOR *actor, Sint32 base);
+void scShrineOfTheSeaGodKeepFirstBridgeWithLeader(void);
 
-void          scShrineOfTheSeaGodKeepSecondBridgeWithLeader(void);
+void scShrineOfTheSeaGodKeepSecondBridgeWithLeader(void);
 
-void          scShrineOfTheSeaGodHideBlocks(void);
-void          scShrineOfTheSeaGodTrackUpperLevel(void);
-void          scShrineOfTheSeaGodLayerCrossroadsBridges(void);
+void scShrineOfTheSeaGodHideBlocks(void);
+void scShrineOfTheSeaGodTrackUpperLevel(void);
+void scShrineOfTheSeaGodLayerCrossroadsBridges(void);
 
-void          scShrineOfTheSeaGodKeepFlameOnTorch(void);
+void scShrineOfTheSeaGodKeepFlameOnTorch(void);
 
-void          scShrineOfTheSeaGodSetUpPuddle(Sint32 actorId);
+void scShrineOfTheSeaGodSetUpPuddle(Sint32 actorId);
 
-void          scShrineOfTheSeaGodInitEntrance(void);
-void          scShrineOfTheSeaGodInitSideRoom(void);
+void scShrineOfTheSeaGodInitEntrance(void);
+void scShrineOfTheSeaGodInitSideRoom(void);
 
-void          scShrineOfTheSeaGodInitCrossroads(void);
+void scShrineOfTheSeaGodInitCrossroads(void);
 
-void          scShrineOfTheSeaGodInitFootprints(void);
-void          scShrineOfTheSeaGodInitBreath(void);
+void scShrineOfTheSeaGodInitFootprints(void);
+void scShrineOfTheSeaGodInitBreath(void);
 
-void          scShrineOfTheSeaGodInitExterior(void);
+void scShrineOfTheSeaGodInitExterior(void);
 
-void          scShrineOfTheSeaGodInitBrokenBridges(void);
-void          scShrineOfTheSeaGodInitIsland(void);
+void scShrineOfTheSeaGodInitBrokenBridges(void);
+void scShrineOfTheSeaGodInitIsland(void);
 
-void          scShrineOfTheSeaGodInitStatue(void);
+void scShrineOfTheSeaGodInitStatue(void);
 
-void          scShrineOfTheSeaGodInitRightProng(void);
+void scShrineOfTheSeaGodInitRightProng(void);
 
-void          scShrineOfTheSeaGodLowerWater(void);
+void scShrineOfTheSeaGodLowerWater(void);
 
-void          scShrineOfTheSeaGodRiseOnWater(void);
+void scShrineOfTheSeaGodRiseOnWater(void);
 
 #endif

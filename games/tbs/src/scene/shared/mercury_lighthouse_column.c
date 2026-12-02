@@ -1,20 +1,22 @@
-// Mercury Lighthouse and its entrance, once Ply has been cast on the goddess: standing on the
-// pool's heart (METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_HEART) gives the leader three lights,
-// shown as a column of light over them. Each hop out onto the water (the floor's poolBehavior)
-// spends one, and a light flies ahead to hold the leader up where they land. A hop into the water
-// with no light left sinks the leader, who is put back at the heart. A stepping square
-// (METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP) takes the lights away, and Retreat removes the
-// column.
+// Mercury Lighthouse and its entrance, once Ply has been cast on the goddess:
+// standing on the pool's heart
+// (METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_HEART) gives the leader three
+// lights, shown as a column of light over them. Each hop out onto the water
+// (the floor's poolBehavior) spends one, and a light flies ahead to hold the
+// leader up where they land. A hop into the water with no light left sinks the
+// leader, who is put back at the heart. A stepping square
+// (METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP) takes the lights away, and
+// Retreat removes the column.
 
 // The lights the heart gives.
 #define MERCURY_LIGHTHOUSE_MAX_LIGHTS 3
 
-// A charging spark rises a pixel a tick for this many ticks, its scale following half a turn of
-// sine.
+// A charging spark rises a pixel a tick for this many ticks, its scale
+// following half a turn of sine.
 #define SPARK_RISE_TICKS              32
 
-// An actor script call for a charging spark: it rises with the leader, swelling and shrinking, and
-// is released after SPARK_RISE_TICKS.
+// An actor script call for a charging spark: it rises with the leader, swelling
+// and shrinking, and is released after SPARK_RISE_TICKS.
 static Bool scMercuryLighthouseRiseSpark(ACTOR *effect)
 {
     ACTOR *anchor = (ACTOR *)effect->watchedActor;
@@ -35,8 +37,8 @@ static Bool scMercuryLighthouseRiseSpark(ACTOR *effect)
     return TRUE;
 }
 
-// An actor script call for the light that flies ahead to a hop's landing metatile: it grows to
-// three quarters of its size over 16 ticks.
+// An actor script call for the light that flies ahead to a hop's landing
+// metatile: it grows to three quarters of its size over 16 ticks.
 static Bool scMercuryLighthouseGrowLight(ACTOR *actor)
 {
     Sint16 tick;
@@ -51,8 +53,8 @@ static Bool scMercuryLighthouseGrowLight(ACTOR *actor)
     return TRUE;
 }
 
-// An actor script call for a light that goes out: it swells to half as large again over 16 ticks
-// before its script releases it.
+// An actor script call for a light that goes out: it swells to half as large
+// again over 16 ticks before its script releases it.
 static Bool scMercuryLighthouseSwellLightOut(ACTOR *actor)
 {
     Sint16 tick;
@@ -67,8 +69,9 @@ static Bool scMercuryLighthouseSwellLightOut(ACTOR *actor)
     return TRUE;
 }
 
-// An actor script call for the column of light: it glides after the leader, an eighth of the way
-// each tick up to 2 pixels, and flickers white every two ticks.
+// An actor script call for the column of light: it glides after the leader, an
+// eighth of the way each tick up to 2 pixels, and flickers white every two
+// ticks.
 static Sint32 scMercuryLighthouseFollowLeader(ACTOR *actor)
 {
     ACTOR *leader;
@@ -79,24 +82,25 @@ static Sint32 scMercuryLighthouseFollowLeader(ACTOR *actor)
     Sint32 distance;
     Sint32 moveDistance;
 
-    actor->speedLimit     = toFIXED(2);
-    leader                = (ACTOR *)actor->watchedActor;
-    actor->acceleration   = toFIXED(1);
-    targetX               = leader->x.fixed;
-    targetZ               = leader->z.fixed;
-    actor->targetX        = ACTOR_NO_TARGET;
-    actor->targetY        = ACTOR_NO_TARGET;
-    actor->targetZ        = ACTOR_NO_TARGET;
+    actor->speedLimit   = toFIXED(2);
+    leader              = (ACTOR *)actor->watchedActor;
+    actor->acceleration = toFIXED(1);
+    targetX             = leader->x.fixed;
+    targetZ             = leader->z.fixed;
+    actor->targetX      = ACTOR_NO_TARGET;
+    actor->targetY      = ACTOR_NO_TARGET;
+    actor->targetZ      = ACTOR_NO_TARGET;
 
     // Measure in whole pixels first; use fixed-point precision near the leader.
-    deltaX                = (targetX - actor->x.fixed) / toFIXED(1);
-    deltaZ                = (targetZ - actor->z.fixed) / toFIXED(1);
-    distance              = (Uint16)sySquartIWRAM(deltaX * deltaX + deltaZ * deltaZ);
-    deltaX                = targetX - actor->x.fixed;
-    deltaZ                = targetZ - actor->z.fixed;
-    distance            <<= 16;
+    deltaX              = (targetX - actor->x.fixed) / toFIXED(1);
+    deltaZ              = (targetZ - actor->z.fixed) / toFIXED(1);
+    distance   = (Uint16)sySquartIWRAM(deltaX * deltaX + deltaZ * deltaZ);
+    deltaX     = targetX - actor->x.fixed;
+    deltaZ     = targetZ - actor->z.fixed;
+    distance <<= 16;
     if (distance < toFIXED(64))
-        distance = sySquartFX(syMulFX(deltaX, deltaX) + syMulFX(deltaZ, deltaZ));
+        distance =
+            sySquartFX(syMulFX(deltaX, deltaX) + syMulFX(deltaZ, deltaZ));
     moveDistance = distance / 8;
     if (moveDistance > actor->speedLimit)
         moveDistance = actor->speedLimit;
@@ -127,8 +131,8 @@ static Sint32 scMercuryLighthouseFollowLeader(ACTOR *actor)
     return 1;
 }
 
-// A pair of charging sparks rises around the leader, one in front and one behind, with
-// SE_PSYNERGY_START.
+// A pair of charging sparks rises around the leader, one in front and one
+// behind, with SE_PSYNERGY_START.
 static void scMercuryLighthouseSpawnSparkPair(void)
 {
     ACTOR *leader;
@@ -136,8 +140,8 @@ static void scMercuryLighthouseSpawnSparkPair(void)
     SPR   *sprite;
 
     leader = FieldStateWork->actors[MainRoutineStateWork.leaderActorId];
-    spark =
-        scFieldActorCreate(SPRITE_GOLDEN_RINGS, leader->x.fixed, leader->y.fixed, leader->z.fixed);
+    spark  = scFieldActorCreate(
+        SPRITE_GOLDEN_RINGS, leader->x.fixed, leader->y.fixed, leader->z.fixed);
     if (spark != NULL)
     {
         spark->groundHeight = leader->groundHeight;
@@ -153,8 +157,8 @@ static void scMercuryLighthouseSpawnSparkPair(void)
             sprite->image.priority = 1;
         }
     }
-    spark =
-        scFieldActorCreate(SPRITE_GOLDEN_RINGS, leader->x.fixed, leader->y.fixed, leader->z.fixed);
+    spark = scFieldActorCreate(
+        SPRITE_GOLDEN_RINGS, leader->x.fixed, leader->y.fixed, leader->z.fixed);
     if (spark != NULL)
     {
         spark->groundHeight = leader->groundHeight;
@@ -173,10 +177,12 @@ static void scMercuryLighthouseSpawnSparkPair(void)
     sySoundPlay(SE_PSYNERGY_START);
 }
 
-// METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_HEART, the pool's heart: the column of light appears
-// over the leader if it is not there, and grows a stage with each pair of sparks, half a second
-// apart, up to MERCURY_LIGHTHOUSE_MAX_LIGHTS. The column's metatile is where a sinking leader comes
-// back to; FLAG_NO_ENCOUNTERS_IN_AREA is set while the leader has lights.
+// METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_HEART, the pool's heart: the column
+// of light appears over the leader if it is not there, and grows a stage with
+// each pair of sparks, half a second apart, up to
+// MERCURY_LIGHTHOUSE_MAX_LIGHTS. The column's metatile is where a sinking
+// leader comes back to; FLAG_NO_ENCOUNTERS_IN_AREA is set while the leader has
+// lights.
 void scMercuryLighthouseChargeLights(void)
 {
     MERCURY_LIGHTHOUSE_LIGHTS *state;
@@ -185,7 +191,8 @@ void scMercuryLighthouseChargeLights(void)
     ACTOR                     *actor;
     Sint32                     step;
 
-    state  = *(MERCURY_LIGHTHOUSE_LIGHTS **)HEAP_SLOT_BLOCK(HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS);
+    state = *(MERCURY_LIGHTHOUSE_LIGHTS **)HEAP_SLOT_BLOCK(
+        HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS);
     leader = FieldStateWork->actors[MainRoutineStateWork.leaderActorId];
     if (state->levels < 0 || state->levels > MERCURY_LIGHTHOUSE_MAX_LIGHTS - 1)
         return;
@@ -193,8 +200,10 @@ void scMercuryLighthouseChargeLights(void)
     column = state->column;
     if (column == NULL)
     {
-        actor = scFieldActorCreate(
-            SPRITE_GOLDEN_RINGS, leader->x.fixed, leader->y.fixed + toFIXED(24), leader->z.fixed);
+        actor = scFieldActorCreate(SPRITE_GOLDEN_RINGS,
+                                   leader->x.fixed,
+                                   leader->y.fixed + toFIXED(24),
+                                   leader->z.fixed);
         if (actor != NULL)
         {
             SPR *sprite         = actor->sprite;
@@ -219,7 +228,8 @@ void scMercuryLighthouseChargeLights(void)
             column = state->column;
         }
     }
-    for (step = state->levels; step <= MERCURY_LIGHTHOUSE_MAX_LIGHTS - 1; step++)
+    for (step = state->levels; step <= MERCURY_LIGHTHOUSE_MAX_LIGHTS - 1;
+         step++)
     {
         scMercuryLighthouseSpawnSparkPair();
         sySynch(30);
@@ -233,12 +243,13 @@ void scMercuryLighthouseChargeLights(void)
     fdScriptEnd();
 }
 
-// METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP: the leader loses their lights, and the column
-// swells and fades away.
+// METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP: the leader loses their
+// lights, and the column swells and fades away.
 void scMercuryLighthouseLoseLights(void)
 {
     MERCURY_LIGHTHOUSE_LIGHTS *state =
-        *(MERCURY_LIGHTHOUSE_LIGHTS **)HEAP_SLOT_BLOCK(HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS);
+        *(MERCURY_LIGHTHOUSE_LIGHTS **)HEAP_SLOT_BLOCK(
+            HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS);
     ACTOR *column;
 
     if (state->levels == 0)
@@ -259,13 +270,15 @@ void scMercuryLighthouseLoseLights(void)
     }
 }
 
-// Pushing against the pool's edge (METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_HEART,
+// Pushing against the pool's edge
+// (METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_HEART,
 // METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_WATER and
-// METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP): the leader hops two metatiles the way the pad
-// points, unless the hop leads into the pool without a light or is blocked. A hop into the pool
-// spends a light, which flies ahead to the landing metatile; the column shrinks a stage, or goes
-// with the last light. Landing in the pool with no light under them, the leader sinks until a key
-// is pressed after half a second, and is put back at the heart.
+// METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP): the leader hops two
+// metatiles the way the pad points, unless the hop leads into the pool without
+// a light or is blocked. A hop into the pool spends a light, which flies ahead
+// to the landing metatile; the column shrinks a stage, or goes with the last
+// light. Landing in the pool with no light under them, the leader sinks until a
+// key is pressed after half a second, and is put back at the heart.
 void scMercuryLighthouseHopAcrossPool(void)
 {
     FIELD_STATE               *fieldState;
@@ -284,7 +297,8 @@ void scMercuryLighthouseHopAcrossPool(void)
     Sint32                     tick;
     FIELD_COORDINATE           pos[3];
 
-    state = *(MERCURY_LIGHTHOUSE_LIGHTS **)HEAP_SLOT_BLOCK(HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS);
+    state = *(MERCURY_LIGHTHOUSE_LIGHTS **)HEAP_SLOT_BLOCK(
+        HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS);
     fieldState       = FieldStateWork;
     actor            = fieldState->actors[MainRoutineStateWork.leaderActorId];
     motionFlags      = &actor->motionFlags;
@@ -296,13 +310,13 @@ void scMercuryLighthouseHopAcrossPool(void)
     pos[0].fixed = (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     pos[1].fixed = actor->groundHeight;
     pos[2].fixed = (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-    from         = &MAPGRID_METATILES[(pos[2].fixed / toFIXED(16) * MAPGRID_SIZE)
+    from = &MAPGRID_METATILES[(pos[2].fixed / toFIXED(16) * MAPGRID_SIZE)
                               + pos[0].fixed / toFIXED(16)];
     syVectorAddPolarOffset(toFIXED(32), angle, &pos[0].fixed);
     to = &MAPGRID_METATILES[(pos[2].fixed / toFIXED(16) * MAPGRID_SIZE)
                             + pos[0].fixed / toFIXED(16)];
-    if (from->behavior != state->poolBehavior && to->behavior == state->poolBehavior
-        && state->levels == 0)
+    if (from->behavior != state->poolBehavior
+        && to->behavior == state->poolBehavior && state->levels == 0)
         return;
 
     fdScriptStart();
@@ -319,8 +333,10 @@ void scMercuryLighthouseHopAcrossPool(void)
     if (to->behavior == state->poolBehavior && state->levels != 0)
     {
         column = state->column;
-        light  = scFieldActorCreate(
-            SPRITE_GOLDEN_RINGS, column->x.fixed, column->y.fixed, column->z.fixed);
+        light  = scFieldActorCreate(SPRITE_GOLDEN_RINGS,
+                                    column->x.fixed,
+                                    column->y.fixed,
+                                    column->z.fixed);
         if (light != NULL)
         {
             sprite              = light->sprite;
@@ -331,10 +347,12 @@ void scMercuryLighthouseHopAcrossPool(void)
             light->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
             light->speedLimit    = toFIXED(4);
             light->acceleration  = toFIXED(2);
-            scFieldActorSetMoveTargetFX(light, pos[0].fixed, pos[1].fixed, pos[2].fixed);
+            scFieldActorSetMoveTargetFX(
+                light, pos[0].fixed, pos[1].fixed, pos[2].fixed);
             if (sprite != NULL)
             {
-                fdSpriteStartAnimation(sprite, GOLDEN_RINGS_ANIMATION_POOL_LIGHT);
+                fdSpriteStartAnimation(sprite,
+                                       GOLDEN_RINGS_ANIMATION_POOL_LIGHT);
                 sprite->flags = 0;
             }
             state->poolLight = light;
@@ -349,7 +367,8 @@ void scMercuryLighthouseHopAcrossPool(void)
         }
         else if (state->column != NULL)
         {
-            fdActorSelectAnimation(state->column, GOLDEN_RINGS_ANIMATION_COLUMN(lightsLeft));
+            fdActorSelectAnimation(state->column,
+                                   GOLDEN_RINGS_ANIMATION_COLUMN(lightsLeft));
         }
     }
     fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
@@ -361,7 +380,8 @@ void scMercuryLighthouseHopAcrossPool(void)
     actor->velocityY     = toFIXED(4);
     *motionFlags        &= ACTOR_JUMP_KEEPS_MOTION;
     fdActorSetSpriteFlags(actor, 0);
-    fdActorMoveToAndWaitById(ACTOR_PARTY_LEADER, pos[0].part[0].integer, pos[2].part[0].integer);
+    fdActorMoveToAndWaitById(
+        ACTOR_PARTY_LEADER, pos[0].part[0].integer, pos[2].part[0].integer);
     fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
     sySynch(2);
     if (to->behavior != state->poolBehavior)
@@ -390,17 +410,19 @@ void scMercuryLighthouseHopAcrossPool(void)
     }
     state->rippleTimer = 0;
     fdScriptEnd();
-    fieldState->walkingDistance += syMulFX(fieldState->walkingDistanceScale, toFIXED(32));
+    fieldState->walkingDistance +=
+        syMulFX(fieldState->walkingDistanceScale, toFIXED(32));
 }
 
-// METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_WATER: while the leader stands there, a blue ripple
-// spreads from them every 10 to 39 ticks.
+// METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_WATER: while the leader stands
+// there, a blue ripple spreads from them every 10 to 39 ticks.
 void scMercuryLighthouseRippleAroundLeader(void)
 {
     MERCURY_LIGHTHOUSE_LIGHTS *state;
     ACTOR                     *leader;
 
-    state  = *(MERCURY_LIGHTHOUSE_LIGHTS **)HEAP_SLOT_BLOCK(HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS);
+    state = *(MERCURY_LIGHTHOUSE_LIGHTS **)HEAP_SLOT_BLOCK(
+        HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS);
     leader = FieldStateWork->actors[MainRoutineStateWork.leaderActorId];
     if (state->rippleTimer != 0)
     {
@@ -413,14 +435,15 @@ void scMercuryLighthouseRippleAroundLeader(void)
     }
 }
 
-// Retreat (PSYNERGY_ANYWHERE(ABILITY_RETREAT, PSYNERGY_PHASE_BEFORE_CAST)): remove the column of
-// light.
+// Retreat (PSYNERGY_ANYWHERE(ABILITY_RETREAT, PSYNERGY_PHASE_BEFORE_CAST)):
+// remove the column of light.
 static void scMercuryLighthouseRemoveColumnOnRetreat(void)
 {
-    MERCURY_LIGHTHOUSE_LIGHTS **slot = syHeapSlotAllocateEWRAM(HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS,
-                                                               sizeof(MERCURY_LIGHTHOUSE_LIGHTS *));
-    MERCURY_LIGHTHOUSE_LIGHTS  *state;
-    ACTOR                      *column;
+    MERCURY_LIGHTHOUSE_LIGHTS **slot =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS,
+                                sizeof(MERCURY_LIGHTHOUSE_LIGHTS *));
+    MERCURY_LIGHTHOUSE_LIGHTS *state;
+    ACTOR                     *column;
 
     if (slot == NULL)
         return;

@@ -1,55 +1,59 @@
-// Odyssey, a cloud swirl nothing shows, Iris's screen wipe and teardown, and the shade ramps Iris's
-// textures are filled with. Part of battle_effect.c.
+// Odyssey, a cloud swirl nothing shows, Iris's screen wipe and teardown, and
+// the shade ramps Iris's textures are filled with. Part of battle_effect.c.
 
 #define ODYSSEY_TICKS                 114
 
-// The effect's pictures: GiantSwordSheet's sword at their start, then GiantSwordBladeSheet's top
-// half of the colossal sword, then DustBlobSheet.
+// The effect's pictures: GiantSwordSheet's sword at their start, then
+// GiantSwordBladeSheet's top half of the colossal sword, then DustBlobSheet.
 #define ODYSSEY_SWORD_WIDTH           40
 #define ODYSSEY_SWORD_HEIGHT          80
 #define ODYSSEY_COLOSSAL_SWORD        PICTURE_BYTES(ODYSSEY_SWORD)
 #define ODYSSEY_COLOSSAL_SWORD_WIDTH  158
 #define ODYSSEY_COLOSSAL_SWORD_HEIGHT 56
-#define ODYSSEY_DUST_BLOB             (ODYSSEY_COLOSSAL_SWORD + PICTURE_BYTES(ODYSSEY_COLOSSAL_SWORD))
+#define ODYSSEY_DUST_BLOB                                                      \
+    (ODYSSEY_COLOSSAL_SWORD + PICTURE_BYTES(ODYSSEY_COLOSSAL_SWORD))
 
-// Where FlameGradientTexture is decoded in the map cell buffer, after FireRingTexture's 128 by 128
-// texels.
-#define ODYSSEY_FLAME_GRADIENT        (128 * 128)
+// Where FlameGradientTexture is decoded in the map cell buffer, after
+// FireRingTexture's 128 by 128 texels.
+#define ODYSSEY_FLAME_GRADIENT     (128 * 128)
 
 // The shards the hit scatters, in the map cell buffer.
-#define ODYSSEY_SHARDS                ((PARTICLE *)(RamMapMetatileBuffer + 24576))
-#define ODYSSEY_SHARD_COUNT           128
+#define ODYSSEY_SHARDS             ((PARTICLE *)(RamMapMetatileBuffer + 24576))
+#define ODYSSEY_SHARD_COUNT        128
 // The shards' canvas levels, eight from this one.
-#define ODYSSEY_SHARD_LEVEL           32
+#define ODYSSEY_SHARD_LEVEL        32
 
-// The two swords plunge onto the target ODYSSEY_SWORD_INTERVAL ticks apart from ODYSSEY_SWORD_TICK,
-// the first from above and the second from below; each strikes ODYSSEY_SWORD_PLUNGE_TICKS later and
-// stays until the colossal sword's blow.
-#define ODYSSEY_SWORDS                2
-#define ODYSSEY_SWORD_TICK            24
-#define ODYSSEY_SWORD_INTERVAL        16
-#define ODYSSEY_SWORD_PLUNGE_TICKS    8
-#define ODYSSEY_SWORD_HIT_TICK        (ODYSSEY_SWORD_TICK + ODYSSEY_SWORD_PLUNGE_TICKS)
+// The two swords plunge onto the target ODYSSEY_SWORD_INTERVAL ticks apart from
+// ODYSSEY_SWORD_TICK, the first from above and the second from below; each
+// strikes ODYSSEY_SWORD_PLUNGE_TICKS later and stays until the colossal sword's
+// blow.
+#define ODYSSEY_SWORDS             2
+#define ODYSSEY_SWORD_TICK         24
+#define ODYSSEY_SWORD_INTERVAL     16
+#define ODYSSEY_SWORD_PLUNGE_TICKS 8
+#define ODYSSEY_SWORD_HIT_TICK (ODYSSEY_SWORD_TICK + ODYSSEY_SWORD_PLUNGE_TICKS)
 // The sparks each sword's hit scatters, in its half of the particles.
-#define ODYSSEY_SWORD_SPARKS          16
+#define ODYSSEY_SWORD_SPARKS   16
 
-// The rings of light, FireRingTexture flashing out from the caster as the effect starts and from
-// the target as each sword strikes. Each is drawn for ODYSSEY_RING_TICKS: it shines for
-// ODYSSEY_RING_SHINE_TICKS, then fades 8 levels a tick.
-#define ODYSSEY_RING_TICKS            16
-#define ODYSSEY_RING_SHINE_TICKS      8
+// The rings of light, FireRingTexture flashing out from the caster as the
+// effect starts and from the target as each sword strikes. Each is drawn for
+// ODYSSEY_RING_TICKS: it shines for ODYSSEY_RING_SHINE_TICKS, then fades 8
+// levels a tick.
+#define ODYSSEY_RING_TICKS     16
+#define ODYSSEY_RING_SHINE_TICKS  8
 
 // From ODYSSEY_GATHER_TICK, two rings of light close in on the caster, each for
 // ODYSSEY_GATHER_RING_TICKS, and the caster flashes white with each.
-#define ODYSSEY_GATHER_TICK           64
-#define ODYSSEY_GATHER_RING_TICKS     11
+#define ODYSSEY_GATHER_TICK       64
+#define ODYSSEY_GATHER_RING_TICKS 11
 
-// "Pierce a foe with a colossal sword." The red haze, turned blue, scrolls behind the caster and
-// the target alone; two rings of light flash out from the caster, and two swords plunge onto the
-// target, one from above and one from below, each with a ring and a burst of sparks. Rings close in
-// on the caster, who charges (tick 84); the colossal sword sweeps across the screen (86) and
-// pierces the target (90), scattering 128 tumbling shards, and from tick 100 everything fades to
-// white before the battle's own backdrop returns.
+// "Pierce a foe with a colossal sword." The red haze, turned blue, scrolls
+// behind the caster and the target alone; two rings of light flash out from the
+// caster, and two swords plunge onto the target, one from above and one from
+// below, each with a ring and a burst of sparks. Rings close in on the caster,
+// who charges (tick 84); the colossal sword sweeps across the screen (86) and
+// pierces the target (90), scattering 128 tumbling shards, and from tick 100
+// everything fades to white before the battle's own backdrop returns.
 //
 // Abilities: Odyssey.
 void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
@@ -80,14 +84,19 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, graphics, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_GIANT_SWORD_SHEET, state->sheet, 0, 0);
-    // DEAD: DustBlobSheet, which Megiddo draws, is decoded and never drawn; the ROM keeps the load.
-    btResourceLoadAndDecompress(RESOURCE_DUST_BLOB_SHEET, state->sheet + ODYSSEY_DUST_BLOB, 1, 0);
+    // DEAD: DustBlobSheet, which Megiddo draws, is decoded and never drawn; the
+    // ROM keeps the load.
+    btResourceLoadAndDecompress(
+        RESOURCE_DUST_BLOB_SHEET, state->sheet + ODYSSEY_DUST_BLOB, 1, 0);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     // The blitter faces the caster's side.
     if (args->side == EFFECT_SIDE_ENEMIES)
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     else
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            BLITTER_MAX);
     draw[0]      = RamHeapSlots->ramCode;
     caster       = btObjectGetStub(args->user)->object;
     transition   = RamHeapSlots->battleBg;
@@ -100,21 +109,27 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
 
         if (tick == 0)
         {
-            syWordsFillEntry(canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
-            btResourceLoadAndDecompress(RESOURCE_FIRE_RING_TEXTURE, MapGridMetatileBuffer, 0, 0);
-            // DEAD: FlameGradientTexture, which Megiddo draws, is decoded and never drawn; the ROM
-            // keeps the load.
+            syWordsFillEntry(canvas,
+                             CANVAS_VIEW_BYTES,
+                             CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            btResourceLoadAndDecompress(
+                RESOURCE_FIRE_RING_TEXTURE, MapGridMetatileBuffer, 0, 0);
+            // DEAD: FlameGradientTexture, which Megiddo draws, is decoded and
+            // never drawn; the ROM keeps the load.
             btResourceLoadAndDecompress(RESOURCE_FLAME_GRADIENT_TEXTURE,
-                                        RamMapMetatileBuffer + ODYSSEY_FLAME_GRADIENT,
+                                        RamMapMetatileBuffer
+                                            + ODYSSEY_FLAME_GRADIENT,
                                         0,
                                         0);
             btGraphicsLoadGreyRamp();
             REG_BLDALPHA = EFFECT_BLEND_ADD;
-            EFFECT_FREE_PARTICLES(i, state->particles, ARRAY_COUNT(state->particles));
+            EFFECT_FREE_PARTICLES(
+                i, state->particles, ARRAY_COUNT(state->particles));
         }
 
-        // Tick 2: only the caster and the target, over the red haze turned blue: each colour's red
-        // becomes its blue and half its green, and its blue its red.
+        // Tick 2: only the caster and the target, over the red haze turned
+        // blue: each colour's red becomes its blue and half its green, and its
+        // blue its red.
         if (tick == 2)
         {
             Uint16 *palette;
@@ -123,7 +138,8 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
             list[1] = args->targets[0];
             list[2] = BATTLE_UNIT_LIST_END;
             btActorSpawnObjectsForListStub(list, 0);
-            btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, RESOURCE_RED_HAZE_BACKDROP, 0);
+            btBackgroundLoadStub(
+                BATTLE_BACKGROUND_FIXED, RESOURCE_RED_HAZE_BACKDROP, 0);
             btEffectBuildRepeatingTilemap();
             palette = (Uint16 *)&BG_PLTT_COLOR(6, 0);
             for (i = 0; i != BATTLE_BACKGROUND_COLORS; i++)
@@ -152,9 +168,12 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
 
         if (tick == 8)
         {
-            syWordsFillEntry(canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
-            // The particles are scattered here, but all are still free and each spark is placed
-            // again as its sword hits, so these places are never drawn.
+            syWordsFillEntry(canvas,
+                             CANVAS_VIEW_BYTES,
+                             CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            // The particles are scattered here, but all are still free and each
+            // spark is placed again as its sword hits, so these places are
+            // never drawn.
             particle = state->particles;
             for (i = 0; i != ARRAY_COUNT(state->particles); i++)
             {
@@ -164,8 +183,10 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
             }
         }
         if (tick == 86)
-            btResourceLoadAndDecompress(
-                RESOURCE_GIANT_SWORD_BLADE_SHEET, state->sheet + ODYSSEY_COLOSSAL_SWORD, 1, 1);
+            btResourceLoadAndDecompress(RESOURCE_GIANT_SWORD_BLADE_SHEET,
+                                        state->sheet + ODYSSEY_COLOSSAL_SWORD,
+                                        1,
+                                        1);
 
         // Tick 84: the caster charges at the target.
         if (tick == 84)
@@ -176,14 +197,18 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
             btEffectSetApproachMotion(args->user, args->targets[0], 7, 80);
         }
 
-        // Tick 90: the colossal sword's blow, and the shards scatter away from the caster.
+        // Tick 90: the colossal sword's blow, and the shards scatter away from
+        // the caster.
         if (tick == 90)
         {
             PARTICLE *shard;
 
-            syWordsFillEntry(canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFillEntry(canvas,
+                             CANVAS_VIEW_BYTES,
+                             CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             sySoundPlayStub(SE_CLATTER);
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
             state->shakeFrame = 8;
             shard             = ODYSSEY_SHARDS;
             for (i = 0; i != ODYSSEY_SHARD_COUNT; i++)
@@ -204,8 +229,8 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        // From tick 86: the colossal sword sweeps across the screen, drawn in two halves, the lower
-        // one mirrored.
+        // From tick 86: the colossal sword sweeps across the screen, drawn in
+        // two halves, the lower one mirrored.
         if (tick > 85)
         {
             Sint32 x;
@@ -229,11 +254,13 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                     ODYSSEY_COLOSSAL_SWORD_WIDTH,
                     ODYSSEY_COLOSSAL_SWORD_HEIGHT);
             if (args->side == EFFECT_SIDE_ENEMIES)
-                EFFECT_LOAD_BLITTER(
-                    HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y, BLITTER_MAX);
+                EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                    EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
+                                    BLITTER_MAX);
             else
-                EFFECT_LOAD_BLITTER(
-                    HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP, BLITTER_MAX);
+                EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                    EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
+                                    BLITTER_MAX);
             draw[1] = RamHeapSlots->ramCodePaired;
             draw[1](canvas,
                     state->sheet + ODYSSEY_COLOSSAL_SWORD,
@@ -247,7 +274,9 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
         // Until tick 89: the sparks of the swords' hits, shrinking.
         if (tick <= 89)
         {
-            for (i = 0, particle = state->particles; i != ARRAY_COUNT(state->particles); i++)
+            for (i = 0, particle = state->particles;
+                 i != ARRAY_COUNT(state->particles);
+                 i++)
             {
                 if (particle->variant >= 0)
                 {
@@ -266,13 +295,15 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        // The two swords, the second flipped, each scattering its sparks as it hits.
+        // The two swords, the second flipped, each scattering its sparks as it
+        // hits.
         for (i = 0; i != ODYSSEY_SWORDS; i++)
         {
             Sint32 start = i * ODYSSEY_SWORD_INTERVAL + ODYSSEY_SWORD_TICK;
 
             if (tick
-                == i * ODYSSEY_SWORD_INTERVAL + ODYSSEY_SWORD_TICK + ODYSSEY_SWORD_PLUNGE_TICKS / 2)
+                == i * ODYSSEY_SWORD_INTERVAL + ODYSSEY_SWORD_TICK
+                       + ODYSSEY_SWORD_PLUNGE_TICKS / 2)
                 sySoundPlayStub(SE_POWER_UP);
             if (tick == i * ODYSSEY_SWORD_INTERVAL + ODYSSEY_SWORD_HIT_TICK)
             {
@@ -296,7 +327,10 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                         angle += DEGtoANG(180);
                     }
                     spark =
-                        &state->particles[i * (ARRAY_COUNT(state->particles) / ODYSSEY_SWORDS) + k];
+                        &state->particles[i
+                                              * (ARRAY_COUNT(state->particles)
+                                                 / ODYSSEY_SWORDS)
+                                          + k];
                     spark->x         = toFIXED(to.x / 2);
                     spark->y         = toFIXED(to.y);
                     spark->velocityX = (sySin(angle) * speed) >> 6;
@@ -304,11 +338,12 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                     spark->variant   = (syRandom() & 7) + 17;
                 }
                 sySoundPlayStub(SE_IMPACT);
-                btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 64);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 64);
                 state->shakeFrame = 4;
             }
-            // Each sword plunges 16 rows a tick, the first down to row 8 and the second up to row
-            // 40, and stays there.
+            // Each sword plunges 16 rows a tick, the first down to row 8 and
+            // the second up to row 40, and stays there.
             if (tick >= start && tick <= 89)
             {
                 Sint32 age = tick - start;
@@ -328,7 +363,8 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                 }
                 else
                 {
-                    // DEAD: both arms alike; the ROM keeps the test of effect->side.
+                    // DEAD: both arms alike; the ROM keeps the test of
+                    // effect->side.
                     if (args->side == EFFECT_SIDE_ENEMIES)
                         x = to.x / 2;
                     else
@@ -339,7 +375,8 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                 {
                     if (args->side == EFFECT_SIDE_ENEMIES)
                         EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
-                                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
+                                            EFFECT_CLIP_BOUNDS
+                                                | COMPOSITE_FLIP_Y,
                                             BLITTER_MAX);
                     else
                         EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
@@ -393,7 +430,8 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                     syScale(scale, scale * 2, scale);
                     syRotX(OdysseyFlashPitches[i]);
                     syRotY(OdysseyFlashYaws[i]);
-                    btRenderTransformVertices(BattleEffectSquareCorners, projected, 4);
+                    btRenderTransformVertices(
+                        BattleEffectSquareCorners, projected, 4);
                     btRenderDrawModelList(model);
                 }
             }
@@ -408,10 +446,12 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                 // * uses.
                 Sint32 none = 0;
 
-                btEffectTintBattler(args->user, SPRITE_COLOR_WHITE, TINT_KEEP, 0, none);
+                btEffectTintBattler(
+                    args->user, SPRITE_COLOR_WHITE, TINT_KEEP, 0, none);
             }
             else if (tick == i * 8 + 76)
-                btEffectTintBattler(args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, 0, 0);
+                btEffectTintBattler(
+                    args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, 0, 0);
             if (tick >= start && tick < start + ODYSSEY_GATHER_RING_TICKS)
             {
                 Sint32 scale = toFIXED(3) - (tick - start) * (toFIXED(1) / 4);
@@ -422,14 +462,16 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                 syScale(scale, scale * 2, scale);
                 syRotX(OdysseyFlashPitches[i]);
                 syRotY(OdysseyFlashYaws[i]);
-                btRenderTransformVertices(BattleEffectSquareCorners, projected, 4);
+                btRenderTransformVertices(
+                    BattleEffectSquareCorners, projected, 4);
                 btRenderDrawModelList(model);
             }
 
             // A ring of light at the target with each sword's hit.
             start = i * ODYSSEY_SWORD_INTERVAL + ODYSSEY_SWORD_HIT_TICK;
             if (tick >= start
-                && tick < i * ODYSSEY_SWORD_INTERVAL + ODYSSEY_SWORD_HIT_TICK + ODYSSEY_RING_TICKS)
+                && tick < i * ODYSSEY_SWORD_INTERVAL + ODYSSEY_SWORD_HIT_TICK
+                              + ODYSSEY_RING_TICKS)
             {
                 Sint32 age   = tick - start;
                 Sint32 shade = ODYSSEY_RING_SHINE_TICKS * 8 - age * 8;
@@ -446,14 +488,15 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                     syScale(scale, scale * 2, scale);
                     syRotX(OdysseyFlashPitches[i]);
                     syRotY(OdysseyFlashYaws[i]);
-                    btRenderTransformVertices(BattleEffectSquareCorners, projected, 4);
+                    btRenderTransformVertices(
+                        BattleEffectSquareCorners, projected, 4);
                     btRenderDrawModelList(model);
                 }
             }
         }
 
-        // From tick 90: the shards, flat triangles in eight shades; from 100 the screen fades to
-        // white.
+        // From tick 90: the shards, flat triangles in eight shades; from 100
+        // the screen fades to white.
         if (tick > 89)
         {
             Uint8  color[1];
@@ -465,10 +508,12 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
             model->kind = MODEL_SOLID_ADDITIVE;
             if (tick > 99)
             {
-                EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, CANVAS_FILL_WORD(2));
+                EFFECT_SET_TRANSFER(
+                    state, CANVAS_COPY_AND_CLEAR, CANVAS_FILL_WORD(2));
                 btPaletteBrightenBgEntries(2, 2, 2);
             }
-            for (i = 0, particle = ODYSSEY_SHARDS; i != ODYSSEY_SHARD_COUNT; i++)
+            for (i = 0, particle = ODYSSEY_SHARDS; i != ODYSSEY_SHARD_COUNT;
+                 i++)
             {
                 color[0]     = (i & 7) + ODYSSEY_SHARD_LEVEL;
                 model->shade = (long)color;
@@ -477,10 +522,13 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                 y      = particle->y;
                 center = -toFIXED(64);
                 syTranslate(x + center, y + center, 0);
-                syScale(particle->variant * 3, particle->variant * 6, particle->variant);
+                syScale(particle->variant * 3,
+                        particle->variant * 6,
+                        particle->variant);
                 syRotX(particle->z);
                 syRotY(particle->z);
-                btRenderTransformVertices(BattleEffectTriangleCorners, projected, 3);
+                btRenderTransformVertices(
+                    BattleEffectTriangleCorners, projected, 3);
                 btRenderDrawModelList(model);
                 btParticleAdvanceWithGravity3D(particle, 62, 0);
                 particle++;
@@ -497,8 +545,9 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
     btObjectPutStub();
     transition->busy  = 0;
     BgScrollWork[1].x = savedScrollX;
-    btBackgroundLoadStub(
-        BATTLE_BACKGROUND_FIXED, RamHeapSlots->battleState->bg, BACKGROUND_DARKEN_TICKS);
+    btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED,
+                         RamHeapSlots->battleState->bg,
+                         BACKGROUND_DARKEN_TICKS);
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
 
@@ -508,18 +557,20 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
 // The swirl's colours are BG palettes 6 on, the battle background's.
 #define SWIRL_FIRST_COLOR  (6 * PALETTE_COLORS)
 
-// BG2 turns the swirl about this point of the screen, where the canvas's centre stays.
+// BG2 turns the swirl about this point of the screen, where the canvas's centre
+// stays.
 #define SWIRL_CENTER_X     (DISPLAY_WIDTH / 2)
 #define SWIRL_CENTER_Y     72
 
-// BG2 shows the swirl at about twice its size: the steps of its matrix are the 16.16 sine and
-// cosine of its turn divided by this.
+// BG2 shows the swirl at about twice its size: the steps of its matrix are the
+// 16.16 sine and cosine of its turn divided by this.
 #define SWIRL_STEP_DIVISOR 532
 
-// Unused: reached only from btEffectRunBackgroundFadeIn, which nothing refers to. A turning cloud
-// swirl on BG2: the cloud sprite sheet is drawn once into the canvas in the battle background's
-// colours and copied twice across the map buffer; then BG2 turns about the screen while BG1
-// scrolls, the palette flashes white at the start, steps toward BlueFlameSheet's colours every
+// Unused: reached only from btEffectRunBackgroundFadeIn, which nothing refers
+// to. A turning cloud swirl on BG2: the cloud sprite sheet is drawn once into
+// the canvas in the battle background's colours and copied twice across the map
+// buffer; then BG2 turns about the screen while BG1 scrolls, the palette
+// flashes white at the start, steps toward BlueFlameSheet's colours every
 // fourth tick and from tick 120 dims. B starts it over and A ends it.
 void btEffectRunCloudSwirl(BATTLE_EFFECT_PARM *args)
 {
@@ -542,16 +593,17 @@ void btEffectRunCloudSwirl(BATTLE_EFFECT_PARM *args)
     savedScrollX                   = BgScrollWork[1].x;
     transition                     = RamHeapSlots->battleBg;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(3));
-    REG_DISPCNT  = EFFECT_DISPCNT;
-    REG_BLDALPHA = EFFECT_BLEND_ADD;
-    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-    REG_BG2CNT   = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
-    REG_BG1CNT &= ~BGCNT_PRIORITY(3);
-    REG_BG1CNT |= BGCNT_PRIORITY(0);
+    REG_DISPCNT   = EFFECT_DISPCNT;
+    REG_BLDALPHA  = EFFECT_BLEND_ADD;
+    REG_BLDCNT    = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BG2CNT    = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+                  | BGCNT_SCREEN_BASE(7);
+    REG_BG1CNT   &= ~BGCNT_PRIORITY(3);
+    REG_BG1CNT   |= BGCNT_PRIORITY(0);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
-    // The cloud sprite sheet, moved to the battle background's palettes (which take
-    // EmberStreakSheet's colours), drawn into the canvas.
+    // The cloud sprite sheet, moved to the battle background's palettes (which
+    // take EmberStreakSheet's colours), drawn into the canvas.
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     sheetDraw[0] = RamHeapSlots->ramCode;
     palette      = syResourceGetTableEntry(RESOURCE_CLOUD_SWIRL_SHEET);
@@ -568,8 +620,8 @@ void btEffectRunCloudSwirl(BATTLE_EFFECT_PARM *args)
     syCloseEvent(btEffectTransferCanvas);
     syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
 
-    // The swirl itself in the canvas (colour 0 made 1, so none is clear), copied twice side by side
-    // into the map buffer.
+    // The swirl itself in the canvas (colour 0 made 1, so none is clear),
+    // copied twice side by side into the map buffer.
     btResourceLoadAndDecompress(RESOURCE_CLOUD_SWIRL_SHEET, canvas, 1, 1);
     for (i = 0; i != CANVAS_BYTES; i++)
     {
@@ -577,11 +629,13 @@ void btEffectRunCloudSwirl(BATTLE_EFFECT_PARM *args)
             canvas[i] = 1;
     }
     {
-        // One value is both the clip flags, EFFECT_CLIP_BOUNDS, and the mode, BLITTER_COPY.
+        // One value is both the clip flags, EFFECT_CLIP_BOUNDS, and the mode,
+        // BLITTER_COPY.
         Sint32 clipAndCopy = BLITTER_COPY;
 
         enabled            = 1;
-        btEffectBuildBlitter(HEAP_SLOT_RAM_CODE, 8, 7, clipAndCopy, clipAndCopy);
+        btEffectBuildBlitter(
+            HEAP_SLOT_RAM_CODE, 8, 7, clipAndCopy, clipAndCopy);
     }
     draw = RamHeapSlots->ramCode;
     sySetEvent(btEffectTransferFullScreenImage, EVENT_PASS_VBLANK);
@@ -599,33 +653,36 @@ void btEffectRunCloudSwirl(BATTLE_EFFECT_PARM *args)
             break;
 
         if (tick == 0)
-            syWordsFillEntry((void *)BG_PLTT, SHEET_PALETTE_BYTES, COLOR_PAIR(RGB_WHITE));
+            syWordsFillEntry(
+                (void *)BG_PLTT, SHEET_PALETTE_BYTES, COLOR_PAIR(RGB_WHITE));
         if (tick > 119)
             btPaletteBrightenBgEntries(-1, -1, -1);
         else if ((tick & 3) == 1)
             btEffectStepPaletteToResource(RESOURCE_BLUE_FLAME_SHEET);
         BgScrollWork[1].x = tick / 2;
 
-        // BG2 turns a 1024th of a turn a tick. Its steps are 8.8, so the 16.16 centre is scaled by
-        // Q_8_8(1) for the products to come out 16.16.
-        sine              = sySin(tick * (TRIG_TURN / 1024)) / SWIRL_STEP_DIVISOR;
-        cosine            = syCos(tick * (TRIG_TURN / 1024)) / SWIRL_STEP_DIVISOR;
+        // BG2 turns a 1024th of a turn a tick. Its steps are 8.8, so the 16.16
+        // centre is scaled by Q_8_8(1) for the products to come out 16.16.
+        sine   = sySin(tick * (TRIG_TURN / 1024)) / SWIRL_STEP_DIVISOR;
+        cosine = syCos(tick * (TRIG_TURN / 1024)) / SWIRL_STEP_DIVISOR;
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PA, cosine, IO_WRITE_HALFWORD);
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PB, sine, IO_WRITE_HALFWORD);
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PC, -sine, IO_WRITE_HALFWORD);
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PD, cosine, IO_WRITE_HALFWORD);
-        IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2X,
-                            (syMulFX(toFIXED(-SWIRL_CENTER_X) * Q_8_8(1), cosine)
-                             + syMulFX(toFIXED(-SWIRL_CENTER_Y) * Q_8_8(1), sine)
-                             + toFIXED(CANVAS_SIZE / 2))
-                                >> 8,
-                            IO_WRITE_WORD);
-        IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2Y,
-                            (syMulFX(toFIXED(-SWIRL_CENTER_X) * Q_8_8(1), -sine)
-                             + syMulFX(toFIXED(-SWIRL_CENTER_Y) * Q_8_8(1), cosine)
-                             + toFIXED(CANVAS_SIZE / 2))
-                                >> 8,
-                            IO_WRITE_WORD);
+        IO_WRITE_QUEUE_PUSH(
+            (Uint32)&REG_BG2X,
+            (syMulFX(toFIXED(-SWIRL_CENTER_X) * Q_8_8(1), cosine)
+             + syMulFX(toFIXED(-SWIRL_CENTER_Y) * Q_8_8(1), sine)
+             + toFIXED(CANVAS_SIZE / 2))
+                >> 8,
+            IO_WRITE_WORD);
+        IO_WRITE_QUEUE_PUSH(
+            (Uint32)&REG_BG2Y,
+            (syMulFX(toFIXED(-SWIRL_CENTER_X) * Q_8_8(1), -sine)
+             + syMulFX(toFIXED(-SWIRL_CENTER_Y) * Q_8_8(1), cosine)
+             + toFIXED(CANVAS_SIZE / 2))
+                >> 8,
+            IO_WRITE_WORD);
         sySynch(1);
     }
 
@@ -636,16 +693,18 @@ void btEffectRunCloudSwirl(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-// The wipe's band slides this far along BG2, from just off one edge of the screen until it has
-// passed the other.
+// The wipe's band slides this far along BG2, from just off one edge of the
+// screen until it has passed the other.
 #define WIPE_DISTANCE   192
-// The band brightens over this many columns at its left and dims over as many at its right.
+// The band brightens over this many columns at its left and dims over as many
+// at its right.
 #define WIPE_EDGE_WIDTH 32
 
-// Iris's screen wipe: a soft-edged white band, drawn once into the canvas and stretched across BG2,
-// slides over the screen from the right (side 0, a positive speed) or from the left (side 1, a
-// negative speed), speed pixels a tick. Halfway through, while the band covers the screen,
-// it calls midpoint to change the scene behind it.
+// Iris's screen wipe: a soft-edged white band, drawn once into the canvas and
+// stretched across BG2, slides over the screen from the right (side 0, a
+// positive speed) or from the left (side 1, a negative speed), speed pixels a
+// tick. Halfway through, while the band covers the screen, it calls midpoint to
+// change the scene behind it.
 void btIrisWipeScreen(Uint8 side, Uint8 speed, void (*midpoint)(void))
 {
     Sint32               scrollX;
@@ -659,13 +718,14 @@ void btIrisWipeScreen(Uint8 side, Uint8 speed, void (*midpoint)(void))
     scrollX = (side & 1) * WIPE_DISTANCE - 64;
     canvas  = RamHeapSlots->battleCanvas;
     state   = RamHeapSlots->battleEffect;
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     // CANVAS_COPY does not read the share.
     EFFECT_SET_TRANSFER(state, CANVAS_COPY, CANVAS_FADE_THREE_QUARTERS);
     REG_BG2PA = Q_8_8(0.28125); // about 3.6 times as wide
 
-    // The band, column i: rising to the brightest level over the left edge, the brightest through
-    // the middle and falling again over the right.
+    // The band, column i: rising to the brightest level over the left edge, the
+    // brightest through the middle and falling again over the right.
     for (i = 0; i != CANVAS_SIZE; i++)
     {
         for (y = 0; y != CANVAS_SIZE; y++)
@@ -678,7 +738,8 @@ void btIrisWipeScreen(Uint8 side, Uint8 speed, void (*midpoint)(void))
                 color = i * 2;
             else
             {
-                color = CANVAS_LEVEL_BRIGHTEST - ((i - (CANVAS_SIZE - WIPE_EDGE_WIDTH)) << 1);
+                color = CANVAS_LEVEL_BRIGHTEST
+                      - ((i - (CANVAS_SIZE - WIPE_EDGE_WIDTH)) << 1);
                 if (i < CANVAS_SIZE - WIPE_EDGE_WIDTH)
                     color = CANVAS_LEVEL_BRIGHTEST;
             }
@@ -694,13 +755,14 @@ void btIrisWipeScreen(Uint8 side, Uint8 speed, void (*midpoint)(void))
 
         ramp[i]      = RGB(level, level, level);
     }
-    IO_WRITE_QUEUE_PUSH(
-        (Uint32)&BG_PLTT_COLOR(0, 1), (Uint32)ramp, DMA_COPY_HALFWORDS(CANVAS_LEVEL_BRIGHTEST));
+    IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(0, 1),
+                        (Uint32)ramp,
+                        DMA_COPY_HALFWORDS(CANVAS_LEVEL_BRIGHTEST));
 
     REG_BG2X = scrollX << 8;
     // y, done with the band, now counts the slide's ticks.
-    y        = WIPE_DISTANCE / ((Sint8)speed < 0 ? -(Sint8)speed : (Sint8)speed) + 1;
-    half     = (y - 1) >> 1;
+    y = WIPE_DISTANCE / ((Sint8)speed < 0 ? -(Sint8)speed : (Sint8)speed) + 1;
+    half = (y - 1) >> 1;
     for (i = 0; i != y; i++)
     {
         scrollX  += (Sint8)speed;
@@ -712,8 +774,8 @@ void btIrisWipeScreen(Uint8 side, Uint8 speed, void (*midpoint)(void))
     syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
 }
 
-// Unused: sets the colour mode of each running animation layer of a sprite and marks it for
-// redrawing, as fdActorSetSpriteColor does for an actor's.
+// Unused: sets the colour mode of each running animation layer of a sprite and
+// marks it for redrawing, as fdActorSetSpriteColor does for an actor's.
 UNUSED void btSpriteSetColorMode(SPR *sprite, Sint32 mode)
 {
     Sint32 i;
@@ -728,8 +790,9 @@ UNUSED void btSpriteSetColorMode(SPR *sprite, Sint32 mode)
     sprite->dirty = 1;
 }
 
-// Unused: nothing calls it. Fills count bytes of table with a rising shade ramp (0 to
-// CANVAS_LEVEL_BRIGHTEST, by a step scaled by scale), then repeats it seven more times.
+// Unused: nothing calls it. Fills count bytes of table with a rising shade ramp
+// (0 to CANVAS_LEVEL_BRIGHTEST, by a step scaled by scale), then repeats it
+// seven more times.
 UNUSED void btEffectBuildShadeRamp(Uint8 *table, Uint32 count, Sint32 scale)
 {
     Uint32 step  = count * 2;
@@ -759,9 +822,12 @@ UNUSED void btEffectBuildShadeRamp(Uint8 *table, Uint32 count, Sint32 scale)
     }
 }
 
-// Unused: nothing calls it. Fills table with a shade ramp that rises over count bytes and falls
-// back, repeated repeats times.
-UNUSED void btEffectBuildShadeRampWave(Uint8 *table, Uint32 count, Uint32 repeats, Sint32 scale)
+// Unused: nothing calls it. Fills table with a shade ramp that rises over count
+// bytes and falls back, repeated repeats times.
+UNUSED void btEffectBuildShadeRampWave(Uint8 *table,
+                                       Uint32 count,
+                                       Uint32 repeats,
+                                       Sint32 scale)
 {
     Sint32 total = 0;
     Uint32 step  = count * 2;
@@ -793,7 +859,10 @@ UNUSED void btEffectBuildShadeRampWave(Uint8 *table, Uint32 count, Uint32 repeat
 }
 
 // As btEffectBuildShadeRampWave, at twice the step.
-void btEffectBuildSteepShadeRampWave(Uint8 *table, Uint32 count, Uint32 repeats, Sint32 scale)
+void btEffectBuildSteepShadeRampWave(Uint8 *table,
+                                     Uint32 count,
+                                     Uint32 repeats,
+                                     Sint32 scale)
 {
     Sint32 total = 0;
     Uint32 step  = count * 2;
@@ -825,9 +894,10 @@ void btEffectBuildSteepShadeRampWave(Uint8 *table, Uint32 count, Uint32 repeats,
     }
 }
 
-// Iris's teardown: sets each target back on the ground at the battle origin with the usual bounce,
-// frees the battle background, centres the projection again, reloads the sprites' basic colours and
-// brings back the battle's own backdrop.
+// Iris's teardown: sets each target back on the ground at the battle origin
+// with the usual bounce, frees the battle background, centres the projection
+// again, reloads the sprites' basic colours and brings back the battle's own
+// backdrop.
 void btIrisRestoreBattle(void)
 {
     BATTLE_EFFECT_STATE     *state      = RamHeapSlots->battleEffect;
@@ -837,7 +907,8 @@ void btIrisRestoreBattle(void)
 
     for (i = 0; i != state->args->targetCount; i++)
     {
-        MOTION_OBJECT *object = btObjectGetStub(state->args->targets[i])->object;
+        MOTION_OBJECT *object =
+            btObjectGetStub(state->args->targets[i])->object;
 
         SET_POSITION(object, 0, toFIXED(120), 0);
         object->verticalMotionStrength = BATTLE_UNIT_GRAVITY;
@@ -847,7 +918,8 @@ void btIrisRestoreBattle(void)
     ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
     syPaletteLoadBasicSpriteColors();
-    btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, battle->bg, BACKGROUND_DARKEN_TICKS);
+    btBackgroundLoadStub(
+        BATTLE_BACKGROUND_FIXED, battle->bg, BACKGROUND_DARKEN_TICKS);
 }
 
 #undef ODYSSEY_TICKS

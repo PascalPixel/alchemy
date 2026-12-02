@@ -4,8 +4,8 @@
 #include "game/character_ids.h"
 #include "window/window.h"
 
-// A sprite's pulse, as a scale where 256 is its normal size: it swells to 1.5 times and back over
-// 32 steps.
+// A sprite's pulse, as a scale where 256 is its normal size: it swells to 1.5
+// times and back over 32 steps.
 // clang-format off
 const Uint16 WindowSpriteBounceScales[32] = {
     256, 256, 260, 266, 274, 284, 294, 306,

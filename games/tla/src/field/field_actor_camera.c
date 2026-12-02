@@ -1,14 +1,15 @@
-// The actor camera: placing every actor's sprites on screen each tick under the scrolling or the
-// fixed camera. Part of field.c.
+// The actor camera: placing every actor's sprites on screen each tick under the
+// scrolling or the fixed camera. Part of field.c.
 
 // The sprite priority an actor takes on the metatile under a point.
-#define METATILE_PRIORITY(metatiles, x, z)                                                         \
+#define METATILE_PRIORITY(metatiles, x, z)                                     \
     ((metatiles)[(FIELD_METATILE(z) << 7) + FIELD_METATILE(x)].actorPriority)
 // The map layer an actor takes on the metatile under a point, plus one.
-#define METATILE_LAYER(metatiles, x, z)                                                            \
+#define METATILE_LAYER(metatiles, x, z)                                        \
     ((metatiles)[(FIELD_METATILE(z) << 7) + FIELD_METATILE(x)].actorLayer)
 
-// Each tick, with the scrolling camera: places every actor's sprite on the screen.
+// Each tick, with the scrolling camera: places every actor's sprite on the
+// screen.
 void fdActorSystemPlaceSprites(void)
 {
     // Unused, as in The Broken Seal.
@@ -62,7 +63,8 @@ void fdActorSystemPlaceSprites(void)
                 continue;
             if (kind != ACTOR_SPRITE_ONE)
                 continue;
-            if (system->suspended != 0 && !(actor->retainSpriteCache & ACTOR_KEEP_SPRITE_VRAM))
+            if (system->suspended != 0
+                && !(actor->retainSpriteCache & ACTOR_KEEP_SPRITE_VRAM))
             {
                 SPR *frozen = actor->sprite;
 
@@ -74,26 +76,30 @@ void fdActorSystemPlaceSprites(void)
             dx        = actor->x.fixed - viewX;
             dz        = actor->z.fixed - viewZ;
             screenTop = dz - actor->y.fixed;
-            // The ROM keeps &actor->priorityFlags in a stack slot of its own, ordered among the
-            // declared locals' slots and above the slot the loop body's first statements create.
-            // Reload orders slots by pseudo number, so the source declared a local holding this
+            // The ROM keeps &actor->priorityFlags in a stack slot of its own,
+            // ordered among the declared locals' slots and above the slot the
+            // loop body's first statements create. Reload orders slots by
+            // pseudo number, so the source declared a local holding this
             // address; its type, name and spelling here are not known.
-            if (dx > -toFIXED(32) && dx < toFIXED(272) && screenTop > -toFIXED(32)
-                && screenTop < toFIXED(224) &&
+            if (dx > -toFIXED(32) && dx < toFIXED(272)
+                && screenTop > -toFIXED(32) && screenTop < toFIXED(224) &&
 
                 (priorityFlags = &actor->priorityFlags,
                  !(*priorityFlags & ACTOR_PRIORITY_NOT_DRAWN)))
             {
-                // &actor->layer in a declared local, by the same stack-slot evidence as
-                // priorityFlags above; its type and name are not known.
+                // &actor->layer in a declared local, by the same stack-slot
+                // evidence as priorityFlags above; its type and name are not
+                // known.
                 standingLayer = &actor->layer;
                 layer         = *standingLayer & 3;
                 metatiles     = map->layers[layer].metatiles;
-                // The sprite takes the priority of the metatiles under its feet: 7 pixels left of
-                // its middle and 6 right where the ground is level with its own, and its middle.
-                // With none, it takes the map's base priority, or one further back where the ground
-                // a metatile in front, or two metatiles in front less a metatile's height, rises
-                // above its own; with ACTOR_PRIORITY_IGNORES_RISES, it keeps its own.
+                // The sprite takes the priority of the metatiles under its
+                // feet: 7 pixels left of its middle and 6 right where the
+                // ground is level with its own, and its middle. With none, it
+                // takes the map's base priority, or one further back where the
+                // ground a metatile in front, or two metatiles in front less a
+                // metatile's height, rises above its own; with
+                // ACTOR_PRIORITY_IGNORES_RISES, it keeps its own.
                 if (*priorityFlags & ACTOR_PRIORITY_AUTOMATIC)
                 {
                     probeX        = actor->x.fixed - toFIXED(7);
@@ -106,40 +112,62 @@ void fdActorSystemPlaceSprites(void)
                     {
                         basePriority = &map->basePriority;
                         priority     = *basePriority;
-                        if (fdMapGridGetTerrainHeight(layer, probeX, feetZ) == actor->groundHeight)
+                        if (fdMapGridGetTerrainHeight(layer, probeX, feetZ)
+                            == actor->groundHeight)
                         {
-                            leftPriority = METATILE_PRIORITY(metatiles, probeX, feetZ);
-                            height       = FIXEDtoINT(fdMapGridGetTerrainHeight(
-                                layer, probeX, feetZ + toFIXED(MAPGRID_METATILE_PIXELS)));
-                            rise         = FIXEDtoINT(fdMapGridGetTerrainHeight(
-                                       layer, probeX, feetZ + toFIXED(2 * MAPGRID_METATILE_PIXELS)))
-                                 - MAPGRID_METATILE_PIXELS;
+                            leftPriority =
+                                METATILE_PRIORITY(metatiles, probeX, feetZ);
+                            height = FIXEDtoINT(fdMapGridGetTerrainHeight(
+                                layer,
+                                probeX,
+                                feetZ + toFIXED(MAPGRID_METATILE_PIXELS)));
+                            rise =
+                                FIXEDtoINT(fdMapGridGetTerrainHeight(
+                                    layer,
+                                    probeX,
+                                    feetZ
+                                        + toFIXED(2 * MAPGRID_METATILE_PIXELS)))
+                                - MAPGRID_METATILE_PIXELS;
                             if (rise > height)
                                 height = rise;
                             if (height > feetHeight)
                                 priority = map->basePriority + 1;
                         }
                         probeX += toFIXED(13);
-                        if (fdMapGridGetTerrainHeight(layer, probeX, feetZ) == actor->groundHeight)
+                        if (fdMapGridGetTerrainHeight(layer, probeX, feetZ)
+                            == actor->groundHeight)
                         {
-                            rightPriority = METATILE_PRIORITY(metatiles, probeX, feetZ);
-                            height        = FIXEDtoINT(fdMapGridGetTerrainHeight(
-                                layer, probeX, feetZ + toFIXED(MAPGRID_METATILE_PIXELS)));
-                            rise          = FIXEDtoINT(fdMapGridGetTerrainHeight(
-                                       layer, probeX, feetZ + toFIXED(2 * MAPGRID_METATILE_PIXELS)))
-                                 - MAPGRID_METATILE_PIXELS;
+                            rightPriority =
+                                METATILE_PRIORITY(metatiles, probeX, feetZ);
+                            height = FIXEDtoINT(fdMapGridGetTerrainHeight(
+                                layer,
+                                probeX,
+                                feetZ + toFIXED(MAPGRID_METATILE_PIXELS)));
+                            rise =
+                                FIXEDtoINT(fdMapGridGetTerrainHeight(
+                                    layer,
+                                    probeX,
+                                    feetZ
+                                        + toFIXED(2 * MAPGRID_METATILE_PIXELS)))
+                                - MAPGRID_METATILE_PIXELS;
                             if (rise > height)
                                 height = rise;
                             if (height > feetHeight)
                                 priority = map->basePriority + 1;
                         }
-                        probeX         -= toFIXED(6);
-                        middlePriority  = METATILE_PRIORITY(metatiles, probeX, feetZ);
-                        height          = FIXEDtoINT(fdMapGridGetTerrainHeight(
-                            layer, probeX, feetZ + toFIXED(MAPGRID_METATILE_PIXELS)));
-                        rise            = FIXEDtoINT(fdMapGridGetTerrainHeight(
-                                   layer, probeX, feetZ + toFIXED(2 * MAPGRID_METATILE_PIXELS)))
-                             - MAPGRID_METATILE_PIXELS;
+                        probeX -= toFIXED(6);
+                        middlePriority =
+                            METATILE_PRIORITY(metatiles, probeX, feetZ);
+                        height = FIXEDtoINT(fdMapGridGetTerrainHeight(
+                            layer,
+                            probeX,
+                            feetZ + toFIXED(MAPGRID_METATILE_PIXELS)));
+                        rise =
+                            FIXEDtoINT(fdMapGridGetTerrainHeight(
+                                layer,
+                                probeX,
+                                feetZ + toFIXED(2 * MAPGRID_METATILE_PIXELS)))
+                            - MAPGRID_METATILE_PIXELS;
                         if (rise > height)
                             height = rise;
                         if (height > feetHeight)
@@ -147,16 +175,23 @@ void fdActorSystemPlaceSprites(void)
                     }
                     else
                     {
-                        if (actor->groundHeight == fdMapGridGetTerrainHeight(layer, probeX, feetZ))
-                            leftPriority = METATILE_PRIORITY(metatiles, probeX, feetZ);
+                        if (actor->groundHeight
+                            == fdMapGridGetTerrainHeight(layer, probeX, feetZ))
+                            leftPriority =
+                                METATILE_PRIORITY(metatiles, probeX, feetZ);
                         probeX += toFIXED(13);
-                        if (actor->groundHeight == fdMapGridGetTerrainHeight(layer, probeX, feetZ))
-                            rightPriority = METATILE_PRIORITY(metatiles, probeX, feetZ);
-                        probeX         -= toFIXED(6);
-                        middlePriority  = METATILE_PRIORITY(metatiles, probeX, feetZ);
+                        if (actor->groundHeight
+                            == fdMapGridGetTerrainHeight(layer, probeX, feetZ))
+                            rightPriority =
+                                METATILE_PRIORITY(metatiles, probeX, feetZ);
+                        probeX -= toFIXED(6);
+                        middlePriority =
+                            METATILE_PRIORITY(metatiles, probeX, feetZ);
                     }
-                    // An odd priority is preferred: the left's, the right's, the middle's.
-                    if (leftPriority != 0 || rightPriority != 0 || middlePriority != 0)
+                    // An odd priority is preferred: the left's, the right's,
+                    // the middle's.
+                    if (leftPriority != 0 || rightPriority != 0
+                        || middlePriority != 0)
                     {
                         priority = leftPriority;
                         if (!(priority & 1))
@@ -167,7 +202,8 @@ void fdActorSystemPlaceSprites(void)
                                 priority = middlePriority;
                         }
                     }
-                    if (priority != 0 && actor->spriteStorageKind == ACTOR_SPRITE_ONE)
+                    if (priority != 0
+                        && actor->spriteStorageKind == ACTOR_SPRITE_ONE)
                     {
                         SPR *placed = actor->sprite;
 
@@ -177,7 +213,8 @@ void fdActorSystemPlaceSprites(void)
                         placed->shadow.priority = priority;
                     }
                 }
-                layerPlusOne = METATILE_LAYER(metatiles, actor->x.fixed, actor->z.fixed);
+                layerPlusOne =
+                    METATILE_LAYER(metatiles, actor->x.fixed, actor->z.fixed);
                 if (layerPlusOne != 0)
                     *standingLayer = layerPlusOne - 1;
                 scale.x            = syMulFX(actor->scaleX, sprite->scale);
@@ -199,11 +236,17 @@ void fdActorSystemPlaceSprites(void)
                     point.groundHeight += toFIXED(320);
                 }
                 if (*priorityFlags & ACTOR_PRIORITY_OWN_DEPTH)
-                    fdRenderApplyProjectedPlacementAtDepth(
-                        sprite, &point, scale.values, actor->facing, actor->sceneByte);
+                    fdRenderApplyProjectedPlacementAtDepth(sprite,
+                                                           &point,
+                                                           scale.values,
+                                                           actor->facing,
+                                                           actor->sceneByte);
                 else
                     fdRenderApplyProjectedPlacement(
-                        sprite, sySpritePlacementValues(&point), scale.values, actor->facing);
+                        sprite,
+                        sySpritePlacementValues(&point),
+                        scale.values,
+                        actor->facing);
                 continue;
             }
             if (actor->retainSpriteCache & ACTOR_COMPOSE_OFF_SCREEN)
@@ -236,8 +279,8 @@ void fdActorSystemPlaceSprites(void)
     syHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
 }
 
-// The fixed camera, on the World Map and in battle: each tick it places every actor's sprites,
-// facing them by the angle from the eye to the target.
+// The fixed camera, on the World Map and in battle: each tick it places every
+// actor's sprites, facing them by the angle from the eye to the target.
 
 // Unused: returns 1.
 UNUSED Sint32 fdActorCameraReturnTrue(void)
@@ -245,9 +288,9 @@ UNUSED Sint32 fdActorCameraReturnTrue(void)
     return 1;
 }
 
-// Places an actor's sprite (unless ACTOR_PRIORITY_NOT_DRAWN hides it) or each of its group's four
-// sprites, turned by angle. While battle commands are chosen (FLAG_CHOOSING_COMMANDS) the sprites
-// are drawn at 1.0 scale.
+// Places an actor's sprite (unless ACTOR_PRIORITY_NOT_DRAWN hides it) or each
+// of its group's four sprites, turned by angle. While battle commands are
+// chosen (FLAG_CHOOSING_COMMANDS) the sprites are drawn at 1.0 scale.
 void fdActorPlaceSprites(ACTOR *actor, Sint32 angle)
 {
     const Sint32 *scale = &actor->scaleX;
@@ -273,17 +316,20 @@ void fdActorPlaceSprites(ACTOR *actor, Sint32 angle)
             {
                 sprite = *sprites++;
                 if (sprite != NULL)
-                    fdRenderPlaceProjectedSprite(
-                        sprite, &actor->x.fixed, scale, actor->facing + angle, actor->layer);
+                    fdRenderPlaceProjectedSprite(sprite,
+                                                 &actor->x.fixed,
+                                                 scale,
+                                                 actor->facing + angle,
+                                                 actor->layer);
             }
             break;
         case ACTOR_SPRITE_NONE: break;
     }
 }
 
-// Each tick, with the fixed camera: places every actor in use, from the 64th down. While battle
-// commands are chosen (FLAG_CHOOSING_COMMANDS) it uses the fixed view matrix and turns the actors
-// by an eighth of a turn less.
+// Each tick, with the fixed camera: places every actor in use, from the 64th
+// down. While battle commands are chosen (FLAG_CHOOSING_COMMANDS) it uses the
+// fixed view matrix and turns the actors by an eighth of a turn less.
 void fdActorSystemProjectSprites(void)
 {
     ACTOR_CAMERA_FIXED *camera = RamHeapSlots->cameraState;
@@ -293,7 +339,8 @@ void fdActorSystemProjectSprites(void)
     ACTOR              *actor;
     Sint32              angle;
     Sint32              i;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
+    // touches.
     ACTOR_CAMERA_POINT  unused;
 
     RENDER_LOAD_DECODER();
@@ -303,7 +350,8 @@ void fdActorSystemProjectSprites(void)
         eye = camera->followEye;
     if (camera->followPos != NULL)
         target = camera->followPos;
-    angle        = (Sint16)syAtan(FIXEDtoINT(eye->x - target->x), FIXEDtoINT(eye->z - target->z));
+    angle        = (Sint16)syAtan(FIXEDtoINT(eye->x - target->x),
+                                  FIXEDtoINT(eye->z - target->z));
     system->used = 0;
     if (syGameFlagGet(FLAG_CHOOSING_COMMANDS))
     {

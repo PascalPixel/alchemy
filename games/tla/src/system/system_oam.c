@@ -6,16 +6,17 @@ enum
     RENDER_DEPTH_SLOT_COUNT = 256 // depth slots a sprite is linked into
 };
 
-// Starts a new tick of sprites: frees the affine matrices and clears the masks of the depth slots
-// sprites are linked into, a bit a slot.
+// Starts a new tick of sprites: frees the affine matrices and clears the masks
+// of the depth slots sprites are linked into, a bit a slot.
 void syOAMResetTick(void)
 {
     OamMatrixCount = 0;
     syWordsClearEntry(OamDepthMasks, RENDER_DEPTH_SLOT_COUNT / 8);
 }
 
-// Hands out the next OAM affine matrix for a sprite drawn with `src`'s scale and rotation and fills
-// it in. Returns the matrix number, or the last (OBJ_AFFINE_MATRIX_COUNT - 1) when all are taken.
+// Hands out the next OAM affine matrix for a sprite drawn with `src`'s scale
+// and rotation and fills it in. Returns the matrix number, or the last
+// (OBJ_AFFINE_MATRIX_COUNT - 1) when all are taken.
 Sint32 syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
 {
     OAM_MATRIX *matrix;
@@ -37,9 +38,9 @@ Sint32 syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
     OamMatrixCount = index + 1;
     if ((xScale == yScale || xScale == -yScale) && angle == 0)
     {
-        // Unrotated and evenly scaled (or mirrored): pa and pd are the scale's reciprocals
-        // (toFIXED(1) / scale, the 8.8 inverse of an 8.8 scale), pb and pc 0, two halfwords to a
-        // row.
+        // Unrotated and evenly scaled (or mirrored): pa and pd are the scale's
+        // reciprocals (toFIXED(1) / scale, the 8.8 inverse of an 8.8 scale), pb
+        // and pc 0, two halfwords to a row.
         Sint32 reciprocal;
         Sint32 xReciprocal;
 
@@ -53,7 +54,8 @@ Sint32 syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
     }
     else
     {
-        // The inverse of rotate-then-scale: a 16.16 sine over an 8.8 scale is an 8.8 coefficient.
+        // The inverse of rotate-then-scale: a 16.16 sine over an 8.8 scale is
+        // an 8.8 coefficient.
         FIXED sine;
         FIXED cosine;
 
@@ -71,8 +73,8 @@ Sint32 syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
     return index;
 }
 
-// As syOAMAddSpriteAtDepth, with the depth clamped below OAM_DEPTH_WINDOW, so that the sprite stays
-// behind the windows' sprites.
+// As syOAMAddSpriteAtDepth, with the depth clamped below OAM_DEPTH_WINDOW, so
+// that the sprite stays behind the windows' sprites.
 void syOAMAddSpriteAtDepthClamped(void *entry, Sint32 slot)
 {
     Uint8 *mask;

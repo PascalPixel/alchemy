@@ -1,18 +1,26 @@
-// The element tables: class series by element, element power and resistance by level, the enemies'
-// element presets, the power and resistance curve, and the dragons and sea creatures two weapons'
-// effects look for. Part of game.c.
+// The element tables: class series by element, element power and resistance by
+// level, the enemies' element presets, the power and resistance curve, and the
+// dragons and sea creatures two weapons' effects look for. Part of game.c.
 
-// The class series by a character's strongest and second element, read as [strongest][second]; The
-// Broken Seal's ClassSeriesByElements.
+// The class series by a character's strongest and second element, read as
+// [strongest][second]; The Broken Seal's ClassSeriesByElements.
 const Sint32 ClassSeriesByElements[4][4] = {
-    {CLASS_SERIES_SQUIRE, CLASS_SERIES_SWORDSMAN,  CLASS_SERIES_BRUTE,   CLASS_SERIES_APPRENTICE},
-    {CLASS_SERIES_SEER,   CLASS_SERIES_WATER_SEER, CLASS_SERIES_PILGRIM, CLASS_SERIES_HERMIT    },
-    {CLASS_SERIES_BRUTE,  CLASS_SERIES_SWORDSMAN,  CLASS_SERIES_GUARD,   CLASS_SERIES_APPRENTICE},
-    {CLASS_SERIES_SEER,   CLASS_SERIES_HERMIT,     CLASS_SERIES_PILGRIM, CLASS_SERIES_WIND_SEER },
+    {CLASS_SERIES_SQUIRE,
+     CLASS_SERIES_SWORDSMAN,  CLASS_SERIES_BRUTE,
+     CLASS_SERIES_APPRENTICE},
+    {CLASS_SERIES_SEER,
+     CLASS_SERIES_WATER_SEER, CLASS_SERIES_PILGRIM,
+     CLASS_SERIES_HERMIT    },
+    {CLASS_SERIES_BRUTE,
+     CLASS_SERIES_SWORDSMAN,  CLASS_SERIES_GUARD,
+     CLASS_SERIES_APPRENTICE},
+    {CLASS_SERIES_SEER,
+     CLASS_SERIES_HERMIT,     CLASS_SERIES_PILGRIM,
+     CLASS_SERIES_WIND_SEER },
 };
 
-// The elemental power and resistance of each element level, 0 to 15; The Broken Seal's
-// ElementPowerResistByLevel.
+// The elemental power and resistance of each element level, 0 to 15; The Broken
+// Seal's ElementPowerResistByLevel.
 const ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[16] = {
     {75,  85 },
     {80,  90 },
@@ -588,8 +596,9 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
 };
 // clang-format on
 
-// The element power and resistance curve, the same in both games: pairs of an input and its value
-// in 256ths, from 200 down to -200, between which gmBattleGetElementMultiplier interpolates.
+// The element power and resistance curve, the same in both games: pairs of an
+// input and its value in 256ths, from 200 down to -200, between which
+// gmBattleGetElementMultiplier interpolates.
 const Sint16 ElementPowerResistCurve[5][2] = {
     {200,  256 },
     {100,  128 },
@@ -598,8 +607,9 @@ const Sint16 ElementPowerResistCurve[5][2] = {
     {-200, -256},
 };
 
-// The dragons, by enemy id: the Hydras, Serpents, Dinos, Dragons, Lizards, Chimeras and the Doom
-// Dragon. Raiden's Wrath (the Cloud Brand's unleash) takes effect only on these (gmEnemyIsDragon).
+// The dragons, by enemy id: the Hydras, Serpents, Dinos, Dragons, Lizards,
+// Chimeras and the Doom Dragon. Raiden's Wrath (the Cloud Brand's unleash)
+// takes effect only on these (gmEnemyIsDragon).
 const Uint16 EnemyDragonIds[DRAGON_ENEMY_COUNT] = {
     ENEMY_AQUA_HYDRA,
     ENEMY_HYDRA,
@@ -650,9 +660,10 @@ const Uint16 EnemyDragonIds[DRAGON_ENEMY_COUNT] = {
     ENEMY_DOOM_DRAGON_I,
 };
 
-// The sea creatures, by enemy id: the Cuttles, Jellies, Hydras, Poseidon, the shells and urchins,
-// the Mermen, the sea Dragons, the Seabirds, the Lizard Men and the Kraken. The Trident's use takes
-// effect only on these (gmEnemyIsSeaCreature).
+// The sea creatures, by enemy id: the Cuttles, Jellies, Hydras, Poseidon, the
+// shells and urchins, the Mermen, the sea Dragons, the Seabirds, the Lizard Men
+// and the Kraken. The Trident's use takes effect only on these
+// (gmEnemyIsSeaCreature).
 const Uint16 EnemySeaCreatureIds[SEA_CREATURE_ENEMY_COUNT] = {
     ENEMY_CUTTLE,        ENEMY_CALAMAR,      ENEMY_MAN_O_WAR,
     ENEMY_AQUA_JELLY,    ENEMY_AQUA_HYDRA,   ENEMY_HYDRA,

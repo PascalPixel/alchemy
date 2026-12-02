@@ -1,14 +1,16 @@
 // The battle Djinn menu. Part of screens.c.
 
-// A recovering Djinni's turns left: its digits and their x in the list, in pixels.
-#define DJINN_RECOVERY_DIGITS             JAPANESE_OR(2, 1)
-#define DJINN_RECOVERY_X                  JAPANESE_OR(40, 48)
+// A recovering Djinni's turns left: its digits and their x in the list, in
+// pixels.
+#define DJINN_RECOVERY_DIGITS JAPANESE_OR(2, 1)
+#define DJINN_RECOVERY_X      JAPANESE_OR(40, 48)
 
 // The party status window's layout, whose Djinn column the menu blinks.
-#define PARTY_STATUS_LAYOUT               (*(PARTY_STAT_WINDOW **)PartyStatusState)
+#define PARTY_STATUS_LAYOUT   (*(PARTY_STAT_WINDOW **)PartyStatusState)
 
-// A battle Djinn entry packs a Djinni's DJINN_COMMAND (bits 11..8 its element, 7..0 its number in
-// the element, DJINN_COMMAND_INDEX), its standby bit and its recovery turns.
+// A battle Djinn entry packs a Djinni's DJINN_COMMAND (bits 11..8 its element,
+// 7..0 its number in the element, DJINN_COMMAND_INDEX), its standby bit and its
+// recovery turns.
 #define BATTLE_DJINN_ENTRY_ELEMENT(entry) (((entry) & 0xf00) >> 8)
 // The Djinni is on standby or recovering, not Set.
 #define BATTLE_DJINN_ENTRY_STANDBY        0x10000
@@ -17,11 +19,12 @@
 #define BATTLE_DJINN_ENTRY_RECOVERY_SHIFT 17
 #define BATTLE_DJINN_ENTRY_END            0x80000000 // ends the list
 
-// The battle Djinn menu for unit `member`: its Djinn in element and number order, five to a page,
-// set ones plain, standby ones in TEXT_COLOR_RED and recovering ones in TEXT_COLOR_YELLOW with
-// their turns, the one under the cursor described above the list with its change preview beside it
-// (mnBattleDjinnMenuShowChangePreview; holding R shows the Psynergy pages, Left and Right turn
-// them).
+// The battle Djinn menu for unit `member`: its Djinn in element and number
+// order, five to a page, set ones plain, standby ones in TEXT_COLOR_RED and
+// recovering ones in TEXT_COLOR_YELLOW with their turns, the one under the
+// cursor described above the list with its change preview beside it
+// (mnBattleDjinnMenuShowChangePreview; holding R shows the Psynergy pages, Left
+// and Right turn them).
 Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
 {
     MENU_SPR             cursorStorage;
@@ -77,8 +80,12 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
     previewPages    = 0;
     redraw          = FALSE;
     alreadySelected = FALSE;
-    msgWindow       = mnWindowCreate(
-        0, 4, 30, 4, WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS | WINDOW_FLAG_BORDERED_CANVAS);
+    msgWindow = mnWindowCreate(0,
+                               4,
+                               30,
+                               4,
+                               WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS
+                                   | WINDOW_FLAG_BORDERED_CANVAS);
     mnTextUseExtraTiles(1);
     listWindow = mnWindowCreate(21, 9, 9, 11, MENU_WINDOW_FLAGS);
     BATTLE_MENU_GET_CURSOR(firstEntry, selectedRow, preferredRow);
@@ -91,7 +98,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
         {
             if (unit->djinnSet[element] & (Uint32)(1 << djinnIndex))
             {
-                djinnEntries[djinnCount] = (Uint32)DJINN_COMMAND(element, djinnIndex);
+                djinnEntries[djinnCount] =
+                    (Uint32)DJINN_COMMAND(element, djinnIndex);
                 djinnCount++;
             }
             else if (unit->djinnHeld[element] & (Uint32)(1 << djinnIndex))
@@ -105,17 +113,20 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                             ->list;
                 for (k = 0; k < list->count; k++)
                 {
-                    if (list->entries[k].unitId == member && list->entries[k].element == element
+                    if (list->entries[k].unitId == member
+                        && list->entries[k].element == element
                         && list->entries[k].index == djinnIndex)
                     {
                         break;
                     }
                 }
-                v = (Uint32)(DJINN_COMMAND(element, djinnIndex) | BATTLE_DJINN_ENTRY_STANDBY);
+                v = (Uint32)(DJINN_COMMAND(element, djinnIndex)
+                             | BATTLE_DJINN_ENTRY_STANDBY);
                 djinnEntries[djinnCount] = v;
                 if (list->entries[k].turns > 0)
                 {
-                    v |= (Uint32)(list->entries[k].turns << BATTLE_DJINN_ENTRY_RECOVERY_SHIFT);
+                    v |= (Uint32)(list->entries[k].turns
+                                  << BATTLE_DJINN_ENTRY_RECOVERY_SHIFT);
                     djinnEntries[djinnCount] = v;
                 }
                 djinnCount++;
@@ -131,11 +142,13 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
         // * at each use.
         MENU_SPR *sprite = &cursorStorage;
 
-        // Rebuild descriptions only when the selection or preview page changes: the message
-        // ("Cannot use the same Djinni twice.", "Ready to summon." for a ready standby Djinni, the
-        // Djinni's effect otherwise, or "You have no Djinn."), the preview, the list page, the page
-        // numbers and the row's highlight.
-        if (firstEntry != drawnFirstEntry || selectedRow != drawnRow || redraw != 0)
+        // Rebuild descriptions only when the selection or preview page changes:
+        // the message ("Cannot use the same Djinni twice.", "Ready to summon."
+        // for a ready standby Djinni, the Djinni's effect otherwise, or "You
+        // have no Djinn."), the preview, the list page, the page numbers and
+        // the row's highlight.
+        if (firstEntry != drawnFirstEntry || selectedRow != drawnRow
+            || redraw != 0)
         {
             selectedDjinn            = djinnEntries[firstEntry + selectedRow];
             standbyElements          = 0;
@@ -148,12 +161,13 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
             if (previewPage != 0)
             {
                 mnWindowClose(msgWindow, 1);
-                msgWindow = mnWindowCreate(0,
-                                           4,
-                                           30,
-                                           4,
-                                           WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS
-                                               | WINDOW_FLAG_BORDERED_CANVAS);
+                msgWindow =
+                    mnWindowCreate(0,
+                                   4,
+                                   30,
+                                   4,
+                                   WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS
+                                       | WINDOW_FLAG_BORDERED_CANVAS);
                 mnTextFillCanvasBackground();
             }
             redraw = FALSE;
@@ -165,7 +179,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 alreadySelected = FALSE;
                 for (k = 0; k <= 7; k++)
                 {
-                    if ((Uint32)BattleMenuStateWork->chosenDjinn[k] == selectedDjinn)
+                    if ((Uint32)BattleMenuStateWork->chosenDjinn[k]
+                        == selectedDjinn)
                     {
                         alreadySelected = TRUE;
                         break;
@@ -173,8 +188,9 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 }
                 if (alreadySelected != 0)
                 {
-                    BATTLE_MENU_MESSAGE_COPY(
-                        MsgBattleDjinnTwice, msgText, BATTLE_MENU_MESSAGE_CAPACITY);
+                    BATTLE_MENU_MESSAGE_COPY(MsgBattleDjinnTwice,
+                                             msgText,
+                                             BATTLE_MENU_MESSAGE_CAPACITY);
                     if (previewWindow != 0)
                     {
                         mnWindowClose(previewWindow, 1);
@@ -184,16 +200,18 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 }
                 else if (selectedDjinn & BATTLE_DJINN_ENTRY_STANDBY)
                 {
-                    // A recovering Djinni: its effect, with the turns as the argument
-                    // (MESSAGE_ARGUMENT_NUMBER), and no preview.
+                    // A recovering Djinni: its effect, with the turns as the
+                    // argument (MESSAGE_ARGUMENT_NUMBER), and no preview.
                     if (selectedDjinn & BATTLE_DJINN_ENTRY_RECOVERY_MASK)
                     {
                         mnMessageArgumentPush(
-                            (Sint32)((selectedDjinn & BATTLE_DJINN_ENTRY_RECOVERY_MASK)
+                            (Sint32)((selectedDjinn
+                                      & BATTLE_DJINN_ENTRY_RECOVERY_MASK)
                                      >> BATTLE_DJINN_ENTRY_RECOVERY_SHIFT),
                             MESSAGE_ARGUMENT_NUMBER);
                         BATTLE_MENU_MESSAGE_COPY(
-                            (Sint32)(BATTLE_DJINN_ENTRY_ELEMENT(selectedDjinn) * DJINN_PER_ELEMENT
+                            (Sint32)(BATTLE_DJINN_ENTRY_ELEMENT(selectedDjinn)
+                                         * DJINN_PER_ELEMENT
                                      + DJINN_COMMAND_INDEX(selectedDjinn))
                                 + MsgDjinnEffect,
                             msgText,
@@ -208,22 +226,31 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                     else
                     {
                         previewWindow =
-                            (WINDOW *)mnBattleDjinnMenuShowChangePreview(previewWindow,
-                                                                         member,
-                                                                         (Sint32)selectedDjinn,
-                                                                         previewPage,
-                                                                         &previewPages);
-                        mnMessageCopyExpanded(
-                            MsgBattleSummonStandby, msgText, BATTLE_MENU_MESSAGE_CAPACITY);
-                        standbyElements = 1 << BATTLE_DJINN_ENTRY_ELEMENT(selectedDjinn);
+                            (WINDOW *)mnBattleDjinnMenuShowChangePreview(
+                                previewWindow,
+                                member,
+                                (Sint32)selectedDjinn,
+                                previewPage,
+                                &previewPages);
+                        mnMessageCopyExpanded(MsgBattleSummonStandby,
+                                              msgText,
+                                              BATTLE_MENU_MESSAGE_CAPACITY);
+                        standbyElements =
+                            1 << BATTLE_DJINN_ENTRY_ELEMENT(selectedDjinn);
                     }
                 }
                 else
                 {
-                    previewWindow = (WINDOW *)mnBattleDjinnMenuShowChangePreview(
-                        previewWindow, member, (Sint32)selectedDjinn, previewPage, &previewPages);
+                    previewWindow =
+                        (WINDOW *)mnBattleDjinnMenuShowChangePreview(
+                            previewWindow,
+                            member,
+                            (Sint32)selectedDjinn,
+                            previewPage,
+                            &previewPages);
                     BATTLE_MENU_MESSAGE_COPY(
-                        (Sint32)(BATTLE_DJINN_ENTRY_ELEMENT(selectedDjinn) * DJINN_PER_ELEMENT
+                        (Sint32)(BATTLE_DJINN_ENTRY_ELEMENT(selectedDjinn)
+                                     * DJINN_PER_ELEMENT
                                  + DJINN_COMMAND_INDEX(selectedDjinn))
                             + MsgDjinnEffect,
                         msgText,
@@ -232,19 +259,21 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
             }
             else
             {
-                BATTLE_MENU_MESSAGE_COPY(MsgBattleNoDjinn, msgText, BATTLE_MENU_MESSAGE_CAPACITY);
+                BATTLE_MENU_MESSAGE_COPY(
+                    MsgBattleNoDjinn, msgText, BATTLE_MENU_MESSAGE_CAPACITY);
             }
             state->holdTilemapUpload = 0;
             if (previewPage == 0)
             {
                 state->holdTilemapUpload = 1;
                 mnWindowClose(msgWindow, 1);
-                msgWindow                = mnWindowCreate(0,
-                                           4,
-                                           30,
-                                           4,
-                                           WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS
-                                               | WINDOW_FLAG_BORDERED_CANVAS);
+                msgWindow =
+                    mnWindowCreate(0,
+                                   4,
+                                   30,
+                                   4,
+                                   WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS
+                                       | WINDOW_FLAG_BORDERED_CANVAS);
                 state->holdTilemapUpload = (Uint8)previewPage;
             }
             mnTextDrawWideStringAtOffset(msgText, msgWindow, 0, 4);
@@ -253,14 +282,16 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
             {
                 mnWindowSpriteRedrawSavedRect(listWindow);
                 j = 0;
-                while ((encodedDjinn = djinnEntries[firstEntry + j]) != BATTLE_DJINN_ENTRY_END)
+                while ((encodedDjinn = djinnEntries[firstEntry + j])
+                       != BATTLE_DJINN_ENTRY_END)
                 {
-                    mnWindowSetTilemapEntry(listWindow,
-                                            (Sint32)BATTLE_DJINN_ENTRY_ELEMENT(encodedDjinn)
-                                                + LIST_TILE_SUMMON_ELEMENT,
-                                            0,
-                                            j * 2,
-                                            0);
+                    mnWindowSetTilemapEntry(
+                        listWindow,
+                        (Sint32)BATTLE_DJINN_ENTRY_ELEMENT(encodedDjinn)
+                            + LIST_TILE_SUMMON_ELEMENT,
+                        0,
+                        j * 2,
+                        0);
                     if (encodedDjinn & BATTLE_DJINN_ENTRY_RECOVERY_MASK)
                     {
                         mnTextSetColor(TEXT_COLOR_YELLOW);
@@ -270,7 +301,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                         mnTextSetColor(TEXT_COLOR_RED);
                     }
                     mnTextDrawMessageAsTiles(
-                        (Sint32)(BATTLE_DJINN_ENTRY_ELEMENT(encodedDjinn) * DJINN_PER_ELEMENT
+                        (Sint32)(BATTLE_DJINN_ENTRY_ELEMENT(encodedDjinn)
+                                     * DJINN_PER_ELEMENT
                                  + DJINN_COMMAND_INDEX(encodedDjinn))
                             + MsgDjinnName,
                         listWindow,
@@ -279,7 +311,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                     if (encodedDjinn & BATTLE_DJINN_ENTRY_RECOVERY_MASK)
                     {
                         mnTextDrawNumberAtOffset(
-                            (Sint32)((encodedDjinn & BATTLE_DJINN_ENTRY_RECOVERY_MASK)
+                            (Sint32)((encodedDjinn
+                                      & BATTLE_DJINN_ENTRY_RECOVERY_MASK)
                                      >> BATTLE_DJINN_ENTRY_RECOVERY_SHIFT),
                             DJINN_RECOVERY_DIGITS,
                             listWindow,
@@ -298,7 +331,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
             if (djinnCount > BATTLE_LIST_ROWS)
             {
                 for (j = 0;
-                     j < (listPages = ((djinnCount + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS));
+                     j < (listPages = ((djinnCount + BATTLE_LIST_ROWS - 1)
+                                       / BATTLE_LIST_ROWS));
                      j++)
                 {
                     Sint32 tile = j + PAGE_NUMBER_TILE;
@@ -306,8 +340,12 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                     {
                         tile = j + PAGE_NUMBER_LIT_TILE;
                     }
-                    mnWindowSetTilemapEntry(
-                        listWindow, tile, listWindow->width - listPages + j - 2, -1, 0);
+                    mnWindowSetTilemapEntry(listWindow,
+                                            tile,
+                                            listWindow->width - listPages + j
+                                                - 2,
+                                            -1,
+                                            0);
                 }
             }
             mnWindowHighlightRect(listWindow->x + 1,
@@ -319,11 +357,14 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
             state->holdTilemapUpload = 0;
         }
 
-        // Each tick: the current page's number lit 12 ticks in 16 (steady while R is held), and the
-        // page arrows, which give way to the plain tick while R turns the preview's pages instead.
+        // Each tick: the current page's number lit 12 ticks in 16 (steady while
+        // R is held), and the page arrows, which give way to the plain tick
+        // while R turns the preview's pages instead.
         if (djinnCount > BATTLE_LIST_ROWS)
         {
-            for (j = 0; j < (djinnCount + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS; j++)
+            for (j = 0;
+                 j < (djinnCount + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS;
+                 j++)
             {
                 Sint32 tile = j + PAGE_NUMBER_TILE;
                 if ((PerData & KEY_R) || (TickCount & 15) <= 11)
@@ -336,8 +377,10 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 mnWindowSetTilemapEntry(
                     listWindow,
                     tile,
-                    listWindow->width - ((djinnCount + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS) + j
-                        - 2,
+                    listWindow->width
+                        - ((djinnCount + BATTLE_LIST_ROWS - 1)
+                           / BATTLE_LIST_ROWS)
+                        + j - 2,
                     -1,
                     0);
             }
@@ -346,22 +389,32 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 mnWindowSetTilemapEntry(
                     listWindow,
                     LIST_TILE_PAGES_LEFT,
-                    listWindow->width - (djinnCount + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS - 3,
+                    listWindow->width
+                        - (djinnCount + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS
+                        - 3,
                     -1,
                     0);
-                mnWindowSetTilemapEntry(
-                    listWindow, LIST_TILE_PAGES_RIGHT, listWindow->width - 2, -1, 0);
+                mnWindowSetTilemapEntry(listWindow,
+                                        LIST_TILE_PAGES_RIGHT,
+                                        listWindow->width - 2,
+                                        -1,
+                                        0);
             }
             else
             {
                 mnWindowSetTilemapEntry(
                     listWindow,
                     WINDOW_TILE_BORDER_TOP,
-                    listWindow->width - (djinnCount + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS - 3,
+                    listWindow->width
+                        - (djinnCount + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS
+                        - 3,
                     -1,
                     0);
-                mnWindowSetTilemapEntry(
-                    listWindow, WINDOW_TILE_BORDER_TOP_RIGHT, listWindow->width - 2, -1, 0);
+                mnWindowSetTilemapEntry(listWindow,
+                                        WINDOW_TILE_BORDER_TOP_RIGHT,
+                                        listWindow->width - 2,
+                                        -1,
+                                        0);
             }
             mnWindowMarkTilemapRow(state, listWindow->y - 1);
         }
@@ -394,8 +447,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
             encodedDjinn = -1;
             break;
         }
-        // A takes a Djinni that is ready and not chosen already; a recovering one is refused with
-        // "Your Djinni is still recovering.".
+        // A takes a Djinni that is ready and not chosen already; a recovering
+        // one is refused with "Your Djinni is still recovering.".
         if (pressed & KEY_A)
         {
             Uint32 selection;
@@ -419,11 +472,13 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 {
                     mnTextFillCanvasBackground();
                     mnMessageArgumentClearAll();
-                    mnMessageArgumentPush((Sint32)((turns & BATTLE_DJINN_ENTRY_RECOVERY_MASK)
-                                                   >> BATTLE_DJINN_ENTRY_RECOVERY_SHIFT),
-                                          MESSAGE_ARGUMENT_NUMBER);
-                    mnMessageCopyExpanded(
-                        MsgBattleDjinnRecovering, msgText, BATTLE_MENU_MESSAGE_CAPACITY);
+                    mnMessageArgumentPush(
+                        (Sint32)((turns & BATTLE_DJINN_ENTRY_RECOVERY_MASK)
+                                 >> BATTLE_DJINN_ENTRY_RECOVERY_SHIFT),
+                        MESSAGE_ARGUMENT_NUMBER);
+                    mnMessageCopyExpanded(MsgBattleDjinnRecovering,
+                                          msgText,
+                                          BATTLE_MENU_MESSAGE_CAPACITY);
                     mnTextDrawWideStringAtOffset(msgText, msgWindow, 0, 4);
                 }
                 sySoundPlayStub(SE_MENU_ERROR);
@@ -441,7 +496,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
             {
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                 selectedRow++;
-                if (selectedRow == BATTLE_LIST_ROWS || firstEntry + selectedRow == djinnCount)
+                if (selectedRow == BATTLE_LIST_ROWS
+                    || firstEntry + selectedRow == djinnCount)
                 {
                     selectedRow = 0;
                 }
@@ -453,7 +509,9 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 selectedRow--;
                 if (selectedRow < 0)
                 {
-                    if (firstEntry == ((djinnCount - 1) / BATTLE_LIST_ROWS) * BATTLE_LIST_ROWS)
+                    if (firstEntry
+                        == ((djinnCount - 1) / BATTLE_LIST_ROWS)
+                               * BATTLE_LIST_ROWS)
                     {
                         selectedRow = djinnCount - firstEntry - 1;
                     }
@@ -466,8 +524,9 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
             }
             else if (held & KEY_R)
             {
-                // R held: the preview's page numbers and arrows on its top edge; the first tick
-                // turns to page 1, then Left and Right turn the pages.
+                // R held: the preview's page numbers and arrows on its top
+                // edge; the first tick turns to page 1, then Left and Right
+                // turn the pages.
                 if (previewWindow != 0)
                 {
                     for (i = 0; i < previewPages; i++)
@@ -479,17 +538,22 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                         }
                         mnWindowSetTilemapEntry(previewWindow,
                                                 tile,
-                                                previewWindow->width - previewPages + i - 2,
+                                                previewWindow->width
+                                                    - previewPages + i - 2,
                                                 -1,
                                                 0);
                     }
                     mnWindowSetTilemapEntry(previewWindow,
                                             LIST_TILE_PAGES_LEFT,
-                                            previewWindow->width - previewPages - 3,
+                                            previewWindow->width - previewPages
+                                                - 3,
                                             -1,
                                             0);
-                    mnWindowSetTilemapEntry(
-                        previewWindow, LIST_TILE_PAGES_RIGHT, previewWindow->width - 2, -1, 0);
+                    mnWindowSetTilemapEntry(previewWindow,
+                                            LIST_TILE_PAGES_RIGHT,
+                                            previewWindow->width - 2,
+                                            -1,
+                                            0);
                     mnWindowMarkTilemapRow(state, previewWindow->y);
                 }
                 if (previewPage == 0 && previewPages != 0)
@@ -558,7 +622,9 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 {
                     firstEntry  += BATTLE_LIST_ROWS;
                     selectedRow  = preferredRow;
-                    if (firstEntry == ((djinnCount - 1) / BATTLE_LIST_ROWS) * BATTLE_LIST_ROWS)
+                    if (firstEntry
+                        == ((djinnCount - 1) / BATTLE_LIST_ROWS)
+                               * BATTLE_LIST_ROWS)
                     {
                         selectedRow = djinnCount - firstEntry - 1;
                         if (selectedRow > preferredRow)
@@ -579,7 +645,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 }
                 else
                 {
-                    firstEntry  = ((djinnCount - 1) / BATTLE_LIST_ROWS) * BATTLE_LIST_ROWS;
+                    firstEntry  = ((djinnCount - 1) / BATTLE_LIST_ROWS)
+                                * BATTLE_LIST_ROWS;
                     selectedRow = preferredRow;
                     if (firstEntry != 0)
                     {
@@ -594,16 +661,18 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
         }
 
         MENU_PLACE_CURSOR(cursorPos, listWindow, selectedRow, 2, sprite);
-        sprite->oam.f.tile = syVRAMCacheReload(cursorSlot, (Sint32)PointingHandTiles);
-        sprite->oam.f.x    = cursorPos.x + ((TickCount & 4) >> 1) - 6;
-        sprite->oam.f.y    = cursorPos.y - ((TickCount & 4) >> 2) - 8;
+        sprite->oam.f.tile =
+            syVRAMCacheReload(cursorSlot, (Sint32)PointingHandTiles);
+        sprite->oam.f.x = cursorPos.x + ((TickCount & 4) >> 1) - 6;
+        sprite->oam.f.y = cursorPos.y - ((TickCount & 4) >> 2) - 8;
         if (djinnCount != 0)
         {
             syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW + 2);
         }
-        // In the party status window's Djinn column (PARTY_STATUS_SHOW_DJINN), the element of a
-        // ready standby Djinni under the cursor blinks between HIGHLIGHT_PALETTE and WINDOW_PALETTE
-        // every four ticks; then the arrow tiles' blink.
+        // In the party status window's Djinn column (PARTY_STATUS_SHOW_DJINN),
+        // the element of a ready standby Djinni under the cursor blinks between
+        // HIGHLIGHT_PALETTE and WINDOW_PALETTE every four ticks; then the arrow
+        // tiles' blink.
         partyStatus = PARTY_STATUS_LAYOUT;
         blinkPhase  = TickCount & 4;
         iconWindow  = partyStatus->window;
@@ -616,23 +685,28 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 {
                     palette = WINDOW_PALETTE;
                 }
-                mnWindowHighlightRect(iconWindow->x + DjinnMenuElementXOffsets[i] + 1,
-                                      iconWindow->y + DjinnMenuElementYOffsets[i] + 1,
-                                      2,
-                                      2,
-                                      palette);
+                mnWindowHighlightRect(
+                    iconWindow->x + DjinnMenuElementXOffsets[i] + 1,
+                    iconWindow->y + DjinnMenuElementYOffsets[i] + 1,
+                    2,
+                    2,
+                    palette);
             }
         }
         if (TickCount & 4)
         {
-            syWordsCopy((void *)DJINN_MENU_ARROW_VRAM, DjinnMenuBlinkTile, TILE_SIZE_4BPP);
+            syWordsCopy((void *)DJINN_MENU_ARROW_VRAM,
+                        DjinnMenuBlinkTile,
+                        TILE_SIZE_4BPP);
             syWordsCopy((void *)(DJINN_MENU_ARROW_VRAM + TILE_SIZE_4BPP),
                         DjinnMenuBlinkTile,
                         TILE_SIZE_4BPP);
         }
         else
         {
-            syWordsFill((void *)DJINN_MENU_ARROW_VRAM, TILE_SIZE_4BPP, TEXT_CANVAS_BACKGROUND_WORD);
+            syWordsFill((void *)DJINN_MENU_ARROW_VRAM,
+                        TILE_SIZE_4BPP,
+                        TEXT_CANVAS_BACKGROUND_WORD);
             syWordsCopy((void *)(DJINN_MENU_ARROW_VRAM + TILE_SIZE_4BPP),
                         DjinnMenuBlinkTile,
                         TILE_SIZE_4BPP);

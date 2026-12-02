@@ -1,13 +1,16 @@
-// The game object: the rules of the party and its world. Units and their stats, a new game, items
-// and inventories, Psynergy and levels, the active party and its counters, element levels and
-// classes, battle arithmetic, the Djinn, and the inventories put aside and given back.
+// The game object: the rules of the party and its world. Units and their stats,
+// a new game, items and inventories, Psynergy and levels, the active party and
+// its counters, element levels and classes, battle arithmetic, the Djinn, and
+// the inventories put aside and given back.
 //
-// game_internal.h holds what every part shares (its includes, the declarations the parts disagreed
-// on and one inventory helper); the code is in the files under game/, included here in the order it
-// has in the ROM. Camelot's own files are not recoverable: the ROM shows one object, and these
-// parts are ours, cut where The Broken Seal's are. The game flags, which The Broken Seal keeps
-// here, are in the system library. Its tables, which The Broken Seal links as objects of their own,
-// are parts here too, after the code. Where to start:
+// game_internal.h holds what every part shares (its includes, the declarations
+// the parts disagreed on and one inventory helper); the code is in the files
+// under game/, included here in the order it has in the ROM. Camelot's own
+// files are not recoverable: the ROM shows one object, and these parts are
+// ours, cut where The Broken Seal's are. The game flags, which The Broken Seal
+// keeps here, are in the system library. Its tables, which The Broken Seal
+// links as objects of their own, are parts here too, after the code. Where to
+// start:
 //
 //       Units           game_units.c: gmUnitCalculate, gmUnitSetHp, gmUnitAddPp
 //       Items           game_inventory.c: gmInventoryAddItem, gmInventoryEquip,
@@ -22,7 +25,8 @@
 
 #include "game_internal.h"
 
-// The parts, in ROM order (The Broken Seal's src/README.md, "Objects and parts").
+// The parts, in ROM order (The Broken Seal's src/README.md, "Objects and
+// parts").
 #include "game_units.c"
 #include "game_inventory.c"
 #include "game_levels.c"

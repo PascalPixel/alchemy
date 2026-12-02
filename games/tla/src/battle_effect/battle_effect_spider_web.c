@@ -1,6 +1,8 @@
-// Poison Beat, Spinning Beat, the swirl swipe and Spider Web. Part of battle_effect.c.
+// Poison Beat, Spinning Beat, the swirl swipe and Spider Web. Part of
+// battle_effect.c.
 
-// The swirl swipe's modes (btEffectRunSwirlSwipe), each named for the effect that plays it.
+// The swirl swipe's modes (btEffectRunSwirlSwipe), each named for the effect
+// that plays it.
 typedef enum SWIRL_SWIPE_MODE
 {
     SWIRL_SWIPE_POISON_BEAT,  // lime; the target recoils at once, 48 ticks
@@ -38,30 +40,35 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
     Sint32               tick;
     Sint32               picture;
 
-    // The canvas at its own width, and a transparent blitter, mirrored when the targets are the
-    // party.
+    // The canvas at its own width, and a transparent blitter, mirrored when the
+    // targets are the party.
     heap   = RamHeapSlots;
     state  = (BATTLE_EFFECT_STATE *)heap->battleEffect;
     canvas = heap->battleCanvas;
     EFFECT_START_NARROW_CANVAS(0);
     if (args->side == EFFECT_SIDE_PARTY)
     {
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
         draw[0] = heap->ramCode;
     }
     else
     {
-        EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_TRANSPARENT);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            BLITTER_TRANSPARENT);
         draw[0] = heap->ramCode;
     }
-    btResourceLoadAndDecompress(RESOURCE_MAGENTA_SWIRL_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(RESOURCE_MAGENTA_TAIL_SHEET, RamMapMetatileBuffer, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_MAGENTA_SWIRL_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_MAGENTA_TAIL_SHEET, RamMapMetatileBuffer, 1, 0);
     if (mode == SWIRL_SWIPE_POISON_BEAT)
     {
         LOAD_BG_PALETTE(RESOURCE_LIME_PALETTE);
     }
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     // The canvas is placed on the first target.
     target = btObjectGetStub(args->targets[0])->object;
@@ -105,7 +112,8 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
             else
             {
                 sySoundPlayStub(SE_HEAVY_IMPACT);
-                btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
             }
             state->shakeFrame = 8;
         }
@@ -136,13 +144,15 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
 #define SPIDER_WEB_QUARTER_SIZE 32
 
 // Builds the transparent blitter for one quarter.
-#define LOAD_QUARTER(flags)     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, flags, BLITTER_TRANSPARENT)
+#define LOAD_QUARTER(flags)                                                    \
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, flags, BLITTER_TRANSPARENT)
 
 // Draws one quarter of the web with the blitter just built.
-#define DRAW_QUARTER(x, y)      (RamHeapSlots->ramCode)(canvas, state->sheet, x, y, size, size)
+#define DRAW_QUARTER(x, y)                                                     \
+    (RamHeapSlots->ramCode)(canvas, state->sheet, x, y, size, size)
 
-// A spider web spreads over the targets in four mirrored quarters, fades, and Impair's effect
-// follows.
+// A spider web spreads over the targets in four mirrored quarters, fades, and
+// Impair's effect follows.
 //
 // Abilities: Spider Web.
 void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
@@ -178,8 +188,9 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
         if (tick > 53)
             *blend = EFFECT_BLEND_CANVAS(124 - (tick << 1));
 
-        // The four quarters: the one picture as it is, mirrored, flipped, and both. Each blitter is
-        // built, drawn with and released before the next is built.
+        // The four quarters: the one picture as it is, mirrored, flipped, and
+        // both. Each blitter is built, drawn with and released before the next
+        // is built.
         flags = EFFECT_CLIP_BOUNDS;
         LOAD_QUARTER(flags);
         DRAW_QUARTER(33, 41);
@@ -197,18 +208,21 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
         DRAW_QUARTER(64, 72);
         syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
 
-        // Every target flashes at tick 10, and the damage shows at 32 with a crack.
+        // Every target flashes at tick 10, and the damage shows at 32 with a
+        // crack.
         if (tick == 32)
             EFFECT_SHOW_DAMAGE(SE_CRACK);
         for (i = 0; i != args->targetCount; i++)
         {
             if (tick == 10)
-                btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
+                btEffectTintBattler(
+                    args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
         }
         EFFECT_END_TICK(state);
     }
 
-    // Both canvases are cleared, and Impair's effect follows: the targets' Defense drops.
+    // Both canvases are cleared, and Impair's effect follows: the targets'
+    // Defense drops.
     syCloseEvent(btEffectTransferCanvas);
     syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
     syWordsClear(canvas, CANVAS_VIEW_BYTES);

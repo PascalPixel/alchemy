@@ -1,14 +1,16 @@
 #ifndef ALCHEMY_SPRITE_IDS_H
 #define ALCHEMY_SPRITE_IDS_H
 
-// Sprite numbers, and the animations of a few sprites that the code picks by number.
+// Sprite numbers, and the animations of a few sprites that the code picks by
+// number.
 //
-// A sprite's picture is src/graphics/sprite/<name>.png, its id's name in lowercase without SPRITE_
-// (jenna.png for SPRITE_JENNA).
+// A sprite's picture is src/graphics/sprite/<name>.png, its id's name in
+// lowercase without SPRITE_ (jenna.png for SPRITE_JENNA).
 
-// Sprite ids, one for each row of the sprite table (sprite/sprites.tsv) in order. A party member's
-// field sprite shares its character number, so the field draws a character id as its sprite. A row
-// that only borrows another sprite's pictures and animations has no name here; the next named row's
+// Sprite ids, one for each row of the sprite table (sprite/sprites.tsv) in
+// order. A party member's field sprite shares its character number, so the
+// field draws a character id as its sprite. A row that only borrows another
+// sprite's pictures and animations has no name here; the next named row's
 // number is written after it.
 typedef enum SPR_ID
 {
@@ -25,10 +27,10 @@ typedef enum SPR_ID
     SPRITE_WINGED_SHIP_FLYING_SMALL,
     SPRITE_WINGED_SHIP,
     SPRITE_WINGED_SHIP_FLYING,
-    // A gold coin that spins on its edge and bursts into sparkles.
-    SPRITE_SPINNING_GOLD_COIN,
-    // The splash at the feet of an actor wading through water (fdActorSpawnWaterSplash).
-    SPRITE_WADING_SPLASH,
+    SPRITE_SPINNING_GOLD_COIN, // A gold coin that spins on its edge and bursts
+                               // into sparkles.
+    SPRITE_WADING_SPLASH,      // The splash at the feet of an actor wading
+                               // through water (fdActorSpawnWaterSplash).
     // A thin blue circle, drawn as an outline only.
     SPRITE_THIN_BLUE_RING,
     SPRITE_BRIGGS,
@@ -174,15 +176,17 @@ typedef enum SPR_ID
     SPRITE_PROX_MAN_WITH_GREEN_HAIR,
     SPRITE_LEMURIAN_WOMAN,
     SPRITE_LEMURIAN_GIRL,
-    // Avimander, the salamander grown into a red beast with a spiked green tail.
+    // Avimander, the salamander grown into a red beast with a spiked green
+    // tail.
     SPRITE_AVIMANDER,
     SPRITE_POSEIDON = 159,
     SPRITE_LEMURIAN_MAN,
     SPRITE_GIRL_WITH_RED_BOW,
-    // A turtle in a 32-pixel sprite sheet, standing alone and with a child riding it; it stands on
-    // one of the islets of the turtle trade.
-    SPRITE_TURTLE_WITH_RIDER,
-    // A smaller turtle in a 16-pixel sprite sheet, the one the islets' trade spawns wading.
+    SPRITE_TURTLE_WITH_RIDER, // A turtle in a 32-pixel sprite sheet, standing
+                              // alone and with a child riding it; it stands on
+                              // one of the islets of the turtle trade.
+    // A smaller turtle in a 16-pixel sprite sheet, the one the islets' trade
+    // spawns wading.
     SPRITE_TURTLE_SMALL,
     SPRITE_LEMURIAN_OLD_WOMAN,
     SPRITE_LEMURIAN_IN_TEAL,
@@ -286,9 +290,9 @@ typedef enum SPR_ID
     SPRITE_PSYNERGY_STONE,
     SPRITE_WORLD_MAP_FOREST_COVER,
     SPRITE_DOORWAY,
-    // The band an EXIT_STYLE_HIDDEN_LAYER exit adds over the top of the leader's sprite
-    // (fdExitAddHiddenLeaderLayer).
-    SPRITE_HIDDEN_LAYER,
+    SPRITE_HIDDEN_LAYER, // The band an EXIT_STYLE_HIDDEN_LAYER exit adds over
+                         // the top of the leader's sprite
+                         // (fdExitAddHiddenLeaderLayer).
     // Rings that widen and fade on water, as Taopo Swamp's splashes end.
     SPRITE_SPLASH_RING,
     SPRITE_FOOTPRINTS,
@@ -359,9 +363,9 @@ typedef enum SPR_ID
     SPRITE_ORANGE_PILLAR,
     SPRITE_FLAME_PILLAR,
     SPRITE_LADY_STATUE,
-    // A black 16-pixel square, drawn hidden: something that must stand on the map without showing,
-    // as the Gabomba Statue's hole covers.
-    SPRITE_UNSEEN_BLOCK,
+    SPRITE_UNSEEN_BLOCK, // A black 16-pixel square, drawn hidden: something
+                         // that must stand on the map without showing, as the
+                         // Gabomba Statue's hole covers.
     // Obaba's small red salamander.
     SPRITE_SALAMANDER,
     SPRITE_ANGEL_STATUE = 339,
@@ -375,9 +379,9 @@ typedef enum SPR_ID
     SPRITE_MENARDIS_SHIP,
     SPRITE_GANGWAY,
     SPRITE_WATER_DROP,
-    // A small blue orb of energy and the rings it bursts into: the Gabomba Statue's charges, "the
-    // energy charge" that runs over its blocks.
-    SPRITE_ENERGY_CHARGE,
+    SPRITE_ENERGY_CHARGE, // A small blue orb of energy and the rings it bursts
+                          // into: the Gabomba Statue's charges, "the energy
+                          // charge" that runs over its blocks.
     // A white hand in nine poses: open, flat, edge on, and fists.
     SPRITE_WHITE_HAND,
     SPRITE_STEAM_VENT,
@@ -385,8 +389,8 @@ typedef enum SPR_ID
     SPRITE_SCOOP_HAND,
     SPRITE_BROWN_BOULDER,
     SPRITE_GREY_BOULDER,
-    // The puffs of sand the leader as sand leaves behind as he moves (fdActorMoveAsSand,
-    // fdActorMoveAsSandOnWorldMap).
+    // The puffs of sand the leader as sand leaves behind as he moves
+    // (fdActorMoveAsSand, fdActorMoveAsSandOnWorldMap).
     SPRITE_SAND_PUFF,
     SPRITE_BLUE_COG,
     SPRITE_GREEN_COG,
@@ -399,8 +403,8 @@ typedef enum SPR_ID
     SPRITE_SMALL_FLAME,
     SPRITE_BLAZE_FLAME,
     SPRITE_BLAZE_FLICKER,
-    // Kibombo's signal fire: a stone fire pit glowing blue over red embers, puffs of smoke rising,
-    // and the embers alone.
+    // Kibombo's signal fire: a stone fire pit glowing blue over red embers,
+    // puffs of smoke rising, and the embers alone.
     SPRITE_SIGNAL_FIRE,
     SPRITE_PLANK_BRIDGE,
     SPRITE_LOG_PAIR,
@@ -411,13 +415,13 @@ typedef enum SPR_ID
     SPRITE_SEATED_IDOL,
     SPRITE_CARVED_FACE,
     SPRITE_WIND_STATUE,
-    // The yellow stone head with red eyes that bursts out under Felix at Gaia Rock.
-    SPRITE_STONE_HEAD,
-    // The grey cap with a yellow slit on top of a Magma Rock statue, which its flame column raises.
-    SPRITE_STATUE_CAP,
+    SPRITE_STONE_HEAD, // The yellow stone head with red eyes that bursts out
+                       // under Felix at Gaia Rock.
+    SPRITE_STATUE_CAP, // The grey cap with a yellow slit on top of a Magma Rock
+                       // statue, which its flame column raises.
     SPRITE_MOAI,
-    // The water a Moai pours from its mouth once Douse fills it, a pool and a stream added to its
-    // sprite (scAquaRockInsideAddMoaiWater).
+    // The water a Moai pours from its mouth once Douse fills it, a pool and a
+    // stream added to its sprite (scAquaRockInsideAddMoaiWater).
     SPRITE_MOAI_WATER,
     SPRITE_TWISTER_ROCK,
     SPRITE_WATER_DROP_LARGE,
@@ -432,11 +436,10 @@ typedef enum SPR_ID
     SPRITE_STONE_FACE_PILLAR_LEFT_HALF,
     SPRITE_STONE_FACE_PILLAR,
     SPRITE_STONE_FACE_PILLAR_RIGHT_HALF,
-    // Gaia Rock's arrow plant, a sprig whose leaf swells into an arrowhead pointing one of four
-    // ways.
-    SPRITE_ARROW_PLANT,
-    // The Gabomba statue's eye: ringed with light, then plain.
-    SPRITE_GABOMBA_EYE,
+    SPRITE_ARROW_PLANT, // Gaia Rock's arrow plant, a sprig whose leaf swells
+                        // into an arrowhead pointing one of four ways.
+    SPRITE_GABOMBA_EYE, // The Gabomba statue's eye: ringed with light, then
+                        // plain.
     // The Gabomba statue's tongue, stretching out and drawing back.
     SPRITE_GABOMBA_TONGUE,
     SPRITE_DOLL,
@@ -455,46 +458,50 @@ typedef enum SPR_ID
     SPRITE_CRUMBLING_STONE_COLUMN,
     SPRITE_STONE_COLUMN,
     SPRITE_EXCLAMATION_BUBBLE,
-    // A block of the Gabomba statue's channel, which the energy charge runs over.
+    // A block of the Gabomba statue's channel, which the energy charge runs
+    // over.
     SPRITE_CHANNEL_BLOCK,
     SPRITE_FIREBALL,
     SPRITE_DRAGON_STATUE,
     SPRITE_DRAGON_HEAD,
-    // A white dragon head seen from the side, a Mars Lighthouse flame thrower.
-    SPRITE_DRAGON_HEAD_SIDE,
+    SPRITE_DRAGON_HEAD_SIDE, // A white dragon head seen from the side, a Mars
+                             // Lighthouse flame thrower.
     SPRITE_ROBED_STATUE,
-    // A flame as wide as it is tall, 32 pixels, flickering through three pictures.
+    // A flame as wide as it is tall, 32 pixels, flickering through three
+    // pictures.
     SPRITE_BROAD_FLAME,
     SPRITE_MARS_TORCH_LIT,
     SPRITE_MARS_TORCH,
     SPRITE_CANNON,
     SPRITE_LOHO_CANNON,
-    // A wooden frame of the Wings of Anemos, lying by the geoglyph.
-    SPRITE_WING_FRAME,
+    SPRITE_WING_FRAME, // A wooden frame of the Wings of Anemos, lying by the
+                       // geoglyph.
     // A metal feather of the Wings of Anemos, lying by the geoglyph.
     SPRITE_METAL_FEATHER,
     SPRITE_SEA_ROCK,
     SPRITE_STONE_BASIN,
-    // A still white quarter disc, 32 pixels across, two of which Jupiter Lighthouse's beacon
-    // places.
-    SPRITE_WHITE_QUARTER_DISC,
+    SPRITE_WHITE_QUARTER_DISC, // A still white quarter disc, 32 pixels across,
+                               // two of which Jupiter Lighthouse's beacon
+                               // places.
     // A thin upright beam of blue light, 32 pixels tall.
     SPRITE_THIN_BLUE_BEAM,
     SPRITE_STONE_BLOCK,
     SPRITE_COILED_DRAGON_STATUE,
-    // A grey stone block, concentric squares on its face, that carries a glowing symbol in the
-    // Anemos Inner Sanctum.
+    // A grey stone block, concentric squares on its face, that carries a
+    // glowing symbol in the Anemos Inner Sanctum.
     SPRITE_SYMBOL_BLOCK,
     SPRITE_MIMIC_STONE = 431,
     SPRITE_ARROW_PANEL,
     SPRITE_WORLD_MAP_ISLAND,
-    // A white gloved hand pointing down at something.
-    SPRITE_POINTING_HAND,
-    // The right eye of the stone face's lit picture (SPRITE_STONE_FACE_LIT), glowing green.
-    SPRITE_STONE_FACE_RIGHT_EYE,
-    // The left eye of the stone face's lit picture (SPRITE_STONE_FACE_LIT), glowing green.
-    SPRITE_STONE_FACE_LEFT_EYE,
-    // SPRITE_STONE_FACE's third picture alone: the great stone face with its eyes lit green.
+    SPRITE_POINTING_HAND,        // A white gloved hand pointing down at
+                                 // something.
+    SPRITE_STONE_FACE_RIGHT_EYE, // The right eye of the stone face's lit
+                                 // picture (SPRITE_STONE_FACE_LIT), glowing
+                                 // green.
+    SPRITE_STONE_FACE_LEFT_EYE,  // The left eye of the stone face's lit picture
+                                 // (SPRITE_STONE_FACE_LIT), glowing green.
+    // SPRITE_STONE_FACE's third picture alone: the great stone face with its
+    // eyes lit green.
     SPRITE_STONE_FACE_LIT,
     SPRITE_WORLD_MAP_VILLAGE,
     SPRITE_WORLD_MAP_TOWN,
@@ -548,7 +555,8 @@ typedef enum SPR_ID
     SPRITE_WORLD_MAP_ATTEKA_INLET,
     SPRITE_CHEST,
     SPRITE_EMOTE,
-    // Shows nothing: an actor that stands for part of the map, as the counter of Loho's inn.
+    // Shows nothing: an actor that stands for part of the map, as the counter
+    // of Loho's inn.
     SPRITE_UNSEEN_MARKER,
     SPRITE_BATTLE_ISAAC,
     SPRITE_WEAPON_ISAAC_SWORD,
@@ -586,11 +594,12 @@ typedef enum SPR_ID
     SPRITE_WEAPON_PIERS_AXE,
     SPRITE_WEAPON_PIERS_SWORD,
     SPRITE_WEAPON_PIERS_LIGHT_BLADE,
-    // The enemies' battle sprites, from here to SPRITE_BATTLE_BANDIT: animations only, drawn from
-    // each enemy's battle pictures, named for the first enemy whose BattleSprites row gives each.
-    // Three belong to no enemy, and are named for the monster pictures that stand at their place
-    // in the resource directory (src/graphics/monster): the red beast, the pink worm and the blue
-    // crab.
+    // The enemies' battle sprites, from here to SPRITE_BATTLE_BANDIT:
+    // animations only, drawn from each enemy's battle pictures, named for the
+    // first enemy whose BattleSprites row gives each. Three belong to no enemy,
+    // and are named for the monster pictures that stand at their place in the
+    // resource directory (src/graphics/monster): the red beast, the pink worm
+    // and the blue crab.
     SPRITE_BATTLE_BLUE_DRAGON,
     SPRITE_BATTLE_RED_DEMON,
     SPRITE_BATTLE_AKA_MANAH,
@@ -626,9 +635,9 @@ typedef enum SPR_ID
     SPRITE_BATTLE_WILD_WOLF,
     SPRITE_BATTLE_URCHIN_BEAST,
     SPRITE_BATTLE_VALUKAR,
-    // The Serpent's left half; SPRITE_BATTLE_SERPENT_RIGHT is drawn 64 pixels to its right
-    // (sprites.tsv), as are the Doom Dragon's, Poseidon's, the Kraken's and the Fusion Dragon's
-    // right halves.
+    // The Serpent's left half; SPRITE_BATTLE_SERPENT_RIGHT is drawn 64 pixels
+    // to its right (sprites.tsv), as are the Doom Dragon's, Poseidon's, the
+    // Kraken's and the Fusion Dragon's right halves.
     SPRITE_BATTLE_SERPENT,
     SPRITE_BATTLE_SERPENT_RIGHT,
     SPRITE_BATTLE_SEA_DRAGON,
@@ -733,8 +742,8 @@ typedef enum SPR_ID
     SPRITE_HAURES,
     SPRITE_HAURES_FLAME,
     SPRITE_HAURES_DOT,
-    // Daedalus's finned rocket, the second strike's (btEffectRunDaedalusStrike).
-    SPRITE_DAEDALUS_ROCKET,
+    SPRITE_DAEDALUS_ROCKET, // Daedalus's finned rocket, the second strike's
+                            // (btEffectRunDaedalusStrike).
     // A missile, sixteen of which Daedalus dives onto the foes.
     SPRITE_DAEDALUS_MISSILE,
     SPRITE_TRIDENT = 664,
@@ -759,14 +768,14 @@ typedef enum SPR_ID
     SPRITE_KEY,
     SPRITE_JAIL_KEY,
     SPRITE_SANDSTORM,
-    // Moapa's battle shadow (btObjectMake): moapa_shadow.png's three pictures put the battle
-    // shadow's ellipse right of centre, left of it and centred, where SPRITE_BATTLE_SHADOW's one
-    // picture has it centred.
+    // Moapa's battle shadow (btObjectMake): moapa_shadow.png's three pictures
+    // put the battle shadow's ellipse right of centre, left of it and centred,
+    // where SPRITE_BATTLE_SHADOW's one picture has it centred.
     SPRITE_MOAPA_SHADOW,
     SPRITE_BATTLE_SHADOW = 686,
     SPRITE_BATTLE_SHADOW_NARROW,
-    // The status icons btStatusIconCycle shows in turn over a battler wider than 32 pixels, one for
-    // each condition.
+    // The status icons btStatusIconCycle shows in turn over a battler wider
+    // than 32 pixels, one for each condition.
     SPRITE_STATUS_WIDE_POISON,
     SPRITE_STATUS_WIDE_VENOM,
     SPRITE_STATUS_WIDE_STUN,
@@ -774,7 +783,8 @@ typedef enum SPR_ID
     SPRITE_STATUS_WIDE_SLEEP,
     SPRITE_STATUS_WIDE_DELUSION,
     SPRITE_STATUS_WIDE_HAUNT,
-    // The Grim Reaper's mark: a flame for each of its count, 1 to 7, as the name's number.
+    // The Grim Reaper's mark: a flame for each of its count, 1 to 7, as the
+    // name's number.
     SPRITE_STATUS_WIDE_GRIM_REAPER_1,
     SPRITE_STATUS_WIDE_GRIM_REAPER_2,
     SPRITE_STATUS_WIDE_GRIM_REAPER_3,
@@ -802,23 +812,22 @@ typedef enum SPR_ID
 // SPRITE_STUMP's animations beyond its standing frame (stump.tsv).
 typedef enum STUMP_ANIMATION
 {
-    // Sinks until only its cut top shows, level with the ground or the water.
-    STUMP_ANIMATION_SINK   = 2,
+    STUMP_ANIMATION_SINK   = 2, // Sinks until only its cut top shows, level
+                                // with the ground or the water.
     // Drops into water with a splash.
     STUMP_ANIMATION_SPLASH = 3
 } STUMP_ANIMATION;
 
-// The animations of SPRITE_FLOATING_LOG_WEST_EAST and SPRITE_FLOATING_LOG_NORTH_SOUTH
-// (floating_log_west_east.tsv, floating_log_north_south.tsv), the logs the leader rides in the
-// Islet Cave.
+// The animations of SPRITE_FLOATING_LOG_WEST_EAST and
+// SPRITE_FLOATING_LOG_NORTH_SOUTH (floating_log_west_east.tsv,
+// floating_log_north_south.tsv), the logs the leader rides in the Islet Cave.
 typedef enum FLOATING_LOG_ANIMATION
 {
-    // Bobbing on the water.
-    FLOATING_LOG_ANIMATION_FLOAT              = 1,
-    // A dip under the leader's step, then FLOATING_LOG_ANIMATION_FLOAT.
-    FLOATING_LOG_ANIMATION_SETTLE             = 2,
-    // Rolling over as it rides east or south.
-    FLOATING_LOG_ANIMATION_ROLL_EAST_OR_SOUTH = 3,
+    FLOATING_LOG_ANIMATION_FLOAT  = 1, // Bobbing on the water.
+    FLOATING_LOG_ANIMATION_SETTLE = 2, // A dip under the leader's step, then
+                                       // FLOATING_LOG_ANIMATION_FLOAT.
+    FLOATING_LOG_ANIMATION_ROLL_EAST_OR_SOUTH = 3, // Rolling over as it rides
+                                                   // east or south.
     // Rolling over the other way, as it rides west or north.
     FLOATING_LOG_ANIMATION_ROLL_WEST_OR_NORTH = 4
 } FLOATING_LOG_ANIMATION;
@@ -828,20 +837,23 @@ typedef enum FLOATING_LOG_ANIMATION
 // SPRITE_ARROW_PANEL's animation with its arrow pointing up: a lift ready.
 #define ARROW_PANEL_ANIMATION_UP      2
 
-// SPRITE_PUDDLE's animations (puddle.tsv) that a flag block shows: the ice pillar, held, and the
-// puddle, the unfrozen water glinting.
+// SPRITE_PUDDLE's animations (puddle.tsv) that a flag block shows: the ice
+// pillar, held, and the puddle, the unfrozen water glinting.
 #define PUDDLE_ANIMATION_FROZEN       0
 #define PUDDLE_ANIMATION_PUDDLE       1
 
-// SPRITE_MOVE_HAND's animations (move_hand.tsv), The Broken Seal's sheet and numbers.
+// SPRITE_MOVE_HAND's animations (move_hand.tsv), The Broken Seal's sheet and
+// numbers.
 typedef enum MOVE_HAND_ANIMATION
 {
     MOVE_HAND_ANIMATION_OPEN   = 1, // open, its fingers spread, tilted
     MOVE_HAND_ANIMATION_PALM   = 2, // open, its palm flat toward the viewer
     MOVE_HAND_ANIMATION_GRIP   = 3, // its fingers bent as if gripping
-    MOVE_HAND_ANIMATION_FLEX   = 4, // OPEN and GRIP in turn, straining against what it pushes
+    MOVE_HAND_ANIMATION_FLEX   = 4, // OPEN and GRIP in turn, straining against
+                                    // what it pushes
     MOVE_HAND_ANIMATION_FIST   = 5,
-    MOVE_HAND_ANIMATION_CLENCH = 6  // open, gripping, then a fist held, in turn: the hand clenching
+    MOVE_HAND_ANIMATION_CLENCH = 6  // open, gripping, then a fist held, in
+                                    // turn: the hand clenching
 } MOVE_HAND_ANIMATION;
 
 #endif

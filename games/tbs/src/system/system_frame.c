@@ -1,21 +1,23 @@
-// Interrupt handlers, the tick wait, key repeat and the VBlank handler. Part of system.c.
+// Interrupt handlers, the tick wait, key repeat and the VBlank handler. Part of
+// system.c.
 
-// The word a soft reset leaves in CartridgeResetMarker: a date, 4 July 1967, its digits packed four
-// bits each.
+// The word a soft reset leaves in CartridgeResetMarker: a date, 4 July 1967,
+// its digits packed four bits each.
 #define CARTRIDGE_RESET_MARK 0x19670704
 
-// DISPSTAT's low byte: its flags and interrupt enables, without the VCount line above them.
+// DISPSTAT's low byte: its flags and interrupt enables, without the VCount line
+// above them.
 #define DISPSTAT_FLAGS       0xff
 
-// The lines REG_VCOUNT counts in VBlank, after the DISPLAY_HEIGHT drawn: it runs to
-// DISPLAY_TOTAL_LINES - 1.
+// The lines REG_VCOUNT counts in VBlank, after the DISPLAY_HEIGHT drawn: it
+// runs to DISPLAY_TOTAL_LINES - 1.
 #define VBLANK_LINES         (DISPLAY_TOTAL_LINES - DISPLAY_HEIGHT)
 
 // Every bit of a key word, as KEYINPUT's 16 bits.
 #define KEY_WORD_BITS        0xffff
 
-// Restarts the game from the cartridge entry point. The marker word it leaves in IWRAM is cleared
-// again by syInit; nothing else reads it.
+// Restarts the game from the cartridge entry point. The marker word it leaves
+// in IWRAM is cleared again by syInit; nothing else reads it.
 static __inline__ void sySoftReset(void)
 {
     Sint32 (*reset)(void) = (Sint32 (*)(void))CartStart;
@@ -26,17 +28,17 @@ static __inline__ void sySoftReset(void)
 }
 
 // Halts the CPU (the BIOS Halt) until the VBlank handler has run once.
-#define SYNCH_WAIT_VBLANK()                                                                        \
-    {                                                                                              \
-        VBlankDone &= ~1;                                                                          \
-        do                                                                                         \
-        {                                                                                          \
-            BiosHalt();                                                                            \
-        } while (!(VBlankDone & 1));                                                               \
+#define SYNCH_WAIT_VBLANK()                                                    \
+    {                                                                          \
+        VBlankDone &= ~1;                                                      \
+        do                                                                     \
+        {                                                                      \
+            BiosHalt();                                                        \
+        } while (!(VBlankDone & 1));                                           \
     }
 
-// Installs `handler` for interrupt `irq` and enables that interrupt, or with a null handler
-// disables it and installs the do-nothing handler.
+// Installs `handler` for interrupt `irq` and enables that interrupt, or with a
+// null handler disables it and installs the do-nothing handler.
 void syIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler)
 {
     if (irq <= IRQ_GAMEPAK)
@@ -77,8 +79,8 @@ void syIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler)
     }
 }
 
-// Durations used by the sleep transitions: the first two in ticks, the last two in frames, since
-// the sleep waits on SYNCH_WAIT_VBLANK alone.
+// Durations used by the sleep transitions: the first two in ticks, the last two
+// in frames, since the sleep waits on SYNCH_WAIT_VBLANK alone.
 enum
 {
     SLEEP_IDLE_TICKS   = 3 * 60 * 60, // three minutes with no key held
@@ -113,7 +115,8 @@ void sySynch(Sint32 ticks)
         Uint8 *top     = RamTickWaitStackTop;
 
         SavedStackSize = top - base;
-        syDMAXCopy(base, SavedStack, DMA_COPY_WORDS(SavedStackSize >> 2), REG_DMA3);
+        syDMAXCopy(
+            base, SavedStack, DMA_COPY_WORDS(SavedStackSize >> 2), REG_DMA3);
         syStackPointerSet(top);
     }
     for (frameIndex = 0; frameIndex < ticks; frameIndex++)
@@ -126,9 +129,10 @@ void sySynch(Sint32 ticks)
         TickRenderPending = 1;
         if (CpuLoadDisplayEnabled)
         {
-            // CPU load: the scanline the tick's work ended on, counted from the last VBlank, plus
-            // 256 for each VBlank it overran; the peak is held for 30 ticks The meter reads the
-            // line through a plain pointer, where fdScreenTransitionUpdateScanline reads the
+            // CPU load: the scanline the tick's work ended on, counted from the
+            // last VBlank, plus 256 for each VBlank it overran; the peak is
+            // held for 30 ticks The meter reads the line through a plain
+            // pointer, where fdScreenTransitionUpdateScanline reads the
             // volatile register.
             line = *(Uint16 *)&REG_VCOUNT;
             if (line >= DISPLAY_HEIGHT)
@@ -174,8 +178,8 @@ void sySynch(Sint32 ticks)
                 SleepComboTicks = 0;
             }
         }
-        // Debug builds: Start+Select pauses the game; while paused, A, B, Select or the D-pad
-        // advances one tick and Start resumes
+        // Debug builds: Start+Select pauses the game; while paused, A, B,
+        // Select or the D-pad advances one tick and Start resumes
         if (DebugMode)
         {
             for (;;)
@@ -222,8 +226,9 @@ void sySynch(Sint32 ticks)
             if (SerialStateWork.mode)
                 SerialStateWork.transferEnabled = 1;
         }
-        // Sleep: after a second of white screen, Stop the CPU until L and R wake it, then restore
-        // the screen. A request above 1 counts down first.
+        // Sleep: after a second of white screen, Stop the CPU until L and R
+        // wake it, then restore the screen. A request above 1 counts down
+        // first.
         if (SleepRequested && SleepDisabled == 0)
         {
             savedDisplayControl = REG_DISPCNT;
@@ -232,7 +237,8 @@ void sySynch(Sint32 ticks)
             {
                 IO_WRITE16(0, &REG_DISPCNT);
                 IO_WRITE16(RGB_WHITE, &PLTT_BACKDROP);
-                for (delayFrame = 0; delayFrame < SLEEP_WHITE_FRAMES; delayFrame++)
+                for (delayFrame = 0; delayFrame < SLEEP_WHITE_FRAMES;
+                     delayFrame++)
                 {
                     SYNCH_WAIT_VBLANK();
                 }
@@ -245,7 +251,8 @@ void sySynch(Sint32 ticks)
                 SleepActive = 0;
                 IO_WRITE16((Uint16)savedDisplayControl, &REG_DISPCNT);
                 IO_WRITE16((Uint16)savedBackdropColor, &PLTT_BACKDROP);
-                for (delayFrame = 0; delayFrame < SLEEP_WAKE_FRAMES; delayFrame++)
+                for (delayFrame = 0; delayFrame < SLEEP_WAKE_FRAMES;
+                     delayFrame++)
                 {
                     SYNCH_WAIT_VBLANK();
                 }
@@ -284,7 +291,10 @@ void sySynch(Sint32 ticks)
             base -= *size;
             sp    = base;
             syStackPointerSet(sp);
-            syDMAXCopy(SavedStack, base, DMA_COPY_WORDS(SavedStackSize >> 2), REG_DMA3);
+            syDMAXCopy(SavedStack,
+                       base,
+                       DMA_COPY_WORDS(SavedStackSize >> 2),
+                       REG_DMA3);
             while (DMA3->control & DMA_BUSY)
                 ;
             SavedStackSize = 0;
@@ -302,10 +312,10 @@ void syInputResetKeyRepeat(void)
     PerRepeatTimer = INPUT_KEY_REPEAT_FIRST;
 }
 
-// Works out this tick's repeating and newly pressed keys, once a tick after VBlank (sySynch()).
-// Held keys repeat after INPUT_KEY_REPEAT_FIRST ticks, then every INPUT_KEY_REPEAT_NEXT;
-// PerRepeatDirected is that repeat with at most one D-pad direction, the newer of two held and none
-// of four.
+// Works out this tick's repeating and newly pressed keys, once a tick after
+// VBlank (sySynch()). Held keys repeat after INPUT_KEY_REPEAT_FIRST ticks, then
+// every INPUT_KEY_REPEAT_NEXT; PerRepeatDirected is that repeat with at most
+// one D-pad direction, the newer of two held and none of four.
 void syInputUpdateKeyRepeatAndDirection(void)
 {
     Sint32 delay = PerRepeatTimer;
@@ -386,12 +396,14 @@ void syVBlankHandler(void)
     Uint32 keys;
     void   (*hook)(void);
 
-    // The display writes come first, while the blank lasts: OAM can be written only in a blank, and
-    // a palette or scroll changed while lines are drawn shows half changed.
+    // The display writes come first, while the blank lasts: OAM can be written
+    // only in a blank, and a palette or scroll changed while lines are drawn
+    // shows half changed.
     DMA0_STOP();
     if (SerialExchangeActive != 0)
     {
-        LinkStatusWork = sySerialExchangePayloads((void *)&SerialTransfer, SerialPeerPayloads);
+        LinkStatusWork = sySerialExchangePayloads((void *)&SerialTransfer,
+                                                  SerialPeerPayloads);
         sySerialStepBlockTransfer();
     }
     sySoundUpdateBGMRampsStub();
@@ -446,8 +458,8 @@ void syVBlankHandler(void)
     MixerEnter();
 }
 
-// Copies the mixer code for reverb code `code` (enum SoundReverbCode; anything else loads
-// SOUND_REVERB_MONO) from ROM into IwramSoundReverbCode.
+// Copies the mixer code for reverb code `code` (enum SoundReverbCode; anything
+// else loads SOUND_REVERB_MONO) from ROM into IwramSoundReverbCode.
 Sint32 sySoundLoadReverbCode(Sint32 code)
 {
     Sint32 index;
@@ -473,8 +485,8 @@ UNUSED void sySoundReservedNoOperationB(void)
 {
 }
 
-// The keypad interrupt, from the handler table: A+B+Select+Start was pressed, so it sets
-// ResetRequested for the tick loop and disarms the interrupt.
+// The keypad interrupt, from the handler table: A+B+Select+Start was pressed,
+// so it sets ResetRequested for the tick loop and disarms the interrupt.
 void syInputHandleKeyInterrupt(void)
 {
     if (SleepActive == 0)

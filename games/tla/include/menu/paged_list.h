@@ -6,8 +6,8 @@
 #include "types.h"
 #include "static_assert.h"
 
-// A menu's paged list: which page and row the cursor is on, how many pages and entries there are,
-// and the entry the cursor selects.
+// A menu's paged list: which page and row the cursor is on, how many pages and
+// entries there are, and the entry the cursor selects.
 typedef struct PAGED_LIST
 {
     Sint32 memberState;   // the party member's UNIT, as a word

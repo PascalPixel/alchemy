@@ -1,23 +1,28 @@
-// The name entry screen, where the player names a party member on a keyboard of letters, with a
-// DEL key that takes back the last letter and an END key that keeps the name. Part of screens.c.
+// The name entry screen, where the player names a party member on a keyboard of
+// letters, with a DEL key that takes back the last letter and an END key that
+// keeps the name. Part of screens.c.
 
-// A dakuten or handakuten, which joins the kana before it and is no letter of its own.
-#define IS_KANA_MARK(c) ((Uint8)((c) - TEXT_MARK_VOICED) <= TEXT_MARK_SEMIVOICED - TEXT_MARK_VOICED)
+// A dakuten or handakuten, which joins the kana before it and is no letter of
+// its own.
+#define IS_KANA_MARK(c)                                                        \
+    ((Uint8)((c) - TEXT_MARK_VOICED) <= TEXT_MARK_SEMIVOICED - TEXT_MARK_VOICED)
 
-// The Japanese name entry screen enters kana, whose voicing marks (dakuten and handakuten) are
-// characters of their own that join the kana before them. The other editions have no marks: in the
-// first function's place they keep one that accepts every letter, and they drop the second.
+// The Japanese name entry screen enters kana, whose voicing marks (dakuten and
+// handakuten) are characters of their own that join the kana before them. The
+// other editions have no marks: in the first function's place they keep one
+// that accepts every letter, and they drop the second.
 #if LANGUAGE == LANGUAGE_JAPANESE
 extern const Uint8 NameEntryVoicedMarkRanges[];
 extern const Uint8 NameEntrySemivoicedMarkRanges[];
 
-// The keyboard's keys for the kana voicing marks (TEXT_MARK_VOICED and TEXT_MARK_SEMIVOICED), as
-// its tilemap's low bytes hold them.
+// The keyboard's keys for the kana voicing marks (TEXT_MARK_VOICED and
+// TEXT_MARK_SEMIVOICED), as its tilemap's low bytes hold them.
 #    define NAME_VOICED_KEY     254
 #    define NAME_SEMIVOICED_KEY 255
 
-// Returns whether `letter` may follow `prev` in a name: any character but a voicing mark may, and a
-// voicing mark only after a kana in its table of ranges (pairs of first and last kana, ended by 0).
+// Returns whether `letter` may follow `prev` in a name: any character but a
+// voicing mark may, and a voicing mark only after a kana in its table of ranges
+// (pairs of first and last kana, ended by 0).
 Bool mnNameEntryAcceptsMark(Sint32 letter, Sint32 prev)
 {
     const Uint8 *range;
@@ -50,16 +55,17 @@ Sint32 mnNameEntryCountLetters(const Uint8 *name)
     return count;
 }
 #else
-// Unused: mnNameEntryAcceptsMark's place in the editions whose letters take no marks, which accepts
-// every letter.
+// Unused: mnNameEntryAcceptsMark's place in the editions whose letters take no
+// marks, which accepts every letter.
 UNUSED Sint32 mnNameEntryAcceptsAnyLetter(void)
 {
     return 1;
 }
 #endif
 
-// Decompresses a tilemap, such as the name entry's keyboard, and copies it over the window's
-// rectangle, into the BG map in VRAM and the window state's copy of it.
+// Decompresses a tilemap, such as the name entry's keyboard, and copies it over
+// the window's rectangle, into the BG map in VRAM and the window state's copy
+// of it.
 void mnWindowCopyTilemapRegion(WINDOW *window, const void *resource)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
@@ -97,8 +103,8 @@ void mnWindowCopyTilemapRegion(WINDOW *window, const void *resource)
 
 #include "screens_set_text_tile_rect.c"
 
-// Loads the pointing hand cursor's tiles into a free VRAM slot and returns the slot, which the
-// caller frees with syVRAMCacheFreeEntry.
+// Loads the pointing hand cursor's tiles into a free VRAM slot and returns the
+// slot, which the caller frees with syVRAMCacheFreeEntry.
 Sint32 mnPointingHandLoadIntoFreeSlot(void)
 {
     Sint32 slot;
@@ -117,12 +123,13 @@ void mnPointingHandLoadIntoSlot(Sint32 slot)
 // Loads the name entry caret's tiles into VRAM cache entry slot.
 void mnNameCaretLoadIntoSlot(Sint32 slot)
 {
-    mnVRAMBlockLoadResourceStub(slot, ICON_TILE_BYTES, RESOURCE_NAME_CARET_TILES);
+    mnVRAMBlockLoadResourceStub(
+        slot, ICON_TILE_BYTES, RESOURCE_NAME_CARET_TILES);
 }
 
 #if (LANGUAGE != LANGUAGE_JAPANESE)
-// Returns the width of the string `str` in pixels, measured as decoded text (it is copied into the
-// window state's text buffer).
+// Returns the width of the string `str` in pixels, measured as decoded text (it
+// is copied into the window state's text buffer).
 Sint32 mnTextMeasureString(const Uint8 *str)
 {
     WIN_STATE *state;
@@ -149,9 +156,10 @@ Sint32 mnTextMeasureString(const Uint8 *str)
     return width;
 }
 
-// Draws the name being entered, `name`, at the top left of `window`, followed in TEXT_COLOR_RED by
-// an underscore for each of the NAME_MAX_LETTERS places still free: the loop fills the text to 7
-// bytes, the name and the two-byte colour code before the underscores.
+// Draws the name being entered, `name`, at the top left of `window`, followed
+// in TEXT_COLOR_RED by an underscore for each of the NAME_MAX_LETTERS places
+// still free: the loop fills the text to 7 bytes, the name and the two-byte
+// colour code before the underscores.
 void mnNameEntryDrawName(Sint32 window, Uint8 *name)
 {
     Uint8  text[20];
@@ -182,32 +190,36 @@ void mnNameEntryDrawName(Sint32 window, Uint8 *name)
 }
 #endif
 
-// A name's room in bytes and in letters, and the keyboard column of its commands.
-#define NAME_MAX_BYTES             14
-#define NAME_MAX_LETTERS           5
-#define NAME_COMMAND_COLUMN        18
+// A name's room in bytes and in letters, and the keyboard column of its
+// commands.
+#define NAME_MAX_BYTES          14
+#define NAME_MAX_LETTERS        5
+#define NAME_COMMAND_COLUMN     18
 // The last column of letters, before the gap and the commands.
-#define NAME_LAST_LETTER_COLUMN    (NAME_COMMAND_COLUMN - 2)
+#define NAME_LAST_LETTER_COLUMN (NAME_COMMAND_COLUMN - 2)
 // The empty columns between the keyboard's groups of letters.
-#define NAME_IS_GAP_COLUMN(column) ((column) == 5 || (column) == 11 || (column) == 17)
+#define NAME_IS_GAP_COLUMN(column)                                             \
+    ((column) == 5 || (column) == 11 || (column) == 17)
 
-// The Japanese keyboard is a kana grid of eleven rows with a blank row in its middle, and its
-// command column has a third key, at the top, that turns to the other kana page.
-#define NAME_KEYBOARD_HEIGHT       JAPANESE_OR(13, 9)
-#define NAME_DIVIDER_BOTTOM        JAPANESE_OR(12, 7)
-#define NAME_KEY_CURSOR_Y          JAPANESE_OR(92, 52)
-#define NAME_DELETE_ROW            JAPANESE_OR(8, 4)
-#define NAME_END_ROW               JAPANESE_OR(10, 5)
-#define NAME_PAGE_ROW              0
-#define NAME_BLANK_ROW             5
-#define NAME_LAST_ROW              NAME_END_ROW
+// The Japanese keyboard is a kana grid of eleven rows with a blank row in its
+// middle, and its command column has a third key, at the top, that turns to the
+// other kana page.
+#define NAME_KEYBOARD_HEIGHT JAPANESE_OR(13, 9)
+#define NAME_DIVIDER_BOTTOM  JAPANESE_OR(12, 7)
+#define NAME_KEY_CURSOR_Y    JAPANESE_OR(92, 52)
+#define NAME_DELETE_ROW      JAPANESE_OR(8, 4)
+#define NAME_END_ROW         JAPANESE_OR(10, 5)
+#define NAME_PAGE_ROW        0
+#define NAME_BLANK_ROW       5
+#define NAME_LAST_ROW        NAME_END_ROW
 
 // The width of the window showing the name, in tiles.
-#define NAME_LABEL_WIDTH           SPANISH_OR(9, 8)
+#define NAME_LABEL_WIDTH     SPANISH_OR(9, 8)
 
-// Whether the edition draws the DEL and END keys' labels as text over the keyboard, and how wide
-// its END key is, in tiles.
-#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH
+// Whether the edition draws the DEL and END keys' labels as text over the
+// keyboard, and how wide its END key is, in tiles.
+#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH                \
+    || LANGUAGE == LANGUAGE_FRENCH
 #    define NAME_KEY_LABELS 1
 #else
 #    define NAME_KEY_LABELS 0
@@ -225,34 +237,42 @@ extern const Uint8 NameEntryEndKeyLabel[];
 
 #endif
 
-// How the name being entered is drawn: in Japanese as it is, in the other editions with a red
-// underscore for each place still free (mnNameEntryDrawName); and where the caret under it stands,
-// in pixels: 10 a letter from 72 in Japanese, 70 past the name's width elsewhere.
+// How the name being entered is drawn: in Japanese as it is, in the other
+// editions with a red underscore for each place still free
+// (mnNameEntryDrawName); and where the caret under it stands, in pixels: 10 a
+// letter from 72 in Japanese, 70 past the name's width elsewhere.
 #if LANGUAGE == LANGUAGE_JAPANESE
-#    define NAME_ENTRY_DRAW(window, name) mnTextDrawString(name, (Sint32)(window), 0, 0)
-#    define NAME_CARET_X(name)            (72 + mnNameEntryCountLetters(name) * 10)
+#    define NAME_ENTRY_DRAW(window, name)                                      \
+        mnTextDrawString(name, (Sint32)(window), 0, 0)
+#    define NAME_CARET_X(name) (72 + mnNameEntryCountLetters(name) * 10)
 #else
-#    define NAME_ENTRY_DRAW(window, name) mnNameEntryDrawName((Sint32)(window), name)
-#    define NAME_CARET_X(name)            (mnTextMeasureString(name) + 70)
+#    define NAME_ENTRY_DRAW(window, name)                                      \
+        mnNameEntryDrawName((Sint32)(window), name)
+#    define NAME_CARET_X(name) (mnTextMeasureString(name) + 70)
 #endif
 
-// The rows of the command keys: DEL and END, and in Japanese the page key above them.
+// The rows of the command keys: DEL and END, and in Japanese the page key above
+// them.
 #if LANGUAGE == LANGUAGE_JAPANESE
-#    define NAME_IS_COMMAND_ROW(row)                                                               \
-        ((row) == NAME_PAGE_ROW || (row) == NAME_DELETE_ROW || (row) == NAME_END_ROW)
+#    define NAME_IS_COMMAND_ROW(row)                                           \
+        ((row) == NAME_PAGE_ROW || (row) == NAME_DELETE_ROW                    \
+         || (row) == NAME_END_ROW)
 #else
-#    define NAME_IS_COMMAND_ROW(row) ((row) >= NAME_DELETE_ROW && (row) <= NAME_END_ROW)
+#    define NAME_IS_COMMAND_ROW(row)                                           \
+        ((row) >= NAME_DELETE_ROW && (row) <= NAME_END_ROW)
 #endif
 
-// The name entry screen for party member `member`: the player types a name of up to
-// NAME_MAX_LETTERS letters on the keyboard and keeps it with END (Start jumps there). B or DEL with
-// no letters left cancels and returns -1; END with no letters keeps the name it had.
+// The name entry screen for party member `member`: the player types a name of
+// up to NAME_MAX_LETTERS letters on the keyboard and keeps it with END (Start
+// jumps there). B or DEL with no letters left cancels and returns -1; END with
+// no letters keeps the name it had.
 //
-// The Japanese form enters kana: a dakuten or handakuten joins the kana before it
-// (mnNameEntryAcceptsMark refuses a mark that cannot), takes a byte but is no letter, and goes with
-// it when that kana is removed; Select or the top command key turns to the other kana page, and the
-// cursor steps over the keyboard's blank row. It also returns without waiting for every button to
-// be released, which the later editions added.
+// The Japanese form enters kana: a dakuten or handakuten joins the kana before
+// it (mnNameEntryAcceptsMark refuses a mark that cannot), takes a byte but is
+// no letter, and goes with it when that kana is removed; Select or the top
+// command key turns to the other kana page, and the cursor steps over the
+// keyboard's blank row. It also returns without waiting for every button to be
+// released, which the later editions added.
 Sint32 mnNameEntryEditMemberName(Sint32 member)
 {
     WINDOW *nameWindow;
@@ -280,17 +300,22 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     Uint16         *palette;
 
     syWindowLoadGraphics();
-    mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
-    keyboardWindow = mnWindowCreate(3, 6, 24, NAME_KEYBOARD_HEIGHT, WINDOW_FLAG_INSTANT);
-    nameWindow     = mnWindowCreate(8, 3, NAME_LABEL_WIDTH, 3, WINDOW_FLAG_INSTANT);
+    mnWindowColorApply(MainRoutineStateWork.windowHue,
+                       MainRoutineStateWork.windowBrightness);
+    keyboardWindow =
+        mnWindowCreate(3, 6, 24, NAME_KEYBOARD_HEIGHT, WINDOW_FLAG_INSTANT);
+    nameWindow = mnWindowCreate(8, 3, NAME_LABEL_WIDTH, 3, WINDOW_FLAG_INSTANT);
     mnPortraitOpenWindow(member, 0, 3, 1);
     mnWindowCopyTilemapRegion(keyboardWindow, NameEntryKeyboardTilemap);
 #if NAME_KEY_LABELS
     mnTextDrawStringInWindow(NameEntryDeleteKeyLabel, keyboardWindow, 144, 32);
     mnTextDrawStringInWindow(NameEntryEndKeyLabel, keyboardWindow, 144, 40);
 #endif
-    mnWindowDrawDividerLine(
-        keyboardWindow, NAME_COMMAND_COLUMN, 0, NAME_COMMAND_COLUMN, NAME_DIVIDER_BOTTOM);
+    mnWindowDrawDividerLine(keyboardWindow,
+                            NAME_COMMAND_COLUMN,
+                            0,
+                            NAME_COMMAND_COLUMN,
+                            NAME_DIVIDER_BOTTOM);
     state->dirty = 1;
     text[0]      = 0;
     {
@@ -314,7 +339,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     }
     editedName[NAME_MAX_BYTES] = 0;
     NAME_ENTRY_DRAW(nameWindow, originalName);
-    // The cursor starts on END (the editions set it in their own orders, which the bytes keep).
+    // The cursor starts on END (the editions set it in their own orders, which
+    // the bytes keep).
 #if LANGUAGE == LANGUAGE_JAPANESE
     keyColumn = NAME_COMMAND_COLUMN;
     vramSlot  = syVRAMCacheFindFreeEntry();
@@ -326,13 +352,15 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 #endif
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
-        mnVRAMBlockLoadResourceStub(vramSlot, ICON_TILE_BYTES, RESOURCE_UI_ICON_TILES);
+        mnVRAMBlockLoadResourceStub(
+            vramSlot, ICON_TILE_BYTES, RESOURCE_UI_ICON_TILES);
         sprite = mnWindowSpriteCreate(
             vramSlot, WINDOW_SPRITE_SIZE_16X16, (WINDOW *)keyboardWindow, 0, 0);
         keyMotion        = &keyCursor.cursor;
         keyCursor.sprite = sprite;
-        mnCursorSetPosImmediateStub(
-            keyMotion, keyboardWindow->x * 8 + 140, keyboardWindow->y * 8 + NAME_KEY_CURSOR_Y);
+        mnCursorSetPosImmediateStub(keyMotion,
+                                    keyboardWindow->x * 8 + 140,
+                                    keyboardWindow->y * 8 + NAME_KEY_CURSOR_Y);
     }
     else
     {
@@ -341,7 +369,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     vramSlot = syVRAMCacheFindFreeEntry();
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
-        mnVRAMBlockLoadResourceStub(vramSlot, ICON_TILE_BYTES, RESOURCE_NAME_CARET_TILES);
+        mnVRAMBlockLoadResourceStub(
+            vramSlot, ICON_TILE_BYTES, RESOURCE_NAME_CARET_TILES);
         sprite = mnWindowSpriteCreate(
             vramSlot, WINDOW_SPRITE_SIZE_16X16, (WINDOW *)keyboardWindow, 0, 0);
         nameCaret.sprite            = sprite;
@@ -352,7 +381,10 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     }
     // The key under the cursor is lit in the window's colours on light grey.
     palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0), palette, DMA_COPY_WORDS(8), REG_DMA3);
+    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+               palette,
+               DMA_COPY_WORDS(8),
+               REG_DMA3);
     palette[WINDOW_BACKGROUND_COLOR] = RGB(24, 24, 24);
     end = (Uint8 *)(byteCount + (Sint32)editedName) - JAPANESE_OR(1, 0);
     while (1)
@@ -370,9 +402,11 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             if (keyRow == NAME_END_ROW)
                 width = NAME_END_KEY_WIDTH;
         }
-        mnWindowSetTextTileRect(keyboardWindow, keyColumn, keyRow, width, 1, HIGHLIGHT_PALETTE);
+        mnWindowSetTextTileRect(
+            keyboardWindow, keyColumn, keyRow, width, 1, HIGHLIGHT_PALETTE);
         sySynch(1);
-        mnWindowSetTextTileRect(keyboardWindow, keyColumn, keyRow, width, 1, WINDOW_PALETTE);
+        mnWindowSetTextTileRect(
+            keyboardWindow, keyColumn, keyRow, width, 1, WINDOW_PALETTE);
         if (cursorDirty)
         {
             cursorDirty = FALSE;
@@ -394,7 +428,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 
             sprite               = nameCaret.sprite;
             sprite->sprite.oam.x = sprite->x + NameEntryCaretWave[frame];
-            sprite->sprite.oam.y = sprite->y + NameEntryCaretWave[(frame + 5) & 7];
+            sprite->sprite.oam.y =
+                sprite->y + NameEntryCaretWave[(frame + 5) & 7];
         }
         if (PerWork.repeat & KEY_UP)
         {
@@ -500,7 +535,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                     keyColumn = 0;
             }
 #else
-            if (keyColumn == NAME_COMMAND_COLUMN && !NAME_IS_COMMAND_ROW(keyRow))
+            if (keyColumn == NAME_COMMAND_COLUMN
+                && !NAME_IS_COMMAND_ROW(keyRow))
                 keyColumn = 0;
 #endif
         }
@@ -518,11 +554,16 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         turn_page:
             page ^= 1;
             if (page)
-                mnWindowCopyTilemapRegion(keyboardWindow, NameEntryAlternateKeyboardTilemap);
+                mnWindowCopyTilemapRegion(keyboardWindow,
+                                          NameEntryAlternateKeyboardTilemap);
             else
-                mnWindowCopyTilemapRegion(keyboardWindow, NameEntryKeyboardTilemap);
-            mnWindowDrawDividerLine(
-                keyboardWindow, NAME_COMMAND_COLUMN, 0, NAME_COMMAND_COLUMN, NAME_DIVIDER_BOTTOM);
+                mnWindowCopyTilemapRegion(keyboardWindow,
+                                          NameEntryKeyboardTilemap);
+            mnWindowDrawDividerLine(keyboardWindow,
+                                    NAME_COMMAND_COLUMN,
+                                    0,
+                                    NAME_COMMAND_COLUMN,
+                                    NAME_DIVIDER_BOTTOM);
             state->dirty = 1;
             continue;
         }
@@ -599,7 +640,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 #endif
 
             // A key's letter is the low byte of its tilemap entry.
-            letter = ((Uint8 *)state->tilemap + ((keyboardWindow->y + keyRow + 1) << 6))[tx + tx];
+            letter = ((Uint8 *)state->tilemap
+                      + ((keyboardWindow->y + keyRow + 1) << 6))[tx + tx];
 #if LANGUAGE == LANGUAGE_JAPANESE
             if (letter == NAME_VOICED_KEY)
                 letter = TEXT_MARK_VOICED;

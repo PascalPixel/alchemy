@@ -2,9 +2,9 @@
 
 #define COUNTDOWN_START_TICKS (15 * TICKS_PER_SECOND)
 
-// The partner console's link signature (LinkPeerSignatures) as the timer reads it: halfwords 4 to 7
-// read "EDVS" once the partner has chosen its commands (mnBattleCollectPartyCommands), which starts
-// this side's countdown.
+// The partner console's link signature (LinkPeerSignatures) as the timer reads
+// it: halfwords 4 to 7 read "EDVS" once the partner has chosen its commands
+// (mnBattleCollectPartyCommands), which starts this side's countdown.
 typedef struct LINK_SIGNATURE
 {
     Uint8  exec[8]; // halfwords 0 to 3, "EXEC" while the link holds
@@ -15,26 +15,29 @@ typedef struct LINK_SIGNATURE
     Uint8  paddingAfterSignature[8];
 } LINK_SIGNATURE;
 
-// An event while the party's commands are chosen (mnBattleCollectPartyCommands): eases the battle
-// view a third of the way to BATTLE_MENU_STATE.targetViewOffset each tick (a pixel at least), draws
-// the sprites of BATTLE_MENU_STATE.icons that are shown (the chosen command's and ability's icons,
-// the party member's portrait) and slides the page arrows. In a link battle it also runs the timer:
-// once the partner has chosen its commands, this side has 15 seconds, counted down in the "TIME"
-// window, with a tone at each second.
+// An event while the party's commands are chosen
+// (mnBattleCollectPartyCommands): eases the battle view a third of the way to
+// BATTLE_MENU_STATE.targetViewOffset each tick (a pixel at least), draws the
+// sprites of BATTLE_MENU_STATE.icons that are shown (the chosen command's and
+// ability's icons, the party member's portrait) and slides the page arrows. In
+// a link battle it also runs the timer: once the partner has chosen its
+// commands, this side has 15 seconds, counted down in the "TIME" window, with a
+// tone at each second.
 void mnBattleMenuUpdateEachTick(void)
 {
-    BATTLE_MENU_STATE *state = (BATTLE_MENU_STATE *)RamHeapSlots->battleMenuState;
-    BATTLE_STATE      *runtime;
-    LINK_SIGNATURE    *signature;
-    Sint32             target;
-    Sint32             current;
-    Sint32             difference;
-    Sint32             step;
-    Sint32             newOffset;
-    Sint32             timer;
-    Sint32             nextTimer;
-    Sint32             seconds;
-    Sint32             i;
+    BATTLE_MENU_STATE *state =
+        (BATTLE_MENU_STATE *)RamHeapSlots->battleMenuState;
+    BATTLE_STATE   *runtime;
+    LINK_SIGNATURE *signature;
+    Sint32          target;
+    Sint32          current;
+    Sint32          difference;
+    Sint32          step;
+    Sint32          newOffset;
+    Sint32          timer;
+    Sint32          nextTimer;
+    Sint32          seconds;
+    Sint32          i;
 
     if (state != 0)
     {
@@ -119,15 +122,18 @@ void mnBattleMenuUpdateEachTick(void)
             sySoundPlayStub(SE_TRIPLE_TONE_LOW);
 
         if (state->timerWindow != 0)
-            mnTextDrawNumberInWindow(seconds, 2, (Sint32)state->timerWindow, 16, 8);
+            mnTextDrawNumberInWindow(
+                seconds, 2, (Sint32)state->timerWindow, 16, 8);
     }
 }
 
-// Tests whether the party may not run from this battle: a link battle, battle type 3, which no
-// battle sets, or a party once challenged (BATTLE_STATE.challengeFlag). When it may not, shows
-// "This is no time to be running away!" until A or B is pressed or the link battle's time runs out,
-// and returns 1; else returns 0. The Flee command asks it (mnBattleCollectPartyCommands); in a
-// BATTLE_TYPE_NO_ESCAPE battle the command row offers no Flee.
+// Tests whether the party may not run from this battle: a link battle, battle
+// type 3, which no battle sets, or a party once challenged
+// (BATTLE_STATE.challengeFlag). When it may not, shows "This is no time to be
+// running away!" until A or B is pressed or the link battle's time runs out,
+// and returns 1; else returns 0. The Flee command asks it
+// (mnBattleCollectPartyCommands); in a BATTLE_TYPE_NO_ESCAPE battle the command
+// row offers no Flee.
 Sint32 mnBattleRefuseFlee(void)
 {
     Sint16        buf[64];
@@ -138,7 +144,8 @@ Sint32 mnBattleRefuseFlee(void)
 
     battle = RamHeapSlots->battleState;
     mode   = MainRoutineStateWork.battleType;
-    if (MainRoutineStateWork.battleType == BATTLE_TYPE_NO_ESCAPE || mode <= BATTLE_TYPE_NO_ESCAPE
+    if (MainRoutineStateWork.battleType == BATTLE_TYPE_NO_ESCAPE
+        || mode <= BATTLE_TYPE_NO_ESCAPE
         || (result = TRUE, mode > BATTLE_TYPE_LINK))
     {
         result = FALSE;
@@ -159,12 +166,14 @@ Sint32 mnBattleRefuseFlee(void)
                                 WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS
                                     | WINDOW_FLAG_BORDERED_CANVAS);
         mnTextFillCanvasBackground();
-        BATTLE_MENU_MESSAGE_COPY((Sint32)&MsgNoTimeToRun, buf, BATTLE_MENU_MESSAGE_CAPACITY);
+        BATTLE_MENU_MESSAGE_COPY(
+            (Sint32)&MsgNoTimeToRun, buf, BATTLE_MENU_MESSAGE_CAPACITY);
         mnTextDrawWideStringAtOffset(buf, window, 0, 4);
         do
         {
             sySynch(1);
-        } while ((PerWork.push & (KEY_A | KEY_B)) == 0 && BattleMenuStateWork->timer != 0);
+        } while ((PerWork.push & (KEY_A | KEY_B)) == 0
+                 && BattleMenuStateWork->timer != 0);
         mnWindowClose(window, 1);
     }
     return result;

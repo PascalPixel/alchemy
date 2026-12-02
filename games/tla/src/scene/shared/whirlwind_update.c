@@ -1,8 +1,8 @@
 #include "system.h"
 #include "scene/whirlwind_catch.h"
 
-// A whirlwind's update: it travels forward, catches the leader it reaches and ends off screen or at
-// a wall.
+// A whirlwind's update: it travels forward, catches the leader it reaches and
+// ends off screen or at a wall.
 void scWhirlwindUpdate(ACTOR *self)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -11,7 +11,8 @@ void scWhirlwindUpdate(ACTOR *self)
     FIXED        distance;
     Sint32       near;
 
-    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0)
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0
+        || state->item != 0)
     {
         fdActorSetAnimationSpeed(self, 0);
         return;
@@ -20,8 +21,10 @@ void scWhirlwindUpdate(ACTOR *self)
     self->timer++;
     if ((self->timer & 31) == 31)
         fdScriptPlaySound(SE_WATER_LEVEL);
-    ((FIELD_SPR *)self->sprite)->priority = ((FIELD_SPR *)leader->sprite)->priority;
-    if (fdMapGridGetMetatileBehavior(self->x.fixed, self->z.fixed, MAPGRID_LAYER_OVERHEAD)
+    ((FIELD_SPR *)self->sprite)->priority =
+        ((FIELD_SPR *)leader->sprite)->priority;
+    if (fdMapGridGetMetatileBehavior(
+            self->x.fixed, self->z.fixed, MAPGRID_LAYER_OVERHEAD)
         != METATILE_BEHAVIOR_WALL)
     {
         pos[0] = self->x.fixed;
@@ -38,22 +41,26 @@ void scWhirlwindUpdate(ACTOR *self)
                     if (distance < 0)
                         distance = self->y.fixed - leader->y.fixed;
                     near = 0;
-                    if (scPosFlatDistance(&leader->x.fixed, &self->x.fixed) <= WHIRLWIND_CATCH_REACH
+                    if (scPosFlatDistance(&leader->x.fixed, &self->x.fixed)
+                            <= WHIRLWIND_CATCH_REACH
                         && distance < toFIXED(WHIRLWIND_CATCH_REACH))
                         near = 1;
                     if (near && !fdScriptGetFlag(FLAG_FIELD_HANDLING_REQUESTS))
                     {
-                        leader->facing                     = self->facing;
-                        leader->watchedActor               = (FIELD_OBJECT *)self;
-                        leader->priorityFlags             &= ~ACTOR_PRIORITY_AUTOMATIC;
-                        state->raisedCue                   = RAISED_RIDE_WHIRLWIND;
-                        MainRoutineStateWork.movementMode  = LEADER_MOVEMENT_WALK;
-                        self->sceneCount                   = 1;
-                        self->sceneByte                    = 1;
+                        leader->facing         = self->facing;
+                        leader->watchedActor   = (FIELD_OBJECT *)self;
+                        leader->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+                        state->raisedCue       = RAISED_RIDE_WHIRLWIND;
+                        MainRoutineStateWork.movementMode =
+                            LEADER_MOVEMENT_WALK;
+                        self->sceneCount = 1;
+                        self->sceneByte  = 1;
                     }
                 }
-                self->x.fixed += syIWRAMMulFX(syCos(self->facing), self->speedLimit);
-                self->z.fixed += syIWRAMMulFX(sySin(self->facing), self->speedLimit);
+                self->x.fixed +=
+                    syIWRAMMulFX(syCos(self->facing), self->speedLimit);
+                self->z.fixed +=
+                    syIWRAMMulFX(sySin(self->facing), self->speedLimit);
                 return;
             }
         }

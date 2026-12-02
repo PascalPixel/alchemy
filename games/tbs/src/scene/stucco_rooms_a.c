@@ -1,24 +1,27 @@
-// Stucco rooms A (SceneIdStuccoRoomsA) is a rooms map drawn in stucco holding every house of Kalay
-// and its inn, each entered by its own door in the town (kalay.c) and left by the exit of the same
-// name. The Kalay Sanctum (SceneIdKalaySanctum), whose healer serves across the counter, is a scene
-// of its own in this file, entered from the town too.
+// Stucco rooms A (SceneIdStuccoRoomsA) is a rooms map drawn in stucco holding
+// every house of Kalay and its inn, each entered by its own door in the town
+// (kalay.c) and left by the exit of the same name. The Kalay Sanctum
+// (SceneIdKalaySanctum), whose healer serves across the counter, is a scene of
+// its own in this file, entered from the town too.
 //
-// The inn is full of tourists on their way to see Colosso in Tolbi. Stairs lead down to its
-// basement, a passage with two wooden doors in its north wall and two doorways in its south wall,
-// each into a guest room; the rooms behind the doorways have wooden doors of their own back out.
-// One of those holds a young man and a woman about to join the tour, the other two men who fled
-// Lalivero; the rooms behind the doors hold Ouranos and Sean, and nobody.
+// The inn is full of tourists on their way to see Colosso in Tolbi. Stairs lead
+// down to its basement, a passage with two wooden doors in its north wall and
+// two doorways in its south wall, each into a guest room; the rooms behind the
+// doorways have wooden doors of their own back out. One of those holds a young
+// man and a woman about to join the tour, the other two men who fled Lalivero;
+// the rooms behind the doors hold Ouranos and Sean, and nobody.
 //
-// The innkeeper offers a room when spoken to across the counter. From elsewhere he asks "Are you
-// going to Tolbi also?", and the guide in the dining room says "Please finish eating if you are
-// taking the tour!" Either sets FLAG_KALAY_HEARD_OF_COLOSSO_TOUR, after which leaving the town
-// plays the tour group's departure. Once the tour has left (FLAG_KALAY_COLOSSO_TOUR_LEFT) its
-// guests are gone from the inn, and the young man and the woman from the guest room, and those who
-// stay say so.
+// The innkeeper offers a room when spoken to across the counter. From elsewhere
+// he asks "Are you going to Tolbi also?", and the guide in the dining room says
+// "Please finish eating if you are taking the tour!" Either sets
+// FLAG_KALAY_HEARD_OF_COLOSSO_TOUR, after which leaving the town plays the tour
+// group's departure. Once the tour has left (FLAG_KALAY_COLOSSO_TOUR_LEFT) its
+// guests are gone from the inn, and the young man and the woman from the guest
+// room, and those who stay say so.
 //
-// Searching the ovens shows what the cooks are making. Barrels hold 11 coins, in the house at the
-// town's lower right, and an Elixir, in the inn's basement; the oven of the easternmost house gives
-// a Smoke Bomb.
+// Searching the ovens shows what the cooks are making. Barrels hold 11 coins,
+// in the house at the town's lower right, and an Elixir, in the inn's basement;
+// the oven of the easternmost house gives a Smoke Bomb.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -42,68 +45,82 @@ extern CUE            StuccoRoomsAInnCues[];
 extern CUE            StuccoRoomsASanctumCues[];
 extern MAP_EDIT       StuccoRoomsADoorMetatiles[];
 
-// The placed actors of the houses, the inn and the Kalay Sanctum, each table numbered from
-// ACTOR_FIRST_PLACED. The inn's table serves the inn, its basement passage and the guest room
-// behind its north-west door; the other guest rooms take the houses'.
+// The placed actors of the houses, the inn and the Kalay Sanctum, each table
+// numbered from ACTOR_FIRST_PLACED. The inn's table serves the inn, its
+// basement passage and the guest room behind its north-west door; the other
+// guest rooms take the houses'.
 typedef enum STUCCO_ROOMS_A_ACTOR_ID
 {
     // Kalay's houses, and the two guest rooms behind the inn's south doorways
 
-    // A young man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR).
-    ACTOR_YOUNG_MAN_ON_LUNPA_GONE_BAD = ACTOR_FIRST_PLACED,
-    // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR).
-    ACTOR_WOMAN_SAYING_LUNPA_WAS_KIND,
-    // A burly grey-haired man (SPRITE_BURLY_MAN_WITH_GREY_HAIR).
-    ACTOR_MAN_ON_THE_NORTH,
-    // A woman in a green dress (SPRITE_WOMAN_IN_GREEN_DRESS), who says the soldiers took the
-    // merchant to Lord Hammet's Palace.
-    ACTOR_WOMAN_ON_THE_VAULT_MERCHANT,
-    // The worried father's son, a bald man in red (SPRITE_BALD_MAN_IN_RED_KALAY), who may not go to
-    // Vault.
-    ACTOR_WORRIED_FATHERS_SON,
-    // An old man with a cane (SPRITE_OLD_MAN_WITH_CANE).
-    ACTOR_WORRIED_FATHER,
-    // A young man in green (SPRITE_YOUNG_MAN_IN_GREEN_KALAY), whose mother's thoughts call him a
-    // merchant.
-    ACTOR_MERCHANT,
-    // The merchant's mother, an old woman (SPRITE_OLD_WOMAN).
-    ACTOR_MERCHANTS_MOTHER,
-    // A young man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), gone once the tour has left.
-    ACTOR_YOUNG_MAN_ASKING_ABOUT_THE_SOUTH,
-    // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR), about to join the tour, and gone with
-    // it.
-    ACTOR_WOMAN_BOUND_FOR_THE_TOUR,
-    // Two men in white turbans (SPRITE_MAN_IN_WHITE_TURBAN) who fled Lalivero, in Gondowan.
-    ACTOR_MAN_FROM_LALIVERO,
+    ACTOR_YOUNG_MAN_ON_LUNPA_GONE_BAD =
+        ACTOR_FIRST_PLACED,            // A young man with brown hair
+                                       // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR).
+    ACTOR_WOMAN_SAYING_LUNPA_WAS_KIND, // A woman with fair hair
+                                       // (SPRITE_WOMAN_WITH_FAIR_HAIR).
+    ACTOR_MAN_ON_THE_NORTH,            // A burly grey-haired man
+                                       // (SPRITE_BURLY_MAN_WITH_GREY_HAIR).
+    ACTOR_WOMAN_ON_THE_VAULT_MERCHANT, // A woman in a green dress
+                                       // (SPRITE_WOMAN_IN_GREEN_DRESS), who
+                                       // says the soldiers took the merchant to
+                                       // Lord Hammet's Palace.
+    ACTOR_WORRIED_FATHERS_SON,         // The worried father's son, a bald man
+                                       // in red (SPRITE_BALD_MAN_IN_RED_KALAY),
+                                       // who may not go to Vault.
+    ACTOR_WORRIED_FATHER,              // An old man with a cane
+                                       // (SPRITE_OLD_MAN_WITH_CANE).
+    ACTOR_MERCHANT,                    // A young man in green
+                                       // (SPRITE_YOUNG_MAN_IN_GREEN_KALAY),
+                                       // whose mother's thoughts call him a
+                                       // merchant.
+    ACTOR_MERCHANTS_MOTHER,            // The merchant's mother, an old woman
+                                       // (SPRITE_OLD_WOMAN).
+    ACTOR_YOUNG_MAN_ASKING_ABOUT_THE_SOUTH, // A young man with brown hair
+                                            // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR),
+                                            // gone once the tour has left.
+    ACTOR_WOMAN_BOUND_FOR_THE_TOUR, // A woman with fair hair
+                                    // (SPRITE_WOMAN_WITH_FAIR_HAIR), about to
+                                    // join the tour, and gone with it.
+    ACTOR_MAN_FROM_LALIVERO,        // Two men in white turbans
+                                    // (SPRITE_MAN_IN_WHITE_TURBAN) who
+                                    // fled Lalivero, in Gondowan.
     ACTOR_SECOND_MAN_FROM_LALIVERO,
 
-    // Kalay's inn: all but the innkeeper, his wife and ACTOR_INN_GUEST are gone once the tour has
-    // left.
+    // Kalay's inn: all but the innkeeper, his wife and ACTOR_INN_GUEST are gone
+    // once the tour has left.
 
-    // A man with dark hair (SPRITE_MAN_WITH_DARK_HAIR).
-    ACTOR_INNKEEPER = ACTOR_FIRST_PLACED,
-    // The innkeeper's wife, a woman in a pink apron (SPRITE_WOMAN_IN_PINK_APRON), who says once the
-    // tour has left that even their chef went with it.
-    ACTOR_INNKEEPERS_WIFE,
-    // A chef (SPRITE_CHEF).
-    ACTOR_FIRST_TOURIST,
-    // A young woman in green (SPRITE_YOUNG_WOMAN_IN_GREEN), who talks of the Colosso gladiators.
-    ACTOR_SECOND_TOURIST,
-    // The tour's guides, men carrying packs (SPRITE_MAN_CARRYING_A_PACK), in the inn's dining room.
-    ACTOR_TOUR_GUIDE,
+    ACTOR_INNKEEPER = ACTOR_FIRST_PLACED, // A man with dark hair
+                                          // (SPRITE_MAN_WITH_DARK_HAIR).
+    ACTOR_INNKEEPERS_WIFE,                // The innkeeper's wife, a woman in a
+                                          // pink apron
+                                          // (SPRITE_WOMAN_IN_PINK_APRON), who
+                                          // says once the tour has left that
+                                          // even their chef went with it.
+    ACTOR_FIRST_TOURIST,                  // A chef (SPRITE_CHEF).
+    ACTOR_SECOND_TOURIST,                 // A young woman in green
+                                          // (SPRITE_YOUNG_WOMAN_IN_GREEN), who
+                                          // talks of the Colosso gladiators.
+    ACTOR_TOUR_GUIDE,                     // The tour's guides, men carrying
+                                          // packs (SPRITE_MAN_CARRYING_A_PACK),
+                                          // in the inn's dining room.
     ACTOR_SECOND_TOUR_GUIDE,
-    // A bald, muscular man (SPRITE_BALD_MUSCULAR_MAN), who expects Lord Hammet in Tolbi.
-    ACTOR_THIRD_TOURIST,
-    // An old man with a cane (SPRITE_OLD_MAN_WITH_CANE), who would have entered Colosso if he were
-    // younger.
-    ACTOR_FOURTH_TOURIST,
-    // An old woman (SPRITE_OLD_WOMAN), who stays once the tour has left.
-    ACTOR_INN_GUEST,
-    // A woman with a sword (SPRITE_PERSON_WITH_SWORD).
-    ACTOR_WARRIOR_SIGNING_UP_FOR_COLOSSO,
-    // The warriors bound for Colosso, Ouranos and Sean, young men with red and with blue hair
-    // (SPRITE_YOUNG_MAN_WITH_RED_HAIR and SPRITE_YOUNG_MAN_WITH_BLUE_HAIR, as in ship_rooms.c).
-    ACTOR_OURANOS,
+    ACTOR_THIRD_TOURIST,                  // A bald, muscular man
+                                          // (SPRITE_BALD_MUSCULAR_MAN), who
+                                          // expects Lord Hammet in Tolbi.
+    ACTOR_FOURTH_TOURIST,                 // An old man with a cane
+                                          // (SPRITE_OLD_MAN_WITH_CANE), who
+                                          // would have entered Colosso if he
+                                          // were younger.
+    ACTOR_INN_GUEST,                      // An old woman (SPRITE_OLD_WOMAN),
+                                          // who stays once the tour has left.
+    ACTOR_WARRIOR_SIGNING_UP_FOR_COLOSSO, // A woman with a sword
+                                          // (SPRITE_PERSON_WITH_SWORD).
+    ACTOR_OURANOS,                        // The warriors bound for Colosso,
+                                          // Ouranos and Sean, young men with
+                                          // red and with blue hair
+                                          // (SPRITE_YOUNG_MAN_WITH_RED_HAIR and
+                                          // SPRITE_YOUNG_MAN_WITH_BLUE_HAIR, as
+                                          // in ship_rooms.c).
     ACTOR_SEAN,
 
     // The Kalay Sanctum
@@ -118,8 +135,9 @@ enum
     KALAY_INN = 7
 };
 
-// The things searched in the houses and the inn, by what they give or what their message says is
-// cooking. The roasted eggplant oven shares the Smoke Bomb's.
+// The things searched in the houses and the inn, by what they give or what
+// their message says is cooking. The roasted eggplant oven shares the Smoke
+// Bomb's.
 typedef enum STUCCO_ROOMS_A_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_ELEVEN_COINS_BARREL = 100,
@@ -133,7 +151,8 @@ typedef enum STUCCO_ROOMS_A_METATILE_BEHAVIOR
 
 static void           scStuccoRoomsAApplyRoomState(void);
 
-// Selects the entrance table of Kalay's houses and inn, or of the Kalay Sanctum.
+// Selects the entrance table of Kalay's houses and inn, or of the Kalay
+// Sanctum.
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     Sint16 sceneId = MainRoutineStateWork.next;
@@ -171,9 +190,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
         switch (entrance)
         {
-            case STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE:
-            case STUCCO_ROOMS_A_INN:
-            case STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN:
+            case STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE                 :
+            case STUCCO_ROOMS_A_INN                                  :
+            case STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN                 :
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_NORTHWEST:
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_NORTHEAST:
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_SOUTHWEST:
@@ -193,7 +212,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return StuccoRoomsANoActorPlacements;
 }
 
-// Selects room dialogue with the same entrance grouping as the actor placements.
+// Selects room dialogue with the same entrance grouping as the actor
+// placements.
 const CUE *scGetCues(void)
 {
     Sint32 sceneId = MainRoutineStateWork.next;
@@ -204,15 +224,16 @@ const CUE *scGetCues(void)
 
         switch (entrance)
         {
-            case STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE:
-            case STUCCO_ROOMS_A_INN:
-            case STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN:
+            case STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE                 :
+            case STUCCO_ROOMS_A_INN                                  :
+            case STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN                 :
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_NORTHWEST:
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_NORTHEAST:
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_SOUTHWEST:
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_SOUTHEAST:
-            case STUCCO_ROOMS_A_GUEST_ROOM_NORTHWEST_FROM_INN_PASSAGE: return StuccoRoomsAInnCues;
-            default                                                  : return StuccoRoomsAHouseCues;
+            case STUCCO_ROOMS_A_GUEST_ROOM_NORTHWEST_FROM_INN_PASSAGE:
+                return StuccoRoomsAInnCues;
+            default: return StuccoRoomsAHouseCues;
         }
     }
     if (sceneId == SCENE_KALAY_SANCTUM)
@@ -222,9 +243,9 @@ const CUE *scGetCues(void)
     return StuccoRoomsANoCues;
 }
 
-// Isaac talks to the tour guide with a pack in the dining room of Kalay's inn: "Please finish
-// eating if you are taking the tour! We'll be leaving soon!" From then on, leaving the town plays
-// the tour group's departure.
+// Isaac talks to the tour guide with a pack in the dining room of Kalay's inn:
+// "Please finish eating if you are taking the tour! We'll be leaving soon!"
+// From then on, leaving the town plays the tour group's departure.
 static void scStuccoRoomsATalkToTourGuide(void)
 {
     fdScriptStart();
@@ -235,25 +256,27 @@ static void scStuccoRoomsATalkToTourGuide(void)
     fdScriptEnd();
 }
 
-// Isaac talks to the young man with brown hair in a guest room of the inn's basement, the one
-// behind the passage's south-east doorway, and he asks whether Isaac knows the continent south of
-// Tolbi. Yes: the guest next door is dressed like he comes from Gondowan. No: he tells of Gondowan,
-// very large and very warm.
+// Isaac talks to the young man with brown hair in a guest room of the inn's
+// basement, the one behind the passage's south-east doorway, and he asks
+// whether Isaac knows the continent south of Tolbi. Yes: the guest next door is
+// dressed like he comes from Gondowan. No: he tells of Gondowan, very large and
+// very warm.
 //
 // He has left with the Colosso tour once it has gone.
 static void scStuccoRoomsAAskAboutSouthernContinent(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgKalayDoKnowAboutContinentSouth);
-    // "Do you know about the continent south of Tolbi?" Yes: "The guest next door is dressed like
-    // he comes from Gondowan." No: "That continent is called Gondowan. It is very large. They..."
+    // "Do you know about the continent south of Tolbi?" Yes: "The guest next
+    // door is dressed like he comes from Gondowan." No: "That continent is
+    // called Gondowan. It is very large. They..."
     fdScriptAskYesNo(ACTOR_YOUNG_MAN_ASKING_ABOUT_THE_SOUTH, 0);
     fdScriptEnd();
 }
 
-// Isaac talks to Kalay's innkeeper across the counter, facing west, and is offered a room. From
-// anywhere else the innkeeper asks, "Are you going to Tolbi also?", or, once the tour has gone,
-// says the inn feels empty.
+// Isaac talks to Kalay's innkeeper across the counter, facing west, and is
+// offered a room. From anywhere else the innkeeper asks, "Are you going to
+// Tolbi also?", or, once the tour has gone, says the inn feels empty.
 static void scStuccoRoomsATalkToInnkeeper(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -275,8 +298,9 @@ static void scStuccoRoomsATalkToInnkeeper(void)
         else
         {
             fdScriptSetMessageId(MsgKalayGoingTolbiAlso);
-            // "Are you going to Tolbi also?" Yes: "Oh, so you must be taking the Colosso tour,
-            // too... The..." No: "Merchants are always coming up with new ideas. A Colosso..."
+            // "Are you going to Tolbi also?" Yes: "Oh, so you must be taking
+            // the Colosso tour, too... The..." No: "Merchants are always coming
+            // up with new ideas. A Colosso..."
             fdScriptAskYesNo(ACTOR_INNKEEPER, 0);
             gmFlagSet(FLAG_KALAY_HEARD_OF_COLOSSO_TOUR);
         }
@@ -285,8 +309,9 @@ static void scStuccoRoomsATalkToInnkeeper(void)
     }
 }
 
-// Isaac talks to the healer in a tall hat across the Kalay Sanctum's counter and is offered the
-// Sanctum's services. From the side the healer only says that one can live in peace in Kalay.
+// Isaac talks to the healer in a tall hat across the Kalay Sanctum's counter
+// and is offered the Sanctum's services. From the side the healer only says
+// that one can live in peace in Kalay.
 static void scStuccoRoomsATalkToHealer(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -305,10 +330,11 @@ static void scStuccoRoomsATalkToHealer(void)
     }
 }
 
-// Isaac walks north into one of the four wooden doors of the inn's basement, and it opens as he
-// walks through: the two in the north wall of the passage (metatiles (34, 40) and (39, 40)), or the
-// door back out of either guest room behind the passage's south doorways (metatiles (50, 38) and
-// (52, 49)). Each door's step cue is the exit it leaves by.
+// Isaac walks north into one of the four wooden doors of the inn's basement,
+// and it opens as he walks through: the two in the north wall of the passage
+// (metatiles (34, 40) and (39, 40)), or the door back out of either guest room
+// behind the passage's south doorways (metatiles (50, 38) and (52, 49)). Each
+// door's step cue is the exit it leaves by.
 static void scStuccoRoomsAOpenDoorAndExit(void)
 {
     FIELD_STATE *state = FieldStateWork;
@@ -330,11 +356,19 @@ static void scStuccoRoomsAOpenDoorAndExit(void)
 
     switch (state->stepCue)
     {
-        case STUCCO_ROOMS_A_INN_PASSAGE_TO_GUEST_ROOM_NORTHWEST: doorIndex = 0; break;
-        case STUCCO_ROOMS_A_INN_PASSAGE_TO_GUEST_ROOM_NORTHEAST: doorIndex = 1; break;
-        case STUCCO_ROOMS_A_GUEST_ROOM_SOUTHEAST_TO_INN_PASSAGE: doorIndex = 2; break;
-        case STUCCO_ROOMS_A_GUEST_ROOM_SOUTHWEST_TO_INN_PASSAGE: doorIndex = 3; break;
-        default                                                : return;
+        case STUCCO_ROOMS_A_INN_PASSAGE_TO_GUEST_ROOM_NORTHWEST:
+            doorIndex = 0;
+            break;
+        case STUCCO_ROOMS_A_INN_PASSAGE_TO_GUEST_ROOM_NORTHEAST:
+            doorIndex = 1;
+            break;
+        case STUCCO_ROOMS_A_GUEST_ROOM_SOUTHEAST_TO_INN_PASSAGE:
+            doorIndex = 2;
+            break;
+        case STUCCO_ROOMS_A_GUEST_ROOM_SOUTHWEST_TO_INN_PASSAGE:
+            doorIndex = 3;
+            break;
+        default: return;
     }
 
     sySoundPlay(SE_DOOR_OPEN);
@@ -343,7 +377,8 @@ static void scStuccoRoomsAOpenDoorAndExit(void)
         Uint32 x = StuccoRoomsADoorMetatiles[doorIndex].x;
         Uint32 y = StuccoRoomsADoorMetatiles[doorIndex].y;
 
-        fdMapGridAnimateMetatiles(StuccoRoomsADoorMetatiles[doorIndex].steps, x, y);
+        fdMapGridAnimateMetatiles(
+            StuccoRoomsADoorMetatiles[doorIndex].steps, x, y);
     }
 
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
@@ -360,10 +395,12 @@ static void scStuccoRoomsAOpenDoorAndExit(void)
     fdScriptEnd();
 }
 
-// Opens the room with the window transition around the leader and sets up the room entered.
+// Opens the room with the window transition around the leader and sets up the
+// room entered.
 Sint32 scInit(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     if (MainRoutineStateWork.next == SCENE_STUCCO_ROOMS_A)
     {
         scStuccoRoomsAApplyRoomState();
@@ -371,10 +408,11 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Once the Colosso tour has left, its guests are gone from Kalay's inn, and two people from the
-// houses. In the north-east house's lower room the weapon shop's top right corner, metatiles
-// (30, 16) to (33, 17), would show at the bottom left of the view, so the empty metatiles north of
-// it are copied over it.
+// Once the Colosso tour has left, its guests are gone from Kalay's inn, and two
+// people from the houses. In the north-east house's lower room the weapon
+// shop's top right corner, metatiles (30, 16) to (33, 17), would show at the
+// bottom left of the view, so the empty metatiles north of it are copied over
+// it.
 static void scStuccoRoomsAApplyRoomState(void)
 {
     Sint16 entrance = MainRoutineStateWork.entrance;
@@ -386,9 +424,9 @@ static void scStuccoRoomsAApplyRoomState(void)
             fdMapGridCopyMetatilesTo(30, 14, 30, 16, 4, 2);
             return;
         }
-        case STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE:
-        case STUCCO_ROOMS_A_INN:
-        case STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN:
+        case STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE                 :
+        case STUCCO_ROOMS_A_INN                                  :
+        case STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN                 :
         case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_NORTHWEST:
         case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_NORTHEAST:
         case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_SOUTHWEST:
@@ -408,7 +446,8 @@ static void scStuccoRoomsAApplyRoomState(void)
             }
             else
             {
-                fdActorSetSpriteColorById(ACTOR_SECOND_TOUR_GUIDE, SPRITE_COLOR_RBG);
+                fdActorSetSpriteColorById(ACTOR_SECOND_TOUR_GUIDE,
+                                          SPRITE_COLOR_RBG);
             }
             return;
         default:
@@ -424,7 +463,15 @@ static void scStuccoRoomsAApplyRoomState(void)
 #include "shared/kalay_fallback_entrances.c"
 
 SCENE_ENTRANCE StuccoRoomsAHouseEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 168,
+     0, 168,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {STUCCO_ROOMS_A_HOUSE_NORTHWEST,
      CONDITION_ALWAYS, 144,
      0, 192,
@@ -488,7 +535,13 @@ SCENE_ENTRANCE StuccoRoomsAHouseEntrances[] = {
      0, 495,
      305, 775,
      0},
-    {STUCCO_ROOMS_A_INN, CONDITION_ALWAYS, 224, 0, 736, FACING_NORTH, 0, 0, 495, 305, 775, 0},
+    {STUCCO_ROOMS_A_INN,
+     CONDITION_ALWAYS, 224,
+     0, 736,
+     FACING_NORTH, 0,
+     0, 495,
+     305, 775,
+     0},
     {STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN,
      CONDITION_ALWAYS, 408,
      0, 616,
@@ -556,7 +609,15 @@ SCENE_ENTRANCE StuccoRoomsAHouseEntrances[] = {
 };
 
 SCENE_ENTRANCE StuccoRoomsASanctumEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 168,
+     0, 168,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {KALAY_SANCTUM_FROM_KALAY,
      CONDITION_ALWAYS, 248,
      0, 304,
@@ -576,21 +637,35 @@ SCENE_ENTRANCE StuccoRoomsASanctumEntrances[] = {
 
 Uint32 StuccoRoomsAExits[] = {
     SCENE_EXITS(StuccoRoomsA),
-    SCENE_EXIT(STUCCO_ROOMS_A_HOUSE_NORTHWEST_TO_KALAY, Kalay, KALAY_FROM_HOUSE_NORTHWEST),
+    SCENE_EXIT(STUCCO_ROOMS_A_HOUSE_NORTHWEST_TO_KALAY,
+               Kalay,
+               KALAY_FROM_HOUSE_NORTHWEST),
+    SCENE_EXIT(STUCCO_ROOMS_A_HOUSE_NORTHEAST_UPPER_TO_KALAY,
+               Kalay,
+               KALAY_FROM_HOUSE_NORTHEAST_UPPER),
+    SCENE_EXIT(STUCCO_ROOMS_A_HOUSE_NORTHEAST_LOWER_TO_KALAY,
+               Kalay,
+               KALAY_FROM_HOUSE_NORTHEAST_LOWER),
+    SCENE_EXIT(STUCCO_ROOMS_A_HOUSE_SOUTHEAST_TO_KALAY,
+               Kalay,
+               KALAY_FROM_HOUSE_SOUTHEAST),
+    SCENE_EXIT(STUCCO_ROOMS_A_WEAPON_SHOP_COUNTER_TO_KALAY,
+               Kalay,
+               KALAY_FROM_WEAPON_SHOP_COUNTER),
     SCENE_EXIT(
-        STUCCO_ROOMS_A_HOUSE_NORTHEAST_UPPER_TO_KALAY, Kalay, KALAY_FROM_HOUSE_NORTHEAST_UPPER),
+        STUCCO_ROOMS_A_WEAPON_SHOP_TO_KALAY, Kalay, KALAY_FROM_WEAPON_SHOP),
     SCENE_EXIT(
-        STUCCO_ROOMS_A_HOUSE_NORTHEAST_LOWER_TO_KALAY, Kalay, KALAY_FROM_HOUSE_NORTHEAST_LOWER),
-    SCENE_EXIT(STUCCO_ROOMS_A_HOUSE_SOUTHEAST_TO_KALAY, Kalay, KALAY_FROM_HOUSE_SOUTHEAST),
-    SCENE_EXIT(STUCCO_ROOMS_A_WEAPON_SHOP_COUNTER_TO_KALAY, Kalay, KALAY_FROM_WEAPON_SHOP_COUNTER),
-    SCENE_EXIT(STUCCO_ROOMS_A_WEAPON_SHOP_TO_KALAY, Kalay, KALAY_FROM_WEAPON_SHOP),
-    SCENE_EXIT(STUCCO_ROOMS_A_ARMOR_SHOP_TO_KALAY, Kalay, KALAY_FROM_ARMOR_SHOP),
-    SCENE_EXIT(STUCCO_ROOMS_A_ARMOR_SHOP_COUNTER_TO_KALAY, Kalay, KALAY_FROM_ARMOR_SHOP_COUNTER),
-    SCENE_EXIT(
-        STUCCO_ROOMS_A_INN_TO_INN_PASSAGE, StuccoRoomsA, STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN),
+        STUCCO_ROOMS_A_ARMOR_SHOP_TO_KALAY, Kalay, KALAY_FROM_ARMOR_SHOP),
+    SCENE_EXIT(STUCCO_ROOMS_A_ARMOR_SHOP_COUNTER_TO_KALAY,
+               Kalay,
+               KALAY_FROM_ARMOR_SHOP_COUNTER),
+    SCENE_EXIT(STUCCO_ROOMS_A_INN_TO_INN_PASSAGE,
+               StuccoRoomsA,
+               STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN),
     SCENE_EXIT(STUCCO_ROOMS_A_INN_TO_KALAY, Kalay, KALAY_FROM_INN),
-    SCENE_EXIT(
-        STUCCO_ROOMS_A_INN_PASSAGE_TO_INN, StuccoRoomsA, STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE),
+    SCENE_EXIT(STUCCO_ROOMS_A_INN_PASSAGE_TO_INN,
+               StuccoRoomsA,
+               STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE),
     SCENE_EXIT(STUCCO_ROOMS_A_INN_PASSAGE_TO_GUEST_ROOM_NORTHWEST,
                StuccoRoomsA,
                STUCCO_ROOMS_A_GUEST_ROOM_NORTHWEST_FROM_INN_PASSAGE),
@@ -891,9 +966,10 @@ CUE StuccoRoomsASanctumCues[] = {
 };
 // clang-format on
 
-// A wooden door of the inn's basement opening, and where each door is drawn: its two metatiles on
-// map layer 2, whose rows begin at the map's row 60, over the door's step metatile, so the door
-// stepped into at (34, 40) opens at (34, 98) and (34, 99).
+// A wooden door of the inn's basement opening, and where each door is drawn:
+// its two metatiles on map layer 2, whose rows begin at the map's row 60, over
+// the door's step metatile, so the door stepped into at (34, 40) opens at (34,
+// 98) and (34, 99).
 Uint16 StuccoRoomsADoorMetatileSteps[] = {
     MAP_EDIT_STEP_ROW(7, 125, 1, 2, 5),
     MAP_EDIT_STEP_ROW(8, 125, 1, 2, 5),

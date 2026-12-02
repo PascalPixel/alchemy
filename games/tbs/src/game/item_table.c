@@ -1,13 +1,14 @@
-// Every item, by item id: its price, what it is and who can equip it, the Attack and Defense it
-// adds, its unleash, what it does while worn, and the ability it is used for. The icon is its
-// picture's number in ItemIcons.
+// Every item, by item id: its price, what it is and who can equip it, the
+// Attack and Defense it adds, its unleash, what it does while worn, and the
+// ability it is used for. The icon is its picture's number in ItemIcons.
 
 #include "ability_ids.h"
 #include "item_ids.h"
 #include "game/game.h"
 
-// A weapon's chance to unleash, in percent, as unleashChance keeps it: in steps of 5 percent. Every
-// weapon that unleashes does so 35 percent of the time, before what other equipment adds.
+// A weapon's chance to unleash, in percent, as unleashChance keeps it: in steps
+// of 5 percent. Every weapon that unleashes does so 35 percent of the time,
+// before what other equipment adds.
 #define UNLEASH_PERCENT(percent) ((percent) / 5)
 
 // clang-format off

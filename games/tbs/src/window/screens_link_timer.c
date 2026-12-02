@@ -2,9 +2,10 @@
 
 #define COUNTDOWN_START_TICKS 900 // 15 seconds
 
-// The partner console's link signature (its payload in SerialPeerPayloads) as the timer reads it:
-// halfwords 4 to 7 read "EDVS" once the partner has chosen its commands
-// (mnBattleCollectPartyCommands), which starts this side's countdown.
+// The partner console's link signature (its payload in SerialPeerPayloads) as
+// the timer reads it: halfwords 4 to 7 read "EDVS" once the partner has chosen
+// its commands (mnBattleCollectPartyCommands), which starts this side's
+// countdown.
 typedef struct LINK_SIGNATURE
 {
     Uint8  exec[8]; // halfwords 0 to 3, "EXEC" while the link holds
@@ -15,12 +16,14 @@ typedef struct LINK_SIGNATURE
     Uint8  paddingAfterSignature[8];
 } LINK_SIGNATURE;
 
-// The battle menus' event while the party's commands are chosen (mnBattleCollectPartyCommands):
-// eases the battle view a third of the way to BATTLE_MENU_STATE.targetViewOffset each tick (a pixel
-// at least), draws the sprites of BATTLE_MENU_STATE.icons that are shown (the chosen command's and
-// ability's icons, the party member's portrait) and slides the page arrows. In a link battle it
-// also runs the timer: once the partner has chosen, 15 seconds counted down in a window at the top
-// left, SE_TRIPLE_TONE_LOW playing at each second.
+// The battle menus' event while the party's commands are chosen
+// (mnBattleCollectPartyCommands): eases the battle view a third of the way to
+// BATTLE_MENU_STATE.targetViewOffset each tick (a pixel at least), draws the
+// sprites of BATTLE_MENU_STATE.icons that are shown (the chosen command's and
+// ability's icons, the party member's portrait) and slides the page arrows. In
+// a link battle it also runs the timer: once the partner has chosen, 15 seconds
+// counted down in a window at the top left, SE_TRIPLE_TONE_LOW playing at each
+// second.
 void mnBattleMenuUpdate(void)
 {
     BATTLE_MENU_STATE *state = BattleMenuStateWork;
@@ -86,7 +89,8 @@ void mnBattleMenuUpdate(void)
         timer = state->timer;
         if (timer >= 0)
             goto timer_ready;
-        signature = (LINK_SIGNATURE *)SerialPeerPayloads[runtime->linkSide ^ 1].payload;
+        signature =
+            (LINK_SIGNATURE *)SerialPeerPayloads[runtime->linkSide ^ 1].payload;
         if (signature->e != 'E')
             goto signature_done;
         if (signature->d == 'D')
@@ -123,10 +127,11 @@ void mnBattleMenuUpdate(void)
     }
 }
 
-// Tests whether the party may not run from this battle, and if so says "This is no time to be
-// running away!": a battle a script starts (BATTLE_TYPE_SCRIPTED), a link battle, and a party once
-// challenged (BATTLE_STATE.challengeFlag). In a BATTLE_TYPE_NO_ESCAPE battle the party may try, and
-// always fails (battle/battle_turn.c).
+// Tests whether the party may not run from this battle, and if so says "This is
+// no time to be running away!": a battle a script starts
+// (BATTLE_TYPE_SCRIPTED), a link battle, and a party once challenged
+// (BATTLE_STATE.challengeFlag). In a BATTLE_TYPE_NO_ESCAPE battle the party may
+// try, and always fails (battle/battle_turn.c).
 Sint32 mnBattleRefuseFlee(void)
 {
     Sint16        buf[64];
@@ -137,7 +142,8 @@ Sint32 mnBattleRefuseFlee(void)
 
     battle = BattleStateWork;
     mode   = MainRoutineStateWork.battleType;
-    if (MainRoutineStateWork.battleType == BATTLE_TYPE_NO_ESCAPE || mode <= BATTLE_TYPE_NO_ESCAPE
+    if (MainRoutineStateWork.battleType == BATTLE_TYPE_NO_ESCAPE
+        || mode <= BATTLE_TYPE_NO_ESCAPE
         || (result = TRUE, mode > BATTLE_TYPE_LINK))
     {
         result = FALSE;
@@ -158,12 +164,14 @@ Sint32 mnBattleRefuseFlee(void)
                                 WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS
                                     | WINDOW_FLAG_BORDERED_CANVAS);
         mnTextFillCanvasBackground();
-        BATTLE_MENU_MESSAGE_COPY(MsgNoTimeToRun, buf, BATTLE_MENU_MESSAGE_CAPACITY);
+        BATTLE_MENU_MESSAGE_COPY(
+            MsgNoTimeToRun, buf, BATTLE_MENU_MESSAGE_CAPACITY);
         mnTextDrawWideStringAtOffset(buf, window, 0, 4);
         do
         {
             sySynch(1);
-        } while ((PerPush & (KEY_A | KEY_B)) == 0 && BattleMenuStateWork->timer != 0);
+        } while ((PerPush & (KEY_A | KEY_B)) == 0
+                 && BattleMenuStateWork->timer != 0);
         mnWindowClose(window, 1);
     }
     return result;

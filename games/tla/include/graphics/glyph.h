@@ -24,8 +24,9 @@ enum
 // ICON_PALETTE.slot of an icon colour given no slot yet.
 #define GLYPH_PALETTE_SLOT_FREE 255
 
-// A compact palette shared by a selection's command icons: the slot each icon colour was given, or
-// GLYPH_PALETTE_SLOT_FREE for none yet, and how many slots are taken.
+// A compact palette shared by a selection's command icons: the slot each icon
+// colour was given, or GLYPH_PALETTE_SLOT_FREE for none yet, and how many slots
+// are taken.
 typedef struct ICON_PALETTE
 {
     Uint8  slot[256];
@@ -48,9 +49,11 @@ STATIC_ASSERT(sizeof(GLYPH) == (2 + FONT_GLYPH_ROWS * 2));
 // The main font, from character code 32: its glyphs in code order.
 extern const GLYPH FontGlyphs[];
 
-// The buffers an icon or a portrait is decoded through, in HEAP_SLOT_ICON_TRANSFER for one build:
-// mnIconDecode unpacks encoded into input, then expands input into tiles. A 256-colour command
-// icon (ResourceIdCommandIcons) is unpacked into input by syDecompressByteLZ and used as it is.
+// The buffers an icon or a portrait is decoded through, in
+// HEAP_SLOT_ICON_TRANSFER for one build: mnIconDecode unpacks encoded into
+// input, then expands input into tiles. A 256-colour command icon
+// (ResourceIdCommandIcons) is unpacked into input by syDecompressByteLZ and
+// used as it is.
 typedef struct
 {
     Uint8  input[1024]; // unpacked, a byte a pixel
@@ -65,8 +68,8 @@ STATIC_ASSERT(offsetof(ICON_TRANSFER, tiles) == 1024);
 STATIC_ASSERT(offsetof(ICON_TRANSFER, width) == 1536);
 STATIC_ASSERT(offsetof(ICON_TRANSFER, encoded) == 1540);
 
-// A 16-pixel square icon's tiles at 4 bits a pixel, what VRAM takes of ICON_TRANSFER.tiles for an
-// item, Psynergy or status icon.
+// A 16-pixel square icon's tiles at 4 bits a pixel, what VRAM takes of
+// ICON_TRANSFER.tiles for an item, Psynergy or status icon.
 #define ICON_TILE_BYTES (16 * 16 / 2)
 
 #endif

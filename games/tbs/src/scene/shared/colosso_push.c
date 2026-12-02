@@ -1,9 +1,11 @@
-// The sites of the three Colosso finals matches (Colosseum Final 1, 2 and 3): the rocks, weights
-// and pillars on a stage that Isaac pushes, and finding what stands ahead of him.
+// The sites of the three Colosso finals matches (Colosseum Final 1, 2 and 3):
+// the rocks, weights and pillars on a stage that Isaac pushes, and finding what
+// stands ahead of him.
 
-// The leader pushes the actor standing in the next metatile ahead one metatile on (a rock, a weight
-// or a stone pillar on the stages), when nothing solid stands beyond it or on top of it and the
-// ground lets it move, with the pushing pose and SE_PUSH_STEP.
+// The leader pushes the actor standing in the next metatile ahead one metatile
+// on (a rock, a weight or a stone pillar on the stages), when nothing solid
+// stands beyond it or on top of it and the ground lets it move, with the
+// pushing pose and SE_PUSH_STEP.
 static void scColossoPushActorAhead(void)
 {
     ACTOR    *leader;
@@ -89,8 +91,9 @@ static void scColossoPushActorAhead(void)
     fdActorSelectAnimation(leader, ANIM_STAND);
 }
 
-// Returns the placed actor standing one metatile, or else two metatiles, ahead of the actor the
-// player moves (straight ahead in the nearest of the four directions), or 0 when there is none.
+// Returns the placed actor standing one metatile, or else two metatiles, ahead
+// of the actor the player moves (straight ahead in the nearest of the four
+// directions), or 0 when there is none.
 void *scColossoFindActorAhead(void)
 {
     ACTOR    *leader;

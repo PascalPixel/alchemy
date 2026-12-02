@@ -1,5 +1,5 @@
-// Eight clouds of dust rise in a row across the leader, 2 pixels apart, and fly out from him in
-// eight directions when `spread` is set.
+// Eight clouds of dust rise in a row across the leader, 2 pixels apart, and fly
+// out from him in eight directions when `spread` is set.
 void scDustScatter(Sint32 spread)
 {
     ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -11,13 +11,14 @@ void scDustScatter(Sint32 spread)
     for (i = 0; i <= 7; i++)
     {
         y      = leader->y.fixed - toFIXED(syRandomBelow(14));
-        effect = (FIELD_EFFECT *)scFieldActorCreate(SPRITE_DUST_CLOUD,
-                                                    i * toFIXED(2) + leader->x.fixed - toFIXED(8),
-                                                    y - toFIXED(2),
-                                                    leader->z.fixed);
+        effect = (FIELD_EFFECT *)scFieldActorCreate(
+            SPRITE_DUST_CLOUD,
+            i * toFIXED(2) + leader->x.fixed - toFIXED(8),
+            y - toFIXED(2),
+            leader->z.fixed);
         if (effect != 0)
         {
-            frame                  = fdSpriteShareVRAMCacheEntry(effect->sprite, frame);
+            frame = fdSpriteShareVRAMCacheEntry(effect->sprite, frame);
             effect->motionFlags    = 0;
             effect->collisionFlags = 0;
             fdActorSetSpriteFlags(effect, 0);
@@ -27,7 +28,8 @@ void scDustScatter(Sint32 spread)
             effect->sprite->priority        = 1;
             if (spread != 0)
             {
-                effect->velocity.x = syMulFX(syCos(i * DEGtoANG(45)), toFIXED(6) / 5);
+                effect->velocity.x =
+                    syMulFX(syCos(i * DEGtoANG(45)), toFIXED(6) / 5);
                 effect->velocity.z = sySin(i * DEGtoANG(45));
             }
             else

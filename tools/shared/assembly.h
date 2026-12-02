@@ -1,7 +1,7 @@
 // assembly.h
 //
-// Byte payloads with ordered labels and relocations. Each Assembly owns its bytes and symbol names;
-// appendAssembly copies rather than transfers them.
+// Byte payloads with ordered labels and relocations. Each Assembly owns its
+// bytes and symbol names; appendAssembly copies rather than transfers them.
 #ifndef AGS_ASSEMBLY_H
 #define AGS_ASSEMBLY_H
 #include "shared.h"

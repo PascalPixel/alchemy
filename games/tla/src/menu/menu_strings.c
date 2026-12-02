@@ -1,5 +1,5 @@
-// The menus' labels, as each edition words them: the item menu's key hints and the signs and units
-// beside a number.
+// The menus' labels, as each edition words them: the item menu's key hints and
+// the signs and units beside a number.
 
 #include "edition.h"
 #include "types.h"

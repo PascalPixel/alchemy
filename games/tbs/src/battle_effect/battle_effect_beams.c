@@ -1,19 +1,20 @@
-// The plain attack's slash, and the critical hit's gathering light and crescent. Part of
-// battle_effect.c.
+// The plain attack's slash, and the critical hit's gathering light and
+// crescent. Part of battle_effect.c.
 
 // The slash's and the critical hit's length.
 #define BEAM_TICKS              32
 // Sparks in state->particles, drawn in pairs.
 #define BEAM_SPARKS             64
-// The ticks the first spark lives, shrinking as it goes; each later one lives a tick longer.
+// The ticks the first spark lives, shrinking as it goes; each later one lives a
+// tick longer.
 #define BEAM_SPARK_LIFE         16
-// BG1's scroll that shows the canvas, 96 pixels down BG1's map (btEffectSetupCanvasTileMap), from
-// the battle view's top line.
+// BG1's scroll that shows the canvas, 96 pixels down BG1's map
+// (btEffectSetupCanvasTileMap), from the battle view's top line.
 #define BEAM_CANVAS_SCROLL_Y    (96 - BATTLE_VIEW_TOP)
 // The critical hit's camera zoom, in percent, held while it gathers.
 #define CRITICAL_HIT_ZOOM       130
-// The motes that close in on the attacker, and how far either side of the centre their depth is
-// clamped.
+// The motes that close in on the attacker, and how far either side of the
+// centre their depth is clamped.
 #define CRITICAL_HIT_MOTES      64
 #define CRITICAL_HIT_MOTE_DEPTH 60
 
@@ -28,8 +29,8 @@ typedef enum BEAM_KIND
     BEAM_ARC_A_INVERTED // one blue slash, upside down
 } BEAM_KIND;
 
-// A plain attack: a slash or streak sweeps from the user over its first target, a yellow orb
-// flashes over the target and sparks fly off.
+// A plain attack: a slash or streak sweeps from the user over its first target,
+// a yellow orb flashes over the target and sparks fly off.
 void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
 {
     SCREEN_POINT         screenPos;
@@ -58,14 +59,16 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
     sySynch(1);
     btEffectConfigureEffectDisplay();
     btEffectSetupCanvasTileMap();
-    REG_BG1CNT = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(0) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(31);
+    REG_BG1CNT = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(0) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(31);
     sySynch(1);
     if (kind == BEAM_ARC_A_INVERTED)
     {
         if (state->args->side == EFFECT_SIDE_ENEMIES)
         {
-            EFFECT_LOAD_BLITTER(
-                HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y, COMPOSITE_ADDITIVE);
+            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
+                                COMPOSITE_ADDITIVE);
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
                                 COMPOSITE_LIGHTEN);
@@ -73,10 +76,12 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
         else
         {
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
-                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X | COMPOSITE_FLIP_Y,
+                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X
+                                    | COMPOSITE_FLIP_Y,
                                 COMPOSITE_ADDITIVE);
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
-                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X | COMPOSITE_FLIP_Y,
+                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X
+                                    | COMPOSITE_FLIP_Y,
                                 COMPOSITE_LIGHTEN);
         }
     }
@@ -84,13 +89,17 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
     {
         if (state->args->side == EFFECT_SIDE_ENEMIES)
         {
-            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
-            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+            EFFECT_LOAD_BLITTER(
+                HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
+            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                EFFECT_CLIP_BOUNDS,
+                                COMPOSITE_LIGHTEN);
         }
         else
         {
-            EFFECT_LOAD_BLITTER(
-                HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_ADDITIVE);
+            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                                COMPOSITE_ADDITIVE);
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                                 COMPOSITE_LIGHTEN);
@@ -116,26 +125,34 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
         switch (kind)
         {
             case BEAM_PLAIN_ATTACK:
-            case BEAM_ARC_A:
+            case BEAM_ARC_A       :
             case BEAM_ARC_A_INVERTED:
-                btResourceLoadAndDecompress(RESOURCE_BLUE_ARC_SHEET_A, state->sheet, 1, 1);
+                btResourceLoadAndDecompress(
+                    RESOURCE_BLUE_ARC_SHEET_A, state->sheet, 1, 1);
                 break;
             case BEAM_ARC_B:
-                btResourceLoadAndDecompress(RESOURCE_BLUE_ARC_SHEET_B, state->sheet, 1, 1);
+                btResourceLoadAndDecompress(
+                    RESOURCE_BLUE_ARC_SHEET_B, state->sheet, 1, 1);
                 break;
         }
     }
-    // A monster's slash takes the Mars Djinni's colours, the party's the crescent's.
+    // A monster's slash takes the Mars Djinni's colours, the party's the
+    // crescent's.
     if (state->args->user > PIERS)
-        syWordsCopy(
-            BG_PLTT, syResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET), SHEET_PALETTE_BYTES);
+        syWordsCopy(BG_PLTT,
+                    syResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET),
+                    SHEET_PALETTE_BYTES);
     else
-        syWordsCopy(BG_PLTT, syResourceGetTableEntry(RESOURCE_CRESCENT_SHEET), SHEET_PALETTE_BYTES);
+        syWordsCopy(BG_PLTT,
+                    syResourceGetTableEntry(RESOURCE_CRESCENT_SHEET),
+                    SHEET_PALETTE_BYTES);
     sySynch(1);
     btResourceLoadAndDecompress(RESOURCE_BLUE_GLOW_SHEET, sheet, 0, 0);
-    btResourceLoadAndDecompress(RESOURCE_YELLOW_ORB_SHEET, RamMapGridMetatileBuffer, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_YELLOW_ORB_SHEET, RamMapGridMetatileBuffer, 1, 0);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-    REG_BG1CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(0) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(31);
+    REG_BG1CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(0) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(31);
     // Scroll BG1 so the first target falls on the canvas.
     btProjectionSprite(state->args->targets[0], &anchor);
     if (state->args->side == EFFECT_SIDE_ENEMIES)
@@ -157,7 +174,8 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
     {
         PARTICLE *spark = &state->particles[i];
 
-        SET_POSITION(spark, target->x.fixed, target->y.fixed + half, target->z.fixed);
+        SET_POSITION(
+            spark, target->x.fixed, target->y.fixed + half, target->z.fixed);
         SET_VELOCITY(spark,
                      (syRandom() & 255) << 10,
                      ((syRandom() & 255) - 32) << 10,
@@ -178,7 +196,8 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
                 EFFECT_SHOW_DAMAGE(SE_IMPACT);
         }
         if (frame == 4)
-            btMotionApplyKnockbackStub(state->args->targets[0], KNOCKBACK_NUDGE);
+            btMotionApplyKnockbackStub(state->args->targets[0],
+                                       KNOCKBACK_NUDGE);
         // The slash or streak plays from the user.
         btProjectionScaledUnit(state->args->user, &screenPos);
         screenPos.y += 16;
@@ -188,21 +207,24 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
             {
                 if (state->args->side == EFFECT_SIDE_ENEMIES)
                     draw[1](canvas,
-                            state->sheet + (5 - frame / 2) * PICTURE_BYTES(WAVE),
+                            state->sheet
+                                + (5 - frame / 2) * PICTURE_BYTES(WAVE),
                             screenPos.x + scrollX - WAVE_WIDTH,
                             screenPos.y - WAVE_HEIGHT / 2,
                             WAVE_WIDTH,
                             WAVE_HEIGHT);
                 else
                     draw[1](canvas,
-                            state->sheet + (5 - frame / 2) * PICTURE_BYTES(WAVE),
+                            state->sheet
+                                + (5 - frame / 2) * PICTURE_BYTES(WAVE),
                             screenPos.x + scrollX,
                             screenPos.y - WAVE_HEIGHT / 2,
                             WAVE_WIDTH,
                             WAVE_HEIGHT);
             }
         }
-        else if ((kind >= BEAM_PLAIN_ATTACK && kind <= BEAM_ARC_B) || kind == BEAM_ARC_A_INVERTED)
+        else if ((kind >= BEAM_PLAIN_ATTACK && kind <= BEAM_ARC_B)
+                 || kind == BEAM_ARC_A_INVERTED)
         {
             if (frame <= 11)
             {
@@ -231,7 +253,8 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
                 if (state->args->side == EFFECT_SIDE_ENEMIES)
                     draw[1](canvas,
                             state->sheet + BeamPictures[picture],
-                            screenPos.x + BeamPictureReaches[picture] + scrollX - 58,
+                            screenPos.x + BeamPictureReaches[picture] + scrollX
+                                - 58,
                             screenPos.y - BeamPictureHeights[picture] / 2,
                             BeamPictureWidths[picture],
                             BeamPictureHeights[picture]);
@@ -248,7 +271,8 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
         // The yellow orb flashes over the target.
         if (frame >= 4 && frame <= 15)
             draw[0](canvas,
-                    RamMapGridMetatileBuffer + (frame - 4) / 2 * PICTURE_BYTES(YELLOW_ORB),
+                    RamMapGridMetatileBuffer
+                        + (frame - 4) / 2 * PICTURE_BYTES(YELLOW_ORB),
                     anchor.x - 16,
                     anchor.y - YELLOW_ORB_HEIGHT / 2,
                     YELLOW_ORB_WIDTH,
@@ -265,11 +289,17 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
 
                 if (size > 0)
                 {
-                    syConvert3Dto2D(&spark->x, fdScreenPointCoordinates(&screen));
+                    syConvert3Dto2D(&spark->x,
+                                    fdScreenPointCoordinates(&screen));
                     screen.x  += scrollX;
                     size     >>= 3;
                     size      += 2;
-                    EFFECT_DRAW_FLARE(draw[pair & 1], canvas, sheet, screen.x, screen.y, size);
+                    EFFECT_DRAW_FLARE(draw[pair & 1],
+                                      canvas,
+                                      sheet,
+                                      screen.x,
+                                      screen.y,
+                                      size);
                     btParticleAdvanceWithGravity3D(spark, 60, -toFIXED(1) / 64);
                     spark->variant--;
                 }
@@ -284,8 +314,9 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
     btEffectHideBg1AndRestoreBackdrop();
 }
 
-// A critical hit: motes of light close in on the attacker as it hangs in its leap, then a crescent
-// slash sweeps across the first target and sparks fly from it.
+// A critical hit: motes of light close in on the attacker as it hangs in its
+// leap, then a crescent slash sweeps across the first target and sparks fly
+// from it.
 void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
 {
     SCREEN_POINT         screenPos;
@@ -315,27 +346,34 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
     canvas  = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_CANVAS);
     sheet   = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_SHEET);
     camera  = HEAP_SLOT_BLOCK(HEAP_SLOT_CAMERA);
-    // DEAD: never true, as only kinds from EFFECT_RANGE_RING_AND_SPARK reach this runner
-    // (btEffectRunByIdRange), so gathers stays 1; the ROM keeps the compare and the store.
+    // DEAD: never true, as only kinds from EFFECT_RANGE_RING_AND_SPARK reach
+    // this runner (btEffectRunByIdRange), so gathers stays 1; the ROM keeps the
+    // compare and the store.
     gathers = 1;
     if (args->kind < EFFECT_RANGE_RING_AND_SPARK)
         gathers = 0;
     state->args = args;
-    btCameraSetViewAtPairMidpointStub(args->user, args->firstTarget, CRITICAL_HIT_ZOOM);
+    btCameraSetViewAtPairMidpointStub(
+        args->user, args->firstTarget, CRITICAL_HIT_ZOOM);
     sySynch(1);
     btEffectSetupCanvasTileMap();
-    REG_BG1CNT = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(0) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(31);
+    REG_BG1CNT = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(0) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(31);
     if (state->args->side == EFFECT_SIDE_ENEMIES)
     {
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     }
     else
     {
-        EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_ADDITIVE);
-        EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_LIGHTEN);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            COMPOSITE_ADDITIVE);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            COMPOSITE_LIGHTEN);
     }
     {
         DRAW_RECTANGLE *blitters = EFFECT_BLITTERS;
@@ -346,15 +384,18 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
     btCameraSetViewAtPairMidpointStub(
         state->args->user, state->args->firstTarget, CRITICAL_HIT_ZOOM);
     sySynch(1);
-    btResourceLoadAndDecompress(RESOURCE_STAR_BURST_SHEET, state->imageStorage, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_STAR_BURST_SHEET, state->imageStorage, 1, 0);
     btCameraSetViewAtPairMidpointStub(
         state->args->user, state->args->firstTarget, CRITICAL_HIT_ZOOM);
     sySynch(1);
-    btResourceLoadAndDecompress(RESOURCE_CRESCENT_SHEET, RamMapGridMetatileBuffer, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_CRESCENT_SHEET, RamMapGridMetatileBuffer, 1, 1);
     // A monster's crescent takes the Mars Djinni's colours.
     if (state->args->user > PIERS)
-        syWordsCopy(
-            BG_PLTT, syResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET), SHEET_PALETTE_BYTES);
+        syWordsCopy(BG_PLTT,
+                    syResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET),
+                    SHEET_PALETTE_BYTES);
     btCameraSetViewAtPairMidpointStub(
         state->args->user, state->args->firstTarget, CRITICAL_HIT_ZOOM);
     sySynch(1);
@@ -414,11 +455,14 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
                     btProjectionPoint(&mote->x, &screen);
                     screen.x += 64;
                     screen.y  = screen.y + screenPos.y + 24;
-                    // DEAD: the depth is clamped and moved to start at 0 but never read; the ROM
-                    // keeps the clamp and the move.
-                    CLAMP(screen.depth, -CRITICAL_HIT_MOTE_DEPTH, CRITICAL_HIT_MOTE_DEPTH);
+                    // DEAD: the depth is clamped and moved to start at 0 but
+                    // never read; the ROM keeps the clamp and the move.
+                    CLAMP(screen.depth,
+                          -CRITICAL_HIT_MOTE_DEPTH,
+                          CRITICAL_HIT_MOTE_DEPTH);
                     screen.depth += CRITICAL_HIT_MOTE_DEPTH;
-                    EFFECT_DRAW_FLARE(draw[0], canvas, sheet, screen.x, screen.y, size);
+                    EFFECT_DRAW_FLARE(
+                        draw[0], canvas, sheet, screen.x, screen.y, size);
                     mote->x -= 4;
                 }
             }
@@ -434,8 +478,10 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
     // The strike.
     syWordsClear(canvas, CANVAS_BYTES);
     syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
-    EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-    REG_BG1CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(0) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(31);
+    EFFECT_SET_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    REG_BG1CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(0) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(31);
     btProjectionScaledUnit(state->args->targets[0], &anchor);
     if (state->args->side == EFFECT_SIDE_ENEMIES)
         scrollX = 32 - anchor.x;
@@ -454,7 +500,8 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
     {
         PARTICLE *spark = &state->particles[i];
 
-        SET_POSITION(spark, target->x.fixed, target->y.fixed + half, target->z.fixed);
+        SET_POSITION(
+            spark, target->x.fixed, target->y.fixed + half, target->z.fixed);
         SET_VELOCITY(spark,
                      (syRandom() & 255) << 10,
                      (syRandom() & 255) << 10,
@@ -469,24 +516,37 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
         if (frame == 5)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         if (frame == 4)
-            btMotionApplyKnockbackStub(state->args->targets[0], KNOCKBACK_NUDGE);
+            btMotionApplyKnockbackStub(state->args->targets[0],
+                                       KNOCKBACK_NUDGE);
         btProjectionScaledUnit(state->args->user, &screenPos);
         screenPos.y += 16;
         // The slash: a star, an arc, then two crescents.
         if (frame <= 1)
-            draw[0](canvas, state->imageStorage, 0, 0, SLASH_PICTURE_SIZE, SLASH_PICTURE_SIZE);
+            draw[0](canvas,
+                    state->imageStorage,
+                    0,
+                    0,
+                    SLASH_PICTURE_SIZE,
+                    SLASH_PICTURE_SIZE);
         else if (frame <= 3)
             draw[0](canvas,
-                    state->imageStorage + SLASH_PICTURE_SIZE * SLASH_PICTURE_SIZE,
+                    state->imageStorage
+                        + SLASH_PICTURE_SIZE * SLASH_PICTURE_SIZE,
                     0,
                     0,
                     SLASH_PICTURE_SIZE,
                     SLASH_PICTURE_SIZE);
         else if (frame <= 5)
-            draw[0](canvas, RamMapGridMetatileBuffer, 0, 0, SLASH_PICTURE_SIZE, SLASH_PICTURE_SIZE);
+            draw[0](canvas,
+                    RamMapGridMetatileBuffer,
+                    0,
+                    0,
+                    SLASH_PICTURE_SIZE,
+                    SLASH_PICTURE_SIZE);
         else if (frame <= 7)
             draw[0](canvas,
-                    RamMapGridMetatileBuffer + SLASH_PICTURE_SIZE * SLASH_PICTURE_SIZE,
+                    RamMapGridMetatileBuffer
+                        + SLASH_PICTURE_SIZE * SLASH_PICTURE_SIZE,
                     0,
                     0,
                     SLASH_PICTURE_SIZE,
@@ -508,7 +568,8 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
                     size   >>= 3;
                     size    += 2;
                     spot.y  += 16;
-                    EFFECT_DRAW_FLARE(draw[pair & 1], canvas, sheet, spot.x, spot.y, size);
+                    EFFECT_DRAW_FLARE(
+                        draw[pair & 1], canvas, sheet, spot.x, spot.y, size);
                     btParticleAdvanceWithGravity3D(spark, 60, -toFIXED(1) / 64);
                     spark->variant--;
                 }

@@ -2,18 +2,19 @@
 
 enum
 {
-    // The layers the four plain fades take: all but BG0.
-    FADE_GAME_LAYERS = BLDCNT_TGT1_ALL & ~BLDCNT_TGT1_BG0,
-    // The layers a fade can take.
-    FADE_LAYER_MASK  = BLDCNT_TGT1_ALL,
-    // BLDY's strongest level: all white or all black; 0 leaves the screen as drawn.
+    FADE_GAME_LAYERS = BLDCNT_TGT1_ALL & ~BLDCNT_TGT1_BG0, // The layers the
+                                                           // four plain fades
+                                                           // take: all but BG0.
+    FADE_LAYER_MASK  = BLDCNT_TGT1_ALL, // The layers a fade can take.
+    // BLDY's strongest level: all white or all black; 0 leaves the screen as
+    // drawn.
     FADE_LEVEL_MAX   = 16
 };
 
-// Steps the screen fade once a VBlank, called from the VBlank handler: sets BLDCNT to brighten or
-// darken the chosen layers, moves BLDY one step from the start level to the target level and counts
-// ScreenFadeFramesLeft down; at the end it clears ScreenFadeFrames, which syScreenFadeWait waits
-// on.
+// Steps the screen fade once a VBlank, called from the VBlank handler: sets
+// BLDCNT to brighten or darken the chosen layers, moves BLDY one step from the
+// start level to the target level and counts ScreenFadeFramesLeft down; at the
+// end it clears ScreenFadeFrames, which syScreenFadeWait waits on.
 void syScreenFadeUpdate(void)
 {
     if (ScreenFadeFrames != 0)
@@ -34,12 +35,12 @@ void syScreenFadeUpdate(void)
             }
             *blendControl = control;
         }
-        // BLDY = target + (start - target) * remaining / duration: it moves in a straight line and
-        // reaches the target as remaining reaches 0.
+        // BLDY = target + (start - target) * remaining / duration: it moves in
+        // a straight line and reaches the target as remaining reaches 0.
         ScreenFadeFramesLeft--;
         IO_WRITE16(ScreenFadeTargetLevel
-                       + (ScreenFadeStartLevel - ScreenFadeTargetLevel) * ScreenFadeFramesLeft
-                             / ScreenFadeFrames,
+                       + (ScreenFadeStartLevel - ScreenFadeTargetLevel)
+                             * ScreenFadeFramesLeft / ScreenFadeFrames,
                    &REG_BLDY);
         if (ScreenFadeFramesLeft == 0)
             ScreenFadeFrames = 0;
@@ -90,11 +91,13 @@ void syScreenFadeFromWhite(Sint32 frames)
     ScreenFadeFramesLeft  = ScreenFadeFrames;
 }
 
-// Starts a fade of any layers, toward white when `bright` is 1 and toward black when 0, from level
-// `start` (above FADE_LEVEL_MAX: the level the last fade ended at) to `target` over `frames`
-// frames; `layer` holds the BLDCNT target layers. With `frames` 0 nothing is written, but `target`
-// still becomes the level a later fade starts from. Reached through the stub call table.
-void syScreenFadeStart(Sint8 bright, Sint32 layer, Uint32 start, Sint32 target, Sint32 frames)
+// Starts a fade of any layers, toward white when `bright` is 1 and toward black
+// when 0, from level `start` (above FADE_LEVEL_MAX: the level the last fade
+// ended at) to `target` over `frames` frames; `layer` holds the BLDCNT target
+// layers. With `frames` 0 nothing is written, but `target` still becomes the
+// level a later fade starts from. Reached through the stub call table.
+void syScreenFadeStart(
+    Sint8 bright, Sint32 layer, Uint32 start, Sint32 target, Sint32 frames)
 {
     ScreenFadeToWhite = bright;
     ScreenFadeLayers  = layer & FADE_LAYER_MASK;

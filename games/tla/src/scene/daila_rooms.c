@@ -1,17 +1,19 @@
-// Daila's rooms, in two scenes that share this overlay: the houses (DailaRoomsHouses) and the
-// sanctuary (DailaRoomsSanctum).
+// Daila's rooms, in two scenes that share this overlay: the houses
+// (DailaRoomsHouses) and the sanctuary (DailaRoomsSanctum).
 //
-// The houses are six rooms, one behind each door of the village: Riki's home, Tavi's home, the
-// middle house, the mayor's house, the inn and the weapon and armor shop. The same scene also holds
-// the house on the islet with the cow, reached from North Osenia. Once Tavi is rescued
-// (FLAG_TAVI_RESCUED) the people have other things to say, the two boys are home eating, and a
-// woman at the inn is caught practicing for the dinner show.
+// The houses are six rooms, one behind each door of the village: Riki's home,
+// Tavi's home, the middle house, the mayor's house, the inn and the weapon and
+// armor shop. The same scene also holds the house on the islet with the cow,
+// reached from North Osenia. Once Tavi is rescued (FLAG_TAVI_RESCUED) the
+// people have other things to say, the two boys are home eating, and a woman at
+// the inn is caught practicing for the dinner show.
 //
-// The sanctuary, up the steps at the north of the village, has a healer at his counter, and behind
-// him the Sea God's statue with the Sea God's Tear at its foot, beyond a pool of water. Once Tavi
-// is rescued the water has drained to three puddles (scPrepareMap). Felix can hop over them, and
-// Frost raises each into a pillar of ice; with the two on the left frozen he can reach the Tear and
-// take it (scDailaRoomsTakeSeaGodsTear).
+// The sanctuary, up the steps at the north of the village, has a healer at his
+// counter, and behind him the Sea God's statue with the Sea God's Tear at its
+// foot, beyond a pool of water. Once Tavi is rescued the water has drained to
+// three puddles (scPrepareMap). Felix can hop over them, and Frost raises each
+// into a pillar of ice; with the two on the left frozen he can reach the Tear
+// and take it (scDailaRoomsTakeSeaGodsTear).
 
 #include "field/script.h"
 #include "game/game.h"
@@ -26,8 +28,8 @@
 #include "edition.h"
 #include "text/msg_ids.h"
 
-// The metatiles beside each of the sanctuary's puddles once it has drained, named by the side they
-// lie on: walking from one into the puddle hops over it.
+// The metatiles beside each of the sanctuary's puddles once it has drained,
+// named by the side they lie on: walking from one into the puddle hops over it.
 typedef enum DAILA_ROOMS_METATILE
 {
     METATILE_NORTH_OF_PUDDLE = 30,
@@ -38,53 +40,59 @@ typedef enum DAILA_ROOMS_METATILE
     METATILE_SEA_GODS_TEAR = 40
 } DAILA_ROOMS_METATILE;
 
-// The houses, shops and inn of DailaRoomsHouses, numbering the rows its two placement tables share.
+// The houses, shops and inn of DailaRoomsHouses, numbering the rows its two
+// placement tables share.
 typedef enum DAILA_ROOMS_ACTOR_ID
 {
-    // Riki's parents, in his home at the west of the village, scolding the boy who took his
-    // father's fishing pole.
-    ACTOR_RIKIS_FATHER = ACTOR_FIRST_PLACED,
+    ACTOR_RIKIS_FATHER = ACTOR_FIRST_PLACED, // Riki's parents, in his home at
+                                             // the west of the village,
+                                             // scolding the boy who took his
+                                             // father's fishing pole.
     ACTOR_RIKIS_MOTHER,
-    // Tavi's parents, next door, waiting for him with his three o'clock snack.
-    ACTOR_TAVIS_FATHER,
+    ACTOR_TAVIS_FATHER,                      // Tavi's parents, next door,
+                                             // waiting for him with his three
+                                             // o'clock snack.
     ACTOR_TAVIS_MOTHER,
-    // An old man in the middle house who sends boat seekers to Madra.
-    ACTOR_OLD_MAN_ON_MADRA,
-    // An old woman in the middle house who tells the way to the Kandorean Temple.
-    ACTOR_OLD_WOMAN_ON_THE_KANDOREAN_TEMPLE,
-    // "In all my years as mayor, I've never seen a wave like that before..."
-    ACTOR_MAYOR,
-    // An older woman in the mayor's house, shaken by the noise after the wave.
-    ACTOR_WOMAN_ON_THE_NOISE,
-    // A man in the mayor's house who heard the rumbling from the southeast.
-    ACTOR_MAN_ON_THE_RUMBLING,
+    ACTOR_OLD_MAN_ON_MADRA,                  // An old man in the middle house
+                                             // who sends boat seekers to Madra.
+    ACTOR_OLD_WOMAN_ON_THE_KANDOREAN_TEMPLE, // An old woman in the middle house
+                                             // who tells the way to the
+                                             // Kandorean Temple.
+    ACTOR_MAYOR,                             // "In all my years as mayor, I've
+                                             // never seen a wave like that
+                                             // before..."
+    ACTOR_WOMAN_ON_THE_NOISE,                // An older woman in the mayor's
+                                             // house, shaken by the noise after
+                                             // the wave.
+    ACTOR_MAN_ON_THE_RUMBLING,               // A man in the mayor's house who
+                                             // heard the rumbling from the
+                                             // southeast.
     // A woman in the mayor's house on Daila's bad luck with pirates and waves.
     ACTOR_WOMAN_ON_DAILAS_LUCK,
     ACTOR_WEAPON_MERCHANT,
     ACTOR_ARMOR_MERCHANT,
     ACTOR_INNKEEPER,
-    // The innkeeper's one helper, who later practices for the dinner show.
-    ACTOR_INN_WORKER,
-    // A guest of the inn, a man carrying a pack, who misses Madra's food.
-    ACTOR_TRAVELER_FROM_MADRA,
-    // A guest of the inn who longs for Madra's seafood.
-    ACTOR_GUEST_ON_MADRAS_SEAFOOD,
-    // Until Tavi is rescued: the family in the house on the islet with the cow, whose sons try the
-    // Sea of Time.
+    ACTOR_INN_WORKER,              // The innkeeper's one helper, who later
+                                   // practices for the dinner show.
+    ACTOR_TRAVELER_FROM_MADRA,     // A guest of the inn, a man carrying a pack,
+                                   // who misses Madra's food.
+    ACTOR_GUEST_ON_MADRAS_SEAFOOD, // A guest of the inn who longs for Madra's
+                                   // seafood.
+    // Until Tavi is rescued: the family in the house on the islet with the cow,
+    // whose sons try the Sea of Time.
     ACTOR_WOMAN_ON_THE_CURRENTS,
     ACTOR_OLD_MAN_ON_THE_RED_ROCKS,
     ACTOR_OLD_WOMAN_ON_HER_SONS,
-    // An unseen actor on the armor shop's counter, so that the merchant behind it answers Felix
-    // from across it.
-    ACTOR_ARMOR_COUNTER
+    ACTOR_ARMOR_COUNTER // An unseen actor on the armor shop's counter, so that
+                        // the merchant behind it answers Felix from across it.
 } DAILA_ROOMS_ACTOR_ID;
 
-// The rows of DailaRoomsHousesPlacementsOnceTaviIsRescued after those it shares with
-// DailaRoomsHousesPlacements.
+// The rows of DailaRoomsHousesPlacementsOnceTaviIsRescued after those it shares
+// with DailaRoomsHousesPlacements.
 typedef enum DAILA_ROOMS_ACTOR_ID_AFTER_RESCUE
 {
-    // The two boys, back home, with their mouths full.
-    ACTOR_RIKI = ACTOR_GUEST_ON_MADRAS_SEAFOOD + 1,
+    ACTOR_RIKI = ACTOR_GUEST_ON_MADRAS_SEAFOOD + 1, // The two boys, back home,
+                                                    // with their mouths full.
     ACTOR_TAVI,
     // A woman of the inn caught practicing for the dinner show.
     ACTOR_PRACTICING_PERFORMER,
@@ -94,14 +102,15 @@ typedef enum DAILA_ROOMS_ACTOR_ID_AFTER_RESCUE
     ACTOR_ARMOR_COUNTER_AFTER_RESCUE
 } DAILA_ROOMS_ACTOR_ID_AFTER_RESCUE;
 
-// Riki's and Tavi's own animation 5: eating at the table at home, their mouths full.
+// Riki's and Tavi's own animation 5: eating at the table at home, their mouths
+// full.
 enum
 {
     ANIM_EATING = 5
 };
 
-// The way into the house on the islet with the cow (NorthOseniaIslet), which this overlay also
-// holds: the family by entrance 7.
+// The way into the house on the islet with the cow (NorthOseniaIslet), which
+// this overlay also holds: the family by entrance 7.
 enum
 {
     ENTRANCE_COW_ISLET_HOUSE = 7
@@ -110,23 +119,26 @@ enum
 // The sanctuary's actors, numbering the rows of DailaRoomsSanctumPlacements.
 typedef enum DAILA_SANCTUARY_ACTOR_ID
 {
-    // The sanctuary's healer, who sends travelers with nowhere to go to Poi at the Kandorean
-    // Temple, and once that is done heals the party.
-    ACTOR_HEALER = ACTOR_FIRST_PLACED,
-    // The Sea God's Tear at the statue's foot: an actor with no picture of its own, on which the
-    // game draws the item (fdActorSetItemIcon) until it is taken.
-    ACTOR_SEA_GODS_TEAR,
-    // The three puddles on the drained floor, from west to east, which Frost raises into pillars of
-    // ice.
+    ACTOR_HEALER = ACTOR_FIRST_PLACED, // The sanctuary's healer, who sends
+                                       // travelers with nowhere to go to Poi at
+                                       // the Kandorean Temple, and once that is
+                                       // done heals the party.
+    ACTOR_SEA_GODS_TEAR,               // The Sea God's Tear at the statue's
+                                       // foot: an actor with no picture of its
+                                       // own, on which the game draws the item
+                                       // (fdActorSetItemIcon) until it is
+                                       // taken.
+    // The three puddles on the drained floor, from west to east, which Frost
+    // raises into pillars of ice.
     ACTOR_FIRST_PUDDLE,
     ACTOR_SECOND_PUDDLE,
     ACTOR_THIRD_PUDDLE,
-    // An actor with no picture, put where the Tear lay once it is taken.
-    ACTOR_TEAR_SPOT
+    ACTOR_TEAR_SPOT // An actor with no picture, put where the Tear lay once it
+                    // is taken.
 } DAILA_SANCTUARY_ACTOR_ID;
 
-// The first of three flags, one for each of the sanctuary's puddles Frost has frozen into a pillar
-// for this visit, by DailaRoomsPillarFrozenFlags.
+// The first of three flags, one for each of the sanctuary's puddles Frost has
+// frozen into a pillar for this visit, by DailaRoomsPillarFrozenFlags.
 #define FLAG_DAILA_SANCTUARY_PUDDLE_FROZEN_FIRST 0x220
 // Holds which of his two spots the practicing man has jumped to last.
 #define FLAG_DAILA_PRACTICE_AT_DOOR              0x200
@@ -220,8 +232,8 @@ UNUSED void scDailaRoomsStartleAtTheLeader(Sint32 unused, Sint32 actor)
     scFieldScriptWait(10);
 }
 
-// Mind Read on the armor merchant behind the left-hand counter of the shop, before Tavi is rescued:
-// he thinks of the two scamps.
+// Mind Read on the armor merchant behind the left-hand counter of the shop,
+// before Tavi is rescued: he thinks of the two scamps.
 Sint32 scDailaRoomsReadArmorMerchantsMind(void)
 {
     fdScriptStart();
@@ -233,7 +245,8 @@ Sint32 scDailaRoomsReadArmorMerchantsMind(void)
     return 0;
 }
 
-// Mind Read on the armor merchant once Tavi is rescued: he thinks of hidden treasure.
+// Mind Read on the armor merchant once Tavi is rescued: he thinks of hidden
+// treasure.
 Sint32 scDailaRoomsReadArmorMerchantsMindAfterRescue(void)
 {
     fdScriptStart();
@@ -272,8 +285,9 @@ const CUE *scGetCues(void)
     return DailaRoomsHousesCues;
 }
 
-// The weapon merchant at the right-hand counter of the shop sells to Felix when he talks to him
-// from in front of it, facing north; from any other side he warns of the roads south.
+// The weapon merchant at the right-hand counter of the shop sells to Felix when
+// he talks to him from in front of it, facing north; from any other side he
+// warns of the roads south.
 void scDailaRoomsTalkToWeaponMerchant(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -287,14 +301,16 @@ void scDailaRoomsTalkToWeaponMerchant(Sint32 actor)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdScriptSetMessageId((Sint32)MsgDailaRoomsSouthRoadDanger);
-        // "You folks ain't thinkin' 'bout goin' south, are ya? The roads to the..."
+        // "You folks ain't thinkin' 'bout goin' south, are ya? The roads to
+        // the..."
         fdScriptShowMessageAndWait(actor, 0);
         fdScriptEnd();
     }
 }
 
-// The armor merchant at the left-hand counter of the shop sells to Felix when he talks to him from
-// in front of it, facing north; from any other side he asks what brings the party to Daila.
+// The armor merchant at the left-hand counter of the shop sells to Felix when
+// he talks to him from in front of it, facing north; from any other side he
+// asks what brings the party to Daila.
 void scDailaRoomsTalkToArmorMerchant(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -314,8 +330,8 @@ void scDailaRoomsTalkToArmorMerchant(Sint32 actor)
     }
 }
 
-// The innkeeper offers a room when Felix talks to him across the counter at his east side, facing
-// west; from any other side he wonders what to cook.
+// The innkeeper offers a room when Felix talks to him across the counter at his
+// east side, facing west; from any other side he wonders what to cook.
 void scDailaRoomsTalkToInnkeeper(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -335,9 +351,10 @@ void scDailaRoomsTalkToInnkeeper(Sint32 actor)
     }
 }
 
-// The sanctuary's healer first asks whether the party has a lot of time and nowhere to go, and
-// sends them to Poi at the Kandorean Temple whatever they answer. After that he heals when Felix
-// talks to him from in front of his counter, facing north, and from any other side asks again.
+// The sanctuary's healer first asks whether the party has a lot of time and
+// nowhere to go, and sends them to Poi at the Kandorean Temple whatever they
+// answer. After that he heals when Felix talks to him from in front of his
+// counter, facing north, and from any other side asks again.
 void scDailaRoomsTalkToHealer(Sint32 actor)
 {
     Sint32 msg;
@@ -351,9 +368,11 @@ void scDailaRoomsTalkToHealer(Sint32 actor)
             fdScriptEndLastingPsynergy(0);
             msg = (Sint32)MsgDailaRoomsTravelersFreeTime;
             fdScriptSetMessageId(msg);
-            // "Travelers! Well, I'll be! Do you have a lot of time and nowhere to..."
+            // "Travelers! Well, I'll be! Do you have a lot of time and nowhere
+            // to..."
             fdMessageShowAtActor(actor, 0);
-            if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
+            if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0)
+                == 0)
             {
                 scFieldScriptWait(10);
                 fdScriptSetMessageId(msg + 1);
@@ -378,7 +397,8 @@ void scDailaRoomsTalkToHealer(Sint32 actor)
         fdScriptEndLastingPsynergy(0);
         msg = (Sint32)MsgDailaRoomsTravelersFreeTime;
         fdScriptSetMessageId(msg);
-        // "Travelers! Well, I'll be! Do you have a lot of time and nowhere to go?"
+        // "Travelers! Well, I'll be! Do you have a lot of time and nowhere to
+        // go?"
         fdMessageShowAtActor(actor, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
         {
@@ -396,9 +416,9 @@ void scDailaRoomsTalkToHealer(Sint32 actor)
     }
 }
 
-// Once Tavi is rescued, the sanctuary's healer heals when Felix talks to him from in front of his
-// counter, facing north, and from any other side tells the party there is nothing left for them in
-// Daila.
+// Once Tavi is rescued, the sanctuary's healer heals when Felix talks to him
+// from in front of his counter, facing north, and from any other side tells the
+// party there is nothing left for them in Daila.
 void scDailaRoomsTalkToHealerOnceTaviIsRescued(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -412,14 +432,15 @@ void scDailaRoomsTalkToHealerOnceTaviIsRescued(Sint32 actor)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdScriptSetMessageId((Sint32)MsgDailaRoomsLeaveForMadra);
-        // "There is nothing left for you in Daila... Please be careful on your..."
+        // "There is nothing left for you in Daila... Please be careful on
+        // your..."
         fdScriptShowMessageAndWait(actor, 0);
         fdScriptEnd();
     }
 }
 
-// Once Tavi is rescued, the weapon merchant still sells from in front of his counter, and from any
-// other side tells of Daila's pirate past.
+// Once Tavi is rescued, the weapon merchant still sells from in front of his
+// counter, and from any other side tells of Daila's pirate past.
 void scDailaRoomsTalkToWeaponMerchantOnceTaviIsRescued(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -433,14 +454,15 @@ void scDailaRoomsTalkToWeaponMerchantOnceTaviIsRescued(Sint32 actor)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdScriptSetMessageId((Sint32)MsgDailaRoomsPirateTreasure);
-        // "Way back when, Daila used to be a hideout for a band of pirates......"
+        // "Way back when, Daila used to be a hideout for a band of
+        // pirates......"
         fdScriptShowMessageAndWait(actor, 0);
         fdScriptEnd();
     }
 }
 
-// Once Tavi is rescued, the armor merchant still sells from in front of his counter, and from any
-// other side talks of how spacious the village is.
+// Once Tavi is rescued, the armor merchant still sells from in front of his
+// counter, and from any other side talks of how spacious the village is.
 void scDailaRoomsTalkToArmorMerchantOnceTaviIsRescued(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -460,8 +482,9 @@ void scDailaRoomsTalkToArmorMerchantOnceTaviIsRescued(Sint32 actor)
     }
 }
 
-// Once Tavi is rescued, the innkeeper still offers a room across the counter at his east side, and
-// from any other side wonders when the fishermen can put to sea again.
+// Once Tavi is rescued, the innkeeper still offers a room across the counter at
+// his east side, and from any other side wonders when the fishermen can put to
+// sea again.
 void scDailaRoomsTalkToInnkeeperOnceTaviIsRescued(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -475,14 +498,15 @@ void scDailaRoomsTalkToInnkeeperOnceTaviIsRescued(Sint32 actor)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdScriptSetMessageId((Sint32)MsgDailaRoomsFishermenWaiting);
-        // "Our fishermen still can't head out to sea... When will they start..."
+        // "Our fishermen still can't head out to sea... When will they
+        // start..."
         fdScriptShowMessageAndWait(actor, 0);
         fdScriptEnd();
     }
 }
 
-// Once Tavi is rescued, the old man in the middle house asks whether Felix is going to Madra, and
-// answers yes or no.
+// Once Tavi is rescued, the old man in the middle house asks whether Felix is
+// going to Madra, and answers yes or no.
 void scDailaRoomsAskGoingToMadra(void)
 {
     Sint32 msg;
@@ -507,8 +531,8 @@ void scDailaRoomsAskGoingToMadra(void)
     fdScriptEnd();
 }
 
-// Once Tavi is rescued, the mayor in his house asks whether the party is looking for a boat too,
-// and answers yes or no.
+// Once Tavi is rescued, the mayor in his house asks whether the party is
+// looking for a boat too, and answers yes or no.
 void scDailaRoomsAskLookingForBoat(void)
 {
     Sint32 msg;
@@ -533,8 +557,8 @@ void scDailaRoomsAskLookingForBoat(void)
     fdScriptEnd();
 }
 
-// Once Tavi is rescued, the woman at the inn caught practicing for the dinner show hopes Felix was
-// not watching, then explains.
+// Once Tavi is rescued, the woman at the inn caught practicing for the dinner
+// show hopes Felix was not watching, then explains.
 void scDailaRoomsTalkCaughtPracticing(void)
 {
     fdScriptStart();
@@ -552,9 +576,10 @@ void scDailaRoomsTalkCaughtPracticing(void)
 
 #include "shared/scene_freeze_puddle_into_pillar.c"
 
-// Felix picks up the Sea God's Tear at the foot of the statue behind the healer (metatile (14,
-// 12)): "Felix got the Sea God's Tear." When the party's bags are full he is asked what to drop for
-// it, and if he keeps everything the Tear stays where it was.
+// Felix picks up the Sea God's Tear at the foot of the statue behind the healer
+// (metatile (14, 12)): "Felix got the Sea God's Tear." When the party's bags
+// are full he is asked what to drop for it, and if he keeps everything the Tear
+// stays where it was.
 void scDailaRoomsTakeSeaGodsTear(void)
 {
     Sint32 savedGravity;
@@ -602,18 +627,20 @@ void scDailaRoomsTakeSeaGodsTear(void)
             fdActorGetById(ACTOR_SEA_GODS_TEAR)->update    = NULL;
             fdActorStartIdle(fdActorGetById(ACTOR_SEA_GODS_TEAR));
             fdActorSetSpritePriority(ACTOR_SEA_GODS_TEAR, 1);
-            fdActorGetById(ACTOR_SEA_GODS_TEAR)->motionFlags     = ACTOR_FALLS;
-            fdActorGetById(ACTOR_SEA_GODS_TEAR)->scaleY          = toFIXED(6) / 5;
-            fdActorGetById(ACTOR_SEA_GODS_TEAR)->scaleX          = toFIXED(6) / 5;
-            fdActorGetById(ACTOR_SEA_GODS_TEAR)->collisionFlags |= ACTOR_NEAR_TALK;
+            fdActorGetById(ACTOR_SEA_GODS_TEAR)->motionFlags = ACTOR_FALLS;
+            fdActorGetById(ACTOR_SEA_GODS_TEAR)->scaleY      = toFIXED(6) / 5;
+            fdActorGetById(ACTOR_SEA_GODS_TEAR)->scaleX      = toFIXED(6) / 5;
+            fdActorGetById(ACTOR_SEA_GODS_TEAR)->collisionFlags |=
+                ACTOR_NEAR_TALK;
             fdActorSetPos(ACTOR_SEA_GODS_TEAR, 232, 196);
         }
     }
     fdScriptEnd();
 }
 
-// Gives an item to the party, asking what to drop when no one has room for it; returns who took it,
-// or -1. The overlay's own copy of the field engine's fdPartyInventoryGiveItem.
+// Gives an item to the party, asking what to drop when no one has room for it;
+// returns who took it, or -1. The overlay's own copy of the field engine's
+// fdPartyInventoryGiveItem.
 Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
 {
     FIELD_STATE *state;
@@ -646,20 +673,23 @@ Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
                 {
                     mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
                     // "That ...'s valuable! You must get it!"
-                    mnFieldMessageShow((Sint32)MsgItemDropPrompt + 4, FIELD_MESSAGE_ZOOM);
+                    mnFieldMessageShow((Sint32)MsgItemDropPrompt + 4,
+                                       FIELD_MESSAGE_ZOOM);
                     continue;
                 }
                 mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
                 // "Drop the ...?"
                 mnFieldMessageShow((Sint32)MsgItemDropPrompt + 1,
-                                   FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN);
+                                   FIELD_MESSAGE_ZOOM
+                                       | FIELD_MESSAGE_KEEP_OPEN);
                 result = fdYesNoAsk(1);
                 mnMessageCloseFinishedWindows();
                 if (result != 0)
                     continue;
                 mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
                 // "Felix drops the ...."
-                mnFieldMessageShow((Sint32)MsgItemDropPrompt + 2, FIELD_MESSAGE_ZOOM);
+                mnFieldMessageShow((Sint32)MsgItemDropPrompt + 2,
+                                   FIELD_MESSAGE_ZOOM);
                 state->msg = saved;
                 return owner;
             }
@@ -669,9 +699,10 @@ Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
             {
                 mnMessageArgumentPush(member, MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
-                // That member already carries a full stack of the item; the line this shows reads
-                // only "Empty".
-                mnFieldMessageShow((Sint32)MsgItemDropPrompt + 7, FIELD_MESSAGE_ZOOM);
+                // That member already carries a full stack of the item; the
+                // line this shows reads only "Empty".
+                mnFieldMessageShow((Sint32)MsgItemDropPrompt + 7,
+                                   FIELD_MESSAGE_ZOOM);
                 continue;
             }
             break;
@@ -687,7 +718,8 @@ Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
             mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
             // "Felix got ...."
             mnFieldMessageShow((Sint32)MsgItemReceived,
-                               FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
+                               FIELD_MESSAGE_ZOOM
+                                   | FIELD_MESSAGE_WAITING_FOR_SOUND);
         }
         else
         {
@@ -695,7 +727,8 @@ Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
             mnMessageArgumentPush(owner, MESSAGE_ARGUMENT_ACTOR);
             // "Felix gave ... to ...."
             mnFieldMessageShow((Sint32)MsgItemGiven,
-                               FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
+                               FIELD_MESSAGE_ZOOM
+                                   | FIELD_MESSAGE_WAITING_FOR_SOUND);
         }
         state->msg = saved;
         return owner;
@@ -706,7 +739,8 @@ Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
         mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
         // "Felix got ...."
         mnFieldMessageShow((Sint32)MsgItemReceived,
-                           FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
+                           FIELD_MESSAGE_ZOOM
+                               | FIELD_MESSAGE_WAITING_FOR_SOUND);
         if (owner != MainRoutineStateWork.leaderActorId)
         {
             mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
@@ -719,16 +753,17 @@ Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
     return owner;
 }
 
-// Sets up the houses (the boys eating once they are home, the armor merchant behind his counter) or
-// the sanctuary (the Tear on the pillars' top until it is taken, the puddles until Tavi is rescued,
-// the frozen pillars after).
+// Sets up the houses (the boys eating once they are home, the armor merchant
+// behind his counter) or the sanctuary (the Tear on the pillars' top until it
+// is taken, the puddles until Tavi is rescued, the frozen pillars after).
 Sint32 scInit(void)
 {
     MAP_STATE_GROUND_EFFECTS *map;
     Sint32                   *effect = &FieldStateWork->transition;
-    Sint32                    value = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    Sint32                    value =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
 
-    *effect                         = value;
+    *effect = value;
     if (MainRoutineStateWork.next == SCENE_DAILA_ROOMS_HOUSES)
     {
         if (MainRoutineStateWork.entrance == ENTRANCE_COW_ISLET_HOUSE)
@@ -746,11 +781,13 @@ Sint32 scInit(void)
             }
             fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                 ACTOR_PRIORITY_IGNORES_RISES;
-            fdActorGetById(ACTOR_OLD_WOMAN_ON_THE_KANDOREAN_TEMPLE)->priorityFlags |=
+            fdActorGetById(ACTOR_OLD_WOMAN_ON_THE_KANDOREAN_TEMPLE)
+                ->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+            fdActorGetById(ACTOR_ARMOR_MERCHANT)->priorityFlags |=
                 ACTOR_PRIORITY_IGNORES_RISES;
-            fdActorGetById(ACTOR_ARMOR_MERCHANT)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
             fdActorSetSpritePriority(ACTOR_ARMOR_MERCHANT, 2);
-            fdActorGetById(ACTOR_ARMOR_MERCHANT)->collisionFlags |= ACTOR_NEAR_TALK;
+            fdActorGetById(ACTOR_ARMOR_MERCHANT)->collisionFlags |=
+                ACTOR_NEAR_TALK;
         }
     }
     else if (MainRoutineStateWork.next == SCENE_DAILA_ROOMS_SANCTUM)
@@ -762,17 +799,20 @@ Sint32 scInit(void)
         fdEffectStartBlankOverlay(0);
         if (!syGameFlagGet(FLAG_SEA_GODS_TEAR_TAKEN))
         {
-            fdActorSetItemIcon(fdActorGetById(ACTOR_SEA_GODS_TEAR), ITEM_SEA_GODS_TEAR);
+            fdActorSetItemIcon(fdActorGetById(ACTOR_SEA_GODS_TEAR),
+                               ITEM_SEA_GODS_TEAR);
             fdActorSetSpriteFlags(fdActorGetById(ACTOR_SEA_GODS_TEAR), 0);
             fdActorSetSpritePriority(ACTOR_SEA_GODS_TEAR, 1);
-            fdActorGetById(ACTOR_SEA_GODS_TEAR)->scaleY          = toFIXED(6) / 5;
-            fdActorGetById(ACTOR_SEA_GODS_TEAR)->scaleX          = toFIXED(6) / 5;
-            fdActorGetById(ACTOR_SEA_GODS_TEAR)->collisionFlags |= ACTOR_NEAR_TALK;
-            fdActorGetById(ACTOR_TEAR_SPOT)->collisionFlags     |= ACTOR_NEAR_TALK;
+            fdActorGetById(ACTOR_SEA_GODS_TEAR)->scaleY = toFIXED(6) / 5;
+            fdActorGetById(ACTOR_SEA_GODS_TEAR)->scaleX = toFIXED(6) / 5;
+            fdActorGetById(ACTOR_SEA_GODS_TEAR)->collisionFlags |=
+                ACTOR_NEAR_TALK;
+            fdActorGetById(ACTOR_TEAR_SPOT)->collisionFlags |= ACTOR_NEAR_TALK;
         }
         else
         {
-            fdActorGetById(ACTOR_SEA_GODS_TEAR)->collisionFlags |= ACTOR_NEAR_TALK;
+            fdActorGetById(ACTOR_SEA_GODS_TEAR)->collisionFlags |=
+                ACTOR_NEAR_TALK;
             fdActorSetSpriteFlags(fdActorGetById(ACTOR_SEA_GODS_TEAR), 0);
         }
         if (!syGameFlagGet(FLAG_TAVI_RESCUED))
@@ -791,11 +831,12 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Once Tavi is rescued, draws the sanctuary's pool drained down to its three puddles, from the
-// map's spare copy of it.
+// Once Tavi is rescued, draws the sanctuary's pool drained down to its three
+// puddles, from the map's spare copy of it.
 Sint32 scPrepareMap(void)
 {
-    if (MainRoutineStateWork.next == SCENE_DAILA_ROOMS_SANCTUM && syGameFlagGet(FLAG_TAVI_RESCUED))
+    if (MainRoutineStateWork.next == SCENE_DAILA_ROOMS_SANCTUM
+        && syGameFlagGet(FLAG_TAVI_RESCUED))
     {
         fdTilesetAnimationPause(0);
         fdMapGridCopyMetatiles(29, 33, 10, 6, 10, 12);
@@ -805,8 +846,9 @@ Sint32 scPrepareMap(void)
 
 #include "shared/scene_fade_in_and_clear_flag.c"
 
-// Felix hops over one of the sanctuary's drained puddles when he walks into it from the metatile
-// beside it on any side, landing on the far side if the ground there is clear.
+// Felix hops over one of the sanctuary's drained puddles when he walks into it
+// from the metatile beside it on any side, landing on the far side if the
+// ground there is clear.
 void scDailaRoomsJumpForward(void)
 {
     fdTryJumpForward();

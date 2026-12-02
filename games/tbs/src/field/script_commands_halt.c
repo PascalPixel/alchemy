@@ -1,14 +1,16 @@
-// Halt: a stopwatch flies out to the target, ticks and bursts into sparkles, and the target stands
-// frozen, its colours flickering. Part of script_commands.c.
+// Halt: a stopwatch flies out to the target, ticks and bursts into sparkles,
+// and the target stands frozen, its colours flickering. Part of
+// script_commands.c.
 
 #include "script_commands_internal.h"
 
 // The sparkles the stopwatch bursts into.
 #define HALT_SPARKLES 16
 
-// Field effect sprite callback of a Halt sparkle (OUT_AND_BACK_STATE): it heads for a point 40 to
-// 70 pixels from where it appeared, then for a point 4 pixels round 8 pixels above the Psynergy's
-// position on screen, and is freed on arrival.
+// Field effect sprite callback of a Halt sparkle (OUT_AND_BACK_STATE): it heads
+// for a point 40 to 70 pixels from where it appeared, then for a point 4 pixels
+// round 8 pixels above the Psynergy's position on screen, and is freed on
+// arrival.
 void fdEffectUpdateHaltParticle(FIELD_PARTICLE *effect)
 {
     FIELD_EFFECT_STATE *effectState;
@@ -24,7 +26,8 @@ top:
         pos.x = effect->originX;
         pos.z = effect->originZ;
         angle = syRandom();
-        syVectorAddPolarOffset(syRandom() * 30 + toFIXED(40), (Uint16)angle, (FIXED *)&pos);
+        syVectorAddPolarOffset(
+            syRandom() * 30 + toFIXED(40), (Uint16)angle, (FIXED *)&pos);
         effect->targetX         = pos.x;
         effect->targetZ         = pos.z;
         effect->acceleration    = toFIXED(4);
@@ -54,7 +57,8 @@ top:
         effect->state++;
         return;
     }
-    if (state == OUT_AND_BACK_FLYING_BACK && fdParticleHasPendingTarget(effect) == 0)
+    if (state == OUT_AND_BACK_FLYING_BACK
+        && fdParticleHasPendingTarget(effect) == 0)
         fdParticleFree(effect);
 }
 
@@ -67,9 +71,9 @@ void fdPsynergyHaltOnTarget(Sint32 unused)
     fdPsynergyHalt();
 }
 
-// A stopwatch (SPRITE_STOPWATCH) flies from over the caster to the Psynergy's position over
-// GROW_STEPS ticks, growing, sounds three low tones and a high one, and bursts into HALT_SPARKLES
-// sparkles that fly out and back.
+// A stopwatch (SPRITE_STOPWATCH) flies from over the caster to the Psynergy's
+// position over GROW_STEPS ticks, growing, sounds three low tones and a high
+// one, and bursts into HALT_SPARKLES sparkles that fly out and back.
 void fdPsynergyHalt(void)
 {
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
@@ -89,7 +93,8 @@ void fdPsynergyHalt(void)
     if (stopwatch == NULL)
         return;
 
-    // From 16 pixels above the caster to 8 pixels above the Psynergy's position.
+    // From 16 pixels above the caster to 8 pixels above the Psynergy's
+    // position.
     fdPsynergyFadeToCastColor();
     from.x = caster->x.fixed;
     from.y = caster->y.fixed + toFIXED(16);
@@ -107,7 +112,7 @@ void fdPsynergyHalt(void)
                            from.x + (to.x - from.x) * step / GROW_STEPS,
                            from.y + (to.y - from.y) * step / GROW_STEPS,
                            from.z + (to.z - from.z) * step / GROW_STEPS);
-        scale             = fdEffectInterpolate(toFIXED(1), toFIXED(1) / 4, step);
+        scale = fdEffectInterpolate(toFIXED(1), toFIXED(1) / 4, step);
         stopwatch->scaleX = scale;
         stopwatch->scaleY = scale;
         sySynch(1);
@@ -116,8 +121,8 @@ void fdPsynergyHalt(void)
             break;
     }
 
-    // Three low tones and a high one, 10 ticks apart, as the stopwatch changes to its second
-    // animation.
+    // Three low tones and a high one, 10 ticks apart, as the stopwatch changes
+    // to its second animation.
     sySynch(5);
     fdActorSelectAnimationStub(stopwatch, 1);
     sySoundPlayStub(SE_TRIPLE_TONE_LOW);
@@ -128,7 +133,8 @@ void fdPsynergyHalt(void)
     sySynch(10);
     sySoundPlayStub(SE_TRIPLE_TONE_HIGH);
 
-    // Sparkles 4 pixels round it fly out, then come back to the Psynergy's position.
+    // Sparkles 4 pixels round it fly out, then come back to the Psynergy's
+    // position.
     effect = &effectState->particles[0];
     for (i = 0; i < HALT_SPARKLES; i++)
     {
@@ -163,8 +169,8 @@ void fdPsynergyUpdateHaltedActor(ACTOR *actor)
     fdActorSetSpriteColorModeStub(object, table[(Uint32)(random * 8) >> 16]);
 }
 
-// Halts actorId, keeping its per-tick update and, if it is animated, its first animation's colour
-// mode in MainRoutineStateWork.
+// Halts actorId, keeping its per-tick update and, if it is animated, its first
+// animation's colour mode in MainRoutineStateWork.
 void fdPsynergyHaltActor(Sint32 actorId)
 {
     ACTOR         *actor;
@@ -198,8 +204,8 @@ void fdPsynergyResumeHaltedActor(Sint32 actorId)
         if (actor->update == fdPsynergyUpdateHaltedActor)
         {
             MAIN_ROUTINE_STATE *routine = &MainRoutineStateWork;
-            actor->update               = (void (*)(ACTOR *))routine->haltedUpdate;
-            routine->haltedUpdate       = 0;
+            actor->update         = (void (*)(ACTOR *))routine->haltedUpdate;
+            routine->haltedUpdate = 0;
             fdActorSetSpriteColorModeStub(actor, routine->haltedColorMode);
         }
         actor->paused = 0;
@@ -207,8 +213,9 @@ void fdPsynergyResumeHaltedActor(Sint32 actorId)
     }
 }
 
-// Returns id, or -1 (no target) when Halt passes actor id's sprite over (SPEAKER_HALTED_LINES_NONE
-// in SpeakerDefinitions): the talking monsters and the things, the 20 rows before the default.
+// Returns id, or -1 (no target) when Halt passes actor id's sprite over
+// (SPEAKER_HALTED_LINES_NONE in SpeakerDefinitions): the talking monsters and
+// the things, the 20 rows before the default.
 Sint32 fdPsynergyFilterHaltTarget(Sint32 id)
 {
     if (fdSpeakerGetHaltedLines(id) == SPEAKER_HALTED_LINES_NONE)

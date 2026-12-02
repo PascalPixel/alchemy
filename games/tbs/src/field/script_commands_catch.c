@@ -1,5 +1,5 @@
-// Catch: a hand reaches out from the caster, grabs what is ahead and takes it off the map. Part of
-// script_commands.c.
+// Catch: a hand reaches out from the caster, grabs what is ahead and takes it
+// off the map. Part of script_commands.c.
 
 #include "script_commands_internal.h"
 
@@ -9,9 +9,10 @@ void fdPsynergyCatchOnTarget(Sint32 unused)
     fdPsynergyCatch();
 }
 
-// A hand (SPRITE_MOVE_HAND) reaches from 16 pixels above the caster to the target over GROW_STEPS
-// ticks, growing from a quarter to full size, clenches and presses down 20 pixels, taking what it
-// caught off the map, then rises 19.5 pixels and shrinks back into the caster.
+// A hand (SPRITE_MOVE_HAND) reaches from 16 pixels above the caster to the
+// target over GROW_STEPS ticks, growing from a quarter to full size, clenches
+// and presses down 20 pixels, taking what it caught off the map, then rises
+// 19.5 pixels and shrinks back into the caster.
 void fdPsynergyCatch(void)
 {
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
@@ -64,7 +65,8 @@ void fdPsynergyCatch(void)
         SET_ACTOR_POSITION(hand,
                            origin.x + (target.x - origin.x) * step / GROW_STEPS,
                            origin.y + (target.y - origin.y) * step / GROW_STEPS,
-                           origin.z + (target.z - origin.z) * step / GROW_STEPS);
+                           origin.z
+                               + (target.z - origin.z) * step / GROW_STEPS);
         scale        = fdEffectInterpolate(toFIXED(1), toFIXED(1) / 4, step);
         hand->scaleX = scale;
         hand->scaleY = scale;
@@ -83,10 +85,11 @@ void fdPsynergyCatch(void)
     }
     fdActorSelectAnimationStub(hand, MOVE_HAND_ANIMATION_FIST);
     sySoundPlayStub(SE_WATER);
-    // As the hand presses down, the caught actor vanishes: (-9, -9) pixels is just off the map's
-    // corner, where no view reaches.
+    // As the hand presses down, the caught actor vanishes: (-9, -9) pixels is
+    // just off the map's corner, where no view reaches.
     if (caught != NULL)
-        fdActorSetPosAndResetMotionStub(caught, -toFIXED(9), caught->y.fixed, -toFIXED(9));
+        fdActorSetPosAndResetMotionStub(
+            caught, -toFIXED(9), caught->y.fixed, -toFIXED(9));
     sySynch(20);
 
     // Rise 1.5 pixels a tick for 13 ticks.
@@ -107,7 +110,8 @@ void fdPsynergyCatch(void)
         SET_ACTOR_POSITION(hand,
                            target.x + (origin.x - target.x) * step / GROW_STEPS,
                            target.y + (origin.y - target.y) * step / GROW_STEPS,
-                           target.z + (origin.z - target.z) * step / GROW_STEPS);
+                           target.z
+                               + (origin.z - target.z) * step / GROW_STEPS);
         scale        = fdEffectInterpolate(toFIXED(1) / 4, toFIXED(1), step);
         hand->scaleX = scale;
         hand->scaleY = scale;

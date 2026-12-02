@@ -5,8 +5,8 @@
 
 #include "types.h"
 
-// MAIN_ROUTINE_STATE.msgSpeed, as the settings menu names it (MsgMessageSpeedSetting + speed): it
-// indexes the speed tables below.
+// MAIN_ROUTINE_STATE.msgSpeed, as the settings menu names it
+// (MsgMessageSpeedSetting + speed): it indexes the speed tables below.
 typedef enum MESSAGE_SPEED
 {
     MESSAGE_SPEED_SLOW   = 0,
@@ -19,7 +19,7 @@ extern const Uint8 MessageSpeedSteps[3];
 extern const Uint8 MessageSpeedVoiceGaps[3];
 
 // The German counted nouns that follow these tables are a file of their own,
-// window/counted_nouns.c: their table of pointers is word-aligned, and in one file with it these
-// byte tables would be too.
+// window/counted_nouns.c: their table of pointers is word-aligned, and in one
+// file with it these byte tables would be too.
 
 #endif

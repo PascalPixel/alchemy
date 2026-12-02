@@ -1,8 +1,8 @@
-// Whirlwind: radial particle rings, circling and wandering leaves and the Whirlwind orb. Part of
-// field_psynergy.c.
+// Whirlwind: radial particle rings, circling and wandering leaves and the
+// Whirlwind orb. Part of field_psynergy.c.
 
-// Whirlwind: its leaves, their circling and wandering, the target's shrinking and the orb's flight,
-// in ticks.
+// Whirlwind: its leaves, their circling and wandering, the target's shrinking
+// and the orb's flight, in ticks.
 enum
 {
     WHIRLWIND_LEAF_COUNT        = 16,
@@ -15,11 +15,13 @@ enum
     WHIRLWIND_TRAVEL_TICKS      = 10
 };
 
-// The radial ring's particles, a 16th of a turn apart; the last goes where the first went.
+// The radial ring's particles, a 16th of a turn apart; the last goes where the
+// first went.
 #define RADIAL_RING_STEPS 16
 
-// Spawns 17 particles that spread from origin in a flat ring, their x velocity 1.5 times their z
-// velocity, so the ring is wider than deep as the field is drawn.
+// Spawns 17 particles that spread from origin in a flat ring, their x velocity
+// 1.5 times their z velocity, so the ring is wider than deep as the field is
+// drawn.
 void fdEffectSpawnRadialParticleRing(MOTION_OBJECT *origin)
 {
     EFFECT_OPTIONS options;
@@ -45,13 +47,15 @@ void fdEffectSpawnRadialParticleRing(MOTION_OBJECT *origin)
                               velocity[0],
                               velocity[1],
                               sine,
-                              EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE | 1,
+                              EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE
+                                  | EFFECT_USE_PALETTE | 1,
                               &options);
     }
 }
 
-// Per-tick update: wanders away from the anchor, 2 to 3 pixels a tick, now and then turning
-// sharply; after 101 ticks it hands over to the shared particle script.
+// Per-tick update: wanders away from the anchor, 2 to 3 pixels a tick, now and
+// then turning sharply; after 101 ticks it hands over to the shared particle
+// script.
 void fdEffectWanderAroundAnchor(ACTOR *effect)
 {
     FIXED  radius;
@@ -80,9 +84,10 @@ void fdEffectWanderAroundAnchor(ACTOR *effect)
         fdActorStartScriptStub(effect, FieldEffectReleaseScript);
 }
 
-// Per-tick update of a Whirlwind particle: circles the anchor at 8 pixels, a 32nd of a turn a tick;
-// after 121 ticks it starts to wander (fdEffectWanderAroundAnchor) with upward speed and gravity.
-// As The Broken Seal's fdEffectCircleAnchor.
+// Per-tick update of a Whirlwind particle: circles the anchor at 8 pixels, a
+// 32nd of a turn a tick; after 121 ticks it starts to wander
+// (fdEffectWanderAroundAnchor) with upward speed and gravity. As The Broken
+// Seal's fdEffectCircleAnchor.
 void fdEffectCircleAnchor(ACTOR *effect)
 {
     ACTOR *anchor;
@@ -110,8 +115,8 @@ void fdEffectCircleAnchor(ACTOR *effect)
     }
 }
 
-// Per-tick update of Whirlwind's target: it shrinks a 512th a tick and, below half its size, is put
-// away at the map's origin.
+// Per-tick update of Whirlwind's target: it shrinks a 512th a tick and, below
+// half its size, is put away at the map's origin.
 void fdWhirlwindUpdateTarget(ACTOR *actor)
 {
     Sint32 scale;
@@ -126,7 +131,8 @@ void fdWhirlwindUpdateTarget(ACTOR *actor)
     }
 }
 
-// Runs Whirlwind cast on a target, using the target already stored in the field effect.
+// Runs Whirlwind cast on a target, using the target already stored in the field
+// effect.
 void fdPsynergyWhirlwindOnTarget(Sint32 unused)
 {
     fdPsynergyWhirlwind();
@@ -134,10 +140,11 @@ void fdPsynergyWhirlwindOnTarget(Sint32 unused)
 
 void fdWhirlwindUpdateSpentOrb(ACTOR *actor);
 
-// Whirlwind: a whirlwind orb flies from the caster to the spot over ten ticks, growing from a
-// quarter size. With nothing to blow it whooshes away; on a target, leaves circle it while the
-// target shrinks away; on sprouting leaves the leaves scatter, and there or on a seedling the vine
-// swings (fdHangingVineSwing).
+// Whirlwind: a whirlwind orb flies from the caster to the spot over ten ticks,
+// growing from a quarter size. With nothing to blow it whooshes away; on a
+// target, leaves circle it while the target shrinks away; on sprouting leaves
+// the leaves scatter, and there or on a seedling the vine swings
+// (fdHangingVineSwing).
 void fdPsynergyWhirlwind(void)
 {
     FIELD_EFFECT_STATE *scene  = RamHeapSlots->fieldEffectState;
@@ -181,12 +188,14 @@ void fdPsynergyWhirlwind(void)
     {
         FIXED scale;
 
-        SET_ACTOR_POSITION(orb,
-                           from.x + (to.x - from.x) * step / WHIRLWIND_TRAVEL_TICKS,
-                           from.y + (to.y - from.y) * step / WHIRLWIND_TRAVEL_TICKS,
-                           from.z + (to.z - from.z) * step / WHIRLWIND_TRAVEL_TICKS);
+        SET_ACTOR_POSITION(
+            orb,
+            from.x + (to.x - from.x) * step / WHIRLWIND_TRAVEL_TICKS,
+            from.y + (to.y - from.y) * step / WHIRLWIND_TRAVEL_TICKS,
+            from.z + (to.z - from.z) * step / WHIRLWIND_TRAVEL_TICKS);
         // from 0.25 to 1.3
-        scale       = step * (toFIXED(21) / 20) / WHIRLWIND_TRAVEL_TICKS + toFIXED(1) / 4;
+        scale =
+            step * (toFIXED(21) / 20) / WHIRLWIND_TRAVEL_TICKS + toFIXED(1) / 4;
         orb->scaleX = scale;
         orb->scaleY = scale;
         sySynch(1);
@@ -206,8 +215,8 @@ void fdPsynergyWhirlwind(void)
     }
     else if (kind == ORB_ORBITING)
     {
-        // Sixteen leaves, one every six ticks, 4 pixels above the orb and 0.8 higher each, 3 to 8
-        // pixels out, circle it while the target shrinks.
+        // Sixteen leaves, one every six ticks, 4 pixels above the orb and 0.8
+        // higher each, 3 to 8 pixels out, circle it while the target shrinks.
         sySynch(20);
         if (target != 0)
             target->update = (OBJECT_UPDATE)fdWhirlwindUpdateTarget;
@@ -215,8 +224,10 @@ void fdPsynergyWhirlwind(void)
         {
             Sint32 distance;
 
-            SET_POSITION(
-                &pos, orb->x.fixed, orb->y.fixed + i * (toFIXED(4) / 5) + toFIXED(4), orb->z.fixed);
+            SET_POSITION(&pos,
+                         orb->x.fixed,
+                         orb->y.fixed + i * (toFIXED(4) / 5) + toFIXED(4),
+                         orb->z.fixed);
             distance = syRandom() * 5 + toFIXED(3);
             syVectorAddPolarOffset(distance, syRandom(), &pos);
             leaf = fdActorSpawn(SPRITE_LEAF, pos.x, pos.y, pos.z);
@@ -244,8 +255,8 @@ void fdPsynergyWhirlwind(void)
         fdActorSelectAnimationStub(orb, 1);
         if (kind == ORB_WANDER)
         {
-            // Sixteen leaves that wander off the orb, the first handed to the shared particle
-            // script soonest.
+            // Sixteen leaves that wander off the orb, the first handed to the
+            // shared particle script soonest.
             for (i = 0; i < WHIRLWIND_LEAF_COUNT; i++)
             {
                 Sint32 distance;
@@ -260,7 +271,7 @@ void fdPsynergyWhirlwind(void)
                 leaf = fdActorSpawn(SPRITE_LEAF, pos.x, pos.y, pos.z);
                 if (leaf != 0)
                 {
-                    leaf->update     = (OBJECT_UPDATE)fdEffectWanderAroundAnchor;
+                    leaf->update = (OBJECT_UPDATE)fdEffectWanderAroundAnchor;
                     leaf->swirlTicks = 20 + i * -2;
                     leaf->turnTicks  = 0;
                     leaf->gravity    = toFIXED(1) / 10;
@@ -280,7 +291,8 @@ void fdPsynergyWhirlwind(void)
     fdPsynergyFadeFromCastColor();
 }
 
-// Per-tick update of Whirlwind's orb once it has done its work: it whooshes on its 80th tick.
+// Per-tick update of Whirlwind's orb once it has done its work: it whooshes on
+// its 80th tick.
 void fdWhirlwindUpdateSpentOrb(ACTOR *actor)
 {
     if (actor->timer == 80)

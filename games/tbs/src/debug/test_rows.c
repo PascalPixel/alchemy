@@ -1,12 +1,12 @@
-// An unused table that the Menu test room and the Test rooms both keep, included at its place in
-// each.
+// An unused table that the Menu test room and the Test rooms both keep,
+// included at its place in each.
 
 // Two halfwords in one word, the first in the low half.
 #define HALFWORDS(low, high) ((high) << 16 | (low))
 
-// Unused: eight rows of seven words, the same in both overlays. No other data in the ROM has their
-// layout. The first and fifth words hold two halfwords each, and the fourth word is the third
-// in 16.16.
+// Unused: eight rows of seven words, the same in both overlays. No other data
+// in the ROM has their layout. The first and fifth words hold two halfwords
+// each, and the fourth word is the third in 16.16.
 // clang-format off
 Uint32 TestUnusedRows[] = {
     HALFWORDS(80, 80),   0, 80,  toFIXED(80),  HALFWORDS(3, 1), 2, 0,

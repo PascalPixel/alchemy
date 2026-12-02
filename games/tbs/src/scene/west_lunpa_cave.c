@@ -1,22 +1,25 @@
-// West Lunpa Cave (SceneIdWestLunpaCave, area name West Lunpa Cave), the cave between the World Map
-// and Lunpa, with a gate across it, where the party meets Bunza on the way out of Lunpa with
-// Hammet.
+// West Lunpa Cave (SceneIdWestLunpaCave, area name West Lunpa Cave), the cave
+// between the World Map and Lunpa, with a gate across it, where the party meets
+// Bunza on the way out of Lunpa with Hammet.
 //
-// From the World Map the party comes in at the south end (metatile (10, 40)) into a round chamber,
-// and goes north up a passage split by a column of rock. Further on, a green metal gate stands half
-// raised across the way, with a puddle under it. Beyond the gate the cave runs on to Lunpa, whose
-// passage leaves from the east (metatile (34, 21)).
+// From the World Map the party comes in at the south end (metatile (10, 40))
+// into a round chamber, and goes north up a passage split by a column of rock.
+// Further on, a green metal gate stands half raised across the way, with a
+// puddle under it. Beyond the gate the cave runs on to Lunpa, whose passage
+// leaves from the east (metatile (34, 21)).
 //
-// Frost on the puddle under the gate, as the walkthrough says, freezes it into a tall ice pillar
-// that pushes the gate up and opens the way. Two switches on the cave wall move the gate too. The
-// one east of the gate, on the World Map side (metatile (24, 15)), drops it to the floor over the
-// puddle; the one north of it, on the Lunpa side (metatile (21, 8)), raises it so the party can
-// walk under. Each does nothing while the gate already stands where it would put it, and neither
-// does anything once the ice pillar holds the gate up. Two more puddles freeze into ice pillars:
-// one by the rocks on the first chamber's west side, and one in the passage north of the gate.
+// Frost on the puddle under the gate, as the walkthrough says, freezes it into
+// a tall ice pillar that pushes the gate up and opens the way. Two switches on
+// the cave wall move the gate too. The one east of the gate, on the World Map
+// side (metatile (24, 15)), drops it to the floor over the puddle; the one
+// north of it, on the Lunpa side (metatile (21, 8)), raises it so the party can
+// walk under. Each does nothing while the gate already stands where it would
+// put it, and neither does anything once the ice pillar holds the gate up. Two
+// more puddles freeze into ice pillars: one by the rocks on the first chamber's
+// west side, and one in the passage north of the gate.
 //
-// WEST_LUNPA_CAVE_FROM_LUNPA_UNUSED, which no exit names, repeats WEST_LUNPA_CAVE_FROM_LUNPA with a
-// shorter camera.
+// WEST_LUNPA_CAVE_FROM_LUNPA_UNUSED, which no exit names, repeats
+// WEST_LUNPA_CAVE_FROM_LUNPA with a shorter camera.
 //
 // The gate and the pillars are kept in scene flags, which scInit redraws:
 //
@@ -26,24 +29,27 @@
 //   gate.
 // - FLAG_WEST_LUNPA_CAVE_GATE_RAISED: the gate is raised.
 // - FLAG_WEST_LUNPA_CAVE_NORTH_PUDDLE_FROZEN: the north puddle is frozen.
-// - FLAG_WEST_LUNPA_CAVE_SOUTH_PUDDLE_FROZEN: the puddle in the first
-//   chamber is frozen into a pillar.
+// - FLAG_WEST_LUNPA_CAVE_SOUTH_PUDDLE_FROZEN: the puddle in the first chamber
+//   is frozen into a pillar.
 //
-// The reunion with Bunza, a Kalay merchant, plays here once (FLAG_LUNPA_CAVE_REUNION_SEEN), after
-// the party has brought Hammet out of Lunpa Fortress (FLAG_DODONPA_LOCKED_UP). On the way back to
-// the World Map, as the party comes down the passage into the first chamber (metatile (11, 29)),
+// The reunion with Bunza, a Kalay merchant, plays here once
+// (FLAG_LUNPA_CAVE_REUNION_SEEN), after the party has brought Hammet out of
+// Lunpa Fortress (FLAG_DODONPA_LOCKED_UP). On the way back to the World Map, as
+// the party comes down the passage into the first chamber (metatile (11, 29)),
 // Bunza steps out further up the passage behind them and Hammet knows him
 // (scWestLunpaCaveHammetFindsBunza). They all talk in the first chamber
-// (scWestLunpaCaveHoldReunion), and Isaac's answers decide whether the party rides home to Kalay in
-// Bunza's wagon or stays behind (scWestLunpaCaveAskAboutWagon).
+// (scWestLunpaCaveHoldReunion), and Isaac's answers decide whether the party
+// rides home to Kalay in Bunza's wagon or stays behind
+// (scWestLunpaCaveAskAboutWagon).
 //
-// Riding leaves by WEST_LUNPA_CAVE_BY_WAGON to WORLD_MAP_FROM_WEST_LUNPA_CAVE, where world_map.c
-// plays the departure. If the party stays, Hammet and Bunza leave alone. Either way
-// FLAG_BUNZAS_WAGON_LEFT is set, on the World Map or here.
+// Riding leaves by WEST_LUNPA_CAVE_BY_WAGON to WORLD_MAP_FROM_WEST_LUNPA_CAVE,
+// where world_map.c plays the departure. If the party stays, Hammet and Bunza
+// leave alone. Either way FLAG_BUNZAS_WAGON_LEFT is set, on the World Map or
+// here.
 //
-// Unused: a fourth puddle is placed at the map's top-left corner, metatile (0, 0), where no part of
-// the cave the screen shows reaches, so Frost can never be cast on it
-// (scWestLunpaCaveUnusedFreezePuddle).
+// Unused: a fourth puddle is placed at the map's top-left corner, metatile (0,
+// 0), where no part of the cave the screen shows reaches, so Frost can never be
+// cast on it (scWestLunpaCaveUnusedFreezePuddle).
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -57,8 +63,8 @@ extern const ACTOR_PLACE    WestLunpaCaveNoActorPlacements[];
 extern const ACTOR_PLACE    WestLunpaCaveActorPlacements[];
 extern const CUE            WestLunpaCaveCues[];
 
-// The metatiles the cave's cues answer: the two ways out, the two switches and the spot where Bunza
-// is seen.
+// The metatiles the cave's cues answer: the two ways out, the two switches and
+// the spot where Bunza is seen.
 typedef enum WEST_LUNPA_CAVE_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_WEST_LUNPA_CAVE_WORLD_MAP_PASSAGE  = 1,
@@ -71,13 +77,13 @@ typedef enum WEST_LUNPA_CAVE_METATILE_BEHAVIOR
 // The cave's actors, numbered in the order of WestLunpaCaveActorPlacements.
 typedef enum WEST_LUNPA_CAVE_ACTOR_ID
 {
-    // Placed at the map's top-left corner, off every part of the cave the screen shows, so the
-    // player never sees it (scWestLunpaCaveUnusedFreezePuddle).
-    ACTOR_UNUSED_PUDDLE = ACTOR_FIRST_PLACED,
-    // By the rocks on the first chamber's west side.
-    ACTOR_SOUTH_PUDDLE,
-    // Under the gate.
-    ACTOR_GATE_PUDDLE,
+    ACTOR_UNUSED_PUDDLE =
+        ACTOR_FIRST_PLACED, // Placed at the map's top-left corner, off every
+                            // part of the cave the screen shows, so the player
+                            // never sees it
+                            // (scWestLunpaCaveUnusedFreezePuddle).
+    ACTOR_SOUTH_PUDDLE,     // By the rocks on the first chamber's west side.
+    ACTOR_GATE_PUDDLE,      // Under the gate.
     // In the passage north of the gate.
     ACTOR_NORTH_PUDDLE,
     ACTOR_BUNZA,
@@ -90,7 +96,8 @@ enum
     GATE_PILLAR_PRIORITY = 3
 };
 
-// The party's lines as Bunza steps out behind them (scWestLunpaCaveHammetFindsBunza), in order.
+// The party's lines as Bunza steps out behind them
+// (scWestLunpaCaveHammetFindsBunza), in order.
 typedef enum SIGHTING_MESSAGE
 {
     SIGHTING_GARET_SAW_SOMEONE,
@@ -100,7 +107,8 @@ typedef enum SIGHTING_MESSAGE
     SIGHTING_GARET_ASKS_WHAT_ELSE
 } SIGHTING_MESSAGE;
 
-// Hammet and Bunza recognizing each other (scWestLunpaCaveHammetFindsBunza), in order.
+// Hammet and Bunza recognizing each other (scWestLunpaCaveHammetFindsBunza), in
+// order.
 typedef enum RECOGNITION_MESSAGE
 {
     RECOGNITION_HAMMET_CALLS_OUT,
@@ -109,7 +117,8 @@ typedef enum RECOGNITION_MESSAGE
     RECOGNITION_BUNZA_NAMES_HAMMET
 } RECOGNITION_MESSAGE;
 
-// The reunion's talk in the first chamber (scWestLunpaCaveHoldReunion), in order.
+// The reunion's talk in the first chamber (scWestLunpaCaveHoldReunion), in
+// order.
 typedef enum REUNION_MESSAGE
 {
     REUNION_BUNZA_ASKS_ABOUT_RELEASE,
@@ -254,7 +263,8 @@ const Uint32 *scGetExits(void)
     return WestLunpaCaveExits;
 }
 
-// The puddles, and Bunza, Hammet and the party for the reunion, kept off the stage until it plays.
+// The puddles, and Bunza, Hammet and the party for the reunion, kept off the
+// stage until it plays.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_WEST_LUNPA_CAVE)
@@ -264,16 +274,16 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return WestLunpaCaveNoActorPlacements;
 }
 
-// The cave's scripts: its ways out, the two switches, Frost on each puddle and the spot where Bunza
-// is seen.
+// The cave's scripts: its ways out, the two switches, Frost on each puddle and
+// the spot where Bunza is seen.
 const CUE *scGetCues(void)
 {
     return WestLunpaCaveCues;
 }
 
-// Unused: Frost on the fourth puddle, at the map's top-left corner (metatile (0, 0)) where the
-// screen never goes, would freeze it, and no flag would remember it. The player can never cast it
-// there.
+// Unused: Frost on the fourth puddle, at the map's top-left corner (metatile
+// (0, 0)) where the screen never goes, would freeze it, and no flag would
+// remember it. The player can never cast it there.
 static void scWestLunpaCaveUnusedFreezePuddle(void)
 {
     ACTOR *puddle;
@@ -285,9 +295,10 @@ static void scWestLunpaCaveUnusedFreezePuddle(void)
     }
 }
 
-// Frost on the puddle by the rocks on the first chamber's west side (metatile (8, 32)) freezes it
-// into a tall ice pillar against the wall. It only stands in the way: walking into it from the
-// east, Isaac stops beside it and does not climb onto it.
+// Frost on the puddle by the rocks on the first chamber's west side (metatile
+// (8, 32)) freezes it into a tall ice pillar against the wall. It only stands
+// in the way: walking into it from the east, Isaac stops beside it and does not
+// climb onto it.
 static void scWestLunpaCaveFreezeSouthPuddle(void)
 {
     ACTOR *puddle;
@@ -298,14 +309,15 @@ static void scWestLunpaCaveFreezeSouthPuddle(void)
         puddle->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
         puddle->motionFlags   = 0;
     }
-    // The pillar's metatile takes the height of the metatiles along the west wall, (7, 30..34), 64
-    // pixels up: the top of the wall's rock, which no floor leads onto.
+    // The pillar's metatile takes the height of the metatiles along the west
+    // wall, (7, 30..34), 64 pixels up: the top of the wall's rock, which no
+    // floor leads onto.
     fdMapGridCopyMetatileAttributes(7, 32, 1, 1, 8, 32);
     gmFlagSet(FLAG_WEST_LUNPA_CAVE_SOUTH_PUDDLE_FROZEN);
 }
 
-// The gate rises onto the ice pillar under it in steps of four ticks and stays up, and the way
-// under it opens.
+// The gate rises onto the ice pillar under it in steps of four ticks and stays
+// up, and the way under it opens.
 static void scWestLunpaCaveGateDrawPropped(void)
 {
     ACTOR *pillar;
@@ -331,9 +343,9 @@ static void scWestLunpaCaveGateDrawPropped(void)
     fdMapGridCopyMetatileAttributes(19, 17, 1, 1, 21, 14);
 }
 
-// Frost on the puddle under the half-raised gate (metatile (21, 15)) freezes it into a tall ice
-// pillar. Unless the gate is already raised, the pillar pushes it up and the puzzle-solved tune
-// plays: the way on is open.
+// Frost on the puddle under the half-raised gate (metatile (21, 15)) freezes it
+// into a tall ice pillar. Unless the gate is already raised, the pillar pushes
+// it up and the puzzle-solved tune plays: the way on is open.
 static void scWestLunpaCaveFreezeGatePuddle(void)
 {
     ACTOR *pillar;
@@ -354,15 +366,16 @@ static void scWestLunpaCaveFreezeGatePuddle(void)
     }
 }
 
-// Frost on the puddle in the passage north of the gate, east of the raising switch (metatile (26,
-// 8)), freezes it into a tall ice pillar, which is still there when the party comes back.
+// Frost on the puddle in the passage north of the gate, east of the raising
+// switch (metatile (26, 8)), freezes it into a tall ice pillar, which is still
+// there when the party comes back.
 static void scWestLunpaCaveFreezeNorthPuddle(void)
 {
     gmFlagSet(FLAG_WEST_LUNPA_CAVE_NORTH_PUDDLE_FROZEN);
 }
 
-// The gate drops to the floor in steps of four ticks, over the puddle, and the way under it is
-// shut.
+// The gate drops to the floor in steps of four ticks, over the puddle, and the
+// way under it is shut.
 static void scWestLunpaCaveGateLower(void)
 {
     if (gmFlagGet(FLAG_WEST_LUNPA_CAVE_GATE_RAISED) != 0)
@@ -388,9 +401,10 @@ static void scWestLunpaCaveGateLower(void)
     fdMapGridCopyMetatileAttributes(19, 17, 1, 1, 22, 15);
 }
 
-// Isaac flips the switch on the wall east of the gate, on the World Map side (metatile (24, 15)):
-// "Isaac flipped the switch." The gate drops to the floor, covering the puddle. Nothing happens
-// while the gate is already down or the ice pillar holds it up.
+// Isaac flips the switch on the wall east of the gate, on the World Map side
+// (metatile (24, 15)): "Isaac flipped the switch." The gate drops to the floor,
+// covering the puddle. Nothing happens while the gate is already down or the
+// ice pillar holds it up.
 static void scWestLunpaCaveFlipLoweringSwitch(void)
 {
     if (fdScriptGetFlag(FLAG_WEST_LUNPA_CAVE_GATE_LOWERED) == 0)
@@ -422,9 +436,10 @@ static void scWestLunpaCaveGateRaise(void)
     fdMapGridCopyMetatileAttributes(19, 17, 1, 1, 21, 14);
 }
 
-// Isaac flips the switch on the wall north of the gate, on the Lunpa side (metatile (21, 8)):
-// "Isaac flipped the switch." The gate rises so the party can walk under it. Nothing happens while
-// the gate is already raised or the ice pillar holds it up.
+// Isaac flips the switch on the wall north of the gate, on the Lunpa side
+// (metatile (21, 8)): "Isaac flipped the switch." The gate rises so the party
+// can walk under it. Nothing happens while the gate is already raised or the
+// ice pillar holds it up.
 static void scWestLunpaCaveFlipRaisingSwitch(void)
 {
     if (gmFlagGet(FLAG_WEST_LUNPA_CAVE_GATE_PUDDLE_FROZEN) == 0)
@@ -440,10 +455,11 @@ static void scWestLunpaCaveFlipRaisingSwitch(void)
     }
 }
 
-// On the way out of Lunpa with Hammet, as the party comes down the passage into the first chamber
-// (metatile (11, 29)), Bunza steps out further up the passage behind them. Garet and Mia saw
-// someone, and Ivan asks whether Dodonpa's henchmen have found them. Whatever Isaac answers, Hammet
-// calls out, "Is that you, Bunza?", and Bunza knows his voice: "It's Hammet!" The screen closes for
+// On the way out of Lunpa with Hammet, as the party comes down the passage into
+// the first chamber (metatile (11, 29)), Bunza steps out further up the passage
+// behind them. Garet and Mia saw someone, and Ivan asks whether Dodonpa's
+// henchmen have found them. Whatever Isaac answers, Hammet calls out, "Is that
+// you, Bunza?", and Bunza knows his voice: "It's Hammet!" The screen closes for
 // the talk that follows.
 static void scWestLunpaCaveHammetFindsBunza(void)
 {
@@ -486,7 +502,8 @@ static void scWestLunpaCaveHammetFindsBunza(void)
         fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
         fdScriptWait(30);
 
-        // The party spots someone ahead, before Bunza recognizes Hammet's voice.
+        // The party spots someone ahead, before Bunza recognizes Hammet's
+        // voice.
         fdActorRunRepeatedMotion(ACTOR_GARET, 1);
         sighting = MsgLunpaThinkSawSomeone;
         fdScriptSetMessageId(sighting + SIGHTING_GARET_SAW_SOMEONE);
@@ -555,9 +572,10 @@ static void scWestLunpaCaveHammetFindsBunza(void)
     }
 }
 
-// The screen opens on everyone gathered in the first chamber. Bunza learns that Dodonpa never meant
-// to free Hammet and that Ivan and his friends came to the rescue, tells how he came to be hiding
-// in the cave, and offers them all a ride to Kalay in his wagon.
+// The screen opens on everyone gathered in the first chamber. Bunza learns that
+// Dodonpa never meant to free Hammet and that Ivan and his friends came to the
+// rescue, tells how he came to be hiding in the cave, and offers them all a
+// ride to Kalay in his wagon.
 static void scWestLunpaCaveHoldReunion(void)
 {
     Sint32 reunion;
@@ -720,7 +738,8 @@ static void scWestLunpaCaveHoldReunion(void)
     fdScriptWait(20);
     fdScriptSetMessageId(reunion + REUNION_BUNZA_LINKS_COMMOTION);
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_BUNZA, 0);
-    fdActorSetAttachedEffect(ACTOR_BUNZA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_BUNZA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptSetMessageId(reunion + REUNION_BUNZA_HAD_TO_KNOW);
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_BUNZA, 0);
     fdActorFaceActor(ACTOR_GARET, ACTOR_BUNZA, 0);
@@ -856,9 +875,9 @@ static void scWestLunpaCaveHoldReunion(void)
     scWestLunpaCaveAskAboutWagon();
 }
 
-// Garet asks whether they should ride in the wagon too, and the questions go on until Isaac's
-// answers settle it: the party rides to Kalay, or stays behind to finish its business in Lunpa (the
-// walkthrough's No, Yes, Yes).
+// Garet asks whether they should ride in the wagon too, and the questions go on
+// until Isaac's answers settle it: the party rides to Kalay, or stays behind to
+// finish its business in Lunpa (the walkthrough's No, Yes, Yes).
 static void scWestLunpaCaveAskAboutWagon(void)
 {
     Sint32 wagon;
@@ -989,8 +1008,9 @@ static Uint8 scWestLunpaCaveMiaAsksIfRidingAfterAll(void)
     return fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0;
 }
 
-// Ivan winces: so they won't ride in the wagon? Bunza shakes his head, he cannot safely wait any
-// longer, and Mia asks whether they mean to stay and finish their business.
+// Ivan winces: so they won't ride in the wagon? Bunza shakes his head, he
+// cannot safely wait any longer, and Mia asks whether they mean to stay and
+// finish their business.
 static Uint8 scWestLunpaCaveBunzaCannotWait(void)
 {
     Sint32 warning;
@@ -1020,9 +1040,10 @@ static Uint8 scWestLunpaCaveGaretAsksAboutThingsToDo(void)
     return fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0;
 }
 
-// The party stays: Garet, Mia and Ivan each say they'll stay with Isaac, Hammet lets Ivan go, and
-// Hammet and Bunza walk off south out of the cave. The others sigh after them, hope they reach
-// Kalay safely, and fall in behind Isaac again.
+// The party stays: Garet, Mia and Ivan each say they'll stay with Isaac, Hammet
+// lets Ivan go, and Hammet and Bunza walk off south out of the cave. The others
+// sigh after them, hope they reach Kalay safely, and fall in behind Isaac
+// again.
 static void scWestLunpaCaveStayBehind(void)
 {
     Sint32 farewell;
@@ -1110,8 +1131,9 @@ static void scWestLunpaCaveStayBehind(void)
     gmFlagSet(FLAG_BUNZAS_WAGON_LEFT);
 }
 
-// The party rides: Garet says on to Kalay, Ivan and Hammet look forward to seeing Lady Layana, and
-// everyone walks out of the cave to the south, where the World Map plays the wagon's departure.
+// The party rides: Garet says on to Kalay, Ivan and Hammet look forward to
+// seeing Lady Layana, and everyone walks out of the cave to the south, where
+// the World Map plays the wagon's departure.
 static void scWestLunpaCaveRideWagon(void)
 {
     Sint32 departure;

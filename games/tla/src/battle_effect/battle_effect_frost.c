@@ -1,7 +1,7 @@
 // Frost. Part of battle_effect.c.
 
-// The variant's row of FrostTimings, read by column (FROST_TIMING_MOTES, FROST_TIMING_COLUMNS,
-// FROST_TIMING_BURST_TICK).
+// The variant's row of FrostTimings, read by column (FROST_TIMING_MOTES,
+// FROST_TIMING_COLUMNS, FROST_TIMING_BURST_TICK).
 #define FROST_TIMING(variant, column) FrostTimings[(variant) * 3 + (column)]
 
 // A row of FrostMoundSpots.
@@ -14,24 +14,27 @@ enum
 // Mound i's FROST_MOUND_X or FROST_MOUND_FOOT.
 #define FROST_MOUND_SPOT(i, column) FrostMoundSpots[(i) * 2 + (column)]
 
-// The ice mounds' pictures in IceChipSheet are all as wide; their heights are FrostMoundHeights.
+// The ice mounds' pictures in IceChipSheet are all as wide; their heights are
+// FrostMoundHeights.
 #define FROST_MOUND_WIDTH           32
 
 // The motes still drawn once they burst, of the variant's FROST_TIMING_MOTES.
 #define FROST_BURST_MOTES           16
-// How far below the centre the motes sink before the burst, in pixels; they are drawn only between
-// this depth and as high above.
+// How far below the centre the motes sink before the burst, in pixels; they are
+// drawn only between this depth and as high above.
 #define FROST_MOTE_DEPTH            48
-// The ice chips thrown up at the burst; only the first FROST_CHIPS_DRAWN are drawn.
+// The ice chips thrown up at the burst; only the first FROST_CHIPS_DRAWN are
+// drawn.
 #define FROST_CHIPS                 32
 #define FROST_CHIPS_DRAWN           24
 // The sparkles that rise over the burst.
 #define FROST_SPARKLES              32
-// A sparkle's ticks: two for each of BattleEffectSparklePictures' nine, counted down.
+// A sparkle's ticks: two for each of BattleEffectSparklePictures' nine, counted
+// down.
 #define FROST_SPARKLE_LIFE          18
 
-// Motes of ice spiral down and in while mounds of ice spring up; at the burst the motes spread and
-// rise, chips fly up and sparkles rise.
+// Motes of ice spiral down and in while mounds of ice spring up; at the burst
+// the motes spread and rise, chips fly up and sparkles rise.
 //
 // Abilities: Frost, Tundra, Glacier.
 void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
@@ -69,7 +72,9 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
     if (args->side == EFFECT_SIDE_PARTY)
         REG_BG2X = -(NARROW_CANVAS_PARTY_X << 8);
 
-    for (frame = 0; frame != FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK) + 50; frame++)
+    for (frame = 0;
+         frame != FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK) + 50;
+         frame++)
     {
         Sint32 count;
         Sint32 lowest;
@@ -89,8 +94,11 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
         EFFECT_FOR_EACH_TARGET(i, args)
         {
             if (frame == i * 4 + 40)
-                btEffectTintBattler(
-                    args->targets[i], SPRITE_COLOR_BLUE_TINT, POSE_DAMAGE, TINT_KEEP, 0);
+                btEffectTintBattler(args->targets[i],
+                                    SPRITE_COLOR_BLUE_TINT,
+                                    POSE_DAMAGE,
+                                    TINT_KEEP,
+                                    0);
         }
 
         // Motes spiral in and sink.
@@ -113,12 +121,15 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
                         Uint32 width;
                         Uint32 height;
 
-                        SET_VECTOR(
-                            xyz, mote->z * sySin(mote->x), mote->y, mote->z * syCos(mote->x));
+                        SET_VECTOR(xyz,
+                                   mote->z * sySin(mote->x),
+                                   mote->y,
+                                   mote->z * syCos(mote->x));
                         btEffectPosProjectPoint(xyz, &screen);
                         screen.x = (FIXEDtoINT(screen.x) >> 1) + 64;
                         screen.y = FIXEDtoINT(screen.y) + 60;
-                        // UB: width is assigned in one argument and read in another.
+                        // UB: width is assigned in one argument and read in
+                        // another.
 #if FIX_UNSEQUENCED_SIDE_EFFECT
                         width  = FrostMoteWidths[picture];
                         height = FrostMoteHeights[picture];
@@ -129,15 +140,19 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
                                 width,
                                 height);
 #else
-                        pair[1](canvas,
-                                state->sheet + FrostMoteCells[picture],
-                                screen.x - ((width = FrostMoteWidths[picture]) >> 1),
-                                screen.y - ((height = FrostMoteHeights[picture]) >> 1),
-                                width,
-                                height);
+                        pair[1](
+                            canvas,
+                            state->sheet + FrostMoteCells[picture],
+                            screen.x
+                                - ((width = FrostMoteWidths[picture]) >> 1),
+                            screen.y
+                                - ((height = FrostMoteHeights[picture]) >> 1),
+                            width,
+                            height);
 #endif
                     }
-                    if (frame < FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK))
+                    if (frame
+                        < FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK))
                     {
                         if (frame > i + 16)
                         {
@@ -166,14 +181,17 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
         // Ice mounds spring up.
         if (frame < FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK))
         {
-            for (i = 0; i != FROST_TIMING(args->variant, FROST_TIMING_COLUMNS); i++)
+            for (i = 0; i != FROST_TIMING(args->variant, FROST_TIMING_COLUMNS);
+                 i++)
             {
                 if (i < (frame - 36) / 3)
                 {
                     Sint32 picture = i % 3;
                     Uint32 height;
 
-                    if (frame >= FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK) - 7)
+                    if (frame
+                        >= FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK)
+                               - 7)
                     {
 #if FIX_UNSEQUENCED_SIDE_EFFECT
                         height = FrostMoundHeights[picture];
@@ -217,9 +235,10 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        // Chips fly up at the burst. BUG: velocityX is never set, so a chip drifts sideways by
-        // whatever word its PARTICLES slot last held in the map grid's cell buffer: the field's
-        // cells, or an earlier effect's particles or pictures.
+        // Chips fly up at the burst. BUG: velocityX is never set, so a chip
+        // drifts sideways by whatever word its PARTICLES slot last held in the
+        // map grid's cell buffer: the field's cells, or an earlier effect's
+        // particles or pictures.
         if (frame == FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK))
         {
             for (i = 0; i != FROST_CHIPS; i++)
@@ -276,26 +295,31 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
                 PARTICLE *sparkle  = &state->particles[i];
 
                 sparkle->velocityX = toFIXED(syRandom() & 127);
-                // DEAD: never true, as highest was just kept above lowest; the ROM keeps the
-                // compare and its arm.
+                // DEAD: never true, as highest was just kept above lowest; the
+                // ROM keeps the compare and its arm.
                 if (highest == lowest)
                     sparkle->velocityY = toFIXED(lowest);
                 else
-                    sparkle->velocityY = toFIXED(syRandom() % (highest - lowest) + lowest);
+                    sparkle->velocityY =
+                        toFIXED(syRandom() % (highest - lowest) + lowest);
                 sparkle->variant = (syRandom() & 15) + 20;
             }
         }
         if (frame >= FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK))
         {
-            Sint32 rise = (frame - FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK)) / 2;
+            Sint32 rise =
+                (frame - FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK))
+                / 2;
 
             for (i = 0; i != FROST_SPARKLES; i++)
             {
                 PARTICLE *sparkle = &state->particles[i];
 
-                if (sparkle->variant >= 0 && sparkle->variant < FROST_SPARKLE_LIFE)
+                if (sparkle->variant >= 0
+                    && sparkle->variant < FROST_SPARKLE_LIFE)
                 {
-                    Sint32 picture = (FROST_SPARKLE_LIFE - 1 - sparkle->variant) / 2;
+                    Sint32 picture =
+                        (FROST_SPARKLE_LIFE - 1 - sparkle->variant) / 2;
                     Uint32 size;
 
 #if FIX_UNSEQUENCED_SIDE_EFFECT
@@ -307,22 +331,27 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
                             size,
                             size);
 #else
-                    pair[1](canvas,
-                            sparkleSheet + BattleEffectSparklePictures[picture],
-                            FIXEDtoINT(sparkle->velocityX)
-                                - ((size = BattleEffectSparkleSizes[picture]) >> 1),
-                            FIXEDtoINT(sparkle->velocityY) - (size >> 1) - rise,
-                            size,
-                            size);
+                    pair[1](
+                        canvas,
+                        sparkleSheet + BattleEffectSparklePictures[picture],
+                        FIXEDtoINT(sparkle->velocityX)
+                            - ((size = BattleEffectSparkleSizes[picture]) >> 1),
+                        FIXEDtoINT(sparkle->velocityY) - (size >> 1) - rise,
+                        size,
+                        size);
 #endif
                 }
                 sparkle->variant--;
-                if ((sparkle->variant == -1 || sparkle->variant == FROST_SPARKLE_LIFE - 1)
-                    && frame < FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK) + 35)
+                if ((sparkle->variant == -1
+                     || sparkle->variant == FROST_SPARKLE_LIFE - 1)
+                    && frame < FROST_TIMING(args->variant,
+                                            FROST_TIMING_BURST_TICK)
+                                   + 35)
                 {
                     sparkle->variant   = FROST_SPARKLE_LIFE - 1;
                     sparkle->velocityX = toFIXED(syRandom() & 127);
-                    sparkle->velocityY = toFIXED(syRandom() % (highest - lowest) + lowest);
+                    sparkle->velocityY =
+                        toFIXED(syRandom() % (highest - lowest) + lowest);
                 }
             }
         }

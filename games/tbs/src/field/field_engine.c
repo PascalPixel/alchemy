@@ -1,12 +1,15 @@
-// The field engine's object: random encounters, a field scene's actors, the leader's walking and
-// the requests they raise, fdEngineRun, the scene's cues, using items and Psynergy on the field,
-// the map's treasure spots, and the screen transitions and palette fade that the field and battles
-// share. field_engine_internal.h holds the includes and the few macros and types more than one part
-// uses; the code is in the field_engine_*.c parts beside it, included here in link order, one group
-// to a part, each opening with what it holds. The main routine, the first code of the same module,
-// is its own object linked just before this one (src/game/main_routine.c).
+// The field engine's object: random encounters, a field scene's actors, the
+// leader's walking and the requests they raise, fdEngineRun, the scene's cues,
+// using items and Psynergy on the field, the map's treasure spots, and the
+// screen transitions and palette fade that the field and battles share.
+// field_engine_internal.h holds the includes and the few macros and types more
+// than one part uses; the code is in the field_engine_*.c parts beside it,
+// included here in link order, one group to a part, each opening with what it
+// holds. The main routine, the first code of the same module, is its own object
+// linked just before this one (src/game/main_routine.c).
 //
-// README.md in this folder gives the words, prefixes and spellings the parts share.
+// README.md in this folder gives the words, prefixes and spellings the parts
+// share.
 
 #include "field_engine_internal.h"
 

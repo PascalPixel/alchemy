@@ -1,8 +1,8 @@
-// Move: steering a pushed target with the +Control Pad and the Move hand. Part of
-// script_commands.c.
+// Move: steering a pushed target with the +Control Pad and the Move hand. Part
+// of script_commands.c.
 
-// The way the +Control Pad points, in four ways: FACING_EAST to FACING_NORTH, or DPAD_ANGLE_NONE
-// when none or a diagonal is held.
+// The way the +Control Pad points, in four ways: FACING_EAST to FACING_NORTH,
+// or DPAD_ANGLE_NONE when none or a diagonal is held.
 Sint32 fdInputGetDpadAngle(Uint32 unused)
 {
     // Indexed by the right, left, up and down bits.
@@ -18,8 +18,8 @@ Uint16 fdInputGetDpadAngleEightWay(void)
     return *(Uint16 *)((Uint8 *)words + (DPAD_INDEX(input->data) << 1));
 }
 
-// Per-tick update of Move's hand: turns it toward the actor it watches, at most 1/16 turn a tick,
-// and sheds a particle (SPRITE_SPARKLE) round it.
+// Per-tick update of Move's hand: turns it toward the actor it watches, at most
+// 1/16 turn a tick, and sheds a particle (SPRITE_SPARKLE) round it.
 void fdEffectUpdateMoveHand(ACTOR *src)
 {
     ACTOR  *target;
@@ -47,7 +47,8 @@ void fdEffectUpdateMoveHand(ACTOR *src)
         src->steeringFlags = 0;
     }
 
-    // The particle starts 8 to 24 pixels lower and up to 48 pixels away in a random direction.
+    // The particle starts 8 to 24 pixels lower and up to 48 pixels away in a
+    // random direction.
     pos.x    = src->x.fixed;
     pos.y    = src->y.fixed - (syRandom() << 4) - toFIXED(8);
     pos.z    = src->z.fixed;
@@ -61,8 +62,9 @@ void fdEffectUpdateMoveHand(ACTOR *src)
 
 struct PENDING_CUE;
 
-// When Move is cast on a target, the pushing hand appears beside it and pushes it 16 pixels the way
-// the d-pad points, for as long as the player pushes; A, B, L or R end it.
+// When Move is cast on a target, the pushing hand appears beside it and pushes
+// it 16 pixels the way the d-pad points, for as long as the player pushes; A,
+// B, L or R end it.
 void fdPsynergySteerPushedTarget(Sint32 unused)
 {
     VECTOR3             pos;
@@ -97,11 +99,12 @@ void fdPsynergySteerPushedTarget(Sint32 unused)
         return;
     }
 
-    event                = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
+    event = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
                               scene->fieldPsynergy,
                               fdSelectPsynergyTarget(scene->fieldPsynergy));
     pusher->watchedActor = (union FIELD_OBJECT *)target;
-    SET_POSITION(&pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
+    SET_POSITION(
+        &pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
     syVectorAddPolarOffset(toFIXED(16), angle, &pos);
     fdActorSetMoveTargetStub(pusher, pos.x, pos.y, pos.z);
     fdEffectGrowHandAndWait(pusher);
@@ -116,11 +119,13 @@ void fdPsynergySteerPushedTarget(Sint32 unused)
     while (1)
     {
         sySynch(1);
-        if ((Sint8)scene->mode == 0 && (PerWork.push & (KEY_A | KEY_B | KEYS_SHOULDERS)))
+        if ((Sint8)scene->mode == 0
+            && (PerWork.push & (KEY_A | KEY_B | KEYS_SHOULDERS)))
             break;
 
         direction = (Uint16)fdInputGetDpadAngle(PerWork.data);
-        // A scene's hook gives the way to push in place of the d-pad, or DPAD_ANGLE_NONE to stop.
+        // A scene's hook gives the way to push in place of the d-pad, or
+        // DPAD_ANGLE_NONE to stop.
         callback  = (Sint32 (*)(void))scene->finishCallback;
         if (callback != NULL)
         {
@@ -130,7 +135,10 @@ void fdPsynergySteerPushedTarget(Sint32 unused)
         }
         else if (direction == DPAD_ANGLE_NONE)
         {
-            SET_POSITION(&pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
+            SET_POSITION(&pos,
+                         target->x.fixed,
+                         target->y.fixed + toFIXED(16),
+                         target->z.fixed);
             syVectorAddPolarOffset(toFIXED(16), angle, &pos);
             fdActorSetMoveTargetStub(pusher, pos.x, pos.y, pos.z);
             fdActorSelectAnimationStub(pusher, MOVE_HAND_ANIMATION_OPEN);
@@ -140,14 +148,18 @@ void fdPsynergySteerPushedTarget(Sint32 unused)
             continue;
         }
 
-        SET_POSITION(&pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
+        SET_POSITION(&pos,
+                     target->x.fixed,
+                     target->y.fixed + toFIXED(16),
+                     target->z.fixed);
         syVectorAddPolarOffset(toFIXED(16), angle, &pos);
         syVectorAddPolarOffset(toFIXED(2), direction, &pos);
         fdActorSetMoveTargetStub(pusher, pos.x, pos.y, pos.z);
         fdActorWaitForMoveStub(pusher);
         SET_POSITION(&pos, target->x.fixed, target->y.fixed, target->z.fixed);
         syVectorAddPolarOffset(toFIXED(16), direction, &pos);
-        SET_POSITION(&beyond, target->x.fixed, target->y.fixed, target->z.fixed);
+        SET_POSITION(
+            &beyond, target->x.fixed, target->y.fixed, target->z.fixed);
         syVectorAddPolarOffset(toFIXED(32), direction, &beyond);
         if (fdMapGridCheckCollisionStub(target, &pos) > 0)
         {
@@ -179,9 +191,11 @@ void fdPsynergySteerPushedTarget(Sint32 unused)
             if (metatileX == (beyond.x & FIELD_METATILE_MASK)
                 && metatileZ == (beyond.z & FIELD_METATILE_MASK))
             {
-                if (fdMapGridGetTerrainKindStub(user->layer, beyond.x, beyond.z) != 0)
+                if (fdMapGridGetTerrainKindStub(user->layer, beyond.x, beyond.z)
+                    != 0)
                 {
-                    fdActorSelectAnimationStub(pusher, MOVE_HAND_ANIMATION_FLEX);
+                    fdActorSelectAnimationStub(pusher,
+                                               MOVE_HAND_ANIMATION_FLEX);
                     if ((TickCount & 15) == 0)
                         sySoundPlayStub(SE_MENU_ERROR);
                     continue;
@@ -196,7 +210,8 @@ void fdPsynergySteerPushedTarget(Sint32 unused)
         z      = pos.z;
         modes  = MoveHandPushPoses;
         // The hand's pose for the quarter turn between its side and the push.
-        fdActorSelectAnimationStub(pusher, modes[(Uint16)(angle - direction) / (TRIG_TURN / 4)]);
+        fdActorSelectAnimationStub(
+            pusher, modes[(Uint16)(angle - direction) / (TRIG_TURN / 4)]);
         sySynch(15);
         target->paused       = 0;
         target->speedLimit   = toFIXED(1) / 5;
@@ -209,9 +224,10 @@ void fdPsynergySteerPushedTarget(Sint32 unused)
         fdActorSetMoveTargetStub(pusher, pos.x, pos.y + toFIXED(16), pos.z);
         if (moved == 1)
         {
-            fdActorGetById(scene->casterId)->steeringFlags &= ~ACTOR_FACES_MOTION;
-            user->speedLimit                                = toFIXED(1) / 5;
-            user->acceleration                              = toFIXED(1) / 5;
+            fdActorGetById(scene->casterId)->steeringFlags &=
+                ~ACTOR_FACES_MOTION;
+            user->speedLimit   = toFIXED(1) / 5;
+            user->acceleration = toFIXED(1) / 5;
             fdActorSetMoveTargetStub(user, beyond.x, beyond.y, beyond.z);
         }
         fdActorWaitForMoveStub(target);
@@ -233,7 +249,8 @@ void fdPsynergySteerPushedTarget(Sint32 unused)
     {
         pusher->update = NULL;
         fdActorSelectAnimationStub(pusher, MOVE_HAND_ANIMATION_FLEX);
-        fdActorSetPosAndResetMotionStub(pusher, pusher->x.fixed, pusher->y.fixed, pusher->z.fixed);
+        fdActorSetPosAndResetMotionStub(
+            pusher, pusher->x.fixed, pusher->y.fixed, pusher->z.fixed);
         fdRunPsynergyScript(event, scene->casterId, scene->targetId);
     }
     fdBattleEffectStopMainActor();
@@ -245,8 +262,8 @@ void fdPsynergySteerPushedTarget(Sint32 unused)
     fdEffectBurstHand(pusher);
 }
 
-// Field effect sprite callback of a particle that flies 30 pixels out from where it started, comes
-// back and is freed.
+// Field effect sprite callback of a particle that flies 30 pixels out from
+// where it started, comes back and is freed.
 void fdEffectUpdateOutAndBack(FIELD_PARTICLE *effect)
 {
     VECTOR3 pos;
@@ -291,12 +308,13 @@ next_state:
         return;
     }
 
-    if (state == OUT_AND_BACK_FLYING_BACK && fdParticleHasPendingTarget(effect) == 0)
+    if (state == OUT_AND_BACK_FLYING_BACK
+        && fdParticleHasPendingTarget(effect) == 0)
         fdParticleFree(effect);
 }
 
-// When Move is cast with no target, the hand appears beside the caster for 30 ticks and then turns
-// into particles.
+// When Move is cast with no target, the hand appears beside the caster for 30
+// ticks and then turns into particles.
 void fdPsynergyMove(void)
 {
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
@@ -320,9 +338,9 @@ void fdPsynergyMove(void)
     fdEffectBurstHand(object);
 }
 
-// Move's hand appears at a quarter size 16 pixels above the caster, with a crack and eight sparkles
-// that scatter from it, and sets out 16 pixels the way the caster faces, to the nearest quarter
-// turn.
+// Move's hand appears at a quarter size 16 pixels above the caster, with a
+// crack and eight sparkles that scatter from it, and sets out 16 pixels the way
+// the caster faces, to the nearest quarter turn.
 void *fdEffectSpawnMoveHand(void *object)
 {
     ACTOR *src = object;
@@ -336,7 +354,10 @@ void *fdEffectSpawnMoveHand(void *object)
     Uint32 jitter;
 
     angle  = (src->facing + DEGtoANG(45)) & TRIG_TURN * 3 / 4;
-    parent = fdActorSpawn(SPRITE_MOVE_HAND, src->x.fixed, src->y.fixed + toFIXED(16), src->z.fixed);
+    parent = fdActorSpawn(SPRITE_MOVE_HAND,
+                          src->x.fixed,
+                          src->y.fixed + toFIXED(16),
+                          src->z.fixed);
     if (parent == 0)
         return 0;
     parent->scaleY       = toFIXED(1) / 4;
@@ -350,8 +371,10 @@ void *fdEffectSpawnMoveHand(void *object)
 
     for (fragmentIndex = 0; fragmentIndex < 8; fragmentIndex++)
     {
-        child =
-            fdActorSpawn(SPRITE_SPARKLE, src->x.fixed, src->y.fixed + toFIXED(16), src->z.fixed);
+        child = fdActorSpawn(SPRITE_SPARKLE,
+                             src->x.fixed,
+                             src->y.fixed + toFIXED(16),
+                             src->z.fixed);
         if (child != 0)
         {
             fdActorStartScriptStub(child, FieldEffectFragmentScript);
@@ -372,7 +395,8 @@ void *fdEffectSpawnMoveHand(void *object)
     return parent;
 }
 
-// Grows a hand to full size at once and waits for it to reach where it is going.
+// Grows a hand to full size at once and waits for it to reach where it is
+// going.
 void fdEffectGrowHandAndWait(ACTOR *actor)
 {
     FIXED next;
@@ -398,8 +422,8 @@ void fdEffectGrowHandAndWait(ACTOR *actor)
 #define BURST_RISE_TICKS 31
 #define BURST_SPARKLES   8
 
-// The hand spins as it rises for BURST_RISE_TICKS, shrinks, and bursts into BURST_SPARKLES sparkles
-// (SPRITE_SPARKLE).
+// The hand spins as it rises for BURST_RISE_TICKS, shrinks, and bursts into
+// BURST_SPARKLES sparkles (SPRITE_SPARKLE).
 void fdEffectBurstHand(void *object)
 {
     ACTOR *src = object;
@@ -419,7 +443,8 @@ void fdEffectBurstHand(void *object)
     }
     for (i = BURST_SPARKLES - 1; i >= 0; i--)
     {
-        child = fdActorSpawn(SPRITE_SPARKLE, src->x.fixed, src->y.fixed, src->z.fixed);
+        child = fdActorSpawn(
+            SPRITE_SPARKLE, src->x.fixed, src->y.fixed, src->z.fixed);
         if (child != 0)
         {
             Sint32 speed;

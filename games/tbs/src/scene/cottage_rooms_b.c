@@ -1,69 +1,85 @@
-// Cottage rooms B (SceneIdCottageRoomsB) holds the insides of Vale's wooden houses: Isaac's home,
-// Vale's inn, the forge and Kraden's study, and one room of Babi's Palace in Tolbi drawn in the
-// same style.
+// Cottage rooms B (SceneIdCottageRoomsB) holds the insides of Vale's wooden
+// houses: Isaac's home, Vale's inn, the forge and Kraden's study, and one room
+// of Babi's Palace in Tolbi drawn in the same style.
 //
-// The game packs rooms of several places that share a tile style onto one map. Each room is a
-// camera box of its own, and the entrance the party comes in by chooses it. In each of Vale's rooms
-// the way out is a doorway at the south of the room. The people and scripts are chosen by the
-// entrance and by how far the story has gone.
+// The game packs rooms of several places that share a tile style onto one map.
+// Each room is a camera box of its own, and the entrance the party comes in by
+// chooses it. In each of Vale's rooms the way out is a doorway at the south of
+// the room. The people and scripts are chosen by the entrance and by how far
+// the story has gone.
 //
 // Here are the rooms in story order, by the exits that lead in:
 //
 // - Isaac's house in Vale: its upper floor, where a new game begins
-//   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_SOUTHEAST, from scene/file_screen.c), and its ground floor,
-//   entered from Vale (COTTAGE_ROOMS_B_FROM_VALE, from Vale's VALE_TO_COTTAGE_ROOMS_B and the
-//   stormy night's VALE_PROLOGUE_TO_COTTAGE_ROOMS_B_ISAACS_HOUSE). The stairs join the two
+//   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_SOUTHEAST, from scene/file_screen.c), and
+//   its ground floor, entered from Vale (COTTAGE_ROOMS_B_FROM_VALE, from Vale's
+//   VALE_TO_COTTAGE_ROOMS_B and the stormy night's
+//   VALE_PROLOGUE_TO_COTTAGE_ROOMS_B_ISAACS_HOUSE). The stairs join the two
 //   (COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS and
 //   COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_GROUND_FLOOR).
-// - A house in Vale with two beds before a hearth, entered only on the stormy night, by either of
-//   its two doors (COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_WEST and
-//   COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_EAST).
-// - Kraden's study, the inside of his cottage (COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_NORTH and
-//   COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_MYTHRIL_BAG, from ValeKradensCottage).
-// - Vale's inn: the innkeeper's counter on the ground floor (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_WEST,
-//   from ValePlaza's VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH) and the guest room upstairs
+// - A house in Vale with two beds before a hearth, entered only on the stormy
+//   night, by either of its two doors (COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_WEST
+//   and COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_EAST).
+// - Kraden's study, the inside of his cottage
+//   (COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_NORTH and
+//   COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_MYTHRIL_BAG, from
+//   ValeKradensCottage).
+// - Vale's inn: the innkeeper's counter on the ground floor
+//   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_WEST, from ValePlaza's
+//   VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH) and the guest room upstairs
 //   (COTTAGE_ROOMS_B_VALE_INN_FROM_GROUND_FLOOR).
 // - Vale's forge, where the young smith works beside his mother
 //   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHWEST).
-// - A second forge room, stocked with sacks and crates beneath weapons and a shield on its wall.
-//   Its doorway in ValePlaza opens only once the party is back from Kalay
-//   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHEAST).
-// - Babi's Palace, in Tolbi: the room of Babi's scholars (COTTAGE_ROOMS_B_FROM_BABI_PALACE).
+// - A second forge room, stocked with sacks and crates beneath weapons and a
+//   shield on its wall. Its doorway in ValePlaza opens only once the party is
+//   back from Kalay (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHEAST).
+// - Babi's Palace, in Tolbi: the room of Babi's scholars
+//   (COTTAGE_ROOMS_B_FROM_BABI_PALACE).
 //
 // What happens in them follows the story:
 //
 // - The stormy night, three years before the journey. A new game begins at
 //   COTTAGE_ROOMS_B_FROM_VALE_PLAZA_SOUTHEAST (also ValePlaza's
-//   VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTHEAST), where scInit sets FLAG_VALE_STORM and plays
-//   scCottageRoomsBDoraWakesIsaac: Dora, Isaac's mother, wakes him because the Mt. Aleph Boulder is
-//   going to fall, makes him take his tunic (FLAG_ISAAC_WEARS_TUNIC) and leads him downstairs.
-//   There scCottageRoomsBHurryToThePlaza plays: Kyle, Isaac's father, comes in at the front door
-//   and calls them to hurry, the candle on the table flares up and goes out in a wisp of smoke, and
-//   they run for the plaza, where the village takes refuge (ValePrologue). While FLAG_VALE_STORM is
-//   set the villagers are put out of sight, lightning flashes, and the front door leads into the
-//   storm (CottageRoomsBStormExits). Kyle dies that night, as the village says later.
+//   VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTHEAST), where scInit sets FLAG_VALE_STORM
+//   and plays scCottageRoomsBDoraWakesIsaac: Dora, Isaac's mother, wakes him
+//   because the Mt. Aleph Boulder is going to fall, makes him take his tunic
+//   (FLAG_ISAAC_WEARS_TUNIC) and leads him downstairs. There
+//   scCottageRoomsBHurryToThePlaza plays: Kyle, Isaac's father, comes in at the
+//   front door and calls them to hurry, the candle on the table flares up and
+//   goes out in a wisp of smoke, and they run for the plaza, where the village
+//   takes refuge (ValePrologue). While FLAG_VALE_STORM is set the villagers are
+//   put out of sight, lightning flashes, and the front door leads into the
+//   storm (CottageRoomsBStormExits). Kyle dies that night, as the village says
+//   later.
 // - Vale before the party leaves. Coming in from Kraden's cottage by
-//   COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_MYTHRIL_BAG, the Mythril Bag rises and wobbles before
-//   Kraden as he prepares for the visit to Sol Sanctum (vale_kradens_cottage.c). In a room of the
-//   inn the masked man (ACTOR_MASKED_MAN) asks "Hey... Boy... Do you have business with me?" and
-//   sends Isaac off whatever he answers. The inn talks of three strange travelers staying there,
-//   one of them masked, and the innkeeper offers a room.
-// - After the party has left Vale (FLAG_VALE_PARTY_LEFT): the villagers talk of the eruption and of
-//   Jenna, whom the visitors kidnapped. One asks whether the masked man was Felix, Jenna's brother,
-//   and whether Jenna can be trusted.
-// - Back from Kalay (FLAG_KALAY_REACHED): Dora lies ill. The innkeeper welcomes Isaac home, and a
-//   burly grey-haired man at the inn (ACTOR_MAN_ISAAC_HAS_GROWN) sees how he has grown. Mind Read
-//   on either tells of Dora's illness (FLAG_READ_THOUGHTS_ABOUT_DORA). When Isaac visits her
-//   (FLAG_VISITED_SICK_DORA) she reminds him that he promised not to come back until his quest was
-//   done, and gets up to show she is well. She stays up for that visit (FLAG_VALE_DORA_OUT_OF_BED);
-//   on any later one she is back in bed, where she dreams of Kyle.
-// - Babi's Palace: a room of Babi's scholars. They speak of Alchemy, of Kraden, Babi's favorite
-//   scholar, and of the Venus Ruins under Babi Lighthouse with a long tunnel beneath them. Once the
-//   Colosso finals are over (FLAG_COLOSSO_OVER) one asks whether the party knows Kraden. The area's
+//   COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_MYTHRIL_BAG, the Mythril Bag
+//   rises and wobbles before Kraden as he prepares for the visit to Sol Sanctum
+//   (vale_kradens_cottage.c). In a room of the inn the masked man
+//   (ACTOR_MASKED_MAN) asks "Hey... Boy... Do you have business with me?" and
+//   sends Isaac off whatever he answers. The inn talks of three strange
+//   travelers staying there, one of them masked, and the innkeeper offers a
+//   room.
+// - After the party has left Vale (FLAG_VALE_PARTY_LEFT): the villagers talk of
+//   the eruption and of Jenna, whom the visitors kidnapped. One asks whether
+//   the masked man was Felix, Jenna's brother, and whether Jenna can be
+//   trusted.
+// - Back from Kalay (FLAG_KALAY_REACHED): Dora lies ill. The innkeeper welcomes
+//   Isaac home, and a burly grey-haired man at the inn
+//   (ACTOR_MAN_ISAAC_HAS_GROWN) sees how he has grown. Mind Read on either
+//   tells of Dora's illness (FLAG_READ_THOUGHTS_ABOUT_DORA). When Isaac visits
+//   her (FLAG_VISITED_SICK_DORA) she reminds him that he promised not to come
+//   back until his quest was done, and gets up to show she is well. She stays
+//   up for that visit (FLAG_VALE_DORA_OUT_OF_BED); on any later one she is back
+//   in bed, where she dreams of Kyle.
+// - Babi's Palace: a room of Babi's scholars. They speak of Alchemy, of Kraden,
+//   Babi's favorite scholar, and of the Venus Ruins under Babi Lighthouse with
+//   a long tunnel beneath them. Once the Colosso finals are over
+//   (FLAG_COLOSSO_OVER) one asks whether the party knows Kraden. The area's
 //   name is not shown there.
 //
-// The exits COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST to COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST are
-// taken by the metatile behaviors of the same numbers. They lead to the rest of Vale (ValePlaza,
+// The exits COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST to
+// COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST are taken by the metatile behaviors of
+// the same numbers. They lead to the rest of Vale (ValePlaza,
 // ValeKradensCottage, Vale and ValePrologue) or between this scene's own parts.
 
 #include "flags.h"
@@ -113,20 +129,22 @@ static void           scCottageRoomsBDemonstrateCatch(void);
 
 #include "shared/actor_facing.c"
 
-// Back from Kalay, Dora has got out of her sickbed on this visit to show Isaac she is well.
+// Back from Kalay, Dora has got out of her sickbed on this visit to show Isaac
+// she is well.
 #define FLAG_VALE_DORA_OUT_OF_BED FLAG_SCENE_TEMP(0x03)
 
-// SPRITE_FLAME_AND_SMOKE's animations (flame_and_smoke.tsv): the candle flame burning steadily, and
-// the flame flickering twice before it goes out and a wisp of smoke curls up in its place.
+// SPRITE_FLAME_AND_SMOKE's animations (flame_and_smoke.tsv): the candle flame
+// burning steadily, and the flame flickering twice before it goes out and a
+// wisp of smoke curls up in its place.
 typedef enum FLAME_AND_SMOKE_ANIMATION
 {
     FLAME_AND_SMOKE_ANIMATION_BURNING  = 1,
     FLAME_AND_SMOKE_ANIMATION_GOES_OUT = 2
 } FLAME_AND_SMOKE_ANIMATION;
 
-// The metatiles Vale's rooms answer when searched: a wooden box, jars, barrels and bookcases, the
-// books by the title their message gives; back from Kalay, a second barrel and jar, and the
-// Psynergy Stone's spot.
+// The metatiles Vale's rooms answer when searched: a wooden box, jars, barrels
+// and bookcases, the books by the title their message gives; back from Kalay, a
+// second barrel and jar, and the Psynergy Stone's spot.
 typedef enum COTTAGE_ROOMS_B_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_HERB_BOX                  = 100,
@@ -144,8 +162,8 @@ typedef enum COTTAGE_ROOMS_B_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_TRAVELERS_ETIQUETTE_BOOK  = 212
 } COTTAGE_ROOMS_B_METATILE_BEHAVIOR;
 
-// The metatiles of the scholars' room under Babi's Palace: the stairs up to the palace, the jar
-// holding a Hard Nut, and the bookcases.
+// The metatiles of the scholars' room under Babi's Palace: the stairs up to the
+// palace, the jar holding a Hard Nut, and the bookcases.
 typedef enum COTTAGE_ROOMS_B_SCHOLARS_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_SCHOLARS_STAIRS               = 20,
@@ -157,102 +175,154 @@ typedef enum COTTAGE_ROOMS_B_SCHOLARS_METATILE_BEHAVIOR
 
 // Vale's placed actors, numbered by the rows of CottageRoomsBActorPlacements.
 //
-// The tables after the party leaves and after Kalay keep the rows up to the inn's, and differ after
-// them (COTTAGE_ROOMS_B_AFTER_KALAY_ACTOR_ID).
+// The tables after the party leaves and after Kalay keep the rows up to the
+// inn's, and differ after them (COTTAGE_ROOMS_B_AFTER_KALAY_ACTOR_ID).
 typedef enum COTTAGE_ROOMS_B_ACTOR_ID
 {
-    // Isaac's mother, a woman with fair hair tied up. "Isaac, wake up!"
-    ACTOR_DORA = ACTOR_FIRST_PLACED,
-    // Isaac's father, a man with fair hair (SPRITE_KYLE, Kyle in vale_prologue.c). "Isaac, Dora,
-    // hurry! The Boulder could fall at any second!"
-    ACTOR_KYLE,
-    // The candle flame on the table downstairs in Isaac's house (SPRITE_FLAME_AND_SMOKE, whose
-    // ticks are a flame and wisps of smoke), placed only for scCottageRoomsBHurryToThePlaza. There
-    // it flickers, then flares up and goes out, its smoke rising 18 pixels as it shrinks away.
-    ACTOR_FLAME_AND_SMOKE,
-    // A young man with brown hair who lost his father in the storm and means to be a smith. "My
-    // father also died in that storm three years ago." Once the party has left, "By then, I'll
-    // surely be a fine smith."
-    ACTOR_YOUNG_SMITH,
-    // ACTOR_YOUNG_SMITH's mother, a woman in a long blue dress. "My son is still young, so I don't
-    // make him work too long."
-    ACTOR_YOUNG_SMITHS_MOTHER,
-    // A woman with red-brown hair in a pink dress and a white apron.
-    ACTOR_INNKEEPER,
-    // A young man with brown hair who walks about the inn. "One of the men from that group staying
-    // here wore a mask over his face."
-    ACTOR_YOUNG_MAN_SAW_MASK,
-    // A woman with fair hair at the inn. "Two of those three guests staying with us have gone out."
-    // Mind Read later hears "I found his wallet when I was cleaning the room..."
-    ACTOR_INN_WORKER,
-    // Masked Felix (SPRITE_FELIX_MASKED, as at Sol Sanctum's eruption), in a room of the inn before
-    // the party leaves Vale. "Hey... Boy... Do you have business with me?"
-    ACTOR_MASKED_MAN,
-    // SPRITE_TUNIC, set beside Isaac's bed on the stormy night. Catch reaches it and Isaac puts it
-    // on (FLAG_ISAAC_WEARS_TUNIC). Dora says "Don't go out without your tunic!"
-    ACTOR_TUNIC,
-    // Kraden's sprite (SPRITE_KRADEN, as in Sol Sanctum's scripts), seen only from
-    // COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_MYTHRIL_BAG.
-    ACTOR_KRADEN
+    ACTOR_DORA = ACTOR_FIRST_PLACED, // Isaac's mother, a woman with fair hair
+                                     // tied up. "Isaac, wake up!"
+    ACTOR_KYLE,                      // Isaac's father, a man with fair hair
+                                     // (SPRITE_KYLE, Kyle in vale_prologue.c).
+                                     // "Isaac, Dora, hurry! The Boulder could
+                                     // fall at any second!"
+    ACTOR_FLAME_AND_SMOKE,           // The candle flame on the table downstairs
+                                     // in Isaac's house
+                                     // (SPRITE_FLAME_AND_SMOKE, whose ticks are
+                                     // a flame and wisps of smoke), placed only
+                                     // for scCottageRoomsBHurryToThePlaza.
+                                     // There it flickers, then flares up and
+                                     // goes out, its smoke rising 18 pixels as
+                                     // it shrinks away.
+    ACTOR_YOUNG_SMITH,               // A young man with brown hair who lost his
+                                     // father in the storm and means to be a
+                                     // smith. "My father also died in that
+                                     // storm three years ago." Once the party
+                                     // has left, "By then, I'll surely be a
+                                     // fine smith."
+    ACTOR_YOUNG_SMITHS_MOTHER,       // ACTOR_YOUNG_SMITH's mother, a woman in a
+                                     // long blue dress. "My son is still young,
+                                     // so I don't make him work too long."
+    ACTOR_INNKEEPER,                 // A woman with red-brown hair in a pink
+                                     // dress and a white apron.
+    ACTOR_YOUNG_MAN_SAW_MASK,        // A young man with brown hair who walks
+                                     // about the inn. "One of the men from that
+                                     // group staying here wore a mask over his
+                                     // face."
+    ACTOR_INN_WORKER,                // A woman with fair hair at the inn. "Two
+                                     // of those three guests staying with us
+                                     // have gone out." Mind Read later hears "I
+                                     // found his wallet when I was cleaning the
+                                     // room..."
+    ACTOR_MASKED_MAN,                // Masked Felix (SPRITE_FELIX_MASKED, as at
+                                     // Sol Sanctum's eruption), in a room of
+                                     // the inn before the party leaves Vale.
+                                     // "Hey... Boy... Do you have business with
+                                     // me?"
+    ACTOR_TUNIC,                     // SPRITE_TUNIC, set beside Isaac's bed on
+                                     // the stormy night. Catch reaches it and
+                                     // Isaac puts it on
+                                     // (FLAG_ISAAC_WEARS_TUNIC). Dora says
+                                     // "Don't go out without your tunic!"
+    ACTOR_KRADEN // Kraden's sprite (SPRITE_KRADEN, as in Sol Sanctum's
+                 // scripts), seen only from
+                 // COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_MYTHRIL_BAG.
 } COTTAGE_ROOMS_B_ACTOR_ID;
 
-// The rows of CottageRoomsBActorPlacementsAfterKalay that differ from the first table's.
+// The rows of CottageRoomsBActorPlacementsAfterKalay that differ from the first
+// table's.
 typedef enum COTTAGE_ROOMS_B_AFTER_KALAY_ACTOR_ID
 {
-    // A burly grey-haired man at the inn. "Well if it isn't Isaac! You've grown so much, I almost
-    // didn't recognize you!" Mind Read hears of Dora's illness.
-    ACTOR_MAN_ISAAC_HAS_GROWN = ACTOR_FIRST_PLACED + 8,
-    // XXX (no evidence): what the next was meant to do; nothing the player can do shows a use.
-    // SPRITE_BLANK, a solid actor that draws nothing, beside ACTOR_MAN_ISAAC_HAS_GROWN. No script
-    // answers it. The setup takes away the shadow its blank sprite would draw, and it closes no way
-    // the innkeeper and the man do not.
-    ACTOR_INVISIBLE_AFTER_KALAY
+    ACTOR_MAN_ISAAC_HAS_GROWN = ACTOR_FIRST_PLACED + 8, // A burly grey-haired
+                                                        // man at the inn. "Well
+                                                        // if it isn't Isaac!
+                                                        // You've grown so much,
+                                                        // I almost didn't
+                                                        // recognize you!" Mind
+                                                        // Read hears of Dora's
+                                                        // illness.
+    ACTOR_INVISIBLE_AFTER_KALAY // XXX (no evidence): what the next was meant to
+                                // do; nothing the player can do shows a use.
+                                // SPRITE_BLANK, a solid actor that draws
+                                // nothing, beside ACTOR_MAN_ISAAC_HAS_GROWN. No
+                                // script answers it. The setup takes away the
+                                // shadow its blank sprite would draw, and it
+                                // closes no way the innkeeper and the man do
+                                // not.
 } COTTAGE_ROOMS_B_AFTER_KALAY_ACTOR_ID;
 
-// Babi's scholars, numbered by the rows of CottageRoomsBBabiScholarsActorPlacements and named by
-// what they say before the Colosso finals.
+// Babi's scholars, numbered by the rows of
+// CottageRoomsBBabiScholarsActorPlacements and named by what they say before
+// the Colosso finals.
 typedef enum COTTAGE_ROOMS_B_BABI_SCHOLAR_ACTOR_ID
 {
-    // An old scholar with a white beard in a blue cap, who tells of the ruins where Babi Lighthouse
-    // stands. "Originally, there were ancient ruins at the site of Babi Lighthouse."
-    ACTOR_SCHOLAR_ANCIENT_RUINS = ACTOR_FIRST_PLACED,
-    // A scholar with glasses in a blue cap, whose experiments fail. "No matter how many times I run
-    // the experiment, I never get the results I want!" After the finals he asks whether the party
-    // knows Kraden.
-    ACTOR_SCHOLAR_EXPERIMENT,
-    // An old scholar with a white beard in a blue cap, who tells of Alchemy sealed away. "It is
-    // said that long ago, the power of Alchemy was sealed away."
-    ACTOR_SCHOLAR_SEALED_ALCHEMY,
-    // A scholar with glasses in a blue cap, who tells of the Venus Ruins. "Originally, the ancient
-    // Venus Ruins lay buried under Babi Lighthouse."
-    ACTOR_SCHOLAR_VENUS_RUINS,
-    // An old man with a cane who walks about the room. "Babi makes his scholars perform all sorts
-    // of research. I wonder where Babi's favorite scholar, Kraden, is now?"
-    ACTOR_OLD_MAN_ON_BABIS_RESEARCH
+    ACTOR_SCHOLAR_ANCIENT_RUINS = ACTOR_FIRST_PLACED, // An old scholar with a
+                                                      // white beard in a blue
+                                                      // cap, who tells of the
+                                                      // ruins where Babi
+                                                      // Lighthouse stands.
+                                                      // "Originally, there were
+                                                      // ancient ruins at the
+                                                      // site of Babi
+                                                      // Lighthouse."
+    ACTOR_SCHOLAR_EXPERIMENT,                         // A scholar with glasses
+                                                      // in a blue cap, whose
+                                                      // experiments fail. "No
+                                                      // matter how many times I
+                                                      // run the experiment, I
+                                                      // never get the results I
+                                                      // want!" After the finals
+                                                      // he asks whether the
+                                                      // party knows Kraden.
+    ACTOR_SCHOLAR_SEALED_ALCHEMY,                     // An old scholar with a
+                                                      // white beard in a blue
+                                                      // cap, who tells of
+                                                      // Alchemy sealed away.
+                                                      // "It is said that long
+                                                      // ago, the power of
+                                                      // Alchemy was sealed
+                                                      // away."
+    ACTOR_SCHOLAR_VENUS_RUINS,                        // A scholar with glasses
+                                                      // in a blue cap, who
+                                                      // tells of the Venus
+                                                      // Ruins. "Originally, the
+                                                      // ancient Venus Ruins lay
+                                                      // buried under Babi
+                                                      // Lighthouse."
+    ACTOR_OLD_MAN_ON_BABIS_RESEARCH                   // An old man with a cane
+                                                      // who walks about the
+                                                      // room. "Babi makes his
+                                                      // scholars perform all
+                                                      // sorts of research. I
+                                                      // wonder where Babi's
+                                                      // favorite scholar,
+                                                      // Kraden, is now?"
 } COTTAGE_ROOMS_B_BABI_SCHOLAR_ACTOR_ID;
 
 // Vale's area flags this scene keeps while the party is in Vale.
 typedef enum COTTAGE_ROOMS_B_AREA_FLAG
 {
-    // Back from Kalay, the innkeeper welcomed Isaac home.
-    FLAG_VALE_INNKEEPER_WELCOMED_ISAAC = FLAG_AREA_TEMP(0x00),
-    // Back from Kalay, ACTOR_MAN_ISAAC_HAS_GROWN remarked how much Isaac has grown.
-    FLAG_VALE_MAN_SAW_ISAAC_GROWN      = FLAG_AREA_TEMP(0x01)
+    FLAG_VALE_INNKEEPER_WELCOMED_ISAAC =
+        FLAG_AREA_TEMP(0x00), // Back from Kalay, the
+                              // innkeeper welcomed
+                              // Isaac home.
+    // Back from Kalay, ACTOR_MAN_ISAAC_HAS_GROWN remarked how much Isaac has
+    // grown.
+    FLAG_VALE_MAN_SAW_ISAAC_GROWN = FLAG_AREA_TEMP(0x01)
 } COTTAGE_ROOMS_B_AREA_FLAG;
 
 // The inn number of Vale's inn (mnInnCheckIn).
 #define VALE_INN                                0
 
-// The entrance beside Isaac's bed upstairs where the party starts again after a defeat on the
-// stormy night, from ValePrologue's VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WITH_DORA
-// (SceneRestartRules).
+// The entrance beside Isaac's bed upstairs where the party starts again after a
+// defeat on the stormy night, from ValePrologue's
+// VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WITH_DORA (SceneRestartRules).
 #define COTTAGE_ROOMS_B_ISAACS_BEDSIDE_RESTART  16
 // An entrance beside Isaac's bed that no exit or rule leads to.
 #define COTTAGE_ROOMS_B_UNUSED_BEDSIDE_ENTRANCE 10
 
-// The map's paused tileset animations that redraw the beds in Isaac's house: his own as he sleeps,
-// gets up and has left it, on the stormy night, and Dora's sickbed with her in it and once she has
-// got up, back from Kalay.
+// The map's paused tileset animations that redraw the beds in Isaac's house:
+// his own as he sleeps, gets up and has left it, on the stormy night, and
+// Dora's sickbed with her in it and once she has got up, back from Kalay.
 typedef enum COTTAGE_ROOMS_B_BED_ANIMATION
 {
     ISAACS_BED_ASLEEP_ANIMATION     = 7,
@@ -317,8 +387,8 @@ static void scCottageRoomsBScholarAsksAboutKraden(Sint32 speakerId)
     {
         fdScriptSetMessageId(firstMessage + 2);
     }
-    // Yes: "We haven't heard from him in years... To think he was in your village!" No: "I'm
-    // shocked to hear no one knew he was from here."
+    // Yes: "We haven't heard from him in years... To think he was in your
+    // village!" No: "I'm shocked to hear no one knew he was from here."
     fdScriptShowMessage(speakerId, 0);
 }
 
@@ -372,8 +442,8 @@ static void scCottageRoomsBAskIsaacHisBusiness(void)
     }
     fdActorStartRepeatedMotion(ACTOR_MASKED_MAN, 1);
     fdScriptWait(20);
-    // Yes: "That's too bad, because I have no business with you. Be off!" No: "Then I suggest you
-    // stop wasting my time."
+    // Yes: "That's too bad, because I have no business with you. Be off!" No:
+    // "Then I suggest you stop wasting my time."
     fdScriptShowMessageThenWait(ACTOR_MASKED_MAN, 0, 4);
     fdScriptEnd();
 }
@@ -397,73 +467,82 @@ static void scCottageRoomsBAskWhetherMaskedManWasFelix(void)
     {
         state      = FieldStateWork;
         state->msg = state->msg + 1;
-        // "What? But didn't Jenna see his face?" Yes: "If he is her brother, maybe we shouldn't
-        // trust Jenna too much." No: "What? But that's not what you told the elders."
+        // "What? But didn't Jenna see his face?" Yes: "If he is her brother,
+        // maybe we shouldn't trust Jenna too much." No: "What? But that's not
+        // what you told the elders."
         fdScriptAskYesNo(ACTOR_YOUNG_MAN_SAW_MASK, 0);
     }
     fdScriptEnd();
 }
 
-// Takes an exit by a doorway or the stairs, on the stormy night stopping the lightning first.
+// Takes an exit by a doorway or the stairs, on the stormy night stopping the
+// lightning first.
 static void scCottageRoomsBCloseScreenAndExit(Sint32 exitNumber)
 {
     if (gmFlagGet(FLAG_VALE_STORM) != 0)
     {
         fdWeatherStopLightning();
     }
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     syImportScriptSetExitRequest(exitNumber);
 }
 
-// The exits in Vale: stepping on the metatile behavior of the same number in any of the Vale tables
-// plays a step sound and takes that exit (CottageRoomsBExits, or CottageRoomsBStormExits on the
-// stormy night).
+// The exits in Vale: stepping on the metatile behavior of the same number in
+// any of the Vale tables plays a step sound and takes that exit
+// (CottageRoomsBExits, or CottageRoomsBStormExits on the stormy night).
 
-// Walking out of the forge, through the doorway at the south of the room, comes out at its door on
-// the west edge of Vale's plaza (VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST).
+// Walking out of the forge, through the doorway at the south of the room, comes
+// out at its door on the west edge of Vale's plaza
+// (VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST).
 static void scCottageRoomsBExitToValePlazaNorthwest(void)
 {
     sySoundPlay(SE_MAP_EXIT);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST);
 }
 
-// Walking out of Kraden's study, through the doorway at the south of the room, comes back out at
-// the door of his cottage (VALE_KRADENS_COTTAGE_FROM_COTTAGE_ROOMS_B_NORTH).
+// Walking out of Kraden's study, through the doorway at the south of the room,
+// comes back out at the door of his cottage
+// (VALE_KRADENS_COTTAGE_FROM_COTTAGE_ROOMS_B_NORTH).
 static void scCottageRoomsBExitToValeKradensCottageNorth(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH);
+    scCottageRoomsBCloseScreenAndExit(
+        COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH);
 }
 
-// Walking out of the second forge room, through the doorway at the south of the room, comes out at
-// its doorway in the northeast of Vale's plaza (VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH).
+// Walking out of the second forge room, through the doorway at the south of the
+// room, comes out at its doorway in the northeast of Vale's plaza
+// (VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH).
 static void scCottageRoomsBExitToValePlazaNortheast(void)
 {
     sySoundPlay(SE_MAP_EXIT);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST);
 }
 
-// Walking out of Vale's inn, through the doorway at the south of the room with the innkeeper's
-// counter, comes out at the inn's door in the southeast of Vale's plaza
-// (VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH).
+// Walking out of Vale's inn, through the doorway at the south of the room with
+// the innkeeper's counter, comes out at the inn's door in the southeast of
+// Vale's plaza (VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH).
 static void scCottageRoomsBExitToValePlazaWest(void)
 {
     sySoundPlay(SE_MAP_EXIT);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST);
 }
 
-// Climbing the stairs beside the counter of Vale's inn takes the party up to its guest room.
+// Climbing the stairs beside the counter of Vale's inn takes the party up to
+// its guest room.
 static void scCottageRoomsBExitToInnUpstairs(void)
 {
     sySoundPlay(SE_STAIRS_UP);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS);
 }
 
-// Walking out of Isaac's house by its front door, at the south of the ground floor, comes out in
-// Vale before the house (VALE_FROM_COTTAGE_ROOMS_B). On the stormy night at the start of the game
-// it comes out into the storm (VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_ISAACS_HOUSE).
+// Walking out of Isaac's house by its front door, at the south of the ground
+// floor, comes out in Vale before the house (VALE_FROM_COTTAGE_ROOMS_B). On the
+// stormy night at the start of the game it comes out into the storm
+// (VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_ISAACS_HOUSE).
 static void scCottageRoomsBExitToVale(void)
 {
     sySoundPlay(SE_MAP_EXIT);
@@ -477,31 +556,33 @@ static void scCottageRoomsBExitToIsaacsHouseUpstairs(void)
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS);
 }
 
-// Going down the stairs from the guest room of Vale's inn takes the party back to the innkeeper's
-// counter.
+// Going down the stairs from the guest room of Vale's inn takes the party back
+// to the innkeeper's counter.
 static void scCottageRoomsBExitToInnDownstairs(void)
 {
     sySoundPlay(SE_STAIRS_DOWN);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR);
 }
 
-// Going down the stairs from Isaac's bedroom takes the party to the ground floor of his house.
+// Going down the stairs from Isaac's bedroom takes the party to the ground
+// floor of his house.
 static void scCottageRoomsBExitToIsaacsHouseDownstairs(void)
 {
     sySoundPlay(SE_STAIRS_DOWN);
-    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR);
+    scCottageRoomsBCloseScreenAndExit(
+        COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR);
 }
 
-// On the stormy night, walking out of the house with two beds by its west door comes back out into
-// the storm (VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WEST).
+// On the stormy night, walking out of the house with two beds by its west door
+// comes back out into the storm (VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WEST).
 static void scCottageRoomsBExitToValePrologueWest(void)
 {
     sySoundPlay(SE_MAP_EXIT);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST);
 }
 
-// On the stormy night, walking out of the house with two beds by its east door comes back out into
-// the storm (VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_EAST).
+// On the stormy night, walking out of the house with two beds by its east door
+// comes back out into the storm (VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_EAST).
 static void scCottageRoomsBExitToValePrologueEast(void)
 {
     sySoundPlay(SE_MAP_EXIT);
@@ -514,7 +595,8 @@ Sint32 scInit(void)
     if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_B_FROM_BABI_PALACE)
     {
         gmFlagClear(FLAG_SHOW_AREA_NAME);
-        FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+        FieldStateWork->transition =
+            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     }
     else
     {
@@ -536,7 +618,8 @@ Sint32 scInit(void)
         {
             fdActorSetSpriteFlags(fdActorGet(ACTOR_INVISIBLE_AFTER_KALAY), 0);
             if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_B_FROM_VALE
-                || MainRoutineStateWork.entrance == COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS)
+                || MainRoutineStateWork.entrance
+                       == COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS)
             {
                 if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
                 {
@@ -562,7 +645,8 @@ Sint32 scInit(void)
             }
             else
             {
-                if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_B_FROM_VALE_PLAZA_SOUTHEAST)
+                if (MainRoutineStateWork.entrance
+                    == COTTAGE_ROOMS_B_FROM_VALE_PLAZA_SOUTHEAST)
                 {
                     gmFlagSet(FLAG_VALE_STORM);
                     scCottageRoomsBDoraWakesIsaac();
@@ -576,12 +660,13 @@ Sint32 scInit(void)
                     }
                     else
                     {
-                        FieldStateWork->transition =
-                            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+                        FieldStateWork->transition = SCENE_TRANSITION(
+                            TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
                         if (gmFlagGet(FLAG_VALE_STORM) != 0)
                         {
                             fdWeatherStartLightning();
-                            ((FIELD_BLEND_STATE *)FieldBlendStateWork[0])->loud = 1;
+                            ((FIELD_BLEND_STATE *)FieldBlendStateWork[0])
+                                ->loud = 1;
                             fdWeatherLastLightning();
                             sySynch(30);
                             fdScriptStartScreenTransition();
@@ -601,9 +686,9 @@ Sint32 scInit(void)
     return 0;
 }
 
-// In Isaac's bedroom on the stormy night that begins a new game, Dora wakes him because the Mt.
-// Aleph Boulder is going to fall. She reaches his tunic with Catch, has him put it on, and leads
-// him downstairs.
+// In Isaac's bedroom on the stormy night that begins a new game, Dora wakes him
+// because the Mt. Aleph Boulder is going to fall. She reaches his tunic with
+// Catch, has him put it on, and leads him downstairs.
 static void scCottageRoomsBDoraWakesIsaac(void)
 {
     Sint32                 firstMsg;
@@ -633,7 +718,8 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdTilesetAnimationResume(ISAACS_BED_ASLEEP_ANIMATION);
     fdActorSetPos(ACTOR_DORA, 534, 688);
     fdActorSystemSuspendProjectionAndShowSprites();
-    // On a dark screen, Dora's voice: "Isaac, wake up!" "Please, dear, wake up!"
+    // On a dark screen, Dora's voice: "Isaac, wake up!" "Please, dear, wake
+    // up!"
     fdMessageSetVoiceFromActor(ACTOR_DORA);
     firstMsg = MsgValeWake;
     mnFieldMessageShowCentered(firstMsg, CENTERED_MESSAGE_WINDOW, 0);
@@ -653,7 +739,8 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     viewCenter->z.fixed = toFIXED(691);
     fdMapGridCenterOnFollowedPoint();
     sySynch(1);
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     FieldStateWork->transitionFrame = 64;
     fdWeatherStartLightning();
     ((FIELD_BLEND_STATE *)FieldBlendStateWork[0])->loud = 1;
@@ -695,12 +782,14 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
     // "Isaac! You forgot something!"
-    fdScriptShowMessage(SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_DORA, 0);
-    // Dora reaches the tunic with Catch: "It's pouring outside! Don't go out without your tunic!"
-    // She steps up to him and he puts it on, with a flash.
+    fdScriptShowMessage(
+        SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_DORA, 0);
+    // Dora reaches the tunic with Catch: "It's pouring outside! Don't go out
+    // without your tunic!" She steps up to him and he puts it on, with a flash.
     scCottageRoomsBDemonstrateCatch();
     fdActorStartRepeatedMotion(ACTOR_DORA, 2);
-    fdScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_DORA, 0, 20);
+    fdScriptShowMessageThenWait(
+        SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_DORA, 0, 20);
     fdActorGet(ACTOR_DORA)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_DORA, 542, 680);
     fdScriptWait(1);
@@ -732,8 +821,8 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorSetAnimation(ACTOR_DORA, ANIM_STAND);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorFaceDirection(ACTOR_DORA, FACING_SOUTH, 10);
-    // "Have you got everything you need?" Yes: "Good for you, Isaac."; no: "I'm sorry, but we don't
-    // have time..."
+    // "Have you got everything you need?" Yes: "Good for you, Isaac."; no: "I'm
+    // sorry, but we don't have time..."
     fdScriptOpenMessage(SPEAKER_WINDOW_BELOW | ACTOR_DORA, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == YES)
     {
@@ -747,14 +836,17 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorSetScript(ACTOR_DORA, CottageRoomsBDoraLeavesScript);
     fdActorSetScript(ACTOR_PARTY_LEADER, CottageRoomsBIsaacLeavesScript);
     fdScriptWait(20);
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR_WITH_DORA);
+    syImportScriptSetExitRequest(
+        COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR_WITH_DORA);
 }
 
-// Sets which layers the candle's glow blends, in Isaac's house on the stormy night.
+// Sets which layers the candle's glow blends, in Isaac's house on the stormy
+// night.
 static inline void scCottageRoomsBSetBlendControl(Uint32 value)
 {
     REG_BLDCNT = value;
@@ -766,10 +858,10 @@ static inline void scCottageRoomsBSetBlendWeights(Uint32 value)
     REG_BLDALPHA = value;
 }
 
-// Downstairs in Isaac's house on the stormy night, Kyle comes in at the front door and calls to
-// Isaac and Dora to hurry, the Boulder could fall at any second. He runs back out, the candle on
-// the table flares up and goes out, and Isaac and Dora run out after him to take refuge in the
-// plaza.
+// Downstairs in Isaac's house on the stormy night, Kyle comes in at the front
+// door and calls to Isaac and Dora to hurry, the Boulder could fall at any
+// second. He runs back out, the candle on the table flares up and goes out, and
+// Isaac and Dora run out after him to take refuge in the plaza.
 static void scCottageRoomsBHurryToThePlaza(void)
 {
     ACTOR           *actor;
@@ -794,11 +886,14 @@ static void scCottageRoomsBHurryToThePlaza(void)
     actor->motionFlags      = 0;
     sprite->image.priority  = 1;
     fdActorSetScript(ACTOR_FLAME_AND_SMOKE, CottageRoomsBFlameShakesScript);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
-    // Put the room in the dark. Nine copies take away the light it shows by day, drawn on map
-    // layer 2 (BG1), which starts at the map's column 60 and is blended over the room: the glow of
-    // the two lamps over the stairs, metatiles (83..87, 19..22), the fire in the hearth, (90..94,
-    // 20..23), and the light on the walls. A glow around the candle on the table is all that stays.
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    // Put the room in the dark. Nine copies take away the light it shows by
+    // day, drawn on map layer 2 (BG1), which starts at the map's column 60 and
+    // is blended over the room: the glow of the two lamps over the stairs,
+    // metatiles (83..87, 19..22), the fire in the hearth, (90..94, 20..23), and
+    // the light on the walls. A glow around the candle on the table is all that
+    // stays.
     fdMapGridCopyMetatilesTo(83, 15, 83, 19, 5, 4);
     fdMapGridCopyMetatilesTo(90, 16, 90, 20, 5, 4);
     fdMapGridCopyMetatilesTo(77, 23, 82, 23, 5, 7);
@@ -809,7 +904,8 @@ static void scCottageRoomsBHurryToThePlaza(void)
     fdMapGridCopyMetatilesTo(92, 28, 87, 23, 4, 4);
     fdMapGridCopyMetatilesTo(65, 53, 88, 24, 2, 2);
     fdBlendScriptSuspend();
-    scCottageRoomsBSetBlendControl(BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
+    scCottageRoomsBSetBlendControl(BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND
+                                   | BLDCNT_TGT2_ALL);
     IO_WRITE16(BLEND_ALPHA(12, 16), &REG_BLDALPHA);
     fdWeatherStartLightning();
     ((FIELD_BLEND_STATE *)FieldBlendStateWork[0])->loud = 1;
@@ -828,8 +924,8 @@ static void scCottageRoomsBHurryToThePlaza(void)
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
     fdActorFaceDirection(ACTOR_DORA, FACING_SOUTH, 10);
-    // The camera finds Kyle coming up the path: "Isaac, Dora, hurry! The Boulder could fall at any
-    // second!"
+    // The camera finds Kyle coming up the path: "Isaac, Dora, hurry! The
+    // Boulder could fall at any second!"
     fdCameraSetSpeed(4);
     fdCameraMoveTo(414, CAMERA_KEEP, 530, 1);
     fdActorSetPos(ACTOR_KYLE, 414, 530);
@@ -869,7 +965,8 @@ ramp:
     sySynch(10);
     for (i = 0; i < BLEND_WEIGHT_MAX; i++)
     {
-        scCottageRoomsBSetBlendWeights(BLEND_ALPHA(BLEND_WEIGHT_MAX - 1, BLEND_WEIGHT_MAX) - i);
+        scCottageRoomsBSetBlendWeights(
+            BLEND_ALPHA(BLEND_WEIGHT_MAX - 1, BLEND_WEIGHT_MAX) - i);
         sySynch(1);
     }
     // Dora and Isaac look back, startled, then nod to each other.
@@ -880,8 +977,10 @@ ramp:
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_DORA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 20);
-    fdActorSetAttachedEffect(ACTOR_DORA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_DORA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(80);
     fdActorSetPos(ACTOR_KYLE, 0, 0);
     fdActorTurnToFaceEachOther(ACTOR_DORA, ACTOR_PARTY_LEADER, 20);
@@ -892,20 +991,22 @@ ramp:
     fdCameraFollowActor(ACTOR_DORA, 1);
     fdActorSetScript(ACTOR_DORA, CottageRoomsBRunToPlazaScript);
     fdActorRunScriptAndWait(ACTOR_PARTY_LEADER, CottageRoomsBRunToPlazaScript);
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
+    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     FieldStateWork->transitionFrame = 32;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     syImportScriptSetExitRequest(COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WITH_DORA);
 }
 
-// Talking to Vale's innkeeper offers a room when Isaac faces her eastwards or northwards, from in
-// front of her counter. Facing her southwards or westwards, from her own side of it, she talks
-// instead: of the three strange travelers staying at the inn, later of the eruption they caused,
-// and back from Kalay she welcomes Isaac home and asks why he would stay at an inn.
+// Talking to Vale's innkeeper offers a room when Isaac faces her eastwards or
+// northwards, from in front of her counter. Facing her southwards or westwards,
+// from her own side of it, she talks instead: of the three strange travelers
+// staying at the inn, later of the eruption they caused, and back from Kalay
+// she welcomes Isaac home and asks why he would stay at an inn.
 static void scCottageRoomsBTalkToInnkeeper(void)
 {
-    if ((Uint32)(fdActorGet(ACTOR_PARTY_LEADER)->facing - FACING_SOUTHEAST) > TRIG_TURN * 9 / 16)
+    if ((Uint32)(fdActorGet(ACTOR_PARTY_LEADER)->facing - FACING_SOUTHEAST)
+        > TRIG_TURN * 9 / 16)
     {
         mnInnCheckIn(VALE_INN, ACTOR_INNKEEPER);
     }
@@ -924,9 +1025,10 @@ static void scCottageRoomsBTalkToInnkeeper(void)
                 gmFlagSet(FLAG_VALE_INNKEEPER_WELCOMED_ISAAC);
             }
             fdScriptSetMessageId(MsgValeHomeJustToStay);
-            // "You've come all the way home just to stay here? Are you sure?" Yes: "Oh, I see...
-            // You don't want to get used to staying at..." No: "That's better! You've come all the
-            // way back. Now, go on home."
+            // "You've come all the way home just to stay here? Are you sure?"
+            // Yes: "Oh, I see... You don't want to get used to staying at..."
+            // No: "That's better! You've come all the way back. Now, go on
+            // home."
             fdScriptAskYesNo(ACTOR_INNKEEPER, 0);
             fdActorFaceDirection(ACTOR_INNKEEPER, FACING_WEST_NORTHWEST, 10);
         }
@@ -946,9 +1048,10 @@ static void scCottageRoomsBTalkToInnkeeper(void)
     }
 }
 
-// Back from Kalay, the burly grey-haired man at Vale's inn remarks how much Isaac has grown.
-// Talking to him plays it until the innkeeper has welcomed Isaac home, and Mind Read on him plays
-// it instead of his thoughts until he has said it once.
+// Back from Kalay, the burly grey-haired man at Vale's inn remarks how much
+// Isaac has grown. Talking to him plays it until the innkeeper has welcomed
+// Isaac home, and Mind Read on him plays it instead of his thoughts until he
+// has said it once.
 static void scCottageRoomsBRemarkIsaacHasGrown(void)
 {
     fdScriptStart();
@@ -961,8 +1064,8 @@ static void scCottageRoomsBRemarkIsaacHasGrown(void)
     fdScriptEnd();
 }
 
-// Mind Read on Vale's innkeeper, back from Kalay, hears her wonder whether Isaac has come to the
-// inn because Dora would not let him stay at home.
+// Mind Read on Vale's innkeeper, back from Kalay, hears her wonder whether
+// Isaac has come to the inn because Dora would not let him stay at home.
 static void scCottageRoomsBReadInnkeepersThoughts(void)
 {
     fdScriptStart();
@@ -973,8 +1076,8 @@ static void scCottageRoomsBReadInnkeepersThoughts(void)
     fdScriptEnd();
 }
 
-// Mind Read on the burly grey-haired man at Vale's inn, back from Kalay, hears him wonder whether
-// Isaac knows that Dora was struck with an illness.
+// Mind Read on the burly grey-haired man at Vale's inn, back from Kalay, hears
+// him wonder whether Isaac knows that Dora was struck with an illness.
 static void scCottageRoomsBReadThoughtsAboutDorasIllness(void)
 {
     fdScriptStart();
@@ -985,12 +1088,14 @@ static void scCottageRoomsBReadThoughtsAboutDorasIllness(void)
     fdScriptEnd();
 }
 
-// Back from Kalay, the first time Isaac talks to Dora in her sickbed at home, she takes him for the
-// innkeeper, then scolds him for coming back before his quest is done. She insists she has only
-// caught a cold, gets out of bed and hops about to show she is well, and sends him on his way.
+// Back from Kalay, the first time Isaac talks to Dora in her sickbed at home,
+// she takes him for the innkeeper, then scolds him for coming back before his
+// quest is done. She insists she has only caught a cold, gets out of bed and
+// hops about to show she is well, and sends him on his way.
 //
-// Mind Read on her starts the same visit. When Mind Read on the innkeeper or the grey-haired man
-// has told Isaac of her illness (FLAG_READ_THOUGHTS_ABOUT_DORA), she winces at each of his answers.
+// Mind Read on her starts the same visit. When Mind Read on the innkeeper or
+// the grey-haired man has told Isaac of her illness
+// (FLAG_READ_THOUGHTS_ABOUT_DORA), she winces at each of his answers.
 static void scCottageRoomsBVisitSickDora(void)
 {
     Sint32 firstMsg;
@@ -1038,7 +1143,8 @@ static void scCottageRoomsBVisitSickDora(void)
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     fdActorSetAnimation(ACTOR_DORA, DORA_ANIMATION_HEAD_SWAYING);
-    // "You promised you wouldn't come back until your quest was complete, right?"
+    // "You promised you wouldn't come back until your quest was complete,
+    // right?"
     fdScriptOpenMessage(ACTOR_DORA, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == NO)
     {
@@ -1049,8 +1155,8 @@ static void scCottageRoomsBVisitSickDora(void)
         fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     }
     fdScriptWait(20);
-    // Yes: "You broke your promise because you were worried about me?" No: "You were more worried
-    // about me than about keeping your promise?"
+    // Yes: "You broke your promise because you were worried about me?" No: "You
+    // were more worried about me than about keeping your promise?"
     fdScriptShowMessage(ACTOR_DORA, 0);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_SCOWL, 60);
     firstMsg = MsgValeWhoToldIll;
@@ -1066,12 +1172,13 @@ static void scCottageRoomsBVisitSickDora(void)
         fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     }
     fdScriptWait(20);
-    // Yes: "So you came because you were worried after hearing about me." No: "Are you telling me
-    // you were surprised to see me in bed?"
+    // Yes: "So you came because you were worried after hearing about me." No:
+    // "Are you telling me you were surprised to see me in bed?"
     fdScriptShowMessage(ACTOR_DORA, 0);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_SCOWL, 60);
     fdScriptSetMessageId(firstMsg + 3);
-    // "You can't get out of your promises just because you're worried about me. Cough..."
+    // "You can't get out of your promises just because you're worried about me.
+    // Cough..."
     fdScriptShowMessage(ACTOR_DORA, 0);
     fdActorRunRepeatedMotion(ACTOR_DORA, 1);
     fdScriptWait(20);
@@ -1117,9 +1224,10 @@ static void scCottageRoomsBVisitSickDora(void)
     fdScriptEnd();
 }
 
-// Talking to Dora again after that visit: while she is still up she tells Isaac not to worry and to
-// do his best to complete his quest, coughing. On any later visit home she is back in bed,
-// murmuring "Kyle... Don't go...", and the narration says she is dreaming.
+// Talking to Dora again after that visit: while she is still up she tells Isaac
+// not to worry and to do his best to complete his quest, coughing. On any later
+// visit home she is back in bed, murmuring "Kyle... Don't go...", and the
+// narration says she is dreaming.
 static void scCottageRoomsBTalkToDora(void)
 {
     Sint32 msg;
@@ -1149,10 +1257,12 @@ static void scCottageRoomsBTalkToDora(void)
     fdScriptEnd();
 }
 
-// Takes a stool and two jars away from the floor west of the table on the ground floor of Isaac's
-// house, metatiles (25, 25) to (26, 26), leaving bare boards that can be walked over. The map has
-// them there for the stormy night, which is the only time they are seen. The boards are drawn
-// from metatiles (22, 85) to (23, 86), the upper layer's (22, 25), and the ground from (25, 15).
+// Takes a stool and two jars away from the floor west of the table on the
+// ground floor of Isaac's house, metatiles (25, 25) to (26, 26), leaving bare
+// boards that can be walked over. The map has them there for the stormy night,
+// which is the only time they are seen. The boards are drawn from metatiles
+// (22, 85) to (23, 86), the upper layer's (22, 25), and the ground from (25,
+// 15).
 static void scCottageRoomsBClearStoolAndJars(void)
 {
     fdMapGridCopyMetatilesTo(22, 85, 25, 85, 2, 2);
@@ -1174,18 +1284,20 @@ static void scCottageRoomsBShowMythrilBag(void)
     fdActorSetPos(ACTOR_KRADEN, 480, 202);
     sySynch(1);
     fdCameraFollowActor(ACTOR_KRADEN, 1);
-    actor              = scFieldActorCreate(SPRITE_BLANK, toFIXED(328), toFIXED(2), toFIXED(195));
-    actor->motionFlags = clear;
-    sprite             = actor->sprite;
-    actor->y.fixed     = toFIXED(5);
-    sprite->count      = clear;
+    actor = scFieldActorCreate(
+        SPRITE_BLANK, toFIXED(328), toFIXED(2), toFIXED(195));
+    actor->motionFlags      = clear;
+    sprite                  = actor->sprite;
+    actor->y.fixed          = toFIXED(5);
+    sprite->count           = clear;
     sprite->image.fullColor = 0;
     sprite->image.palette   = 0;
-    glyph                   = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*glyph));
+    glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*glyph));
     mnIconDrawItem(ITEM_MYTHRIL_BAG);
     syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(ACTOR_KRADEN, 1);
     fdActorWalkToAndWait(ACTOR_KRADEN, 480, 176);
@@ -1205,8 +1317,8 @@ static void scCottageRoomsBShowMythrilBag(void)
     syImportScriptSetExitRequest(COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_SOUTH);
 }
 
-// An actor's update function that flashes it white every other two ticks and gives off a pair of
-// golden rings every sixteen ticks.
+// An actor's update function that flashes it white every other two ticks and
+// gives off a pair of golden rings every sixteen ticks.
 UNUSED static void scCottageRoomsBFlashWhiteAndSpawnRings(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
@@ -1223,9 +1335,10 @@ UNUSED static void scCottageRoomsBFlashWhiteAndSpawnRings(ACTOR *actor)
     }
 }
 
-// An actor's update function that cycles it through its own colors and the five swaps of red,
-// green and blue (SPRITE_COLOR_NORMAL to SPRITE_COLOR_BRG), a step every other tick, and gives off
-// a pair of golden rings every sixteen ticks.
+// An actor's update function that cycles it through its own colors and the five
+// swaps of red, green and blue (SPRITE_COLOR_NORMAL to SPRITE_COLOR_BRG), a
+// step every other tick, and gives off a pair of golden rings every sixteen
+// ticks.
 static void scCottageRoomsBCycleColorsAndSpawnRings(ACTOR *actor)
 {
     if ((TickCount & 1) != 0)
@@ -1242,8 +1355,8 @@ static void scCottageRoomsBCycleColorsAndSpawnRings(ACTOR *actor)
 
 #include "shared/field_effect_vertical.c"
 
-// Gives off a pair of golden rings at an actor, moving opposite ways up and down through it, the
-// second drawn underfoot.
+// Gives off a pair of golden rings at an actor, moving opposite ways up and
+// down through it, the second drawn underfoot.
 static void scCottageRoomsBSpawnRingPair(ACTOR *parent)
 {
     ACTOR              *pair[2];
@@ -1255,8 +1368,10 @@ static void scCottageRoomsBSpawnRingPair(ACTOR *parent)
 
     for (effectIndex = 0; effectIndex < 2; ++effectIndex)
     {
-        child = scFieldActorCreate(
-            SPRITE_GOLDEN_RINGS, parent->x.fixed, parent->y.fixed, parent->z.fixed);
+        child             = scFieldActorCreate(SPRITE_GOLDEN_RINGS,
+                                               parent->x.fixed,
+                                               parent->y.fixed,
+                                               parent->z.fixed);
         pair[effectIndex] = child;
         if (child != NULL)
         {
@@ -1273,7 +1388,9 @@ static void scCottageRoomsBSpawnRingPair(ACTOR *parent)
                 syVRAMCacheFreeEntry(sprite->slot);
                 sprite->slot             = effectState->tileSlot;
                 sprite->retainCacheEntry = 1;
-                sprite->image.tile = (VramCacheEntries[sprite->slot].offset >> 5) & OBJ_TILE_MASK;
+                sprite->image.tile =
+                    (VramCacheEntries[sprite->slot].offset >> 5)
+                    & OBJ_TILE_MASK;
                 sprite->image.fullColor   = 0;
                 sprite->image.shape       = RING_HALF_SHAPE;
                 part->image.size          = RING_HALF_SIZE;
@@ -1429,7 +1546,8 @@ Sint32 CottageRoomsBFlameShakesScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// The candle flame flares up, then turns to smoke that rises 18 pixels as it shrinks away.
+// The candle flame flares up, then turns to smoke that rises 18 pixels as it
+// shrinks away.
 Sint32 CottageRoomsBFlameRisesScript[] = {
     SC_ANIMATION(FLAME_AND_SMOKE_ANIMATION_GOES_OUT),
     SC_SET(SW_SCALE_X, toFIXED(1)),
@@ -1463,8 +1581,9 @@ Sint32 CottageRoomsBFlameRisesScript[] = {
     SC_END,
 };
 
-// Keeps Dora turned toward Isaac. Nothing reaches the two moves after the endless loop, which
-// lead from Isaac's bed to where he stands beside it in scCottageRoomsBDoraWakesIsaac.
+// Keeps Dora turned toward Isaac. Nothing reaches the two moves after the
+// endless loop, which lead from Isaac's bed to where he stands beside it in
+// scCottageRoomsBDoraWakesIsaac.
 Sint32 CottageRoomsBDoraFacesIsaacScript[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
@@ -1512,7 +1631,15 @@ Sint32 CottageRoomsBMythrilBagWobblesScript[] = {
 };
 
 SCENE_ENTRANCE CottageRoomsBEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 120,
+     0, 100,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHWEST,
      CONDITION_ALWAYS, 160,
      0, 228,
@@ -1637,15 +1764,18 @@ SCENE_ENTRANCE CottageRoomsBEntrances[] = {
 
 Uint32 CottageRoomsBExits[] = {
     SCENE_EXITS(CottageRoomsB),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST),
+    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST),
     SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH,
                ValeKradensCottage,
                VALE_KRADENS_COTTAGE_FROM_COTTAGE_ROOMS_B_NORTH),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH),
+    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH),
+    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH),
     SCENE_EXIT(COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS,
                CottageRoomsB,
                COTTAGE_ROOMS_B_VALE_INN_FROM_GROUND_FLOOR),
@@ -1665,7 +1795,9 @@ Uint32 CottageRoomsBExits[] = {
     SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST,
                ValePrologue,
                VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_EAST),
-    SCENE_EXIT(COTTAGE_ROOMS_B_TO_BABI_PALACE, BabiPalace, BABI_PALACE_FROM_COTTAGE_ROOMS_B),
+    SCENE_EXIT(COTTAGE_ROOMS_B_TO_BABI_PALACE,
+               BabiPalace,
+               BABI_PALACE_FROM_COTTAGE_ROOMS_B),
     SCENE_EXIT(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR_WITH_DORA,
                CottageRoomsB,
                COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS_WITH_DORA),
@@ -1680,20 +1812,24 @@ Uint32 CottageRoomsBExits[] = {
 
 Uint32 CottageRoomsBStormExits[] = {
     SCENE_EXITS(CottageRoomsB),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST),
+    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST),
     SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH,
                ValeKradensCottage,
                VALE_KRADENS_COTTAGE_FROM_COTTAGE_ROOMS_B_NORTH),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, ValePlaza, VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH),
+    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH),
+    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST,
+               ValePlaza,
+               VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH),
     SCENE_EXIT(COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS,
                CottageRoomsB,
                COTTAGE_ROOMS_B_VALE_INN_FROM_GROUND_FLOOR),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_B_TO_VALE, ValePrologue, VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_ISAACS_HOUSE),
+    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE,
+               ValePrologue,
+               VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_ISAACS_HOUSE),
     SCENE_EXIT(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS,
                CottageRoomsB,
                COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_GROUND_FLOOR),

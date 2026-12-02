@@ -1,7 +1,7 @@
 // Repairing broken items. Part of shop.c.
 
-// Returns what a repair costs: a quarter of the price for a broken item, nothing for one that is
-// not broken.
+// Returns what a repair costs: a quarter of the price for a broken item,
+// nothing for one that is not broken.
 Sint32 mnShopRepairPrice(Sint32 inventoryEntry)
 {
     Sint32 price = (Uint16)gmItemGetDefinitionStub(inventoryEntry)->price >> 2;
@@ -11,22 +11,24 @@ Sint32 mnShopRepairPrice(Sint32 inventoryEntry)
     return price;
 }
 
-// Runs the repair counter's party member choice. Called by mnShopRun for Repair.
+// Runs the repair counter's party member choice. Called by mnShopRun for
+// Repair.
 Sint32 mnShopRunRepairMemberChoice(void)
 {
     return mnShopChooseMember();
 }
 
-// Lets the player choose items to repair on the sell counter's grid, which serves repairs too by
-// shop->action.
+// Lets the player choose items to repair on the sell counter's grid, which
+// serves repairs too by shop->action.
 Sint32 mnShopSelectRepair(Sint32 unitId)
 {
     return mnShopSelectSell(unitId);
 }
 
-// Repairs the item in `slot`: refuses one that cannot break, is not broken or is equipped and
-// cursed on, or that the coins do not cover; asks, then takes the item away for the smith's three
-// hammer blows, gives it back mended, charges the price and offers to equip it.
+// Repairs the item in `slot`: refuses one that cannot break, is not broken or
+// is equipped and cursed on, or that the coins do not cover; asks, then takes
+// the item away for the smith's three hammer blows, gives it back mended,
+// charges the price and offers to equip it.
 void mnShopRepairItem(Sint32 unitId, Sint32 slot)
 {
     SHOP_STATE      *shop     = RamHeapSlots->menuState;

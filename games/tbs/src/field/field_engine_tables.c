@@ -1,5 +1,6 @@
-// The field engine's tables: the actor scripts its effects run, the colour curves of the palette
-// tints, and the lookup tables of its transitions, speakers, weather and Psynergy.
+// The field engine's tables: the actor scripts its effects run, the colour
+// curves of the palette tints, and the lookup tables of its transitions,
+// speakers, weather and Psynergy.
 
 #include "field/actor_script.h"
 #include "field/field.h"
@@ -8,12 +9,12 @@
 #include "field/speaker.h"
 #include "field/sprite.h"
 
-// Their readers declare them in field.h, field_engine.h, field_effect.h, field_effect_scripts.h,
-// screen_transition.h, script_commands.h and, for the colour curves and the speakers,
-// field_engine_internal.h.
+// Their readers declare them in field.h, field_engine.h, field_effect.h,
+// field_effect_scripts.h, screen_transition.h, script_commands.h and, for the
+// colour curves and the speakers, field_engine_internal.h.
 
-// The message of each searchable metatile behavior from 242 to 247, as an offset from
-// MsgTileChecked and MsgTileResult.
+// The message of each searchable metatile behavior from 242 to 247, as an
+// offset from MsgTileChecked and MsgTileResult.
 const Uint8 FieldExamineCueMessageOffsets[6] = {
     2,  // a jar
     3,  // a barrel
@@ -23,7 +24,8 @@ const Uint8 FieldExamineCueMessageOffsets[6] = {
     31, // a well
 };
 
-// {field Psynergy kind, range in pixels}, ended by -1; a kind not listed reaches 16 pixels.
+// {field Psynergy kind, range in pixels}, ended by -1; a kind not listed
+// reaches 16 pixels.
 // clang-format off
 const Sint16 FieldEffectTargetRangeByMode[25] = {
     FIELD_PSYNERGY_PLY, 16,

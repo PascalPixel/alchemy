@@ -5,9 +5,9 @@
 #include "field/actor_script.h"
 #include "field/sprite.h"
 
-// The SC_CALL functions these scripts run: each takes the actor and returns nonzero to go on with
-// the script this tick. They take different views of the actor, so the parameters are left
-// unspecified.
+// The SC_CALL functions these scripts run: each takes the actor and returns
+// nonzero to go on with the script this tick. They take different views of the
+// actor, so the parameters are left unspecified.
 Sint32       fdActorStepAngle();
 Sint32       fdActorClearSpriteAndCollisionFlags();
 Sint32       fdActorClearSpriteFlags();
@@ -52,16 +52,17 @@ const Sint16 HeadingWipeSteps[80] = {
 };
 // clang-format on
 
-// The walk-by script (fdActorWalkByById): waits for the actor to arrive, then stands it in its
-// first animation.
+// The walk-by script (fdActorWalkByById): waits for the actor to arrive, then
+// stands it in its first animation.
 const Sint32 ActorOffsetScript[] = {
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
-// The launch script (fdActorLaunchFromLeader): waits for the actor to arrive and a tick more,
-// stands it, then turns it a step toward the facing in its timer.
+// The launch script (fdActorLaunchFromLeader): waits for the actor to arrive
+// and a tick more, stands it, then turns it a step toward the facing in its
+// timer.
 const Sint32 ActorLaunchScript[] = {
     SC_SYNC,
     SC_WAIT(1),
@@ -76,8 +77,8 @@ const Sint32 ActorStepAngleScript[] = {
     SC_END,
 };
 
-// The countdown between the sounds of a message's voice as it types, by the message speed the
-// player chose (fdMessageSetVoiceFromActor).
+// The countdown between the sounds of a message's voice as it types, by the
+// message speed the player chose (fdMessageSetVoiceFromActor).
 const Uint8 MessageSpeedVoiceRates[4] = {
     1,
     3,
@@ -85,8 +86,8 @@ const Uint8 MessageSpeedVoiceRates[4] = {
     0,
 };
 
-// An emote bubble's script (fdActorShowEmoteById): it pops up, squashing and stretching, stays 30
-// ticks and is released.
+// An emote bubble's script (fdActorShowEmoteById): it pops up, squashing and
+// stretching, stays 30 ticks and is released.
 const Sint32 EmoteBubbleScript[] = {
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 2),
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 4),
@@ -116,8 +117,8 @@ const Sint32 EmoteBubbleScript[] = {
     SC_RELEASE,
 };
 
-// Waits 40 ticks, then releases the actor: the one-off effect fdEffectSetAttached shows over an
-// actor.
+// Waits 40 ticks, then releases the actor: the one-off effect
+// fdEffectSetAttached shows over an actor.
 const Sint32 ActorWaitScript[] = {
     SC_WAIT(40),
     SC_RELEASE,
@@ -165,8 +166,8 @@ const Sint32 MovementTypeClearSpriteFlagsScript[] = {
     SC_END,
 };
 
-// MOVEMENT_TYPE_IGNORE_RISES: the actor takes its metatiles' priority even where the ground in
-// front rises.
+// MOVEMENT_TYPE_IGNORE_RISES: the actor takes its metatiles' priority even
+// where the ground in front rises.
 const Sint32 MovementTypeIgnoreRisesScript[] = {
     SC_CALL(fdActorIgnoreRises),
     SC_END,
@@ -209,7 +210,8 @@ const Sint32 MovementTypeWanderCloseScript[] = {
     SC_LOOP(SC_FOREVER, SC_TO(1)),
 };
 
-// MOVEMENT_TYPE_SQUASH: the actor bounces on the spot, squashing and stretching, for ever.
+// MOVEMENT_TYPE_SQUASH: the actor bounces on the spot, squashing and
+// stretching, for ever.
 const Sint32 MovementTypeSquashScript[] = {
     SC_LABEL(1),
     SC_SET(SW_SCALE_X, toFIXED(1)),
@@ -219,19 +221,22 @@ const Sint32 MovementTypeSquashScript[] = {
     SC_LOOP(SC_FOREVER, SC_TO(1)),
 };
 
-// MOVEMENT_TYPE_FOLLOW_WATCHED: moves the actor toward its watched actor every tick.
+// MOVEMENT_TYPE_FOLLOW_WATCHED: moves the actor toward its watched actor every
+// tick.
 const Sint32 MovementTypeFollowWatchedScript[] = {
     SC_CALL(fdActorMoveTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// MOVEMENT_TYPE_FACE_LEADER: turns the actor toward its watched actor, the leader, every tick.
+// MOVEMENT_TYPE_FACE_LEADER: turns the actor toward its watched actor, the
+// leader, every tick.
 const Sint32 MovementTypeFaceLeaderScript[] = {
     SC_CALL(fdActorTurnTowardWatchedActor),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// MOVEMENT_TYPE_TAKE_LEADER_LAYER: keeps the leader's display layer, every tick.
+// MOVEMENT_TYPE_TAKE_LEADER_LAYER: keeps the leader's display layer, every
+// tick.
 const Sint32 MovementTypeTakeLeaderLayerScript[] = {
     SC_CALL(fdActorTakeLeaderLayer),
     SC_WAIT(1),

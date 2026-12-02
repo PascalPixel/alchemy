@@ -1,19 +1,23 @@
-// Contigo, the village of the Jupiter clan north of Atteka Inlet, beside the crater below Jupiter
-// Lighthouse, and the rooms of its overlay: the houses, shops, inn and Sanctum, the three game
-// tents, and the Anemos geoglyph east of the village, where the villagers build the Wings of Anemos
-// in front of the Anemos Sanctum.
+// Contigo, the village of the Jupiter clan north of Atteka Inlet, beside the
+// crater below Jupiter Lighthouse, and the rooms of its overlay: the houses,
+// shops, inn and Sanctum, the three game tents, and the Anemos geoglyph east of
+// the village, where the villagers build the Wings of Anemos in front of the
+// Anemos Sanctum.
 //
-// On Felix's first visit the village is busy with the wings. Scoop in the open gap of the big weed
-// patch east of the village gate finds the Djinni Salt, and Cyclone on the clump of weeds beside
-// the house at the top of the hill uncovers a Bramble Seed. The tent left of the inn holds Lucky
-// Wheels, and the two tents north of the Teleport circle Super Lucky Dice (west) and Lucky Dice
-// (east). Once Jupiter Lighthouse's beacon is lit, the villagers are away transporting the wings
-// and four doors are locked; Isaac's party waits in the house at the top of the hill, and walking
-// in starts the reunion (scContigoTheReunion). That house becomes Hamma's new home, and on the
-// party's first visit after the ship has its wings she talks with Ivan (scContigoReturnToNewHome).
-// In a linked game, Force on the tree stump behind the inn frees the Djinni Shine. Late in the
-// game, Reveal in front of the Sanctum opens its middle door, and Teleport on the circle in the
-// middle of the village leads into the Anemos Inner Sanctum.
+// On Felix's first visit the village is busy with the wings. Scoop in the open
+// gap of the big weed patch east of the village gate finds the Djinni Salt, and
+// Cyclone on the clump of weeds beside the house at the top of the hill
+// uncovers a Bramble Seed. The tent left of the inn holds Lucky Wheels, and the
+// two tents north of the Teleport circle Super Lucky Dice (west) and Lucky Dice
+// (east). Once Jupiter Lighthouse's beacon is lit, the villagers are away
+// transporting the wings and four doors are locked; Isaac's party waits in the
+// house at the top of the hill, and walking in starts the reunion
+// (scContigoTheReunion). That house becomes Hamma's new home, and on the
+// party's first visit after the ship has its wings she talks with Ivan
+// (scContigoReturnToNewHome). In a linked game, Force on the tree stump behind
+// the inn frees the Djinni Shine. Late in the game, Reveal in front of the
+// Sanctum opens its middle door, and Teleport on the circle in the middle of
+// the village leads into the Anemos Inner Sanctum.
 
 #include "macros.h"
 #include "window/window.h"
@@ -29,43 +33,57 @@
 #define FLAG_SHINE_FREED           0x9e7
 // Set as Shine, freed, joins the party; until then it waits where it landed.
 #define FLAG_SHINE_CAUGHT          0x9e6
-// Set once Hamma has welcomed the party to her new home, after it set out with the wings, and told
-// Ivan why she kept from him that she is his sister (scContigoReturnToNewHome).
+// Set once Hamma has welcomed the party to her new home, after it set out with
+// the wings, and told Ivan why she kept from him that she is his sister
+// (scContigoReturnToNewHome).
 #define FLAG_HAMMA_WELCOMED_PARTY  0x9d1
 
-// The village's temp flag: the camera follows the leader east past the village gate as far as the
-// weed patch, rather than stopping at the gate (scContigoWidenCameraBounds).
+// The village's temp flag: the camera follows the leader east past the village
+// gate as far as the weed patch, rather than stopping at the gate
+// (scContigoWidenCameraBounds).
 #define FLAG_WHOLE_VILLAGE_IN_VIEW FLAG_SCENE_TEMP(0x00)
 
-// The map metatiles the village's, the geoglyph's and the houses' cue rows answer. A door's
-// metatile takes the number of the exit it leaves by, so those rows use the exit's own name.
+// The map metatiles the village's, the geoglyph's and the houses' cue rows
+// answer. A door's metatile takes the number of the exit it leaves by, so those
+// rows use the exit's own name.
 typedef enum CONTIGO_METATILE_BEHAVIOR
 {
-    // The geoglyph's west edge, where the path from the village's east edge comes in.
-    METATILE_BEHAVIOR_GEOGLYPH_WEST_EDGE      = 12,
+    METATILE_BEHAVIOR_GEOGLYPH_WEST_EDGE      = 12, // The geoglyph's west edge,
+                                                    // where the path from the
+                                                    // village's east edge comes
+                                                    // in.
     // The doors at the head of the Sanctum's west, middle and east steps.
     METATILE_BEHAVIOR_SANCTUM_WEST_DOOR       = 13,
     METATILE_BEHAVIOR_SANCTUM_MIDDLE_DOOR     = 14,
     METATILE_BEHAVIOR_SANCTUM_EAST_DOOR       = 15,
-    // A door shut while the villagers are away with the wings (scContigoLockDoors).
-    METATILE_BEHAVIOR_LOCKED_DOOR             = 19,
-    // Across the three ways from the middle of the village down to its south part: the north line
-    // keeps the view west of the gate, the south one lets it follow the leader east.
-    METATILE_BEHAVIOR_VIEW_WEST_OF_GATE       = 20,
+    METATILE_BEHAVIOR_LOCKED_DOOR             = 19, // A door shut while the
+                                                    // villagers are away with
+                                                    // the wings
+                                                    // (scContigoLockDoors).
+    METATILE_BEHAVIOR_VIEW_WEST_OF_GATE       = 20, // Across the three ways
+                                                    // from the middle of the
+                                                    // village down to its south
+                                                    // part: the north line
+                                                    // keeps the view west of
+                                                    // the gate, the south one
+                                                    // lets it follow the leader
+                                                    // east.
     METATILE_BEHAVIOR_VIEW_EAST_OF_GATE       = 21,
-    // Just inside the door of Hamma's new home.
-    METATILE_BEHAVIOR_INSIDE_HAMMAS_DOOR      = 20,
-    // The Sanctum's carved wall beside the translation sign.
-    METATILE_BEHAVIOR_CARVED_WALL             = 22,
+    METATILE_BEHAVIOR_INSIDE_HAMMAS_DOOR      = 20, // Just inside the door of
+                                                    // Hamma's new home.
+    METATILE_BEHAVIOR_CARVED_WALL             = 22, // The Sanctum's carved wall
+                                                    // beside the translation
+                                                    // sign.
     // The signs outside the three game tents.
     METATILE_BEHAVIOR_LUCKY_WHEELS_SIGN       = 24,
     METATILE_BEHAVIOR_SUPER_LUCKY_DICE_SIGN   = 25,
     METATILE_BEHAVIOR_LUCKY_DICE_SIGN         = 26,
     METATILE_BEHAVIOR_TELEPORT_CIRCLE         = 30,
-    // The open gap in the middle of the weed patch, where Salt hides.
-    METATILE_BEHAVIOR_WEED_PATCH_GAP          = 32,
-    // The clumps of weeds about the village, and the five rows of the big patch east of the gate,
-    // from north to south.
+    METATILE_BEHAVIOR_WEED_PATCH_GAP          = 32, // The open gap in the
+                                                    // middle of the weed patch,
+                                                    // where Salt hides.
+    // The clumps of weeds about the village, and the five rows of the big patch
+    // east of the gate, from north to south.
     METATILE_BEHAVIOR_WEEDS_WEST_OF_ITEM_SHOP = 39,
     METATILE_BEHAVIOR_WEEDS_BEHIND_INN,
     METATILE_BEHAVIOR_WEEDS_OVER_BRAMBLE_SEED,
@@ -79,35 +97,41 @@ typedef enum CONTIGO_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_WEED_PATCH_MIDDLE_ROW,
     METATILE_BEHAVIOR_WEED_PATCH_FOURTH_ROW,
     METATILE_BEHAVIOR_WEED_PATCH_BOTTOM_ROW,
-    // The pots and ovens in the houses: the bean soup, the corn bread and the cookies.
+    // The pots and ovens in the houses: the bean soup, the corn bread and the
+    // cookies.
     METATILE_BEHAVIOR_BEAN_SOUP = 200,
     METATILE_BEHAVIOR_CORN_BREAD,
     METATILE_BEHAVIOR_COOKIES
 } CONTIGO_METATILE_BEHAVIOR;
 
-// The tile row of Hamma's portrait as she and Isaac speak at once in the reunion
-// (scContigoTheReunion): two rows higher from the first patch on.
+// The tile row of Hamma's portrait as she and Isaac speak at once in the
+// reunion (scContigoTheReunion): two rows higher from the first patch on.
 #define REUNION_HAMMA_PORTRAIT_Y JAPANESE_OR(12, 10)
 
 // What the dice and wheels attendants say as the party comes back from a game
 // (scContigoInitLuckyDice); the Spanish text numbers these lines differently.
-#define COIN_WON_MESSAGE                                                                           \
-    SPANISH_OR(((Sint32)MsgContigoHeyYaDontHaveEnough + 1), ((Sint32)MsgContigoYaWonCoinTalkAbout))
-#define COIN_LOST_MESSAGE                                                                          \
-    SPANISH_OR(((Sint32)MsgContigoHeyYaDontHaveEnough + 2),                                        \
+#define COIN_WON_MESSAGE                                                       \
+    SPANISH_OR(((Sint32)MsgContigoHeyYaDontHaveEnough + 1),                    \
+               ((Sint32)MsgContigoYaWonCoinTalkAbout))
+#define COIN_LOST_MESSAGE                                                      \
+    SPANISH_OR(((Sint32)MsgContigoHeyYaDontHaveEnough + 2),                    \
                ((Sint32)MsgContigoYaLostCoinBetterLuck))
-#define READ_SIGN_MESSAGE                                                                          \
-    SPANISH_OR(((Sint32)MsgContigoYaWonCoinTalkAbout), ((Sint32)MsgContigoTheRulesAreListedOn))
-#define CONGRATULATIONS_MESSAGE                                                                    \
-    SPANISH_OR(((Sint32)MsgContigoYaLostCoinBetterLuck), ((Sint32)MsgContigoCongratulations))
-#define FIRST_PRIZE_MESSAGE                                                                        \
-    SPANISH_OR(((Sint32)MsgContigoTheRulesAreListedOn), ((Sint32)MsgContigoYouWonHereYouGo))
-#define NEXT_PRIZE_MESSAGE                                                                         \
-    SPANISH_OR(((Sint32)MsgContigoCongratulations), ((Sint32)MsgContigoAndYouWonHereYou))
+#define READ_SIGN_MESSAGE                                                      \
+    SPANISH_OR(((Sint32)MsgContigoYaWonCoinTalkAbout),                         \
+               ((Sint32)MsgContigoTheRulesAreListedOn))
+#define CONGRATULATIONS_MESSAGE                                                \
+    SPANISH_OR(((Sint32)MsgContigoYaLostCoinBetterLuck),                       \
+               ((Sint32)MsgContigoCongratulations))
+#define FIRST_PRIZE_MESSAGE                                                    \
+    SPANISH_OR(((Sint32)MsgContigoTheRulesAreListedOn),                        \
+               ((Sint32)MsgContigoYouWonHereYouGo))
+#define NEXT_PRIZE_MESSAGE                                                     \
+    SPANISH_OR(((Sint32)MsgContigoCongratulations),                            \
+               ((Sint32)MsgContigoAndYouWonHereYou))
 #define COME_AGAIN_MESSAGE   ((Sint32)MsgContigoComeAgain)
 
-// Set as the party leaves the dice hall for one of its games, so that the hall greets it on its way
-// back by the game's entrance.
+// Set as the party leaves the dice hall for one of its games, so that the hall
+// greets it on its way back by the game's entrance.
 #define FLAG_LEFT_FOR_A_GAME 0x9e5
 
 // The dice hall's ways back from its games.
@@ -121,74 +145,92 @@ typedef enum CONTIGO_DICE_HALL_ENTRANCE
 // The village's people and Djinn (ContigoVillagePlacements).
 typedef enum CONTIGO_VILLAGE_ACTOR_ID
 {
-    // "The Anemos blood in our veins often brings about strange..."
-    ACTOR_YOUNG_MAN_ON_THE_WIND_LEGEND = ACTOR_FIRST_PLACED,
-    // "The beacon within Jupiter Lighthouse will soon be lit. I know this because of a strange
-    // premonition I had three years ago."
-    ACTOR_WOMAN_FORESEEING_THE_BEACON,
-    // "It must be so exciting to travel around the world in a flying ship."
-    ACTOR_MAN_ON_THE_FLYING_SHIP,
-    // "The people of Anemos possessed power over the wind."
-    ACTOR_WOMAN_ON_THE_ANEMOS,
-    // "If a ship can rise up from the sea, why can't a city rise up from the ground?"
-    ACTOR_OLD_MAN_ON_THE_RISEN_CITY,
-    // "The Anemos geoglyphs show a boat with wings..."
-    ACTOR_OLD_WOMAN_ON_THE_GEOGLYPHS,
-    // The two children walking round the middle of the village: the boy, "Cities flying up into the
-    // sky? I don't buy that for a second!" (scContigoTalkToDoubtingBoy), and the girl, "It wasn't
-    // what I expected, but seeing the ship take off was still amazing." (scContigoTalkAboutTheShip)
-    ACTOR_BOY_DOUBTING_THE_LEGENDS,
+    ACTOR_YOUNG_MAN_ON_THE_WIND_LEGEND =
+        ACTOR_FIRST_PLACED,            // "The Anemos blood in
+                                       // our veins often
+                                       // brings about
+                                       // strange..."
+    ACTOR_WOMAN_FORESEEING_THE_BEACON, // "The beacon within Jupiter Lighthouse
+                                       // will soon be lit. I know this because
+                                       // of a strange premonition I had three
+                                       // years ago."
+    ACTOR_MAN_ON_THE_FLYING_SHIP,      // "It must be so exciting to travel
+                                       // around the world in a flying ship."
+    ACTOR_WOMAN_ON_THE_ANEMOS,         // "The people of Anemos possessed power
+                                       // over the wind."
+    ACTOR_OLD_MAN_ON_THE_RISEN_CITY,   // "If a ship can rise up from the sea,
+                                       // why can't a city rise up from the
+                                       // ground?"
+    ACTOR_OLD_WOMAN_ON_THE_GEOGLYPHS,  // "The Anemos geoglyphs show a boat with
+                                       // wings..."
+    ACTOR_BOY_DOUBTING_THE_LEGENDS,    // The two children walking round the
+                                       // middle of the village: the boy,
+                                       // "Cities flying up into the sky? I
+                                       // don't buy that for a second!"
+                                       // (scContigoTalkToDoubtingBoy), and the
+                                       // girl, "It wasn't what I expected, but
+                                       // seeing the ship take off was still
+                                       // amazing." (scContigoTalkAboutTheShip)
     ACTOR_GIRL_ON_THE_SHIP,
-    // The Djinn Salt (Venus) and Shine (Mars).
-    ACTOR_SALT,
+    ACTOR_SALT,                        // The Djinn Salt (Venus) and Shine
+                                       // (Mars).
     ACTOR_SHINE
 } CONTIGO_VILLAGE_ACTOR_ID;
 
 // The shops and inn before the reunion (ContigoShopsPlacementsBeforeReunion).
 typedef enum CONTIGO_SHOPS_ACTOR_ID
 {
-    // "I guess the lighthouse was lit because Ivan and Hamma finally returned to Contigo."
-    ACTOR_MAN_ON_IVANS_RETURN = ACTOR_FIRST_PLACED,
-    // "Ivan doesn't remember his mother..."
-    ACTOR_WOMAN_ON_IVANS_MOTHER,
-    // "From the look on Ivan's..."; his thought: "Someday I'm gonna fight Ivan..."
-    ACTOR_BOY_WHO_WOULD_FIGHT_IVAN,
-    // "Long ago, the people of Hesperia attacked Atteka."
-    ACTOR_OLD_MAN_ON_HESPERIA,
-    // "Winter just ended, but it keeps getting colder. What's going on?"
-    ACTOR_OLD_WOMAN_FEELING_THE_COLD,
-    // The woman behind the item shop's counter (scContigoTalkToItemMerchant).
-    ACTOR_ITEM_MERCHANT,
-    // "Soon, the siblings with the power of the Anemos will return."
-    ACTOR_YOUNG_MAN_ON_THE_SIBLINGS,
-    // "The power of the Anemos is all but gone in Contigo."
-    ACTOR_WOMAN_ON_THE_ANEMOS_POWER,
-    // The baby's brother: "I don't have any powers like the Anemos did, but my sister, Ahri, is
-    // different."
-    ACTOR_BABYS_BROTHER,
-    // The baby whose furrowed brow brings the wind (scContigoBabyThinks).
-    ACTOR_BABY,
-    // The two men behind the counter of swords and shields: the weapon merchant, and the armor
-    // merchant, "Mining materials in the ruins is dangerous work, so my armor is selling well."
+    ACTOR_MAN_ON_IVANS_RETURN = ACTOR_FIRST_PLACED, // "I guess the lighthouse
+                                                    // was lit because Ivan and
+                                                    // Hamma finally returned to
+                                                    // Contigo."
+    ACTOR_WOMAN_ON_IVANS_MOTHER,                    // "Ivan doesn't remember
+                                                    // his mother..."
+    ACTOR_BOY_WHO_WOULD_FIGHT_IVAN,                 // "From the look on
+                                                    // Ivan's..."; his thought:
+                                                    // "Someday I'm gonna fight
+                                                    // Ivan..."
+    ACTOR_OLD_MAN_ON_HESPERIA,                      // "Long ago, the people of
+                                                    // Hesperia attacked
+                                                    // Atteka."
+    ACTOR_OLD_WOMAN_FEELING_THE_COLD,               // "Winter just ended, but
+                                                    // it keeps getting colder.
+                                                    // What's going on?"
+    ACTOR_ITEM_MERCHANT,             // The woman behind the item shop's counter
+                                     // (scContigoTalkToItemMerchant).
+    ACTOR_YOUNG_MAN_ON_THE_SIBLINGS, // "Soon, the siblings with the power of
+                                     // the Anemos will return."
+    ACTOR_WOMAN_ON_THE_ANEMOS_POWER, // "The power of the Anemos is all but gone
+                                     // in Contigo."
+    ACTOR_BABYS_BROTHER,             // The baby's brother: "I don't have any
+                                     // powers like the Anemos did, but my
+                                     // sister, Ahri, is different."
+    ACTOR_BABY,                      // The baby whose furrowed brow brings the
+                                     // wind (scContigoBabyThinks).
+    // The two men behind the counter of swords and shields: the weapon
+    // merchant, and the armor merchant, "Mining materials in the ruins is
+    // dangerous work, so my armor is selling well."
     ACTOR_WEAPON_MERCHANT,
     ACTOR_ARMOR_MERCHANT,
     ACTOR_INNKEEPER,
-    // "All the work on the wings means that our inn is always full!"
-    ACTOR_INN_WORKER,
-    // "Gotta make all the beds before everyone returns from Anemos Sanctum..."
-    ACTOR_WOMAN_MAKING_THE_BEDS,
-    // "I must be the greatest chef in the world!"
-    ACTOR_COOK,
-    // The workers on the wings, resting at the inn: "I worked myself half to death yesterday."
-    ACTOR_WORN_OUT_WORKER,
-    // "The prophecies of the Anemos tell that someday soon..."
-    ACTOR_WORKER_ON_THE_PROPHECIES,
-    // "I'm afraid I'm too old to help in the construction..."
-    ACTOR_OLD_MAN_TOO_OLD_TO_HELP,
-    // "When is that miracle of the Anemos gonna hurry up..."
-    ACTOR_OLD_WOMAN_AWAITING_THE_MIRACLE,
-    // The robed man behind the Sanctum's counter (scContigoTalkToHealer).
-    ACTOR_HEALER
+    ACTOR_INN_WORKER,                     // "All the work on the wings means
+                                          // that our inn is always full!"
+    ACTOR_WOMAN_MAKING_THE_BEDS,          // "Gotta make all the beds before
+                                          // everyone returns from Anemos
+                                          // Sanctum..."
+    ACTOR_COOK,                           // "I must be the greatest chef in the
+                                          // world!"
+    ACTOR_WORN_OUT_WORKER,                // The workers on the wings, resting
+                                          // at the inn: "I worked myself half
+                                          // to death yesterday."
+    ACTOR_WORKER_ON_THE_PROPHECIES,       // "The prophecies of the Anemos tell
+                                          // that someday soon..."
+    ACTOR_OLD_MAN_TOO_OLD_TO_HELP,        // "I'm afraid I'm too old to help in
+                                          // the construction..."
+    ACTOR_OLD_WOMAN_AWAITING_THE_MIRACLE, // "When is that miracle of the Anemos
+                                          // gonna hurry up..."
+    ACTOR_HEALER                          // The robed man behind the Sanctum's
+                                          // counter (scContigoTalkToHealer).
 } CONTIGO_SHOPS_ACTOR_ID;
 
 // Hamma and Kraden at the reunion and after it (ContigoShopsPlacements,
@@ -202,62 +244,72 @@ typedef enum CONTIGO_REUNION_ACTOR_ID
 // The dice and wheels hall (ContigoLuckyDicePlacements).
 typedef enum CONTIGO_LUCKY_DICE_ACTOR_ID
 {
-    // A young man with fair hair (SPRITE_YOUNG_MAN_WITH_FAIR_HAIR), who runs Super Lucky Dice
-    // (scContigoOfferSuperLuckyDice).
-    ACTOR_SUPER_LUCKY_DICE_ATTENDANT = ACTOR_FIRST_PLACED,
-    // Beside him, in his sprite, pointing the party to the rules: "If you want to learn about the
-    // rules to Super Lucky Dice, just check out the sign."
-    ACTOR_SUPER_LUCKY_DICE_RULES_ATTENDANT,
-    // The players: "This kid's got unlucky written all over his face" (his thought); "If you lose
-    // the hi-lo game, you don't win anything..."; "I almost always get at least one pair..."
+    ACTOR_SUPER_LUCKY_DICE_ATTENDANT =
+        ACTOR_FIRST_PLACED, // A young man with fair hair
+                            // (SPRITE_YOUNG_MAN_WITH_FAIR_HAIR), who runs Super
+                            // Lucky Dice (scContigoOfferSuperLuckyDice).
+    ACTOR_SUPER_LUCKY_DICE_RULES_ATTENDANT, // Beside him, in his sprite,
+                                            // pointing the party to the rules:
+                                            // "If you want to learn about the
+                                            // rules to Super Lucky Dice, just
+                                            // check out the sign."
+    // The players: "This kid's got unlucky written all over his face" (his
+    // thought); "If you lose the hi-lo game, you don't win anything..."; "I
+    // almost always get at least one pair..."
     ACTOR_MAN_WARY_OF_UNLUCKY_PLAYERS,
     ACTOR_OLD_MAN_ON_THE_HI_LO_GAME,
     ACTOR_WOMAN_WHO_LOSES_AT_HI_LO,
-    // The sign of Super Lucky Dice's rules (scContigoReadSuperLuckyDiceRules).
-    ACTOR_SUPER_LUCKY_DICE_RULES_SIGN,
-    // A young man with fair hair, in other colours, who runs Lucky Dice (scContigoOfferLuckyDice).
-    ACTOR_LUCKY_DICE_ATTENDANT,
-    // Beside him, in his sprite, pointing the party to the rules: "Read the sign if ya don't know
-    // the rules."
-    ACTOR_LUCKY_DICE_RULES_ATTENDANT,
-    // Lucky Dice's two signs: how to play (scContigoReadLuckyDiceRules), and what pairs, triples
-    // and four of a kind win (scContigoReadLuckyDicePairs).
-    ACTOR_LUCKY_DICE_RULES_SIGN,
+    ACTOR_SUPER_LUCKY_DICE_RULES_SIGN, // The sign of Super Lucky Dice's rules
+                                       // (scContigoReadSuperLuckyDiceRules).
+    ACTOR_LUCKY_DICE_ATTENDANT,        // A young man with fair hair, in other
+                                       // colours, who runs Lucky Dice
+                                       // (scContigoOfferLuckyDice).
+    ACTOR_LUCKY_DICE_RULES_ATTENDANT,  // Beside him, in his sprite, pointing
+                                       // the party to the rules: "Read the sign
+                                       // if ya don't know the rules."
+    ACTOR_LUCKY_DICE_RULES_SIGN,       // Lucky Dice's two signs: how to play
+                                       // (scContigoReadLuckyDiceRules), and
+                                       // what pairs, triples and four of a kind
+                                       // win (scContigoReadLuckyDicePairs).
     ACTOR_LUCKY_DICE_PAIRS_SIGN,
-    // A young woman in green (SPRITE_YOUNG_WOMAN_IN_GREEN), who runs Lucky Wheels
-    // (scContigoTalkToWheelsAttendant).
-    ACTOR_LUCKY_WHEELS_ATTENDANT,
-    // Lucky Wheels' signs: its rules (scContigoReadLuckyWheelsRules), and its prizes
-    // (scContigoReadLuckyWheelsPrizes).
-    ACTOR_LUCKY_WHEELS_RULES_SIGN,
+    ACTOR_LUCKY_WHEELS_ATTENDANT,      // A young woman in green
+                                       // (SPRITE_YOUNG_WOMAN_IN_GREEN), who
+                                       // runs Lucky Wheels
+                                       // (scContigoTalkToWheelsAttendant).
+    ACTOR_LUCKY_WHEELS_RULES_SIGN,     // Lucky Wheels' signs: its rules
+                                       // (scContigoReadLuckyWheelsRules), and
+                                       // its prizes
+                                       // (scContigoReadLuckyWheelsPrizes).
     ACTOR_LUCKY_WHEELS_PRIZE_SIGN
 } CONTIGO_LUCKY_DICE_ACTOR_ID;
 
-// The geoglyph, where the Wings of Anemos are built (ContigoGeoglyphPlacements).
+// The geoglyph, where the Wings of Anemos are built
+// (ContigoGeoglyphPlacements).
 typedef enum CONTIGO_GEOGLYPH_ACTOR_ID
 {
-    // "I've come a long way to see the flying boat."
-    ACTOR_VISITOR_FROM_AFAR = ACTOR_FIRST_PLACED,
-    // "The wings are almost done."
-    ACTOR_WOMAN_ON_THE_WINGS,
-    // The four workers building the wings: "Which part goes where? Does this metal feather connect
-    // to that wooden post?"
+    ACTOR_VISITOR_FROM_AFAR = ACTOR_FIRST_PLACED, // "I've come a long way to
+                                                  // see the flying boat."
+    ACTOR_WOMAN_ON_THE_WINGS,                     // "The wings are almost
+                                                  // done."
+    // The four workers building the wings: "Which part goes where? Does this
+    // metal feather connect to that wooden post?"
     ACTOR_WING_WORKER_A,
     ACTOR_WING_WORKER_B,
     ACTOR_WING_WORKER_C,
     ACTOR_WING_WORKER_D,
-    // The four men in long robes by the Sanctum's wall: "Have you taken a good look at the Anemos
-    // geoglyph?"; "I know that devoted pilgrims will appreciate having this translation."; "I want
-    // to get a good look at the inside of the sanctum, but I can't get this door open."; "The
-    // merchant Hammet took the gold in this room with him when he left Contigo."
+    // The four men in long robes by the Sanctum's wall: "Have you taken a good
+    // look at the Anemos geoglyph?"; "I know that devoted pilgrims will
+    // appreciate having this translation."; "I want to get a good look at the
+    // inside of the sanctum, but I can't get this door open."; "The merchant
+    // Hammet took the gold in this room with him when he left Contigo."
     ACTOR_MAN_ON_THE_GEOGLYPH,
     ACTOR_MAN_WHO_TRANSLATED_THE_WALL,
     ACTOR_MAN_LOCKED_OUT_OF_THE_SANCTUM,
     ACTOR_MAN_ON_HAMMET,
-    // The sign with a translation of the characters carved into the wall.
-    ACTOR_SIGN,
-    // The wings' parts lying about: three wooden frames, five metal feathers and seven loose
-    // pieces.
+    ACTOR_SIGN, // The sign with a translation of the characters carved into the
+                // wall.
+    // The wings' parts lying about: three wooden frames, five metal feathers
+    // and seven loose pieces.
     ACTOR_WING_FRAME_A,
     ACTOR_WING_FRAME_B,
     ACTOR_WING_FRAME_C,
@@ -281,14 +333,17 @@ typedef enum CONTIGO_GEOGLYPH_ACTOR_ID
 struct ACTOR;
 
 void scContigoOfferLuckyWheels(Sint32 returning);
-void scContigoOpenSanctumDoor(Sint32 srcX, Sint32 srcY, Sint32 doorX, Sint32 doorY);
+void scContigoOpenSanctumDoor(Sint32 srcX,
+                              Sint32 srcY,
+                              Sint32 doorX,
+                              Sint32 doorY);
 
 #include "scene/scene.h"
 #include "field/field_engine_script.h"
 #include "game/game.h"
 
-// The village's treasure actors after the Power Bread's (SceneItems): the Corn, and the Bramble
-// Seed under the weeds north of the Teleport circle.
+// The village's treasure actors after the Power Bread's (SceneItems): the Corn,
+// and the Bramble Seed under the weeds north of the Teleport circle.
 enum
 {
     ACTOR_CORN         = FIELD_TREASURE_ACTOR + 1,
@@ -312,9 +367,9 @@ void                 scTeleportStopShimmer(void);
 
 extern Uint32        ContigoWheelsPrizes[];
 
-// The Lucky Wheels' icons that win prizes, shirts, boots, rings, then the stars' and hearts' items,
-// three prizes to each (ContigoWheelsPrizes); the Moon after them is wild, any of the five at
-// random.
+// The Lucky Wheels' icons that win prizes, shirts, boots, rings, then the
+// stars' and hearts' items, three prizes to each (ContigoWheelsPrizes); the
+// Moon after them is wild, any of the five at random.
 enum
 {
     WHEELS_PRIZE_ICONS     = 5,
@@ -341,8 +396,8 @@ extern Uint32                     ContigoDoubtingBoyScript[];
 extern Uint32                     ContigoGirlOnTheShipScript[];
 extern Sint32                     ContigoPuzzledWorkerScript[];
 
-// The Teleport circle's shimmer (shared/teleport_shimmer.c): the colours it writes and the palette
-// cycle that runs them round the circle.
+// The Teleport circle's shimmer (shared/teleport_shimmer.c): the colours it
+// writes and the palette cycle that runs them round the circle.
 Uint16 PaletteCycleBright         BSS_DATA;
 Uint16 *PaletteCycleSlots         BSS_DATA;
 Uint16 PaletteCycleTimer          BSS_DATA;
@@ -373,27 +428,30 @@ void                              fdPaletteCycleFade(void);
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
-// Salt, popped up out of the gap in the weed patch east of the village gate, joins the party:
-// "Felix found the Venus Djinni Salt!"
+// Salt, popped up out of the gap in the weed patch east of the village gate,
+// joins the party: "Felix found the Venus Djinni Salt!"
 void scContigoSaltJoinsParty(void)
 {
-    fdDjinnJoinParty(ACTOR_SALT, DJINNI_SALT / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_SALT));
+    fdDjinnJoinParty(
+        ACTOR_SALT, DJINNI_SALT / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_SALT));
 }
 
-// Talking to Shine where it landed, beside the tree stump behind the inn, once Force has freed it:
-// the Mars Djinni joins the party.
+// Talking to Shine where it landed, beside the tree stump behind the inn, once
+// Force has freed it: the Mars Djinni joins the party.
 void scContigoFreedDjinniJoinsParty(void)
 {
-    fdDjinnJoinParty(ACTOR_SHINE, DJINNI_SHINE / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_SHINE));
+    fdDjinnJoinParty(ACTOR_SHINE,
+                     DJINNI_SHINE / DJINN_PER_ELEMENT,
+                     DJINNI_INDEX(DJINNI_SHINE));
     syGameFlagSet(FLAG_SHINE_CAUGHT);
 }
 
 #include "shared/position_distance.c"
 #include "shared/actor_is_facing_near.c"
 
-// The two children walking round the middle of the village keep, in their scene counter, which of
-// them each is, so that each looks out for the other, and in their scene byte whether one is being
-// talked to.
+// The two children walking round the middle of the village keep, in their scene
+// counter, which of them each is, so that each looks out for the other, and in
+// their scene byte whether one is being talked to.
 enum
 {
     CHILD_GIRL      = 0,
@@ -402,9 +460,10 @@ enum
     CHILD_TALKED_TO = 1
 };
 
-// The update of the two children walking round the middle of the village: each stands while it is
-// talked to, while Mind Read shows its thoughts, or while it faces the other child or the leader
-// close by, and walks on otherwise or once the leader is right by it.
+// The update of the two children walking round the middle of the village: each
+// stands while it is talked to, while Mind Read shows its thoughts, or while it
+// faces the other child or the leader close by, and walks on otherwise or once
+// the leader is right by it.
 Sint32 scContigoPauseWhenFaced(ACTOR *self)
 {
     FIELD_STATE        *state = RamHeapSlots->fieldState;
@@ -413,8 +472,9 @@ Sint32 scContigoPauseWhenFaced(ACTOR *self)
     FIELD_EFFECT_STATE *effect;
     ACTOR              *other;
 
-    fdActorSetSpritePriorityDirect(
-        self, fdActorGetSpritePriority(fdActorGetById(MainRoutineStateWork.leaderActorId)));
+    fdActorSetSpritePriorityDirect(self,
+                                   fdActorGetSpritePriority(fdActorGetById(
+                                       MainRoutineStateWork.leaderActorId)));
     ability = ABILITY_ID(state->psynergy);
     paused  = &self->paused;
     if (ability == ABILITY_MIND_READ)
@@ -434,8 +494,9 @@ Sint32 scContigoPauseWhenFaced(ACTOR *self)
         other = fdActorGetById(ACTOR_BOY_DOUBTING_THE_LEGENDS);
     if (scActorIsFacingNear(self, other, CHILD_SEES_CHILD_RANGE) != 0)
         goto stand;
-    if (scActorIsFacingNear(
-            self, fdActorGetById(MainRoutineStateWork.leaderActorId), CHILD_SEES_LEADER_RANGE)
+    if (scActorIsFacingNear(self,
+                            fdActorGetById(MainRoutineStateWork.leaderActorId),
+                            CHILD_SEES_LEADER_RANGE)
         != 0)
         goto stand;
 walk:
@@ -448,11 +509,12 @@ stand:
     return 0;
 }
 
-// A question mark over the worker wondering which part goes where, as he looks from one part of the
-// wings to another (ContigoPuzzledWorkerScript).
+// A question mark over the worker wondering which part goes where, as he looks
+// from one part of the wings to another (ContigoPuzzledWorkerScript).
 Sint32 scContigoShowWorkerPuzzled(void)
 {
-    scFieldActorShowEmote(ACTOR_WING_WORKER_B, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+    scFieldActorShowEmote(
+        ACTOR_WING_WORKER_B, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     return 0;
 }
 
@@ -521,31 +583,33 @@ const CUE *scGetCues(void)
     return ContigoCues;
 }
 
-// Felix examines the Sanctum's front wall between its west and middle steps, behind the translation
-// sign (metatiles (45, 18) and (46, 18)): "There are characters carved into it", which he cannot
-// make sense of.
+// Felix examines the Sanctum's front wall between its west and middle steps,
+// behind the translation sign (metatiles (45, 18) and (46, 18)): "There are
+// characters carved into it", which he cannot make sense of.
 void scContigoExamineWall(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "Felix examined the wall. There are characters carved into it...."
-    mnFieldMessageShow((Sint32)MsgContigoFelixExaminedTheWallThere, FIELD_MESSAGE_ZOOM);
+    mnFieldMessageShow((Sint32)MsgContigoFelixExaminedTheWallThere,
+                       FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
-// Felix reads the small sign in front of the Sanctum's carved wall: "The characters from the wall
-// are translated" on it.
+// Felix reads the small sign in front of the Sanctum's carved wall: "The
+// characters from the wall are translated" on it.
 void scContigoReadSign(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "Felix examined the sign. The characters from the wall are translated..."
-    mnFieldMessageShow((Sint32)MsgContigoFelixExaminedTheSignThe, FIELD_MESSAGE_ZOOM);
+    mnFieldMessageShow((Sint32)MsgContigoFelixExaminedTheSignThe,
+                       FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
-// Felix reads the sign outside the Lucky Wheels tent, left of the inn (metatile (4, 55)): "Turn the
-// slot and get a prize! The lottery slots are over here."
+// Felix reads the sign outside the Lucky Wheels tent, left of the inn (metatile
+// (4, 55)): "Turn the slot and get a prize! The lottery slots are over here."
 void scContigoReadLuckyWheelsSign(void)
 {
     fdScriptStart();
@@ -555,35 +619,37 @@ void scContigoReadLuckyWheelsSign(void)
     fdScriptEnd();
 }
 
-// Felix reads the sign west of the two tents north of the Teleport circle (metatile (11, 47)),
-// which points to Super Lucky Dice in the west tent: "Drop some cash and double up! The hi-lo dice
-// are over here!"
+// Felix reads the sign west of the two tents north of the Teleport circle
+// (metatile (11, 47)), which points to Super Lucky Dice in the west tent: "Drop
+// some cash and double up! The hi-lo dice are over here!"
 void scContigoReadSuperLuckyDiceSign(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "Drop some cash and double up! The hi-lo dice are over here!"
-    mnFieldMessageShow((Sint32)MsgContigoDropSomeCashAndDouble, FIELD_MESSAGE_ZOOM);
+    mnFieldMessageShow((Sint32)MsgContigoDropSomeCashAndDouble,
+                       FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
-// Felix reads the sign east of the two tents north of the Teleport circle (metatile (19, 47)),
-// which points to Lucky Dice in the east tent: "You never know what the dice will do next! Come and
-// give our dice a toss!"
+// Felix reads the sign east of the two tents north of the Teleport circle
+// (metatile (19, 47)), which points to Lucky Dice in the east tent: "You never
+// know what the dice will do next! Come and give our dice a toss!"
 void scContigoReadLuckyDiceSign(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "You never know what the dice will do next! Come and give our dice a..."
-    mnFieldMessageShow((Sint32)MsgContigoYouNeverKnowWhatThe, FIELD_MESSAGE_ZOOM);
+    mnFieldMessageShow((Sint32)MsgContigoYouNeverKnowWhatThe,
+                       FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
 #include "shared/scene_show_entrance_locked.c"
 
-// Until Jupiter Lighthouse is lit, the young man a few steps inside the village gate asks Felix
-// whether he knows the legend of the people who could control the wind and air, and answers his yes
-// or no.
+// Until Jupiter Lighthouse is lit, the young man a few steps inside the village
+// gate asks Felix whether he knows the legend of the people who could control
+// the wind and air, and answers his yes or no.
 void scContigoAskAboutWindLegend(void)
 {
     fdScriptStart();
@@ -594,8 +660,8 @@ void scContigoAskAboutWindLegend(void)
     fdScriptEnd();
 }
 
-// The update of a leaf in the baby's whirlwind: it circles on a random radius, now and then pausing
-// to spin faster, and is released after 101 ticks.
+// The update of a leaf in the baby's whirlwind: it circles on a random radius,
+// now and then pausing to spin faster, and is released after 101 ticks.
 void scContigoWhirlLeaf(ACTOR *effect)
 {
     FIXED  radius;
@@ -625,13 +691,14 @@ void scContigoWhirlLeaf(ACTOR *effect)
         fdActorRelease(effect);
 }
 
-// An event that spawns a leaf in the baby's whirlwind every eighth tick, flung up to fall back as
-// it circles.
+// An event that spawns a leaf in the baby's whirlwind every eighth tick, flung
+// up to fall back as it circles.
 void scContigoRaiseLeaves(void)
 {
     if ((TickCount & 7) == 0)
     {
-        ACTOR *actor = fdActorSpawn(SPRITE_LEAF, toFIXED(706), toFIXED(0.8), toFIXED(116));
+        ACTOR *actor =
+            fdActorSpawn(SPRITE_LEAF, toFIXED(706), toFIXED(0.8), toFIXED(116));
 
         if (actor != NULL)
         {
@@ -647,10 +714,11 @@ void scContigoRaiseLeaves(void)
     }
 }
 
-// Talking to the baby in its cradle, in the house north of the weapon shop: "The baby's forehead is
-// furrowed, like it's thinking." The room turns dark blue, a whirlwind grows over the cradle and
-// leaves whirl up in it, then the light comes back, the baby babbles "Babu bawaba bibaw.", and its
-// brother grumbles that the shabby old house is drafty.
+// Talking to the baby in its cradle, in the house north of the weapon shop:
+// "The baby's forehead is furrowed, like it's thinking." The room turns dark
+// blue, a whirlwind grows over the cradle and leaves whirl up in it, then the
+// light comes back, the baby babbles "Babu bawaba bibaw.", and its brother
+// grumbles that the shabby old house is drafty.
 void scContigoBabyThinks(void)
 {
     ACTOR *effect;
@@ -662,16 +730,19 @@ void scContigoBabyThinks(void)
     fdScriptEndLastingPsynergy(0);
     if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
         // "The baby's forehead is furrowed, like it's thinking."
-        mnFieldMessageShow((Sint32)MsgContigoTheBabysForeheadIsFurrowedLike, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShow((Sint32)MsgContigoTheBabysForeheadIsFurrowedLike,
+                           FIELD_MESSAGE_ZOOM);
     else
         // "The baby's forehead is furrowed, like it's thinking."
-        mnFieldMessageShow((Sint32)MsgContigoTheBabysForeheadIsFurrowed, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShow((Sint32)MsgContigoTheBabysForeheadIsFurrowed,
+                           FIELD_MESSAGE_ZOOM);
     fdActorSetAnimationById(ACTOR_BABY, 3);
     fdPaletteFadeSetSource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeSetTarget(PALETTE_TINT_CUSTOM | RGB(4, 4, 16), PALETTES_BG);
     fdPaletteFadeStartInterpolation(16);
     fdBattleEffectStartArcEffect();
-    fdBattleEffectSetObjectUpdateMode(fdActorGetById(ACTOR_BABY), CASTER_LOOK_CYCLING_COLORS);
+    fdBattleEffectSetObjectUpdateMode(fdActorGetById(ACTOR_BABY),
+                                      CASTER_LOOK_CYCLING_COLORS);
     effect = syImportActorCreate(SPRITE_WHIRLWIND, x, 0, z);
     if (effect != 0)
     {
@@ -701,7 +772,8 @@ void scContigoBabyThinks(void)
         }
         fdActorRelease(effect);
     }
-    fdBattleEffectSetObjectUpdateMode(fdActorGetById(ACTOR_BABY), CASTER_LOOK_NORMAL);
+    fdBattleEffectSetObjectUpdateMode(fdActorGetById(ACTOR_BABY),
+                                      CASTER_LOOK_NORMAL);
     fdBattleEffectWaitForArcGroups();
     fdBattleEffectEndArcEffect();
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, PALETTES_BG);
@@ -715,17 +787,21 @@ void scContigoBabyThinks(void)
     fdActorRunRepeatedMotion(ACTOR_BABY, 2);
     fdScriptShowMessageAndWait(ACTOR_BABY, 0);
     fdActorSetAnimationById(ACTOR_BABY, 1);
-    scFieldActorShowEmote(ACTOR_YOUNG_MAN_ON_THE_SIBLINGS, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
+    scFieldActorShowEmote(
+        ACTOR_YOUNG_MAN_ON_THE_SIBLINGS, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorFaceDirection(ACTOR_YOUNG_MAN_ON_THE_SIBLINGS, FACING_WEST, 20);
     // "It sure is drafty in this shabby old house."
     fdScriptShowMessageAndWait(ACTOR_YOUNG_MAN_ON_THE_SIBLINGS, 0);
-    fdActorFaceDirectionAndRefreshById(ACTOR_WOMAN_ON_THE_ANEMOS_POWER, FACING_EAST);
+    fdActorFaceDirectionAndRefreshById(ACTOR_WOMAN_ON_THE_ANEMOS_POWER,
+                                       FACING_EAST);
     // "When the Wings of Anemos are complete, let's fix the house!"
     fdScriptShowMessageAndWait(ACTOR_WOMAN_ON_THE_ANEMOS_POWER, 0);
     fdActorSetAnimationById(ACTOR_YOUNG_MAN_ON_THE_SIBLINGS, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_WOMAN_ON_THE_ANEMOS_POWER, ANIM_NOD);
-    fdActorFaceDirection(ACTOR_WOMAN_ON_THE_ANEMOS_POWER, FACING_NORTH_NORTHEAST, 0);
-    fdActorFaceDirectionAndWait(ACTOR_YOUNG_MAN_ON_THE_SIBLINGS, FACING_SOUTH_SOUTHEAST);
+    fdActorFaceDirection(
+        ACTOR_WOMAN_ON_THE_ANEMOS_POWER, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirectionAndWait(ACTOR_YOUNG_MAN_ON_THE_SIBLINGS,
+                                FACING_SOUTH_SOUTHEAST);
     fdScriptEnd();
 }
 
@@ -745,8 +821,9 @@ enum
     CONTIGO_INN = 12
 };
 
-// Talking to the item merchant across her counter, in the west of the two houses south of the
-// Teleport circle, opens the item shop; from any other side she talks of the wings.
+// Talking to the item merchant across her counter, in the west of the two
+// houses south of the Teleport circle, opens the item shop; from any other side
+// she talks of the wings.
 void scContigoTalkToItemMerchant(void)
 {
     if (scLeaderIsFacingNorth())
@@ -758,19 +835,21 @@ void scContigoTalkToItemMerchant(void)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
-            // "It's always such a letdown when you finish off a major event like..."
+            // "It's always such a letdown when you finish off a major event
+            // like..."
             fdScriptSetMessageId((Sint32)MsgContigoItsAlwaysSuchALetdown);
         else
-            // "The villagers are working their hardest to complete the wings and..."
+            // "The villagers are working their hardest to complete the wings
+            // and..."
             fdScriptSetMessageId((Sint32)MsgContigoTheVillagersAreWorkingTheir);
         fdScriptShowMessageAndWait(ACTOR_ITEM_MERCHANT, 0);
         fdScriptEnd();
     }
 }
 
-// Talking to the weapon merchant, the west of the two men behind the counter in the shop east of
-// the Teleport circle, across it opens his shop; from any other side he talks of Atteka's
-// traditions.
+// Talking to the weapon merchant, the west of the two men behind the counter in
+// the shop east of the Teleport circle, across it opens his shop; from any
+// other side he talks of Atteka's traditions.
 void scContigoTalkToWeaponMerchant(void)
 {
     if (scLeaderIsFacingNorth())
@@ -785,16 +864,17 @@ void scContigoTalkToWeaponMerchant(void)
             // "A cannon? Yeah, I think I heard something about a town up in..."
             fdScriptSetMessageId((Sint32)MsgContigoACannonYeahIThink);
         else
-            // "It was a longstanding tradition that people in Atteka would take a..."
+            // "It was a longstanding tradition that people in Atteka would take
+            // a..."
             fdScriptSetMessageId((Sint32)MsgContigoItWasALongstandingTradition);
         fdScriptShowMessageAndWait(ACTOR_WEAPON_MERCHANT, 0);
         fdScriptEnd();
     }
 }
 
-// Talking to the armor merchant, the east of the two men behind the counter in the shop east of the
-// Teleport circle, across it opens his shop; from any other side he talks of the mining in the
-// ruins.
+// Talking to the armor merchant, the east of the two men behind the counter in
+// the shop east of the Teleport circle, across it opens his shop; from any
+// other side he talks of the mining in the ruins.
 void scContigoTalkToArmorMerchant(void)
 {
     if (scLeaderIsFacingNorth())
@@ -806,18 +886,21 @@ void scContigoTalkToArmorMerchant(void)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
-            // "Now that the wings are finished, I doubt anyone will be buying any..."
+            // "Now that the wings are finished, I doubt anyone will be buying
+            // any..."
             fdScriptSetMessageId((Sint32)MsgContigoNowThatTheWingsAre);
         else
-            // "Mining materials in the ruins is dangerous work, so my armor is..."
+            // "Mining materials in the ruins is dangerous work, so my armor
+            // is..."
             fdScriptSetMessageId((Sint32)MsgContigoMiningMaterialsInTheRuins);
         fdScriptShowMessageAndWait(ACTOR_ARMOR_MERCHANT, 0);
         fdScriptEnd();
     }
 }
 
-// Talking to the innkeeper across the counter of the inn, right of the Lucky Wheels tent, offers a
-// night's rest; from any other side the innkeeper talks of the visitors and the wings.
+// Talking to the innkeeper across the counter of the inn, right of the Lucky
+// Wheels tent, offers a night's rest; from any other side the innkeeper talks
+// of the visitors and the wings.
 void scContigoTalkToInnkeeper(void)
 {
     if (scLeaderIsFacingNorth())
@@ -829,22 +912,25 @@ void scContigoTalkToInnkeeper(void)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
-            // "All of our work and all of our celebration are finally at an end...."
+            // "All of our work and all of our celebration are finally at an
+            // end...."
             fdScriptSetMessageId((Sint32)MsgContigoAllOfOurWorkAnd);
         else if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT))
-            // "You have to hurry! I think the ship from the geoglyphs is going to..."
+            // "You have to hurry! I think the ship from the geoglyphs is going
+            // to..."
             fdScriptSetMessageId((Sint32)MsgContigoYouHaveToHurryI);
         else
-            // "We've had so many people coming to Contigo lately that we're full..."
+            // "We've had so many people coming to Contigo lately that we're
+            // full..."
             fdScriptSetMessageId((Sint32)MsgContigoWeveHadSoManyPeople);
         fdScriptShowMessageAndWait(ACTOR_INNKEEPER, 0);
         fdScriptEnd();
     }
 }
 
-// Talking to the healer across his counter, at the head of the red carpet in the Sanctum north-east
-// of the Teleport circle, offers the Sanctum's healing; from any other side he talks of the miracle
-// of the wings.
+// Talking to the healer across his counter, at the head of the red carpet in
+// the Sanctum north-east of the Teleport circle, offers the Sanctum's healing;
+// from any other side he talks of the miracle of the wings.
 void scContigoTalkToHealer(void)
 {
     if (scLeaderIsFacingNorth())
@@ -856,21 +942,24 @@ void scContigoTalkToHealer(void)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
-            // "It was a miracle that made all of the legends of the Anemos come..."
+            // "It was a miracle that made all of the legends of the Anemos
+            // come..."
             fdScriptSetMessageId((Sint32)MsgContigoItWasAMiracleThat);
         else if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT))
-            // "A flying ship... Surely, it must be a miracle. I'll have to study..."
+            // "A flying ship... Surely, it must be a miracle. I'll have to
+            // study..."
             fdScriptSetMessageId((Sint32)MsgContigoAFlyingShipSurelyIt);
         else
-            // "The real miracle will be if these wings actually make a boat fly...."
+            // "The real miracle will be if these wings actually make a boat
+            // fly...."
             fdScriptSetMessageId((Sint32)MsgContigoTheRealMiracleWillBe);
         fdScriptShowMessageAndWait(ACTOR_HEALER, 0);
         fdScriptEnd();
     }
 }
 
-// In the Super Lucky Dice tent, one of the players asks Felix whether he has ever played Superdice
-// before, and answers his yes or no.
+// In the Super Lucky Dice tent, one of the players asks Felix whether he has
+// ever played Superdice before, and answers his yes or no.
 void scContigoAskAboutSuperDice(void)
 {
     fdScriptStart();
@@ -881,8 +970,8 @@ void scContigoAskAboutSuperDice(void)
     fdScriptEnd();
 }
 
-// Felix reads the rules sign in the Super Lucky Dice tent: four dice thrown at once, what matching
-// pairs and fours win, and the hi-lo game after a win.
+// Felix reads the rules sign in the Super Lucky Dice tent: four dice thrown at
+// once, what matching pairs and fours win, and the hi-lo game after a win.
 void scContigoReadSuperLuckyDiceRules(void)
 {
     Sint32 msg;
@@ -898,11 +987,14 @@ void scContigoReadSuperLuckyDiceRules(void)
     mnFieldMessageShow(msg + 2, FIELD_MESSAGE_ZOOM);
     // "If three of the dice match, you win back twice the bet you placed."
     mnFieldMessageShow(msg + 3, FIELD_MESSAGE_ZOOM);
-    // "If you get two pairs of matching dice, you win three times the bet you..."
+    // "If you get two pairs of matching dice, you win three times the bet
+    // you..."
     mnFieldMessageShow(msg + 4, FIELD_MESSAGE_ZOOM);
-    // "If all four dice match, it's a perfect toss! You win eight times your..."
+    // "If all four dice match, it's a perfect toss! You win eight times
+    // your..."
     mnFieldMessageShow(msg + 5, FIELD_MESSAGE_ZOOM);
-    // "If you get one pair, two pair, three of a kind, or a perfect four, you..."
+    // "If you get one pair, two pair, three of a kind, or a perfect four,
+    // you..."
     mnFieldMessageShow(msg + 6, FIELD_MESSAGE_ZOOM);
     // "You have to guess whether the next roll of the dice will be more or..."
     mnFieldMessageShow(msg + 7, FIELD_MESSAGE_ZOOM);
@@ -911,8 +1003,8 @@ void scContigoReadSuperLuckyDiceRules(void)
     fdScriptEnd();
 }
 
-// Felix reads the first of the two signs in the Lucky Dice tent: throw the dice on the table and
-// try to get the same numbers.
+// Felix reads the first of the two signs in the Lucky Dice tent: throw the dice
+// on the table and try to get the same numbers.
 void scContigoReadLuckyDiceRules(void)
 {
     Sint32 msg;
@@ -931,7 +1023,8 @@ void scContigoReadLuckyDiceRules(void)
     fdScriptEnd();
 }
 
-// Felix reads the second sign in the Lucky Dice tent: what pairs, triples and four of a kind win.
+// Felix reads the second sign in the Lucky Dice tent: what pairs, triples and
+// four of a kind win.
 void scContigoReadLuckyDicePairs(void)
 {
     Sint32 msg;
@@ -954,8 +1047,8 @@ void scContigoReadLuckyDicePairs(void)
     fdScriptEnd();
 }
 
-// Talking to the young woman by the slot machine in the Lucky Wheels tent offers a game for game
-// tickets (scContigoOfferLuckyWheels).
+// Talking to the young woman by the slot machine in the Lucky Wheels tent
+// offers a game for game tickets (scContigoOfferLuckyWheels).
 void scContigoTalkToWheelsAttendant(void)
 {
     fdScriptStart();
@@ -964,8 +1057,8 @@ void scContigoTalkToWheelsAttendant(void)
     fdScriptEnd();
 }
 
-// Felix reads the rules sign in the Lucky Wheels tent: five pulls of the lever, stars to hold a
-// wheel, and more lines for more tickets.
+// Felix reads the rules sign in the Lucky Wheels tent: five pulls of the lever,
+// stars to hold a wheel, and more lines for more tickets.
 void scContigoReadLuckyWheelsRules(void)
 {
     Sint32 msg;
@@ -983,13 +1076,14 @@ void scContigoReadLuckyWheelsRules(void)
     mnFieldMessageShow(msg + 3, FIELD_MESSAGE_ZOOM);
     // "You get 1 line for 1 game ticket, 3 lines for 2 tickets,"
     mnFieldMessageShow(msg + 4, FIELD_MESSAGE_ZOOM);
-    // "5 lines for 3 tickets, and 7 lines for 4 tickets. Use all your tickets..."
+    // "5 lines for 3 tickets, and 7 lines for 4 tickets. Use all your
+    // tickets..."
     mnFieldMessageShow(msg + 5, FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
-// Felix reads the prizes sign in the Lucky Wheels tent: shirts, rings and boots win their kind,
-// stars and hearts win items, and the Moon is wild.
+// Felix reads the prizes sign in the Lucky Wheels tent: shirts, rings and boots
+// win their kind, stars and hearts win items, and the Moon is wild.
 void scContigoReadLuckyWheelsPrizes(void)
 {
     Sint32 msg;
@@ -1013,8 +1107,9 @@ void scContigoReadLuckyWheelsPrizes(void)
     fdScriptEnd();
 }
 
-// On Felix's first visit, the man in a long robe between the Sanctum's middle and east steps asks
-// whether he has taken a good look at the Anemos geoglyph, and answers his yes or no.
+// On Felix's first visit, the man in a long robe between the Sanctum's middle
+// and east steps asks whether he has taken a good look at the Anemos geoglyph,
+// and answers his yes or no.
 void scContigoAskAboutGeoglyph(void)
 {
     fdScriptStart();
@@ -1025,9 +1120,10 @@ void scContigoAskAboutGeoglyph(void)
     fdScriptEnd();
 }
 
-// Talking to the boy walking about the middle of the village with a girl: he talks of the geoglyphs
-// and of the crater where the city of the Anemos is said to have stood, and Mind Read hears that he
-// will not believe it flew. He turns to Felix to talk, but not for Mind Read, and turns back after.
+// Talking to the boy walking about the middle of the village with a girl: he
+// talks of the geoglyphs and of the crater where the city of the Anemos is said
+// to have stood, and Mind Read hears that he will not believe it flew. He turns
+// to Felix to talk, but not for Mind Read, and turns back after.
 void scContigoTalkToDoubtingBoy(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -1039,27 +1135,34 @@ void scContigoTalkToDoubtingBoy(void)
     actor->sceneByte = CHILD_TALKED_TO;
     if (state->psynergy == 0)
     {
-        fdActorFaceActorById(ACTOR_BOY_DOUBTING_THE_LEGENDS, MainRoutineStateWork.leaderActorId, 0);
+        fdActorFaceActorById(ACTOR_BOY_DOUBTING_THE_LEGENDS,
+                             MainRoutineStateWork.leaderActorId,
+                             0);
         if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
-            // "I've seen a lot of weird things lately... Maybe I ought to listen..."
+            // "I've seen a lot of weird things lately... Maybe I ought to
+            // listen..."
             fdScriptSetMessageId((Sint32)MsgContigoIveSeenALotOf);
         else if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0)
-            // "That crater behind the village is supposed to be where the city of..."
+            // "That crater behind the village is supposed to be where the city
+            // of..."
             fdScriptSetMessageId((Sint32)MsgContigoThatCraterBehindTheVillage);
         else
-            // "If you want to get a look at the Anemos geoglyphs, you ought to go..."
+            // "If you want to get a look at the Anemos geoglyphs, you ought to
+            // go..."
             fdScriptSetMessageId((Sint32)MsgContigoIfYouWantToGet);
     }
     else
     {
         if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
-            // "Wait... The city of Anemos flew up into the sky? All right, that's..."
+            // "Wait... The city of Anemos flew up into the sky? All right,
+            // that's..."
             fdScriptSetMessageId((Sint32)MsgContigoWaitTheCityOfAnemos);
         else if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0)
             // "Cities flying up into the sky? I don't buy that for a second!"
             fdScriptSetMessageId((Sint32)MsgContigoCitiesFlyingUpIntoThe);
         else
-            // "The Anemos geoglyphs are the most amazing carvings I've ever seen..."
+            // "The Anemos geoglyphs are the most amazing carvings I've ever
+            // seen..."
             fdScriptSetMessageId((Sint32)MsgContigoTheAnemosGeoglyphsAreThe);
     }
     fdScriptShowMessageAndWait(ACTOR_BOY_DOUBTING_THE_LEGENDS, 0);
@@ -1069,9 +1172,10 @@ void scContigoTalkToDoubtingBoy(void)
     fdScriptEnd();
 }
 
-// Talking to the girl walking about the middle of the village with the boy: she talks of the wings
-// the village built and, once they are gone, of seeing the ship take off; Mind Read hears her
-// thoughts on the same. She turns to Felix to talk, but not for Mind Read, and turns back after.
+// Talking to the girl walking about the middle of the village with the boy: she
+// talks of the wings the village built and, once they are gone, of seeing the
+// ship take off; Mind Read hears her thoughts on the same. She turns to Felix
+// to talk, but not for Mind Read, and turns back after.
 void scContigoTalkAboutTheShip(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -1083,12 +1187,15 @@ void scContigoTalkAboutTheShip(void)
     actor->sceneByte = CHILD_TALKED_TO;
     if (state->psynergy == 0)
     {
-        fdActorFaceActorById(ACTOR_GIRL_ON_THE_SHIP, MainRoutineStateWork.leaderActorId, 0);
+        fdActorFaceActorById(
+            ACTOR_GIRL_ON_THE_SHIP, MainRoutineStateWork.leaderActorId, 0);
         if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
-            // "It wasn't what I expected, but seeing the ship take off was still..."
+            // "It wasn't what I expected, but seeing the ship take off was
+            // still..."
             fdScriptSetMessageId((Sint32)MsgContigoItWasntWhatIExpected);
         else
-            // "Our people have labored for some time to build the Wings of the..."
+            // "Our people have labored for some time to build the Wings of
+            // the..."
             fdScriptSetMessageId((Sint32)MsgContigoOurPeopleHaveLaboredFor);
     }
     else
@@ -1097,7 +1204,8 @@ void scContigoTalkAboutTheShip(void)
             // "All of those legends did nothing but build up people's..."
             fdScriptSetMessageId((Sint32)MsgContigoAllOfThoseLegendsDid);
         else
-            // "We built the Wings of Anemos out of materials we found in the..."
+            // "We built the Wings of Anemos out of materials we found in
+            // the..."
             fdScriptSetMessageId((Sint32)MsgContigoWeBuiltTheWingsOf);
     }
     fdScriptShowMessageAndWait(ACTOR_GIRL_ON_THE_SHIP, 0);
@@ -1109,37 +1217,42 @@ void scContigoTalkAboutTheShip(void)
 
 void fdTeleportPlaySparks(void);
 
-// Teleport cast on the carved stone circle in the middle of the village (metatiles (16, 50) and
-// (17, 50)): the village turns grey, the circle shimmers and sparks of coloured light rise, and the
-// party arrives on a circle like it in the Anemos Inner Sanctum.
+// Teleport cast on the carved stone circle in the middle of the village
+// (metatiles (16, 50) and (17, 50)): the village turns grey, the circle
+// shimmers and sparks of coloured light rise, and the party arrives on a circle
+// like it in the Anemos Inner Sanctum.
 void scContigoTeleportOut(void)
 {
     scTeleportStartShimmer();
     fdTeleportPlaySparks();
 
     MainRoutineStateWork.teleportState = TELEPORT_ARRIVING;
-    fdScriptSetDestination(SCENE_ANEMOS_INNER_SANCTUM_GATE, ANEMOS_INNER_SANCTUM_GATE_FROM_CONTIGO);
+    fdScriptSetDestination(SCENE_ANEMOS_INNER_SANCTUM_GATE,
+                           ANEMOS_INNER_SANCTUM_GATE_FROM_CONTIGO);
     fdScriptWait(40);
     scTeleportStopShimmer();
 }
 
-// Cyclone scatters the clump of weeds just west of the item shop, the west of the two houses south
-// of the Teleport circle (metatile (8, 56)), leaving bare ground. Each clump's script copies bare
-// ground from a metatile nearby over the clump's metatiles that Cyclone's whirl touched. Where the
-// ground is raised, as here, a clump is drawn some rows north of the metatile it answers on.
+// Cyclone scatters the clump of weeds just west of the item shop, the west of
+// the two houses south of the Teleport circle (metatile (8, 56)), leaving bare
+// ground. Each clump's script copies bare ground from a metatile nearby over
+// the clump's metatiles that Cyclone's whirl touched. Where the ground is
+// raised, as here, a clump is drawn some rows north of the metatile it answers
+// on.
 void scContigoScatterWeedsWestOfItemShop(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(3, 50, 1, 1, 8, 54, 0);
 }
 
-// Cyclone scatters the clump of weeds behind the inn, beside the tree stump where Shine is stuck
-// (metatiles (2, 45) and (3, 45)), leaving bare ground.
+// Cyclone scatters the clump of weeds behind the inn, beside the tree stump
+// where Shine is stuck (metatiles (2, 45) and (3, 45)), leaving bare ground.
 void scContigoScatterWeedsBehindInn(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(4, 43, 2, 1, 2, 43, 0);
 }
 
-// The scene's own name for fdTileCopiesCopyTouchedMetatiles, which the Bramble Seed's clump calls.
+// The scene's own name for fdTileCopiesCopyTouchedMetatiles, which the Bramble
+// Seed's clump calls.
 static __inline__ void scContigoCopyTouchedMetatiles(Sint32 srcX,
                                                      Sint32 srcZ,
                                                      Sint32 width,
@@ -1148,12 +1261,14 @@ static __inline__ void scContigoCopyTouchedMetatiles(Sint32 srcX,
                                                      Sint32 windowZ,
                                                      Sint32 layer)
 {
-    fdTileCopiesCopyTouchedMetatiles(srcX, srcZ, width, height, windowX, windowZ, layer);
+    fdTileCopiesCopyTouchedMetatiles(
+        srcX, srcZ, width, height, windowX, windowZ, layer);
 }
 
-// Cyclone scatters the clump of weeds beside the east wall of the house at the top of the hill
-// (metatile (17, 41)), and unless it was taken the Bramble Seed lies uncovered there. If Felix
-// stands on that very spot, he hops a step north off it.
+// Cyclone scatters the clump of weeds beside the east wall of the house at the
+// top of the hill (metatile (17, 41)), and unless it was taken the Bramble Seed
+// lies uncovered there. If Felix stands on that very spot, he hops a step north
+// off it.
 void scContigoScatterWeedsOverBrambleSeed(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1162,13 +1277,16 @@ void scContigoScatterWeedsOverBrambleSeed(void)
     if (syGameFlagGet(FLAG_CONTIGO_BRAMBLE_SEED_TAKEN) == 0)
     {
         fdActorSetPos(ACTOR_BRAMBLE_SEED, 280, 664);
-        if (FIELD_METATILE(leader->x.fixed) == 17 && FIELD_METATILE(leader->z.fixed) == 41)
+        if (FIELD_METATILE(leader->x.fixed) == 17
+            && FIELD_METATILE(leader->z.fixed) == 41)
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
             fdEffectSetAttached(MainRoutineStateWork.leaderActorId,
-                                ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-            fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 0, -16);
+                                ATTACHED_EFFECT_IN_FRONT
+                                    | ATTACHED_EFFECT_ONCE);
+            fdActorSetDestinationOffset(
+                MainRoutineStateWork.leaderActorId, 0, -16);
             leader->velocityY = toFIXED(6);
             fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
             fdScriptEnd();
@@ -1176,82 +1294,88 @@ void scContigoScatterWeedsOverBrambleSeed(void)
     }
 }
 
-// Cyclone scatters the clump of weeds against the west wall of the weapon and armor shop, east of
-// the Teleport circle (metatiles (23, 49) and (23, 50)), leaving bare ground.
+// Cyclone scatters the clump of weeds against the west wall of the weapon and
+// armor shop, east of the Teleport circle (metatiles (23, 49) and (23, 50)),
+// leaving bare ground.
 void scContigoScatterWeedsWestOfWeaponShop(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(29, 35, 1, 2, 23, 47, 0);
 }
 
-// Cyclone scatters the weeds just east of the village gate's east post (metatiles (29, 59) and (30,
+// Cyclone scatters the weeds just east of the village gate's east post
+// (metatiles (29, 59) and (30,
 // 58) to (30, 60)), leaving bare ground.
 void scContigoScatterWeedsByGate(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(32, 55, 2, 3, 29, 58, 0);
 }
 
-// Cyclone scatters the clump of weeds below the Lucky Wheels tent, at the edge of the slope
-// (metatile (3, 58)), leaving bare ground.
+// Cyclone scatters the clump of weeds below the Lucky Wheels tent, at the edge
+// of the slope (metatile (3, 58)), leaving bare ground.
 void scContigoScatterWeedsBelowLuckyWheels(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(3, 60, 1, 1, 3, 56, 0);
 }
 
-// Cyclone scatters the western of the two clumps of weeds on top of the cliff south of the item
-// shop (metatiles (7, 60) and (8, 60)), leaving bare ground.
+// Cyclone scatters the western of the two clumps of weeds on top of the cliff
+// south of the item shop (metatiles (7, 60) and (8, 60)), leaving bare ground.
 void scContigoScatterWeedsOnCliffWest(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(7, 62, 2, 1, 7, 58, 0);
 }
 
-// Cyclone scatters the eastern of the two clumps of weeds on top of the cliff south of the item
-// shop (metatiles (10, 61) and (11, 61)), leaving bare ground.
+// Cyclone scatters the eastern of the two clumps of weeds on top of the cliff
+// south of the item shop (metatiles (10, 61) and (11, 61)), leaving bare
+// ground.
 void scContigoScatterWeedsOnCliffEast(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(10, 63, 2, 1, 10, 59, 0);
 }
 
-// Cyclone scatters the top row of the big weed patch east of the village gate (metatiles (40, 57)
-// to (42, 57)), leaving bare ground. The patch's five rows each have a script, and they and the
-// weeds by the gate take their bare ground from a metatile between the gate and the patch.
+// Cyclone scatters the top row of the big weed patch east of the village gate
+// (metatiles (40, 57) to (42, 57)), leaving bare ground. The patch's five rows
+// each have a script, and they and the weeds by the gate take their bare ground
+// from a metatile between the gate and the patch.
 void scContigoScatterWeedPatchTopRow(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(32, 55, 3, 1, 40, 57, 0);
 }
 
-// Cyclone scatters the second row from the top of the big weed patch east of the village gate
-// (metatiles (39, 58) to (43, 58)), leaving bare ground.
+// Cyclone scatters the second row from the top of the big weed patch east of
+// the village gate (metatiles (39, 58) to (43, 58)), leaving bare ground.
 void scContigoScatterWeedPatchSecondRow(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(32, 55, 5, 1, 39, 58, 0);
 }
 
-// Cyclone scatters the middle row of the big weed patch east of the village gate, either side of
-// the open gap where Salt hides (metatiles (39, 59), (40, 59), (42, 59) and (43, 59)), leaving bare
-// ground.
+// Cyclone scatters the middle row of the big weed patch east of the village
+// gate, either side of the open gap where Salt hides (metatiles (39, 59), (40,
+// 59), (42, 59) and (43, 59)), leaving bare ground.
 void scContigoScatterWeedPatchMiddleRow(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(32, 55, 5, 1, 39, 59, 0);
 }
 
-// Cyclone scatters the second row from the bottom of the big weed patch east of the village gate
-// (metatiles (39, 60) to (43, 60)), leaving bare ground.
+// Cyclone scatters the second row from the bottom of the big weed patch east of
+// the village gate (metatiles (39, 60) to (43, 60)), leaving bare ground.
 void scContigoScatterWeedPatchFourthRow(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(32, 55, 5, 1, 39, 60, 0);
 }
 
-// Cyclone scatters the bottom row of the big weed patch east of the village gate (metatiles (40,
+// Cyclone scatters the bottom row of the big weed patch east of the village
+// gate (metatiles (40,
 // 61) to (42, 61)), leaving bare ground.
 void scContigoScatterWeedPatchBottomRow(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(32, 55, 3, 1, 40, 61, 0);
 }
 
-// Nothing visible happens when Felix walks south from the middle of the village into its south
-// part, on one of the three ways in: west of the item shop, between it and the house beside it, or
-// east of that house (metatiles (5, 55) to (8, 55), (14, 55) and (18, 57) to (20, 57)). From then
-// on the view follows him east past the village gate to the big weed patch, where it stopped just
+// Nothing visible happens when Felix walks south from the middle of the village
+// into its south part, on one of the three ways in: west of the item shop,
+// between it and the house beside it, or east of that house (metatiles (5, 55)
+// to (8, 55), (14, 55) and (18, 57) to (20, 57)). From then on the view follows
+// him east past the village gate to the big weed patch, where it stopped just
 // past the gate before. FLAG_WHOLE_VILLAGE_IN_VIEW marks the wider view.
 void scContigoWidenCameraBounds(void)
 {
@@ -1259,24 +1383,26 @@ void scContigoWidenCameraBounds(void)
     syGameFlagSet(FLAG_WHOLE_VILLAGE_IN_VIEW);
 }
 
-// Nothing visible happens when Felix walks back north from the village's south part into its
-// middle, on one of the three ways (metatiles (4, 54) to (8, 54), (14, 54) and (18, 56) to (20,
-// 56)); the view stops at the village gate again, and FLAG_WHOLE_VILLAGE_IN_VIEW is cleared.
+// Nothing visible happens when Felix walks back north from the village's south
+// part into its middle, on one of the three ways (metatiles (4, 54) to (8, 54),
+// (14, 54) and (18, 56) to (20, 56)); the view stops at the village gate again,
+// and FLAG_WHOLE_VILLAGE_IN_VIEW is cleared.
 void scContigoNarrowCameraBounds(void)
 {
     fdSetCameraBounds(0, toFIXED(512), toFIXED(512), toFIXED(1024));
     syGameFlagClear(FLAG_WHOLE_VILLAGE_IN_VIEW);
 }
 
-// The cue scContigoScoopForSalt raises once Salt has popped up, which runs scContigoSaltJoinsParty.
+// The cue scContigoScoopForSalt raises once Salt has popped up, which runs
+// scContigoSaltJoinsParty.
 typedef enum CONTIGO_RAISED_CUE
 {
     RAISED_SALT_FOUND = 200
 } CONTIGO_RAISED_CUE;
 
-// Scoop cast in the open gap in the middle of the big weed patch east of the village gate (metatile
-// (41, 59)): until the party has Salt, the Venus Djinni pops up there, turns to Felix and joins the
-// party.
+// Scoop cast in the open gap in the middle of the big weed patch east of the
+// village gate (metatile (41, 59)): until the party has Salt, the Venus Djinni
+// pops up there, turns to Felix and joins the party.
 void scContigoScoopForSalt(void)
 {
     if (!syGameFlagGet(FLAG_DJINNI(DJINNI_SALT)))
@@ -1293,12 +1419,14 @@ void scContigoScoopForSalt(void)
     }
 }
 
-// Felix casts Reveal anywhere at the geoglyph or the Sanctum's front: the carved wall at the head
-// of the Sanctum's main steps shows as a dark open doorway, its middle door, and while Reveal lasts
-// walking north into it (metatiles (48, 19) and (49, 19)) leads inside, on the way to the Dragon
-// Skin's chest. The open door is the picture the unused scContigoEnterSanctumMiddleDoor would open
-// it with; the doorway's exit metatiles are kept out of reach at the top of the map, (48, 1), and
-// copied into place.
+// Felix casts Reveal anywhere at the geoglyph or the Sanctum's front: the
+// carved wall at the head of the Sanctum's main steps shows as a dark open
+// doorway, its middle door, and while Reveal lasts walking north into it
+// (metatiles (48, 19) and (49, 19)) leads inside, on the way to the Dragon
+// Skin's chest. The open door is the picture the unused
+// scContigoEnterSanctumMiddleDoor would open it with; the doorway's exit
+// metatiles are kept out of reach at the top of the map, (48, 1), and copied
+// into place.
 void scContigoRevealMiddleDoor(void)
 {
     fdMapGridCopyMetatilesTo(27, 4, 48, 12, 1, 2);
@@ -1306,8 +1434,8 @@ void scContigoRevealMiddleDoor(void)
     fdMapGridCopyMetatileAttributes(48, 1, 2, 1, 48, 19);
 }
 
-// As Reveal fades in front of the Sanctum, its middle door shows shut again and walking into it
-// leads nowhere.
+// As Reveal fades in front of the Sanctum, its middle door shows shut again and
+// walking into it leads nowhere.
 void scContigoHideMiddleDoor(void)
 {
     fdMapGridCopyMetatilesTo(27, 8, 48, 12, 1, 2);
@@ -1315,10 +1443,11 @@ void scContigoHideMiddleDoor(void)
     fdMapGridCopyMetatileAttributes(48, 0, 2, 1, 48, 19);
 }
 
-// Force cast on the tree stump behind the inn, where Shine is stuck: the ground shakes with a
-// thump, a ring of dust bursts out of the stump, and Shine leaps out and lands just north-west of
-// it, Felix hopping aside if it lands on him. Force comes only with the Orb of Force, carried over
-// from The Broken Seal in a linked game.
+// Force cast on the tree stump behind the inn, where Shine is stuck: the ground
+// shakes with a thump, a ring of dust bursts out of the stump, and Shine leaps
+// out and lands just north-west of it, Felix hopping aside if it lands on him.
+// Force comes only with the Orb of Force, carried over from The Broken Seal in
+// a linked game.
 void scContigoForceFreesDjinni(void)
 {
     ACTOR         *actor = fdActorGetById(ACTOR_SHINE);
@@ -1366,15 +1495,17 @@ void scContigoForceFreesDjinni(void)
         fdActorMoveToAndWait(MainRoutineStateWork.leaderActorId, 68, 680);
     }
     fdMapGridSetShake(0, 0, 0);
-    fdActorTurnToFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_SHINE, 0);
+    fdActorTurnToFaceEachOther(
+        MainRoutineStateWork.leaderActorId, ACTOR_SHINE, 0);
     fdScriptWait(10);
     syGameFlagSet(FLAG_SHINE_FREED);
     fdScriptEnd();
 }
 
-// Once Jupiter Lighthouse's beacon is lit, while the villagers are away transporting the wings: the
-// doors of the item shop, the house beside it, the weapon and armor shop and the baby's house north
-// of it show shut, and trying one says it is locked (scShowEntranceLocked).
+// Once Jupiter Lighthouse's beacon is lit, while the villagers are away
+// transporting the wings: the doors of the item shop, the house beside it, the
+// weapon and armor shop and the baby's house north of it show shut, and trying
+// one says it is locked (scShowEntranceLocked).
 void scContigoLockDoors(void)
 {
     fdMapGridCopyMetatilesTo(0, 1, 26, 42, 1, 2);
@@ -1399,8 +1530,8 @@ void scContigoPlaceWingPart(Sint32 id)
     actor->y.fixed         = toFIXED(64);
 }
 
-// Lays out the wings' parts by the geoglyph: each frame and feather shows its own piece and lies
-// flat, and the loose parts block the way.
+// Lays out the wings' parts by the geoglyph: each frame and feather shows its
+// own piece and lies flat, and the loose parts block the way.
 void scContigoSetUpWingParts(void)
 {
     fdActorSetAnimationById(ACTOR_WING_FRAME_A, 0);
@@ -1438,9 +1569,10 @@ void scContigoSetUpWingParts(void)
     fdActorSetAnimationById(ACTOR_LOOSE_PART_G, 0);
 }
 
-// The Lucky Wheels attendant asks whether Felix will use his game tickets, warns when the party has
-// little room for prizes, and sends it to the slot machine; returning is nonzero as the party comes
-// back from a game, when she asks only whether to keep playing.
+// The Lucky Wheels attendant asks whether Felix will use his game tickets,
+// warns when the party has little room for prizes, and sends it to the slot
+// machine; returning is nonzero as the party comes back from a game, when she
+// asks only whether to keep playing.
 void scContigoOfferLuckyWheels(Sint32 returning)
 {
     Sint32 tickets = gmPartyInventoryCountItem(ITEM_GAME_TICKET);
@@ -1462,9 +1594,12 @@ void scContigoOfferLuckyWheels(Sint32 returning)
         }
         fdScriptSetMessageId(msg + 2);
         mnMessageArgumentPush(tickets, MESSAGE_ARGUMENT_NUMBER);
-        // "You have ... game ticket, Felix. Would you like to use these tickets?"
+        // "You have ... game ticket, Felix. Would you like to use these
+        // tickets?"
         fdMessageShowAtActor(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
-        if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == NO)
+        if (fdScriptAskYesNoWithActorAnimation(
+                MainRoutineStateWork.leaderActorId, 0)
+            == NO)
         {
             // "The rules are listed on the sign. Take a look, take a look."
             fdScriptShowMessageAndWait(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
@@ -1480,11 +1615,14 @@ void scContigoOfferLuckyWheels(Sint32 returning)
         else if (room <= 6)
         {
             fdScriptSetMessageId(msg + 5);
-            // "If you win anything, you might not be able to take it with you..."
+            // "If you win anything, you might not be able to take it with
+            // you..."
             fdMessageShowAtActor(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
         }
         if (room <= 6
-            && fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == NO)
+            && fdScriptAskYesNoWithActorAnimation(
+                   MainRoutineStateWork.leaderActorId, 0)
+                   == NO)
         {
             fdScriptSetMessageId((Sint32)MsgContigoThenGetRidOfSome);
             // "Then get rid of some items and come again."
@@ -1504,7 +1642,8 @@ void scContigoOfferLuckyWheels(Sint32 returning)
         fdScriptSetMessageId((Sint32)MsgContigoTooBadWouldYouLike);
         // "Too bad... Would you like to use your tickets to keep playing?"
         fdMessageShowAtActor(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
-        // Isaac, not the leader as above, is to nod or shake his head, and he is not on stage.
+        // Isaac, not the leader as above, is to nod or shake his head, and he
+        // is not on stage.
         if (fdScriptAskYesNoWithActorAnimation(ACTOR_ISAAC, 0) == NO)
         {
             fdScriptSetMessageId((Sint32)MsgContigoComeAgain);
@@ -1520,11 +1659,13 @@ void scContigoOfferLuckyWheels(Sint32 returning)
     syGameFlagSet(FLAG_LEFT_FOR_A_GAME);
     sySynch(1);
     fdScriptLeaveFor(ENGINE_LUCKY_WHEELS, 0);
-    fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE, ENTRANCE_FROM_LUCKY_WHEELS);
+    fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE,
+                                      ENTRANCE_FROM_LUCKY_WHEELS);
 }
 
-// The prize for an icon matched on the Lucky Wheels: one of the icon's three, never the one it gave
-// last; the Moon picks an icon at random, and a negative icon gives nothing.
+// The prize for an icon matched on the Lucky Wheels: one of the icon's three,
+// never the one it gave last; the Moon picks an icon at random, and a negative
+// icon gives nothing.
 Sint32 scContigoSelectLuckyWheelsPrize(Sint32 icon)
 {
     MAIN_ROUTINE_STATE *state;
@@ -1536,9 +1677,10 @@ Sint32 scContigoSelectLuckyWheelsPrize(Sint32 icon)
         return 0;
     if (icon == WHEELS_ICON_MOON)
         icon = (Sint32)(syRandomBelow(WHEELS_PRIZE_ICONS));
-    state   = &MainRoutineStateWork;
-    cursor  = state->wheelsPrizeCursors[icon];
-    variant = (cursor + (Sint32)(syRandomBelow(2)) + 4) % WHEELS_PRIZES_PER_ICON;
+    state  = &MainRoutineStateWork;
+    cursor = state->wheelsPrizeCursors[icon];
+    variant =
+        (cursor + (Sint32)(syRandomBelow(2)) + 4) % WHEELS_PRIZES_PER_ICON;
     state->wheelsPrizeCursors[icon] = variant;
     // The icon's three prizes start at icon * WHEELS_PRIZES_PER_ICON.
     index                           = icon * 2;
@@ -1546,8 +1688,8 @@ Sint32 scContigoSelectLuckyWheelsPrize(Sint32 icon)
     return ContigoWheelsPrizes[index + icon + variant];
 }
 
-// The dice games cost 10 coins for each level of the party's average level; a win of 5,000 coins or
-// more, or of 20,000, is greeted with a bigger jingle.
+// The dice games cost 10 coins for each level of the party's average level; a
+// win of 5,000 coins or more, or of 20,000, is greeted with a bigger jingle.
 enum
 {
     LUCKY_DICE_COINS_PER_LEVEL = 10,
@@ -1555,8 +1697,9 @@ enum
     LUCKY_DICE_LARGE_WIN       = 20000
 };
 
-// Talking to the young man running the Lucky Dice tent offers a game, at 10 coins for each level of
-// the party's average level: "Hey, buddy, wanna try yer luck at the dice?"
+// Talking to the young man running the Lucky Dice tent offers a game, at 10
+// coins for each level of the party's average level: "Hey, buddy, wanna try yer
+// luck at the dice?"
 void scContigoOfferLuckyDice(void)
 {
     Uint32 price = gmPartyGetAverageLevel() * LUCKY_DICE_COINS_PER_LEVEL;
@@ -1572,10 +1715,12 @@ void scContigoOfferLuckyDice(void)
     }
     fdScriptSetMessageId((Sint32)MsgContigoHeyBuddyWannaTryYer);
     mnMessageArgumentPush(price, MESSAGE_ARGUMENT_NUMBER);
-    // "Hey, buddy, wanna try yer luck at the dice? It's coin to play." Yes: "OK! Then take the
-    // dice." No: "No? Oh, well. Who's next?"
+    // "Hey, buddy, wanna try yer luck at the dice? It's coin to play." Yes:
+    // "OK! Then take the dice." No: "No? Oh, well. Who's next?"
     fdMessageShowAtActor(ACTOR_LUCKY_DICE_ATTENDANT, 0);
-    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == YES)
+    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId,
+                                           0)
+        == YES)
     {
         *(Sint32 *)SceneStateWork = MainRoutineStateWork.coins;
         // FAKEMATCH(dead): tests of the coins, never above COIN_MAX, around a
@@ -1592,7 +1737,8 @@ void scContigoOfferLuckyDice(void)
         syGameFlagSet(FLAG_LEFT_FOR_A_GAME);
         sySynch(1);
         fdScriptLeaveFor(ENGINE_LUCKY_DICE, 0);
-        fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE, ENTRANCE_FROM_LUCKY_DICE);
+        fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE,
+                                          ENTRANCE_FROM_LUCKY_DICE);
     }
     else
     {
@@ -1603,9 +1749,9 @@ void scContigoOfferLuckyDice(void)
     fdScriptEnd();
 }
 
-// Talking to the young man running the Super Lucky Dice tent offers a game at the same price as
-// Lucky Dice, which his offer does not say: "Welcome, welcome, step right up! Care for a round of
-// Super Lucky Dice?"
+// Talking to the young man running the Super Lucky Dice tent offers a game at
+// the same price as Lucky Dice, which his offer does not say: "Welcome,
+// welcome, step right up! Care for a round of Super Lucky Dice?"
 void scContigoOfferSuperLuckyDice(void)
 {
     Uint32 price = gmPartyGetAverageLevel() * LUCKY_DICE_COINS_PER_LEVEL;
@@ -1614,18 +1760,21 @@ void scContigoOfferSuperLuckyDice(void)
     fdScriptEndLastingPsynergy(0);
     if (MainRoutineStateWork.coins < price)
     {
-        // Shown at the Lucky Dice attendant, who stands in the next tent: the box opens at the top
-        // of the screen as his welcome does, a little further right.
+        // Shown at the Lucky Dice attendant, who stands in the next tent: the
+        // box opens at the top of the screen as his welcome does, a little
+        // further right.
         fdScriptSetMessageId((Sint32)MsgContigoSorryPalButYouveGotta);
         // "Sorry, pal, but you've gotta have more coins to play."
         fdMessageShowAtActor(ACTOR_LUCKY_DICE_ATTENDANT, 0);
         return;
     }
     fdScriptSetMessageId((Sint32)MsgContigoWelcomeWelcomeStepRightUp);
-    // "Welcome, welcome, step right up! Care for a round of Super Lucky Dice?" Yes: "OK, then let
-    // 'em roll!" No: "Oh really? That's a shame!"
+    // "Welcome, welcome, step right up! Care for a round of Super Lucky Dice?"
+    // Yes: "OK, then let 'em roll!" No: "Oh really? That's a shame!"
     fdMessageShowAtActor(ACTOR_SUPER_LUCKY_DICE_ATTENDANT, 0);
-    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == YES)
+    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId,
+                                           0)
+        == YES)
     {
         *(Sint32 *)SceneStateWork = MainRoutineStateWork.coins;
         // FAKEMATCH(dead): tests of the coins, never above COIN_MAX, around a
@@ -1642,7 +1791,8 @@ void scContigoOfferSuperLuckyDice(void)
         syGameFlagSet(FLAG_LEFT_FOR_A_GAME);
         sySynch(1);
         fdScriptLeaveFor(ENGINE_SUPER_LUCKY_DICE, 0);
-        fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE, ENTRANCE_FROM_SUPER_LUCKY_DICE);
+        fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE,
+                                          ENTRANCE_FROM_SUPER_LUCKY_DICE);
     }
     else
     {
@@ -1653,8 +1803,8 @@ void scContigoOfferSuperLuckyDice(void)
     fdScriptEnd();
 }
 
-// Draws an actor at seven tenths of its size, as the geoglyph's and the dice hall's signs are
-// drawn.
+// Draws an actor at seven tenths of its size, as the geoglyph's and the dice
+// hall's signs are drawn.
 void scContigoShrinkActor(Sint32 id)
 {
     ACTOR *actor  = fdActorGetById(id);
@@ -1664,9 +1814,12 @@ void scContigoShrinkActor(Sint32 id)
     actor->radius = 8;
 }
 
-// A thump, and the door at the head of the Sanctum's steps shows open; Felix walks slowly in
-// through it and the screen fades out.
-void scContigoOpenSanctumDoor(Sint32 srcX, Sint32 srcY, Sint32 doorX, Sint32 doorY)
+// A thump, and the door at the head of the Sanctum's steps shows open; Felix
+// walks slowly in through it and the screen fades out.
+void scContigoOpenSanctumDoor(Sint32 srcX,
+                              Sint32 srcY,
+                              Sint32 doorX,
+                              Sint32 doorY)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1675,42 +1828,48 @@ void scContigoOpenSanctumDoor(Sint32 srcX, Sint32 srcY, Sint32 doorX, Sint32 doo
         Sint32 width  = 1;
         Sint32 height = 2;
 
-        fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, doorX, doorY, width, height);
-        fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY + 2, doorX + 1, doorY, width, height);
+        fdMapGridCopyMetatileTilesIndicesRect(
+            srcX, srcY, doorX, doorY, width, height);
+        fdMapGridCopyMetatileTilesIndicesRect(
+            srcX, srcY + 2, doorX + 1, doorY, width, height);
     }
     fdScriptWait(20);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
-    fdActorSetMovementTypeById(MainRoutineStateWork.leaderActorId, ContigoEnterSanctumDoorScript);
+    fdActorSetMovementTypeById(MainRoutineStateWork.leaderActorId,
+                               ContigoEnterSanctumDoorScript);
     sySynch(12);
     sySoundPlay(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
 }
 
-// Felix walks up the Sanctum's west steps into its door (metatiles (42, 20) and (43, 20)): it opens
-// with a thump, he walks in, and he arrives in a small stone room of the Sanctum with dragon
-// statues.
+// Felix walks up the Sanctum's west steps into its door (metatiles (42, 20) and
+// (43, 20)): it opens with a thump, he walks in, and he arrives in a small
+// stone room of the Sanctum with dragon statues.
 void scContigoEnterSanctumWestDoor(void)
 {
     scContigoOpenSanctumDoor(27, 0, 42, 13);
-    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTH);
+    syImportScriptSetExitRequest(
+        CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTH);
 }
 
-// Unused: the same for the Sanctum's middle door, which Reveal opens as a plain exit instead
-// (scContigoRevealMiddleDoor).
+// Unused: the same for the Sanctum's middle door, which Reveal opens as a plain
+// exit instead (scContigoRevealMiddleDoor).
 UNUSED void scContigoEnterSanctumMiddleDoor(void)
 {
     scContigoOpenSanctumDoor(27, 4, 48, 12);
-    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTHEAST);
+    syImportScriptSetExitRequest(
+        CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTHEAST);
 }
 
-// Felix walks up the Sanctum's east steps into its door (metatiles (54, 20) and (55, 20)): it opens
-// with a thump, he walks in, and he arrives in a small stone room of the Sanctum with dragon
-// statues.
+// Felix walks up the Sanctum's east steps into its door (metatiles (54, 20) and
+// (55, 20)): it opens with a thump, he walks in, and he arrives in a small
+// stone room of the Sanctum with dragon statues.
 void scContigoEnterSanctumEastDoor(void)
 {
     scContigoOpenSanctumDoor(27, 0, 54, 13);
-    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_SOUTH);
+    syImportScriptSetExitRequest(
+        CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_SOUTH);
 }
 
 extern Uint32                              ContigoJennaReunionScript[];
@@ -1722,10 +1881,11 @@ SPARKLE_STATE ContigoSparkleState BSS_DATA ALIGNED(16);
 void scContigoStartSparkle(ACTOR *actor, SPARKLE_STATE *state);
 void scContigoStopSparkle(ACTOR *actor);
 
-// Walking into the house at the top of the hill once Jupiter Lighthouse's beacon is lit: Isaac,
-// Garet, Mia and Ivan are waiting, and the reunion begins (scContigoInitShops). The two parties
-// make peace, Kraden tells why Felix has been lighting the beacons, and Hamma comes to send them
-// all to Mars Lighthouse as one party.
+// Walking into the house at the top of the hill once Jupiter Lighthouse's
+// beacon is lit: Isaac, Garet, Mia and Ivan are waiting, and the reunion begins
+// (scContigoInitShops). The two parties make peace, Kraden tells why Felix has
+// been lighting the beacons, and Hamma comes to send them all to Mars
+// Lighthouse as one party.
 void scContigoTheReunion(void)
 {
     ACTOR *hamma;
@@ -1775,7 +1935,8 @@ void scContigoTheReunion(void)
     fdActorSetAnimationById(ACTOR_GARET, ANIM_NOD);
     // "All right, let's hear what he has to say for himself!"
     fdScriptShowMessageAndWait(ACTOR_GARET, 0);
-    fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JENNA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(20);
     // "What can we say, Isaac? Has Felix ever harmed you? Have we ever..."
     fdScriptShowMessageAndWait(ACTOR_JENNA, 0);
@@ -1788,7 +1949,8 @@ void scContigoTheReunion(void)
     fdActorSetAnimationById(ACTOR_IVAN, ANIM_SHAKE_HEAD);
     // "Isaac's been worrying about Jenna nonstop since this nightmare..."
     fdScriptShowMessageAndWait(ACTOR_IVAN, 0);
-    fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PIERS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "She was afraid that if we met, we would be forced to fight... She..."
     fdScriptShowMessageAndWait(ACTOR_PIERS, 0);
     scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
@@ -1888,7 +2050,8 @@ void scContigoTheReunion(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
-    answer = fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    answer = fdScriptAskYesNoWithActorAnimation(
+        MainRoutineStateWork.leaderActorId, 0);
     if (answer == YES)
     {
         fdActorWaitForAnimationChange(MainRoutineStateWork.leaderActorId);
@@ -1925,7 +2088,8 @@ void scContigoTheReunion(void)
     fdScriptShowMessageAndWait(ACTOR_ISAAC, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_SOUTHWEST);
     fdActorSetAnimationById(ACTOR_PIERS, ANIM_SHAKE_HEAD);
-    // "King Hydros, ruler of Lemuria, says that our world is steadily shrinking."
+    // "King Hydros, ruler of Lemuria, says that our world is steadily
+    // shrinking."
     fdScriptShowMessageAndWait(ACTOR_PIERS, 0);
     fdActorFaceDirectionById(ACTOR_ISAAC, FACING_EAST, 0);
     fdActorFaceDirectionById(ACTOR_GARET, FACING_EAST, 0);
@@ -1936,7 +2100,8 @@ void scContigoTheReunion(void)
     scFieldActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_WEST);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
-    // "Elemental energy drives the growth of civilization. Without it, we and..."
+    // "Elemental energy drives the growth of civilization. Without it, we
+    // and..."
     fdScriptShowMessageAndWait(ACTOR_SHEBA, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTH, 20);
@@ -1948,7 +2113,8 @@ void scContigoTheReunion(void)
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 40);
     // "According to my research, that seems to be the case."
     fdScriptShowMessageAndWait(ACTOR_KRADEN, 0);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(20);
     // "But...once the lighthouses are all lit, you said the world would end..."
     fdScriptShowMessageAndWait(ACTOR_GARET, 0);
@@ -1958,21 +2124,27 @@ void scContigoTheReunion(void)
     // "Wait for the end of the world to come or wind up accidentally..."
     fdScriptShowMessageAndWait(ACTOR_ISAAC, 0);
     fdActorSetAnimationById(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
-    // "Nothing is certain. There is no way to prevent the world from reaching..."
+    // "Nothing is certain. There is no way to prevent the world from
+    // reaching..."
     fdScriptShowMessageAndWait(ACTOR_KRADEN, 0);
-    // "However, we can fight to save the world from withering away due to the..."
+    // "However, we can fight to save the world from withering away due to
+    // the..."
     fdScriptShowMessageAndWait(ACTOR_KRADEN, 0);
     fdActorFaceDirectionAndWait(ACTOR_GARET, FACING_SOUTHEAST);
-    // "And, Felix, you knew this? You were helping them because you knew what..."
+    // "And, Felix, you knew this? You were helping them because you knew
+    // what..."
     fdScriptOpenMessage(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
-    answer = fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    answer = fdScriptAskYesNoWithActorAnimation(
+        MainRoutineStateWork.leaderActorId, 0);
     if (answer == YES)
     {
         fdActorWaitForAnimationChange(MainRoutineStateWork.leaderActorId);
-        fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         // "You're a lot smarter than I remember you being..."
         fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
         FieldStateWork->msg++;
@@ -2001,7 +2173,8 @@ void scContigoTheReunion(void)
     sySoundPlay(MUS_SILENCE);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_HAMMA), SPRITE_COLOR_HIDDEN);
     angle = FACING_NORTH_NORTHWEST;
-    fdActorSetHorizontalPosAndAngleWithTerrain(ACTOR_HAMMA, toFIXED(160), toFIXED(466), angle);
+    fdActorSetHorizontalPosAndAngleWithTerrain(
+        ACTOR_HAMMA, toFIXED(160), toFIXED(466), angle);
     sySynch(1);
     // "Now that we know all of this, shouldn't we be going?"
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
@@ -2051,13 +2224,23 @@ void scContigoTheReunion(void)
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHEAST);
     fdActorSetAnimationById(ACTOR_ISAAC, ANIM_NOD);
     fdScriptWait(10);
-    // Isaac: "We met at the temple on the edge of the Lamakan Desert...", and Hamma at once: "I'm
-    // Hamma, descendant of the Anemos."
-    scFieldScriptShowTwoMessagesAndWait(
-        ACTOR_ISAAC, 5, 5, 8, 10, ACTOR_HAMMA, 9, 20, 18, REUNION_HAMMA_PORTRAIT_Y, 10);
+    // Isaac: "We met at the temple on the edge of the Lamakan Desert...", and
+    // Hamma at once: "I'm Hamma, descendant of the Anemos."
+    scFieldScriptShowTwoMessagesAndWait(ACTOR_ISAAC,
+                                        5,
+                                        5,
+                                        8,
+                                        10,
+                                        ACTOR_HAMMA,
+                                        9,
+                                        20,
+                                        18,
+                                        REUNION_HAMMA_PORTRAIT_Y,
+                                        10);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_SOUTHEAST, 0);
-    scFieldActorShowEmote(
-        MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    scFieldActorShowEmote(MainRoutineStateWork.leaderActorId,
+                          EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                          0);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -2069,7 +2252,8 @@ void scContigoTheReunion(void)
     fdActorSetAnimationById(ACTOR_HAMMA, ANIM_NOD);
     // "I was born in Contigo, and I inherited the power of the Anemos."
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(20);
     // "Hey... We just got into Contigo, and we found out this is where Ivan..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
@@ -2105,14 +2289,16 @@ void scContigoTheReunion(void)
     fdActorFaceDirection(ACTOR_ISAAC, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTHEAST, 0);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHWEST, 0);
     fdActorSetAnimationById(ACTOR_HAMMA, ANIM_SHAKE_HEAD);
     // "You must hurry to Mars Lighthouse. Ignite its beacon, before all of..."
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
-    // "Mars Lighthouse? Agatio has the Mars Star. He's on his way to light it..."
+    // "Mars Lighthouse? Agatio has the Mars Star. He's on his way to light
+    // it..."
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
     scContigoStartSparkle(hamma, &ContigoSparkleState);
     fdScriptWait(80);
@@ -2120,7 +2306,8 @@ void scContigoTheReunion(void)
     fdActorSetAnimationAndWait(ACTOR_HAMMA, ANIM_SHAKE_HEAD);
     // "I doubt they will be able to light the Mars beacon..."
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
-    fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PIERS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "Why's that?"
     fdScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     scContigoStartSparkle(hamma, &ContigoSparkleState);
@@ -2130,15 +2317,22 @@ void scContigoTheReunion(void)
     fdActorSetAnimationById(ACTOR_HAMMA, ANIM_SHAKE_HEAD);
     // "There is a powerful force that does not want to see Mars rekindled."
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
-    fdActorSetAttachedEffect(ACTOR_ISAAC, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_ISAAC,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MIA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_SHEBA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JENNA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PIERS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_SHEBA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IVAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(20);
     fdActorFaceDirectionAndRefreshById(ACTOR_HAMMA, angle);
     fdActorSetAnimationById(ACTOR_HAMMA, ANIM_SHAKE_HEAD);
@@ -2166,7 +2360,8 @@ void scContigoTheReunion(void)
     scFieldActorShowEmote(ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
     // "I had hoped that you would feel that way..."
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
-    // "I've prepared a gift for you, to aid you on your way to Mars Lighthouse."
+    // "I've prepared a gift for you, to aid you on your way to Mars
+    // Lighthouse."
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
     fdActorSetAnimationById(ACTOR_HAMMA, ANIM_NOD);
     // "I must leave you now, but we will meet at the inlet."
@@ -2180,7 +2375,8 @@ void scContigoTheReunion(void)
     fdCameraWaitForArrival();
     gmPlayMusic();
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
-    // "I'm sorry we left Venus Lighthouse without seeing you... I'm sorry for..."
+    // "I'm sorry we left Venus Lighthouse without seeing you... I'm sorry
+    // for..."
     fdScriptShowMessageAndWait(ACTOR_JENNA, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTH, 20);
@@ -2194,8 +2390,10 @@ void scContigoTheReunion(void)
     // "Maybe when this is all over, we can all go on a trip together."
     fdScriptShowMessageAndWait(ACTOR_JENNA, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_NORTHWEST);
-    fdActorSetAttachedEffect(ACTOR_SHEBA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    // "Hey, Jenna, you sure seem calm, considering that we're racing to meet..."
+    fdActorSetAttachedEffect(ACTOR_SHEBA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    // "Hey, Jenna, you sure seem calm, considering that we're racing to
+    // meet..."
     fdScriptShowMessageAndWait(ACTOR_SHEBA, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
     scFieldActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
@@ -2206,7 +2404,8 @@ void scContigoTheReunion(void)
     // "Me too, Mia... We could not have stood divided against a common foe."
     fdScriptShowMessageAndWait(ACTOR_PIERS, 0);
     scFieldActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
-    // "Yeah, I guess I'm a little happy that we're not going to have to beat..."
+    // "Yeah, I guess I'm a little happy that we're not going to have to
+    // beat..."
     fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTH);
     fdActorSetAnimationById(ACTOR_ISAAC, ANIM_NOD);
@@ -2216,12 +2415,16 @@ void scContigoTheReunion(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 20);
     // "Aren't you happy?"
     fdMessageShowAtActor(ACTOR_JENNA, 0);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == YES)
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
+    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId,
+                                           0)
+        == YES)
     {
         fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST);
         fdActorSetAnimationById(ACTOR_KRADEN, ANIM_NOD);
-        // "Everything's finally come together... This is how it was meant to..."
+        // "Everything's finally come together... This is how it was meant
+        // to..."
         fdScriptShowMessageAndWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0);
         FieldStateWork->msg++;
     }
@@ -2238,7 +2441,8 @@ void scContigoTheReunion(void)
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_EAST, 40);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST);
     // "But Hamma's waiting for us. Let's go to our ship!"
-    fdScriptShowMessageAndWait(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 0);
+    fdScriptShowMessageAndWait(
+        SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 0);
     fdActorSetAnimationById(ACTOR_ISAAC, ANIM_NOD);
     fdActorSetAnimationById(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimationById(ACTOR_MIA, ANIM_NOD);
@@ -2262,10 +2466,11 @@ void scContigoTheReunion(void)
 
 extern Uint32 ContigoLeaderVisitsScript[];
 
-// The party's first steps into the house at the top of the hill after the ship has its wings
-// (metatiles (7, 25) to (12, 25), just inside the door): Hamma welcomes it to her new home, tells
-// Ivan why she kept from him that she is his sister, and warns that the world is falling into ruin
-// unless Mars Lighthouse is lit.
+// The party's first steps into the house at the top of the hill after the ship
+// has its wings (metatiles (7, 25) to (12, 25), just inside the door): Hamma
+// welcomes it to her new home, tells Ivan why she kept from him that she is his
+// sister, and warns that the world is falling into ruin unless Mars Lighthouse
+// is lit.
 void          scContigoReturnToNewHome(void)
 {
     if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
@@ -2282,7 +2487,8 @@ void          scContigoReturnToNewHome(void)
         fdActorSetSpeed(ACTOR_IVAN, 0.8);
         fdActorWalkToAndWaitById(ACTOR_IVAN, 144, 374);
         fdActorFaceDirectionAndWait(ACTOR_IVAN, FACING_NORTHEAST);
-        scFieldActorShowEmote(ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
+        scFieldActorShowEmote(
+            ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
         fdScriptSetMessageId((Sint32)MsgReturnedToMyNewHome);
         // "Ah, you've returned! What brings you to my new home?"
         fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
@@ -2290,10 +2496,12 @@ void          scContigoReturnToNewHome(void)
         // "Hamma..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_IVAN, 0);
         fdActorSetAnimationById(ACTOR_IVAN, ANIM_SHAKE_HEAD);
-        // "You're my sister... Why didn't you tell me sooner? Why didn't you..."
+        // "You're my sister... Why didn't you tell me sooner? Why didn't
+        // you..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_IVAN, 0);
         fdActorSetAnimationById(ACTOR_HAMMA, ANIM_SHAKE_HEAD);
-        // "You play an important role in all this. If I'd told you, you would..."
+        // "You play an important role in all this. If I'd told you, you
+        // would..."
         fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
         fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 40);
         fdActorWalkToAndWait(ACTOR_IVAN, 180, 364);
@@ -2301,75 +2509,94 @@ void          scContigoReturnToNewHome(void)
         fdActorWalkToAndWait(ACTOR_IVAN, 186, 388);
         fdScriptWait(40);
         fdActorWalkToAndWait(ACTOR_IVAN, 146, 380);
-        scFieldActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
-        // "This place is so familiar... I feel like I've lived here my whole life."
+        scFieldActorShowEmote(
+            ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
+        // "This place is so familiar... I feel like I've lived here my whole
+        // life."
         fdScriptShowMessageAndWait(ACTOR_IVAN, 0);
-        scFieldActorShowEmote(ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 20);
+        scFieldActorShowEmote(
+            ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 20);
         // "Look at me, Ivan."
         fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
         scFieldActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHEAST, 40);
-        // "You're too sentimental. You would have given up your quest to find..."
+        // "You're too sentimental. You would have given up your quest to
+        // find..."
         fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
-        scFieldActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        scFieldActorShowEmote(
+            ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         // "What are you saying, sister?"
         fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_IVAN, 0);
         fdActorSetAnimationById(ACTOR_HAMMA, ANIM_SHAKE_HEAD);
-        // "No, not sister... Do not think of me as your sister until you have..."
+        // "No, not sister... Do not think of me as your sister until you
+        // have..."
         fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
-        fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         // "W-Why?"
         fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_IVAN, 0);
-        scFieldActorShowEmote(ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
+        scFieldActorShowEmote(
+            ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
         // "Our world is falling into ruin..."
         fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
         fdActorPlaceOnActor(ACTOR_ISAAC, MainRoutineStateWork.leaderActorId);
         sySynch(1);
-        scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        scFieldActorShowEmote(
+            ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorSetSpeed(ACTOR_ISAAC, 1.2);
         fdActorWalkToAndWaitById(ACTOR_ISAAC, 168, 380);
         fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHWEST);
         // "What? Hamma, what do you mean? What's happening?"
         fdScriptShowMessageAndWait(ACTOR_ISAAC, 0);
-        scFieldActorShowEmote(ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        scFieldActorShowEmote(
+            ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorFaceDirection(ACTOR_HAMMA, FACING_SOUTH_SOUTHEAST, 0);
         fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
         sySynch(1);
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
-        fdActorSetMovementTypeById(MainRoutineStateWork.leaderActorId, ContigoLeaderVisitsScript);
+        fdActorSetMovementTypeById(MainRoutineStateWork.leaderActorId,
+                                   ContigoLeaderVisitsScript);
         fdActorSetSpeed(ACTOR_KRADEN, 0.8);
         fdActorWalkToAndWait(ACTOR_KRADEN, 182, 378);
         fdActorWalkToAndWaitById(ACTOR_KRADEN, 182, 360);
         fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_WEST);
-        scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
+        scFieldActorShowEmote(
+            ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
         // "Look, I don't want to interrupt your reunion or anything, but..."
         fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0);
         fdActorFaceDirectionById(ACTOR_HAMMA, FACING_EAST, 0);
-        fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         // "I couldn't help overhearing you say something about the world..."
         fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0);
         fdActorSetAnimationAndWait(ACTOR_HAMMA, ANIM_NOD);
         // "Our world requires a delicate balance of elemental forces. That..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_HAMMA, 0);
         scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
-        scFieldActorShowEmote(
-            MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        scFieldActorShowEmote(MainRoutineStateWork.leaderActorId,
+                              EMOTE_IN_FRONT | EMOTE_QUESTION,
+                              0);
         scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         scFieldActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
         fdActorFaceDirectionAndWait(ACTOR_HAMMA, FACING_SOUTH_SOUTHWEST);
-        // "Without that balance, one element might be lost beneath the others..."
+        // "Without that balance, one element might be lost beneath the
+        // others..."
         fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
         // "You're talking about Mars Lighthouse, right?"
         fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0);
         fdActorFaceDirectionAndRefreshById(ACTOR_HAMMA, FACING_EAST);
         fdActorSetAnimationAndWait(ACTOR_HAMMA, ANIM_NOD);
         fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
-        fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 40);
-        fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
+        fdActorFaceDirection(
+            MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 40);
+        fdActorFaceDirectionById(
+            MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
         fdActorFaceDirectionAndWait(ACTOR_IVAN, FACING_NORTHEAST);
-        // "Isn't Agatio taking care of Mars Lighthouse? Everything should be..."
+        // "Isn't Agatio taking care of Mars Lighthouse? Everything should
+        // be..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_IVAN, 0);
-        scFieldActorShowEmote(ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
+        scFieldActorShowEmote(
+            ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
         fdActorFaceDirection(ACTOR_HAMMA, FACING_SOUTH_SOUTHWEST, 20);
         // "Agatio will not light Mars Lighthouse."
         fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
@@ -2379,32 +2606,42 @@ void          scContigoReturnToNewHome(void)
         fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHWEST);
         // "You don't think he can do it?"
         fdScriptShowMessageAndWait(ACTOR_ISAAC, 0);
-        fdActorSetAttachedEffect(ACTOR_HAMMA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_HAMMA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdActorFaceDirectionAndWait(ACTOR_HAMMA, FACING_SOUTH_SOUTHEAST);
         // "No. A great power stands ready to oppose them."
         fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_HAMMA, 0);
+        scFieldActorShowEmote(MainRoutineStateWork.leaderActorId,
+                              EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                              0);
         scFieldActorShowEmote(
-            MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-        scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-        scFieldActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-        scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+            ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        scFieldActorShowEmote(
+            ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        scFieldActorShowEmote(
+            ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
         fdActorFaceDirectionAndWait(ACTOR_HAMMA, FACING_SOUTH_SOUTHWEST);
         fdActorSetAnimationById(ACTOR_HAMMA, ANIM_SHAKE_HEAD);
-        // "They lack the power to resist that force, and they will fall before it."
+        // "They lack the power to resist that force, and they will fall before
+        // it."
         fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
         fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTHEAST, 0);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
         fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
-        fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 40);
-        fdEffectSetAttached(ACTOR_ISAAC, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorFaceDirectionById(
+            MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 40);
+        fdEffectSetAttached(ACTOR_ISAAC,
+                            ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(20);
         fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHWEST);
         // "But what will happen if Mars Lighthouse isn't lit quickly enough?"
         fdScriptShowMessageAndWait(ACTOR_ISAAC, 0);
-        fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
+        fdActorFaceDirectionById(
+            MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
         fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHEAST, 0);
-        scFieldActorShowEmote(ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
+        scFieldActorShowEmote(
+            ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
         fdActorFaceDirection(ACTOR_HAMMA, FACING_SOUTH_SOUTHEAST, 0);
         // "Our world will be plunged into ice."
         fdScriptShowMessageAndWait(SPEAKER_PORTRAIT_LEFT | ACTOR_HAMMA, 0);
@@ -2414,15 +2651,19 @@ void          scContigoReturnToNewHome(void)
         fdActorFaceDirectionAndWait(ACTOR_HAMMA, FACING_SOUTH_SOUTHWEST);
         // "Even I do not know the answer to that question."
         fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
-        scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 20);
+        scFieldActorShowEmote(
+            ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 20);
         fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTHEAST, 0);
         fdActorFaceDirectionById(ACTOR_HAMMA, FACING_EAST, 80);
-        scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
-        scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         scFieldActorShowEmote(
-            MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+            ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
+        scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        scFieldActorShowEmote(MainRoutineStateWork.leaderActorId,
+                              EMOTE_IN_FRONT | EMOTE_QUESTION,
+                              0);
         scFieldActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
-        scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 0);
+        scFieldActorShowEmote(
+            ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 0);
         // "Ah... Yes, given the way that the elements interact, I see..."
         fdScriptShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0);
         // "Kraden, you understand?"
@@ -2436,11 +2677,14 @@ void          scContigoReturnToNewHome(void)
         fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_IVAN, 0);
         fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-        // "The earth is nurturing and warm. Many creatures are reared in this..."
+        // "The earth is nurturing and warm. Many creatures are reared in
+        // this..."
         fdMessageShowAtActor(ACTOR_KRADEN, 0);
         scFieldActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
-        if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == YES)
+        if (fdScriptAskYesNoWithActorAnimation(
+                MainRoutineStateWork.leaderActorId, 0)
+            == YES)
         {
             fdActorFaceDirectionAndWait(ACTOR_IVAN, FACING_NORTHEAST);
             fdActorSetAnimationById(ACTOR_IVAN, ANIM_NOD);
@@ -2453,7 +2697,8 @@ void          scContigoReturnToNewHome(void)
             fdActorFaceDirectionAndWait(ACTOR_IVAN, FACING_NORTHEAST);
             FieldStateWork->msg++;
             fdActorSetAnimationById(ACTOR_IVAN, ANIM_SHAKE_HEAD);
-            // "It's OK, Felix... I don't really get it either, but let's see..."
+            // "It's OK, Felix... I don't really get it either, but let's
+            // see..."
             fdScriptShowMessageAndWait(SPEAKER_PORTRAIT_LEFT | ACTOR_IVAN, 0);
         }
         fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST);
@@ -2462,7 +2707,9 @@ void          scContigoReturnToNewHome(void)
         fdMessageShowAtActor(ACTOR_KRADEN, 0);
         scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTHWEST, 0);
-        if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == YES)
+        if (fdScriptAskYesNoWithActorAnimation(
+                MainRoutineStateWork.leaderActorId, 0)
+            == YES)
         {
             fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHEAST);
             fdActorSetAnimationById(ACTOR_ISAAC, ANIM_NOD);
@@ -2475,25 +2722,30 @@ void          scContigoReturnToNewHome(void)
             fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHEAST);
             FieldStateWork->msg++;
             fdActorSetAnimationById(ACTOR_ISAAC, ANIM_SHAKE_HEAD);
-            // "I don't know what point he's trying to make, but I have to agree..."
+            // "I don't know what point he's trying to make, but I have to
+            // agree..."
             fdScriptShowMessageAndWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ISAAC, 0);
         }
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
         // "Both lighthouses were lit, and a balance was reached."
         fdScriptShowMessageAndWait(ACTOR_KRADEN, 0);
-        scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
+        scFieldActorShowEmote(
+            ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
         fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_WEST);
         // "But with only the lighthouse of wind lit, the balance has been..."
         fdScriptShowMessageAndWait(ACTOR_KRADEN, 0);
-        fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         // "I get it... Wind cools things down, but it can't heat them up..."
         fdScriptShowMessageAndWait(SPEAKER_PORTRAIT_LEFT | ACTOR_IVAN, 0);
         fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST);
         fdActorSetAnimationById(ACTOR_KRADEN, ANIM_NOD);
-        // "When you burn your hand on something hot, you blow on it to cool it..."
+        // "When you burn your hand on something hot, you blow on it to cool
+        // it..."
         fdScriptShowMessageAndWait(ACTOR_KRADEN, 0);
         fdActorSetAnimationById(ACTOR_ISAAC, ANIM_NOD);
-        // "Right, yeah... I've always done that without thinking about it, but..."
+        // "Right, yeah... I've always done that without thinking about it,
+        // but..."
         fdScriptShowMessageAndWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ISAAC, 0);
         scFieldActorShowEmote(ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_QUESTION, 20);
         // "When Mercury Lighthouse was lit, this didn't happen, though. I..."
@@ -2503,13 +2755,17 @@ void          scContigoReturnToNewHome(void)
         // "Water cannot cool things as swiftly as wind, perhaps."
         fdScriptShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0);
         fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST);
-        scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
-        // "Or maybe the combined power of water and wind is cooling things down..."
+        scFieldActorShowEmote(
+            ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
+        // "Or maybe the combined power of water and wind is cooling things
+        // down..."
         fdScriptShowMessageAndWait(ACTOR_KRADEN, 0);
         fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHWEST);
-        // "If what Hamma's saying is true, we'd better get moving again, Felix."
+        // "If what Hamma's saying is true, we'd better get moving again,
+        // Felix."
         fdScriptShowMessageAndWait(ACTOR_ISAAC, 0);
-        fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdActorFaceDirectionAndWait(ACTOR_IVAN, FACING_NORTHWEST);
         // "I got too worked up about seeing my sister... Sorry."
         fdScriptShowMessageAndWait(ACTOR_IVAN, 0);
@@ -2521,13 +2777,15 @@ void          scContigoReturnToNewHome(void)
         fdActorSetAnimationById(ACTOR_KRADEN, ANIM_NOD);
         // "All right, Felix! Let's head to Mars Lighthouse!"
         fdScriptShowMessageAndWait(ACTOR_KRADEN, 0);
-        fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
+        fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId,
+                                   ANIM_NOD);
         fdActorSetSpeed(ACTOR_IVAN, 1.2);
         fdActorSetSpeed(ACTOR_ISAAC, 1.2);
         fdActorSetSpeed(ACTOR_KRADEN, 1.2);
         fdActorSetMovementTypeById(ACTOR_IVAN, ContigoRejoinLeaderScript);
         fdActorSetMovementTypeById(ACTOR_ISAAC, ContigoRejoinLeaderScript);
-        fdActorSetMovementTypeAndWaitById(ACTOR_KRADEN, ContigoRejoinLeaderScript);
+        fdActorSetMovementTypeAndWaitById(ACTOR_KRADEN,
+                                          ContigoRejoinLeaderScript);
         syGameFlagSet(FLAG_HAMMA_WELCOMED_PARTY);
         fdScriptEnd();
     }
@@ -2560,16 +2818,18 @@ void scContigoKeepPriorityWithLeader(void)
     {
         ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-        fdActorSetSpritePriority(ACTOR_CORN, ((FIELD_SPR *)leader->sprite)->priority);
+        fdActorSetSpritePriority(ACTOR_CORN,
+                                 ((FIELD_SPR *)leader->sprite)->priority);
     }
 }
 
-// Sets up the village: the two children walking about its middle stop when faced
-// (scContigoPauseWhenFaced); once Jupiter Lighthouse's beacon is lit, until the ship has its wings,
-// the girl and the old woman are gone and four doors are locked; Shine waits where it landed until
-// caught. Arriving by the gate, or out of the two houses south of the Teleport circle or the Lucky
-// Wheels tent, the view follows Felix east past the gate to the weed patch; then the Teleport
-// circle's colours are set.
+// Sets up the village: the two children walking about its middle stop when
+// faced (scContigoPauseWhenFaced); once Jupiter Lighthouse's beacon is lit,
+// until the ship has its wings, the girl and the old woman are gone and four
+// doors are locked; Shine waits where it landed until caught. Arriving by the
+// gate, or out of the two houses south of the Teleport circle or the Lucky
+// Wheels tent, the view follows Felix east past the gate to the weed patch;
+// then the Teleport circle's colours are set.
 void scContigoInitVillage(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_BOY_DOUBTING_THE_LEGENDS);
@@ -2578,7 +2838,8 @@ void scContigoInitVillage(void)
     actor->sceneCount = CHILD_BOY;
     actor->sceneByte  = CHILD_WALKING;
     actor->update     = scContigoPauseWhenFaced;
-    if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0 && syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) == 0)
+    if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0
+        && syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) == 0)
     {
         fdActorStop(ACTOR_GIRL_ON_THE_SHIP);
         fdActorSetPos(ACTOR_GIRL_ON_THE_SHIP, 0, 0);
@@ -2592,7 +2853,8 @@ void scContigoInitVillage(void)
         actor->sceneByte  = CHILD_WALKING;
         actor->update     = scContigoPauseWhenFaced;
     }
-    if (syGameFlagGet(FLAG_SHINE_FREED) != 0 && syGameFlagGet(FLAG_SHINE_CAUGHT) == 0)
+    if (syGameFlagGet(FLAG_SHINE_FREED) != 0
+        && syGameFlagGet(FLAG_SHINE_CAUGHT) == 0)
     {
         fdActorSetPos(ACTOR_SHINE, 32, 708);
     }
@@ -2605,13 +2867,15 @@ void scContigoInitVillage(void)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case CONTIGO_FROM_WORLD_MAP:
-            case CONTIGO_FROM_CONTIGO_SHOPS_SOUTH:
+            case CONTIGO_FROM_WORLD_MAP              :
+            case CONTIGO_FROM_CONTIGO_SHOPS_SOUTH    :
             case CONTIGO_FROM_CONTIGO_SHOPS_SOUTHWEST:
             case CONTIGO_FROM_CONTIGO_LUCKY_DICE_SOUTHWEST:
                 syGameFlagSet(FLAG_WHOLE_VILLAGE_IN_VIEW);
                 break;
-            default: fdSetCameraBounds(0, toFIXED(512), toFIXED(512), toFIXED(1024)); break;
+            default:
+                fdSetCameraBounds(0, toFIXED(512), toFIXED(512), toFIXED(1024));
+                break;
         }
     }
     if (syGameFlagGet(FLAG_WHOLE_VILLAGE_IN_VIEW) != 0)
@@ -2627,9 +2891,9 @@ void scContigoInitVillage(void)
                            TeleportCircleShimmerSlots);
 }
 
-// Sets up the geoglyph: until Jupiter Lighthouse's beacon is lit the wings' parts lie on it among
-// the workers; after, they and the workers are gone, and the men in long robes too until the ship
-// has its wings.
+// Sets up the geoglyph: until Jupiter Lighthouse's beacon is lit the wings'
+// parts lie on it among the workers; after, they and the workers are gone, and
+// the men in long robes too until the ship has its wings.
 void scContigoInitGeoglyph(void)
 {
     scContigoShrinkActor(ACTOR_SIGN);
@@ -2666,7 +2930,8 @@ void scContigoInitGeoglyph(void)
         }
         else
         {
-            fdActorGetById(ACTOR_WING_WORKER_A)->facing = FACING_NORTH_NORTHEAST;
+            fdActorGetById(ACTOR_WING_WORKER_A)->facing =
+                FACING_NORTH_NORTHEAST;
             sySynch(1);
         }
     }
@@ -2676,19 +2941,22 @@ void scContigoInitGeoglyph(void)
     }
 }
 
-// Sets up the houses: walking into the house at the top of the hill once the beacon is lit starts
-// the reunion; in the others the baby lies in its cradle, the old man on Hesperia shivers once the
-// ship has its wings, and the workers resting at the inn are gone after the reunion.
+// Sets up the houses: walking into the house at the top of the hill once the
+// beacon is lit starts the reunion; in the others the baby lies in its cradle,
+// the old man on Hesperia shivers once the ship has its wings, and the workers
+// resting at the inn are gone after the reunion.
 void scContigoInitShops(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     if (MainRoutineStateWork.entrance == CONTIGO_SHOPS_FROM_CONTIGO_NORTH)
     {
         if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0
             && syGameFlagGet(FLAG_REUNION_AT_CONTIGO) == 0)
             scContigoTheReunion();
     }
-    else if (MainRoutineStateWork.entrance == CONTIGO_SHOPS_FROM_ATTEKA_INLET_GEODE)
+    else if (MainRoutineStateWork.entrance
+             == CONTIGO_SHOPS_FROM_ATTEKA_INLET_GEODE)
     {
         syGameFlagClear(FLAG_SHOW_AREA_NAME);
     }
@@ -2697,7 +2965,8 @@ void scContigoInitShops(void)
         fdActorSetAnimationById(ACTOR_BABY, 2);
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_BABY), 0);
         if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
-            fdActorSetMovementTypeById(ACTOR_OLD_MAN_ON_HESPERIA, ContigoShiverScript);
+            fdActorSetMovementTypeById(ACTOR_OLD_MAN_ON_HESPERIA,
+                                       ContigoShiverScript);
         if (syGameFlagGet(FLAG_REUNION_AT_CONTIGO) != 0)
         {
             fdActorSetPos(ACTOR_WORN_OUT_WORKER, 0, 0);
@@ -2708,8 +2977,8 @@ void scContigoInitShops(void)
     }
 }
 
-// Back from a dice game, the attendant reports the coins the party won, with a jingle for the size
-// of the win, or lost.
+// Back from a dice game, the attendant reports the coins the party won, with a
+// jingle for the size of the win, or lost.
 static inline void scContigoReportCoinChange(void)
 {
     Sint32 coinChange;
@@ -2744,24 +3013,30 @@ static inline void scContigoReportCoinChange(void)
     fdScriptEnd();
 }
 
-// Sets up the dice hall: its signs drawn small and its attendants' colours, and on the party's
-// return from a game the coins won or lost, or the prizes.
+// Sets up the dice hall: its signs drawn small and its attendants' colours, and
+// on the party's return from a game the coins won or lost, or the prizes.
 void scContigoInitLuckyDice(void)
 {
     Sint8 *wonPrizes;
     Sint8 *prize;
     Sint32 item;
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     scContigoShrinkActor(ACTOR_SUPER_LUCKY_DICE_RULES_SIGN);
     scContigoShrinkActor(ACTOR_LUCKY_DICE_RULES_SIGN);
     scContigoShrinkActor(ACTOR_LUCKY_DICE_PAIRS_SIGN);
     scContigoShrinkActor(ACTOR_LUCKY_WHEELS_RULES_SIGN);
     scContigoShrinkActor(ACTOR_LUCKY_WHEELS_PRIZE_SIGN);
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_LUCKY_DICE_ATTENDANT), SPRITE_COLOR_GRB);
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_LUCKY_DICE_RULES_ATTENDANT), SPRITE_COLOR_RBG);
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_SUPER_LUCKY_DICE_ATTENDANT), SPRITE_COLOR_NORMAL);
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_SUPER_LUCKY_DICE_RULES_ATTENDANT), SPRITE_COLOR_BGR);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_LUCKY_DICE_ATTENDANT),
+                          SPRITE_COLOR_GRB);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_LUCKY_DICE_RULES_ATTENDANT),
+                          SPRITE_COLOR_RBG);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_SUPER_LUCKY_DICE_ATTENDANT),
+                          SPRITE_COLOR_NORMAL);
+    fdActorSetSpriteColor(
+        fdActorGetById(ACTOR_SUPER_LUCKY_DICE_RULES_ATTENDANT),
+        SPRITE_COLOR_BGR);
     if (!fdScriptGetFlag(FLAG_LEFT_FOR_A_GAME))
         return;
     syGameFlagClear(FLAG_LEFT_FOR_A_GAME);
@@ -2776,8 +3051,8 @@ void scContigoInitLuckyDice(void)
     }
     else if (MainRoutineStateWork.entrance == ENTRANCE_FROM_LUCKY_WHEELS)
     {
-        // Lucky Wheels comes back with the icons matched, for the attendant to award a prize for
-        // each.
+        // Lucky Wheels comes back with the icons matched, for the attendant to
+        // award a prize for each.
         wonPrizes = MainRoutineStateWork.wheelsPrizes;
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -2809,16 +3084,20 @@ void scContigoInitLuckyDice(void)
                         fdScriptSetMessageId(NEXT_PRIZE_MESSAGE);
                     item = scContigoSelectLuckyWheelsPrize(*prize);
                     mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
-                    // "You won ...! Here you go.", then "And you won ...! Here you go."
+                    // "You won ...! Here you go.", then "And you won ...! Here
+                    // you go."
                     fdScriptShowMessageAndWait(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
-                    fdItemDisplayShowItem(item, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
+                    fdItemDisplayShowItem(
+                        item, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
                     fdPartyInventoryGiveItem(item, 0);
-                    // Turns Isaac north after each prize; but the only member of the party on
-                    // stage in the dice hall is the leader, Felix, so nobody turns.
+                    // Turns Isaac north after each prize; but the only member
+                    // of the party on stage in the dice hall is the leader,
+                    // Felix, so nobody turns.
                     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTH);
                 }
             }
-            MainRoutineStateWork.wheelsPrizes[0] = WHEELS_PRIZES_NONE_TO_HAND_OUT;
+            MainRoutineStateWork.wheelsPrizes[0] =
+                WHEELS_PRIZES_NONE_TO_HAND_OUT;
             fdScriptSetMessageId(COME_AGAIN_MESSAGE);
             // "Come again!"
             fdScriptShowMessageAndWait(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
@@ -2827,16 +3106,17 @@ void scContigoInitLuckyDice(void)
     }
 }
 
-// The sparkle's scene counter: rings still starting, or ending once both pairs have risen.
+// The sparkle's scene counter: rings still starting, or ending once both pairs
+// have risen.
 enum
 {
     SPARKLE_RISING = 0,
     SPARKLE_ENDING = 1
 };
 
-// The sparkle's update, played over Hamma as she speaks of Mars Lighthouse in the reunion: two
-// pairs of white half-rings rise around her, a pair starting every 16 ticks, until both have
-// climbed RING_CLIMB pixels.
+// The sparkle's update, played over Hamma as she speaks of Mars Lighthouse in
+// the reunion: two pairs of white half-rings rise around her, a pair starting
+// every 16 ticks, until both have climbed RING_CLIMB pixels.
 void scContigoRaiseSparkle(ACTOR *actor)
 {
     VECTOR3        pos;
@@ -2848,8 +3128,9 @@ void scContigoRaiseSparkle(ACTOR *actor)
     EFFECT_SPR    *sprite;
 
     if (*count & 1)
-        fdActorSetSpriteColorMode(
-            actor, (Uint8)((Uint32)((COUNTER_BITS *)count)->rest % (SPRITE_COLOR_BRG + 1)));
+        fdActorSetSpriteColorMode(actor,
+                                  (Uint8)((Uint32)((COUNTER_BITS *)count)->rest
+                                          % (SPRITE_COLOR_BRG + 1)));
     if (actor->sceneCount == SPARKLE_RISING)
     {
         if ((*count & (RING_INTERVAL - 1)) == 0)
@@ -2910,8 +3191,8 @@ void scContigoRaiseSparkle(ACTOR *actor)
     }
 }
 
-// Sets up the sparkle: loads its picture and its four 16 by 16 sprites, and hands the object to its
-// update, scContigoRaiseSparkle.
+// Sets up the sparkle: loads its picture and its four 16 by 16 sprites, and
+// hands the object to its update, scContigoRaiseSparkle.
 void scContigoStartSparkle(ACTOR *actor, SPARKLE_STATE *state)
 {
     EFFECT_SPR *sprite;
@@ -2932,7 +3213,8 @@ void scContigoStartSparkle(ACTOR *actor, SPARKLE_STATE *state)
     actor->watchedActor = (FIELD_OBJECT *)state;
     for (row = 0; row <= 1; row++)
     {
-        for (column = 1, sprite = state->sprites + row + row; column >= 0; column--)
+        for (column = 1, sprite = state->sprites + row + row; column >= 0;
+             column--)
         {
             fdEffectSpriteInit(sprite, 16, 16, OBJ_SIZE_32X16, tile);
             sprite->oam.fullColor = 0;

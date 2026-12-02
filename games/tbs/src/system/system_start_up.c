@@ -1,14 +1,16 @@
 
 
-// Powers the game up: stops any HBlank DMA left running, sets the cartridge wait states, clears
-// IWRAM, installs the interrupt handlers and the resident IWRAM code, loads the window graphics and
-// the sound driver, then enters gmMainRoutineRun and never returns.
+// Powers the game up: stops any HBlank DMA left running, sets the cartridge
+// wait states, clears IWRAM, installs the interrupt handlers and the resident
+// IWRAM code, loads the window graphics and the sound driver, then enters
+// gmMainRoutineRun and never returns.
 void syInit(void)
 {
     DMA0_STOP();
     IO_WRITE16(WAITCNT_GAME, &REG_WAITCNT);
-    // Clear IWRAM up to the heap's end (the stacks above it are in use), then install the resident
-    // IWRAM code before any service can use its state blocks
+    // Clear IWRAM up to the heap's end (the stacks above it are in use), then
+    // install the resident IWRAM code before any service can use its state
+    // blocks
     DMA_FILL32(0, (void *)IWRAM_START, 30 * 1024);
     syHeapInit();
     syInstallIWRAMAndIRQs();
@@ -31,7 +33,8 @@ void syInit(void)
     syIntFunction(IRQ_GAMEPAK, 1, syHalt);
 #endif
     IO_WRITE16(KEYCNT_SOFT_RESET, &REG_KEYCNT);
-    // Start audio and tick services only after the interrupt handlers are ready.
+    // Start audio and tick services only after the interrupt handlers are
+    // ready.
     sySoundInitStub();
     syVRAMCacheReset();
     syInitEvent();
@@ -54,8 +57,8 @@ UNUSED void syIdleForever(void)
 
 #if BATTLE_LABELS_BY_HEADER_LANGUAGE
 
-// Returns the language of this cartridge from the header's game code letter, an CARTRIDGE_LANGUAGE.
-// Only the Spanish and Italian editions have it.
+// Returns the language of this cartridge from the header's game code letter, an
+// CARTRIDGE_LANGUAGE. Only the Spanish and Italian editions have it.
 Sint32 syGetLanguage(void)
 {
     Sint32 language;
@@ -72,7 +75,8 @@ Sint32 syGetLanguage(void)
 }
 #endif
 
-// Unused: five empty exports of the system library's stub table, which nothing calls.
+// Unused: five empty exports of the system library's stub table, which nothing
+// calls.
 UNUSED void syDummyReservedNoOperationA(void)
 {
 }
@@ -99,16 +103,16 @@ Sint32 syDummyReturnZero(Sint32 resourceId, const Uint8 *table)
     return 0;
 }
 
-// The build stamp's twelve digit characters copied to IWRAM, and a zero word after them that ends
-// the string.
+// The build stamp's twelve digit characters copied to IWRAM, and a zero word
+// after them that ends the string.
 typedef struct BUILD_STAMP_COPY
 {
     Uint32 digits[3];
     Uint32 terminator;
 } BUILD_STAMP_COPY;
 
-// Copies the build stamp resource (twelve digits) into BuildStampWork in high IWRAM and writes the
-// zero word that ends it.
+// Copies the build stamp resource (twelve digits) into BuildStampWork in high
+// IWRAM and writes the zero word that ends it.
 void syCopyBuildStamp(void)
 {
     const void       *stamp;
@@ -120,8 +124,8 @@ void syCopyBuildStamp(void)
     copy->terminator = 0;
 }
 
-// An exported stub that does nothing with its argument. The Title, Lucky Dice and Lucky Wheels
-// (fdLuckyWheelsRun) call it with a stub call resource id.
+// An exported stub that does nothing with its argument. The Title, Lucky Dice
+// and Lucky Wheels (fdLuckyWheelsRun) call it with a stub call resource id.
 void syResourceReservedNoOperation(Sint32 unused)
 {
 }
@@ -132,19 +136,21 @@ void *syResourceGetTableEntry(Sint32 index)
     return ResourceDirectoryTable[index];
 }
 
-// A Thumb long branch (BL) is two halfwords: the first carries the marker THUMB_BL_HIGH and the
-// offset's high eleven bits, from THUMB_BL_HIGH_SHIFT, the second the marker THUMB_BL_LOW and the
-// low eleven bits of the halfword offset (THUMB_BL_OFFSET_BITS each).
+// A Thumb long branch (BL) is two halfwords: the first carries the marker
+// THUMB_BL_HIGH and the offset's high eleven bits, from THUMB_BL_HIGH_SHIFT,
+// the second the marker THUMB_BL_LOW and the low eleven bits of the halfword
+// offset (THUMB_BL_OFFSET_BITS each).
 #define THUMB_BL_HIGH        0xf000
 #define THUMB_BL_LOW         0xf800
 #define THUMB_BL_OFFSET_BITS 0x7ff
 #define THUMB_BL_HIGH_SHIFT  12
 
-// Unused: resolves the Thumb long branches (BL pairs) of a block of code whose branch offsets are
-// stored from the start of the block. Each pair's offset is reduced by the pair's own position in
-// the block, which turns it into the pc-relative offset the CPU expects; the pairs are rewritten in
-// place. `byteLength` is the code size. Nothing calls it: syOverlayLoad uses the ARM function that
-// does the same.
+// Unused: resolves the Thumb long branches (BL pairs) of a block of code whose
+// branch offsets are stored from the start of the block. Each pair's offset is
+// reduced by the pair's own position in the block, which turns it into the
+// pc-relative offset the CPU expects; the pairs are rewritten in place.
+// `byteLength` is the code size. Nothing calls it: syOverlayLoad uses the ARM
+// function that does the same.
 UNUSED void syCodeResolveLongBranches(Uint16 *pair, Sint32 byteLength)
 {
     Sint32 entryCount = byteLength >> 1;
@@ -188,11 +194,15 @@ UNUSED void syCodeResolveLongBranches(Uint16 *pair, Sint32 byteLength)
 
                 if (firstMarker == highMarker)
                 {
-                    Uint32 offset = (((first & offsetBits) << THUMB_BL_HIGH_SHIFT)
-                                     | ((second & offsetBits) * 2))
-                                  - i * 2;
-                    Uint32 newFirst  = ((offset >> THUMB_BL_HIGH_SHIFT) & offsetBits) | firstMarker;
-                    Uint32 newSecond = ((offset >> 1) & offsetBits) | secondMarker;
+                    Uint32 offset =
+                        (((first & offsetBits) << THUMB_BL_HIGH_SHIFT)
+                         | ((second & offsetBits) * 2))
+                        - i * 2;
+                    Uint32 newFirst =
+                        ((offset >> THUMB_BL_HIGH_SHIFT) & offsetBits)
+                        | firstMarker;
+                    Uint32 newSecond =
+                        ((offset >> 1) & offsetBits) | secondMarker;
 
 #if FIX_POINTER_OUTSIDE_OBJECT
                     pair[-1] = newFirst;
@@ -210,16 +220,18 @@ UNUSED void syCodeResolveLongBranches(Uint16 *pair, Sint32 byteLength)
     }
 }
 
-// Decodes the compressed code resource `index` to `dest` and resolves its long branches there, with
-// a RAM copy of the ARM function that does what syCodeResolveLongBranches does; the copy is
-// allocated and freed again.
+// Decodes the compressed code resource `index` to `dest` and resolves its long
+// branches there, with a RAM copy of the ARM function that does what
+// syCodeResolveLongBranches does; the copy is allocated and freed again.
 void syOverlayLoad(Uint32 index, void *dest)
 {
     void   (*patchBranches)(void *, Sint32);
     Sint32 codeSize;
 
     codeSize = syDecompressTaggedLZ(syResourceGetTableEntry(index), dest);
-    RAM_CODE_LOAD(patchBranches, syResourcePatchThumbBranch, syResourcePatchThumbBranchCodeSize);
+    RAM_CODE_LOAD(patchBranches,
+                  syResourcePatchThumbBranch,
+                  syResourcePatchThumbBranchCodeSize);
     patchBranches(dest, codeSize);
     syHeapRelease(patchBranches);
 }
@@ -229,10 +241,10 @@ void syIRQIgnore(void)
 {
 }
 
-// Copies the resident code to IWRAM, points the BIOS interrupt vector (IrqVector) at its
-// dispatcher, installs the default handler table and enables the VBlank and keypad interrupts (and,
-// in the German, French, Spanish and Italian editions, the cartridge-removed interrupt, which halts
-// the game).
+// Copies the resident code to IWRAM, points the BIOS interrupt vector
+// (IrqVector) at its dispatcher, installs the default handler table and enables
+// the VBlank and keypad interrupts (and, in the German, French, Spanish and
+// Italian editions, the cartridge-removed interrupt, which halts the game).
 void syInstallIWRAMAndIRQs(void)
 {
     Uint8 *iwram;
@@ -243,12 +255,14 @@ void syInstallIWRAMAndIRQs(void)
     // 5,120 bytes of resident code and data.
     syDMAXCopy(IwramResidentRom, iwram, DMA_COPY_WORDS(5120 / 4), REG_DMA3);
     IrqVector = iwram;
-    syDMAXCopy(DefaultIrqHandlers, IrqHandlers, DMA_COPY_WORDS(IRQ_COUNT), REG_DMA3);
+    syDMAXCopy(
+        DefaultIrqHandlers, IrqHandlers, DMA_COPY_WORDS(IRQ_COUNT), REG_DMA3);
     IO_WRITE16(0, &REG_DISPSTAT);
     // Disarmed until syInit arms the soft-reset keys
     IO_WRITE16(KEYCNT_DISARMED, &REG_KEYCNT);
 #if HALT_ON_CARTRIDGE_REMOVED
-    IO_WRITE16(INTR_FLAG_VBLANK | INTR_FLAG_KEYPAD | INTR_FLAG_GAMEPAK, &REG_IE);
+    IO_WRITE16(INTR_FLAG_VBLANK | INTR_FLAG_KEYPAD | INTR_FLAG_GAMEPAK,
+               &REG_IE);
 #else
     IO_WRITE16(INTR_FLAG_VBLANK | INTR_FLAG_KEYPAD, &REG_IE);
 #endif

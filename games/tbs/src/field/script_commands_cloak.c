@@ -1,11 +1,13 @@
-// Cloak: the leader blinks into a dark outline and stays hidden while it walks on metatiles that
-// allow it (METATILE_BEHAVIOR_CLOAK). Part of script_commands.c.
+// Cloak: the leader blinks into a dark outline and stays hidden while it walks
+// on metatiles that allow it (METATILE_BEHAVIOR_CLOAK). Part of
+// script_commands.c.
 
 #include "script_commands_internal.h"
 
-// Event of Cloak: when the metatile under the leader is not METATILE_BEHAVIOR_CLOAK, requests
-// CLOAK_END. The behavior is byte 2 of a metatile (MAP_GRID_METATILE.behavior), or of a 4-byte
-// MetatileTiles entry on the World Map.
+// Event of Cloak: when the metatile under the leader is not
+// METATILE_BEHAVIOR_CLOAK, requests CLOAK_END. The behavior is byte 2 of a
+// metatile (MAP_GRID_METATILE.behavior), or of a 4-byte MetatileTiles entry on
+// the World Map.
 void fdPsynergyCheckCloakTile(void)
 {
     FIELD_STATE *state;
@@ -24,8 +26,10 @@ void fdPsynergyCheckCloakTile(void)
         Uint32 tx;
         Uint32 ty;
 
-        tx = leader->x.fixed / toFIXED(WORLD_MAP_BLOCK_PIXELS) & (WORLD_MAP_BLOCKS_ACROSS - 1);
-        ty = leader->z.fixed / toFIXED(WORLD_MAP_BLOCK_PIXELS) & (WORLD_MAP_BLOCKS_ACROSS - 1);
+        tx       = leader->x.fixed / toFIXED(WORLD_MAP_BLOCK_PIXELS)
+                 & (WORLD_MAP_BLOCKS_ACROSS - 1);
+        ty       = leader->z.fixed / toFIXED(WORLD_MAP_BLOCK_PIXELS)
+                 & (WORLD_MAP_BLOCKS_ACROSS - 1);
 
         metatile = (Uint8 *)&MetatileTiles[tx + ty * WORLD_MAP_BLOCKS_ACROSS];
     }
@@ -33,8 +37,9 @@ void fdPsynergyCheckCloakTile(void)
     {
         if (leader->layer < MAPGRID_LAYER_COUNT)
         {
-            metatile =
-                (Uint8 *)((MAP_GRID_SCROLL_STATE *)metatile)->layers[leader->layer].metatiles;
+            metatile = (Uint8 *)((MAP_GRID_SCROLL_STATE *)metatile)
+                           ->layers[leader->layer]
+                           .metatiles;
         }
         else
             metatile = (Uint8 *)MapGridMetatileBuffer;
@@ -45,9 +50,11 @@ void fdPsynergyCheckCloakTile(void)
 
             y         = leader->z.fixed;
 
-            metatile =
-                (Uint8 *)(metatile
-                          + ((tx + y / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE) << 2));
+            metatile  = (Uint8 *)(metatile
+                                  + ((tx
+                                      + y / toFIXED(MAPGRID_METATILE_PIXELS)
+                                            * MAPGRID_SIZE)
+                                     << 2));
         }
     }
 
@@ -55,8 +62,8 @@ void fdPsynergyCheckCloakTile(void)
         state->psynergy = CLOAK_END;
 }
 
-// Ends Cloak: stops the metatile check and makes the leader blink back into sight, clearing
-// cloaked.
+// Ends Cloak: stops the metatile check and makes the leader blink back into
+// sight, clearing cloaked.
 void fdPsynergyEndCloak(void)
 {
     ACTOR         *actor;
@@ -99,8 +106,8 @@ void fdPsynergyEndCloak(void)
     MainRoutineStateWork.cloaked = 0;
 }
 
-// Starts the Cloak metatile check if the leader is hidden. fdEngineRun calls it as a scene loads,
-// since MainRoutineStateWork.cloaked outlives the scene.
+// Starts the Cloak metatile check if the leader is hidden. fdEngineRun calls it
+// as a scene loads, since MainRoutineStateWork.cloaked outlives the scene.
 void fdPsynergyResumeCloakCheck(void)
 {
     if (MainRoutineStateWork.cloaked != 0)
@@ -109,8 +116,8 @@ void fdPsynergyResumeCloakCheck(void)
     }
 }
 
-// The leader blinks 10 times and hides (cloaked set), and the metatile check starts; where the
-// leader cannot hide it shows again at once.
+// The leader blinks 10 times and hides (cloaked set), and the metatile check
+// starts; where the leader cannot hide it shows again at once.
 void fdPsynergyStartCloak(void)
 {
     FIELD_STATE   *state  = FieldStateWork;
@@ -137,8 +144,8 @@ void fdPsynergyStartCloak(void)
     entry->colorMode = n;
     sprite->flags    = SPRITE_FLAG_OUTLINED;
     sprite->dirty    = 1;
-    // Check the metatile at once: off a Cloak metatile, unhide and drop the request the check just
-    // raised (n is 0 here).
+    // Check the metatile at once: off a Cloak metatile, unhide and drop the
+    // request the check just raised (n is 0 here).
     check            = fdPsynergyCheckCloakTile;
     sySetEvent(check, EVENT_PASS_TICK);
     MainRoutineStateWork.cloaked = 1;

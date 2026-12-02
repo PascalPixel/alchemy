@@ -4,9 +4,9 @@
 //
 //   ags-maps games/GAME/src/map games/GAME/src/map/maps.s
 //
-// maps.tsv, beside the maps' folders, lists the folders in the order the Game Pak holds the maps,
-// with a name for a map when the folder's is not used (snow_cave is FieldSnowCave). Each folder
-// holds the map's own tables:
+// maps.tsv, beside the maps' folders, lists the folders in the order the Game
+// Pak holds the maps, with a name for a map when the folder's is not used
+// (snow_cave is FieldSnowCave). Each folder holds the map's own tables:
 //
 //   header.tsv  one row: the twelve numbers of the map's header.
 //   layers.tsv  three rows: the eight numbers of each layer.
@@ -26,13 +26,14 @@
 //               packed file as a path from the maps' folder, and what follows
 //               it, as in a tileset's packed.tsv.
 //
-// Each tileset's folder has packed.tsv, one row a packed file in the order the Game Pak holds them:
-// the part (palette, tiles_a), its file, the bytes the original packer left after it as hex digits,
-// an alignment to fill to and the byte to fill with when it is not zero. A part's global name is
-// made of the folder's and its own: TilesetVenusLighthouseTilesA.
+// Each tileset's folder has packed.tsv, one row a packed file in the order the
+// Game Pak holds them: the part (palette, tiles_a), its file, the bytes the
+// original packer left after it as hex digits, an alignment to fill to and the
+// byte to fill with when it is not zero. A part's global name is made of the
+// folder's and its own: TilesetVenusLighthouseTilesA.
 //
-// The last column of each is "edition": empty, or the one language edition the row is for (ja, en,
-// de, es, fr or it).
+// The last column of each is "edition": empty, or the one language edition the
+// row is for (ja, en, de, es, fr or it).
 #include "../shared/shared.h"
 
 #define MAX_CELLS 16
@@ -53,8 +54,8 @@ static void freeTable(Table *table)
     *table = (Table){0};
 }
 
-// Read a table whole; every cell a row lacks is an empty string. A table that may be left out is
-// empty when its file is not there.
+// Read a table whole; every cell a row lacks is an empty string. A table that
+// may be left out is empty when its file is not there.
 static Table load(const char *folder, const char *name, bool needed)
 {
     Table table = {0};
@@ -124,13 +125,25 @@ static void bytes(Buffer *out, char **cells, int count)
 }
 
 // A packed file under its global name, and what the packer left after it.
-static void place(Buffer *out, const char *name, const char *folder, const char *file, char **after)
+static void place(Buffer     *out,
+                  const char *name,
+                  const char *folder,
+                  const char *file,
+                  char      **after)
 {
     begin(out, after[3]);
-    print(out, "\t.global %s\n%s:\n\t.incbin \"%s/%s\"\n", name, name, folder, file);
+    print(out,
+          "\t.global %s\n%s:\n\t.incbin \"%s/%s\"\n",
+          name,
+          name,
+          folder,
+          file);
     emitHexBytes(out, after[0]);
     if (after[1][0])
-        print(out, "\t.balign %s, 0x%s\n", after[1], after[2][0] ? after[2] : "0");
+        print(out,
+              "\t.balign %s, 0x%s\n",
+              after[1],
+              after[2][0] ? after[2] : "0");
     end(out, after[3]);
 }
 
@@ -203,8 +216,10 @@ int main(int argc, char **argv)
             begin(&out, cells[3]);
             print(&out, ".L%s_%s:\n", field, cells[0]);
             if (cells[1][0])
-                print(
-                    &out, "\t.incbin \"%s/%s\"\n", strchr(cells[1], '/') ? folder : own, cells[1]);
+                print(&out,
+                      "\t.incbin \"%s/%s\"\n",
+                      strchr(cells[1], '/') ? folder : own,
+                      cells[1]);
             else
             {
                 for (size_t spot = 0; spot < spots.count; spot++)
@@ -239,7 +254,11 @@ int main(int argc, char **argv)
                     continue;
                 char *partName = camelCase(one[0]);
                 char *global   = formatString("Tileset%s%s", setName, partName);
-                place(&out, global, other ? sets : set, one[1] + (other ? 3 : 0), one + 2);
+                place(&out,
+                      global,
+                      other ? sets : set,
+                      one[1] + (other ? 3 : 0),
+                      one + 2);
                 free(global);
                 free(partName);
             }
@@ -248,7 +267,11 @@ int main(int argc, char **argv)
             free(set);
         }
         for (size_t row = 0; row < placed.count; row++)
-            place(&out, placed.rows[row][0], folder, placed.rows[row][1], placed.rows[row] + 2);
+            place(&out,
+                  placed.rows[row][0],
+                  folder,
+                  placed.rows[row][1],
+                  placed.rows[row] + 2);
         free(field);
         freeTable(&placed);
         freeTable(&tilesets);

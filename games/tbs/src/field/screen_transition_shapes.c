@@ -1,14 +1,16 @@
-// The window shapes of WINDOW_TRANSITION_SHAPE, one for each step of its progress
-// (fdScreenTransitionUpdateScanlineTable): a clock wipe, a wedge from the screen's centre (120, 80)
-// that sweeps round from twelve o'clock, over the right half in the first 16 steps and the left
-// half in the next 16.
+// The window shapes of WINDOW_TRANSITION_SHAPE, one for each step of its
+// progress (fdScreenTransitionUpdateScanlineTable): a clock wipe, a wedge from
+// the screen's centre (120, 80) that sweeps round from twelve o'clock, over the
+// right half in the first 16 steps and the left half in the next 16.
 
 #include "field_engine_internal.h"
 
-// A run of lines all with the window from left to right; (255, 255) is a window that shows nothing.
+// A run of lines all with the window from left to right; (255, 255) is a window
+// that shows nothing.
 #define SPAN_FILL(lines, left, right) {lines, WIN_RANGE(left, right)}
-// A run of lines whose window edges slide from (leftFrom, rightFrom) toward (leftTo, rightTo).
-#define SPAN_SLOPE(lines, leftFrom, leftTo, rightFrom, rightTo)                                    \
+// A run of lines whose window edges slide from (leftFrom, rightFrom) toward
+// (leftTo, rightTo).
+#define SPAN_SLOPE(lines, leftFrom, leftTo, rightFrom, rightTo)                \
     {lines, 0, leftFrom, leftTo, rightFrom, rightTo}
 
 // clang-format off

@@ -1,31 +1,38 @@
-// Babi's Palace in Tolbi, and the court before its door. From the town, the party crosses the
-// court, past two guards and a well, to the palace's double door. Inside, the entrance hall has
-// Babi's statue at its north end and stairs up on either side to the two doors of the big bedroom,
-// where guests and Colosso's warriors sleep in four beds. From the hall a passage runs north
-// between two doors, the soldiers' room's and the room west of it, to a crossroads with a red
-// carpet. Its halls lead west and east to the stairs down to Babi's scholars, to the tunnel into
-// the colosseum's stands and to the landing outside the room where Sheba is kept, and north to
-// Babi's throne room, with Babi's own bedroom beyond.
+// Babi's Palace in Tolbi, and the court before its door. From the town, the
+// party crosses the court, past two guards and a well, to the palace's double
+// door. Inside, the entrance hall has Babi's statue at its north end and stairs
+// up on either side to the two doors of the big bedroom, where guests and
+// Colosso's warriors sleep in four beds. From the hall a passage runs north
+// between two doors, the soldiers' room's and the room west of it, to a
+// crossroads with a red carpet. Its halls lead west and east to the stairs down
+// to Babi's scholars, to the tunnel into the colosseum's stands and to the
+// landing outside the room where Sheba is kept, and north to Babi's throne
+// room, with Babi's own bedroom beyond.
 //
-// While Babi is missing, the attendant in the big bedroom offers the party the beds, and walking up
-// the passage to the red carpet the party overhears Iodem and two soldiers back from Altmiller
-// Cave, where Babi has slipped away before. Sheba, held hostage so that Lalivero builds Babi's
-// lighthouse, wonders when she will see her homeland, and notices the first Mind Read on her.
+// While Babi is missing, the attendant in the big bedroom offers the party the
+// beds, and walking up the passage to the red carpet the party overhears Iodem
+// and two soldiers back from Altmiller Cave, where Babi has slipped away
+// before. Sheba, held hostage so that Lalivero builds Babi's lighthouse,
+// wonders when she will see her homeland, and notices the first Mind Read on
+// her.
 //
-// Once the party has saved Babi in Altmiller Cave the finals of Colosso are set: a guard outside
-// passes on Babi's word that he waits at the colosseum, and the attendant offers the beds again. A
-// match lost in the finals, or the last one fought, brings the party back to wake in the big
-// bedroom. After Colosso, Babi and Iodem wait in the throne room: Babi gives the Lure Cap to the
-// winner, tells of Lemuria and its draught, asks the party to sail there for him once Venus
-// Lighthouse is dealt with, and sends Iodem to meet them at Gondowan Passage. In Babi's bedroom
-// afterwards the Cloak Ball on show is his to lend.
+// Once the party has saved Babi in Altmiller Cave the finals of Colosso are
+// set: a guard outside passes on Babi's word that he waits at the colosseum,
+// and the attendant offers the beds again. A match lost in the finals, or the
+// last one fought, brings the party back to wake in the big bedroom. After
+// Colosso, Babi and Iodem wait in the throne room: Babi gives the Lure Cap to
+// the winner, tells of Lemuria and its draught, asks the party to sail there
+// for him once Venus Lighthouse is dealt with, and sends Iodem to meet them at
+// Gondowan Passage. In Babi's bedroom afterwards the Cloak Ball on show is his
+// to lend.
 //
-// The code: the court (SceneIdBabiPalaceEntrance) and the palace's rooms on one map
-// (SceneIdBabiPalace) share this overlay and one exit table, and each chooses one of three actor
-// and cue tables by FLAG_BABI_SAVED and FLAG_COLOSSO_OVER. The exits name the rooms by what each
-// shows: the statue room is the entrance hall, the carpet room the crossroads, the meeting room the
-// throne room, the oven room the room west of the soldiers' room, with its stove, and the round
-// rooms the small eight-sided rooms up the stairs.
+// The code: the court (SceneIdBabiPalaceEntrance) and the palace's rooms on one
+// map (SceneIdBabiPalace) share this overlay and one exit table, and each
+// chooses one of three actor and cue tables by FLAG_BABI_SAVED and
+// FLAG_COLOSSO_OVER. The exits name the rooms by what each shows: the statue
+// room is the entrance hall, the carpet room the crossroads, the meeting room
+// the throne room, the oven room the room west of the soldiers' room, with its
+// stove, and the round rooms the small eight-sided rooms up the stairs.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -58,96 +65,155 @@ extern CUE               BabiPalaceOutsideCuesAfterColosso[];
 
 // The palace's actors are placed by one of three tables, as the story goes on.
 //
-// The three are before Babi is rescued (BabiPalaceActorPlacementsBabiMissing), during the finals
-// (BabiPalaceActorPlacementsFinals) and after Colosso (BabiPalaceActorPlacementsAfterColosso).
+// The three are before Babi is rescued (BabiPalaceActorPlacementsBabiMissing),
+// during the finals (BabiPalaceActorPlacementsFinals) and after Colosso
+// (BabiPalaceActorPlacementsAfterColosso).
 //
-// Each numbers its rows from ACTOR_FIRST_PLACED, with Garet, Ivan, Mia and Sheba in their own party
-// slots. Most of the people stand in all three under other numbers.
+// Each numbers its rows from ACTOR_FIRST_PLACED, with Garet, Ivan, Mia and
+// Sheba in their own party slots. Most of the people stand in all three under
+// other numbers.
 //
-// The palace's residents, three old men with canes and a young man with brown hair, stand in all
-// three. One sent Babi's soldiers to search the town, and another tells warriors who are not
-// entering Colosso that they may not stay. The game names none of them.
+// The palace's residents, three old men with canes and a young man with brown
+// hair, stand in all three. One sent Babi's soldiers to search the town, and
+// another tells warriors who are not entering Colosso that they may not stay.
+// The game names none of them.
 //
-// Before the rescue there are the attendant who shows the party its beds, Iodem and the two
-// soldiers he sent to Altmiller Cave. Sheba is held here until Colosso is over.
+// Before the rescue there are the attendant who shows the party its beds, Iodem
+// and the two soldiers he sent to Altmiller Cave. Sheba is held here until
+// Colosso is over.
 typedef enum BABI_PALACE_ACTOR_ID
 {
-    // An old man with a cane, in the same room and at the same number in every table. He is the one
-    // who sent Babi's soldiers to search the town.
+    // An old man with a cane, in the same room and at the same number in every
+    // table. He is the one who sent Babi's soldiers to search the town.
     //
-    // He asks "Did you run into any of Babi's soldiers in Town?", and if not, says "Hmph! I told
-    // them to search every nook and cranny of this town..."
-    ACTOR_ASKING_ABOUT_BABIS_SOLDIERS = ACTOR_FIRST_PLACED,
-    // The attendant, a woman with fair hair, whose number is the same after Colosso: "No one's
-    // going to sleep in this big bedroom until the next Colosso!"
-    ACTOR_BED_ATTENDANT,
-    // A warrior in a golden helmet. "So, did you guys get injured, too?" Thoughts: "I hurt my back
-    // during my training, and now I can't move at all."
-    ACTOR_INJURED_WARRIOR,
-    // A warrior in a golden helmet. "I can't fight because of a little indigestion? That's
-    // pathetic!"
-    ACTOR_WARRIOR_WITH_INDIGESTION,
-    // A young man with brown hair in a purple shirt. "If you're entering Colosso, hurry along to
-    // the colosseum." Thoughts: "Warriors are not allowed to stay in the palace if they don't enter
+    ACTOR_ASKING_ABOUT_BABIS_SOLDIERS =
+        ACTOR_FIRST_PLACED, // He asks "Did you run
+                            // into any of Babi's
+                            // soldiers in Town?",
+                            // and if not, says
+                            // "Hmph! I told them
+                            // to search every nook
+                            // and cranny of this
+                            // town..."
+    ACTOR_BED_ATTENDANT,    // The attendant, a
+                            // woman with fair
+    // hair, whose number
+    // is the same after
+    // Colosso: "No one's
+    // going to sleep in
+    // this big bedroom
+    // until the next
     // Colosso!"
-    ACTOR_HURRYING_WARRIORS_ALONG,
-    // Four of Babi's soldiers, in one room. The first says "Only warriors who fight well in
-    // Colosso's finals can become soldiers here."
-    ACTOR_FIRST_PALACE_SOLDIER,
-    // An old man with a cane beside Babi's bed. "It looks like Lord Babi didn't use his bed this
-    // morning."
-    ACTOR_BY_BABIS_BED = ACTOR_FIRST_PALACE_SOLDIER + 4,
-    // An old man with a cane. "Sheba has been staying as Lord Babi's guest for some time."
-    // Thoughts: "It is heartbreaking to see her tears and hear her pleas to be released."
-    ACTOR_SORRY_FOR_SHEBA,
-    // In Sheba's room, in SPRITE_OLD_WOMAN, as in vale_plaza.c. Thoughts: "Sheba is not permitted
-    // to leave this room."
+    ACTOR_INJURED_WARRIOR,                               // A warrior in a
+                                                         // golden helmet. "So,
+                                                         // did you guys get
+                                                         // injured, too?"
+                                                         // Thoughts: "I hurt my
+                                                         // back during my
+                                                         // training, and now I
+                                                         // can't move at all."
+    ACTOR_WARRIOR_WITH_INDIGESTION,                      // A warrior in a
+                                                         // golden helmet. "I
+                                                         // can't fight because
+                                                         // of a little
+                                                         // indigestion? That's
+                                                         // pathetic!"
+    ACTOR_HURRYING_WARRIORS_ALONG,                       // A young man with
+                                                         // brown hair in a
+                                                         // purple shirt. "If
+                                                         // you're entering
+                                                         // Colosso, hurry along
+                                                         // to the colosseum."
+                                                         // Thoughts: "Warriors
+                                                         // are not allowed to
+                                                         // stay in the palace
+                                                         // if they don't enter
+                                                         // Colosso!"
+    ACTOR_FIRST_PALACE_SOLDIER,                          // Four of Babi's
+                                                         // soldiers, in one
+                                                         // room. The first says
+                                                         // "Only warriors who
+                                                         // fight well in
+                                                         // Colosso's finals can
+                                                         // become soldiers
+                                                         // here."
+    ACTOR_BY_BABIS_BED = ACTOR_FIRST_PALACE_SOLDIER + 4, // An old man with a
+                                                         // cane beside Babi's
+                                                         // bed. "It looks like
+                                                         // Lord Babi didn't use
+                                                         // his bed this
+                                                         // morning."
+    ACTOR_SORRY_FOR_SHEBA,                               // An old man with a
+                                                         // cane. "Sheba has
+                                                         // been staying as Lord
+                                                         // Babi's guest for
+                                                         // some time."
+                                                         // Thoughts: "It is
+                                                         // heartbreaking to see
+                                                         // her tears and hear
+                                                         // her pleas to be
+                                                         // released."
+    // In Sheba's room, in SPRITE_OLD_WOMAN, as in vale_plaza.c. Thoughts:
+    // "Sheba is not permitted to leave this room."
     ACTOR_OLD_WOMAN_IN_SHEBAS_ROOM,
     ACTOR_IODEM,
     ACTOR_FIRST_SOLDIER,
     ACTOR_SECOND_SOLDIER
 } BABI_PALACE_ACTOR_ID;
 
-// During the finals, ACTOR_ASKING_ABOUT_BABIS_SOLDIERS keeps its number, and the others stand under
-// new ones.
+// During the finals, ACTOR_ASKING_ABOUT_BABIS_SOLDIERS keeps its number, and
+// the others stand under new ones.
 typedef enum BABI_PALACE_FINALS_ACTOR_ID
 {
-    // The same resident as ACTOR_HURRYING_WARRIORS_ALONG: "What are you doing? Hurry over to the
-    // colosseum!"
-    ACTOR_FINALS_HURRYING_WARRIORS_ALONG = ACTOR_FIRST_PLACED + 1,
-    // The same attendant, a number later.
-    ACTOR_FINALS_ATTENDANT,
-    // The same resident as ACTOR_BY_BABIS_BED: "Babi has returned and the finals are set to begin!"
-    ACTOR_FINALS_BY_BABIS_BED,
-    // The same resident as ACTOR_SORRY_FOR_SHEBA: "What's going on? Sheba is looking much happier."
-    ACTOR_FINALS_SORRY_FOR_SHEBA,
-    // The same woman as ACTOR_OLD_WOMAN_IN_SHEBAS_ROOM: "The soldiers came to see Sheba. She's been
-    // in a great mood ever since."
-    ACTOR_FINALS_OLD_WOMAN_IN_SHEBAS_ROOM
+    ACTOR_FINALS_HURRYING_WARRIORS_ALONG = ACTOR_FIRST_PLACED
+        + 1,                              // The same resident as
+                                          // ACTOR_HURRYING_WARRIORS_ALONG:
+                                          // "What are you doing? Hurry over to
+                                          // the colosseum!"
+    ACTOR_FINALS_ATTENDANT,               // The same attendant, a number later.
+    ACTOR_FINALS_BY_BABIS_BED,            // The same resident as
+                                          // ACTOR_BY_BABIS_BED: "Babi has
+                                          // returned and the finals are set to
+                                          // begin!"
+    ACTOR_FINALS_SORRY_FOR_SHEBA,         // The same resident as
+                                          // ACTOR_SORRY_FOR_SHEBA: "What's
+                                          // going on? Sheba is looking much
+                                          // happier."
+    ACTOR_FINALS_OLD_WOMAN_IN_SHEBAS_ROOM // The same woman as
+                                          // ACTOR_OLD_WOMAN_IN_SHEBAS_ROOM:
+                                          // "The soldiers came to see Sheba.
+                                          // She's been in a great mood ever
+                                          // since."
 } BABI_PALACE_FINALS_ACTOR_ID;
 
 // After Colosso there are Babi and the Cloak Ball he keeps on show.
-// ACTOR_ASKING_ABOUT_BABIS_SOLDIERS, ACTOR_BED_ATTENDANT and Iodem keep their numbers.
+// ACTOR_ASKING_ABOUT_BABIS_SOLDIERS, ACTOR_BED_ATTENDANT and Iodem keep their
+// numbers.
 typedef enum BABI_PALACE_AFTER_COLOSSO_ACTOR_ID
 {
-    // One of Babi's soldiers.
-    ACTOR_RELIEVED_SOLDIER = ACTOR_FIRST_PLACED + 2,
-    // The same resident as ACTOR_HURRYING_WARRIORS_ALONG: "So, you're all from the eastern shores
-    // of the Karagol Sea, huh?"
-    ACTOR_ASKING_ABOUT_THE_EASTERN_SHORES,
-    // One of Babi's soldiers.
-    ACTOR_GONDOWAN_BOUND_SOLDIER,
-    // "The southern continent is a dangerous place... you'll know why I prefer Angara."
-    ACTOR_SOLDIER_PREFERRING_ANGARA,
+    ACTOR_RELIEVED_SOLDIER = ACTOR_FIRST_PLACED + 2, // One of Babi's soldiers.
+    ACTOR_ASKING_ABOUT_THE_EASTERN_SHORES,           // The same resident as
+                                           // ACTOR_HURRYING_WARRIORS_ALONG:
+                                           // "So, you're all from the eastern
+                                           // shores of the Karagol Sea, huh?"
+    ACTOR_GONDOWAN_BOUND_SOLDIER,        // One of Babi's soldiers.
+    ACTOR_SOLDIER_PREFERRING_ANGARA,     // "The southern continent is a
+                                         // dangerous place... you'll know why
+                                         // I prefer Angara."
     ACTOR_BABI,
-    // The same resident as ACTOR_BY_BABIS_BED: "Babi's face is very pale, like that of a dead man."
-    ACTOR_AFTER_COLOSSO_BY_BABIS_BED,
+    ACTOR_AFTER_COLOSSO_BY_BABIS_BED,    // The same resident as
+                                         // ACTOR_BY_BABIS_BED: "Babi's face
+                                         // is very pale, like that of a dead
+                                         // man."
     ACTOR_CLOAK_BALL,
-    // The same resident as ACTOR_SORRY_FOR_SHEBA: "The girl from Lalivero is no longer here."
-    ACTOR_AFTER_COLOSSO_SORRY_FOR_SHEBA,
-    // The same woman as ACTOR_OLD_WOMAN_IN_SHEBAS_ROOM: "I am surprised Sheba was allowed to return
-    // to Lalivero like that."
-    ACTOR_AFTER_COLOSSO_OLD_WOMAN_IN_SHEBAS_ROOM
+    ACTOR_AFTER_COLOSSO_SORRY_FOR_SHEBA, // The same resident as
+                                         // ACTOR_SORRY_FOR_SHEBA: "The girl
+                                         // from Lalivero is no longer here."
+    ACTOR_AFTER_COLOSSO_OLD_WOMAN_IN_SHEBAS_ROOM // The same woman as
+                                                 // ACTOR_OLD_WOMAN_IN_SHEBAS_ROOM:
+                                                 // "I am surprised Sheba was
+                                                 // allowed to return to
+                                                 // Lalivero like that."
 } BABI_PALACE_AFTER_COLOSSO_ACTOR_ID;
 
 // The two guards outside the palace (BabiPalaceEntrance).
@@ -157,14 +223,15 @@ enum
     ACTOR_SECOND_GUARD = 9
 };
 
-// The attendant has led the party to the beds. Talking again sends the attendant back.
+// The attendant has led the party to the beds. Talking again sends the
+// attendant back.
 enum
 {
     FLAG_BABI_PALACE_ATTENDANT_SHOWED_BEDS = FLAG_SCENE_TEMP(0x00)
 };
 
-// The palace map's tileset animations that open its doors, for fdTilesetAnimationResume (play) and
-// fdTilesetAnimationPause (pause).
+// The palace map's tileset animations that open its doors, for
+// fdTilesetAnimationResume (play) and fdTilesetAnimationPause (pause).
 //
 // Each scene entry pauses them, so every door is drawn shut. The recording of
 // scBabiPalaceLeaveThroughDoor shows one swing open
@@ -176,9 +243,11 @@ typedef enum BABI_PALACE_DOOR_ANIMATION
     BABI_PALACE_OVEN_ROOM_DOOR_ANIMATION    = 4
 } BABI_PALACE_DOOR_ANIMATION;
 
-// The leader's animations in the big bedroom's bed, after the four shared ones (ACTOR_ANIMATION).
+// The leader's animations in the big bedroom's bed, after the four shared ones
+// (ACTOR_ANIMATION).
 //
-// The nod and the shake of the head answer yes and no in scBabiPalaceWakeAfterFinals.
+// The nod and the shake of the head answer yes and no in
+// scBabiPalaceWakeAfterFinals.
 typedef enum BABI_PALACE_BED_ANIMATION
 {
     ANIM_IN_BED_LYING      = 31,
@@ -188,37 +257,63 @@ typedef enum BABI_PALACE_BED_ANIMATION
     ANIM_IN_BED_SHAKE_HEAD = 34
 } BABI_PALACE_BED_ANIMATION;
 
-// Metatile behaviors the cues answer besides the exits, whose metatile behaviors are their exits'
-// numbers.
+// Metatile behaviors the cues answer besides the exits, whose metatile
+// behaviors are their exits' numbers.
 typedef enum BABI_PALACE_METATILE_BEHAVIOR
 {
-    // The passage up to the red carpet, metatiles (32, 26) and (33, 26), where the party overhears
-    // Iodem while Babi is missing.
-    METATILE_BEHAVIOR_BABI_PALACE_PASSAGE_TO_CARPET    = 60,
-    // The big bedroom's four beds, searched to sleep.
-    METATILE_BEHAVIOR_BABI_PALACE_BEDS                 = 70,
-    // The well in the court, south-west of the palace door.
-    METATILE_BEHAVIOR_BABI_PALACE_WELL                 = 90,
-    // The barrel in the eight-sided room up the east stairs, metatile (34, 61), with a Lucky Medal
-    // in it.
-    METATILE_BEHAVIOR_BABI_PALACE_LUCKY_MEDAL_BARREL   = 100,
-    // The shelf at the north wall of the big bedroom, metatiles (24, 3) and (25, 3): "The armor
-    // looks heavy."
-    METATILE_BEHAVIOR_BABI_PALACE_ARMOR_SHELF          = 200,
-    // The shelf in the room west of the soldiers' room, (9, 18) and (10, 18): "There's nothing in
-    // there."
-    METATILE_BEHAVIOR_BABI_PALACE_EMPTY_SHELF          = 201,
-    // The shelf in the soldiers' room, (55, 18) and (56, 18), with a headband on it.
-    METATILE_BEHAVIOR_BABI_PALACE_HEADBAND_SHELF       = 202,
-    // The big bedroom's bookcase, (6, 3) and (7, 3): "The Heart of the..."
-    METATILE_BEHAVIOR_BABI_PALACE_BIG_BEDROOM_BOOKCASE = 203,
-    // The bookcase in the room west of the soldiers' room, (12, 18) and (13, 18), with a notebook
-    // of records.
-    METATILE_BEHAVIOR_BABI_PALACE_NOTEBOOK_BOOKCASE    = 204,
-    // The soldiers' room's bookcase, (58, 18) and (59, 18): "Become a Macho Man in..."
-    METATILE_BEHAVIOR_BABI_PALACE_SOLDIERS_BOOKCASE    = 205,
+    METATILE_BEHAVIOR_BABI_PALACE_PASSAGE_TO_CARPET = 60, // The passage up to
+                                                          // the red carpet,
+                                                          // metatiles (32, 26)
+                                                          // and (33, 26), where
+                                                          // the party overhears
+                                                          // Iodem while Babi is
+                                                          // missing.
+    METATILE_BEHAVIOR_BABI_PALACE_BEDS = 70, // The big bedroom's four beds,
+                                             // searched to sleep.
+    METATILE_BEHAVIOR_BABI_PALACE_WELL = 90, // The well in the court,
+                                             // south-west of the palace door.
+    METATILE_BEHAVIOR_BABI_PALACE_LUCKY_MEDAL_BARREL =
+        100,                                 // The barrel in the
+                                             // eight-sided room up
+                                             // the east stairs,
+                                             // metatile (34, 61),
+                                             // with a Lucky Medal
+                                             // in it.
+    METATILE_BEHAVIOR_BABI_PALACE_ARMOR_SHELF    = 200, // The shelf at the
+                                                        // north wall of the big
+                                                        // bedroom, metatiles
+                                                        // (24, 3) and (25, 3):
+                                                        // "The armor looks
+                                                        // heavy."
+    METATILE_BEHAVIOR_BABI_PALACE_EMPTY_SHELF    = 201, // The shelf in the room
+                                                        // west of the soldiers'
+                                                        // room, (9, 18) and
+                                                        // (10, 18): "There's
+                                                        // nothing in there."
+    METATILE_BEHAVIOR_BABI_PALACE_HEADBAND_SHELF = 202, // The shelf in the
+                                                        // soldiers' room, (55,
+                                                        // 18) and (56, 18),
+                                                        // with a headband on
+                                                        // it.
+    METATILE_BEHAVIOR_BABI_PALACE_BIG_BEDROOM_BOOKCASE =
+        203,                                            // The big bedroom's
+                                                        // bookcase, (6, 3) and
+                                                        // (7, 3): "The Heart
+                                                        // of the..."
+    METATILE_BEHAVIOR_BABI_PALACE_NOTEBOOK_BOOKCASE = 204, // The bookcase in
+                                                           // the room west of
+                                                           // the soldiers'
+                                                           // room, (12, 18) and
+                                                           // (13, 18), with a
+                                                           // notebook of
+                                                           // records.
+    METATILE_BEHAVIOR_BABI_PALACE_SOLDIERS_BOOKCASE = 205, // The soldiers'
+                                                           // room's bookcase,
+                                                           // (58, 18) and (59,
+                                                           // 18): "Become a
+                                                           // Macho Man in..."
     // The bookcase in Babi's bedroom, (58, 33) and (59, 33), with Babi's diary.
-    METATILE_BEHAVIOR_BABI_PALACE_DIARY_BOOKCASE       = 206
+    METATILE_BEHAVIOR_BABI_PALACE_DIARY_BOOKCASE    = 206
 } BABI_PALACE_METATILE_BEHAVIOR;
 
 // Pauses the tileset animations of the palace's doors as the leader leaves.
@@ -229,8 +324,8 @@ static inline void scBabiPalacePauseDoorAnimations(void)
     fdTilesetAnimationPause(BABI_PALACE_OVEN_ROOM_DOOR_ANIMATION);
 }
 
-// After a night in the palace's beds, the party's HP and PP are full, Garet, Ivan and Mia rejoin,
-// and the inventory Colosso held is returned.
+// After a night in the palace's beds, the party's HP and PP are full, Garet,
+// Ivan and Mia rejoin, and the inventory Colosso held is returned.
 static inline void scBabiPalaceRestorePartyAndInventory(void)
 {
     Sint16 members[8];
@@ -273,8 +368,8 @@ const Uint32 *scGetExits(void)
     return BabiPalaceExits;
 }
 
-// Returns the actor placements for the scene and the story, which is before Babi's rescue, during
-// the finals or after Colosso.
+// Returns the actor placements for the scene and the story, which is before
+// Babi's rescue, during the finals or after Colosso.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_BABI_PALACE_ENTRANCE)
@@ -293,7 +388,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // Asks a yes or no question. The answers are the two messages after it.
-static inline void scBabiPalaceShowQuestionAnswer(Sint32 actorId, Sint32 question)
+static inline void scBabiPalaceShowQuestionAnswer(Sint32 actorId,
+                                                  Sint32 question)
 {
     fdScriptSetMessageId(question);
     fdScriptOpenMessage(actorId, 0);
@@ -304,24 +400,26 @@ static inline void scBabiPalaceShowQuestionAnswer(Sint32 actorId, Sint32 questio
     fdScriptShowMessage(actorId, 0);
 }
 
-// While Babi is missing, the old man with a cane in the entrance hall asks "Did you run into any of
-// Babi's soldiers in Town?"; No gets him grumbling that he told them to search every nook and
-// cranny.
+// While Babi is missing, the old man with a cane in the entrance hall asks "Did
+// you run into any of Babi's soldiers in Town?"; No gets him grumbling that he
+// told them to search every nook and cranny.
 static void scBabiPalaceAskAboutSoldiers(Sint32 actorId)
 {
     scBabiPalaceShowQuestionAnswer(actorId, MsgTolbiRunBabisSoldiers);
 }
 
-// While Babi is missing, the attendant in the big bedroom, the woman with fair hair by its west
-// wall, says there are just enough beds for everybody and walks over to them. Talking to her there,
-// she offers the four beds ("Will you be going right to sleep?"), and from then on a search of a
-// bed lets the party sleep in it.
+// While Babi is missing, the attendant in the big bedroom, the woman with fair
+// hair by its west wall, says there are just enough beds for everybody and
+// walks over to them. Talking to her there, she offers the four beds ("Will you
+// be going right to sleep?"), and from then on a search of a bed lets the party
+// sleep in it.
 static void scBabiPalaceShowBeds(Sint32 actorId)
 {
     Sint16 roundedFacing;
     Sint32 facingOrMsg;
 
-    roundedFacing = FACING_NEAREST_CARDINAL(fdActorGet(ACTOR_PARTY_LEADER)->facing);
+    roundedFacing =
+        FACING_NEAREST_CARDINAL(fdActorGet(ACTOR_PARTY_LEADER)->facing);
     fdScriptStart();
     fdEndBusyAndReveal();
     if (fdScriptGetFlag(FLAG_BABI_PALACE_ATTENDANT_SHOWED_BEDS) == 0)
@@ -379,8 +477,8 @@ static void scBabiPalaceShowBeds(Sint32 actorId)
     fdScriptEnd();
 }
 
-// During the finals, the attendant in the big bedroom asks whether the party came to rest before
-// its match, and the beds are open to it again.
+// During the finals, the attendant in the big bedroom asks whether the party
+// came to rest before its match, and the beds are open to it again.
 static void scBabiPalaceOfferRest(Sint32 actorId)
 {
     Sint32 question;
@@ -425,9 +523,10 @@ static void scBabiPalaceOfferRest(Sint32 actorId)
     fdScriptEnd();
 }
 
-// While Babi is missing, the warrior in a golden helmet by the table at the north of the big
-// bedroom asks "Are you planning to enter Colosso?". A Yes makes him wince and send the party to
-// the colosseum; a No has him take it for another injured warrior.
+// While Babi is missing, the warrior in a golden helmet by the table at the
+// north of the big bedroom asks "Are you planning to enter Colosso?". A Yes
+// makes him wince and send the party to the colosseum; a No has him take it for
+// another injured warrior.
 static void scBabiPalaceAskAboutColosso(Sint32 actorId)
 {
     Sint32 question = MsgTolbiPlanningEnterColosso;
@@ -450,8 +549,9 @@ static void scBabiPalaceAskAboutColosso(Sint32 actorId)
     fdScriptShowMessage(actorId, 0);
 }
 
-// While Babi is missing, the warrior in a golden helmet by the big bedroom's east wall tries to
-// shrug off his indigestion to enter Colosso, and gives up: "It's no use! My stomach really hurts!"
+// While Babi is missing, the warrior in a golden helmet by the big bedroom's
+// east wall tries to shrug off his indigestion to enter Colosso, and gives up:
+// "It's no use! My stomach really hurts!"
 static void scBabiPalaceTalkToWarriorWithIndigestion(Sint32 actorId)
 {
     ACTOR        *actor;
@@ -493,9 +593,10 @@ static void scBabiPalaceTalkToWarriorWithIndigestion(Sint32 actorId)
     fdScriptEnd();
 }
 
-// Mind Read on Sheba in her room, while Babi is missing, reads that even if she escaped the palace
-// her power could not get her home to Lalivero. The first time, she turns with a start ("Did you
-// just..."), then shakes her head: "No, it is nothing."
+// Mind Read on Sheba in her room, while Babi is missing, reads that even if she
+// escaped the palace her power could not get her home to Lalivero. The first
+// time, she turns with a start ("Did you just..."), then shakes her head: "No,
+// it is nothing."
 static void scBabiPalaceReadShebasMind(Sint32 casterId, Sint32 actorId)
 {
     fdScriptStart();
@@ -521,23 +622,24 @@ static void scBabiPalaceReadShebasMind(Sint32 casterId, Sint32 actorId)
     fdScriptEnd();
 }
 
-// After Colosso, the old man with a cane in the entrance hall asks whether the party has met with
-// Babi.
+// After Colosso, the old man with a cane in the entrance hall asks whether the
+// party has met with Babi.
 static void scBabiPalaceAskAboutMeetingBabi(Sint32 actorId)
 {
     scBabiPalaceShowQuestionAnswer(actorId, MsgTolbiMeetBabi);
 }
 
-// After Colosso, the young man with brown hair in the room west of the soldiers' room asks "So,
-// you're all from the eastern shores of the Karagol Sea, huh?".
+// After Colosso, the young man with brown hair in the room west of the
+// soldiers' room asks "So, you're all from the eastern shores of the Karagol
+// Sea, huh?".
 static void scBabiPalaceAskAboutEasternShores(Sint32 actorId)
 {
     scBabiPalaceShowQuestionAnswer(actorId, MsgTolbiEasternShoresKaragol);
 }
 
-// After Colosso, picking up the Cloak Ball on show beside Babi's bed: "You found the Cloak Ball."
-// From his bed Babi asks whether Isaac desires it, and on a Yes lends it for the quest. On a No he
-// asks to leave it alone.
+// After Colosso, picking up the Cloak Ball on show beside Babi's bed: "You
+// found the Cloak Ball." From his bed Babi asks whether Isaac desires it, and
+// on a Yes lends it for the quest. On a No he asks to leave it alone.
 static void scBabiPalaceOfferCloakBall(void)
 {
     Sint32 msg;
@@ -579,8 +681,9 @@ static void scBabiPalaceOfferCloakBall(void)
     }
 }
 
-// Losing the first or second match of the finals, Isaac wakes in a bed of the big bedroom: he only
-// dreamt of fighting in them. The others tease him, and the party sets off for the colosseum.
+// Losing the first or second match of the finals, Isaac wakes in a bed of the
+// big bedroom: he only dreamt of fighting in them. The others tease him, and
+// the party sets off for the colosseum.
 static void scBabiPalaceWakeFromFinalsDream(void)
 {
     fdScriptStart();
@@ -591,7 +694,7 @@ static void scBabiPalaceWakeFromFinalsDream(void)
     REG_DISPCNT = DISPCNT_OBJ_ON | DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP;
     // "Isaac! Get up, Isaac!"
     fdScriptShowMessage(-1, 0);
-    REG_DISPCNT                                           = DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP;
+    REG_DISPCNT = DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP;
     fdActorGet(ACTOR_PARTY_LEADER)->spriteStorageKind     = ACTOR_SPRITE_ONE;
     fdActorGet(ACTOR_FINALS_ATTENDANT)->spriteStorageKind = ACTOR_SPRITE_ONE;
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_IN_BED_LYING);
@@ -715,15 +818,16 @@ static void scBabiPalaceWakeFromFinalsDream(void)
     fdScriptEnd();
 }
 
-// Searching one of the four beds in the big bedroom, once the attendant has offered them, asks
-// "Would you like to sleep now?". The first night the party talks things over before it sleeps;
-// later nights it sleeps as at an inn.
+// Searching one of the four beds in the big bedroom, once the attendant has
+// offered them, asks "Would you like to sleep now?". The first night the party
+// talks things over before it sleeps; later nights it sleeps as at an inn.
 static void scBabiPalaceRestInPalaceBeds(void)
 {
     Sint16 roundedFacing;
     Uint16 facing;
 
-    roundedFacing = FACING_NEAREST_CARDINAL(fdActorGet(ACTOR_PARTY_LEADER)->facing);
+    roundedFacing =
+        FACING_NEAREST_CARDINAL(fdActorGet(ACTOR_PARTY_LEADER)->facing);
     fdScriptStart();
     fdEndBusyAndReveal();
     fdScriptSetMessageId(MsgTolbiLikeSleep);
@@ -889,11 +993,11 @@ static void scBabiPalaceRestInPalaceBeds(void)
     fdScriptEnd();
 }
 
-// While Babi is missing, walking north up the passage towards the red carpet, metatile (32, 26) or
-// (33, 26), Isaac stops short of the carpet as Iodem walks in from the west hall and two soldiers
-// hurry up to him, back from Altmiller Cave: Babi has been gone since last night, and he has
-// slipped into that cave before. Iodem then leaves for the colosseum in Babi's stead. It plays
-// once.
+// While Babi is missing, walking north up the passage towards the red carpet,
+// metatile (32, 26) or (33, 26), Isaac stops short of the carpet as Iodem walks
+// in from the west hall and two soldiers hurry up to him, back from Altmiller
+// Cave: Babi has been gone since last night, and he has slipped into that cave
+// before. Iodem then leaves for the colosseum in Babi's stead. It plays once.
 static void scBabiPalaceHearSoldiersReport(void)
 {
     gmFlagSet(FLAG_IODEM_HEARD_SOLDIERS);
@@ -1014,7 +1118,8 @@ static void scBabiPalaceHearSoldiersReport(void)
     // "I was certain he had gone into Altmiller Cave..."
     fdScriptShowMessage(ACTOR_IODEM, 0);
     fdScriptWait(10);
-    fdActorShowEmote(ACTOR_FIRST_SOLDIER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorShowEmote(
+        ACTOR_FIRST_SOLDIER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     // "Did you ever investigate the cave, Iodem?"
     fdScriptShowMessage(ACTOR_FIRST_SOLDIER, 0);
     fdScriptWait(10);
@@ -1023,7 +1128,8 @@ static void scBabiPalaceHearSoldiersReport(void)
     // "What was he doing in the cave?"
     fdScriptShowMessage(ACTOR_SECOND_SOLDIER, 0);
     fdScriptWait(10);
-    fdActorSetAttachedEffect(ACTOR_IODEM, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IODEM,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorRunRepeatedMotion(ACTOR_IODEM, 2);
     fdScriptWait(30);
     // "Once he entered the cave, Lord Babi vanished before my very..."
@@ -1086,7 +1192,8 @@ static void scBabiPalaceHearSoldiersReport(void)
     // "It is certainly strange that Lord Babi should go right..."
     fdScriptShowMessage(ACTOR_IODEM, 0);
     fdScriptWait(10);
-    fdActorShowEmote(ACTOR_SECOND_SOLDIER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorShowEmote(
+        ACTOR_SECOND_SOLDIER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     // "What is it?"
     fdScriptShowMessage(ACTOR_SECOND_SOLDIER, 0);
     fdScriptWait(10);
@@ -1113,8 +1220,10 @@ static void scBabiPalaceHearSoldiersReport(void)
     // "Lord Babi has, in fact, been missing since last night."
     fdScriptShowMessage(ACTOR_IODEM, 0);
     fdScriptWait(10);
-    fdActorSetAttachedEffect(ACTOR_FIRST_SOLDIER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_SECOND_SOLDIER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FIRST_SOLDIER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_SECOND_SOLDIER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_FIRST_SOLDIER, 2);
     fdActorRunRepeatedMotion(ACTOR_SECOND_SOLDIER, 2);
     fdScriptWait(30);
@@ -1190,14 +1299,16 @@ static void scBabiPalaceHearSoldiersReport(void)
     fdScriptEnd();
 }
 
-// The waking's window round the leader (WINDOW_TRANSITION_LEADER): inside it every layer shows
-// without the colour effect; outside it at first only BG0, then every layer once it is
-// WAKE_WINDOW_OPEN.
-#define WAKE_WININ       ((WININ_WIN0_ALL & ~WININ_WIN0_CLR) | (WININ_WIN1_ALL & ~WININ_WIN1_CLR))
+// The waking's window round the leader (WINDOW_TRANSITION_LEADER): inside it
+// every layer shows without the colour effect; outside it at first only BG0,
+// then every layer once it is WAKE_WINDOW_OPEN.
+#define WAKE_WININ                                                             \
+    ((WININ_WIN0_ALL & ~WININ_WIN0_CLR) | (WININ_WIN1_ALL & ~WININ_WIN1_CLR))
 #define WAKE_WINDOW_OPEN 31
 
-// After the last match of the finals, Isaac wakes in a bed of the big bedroom, having slept long
-// after fighting to the end, and the others tell him Babi wants to see the party.
+// After the last match of the finals, Isaac wakes in a bed of the big bedroom,
+// having slept long after fighting to the end, and the others tell him Babi
+// wants to see the party.
 static void scBabiPalaceWakeAfterFinals(void)
 {
     Sint32                   step;
@@ -1239,9 +1350,10 @@ static void scBabiPalaceWakeAfterFinals(void)
         sySynch(3);
         state->value = step;
     }
-    state->outsideLayers        = WINOUT_WIN01_ALL & ~WINOUT_WIN01_CLR;
-    fieldState                  = FieldStateWork;
-    fieldState->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    state->outsideLayers = WINOUT_WIN01_ALL & ~WINOUT_WIN01_CLR;
+    fieldState           = FieldStateWork;
+    fieldState->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fieldState->transitionFrame = 24;
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
@@ -1476,10 +1588,11 @@ static void scBabiPalaceWakeAfterFinals(void)
     fdScriptEnd();
 }
 
-// After Colosso, the first time the party goes through the throne room's door north of the red
-// carpet, Babi and Iodem are waiting. Iodem hands the winner the Lure Cap; Babi tells of Lemuria
-// and the draught that has kept him alive, asks the party to sail there for him once its business
-// at Venus Lighthouse is done, and sends Iodem with them, to meet at Gondowan Passage.
+// After Colosso, the first time the party goes through the throne room's door
+// north of the red carpet, Babi and Iodem are waiting. Iodem hands the winner
+// the Lure Cap; Babi tells of Lemuria and the draught that has kept him alive,
+// asks the party to sail there for him once its business at Venus Lighthouse is
+// done, and sends Iodem with them, to meet at Gondowan Passage.
 static void scBabiPalaceMeetBabiAfterColosso(void)
 {
     sySoundPlay(MUS_BABIS_THEME);
@@ -1522,8 +1635,8 @@ static void scBabiPalaceMeetBabiAfterColosso(void)
     // "The battles at Colosso were spectacular!"
     fdScriptShowMessage(ACTOR_BABI, 0);
 
-    // If the leader won the finals, Iodem brings the victor's prize, the Lure Cap; otherwise Babi
-    // only praises how far the party came.
+    // If the leader won the finals, Iodem brings the victor's prize, the Lure
+    // Cap; otherwise Babi only praises how far the party came.
     if (gmFlagGet(FLAG_WON_COLOSSO) != 0)
     {
         fdScriptWait(10);
@@ -2025,7 +2138,8 @@ static void scBabiPalaceMeetBabiAfterColosso(void)
     // "It will run out any day now. And when it does, my life is at..."
     fdScriptShowMessage(ACTOR_BABI, 0);
     fdScriptWait(10);
-    fdActorSetAttachedEffect(ACTOR_IODEM, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IODEM,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorRunRepeatedMotion(ACTOR_IODEM, 2);
     fdScriptWait(20);
     // "Why didn't you tell us sooner? We must hurry to Lemuria!"
@@ -2546,15 +2660,16 @@ static void scBabiPalaceMeetBabiAfterColosso(void)
     fdScriptEnd();
 }
 
-// Walking north into one of the palace's wooden doors opens it with the sound of a door, and Isaac
-// walks through. The doors are the big bedroom's two, up the stairs on either side of Babi's
-// statue, metatiles (36, 3) and (59, 3); the throne room's, north of the red carpet, (32, 18) and
-// (33, 18); the two at the south end of the passage up to the carpet, into the room west of the
-// soldiers' room (29, 31) and into the soldiers' room (36, 31); Babi's bedroom's off its landing,
-// (28, 50); and Sheba's, off hers, (5, 34).
+// Walking north into one of the palace's wooden doors opens it with the sound
+// of a door, and Isaac walks through. The doors are the big bedroom's two, up
+// the stairs on either side of Babi's statue, metatiles (36, 3) and (59, 3);
+// the throne room's, north of the red carpet, (32, 18) and (33, 18); the two at
+// the south end of the passage up to the carpet, into the room west of the
+// soldiers' room (29, 31) and into the soldiers' room (36, 31); Babi's
+// bedroom's off its landing, (28, 50); and Sheba's, off hers, (5, 34).
 //
-// Each door opens by its own tileset animation (BABI_PALACE_DOOR_ANIMATION); the metatile behaviour
-// is the exit's number.
+// Each door opens by its own tileset animation (BABI_PALACE_DOOR_ANIMATION);
+// the metatile behaviour is the exit's number.
 static void scBabiPalaceLeaveThroughDoor(void)
 {
     FIELD_STATE *state;
@@ -2591,8 +2706,8 @@ static void scBabiPalaceLeaveThroughDoor(void)
     fdScriptEnd();
 }
 
-// Walking north into the palace's door between the two guards, metatile (12, 15), opens it and
-// Isaac goes in.
+// Walking north into the palace's door between the two guards, metatile (12,
+// 15), opens it and Isaac goes in.
 static void scBabiPalaceLeaveThroughAnimatedDoor(void)
 {
     fdScriptStart();
@@ -2605,9 +2720,10 @@ static void scBabiPalaceLeaveThroughAnimatedDoor(void)
     fdScriptEnd();
 }
 
-// During the finals, talking to either guard at the palace door the first time brings Isaac before
-// them: "You're Isaac, aren't you?" Either answer ends with Babi's word that he waits for the party
-// at the colosseum, though No first has the guards confer and decide it was him all the same.
+// During the finals, talking to either guard at the palace door the first time
+// brings Isaac before them: "You're Isaac, aren't you?" Either answer ends with
+// Babi's word that he waits for the party at the colosseum, though No first has
+// the guards confer and decide it was him all the same.
 static void scBabiPalacePassOnBabisWord(void)
 {
     Sint32 question;
@@ -2662,8 +2778,8 @@ static void scBabiPalacePassOnBabisWord(void)
     fdScriptEnd();
 }
 
-// During the finals, the guard on the west side of the palace door thanks Isaac once for saving
-// Babi, then reminds him that Babi waits at the colosseum.
+// During the finals, the guard on the west side of the palace door thanks Isaac
+// once for saving Babi, then reminds him that Babi waits at the colosseum.
 static void scBabiPalaceThankForSavingBabi(void)
 {
     if (fdScriptGetFlag(FLAG_BABI_PALACE_GUARD_THANKED_PARTY) == 0)
@@ -2681,8 +2797,9 @@ static void scBabiPalaceThankForSavingBabi(void)
     }
 }
 
-// After Colosso, the guard on the west side of the palace door says all the warriors who stayed in
-// the palace have left, and asks whether the party is going too.
+// After Colosso, the guard on the west side of the palace door says all the
+// warriors who stayed in the palace have left, and asks whether the party is
+// going too.
 static void scBabiPalaceAskAboutRemainingWarriors(Sint32 actorId)
 {
     Sint32 question = MsgTolbiWarriorsWhoStayed;
@@ -2704,8 +2821,8 @@ static void scBabiPalaceAskAboutRemainingWarriors(Sint32 actorId)
     }
 }
 
-// Searching the well in the court, south-west of the palace door at metatile (6, 19): "It's filled
-// with fresh, clean water."
+// Searching the well in the court, south-west of the palace door at metatile
+// (6, 19): "It's filled with fresh, clean water."
 static void scBabiPalaceExamineWell(void)
 {
     fdScriptStart();
@@ -2749,9 +2866,10 @@ Sint32 scInit(void)
     Sint32         set;
 
     scBabiPalacePauseDoorAnimations();
-    // XXX (no evidence): what BABI_PALACE_AFTER_BABI_SAVED and BABI_PALACE_AFTER_COLOSSO were made
-    // for; only the debug scene selector reaches them, and nothing in the game says why they set
-    // these story flags.
+    // XXX (no evidence): what BABI_PALACE_AFTER_BABI_SAVED and
+    // BABI_PALACE_AFTER_COLOSSO were made for; only the debug scene selector
+    // reaches them, and nothing in the game says why they set these story
+    // flags.
     if (MainRoutineStateWork.entrance == BABI_PALACE_AFTER_BABI_SAVED)
     {
         gmFlagSet(FLAG_BABI_SAVED);
@@ -2785,12 +2903,14 @@ Sint32 scInit(void)
                 sprite->image.fullColor  = 0;
                 sprite->image.palette    = 0;
                 // The icon's tiles are the 128 bytes of a 16 by 16 sprite.
-                glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+                glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
+                                           sizeof(ICON_TRANSFER));
                 gmItemLoadIcon(ITEM_CLOAK_BALL);
                 mnVRAMLoad(sprite->slot, 128, glyph->tiles);
                 syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
             }
-            if (MainRoutineStateWork.entrance == BABI_PALACE_MEETING_ROOM_FROM_CARPET_ROOM
+            if (MainRoutineStateWork.entrance
+                    == BABI_PALACE_MEETING_ROOM_FROM_CARPET_ROOM
                 && !fdScriptGetFlag(FLAG_BABI_SPOKE_AFTER_COLOSSO))
             {
                 gmFlagSet(FLAG_BABI_SPOKE_AFTER_COLOSSO);
@@ -2802,32 +2922,40 @@ Sint32 scInit(void)
             fdActorSetAnimation(ACTOR_BABI, BABI_ANIMATION_IN_BED);
             fdActorSetSpriteFlags(fdActorGet(ACTOR_BABI), 0);
         }
-        else if (gmFlagGet(FLAG_BABI_SAVED) && !gmFlagGet(FLAG_BABI_PALACE_FINALS_REST_OFFERED))
+        else if (gmFlagGet(FLAG_BABI_SAVED)
+                 && !gmFlagGet(FLAG_BABI_PALACE_FINALS_REST_OFFERED))
         {
             fdActorSetPos(ACTOR_FINALS_ATTENDANT, 120, 72);
         }
-        FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+        FieldStateWork->transition =
+            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
         // The attendant before the rescue and after Colosso; during the finals
         // ACTOR_FINALS_HURRYING_WARRIORS_ALONG has this number.
         fdActorGet(ACTOR_BED_ATTENDANT)->collisionFlags |= ACTOR_NEAR_TALK;
-        if (MainRoutineStateWork.entrance == BABI_PALACE_FROM_COLOSSEUM_NAVAMPA_MATCH)
+        if (MainRoutineStateWork.entrance
+            == BABI_PALACE_FROM_COLOSSEUM_NAVAMPA_MATCH)
         {
             scBabiPalaceRestorePartyAndInventory();
             scBabiPalaceWakeAfterFinals();
-            // Only this entrance chooses the waking, so rewriting it makes a later load of the
-            // scene from the main routine's state, as when a game saved here is continued, an
-            // arrival from the statue room, not a second waking.
-            MainRoutineStateWork.entrance = BABI_PALACE_BIG_BEDROOM_FROM_STATUE_ROOM_WEST;
+            // Only this entrance chooses the waking, so rewriting it makes a
+            // later load of the scene from the main routine's state, as when a
+            // game saved here is continued, an arrival from the statue room,
+            // not a second waking.
+            MainRoutineStateWork.entrance =
+                BABI_PALACE_BIG_BEDROOM_FROM_STATUE_ROOM_WEST;
         }
-        if (MainRoutineStateWork.entrance == BABI_PALACE_FROM_COLOSSEUM_AZART_MATCH)
+        if (MainRoutineStateWork.entrance
+            == BABI_PALACE_FROM_COLOSSEUM_AZART_MATCH)
         {
             scBabiPalaceRestorePartyAndInventory();
             gmFlagSet(FLAG_BABI_PALACE_FINALS_REST_OFFERED);
             gmFlagSet(FLAG_BABI_PALACE_FINALS_BEDS_OPEN);
             fdActorSetPos(ACTOR_FINALS_ATTENDANT, 56, 120);
-            fdActorFaceDirection(ACTOR_FINALS_ATTENDANT, FACING_EAST_NORTHEAST, 0);
+            fdActorFaceDirection(
+                ACTOR_FINALS_ATTENDANT, FACING_EAST_NORTHEAST, 0);
             scBabiPalaceWakeFromFinalsDream();
-            MainRoutineStateWork.entrance = BABI_PALACE_BIG_BEDROOM_FROM_STATUE_ROOM_WEST;
+            MainRoutineStateWork.entrance =
+                BABI_PALACE_BIG_BEDROOM_FROM_STATUE_ROOM_WEST;
         }
     }
     return 0;

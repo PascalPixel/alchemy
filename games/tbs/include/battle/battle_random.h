@@ -6,17 +6,17 @@
 #include "edition.h"
 #include "types.h"
 
-// gmBattleRandom's seed, apart from syRandom's so the battle's rolls repeat on both consoles of a
-// link battle: it starts at 0 there, and each turn the parent (link side 0) copies RandWork into
-// it and sends it to the child.
+// gmBattleRandom's seed, apart from syRandom's so the battle's rolls repeat on
+// both consoles of a link battle: it starts at 0 there, and each turn the
+// parent (link side 0) copies RandWork into it and sends it to the child.
 extern Sint32 BattleRandomSeed;
 
-// Sets BattleRandomSeed, as every write to it does: a new battle's 0, the seed a link turn
-// exchanges and each roll's next seed.
-#define SET_RANDOM_SEED(seed)                                                                      \
-    do                                                                                             \
-    {                                                                                              \
-        BattleRandomSeed = (seed);                                                                 \
+// Sets BattleRandomSeed, as every write to it does: a new battle's 0, the seed
+// a link turn exchanges and each roll's next seed.
+#define SET_RANDOM_SEED(seed)                                                  \
+    do                                                                         \
+    {                                                                          \
+        BattleRandomSeed = (seed);                                             \
     } while (0)
 
 #endif

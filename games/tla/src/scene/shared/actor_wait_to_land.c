@@ -1,4 +1,5 @@
-// Lets an actor fall, waits up to sixty ticks for it to land and ten more, then holds it still.
+// Lets an actor fall, waits up to sixty ticks for it to land and ten more, then
+// holds it still.
 void scActorWaitToLand(Sint32 id)
 {
     Sint32 remainingTicks = 60;

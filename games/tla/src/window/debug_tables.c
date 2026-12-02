@@ -1,4 +1,5 @@
-// The debug menus' tables: the warp menu's presets and the abilities the shortcut grid offers.
+// The debug menus' tables: the warp menu's presets and the abilities the
+// shortcut grid offers.
 
 #include "ability_ids.h"
 #include "debug/debug.h"
@@ -13,7 +14,8 @@ extern const Uint8 DebugWarpKaoruSpecial3Name[];
 extern const Uint8 DebugWarpKaoruSpecial2Name[];
 extern const Uint8 DebugWarpKaoruSpecial1Name[];
 
-// A row's handler, cast to the row's type unless UBFIX gives the row the handler's own.
+// A row's handler, cast to the row's type unless UBFIX gives the row the
+// handler's own.
 #if FIX_FUNCTION_SIGNATURES
 #    define WARP(handler) handler
 #else

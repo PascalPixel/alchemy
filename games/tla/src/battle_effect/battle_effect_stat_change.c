@@ -1,6 +1,8 @@
-// Stat boosts and reductions (Impact, Guard, Ward, Dull, Weaken ...). Part of battle_effect.c.
+// Stat boosts and reductions (Impact, Guard, Ward, Dull, Weaken ...). Part of
+// battle_effect.c.
 
-// The stat boosts' modes (btEffectRunStatBoost), each named for the effect that plays it.
+// The stat boosts' modes (btEffectRunStatBoost), each named for the effect that
+// plays it.
 typedef enum STAT_BOOST_MODE
 {
     STAT_BOOST_IMPACT,        // a dagger, in Mars colours
@@ -9,16 +11,20 @@ typedef enum STAT_BOOST_MODE
     STAT_BOOST_GRANITE,       // a pane of light, in Venus colours
     STAT_BOOST_ZEPHYR,        // a gust of wind, keeping the palette
     STAT_BOOST_FLASH,         // a pane of light, in Mars colours
-    STAT_BOOST_IRON,          // a shield, in Venus colours, the backdrop turning grey
-    STAT_BOOST_UNUSED,        // a shield, in Mercury colours; no ability's effect plays it
+    STAT_BOOST_IRON,          // a shield, in Venus colours, the backdrop
+                              // turning grey
+    STAT_BOOST_UNUSED,        // a shield, in Mercury colours; no ability's
+                              // effect plays it
     STAT_BOOST_SHADE,         // a pane of light, in Mercury colours
     STAT_BOOST_COAL,          // a gust of wind, in Mars colours
     STAT_BOOST_CRUCIBLE_FIRE, // Impact's burst without the swirling flares
-    STAT_BOOST_STEAM,         // a shield, in Mercury colours, the backdrop turning to Jupiter's
+    STAT_BOOST_STEAM,         // a shield, in Mercury colours, the backdrop
+                              // turning to Jupiter's
     STAT_BOOST_GUARD_AURA     // a pane of light, in grey
 } STAT_BOOST_MODE;
 
-// Light swirls into each target and bursts, then a dagger appears in Mars colours.
+// Light swirls into each target and bursts, then a dagger appears in Mars
+// colours.
 //
 // Abilities: Impact, High Impact, Demon Spear, Angel Spear; Forge; Kindle.
 void btEffectRunImpact(BATTLE_EFFECT_PARM *args)
@@ -26,7 +32,8 @@ void btEffectRunImpact(BATTLE_EFFECT_PARM *args)
     btEffectRunStatBoost(args, STAT_BOOST_IMPACT);
 }
 
-// Light swirls into each target and bursts, then a shield appears in Mars colours.
+// Light swirls into each target and bursts, then a shield appears in Mars
+// colours.
 //
 // Abilities: Guard, Protect, Guardian, Protector; Corona.
 void btEffectRunGuard(BATTLE_EFFECT_PARM *args)
@@ -34,8 +41,8 @@ void btEffectRunGuard(BATTLE_EFFECT_PARM *args)
     btEffectRunStatBoost(args, STAT_BOOST_GUARD);
 }
 
-// Light swirls into each target and bursts, then a shield appears in Venus colours as the backdrop
-// turns grey.
+// Light swirls into each target and bursts, then a shield appears in Venus
+// colours as the backdrop turns grey.
 //
 // Abilities: Iron.
 void btEffectRunIron(BATTLE_EFFECT_PARM *args)
@@ -49,7 +56,8 @@ void btEffectRunUnusedStatBoost(BATTLE_EFFECT_PARM *args)
     btEffectRunStatBoost(args, STAT_BOOST_UNUSED);
 }
 
-// Light swirls into each target and bursts, then a shield appears in Jupiter colours.
+// Light swirls into each target and bursts, then a shield appears in Jupiter
+// colours.
 //
 // Abilities: Ward, Resist, Magic Shell, Magic Shield; Breeze.
 void btEffectRunWard(BATTLE_EFFECT_PARM *args)
@@ -57,8 +65,8 @@ void btEffectRunWard(BATTLE_EFFECT_PARM *args)
     btEffectRunStatBoost(args, STAT_BOOST_WARD);
 }
 
-// Light swirls into each target and bursts, then a shield appears in Mercury colours as the
-// backdrop turns to Jupiter's colours.
+// Light swirls into each target and bursts, then a shield appears in Mercury
+// colours as the backdrop turns to Jupiter's colours.
 //
 // Abilities: Steam.
 void btEffectRunSteam(BATTLE_EFFECT_PARM *args)
@@ -66,7 +74,8 @@ void btEffectRunSteam(BATTLE_EFFECT_PARM *args)
     btEffectRunStatBoost(args, STAT_BOOST_STEAM);
 }
 
-// Light swirls into each target and bursts, then a pane of light appears in Venus colours.
+// Light swirls into each target and bursts, then a pane of light appears in
+// Venus colours.
 //
 // Abilities: Granite.
 void btEffectRunGranite(BATTLE_EFFECT_PARM *args)
@@ -74,7 +83,8 @@ void btEffectRunGranite(BATTLE_EFFECT_PARM *args)
     btEffectRunStatBoost(args, STAT_BOOST_GRANITE);
 }
 
-// Light swirls into each target and bursts, then a pane of light appears in Mars colours.
+// Light swirls into each target and bursts, then a pane of light appears in
+// Mars colours.
 //
 // Abilities: Flash.
 void btEffectRunFlash(BATTLE_EFFECT_PARM *args)
@@ -82,7 +92,8 @@ void btEffectRunFlash(BATTLE_EFFECT_PARM *args)
     btEffectRunStatBoost(args, STAT_BOOST_FLASH);
 }
 
-// Light swirls into each target and bursts, then a pane of light appears in Mercury colours.
+// Light swirls into each target and bursts, then a pane of light appears in
+// Mercury colours.
 //
 // Abilities: Shade.
 void btEffectRunShade(BATTLE_EFFECT_PARM *args)
@@ -90,7 +101,8 @@ void btEffectRunShade(BATTLE_EFFECT_PARM *args)
     btEffectRunStatBoost(args, STAT_BOOST_SHADE);
 }
 
-// Light swirls into each target and bursts, then a pane of light appears in grey.
+// Light swirls into each target and bursts, then a pane of light appears in
+// grey.
 //
 // Abilities: Guard Aura.
 void btEffectRunGuardAura(BATTLE_EFFECT_PARM *args)
@@ -98,8 +110,9 @@ void btEffectRunGuardAura(BATTLE_EFFECT_PARM *args)
     btEffectRunStatBoost(args, STAT_BOOST_GUARD_AURA);
 }
 
-// Light swirls into each target and bursts, then a gust of wind sweeps across it in the colours
-// already loaded, as this is the one boost that keeps the palette.
+// Light swirls into each target and bursts, then a gust of wind sweeps across
+// it in the colours already loaded, as this is the one boost that keeps the
+// palette.
 //
 // Abilities: Zephyr.
 void btEffectRunZephyr(BATTLE_EFFECT_PARM *args)
@@ -107,7 +120,8 @@ void btEffectRunZephyr(BATTLE_EFFECT_PARM *args)
     btEffectRunStatBoost(args, STAT_BOOST_ZEPHYR);
 }
 
-// Light swirls into each target and bursts, then a gust of wind sweeps across it in Mars colours.
+// Light swirls into each target and bursts, then a gust of wind sweeps across
+// it in Mars colours.
 //
 // Abilities: Coal.
 void btEffectRunCoal(BATTLE_EFFECT_PARM *args)
@@ -115,8 +129,8 @@ void btEffectRunCoal(BATTLE_EFFECT_PARM *args)
     btEffectRunStatBoost(args, STAT_BOOST_COAL);
 }
 
-// The stat boost's burst with no swirling flares (STAT_BOOST_FLARES), with no prelude Djinni and
-// the fade step cleared.
+// The stat boost's burst with no swirling flares (STAT_BOOST_FLARES), with no
+// prelude Djinni and the fade step cleared.
 //
 // Abilities: Crucible Fire.
 void btEffectRunCrucibleFire(BATTLE_EFFECT_PARM *args)
@@ -137,9 +151,9 @@ typedef enum STAT_BOOST_SHEET
     STAT_BOOST_DJINNI  = 26048  // the Djinni
 } STAT_BOOST_SHEET;
 
-// When the first target's flares burst and its sprite appears, with the damage; each later target
-// follows STAT_BOOST_TARGET_DELAY ticks behind. Crucible Fire starts at
-// STAT_BOOST_CRUCIBLE_FIRE_TICK, after the flares.
+// When the first target's flares burst and its sprite appears, with the damage;
+// each later target follows STAT_BOOST_TARGET_DELAY ticks behind. Crucible Fire
+// starts at STAT_BOOST_CRUCIBLE_FIRE_TICK, after the flares.
 #define STAT_BOOST_BURST_TICK         52
 #define STAT_BOOST_SPRITE_TICK        80
 #define STAT_BOOST_TARGET_DELAY       8
@@ -153,22 +167,24 @@ typedef enum STAT_BOOST_SHEET
 #define STAT_BOOST_TARGET_FLARES      32
 // How far the flares turn about the target each tick.
 #define STAT_BOOST_FLARE_SPIN         (TRIG_TURN / 64)
-// A flare is drawn at size STAT_BOOST_FLARE_SIZE_MAX at depth STAT_BOOST_FLARE_DEPTH_NEAR or
-// nearer, one size smaller every STAT_BOOST_FLARE_DEPTH_STEP farther, and at size 1 from
+// A flare is drawn at size STAT_BOOST_FLARE_SIZE_MAX at depth
+// STAT_BOOST_FLARE_DEPTH_NEAR or nearer, one size smaller every
+// STAT_BOOST_FLARE_DEPTH_STEP farther, and at size 1 from
 // STAT_BOOST_FLARE_DEPTH_FAR on.
 #define STAT_BOOST_FLARE_SIZE_MAX     6
 #define STAT_BOOST_FLARE_DEPTH_NEAR   314
 #define STAT_BOOST_FLARE_DEPTH_STEP   64
-#define STAT_BOOST_FLARE_DEPTH_FAR                                                                 \
-    (STAT_BOOST_FLARE_DEPTH_NEAR + (STAT_BOOST_FLARE_SIZE_MAX - 1) * STAT_BOOST_FLARE_DEPTH_STEP)
+#define STAT_BOOST_FLARE_DEPTH_FAR                                             \
+    (STAT_BOOST_FLARE_DEPTH_NEAR                                               \
+     + (STAT_BOOST_FLARE_SIZE_MAX - 1) * STAT_BOOST_FLARE_DEPTH_STEP)
 // How far the prelude's Djinni sways to either side, in pixels.
 #define STAT_BOOST_DJINNI_SWAY    20
-// The shift that sets the canvas, shown 1.25 times as wide, against the screen's right edge over
-// the party.
+// The shift that sets the canvas, shown 1.25 times as wide, against the
+// screen's right edge over the party.
 #define STAT_BOOST_PARTY_CANVAS_X (DISPLAY_WIDTH * 4 / 5 - CANVAS_SIZE)
 
-// Flares of light swirl in to the centre of each target in turn and burst, and the mode's picture
-// plays over it.
+// Flares of light swirl in to the centre of each target in turn and burst, and
+// the mode's picture plays over it.
 void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
 {
     BATTLE_EFFECT_STATE *state;
@@ -201,29 +217,34 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
     if (args->prelude == 1)
     {
         if (mode == STAT_BOOST_GRANITE || mode == STAT_BOOST_IRON)
-            btEffectRunDjinniEntrance(
-                args,
-                DJINNI_ENTRANCE(ELEMENT_VENUS, args->side ^ 1, DJINNI_ANCHOR_TARGET_X),
-                origin,
-                target);
-        else if (mode == STAT_BOOST_UNUSED || mode == STAT_BOOST_SHADE || mode == STAT_BOOST_STEAM)
-            btEffectRunDjinniEntrance(
-                args,
-                DJINNI_ENTRANCE(ELEMENT_MERCURY, args->side ^ 1, DJINNI_ANCHOR_TARGET_X),
-                origin,
-                target);
+            btEffectRunDjinniEntrance(args,
+                                      DJINNI_ENTRANCE(ELEMENT_VENUS,
+                                                      args->side ^ 1,
+                                                      DJINNI_ANCHOR_TARGET_X),
+                                      origin,
+                                      target);
+        else if (mode == STAT_BOOST_UNUSED || mode == STAT_BOOST_SHADE
+                 || mode == STAT_BOOST_STEAM)
+            btEffectRunDjinniEntrance(args,
+                                      DJINNI_ENTRANCE(ELEMENT_MERCURY,
+                                                      args->side ^ 1,
+                                                      DJINNI_ANCHOR_TARGET_X),
+                                      origin,
+                                      target);
         else if (mode == STAT_BOOST_WARD || mode == STAT_BOOST_ZEPHYR)
-            btEffectRunDjinniEntrance(
-                args,
-                DJINNI_ENTRANCE(ELEMENT_JUPITER, args->side ^ 1, DJINNI_ANCHOR_TARGET_X),
-                origin,
-                target);
+            btEffectRunDjinniEntrance(args,
+                                      DJINNI_ENTRANCE(ELEMENT_JUPITER,
+                                                      args->side ^ 1,
+                                                      DJINNI_ANCHOR_TARGET_X),
+                                      origin,
+                                      target);
         else if (mode != STAT_BOOST_CRUCIBLE_FIRE)
-            btEffectRunDjinniEntrance(
-                args,
-                DJINNI_ENTRANCE(ELEMENT_MARS, args->side ^ 1, DJINNI_ANCHOR_TARGET_X),
-                origin,
-                target);
+            btEffectRunDjinniEntrance(args,
+                                      DJINNI_ENTRANCE(ELEMENT_MARS,
+                                                      args->side ^ 1,
+                                                      DJINNI_ANCHOR_TARGET_X),
+                                      origin,
+                                      target);
         origin[0] = origin[0] * 4 / 5;
     }
 
@@ -237,13 +258,17 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
     REG_BG2PA = Q_8_8(0.8); // 1.25 times the width
 
     // The pictures and the colours.
-    btResourceLoadAndDecompress(RESOURCE_BLUE_GLOW_SHEET, state->sheet + STAT_BOOST_FLARES, 0, 0);
-    btResourceLoadAndDecompress(RESOURCE_GLOW_ORB_SHEET, state->sheet + STAT_BOOST_BURST, 1, 1);
-    if (mode == STAT_BOOST_GRANITE || mode == STAT_BOOST_FLASH || mode == STAT_BOOST_SHADE
-        || mode == STAT_BOOST_GUARD_AURA)
+    btResourceLoadAndDecompress(
+        RESOURCE_BLUE_GLOW_SHEET, state->sheet + STAT_BOOST_FLARES, 0, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_GLOW_ORB_SHEET, state->sheet + STAT_BOOST_BURST, 1, 1);
+    if (mode == STAT_BOOST_GRANITE || mode == STAT_BOOST_FLASH
+        || mode == STAT_BOOST_SHADE || mode == STAT_BOOST_GUARD_AURA)
     {
-        btResourceLoadAndDecompress(
-            RESOURCE_VIOLET_STREAK_SHEET, state->sheet + STAT_BOOST_PICTURE, 1, 1);
+        btResourceLoadAndDecompress(RESOURCE_VIOLET_STREAK_SHEET,
+                                    state->sheet + STAT_BOOST_PICTURE,
+                                    1,
+                                    1);
         if (mode == STAT_BOOST_GRANITE)
         {
             LOAD_BG_PALETTE(RESOURCE_VENUS_DJINN_SHEET);
@@ -259,11 +284,13 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
     }
     else if (mode == STAT_BOOST_ZEPHYR)
     {
-        btResourceLoadAndDecompress(RESOURCE_WISP_SHEET, state->sheet + STAT_BOOST_PICTURE, 1, 1);
+        btResourceLoadAndDecompress(
+            RESOURCE_WISP_SHEET, state->sheet + STAT_BOOST_PICTURE, 1, 1);
     }
     else if (mode == STAT_BOOST_COAL)
     {
-        btResourceLoadAndDecompress(RESOURCE_WISP_SHEET, state->sheet + STAT_BOOST_PICTURE, 1, 0);
+        btResourceLoadAndDecompress(
+            RESOURCE_WISP_SHEET, state->sheet + STAT_BOOST_PICTURE, 1, 0);
         LOAD_BG_PALETTE(RESOURCE_MARS_DJINN_SHEET);
     }
     else
@@ -296,11 +323,16 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
     else if (mode == STAT_BOOST_GUARD_AURA)
         btGraphicsLoadGreyRamp();
     else if (mode == STAT_BOOST_WARD || mode == STAT_BOOST_ZEPHYR)
-        btResourceLoadAndDecompress(
-            RESOURCE_JUPITER_DJINN_SHEET, state->sheet + STAT_BOOST_DJINNI, 1, 0);
-    else if (mode == STAT_BOOST_UNUSED || mode == STAT_BOOST_SHADE || mode == STAT_BOOST_STEAM)
-        btResourceLoadAndDecompress(
-            RESOURCE_MERCURY_DJINN_SHEET, state->sheet + STAT_BOOST_DJINNI, 1, 0);
+        btResourceLoadAndDecompress(RESOURCE_JUPITER_DJINN_SHEET,
+                                    state->sheet + STAT_BOOST_DJINNI,
+                                    1,
+                                    0);
+    else if (mode == STAT_BOOST_UNUSED || mode == STAT_BOOST_SHADE
+             || mode == STAT_BOOST_STEAM)
+        btResourceLoadAndDecompress(RESOURCE_MERCURY_DJINN_SHEET,
+                                    state->sheet + STAT_BOOST_DJINNI,
+                                    1,
+                                    0);
     else
         btResourceLoadAndDecompress(
             RESOURCE_MARS_DJINN_SHEET, state->sheet + STAT_BOOST_DJINNI, 1, 0);
@@ -339,8 +371,9 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
     else
         drawFlags = EFFECT_CLIP_BOUNDS;
 
-    for (frame = start;
-         frame != args->targetCount * STAT_BOOST_TARGET_DELAY + STAT_BOOST_SPRITE_TICK + 28;
+    for (frame = start; frame
+                        != args->targetCount * STAT_BOOST_TARGET_DELAY
+                               + STAT_BOOST_SPRITE_TICK + 28;
          frame++)
     {
         BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
@@ -355,35 +388,51 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
         if (frame == STAT_BOOST_SPRITE_TICK)
             EFFECT_SHOW_DAMAGE(0);
 
-        // The prelude's Djinni sways, and from tick 32 rises two pixels a tick; for its first four
-        // ticks it is drawn added as well.
+        // The prelude's Djinni sways, and from tick 32 rises two pixels a tick;
+        // for its first four ticks it is drawn added as well.
         prelude = args->prelude;
         if (prelude == 1)
         {
-            Sint32 x = (FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * STAT_BOOST_DJINNI_SWAY))
+            Sint32 x = (FIXEDtoINT(sySin(frame * (TRIG_TURN / 32))
+                                   * STAT_BOOST_DJINNI_SWAY))
                      + origin[0] + canvasShiftX - DJINNI_WIDTH / 2;
-            Sint32 y = (FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4)) + origin[1] - 24;
+            Sint32 y = (FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4))
+                     + origin[1] - 24;
 
-            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, drawFlags ^ flipX, BLITTER_MAX);
+            EFFECT_LOAD_BLITTER(
+                HEAP_SLOT_RAM_CODE, drawFlags ^ flipX, BLITTER_MAX);
             draw[0] = RamHeapSlots->ramCode;
-            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, drawFlags ^ flipX, additive);
+            EFFECT_LOAD_BLITTER(
+                HEAP_SLOT_RAM_CODE_PAIRED, drawFlags ^ flipX, additive);
             draw[1] = RamHeapSlots->ramCodePaired;
 
             if (frame > 32)
                 y = y - frame * 2 + 64;
-            draw[0](canvas, state->sheet + STAT_BOOST_DJINNI, x, y, DJINNI_WIDTH, DJINNI_HEIGHT);
+            draw[0](canvas,
+                    state->sheet + STAT_BOOST_DJINNI,
+                    x,
+                    y,
+                    DJINNI_WIDTH,
+                    DJINNI_HEIGHT);
             if (frame <= 3)
-                draw[1](
-                    canvas, state->sheet + STAT_BOOST_DJINNI, x, y, DJINNI_WIDTH, DJINNI_HEIGHT);
+                draw[1](canvas,
+                        state->sheet + STAT_BOOST_DJINNI,
+                        x,
+                        y,
+                        DJINNI_WIDTH,
+                        DJINNI_HEIGHT);
             EFFECT_RELEASE_BLITTERS();
         }
 
         for (member = 0; member != args->targetCount; member++)
         {
-            MOTION_OBJECT *object = btObjectGetStub(args->targets[member])->object;
-            Sint32         height = btUnitGetEffectHeightStub(args->targets[member]) * 2 / 3;
+            MOTION_OBJECT *object =
+                btObjectGetStub(args->targets[member])->object;
+            Sint32 height =
+                btUnitGetEffectHeightStub(args->targets[member]) * 2 / 3;
 
-            if (frame == member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_SPRITE_TICK)
+            if (frame
+                == member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_SPRITE_TICK)
                 sySoundPlayStub(SE_POWER_UP);
             // The flares turn about two thirds of the target's height.
             EFFECT_VIEW_FROM_CAMERA(camera);
@@ -391,22 +440,32 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
             syMatrixTranslateVector(point);
             if (start != 0)
             {
-                if (frame == member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_CRUCIBLE_FIRE_TICK)
-                    btEffectTintBattler(
-                        args->targets[member], SPRITE_COLOR_WHITE, TINT_KEEP, member, 16);
+                if (frame
+                    == member * STAT_BOOST_TARGET_DELAY
+                           + STAT_BOOST_CRUCIBLE_FIRE_TICK)
+                    btEffectTintBattler(args->targets[member],
+                                        SPRITE_COLOR_WHITE,
+                                        TINT_KEEP,
+                                        member,
+                                        16);
             }
             else
             {
                 if (frame == member * STAT_BOOST_TARGET_DELAY + 48)
-                    btEffectTintBattler(
-                        args->targets[member], SPRITE_COLOR_WHITE, TINT_KEEP, member, 16);
+                    btEffectTintBattler(args->targets[member],
+                                        SPRITE_COLOR_WHITE,
+                                        TINT_KEEP,
+                                        member,
+                                        16);
 
                 // Flares turn and close in on the centre.
                 if (frame > member * STAT_BOOST_TARGET_DELAY)
                 {
-                    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, drawFlags, BLITTER_MAX);
+                    EFFECT_LOAD_BLITTER(
+                        HEAP_SLOT_RAM_CODE, drawFlags, BLITTER_MAX);
                     draw[0] = RamHeapSlots->ramCode;
-                    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, drawFlags, additive);
+                    EFFECT_LOAD_BLITTER(
+                        HEAP_SLOT_RAM_CODE_PAIRED, drawFlags, additive);
                     {
                         // FAKEMATCH(dead): slot set to NULL first, never
                         // * read.
@@ -433,7 +492,9 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     }
                     for (i = 0; i != STAT_BOOST_TARGET_FLARES; i++)
                     {
-                        PARTICLE *flare = &PARTICLES[member * STAT_BOOST_TARGET_PARTICLES + i];
+                        PARTICLE *flare =
+                            &PARTICLES[member * STAT_BOOST_TARGET_PARTICLES
+                                       + i];
 
                         if (frame > member * STAT_BOOST_TARGET_DELAY + i)
                         {
@@ -446,16 +507,22 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                             {
                                 Sint32 size;
 
-                                btEffectPosProjectPoint((Sint32 *)flare, &screen);
+                                btEffectPosProjectPoint((Sint32 *)flare,
+                                                        &screen);
                                 screen.x = screen.x * 4 / 5 + canvasShiftX;
                                 CLAMP(screen.depth,
                                       STAT_BOOST_FLARE_DEPTH_NEAR,
                                       STAT_BOOST_FLARE_DEPTH_FAR);
                                 size = STAT_BOOST_FLARE_SIZE_MAX
-                                     - (screen.depth - STAT_BOOST_FLARE_DEPTH_NEAR)
+                                     - (screen.depth
+                                        - STAT_BOOST_FLARE_DEPTH_NEAR)
                                            / STAT_BOOST_FLARE_DEPTH_STEP;
-                                EFFECT_DRAW_FLARE(
-                                    draw[1], canvas, state->sheet, screen.x, screen.y, size);
+                                EFFECT_DRAW_FLARE(draw[1],
+                                                  canvas,
+                                                  state->sheet,
+                                                  screen.x,
+                                                  screen.y,
+                                                  size);
                                 flare->x -= flare->x / distance;
                                 flare->y -= flare->y / distance;
                                 flare->z -= flare->z / distance;
@@ -471,18 +538,22 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
             screen.x = screen.x * 4 / 5 + canvasShiftX;
 
             // The burst: six pictures four ticks apart.
-            if (frame >= member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_BURST_TICK
-                && frame < member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_BURST_TICK + 24)
+            if (frame
+                    >= member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_BURST_TICK
+                && frame < member * STAT_BOOST_TARGET_DELAY
+                               + STAT_BOOST_BURST_TICK + 24)
             {
                 Sint32 picture;
 
-                picture =
-                    (frame - member * STAT_BOOST_TARGET_DELAY - STAT_BOOST_BURST_TICK) / 4 % 6;
+                picture = (frame - member * STAT_BOOST_TARGET_DELAY
+                           - STAT_BOOST_BURST_TICK)
+                        / 4 % 6;
 
                 EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, drawFlags, BLITTER_MAX);
                 draw[0] = RamHeapSlots->ramCode;
                 draw[0](canvas,
-                        state->sheet + picture * PICTURE_BYTES(GLOW_ORB) + STAT_BOOST_BURST,
+                        state->sheet + picture * PICTURE_BYTES(GLOW_ORB)
+                            + STAT_BOOST_BURST,
                         screen.x - GLOW_ORB_WIDTH / 2,
                         screen.y - GLOW_ORB_HEIGHT / 2,
                         GLOW_ORB_WIDTH,
@@ -494,16 +565,21 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
             if (mode == STAT_BOOST_IMPACT)
             {
                 // Seven 24x40 pictures, four ticks apart.
-                if (frame >= member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_SPRITE_TICK
-                    && frame < member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_SPRITE_TICK + 28)
+                if (frame >= member * STAT_BOOST_TARGET_DELAY
+                                 + STAT_BOOST_SPRITE_TICK
+                    && frame < member * STAT_BOOST_TARGET_DELAY
+                                   + STAT_BOOST_SPRITE_TICK + 28)
                 {
-                    Sint32 picture =
-                        (frame - member * STAT_BOOST_TARGET_DELAY - STAT_BOOST_SPRITE_TICK) / 4 % 7;
+                    Sint32 picture = (frame - member * STAT_BOOST_TARGET_DELAY
+                                      - STAT_BOOST_SPRITE_TICK)
+                                   / 4 % 7;
 
-                    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, drawFlags, BLITTER_MAX);
+                    EFFECT_LOAD_BLITTER(
+                        HEAP_SLOT_RAM_CODE, drawFlags, BLITTER_MAX);
                     draw[0] = RamHeapSlots->ramCode;
                     draw[0](canvas,
-                            state->sheet + picture * PICTURE_BYTES(DAGGER) + STAT_BOOST_PICTURE,
+                            state->sheet + picture * PICTURE_BYTES(DAGGER)
+                                + STAT_BOOST_PICTURE,
                             screen.x - DAGGER_WIDTH / 2,
                             screen.y - DAGGER_HEIGHT / 2,
                             DAGGER_WIDTH,
@@ -512,19 +588,25 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 }
             }
             else if (mode == STAT_BOOST_GRANITE || mode == STAT_BOOST_FLASH
-                     || mode == STAT_BOOST_SHADE || mode == STAT_BOOST_GUARD_AURA)
+                     || mode == STAT_BOOST_SHADE
+                     || mode == STAT_BOOST_GUARD_AURA)
             {
                 // Six 32x64 pictures, four ticks apart.
-                if (frame >= member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_SPRITE_TICK
-                    && frame < member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_SPRITE_TICK + 24)
+                if (frame >= member * STAT_BOOST_TARGET_DELAY
+                                 + STAT_BOOST_SPRITE_TICK
+                    && frame < member * STAT_BOOST_TARGET_DELAY
+                                   + STAT_BOOST_SPRITE_TICK + 24)
                 {
-                    Sint32 picture =
-                        (frame - member * STAT_BOOST_TARGET_DELAY - STAT_BOOST_SPRITE_TICK) / 4 % 6;
+                    Sint32 picture = (frame - member * STAT_BOOST_TARGET_DELAY
+                                      - STAT_BOOST_SPRITE_TICK)
+                                   / 4 % 6;
 
-                    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, drawFlags, BLITTER_MAX);
+                    EFFECT_LOAD_BLITTER(
+                        HEAP_SLOT_RAM_CODE, drawFlags, BLITTER_MAX);
                     draw[0] = RamHeapSlots->ramCode;
                     draw[0](canvas,
-                            state->sheet + picture * PICTURE_BYTES(VIOLET_STREAK)
+                            state->sheet
+                                + picture * PICTURE_BYTES(VIOLET_STREAK)
                                 + STAT_BOOST_PICTURE,
                             screen.x - VIOLET_STREAK_WIDTH / 2,
                             screen.y - VIOLET_STREAK_HEIGHT / 2,
@@ -535,22 +617,33 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
             }
             else if (mode == STAT_BOOST_ZEPHYR || mode == STAT_BOOST_COAL)
             {
-                // Six 64x32 pictures two ticks apart, mirrored below into 64x64.
-                if (frame >= member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_SPRITE_TICK
-                    && frame < member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_SPRITE_TICK + 24)
+                // Six 64x32 pictures two ticks apart, mirrored below into
+                // 64x64.
+                if (frame >= member * STAT_BOOST_TARGET_DELAY
+                                 + STAT_BOOST_SPRITE_TICK
+                    && frame < member * STAT_BOOST_TARGET_DELAY
+                                   + STAT_BOOST_SPRITE_TICK + 24)
                 {
-                    Sint32 picture =
-                        (frame - member * STAT_BOOST_TARGET_DELAY - STAT_BOOST_SPRITE_TICK) / 2 % 6;
+                    Sint32 picture = (frame - member * STAT_BOOST_TARGET_DELAY
+                                      - STAT_BOOST_SPRITE_TICK)
+                                   / 2 % 6;
                     // drawn as its upper and mirrored lower half
                     Uint8 *wisp;
                     Sint32 lowerFlags; // the lower half drawn flipped
 
-                    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, drawFlags, BLITTER_MAX);
+                    EFFECT_LOAD_BLITTER(
+                        HEAP_SLOT_RAM_CODE, drawFlags, BLITTER_MAX);
                     lowerFlags = drawFlags | COMPOSITE_FLIP_Y;
                     draw[0]    = RamHeapSlots->ramCode;
-                    // Built for the 128 by 128 canvas, 7 the shift of each side.
-                    btEffectBuildBlitter(HEAP_SLOT_RAM_CODE_PAIRED, 7, 7, lowerFlags, BLITTER_MAX);
-                    wisp    = state->sheet + picture * PICTURE_BYTES(WISP) + STAT_BOOST_PICTURE;
+                    // Built for the 128 by 128 canvas, 7 the shift of each
+                    // side.
+                    btEffectBuildBlitter(HEAP_SLOT_RAM_CODE_PAIRED,
+                                         7,
+                                         7,
+                                         lowerFlags,
+                                         BLITTER_MAX);
+                    wisp    = state->sheet + picture * PICTURE_BYTES(WISP)
+                            + STAT_BOOST_PICTURE;
                     draw[1] = RamHeapSlots->ramCodePaired;
                     draw[0](canvas,
                             wisp,
@@ -570,16 +663,21 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
             else
             {
                 // Six 40x40 pictures four ticks apart, added to the canvas.
-                if (frame >= member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_SPRITE_TICK
-                    && frame < member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_SPRITE_TICK + 24)
+                if (frame >= member * STAT_BOOST_TARGET_DELAY
+                                 + STAT_BOOST_SPRITE_TICK
+                    && frame < member * STAT_BOOST_TARGET_DELAY
+                                   + STAT_BOOST_SPRITE_TICK + 24)
                 {
-                    Sint32 picture =
-                        (frame - member * STAT_BOOST_TARGET_DELAY - STAT_BOOST_SPRITE_TICK) / 4 % 6;
+                    Sint32 picture = (frame - member * STAT_BOOST_TARGET_DELAY
+                                      - STAT_BOOST_SPRITE_TICK)
+                                   / 4 % 6;
 
-                    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, drawFlags, BLITTER_ADDITIVE);
+                    EFFECT_LOAD_BLITTER(
+                        HEAP_SLOT_RAM_CODE, drawFlags, BLITTER_ADDITIVE);
                     draw[0] = RamHeapSlots->ramCode;
                     draw[0](canvas,
-                            state->sheet + picture * PICTURE_BYTES(SHIELD) + STAT_BOOST_PICTURE,
+                            state->sheet + picture * PICTURE_BYTES(SHIELD)
+                                + STAT_BOOST_PICTURE,
                             screen.x - SHIELD_WIDTH / 2,
                             screen.y - SHIELD_HEIGHT / 2,
                             SHIELD_WIDTH,
@@ -604,15 +702,15 @@ typedef enum STAT_REDUCTION_MODE
     STAT_REDUCTION_DULL    // a dagger, in the glow orb's colours
 } STAT_REDUCTION_MODE;
 
-// Breaks the dagger sprite into fading shards as Dull does, in the pink burst's colours; no effect
-// table entry reaches it.
+// Breaks the dagger sprite into fading shards as Dull does, in the pink burst's
+// colours; no effect table entry reaches it.
 UNUSED void btEffectRunUnusedStatReduction(void *action)
 {
     btEffectRunStatReduction(action, STAT_REDUCTION_UNUSED);
 }
 
-// A dagger appears over each target and breaks into shards that fade through darker copies, in the
-// glow orb's colours.
+// A dagger appears over each target and breaks into shards that fade through
+// darker copies, in the glow orb's colours.
 //
 // Abilities: Dull, Blunt.
 void btEffectRunDull(BATTLE_EFFECT_PARM *args)
@@ -620,8 +718,8 @@ void btEffectRunDull(BATTLE_EFFECT_PARM *args)
     btEffectRunStatReduction(args, STAT_REDUCTION_DULL);
 }
 
-// A shield appears over each target and breaks into shards that fade through darker copies, in the
-// glow orb's colours.
+// A shield appears over each target and breaks into shards that fade through
+// darker copies, in the glow orb's colours.
 //
 // Abilities: Impair, Debilitate.
 void btEffectRunImpair(BATTLE_EFFECT_PARM *args)
@@ -629,7 +727,8 @@ void btEffectRunImpair(BATTLE_EFFECT_PARM *args)
     btEffectRunStatReduction(args, STAT_REDUCTION_IMPAIR);
 }
 
-// A shield appears over each target and breaks into fading shards, in the pink burst's colours.
+// A shield appears over each target and breaks into fading shards, in the pink
+// burst's colours.
 //
 // Abilities: Weaken, Enfeeble.
 void btEffectRunWeaken(BATTLE_EFFECT_PARM *args)
@@ -638,14 +737,14 @@ void btEffectRunWeaken(BATTLE_EFFECT_PARM *args)
 }
 
 // Each target throws STAT_REDUCTION_TARGET_SHARDS shards from its own run of
-// STAT_REDUCTION_TARGET_PARTICLES particles, STAT_REDUCTION_TARGET_DELAY ticks after the target
-// before it.
+// STAT_REDUCTION_TARGET_PARTICLES particles, STAT_REDUCTION_TARGET_DELAY ticks
+// after the target before it.
 #define STAT_REDUCTION_TARGET_PARTICLES 32
 #define STAT_REDUCTION_TARGET_SHARDS    24
 #define STAT_REDUCTION_TARGET_DELAY     4
 
-// A dagger (Dull) or a shield (Impair and Weaken) appears over each target and breaks into shards
-// that fly off and fade.
+// A dagger (Dull) or a shield (Impair and Weaken) appears over each target and
+// breaks into shards that fly off and fade.
 void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state;
@@ -676,8 +775,10 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
     else
         palette = syResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
     syWordsCopyEntry((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
-    btResourceLoadAndDecompress(
-        RESOURCE_PALETTE_RAMP_IMAGE, state->sheet + STAT_REDUCTION_SHARD_PICTURES, 0, 0);
+    btResourceLoadAndDecompress(RESOURCE_PALETTE_RAMP_IMAGE,
+                                state->sheet + STAT_REDUCTION_SHARD_PICTURES,
+                                0,
+                                0);
 
     for (i = 1; i != DIMMED_COPIES; i++)
     {
@@ -686,8 +787,8 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
             Sint32 level = state->sheet[STAT_REDUCTION_SHARD_PICTURES + j];
 
             EFFECT_CAP_LEVEL(level, DIMMED_COPY_CAP(i));
-            state->sheet[STAT_REDUCTION_SHARD_PICTURES + i * STAT_REDUCTION_SHARD_BYTES + j] =
-                level;
+            state->sheet[STAT_REDUCTION_SHARD_PICTURES
+                         + i * STAT_REDUCTION_SHARD_BYTES + j] = level;
         }
     }
 
@@ -702,9 +803,10 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
         xOffset  = 0;
     }
 
-    // The shards start in a grid where the sprite was, in rows 6 pixels apart up from 10 below its
-    // centre, four to a row 2 pixels apart from 2 to one side (dagger) or 8 apart from 16 (shield),
-    // and fly away from the user's side, scattering and rising.
+    // The shards start in a grid where the sprite was, in rows 6 pixels apart
+    // up from 10 below its centre, four to a row 2 pixels apart from 2 to one
+    // side (dagger) or 8 apart from 16 (shield), and fly away from the user's
+    // side, scattering and rising.
     for (i = 0; i != STAT_CHANGE_PARTICLES; i++)
     {
         PARTICLE *shard  = &PARTICLES[i];
@@ -715,12 +817,14 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
         shard->x = 0;
         if (mode == STAT_REDUCTION_UNUSED || mode == STAT_REDUCTION_DULL)
         {
-            shard->y = toFIXED((i & (STAT_REDUCTION_TARGET_PARTICLES - 1)) / 4 * 6 - 10);
+            shard->y = toFIXED(
+                (i & (STAT_REDUCTION_TARGET_PARTICLES - 1)) / 4 * 6 - 10);
             shard->z = toFIXED(i % 4 * 2 - 2);
         }
         else
         {
-            shard->y = toFIXED((i & (STAT_REDUCTION_TARGET_PARTICLES - 1)) / 4 * 6 - 10);
+            shard->y = toFIXED(
+                (i & (STAT_REDUCTION_TARGET_PARTICLES - 1)) / 4 * 6 - 10);
             shard->z = toFIXED(i % 4 * 8 - 16);
         }
         if (args->side == EFFECT_SIDE_PARTY)
@@ -735,13 +839,16 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
     btEffectBuildCanvasBlitters(args->side, draw);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
-    for (frame = 0; frame != args->targetCount * STAT_REDUCTION_TARGET_DELAY + 64; frame++)
+    for (frame = 0;
+         frame != args->targetCount * STAT_REDUCTION_TARGET_DELAY + 64;
+         frame++)
     {
         BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
 
-        // The loop runs count * STAT_REDUCTION_TARGET_DELAY + 64 ticks, so tick 72 comes only with
-        // three or more targets. With one or two, btPlaybackWaitForReady starts playback once the
-        // effect returns, so the messages follow the shards instead of overlapping them.
+        // The loop runs count * STAT_REDUCTION_TARGET_DELAY + 64 ticks, so tick
+        // 72 comes only with three or more targets. With one or two,
+        // btPlaybackWaitForReady starts playback once the effect returns, so
+        // the messages follow the shards instead of overlapping them.
         if (frame == 72)
             EFFECT_SHOW_DAMAGE(0);
         for (j = 0; j != args->targetCount; j++)
@@ -755,8 +862,8 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
             targetFrame = frame - j * STAT_REDUCTION_TARGET_DELAY;
             if (targetFrame > 0)
             {
-                // DEAD: the view set from the camera a first time, which the second call repeats;
-                // the ROM keeps both calls.
+                // DEAD: the view set from the camera a first time, which the
+                // second call repeats; the ROM keeps both calls.
                 EFFECT_VIEW_FROM_CAMERA(camera);
                 SET_VECTOR(point, object->x, toFIXED(20), object->z);
                 EFFECT_VIEW_FROM_CAMERA(camera);
@@ -765,11 +872,14 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 btEffectPosProjectPoint(origin, &screen);
                 x = screen.x + xOffset;
                 y = screen.y;
-                if (mode == STAT_REDUCTION_UNUSED || mode == STAT_REDUCTION_DULL)
+                if (mode == STAT_REDUCTION_UNUSED
+                    || mode == STAT_REDUCTION_DULL)
                 {
                     if (targetFrame <= 26)
                         draw[0](canvas,
-                                state->sheet + targetFrame / 4 % 7 * PICTURE_BYTES(DAGGER),
+                                state->sheet
+                                    + targetFrame / 4 % 7
+                                          * PICTURE_BYTES(DAGGER),
                                 x - DAGGER_WIDTH / 2,
                                 y - DAGGER_HEIGHT / 2,
                                 DAGGER_WIDTH,
@@ -779,7 +889,9 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     if (targetFrame <= 23)
                         draw[1](canvas,
-                                state->sheet + targetFrame / 4 % 6 * PICTURE_BYTES(SHIELD),
+                                state->sheet
+                                    + targetFrame / 4 % 6
+                                          * PICTURE_BYTES(SHIELD),
                                 x - SHIELD_WIDTH / 2,
                                 y - SHIELD_HEIGHT / 2,
                                 SHIELD_WIDTH,
@@ -803,10 +915,12 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                     for (i = 0; i != STAT_REDUCTION_TARGET_SHARDS; i++)
                     {
-                        PARTICLE *shard = &PARTICLES[j * STAT_REDUCTION_TARGET_PARTICLES + i];
-                        Sint32    picture;
+                        PARTICLE *shard =
+                            &PARTICLES[j * STAT_REDUCTION_TARGET_PARTICLES + i];
+                        Sint32 picture;
 
-                        picture = i % 4 * 3 + (shard->variant + targetFrame) / 8 % 3;
+                        picture =
+                            i % 4 * 3 + (shard->variant + targetFrame) / 8 % 3;
                         btEffectPosProjectPoint((Sint32 *)shard, &screen);
                         x = screen.x + xOffset;
                         y = screen.y;

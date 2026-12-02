@@ -1,5 +1,5 @@
-// The debug room Menu test, whose actors each run a test of the menus, the shops or the bags when
-// talked to.
+// The debug room Menu test, whose actors each run a test of the menus, the
+// shops or the bags when talked to.
 
 #include "ability_ids.h"
 #include "item_ids.h"
@@ -30,36 +30,42 @@ extern Sint32         MenuTestFillLetter;
 // The level scInit raises Garet, Mia and Ivan to.
 #define DEBUG_PARTY_LEVEL 30
 // The level scInit raises Isaac to, higher in the international editions.
-#define DEBUG_ISAAC_LEVEL WHEN(DEBUG_MENU_TEST_ISAAC_LEVEL_50, 50, DEBUG_PARTY_LEVEL)
+#define DEBUG_ISAAC_LEVEL                                                      \
+    WHEN(DEBUG_MENU_TEST_ISAAC_LEVEL_50, 50, DEBUG_PARTY_LEVEL)
 
-// The placed actors, numbered in the order of MenuTestActorPlacements after its four party rows,
-// which keep their characters' ids. Each runs its test when talked to.
+// The placed actors, numbered in the order of MenuTestActorPlacements after its
+// four party rows, which keep their characters' ids. Each runs its test when
+// talked to.
 typedef enum MENU_TEST_ACTOR_ID
 {
-    // Kraden: the picker a full party drops an item with.
-    ACTOR_KRADEN = ACTOR_FIRST_PLACED,
-    // Gives the party Djinn: "You got a Djinni!"
-    ACTOR_DORA,
-    // Hurts the party: "The body is being torn apart."
-    ACTOR_SATUROS,
-    // Gives the party treasure: "You got treasure!"
-    ACTOR_MENARDI,
-    // Vale's armor merchant: the debug shop.
-    ACTOR_ARMOR_MERCHANT,
-    // Dora again: the sanctum in Japanese, English and German, a Nut in French, and in Spanish and
-    // Italian "That IS dangerous!"
-    ACTOR_SECOND_DORA,
-    // Saturos again: "Kyle... Will they be able to stop the Boulder?"
-    ACTOR_SECOND_SATUROS,
-    // The ivy: the icon browser. Whirlwind, Force and Catch leave it be.
-    ACTOR_IVY,
-    // Felix: in Japanese the party member chooser; in the other editions the lines of the weapon,
-    // armor and item shops and the sanctum, one for each way the leader faces him.
-    ACTOR_FELIX,
-    // Felix again: in Japanese the item browser; in the other editions the warrior shops' lines in
-    // the same way, and in German, French, Spanish and Italian a message test while the leader
-    // faces south.
-    ACTOR_SECOND_FELIX
+    ACTOR_KRADEN = ACTOR_FIRST_PLACED, // Kraden: the picker a full party drops
+                                       // an item with.
+    ACTOR_DORA,                        // Gives the party Djinn: "You got a
+                                       // Djinni!"
+    ACTOR_SATUROS,                     // Hurts the party: "The body is being
+                                       // torn apart."
+    ACTOR_MENARDI,                     // Gives the party treasure: "You got
+                                       // treasure!"
+    ACTOR_ARMOR_MERCHANT,              // Vale's armor merchant: the debug shop.
+    ACTOR_SECOND_DORA,                 // Dora again: the sanctum in Japanese,
+                                       // English and German, a Nut in French,
+                                       // and in Spanish and Italian "That IS
+                                       // dangerous!"
+    ACTOR_SECOND_SATUROS,              // Saturos again: "Kyle... Will they be
+                                       // able to stop the Boulder?"
+    ACTOR_IVY,                         // The ivy: the icon browser. Whirlwind,
+                                       // Force and Catch leave it be.
+    ACTOR_FELIX,                       // Felix: in Japanese the party member
+                                       // chooser; in the other editions the
+                                       // lines of the weapon, armor and item
+                                       // shops and the sanctum, one for each
+                                       // way the leader faces him.
+    ACTOR_SECOND_FELIX                 // Felix again: in Japanese the item
+                                       // browser; in the other editions the
+                                       // warrior shops' lines in the same way,
+                                       // and in German, French, Spanish and
+                                       // Italian a message test while the
+                                       // leader faces south.
 } MENU_TEST_ACTOR_ID;
 
 // Recalculates the four heroes after a debug inventory or stat change.
@@ -96,12 +102,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // The lines of one shop, as many as the weapon shop's.
 #    define SHOP_MESSAGES (MsgArmorShopWelcome - MsgWeaponShopWelcome)
 
-// Closes the finished message windows, opens the message and waits until it is typed out, then a
-// tick more.
+// Closes the finished message windows, opens the message and waits until it is
+// typed out, then a tick more.
 static void dbMenuTestShowMessageAndWait(Sint32 msgId)
 {
     mnMessageCloseFinishedWindows();
-    mnMessageOpenWindow(msgId, 5, 0, MESSAGE_WINDOW_FIXED_X | MESSAGE_WINDOW_UNREAD);
+    mnMessageOpenWindow(
+        msgId, 5, 0, MESSAGE_WINDOW_FIXED_X | MESSAGE_WINDOW_UNREAD);
     while (mnMessageAllTyped() == 0)
     {
         sySynch(1);
@@ -116,11 +123,11 @@ static void dbMenuTestBrowseMessageRange(Sint32 msgId, Sint32 msgCount)
     Sint32  msgIndex;
 
     MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_FAST;
-    window                        = mnPortraitOpenWindow(SPRITE_YOUNG_MAN_IN_GREEN, 0, 0, 0);
+    window = mnPortraitOpenWindow(SPRITE_YOUNG_MAN_IN_GREEN, 0, 0, 0);
     for (msgIndex = 0; msgIndex < msgCount; msgIndex++)
     {
-        // A sample name, item and number for each message to show: Garet, the Virtuous Armlet and a
-        // number of six digits.
+        // A sample name, item and number for each message to show: Garet, the
+        // Virtuous Armlet and a number of six digits.
         mnMessageArgumentPush(GARET, MESSAGE_ARGUMENT_ACTOR);
         mnMessageArgumentPush(ITEM_VIRTUOUS_ARMLET, MESSAGE_ARGUMENT_ITEM);
         mnMessageArgumentPush(123456, MESSAGE_ARGUMENT_NUMBER);
@@ -156,8 +163,8 @@ end:
     mnWindowClose(window, 2);
 }
 
-// The shop message browsers, run by talking to ACTOR_FELIX and ACTOR_SECOND_FELIX while the leader
-// faces a given way (MenuTestCues).
+// The shop message browsers, run by talking to ACTOR_FELIX and
+// ACTOR_SECOND_FELIX while the leader faces a given way (MenuTestCues).
 static void dbMenuTestBrowseWeaponShopMessages(void)
 {
     dbMenuTestBrowseMessageRange(MsgWeaponShopWelcome, SHOP_MESSAGES);
@@ -175,7 +182,8 @@ static void dbMenuTestBrowseItemShopMessages(void)
 
 static void dbMenuTestBrowseSanctumMessages(void)
 {
-    dbMenuTestBrowseMessageRange(MsgSanctumWelcome, MsgWarriorShopWelcome - MsgSanctumWelcome);
+    dbMenuTestBrowseMessageRange(MsgSanctumWelcome,
+                                 MsgWarriorShopWelcome - MsgSanctumWelcome);
 }
 
 static void dbMenuTestBrowseWarriorShopMessages(void)
@@ -195,8 +203,8 @@ static void dbMenuTestBrowseWarriorItemShopMessages(void)
 #endif
 
 #if DEBUG_SECOND_FELIX_MESSAGE_TEST
-// Sets the script's message twice, so the second is the one shown, with no speaker, and waits until
-// it closes.
+// Sets the script's message twice, so the second is the one shown, with no
+// speaker, and waits until it closes.
 static void dbMenuTestRunMessageTest(void)
 {
     fdScriptSetMessageId(MSGNO(MsgBattleAdditionalPsynergyHelp));
@@ -217,8 +225,8 @@ UNUSED static void dbMenuTestNoOperation(void)
 {
 }
 
-// Talking to ACTOR_KRADEN: the picker a full party drops an item with, whose choice of member and
-// slot nothing uses.
+// Talking to ACTOR_KRADEN: the picker a full party drops an item with, whose
+// choice of member and slot nothing uses.
 static void dbMenuTestOpenItemPicker(void)
 {
     Sint32 selectedOwner;
@@ -237,17 +245,17 @@ static void dbMenuTestIgnorePsynergy(void)
 {
 }
 
-// Keeps Force from pushing ACTOR_IVY: run as Force is cast at it, before the shot, this sets the
-// effect's leaveTarget, and the shot then leaves its target where it is
-// (field/script_commands_force.c).
+// Keeps Force from pushing ACTOR_IVY: run as Force is cast at it, before the
+// shot, this sets the effect's leaveTarget, and the shot then leaves its target
+// where it is (field/script_commands_force.c).
 static void dbMenuTestKeepIvyInPlace(void)
 {
     ((FIELD_EFFECT_STATE *)FieldEffectStateWork)->leaveTarget = 1;
 }
 
 #if DEBUG_SECOND_DORA_NUT_GIFT
-// Gives a Nut through the ordinary party gift and full-inventory dialogue. Talking to
-// ACTOR_SECOND_DORA in French only.
+// Gives a Nut through the ordinary party gift and full-inventory dialogue.
+// Talking to ACTOR_SECOND_DORA in French only.
 UNUSED static void dbMenuTestGiveItemToParty(void)
 {
     fdPartyInventoryGiveItem(ITEM_NUT, 0);
@@ -259,7 +267,8 @@ const CUE *scGetCues(void)
     return MenuTestCues;
 }
 
-// Talking to Garet: levels the four to MenuTestNextLevel, then raises it by ten.
+// Talking to Garet: levels the four to MenuTestNextLevel, then raises it by
+// ten.
 static void dbMenuTestRaisePartyLevels(void)
 {
     // "You went up a level!"
@@ -272,8 +281,8 @@ static void dbMenuTestRaisePartyLevels(void)
     dbMenuTestRecalculateParty();
 }
 
-// Talking to Ivan: gives the four stacks of items to use: healing items, Psy Crystals, Sacred
-// Feathers and the foods that raise a stat.
+// Talking to Ivan: gives the four stacks of items to use: healing items, Psy
+// Crystals, Sacred Feathers and the foods that raise a stat.
 static void dbMenuTestGiveConsumableTestStock(void)
 {
     // "You got an item!"
@@ -411,7 +420,8 @@ static void dbMenuTestGiveConsumableTestStock(void)
     gmInventoryAddItem(IVAN, ITEM_SACRED_FEATHER);
     gmInventoryAddItem(IVAN, ITEM_SACRED_FEATHER);
     gmInventoryAddItem(IVAN, ITEM_SACRED_FEATHER);
-    // Mia: 11 Power Breads, 11 Cookies, 11 Apples, 7 Hard Nuts, 13 Mints and 8 Lucky Peppers.
+    // Mia: 11 Power Breads, 11 Cookies, 11 Apples, 7 Hard Nuts, 13 Mints and 8
+    // Lucky Peppers.
     gmInventoryAddItem(MIA, ITEM_POWER_BREAD);
     gmInventoryAddItem(MIA, ITEM_POWER_BREAD);
     gmInventoryAddItem(MIA, ITEM_POWER_BREAD);
@@ -477,17 +487,18 @@ static void dbMenuTestGiveConsumableTestStock(void)
 }
 
 #if !DEBUG_DJINN_GIFT_FILL_LOOP_DROPPED
-// The Japanese release's leftover loop fills the buffer this many times, with this many letters the
-// first time and one more each time after.
+// The Japanese release's leftover loop fills the buffer this many times, with
+// this many letters the first time and one more each time after.
 #    define FILL_PASSES       16
 #    define FILL_FIRST_LENGTH 32
 #endif
 
-// Talking to ACTOR_DORA: gives each of the four seven Djinn of their element (Ivan six) and sets
-// them.
+// Talking to ACTOR_DORA: gives each of the four seven Djinn of their element
+// (Ivan six) and sets them.
 static void dbMenuTestGivePartyDjinn(void)
 {
-    // LEFTOVER(frame): the buffer the Japanese release's loop below fills FILL_PASSES times.
+    // LEFTOVER(frame): the buffer the Japanese release's loop below fills
+    // FILL_PASSES times.
     UNUSED Uint8 fillBuf[256];
 #if !DEBUG_DJINN_GIFT_FILL_LOOP_DROPPED
     Sint32 pass;
@@ -495,11 +506,13 @@ static void dbMenuTestGivePartyDjinn(void)
 
     for (pass = 0; pass < FILL_PASSES; pass++)
     {
-        for (characterIndex = 0; characterIndex < (Sint32)sizeof(fillBuf); characterIndex++)
+        for (characterIndex = 0; characterIndex < (Sint32)sizeof(fillBuf);
+             characterIndex++)
         {
             fillBuf[characterIndex] = 0;
         }
-        for (characterIndex = 0; characterIndex < pass + FILL_FIRST_LENGTH; characterIndex++)
+        for (characterIndex = 0; characterIndex < pass + FILL_FIRST_LENGTH;
+             characterIndex++)
         {
             fillBuf[characterIndex] = MenuTestFillLetter + 1;
         }
@@ -569,8 +582,8 @@ static void dbMenuTestGivePartyDjinn(void)
     dbMenuTestRecalculateParty();
 }
 
-// Talking to ACTOR_SATUROS: takes HP and PP from the four, then poisons and haunts Isaac, and binds
-// Garet and gives him deadly poison.
+// Talking to ACTOR_SATUROS: takes HP and PP from the four, then poisons and
+// haunts Isaac, and binds Garet and gives him deadly poison.
 static void dbMenuTestDamageAndAfflictParty(void)
 {
     UNIT *isaac;
@@ -637,9 +650,10 @@ static void dbMenuTestGiveEquipmentTestStock(void)
     dbMenuTestRecalculateParty();
 }
 
-// The Japanese item browser: `Item No:` over an item's name, its icon and what equipping it does; A
-// gives it to the party, and B, or A once the bags are full, leaves. Unlike the Increase item and
-// level room's, it stops on numbers with no item.
+// The Japanese item browser: `Item No:` over an item's name, its icon and what
+// equipping it does; A gives it to the party, and B, or A once the bags are
+// full, leaves. Unlike the Increase item and level room's, it stops on numbers
+// with no item.
 static void dbMenuTestSelectItem(void)
 {
     WINDOW *window;
@@ -655,15 +669,17 @@ static void dbMenuTestSelectItem(void)
     details        = mnWindowCreate(0, 8, 13, 10, WINDOW_FLAG_INSTANT);
     selectedItemId = 1;
     redraw         = 1;
-    // Lend HIGHLIGHT_PALETTE to the item icons, as the Increase item and level room's browser does.
+    // Lend HIGHLIGHT_PALETTE to the item icons, as the Increase item and level
+    // room's browser does.
     syDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
-               DMA_COPY_HALFWORDS(1),
-               REG_DMA3);
+    syDMAXCopy(
+        (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
+        (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
+        DMA_COPY_HALFWORDS(1),
+        REG_DMA3);
     sySynch(1);
     while (1)
     {
@@ -679,7 +695,8 @@ static void dbMenuTestSelectItem(void)
             {
                 mnTextDrawStringInWindow(MenuTestItemHelp, window, 0, 32);
                 itemId = selectedItemId & INVENTORY_ITEM_ID_MASK;
-                // DEAD: the item's definition is looked up and not used; the ROM keeps the call.
+                // DEAD: the item's definition is looked up and not used; the
+                // ROM keeps the call.
                 gmItemGetDefinition(itemId);
                 mnTextDrawMessageAsTiles(itemId + MsgItemName, window, 120, 0);
                 mnTextDrawMessage(itemId + MsgItemPlainName, window, 0, 16);
@@ -755,8 +772,8 @@ UNUSED static void dbMenuTestOpenItemBrowser(void)
     dbMenuTestSelectItem();
 }
 
-// Talking to ACTOR_MENARDI: gives the four treasure, eleven Game Tickets and eight Lucky Medals
-// among it.
+// Talking to ACTOR_MENARDI: gives the four treasure, eleven Game Tickets and
+// eight Lucky Medals among it.
 static void dbMenuTestGiveTreasureTestStock(void)
 {
     // "You got treasure!"
@@ -808,8 +825,8 @@ static void dbMenuTestGiveTreasureTestStock(void)
     dbMenuTestRecalculateParty();
 }
 
-// Sets up the room: Isaac, Garet, Mia and Ivan as the party, a stock of rare items for the shops,
-// everyone's levels, and in Japanese 777,777 coins.
+// Sets up the room: Isaac, Garet, Mia and Ivan as the party, a stock of rare
+// items for the shops, everyone's levels, and in Japanese 777,777 coins.
 Sint32 scInit(void)
 {
     // Jenna leaves; Garet, Mia and Ivan join.
@@ -817,8 +834,8 @@ Sint32 scInit(void)
     gmPartyAddMember(GARET);
     gmPartyAddMember(MIA);
     gmPartyAddMember(IVAN);
-    // How many of each rare item the shops may sell: three Shamshirs, two Silver Blades, a Masamune
-    // and eight rare pieces of armor.
+    // How many of each rare item the shops may sell: three Shamshirs, two
+    // Silver Blades, a Masamune and eight rare pieces of armor.
     gmItemAdjustRareItemStock(ITEM_SHAMSHIR, 1);
     gmItemAdjustRareItemStock(ITEM_SHAMSHIR, 1);
     gmItemAdjustRareItemStock(ITEM_SHAMSHIR, 1);
@@ -851,7 +868,8 @@ static Sint32 dbMenuTestOpenIconBrowser(void)
 }
 
 #if !DEBUG_SHOP_MESSAGE_BROWSER
-// Talking to ACTOR_FELIX in Japanese: the party member chooser, whose choice nothing uses.
+// Talking to ACTOR_FELIX in Japanese: the party member chooser, whose choice
+// nothing uses.
 static Sint32 dbMenuTestSelectCharacter(void)
 {
     return mnPartyMemberChooserOpen();
@@ -1014,30 +1032,60 @@ ACTOR_PLACE MenuTestActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// Who runs what: Garet levels, Jenna equipment, Ivan consumables, Mia Isaac's name, and the placed
-// actors (MENU_TEST_ACTOR_ID) the rest.
+// Who runs what: Garet levels, Jenna equipment, Ivan consumables, Mia Isaac's
+// name, and the placed actors (MENU_TEST_ACTOR_ID) the rest.
 CUE MenuTestCues[] = {
     {CUE_TALK, GARET, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestRaisePartyLevels)},
-    {CUE_TALK, JENNA, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestGiveEquipmentTestStock)},
-    {CUE_TALK, IVAN, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestGiveConsumableTestStock)},
+    {CUE_TALK,
+     JENNA, CONDITION_ALWAYS,
+     SCRIPT_REF(dbMenuTestGiveEquipmentTestStock)},
+    {CUE_TALK,
+     IVAN, CONDITION_ALWAYS,
+     SCRIPT_REF(dbMenuTestGiveConsumableTestStock)},
     {CUE_TALK, MIA, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestEditIsaacName)},
-    {CUE_TALK, ACTOR_KRADEN, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestOpenItemPicker)},
-    {CUE_TALK, ACTOR_DORA, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestGivePartyDjinn)},
-    {CUE_TALK, ACTOR_SATUROS, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestDamageAndAfflictParty)},
-    {CUE_TALK, ACTOR_MENARDI, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestGiveTreasureTestStock)},
-    {CUE_TALK, ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestOpenDebugShop)},
+    {CUE_TALK,
+     ACTOR_KRADEN, CONDITION_ALWAYS,
+     SCRIPT_REF(dbMenuTestOpenItemPicker)},
+    {CUE_TALK,
+     ACTOR_DORA, CONDITION_ALWAYS,
+     SCRIPT_REF(dbMenuTestGivePartyDjinn)},
+    {CUE_TALK,
+     ACTOR_SATUROS, CONDITION_ALWAYS,
+     SCRIPT_REF(dbMenuTestDamageAndAfflictParty)},
+    {CUE_TALK,
+     ACTOR_MENARDI, CONDITION_ALWAYS,
+     SCRIPT_REF(dbMenuTestGiveTreasureTestStock)},
+    {CUE_TALK,
+     ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS,
+     SCRIPT_REF(dbMenuTestOpenDebugShop)},
 #if DEBUG_SECOND_DORA_NUT_GIFT && !DEBUG_SECOND_DORA_DANGER_MESSAGE
-    {CUE_TALK, ACTOR_SECOND_DORA, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestGiveItemToParty)},
+    {CUE_TALK,
+     ACTOR_SECOND_DORA, CONDITION_ALWAYS,
+     SCRIPT_REF(dbMenuTestGiveItemToParty)},
 #elif DEBUG_SECOND_DORA_DANGER_MESSAGE
-    {CUE_TALK, ACTOR_SECOND_DORA, CONDITION_ALWAYS, MSGNO(MsgTolbiTolbiShipThenTheyAreDangerous)},
+    {CUE_TALK,
+     ACTOR_SECOND_DORA,
+     CONDITION_ALWAYS,
+     MSGNO(MsgTolbiTolbiShipThenTheyAreDangerous)},
 #else
-    {CUE_TALK, ACTOR_SECOND_DORA, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestOpenSanctum)},
+    {CUE_TALK,
+     ACTOR_SECOND_DORA,
+     CONDITION_ALWAYS,
+     SCRIPT_REF(dbMenuTestOpenSanctum)},
 #endif
-    {CUE_TALK, ACTOR_SECOND_SATUROS, CONDITION_ALWAYS, MSGNO(MsgValeKyleAbleStop)},
-    {CUE_TALK, ACTOR_IVY, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestOpenIconBrowser)},
+    {CUE_TALK,
+     ACTOR_SECOND_SATUROS, CONDITION_ALWAYS,
+     MSGNO(MsgValeKyleAbleStop)},
+    {CUE_TALK,
+     ACTOR_IVY, CONDITION_ALWAYS,
+     SCRIPT_REF(dbMenuTestOpenIconBrowser)},
 #if !DEBUG_SHOP_MESSAGE_BROWSER
-    {CUE_TALK, ACTOR_FELIX, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestSelectCharacter)},
-    {CUE_TALK, ACTOR_SECOND_FELIX, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestOpenItemBrowser)},
+    {CUE_TALK,
+     ACTOR_FELIX, CONDITION_ALWAYS,
+     SCRIPT_REF(dbMenuTestSelectCharacter)},
+    {CUE_TALK,
+     ACTOR_SECOND_FELIX, CONDITION_ALWAYS,
+     SCRIPT_REF(dbMenuTestOpenItemBrowser)},
 #else
     {TALK_CUE_FACING(FACING_NORTH),
      ACTOR_FELIX,
@@ -1089,10 +1137,11 @@ CUE MenuTestCues[] = {
     {CUE_TABLE_END},
 };
 
-// The level dbMenuTestRaisePartyLevels levels the four to next: 10 at first, ten more after each
-// use.
+// The level dbMenuTestRaisePartyLevels levels the four to next: 10 at first,
+// ten more after each use.
 Sint32 MenuTestNextLevel  = 10;
 
-// One less than the character the Japanese loop of dbMenuTestGivePartyDjinn fills with: 'A' at
-// first, so 'B', one more each pass, and back to 'A' when it reaches 'a'.
+// One less than the character the Japanese loop of dbMenuTestGivePartyDjinn
+// fills with: 'A' at first, so 'B', one more each pass, and back to 'A' when it
+// reaches 'a'.
 Sint32 MenuTestFillLetter = 'A';

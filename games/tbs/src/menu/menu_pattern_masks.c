@@ -1,5 +1,5 @@
-// The six row masks mnBuildPatternTiles XORs into the Psynergy range icons' tile pairs: colour 5
-// growing one pixel at a time from the centre outward.
+// The six row masks mnBuildPatternTiles XORs into the Psynergy range icons'
+// tile pairs: colour 5 growing one pixel at a time from the centre outward.
 
 #include "graphics/graphics.h"
 

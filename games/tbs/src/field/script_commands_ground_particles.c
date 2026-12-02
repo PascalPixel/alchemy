@@ -1,16 +1,18 @@
-// The ground particles (rain) start and the floating motes' update. Part of script_commands.c.
+// The ground particles (rain) start and the floating motes' update. Part of
+// script_commands.c.
 
 #include "script_commands_internal.h"
 
-// mote.png's 16 by 16 pictures, four tiles each: two of each size, the motes shrinking as they rise
-// and flickering between the two.
+// mote.png's 16 by 16 pictures, four tiles each: two of each size, the motes
+// shrinking as they rise and flickering between the two.
 #define MOTE_PICTURE_TILES 4
 #define MOTE_LARGE         0
 #define MOTE_MEDIUM        2
 #define MOTE_SMALL         4
 
-// Starts the rain (fdWeatherUpdateRain) with its sound, SE_AMBIENT_WATER: loads the splash tiles
-// and puts 32 drops under the leader with staggered timers, drawn semi-transparent.
+// Starts the rain (fdWeatherUpdateRain) with its sound, SE_AMBIENT_WATER: loads
+// the splash tiles and puts 32 drops under the leader with staggered timers,
+// drawn semi-transparent.
 void fdWeatherStartRain(void)
 {
     WEATHER_STATE    *state;
@@ -21,8 +23,8 @@ void fdWeatherStartRain(void)
     Uint32            i;
     Uint32            fill = 0;
 
-    state                  = syHeapSlotAllocateEWRAM(HEAP_SLOT_WEATHER, sizeof(WEATHER_STATE));
-    leader                 = ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->origin;
+    state  = syHeapSlotAllocateEWRAM(HEAP_SLOT_WEATHER, sizeof(WEATHER_STATE));
+    leader = ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->origin;
     fdQueueMusic(SE_AMBIENT_WATER);
     particle = state->particles;
     DMA_FILL32(fill, state, sizeof(WEATHER_STATE));
@@ -36,15 +38,16 @@ void fdWeatherStartRain(void)
         FIXED x;
         FIXED z;
 
-        words           = (Uint32 *)particle;
-        *words++        = 0;
-        *words++        = OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
-        *words          = OBJ_PRIORITY(1) | OBJ_PALETTE(13);
-        x               = leader[0];
-        z               = leader[2];
-        particle->posX  = x;
-        particle->posZ  = z;
-        particle->posY  = toFIXED(fdMapGridGetTerrainHeightStub(0, FIXEDtoINT(x), FIXEDtoINT(z)));
+        words          = (Uint32 *)particle;
+        *words++       = 0;
+        *words++       = OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
+        *words         = OBJ_PRIORITY(1) | OBJ_PALETTE(13);
+        x              = leader[0];
+        z              = leader[2];
+        particle->posX = x;
+        particle->posZ = z;
+        particle->posY = toFIXED(
+            fdMapGridGetTerrainHeightStub(0, FIXEDtoINT(x), FIXEDtoINT(z)));
         particle->timer = (i & (RAIN_SPLASH_FRAMES - 1)) + 1;
         particle++;
     }
@@ -54,8 +57,8 @@ void fdWeatherStartRain(void)
     sySetEvent(fdWeatherUpdateRain, EVENT_PASS_TICK);
 }
 
-// Event of the motes of light: each rises and shrinks for 120 ticks, then starts again within 128
-// pixels of the leader, eight new ones a tick at most.
+// Event of the motes of light: each rises and shrinks for 120 ticks, then
+// starts again within 128 pixels of the leader, eight new ones a tick at most.
 void fdMotesUpdate(void)
 {
     WEATHER_STATE         *state   = WeatherStateWork;
@@ -82,28 +85,32 @@ void fdMotesUpdate(void)
                 mote->timer++;
                 mote->rise--;
             }
-            // x jitters by -1 or 0, and y is the ticks left in pixels above the spot; a quarter of
-            // the rise, which builds up as it ages, lifts it further.
+            // x jitters by -1 or 0, and y is the ticks left in pixels above the
+            // spot; a quarter of the rise, which builds up as it ages, lifts it
+            // further.
             firstJitterDraw  = syRandom();
             secondJitterDraw = syRandom();
-            x                = FIXEDtoINT(mote->posX - cameraX)
+            x = FIXEDtoINT(mote->posX - cameraX)
               + (((firstJitterDraw & 1) + (secondJitterDraw & 1)) >> 1) - 1;
             y = FIXEDtoINT(mote->posZ - mote->posY - cameraZ) - age;
             if ((Uint32)(x + 16) <= 255 && y >= -32 && y <= DISPLAY_HEIGHT - 1)
             {
                 if (mote->timer < 60)
                 {
-                    mote->tile  = state->tileBase + MOTE_SMALL * MOTE_PICTURE_TILES;
+                    mote->tile =
+                        state->tileBase + MOTE_SMALL * MOTE_PICTURE_TILES;
                     mote->rise += 3;
                 }
                 else if (mote->timer < 90)
                 {
-                    mote->tile = state->tileBase + MOTE_MEDIUM * MOTE_PICTURE_TILES;
+                    mote->tile =
+                        state->tileBase + MOTE_MEDIUM * MOTE_PICTURE_TILES;
                     mote->rise++;
                 }
                 else
                 {
-                    mote->tile = state->tileBase + MOTE_LARGE * MOTE_PICTURE_TILES;
+                    mote->tile =
+                        state->tileBase + MOTE_LARGE * MOTE_PICTURE_TILES;
                 }
                 if ((TickCount >> 3) & 1)
                     mote->tile += MOTE_PICTURE_TILES;
@@ -126,7 +133,8 @@ void fdMotesUpdate(void)
             y              = leader[2] + (syRandom() << 8) - toFIXED(128);
             mote->posZ     = y;
             mote->posX     = x;
-            mote->posY  = toFIXED(fdMapGridGetTerrainHeightStub(0, FIXEDtoINT(x), FIXEDtoINT(y)));
+            mote->posY     = toFIXED(
+                fdMapGridGetTerrainHeightStub(0, FIXEDtoINT(x), FIXEDtoINT(y)));
             mote->timer = 120;
             mote->rise  = 0;
             spawned++;

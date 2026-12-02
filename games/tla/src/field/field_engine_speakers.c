@@ -1,12 +1,12 @@
-// Who speaks: each sprite's speaker definition, its voice and its halted lines, and the pair table.
-// Part of field_engine.c.
+// Who speaks: each sprite's speaker definition, its voice and its halted lines,
+// and the pair table. Part of field_engine.c.
 
-// The rows of SpeakerDefinitions fdSpeakerFindDefinition searches; the row after them is the
-// default.
+// The rows of SpeakerDefinitions fdSpeakerFindDefinition searches; the row
+// after them is the default.
 #define SPEAKER_DEFINITION_COUNT 243
 
-// Returns the speaker definition of sprite id from SpeakerDefinitions, or its last entry, the
-// default, when there is none.
+// Returns the speaker definition of sprite id from SpeakerDefinitions, or its
+// last entry, the default, when there is none.
 SPEAKER_DEFINITION *fdSpeakerFindDefinition(Uint32 id)
 {
     SPEAKER_DEFINITION *entry           = SpeakerDefinitions;
@@ -25,7 +25,8 @@ SPEAKER_DEFINITION *fdSpeakerFindDefinition(Uint32 id)
     return entry;
 }
 
-// Returns the sprite actor actorId shows, or 0 when it shows no animated sprite.
+// Returns the sprite actor actorId shows, or 0 when it shows no animated
+// sprite.
 Sint32 fdSpeakerGetActorSprite(Uint32 actorId)
 {
     ACTOR *actor = fdActorLookup(actorId);
@@ -38,10 +39,11 @@ Sint32 fdSpeakerGetActorSprite(Uint32 actorId)
     return ((SPR *)actor->sprite)->entries[0]->animationId;
 }
 
-// Returns the voice of sprite id's messages: the first of its four blip sounds, SE_VOICE_FIRST plus
-// its definition's value, or 0 for none (SPEAKER_VOICE_NONE) or with the Speech option off
-// (MainRoutineStateWork.speech). mnMessageOpenWindowStub takes it in the high half of its last
-// argument.
+// Returns the voice of sprite id's messages: the first of its four blip sounds,
+// SE_VOICE_FIRST plus its definition's value, or 0 for none
+// (SPEAKER_VOICE_NONE) or with the Speech option off
+// (MainRoutineStateWork.speech). mnMessageOpenWindowStub takes it in the high
+// half of its last argument.
 Sint32 fdSpeakerGetVoice(Sint32 id)
 {
     Uint8 voice;
@@ -52,9 +54,9 @@ Sint32 fdSpeakerGetVoice(Sint32 id)
     return voice + SE_VOICE_FIRST;
 }
 
-// Returns SPEAKER_DEFINITION.haltedLines of actor id's sprite: the pair of lines fdTalkToActor
-// gives it while Halted, or SPEAKER_HALTED_LINES_NONE when Halt passes it over
-// (fdPsynergyFilterHaltTarget).
+// Returns SPEAKER_DEFINITION.haltedLines of actor id's sprite: the pair of
+// lines fdTalkToActor gives it while Halted, or SPEAKER_HALTED_LINES_NONE when
+// Halt passes it over (fdPsynergyFilterHaltTarget).
 Sint32 fdSpeakerGetHaltedLines(Sint32 id)
 {
     return fdSpeakerFindDefinition(fdSpeakerGetActorSprite(id))->haltedLines;
@@ -62,9 +64,10 @@ Sint32 fdSpeakerGetHaltedLines(Sint32 id)
 
 extern const Sint32 PairTable[];
 
-// Unused: only the two below call it, and nothing calls them or the stub calls engine_stubs.s
-// exports for the three. Looks key up in PairTable's {key, value} rows and returns its value, or
-// -1; the table holds only its end, so every key gets -1.
+// Unused: only the two below call it, and nothing calls them or the stub calls
+// engine_stubs.s exports for the three. Looks key up in PairTable's {key,
+// value} rows and returns its value, or -1; the table holds only its end, so
+// every key gets -1.
 Sint32              fdPairTableFind(Sint32 key)
 {
     const Sint32 *entry = PairTable;

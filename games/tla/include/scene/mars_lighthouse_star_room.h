@@ -1,8 +1,9 @@
 #ifndef ALCHEMY_SCENE_MARS_LIGHTHOUSE_STAR_ROOM_H
 #define ALCHEMY_SCENE_MARS_LIGHTHOUSE_STAR_ROOM_H
 
-// Mars Lighthouse's star room: its torches, fireballs and the Mars Star, and the knock-back, flame
-// and crack functions it shares with the rooms that keep copies of them.
+// Mars Lighthouse's star room: its torches, fireballs and the Mars Star, and
+// the knock-back, flame and crack functions it shares with the rooms that keep
+// copies of them.
 
 #include "types.h"
 #include "field/metatile_target.h"

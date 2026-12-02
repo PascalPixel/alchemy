@@ -1,16 +1,17 @@
 #ifndef ALCHEMY_SCENE_DEHKAN_PLATEAU_H
 #define ALCHEMY_SCENE_DEHKAN_PLATEAU_H
 
-// Dehkan Plateau's tables and scripts, and functions several scenes keep a copy of and declare from
-// here (fdPoundSinkTarget, fdActorSetMetatileOpen, scFieldEffectSpawn).
+// Dehkan Plateau's tables and scripts, and functions several scenes keep a copy
+// of and declare from here (fdPoundSinkTarget, fdActorSetMetatileOpen,
+// scFieldEffectSpawn).
 
 #include "types.h"
 
 struct ACTOR;
 struct EFFECT_OPTIONS;
 
-// Cannon: meeting him at the rope bridge, the chase across the cracks and stakes, the fight in his
-// cave and the Pound Cube he drops.
+// Cannon: meeting him at the rope bridge, the chase across the cracks and
+// stakes, the fight in his cave and the Pound Cube he drops.
 void scDehkanPlateauMeetCannon(void);
 void scDehkanPlateauCannonLeapsAway(void);
 void scDehkanPlateauCannonFleesOverCracks(void);
@@ -57,7 +58,8 @@ void scDehkanPlateauLandFromFall(void);
 void scDehkanPlateauEnterLowerPath(void);
 void scDehkanPlateauLeaveRoom(void);
 
-// The unseen blocks, drawn and hidden again as Felix steps past the foot of a cliff.
+// The unseen blocks, drawn and hidden again as Felix steps past the foot of a
+// cliff.
 void scDehkanPlateauSetBlocksShown(Sint32 show);
 void scDehkanPlateauShowBlocks(void);
 void scDehkanPlateauHideBlocks(void);
@@ -77,14 +79,15 @@ void scDehkanPlateauInitCannon(void);
 // Sets up the field engine's ropes for the scene (fdRopeInit).
 void scDehkanPlateauInitRopes(void);
 
-// A crack record's halfwords: a crack in a room's floor that Felix can fall through, and the hole
-// it leaves in the ceiling of the cave below.
+// A crack record's halfwords: a crack in a room's floor that Felix can fall
+// through, and the hole it leaves in the ceiling of the cave below.
 typedef enum DEHKAN_PLATEAU_CRACK_FIELD
 {
     CRACK_STARTS_CRACKED, // nonzero: cracked when the room is first entered
     CRACK_X,              // its map metatile
     CRACK_Z,
-    CRACK_HOLE,           // its hole picture, a pair of the room's hole pictures
+    CRACK_HOLE,           // its hole picture, a pair of the room's hole
+                          // pictures
     CRACK_HOLE_X,         // the map metatile the hole is drawn at
     CRACK_HOLE_Z,
     CRACK_FIELDS
@@ -106,16 +109,16 @@ void          scCrumblingPillarPlace(Uint16 *list);
 void          scDustScatter(Sint32 spread);
 void          scDustBurst(void);
 void          fdLeaderSetMetatileShapeAt(Sint32 level, Sint32 layer);
-void          fdActorSetMetatileOpen(Sint32 id, Uint32 mode, Sint32 flag, Sint32 layer);
-void          fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 owner);
-void          scFieldEffectSpawn(Sint32                       x,
-                                 Sint32                       y,
-                                 Sint32                       z,
-                                 Sint32                       velocityX,
-                                 Sint32                       velocityY,
-                                 Sint32                       velocityZ,
-                                 Uint32                       flags,
-                                 const struct EFFECT_OPTIONS *options);
+void fdActorSetMetatileOpen(Sint32 id, Uint32 mode, Sint32 flag, Sint32 layer);
+void fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 owner);
+void scFieldEffectSpawn(Sint32                       x,
+                        Sint32                       y,
+                        Sint32                       z,
+                        Sint32                       velocityX,
+                        Sint32                       velocityY,
+                        Sint32                       velocityZ,
+                        Uint32                       flags,
+                        const struct EFFECT_OPTIONS *options);
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
 

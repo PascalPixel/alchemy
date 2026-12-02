@@ -1,9 +1,10 @@
-// A turn's actions: the party's commands, the enemies' or the link opponent's, and their action
-// order. Part of battle.c.
+// A turn's actions: the party's commands, the enemies' or the link opponent's,
+// and their action order. Part of battle.c.
 
-// The odds of fleeing in hundredths of a percent, against a roll below FLEE_ROLL_RANGE:
-// FLEE_BASE_CHANCE, FLEE_CHANCE_PER_FAILURE more for each failed attempt, and FLEE_CHANCE_PER_LEVEL
-// for each level of the party's average above the enemies'.
+// The odds of fleeing in hundredths of a percent, against a roll below
+// FLEE_ROLL_RANGE: FLEE_BASE_CHANCE, FLEE_CHANCE_PER_FAILURE more for each
+// failed attempt, and FLEE_CHANCE_PER_LEVEL for each level of the party's
+// average above the enemies'.
 typedef enum FLEE_CHANCE
 {
     FLEE_ROLL_RANGE         = 10000,
@@ -18,8 +19,8 @@ typedef enum FLEE_CHANCE
 // An empty action's priority, below every other as the sort reads it (Sint16).
 #define PRIORITY_LOWEST  32768
 
-// Sets the camera up for the fixed view the battle shows while commands are chosen, raised by
-// verticalOffset pixels.
+// Sets the camera up for the fixed view the battle shows while commands are
+// chosen, raised by verticalOffset pixels.
 void btCameraSetCommandView(Sint32 verticalOffset)
 {
     BATTLE_CAMERA           *camera = RamHeapSlots->cameraState;
@@ -27,7 +28,8 @@ void btCameraSetCommandView(Sint32 verticalOffset)
     POINT                    eyeOffset;
     Uint32                   result;
 
-    // The focus 5 pixels up, a quarter turn of yaw, a slight downward pitch, 750 pixels away.
+    // The focus 5 pixels up, a quarter turn of yaw, a slight downward pitch,
+    // 750 pixels away.
     camera->focus[1]  = toFIXED(5);
     camera->focus[0]  = 0;
     camera->focus[2]  = 0;
@@ -50,11 +52,12 @@ void btCameraSetCommandView(Sint32 verticalOffset)
     result = syDivFX(toFIXED(969), toFIXED(3) / 4);
     sySetScreenDist(0, result, toFIXED(1938));
 
-    // The background at twice its size about the screen's middle, 8 pixels down. While the view is
-    // busy, btCameraSetRange leaves BG1's scroll alone.
+    // The background at twice its size about the screen's middle, 8 pixels
+    // down. While the view is busy, btCameraSetRange leaves BG1's scroll alone.
     ProjectionWork.centerY = verticalOffset + BATTLE_PROJECTION_CENTER_Y;
     view->busy             = 1;
-    btCameraSetRange(toFIXED(120), toFIXED(118 - verticalOffset), 0, 8 << 8, toFIXED(2));
+    btCameraSetRange(
+        toFIXED(120), toFIXED(118 - verticalOffset), 0, 8 << 8, toFIXED(2));
     view->keepRange = 1;
     view->busy      = 0;
 }
@@ -77,9 +80,10 @@ void btUnitResetGuardLevels(void)
     }
 }
 
-// Rolls whether the party gets away: 50 percent, 20 more for each failed attempt, and 5 for each
-// level the party's average is above the enemies'. A party that struck first always gets away, and
-// none ever leaves a battle that cannot be fled. Returns 1 when the party gets away.
+// Rolls whether the party gets away: 50 percent, 20 more for each failed
+// attempt, and 5 for each level the party's average is above the enemies'. A
+// party that struck first always gets away, and none ever leaves a battle that
+// cannot be fled. Returns 1 when the party gets away.
 Sint32 btFleeCheckSuccess(void)
 {
     Bool          escaped;
@@ -98,8 +102,9 @@ Sint32 btFleeCheckSuccess(void)
     }
     else
     {
-        levelTotal  = 0;
-        chance      = FLEE_BASE_CHANCE + (battle->fleeFailures * FLEE_CHANCE_PER_FAILURE);
+        levelTotal = 0;
+        chance =
+            FLEE_BASE_CHANCE + (battle->fleeFailures * FLEE_CHANCE_PER_FAILURE);
         livingCount = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, livingUnits);
         for (unitIndex = 0; unitIndex < livingCount; unitIndex++)
         {
@@ -114,7 +119,8 @@ Sint32 btFleeCheckSuccess(void)
         }
         chance -= levelTotal * FLEE_CHANCE_PER_LEVEL / livingCount;
         if ((chance > 0)
-            && ((Uint32)((Uint32)(FLEE_ROLL_RANGE * syRandom()) >> 16) < (Uint32)chance))
+            && ((Uint32)((Uint32)(FLEE_ROLL_RANGE * syRandom()) >> 16)
+                < (Uint32)chance))
         {
             escaped = TRUE;
         }
@@ -127,12 +133,13 @@ Sint32 btFleeCheckSuccess(void)
     return escaped;
 }
 
-// The list mnBattleCollectPartyCommands fills with the unit id of each action the party is still to
-// choose (mnBattlePartySplitChoosers): eight halfwords, and a byte over.
+// The list mnBattleCollectPartyCommands fills with the unit id of each action
+// the party is still to choose (mnBattlePartySplitChoosers): eight halfwords,
+// and a byte over.
 #define CHOOSER_LIST_BYTES (8 * sizeof(Uint16) + 1)
 
-// Builds the party's commands for the turn into entries and returns how many there are, or -1 when
-// none could be chosen.
+// Builds the party's commands for the turn into entries and returns how many
+// there are, or -1 when none could be chosen.
 Sint32 btBuildUnitActions(BATTLE_ACTION_RECORD *entries)
 {
     void  *buf    = syHeapAllocateEWRAM(CHOOSER_LIST_BYTES);
@@ -145,8 +152,8 @@ Sint32 btBuildUnitActions(BATTLE_ACTION_RECORD *entries)
     return result;
 }
 
-// The enemies' actions for the turn, in a shuffled order; none act when the party struck first.
-// Returns how many there are.
+// The enemies' actions for the turn, in a shuffled order; none act when the
+// party struck first. Returns how many there are.
 Sint32 btBuildEnemyActions(BATTLE_ACTION_RECORD *entries)
 {
     Uint16        unitIds[UNIT_MAX];
@@ -188,7 +195,8 @@ Sint32 btBuildEnemyActions(BATTLE_ACTION_RECORD *entries)
         UNIT  *unit   = gmUnitGet(unitId);
         Sint32 copyIndex;
 
-        // A unit that acts more than once a turn takes its later actions at a share of its Agility.
+        // A unit that acts more than once a turn takes its later actions at a
+        // share of its Agility.
         for (copyIndex = 0; copyIndex < unit->actionsPerTurn; copyIndex++)
         {
             BATTLE_ACTION_RECORD *entry = &entries[entryCount];
@@ -245,7 +253,8 @@ Sint32 btBuildEnemyActions(BATTLE_ACTION_RECORD *entries)
 }
 
 // Swaps two actions of the turn's order.
-static inline void btActionSwap(BATTLE_ACTION_RECORD *a, BATTLE_ACTION_RECORD *b)
+static inline void btActionSwap(BATTLE_ACTION_RECORD *a,
+                                BATTLE_ACTION_RECORD *b)
 {
     BATTLE_ACTION_RECORD temporary;
 
@@ -254,8 +263,8 @@ static inline void btActionSwap(BATTLE_ACTION_RECORD *a, BATTLE_ACTION_RECORD *b
     syWordsCopyEntry(b, &temporary, sizeof(BATTLE_ACTION_RECORD));
 }
 
-// Sorts the actions by descending priority, after putting the Djinn that shield, guard or defend
-// ahead of the rest.
+// Sorts the actions by descending priority, after putting the Djinn that
+// shield, guard or defend ahead of the rest.
 void btActionOrderSort(BATTLE_ACTION_RECORD *entries, Sint32 count)
 {
     Sint32 i;
@@ -272,10 +281,12 @@ void btActionOrderSort(BATTLE_ACTION_RECORD *entries, Sint32 count)
 
             // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
             gmUnitGet(entry->unitId);
-            action = gmAbilityGetDefinitionStub(gmDjinnGetAbilityIdStub(
-                DJINN_COMMAND_ELEMENT(entry->param), DJINN_COMMAND_INDEX(entry->param)));
+            action = gmAbilityGetDefinitionStub(
+                gmDjinnGetAbilityIdStub(DJINN_COMMAND_ELEMENT(entry->param),
+                                        DJINN_COMMAND_INDEX(entry->param)));
             // These Djinn act ahead of the turn order.
-            if (action->effect == ABILITY_EFFECT_SHIELD || action->effect == ABILITY_EFFECT_BREATH
+            if (action->effect == ABILITY_EFFECT_SHIELD
+                || action->effect == ABILITY_EFFECT_BREATH
                 || action->effect == ABILITY_EFFECT_VANISH
                 || action->effect == ABILITY_EFFECT_COUNTER
                 || action->effect == ABILITY_EFFECT_DEFEND
@@ -304,22 +315,25 @@ void btActionOrderSort(BATTLE_ACTION_RECORD *entries, Sint32 count)
     } while (swapped != 0);
 }
 
-// The link sends in packets of 20 bytes (the header is one), and a transfer may take 300 ticks.
+// The link sends in packets of 20 bytes (the header is one), and a transfer may
+// take 300 ticks.
 #define LINK_PACKET_BYTES     20
 #define LINK_TRANSFER_TIMEOUT 300
-// The bytes of count actions (16 each, a BATTLE_ACTION_RECORD), in whole packets.
-#define LINK_ACTIONS_BYTES(count)                                                                  \
-    ((Uint32)((count) * 16 + LINK_PACKET_BYTES - 1) / LINK_PACKET_BYTES * LINK_PACKET_BYTES)
+// The bytes of count actions (16 each, a BATTLE_ACTION_RECORD), in whole
+// packets.
+#define LINK_ACTIONS_BYTES(count)                                              \
+    ((Uint32)((count) * 16 + LINK_PACKET_BYTES - 1) / LINK_PACKET_BYTES        \
+     * LINK_PACKET_BYTES)
 
-// Link battle: exchanges the turn's actions with the other console and appends the opponent's,
-// their units and targets seen from this side. Returns how many were received, or -1 when the
-// exchange fails.
+// Link battle: exchanges the turn's actions with the other console and appends
+// the opponent's, their units and targets seen from this side. Returns how many
+// were received, or -1 when the exchange fails.
 Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
 {
     BATTLE_STATE       *battle         = RamHeapSlots->battleState;
     Sint32              result         = 0;
     Sint32              allocationSize = LINK_ACTIONS_BYTES(count);
-    BATTLE_LINK_HEADER *state          = syHeapAllocateEWRAM(sizeof(BATTLE_LINK_HEADER));
+    BATTLE_LINK_HEADER *state = syHeapAllocateEWRAM(sizeof(BATTLE_LINK_HEADER));
     Sint32              index;
 
     Sint32              btLinkBattleSendActions(void)
@@ -357,7 +371,8 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
                 sySynch(1);
                 if (--timeout < 0)
                     return -1;
-                if ((LinkStatusWork & LINK_BOTH_CONNECTED) != LINK_BOTH_CONNECTED)
+                if ((LinkStatusWork & LINK_BOTH_CONNECTED)
+                    != LINK_BOTH_CONNECTED)
                 {
                     if (++disconnected > LINK_MAX_MISSED_TICKS)
                         return -1;
@@ -413,7 +428,8 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
                 sySynch(1);
                 if (--timeout < 0)
                     return -1;
-                if ((LinkStatusWork & LINK_BOTH_CONNECTED) != LINK_BOTH_CONNECTED)
+                if ((LinkStatusWork & LINK_BOTH_CONNECTED)
+                    != LINK_BOTH_CONNECTED)
                 {
                     if (++disconnected > LINK_MAX_MISSED_TICKS)
                         return -1;
@@ -429,8 +445,9 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
         return 0;
     }
 
-    // Both consoles must sort the two sides' actions alike: priorities are made even on the first
-    // console and odd on the second, so that no action of one ties an action of the other.
+    // Both consoles must sort the two sides' actions alike: priorities are made
+    // even on the first console and odd on the second, so that no action of one
+    // ties an action of the other.
     for (index = 0; index < count; index++)
     {
         BATTLE_ACTION_RECORD *action = &actions[index];
@@ -459,7 +476,8 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
             IRQ_LOCK(saved);
             SET_RANDOM_SEED(state->seed = RandWork);
             IRQ_UNLOCK(saved);
-            if (btLinkBattleSendActions() < 0 || btLinkBattleReceiveActions() < 0)
+            if (btLinkBattleSendActions() < 0
+                || btLinkBattleReceiveActions() < 0)
                 goto fail;
             result = state->count;
         }
@@ -495,8 +513,9 @@ fail:
     return -1;
 }
 
-// Fills BG palettes 14 and 4 with palettes 15 and 5 (the windows' and the basic colours) with
-// offset added to each colour channel, held within 0 to RGB_LEVEL_MAX.
+// Fills BG palettes 14 and 4 with palettes 15 and 5 (the windows' and the basic
+// colours) with offset added to each colour channel, held within 0 to
+// RGB_LEVEL_MAX.
 void btPaletteCopyWithBrightnessOffset(Sint32 offset)
 {
     Sint32 bank;
@@ -537,9 +556,9 @@ void btPaletteCopyWithBrightnessOffset(Sint32 offset)
     }
 }
 
-// Builds this turn's actions and sorts them by descending priority: the allies' commands and either
-// the link opponent's or the enemies' actions. Returns the action count, or a negative value on
-// cancellation or link failure.
+// Builds this turn's actions and sorts them by descending priority: the allies'
+// commands and either the link opponent's or the enemies' actions. Returns the
+// action count, or a negative value on cancellation or link failure.
 Sint32 btGatherActions(BATTLE_ACTION_RECORD *actions)
 {
     UNIT         *unit;
@@ -575,7 +594,8 @@ Sint32 btGatherActions(BATTLE_ACTION_RECORD *actions)
         if (count < 0)
             goto finish;
         // A failed escape gives enemies the same advantage as striking first.
-        if (count != 0 && actions[0].command == COMMAND_FLEE && btFleeCheckSuccess() == 0)
+        if (count != 0 && actions[0].command == COMMAND_FLEE
+            && btFleeCheckSuccess() == 0)
             *firstStrike = FIRST_STRIKE_ENEMIES;
     }
     else
@@ -613,11 +633,13 @@ Sint32 btGatherActions(BATTLE_ACTION_RECORD *actions)
         i                            = count;
         do
         {
-            if (action->command == COMMAND_DEFEND || action->command == COMMAND_TOTAL_DEFENSE)
+            if (action->command == COMMAND_DEFEND
+                || action->command == COMMAND_TOTAL_DEFENSE)
             {
-                unit = gmUnitGet(action->unitId);
-                unit->defendLevel =
-                    action->command == COMMAND_DEFEND ? DEFEND_NORMAL : DEFEND_TOTAL;
+                unit              = gmUnitGet(action->unitId);
+                unit->defendLevel = action->command == COMMAND_DEFEND
+                                      ? DEFEND_NORMAL
+                                      : DEFEND_TOTAL;
             }
             action++;
             i--;
@@ -631,7 +653,8 @@ finish:
     return count;
 }
 
-// Returns the unit id at a list place, PLACE_ENEMY_SIDE set for the enemies' list.
+// Returns the unit id at a list place, PLACE_ENEMY_SIDE set for the enemies'
+// list.
 Sint32 btGetUnitAtPlace(Sint32 taggedPlace)
 {
     BATTLE_STATE *battle = RamHeapSlots->battleState;
@@ -641,8 +664,8 @@ Sint32 btGetUnitAtPlace(Sint32 taggedPlace)
     return battle->partyUnits[taggedPlace & PLACE_INDEX_MASK];
 }
 
-// Returns the list place of a unit, PLACE_PARTY or PLACE_ENEMY with its place, or -1 when it is in
-// neither list.
+// Returns the list place of a unit, PLACE_PARTY or PLACE_ENEMY with its place,
+// or -1 when it is in neither list.
 Sint32 btFindUnitPlace(Uint32 unitId)
 {
     BATTLE_STATE *battle = RamHeapSlots->battleState;
@@ -670,9 +693,10 @@ Sint32 btFindUnitPlace(Uint32 unitId)
     }
 }
 
-// A party member's attack effect, staged by id range (EFFECT_BY_ID_RANGE): ATTACK_EFFECT_SLASH for
-// Isaac, Garet, Felix, Jenna and Piers, ATTACK_EFFECT_WAVE for Ivan, Mia and Sheba, as their
-// BattleSprites rows give, any other none.
+// A party member's attack effect, staged by id range (EFFECT_BY_ID_RANGE):
+// ATTACK_EFFECT_SLASH for Isaac, Garet, Felix, Jenna and Piers,
+// ATTACK_EFFECT_WAVE for Ivan, Mia and Sheba, as their BattleSprites rows give,
+// any other none.
 Sint32 btUnitGetPartyAttackEffect(Sint32 characterId)
 {
     Sint32 effect = 0;

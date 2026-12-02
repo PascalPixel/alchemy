@@ -1,42 +1,48 @@
-// The 516 items, by item id. Each name is the English release's (MsgItemName plus the item id); the
-// 55 rows past the last name have none. Part of game.c.
+// The 516 items, by item id. Each name is the English release's (MsgItemName
+// plus the item id); the 55 rows past the last name have none. Part of game.c.
 
-// Isaac, Garet, Felix and Piers: most swords and axes, and the heavier armour, shields and helms.
-#define EQUIP_WARRIORS                                                                             \
-    (EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(FELIX)                      \
+// Isaac, Garet, Felix and Piers: most swords and axes, and the heavier armour,
+// shields and helms.
+#define EQUIP_WARRIORS                                                         \
+    (EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(FELIX)  \
      | EQUIP_CHARACTER(PIERS))
 // Ivan, Mia, Jenna and Sheba: the staffs, robes, armlets and circlets.
-#define EQUIP_MAGES                                                                                \
-    (EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(MIA) | EQUIP_CHARACTER(JENNA) | EQUIP_CHARACTER(SHEBA))
+#define EQUIP_MAGES                                                            \
+    (EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(MIA) | EQUIP_CHARACTER(JENNA)     \
+     | EQUIP_CHARACTER(SHEBA))
 // Everyone but Mia and Sheba: the short swords and rapiers.
-#define EQUIP_LIGHT_BLADE_WIELDERS                                                                 \
-    (EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)                       \
-     | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA) | EQUIP_CHARACTER(PIERS))
+#define EQUIP_LIGHT_BLADE_WIELDERS                                             \
+    (EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)   \
+     | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA)                         \
+     | EQUIP_CHARACTER(PIERS))
 // Everyone but Ivan and Jenna.
-#define EQUIP_MACE_WIELDERS                                                                        \
-    (EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA)                        \
-     | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(SHEBA) | EQUIP_CHARACTER(PIERS))
+#define EQUIP_MACE_WIELDERS                                                    \
+    (EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA)    \
+     | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(SHEBA)                         \
+     | EQUIP_CHARACTER(PIERS))
 // Mia, Jenna and Sheba: the dresses.
-#define EQUIP_WOMEN (EQUIP_CHARACTER(MIA) | EQUIP_CHARACTER(JENNA) | EQUIP_CHARACTER(SHEBA))
+#define EQUIP_WOMEN                                                            \
+    (EQUIP_CHARACTER(MIA) | EQUIP_CHARACTER(JENNA) | EQUIP_CHARACTER(SHEBA))
 // Everyone but Mia, Jenna and Sheba.
-#define EQUIP_MEN                                                                                  \
-    (EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)                       \
+#define EQUIP_MEN                                                              \
+    (EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)   \
      | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(PIERS))
 
-// The 55 rows past the Magma Ball, to the last item id, 515: one placeholder weapon repeated, with
-// no name or icon, that only Isaac can equip. Its unleash chance of 64 steps (320 percent)
-// unleashes Move on every attack. Nothing gives one.
-#define ITEM_PLACEHOLDER_WEAPON                                                                    \
-    {                                                                                              \
-        .price          = 100,                                                                     \
-        .type           = ITEM_TYPE_WEAPON,                                                        \
-        .equipMask      = EQUIP_CHARACTER(ISAAC),                                                  \
-        .attack         = 11,                                                                      \
-        .defense        = 12,                                                                      \
-        .unleashChance  = 64,                                                                      \
-        .unleashAbility = ABILITY_MOVE,                                                            \
-        .element        = ELEMENT_VENUS,                                                           \
-        .effects        = {{.kind = EQUIP_EFFECT_ADD_HP, .amount = 10}},                           \
+// The 55 rows past the Magma Ball, to the last item id, 515: one placeholder
+// weapon repeated, with no name or icon, that only Isaac can equip. Its unleash
+// chance of 64 steps (320 percent) unleashes Move on every attack. Nothing
+// gives one.
+#define ITEM_PLACEHOLDER_WEAPON                                                \
+    {                                                                          \
+        .price          = 100,                                                 \
+        .type           = ITEM_TYPE_WEAPON,                                    \
+        .equipMask      = EQUIP_CHARACTER(ISAAC),                              \
+        .attack         = 11,                                                  \
+        .defense        = 12,                                                  \
+        .unleashChance  = 64,                                                  \
+        .unleashAbility = ABILITY_MOVE,                                        \
+        .element        = ELEMENT_VENUS,                                       \
+        .effects        = {{.kind = EQUIP_EFFECT_ADD_HP, .amount = 10}},       \
     }
 
 // clang-format off

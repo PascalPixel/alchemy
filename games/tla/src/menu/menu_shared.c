@@ -1,15 +1,18 @@
-// The pieces the menu screens share: windows, the status panel, numbers, icons, the party figures,
-// the hand cursor, paged lists, palettes, the cancel sound and text colours. Part of menu.c.
+// The pieces the menu screens share: windows, the status panel, numbers, icons,
+// the party figures, the hand cursor, paged lists, palettes, the cancel sound
+// and text colours. Part of menu.c.
 
 #include "sounds.h"
 
-// mnWindowUpdateOrCreate: keep an existing window as it is, without redrawing its saved rectangle.
-// The low byte of its flags is the new window's (WINDOW_FLAG_*).
+// mnWindowUpdateOrCreate: keep an existing window as it is, without redrawing
+// its saved rectangle. The low byte of its flags is the new window's
+// (WINDOW_FLAG_*).
 #define WINDOW_KEEP_EXISTING 0x100
 #define WINDOW_STYLE_MASK    0xff
 
-// Resumes the overlay events and tileset animations when a menu closes, and clears
-// FLAG_WEATHER_HELD and FLAG_PALETTE_BLEND_HELD: undoes mnSuspendFieldEvents.
+// Resumes the overlay events and tileset animations when a menu closes, and
+// clears FLAG_WEATHER_HELD and FLAG_PALETTE_BLEND_HELD: undoes
+// mnSuspendFieldEvents.
 void mnResumeFieldEvents(void)
 {
     syResumeOverlayEvents();
@@ -18,9 +21,10 @@ void mnResumeFieldEvents(void)
     syGameFlagClear(FLAG_PALETTE_BLEND_HELD);
 }
 
-// Suspends the overlay events and tileset animations while a menu is open, and sets
-// FLAG_PALETTE_BLEND_HELD and FLAG_WEATHER_HELD, so that the field's palette blend and weather
-// stand still behind it (see mnResumeFieldEvents, which undoes it).
+// Suspends the overlay events and tileset animations while a menu is open, and
+// sets FLAG_PALETTE_BLEND_HELD and FLAG_WEATHER_HELD, so that the field's
+// palette blend and weather stand still behind it (see mnResumeFieldEvents,
+// which undoes it).
 Sint32 mnSuspendFieldEvents(void)
 {
     syGameFlagSet(FLAG_PALETTE_BLEND_HELD);
@@ -29,8 +33,8 @@ Sint32 mnSuspendFieldEvents(void)
     return sySuspendOverlayEvents();
 }
 
-// Clears the whole menu state and sets its defaults: no side selected, one entry in each side, and
-// a 1x1 cursor grid.
+// Clears the whole menu state and sets its defaults: no side selected, one
+// entry in each side, and a 1x1 cursor grid.
 void mnInitState(Sint32 unused)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -43,9 +47,10 @@ void mnInitState(Sint32 unused)
     menu->rowCount     = 1;
 }
 
-// Creates *handle's window if absent and returns 1. Otherwise returns 0, redrawing its saved
-// rectangle unless flags has WINDOW_KEEP_EXISTING set.
-Sint32 mnWindowUpdateOrCreate(Sint32 *handle, Sint32 x, Sint32 y, Sint32 w, Sint32 h, Sint32 flags)
+// Creates *handle's window if absent and returns 1. Otherwise returns 0,
+// redrawing its saved rectangle unless flags has WINDOW_KEEP_EXISTING set.
+Sint32 mnWindowUpdateOrCreate(
+    Sint32 *handle, Sint32 x, Sint32 y, Sint32 w, Sint32 h, Sint32 flags)
 {
     WINDOW *window;
     Sint32  style;
@@ -65,8 +70,8 @@ Sint32 mnWindowUpdateOrCreate(Sint32 *handle, Sint32 x, Sint32 y, Sint32 w, Sint
     return 1;
 }
 
-// Closes *handle's window if present, erasing it at once when release is set, then sets the handle
-// to NULL.
+// Closes *handle's window if present, erasing it at once when release is set,
+// then sets the handle to NULL.
 void mnWindowCloseIfOpen(void **handle, Sint32 release)
 {
     if (*handle != NULL)
@@ -76,25 +81,27 @@ void mnWindowCloseIfOpen(void **handle, Sint32 release)
     }
 }
 
-// Japanese draws the name and the ailment labels 8 pixels further right, the Lv label through
-// mnTextDrawStringInWindowStub, and the equip panel's "cannot equip" line 16 pixels in, as the
-// class panel's is. Spanish swaps the learn panel's two lines: the note above the Psynergy's name.
+// Japanese draws the name and the ailment labels 8 pixels further right, the Lv
+// label through mnTextDrawStringInWindowStub, and the equip panel's "cannot
+// equip" line 16 pixels in, as the class panel's is. Spanish swaps the learn
+// panel's two lines: the note above the Psynergy's name.
 #define STATUS_PANEL_NAME_X         JAPANESE_OR(40, 32)
 #define STATUS_PANEL_CANNOT_EQUIP_X JAPANESE_OR(16, 0)
 #define STATUS_PANEL_LEARN_NAME_Y   SPANISH_OR(56, 48)
 #define STATUS_PANEL_LEARN_NOTE_Y   SPANISH_OR(48, 56)
 
-// The tile of BG character block 0 that holds the class change's down arrow, which mnWatchStart
-// blinks.
+// The tile of BG character block 0 that holds the class change's down arrow,
+// which mnWatchStart blinks.
 #define CLASS_CHANGE_ARROW_TILE     298
 
-// A status panel request: the panel's kind in the low byte, and a bit to draw only its lower part.
+// A status panel request: the panel's kind in the low byte, and a bit to draw
+// only its lower part.
 #define STATUS_PANEL_LOWER_ONLY     0x100
 #define STATUS_PANEL_KIND_MASK      0xff
 
-// What the status panel shows in its lower part (STATUS_PANEL_KIND_MASK's bits): the experience,
-// the equipment, the Psynergy learned, the class, the stats, or the equipment with the class it
-// would give.
+// What the status panel shows in its lower part (STATUS_PANEL_KIND_MASK's
+// bits): the experience, the equipment, the Psynergy learned, the class, the
+// stats, or the equipment with the class it would give.
 typedef enum STATUS_PANEL_KIND
 {
     STATUS_PANEL_EXPERIENCE  = 0,
@@ -123,17 +130,18 @@ extern const Uint8 StatusPanelLvString[];
 
 void               gmUnitUpdateClassStub(Sint32 owner);
 
-// Draws the status panel of the Item and Psynergy screens for party member owner (window at tile
-// 0,5, 13 by 12): the name, up to two statuses or the level, the party member's portrait, and below
-// them what mode's panel kind asks for. slot is the inventory slot of the item the panel is about,
-// for the equipment and Psynergy item panels. The first parameter, the status window, is not used:
-// the window is the menu state's.
+// Draws the status panel of the Item and Psynergy screens for party member
+// owner (window at tile 0,5, 13 by 12): the name, up to two statuses or the
+// level, the party member's portrait, and below them what mode's panel kind
+// asks for. slot is the inventory slot of the item the panel is about, for the
+// equipment and Psynergy item panels. The first parameter, the status window,
+// is not used: the window is the menu state's.
 //
-// Opens the window on first use and keeps it in the state's statusWindow; unless mode has
-// STATUS_PANEL_LOWER_ONLY, the portrait it creates replaces the state's cursor. The equipment panel
-// equips the item on the real unit for a moment and puts the unit back from a heap copy it frees
-// before returning.
-void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
+// Opens the window on first use and keeps it in the state's statusWindow;
+// unless mode has STATUS_PANEL_LOWER_ONLY, the portrait it creates replaces the
+// state's cursor. The equipment panel equips the item on the real unit for a
+// moment and puts the unit back from a heap copy it frees before returning.
+void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
 {
     Sint32           created;
     ITEM_DEFINITION *definition;
@@ -152,12 +160,13 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
     item       = unit->inventory[slot];
     definition = gmItemGetDefinitionStub(item & INVENTORY_ITEM_ID_MASK);
     if (!(mode & STATUS_PANEL_LOWER_ONLY))
-        created = mnWindowUpdateOrCreate((Sint32 *)&state->statusWindow,
-                                         0,
-                                         5,
-                                         13,
-                                         12,
-                                         WINDOW_KEEP_EXISTING | WINDOW_FLAG_INSTANT);
+        created =
+            mnWindowUpdateOrCreate((Sint32 *)&state->statusWindow,
+                                   0,
+                                   5,
+                                   13,
+                                   12,
+                                   WINDOW_KEEP_EXISTING | WINDOW_FLAG_INSTANT);
     window = state->statusWindow;
 
     if (!(mode & STATUS_PANEL_LOWER_ONLY))
@@ -167,37 +176,47 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
             sySynch(1);
             mnWindowClearInteriorTilesStub(state->statusWindow, 0, 0, 88, 32);
         }
-        mnTextDrawStringAtOffsetStub(unit->name, (Sint32)window, STATUS_PANEL_NAME_X, 0);
+        mnTextDrawStringAtOffsetStub(
+            unit->name, (Sint32)window, STATUS_PANEL_NAME_X, 0);
         mnStatusScreenListStatuses(ailments, 1, owner);
         ailmentRows = 0;
         if (ailments[CHARACTER_POISON])
         {
-            mnTextDrawMessageAsTilesStub(
-                MESSAGE_POISON_LABEL, window, STATUS_PANEL_NAME_X, ailmentRows * 8 + 8);
+            mnTextDrawMessageAsTilesStub(MESSAGE_POISON_LABEL,
+                                         window,
+                                         STATUS_PANEL_NAME_X,
+                                         ailmentRows * 8 + 8);
             ailmentRows++;
         }
         if (ailments[CHARACTER_VENOM])
         {
-            mnTextDrawMessageAsTilesStub(
-                MESSAGE_VENOM_LABEL, window, STATUS_PANEL_NAME_X, ailmentRows * 8 + 8);
+            mnTextDrawMessageAsTilesStub(MESSAGE_VENOM_LABEL,
+                                         window,
+                                         STATUS_PANEL_NAME_X,
+                                         ailmentRows * 8 + 8);
             ailmentRows++;
         }
         if (ailments[CHARACTER_CURSE])
         {
-            mnTextDrawMessageAsTilesStub(
-                MESSAGE_CURSE_LABEL, window, STATUS_PANEL_NAME_X, ailmentRows * 8 + 8);
+            mnTextDrawMessageAsTilesStub(MESSAGE_CURSE_LABEL,
+                                         window,
+                                         STATUS_PANEL_NAME_X,
+                                         ailmentRows * 8 + 8);
             ailmentRows++;
         }
         if (ailments[CHARACTER_HAUNT])
         {
-            mnTextDrawMessageAsTilesStub(
-                MESSAGE_HAUNT_LABEL, window, STATUS_PANEL_NAME_X, ailmentRows * 8 + 8);
+            mnTextDrawMessageAsTilesStub(MESSAGE_HAUNT_LABEL,
+                                         window,
+                                         STATUS_PANEL_NAME_X,
+                                         ailmentRows * 8 + 8);
             ailmentRows++;
         }
         if (ailmentRows < 2)
         {
             value = unit->level;
-            MENU_DRAW_STATUS_LABEL((Uint8 *)StatusPanelLvString, (Sint32)window, 40, 16);
+            MENU_DRAW_STATUS_LABEL(
+                (Uint8 *)StatusPanelLvString, (Sint32)window, 40, 16);
             mnTextDrawNumberInWindowStub(value, 4, (Sint32)window, 56, 16);
         }
     }
@@ -214,7 +233,8 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
     switch (mode & STATUS_PANEL_KIND_MASK)
     {
         case STATUS_PANEL_EQUIP_CLASS:
-            // Only removing an equipped item or equipping another can change the class.
+            // Only removing an equipped item or equipping another can change
+            // the class.
             if (item & INVENTORY_EQUIPPED)
             {
                 if (state->equipPreview)
@@ -228,7 +248,8 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
             mnTextDrawMessageAsTilesStub(value, window, 0, 32);
             if (!gmItemCanUnitEquipStub(owner, item))
             {
-                mnTextDrawMessageAsTilesStub(MESSAGE_CANNOT_EQUIP, window, 16, 48);
+                mnTextDrawMessageAsTilesStub(
+                    MESSAGE_CANNOT_EQUIP, window, 16, 48);
                 break;
             }
             backup = syHeapAllocate(sizeof(UNIT));
@@ -243,7 +264,8 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
                 gmInventoryEquipStub(owner, slot);
             }
             gmUnitCalculateStub(owner);
-            // The blinking arrow down from the class now to the class the equipment would give.
+            // The blinking arrow down from the class now to the class the
+            // equipment would give.
             mnWindowSetTilemapEntryStub(
                 (Sint32)window, WINDOW_TILE(CLASS_CHANGE_ARROW_TILE), 3, 5, 0);
             value = unit->classId + MESSAGE_CLASS_NAME;
@@ -269,8 +291,10 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
         case STATUS_PANEL_EQUIP + 1:
             if (!gmItemCanUnitEquipStub(owner, item))
             {
-                mnTextDrawMessageAsTilesStub(
-                    MESSAGE_CANNOT_EQUIP, window, STATUS_PANEL_CANNOT_EQUIP_X, 48);
+                mnTextDrawMessageAsTilesStub(MESSAGE_CANNOT_EQUIP,
+                                             window,
+                                             STATUS_PANEL_CANNOT_EQUIP_X,
+                                             48);
                 break;
             }
             backup = syHeapAllocate(sizeof(UNIT));
@@ -292,7 +316,8 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
 
             for (i = 0; i < PSYNERGY_SLOTS; i++)
             {
-                if ((unit->psynergy[i].encodedAction & PSYNERGY_ABILITY_MASK) == psynergy)
+                if ((unit->psynergy[i].encodedAction & PSYNERGY_ABILITY_MASK)
+                    == psynergy)
                 {
                     known = 1;
                     break;
@@ -300,14 +325,19 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
             }
             if (known)
             {
+                mnTextDrawMessageAsTilesStub(psynergy + MESSAGE_ABILITY_NAME,
+                                             window,
+                                             0,
+                                             STATUS_PANEL_LEARN_NAME_Y);
                 mnTextDrawMessageAsTilesStub(
-                    psynergy + MESSAGE_ABILITY_NAME, window, 0, STATUS_PANEL_LEARN_NAME_Y);
-                mnTextDrawMessageAsTilesStub(MESSAGE_LEARNED, window, 0, STATUS_PANEL_LEARN_NOTE_Y);
+                    MESSAGE_LEARNED, window, 0, STATUS_PANEL_LEARN_NOTE_Y);
             }
             else
             {
-                mnTextDrawMessageAsTilesStub(
-                    psynergy + MESSAGE_ABILITY_NAME, window, 0, STATUS_PANEL_LEARN_NAME_Y);
+                mnTextDrawMessageAsTilesStub(psynergy + MESSAGE_ABILITY_NAME,
+                                             window,
+                                             0,
+                                             STATUS_PANEL_LEARN_NAME_Y);
                 mnTextDrawMessageAsTilesStub(
                     MESSAGE_WILL_LEARN, window, 0, STATUS_PANEL_LEARN_NOTE_Y);
             }
@@ -335,14 +365,15 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
 }
 
 #if (LANGUAGE != LANGUAGE_JAPANESE)
-// The pixels the field allows each digit. The Latin font's digits are 7 pixels wide, so the digits
-// themselves take a pixel less each.
+// The pixels the field allows each digit. The Latin font's digits are 7 pixels
+// wide, so the digits themselves take a pixel less each.
 #    define NUMBER_PIXELS_PER_DIGIT 8
-// Where mnCountDigits would stop counting: past an Sint32's 10 digits, so it only bounds the loop.
+// Where mnCountDigits would stop counting: past an Sint32's 10 digits, so it
+// only bounds the loop.
 #    define DIGIT_COUNT_LIMIT       16
 
-// Returns how many decimal digits number has, but at least 2: a number under 10 has its one digit
-// counted twice, as the units and as the leading digit.
+// Returns how many decimal digits number has, but at least 2: a number under 10
+// has its one digit counted twice, as the units and as the leading digit.
 static inline Sint32 mnCountDigits(Sint32 number)
 {
     Sint32 count;
@@ -359,34 +390,39 @@ static inline Sint32 mnCountDigits(Sint32 number)
     return count;
 }
 
-// Draws number right-aligned in a field ending at pixel x of window, 8 pixels a digit and at least
-// two digits wide: the HP and PP figures outside Japan. Japanese pads them with spaces, its font's
-// space as wide as a digit; the Latin font's space is narrower, so each figure gets a field as wide
-// as its digits instead.
-void mnTextDrawNumberRightAligned(Sint32 number, Sint32 window, Sint32 x, Sint32 y)
+// Draws number right-aligned in a field ending at pixel x of window, 8 pixels a
+// digit and at least two digits wide: the HP and PP figures outside Japan.
+// Japanese pads them with spaces, its font's space as wide as a digit; the
+// Latin font's space is narrower, so each figure gets a field as wide as its
+// digits instead.
+void mnTextDrawNumberRightAligned(Sint32 number,
+                                  Sint32 window,
+                                  Sint32 x,
+                                  Sint32 y)
 {
     Sint32 width  = mnCountDigits(number);
 
-    // Step x back to the field's left edge; the number writer right-aligns the number in a field of
-    // width characters.
+    // Step x back to the field's left edge; the number writer right-aligns the
+    // number in a field of width characters.
     x            -= width * NUMBER_PIXELS_PER_DIGIT;
     mnTextDrawNumberAtOffsetStub(number, width, window, x, y);
 }
 
 #endif
 
-// Draws a party member's HP and PP into window as two rows, "HP current/maximum" at pixel row 40
-// and "PP current/maximum" at row 48. The current HP is yellow below a quarter of the maximum, and
-// red at 0.
+// Draws a party member's HP and PP into window as two rows, "HP
+// current/maximum" at pixel row 40 and "PP current/maximum" at row 48. The
+// current HP is yellow below a quarter of the maximum, and red at 0.
 void mnStatusPanelDrawHpPp(UNIT *unit, Sint32 window)
 {
     Sint16 value; // each figure in turn
 
 #if (LANGUAGE != LANGUAGE_JAPANESE)
-    // The label at the left and a slash at 48. A current figure ends before the slash, at 48, and a
-    // maximum at 88, each in a field as wide as its digits.
+    // The label at the left and a slash at 48. A current figure ends before the
+    // slash, at 48, and a maximum at 88, each in a field as wide as its digits.
     mnTextDrawStringAtOffsetStub(StatusPanelHpString, window, 0, 40);
-    mnTextDrawStringInWindowStub((Uint8 *)StatusPanelSlashString, window, 48, 40);
+    mnTextDrawStringInWindowStub(
+        (Uint8 *)StatusPanelSlashString, window, 48, 40);
     value = unit->hpMax;
     mnTextDrawNumberRightAligned(value, window, 88, 40);
     value = unit->hp;
@@ -401,17 +437,20 @@ void mnStatusPanelDrawHpPp(UNIT *unit, Sint32 window)
     mnTextDrawNumberRightAligned(value, window, 48, 40);
     mnTextSetColorStub(TEXT_COLOR_NORMAL);
     mnTextDrawStringAtOffsetStub(StatusPanelPpString, window, 0, 48);
-    mnTextDrawStringInWindowStub((Uint8 *)StatusPanelSlashString, window, 48, 48);
+    mnTextDrawStringInWindowStub(
+        (Uint8 *)StatusPanelSlashString, window, 48, 48);
     value = unit->pp;
     mnTextDrawNumberRightAligned(value, window, 48, 48);
     value = unit->ppMax;
     mnTextDrawNumberRightAligned(value, window, 88, 48);
 #else
     // Each row string ("HP    /" and "EP    /") holds the label and the slash,
-    // one character to an 8-pixel cell, the slash in the cell at 48. Each figure is four characters
-    // padded with spaces: the current one drawn from 16 at the font's widths, the maximum from 56 a
-    // cell a character, ending at 88.
-    mnTextDrawStringInWindowStub((Uint8 *)StatusPanelHpRowString, window, 0, 40);
+    // one character to an 8-pixel cell, the slash in the cell at 48. Each
+    // figure is four characters padded with spaces: the current one drawn from
+    // 16 at the font's widths, the maximum from 56 a cell a character, ending
+    // at 88.
+    mnTextDrawStringInWindowStub(
+        (Uint8 *)StatusPanelHpRowString, window, 0, 40);
     value = unit->hpMax;
     mnTextDrawNumberInWindowStub(value, 4, window, 56, 40);
     value = unit->hp;
@@ -425,7 +464,8 @@ void mnStatusPanelDrawHpPp(UNIT *unit, Sint32 window)
     }
     mnTextDrawNumberAtOffsetStub(value, 4, window, 16, 40);
     mnTextSetColorStub(TEXT_COLOR_NORMAL);
-    mnTextDrawStringInWindowStub((Uint8 *)StatusPanelPpRowString, window, 0, 48);
+    mnTextDrawStringInWindowStub(
+        (Uint8 *)StatusPanelPpRowString, window, 0, 48);
     value = unit->pp;
     mnTextDrawNumberAtOffsetStub(value, 4, window, 16, 48);
     value = unit->ppMax;
@@ -433,21 +473,26 @@ void mnStatusPanelDrawHpPp(UNIT *unit, Sint32 window)
 #endif
 }
 
-Sint32 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
+Sint32
+mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
 
-// The stat arrows: the small up and down arrows the menu loads into its two VRAM cache slots
-// (mnLoadStatArrows).
+// The stat arrows: the small up and down arrows the menu loads into its two
+// VRAM cache slots (mnLoadStatArrows).
 typedef enum STAT_ARROW
 {
     STAT_ARROW_UP,
     STAT_ARROW_DOWN
 } STAT_ARROW;
 
-// Writes Attack, Defense and Agility into a status window as they are now (before), and beside each
-// one that changes its new value (after) with an up or down arrow: the equipment preview.
-void mnTextDrawStatComparison(const UNIT *after, const UNIT *before, Sint32 window)
+// Writes Attack, Defense and Agility into a status window as they are now
+// (before), and beside each one that changes its new value (after) with an up
+// or down arrow: the equipment preview.
+void mnTextDrawStatComparison(const UNIT *after,
+                              const UNIT *before,
+                              Sint32      window)
 {
-    mnTextDrawMessageAsTilesStub((Sint32)MsgPanelAttackLabel, (WINDOW *)window, 0, 32);
+    mnTextDrawMessageAsTilesStub(
+        (Sint32)MsgPanelAttackLabel, (WINDOW *)window, 0, 32);
     mnTextDrawNumberAtOffsetStub(before->attack, 3, window, 16, 40);
     if (after->attack != before->attack)
     {
@@ -461,7 +506,8 @@ void mnTextDrawStatComparison(const UNIT *after, const UNIT *before, Sint32 wind
             mnIconCreateStatChangeArrow(window, 44, 36, STAT_ARROW_DOWN);
         }
     }
-    mnTextDrawMessageAsTilesStub((Sint32)MsgPanelDefenseLabel, (WINDOW *)window, 0, 48);
+    mnTextDrawMessageAsTilesStub(
+        (Sint32)MsgPanelDefenseLabel, (WINDOW *)window, 0, 48);
     mnTextDrawNumberAtOffsetStub(before->defense, 3, window, 16, 56);
     if (after->defense != before->defense)
     {
@@ -475,7 +521,8 @@ void mnTextDrawStatComparison(const UNIT *after, const UNIT *before, Sint32 wind
             mnIconCreateStatChangeArrow(window, 44, 52, STAT_ARROW_DOWN);
         }
     }
-    mnTextDrawMessageAsTilesStub((Sint32)MsgAgilityLabel, (WINDOW *)window, 0, 64);
+    mnTextDrawMessageAsTilesStub(
+        (Sint32)MsgAgilityLabel, (WINDOW *)window, 0, 64);
     mnTextDrawNumberAtOffsetStub(before->agility, 3, window, 16, 72);
     if (after->agility != before->agility)
     {
@@ -491,8 +538,8 @@ void mnTextDrawStatComparison(const UNIT *after, const UNIT *before, Sint32 wind
     }
 }
 
-// Creates a hand cursor sprite in window at (x, y), loading the hand's tiles into a free VRAM
-// block.
+// Creates a hand cursor sprite in window at (x, y), loading the hand's tiles
+// into a free VRAM block.
 Sint32 mnIconCreateHandCursor(WINDOW *window, Sint32 x, Sint32 y)
 {
     Sint32 slot;
@@ -502,8 +549,10 @@ Sint32 mnIconCreateHandCursor(WINDOW *window, Sint32 x, Sint32 y)
     slot = syVRAMCacheFindFreeEntry();
     if (slot != 0)
     {
-        mnVRAMBlockLoadResourceStub(slot, ICON_TILE_BYTES, RESOURCE_UI_ICON_TILES);
-        icon = (Sint32)mnWindowSpriteCreateStub(slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
+        mnVRAMBlockLoadResourceStub(
+            slot, ICON_TILE_BYTES, RESOURCE_UI_ICON_TILES);
+        icon = (Sint32)mnWindowSpriteCreateStub(
+            slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
     }
     return icon;
 }
@@ -521,16 +570,16 @@ void mnIconShow(WINDOW_SPR *icon)
     }
 }
 
-// Loads the graphics of party member unit into menu entry slot 0. The calling menu argument is not
-// used.
+// Loads the graphics of party member unit into menu entry slot 0. The calling
+// menu argument is not used.
 void mnReloadMemberPortrait(Sint32 menu, Sint32 unit)
 {
     mnPortraitReloadStub(0, unit, 0);
 }
 
-// Opens the menu's top-left window (13 by 5 tiles) with a divider, puts the hand cursor in it,
-// hidden, and adds the up and down arrow icons at its right edge when a VRAM entry is free. Returns
-// the window.
+// Opens the menu's top-left window (13 by 5 tiles) with a divider, puts the
+// hand cursor in it, hidden, and adds the up and down arrow icons at its right
+// edge when a VRAM entry is free. Returns the window.
 WINDOW *mnCursorCreate(void *state)
 {
     ITEM_MENU_STATE *menu = state;
@@ -539,37 +588,43 @@ WINDOW *mnCursorCreate(void *state)
     Sint32           slot;
 
     menu->mainWindow = NULL;
-    mnWindowUpdateOrCreate((Sint32 *)&menu->mainWindow, 0, 0, 13, 5, WINDOW_FLAG_INSTANT);
+    mnWindowUpdateOrCreate(
+        (Sint32 *)&menu->mainWindow, 0, 0, 13, 5, WINDOW_FLAG_INSTANT);
     window = menu->mainWindow;
     mnWindowDrawDividerLineStub((Sint32)window, 0, 3, 12, 3);
-    icon                      = (WINDOW_SPR *)mnIconCreateHandCursor(window, -8, 11);
-    icon->motion              = ICON_HIDDEN;
-    menu->sideIndex[0]        = -1;
-    menu->sideIcons[0]        = icon;
-    icon->depth               = OAM_DEPTH_FRONT - 1;
-    menu->sideIndex[1]        = 0;
+    icon               = (WINDOW_SPR *)mnIconCreateHandCursor(window, -8, 11);
+    icon->motion       = ICON_HIDDEN;
+    menu->sideIndex[0] = -1;
+    menu->sideIcons[0] = icon;
+    icon->depth        = OAM_DEPTH_FRONT - 1;
+    menu->sideIndex[1] = 0;
     menu->sideIcons[1]->depth = OAM_DEPTH_FRONT;
     slot                      = syVRAMCacheFindFreeEntry();
     if (slot < VRAM_CACHE_ENTRY_COUNT)
     {
-        mnVRAMBlockLoadResourceStub(slot, ICON_TILE_BYTES, RESOURCE_SHOP_UP_ARROW_TILES);
-        icon         = mnWindowSpriteCreateStub(slot, WINDOW_SPRITE_SIZE_16X16, window, 84, -4);
-        icon->motion = ICON_HIDDEN;
+        mnVRAMBlockLoadResourceStub(
+            slot, ICON_TILE_BYTES, RESOURCE_SHOP_UP_ARROW_TILES);
+        icon = mnWindowSpriteCreateStub(
+            slot, WINDOW_SPRITE_SIZE_16X16, window, 84, -4);
+        icon->motion        = ICON_HIDDEN;
         menu->pageArrows[0] = icon;
     }
     slot = syVRAMCacheFindFreeEntry();
     if (slot < VRAM_CACHE_ENTRY_COUNT)
     {
-        mnVRAMBlockLoadResourceStub(slot, ICON_TILE_BYTES, RESOURCE_SHOP_DOWN_ARROW_TILES);
-        icon         = mnWindowSpriteCreateStub(slot, WINDOW_SPRITE_SIZE_16X16, window, 84, 8);
-        icon->motion = ICON_HIDDEN;
+        mnVRAMBlockLoadResourceStub(
+            slot, ICON_TILE_BYTES, RESOURCE_SHOP_DOWN_ARROW_TILES);
+        icon = mnWindowSpriteCreateStub(
+            slot, WINDOW_SPRITE_SIZE_16X16, window, 84, 8);
+        icon->motion        = ICON_HIDDEN;
         menu->pageArrows[1] = icon;
     }
     return window;
 }
 
-// Event: each tick, places every party member sprite created by mnCreatePartyFigures at its menu
-// position and scale, through the field's projected placement.
+// Event: each tick, places every party member sprite created by
+// mnCreatePartyFigures at its menu position and scale, through the field's
+// projected placement.
 void mnPlacePartyFigures(void)
 {
     ITEM_MENU_STATE *menu = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
@@ -608,21 +663,25 @@ extern Uint8 MenuCursorBobY[];
 // The hand cursor's step through MenuCursorBobY, one every two ticks.
 #define CURSOR_BOB_STEP() ((TickCount >> 1) & 7)
 
-// Places the hand cursor at (xOffset, yOffset) inside the menu's window, bobbing.
+// Places the hand cursor at (xOffset, yOffset) inside the menu's window,
+// bobbing.
 void mnCursorPos(Sint32 xOffset, Sint32 yOffset)
 {
     ITEM_MENU_STATE *menu   = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
     WINDOW_SPR      *cursor = menu->sideIcons[0];
 
-    cursor->sprite.oam.x    = cursor->x =
-        MenuCursorBobX[CURSOR_BOB_STEP()] + xOffset + (Uint16)menu->mainWindow->x * 8 + 8;
-    cursor->sprite.oam.y = cursor->y =
-        MenuCursorBobY[CURSOR_BOB_STEP()] + yOffset + (Uint16)menu->mainWindow->y * 8 + 8;
+    cursor->sprite.oam.x = cursor->x = MenuCursorBobX[CURSOR_BOB_STEP()]
+                                     + xOffset + (Uint16)menu->mainWindow->x * 8
+                                     + 8;
+    cursor->sprite.oam.y = cursor->y = MenuCursorBobY[CURSOR_BOB_STEP()]
+                                     + yOffset + (Uint16)menu->mainWindow->y * 8
+                                     + 8;
 }
 
-// Slides the hand cursor from where it is to (x, y) inside the menu's top-left window over two
-// ticks, in 1/16 pixel steps. skipSlide is the member ITEM_MENU_STATE calls completionFlag: the
-// item commands and mnItemMenuShowMessage set it, so the cursor stays put once after them. It is
+// Slides the hand cursor from where it is to (x, y) inside the menu's top-left
+// window over two ticks, in 1/16 pixel steps. skipSlide is the member
+// ITEM_MENU_STATE calls completionFlag: the item commands and
+// mnItemMenuShowMessage set it, so the cursor stays put once after them. It is
 // read through the Psynergy menu's view, where the member is unsigned.
 void mnCursorSlide(Sint32 x, Sint32 y)
 {
@@ -642,8 +701,9 @@ void mnCursorSlide(Sint32 x, Sint32 y)
         menu->skipSlide = 0;
         return;
     }
-    // While it slides the cursor's place is kept 64 pixels right and down, so that a start off the
-    // window's left or top edge stays positive; 56 back is that 64 less the window border's 8.
+    // While it slides the cursor's place is kept 64 pixels right and down, so
+    // that a start off the window's left or top edge stays positive; 56 back is
+    // that 64 less the window border's 8.
     cursor = menu->sideIcon[0];
     {
         Sint32 spriteX = cursor->sprite.oam.x;
@@ -672,12 +732,14 @@ void mnCursorSlide(Sint32 x, Sint32 y)
     {
         px += dx;
         {
-            Sint32 spriteX       = (px >> 4) + ((Uint16)menu->auxiliaryWindow->x << 3);
+            Sint32 spriteX =
+                (px >> 4) + ((Uint16)menu->auxiliaryWindow->x << 3);
 
             cursor->sprite.oam.x = cursor->x = spriteX - 56;
         }
-        py += dy;
-        cursor->sprite.oam.y = cursor->y = (py >> 4) + ((Uint16)menu->auxiliaryWindow->y << 3) - 56;
+        py                   += dy;
+        cursor->sprite.oam.y  = cursor->y =
+            (py >> 4) + ((Uint16)menu->auxiliaryWindow->y << 3) - 56;
         steps--;
         if (steps != 0)
             sySynch(1);
@@ -692,9 +754,11 @@ UNUSED void mnPsynergyMenuPlaceEntryIconsDefault(void)
     mnPsynergyMenuPlaceEntryIcons(108, 40, 8);
 }
 
-// Lays the menu's entry icons (up to 32) out in a grid of 16x16 cells, columns wide, from (originX,
-// originY); empty slots keep their place.
-void mnPsynergyMenuPlaceEntryIcons(Sint32 originX, Sint32 originY, Sint32 columns)
+// Lays the menu's entry icons (up to 32) out in a grid of 16x16 cells, columns
+// wide, from (originX, originY); empty slots keep their place.
+void mnPsynergyMenuPlaceEntryIcons(Sint32 originX,
+                                   Sint32 originY,
+                                   Sint32 columns)
 {
     WINDOW_SPR **slot;
     WINDOW_SPR **scan;
@@ -707,17 +771,22 @@ void mnPsynergyMenuPlaceEntryIcons(Sint32 originX, Sint32 originY, Sint32 column
     {
         if (*scan++ != NULL)
         {
-            mnPsynergyMenuPlaceEntryIcon(slot, index, originX, originY, columns);
+            mnPsynergyMenuPlaceEntryIcon(
+                slot, index, originX, originY, columns);
         }
         index++;
         slot++;
     } while (index < MENU_ENTRY_ICONS);
 }
 
-// Places the icon in *slot at cell index of a grid of 16x16 cells, columns wide, from (originX,
-// originY), and shows it; an index past the last entry is taken as 0.
-void mnPsynergyMenuPlaceEntryIcon(
-    WINDOW_SPR **slot, Sint32 index, Sint32 originX, Sint32 originY, Sint32 columns)
+// Places the icon in *slot at cell index of a grid of 16x16 cells, columns
+// wide, from (originX, originY), and shows it; an index past the last entry is
+// taken as 0.
+void mnPsynergyMenuPlaceEntryIcon(WINDOW_SPR **slot,
+                                  Sint32       index,
+                                  Sint32       originX,
+                                  Sint32       originY,
+                                  Sint32       columns)
 {
     WINDOW_SPR *icon;
 
@@ -731,10 +800,14 @@ void mnPsynergyMenuPlaceEntryIcon(
     mnIconShow(icon);
 }
 
-// Places the icon in *slot at slotIndex in a columns-wide grid of 24x16 cells from (originX,
-// originY), and shows it; a slotIndex past INVENTORY_SLOTS is taken as 0.
-void mnItemMenuPlaceIcon(
-    WINDOW_SPR **slot, Sint32 slotIndex, Sint32 originX, Sint32 originY, Sint32 columns)
+// Places the icon in *slot at slotIndex in a columns-wide grid of 24x16 cells
+// from (originX, originY), and shows it; a slotIndex past INVENTORY_SLOTS is
+// taken as 0.
+void mnItemMenuPlaceIcon(WINDOW_SPR **slot,
+                         Sint32       slotIndex,
+                         Sint32       originX,
+                         Sint32       originY,
+                         Sint32       columns)
 {
     WINDOW_SPR *icon;
 
@@ -746,8 +819,8 @@ void mnItemMenuPlaceIcon(
     mnIconShow(icon);
 }
 
-// Lays the inventory's INVENTORY_SLOTS item icons out five to a row from (116, y): y is 56 for
-// layout 1 and 40 otherwise.
+// Lays the inventory's INVENTORY_SLOTS item icons out five to a row from (116,
+// y): y is 56 for layout 1 and 40 otherwise.
 void mnItemMenuPlaceIcons(Sint32 layout)
 {
     WINDOW_SPR     **slot;
@@ -771,7 +844,8 @@ void mnItemMenuPlaceIcons(Sint32 layout)
         icon = *scan++;
         if (icon != NULL)
         {
-            mnItemMenuPlaceIcon(slot, index, 116, originY, MENU_ITEM_GRID_COLUMNS);
+            mnItemMenuPlaceIcon(
+                slot, index, 116, originY, MENU_ITEM_GRID_COLUMNS);
         }
         index++;
         slot++;
@@ -780,9 +854,10 @@ void mnItemMenuPlaceIcons(Sint32 layout)
 
 // Shows message in the item menu, with the hand cursor hidden meanwhile.
 //
-// With y == -1 the message goes into the info window; otherwise a modal window sized to the message
-// opens at (x, y). With x == -1 the message stays up and FLAG_INFO_WINDOW_HOLDS_MESSAGE records
-// that the info window holds it; otherwise it waits for A, B or Start and clears it again.
+// With y == -1 the message goes into the info window; otherwise a modal window
+// sized to the message opens at (x, y). With x == -1 the message stays up and
+// FLAG_INFO_WINDOW_HOLDS_MESSAGE records that the info window holds it;
+// otherwise it waits for A, B or Start and clears it again.
 void mnItemMenuShowMessage(Sint32 msg, Sint32 x, Sint32 y)
 {
     ITEM_MENU_STATE *menu = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
@@ -826,7 +901,8 @@ void mnItemMenuShowMessage(Sint32 msg, Sint32 x, Sint32 y)
         do
         {
             sySynch(1);
-        } while (!(PerWork.push & KEY_A) && !(PerWork.push & KEY_B) && !(PerWork.push & KEY_START));
+        } while (!(PerWork.push & KEY_A) && !(PerWork.push & KEY_B)
+                 && !(PerWork.push & KEY_START));
         mnWindowSpriteClearListStub(window);
     }
     else
@@ -846,8 +922,9 @@ void mnItemMenuShowMessage(Sint32 msg, Sint32 x, Sint32 y)
 
 void   mnCopyListOrder(Sint32 mode, Uint8 *order);
 
-// Sorts a party member's INVENTORY_SLOTS inventory slots by the list order of mode: items are
-// grouped by the order's item types and, within a type, run from the highest item id down.
+// Sorts a party member's INVENTORY_SLOTS inventory slots by the list order of
+// mode: items are grouped by the order's item types and, within a type, run
+// from the highest item id down.
 Sint32 mnItemMenuSort(Uint16 *inventory, Sint32 mode)
 {
     Uint16           sorted[16];
@@ -879,8 +956,8 @@ Sint32 mnItemMenuSort(Uint16 *inventory, Sint32 mode)
     for (i = count; i < INVENTORY_SLOTS; i++)
         sorted[i] = 0;
 
-    // One pass for each entry of the order: move its items across, the highest id first, until none
-    // is left.
+    // One pass for each entry of the order: move its items across, the highest
+    // id first, until none is left.
     for (pass = 0; order[pass] != LIST_ORDER_END; pass++)
     {
         for (;;)
@@ -893,7 +970,8 @@ Sint32 mnItemMenuSort(Uint16 *inventory, Sint32 mode)
                 item = gmItemGetDefinitionStub(items[i]);
                 if ((order[pass] & LIST_ORDER_TYPE_MASK) != item->type)
                     continue;
-                if ((order[pass] & LIST_ORDER_EQUIPPED) && (items[i] & INVENTORY_EQUIPPED) == 0)
+                if ((order[pass] & LIST_ORDER_EQUIPPED)
+                    && (items[i] & INVENTORY_EQUIPPED) == 0)
                     continue;
                 value = items[i] & INVENTORY_ITEM_ID_MASK;
                 if (best < value)
@@ -915,8 +993,9 @@ Sint32 mnItemMenuSort(Uint16 *inventory, Sint32 mode)
     return 1;
 }
 
-// Copies the list order of mode (LIST_SORT; any other mode takes LIST_SORT_ITEMS_FIRST's) into
-// order, up to and including its LIST_ORDER_END and at most LIST_ORDER_MAX_LENGTH bytes.
+// Copies the list order of mode (LIST_SORT; any other mode takes
+// LIST_SORT_ITEMS_FIRST's) into order, up to and including its LIST_ORDER_END
+// and at most LIST_ORDER_MAX_LENGTH bytes.
 void mnCopyListOrder(Sint32 mode, Uint8 *order)
 {
     Uint8 *src;
@@ -925,9 +1004,15 @@ void mnCopyListOrder(Sint32 mode, Uint8 *order)
     src = MenuListOrderItemsFirst;
     switch (mode)
     {
-        case LIST_SORT_EQUIPPED_THEN_ITEMS    : src = MenuListOrderEquippedThenItems; break;
-        case LIST_SORT_EQUIPPED_THEN_EQUIPMENT: src = MenuListOrderEquippedThenEquipment; break;
-        case LIST_SORT_EQUIPMENT_FIRST        : src = MenuListOrderEquipmentFirst; break;
+        case LIST_SORT_EQUIPPED_THEN_ITEMS:
+            src = MenuListOrderEquippedThenItems;
+            break;
+        case LIST_SORT_EQUIPPED_THEN_EQUIPMENT:
+            src = MenuListOrderEquippedThenEquipment;
+            break;
+        case LIST_SORT_EQUIPMENT_FIRST:
+            src = MenuListOrderEquipmentFirst;
+            break;
     }
     *order = *src;
     copied = 0;
@@ -954,12 +1039,16 @@ typedef enum PAGED_LIST_MOVE
 
 // Moves a paged list's cursor and page with the d-pad's repeating keys.
 //
-// count entries are shown pageSize at a time; *cursor is the row on the page and *page the page.
-// Vertical lists (horizontal 0) move the cursor with Up and Down and turn pages with Left and
-// Right; horizontal lists the other way round. Moving past either end wraps round; turning to a
-// shorter page pulls the cursor up to its last entry. Returns a PAGED_LIST_MOVE.
-Sint32 mnPagedListHandleInput(
-    Sint32 horizontal, Sint32 count, Sint32 pageSize, Sint32 *cursor, Sint32 *page)
+// count entries are shown pageSize at a time; *cursor is the row on the page
+// and *page the page. Vertical lists (horizontal 0) move the cursor with Up and
+// Down and turn pages with Left and Right; horizontal lists the other way
+// round. Moving past either end wraps round; turning to a shorter page pulls
+// the cursor up to its last entry. Returns a PAGED_LIST_MOVE.
+Sint32 mnPagedListHandleInput(Sint32  horizontal,
+                              Sint32  count,
+                              Sint32  pageSize,
+                              Sint32 *cursor,
+                              Sint32 *page)
 {
     Sint32 pages;
     Sint32 next;
@@ -1046,8 +1135,8 @@ Sint32 mnPagedListHandleInput(
 }
 
 // Copies WINDOW_PALETTE into background palette paletteNumber and lightens its
-// WINDOW_BACKGROUND_COLOR by HIGHLIGHT_LIGHTEN_STEPS in each channel: the highlight colour of the
-// menu's selected rows.
+// WINDOW_BACKGROUND_COLOR by HIGHLIGHT_LIGHTEN_STEPS in each channel: the
+// highlight colour of the menu's selected rows.
 void mnPaletteLightenHighlight(Sint32 paletteNumber)
 {
     Uint16 *palette = (Uint16 *)&BG_PLTT_COLOR(paletteNumber, 0);
@@ -1055,13 +1144,16 @@ void mnPaletteLightenHighlight(Sint32 paletteNumber)
     Uint32  green;
     Uint32  blue;
 
-    // Both transfers copy the same 32 bytes, first as 16 halfwords and then as 8 words.
+    // Both transfers copy the same 32 bytes, first as 16 halfwords and then as
+    // 8 words.
     syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                palette,
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDMAXCopy(
-        (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0), palette, DMA_COPY_WORDS(8), REG_DMA3);
+    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+               palette,
+               DMA_COPY_WORDS(8),
+               REG_DMA3);
     blue   = palette[WINDOW_BACKGROUND_COLOR] >> RGB_BLUE_SHIFT;
     green  = RGB_GREEN(palette[WINDOW_BACKGROUND_COLOR]);
     red    = RGB_RED(palette[WINDOW_BACKGROUND_COLOR]);
@@ -1080,11 +1172,14 @@ void mnPaletteLightenHighlight(Sint32 paletteNumber)
 // The tile of page 1's number; each later page's is the tile after.
 #define PAGE_LABEL_FIRST 49
 
-// Draws a paged list's page numbers on the top border of window, ending at tile rightEdge: one
-// digit per page between the page arrows, selectedPage in the highlight palette and the others in
-// the window's.
-void mnPagedListDrawPageNumbers(
-    Sint32 window, Sint32 itemCount, Sint32 pageSize, Sint32 selectedPage, Sint32 rightEdge)
+// Draws a paged list's page numbers on the top border of window, ending at tile
+// rightEdge: one digit per page between the page arrows, selectedPage in the
+// highlight palette and the others in the window's.
+void mnPagedListDrawPageNumbers(Sint32 window,
+                                Sint32 itemCount,
+                                Sint32 pageSize,
+                                Sint32 selectedPage,
+                                Sint32 rightEdge)
 {
     Sint32 pageCount;
     Sint32 page;
@@ -1105,9 +1200,11 @@ void mnPagedListDrawPageNumbers(
         for (page = 0; page < pageCount; page++)
         {
             if (page == selectedPage)
-                mnWindowSetTilemapEntryStub(window, tile, x, -1, TILEMAP_ENTRY_HIGHLIGHT);
+                mnWindowSetTilemapEntryStub(
+                    window, tile, x, -1, TILEMAP_ENTRY_HIGHLIGHT);
             else
-                mnWindowSetTilemapEntryStub(window, tile, x, -1, TILEMAP_ENTRY_WINDOW);
+                mnWindowSetTilemapEntryStub(
+                    window, tile, x, -1, TILEMAP_ENTRY_WINDOW);
             tile++;
             x++;
         }
@@ -1116,10 +1213,15 @@ void mnPagedListDrawPageNumbers(
     }
 }
 
-// Switches a rectangle of a window's text between WINDOW_PALETTE (normal) and HIGHLIGHT_PALETTE
-// (the highlight made by mnPaletteLightenHighlight): palette is the new palette number.
-void mnWindowSetHighlightRect(
-    const WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height, Uint32 palette)
+// Switches a rectangle of a window's text between WINDOW_PALETTE (normal) and
+// HIGHLIGHT_PALETTE (the highlight made by mnPaletteLightenHighlight): palette
+// is the new palette number.
+void mnWindowSetHighlightRect(const WINDOW *window,
+                              Sint32        x,
+                              Sint32        y,
+                              Sint32        width,
+                              Sint32        height,
+                              Uint32        palette)
 {
     WIN_STATE *state  = (WIN_STATE *)RamHeapSlots->windowState;
 
@@ -1140,9 +1242,9 @@ void mnWindowSetHighlightRect(
         height += y;
         y       = 0;
     }
-    // BUG: tests the bottom against the screen's width but clips to its rows, so a rectangle ending
-    // in rows 20 to 28 is kept whole and writes past the 32 by 20 tilemap into the windows after
-    // it.
+    // BUG: tests the bottom against the screen's width but clips to its rows,
+    // so a rectangle ending in rows 20 to 28 is kept whole and writes past the
+    // 32 by 20 tilemap into the windows after it.
 #if FIX_RECT_BOTTOM_CLIP
     if (y + height > DISPLAY_TILE_HEIGHT - 1)
     {
@@ -1160,9 +1262,9 @@ void mnWindowSetHighlightRect(
             Sint32  remaining = width;
             while (remaining != 0)
             {
-                Uint32 value  = *entry;
-                value        &= ~BG_TILE_PALETTE(WINDOW_PALETTE ^ HIGHLIGHT_PALETTE);
-                value        |= palette;
+                Uint32 value = *entry;
+                value &= ~BG_TILE_PALETTE(WINDOW_PALETTE ^ HIGHLIGHT_PALETTE);
+                value |= palette;
                 remaining--;
                 *entry = value;
                 entry++;
@@ -1174,24 +1276,27 @@ void mnWindowSetHighlightRect(
     }
 }
 
-// Lends HIGHLIGHT_PALETTE to the element icons: copies the first sprite palette, the icons'
-// colours, into it, then WINDOW_BACKGROUND_COLOR over its TEXT_BACKGROUND_COLOR.
+// Lends HIGHLIGHT_PALETTE to the element icons: copies the first sprite
+// palette, the icons' colours, into it, then WINDOW_BACKGROUND_COLOR over its
+// TEXT_BACKGROUND_COLOR.
 void mnPaletteLoadIconsIntoHighlight(void)
 {
     syDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
-               DMA_COPY_HALFWORDS(1),
-               REG_DMA3);
+    syDMAXCopy(
+        (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
+        (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
+        DMA_COPY_HALFWORDS(1),
+        REG_DMA3);
 }
 
-// Shows the icons of one page of a list, one row of 16 pixels each from (x, y): entries first to
-// first + pageSize - 1, stopping early at an empty icon slot or the state's itemCount. Hides all
-// the others.
-void mnSetPageIcons(Sint32 pageSize, Sint32 first, Sint32 window, Sint32 x, Sint32 y)
+// Shows the icons of one page of a list, one row of 16 pixels each from (x, y):
+// entries first to first + pageSize - 1, stopping early at an empty icon slot
+// or the state's itemCount. Hides all the others.
+void mnSetPageIcons(
+    Sint32 pageSize, Sint32 first, Sint32 window, Sint32 x, Sint32 y)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
     WINDOW_SPR      *icon;
@@ -1203,8 +1308,8 @@ void mnSetPageIcons(Sint32 pageSize, Sint32 first, Sint32 window, Sint32 x, Sint
         if (icon != NULL)
             icon->motion = WINDOW_SPRITE_MOTION_HIDDEN;
     }
-    for (i = first;
-         i < pageSize + first && (icon = menu->entryIcons[i]) != NULL && i <= menu->itemCount - 1;
+    for (i = first; i < pageSize + first && (icon = menu->entryIcons[i]) != NULL
+                    && i <= menu->itemCount - 1;
          i++)
     {
         icon->x = x;
@@ -1214,8 +1319,8 @@ void mnSetPageIcons(Sint32 pageSize, Sint32 first, Sint32 window, Sint32 x, Sint
     }
 }
 
-// Writes the party's coins and the "Coins" label into window: the info window of the Item and
-// Psynergy screens' party member choice.
+// Writes the party's coins and the "Coins" label into window: the info window
+// of the Item and Psynergy screens' party member choice.
 void mnDrawCoins(Sint32 window)
 {
     mnTextDrawNumberAtOffsetStub(MainRoutineStateWork.coins, 7, window, 8, 0);
@@ -1227,7 +1332,8 @@ void mnDrawCoins(Sint32 window)
 }
 
 // Moves and resizes a window, in tiles.
-void mnWindowSetBounds(WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height)
+void mnWindowSetBounds(
+    WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height)
 {
     if (window != NULL)
     {
@@ -1238,15 +1344,17 @@ void mnWindowSetBounds(WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 
     }
 }
 
-// Plays one of the menus' use sounds for mnAbilityPlayUseSound, and returns 1, which nothing reads.
+// Plays one of the menus' use sounds for mnAbilityPlayUseSound, and returns 1,
+// which nothing reads.
 Sint32 mnUseSoundPlay(Sint32 sound)
 {
     sySoundPlayStub(sound);
     return 1;
 }
 
-// An event while the menus watch for Start: blinks the class change's down arrow every four ticks,
-// and on Start plays the cancel sound, sets FLAG_MENU_START_PRESSED and removes itself.
+// An event while the menus watch for Start: blinks the class change's down
+// arrow every four ticks, and on Start plays the cancel sound, sets
+// FLAG_MENU_START_PRESSED and removes itself.
 void mnWatchStart(void)
 {
     Uint32       tick;
@@ -1258,11 +1366,13 @@ void mnWatchStart(void)
     if ((tick & 3) == 0)
     {
         if (tick & 4)
-            syWordsCopy(BG_CHAR_BLOCK(0) + CLASS_CHANGE_ARROW_TILE * TILE_SIZE_4BPP,
+            syWordsCopy(BG_CHAR_BLOCK(0)
+                            + CLASS_CHANGE_ARROW_TILE * TILE_SIZE_4BPP,
                         MenuClassChangeArrowTile,
                         TILE_SIZE_4BPP);
         else
-            syWordsFill(BG_CHAR_BLOCK(0) + CLASS_CHANGE_ARROW_TILE * TILE_SIZE_4BPP,
+            syWordsFill(BG_CHAR_BLOCK(0)
+                            + CLASS_CHANGE_ARROW_TILE * TILE_SIZE_4BPP,
                         TILE_SIZE_4BPP,
                         TEXT_CANVAS_BACKGROUND_WORD);
     }
@@ -1274,14 +1384,16 @@ void mnWatchStart(void)
         syGameFlagSet(FLAG_MENU_START_PRESSED);
         syCloseEvent((Uint32)((Sint32)mnWatchStart));
     }
-    // DEAD: walks the free window sprites to the end of their list and keeps nothing; the ROM keeps
-    // the loop.
-    node = (Uint32 *)&((WIN_STATE *)RamHeapSlots->windowState)->freeSprites.head;
+    // DEAD: walks the free window sprites to the end of their list and keeps
+    // nothing; the ROM keeps the loop.
+    node =
+        (Uint32 *)&((WIN_STATE *)RamHeapSlots->windowState)->freeSprites.head;
     while ((node = (Uint32 *)*node) != 0)
         ;
 }
 
-// Starts watching for Start: clears FLAG_MENU_START_PRESSED and adds mnWatchStart.
+// Starts watching for Start: clears FLAG_MENU_START_PRESSED and adds
+// mnWatchStart.
 void mnStartWatchingStart(void)
 {
     syGameFlagClear(FLAG_MENU_START_PRESSED);

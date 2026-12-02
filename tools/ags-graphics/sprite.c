@@ -1,11 +1,12 @@
 // sprite.c
 //
-// Build sprite records, shared animations, and picture banks from tables. sprites.tsv has a row for
-// each sprite: its sizes, and the sprite whose pictures and whose animations it uses, itself or
-// another, or neither; a sprite that uses only the first of another's animations says how many. An
-// edition's bank, sprites_ja, is built from the same table, and draws NAME_ja.png and reads
-// NAME_ja.tsv wherever a sprite has them. The bank owns all it reads; labels and pointers keep the
-// sharing in either layout.
+// Build sprite records, shared animations, and picture banks from tables.
+// sprites.tsv has a row for each sprite: its sizes, and the sprite whose
+// pictures and whose animations it uses, itself or another, or neither; a
+// sprite that uses only the first of another's animations says how many. An
+// edition's bank, sprites_ja, is built from the same table, and draws
+// NAME_ja.png and reads NAME_ja.tsv wherever a sprite has them. The bank owns
+// all it reads; labels and pointers keep the sharing in either layout.
 #include "resource.h"
 #include "../shared/assembly.h"
 #include <ctype.h>
@@ -44,12 +45,13 @@ static bool owns(const Sprite *sprite, const char *list)
 
 static unsigned integer(const char *s, bool sign, unsigned max)
 {
-    return sign ? (unsigned)signedNumber(s, -128, 127) : (unsigned)number(s, 10, max);
+    return sign ? (unsigned)signedNumber(s, -128, 127)
+                : (unsigned)number(s, 10, max);
 }
 
-// An animation script is a list of commands, two bytes each, which the field reads (enum
-// AnimationCommand in games/tbs/src/field/field_internal.h). A row of the sprite's table is one of
-// them:
+// An animation script is a list of commands, two bytes each, which the field
+// reads (enum AnimationCommand in games/tbs/src/field/field_internal.h). A row
+// of the sprite's table is one of them:
 //
 //   picture N D   show picture N for D ticks (N below 239)
 //   wait D        keep the current picture D ticks longer
@@ -80,7 +82,8 @@ static const struct
 
 enum
 {
-    ANIMATION_COMMAND_COUNT = sizeof(animationCommands) / sizeof(*animationCommands)
+    ANIMATION_COMMAND_COUNT = sizeof(animationCommands)
+        / sizeof(*animationCommands)
 };
 
 static Buffer animationScript(Strings commands)
@@ -88,10 +91,11 @@ static Buffer animationScript(Strings commands)
     Buffer script = {0};
     for (size_t i = 0; i < commands.len; i++)
     {
-        Strings     words = split(trim(commands.items[i]), ' ');
-        const char *name  = words.items[0];
-        size_t      n     = words.len;
-        unsigned    code = 256, argument = n > 1 ? number(words.items[n - 1], 10, 255) : 0;
+        Strings     words    = split(trim(commands.items[i]), ' ');
+        const char *name     = words.items[0];
+        size_t      n        = words.len;
+        unsigned    code     = 256,
+                    argument = n > 1 ? number(words.items[n - 1], 10, 255) : 0;
         if (!strcmp(name, "picture") && n == 3)
             code = number(words.items[1], 10, 238);
         else if (!strcmp(name, "loop") && n == 1)
@@ -124,9 +128,9 @@ static Buffer animationScript(Strings commands)
     return script;
 }
 
-// A sprite's animations as a table, one row a command: the animation it belongs to, counted from 0,
-// the command, its value and its ticks, as the commands above take them (picture N D is value N,
-// ticks D).
+// A sprite's animations as a table, one row a command: the animation it belongs
+// to, counted from 0, the command, its value and its ticks, as the commands
+// above take them (picture N D is value N, ticks D).
 #define ANIMATION_COLUMNS "animation\tcommand\tvalue\tticks"
 
 static void animationTable(Sprite *sprite, const Strings *lines)
@@ -144,9 +148,11 @@ static void animationTable(Sprite *sprite, const Strings *lines)
             if (cells.len < 2)
                 fail("an animation row needs its animation and a command");
         }
-        if (commands.len && (i == lines->len || strcmp(cells.items[0], animation)))
+        if (commands.len
+            && (i == lines->len || strcmp(cells.items[0], animation)))
         {
-            sprite->scripts = resize(sprite->scripts, sprite->scriptCount + 1, sizeof(Buffer));
+            sprite->scripts = resize(
+                sprite->scripts, sprite->scriptCount + 1, sizeof(Buffer));
             sprite->scripts[sprite->scriptCount++] = animationScript(commands);
             commands                               = (Strings){0};
         }
@@ -166,12 +172,13 @@ static void animationTable(Sprite *sprite, const Strings *lines)
     free(animation);
 }
 
-// A setting of the sprite in a table of its own beside it, NAME.KIND.tsv: one column, one number a
-// row. Nothing when there is no such table.
+// A setting of the sprite in a table of its own beside it, NAME.KIND.tsv: one
+// column, one number a row. Nothing when there is no such table.
 static bool setting(const char *table, const char *kind, Strings *values)
 {
-    char *path  = formatString("%.*s.%s.tsv", (int)tsvStemLength(table), table, kind);
-    bool  found = exists(path);
+    char *path =
+        formatString("%.*s.%s.tsv", (int)tsvStemLength(table), table, kind);
+    bool found = exists(path);
     if (found)
     {
         Buffer  text  = readFile(path);
@@ -187,7 +194,8 @@ static bool setting(const char *table, const char *kind, Strings *values)
     return found;
 }
 
-// A sprite's file for the bank's edition: name_ja.png where there is one, else name.png.
+// A sprite's file for the bank's edition: name_ja.png where there is one, else
+// name.png.
 static char *spriteFile(const Bank *bank, const char *name, const char *suffix)
 {
     char *file = formatString("%s%s%s", name, bank->edition, suffix),
@@ -218,8 +226,8 @@ static void metadata(Sprite *sprite, const char *table)
     setting(table, "empty", &sprite->empty);
 }
 
-// Parse sharing relationships before writing records. A sprite's own table is read only by an
-// owner, so a borrower does not emit a second copy.
+// Parse sharing relationships before writing records. A sprite's own table is
+// read only by an owner, so a borrower does not emit a second copy.
 static Bank readBank(const char *input, const char *edition)
 {
     Bank b        = {0};
@@ -228,9 +236,10 @@ static Bank readBank(const char *input, const char *edition)
     Buffer  data  = readFile(input);
     Strings lines = linesOf(&data);
     if (!lines.len
-        || strcmp(lines.items[0],
-                  "sprite\twidth\theight\tscale\tdraw\tadjust_x\tadjust_y\tbox_x"
-                  "\tbox_y\tcodec\tpictures\tanimations\tanimation_count"))
+        || strcmp(
+            lines.items[0],
+            "sprite\twidth\theight\tscale\tdraw\tadjust_x\tadjust_y\tbox_x"
+            "\tbox_y\tcodec\tpictures\tanimations\tanimation_count"))
         fail("a sprite table has its thirteen columns");
     for (size_t i = 1; i < lines.len; i++)
     {
@@ -279,8 +288,8 @@ static Bank readBank(const char *input, const char *edition)
     return b;
 }
 
-// BATTLE_ISAAC and Animation0 -> SpriteBattleIsaacAnimation0: the sprite's name in mixed case, a
-// word in capitals written with one, after Sprite.
+// BATTLE_ISAAC and Animation0 -> SpriteBattleIsaacAnimation0: the sprite's name
+// in mixed case, a word in capitals written with one, after Sprite.
 static char *spriteLabel(const char *name, const char *item)
 {
     char *mixed = formatString("%s", name), *to = mixed;
@@ -319,8 +328,8 @@ static void pointer(Assembly *a, const char *name, const char *item)
     free(s);
 }
 
-// Animation counts come from the owner, optionally capped by the borrowing record. The two pointers
-// may independently name different owners.
+// Animation counts come from the owner, optionally capped by the borrowing
+// record. The two pointers may independently name different owners.
 static void records(Bank *bank, Assembly *assembly)
 {
     for (size_t i = 0; i < bank->count; i++)
@@ -331,7 +340,8 @@ static void records(Bank *bank, Assembly *assembly)
         if (sprite->animations)
         {
             Sprite *owner = find(bank, sprite->animations);
-            count         = owner->hasAnimations ? owner->animationList.len : owner->scriptCount;
+            count         = owner->hasAnimations ? owner->animationList.len
+                                                 : owner->scriptCount;
             if (sprite->animationLimit != SIZE_MAX)
             {
                 if (sprite->animationLimit > count)
@@ -354,16 +364,18 @@ static void records(Bank *bank, Assembly *assembly)
     }
 }
 
-// An entry may name another sprite's animation script; validate its index against that script owner
-// before creating a relocation.
+// An entry may name another sprite's animation script; validate its index
+// against that script owner before creating a relocation.
 static void animationList(Bank *bank, Sprite *sprite, Assembly *assembly)
 {
     label(assembly, sprite->name, "Animations");
-    size_t count = sprite->hasAnimations ? sprite->animationList.len : sprite->scriptCount;
+    size_t count =
+        sprite->hasAnimations ? sprite->animationList.len : sprite->scriptCount;
     for (size_t i = 0; i < count; i++)
     {
-        char       *value = sprite->hasAnimations ? copyString(sprite->animationList.items[i])
-                                                  : formatString("%zu", i);
+        char       *value = sprite->hasAnimations
+                              ? copyString(sprite->animationList.items[i])
+                              : formatString("%zu", i);
         char       *colon = strchr(value, ':');
         const char *owner = sprite->name, *index = value;
         if (colon)
@@ -389,13 +401,15 @@ static void scripts(Sprite *sprite, Assembly *assembly)
         char *item = formatString("Animation%zu", i);
         label(assembly, sprite->name, item);
         free(item);
-        append(&assembly->bytes, sprite->scripts[i].data, sprite->scripts[i].len);
+        append(
+            &assembly->bytes, sprite->scripts[i].data, sprite->scripts[i].len);
     }
 }
 
-// Picture pointers follow the editable list, while payloads follow sheet order. Arena compression
-// sees the encoded bytes of all preceding pictures.
-static void spritePictures(Bank *bank, Sprite *sprite, Assembly *list, Assembly *data)
+// Picture pointers follow the editable list, while payloads follow sheet order.
+// Arena compression sees the encoded bytes of all preceding pictures.
+static void
+spritePictures(Bank *bank, Sprite *sprite, Assembly *list, Assembly *data)
 {
     char *name = spriteFile(bank, sprite->name, ".png");
     // pictures.tsv draws a sprite with another sprite's picture.
@@ -416,9 +430,12 @@ static void spritePictures(Bank *bank, Sprite *sprite, Assembly *list, Assembly 
         fail("sprite pictures have wrong dimensions");
     size_t count = image.height / height, size = width * height;
     label(list, sprite->name, "Pictures");
-    for (size_t i = 0; i < (sprite->hasPictures ? sprite->pictureList.len : count); i++)
+    for (size_t i = 0;
+         i < (sprite->hasPictures ? sprite->pictureList.len : count);
+         i++)
     {
-        const char *value = sprite->hasPictures ? sprite->pictureList.items[i] : NULL;
+        const char *value =
+            sprite->hasPictures ? sprite->pictureList.items[i] : NULL;
         if (value && !strcmp(value, "-"))
         {
             word(&list->bytes, 0);
@@ -437,8 +454,9 @@ static void spritePictures(Bank *bank, Sprite *sprite, Assembly *list, Assembly 
         char *item = formatString("Picture%zu", i);
         label(data, sprite->name, item);
         free(item);
-        Buffer picture = {image.pixels.data + i * size, size, size}, stream = {0};
-        bool   empty = false;
+        Buffer picture = {image.pixels.data + i * size, size, size},
+               stream  = {0};
+        bool   empty   = false;
         for (size_t j = 0; j < sprite->empty.len; j++)
             if (number(sprite->empty.items[j], 10, SIZE_MAX) == i)
                 empty = true;
@@ -453,7 +471,9 @@ static void spritePictures(Bank *bank, Sprite *sprite, Assembly *list, Assembly 
         switch (sprite->bytes[10])
         {
             case 0: stream = compressZeros(&picture); break;
-            case 1: stream = compressLz(&picture, &picture, "tagged", packer); break;
+            case 1:
+                stream = compressLz(&picture, &picture, "tagged", packer);
+                break;
             case 3:
             {
                 Buffer decoded = empty ? (Buffer){0} : compressZeros(&picture);
@@ -491,10 +511,10 @@ static void freeBank(Bank *bank)
     *bank = (Bank){0};
 }
 
-// The flat layout groups tables and payloads. The sectioned layout follows layout.tsv, each sprite
-// in order with the section it is placed in, and emits each picture list after that sprite's
-// picture payload. The bank's name after its table's is its edition: sprites_ja from sprites.tsv is
-// _ja.
+// The flat layout groups tables and payloads. The sectioned layout follows
+// layout.tsv, each sprite in order with the section it is placed in, and emits
+// each picture list after that sprite's picture payload. The bank's name after
+// its table's is its edition: sprites_ja from sprites.tsv is _ja.
 Buffer spriteSource(const char *input, const char *bankName, bool blocks)
 {
     const char *table = baseName(input);
@@ -537,8 +557,9 @@ Buffer spriteSource(const char *input, const char *bankName, bool blocks)
             fail("a sprite layout's columns are sprite and section");
         for (size_t i = 1; i < lines.len; i++)
         {
-            Strings     f    = split(lines.items[i], '\t');
-            const char *name = trim(f.items[0]), *placed = f.len > 1 ? trim(f.items[1]) : "";
+            Strings     f      = split(lines.items[i], '\t');
+            const char *name   = trim(f.items[0]),
+                       *placed = f.len > 1 ? trim(f.items[1]) : "";
             if (strcmp(placed, section))
             {
                 appendAssemblySource(&out, &data);

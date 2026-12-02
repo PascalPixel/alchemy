@@ -1,6 +1,7 @@
-// The shop's tables: the quantity bar's and the price digits' tile offsets, the Game Ticket costs,
-// the gift items, every shop's stock, the forge's recipes, the sanctum's tunes and the inns'
-// prices. The linker places them after the shop's pictures, apart from its code.
+// The shop's tables: the quantity bar's and the price digits' tile offsets, the
+// Game Ticket costs, the gift items, every shop's stock, the forge's recipes,
+// the sanctum's tunes and the inns' prices. The linker places them after the
+// shop's pictures, apart from its code.
 
 #include "shop_internal.h"
 #include "item_ids.h"

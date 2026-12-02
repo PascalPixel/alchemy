@@ -1,15 +1,18 @@
-// The Gondowan Cliffs, the maze of ledges, vines and slides west of Madra on the way to Kibombo,
-// and the river channel below them (SceneIdGondowanCliffs and SceneIdGondowanCliffsPass, which
-// share this overlay). Coming from Madra, Felix finds a dog lying in the grass by the east
-// entrance; Scoop on the yellow sand beside it digs up a geyser that carries him up onto the cliffs
-// to the west. Whirlwind clears the weeds from a cave mouth nearby, where Kibombo warriors are
-// hiding. Further on, Move pushes a tree stump off its ledge into the stream as a stepping stone,
-// and close by Kindle, a Mars Djinni, waits to be fought; the tightrope across the river in the far
-// west leads on towards Kibombo. Two puddles can be frozen with Frost once Felix has it, the
-// eastern one on a later visit for the Healing Fungus. If the party comes back here after meeting
-// Piers in Kibombo and before the ceremony at the Gabomba Statue is over, Kraden, Jenna and Sheba
-// turn Felix back. Late in the game, Grind breaks the boulder in the river channel so the ship can
-// sail on south to the western sea.
+// The Gondowan Cliffs, the maze of ledges, vines and slides west of Madra on
+// the way to Kibombo, and the river channel below them (SceneIdGondowanCliffs
+// and SceneIdGondowanCliffsPass, which share this overlay). Coming from Madra,
+// Felix finds a dog lying in the grass by the east entrance; Scoop on the
+// yellow sand beside it digs up a geyser that carries him up onto the cliffs to
+// the west. Whirlwind clears the weeds from a cave mouth nearby, where Kibombo
+// warriors are hiding. Further on, Move pushes a tree stump off its ledge into
+// the stream as a stepping stone, and close by Kindle, a Mars Djinni, waits to
+// be fought; the tightrope across the river in the far west leads on towards
+// Kibombo. Two puddles can be frozen with Frost once Felix has it, the eastern
+// one on a later visit for the Healing Fungus. If the party comes back here
+// after meeting Piers in Kibombo and before the ceremony at the Gabomba Statue
+// is over, Kraden, Jenna and Sheba turn Felix back. Late in the game, Grind
+// breaks the boulder in the river channel so the ship can sail on south to the
+// western sea.
 
 #include "field/field_engine.h"
 #include "field/script_inline.h"
@@ -25,36 +28,39 @@ extern SCENE_ENTRANCE GondowanCliffsPassEntrances[];
 
 #include "shared/tile_sprite_reset.c"
 
-// The cliffs' actors by their rows (Jenna's and Sheba's rows take their own numbers).
+// The cliffs' actors by their rows (Jenna's and Sheba's rows take their own
+// numbers).
 enum
 {
-    // The posts of the tightrope across the river, strung once Briggs is caught.
-    ACTOR_TIGHTROPE_POST_A = ACTOR_FIRST_PLACED,
+    ACTOR_TIGHTROPE_POST_A = ACTOR_FIRST_PLACED, // The posts of the tightrope
+                                                 // across the river, strung
+                                                 // once Briggs is caught.
     ACTOR_TIGHTROPE_POST_B,
-    // The posts of the rope Lash ties from the lower one up to the cliff.
-    ACTOR_ROPE_POST_A,
+    ACTOR_ROPE_POST_A,                           // The posts of the rope Lash
+                                                 // ties from the lower one up
+                                                 // to the cliff.
     ACTOR_ROPE_POST_B,
-    // The two puddles Frost freezes into pillars of ice.
-    ACTOR_FIRST_PUDDLE,
+    ACTOR_FIRST_PUDDLE,                          // The two puddles Frost
+                                                 // freezes into pillars of ice.
     ACTOR_SECOND_PUDDLE,
-    // Over the mouth of the cave Whirlwind opens.
-    ACTOR_WEEDS,
-    // The stump that stands in the stream once FLAG_GONDOWAN_CLIFFS_STUMP_IN_WATER is set.
-    ACTOR_STUMP,
+    ACTOR_WEEDS,                                 // Over the mouth of the cave
+                                                 // Whirlwind opens.
+    ACTOR_STUMP,         // The stump that stands in the stream once
+                         // FLAG_GONDOWAN_CLIFFS_STUMP_IN_WATER is set.
     ACTOR_DOG,
-    // The unseen point the geyser rises from.
-    ACTOR_GEYSER,
-    // The two Kibombo warriors stranded by the river until Briggs is caught.
-    ACTOR_FIRST_WARRIOR,
+    ACTOR_GEYSER,        // The unseen point the geyser rises from.
+    ACTOR_FIRST_WARRIOR, // The two Kibombo warriors stranded by the river until
+                         // Briggs is caught.
     ACTOR_SECOND_WARRIOR,
-    // The boulder in the river channel, seen from the cliffs above until Grind breaks it.
+    // The boulder in the river channel, seen from the cliffs above until Grind
+    // breaks it.
     ACTOR_SEA_ROCK,
     ACTOR_KINDLE,
     ACTOR_KRADEN
 };
 
-// The river channel's actors: the unseen one that resets the tile sprites, the tightrope's two
-// posts and the boulder Grind breaks.
+// The river channel's actors: the unseen one that resets the tile sprites, the
+// tightrope's two posts and the boulder Grind breaks.
 enum
 {
     ACTOR_PASS_TILE_SPRITE_RESET = ACTOR_FIRST_PLACED,
@@ -69,29 +75,30 @@ enum
     DOG_ANIMATION_LYING = 4
 };
 
-// The metatile behavior of the patch of yellow sand beside the dog, metatile (119, 45), where
-// Scoop digs up the geyser.
+// The metatile behavior of the patch of yellow sand beside the dog, metatile
+// (119, 45), where Scoop digs up the geyser.
 enum
 {
     METATILE_BEHAVIOR_GEYSER_SAND = 10
 };
 
-// The river channel's entrance that sets the party aboard the ship and sends it on in by the way
-// from the world map's north. No exit or script in the game names it.
+// The river channel's entrance that sets the party aboard the ship and sends it
+// on in by the way from the world map's north. No exit or script in the game
+// names it.
 enum
 {
     ENTRANCE_PASS_BY_SHIP = 99
 };
 
-// Unused: an entrance on the tree stump's ledge, metatile (79, 34), between the stump and Kindle.
-// No exit, script or debug room leads to it.
+// Unused: an entrance on the tree stump's ledge, metatile (79, 34), between the
+// stump and Kindle. No exit, script or debug room leads to it.
 enum
 {
     ENTRANCE_STUMP_LEDGE = 99
 };
 
-// Talking to the red Djinni on the ledge near the tree stump starts the battle with Kindle, a Mars
-// Djinni, who joins Felix once beaten.
+// Talking to the red Djinni on the ledge near the tree stump starts the battle
+// with Kindle, a Mars Djinni, who joins Felix once beaten.
 void scGondowanCliffsFightKindle(void)
 {
     fdRequestDjinnBattle(ACTOR_KINDLE, DJINNI_KINDLE);
@@ -147,8 +154,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 struct ACTOR;
 struct EFFECT_OPTIONS;
 
-// MAP_STATE.groundEffects read as its bit-fields: the footprints, and the kind of wading (1 in
-// rooms with a second level).
+// MAP_STATE.groundEffects read as its bit-fields: the footprints, and the kind
+// of wading (1 in rooms with a second level).
 typedef struct MAP_GROUND_EFFECTS
 {
     Uint8 unusedBeforeGroundEffects[23]; // MAP_STATE's fields before it
@@ -157,8 +164,8 @@ typedef struct MAP_GROUND_EFFECTS
     Uint8 unusedHighBits : 4;            // no code names them
 } MAP_GROUND_EFFECTS;
 
-// The geyser Scoop digs up: it rises and falls on its timer, carrying the platform at its top, as
-// Yampi Desert's geyser does.
+// The geyser Scoop digs up: it rises and falls on its timer, carrying the
+// platform at its top, as Yampi Desert's geyser does.
 typedef struct GEYSER
 {
     Sint16 id;             // its actor; 0 for a free entry
@@ -179,12 +186,11 @@ typedef struct GEYSER
 // The geysers' state, kept in the inventory snapshot's spare room.
 typedef struct GEYSER_WORK
 {
-    Sint16 entry; // the VRAM cache entry holding the column's tiles
-    // the terrain id and collision slot of the first entry
-    Sint16 firstTerrain;
+    Sint16 entry;        // the VRAM cache entry holding the column's tiles
+    Sint16 firstTerrain; // the terrain id and collision slot of the first entry
     GEYSER entries[GEYSER_ENTRIES];
-    // The OAM words btGeyserDraw queues: GEYSER_SPRITES sprites of three words.
-    void  *block;
+    void  *block;        // The OAM words btGeyserDraw queues: GEYSER_SPRITES
+                         // sprites of three words.
 } GEYSER_WORK;
 
 void scGondowanCliffsFreezeSecondPuddle(void);
@@ -221,16 +227,19 @@ void scGondowanCliffsWaitToLand(ACTOR *actor, Sint32 height)
     }
 }
 
-// Pushing the tree stump west with Move to the edge of its ledge, metatile (76, 34), sends it
-// rolling off: it leaps into the stream and lands upright in the water with a thump and a splash,
-// at metatile (74, 33), a stepping stone Felix can hop onto to cross.
+// Pushing the tree stump west with Move to the edge of its ledge, metatile (76,
+// 34), sends it rolling off: it leaps into the stream and lands upright in the
+// water with a thump and a splash, at metatile (74, 33), a stepping stone Felix
+// can hop onto to cross.
 //
-// The Move row answers every push; only a push that leaves the stump in column 76 starts the leap.
-// The landing metatile takes the hop flag of the metatile two rows north of it.
+// The Move row answers every push; only a push that leaves the stump in column
+// 76 starts the leap. The landing metatile takes the hop flag of the metatile
+// two rows north of it.
 void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
 {
     ACTOR         *actor = fdActorGetById(id);
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
+    // touches.
     Sint32         unused[3];
     EFFECT_OPTIONS options;
     FIELD_SPR     *sprite;
@@ -250,8 +259,8 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
             sySynch(1);
             sprite            = actor->sprite;
             sprite->rotation -= TRIG_TURN / 256;
-            actor->x.fixed   -= syCos(((FIELD_SPR *)actor->sprite)->rotation) / 2;
-            actor->targetX    = ACTOR_NO_TARGET;
+            actor->x.fixed -= syCos(((FIELD_SPR *)actor->sprite)->rotation) / 2;
+            actor->targetX  = ACTOR_NO_TARGET;
         }
         actor->update = scGondowanCliffsSpinStump;
         fdActorSetSpeed(id, 3);
@@ -278,7 +287,8 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
                            0,
                            0,
                            0,
-                           EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_SCALE_TO_TARGET,
+                           EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
+                               | EFFECT_SCALE_TO_TARGET,
                            &options);
         fdScriptPlaySound(SE_CAST);
         fdActorSetAnimation(id, STUMP_ANIMATION_SPLASH);
@@ -289,12 +299,12 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
     fdScriptEnd();
 }
 
-// Frost on the puddle in the sandy gap between two ledges, near the tree stump, metatile (81, 28),
-// raises a pillar of ice there that Felix can hop onto to cross the gap; it stays until he leaves
-// the cliffs.
+// Frost on the puddle in the sandy gap between two ledges, near the tree stump,
+// metatile (81, 28), raises a pillar of ice there that Felix can hop onto to
+// cross the gap; it stays until he leaves the cliffs.
 //
-// The pillar's sprite stops moving, and the puddle's metatile takes the hop flag of the metatile
-// two to its west.
+// The pillar's sprite stops moving, and the puddle's metatile takes the hop
+// flag of the metatile two to its west.
 void scGondowanCliffsFreezeFirstPuddle(void)
 {
     ACTOR *actor         = fdActorGet(ACTOR_FIRST_PUDDLE);
@@ -305,12 +315,12 @@ void scGondowanCliffsFreezeFirstPuddle(void)
     fdScriptSetFlag(FLAG_GONDOWAN_CLIFFS_FIRST_PUDDLE_FROZEN);
 }
 
-// Frost on the puddle in the grass at the east end of the cliffs, metatile (117, 35), raises a
-// pillar of ice there that Felix can hop onto to jump the gap on the way to the Healing Fungus; it
-// stays until he leaves the cliffs.
+// Frost on the puddle in the grass at the east end of the cliffs, metatile
+// (117, 35), raises a pillar of ice there that Felix can hop onto to jump the
+// gap on the way to the Healing Fungus; it stays until he leaves the cliffs.
 //
-// The pillar's sprite stops moving and its height is set to 32 pixels, and the puddle's metatile
-// takes the hop flag of the metatile two to its west.
+// The pillar's sprite stops moving and its height is set to 32 pixels, and the
+// puddle's metatile takes the hop flag of the metatile two to its west.
 void scGondowanCliffsFreezeSecondPuddle(void)
 {
     ACTOR *actor         = fdActorGet(ACTOR_SECOND_PUDDLE);
@@ -323,21 +333,23 @@ void scGondowanCliffsFreezeSecondPuddle(void)
     fdScriptSetFlag(FLAG_GONDOWAN_CLIFFS_SECOND_PUDDLE_FROZEN);
 }
 
-// Whirlwind on the weeds hanging over a cave mouth west of the dog blows them away for good,
-// opening the way into the cave where the Kibombo warriors hide.
+// Whirlwind on the weeds hanging over a cave mouth west of the dog blows them
+// away for good, opening the way into the cave where the Kibombo warriors hide.
 //
-// The leaves are Whirlwind's own; the script only sets the flag that keeps the weeds gone and opens
-// the cave's exit.
+// The leaves are Whirlwind's own; the script only sets the flag that keeps the
+// weeds gone and opens the cave's exit.
 void scGondowanCliffsBlowAwayWeeds(void)
 {
     syGameFlagSet(FLAG_GONDOWAN_CLIFFS_WEEDS_BLOWN);
 }
 
-// Scoop on the patch of yellow sand beside the dog at the east end, metatile (119, 45), digs up a
-// geyser that from then on rises and falls there, a lift Felix can ride up to the cliffs above.
+// Scoop on the patch of yellow sand beside the dog at the east end, metatile
+// (119, 45), digs up a geyser that from then on rises and falls there, a lift
+// Felix can ride up to the cliffs above.
 //
-// The Scoop row runs the script every tick of the dig; at `SCOOP_DUG_TICK` it redraws the dug
-// ground from a spare metatile of the map and moves the geyser's unseen point onto it.
+// The Scoop row runs the script every tick of the dig; at `SCOOP_DUG_TICK` it
+// redraws the dug ground from a spare metatile of the map and moves the
+// geyser's unseen point onto it.
 void scGondowanCliffsScoopUpGeyser(Sint32 stage, Sint32 tick)
 {
     ACTOR *actor;
@@ -355,10 +367,10 @@ void scGondowanCliffsScoopUpGeyser(Sint32 stage, Sint32 tick)
 
 #include "text/msg_ids.h"
 
-// Talking to the white dog lying in the grass at the east end makes it bark "Rrruff! Rrruff!" at
-// Felix. When Felix is facing the yellow sand beside it, metatile (119, 45), the button opens the
-// field menu instead, as it does where there is nothing to talk to, so that he can choose Scoop
-// there.
+// Talking to the white dog lying in the grass at the east end makes it bark
+// "Rrruff! Rrruff!" at Felix. When Felix is facing the yellow sand beside it,
+// metatile (119, 45), the button opens the field menu instead, as it does where
+// there is nothing to talk to, so that he can choose Scoop there.
 void scGondowanCliffsTalkToDog(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -394,8 +406,8 @@ void scGondowanCliffsTalkToDog(void)
 extern CUE GondowanCliffsPassCues[];
 extern CUE GondowanCliffsCues[];
 
-// Grind on the tall brown boulder standing in the river channel grinds it away for good, so the
-// ship can sail on through.
+// Grind on the tall brown boulder standing in the river channel grinds it away
+// for good, so the ship can sail on through.
 void       scGondowanCliffsGrindTheRock(Sint32 unused, Sint32 id)
 {
     fdActorSetPos(id, 0, 0);
@@ -429,8 +441,8 @@ void   scGondowanCliffsCycleWaterColors(void)
     }
 }
 
-// Sets up the river channel: arriving aboard the ship, the party sails on, the tightrope across the
-// channel is strung and the water starts to shimmer.
+// Sets up the river channel: arriving aboard the ship, the party sails on, the
+// tightrope across the channel is strung and the water starts to shimmer.
 void scGondowanCliffsSetUpPass(void)
 {
     if (MainRoutineStateWork.entrance == ENTRANCE_PASS_BY_SHIP)
@@ -441,17 +453,19 @@ void scGondowanCliffsSetUpPass(void)
                                GONDOWAN_CLIFFS_PASS_FROM_WORLD_MAP_NORTH);
     }
     fdTightropeInit();
-    fdTightropePlace(0, ACTOR_PASS_TIGHTROPE_POST_A, ACTOR_PASS_TIGHTROPE_POST_B);
+    fdTightropePlace(
+        0, ACTOR_PASS_TIGHTROPE_POST_A, ACTOR_PASS_TIGHTROPE_POST_B);
     syWordsCopy((Sint32)GondowanCliffsSavedWaterColors,
                 (Sint32)&BG_PLTT_COLOR(0, FIRST_WATER_COLOR),
                 sizeof(GondowanCliffsSavedWaterColors));
     sySetTickEvent(scGondowanCliffsCycleWaterColors, EVENT_PASS_TICK);
 }
 
-// Coming back to the cliffs after meeting Piers in Kibombo, before the ceremony at the Gabomba
-// Statue is over, the party stops as soon as it enters: Kraden asks "Felix! Where do you intend to
-// go?", Jenna and Sheba side with him, everyone nods, and Felix walks back out to the world map to
-// go and help Piers.
+// Coming back to the cliffs after meeting Piers in Kibombo, before the ceremony
+// at the Gabomba Statue is over, the party stops as soon as it enters: Kraden
+// asks "Felix! Where do you intend to go?", Jenna and Sheba side with him,
+// everyone nods, and Felix walks back out to the world map to go and help
+// Piers.
 void scGondowanCliffsTurnBackToHelpPiers(void)
 {
     fdScriptStart();
@@ -460,12 +474,15 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     fdScriptWaitTransitionTicks();
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 552, 488);
     fdActorPlaceOnActor(ACTOR_JENNA, MainRoutineStateWork.leaderActorId);
-    scFieldActorWatchAndSetScript(ACTOR_JENNA, MainRoutineStateWork.leaderActorId);
+    scFieldActorWatchAndSetScript(ACTOR_JENNA,
+                                  MainRoutineStateWork.leaderActorId);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 568, 480);
-    scFieldActorWatchAndSetScript(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
+    scFieldActorWatchAndSetScript(ACTOR_SHEBA,
+                                  MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 584, 472);
-    scFieldActorWatchAndSetScript(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
+    scFieldActorWatchAndSetScript(ACTOR_KRADEN,
+                                  MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 608, 472);
     scFieldScriptSetMessageId((Sint32)MsgWhereDoYou);
@@ -481,7 +498,8 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     fdActorFaceActor(ACTOR_SHEBA, ACTOR_JENNA, 0);
     // "I completely agree with Kraden and Jenna."
     fdScriptShowMessage(ACTOR_SHEBA, 0);
-    scFieldActorWatchAndSetScript(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
+    scFieldActorWatchAndSetScript(ACTOR_SHEBA,
+                                  MainRoutineStateWork.leaderActorId);
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(30);
@@ -507,33 +525,41 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     scFieldScriptSetExitRequest(GONDOWAN_CLIFFS_TO_WORLD_MAP_A);
 }
 
-GEYSER *scGeyserAdd(Sint32 slot, Sint32 id, Sint32 timer, Sint32 minHeight, Sint32 maxHeight);
+GEYSER *scGeyserAdd(
+    Sint32 slot, Sint32 id, Sint32 timer, Sint32 minHeight, Sint32 maxHeight);
 
-// Sets up the scene being entered. The river channel has its own set-up; the cliffs turn the party
-// back while Piers still needs their help, and otherwise tie the rope and string the tightrope, put
-// back the weeds, the frozen puddles, the geyser and the stump as their flags say, and start the
-// water shimmering.
-Sint32  scInit(void)
+// Sets up the scene being entered. The river channel has its own set-up; the
+// cliffs turn the party back while Piers still needs their help, and otherwise
+// tie the rope and string the tightrope, put back the weeds, the frozen
+// puddles, the geyser and the stump as their flags say, and start the water
+// shimmering.
+Sint32 scInit(void)
 {
     ACTOR *actor;
     Sint32 height;
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     if (MainRoutineStateWork.next == SCENE_GONDOWAN_CLIFFS_PASS)
     {
         scGondowanCliffsSetUpPass();
         return 0;
     }
-    if (syGameFlagGet(FLAG_KIBOMBO_PIERS_MET) && !syGameFlagGet(FLAG_GABOMBA_CEREMONY_ENDED))
+    if (syGameFlagGet(FLAG_KIBOMBO_PIERS_MET)
+        && !syGameFlagGet(FLAG_GABOMBA_CEREMONY_ENDED))
     {
         scGondowanCliffsTurnBackToHelpPiers();
         return 0;
     }
-    fdActorGetById(fdPartyGetLeaderActor())->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGetById(fdPartyGetLeaderActor())->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     if (MainRoutineStateWork.next == SCENE_GONDOWAN_CLIFFS)
     {
         fdRopeInit();
-        fdRopePlace(0, FLAG_GONDOWAN_CLIFFS_ROPE_LASHED, ACTOR_ROPE_POST_A, ACTOR_ROPE_POST_B);
+        fdRopePlace(0,
+                    FLAG_GONDOWAN_CLIFFS_ROPE_LASHED,
+                    ACTOR_ROPE_POST_A,
+                    ACTOR_ROPE_POST_B);
         if (syGameFlagGet(FLAG_BRIGGS_CAUGHT))
         {
             fdTightropeInit();
@@ -554,7 +580,7 @@ Sint32  scInit(void)
             actor = fdActorGetById(ACTOR_GEYSER);
             fdMapGridCopyMetatilesLayered(124, 1, 1, 1, 119, 43);
             fdActorSetPos(ACTOR_GEYSER, 1912, 728);
-            height              = fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed);
+            height = fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed);
             actor->y.fixed      = height;
             actor->groundHeight = height;
         }
@@ -563,8 +589,9 @@ Sint32  scInit(void)
         {
             fdMapGridCopyMetatileAttributes(74, 31, 1, 1, 74, 33);
             fdActorSetPos(ACTOR_STUMP, 1193, 530);
-            fdActorGetById(ACTOR_STUMP)->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-            fdActorGetById(ACTOR_STUMP)->collisionFlags  = 0;
+            fdActorGetById(ACTOR_STUMP)->priorityFlags |=
+                ACTOR_PRIORITY_UNDERFOOT;
+            fdActorGetById(ACTOR_STUMP)->collisionFlags = 0;
             fdActorSetAnimation(ACTOR_STUMP, STUMP_ANIMATION_SINK);
         }
         else
@@ -585,19 +612,22 @@ extern Sint16 GondowanCliffsCameraBoxes[];
 Sint32        scPrepareMap(void)
 {
     if (MainRoutineStateWork.next == SCENE_GONDOWAN_CLIFFS)
-        ((MAP_STATE *)RamHeapSlots->mapGrid)->cameraBoxes = GondowanCliffsCameraBoxes;
+        ((MAP_STATE *)RamHeapSlots->mapGrid)->cameraBoxes =
+            GondowanCliffsCameraBoxes;
     return 0;
 }
 
-// The geysers Scoop digs up out of the yellow sand: each rises and falls on its timer, carrying the
-// leader up its column of water.
+// The geysers Scoop digs up out of the yellow sand: each rises and falls on its
+// timer, carrying the leader up its column of water.
 #include "shared/geyser_update.c"
 #include "shared/geyser_draw.c"
 #include "shared/geyser_start.c"
 
-// Makes actor id the geyser of entry slot, rising from minHeight to maxHeight pixels every six
-// seconds, starting timer ticks into its round, with an unseen platform at its top for the leader.
-GEYSER *scGeyserAdd(Sint32 slot, Sint32 id, Sint32 timer, Sint32 minHeight, Sint32 maxHeight)
+// Makes actor id the geyser of entry slot, rising from minHeight to maxHeight
+// pixels every six seconds, starting timer ticks into its round, with an unseen
+// platform at its top for the leader.
+GEYSER *scGeyserAdd(
+    Sint32 slot, Sint32 id, Sint32 timer, Sint32 minHeight, Sint32 maxHeight)
 {
     GEYSER_WORK *state = GEYSER_STATE;
     GEYSER      *entry = &state->entries[slot];
@@ -632,8 +662,10 @@ GEYSER *scGeyserAdd(Sint32 slot, Sint32 id, Sint32 timer, Sint32 minHeight, Sint
         entry->unreadCleared   = 0;
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
     }
-    rider                  = (scFieldActorCreate(
-        ACTOR_CREATE_KIND(ACTOR_CREATE_NO_SPRITE), actor->x.fixed, actor->y.fixed, actor->z.fixed));
+    rider = (scFieldActorCreate(ACTOR_CREATE_KIND(ACTOR_CREATE_NO_SPRITE),
+                                actor->x.fixed,
+                                actor->y.fixed,
+                                actor->z.fixed));
     rider->collisionFlags  = 0;
     rider->motionFlags     = 0;
     rider->priorityFlags  |= ACTOR_PRIORITY_PLATFORM;

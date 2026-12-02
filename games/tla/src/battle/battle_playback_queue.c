@@ -1,7 +1,8 @@
-// The battle playback queue: clearing statuses, waiting for the player to advance messages, and
-// queuing and running playback events. Part of battle.c.
+// The battle playback queue: clearing statuses, waiting for the player to
+// advance messages, and queuing and running playback events. Part of battle.c.
 
-// Clears every status and stat change of a unit that goes down and works out its stats again.
+// Clears every status and stat change of a unit that goes down and works out
+// its stats again.
 void btUnitClearStatuses(Sint32 unitId)
 {
     UNIT  *unit;
@@ -40,9 +41,10 @@ void btUnitClearStatuses(Sint32 unitId)
     btUnitBuildStatusFlags(unitId, btObjectGet(unitId));
 }
 
-// Waits for the player to advance a battle message: once the window has finished printing, shows
-// the bobbing arrow at its corner until B is held, or A, B, L or R is pressed (or held, after 16
-// ticks), then plays the cursor sound.
+// Waits for the player to advance a battle message: once the window has
+// finished printing, shows the bobbing arrow at its corner until B is held, or
+// A, B, L or R is pressed (or held, after 16 ticks), then plays the cursor
+// sound.
 void btMessageWaitForAdvance(void)
 {
     MENU_SPR *prompt;
@@ -64,23 +66,25 @@ void btMessageWaitForAdvance(void)
     for (frame = 0;; frame++)
     {
         // Cycle the eight pictures, one every four ticks.
-        pictureTiles = ((TickCount >> 2) & 7) * ADVANCE_ARROW_PICTURE_BYTES + sheet;
-        window       = RamHeapSlots->battleMsg->window;
-        msg          = RamHeapSlots->battleMsg->msg;
+        pictureTiles =
+            ((TickCount >> 2) & 7) * ADVANCE_ARROW_PICTURE_BYTES + sheet;
+        window = RamHeapSlots->battleMsg->window;
+        msg    = RamHeapSlots->battleMsg->msg;
         syIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
         syIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
         IO_WRITE16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
-        // Both attribute words are set whole: an 8 by 16 arrow of 256 colours, blended with what is
-        // behind it.
+        // Both attribute words are set whole: an 8 by 16 arrow of 256 colours,
+        // blended with what is behind it.
         MENU_SPR_INIT(*prompt,
-                      OBJ_SIZE_8X16 | OBJ_256_COLORS | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+                      OBJ_SIZE_8X16 | OBJ_256_COLORS
+                          | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
         prompt->oam.f.tile = syVRAMCacheReload(tileSlot, pictureTiles);
         prompt->oam.f.x    = window->x * 8 + (msg->x >> 8) + 4;
         // Bob up and down by up to 2 pixels, once every 16 ticks.
         prompt->oam.f.y    = CURSOR_BOB_Y() + window->y * 8 + (msg->y >> 8) + 6;
         syOAMAddSpriteAtDepth(prompt, OAM_DEPTH_WINDOW);
-        // A held advance key counts only after 16 ticks, so one still held from the previous
-        // message does not skip this one.
+        // A held advance key counts only after 16 ticks, so one still held from
+        // the previous message does not skip this one.
         if ((PerWork.data & KEY_B) || (PerWork.push & KEY_ADVANCE)
             || (frame > 15 && (PerWork.data & KEY_ADVANCE)))
             break;
@@ -91,8 +95,8 @@ void btMessageWaitForAdvance(void)
     sySynch(1);
 }
 
-// Shows the cursor bobbing at (x, y) and waits for the player to go on with A, B, L or R;
-// returns 1.
+// Shows the cursor bobbing at (x, y) and waits for the player to go on with A,
+// B, L or R; returns 1.
 Sint32 btMessageWaitForAdvanceAt(Sint32 x, Sint32 y)
 {
     MENU_POINT pos;
@@ -185,23 +189,31 @@ Uint32 btPlaybackRunAll(void)
                 case PLAYBACK_DJINN_BONUS:
                     btPlaybackGrantDjinnBonus(runtime, queue->operands[i]);
                     break;
-                case PLAYBACK_REMOVE_UNIT: btUnitRemoveEnemy(queue->operands[i]); break;
+                case PLAYBACK_REMOVE_UNIT:
+                    btUnitRemoveEnemy(queue->operands[i]);
+                    break;
                 case PLAYBACK_UNIT_NAME:
-                    mnMessageArgumentPushStub(queue->operands[i], MESSAGE_ARGUMENT_ACTOR);
+                    mnMessageArgumentPushStub(queue->operands[i],
+                                              MESSAGE_ARGUMENT_ACTOR);
                     break;
                 case PLAYBACK_NUMBER:
-                    mnMessageArgumentPushStub(queue->operands[i], MESSAGE_ARGUMENT_NUMBER);
+                    mnMessageArgumentPushStub(queue->operands[i],
+                                              MESSAGE_ARGUMENT_NUMBER);
                     break;
                 case PLAYBACK_ITEM_NAME:
-                    mnMessageArgumentPushStub(queue->operands[i] & INVENTORY_ITEM_ID_MASK,
+                    mnMessageArgumentPushStub(queue->operands[i]
+                                                  & INVENTORY_ITEM_ID_MASK,
                                               MESSAGE_ARGUMENT_ITEM);
                     break;
                 case PLAYBACK_ABILITY_NAME:
-                    mnMessageArgumentPushStub(queue->operands[i] & PSYNERGY_ABILITY_MASK,
+                    mnMessageArgumentPushStub(queue->operands[i]
+                                                  & PSYNERGY_ABILITY_MASK,
                                               MESSAGE_ARGUMENT_ABILITY);
                     break;
-                case PLAYBACK_MARK           : RamHeapSlots->battleMsg->marked = 1; break;
-                case PLAYBACK_CLEAR_ARGUMENTS: mnMessageArgumentClearAllStub(); break;
+                case PLAYBACK_MARK: RamHeapSlots->battleMsg->marked = 1; break;
+                case PLAYBACK_CLEAR_ARGUMENTS:
+                    mnMessageArgumentClearAllStub();
+                    break;
                 case PLAYBACK_MESSAGE:
                     if ((Sint32)queue->operands[i] >= 0)
                         mnBattleMessageShowAndWaitStub(queue->operands[i]);
@@ -219,24 +231,30 @@ Uint32 btPlaybackRunAll(void)
                     btMotionFlashHit(queue->operands[i], 0, 0);
                     break;
                 case PLAYBACK_DEFEAT:
-                    btEnemyRecordDefeat(queue->operands[i], runtime->djinnBonus);
+                    btEnemyRecordDefeat(queue->operands[i],
+                                        runtime->djinnBonus);
                     btUnitClearStatuses(queue->operands[i]);
                     btMotionShowDowned(queue->operands[i]);
                     break;
                 case PLAYBACK_DRAW_STATUS:
-                    mnPartyStatusDrawStub(RamHeapSlots->battleState->partyStatus);
+                    mnPartyStatusDrawStub(
+                        RamHeapSlots->battleState->partyStatus);
                     break;
                 case PLAYBACK_REFRESH_UNIT:
-                    btUnitBuildStatusFlags(queue->operands[i], btObjectGet(queue->operands[i]));
+                    btUnitBuildStatusFlags(queue->operands[i],
+                                           btObjectGet(queue->operands[i]));
                     btObjectUpdatePose(queue->operands[i]);
                     break;
-                case PLAYBACK_BLOW_AWAY: btObjectRemoveFromLists(queue->operands[i]); break;
+                case PLAYBACK_BLOW_AWAY:
+                    btObjectRemoveFromLists(queue->operands[i]);
+                    break;
             }
     }
     return btPlaybackReset();
 }
 
-// Queues one playback command with its operand. Nothing checks the queue's capacity.
+// Queues one playback command with its operand. Nothing checks the queue's
+// capacity.
 void btPlaybackPush(Uint32 opcode, Uint32 operand)
 {
     BATTLE_PLAYBACK_QUEUE *queue = &RamHeapSlots->battleState->events.queue;

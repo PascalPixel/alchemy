@@ -1,36 +1,39 @@
 // Revive, Water of Life, Quartz and Dew. Part of battle_effect.c.
 
 #define DJINN_BEAMS_MOTES             512 // motes in PARTICLES
-// Each target's own run of the motes, of which the first DJINN_BEAMS_DRAWN_MOTES are drawn.
+// Each target's own run of the motes, of which the first
+// DJINN_BEAMS_DRAWN_MOTES are drawn.
 #define DJINN_BEAMS_TARGET_MOTES      64
 #define DJINN_BEAMS_DRAWN_MOTES       8
 // Each target's motes and column start this many ticks after the last's.
 #define DJINN_BEAMS_TARGET_TICKS      16
-// Counted from its target's start: the column falls and the target glows, the glow ends and the
-// column narrows, and the column is gone.
+// Counted from its target's start: the column falls and the target glows, the
+// glow ends and the column narrows, and the column is gone.
 #define DJINN_BEAMS_COLUMN_TICK       72
 #define DJINN_BEAMS_NARROW_TICK       88
 #define DJINN_BEAMS_COLUMN_END_TICK   104
-// How far a mote sways either side, and the Djinni across and up and down, in pixels.
+// How far a mote sways either side, and the Djinni across and up and down, in
+// pixels.
 #define DJINN_BEAMS_MOTE_SWAY         16
 #define DJINN_BEAMS_DJINNI_SWAY_X     20
 #define DJINN_BEAMS_DJINNI_SWAY_Y     4
 
-// Where the motes' pictures (CrescentMoonSheet) and then the Djinni's begin in state->sheet, in
-// bytes, after EarthWallSheet's.
+// Where the motes' pictures (CrescentMoonSheet) and then the Djinni's begin in
+// state->sheet, in bytes, after EarthWallSheet's.
 #define DJINN_BEAMS_MOTE_PICTURES     10000
 #define DJINN_BEAMS_MOTE_WIDTH        24
 #define DJINN_BEAMS_MOTE_HEIGHT       24
 #define DJINN_BEAMS_DJINNI_PICTURE    26048
 
-// The column of light is drawn a row at a time from EarthWallSheet's second picture, one row of six
-// pixels brightening from the edge inward (the first, before it, is five), and mirrored for its
-// right half. As the column narrows it takes fewer of them, so it dims too.
+// The column of light is drawn a row at a time from EarthWallSheet's second
+// picture, one row of six pixels brightening from the edge inward (the first,
+// before it, is five), and mirrored for its right half. As the column narrows
+// it takes fewer of them, so it dims too.
 #define DJINN_BEAMS_COLUMN_RAMP       5
 #define DJINN_BEAMS_COLUMN_HALF_WIDTH 6
 
-// Motes drift down over each target and a column of light falls on it, in the Venus Djinni's
-// colours; with a prelude, a Venus Djinni appears first.
+// Motes drift down over each target and a column of light falls on it, in the
+// Venus Djinni's colours; with a prelude, a Venus Djinni appears first.
 //
 // Abilities: Revive, Water of Life; Quartz.
 void btEffectRunRevive(BATTLE_EFFECT_PARM *args)
@@ -38,8 +41,8 @@ void btEffectRunRevive(BATTLE_EFFECT_PARM *args)
     btEffectRunDjinnBeams(args, ELEMENT_VENUS);
 }
 
-// Dew plays Revive's beams of light in the Mercury Djinni's colours, and with a prelude a Mercury
-// Djinni appears first.
+// Dew plays Revive's beams of light in the Mercury Djinni's colours, and with a
+// prelude a Mercury Djinni appears first.
 //
 // Abilities: Dew.
 void btEffectRunDew(BATTLE_EFFECT_PARM *args)
@@ -47,8 +50,8 @@ void btEffectRunDew(BATTLE_EFFECT_PARM *args)
     btEffectRunDjinnBeams(args, ELEMENT_MERCURY);
 }
 
-// When there is a prelude a Djinni appears and rises away; then over each target in turn motes
-// drift down and a column of light falls on it.
+// When there is a prelude a Djinni appears and rises away; then over each
+// target in turn motes drift down and a column of light falls on it.
 void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
 {
     SCREEN_POINT         onlyTarget;
@@ -117,7 +120,9 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
     REG_BG2X = offsetX << 8;
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
-    for (tick = 0; tick != state->args->targetCount * DJINN_BEAMS_TARGET_TICKS + 116; tick++)
+    for (tick = 0;
+         tick != state->args->targetCount * DJINN_BEAMS_TARGET_TICKS + 116;
+         tick++)
     {
         BATTLE_CAMERA *camera = BattleCameraWork;
 
@@ -130,9 +135,10 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
         if (state->args->prelude == 1)
         {
             Sint32 angle = tick * (TRIG_TURN / 32);
-            Sint32 x     = FIXEDtoINT(-sySin(angle) * DJINN_BEAMS_DJINNI_SWAY_X) + djinniX + offsetX
-                     - DJINNI_WIDTH / 2;
-            Sint32 y = FIXEDtoINT(syCos(angle) * DJINN_BEAMS_DJINNI_SWAY_Y) + djinniY - 24;
+            Sint32 x     = FIXEDtoINT(-sySin(angle) * DJINN_BEAMS_DJINNI_SWAY_X)
+                         + djinniX + offsetX - DJINNI_WIDTH / 2;
+            Sint32 y     = FIXEDtoINT(syCos(angle) * DJINN_BEAMS_DJINNI_SWAY_Y)
+                         + djinniY - 24;
 
             btEffectBuildCanvasBlitters(state->args->side ^ 1, draw);
             if (tick > 32)
@@ -152,10 +158,12 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
                         DJINNI_HEIGHT);
             EFFECT_RELEASE_BLITTERS();
         }
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
-        draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
         EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_LIGHTEN);
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+        draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            COMPOSITE_LIGHTEN);
         draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
 
         // Motes sink, swaying.
@@ -171,7 +179,8 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
             {
                 for (i = 0; i != DJINN_BEAMS_DRAWN_MOTES; i++)
                 {
-                    PARTICLE *mote = &PARTICLES[k * DJINN_BEAMS_TARGET_MOTES + i];
+                    PARTICLE *mote =
+                        &PARTICLES[k * DJINN_BEAMS_TARGET_MOTES + i];
 
                     if (tick > i * 8 + start && mote->y > toFIXED(8))
                     {
@@ -179,21 +188,23 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
 
                         btProjectionPoint(mote, &screenPos);
                         screenPos.x += offsetX;
-                        sway         = FIXEDtoINT(sySin(mote->variant * (TRIG_TURN / 64))
-                                          * DJINN_BEAMS_MOTE_SWAY);
+                        sway =
+                            FIXEDtoINT(sySin(mote->variant * (TRIG_TURN / 64))
+                                       * DJINN_BEAMS_MOTE_SWAY);
                         if (i & 1)
                             screenPos.x -= sway;
                         else
                             screenPos.x += sway;
-                        draw[i & 1](canvas,
-                                    state->sheet
-                                        + DjinnBeamsMotePictures[mote->variant / 8 & 7]
-                                              * PICTURE_BYTES(DJINN_BEAMS_MOTE)
-                                        + DJINN_BEAMS_MOTE_PICTURES,
-                                    screenPos.x - DJINN_BEAMS_MOTE_WIDTH / 2,
-                                    screenPos.y - DJINN_BEAMS_MOTE_HEIGHT / 2,
-                                    DJINN_BEAMS_MOTE_WIDTH,
-                                    DJINN_BEAMS_MOTE_HEIGHT);
+                        draw[i & 1](
+                            canvas,
+                            state->sheet
+                                + DjinnBeamsMotePictures[mote->variant / 8 & 7]
+                                      * PICTURE_BYTES(DJINN_BEAMS_MOTE)
+                                + DJINN_BEAMS_MOTE_PICTURES,
+                            screenPos.x - DJINN_BEAMS_MOTE_WIDTH / 2,
+                            screenPos.y - DJINN_BEAMS_MOTE_HEIGHT / 2,
+                            DJINN_BEAMS_MOTE_WIDTH,
+                            DJINN_BEAMS_MOTE_HEIGHT);
                         mote->y -= toFIXED(1);
                         mote->variant++;
                     }
@@ -212,11 +223,17 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
 
                 EFFECT_VIEW_FROM_CAMERA(camera);
                 if (tick == start + DJINN_BEAMS_COLUMN_TICK)
-                    btEffectTintBattler(
-                        state->args->targets[i], SPRITE_COLOR_GRB, TINT_KEEP, TINT_KEEP, 0);
+                    btEffectTintBattler(state->args->targets[i],
+                                        SPRITE_COLOR_GRB,
+                                        TINT_KEEP,
+                                        TINT_KEEP,
+                                        0);
                 if (tick == start + DJINN_BEAMS_NARROW_TICK)
-                    btEffectTintBattler(
-                        state->args->targets[i], SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
+                    btEffectTintBattler(state->args->targets[i],
+                                        SPRITE_COLOR_NORMAL,
+                                        TINT_KEEP,
+                                        TINT_KEEP,
+                                        0);
                 SET_VECTOR(ground, target->x.fixed, 0, target->z.fixed);
                 btProjectionPoint(ground, &screenPos);
                 screenPos.x += offsetX;
@@ -235,13 +252,15 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
                         draw[0](canvas,
                                 state->sheet + DjinnBeamsHeadPictures[picture],
                                 screenPos.x - DjinnBeamsHeadWidths[picture],
-                                screenPos.y - DjinnBeamsHeadHeights[picture] + 8,
+                                screenPos.y - DjinnBeamsHeadHeights[picture]
+                                    + 8,
                                 DjinnBeamsHeadWidths[picture],
                                 DjinnBeamsHeadHeights[picture]);
                         draw[1](canvas,
                                 state->sheet + DjinnBeamsHeadPictures[picture],
                                 screenPos.x,
-                                screenPos.y - DjinnBeamsHeadHeights[picture] + 8,
+                                screenPos.y - DjinnBeamsHeadHeights[picture]
+                                    + 8,
                                 DjinnBeamsHeadWidths[picture],
                                 DjinnBeamsHeadHeights[picture]);
                     }

@@ -4,56 +4,68 @@
 //
 // git ls-files games tools | ags-check [--alarms] [LIST]
 //
-// Reads the names of the tracked files, one a line, from LIST or standard input, and looks only at
-// those under games/ and tools/. It prints one line for each file that breaks the standard, "path:
-// what is wrong", and exits with status one when there is any. "make test" runs it.
+// Reads the names of the tracked files, one a line, from LIST or standard
+// input, and looks only at those under games/ and tools/. It prints one line
+// for each file that breaks the standard, "path: what is wrong", and exits with
+// status one when there is any. "make test" runs it.
 //
-// KINDS. A source file is one of: C (.c), a header (.h), assembly (.s) that holds real instructions
-// or data that is honestly shaped by hand (a table that was assembler source, or that gives the
-// numbers C reads at link time, is rows under a macro stated above them), a table (.tsv) of files
-// or of what an editor made, a picture (.png), a sample (.wav), a song (.mid), dialogue (.po), a
-// linker script (.ld), and a Makefile. Nothing else: no notes (.md, .txt) but a folder's
-// README.md, which explains that folder (the book about the games is in docs/), no .json, no
-// scripts (.py, .sh, .js, .ts, .rs), no binary dumps (.bin, .gba), and no assembler include (.inc)
-// but the few in INCLUDES below, each named with its reason.
+// KINDS. A source file is one of: C (.c), a header (.h), assembly (.s) that
+// holds real instructions or data that is honestly shaped by hand (a table that
+// was assembler source, or that gives the numbers C reads at link time, is rows
+// under a macro stated above them), a table (.tsv) of files or of what an
+// editor made, a picture (.png), a sample (.wav), a song (.mid), dialogue
+// (.po), a linker script (.ld), and a Makefile. Nothing else: no notes (.md,
+// .txt) but a folder's README.md, which explains that folder (the book about
+// the games is in docs/), no .json, no scripts (.py, .sh, .js, .ts, .rs), no
+// binary dumps (.bin, .gba), and no assembler include (.inc) but the few in
+// INCLUDES below, each named with its reason.
 //
-// LINKING. A scene, a resource or anything else whose number is its row in a list is a symbol the
-// linker fills in, and a reference to one is written as its name, never as its number: C names the
-// symbol in a word, and a table that holds one in a narrower field is assembly whose row macro
-// pastes the name onto the symbol (.2byte SceneId\scene), so that a number in a name's place links
-// to nothing. No rule of this file can tell a number written bare from any other number, so none
-// here tries; the row macros hold it, and "make test-linking" adds a row to each list and links.
+// LINKING. A scene, a resource or anything else whose number is its row in a
+// list is a symbol the linker fills in, and a reference to one is written as
+// its name, never as its number: C names the symbol in a word, and a table that
+// holds one in a narrower field is assembly whose row macro pastes the name
+// onto the symbol (.2byte SceneId\scene), so that a number in a name's place
+// links to nothing. No rule of this file can tell a number written bare from
+// any other number, so none here tries; the row macros hold it, and "make
+// test-linking" adds a row to each list and links.
 //
-// LENGTH. A file is split by what it holds, one thing a file, and never by how long it is: a table
-// of every enemy stays whole, and so does one scene's code. A .c file of more than 2,000 lines, a
-// .h of more than 500 and a .s of more than 1,500 are alarms, so that someone looks whether it
-// holds more than one thing.
+// LENGTH. A file is split by what it holds, one thing a file, and never by how
+// long it is: a table of every enemy stays whole, and so does one scene's code.
+// A .c file of more than 2,000 lines, a .h of more than 500 and a .s of more
+// than 1,500 are alarms, so that someone looks whether it holds more than one
+// thing.
 //
-// TABLES. A .tsv file is rows of cells divided by tabs and ended by newlines. Its first line is the
-// names of its columns and nothing else: each name is lower-case letters, digits and underscores,
-// with no type after a colon, and no name is given twice. A grid names its columns by number, 0 1 2
-// and so on. A cell holds one thing: never a hexadecimal number (0x...), never a list (several
-// things divided by ", ", or several numbers divided by spaces). There is no blank line, no comment
-// line starting with #, and no carriage return, and the file ends with a newline. A row is never
-// longer than the first line; it may be shorter, its empty last cells left off.
+// TABLES. A .tsv file is rows of cells divided by tabs and ended by newlines.
+// Its first line is the names of its columns and nothing else: each name is
+// lower-case letters, digits and underscores, with no type after a colon, and
+// no name is given twice. A grid names its columns by number, 0 1 2 and so on.
+// A cell holds one thing: never a hexadecimal number (0x...), never a list
+// (several things divided by ", ", or several numbers divided by spaces). There
+// is no blank line, no comment line starting with #, and no carriage return,
+// and the file ends with a newline. A row is never longer than the first line;
+// it may be shorter, its empty last cells left off.
 //
-// NAMES. No file or folder has a placeholder for a name: a word and a number that only tells it
-// from its neighbours, like wave_52 or set_119. A name may end in _NUMBER (before a language's _ja,
-// _en, _de, _es, _fr or _it) only as one of a series: the same name beside it in the same folder
-// with the numbers running without a gap from wherever they start, all written at one width, as in
-// digit_0 to digit_9 or the frames blast_00 to blast_30. The few names whose number is their own
-// and yet stand alone are in NUMBERED below, each with its reason.
+// NAMES. No file or folder has a placeholder for a name: a word and a number
+// that only tells it from its neighbours, like wave_52 or set_119. A name may
+// end in _NUMBER (before a language's _ja, _en, _de, _es, _fr or _it) only as
+// one of a series: the same name beside it in the same folder with the numbers
+// running without a gap from wherever they start, all written at one width, as
+// in digit_0 to digit_9 or the frames blast_00 to blast_30. The few names whose
+// number is their own and yet stand alone are in NUMBERED below, each with its
+// reason.
 //
-// ALARMS. These are things to look at, not errors, and --alarms lists them: a table in C that is
-// over the limit code has; a table of more than 1,000 rows, of more than 16 columns (a grid aside)
-// or of more than 64 KB; rows that end in empty cells; cells that hold spaces; and cells that hold
-// a "/", since a file should not name another file's path where that can be avoided.
+// ALARMS. These are things to look at, not errors, and --alarms lists them: a
+// table in C that is over the limit code has; a table of more than 1,000 rows,
+// of more than 16 columns (a grid aside) or of more than 64 KB; rows that end
+// in empty cells; cells that hold spaces; and cells that hold a "/", since a
+// file should not name another file's path where that can be avoided.
 
 #include "../shared/shared.h"
 #include <ctype.h>
 #include <stdarg.h>
 
-static const char *const KINDS[] = {"c", "h", "s", "tsv", "png", "wav", "mid", "po", "ld"};
+static const char *const KINDS[] = {
+    "c", "h", "s", "tsv", "png", "wav", "mid", "po", "ld"};
 
 static const struct
 {
@@ -77,9 +89,11 @@ static const char *const INCLUDES[] = {
     "src/system/ram.inc",
     // The queue steps the two move-to-front decoders share.
     "src/system/move_to_front.inc",
-    // The bit-command decoder of the battle backgrounds and the credits pictures.
+    // The bit-command decoder of the battle backgrounds and the credits
+    // pictures.
     "src/battle/background_decode.inc",
-    // The sound driver's SoundInfo pointer and ident, for the SDK's and both games' assembly.
+    // The sound driver's SoundInfo pointer and ident, for the SDK's and both
+    // games' assembly.
     "sdk/sound/sound_info.inc",
 };
 // The numbered names that stay though no series, as paths inside a game.
@@ -172,7 +186,8 @@ static bool holdsHex(const char *cell)
 {
     for (const char *at = strstr(cell, "0x"); at; at = strstr(at + 1, "0x"))
         if (isxdigit((unsigned char)at[2])
-            && (at == cell || !(isalnum((unsigned char)at[-1]) || at[-1] == '_')))
+            && (at == cell
+                || !(isalnum((unsigned char)at[-1]) || at[-1] == '_')))
             return true;
     return false;
 }
@@ -214,7 +229,8 @@ static void checkTable(const char *path, const char *name)
         grid = grid && !strcmp(column, number);
         if (!*column)
             wrong(path, "column %zu has no name", i + 1);
-        else if (column[strspn(column, "abcdefghijklmnopqrstuvwxyz0123456789_")])
+        else if (column[strspn(column,
+                               "abcdefghijklmnopqrstuvwxyz0123456789_")])
             wrong(path, "column name \"%s\" is not a plain word", column);
         for (size_t j = 0; j < i; j++)
             if (*column && !strcmp(column, names[j]))
@@ -310,8 +326,9 @@ static size_t numberedCount;
 // Note path[0..end) when its last part, before its first dot, is numbered.
 static void   noteName(const char *path, size_t end, bool folder)
 {
-    static const char *const LANGUAGES[] = {"_ja", "_en", "_de", "_es", "_fr", "_it"};
-    size_t                   start       = end;
+    static const char *const LANGUAGES[] = {
+        "_ja", "_en", "_de", "_es", "_fr", "_it"};
+    size_t start = end;
     while (start && path[start - 1] != '/')
         start--;
     size_t stem = start, tail;
@@ -328,10 +345,14 @@ static void   noteName(const char *path, size_t end, bool folder)
         || !islower((unsigned char)path[digits - 2]))
         return;
     numbered     = resize(numbered, ++numberedCount, sizeof(*numbered));
-    char *series = formatString(
-        "%.*s#%.*s%s", (int)digits, path, (int)(end - tail), path + tail, folder ? "/" : "");
-    numbered[numberedCount - 1] =
-        (struct Numbered){series, strtol(path + digits, NULL, 10), (int)(tail - digits)};
+    char *series = formatString("%.*s#%.*s%s",
+                                (int)digits,
+                                path,
+                                (int)(end - tail),
+                                path + tail,
+                                folder ? "/" : "");
+    numbered[numberedCount - 1] = (struct Numbered){
+        series, strtol(path + digits, NULL, 10), (int)(tail - digits)};
 }
 
 static int byName(const void *a, const void *b)
@@ -355,13 +376,15 @@ static void checkNames(void)
         long members = 1;
         bool series  = true;
         for (end = first + 1;
-             end < numberedCount && !strcmp(numbered[end].series, numbered[first].series);
+             end < numberedCount
+             && !strcmp(numbered[end].series, numbered[first].series);
              end++)
         {
             if (!byName(&numbered[end], &numbered[end - 1]))
                 continue;
             members++;
-            series = series && numbered[end].number == numbered[end - 1].number + 1
+            series = series
+                  && numbered[end].number == numbered[end - 1].number + 1
                   && numbered[end].width == numbered[first].width;
         }
         if (series && members > 1)
@@ -381,7 +404,8 @@ static void checkNames(void)
                      numbered[i].number,
                      name + 1);
             // games/GAME/REST: a name is allowed by the path inside its game.
-            const char *rest = strncmp(shown, "games/", 6) ? NULL : strchr(shown + 6, '/');
+            const char *rest =
+                strncmp(shown, "games/", 6) ? NULL : strchr(shown + 6, '/');
             if (!rest || !among(rest + 1, NUMBERED, COUNT(NUMBERED)))
                 wrong(shown, "a numbered name that is not one of a series");
         }
@@ -390,7 +414,8 @@ static void checkNames(void)
 
 int main(int argc, char **argv)
 {
-    const char *usage = "usage: git ls-files games tools | ags-check [--alarms] [LIST]";
+    const char *usage =
+        "usage: git ls-files games tools | ags-check [--alarms] [LIST]";
 
     startTool(argc, argv, usage);
     FILE *list = stdin;
@@ -398,7 +423,8 @@ int main(int argc, char **argv)
     {
         if (!strcmp(argv[i], "--alarms"))
             alarms = true;
-        else if (argv[i][0] == '-' || list != stdin || !(list = fopen(argv[i], "r")))
+        else if (argv[i][0] == '-' || list != stdin
+                 || !(list = fopen(argv[i], "r")))
         {
             fprintf(stderr, "%s\n", usage);
             return 2;
@@ -422,7 +448,10 @@ int main(int argc, char **argv)
     checkNames();
     if (alarms)
         for (size_t i = 0; i < tallyCount; i++)
-            printf("ags-check: alarm: %d x %s\n", tallies[i].count, tallies[i].what);
-    printf("ags-check: %ld files, %d against the standard\n", files, violations);
+            printf("ags-check: alarm: %d x %s\n",
+                   tallies[i].count,
+                   tallies[i].what);
+    printf(
+        "ags-check: %ld files, %d against the standard\n", files, violations);
     return violations != 0;
 }

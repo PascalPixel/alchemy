@@ -1,36 +1,43 @@
-// Vale (SceneIdValeKradensCottage) is the part of the village around Kraden's cottage, by the fence
-// that closes off the lands beyond.
+// Vale (SceneIdValeKradensCottage) is the part of the village around Kraden's
+// cottage, by the fence that closes off the lands beyond.
 //
-// Kraden, "a trained Alchemy sage" in his own words, came to Vale to study Mt. Aleph and Alchemy.
+// Kraden, "a trained Alchemy sage" in his own words, came to Vale to study Mt.
+// Aleph and Alchemy.
 //
-// One actor placement table serves every visit. scInit removes the people a visit does not use, and
-// scGetCues picks the scripts for the time of the story.
+// One actor placement table serves every visit. scInit removes the people a
+// visit does not use, and scGetCues picks the scripts for the time of the
+// story.
 //
-// On the stormy night of the prologue (FLAG_VALE_STORM), the storm's scene (Vale,
-// SceneIdValePrologue) leads here by VALE_PROLOGUE_TO_VALE_KRADENS_COTTAGE_NORTH and
+// On the stormy night of the prologue (FLAG_VALE_STORM), the storm's scene
+// (Vale, SceneIdValePrologue) leads here by
+// VALE_PROLOGUE_TO_VALE_KRADENS_COTTAGE_NORTH and
 // VALE_PROLOGUE_TO_VALE_KRADENS_COTTAGE_SOUTH. The party arrives by
-// VALE_KRADENS_COTTAGE_FROM_VALE_NORTH and VALE_KRADENS_COTTAGE_FROM_VALE_SOUTH, and the two paths
-// lead back (VALE_KRADENS_COTTAGE_TO_VALE_PROLOGUE_NORTH and
+// VALE_KRADENS_COTTAGE_FROM_VALE_NORTH and
+// VALE_KRADENS_COTTAGE_FROM_VALE_SOUTH, and the two paths lead back
+// (VALE_KRADENS_COTTAGE_TO_VALE_PROLOGUE_NORTH and
 // VALE_KRADENS_COTTAGE_TO_VALE_PROLOGUE_SOUTH).
 //
-// A rockslide has broken the fence and let monsters in. Initialize starts the lightning and leaves
-// the two rocks that Isaac cannot budge across the way. It copies METATILE_BEHAVIOR_WALL over the
-// path's six metatiles below the west rock and under the east one. Two of those metatiles are
-// METATILE_BEHAVIOR_KRADENS_COTTAGE_PAST_THE_STRANGERS by day. It also lays a hurt man by the
-// fence.
+// A rockslide has broken the fence and let monsters in. Initialize starts the
+// lightning and leaves the two rocks that Isaac cannot budge across the way. It
+// copies METATILE_BEHAVIOR_WALL over the path's six metatiles below the west
+// rock and under the east one. Two of those metatiles are
+// METATILE_BEHAVIOR_KRADENS_COTTAGE_PAST_THE_STRANGERS by day. It also lays a
+// hurt man by the fence.
 //
 // Talking to the hurt man, or walking up to him
 // (METATILE_BEHAVIOR_KRADENS_COTTAGE_BESIDE_THE_SURVIVOR), plays
-// scValeKradensCottageTalkToRockslideSurvivor. He asks whether he will die. A yes leaves him giving
-// up (FLAG_VALE_ROCKSLIDE_SURVIVOR_GAVE_UP). A no has him find he is not hurt at all, warn them of
-// the monsters on their way to the plaza and run off (FLAG_VALE_ROCKSLIDE_SURVIVOR_ESCAPED), after
-// which he is no longer placed.
+// scValeKradensCottageTalkToRockslideSurvivor. He asks whether he will die. A
+// yes leaves him giving up (FLAG_VALE_ROCKSLIDE_SURVIVOR_GAVE_UP). A no has him
+// find he is not hurt at all, warn them of the monsters on their way to the
+// plaza and run off (FLAG_VALE_ROCKSLIDE_SURVIVOR_ESCAPED), after which he is
+// no longer placed.
 //
-// Two metatiles start a monster battle each, once. They are the first two slots of the encounter
-// zone of the scripted battles of Vale, Vault and the world map.
+// Two metatiles start a monster battle each, once. They are the first two slots
+// of the encounter zone of the scripted battles of Vale, Vault and the world
+// map.
 //
-// Three years later, the day the story begins, Isaac comes up with Garet and Jenna to find two
-// strangers outside.
+// Three years later, the day the story begins, Isaac comes up with Garet and
+// Jenna to find two strangers outside.
 //
 // - Walking past the strangers
 //   (METATILE_BEHAVIOR_KRADENS_COTTAGE_PAST_THE_STRANGERS)
@@ -55,10 +62,12 @@
 //   FLAG_SANCTUM_VISIT_PLANNED). From then on he and the strangers are
 // gone.
 //
-// On that day a small boy at the fence hears growls beyond it, and a jar holds an Elixir.
+// On that day a small boy at the fence hears growls beyond it, and a jar holds
+// an Elixir.
 //
-// After the party has left Vale (FLAG_VALE_PARTY_LEFT) the child means to climb the fence one day.
-// After Kalay (FLAG_KALAY_REACHED) a woman with fair hair visits the empty cottage, missing Kraden.
+// After the party has left Vale (FLAG_VALE_PARTY_LEFT) the child means to climb
+// the fence one day. After Kalay (FLAG_KALAY_REACHED) a woman with fair hair
+// visits the empty cottage, missing Kraden.
 //
 // By day the scene has these ways out.
 //
@@ -72,11 +81,12 @@
 //   VALE_KRADENS_COTTAGE_TO_VALE_CAVE_MOUTH_EAST go into Vale Cave's way in
 //   (SceneIdValeCaveMouth).
 //
-// Coming back from Vale Cave's way in by VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_EAST clears
-// FLAG_SHOW_AREA_NAME, so the area name is not shown again.
+// Coming back from Vale Cave's way in by
+// VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_EAST clears FLAG_SHOW_AREA_NAME, so
+// the area name is not shown again.
 //
-// The jar's row finds nothing on the stormy night. After Kalay it is there only from the third
-// patch on.
+// The jar's row finds nothing on the stormy night. After Kalay it is there only
+// from the third patch on.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -89,47 +99,62 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-// Menardi's answers to "Were you eavesdropping on our conversation?", counted from
-// MsgValeTheyKnowLittleOfThe.
+// Menardi's answers to "Were you eavesdropping on our conversation?", counted
+// from MsgValeTheyKnowLittleOfThe.
 typedef enum EAVESDROP_MESSAGE
 {
     EAVESDROP_MENARDI_FORBIDS_SPYING = 10,
     EAVESDROP_MENARDI_TAKES_WORD     = 11
 } EAVESDROP_MESSAGE;
 
-// Saturos's answers to "And this appointment is important enough to drive us away?", counted from
-// MsgValeYoureTheOnesSneakingAround.
+// Saturos's answers to "And this appointment is important enough to drive us
+// away?", counted from MsgValeYoureTheOnesSneakingAround.
 typedef enum APPOINTMENT_MESSAGE
 {
     APPOINTMENT_SATUROS_GIVES_WAY     = 5,
     APPOINTMENT_KRADEN_SENT_THEM_AWAY = 6
 } APPOINTMENT_MESSAGE;
 
-// What the metatiles of this part of Vale do, by the cue rows that answer them. The ways out are
-// numbered as the day's exits, and lead to the stormy night's on that night.
+// What the metatiles of this part of Vale do, by the cue rows that answer them.
+// The ways out are numbered as the day's exits, and lead to the stormy night's
+// on that night.
 typedef enum VALE_KRADENS_COTTAGE_METATILE_BEHAVIOR
 {
-    // The way down into the village by the north.
-    METATILE_BEHAVIOR_KRADENS_COTTAGE_NORTH_WAY_TO_VALE = 1,
-    // The way down into the village by the south.
-    METATILE_BEHAVIOR_KRADENS_COTTAGE_SOUTH_WAY_TO_VALE,
-    // The cottage's front door.
-    METATILE_BEHAVIOR_KRADENS_COTTAGE_DOOR,
-    // The lower path up to Vale Cave's way in.
-    METATILE_BEHAVIOR_KRADENS_COTTAGE_WEST_PATH_TO_VALE_CAVE,
-    // The ground before the cottage, where the party overhears Kraden.
-    METATILE_BEHAVIOR_KRADENS_COTTAGE_BEFORE_THE_COTTAGE,
-    // The raised path up to Vale Cave's way in.
-    METATILE_BEHAVIOR_KRADENS_COTTAGE_EAST_PATH_TO_VALE_CAVE,
-    // The way past the two strangers, where the party meets Saturos and Menardi.
-    METATILE_BEHAVIOR_KRADENS_COTTAGE_PAST_THE_STRANGERS,
-    // On the stormy night, the metatiles where a monster attacks, each once.
-    METATILE_BEHAVIOR_KRADENS_COTTAGE_FIRST_MONSTER = 10,
+    METATILE_BEHAVIOR_KRADENS_COTTAGE_NORTH_WAY_TO_VALE = 1, // The way down
+                                                             // into the village
+                                                             // by the north.
+    METATILE_BEHAVIOR_KRADENS_COTTAGE_SOUTH_WAY_TO_VALE, // The way down into
+                                                         // the village by the
+                                                         // south.
+    METATILE_BEHAVIOR_KRADENS_COTTAGE_DOOR,              // The cottage's front
+                                                         // door.
+    METATILE_BEHAVIOR_KRADENS_COTTAGE_WEST_PATH_TO_VALE_CAVE, // The lower path
+                                                              // up to Vale
+                                                              // Cave's way in.
+    METATILE_BEHAVIOR_KRADENS_COTTAGE_BEFORE_THE_COTTAGE, // The ground before
+                                                          // the cottage, where
+                                                          // the party overhears
+                                                          // Kraden.
+    METATILE_BEHAVIOR_KRADENS_COTTAGE_EAST_PATH_TO_VALE_CAVE, // The raised path
+                                                              // up to Vale
+                                                              // Cave's way in.
+    METATILE_BEHAVIOR_KRADENS_COTTAGE_PAST_THE_STRANGERS, // The way past the
+                                                          // two strangers,
+                                                          // where the party
+                                                          // meets Saturos and
+                                                          // Menardi.
+    METATILE_BEHAVIOR_KRADENS_COTTAGE_FIRST_MONSTER = 10, // On the stormy
+                                                          // night, the
+                                                          // metatiles where a
+                                                          // monster attacks,
+                                                          // each once.
     METATILE_BEHAVIOR_KRADENS_COTTAGE_SECOND_MONSTER,
-    // On the stormy night, beside the man hurt in the rockslide.
-    METATILE_BEHAVIOR_KRADENS_COTTAGE_BESIDE_THE_SURVIVOR = 20,
+    METATILE_BEHAVIOR_KRADENS_COTTAGE_BESIDE_THE_SURVIVOR =
+        20, // On the stormy night,
+            // beside the man hurt
+            // in the rockslide.
     // The jar that holds an Elixir.
-    METATILE_BEHAVIOR_KRADENS_COTTAGE_JAR                 = 100
+    METATILE_BEHAVIOR_KRADENS_COTTAGE_JAR = 100
 } VALE_KRADENS_COTTAGE_METATILE_BEHAVIOR;
 
 Sint32                scInit(void);
@@ -144,40 +169,47 @@ extern CUE            ValeKradensCottageStormCues[];
 extern CUE            ValeKradensCottageCuesAfterKalay[];
 extern Uint16         ValeKradensCottageDoorOpens[];
 
-// The placed actors, numbered in the order of ValeKradensCottageActorPlacements. Garet and Jenna,
-// placed between Kraden and Saturos, keep their own slots.
+// The placed actors, numbered in the order of
+// ValeKradensCottageActorPlacements. Garet and Jenna, placed between Kraden and
+// Saturos, keep their own slots.
 typedef enum VALE_KRADENS_COTTAGE_ACTOR_ID
 {
-    // This is a boulder by the fence. It has the sprite of the boulder Lift raises at the Alpine
-    // Crossing (MsgMountainIsaacDidLiftBoulder) and in Gondowan Cave.
+    // This is a boulder by the fence. It has the sprite of the boulder Lift
+    // raises at the Alpine Crossing (MsgMountainIsaacDidLiftBoulder) and in
+    // Gondowan Cave.
     //
-    // Its Lift row runs no script, like ACTOR_RIVER_BOULDER's in gondowan_cave.c. The stormy
-    // night's scripts have no row for it.
+    // Its Lift row runs no script, like ACTOR_RIVER_BOULDER's in
+    // gondowan_cave.c. The stormy night's scripts have no row for it.
     //
-    // Cast on it, Lift's two hands close on it and burst into sparkles. The boulder stays where it
-    // is, and no message follows, since the row answers the cast.
-    ACTOR_FENCE_BOULDER = ACTOR_FIRST_PLACED,
-    // The west rock. "It's a huge rock that Isaac's strength can't even budge."
-    ACTOR_WEST_ROCK,
+    ACTOR_FENCE_BOULDER = ACTOR_FIRST_PLACED, // Cast on it, Lift's two hands
+                                              // close on it and burst into
+                                              // sparkles. The boulder stays
+                                              // where it is, and no message
+                                              // follows, since the row answers
+                                              // the cast.
+    ACTOR_WEST_ROCK,                          // The west rock. "It's a huge
+                                              // rock that Isaac's strength
+                                              // can't even budge."
     ACTOR_EAST_ROCK,
-    // A young man with brown hair who lies by the broken fence on the stormy night.
-    // "Rockslide...destroyed fence... Monsters everywhere..."
-    ACTOR_ROCKSLIDE_SURVIVOR,
-    // A small boy with fair hair, by day, younger than Isaac. "Do you hear those awful growls
-    // coming from the other side of this fence?"
+    ACTOR_ROCKSLIDE_SURVIVOR,                 // A young man with brown hair who
+                                              // lies by the broken fence on the
+                                              // stormy night.
+                                              // "Rockslide...destroyed fence...
+                                              // Monsters everywhere..."
+    // A small boy with fair hair, by day, younger than Isaac. "Do you hear
+    // those awful growls coming from the other side of this fence?"
     ACTOR_BOY_BY_THE_FENCE,
     ACTOR_KRADEN,
     ACTOR_SATUROS,
     ACTOR_MENARDI,
-    // A woman with fair hair, after Kalay. "You must have so many memories of this cottage, don't
-    // you?"
-    ACTOR_COTTAGE_VISITOR
+    ACTOR_COTTAGE_VISITOR // A woman with fair hair, after Kalay. "You must have
+                          // so many memories of this cottage, don't you?"
 } VALE_KRADENS_COTTAGE_ACTOR_ID;
 
 #include "shared/actor_facing.c"
 
-// The front door of Kraden's cottage stands open since Kraden set off, so walking in
-// (METATILE_BEHAVIOR_KRADENS_COTTAGE_DOOR) skips its opening.
+// The front door of Kraden's cottage stands open since Kraden set off, so
+// walking in (METATILE_BEHAVIOR_KRADENS_COTTAGE_DOOR) skips its opening.
 #define FLAG_VALE_KRADENS_DOOR_OPEN FLAG_SCENE_TEMP(0x42)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -195,8 +227,8 @@ const Uint32 *scGetExits(void)
     return ValeKradensCottageExits;
 }
 
-// Returns the one actor placement table for every visit. scInit removes the actors a visit does not
-// use.
+// Returns the one actor placement table for every visit. scInit removes the
+// actors a visit does not use.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     return ValeKradensCottageActorPlacements;
@@ -239,8 +271,8 @@ static inline void scValeKradensCottageWalkTowardLeader(Sint32 companionId)
     scWalkTowardLeader(companionId);
 }
 
-// In Vale by Kraden's cottage, the child at the fence asks whether Isaac hears the growls beyond
-// it.
+// In Vale by Kraden's cottage, the child at the fence asks whether Isaac hears
+// the growls beyond it.
 static void scValeKradensCottageTalkToBoyByTheFence(void)
 {
     Sint32 msg;
@@ -276,8 +308,8 @@ static void scValeKradensCottageTalkToBoyByTheFence(void)
     fdScriptEnd();
 }
 
-// In Vale, talking to Kraden outside his cottage has him talk Isaac, Garet and Jenna into a secret
-// look at Sol Sanctum.
+// In Vale, talking to Kraden outside his cottage has him talk Isaac, Garet and
+// Jenna into a secret look at Sol Sanctum.
 static void scValeKradensCottageKradenPlansSanctumVisit(void)
 {
     ACTOR *leader;
@@ -343,7 +375,8 @@ static void scValeKradensCottageKradenPlansSanctumVisit(void)
         // "That seems to be the case..."
         fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 6);
         // The three are puzzled, and Jenna asks what he means.
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
         fdActorFaceDirection(ACTOR_GARET, FACING_NORTH_NORTHEAST, 0);
@@ -351,17 +384,20 @@ static void scValeKradensCottageKradenPlansSanctumVisit(void)
         fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
         // "Seems to be?"
         fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
-        // Kraden: they spoke of Mt. Aleph and Sol Sanctum as if they had seen them.
+        // Kraden: they spoke of Mt. Aleph and Sol Sanctum as if they had seen
+        // them.
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
         // "Mt. Aleph and Sol Sanctum... They spoke as if they'd seen..."
         fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         fdActorFaceDirection(ACTOR_GARET, FACING_EAST, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 20);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
         fdActorFaceDirection(ACTOR_GARET, FACING_NORTH_NORTHEAST, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHWEST, 0);
-        // Kraden looks from one to another and asks whether that is not strange.
+        // Kraden looks from one to another and asks whether that is not
+        // strange.
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 20);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 40);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 40);
@@ -404,13 +440,16 @@ static void scValeKradensCottageKradenPlansSanctumVisit(void)
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
         fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 16);
-        // Kraden stops them: nothing can be done until what he was told is confirmed.
-        fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        // Kraden stops them: nothing can be done until what he was told is
+        // confirmed.
+        fdActorSetAttachedEffect(
+            ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdActorRunRepeatedMotion(ACTOR_KRADEN, 3);
         fdScriptWait(10);
         // "Wait, everyone!"
         fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 6);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
@@ -429,8 +468,8 @@ static void scValeKradensCottageKradenPlansSanctumVisit(void)
         fdScriptWait(6);
         // "Well, we go confirm it."
         fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
-        // The three start; Garet asks whether he means Sol Sanctum itself, and Jenna thinks it
-        // impossible.
+        // The three start; Garet asks whether he means Sol Sanctum itself, and
+        // Jenna thinks it impossible.
         fdActorJump(ACTOR_PARTY_LEADER, 2, 0);
         fdActorJump(ACTOR_GARET, 2, 0);
         fdActorJump(ACTOR_JENNA, 2, 10);
@@ -450,9 +489,10 @@ static void scValeKradensCottageKradenPlansSanctumVisit(void)
         fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 6);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHWEST, 30);
-        // Kraden asks whether the ban on climbing Mt. Aleph should stop them; either way, they will
-        // only look.
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+        // Kraden asks whether the ban on climbing Mt. Aleph should stop them;
+        // either way, they will only look.
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
         fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 80);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
@@ -483,8 +523,8 @@ static void scValeKradensCottageKradenPlansSanctumVisit(void)
             fdScriptSetMessageId(sneakingMsg + 2);
         }
         fdScriptShowMessageThenWait(ACTOR_GARET, 0, 6);
-        // Jenna makes it their secret; a yes earns the warning not even to tell Isaac's mother, a
-        // no only nods and skips it.
+        // Jenna makes it their secret; a yes earns the warning not even to tell
+        // Isaac's mother, a no only nods and skips it.
         fdScriptSetMessageId(MsgValeJennaOurSecret);
         fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 10);
         fdActorRunRepeatedMotion(ACTOR_JENNA, 1);
@@ -518,7 +558,8 @@ static void scValeKradensCottageKradenPlansSanctumVisit(void)
         fdScriptWait(10);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STILL);
         fdScriptWait(20);
-        // Kraden makes Isaac the leader; Garet and Jenna squabble over who would be nervous.
+        // Kraden makes Isaac the leader; Garet and Jenna squabble over who
+        // would be nervous.
         fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
         fdScriptOpenMessage(ACTOR_KRADEN, 0);
         fdScriptWait(4);
@@ -548,26 +589,30 @@ static void scValeKradensCottageKradenPlansSanctumVisit(void)
         fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHWEST, 20);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 10);
-        // Kraden opens his door and goes in to prepare; the screen closes and the party follows him
-        // through VALE_KRADENS_COTTAGE_TO_COTTAGE_ROOMS_B_MYTHRIL_BAG.
+        // Kraden opens his door and goes in to prepare; the screen closes and
+        // the party follows him through
+        // VALE_KRADENS_COTTAGE_TO_COTTAGE_ROOMS_B_MYTHRIL_BAG.
         sySoundPlay(SE_DOOR_OPEN);
         fdMapGridAnimateMetatiles(ValeKradensCottageDoorOpens, 43, 8);
         fdActorSetSpeed(ACTOR_KRADEN, 1);
         fdActorWalkToAndWait(ACTOR_KRADEN, 232, 218);
         fdActorSetPos(ACTOR_KRADEN, 0, 0);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
-        FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+        FieldStateWork->transition =
+            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
-        syImportScriptSetExitRequest(VALE_KRADENS_COTTAGE_TO_COTTAGE_ROOMS_B_MYTHRIL_BAG);
+        syImportScriptSetExitRequest(
+            VALE_KRADENS_COTTAGE_TO_COTTAGE_ROOMS_B_MYTHRIL_BAG);
         fdScriptEnd();
     }
 }
 
-// In Vale, when the party comes back out of Kraden's cottage, Kraden comes out ready and everyone
-// joins Isaac for Mt. Aleph.
+// In Vale, when the party comes back out of Kraden's cottage, Kraden comes out
+// ready and everyone joins Isaac for Mt. Aleph.
 static void scValeKradensCottageKradenSetsOff(void)
 {
     fdScriptStart();
@@ -577,7 +622,8 @@ static void scValeKradensCottageKradenSetsOff(void)
     fdActorGet(ACTOR_GARET)->facing = FACING_NORTH;
     fdActorGet(ACTOR_JENNA)->facing = FACING_NORTH;
     fdMapGridAnimateMetatiles(ValeKradensCottageDoorOpens, 43, 8);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
@@ -609,7 +655,8 @@ static void scValeKradensCottageKradenSetsOff(void)
     fdActorSetSpeed(ACTOR_GARET, 0.8);
     fdActorSetSpeed(ACTOR_JENNA, 0.8);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
-    // Garet, Jenna and Kraden walk into Isaac and vanish; the strangers are gone too.
+    // Garet, Jenna and Kraden walk into Isaac and vanish; the strangers are
+    // gone too.
     scValeKradensCottageWalkTowardLeader(ACTOR_GARET);
     scValeKradensCottageWalkTowardLeader(ACTOR_JENNA);
     scValeKradensCottageWalkTowardLeader(ACTOR_KRADEN);
@@ -630,7 +677,8 @@ static void scValeKradensCottageKradenSetsOff(void)
     fdScriptEnd();
 }
 
-// In Vale, walking into Kraden's cottage opens the door, unless Kraden left it open.
+// In Vale, walking into Kraden's cottage opens the door, unless Kraden left it
+// open.
 static void scValeKradensCottageEnterCottage(void)
 {
     if (gmFlagGet(FLAG_VALE_KRADENS_DOOR_OPEN) == 0)
@@ -642,8 +690,8 @@ static void scValeKradensCottageEnterCottage(void)
     syImportScriptSetExitRequest(VALE_KRADENS_COTTAGE_TO_COTTAGE_ROOMS_B_NORTH);
 }
 
-// In Vale on the way to Kraden's cottage, Isaac, Garet and Jenna walk past two strangers and
-// overhear them.
+// In Vale on the way to Kraden's cottage, Isaac, Garet and Jenna walk past two
+// strangers and overhear them.
 static void scValeKradensCottageMeetSaturosAndMenardi(void)
 {
     ACTOR *actor;
@@ -665,7 +713,8 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
 
     // Isaac hurries forward and Garet and Jenna step out beside him.
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.2);
-    fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+    fdActorShowEmote(
+        ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 392, 328);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 10);
 
@@ -695,7 +744,8 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     fdScriptWait(20);
     sySoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
 
-    // Saturos and Menardi talk of the elders and of using Kraden, stubborn and cunning as he is.
+    // Saturos and Menardi talk of the elders and of using Kraden, stubborn and
+    // cunning as he is.
     fdActorSetAnimationAndWait(ACTOR_SATUROS, ANIM_SHAKE_HEAD);
     fdActorSetAnimation(ACTOR_SATUROS, ANIM_SHAKE_HEAD);
     // "The elders of Vale must not permit anyone to enter it, not..."
@@ -716,7 +766,8 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     fdActorSetAnimationAndWait(ACTOR_MENARDI, ANIM_SHAKE_HEAD);
     // "If he won't go willingly, then we can always..."
     fdScriptShowMessageThenWait(ACTOR_MENARDI, 0, 6);
-    // They sense they are watched; Saturos looks about, and both walk round to face the party.
+    // They sense they are watched; Saturos looks about, and both walk round to
+    // face the party.
     fdActorShowEmote(ACTOR_SATUROS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorRunRepeatedMotion(ACTOR_SATUROS, 2);
     fdScriptWait(20);
@@ -740,8 +791,8 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     fdActorSetAnimation(ACTOR_MENARDI, ANIM_STILL);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_MENARDI, FACING_NORTH_NORTHEAST, 30);
-    // Saturos demands what they are doing; Garet throws it back; Menardi asks whether they were
-    // eavesdropping.
+    // Saturos demands what they are doing; Garet throws it back; Menardi asks
+    // whether they were eavesdropping.
     fdActorRunRepeatedMotion(ACTOR_SATUROS, 2);
     // "You there! What are you doing?"
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 10);
@@ -756,19 +807,23 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
         // "Oh ho! Well... I can't permit you to continue your spying."
-        fdScriptSetMessageId(MsgValeTheyKnowLittleOfThe + EAVESDROP_MENARDI_FORBIDS_SPYING);
+        fdScriptSetMessageId(MsgValeTheyKnowLittleOfThe
+                             + EAVESDROP_MENARDI_FORBIDS_SPYING);
     }
     else
     {
         // "Hmph! I guess that I should take you at your word..."
-        fdScriptSetMessageId(MsgValeTheyKnowLittleOfThe + EAVESDROP_MENARDI_TAKES_WORD);
+        fdScriptSetMessageId(MsgValeTheyKnowLittleOfThe
+                             + EAVESDROP_MENARDI_TAKES_WORD);
     }
 
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MENARDI, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_MENARDI, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
 
-    // Garet accuses them of sneaking around; Menardi guesses Kraden's engagement was with the
-    // children, and Jenna says they are off to meet him.
+    // Garet accuses them of sneaking around; Menardi guesses Kraden's
+    // engagement was with the children, and Jenna says they are off to meet
+    // him.
     fdScriptSetMessageId(MsgValeYoureTheOnesSneakingAround);
     // "Hey, you're the ones who were sneaking around!"
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 20);
@@ -786,7 +841,8 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
     // "Yeah, we're off to meet him right now."
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
-    // Saturos asks whether their appointment is important enough to drive the strangers away.
+    // Saturos asks whether their appointment is important enough to drive the
+    // strangers away.
     fdActorRunRepeatedMotion(ACTOR_SATUROS, 2);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTHWEST, 20);
     // "And this appointment is important enough to drive us away?"
@@ -795,12 +851,14 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
         // "Pfeh! If your errand is more important than our own, then..."
-        fdScriptSetMessageId(MsgValeYoureTheOnesSneakingAround + APPOINTMENT_SATUROS_GIVES_WAY);
+        fdScriptSetMessageId(MsgValeYoureTheOnesSneakingAround
+                             + APPOINTMENT_SATUROS_GIVES_WAY);
     }
     else
     {
         // "Nevertheless, Kraden sent us away. He awaits you."
-        fdScriptSetMessageId(MsgValeYoureTheOnesSneakingAround + APPOINTMENT_KRADEN_SENT_THEM_AWAY);
+        fdScriptSetMessageId(MsgValeYoureTheOnesSneakingAround
+                             + APPOINTMENT_KRADEN_SENT_THEM_AWAY);
     }
 
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
@@ -811,8 +869,8 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     fdActorFaceActor(ACTOR_SATUROS, ACTOR_JENNA, 30);
     fdActorShowEmote(ACTOR_SATUROS, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 80);
     fdActorSetAnimationAndWait(ACTOR_SATUROS, ANIM_SHAKE_HEAD);
-    // Saturos lets them go; Jenna is surprised and Menardi doubts him, but he sees no reason to
-    // delay the children.
+    // Saturos lets them go; Jenna is surprised and Menardi doubts him, but he
+    // sees no reason to delay the children.
     fdScriptSetMessageId(MsgValeSaturosGo);
     // "Go..."
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 6);
@@ -861,8 +919,8 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     fdActorSetAnimation(ACTOR_SATUROS, ANIM_STILL);
     fdActorSetAnimation(ACTOR_MENARDI, ANIM_STILL);
     fdScriptWait(20);
-    // Garet: let's go. The village music returns and Garet and Jenna walk back into Isaac; the
-    // strangers keep turning to watch him.
+    // Garet: let's go. The village music returns and Garet and Jenna walk back
+    // into Isaac; the strangers keep turning to watch him.
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     // "Let's... Let's go, Isaac."
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 10);
@@ -880,10 +938,12 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     fdActorWaitForMoveById(ACTOR_JENNA);
     fdActorSetPos(ACTOR_JENNA, 0, 0);
     scFieldActorWatchAndStartScript(ACTOR_SATUROS,
-                                    ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
+                                    ACTOR_WATCH_KEEP_MOTION
+                                        | ACTOR_PARTY_LEADER,
                                     ValeKradensCottageFaceTargetActions);
     scFieldActorWatchAndStartScript(ACTOR_MENARDI,
-                                    ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
+                                    ACTOR_WATCH_KEEP_MOTION
+                                        | ACTOR_PARTY_LEADER,
                                     ValeKradensCottageFaceTargetActions);
     gmPlayMusic();
     fdScriptEnd();
@@ -898,7 +958,8 @@ static void scValeKradensCottageOverhearKraden(void)
     {
         fdScriptStart();
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
-        // Kraden wonders aloud who they were, while Garet and Jenna step out of Isaac behind him.
+        // Kraden wonders aloud who they were, while Garet and Jenna step out of
+        // Isaac behind him.
         fdScriptSetMessageId(MsgValeWho);
         // "Just who were they?"
         fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -920,8 +981,8 @@ static void scValeKradensCottageOverhearKraden(void)
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHWEST, 0);
         fdActorFaceDirection(ACTOR_GARET, FACING_NORTH_NORTHWEST, 0);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH_NORTHWEST, 0);
-        // The camera goes up to the door. Pacing, Kraden says they know more of Sol Sanctum than
-        // Vale's elders.
+        // The camera goes up to the door. Pacing, Kraden says they know more of
+        // Sol Sanctum than Vale's elders.
         fdCameraMoveTo(232, CAMERA_KEEP, 240, 1);
         fdCameraWaitForMove();
         fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 20);
@@ -939,8 +1000,8 @@ static void scValeKradensCottageOverhearKraden(void)
         fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 10);
         // "And what were they saying about the elements?"
         fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
-        // He turns over what they said of the elements and the Elemental Stars, things even he does
-        // not know.
+        // He turns over what they said of the elements and the Elemental Stars,
+        // things even he does not know.
         fdActorWalkToAndWait(ACTOR_KRADEN, 248, 232);
         fdScriptWait(40);
         fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
@@ -971,12 +1032,14 @@ static void scValeKradensCottageOverhearKraden(void)
     }
 }
 
-// Arriving in Kraden's part of Vale places the actors for the storm or for the day, and plays the
-// arrival from the cottage.
+// Arriving in Kraden's part of Vale places the actors for the storm or for the
+// day, and plays the arrival from the cottage.
 Sint32 scInit(void)
 {
-    if (MainRoutineStateWork.entrance == VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_UNUSED
-        || MainRoutineStateWork.entrance == VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_EAST)
+    if (MainRoutineStateWork.entrance
+            == VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_UNUSED
+        || MainRoutineStateWork.entrance
+               == VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_EAST)
     {
         gmFlagClear(FLAG_SHOW_AREA_NAME);
     }
@@ -998,9 +1061,11 @@ Sint32 scInit(void)
         fdActorGet(ACTOR_FENCE_BOULDER)->collisionFlags |= ACTOR_NOT_TARGETED;
         fdActorSetPos(ACTOR_ROCKSLIDE_SURVIVOR, 83, 265);
         fdActorWalkToAndWait(ACTOR_ROCKSLIDE_SURVIVOR, 83, 273);
-        fdActorSetAnimation(ACTOR_ROCKSLIDE_SURVIVOR, YOUNG_MAN_WITH_BROWN_HAIR_ANIMATION_LIE);
+        fdActorSetAnimation(ACTOR_ROCKSLIDE_SURVIVOR,
+                            YOUNG_MAN_WITH_BROWN_HAIR_ANIMATION_LIE);
         fdActorGet(ACTOR_ROCKSLIDE_SURVIVOR)->radius = 12;
-        fdActorSetScript(ACTOR_ROCKSLIDE_SURVIVOR, ValeKradensCottageRockslideSurvivorSquashes);
+        fdActorSetScript(ACTOR_ROCKSLIDE_SURVIVOR,
+                         ValeKradensCottageRockslideSurvivorSquashes);
         if (gmFlagGet(FLAG_VALE_ROCKSLIDE_SURVIVOR_ESCAPED) != 0)
         {
             fdActorSetPos(ACTOR_ROCKSLIDE_SURVIVOR, 0, 0);
@@ -1022,7 +1087,8 @@ Sint32 scInit(void)
         fdScriptStart();
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
         {
-            if (MainRoutineStateWork.entrance == VALE_KRADENS_COTTAGE_FROM_COTTAGE_ROOMS_B_SOUTH)
+            if (MainRoutineStateWork.entrance
+                == VALE_KRADENS_COTTAGE_FROM_COTTAGE_ROOMS_B_SOUTH)
             {
                 scValeKradensCottageKradenSetsOff();
             }
@@ -1039,12 +1105,14 @@ Sint32 scInit(void)
             {
                 fdActorSetPos(ACTOR_SATUROS, 392, 376);
                 fdActorSetPos(ACTOR_MENARDI, 376, 376);
-                scFieldActorWatchAndStartScript(ACTOR_SATUROS,
-                                                ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
-                                                ValeKradensCottageFaceTargetActions);
-                scFieldActorWatchAndStartScript(ACTOR_MENARDI,
-                                                ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
-                                                ValeKradensCottageFaceTargetActions);
+                scFieldActorWatchAndStartScript(
+                    ACTOR_SATUROS,
+                    ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
+                    ValeKradensCottageFaceTargetActions);
+                scFieldActorWatchAndStartScript(
+                    ACTOR_MENARDI,
+                    ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
+                    ValeKradensCottageFaceTargetActions);
             }
         }
         if (gmFlagGet(FLAG_KALAY_REACHED) != 0)
@@ -1056,7 +1124,8 @@ Sint32 scInit(void)
     return 0;
 }
 
-// In Vale on the stormy night, the man hurt in the rockslide asks whether he will die.
+// In Vale on the stormy night, the man hurt in the rockslide asks whether he
+// will die.
 static void scValeKradensCottageTalkToRockslideSurvivor(void)
 {
     ACTOR *leader;
@@ -1078,12 +1147,14 @@ static void scValeKradensCottageTalkToRockslideSurvivor(void)
             fdScriptStart();
             fdActorStop(ACTOR_ROCKSLIDE_SURVIVOR);
             fdActorRunRepeatedMotion(ACTOR_ROCKSLIDE_SURVIVOR, 1);
-            // He gasps out the rockslide and the monsters; Isaac and Garet hurry over to him.
+            // He gasps out the rockslide and the monsters; Isaac and Garet
+            // hurry over to him.
             msg = MsgValeRockslideDestroyedFence;
             fdScriptSetMessageId(msg);
             // "Rockslide...destroyed fence... Monsters everywhere..."
             fdScriptShowMessageThenWait(ACTOR_ROCKSLIDE_SURVIVOR, 0, 20);
-            fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+            fdActorShowEmote(
+                ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
             fdCameraMoveTo(98, CAMERA_KEEP, 283, 1);
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 94, 293);
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHWEST, 0);
@@ -1096,8 +1167,9 @@ static void scValeKradensCottageTalkToRockslideSurvivor(void)
             fdActorFaceDirection(ACTOR_GARET, FACING_NORTHWEST, 40);
             fdActorRunRepeatedMotion(ACTOR_ROCKSLIDE_SURVIVOR, 2);
             fdScriptWait(40);
-            // He asks whether he will die. Yes: he gives up and tells them to save themselves. "I'm
-            // hurt pretty badly... Do you think I'll die?"
+            // He asks whether he will die. Yes: he gives up and tells them to
+            // save themselves. "I'm hurt pretty badly... Do you think I'll
+            // die?"
             fdScriptOpenMessage(ACTOR_ROCKSLIDE_SURVIVOR, 0);
             if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
             {
@@ -1110,41 +1182,51 @@ static void scValeKradensCottageTalkToRockslideSurvivor(void)
             }
             else
             {
-                // No: he laments, then jumps up, finds he is not hurt at all, and warns them of the
-                // monsters on the way to the plaza.
+                // No: he laments, then jumps up, finds he is not hurt at all,
+                // and warns them of the monsters on the way to the plaza.
                 fdActorRunRepeatedMotion(ACTOR_ROCKSLIDE_SURVIVOR, 2);
                 fdScriptWait(20);
                 fdScriptSetMessageId(msg + 3);
                 // "This is awful. I'm left here for the monsters to..."
                 fdScriptShowMessageThenWait(ACTOR_ROCKSLIDE_SURVIVOR, 0, 40);
-                fdActorFaceActor(ACTOR_ROCKSLIDE_SURVIVOR, ACTOR_PARTY_LEADER, 0);
+                fdActorFaceActor(
+                    ACTOR_ROCKSLIDE_SURVIVOR, ACTOR_PARTY_LEADER, 0);
                 fdActorSetAnimation(ACTOR_ROCKSLIDE_SURVIVOR, ANIM_STAND);
                 fdActorJump(ACTOR_ROCKSLIDE_SURVIVOR, 4, 40);
-                fdActorSetAnimation(ACTOR_ROCKSLIDE_SURVIVOR,
-                                    YOUNG_MAN_WITH_BROWN_HAIR_ANIMATION_LOOK_HIMSELF_OVER);
-                fdActorShowEmote(ACTOR_ROCKSLIDE_SURVIVOR, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
+                fdActorSetAnimation(
+                    ACTOR_ROCKSLIDE_SURVIVOR,
+                    YOUNG_MAN_WITH_BROWN_HAIR_ANIMATION_LOOK_HIMSELF_OVER);
+                fdActorShowEmote(ACTOR_ROCKSLIDE_SURVIVOR,
+                                 EMOTE_IN_FRONT | EMOTE_QUESTION,
+                                 40);
                 // "Wait... That's strange... I'm not hurt at all!"
                 fdScriptShowMessageThenWait(ACTOR_ROCKSLIDE_SURVIVOR, 0, 10);
                 fdActorSetAnimation(ACTOR_ROCKSLIDE_SURVIVOR, ANIM_STAND);
                 fdScriptWait(10);
                 fdActorSetAnimationAndWait(ACTOR_ROCKSLIDE_SURVIVOR, ANIM_NOD);
-                // "But I'm serious about the monsters, so be careful on your..."
+                // "But I'm serious about the monsters, so be careful on
+                // your..."
                 fdScriptShowMessageThenWait(ACTOR_ROCKSLIDE_SURVIVOR, 0, 10);
                 fdActorSetAnimationAndWait(ACTOR_ROCKSLIDE_SURVIVOR, ANIM_NOD);
-                scFieldActorWatchAndStartScript(ACTOR_PARTY_LEADER,
-                                                ACTOR_WATCH_KEEP_MOTION | ACTOR_ROCKSLIDE_SURVIVOR,
-                                                ValeKradensCottageFaceTargetActions);
-                scFieldActorWatchAndStartScript(ACTOR_GARET,
-                                                ACTOR_WATCH_KEEP_MOTION | ACTOR_ROCKSLIDE_SURVIVOR,
-                                                ValeKradensCottageFaceTargetActions);
-                fdActorRunScriptAndWait(ACTOR_ROCKSLIDE_SURVIVOR,
-                                        ValeKradensCottageRockslideSurvivorEscapeActions);
+                scFieldActorWatchAndStartScript(
+                    ACTOR_PARTY_LEADER,
+                    ACTOR_WATCH_KEEP_MOTION | ACTOR_ROCKSLIDE_SURVIVOR,
+                    ValeKradensCottageFaceTargetActions);
+                scFieldActorWatchAndStartScript(
+                    ACTOR_GARET,
+                    ACTOR_WATCH_KEEP_MOTION | ACTOR_ROCKSLIDE_SURVIVOR,
+                    ValeKradensCottageFaceTargetActions);
+                fdActorRunScriptAndWait(
+                    ACTOR_ROCKSLIDE_SURVIVOR,
+                    ValeKradensCottageRockslideSurvivorEscapeActions);
                 fdActorStop(ACTOR_PARTY_LEADER);
                 fdActorStop(ACTOR_GARET);
                 fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
                 fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH, 60);
-                fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
-                fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 120);
+                fdActorShowEmote(
+                    ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+                fdActorShowEmote(
+                    ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 120);
                 gmFlagSet(FLAG_VALE_ROCKSLIDE_SURVIVOR_ESCAPED);
             }
             // Garet walks back into Isaac.
@@ -1161,8 +1243,9 @@ static void scValeKradensCottageFightFirstMonster(void)
 
     fdScriptStart();
 
-    state                  = FieldStateWork;
-    state->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+    state = FieldStateWork;
+    state->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     state->transitionFrame = 64;
 
     gmFlagSet(FLAG_VALE_STORM_FIRST_MONSTER_FOUGHT);
@@ -1178,8 +1261,9 @@ static void scValeKradensCottageFightSecondMonster(void)
 
     fdScriptStart();
 
-    state                  = FieldStateWork;
-    state->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+    state = FieldStateWork;
+    state->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     state->transitionFrame = 64;
 
     gmFlagSet(FLAG_VALE_STORM_SECOND_MONSTER_FOUGHT);
@@ -1188,15 +1272,15 @@ static void scValeKradensCottageFightSecondMonster(void)
     fdScriptEnd();
 }
 
-// A villager at Kraden's cottage asks Isaac about his memories of it. This is in Vale after the
-// party has reached Kalay.
+// A villager at Kraden's cottage asks Isaac about his memories of it. This is
+// in Vale after the party has reached Kalay.
 static void scValeKradensCottageTalkToCottageVisitor(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgValeMemoriesOfThisCottage);
-    // "You must have so many memories of this cottage, don't you?" Yes: "I thought so. You used to
-    // visit Kraden a lot, Isaac." No: "I understand. You don't have time to dwell on old
-    // memories..."
+    // "You must have so many memories of this cottage, don't you?" Yes: "I
+    // thought so. You used to visit Kraden a lot, Isaac." No: "I understand.
+    // You don't have time to dwell on old memories..."
     fdScriptAskYesNo(ACTOR_COTTAGE_VISITOR, 0);
     fdScriptEnd();
 }
@@ -1214,7 +1298,8 @@ Sint32 ValeKradensCottageRockslideSurvivorEscapeActions[] = {
     SC_END,
 };
 
-// The survivor squashes flat and recovers every 68 ticks as he lies by the fence.
+// The survivor squashes flat and recovers every 68 ticks as he lies by the
+// fence.
 Sint32 ValeKradensCottageRockslideSurvivorSquashes[] = {
     SC_ADD(SW_SCALE_Y, -toFIXED(1) / 16),
     SC_ADD(SW_SCALE_X, toFIXED(1) / 32),
@@ -1241,7 +1326,15 @@ Sint32 ValeKradensCottageFaceTargetActions[] = {
 };
 
 SCENE_ENTRANCE ValeKradensCottageEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 228, 0, 172, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 228,
+     0, 172,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {VALE_KRADENS_COTTAGE_FROM_VALE_NORTH,
      CONDITION_ALWAYS, 454,
      0, 290,
@@ -1301,8 +1394,12 @@ SCENE_ENTRANCE ValeKradensCottageEntrances[] = {
 
 Uint32 ValeKradensCottageExits[] = {
     SCENE_EXITS(ValeKradensCottage),
-    SCENE_EXIT(VALE_KRADENS_COTTAGE_TO_VALE_NORTH, Vale, VALE_FROM_VALE_KRADENS_COTTAGE_NORTH),
-    SCENE_EXIT(VALE_KRADENS_COTTAGE_TO_VALE_SOUTH, Vale, VALE_FROM_VALE_KRADENS_COTTAGE_SOUTH),
+    SCENE_EXIT(VALE_KRADENS_COTTAGE_TO_VALE_NORTH,
+               Vale,
+               VALE_FROM_VALE_KRADENS_COTTAGE_NORTH),
+    SCENE_EXIT(VALE_KRADENS_COTTAGE_TO_VALE_SOUTH,
+               Vale,
+               VALE_FROM_VALE_KRADENS_COTTAGE_SOUTH),
     SCENE_EXIT(VALE_KRADENS_COTTAGE_TO_COTTAGE_ROOMS_B_NORTH,
                CottageRoomsB,
                COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_NORTH),
@@ -1428,8 +1525,8 @@ CUE ValeKradensCottageCuesAfterKalay[] = {
 };
 // clang-format on
 
-// The cottage's arched front door opening. It is two pictures from the layout's metatiles below the
-// village, drawn over the closed door on the middle layer.
+// The cottage's arched front door opening. It is two pictures from the layout's
+// metatiles below the village, drawn over the closed door on the middle layer.
 Uint16 ValeKradensCottageDoorOpens[] = {
     MAP_EDIT_STEP_ROW(2, 36, 2, 2, 1),
     MAP_EDIT_STEP_ROW(4, 36, 2, 2, 1),

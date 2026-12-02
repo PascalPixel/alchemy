@@ -1,5 +1,5 @@
-// The Atmel chip's settings: as the other chips see it, in 4 KB sectors, and as its own functions
-// work, in 128-byte ones.
+// The Atmel chip's settings: as the other chips see it, in 4 KB sectors, and as
+// its own functions work, in 128-byte ones.
 
 #include "types.h"
 #include "sdk/flash.h"
@@ -28,16 +28,16 @@ const struct FlashSetupInfo Flash_ChipAtmel = {
     .eraseSector = EraseAtmelFlashBlock,
     .wait        = WaitForFlashWrite,
     .maxTime     = (u16 *)Flash_MaxTimeAtmel,
-    .type        = {.romSize = 65536,
-                    .sector  = {.size = 4096, .shift = 12, .count = 16, .top = 0},
-                    .wait    = {3, 3},
-                    .id      = {.joined = FLASH_ID_ATMEL}},
+    .type = {.romSize = 65536,
+             .sector  = {.size = 4096, .shift = 12, .count = 16, .top = 0},
+             .wait    = {3, 3},
+             .id      = {.joined = FLASH_ID_ATMEL}},
 };
 
 // The Atmel chip in its own 128-byte sectors, which its functions work in.
 const struct FlashSetupInfo Flash_ChipAtmelLayout = {
-    // ProgramAtmelFlashSector takes its sector as a word and its source as const, unlike the slot's
-    // type.
+    // ProgramAtmelFlashSector takes its sector as a word and its source as
+    // const, unlike the slot's type.
     .program     = (u16 (*)(u16, u8 *))ProgramAtmelFlashSector,
     .eraseChip   = EraseAtmelFlashChip,
     .eraseSector = EraseAtmelFlashSector,

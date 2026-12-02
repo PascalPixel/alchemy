@@ -1,49 +1,58 @@
-// Ship rooms (SceneIdShipRooms): the rooms below the decks of the Tolbi-bound ship, on its voyage
-// across the Karagol Sea from Kalay to Tolbi. The deck and the mast are tolbi_ship_deck.c and the
-// mast's own scene; the voyage moves between all three.
+// Ship rooms (SceneIdShipRooms): the rooms below the decks of the Tolbi-bound
+// ship, on its voyage across the Karagol Sea from Kalay to Tolbi. The deck and
+// the mast are tolbi_ship_deck.c and the mast's own scene; the voyage moves
+// between all three.
 //
 // The map is four rooms, one camera box each:
 //
-// - The passengers' room, the hold where the Colosso tour group waits, down the stairs from the
-//   deck. A ladder behind a railing on its west side goes down to the rowing deck, a travelling
-//   Healer stands in its south-east corner, and a barrel beside the stairs holds 23 coins.
-// - The cargo hold, down its own stairs in the middle of the ship, where a barrel holds a Lucky
-//   Medal.
-// - The rowing deck under the passengers' room: eight oarsmen in red bandanas at their seats, two
-//   by two, a drummer keeping time and a crewman.
+// - The passengers' room, the hold where the Colosso tour group waits, down the
+//   stairs from the deck. A ladder behind a railing on its west side goes down
+//   to the rowing deck, a travelling Healer stands in its south-east corner,
+//   and a barrel beside the stairs holds 23 coins.
+// - The cargo hold, down its own stairs in the middle of the ship, where a
+//   barrel holds a Lucky Medal.
+// - The rowing deck under the passengers' room: eight oarsmen in red bandanas
+//   at their seats, two by two, a drummer keeping time and a crewman.
 // - The captain's cabin, where a jar holds a Nut.
 //
 // In story order:
 //
-// - At Kalay the ship waits for its relief from Tolbi. Walking into the passengers' room once the
-//   tour group is aboard, Isaac overhears Ouranos, a huge warrior bound for Colosso who "can't
-//   stand water", threaten to go ashore; he and his friend Sean storm off to make the captain sail
-//   (scShipRoomsWatchWarriorsStormOff). If Isaac has not yet overheard the captain, Kaja and a
-//   crewman talk over the delay on deck, he hears it on stepping into the cabin
-//   (scShipRoomsWatchCrewWonderAtDelay). With the warriors there, the captain agrees to sail, then
-//   finds his lucky anchor charm gone and will not leave without it
-//   (scShipRoomsDiscussLaunchingWithoutAnchor). The crewman hid it on top of the mast. Giving the
-//   Anchor Charm back (scShipRoomsReturnLuckyAnchor) gets Isaac's party asked to guard the oarsmen,
-//   and on the rowing deck Kaja tells them the ship sails without its relief.
-// - The voyage: the captain raises the charm and casts off, Kaja calls the oarsmen to row, and
-//   three times monsters come aboard and attack the rowing deck. Isaac fights them there, and after
-//   each battle an oarsman lies hurt, so Isaac must ask a passenger in the passengers' room to row
-//   in his place. Each answers in his or her own way, and whoever agrees follows Isaac down to the
-//   empty seat. Kaja warns that the two teams of rowers must be balanced; the choices decide
-//   whether the ship keeps its course.
-// - The Kraken: the ship rocks badly, and the crew calls Isaac up on deck to fight a huge sea
-//   monster.
-// - If the rowers were badly chosen the ship strays off course to an island, Crossbone Isle, and
-//   waits there while the tour group argues about going ashore. Back on board, Kaja has the left
-//   and right teams change sides and the ship sets off for Tolbi.
-// - A defeat at sea brings the party back to the passengers' room with the voyage's flags cleared,
-//   to start the crossing over.
+// - At Kalay the ship waits for its relief from Tolbi. Walking into the
+//   passengers' room once the tour group is aboard, Isaac overhears Ouranos, a
+//   huge warrior bound for Colosso who "can't stand water", threaten to go
+//   ashore; he and his friend Sean storm off to make the captain sail
+//   (scShipRoomsWatchWarriorsStormOff). If Isaac has not yet overheard the
+//   captain, Kaja and a crewman talk over the delay on deck, he hears it on
+//   stepping into the cabin (scShipRoomsWatchCrewWonderAtDelay). With the
+//   warriors there, the captain agrees to sail, then finds his lucky anchor
+//   charm gone and will not leave without it
+//   (scShipRoomsDiscussLaunchingWithoutAnchor). The crewman hid it on top of
+//   the mast. Giving the Anchor Charm back (scShipRoomsReturnLuckyAnchor) gets
+//   Isaac's party asked to guard the oarsmen, and on the rowing deck Kaja tells
+//   them the ship sails without its relief.
+// - The voyage: the captain raises the charm and casts off, Kaja calls the
+//   oarsmen to row, and three times monsters come aboard and attack the rowing
+//   deck. Isaac fights them there, and after each battle an oarsman lies hurt,
+//   so Isaac must ask a passenger in the passengers' room to row in his place.
+//   Each answers in his or her own way, and whoever agrees follows Isaac down
+//   to the empty seat. Kaja warns that the two teams of rowers must be
+//   balanced; the choices decide whether the ship keeps its course.
+// - The Kraken: the ship rocks badly, and the crew calls Isaac up on deck to
+//   fight a huge sea monster.
+// - If the rowers were badly chosen the ship strays off course to an island,
+//   Crossbone Isle, and waits there while the tour group argues about going
+//   ashore. Back on board, Kaja has the left and right teams change sides and
+//   the ship sets off for Tolbi.
+// - A defeat at sea brings the party back to the passengers' room with the
+//   voyage's flags cleared, to start the crossing over.
 //
-// Which actors stand in each room, and which talk and search rows they have, depend on the room
-// entered and the stage of the voyage. The cutscenes are played from scInit by the entrance the
-// other ship scenes send the party in by, and share the operations of scShipRoomsRunScriptCommand.
-// Each cutscene speaks its lines in their order in the text (FieldStateWork->msg). Where a yes or
-// no parts the talk, a branch steps the message on past the other branch's lines.
+// Which actors stand in each room, and which talk and search rows they have,
+// depend on the room entered and the stage of the voyage. The cutscenes are
+// played from scInit by the entrance the other ship scenes send the party in
+// by, and share the operations of scShipRoomsRunScriptCommand. Each cutscene
+// speaks its lines in their order in the text (FieldStateWork->msg). Where a
+// yes or no parts the talk, a branch steps the message on past the other
+// branch's lines.
 
 #include "ability_ids.h"
 #include "item_ids.h"
@@ -102,64 +111,73 @@ extern CUE            ShipRoomsRowingDeckCuesArrived[];
 // The visible anchor charm has been created this visit.
 #define FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED FLAG_SCENE_TEMP(0x00)
 
-// Operations shared by the captain's quarters, passenger hold and rowing-deck scripts
-// (scShipRoomsRunScriptCommand), with what each takes as its arg and opt.
+// Operations shared by the captain's quarters, passenger hold and rowing-deck
+// scripts (scShipRoomsRunScriptCommand), with what each takes as its arg and
+// opt.
 typedef enum SHIP_SCRIPT_COMMAND
 {
-    // The leader and Ivan face east, Garet and Mia west; then wait opt ticks.
-    SHIP_FACE_PARTY_EAST_AND_WEST,
-    // The party faces the heading arg; then wait opt ticks.
-    SHIP_FACE_PARTY,
-    // The party nods, waiting for Mia's nod to end if arg; then opt ticks.
-    SHIP_PARTY_NOD,
-    // Each of the party shows its attached effect once; then wait opt ticks (arg is not read).
-    SHIP_SHOW_PARTY_EMOTE,
-    // The oarsmen of the first arg seats, in the order of ROWING_DECK_SEAT, leave them to the
-    // passengers chosen.
-    SHIP_HIDE_FIRST_OARSMEN,
-    // Actor arg rows, at animation speed opt.
-    SHIP_START_ROWING_ANIMATION,
-    // Actor arg rows facing the other way, at animation speed opt.
-    SHIP_START_MIRRORED_ROWING_ANIMATION,
-    // Actor arg takes its rowing pose, held still unless opt.
-    SHIP_SET_SELECTED_ROWER_POSE,
-    // The screen opens, waiting for it if arg (opt is not read).
-    SHIP_OPEN_SCREEN,
-    // The screen closes, then the party takes exit arg if it is not 0.
-    SHIP_CLOSE_SCREEN,
-    // The companions are placed, the chosen passengers take their seats and the party stands
-    // together on the rowing deck, facing south.
-    SHIP_SETUP_ROWING_PARTY,
-    // The oarsmen of the back four seats stand at them, and of SEAT_SECOND_EAST too if arg (while
-    // no passenger has taken it), and the oars are put back beside the seats.
-    SHIP_RESTORE_ROWING_DECK_POSES,
-    // Actor arg stands, facing south-southeast if opt, else south-southwest.
-    SHIP_RESTORE_ROWER_POSE,
-    // Everyone in the captain's cabin but the captain goes.
-    SHIP_HIDE_ALL_BUT_CAPTAIN,
+    SHIP_FACE_PARTY_EAST_AND_WEST,        // The leader and Ivan face east,
+                                          // Garet and Mia west; then wait opt
+                                          // ticks.
+    SHIP_FACE_PARTY,                      // The party faces the heading arg;
+                                          // then wait opt ticks.
+    SHIP_PARTY_NOD,                       // The party nods, waiting for Mia's
+                                          // nod to end if arg; then opt ticks.
+    SHIP_SHOW_PARTY_EMOTE,                // Each of the party shows its
+                                          // attached effect once; then wait opt
+                                          // ticks (arg is not read).
+    SHIP_HIDE_FIRST_OARSMEN,              // The oarsmen of the first arg seats,
+                                          // in the order of ROWING_DECK_SEAT,
+                                          // leave them to the passengers
+                                          // chosen.
+    SHIP_START_ROWING_ANIMATION,          // Actor arg rows, at animation speed
+                                          // opt.
+    SHIP_START_MIRRORED_ROWING_ANIMATION, // Actor arg rows facing the other
+                                          // way, at animation speed opt.
+    SHIP_SET_SELECTED_ROWER_POSE,         // Actor arg takes its rowing pose,
+                                          // held still unless opt.
+    SHIP_OPEN_SCREEN,                     // The screen opens, waiting for it if
+                                          // arg (opt is not read).
+    SHIP_CLOSE_SCREEN,                    // The screen closes, then the party
+                                          // takes exit arg if it is not 0.
+    SHIP_SETUP_ROWING_PARTY,              // The companions are placed, the
+                                          // chosen passengers take their seats
+                                          // and the party stands together on
+                                          // the rowing deck, facing south.
+    SHIP_RESTORE_ROWING_DECK_POSES,       // The oarsmen of the back four seats
+                                          // stand at them, and of
+                                          // SEAT_SECOND_EAST too if arg (while
+                                          // no passenger has taken it), and the
+                                          // oars are put back beside the seats.
+    SHIP_RESTORE_ROWER_POSE,              // Actor arg stands, facing
+                                          // south-southeast if opt, else
+                                          // south-southwest.
+    SHIP_HIDE_ALL_BUT_CAPTAIN,            // Everyone in the captain's cabin but
+                                          // the captain goes.
     SHIP_HIDE_OURANOS_AND_SEAN,
-    // The view goes to the captain in his cabin, with the anchor charm if arg, opening the screen
-    // if opt.
-    SHIP_SETUP_CAPTAINS_QUARTERS,
-    // Only Kaja stands on the rowing deck, by the stairs.
-    SHIP_SETUP_RECRUITMENT_DECK,
+    SHIP_SETUP_CAPTAINS_QUARTERS,         // The view goes to the captain in his
+                                          // cabin, with the anchor charm if
+                                          // arg, opening the screen if opt.
+    SHIP_SETUP_RECRUITMENT_DECK,          // Only Kaja stands on the rowing
+                                          // deck, by the stairs.
     SHIP_HIDE_OARS,
-    // Five passengers take their places in the hold, and Ouranos and Sean go.
-    SHIP_SETUP_PASSENGER_HOLD,
-    // The crew and oarsmen take their places as the monsters strike, actors arg and opt among them
-    // at the west seats.
-    SHIP_SETUP_MONSTER_ENCOUNTER,
-    // Clears the flags arg to opt.
-    SHIP_CLEAR_FLAG_RANGE,
-    // Clears every seat's chosen rower and the attacks' flags.
-    SHIP_CLEAR_ROWING_SELECTIONS,
-    // The companions go and the third oarsman trembles.
-    SHIP_RESTORE_TREMBLING_OARSMAN,
+    SHIP_SETUP_PASSENGER_HOLD,            // Five passengers take their places
+                                          // in the hold, and Ouranos and Sean
+                                          // go.
+    SHIP_SETUP_MONSTER_ENCOUNTER,         // The crew and oarsmen take their
+                                          // places as the monsters strike,
+                                          // actors arg and opt among them at
+                                          // the west seats.
+    SHIP_CLEAR_FLAG_RANGE,                // Clears the flags arg to opt.
+    SHIP_CLEAR_ROWING_SELECTIONS,         // Clears every seat's chosen rower
+                                          // and the attacks' flags.
+    SHIP_RESTORE_TREMBLING_OARSMAN,       // The companions go and the third
+                                          // oarsman trembles.
     SHIP_RELEASE_COMPANIONS,
-    // The camera stays where it is, its actor held still if arg.
-    SHIP_RESET_CAMERA,
-    // The companions are placed, with attack arg's monsters (1 to 3).
-    SHIP_PLACE_COMPANIONS_AND_MONSTERS
+    SHIP_RESET_CAMERA,                    // The camera stays where it is, its
+                                          // actor held still if arg.
+    SHIP_PLACE_COMPANIONS_AND_MONSTERS    // The companions are placed, with
+                                          // attack arg's monsters (1 to 3).
 } SHIP_SCRIPT_COMMAND;
 
 // The nine passengers who may be called to the oars.
@@ -168,102 +186,106 @@ typedef enum SHIP_SCRIPT_COMMAND
 // ShipRoomsRowingDeckActorPlacements and of each seat's group of flags
 // (FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + passenger).
 //
-// The game gives them no names, so each is named for something he or she says or thinks in the
-// hold: the head guide's "I'm the tour group's guide!", the chef's cold sweat.
+// The game gives them no names, so each is named for something he or she says
+// or thinks in the hold: the head guide's "I'm the tour group's guide!", the
+// chef's cold sweat.
 typedef enum TOLBI_SHIP_PASSENGER
 {
-    // A man carrying a pack (SPRITE_MAN_CARRYING_A_PACK), the tour's guide.
-    PASSENGER_HEAD_GUIDE,
-    // The tour's other guide, a man carrying a pack drawn, as kalay.c draws its ACTOR_SECOND_GUIDE,
-    // with his green and blue swapped (SPRITE_COLOR_RBG, set in scInit).
-    PASSENGER_SECOND_GUIDE,
-    // A chef (SPRITE_CHEF).
-    PASSENGER_SWEATING,
-    // A young woman in green (SPRITE_YOUNG_WOMAN_IN_GREEN).
-    PASSENGER_LADY,
-    // A bald, muscular man (SPRITE_BALD_MUSCULAR_MAN), who knows he will be chosen.
-    PASSENGER_STARED_AT,
-    // A woman with a sword (SPRITE_PERSON_WITH_SWORD).
-    PASSENGER_WARRIOR,
-    // A young man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR).
-    PASSENGER_TICKET_GRUMBLER,
-    // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR).
-    PASSENGER_MUSCLE_ADMIRER,
-    // An old man with a cane (SPRITE_OLD_MAN_WITH_CANE).
-    PASSENGER_OLD_MAN,
+    PASSENGER_HEAD_GUIDE,      // A man carrying a pack
+                               // (SPRITE_MAN_CARRYING_A_PACK), the tour's
+                               // guide.
+    PASSENGER_SECOND_GUIDE,    // The tour's other guide, a man carrying a pack
+                               // drawn, as kalay.c draws its
+                               // ACTOR_SECOND_GUIDE, with his green and blue
+                               // swapped (SPRITE_COLOR_RBG, set in scInit).
+    PASSENGER_SWEATING,        // A chef (SPRITE_CHEF).
+    PASSENGER_LADY,            // A young woman in green
+                               // (SPRITE_YOUNG_WOMAN_IN_GREEN).
+    PASSENGER_STARED_AT,       // A bald, muscular man
+                               // (SPRITE_BALD_MUSCULAR_MAN), who knows he will
+                               // be chosen.
+    PASSENGER_WARRIOR,         // A woman with a sword
+                               // (SPRITE_PERSON_WITH_SWORD).
+    PASSENGER_TICKET_GRUMBLER, // A young man with brown hair
+                               // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR).
+    PASSENGER_MUSCLE_ADMIRER,  // A woman with fair hair
+                               // (SPRITE_WOMAN_WITH_FAIR_HAIR).
+    PASSENGER_OLD_MAN,         // An old man with a cane
+                               // (SPRITE_OLD_MAN_WITH_CANE).
     PASSENGER_COUNT
 } TOLBI_SHIP_PASSENGER;
 
-// The captain's quarters, numbering the rows of ShipRoomsCaptainsQuartersActorPlacements and
+// The captain's quarters, numbering the rows of
+// ShipRoomsCaptainsQuartersActorPlacements and
 // ShipRoomsCaptainsQuartersActorPlacementsWarriors from ACTOR_FIRST_PLACED.
 //
-// The party's rows take their own slots. The captain, Kaja and the crewman have the sprites they
-// have on deck (tolbi_ship_deck.c).
+// The party's rows take their own slots. The captain, Kaja and the crewman have
+// the sprites they have on deck (tolbi_ship_deck.c).
 typedef enum TOLBI_SHIP_CAPTAINS_QUARTERS_ACTOR_ID
 {
-    // The captain, an old man with a white beard in green (SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN).
-    ACTOR_QUARTERS_CAPTAIN = ACTOR_FIRST_PLACED,
-    // A bald man with a beard (SPRITE_KAJA).
-    ACTOR_QUARTERS_KAJA,
-    // The crewman, a man in a blue bandana (SPRITE_MAN_IN_BLUE_BANDANA), who hid the captain's
-    // anchor charm.
+    ACTOR_QUARTERS_CAPTAIN =
+        ACTOR_FIRST_PLACED, // The captain, an old man with a white beard in
+                            // green (SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN).
+    ACTOR_QUARTERS_KAJA,    // A bald man with a beard (SPRITE_KAJA).
+    // The crewman, a man in a blue bandana (SPRITE_MAN_IN_BLUE_BANDANA), who
+    // hid the captain's anchor charm.
     ACTOR_QUARTERS_CREWMAN,
     ACTOR_QUARTERS_OURANOS,
     ACTOR_QUARTERS_SEAN,
-    // PASSENGER_SECOND_GUIDE, drawn the same way.
-    ACTOR_QUARTERS_SECOND_GUIDE
+    ACTOR_QUARTERS_SECOND_GUIDE // PASSENGER_SECOND_GUIDE, drawn the same way.
 } TOLBI_SHIP_CAPTAINS_QUARTERS_ACTOR_ID;
 
-// The hold while the ship waits at Kalay and after it reaches Tolbi, numbering the rows of
-// ShipRoomsHoldActorPlacements from ACTOR_FIRST_PLACED.
+// The hold while the ship waits at Kalay and after it reaches Tolbi, numbering
+// the rows of ShipRoomsHoldActorPlacements from ACTOR_FIRST_PLACED.
 //
-// They are four of the passengers and the second guide, then the warriors bound for Colosso,
-// Ouranos and his friend Sean, the travelling healer and Kaja.
+// They are four of the passengers and the second guide, then the warriors bound
+// for Colosso, Ouranos and his friend Sean, the travelling healer and Kaja.
 typedef enum TOLBI_SHIP_HOLD_ACTOR_ID
 {
-    // PASSENGER_WARRIOR.
-    ACTOR_HOLD_WARRIOR = ACTOR_FIRST_PLACED,
-    // PASSENGER_TICKET_GRUMBLER.
-    ACTOR_HOLD_TICKET_GRUMBLER,
-    // PASSENGER_MUSCLE_ADMIRER.
-    ACTOR_HOLD_MUSCLE_ADMIRER,
-    // PASSENGER_OLD_MAN.
-    ACTOR_HOLD_OLD_MAN,
+    ACTOR_HOLD_WARRIOR = ACTOR_FIRST_PLACED, // PASSENGER_WARRIOR.
+    ACTOR_HOLD_TICKET_GRUMBLER,              // PASSENGER_TICKET_GRUMBLER.
+    ACTOR_HOLD_MUSCLE_ADMIRER,               // PASSENGER_MUSCLE_ADMIRER.
+    ACTOR_HOLD_OLD_MAN,                      // PASSENGER_OLD_MAN.
     // PASSENGER_SECOND_GUIDE.
     ACTOR_HOLD_SECOND_GUIDE,
     ACTOR_HOLD_OURANOS,
     ACTOR_HOLD_SEAN,
-    // A bearded man in a long robe (SPRITE_BEARDED_MAN_IN_LONG_ROBE) who opens his Sanctum
-    // (scShipRoomsTalkToHealer).
-    ACTOR_HOLD_HEALER,
-    // Calls the first passenger to the oars.
-    ACTOR_HOLD_KAJA
+    ACTOR_HOLD_HEALER, // A bearded man in a long robe
+                       // (SPRITE_BEARDED_MAN_IN_LONG_ROBE) who opens his
+                       // Sanctum (scShipRoomsTalkToHealer).
+    ACTOR_HOLD_KAJA    // Calls the first passenger to the oars.
 } TOLBI_SHIP_HOLD_ACTOR_ID;
 
-// The hold at sea, numbering the rows of ShipRoomsHoldActorPlacementsAtSea from ACTOR_FIRST_PLACED.
+// The hold at sea, numbering the rows of ShipRoomsHoldActorPlacementsAtSea from
+// ACTOR_FIRST_PLACED.
 //
-// They are the nine passengers in the order of TOLBI_SHIP_PASSENGER, the healer and Kaja. Each
-// passenger's evidence is its TOLBI_SHIP_PASSENGER line.
+// They are the nine passengers in the order of TOLBI_SHIP_PASSENGER, the healer
+// and Kaja. Each passenger's evidence is its TOLBI_SHIP_PASSENGER line.
 typedef enum TOLBI_SHIP_SEA_HOLD_ACTOR_ID
 {
-    ACTOR_SEA_HOLD_FIRST_PASSENGER     = ACTOR_FIRST_PLACED,
-    ACTOR_SEA_HOLD_HEAD_GUIDE          = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_HEAD_GUIDE,
-    ACTOR_SEA_HOLD_SECOND_GUIDE        = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_SECOND_GUIDE,
-    ACTOR_SEA_HOLD_SWEATING_PASSENGER  = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_SWEATING,
-    ACTOR_SEA_HOLD_LADY                = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_LADY,
-    ACTOR_SEA_HOLD_STARED_AT_PASSENGER = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_STARED_AT,
-    ACTOR_SEA_HOLD_WARRIOR             = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_WARRIOR,
-    ACTOR_SEA_HOLD_TICKET_GRUMBLER     = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_TICKET_GRUMBLER,
-    ACTOR_SEA_HOLD_MUSCLE_ADMIRER      = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_MUSCLE_ADMIRER,
-    ACTOR_SEA_HOLD_OLD_MAN             = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_OLD_MAN,
+    ACTOR_SEA_HOLD_FIRST_PASSENGER = ACTOR_FIRST_PLACED,
+    ACTOR_SEA_HOLD_HEAD_GUIDE      = ACTOR_SEA_HOLD_FIRST_PASSENGER
+        + PASSENGER_HEAD_GUIDE,
+    ACTOR_SEA_HOLD_SECOND_GUIDE = ACTOR_SEA_HOLD_FIRST_PASSENGER
+        + PASSENGER_SECOND_GUIDE,
+    ACTOR_SEA_HOLD_SWEATING_PASSENGER = ACTOR_SEA_HOLD_FIRST_PASSENGER
+        + PASSENGER_SWEATING,
+    ACTOR_SEA_HOLD_LADY = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_LADY,
+    ACTOR_SEA_HOLD_STARED_AT_PASSENGER = ACTOR_SEA_HOLD_FIRST_PASSENGER
+        + PASSENGER_STARED_AT,
+    ACTOR_SEA_HOLD_WARRIOR = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_WARRIOR,
+    ACTOR_SEA_HOLD_TICKET_GRUMBLER = ACTOR_SEA_HOLD_FIRST_PASSENGER
+        + PASSENGER_TICKET_GRUMBLER,
+    ACTOR_SEA_HOLD_MUSCLE_ADMIRER = ACTOR_SEA_HOLD_FIRST_PASSENGER
+        + PASSENGER_MUSCLE_ADMIRER,
+    ACTOR_SEA_HOLD_OLD_MAN = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_OLD_MAN,
     ACTOR_SEA_HOLD_HEALER,
-    // Calls a replacement rower to the oars.
-    ACTOR_SEA_HOLD_KAJA
+    ACTOR_SEA_HOLD_KAJA // Calls a replacement rower to the oars.
 } TOLBI_SHIP_SEA_HOLD_ACTOR_ID;
 
-// The seats on the rowing deck, an oarsman and an oar to each: four rows of two from the front, by
-// the stairs, to the back, the drummer's end, the west seat of each row first. A gap parts the two
-// front rows from the two back rows.
+// The seats on the rowing deck, an oarsman and an oar to each: four rows of two
+// from the front, by the stairs, to the back, the drummer's end, the west seat
+// of each row first. A gap parts the two front rows from the two back rows.
 typedef enum ROWING_DECK_SEAT
 {
     SEAT_FRONT_WEST,
@@ -277,36 +299,47 @@ typedef enum ROWING_DECK_SEAT
     SEAT_COUNT
 } ROWING_DECK_SEAT;
 
-// The rowing deck, numbering the rows of ShipRoomsRowingDeckActorPlacements from
-// ACTOR_FIRST_PLACED.
+// The rowing deck, numbering the rows of ShipRoomsRowingDeckActorPlacements
+// from ACTOR_FIRST_PLACED.
 //
 // The monsters of each attack are placed after them.
 typedef enum TOLBI_SHIP_ROWING_DECK_ACTOR_ID
 {
-    // A man in a green bandana (SPRITE_MAN_IN_GREEN_BANDANA), one of the crew by his bandana.
-    ACTOR_ROWING_CREWMAN = ACTOR_FIRST_PLACED,
-    // A man in a green bandana (SPRITE_MAN_IN_GREEN_BANDANA) who keeps the oarsmen's time.
-    ACTOR_ROWING_DRUMMER,
-    // The eight oarsmen, men in red bandanas (SPRITE_MAN_IN_RED_BANDANA), a seat each.
+    ACTOR_ROWING_CREWMAN = ACTOR_FIRST_PLACED, // A man in a green bandana
+                                               // (SPRITE_MAN_IN_GREEN_BANDANA),
+                                               // one of the crew by his
+                                               // bandana.
+    ACTOR_ROWING_DRUMMER,                      // A man in a green bandana
+                                               // (SPRITE_MAN_IN_GREEN_BANDANA)
+                                               // who keeps the oarsmen's time.
+    // The eight oarsmen, men in red bandanas (SPRITE_MAN_IN_RED_BANDANA), a
+    // seat each.
     //
-    // In the order of ROWING_DECK_SEAT. The passengers chosen take the front four seats.
-    ACTOR_ROWING_FIRST_OARSMAN,
+    ACTOR_ROWING_FIRST_OARSMAN, // In the order of ROWING_DECK_SEAT. The
+                                // passengers chosen take the front four seats.
     // The nine passengers in the order of TOLBI_SHIP_PASSENGER.
-    ACTOR_ROWING_FIRST_PASSENGER     = ACTOR_ROWING_FIRST_OARSMAN + SEAT_COUNT,
-    ACTOR_ROWING_HEAD_GUIDE          = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_HEAD_GUIDE,
-    ACTOR_ROWING_SECOND_GUIDE        = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_SECOND_GUIDE,
-    ACTOR_ROWING_SWEATING_PASSENGER  = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_SWEATING,
-    ACTOR_ROWING_LADY                = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_LADY,
-    ACTOR_ROWING_STARED_AT_PASSENGER = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_STARED_AT,
-    ACTOR_ROWING_WARRIOR             = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_WARRIOR,
-    ACTOR_ROWING_TICKET_GRUMBLER     = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_TICKET_GRUMBLER,
-    ACTOR_ROWING_MUSCLE_ADMIRER      = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_MUSCLE_ADMIRER,
-    ACTOR_ROWING_OLD_MAN             = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_OLD_MAN,
-    // Kaja: "Our replacement never arrived, but we're shoving off just the same."
-    ACTOR_ROWING_KAJA,
-    // The eight oars, one beside each seat, hidden while the oarsmen row.
-    ACTOR_ROWING_FIRST_OAR,
-    // The monsters of each attack (ShipRoomsFirstAttackMonsters and the two after it).
+    ACTOR_ROWING_FIRST_PASSENGER = ACTOR_ROWING_FIRST_OARSMAN + SEAT_COUNT,
+    ACTOR_ROWING_HEAD_GUIDE      = ACTOR_ROWING_FIRST_PASSENGER
+        + PASSENGER_HEAD_GUIDE,
+    ACTOR_ROWING_SECOND_GUIDE = ACTOR_ROWING_FIRST_PASSENGER
+        + PASSENGER_SECOND_GUIDE,
+    ACTOR_ROWING_SWEATING_PASSENGER = ACTOR_ROWING_FIRST_PASSENGER
+        + PASSENGER_SWEATING,
+    ACTOR_ROWING_LADY = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_LADY,
+    ACTOR_ROWING_STARED_AT_PASSENGER = ACTOR_ROWING_FIRST_PASSENGER
+        + PASSENGER_STARED_AT,
+    ACTOR_ROWING_WARRIOR = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_WARRIOR,
+    ACTOR_ROWING_TICKET_GRUMBLER = ACTOR_ROWING_FIRST_PASSENGER
+        + PASSENGER_TICKET_GRUMBLER,
+    ACTOR_ROWING_MUSCLE_ADMIRER = ACTOR_ROWING_FIRST_PASSENGER
+        + PASSENGER_MUSCLE_ADMIRER,
+    ACTOR_ROWING_OLD_MAN = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_OLD_MAN,
+    ACTOR_ROWING_KAJA,      // Kaja: "Our replacement never arrived, but we're
+                            // shoving off just the same."
+    ACTOR_ROWING_FIRST_OAR, // The eight oars, one beside each seat, hidden
+                            // while the oarsmen row.
+    // The monsters of each attack (ShipRoomsFirstAttackMonsters and the two
+    // after it).
     ACTOR_ROWING_FIRST_MONSTER = ACTOR_ROWING_FIRST_OAR + SEAT_COUNT
 } TOLBI_SHIP_ROWING_DECK_ACTOR_ID;
 
@@ -314,49 +347,66 @@ typedef enum TOLBI_SHIP_ROWING_DECK_ACTOR_ID
 #define ACTOR_OARSMAN(seat) (ACTOR_ROWING_FIRST_OARSMAN + (seat))
 #define ACTOR_OAR(seat)     (ACTOR_ROWING_FIRST_OAR + (seat))
 
-// Animations of the rowing deck's sprites beyond ACTOR_ANIMATION, as their animation tables and
-// ticks under graphics/sprite draw them.
+// Animations of the rowing deck's sprites beyond ACTOR_ANIMATION, as their
+// animation tables and ticks under graphics/sprite draw them.
 typedef enum SHIP_ROOMS_ANIMATION
 {
-    // Pulling an oar from a seat, as the oarsmen's sprite sheet (man_in_red_bandana.png) and most
-    // passengers' sprite sheets draw it.
-    ANIM_ROW               = 5,
-    // The tour guide's sprite sheet rowing with a pink oar in place of ANIM_ROW's brown one
-    // (man_carrying_a_pack.png).
-    ANIM_SECOND_GUIDE_ROW  = 6,
-    // An oarsman lying on his back, arms flung out (man_in_red_bandana.png): "An oarsman was
-    // injured by a sea monster?"
-    ANIM_OARSMAN_INJURED   = 6,
-    // The drummer standing with his drum at his side (man_in_green_bandana.png).
-    ANIM_DRUMMER_HOLD_DRUM = 5,
-    // The drummer, seen from behind, striking his drum once, then ANIM_DRUMMER_HOLD_DRUM
-    // (man_in_green_bandana.png).
+    ANIM_ROW               = 5, // Pulling an oar from a seat, as the oarsmen's
+                                // sprite sheet (man_in_red_bandana.png) and
+                                // most passengers' sprite sheets draw it.
+    ANIM_SECOND_GUIDE_ROW  = 6, // The tour guide's sprite sheet rowing with a
+                                // pink oar in place of ANIM_ROW's brown one
+                                // (man_carrying_a_pack.png).
+    ANIM_OARSMAN_INJURED   = 6, // An oarsman lying on his back, arms flung out
+                                // (man_in_red_bandana.png): "An oarsman was
+                                // injured by a sea monster?"
+    ANIM_DRUMMER_HOLD_DRUM = 5, // The drummer standing with his drum at his
+                                // side (man_in_green_bandana.png).
+    // The drummer, seen from behind, striking his drum once, then
+    // ANIM_DRUMMER_HOLD_DRUM (man_in_green_bandana.png).
     ANIM_DRUMMER_BEAT      = 7
 } SHIP_ROOMS_ANIMATION;
 
-// The step cues and searched containers below decks whose subjects are more than an exit.
+// The step cues and searched containers below decks whose subjects are more
+// than an exit.
 typedef enum SHIP_ROOMS_METATILE_BEHAVIOR
 {
-    // The rowing deck's stairs up to the passengers' room, metatile (27, 8), barred while monsters
-    // are aboard.
-    METATILE_BEHAVIOR_SHIP_ROOMS_ROWING_DECK_STAIRS = 4,
-    // Just inside the captain's cabin door, metatiles (28, 42), (29, 42), (27, 43) and (29, 43),
-    // where the crew's talk of the delay plays.
-    METATILE_BEHAVIOR_SHIP_ROOMS_QUARTERS_CREW      = 10,
-    // Across the passengers' room north of the stairs, metatiles (9..11, 32), where Ouranos
-    // threatens to go ashore.
-    METATILE_BEHAVIOR_SHIP_ROOMS_HOLD_WARRIORS      = 11,
-    // The cargo hold's barrel holding a Lucky Medal, metatile (10, 19).
-    METATILE_BEHAVIOR_SHIP_ROOMS_CRATE_HOLD_BARREL  = 100,
-    // The barrel beside the passengers' room stairs holding 23 coins, metatile (9, 35).
-    METATILE_BEHAVIOR_SHIP_ROOMS_HOLD_BARREL        = 101,
+    METATILE_BEHAVIOR_SHIP_ROOMS_ROWING_DECK_STAIRS = 4, // The rowing deck's
+                                                         // stairs up to the
+                                                         // passengers' room,
+                                                         // metatile (27, 8),
+                                                         // barred while
+                                                         // monsters are aboard.
+    METATILE_BEHAVIOR_SHIP_ROOMS_QUARTERS_CREW     = 10, // Just inside the
+                                                         // captain's cabin
+                                                         // door, metatiles (28,
+                                                         // 42), (29, 42), (27,
+                                                         // 43) and (29, 43),
+                                                         // where the crew's
+                                                         // talk of the delay
+                                                         // plays.
+    METATILE_BEHAVIOR_SHIP_ROOMS_HOLD_WARRIORS     = 11, // Across the
+                                                         // passengers' room
+                                                         // north of the stairs,
+                                                         // metatiles (9..11,
+                                                         // 32), where Ouranos
+                                                         // threatens to go
+                                                         // ashore.
+    METATILE_BEHAVIOR_SHIP_ROOMS_CRATE_HOLD_BARREL = 100, // The cargo hold's
+                                                          // barrel holding a
+                                                          // Lucky Medal,
+                                                          // metatile (10, 19).
+    METATILE_BEHAVIOR_SHIP_ROOMS_HOLD_BARREL  = 101, // The barrel beside the
+                                                     // passengers' room stairs
+                                                     // holding 23 coins,
+                                                     // metatile (9, 35).
     // The jar in the captain's cabin holding a Nut, metatile (26, 40).
-    METATILE_BEHAVIOR_SHIP_ROOMS_QUARTERS_JAR       = 102
+    METATILE_BEHAVIOR_SHIP_ROOMS_QUARTERS_JAR = 102
 } SHIP_ROOMS_METATILE_BEHAVIOR;
 
-// Kaja's pacing in the captain's quarters off the island (scShipRoomsPaceCaptainsQuarters), one
-// step to each value of his userValue. He looks about where he stands, then walks
-// south-southwest and back.
+// Kaja's pacing in the captain's quarters off the island
+// (scShipRoomsPaceCaptainsQuarters), one step to each value of his userValue.
+// He looks about where he stands, then walks south-southwest and back.
 typedef enum KAJA_PACE_STEP
 {
     KAJA_PACE_FACE_NORTH_NORTHWEST,
@@ -380,8 +430,9 @@ enum
     KAJA_PACE_PAUSE_TICKS = 80
 };
 
-// What Kaja's pacing cues the captain to do (scShipRoomsWatchKaja), held in Kaja's sceneByte until
-// the captain takes it; only while the captain is not paused.
+// What Kaja's pacing cues the captain to do (scShipRoomsWatchKaja), held in
+// Kaja's sceneByte until the captain takes it; only while the captain is not
+// paused.
 typedef enum KAJA_PACE_BEAT
 {
     KAJA_BEAT_NONE,
@@ -390,8 +441,8 @@ typedef enum KAJA_PACE_BEAT
     KAJA_BEAT_FACE_EAST // the captain turns back east
 } KAJA_PACE_BEAT;
 
-// scShipRoomsMoveCameraAndWait's flags, above the ticks it waits after in the low bits
-// (SHIP_CAMERA_WAIT_TICKS).
+// scShipRoomsMoveCameraAndWait's flags, above the ticks it waits after in the
+// low bits (SHIP_CAMERA_WAIT_TICKS).
 #define SHIP_CAMERA_WAIT_TICKS       0xffff
 #define SHIP_CAMERA_JUMP             0x1 // jump there at once rather than glide
 // Then recenter the layers on the camera (fdMapGridCenterOnFollowedPoint).
@@ -401,7 +452,8 @@ typedef enum KAJA_PACE_BEAT
 static void   scShipRoomsStepBesideLeader(Sint32 passengerId);
 static Bool   scShipRoomsIsSpotFree(Sint32 direction);
 static Sint32 scShipRoomsGetChosenOarsman(void);
-static void   scShipRoomsAskToRow(Sint32 speaker, Sint32 question, Sint32 seatFlag);
+static void
+scShipRoomsAskToRow(Sint32 speaker, Sint32 question, Sint32 seatFlag);
 static void   scShipRoomsDiscussLaunchingWithoutAnchor(void);
 static void   scShipRoomsSetUpCaptainsQuarters(void);
 static void   scShipRoomsSetUpHold(void);
@@ -422,32 +474,37 @@ static ACTOR *scShipRoomsPlaceAnchorCharm(void);
 static void   scShipRoomsInstallRowingDeckActors(Uint32 animationStep);
 static void   scShipRoomsSay(Sint32 speaker);
 static void   scShipRoomsTurn(Sint32 actorId, Uint16 facing);
-static void   scShipRoomsPlaceActor(Sint32 actorId, Sint32 x, Sint32 z, Sint32 facing);
-static void   scShipRoomsMoveCameraAndWaitFX(FIXED x, FIXED y, FIXED z, Uint32 flags);
-// Moves the camera to a point in whole pixels, CAMERA_KEEP keeping an axis, then waits as its flags
-// say (scShipRoomsMoveCameraAndWaitFX).
-#define scShipRoomsMoveCameraAndWait(x, y, z, flags)                                               \
-    scShipRoomsMoveCameraAndWaitFX(                                                                \
-        SCRIPT_CAMERA_FIXED(x), SCRIPT_CAMERA_FIXED(y), SCRIPT_CAMERA_FIXED(z), flags)
-static void   scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt);
+static void
+scShipRoomsPlaceActor(Sint32 actorId, Sint32 x, Sint32 z, Sint32 facing);
+static void
+scShipRoomsMoveCameraAndWaitFX(FIXED x, FIXED y, FIXED z, Uint32 flags);
+// Moves the camera to a point in whole pixels, CAMERA_KEEP keeping an axis,
+// then waits as its flags say (scShipRoomsMoveCameraAndWaitFX).
+#define scShipRoomsMoveCameraAndWait(x, y, z, flags)                           \
+    scShipRoomsMoveCameraAndWaitFX(SCRIPT_CAMERA_FIXED(x),                     \
+                                   SCRIPT_CAMERA_FIXED(y),                     \
+                                   SCRIPT_CAMERA_FIXED(z),                     \
+                                   flags)
+static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt);
 static Sint32 scShipRoomsFindSeatRower(Uint32 seat, Sint32 inHold);
 static void   scShipRoomsHideSelectedPassengers(void);
-static void   scShipRoomsHideSelectedPassenger(Sint32 actorId, Sint32 firstFlag);
-static void   scShipRoomsStartSecondAttack(void);
-static void   scShipRoomsReportMonstersBelowdecks(void);
-static void   scShipRoomsFindOarsmanMissing(void);
-static void   scShipRoomsEndSecondAttack(void);
-static void   scShipRoomsStartThirdAttack(void);
-static void   scShipRoomsEndThirdAttack(void);
-static void   scShipRoomsNoticeShipRocking(void);
-static void   scShipRoomsShakeWhileKrakenOnDeck(void);
-static void   scShipRoomsShowCaptainsQuartersBeforeIsland(void);
-static void   scShipRoomsReachIsland(void);
-static void   scShipRoomsSwitchLeftAndRightTeams(void);
-static void   scShipRoomsSwapRowerSelections(Sint32 firstSeatFlags, Sint32 secondSeatFlags);
+static void scShipRoomsHideSelectedPassenger(Sint32 actorId, Sint32 firstFlag);
+static void scShipRoomsStartSecondAttack(void);
+static void scShipRoomsReportMonstersBelowdecks(void);
+static void scShipRoomsFindOarsmanMissing(void);
+static void scShipRoomsEndSecondAttack(void);
+static void scShipRoomsStartThirdAttack(void);
+static void scShipRoomsEndThirdAttack(void);
+static void scShipRoomsNoticeShipRocking(void);
+static void scShipRoomsShakeWhileKrakenOnDeck(void);
+static void scShipRoomsShowCaptainsQuartersBeforeIsland(void);
+static void scShipRoomsReachIsland(void);
+static void scShipRoomsSwitchLeftAndRightTeams(void);
+static void scShipRoomsSwapRowerSelections(Sint32 firstSeatFlags,
+                                           Sint32 secondSeatFlags);
 
-// An actor script call that stands the actor still at the origin, with no velocity and no target,
-// once, before its script goes on.
+// An actor script call that stands the actor still at the origin, with no
+// velocity and no target, once, before its script goes on.
 static Sint32 scShipRoomsResetActor(ACTOR *actor)
 {
     fdActorSelectAnimation(actor, ANIM_STAND);
@@ -460,9 +517,9 @@ static Sint32 scShipRoomsResetActor(ACTOR *actor)
     return 0;
 }
 
-// Floats the actor up and down between the floor and 8 pixels up, by a random half pixel to a pixel
-// each tick. The actor's userValue says which way it is going, 1 down and 0 up. It runs every
-// tick for as long as its script does.
+// Floats the actor up and down between the floor and 8 pixels up, by a random
+// half pixel to a pixel each tick. The actor's userValue says which way it is
+// going, 1 down and 0 up. It runs every tick for as long as its script does.
 static Sint32 scShipRoomsFloat(ACTOR *actor)
 {
     if (actor->userValue != 0)
@@ -484,8 +541,8 @@ static Sint32 scShipRoomsFloat(ACTOR *actor)
     return 1;
 }
 
-// Now and then (two chances in 64) turns the actor to face south-southeast or south-southwest,
-// every tick for as long as its script runs.
+// Now and then (two chances in 64) turns the actor to face south-southeast or
+// south-southwest, every tick for as long as its script runs.
 static Sint32 scShipRoomsLookAround(ACTOR *actor)
 {
     Uint32 choice = syRandomBelow(64);
@@ -501,8 +558,8 @@ static Sint32 scShipRoomsLookAround(ACTOR *actor)
     return 1;
 }
 
-// Counts the ticks of one of Kaja's pauses in sceneCount and moves him to his next step once it
-// passes KAJA_PACE_PAUSE_TICKS.
+// Counts the ticks of one of Kaja's pauses in sceneCount and moves him to his
+// next step once it passes KAJA_PACE_PAUSE_TICKS.
 static void scShipRoomsWaitThenAdvance(ACTOR *actor)
 {
     if (++actor->sceneCount > KAJA_PACE_PAUSE_TICKS)
@@ -532,8 +589,9 @@ static Bool scShipRoomsHasArrived(ACTOR *actor)
     return FALSE;
 }
 
-// The update of Kaja (ACTOR_QUARTERS_KAJA) while the ship waits off the island: he paces the
-// captain's quarters (KAJA_PACE_STEP), giving each walk 60 ticks to arrive.
+// The update of Kaja (ACTOR_QUARTERS_KAJA) while the ship waits off the island:
+// he paces the captain's quarters (KAJA_PACE_STEP), giving each walk 60 ticks
+// to arrive.
 static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
 {
     ACTOR *captain;
@@ -596,17 +654,19 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
                 actor->userValue++;
             }
             break;
-        case KAJA_PACE_FIRST_PAUSE:
+        case KAJA_PACE_FIRST_PAUSE :
         case KAJA_PACE_SECOND_PAUSE:
-        case KAJA_PACE_THIRD_PAUSE:
+        case KAJA_PACE_THIRD_PAUSE :
         case KAJA_PACE_FOURTH_PAUSE:
         case KAJA_PACE_LAST_PAUSE  : scShipRoomsWaitThenAdvance(actor); break;
-        case KAJA_PACE_REPEAT      : actor->userValue = KAJA_PACE_FACE_NORTH_NORTHWEST; break;
+        case KAJA_PACE_REPEAT:
+            actor->userValue = KAJA_PACE_FACE_NORTH_NORTHWEST;
+            break;
     }
 }
 
-// The update of the captain while Kaja paces: he takes Kaja's cues (enum KAJA_PACE_BEAT), keeping
-// in sceneCount whether he has turned to Kaja.
+// The update of the captain while Kaja paces: he takes Kaja's cues (enum
+// KAJA_PACE_BEAT), keeping in sceneCount whether he has turned to Kaja.
 static void scShipRoomsWatchKaja(ACTOR *captain)
 {
     ACTOR *kaja;
@@ -634,8 +694,9 @@ static void scShipRoomsWatchKaja(ACTOR *captain)
     }
 }
 
-// An actor script call that hides the actor: never a talk or Psynergy target, without its shadow,
-// drawn underfoot in SPRITE_COLOR_HIDDEN, every tick for as long as its script runs.
+// An actor script call that hides the actor: never a talk or Psynergy target,
+// without its shadow, drawn underfoot in SPRITE_COLOR_HIDDEN, every tick for as
+// long as its script runs.
 static Sint32 scShipRoomsHide(ACTOR *actor)
 {
     SPR *sprite           = actor->sprite;
@@ -644,8 +705,8 @@ static Sint32 scShipRoomsHide(ACTOR *actor)
     fdActorSetSpriteFlags(actor, 0);
     sprite->image.priority  = 1;
     sprite->shadow.priority = 1;
-    actor->priorityFlags =
-        (actor->priorityFlags & ~ACTOR_PRIORITY_AUTOMATIC) | ACTOR_PRIORITY_UNDERFOOT;
+    actor->priorityFlags    = (actor->priorityFlags & ~ACTOR_PRIORITY_AUTOMATIC)
+                            | ACTOR_PRIORITY_UNDERFOOT;
     fdActorSetSpriteColor(actor, SPRITE_COLOR_HIDDEN);
     return 1;
 }
@@ -670,7 +731,7 @@ const Uint32 *scGetExits(void)
 }
 
 // The talk facing of an actor's row in a room's actor placements.
-#define TALK_FACING_OF(placements, actorId)                                                        \
+#define TALK_FACING_OF(placements, actorId)                                    \
     ((placements)[(actorId) - ACTOR_FIRST_PLACED].talkFacing)
 
 // Picks the actor placements for the room entered and the voyage's stage.
@@ -679,7 +740,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     switch (MainRoutineStateWork.entrance)
     {
         case SHIP_ROOMS_PASSENGER_HOLD_FROM_TOLBI_SHIP_DECK:
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK:
+        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK    :
         case SHIP_ROOMS_PASSENGER_HOLD_FROM_CAPTAINS_ROOM_CALL_TO_OARS:
             if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) != 0)
             {
@@ -690,22 +751,27 @@ const ACTOR_PLACE *scGetActorPlacements(void)
                 if (gmFlagGet(FLAG_TOLBI_SHIP_AT_ISLAND) != 0)
                 {
                     // At the island the passengers no longer turn to the party.
-                    TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea, ACTOR_SEA_HOLD_HEAD_GUIDE) =
+                    TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea,
+                                   ACTOR_SEA_HOLD_HEAD_GUIDE) =
                         TALK_FACING_KEEP;
                     TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea,
-                                   ACTOR_SEA_HOLD_SWEATING_PASSENGER)  = TALK_FACING_KEEP;
-                    TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea,
-                                   ACTOR_SEA_HOLD_STARED_AT_PASSENGER) = TALK_FACING_KEEP;
-                    TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea, ACTOR_SEA_HOLD_WARRIOR) =
-                        TALK_FACING_KEEP;
-                    TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea, ACTOR_SEA_HOLD_OLD_MAN) =
+                                   ACTOR_SEA_HOLD_SWEATING_PASSENGER) =
                         TALK_FACING_KEEP;
                     TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea,
-                                   ACTOR_SEA_HOLD_MUSCLE_ADMIRER)  = TALK_FACING_KEEP;
-                    TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea,
-                                   ACTOR_SEA_HOLD_TICKET_GRUMBLER) = TALK_FACING_PARTY_AND_BACK;
-                    TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea, ACTOR_SEA_HOLD_LADY) =
+                                   ACTOR_SEA_HOLD_STARED_AT_PASSENGER) =
                         TALK_FACING_KEEP;
+                    TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea,
+                                   ACTOR_SEA_HOLD_WARRIOR) = TALK_FACING_KEEP;
+                    TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea,
+                                   ACTOR_SEA_HOLD_OLD_MAN) = TALK_FACING_KEEP;
+                    TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea,
+                                   ACTOR_SEA_HOLD_MUSCLE_ADMIRER) =
+                        TALK_FACING_KEEP;
+                    TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea,
+                                   ACTOR_SEA_HOLD_TICKET_GRUMBLER) =
+                        TALK_FACING_PARTY_AND_BACK;
+                    TALK_FACING_OF(ShipRoomsHoldActorPlacementsAtSea,
+                                   ACTOR_SEA_HOLD_LADY) = TALK_FACING_KEEP;
                 }
                 return ShipRoomsHoldActorPlacementsAtSea;
             }
@@ -713,14 +779,15 @@ const ACTOR_PLACE *scGetActorPlacements(void)
             {
                 if (gmFlagGet(FLAG_TOLBI_SHIP_ANCHOR_CHARM_RETURNED) != 0)
                 {
-                    TALK_FACING_OF(ShipRoomsHoldActorPlacements, ACTOR_HOLD_WARRIOR) =
+                    TALK_FACING_OF(ShipRoomsHoldActorPlacements,
+                                   ACTOR_HOLD_WARRIOR)      = TALK_FACING_KEEP;
+                    TALK_FACING_OF(ShipRoomsHoldActorPlacements,
+                                   ACTOR_HOLD_SECOND_GUIDE) = TALK_FACING_KEEP;
+                    TALK_FACING_OF(ShipRoomsHoldActorPlacements,
+                                   ACTOR_HOLD_TICKET_GRUMBLER) =
                         TALK_FACING_KEEP;
-                    TALK_FACING_OF(ShipRoomsHoldActorPlacements, ACTOR_HOLD_SECOND_GUIDE) =
-                        TALK_FACING_KEEP;
-                    TALK_FACING_OF(ShipRoomsHoldActorPlacements, ACTOR_HOLD_TICKET_GRUMBLER) =
-                        TALK_FACING_KEEP;
-                    TALK_FACING_OF(ShipRoomsHoldActorPlacements, ACTOR_HOLD_OLD_MAN) =
-                        TALK_FACING_KEEP;
+                    TALK_FACING_OF(ShipRoomsHoldActorPlacements,
+                                   ACTOR_HOLD_OLD_MAN) = TALK_FACING_KEEP;
                 }
                 return ShipRoomsHoldActorPlacements;
             }
@@ -729,37 +796,39 @@ const ACTOR_PLACE *scGetActorPlacements(void)
                 return ShipRoomsHoldActorPlacementsEmpty;
             }
             break;
-        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD:
+        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD       :
         case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING:
-        case SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE:
+        case SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE :
         case SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE:
-        case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE:
-        case SHIP_ROOMS_FROM_WORLD_MAP:
-        case SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND:
+        case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE :
+        case SHIP_ROOMS_FROM_WORLD_MAP                        :
+        case SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND     :
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SWITCH_TEAMS:
             return ShipRoomsRowingDeckActorPlacements;
             break;
-        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK:
+        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK :
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SECOND_ATTACK:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK:
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_ROWING_CREWMAN) =
-                TALK_FACING_KEEP;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_ROWING_DRUMMER) =
-                TALK_FACING_KEEP;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_FRONT_EAST)) =
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements,
+                           ACTOR_ROWING_CREWMAN) = TALK_FACING_KEEP;
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements,
+                           ACTOR_ROWING_DRUMMER) = TALK_FACING_KEEP;
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements,
+                           ACTOR_OARSMAN(SEAT_FRONT_EAST)) =
                 TALK_FACING_PARTY_AND_BACK;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_SECOND_WEST)) =
-                TALK_FACING_KEEP;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_SECOND_EAST)) =
-                TALK_FACING_KEEP;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_THIRD_WEST)) =
-                TALK_FACING_KEEP;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_THIRD_EAST)) =
-                TALK_FACING_KEEP;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_BACK_WEST)) =
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements,
+                           ACTOR_OARSMAN(SEAT_SECOND_WEST)) = TALK_FACING_KEEP;
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements,
+                           ACTOR_OARSMAN(SEAT_SECOND_EAST)) = TALK_FACING_KEEP;
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements,
+                           ACTOR_OARSMAN(SEAT_THIRD_WEST))  = TALK_FACING_KEEP;
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements,
+                           ACTOR_OARSMAN(SEAT_THIRD_EAST))  = TALK_FACING_KEEP;
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements,
+                           ACTOR_OARSMAN(SEAT_BACK_WEST)) =
                 TALK_FACING_PARTY_AND_BACK;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_BACK_EAST)) =
-                TALK_FACING_KEEP;
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements,
+                           ACTOR_OARSMAN(SEAT_BACK_EAST)) = TALK_FACING_KEEP;
             return ShipRoomsRowingDeckActorPlacements;
         case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK:
             if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) != 0)
@@ -772,15 +841,17 @@ const ACTOR_PLACE *scGetActorPlacements(void)
                 {
                     if (fdScriptGetFlag(FLAG_TOLBI_SHIP_AT_ISLAND) != 0)
                     {
-                        TALK_FACING_OF(ShipRoomsCaptainsQuartersActorPlacementsWarriors,
-                                       ACTOR_QUARTERS_KAJA) = TALK_FACING_PARTY_AND_BACK;
+                        TALK_FACING_OF(
+                            ShipRoomsCaptainsQuartersActorPlacementsWarriors,
+                            ACTOR_QUARTERS_KAJA) = TALK_FACING_PARTY_AND_BACK;
                     }
                     if (gmFlagGet(FLAG_TOLBI_SHIP_ANCHOR_CHARM_RETURNED) != 0)
                     {
                         if (gmFlagGet(FLAG_TOLBI_SHIP_AT_ISLAND) == 0)
                         {
-                            TALK_FACING_OF(ShipRoomsCaptainsQuartersActorPlacementsWarriors,
-                                           ACTOR_QUARTERS_CAPTAIN) = TALK_FACING_PARTY;
+                            TALK_FACING_OF(
+                                ShipRoomsCaptainsQuartersActorPlacementsWarriors,
+                                ACTOR_QUARTERS_CAPTAIN) = TALK_FACING_PARTY;
                         }
                     }
                     return ShipRoomsCaptainsQuartersActorPlacementsWarriors;
@@ -794,7 +865,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
             break;
         case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_CAST_OFF:
         case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_MONSTERS:
-        case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_TURN:
+        case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_TURN    :
         case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_ISLAND:
             return ShipRoomsCaptainsQuartersActorPlacements;
             break;
@@ -838,25 +909,27 @@ const CUE *scGetCues(void)
                 return ShipRoomsCaptainsQuartersCuesArrived;
             }
             return ShipRoomsCaptainsQuartersCues;
-        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK:
+        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK :
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SECOND_ATTACK:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK:
             return ShipRoomsRowingDeckCuesMonstersBelowdecks;
-        case SHIP_ROOMS_FROM_WORLD_MAP: return ShipRoomsRowingDeckCuesKrakenOnDeck;
-        default                       : break;
+        case SHIP_ROOMS_FROM_WORLD_MAP:
+            return ShipRoomsRowingDeckCuesKrakenOnDeck;
+        default: break;
     }
 
     return ShipRoomsCuesOther;
 }
 
-// The crewman in the blue bandana, in the captain's cabin at Kalay, asks "Now what? You want to see
-// the captain too?" once Ouranos and Sean have stormed in; a yes plays
-// scShipRoomsDiscussLaunchingWithoutAnchor.
+// The crewman in the blue bandana, in the captain's cabin at Kalay, asks "Now
+// what? You want to see the captain too?" once Ouranos and Sean have stormed
+// in; a yes plays scShipRoomsDiscussLaunchingWithoutAnchor.
 //
-// Before then he says "But we can't send the ship out without hiring some warriors," and once the
-// captain has decided to sail, "If the ship from Tolbi had come, I'd feel differently... Hmmm... I
-// wonder where that anchor charm went." A no gets "Well, you don't have any business here then. Off
-// with you now!"
+// Before then he says "But we can't send the ship out without hiring some
+// warriors," and once the captain has decided to sail, "If the ship from Tolbi
+// had come, I'd feel differently... Hmmm... I wonder where that anchor charm
+// went." A no gets "Well, you don't have any business here then. Off with you
+// now!"
 static void scShipRoomsTalkToCaptainsQuartersCrewman(void)
 {
     fdScriptStart();
@@ -874,16 +947,19 @@ static void scShipRoomsTalkToCaptainsQuartersCrewman(void)
             fdScriptSetMessageId(MsgTolbiShipNowWantSeeCaptainToo);
             // "Now what? You want to see the captain too?"
             fdScriptOpenMessage(ACTOR_QUARTERS_CREWMAN, 0);
-            if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == YES)
+            if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0)
+                == YES)
             {
                 scShipRoomsDiscussLaunchingWithoutAnchor();
             }
             else
             {
                 fdActorStartRepeatedMotion(ACTOR_QUARTERS_CREWMAN, 2);
-                // "Well, you don't have any business here then. Off with you now!"
+                // "Well, you don't have any business here then. Off with you
+                // now!"
                 fdScriptShowMessage(ACTOR_QUARTERS_CREWMAN, 0);
-                fdActorFaceDirection(ACTOR_QUARTERS_CREWMAN, FACING_NORTH_NORTHEAST, 0);
+                fdActorFaceDirection(
+                    ACTOR_QUARTERS_CREWMAN, FACING_NORTH_NORTHEAST, 0);
             }
         }
         else
@@ -896,28 +972,31 @@ static void scShipRoomsTalkToCaptainsQuartersCrewman(void)
     fdScriptEnd();
 }
 
-// Sean, in the captain's cabin while the charm is lost, asks "You came to ask the captain to set
-// sail, right?" A yes gets "If we had worked together, we'd be out at sea right now..."; a no, "Heh
-// heh... In that case, why don't you take a tour of the ship?"
+// Sean, in the captain's cabin while the charm is lost, asks "You came to ask
+// the captain to set sail, right?" A yes gets "If we had worked together, we'd
+// be out at sea right now..."; a no, "Heh heh... In that case, why don't you
+// take a tour of the ship?"
 static void scShipRoomsTalkToSeanInCaptainsQuarters(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgTolbiShipYouCameAskCaptainSet);
-    // "You came to ask the captain to set sail, right?" Yes: "If we had worked together, we'd be
-    // out at sea right now. But..." No: "Heh heh... In that case, why don't you take a tour of
-    // the..."
+    // "You came to ask the captain to set sail, right?" Yes: "If we had worked
+    // together, we'd be out at sea right now. But..." No: "Heh heh... In that
+    // case, why don't you take a tour of the..."
     fdScriptAskYesNo(ACTOR_QUARTERS_SEAN, 0);
     fdScriptEnd();
 }
 
-// The captain, an old man with a white beard in his cabin, says "It's too late to hire mercenaries
-// now... There's no time" at first, and "Oh, of all the bad luck...losing my lucky charm! This ship
-// can't leave until we find it!" once it is lost.
+// The captain, an old man with a white beard in his cabin, says "It's too late
+// to hire mercenaries now... There's no time" at first, and "Oh, of all the bad
+// luck...losing my lucky charm! This ship can't leave until we find it!" once
+// it is lost.
 //
-// If Isaac is carrying the Anchor Charm by then, the field menu opens so that he can hand it over.
-// With the charm back he says "We don't know what might happen before we arrive. Be ready for
-// anything," and after the first attack he asks "An oarsman was injured?", shakes his head and says
-// "There's no time to worry. We must escape the waters of the Karagol!"
+// If Isaac is carrying the Anchor Charm by then, the field menu opens so that
+// he can hand it over. With the charm back he says "We don't know what might
+// happen before we arrive. Be ready for anything," and after the first attack
+// he asks "An oarsman was injured?", shakes his head and says "There's no time
+// to worry. We must escape the waters of the Karagol!"
 static void scShipRoomsTalkToCaptain(void)
 {
     fdScriptStart();
@@ -926,7 +1005,8 @@ static void scShipRoomsTalkToCaptain(void)
         fdScriptSetMessageId(MsgTolbiShipOarsmanWasInjured);
         // "An oarsman was injured?"
         scShipRoomsSay(ACTOR_QUARTERS_CAPTAIN);
-        fdActorFaceDirection(ACTOR_QUARTERS_CAPTAIN, FACING_NORTH_NORTHEAST, 60);
+        fdActorFaceDirection(
+            ACTOR_QUARTERS_CAPTAIN, FACING_NORTH_NORTHEAST, 60);
         fdActorSetAnimationAndWait(ACTOR_QUARTERS_CAPTAIN, ANIM_SHAKE_HEAD);
         // "There's no time to worry..."
         scShipRoomsSay(ACTOR_QUARTERS_CAPTAIN);
@@ -958,13 +1038,15 @@ static void scShipRoomsTalkToCaptain(void)
     fdScriptEnd();
 }
 
-// The woman with a sword, a passenger in the passengers' room at Kalay, says "The longer we sit
-// here, the more time we have to think..." until the Anchor Charm is back.
+// The woman with a sword, a passenger in the passengers' room at Kalay, says
+// "The longer we sit here, the more time we have to think..." until the Anchor
+// Charm is back.
 //
-// Then she says "These proud warriors are not going to like being told to row," and asks Isaac
-// "What do you think? You guys wanna trade jobs?" A yes gets "You look so scary... You say you want
-// to trade, but it's not that easy," and she turns away: "I see. Sure, why don't you take over the
-// rowing." A no gets "I figured you'd say that. Fine. Rowing is fine with me."
+// Then she says "These proud warriors are not going to like being told to row,"
+// and asks Isaac "What do you think? You guys wanna trade jobs?" A yes gets
+// "You look so scary... You say you want to trade, but it's not that easy," and
+// she turns away: "I see. Sure, why don't you take over the rowing." A no gets
+// "I figured you'd say that. Fine. Rowing is fine with me."
 static void scShipRoomsTalkToWaitingWarrior(void)
 {
     fdScriptStart();
@@ -1003,20 +1085,21 @@ static void scShipRoomsTalkToWaitingWarrior(void)
     fdScriptEnd();
 }
 
-// The woman with fair hair, a passenger in the passengers' room at Kalay, admires "a whole bunch of
-// really muscular men on the floor below", and once the Anchor Charm is back asks Isaac "Are you
-// going to row?"
+// The woman with fair hair, a passenger in the passengers' room at Kalay,
+// admires "a whole bunch of really muscular men on the floor below", and once
+// the Anchor Charm is back asks Isaac "Are you going to row?"
 //
-// A yes gets "Hmmm. So, you have to row, even though you're a fighter, huh?"; a no, "Oh. Helping to
-// protect the ship suits you better, doesn't it?"
+// A yes gets "Hmmm. So, you have to row, even though you're a fighter, huh?"; a
+// no, "Oh. Helping to protect the ship suits you better, doesn't it?"
 static void scShipRoomsTalkToWaitingMuscleAdmirer(void)
 {
     fdScriptStart();
     if (gmFlagGet(FLAG_TOLBI_SHIP_ANCHOR_CHARM_RETURNED) != 0)
     {
         fdScriptSetMessageId(MsgTolbiShipYouGoingRow);
-        // "Are you going to row?" Yes: "Hmmm. So, you have to row, even though you're a fighter,
-        // huh?" No: "Oh. Helping to protect the ship suits you better, doesn't..."
+        // "Are you going to row?" Yes: "Hmmm. So, you have to row, even though
+        // you're a fighter, huh?" No: "Oh. Helping to protect the ship suits
+        // you better, doesn't..."
         fdScriptAskYesNo(ACTOR_HOLD_MUSCLE_ADMIRER, 0);
     }
     else
@@ -1030,47 +1113,58 @@ static void scShipRoomsTalkToWaitingMuscleAdmirer(void)
 
 // A passenger in the hold under sail, when an oar needs a rower.
 //
-// If someone has already been chosen for the open seat, they step beside the leader and follow them
-// out while this one says chosenMessage. Otherwise the party may ask this one to row (question) at
-// the seat the attacks fought off number.
+// If someone has already been chosen for the open seat, they step beside the
+// leader and follow them out while this one says chosenMessage. Otherwise the
+// party may ask this one to row (question) at the seat the attacks fought off
+// number.
 //
-// The Ask...ToRow functions are this with each passenger's lines, except the stared-at passenger's
-// and the second guide's, which write it out in full.
-#define TOLBI_SHIP_ASK_TO_ROW(speaker, chosenMessage, question, passenger)                         \
-    if (gmFlagGet(FLAG_TOLBI_SHIP_ROWER_CHOSEN) != 0)                                              \
-    {                                                                                              \
-        Sint32 rowerId = scShipRoomsGetChosenOarsman();                                            \
-        fdScriptStart();                                                                           \
-        scShipRoomsStepBesideLeader(rowerId);                                                      \
-        fdScriptSetMessageId(chosenMessage);                                                       \
-        scShipRoomsSay(speaker);                                                                   \
-        scWalkIntoLeader(rowerId);                                                                 \
-        fdScriptEnd();                                                                             \
-    }                                                                                              \
-    else if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_DEFEATED) != 0)                                      \
-    {                                                                                              \
-        scShipRoomsAskToRow(speaker, question, FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS + (passenger));  \
-    }                                                                                              \
-    else if (gmFlagGet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF) != 0)                              \
-    {                                                                                              \
-        scShipRoomsAskToRow(speaker, question, FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS + (passenger));   \
-    }                                                                                              \
-    else if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF) != 0)                             \
-    {                                                                                              \
-        scShipRoomsAskToRow(speaker, question, FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS + (passenger));  \
-    }                                                                                              \
-    else                                                                                           \
-    {                                                                                              \
-        scShipRoomsAskToRow(speaker, question, FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + (passenger));   \
+// The Ask...ToRow functions are this with each passenger's lines, except the
+// stared-at passenger's and the second guide's, which write it out in full.
+#define TOLBI_SHIP_ASK_TO_ROW(speaker, chosenMessage, question, passenger)     \
+    if (gmFlagGet(FLAG_TOLBI_SHIP_ROWER_CHOSEN) != 0)                          \
+    {                                                                          \
+        Sint32 rowerId = scShipRoomsGetChosenOarsman();                        \
+        fdScriptStart();                                                       \
+        scShipRoomsStepBesideLeader(rowerId);                                  \
+        fdScriptSetMessageId(chosenMessage);                                   \
+        scShipRoomsSay(speaker);                                               \
+        scWalkIntoLeader(rowerId);                                             \
+        fdScriptEnd();                                                         \
+    }                                                                          \
+    else if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_DEFEATED) != 0)                  \
+    {                                                                          \
+        scShipRoomsAskToRow(speaker,                                           \
+                            question,                                          \
+                            FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS + (passenger)); \
+    }                                                                          \
+    else if (gmFlagGet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF) != 0)          \
+    {                                                                          \
+        scShipRoomsAskToRow(speaker,                                           \
+                            question,                                          \
+                            FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS + (passenger));  \
+    }                                                                          \
+    else if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF) != 0)         \
+    {                                                                          \
+        scShipRoomsAskToRow(speaker,                                           \
+                            question,                                          \
+                            FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS + (passenger)); \
+    }                                                                          \
+    else                                                                       \
+    {                                                                          \
+        scShipRoomsAskToRow(speaker,                                           \
+                            question,                                          \
+                            FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + (passenger));  \
     }
 
-// Isaac asks the tour guide, the man with a pack in the passengers' room, to row after an attack,
-// and he wails "Nooooo! You're not going to make me row, are you?"
+// Isaac asks the tour guide, the man with a pack in the passengers' room, to
+// row after an attack, and he wails "Nooooo! You're not going to make me row,
+// are you?"
 //
-// A yes gets "I've never done much physical labor, but if I must, then I guess I must," and he
-// follows Isaac. A no gets "I'm just a businessman. I'm not strong enough to be of any use." Once
-// someone else has been chosen, the chosen one steps out beside Isaac and the guide says "Looks
-// like you've been chosen to help row, doesn't it? So, get on with the rowing!"
+// A yes gets "I've never done much physical labor, but if I must, then I guess
+// I must," and he follows Isaac. A no gets "I'm just a businessman. I'm not
+// strong enough to be of any use." Once someone else has been chosen, the
+// chosen one steps out beside Isaac and the guide says "Looks like you've been
+// chosen to help row, doesn't it? So, get on with the rowing!"
 static void scShipRoomsAskHeadGuideToRow(void)
 {
     TOLBI_SHIP_ASK_TO_ROW(ACTOR_SEA_HOLD_HEAD_GUIDE,
@@ -1079,12 +1173,13 @@ static void scShipRoomsAskHeadGuideToRow(void)
                           PASSENGER_HEAD_GUIDE);
 }
 
-// Isaac asks the chef in the passengers' room to row after an attack: "You... You must be joking.
-// You want me to row?"
+// Isaac asks the chef in the passengers' room to row after an attack: "You...
+// You must be joking. You want me to row?"
 //
-// A yes gets "You jerk! What do you have against me?", and he follows Isaac. A no gets "Ye-Yeah.
-// Besides, a spatula suits me better than an oar." Once someone else has been chosen he laughs, "Ha
-// ha ha! Chosen to be an oarsman, huh?"
+// A yes gets "You jerk! What do you have against me?", and he follows Isaac. A
+// no gets "Ye-Yeah. Besides, a spatula suits me better than an oar." Once
+// someone else has been chosen he laughs, "Ha ha ha! Chosen to be an oarsman,
+// huh?"
 static void scShipRoomsAskSweatingPassengerToRow(void)
 {
     TOLBI_SHIP_ASK_TO_ROW(ACTOR_SEA_HOLD_SWEATING_PASSENGER,
@@ -1093,20 +1188,22 @@ static void scShipRoomsAskSweatingPassengerToRow(void)
                           PASSENGER_SWEATING);
 }
 
-// Isaac asks the young woman in green in the passengers' room to row after an attack: "Don't tell
-// me you're going to ask a lady to row?"
+// Isaac asks the young woman in green in the passengers' room to row after an
+// attack: "Don't tell me you're going to ask a lady to row?"
 //
-// A yes gets "What? I don't believe this. You're evil! A monster! I won't forget this!", and she
-// follows Isaac. A no gets "You startled me, sir. Don't frighten me like that!" Once someone else
-// has been chosen she says "So you finally picked someone, didn't you? Show your stuff!" Off the
-// island she is seasick: she trembles and says "I don't feel so well.. Don't talk to me..."
+// A yes gets "What? I don't believe this. You're evil! A monster! I won't
+// forget this!", and she follows Isaac. A no gets "You startled me, sir. Don't
+// frighten me like that!" Once someone else has been chosen she says "So you
+// finally picked someone, didn't you? Show your stuff!" Off the island she is
+// seasick: she trembles and says "I don't feel so well.. Don't talk to me..."
 static void scShipRoomsAskLadyToRow(void)
 {
     if (gmFlagGet(FLAG_TOLBI_SHIP_AT_ISLAND) != 0)
     {
         fdScriptStart();
         fdActorSetAttachedEffect(ACTOR_SEA_HOLD_LADY,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                 ATTACHED_EFFECT_IN_FRONT
+                                     | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
         fdScriptSetMessageId(MsgTolbiShipDontFeelDontTalkMe);
         // "I don't feel so well.. Don't talk to me..."
@@ -1122,13 +1219,15 @@ static void scShipRoomsAskLadyToRow(void)
     }
 }
 
-// Isaac asks the bald, muscular man in the passengers' room to row after an attack, and he
-// flinches: "What? Ohhhh, noooo... Are you going to make me row?"
+// Isaac asks the bald, muscular man in the passengers' room to row after an
+// attack, and he flinches: "What? Ohhhh, noooo... Are you going to make me
+// row?"
 //
-// A yes gets "Huh? You DO want me to row? Okay, okay. I'm going already...", and he follows Isaac.
-// A no gets "What? You're not going to pick me? You really are a nice guy!" Once someone else has
-// been chosen he says "It gives me chills to think that could have been me." The steps are the
-// other passengers' (TOLBI_SHIP_ASK_TO_ROW), written out with a flinch first.
+// A yes gets "Huh? You DO want me to row? Okay, okay. I'm going already...",
+// and he follows Isaac. A no gets "What? You're not going to pick me? You
+// really are a nice guy!" Once someone else has been chosen he says "It gives
+// me chills to think that could have been me." The steps are the other
+// passengers' (TOLBI_SHIP_ASK_TO_ROW), written out with a flinch first.
 static void scShipRoomsAskStaredAtPassengerToRow(void)
 {
     Sint32 rowerId;
@@ -1158,19 +1257,23 @@ static void scShipRoomsAskStaredAtPassengerToRow(void)
             gmFlagSet(FLAG_TOLBI_SHIP_ROWER_CHOSEN);
             if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_DEFEATED) != 0)
             {
-                gmFlagSet(FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS + PASSENGER_STARED_AT);
+                gmFlagSet(FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS
+                          + PASSENGER_STARED_AT);
             }
             else if (gmFlagGet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF) != 0)
             {
-                gmFlagSet(FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS + PASSENGER_STARED_AT);
+                gmFlagSet(FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS
+                          + PASSENGER_STARED_AT);
             }
             else if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF) != 0)
             {
-                gmFlagSet(FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS + PASSENGER_STARED_AT);
+                gmFlagSet(FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS
+                          + PASSENGER_STARED_AT);
             }
             else
             {
-                gmFlagSet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + PASSENGER_STARED_AT);
+                gmFlagSet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS
+                          + PASSENGER_STARED_AT);
             }
         }
         else
@@ -1183,13 +1286,13 @@ static void scShipRoomsAskStaredAtPassengerToRow(void)
     fdScriptEnd();
 }
 
-// Isaac asks the tour's other guide, in the passengers' room, to row after an attack. He laughs,
-// "Ha ha ha. Rowing, right? Feel free to choose whomever you like," then starts: "What? Me? You
-// must be joking! Really?"
+// Isaac asks the tour's other guide, in the passengers' room, to row after an
+// attack. He laughs, "Ha ha ha. Rowing, right? Feel free to choose whomever you
+// like," then starts: "What? Me? You must be joking! Really?"
 //
-// A yes gets "Awwwww! Oh, this is just too much to handle," and he follows Isaac. A no gets "Phew!
-// Don't frighten me like that!" Once someone else has been chosen he says "Hey, Isaac. You've got a
-// good eye!"
+// A yes gets "Awwwww! Oh, this is just too much to handle," and he follows
+// Isaac. A no gets "Phew! Don't frighten me like that!" Once someone else has
+// been chosen he says "Hey, Isaac. You've got a good eye!"
 static void scShipRoomsAskSecondGuideToRow(void)
 {
     Sint32 rowerId;
@@ -1220,19 +1323,23 @@ static void scShipRoomsAskSecondGuideToRow(void)
             gmFlagSet(FLAG_TOLBI_SHIP_ROWER_CHOSEN);
             if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_DEFEATED) != 0)
             {
-                gmFlagSet(FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS + PASSENGER_SECOND_GUIDE);
+                gmFlagSet(FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS
+                          + PASSENGER_SECOND_GUIDE);
             }
             else if (gmFlagGet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF) != 0)
             {
-                gmFlagSet(FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS + PASSENGER_SECOND_GUIDE);
+                gmFlagSet(FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS
+                          + PASSENGER_SECOND_GUIDE);
             }
             else if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF) != 0)
             {
-                gmFlagSet(FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS + PASSENGER_SECOND_GUIDE);
+                gmFlagSet(FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS
+                          + PASSENGER_SECOND_GUIDE);
             }
             else
             {
-                gmFlagSet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + PASSENGER_SECOND_GUIDE);
+                gmFlagSet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS
+                          + PASSENGER_SECOND_GUIDE);
             }
         }
         else
@@ -1245,12 +1352,13 @@ static void scShipRoomsAskSecondGuideToRow(void)
     fdScriptEnd();
 }
 
-// Isaac asks the woman with a sword in the passengers' room to row after an attack: "Hey! You're
-// not thinking of making me an oarsman, are you?"
+// Isaac asks the woman with a sword in the passengers' room to row after an
+// attack: "Hey! You're not thinking of making me an oarsman, are you?"
 //
-// A yes gets "Grrr... I can't believe this guy is actually choosing me...", and she follows Isaac.
-// A no gets "Heh-heh! Not picking me is a smart choice, buddy." Once someone else has been chosen
-// she says "That's who you picked to be an oarsman? Good choice! ...Looks very...oarsmanly."
+// A yes gets "Grrr... I can't believe this guy is actually choosing me...", and
+// she follows Isaac. A no gets "Heh-heh! Not picking me is a smart choice,
+// buddy." Once someone else has been chosen she says "That's who you picked to
+// be an oarsman? Good choice! ...Looks very...oarsmanly."
 static void scShipRoomsAskWarriorToRow(void)
 {
     TOLBI_SHIP_ASK_TO_ROW(ACTOR_SEA_HOLD_WARRIOR,
@@ -1259,12 +1367,14 @@ static void scShipRoomsAskWarriorToRow(void)
                           PASSENGER_WARRIOR);
 }
 
-// Isaac asks the young man with brown hair in the passengers' room, who grumbled about the price of
-// the tickets, to row after an attack: "What? Me? An oarsman? Give me a break! Seriously?"
+// Isaac asks the young man with brown hair in the passengers' room, who
+// grumbled about the price of the tickets, to row after an attack: "What? Me?
+// An oarsman? Give me a break! Seriously?"
 //
-// A yes gets "Oh, you are serious... Fine! I'll do it...", and he follows Isaac. A no gets
-// "Hahhh... You scared me so bad, my heart nearly stopped!" Once someone else has been chosen he
-// says "If you've chosen an oarsman, let's get to rowing!"
+// A yes gets "Oh, you are serious... Fine! I'll do it...", and he follows
+// Isaac. A no gets "Hahhh... You scared me so bad, my heart nearly stopped!"
+// Once someone else has been chosen he says "If you've chosen an oarsman, let's
+// get to rowing!"
 static void scShipRoomsAskTicketGrumblerToRow(void)
 {
     TOLBI_SHIP_ASK_TO_ROW(ACTOR_SEA_HOLD_TICKET_GRUMBLER,
@@ -1273,14 +1383,14 @@ static void scShipRoomsAskTicketGrumblerToRow(void)
                           PASSENGER_TICKET_GRUMBLER);
 }
 
-// Isaac asks the woman with fair hair in the passengers' room, who admired the oarsmen's muscles,
-// to row after an attack: "That poor oarsman. I feel so sorry for him. What? You want me to take
-// his place?"
+// Isaac asks the woman with fair hair in the passengers' room, who admired the
+// oarsmen's muscles, to row after an attack: "That poor oarsman. I feel so
+// sorry for him. What? You want me to take his place?"
 //
-// A yes gets "How can you ask a young lady to take his place? It's not fair!!!", and she follows
-// Isaac. A no gets "That's right... You can't ask a proper lady to do such a filthy job!" Once
-// someone else has been chosen she says "You've been chosen as an oarsman? Aye, now that's an
-// honor!"
+// A yes gets "How can you ask a young lady to take his place? It's not
+// fair!!!", and she follows Isaac. A no gets "That's right... You can't ask a
+// proper lady to do such a filthy job!" Once someone else has been chosen she
+// says "You've been chosen as an oarsman? Aye, now that's an honor!"
 static void scShipRoomsAskMuscleAdmirerToRow(void)
 {
     TOLBI_SHIP_ASK_TO_ROW(ACTOR_SEA_HOLD_MUSCLE_ADMIRER,
@@ -1289,12 +1399,14 @@ static void scShipRoomsAskMuscleAdmirerToRow(void)
                           PASSENGER_MUSCLE_ADMIRER);
 }
 
-// Isaac asks the old man with a cane in the passengers' room to row after an attack: "Out of all
-// these people, you're asking a frail old man like me to row?"
+// Isaac asks the old man with a cane in the passengers' room to row after an
+// attack: "Out of all these people, you're asking a frail old man like me to
+// row?"
 //
-// A yes gets "You'll regret this when I collapse from exhaustion or something!", and he follows
-// Isaac. A no gets "Th... That's right... Nobody would ever choose me." Once someone else has been
-// chosen he asks "Ho ho! Is that person going to get us to Tolbi?"
+// A yes gets "You'll regret this when I collapse from exhaustion or
+// something!", and he follows Isaac. A no gets "Th... That's right... Nobody
+// would ever choose me." Once someone else has been chosen he asks "Ho ho! Is
+// that person going to get us to Tolbi?"
 static void scShipRoomsAskOldManToRow(void)
 {
     TOLBI_SHIP_ASK_TO_ROW(ACTOR_SEA_HOLD_OLD_MAN,
@@ -1337,8 +1449,9 @@ static ACTOR *scShipRoomsFindActorNear(Sint32 x, Sint32 z)
     return 0;
 }
 
-// The chosen oarsman steps out beside the leader, on the leader's right if that spot is free, else
-// on the left, else behind, and turns the way the leader faces.
+// The chosen oarsman steps out beside the leader, on the leader's right if that
+// spot is free, else on the left, else behind, and turns the way the leader
+// faces.
 static void scShipRoomsStepBesideLeader(Sint32 passengerId)
 {
     ACTOR *leader;
@@ -1349,25 +1462,28 @@ static void scShipRoomsStepBesideLeader(Sint32 passengerId)
     leader  = fdActorGet(ACTOR_PARTY_LEADER);
     blocked = 1;
     fdActorSetSpritePriority(passengerId, 2);
-    passenger                = fdActorGet(passengerId);
+    passenger = fdActorGet(passengerId);
 
-    passenger->priorityFlags = ACTOR_PRIORITY_AUTOMATIC | passenger->priorityFlags;
+    passenger->priorityFlags =
+        ACTOR_PRIORITY_AUTOMATIC | passenger->priorityFlags;
     // Try the leader's right, then left, then the space behind.
-    direction                = FACING_INDEX(FACING_SIXTEENTH(leader->facing + DEGtoANG(90)));
+    direction = FACING_INDEX(FACING_SIXTEENTH(leader->facing + DEGtoANG(90)));
     if (scShipRoomsIsSpotFree(direction) != 0)
     {
         blocked = 0;
     }
     if (blocked != 0)
     {
-        direction = FACING_INDEX(FACING_SIXTEENTH(leader->facing - DEGtoANG(90)));
+        direction =
+            FACING_INDEX(FACING_SIXTEENTH(leader->facing - DEGtoANG(90)));
         if (scShipRoomsIsSpotFree(direction) != 0)
         {
             blocked = 0;
         }
         if (blocked != 0)
         {
-            direction = FACING_INDEX(FACING_SIXTEENTH(leader->facing + DEGtoANG(180)));
+            direction =
+                FACING_INDEX(FACING_SIXTEENTH(leader->facing + DEGtoANG(180)));
         }
     }
     {
@@ -1383,21 +1499,24 @@ static void scShipRoomsStepBesideLeader(Sint32 passengerId)
     {
         Sint32 step = PushedActorDirectionSteps[direction];
 
-        fdActorSetDestinationOffset(passengerId, DIRECTION_STEP_X(step), DIRECTION_STEP_Z(step));
+        fdActorSetDestinationOffset(
+            passengerId, DIRECTION_STEP_X(step), DIRECTION_STEP_Z(step));
     }
     fdActorWaitForMoveById(passengerId);
     fdActorSetAnimation(passengerId, ANIM_STAND);
     scShipRoomsTurn(passengerId, leader->facing);
 }
 
-// Kaja on the rowing deck speaks with the window below him and his portrait on the right.
+// Kaja on the rowing deck speaks with the window below him and his portrait on
+// the right.
 enum
 {
-    KAJA_ROWING_SPEAKER = SPEAKER(ACTOR_ROWING_KAJA, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT)
+    KAJA_ROWING_SPEAKER = SPEAKER(ACTOR_ROWING_KAJA,
+                                  SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT)
 };
 
-// Returns 1 when the spot next to the leader in the given sixteenth of a turn holds no actor and no
-// wall, else 0.
+// Returns 1 when the spot next to the leader in the given sixteenth of a turn
+// holds no actor and no wall, else 0.
 static Bool scShipRoomsIsSpotFree(Sint32 direction)
 {
     ACTOR *actor = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1425,7 +1544,8 @@ static Bool scShipRoomsIsSpotFree(Sint32 direction)
     return TRUE;
 }
 
-// Returns the passenger chosen to row at the open seat, which the attacks fought off number.
+// Returns the passenger chosen to row at the open seat, which the attacks
+// fought off number.
 static Sint32 scShipRoomsGetChosenOarsman(void)
 {
     Sint32 seat = SEAT_FRONT_WEST;
@@ -1446,39 +1566,43 @@ static Sint32 scShipRoomsGetChosenOarsman(void)
     return scShipRoomsFindSeatRower(seat, 1);
 }
 
-// What a passenger at the oars says, or thinks under Mind Read, while the Kraken is on deck, by the
-// seat they were chosen for.
+// What a passenger at the oars says, or thinks under Mind Read, while the
+// Kraken is on deck, by the seat they were chosen for.
 //
-// That is the first seat's line, the second's, or a later one's. Each passenger's talk and Mind
-// Read at the oars (scShipRoomsTalkToHeadGuideAtOars, scShipRoomsReadHeadGuideMindAtOars and the
-// rest below) is this, or TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER, with that passenger's lines.
-#define TOLBI_SHIP_ROWER_LINE_BY_SEAT(passenger, actorId, first, second, later)                    \
-    fdScriptStart();                                                                               \
-    if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + (passenger)))                                \
-        fdScriptSetMessageId(first);                                                               \
-    else if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS + (passenger)))                          \
-        fdScriptSetMessageId(second);                                                              \
-    else                                                                                           \
-        fdScriptSetMessageId(later);                                                               \
-    fdScriptShowMessage(actorId, 0);                                                               \
+// That is the first seat's line, the second's, or a later one's. Each
+// passenger's talk and Mind Read at the oars (scShipRoomsTalkToHeadGuideAtOars,
+// scShipRoomsReadHeadGuideMindAtOars and the rest below) is this, or
+// TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER, with that passenger's lines.
+#define TOLBI_SHIP_ROWER_LINE_BY_SEAT(                                         \
+    passenger, actorId, first, second, later)                                  \
+    fdScriptStart();                                                           \
+    if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + (passenger)))            \
+        fdScriptSetMessageId(first);                                           \
+    else if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS + (passenger)))      \
+        fdScriptSetMessageId(second);                                          \
+    else                                                                       \
+        fdScriptSetMessageId(later);                                           \
+    fdScriptShowMessage(actorId, 0);                                           \
     fdScriptEnd()
 
 // The same with one line for the first seat and one for any later.
-#define TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER(passenger, actorId, first, later)                     \
-    fdScriptStart();                                                                               \
-    if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + (passenger)))                                \
-        fdScriptSetMessageId(first);                                                               \
-    else                                                                                           \
-        fdScriptSetMessageId(later);                                                               \
-    fdScriptShowMessage(actorId, 0);                                                               \
+#define TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER(passenger, actorId, first, later) \
+    fdScriptStart();                                                           \
+    if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + (passenger)))            \
+        fdScriptSetMessageId(first);                                           \
+    else                                                                       \
+        fdScriptSetMessageId(later);                                           \
+    fdScriptShowMessage(actorId, 0);                                           \
     fdScriptEnd()
 
-// The tour guide, rowing while the Kraken is on deck, says "That thing has Kaja and his men
-// worried. It's going to be a tough fight" if he was the first passenger chosen.
+// The tour guide, rowing while the Kraken is on deck, says "That thing has Kaja
+// and his men worried. It's going to be a tough fight" if he was the first
+// passenger chosen.
 //
-// Chosen second he says "Monsters everywhere, and I'm stuck rowing... I should have stayed home!",
-// and chosen third, "The ship is starting to list... If we don't do something, she'll sink!" Every
-// passenger at the oars but the two women in green and fair hair says the same three lines.
+// Chosen second he says "Monsters everywhere, and I'm stuck rowing... I should
+// have stayed home!", and chosen third, "The ship is starting to list... If we
+// don't do something, she'll sink!" Every passenger at the oars but the two
+// women in green and fair hair says the same three lines.
 static void scShipRoomsTalkToHeadGuideAtOars(void)
 {
     TOLBI_SHIP_ROWER_LINE_BY_SEAT(PASSENGER_HEAD_GUIDE,
@@ -1508,15 +1632,16 @@ static void scShipRoomsTalkToSweatingPassengerAtOars(void)
                                   MsgTolbiShipShipStartingListIfWe);
 }
 
-// The young woman in green, rowing while the Kraken is on deck, asks "How many monsters are out
-// there?" if she was the first passenger chosen, and otherwise grumbles "Another monster? This
-// isn't the first-class passage I paid for!"
+// The young woman in green, rowing while the Kraken is on deck, asks "How many
+// monsters are out there?" if she was the first passenger chosen, and otherwise
+// grumbles "Another monster? This isn't the first-class passage I paid for!"
 static void scShipRoomsTalkToLadyAtOars(void)
 {
-    TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER(PASSENGER_LADY,
-                                         ACTOR_ROWING_LADY,
-                                         MsgTolbiShipHowManyMonstersOutThere,
-                                         MsgTolbiShipAnotherMonsterIsntFirstClass);
+    TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER(
+        PASSENGER_LADY,
+        ACTOR_ROWING_LADY,
+        MsgTolbiShipHowManyMonstersOutThere,
+        MsgTolbiShipAnotherMonsterIsntFirstClass);
 }
 
 // The bald, muscular man at the oars, with the tour guide's three lines.
@@ -1552,18 +1677,21 @@ static void scShipRoomsTalkToTicketGrumblerAtOars(void)
 // The woman with fair hair at the oars, with the woman in green's two lines.
 static void scShipRoomsTalkToMuscleAdmirerAtOars(void)
 {
-    TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER(PASSENGER_MUSCLE_ADMIRER,
-                                         ACTOR_ROWING_MUSCLE_ADMIRER,
-                                         MsgTolbiShipHowManyMonstersOutThere,
-                                         MsgTolbiShipAnotherMonsterIsntFirstClass);
+    TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER(
+        PASSENGER_MUSCLE_ADMIRER,
+        ACTOR_ROWING_MUSCLE_ADMIRER,
+        MsgTolbiShipHowManyMonstersOutThere,
+        MsgTolbiShipAnotherMonsterIsntFirstClass);
 }
 
-// Mind Read on the tour guide, rowing while the Kraken is on deck, hears "I don't care what it
-// takes, just hurry up and slay that beast!" if he was the first passenger chosen.
+// Mind Read on the tour guide, rowing while the Kraken is on deck, hears "I
+// don't care what it takes, just hurry up and slay that beast!" if he was the
+// first passenger chosen.
 //
-// Chosen second he thinks "If those monsters come back...go teach 'em another lesson!", and chosen
-// third, "The boat's rocking so much. I'm certain we're doomed!" Every passenger at the oars but
-// the two women in green and fair hair thinks the same three thoughts.
+// Chosen second he thinks "If those monsters come back...go teach 'em another
+// lesson!", and chosen third, "The boat's rocking so much. I'm certain we're
+// doomed!" Every passenger at the oars but the two women in green and fair hair
+// thinks the same three thoughts.
 static void scShipRoomsReadHeadGuideMindAtOars(void)
 {
     TOLBI_SHIP_ROWER_LINE_BY_SEAT(PASSENGER_HEAD_GUIDE,
@@ -1573,7 +1701,8 @@ static void scShipRoomsReadHeadGuideMindAtOars(void)
                                   MsgTolbiShipBoatsRockingMuchImCertain);
 }
 
-// Mind Read on the tour's other guide at the oars, with the tour guide's three thoughts.
+// Mind Read on the tour's other guide at the oars, with the tour guide's three
+// thoughts.
 static void scShipRoomsReadSecondGuideMindAtOars(void)
 {
     TOLBI_SHIP_ROWER_LINE_BY_SEAT(PASSENGER_SECOND_GUIDE,
@@ -1593,18 +1722,21 @@ static void scShipRoomsReadSweatingPassengerMindAtOars(void)
                                   MsgTolbiShipBoatsRockingMuchImCertain);
 }
 
-// Mind Read on the young woman in green at the oars, while the Kraken is on deck, hears "I had no
-// idea there were so many monsters out at sea..." if she was the first passenger chosen, and
-// otherwise "We're surrounded by monsters, and still there's no sign of land!"
+// Mind Read on the young woman in green at the oars, while the Kraken is on
+// deck, hears "I had no idea there were so many monsters out at sea..." if she
+// was the first passenger chosen, and otherwise "We're surrounded by monsters,
+// and still there's no sign of land!"
 static void scShipRoomsReadLadyMindAtOars(void)
 {
-    TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER(PASSENGER_LADY,
-                                         ACTOR_ROWING_LADY,
-                                         MsgTolbiShipHadIdeaThereWereMany,
-                                         MsgTolbiShipWereSurroundedByMonstersStill);
+    TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER(
+        PASSENGER_LADY,
+        ACTOR_ROWING_LADY,
+        MsgTolbiShipHadIdeaThereWereMany,
+        MsgTolbiShipWereSurroundedByMonstersStill);
 }
 
-// Mind Read on the bald, muscular man at the oars, with the tour guide's three thoughts.
+// Mind Read on the bald, muscular man at the oars, with the tour guide's three
+// thoughts.
 static void scShipRoomsReadStaredAtPassengerMindAtOars(void)
 {
     TOLBI_SHIP_ROWER_LINE_BY_SEAT(PASSENGER_STARED_AT,
@@ -1614,7 +1746,8 @@ static void scShipRoomsReadStaredAtPassengerMindAtOars(void)
                                   MsgTolbiShipBoatsRockingMuchImCertain);
 }
 
-// Mind Read on the woman with a sword at the oars, with the tour guide's three thoughts.
+// Mind Read on the woman with a sword at the oars, with the tour guide's three
+// thoughts.
 static void scShipRoomsReadWarriorMindAtOars(void)
 {
     TOLBI_SHIP_ROWER_LINE_BY_SEAT(PASSENGER_WARRIOR,
@@ -1624,7 +1757,8 @@ static void scShipRoomsReadWarriorMindAtOars(void)
                                   MsgTolbiShipBoatsRockingMuchImCertain);
 }
 
-// Mind Read on the young man with brown hair at the oars, with the tour guide's three thoughts.
+// Mind Read on the young man with brown hair at the oars, with the tour guide's
+// three thoughts.
 static void scShipRoomsReadTicketGrumblerMindAtOars(void)
 {
     TOLBI_SHIP_ROWER_LINE_BY_SEAT(PASSENGER_TICKET_GRUMBLER,
@@ -1634,21 +1768,25 @@ static void scShipRoomsReadTicketGrumblerMindAtOars(void)
                                   MsgTolbiShipBoatsRockingMuchImCertain);
 }
 
-// Mind Read on the woman with fair hair at the oars, with the woman in green's two thoughts.
+// Mind Read on the woman with fair hair at the oars, with the woman in green's
+// two thoughts.
 static void scShipRoomsReadMuscleAdmirerMindAtOars(void)
 {
-    TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER(PASSENGER_MUSCLE_ADMIRER,
-                                         ACTOR_ROWING_MUSCLE_ADMIRER,
-                                         MsgTolbiShipHadIdeaThereWereMany,
-                                         MsgTolbiShipWereSurroundedByMonstersStill);
+    TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER(
+        PASSENGER_MUSCLE_ADMIRER,
+        ACTOR_ROWING_MUSCLE_ADMIRER,
+        MsgTolbiShipHadIdeaThereWereMany,
+        MsgTolbiShipWereSurroundedByMonstersStill);
 }
 
 #undef TOLBI_SHIP_ROWER_LINE_BY_SEAT
 #undef TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER
 
-// The passenger asks the line `question`. A yes gets the line after it and the passenger follows
-// Isaac, chosen for the seat flag `seatFlag`; a no gets the line after that.
-static void scShipRoomsAskToRow(Sint32 speaker, Sint32 question, Sint32 seatFlag)
+// The passenger asks the line `question`. A yes gets the line after it and the
+// passenger follows Isaac, chosen for the seat flag `seatFlag`; a no gets the
+// line after that.
+static void
+scShipRoomsAskToRow(Sint32 speaker, Sint32 question, Sint32 seatFlag)
 {
     fdScriptStart();
     fdScriptSetMessageId(question);
@@ -1668,13 +1806,15 @@ static void scShipRoomsAskToRow(Sint32 speaker, Sint32 question, Sint32 seatFlag
     fdScriptEnd();
 }
 
-// The travelling Healer, the bearded man in a long robe in the south-east corner of the passengers'
-// room, opens his Sanctum when Isaac faces him from the west.
+// The travelling Healer, the bearded man in a long robe in the south-east
+// corner of the passengers' room, opens his Sanctum when Isaac faces him from
+// the west.
 //
-// Spoken to from any other side, he says "I'm spreading goodwill wherever I travel" at Kalay, "The
-// ship's crew is ready for anything, and I'll be right here for them. Ask the others to do the
-// rowing" once the voyage is under way, "I hate arguing..." off the island and "It is good that the
-// ship has arrived safely" at Tolbi.
+// Spoken to from any other side, he says "I'm spreading goodwill wherever I
+// travel" at Kalay, "The ship's crew is ready for anything, and I'll be right
+// here for them. Ask the others to do the rowing" once the voyage is under way,
+// "I hate arguing..." off the island and "It is good that the ship has arrived
+// safely" at Tolbi.
 static void scShipRoomsTalkToHealer(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1727,13 +1867,14 @@ static void scShipRoomsTalkToHealer(void)
     }
 }
 
-// Isaac walks up to one of the monsters floating over the rowing deck after an attack and talks to
-// it, and the battle starts: three Man o' Wars the first time, a Lizard Fighter and two Rabid Bats
-// the second, a Virago and two Man o' Wars the third.
+// Isaac walks up to one of the monsters floating over the rowing deck after an
+// attack and talks to it, and the battle starts: three Man o' Wars the first
+// time, a Lizard Fighter and two Rabid Bats the second, a Virago and two Man o'
+// Wars the third.
 //
-// The battle is the Tolbi ship's encounter table's first, second or third scripted battle, and
-// afterwards the party comes back to the rowing deck for scShipRoomsEndFirstAttack or the one after
-// it.
+// The battle is the Tolbi ship's encounter table's first, second or third
+// scripted battle, and afterwards the party comes back to the rowing deck for
+// scShipRoomsEndFirstAttack or the one after it.
 static void scShipRoomsFightRowingDeckMonsters(void)
 {
     fdScriptStart();
@@ -1742,24 +1883,26 @@ static void scShipRoomsFightRowingDeckMonsters(void)
     gmFlagClear(FLAG_TOLBI_SHIP_MONSTERS_SIGHTED);
     if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) == 0)
     {
-        fdScriptSetAfterBattleDestination(SCENE_SHIP_ROOMS,
-                                          SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE);
+        fdScriptSetAfterBattleDestination(
+            SCENE_SHIP_ROOMS, SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE);
         fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_TOLBI_SHIP, 0);
     }
     else
     {
         if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF) == 0)
         {
-            fdScriptSetAfterBattleDestination(SCENE_SHIP_ROOMS,
-                                              SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE);
+            fdScriptSetAfterBattleDestination(
+                SCENE_SHIP_ROOMS,
+                SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE);
             fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_TOLBI_SHIP, 1);
         }
         else
         {
             if (gmFlagGet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF) == 0)
             {
-                fdScriptSetAfterBattleDestination(SCENE_SHIP_ROOMS,
-                                                  SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE);
+                fdScriptSetAfterBattleDestination(
+                    SCENE_SHIP_ROOMS,
+                    SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE);
                 fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_TOLBI_SHIP, 2);
             }
         }
@@ -1767,9 +1910,9 @@ static void scShipRoomsFightRowingDeckMonsters(void)
     fdScriptEnd();
 }
 
-// Walking onto the stairs up from the rowing deck (metatile (27, 8)) while monsters are aboard has
-// the crewman call "Where are you going, Isaac? Slay the beasts and save my mates!", and Isaac
-// walks back off the stairs.
+// Walking onto the stairs up from the rowing deck (metatile (27, 8)) while
+// monsters are aboard has the crewman call "Where are you going, Isaac? Slay
+// the beasts and save my mates!", and Isaac walks back off the stairs.
 static void scShipRoomsCallLeaderBackToBeasts(void)
 {
     if (gmFlagGet(FLAG_TOLBI_SHIP_MONSTERS_BELOWDECKS) != 0)
@@ -1777,7 +1920,8 @@ static void scShipRoomsCallLeaderBackToBeasts(void)
         fdScriptStart();
         fdMessageSetVoiceFromActor(ACTOR_ROWING_CREWMAN);
         // "Where are you going, Isaac? Slay the beasts and save my mates!"
-        mnFieldMessageShowCentered(MsgTolbiShipWhereGoingSlay, CENTERED_MESSAGE_WINDOW, 8);
+        mnFieldMessageShowCentered(
+            MsgTolbiShipWhereGoingSlay, CENTERED_MESSAGE_WINDOW, 8);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.6);
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 408, 134);
         scShipRoomsTurn(ACTOR_PARTY_LEADER, FACING_SOUTH);
@@ -1785,14 +1929,15 @@ static void scShipRoomsCallLeaderBackToBeasts(void)
     }
 }
 
-// Stepping inside the door of the captain's cabin at Kalay (metatiles (28, 42), (29, 42), (27, 43)
-// and (29, 43)) after Ouranos and Sean have gone there, Isaac hears the captain, the crewman and
-// Kaja talk of the delay, if he has not heard it on deck already.
+// Stepping inside the door of the captain's cabin at Kalay (metatiles (28, 42),
+// (29, 42), (27, 43) and (29, 43)) after Ouranos and Sean have gone there,
+// Isaac hears the captain, the crewman and Kaja talk of the delay, if he has
+// not heard it on deck already.
 //
-// "I wonder what could have happened," the captain says of the ship from Tolbi. Kaja says the
-// oarsmen are fearless, but if monsters appear at sea he can't handle them alone; the captain can
-// let no one but Kaja fight, since the oarsmen will have their hands full: "Hmmm. What to do..." It
-// plays once.
+// "I wonder what could have happened," the captain says of the ship from Tolbi.
+// Kaja says the oarsmen are fearless, but if monsters appear at sea he can't
+// handle them alone; the captain can let no one but Kaja fight, since the
+// oarsmen will have their hands full: "Hmmm. What to do..." It plays once.
 static void scShipRoomsWatchCrewWonderAtDelay(void)
 {
     if (gmFlagGet(FLAG_TOLBI_SHIP_WARRIORS_SEEK_CAPTAIN) == 0)
@@ -1801,7 +1946,8 @@ static void scShipRoomsWatchCrewWonderAtDelay(void)
     fdScriptStart();
     fdEndBusyAndReveal();
     fdCameraSetSpeed(1.6);
-    scShipRoomsMoveCameraAndWait(448, CAMERA_KEEP, 638, SHIP_CAMERA_WAIT_FOR_ARRIVAL | 40);
+    scShipRoomsMoveCameraAndWait(
+        448, CAMERA_KEEP, 638, SHIP_CAMERA_WAIT_FOR_ARRIVAL | 40);
     fdScriptSetMessageId(MsgTolbiShipWonderCouldHaveHappened);
 
     // "I wonder what could have happened."
@@ -1836,14 +1982,15 @@ static void scShipRoomsWatchCrewWonderAtDelay(void)
     fdScriptEnd();
 }
 
-// Walking north into the passengers' room at Kalay (metatiles (9..11, 32)) once the tour group is
-// aboard, Isaac overhears Ouranos threaten "If we aren't going to set sail right away, I'm going to
-// go ashore!"
+// Walking north into the passengers' room at Kalay (metatiles (9..11, 32)) once
+// the tour group is aboard, Isaac overhears Ouranos threaten "If we aren't
+// going to set sail right away, I'm going to go ashore!"
 //
-// The tour's other guide begs him to be patient. Sean explains that his friend Ouranos, huge as he
-// is, can't stand water, and the two decide to go to the captain's quarters and make him set sail,
-// ignoring the guide's "I don't want any violence!" They march out, the guide hurries after them,
-// and it plays once.
+// The tour's other guide begs him to be patient. Sean explains that his friend
+// Ouranos, huge as he is, can't stand water, and the two decide to go to the
+// captain's quarters and make him set sail, ignoring the guide's "I don't want
+// any violence!" They march out, the guide hurries after them, and it plays
+// once.
 static void scShipRoomsWatchWarriorsStormOff(void)
 {
     Sint32        guideSpeaker;
@@ -1857,9 +2004,10 @@ static void scShipRoomsWatchWarriorsStormOff(void)
     fdScriptStart();
     fdEndBusyAndReveal();
     fdCameraSetSpeed(2.4);
-    // The hold's camera box is one screen wide, so the camera stays at x 150 whatever x is asked
-    // for.
-    scShipRoomsMoveCameraAndWait(1463, CAMERA_KEEP, 464, SHIP_CAMERA_WAIT_FOR_ARRIVAL | 20);
+    // The hold's camera box is one screen wide, so the camera stays at x 150
+    // whatever x is asked for.
+    scShipRoomsMoveCameraAndWait(
+        1463, CAMERA_KEEP, 464, SHIP_CAMERA_WAIT_FOR_ARRIVAL | 20);
     fdActorRunRepeatedMotion(ACTOR_HOLD_OURANOS, 1);
     fdScriptSetMessageId(MsgTolbiShipIfWeArentGoingSet);
     // "If we aren't going to set sail right away, I'm going to go..."
@@ -1873,10 +2021,14 @@ static void scShipRoomsWatchWarriorsStormOff(void)
     fdActorRunRepeatedMotion(ACTOR_HOLD_SEAN, 1);
     // "When is "real soon"?"
     scFieldScriptShowMessageThenWait(
-        SPEAKER(ACTOR_HOLD_SEAN, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT), 0, 20);
+        SPEAKER(ACTOR_HOLD_SEAN, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT),
+        0,
+        20);
     scShipRoomsTurn(ACTOR_HOLD_SECOND_GUIDE, FACING_EAST);
-    seanSpeaker = SPEAKER(ACTOR_HOLD_SEAN, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT);
-    fdActorShowEmote(ACTOR_HOLD_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
+    seanSpeaker =
+        SPEAKER(ACTOR_HOLD_SEAN, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT);
+    fdActorShowEmote(
+        ACTOR_HOLD_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorShowEmote(ACTOR_HOLD_SEAN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 40);
     fdActorStartRepeatedMotion(ACTOR_HOLD_SEAN, 3);
     // "I'm asking how long real soon is going to be!"
@@ -1894,7 +2046,8 @@ static void scShipRoomsWatchWarriorsStormOff(void)
     // "You know, my friend Ouranos here is scared of ships."
     scShipRoomsSay(seanSpeaker);
     scShipRoomsTurn(ACTOR_HOLD_SECOND_GUIDE, FACING_NORTH_NORTHEAST);
-    fdActorShowEmote(ACTOR_HOLD_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+    fdActorShowEmote(
+        ACTOR_HOLD_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorStartRepeatedMotion(ACTOR_HOLD_SECOND_GUIDE, 1);
     // "Ouranos? But he's huge!"
     scShipRoomsSay(guideSpeaker);
@@ -1929,7 +2082,8 @@ static void scShipRoomsWatchWarriorsStormOff(void)
     scShipRoomsSay(seanSpeaker);
     scShipRoomsTurn(ACTOR_HOLD_OURANOS, FACING_SOUTH_SOUTHEAST);
     fdActorShowEmote(ACTOR_HOLD_OURANOS, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
-    fdActorShowEmote(ACTOR_HOLD_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
+    fdActorShowEmote(
+        ACTOR_HOLD_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorRunRepeatedMotion(ACTOR_HOLD_OURANOS, 1);
     // "Going? Where?"
     scShipRoomsSay(ACTOR_HOLD_OURANOS);
@@ -1994,15 +2148,16 @@ static void scShipRoomsWatchWarriorsStormOff(void)
     fdScriptEnd();
 }
 
-// Ouranos, Sean and the tour's other guide press the captain in his cabin to set sail, and he finds
-// his lucky anchor charm gone; it plays when Isaac tells the crewman he wants to see the captain
-// too.
+// Ouranos, Sean and the tour's other guide press the captain in his cabin to
+// set sail, and he finds his lucky anchor charm gone; it plays when Isaac tells
+// the crewman he wants to see the captain too.
 //
-// Kaja, angry, says they can't sail in this dangerous sea, but the captain has just decided to
-// sail. Kaja tells of monsters never before seen in the Karagol, Ouranos and Sean offer to guard
-// the deck, and Sean remembers some young warriors among the passengers. Then the captain finds the
-// anchor gone and refuses to leave without it, the crewman mutters "(Maybe we shouldn't have taken
-// it.)", and Kaja sends the party out: "This ship goes nowhere!!"
+// Kaja, angry, says they can't sail in this dangerous sea, but the captain has
+// just decided to sail. Kaja tells of monsters never before seen in the
+// Karagol, Ouranos and Sean offer to guard the deck, and Sean remembers some
+// young warriors among the passengers. Then the captain finds the anchor gone
+// and refuses to leave without it, the crewman mutters "(Maybe we shouldn't
+// have taken it.)", and Kaja sends the party out: "This ship goes nowhere!!"
 static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
 {
     Sint32 seanSpeech;
@@ -2011,7 +2166,8 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
 
     sySoundPlay(MUS_DUNGEON);
     fdCameraSetSpeed(2.4);
-    scShipRoomsMoveCameraAndWait(456, CAMERA_KEEP, 648, SHIP_CAMERA_WAIT_FOR_ARRIVAL | 20);
+    scShipRoomsMoveCameraAndWait(
+        456, CAMERA_KEEP, 648, SHIP_CAMERA_WAIT_FOR_ARRIVAL | 20);
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_KAJA, 1);
     fdScriptSetMessageId(MsgTolbiShipYoureTryingLaunchShip);
     // "You're trying to launch the ship?"
@@ -2021,17 +2177,20 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorFaceDirection(ACTOR_QUARTERS_OURANOS, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_SEAN, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_SECOND_GUIDE, FACING_WEST, 40);
-    fdActorShowEmote(ACTOR_QUARTERS_KAJA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_KAJA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 40);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_KAJA, 2);
     // "We can't set sail in this dangerous sea!"
     scShipRoomsSay(ACTOR_QUARTERS_KAJA);
     fdActorFaceDirection(ACTOR_QUARTERS_SEAN, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_OURANOS, FACING_NORTH_NORTHEAST, 0);
-    fdActorFaceDirection(ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHEAST, 20);
+    fdActorFaceDirection(
+        ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHEAST, 20);
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_OURANOS, 1);
     // "What was that?"
     scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_OURANOS, SPEAKER_PORTRAIT_LEFT));
-    fdActorShowEmote(ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_WINCE, 20);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_WINCE, 20);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_SECOND_GUIDE, 2);
     // "We don't care about that!.."
     scShipRoomsSay(ACTOR_QUARTERS_SECOND_GUIDE);
@@ -2040,14 +2199,16 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     scShipRoomsSay(ACTOR_QUARTERS_KAJA);
     fdActorShowEmote(ACTOR_QUARTERS_SEAN, EMOTE_IN_FRONT | EMOTE_HEART, 20);
     // "So...we're taking off?"
-    scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_SEAN, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT));
+    scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_SEAN,
+                           SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT));
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_CAPTAIN, 1);
     fdActorSetAnimation(ACTOR_QUARTERS_CAPTAIN, ANIM_NOD);
     // "Yes. Preparations are being made right now."
     scShipRoomsSay(ACTOR_QUARTERS_CAPTAIN);
     scShipRoomsTurn(ACTOR_QUARTERS_SEAN, FACING_SOUTH_SOUTHEAST);
     // "Well...maybe we were a bit rash, running up here like that."
-    scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_SEAN, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT));
+    scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_SEAN,
+                           SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT));
     scShipRoomsTurn(ACTOR_QUARTERS_OURANOS, FACING_NORTH_NORTHWEST);
     fdActorSetAnimationAndWait(ACTOR_QUARTERS_OURANOS, ANIM_NOD);
     fdScriptWait(10);
@@ -2071,7 +2232,8 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_OURANOS, 1);
     fdScriptWait(20);
     // "..."
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_QUARTERS_OURANOS, 0, 40);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_QUARTERS_OURANOS, 0, 40);
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_OURANOS, 2);
     fdActorFaceDirection(ACTOR_QUARTERS_OURANOS, FACING_NORTH_NORTHEAST, 0);
     // "Dangerous sea... That's what you said, isn't it?"
@@ -2085,7 +2247,8 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorSetAnimation(ACTOR_QUARTERS_KAJA, ANIM_NOD);
     // "Yeah, I did... The sea is dangerous now. There are monsters..."
     scShipRoomsSay(ACTOR_QUARTERS_KAJA);
-    fdActorFaceDirection(ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHEAST, 0);
     fdActorSetAttachedEffect(ACTOR_QUARTERS_SECOND_GUIDE,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorJump(ACTOR_QUARTERS_SECOND_GUIDE, 2, 20);
@@ -2099,11 +2262,13 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_SEAN, 1);
     // "Dangerous ones?"
     scShipRoomsSay(seanSpeech);
-    fdActorShowEmote(ACTOR_QUARTERS_CAPTAIN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_CAPTAIN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
     fdActorSetAnimation(ACTOR_QUARTERS_CAPTAIN, ANIM_NOD);
     // "Actually, some even came onboard the ship and attacked the crew."
     scShipRoomsSay(ACTOR_QUARTERS_CAPTAIN);
-    fdActorShowEmote(ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdActorJump(ACTOR_QUARTERS_SECOND_GUIDE, 4, 0);
     // "That IS dangerous!"
     scShipRoomsSay(ACTOR_QUARTERS_SECOND_GUIDE);
@@ -2118,15 +2283,18 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdScriptShowMessage(ACTOR_QUARTERS_CAPTAIN, 0);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_OURANOS, 2);
     // "If there are monsters, I'll be glad to help out."
-    fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_QUARTERS_OURANOS, 0, 40);
-    fdActorShowEmote(ACTOR_QUARTERS_KAJA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_QUARTERS_OURANOS, 0, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_KAJA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_KAJA, FACING_SOUTH_SOUTHWEST, 20);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_KAJA, 2);
     // "Oh, really?"
     fdScriptShowMessageThenWait(ACTOR_QUARTERS_KAJA, 0, 20);
     fdActorSetAnimation(ACTOR_QUARTERS_OURANOS, ANIM_NOD);
     fdScriptWait(20);
-    fdActorShowEmote(ACTOR_QUARTERS_SEAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_SEAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_SEAN, 2);
     ouranosSpeech = SPEAKER(ACTOR_QUARTERS_OURANOS, SPEAKER_WINDOW_ABOVE);
     // "Hey, Ouranos, I thought-"
@@ -2145,12 +2313,14 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_KAJA, 1);
     // "Really?"
     scShipRoomsSay(ACTOR_QUARTERS_KAJA);
-    fdActorShowEmote(ACTOR_QUARTERS_OURANOS, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_OURANOS, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorFaceDirection(ACTOR_QUARTERS_OURANOS, FACING_NORTH_NORTHEAST, 20);
     fdActorSetAnimation(ACTOR_QUARTERS_KAJA, ANIM_NOD);
     // "Are you really going to help out?"
     scShipRoomsSay(ACTOR_QUARTERS_KAJA);
-    fdActorShowEmote(ACTOR_QUARTERS_OURANOS, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 20);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_OURANOS, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 20);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_OURANOS, 2);
     // "I'm a man of my word. If I said I'll help, I'll help."
     scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_OURANOS, SPEAKER_PORTRAIT_LEFT));
@@ -2193,17 +2363,22 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     sySoundPlay(MUS_SILENCE);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_CAPTAIN, 2);
     captainSpeech = SPEAKER(ACTOR_QUARTERS_CAPTAIN, SPEAKER_WINDOW_BELOW);
-    fdActorShowEmote(ACTOR_QUARTERS_CAPTAIN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 80);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_CAPTAIN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 80);
     // "It's gone..."
     scShipRoomsSay(captainSpeech);
     fdActorShowEmote(ACTOR_QUARTERS_SEAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
-    fdActorShowEmote(ACTOR_QUARTERS_OURANOS, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
-    fdActorShowEmote(ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
-    fdActorShowEmote(ACTOR_QUARTERS_CREWMAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_OURANOS, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_CREWMAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorFaceDirection(ACTOR_QUARTERS_SEAN, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_OURANOS, FACING_NORTH_NORTHEAST, 0);
-    fdActorFaceDirection(ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_CREWMAN, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 40);
     fdActorSetAttachedEffect(ACTOR_QUARTERS_CAPTAIN,
@@ -2218,17 +2393,20 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorSetSpeed(ACTOR_QUARTERS_KAJA, 1);
     fdActorWalkToAndWait(ACTOR_QUARTERS_KAJA, 462, 618);
     scShipRoomsTurn(ACTOR_QUARTERS_KAJA, FACING_NORTH_NORTHWEST);
-    fdActorShowEmote(ACTOR_QUARTERS_KAJA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_KAJA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_KAJA, 2);
     // "What!? The captain's beloved anchor!"
     scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_KAJA, SPEAKER_WINDOW_BELOW));
-    fdActorShowEmote(ACTOR_QUARTERS_OURANOS, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_OURANOS, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "The anchor... Our good luck charm?"
     scShipRoomsSay(ACTOR_QUARTERS_OURANOS);
     fdActorShowEmote(ACTOR_QUARTERS_SEAN, EMOTE_IN_FRONT | EMOTE_WINCE, 20);
     // "Oh, that? What's the big deal?.."
     scShipRoomsSay(seanSpeech);
-    fdActorShowEmote(ACTOR_QUARTERS_CAPTAIN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 20);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_CAPTAIN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 20);
     fdActorJump(ACTOR_QUARTERS_CAPTAIN, 4, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_CAPTAIN, FACING_SOUTH_SOUTHWEST, 20);
     // "What do you mean, "Oh, that"!?"
@@ -2237,7 +2415,8 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_CAPTAIN, 3);
     // "That anchor's been keeping my ship safe for years!"
     scShipRoomsSay(ACTOR_QUARTERS_CAPTAIN);
-    fdActorShowEmote(ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "It's just decorative, right?"
     scShipRoomsSay(ACTOR_QUARTERS_SECOND_GUIDE);
     scShipRoomsTurn(ACTOR_QUARTERS_CAPTAIN, FACING_SOUTH_SOUTHEAST);
@@ -2247,7 +2426,8 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorWalkToAndWait(ACTOR_QUARTERS_SEAN, 444, 628);
     scShipRoomsTurn(ACTOR_QUARTERS_SEAN, FACING_NORTH_NORTHEAST);
     // "But you just said we were leaving..."
-    scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_SEAN, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT));
+    scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_SEAN,
+                           SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT));
     fdActorFaceDirection(ACTOR_QUARTERS_CAPTAIN, FACING_SOUTH_SOUTHWEST, 20);
     fdActorSetAnimationAndWait(ACTOR_QUARTERS_CAPTAIN, ANIM_NOD);
     // "That was when I thought we still had the anchor!"
@@ -2255,7 +2435,8 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorShowEmote(ACTOR_QUARTERS_OURANOS, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     // "Why all the fuss over a little trinket?"
     scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_OURANOS, SPEAKER_PORTRAIT_LEFT));
-    fdActorShowEmote(ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_SCOWL, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_SCOWL, 40);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_SECOND_GUIDE, 2);
     // ""Little trinket"!? Weren't you listening to what he said?"
     scShipRoomsSay(ACTOR_QUARTERS_SECOND_GUIDE);
@@ -2271,7 +2452,8 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorShowEmote(ACTOR_QUARTERS_SEAN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_QUARTERS_KAJA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdCameraSetSpeed(1.2);
-    scShipRoomsMoveCameraAndWait(464, CAMERA_KEEP, 680, SHIP_CAMERA_WAIT_FOR_ARRIVAL);
+    scShipRoomsMoveCameraAndWait(
+        464, CAMERA_KEEP, 680, SHIP_CAMERA_WAIT_FOR_ARRIVAL);
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_CREWMAN, 1);
     scShipRoomsTurn(ACTOR_QUARTERS_CREWMAN, FACING_EAST);
     // "(What's the problem? We've got some warriors to help us...)"
@@ -2281,7 +2463,8 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     // "(Maybe we shouldn't have taken it.)"
     scShipRoomsSay(ACTOR_QUARTERS_CREWMAN);
     fdActorFaceDirection(ACTOR_QUARTERS_CREWMAN, FACING_WEST, 20);
-    fdActorShowEmote(ACTOR_QUARTERS_CREWMAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_CREWMAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorJump(ACTOR_QUARTERS_CREWMAN, 4, 40);
     // "Hey! Hey, you! What are you doing here?"
     scShipRoomsSay(ACTOR_QUARTERS_CREWMAN);
@@ -2300,17 +2483,19 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorFaceDirection(ACTOR_QUARTERS_CREWMAN, FACING_NORTH_NORTHWEST, 0);
     fdActorWaitForMoveById(ACTOR_QUARTERS_SECOND_GUIDE);
     fdActorSetAnimation(ACTOR_QUARTERS_SECOND_GUIDE, ANIM_STAND);
-    fdActorFaceDirection(ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHEAST, 0);
     gmPlayMusic();
     gmFlagSet(FLAG_TOLBI_SHIP_CAPTAIN_DECIDED_TO_SAIL);
 }
 
-// Isaac gives the captain the Anchor Charm from the top of the mast: "Hey! It's my lucky anchor!"
-// Then the captain asks the party to guard the oarsmen.
+// Isaac gives the captain the Anchor Charm from the top of the mast: "Hey! It's
+// my lucky anchor!" Then the captain asks the party to guard the oarsmen.
 //
-// Sean names the party as the young warriors he had in mind, and Isaac agrees to help (a no only
-// gets him talked round). Then passengers must promise to row if an oarsman falls, which the tour's
-// guide calls crazy, and the captain asks Isaac's name before sending everyone to their stations.
+// Sean names the party as the young warriors he had in mind, and Isaac agrees
+// to help (a no only gets him talked round). Then passengers must promise to
+// row if an oarsman falls, which the tour's guide calls crazy, and the captain
+// asks Isaac's name before sending everyone to their stations.
 static void scShipRoomsReturnLuckyAnchor(void)
 {
     ACTOR        *actor;
@@ -2322,7 +2507,8 @@ static void scShipRoomsReturnLuckyAnchor(void)
     fdScriptStart();
     fdEndBusyAndReveal();
     fdActorFaceActor(ACTOR_QUARTERS_CAPTAIN, ACTOR_PARTY_LEADER, 0);
-    fdActorShowEmote(ACTOR_QUARTERS_CAPTAIN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_CAPTAIN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     captainSpeech = SPEAKER(ACTOR_QUARTERS_CAPTAIN, SPEAKER_PORTRAIT_LEFT);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_CAPTAIN, 3);
     fdScriptSetMessageId(MsgTolbiShipItsMyLuckyAnchor);
@@ -2336,7 +2522,8 @@ static void scShipRoomsReturnLuckyAnchor(void)
     fdActorFaceDirection(ACTOR_QUARTERS_KAJA, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_SEAN, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_OURANOS, FACING_NORTH_NORTHEAST, 0);
-    fdActorFaceDirection(ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_CREWMAN, FACING_NORTH_NORTHWEST, 20);
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_CAPTAIN, 1);
     // "Well, look at that! Did you find our charm for us?"
@@ -2345,8 +2532,10 @@ static void scShipRoomsReturnLuckyAnchor(void)
     {
         fdActorRunRepeatedMotion(ACTOR_QUARTERS_KAJA, 2);
         // "It was atop the mast? Why there, of all places?"
-        scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_KAJA, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT));
-        fdActorShowEmote(ACTOR_QUARTERS_CAPTAIN, EMOTE_IN_FRONT | EMOTE_SMILE, 40);
+        scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_KAJA,
+                               SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT));
+        fdActorShowEmote(
+            ACTOR_QUARTERS_CAPTAIN, EMOTE_IN_FRONT | EMOTE_SMILE, 40);
         // "I... I don't know what to say... Thank you..."
         scShipRoomsSay(captainSpeech);
         FieldStateWork->msg += 2;
@@ -2356,13 +2545,15 @@ static void scShipRoomsReturnLuckyAnchor(void)
         FieldStateWork->msg += 2;
         fdActorRunRepeatedMotion(ACTOR_QUARTERS_KAJA, 1);
         // "You climbed up the mast to see the Crow's Nest, and there it..."
-        scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_KAJA, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT));
+        scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_KAJA,
+                               SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT));
         fdActorStartRepeatedMotion(ACTOR_QUARTERS_CAPTAIN, 2);
         // "Thank you so much! Now, I can finally launch this ship."
-        scShipRoomsSay(
-            SPEAKER(ACTOR_QUARTERS_CAPTAIN, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT));
+        scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_CAPTAIN,
+                               SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT));
     }
-    fdActorShowEmote(ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(472, CAMERA_KEEP, 636, 1);
     fdActorSetSpeed(ACTOR_QUARTERS_SECOND_GUIDE, 1);
@@ -2381,12 +2572,15 @@ static void scShipRoomsReturnLuckyAnchor(void)
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_SEAN, 1);
     scShipRoomsTurn(ACTOR_QUARTERS_SEAN, FACING_SOUTH_SOUTHEAST);
     // "Mmm, not just yet..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_QUARTERS_SEAN, 0, 20);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_QUARTERS_SEAN, 0, 20);
     fdActorFaceDirection(ACTOR_QUARTERS_OURANOS, FACING_NORTH_NORTHWEST, 20);
-    fdActorShowEmote(ACTOR_QUARTERS_OURANOS, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_OURANOS, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     // "Not yet? What's the problem this time?"
     scShipRoomsSay(ACTOR_QUARTERS_OURANOS);
-    seanSpeech = SPEAKER(ACTOR_QUARTERS_SEAN, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT);
+    seanSpeech = SPEAKER(ACTOR_QUARTERS_SEAN,
+                         SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT);
     scShipRoomsTurn(ACTOR_QUARTERS_SEAN, FACING_NORTH_NORTHEAST);
     fdActorSetAnimation(ACTOR_QUARTERS_SEAN, ANIM_SHAKE_HEAD);
     // "The Karagol Sea is thick with monsters..."
@@ -2395,7 +2589,8 @@ static void scShipRoomsReturnLuckyAnchor(void)
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_SECOND_GUIDE, 1);
     // "But you don't..."
     scShipRoomsSay(ACTOR_QUARTERS_SECOND_GUIDE);
-    fdActorShowEmote(ACTOR_QUARTERS_KAJA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_KAJA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     scShipRoomsTurn(ACTOR_QUARTERS_KAJA, FACING_SOUTH_SOUTHEAST);
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_KAJA, 1);
     // "Well, it's just like Sean said. The best we can do is protect the deck."
@@ -2420,7 +2615,8 @@ static void scShipRoomsReturnLuckyAnchor(void)
     fdActorFaceDirection(ACTOR_QUARTERS_CAPTAIN, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_KAJA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_OURANOS, FACING_NORTH_NORTHEAST, 0);
-    fdActorFaceDirection(ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHEAST, 0);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 486, 608);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 0);
@@ -2467,12 +2663,17 @@ static void scShipRoomsReturnLuckyAnchor(void)
         // "You lack confidence, but Sean has a lot of faith in you."
         scShipRoomsSay(ACTOR_QUARTERS_CAPTAIN);
         fdActorSetAnimationAndWait(ACTOR_QUARTERS_SEAN, ANIM_NOD);
-        // "With you at our side, we'll be fine. I'm sure you can protect the ship."
+        // "With you at our side, we'll be fine. I'm sure you can protect the
+        // ship."
         scShipRoomsSay(seanSpeech);
         fdActorStartRepeatedMotion(ACTOR_QUARTERS_KAJA, 1);
-        // "If you want to reach Tolbi, you'll give us a hand so we can set sail."
+        // "If you want to reach Tolbi, you'll give us a hand so we can set
+        // sail."
         fdScriptShowMessageThenWait(
-            SPEAKER(ACTOR_QUARTERS_KAJA, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT), 0, 40);
+            SPEAKER(ACTOR_QUARTERS_KAJA,
+                    SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT),
+            0,
+            40);
         FieldStateWork->msg += 1;
     }
     else
@@ -2499,7 +2700,8 @@ static void scShipRoomsReturnLuckyAnchor(void)
     fdActorWalkToAndWait(ACTOR_QUARTERS_CAPTAIN, 472, 632);
     // "I need some volunteers to help with the rowing... just in case."
     scShipRoomsSay(captainAboveSpeech);
-    fdActorShowEmote(ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 40);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_SECOND_GUIDE, 2);
     // "What? Are you going to ask the passengers to help row the ship?"
     scShipRoomsSay(ACTOR_QUARTERS_SECOND_GUIDE);
@@ -2525,7 +2727,8 @@ static void scShipRoomsReturnLuckyAnchor(void)
     fdActorSetAnimationAndWait(ACTOR_QUARTERS_CAPTAIN, ANIM_NOD);
     // "These passengers are part of your tour, so why don't you go ask them?"
     scShipRoomsSay(captainAboveSpeech);
-    fdActorShowEmote(ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "This is crazy..."
     fdScriptShowMessageThenWait(ACTOR_QUARTERS_SECOND_GUIDE, 0, 40);
     scShipRoomsTurn(ACTOR_QUARTERS_KAJA, FACING_SOUTH_SOUTHEAST);
@@ -2536,19 +2739,23 @@ static void scShipRoomsReturnLuckyAnchor(void)
     fdActorFaceDirection(ACTOR_QUARTERS_CAPTAIN, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_KAJA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_OURANOS, FACING_NORTH_NORTHWEST, 0);
-    fdActorFaceDirection(ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_QUARTERS_SECOND_GUIDE, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_CREWMAN, FACING_NORTH_NORTHWEST, 20);
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_SEAN, 1);
     // "Well then, let's all go to our stations while we wait for the launch."
-    fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_QUARTERS_SEAN, 0, 20);
-    fdActorShowEmote(ACTOR_QUARTERS_CAPTAIN, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
+    fdScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_QUARTERS_SEAN, 0, 20);
+    fdActorShowEmote(
+        ACTOR_QUARTERS_CAPTAIN, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     scShipRoomsTurn(ACTOR_QUARTERS_CAPTAIN, FACING_NORTH_NORTHEAST);
     // "Come to think of it, I don't know your name. You want to tell me?"
     fdScriptOpenMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_QUARTERS_CAPTAIN, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == YES)
     {
         fdActorSetAnimationAndWait(ACTOR_QUARTERS_CAPTAIN, ANIM_NOD);
-        // "Ah, Isaac. Well then, Isaac, I'm looking forward to working with you."
+        // "Ah, Isaac. Well then, Isaac, I'm looking forward to working with
+        // you."
         scShipRoomsSay(SPEAKER(ACTOR_QUARTERS_CAPTAIN, SPEAKER_PORTRAIT_LEFT));
         FieldStateWork->msg += 1;
     }
@@ -2584,7 +2791,8 @@ static void scShipRoomsReturnLuckyAnchor(void)
     actor = fdActorGet(ACTOR_IVAN);
     if (actor != NULL)
     {
-        fdActorSetDestination(ACTOR_MIA, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_MIA, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_MIA);
     fdActorSetPos(ACTOR_MIA, 0, 0);
@@ -2592,7 +2800,8 @@ static void scShipRoomsReturnLuckyAnchor(void)
     actor = fdActorGet(ACTOR_GARET);
     if (actor != NULL)
     {
-        fdActorSetDestination(ACTOR_IVAN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_IVAN, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_IVAN);
     fdActorSetPos(ACTOR_IVAN, 0, 0);
@@ -2610,48 +2819,57 @@ Sint32 scInit(void)
 {
     sySynch(1);
     gmFlagSet(FLAG_RETREAT_BLOCKED);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     switch (MainRoutineStateWork.entrance)
     {
         case SHIP_ROOMS_PASSENGER_HOLD_FROM_TOLBI_SHIP_DECK:
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK:
+        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK    :
         case SHIP_ROOMS_PASSENGER_HOLD_FROM_CAPTAINS_ROOM_CALL_TO_OARS:
             if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) == 0
                 && gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
             {
-                fdActorSetSpriteColorById(ACTOR_SEA_HOLD_SECOND_GUIDE, SPRITE_COLOR_RBG);
+                fdActorSetSpriteColorById(ACTOR_SEA_HOLD_SECOND_GUIDE,
+                                          SPRITE_COLOR_RBG);
             }
             else if (gmFlagGet(FLAG_KALAY_COLOSSO_TOUR_LEFT) != 0)
             {
-                fdActorSetSpriteColorById(ACTOR_HOLD_SECOND_GUIDE, SPRITE_COLOR_RBG);
+                fdActorSetSpriteColorById(ACTOR_HOLD_SECOND_GUIDE,
+                                          SPRITE_COLOR_RBG);
             }
             break;
-        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD:
-        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING:
-        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK:
-        case SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE:
+        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD               :
+        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING        :
+        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK :
+        case SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE         :
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SECOND_ATTACK:
-        case SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE:
-        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK:
-        case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE:
-        case SHIP_ROOMS_FROM_WORLD_MAP:
-        case SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND:
+        case SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE        :
+        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK :
+        case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE         :
+        case SHIP_ROOMS_FROM_WORLD_MAP                                :
+        case SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND             :
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SWITCH_TEAMS:
-            fdActorSetSpriteColorById(ACTOR_ROWING_SECOND_GUIDE, SPRITE_COLOR_RBG);
+            fdActorSetSpriteColorById(ACTOR_ROWING_SECOND_GUIDE,
+                                      SPRITE_COLOR_RBG);
             break;
         case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK:
             if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) == 0
                 && gmFlagGet(FLAG_KALAY_COLOSSO_TOUR_LEFT) != 0)
             {
-                fdActorSetSpriteColorById(ACTOR_QUARTERS_SECOND_GUIDE, SPRITE_COLOR_RBG);
+                fdActorSetSpriteColorById(ACTOR_QUARTERS_SECOND_GUIDE,
+                                          SPRITE_COLOR_RBG);
             }
             break;
     }
     switch (MainRoutineStateWork.entrance)
     {
         case SHIP_ROOMS_PASSENGER_HOLD_FROM_TOLBI_SHIP_DECK:
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK    : scShipRoomsSetUpHold(); break;
-        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD    : scShipRoomsSetUpRowingDeck(); break;
+        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK:
+            scShipRoomsSetUpHold();
+            break;
+        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD:
+            scShipRoomsSetUpRowingDeck();
+            break;
         case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK:
             scShipRoomsSetUpCaptainsQuarters();
             break;
@@ -2675,23 +2893,35 @@ Sint32 scInit(void)
                 scShipRoomsKajaCallsToOars();
             }
             break;
-        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING: scShipRoomsShowRowing(); break;
+        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING:
+            scShipRoomsShowRowing();
+            break;
         case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_MONSTERS:
             scShipRoomsAskAboutMonsters();
             break;
-        case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_TURN: scShipRoomsAnnounceTurn(); break;
+        case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_TURN:
+            scShipRoomsAnnounceTurn();
+            break;
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK:
             if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
             {
                 fdScriptStart();
-                scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 1, 0);
-                scShipRoomsRunScriptCommand(SHIP_RESTORE_TREMBLING_OARSMAN, 0, 0);
-                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER, ShipRoomsMonsterFloat);
-                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER + 1, ShipRoomsMonsterFloat);
-                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER + 2, ShipRoomsMonsterFloat);
-                fdActorSetSpriteColorById(ACTOR_ROWING_FIRST_MONSTER, SPRITE_COLOR_BGR);
-                fdActorSetSpriteColorById(ACTOR_ROWING_FIRST_MONSTER + 1, SPRITE_COLOR_BGR);
-                fdActorSetSpriteColorById(ACTOR_ROWING_FIRST_MONSTER + 2, SPRITE_COLOR_BGR);
+                scShipRoomsRunScriptCommand(
+                    SHIP_PLACE_COMPANIONS_AND_MONSTERS, 1, 0);
+                scShipRoomsRunScriptCommand(
+                    SHIP_RESTORE_TREMBLING_OARSMAN, 0, 0);
+                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER,
+                                 ShipRoomsMonsterFloat);
+                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER + 1,
+                                 ShipRoomsMonsterFloat);
+                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER + 2,
+                                 ShipRoomsMonsterFloat);
+                fdActorSetSpriteColorById(ACTOR_ROWING_FIRST_MONSTER,
+                                          SPRITE_COLOR_BGR);
+                fdActorSetSpriteColorById(ACTOR_ROWING_FIRST_MONSTER + 1,
+                                          SPRITE_COLOR_BGR);
+                fdActorSetSpriteColorById(ACTOR_ROWING_FIRST_MONSTER + 2,
+                                          SPRITE_COLOR_BGR);
                 fdScriptEnd();
             }
             else
@@ -2699,15 +2929,21 @@ Sint32 scInit(void)
                 scShipRoomsStartFirstAttack();
             }
             break;
-        case SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE: scShipRoomsEndFirstAttack(); break;
+        case SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE:
+            scShipRoomsEndFirstAttack();
+            break;
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SECOND_ATTACK:
             if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
             {
                 fdScriptStart();
-                scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 2, 0);
-                scShipRoomsRunScriptCommand(SHIP_RESTORE_TREMBLING_OARSMAN, 0, 0);
-                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER, ShipRoomsMonsterFloat);
-                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER + 1, ShipRoomsMonsterFloat);
+                scShipRoomsRunScriptCommand(
+                    SHIP_PLACE_COMPANIONS_AND_MONSTERS, 2, 0);
+                scShipRoomsRunScriptCommand(
+                    SHIP_RESTORE_TREMBLING_OARSMAN, 0, 0);
+                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER,
+                                 ShipRoomsMonsterFloat);
+                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER + 1,
+                                 ShipRoomsMonsterFloat);
                 fdScriptEnd();
             }
             else
@@ -2715,17 +2951,25 @@ Sint32 scInit(void)
                 scShipRoomsStartSecondAttack();
             }
             break;
-        case SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE: scShipRoomsEndSecondAttack(); break;
+        case SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE:
+            scShipRoomsEndSecondAttack();
+            break;
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK:
             if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
             {
                 fdScriptStart();
-                scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 3, 0);
-                scShipRoomsRunScriptCommand(SHIP_RESTORE_TREMBLING_OARSMAN, 0, 0);
-                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER, ShipRoomsMonsterFloat);
-                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER + 1, ShipRoomsMonsterFloat);
-                fdActorSetSpriteColorById(ACTOR_ROWING_FIRST_MONSTER, SPRITE_COLOR_BGR);
-                fdActorSetSpriteColorById(ACTOR_ROWING_FIRST_MONSTER + 1, SPRITE_COLOR_BGR);
+                scShipRoomsRunScriptCommand(
+                    SHIP_PLACE_COMPANIONS_AND_MONSTERS, 3, 0);
+                scShipRoomsRunScriptCommand(
+                    SHIP_RESTORE_TREMBLING_OARSMAN, 0, 0);
+                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER,
+                                 ShipRoomsMonsterFloat);
+                fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER + 1,
+                                 ShipRoomsMonsterFloat);
+                fdActorSetSpriteColorById(ACTOR_ROWING_FIRST_MONSTER,
+                                          SPRITE_COLOR_BGR);
+                fdActorSetSpriteColorById(ACTOR_ROWING_FIRST_MONSTER + 1,
+                                          SPRITE_COLOR_BGR);
                 fdScriptEnd();
             }
             else
@@ -2733,15 +2977,19 @@ Sint32 scInit(void)
                 scShipRoomsStartThirdAttack();
             }
             break;
-        case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE: scShipRoomsEndThirdAttack(); break;
+        case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE:
+            scShipRoomsEndThirdAttack();
+            break;
         case SHIP_ROOMS_FROM_WORLD_MAP:
             if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
             {
                 if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_ON_DECK) != 0)
                 {
                     ShipRoomsShakeTimer = 0;
-                    sySetTickEvent(scShipRoomsShakeWhileKrakenOnDeck, EVENT_PASS_TICK);
-                    fdActorSetAnimation(ACTOR_ROWING_DRUMMER, ANIM_DRUMMER_HOLD_DRUM);
+                    sySetTickEvent(scShipRoomsShakeWhileKrakenOnDeck,
+                                   EVENT_PASS_TICK);
+                    fdActorSetAnimation(ACTOR_ROWING_DRUMMER,
+                                        ANIM_DRUMMER_HOLD_DRUM);
                 }
             }
             else
@@ -2762,21 +3010,24 @@ Sint32 scInit(void)
             scShipRoomsSwitchLeftAndRightTeams();
             break;
         case SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT:
-            scShipRoomsRunScriptCommand(SHIP_CLEAR_FLAG_RANGE,
-                                        FLAG_TOLBI_SHIP_SAILING_WITHOUT_REPLACEMENT,
-                                        FLAG_TOLBI_SHIP_KRAKEN_DEFEATED);
+            scShipRoomsRunScriptCommand(
+                SHIP_CLEAR_FLAG_RANGE,
+                FLAG_TOLBI_SHIP_SAILING_WITHOUT_REPLACEMENT,
+                FLAG_TOLBI_SHIP_KRAKEN_DEFEATED);
             scShipRoomsRunScriptCommand(SHIP_CLEAR_ROWING_SELECTIONS, 0, 0);
             gmFlagSet(FLAG_TOLBI_SHIP_DEFEATED_AT_SEA);
-            syImportScriptSetExitRequest(SHIP_ROOMS_PASSENGER_HOLD_TO_TOLBI_SHIP_DECK);
+            syImportScriptSetExitRequest(
+                SHIP_ROOMS_PASSENGER_HOLD_TO_TOLBI_SHIP_DECK);
             break;
     }
     return 0;
 }
 
-// Sets the captain's cabin as the voyage has left it. The Anchor Charm hangs there before the tour
-// group boards and again from the first attack on. Off the island Kaja paces while the captain
-// watches him; under sail, and once the charm is back, the captain is alone; once he has found the
-// charm gone, everyone stands where scShipRoomsDiscussLaunchingWithoutAnchor left them.
+// Sets the captain's cabin as the voyage has left it. The Anchor Charm hangs
+// there before the tour group boards and again from the first attack on. Off
+// the island Kaja paces while the captain watches him; under sail, and once the
+// charm is back, the captain is alone; once he has found the charm gone,
+// everyone stands where scShipRoomsDiscussLaunchingWithoutAnchor left them.
 static void scShipRoomsSetUpCaptainsQuarters(void)
 {
     ACTOR *actor;
@@ -2802,7 +3053,8 @@ static void scShipRoomsSetUpCaptainsQuarters(void)
         actor = fdActorGet(ACTOR_QUARTERS_KAJA);
         scShipRoomsRunScriptCommand(SHIP_HIDE_ALL_BUT_CAPTAIN, 0, 0);
         scShipRoomsPlaceActor(ACTOR_QUARTERS_CAPTAIN, 456, 652, FACING_EAST);
-        scShipRoomsPlaceActor(ACTOR_QUARTERS_KAJA, 480, 600, FACING_NORTH_NORTHWEST);
+        scShipRoomsPlaceActor(
+            ACTOR_QUARTERS_KAJA, 480, 600, FACING_NORTH_NORTHWEST);
         fdActorSetSpeed(ACTOR_QUARTERS_KAJA, 0.8);
         actor->userValue       = KAJA_PACE_FACE_NORTH_NORTHWEST;
         actor->sceneByte       = KAJA_BEAT_NONE;
@@ -2813,12 +3065,14 @@ static void scShipRoomsSetUpCaptainsQuarters(void)
         other->update          = scShipRoomsWatchKaja;
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION))
         {
-            scShipRoomsPlaceActor(ACTOR_PARTY_LEADER, 480, 666, FACING_NORTHWEST);
+            scShipRoomsPlaceActor(
+                ACTOR_PARTY_LEADER, 480, 666, FACING_NORTHWEST);
         }
     }
     else if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF))
     {
-        scShipRoomsPlaceActor(ACTOR_QUARTERS_CAPTAIN, 444, 614, FACING_NORTH_NORTHEAST);
+        scShipRoomsPlaceActor(
+            ACTOR_QUARTERS_CAPTAIN, 444, 614, FACING_NORTH_NORTHEAST);
         scShipRoomsRunScriptCommand(SHIP_HIDE_ALL_BUT_CAPTAIN, 0, 0);
     }
     else if (gmFlagGet(FLAG_TOLBI_SHIP_ANCHOR_CHARM_RETURNED))
@@ -2829,18 +3083,22 @@ static void scShipRoomsSetUpCaptainsQuarters(void)
     else if (gmFlagGet(FLAG_TOLBI_SHIP_CAPTAIN_DECIDED_TO_SAIL))
     {
         scShipRoomsPlaceActor(ACTOR_QUARTERS_CAPTAIN, 475, 598, FACING_WEST);
-        scShipRoomsPlaceActor(ACTOR_QUARTERS_KAJA, 462, 618, FACING_NORTH_NORTHWEST);
+        scShipRoomsPlaceActor(
+            ACTOR_QUARTERS_KAJA, 462, 618, FACING_NORTH_NORTHWEST);
         fdActorGet(ACTOR_QUARTERS_SEAN)->facing    = FACING_SOUTH_SOUTHEAST;
         fdActorGet(ACTOR_QUARTERS_OURANOS)->facing = FACING_NORTH_NORTHWEST;
-        scShipRoomsPlaceActor(ACTOR_QUARTERS_SECOND_GUIDE, 438, 659, FACING_NORTH_NORTHEAST);
-        scShipRoomsPlaceActor(ACTOR_QUARTERS_CREWMAN, 488, 688, FACING_NORTH_NORTHWEST);
+        scShipRoomsPlaceActor(
+            ACTOR_QUARTERS_SECOND_GUIDE, 438, 659, FACING_NORTH_NORTHEAST);
+        scShipRoomsPlaceActor(
+            ACTOR_QUARTERS_CREWMAN, 488, 688, FACING_NORTH_NORTHWEST);
     }
 }
 
-// Sets the passengers' room as the voyage has left it: only the Healer at Tolbi; off the island the
-// passengers gathered, the head guide looking around and the woman in green trembling; at sea
-// the chosen rowers gone from it; at Kalay the passengers in their places once the charm is back,
-// and the warriors and the guide gone once they have stormed off to the captain.
+// Sets the passengers' room as the voyage has left it: only the Healer at
+// Tolbi; off the island the passengers gathered, the head guide looking around
+// and the woman in green trembling; at sea the chosen rowers gone from it; at
+// Kalay the passengers in their places once the charm is back, and the warriors
+// and the guide gone once they have stormed off to the captain.
 static void scShipRoomsSetUpHold(void)
 {
     if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) != 0)
@@ -2856,13 +3114,23 @@ static void scShipRoomsSetUpHold(void)
 
     if (gmFlagGet(FLAG_TOLBI_SHIP_AT_ISLAND) != 0)
     {
-        scShipRoomsPlaceActor(ACTOR_SEA_HOLD_HEAD_GUIDE, 152, 444, FACING_SOUTH_SOUTHEAST);
+        scShipRoomsPlaceActor(
+            ACTOR_SEA_HOLD_HEAD_GUIDE, 152, 444, FACING_SOUTH_SOUTHEAST);
         fdActorSetScript(ACTOR_SEA_HOLD_HEAD_GUIDE, ShipRoomsLookAroundScript);
-        scShipRoomsPlaceActor(ACTOR_SEA_HOLD_SWEATING_PASSENGER, 184, 480, FACING_NORTH_NORTHWEST);
-        scShipRoomsPlaceActor(ACTOR_SEA_HOLD_STARED_AT_PASSENGER, 170, 488, FACING_NORTH_NORTHWEST);
-        scShipRoomsPlaceActor(ACTOR_SEA_HOLD_WARRIOR, 136, 488, FACING_NORTH_NORTHEAST);
-        scShipRoomsPlaceActor(ACTOR_SEA_HOLD_MUSCLE_ADMIRER, 120, 480, FACING_NORTH_NORTHEAST);
-        scShipRoomsPlaceActor(ACTOR_SEA_HOLD_TICKET_GRUMBLER, 184, 526, FACING_NORTH_NORTHWEST);
+        scShipRoomsPlaceActor(ACTOR_SEA_HOLD_SWEATING_PASSENGER,
+                              184,
+                              480,
+                              FACING_NORTH_NORTHWEST);
+        scShipRoomsPlaceActor(ACTOR_SEA_HOLD_STARED_AT_PASSENGER,
+                              170,
+                              488,
+                              FACING_NORTH_NORTHWEST);
+        scShipRoomsPlaceActor(
+            ACTOR_SEA_HOLD_WARRIOR, 136, 488, FACING_NORTH_NORTHEAST);
+        scShipRoomsPlaceActor(
+            ACTOR_SEA_HOLD_MUSCLE_ADMIRER, 120, 480, FACING_NORTH_NORTHEAST);
+        scShipRoomsPlaceActor(
+            ACTOR_SEA_HOLD_TICKET_GRUMBLER, 184, 526, FACING_NORTH_NORTHWEST);
         scShipRoomsPlaceActor(ACTOR_SEA_HOLD_LADY, 136, 584, FACING_WEST);
         fdActorSetScript(ACTOR_SEA_HOLD_LADY, ShipRoomsTremble);
         return;
@@ -2888,9 +3156,10 @@ static void scShipRoomsSetUpHold(void)
     }
 }
 
-// Sets the rowing deck as the voyage has left it. After an attack Isaac comes down with the
-// passenger he chose for the empty seat (scShipRoomsIntroduceReplacementOarsman), and at Kalay,
-// once the charm is back, Kaja gives his orders (scShipRoomsAskForReplacementOarsmen).
+// Sets the rowing deck as the voyage has left it. After an attack Isaac comes
+// down with the passenger he chose for the empty seat
+// (scShipRoomsIntroduceReplacementOarsman), and at Kalay, once the charm is
+// back, Kaja gives his orders (scShipRoomsAskForReplacementOarsmen).
 static void scShipRoomsSetUpRowingDeck(void)
 {
     sySynch(1);
@@ -2898,7 +3167,8 @@ static void scShipRoomsSetUpRowingDeck(void)
     if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) != 0)
     {
         scShipRoomsRunScriptCommand(SHIP_HIDE_FIRST_OARSMEN, 4, 0);
-        scShipRoomsPlaceActor(ACTOR_ROWING_CREWMAN, 412, 222, FACING_SOUTH_SOUTHEAST);
+        scShipRoomsPlaceActor(
+            ACTOR_ROWING_CREWMAN, 412, 222, FACING_SOUTH_SOUTHEAST);
         scShipRoomsPlaceActor(ACTOR_ROWING_DRUMMER, 458, 161, FACING_WEST);
     }
     else
@@ -2921,31 +3191,42 @@ static void scShipRoomsSetUpRowingDeck(void)
             {
                 if (gmFlagGet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF) != 0)
                 {
-                    scShipRoomsRunScriptCommand(SHIP_SETUP_RECRUITMENT_DECK, 0, 0);
+                    scShipRoomsRunScriptCommand(
+                        SHIP_SETUP_RECRUITMENT_DECK, 0, 0);
                     scShipRoomsRunScriptCommand(SHIP_HIDE_FIRST_OARSMEN, 3, 0);
                     scShipRoomsIntroduceReplacementOarsman(SEAT_SECOND_WEST);
                 }
                 else
                 {
-                    if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF) != 0)
+                    if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF)
+                        != 0)
                     {
-                        scShipRoomsRunScriptCommand(SHIP_SETUP_RECRUITMENT_DECK, 0, 0);
-                        scShipRoomsRunScriptCommand(SHIP_HIDE_FIRST_OARSMEN, 2, 0);
+                        scShipRoomsRunScriptCommand(
+                            SHIP_SETUP_RECRUITMENT_DECK, 0, 0);
+                        scShipRoomsRunScriptCommand(
+                            SHIP_HIDE_FIRST_OARSMEN, 2, 0);
                         scShipRoomsIntroduceReplacementOarsman(SEAT_FRONT_EAST);
                     }
                     else
                     {
-                        if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
+                        if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF)
+                            != 0)
                         {
-                            scShipRoomsRunScriptCommand(SHIP_SETUP_RECRUITMENT_DECK, 0, 0);
+                            scShipRoomsRunScriptCommand(
+                                SHIP_SETUP_RECRUITMENT_DECK, 0, 0);
                             fdActorSetPos(ACTOR_OARSMAN(SEAT_FRONT_WEST), 0, 0);
-                            scShipRoomsIntroduceReplacementOarsman(SEAT_FRONT_WEST);
+                            scShipRoomsIntroduceReplacementOarsman(
+                                SEAT_FRONT_WEST);
                         }
                         else
                         {
-                            fdActorSetAnimation(ACTOR_ROWING_DRUMMER, ANIM_DRUMMER_HOLD_DRUM);
-                            if (gmFlagGet(FLAG_TOLBI_SHIP_ANCHOR_CHARM_RETURNED) != 0
-                                && gmFlagGet(FLAG_TOLBI_SHIP_SAILING_WITHOUT_REPLACEMENT) == 0)
+                            fdActorSetAnimation(ACTOR_ROWING_DRUMMER,
+                                                ANIM_DRUMMER_HOLD_DRUM);
+                            if (gmFlagGet(FLAG_TOLBI_SHIP_ANCHOR_CHARM_RETURNED)
+                                    != 0
+                                && gmFlagGet(
+                                       FLAG_TOLBI_SHIP_SAILING_WITHOUT_REPLACEMENT)
+                                       == 0)
                             {
                                 scShipRoomsAskForReplacementOarsmen();
                             }
@@ -2962,7 +3243,9 @@ static void scShipRoomsSetOarCollision(void)
 {
     Uint32 actorId;
 
-    for (actorId = ACTOR_ROWING_FIRST_OAR; actorId < ACTOR_ROWING_FIRST_OAR + SEAT_COUNT; actorId++)
+    for (actorId = ACTOR_ROWING_FIRST_OAR;
+         actorId < ACTOR_ROWING_FIRST_OAR + SEAT_COUNT;
+         actorId++)
     {
         ACTOR *actor          = fdActorGet(actorId);
         Uint32 flags          = actor->collisionFlags;
@@ -2970,8 +3253,8 @@ static void scShipRoomsSetOarCollision(void)
     }
 }
 
-// Puts each chosen passenger at the seat they took, in place of its oarsman; if gated, only those
-// whose seat's attack has since been fought off.
+// Puts each chosen passenger at the seat they took, in place of its oarsman; if
+// gated, only those whose seat's attack has since been fought off.
 static void scShipRoomsSeatChosenRowers(Sint32 gated)
 {
     Sint32 actorId;
@@ -3014,12 +3297,12 @@ static void scShipRoomsSeatChosenRowers(Sint32 gated)
     }
 }
 
-// On the rowing deck, once the charm is back, Kaja tells the oarsmen "Our replacement never
-// arrived, but we're shoving off just the same."
+// On the rowing deck, once the charm is back, Kaja tells the oarsmen "Our
+// replacement never arrived, but we're shoving off just the same."
 //
-// He, Ouranos and Sean will guard the deck and Isaac's party the oarsmen. If an oarsman falls,
-// Isaac is to choose a passenger and bring him down, keeping the two teams of rowers balanced:
-// "Right. You have your orders."
+// He, Ouranos and Sean will guard the deck and Isaac's party the oarsmen. If an
+// oarsman falls, Isaac is to choose a passenger and bring him down, keeping the
+// two teams of rowers balanced: "Right. You have your orders."
 static void scShipRoomsAskForReplacementOarsmen(void)
 {
     ACTOR *actor;
@@ -3030,8 +3313,10 @@ static void scShipRoomsAskForReplacementOarsmen(void)
     scShipRoomsMoveCameraAndWait(
         440, CAMERA_KEEP, 168, SHIP_CAMERA_RECENTER_LAYERS | SHIP_CAMERA_JUMP);
     scShipRoomsPlaceActor(ACTOR_ROWING_KAJA, 440, 164, FACING_SOUTH_SOUTHWEST);
-    scShipRoomsPlaceActor(ACTOR_ROWING_CREWMAN, 428, 190, FACING_NORTH_NORTHEAST);
-    scShipRoomsPlaceActor(ACTOR_ROWING_DRUMMER, 452, 190, FACING_NORTH_NORTHWEST);
+    scShipRoomsPlaceActor(
+        ACTOR_ROWING_CREWMAN, 428, 190, FACING_NORTH_NORTHEAST);
+    scShipRoomsPlaceActor(
+        ACTOR_ROWING_DRUMMER, 452, 190, FACING_NORTH_NORTHWEST);
     fdActorSetAnimation(ACTOR_ROWING_DRUMMER, ANIM_STAND);
     scShipRoomsPlaceActor(ACTOR_PARTY_LEADER, 440, 134, FACING_WEST);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
@@ -3083,7 +3368,8 @@ static void scShipRoomsAskForReplacementOarsmen(void)
     // "Isaac and his friends protecting you down here."
     scShipRoomsSay(ACTOR_ROWING_KAJA);
     fdActorStartRepeatedMotion(ACTOR_ROWING_DRUMMER, 1);
-    fdActorShowEmote(ACTOR_ROWING_DRUMMER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorShowEmote(
+        ACTOR_ROWING_DRUMMER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     // "Can we really depend on them?"
     scShipRoomsSay(ACTOR_ROWING_DRUMMER);
     fdActorStartRepeatedMotion(ACTOR_GARET, 3);
@@ -3124,7 +3410,8 @@ static void scShipRoomsAskForReplacementOarsmen(void)
     fdActorSetAnimation(ACTOR_ROWING_CREWMAN, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_ROWING_DRUMMER, ANIM_NOD);
     fdScriptWait(40);
-    fdActorShowEmote(ACTOR_ROWING_DRUMMER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
+    fdActorShowEmote(
+        ACTOR_ROWING_DRUMMER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     scShipRoomsTurn(ACTOR_ROWING_DRUMMER, FACING_NORTH_NORTHWEST);
     // "Who will go and give the order when the time comes?"
     scShipRoomsSay(ACTOR_ROWING_DRUMMER);
@@ -3168,8 +3455,8 @@ static void scShipRoomsAskForReplacementOarsmen(void)
     gmFlagSet(FLAG_TOLBI_SHIP_SAILING_WITHOUT_REPLACEMENT);
 }
 
-// In his cabin the captain walks up to the Anchor Charm, which swells and shrinks as he raises it,
-// and calls "All right. Cast off!"
+// In his cabin the captain walks up to the Anchor Charm, which swells and
+// shrinks as he raises it, and calls "All right. Cast off!"
 static void scShipRoomsCastOff(void)
 {
     ACTOR *anchorCharm;
@@ -3197,10 +3484,13 @@ static void scShipRoomsCastOff(void)
     // "All right. Cast off!"
     fdScriptShowMessageThenWait(ACTOR_QUARTERS_CAPTAIN, 0, 20);
     scShipRoomsRunScriptCommand(
-        SHIP_CLOSE_SCREEN, SHIP_ROOMS_CAPTAINS_ROOM_TO_PASSENGER_HOLD_CALL_TO_OARS, 0);
+        SHIP_CLOSE_SCREEN,
+        SHIP_ROOMS_CAPTAINS_ROOM_TO_PASSENGER_HOLD_CALL_TO_OARS,
+        0);
 }
 
-// After a new rower has taken his seat, the captain calls from his cabin "All right, we're off!"
+// After a new rower has taken his seat, the captain calls from his cabin "All
+// right, we're off!"
 static void scShipRoomsAnnounceDeparture(void)
 {
     fdScriptStart();
@@ -3211,10 +3501,13 @@ static void scShipRoomsAnnounceDeparture(void)
     // "All right, we're off!"
     fdScriptShowMessageThenWait(ACTOR_QUARTERS_CAPTAIN, 0, 20);
     scShipRoomsRunScriptCommand(
-        SHIP_CLOSE_SCREEN, SHIP_ROOMS_CAPTAINS_ROOM_TO_PASSENGER_HOLD_CALL_TO_OARS, 0);
+        SHIP_CLOSE_SCREEN,
+        SHIP_ROOMS_CAPTAINS_ROOM_TO_PASSENGER_HOLD_CALL_TO_OARS,
+        0);
 }
 
-// Kaja comes into the passengers' room as the ship casts off and calls "Row those oars!"
+// Kaja comes into the passengers' room as the ship casts off and calls "Row
+// those oars!"
 static void scShipRoomsKajaCallsToOars(void)
 {
     fdScriptStart();
@@ -3237,8 +3530,8 @@ static void scShipRoomsKajaCallsToOars(void)
         SHIP_CLOSE_SCREEN, SHIP_ROOMS_PASSENGER_HOLD_TO_ROWING_DECK_ROWING, 0);
 }
 
-// Kaja comes into the passengers' room when the ship sets off again with its new rower and calls
-// "Row those oars!"
+// Kaja comes into the passengers' room when the ship sets off again with its
+// new rower and calls "Row those oars!"
 static void scShipRoomsKajaCallsReplacementToOars(void)
 {
     fdScriptStart();
@@ -3260,8 +3553,8 @@ static void scShipRoomsKajaCallsReplacementToOars(void)
         SHIP_CLOSE_SCREEN, SHIP_ROOMS_PASSENGER_HOLD_TO_ROWING_DECK_ROWING, 0);
 }
 
-// The oarsmen and the passengers chosen row to the drum, and the ship sails on across the World Map
-// to its next attack, the Kraken or land.
+// The oarsmen and the passengers chosen row to the drum, and the ship sails on
+// across the World Map to its next attack, the Kraken or land.
 static void scShipRoomsShowRowing(void)
 {
     fdScriptStart();
@@ -3293,34 +3586,40 @@ static void scShipRoomsShowRowing(void)
     sySoundPlay(SE_THUMP);
     fdScriptWait(30);
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
 
     scShipRoomsRunScriptCommand(SHIP_CLOSE_SCREEN, 0, 0);
 
     if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_DEFEATED) != 0)
     {
-        syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_LAND);
+        syImportScriptSetExitRequest(
+            SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_LAND);
     }
     else if (gmFlagGet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF) != 0)
     {
-        syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_KRAKEN);
+        syImportScriptSetExitRequest(
+            SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_KRAKEN);
     }
     else if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF) != 0)
     {
-        syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_THIRD_ATTACK);
+        syImportScriptSetExitRequest(
+            SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_THIRD_ATTACK);
     }
     else if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
     {
-        syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_SECOND_ATTACK);
+        syImportScriptSetExitRequest(
+            SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_SECOND_ATTACK);
     }
     else
     {
-        syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_FIRST_ATTACK);
+        syImportScriptSetExitRequest(
+            SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_FIRST_ATTACK);
     }
 }
 
-// The lookout calls down into the captain's cabin "Avast! Monsters sighted!" "Monsters?" "Aye,
-// Captain! Sea monsters!", and the party goes up on deck.
+// The lookout calls down into the captain's cabin "Avast! Monsters sighted!"
+// "Monsters?" "Aye, Captain! Sea monsters!", and the party goes up on deck.
 static void scShipRoomsAskAboutMonsters(void)
 {
     fdScriptStart();
@@ -3333,11 +3632,14 @@ static void scShipRoomsAskAboutMonsters(void)
     // "Monsters?"
     fdScriptShowMessageThenWait(ACTOR_QUARTERS_CAPTAIN, 0, 20);
     scShipRoomsRunScriptCommand(
-        SHIP_CLOSE_SCREEN, SHIP_ROOMS_CAPTAINS_ROOM_TO_TOLBI_SHIP_DECK_SEA_MONSTERS, 0);
+        SHIP_CLOSE_SCREEN,
+        SHIP_ROOMS_CAPTAINS_ROOM_TO_TOLBI_SHIP_DECK_SEA_MONSTERS,
+        0);
 }
 
-// Told to turn the rudder hard to starboard, the captain answers from his cabin "All right, I'm
-// turning!", and the scene goes back up on deck as the monsters board.
+// Told to turn the rudder hard to starboard, the captain answers from his cabin
+// "All right, I'm turning!", and the scene goes back up on deck as the monsters
+// board.
 static void scShipRoomsAnnounceTurn(void)
 {
     fdScriptStart();
@@ -3350,11 +3652,14 @@ static void scShipRoomsAnnounceTurn(void)
     scShipRoomsSay(ACTOR_QUARTERS_CAPTAIN);
     fdActorFaceDirection(ACTOR_QUARTERS_CAPTAIN, FACING_NORTH_NORTHEAST, 40);
     scShipRoomsRunScriptCommand(
-        SHIP_CLOSE_SCREEN, SHIP_ROOMS_CAPTAINS_ROOM_TO_TOLBI_SHIP_DECK_MONSTERS_BOARD, 0);
+        SHIP_CLOSE_SCREEN,
+        SHIP_ROOMS_CAPTAINS_ROOM_TO_TOLBI_SHIP_DECK_MONSTERS_BOARD,
+        0);
 }
 
-// Monsters are on the rowing deck in the first attack: three floating monsters beside the seats and
-// an oarsman down, before scShipRoomsReportMonstersBelowdecks.
+// Monsters are on the rowing deck in the first attack: three floating monsters
+// beside the seats and an oarsman down, before
+// scShipRoomsReportMonstersBelowdecks.
 static void scShipRoomsStartFirstAttack(void)
 {
     const Sint32 *entryScript;
@@ -3379,8 +3684,8 @@ static void scShipRoomsStartFirstAttack(void)
     fdScriptEnd();
 }
 
-// Back on the rowing deck after the first battle: the monsters are gone, and Kaja finds an oarsman
-// hurt (scShipRoomsFindOarsmanMissing).
+// Back on the rowing deck after the first battle: the monsters are gone, and
+// Kaja finds an oarsman hurt (scShipRoomsFindOarsmanMissing).
 static void scShipRoomsEndFirstAttack(void)
 {
     fdScriptStart();
@@ -3394,11 +3699,13 @@ static void scShipRoomsEndFirstAttack(void)
     fdScriptEnd();
 }
 
-// Back on the rowing deck after choosing a rower, Kaja greets Isaac, "Isaac, you're back! And you
-// brought an oarsman with you!", and the passenger takes the empty seat.
+// Back on the rowing deck after choosing a rower, Kaja greets Isaac, "Isaac,
+// you're back! And you brought an oarsman with you!", and the passenger takes
+// the empty seat.
 //
-// Coming down without one gets "Hey! Where's the replacement for our injured oarsman?... I'm sorry,
-// but you're going to have to choose someone!", and Isaac is sent back up to the passengers' room.
+// Coming down without one gets "Hey! Where's the replacement for our injured
+// oarsman?... I'm sorry, but you're going to have to choose someone!", and
+// Isaac is sent back up to the passengers' room.
 static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
 {
     Sint32 rowerId;
@@ -3452,8 +3759,9 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
         // "All right. Take your place."
         scShipRoomsSay(ACTOR_ROWING_KAJA);
         fdActorSetAnimationAndWait(rowerId, ANIM_NOD);
-        // The rower walks to the open seat, the one `seat` names, while Isaac and Kaja turn to
-        // watch. Kaja then leaves by the stairs, stepping round first when it is a west seat.
+        // The rower walks to the open seat, the one `seat` names, while Isaac
+        // and Kaja turn to watch. Kaja then leaves by the stairs, stepping
+        // round first when it is a west seat.
         if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_DEFEATED) != 0)
         {
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 0);
@@ -3501,24 +3809,30 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
         fdActorWalkTo(ACTOR_ROWING_KAJA, 440, 134);
         fdScriptWait(40);
         scShipRoomsRunScriptCommand(
-            SHIP_CLOSE_SCREEN, SHIP_ROOMS_ROWING_DECK_TO_TOLBI_SHIP_DECK_READY, 0);
+            SHIP_CLOSE_SCREEN,
+            SHIP_ROOMS_ROWING_DECK_TO_TOLBI_SHIP_DECK_READY,
+            0);
     }
     else
     {
         fdScriptSetMessageId(MsgTolbiShipBack);
         // "Isaac, you're back."
         scFieldScriptShowMessageThenWait(KAJA_ROWING_SPEAKER, 0, 40);
-        fdActorShowEmote(ACTOR_ROWING_KAJA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
+        fdActorShowEmote(
+            ACTOR_ROWING_KAJA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
         // "Hey! Where's the replacement for our injured oarsman?"
         scShipRoomsSay(KAJA_ROWING_SPEAKER);
         fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                 ATTACHED_EFFECT_IN_FRONT
+                                     | ATTACHED_EFFECT_ONCE);
         fdScriptWait(60);
-        fdActorShowEmote(ACTOR_ROWING_KAJA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 40);
+        fdActorShowEmote(
+            ACTOR_ROWING_KAJA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 40);
         fdActorStartRepeatedMotion(ACTOR_ROWING_KAJA, 2);
         // "What? You didn't choose an oarsman?"
         scShipRoomsSay(KAJA_ROWING_SPEAKER);
-        fdActorShowEmote(ACTOR_ROWING_KAJA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
+        fdActorShowEmote(
+            ACTOR_ROWING_KAJA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
         // "This ship won't go anywhere without enough oarsmen!"
         scShipRoomsSay(KAJA_ROWING_SPEAKER);
         fdActorSetAnimationAndWait(ACTOR_ROWING_KAJA, ANIM_SHAKE_HEAD);
@@ -3530,27 +3844,29 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
     }
 }
 
-// Hangs the Anchor Charm in the captain's cabin, drawn as its item icon, once a visit
-// (FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED), and returns it for the captain to raise as he casts off.
+// Hangs the Anchor Charm in the captain's cabin, drawn as its item icon, once a
+// visit (FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED), and returns it for the captain
+// to raise as he casts off.
 static ACTOR *scShipRoomsPlaceAnchorCharm(void)
 {
-    Sint32         placed = fdScriptGetFlag(FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED);
-    ACTOR         *actor;
-    SPR           *sprite;
+    Sint32 placed = fdScriptGetFlag(FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED);
+    ACTOR *actor;
+    SPR   *sprite;
     ICON_TRANSFER *icon;
 
     if (placed != 0)
     {
         return ShipRoomsAnchorCharm;
     }
-    actor              = scFieldActorCreate(SPRITE_BLANK, toFIXED(455), toFIXED(4), toFIXED(544));
-    actor->motionFlags = 0;
+    actor = scFieldActorCreate(
+        SPRITE_BLANK, toFIXED(455), toFIXED(4), toFIXED(544));
+    actor->motionFlags       = 0;
     actor->retainSpriteCache = 1;
     sprite                   = actor->sprite;
     sprite->count            = 0;
     sprite->image.fullColor  = 0;
     sprite->image.palette    = 0;
-    icon                     = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    icon = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     mnIconDrawItem(ITEM_ANCHOR_CHARM);
     syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
@@ -3559,22 +3875,25 @@ static ACTOR *scShipRoomsPlaceAnchorCharm(void)
     return actor;
 }
 
-// Seats the rowers: at each of the first four seats the passenger chosen for it, the oarsman put
-// away, or else the oarsman, and the oarsmen at the other four, all rowing at animationStep (0
-// holds them still; a passenger rows at their own pace, scShipRoomsSetPassengerRowing).
+// Seats the rowers: at each of the first four seats the passenger chosen for
+// it, the oarsman put away, or else the oarsman, and the oarsmen at the other
+// four, all rowing at animationStep (0 holds them still; a passenger rows at
+// their own pace, scShipRoomsSetPassengerRowing).
 static void scShipRoomsInstallRowingDeckActors(Uint32 animationStep)
 {
     if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
     {
         Sint32 rowerId = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0);
         fdActorSetPos(rowerId, 410, 172);
-        scShipRoomsRunScriptCommand(SHIP_SET_SELECTED_ROWER_POSE, rowerId, animationStep);
+        scShipRoomsRunScriptCommand(
+            SHIP_SET_SELECTED_ROWER_POSE, rowerId, animationStep);
         fdActorSetPos(ACTOR_OARSMAN(SEAT_FRONT_WEST), 0, 0);
     }
     else
     {
-        scShipRoomsRunScriptCommand(
-            SHIP_START_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_FRONT_WEST), animationStep);
+        scShipRoomsRunScriptCommand(SHIP_START_ROWING_ANIMATION,
+                                    ACTOR_OARSMAN(SEAT_FRONT_WEST),
+                                    animationStep);
     }
 
     if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF) != 0)
@@ -3582,26 +3901,30 @@ static void scShipRoomsInstallRowingDeckActors(Uint32 animationStep)
         Sint32 rowerId = scShipRoomsFindSeatRower(SEAT_FRONT_EAST, 0);
         fdActorSetPos(rowerId, 470, 172);
         fdActorGet(rowerId)->scaleX = -toFIXED(1);
-        scShipRoomsRunScriptCommand(SHIP_SET_SELECTED_ROWER_POSE, rowerId, animationStep);
+        scShipRoomsRunScriptCommand(
+            SHIP_SET_SELECTED_ROWER_POSE, rowerId, animationStep);
         fdActorSetPos(ACTOR_OARSMAN(SEAT_FRONT_EAST), 0, 0);
     }
     else
     {
-        scShipRoomsRunScriptCommand(
-            SHIP_START_MIRRORED_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_FRONT_EAST), animationStep);
+        scShipRoomsRunScriptCommand(SHIP_START_MIRRORED_ROWING_ANIMATION,
+                                    ACTOR_OARSMAN(SEAT_FRONT_EAST),
+                                    animationStep);
     }
 
     if (gmFlagGet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF) != 0)
     {
         Sint32 rowerId = scShipRoomsFindSeatRower(SEAT_SECOND_WEST, 0);
         fdActorSetPos(rowerId, 410, 204);
-        scShipRoomsRunScriptCommand(SHIP_SET_SELECTED_ROWER_POSE, rowerId, animationStep);
+        scShipRoomsRunScriptCommand(
+            SHIP_SET_SELECTED_ROWER_POSE, rowerId, animationStep);
         fdActorSetPos(ACTOR_OARSMAN(SEAT_SECOND_WEST), 0, 0);
     }
     else
     {
-        scShipRoomsRunScriptCommand(
-            SHIP_START_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_SECOND_WEST), animationStep);
+        scShipRoomsRunScriptCommand(SHIP_START_ROWING_ANIMATION,
+                                    ACTOR_OARSMAN(SEAT_SECOND_WEST),
+                                    animationStep);
     }
 
     if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_DEFEATED) != 0)
@@ -3609,29 +3932,36 @@ static void scShipRoomsInstallRowingDeckActors(Uint32 animationStep)
         Sint32 rowerId = scShipRoomsFindSeatRower(SEAT_SECOND_EAST, 0);
         fdActorSetPos(rowerId, 470, 204);
         fdActorGet(rowerId)->scaleX = -toFIXED(1);
-        scShipRoomsRunScriptCommand(SHIP_SET_SELECTED_ROWER_POSE, rowerId, animationStep);
+        scShipRoomsRunScriptCommand(
+            SHIP_SET_SELECTED_ROWER_POSE, rowerId, animationStep);
         fdActorSetPos(ACTOR_OARSMAN(SEAT_SECOND_EAST), 0, 0);
     }
     else
     {
-        scShipRoomsRunScriptCommand(
-            SHIP_START_MIRRORED_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_SECOND_EAST), animationStep);
+        scShipRoomsRunScriptCommand(SHIP_START_MIRRORED_ROWING_ANIMATION,
+                                    ACTOR_OARSMAN(SEAT_SECOND_EAST),
+                                    animationStep);
     }
 
-    scShipRoomsRunScriptCommand(
-        SHIP_START_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_THIRD_WEST), animationStep);
-    scShipRoomsRunScriptCommand(
-        SHIP_START_MIRRORED_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_THIRD_EAST), animationStep);
-    scShipRoomsRunScriptCommand(
-        SHIP_START_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_BACK_WEST), animationStep);
-    scShipRoomsRunScriptCommand(
-        SHIP_START_MIRRORED_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_BACK_EAST), animationStep);
+    scShipRoomsRunScriptCommand(SHIP_START_ROWING_ANIMATION,
+                                ACTOR_OARSMAN(SEAT_THIRD_WEST),
+                                animationStep);
+    scShipRoomsRunScriptCommand(SHIP_START_MIRRORED_ROWING_ANIMATION,
+                                ACTOR_OARSMAN(SEAT_THIRD_EAST),
+                                animationStep);
+    scShipRoomsRunScriptCommand(SHIP_START_ROWING_ANIMATION,
+                                ACTOR_OARSMAN(SEAT_BACK_WEST),
+                                animationStep);
+    scShipRoomsRunScriptCommand(SHIP_START_MIRRORED_ROWING_ANIMATION,
+                                ACTOR_OARSMAN(SEAT_BACK_EAST),
+                                animationStep);
 }
 
-// Sets a passenger at the oars rowing at a pace of their own beside the oarsmen's ANIM_STEP_NORMAL:
-// the head guide and the sweating passenger as fast, the stared-at passenger and the warrior a
-// quarter faster, the second guide and the ticket grumbler at half, and the lady, the muscle
-// admirer and the old man at a quarter.
+// Sets a passenger at the oars rowing at a pace of their own beside the
+// oarsmen's ANIM_STEP_NORMAL: the head guide and the sweating passenger as
+// fast, the stared-at passenger and the warrior a quarter faster, the second
+// guide and the ticket grumbler at half, and the lady, the muscle admirer and
+// the old man at a quarter.
 static void scShipRoomsSetPassengerRowing(Sint32 id)
 {
     switch (id)
@@ -3680,21 +4010,25 @@ static void scShipRoomsTurn(Sint32 actorId, Uint16 facing)
 }
 
 // Places an actor at pixel coordinates and sets its initial heading.
-static void scShipRoomsPlaceActor(Sint32 actorId, Sint32 x, Sint32 z, Sint32 facing)
+static void
+scShipRoomsPlaceActor(Sint32 actorId, Sint32 x, Sint32 z, Sint32 facing)
 {
     syImportActorSetPos(actorId, toFIXED(x), toFIXED(z), facing);
     fdActorGet(actorId)->facing = facing;
 }
 
-// Moves the camera, gliding unless flags hold SHIP_CAMERA_JUMP, waits for it to arrive and
-// recenters the layers as they say, then waits the ticks in their low bits.
-static void scShipRoomsMoveCameraAndWaitFX(FIXED x, FIXED y, FIXED z, Uint32 flags)
+// Moves the camera, gliding unless flags hold SHIP_CAMERA_JUMP, waits for it to
+// arrive and recenters the layers as they say, then waits the ticks in their
+// low bits.
+static void
+scShipRoomsMoveCameraAndWaitFX(FIXED x, FIXED y, FIXED z, Uint32 flags)
 {
     Uint32 ticks;
 
     fdCameraMoveWithinMapBounds(x, y, z, ~flags & SHIP_CAMERA_JUMP);
-    // BUG: the mask keeps only bits 0, 4, 8 and 12 of the wait, so the callers' waits of 20 and 40
-    // ticks become 16 and none; SHIP_CAMERA_JUMP also adds a tick.
+    // BUG: the mask keeps only bits 0, 4, 8 and 12 of the wait, so the callers'
+    // waits of 20 and 40 ticks become 16 and none; SHIP_CAMERA_JUMP also adds a
+    // tick.
 #if FIX_SHIP_CAMERA_WAIT_MASK
     ticks = flags & SHIP_CAMERA_WAIT_TICKS;
 #else
@@ -3707,9 +4041,10 @@ static void scShipRoomsMoveCameraAndWaitFX(FIXED x, FIXED y, FIXED z, Uint32 fla
     fdScriptWait(ticks);
 }
 
-// Runs one of the steps the voyage's cutscenes share (SHIP_SCRIPT_COMMAND), on arg and opt. `opt`
-// is most often a wait in ticks (the party's last turn, a nod, an emote); other commands take it as
-// an animation speed, a second actor or the last of a range of flags.
+// Runs one of the steps the voyage's cutscenes share (SHIP_SCRIPT_COMMAND), on
+// arg and opt. `opt` is most often a wait in ticks (the party's last turn, a
+// nod, an emote); other commands take it as an animation speed, a second actor
+// or the last of a range of flags.
 static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
 {
     Uint32 slot;
@@ -3746,10 +4081,14 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
         case SHIP_SHOW_PARTY_EMOTE:
             // arg is not read.
             fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
-                                     ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-            fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-            fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-            fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                     ATTACHED_EFFECT_IN_FRONT
+                                         | ATTACHED_EFFECT_ONCE);
+            fdActorSetAttachedEffect(
+                ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+            fdActorSetAttachedEffect(
+                ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+            fdActorSetAttachedEffect(
+                ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
             fdScriptWait(opt);
             break;
         case SHIP_HIDE_FIRST_OARSMEN:
@@ -3814,7 +4153,8 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
             break;
         case SHIP_SETUP_ROWING_PARTY:
             scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 1, 0);
-            scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 0, 0);
+            scShipRoomsRunScriptCommand(
+                SHIP_PLACE_COMPANIONS_AND_MONSTERS, 0, 0);
             scShipRoomsSeatChosenRowers(0);
             scShipRoomsPlaceActor(ACTOR_PARTY_LEADER, 432, 168, FACING_SOUTH);
             scShipRoomsPlaceActor(ACTOR_GARET, 448, 168, FACING_SOUTH);
@@ -3826,8 +4166,10 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
             {
                 ACTOR *actor;
 
-                fdActorSetAnimation(ACTOR_OARSMAN(SEAT_SECOND_EAST), ANIM_STAND);
-                fdActorGet(ACTOR_OARSMAN(SEAT_SECOND_EAST))->facing = FACING_SOUTH_SOUTHEAST;
+                fdActorSetAnimation(ACTOR_OARSMAN(SEAT_SECOND_EAST),
+                                    ANIM_STAND);
+                fdActorGet(ACTOR_OARSMAN(SEAT_SECOND_EAST))->facing =
+                    FACING_SOUTH_SOUTHEAST;
                 actor         = fdActorGet(ACTOR_OARSMAN(SEAT_SECOND_EAST));
                 actor->scaleX = toFIXED(1);
             }
@@ -3835,14 +4177,18 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
                 ACTOR *actor;
 
                 fdActorSetAnimation(ACTOR_OARSMAN(SEAT_THIRD_WEST), ANIM_STAND);
-                fdActorGet(ACTOR_OARSMAN(SEAT_THIRD_WEST))->facing = FACING_SOUTH_SOUTHWEST;
+                fdActorGet(ACTOR_OARSMAN(SEAT_THIRD_WEST))->facing =
+                    FACING_SOUTH_SOUTHWEST;
                 fdActorSetAnimation(ACTOR_OARSMAN(SEAT_THIRD_EAST), ANIM_STAND);
-                fdActorGet(ACTOR_OARSMAN(SEAT_THIRD_EAST))->facing = FACING_SOUTH_SOUTHEAST;
+                fdActorGet(ACTOR_OARSMAN(SEAT_THIRD_EAST))->facing =
+                    FACING_SOUTH_SOUTHEAST;
                 fdActorGet(ACTOR_OARSMAN(SEAT_THIRD_EAST))->scaleX = toFIXED(1);
                 fdActorSetAnimation(ACTOR_OARSMAN(SEAT_BACK_WEST), ANIM_STAND);
-                fdActorGet(ACTOR_OARSMAN(SEAT_BACK_WEST))->facing = FACING_SOUTH_SOUTHWEST;
+                fdActorGet(ACTOR_OARSMAN(SEAT_BACK_WEST))->facing =
+                    FACING_SOUTH_SOUTHWEST;
                 fdActorSetAnimation(ACTOR_OARSMAN(SEAT_BACK_EAST), ANIM_STAND);
-                fdActorGet(ACTOR_OARSMAN(SEAT_BACK_EAST))->facing = FACING_SOUTH_SOUTHEAST;
+                fdActorGet(ACTOR_OARSMAN(SEAT_BACK_EAST))->facing =
+                    FACING_SOUTH_SOUTHEAST;
                 actor         = fdActorGet(ACTOR_OARSMAN(SEAT_BACK_EAST));
                 actor->scaleX = toFIXED(1);
             }
@@ -3857,12 +4203,17 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
             sySynch(1);
             if (arg != 0)
             {
-                fdActorFaceDirection(ACTOR_OARSMAN(SEAT_SECOND_EAST), FACING_NORTH_NORTHWEST, 0);
+                fdActorFaceDirection(
+                    ACTOR_OARSMAN(SEAT_SECOND_EAST), FACING_NORTH_NORTHWEST, 0);
             }
-            fdActorFaceDirection(ACTOR_OARSMAN(SEAT_THIRD_WEST), FACING_NORTH_NORTHEAST, 0);
-            fdActorFaceDirection(ACTOR_OARSMAN(SEAT_THIRD_EAST), FACING_NORTH_NORTHWEST, 0);
-            fdActorFaceDirection(ACTOR_OARSMAN(SEAT_BACK_WEST), FACING_NORTH_NORTHEAST, 0);
-            scShipRoomsTurn(ACTOR_OARSMAN(SEAT_BACK_EAST), FACING_NORTH_NORTHWEST);
+            fdActorFaceDirection(
+                ACTOR_OARSMAN(SEAT_THIRD_WEST), FACING_NORTH_NORTHEAST, 0);
+            fdActorFaceDirection(
+                ACTOR_OARSMAN(SEAT_THIRD_EAST), FACING_NORTH_NORTHWEST, 0);
+            fdActorFaceDirection(
+                ACTOR_OARSMAN(SEAT_BACK_WEST), FACING_NORTH_NORTHEAST, 0);
+            scShipRoomsTurn(ACTOR_OARSMAN(SEAT_BACK_EAST),
+                            FACING_NORTH_NORTHWEST);
             break;
         case SHIP_RESTORE_ROWER_POSE:
         {
@@ -3896,7 +4247,8 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
             scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 1, 0);
             fdActorSetPos(ACTOR_QUARTERS_KAJA, 0, 0);
             fdActorSetPos(ACTOR_QUARTERS_CREWMAN, 0, 0);
-            scShipRoomsPlaceActor(ACTOR_QUARTERS_CAPTAIN, 444, 614, FACING_NORTH_NORTHEAST);
+            scShipRoomsPlaceActor(
+                ACTOR_QUARTERS_CAPTAIN, 444, 614, FACING_NORTH_NORTHEAST);
             fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
             if (arg != 0)
             {
@@ -3926,25 +4278,46 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
             }
             break;
         case SHIP_SETUP_PASSENGER_HOLD:
-            scShipRoomsPlaceActor(ACTOR_HOLD_SECOND_GUIDE, 152, 532, FACING_NORTH_NORTHWEST);
-            scShipRoomsPlaceActor(ACTOR_HOLD_WARRIOR, 134, 490, FACING_SOUTH_SOUTHEAST);
-            scShipRoomsPlaceActor(ACTOR_HOLD_TICKET_GRUMBLER, 166, 490, FACING_SOUTH_SOUTHWEST);
-            scShipRoomsPlaceActor(ACTOR_HOLD_MUSCLE_ADMIRER, 182, 504, FACING_SOUTH_SOUTHWEST);
-            scShipRoomsPlaceActor(ACTOR_HOLD_OLD_MAN, 118, 504, FACING_SOUTH_SOUTHEAST);
+            scShipRoomsPlaceActor(
+                ACTOR_HOLD_SECOND_GUIDE, 152, 532, FACING_NORTH_NORTHWEST);
+            scShipRoomsPlaceActor(
+                ACTOR_HOLD_WARRIOR, 134, 490, FACING_SOUTH_SOUTHEAST);
+            scShipRoomsPlaceActor(
+                ACTOR_HOLD_TICKET_GRUMBLER, 166, 490, FACING_SOUTH_SOUTHWEST);
+            scShipRoomsPlaceActor(
+                ACTOR_HOLD_MUSCLE_ADMIRER, 182, 504, FACING_SOUTH_SOUTHWEST);
+            scShipRoomsPlaceActor(
+                ACTOR_HOLD_OLD_MAN, 118, 504, FACING_SOUTH_SOUTHEAST);
             scShipRoomsRunScriptCommand(SHIP_HIDE_OURANOS_AND_SEAN, 0, 0);
             break;
         case SHIP_SETUP_MONSTER_ENCOUNTER:
             scShipRoomsPlaceActor(ACTOR_ROWING_CREWMAN, 416, 328, FACING_EAST);
-            scShipRoomsPlaceActor(ACTOR_ROWING_DRUMMER, 448, 352, FACING_NORTH_NORTHEAST);
-            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_FRONT_WEST), 454, 248, FACING_SOUTH_SOUTHEAST);
+            scShipRoomsPlaceActor(
+                ACTOR_ROWING_DRUMMER, 448, 352, FACING_NORTH_NORTHEAST);
+            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_FRONT_WEST),
+                                  454,
+                                  248,
+                                  FACING_SOUTH_SOUTHEAST);
             scShipRoomsPlaceActor(arg, 408, 290, FACING_EAST);
             scShipRoomsPlaceActor(opt, 408, 342, FACING_EAST);
+            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_SECOND_EAST),
+                                  420,
+                                  356,
+                                  FACING_NORTH_NORTHEAST);
             scShipRoomsPlaceActor(
-                ACTOR_OARSMAN(SEAT_SECOND_EAST), 420, 356, FACING_NORTH_NORTHEAST);
-            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_THIRD_WEST), 408, 304, FACING_EAST);
-            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_THIRD_EAST), 418, 378, FACING_NORTH_NORTHEAST);
-            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_BACK_WEST), 440, 262, FACING_SOUTH_SOUTHEAST);
-            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_BACK_EAST), 448, 378, FACING_NORTH_NORTHEAST);
+                ACTOR_OARSMAN(SEAT_THIRD_WEST), 408, 304, FACING_EAST);
+            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_THIRD_EAST),
+                                  418,
+                                  378,
+                                  FACING_NORTH_NORTHEAST);
+            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_BACK_WEST),
+                                  440,
+                                  262,
+                                  FACING_SOUTH_SOUTHEAST);
+            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_BACK_EAST),
+                                  448,
+                                  378,
+                                  FACING_NORTH_NORTHEAST);
             break;
         case SHIP_CLEAR_FLAG_RANGE:
             for (slot = arg; slot <= opt; slot++)
@@ -3955,13 +4328,16 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
         case SHIP_CLEAR_ROWING_SELECTIONS:
             scShipRoomsRunScriptCommand(SHIP_CLEAR_FLAG_RANGE,
                                         FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS,
-                                        FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS + PASSENGER_COUNT - 1);
+                                        FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS
+                                            + PASSENGER_COUNT - 1);
             scShipRoomsRunScriptCommand(SHIP_CLEAR_FLAG_RANGE,
                                         FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS,
-                                        FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS + PASSENGER_COUNT - 1);
+                                        FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS
+                                            + PASSENGER_COUNT - 1);
             scShipRoomsRunScriptCommand(SHIP_CLEAR_FLAG_RANGE,
                                         FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS,
-                                        FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS + PASSENGER_COUNT - 1);
+                                        FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS
+                                            + PASSENGER_COUNT - 1);
             gmFlagClear(FLAG_TOLBI_SHIP_ROWER_CHOSEN);
             gmFlagClear(FLAG_TOLBI_SHIP_MONSTERS_BELOWDECKS);
             gmFlagClear(FLAG_TOLBI_SHIP_KRAKEN_ON_DECK);
@@ -4006,8 +4382,9 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
     }
 }
 
-// The passenger chosen for one of the front four seats, which are filled in seat order: their actor
-// in the hold at sea if inHold, else on the rowing deck; 0 if no one has been chosen.
+// The passenger chosen for one of the front four seats, which are filled in
+// seat order: their actor in the hold at sea if inHold, else on the rowing
+// deck; 0 if no one has been chosen.
 static Sint32 scShipRoomsFindSeatRower(Uint32 seat, Sint32 inHold)
 {
     Sint32 flag = 0;
@@ -4066,8 +4443,8 @@ static void scShipRoomsHideSelectedPassenger(Sint32 actorId, Sint32 firstFlag)
     } while (i < PASSENGER_COUNT);
 }
 
-// Monsters are on the rowing deck in the second attack, the first passenger chosen trembling at the
-// oars.
+// Monsters are on the rowing deck in the second attack, the first passenger
+// chosen trembling at the oars.
 static void scShipRoomsStartSecondAttack(void)
 {
     Sint32        firstRower;
@@ -4079,8 +4456,9 @@ static void scShipRoomsStartSecondAttack(void)
     scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 1, 0);
     scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 2, 0);
     scShipRoomsSetOarCollision();
-    scShipRoomsRunScriptCommand(
-        SHIP_SETUP_MONSTER_ENCOUNTER, firstRower, ACTOR_OARSMAN(SEAT_SECOND_WEST));
+    scShipRoomsRunScriptCommand(SHIP_SETUP_MONSTER_ENCOUNTER,
+                                firstRower,
+                                ACTOR_OARSMAN(SEAT_SECOND_WEST));
     fdActorSetAnimation(ACTOR_OARSMAN(SEAT_FRONT_WEST), ANIM_OARSMAN_INJURED);
     rowerScript = ShipRoomsTremble;
     fdActorSetScript(firstRower, rowerScript);
@@ -4093,9 +4471,10 @@ static void scShipRoomsStartSecondAttack(void)
     fdScriptEnd();
 }
 
-// An oarsman cries "Monsters belowdecks!", Garet, Ivan and Mia run up beside Isaac, and the crewman
-// begs "Isaac! Take care of these beasts and save my mates!" The three fall in behind Isaac, and
-// the stairs up stay barred until the monsters are beaten.
+// An oarsman cries "Monsters belowdecks!", Garet, Ivan and Mia run up beside
+// Isaac, and the crewman begs "Isaac! Take care of these beasts and save my
+// mates!" The three fall in behind Isaac, and the stairs up stay barred until
+// the monsters are beaten.
 static void scShipRoomsReportMonstersBelowdecks(void)
 {
     ACTOR *actor;
@@ -4147,14 +4526,16 @@ static void scShipRoomsReportMonstersBelowdecks(void)
     scShipRoomsRunScriptCommand(SHIP_FACE_PARTY_EAST_AND_WEST, 0, 40);
     scShipRoomsRunScriptCommand(SHIP_FACE_PARTY, FACING_SOUTH, 20);
     fdCameraSetSpeed(3.6);
-    scShipRoomsMoveCameraAndWait(440, CAMERA_KEEP, 320, SHIP_CAMERA_WAIT_FOR_ARRIVAL | 20);
+    scShipRoomsMoveCameraAndWait(
+        440, CAMERA_KEEP, 320, SHIP_CAMERA_WAIT_FOR_ARRIVAL | 20);
     fdActorRunRepeatedMotion(ACTOR_ROWING_CREWMAN, 2);
     scShipRoomsTurn(ACTOR_ROWING_CREWMAN, FACING_NORTH_NORTHEAST);
     fdScriptSetMessageId(msg + 1);
     // "Isaac! Take care of these beasts and save my mates!"
     scShipRoomsSay(ACTOR_ROWING_CREWMAN);
     fdActorFaceDirection(ACTOR_ROWING_CREWMAN, FACING_EAST, 20);
-    scShipRoomsMoveCameraAndWait(440, CAMERA_KEEP, 134, SHIP_CAMERA_WAIT_FOR_ARRIVAL);
+    scShipRoomsMoveCameraAndWait(
+        440, CAMERA_KEEP, 134, SHIP_CAMERA_WAIT_FOR_ARRIVAL);
     fdActorSetScript(ACTOR_GARET, ShipRoomsCompanionsJoinLeaderAtFront);
     fdActorSetScript(ACTOR_IVAN, ShipRoomsCompanionsJoinLeaderAtFront);
     fdActorRunScriptAndWait(ACTOR_MIA, ShipRoomsCompanionsJoinLeaderAtFront);
@@ -4164,8 +4545,8 @@ static void scShipRoomsReportMonstersBelowdecks(void)
     gmFlagClear(FLAG_SHOW_AREA_NAME);
 }
 
-// Back on the rowing deck after the battle, Kaja finds an oarsman missing and sends the party for a
-// passenger to row in his place.
+// Back on the rowing deck after the battle, Kaja finds an oarsman missing and
+// sends the party for a passenger to row in his place.
 static void scShipRoomsFindOarsmanMissing(void)
 {
     const Sint32 *action;
@@ -4175,7 +4556,8 @@ static void scShipRoomsFindOarsmanMissing(void)
     scShipRoomsPlaceActor(ACTOR_IVAN, 444, 330, FACING_EAST);
     scShipRoomsPlaceActor(ACTOR_MIA, 432, 310, FACING_EAST);
     scShipRoomsPlaceActor(ACTOR_ROWING_KAJA, 440, 134, FACING_WEST);
-    scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_FRONT_WEST), 454, 248, FACING_SOUTH_SOUTHEAST);
+    scShipRoomsPlaceActor(
+        ACTOR_OARSMAN(SEAT_FRONT_WEST), 454, 248, FACING_SOUTH_SOUTHEAST);
     fdActorSetAnimation(ACTOR_OARSMAN(SEAT_FRONT_WEST), ANIM_OARSMAN_INJURED);
     scShipRoomsMoveCameraAndWait(
         440, CAMERA_KEEP, 308, SHIP_CAMERA_RECENTER_LAYERS | SHIP_CAMERA_JUMP);
@@ -4263,15 +4645,16 @@ static void scShipRoomsFindOarsmanMissing(void)
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 424, 272);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 424, 164);
     fdScriptWait(60);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     scShipRoomsRunScriptCommand(SHIP_CLOSE_SCREEN, 0, 0);
     gmFlagClear(FLAG_TOLBI_SHIP_MONSTERS_BELOWDECKS);
     gmFlagClear(FLAG_TOLBI_SHIP_ROWING);
     syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_TO_PASSENGER_HOLD);
 }
 
-// Back on the rowing deck after the second battle, with the first rower chosen in his seat, Kaja
-// finds another oarsman hurt.
+// Back on the rowing deck after the second battle, with the first rower chosen
+// in his seat, Kaja finds another oarsman hurt.
 static void scShipRoomsEndSecondAttack(void)
 {
     Sint32 firstRower = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0);
@@ -4280,16 +4663,17 @@ static void scShipRoomsEndSecondAttack(void)
     scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 1, 0);
     scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 0, 0);
     scShipRoomsSeatChosenRowers(0);
-    scShipRoomsRunScriptCommand(
-        SHIP_SETUP_MONSTER_ENCOUNTER, firstRower, ACTOR_OARSMAN(SEAT_SECOND_WEST));
+    scShipRoomsRunScriptCommand(SHIP_SETUP_MONSTER_ENCOUNTER,
+                                firstRower,
+                                ACTOR_OARSMAN(SEAT_SECOND_WEST));
     fdActorSetPos(ACTOR_OARSMAN(SEAT_FRONT_EAST), 0, 0);
     scShipRoomsFindOarsmanMissing();
     gmFlagSet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF);
     fdScriptEnd();
 }
 
-// Monsters are on the rowing deck in the third attack, with two of the passengers chosen at the
-// oars.
+// Monsters are on the rowing deck in the third attack, with two of the
+// passengers chosen at the oars.
 static void scShipRoomsStartThirdAttack(void)
 {
     Sint32        secondRower;
@@ -4303,7 +4687,8 @@ static void scShipRoomsStartThirdAttack(void)
     scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 1, 0);
     scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 3, 0);
     scShipRoomsSetOarCollision();
-    scShipRoomsRunScriptCommand(SHIP_SETUP_MONSTER_ENCOUNTER, firstRower, secondRower);
+    scShipRoomsRunScriptCommand(
+        SHIP_SETUP_MONSTER_ENCOUNTER, firstRower, secondRower);
     fdActorSetAnimation(ACTOR_OARSMAN(SEAT_FRONT_WEST), ANIM_OARSMAN_INJURED);
     rowerScript = ShipRoomsTremble;
     fdActorSetScript(firstRower, rowerScript);
@@ -4319,7 +4704,8 @@ static void scShipRoomsStartThirdAttack(void)
     fdScriptEnd();
 }
 
-// Back on the rowing deck after the third battle, Kaja finds another oarsman hurt.
+// Back on the rowing deck after the third battle, Kaja finds another oarsman
+// hurt.
 static void scShipRoomsEndThirdAttack(void)
 {
     Sint32 firstRower  = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0);
@@ -4329,7 +4715,8 @@ static void scShipRoomsEndThirdAttack(void)
     scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 1, 0);
     scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 0, 0);
     scShipRoomsSeatChosenRowers(0);
-    scShipRoomsRunScriptCommand(SHIP_SETUP_MONSTER_ENCOUNTER, firstRower, secondRower);
+    scShipRoomsRunScriptCommand(
+        SHIP_SETUP_MONSTER_ENCOUNTER, firstRower, secondRower);
     fdActorSetPos(ACTOR_OARSMAN(SEAT_FRONT_EAST), 0, 0);
     fdActorSetPos(ACTOR_OARSMAN(SEAT_SECOND_WEST), 0, 0);
     scShipRoomsFindOarsmanMissing();
@@ -4337,12 +4724,13 @@ static void scShipRoomsEndThirdAttack(void)
     fdScriptEnd();
 }
 
-// The ship rocks badly as it sails on, and Mia wonders "I wonder what's wrong... The ship shouldn't
-// be rocking this badly."
+// The ship rocks badly as it sails on, and Mia wonders "I wonder what's
+// wrong... The ship shouldn't be rocking this badly."
 //
-// Kaja runs down calling Isaac up on deck, "there's a huge sea monster on the ship!", Garet says
-// "Let's go bag us some sea monsters," and the party falls in behind Isaac. The ship shakes now and
-// then while the Kraken is on deck (scShipRoomsShakeWhileKrakenOnDeck).
+// Kaja runs down calling Isaac up on deck, "there's a huge sea monster on the
+// ship!", Garet says "Let's go bag us some sea monsters," and the party falls
+// in behind Isaac. The ship shakes now and then while the Kraken is on deck
+// (scShipRoomsShakeWhileKrakenOnDeck).
 static void scShipRoomsNoticeShipRocking(void)
 {
     Sint32        secondRower;
@@ -4377,7 +4765,8 @@ static void scShipRoomsNoticeShipRocking(void)
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     sySoundPlay(MUS_MOUNT_ALEPH_ERUPTS);
     gmFlagSet(FLAG_KEEP_MUSIC_ONCE);
-    fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MIA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     scShipRoomsTurn(ACTOR_MIA, FACING_SOUTHWEST);
     fdScriptSetMessageId(MsgTolbiShipWonderWhatsWrongShipShouldnt);
@@ -4419,9 +4808,12 @@ static void scShipRoomsNoticeShipRocking(void)
     fdActorStartRepeatedMotion(secondRower, 1);
     fdActorStartRepeatedMotion(thirdRower, 1);
     fdActorRunRepeatedMotion(ACTOR_OARSMAN(SEAT_SECOND_EAST), 1);
-    fdActorSetAttachedEffect(firstRower, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(secondRower, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(thirdRower, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(firstRower,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(secondRower,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(thirdRower,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_OARSMAN(SEAT_SECOND_EAST),
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
@@ -4472,8 +4864,9 @@ static void scShipRoomsNoticeShipRocking(void)
     fdScriptEnd();
 }
 
-// While the Kraken is on deck, now and then (one chance in 120 a tick) plays a rumble with a shake,
-// easing the shake after ten ticks; no other rumble starts for 80 ticks.
+// While the Kraken is on deck, now and then (one chance in 120 a tick) plays a
+// rumble with a shake, easing the shake after ten ticks; no other rumble starts
+// for 80 ticks.
 static void scShipRoomsShakeWhileKrakenOnDeck(void)
 {
     if (ShipRoomsShakeTimer != 0)
@@ -4489,8 +4882,8 @@ static void scShipRoomsShakeWhileKrakenOnDeck(void)
     }
 }
 
-// A glimpse of the captain's cabin, Kaja beside the captain, once the ship has come off course,
-// before it sails on across the World Map to the island.
+// A glimpse of the captain's cabin, Kaja beside the captain, once the ship has
+// come off course, before it sails on across the World Map to the island.
 static void scShipRoomsShowCaptainsQuartersBeforeIsland(void)
 {
     fdScriptStart();
@@ -4506,22 +4899,23 @@ static void scShipRoomsShowCaptainsQuartersBeforeIsland(void)
     scShipRoomsRunScriptCommand(SHIP_CLOSE_SCREEN, SHIP_ROOMS_TO_WORLD_MAP, 0);
 }
 
-// How the passenger in the front west seat answers Kaja at the island (scShipRoomsReachIsland),
-// each with lines of their own.
+// How the passenger in the front west seat answers Kaja at the island
+// (scShipRoomsReachIsland), each with lines of their own.
 typedef enum ISLAND_REACTION
 {
     ISLAND_REACTION_OTHERS,
-    // The lady or the muscle admirer.
-    ISLAND_REACTION_LADY_OR_ADMIRER,
+    ISLAND_REACTION_LADY_OR_ADMIRER, // The lady or the muscle admirer.
     ISLAND_REACTION_OLD_MAN,
-    // A guide, who says the same as the others at first.
-    ISLAND_REACTION_GUIDE
+    ISLAND_REACTION_GUIDE            // A guide, who says the same as the others
+                                     // at first.
 } ISLAND_REACTION;
 
-// Kaja comes down to the rowing deck: "We've reached the island! Rowers, rest those weary arms!"
+// Kaja comes down to the rowing deck: "We've reached the island! Rowers, rest
+// those weary arms!"
 //
-// The passengers at the oars ask whether this is Tolbi, Kaja admits the ship went off course and
-// stopped to get its bearings, and the oarsmen go out to take their break.
+// The passengers at the oars ask whether this is Tolbi, Kaja admits the ship
+// went off course and stopped to get its bearings, and the oarsmen go out to
+// take their break.
 static void scShipRoomsReachIsland(void)
 {
     Sint32        fourthRower;
@@ -4574,7 +4968,8 @@ static void scShipRoomsReachIsland(void)
     {
         reaction = ISLAND_REACTION_OLD_MAN;
     }
-    else if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + PASSENGER_MUSCLE_ADMIRER)
+    else if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS
+                       + PASSENGER_MUSCLE_ADMIRER)
              || gmFlagGet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + PASSENGER_LADY))
     {
         reaction = ISLAND_REACTION_LADY_OR_ADMIRER;
@@ -4589,8 +4984,9 @@ static void scShipRoomsReachIsland(void)
         FieldStateWork->msg += 2;
     }
     fdActorStartRepeatedMotion(firstRower, 2);
-    // "Island? Isn't this Tolbi?", the lady's or the muscle admirer's "What do you mean, island?
-    // Aren't we in Tolbi?", or the old man's "Uh... Tolbi's not an island, is it?"
+    // "Island? Isn't this Tolbi?", the lady's or the muscle admirer's "What do
+    // you mean, island? Aren't we in Tolbi?", or the old man's "Uh... Tolbi's
+    // not an island, is it?"
     scShipRoomsSay(firstRower);
     fdScriptSetMessageId(MsgTolbiShipShipWentOff);
     fdActorSetAnimationAndWait(ACTOR_ROWING_KAJA, ANIM_SHAKE_HEAD);
@@ -4608,7 +5004,8 @@ static void scShipRoomsReachIsland(void)
     fdScriptWait(40);
     if (reaction == ISLAND_REACTION_OTHERS
         && (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + PASSENGER_HEAD_GUIDE)
-            || gmFlagGet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + PASSENGER_SECOND_GUIDE)))
+            || gmFlagGet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS
+                         + PASSENGER_SECOND_GUIDE)))
     {
         reaction = ISLAND_REACTION_GUIDE;
     }
@@ -4625,10 +5022,11 @@ static void scShipRoomsReachIsland(void)
         FieldStateWork->msg += 3;
     }
     scShipRoomsTurn(firstRower, FACING_EAST);
-    // A guide's "I'm going to check on the other passengers.", or the others' "If the ship isn't
-    // going anywhere, I'm not waiting down here.", the lady's or the muscle admirer's "If I'm not
-    // rowing, I ain't staying here." or the old man's "As long as we're stopping, I don't have to
-    // stay in here."
+    // A guide's "I'm going to check on the other passengers.", or the others'
+    // "If the ship isn't going anywhere, I'm not waiting down here.", the
+    // lady's or the muscle admirer's "If I'm not rowing, I ain't staying here."
+    // or the old man's "As long as we're stopping, I don't have to stay in
+    // here."
     scShipRoomsSay(firstRower);
     fdActorSetSpeed(firstRower, 1);
     goUpstairs = ShipRoomsGoUpstairs;
@@ -4663,11 +5061,12 @@ static void scShipRoomsReachIsland(void)
     fdScriptEnd();
 }
 
-// Back from the island, Kaja has the rowers change sides: "Sorry, everyone, but we need to switch
-// the left and right teams! We've strayed off course because the left team's timing is off."
+// Back from the island, Kaja has the rowers change sides: "Sorry, everyone, but
+// we need to switch the left and right teams! We've strayed off course because
+// the left team's timing is off."
 //
-// Each passenger chosen swaps seats with the one across the walk, and the ship sets off one last
-// time for Tolbi.
+// Each passenger chosen swaps seats with the one across the walk, and the ship
+// sets off one last time for Tolbi.
 static void scShipRoomsSwitchLeftAndRightTeams(void)
 {
     Sint32 firstRower;
@@ -4681,9 +5080,11 @@ static void scShipRoomsSwitchLeftAndRightTeams(void)
     fourthRower = scShipRoomsFindSeatRower(SEAT_SECOND_EAST, 0);
     fdScriptStart();
     scShipRoomsRunScriptCommand(SHIP_SETUP_ROWING_PARTY, 0, 0);
-    scShipRoomsPlaceActor(ACTOR_ROWING_CREWMAN, 472, 144, FACING_SOUTH_SOUTHWEST);
+    scShipRoomsPlaceActor(
+        ACTOR_ROWING_CREWMAN, 472, 144, FACING_SOUTH_SOUTHWEST);
     scShipRoomsPlaceActor(ACTOR_ROWING_KAJA, 408, 142, FACING_SOUTH_SOUTHEAST);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
@@ -4736,7 +5137,8 @@ static void scShipRoomsSwitchLeftAndRightTeams(void)
     fdActorWalkToAndWait(ACTOR_ROWING_KAJA, 408, 132);
     fdActorWalkToAndWait(ACTOR_ROWING_KAJA, 444, 132);
     fdActorSetPos(ACTOR_ROWING_KAJA, 0, 0);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     scShipRoomsSwapRowerSelections(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS,
@@ -4744,11 +5146,13 @@ static void scShipRoomsSwitchLeftAndRightTeams(void)
     scShipRoomsSwapRowerSelections(FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS,
                                    FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS);
     gmFlagClear(FLAG_TOLBI_SHIP_AT_ISLAND);
-    syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_TO_TOLBI_SHIP_DECK_READY);
+    syImportScriptSetExitRequest(
+        SHIP_ROOMS_ROWING_DECK_TO_TOLBI_SHIP_DECK_READY);
 }
 
 // Exchanges the chosen passengers between two rowing seats.
-static void scShipRoomsSwapRowerSelections(Sint32 firstSeatFlags, Sint32 secondSeatFlags)
+static void scShipRoomsSwapRowerSelections(Sint32 firstSeatFlags,
+                                           Sint32 secondSeatFlags)
 {
     Sint32 firstPassenger  = 0;
     Sint32 secondPassenger = 0;
@@ -4824,8 +5228,8 @@ Sint32 ShipRoomsAnchorCharmPulse[] = {
     SC_END,
 };
 
-// Garet, Ivan or Mia walks into the leader, who stands at the front of the rowing deck below the
-// stairs, and is put away.
+// Garet, Ivan or Mia walks into the leader, who stands at the front of the
+// rowing deck below the stairs, and is put away.
 Sint32 ShipRoomsCompanionsJoinLeaderAtFront[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(434, 0, 166),
@@ -4853,8 +5257,8 @@ Sint32 ShipRoomsCompanionsJoinLeaderByFrontSeats[] = {
     SC_END,
 };
 
-// Squashes the actor and lets it spring back, over and over: a rower trembling at the monsters, or
-// the lady seasick in the hold.
+// Squashes the actor and lets it spring back, over and over: a rower trembling
+// at the monsters, or the lady seasick in the hold.
 Sint32 ShipRoomsTremble[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),

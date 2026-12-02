@@ -1,8 +1,9 @@
 // compress.c
 //
-// Pixel, map, and halfword compression formats. Each encoder implements its format's literal, copy,
-// and terminator rules. Move-to-front pixel alphabets are shared with the byte LZ encoder in lz.c;
-// sprite-arena copying has its own planner in arena.c.
+// Pixel, map, and halfword compression formats. Each encoder implements its
+// format's literal, copy, and terminator rules. Move-to-front pixel alphabets
+// are shared with the byte LZ encoder in lz.c; sprite-arena copying has its own
+// planner in arena.c.
 #include "compress.h"
 
 // Return the old palette index, then move that value to the front.
@@ -18,8 +19,8 @@ unsigned moveToFront(unsigned char table[16], unsigned value)
     return i;
 }
 
-// Nonzero pixels are literals; bytes above 0xdf encode zero runs and zero itself terminates the
-// stream.
+// Nonzero pixels are literals; bytes above 0xdf encode zero runs and zero
+// itself terminates the stream.
 Buffer compressZeros(const Buffer *p)
 {
     Buffer out = {0};
@@ -151,7 +152,8 @@ Buffer compressIcon(const Buffer *data)
         table[i] = i;
     for (size_t i = 0; i <= data->len; i++)
     {
-        unsigned index = i == data->len ? 16 : moveToFront(table, data->data[i]);
+        unsigned index =
+            i == data->len ? 16 : moveToFront(table, data->data[i]);
         for (const char *s = codes[index]; *s; s++)
             putBits(&b, *s - '0', 1);
     }
@@ -159,8 +161,8 @@ Buffer compressIcon(const Buffer *data)
     return b.bytes;
 }
 
-// Copies count halfwords, not bytes. Equal-length matches keep the nearest source, and a zero copy
-// token terminates the stream.
+// Copies count halfwords, not bytes. Equal-length matches keep the nearest
+// source, and a zero copy token terminates the stream.
 Buffer compressHalfwords(const Buffer *data)
 {
     if (data->len % 2)
@@ -180,7 +182,8 @@ Buffer compressHalfwords(const Buffer *data)
         {
             size_t n = 0;
             while (n < 33 && at + n < data->len / 2
-                   && read16(data->data + 2 * (at + n)) == read16(data->data + 2 * (at + n - back)))
+                   && read16(data->data + 2 * (at + n))
+                          == read16(data->data + 2 * (at + n - back)))
                 n++;
             if (n > length)
             {
@@ -190,8 +193,10 @@ Buffer compressHalfwords(const Buffer *data)
         }
         if (at == data->len / 2 || length >= 2)
         {
-            write16(out.data + flags, read16(out.data + flags) | (0x8000 >> group));
-            half(&out, at == data->len / 2 ? 0 : (distance << 5) | (length - 2));
+            write16(out.data + flags,
+                    read16(out.data + flags) | (0x8000 >> group));
+            half(&out,
+                 at == data->len / 2 ? 0 : (distance << 5) | (length - 2));
             if (at == data->len / 2)
                 break;
             at += length;

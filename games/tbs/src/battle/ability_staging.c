@@ -1,6 +1,7 @@
-// How each ability is staged in battle: the outcome staging btActionRunBuild gives it and the
-// effect it plays, by ability id. The ability names in the comments are the English release's; `?`
-// is the name MsgAbilityName gives those ids.
+// How each ability is staged in battle: the outcome staging btActionRunBuild
+// gives it and the effect it plays, by ability id. The ability names in the
+// comments are the English release's; `?` is the name MsgAbilityName gives
+// those ids.
 
 #include "battle/ability_staging.h"
 #include "battle_effect/battle_effect.h"

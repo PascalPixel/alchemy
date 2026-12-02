@@ -1,5 +1,5 @@
-// Half a ring of light, which Contigo's sparkle and the Psynergy test room's rings draw twice, the
-// second flipped, for a whole ring.
+// Half a ring of light, which Contigo's sparkle and the Psynergy test room's
+// rings draw twice, the second flipped, for a whole ring.
 
 // clang-format off
 // The ring's picture at 4 bits a pixel, 32 by 16, eight rows of a tile to every two lines: each

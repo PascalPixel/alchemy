@@ -1,9 +1,11 @@
-// Inside Madra's buildings: the inn, the round sanctum, the houses, the elder's house with the
-// Black Crystal on its mantel, the jail where Piers is held, and, as a second scene, the left
-// cavern home in the cliff. Walking into the jail the first time, Felix sees Shin accuse Piers of
-// being one of the Champa and Piers, angered, lift him on a shaft of ice. Later the old couple who
-// love mushrooms trade Char, the Mars Djinni, for the Healing Fungus from the Gondowan Cliffs, and
-// when Felix brings Piers home the elder's household welcomes him.
+// Inside Madra's buildings: the inn, the round sanctum, the houses, the elder's
+// house with the Black Crystal on its mantel, the jail where Piers is held,
+// and, as a second scene, the left cavern home in the cliff. Walking into the
+// jail the first time, Felix sees Shin accuse Piers of being one of the Champa
+// and Piers, angered, lift him on a shaft of ice. Later the old couple who love
+// mushrooms trade Char, the Mars Djinni, for the Healing Fungus from the
+// Gondowan Cliffs, and when Felix brings Piers home the elder's household
+// welcomes him.
 
 #include "item_ids.h"
 #include "field/field.h"
@@ -17,21 +19,22 @@
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
-// Set once the old man of the mushroom house has been given the Healing Fungus and has traded Char
-// for it.
+// Set once the old man of the mushroom house has been given the Healing Fungus
+// and has traded Char for it.
 #define FLAG_MADRA_HEALING_FUNGUS_GIVEN    0x98a
-// Set as the Healing Fungus is given, for this visit: the couple look forward to dinner until the
-// party leaves the area.
+// Set as the Healing Fungus is given, for this visit: the couple look forward
+// to dinner until the party leaves the area.
 #define FLAG_MADRA_FUNGUS_FOR_DINNER       FLAG_AREA_TEMP(0x10)
 // Set once the old man has been offered the Laughing Fungus on this visit.
 #define FLAG_MADRA_LAUGHING_FUNGUS_OFFERED FLAG_SCENE_TEMP(0x10)
 // Set once the man focusing on making ice has groaned on this visit.
 #define FLAG_MADRA_FOCUSING_MAN_GROANED    FLAG_SCENE_TEMP(0x11)
 
-// The passages between the houses' rooms (scene_exits.h names only the exits between scenes). An
-// exit and the entrance on its side share a number. The mushroom house, the elder's house and the
-// inn each have stairs along the back wall of their ground floor up to a floor above; the inn's
-// upper floor has a door on to its bedrooms, which have a door of their own out to Madra.
+// The passages between the houses' rooms (scene_exits.h names only the exits
+// between scenes). An exit and the entrance on its side share a number. The
+// mushroom house, the elder's house and the inn each have stairs along the back
+// wall of their ground floor up to a floor above; the inn's upper floor has a
+// door on to its bedrooms, which have a door of their own out to Madra.
 typedef enum MADRA_ROOMS_HOUSES_PASSAGE
 {
     MADRA_ROOMS_MUSHROOM_HOUSE_TO_UPSTAIRS = 3,
@@ -42,9 +45,10 @@ typedef enum MADRA_ROOMS_HOUSES_PASSAGE
     MADRA_ROOMS_INN_UPSTAIRS_TO_DOWNSTAIRS,
     MADRA_ROOMS_INN_UPSTAIRS_TO_BEDROOMS,
     MADRA_ROOMS_INN_BEDROOMS_TO_UPSTAIRS,
-    // Unused: no metatile of the map leads to these exits and SceneExits has no row for them. Their
-    // entrances stand in an empty room drawn below the sanctum on the map, laid out as the mushroom
-    // house's ground floor (entrance 17 at the top of its stairs), which nothing leads into.
+    // Unused: no metatile of the map leads to these exits and SceneExits has no
+    // row for them. Their entrances stand in an empty room drawn below the
+    // sanctum on the map, laid out as the mushroom house's ground floor
+    // (entrance 17 at the top of its stairs), which nothing leads into.
     MADRA_ROOMS_UNUSED_HOUSE_DOOR = 16,
     MADRA_ROOMS_UNUSED_HOUSE_STAIRS,
     MADRA_ROOMS_MUSHROOM_HOUSE_FROM_UPSTAIRS = 3,
@@ -57,12 +61,14 @@ typedef enum MADRA_ROOMS_HOUSES_PASSAGE
     MADRA_ROOMS_INN_BEDROOMS_FROM_UPSTAIRS
 } MADRA_ROOMS_HOUSES_PASSAGE;
 
-// The stoves and ovens, by what is cooking on them: potatoes boiling in the house of the couple
-// wary of Gondowan, metatiles (5, 4) and (6, 4); nan in the mushroom house, metatiles (26, 4) and
-// (27, 4), and again in the unused room's copy of it at (12, 50) and (13, 50); the spices in the
-// house of the men talking of the strange ship, metatiles (9, 18) and (10, 18); a chicken curry in
-// the elder's house, metatiles (41, 4) and (42, 4); Masala tea at the inn, metatiles (25, 32) and
-// (26, 32); and tandoori chicken in the cavern home, metatiles (26, 12) to (27, 13).
+// The stoves and ovens, by what is cooking on them: potatoes boiling in the
+// house of the couple wary of Gondowan, metatiles (5, 4) and (6, 4); nan in the
+// mushroom house, metatiles (26, 4) and (27, 4), and again in the unused room's
+// copy of it at (12, 50) and (13, 50); the spices in the house of the men
+// talking of the strange ship, metatiles (9, 18) and (10, 18); a chicken curry
+// in the elder's house, metatiles (41, 4) and (42, 4); Masala tea at the inn,
+// metatiles (25, 32) and (26, 32); and tandoori chicken in the cavern home,
+// metatiles (26, 12) to (27, 13).
 enum
 {
     METATILE_BEHAVIOR_POTATOES = 200,
@@ -73,23 +79,31 @@ enum
     METATILE_BEHAVIOR_TANDOORI_CHICKEN
 };
 
-// Madra's houses, numbering the rows MadraRoomsPlacements and MadraRoomsPlacementsOnReturn share.
+// Madra's houses, numbering the rows MadraRoomsPlacements and
+// MadraRoomsPlacementsOnReturn share.
 typedef enum MADRA_ROOMS_ACTOR_ID
 {
-    // A couple who fear what lies south in Gondowan, and then the Kibombo.
-    ACTOR_OLD_MAN_WARY_OF_GONDOWAN = ACTOR_FIRST_PLACED,
+    ACTOR_OLD_MAN_WARY_OF_GONDOWAN = ACTOR_FIRST_PLACED, // A couple who fear
+                                                         // what lies south in
+                                                         // Gondowan, and then
+                                                         // the Kibombo.
     ACTOR_WOMAN_WARY_OF_GONDOWAN,
-    // The old man who loves the rare mushrooms of the Gondowan Cliffs, in the house south of the
-    // market.
-    ACTOR_MUSHROOM_LOVER,
-    // His wife, who cooks them.
-    ACTOR_MUSHROOM_COOK,
-    // Two men curious about the strange ship grounded in the cove to the east.
-    ACTOR_MAN_ON_THE_STRANGE_SHIP,
+    ACTOR_MUSHROOM_LOVER,                                // The old man who
+                                                         // loves the rare
+                                                         // mushrooms of the
+                                                         // Gondowan Cliffs, in
+                                                         // the house south of
+                                                         // the market.
+    ACTOR_MUSHROOM_COOK,                                 // His wife, who cooks
+                                                         // them.
+    ACTOR_MAN_ON_THE_STRANGE_SHIP,                       // Two men curious
+                                                         // about the strange
+                                                         // ship grounded in the
+                                                         // cove to the east.
     ACTOR_MAN_ON_THE_GROUNDED_SHIP,
-    // The elder's household: the woman who guards the jewel on his mantel ("Milady and I have been
-    // told to guard that jewel"), his daughter, the old woman of the house and his two
-    // grandchildren.
+    // The elder's household: the woman who guards the jewel on his mantel
+    // ("Milady and I have been told to guard that jewel"), his daughter, the
+    // old woman of the house and his two grandchildren.
     ACTOR_JEWEL_KEEPER,
     ACTOR_ELDERS_DAUGHTER,
     ACTOR_OLD_WOMAN_OF_THE_ELDERS_HOUSE,
@@ -100,36 +114,55 @@ typedef enum MADRA_ROOMS_ACTOR_ID
     ACTOR_WOMAN_OF_THE_SANCTUM,
     ACTOR_OLD_WOMAN_OF_THE_SANCTUM,
     ACTOR_INNKEEPER,
-    // Who helps at the inn, sure it is safe from the Champa.
-    ACTOR_INN_HELPER,
-    // A girl staying at the inn, who hid under her bed in the raid.
-    ACTOR_GIRL_STAYING_AT_THE_INN,
-    // Char, the Mars Djinni the mushroom couple keep.
-    ACTOR_CHAR,
-    // A blank actor on the elder's mantel that shows the Black Crystal
-    // (scMadraRoomsPlaceBlackCrystal).
-    ACTOR_BLACK_CRYSTAL
+    ACTOR_INN_HELPER,              // Who helps at the inn, sure it is safe from
+                                   // the Champa.
+    ACTOR_GIRL_STAYING_AT_THE_INN, // A girl staying at the inn, who hid under
+                                   // her bed in the raid.
+    ACTOR_CHAR,                    // Char, the Mars Djinni the mushroom couple
+                                   // keep.
+    ACTOR_BLACK_CRYSTAL            // A blank actor on the elder's mantel that
+                                   // shows the Black Crystal
+                                   // (scMadraRoomsPlaceBlackCrystal).
 } MADRA_ROOMS_ACTOR_ID;
 
 // The rest of MadraRoomsPlacements.
 typedef enum MADRA_ROOMS_TRAVELERS_ACTOR_ID
 {
-    // Two travelers at the inn, the first slept through the pirate raid; his partner wears the same
-    // sprite in other colours.
-    ACTOR_TRAVELER_WHO_SLEPT_THROUGH_THE_RAID = ACTOR_BLACK_CRYSTAL + 1,
+    ACTOR_TRAVELER_WHO_SLEPT_THROUGH_THE_RAID = ACTOR_BLACK_CRYSTAL
+        + 1,      // Two
+                  // travelers
+                  // at
+                  // the
+                  // inn,
+                  // the
+                  // first
+                  // slept
+                  // through
+                  // the
+                  // pirate
+                  // raid;
+                  // his
+                  // partner
+                  // wears
+                  // the
+                  // same
+                  // sprite
+                  // in
+                  // other
+                  // colours.
     ACTOR_TRAVELERS_PARTNER,
-    // The two warriors on their way to Colosso in Tolbi, there once FLAG_TRANSFERRED_WON_COLOSSO is
-    // set: "I'm Morgan, and this here's Dekka."
-    ACTOR_MORGAN,
+    ACTOR_MORGAN, // The two warriors on their way to Colosso in Tolbi, there
+                  // once FLAG_TRANSFERRED_WON_COLOSSO is set: "I'm Morgan, and
+                  // this here's Dekka."
     ACTOR_DEKKA
 } MADRA_ROOMS_TRAVELERS_ACTOR_ID;
 
-// The rest of MadraRoomsPlacementsOnReturn, when the party brings Piers home. The rows for Piers,
-// Jenna and Sheba go to their party slots.
+// The rest of MadraRoomsPlacementsOnReturn, when the party brings Piers home.
+// The rows for Piers, Jenna and Sheba go to their party slots.
 typedef enum MADRA_ROOMS_RETURN_ACTOR_ID
 {
-    // The elder, who held Piers' jewel, and Madra's mayor.
-    ACTOR_ELDER = ACTOR_BLACK_CRYSTAL + 1,
+    ACTOR_ELDER = ACTOR_BLACK_CRYSTAL + 1, // The elder, who held Piers' jewel,
+                                           // and Madra's mayor.
     ACTOR_MAYOR,
     // Unused: two more rows with Kraden's sprite, out of sight.
     ACTOR_UNUSED_FIRST_KRADEN,
@@ -139,37 +172,43 @@ typedef enum MADRA_ROOMS_RETURN_ACTOR_ID
     ACTOR_TRAVELERS_PARTNER_ON_RETURN
 } MADRA_ROOMS_RETURN_ACTOR_ID;
 
-// The jail's actors, by the rows of MadraRoomsJailPlacements; Piers' row goes to his party slot.
+// The jail's actors, by the rows of MadraRoomsJailPlacements; Piers' row goes
+// to his party slot.
 typedef enum MADRA_ROOMS_JAIL_ACTOR_ID
 {
-    // The puddle Piers freezes into a shaft of ice.
-    ACTOR_JAIL_PUDDLE = ACTOR_FIRST_PLACED,
-    // Shin, who threatens Piers, and his friend, who accuses him of being one of the Champa.
-    ACTOR_SHIN,
+    ACTOR_JAIL_PUDDLE = ACTOR_FIRST_PLACED, // The puddle Piers freezes into a
+                                            // shaft of ice.
+    ACTOR_SHIN,                             // Shin, who threatens Piers, and
+                                            // his friend, who accuses him of
+                                            // being one of the Champa.
     ACTOR_SHINS_FRIEND,
-    // Kraden, who jumps out from behind Felix.
-    ACTOR_JAIL_KRADEN,
+    ACTOR_JAIL_KRADEN,                      // Kraden, who jumps out from behind
+                                            // Felix.
     ACTOR_SECOND_JAIL_PUDDLE,
-    // Once FLAG_GABOMBA_MESSAGE_CARRIED is set: who saw Isaac's party hear of Felix, and a man who
-    // has been focusing for days to make ice as Piers did.
-    ACTOR_WITNESS_ON_ISAACS_PARTY,
+    ACTOR_WITNESS_ON_ISAACS_PARTY,          // Once FLAG_GABOMBA_MESSAGE_CARRIED
+                                            // is set: who saw Isaac's party
+                                            // hear of Felix, and a man who has
+                                            // been focusing for days to make
+                                            // ice as Piers did.
     ACTOR_MAN_FOCUSING_ON_ICE
 } MADRA_ROOMS_JAIL_ACTOR_ID;
 
-// The left cavern home (MadraRoomsCavernHomes), by the rows of MadraRoomsSecondRoomsPlacements.
+// The left cavern home (MadraRoomsCavernHomes), by the rows of
+// MadraRoomsSecondRoomsPlacements.
 typedef enum MADRA_ROOMS_CAVERN_HOME_ACTOR_ID
 {
-    // A couple who talk of Alhafra, and later of a plan to make money.
-    ACTOR_MAN_ON_ALHAFRA = ACTOR_FIRST_PLACED,
+    ACTOR_MAN_ON_ALHAFRA = ACTOR_FIRST_PLACED, // A couple who talk of Alhafra,
+                                               // and later of a plan to make
+                                               // money.
     ACTOR_WOMAN_ON_ALHAFRA,
-    // A woman lying ill in bed until Briggs is caught.
-    ACTOR_SISTER_IN_BED,
-    // Her sister, glad she is better.
-    ACTOR_HER_SISTER
+    ACTOR_SISTER_IN_BED,                       // A woman lying ill in bed until
+                                               // Briggs is caught.
+    ACTOR_HER_SISTER                           // Her sister, glad she is
+                                               // better.
 } MADRA_ROOMS_CAVERN_HOME_ACTOR_ID;
 
-// The metatiles, (44, 5) and (44, 6) a few steps in from the elder's door, whose step cue runs
-// scMadraRoomsWelcomePiersHome.
+// The metatiles, (44, 5) and (44, 6) a few steps in from the elder's door,
+// whose step cue runs scMadraRoomsWelcomePiersHome.
 enum
 {
     METATILE_BEHAVIOR_MADRA_ROOMS_WELCOME = 30
@@ -193,7 +232,8 @@ extern Sint32         MadraRoomsShinAndFriendRunAway[];
 extern Sint32         MadraRoomsWifeWalksToBackRoom[];
 extern Sint32         MadraRoomsLeaderStepsAside[];
 
-// Counts one more weird answer Felix gives (fdScriptCountAnswer, through the overlay's stub).
+// Counts one more weird answer Felix gives (fdScriptCountAnswer, through the
+// overlay's stub).
 void                  scMadraRoomsCountAnswer();
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -234,9 +274,10 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return MadraRoomsPlacements;
 }
 
-// Talking to the auburn-haired woman in the house by the town's south-west corner: "Indra is in
-// direct contact with southern Gondowan... Will we be safe?" Told yes, she says Felix is only
-// trying to make her feel better; told no, she tells him to stop getting folks worked up.
+// Talking to the auburn-haired woman in the house by the town's south-west
+// corner: "Indra is in direct contact with southern Gondowan... Will we be
+// safe?" Told yes, she says Felix is only trying to make her feel better; told
+// no, she tells him to stop getting folks worked up.
 void scMadraRoomsAskWillWeBeSafe(void)
 {
     Sint32 msg;
@@ -247,7 +288,8 @@ void scMadraRoomsAskWillWeBeSafe(void)
     scFieldScriptSetMessageId(msg);
     // "Indra is in direct contact with southern Gondowan... Will we be safe?"
     fdScriptOpenMessage(ACTOR_WOMAN_WARY_OF_GONDOWAN, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0)
+        == 0)
     {
         scFieldScriptWait(10);
         scFieldScriptSetMessageId(msg + 1);
@@ -261,10 +303,11 @@ void scMadraRoomsAskWillWeBeSafe(void)
     fdScriptEnd();
 }
 
-// Talking to Madra's innkeeper from across the counter on the inn's ground floor lets the party
-// stay the night. From any other side he talks of the week's troubles, then of the Kibombo's wicked
-// magic, and when Felix brings Piers home of the dead fish on the shore, which the later editions
-// ask as a question.
+// Talking to Madra's innkeeper from across the counter on the inn's ground
+// floor lets the party stay the night. From any other side he talks of the
+// week's troubles, then of the Kibombo's wicked magic, and when Felix brings
+// Piers home of the dead fish on the shore, which the later editions ask as a
+// question.
 void scMadraRoomsTalkToInnkeeper(void)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
@@ -278,11 +321,14 @@ void scMadraRoomsTalkToInnkeeper(void)
 #if !MADRA_INNKEEPER_YES_NO_QUESTION
         // In the Japanese edition there is no choice prompt.
         if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED))
-            scFieldScriptSetMessageId((Sint32)MsgMadraRoomsAreYouWorriedAboutAll);
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMadraRoomsAreYouWorriedAboutAll);
         else if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
-            scFieldScriptSetMessageId((Sint32)MsgMadraRoomsIveHeardThatKibomboWield);
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMadraRoomsIveHeardThatKibomboWield);
         else
-            scFieldScriptSetMessageId((Sint32)MsgMadraRoomsEarthquakesPirateAttacksWhatWeek);
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMadraRoomsEarthquakesPirateAttacksWhatWeek);
         fdScriptShowMessage(ACTOR_INNKEEPER, 0);
 #else
         if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED))
@@ -291,7 +337,9 @@ void scMadraRoomsTalkToInnkeeper(void)
 
             scFieldScriptSetMessageId(msg);
             fdScriptOpenMessage(ACTOR_INNKEEPER, 0);
-            if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+            if (scFieldScriptAskYesNoWithActorAnimation(
+                    scFieldPartyGetLeaderActor(), 0)
+                == 0)
             {
                 scFieldScriptWait(10);
                 scFieldScriptSetMessageId(msg + 1);
@@ -306,19 +354,21 @@ void scMadraRoomsTalkToInnkeeper(void)
         else
         {
             if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
-                scFieldScriptSetMessageId((Sint32)MsgMadraRoomsIveHeardThatKibomboWield);
+                scFieldScriptSetMessageId(
+                    (Sint32)MsgMadraRoomsIveHeardThatKibomboWield);
             else
                 // "Earthquakes, pirate attacks... What a week!"
-                scFieldScriptSetMessageId((Sint32)MsgMadraRoomsEarthquakesPirateAttacksWhatWeek);
+                scFieldScriptSetMessageId(
+                    (Sint32)MsgMadraRoomsEarthquakesPirateAttacksWhatWeek);
             fdScriptShowMessage(ACTOR_INNKEEPER, 0);
         }
 #endif
     }
 }
 
-// Talking to the healer in the round sanctum from across his counter opens the sanctum's services;
-// from any other side he talks of the town's trials, then of the Kibombo, and later of the warming
-// sea.
+// Talking to the healer in the round sanctum from across his counter opens the
+// sanctum's services; from any other side he talks of the town's trials, then
+// of the Kibombo, and later of the warming sea.
 void scMadraRoomsTalkToHealer(Sint32 actor)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
@@ -330,19 +380,23 @@ void scMadraRoomsTalkToHealer(Sint32 actor)
     else
     {
         if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED))
-            scFieldScriptSetMessageId((Sint32)MsgMadraRoomsIveNoticedLatelyThatTemperature);
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMadraRoomsIveNoticedLatelyThatTemperature);
         else if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
-            scFieldScriptSetMessageId((Sint32)MsgMadraRoomsKibomboAreTribeFromGondowan);
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMadraRoomsKibomboAreTribeFromGondowan);
         else
-            // "Surely this town is enduring some sort of test... We must not fail..."
-            scFieldScriptSetMessageId((Sint32)MsgMadraRoomsSurelyThisTownIsEnduring);
+            // "Surely this town is enduring some sort of test... We must not
+            // fail..."
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMadraRoomsSurelyThisTownIsEnduring);
         fdScriptShowMessage(actor, 0);
     }
 }
 
-// Felix goes to touch the Black Crystal on the mantel in the elder's house: the auburn-haired woman
-// by the table hops up, turns to him and cries "Don't touch that gem! The elder gave us strict
-// orders to protect it!"
+// Felix goes to touch the Black Crystal on the mantel in the elder's house: the
+// auburn-haired woman by the table hops up, turns to him and cries "Don't touch
+// that gem! The elder gave us strict orders to protect it!"
 void scMadraRoomsGuardElderGem(void)
 {
     fdScriptStart();
@@ -357,17 +411,18 @@ void scMadraRoomsGuardElderGem(void)
     fdScriptEnd();
 }
 
-// Talking to the old man who loves the rare mushrooms of the Gondowan Cliffs, in the house south of
-// the market: he wonders how to climb the cliffs to get one, and once he has the Healing Fungus, he
-// looks forward to dinner, then says he ate too much.
+// Talking to the old man who loves the rare mushrooms of the Gondowan Cliffs,
+// in the house south of the market: he wonders how to climb the cliffs to get
+// one, and once he has the Healing Fungus, he looks forward to dinner, then
+// says he ate too much.
 void scMadraRoomsTalkToMushroomLover(void)
 {
     Sint32 msg;
 
     if (fdScriptGetFlag(FLAG_MADRA_HEALING_FUNGUS_GIVEN))
     {
-        // "I can't wait for dinner tonight...", or on a later visit "That mushroom was great, but I
-        // ate way too much..."
+        // "I can't wait for dinner tonight...", or on a later visit "That
+        // mushroom was great, but I ate way too much..."
         if (fdScriptGetFlag(FLAG_MADRA_FUNGUS_FOR_DINNER))
             msg = (Sint32)MsgMadraRoomsICantWaitForDinner;
         else
@@ -389,29 +444,34 @@ void scMadraRoomsTalkToMushroomLover(void)
             // "How are we to climb the cliffs between here and Gondowan? If..."
             fdScriptShowMessage(ACTOR_MUSHROOM_LOVER, 0);
         }
-        // The field menu opens as he finishes: the player's chance to use a fungus on him from the
-        // items (the USE_ITEM_ON_ACTOR cues).
+        // The field menu opens as he finishes: the player's chance to use a
+        // fungus on him from the items (the USE_ITEM_ON_ACTOR cues).
         FieldStateWork->fieldMenu = 1;
     }
 }
 
-// Talking to the mushroom lover's wife, in the same house: she tells of her husband's love of the
-// rare mushrooms of the Gondowan Cliffs, begs the party to find the right one once he has turned
-// down the Laughing Fungus, and after the Healing Fungus talks of cooking it.
+// Talking to the mushroom lover's wife, in the same house: she tells of her
+// husband's love of the rare mushrooms of the Gondowan Cliffs, begs the party
+// to find the right one once he has turned down the Laughing Fungus, and after
+// the Healing Fungus talks of cooking it.
 void scMadraRoomsTalkToMushroomCook(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_HEALING_FUNGUS_GIVEN))
     {
         if (fdScriptGetFlag(FLAG_MADRA_FUNGUS_FOR_DINNER))
         {
-            scFieldScriptSetMessageId((Sint32)MsgMadraRoomsThisHeresEnoughOfMushroom);
-            // "This here's enough of a mushroom that we'll be eating it for days!"
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMadraRoomsThisHeresEnoughOfMushroom);
+            // "This here's enough of a mushroom that we'll be eating it for
+            // days!"
             fdScriptShowMessage(ACTOR_MUSHROOM_COOK, 0);
         }
         else
         {
-            scFieldScriptSetMessageId((Sint32)MsgMadraRoomsActuallyIDidntCookMushrooms);
-            // "Actually, I didn't cook the mushrooms properly that night. But..."
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMadraRoomsActuallyIDidntCookMushrooms);
+            // "Actually, I didn't cook the mushrooms properly that night.
+            // But..."
             fdScriptShowMessage(ACTOR_MUSHROOM_COOK, 0);
         }
     }
@@ -423,27 +483,30 @@ void scMadraRoomsTalkToMushroomCook(void)
     }
     else
     {
-        scFieldScriptSetMessageId((Sint32)MsgMadraRoomsMyHusbandRelishesThoseRare);
+        scFieldScriptSetMessageId(
+            (Sint32)MsgMadraRoomsMyHusbandRelishesThoseRare);
         // "My husband relishes those rare mushrooms growing in the Gondowan..."
         fdScriptShowMessage(ACTOR_MUSHROOM_COOK, 0);
     }
 }
 
-// Casting Mind Read on the mushroom lover: he thinks of the mushrooms he longs for, and once he has
-// the Healing Fungus, of dinner.
+// Casting Mind Read on the mushroom lover: he thinks of the mushrooms he longs
+// for, and once he has the Healing Fungus, of dinner.
 void scMadraRoomsMindReadMushroomLover(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_HEALING_FUNGUS_GIVEN))
     {
         if (fdScriptGetFlag(FLAG_MADRA_FUNGUS_FOR_DINNER))
         {
-            scFieldScriptSetMessageId((Sint32)MsgMadraRoomsMoreIThinkAboutDinner);
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMadraRoomsMoreIThinkAboutDinner);
             // "The more I think about dinner tonight, the more I drool..."
             fdScriptShowMessage(ACTOR_MUSHROOM_LOVER, 0);
         }
         else
         {
-            scFieldScriptSetMessageId((Sint32)MsgMadraRoomsIDontRememberMushroomsLike);
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMadraRoomsIDontRememberMushroomsLike);
             // "I don't remember mushrooms like that ever tasting bad..."
             fdScriptShowMessage(ACTOR_MUSHROOM_LOVER, 0);
         }
@@ -453,7 +516,8 @@ void scMadraRoomsMindReadMushroomLover(void)
         Sint32 flag = fdScriptGetFlag(FLAG_MADRA_LAUGHING_FUNGUS_OFFERED);
         Sint32 msg  = (Sint32)MsgMadraRoomsImDyingForSome;
 
-        // The same thought whether or not he has turned down the Laughing Fungus.
+        // The same thought whether or not he has turned down the Laughing
+        // Fungus.
         if (flag)
         {
             scFieldScriptSetMessageId(msg);
@@ -467,22 +531,24 @@ void scMadraRoomsMindReadMushroomLover(void)
     }
 }
 
-// Casting Mind Read on the mushroom lover's wife: she thinks of her husband growing old, and once
-// he has the Healing Fungus, of cooking it.
+// Casting Mind Read on the mushroom lover's wife: she thinks of her husband
+// growing old, and once he has the Healing Fungus, of cooking it.
 void scMadraRoomsMindReadMushroomCook(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_HEALING_FUNGUS_GIVEN))
     {
         if (fdScriptGetFlag(FLAG_MADRA_FUNGUS_FOR_DINNER))
         {
-            scFieldScriptSetMessageId((Sint32)MsgMadraRoomsTheseMushroomsWillMakeAny);
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMadraRoomsTheseMushroomsWillMakeAny);
             // "These mushrooms will make any meal taste amazing!"
             fdScriptShowMessage(ACTOR_MUSHROOM_COOK, 0);
         }
         else
         {
             scFieldScriptSetMessageId((Sint32)MsgMadraRoomsIfMyHusbandFindsOut);
-            // "If my husband finds out I messed up the recipe, he'll be so sad..."
+            // "If my husband finds out I messed up the recipe, he'll be so
+            // sad..."
             fdScriptShowMessage(ACTOR_MUSHROOM_COOK, 0);
         }
     }
@@ -491,7 +557,8 @@ void scMadraRoomsMindReadMushroomCook(void)
         Sint32 flag = fdScriptGetFlag(FLAG_MADRA_LAUGHING_FUNGUS_OFFERED);
         Sint32 msg  = (Sint32)MsgMadraRoomsMyPoorHusbandsGettingOld;
 
-        // The same thought whether or not he has turned down the Laughing Fungus.
+        // The same thought whether or not he has turned down the Laughing
+        // Fungus.
         if (flag)
         {
             scFieldScriptSetMessageId(msg);
@@ -505,9 +572,10 @@ void scMadraRoomsMindReadMushroomCook(void)
     }
 }
 
-// Talking to the man in the jail who has been trying for days to make ice as Piers did, once Felix
-// brings Piers home: the first time on a visit he strains and groans "Uhhhnnn... UHHHNNN!", and
-// afterwards he wonders how anyone makes ice just by thinking.
+// Talking to the man in the jail who has been trying for days to make ice as
+// Piers did, once Felix brings Piers home: the first time on a visit he strains
+// and groans "Uhhhnnn... UHHHNNN!", and afterwards he wonders how anyone makes
+// ice just by thinking.
 void scMadraRoomsTalkToManFocusingOnIce(void)
 {
     if (!fdScriptGetFlag(FLAG_MADRA_FOCUSING_MAN_GROANED))
@@ -520,18 +588,21 @@ void scMadraRoomsTalkToManFocusingOnIce(void)
         scFieldScriptWait(20);
         // "Uhhhnnn... UHHHNNN!"
         fdScriptShowMessage(ACTOR_MAN_FOCUSING_ON_ICE, 0);
-        scFieldActorShowEmote(ACTOR_MAN_FOCUSING_ON_ICE, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
+        scFieldActorShowEmote(
+            ACTOR_MAN_FOCUSING_ON_ICE, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
         scFieldScriptWait(20);
         fdActorWalkByAndWait(ACTOR_MAN_FOCUSING_ON_ICE, 12, 0);
         fdActorFaceActor(ACTOR_MAN_FOCUSING_ON_ICE, ACTOR_FELIX, 0);
-        // "They told me that you make Psynergy by focusing your mind... I've..."
+        // "They told me that you make Psynergy by focusing your mind...
+        // I've..."
         fdScriptShowMessage(ACTOR_MAN_FOCUSING_ON_ICE, 0);
     }
     else
     {
         scFieldScriptSetMessageId((Sint32)MsgMadraRoomsHowCanAnyoneJustCreate);
         fdActorFaceActor(ACTOR_MAN_FOCUSING_ON_ICE, ACTOR_FELIX, 0);
-        // "How can anyone just create ice by thinking about it? I mean, imagine..."
+        // "How can anyone just create ice by thinking about it? I mean,
+        // imagine..."
         fdScriptShowMessage(ACTOR_MAN_FOCUSING_ON_ICE, 0);
     }
 }
@@ -549,8 +620,8 @@ const CUE *scGetCues(void)
     return MadraRoomsCuesBeforeRaid;
 }
 
-// The Black Crystal sits on the mantel in the elder's house until the Kibombo steal it in their
-// raid (FLAG_BRIGGS_CAUGHT), after which it is gone.
+// The Black Crystal sits on the mantel in the elder's house until the Kibombo
+// steal it in their raid (FLAG_BRIGGS_CAUGHT), after which it is gone.
 void scMadraRoomsPlaceBlackCrystal(void)
 {
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
@@ -565,13 +636,15 @@ void scMadraRoomsPlaceBlackCrystal(void)
 }
 
 // Places an actor at (x, z), given in 16.16 fixed point, turned to facing.
-static inline void scMadraRoomsPlaceFacing(Sint32 actorId, Sint32 x, Sint32 z, Uint16 facing)
+static inline void
+scMadraRoomsPlaceFacing(Sint32 actorId, Sint32 x, Sint32 z, Uint16 facing)
 {
     fdActorSetPosAndFacing(actorId, x, z, facing);
 }
 
-// Sets up the jail: the first time Felix walks in, Shin angers Piers (scMadraRoomsShinAngersPiers);
-// afterwards Shin and his friend are gone until the Kibombo's raid, when they are back in the jail.
+// Sets up the jail: the first time Felix walks in, Shin angers Piers
+// (scMadraRoomsShinAngersPiers); afterwards Shin and his friend are gone until
+// the Kibombo's raid, when they are back in the jail.
 void scMadraRoomsSetUpJail(void)
 {
     if (!fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
@@ -590,33 +663,41 @@ void scMadraRoomsSetUpJail(void)
     }
     else if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED))
     {
-        scMadraRoomsPlaceFacing(ACTOR_SHIN, toFIXED(515), toFIXED(841), FACING_NORTHEAST);
-        scMadraRoomsPlaceFacing(ACTOR_SHINS_FRIEND, toFIXED(472), toFIXED(877), FACING_NORTH);
+        scMadraRoomsPlaceFacing(
+            ACTOR_SHIN, toFIXED(515), toFIXED(841), FACING_NORTHEAST);
+        scMadraRoomsPlaceFacing(
+            ACTOR_SHINS_FRIEND, toFIXED(472), toFIXED(877), FACING_NORTH);
         fdActorSetPos(ACTOR_JAIL_PUDDLE, 0, 0);
     }
     else
     {
-        scMadraRoomsPlaceFacing(ACTOR_SHIN, toFIXED(515), toFIXED(841), FACING_NORTHWEST);
-        scMadraRoomsPlaceFacing(ACTOR_SHINS_FRIEND, toFIXED(472), toFIXED(877), FACING_NORTH);
+        scMadraRoomsPlaceFacing(
+            ACTOR_SHIN, toFIXED(515), toFIXED(841), FACING_NORTHWEST);
+        scMadraRoomsPlaceFacing(
+            ACTOR_SHINS_FRIEND, toFIXED(472), toFIXED(877), FACING_NORTH);
         fdActorSetPos(ACTOR_JAIL_PUDDLE, 0, 0);
     }
 }
 
-// Sets up Madra's buildings as the party walks in: Morgan and Dekka at the inn only for a party
-// that won Colosso in The Broken Seal, the jail, the sister lying ill in bed in the left cavern
-// home until Briggs is caught, and the Black Crystal.
+// Sets up Madra's buildings as the party walks in: Morgan and Dekka at the inn
+// only for a party that won Colosso in The Broken Seal, the jail, the sister
+// lying ill in bed in the left cavern home until Briggs is caught, and the
+// Black Crystal.
 Sint32 scInit(void)
 {
     FIELD_SPR   *sprite;
     FIELD_STATE *state;
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     fdEffectStartBlankOverlay(0);
     if (MainRoutineStateWork.next == SCENE_MADRA_ROOMS_HOUSES)
     {
-        state                    = RamHeapSlots->fieldState;
-        state->psynergyDrawFlags = PSYNERGY_DRAW_NO_SCENE_SPRITE | PSYNERGY_DRAW_FIXED_PRIORITY;
+        state = RamHeapSlots->fieldState;
+        state->psynergyDrawFlags =
+            PSYNERGY_DRAW_NO_SCENE_SPRITE | PSYNERGY_DRAW_FIXED_PRIORITY;
         if (!fdScriptGetFlag(FLAG_TRANSFERRED_WON_COLOSSO))
         {
             fdActorSetPos(ACTOR_MORGAN, 0, 0);
@@ -624,11 +705,13 @@ Sint32 scInit(void)
         }
         else
         {
-            scFieldActorSetSpriteColor(fdActorGet(ACTOR_MORGAN), SPRITE_COLOR_BGR);
-            scFieldActorSetSpriteColor(fdActorGet(ACTOR_DEKKA), SPRITE_COLOR_BRG);
+            scFieldActorSetSpriteColor(fdActorGet(ACTOR_MORGAN),
+                                       SPRITE_COLOR_BGR);
+            scFieldActorSetSpriteColor(fdActorGet(ACTOR_DEKKA),
+                                       SPRITE_COLOR_BRG);
         }
-        // Once Briggs is caught the mushroom couple have tidied their house: the pots, bread and
-        // barrels strewn over its floor are back in place.
+        // Once Briggs is caught the mushroom couple have tidied their house:
+        // the pots, bread and barrels strewn over its floor are back in place.
         if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
         {
             fdMapGridCopyMetatilesLayered(2, 110, 16, 10, 16, 64);
@@ -645,10 +728,13 @@ Sint32 scInit(void)
         }
         else
         {
-            fdActorSetSpriteRotationById(ACTOR_SISTER_IN_BED, TRIG_TURN * 3 / 4);
+            fdActorSetSpriteRotationById(ACTOR_SISTER_IN_BED,
+                                         TRIG_TURN * 3 / 4);
             fdActorSetSpriteFlags(fdActorGet(ACTOR_SISTER_IN_BED), 0);
-            // Lying under the covers: her sprite turned, its bottom 8 rows sunk.
-            ((FIELD_SPR *)fdActorGet(ACTOR_SISTER_IN_BED)->sprite)->flags |= SPRITE_FLAG_SUNK;
+            // Lying under the covers: her sprite turned, its bottom 8 rows
+            // sunk.
+            ((FIELD_SPR *)fdActorGet(ACTOR_SISTER_IN_BED)->sprite)->flags |=
+                SPRITE_FLAG_SUNK;
             sprite           = fdActorGet(ACTOR_SISTER_IN_BED)->sprite;
             sprite->sunkRows = 8;
             ((FIELD_SPR *)fdActorGet(ACTOR_SISTER_IN_BED)->sprite)->dirty = 1;
@@ -656,9 +742,11 @@ Sint32 scInit(void)
     }
     scMadraRoomsPlaceBlackCrystal();
     if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED))
-        scFieldActorSetSpriteColor(fdActorGet(ACTOR_TRAVELERS_PARTNER_ON_RETURN), SPRITE_COLOR_RBG);
+        scFieldActorSetSpriteColor(
+            fdActorGet(ACTOR_TRAVELERS_PARTNER_ON_RETURN), SPRITE_COLOR_RBG);
     else
-        scFieldActorSetSpriteColor(fdActorGet(ACTOR_TRAVELERS_PARTNER), SPRITE_COLOR_RBG);
+        scFieldActorSetSpriteColor(fdActorGet(ACTOR_TRAVELERS_PARTNER),
+                                   SPRITE_COLOR_RBG);
     return 0;
 }
 
@@ -667,8 +755,8 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Turns an actor's sprite a thirty-second of a turn, a tick of Shin falling over
-// (MadraRoomsShinFalls).
+// Turns an actor's sprite a thirty-second of a turn, a tick of Shin falling
+// over (MadraRoomsShinFalls).
 Sint32 scMadraRoomsRotateSprite(ACTOR *actor)
 {
     FIELD_SPR *sprite;
@@ -690,8 +778,8 @@ UNUSED Sint32 scMadraRoomsResetSpriteRotation(ACTOR *actor)
     return 0;
 }
 
-// The party enters the jail as Shin and his friend accuse Piers of being one of the Champa, and
-// sees Piers, angered, lift Shin on a shaft of ice.
+// The party enters the jail as Shin and his friend accuse Piers of being one of
+// the Champa, and sees Piers, angered, lift Shin on a shaft of ice.
 void scMadraRoomsShinAngersPiers(void)
 {
     Sint32 i;
@@ -828,7 +916,8 @@ void scMadraRoomsShinAngersPiers(void)
     scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_SHINS_FRIEND, FACING_NORTH, 0);
     scFieldScriptWait(20);
-    scFieldActorShowEmote(ACTOR_SHINS_FRIEND, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+    scFieldActorShowEmote(
+        ACTOR_SHINS_FRIEND, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorRunRepeatedMotion(ACTOR_SHIN, 2);
     scFieldScriptWait(20);
     scFieldScriptWait(10);
@@ -894,8 +983,8 @@ void scMadraRoomsShinAngersPiers(void)
     fdActorFaceEachOther(ACTOR_JAIL_KRADEN, ACTOR_FELIX, 0);
     fdActorRunRepeatedMotion(ACTOR_JAIL_KRADEN, 2);
     scFieldScriptWait(20);
-    // "This man... He must be an Adept!" Yes: "Of course! That was clearly Psynergy he just
-    // used..." No: "You're right... We only know what we..."
+    // "This man... He must be an Adept!" Yes: "Of course! That was clearly
+    // Psynergy he just used..." No: "You're right... We only know what we..."
     fdScriptOpenMessage(ACTOR_JAIL_KRADEN, 0);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
@@ -921,16 +1010,18 @@ void scMadraRoomsShinAngersPiers(void)
     fdActorSetAnimation(ACTOR_JAIL_KRADEN, ANIM_WALK);
     felix = fdActorGet(ACTOR_FELIX);
     if (felix != NULL)
-        fdActorSetDestination(
-            ACTOR_JAIL_KRADEN, felix->x.part[0].integer, felix->z.part[0].integer);
+        fdActorSetDestination(ACTOR_JAIL_KRADEN,
+                              felix->x.part[0].integer,
+                              felix->z.part[0].integer);
     scFieldActorWaitForMoveById(ACTOR_JAIL_KRADEN);
     fdActorSetPos(ACTOR_JAIL_KRADEN, 0, 0);
     fdScriptSetFlag(FLAG_PIERS_INTERROGATED);
     fdScriptEnd();
 }
 
-// Talking to Piers in his metatile in Madra's jail: "Ah... When will that kindly elder return and
-// end my imprisonment? I have no time to wait, but I don't want to have to hurt anyone..."
+// Talking to Piers in his metatile in Madra's jail: "Ah... When will that
+// kindly elder return and end my imprisonment? I have no time to wait, but I
+// don't want to have to hurt anyone..."
 void scMadraRoomsTalkToPiers(void)
 {
     fdScriptStart();
@@ -942,8 +1033,9 @@ void scMadraRoomsTalkToPiers(void)
     fdScriptEnd();
 }
 
-// Casting Mind Read on Piers in his metatile: he regrets using his Psynergy in anger, then senses
-// someone using Psynergy and looks about for them, and wonders when he will be freed.
+// Casting Mind Read on Piers in his metatile: he regrets using his Psynergy in
+// anger, then senses someone using Psynergy and looks about for them, and
+// wonders when he will be freed.
 void scMadraRoomsMindReadPiers(void)
 {
     fdScriptStart();
@@ -977,8 +1069,8 @@ void scMadraRoomsMindReadPiers(void)
     fdScriptEnd();
 }
 
-// Unused: Piers' Frost at the jail's puddle alone, as scMadraRoomsShinAngersPiers plays it; nothing
-// calls it.
+// Unused: Piers' Frost at the jail's puddle alone, as
+// scMadraRoomsShinAngersPiers plays it; nothing calls it.
 UNUSED void scMadraRoomsPiersUsesPsynergy(void)
 {
     fdPsynergyLoadResources(ABILITY_FROST, 1);
@@ -989,9 +1081,9 @@ UNUSED void scMadraRoomsPiersUsesPsynergy(void)
     fdPsynergyEnd();
 }
 
-// Felix gives the old mushroom lover the Healing Fungus from the Gondowan Cliffs: "Oh, my... Is...
-// Is that..." He and his wife go to their back room and come back with Char, the Mars Djinni, who
-// joins the party.
+// Felix gives the old mushroom lover the Healing Fungus from the Gondowan
+// Cliffs: "Oh, my... Is... Is that..." He and his wife go to their back room
+// and come back with Char, the Mars Djinni, who joins the party.
 void scMadraRoomsGiveHealingFungus(void)
 {
     ACTOR *actor;
@@ -1015,7 +1107,8 @@ void scMadraRoomsGiveHealingFungus(void)
     fdActorShowEmote(ACTOR_MUSHROOM_LOVER, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Oh, my... Is... Is that..."
     scFieldScriptShowMessageThenWait(ACTOR_MUSHROOM_LOVER, 0, 10);
-    fdActorShowEmote(ACTOR_MUSHROOM_COOK, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 3);
+    fdActorShowEmote(
+        ACTOR_MUSHROOM_COOK, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 3);
     fdActorWalkToAndWait(ACTOR_MUSHROOM_COOK, 378, 109);
     fdActorFaceDirection(ACTOR_MUSHROOM_COOK, FACING_NORTHWEST, 0);
     scFieldScriptWait(20);
@@ -1050,7 +1143,8 @@ void scMadraRoomsGiveHealingFungus(void)
     scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_MUSHROOM_COOK, FACING_WEST);
     scFieldScriptWait(10);
-    fdActorShowEmote(ACTOR_MUSHROOM_COOK, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 30);
+    fdActorShowEmote(
+        ACTOR_MUSHROOM_COOK, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 30);
     scFieldActorStop(ACTOR_CHAR);
     fdActorSetSpeed(ACTOR_MUSHROOM_LOVER, 0.5);
     fdActorSetSpeed(ACTOR_MUSHROOM_COOK, 0.5);
@@ -1073,7 +1167,8 @@ void scMadraRoomsGiveHealingFungus(void)
     scFieldScriptWait(20);
     // "I don't know if you want a pet, but this is all we can offer. Take..."
     scFieldScriptShowMessageThenWait(ACTOR_MUSHROOM_COOK, 0, 10);
-    fdDjinnJoinParty(ACTOR_CHAR, DJINNI_CHAR / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_CHAR));
+    fdDjinnJoinParty(
+        ACTOR_CHAR, DJINNI_CHAR / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_CHAR));
     FieldStateWork->msg += 1;
     fdActorSetAnimation(ACTOR_FELIX, ANIM_STAND);
     fdActorFaceDirection(ACTOR_MUSHROOM_LOVER, FACING_SOUTH, 0);
@@ -1090,8 +1185,9 @@ void scMadraRoomsGiveHealingFungus(void)
     fdScriptEnd();
 }
 
-// Felix gives the old mushroom lover the Laughing Fungus: he tells his wife "No, dear... They look
-// similar, but these aren't quite right." and turns it down.
+// Felix gives the old mushroom lover the Laughing Fungus: he tells his wife
+// "No, dear... They look similar, but these aren't quite right." and turns it
+// down.
 void scMadraRoomsGiveLaughingFungus(void)
 {
     ACTOR *felix;
@@ -1110,13 +1206,15 @@ void scMadraRoomsGiveLaughingFungus(void)
     fdActorShowEmote(ACTOR_MUSHROOM_LOVER, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Oh, my... Is... Is that..."
     scFieldScriptShowMessageThenWait(ACTOR_MUSHROOM_LOVER, 0, 5);
-    fdActorShowEmote(ACTOR_MUSHROOM_COOK, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 3);
+    fdActorShowEmote(
+        ACTOR_MUSHROOM_COOK, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 3);
     fdActorFaceActor(ACTOR_MUSHROOM_COOK, ACTOR_FELIX, 0);
     scFieldScriptWait(20);
     // "Is that one of his most favorite mushrooms!?"
     scFieldScriptShowMessageThenWait(ACTOR_MUSHROOM_COOK, 0, 5);
     scFieldScriptSetMessageId((Sint32)MsgMadraRoomsNoDearTheyLookSimilar);
-    fdActorShowEmote(ACTOR_MUSHROOM_LOVER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+    fdActorShowEmote(
+        ACTOR_MUSHROOM_LOVER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceDirectionAndWait(ACTOR_MUSHROOM_LOVER, FACING_EAST);
     scFieldScriptWait(10);
     // "No, dear... They look similar, but these aren't quite right."
@@ -1138,7 +1236,8 @@ void scMadraRoomsGiveLaughingFungus(void)
     fdScriptEnd();
 }
 
-// A party member walks into Felix and vanishes, as the party gathers up to leave the elder's house.
+// A party member walks into Felix and vanishes, as the party gathers up to
+// leave the elder's house.
 static inline void scMadraRoomsWalkIntoLeader(Sint32 actorId)
 {
     ACTOR *leader;
@@ -1147,14 +1246,16 @@ static inline void scMadraRoomsWalkIntoLeader(Sint32 actorId)
     fdActorSetAnimation(actorId, ANIM_WALK);
     leader = fdActorGet(ACTOR_FELIX);
     if (leader != NULL)
-        fdActorSetDestination(actorId, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            actorId, leader->x.part[0].integer, leader->z.part[0].integer);
     scFieldActorWaitForMoveById(actorId);
     fdActorSetPos(actorId, 0, 0);
 }
 
-// Walking into the elder's house when Felix brings Piers home (metatiles (44, 5) and (44, 6), a few
-// steps in from the door), the mayor cries "Felix! You're back!" and his household welcomes Piers
-// home, asking after his jewel and apologising for his imprisonment.
+// Walking into the elder's house when Felix brings Piers home (metatiles (44,
+// 5) and (44, 6), a few steps in from the door), the mayor cries "Felix! You're
+// back!" and his household welcomes Piers home, asking after his jewel and
+// apologising for his imprisonment.
 void scMadraRoomsWelcomePiersHome(void)
 {
     fdScriptStart();
@@ -1178,7 +1279,8 @@ void scMadraRoomsWelcomePiersHome(void)
     scFieldActorLaunchFromLeader(ACTOR_SHEBA, -8, 16, FACING_SOUTHWEST);
     scFieldActorLaunchFromLeader(ACTOR_PIERS, -24, 16, FACING_SOUTHWEST);
     scFieldScriptWait(30);
-    fdActorShowEmote(ACTOR_ELDERS_DAUGHTER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+    fdActorShowEmote(
+        ACTOR_ELDERS_DAUGHTER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "And you've brought Piers with you!"
     scFieldScriptShowMessageThenWait(ACTOR_ELDERS_DAUGHTER, 0, 10);
     fdActorShowEmote(ACTOR_ELDER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
@@ -1211,8 +1313,8 @@ void scMadraRoomsWelcomePiersHome(void)
     // "Yes. In fact, we have just returned."
     scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorShowEmote(ACTOR_MAYOR, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
-    // "And your jewel..." Yes: "You actually got it back from the Kibombo? Incredible..." No: "You
-    // didn't recover it from the Kibombo?"
+    // "And your jewel..." Yes: "You actually got it back from the Kibombo?
+    // Incredible..." No: "You didn't recover it from the Kibombo?"
     fdScriptOpenMessage(ACTOR_MAYOR, 0);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
@@ -1224,14 +1326,16 @@ void scMadraRoomsWelcomePiersHome(void)
         scFieldScriptWait(20);
         // "I was able to recover it with the help of Felix and his friends."
         scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
-        fdActorShowEmote(ACTOR_ELDERS_DAUGHTER, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
+        fdActorShowEmote(
+            ACTOR_ELDERS_DAUGHTER, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
         // "That's wonderful! I'm so relieved! I was worried that you might..."
         scFieldScriptShowMessageThenWait(ACTOR_ELDERS_DAUGHTER, 0, 10);
         FieldStateWork->msg += 3;
     }
     else
     {
-        fdActorShowEmote(ACTOR_ELDERS_DAUGHTER, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
+        fdActorShowEmote(
+            ACTOR_ELDERS_DAUGHTER, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
         scMadraRoomsCountAnswer();
         FieldStateWork->msg += 3;
         // "You didn't recover it from the Kibombo?"
@@ -1239,11 +1343,13 @@ void scMadraRoomsWelcomePiersHome(void)
         fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_SOUTHWEST);
         fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_SHAKE_HEAD);
         scFieldScriptWait(20);
-        // "That's not true, sir. Felix and his companions helped me recover it."
+        // "That's not true, sir. Felix and his companions helped me recover
+        // it."
         scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
         scFieldActorStartRepeatedMotion(ACTOR_ELDERS_DAUGHTER, 3);
         fdActorSetAttachedEffect(ACTOR_ELDERS_DAUGHTER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                 ATTACHED_EFFECT_IN_FRONT
+                                     | ATTACHED_EFFECT_ONCE);
         scFieldScriptWait(50);
         // "Please! Don't startle me like that! I was afraid you might never..."
         scFieldScriptShowMessageThenWait(ACTOR_ELDERS_DAUGHTER, 0, 10);
@@ -1288,8 +1394,8 @@ void scMadraRoomsWelcomePiersHome(void)
     fdScriptEnd();
 }
 
-// The welcome's end when Piers has already agreed to sail for Lemuria: the household asks "Ah, so
-// you'll be leaving again, will you?"
+// The welcome's end when Piers has already agreed to sail for Lemuria: the
+// household asks "Ah, so you'll be leaving again, will you?"
 void scMadraRoomsSayFarewellAgain(void)
 {
     scFieldScriptSetMessageId((Sint32)MsgMadraRoomsAhSoYoullBeLeaving);
@@ -1302,7 +1408,8 @@ void scMadraRoomsSayFarewellAgain(void)
     scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
     scFieldScriptWait(20);
-    fdActorShowEmote(ACTOR_ELDERS_DAUGHTER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+    fdActorShowEmote(
+        ACTOR_ELDERS_DAUGHTER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Are you sure you must leave so soon, Piers?"
     scFieldScriptShowMessageThenWait(ACTOR_ELDERS_DAUGHTER, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
@@ -1332,8 +1439,9 @@ void scMadraRoomsSayFarewellAgain(void)
     scFieldScriptShowMessageThenWait(ACTOR_ELDERS_GRANDDAUGHTER, 0, 10);
 }
 
-// The welcome's end when Piers has not yet agreed to sail: the household asks the party to stay a
-// little longer now that the jewel is recovered, and Piers explains why he cannot.
+// The welcome's end when Piers has not yet agreed to sail: the household asks
+// the party to stay a little longer now that the jewel is recovered, and Piers
+// explains why he cannot.
 void scMadraRoomsAskToStayLonger(void)
 {
     scFieldScriptSetMessageId((Sint32)MsgMadraRoomsIfYouveAlreadyRecovered);
@@ -1353,7 +1461,8 @@ void scMadraRoomsAskToStayLonger(void)
     fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_NORTH);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
     scFieldScriptWait(20);
-    fdActorShowEmote(ACTOR_ELDERS_GRANDSON, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
+    fdActorShowEmote(
+        ACTOR_ELDERS_GRANDSON, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     fdActorFaceActor(ACTOR_PIERS, ACTOR_ELDERS_GRANDSON, 0);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "We must go...to the island that is my home."
@@ -1409,7 +1518,8 @@ void scMadraRoomsAskToStayLonger(void)
     // "We shall set sail, Felix! To my ship! To the Eastern Sea!"
     scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdScriptSetFlag(FLAG_PIERS_SETTING_SAIL);
-    fdActorShowEmote(ACTOR_ELDERS_DAUGHTER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+    fdActorShowEmote(
+        ACTOR_ELDERS_DAUGHTER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Do you truly mean to leave so soon, Piers?"
     scFieldScriptShowMessageThenWait(ACTOR_ELDERS_DAUGHTER, 0, 10);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_SOUTHWEST);

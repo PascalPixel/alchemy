@@ -1,12 +1,14 @@
-// The battle's small tables: where a formation's places fall, the party's weapon sprites, the
-// camera's command matrix, how an ability weakens with distance, and the enemies' action weights.
+// The battle's small tables: where a formation's places fall, the party's
+// weapon sprites, the camera's command matrix, how an ability weakens with
+// distance, and the enemies' action weights.
 
 #include "macros.h"
 #include "sprite_ids.h"
 #include "battle/battle.h"
 #include "battle/weapon_kind.h"
 
-// Unused: a word no code names, at the head of the tables; The Lost Age's is 17.
+// Unused: a word no code names, at the head of the tables; The Lost Age's is
+// 17.
 const Uint32 BattleTablesUnusedWord           = 16;
 
 const Sint8  BattleFormationCenteredOffsets[] = {0, -1, 1, -2, 2, -3, 3, -4, 4};
@@ -91,7 +93,8 @@ const FIXED BattleCameraCommandMatrix[] = {
 };
 // clang-format on
 
-// Percentages by a target's distance from the aimed one, 0 to 5 (range_falloff.h).
+// Percentages by a target's distance from the aimed one, 0 to 5
+// (range_falloff.h).
 const Uint8  RangeFalloffEffectChance[]       = {100, 60, 30, 30, 30, 30};
 const Sint32 RangeFalloffPpLoss[]             = {100, 50, 30, 10, 10, 10};
 const Sint32 RangeFalloffHealHp[]             = {100, 80, 60, 40, 20, 10};

@@ -1,18 +1,19 @@
 // Death Plunge. Part of battle_effect.c.
 #define DEATH_PLUNGE_TICKS         96
-// Both turn upside down in mid-leap at DEATH_PLUNGE_FLIP_TICK and right side up again at
-// DEATH_PLUNGE_RIGHTING_TICK.
+// Both turn upside down in mid-leap at DEATH_PLUNGE_FLIP_TICK and right side up
+// again at DEATH_PLUNGE_RIGHTING_TICK.
 #define DEATH_PLUNGE_FLIP_TICK     11
 #define DEATH_PLUNGE_RIGHTING_TICK 64
-// The plunge strikes: the target flashes, the user flashes and the damage shows.
+// The plunge strikes: the target flashes, the user flashes and the damage
+// shows.
 #define DEATH_PLUNGE_STRIKE_TICK   54
 // How far toward the target the user runs, in hundredths of the way.
 #define DEATH_PLUNGE_RUN_PERCENT   90
 // The flashes thrown in a ring after the strike.
 #define DEATH_PLUNGE_RING_FLASHES  16
 
-// The user runs at the first target, both leap and turn upside down, and on the hit they bounce
-// apart while a ring of flashes bursts out over them.
+// The user runs at the first target, both leap and turn upside down, and on the
+// hit they bounce apart while a ring of flashes bursts out over them.
 //
 // Abilities: Death Plunge.
 void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
@@ -38,7 +39,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     state->args = args;
     btEffectStartCanvasLayer(0);
     btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET, state->sheet, 1, 1);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     state->transferMode  = CANVAS_COPY_AND_FADE;
     state->transferValue = CANVAS_FADE_THREE_QUARTERS;
     draw[0]              = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
@@ -51,8 +53,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     {
         Sint32 percent = DEATH_PLUNGE_RUN_PERCENT;
 
-        x              = user->x.fixed + percent * (target->x.fixed - user->x.fixed) / 100;
-        z              = user->z.fixed + percent * (target->z.fixed - user->z.fixed) / 100;
+        x = user->x.fixed + percent * (target->x.fixed - user->x.fixed) / 100;
+        z = user->z.fixed + percent * (target->z.fixed - user->z.fixed) / 100;
     }
     userHeight   = btUnitGetEffectHeightStub(state->args->user);
     targetHeight = btUnitGetEffectHeightStub(state->args->targets[0]);
@@ -86,10 +88,15 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
             target->y.fixed += targetHeight;
         }
 
-        // The target flashes and both bounce; the user heads back towards the middle of the field.
+        // The target flashes and both bounce; the user heads back towards the
+        // middle of the field.
         if (tick == DEATH_PLUNGE_STRIKE_TICK)
         {
-            btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 10);
+            btEffectTintBattler(state->args->targets[0],
+                                SPRITE_COLOR_WHITE,
+                                POSE_DAMAGE,
+                                0,
+                                10);
             target->velocityY   = toFIXED(8);
             target->gravity     = BATTLE_UNIT_GRAVITY;
             user->velocityY     = toFIXED(5);
@@ -106,7 +113,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
         screen.x >>= 1;
 
         // One big flash on the user.
-        if (tick == DEATH_PLUNGE_STRIKE_TICK || tick == DEATH_PLUNGE_STRIKE_TICK + 1)
+        if (tick == DEATH_PLUNGE_STRIKE_TICK
+            || tick == DEATH_PLUNGE_STRIKE_TICK + 1)
             draw[0](canvas,
                     state->sheet,
                     screen.x - FLASH_BURST_WIDTH / 2,
@@ -127,7 +135,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
                 flashX = screen.x + FIXEDtoINT(sySin(angle) * (tick - 46));
                 flashY = FIXEDtoINT(syCos(angle) * (tick - 46)) - tick + 100;
                 draw[0](canvas,
-                        state->sheet + (tick - 56) / 2 * PICTURE_BYTES(FLASH_BURST),
+                        state->sheet
+                            + (tick - 56) / 2 * PICTURE_BYTES(FLASH_BURST),
                         flashX - FLASH_BURST_WIDTH / 2,
                         flashY,
                         FLASH_BURST_WIDTH,

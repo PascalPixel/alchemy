@@ -1,42 +1,48 @@
-// Cottage rooms C (SceneIdCottageRoomsC) is a rooms map drawn as cottages, all of them inside
-// Bilibin's buildings, whose area name is Bilibin.
+// Cottage rooms C (SceneIdCottageRoomsC) is a rooms map drawn as cottages, all
+// of them inside Bilibin's buildings, whose area name is Bilibin.
 //
-// Six of Bilibin's doors (BILIBIN_TO_INN to BILIBIN_TO_WEAPON_AND_ARMOR_SHOP, in bilibin.c) lead
-// into its rooms, and each room's door leads back out to the door it was entered by.
+// Six of Bilibin's doors (BILIBIN_TO_INN to BILIBIN_TO_WEAPON_AND_ARMOR_SHOP,
+// in bilibin.c) lead into its rooms, and each room's door leads back out to the
+// door it was entered by.
 //
-// One room holds the weapon and armor shops, and another the item shop. A third holds the inn with
-// the restaurant beside it, and its stairs (COTTAGE_ROOMS_C_INN_TO_INN_UPSTAIRS and
-// COTTAGE_ROOMS_C_INN_UPSTAIRS_TO_INN) join it to its upstairs rooms. Three other buildings hold
-// villagers. scGetActorPlacements leaves out the actors of the rooms not in view.
+// One room holds the weapon and armor shops, and another the item shop. A third
+// holds the inn with the restaurant beside it, and its stairs
+// (COTTAGE_ROOMS_C_INN_TO_INN_UPSTAIRS and COTTAGE_ROOMS_C_INN_UPSTAIRS_TO_INN)
+// join it to its upstairs rooms. Three other buildings hold villagers.
+// scGetActorPlacements leaves out the actors of the rooms not in view.
 //
-// Everyone has a line for while Kolima's curse holds (FLAG_KOLIMA_CURSE_LIFTED clear) and one for
-// after.
+// Everyone has a line for while Kolima's curse holds (FLAG_KOLIMA_CURSE_LIFTED
+// clear) and one for after.
 //
-// Before, the townsfolk explain the tree at the village entrance, McCoy's palace and the Water of
-// Hermes. In the restaurant the head chef, born in Kolima, is too worried to cook.
+// Before, the townsfolk explain the tree at the village entrance, McCoy's
+// palace and the Water of Hermes. In the restaurant the head chef, born in
+// Kolima, is too worried to cook.
 //
-// After, the head chef cooks so hard his kitchen cannot keep up. The first time the party talks to
-// him he shouts a string of orders and the kitchen worker answers (FLAG_BILIBIN_CHEF_CALLED_ORDERS,
-// kept until the party leaves Bilibin). From then on he sends the party to the waitress
+// After, the head chef cooks so hard his kitchen cannot keep up. The first time
+// the party talks to him he shouts a string of orders and the kitchen worker
+// answers (FLAG_BILIBIN_CHEF_CALLED_ORDERS, kept until the party leaves
+// Bilibin). From then on he sends the party to the waitress
 // (scCottageRoomsCTalkToBusyChef).
 //
-// Every row that needs FLAG_KOLIMA_CURSE_LIFTED clear comes before the rows for afterwards, so the
-// first row that matches picks the time.
+// Every row that needs FLAG_KOLIMA_CURSE_LIFTED clear comes before the rows for
+// afterwards, so the first row that matches picks the time.
 //
-// The merchants and the innkeeper open the shop or the inn only when the leader faces them across
-// the counter (facing north), and otherwise talk of the time. Mind Read on the villager who admires
-// Mia depends on whether she is in the party.
+// The merchants and the innkeeper open the shop or the inn only when the leader
+// faces them across the counter (facing north), and otherwise talk of the time.
+// Mind Read on the villager who admires Mia depends on whether she is in the
+// party.
 //
-// Searching finds an Antidote, a Sleep Bomb and a Hard Nut, egg soup and omelettes in the ovens,
-// and a book called "All About Items".
+// Searching finds an Antidote, a Sleep Bomb and a Hard Nut, egg soup and
+// omelettes in the ovens, and a book called "All About Items".
 //
 // scInit opens the rooms with a window around the leader and draws one diner,
 // ACTOR_BILIBIN_DINER_WITH_PICKAXE, at a fixed sprite priority.
 //
-// He stands at the north edge of the restaurant's table, on metatile (7, 49). That metatile alone
-// of the diners' metatiles gives an actor standing on it priority 3 (cottage_rooms_c's map.txt).
-// Taken from that metatile, his priority would put him behind the middle layer (`BG2`, priority 2
-// in this map). The fixed priority 2 draws him in front of it, as the other diners are.
+// He stands at the north edge of the restaurant's table, on metatile (7, 49).
+// That metatile alone of the diners' metatiles gives an actor standing on it
+// priority 3 (cottage_rooms_c's map.txt). Taken from that metatile, his
+// priority would put him behind the middle layer (`BG2`, priority 2 in this
+// map). The fixed priority 2 draws him in front of it, as the other diners are.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -51,8 +57,8 @@ extern Uint32         CottageRoomsCExits[];
 extern ACTOR_PLACE    CottageRoomsCActorPlacements[];
 extern CUE            CottageRoomsCTriggers[];
 
-// The head chef has shouted his string of orders once, so from then on he sends the party to the
-// waitress.
+// The head chef has shouted his string of orders once, so from then on he sends
+// the party to the waitress.
 #define FLAG_BILIBIN_CHEF_CALLED_ORDERS FLAG_AREA_TEMP(0x00)
 
 // Bilibin's shops, as mnShopRun numbers the shops.
@@ -69,55 +75,63 @@ enum
     BILIBIN_INN = 2
 };
 
-// The placed actors, numbered in the order of CottageRoomsCActorPlacements from ACTOR_FIRST_PLACED.
+// The placed actors, numbered in the order of CottageRoomsCActorPlacements from
+// ACTOR_FIRST_PLACED.
 //
-// Each room's actors are together: two in each house, then the shops' customers and keepers, the
-// inn and its restaurant, and the inn's upstairs.
+// Each room's actors are together: two in each house, then the shops' customers
+// and keepers, the inn and its restaurant, and the inn's upstairs.
 typedef enum COTTAGE_ROOMS_C_ACTOR_ID
 {
-    // A young man with brown hair, in the house east.
-    ACTOR_BILIBIN_YOUNG_MAN_ON_THE_CURSED_MAN = ACTOR_FIRST_PLACED,
-    // A woman with fair hair. "McCoy had the trees cut down so he could build" his wife a palace.
-    ACTOR_BILIBIN_WOMAN_ON_MCCOYS_PALACE,
-    // A burly grey-haired man in the house west, who wants to see Mia again.
-    ACTOR_BILIBIN_MIA_ADMIRER,
-    // A small boy with fair hair. "We rarely see any snow around Bilibin."
-    ACTOR_BILIBIN_BOY_SNOW,
-    // A woman in a green dress, in the house north.
-    ACTOR_BILIBIN_VILLAGER_WORRIED_FOR_KOLIMA,
-    // A little girl with pigtails, who later asks whether the party knows what silk is.
-    ACTOR_BILIBIN_GIRL_SILK,
-    // An old man with a cane, in the item shop.
-    ACTOR_BILIBIN_OLD_MAN_WATER_OF_HERMES,
-    // An old woman. "But even the legendary Water of Hermes cannot turn back time."
+    ACTOR_BILIBIN_YOUNG_MAN_ON_THE_CURSED_MAN =
+        ACTOR_FIRST_PLACED,                    // A young man with
+                                               // brown hair, in the
+                                               // house east.
+    ACTOR_BILIBIN_WOMAN_ON_MCCOYS_PALACE,      // A woman with fair hair. "McCoy
+                                               // had the trees cut down so he
+                                               // could build" his wife a
+                                               // palace.
+    ACTOR_BILIBIN_MIA_ADMIRER,                 // A burly grey-haired man in the
+                                               // house west, who wants to see
+                                               // Mia again.
+    ACTOR_BILIBIN_BOY_SNOW,                    // A small boy with fair hair.
+                                               // "We rarely see any snow around
+                                               // Bilibin."
+    ACTOR_BILIBIN_VILLAGER_WORRIED_FOR_KOLIMA, // A woman in a green dress, in
+                                               // the house north.
+    ACTOR_BILIBIN_GIRL_SILK,                   // A little girl with pigtails,
+                                               // who later asks whether the
+                                               // party knows what silk is.
+    ACTOR_BILIBIN_OLD_MAN_WATER_OF_HERMES,     // An old man with a cane, in the
+                                               // item shop.
+    // An old woman. "But even the legendary Water of Hermes cannot turn back
+    // time."
     ACTOR_BILIBIN_OLD_WOMAN_LOST_YOUTH,
     ACTOR_BILIBIN_WEAPON_MERCHANT,
     ACTOR_BILIBIN_ARMOR_MERCHANT,
     ACTOR_BILIBIN_ITEM_MERCHANT,
     ACTOR_BILIBIN_INNKEEPER,
-    // Beside the innkeeper.
-    ACTOR_BILIBIN_INN_WORKER,
-    // The restaurant's head chef, born in Kolima.
-    ACTOR_BILIBIN_CHEF,
-    // A second cook in a tall chef's hat.
-    ACTOR_BILIBIN_KITCHEN_WORKER,
-    // A young woman with long brown hair.
-    ACTOR_BILIBIN_WAITRESS,
-    // A man with a pack, waiting for his dinner.
-    ACTOR_BILIBIN_HUNGRY_DINER,
-    // A diner with a pack, who "came to Bilibin hoping to sell furniture".
-    ACTOR_BILIBIN_FURNITURE_SELLER,
-    // A strongman at the table. "I think that big tree deep in the forest looks suspicious!"
-    ACTOR_BILIBIN_DINER_BIG_TREE,
-    // A diner with a pickaxe, drawn at a fixed sprite priority.
-    ACTOR_BILIBIN_DINER_WITH_PICKAXE,
-    // An old man at the table.
-    ACTOR_BILIBIN_DINER_TODAYS_SPECIAL,
-    // A man in a red bandana, upstairs at the inn. "I went to Lord McCoy looking for work..."
-    ACTOR_BILIBIN_JOB_SEEKER,
-    // A man with a lute, upstairs at the inn. "I've heard songs that tell of ancient trees
-    // developing strange powers."
-    ACTOR_BILIBIN_VILLAGER_ANCIENT_TREES
+    ACTOR_BILIBIN_INN_WORKER,            // Beside the innkeeper.
+    ACTOR_BILIBIN_CHEF,                  // The restaurant's head chef, born in
+                                         // Kolima.
+    ACTOR_BILIBIN_KITCHEN_WORKER,        // A second cook in a tall chef's hat.
+    ACTOR_BILIBIN_WAITRESS,              // A young woman with long brown hair.
+    ACTOR_BILIBIN_HUNGRY_DINER,          // A man with a pack, waiting for his
+                                         // dinner.
+    ACTOR_BILIBIN_FURNITURE_SELLER,      // A diner with a pack, who "came to
+                                         // Bilibin hoping to sell furniture".
+    ACTOR_BILIBIN_DINER_BIG_TREE,        // A strongman at the table. "I think
+                                         // that big tree deep in the forest
+                                         // looks suspicious!"
+    ACTOR_BILIBIN_DINER_WITH_PICKAXE,    // A diner with a pickaxe, drawn at a
+                                         // fixed sprite priority.
+    ACTOR_BILIBIN_DINER_TODAYS_SPECIAL,  // An old man at the table.
+    ACTOR_BILIBIN_JOB_SEEKER,            // A man in a red bandana, upstairs at
+                                         // the inn. "I went to Lord McCoy
+                                         // looking for work..."
+    ACTOR_BILIBIN_VILLAGER_ANCIENT_TREES // A man with a lute, upstairs at the
+                                         // inn. "I've heard songs that tell of
+                                         // ancient trees developing strange
+                                         // powers."
 } COTTAGE_ROOMS_C_ACTOR_ID;
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -220,13 +234,15 @@ static void scCottageRoomsCTalkToArmorMerchant(void)
         if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) == 0)
         {
             fdScriptSetMessageId(MsgBilibinHaveEverHeardOcean);
-            fdActorFaceActor(ACTOR_BILIBIN_ARMOR_MERCHANT, ACTOR_PARTY_LEADER, 0);
+            fdActorFaceActor(
+                ACTOR_BILIBIN_ARMOR_MERCHANT, ACTOR_PARTY_LEADER, 0);
             fdScriptWait(10);
-            // "Have you ever heard of the 'ocean'?" Yes: "If you travel over the ocean to far, far
-            // away, you'll find..." No: "The ocean is immense... You would want to sing if you
-            // ever..."
+            // "Have you ever heard of the 'ocean'?" Yes: "If you travel over
+            // the ocean to far, far away, you'll find..." No: "The ocean is
+            // immense... You would want to sing if you ever..."
             fdScriptAskYesNo(ACTOR_BILIBIN_ARMOR_MERCHANT, 0);
-            fdActorFaceDirection(ACTOR_BILIBIN_ARMOR_MERCHANT, FACING_SOUTH_SOUTHEAST, 10);
+            fdActorFaceDirection(
+                ACTOR_BILIBIN_ARMOR_MERCHANT, FACING_SOUTH_SOUTHEAST, 10);
         }
         else
         {
@@ -238,8 +254,8 @@ static void scCottageRoomsCTalkToArmorMerchant(void)
     fdScriptEnd();
 }
 
-// The head chef in Bilibin's restaurant, before the curse is lifted, is too worried to focus on his
-// cooking.
+// The head chef in Bilibin's restaurant, before the curse is lifted, is too
+// worried to focus on his cooking.
 static void scCottageRoomsCTalkToWorriedChef(void)
 {
     fdScriptStart();
@@ -251,7 +267,8 @@ static void scCottageRoomsCTalkToWorriedChef(void)
     fdScriptEnd();
 }
 
-// A diner in Bilibin's restaurant, before the curse is lifted, is still waiting for his dinner.
+// A diner in Bilibin's restaurant, before the curse is lifted, is still waiting
+// for his dinner.
 static void scCottageRoomsCTalkToHungryDiner(void)
 {
     fdScriptStart();
@@ -294,19 +311,22 @@ static void scCottageRoomsCAskAboutHolyTree(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgBilibinDoKnowIfHolyTree);
-    // "Do you know if the holy tree survived?" Yes: "That makes sense. Those who were turned into
-    // trees are back..." No: "Then how did the people who became trees get returned to..."
+    // "Do you know if the holy tree survived?" Yes: "That makes sense. Those
+    // who were turned into trees are back..." No: "Then how did the people who
+    // became trees get returned to..."
     fdScriptAskYesNo(ACTOR_BILIBIN_YOUNG_MAN_ON_THE_CURSED_MAN, 0);
     fdScriptEnd();
 }
 
-// A little girl in Bilibin, once the curse is lifted, asks whether the party knows what silk is.
+// A little girl in Bilibin, once the curse is lifted, asks whether the party
+// knows what silk is.
 static void scCottageRoomsCAskAboutSilk(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgBilibinDoKnowSilk);
-    // "Do you know what silk is?" Yes: "That's what they make in Xian village on the other side
-    // of..." No: "Caterpillars are raised on mulberry leaves. When the..."
+    // "Do you know what silk is?" Yes: "That's what they make in Xian village
+    // on the other side of..." No: "Caterpillars are raised on mulberry leaves.
+    // When the..."
     fdScriptAskYesNo(ACTOR_BILIBIN_GIRL_SILK, 0);
     fdScriptEnd();
 }
@@ -326,9 +346,9 @@ static void scCottageRoomsCTalkToInnkeeper(void)
     else if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) != 0)
     {
         fdScriptSetMessageId(MsgBilibinWasntCurseInKolimaHorrifying);
-        // "Wasn't that curse in Kolima horrifying?" Yes: "Even heroes like you can feel fear. Just
-        // imagine how scary..." No: "You can say that now, because it's all over. At the time,
-        // we..."
+        // "Wasn't that curse in Kolima horrifying?" Yes: "Even heroes like you
+        // can feel fear. Just imagine how scary..." No: "You can say that now,
+        // because it's all over. At the time, we..."
         fdScriptAskYesNo(ACTOR_BILIBIN_INNKEEPER, 0);
     }
     else
@@ -341,15 +361,16 @@ static void scCottageRoomsCTalkToInnkeeper(void)
     fdScriptEnd();
 }
 
-// The head chef in Bilibin's restaurant, once the curse is lifted, calls out orders once, then
-// sends the party to the waitress.
+// The head chef in Bilibin's restaurant, once the curse is lifted, calls out
+// orders once, then sends the party to the waitress.
 static void scCottageRoomsCTalkToBusyChef(void)
 {
     fdScriptStart();
     if (fdScriptGetFlag(FLAG_BILIBIN_CHEF_CALLED_ORDERS) == 0)
     {
-        // The first time (FLAG_BILIBIN_CHEF_CALLED_ORDERS, kept until the party leaves Bilibin),
-        // the chef shouts orders and the kitchen worker answers.
+        // The first time (FLAG_BILIBIN_CHEF_CALLED_ORDERS, kept until the party
+        // leaves Bilibin), the chef shouts orders and the kitchen worker
+        // answers.
         fdScriptSetMessageId(MsgBilibinTwoSpecialsOneDinnerOne);
         // "Two specials! One dinner! One sandwich! One dessert! Hurry up!"
         fdScriptShowMessage(ACTOR_BILIBIN_CHEF, 0);
@@ -358,7 +379,8 @@ static void scCottageRoomsCTalkToBusyChef(void)
         fdScriptShowMessage(ACTOR_BILIBIN_CHEF, 0);
         fdActorStartRepeatedMotion(ACTOR_BILIBIN_KITCHEN_WORKER, 2);
         fdActorSetAttachedEffect(ACTOR_BILIBIN_KITCHEN_WORKER,
-                                 ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                 ATTACHED_EFFECT_IN_FRONT
+                                     | ATTACHED_EFFECT_ONCE);
         fdScriptWait(60);
         // "Almost..."
         fdScriptShowMessage(ACTOR_BILIBIN_KITCHEN_WORKER, 0);
@@ -407,14 +429,15 @@ static void scCottageRoomsCTalkAboutMeal(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgBilibinWasSomeMealDontJust);
-    // "That was some meal! Don't you just love the food here?" Yes: "I know how you feel. Go find a
-    // table and pig out!" No: "What!? Why am I even talking to you, when I could be eating!?"
+    // "That was some meal! Don't you just love the food here?" Yes: "I know how
+    // you feel. Go find a table and pig out!" No: "What!? Why am I even talking
+    // to you, when I could be eating!?"
     fdScriptAskYesNo(ACTOR_BILIBIN_DINER_WITH_PICKAXE, 0);
     fdScriptEnd();
 }
 
-// Mind Read on the burly man in Bilibin who admires Mia, before the curse is lifted, hears his
-// thoughts of her.
+// Mind Read on the burly man in Bilibin who admires Mia, before the curse is
+// lifted, hears his thoughts of her.
 static void scCottageRoomsCReadMiaAdmirersMind(void)
 {
     fdScriptStart();
@@ -435,15 +458,24 @@ Sint32 scInit(void)
 {
     ACTOR *actor;
 
-    FieldStateWork->transition    = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    actor                         = fdActorGet(ACTOR_BILIBIN_DINER_WITH_PICKAXE);
-    actor->priorityFlags          = 0;
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    actor                = fdActorGet(ACTOR_BILIBIN_DINER_WITH_PICKAXE);
+    actor->priorityFlags = 0;
     actor->sprite->image.priority = 2;
     return 0;
 }
 
 SCENE_ENTRANCE CottageRoomsCEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 176, 0, 216, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 176,
+     0, 216,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {COTTAGE_ROOMS_C_HOUSE_EAST,
      CONDITION_ALWAYS, 176,
      0, 216,
@@ -479,7 +511,13 @@ SCENE_ENTRANCE CottageRoomsCEntrances[] = {
      400, 304,
      640, 552,
      0},
-    {COTTAGE_ROOMS_C_INN, CONDITION_ALWAYS, 352, 0, 872, FACING_NORTH, 0, 0, 640, 400, 896, 0},
+    {COTTAGE_ROOMS_C_INN,
+     CONDITION_ALWAYS, 352,
+     0, 872,
+     FACING_NORTH, 0,
+     0, 640,
+     400, 896,
+     0},
     {COTTAGE_ROOMS_C_INN_UPSTAIRS_FROM_INN,
      CONDITION_ALWAYS, 656,
      0, 696,
@@ -499,18 +537,27 @@ SCENE_ENTRANCE CottageRoomsCEntrances[] = {
 
 Uint32 CottageRoomsCExits[] = {
     SCENE_EXITS(CottageRoomsC),
-    SCENE_EXIT(COTTAGE_ROOMS_C_HOUSE_EAST_TO_BILIBIN, Bilibin, BILIBIN_FROM_HOUSE_EAST),
-    SCENE_EXIT(COTTAGE_ROOMS_C_HOUSE_WEST_TO_BILIBIN, Bilibin, BILIBIN_FROM_HOUSE_WEST),
-    SCENE_EXIT(COTTAGE_ROOMS_C_HOUSE_NORTH_TO_BILIBIN, Bilibin, BILIBIN_FROM_HOUSE_NORTH),
+    SCENE_EXIT(COTTAGE_ROOMS_C_HOUSE_EAST_TO_BILIBIN,
+               Bilibin,
+               BILIBIN_FROM_HOUSE_EAST),
+    SCENE_EXIT(COTTAGE_ROOMS_C_HOUSE_WEST_TO_BILIBIN,
+               Bilibin,
+               BILIBIN_FROM_HOUSE_WEST),
+    SCENE_EXIT(COTTAGE_ROOMS_C_HOUSE_NORTH_TO_BILIBIN,
+               Bilibin,
+               BILIBIN_FROM_HOUSE_NORTH),
     SCENE_EXIT(COTTAGE_ROOMS_C_WEAPON_AND_ARMOR_SHOP_TO_BILIBIN,
                Bilibin,
                BILIBIN_FROM_WEAPON_AND_ARMOR_SHOP),
-    SCENE_EXIT(COTTAGE_ROOMS_C_ITEM_SHOP_TO_BILIBIN, Bilibin, BILIBIN_FROM_ITEM_SHOP),
+    SCENE_EXIT(
+        COTTAGE_ROOMS_C_ITEM_SHOP_TO_BILIBIN, Bilibin, BILIBIN_FROM_ITEM_SHOP),
     SCENE_EXIT(COTTAGE_ROOMS_C_INN_TO_BILIBIN, Bilibin, BILIBIN_FROM_INN),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_C_INN_UPSTAIRS_TO_INN, CottageRoomsC, COTTAGE_ROOMS_C_INN_FROM_INN_UPSTAIRS),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_C_INN_TO_INN_UPSTAIRS, CottageRoomsC, COTTAGE_ROOMS_C_INN_UPSTAIRS_FROM_INN),
+    SCENE_EXIT(COTTAGE_ROOMS_C_INN_UPSTAIRS_TO_INN,
+               CottageRoomsC,
+               COTTAGE_ROOMS_C_INN_FROM_INN_UPSTAIRS),
+    SCENE_EXIT(COTTAGE_ROOMS_C_INN_TO_INN_UPSTAIRS,
+               CottageRoomsC,
+               COTTAGE_ROOMS_C_INN_UPSTAIRS_FROM_INN),
     SCENE_EXITS_END,
 };
 

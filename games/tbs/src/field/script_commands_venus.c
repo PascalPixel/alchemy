@@ -5,13 +5,14 @@
 // The motes that circle down onto the leader, evenly spread round a circle.
 #define VENUS_DESCENDING_MOTES  24
 
-// A Djinni sheet's animation 3 (venus_djinni.tsv): crouched, standing and stretched up in turn, a
-// bounce.
+// A Djinni sheet's animation 3 (venus_djinni.tsv): crouched, standing and
+// stretched up in turn, a bounce.
 #define DJINNI_ANIMATION_BOUNCE 3
 
-// A Venus Djinni joins the party: on a green screen it hops twice, spins and leaps, then shrinks
-// away; the leader turns to the camera and raises both arms as green particles rise and 24 motes
-// circle down onto him, and a burst of sparks ends it.
+// A Venus Djinni joins the party: on a green screen it hops twice, spins and
+// leaps, then shrinks away; the leader turns to the camera and raises both arms
+// as green particles rise and 24 motes circle down onto him, and a burst of
+// sparks ends it.
 void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
 {
     ACTOR              *leader;
@@ -49,10 +50,12 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
     fdActorSelectAnimationStub(djinni, DJINNI_ANIMATION_BOUNCE);
     // The leader turns to face the camera (FACING_SOUTH).
     sySynch(90);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     sySynch(20);
-    fdActorSelectAnimationStub(fdActorGetById(MainRoutineStateWork.leaderActorId),
-                               ANIM_LEADER_ARMS_RAISED);
+    fdActorSelectAnimationStub(
+        fdActorGetById(MainRoutineStateWork.leaderActorId),
+        ANIM_LEADER_ARMS_RAISED);
     sySynch(30);
     fdMapGridSetScreenShakeStub(toFIXED(8) / 5, toFIXED(8) / 5, toFIXED(1));
 
@@ -68,7 +71,8 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
         fdParticleInit(effect, SPRITE_PARTICLE, pos.x, pos.z);
         fdParticleSetCallback(effect, fdEffectUpdateRadialSpread);
         fdParticleSetAnimation(effect, PARTICLE_ANIMATION_FLICKER);
-        fdSpriteSetAnimationColorModesStub(effect->sprite, SPRITE_COLOR_GREEN_TINT);
+        fdSpriteSetAnimationColorModesStub(effect->sprite,
+                                           SPRITE_COLOR_GREEN_TINT);
         effect->scaleX = toFIXED(1) / 2;
         effect->scaleY = syRandom() + toFIXED(3) / 2;
         sySynch(1);
@@ -88,8 +92,8 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
     fdMapGridSetScreenShakeStub(1, 1, 1);
     sySynch(30);
 
-    // The motes, 120 pixels above the leader; djinni, gone now, holds each mote and then each
-    // spark.
+    // The motes, 120 pixels above the leader; djinni, gone now, holds each mote
+    // and then each spark.
     for (i = 0; i < VENUS_DESCENDING_MOTES; i++)
     {
         pos.x  = leader->x.fixed;
@@ -117,9 +121,10 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
     pos.x = leader->x.fixed;
     pos.y = leader->y.fixed + toFIXED(18);
     pos.z = leader->z.fixed;
-    // 8 sparks from 18 pixels above the leader, each thrown 32 pixels in a random direction at 1.4
-    // to 2.4 pixels a tick and 5 up (gravity is ACTOR.velocityY), falling, and released after 8
-    // ticks; stop at the first that cannot be spawned.
+    // 8 sparks from 18 pixels above the leader, each thrown 32 pixels in a
+    // random direction at 1.4 to 2.4 pixels a tick and 5 up (gravity is
+    // ACTOR.velocityY), falling, and released after 8 ticks; stop at the first
+    // that cannot be spawned.
     for (i = 0; i <= 7; i++)
     {
         djinni = fdActorSpawn(SPRITE_PARTICLE, pos.x, pos.y, pos.z);
@@ -142,10 +147,10 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
     fdEffectReleaseSlots();
 }
 
-// Field effect sprite callback of a Mercury Djinni's droplets: each falls from 100 pixels above (on
-// screen) to a random point 2 to 8 pixels round a spot 15 to 20 pixels over the leader, at 3 to 6
-// pixels a tick, and where it lands splashes 12 pixels in a random direction, at half size, with
-// SE_CRACK.
+// Field effect sprite callback of a Mercury Djinni's droplets: each falls from
+// 100 pixels above (on screen) to a random point 2 to 8 pixels round a spot 15
+// to 20 pixels over the leader, at 3 to 6 pixels a tick, and where it lands
+// splashes 12 pixels in a random direction, at half size, with SE_CRACK.
 void fdEffectUpdateRandomTargetParticle(FIELD_PARTICLE *effect)
 {
     ACTOR  *src;
@@ -161,7 +166,8 @@ void fdEffectUpdateRandomTargetParticle(FIELD_PARTICLE *effect)
         pos.y = src->y.fixed + syRandom() * 5 + toFIXED(15);
         pos.z = src->z.fixed;
         fdCameraWorldToScreen(&pos);
-        syVectorAddPolarOffset(syRandom() * 6 + toFIXED(2), syRandom(), (FIXED *)&pos);
+        syVectorAddPolarOffset(
+            syRandom() * 6 + toFIXED(2), syRandom(), (FIXED *)&pos);
 
         effect->targetX         = pos.x;
         effect->targetZ         = pos.z;
@@ -206,7 +212,8 @@ void fdEffectUpdateRandomTargetParticle(FIELD_PARTICLE *effect)
     }
 }
 
-// Per-tick update of an afterimage: closes half the distance to the actor it watches.
+// Per-tick update of an afterimage: closes half the distance to the actor it
+// watches.
 void fdEffectHalveDistanceToTarget(ACTOR *actor)
 {
     fdEffectMoveAfterimageHalfway(actor);

@@ -1,6 +1,7 @@
-// The summons that spend one Djinni: Mercury, Jupiter, Venus and Mars. Each shows its Djinni washed
-// bright, Mercury's white and the others in their element's colour, while what it throws bursts
-// over every target. Part of battle_effect.c.
+// The summons that spend one Djinni: Mercury, Jupiter, Venus and Mars. Each
+// shows its Djinni washed bright, Mercury's white and the others in their
+// element's colour, while what it throws bursts over every target. Part of
+// battle_effect.c.
 
 // Copies a byte picture turned 90 degrees clockwise.
 void btEffectTransposeCopy(const Uint8 *src, Uint8 *dest, Sint32 w, Sint32 h)
@@ -19,33 +20,34 @@ void btEffectTransposeCopy(const Uint8 *src, Uint8 *dest, Sint32 w, Sint32 h)
 #define DJINN_ATTACK_DAMAGE_TICK 56
 
 #define MERCURY_TICKS            96
-// The blue flame sprite sheet's flame, after its shaft; Mercury turns both on their side, and Venus
-// draws the flame as its rising columns.
+// The blue flame sprite sheet's flame, after its shaft; Mercury turns both on
+// their side, and Venus draws the flame as its rising columns.
 #define BLUE_FLAME_SHEET_FLAME   PICTURE_BYTES(BLUE_FLAME_COLUMN)
 
-// Mercury's sprite sheet: its Djinni, then the blue flame sprite sheet's two pictures turned on
-// their side.
+// Mercury's sprite sheet: its Djinni, then the blue flame sprite sheet's two
+// pictures turned on their side.
 typedef enum MERCURY_SHEET_PICTURE
 {
-    // The shaft turned; never drawn.
-    MERCURY_TURNED_SHAFT = SMALL_DJINNI_WIDTH * MERCURY_SMALL_DJINNI_HEIGHT,
+    MERCURY_TURNED_SHAFT = SMALL_DJINNI_WIDTH
+        * MERCURY_SMALL_DJINNI_HEIGHT, // The shaft turned; never drawn.
     // The flame turned to fly left.
-    MERCURY_TURNED_FLAME = MERCURY_TURNED_SHAFT + BLUE_FLAME_COLUMN_HEIGHT * BLUE_FLAME_COLUMN_WIDTH
+    MERCURY_TURNED_FLAME = MERCURY_TURNED_SHAFT
+        + BLUE_FLAME_COLUMN_HEIGHT * BLUE_FLAME_COLUMN_WIDTH
 } MERCURY_SHEET_PICTURE;
 
-#define MERCURY_FLAMES                  5   // flames thrown
-#define MERCURY_MOTE_SLOTS              256 // slots of PARTICLES the motes may take
+#define MERCURY_FLAMES     5   // flames thrown
+#define MERCURY_MOTE_SLOTS 256 // slots of PARTICLES the motes may take
 
 // In each summon what bursts throws its motes into its own slots of PARTICLES
-// (DJINN_ATTACKS_MOTES_PER_FLAME slots per flame); a mote falls, slows and shrinks a size for each
-// DJINN_ATTACKS_MOTE_SHRINK_TICKS of its life it loses.
+// (DJINN_ATTACKS_MOTES_PER_FLAME slots per flame); a mote falls, slows and
+// shrinks a size for each DJINN_ATTACKS_MOTE_SHRINK_TICKS of its life it loses.
 #define DJINN_ATTACKS_MOTES_PER_FLAME   32
 #define DJINN_ATTACKS_MOTE_SLOTS        512
 #define DJINN_ATTACKS_MOTE_SHRINK_TICKS 16
 
-// The Mercury Djinni rises from below on the caster's side and whirls there, washed white, firing
-// five blue flames to the left; trailing like comets, each bursts into a spray of motes over the
-// targets and hits them all.
+// The Mercury Djinni rises from below on the caster's side and whirls there,
+// washed white, firing five blue flames to the left; trailing like comets, each
+// bursts into a spray of motes over the targets and hits them all.
 //
 // Abilities: Mercury.
 void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
@@ -70,7 +72,8 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
 
     cells = RamMapGridMetatileBuffer;
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
-    btResourceLoadAndDecompress(RESOURCE_MERCURY_DJINN_SMALL_SHEET, state->sheet, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_MERCURY_DJINN_SMALL_SHEET, state->sheet, 1, 0);
     btResourceLoadAndDecompress(RESOURCE_BLUE_FLAME_SHEET, cells, 1, 1);
     btEffectTransposeCopy(cells,
                           state->sheet + MERCURY_TURNED_SHAFT,
@@ -80,8 +83,10 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
                           state->sheet + MERCURY_TURNED_FLAME,
                           BLUE_FLAME_SPLASH_WIDTH,
                           BLUE_FLAME_SPLASH_HEIGHT);
-    // The canvas fades by a quarter each tick, so each flame trails like a comet.
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    // The canvas fades by a quarter each tick, so each flame trails like a
+    // comet.
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     EFFECT_FREE_PARTICLES(i, state->particles, 8);
     EFFECT_FREE_PARTICLES(i, PARTICLES, DJINN_ATTACKS_MOTE_SLOTS);
     sySoundPlayStub(SE_WAVE);
@@ -113,7 +118,8 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
                         Sint32 angle;
                         Sint32 speed;
 
-                        mote            = &PARTICLES[i * DJINN_ATTACKS_MOTES_PER_FLAME + j];
+                        mote =
+                            &PARTICLES[i * DJINN_ATTACKS_MOTES_PER_FLAME + j];
                         angle           = syRandom() & TRIG_ANGLE_MASK;
                         speed           = (syRandom() & 0x1ff) + 256;
                         mote->x         = toFIXED(flame->x);
@@ -129,8 +135,13 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
 
         if (frame <= 95)
         {
-            Sint32 x = (FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * (64 - frame * 2)) >> 1) + 96;
-            Sint32 y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * (64 - frame * 2)) + 60;
+            Sint32 x =
+                (FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * (64 - frame * 2))
+                 >> 1)
+                + 96;
+            Sint32 y =
+                FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * (64 - frame * 2))
+                + 60;
 
             blit[1](canvas,
                     state->sheet,
@@ -147,8 +158,8 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
                     if (shot->variant == -1)
                     {
                         shot->x         = x - 8;
-                        // DEAD: velocityX keeps the launch x, which nothing reads; the ROM keeps
-                        // the store.
+                        // DEAD: velocityX keeps the launch x, which nothing
+                        // reads; the ROM keeps the store.
                         shot->velocityX = x;
                         shot->y         = y;
                         shot->variant   = 0;
@@ -159,7 +170,8 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
                 {
                     EFFECT_FOR_EACH_TARGET(j, state->args)
                     {
-                        EFFECT_STRIKE_TARGET(state->args, j, 6, KNOCKBACK_BOUNCE);
+                        EFFECT_STRIKE_TARGET(
+                            state->args, j, 6, KNOCKBACK_BOUNCE);
                     }
                 }
             }
@@ -170,10 +182,15 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
             mote = &PARTICLES[i];
             if (mote->variant != -1)
             {
-                Sint32 size = mote->variant / DJINN_ATTACKS_MOTE_SHRINK_TICKS + 2;
+                Sint32 size =
+                    mote->variant / DJINN_ATTACKS_MOTE_SHRINK_TICKS + 2;
 
-                EFFECT_DRAW_MOTE(
-                    blit[1], canvas, sheet, FIXEDtoINT(mote->x), FIXEDtoINT(mote->y), size);
+                EFFECT_DRAW_MOTE(blit[1],
+                                 canvas,
+                                 sheet,
+                                 FIXEDtoINT(mote->x),
+                                 FIXEDtoINT(mote->y),
+                                 size);
                 btParticleAdvanceWithGravity2D(mote, 62, toFIXED(1) / 8);
                 mote->variant--;
             }
@@ -187,15 +204,17 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
 #define JUPITER_TICKS           96
 // Flameballs that fall.
 #define JUPITER_FLAMEBALLS      8
-// The flameballs given a place to start from, of which only JUPITER_FLAMEBALLS fall.
+// The flameballs given a place to start from, of which only JUPITER_FLAMEBALLS
+// fall.
 #define JUPITER_FLAMEBALL_SLOTS 32
 // A flameball bursts once below this line.
 #define JUPITER_BURST_Y         95
 // After the Djinni.
 #define JUPITER_FLAMEBALL       PICTURE_BYTES(SMALL_DJINNI)
 
-// The Jupiter Djinni whirls by the caster, trailing pink, while eight pink flameballs fall from the
-// top right onto the targets, 4 ticks apart; each bursts into 32 motes and hits every target.
+// The Jupiter Djinni whirls by the caster, trailing pink, while eight pink
+// flameballs fall from the top right onto the targets, 4 ticks apart; each
+// bursts into 32 motes and hits every target.
 //
 // Abilities: Jupiter.
 void btEffectRunJupiter(BATTLE_EFFECT_PARM *args)
@@ -218,9 +237,12 @@ void btEffectRunJupiter(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     btEffectBuildCanvasBlitters(0, blit);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
-    btResourceLoadAndDecompress(RESOURCE_JUPITER_DJINN_SMALL_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(RESOURCE_FLAMEBALL_SHEET, state->sheet + JUPITER_FLAMEBALL, 1, 0);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    btResourceLoadAndDecompress(
+        RESOURCE_JUPITER_DJINN_SMALL_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_FLAMEBALL_SHEET, state->sheet + JUPITER_FLAMEBALL, 1, 0);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     for (i = 0; i != JUPITER_FLAMEBALL_SLOTS; i++)
     {
@@ -244,8 +266,12 @@ void btEffectRunJupiter(BATTLE_EFFECT_PARM *args)
                 Sint32 x = FIXEDtoINT(sySin(angle) * (64 - frame * 2)) >> 1;
                 Sint32 y = FIXEDtoINT(syCos(angle) * (64 - frame * 2));
 
-                blit[0](
-                    canvas, state->sheet, x + 86, y + 28, SMALL_DJINNI_WIDTH, SMALL_DJINNI_HEIGHT);
+                blit[0](canvas,
+                        state->sheet,
+                        x + 86,
+                        y + 28,
+                        SMALL_DJINNI_WIDTH,
+                        SMALL_DJINNI_HEIGHT);
             }
 
             // Flameballs fall from the top right, one every 4 ticks.
@@ -269,7 +295,8 @@ void btEffectRunJupiter(BATTLE_EFFECT_PARM *args)
                             Sint32 direction;
                             Sint32 speed;
 
-                            mote            = &PARTICLES[i * DJINN_ATTACKS_MOTES_PER_FLAME + j];
+                            mote = &PARTICLES[i * DJINN_ATTACKS_MOTES_PER_FLAME
+                                              + j];
                             direction       = syRandom() & TRIG_ANGLE_MASK;
                             speed           = (syRandom() & 0x1ff) + 256;
                             mote->x         = toFIXED(ball->x);
@@ -283,7 +310,8 @@ void btEffectRunJupiter(BATTLE_EFFECT_PARM *args)
                         state->shakeFrame = 4;
                         EFFECT_FOR_EACH_TARGET(j, state->args)
                         {
-                            EFFECT_STRIKE_TARGET(state->args, j, 6, KNOCKBACK_BOUNCE);
+                            EFFECT_STRIKE_TARGET(
+                                state->args, j, 6, KNOCKBACK_BOUNCE);
                         }
                     }
                 }
@@ -294,10 +322,15 @@ void btEffectRunJupiter(BATTLE_EFFECT_PARM *args)
                 mote = &PARTICLES[i];
                 if (mote->variant != -1)
                 {
-                    Sint32 size = mote->variant / DJINN_ATTACKS_MOTE_SHRINK_TICKS + 1;
+                    Sint32 size =
+                        mote->variant / DJINN_ATTACKS_MOTE_SHRINK_TICKS + 1;
 
-                    EFFECT_DRAW_MOTE(
-                        blit[1], canvas, sheet, FIXEDtoINT(mote->x), FIXEDtoINT(mote->y), size);
+                    EFFECT_DRAW_MOTE(blit[1],
+                                     canvas,
+                                     sheet,
+                                     FIXEDtoINT(mote->x),
+                                     FIXEDtoINT(mote->y),
+                                     size);
                     btParticleAdvanceWithGravity2D(mote, 62, toFIXED(1) / 8);
                     mote->variant--;
                 }
@@ -310,9 +343,13 @@ void btEffectRunJupiter(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS();
 }
 
-// Decompresses resource `id` into `dest`. A sheet opens with its palette: a nonzero `copyPalette`
-// copies it into the first BG colours, and a nonzero `skipPalette` steps over it to the pictures.
-void btResourceLoadAndDecompress(Sint32 id, void *dest, Sint32 skipPalette, Sint32 copyPalette)
+// Decompresses resource `id` into `dest`. A sheet opens with its palette: a
+// nonzero `copyPalette` copies it into the first BG colours, and a nonzero
+// `skipPalette` steps over it to the pictures.
+void btResourceLoadAndDecompress(Sint32 id,
+                                 void  *dest,
+                                 Sint32 skipPalette,
+                                 Sint32 copyPalette)
 {
     Uint8 *data = syResourceGetTableEntry(id);
 
@@ -339,9 +376,9 @@ typedef enum VENUS_SHEET_PICTURE
     VENUS_COLUMN           = VENUS_BLUE_FLAME_SHEET + BLUE_FLAME_SHEET_FLAME
 } VENUS_SHEET_PICTURE;
 
-// The Venus Djinni drops in from above the targets, swaying and trailing yellow, while ten columns
-// of yellow fire shoot up from the ground beneath them one after another, each bursting into motes
-// and hitting every target.
+// The Venus Djinni drops in from above the targets, swaying and trailing
+// yellow, while ten columns of yellow fire shoot up from the ground beneath
+// them one after another, each bursting into motes and hitting every target.
 //
 // Abilities: Venus.
 void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
@@ -363,16 +400,20 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
     state->args = args;
     btEffectStartCanvasLayer(0);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
+                        COMPOSITE_LIGHTEN);
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y, COMPOSITE_LIGHTEN);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
-    btResourceLoadAndDecompress(RESOURCE_VENUS_DJINN_SMALL_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_VENUS_DJINN_SMALL_SHEET, state->sheet, 1, 1);
     btResourceLoadAndDecompress(
         RESOURCE_BLUE_FLAME_SHEET, state->sheet + VENUS_BLUE_FLAME_SHEET, 1, 0);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     for (i = 0; i != VENUS_COLUMN_SLOTS; i++)
     {
         column    = &state->particles[i];
@@ -419,7 +460,8 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
                         Sint32 direction;
                         Sint32 speed;
 
-                        mote            = &PARTICLES[i * DJINN_ATTACKS_MOTES_PER_FLAME + j];
+                        mote =
+                            &PARTICLES[i * DJINN_ATTACKS_MOTES_PER_FLAME + j];
                         direction       = (syRandom() & 0x7fff) + DEGtoANG(90);
                         speed           = (syRandom() & 0x1ff) + 256;
                         mote->x         = toFIXED(column->x);
@@ -433,7 +475,8 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
                     state->shakeFrame = 4;
                     EFFECT_FOR_EACH_TARGET(j, state->args)
                     {
-                        EFFECT_STRIKE_TARGET(state->args, j, 6, KNOCKBACK_BOUNCE);
+                        EFFECT_STRIKE_TARGET(
+                            state->args, j, 6, KNOCKBACK_BOUNCE);
                     }
                 }
                 column->y -= 12;
@@ -444,10 +487,15 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
             mote = &PARTICLES[i];
             if (mote->variant != -1)
             {
-                Sint32 size = mote->variant / DJINN_ATTACKS_MOTE_SHRINK_TICKS + 2;
+                Sint32 size =
+                    mote->variant / DJINN_ATTACKS_MOTE_SHRINK_TICKS + 2;
 
-                EFFECT_DRAW_MOTE(
-                    draw[1], canvas, sheet, FIXEDtoINT(mote->x), FIXEDtoINT(mote->y), size);
+                EFFECT_DRAW_MOTE(draw[1],
+                                 canvas,
+                                 sheet,
+                                 FIXEDtoINT(mote->x),
+                                 FIXEDtoINT(mote->y),
+                                 size);
                 btParticleAdvanceWithGravity2D(mote, 62, toFIXED(1) / 8);
                 mote->variant--;
             }
@@ -463,8 +511,8 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
 // Flames along the arc.
 #define MARS_FLAMES           9
 #define MARS_EMBERS_PER_FLAME 16
-// The row of flames: from the canvas's x MARS_ROW_X out to MARS_ROW_REACH to either side, along
-// line MARS_ROW_Y bowed four pixels.
+// The row of flames: from the canvas's x MARS_ROW_X out to MARS_ROW_REACH to
+// either side, along line MARS_ROW_Y bowed four pixels.
 #define MARS_ROW_X            32
 #define MARS_ROW_Y            52
 #define MARS_ROW_REACH        24
@@ -473,8 +521,9 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
 // Six pictures, after the Djinni.
 #define MARS_GLOW_ORB         PICTURE_BYTES(SMALL_DJINNI)
 
-// A fireball blooms high over the targets and burns out, the Mars Djinni appears where it was and
-// dives onto them, nine flames erupt in a row along the ground beneath them and embers stream up.
+// A fireball blooms high over the targets and burns out, the Mars Djinni
+// appears where it was and dives onto them, nine flames erupt in a row along
+// the ground beneath them and embers stream up.
 //
 // Abilities: Mars.
 void btEffectRunMars(BATTLE_EFFECT_PARM *args)
@@ -496,9 +545,12 @@ void btEffectRunMars(BATTLE_EFFECT_PARM *args)
     btEffectStartCanvasLayer(0);
     btEffectBuildCanvasBlitters(0, blitters);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
-    btResourceLoadAndDecompress(RESOURCE_MARS_DJINN_SMALL_SHEET, state->sheet, 1, 0);
-    btResourceLoadAndDecompress(RESOURCE_GLOW_ORB_SHEET, state->sheet + MARS_GLOW_ORB, 1, 1);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    btResourceLoadAndDecompress(
+        RESOURCE_MARS_DJINN_SMALL_SHEET, state->sheet, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_GLOW_ORB_SHEET, state->sheet + MARS_GLOW_ORB, 1, 1);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     // Nine flames spread out along the ground, alternately left and right.
     index = 0;
@@ -533,18 +585,21 @@ void btEffectRunMars(BATTLE_EFFECT_PARM *args)
     {
         if (frame == DJINN_ATTACK_DAMAGE_TICK)
             EFFECT_SHOW_DAMAGE(SE_IMPACT);
-        // A glowing orb flares, then the Djinni shows in it and dives down to the left.
+        // A glowing orb flares, then the Djinni shows in it and dives down to
+        // the left.
         if (frame <= 23)
             blitters[0](canvas,
-                        state->sheet + MARS_GLOW_ORB + (frame / 4) * PICTURE_BYTES(GLOW_ORB),
+                        state->sheet + MARS_GLOW_ORB
+                            + (frame / 4) * PICTURE_BYTES(GLOW_ORB),
                         40,
                         20,
                         GLOW_ORB_WIDTH,
                         GLOW_ORB_HEIGHT);
         if (frame == 20)
-            syWordsCopy(BG_PLTT,
-                        syResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET),
-                        SHEET_PALETTE_BYTES);
+            syWordsCopy(
+                BG_PLTT,
+                syResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET),
+                SHEET_PALETTE_BYTES);
         if (frame >= 20 && frame <= 31)
         {
             if (frame > 23)
@@ -555,14 +610,20 @@ void btEffectRunMars(BATTLE_EFFECT_PARM *args)
                             SMALL_DJINNI_WIDTH,
                             SMALL_DJINNI_HEIGHT);
             else
-                blitters[0](canvas, state->sheet, 50, 20, SMALL_DJINNI_WIDTH, SMALL_DJINNI_HEIGHT);
+                blitters[0](canvas,
+                            state->sheet,
+                            50,
+                            20,
+                            SMALL_DJINNI_WIDTH,
+                            SMALL_DJINNI_HEIGHT);
         }
         // It strikes: the screen shakes and the flames erupt.
         if (frame == 32)
         {
             sySoundPlayStub(SE_CRASH);
             state->shakeFrame = 8;
-            btResourceLoadAndDecompress(RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 1);
+            btResourceLoadAndDecompress(
+                RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 1);
         }
         if (frame > 31)
         {
@@ -574,23 +635,28 @@ void btEffectRunMars(BATTLE_EFFECT_PARM *args)
                     Sint32 picture = flame->variant / 8;
                     Uint32 width;
 
-                    // UB: width is assigned in one argument and read in another.
+                    // UB: width is assigned in one argument and read in
+                    // another.
 #if FIX_UNSEQUENCED_SIDE_EFFECT
                     width = BattleEffectPuffArcPictureWidths[picture];
-                    blitters[0](canvas,
-                                state->sheet + BattleEffectPuffArcPictures[picture],
-                                flame->x - (width >> 1),
-                                flame->y + BattleEffectPuffArcPictureBiasY[picture],
-                                width,
-                                BattleEffectPuffArcPictureHeights[picture]);
+                    blitters[0](
+                        canvas,
+                        state->sheet + BattleEffectPuffArcPictures[picture],
+                        flame->x - (width >> 1),
+                        flame->y + BattleEffectPuffArcPictureBiasY[picture],
+                        width,
+                        BattleEffectPuffArcPictureHeights[picture]);
 #else
-                    blitters[0](canvas,
-                                state->sheet + BattleEffectPuffArcPictures[picture],
-                                flame->x
-                                    - ((width = BattleEffectPuffArcPictureWidths[picture]) >> 1),
-                                flame->y + BattleEffectPuffArcPictureBiasY[picture],
-                                width,
-                                BattleEffectPuffArcPictureHeights[picture]);
+                    blitters[0](
+                        canvas,
+                        state->sheet + BattleEffectPuffArcPictures[picture],
+                        flame->x
+                            - ((width =
+                                    BattleEffectPuffArcPictureWidths[picture])
+                               >> 1),
+                        flame->y + BattleEffectPuffArcPictureBiasY[picture],
+                        width,
+                        BattleEffectPuffArcPictureHeights[picture]);
 #endif
                 }
                 flame->variant++;
@@ -607,8 +673,10 @@ void btEffectRunMars(BATTLE_EFFECT_PARM *args)
 
                 size = (index & 1) + 3;
                 x    = FIXEDtoINT(ember->x) + FIXEDtoINT(sySin(ember->z) * 4);
-                EFFECT_DRAW_MOTE(blitters[1], canvas, sheet, x, FIXEDtoINT(ember->y), size);
-                btParticleAdvanceWithGravity2D(ember, PARTICLE_DAMPING_NONE, -toFIXED(1) / 8);
+                EFFECT_DRAW_MOTE(
+                    blitters[1], canvas, sheet, x, FIXEDtoINT(ember->y), size);
+                btParticleAdvanceWithGravity2D(
+                    ember, PARTICLE_DAMPING_NONE, -toFIXED(1) / 8);
                 ember->z += TRIG_TURN / 32;
                 if (ember->z > TRIG_ANGLE_MASK)
                     ember->z -= TRIG_TURN - 1;

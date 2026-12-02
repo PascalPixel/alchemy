@@ -1,16 +1,18 @@
-// Actors standing as blocks in the map: their metatiles tagged and the tags cleared, the actor at a
-// position, and effect sprites filled and queued. Part of field_psynergy.c.
+// Actors standing as blocks in the map: their metatiles tagged and the tags
+// cleared, the actor at a position, and effect sprites filled and queued. Part
+// of field_psynergy.c.
 
 // A 16.16 height in the 8-pixel steps a shape entry's height counts.
 #define HEIGHT_STEPS(height) (FIXEDtoINT(height) >> 3)
 // A block's height, 32 pixels, in those steps.
 #define BLOCK_HEIGHT_STEPS   4
 
-// Makes each listed actor (ids, ended by ACTOR_LIST_END) a block in the map: its metatile's shape
-// is tagged BLOCK_HEIGHT_STEPS above the ground, so the party can stand on it, its metatile is
-// marked MAP_METATILE_JUMP, a gap to jump onto from another block (the old mark kept in the actor),
-// and the overhead layer's metatile is a wall. A leader below the new ground is lifted onto it.
-// Scenes call it as they start, for the blocks Move pushes.
+// Makes each listed actor (ids, ended by ACTOR_LIST_END) a block in the map:
+// its metatile's shape is tagged BLOCK_HEIGHT_STEPS above the ground, so the
+// party can stand on it, its metatile is marked MAP_METATILE_JUMP, a gap to
+// jump onto from another block (the old mark kept in the actor), and the
+// overhead layer's metatile is a wall. A leader below the new ground is lifted
+// onto it. Scenes call it as they start, for the blocks Move pushes.
 void fdActorPlaceBlocks(Uint16 *actors)
 {
     MAP_STATE    *map    = RamHeapSlots->mapGrid;
@@ -22,14 +24,17 @@ void fdActorPlaceBlocks(Uint16 *actors)
     for (; *actors != ACTOR_LIST_END; actors++)
     {
         ACTOR *actor = fdActorGetById(*actors);
-        Uint32 key   = fdMapGridGetTerrainKindStub(actor->layer, actor->x.fixed, actor->z.fixed);
-        Sint32 level = HEIGHT_STEPS(
-            fdMapGridGetTerrainHeightStub(actor->layer, actor->x.fixed, actor->z.fixed));
+        Uint32 key   = fdMapGridGetTerrainKindStub(
+            actor->layer, actor->x.fixed, actor->z.fixed);
+        Sint32        level     = HEIGHT_STEPS(fdMapGridGetTerrainHeightStub(
+            actor->layer, actor->x.fixed, actor->z.fixed));
         Sint32        slot      = fdActorGetMetatileIndex(actor);
         MAP_METATILE *metatiles = map->layers[actor->layer].metatiles;
-        // The layer's row of the shape grid, as an integer sum with its index first.
+        // The layer's row of the shape grid, as an integer sum with its index
+        // first.
         Uint8        *shapes =
-            (Uint8 *)((((Sint32)metatiles - (Sint32)RamMapMetatileBuffer) >> 2) + (Sint32)grid);
+            (Uint8 *)((((Sint32)metatiles - (Sint32)RamMapMetatileBuffer) >> 2)
+                      + (Sint32)grid);
         MAP_METATILE *metatile;
         Sint32        tag;
         Uint8         flags;
@@ -37,25 +42,28 @@ void fdActorPlaceBlocks(Uint16 *actors)
         actor->motionFlags    = 0;
         actor->collisionFlags = 0;
         fdActorSetSpriteFlagsStub(actor, 0);
-        shapes               += slot;
-        tag                   = fdMapShapeFindOrAdd(actor->layer, key, level + BLOCK_HEIGHT_STEPS);
-        metatile              = &metatiles[slot];
-        flags                 = metatile->attributeB;
-        actor->sceneWord      = flags;
-        metatile->attributeB  = flags | MAP_METATILE_JUMP;
-        *shapes               = tag;
-        metatile              = &blocks[slot];
+        shapes += slot;
+        tag =
+            fdMapShapeFindOrAdd(actor->layer, key, level + BLOCK_HEIGHT_STEPS);
+        metatile                = &metatiles[slot];
+        flags                   = metatile->attributeB;
+        actor->sceneWord        = flags;
+        metatile->attributeB    = flags | MAP_METATILE_JUMP;
+        *shapes                 = tag;
+        metatile                = &blocks[slot];
         metatile->collisionCode = METATILE_BEHAVIOR_WALL;
     }
     leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    height = fdMapGridGetTerrainHeightStub(leader->layer, leader->x.fixed, leader->z.fixed);
+    height = fdMapGridGetTerrainHeightStub(
+        leader->layer, leader->x.fixed, leader->z.fixed);
     if (leader->y.fixed < height)
         leader->y.fixed = leader->groundHeight = height;
 }
 
-// Takes the block about to move out of the map: the field effect's target while one runs, else the
-// actor ahead of the leader, if it is one of the listed actors. Its metatile goes back to the
-// ground and its old mark, and the script state remembers it for fdActorPlaceMovedBlock.
+// Takes the block about to move out of the map: the field effect's target while
+// one runs, else the actor ahead of the leader, if it is one of the listed
+// actors. Its metatile goes back to the ground and its old mark, and the script
+// state remembers it for fdActorPlaceMovedBlock.
 void fdActorLiftTargetBlock(Uint16 *actors)
 {
     FIELD_STATE        *event = RamHeapSlots->fieldState;
@@ -75,17 +83,20 @@ void fdActorLiftTargetBlock(Uint16 *actors)
             MAP_STATE    *map       = RamHeapSlots->mapGrid;
             Uint8        *grid      = MapShapeGrid;
             MAP_METATILE *metatiles = map->layers[target->layer].metatiles;
-            MAP_METATILE *blocks    = map->layers[MAPGRID_LAYER_OVERHEAD].metatiles;
-            Uint8        *shapes = &grid[((Sint32)metatiles - (Sint32)RamMapMetatileBuffer) >> 2];
-            Uint32        key =
-                fdMapGridGetTerrainKindStub(target->layer, target->x.fixed, target->z.fixed);
-            Sint32 level =
-                fdMapGridGetTerrainHeightStub(target->layer, target->x.fixed, target->z.fixed);
+            MAP_METATILE *blocks =
+                map->layers[MAPGRID_LAYER_OVERHEAD].metatiles;
+            Uint8 *shapes =
+                &grid[((Sint32)metatiles - (Sint32)RamMapMetatileBuffer) >> 2];
+            Uint32 key = fdMapGridGetTerrainKindStub(
+                target->layer, target->x.fixed, target->z.fixed);
+            Sint32 level = fdMapGridGetTerrainHeightStub(
+                target->layer, target->x.fixed, target->z.fixed);
             Sint32 slot = fdActorGetMetatileIndex(target);
             Sint32 tag;
 
             shapes += slot;
-            tag = fdMapShapeFindOrAdd(target->layer, key, HEIGHT_STEPS(level) - BLOCK_HEIGHT_STEPS);
+            tag     = fdMapShapeFindOrAdd(
+                target->layer, key, HEIGHT_STEPS(level) - BLOCK_HEIGHT_STEPS);
             metatiles                         += slot;
             blocks                            += slot;
             ((SHAPE_METATILE *)shapes)->shape  = tag;
@@ -96,8 +107,8 @@ void fdActorLiftTargetBlock(Uint16 *actors)
     }
 }
 
-// Puts the block fdActorLiftTargetBlock remembered back into the map at the metatile it has moved
-// to, as fdActorPlaceBlocks places each.
+// Puts the block fdActorLiftTargetBlock remembered back into the map at the
+// metatile it has moved to, as fdActorPlaceBlocks places each.
 void fdActorPlaceMovedBlock(void)
 {
     ACTOR *target = FieldStateWork->movedBlock;
@@ -108,15 +119,18 @@ void fdActorPlaceMovedBlock(void)
         Uint8        *grid      = RamMapShapeGrid;
         MAP_METATILE *metatiles = map->layers[target->layer].metatiles;
         MAP_METATILE *blocks    = map->layers[MAPGRID_LAYER_OVERHEAD].metatiles;
-        Uint8        *shapes    = &grid[((Sint32)metatiles - (Sint32)RamMapMetatileBuffer) >> 2];
-        Uint32 key = fdMapGridGetTerrainKindStub(target->layer, target->x.fixed, target->z.fixed);
-        Sint32 level =
-            fdMapGridGetTerrainHeightStub(target->layer, target->x.fixed, target->z.fixed);
+        Uint8        *shapes =
+            &grid[((Sint32)metatiles - (Sint32)RamMapMetatileBuffer) >> 2];
+        Uint32 key = fdMapGridGetTerrainKindStub(
+            target->layer, target->x.fixed, target->z.fixed);
+        Sint32 level = fdMapGridGetTerrainHeightStub(
+            target->layer, target->x.fixed, target->z.fixed);
         Sint32 slot = fdActorGetMetatileIndex(target);
         Sint32 tag;
 
         shapes += slot;
-        tag     = fdMapShapeFindOrAdd(target->layer, key, HEIGHT_STEPS(level) + BLOCK_HEIGHT_STEPS);
+        tag     = fdMapShapeFindOrAdd(
+            target->layer, key, HEIGHT_STEPS(level) + BLOCK_HEIGHT_STEPS);
         ((SHAPE_METATILE *)shapes)->shape  = tag;
         metatiles                         += slot;
         target->sceneWord                  = metatiles->attributeB;
@@ -126,8 +140,8 @@ void fdActorPlaceMovedBlock(void)
     }
 }
 
-// Returns the actor one metatile, or failing that two metatiles, ahead of the leader at the
-// leader's height, or NULL.
+// Returns the actor one metatile, or failing that two metatiles, ahead of the
+// leader at the leader's height, or NULL.
 ACTOR *fdLeaderFindActorAhead(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -153,8 +167,8 @@ ACTOR *fdLeaderFindActorAhead(void)
     return NULL;
 }
 
-// Returns the first of the placed actors (not the treasure spots) on position's metatile, at its
-// height too when checkY is set, or NULL.
+// Returns the first of the placed actors (not the treasure spots) on position's
+// metatile, at its height too when checkY is set, or NULL.
 ACTOR *fdActorFindAtMetatile(Sint32 *pos, Sint32 checkY)
 {
     Uint32 i;
@@ -181,18 +195,22 @@ ACTOR *fdActorFindAtMetatile(Sint32 *pos, Sint32 checkY)
     return NULL;
 }
 
-// The width and height of each OAM shape and size, in pixels, by the shape times 4 plus the size.
+// The width and height of each OAM shape and size, in pixels, by the shape
+// times 4 plus the size.
 extern const Uint8 OamShapeSizes[][2];
-// Where an attr01 word holds a sprite's size (attribute 1's top two bits) and shape (attribute
-// 0's).
+// Where an attr01 word holds a sprite's size (attribute 1's top two bits) and
+// shape (attribute 0's).
 #define OBJ_SIZE_SHIFT  30
 #define OBJ_SHAPE_SHIFT 14
 
-// Fills an effect sprite: OAM attributes 0 and 1 as given (no affine matrix, 256 colours), the
-// tiles, unscaled and unrotated at depth 255, and the picture's size from its shape, pivoted at
-// (pivotX, pivotY).
-void fdEffectSpriteInit(
-    EFFECT_SPR *sprite, Sint32 pivotX, Sint32 pivotY, Uint32 attributes, Sint32 tile)
+// Fills an effect sprite: OAM attributes 0 and 1 as given (no affine matrix,
+// 256 colours), the tiles, unscaled and unrotated at depth 255, and the
+// picture's size from its shape, pivoted at (pivotX, pivotY).
+void fdEffectSpriteInit(EFFECT_SPR *sprite,
+                        Sint32      pivotX,
+                        Sint32      pivotY,
+                        Uint32      attributes,
+                        Sint32      tile)
 {
     Uint32 *words;
     Sint32  shape;
@@ -205,21 +223,24 @@ void fdEffectSpriteInit(
     sprite->depth  = OAM_DEPTH_FRONT;
     sprite->pivotX = pivotX;
     sprite->pivotY = pivotY;
-    shape          = ((attributes >> OBJ_SIZE_SHIFT) | (attributes >> (OBJ_SHAPE_SHIFT - 2))) & 0xf;
-    sprite->width  = OamShapeSizes[shape][0];
-    sprite->height = OamShapeSizes[shape][1];
-    words          = (Uint32 *)&sprite->oam;
-    *words++       = attributes;
-    *words         = 0;
+    shape =
+        ((attributes >> OBJ_SIZE_SHIFT) | (attributes >> (OBJ_SHAPE_SHIFT - 2)))
+        & 0xf;
+    sprite->width             = OamShapeSizes[shape][0];
+    sprite->height            = OamShapeSizes[shape][1];
+    words                     = (Uint32 *)&sprite->oam;
+    *words++                  = attributes;
+    *words                    = 0;
     // Spelt through the OAM's address, as the two words above are written.
     (&sprite->oam)->fullColor = 1;
     sprite->oam.index         = tile;
 }
 
-// Draws a field effect's sprite. An unscaled, unrotated sprite needs no affine matrix; any other
-// takes one, and one scaled past 1 is drawn in a double-size box. The picture's pivot is turned and
-// scaled with it, so the pivot stays on the sprite's position. A sprite wholly off screen is not
-// queued; the rest join the OAM bucket of their depth.
+// Draws a field effect's sprite. An unscaled, unrotated sprite needs no affine
+// matrix; any other takes one, and one scaled past 1 is drawn in a double-size
+// box. The picture's pivot is turned and scaled with it, so the pivot stays on
+// the sprite's position. A sprite wholly off screen is not queued; the rest
+// join the OAM bucket of their depth.
 void fdEffectSpriteDraw(EFFECT_SPR *sprite)
 {
     Sint32           affineMode;
@@ -277,10 +298,12 @@ void fdEffectSpriteDraw(EFFECT_SPR *sprite)
         }
         else
         {
-            left = FIXEDtoINT(scaleX * (sprite->pivotX - (sprite->width >> 1)) + (toFIXED(1) - 1))
+            left = FIXEDtoINT(scaleX * (sprite->pivotX - (sprite->width >> 1))
+                              + (toFIXED(1) - 1))
                  + width / 2;
-            top = FIXEDtoINT(scaleY * (sprite->pivotY - (sprite->height >> 1)) + (toFIXED(1) - 1))
-                + height / 2;
+            top  = FIXEDtoINT(scaleY * (sprite->pivotY - (sprite->height >> 1))
+                              + (toFIXED(1) - 1))
+                 + height / 2;
         }
     }
     else

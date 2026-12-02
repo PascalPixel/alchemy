@@ -1,7 +1,7 @@
-// Map ground: the height function of each metatile kind, the world map's battle environments and
-// the sprite viewer's small tables after them; then the actor scripts the field starts by itself,
-// the actor script command table and the work value handlers. Each map's resources follow in
-// map/resources.s.
+// Map ground: the height function of each metatile kind, the world map's battle
+// environments and the sprite viewer's small tables after them; then the actor
+// scripts the field starts by itself, the actor script command table and the
+// work value handlers. Each map's resources follow in map/resources.s.
 
 #include "field/field.h"
 #include "field/curve.h"
@@ -9,10 +9,11 @@
 #include "field/actor_script.h"
 #include "field/map_grid.h"
 
-// Map terrain: the height function of each metatile kind, the world map's battle environments,
-// and the small tables after them.
+// Map terrain: the height function of each metatile kind, the world map's
+// battle environments, and the small tables after them.
 
-// Each height function reads only the arguments it needs, so the type leaves them unspecified.
+// Each height function reads only the arguments it needs, so the type leaves
+// them unspecified.
 typedef Sint32          (*TERRAIN_HEIGHT_FN)();
 
 FIXED                   fdTerrainGetStepDifferenceDiagonalHeight();
@@ -27,25 +28,29 @@ FIXED                   fdTerrainGetSampleTableMirroredHeight();
 FIXED                   fdTerrainGetSplitTopStepHeight();
 FIXED                   fdTerrainGetSplitBottomStepHeight();
 
-// Ground height functions, by TERRAIN_KIND, called with (the remaining samples, x within the
-// metatile, y within the metatile). Each reads only the arguments it needs.
+// Ground height functions, by TERRAIN_KIND, called with (the remaining samples,
+// x within the metatile, y within the metatile). Each reads only the arguments
+// it needs.
 const TERRAIN_HEIGHT_FN MapGridTerrainHeightFunctions[TERRAIN_KIND_COUNT] = {
-    [TERRAIN_FLAT]                             = fdTerrainGetFlatHeight,
-    [TERRAIN_SLOPE_X]                          = fdTerrainGetSlopeXHeight,
-    [TERRAIN_SLOPE_Y]                          = fdTerrainGetSlopeYHeight,
-    [TERRAIN_STEP_SUM_DIAGONAL]                = fdTerrainGetStepSumDiagonalHeight,
-    [TERRAIN_STEP_DIFFERENCE_DIAGONAL]         = fdTerrainGetStepDifferenceDiagonalHeight,
-    [TERRAIN_BEND_SUM_DIAGONAL]                = fdTerrainGetBendSumDiagonalHeight,
-    [TERRAIN_BEND_DIFFERENCE_DIAGONAL]         = fdTerrainGetBendDifferenceDiagonalHeight,
-    [TERRAIN_ROUNDED_SQUARE]                   = fdTerrainGetRoundedSquareHeight,
-    [TERRAIN_STEP_X]                           = fdTerrainGetStepXHeight,
-    [TERRAIN_STEP_Y]                           = fdTerrainGetStepYHeight,
-    [TERRAIN_SAMPLE_TABLE_TRANSPOSED]          = fdTerrainGetSampleTableTransposedHeight,
-    [TERRAIN_SAMPLE_TABLE_TRANSPOSED_MIRRORED] = fdTerrainGetSampleTableTransposedMirroredHeight,
-    [TERRAIN_SAMPLE_TABLE]                     = fdTerrainGetSampleTableHeight,
-    [TERRAIN_SAMPLE_TABLE_MIRRORED]            = fdTerrainGetSampleTableMirroredHeight,
-    [TERRAIN_SPLIT_TOP_STEP]                   = fdTerrainGetSplitTopStepHeight,
-    [TERRAIN_SPLIT_BOTTOM_STEP]                = fdTerrainGetSplitBottomStepHeight,
+    [TERRAIN_FLAT]              = fdTerrainGetFlatHeight,
+    [TERRAIN_SLOPE_X]           = fdTerrainGetSlopeXHeight,
+    [TERRAIN_SLOPE_Y]           = fdTerrainGetSlopeYHeight,
+    [TERRAIN_STEP_SUM_DIAGONAL] = fdTerrainGetStepSumDiagonalHeight,
+    [TERRAIN_STEP_DIFFERENCE_DIAGONAL] =
+        fdTerrainGetStepDifferenceDiagonalHeight,
+    [TERRAIN_BEND_SUM_DIAGONAL] = fdTerrainGetBendSumDiagonalHeight,
+    [TERRAIN_BEND_DIFFERENCE_DIAGONAL] =
+        fdTerrainGetBendDifferenceDiagonalHeight,
+    [TERRAIN_ROUNDED_SQUARE]          = fdTerrainGetRoundedSquareHeight,
+    [TERRAIN_STEP_X]                  = fdTerrainGetStepXHeight,
+    [TERRAIN_STEP_Y]                  = fdTerrainGetStepYHeight,
+    [TERRAIN_SAMPLE_TABLE_TRANSPOSED] = fdTerrainGetSampleTableTransposedHeight,
+    [TERRAIN_SAMPLE_TABLE_TRANSPOSED_MIRRORED] =
+        fdTerrainGetSampleTableTransposedMirroredHeight,
+    [TERRAIN_SAMPLE_TABLE]          = fdTerrainGetSampleTableHeight,
+    [TERRAIN_SAMPLE_TABLE_MIRRORED] = fdTerrainGetSampleTableMirroredHeight,
+    [TERRAIN_SPLIT_TOP_STEP]        = fdTerrainGetSplitTopStepHeight,
+    [TERRAIN_SPLIT_BOTTOM_STEP]     = fdTerrainGetSplitBottomStepHeight,
 };
 
 // clang-format off
@@ -128,8 +133,8 @@ const Uint32 WorldMapUnitScale[2] = {
 // The sprite viewer's scale for its ring of copies: full size.
 const SPR_SCALE SpriteViewerScale = {{{toFIXED(1), toFIXED(1)}}};
 
-// Actor scripts: the ones the field starts by itself, the command table and the work value
-// handlers SC_SET, SC_ADD and SC_CMP call.
+// Actor scripts: the ones the field starts by itself, the command table and the
+// work value handlers SC_SET, SC_ADD and SC_CMP call.
 
 Sint32          fdActorScriptWait();
 Bool            fdActorScriptWaitForArrival();
@@ -178,8 +183,9 @@ Bool            fdActorScriptInvokeCallback();
 Sint32          fdCameraFollowWatchedInBounds();
 Sint32          fdActorScriptMoveXZ();
 
-// Each runs one control command every tick: the command, SC_WAIT(1), SC_LOOP(SC_FOREVER, SC_TOP).
-// The first checks the configured keys (fdActorScriptCheckKeys).
+// Each runs one control command every tick: the command, SC_WAIT(1),
+// SC_LOOP(SC_FOREVER, SC_TOP). The first checks the configured keys
+// (fdActorScriptCheckKeys).
 const Sint32    ActorKeyCheckScript[] = {
     SC_CHECK_KEYS,
     SC_WAIT(1),
@@ -270,7 +276,8 @@ const Sint32 ActorSandOnWorldMapScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// The camera following the leader within the map's bounds (fdCameraFollowLeaderInBounds).
+// The camera following the leader within the map's bounds
+// (fdCameraFollowLeaderInBounds).
 const Sint32 ActorCameraScript[] = {
     SC_CAMERA,
     SC_WAIT(1),

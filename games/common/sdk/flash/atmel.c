@@ -1,5 +1,5 @@
-// Erasing and programming the Atmel chip, whose small 128-byte sectors are erased thirty-two to a
-// standard sector.
+// Erasing and programming the Atmel chip, whose small 128-byte sectors are
+// erased thirty-two to a standard sector.
 
 #include "sdk/flash.h"
 #include "sdk/flash_data.h"
@@ -18,20 +18,23 @@ u16 EraseAtmelFlashChip(void)
 
     CopyFlashReadRoutineToRam(savedCode);
 
-    REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | Flash_ChipAtmelLayout.type.wait[0];
+    REG_WAITCNT =
+        (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | Flash_ChipAtmelLayout.type.wait[0];
 
     FLASH_SEND_COMMAND(FLASH_COMMAND_ERASE);
     FLASH_SEND_COMMAND(FLASH_COMMAND_ERASE_CHIP);
 
-    result = WaitForFlashWriteWork(FLASH_PHASE_ERASE_CHIP, (u8 *)FLASH_BASE, FLASH_ERASED_BYTE);
+    result = WaitForFlashWriteWork(
+        FLASH_PHASE_ERASE_CHIP, (u8 *)FLASH_BASE, FLASH_ERASED_BYTE);
 
     REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | WAITCNT_SRAM_SLOWEST;
 
     return result;
 }
 
-// Erases one small Atmel sector by programming every byte to FLASH_ERASED_BYTE: one of
-// Flash_ChipAtmelLayout's 512 sectors of 128 bytes, written with interrupts off.
+// Erases one small Atmel sector by programming every byte to FLASH_ERASED_BYTE:
+// one of Flash_ChipAtmelLayout's 512 sectors of 128 bytes, written with
+// interrupts off.
 u16 EraseAtmelFlashSector(u16 sector)
 {
     const struct FlashSetupInfo *info = &Flash_ChipAtmelLayout;
@@ -54,17 +57,19 @@ u16 EraseAtmelFlashSector(u16 sector)
         }
         cursor--;
         REG_IME = savedIme;
-        result  = WaitForFlashWriteWork(FLASH_PHASE_PROGRAM, cursor, FLASH_ERASED_BYTE);
+        result  = WaitForFlashWriteWork(
+            FLASH_PHASE_PROGRAM, cursor, FLASH_ERASED_BYTE);
         if (result != 0)
         {
-            result = (result & FLASH_ERROR_KIND_MASK) | FLASH_PHASE_ERASE_SECTOR;
+            result =
+                (result & FLASH_ERROR_KIND_MASK) | FLASH_PHASE_ERASE_SECTOR;
         }
         return result;
     }
 }
 
-// Erases thirty-two small sectors, trying each sector at most twice: the 4 KB of standard sector
-// `sector`.
+// Erases thirty-two small sectors, trying each sector at most twice: the 4 KB
+// of standard sector `sector`.
 u16 EraseAtmelFlashBlock(u16 sector)
 {
     u8  savedCode[64];
@@ -77,10 +82,12 @@ u16 EraseAtmelFlashBlock(u16 sector)
         return FLASH_ERROR_NO_SECTOR;
 
     CopyFlashReadRoutineToRam(savedCode);
-    REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | Flash_ChipAtmelLayout.type.wait[0];
+    REG_WAITCNT =
+        (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | Flash_ChipAtmelLayout.type.wait[0];
 
     smallSector = sector * ATMEL_SMALL_SECTORS_PER_SECTOR;
-    for (sectorsErased = 0; (u32)sectorsErased < ATMEL_SMALL_SECTORS_PER_SECTOR; sectorsErased++)
+    for (sectorsErased = 0; (u32)sectorsErased < ATMEL_SMALL_SECTORS_PER_SECTOR;
+         sectorsErased++)
     {
         for (attemptsRemaining = 2; attemptsRemaining != 0; attemptsRemaining--)
         {
@@ -96,24 +103,27 @@ u16 EraseAtmelFlashBlock(u16 sector)
     return result;
 }
 
-// Writes one small 128-byte sector from `source`, with interrupts off while the chip takes the
-// bytes, and waits until its last byte reads back.
+// Writes one small 128-byte sector from `source`, with interrupts off while the
+// chip takes the bytes, and waits until its last byte reads back.
 u16 ProgramAtmelFlashSector(u32 sector, const u8 *source)
 {
     const u8    *input;
     volatile u8 *destination;
     s32          remaining;
 
-    input       = source;
-    sector      = (u16)sector;
-    destination = (volatile u8 *)(FLASH_BASE + (sector << Flash_ChipAtmelLayout.type.sector.shift));
+    input  = source;
+    sector = (u16)sector;
+    destination =
+        (volatile u8 *)(FLASH_BASE
+                        + (sector << Flash_ChipAtmelLayout.type.sector.shift));
     {
         u32 savedIme = REG_IME;
 
         REG_IME      = 0;
         FLASH_SEND_COMMAND(FLASH_COMMAND_PROGRAM);
 
-        for (remaining = Flash_ChipAtmelLayout.type.sector.size; remaining != 0; remaining--)
+        for (remaining = Flash_ChipAtmelLayout.type.sector.size; remaining != 0;
+             remaining--)
             *destination++ = *input++;
 
         destination--;
@@ -123,8 +133,8 @@ u16 ProgramAtmelFlashSector(u32 sector, const u8 *source)
     }
 }
 
-// Writes the 4 KB of standard sector `sector` from `source` as thirty-two small sectors, trying
-// each at most twice.
+// Writes the 4 KB of standard sector `sector` from `source` as thirty-two small
+// sectors, trying each at most twice.
 u16 ProgramAtmelFlashBlock(u16 sector, u8 *source)
 {
     u8  savedCode[64];
@@ -136,9 +146,10 @@ u16 ProgramAtmelFlashBlock(u16 sector, u8 *source)
         return FLASH_ERROR_NO_SECTOR;
 
     CopyFlashReadRoutineToRam(savedCode);
-    REG_WAITCNT = (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | Flash_ChipAtmelLayout.type.wait[0];
+    REG_WAITCNT =
+        (REG_WAITCNT & ~WAITCNT_SRAM_MASK) | Flash_ChipAtmelLayout.type.wait[0];
 
-    smallSector = sector * ATMEL_SMALL_SECTORS_PER_SECTOR;
+    smallSector            = sector * ATMEL_SMALL_SECTORS_PER_SECTOR;
     FlashNumRemainingBytes = Flash_ChipAtmel.type.sector.size;
 
     while (FlashNumRemainingBytes != 0)

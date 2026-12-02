@@ -1,4 +1,5 @@
-// Running a field Psynergy by its kind, and helpers its kinds share. Part of script_commands.c.
+// Running a field Psynergy by its kind, and helpers its kinds share. Part of
+// script_commands.c.
 
 #include "script_commands_internal.h"
 #include "scene/actor_polar_target.h"
@@ -51,11 +52,13 @@ void fdPsynergyRun(void)
                 MainRoutineStateWork.haltedActor = -1;
             }
 
-            nearestTargetId = fdFindNearbyPsynergyTarget(MainRoutineStateWork.leaderActorId, kind);
+            nearestTargetId = fdFindNearbyPsynergyTarget(
+                MainRoutineStateWork.leaderActorId, kind);
             nearestTargetId = fdPsynergyFilterHaltTarget(nearestTargetId);
             if (fdFindActorTalkCue(nearestTargetId) != 0)
             {
-                fdPsynergySetupActorPair(MainRoutineStateWork.leaderActorId, nearestTargetId);
+                fdPsynergySetupActorPair(MainRoutineStateWork.leaderActorId,
+                                         nearestTargetId);
                 fdPsynergyHaltOnTarget(nearestTargetId);
                 fdPsynergyHaltActor(nearestTargetId);
                 MainRoutineStateWork.haltedActor = nearestTargetId;
@@ -78,7 +81,8 @@ void fdPsynergyRun(void)
     }
 }
 
-// Casts the current field Psynergy on its target (secondActorId): runs the handler of its kind.
+// Casts the current field Psynergy on its target (secondActorId): runs the
+// handler of its kind.
 void fdPsynergyDispatch(void)
 {
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
@@ -100,11 +104,11 @@ void fdPsynergyDispatch(void)
             // Push the target with the direction keys.
             fdPsynergySteerPushedTarget(targetId);
             break;
-        case FIELD_PSYNERGY_LIFT  : fdPsynergyLiftOnTarget(targetId); break;
-        case FIELD_PSYNERGY_CARRY : fdPsynergySteerLiftedTarget(targetId); break;
-        case FIELD_PSYNERGY_FORCE : fdPsynergyForceOnTarget(targetId); break;
-        case FIELD_PSYNERGY_DOUSE : fdPsynergyDouseOnTarget(targetId); break;
-        case FIELD_PSYNERGY_FROST : fdPsynergyFrostOnTarget(targetId); break;
+        case FIELD_PSYNERGY_LIFT : fdPsynergyLiftOnTarget(targetId); break;
+        case FIELD_PSYNERGY_CARRY: fdPsynergySteerLiftedTarget(targetId); break;
+        case FIELD_PSYNERGY_FORCE: fdPsynergyForceOnTarget(targetId); break;
+        case FIELD_PSYNERGY_DOUSE: fdPsynergyDouseOnTarget(targetId); break;
+        case FIELD_PSYNERGY_FROST: fdPsynergyFrostOnTarget(targetId); break;
         case FIELD_PSYNERGY_GROWTH: fdPsynergyGrowthOnTarget(targetId); break;
         case FIELD_PSYNERGY_HALT:
             if (MainRoutineStateWork.haltedActor != -1)
@@ -116,18 +120,20 @@ void fdPsynergyDispatch(void)
             MainRoutineStateWork.haltedActor = targetId;
             fdPsynergyHaltOnTarget(targetId);
             break;
-        case FIELD_PSYNERGY_PLY      : fdPsynergyPlyOnTarget(targetId); break;
-        case FIELD_PSYNERGY_WHIRLWIND: fdPsynergyWhirlwindOnTarget(targetId); break;
-        case FIELD_PSYNERGY_CATCH    : fdPsynergyCatchOnTarget(targetId); break;
-        case FIELD_PSYNERGY_REVEAL   : fdPsynergyReveal(); break;
-        case FIELD_PSYNERGY_CLOAK    : fdPsynergyStartCloak(); break;
-        case FIELD_PSYNERGY_RETREAT  : fdPsynergyRetreat(); break;
-        case FIELD_PSYNERGY_AVOID    : fdPsynergyAvoid(); break;
+        case FIELD_PSYNERGY_PLY: fdPsynergyPlyOnTarget(targetId); break;
+        case FIELD_PSYNERGY_WHIRLWIND:
+            fdPsynergyWhirlwindOnTarget(targetId);
+            break;
+        case FIELD_PSYNERGY_CATCH  : fdPsynergyCatchOnTarget(targetId); break;
+        case FIELD_PSYNERGY_REVEAL : fdPsynergyReveal(); break;
+        case FIELD_PSYNERGY_CLOAK  : fdPsynergyStartCloak(); break;
+        case FIELD_PSYNERGY_RETREAT: fdPsynergyRetreat(); break;
+        case FIELD_PSYNERGY_AVOID  : fdPsynergyAvoid(); break;
     }
 }
 
-// Finishes the current field Psynergy when it is Mind Read: ends it and lets its target move again,
-// unless the target is the actor kept stopped.
+// Finishes the current field Psynergy when it is Mind Read: ends it and lets
+// its target move again, unless the target is the actor kept stopped.
 void fdPsynergyFinishMindRead(void)
 {
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
@@ -142,8 +148,8 @@ void fdPsynergyFinishMindRead(void)
     }
 }
 
-// Ends the current field Psynergy when it is Reveal, Cloak or Avoid: what each does as it wears
-// off.
+// Ends the current field Psynergy when it is Reveal, Cloak or Avoid: what each
+// does as it wears off.
 void fdPsynergyRunEnd(void)
 {
     Uint32 kind;
@@ -157,15 +163,17 @@ void fdPsynergyRunEnd(void)
     }
 }
 
-// Runs the script tied to a field Psynergy: a result below CUE_RESULT_MESSAGE_END is a message,
-// shown at target; a larger one is a function, called with param and target.
+// Runs the script tied to a field Psynergy: a result below
+// CUE_RESULT_MESSAGE_END is a message, shown at target; a larger one is a
+// function, called with param and target.
 Sint32 fdRunPsynergyScript(const void *event, Sint32 param, Sint32 target)
 {
     Sint32 script;
 
     if (event != NULL)
     {
-        // Every function's address is above CUE_RESULT_MESSAGE_END, so one word holds either.
+        // Every function's address is above CUE_RESULT_MESSAGE_END, so one word
+        // holds either.
         script = ((const CUE *)event)->value;
         if (script != 0)
         {
@@ -191,8 +199,8 @@ Sint32 fdRunPsynergyScript(const void *event, Sint32 param, Sint32 target)
     return 0;
 }
 
-// Per-tick update: cycles an actor's colours through its own and the five with channels swapped, a
-// new colour mode every tick.
+// Per-tick update: cycles an actor's colours through its own and the five with
+// channels swapped, a new colour mode every tick.
 void fdActorCycleSpriteColors(ACTOR *actor)
 {
     SPR   *sprite;
@@ -212,11 +220,12 @@ void fdActorCycleSpriteColors(ACTOR *actor)
     }
 }
 
-// Carry, Lift, Douse, Move and the Djinni's hop into battle throw things this way.
+// Carry, Lift, Douse, Move and the Djinni's hop into battle throw things this
+// way.
 DEFINE_SET_TARGET_POSITION_FROM_MAGNITUDE_ANGLE(, fdActorSetMoveTargetStub)
 
-// Counts the free blocks (VRAM_BLOCK_OWNER_FREE) of the sprite VRAM cache's VRAM_BLOCK_COUNT
-// blocks.
+// Counts the free blocks (VRAM_BLOCK_OWNER_FREE) of the sprite VRAM cache's
+// VRAM_BLOCK_COUNT blocks.
 Sint32 fdVRAMCacheCountFreeBlocks(void)
 {
     Uint8 *marker    = VramCacheBlockOwners;
@@ -234,8 +243,8 @@ Sint32 fdVRAMCacheCountFreeBlocks(void)
     return freeCount;
 }
 
-// Makes srcSprite share sharedSprite's VRAM block, releasing its own; with no sharedSprite it keeps
-// its block.
+// Makes srcSprite share sharedSprite's VRAM block, releasing its own; with no
+// sharedSprite it keeps its block.
 SPR *fdSpriteShareVRAMCacheEntry(SPR *srcSprite, SPR *sharedSprite)
 {
     SPR *shared;
@@ -261,8 +270,8 @@ SPR *fdSpriteShareVRAMCacheEntry(SPR *srcSprite, SPR *sharedSprite)
     return shared;
 }
 
-// Creates an actor for a field Psynergy, at the caster's ground height, with sprite priority 0 and
-// animation 1.
+// Creates an actor for a field Psynergy, at the caster's ground height, with
+// sprite priority 0 and animation 1.
 ACTOR *fdActorSpawn(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
 {
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
@@ -286,7 +295,8 @@ ACTOR *fdActorSpawn(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
     return actor;
 }
 
-// Pauses or resumes every actor but the player's and except, and sets their animations' speed.
+// Pauses or resumes every actor but the player's and except, and sets their
+// animations' speed.
 void fdActorSetOthersPaused(ACTOR *except, Sint32 paused, Sint32 animationSpeed)
 {
     Sint16 *player;
@@ -304,8 +314,9 @@ void fdActorSetOthersPaused(ACTOR *except, Sint32 paused, Sint32 animationSpeed)
             fdActorSetAnimationSpeedStub(actor, animationSpeed);
         }
         actorId++;
-        // BUG: one past the actor table: fdActorLookup(ACTOR_ID_COUNT) is the first treasure spot's
-        // actor, so the map's first chest or Psynergy Stone is paused too.
+        // BUG: one past the actor table: fdActorLookup(ACTOR_ID_COUNT) is the
+        // first treasure spot's actor, so the map's first chest or Psynergy
+        // Stone is paused too.
 #if FIX_FIRST_TREASURE_SPOT_IN_ACTOR_LOOPS
     } while (actorId < ACTOR_ID_COUNT);
 #else

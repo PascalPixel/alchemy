@@ -1,6 +1,6 @@
-// The 203 classes, by class id. Each name is the English release's (MsgClassName plus the class
-// id). Each series starts at a multiple of ten; the blank rows after its last class are spare ids,
-// named "?" in the text.
+// The 203 classes, by class id. Each name is the English release's
+// (MsgClassName plus the class id). Each series starts at a multiple of ten;
+// the blank rows after its last class are spare ids, named "?" in the text.
 
 #include "ability_ids.h"
 #include "game/game.h"

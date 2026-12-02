@@ -1,11 +1,13 @@
 // ags-music.c
 //
-// Assemble the conductor layout and its timed music streams. The conductor describes stream labels,
-// alignment, and the song header. MIDI tracks supply their events; sequence.c owns sound-command
-// encoding. Validate all pointer targets before publishing the completed assembly.
+// Assemble the conductor layout and its timed music streams. The conductor
+// describes stream labels, alignment, and the song header. MIDI tracks supply
+// their events; sequence.c owns sound-command encoding. Validate all pointer
+// targets before publishing the completed assembly.
 //
-// The song's global label is Song and its file's name in mixed case: mus_venus_lighthouse.mid is
-// SongMusVenusLighthouse, as the song table names it.
+// The song's global label is Song and its file's name in mixed case:
+// mus_venus_lighthouse.mid is SongMusVenusLighthouse, as the song table names
+// it.
 #include "sequence.h"
 #include <ctype.h>
 
@@ -25,9 +27,10 @@ static const char *field(const Strings *fields, const char *key)
     return value;
 }
 
-// Use the first text event as the layout and retain ordered meter changes. Insert common time at
-// tick zero when the MIDI omits an initial signature.
-static const char *readConductor(const Midi *midi, TimeSignature **signatures, size_t *count)
+// Use the first text event as the layout and retain ordered meter changes.
+// Insert common time at tick zero when the MIDI omits an initial signature.
+static const char *
+readConductor(const Midi *midi, TimeSignature **signatures, size_t *count)
 {
     const char    *skeleton   = NULL;
     TimeSignature *meter      = NULL;
@@ -37,7 +40,8 @@ static const char *readConductor(const Midi *midi, TimeSignature **signatures, s
         MidiEvent *e = midi->tracks[0].events + i;
         if (e->status != 255)
             continue;
-        if (e->meta == 0x7f && e->data.len >= 16 && !memcmp(e->data.data, "alchemy-mid2agb\0", 16))
+        if (e->meta == 0x7f && e->data.len >= 16
+            && !memcmp(e->data.data, "alchemy-mid2agb\0", 16))
             fail("MIDI contains a retired sidecar directive");
         if (e->meta == 1 && !skeleton)
             skeleton = (char *)e->data.data;
@@ -47,9 +51,10 @@ static const char *readConductor(const Midi *midi, TimeSignature **signatures, s
                 fail("invalid MIDI time signature");
             int64_t span        = (int64_t)e->data.data[0] * midi->division * 4,
                     denominator = INT64_C(1) << e->data.data[1];
-            if (span % denominator || (meterCount && meter[meterCount - 1].tick >= e->tick))
+            if (span % denominator
+                || (meterCount && meter[meterCount - 1].tick >= e->tick))
                 fail("time signature does not fit the MIDI grid");
-            meter               = resize(meter, meterCount + 1, sizeof(TimeSignature));
+            meter = resize(meter, meterCount + 1, sizeof(TimeSignature));
             meter[meterCount++] = (TimeSignature){e->tick, span / denominator};
         }
     }
@@ -67,7 +72,8 @@ static const char *readConductor(const Midi *midi, TimeSignature **signatures, s
     return skeleton;
 }
 
-// mus_venus_lighthouse.mid -> SongMusVenusLighthouse: the label of the song a file holds.
+// mus_venus_lighthouse.mid -> SongMusVenusLighthouse: the label of the song a
+// file holds.
 static char *songLabel(const char *path)
 {
     const char *name = baseName(path);
@@ -88,14 +94,18 @@ static char *songLabel(const char *path)
     return label;
 }
 
-// A song header contains one tone-bank pointer followed by its track pointers. Tone banks are
-// external; track targets are checked against emitted labels.
-static void
-sequenceHeader(Assembly *assembly, const char *label, const Strings *fields, Strings *toneBanks)
+// A song header contains one tone-bank pointer followed by its track pointers.
+// Tone banks are external; track targets are checked against emitted labels.
+static void sequenceHeader(Assembly      *assembly,
+                           const char    *label,
+                           const Strings *fields,
+                           Strings       *toneBanks)
 {
-    const char *block = field(fields, "block_count"), *priority = field(fields, "priority"),
-               *reverb = field(fields, "reverb"), *tone = field(fields, "tone_bank"),
-               *tracks = field(fields, "tracks");
+    const char *block    = field(fields, "block_count"),
+               *priority = field(fields, "priority"),
+               *reverb   = field(fields, "reverb"),
+               *tone     = field(fields, "tone_bank"),
+               *tracks   = field(fields, "tracks");
     if (fields->len != 6)
         fail("sequence header has unexpected fields");
     if (number(block, 10, 255))
@@ -152,7 +162,8 @@ int main(int argc, char **argv)
             streamIndex++;
             Track empty = {0};
             encodeTrack(&a,
-                        streamIndex < midi.count ? midi.tracks + streamIndex : &empty,
+                        streamIndex < midi.count ? midi.tracks + streamIndex
+                                                 : &empty,
                         meter,
                         meterCount);
         }

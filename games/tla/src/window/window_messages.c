@@ -1,11 +1,12 @@
-// Messages copied out as strings, the message arguments, closing windows, a message's flash, the
-// story crawl's text, the symbol decoder and the portrait windows. Part of window.c.
+// Messages copied out as strings, the message arguments, closing windows, a
+// message's flash, the story crawl's text, the symbol decoder and the portrait
+// windows. Part of window.c.
 
 // The message decoder's ARM code, run from a RAM copy, and its size.
 extern const Uint8       TextDecodeSymbolCode[];
 extern Uint8             TextDecodeSymbolCodeSize[];
-// Each decoding context's Huffman tree and its symbols, two pointers a row: a message's previous
-// symbol picks the row.
+// Each decoding context's Huffman tree and its symbols, two pointers a row: a
+// message's previous symbol picks the row.
 extern const void *const TextMessageContexts[][2];
 
 // A capacity no message reaches: the largest Sint32.
@@ -13,19 +14,21 @@ extern const void *const TextMessageContexts[][2];
 
 // The previous code's low byte, which picks a symbol's tree in its bank.
 #define SYMBOL_TREE_MASK           0xff
-// A byte of the bit stream as it is read from: the first bit taken, the seven left, and a stop bit
-// above them that reads as the last 1 with nothing left, when the next byte is loaded.
+// A byte of the bit stream as it is read from: the first bit taken, the seven
+// left, and a stop bit above them that reads as the last 1 with nothing left,
+// when the next byte is loaded.
 #define BIT_STREAM_STOP            (1 << 7)
 
-// Decodes message into text (a Uint16 string) with no length limit: text must have room for the
-// whole message and its terminator.
+// Decodes message into text (a Uint16 string) with no length limit: text must
+// have room for the whole message and its terminator.
 void mnMessageDecodeRawUnbounded(Sint32 msg, Uint16 *text)
 {
     mnMessageDecodeRaw(msg, text, MESSAGE_CAPACITY_UNLIMITED);
 }
 
-// Decodes message into destination as a zero-terminated string of at most capacity entries, and
-// returns its length. capacity counts halfwords including the terminator and must be at least 1.
+// Decodes message into destination as a zero-terminated string of at most
+// capacity entries, and returns its length. capacity counts halfwords including
+// the terminator and must be at least 1.
 Sint32 mnMessageCopyExpanded(Sint32 msg, Uint16 *dest, Uint32 capacity)
 {
     WIN_STATE *state;
@@ -34,22 +37,24 @@ Sint32 mnMessageCopyExpanded(Sint32 msg, Uint16 *dest, Uint32 capacity)
     state             = WINDOW_STATE;
     state->textBufEnd = 0;
     mnMessageDecode(msg, TRUE);
-    for (count = 0; count < capacity - 1 && (dest[count] = state->textBuf[count]) != 0; count++)
+    for (count = 0;
+         count < capacity - 1 && (dest[count] = state->textBuf[count]) != 0;
+         count++)
     {
     }
     dest[count] = 0;
     return count;
 }
 
-// The German, Spanish, French and Italian editions' text: its operands are stored biased by
-// OPERAND_UNBIAS, and it marks article classes.
-#if (LANGUAGE == LANGUAGE_GERMAN) || (LANGUAGE == LANGUAGE_SPANISH)                                \
+// The German, Spanish, French and Italian editions' text: its operands are
+// stored biased by OPERAND_UNBIAS, and it marks article classes.
+#if (LANGUAGE == LANGUAGE_GERMAN) || (LANGUAGE == LANGUAGE_SPANISH)            \
     || (LANGUAGE == LANGUAGE_FRENCH) || (LANGUAGE == LANGUAGE_ITALIAN)
 #    define DECODE_EUROPEAN
 #endif
 
-// Decodes message into text as a zero-terminated string of 16-bit codes, with at most capacity
-// entries, keeping style codes with their operands.
+// Decodes message into text as a zero-terminated string of 16-bit codes, with
+// at most capacity entries, keeping style codes with their operands.
 void mnMessageDecodeRaw(Sint32 msg, Uint16 *text, Sint32 capacity)
 {
     TEXT_READER reader;
@@ -62,8 +67,9 @@ void mnMessageDecodeRaw(Sint32 msg, Uint16 *text, Sint32 capacity)
 
     original = RamHeapSlots->msgDecoder;
     if (original == NULL)
-        RAM_CODE_LOAD_SLOT(
-            HEAP_SLOT_MESSAGE_DECODER, TextDecodeSymbolCode, TextDecodeSymbolCodeSize);
+        RAM_CODE_LOAD_SLOT(HEAP_SLOT_MESSAGE_DECODER,
+                           TextDecodeSymbolCode,
+                           TextDecodeSymbolCodeSize);
     decode = (Sint32 (*)(TEXT_READER *))RamHeapSlots->msgDecoder;
     mnMessageFind(&reader, msg);
 #if !defined(DECODE_EUROPEAN)
@@ -87,11 +93,11 @@ void mnMessageDecodeRaw(Sint32 msg, Uint16 *text, Sint32 capacity)
                 value   = decode(&reader) + delta;
 #endif
                 break;
-            case MESSAGE_TEXT_COLOR:
-            case MESSAGE_TEXT_EFFECT:
+            case MESSAGE_TEXT_COLOR  :
+            case MESSAGE_TEXT_EFFECT :
             case MESSAGE_LINE_SPACING:
-            case MESSAGE_UNUSED_11:
-            case MESSAGE_UNUSED_12:
+            case MESSAGE_UNUSED_11   :
+            case MESSAGE_UNUSED_12   :
             case MESSAGE_WINDOW_EFFECT:
 #if defined(DECODE_EUROPEAN)
             case MESSAGE_ARTICLE_CLASS:
@@ -126,8 +132,8 @@ UNUSED Sint32 *mnMemoryClearWordIfSet(Sint32 *p)
     return p;
 }
 
-// Closes every window: first the messages' windows, waiting until they have closed, then the
-// windows opened directly, which it does not wait for.
+// Closes every window: first the messages' windows, waiting until they have
+// closed, then the windows opened directly, which it does not wait for.
 void mnWindowCloseAll(void)
 {
     WIN_STATE *state;
@@ -151,8 +157,8 @@ void mnWindowCloseAll(void)
         msg++;
     } while (i != ARRAY_COUNT(state->msgs));
 
-    // Free each message whose window has closed; while one is still closing, wait a tick. The
-    // zoom's stage and duration are read as one word.
+    // Free each message whose window has closed; while one is still closing,
+    // wait a tick. The zoom's stage and duration are read as one word.
     for (;;)
     {
         done = 1;
@@ -192,8 +198,8 @@ void mnWindowCloseAll(void)
     }
 }
 
-// The flash border is a strip of pictures of eight tiles each, the one shown loaded over the window
-// tiles 8 to 15.
+// The flash border is a strip of pictures of eight tiles each, the one shown
+// loaded over the window tiles 8 to 15.
 #define FLASH_PICTURE_BYTES (8 * TILE_SIZE_4BPP)
 #define FLASH_PICTURE_VRAM  (BG_CHAR_BLOCK(0) + 8 * TILE_SIZE_4BPP)
 
@@ -201,20 +207,25 @@ void mnWindowCloseAll(void)
 // (ResourceIdWindowBorderFlash) and draws the window's border in it.
 void mnWindowShowFlashFrame(WINDOW **window, Sint32 offset)
 {
-    Uint8  *src    = (Uint8 *)syResourceGetTableEntry(RESOURCE_WINDOW_BORDER_FLASH) + offset;
+    Uint8 *src =
+        (Uint8 *)syResourceGetTableEntry(RESOURCE_WINDOW_BORDER_FLASH) + offset;
     WINDOW *rect   = *window;
     Sint32  x      = rect->x;
     Sint32  y      = rect->y;
     Sint32  width  = rect->width;
     Sint32  height = rect->height;
 
-    syDMAXCopy(src, (void *)FLASH_PICTURE_VRAM, DMA_COPY_WORDS(FLASH_PICTURE_BYTES / 4), REG_DMA3);
+    syDMAXCopy(src,
+               (void *)FLASH_PICTURE_VRAM,
+               DMA_COPY_WORDS(FLASH_PICTURE_BYTES / 4),
+               REG_DMA3);
     mnWindowDrawFlashBorder(x, y, width, height);
 }
 
-// Steps a message window's swell (WINDOW_ANIMATION_SWELL) by a tick. As the countdown runs down
-// from 10 the border flashes through the strip's fourth, third and second pictures and back, turns
-// plain again two ticks before the end, and the first picture is put back in tiles 8 to 15.
+// Steps a message window's swell (WINDOW_ANIMATION_SWELL) by a tick. As the
+// countdown runs down from 10 the border flashes through the strip's fourth,
+// third and second pictures and back, turns plain again two ticks before the
+// end, and the first picture is put back in tiles 8 to 15.
 void mnWindowStepSwellEffect(MESSAGE *msg)
 {
     if (msg->window->animation == WINDOW_ANIMATION_SWELL)
@@ -233,7 +244,8 @@ void mnWindowStepSwellEffect(MESSAGE *msg)
         {
             WINDOW *window = msg->window;
 
-            mnWindowDrawBorder(window->x, window->y, window->width, window->height);
+            mnWindowDrawBorder(
+                window->x, window->y, window->width, window->height);
         }
         msg->countdown--;
         if (msg->countdown == 0)
@@ -262,8 +274,8 @@ void mnMessageArgumentClearAll(void)
     }
 }
 
-// Adds a message argument of kind (MESSAGE_ARGUMENT_) with value to the first free place of the
-// argument table; when all eight are in use it is dropped.
+// Adds a message argument of kind (MESSAGE_ARGUMENT_) with value to the first
+// free place of the argument table; when all eight are in use it is dropped.
 void mnMessageArgumentPush(Uint32 value, Uint32 kind)
 {
     WIN_STATE *state = WINDOW_STATE;
@@ -282,8 +294,8 @@ void mnMessageArgumentPush(Uint32 value, Uint32 kind)
     } while (no != limit);
 }
 
-// Returns the value of the first message argument of kind (MESSAGE_ARGUMENT_), or 0 when there is
-// none.
+// Returns the value of the first message argument of kind (MESSAGE_ARGUMENT_),
+// or 0 when there is none.
 Uint32 mnMessageArgumentLookup(Uint32 kind, Uint32 clear)
 {
     WIN_STATE *state = WINDOW_STATE;
@@ -306,8 +318,8 @@ Uint32 mnMessageArgumentLookup(Uint32 kind, Uint32 clear)
     return value;
 }
 
-// Ends a message's pause early: when the message waits on a sound that has finished, or while A, B,
-// L or R is held.
+// Ends a message's pause early: when the message waits on a sound that has
+// finished, or while A, B, L or R is held.
 Bool mnTextCheckPauseSkipped(MESSAGE *msg)
 {
     WIN_STATE *state   = WINDOW_STATE;
@@ -327,9 +339,10 @@ Bool mnTextCheckPauseSkipped(MESSAGE *msg)
     return FALSE;
 }
 
-// As mnTextCheckPauseSkipped, but on a newly pressed button (the latched presses while
-// WIN_STATE.mindRead is set). While B is held the text also goes on by itself once the wait's
-// countdown runs down (MessageSpeedHeldPageDelays); while it is up the countdown stays at 2.
+// As mnTextCheckPauseSkipped, but on a newly pressed button (the latched
+// presses while WIN_STATE.mindRead is set). While B is held the text also goes
+// on by itself once the wait's countdown runs down
+// (MessageSpeedHeldPageDelays); while it is up the countdown stays at 2.
 Bool mnTextCheckTextDismissed(MESSAGE *msg)
 {
     WIN_STATE *state     = WINDOW_STATE;
@@ -373,8 +386,8 @@ void mnMessageCloseFinishedWindows(void)
     {
         window = msg->window;
         // The zoom's stage and duration are read as one word: both zero.
-        if (window != NULL && *(Sint32 *)&window->zoomStage == 0 && window->flags != 0
-            && window->state != 0)
+        if (window != NULL && *(Sint32 *)&window->zoomStage == 0
+            && window->flags != 0 && window->state != 0)
         {
             mnWindowClose(window, WINDOW_FLAG_INSTANT & window->flags);
         }
@@ -384,9 +397,9 @@ void mnMessageCloseFinishedWindows(void)
     sySynch(10);
 }
 
-// Shows message `msg` centred across the screen and in its top 15 rows (`yOffset` tiles lower),
-// waits until it is typed out, then closes it: in a window, or with CENTERED_MESSAGE_BARE as bare
-// text in a window of no size.
+// Shows message `msg` centred across the screen and in its top 15 rows
+// (`yOffset` tiles lower), waits until it is typed out, then closes it: in a
+// window, or with CENTERED_MESSAGE_BARE as bare text in a window of no size.
 void mnFieldMessageShowCentered(Sint32 msg, Sint32 style, Sint32 yOffset)
 {
     WIN_STATE *state;
@@ -435,8 +448,8 @@ void mnFieldMessageShowCentered(Sint32 msg, Sint32 style, Sint32 yOffset)
     }
 }
 
-// Decodes message and empties the argument table; returns where its decoded text starts. The Djinn
-// and party join messages (screens_joined.c) use it.
+// Decodes message and empties the argument table; returns where its decoded
+// text starts. The Djinn and party join messages (screens_joined.c) use it.
 Sint32 mnMessageDecodeAndClearArguments(Sint32 msg)
 {
     return mnMessageDecode(msg, TRUE);
@@ -453,15 +466,16 @@ void mnMessageDecodeAppend(Sint32 msg)
     mnMessageDecode(msg, TRUE);
 }
 
-// The story crawl's canvas, one byte a pixel: a line of 24 tiles of the credits' tile ring.
+// The story crawl's canvas, one byte a pixel: a line of 24 tiles of the
+// credits' tile ring.
 #define CRAWL_CANVAS_WIDTH 192
 
-// The rows of a glyph drawn: all twelve of the Japanese font's, and fourteen of the European fonts'
-// fifteen.
+// The rows of a glyph drawn: all twelve of the Japanese font's, and fourteen of
+// the European fonts' fifteen.
 #define PLOT_GLYPH_ROWS    JAPANESE_OR(12, 14)
 
-// Plots a glyph's rows of bits onto the story crawl's canvas at dest, one byte a pixel in color,
-// leftmost pixel from the high bit; clear bits are left.
+// Plots a glyph's rows of bits onto the story crawl's canvas at dest, one byte
+// a pixel in color, leftmost pixel from the high bit; clear bits are left.
 void mnTextPlotGlyphRows(Uint16 *rows, Uint8 *dest, Sint32 color)
 {
     Sint32 y;
@@ -486,9 +500,9 @@ void mnTextPlotGlyphRows(Uint16 *rows, Uint8 *dest, Sint32 color)
 
 #if (LANGUAGE == LANGUAGE_JAPANESE)
 
-// Draws a character on the canvas at (x, row) with its shadow and returns its width: a font glyph,
-// or a kanji from KANJI_FIRST_CODE on, with the mark its code carries above TEXT_MARK_SHIFT drawn
-// over it one pixel wider.
+// Draws a character on the canvas at (x, row) with its shadow and returns its
+// width: a font glyph, or a kanji from KANJI_FIRST_CODE on, with the mark its
+// code carries above TEXT_MARK_SHIFT drawn over it one pixel wider.
 Sint32 mnTextDrawGlyphToCanvas(Uint8 *canvas, Uint32 ch, Sint32 x, Sint32 row)
 {
     const Uint16 *mark = NULL;
@@ -515,13 +529,15 @@ Sint32 mnTextDrawGlyphToCanvas(Uint8 *canvas, Uint32 ch, Sint32 x, Sint32 row)
         Sint32 index = ch - KANJI_FIRST_CODE;
 
         width        = KANJI_WIDTH;
-        rows         = (const Uint16 *)(FontKanjiGlyphs + index * (FONT_GLYPH_ROWS * 2));
+        rows =
+            (const Uint16 *)(FontKanjiGlyphs + index * (FONT_GLYPH_ROWS * 2));
     }
     canvas += x + row * CRAWL_CANVAS_WIDTH;
     mnTextPlotGlyphRows((Uint16 *)rows, canvas + 3 * CRAWL_CANVAS_WIDTH + 1, 1);
     if (mark != NULL)
         mnTextPlotGlyphRows((Uint16 *)mark, canvas + CRAWL_CANVAS_WIDTH + 8, 1);
-    mnTextPlotGlyphRows((Uint16 *)rows, canvas + 2 * CRAWL_CANVAS_WIDTH, TEXT_COLOR_WHITE);
+    mnTextPlotGlyphRows(
+        (Uint16 *)rows, canvas + 2 * CRAWL_CANVAS_WIDTH, TEXT_COLOR_WHITE);
     if (mark != NULL)
     {
         mnTextPlotGlyphRows((Uint16 *)mark, canvas + 7, TEXT_COLOR_WHITE);
@@ -530,12 +546,14 @@ Sint32 mnTextDrawGlyphToCanvas(Uint8 *canvas, Uint32 ch, Sint32 x, Sint32 row)
     return width;
 }
 #else
-// Draws a character on the canvas at (x, row) with its shadow and returns its width.
+// Draws a character on the canvas at (x, row) with its shadow and returns its
+// width.
 Sint32 mnTextDrawGlyphToCanvas(Uint8 *canvas, Sint32 ch, Sint32 x, Sint32 row)
 {
     // ch's glyph: a GLYPH is 32 bytes, one a character from TEXT_SPACE.
     Uint16 *glyph =
-        (Uint16 *)((Uint8 *)FontGlyphs + (((ch & TEXT_LAST_FONT_CODE) - TEXT_SPACE) << 5));
+        (Uint16 *)((Uint8 *)FontGlyphs
+                   + (((ch & TEXT_LAST_FONT_CODE) - TEXT_SPACE) << 5));
     Sint32 width = *glyph;
     Uint8 *dest  = canvas + (x + row * CRAWL_CANVAS_WIDTH);
     Uint8 *rows;
@@ -543,14 +561,16 @@ Sint32 mnTextDrawGlyphToCanvas(Uint8 *canvas, Sint32 ch, Sint32 x, Sint32 row)
     glyph++;
     rows = dest + 3 * CRAWL_CANVAS_WIDTH + 1;
     mnTextPlotGlyphRows(glyph, rows, 1);
-    mnTextPlotGlyphRows(glyph, rows = dest + 2 * CRAWL_CANVAS_WIDTH, TEXT_COLOR_WHITE);
+    mnTextPlotGlyphRows(
+        glyph, rows = dest + 2 * CRAWL_CANVAS_WIDTH, TEXT_COLOR_WHITE);
     return width;
 }
 #endif
 
-// Draws message centred in a 192-pixel canvas of one byte a pixel, as the story crawl draws its
-// lines. A line of dashes draws nothing and returns how many dashes past the first it has (the
-// crawl waits on it); any other line returns 0.
+// Draws message centred in a 192-pixel canvas of one byte a pixel, as the story
+// crawl draws its lines. A line of dashes draws nothing and returns how many
+// dashes past the first it has (the crawl waits on it); any other line returns
+// 0.
 Sint32 mnTextDrawMessageToCanvas(Sint32 msg, Uint8 *canvas)
 {
     WIN_STATE *state = WINDOW_STATE;
@@ -611,15 +631,15 @@ Sint32 mnTextDrawMessageToCanvas(Sint32 msg, Uint8 *canvas)
                     x  = 0;
                     y += TEXT_LINE_HEIGHT;
                     break;
-                case TEXT_UNUSED_14:
+                case TEXT_UNUSED_14       :
                 case TEXT_WINDOW_ANIMATION:
                 case TEXT_ACTOR_NAME_START: text++; goto skip;
             }
         }
         else
         {
-            // Japanese text folds a mark after a kana into the kana's code, which
-            // mnTextDrawGlyphToCanvas draws.
+            // Japanese text folds a mark after a kana into the kana's code,
+            // which mnTextDrawGlyphToCanvas draws.
 #if (LANGUAGE == LANGUAGE_JAPANESE)
             if (*text == TEXT_MARK_VOICED)
             {
@@ -639,8 +659,9 @@ Sint32 mnTextDrawMessageToCanvas(Sint32 msg, Uint8 *canvas)
     return 0;
 }
 
-// Points reader at the start of message (its compressed bits and first context), running the ARM
-// lookup function from a RAM copy, which it frees before returning.
+// Points reader at the start of message (its compressed bits and first
+// context), running the ARM lookup function from a RAM copy, which it frees
+// before returning.
 void mnMessageFind(TEXT_READER *reader, Sint32 msg)
 {
     void (*routine)(TEXT_READER *, Sint32);
@@ -650,10 +671,11 @@ void mnMessageFind(TEXT_READER *reader, Sint32 msg)
     syHeapRelease(routine);
 }
 
-// Unused: the symbol decoder in C, as the copy run from RAM (TextDecodeSymbolCode) decodes.
-// Messages are Huffman coded with one tree per previous symbol: the previous code picks the tree,
-// the message's bits walk it to a leaf, and the leaf's 12-bit symbol is returned and becomes the
-// next context. reader->bytes keeps the byte the bits are read from between calls.
+// Unused: the symbol decoder in C, as the copy run from RAM
+// (TextDecodeSymbolCode) decodes. Messages are Huffman coded with one tree per
+// previous symbol: the previous code picks the tree, the message's bits walk it
+// to a leaf, and the leaf's 12-bit symbol is returned and becomes the next
+// context. reader->bytes keeps the byte the bits are read from between calls.
 UNUSED Sint32 mnTextDecodeSymbolInC(TEXT_READER *reader)
 {
     Uint32       code;
@@ -674,8 +696,9 @@ UNUSED Sint32 mnTextDecodeSymbolInC(TEXT_READER *reader)
     text         = reader->bytes;
     textBits     = reader->bits;
     treeBits     = 1;
-    // The previous code's high bits pick the bank, its low byte the tree. The tree runs forwards
-    // from base; its leaves' symbols run backwards from base - 1.
+    // The previous code's high bits pick the bank, its low byte the tree. The
+    // tree runs forwards from base; its leaves' symbols run backwards from base
+    // - 1.
     contextBank  = code >> 8;
     code        &= SYMBOL_TREE_MASK;
     base         = TextMessageContexts[contextBank][0];
@@ -683,10 +706,11 @@ UNUSED Sint32 mnTextDecodeSymbolInC(TEXT_READER *reader)
     tree         = base;
     leaves       = base - 1;
     rank         = 0;
-    // The tree is its shape in preorder, a bit a node: 0 a branch, 1 a leaf. Bits are read from
-    // each byte's lowest up; a buffer that has shifted down to its stop bit (BIT_STREAM_STOP) is
-    // empty. A text bit of 0 takes the left branch; 1 skips the left subtree, counting its leaves
-    // in rank, and takes the right.
+    // The tree is its shape in preorder, a bit a node: 0 a branch, 1 a leaf.
+    // Bits are read from each byte's lowest up; a buffer that has shifted down
+    // to its stop bit (BIT_STREAM_STOP) is empty. A text bit of 0 takes the
+    // left branch; 1 skips the left subtree, counting its leaves in rank, and
+    // takes the right.
     for (;;)
     {
         bit        = treeBits & 1;
@@ -729,8 +753,9 @@ UNUSED Sint32 mnTextDecodeSymbolInC(TEXT_READER *reader)
             }
         } while (depth >= 0);
     }
-    // The leaf's symbol is the rank-th 12-bit entry, three nibbles each, packed backwards from
-    // base - 1: an even rank starts on a byte, an odd one in the middle of one.
+    // The leaf's symbol is the rank-th 12-bit entry, three nibbles each, packed
+    // backwards from base - 1: an even rank starts on a byte, an odd one in the
+    // middle of one.
     index = rank * 3;
     if (((index * 4) & 7) == 0)
     {
@@ -751,7 +776,8 @@ UNUSED Sint32 mnTextDecodeSymbolInC(TEXT_READER *reader)
     return code;
 }
 
-// Marks both portrait slots free (PORTRAIT_SLOT_EMPTY), as the window system's field setup does.
+// Marks both portrait slots free (PORTRAIT_SLOT_EMPTY), as the window system's
+// field setup does.
 void mnPortraitClearSlots(void)
 {
     WIN_STATE *state = WINDOW_STATE;
@@ -763,13 +789,14 @@ void mnPortraitClearSlots(void)
     }
 }
 
-// A speaker below this is a character, found in PortraitCharacterMap; one from it on is a sprite,
-// found in PortraitSpriteMap.
+// A speaker below this is a character, found in PortraitCharacterMap; one from
+// it on is a sprite, found in PortraitSpriteMap.
 #define PORTRAIT_FIRST_SPRITE_SPEAKER 16
 
-// Returns the portrait a speaker's messages show, or -1 when it has none: a character's (speakers
-// below PORTRAIT_FIRST_SPRITE_SPEAKER) from PortraitCharacterMap, or a sprite's from
-// PortraitSpriteMap, numbered on from PORTRAIT_FIRST_SPRITE_PORTRAIT.
+// Returns the portrait a speaker's messages show, or -1 when it has none: a
+// character's (speakers below PORTRAIT_FIRST_SPRITE_SPEAKER) from
+// PortraitCharacterMap, or a sprite's from PortraitSpriteMap, numbered on from
+// PORTRAIT_FIRST_SPRITE_PORTRAIT.
 Sint32 mnPortraitGetForSpeaker(Uint32 speaker)
 {
     Sint32 portrait      = -1;
@@ -826,9 +853,11 @@ Sint32 mnPortraitGetForSpeaker(Uint32 speaker)
     return portrait;
 }
 
-// Opens a portrait window at tile (x, y) showing the speaker's portrait. portraitOption is passed
-// on through mnPortraitCreate to mnIconLoadWithPalette, which ignores it.
-WINDOW *mnPortraitOpenWindow(Sint32 speaker, Sint32 portraitOption, Sint32 x, Sint32 y)
+// Opens a portrait window at tile (x, y) showing the speaker's portrait.
+// portraitOption is passed on through mnPortraitCreate to
+// mnIconLoadWithPalette, which ignores it.
+WINDOW *
+mnPortraitOpenWindow(Sint32 speaker, Sint32 portraitOption, Sint32 x, Sint32 y)
 {
     WINDOW    *window;
     Sint32     portraitY;
@@ -844,24 +873,31 @@ WINDOW *mnPortraitOpenWindow(Sint32 speaker, Sint32 portraitOption, Sint32 x, Si
     portraitX = portraitY;
     if (state->mindRead != 0)
     {
-        window = mnWindowCreate(
-            x, y, PORTRAIT_WINDOW_TILES + 1, PORTRAIT_WINDOW_TILES, WINDOW_FLAG_INSTANT);
+        window    = mnWindowCreate(x,
+                                   y,
+                                   PORTRAIT_WINDOW_TILES + 1,
+                                   PORTRAIT_WINDOW_TILES,
+                                   WINDOW_FLAG_INSTANT);
         portraitX = 0;
     }
     else
     {
-        window =
-            mnWindowCreate(x, y, PORTRAIT_WINDOW_TILES, PORTRAIT_WINDOW_TILES, WINDOW_FLAG_INSTANT);
+        window = mnWindowCreate(x,
+                                y,
+                                PORTRAIT_WINDOW_TILES,
+                                PORTRAIT_WINDOW_TILES,
+                                WINDOW_FLAG_INSTANT);
     }
     if (window != 0)
     {
-        mnPortraitCreate(speaker, portraitOption, -1, window, portraitX, portraitY);
+        mnPortraitCreate(
+            speaker, portraitOption, -1, window, portraitX, portraitY);
     }
     return window;
 }
 
-// Closes at once the portrait window showing the speaker's portrait, if one is open: the window
-// whose first sprite is that portrait slot's.
+// Closes at once the portrait window showing the speaker's portrait, if one is
+// open: the window whose first sprite is that portrait slot's.
 void mnPortraitCloseWindow(Sint32 speaker)
 {
     WIN_STATE  *state;
@@ -897,8 +933,9 @@ void mnPortraitCloseWindow(Sint32 speaker)
     {
         portraitSprite = window->sprites.head;
 #if FIX_NULL_DEREFERENCE
-        // mnWindowCreate and the closing update leave empty heads NULL. Skip them before reading
-        // kind: dereferencing that NULL pointer is undefined.
+        // mnWindowCreate and the closing update leave empty heads NULL. Skip
+        // them before reading kind: dereferencing that NULL pointer is
+        // undefined.
         if (portraitSprite == NULL)
             continue;
 #endif

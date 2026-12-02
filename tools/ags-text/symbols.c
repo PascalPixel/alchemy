@@ -1,9 +1,10 @@
 // symbols.c
 //
-// Translate Unicode and inline message commands into an edition's alphabet. Japanese text uses the
-// editable character map, with voiced kana split into kana and mark. Other editions use their
-// single-byte character mapping. Literal text and control arguments are emitted into the same
-// halfword symbol stream.
+// Translate Unicode and inline message commands into an edition's alphabet.
+// Japanese text uses the editable character map, with voiced kana split into
+// kana and mark. Other editions use their single-byte character mapping.
+// Literal text and control arguments are emitted into the same halfword symbol
+// stream.
 #include "text.h"
 #include <ctype.h>
 
@@ -13,8 +14,8 @@ enum TextControl
     TEXT_SET_COLOR  = 8
 };
 
-// One-based color indices proven by TBS's standard sprite and tile palettes. Windows remap these
-// logical colors to their own palette pens.
+// One-based color indices proven by TBS's standard sprite and tile palettes.
+// Windows remap these logical colors to their own palette pens.
 enum TextColor
 {
     TEXT_COLOR_RED    = 3,
@@ -58,8 +59,8 @@ static const char *commands[32] = {NULL,
 
 static bool        takesArgument(unsigned n)
 {
-    return n == TEXT_SET_COLOR || n == 9 || n == 12 || n == 15 || (n >= 17 && n <= 20) || n == 26
-        || n == 28 || n == 29;
+    return n == TEXT_SET_COLOR || n == 9 || n == 12 || n == 15
+        || (n >= 17 && n <= 20) || n == 26 || n == 28 || n == 29;
 }
 
 static unsigned colorArgument(const char *arg)
@@ -83,14 +84,15 @@ static unsigned colorArgument(const char *arg)
     return number(arg, 10, 65535);
 }
 
-static const uint16_t cp1252[32] = {0x20ac, 0x81,   0x201a, 0x192,  0x201e, 0x2026, 0x2020, 0x2021,
-                                    0x2c6,  0x2030, 0x160,  0x2039, 0x152,  0x8d,   0x17d,  0x8f,
-                                    0x90,   0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014,
-                                    0x2dc,  0x2122, 0x161,  0x203a, 0x153,  0x9d,   0x17e,  0x178};
+static const uint16_t cp1252[32] = {
+    0x20ac, 0x81,   0x201a, 0x192,  0x201e, 0x2026, 0x2020, 0x2021,
+    0x2c6,  0x2030, 0x160,  0x2039, 0x152,  0x8d,   0x17d,  0x8f,
+    0x90,   0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014,
+    0x2dc,  0x2122, 0x161,  0x203a, 0x153,  0x9d,   0x17e,  0x178};
 
-// Every kana Unicode decomposes canonically: a base kana and the voicing mark (U+3099) or the
-// semi-voicing mark (U+309A). The Japanese font draws the mark as a symbol of its own, after its
-// kana.
+// Every kana Unicode decomposes canonically: a base kana and the voicing mark
+// (U+3099) or the semi-voicing mark (U+309A). The Japanese font draws the mark
+// as a symbol of its own, after its kana.
 static const uint16_t voicedKana[][3] = {
     {0x304c, 0x304b, 0x3099},
     {0x304e, 0x304d, 0x3099},
@@ -152,8 +154,9 @@ static const uint16_t voicedKana[][3] = {
     {0x30fe, 0x30fd, 0x3099}
 };
 
-// Reads one code point. Returns its length in bytes, or -1 for bytes that are not UTF-8: a stray or
-// missing continuation byte, an overlong form, a surrogate or a value past U+10FFFF.
+// Reads one code point. Returns its length in bytes, or -1 for bytes that are
+// not UTF-8: a stray or missing continuation byte, an overlong form, a
+// surrogate or a value past U+10FFFF.
 static int decodeUtf8(const uint8_t *s, int32_t *code)
 {
     uint32_t c = s[0], minimum;
@@ -187,15 +190,17 @@ static int decodeUtf8(const uint8_t *s, int32_t *code)
 static unsigned mapped(const Buffer *map, int32_t codepoint)
 {
     for (size_t i = 0; i < map->len / 4; i++)
-        if (codepoint != 0xfffd && (uint32_t)codepoint == read32(map->data + 4 * i))
+        if (codepoint != 0xfffd
+            && (uint32_t)codepoint == read32(map->data + 4 * i))
             return (unsigned)i + 32;
     return UINT32_MAX;
 }
 
-// The Japanese text font's character map, as pret's charmap.txt: under the columns code and
-// character, each font code from 32 up in order and the character it draws. SPACE is U+0020; BOX
-// marks a slot that draws a filled placeholder box and no character, and cannot match ordinary
-// text. Voiced kana are written as their base kana followed by code 222 or 223.
+// The Japanese text font's character map, as pret's charmap.txt: under the
+// columns code and character, each font code from 32 up in order and the
+// character it draws. SPACE is U+0020; BOX marks a slot that draws a filled
+// placeholder box and no character, and cannot match ordinary text. Voiced kana
+// are written as their base kana followed by code 222 or 223.
 static Buffer charmap(const char *path)
 {
     Buffer  data = readFile(path), result = {0};
@@ -208,12 +213,14 @@ static Buffer charmap(const char *path)
             continue;
         Strings fields = split(lines.items[i], '\t');
         int32_t code   = 0xfffd;
-        if (fields.len != 2 || number(fields.items[0], 10, 65535) != 32 + result.len / 4)
+        if (fields.len != 2
+            || number(fields.items[0], 10, 65535) != 32 + result.len / 4)
             fail("character map codes run from 32 in order");
         const char *value = fields.items[1];
         if (!strcmp(value, "SPACE"))
             code = ' ';
-        else if (strcmp(value, "BOX") && decodeUtf8((const uint8_t *)value, &code) < 0)
+        else if (strcmp(value, "BOX")
+                 && decodeUtf8((const uint8_t *)value, &code) < 0)
             fail("invalid UTF-8 in charmap");
         word(&result, code);
         freeStrings(&fields);
@@ -223,9 +230,9 @@ static Buffer charmap(const char *path)
     return result;
 }
 
-// Editions with a character map split each voiced kana into its kana and its mark, as Unicode's
-// canonical decomposition does. Other editions map Unicode directly to the single-byte alphabet,
-// including the CP1252 extension.
+// Editions with a character map split each voiced kana into its kana and its
+// mark, as Unicode's canonical decomposition does. Other editions map Unicode
+// directly to the single-byte alphabet, including the CP1252 extension.
 static void literal(Buffer *symbols, Buffer *text, const Buffer *map)
 {
     reserve(text, 0);
@@ -240,7 +247,8 @@ static void literal(Buffer *symbols, Buffer *text, const Buffer *map)
         unsigned value  = UINT32_MAX;
         if (map->len)
         {
-            for (size_t i = 0; i < sizeof(voicedKana) / sizeof(*voicedKana); i++)
+            for (size_t i = 0; i < sizeof(voicedKana) / sizeof(*voicedKana);
+                 i++)
                 if (voicedKana[i][0] == codepoint)
                 {
                     unsigned kana = mapped(map, voicedKana[i][1]);
@@ -263,14 +271,15 @@ static void literal(Buffer *symbols, Buffer *text, const Buffer *map)
                         value = 128 + i;
         }
         if (value == UINT32_MAX)
-            fail("character U+%04X is not in this edition's font", (unsigned)codepoint);
+            fail("character U+%04X is not in this edition's font",
+                 (unsigned)codepoint);
         half(symbols, value);
     }
     text->len = 0;
 }
 
-// Flush literal text before controls. Doubled braces stay literal, and a PO newline emits the same
-// symbol as the explicit line-break command.
+// Flush literal text before controls. Doubled braces stay literal, and a PO
+// newline emits the same symbol as the explicit line-break command.
 static void symbols(Message *message, const Buffer *map, size_t alphabet)
 {
     if (message->null)
@@ -301,14 +310,17 @@ static void symbols(Message *message, const Buffer *map, size_t alphabet)
         const char *end = strchr(++s, '}');
         if (!end)
             fail("unclosed message markup");
-        char *command = formatString("%.*s", (int)(end - s), s), *arg = strchr(command, ':');
+        char *command = formatString("%.*s", (int)(end - s), s),
+             *arg     = strchr(command, ':');
         if (arg)
             *arg++ = 0;
-        if (!strcmp(command, "glyph") || !strcmp(command, "byte") || !strcmp(command, "control"))
+        if (!strcmp(command, "glyph") || !strcmp(command, "byte")
+            || !strcmp(command, "control"))
         {
             if (!arg)
                 fail("message markup needs a value");
-            half(&message->symbols, number(arg, !strcmp(command, "control") ? 10 : 16, 65535));
+            half(&message->symbols,
+                 number(arg, !strcmp(command, "control") ? 10 : 16, 65535));
         }
         else
         {
@@ -321,7 +333,8 @@ static void symbols(Message *message, const Buffer *map, size_t alphabet)
             half(&message->symbols, opcode);
             if (arg)
                 half(&message->symbols,
-                     opcode == TEXT_SET_COLOR ? colorArgument(arg) : number(arg, 10, 65535));
+                     opcode == TEXT_SET_COLOR ? colorArgument(arg)
+                                              : number(arg, 10, 65535));
         }
         free(command);
         s = end + 1;

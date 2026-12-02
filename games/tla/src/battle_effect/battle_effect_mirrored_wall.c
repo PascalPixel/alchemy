@@ -1,4 +1,5 @@
-// The mirrored wall of Spasm, Berserk, Recovery and Sack. Part of battle_effect.c.
+// The mirrored wall of Spasm, Berserk, Recovery and Sack. Part of
+// battle_effect.c.
 
 // Abilities: Spasm.
 void btEffectRunSpasm(BATTLE_EFFECT_PARM *args)
@@ -27,14 +28,16 @@ void btEffectRunSack(BATTLE_EFFECT_PARM *args)
 #define MIRRORED_WALL_TICKS      48 // ticks of the wall
 #define MIRRORED_WALL_DRAW_TICKS 28 // ticks the wall's pictures are drawn
 
-// The wall's three 64x64 pictures, each a half wall and its mirror image, built at the start of the
-// sprite sheet; EarthWallSheet decodes behind them, at PICTURE_OFFSET.
+// The wall's three 64x64 pictures, each a half wall and its mirror image, built
+// at the start of the sprite sheet; EarthWallSheet decodes behind them, at
+// PICTURE_OFFSET.
 #define PICTURE_SLOT_SIZE        4096
 #define PICTURE_OFFSET           16384
 
-// EarthWallSheet's three half walls of flame, each taller than the last (earth_wall_11.png,
-// earth_wall_12.png and earth_wall_13.png): where each begins in the decoded sprite sheet, and its
-// size. The Broken Seal's mirrored wall draws the same three pictures.
+// EarthWallSheet's three half walls of flame, each taller than the last
+// (earth_wall_11.png, earth_wall_12.png and earth_wall_13.png): where each
+// begins in the decoded sprite sheet, and its size. The Broken Seal's mirrored
+// wall draws the same three pictures.
 #define EARTH_WALL_LOW           2702
 #define EARTH_WALL_LOW_WIDTH     17
 #define EARTH_WALL_LOW_HEIGHT    49
@@ -45,20 +48,22 @@ void btEffectRunSack(BATTLE_EFFECT_PARM *args)
 #define EARTH_WALL_HIGH_WIDTH    20
 #define EARTH_WALL_HIGH_HEIGHT   64
 
-// Copies half wall `half` into the bottom middle of a 64x64 picture, once as it is and once
-// mirrored, so the picture is a whole wall.
-#define MIRROR_HALF(picture, half)                                                                 \
-    for (y = 0; y != half##_HEIGHT; y++)                                                           \
-    {                                                                                              \
-        for (x = 0; x != half##_WIDTH; x++)                                                        \
-        {                                                                                          \
-            state->sheet[(picture) * PICTURE_SLOT_SIZE + (y + 64 - half##_HEIGHT) * 64 + 32        \
-                         - half##_WIDTH + x] =                                                     \
-                state->sheet[PICTURE_OFFSET + half + y * half##_WIDTH + x];                        \
-            state->sheet[(picture) * PICTURE_SLOT_SIZE + (y + 64 - half##_HEIGHT) * 64 + 31        \
-                         + half##_WIDTH - x] =                                                     \
-                state->sheet[PICTURE_OFFSET + half + y * half##_WIDTH + x];                        \
-        }                                                                                          \
+// Copies half wall `half` into the bottom middle of a 64x64 picture, once as it
+// is and once mirrored, so the picture is a whole wall.
+#define MIRROR_HALF(picture, half)                                             \
+    for (y = 0; y != half##_HEIGHT; y++)                                       \
+    {                                                                          \
+        for (x = 0; x != half##_WIDTH; x++)                                    \
+        {                                                                      \
+            state->sheet[(picture) * PICTURE_SLOT_SIZE                         \
+                         + (y + 64 - half##_HEIGHT) * 64 + 32 - half##_WIDTH   \
+                         + x] =                                                \
+                state->sheet[PICTURE_OFFSET + half + y * half##_WIDTH + x];    \
+            state->sheet[(picture) * PICTURE_SLOT_SIZE                         \
+                         + (y + 64 - half##_HEIGHT) * 64 + 31 + half##_WIDTH   \
+                         - x] =                                                \
+                state->sheet[PICTURE_OFFSET + half + y * half##_WIDTH + x];    \
+        }                                                                      \
     }
 
 // Raises a mirrored wall at the first target's feet while the target glows.
@@ -76,7 +81,8 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     // Build the three pictures from their halves.
     btEffectStartCanvasLayer(0);
-    btResourceLoadAndDecompress(RESOURCE_EARTH_WALL_SHEET, state->sheet + PICTURE_OFFSET, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_EARTH_WALL_SHEET, state->sheet + PICTURE_OFFSET, 1, 1);
     syWordsClear(state->sheet, PICTURE_OFFSET);
     MIRROR_HALF(0, EARTH_WALL_LOW);
     MIRROR_HALF(1, EARTH_WALL_MIDDLE);
@@ -86,8 +92,9 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                     SHEET_PALETTE_BYTES);
     else if (mode == MIRRORED_WALL_RECOVERY)
-        syWordsCopy(
-            (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_FIREBALL_SHEET), SHEET_PALETTE_BYTES);
+        syWordsCopy((void *)BG_PLTT,
+                    syResourceGetTableEntry(RESOURCE_FIREBALL_SHEET),
+                    SHEET_PALETTE_BYTES);
     else
         syWordsCopy((void *)BG_PLTT,
                     syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
@@ -120,9 +127,11 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (tick == 0)
         {
             if (mode == MIRRORED_WALL_RECOVERY)
-                btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 32);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 32);
             else
-                btEffectTintBattler(args->targets[0], SPRITE_COLOR_RED_TINT, TINT_KEEP, 0, 32);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_RED_TINT, TINT_KEEP, 0, 32);
         }
         if (tick == 24)
             EFFECT_SHOW_DAMAGE(0);
@@ -150,7 +159,8 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 syInitMatrix();
                 syTranslate(0, INTtoFIXED(target.y - 58), 0);
                 syMatrixScaleUniform(MirroredWallScales[mode] << 1);
-                btRenderTransformVertices(BattleEffectStandingSquareCorners, vertices, 4);
+                btRenderTransformVertices(
+                    BattleEffectStandingSquareCorners, vertices, 4);
                 btRenderDrawModelList(quad);
                 syHeapRelease(quad);
                 syHeapRelease(vertices);

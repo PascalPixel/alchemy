@@ -1,7 +1,8 @@
-// The World Map's tilt: each line of the screen draws the flat map at its own scale and turn, so
-// the ground seems to stretch away to a horizon. An ARM function, as The Broken Seal's
-// fdWorldMapUpdateAffineLines: its caller copies the function from fdWorldMapUpdateAffineLinesCode
-// (field_arm_entries.s) into a heap slot and enters it in Thumb from there, so its stub
+// The World Map's tilt: each line of the screen draws the flat map at its own
+// scale and turn, so the ground seems to stretch away to a horizon. An ARM
+// function, as The Broken Seal's fdWorldMapUpdateAffineLines: its caller copies
+// the function from fdWorldMapUpdateAffineLinesCode (field_arm_entries.s) into
+// a heap slot and enters it in Thumb from there, so its stub
 // fdMatrixCallInThumb (field_arm_entries.s) travels with it.
 
 #include "types.h"
@@ -11,20 +12,21 @@
 #include "field/world_map_affine.h"
 #include "system/asm.h"
 
-// A 16.16 value in the 8.8 fixed point of the affine registers, rounded toward zero, and an 8.8
-// value back in 16.16.
+// A 16.16 value in the 8.8 fixed point of the affine registers, rounded toward
+// zero, and an 8.8 value back in 16.16.
 #define FIXEDtoQ_8_8(value) ((value) / (toFIXED(1) / Q_8_8(1)))
 #define Q_8_8toFIXED(value) ((value) * (toFIXED(1) / Q_8_8(1)))
 
-// Calls the Thumb function whose address is in ip with (x, y) from this ARM code and returns its
-// result: here the stub table's arctangent, for the camera's yaw, called from the asm below by
-// name.
+// Calls the Thumb function whose address is in ip with (x, y) from this ARM
+// code and returns its result: here the stub table's arctangent, for the
+// camera's yaw, called from the asm below by name.
 Sint32 fdMatrixCallInThumb(Sint32 x, Sint32 y);
 
-// Builds the world map's per-scanline affine table for one tick: the ground plane seen from eye
-// towards target. line points at the 160 scanlines' ground terms, whose rotation terms stay cached
-// while the yaw (ScanlineAngle) is unchanged; affine receives each line's parameters twice, for BG2
-// and then BG3, as the HBlank DMA writes both.
+// Builds the world map's per-scanline affine table for one tick: the ground
+// plane seen from eye towards target. line points at the 160 scanlines' ground
+// terms, whose rotation terms stay cached while the yaw (ScanlineAngle) is
+// unchanged; affine receives each line's parameters twice, for BG2 and then
+// BG3, as the HBlank DMA writes both.
 void   fdWorldMapUpdateAffineLines(VECTOR3               *eye,
                                    VECTOR3               *target,
                                    WORLD_MAP_SCANLINE    *line,
@@ -49,9 +51,11 @@ void   fdWorldMapUpdateAffineLines(VECTOR3               *eye,
         depth                = targetZ - eyeZ;
         targetDeltaX        -= eyeX;
         {
-            // The yaw: the stub table's arctangent of the view's direction, called in Thumb through
-            // fdMatrixCallInThumb with its target in ip.
-            ASM_THUMB_CALL_ARCTAN(angle, targetDeltaX >> 4, depth >> 4, table->arcTan2.target);
+            // The yaw: the stub table's arctangent of the view's direction,
+            // called in Thumb through fdMatrixCallInThumb with its target in
+            // ip.
+            ASM_THUMB_CALL_ARCTAN(
+                angle, targetDeltaX >> 4, depth >> 4, table->arcTan2.target);
         }
     }
     // The texture origin: the target at half scale.
@@ -81,10 +85,11 @@ void   fdWorldMapUpdateAffineLines(VECTOR3               *eye,
             affinePc         = FIXEDtoQ_8_8(syMulFXArm(widthScale, sinYaw));
             line->pc         = affinePc;
             affine->pc       = affinePc;
-            // FAKEMATCH(dead): the projection's centre read through its taken address.
+            // FAKEMATCH(dead): the projection's centre read through its taken
+            // address.
             centerX          = *&ProjectionWork.centerX;
-            // UB: affine coefficients can be negative, and shifting a negative value left is
-            // undefined; UBFIX multiplies.
+            // UB: affine coefficients can be negative, and shifting a negative
+            // value left is undefined; UBFIX multiplies.
 #if FIX_UNDEFINED_SHIFT
             horizontalOffset = Q_8_8toFIXED(horizontalOffset) * centerX;
             depthOffset      = Q_8_8toFIXED((Sint16)affinePc) * -centerX;
@@ -92,9 +97,10 @@ void   fdWorldMapUpdateAffineLines(VECTOR3               *eye,
             horizontalOffset = (horizontalOffset << 8) * centerX;
             depthOffset      = ((Sint16)affinePc << 8) * -centerX;
 #endif
-            // The line's start: back from its centre by centerX pixels of the line's step, then
-            // along the view by its depth.
-            line->offsetX = -(horizontalOffset + syMulFXArm(negativeSinYaw, depth));
+            // The line's start: back from its centre by centerX pixels of the
+            // line's step, then along the view by its depth.
+            line->offsetX =
+                -(horizontalOffset + syMulFXArm(negativeSinYaw, depth));
             line->offsetY = depthOffset + syMulFXArm(cosYaw, depth);
             affine->x     = (originX + line->offsetX) >> 8;
             affine->y     = (originZ + line->offsetY) >> 8;
@@ -110,15 +116,18 @@ void   fdWorldMapUpdateAffineLines(VECTOR3               *eye,
         {
             if (TickCount & 1)
             {
-                // On odd ticks the sample point shifts by half a pixel step along the line and a
-                // quarter step across it, so alternate ticks sample between each other's texels.
+                // On odd ticks the sample point shifts by half a pixel step
+                // along the line and a quarter step across it, so alternate
+                // ticks sample between each other's texels.
                 Sint32 sampleOffset;
 
-                sampleOffset = ((originX + line->offsetX) >> 8) + line->pc / 4 + line->pa / 2;
+                sampleOffset = ((originX + line->offsetX) >> 8) + line->pc / 4
+                             + line->pa / 2;
                 affine->x    = sampleOffset;
                 // FAKEMATCH(dead): sampleOffset set to line->pa, never read.
                 sampleOffset = line->pa;
-                affine->y    = ((originZ + line->offsetY) >> 8) + line->pa / 4 + line->pc / 2;
+                affine->y    = ((originZ + line->offsetY) >> 8) + line->pa / 4
+                             + line->pc / 2;
             }
             else
             {

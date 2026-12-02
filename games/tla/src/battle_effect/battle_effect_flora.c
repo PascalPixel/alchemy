@@ -1,11 +1,13 @@
-// The Flora summon, Sabre Dance and Backstab, with the function that sets a battler's sprite
-// priority and an unused one that sends a unit outward. Part of battle_effect.c.
+// The Flora summon, Sabre Dance and Backstab, with the function that sets a
+// battler's sprite priority and an unused one that sends a unit outward. Part
+// of battle_effect.c.
 
 // Flora's summon.
 
-// Flora is twelve 32x32 sprites in 256 colours, three across and four down, the first sprites of
-// the effect state; then come her thirty-two 16x16 petals, the first fifteen each holding one of
-// the tumbling petal's pictures (PinkPetalsTiles).
+// Flora is twelve 32x32 sprites in 256 colours, three across and four down, the
+// first sprites of the effect state; then come her thirty-two 16x16 petals, the
+// first fifteen each holding one of the tumbling petal's pictures
+// (PinkPetalsTiles).
 #define FLORA_FIGURE_PIECES       12
 #define FLORA_FIGURE_COLUMNS      3
 #define FLORA_PETAL_SPRITES       FLORA_FIGURE_PIECES
@@ -14,33 +16,36 @@
 #define FLORA_PETAL_SIZE          16
 #define FLORA_PETAL_PALETTE       15
 #define FLORA_COLORS              240
-// A petal's phase counts its tumbling pictures in 256ths: its high byte is the picture it shows.
+// A petal's phase counts its tumbling pictures in 256ths: its high byte is the
+// picture it shows.
 #define FLORA_PHASE_ONE           256
-// Petals 0 to 5 blow across the sky on paths of their own before Flora comes; 6 to 15 stream from
-// her hand towards the foes from FLORA_LAUNCH_TICK; 16 to 31 burst out around her as she comes and
-// again as she leaves.
+// Petals 0 to 5 blow across the sky on paths of their own before Flora comes; 6
+// to 15 stream from her hand towards the foes from FLORA_LAUNCH_TICK; 16 to 31
+// burst out around her as she comes and again as she leaves.
 #define FLORA_PATH_PETALS         6
-// Where a path petal waits before its path starts and is put away when Flora appears: off the
-// screen's right edge.
+// Where a path petal waits before its path starts and is put away when Flora
+// appears: off the screen's right edge.
 #define FLORA_PETAL_AWAY_X        256
 #define FLORA_PETAL_AWAY_Y        48
 #define FLORA_BURST_PETAL         16
-// The storm: petals set out above the foes, of which one more falls each tick, sweeping down over
-// them, until FLORA_STORM_DRAWN have fallen. Each foe is struck every FLORA_HIT_INTERVAL ticks, the
-// first time at a random moment.
+// The storm: petals set out above the foes, of which one more falls each tick,
+// sweeping down over them, until FLORA_STORM_DRAWN have fallen. Each foe is
+// struck every FLORA_HIT_INTERVAL ticks, the first time at a random moment.
 #define FLORA_STORM_TICKS         128
 #define FLORA_STORM_PETALS        128
 #define FLORA_STORM_DRAWN         64
 #define FLORA_HIT_INTERVAL        15
-// The battle shows the damage at FLORA_STORM_DAMAGE_TICK; the foes are struck over the
-// FLORA_STORM_HIT_TICKS after it.
+// The battle shows the damage at FLORA_STORM_DAMAGE_TICK; the foes are struck
+// over the FLORA_STORM_HIT_TICKS after it.
 #define FLORA_STORM_DAMAGE_TICK   56
 #define FLORA_STORM_HIT_TICKS     50
-// Where the storm's fifteen petal pictures are unpacked to a byte a pixel in the effect's pictures.
+// Where the storm's fifteen petal pictures are unpacked to a byte a pixel in
+// the effect's pictures.
 #define FLORA_STORM_PICTURES      4096
 
-// Flora's petals in EffectScratch: the tile number of each of the petal's pictures, each petal's
-// phase, position and velocity, and the object palette as it fades.
+// Flora's petals in EffectScratch: the tile number of each of the petal's
+// pictures, each petal's phase, position and velocity, and the object palette
+// as it fades.
 typedef struct FLORA_PETAL_WORK
 {
     Uint16 tiles[FLORA_PETAL_PICTURE_COUNT];
@@ -54,54 +59,58 @@ typedef struct FLORA_PETAL_WORK
 } FLORA_PETAL_WORK;
 
 // The petals' state, kept in the particles' memory.
-#define FLORA_STATE              ((FLORA_PETAL_WORK *)petals)
-// Petal i's phase, FLORA_PETAL_WORK's phase[i], reached through FloraPetalTiles, which names its
-// tile numbers from the second on.
-#define FLORA_PETAL_PHASE(i)     FloraPetalTiles[FLORA_PETAL_PICTURE_COUNT - 1 + (i)]
+#define FLORA_STATE ((FLORA_PETAL_WORK *)petals)
+// Petal i's phase, FLORA_PETAL_WORK's phase[i], reached through
+// FloraPetalTiles, which names its tile numbers from the second on.
+#define FLORA_PETAL_PHASE(i)                                                   \
+    FloraPetalTiles[FLORA_PETAL_PICTURE_COUNT - 1 + (i)]
 
-// After the battle flashes away (SUMMON_OPENING_TICKS), the sky scene plays for FLORA_TICKS; A or B
-// cuts it short after its first sixteen.
+// After the battle flashes away (SUMMON_OPENING_TICKS), the sky scene plays for
+// FLORA_TICKS; A or B cuts it short after its first sixteen.
 #define FLORA_TICKS              300
-// The canvas, shown at its own width FLORA_CANVAS_X pixels right of the screen's left edge until
-// then, widens to twice it.
+// The canvas, shown at its own width FLORA_CANVAS_X pixels right of the
+// screen's left edge until then, widens to twice it.
 #define FLORA_WIDE_TICK          108
 #define FLORA_CANVAS_X           60
-// Flora appears in a flash of FLORA_FLASH_TICKS and fades in from white over FLORA_FADE_IN_TICKS.
+// Flora appears in a flash of FLORA_FLASH_TICKS and fades in from white over
+// FLORA_FADE_IN_TICKS.
 #define FLORA_APPEAR_TICK        112
 #define FLORA_FLASH_TICKS        8
 #define FLORA_FADE_IN_TICKS      32
-// Petals stream from her hand from FLORA_LAUNCH_TICK, two ticks apart, as glows flare there; at
-// FLORA_LEAVE_TICK she flies away.
+// Petals stream from her hand from FLORA_LAUNCH_TICK, two ticks apart, as glows
+// flare there; at FLORA_LEAVE_TICK she flies away.
 #define FLORA_LAUNCH_TICK        223
 #define FLORA_LEAVE_TICK         252
-// The glows' pictures (FloraPetalPictures): shaded discs `height` pixels tall and half as wide, one
-// after another.
+// The glows' pictures (FloraPetalPictures): shaded discs `height` pixels tall
+// and half as wide, one after another.
 #define FLORA_GLOW_BYTES(height) ((height) / 2 * (height))
 // Where the glows flare on the canvas, by Flora's hand.
 #define FLORA_GLOW_X             44
 #define FLORA_GLOW_Y             78
-// Ten copies of mote picture 3, each 7 levels dimmer than the one before, laid over the tenth mote
-// picture from its 21st byte. Flora never draws either.
+// Ten copies of mote picture 3, each 7 levels dimmer than the one before, laid
+// over the tenth mote picture from its 21st byte. Flora never draws either.
 #define FLORA_DIMMED_MOTE        3
 #define FLORA_DIMMED_MOTE_BYTES  (FLORA_DIMMED_MOTE * FLORA_DIMMED_MOTE * 2)
 #define FLORA_DIMMED_MOTE_COPIES 10
 #define FLORA_DIMMED_MOTES       590
-// The ring of motes: eight arms of four motes, spinning faster and faster from FLORA_RING_TICK, its
-// spin at the start a 128th of a turn a tick.
+// The ring of motes: eight arms of four motes, spinning faster and faster from
+// FLORA_RING_TICK, its spin at the start a 128th of a turn a tick.
 #define FLORA_RING_MOTES         32
 #define FLORA_RING_ARMS          8
 #define FLORA_ARM_MOTES          (FLORA_RING_MOTES / FLORA_RING_ARMS)
 #define FLORA_RING_SPIN          (TRIG_TURN / 128)
 #define FLORA_RING_TICK          156
 #define FLORA_RING_TICKS         75
-// The four rings of light (FireRingTexture): three as Flora appears and one as she leaves.
+// The four rings of light (FireRingTexture): three as Flora appears and one as
+// she leaves.
 #define FLORA_LIGHT_RINGS        4
 // The centre of the ring of motes and of the wheel, on the canvas.
 #define FLORA_RING_X             48
 #define FLORA_RING_Y             92
-// The wheel: a ring of dots and one three quarters its size, joined by four spokes, which from
-// FLORA_WHEEL_TICK turns, tilts flat and slides to the rings' centre, narrowing as it brightens to
-// FLORA_WHEEL_GLOW; as Flora leaves it widens and fades.
+// The wheel: a ring of dots and one three quarters its size, joined by four
+// spokes, which from FLORA_WHEEL_TICK turns, tilts flat and slides to the
+// rings' centre, narrowing as it brightens to FLORA_WHEEL_GLOW; as Flora leaves
+// it widens and fades.
 #define FLORA_WHEEL_DOTS         128
 #define FLORA_WHEEL_SPOKES       4
 #define FLORA_WHEEL_GLOW         36
@@ -115,11 +124,12 @@ static inline Uint8 *SheetOf(BATTLE_EFFECT_STATE *owner)
     return owner->sheet;
 }
 
-// Flora: the battle flashes away to a violet sky where petals blow by. Flora appears in a flash
-// amid rings of light and a burst of petals and circles; she drifts left as a ring of motes spins
-// and a wheel of light turns by her hand, where glows flare and petals stream out, and flies away
-// as a last ring of light flies out. A or B skips the sky scene. Then a storm of petals sweeps over
-// the foes.
+// Flora: the battle flashes away to a violet sky where petals blow by. Flora
+// appears in a flash amid rings of light and a burst of petals and circles; she
+// drifts left as a ring of motes spins and a wheel of light turns by her hand,
+// where glows flare and petals stream out, and flies away as a last ring of
+// light flies out. A or B skips the sky scene. Then a storm of petals sweeps
+// over the foes.
 //
 // Abilities: Flora.
 void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
@@ -184,16 +194,18 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
         {
             ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
             btEffectShowLivingTargets(state->args);
-            btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, RESOURCE_VIOLET_SKY_BACKDROP, 0);
+            btBackgroundLoadStub(
+                BATTLE_BACKGROUND_FIXED, RESOURCE_VIOLET_SKY_BACKDROP, 0);
             state->scrollTimer    = 0;
             state->scrollInterval = 1;
             state->scrollStepX    = -3;
             state->scrollStepY    = 0;
             sySetEvent(btEffectAdvanceScrollOnInterval, EVENT_PASS_VBLANK);
             backdrop->busy = 1;
-            resource       = syResourceGetTableEntry(RESOURCE_PINK_PETALS_TILES);
-            syWordsCopyEntry(
-                (void *)&OBJ_PLTT_COLOR(FLORA_PETAL_PALETTE, 0), resource, PALETTE_BANK_BYTES);
+            resource = syResourceGetTableEntry(RESOURCE_PINK_PETALS_TILES);
+            syWordsCopyEntry((void *)&OBJ_PLTT_COLOR(FLORA_PETAL_PALETTE, 0),
+                             resource,
+                             PALETTE_BANK_BYTES);
             resource += PALETTE_BANK_BYTES;
             syDecompressTaggedLZ(resource, src);
             cells = RamMapMetatileBuffer;
@@ -207,15 +219,18 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                                  cells + i * OBJ_16X16_4BPP_BYTES,
                                  OBJ_16X16_4BPP_BYTES);
                 FLORA_STATE->tiles[i] =
-                    ((SPR *)state->sprites[FLORA_PETAL_SPRITES + i])->image.tile;
+                    ((SPR *)state->sprites[FLORA_PETAL_SPRITES + i])
+                        ->image.tile;
             }
             for (i = 0; i != FLORA_PETAL_COUNT - FLORA_PETAL_PICTURE_COUNT; i++)
             {
-                SPR *object =
-                    btEffectSpriteAcquire(16, 16, OBJ_SIZE_16X16, OBJ_PALETTE(FLORA_PETAL_PALETTE));
-                state->sprites[FLORA_PETAL_SPRITES + FLORA_PETAL_PICTURE_COUNT + i] = object;
-                syWordsCopyEntry(
-                    object, state->sprites[FLORA_PETAL_SPRITES], offsetof(SPR, lastNo));
+                SPR *object = btEffectSpriteAcquire(
+                    16, 16, OBJ_SIZE_16X16, OBJ_PALETTE(FLORA_PETAL_PALETTE));
+                state->sprites[FLORA_PETAL_SPRITES + FLORA_PETAL_PICTURE_COUNT
+                               + i] = object;
+                syWordsCopyEntry(object,
+                                 state->sprites[FLORA_PETAL_SPRITES],
+                                 offsetof(SPR, lastNo));
             }
             // Each petal starts at a picture of its own.
             i     = 0;
@@ -226,21 +241,23 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                 ((SPR *)state->sprites[FLORA_PETAL_SPRITES + i])->image.tile =
                     FLORA_STATE->tiles[*phase / FLORA_PHASE_ONE];
             }
-            resource  = syResourceGetTableEntry(RESOURCE_GREEN_HAIRED_MAIDEN_TILES);
+            resource =
+                syResourceGetTableEntry(RESOURCE_GREEN_HAIRED_MAIDEN_TILES);
             resource += FLORA_COLORS * 2;
             syDecompressTaggedLZ(resource, src);
             cells = RamMapMetatileBuffer;
             for (i = 0; i != FLORA_FIGURE_PIECES; i++)
             {
-                SPR *object =
-                    btEffectSpriteCreateWithTiles(32, 32, OBJ_SIZE_32X32 | OBJ_256_COLORS, 0);
+                SPR *object = btEffectSpriteCreateWithTiles(
+                    32, 32, OBJ_SIZE_32X32 | OBJ_256_COLORS, 0);
                 object->image.priority = 2;
                 state->sprites[i]      = object;
                 syWordsCopyEntry((void *)OBJ_TILES(object),
                                  cells + i * OBJ_32X32_8BPP_BYTES,
                                  OBJ_32X32_8BPP_BYTES);
             }
-            btResourceLoadAndDecompress(RESOURCE_FIRE_RING_TEXTURE, state->sheet, 0, 0);
+            btResourceLoadAndDecompress(
+                RESOURCE_FIRE_RING_TEXTURE, state->sheet, 0, 0);
         }
         bgX      += 4;
         REG_BG2X  = bgX << 8;
@@ -248,7 +265,8 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
     }
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, src, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
-    // DEAD: the dimmed mote copies, which nothing reads; the ROM keeps the loop.
+    // DEAD: the dimmed mote copies, which nothing reads; the ROM keeps the
+    // loop.
     size = FLORA_DIMMED_MOTE;
     for (i = 0; i != FLORA_DIMMED_MOTE_COPIES; i++)
     {
@@ -272,16 +290,16 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_BG2X     = 0;
-    // DEAD: Flora's place, and the ring's spin, spread and twist, are each set again before they
-    // are read; the ROM keeps the stores.
+    // DEAD: Flora's place, and the ring's spin, spread and twist, are each set
+    // again before they are read; the ROM keeps the stores.
     posX         = 128;
     posY         = 44;
     angle        = 0;
     spin         = FLORA_RING_SPIN;
     spread       = 0;
     twist        = 0;
-    // DEAD: the petals laid out in rows of eight, in 65536ths of a pixel; the first tick places
-    // every petal again; the ROM keeps the loop.
+    // DEAD: the petals laid out in rows of eight, in 65536ths of a pixel; the
+    // first tick places every petal again; the ROM keeps the loop.
     for (i = 0; i != FLORA_PETAL_COUNT; i++)
     {
         Sint32 row   = i / 8;
@@ -297,7 +315,8 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw[0] = RamHeapSlots->ramCode;
-    for (tick = 0; tick != FLORA_TICKS && (!(PerWork.repeat & (KEY_A | KEY_B)) || tick <= 16);
+    for (tick = 0; tick != FLORA_TICKS
+                   && (!(PerWork.repeat & (KEY_A | KEY_B)) || tick <= 16);
          tick++)
     {
         if (tick == 0)
@@ -308,12 +327,14 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
             {
                 FLORA_STATE->palette[i] = RGB_WHITE;
             }
-            syWordsCopyEntry((void *)OBJ_PLTT, FloraSpritePalettes, FLORA_COLORS * 2);
+            syWordsCopyEntry(
+                (void *)OBJ_PLTT, FloraSpritePalettes, FLORA_COLORS * 2);
             REG_BG2PA = Q_8_8(1);
             btGraphicsLoadGreyRamp();
             REG_BG2X = -(FLORA_CANVAS_X << 8);
         }
-        // The canvas's colours turn a level a tick towards Mars Djinn's, then tan, then cyan.
+        // The canvas's colours turn a level a tick towards Mars Djinn's, then
+        // tan, then cyan.
         if (tick > 285)
         {
             btEffectStepPaletteToResource(RESOURCE_CYAN_PALETTE);
@@ -330,33 +351,41 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
         {
             REG_BG2PA = Q_8_8(0.5);
             REG_BG2X  = 0;
-            // A quarter of each of the four glows: 8, 16, 32 and 48 pixels tall.
+            // A quarter of each of the four glows: 8, 16, 32 and 48 pixels
+            // tall.
             btEffectDrawShadedDiscQuarter(src, 8, toFIXED(1));
             btEffectDrawShadedDiscQuarter(
                 RamMapMetatileBuffer + FLORA_GLOW_BYTES(8), 16, toFIXED(3) / 4);
-            btEffectDrawShadedDiscQuarter(RamMapMetatileBuffer + FLORA_GLOW_BYTES(8)
+            btEffectDrawShadedDiscQuarter(RamMapMetatileBuffer
+                                              + FLORA_GLOW_BYTES(8)
                                               + FLORA_GLOW_BYTES(16),
                                           32,
                                           toFIXED(3) / 4);
-            btEffectDrawShadedDiscQuarter(RamMapMetatileBuffer + FLORA_GLOW_BYTES(8)
-                                              + FLORA_GLOW_BYTES(16) + FLORA_GLOW_BYTES(32),
-                                          48,
-                                          toFIXED(3) / 4);
+            btEffectDrawShadedDiscQuarter(
+                RamMapMetatileBuffer + FLORA_GLOW_BYTES(8)
+                    + FLORA_GLOW_BYTES(16) + FLORA_GLOW_BYTES(32),
+                48,
+                toFIXED(3) / 4);
         }
-        // A glow of a random size flares by her hand each tick until she leaves.
-        if ((Uint32)(tick - FLORA_LAUNCH_TICK) <= FLORA_LEAVE_TICK - FLORA_LAUNCH_TICK)
+        // A glow of a random size flares by her hand each tick until she
+        // leaves.
+        if ((Uint32)(tick - FLORA_LAUNCH_TICK)
+            <= FLORA_LEAVE_TICK - FLORA_LAUNCH_TICK)
         {
             Sint32 glow     = syRandom() & 3;
             Sint32 glowSize = FloraPetalSizes[glow] * 2;
 
-            btCanvasBlitMirroredQuarters(
-                src + FloraPetalPictures[glow], FLORA_GLOW_X, FLORA_GLOW_Y, glowSize);
+            btCanvasBlitMirroredQuarters(src + FloraPetalPictures[glow],
+                                         FLORA_GLOW_X,
+                                         FLORA_GLOW_Y,
+                                         glowSize);
         }
         // Flora fades in from white, a level a tick.
         shown = tick - FLORA_APPEAR_TICK;
         if (shown < FLORA_FADE_IN_TICKS)
         {
-            Uint16 *resource = syResourceGetTableEntry(RESOURCE_GREEN_HAIRED_MAIDEN_TILES);
+            Uint16 *resource =
+                syResourceGetTableEntry(RESOURCE_GREEN_HAIRED_MAIDEN_TILES);
 
             for (i = 0; i != FLORA_COLORS; i++, resource++)
             {
@@ -383,7 +412,8 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                 }
                 FLORA_STATE->palette[i] = RGB(r, g, b);
             }
-            syWordsCopyEntry((void *)OBJ_PLTT, FloraSpritePalettes, FLORA_COLORS * 2);
+            syWordsCopyEntry(
+                (void *)OBJ_PLTT, FloraSpritePalettes, FLORA_COLORS * 2);
         }
         if (shown < FLORA_FLASH_TICKS)
         {
@@ -397,9 +427,9 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
         place.groundHeight = 0;
         dx                 = 0;
         place.height       = toFIXED(255);
-        // Flora circles about (152, 44), 24 pixels out across and 20 up and down, then drifts left
-        // and down; from tick 222 she trembles and the sky shakes, and as she leaves she flies up
-        // and away to the right.
+        // Flora circles about (152, 44), 24 pixels out across and 20 up and
+        // down, then drifts left and down; from tick 222 she trembles and the
+        // sky shakes, and as she leaves she flies up and away to the right.
         if (tick <= 119)
         {
             posX = sySin(TRIG_TURN * 205 / 256) * 24 + toFIXED(152);
@@ -479,19 +509,25 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                 place.x = posX + toFIXED(i % FLORA_FIGURE_COLUMNS * 32 + dx);
                 place.y = posY + toFIXED(i / FLORA_FIGURE_COLUMNS * 32 + dy);
                 fdRenderApplyProjectedPlacementStub(
-                    state->sprites[i], sySpritePlacementValues(&place), (Sint32 *)&floraScale, 0);
+                    state->sprites[i],
+                    sySpritePlacementValues(&place),
+                    (Sint32 *)&floraScale,
+                    0);
             }
         }
-        // Petals 0 to 5 blow along paths of their own, each a few straight runs in pixels a tick,
-        // and are put away off the screen as Flora appears. Petal 0 comes in from the right edge
-        // at y 48, falls down and left until tick 47, rises up and left until 79, then blows back
-        // right. Petal 1 starts at (16, 32) on tick 28 and drifts down and right; petals 2 and 3
-        // start at the left edge on tick 50, at y 124 and 108, and blow right, rising and dipping;
-        // petal 4 starts at (16, 32) on tick 60, falls steeply right until 82, then blows right;
-        // petal 5 starts at (144, 32) on tick 86 and falls.
+        // Petals 0 to 5 blow along paths of their own, each a few straight runs
+        // in pixels a tick, and are put away off the screen as Flora appears.
+        // Petal 0 comes in from the right edge at y 48, falls down and left
+        // until tick 47, rises up and left until 79, then blows back right.
+        // Petal 1 starts at (16, 32) on tick 28 and drifts down and right;
+        // petals 2 and 3 start at the left edge on tick 50, at y 124 and 108,
+        // and blow right, rising and dipping; petal 4 starts at (16, 32) on
+        // tick 60, falls steeply right until 82, then blows right; petal 5
+        // starts at (144, 32) on tick 86 and falls.
         for (i = 0; i != FLORA_PETAL_COUNT; i++)
         {
-            Sint32 launchTick = FLORA_LAUNCH_TICK - FLORA_PATH_PETALS * 2 + i * 2;
+            Sint32 launchTick =
+                FLORA_LAUNCH_TICK - FLORA_PATH_PETALS * 2 + i * 2;
 
             if (i == 0)
             {
@@ -663,9 +699,9 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
             }
             else if (i < FLORA_BURST_PETAL)
             {
-                // Petals 6 to 15 wait off the screen; then each streams down and to the left from
-                // Flora's hand, and starts again from there each time it leaves the screen, until
-                // she leaves.
+                // Petals 6 to 15 wait off the screen; then each streams down
+                // and to the left from Flora's hand, and starts again from
+                // there each time it leaves the screen, until she leaves.
                 if (tick == 0)
                 {
                     FLORA_STATE->x[i] = toFIXED(248);
@@ -673,30 +709,35 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                 }
                 else if (tick == launchTick)
                 {
-                    FLORA_STATE->x[i]         = toFIXED(syRandom() & 7) + toFIXED(92);
-                    FLORA_STATE->y[i]         = toFIXED(syRandom() & 7) + toFIXED(104);
-                    FLORA_STATE->velocityX[i] = (syRandom() & TRIG_ANGLE_MASK) * 12 - toFIXED(12);
+                    FLORA_STATE->x[i] = toFIXED(syRandom() & 7) + toFIXED(92);
+                    FLORA_STATE->y[i] = toFIXED(syRandom() & 7) + toFIXED(104);
+                    FLORA_STATE->velocityX[i] =
+                        (syRandom() & TRIG_ANGLE_MASK) * 12 - toFIXED(12);
                     FLORA_STATE->velocityY[i] = toFIXED(4);
                 }
                 else if (tick >= launchTick)
                 {
-                    if (FLORA_STATE->x[i] >= -toFIXED(16) && FLORA_STATE->y[i] <= toFIXED(168))
+                    if (FLORA_STATE->x[i] >= -toFIXED(16)
+                        && FLORA_STATE->y[i] <= toFIXED(168))
                     {
                         FLORA_STATE->x[i] += FLORA_STATE->velocityX[i];
                         FLORA_STATE->y[i] += FLORA_STATE->velocityY[i];
                     }
                     else if (tick < FLORA_LEAVE_TICK)
                     {
-                        FLORA_STATE->x[i] = toFIXED(syRandom() & 7) + toFIXED(92);
-                        FLORA_STATE->y[i] = toFIXED(syRandom() & 7) + toFIXED(104);
+                        FLORA_STATE->x[i] =
+                            toFIXED(syRandom() & 7) + toFIXED(92);
+                        FLORA_STATE->y[i] =
+                            toFIXED(syRandom() & 7) + toFIXED(104);
                     }
                 }
             }
             else if (i < FLORA_PETAL_COUNT)
             {
-                // Petals 16 to 31 burst out in every direction as Flora appears and again from her
-                // hand as she leaves, at 1 to 3 pixels a tick (in 8.8), slowing until they are put
-                // away off the screen.
+                // Petals 16 to 31 burst out in every direction as Flora appears
+                // and again from her hand as she leaves, at 1 to 3 pixels a
+                // tick (in 8.8), slowing until they are put away off the
+                // screen.
                 if (tick == 0)
                 {
                     FLORA_STATE->x[i] = toFIXED(248);
@@ -704,31 +745,34 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                 }
                 else if (tick == FLORA_APPEAR_TICK)
                 {
-                    Uint32 a                  = syRandom() & TRIG_ANGLE_MASK;
-                    Sint32 speed              = ((syRandom() & 255) << 1) + Q_8_8(1);
+                    Uint32 a          = syRandom() & TRIG_ANGLE_MASK;
+                    Sint32 speed      = ((syRandom() & 255) << 1) + Q_8_8(1);
 
-                    FLORA_STATE->x[i]         = toFIXED(syRandom() & 7) + toFIXED(168);
-                    FLORA_STATE->y[i]         = toFIXED(syRandom() & 7) + toFIXED(92);
+                    FLORA_STATE->x[i] = toFIXED(syRandom() & 7) + toFIXED(168);
+                    FLORA_STATE->y[i] = toFIXED(syRandom() & 7) + toFIXED(92);
                     FLORA_STATE->velocityX[i] = sySin(a) * speed / Q_8_8(1);
                     FLORA_STATE->velocityY[i] = syCos(a) * speed / Q_8_8(1);
                 }
                 else if (tick == FLORA_LEAVE_TICK)
                 {
-                    Uint32 a                  = syRandom() & TRIG_ANGLE_MASK;
-                    Sint32 speed              = ((syRandom() & 255) << 1) + Q_8_8(1);
+                    Uint32 a          = syRandom() & TRIG_ANGLE_MASK;
+                    Sint32 speed      = ((syRandom() & 255) << 1) + Q_8_8(1);
 
-                    FLORA_STATE->x[i]         = toFIXED(syRandom() & 7) + toFIXED(92);
-                    FLORA_STATE->y[i]         = toFIXED(syRandom() & 7) + toFIXED(104);
+                    FLORA_STATE->x[i] = toFIXED(syRandom() & 7) + toFIXED(92);
+                    FLORA_STATE->y[i] = toFIXED(syRandom() & 7) + toFIXED(104);
                     FLORA_STATE->velocityX[i] = sySin(a) * speed / Q_8_8(1);
                     FLORA_STATE->velocityY[i] = syCos(a) * speed / Q_8_8(1);
                 }
                 else if (tick >= FLORA_APPEAR_TICK)
                 {
-                    FLORA_STATE->x[i]         += FLORA_STATE->velocityX[i];
-                    FLORA_STATE->y[i]         += FLORA_STATE->velocityY[i];
-                    FLORA_STATE->velocityX[i]  = FLORA_STATE->velocityX[i] * 63 / DAMPING_SCALE;
-                    FLORA_STATE->velocityY[i]  = FLORA_STATE->velocityY[i] * 63 / DAMPING_SCALE;
-                    if ((Uint32)(FLORA_STATE->velocityX[i] + toFIXED(1) - 1) <= 2 * (toFIXED(1) - 1)
+                    FLORA_STATE->x[i] += FLORA_STATE->velocityX[i];
+                    FLORA_STATE->y[i] += FLORA_STATE->velocityY[i];
+                    FLORA_STATE->velocityX[i] =
+                        FLORA_STATE->velocityX[i] * 63 / DAMPING_SCALE;
+                    FLORA_STATE->velocityY[i] =
+                        FLORA_STATE->velocityY[i] * 63 / DAMPING_SCALE;
+                    if ((Uint32)(FLORA_STATE->velocityX[i] + toFIXED(1) - 1)
+                            <= 2 * (toFIXED(1) - 1)
                         && (Uint32)(FLORA_STATE->velocityY[i] + toFIXED(1) - 1)
                                <= 2 * (toFIXED(1) - 1))
                     {
@@ -737,17 +781,19 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                     }
                 }
             }
-            // Each petal tumbles, those on paths an eighth of a picture a tick and the rest half a
-            // picture.
+            // Each petal tumbles, those on paths an eighth of a picture a tick
+            // and the rest half a picture.
             if (i < FLORA_PATH_PETALS)
             {
                 FLORA_PETAL_PHASE(i) =
-                    (FLORA_PETAL_PHASE(i) + FLORA_PHASE_ONE / 8) % (FLORA_PETAL_PICTURE_COUNT << 8);
+                    (FLORA_PETAL_PHASE(i) + FLORA_PHASE_ONE / 8)
+                    % (FLORA_PETAL_PICTURE_COUNT << 8);
             }
             else
             {
                 FLORA_PETAL_PHASE(i) =
-                    (FLORA_PETAL_PHASE(i) + FLORA_PHASE_ONE / 2) % (FLORA_PETAL_PICTURE_COUNT << 8);
+                    (FLORA_PETAL_PHASE(i) + FLORA_PHASE_ONE / 2)
+                    % (FLORA_PETAL_PICTURE_COUNT << 8);
             }
             ((SPR *)state->sprites[FLORA_PETAL_SPRITES + i])->image.tile =
                 FLORA_STATE->tiles[FLORA_PETAL_PHASE(i) >> 8];
@@ -756,10 +802,11 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
         {
             place.x = FLORA_STATE->x[i] - toFIXED(FLORA_PETAL_SIZE / 2);
             place.y = FLORA_STATE->y[i] - toFIXED(FLORA_PETAL_SIZE / 2);
-            fdRenderApplyProjectedPlacementStub(state->sprites[FLORA_PETAL_SPRITES + i],
-                                                sySpritePlacementValues(&place),
-                                                (Sint32 *)&floraScale,
-                                                0);
+            fdRenderApplyProjectedPlacementStub(
+                state->sprites[FLORA_PETAL_SPRITES + i],
+                sySpritePlacementValues(&place),
+                (Sint32 *)&floraScale,
+                0);
         }
         if (tick == FLORA_APPEAR_TICK + 2)
         {
@@ -774,8 +821,8 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
         model->texture    = &texture;
         model->mesh       = BattleEffectLargeSquareMesh;
         model->vertices   = vertices;
-        // Each ring of light grows an eighth of its size a tick as it turns, and fades from its
-        // eighth tick.
+        // Each ring of light grows an eighth of its size a tick as it turns,
+        // and fades from its eighth tick.
         for (i = 0; i != FLORA_LIGHT_RINGS; i++)
         {
             Sint32 age = tick - FloraBloomTicks[i];
@@ -793,13 +840,15 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                 if (shade > MODEL_SHADE_INVISIBLE)
                 {
                     syInitMatrix();
-                    syTranslate(toFIXED(FloraBloomX[i]), toFIXED(FloraBloomY[i]), 0);
+                    syTranslate(
+                        toFIXED(FloraBloomX[i]), toFIXED(FloraBloomY[i]), 0);
                     syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                     syRotZ(FloraBloomRolls[i]);
                     syRotX(FloraBloomPitches[i]);
                     syMatrixScaleUniform(scale);
                     syRotY(tick * (TRIG_TURN / 32));
-                    btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
+                    btRenderTransformVertices(
+                        BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
             }
@@ -827,9 +876,9 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
         {
             sySoundPlayStub(SE_POWER_UP);
         }
-        // The ring of motes closes on its centre as it spins; until tick 194 its arms twist and
-        // spread, and from tick 208 the motes of each arm shrink into the centre one by one, the
-        // outermost first.
+        // The ring of motes closes on its centre as it spins; until tick 194
+        // its arms twist and spread, and from tick 208 the motes of each arm
+        // shrink into the centre one by one, the outermost first.
         if ((Uint32)(tick - FLORA_RING_TICK) < FLORA_RING_TICKS)
         {
             Sint32 ringRadius = 80 - (tick - FLORA_RING_TICK) / 2;
@@ -846,11 +895,14 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
             }
             spin  += TRIG_TURN / 4096;
             angle += spin;
-            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                EFFECT_CLIP_BOUNDS,
+                                BLITTER_ADDITIVE);
             draw[1] = RamHeapSlots->ramCodePaired;
             for (i = 0; i != FLORA_RING_MOTES; i++)
             {
-                Sint32 a      = (i / FLORA_ARM_MOTES) * (TRIG_TURN / FLORA_RING_ARMS);
+                Sint32 a =
+                    (i / FLORA_ARM_MOTES) * (TRIG_TURN / FLORA_RING_ARMS);
                 Sint32 m      = i % FLORA_ARM_MOTES;
                 Sint32 b      = m * twist;
                 Sint32 radius = ringRadius + m * spread / 30;
@@ -935,8 +987,10 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
             innerY  = FLORA_RING_Y - 4 - driftY;
             for (i = 0; i != FLORA_WHEEL_DOTS; i++)
             {
-                ringPoint.x     = FIXEDtoINT(sySin(i * (TRIG_TURN / FLORA_WHEEL_DOTS)) * radius);
-                ringPoint.y     = FIXEDtoINT(syCos(i * (TRIG_TURN / FLORA_WHEEL_DOTS)) * radius);
+                ringPoint.x = FIXEDtoINT(
+                    sySin(i * (TRIG_TURN / FLORA_WHEEL_DOTS)) * radius);
+                ringPoint.y = FIXEDtoINT(
+                    syCos(i * (TRIG_TURN / FLORA_WHEEL_DOTS)) * radius);
                 ringPoint.depth = 0;
                 btEffectPosProjectPoint(&ringPoint, &ringScreen);
                 ringScreen.x >>= 1;
@@ -952,7 +1006,8 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                     btEffectDrawClippedCanvasLine(x1, y1 + 1, x2, y2 + 1, glow);
                 }
             }
-            // An echo of the wheel spreads from it and fades until Flora leaves.
+            // An echo of the wheel spreads from it and fades until Flora
+            // leaves.
             if ((Uint32)(tick - 228) <= FLORA_LEAVE_TICK - 228)
             {
                 Sint32 x1b;
@@ -966,10 +1021,10 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                 dot[1] = level;
                 for (i = 0; i != FLORA_WHEEL_DOTS; i++)
                 {
-                    fadeRingPoint.x =
-                        FIXEDtoINT(sySin(i * (TRIG_TURN / FLORA_WHEEL_DOTS)) * radius);
-                    fadeRingPoint.y =
-                        FIXEDtoINT(syCos(i * (TRIG_TURN / FLORA_WHEEL_DOTS)) * radius);
+                    fadeRingPoint.x = FIXEDtoINT(
+                        sySin(i * (TRIG_TURN / FLORA_WHEEL_DOTS)) * radius);
+                    fadeRingPoint.y = FIXEDtoINT(
+                        syCos(i * (TRIG_TURN / FLORA_WHEEL_DOTS)) * radius);
                     fadeRingPoint.depth = 0;
                     btEffectPosProjectPoint(&fadeRingPoint, &fadeRingScreen);
                     fadeRingScreen.x >>= 1;
@@ -981,8 +1036,10 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                     draw[0](canvas, dot, x2b - 1, y2b - 1, 1, 2);
                     if ((i & (FLORA_WHEEL_DOTS / FLORA_WHEEL_SPOKES - 1)) == 0)
                     {
-                        btEffectDrawClippedCanvasLine(x1b, y1b, x2b, y2b, level);
-                        btEffectDrawClippedCanvasLine(x1b, y1b + 1, x2b, y2b + 1, level);
+                        btEffectDrawClippedCanvasLine(
+                            x1b, y1b, x2b, y2b, level);
+                        btEffectDrawClippedCanvasLine(
+                            x1b, y1b + 1, x2b, y2b + 1, level);
                     }
                 }
             }
@@ -1027,8 +1084,8 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
         syDecompressTaggedLZ(resource, SheetOf(state));
         // From here petals points at the storm's petal pictures.
         petals = state->sheet + FLORA_STORM_PICTURES;
-        // Each 8x8 tile of the petal's pictures, two pixels a byte, is unpacked to a byte a pixel
-        // at its place in its 16x16 picture.
+        // Each 8x8 tile of the petal's pictures, two pixels a byte, is unpacked
+        // to a byte a pixel at its place in its 16x16 picture.
         i      = 0;
         for (picture = 0; picture != FLORA_PETAL_PICTURE_COUNT; picture++)
         {
@@ -1048,8 +1105,8 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                     {
                         for (pair = 0; pair != 4; pair++)
                         {
-                            rightPixel                    = state->sheet[i] >> 4 & 0xf;
-                            petals[offset + pair * 2]     = state->sheet[i] & 0xf;
+                            rightPixel = state->sheet[i] >> 4 & 0xf;
+                            petals[offset + pair * 2] = state->sheet[i] & 0xf;
                             petals[offset + pair * 2 + 1] = rightPixel;
                             i++;
                         }
@@ -1082,13 +1139,14 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
         {
             if (tick > i)
             {
-                draw[0](canvas,
-                        state->sheet + FLORA_STORM_PICTURES
-                            + (petal->variant / 4 % FLORA_PETAL_PICTURE_COUNT << 8),
-                        FIXED_INTEGER_PART(petal->x) - 4,
-                        FIXED_INTEGER_PART(petal->y),
-                        FLORA_PETAL_SIZE,
-                        FLORA_PETAL_SIZE);
+                draw[0](
+                    canvas,
+                    state->sheet + FLORA_STORM_PICTURES
+                        + (petal->variant / 4 % FLORA_PETAL_PICTURE_COUNT << 8),
+                    FIXED_INTEGER_PART(petal->x) - 4,
+                    FIXED_INTEGER_PART(petal->y),
+                    FLORA_PETAL_SIZE,
+                    FLORA_PETAL_SIZE);
                 btParticleAdvanceWithGravity2D(petal, PARTICLE_DAMPING_NONE, 0);
                 petal->velocityX += -toFIXED(1) / 16;
                 petal->variant++;
@@ -1098,7 +1156,8 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
         {
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         }
-        if ((Uint32)(tick - (FLORA_STORM_DAMAGE_TICK + 1)) <= FLORA_STORM_HIT_TICKS)
+        if ((Uint32)(tick - (FLORA_STORM_DAMAGE_TICK + 1))
+            <= FLORA_STORM_HIT_TICKS)
         {
             for (i = 0; i != args->targetCount; i++)
             {
@@ -1109,8 +1168,10 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                     hitTimer->variant = FLORA_HIT_INTERVAL;
                     state->shakeFrame = 4;
                     sySoundPlayStub(SE_IMPACT);
-                    btMotionApplyKnockbackStub(args->targets[i], KNOCKBACK_NUDGE);
-                    btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
+                    btMotionApplyKnockbackStub(args->targets[i],
+                                               KNOCKBACK_NUDGE);
+                    btEffectTintBattler(
+                        args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
                 }
             }
         }
@@ -1120,10 +1181,11 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
 
-// Unused: nothing calls it. Sends a unit outward: unless it is the Fusion Dragon or one of three of
-// the Doom Dragon's forms, it moves 15 pixels further out on its own side, hopping if it stands
-// under 10 pixels up; every unit then falls under a gravity of 0.6 pixels a tick without bouncing,
-// and takes its damage pose.
+// Unused: nothing calls it. Sends a unit outward: unless it is the Fusion
+// Dragon or one of three of the Doom Dragon's forms, it moves 15 pixels further
+// out on its own side, hopping if it stands under 10 pixels up; every unit then
+// falls under a gravity of 0.6 pixels a tick without bouncing, and takes its
+// damage pose.
 UNUSED void btEffectStartActorMotionOutward(Sint32 id)
 {
     BATTLE_OBJECT *slot;
@@ -1134,8 +1196,8 @@ UNUSED void btEffectStartActorMotionOutward(Sint32 id)
     slot   = btObjectGetStub(id);
     object = slot->object;
     enemy  = gmUnitGet(id)->enemyId;
-    if (enemy != ENEMY_FUSION_DRAGON && enemy != ENEMY_DOOM_DRAGON_A && enemy != ENEMY_DOOM_DRAGON_E
-        && enemy != ENEMY_DOOM_DRAGON_H)
+    if (enemy != ENEMY_FUSION_DRAGON && enemy != ENEMY_DOOM_DRAGON_A
+        && enemy != ENEMY_DOOM_DRAGON_E && enemy != ENEMY_DOOM_DRAGON_H)
     {
         object->acceleration = toFIXED(2);
         object->speedLimit   = toFIXED(8);
@@ -1158,20 +1220,21 @@ UNUSED void btEffectStartActorMotionOutward(Sint32 id)
 // Of the particles set up, the first SABRE_DANCE_BLADES are drawn.
 #define SABRE_DANCE_PARTICLES    32
 #define SABRE_DANCE_BLADES       8
-// The target is struck SABRE_DANCE_HITS times, SABRE_DANCE_HIT_INTERVAL ticks apart from
-// SABRE_DANCE_FIRST_HIT; the blades turn and fall on it at SABRE_DANCE_FALL_TICK, and the last
-// strike shows the damage.
+// The target is struck SABRE_DANCE_HITS times, SABRE_DANCE_HIT_INTERVAL ticks
+// apart from SABRE_DANCE_FIRST_HIT; the blades turn and fall on it at
+// SABRE_DANCE_FALL_TICK, and the last strike shows the damage.
 #define SABRE_DANCE_HITS         8
 #define SABRE_DANCE_FIRST_HIT    20
 #define SABRE_DANCE_HIT_INTERVAL 6
 #define SABRE_DANCE_FALL_TICK    80
 #define SABRE_DANCE_LAST_HIT     90
 
-// Dancing blades. The canvas is moved over the target. Eight pairs of crossed blades rise spinning
-// from below it, and the target is struck eight times, six ticks apart from tick 20: each strike
-// shakes the screen, flashes the target and knocks it up. At tick 80 the blades turn point down in
-// a fan above the target and plunge into it; the last strike, at tick 90, lets the battle show the
-// damage.
+// Dancing blades. The canvas is moved over the target. Eight pairs of crossed
+// blades rise spinning from below it, and the target is struck eight times, six
+// ticks apart from tick 20: each strike shakes the screen, flashes the target
+// and knocks it up. At tick 80 the blades turn point down in a fan above the
+// target and plunge into it; the last strike, at tick 90, lets the battle show
+// the damage.
 //
 // Abilities: Sabre Dance.
 void btEffectRunSabreDance(BATTLE_EFFECT_PARM *args)
@@ -1187,7 +1250,8 @@ void btEffectRunSabreDance(BATTLE_EFFECT_PARM *args)
     Sint32               strikeTick;
 
     btEffectStartCanvasLayer(0);
-    btResourceLoadAndDecompress(RESOURCE_CROSSED_DAGGERS_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_CROSSED_DAGGERS_SHEET, state->sheet, 1, 1);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
     REG_BLDCNT = 0;
     sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
@@ -1200,19 +1264,21 @@ void btEffectRunSabreDance(BATTLE_EFFECT_PARM *args)
 
     for (tick = 0; tick != SABRE_DANCE_TICKS; tick++)
     {
-        // The first tick lines the blades up below the canvas, each spinning the other way from its
-        // neighbour.
+        // The first tick lines the blades up below the canvas, each spinning
+        // the other way from its neighbour.
         if (tick == 0)
         {
             FIXED  y;
-            // FAKEMATCH(temporary): zero, a local holding the blades' first velocityX and variant.
+            // FAKEMATCH(temporary): zero, a local holding the blades' first
+            // velocityX and variant.
             Sint32 zero;
 
             for (i = 0, zero = 0, y = toFIXED(128), blade = state->particles;
                  i != SABRE_DANCE_PARTICLES;
                  i++, blade++)
             {
-                SET_POSITION(blade, INTtoFIXED((syRandom() & 63) + 32), y, syRandom());
+                SET_POSITION(
+                    blade, INTtoFIXED((syRandom() & 63) + 32), y, syRandom());
                 blade->velocityX = zero;
                 blade->velocityY = -((syRandom() & 31) + 32) << 10;
                 blade->velocityZ = (syRandom() & 0x3ff) + toFIXED(1) / 64;
@@ -1232,16 +1298,20 @@ void btEffectRunSabreDance(BATTLE_EFFECT_PARM *args)
             {
                 state->shakeFrame = 4;
                 sySoundPlayStub(SE_IMPACT);
-                btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 6);
-                btEffectStartActorMotion(args->targets[0], 1, 0, 0, toFIXED(3), 100);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 6);
+                btEffectStartActorMotion(
+                    args->targets[0], 1, 0, 0, toFIXED(3), 100);
             }
         }
         if (tick == SABRE_DANCE_LAST_HIT)
         {
             state->shakeFrame = 4;
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 10);
-            btEffectStartActorMotion(args->targets[0], 1, 0, 0, toFIXED(3), 100);
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 10);
+            btEffectStartActorMotion(
+                args->targets[0], 1, 0, 0, toFIXED(3), 100);
         }
 
         // One textured quad, drawn once for each pair of blades.
@@ -1255,20 +1325,22 @@ void btEffectRunSabreDance(BATTLE_EFFECT_PARM *args)
         quad->kind        = MODEL_SHADED;
         quad->mesh        = SabreDanceDaggerMesh;
         quad->vertices    = vertices;
-        for (i = 0, blade = state->particles; i != SABRE_DANCE_BLADES; i++, blade++)
+        for (i = 0, blade = state->particles; i != SABRE_DANCE_BLADES;
+             i++, blade++)
         {
-            // The fall: from 48 pixels above the canvas, fanned out by angle and closing on the
-            // middle.
+            // The fall: from 48 pixels above the canvas, fanned out by angle
+            // and closing on the middle.
             if (tick == SABRE_DANCE_FALL_TICK)
             {
                 Sint32 angle;
                 Sint32 drift;
 
-                blade->y = -toFIXED(48);
-                angle    = i * (TRIG_TURN / 64) + (syRandom() & 0x3ff) - TRIG_TURN * 9 / 128;
-                blade->x = angle * (toFIXED(1) / 64) + toFIXED(64);
-                blade->z = angle;
-                drift    = -angle << 5;
+                blade->y         = -toFIXED(48);
+                angle            = i * (TRIG_TURN / 64) + (syRandom() & 0x3ff)
+                                 - TRIG_TURN * 9 / 128;
+                blade->x         = angle * (toFIXED(1) / 64) + toFIXED(64);
+                blade->z         = angle;
+                drift            = -angle << 5;
                 blade->velocityY = toFIXED(12);
                 blade->velocityX = drift;
                 blade->velocityZ = 0;
@@ -1282,7 +1354,8 @@ void btEffectRunSabreDance(BATTLE_EFFECT_PARM *args)
             if (tick >= SABRE_DANCE_FALL_TICK)
                 btParticleAdvanceWithGravity3D(blade, PARTICLE_DAMPING_NONE, 0);
             else
-                btParticleAdvanceWithGravity3D(blade, PARTICLE_DAMPING_NONE, -toFIXED(1) / 16);
+                btParticleAdvanceWithGravity3D(
+                    blade, PARTICLE_DAMPING_NONE, -toFIXED(1) / 16);
         }
         syHeapRelease(quad);
         syHeapRelease(vertices);
@@ -1297,7 +1370,8 @@ void btEffectRunSabreDance(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-// Puts every sprite of a battler at OBJ priority `priority`, unless it is fading out.
+// Puts every sprite of a battler at OBJ priority `priority`, unless it is
+// fading out.
 void btObjectSetSpritePriority(Sint32 objectId, Sint32 priority)
 {
     BATTLE_OBJECT *slot = btObjectGetStub(objectId);
@@ -1311,27 +1385,29 @@ void btObjectSetSpritePriority(Sint32 objectId, Sint32 priority)
     }
 }
 
-// Backstab's length; the caster leaps at the foe at BACKSTAB_LEAP_TICK and strikes at
-// BACKSTAB_STRIKE_TICK.
+// Backstab's length; the caster leaps at the foe at BACKSTAB_LEAP_TICK and
+// strikes at BACKSTAB_STRIKE_TICK.
 #define BACKSTAB_TICKS       60
 #define BACKSTAB_LEAP_TICK   16
 #define BACKSTAB_STRIKE_TICK 32
-// Of the puffs of smoke set up, the first SMOKE_DRAWN rise, each through SmokeSheet's six pictures,
-// four ticks each.
+// Of the puffs of smoke set up, the first SMOKE_DRAWN rise, each through
+// SmokeSheet's six pictures, four ticks each.
 #define SMOKE_COUNT          32
 #define SMOKE_DRAWN          24
-// Sixteen pink stars burst from the target for BACKSTAB_STAR_TICKS, each through PinkStarSheet's
-// six STAR_SIZE square pictures, which are decoded after the smoke's.
+// Sixteen pink stars burst from the target for BACKSTAB_STAR_TICKS, each
+// through PinkStarSheet's six STAR_SIZE square pictures, which are decoded
+// after the smoke's.
 #define STAR_COUNT           16
 #define STAR_SIZE            16
 #define STAR_PICTURE_COUNT   6
 #define STAR_PICTURES        16000
 #define BACKSTAB_STAR_TICKS  24
 
-// A pink star burst. Smoke puffs from the caster for its first 24 ticks while the caster stands
-// just past the target; at tick 16 it leaps at the target, and at tick 32 the palette turns pink,
-// the caster lands beside the target, which is knocked back and flashes, and sixteen pink stars
-// burst from it for 24 ticks. The battle keeps the sprites' priorities as the effect sets them
+// A pink star burst. Smoke puffs from the caster for its first 24 ticks while
+// the caster stands just past the target; at tick 16 it leaps at the target,
+// and at tick 32 the palette turns pink, the caster lands beside the target,
+// which is knocked back and flashes, and sixteen pink stars burst from it for
+// 24 ticks. The battle keeps the sprites' priorities as the effect sets them
 // throughout.
 //
 // Abilities: Backstab.
@@ -1355,9 +1431,11 @@ void btEffectRunBackstab(BATTLE_EFFECT_PARM *args)
     canvas = RamHeapSlots->battleCanvas;
     btEffectStartCanvasLayer(0);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    btResourceLoadAndDecompress(RESOURCE_PINK_STAR_SHEET, state->sheet + STAR_PICTURES, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_PINK_STAR_SHEET, state->sheet + STAR_PICTURES, 1, 0);
     btResourceLoadAndDecompress(RESOURCE_SMOKE_SHEET, state->sheet, 1, 1);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     draw[0] = RamHeapSlots->ramCode;
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
@@ -1391,9 +1469,9 @@ void btEffectRunBackstab(BATTLE_EFFECT_PARM *args)
             sySoundPlayStub(SE_WHOOSH);
         }
 
-        // The smoke rises through its six 24x48 pictures, slowing; the caster starts 160 percent of
-        // the way out to the target. DEAD: always true, as tick counts up from 0; the ROM keeps the
-        // test.
+        // The smoke rises through its six 24x48 pictures, slowing; the caster
+        // starts 160 percent of the way out to the target. DEAD: always true,
+        // as tick counts up from 0; the ROM keeps the test.
         if (tick >= 0)
         {
             PARTICLE *puff;
@@ -1403,7 +1481,9 @@ void btEffectRunBackstab(BATTLE_EFFECT_PARM *args)
                 if (tick >= i / 8 && puff->variant < SMOKE_PUFF_TICKS)
                 {
                     draw[0](canvas,
-                            state->sheet + (puff->variant / 4) * PICTURE_BYTES(SMOKE_PUFF),
+                            state->sheet
+                                + (puff->variant / 4)
+                                      * PICTURE_BYTES(SMOKE_PUFF),
                             FIXED_INTEGER_PART(puff->x) - SMOKE_PUFF_WIDTH / 2,
                             FIXED_INTEGER_PART(puff->y) - SMOKE_PUFF_HEIGHT / 2,
                             SMOKE_PUFF_WIDTH,
@@ -1426,8 +1506,8 @@ void btEffectRunBackstab(BATTLE_EFFECT_PARM *args)
             casterObject->velocityY = toFIXED(7);
         }
 
-        // The strike: pink palette, the caster lands at 120 percent and the target is pushed to 80,
-        // and the stars burst upward from it.
+        // The strike: pink palette, the caster lands at 120 percent and the
+        // target is pushed to 80, and the stars burst upward from it.
         if (tick == BACKSTAB_STRIKE_TICK)
         {
             syWordsCopyEntry((void *)BG_PLTT,
@@ -1438,7 +1518,9 @@ void btEffectRunBackstab(BATTLE_EFFECT_PARM *args)
             targetObject->x     = targetObject->x * 80 / 100;
             casterObject->angle = targetObject->angle;
             btEffectPosProjectScaledBattler(args->targets[0], &target);
-            for (i = 0, particle = &state->particles[SMOKE_COUNT]; i != STAR_COUNT; i++, particle++)
+            for (i = 0, particle = &state->particles[SMOKE_COUNT];
+                 i != STAR_COUNT;
+                 i++, particle++)
             {
                 Sint32 angle;
                 Sint32 speed;
@@ -1453,22 +1535,27 @@ void btEffectRunBackstab(BATTLE_EFFECT_PARM *args)
             }
             state->shakeFrame = 4;
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
-            btEffectStartActorMotion(args->targets[0], 1, toFIXED(8), toFIXED(20), toFIXED(6), 10);
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
+            btEffectStartActorMotion(
+                args->targets[0], 1, toFIXED(8), toFIXED(20), toFIXED(6), 10);
         }
 
         // The stars twinkle through their six pictures as they fly.
-        if (tick >= BACKSTAB_STRIKE_TICK && tick < BACKSTAB_STRIKE_TICK + BACKSTAB_STAR_TICKS)
+        if (tick >= BACKSTAB_STRIKE_TICK
+            && tick < BACKSTAB_STRIKE_TICK + BACKSTAB_STAR_TICKS)
         {
             PARTICLE *star;
 
-            for (i = 0, star = &state->particles[SMOKE_COUNT]; i != STAR_COUNT; i++, star++)
+            for (i = 0, star = &state->particles[SMOKE_COUNT]; i != STAR_COUNT;
+                 i++, star++)
             {
                 if (star->variant >= 0)
                 {
                     draw[0](canvas,
                             state->sheet + STAR_PICTURES
-                                + (((tick + i) / 4) % STAR_PICTURE_COUNT) * (STAR_SIZE * STAR_SIZE),
+                                + (((tick + i) / 4) % STAR_PICTURE_COUNT)
+                                      * (STAR_SIZE * STAR_SIZE),
                             FIXED_INTEGER_PART(star->x) - STAR_SIZE / 2,
                             FIXED_INTEGER_PART(star->y) - STAR_SIZE / 2,
                             STAR_SIZE,

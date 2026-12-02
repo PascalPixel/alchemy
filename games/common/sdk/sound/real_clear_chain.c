@@ -1,10 +1,11 @@
-// RealClearChain, the driver's ClearChain (MPLAY_JUMP_CLEAR_CHAIN): takes a note off its track's
-// list of notes.
+// RealClearChain, the driver's ClearChain (MPLAY_JUMP_CLEAR_CHAIN): takes a
+// note off its track's list of notes.
 
 #include "sdk/sound_driver.h"
 
-// Unlinks the note from its track's list, the list's head moving on when the note is first in it,
-// and leaves the note without a track. A note already off a list is left as it is.
+// Unlinks the note from its track's list, the list's head moving on when the
+// note is first in it, and leaves the note without a track. A note already off
+// a list is left as it is.
 void RealClearChain(struct SoundChannel *note)
 {
     struct MusicPlayerTrack *track = note->track;

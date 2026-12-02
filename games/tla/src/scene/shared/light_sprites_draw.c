@@ -1,6 +1,6 @@
-// The glow sprites: 16 pixels square, or 32 by 64 with LightSpritesLarge, in 256 colours, each
-// frame of the glow 8 tiles on from the last. Both stand on their actor, LIGHT_LEFT pixels to its
-// left.
+// The glow sprites: 16 pixels square, or 32 by 64 with LightSpritesLarge, in
+// 256 colours, each frame of the glow 8 tiles on from the last. Both stand on
+// their actor, LIGHT_LEFT pixels to its left.
 #define LIGHT_SMALL_SIZE   16
 #define LIGHT_LARGE_HEIGHT 64
 #define LIGHT_LEFT         8
@@ -42,14 +42,16 @@ void scLightSpritesDraw(void)
                 actorY  = FIXEDtoINT(screenY);
                 screenX = actorX - LIGHT_LEFT;
                 screenY = actorY - LIGHT_SMALL_SIZE;
-                if ((Uint32)(actorX + 7) > 334 || screenY <= -LIGHT_SMALL_SIZE || screenY > 239)
+                if ((Uint32)(actorX + 7) > 334 || screenY <= -LIGHT_SMALL_SIZE
+                    || screenY > 239)
                     continue;
                 screenX &= OBJ_X_MASK;
                 screenY &= OBJ_Y_MASK;
                 word     = (Uint32 *)oam;
                 *word++  = 0;
-                *word++  = screenY | OBJ_X(screenX) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
-                *word    = (tile + frame * 8) | OBJ_PRIORITY(2);
+                *word++ =
+                    screenY | OBJ_X(screenX) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
+                *word = (tile + frame * 8) | OBJ_PRIORITY(2);
                 if (LightSpritePriority == -1)
                     oam->priority = fdActorGetSpritePriority(actor);
                 else
@@ -65,14 +67,16 @@ void scLightSpritesDraw(void)
                 actorY  = FIXEDtoINT(screenY);
                 screenX = actorX - LIGHT_LEFT;
                 screenY = actorY - LIGHT_LARGE_HEIGHT;
-                if ((Uint32)(actorX + 23) > 350 || screenY <= -LIGHT_LARGE_HEIGHT || screenY > 175)
+                if ((Uint32)(actorX + 23) > 350
+                    || screenY <= -LIGHT_LARGE_HEIGHT || screenY > 175)
                     continue;
                 screenX &= OBJ_X_MASK;
                 screenY &= OBJ_Y_MASK;
                 word     = (Uint32 *)oam;
                 *word++  = 0;
-                *word++  = screenY | OBJ_X(screenX) | OBJ_SIZE_32X64 | OBJ_256_COLORS;
-                *word    = (tile + frame * 8) | OBJ_PRIORITY(2);
+                *word++ =
+                    screenY | OBJ_X(screenX) | OBJ_SIZE_32X64 | OBJ_256_COLORS;
+                *word = (tile + frame * 8) | OBJ_PRIORITY(2);
                 if (LightSpritePriority == -1)
                     oam->priority = fdActorGetSpritePriority(actor);
                 else

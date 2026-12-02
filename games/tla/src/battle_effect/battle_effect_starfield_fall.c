@@ -1,18 +1,18 @@
-// Meteor and Outer Space; the summons' formations and the burst they end in; brightening the
-// background's colours; and an unused knockback and an unused copy of Nereid. Part of
-// battle_effect.c.
+// Meteor and Outer Space; the summons' formations and the burst they end in;
+// brightening the background's colours; and an unused knockback and an unused
+// copy of Nereid. Part of battle_effect.c.
 
 // The starfield fall's modes (btEffectRunStarfieldFall).
 typedef enum STARFIELD_FALL_MODE
 {
-    STARFIELD_FALL_METEOR, // one spawned sprite falls
-    // the user leaps, and two animated sprites fall in the lightning bolt's colours
-    STARFIELD_FALL_OUTER_SPACE
+    STARFIELD_FALL_METEOR,     // one spawned sprite falls
+    STARFIELD_FALL_OUTER_SPACE // the user leaps, and two animated sprites fall
+                               // in the lightning bolt's colours
 } STARFIELD_FALL_MODE;
 
-// Unused: nothing calls it. Knocks a unit back: unless it is the Fusion Dragon or one of three of
-// the Doom Dragon's forms, it leaps back to 130 to 193 percent of its place's x, then takes its
-// damage pose.
+// Unused: nothing calls it. Knocks a unit back: unless it is the Fusion Dragon
+// or one of three of the Doom Dragon's forms, it leaps back to 130 to 193
+// percent of its place's x, then takes its damage pose.
 UNUSED void btEffectStartActorMotionRandomDistance(Sint32 id)
 {
     BATTLE_OBJECT *slot;
@@ -22,8 +22,8 @@ UNUSED void btEffectStartActorMotionRandomDistance(Sint32 id)
     slot   = btObjectGetStub(id);
     object = slot->object;
     enemy  = gmUnitGet(id)->enemyId;
-    if (enemy != ENEMY_FUSION_DRAGON && enemy != ENEMY_DOOM_DRAGON_A && enemy != ENEMY_DOOM_DRAGON_E
-        && enemy != ENEMY_DOOM_DRAGON_H)
+    if (enemy != ENEMY_FUSION_DRAGON && enemy != ENEMY_DOOM_DRAGON_A
+        && enemy != ENEMY_DOOM_DRAGON_E && enemy != ENEMY_DOOM_DRAGON_H)
     {
         Sint32 percent       = (syRandom() & 63) + 130;
 
@@ -31,7 +31,8 @@ UNUSED void btEffectStartActorMotionRandomDistance(Sint32 id)
         object->speedLimit   = toFIXED(10);
         object->velocityY    = toFIXED(3) / 2;
         fdActorStartIdleStub(object);
-        fdActorSetMoveTargetStub(object, slot->anchorX * percent / 100, 0, slot->anchorZ);
+        fdActorSetMoveTargetStub(
+            object, slot->anchorX * percent / 100, 0, slot->anchorZ);
     }
     object->verticalMotionStrength = toFIXED(3) / 5;
     object->verticalMotionPhase    = 0;
@@ -39,9 +40,10 @@ UNUSED void btEffectStartActorMotionRandomDistance(Sint32 id)
     fdActorSelectAnimationStub(object, POSE_DAMAGE);
 }
 
-// Unused: nothing reaches it (no handler, summon case or call). A second copy of btEffectRunNereid,
-// with its names: Nereid rides in on her turtle over rising waves, columns of water and spray rise
-// over the targets, and she bursts away.
+// Unused: nothing reaches it (no handler, summon case or call). A second copy
+// of btEffectRunNereid, with its names: Nereid rides in on her turtle over
+// rising waves, columns of water and spray rise over the targets, and she
+// bursts away.
 UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
 {
     DRAW_RECTANGLE       draw[2];
@@ -59,14 +61,19 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
 
     // The spray's colours and pictures, the column of water and the motes.
     palette = syResourceGetTableEntry(RESOURCE_WATER_SPRAY_SHEET);
-    syDMAXCopy(palette, (void *)BG_PLTT, DMA_COPY_WORDS(SHEET_PALETTE_BYTES / 4), REG_DMA3);
+    syDMAXCopy(palette,
+               (void *)BG_PLTT,
+               DMA_COPY_WORDS(SHEET_PALETTE_BYTES / 4),
+               REG_DMA3);
     palette += SHEET_PALETTE_BYTES;
     syDecompressTaggedLZ(palette, state->sheet);
     palette  = syResourceGetTableEntry(RESOURCE_FIRE_PILLAR_SHEET_A);
     palette += SHEET_PALETTE_BYTES;
     syDecompressTaggedLZ(palette, state->sheet + NEREID_COLUMN_PICTURE);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET), graphics);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
+                         graphics);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     {
         VECTOR2   focus;
         VECTOR2   velocity;
@@ -84,8 +91,8 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
         velocity.x = -toFIXED(16);
         velocity.y = -toFIXED(4);
         EFFECT_FREE_PARTICLES(k, state->particles, 64);
-        // DEAD: particles NEREID_UNREAD_FIRST on get a place and delay nothing reads; the ROM keeps
-        // the stores.
+        // DEAD: particles NEREID_UNREAD_FIRST on get a place and delay nothing
+        // reads; the ROM keeps the stores.
         for (k = 0; k != NEREID_UNREAD_COUNT; k++)
         {
             point          = &state->particles[NEREID_UNREAD_FIRST + k];
@@ -102,7 +109,8 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
 
         for (tick = 0; tick != NEREID_TICKS; tick++)
         {
-            if ((PerWork.repeat & (KEY_A | KEY_B)) && tick > NEREID_COLUMNS_TICK && tick < 98)
+            if ((PerWork.repeat & (KEY_A | KEY_B)) && tick > NEREID_COLUMNS_TICK
+                && tick < 98)
                 tick = 98;
             if (tick == 120)
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
@@ -120,7 +128,8 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
                 if (focus.x < toFIXED(120))
                     velocity.x += toFIXED(1) / 2;
             }
-            btEffectPlaceFormationSprites(SUMMON_FORMATION_NEREID, focus.x, focus.y);
+            btEffectPlaceFormationSprites(
+                SUMMON_FORMATION_NEREID, focus.x, focus.y);
 
             // Drops burst up among the targets.
             if (tick == 28)
@@ -130,11 +139,11 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
                     drop = &drops[k];
                     if (drop->variant == -1)
                     {
-                        Sint32 radius   = syRandom() & 63;
-                        Sint32 angle    = syRandom() & TRIG_ANGLE_MASK;
+                        Sint32 radius = syRandom() & 63;
+                        Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
 
-                        drop->x         = ((sySin(angle) * radius) >> 3) + toFIXED(32);
-                        drop->y         = ((syCos(angle) * radius) >> 2) + toFIXED(96);
+                        drop->x = ((sySin(angle) * radius) >> 3) + toFIXED(32);
+                        drop->y = ((syCos(angle) * radius) >> 2) + toFIXED(96);
                         drop->velocityX = ((syRandom() & 63) - 32) << 14;
                         drop->velocityY = (-(syRandom() & 63) - 8) << 13;
                         drop->variant   = 0;
@@ -150,11 +159,11 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
                     drop = &drops[k];
                     if (drop->variant == -1)
                     {
-                        Sint32 radius   = syRandom() & 63;
-                        Sint32 angle    = syRandom() & TRIG_ANGLE_MASK;
+                        Sint32 radius = syRandom() & 63;
+                        Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
 
-                        drop->x         = ((sySin(angle) * radius) >> 3) + toFIXED(32);
-                        drop->y         = ((syCos(angle) * radius) >> 2) + toFIXED(96);
+                        drop->x = ((sySin(angle) * radius) >> 3) + toFIXED(32);
+                        drop->y = ((syCos(angle) * radius) >> 2) + toFIXED(96);
                         drop->velocityX = ((syRandom() & 63) - 32) << 14;
                         drop->velocityY = (-(syRandom() & 63) - 8) << 13;
                         drop->variant   = 0;
@@ -176,12 +185,14 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
             {
                 for (k = 0; k != NEREID_COLUMNS; k++)
                 {
-                    Sint32 span = (tick * 16 - 256 + k * 25) % FIRE_PILLAR_HEIGHT;
+                    Sint32 span =
+                        (tick * 16 - 256 + k * 25) % FIRE_PILLAR_HEIGHT;
 
                     draw[0](canvas,
                             state->sheet + NEREID_COLUMN_PICTURE,
                             NereidCopyColumns[k * 2] - FIRE_PILLAR_WIDTH / 2,
-                            NereidCopyColumns[k * 2 + 1] - span - FIRE_PILLAR_HEIGHT,
+                            NereidCopyColumns[k * 2 + 1] - span
+                                - FIRE_PILLAR_HEIGHT,
                             FIRE_PILLAR_WIDTH,
                             FIRE_PILLAR_HEIGHT);
                     draw[0](canvas,
@@ -199,14 +210,16 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
                 for (k = 0; k != 5; k++)
                     draw[0](canvas,
                             state->sheet,
-                            k * WATER_WAVE_WIDTH + ((tick / 4) & 31) - WATER_WAVE_WIDTH,
+                            k * WATER_WAVE_WIDTH + ((tick / 4) & 31)
+                                - WATER_WAVE_WIDTH,
                             120 - rise,
                             WATER_WAVE_WIDTH,
                             WATER_WAVE_HEIGHT);
             }
 
-            // Drops swell as they clear: they fall under gravity until tick 80, then rise away, and
-            // a falling drop that sinks into the waves is freed.
+            // Drops swell as they clear: they fall under gravity until tick 80,
+            // then rise away, and a falling drop that sinks into the waves is
+            // freed.
             for (k = 0; k != NEREID_DROPS; k++)
             {
                 drop = &drops[k];
@@ -241,12 +254,14 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
                     drop->velocityX = drop->velocityX * 62 / DAMPING_SCALE;
                     drop->velocityY = drop->velocityY * 62 / DAMPING_SCALE;
                     drop->variant++;
-                    if (drop->velocityY > 0 && FIXED_INTEGER_PART(drop->y) > NEREID_WAVES_Y)
+                    if (drop->velocityY > 0
+                        && FIXED_INTEGER_PART(drop->y) > NEREID_WAVES_Y)
                         drop->variant = -1;
                 }
             }
 
-            // The targets bounce and flash white every twelve ticks from tick 30.
+            // The targets bounce and flash white every twelve ticks from tick
+            // 30.
             if (tick < NEREID_COLUMNS_END_TICK)
             {
                 for (k = 0; k != args->targetCount; k++)
@@ -257,16 +272,24 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
 
                         if (phase == 0)
                         {
-                            MOTION_OBJECT *target = btObjectGetStub(args->targets[k])->object;
+                            MOTION_OBJECT *target =
+                                btObjectGetStub(args->targets[k])->object;
 
-                            btEffectTintBattler(
-                                args->targets[k], SPRITE_COLOR_WHITE, POSE_DAMAGE, TINT_KEEP, 0);
-                            target->velocityY              = toFIXED(9) / 2;
-                            target->verticalMotionStrength = BATTLE_UNIT_GRAVITY;
+                            btEffectTintBattler(args->targets[k],
+                                                SPRITE_COLOR_WHITE,
+                                                POSE_DAMAGE,
+                                                TINT_KEEP,
+                                                0);
+                            target->velocityY = toFIXED(9) / 2;
+                            target->verticalMotionStrength =
+                                BATTLE_UNIT_GRAVITY;
                         }
                         if (phase == 6)
-                            btEffectTintBattler(
-                                args->targets[k], SPRITE_COLOR_NORMAL, POSE_DAMAGE, TINT_KEEP, 0);
+                            btEffectTintBattler(args->targets[k],
+                                                SPRITE_COLOR_NORMAL,
+                                                POSE_DAMAGE,
+                                                TINT_KEEP,
+                                                0);
                     }
                 }
             }
@@ -289,8 +312,8 @@ extern const SCALE SummonFormationLargeScale;
 // The grid formations' sprites stand this many pixels apart.
 #define FORMATION_SPACING 32
 
-// Arranges state->sprites in a formation (SUMMON_FORMATION); x and z are its origin in 16.16
-// pixels.
+// Arranges state->sprites in a formation (SUMMON_FORMATION); x and z are its
+// origin in 16.16 pixels.
 void btEffectPlaceFormationSprites(Sint32 formation, Sint32 x, Sint32 z)
 {
     BATTLE_EFFECT_STATE *state  = RamHeapSlots->battleEffect;
@@ -310,7 +333,8 @@ void btEffectPlaceFormationSprites(Sint32 formation, Sint32 x, Sint32 z)
             {
                 pos[0] = toFIXED((i % 3) * FORMATION_SPACING) + x;
                 pos[2] = toFIXED((i / 3) * FORMATION_SPACING) + z;
-                fdRenderApplyProjectedPlacementStub(*objects++, pos, &normal.x, 0);
+                fdRenderApplyProjectedPlacementStub(
+                    *objects++, pos, &normal.x, 0);
             }
             break;
         case SUMMON_FORMATION_MOLOCH:
@@ -318,7 +342,8 @@ void btEffectPlaceFormationSprites(Sint32 formation, Sint32 x, Sint32 z)
             {
                 pos[0] = toFIXED((i % 4) * FORMATION_SPACING) + x;
                 pos[2] = toFIXED((i / 4) * FORMATION_SPACING) + z;
-                fdRenderApplyProjectedPlacementStub(state->sprites[i], pos, &normal.x, 0);
+                fdRenderApplyProjectedPlacementStub(
+                    state->sprites[i], pos, &normal.x, 0);
             }
             break;
         case SUMMON_FORMATION_NEREID:
@@ -326,7 +351,8 @@ void btEffectPlaceFormationSprites(Sint32 formation, Sint32 x, Sint32 z)
             {
                 pos[0] = toFIXED(SummonFormationNereidX[i]) + x - toFIXED(16);
                 pos[2] = toFIXED(SummonFormationNereidZ[i]) + z - toFIXED(32);
-                fdRenderApplyProjectedPlacementStub(state->sprites[i], pos, &normal.x, 0);
+                fdRenderApplyProjectedPlacementStub(
+                    state->sprites[i], pos, &normal.x, 0);
             }
             break;
         case SUMMON_FORMATION_CYBELE:
@@ -334,7 +360,8 @@ void btEffectPlaceFormationSprites(Sint32 formation, Sint32 x, Sint32 z)
             {
                 pos[0] = toFIXED(SummonFormationCybeleX[i]) + x + toFIXED(16);
                 pos[2] = toFIXED(SummonFormationCybeleZ[i]) + z;
-                fdRenderApplyProjectedPlacementStub(state->sprites[i], pos, &normal.x, 0);
+                fdRenderApplyProjectedPlacementStub(
+                    state->sprites[i], pos, &normal.x, 0);
             }
             break;
         case SUMMON_FORMATION_TIAMAT_ALTERNATE:
@@ -342,7 +369,8 @@ void btEffectPlaceFormationSprites(Sint32 formation, Sint32 x, Sint32 z)
             {
                 pos[0] = toFIXED(SummonFormationTiamatAlternateX[i]) + x;
                 pos[2] = toFIXED(SummonFormationTiamatAlternateZ[i]) + z;
-                fdRenderApplyProjectedPlacementStub(state->sprites[i], pos, &normal.x, 0);
+                fdRenderApplyProjectedPlacementStub(
+                    state->sprites[i], pos, &normal.x, 0);
             }
             break;
         case SUMMON_FORMATION_TIAMAT:
@@ -350,7 +378,8 @@ void btEffectPlaceFormationSprites(Sint32 formation, Sint32 x, Sint32 z)
             {
                 pos[0] = toFIXED(SummonFormationTiamatX[i]) + x;
                 pos[2] = toFIXED(SummonFormationTiamatZ[i]) + z;
-                fdRenderApplyProjectedPlacementStub(state->sprites[i], pos, &big.x, 0);
+                fdRenderApplyProjectedPlacementStub(
+                    state->sprites[i], pos, &big.x, 0);
             }
             break;
         case SUMMON_FORMATION_MEGAERA:
@@ -358,7 +387,8 @@ void btEffectPlaceFormationSprites(Sint32 formation, Sint32 x, Sint32 z)
             {
                 pos[0] = toFIXED(SummonFormationMegaeraX[i]) + x;
                 pos[2] = toFIXED(SummonFormationMegaeraZ[i]) + z;
-                fdRenderApplyProjectedPlacementStub(state->sprites[i], pos, &normal.x, 0);
+                fdRenderApplyProjectedPlacementStub(
+                    state->sprites[i], pos, &normal.x, 0);
             }
             break;
     }
@@ -388,8 +418,8 @@ void btEffectPlaceFormationSprites(Sint32 formation, Sint32 x, Sint32 z)
 // A spark shrinks a size each time this many ticks of its life run out.
 #define IMPACT_BURST_SHRINK_TICKS    16
 
-// Opens an impact flash and scatters sparks and fragments, keeping the effect's sprites in
-// formation for the first 36 ticks.
+// Opens an impact flash and scatters sparks and fragments, keeping the effect's
+// sprites in formation for the first 36 ticks.
 void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
 {
     BATTLE_EFFECT_STATE *state;
@@ -410,10 +440,12 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
     x          /= 2;
     REG_BG2PA   = Q_8_8(0.5);
     REG_BG2X    = 0;
-    REG_BLDCNT  = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BLDCNT  = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+                | BLDCNT_TGT2_ALL;
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     maxBlend = RamHeapSlots->ramCode;
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     additive = RamHeapSlots->ramCodePaired;
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_FLARE_SHEET, state->sheet, 1, 0);
@@ -487,14 +519,17 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
 #else
             maxBlend(canvas,
                      state->sheet + ImpactBurstPictures[picture],
-                     (FIXEDtoINT(x)) - ((width = ImpactBurstPictureWidths[picture]) >> 1),
-                     (FIXEDtoINT(y)) - ((height = ImpactBurstPictureHeights[picture]) >> 1),
+                     (FIXEDtoINT(x))
+                         - ((width = ImpactBurstPictureWidths[picture]) >> 1),
+                     (FIXEDtoINT(y))
+                         - ((height = ImpactBurstPictureHeights[picture]) >> 1),
                      width,
                      height);
 #endif
         }
 
-        for (i = 0, p = state->particles; i != IMPACT_BURST_DRAWN_LARGE; i++, p++)
+        for (i = 0, p = state->particles; i != IMPACT_BURST_DRAWN_LARGE;
+             i++, p++)
         {
             if (tick > i / 2 && p->variant > 0)
             {
@@ -530,7 +565,8 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
 
         for (i = 0; i != IMPACT_BURST_FRAGMENTS; i++)
         {
-            PARTICLE *shard = &state->particles[IMPACT_BURST_FIRST_FRAGMENT + i];
+            PARTICLE *shard =
+                &state->particles[IMPACT_BURST_FIRST_FRAGMENT + i];
 
             if (tick >= 36 && tick <= 63)
             {
@@ -543,7 +579,8 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
                 px      = FIXED_INTEGER_PART(shard->x);
                 py      = FIXED_INTEGER_PART(shard->y);
                 maxBlend(canvas,
-                         state->sheet + picture * PICTURE_BYTES(IMPACT_BURST_FRAGMENT)
+                         state->sheet
+                             + picture * PICTURE_BYTES(IMPACT_BURST_FRAGMENT)
                              + IMPACT_BURST_SHARD_PICTURES,
                          px - IMPACT_BURST_FRAGMENT_WIDTH / 2,
                          py - IMPACT_BURST_FRAGMENT_HEIGHT / 2,
@@ -562,9 +599,11 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
     EFFECT_RELEASE_BLITTERS();
 }
 
-// Brightens background colours 1 to 63 by a step in each channel, or darkens them by a negative
-// one.
-void btPaletteBrightenBgEntries(Sint32 blueDelta, Sint32 greenDelta, Sint32 redDelta)
+// Brightens background colours 1 to 63 by a step in each channel, or darkens
+// them by a negative one.
+void btPaletteBrightenBgEntries(Sint32 blueDelta,
+                                Sint32 greenDelta,
+                                Sint32 redDelta)
 {
     Uint16 *color = (Uint16 *)&BG_PLTT_COLOR(0, 1);
     Sint32  i;
@@ -594,9 +633,11 @@ void btPaletteBrightenBgEntries(Sint32 blueDelta, Sint32 greenDelta, Sint32 redD
     }
 }
 
-// Brightens the battle background's colours, BG palettes 6 to 13, by a step in each channel, or
-// darkens them by a negative one.
-void btPaletteBrightenBattleBg(Sint32 redDelta, Sint32 greenDelta, Sint32 blueDelta)
+// Brightens the battle background's colours, BG palettes 6 to 13, by a step in
+// each channel, or darkens them by a negative one.
+void btPaletteBrightenBattleBg(Sint32 redDelta,
+                               Sint32 greenDelta,
+                               Sint32 blueDelta)
 {
     Uint16 *color = (Uint16 *)&BG_PLTT_COLOR(6, 0);
     Sint32  i;
@@ -626,8 +667,11 @@ void btPaletteBrightenBattleBg(Sint32 redDelta, Sint32 greenDelta, Sint32 blueDe
     }
 }
 
-// As btPaletteBrightenBattleBg, from the battle background's own colours as the battle keeps them.
-void btPaletteBrightenSavedBattleBg(Sint32 redDelta, Sint32 greenDelta, Sint32 blueDelta)
+// As btPaletteBrightenBattleBg, from the battle background's own colours as the
+// battle keeps them.
+void btPaletteBrightenSavedBattleBg(Sint32 redDelta,
+                                    Sint32 greenDelta,
+                                    Sint32 blueDelta)
 {
     Uint16 *color = (Uint16 *)&BG_PLTT_COLOR(6, 0);
     Uint16 *src   = RamHeapSlots->battleState->palette;
@@ -674,8 +718,8 @@ void btEffectArmPaletteHBlankDMA(void)
                (volatile Uint32 *)channel);
 }
 
-// The battle dissolves into a starfield and a meteor falls through it in flames among falling
-// fireballs, then bursts in embers and flashes.
+// The battle dissolves into a starfield and a meteor falls through it in flames
+// among falling fireballs, then bursts in embers and flashes.
 //
 // Abilities: Meteor.
 void btEffectRunMeteor(BATTLE_EFFECT_PARM *args)
@@ -683,8 +727,9 @@ void btEffectRunMeteor(BATTLE_EFFECT_PARM *args)
     btEffectRunStarfieldFall(args, STARFIELD_FALL_METEOR);
 }
 
-// The Fusion Dragon leaps out of sight and falls back through a starfield in flames, then bursts in
-// embers and flashes, all in the lightning bolt's colours.
+// The Fusion Dragon leaps out of sight and falls back through a starfield in
+// flames, then bursts in embers and flashes, all in the lightning bolt's
+// colours.
 //
 // Abilities: Outer Space, the Fusion Dragon's.
 void btEffectRunOuterSpace(BATTLE_EFFECT_PARM *args)
@@ -698,9 +743,10 @@ void btEffectRunOuterSpace(BATTLE_EFFECT_PARM *args)
 // The burst's tick the damage is told from.
 #define STARFIELD_FALL_DAMAGE_TICK     48
 
-// The pictures in FlameSheetB (RESOURCE_FLAME_SHEET_B), each starting where the one before ends:
-// six flames, then three large and three small glows, each glow brighter at its centre than the one
-// before. The fall draws only the six and the brightest glow of each size.
+// The pictures in FlameSheetB (RESOURCE_FLAME_SHEET_B), each starting where the
+// one before ends: six flames, then three large and three small glows, each
+// glow brighter at its centre than the one before. The fall draws only the six
+// and the brightest glow of each size.
 #define STARFIELD_FALL_FLAME_SIZE      32
 #define STARFIELD_FALL_LARGE_GLOW_SIZE 24
 #define STARFIELD_FALL_SMALL_GLOW_SIZE 8
@@ -708,19 +754,19 @@ void btEffectRunOuterSpace(BATTLE_EFFECT_PARM *args)
 // Where each picture begins in FlameSheetB, in bytes.
 typedef enum FLAME_SHEET_B_PICTURE
 {
-    // The six 32x32 flames, in a row
-    STARFIELD_FALL_FLAMES     = 0,
+    STARFIELD_FALL_FLAMES     = 0, // The six 32x32 flames, in a row
     // The brightest 24x24 glow
     STARFIELD_FALL_LARGE_GLOW = STARFIELD_FALL_FLAMES
-                              + 6 * STARFIELD_FALL_FLAME_SIZE * STARFIELD_FALL_FLAME_SIZE
-                              + 2 * STARFIELD_FALL_LARGE_GLOW_SIZE * STARFIELD_FALL_LARGE_GLOW_SIZE,
+        + 6 * STARFIELD_FALL_FLAME_SIZE * STARFIELD_FALL_FLAME_SIZE
+        + 2 * STARFIELD_FALL_LARGE_GLOW_SIZE * STARFIELD_FALL_LARGE_GLOW_SIZE,
     // The brightest 8x8 glow
     STARFIELD_FALL_SMALL_GLOW = STARFIELD_FALL_LARGE_GLOW
-                              + STARFIELD_FALL_LARGE_GLOW_SIZE * STARFIELD_FALL_LARGE_GLOW_SIZE
-                              + 2 * STARFIELD_FALL_SMALL_GLOW_SIZE * STARFIELD_FALL_SMALL_GLOW_SIZE
+        + STARFIELD_FALL_LARGE_GLOW_SIZE * STARFIELD_FALL_LARGE_GLOW_SIZE
+        + 2 * STARFIELD_FALL_SMALL_GLOW_SIZE * STARFIELD_FALL_SMALL_GLOW_SIZE
 } FLAME_SHEET_B_PICTURE;
 
-// The burst's flashes in PARTICLES, then its embers, and how many of each it draws.
+// The burst's flashes in PARTICLES, then its embers, and how many of each it
+// draws.
 #define STARFIELD_FALL_FLASHES          128
 #define STARFIELD_FALL_EMBER_COUNT      512
 #define STARFIELD_FALL_EMBERS           (&PARTICLES[STARFIELD_FALL_FLASHES])
@@ -731,20 +777,21 @@ typedef enum FLAME_SHEET_B_PICTURE
 #define STARFIELD_FALL_LANDINGS         16
 // The starfield's stars.
 #define STARFIELD_FALL_STARS            256
-// How far down each column's ragged edge starts: the dissolve sweeps the picture's rows and this
-// many more.
+// How far down each column's ragged edge starts: the dissolve sweeps the
+// picture's rows and this many more.
 #define STARFIELD_FALL_RAGGED_EDGE      64
 // The backdrop's glow turns blue, and later green, once its level passes these.
 #define STARFIELD_FALL_GLOW_BLUE_LEVEL  32
 #define STARFIELD_FALL_GLOW_GREEN_LEVEL 80
-// The burst's flashes rise from this tick on, three more a tick, and the background brightens from
-// STARFIELD_FALL_BRIGHTEN_DELAY ticks after it.
+// The burst's flashes rise from this tick on, three more a tick, and the
+// background brightens from STARFIELD_FALL_BRIGHTEN_DELAY ticks after it.
 #define STARFIELD_FALL_FLASH_TICK       16
 #define STARFIELD_FALL_BRIGHTEN_DELAY   20
 // The blast sprite sheet's flash pictures, each shown two ticks.
 #define STARFIELD_FALL_FLASH_PICTURES   7
-// An ember's depth is held between these: the nearest are drawn at STARFIELD_FALL_EMBER_SIZE_MAX,
-// each STARFIELD_FALL_EMBER_DEPTH_STEP deeper a size smaller.
+// An ember's depth is held between these: the nearest are drawn at
+// STARFIELD_FALL_EMBER_SIZE_MAX, each STARFIELD_FALL_EMBER_DEPTH_STEP deeper a
+// size smaller.
 #define STARFIELD_FALL_EMBER_SIZE_MAX   9
 #define STARFIELD_FALL_EMBER_NEAR       160
 #define STARFIELD_FALL_EMBER_FAR        799
@@ -764,13 +811,14 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     BATTLE_EFFECT_STATE *state;
 
     // Starts a landing where a fireball reaches the ground; it is never drawn.
-    void                 btParticleStreamsSpawnLanding(Sint32 x, Sint32 y, Sint32 velocityX)
+    void btParticleStreamsSpawnLanding(Sint32 x, Sint32 y, Sint32 velocityX)
     {
         Sint32 i;
 
         for (i = 0; i != STARFIELD_FALL_LANDINGS; i++)
         {
-            PARTICLE *landing = &state->particles[STARFIELD_FALL_FLAME_COUNT + i];
+            PARTICLE *landing =
+                &state->particles[STARFIELD_FALL_FLAME_COUNT + i];
 
             if (landing->variant == -1)
             {
@@ -814,8 +862,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     state  = RamHeapSlots->battleEffect;
     EFFECT_START_NARROW_CANVAS(BGCNT_WRAP);
 
-    // In Outer Space the Fusion Dragon leaps out of sight. The fall then drifts rightward
-    // (direction 1) when the party casts it, else leftward (-1).
+    // In Outer Space the Fusion Dragon leaps out of sight. The fall then drifts
+    // rightward (direction 1) when the party casts it, else leftward (-1).
     direction = mode;
     if (direction == STARFIELD_FALL_OUTER_SPACE)
     {
@@ -846,7 +894,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         for (i = 0; i != 2; i++)
         {
-            SPR *sprite = fdSpriteCreateStub(SPRITE_BATTLE_FUSION_DRAGON + i * SPRITE_SECOND_PART);
+            SPR *sprite       = fdSpriteCreateStub(SPRITE_BATTLE_FUSION_DRAGON
+                                                   + i * SPRITE_SECOND_PART);
 
             state->sprites[i] = sprite;
             if (sprite != 0)
@@ -870,13 +919,15 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     // BG1's picture all colour 1, black, for the dissolve to erase.
     IWRAM_FILL_WORDS(RamMapMetatileBuffer, 256 * 128, CANVAS_FILL_WORD(1));
-    syWordsCopy((void *)BG_CHAR_BLOCK(2), RamMapMetatileBuffer, BATTLE_BACKGROUND_BYTES);
+    syWordsCopy((void *)BG_CHAR_BLOCK(2),
+                RamMapMetatileBuffer,
+                BATTLE_BACKGROUND_BYTES);
     sySynch(1);
     REG_BLDCNT = 0;
     REG_BG2PA  = Q_8_8(1);
     REG_BG1CNT = BGCNT_256_COLORS | BGCNT_SCREEN_BASE(31);
-    REG_BG2CNT = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7)
-               | BGCNT_WRAP;
+    REG_BG2CNT = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(7) | BGCNT_WRAP;
 
     // The stars: pale colours scattered over the canvas.
     for (i = 0; i != SHEET_PALETTE_COLORS - 1; i++)
@@ -891,9 +942,9 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     for (i = 0; i != STARFIELD_FALL_STARS; i++)
     {
-        Sint32 x                                     = syRandom() & (CANVAS_SIZE - 1);
-        Sint32 y                                     = syRandom() & (CANVAS_SIZE - 1);
-        Sint32 shade                                 = (syRandom() & 63) + 64;
+        Sint32 x     = syRandom() & (CANVAS_SIZE - 1);
+        Sint32 y     = syRandom() & (CANVAS_SIZE - 1);
+        Sint32 shade = (syRandom() & 63) + 64;
 
         ((Uint8 *)canvas)[CANVAS_PIXEL_OFFSET(x, y)] = shade;
     }
@@ -912,7 +963,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     sySetEvent(btEffectAdvanceBg2OnInterval, EVENT_PASS_VBLANK_FIRST);
     sySetEvent(btEffectTransferFullScreenImage, EVENT_PASS_VBLANK);
 
-    // Each column starts at its own random row, and the rows go faster and faster.
+    // Each column starts at its own random row, and the rows go faster and
+    // faster.
     for (i = 0; i != ARRAY_COUNT(offsets); i++)
         offsets[i] = syRandom() & (STARFIELD_FALL_RAGGED_EDGE - 1);
     {
@@ -934,7 +986,9 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                     if (y >= 0)
                         if (y <= 127)
-                            RamMapMetatileBuffer[((y / 8 * 32 + x / 8) * 8 + (y & 7)) * 8
+                            RamMapMetatileBuffer[((y / 8 * 32 + x / 8) * 8
+                                                  + (y & 7))
+                                                     * 8
                                                  + (x & 7)] = 0;
                 }
             }
@@ -952,8 +1006,11 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
         BgScrollWork[1].x                     = 0;
         BgScrollWork[1].y                     = BATTLE_BACKGROUND_SCROLL_Y;
-        btEffectBuildBlitter(
-            HEAP_SLOT_RAM_CODE, 8, 7, COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y, BLITTER_MAX);
+        btEffectBuildBlitter(HEAP_SLOT_RAM_CODE,
+                             8,
+                             7,
+                             COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y,
+                             BLITTER_MAX);
         draw = RamHeapSlots->ramCode;
         EFFECT_SET_TRANSFER(state, transferMode, CANVAS_FILL_WORD(2));
         sySetEvent(btEffectArmPaletteHBlankDMA, EVENT_PASS_VBLANK + 126);
@@ -1007,8 +1064,9 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 hold--;
             }
 
-            // The backdrop: a blue glow that climbs and pales as the fall goes on, over the battle
-            // view. Entry i colours line i + 1: the HBlank DMA writes it after line i.
+            // The backdrop: a blue glow that climbs and pales as the fall goes
+            // on, over the battle view. Entry i colours line i + 1: the HBlank
+            // DMA writes it after line i.
             for (i = 0; i != BATTLE_VIEW_TOP - 1; i++)
                 *line++ = 0;
             for (; i != BATTLE_VIEW_BOTTOM - 1; i++)
@@ -1042,8 +1100,10 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 scale.y     = spriteScale;
                 pos[0]      = toFIXED(x) + toFIXED(80);
                 pos[2]      = toFIXED(64 - y);
-                fdRenderApplyProjectedPlacementStub(state->sprites[0], pos, &scale, 0);
-                fdRenderApplyProjectedPlacementStub(state->sprites[1], pos, &scale, 0);
+                fdRenderApplyProjectedPlacementStub(
+                    state->sprites[0], pos, &scale, 0);
+                fdRenderApplyProjectedPlacementStub(
+                    state->sprites[1], pos, &scale, 0);
             }
             else
             {
@@ -1052,7 +1112,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 scale.y     = spriteScale;
                 pos[0]      = toFIXED(x) + toFIXED(96);
                 pos[2]      = toFIXED(96 - y);
-                fdRenderApplyProjectedPlacementStub(state->sprites[0], pos, &scale, 0);
+                fdRenderApplyProjectedPlacementStub(
+                    state->sprites[0], pos, &scale, 0);
             }
 
             // A new flame below the falling sprite.
@@ -1065,14 +1126,17 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     Sint32 angle   = (syRandom() & 0x7fff) + DEGtoANG(90);
 
                     flame->variant = 0;
-                    flame->x = INTtoFIXED(x + 96) + sySin(angle) * 30 / toFIXED(1) * spriteScale;
-                    flame->y = toFIXED(y) - syCos(angle) * 30 / toFIXED(1) * spriteScale;
+                    flame->x = INTtoFIXED(x + 96)
+                             + sySin(angle) * 30 / toFIXED(1) * spriteScale;
+                    flame->y = toFIXED(y)
+                             - syCos(angle) * 30 / toFIXED(1) * spriteScale;
                     break;
                 }
             }
 
-            // Seven sparks orbit the falling sprite. The orbit's centre is set in screen, which the
-            // burst's embers are later projected into: the tick has no other slot for it.
+            // Seven sparks orbit the falling sprite. The orbit's centre is set
+            // in screen, which the burst's embers are later projected into: the
+            // tick has no other slot for it.
             screen.x     = 0;
             screen.y     = 0;
             screen.depth = toFIXED(512);
@@ -1096,7 +1160,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                      STARFIELD_FALL_SMALL_GLOW_SIZE);
             }
 
-            // Seven fireballs fall; one that reaches the ground becomes a landing.
+            // Seven fireballs fall; one that reaches the ground becomes a
+            // landing.
             if (direction == 1)
                 x = tick / 4 - 16;
             else
@@ -1109,13 +1174,16 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (fireballY <= 93)
                     draw(RamMapMetatileBuffer,
                          state->sheet + STARFIELD_FALL_LARGE_GLOW,
-                         StarfieldFallFireballPoints[i][0] + x - STARFIELD_FALL_LARGE_GLOW_SIZE / 2,
+                         StarfieldFallFireballPoints[i][0] + x
+                             - STARFIELD_FALL_LARGE_GLOW_SIZE / 2,
                          fireballY - STARFIELD_FALL_LARGE_GLOW_SIZE / 2,
                          STARFIELD_FALL_LARGE_GLOW_SIZE,
                          STARFIELD_FALL_LARGE_GLOW_SIZE);
                 else if (fireballY <= 95)
                     btParticleStreamsSpawnLanding(
-                        toFIXED(StarfieldFallFireballPoints[i][0] + x), toFIXED(fireballY), 1);
+                        toFIXED(StarfieldFallFireballPoints[i][0] + x),
+                        toFIXED(fireballY),
+                        1);
             }
 
             for (i = 0; i != STARFIELD_FALL_FLAME_COUNT; i++)
@@ -1128,9 +1196,12 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     draw(RamMapMetatileBuffer,
                          state->sheet + STARFIELD_FALL_FLAMES
                              + flame->variant
-                                   * (STARFIELD_FALL_FLAME_SIZE * STARFIELD_FALL_FLAME_SIZE),
-                         FIXED_INTEGER_PART(flame->x) - STARFIELD_FALL_FLAME_SIZE / 2,
-                         FIXED_INTEGER_PART(flame->y) - STARFIELD_FALL_FLAME_SIZE / 2,
+                                   * (STARFIELD_FALL_FLAME_SIZE
+                                      * STARFIELD_FALL_FLAME_SIZE),
+                         FIXED_INTEGER_PART(flame->x)
+                             - STARFIELD_FALL_FLAME_SIZE / 2,
+                         FIXED_INTEGER_PART(flame->y)
+                             - STARFIELD_FALL_FLAME_SIZE / 2,
                          STARFIELD_FALL_FLAME_SIZE,
                          STARFIELD_FALL_FLAME_SIZE);
                     flame->x -= direction * (toFIXED(5) / 4);
@@ -1160,7 +1231,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     REG_BG2X     = 0;
     REG_BG2Y     = -(BATTLE_VIEW_TOP << 8);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    REG_BG2CNT   = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7) | BGCNT_WRAP;
+    REG_BG2CNT   = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7)
+                 | BGCNT_WRAP;
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw = RamHeapSlots->ramCode;
     btResourceLoadAndDecompress(RESOURCE_BLAST_SHEET, state->sheet, 1, 0);
@@ -1239,22 +1311,26 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (screen.depth > STARFIELD_FALL_EMBER_FAR)
                     screen.depth = STARFIELD_FALL_EMBER_FAR;
                 size = STARFIELD_FALL_EMBER_SIZE_MAX
-                     - (screen.depth - STARFIELD_FALL_EMBER_NEAR) / STARFIELD_FALL_EMBER_DEPTH_STEP;
-                // UB: from depth 736 the size is 0, a picture 0 pixels wide, and its picture is
-                // read from BattleEffectMotePictures[-1]; UBFIX draws the farthest embers at the
-                // smallest size.
+                     - (screen.depth - STARFIELD_FALL_EMBER_NEAR)
+                           / STARFIELD_FALL_EMBER_DEPTH_STEP;
+                // UB: from depth 736 the size is 0, a picture 0 pixels wide,
+                // and its picture is read from BattleEffectMotePictures[-1];
+                // UBFIX draws the farthest embers at the smallest size.
 #if FIX_ZERO_SIZE_EMBER
                 if (size < 1)
                     size = 1;
 #endif
                 draw(canvas,
-                     state->sheet + (BattleEffectMotePictures[size - 1] + (i & 1) * MOTE_SET_BYTES)
+                     state->sheet
+                         + (BattleEffectMotePictures[size - 1]
+                            + (i & 1) * MOTE_SET_BYTES)
                          + STARFIELD_FALL_MOTE_PICTURES,
                      screen.x - size / 2,
                      screen.y - size,
                      size,
                      size * 2);
-                btParticleAdvanceWithGravity3D(ember, PARTICLE_DAMPING_NONE, -toFIXED(1) / 8);
+                btParticleAdvanceWithGravity3D(
+                    ember, PARTICLE_DAMPING_NONE, -toFIXED(1) / 8);
                 if (ember->y <= toFIXED(20))
                 {
                     ember->x = 0;
@@ -1276,7 +1352,9 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
             Sint32    size = rise + 3;
 
             draw(canvas,
-                 state->sheet + (BattleEffectMotePictures[size - 1] + (i & 1) * MOTE_SET_BYTES)
+                 state->sheet
+                     + (BattleEffectMotePictures[size - 1]
+                        + (i & 1) * MOTE_SET_BYTES)
                      + STARFIELD_FALL_MOTE_PICTURES,
                  mote->x - size / 2,
                  mote->y - size,
@@ -1318,7 +1396,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
                 else
                 {
-                    btParticleAdvanceWithGravity3D(flash, PARTICLE_DAMPING_NONE, 1);
+                    btParticleAdvanceWithGravity3D(
+                        flash, PARTICLE_DAMPING_NONE, 1);
                 }
             }
         }
@@ -1338,8 +1417,10 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
             scale.y = dragonScale;
             pos[0]  = toFIXED(x) + toFIXED(96);
             pos[2]  = toFIXED(96 - y);
-            fdRenderApplyProjectedPlacementStub(state->sprites[0], pos, &scale, 0);
-            fdRenderApplyProjectedPlacementStub(state->sprites[1], pos, &scale, 0);
+            fdRenderApplyProjectedPlacementStub(
+                state->sprites[0], pos, &scale, 0);
+            fdRenderApplyProjectedPlacementStub(
+                state->sprites[1], pos, &scale, 0);
         }
         else
         {
@@ -1347,7 +1428,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
             scale.y = grow;
             pos[0]  = toFIXED(x) + toFIXED(96);
             pos[2]  = toFIXED(96 - y);
-            fdRenderApplyProjectedPlacementStub(state->sprites[0], pos, &scale, 0);
+            fdRenderApplyProjectedPlacementStub(
+                state->sprites[0], pos, &scale, 0);
         }
         state->shakeFrame = 1;
         btCameraShake(8, 8);

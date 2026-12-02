@@ -1,45 +1,49 @@
-// The insides of Suhalla's buildings, rooms of timber walls and woven floors laid side by side on
-// one map (SceneIdTimberRoomsA).
+// The insides of Suhalla's buildings, rooms of timber walls and woven floors
+// laid side by side on one map (SceneIdTimberRoomsA).
 //
-// Each room has its own camera box, so the party sees only the one it entered, and the area name
-// follows it:
+// Each room has its own camera box, so the party sees only the one it entered,
+// and the area name follows it:
 //
 // - Suhalla: the inn in the north-west, with its counter, two guest rooms
-//   through doorways at its back and a loft up a ladder; the shop behind
-//   the south-west door; the old couple's house behind the middle door on
-//   the south side; and the house in the south-east corner, whose father
-//   takes in anyone in trouble. The village's exits (SUHALLA_TO_INN,
-//   SUHALLA_TO_SHOP, SUHALLA_TO_HOUSE_SOUTH and
-//   SUHALLA_TO_HOUSE_EAST) lead to the entrances of the same numbers.
+//   through doorways at its back and a loft up a ladder; the shop behind the
+//   south-west door; the old couple's house behind the middle door on the south
+//   side; and the house in the south-east corner, whose father takes in anyone
+//   in trouble. The village's exits (SUHALLA_TO_INN, SUHALLA_TO_SHOP,
+//   SUHALLA_TO_HOUSE_SOUTH and SUHALLA_TO_HOUSE_EAST) lead to the entrances of
+//   the same numbers.
 // - Suhalla Sanctum: rows of stools before the Healer's altar, behind the
-//   arched double door (SUHALLA_TO_SANCTUM). A party defeated in Suhalla
-//   wakes before the Healer (TIMBER_ROOMS_A_SANCTUM_NORTH).
+//   arched double door (SUHALLA_TO_SANCTUM). A party defeated in Suhalla wakes
+//   before the Healer (TIMBER_ROOMS_A_SANCTUM_NORTH).
 //
-// The rooms' people and talk come in two sets, each an actor placement table and a cue table,
-// chosen by FLAG_BABI_SPOKE_AFTER_COLOSSO.
+// The rooms' people and talk come in two sets, each an actor placement table
+// and a cue table, chosen by FLAG_BABI_SPOKE_AFTER_COLOSSO.
 //
-// Before Babi's audience after Colosso the village talks of Lalivero across the Nol River, out of
-// reach under Tolbi's rule.
+// Before Babi's audience after Colosso the village talks of Lalivero across the
+// Nol River, out of reach under Tolbi's rule.
 //
-// After it, two of the soldiers who were escorting Sheba home lie wounded in the beds of the
-// south-east house. Travelers the sandstorms blew back fill the inn, and the old woman half
-// remembers a saying about the death storms.
+// After it, two of the soldiers who were escorting Sheba home lie wounded in
+// the beds of the south-east house. Travelers the sandstorms blew back fill the
+// inn, and the old woman half remembers a saying about the death storms.
 //
-// The two tables agree up to ACTOR_HEALER. The travelers stand off the map until the audience.
+// The two tables agree up to ACTOR_HEALER. The travelers stand off the map
+// until the audience.
 //
-// Walking up toward the wounded soldiers' beds (metatiles (21, 9) to (23, 9)) plays
-// scTimberRoomsAIodemQuestionsWoundedSoldiers once, while Iodem travels with the party and has not
-// yet reached Babi Lighthouse. It sets FLAG_IODEM_MET_WOUNDED_SOLDIERS either way, which Iodem's
-// lines in the Suhalla Desert and at Suhalla Gate read.
+// Walking up toward the wounded soldiers' beds (metatiles (21, 9) to (23, 9))
+// plays scTimberRoomsAIodemQuestionsWoundedSoldiers once, while Iodem travels
+// with the party and has not yet reached Babi Lighthouse. It sets
+// FLAG_IODEM_MET_WOUNDED_SOLDIERS either way, which Iodem's lines in the
+// Suhalla Desert and at Suhalla Gate read.
 //
-// The merchant, the innkeeper and the Healer serve a leader who faces north across their counters,
-// and otherwise talk by the same flag.
+// The merchant, the innkeeper and the Healer serve a leader who faces north
+// across their counters, and otherwise talk by the same flag.
 //
 // The old couple's oven, at the back of their house, holds a Smoke Bomb
-// (FLAG_TIMBER_ROOMS_A_OVEN_SMOKE_BOMB); the oven in the south-east house has mulukhiya soup on.
+// (FLAG_TIMBER_ROOMS_A_OVEN_SMOKE_BOMB); the oven in the south-east house has
+// mulukhiya soup on.
 //
-// Unused: the cactus steak line at the old couple's oven, whose item row always answers first, and
-// the entrance TIMBER_ROOMS_A_SHOP_UNUSED, to which no exit leads.
+// Unused: the cactus steak line at the old couple's oven, whose item row always
+// answers first, and the entrance TIMBER_ROOMS_A_SHOP_UNUSED, to which no exit
+// leads.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -59,56 +63,69 @@ extern CUE               TimberRoomsATriggersAfterColosso[];
 // The actors, numbering the rows of TimberRoomsAActorPlacements and of
 // TimberRoomsAActorPlacementsAfterColosso from ACTOR_FIRST_PLACED.
 //
-// The two tables agree up to ACTOR_HEALER. Where an actor's talk changes after Babi's audience, the
-// note quotes it before.
+// The two tables agree up to ACTOR_HEALER. Where an actor's talk changes after
+// Babi's audience, the note quotes it before.
 typedef enum TIMBER_ROOMS_A_ACTOR_ID
 {
-    // A little girl with orange pigtails (SPRITE_GIRL_WITH_PIGTAILS) in the south-east house, the
-    // daughter of the man who aids anyone in trouble.
+    // A little girl with orange pigtails (SPRITE_GIRL_WITH_PIGTAILS) in the
+    // south-east house, the daughter of the man who aids anyone in trouble.
     //
-    // She says "My father loves people so much, he can't help but aid anyone in trouble."
-    ACTOR_FATHERS_DAUGHTER = ACTOR_FIRST_PLACED,
-    // The man who aids anyone in trouble, a man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR),
-    // in whose house the wounded soldiers lie after the audience.
+    ACTOR_FATHERS_DAUGHTER = ACTOR_FIRST_PLACED, // She says "My father loves
+                                                 // people so much, he can't
+                                                 // help but aid anyone in
+                                                 // trouble."
+    // The man who aids anyone in trouble, a man with brown hair
+    // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), in whose house the wounded soldiers
+    // lie after the audience.
     //
-    // He says "Let me know if you have any problems. I'll do anything I can to help."
-    ACTOR_FATHER_WHO_WANTS_TO_HELP,
-    // A bent old man with a cane (SPRITE_OLD_MAN_WITH_CANE), in the old couple's house. He says
-    // Tolbi probably ignores small villages like Suhalla.
+    ACTOR_FATHER_WHO_WANTS_TO_HELP, // He says "Let me know if you have any
+                                    // problems. I'll do anything I can to
+                                    // help."
+    // A bent old man with a cane (SPRITE_OLD_MAN_WITH_CANE), in the old
+    // couple's house. He says Tolbi probably ignores small villages like
+    // Suhalla.
     //
-    // After the audience he says "Do not approach the large cyclones in the middle of the Suhalla."
-    ACTOR_OLD_MAN_IGNORED_BY_TOLBI,
-    // An old woman with white hair (SPRITE_OLD_WOMAN), in the old couple's house.
+    ACTOR_OLD_MAN_IGNORED_BY_TOLBI, // After the audience he says "Do not
+                                    // approach the large cyclones in the middle
+                                    // of the Suhalla."
+    // An old woman with white hair (SPRITE_OLD_WOMAN), in the old couple's
+    // house.
     //
-    // She says "If you head east across Suhalla, Lalivero is so close you can see it across the Nol
-    // River..." After the audience she half remembers a saying about the death storms.
-    ACTOR_OLD_WOMAN,
-    // A young woman with a brown ponytail (SPRITE_WOMAN_WITH_PONYTAIL), who keeps the shop behind
-    // the south-west door (scTimberRoomsATalkToMerchant).
-    ACTOR_MERCHANT,
-    // A man with dark hair (SPRITE_MAN_WITH_DARK_HAIR), who keeps the inn behind its curved counter
-    // (scTimberRoomsATalkToInnkeeper).
-    ACTOR_INNKEEPER,
-    // A woman at the inn, with red-brown hair in a white apron (SPRITE_WOMAN_IN_PINK_APRON), the
-    // sprite of Kalay's innkeeper's wife.
-    ACTOR_INN_WOMAN,
+    ACTOR_OLD_WOMAN, // She says "If you head east across Suhalla, Lalivero is
+                     // so close you can see it across the Nol River..." After
+                     // the audience she half remembers a saying about the death
+                     // storms.
+    ACTOR_MERCHANT,  // A young woman with a brown ponytail
+                     // (SPRITE_WOMAN_WITH_PONYTAIL), who keeps the shop behind
+                     // the south-west door (scTimberRoomsATalkToMerchant).
+    ACTOR_INNKEEPER, // A man with dark hair (SPRITE_MAN_WITH_DARK_HAIR), who
+                     // keeps the inn behind its curved counter
+                     // (scTimberRoomsATalkToInnkeeper).
+    ACTOR_INN_WOMAN, // A woman at the inn, with red-brown hair in a white apron
+                     // (SPRITE_WOMAN_IN_PINK_APRON), the sprite of Kalay's
+                     // innkeeper's wife.
     // Travelers the sandstorms blew back, out of sight until the audience.
     //
-    // Two stocky strong men (SPRITE_STRONGMAN) in the inn's east guest room. This one says "We went
-    // into the Suhalla to go build the lighthouse, but the storms caught us."
-    ACTOR_LIGHTHOUSE_WORKER,
-    // "The sandstorms are so bad, we've given up trying to reach Babi Lighthouse."
-    ACTOR_SECOND_LIGHTHOUSE_WORKER,
-    // A stout man with brown hair (SPRITE_STOUT_MAN), who wanders the loft after the audience and
-    // asks whether the party was blown here too.
-    ACTOR_STRANDED_TRAVELER,
-    // A bearded man in a long robe (SPRITE_BEARDED_MAN_IN_LONG_ROBE), who keeps Suhalla Sanctum
-    // (scTimberRoomsATalkToHealer).
-    ACTOR_HEALER,
-    // Iodem, out of sight until he steps out of the party before the wounded soldiers.
-    ACTOR_IODEM,
-    // The wounded soldiers, lying in the two beds of the south-east house after Babi's audience.
-    ACTOR_SOLDIER_SOUTH,
+    ACTOR_LIGHTHOUSE_WORKER,        // Two stocky strong men (SPRITE_STRONGMAN)
+                                    // in the inn's east guest room. This one
+                                    // says "We went into the Suhalla to go
+                                    // build the lighthouse, but the storms
+                                    // caught us."
+    ACTOR_SECOND_LIGHTHOUSE_WORKER, // "The sandstorms are so bad, we've given
+                                    // up trying to reach Babi Lighthouse."
+    ACTOR_STRANDED_TRAVELER,        // A stout man with brown hair
+                                    // (SPRITE_STOUT_MAN), who wanders the loft
+                                    // after the audience and asks whether the
+                                    // party was blown here too.
+    ACTOR_HEALER,                   // A bearded man in a long robe
+                                    // (SPRITE_BEARDED_MAN_IN_LONG_ROBE), who
+                                    // keeps Suhalla Sanctum
+                                    // (scTimberRoomsATalkToHealer).
+    ACTOR_IODEM,                    // Iodem, out of sight until he steps out of
+                                    // the party before the wounded soldiers.
+    ACTOR_SOLDIER_SOUTH,            // The wounded soldiers, lying in the two
+                                    // beds of the south-east house after Babi's
+                                    // audience.
     ACTOR_SOLDIER_NORTH
 } TIMBER_ROOMS_A_ACTOR_ID;
 
@@ -119,8 +136,8 @@ enum
     INN_SUHALLA  = 10
 };
 
-// The metatiles before the wounded soldiers' beds, (21, 9) to (23, 9). The doorways' metatile
-// behaviors are the numbers of the exits they lead to.
+// The metatiles before the wounded soldiers' beds, (21, 9) to (23, 9). The
+// doorways' metatile behaviors are the numbers of the exits they lead to.
 typedef enum TIMBER_ROOMS_A_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_TIMBER_ROOMS_A_BEFORE_WOUNDED = 50
@@ -141,8 +158,8 @@ const Uint32 *scGetExits(void)
     return TimberRoomsAExits;
 }
 
-// Suhalla's people, joined after Babi's audience by Iodem, the wounded soldiers and the travelers
-// the sandstorms brought.
+// Suhalla's people, joined after Babi's audience by Iodem, the wounded soldiers
+// and the travelers the sandstorms brought.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (gmFlagGet(FLAG_BABI_SPOKE_AFTER_COLOSSO) != 0)
@@ -154,11 +171,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Talking to the shopkeeper across her counter, in the shop behind
 
-// Suhalla's south-west door, opens her shop. From the side she says theirs is the only store in
-// Suhalla, or, after Babi's audience, asks whether the party is surprised to find so few shops.
+// Suhalla's south-west door, opens her shop. From the side she says theirs is
+// the only store in Suhalla, or, after Babi's audience, asks whether the party
+// is surprised to find so few shops.
 static void scTimberRoomsATalkToMerchant(Sint32 actorId)
 {
-    Uint16 facing = FACING_NEAREST_CARDINAL(fdActorGet(ACTOR_PARTY_LEADER)->facing);
+    Uint16 facing =
+        FACING_NEAREST_CARDINAL(fdActorGet(ACTOR_PARTY_LEADER)->facing);
     if (facing == FACING_NORTH)
     {
         mnShopRun(SHOP_SUHALLA, actorId);
@@ -172,7 +191,8 @@ static void scTimberRoomsATalkToMerchant(Sint32 actorId)
         if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
         {
             fdScriptWait(10);
-            // Yes: "I bet you are! Suhalla is a small village... Ours is the only shop!..."
+            // Yes: "I bet you are! Suhalla is a small village... Ours is the
+            // only shop!..."
             fdScriptSetMessageId(question + 1);
         }
         else
@@ -190,12 +210,14 @@ static void scTimberRoomsATalkToMerchant(Sint32 actorId)
     }
 }
 
-// Talking to the innkeeper across his curved counter, in Suhalla's inn, offers a room for the
-// night. From the side he sighs that there is nothing to do until Tolbi's festival ends, or, after
-// Babi's audience, that the sandstorms have kept the inn busy.
+// Talking to the innkeeper across his curved counter, in Suhalla's inn, offers
+// a room for the night. From the side he sighs that there is nothing to do
+// until Tolbi's festival ends, or, after Babi's audience, that the sandstorms
+// have kept the inn busy.
 static void scTimberRoomsATalkToInnkeeper(Sint32 actorId)
 {
-    Uint16 facing = FACING_NEAREST_CARDINAL(fdActorGet(ACTOR_PARTY_LEADER)->facing);
+    Uint16 facing =
+        FACING_NEAREST_CARDINAL(fdActorGet(ACTOR_PARTY_LEADER)->facing);
     if (facing == FACING_NORTH)
     {
         mnInnCheckIn(INN_SUHALLA, actorId);
@@ -214,12 +236,14 @@ static void scTimberRoomsATalkToInnkeeper(Sint32 actorId)
     }
 }
 
-// Talking to the Healer across his altar, in Suhalla Sanctum, offers the Sanctum's services. From
-// the side he says he gets sick thinking of Lalivero under Tolbi's rule, or, after Babi's audience,
-// wonders why there are so many sandstorms.
+// Talking to the Healer across his altar, in Suhalla Sanctum, offers the
+// Sanctum's services. From the side he says he gets sick thinking of Lalivero
+// under Tolbi's rule, or, after Babi's audience, wonders why there are so many
+// sandstorms.
 static void scTimberRoomsATalkToHealer(Sint32 actorId)
 {
-    Uint16 facing = FACING_NEAREST_CARDINAL(fdActorGet(ACTOR_PARTY_LEADER)->facing);
+    Uint16 facing =
+        FACING_NEAREST_CARDINAL(fdActorGet(ACTOR_PARTY_LEADER)->facing);
     if (facing == FACING_NORTH)
     {
         mnSanctumRun(actorId);
@@ -238,8 +262,9 @@ static void scTimberRoomsATalkToHealer(Sint32 actorId)
     }
 }
 
-// After Babi's audience, the stout traveler in the inn's loft asks whether the party too was blown
-// here on the way to Babi Lighthouse, and answers yes or no.
+// After Babi's audience, the stout traveler in the inn's loft asks whether the
+// party too was blown here on the way to Babi Lighthouse, and answers yes or
+// no.
 static void scTimberRoomsAAskIfBlownHere(Sint32 actorId)
 {
     Sint32 question = MsgSuhallaSupposeFolkBlown;
@@ -249,13 +274,14 @@ static void scTimberRoomsAAskIfBlownHere(Sint32 actorId)
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
         fdScriptWait(10);
-        // Yes: "If you follow the northern mountain, you can get back to Tolbi..."
+        // Yes: "If you follow the northern mountain, you can get back to
+        // Tolbi..."
         fdScriptSetMessageId(question + 1);
     }
     else
     {
-        // No: "I set out for Babi Lighthouse to open a business there, but then I was blown back
-        // here again!"
+        // No: "I set out for Babi Lighthouse to open a business there, but then
+        // I was blown back here again!"
         fdScriptSetMessageId(question + 2);
     }
     fdScriptShowMessage(actorId, 0);
@@ -263,12 +289,14 @@ static void scTimberRoomsAAskIfBlownHere(Sint32 actorId)
 
 #include "shared/leave_by_exit.c"
 
-// After Babi's audience, walking up toward the two beds in Suhalla's south-east house (metatiles
-// (21, 9) to (23, 9)) brings Iodem out of the party to question the wounded soldiers lying there.
+// After Babi's audience, walking up toward the two beds in Suhalla's south-east
+// house (metatiles (21, 9) to (23, 9)) brings Iodem out of the party to
+// question the wounded soldiers lying there.
 //
-// They were escorting Sheba to Lalivero and woke here; others crossed the desert by stopping the
-// sandstorms with water and slaying the monsters that cause them. Iodem resolves to find Sheba and
-// pursue Isaac's foes. It plays only while Iodem travels with the party.
+// They were escorting Sheba to Lalivero and woke here; others crossed the
+// desert by stopping the sandstorms with water and slaying the monsters that
+// cause them. Iodem resolves to find Sheba and pursue Isaac's foes. It plays
+// only while Iodem travels with the party.
 static void scTimberRoomsAIodemQuestionsWoundedSoldiers(void)
 {
     ACTOR *leader;
@@ -422,7 +450,8 @@ static void scTimberRoomsAIodemQuestionsWoundedSoldiers(void)
         // "But there were others who were able to make it through the..."
         fdScriptShowMessage(ACTOR_SOLDIER_SOUTH, 0);
         fdScriptWait(10);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorShowEmote(ACTOR_IODEM, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
         fdScriptWait(10);
         fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_SOLDIER_SOUTH, 0);
@@ -434,7 +463,8 @@ static void scTimberRoomsAIodemQuestionsWoundedSoldiers(void)
         // "Who knows how they got it, but they used water to stop the..."
         fdScriptShowMessage(ACTOR_SOLDIER_NORTH, 0);
         fdScriptWait(10);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
         fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_SOLDIER_NORTH, 0);
         fdScriptWait(30);
         fdActorRunRepeatedMotion(ACTOR_SOLDIER_NORTH, 2);
@@ -531,8 +561,8 @@ static void scTimberRoomsAIodemQuestionsWoundedSoldiers(void)
         fdActorFaceEachOther(ACTOR_IODEM, ACTOR_PARTY_LEADER, 20);
         fdActorWalkByAndWait(ACTOR_IODEM, -12, 0);
         fdScriptWait(20);
-        // Yes and No each show their own line and step past the other's. "Could these others be the
-        // ones you are following, Isaac?"
+        // Yes and No each show their own line and step past the other's. "Could
+        // these others be the ones you are following, Isaac?"
         fdScriptOpenMessage(ACTOR_IODEM, 0);
         if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
         {
@@ -569,8 +599,9 @@ static void scTimberRoomsAIodemQuestionsWoundedSoldiers(void)
         leader = fdActorGet(ACTOR_PARTY_LEADER);
         if (leader != NULL)
         {
-            fdActorSetDestination(
-                ACTOR_IODEM, leader->x.part[0].integer, leader->z.part[0].integer);
+            fdActorSetDestination(ACTOR_IODEM,
+                                  leader->x.part[0].integer,
+                                  leader->z.part[0].integer);
         }
         fdActorWaitForMoveById(ACTOR_IODEM);
         fdActorSetPos(ACTOR_IODEM, 0, 0);
@@ -581,8 +612,8 @@ static void scTimberRoomsAIodemQuestionsWoundedSoldiers(void)
     }
 }
 
-// The doors and inner exits, people and ovens of Suhalla's buildings and Suhalla Sanctum, before or
-// after Babi's audience.
+// The doors and inner exits, people and ovens of Suhalla's buildings and
+// Suhalla Sanctum, before or after Babi's audience.
 const CUE *scGetCues(void)
 {
     if (gmFlagGet(FLAG_BABI_SPOKE_AFTER_COLOSSO) != 0)
@@ -592,36 +623,64 @@ const CUE *scGetCues(void)
     return TimberRoomsATriggers;
 }
 
-// Sets Suhalla's buildings up as the party enters: the shopkeeper and innkeeper can be talked to
-// across their counters, and the wounded soldiers are laid flat in the beds.
+// Sets Suhalla's buildings up as the party enters: the shopkeeper and innkeeper
+// can be talked to across their counters, and the wounded soldiers are laid
+// flat in the beds.
 Sint32 scInit(void)
 {
     ACTOR *actor;
     if (MainRoutineStateWork.entrance == TIMBER_ROOMS_A_AFTER_BABI_SPOKE)
         gmFlagSet(FLAG_BABI_SPOKE_AFTER_COLOSSO);
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    FieldStateWork->transitionFrame = 24;
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transitionFrame              = 24;
     // Nearer to talk to, across their counters.
     fdActorGet(ACTOR_MERCHANT)->collisionFlags  |= ACTOR_NEAR_TALK;
     fdActorGet(ACTOR_INNKEEPER)->collisionFlags |= ACTOR_NEAR_TALK;
     // Each soldier lies a quarter turn over, with no shadow.
-    actor                                        = fdActorGet(ACTOR_SOLDIER_SOUTH);
-    actor->sprite->flags                         = 0;
-    actor->sprite->rotation                      = DEGtoANG(90);
-    actor->sprite->image.priority                = 1;
-    actor                                        = fdActorGet(ACTOR_SOLDIER_NORTH);
-    actor->sprite->flags                         = 0;
-    actor->sprite->rotation                      = DEGtoANG(90);
-    actor->motionFlags                           = ACTOR_FALLS;
-    actor->y.fixed                               = 0;
+    actor                         = fdActorGet(ACTOR_SOLDIER_SOUTH);
+    actor->sprite->flags          = 0;
+    actor->sprite->rotation       = DEGtoANG(90);
+    actor->sprite->image.priority = 1;
+    actor                         = fdActorGet(ACTOR_SOLDIER_NORTH);
+    actor->sprite->flags          = 0;
+    actor->sprite->rotation       = DEGtoANG(90);
+    actor->motionFlags            = ACTOR_FALLS;
+    actor->y.fixed                = 0;
     return 0;
 }
 
 SCENE_ENTRANCE TimberRoomsAEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {TIMBER_ROOMS_A_INN, CONDITION_ALWAYS, 256, 0, 456, FACING_NORTH, 0, 0, 280, 336, 480, 0},
-    {TIMBER_ROOMS_A_SANCTUM, CONDITION_ALWAYS, 432, 0, 728, FACING_NORTH, 0, 312, 528, 552, 752, 0},
-    {TIMBER_ROOMS_A_SHOP, CONDITION_ALWAYS, 640, 0, 168, FACING_NORTH, 0, 496, 16, 736, 192, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 172,
+     0, 149,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {TIMBER_ROOMS_A_INN,
+     CONDITION_ALWAYS, 256,
+     0, 456,
+     FACING_NORTH, 0,
+     0, 280,
+     336, 480,
+     0},
+    {TIMBER_ROOMS_A_SANCTUM,
+     CONDITION_ALWAYS, 432,
+     0, 728,
+     FACING_NORTH, 0,
+     312, 528,
+     552, 752,
+     0},
+    {TIMBER_ROOMS_A_SHOP,
+     CONDITION_ALWAYS, 640,
+     0, 168,
+     FACING_NORTH, 0,
+     496, 16,
+     736, 192,
+     0},
     {TIMBER_ROOMS_A_HOUSE_SOUTH,
      CONDITION_ALWAYS, 112,
      0, 168,

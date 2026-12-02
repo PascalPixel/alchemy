@@ -1,15 +1,15 @@
 
 
-// The drops Douse rains: cast at nothing, cast on a target, and cast on a target where they sway
-// down (FIELD_EFFECT_STATE.lit).
+// The drops Douse rains: cast at nothing, cast on a target, and cast on a
+// target where they sway down (FIELD_EFFECT_STATE.lit).
 #define DOUSE_DROPS_AT_NOTHING        10
 #define DOUSE_DROPS_ON_TARGET         24
 #define DOUSE_SWAYING_DROPS_ON_TARGET 30
 // The drop after which the target's Douse cue runs.
 #define DOUSE_TARGET_DROP             12
 
-// A Douse drop's per-tick update: once it reaches its ground it starts the shared particle script
-// and stops updating.
+// A Douse drop's per-tick update: once it reaches its ground it starts the
+// shared particle script and stops updating.
 void fdEffectLandDouseDrop(ACTOR *actor)
 {
     if (actor->y.fixed <= actor->groundHeight)
@@ -20,8 +20,8 @@ void fdEffectLandDouseDrop(ACTOR *actor)
     }
 }
 
-// Per-tick update: drifts from side to side, up to a pixel a tick, as it falls 0.3 pixels a tick,
-// and is released on reaching its ground height.
+// Per-tick update: drifts from side to side, up to a pixel a tick, as it falls
+// 0.3 pixels a tick, and is released on reaching its ground height.
 void fdEffectUpdateDriftingFallActor(ACTOR *particle)
 {
     Sint32 drift;
@@ -41,9 +41,9 @@ void fdPsynergyDouseOnTarget(Sint32 unused)
     fdPsynergyDouse();
 }
 
-// A rain cloud rises from 16 pixels above the caster to 32 pixels above the destination (80 with
-// childOption, 32 more over a Moai) over GROW_STEPS ticks, growing as it goes, rains drops, and
-// returns.
+// A rain cloud rises from 16 pixels above the caster to 32 pixels above the
+// destination (80 with childOption, 32 more over a Moai) over GROW_STEPS ticks,
+// growing as it goes, rains drops, and returns.
 void fdPsynergyDouse(void)
 {
     VECTOR3             pos;
@@ -73,7 +73,10 @@ void fdPsynergyDouse(void)
         state->z = caster->z.fixed;
         syVectorAddPolarOffset(toFIXED(16), state->angle, (VECTOR3 *)&state->x);
     }
-    SET_POSITION(&start, caster->x.fixed, caster->y.fixed + toFIXED(16), caster->z.fixed);
+    SET_POSITION(&start,
+                 caster->x.fixed,
+                 caster->y.fixed + toFIXED(16),
+                 caster->z.fixed);
     end.x = state->x;
     y     = state->y;
     end.y = y + toFIXED(32);
@@ -109,11 +112,13 @@ void fdPsynergyDouse(void)
         for (n = 0; n < count; n++)
         {
             SET_POSITION(&pos, cloud->x.fixed, cloud->y.fixed, cloud->z.fixed);
-            syVectorAddPolarOffset(syRandom() * 5 + toFIXED(3), syRandom(), &pos);
+            syVectorAddPolarOffset(
+                syRandom() * 5 + toFIXED(3), syRandom(), &pos);
             if (n == count - 1)
             {
                 sySynch(20);
-                SET_POSITION(&pos, cloud->x.fixed, cloud->y.fixed, cloud->z.fixed);
+                SET_POSITION(
+                    &pos, cloud->x.fixed, cloud->y.fixed, cloud->z.fixed);
             }
             particle = fdActorSpawn(SPRITE_DROPLET, pos.x, pos.y, pos.z);
             if (particle != 0)
@@ -130,17 +135,19 @@ void fdPsynergyDouse(void)
                 {
                     particle->groundHeight = pos.y - toFIXED(32);
                 }
-                particle->update        = (OBJECT_UPDATE)fdEffectLandDouseDrop;
-                particle->motionFlags   = ACTOR_FALLS;
-                particle->priorityFlags = ACTOR_PRIORITY_AUTOMATIC | ACTOR_PRIORITY_OVERHEAD;
+                particle->update      = (OBJECT_UPDATE)fdEffectLandDouseDrop;
+                particle->motionFlags = ACTOR_FALLS;
+                particle->priorityFlags =
+                    ACTOR_PRIORITY_AUTOMATIC | ACTOR_PRIORITY_OVERHEAD;
             }
             sySoundPlayStub(SE_WATER);
             sySynch(6);
             if (n == DOUSE_TARGET_DROP)
             {
-                cue = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
-                                        FIELD_PSYNERGY_DOUSE,
-                                        fdSelectPsynergyTarget(FIELD_PSYNERGY_DOUSE));
+                cue = fdFindPsynergyCue(
+                    PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
+                    FIELD_PSYNERGY_DOUSE,
+                    fdSelectPsynergyTarget(FIELD_PSYNERGY_DOUSE));
                 if (cue != 0)
                     fdRunPsynergyScript(cue, state->casterId, state->targetId);
             }
@@ -156,15 +163,18 @@ void fdPsynergyDouse(void)
         for (n = 0; n < count; n++)
         {
             SET_POSITION(&pos, cloud->x.fixed, cloud->y.fixed, cloud->z.fixed);
-            syVectorAddPolarOffset(syRandom() * 5 + toFIXED(3), syRandom(), &pos);
+            syVectorAddPolarOffset(
+                syRandom() * 5 + toFIXED(3), syRandom(), &pos);
             particle = fdActorSpawn(SPRITE_PARTICLE, pos.x, pos.y, pos.z);
             if (particle != 0)
             {
-                particle->update      = (OBJECT_UPDATE)fdEffectUpdateDriftingFallActor;
-                particle->motionFlags = 0;
+                particle->update =
+                    (OBJECT_UPDATE)fdEffectUpdateDriftingFallActor;
+                particle->motionFlags                     = 0;
                 ((SPR *)particle->sprite)->image.priority = 2;
                 fdActorSelectAnimationStub(particle, 8);
-                fdActorSetSpriteColorModeStub((ACTOR *)particle, SPRITE_COLOR_WHITE);
+                fdActorSetSpriteColorModeStub((ACTOR *)particle,
+                                              SPRITE_COLOR_WHITE);
             }
             sySynch(6);
         }

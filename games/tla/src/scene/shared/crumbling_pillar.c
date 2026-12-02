@@ -1,15 +1,17 @@
-// The crumbling and pounded pillars of the Izumo Ruins and Dehkan Plateau: lists of (actor, flag)
-// or (actor, kind, flag) entries ended by ACTOR_LIST_END, placed from their flags and stepped on,
-// struck or pounded until they fall.
+// The crumbling and pounded pillars of the Izumo Ruins and Dehkan Plateau:
+// lists of (actor, flag) or (actor, kind, flag) entries ended by
+// ACTOR_LIST_END, placed from their flags and stepped on, struck or pounded
+// until they fall.
 #include "pillar_place.c"
 #include "pound_sink_target.c"
 #include "actor_set_metatile_open.c"
 #include "scene/pillar_stand_in.h"
 
-// Places each crumbling pillar of an (actor, flag) list: one that has given way is moved out of
-// sight; the others stand as their metatile's ground, 32 pixels above the floor, which the leader
-// jumps onto (MAP_METATILE_JUMP), and a cracked one shows its cracks. A leader below the ground
-// where he stands is raised onto it.
+// Places each crumbling pillar of an (actor, flag) list: one that has given way
+// is moved out of sight; the others stand as their metatile's ground, 32 pixels
+// above the floor, which the leader jumps onto (MAP_METATILE_JUMP), and a
+// cracked one shows its cracks. A leader below the ground where he stands is
+// raised onto it.
 void scCrumblingPillarPlace(Uint16 *list)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
@@ -23,7 +25,8 @@ void scCrumblingPillarPlace(Uint16 *list)
         Sint32        flag      = list[1];
         Sint32        next      = flag + 1;
         MAP_METATILE *metatiles = map->layers[actor->layer].metatiles;
-        Uint8        *shapes    = MapShapeGrid + (metatiles - (MAP_METATILE *)RamMapMetatileBuffer);
+        Uint8        *shapes =
+            MapShapeGrid + (metatiles - (MAP_METATILE *)RamMapMetatileBuffer);
 
         if (fdScriptGetFlag(next))
         {
@@ -38,19 +41,23 @@ void scCrumblingPillarPlace(Uint16 *list)
 
             metatile = metatiles + index;
             slot     = shapes + index;
-            shape    = fdMapGridGetTerrainKind(actor->layer, actor->x.fixed, actor->z.fixed);
-            ground   = fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
+            shape    = fdMapGridGetTerrainKind(
+                actor->layer, actor->x.fixed, actor->z.fixed);
+            ground = fdMapGetTerrainHeight(
+                actor->layer, actor->x.fixed, actor->z.fixed);
 
             fdActorDisableById(id);
             metatile->attributeB = MAP_METATILE_JUMP;
-            *slot = fdMapShapeFindOrAdd(actor->layer, shape, METATILE_HEIGHT_STEPS(ground) + 4);
+            *slot                = fdMapShapeFindOrAdd(
+                actor->layer, shape, METATILE_HEIGHT_STEPS(ground) + 4);
             if (fdScriptGetFlag(flag))
                 fdActorSelectAnimation(actor, 0);
         }
         list += 2;
     }
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-    height = fdMapGetTerrainHeight(leader->layer, leader->x.fixed, leader->z.fixed);
+    height =
+        fdMapGetTerrainHeight(leader->layer, leader->x.fixed, leader->z.fixed);
     if (leader->y.fixed < height)
     {
         leader->groundHeight = height;
@@ -58,8 +65,8 @@ void scCrumblingPillarPlace(Uint16 *list)
     }
 }
 
-// Stepping onto a crumbling pillar: the first time it cracks, the second time it gives way with the
-// leader.
+// Stepping onto a crumbling pillar: the first time it cracks, the second time
+// it gives way with the leader.
 void scCrumblingPillarStep(Uint16 *list)
 {
     ACTOR *leader;
@@ -134,7 +141,8 @@ void scCrumblingPillarStep(Uint16 *list)
     }
 }
 
-// A crumbling pillar named in an (actor, flag) list gives way with a shake, dust and a thump.
+// A crumbling pillar named in an (actor, flag) list gives way with a shake,
+// dust and a thump.
 void scCrumblingPillarCollapse(const void *data, Sint32 id)
 {
     const TRAP_ENTRY *entry = data;
@@ -177,25 +185,30 @@ void scCrumblingPillarCollapse(const void *data, Sint32 id)
     }
 }
 
-// Keeps an actor's sprite picture loaded even out of sight, and stops it moving, colliding and
-// showing (fdActorDisableById).
+// Keeps an actor's sprite picture loaded even out of sight, and stops it
+// moving, colliding and showing (fdActorDisableById).
 void scCrumblingPillarPrepare(Sint32 id)
 {
-    fdActorGet(id)->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
+    fdActorGet(id)->retainSpriteCache =
+        ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
     fdActorDisableById(id);
 }
 
-// As scCrumblingPillarPlace, in a room whose pillars share one sprite: first loads the stand-in's
-// and the two pictures' sprites beside the leader, the cracked one showing its cracks, then puts
-// them out of sight; a cracked pillar takes the cracked picture.
+// As scCrumblingPillarPlace, in a room whose pillars share one sprite: first
+// loads the stand-in's and the two pictures' sprites beside the leader, the
+// cracked one showing its cracks, then puts them out of sight; a cracked pillar
+// takes the cracked picture.
 void scCrumblingPillarPlaceWithStandIn(Uint16 *list)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
     Uint8     *grid;
 
-    fdActorPlaceOnActor(ACTOR_PILLAR_STAND_IN, MainRoutineStateWork.leaderActorId);
-    fdActorPlaceOnActor(ACTOR_CRACKED_PILLAR_SPRITE, MainRoutineStateWork.leaderActorId);
-    fdActorPlaceOnActor(ACTOR_WHOLE_PILLAR_SPRITE, MainRoutineStateWork.leaderActorId);
+    fdActorPlaceOnActor(ACTOR_PILLAR_STAND_IN,
+                        MainRoutineStateWork.leaderActorId);
+    fdActorPlaceOnActor(ACTOR_CRACKED_PILLAR_SPRITE,
+                        MainRoutineStateWork.leaderActorId);
+    fdActorPlaceOnActor(ACTOR_WHOLE_PILLAR_SPRITE,
+                        MainRoutineStateWork.leaderActorId);
     sySynch(1);
     scCrumblingPillarPrepare(ACTOR_PILLAR_STAND_IN);
     scCrumblingPillarPrepare(ACTOR_CRACKED_PILLAR_SPRITE);
@@ -209,14 +222,16 @@ void scCrumblingPillarPlaceWithStandIn(Uint16 *list)
     grid = MapShapeGrid;
     while (list[0] != ACTOR_LIST_END)
     {
-        Uint32        id         = list[0];
-        ACTOR        *actor      = fdActorGet(id);
-        Sint32        flag       = list[1];
-        Sint32        next       = flag + 1;
-        MAP_METATILE *metatiles  = map->layers[actor->layer].metatiles;
-        Uint8        *shapes     = grid + (metatiles - (MAP_METATILE *)RamMapMetatileBuffer);
+        Uint32        id        = list[0];
+        ACTOR        *actor     = fdActorGet(id);
+        Sint32        flag      = list[1];
+        Sint32        next      = flag + 1;
+        MAP_METATILE *metatiles = map->layers[actor->layer].metatiles;
+        Uint8        *shapes =
+            grid + (metatiles - (MAP_METATILE *)RamMapMetatileBuffer);
 
-        actor->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
+        actor->retainSpriteCache =
+            ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
         if (fdScriptGetFlag(next))
         {
             fdActorSetPos(id, 0, 0);
@@ -228,12 +243,15 @@ void scCrumblingPillarPlaceWithStandIn(Uint16 *list)
             Uint8        *shape    = shapes + index;
             Sint32        kind, ground;
 
-            kind   = fdMapGridGetTerrainKind(actor->layer, actor->x.fixed, actor->z.fixed);
-            ground = fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
+            kind = fdMapGridGetTerrainKind(
+                actor->layer, actor->x.fixed, actor->z.fixed);
+            ground = fdMapGetTerrainHeight(
+                actor->layer, actor->x.fixed, actor->z.fixed);
 
             fdActorDisableById(id);
             metatile->attributeB = MAP_METATILE_JUMP;
-            *shape = fdMapShapeFindOrAdd(actor->layer, kind, METATILE_HEIGHT_STEPS(ground) + 4);
+            *shape               = fdMapShapeFindOrAdd(
+                actor->layer, kind, METATILE_HEIGHT_STEPS(ground) + 4);
             if (fdScriptGetFlag(flag))
                 fdActorCopyGraphics(id, ACTOR_CRACKED_PILLAR_SPRITE);
         }
@@ -244,8 +262,9 @@ void scCrumblingPillarPlaceWithStandIn(Uint16 *list)
 
 #include "actor_take_place_of.c"
 
-// As scCrumblingPillarStep, in a room whose pillars share one sprite: the stand-in takes the
-// pillar's place to crack or give way, and a cracked pillar takes the cracked picture.
+// As scCrumblingPillarStep, in a room whose pillars share one sprite: the
+// stand-in takes the pillar's place to crack or give way, and a cracked pillar
+// takes the cracked picture.
 void scCrumblingPillarStepWithStandIn(Uint16 *list)
 {
     ACTOR *leader;
@@ -282,15 +301,19 @@ void scCrumblingPillarStepWithStandIn(Uint16 *list)
                 scActorTakePlaceOf(standIn, pillar);
                 sySynch(1);
                 sySoundPlay(SE_CHEST_CLOSE);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_PILLAR_STAND_IN), SPRITE_COLOR_WHITE);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_PILLAR_STAND_IN),
+                                      SPRITE_COLOR_WHITE);
                 sySynch(2);
                 fdActorSelectAnimation(standIn, 0);
                 fdActorCopyGraphics(id, ACTOR_CRACKED_PILLAR_SPRITE);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_PILLAR_STAND_IN), SPRITE_COLOR_NORMAL);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_PILLAR_STAND_IN),
+                                      SPRITE_COLOR_NORMAL);
                 sySynch(2);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_PILLAR_STAND_IN), SPRITE_COLOR_WHITE);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_PILLAR_STAND_IN),
+                                      SPRITE_COLOR_WHITE);
                 sySynch(4);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_PILLAR_STAND_IN), SPRITE_COLOR_NORMAL);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_PILLAR_STAND_IN),
+                                      SPRITE_COLOR_NORMAL);
                 scDustScatter(0);
                 scActorTakePlaceOf(pillar, standIn);
                 sySynch(1);

@@ -1,30 +1,34 @@
-// Script commands that move the leader by the pad, on the map and the world map, and the configured
-// keys checked from a script. Part of field.c.
+// Script commands that move the leader by the pad, on the map and the world
+// map, and the configured keys checked from a script. Part of field.c.
 
-// The flying ship's animation once it is 4 pixels up: its picture moved 10 pixels
-// (ANIMCMD_OFFSET_Y) and its wings beating, the seventh of winged_ship_flying_small.tsv.
+// The flying ship's animation once it is 4 pixels up: its picture moved 10
+// pixels (ANIMCMD_OFFSET_Y) and its wings beating, the seventh of
+// winged_ship_flying_small.tsv.
 #define ANIM_SHIP_FLY_HIGH         6
 
 // A world map camera turn of less than this either way is made at once.
 #define WORLD_MAP_YAW_SNAP         16
 // The flying ship's camera turns toward the pad's yaw by at most this a tick.
 #define FLYING_YAW_STEP_MAX        (TRIG_TURN / 2048)
-// How high the flying ship climbs, in pixels, and the height from which it flies high: wings
-// beating (ANIM_SHIP_FLY_HIGH), its shadow flickering and no ripples left on the water.
+// How high the flying ship climbs, in pixels, and the height from which it
+// flies high: wings beating (ANIM_SHIP_FLY_HIGH), its shadow flickering and no
+// ripples left on the water.
 #define FLYING_SHIP_CEILING        12
 #define FLYING_SHIP_HIGH           4
 
-// SPRITE_SPLASH_RING's two rings, each widening over 30 ticks (splash_ring.tsv): a pale one that
-// fades, drawn semi-transparent where the leader wades and under the low-flying ship, and a blue
-// one behind the sailing ship.
+// SPRITE_SPLASH_RING's two rings, each widening over 30 ticks
+// (splash_ring.tsv): a pale one that fades, drawn semi-transparent where the
+// leader wades and under the low-flying ship, and a blue one behind the sailing
+// ship.
 #define SPLASH_RING_ANIMATION_PALE 1
 #define SPLASH_RING_ANIMATION_BLUE 2
 // Ticks between two rings left behind.
 #define SPLASH_RING_INTERVAL       10
 
-// SC_WORLD: moves the player on the world map by the direction pad, as SC_PLAYER does on the field,
-// and turns the world map camera with the pad. In forest the leader shows his second layer and no
-// shadow, wading in shallow water leaves pale rings, and A raises the cue that boards the ship.
+// SC_WORLD: moves the player on the world map by the direction pad, as
+// SC_PLAYER does on the field, and turns the world map camera with the pad. In
+// forest the leader shows his second layer and no shadow, wading in shallow
+// water leaves pale rings, and A raises the cue that boards the ship.
 Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
 {
     POS             pos;
@@ -74,13 +78,19 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
         SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
         syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
         if (DebugMode == 0
-            || ((PerWork.data & KEY_L) == 0 && syGameFlagGet(FLAG_DEBUG_STEPS_OFF) == 0))
+            || ((PerWork.data & KEY_L) == 0
+                && syGameFlagGet(FLAG_DEBUG_STEPS_OFF) == 0))
         {
-            SET_POSITION(&leftPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), &leftPos);
-            SET_POSITION(&rightPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), &rightPos);
-            if ((fdWorldMapIsWalkable(actor, &pos) | fdWorldMapIsWalkable(actor, &leftPos)
+            SET_POSITION(
+                &leftPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            syVectorAddPolarOffset(
+                WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), &leftPos);
+            SET_POSITION(
+                &rightPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            syVectorAddPolarOffset(
+                WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), &rightPos);
+            if ((fdWorldMapIsWalkable(actor, &pos)
+                 | fdWorldMapIsWalkable(actor, &leftPos)
                  | fdWorldMapIsWalkable(actor, &rightPos))
                 != 0)
             {
@@ -93,15 +103,26 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
                 for (angleIndex = 0; angleIndex < count; angleIndex++)
                 {
                     direction = headingsToTry[angleIndex];
-                    SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                    syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
-                    SET_POSITION(&leftPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+                    SET_POSITION(
+                        &pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
                     syVectorAddPolarOffset(
-                        WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), &leftPos);
-                    SET_POSITION(&rightPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                    syVectorAddPolarOffset(
-                        WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), &rightPos);
-                    if ((fdWorldMapIsWalkable(actor, &pos) | fdWorldMapIsWalkable(actor, &leftPos)
+                        WORLD_MAP_PROBE_RADIUS, direction, &pos);
+                    SET_POSITION(&leftPos,
+                                 actor->x.fixed,
+                                 actor->y.fixed,
+                                 actor->z.fixed);
+                    syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS,
+                                           direction + DEGtoANG(30),
+                                           &leftPos);
+                    SET_POSITION(&rightPos,
+                                 actor->x.fixed,
+                                 actor->y.fixed,
+                                 actor->z.fixed);
+                    syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS,
+                                           direction - DEGtoANG(30),
+                                           &rightPos);
+                    if ((fdWorldMapIsWalkable(actor, &pos)
+                         | fdWorldMapIsWalkable(actor, &leftPos)
                          | fdWorldMapIsWalkable(actor, &rightPos))
                         != 0)
                         continue;
@@ -142,7 +163,7 @@ record_step:
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed            = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
+        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
                            + syMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = collision;
         actor->velocityZ = collision;
@@ -176,11 +197,13 @@ record_step:
             playerSprite->secondLayer->priority = SPRITE_LAYER_NOT_DRAWN;
             playerSprite->flags                 = SPRITE_FLAG_SHADOW;
         }
-        if (terrainCollision == WORLD_MAP_COLLISION_SHALLOW_WATER && actor->footprintTicks == 0
-            && collision == 0)
+        if (terrainCollision == WORLD_MAP_COLLISION_SHALLOW_WATER
+            && actor->footprintTicks == 0 && collision == 0)
         {
-            ripple =
-                fdActorCreate(SPRITE_SPLASH_RING, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            ripple = fdActorCreate(SPRITE_SPLASH_RING,
+                                   actor->x.fixed,
+                                   actor->y.fixed,
+                                   actor->z.fixed);
             if (ripple != 0)
             {
                 rippleSprite = ripple->sprite;
@@ -189,7 +212,8 @@ record_step:
                 ripple->layer       = 1;
                 if (rippleSprite != 0)
                 {
-                    fdSpriteStartAnimation(rippleSprite, SPLASH_RING_ANIMATION_PALE);
+                    fdSpriteStartAnimation(rippleSprite,
+                                           SPLASH_RING_ANIMATION_PALE);
                     rippleSprite->flags      = collision;
                     rippleSprite->objectMode = OBJ_MODE_SEMI_TRANSPARENT;
                     rippleSprite->priority   = 2;
@@ -205,8 +229,8 @@ record_step:
     return 1;
 }
 
-// SC_CHECK_KEYS: checks the configured keys (fdCheckConfiguredKeys) and steps the script on.
-// Returns 1.
+// SC_CHECK_KEYS: checks the configured keys (fdCheckConfiguredKeys) and steps
+// the script on. Returns 1.
 Sint32 fdActorScriptCheckKeys(ACTOR *actor)
 {
     fdCheckConfiguredKeys();
@@ -214,17 +238,19 @@ Sint32 fdActorScriptCheckKeys(ACTOR *actor)
     return 1;
 }
 
-// The ship turns toward the pad by this much a tick, once the turn left is wider than
-// FIELD_BLOCKED_TURN_MAX; a narrower one it makes at once.
+// The ship turns toward the pad by this much a tick, once the turn left is
+// wider than FIELD_BLOCKED_TURN_MAX; a narrower one it makes at once.
 #define SHIP_TURN_STEP    (TRIG_TURN / 64)
-// The ship on a field map tests the way ahead this far from its centre, in pixels; it pushes what
-// lies this far ahead of it, and a pushed actor first tests the way this far beyond it.
+// The ship on a field map tests the way ahead this far from its centre, in
+// pixels; it pushes what lies this far ahead of it, and a pushed actor first
+// tests the way this far beyond it.
 #define SHIP_PROBE_RADIUS 19
 #define SHIP_PUSH_REACH   15
 #define SHIP_PUSHED_PROBE 21
 
-// SC_SAIL (LEADER_MOVEMENT_SHIP_ON_MAP): the ship moved by the direction pad on a field map, as the
-// party's actor (MainRoutineStateWork.ownerOverride), as at Lemuria's entrance; A leaves the ship.
+// SC_SAIL (LEADER_MOVEMENT_SHIP_ON_MAP): the ship moved by the direction pad on
+// a field map, as the party's actor (MainRoutineStateWork.ownerOverride), as at
+// Lemuria's entrance; A leaves the ship.
 Sint32 fdActorSailOnMap(ACTOR *actor)
 {
     POS          pos;
@@ -246,9 +272,10 @@ Sint32 fdActorSailOnMap(ACTOR *actor)
     collision    = 0;
     pushed       = 0;
     headingCount = 0;
-    // Debug: holding L counts the free sprite VRAM blocks, cache entries, actors and sprites. DEAD:
-    // nothing reads the four counts, so the tests are gone; the ROM keeps each loop's count and its
-    // branch (512, 96, 64 and 64 passes).
+    // Debug: holding L counts the free sprite VRAM blocks, cache entries,
+    // actors and sprites. DEAD: nothing reads the four counts, so the tests are
+    // gone; the ROM keeps each loop's count and its branch (512, 96, 64 and 64
+    // passes).
     if (DebugMode != 0)
     {
         if (PerWork.data & KEY_L)
@@ -304,14 +331,17 @@ Sint32 fdActorSailOnMap(ACTOR *actor)
                 continue;
             if (other == actor)
                 continue;
-            // Only a platform 16 pixels below the ship, give or take 7, can carry it.
+            // Only a platform 16 pixels below the ship, give or take 7, can
+            // carry it.
             dy = actor->y.fixed - other->y.fixed;
-            if ((dy - toFIXED(16) < 0 ? -(dy - toFIXED(16)) : dy - toFIXED(16)) > toFIXED(8) - 1)
+            if ((dy - toFIXED(16) < 0 ? -(dy - toFIXED(16)) : dy - toFIXED(16))
+                > toFIXED(8) - 1)
                 continue;
             if (SAME_METATILE(actor->x.fixed, other->x.fixed)
                 && SAME_METATILE(actor->z.fixed, other->z.fixed))
                 onPlatform = TRUE;
-            if (SAME_METATILE(pos.x, other->x.fixed) && SAME_METATILE(pos.z, other->z.fixed))
+            if (SAME_METATILE(pos.x, other->x.fixed)
+                && SAME_METATILE(pos.z, other->z.fixed))
             {
                 collision = 0;
                 heading   = angle;
@@ -332,8 +362,11 @@ Sint32 fdActorSailOnMap(ACTOR *actor)
         goto record_step;
     }
     if (!fdMapGridCheckCollision(actor, &pos)
-        && SIDE_PROBES_CLEAR(
-            fdMapGridCheckCollision, actor, toFIXED(SHIP_PROBE_RADIUS), (Uint16)angle, &testPos))
+        && SIDE_PROBES_CLEAR(fdMapGridCheckCollision,
+                             actor,
+                             toFIXED(SHIP_PROBE_RADIUS),
+                             (Uint16)angle,
+                             &testPos))
     {
         heading = angle;
         goto push_actors;
@@ -348,8 +381,11 @@ Sint32 fdActorSailOnMap(ACTOR *actor)
     for (angleIndex = 0; angleIndex < headingCount; angleIndex++)
     {
         heading = headingsToTry[angleIndex];
-        if (PROBE_CLEAR(
-                fdMapGridCheckCollision, actor, toFIXED(SHIP_PROBE_RADIUS), (Uint16)heading, &pos)
+        if (PROBE_CLEAR(fdMapGridCheckCollision,
+                        actor,
+                        toFIXED(SHIP_PROBE_RADIUS),
+                        (Uint16)heading,
+                        &pos)
             && SIDE_PROBES_CLEAR(fdMapGridCheckCollision,
                                  actor,
                                  toFIXED(SHIP_PROBE_RADIUS),
@@ -375,34 +411,49 @@ push_actors:
             continue;
         if (other == actor)
             continue;
-        if (fdCheckSpheresOverlap(&other->x.fixed, radius, &contact.x, other->radius - 2) < 0)
+        if (fdCheckSpheresOverlap(
+                &other->x.fixed, radius, &contact.x, other->radius - 2)
+            < 0)
             continue;
         if ((other->collisionFlags & ACTOR_PUSHABLE) && other->paused == 0)
         {
-            direction = syAtan(other->z.fixed - actor->z.fixed, other->x.fixed - actor->x.fixed);
-            SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
+            direction = syAtan(other->z.fixed - actor->z.fixed,
+                               other->x.fixed - actor->x.fixed);
+            SET_POSITION(
+                &testPos, other->x.fixed, other->y.fixed, other->z.fixed);
             heading = direction;
             syVectorAddPolarOffset(toFIXED(1) / 4, direction, &testPos);
             if (!fdActorScriptCheckOverlap(other, &testPos.x))
             {
-                SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                syVectorAddPolarOffset(toFIXED(SHIP_PUSHED_PROBE), direction, &testPos);
+                SET_POSITION(
+                    &testPos, other->x.fixed, other->y.fixed, other->z.fixed);
+                syVectorAddPolarOffset(
+                    toFIXED(SHIP_PUSHED_PROBE), direction, &testPos);
                 if (!fdMapGridCheckCollision(other, &testPos))
                 {
-                    SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                    syVectorAddPolarOffset(
-                        toFIXED(SHIP_PUSHED_PROBE), direction + FIELD_PROBE_ANGLE, &testPos);
+                    SET_POSITION(&testPos,
+                                 other->x.fixed,
+                                 other->y.fixed,
+                                 other->z.fixed);
+                    syVectorAddPolarOffset(toFIXED(SHIP_PUSHED_PROBE),
+                                           direction + FIELD_PROBE_ANGLE,
+                                           &testPos);
                     // The same probe is tested twice.
                     if (!fdMapGridCheckCollision(other, &testPos)
                         && !fdMapGridCheckCollision(other, &testPos))
                     {
-                        SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                        syVectorAddPolarOffset(
-                            toFIXED(SHIP_PUSHED_PROBE), direction - FIELD_PROBE_ANGLE, &testPos);
+                        SET_POSITION(&testPos,
+                                     other->x.fixed,
+                                     other->y.fixed,
+                                     other->z.fixed);
+                        syVectorAddPolarOffset(toFIXED(SHIP_PUSHED_PROBE),
+                                               direction - FIELD_PROBE_ANGLE,
+                                               &testPos);
                         if (!fdMapGridCheckCollision(other, &testPos))
                         {
-                            syVectorAddPolarOffset(
-                                toFIXED(1) / 4, direction, (POS *)&other->x.fixed);
+                            syVectorAddPolarOffset(toFIXED(1) / 4,
+                                                   direction,
+                                                   (POS *)&other->x.fixed);
                             other->targetX  = ACTOR_NO_TARGET;
                             other->targetY  = ACTOR_NO_TARGET;
                             other->targetZ  = ACTOR_NO_TARGET;
@@ -466,11 +517,12 @@ record_step:
         FIXED speed;
 
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed            = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
+        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
                            + syMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = collision;
         actor->velocityZ = collision;
-        syVectorAddPolarOffset(speed, (Uint16)heading, (POS *)&actor->velocityX);
+        syVectorAddPolarOffset(
+            speed, (Uint16)heading, (POS *)&actor->velocityX);
         if (actor->footprintTicks != 0)
             actor->footprintTicks--;
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -488,10 +540,10 @@ record_step:
     return 1;
 }
 
-// SC_WORLD_SAIL (LEADER_MOVEMENT_SHIP): the ship sailing the world map. It keeps the kind of water
-// under the ship in FIELD_STATE.terrainKind, sails at a run and turns a little at a time, leaving
-// ripples; A goes ashore, and a dash key takes off once the ship has its wings
-// (FIELD_STATE.hoverReady).
+// SC_WORLD_SAIL (LEADER_MOVEMENT_SHIP): the ship sailing the world map. It
+// keeps the kind of water under the ship in FIELD_STATE.terrainKind, sails at a
+// run and turns a little at a time, leaving ripples; A goes ashore, and a dash
+// key takes off once the ship has its wings (FIELD_STATE.hoverReady).
 Sint32 fdActorSailOnWorldMap(ACTOR *actor)
 {
     POS             pos;
@@ -517,14 +569,16 @@ Sint32 fdActorSailOnWorldMap(ACTOR *actor)
     count      = 0;
     terrain    = fdWorldMapGetCollision((WORLD_POS *)&actor->x.fixed);
     worldState = RamHeapSlots->fieldState;
-    if (terrain >= WORLD_MAP_COLLISION_SEA_FIRST && terrain < WORLD_MAP_COLLISION_SEA_LAST)
+    if (terrain >= WORLD_MAP_COLLISION_SEA_FIRST
+        && terrain < WORLD_MAP_COLLISION_SEA_LAST)
         worldState->terrainKind = SHIP_TERRAIN_SEA;
     if (terrain >= WORLD_MAP_COLLISION_WALKABLE_FIRST
         && terrain <= WORLD_MAP_COLLISION_SHALLOW_WATER)
         worldState->terrainKind = SHIP_TERRAIN_SHALLOWS;
     if (terrain == WORLD_MAP_COLLISION_SEA_LAST)
         worldState->terrainKind = SHIP_TERRAIN_SEA_LAST;
-    if (terrain >= WORLD_MAP_COLLISION_DEFAULT && terrain <= WORLD_MAP_COLLISION_WALKABLE_LAST)
+    if (terrain >= WORLD_MAP_COLLISION_DEFAULT
+        && terrain <= WORLD_MAP_COLLISION_WALKABLE_LAST)
         worldState->terrainKind = SHIP_TERRAIN_GROUND;
 
     collision           = 0;
@@ -543,8 +597,11 @@ Sint32 fdActorSailOnWorldMap(ACTOR *actor)
         if (DebugMode == 0 || (PerWork.data & KEY_L) == 0)
         {
             if (fdWorldMapIsSailable(actor, &pos) == 0
-                && SIDE_PROBES_CLEAR(
-                    fdWorldMapIsSailable, actor, WORLD_MAP_PROBE_RADIUS, direction, &testPos))
+                && SIDE_PROBES_CLEAR(fdWorldMapIsSailable,
+                                     actor,
+                                     WORLD_MAP_PROBE_RADIUS,
+                                     direction,
+                                     &testPos))
                 goto record_step;
             headingsToTry[count++] = direction + FIELD_PROBE_ANGLE;
             headingsToTry[count++] = direction - FIELD_PROBE_ANGLE;
@@ -555,10 +612,16 @@ Sint32 fdActorSailOnWorldMap(ACTOR *actor)
             for (angleIndex = 0; angleIndex < count; angleIndex++)
             {
                 direction = headingsToTry[angleIndex];
-                if (PROBE_CLEAR(
-                        fdWorldMapIsSailable, actor, WORLD_MAP_PROBE_RADIUS, direction, &pos)
-                    && SIDE_PROBES_CLEAR(
-                        fdWorldMapIsSailable, actor, WORLD_MAP_PROBE_RADIUS, direction, &testPos))
+                if (PROBE_CLEAR(fdWorldMapIsSailable,
+                                actor,
+                                WORLD_MAP_PROBE_RADIUS,
+                                direction,
+                                &pos)
+                    && SIDE_PROBES_CLEAR(fdWorldMapIsSailable,
+                                         actor,
+                                         WORLD_MAP_PROBE_RADIUS,
+                                         direction,
+                                         &testPos))
                 {
                     angle = (Sint16)direction;
                     goto record_step;
@@ -621,7 +684,7 @@ record_step:
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed            = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
+        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
                            + syMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = collision;
         actor->velocityZ = collision;
@@ -649,15 +712,18 @@ record_step:
         yawStep = targetCameraYaw - camera->yaw;
     camera->yaw += yawStep;
 
-    // A ripple behind the ship as it sails; kind, ACTOR_SPRITE_ONE inside, is also its layer.
+    // A ripple behind the ship as it sails; kind, ACTOR_SPRITE_ONE inside, is
+    // also its layer.
     kind         = actor->spriteStorageKind;
     if (kind == ACTOR_SPRITE_ONE)
     {
         fdWorldMapGetCollision((WORLD_POS *)&actor->x.fixed);
         if (actor->footprintTicks == 0 && collision == 0)
         {
-            ripple =
-                fdActorCreate(SPRITE_SPLASH_RING, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            ripple = fdActorCreate(SPRITE_SPLASH_RING,
+                                   actor->x.fixed,
+                                   actor->y.fixed,
+                                   actor->z.fixed);
             if (ripple != 0)
             {
                 rippleSprite = ripple->sprite;
@@ -666,7 +732,8 @@ record_step:
                 ripple->layer       = kind;
                 if (rippleSprite != 0)
                 {
-                    fdSpriteStartAnimation(rippleSprite, SPLASH_RING_ANIMATION_BLUE);
+                    fdSpriteStartAnimation(rippleSprite,
+                                           SPLASH_RING_ANIMATION_BLUE);
                     rippleSprite->flags      = 0;
                     rippleSprite->objectMode = OBJ_MODE_NORMAL;
                     rippleSprite->priority   = 2;
@@ -680,10 +747,11 @@ record_step:
     return 1;
 }
 
-// SC_WORLD_FLY (LEADER_MOVEMENT_FLYING_SHIP): the ship with its wings on the world map, flying over
-// the ground the sea alone would stop (fdWorldMapIsFlyable). A or B climbs, up to 12 pixels, and
-// the ship sinks otherwise, faster once the party's PP is spent; coming down after a climb lands
-// it.
+// SC_WORLD_FLY (LEADER_MOVEMENT_FLYING_SHIP): the ship with its wings on the
+// world map, flying over the ground the sea alone would stop
+// (fdWorldMapIsFlyable). A or B climbs, up to 12 pixels, and the ship sinks
+// otherwise, faster once the party's PP is spent; coming down after a climb
+// lands it.
 Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
 {
     POS             pos;
@@ -711,20 +779,22 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
     count      = 0;
     terrain    = fdWorldMapGetCollision((WORLD_POS *)&actor->x.fixed);
     worldState = RamHeapSlots->fieldState;
-    if (terrain >= WORLD_MAP_COLLISION_SEA_FIRST && terrain < WORLD_MAP_COLLISION_SEA_LAST)
+    if (terrain >= WORLD_MAP_COLLISION_SEA_FIRST
+        && terrain < WORLD_MAP_COLLISION_SEA_LAST)
         worldState->terrainKind = SHIP_TERRAIN_SEA;
     if (terrain >= WORLD_MAP_COLLISION_WALKABLE_FIRST
         && terrain <= WORLD_MAP_COLLISION_SHALLOW_WATER)
         worldState->terrainKind = SHIP_TERRAIN_SHALLOWS;
     if (terrain == WORLD_MAP_COLLISION_SEA_LAST)
         worldState->terrainKind = SHIP_TERRAIN_SEA_LAST;
-    if (terrain >= WORLD_MAP_COLLISION_DEFAULT && terrain <= WORLD_MAP_COLLISION_WALKABLE_LAST)
+    if (terrain >= WORLD_MAP_COLLISION_DEFAULT
+        && terrain <= WORLD_MAP_COLLISION_WALKABLE_LAST)
         worldState->terrainKind = SHIP_TERRAIN_GROUND;
 
     actor->motionFlags  = 0;
     collision           = 0;
-    // The higher the ship flies the faster it goes: 1.25 pixels a tick on the water, 2 at its
-    // ceiling.
+    // The higher the ship flies the faster it goes: 1.25 pixels a tick on the
+    // water, 2 at its ceiling.
     actor->speedLimit   = actor->y.fixed / 16 + toFIXED(1.25);
     actor->acceleration = toFIXED(1) / 2;
     angle               = WorldMapKeyHeadings[DPAD_INDEX(PerWork.data)];
@@ -740,8 +810,11 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
         if (DebugMode == 0 || (PerWork.data & KEY_L) == 0)
         {
             if (fdWorldMapIsFlyable(actor, &pos) == 0
-                && SIDE_PROBES_CLEAR(
-                    fdWorldMapIsFlyable, actor, WORLD_MAP_PROBE_RADIUS, direction, &testPosition))
+                && SIDE_PROBES_CLEAR(fdWorldMapIsFlyable,
+                                     actor,
+                                     WORLD_MAP_PROBE_RADIUS,
+                                     direction,
+                                     &testPosition))
                 goto check_actors;
             headingsToTry[count++] = direction + FIELD_PROBE_ANGLE;
             headingsToTry[count++] = direction - FIELD_PROBE_ANGLE;
@@ -752,7 +825,11 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
             for (angleIndex = 0; angleIndex < count; angleIndex++)
             {
                 direction = headingsToTry[angleIndex];
-                if (PROBE_CLEAR(fdWorldMapIsFlyable, actor, WORLD_MAP_PROBE_RADIUS, direction, &pos)
+                if (PROBE_CLEAR(fdWorldMapIsFlyable,
+                                actor,
+                                WORLD_MAP_PROBE_RADIUS,
+                                direction,
+                                &pos)
                     && SIDE_PROBES_CLEAR(fdWorldMapIsFlyable,
                                          actor,
                                          WORLD_MAP_PROBE_RADIUS,
@@ -767,10 +844,15 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
 
         check_actors:
             other = RamHeapSlots->actors;
-            for (angleIndex = 0; angleIndex < ACTOR_COUNT; angleIndex++, other++)
+            for (angleIndex = 0; angleIndex < ACTOR_COUNT;
+                 angleIndex++, other++)
             {
-                if (other->script != NULL && (other->collisionFlags & ACTOR_SOLID) && other != actor
-                    && fdCheckSpheresOverlap(&other->x.fixed, other->radius, &pos.x, actor->radius)
+                if (other->script != NULL
+                    && (other->collisionFlags & ACTOR_SOLID) && other != actor
+                    && fdCheckSpheresOverlap(&other->x.fixed,
+                                             other->radius,
+                                             &pos.x,
+                                             actor->radius)
                            >= 0)
                     collision |= PLAYER_STEP_BLOCKED_BY_ACTOR;
             }
@@ -815,7 +897,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed            = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
+        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
                            + syMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = collision;
         actor->velocityZ = collision;
@@ -833,10 +915,10 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
     }
 
     // The camera swings further with the pad the higher the ship flies.
-    camera = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
-    targetCameraYaw =
-        syMulFX(WorldMapKeyYaws[DPAD_INDEX(PerWork.data)], actor->y.fixed / 4 + toFIXED(1));
-    yawStep = (Sint16)(targetCameraYaw - camera->yaw) / 8;
+    camera          = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
+    targetCameraYaw = syMulFX(WorldMapKeyYaws[DPAD_INDEX(PerWork.data)],
+                              actor->y.fixed / 4 + toFIXED(1));
+    yawStep         = (Sint16)(targetCameraYaw - camera->yaw) / 8;
     if (yawStep > FLYING_YAW_STEP_MAX)
         yawStep = FLYING_YAW_STEP_MAX;
     if (yawStep < -FLYING_YAW_STEP_MAX)
@@ -845,8 +927,9 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
         yawStep = targetCameraYaw - camera->yaw;
     camera->yaw += yawStep;
 
-    // Low over the water the ship leaves ripples; higher up its shadow shows every other tick.
-    // kind, ACTOR_SPRITE_ONE inside, is also the ripples' layer and the flicker's mask.
+    // Low over the water the ship leaves ripples; higher up its shadow shows
+    // every other tick. kind, ACTOR_SPRITE_ONE inside, is also the ripples'
+    // layer and the flicker's mask.
     kind         = actor->spriteStorageKind;
     if (kind == ACTOR_SPRITE_ONE)
     {
@@ -854,7 +937,8 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
         {
             if (actor->footprintTicks == 0 && collision == 0)
             {
-                ripple = fdActorCreate(SPRITE_SPLASH_RING, actor->x.fixed, 0, actor->z.fixed);
+                ripple = fdActorCreate(
+                    SPRITE_SPLASH_RING, actor->x.fixed, 0, actor->z.fixed);
                 if (ripple != 0)
                 {
                     rippleSprite = ripple->sprite;
@@ -863,7 +947,8 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
                     ripple->layer       = kind;
                     if (rippleSprite != 0)
                     {
-                        fdSpriteStartAnimation(rippleSprite, SPLASH_RING_ANIMATION_PALE);
+                        fdSpriteStartAnimation(rippleSprite,
+                                               SPLASH_RING_ANIMATION_PALE);
                         rippleSprite->flags      = 0;
                         rippleSprite->objectMode = OBJ_MODE_SEMI_TRANSPARENT;
                         rippleSprite->priority   = 2;
@@ -879,7 +964,8 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
     }
 
     flightState = RamHeapSlots->fieldState;
-    if (PerWork.data & (MainRoutineStateWork.aKeys | MainRoutineStateWork.bKeys))
+    if (PerWork.data
+        & (MainRoutineStateWork.aKeys | MainRoutineStateWork.bKeys))
     {
         flightState->climbing  = 1;
         actor->y.fixed        += toFIXED(1) / 8;

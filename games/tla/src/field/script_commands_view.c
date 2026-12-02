@@ -1,14 +1,18 @@
-// The view bounds, zoom transitions and actors that ride another. Part of script_commands.c.
+// The view bounds, zoom transitions and actors that ride another. Part of
+// script_commands.c.
 
 #include "field/perspective.h"
 
-// fdActorShowEmoteById's emote: the bubble (EMOTE) in its low byte, of which the low four bits pick
-// its animation, then flags (EMOTE_IN_FRONT).
+// fdActorShowEmoteById's emote: the bubble (EMOTE) in its low byte, of which
+// the low four bits pick its animation, then flags (EMOTE_IN_FRONT).
 #define EMOTE_BUBBLE_MASK    0xff
 #define EMOTE_ANIMATION_MASK 15
 
 // Sets the map coordinates the camera keeps the screen inside.
-void fdMapGridSetCameraBounds(Sint32 minX, Sint32 minZ, Sint32 maxX, Sint32 maxZ)
+void fdMapGridSetCameraBounds(Sint32 minX,
+                              Sint32 minZ,
+                              Sint32 maxX,
+                              Sint32 maxZ)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
 
@@ -18,7 +22,8 @@ void fdMapGridSetCameraBounds(Sint32 minX, Sint32 minZ, Sint32 maxX, Sint32 maxZ
     map->maxZ      = maxZ;
 }
 
-// Each tick of a World Map zoom: moves the zoom from zoomFrom toward zoomTo over zoomFrame ticks.
+// Each tick of a World Map zoom: moves the zoom from zoomFrom toward zoomTo
+// over zoomFrame ticks.
 void fdWorldMapStepZoom(void)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
@@ -27,7 +32,8 @@ void fdWorldMapStepZoom(void)
     Sint32     offset;
     Sint32     delta;
 
-    if (((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))
+    if (((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+                                                sizeof(FIELD_STATE)))
             ->camera->paused
         != 0)
         return;
@@ -47,14 +53,16 @@ void fdWorldMapStepZoom(void)
     }
 }
 
-// Starts a zoom to zoom (16.16) over ticks ticks, on the World Map only: fdWorldMapStepZoom takes
-// the view's MAP_STATE.zoom to farPlane / zoom.
+// Starts a zoom to zoom (16.16) over ticks ticks, on the World Map only:
+// fdWorldMapStepZoom takes the view's MAP_STATE.zoom to farPlane / zoom.
 void fdWorldMapStartZoom(FIXED zoom, Sint32 ticks)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
     Sint32     result;
 
-    if (((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))->mode
+    if (((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+                                                sizeof(FIELD_STATE)))
+            ->mode
         != ACTOR_SYSTEM_WORLD_MAP)
         return;
     result         = syDivFX(zoom, toFIXED(1));
@@ -65,13 +73,16 @@ void fdWorldMapStartZoom(FIXED zoom, Sint32 ticks)
     sySetEvent(fdWorldMapStepZoom, EVENT_PASS_TICK + 20);
 }
 
-// Waits for a zoom transition to end (on the World Map only, at most 300 ticks).
+// Waits for a zoom transition to end (on the World Map only, at most 300
+// ticks).
 void fdScriptWaitForZoomTransition(void)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
     Sint32     ticks;
 
-    if (((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))->mode
+    if (((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+                                                sizeof(FIELD_STATE)))
+            ->mode
         == ACTOR_SYSTEM_WORLD_MAP)
     {
         ticks = 0;
@@ -85,8 +96,8 @@ void fdScriptWaitForZoomTransition(void)
     }
 }
 
-// Per-tick update: keeps the actor on the actor it watches, raised by the height of that actor's
-// sprite and 8 pixels more.
+// Per-tick update: keeps the actor on the actor it watches, raised by the
+// height of that actor's sprite and 8 pixels more.
 Sint32 fdEffectCopyWatchedActorPos(ACTOR *actor)
 {
     ACTOR *host;
@@ -98,9 +109,11 @@ Sint32 fdEffectCopyWatchedActorPos(ACTOR *actor)
         actor->x.fixed     = host->x.fixed;
         actor->y.fixed =
             host->y.fixed
-            + toFIXED((Sint8)fdResourceGetMetadataRecordStubStub(
-                          ((ACTOR_PLACE *)fdFindActorPlacement(actor->hostActorId))->sprite)
-                          ->spriteTop)
+            + toFIXED(
+                (Sint8)fdResourceGetMetadataRecordStubStub(
+                    ((ACTOR_PLACE *)fdFindActorPlacement(actor->hostActorId))
+                        ->sprite)
+                    ->spriteTop)
             + toFIXED(8);
         actor->groundHeight = host->groundHeight;
         actor->z.fixed      = host->z.fixed;
@@ -110,9 +123,9 @@ Sint32 fdEffectCopyWatchedActorPos(ACTOR *actor)
 
 extern const Uint8 EmoteBubbleScript[];
 
-// The script command "actor show emote": shows an emote bubble (SPRITE_EMOTE) over an actor, then
-// waits the given number of ticks. Returns the bubble.
-ACTOR             *fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks)
+// The script command "actor show emote": shows an emote bubble (SPRITE_EMOTE)
+// over an actor, then waits the given number of ticks. Returns the bubble.
+ACTOR *fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks)
 {
     ACTOR *target;
     ACTOR *bubble;
@@ -125,17 +138,18 @@ ACTOR             *fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 tic
     target = fdActorLookup(actorId);
     if (target != 0)
     {
-        bubble = fdActorCreateStub(SPRITE_EMOTE, target->x.fixed, target->y.fixed, target->z.fixed);
+        bubble = fdActorCreateStub(
+            SPRITE_EMOTE, target->x.fixed, target->y.fixed, target->z.fixed);
         if (bubble != 0)
         {
             SPR *sprite;
 
             fdActorStartScriptStub(bubble, (const Sint32 *)EmoteBubbleScript);
             fdActorSelectAnimationStub(bubble, emote & EMOTE_ANIMATION_MASK);
-            bubble->motionFlags  = 0;
-            bubble->timer        = 0;
-            bubble->hostActorId  = actorId;
-            bubble->update       = (void (*)(ACTOR *))fdEffectCopyWatchedActorPos;
+            bubble->motionFlags = 0;
+            bubble->timer       = 0;
+            bubble->hostActorId = actorId;
+            bubble->update = (void (*)(ACTOR *))fdEffectCopyWatchedActorPos;
             bubble->watchedActor = (union FIELD_OBJECT *)target;
             sprite               = bubble->sprite;
             sprite->flags        = 0;
@@ -144,21 +158,23 @@ ACTOR             *fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 tic
             if ((emote & EMOTE_IN_FRONT) != 0)
                 ((PLACED_SPR *)sprite)->priority = 1;
             else
-                ((PLACED_SPR *)sprite)->priority = ((PLACED_SPR *)target->sprite)->priority;
+                ((PLACED_SPR *)sprite)->priority =
+                    ((PLACED_SPR *)target->sprite)->priority;
         }
         fdScriptWait(ticks);
     }
     return bubble;
 }
 
-// Returns 0 while the actor's sprite is an attached effect (SPRITE_RAY_ARC), else 1.
+// Returns 0 while the actor's sprite is an attached effect (SPRITE_RAY_ARC),
+// else 1.
 Bool fdActorIsNotAttachedEffect(ACTOR *actor)
 {
     SPR   *sprite;
     Sint32 value;
 
-    if (actor == 0 || actor->spriteStorageKind != ACTOR_SPRITE_ONE || (sprite = actor->sprite) == 0
-        || sprite->entries[0] == 0)
+    if (actor == 0 || actor->spriteStorageKind != ACTOR_SPRITE_ONE
+        || (sprite = actor->sprite) == 0 || sprite->entries[0] == 0)
         return TRUE;
     value = sprite->entries[0]->animationId;
     if (value != SPRITE_RAY_ARC)

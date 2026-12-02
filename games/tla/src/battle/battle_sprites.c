@@ -1,5 +1,5 @@
-// The battle sprite rows, by unit id: the eight characters', then the enemies'. Each enemy's name
-// is the English release's.
+// The battle sprite rows, by unit id: the eight characters', then the enemies'.
+// Each enemy's name is the English release's.
 
 #include "enemy_ids.h"
 #include "sprite_ids.h"

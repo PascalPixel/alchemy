@@ -2,8 +2,8 @@
 
 #include "shop_internal.h"
 
-// Returns what a repair costs: a quarter of the price for a broken item, nothing for one that is
-// not broken.
+// Returns what a repair costs: a quarter of the price for a broken item,
+// nothing for one that is not broken.
 Sint32 mnShopRepairPrice(Sint32 inventoryEntry)
 {
     Sint32 repairCost = gmItemGetDefinitionStub(inventoryEntry)->price / 4;
@@ -22,9 +22,9 @@ Sint32 mnShopRunRepairMemberChoice(void)
     return 0;
 }
 
-// Lets the player choose items to repair from the party member's grid, one at a time, with each
-// one's repair price, until B or the inventory is empty. Returns -1 when cancelled, 0 when the
-// inventory ran out.
+// Lets the player choose items to repair from the party member's grid, one at a
+// time, with each one's repair price, until B or the inventory is empty.
+// Returns -1 when cancelled, 0 when the inventory ran out.
 Sint32 mnShopSelectRepair(Sint32 unitId)
 {
     SHOP_STATE *shop;
@@ -44,13 +44,14 @@ Sint32 mnShopSelectRepair(Sint32 unitId)
     shop           = MenuState;
     unit           = gmUnitGetStub(unitId);
     inventoryCount = 1;
-    priceWindow =
-        mnWindowCreateStub(SHOP_SELL_PRICE_X, 8, SHOP_SELL_PRICE_WIDTH, 4, WINDOW_FLAG_INSTANT);
+    priceWindow    = mnWindowCreateStub(
+        SHOP_SELL_PRICE_X, 8, SHOP_SELL_PRICE_WIDTH, 4, WINDOW_FLAG_INSTANT);
     slot = 0;
 
     for (;;)
     {
-        descriptionWindow           = mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
+        descriptionWindow =
+            mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
         shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HOP_DOWN_LEFT;
         shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
         redraw                      = TRUE;
@@ -69,8 +70,9 @@ Sint32 mnShopSelectRepair(Sint32 unitId)
                 y      = slot / SHOP_INVENTORY_COLUMNS * 16 + 8;
                 mnCursorPlace(window, x, y);
                 shop->cursorMoveTicks = 3;
-                repairCost            = mnShopRepairPrice(unit->inventory[slot]);
-                mnShopDrawItemPrice(priceWindow, itemId, repairCost, SHOP_PRICE_KIND_REPAIR);
+                repairCost = mnShopRepairPrice(unit->inventory[slot]);
+                mnShopDrawItemPrice(
+                    priceWindow, itemId, repairCost, SHOP_PRICE_KIND_REPAIR);
                 mnShopDrawMessage(descriptionWindow, itemId + MsgItemPlainName);
             }
             if ((PerPush & KEY_A) != 0)
@@ -138,16 +140,17 @@ Sint32 mnShopSelectRepair(Sint32 unitId)
     return result;
 }
 
-// Repairs the item in `slot`: refuses one that cannot break, is not broken or is equipped and
-// cursed on, or that the coins do not cover; asks, then takes the item away while three clangs
-// sound, gives it back mended, charges the price and offers to equip it.
+// Repairs the item in `slot`: refuses one that cannot break, is not broken or
+// is equipped and cursed on, or that the coins do not cover; asks, then takes
+// the item away while three clangs sound, gives it back mended, charges the
+// price and offers to equip it.
 void mnShopRepairItem(Sint32 unitId, Sint32 slot)
 {
-    SHOP_STATE      *shop       = MenuState;
-    UNIT            *unit       = gmUnitGetStub(unitId);
-    Sint32           itemId     = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
-    ITEM_DEFINITION *item       = gmItemGetDefinitionStub(itemId);
-    Sint32           equipped   = gmInventoryFindEquippedStub(unitId, item->type);
+    SHOP_STATE      *shop     = MenuState;
+    UNIT            *unit     = gmUnitGetStub(unitId);
+    Sint32           itemId   = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
+    ITEM_DEFINITION *item     = gmItemGetDefinitionStub(itemId);
+    Sint32           equipped = gmInventoryFindEquippedStub(unitId, item->type);
     Uint32           repairCost = mnShopRepairPrice(unit->inventory[slot]);
     Sint32           msgBase;
     Uint8            useType;
@@ -201,7 +204,8 @@ void mnShopRepairItem(Sint32 unitId, Sint32 slot)
     // "Yes, sir! I'll take your (item), then."
     mnShopShowKeeperMessageHidingCursor(msgBase + 2);
     mnMessageCloseFinishedWindowsStub();
-    // Six seconds of work: three clangs 110 ticks apart, then the menu's confirm sound.
+    // Six seconds of work: three clangs 110 ticks apart, then the menu's
+    // confirm sound.
     sySynch(10);
     sySoundPlayStub(SE_BELL);
     sySynch(110);

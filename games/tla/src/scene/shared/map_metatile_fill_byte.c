@@ -2,8 +2,8 @@
 
 #include "field/map_grid.h"
 
-// Sets the collision code of each metatile in a layer rectangle to value. Layers 3 and above use
-// the shared buffer.
+// Sets the collision code of each metatile in a layer rectangle to value.
+// Layers 3 and above use the shared buffer.
 Sint32 scMapFillLayerRectCollision(
     Uint32 layer, Uint32 x, Uint32 y, Uint32 width, Uint32 height, Sint32 value)
 {

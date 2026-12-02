@@ -1,11 +1,11 @@
-// Retreat, the caster spinning away in a spray of sparks, and the golden rings that fall round the
-// caster of Avoid. Part of script_commands.c.
+// Retreat, the caster spinning away in a spray of sparks, and the golden rings
+// that fall round the caster of Avoid. Part of script_commands.c.
 
 #include "script_commands_internal.h"
 
 // Per-tick update: spins by FACING_STEP + timer * 80 a tick, speeding up (timer
-// counts up) until timer * 80 reaches FACING_STEP: from 1/16 turn a tick to just over 1/8
-// in 52 ticks, as fdEffectAdvanceAngleWithRamp.
+// counts up) until timer * 80 reaches FACING_STEP: from 1/16 turn a tick to
+// just over 1/8 in 52 ticks, as fdEffectAdvanceAngleWithRamp.
 void fdEffectUpdateSpinAngle(ACTOR *actor)
 {
     Uint32 step;
@@ -16,9 +16,10 @@ void fdEffectUpdateSpinAngle(ACTOR *actor)
         actor->spinRampTicks = actor->spinRampTicks + 1;
 }
 
-// Per-tick update: spins 1/8 turn a tick as it shrinks by 5/512 of its full size, rising a pixel a
-// tick; once its scale falls below 3/16 (84 ticks from full size) its sprites are hidden, but it is
-// not released. Retreat gives it to the caster.
+// Per-tick update: spins 1/8 turn a tick as it shrinks by 5/512 of its full
+// size, rising a pixel a tick; once its scale falls below 3/16 (84 ticks from
+// full size) its sprites are hidden, but it is not released. Retreat gives it
+// to the caster.
 void fdEffectUpdateRetreatCaster(ACTOR *actor)
 {
     Uint32 scale;
@@ -37,12 +38,14 @@ typedef enum RETREAT_PARTICLE_STATE
 {
     RETREAT_PARTICLE_AIM         = 0, // placed on the main actor and aimed
     RETREAT_PARTICLE_FLYING      = 1, // back to RETREAT_PARTICLE_AIM on arrival
-    RETREAT_PARTICLE_LAST_FLIGHT = 2  // Set by fdPsynergyRetreat: freed on arrival
+    RETREAT_PARTICLE_LAST_FLIGHT = 2  // Set by fdPsynergyRetreat: freed on
+                                      // arrival
 } RETREAT_PARTICLE_STATE;
 
-// Field effect sprite callback: a particle flies 120 pixels from the main actor's screen position
-// (8 pixels lower) in a direction within 1/8 turn of up the screen, at up to 5 pixels a tick, and
-// starts again from the main actor on arrival until it takes its last flight.
+// Field effect sprite callback: a particle flies 120 pixels from the main
+// actor's screen position (8 pixels lower) in a direction within 1/8 turn of up
+// the screen, at up to 5 pixels a tick, and starts again from the main actor on
+// arrival until it takes its last flight.
 void fdRetreatUpdateSpark(FIELD_PARTICLE *effect)
 {
     VECTOR3 pos;
@@ -70,7 +73,8 @@ void fdRetreatUpdateSpark(FIELD_PARTICLE *effect)
         // Up the screen, within 1/8 turn either way.
         spread          = syRandom();
         syVectorAddPolarOffset(toFIXED(120),
-                               FIXEDtoINT(spread * (TRIG_TURN / 8)) - syRandom16Below(TRIG_TURN / 8)
+                               FIXEDtoINT(spread * (TRIG_TURN / 8))
+                                   - syRandom16Below(TRIG_TURN / 8)
                                    + FACING_NORTH,
                                (FIXED *)&pos);
 
@@ -162,9 +166,10 @@ void fdPsynergyRetreat(void)
     sySynch(10);
 }
 
-// Per-tick update of a falling arc: grows toward full size (3/64 a tick) as it falls 2 pixels a
-// tick on the actor it follows, 9 pixels in front of it and up to 5 pixels further while small;
-// released 10 pixels above the ground (4 on the World Map, MAP_INDEX_WORLD).
+// Per-tick update of a falling arc: grows toward full size (3/64 a tick) as it
+// falls 2 pixels a tick on the actor it follows, 9 pixels in front of it and up
+// to 5 pixels further while small; released 10 pixels above the ground (4 on
+// the World Map, MAP_INDEX_WORLD).
 void fdEffectUpdateDescendingParticlePositiveArc(ACTOR *particle)
 {
     ACTOR *src;
@@ -194,8 +199,8 @@ void fdEffectUpdateDescendingParticlePositiveArc(ACTOR *particle)
     particle->z.fixed = src->z.fixed + ((toFIXED(1) - scale) * 5) + toFIXED(9);
 }
 
-// As fdEffectUpdateDescendingParticlePositiveArc for the arc drawn upside down, 16 pixels in front
-// of the actor and up to 5 pixels nearer.
+// As fdEffectUpdateDescendingParticlePositiveArc for the arc drawn upside down,
+// 16 pixels in front of the actor and up to 5 pixels nearer.
 void fdEffectUpdateDescendingParticleNegativeArc(ACTOR *particle)
 {
     ACTOR *src;
@@ -225,8 +230,9 @@ void fdEffectUpdateDescendingParticleNegativeArc(ACTOR *particle)
     particle->z.fixed = src->z.fixed - ((toFIXED(1) - scale) * 5) + toFIXED(16);
 }
 
-// Avoid's rings: a pair of falling arcs (one upside down) 64 pixels above source, at 0.4 of full
-// size, drawn with the tiles in effectState->arcTileSlot.
+// Avoid's rings: a pair of falling arcs (one upside down) 64 pixels above
+// source, at 0.4 of full size, drawn with the tiles in
+// effectState->arcTileSlot.
 void fdEffectSpawnDescendingArcParticles(ACTOR *src)
 {
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
@@ -238,8 +244,10 @@ void fdEffectSpawnDescendingArcParticles(ACTOR *src)
 
     for (arcIndex = 0; arcIndex <= 1; arcIndex++)
     {
-        actor = fdActorCreateStub(
-            SPRITE_GOLDEN_RINGS, src->x.fixed, src->y.fixed + toFIXED(64), src->z.fixed);
+        actor            = fdActorCreateStub(SPRITE_GOLDEN_RINGS,
+                                             src->x.fixed,
+                                             src->y.fixed + toFIXED(64),
+                                             src->z.fixed);
         actors[arcIndex] = actor;
         if (actor == NULL)
             continue;
@@ -255,18 +263,18 @@ void fdEffectSpawnDescendingArcParticles(ACTOR *src)
         fdSpriteStartAnimationStub(sprite, 0);
         sprite->flags = 0;
         syVRAMCacheFreeEntry(sprite->slot);
-        sprite->slot                = effectState->arcTileSlot;
-        sprite->retainCacheEntry    = 1;
-        sprite->image.tile          = VramCacheEntries[sprite->slot].offset >> 5;
+        sprite->slot             = effectState->arcTileSlot;
+        sprite->retainCacheEntry = 1;
+        sprite->image.tile       = VramCacheEntries[sprite->slot].offset >> 5;
         // In 16 colours, 32 by 16 pixels.
-        sprite->image.fullColor     = 0;
-        sprite->image.shape         = RING_HALF_SHAPE;
-        sprite->image.size          = RING_HALF_SIZE;
+        sprite->image.fullColor  = 0;
+        sprite->image.shape      = RING_HALF_SHAPE;
+        sprite->image.size       = RING_HALF_SIZE;
         sprite->entries[0]->picture = 0;
     }
     // BUG: failed allocations above leave a missing arc or sprite here.
-    actors[0]->update                 = fdEffectUpdateDescendingParticleNegativeArc;
+    actors[0]->update = fdEffectUpdateDescendingParticleNegativeArc;
     actors[0]->sprite->image.priority = 0;
-    actors[1]->update                 = fdEffectUpdateDescendingParticlePositiveArc;
+    actors[1]->update = fdEffectUpdateDescendingParticlePositiveArc;
     actors[1]->sprite->image.priority = leader->sprite->image.priority;
 }

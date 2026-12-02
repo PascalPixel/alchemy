@@ -1,24 +1,31 @@
-// Kolima Forest (SceneIdKolimaForestTree), the last of the forest's five scenes, where Tret and
-// Laurel, the spirits of the holy trees, stand. The party has come from Kolima to reawaken Tret's
-// gentle side and save the villagers he turned into trees, and here the curse is lifted.
+// Kolima Forest (SceneIdKolimaForestTree), the last of the forest's five
+// scenes, where Tret and Laurel, the spirits of the holy trees, stand. The
+// party has come from Kolima to reawaken Tret's gentle side and save the
+// villagers he turned into trees, and here the curse is lifted.
 //
-// At first Tret is silent and his wrathful side answers for him (ACTOR_TRETS_WRATHFUL_SIDE, with a
-// portrait): "I control all in Tret's realm!"
+// At first Tret is silent and his wrathful side answers for him
+// (ACTOR_TRETS_WRATHFUL_SIDE, with a portrait): "I control all in Tret's
+// realm!"
 //
-// Laurel, on the first talk (FLAG_MET_LAUREL), knows the party as the ones who resisted Tret's
-// glamour, but says they are too late. Tret will die and the forest with him.
+// Laurel, on the first talk (FLAG_MET_LAUREL), knows the party as the ones who
+// resisted Tret's glamour, but says they are too late. Tret will die and the
+// forest with him.
 //
-// Mind Read hears Laurel think that the healing waters of Mercury Lighthouse might save Tret,
-// though its fountain has dried up. It hears Tret ask Kolima's forgiveness.
+// Mind Read hears Laurel think that the healing waters of Mercury Lighthouse
+// might save Tret, though its fountain has dried up. It hears Tret ask Kolima's
+// forgiveness.
 //
-// Hermes' Water used on Tret now is thrown back by his wrathful side, and the leader with it.
+// Hermes' Water used on Tret now is thrown back by his wrathful side, and the
+// leader with it.
 //
-// The way on is into Tret himself. The region at his foot is KOLIMA_FOREST_TREE_TO_TREE_ROOMS, into
-// the Tret Tree (SceneIdTreeRooms). There the party defeats the evil within him
-// (FLAG_TRET_DEFEATED, set there) and finds him too weak to save Kolima.
+// The way on is into Tret himself. The region at his foot is
+// KOLIMA_FOREST_TREE_TO_TREE_ROOMS, into the Tret Tree (SceneIdTreeRooms).
+// There the party defeats the evil within him (FLAG_TRET_DEFEATED, set there)
+// and finds him too weak to save Kolima.
 //
-// Back here, with Hermes' Water, which Mercury Lighthouse's fountain gives in an Empty Bottle,
-// talking to Tret opens the party's items. Using the water plays scKolimaForestTreeRestoreTret:
+// Back here, with Hermes' Water, which Mercury Lighthouse's fountain gives in
+// an Empty Bottle, talking to Tret opens the party's items. Using the water
+// plays scKolimaForestTreeRestoreTret:
 //
 // - The forest's colours return.
 // - Tret frees Kolima's people (FLAG_KOLIMA_CURSE_LIFTED).
@@ -26,22 +33,24 @@
 //   Stones, twisted their hearts.
 // - Laurel warns of an evil forest risen south of the river.
 //
-// The bottle is left empty. Afterwards Tret and Laurel thank the party and worry about what lies
-// beyond the river.
+// The bottle is left empty. Afterwards Tret and Laurel thank the party and
+// worry about what lies beyond the river.
 //
-// Until the curse is lifted the forest keeps its cursed colours (scKolimaPaletteCurse), which keeps
-// the healthy set and the cursed set both.
+// Until the curse is lifted the forest keeps its cursed colours
+// (scKolimaPaletteCurse), which keeps the healthy set and the cursed set both.
 //
-// As the water heals Tret, scKolimaForestTreeRestoreTret fades background palettes 0 to 13 to the
-// healthy set. Then it pulses them towards the healthy set and back towards the cursed one every 30
-// ticks (scKolimaForestTreeUpdateHealingPalette) while the camera pans to three places. It flashes
-// between the two sets four times and settles on the healthy one. All this runs from the line that
-// the water has seeped into Tret until Tret speaks.
+// As the water heals Tret, scKolimaForestTreeRestoreTret fades background
+// palettes 0 to 13 to the healthy set. Then it pulses them towards the healthy
+// set and back towards the cursed one every 30 ticks
+// (scKolimaForestTreeUpdateHealingPalette) while the camera pans to three
+// places. It flashes between the two sets four times and settles on the healthy
+// one. All this runs from the line that the water has seeped into Tret until
+// Tret speaks.
 //
-// Retreat from here always leads back to the forest's way in (SceneIdKolimaForestEntrance,
-// KOLIMA_FOREST_ENTRANCE_FROM_WORLD_MAP). The way back,
-// KOLIMA_FOREST_TREE_TO_KOLIMA_FOREST_FLOODGATE, leads to the Floodgate Switch's scene
-// (SceneIdKolimaForestFloodgate).
+// Retreat from here always leads back to the forest's way in
+// (SceneIdKolimaForestEntrance, KOLIMA_FOREST_ENTRANCE_FROM_WORLD_MAP). The way
+// back, KOLIMA_FOREST_TREE_TO_KOLIMA_FOREST_FLOODGATE, leads to the Floodgate
+// Switch's scene (SceneIdKolimaForestFloodgate).
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -67,28 +76,36 @@ extern ACTOR_PLACE       KolimaForestTreeActorPlacements[];
 extern CUE               KolimaForestTreeCues[];
 extern Sint32            KolimaForestTreeRepelRingScript[];
 
-// The actors, numbering KolimaForestTreeActorPlacements' rows from ACTOR_FIRST_PLACED.
+// The actors, numbering KolimaForestTreeActorPlacements' rows from
+// ACTOR_FIRST_PLACED.
 enum
 {
-    // Tret's face, drawn in SPRITE_TRET_GENTLE. Its animations are the changes of his face
-    // (scKolimaForestTreeChangeFace).
-    ACTOR_TRET = ACTOR_FIRST_PLACED,
+    ACTOR_TRET = ACTOR_FIRST_PLACED, // Tret's face, drawn in
+                                     // SPRITE_TRET_GENTLE. Its animations are
+                                     // the changes of his face
+                                     // (scKolimaForestTreeChangeFace).
     ACTOR_LAUREL,
-    // XXX (no evidence): why these exist; likely left from a version where they were drawn, but the
-    // ROM keeps no such version. Blank actors 28 pixels up at Tret's and Laurel's spots, never
-    // targeted. Nothing addresses them but scKolimaForestTreeChangeFace, which takes one to say
-    // whose face to move.
-    ACTOR_INVISIBLE_TRET,
+    ACTOR_INVISIBLE_TRET,            // XXX (no evidence): why these exist;
+                                     // likely left from a version where they
+                                     // were drawn, but the ROM keeps no such
+                                     // version. Blank actors 28 pixels up at
+                                     // Tret's and Laurel's spots, never
+                                     // targeted. Nothing addresses them but
+                                     // scKolimaForestTreeChangeFace, which
+                                     // takes one to say whose face to move.
     ACTOR_INVISIBLE_LAUREL,
-    // An invisible actor on Tret's spot that answers for him. Talking to it, Mind Read on it and
-    // Hermes' Water used on it reach Tret.
-    ACTOR_TRET_STAND_IN,
-    // The invisible actor on Laurel's spot that answers for her when she is talked to or her mind
-    // is read.
-    ACTOR_LAUREL_STAND_IN,
-    // Tret's wrathful side, the voice that speaks in a portrait window on the right: SPRITE_TRET on
-    // Tret's spot, 28 pixels up, kept hidden and never targeted (scInit).
-    ACTOR_TRETS_WRATHFUL_SIDE
+    ACTOR_TRET_STAND_IN,             // An invisible actor on Tret's spot that
+                                     // answers for him. Talking to it, Mind
+                                     // Read on it and Hermes' Water used on it
+                                     // reach Tret.
+    ACTOR_LAUREL_STAND_IN,           // The invisible actor on Laurel's spot
+                                     // that answers for her when she is talked
+                                     // to or her mind is read.
+    ACTOR_TRETS_WRATHFUL_SIDE        // Tret's wrathful side, the voice that
+                                     // speaks in a portrait window on the
+                                     // right: SPRITE_TRET on Tret's spot, 28
+                                     // pixels up, kept hidden and never
+                                     // targeted (scInit).
 };
 
 static void scKolimaForestTreeRejectHermesWater(void);
@@ -99,9 +116,9 @@ static void scKolimaForestTreeUpdateHealingPalette(void);
 // SPRITE_SPARKLE's endless twinkle, its first four pictures in turn.
 #define SPARKLE_ANIMATION_TWINKLE 1
 
-// The face changes scKolimaForestTreeChangeFace plays, each from the face with its eyes open.
-// Laurel has only the first six, and the wrathful ones, on Tret's wrathful face, are never asked
-// for here.
+// The face changes scKolimaForestTreeChangeFace plays, each from the face with
+// its eyes open. Laurel has only the first six, and the wrathful ones, on
+// Tret's wrathful face, are never asked for here.
 typedef enum KOLIMA_FOREST_TREE_FACE_CHANGE
 {
     FACE_CHANGE_CLOSE_EYES          = 0,
@@ -122,21 +139,22 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change);
 static void scKolimaForestTreeSpawnOrbitSparks(void);
 static void scInventoryReplaceItem(Sint32 oldItem, Sint32 newItem);
 
-// Where Tret's sparks spring from (16.16 pixels), the tick of their cycle, whether a repelling
-// spark plays its sound, and the ticks of the healing palette's spread.
+// Where Tret's sparks spring from (16.16 pixels), the tick of their cycle,
+// whether a repelling spark plays its sound, and the ticks of the healing
+// palette's spread.
 Sint32 KolimaForestTreeSparkOrigin[3] BSS_DATA ALIGNED(16);
 Sint32 KolimaForestTreeSparkTick               BSS_DATA;
 Sint32 KolimaForestTreePlaySparkSound          BSS_DATA;
 Sint32 KolimaForestTreePaletteTick             BSS_DATA;
 // Unused: eight bytes after the palette tick that nothing reads.
-Uint8                                          KolimaForestTreeUnusedAfterPaletteTick[8] BSS_DATA;
-// The healthy colours, kept by scKolimaPaletteSaveHealthy: the palette fade's 448 background and
-// sprite colours, in the array's first half.
-Uint8                                          KolimaPaletteHealthy[1792] BSS_DATA;
+Uint8                 KolimaForestTreeUnusedAfterPaletteTick[8] BSS_DATA;
+// The healthy colours, kept by scKolimaPaletteSaveHealthy: the palette fade's
+// 448 background and sprite colours, in the array's first half.
+Uint8                 KolimaPaletteHealthy[1792] BSS_DATA;
 // The cursed colours, kept by scKolimaPaletteSaveCursed.
-Uint8                                          KolimaPaletteCursed[896] BSS_DATA;
+Uint8                 KolimaPaletteCursed[896] BSS_DATA;
 
-const SCENE_ENTRANCE                          *scGetEntrances(void)
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return KolimaForestTreeEntrances;
 }
@@ -147,20 +165,22 @@ const SCENE_EXIT_REGION *scGetExitRegions(void)
     return KolimaForestTreeRegions;
 }
 
-// The ways back (SceneIdKolimaForestFloodgate) and into the Tret Tree (SceneIdTreeRooms).
+// The ways back (SceneIdKolimaForestFloodgate) and into the Tret Tree
+// (SceneIdTreeRooms).
 const Uint32 *scGetExits(void)
 {
     return KolimaForestTreeExits;
 }
 
-// Tret and Laurel, the blank actors at their spots, the ones the party talks to, Tret's wrathful
-// side, and Garet, Ivan and Mia for the healing.
+// Tret and Laurel, the blank actors at their spots, the ones the party talks
+// to, Tret's wrathful side, and Garet, Ivan and Mia for the healing.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     return KolimaForestTreeActorPlacements;
 }
 
-// Unused: takes the touched exit after the leader's current movement. No cue row names it.
+// Unused: takes the touched exit after the leader's current movement. No cue
+// row names it.
 UNUSED static void scKolimaForestTreeExitTouchedRegion(void)
 {
     FIELD_STATE *state;
@@ -178,8 +198,8 @@ const CUE *scGetCues(void)
     return KolimaForestTreeCues;
 }
 
-// In Kolima Forest (SceneIdKolimaForestTree), the first time the party talks to Laurel
-// (ACTOR_LAUREL_STAND_IN), she asks who the party is.
+// In Kolima Forest (SceneIdKolimaForestTree), the first time the party talks to
+// Laurel (ACTOR_LAUREL_STAND_IN), she asks who the party is.
 static void scKolimaForestTreeTalkToLaurel(void)
 {
     fdScriptStart();
@@ -201,30 +221,35 @@ static void scKolimaForestTreeTalkToLaurel(void)
         fdScriptSetMessageId(MsgKolimaWho);
         // "Who are you...?"
         fdScriptShowMessageThenWait(ACTOR_LAUREL, 0, 20);
-        scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_CLOSE_EYES);
+        scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                     FACE_CHANGE_CLOSE_EYES);
         fdScriptWait(60);
-        scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_OPEN_EYES);
+        scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                     FACE_CHANGE_OPEN_EYES);
         // "Oh! You are the ones who resisted Tret's glamour?"
         fdScriptShowMessageThenWait(ACTOR_LAUREL, 0, 10);
         fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
         fdScriptWait(40);
         // "I sense a great warmth within you..."
         fdScriptShowMessage(ACTOR_LAUREL, 0);
-        scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_CLOSE_EYES);
+        scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                     FACE_CHANGE_CLOSE_EYES);
         fdScriptWait(80);
         // "If you came to rescue Tret, you are already too late."
         fdScriptShowMessageThenWait(ACTOR_LAUREL, 0, 20);
-        scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_OPEN_EYES);
+        scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                     FACE_CHANGE_OPEN_EYES);
         // "Soon, Tret will die, and we shall wither away without him...."
         fdScriptShowMessageThenWait(ACTOR_LAUREL, 0, 20);
         gmFlagSet(FLAG_MET_LAUREL);
     }
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_CLOSE_EYES);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                 FACE_CHANGE_CLOSE_EYES);
     fdScriptEnd();
 }
 
-// In Kolima Forest (SceneIdKolimaForestTree), talking to Tret (ACTOR_TRET_STAND_IN) finds him
-// silent until the curse is lifted.
+// In Kolima Forest (SceneIdKolimaForestTree), talking to Tret
+// (ACTOR_TRET_STAND_IN) finds him silent until the curse is lifted.
 static void scKolimaForestTreeTalkToTret(void)
 {
     Sint32 waterHolder;
@@ -232,21 +257,25 @@ static void scKolimaForestTreeTalkToTret(void)
     fdScriptStart();
     if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) != 0)
     {
-        scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_OPEN_EYES);
+        scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET,
+                                     FACE_CHANGE_OPEN_EYES);
         fdScriptSetMessageId(MsgKolimaNowHaveSuchPowerAxe);
         // "Now that I have such power, no axe shall ever touch me..."
         fdScriptShowMessage(ACTOR_TRET, 0);
-        scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_CLOSE_EYES);
+        scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET,
+                                     FACE_CHANGE_CLOSE_EYES);
     }
     else
     {
         if (gmFlagGet(FLAG_TRET_DEFEATED) != 0)
         {
-            scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_OPEN_EYES);
+            scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET,
+                                         FACE_CHANGE_OPEN_EYES);
             fdScriptSetMessageId(MsgKolimaSilenceAfterTretDefeated);
             // "..."
             fdScriptShowMessage(ACTOR_TRET, 0);
-            scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_CLOSE_EYES);
+            scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET,
+                                         FACE_CHANGE_CLOSE_EYES);
             waterHolder = gmPartyInventoryFindMember(ITEM_HERMES_WATER);
             // Someone carries Hermes' Water: the field menu opens, for it.
             if (waterHolder != -1)
@@ -259,7 +288,8 @@ static void scKolimaForestTreeTalkToTret(void)
             fdScriptSetMessageId(MsgKolimaSilence);
             // "..."
             fdScriptShowMessage(ACTOR_TRET, 0);
-            fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24), PALETTES_BG);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24),
+                                     PALETTES_BG);
             fdPaletteFadeStartInterpolation(20);
             sySynch(40);
             // "Hroooom! He will not speak to you, child!"
@@ -267,7 +297,8 @@ static void scKolimaForestTreeTalkToTret(void)
                 SPEAKER_PORTRAIT_RIGHT | ACTOR_TRETS_WRATHFUL_SIDE, 0, 10);
             fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
             // "I control all in Tret's realm!"
-            fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_TRETS_WRATHFUL_SIDE, 0);
+            fdScriptShowMessage(
+                SPEAKER_PORTRAIT_RIGHT | ACTOR_TRETS_WRATHFUL_SIDE, 0);
             fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
             fdPaletteFadeStartInterpolation(20);
             sySynch(40);
@@ -276,7 +307,8 @@ static void scKolimaForestTreeTalkToTret(void)
     fdScriptEnd();
 }
 
-// In Kolima Forest (SceneIdKolimaForestTree), Mind Read on Laurel hears her thoughts.
+// In Kolima Forest (SceneIdKolimaForestTree), Mind Read on Laurel hears her
+// thoughts.
 static void scKolimaForestTreeReadLaurelThoughts(void)
 {
     fdScriptStart();
@@ -294,7 +326,8 @@ static void scKolimaForestTreeReadLaurelThoughts(void)
     fdScriptEnd();
 }
 
-// In Kolima Forest (SceneIdKolimaForestTree), Mind Read on Tret hears his thoughts.
+// In Kolima Forest (SceneIdKolimaForestTree), Mind Read on Tret hears his
+// thoughts.
 static void scKolimaForestTreeReadTretThoughts(void)
 {
     fdScriptStart();
@@ -312,9 +345,10 @@ static void scKolimaForestTreeReadTretThoughts(void)
     fdScriptEnd();
 }
 
-// In Kolima Forest (SceneIdKolimaForestTree), using Hermes' Water on Tret while the curse lasts
-// heals him only once the evil within him is defeated in the Tret Tree (FLAG_TRET_DEFEATED). Before
-// that his wrathful side repels it (scKolimaForestTreeRejectHermesWater). Afterwards it heals him
+// In Kolima Forest (SceneIdKolimaForestTree), using Hermes' Water on Tret while
+// the curse lasts heals him only once the evil within him is defeated in the
+// Tret Tree (FLAG_TRET_DEFEATED). Before that his wrathful side repels it
+// (scKolimaForestTreeRejectHermesWater). Afterwards it heals him
 // (scKolimaForestTreeRestoreTret).
 static void scKolimaForestTreeUseHermesWater(void)
 {
@@ -376,7 +410,8 @@ static void scKolimaForestTreeRejectHermesWater(void)
     // Hear the wrathful side's refusal, then restore the leader's motion.
     fdScriptSetMessageId(MsgKolimaControlTretsHeartShallNot);
     // "I control Tret's heart! I shall not let you do anything to him!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_TRETS_WRATHFUL_SIDE, 0, 20);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_TRETS_WRATHFUL_SIDE, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdScriptWait(20);
     // "Tret, the forest, and the village of Kolima all shall wither..."
@@ -517,23 +552,28 @@ static void scKolimaForestTreeRestoreTret(void)
     fdScriptWait(40);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_OPEN_EYES);
     fdScriptWait(40);
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                 FACE_CHANGE_LOOK_RIGHT);
     fdScriptWait(20);
     // "Tret..."
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_LEFT);
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTHWEST, 20);
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                 FACE_CHANGE_LOOK_RIGHT);
     fdScriptWait(20);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_LEFT);
     fdScriptWait(20);
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                 FACE_CHANGE_LOOK_RIGHT);
     // "As you have recovered, so has our forest..."
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 10);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_CLOSE_EYES);
     fdScriptWait(20);
     // "I am sorry to have worried you so, Laurel."
@@ -635,8 +675,8 @@ static void scKolimaForestTreeRestoreTret(void)
         fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_SHAKE_HEAD);
         FieldStateWork->msg += 1;
     }
-    // Yes: "You really think Psynergy Stones caused all of this trouble?" No: "I know you don't
-    // want to believe it, but nothing else makes..."
+    // Yes: "You really think Psynergy Stones caused all of this trouble?" No:
+    // "I know you don't want to believe it, but nothing else makes..."
     fdScriptShowMessage(ACTOR_GARET, 0);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_BLINK);
     fdScriptWait(20);
@@ -652,15 +692,19 @@ static void scKolimaForestTreeRestoreTret(void)
     fdScriptWait(20);
     // "Then all of a sudden... my fury overwhelmed me, and I was lost..."
     scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 20);
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_CLOSE_EYES);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                 FACE_CHANGE_CLOSE_EYES);
     // "The gem reached me when I was filled with sorrow..."
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                 FACE_CHANGE_LOOK_RIGHT);
     fdScriptWait(40);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_OPEN_EYES);
     fdScriptWait(20);
     // "Our actions spoke our hearts' desires, but we had no idea..."
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_LOOK_LEFT);
     fdScriptWait(20);
     // "Those gems twisted my anger into a force beyond my control."
@@ -669,13 +713,17 @@ static void scKolimaForestTreeRestoreTret(void)
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_WINCE, 80);
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_HALF_CLOSE_EYES);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                 FACE_CHANGE_HALF_CLOSE_EYES);
     fdScriptWait(60);
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                 FACE_CHANGE_LOOK_RIGHT);
     fdScriptWait(20);
     // "Have any of the saplings been transformed by those stones, Tret?"
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_HALF_CLOSE_EYES);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET,
+                                 FACE_CHANGE_HALF_CLOSE_EYES);
     fdScriptWait(40);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_LOOK_LEFT);
     fdScriptWait(20);
@@ -691,7 +739,8 @@ static void scKolimaForestTreeRestoreTret(void)
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_BLINK);
     fdScriptWait(20);
     // "You must have fought many monsters on your way here."
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHWEST, 10);
     // "Those monsters... Maybe they were just animals that were..."
@@ -701,9 +750,11 @@ static void scKolimaForestTreeRestoreTret(void)
     scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 10);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_LOOK_LEFT);
     fdScriptWait(20);
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                 FACE_CHANGE_LOOK_RIGHT);
     fdScriptWait(40);
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_CLOSE_EYES);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                 FACE_CHANGE_CLOSE_EYES);
     fdScriptWait(20);
     scKolimaPaletteRestore(0);
     fdPaletteFadeStartInterpolation(1);
@@ -751,7 +802,8 @@ static void scKolimaForestTreeRestoreTret(void)
     fdScriptWait(20);
     // "What did you see, Laurel?"
     scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 20);
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                 FACE_CHANGE_LOOK_RIGHT);
     // "It's true... even the animals have become monsters. And..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0);
     // "The river that feeds our forest?"
@@ -759,7 +811,8 @@ static void scKolimaForestTreeRestoreTret(void)
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_BLINK);
     fdScriptWait(20);
     // "Yes... An evil forest has risen up to the south of the river."
-    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     fdActorStartRepeatedMotion(ACTOR_MIA, 2);
@@ -778,12 +831,13 @@ static void scKolimaForestTreeRestoreTret(void)
     fdScriptWait(10);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_LOOK_LEFT);
     fdScriptWait(20);
-    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
+    scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL,
+                                 FACE_CHANGE_LOOK_RIGHT);
     fdScriptWait(40);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_OPEN_EYES);
     fdScriptWait(20);
-    // Yes: "That area will only grow more dangerous as time passes..." No: "That's good... It would
-    // be foolish to risk your lives further."
+    // Yes: "That area will only grow more dangerous as time passes..." No:
+    // "That's good... It would be foolish to risk your lives further."
     scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 10);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_EAST, 0);
@@ -815,8 +869,8 @@ static void scKolimaForestTreeRestoreTret(void)
     scInventoryReplaceItem(ITEM_HERMES_WATER, ITEM_EMPTY_BOTTLE);
 }
 
-// How far the curse tints the forest round Tret until it is lifted: green and blue lose 1 /
-// TREE_CURSE_DIVISOR of themselves (scKolimaPaletteCurse).
+// How far the curse tints the forest round Tret until it is lifted: green and
+// blue lose 1 / TREE_CURSE_DIVISOR of themselves (scKolimaPaletteCurse).
 #define TREE_CURSE_DIVISOR 3
 
 // Sets up Tret, Laurel and the forest's colours on entry.
@@ -833,8 +887,9 @@ Sint32 scInit(void)
     fdActorSetSpriteColorById(ACTOR_TRETS_WRATHFUL_SIDE, SPRITE_COLOR_HIDDEN);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
-    MainRoutineStateWork.retreatScene    = SCENE_KOLIMA_FOREST_ENTRANCE;
-    MainRoutineStateWork.retreatEntrance = KOLIMA_FOREST_ENTRANCE_FROM_WORLD_MAP;
+    MainRoutineStateWork.retreatScene = SCENE_KOLIMA_FOREST_ENTRANCE;
+    MainRoutineStateWork.retreatEntrance =
+        KOLIMA_FOREST_ENTRANCE_FROM_WORLD_MAP;
     if (!gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED))
         scKolimaPaletteCurse(TREE_CURSE_DIVISOR);
     fdActorGet(ACTOR_TRET)->radius            = 6;
@@ -867,8 +922,9 @@ Sint32 scInit(void)
 
 #include "shared/kolima_grow.c"
 
-// Every fourth tick, a golden ring falls from Tret onto the leader as his wrathful side throws him
-// back, with its sound while KolimaForestTreePlaySparkSound is set.
+// Every fourth tick, a golden ring falls from Tret onto the leader as his
+// wrathful side throws him back, with its sound while
+// KolimaForestTreePlaySparkSound is set.
 static void scKolimaForestTreeSpawnRepelSpark(void)
 {
     ACTOR *effect;
@@ -880,7 +936,8 @@ static void scKolimaForestTreeSpawnRepelSpark(void)
         return;
     if (KolimaForestTreePlaySparkSound != 0)
         sySoundPlay(SE_SPARKLE_FALL);
-    effect = scFieldActorCreate(SPRITE_GOLDEN_RINGS, toFIXED(326), toFIXED(32), toFIXED(192));
+    effect = scFieldActorCreate(
+        SPRITE_GOLDEN_RINGS, toFIXED(326), toFIXED(32), toFIXED(192));
     if (effect == NULL)
         return;
     sprite                  = effect->sprite;
@@ -896,13 +953,13 @@ static void scKolimaForestTreeSpawnRepelSpark(void)
     fdActorStartScript(effect, KolimaForestTreeRepelRingScript);
 }
 
-// The healing palette's cycle: HEALTHY_FADE_TICKS towards the healthy colours, then back towards
-// the cursed ones until HEALING_CYCLE_TICKS.
+// The healing palette's cycle: HEALTHY_FADE_TICKS towards the healthy colours,
+// then back towards the cursed ones until HEALING_CYCLE_TICKS.
 #define HEALTHY_FADE_TICKS  20
 #define HEALING_CYCLE_TICKS 30
 
-// Each tick of the healing: the forest's colours fade towards the healthy set, then back towards
-// the cursed one, every HEALING_CYCLE_TICKS.
+// Each tick of the healing: the forest's colours fade towards the healthy set,
+// then back towards the cursed one, every HEALING_CYCLE_TICKS.
 static void scKolimaForestTreeUpdateHealingPalette(void)
 {
     Sint32 step = KolimaForestTreePaletteTick;
@@ -926,7 +983,8 @@ static void scKolimaForestTreeUpdateHealingPalette(void)
 }
 
 // Alternates two faces twice, ending on the first.
-static inline void scKolimaForestTreeSwapFaces(Sint32 actorId, Sint32 firstFace, Sint32 secondFace)
+static inline void
+scKolimaForestTreeSwapFaces(Sint32 actorId, Sint32 firstFace, Sint32 secondFace)
 {
     fdActorSetAnimation(actorId, firstFace);
     sySynch(6);
@@ -939,7 +997,8 @@ static inline void scKolimaForestTreeSwapFaces(Sint32 actorId, Sint32 firstFace,
     fdActorSetAnimation(actorId, firstFace);
 }
 
-// Plays one of Tret's or Laurel's face changes, chosen by the blank actor at their spot.
+// Plays one of Tret's or Laurel's face changes, chosen by the blank actor at
+// their spot.
 static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
 {
     if (blankActorId == ACTOR_INVISIBLE_TRET)
@@ -951,7 +1010,9 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
                 sySynch(6);
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_CLOSED);
                 break;
-            case FACE_CHANGE_OPEN_EYES: fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN); break;
+            case FACE_CHANGE_OPEN_EYES:
+                fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
+                break;
             case FACE_CHANGE_LOOK_LEFT:
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
                 sySynch(6);
@@ -963,7 +1024,8 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_LOOK_RIGHT);
                 break;
             case FACE_CHANGE_BLINK:
-                scKolimaForestTreeSwapFaces(ACTOR_TRET, TRET_FACE_OPEN, TRET_FACE_CLOSED);
+                scKolimaForestTreeSwapFaces(
+                    ACTOR_TRET, TRET_FACE_OPEN, TRET_FACE_CLOSED);
                 break;
             case FACE_CHANGE_HALF_CLOSE_EYES:
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
@@ -986,8 +1048,9 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_LOOK_LEFT);
                 break;
             case FACE_CHANGE_WRATHFUL_BLINK:
-                scKolimaForestTreeSwapFaces(
-                    ACTOR_TRET, TRET_FACE_WRATHFUL_OPEN, TRET_FACE_WRATHFUL_CLOSED);
+                scKolimaForestTreeSwapFaces(ACTOR_TRET,
+                                            TRET_FACE_WRATHFUL_OPEN,
+                                            TRET_FACE_WRATHFUL_CLOSED);
                 break;
             case FACE_CHANGE_WRATHFUL_OPEN_EYES:
             case FACE_CHANGE_WRATHFUL_STARE:
@@ -1004,7 +1067,9 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
                 sySynch(6);
                 fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_CLOSED);
                 break;
-            case FACE_CHANGE_OPEN_EYES: fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_OPEN); break;
+            case FACE_CHANGE_OPEN_EYES:
+                fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_OPEN);
+                break;
             case FACE_CHANGE_LOOK_LEFT:
                 fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_OPEN);
                 sySynch(6);
@@ -1016,7 +1081,8 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
                 fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_LOOK_RIGHT);
                 break;
             case FACE_CHANGE_BLINK:
-                scKolimaForestTreeSwapFaces(ACTOR_LAUREL, LAUREL_FACE_OPEN, LAUREL_FACE_CLOSED);
+                scKolimaForestTreeSwapFaces(
+                    ACTOR_LAUREL, LAUREL_FACE_OPEN, LAUREL_FACE_CLOSED);
                 break;
             case FACE_CHANGE_HALF_CLOSE_EYES:
                 fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_OPEN);
@@ -1028,12 +1094,13 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
     sySynch(12);
 }
 
-// A spark's spiral: it lasts ORBIT_SPARK_TICKS, moving a pixel further out and ORBIT_SPARK_TURN
-// round each tick.
+// A spark's spiral: it lasts ORBIT_SPARK_TICKS, moving a pixel further out and
+// ORBIT_SPARK_TURN round each tick.
 #define ORBIT_SPARK_TICKS 120
 #define ORBIT_SPARK_TURN  (TRIG_TURN * 3 / 256)
 
-// Moves a sparkle out along its spiral, swelling, for ORBIT_SPARK_TICKS; then it is gone.
+// Moves a sparkle out along its spiral, swelling, for ORBIT_SPARK_TICKS; then
+// it is gone.
 static void scKolimaForestTreeUpdateOrbitSpark(ACTOR *spark)
 {
     Sint32 pos[3];
@@ -1044,7 +1111,8 @@ static void scKolimaForestTreeUpdateOrbitSpark(ACTOR *spark)
     {
         SET_VECTOR(pos, spark->targetX, spark->targetY, spark->targetZ);
         heading = spark->userValue;
-        syVectorAddPolarOffset(toFIXED(age), age * ORBIT_SPARK_TURN + heading, pos);
+        syVectorAddPolarOffset(
+            toFIXED(age), age * ORBIT_SPARK_TURN + heading, pos);
         spark->x.fixed  = pos[0];
         spark->y.fixed  = pos[1];
         spark->z.fixed  = pos[2];
@@ -1059,8 +1127,8 @@ static void scKolimaForestTreeUpdateOrbitSpark(ACTOR *spark)
     }
 }
 
-// Sends out a ring of six sparkles spiralling from KolimaForestTreeSparkOrigin with a shimmer,
-// every ten ticks for the first 50 of each 121.
+// Sends out a ring of six sparkles spiralling from KolimaForestTreeSparkOrigin
+// with a shimmer, every ten ticks for the first 50 of each 121.
 static void scKolimaForestTreeSpawnOrbitSparks(void)
 {
     ACTOR *spark;
@@ -1070,7 +1138,7 @@ static void scKolimaForestTreeSpawnOrbitSparks(void)
     previousSprite = NULL;
     switch (KolimaForestTreeSparkTick)
     {
-        case 0:
+        case 0 :
         case 10:
         case 20:
         case 30:
@@ -1084,8 +1152,9 @@ static void scKolimaForestTreeSpawnOrbitSparks(void)
                                            KolimaForestTreeSparkOrigin[2]);
                 if (spark != NULL)
                 {
-                    previousSprite     = fdSpriteShareVRAMCacheEntry(spark->sprite, previousSprite);
-                    spark->motionFlags = 0;
+                    previousSprite = fdSpriteShareVRAMCacheEntry(
+                        spark->sprite, previousSprite);
+                    spark->motionFlags            = 0;
                     spark->sprite->image.priority = 1;
                     fdActorSetSpriteFlags(spark, 0);
                     fdActorSelectAnimation(spark, SPARKLE_ANIMATION_TWINKLE);

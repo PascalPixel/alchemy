@@ -1,50 +1,59 @@
-// Colosseum Final 2 (SceneIdColosseumSatrageMatch) is the site of the second finals match, where
-// Isaac races Satrage through five stages to the arena and fights him there.
+// Colosseum Final 2 (SceneIdColosseumSatrageMatch) is the site of the second
+// finals match, where Isaac races Satrage through five stages to the arena and
+// fights him there.
 //
 // Isaac has won the first match, and Satrage is the fourth-ranked warrior.
 //
-// It works as Colosseum Final 1 does (colosseum_azart_match.c). The stages run from east to west,
-// one after another: the Mini-Maze, where Isaac starts among three stone pillars; the shifting
-// floor stage, four lifts across a channel of water; the Log-Rolling Stage, two logs to ride across
-// a pool; The Wall, a high stone wall to climb, with a row of stone posts at its foot; and the
-// Board Walk, a pool whose logs lie across the way, with a channel of white platforms along its
-// south edge. The arena is in the far west.
+// It works as Colosseum Final 1 does (colosseum_azart_match.c). The stages run
+// from east to west, one after another: the Mini-Maze, where Isaac starts among
+// three stone pillars; the shifting floor stage, four lifts across a channel of
+// water; the Log-Rolling Stage, two logs to ride across a pool; The Wall, a
+// high stone wall to climb, with a row of stone posts at its foot; and the
+// Board Walk, a pool whose logs lie across the way, with a channel of white
+// platforms along its south edge. The arena is in the far west.
 //
-// Isaac comes here three times, each at its own entrance. scInit restores what the friends changed
-// on the stages from their temporary flags (FLAG_LOG_KNOCKED_DOWN to FLAG_WALL_PILLAR_MOVED, and
-// the Mini-Maze pillars' columns from FLAG_MINI_MAZE_FIRST_PILLAR_COLUMN). Then it sets up the
-// visit its entrance stands for.
+// Isaac comes here three times, each at its own entrance. scInit restores what
+// the friends changed on the stages from their temporary flags
+// (FLAG_LOG_KNOCKED_DOWN to FLAG_WALL_PILLAR_MOVED, and the Mini-Maze pillars'
+// columns from FLAG_MINI_MAZE_FIRST_PILLAR_COLUMN). Then it sets up the visit
+// its entrance stands for.
 //
 // - COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_WEST, the tour
-//   (scColosseumSatrageMatchIntroduceSecondFinals). The guide only greets the party, since the
-//   first finals match's guide explained the rules. The five stages' attendants describe their
-//   stages and offer a place for each friend to cheer. The guide then sends Isaac back into the
-//   Colosseum (COLOSSEUM_SATRAGE_MATCH_TO_COLOSSEUM_SOUTH).
-// - COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST, `Lend a Hand`. Garet, Ivan and Mia in turn may use
-//   Psynergy on the stages. Move shifts the Mini-Maze's stone pillars and the stone pillar at the
-//   foot of The Wall. Halt stops the lifts' operator and with him the shifting floor. Frost
-//   freezes the Log-Rolling Stage's two puddles into pillars of ice. Growth grows the sprout at the
-//   foot of The Wall into a vine. Force knocks the tall log by the Board Walk's channel over into
-//   the water. After Mia, COLOSSEUM_SATRAGE_MATCH_LEND_A_HAND_TO_RACE starts the race.
-// - COLOSSEUM_SATRAGE_MATCH_RACE_FROM_LEND_A_HAND, the race against Satrage, who follows a recorded
-//   path, after the lettering `The 2nd Match` and a count of three. At the arena the first to
-//   arrive takes the Chain Mail and the second the Cotton Shirt. The battle is
-//   ENCOUNTER_ZONE_COLOSSO's third or fourth group, the Satrage with or without the mail.
+//   (scColosseumSatrageMatchIntroduceSecondFinals). The guide only greets the
+//   party, since the first finals match's guide explained the rules. The five
+//   stages' attendants describe their stages and offer a place for each friend
+//   to cheer. The guide then sends Isaac back into the Colosseum
+//   (COLOSSEUM_SATRAGE_MATCH_TO_COLOSSEUM_SOUTH).
+// - COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST, `Lend a Hand`. Garet, Ivan and
+//   Mia in turn may use Psynergy on the stages. Move shifts the Mini-Maze's
+//   stone pillars and the stone pillar at the foot of The Wall. Halt stops the
+//   lifts' operator and with him the shifting floor. Frost freezes the
+//   Log-Rolling Stage's two puddles into pillars of ice. Growth grows the
+//   sprout at the foot of The Wall into a vine. Force knocks the tall log by
+//   the Board Walk's channel over into the water. After Mia,
+//   COLOSSEUM_SATRAGE_MATCH_LEND_A_HAND_TO_RACE starts the race.
+// - COLOSSEUM_SATRAGE_MATCH_RACE_FROM_LEND_A_HAND, the race against Satrage,
+//   who follows a recorded path, after the lettering `The 2nd Match` and a
+//   count of three. At the arena the first to arrive takes the Chain Mail and
+//   the second the Cotton Shirt. The battle is ENCOUNTER_ZONE_COLOSSO's third
+//   or fourth group, the Satrage with or without the mail.
 //
-// A win returns to COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_WON and on to the Colosseum
-// (COLOSSEUM_SATRAGE_MATCH_TO_COLOSSEUM_NORTH, arriving at
-// COLOSSEUM_FROM_COLOSSEUM_SATRAGE_MATCH_NORTH), which sets FLAG_COLOSSO_SECOND_MATCH_WON.
+// A win returns to COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_WON and on to the
+// Colosseum (COLOSSEUM_SATRAGE_MATCH_TO_COLOSSEUM_NORTH, arriving at
+// COLOSSEUM_FROM_COLOSSEUM_SATRAGE_MATCH_NORTH), which sets
+// FLAG_COLOSSO_SECOND_MATCH_WON.
 //
 // A loss returns to COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_LOST, and
-// COLOSSEUM_SATRAGE_MATCH_TO_BABI_PALACE wakes the party in Babi's Palace, where Isaac's friends
-// tell him he was only dreaming of the finals.
+// COLOSSEUM_SATRAGE_MATCH_TO_BABI_PALACE wakes the party in Babi's Palace,
+// where Isaac's friends tell him he was only dreaming of the finals.
 //
 // The shifting floor's four lifts run on every visit until Halt stops them
-// (scColosseumSatrageMatchUpdateLifts). Every LIFT_CYCLE_TICKS they change places: for a while all
-// four stand in a line across the channel, metatiles (58, 13) to (64, 13), and Isaac can hop from
-// one to the next; then the first and third slide north and the second and fourth south, and the
-// line is broken. Only while they stand still in a line are their metatiles squares to hop onto
-// (METATILE_BEHAVIOR_JUMP_FORWARD); otherwise they are walls.
+// (scColosseumSatrageMatchUpdateLifts). Every LIFT_CYCLE_TICKS they change
+// places: for a while all four stand in a line across the channel, metatiles
+// (58, 13) to (64, 13), and Isaac can hop from one to the next; then the first
+// and third slide north and the second and fourth south, and the line is
+// broken. Only while they stand still in a line are their metatiles squares to
+// hop onto (METATILE_BEHAVIOR_JUMP_FORWARD); otherwise they are walls.
 
 #include "ability_ids.h"
 #include "item_ids.h"
@@ -64,8 +73,8 @@
 #include "sound/sound_driver_symbols.h"
 #include "text/msg_ids.h"
 
-// The match held here, as the lettering `The 2nd Match` reads; the friends' turns open with `Lend a
-// Hand!` instead (scColossoShowOpeningLettering).
+// The match held here, as the lettering `The 2nd Match` reads; the friends'
+// turns open with `Lend a Hand!` instead (scColossoShowOpeningLettering).
 enum
 {
     FINALS_MATCH = 2
@@ -77,7 +86,8 @@ enum
     COLOSSEUM_SATRAGE_MATCH_ON_BOARD_WALK = 10
 };
 
-// The stages, as their attendants number them: "This is stage 1 of the second finals".
+// The stages, as their attendants number them: "This is stage 1 of the second
+// finals".
 typedef enum COLOSSEUM_SATRAGE_MATCH_STAGE
 {
     STAGE_MINI_MAZE      = 1,
@@ -88,24 +98,26 @@ typedef enum COLOSSEUM_SATRAGE_MATCH_STAGE
     STAGE_COUNT          = 5
 } COLOSSEUM_SATRAGE_MATCH_STAGE;
 
-// Where scInit keeps a copy of the metatiles under the logs, off the stages, to put back before the
-// logs' metatiles are walled again where they lie: the Board Walk's (14..25, 11..14) at column 100,
-// and the Log-Rolling Stage's (48..52, 10..15) at column 120, each in the same rows.
+// Where scInit keeps a copy of the metatiles under the logs, off the stages, to
+// put back before the logs' metatiles are walled again where they lie: the
+// Board Walk's (14..25, 11..14) at column 100, and the Log-Rolling Stage's
+// (48..52, 10..15) at column 120, each in the same rows.
 enum
 {
     BOARD_WALK_STORE_COLUMN  = 100,
     LOG_ROLLING_STORE_COLUMN = 120
 };
 
-// SPRITE_WHITE_PLATFORM's flat slab at the waterline (white_platform.tsv's picture 1), as the lifts
-// and the Board Walk's platforms are drawn.
+// SPRITE_WHITE_PLATFORM's flat slab at the waterline (white_platform.tsv's
+// picture 1), as the lifts and the Board Walk's platforms are drawn.
 #define PLATFORM_ANIMATION_AT_WATERLINE 4
 
 #include "shared/colosso_state.c"
 #include "shared/colosso_tour.c"
 
 Sint32 scInit(void);
-// UB: the scene calls this before its definition with no prototype, as a function returning int.
+// UB: the scene calls this before its definition with no prototype, as a
+// function returning int.
 #if FIX_FUNCTION_SIGNATURES
 void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
                                            Sint32 opponentId,
@@ -124,8 +136,9 @@ extern Uint32         ColosseumSatrageMatchLiftTimer;
 extern CUE            ColosseumSatrageMatchCues[];
 extern char           HexDigits[20];
 
-// The lifts' cycle in ticks, the tick of it the demonstration waits for them to stand lined up, and
-// how long it waits at most; and how far a riding log carries Isaac, in pixels.
+// The lifts' cycle in ticks, the tick of it the demonstration waits for them to
+// stand lined up, and how long it waits at most; and how far a riding log
+// carries Isaac, in pixels.
 #define LIFT_CYCLE_TICKS            120
 #define LIFT_LINED_UP_TICK          75
 #define DEMONSTRATION_TIMEOUT_TICKS 600
@@ -133,22 +146,25 @@ extern char           HexDigits[20];
 // The map grid rows the two riding logs lie across, from their first row.
 #define RIDING_LOG_NORTH_ROW        10
 #define RIDING_LOG_SOUTH_ROW        13
-// The falling log's spin, in 1/65536 turns a tick: it speeds up by FALL_SPIN_ACCELERATION each
-// tick, from 0 as it tips and from SETTLE_SPIN_START as it drops into the water.
+// The falling log's spin, in 1/65536 turns a tick: it speeds up by
+// FALL_SPIN_ACCELERATION each tick, from 0 as it tips and from
+// SETTLE_SPIN_START as it drops into the water.
 #define FALL_SPIN_ACCELERATION      36
 #define SETTLE_SPIN_START           360
-// The column the stone pillar by The Wall stands in once Move has slid it a metatile east of its
-// place, (568, 264).
+// The column the stone pillar by The Wall stands in once Move has slid it a
+// metatile east of its place, (568, 264).
 #define WALL_PILLAR_MOVED_COLUMN    36
 
-// UB: each of these calls a void function through an Sint32 function type, the call the bytes show;
-// UBFIX calls it as declared.
+// UB: each of these calls a void function through an Sint32 function type, the
+// call the bytes show; UBFIX calls it as declared.
 #if FIX_FUNCTION_SIGNATURES
-#    define COLOSSEUM_SATRAGE_MATCH_SHOW_MESSAGE    fdScriptShowMessageAndWait
-#    define COLOSSEUM_SATRAGE_MATCH_MOVE_RIDING_LOG scColosseumSatrageMatchMoveRidingLog
+#    define COLOSSEUM_SATRAGE_MATCH_SHOW_MESSAGE fdScriptShowMessageAndWait
+#    define COLOSSEUM_SATRAGE_MATCH_MOVE_RIDING_LOG                            \
+        scColosseumSatrageMatchMoveRidingLog
 #else
-#    define COLOSSEUM_SATRAGE_MATCH_SHOW_MESSAGE ((Sint32 (*)())fdScriptShowMessageAndWait)
-#    define COLOSSEUM_SATRAGE_MATCH_MOVE_RIDING_LOG                                                \
+#    define COLOSSEUM_SATRAGE_MATCH_SHOW_MESSAGE                               \
+        ((Sint32 (*)())fdScriptShowMessageAndWait)
+#    define COLOSSEUM_SATRAGE_MATCH_MOVE_RIDING_LOG                            \
         ((Sint32 (*)())scColosseumSatrageMatchMoveRidingLog)
 #endif
 
@@ -161,88 +177,99 @@ static Sint32 scColossoTakePrize(Sint32 firstItem, Sint32 secondItem);
 static void   scColosseumSatrageMatchStartOpponentPath(Sint32 pathResource);
 static void   scColossoPushActorAhead(void);
 
-// The second finals match's actors, numbered in the order of ColosseumSatrageMatchActorPlacements
-// from ACTOR_FIRST_PLACED.
+// The second finals match's actors, numbered in the order of
+// ColosseumSatrageMatchActorPlacements from ACTOR_FIRST_PLACED.
 //
 // The rows of Isaac, Garet, Ivan and Mia take their own actors.
 //
-// By the guide's and attendants' explanations, the Mini-Maze, the shifting floor stage, the
-// Log-Rolling Stage, The Wall and the Board Walk lead to the arena. The stone pillars are drawn as
-// the stone pillars Move pushes elsewhere.
+// By the guide's and attendants' explanations, the Mini-Maze, the shifting
+// floor stage, the Log-Rolling Stage, The Wall and the Board Walk lead to the
+// arena. The stone pillars are drawn as the stone pillars Move pushes
+// elsewhere.
 typedef enum COLOSSEUM_SATRAGE_MATCH_ACTOR_ID
 {
-    // Satrage, racing Isaac to the arena.
-    ACTOR_OPPONENT = ACTOR_FIRST_PLACED,
-    // The Board Walk's two stone pillars, on the ledge along the north edge of its pool. The
-    // eastern one stands before the narrow channel that holds a chest. Move does nothing to them.
-    ACTOR_BOARD_WALK_WEST_PILLAR,
+    ACTOR_OPPONENT = ACTOR_FIRST_PLACED, // Satrage, racing Isaac to the arena.
+    ACTOR_BOARD_WALK_WEST_PILLAR,        // The Board Walk's two stone pillars,
+                                         // on the ledge along the north edge of
+                                         // its pool. The eastern one stands
+                                         // before the narrow channel that holds
+                                         // a chest. Move does nothing to them.
     ACTOR_BOARD_WALK_EAST_PILLAR,
-    // The stone pillar on the ledge at the foot of The Wall, beside the chest holding a Smoke Bomb.
-    ACTOR_WALL_PILLAR,
-    // The Mini-Maze's three stone pillars, in a row along the stage's south edge where the race
-    // starts, which Move shifts. scInit stands them west to east at columns 73, 76 and 79 until
-    // they have been moved.
-    ACTOR_MINI_MAZE_FIRST_PILLAR,
-    // The Board Walk's two logs, the western and the eastern, lying north to south in its pool
-    // below the stone pillars' ledge. A third, ACTOR_ROLLING_LOG_CENTER, is placed at (0, 0) and
-    // never moved there. scColosseumSatrageMatchUnusedRollCenterLogNorth, its South twin and its
+    ACTOR_WALL_PILLAR,                   // The stone pillar on the ledge at the
+                                         // foot of The Wall, beside the chest
+                                         // holding a Smoke Bomb.
+    ACTOR_MINI_MAZE_FIRST_PILLAR,        // The Mini-Maze's three stone pillars,
+                                         // in a row along the stage's south
+                                         // edge where the race starts, which
+                                         // Move shifts. scInit stands them west
+                                         // to east at columns 73, 76 and 79
+                                         // until they have been moved.
+    // The Board Walk's two logs, the western and the eastern, lying north to
+    // south in its pool below the stone pillars' ledge. A third,
+    // ACTOR_ROLLING_LOG_CENTER, is placed at (0, 0) and never moved there.
+    // scColosseumSatrageMatchUnusedRollCenterLogNorth, its South twin and its
     // row in the collision rebuild remain for it.
     ACTOR_ROLLING_LOG_WEST = ACTOR_MINI_MAZE_FIRST_PILLAR + 3,
     ACTOR_ROLLING_LOG_EAST,
     ACTOR_ROLLING_LOG_CENTER,
-    // What Force is cast at to knock ACTOR_FALLING_LOG over: the tall log's place, at the east end
-    // of the Board Walk's channel.
-    ACTOR_FORCE_TARGET,
-    // The sprout at the foot of The Wall, which Growth grows into a vine.
-    ACTOR_GROWTH_PLANT,
-    // The Log-Rolling Stage's two puddles, which Frost freezes. They are drawn as the puddle Frost
-    // freezes in Lunpa (sprite_ids.h's SPRITE_PUDDLE).
-    ACTOR_PUDDLE_WEST,
+    ACTOR_FORCE_TARGET,              // What Force is cast at to knock
+                                     // ACTOR_FALLING_LOG over: the tall log's
+                                     // place, at the east end of the Board
+                                     // Walk's channel.
+    ACTOR_GROWTH_PLANT,              // The sprout at the foot of The Wall,
+                                     // which Growth grows into a vine.
+    ACTOR_PUDDLE_WEST,               // The Log-Rolling Stage's two puddles,
+                                     // which Frost freezes. They are drawn as
+                                     // the puddle Frost freezes in Lunpa
+                                     // (sprite_ids.h's SPRITE_PUDDLE).
     ACTOR_PUDDLE_EAST,
-    // The shifting floor stage's four lifts, from west to east, which the lifts' operator runs.
-    ACTOR_FIRST_LIFT,
+    ACTOR_FIRST_LIFT,                // The shifting floor stage's four lifts,
+                                     // from west to east, which the lifts'
+                                     // operator runs.
     ACTOR_LAST_LIFT = ACTOR_FIRST_LIFT + 3,
-    // Four platforms in the lifts' sprite laid across the water channel at the Board Walk's south
-    // edge, drawn underfoot. Nothing but scInit touches them.
-    ACTOR_BOARD_WALK_FIRST_PLATFORM,
-    // The tall log standing on end at the east end of the Board Walk's channel, which Force on
-    // ACTOR_FORCE_TARGET knocks over into the water.
-    ACTOR_FALLING_LOG = ACTOR_BOARD_WALK_FIRST_PLATFORM + 4,
-    // A young man with fair hair who works the shifting floor stage's lifts.
-    ACTOR_LIFT_OPERATOR,
-    // The Log-Rolling Stage's two logs.
-    ACTOR_RIDING_LOG_NORTH,
+    ACTOR_BOARD_WALK_FIRST_PLATFORM, // Four platforms in the lifts' sprite laid
+                                     // across the water channel at the Board
+                                     // Walk's south edge, drawn underfoot.
+                                     // Nothing but scInit touches them.
+    ACTOR_FALLING_LOG = ACTOR_BOARD_WALK_FIRST_PLATFORM
+        + 4,                         // The tall log standing on end at the east
+                                     // end of the Board Walk's channel, which
+                                     // Force on ACTOR_FORCE_TARGET knocks over
+                                     // into the water.
+    ACTOR_LIFT_OPERATOR,    // A young man with fair hair who works the shifting
+                            // floor stage's lifts.
+    ACTOR_RIDING_LOG_NORTH, // The Log-Rolling Stage's two logs.
     ACTOR_RIDING_LOG_SOUTH,
-    // A soldier who greets the party at the second finals match.
-    ACTOR_GUIDE,
+    ACTOR_GUIDE,            // A soldier who greets the party at the second
+                            // finals match.
     // The stages' attendants, young men with fair hair in white tunics.
     ACTOR_MINI_MAZE_ATTENDANT,
     ACTOR_SHIFTING_FLOOR_ATTENDANT,
     ACTOR_LOG_ROLLING_ATTENDANT,
     ACTOR_WALL_ATTENDANT,
     ACTOR_BOARD_WALK_ATTENDANT,
-    // The arena's prizes, drawn as item icons at two blank actors (scColossoShowItemIcon).
-    ACTOR_PRIZE_A,
+    ACTOR_PRIZE_A, // The arena's prizes, drawn as item icons at two blank
+                   // actors (scColossoShowItemIcon).
     ACTOR_PRIZE_B
 } COLOSSEUM_SATRAGE_MATCH_ACTOR_ID;
 
-// The temporary flags that keep what the friends changed on the stages, for the race.
+// The temporary flags that keep what the friends changed on the stages, for the
+// race.
 //
 // scInit restores them.
 enum
 {
-    // By Force, on the Board Walk.
-    FLAG_LOG_KNOCKED_DOWN               = FLAG_AREA_TEMP(0x30),
-    // By Frost.
-    FLAG_WEST_PUDDLE_FROZEN             = FLAG_AREA_TEMP(0x31),
-    // By Frost.
-    FLAG_EAST_PUDDLE_FROZEN             = FLAG_AREA_TEMP(0x32),
-    // By Growth, up The Wall.
-    FLAG_PLANT_GROWN                    = FLAG_AREA_TEMP(0x33),
-    // By Halt on ACTOR_LIFT_OPERATOR.
-    FLAG_LIFTS_HALTED                   = FLAG_AREA_TEMP(0x34),
-    // The stone pillar at the foot of The Wall stands a metatile east of the chest.
-    FLAG_WALL_PILLAR_MOVED              = FLAG_AREA_TEMP(0x35),
+    FLAG_LOG_KNOCKED_DOWN   = FLAG_AREA_TEMP(0x30), // By Force, on the Board
+                                                    // Walk.
+    FLAG_WEST_PUDDLE_FROZEN = FLAG_AREA_TEMP(0x31), // By Frost.
+    FLAG_EAST_PUDDLE_FROZEN = FLAG_AREA_TEMP(0x32), // By Frost.
+    FLAG_PLANT_GROWN        = FLAG_AREA_TEMP(0x33), // By Growth, up The Wall.
+    FLAG_LIFTS_HALTED       = FLAG_AREA_TEMP(0x34), // By Halt on
+                                                    // ACTOR_LIFT_OPERATOR.
+    FLAG_WALL_PILLAR_MOVED  = FLAG_AREA_TEMP(0x35), // The stone pillar at the
+                                                    // foot of The Wall stands a
+                                                    // metatile east of the
+                                                    // chest.
     // The bytes of flags that keep the Mini-Maze's three pillars' columns.
     FLAG_MINI_MAZE_FIRST_PILLAR_COLUMN  = FLAG_AREA_TEMP(0x40),
     FLAG_MINI_MAZE_SECOND_PILLAR_COLUMN = FLAG_AREA_TEMP(0x48),
@@ -256,8 +283,9 @@ typedef enum FALLING_LOG_ANIMATION
     FALLING_LOG_ANIMATION_FALLEN   = 4  // lying across the water, bobbing
 } FALLING_LOG_ANIMATION;
 
-// SPRITE_YOUNG_MAN_WITH_FAIR_HAIR's two poses at the lever of the shifting floor, which the lifts'
-// operator takes as he lines the lifts up and as he breaks the line.
+// SPRITE_YOUNG_MAN_WITH_FAIR_HAIR's two poses at the lever of the shifting
+// floor, which the lifts' operator takes as he lines the lifts up and as he
+// breaks the line.
 typedef enum LIFT_OPERATOR_ANIMATION
 {
     LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP = 10,
@@ -267,26 +295,37 @@ typedef enum LIFT_OPERATOR_ANIMATION
 // The metatile behaviours the stages' step cues answer.
 typedef enum COLOSSEUM_SATRAGE_MATCH_METATILE_BEHAVIOR
 {
-    // The ledge at the foot of The Wall, metatile (37, 16), a metatile east of where Move leaves
-    // the stone pillar.
-    METATILE_BEHAVIOR_WALL_LEDGE         = 20,
-    // The Board Walk's ledge either side of its two stone pillars, metatiles (13, 10) to (17, 10)
-    // and (21, 10) to (24, 10).
-    METATILE_BEHAVIOR_BOARD_WALK_LEDGE   = 21,
-    // Under the Log-Rolling Stage's logs, three metatiles each, moved with them.
-    METATILE_BEHAVIOR_RIDING_LOG         = 22,
-    // Beside the Board Walk's western log: east of it where it starts, metatiles (17, 11) and (17,
-    // 14), and west of it once rolled, in column 13.
-    METATILE_BEHAVIOR_WEST_LOG_EAST_SIDE = 24,
+    METATILE_BEHAVIOR_WALL_LEDGE         = 20, // The ledge at the foot of The
+                                               // Wall, metatile (37, 16), a
+                                               // metatile east of where Move
+                                               // leaves the stone pillar.
+    METATILE_BEHAVIOR_BOARD_WALK_LEDGE   = 21, // The Board Walk's ledge either
+                                               // side of its two stone pillars,
+                                               // metatiles (13, 10) to (17, 10)
+                                               // and (21, 10) to (24, 10).
+    METATILE_BEHAVIOR_RIDING_LOG         = 22, // Under the Log-Rolling Stage's
+                                               // logs, three metatiles each,
+                                               // moved with them.
+    METATILE_BEHAVIOR_WEST_LOG_EAST_SIDE = 24, // Beside the Board Walk's
+                                               // western log: east of it where
+                                               // it starts, metatiles (17, 11)
+                                               // and (17, 14), and west of it
+                                               // once rolled, in column 13.
     METATILE_BEHAVIOR_WEST_LOG_WEST_SIDE = 25,
-    // A second ledge metatile for the stone pillar at The Wall. No metatile of the map holds it.
-    METATILE_BEHAVIOR_WALL_LEDGE_UNUSED  = 26,
-    // Beside the Board Walk's eastern log: west of it once rolled, in column 21, and east of it
-    // where it starts, in column 25.
-    METATILE_BEHAVIOR_EAST_LOG_WEST_SIDE = 27,
+    METATILE_BEHAVIOR_WALL_LEDGE_UNUSED  = 26, // A second ledge metatile for
+                                               // the stone pillar at The Wall.
+                                               // No metatile of the map holds
+                                               // it.
+    METATILE_BEHAVIOR_EAST_LOG_WEST_SIDE = 27, // Beside the Board Walk's
+                                               // eastern log: west of it once
+                                               // rolled, in column 21, and east
+                                               // of it where it starts, in
+                                               // column 25.
     METATILE_BEHAVIOR_EAST_LOG_EAST_SIDE = 28,
-    // The top of the stone post at the foot of The Wall just west of the sprout, metatile (31, 16).
-    METATILE_BEHAVIOR_WALL_POST          = 30,
+    METATILE_BEHAVIOR_WALL_POST          = 30, // The top of the stone post at
+                                               // the foot of The Wall just west
+                                               // of the sprout, metatile (31,
+                                               // 16).
     // The east edge of the arena, metatiles (8, 13) to (8, 18).
     METATILE_BEHAVIOR_ARENA              = 50
 } COLOSSEUM_SATRAGE_MATCH_METATILE_BEHAVIOR;
@@ -311,33 +350,37 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ColosseumSatrageMatchActorPlacements;
 }
 
-// Move on either of the Board Walk's two stone pillars, on the ledge along the north edge of its
-// pool, does nothing.
+// Move on either of the Board Walk's two stone pillars, on the ledge along the
+// north edge of its pool, does nothing.
 static void scColosseumSatrageMatchIgnoreMove(void)
 {
 }
 
-// Walking along the Board Walk's ledge, on the north edge of its pool, into one of its two stone
-// pillars pushes the pillar a metatile further along, if nothing stands beyond it.
+// Walking along the Board Walk's ledge, on the north edge of its pool, into one
+// of its two stone pillars pushes the pillar a metatile further along, if
+// nothing stands beyond it.
 //
-// Neither pillar moves when pushed from either side, so the eastern one keeps closed the narrow
-// channel north of it that leads to a chest holding a Nut, metatile (23, 7).
+// Neither pillar moves when pushed from either side, so the eastern one keeps
+// closed the narrow channel north of it that leads to a chest holding a Nut,
+// metatile (23, 7).
 static void scColosseumSatrageMatchPushBoardWalkPillar(void)
 {
     scColossoPushActorAhead();
 }
 
-// Move on the stone pillar at the foot of The Wall slides it a metatile east, away from the chest
-// holding a Smoke Bomb, on the ledge at metatile (35, 16).
+// Move on the stone pillar at the foot of The Wall slides it a metatile east,
+// away from the chest holding a Smoke Bomb, on the ledge at metatile (35, 16).
 //
-// After Move and after each push, FLAG_WALL_PILLAR_MOVED records whether the pillar stands in
-// WALL_PILLAR_MOVED_COLUMN, and metatile (35, 77) is opened or walled to match. That metatile is
-// (35, 13) of the layer for the face of The Wall, which starts at row 64: with the pillar moved
-// aside, the way down the wall's face past it to the ledge is open. scInit opens the metatile
-// again for the race, but the pillar itself is back beside the chest.
+// After Move and after each push, FLAG_WALL_PILLAR_MOVED records whether the
+// pillar stands in WALL_PILLAR_MOVED_COLUMN, and metatile (35, 77) is opened or
+// walled to match. That metatile is (35, 13) of the layer for the face of The
+// Wall, which starts at row 64: with the pillar moved aside, the way down the
+// wall's face past it to the ledge is open. scInit opens the metatile again for
+// the race, but the pillar itself is back beside the chest.
 static void scColosseumSatrageMatchMoveWallPillar(void)
 {
-    if (FIELD_METATILE(fdActorGet(ACTOR_WALL_PILLAR)->x.fixed) == WALL_PILLAR_MOVED_COLUMN)
+    if (FIELD_METATILE(fdActorGet(ACTOR_WALL_PILLAR)->x.fixed)
+        == WALL_PILLAR_MOVED_COLUMN)
     {
         gmFlagSet(FLAG_WALL_PILLAR_MOVED);
         fdMapGridCopyMetatileAttributes(35, 78, 1, 1, 35, 77);
@@ -349,24 +392,27 @@ static void scColosseumSatrageMatchMoveWallPillar(void)
     }
 }
 
-// Walking west along the ledge at the foot of The Wall, from metatile (37, 16), pushes the stone
-// pillar back a metatile west, beside the chest, when Move has left it in the next metatile.
+// Walking west along the ledge at the foot of The Wall, from metatile (37, 16),
+// pushes the stone pillar back a metatile west, beside the chest, when Move has
+// left it in the next metatile.
 //
-// With the pillar in its first place the next metatile is empty and nothing happens.
+// With the pillar in its first place the next metatile is empty and nothing
+// happens.
 static void scColosseumSatrageMatchPushWallPillar(void)
 {
     scColossoPushActorAhead();
     scColosseumSatrageMatchMoveWallPillar();
 }
 
-// Move on one of the three stone pillars along the Mini-Maze's south edge, where the race starts,
-// slides it a metatile.
+// Move on one of the three stone pillars along the Mini-Maze's south edge,
+// where the race starts, slides it a metatile.
 //
-// Each pillar's top is a square to hop onto (METATILE_BEHAVIOR_JUMP_FORWARD), and its column is
-// kept in a byte of flags so that the pillars stand where Move left them in the race. The metatile
-// a pillar leaves keeps its square until the scene is entered again. The first copy puts back the
-// Board Walk's log metatiles as the map had them, without the logs' own rows; nothing rolls those
-// logs before the race.
+// Each pillar's top is a square to hop onto (METATILE_BEHAVIOR_JUMP_FORWARD),
+// and its column is kept in a byte of flags so that the pillars stand where
+// Move left them in the race. The metatile a pillar leaves keeps its square
+// until the scene is entered again. The first copy puts back the Board Walk's
+// log metatiles as the map had them, without the logs' own rows; nothing rolls
+// those logs before the race.
 static void scColosseumSatrageMatchMoveMiniMazePillar(void)
 {
     Sint32 column;
@@ -377,19 +423,22 @@ static void scColosseumSatrageMatchMoveMiniMazePillar(void)
     scFieldGameFlagSetByte(FLAG_MINI_MAZE_FIRST_PILLAR_COLUMN, column);
     fdMapGridCopyMetatileAttributes(71, 16, 1, 1, column, 16);
 
-    column = FIELD_METATILE(fdActorGet(ACTOR_MINI_MAZE_FIRST_PILLAR + 1)->x.fixed);
+    column =
+        FIELD_METATILE(fdActorGet(ACTOR_MINI_MAZE_FIRST_PILLAR + 1)->x.fixed);
     scFieldGameFlagSetByte(FLAG_MINI_MAZE_SECOND_PILLAR_COLUMN, column);
     fdMapGridCopyMetatileAttributes(71, 16, 1, 1, column, 16);
 
-    column = FIELD_METATILE(fdActorGet(ACTOR_MINI_MAZE_FIRST_PILLAR + 2)->x.fixed);
+    column =
+        FIELD_METATILE(fdActorGet(ACTOR_MINI_MAZE_FIRST_PILLAR + 2)->x.fixed);
     scFieldGameFlagSetByte(FLAG_MINI_MAZE_THIRD_PILLAR_COLUMN, column);
     fdMapGridCopyMetatileAttributes(71, 16, 1, 1, column, 16);
 }
 
-// Nothing visible happens when Force is cast at the tall log by the Board Walk's channel, just
-// before the fist flies. The scene sets the Psynergy's `leaveTarget`, so that the fist does not
-// shove the log 16 pixels away as it shoves what else it hits, and the log topples from where it
-// stands (scColosseumSatrageMatchKnockDownLog).
+// Nothing visible happens when Force is cast at the tall log by the Board
+// Walk's channel, just before the fist flies. The scene sets the Psynergy's
+// `leaveTarget`, so that the fist does not shove the log 16 pixels away as it
+// shoves what else it hits, and the log topples from where it stands
+// (scColosseumSatrageMatchKnockDownLog).
 static void scColosseumSatrageMatchKeepLogStillForForce(void)
 {
     Uint8 *effectState                               = FieldEffectStateWork;
@@ -397,9 +446,9 @@ static void scColosseumSatrageMatchKeepLogStillForForce(void)
     ((FIELD_EFFECT_STATE *)effectState)->leaveTarget = 1;
 }
 
-// Force on the tall log standing at the east end of the Board Walk's channel knocks it over west
-// into the water, where it lies beside the white platforms as one more step across, metatile (20,
-// 16), on the way to the arena.
+// Force on the tall log standing at the east end of the Board Walk's channel
+// knocks it over west into the water, where it lies beside the white platforms
+// as one more step across, metatile (20, 16), on the way to the arena.
 static void scColosseumSatrageMatchKnockDownLog(void)
 {
     ACTOR *log;
@@ -423,7 +472,9 @@ static void scColosseumSatrageMatchKnockDownLog(void)
         rotationStep += FALL_SPIN_ACCELERATION;
     }
     scFieldActorSetMoveTarget(log, 330, -16, 264);
-    for (settleRotationStep = SETTLE_SPIN_START, settleTicks = 0; settleTicks < 22; settleTicks++)
+    for (settleRotationStep = SETTLE_SPIN_START, settleTicks = 0;
+         settleTicks < 22;
+         settleTicks++)
     {
         sprite->rotation -= settleRotationStep;
         sySynch(1);
@@ -443,8 +494,9 @@ static void scColosseumSatrageMatchKnockDownLog(void)
     fdMapGridCopyMetatileAttributes(20, 80, 1, 1, 21, 80);
 }
 
-// Frost on the western of the Log-Rolling Stage's two puddles, metatile (44, 17), freezes it into a
-// pillar of ice, a square Isaac can hop onto (FLAG_WEST_PUDDLE_FROZEN).
+// Frost on the western of the Log-Rolling Stage's two puddles, metatile (44,
+// 17), freezes it into a pillar of ice, a square Isaac can hop onto
+// (FLAG_WEST_PUDDLE_FROZEN).
 static void scColosseumSatrageMatchFreezeWestPuddle(void)
 {
     gmFlagSet(FLAG_WEST_PUDDLE_FROZEN);
@@ -452,8 +504,9 @@ static void scColosseumSatrageMatchFreezeWestPuddle(void)
     fdMapGridCopyMetatileAttributes(46, 17, 1, 1, 44, 17);
 }
 
-// Frost on the eastern of the Log-Rolling Stage's two puddles, metatile (50, 17), freezes it into a
-// pillar of ice, a square Isaac can hop onto (FLAG_EAST_PUDDLE_FROZEN).
+// Frost on the eastern of the Log-Rolling Stage's two puddles, metatile (50,
+// 17), freezes it into a pillar of ice, a square Isaac can hop onto
+// (FLAG_EAST_PUDDLE_FROZEN).
 static void scColosseumSatrageMatchFreezeEastPuddle(void)
 {
     gmFlagSet(FLAG_EAST_PUDDLE_FROZEN);
@@ -461,31 +514,34 @@ static void scColosseumSatrageMatchFreezeEastPuddle(void)
     fdMapGridCopyMetatileAttributes(46, 17, 1, 1, 50, 17);
 }
 
-// Growth on the sprout at the foot of The Wall, metatile (32, 16), grows it into a vine up the wall
-// that can be climbed (FLAG_PLANT_GROWN).
+// Growth on the sprout at the foot of The Wall, metatile (32, 16), grows it
+// into a vine up the wall that can be climbed (FLAG_PLANT_GROWN).
 static void scColosseumSatrageMatchGrowPlant(void)
 {
     gmFlagSet(FLAG_PLANT_GROWN);
     fdMapGridCopyMetatileAttributes(32, 37, 1, 4, 32, 77);
 }
 
-// Walking south off the top of the stone post just west of the sprout at the foot of The Wall,
-// metatile (31, 16), Isaac jumps down to the ground below.
+// Walking south off the top of the stone post just west of the sprout at the
+// foot of The Wall, metatile (31, 16), Isaac jumps down to the ground below.
 static void scColosseumSatrageMatchJumpDownFromPost(void)
 {
     scFieldActorJumpDownLedge(MainRoutineStateWork.leaderActorId, 6, 0);
 }
 
-// Walking west off the top of the stone post just west of the sprout at the foot of The Wall,
-// metatile (31, 16), Isaac hops across to the next post west.
+// Walking west off the top of the stone post just west of the sprout at the
+// foot of The Wall, metatile (31, 16), Isaac hops across to the next post west.
 static void scColosseumSatrageMatchHopWestFromPost(void)
 {
     fdTryJumpForward();
 }
 
-// Rolls one of the Log-Rolling Stage's logs across the water by the offset, with Isaac on top
-// walking backwards as it turns under him, and stops both in the middle of their metatiles.
-static void scColosseumSatrageMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, Sint32 offsetZ)
+// Rolls one of the Log-Rolling Stage's logs across the water by the offset,
+// with Isaac on top walking backwards as it turns under him, and stops both in
+// the middle of their metatiles.
+static void scColosseumSatrageMatchMoveRidingLog(Sint32 logId,
+                                                 Sint32 offsetX,
+                                                 Sint32 offsetZ)
 {
     ACTOR *rider;
     ACTOR *log;
@@ -496,8 +552,10 @@ static void scColosseumSatrageMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, S
     log   = fdActorGet(logId);
     fdScriptStart();
     {
-        destX = ((rider->x.fixed + toFIXED(offsetX)) & FIELD_METATILE_MASK) + toFIXED(8);
-        destZ = ((rider->z.fixed + toFIXED(offsetZ)) & FIELD_METATILE_MASK) + toFIXED(8);
+        destX = ((rider->x.fixed + toFIXED(offsetX)) & FIELD_METATILE_MASK)
+              + toFIXED(8);
+        destZ = ((rider->z.fixed + toFIXED(offsetZ)) & FIELD_METATILE_MASK)
+              + toFIXED(8);
 
         rider->speedLimit   = toFIXED(1);
         rider->acceleration = toFIXED(1) / 2;
@@ -505,8 +563,10 @@ static void scColosseumSatrageMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, S
     }
     fdActorSelectAnimation(rider, ANIM_LEADER_WALK_BACKWARDS);
     {
-        destX             = ((log->x.fixed + toFIXED(offsetX)) & FIELD_METATILE_MASK) + toFIXED(8);
-        destZ             = ((log->z.fixed + toFIXED(offsetZ)) & FIELD_METATILE_MASK) + toFIXED(8);
+        destX = ((log->x.fixed + toFIXED(offsetX)) & FIELD_METATILE_MASK)
+              + toFIXED(8);
+        destZ = ((log->z.fixed + toFIXED(offsetZ)) & FIELD_METATILE_MASK)
+              + toFIXED(8);
 
         log->speedLimit   = toFIXED(1);
         log->acceleration = toFIXED(1) / 2;
@@ -527,9 +587,9 @@ static void scColosseumSatrageMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, S
     fdScriptEnd();
 }
 
-// Standing on one of the Log-Rolling Stage's two logs and holding Left or Right rolls it four
-// metatiles across the pool with Isaac on top, towards the far bank: west from its east end, east
-// from its west end.
+// Standing on one of the Log-Rolling Stage's two logs and holding Left or Right
+// rolls it four metatiles across the pool with Isaac on top, towards the far
+// bank: west from its east end, east from its west end.
 static void scColosseumSatrageMatchRideLog(void)
 {
     ACTOR *rider   = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -559,18 +619,22 @@ static void scColosseumSatrageMatchRideLog(void)
     if (offsetX != 0)
     {
         scColosseumSatrageMatchMoveRidingLog(logId, offsetX, 0);
-        fdMapGridCopyMetatileAttributes(LOG_ROLLING_STORE_COLUMN, 10, 5, 6, 48, 10);
+        fdMapGridCopyMetatileAttributes(
+            LOG_ROLLING_STORE_COLUMN, 10, 5, 6, 48, 10);
         column = FIELD_METATILE(fdActorGet(ACTOR_RIDING_LOG_NORTH)->x.fixed);
-        fdMapGridCopyMetatileAttributes(52, 28, 1, 3, column, RIDING_LOG_NORTH_ROW);
+        fdMapGridCopyMetatileAttributes(
+            52, 28, 1, 3, column, RIDING_LOG_NORTH_ROW);
         column = FIELD_METATILE(fdActorGet(ACTOR_RIDING_LOG_SOUTH)->x.fixed);
-        fdMapGridCopyMetatileAttributes(52, 28, 1, 3, column, RIDING_LOG_SOUTH_ROW);
+        fdMapGridCopyMetatileAttributes(
+            52, 28, 1, 3, column, RIDING_LOG_SOUTH_ROW);
     }
 }
 
-// Isaac leans on one of the Board Walk's logs and it rolls to a place given in half metatiles, with
-// Isaac walking after it half the way.
-static void
-scColosseumSatrageMatchRollLogToMetatile(Sint32 logId, Sint32 halfMetatileX, Sint32 halfMetatileZ)
+// Isaac leans on one of the Board Walk's logs and it rolls to a place given in
+// half metatiles, with Isaac walking after it half the way.
+static void scColosseumSatrageMatchRollLogToMetatile(Sint32 logId,
+                                                     Sint32 halfMetatileX,
+                                                     Sint32 halfMetatileZ)
 {
     Sint32 pusher      = MainRoutineStateWork.leaderActorId;
     ACTOR *pusherActor = fdActorGet(pusher);
@@ -597,18 +661,22 @@ scColosseumSatrageMatchRollLogToMetatile(Sint32 logId, Sint32 halfMetatileX, Sin
     fdScriptWait(6);
     log->speedLimit   = toFIXED(1) / 2;
     log->acceleration = toFIXED(1) / 5;
-    fdActorSelectAnimation(log, ColosseumSatrageMatchRollLogAnimations[heading / (DEGtoANG(90))]);
+    fdActorSelectAnimation(
+        log, ColosseumSatrageMatchRollLogAnimations[heading / (DEGtoANG(90))]);
     scFieldActorSetMoveTargetFX(log, halfMetatileX, 0, halfMetatileZ);
     fdScriptWait(6);
     fdActorSetAnimation(pusher, ANIM_WALK);
     // The camera follows the log.
-    fdActorStartCamera(
-        ((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))->camera,
-        (Sint32)log);
+    fdActorStartCamera(((FIELD_STATE *)syHeapSlotAllocateEWRAM(
+                            HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))
+                           ->camera,
+                       (Sint32)log);
     fdActorSetSpeedAndAcceleration(pusher, 0.5, 0.2);
     fdActorSelectAnimation(pusherActor, ANIM_WALK);
-    scFieldActorSetMoveTargetFX(
-        pusherActor, pusherActor->x.fixed + offsetX, 0, pusherActor->z.fixed + offsetZ);
+    scFieldActorSetMoveTargetFX(pusherActor,
+                                pusherActor->x.fixed + offsetX,
+                                0,
+                                pusherActor->z.fixed + offsetZ);
     sySoundPlay(SE_HEAVY_MOVE);
     fdActorWaitForMove(pusherActor);
     fdActorSelectAnimation(pusherActor, ANIM_STAND);
@@ -620,8 +688,8 @@ scColosseumSatrageMatchRollLogToMetatile(Sint32 logId, Sint32 halfMetatileX, Sin
     fdScriptEnd();
 }
 
-// Walls off the metatiles under the Board Walk's logs where they now lie, after putting back the
-// stage's metatiles as the map had them.
+// Walls off the metatiles under the Board Walk's logs where they now lie, after
+// putting back the stage's metatiles as the map had them.
 static void scColosseumSatrageMatchUpdateRollingLogCollision(void)
 {
     Sint32 metatile;
@@ -638,32 +706,32 @@ static void scColosseumSatrageMatchUpdateRollingLogCollision(void)
     fdMapGridCopyMetatileAttributes(13, 28, 4, 1, 18, metatile);
 }
 
-// Walking west into the Board Walk's western log, from beside it at metatile (17, 11) or (17, 14),
-// rolls it two metatiles west.
+// Walking west into the Board Walk's western log, from beside it at metatile
+// (17, 11) or (17, 14), rolls it two metatiles west.
 static void scColosseumSatrageMatchRollWestLogWest(void)
 {
     scColosseumSatrageMatchRollLogToMetatile(ACTOR_ROLLING_LOG_WEST, 29, 26);
     scColosseumSatrageMatchUpdateRollingLogCollision();
 }
 
-// Walking east into the Board Walk's western log from column 13, once it has been rolled west,
-// rolls it back two metatiles east.
+// Walking east into the Board Walk's western log from column 13, once it has
+// been rolled west, rolls it back two metatiles east.
 static void scColosseumSatrageMatchRollWestLogEast(void)
 {
     scColosseumSatrageMatchRollLogToMetatile(ACTOR_ROLLING_LOG_WEST, 33, 26);
     scColosseumSatrageMatchUpdateRollingLogCollision();
 }
 
-// Walking west into the Board Walk's eastern log, from beside it in column 25, rolls it two
-// metatiles west, as the attendant shows on the tour.
+// Walking west into the Board Walk's eastern log, from beside it in column 25,
+// rolls it two metatiles west, as the attendant shows on the tour.
 static void scColosseumSatrageMatchRollEastLogWest(void)
 {
     scColosseumSatrageMatchRollLogToMetatile(ACTOR_ROLLING_LOG_EAST, 45, 26);
     scColosseumSatrageMatchUpdateRollingLogCollision();
 }
 
-// Walking east into the Board Walk's eastern log from column 21, once it has been rolled west,
-// rolls it back two metatiles east.
+// Walking east into the Board Walk's eastern log from column 21, once it has
+// been rolled west, rolls it back two metatiles east.
 static void scColosseumSatrageMatchRollEastLogEast(void)
 {
     scColosseumSatrageMatchRollLogToMetatile(ACTOR_ROLLING_LOG_EAST, 49, 26);
@@ -672,26 +740,29 @@ static void scColosseumSatrageMatchRollEastLogEast(void)
 
 // Unused: no cue row calls it.
 //
-// It would have rolled ACTOR_ROLLING_LOG_CENTER, placed at (0, 0) and never moved to the Board
-// Walk, to a target 16 pixels north of its South twin's. The western and eastern logs roll west and
-// east the same way (scColosseumSatrageMatchRollWestLogWest and the rest).
+// It would have rolled ACTOR_ROLLING_LOG_CENTER, placed at (0, 0) and never
+// moved to the Board Walk, to a target 16 pixels north of its South twin's. The
+// western and eastern logs roll west and east the same way
+// (scColosseumSatrageMatchRollWestLogWest and the rest).
 static UNUSED void scColosseumSatrageMatchUnusedRollCenterLogNorth(void)
 {
     scColosseumSatrageMatchRollLogToMetatile(ACTOR_ROLLING_LOG_CENTER, 40, 23);
     scColosseumSatrageMatchUpdateRollingLogCollision();
 }
 
-// Unused: as scColosseumSatrageMatchUnusedRollCenterLogNorth, rolling ACTOR_ROLLING_LOG_CENTER,
-// which is not on the Board Walk, to the target 16 pixels south of that one's.
+// Unused: as scColosseumSatrageMatchUnusedRollCenterLogNorth, rolling
+// ACTOR_ROLLING_LOG_CENTER, which is not on the Board Walk, to the target 16
+// pixels south of that one's.
 static UNUSED void scColosseumSatrageMatchUnusedRollCenterLogSouth(void)
 {
     scColosseumSatrageMatchRollLogToMetatile(ACTOR_ROLLING_LOG_CENTER, 40, 25);
     scColosseumSatrageMatchUpdateRollingLogCollision();
 }
 
-// Each tick while the shifting floor runs, carries Isaac north or south with the lift he stands on,
-// swaps the lifts between a line across the channel and their broken pattern every
-// LIFT_CYCLE_TICKS, and makes their metatiles squares to hop onto only while they stand in line.
+// Each tick while the shifting floor runs, carries Isaac north or south with
+// the lift he stands on, swaps the lifts between a line across the channel and
+// their broken pattern every LIFT_CYCLE_TICKS, and makes their metatiles
+// squares to hop onto only while they stand in line.
 static void scColosseumSatrageMatchUpdateLifts(void)
 {
     Sint32 liftId;
@@ -705,7 +776,8 @@ static void scColosseumSatrageMatchUpdateLifts(void)
     FIXED  deltaZ;
 
     rider = fdActorGet(MainRoutineStateWork.leaderActorId);
-    // Carry a rider only while both horizontal distances are less than ten pixels.
+    // Carry a rider only while both horizontal distances are less than ten
+    // pixels.
     for (liftId = ACTOR_FIRST_LIFT; liftId <= ACTOR_LAST_LIFT; liftId++)
     {
         lift         = fdActorGet(liftId);
@@ -758,8 +830,8 @@ static void scColosseumSatrageMatchUpdateLifts(void)
         }
         rider->z.fixed = riderZ;
     }
-    // Once the lifts have stopped, their row, (58..64, 13), is squares to hop onto if they stand in
-    // a line; while they move, it is walled.
+    // Once the lifts have stopped, their row, (58..64, 13), is squares to hop
+    // onto if they stand in a line; while they move, it is walled.
     if (ColosseumSatrageMatchLiftTimer != 0 && lift->targetX == ACTOR_NO_TARGET)
     {
         if (ColosseumSatrageMatchLiftsApart == 0)
@@ -781,19 +853,29 @@ static void scColosseumSatrageMatchUpdateLifts(void)
         ColosseumSatrageMatchLiftsApart ^= 1;
         if (ColosseumSatrageMatchLiftsApart != 0)
         {
-            scFieldActorSetMoveTarget(fdActorGet(ACTOR_FIRST_LIFT), 936, 0, 184);
-            scFieldActorSetMoveTarget(fdActorGet(ACTOR_FIRST_LIFT + 1), 968, 0, 248);
-            scFieldActorSetMoveTarget(fdActorGet(ACTOR_FIRST_LIFT + 2), 1000, 0, 184);
-            scFieldActorSetMoveTarget(fdActorGet(ACTOR_LAST_LIFT), 1032, 0, 248);
-            fdActorSetAnimation(ACTOR_LIFT_OPERATOR, LIFT_OPERATOR_ANIMATION_LIFTS_APART);
+            scFieldActorSetMoveTarget(
+                fdActorGet(ACTOR_FIRST_LIFT), 936, 0, 184);
+            scFieldActorSetMoveTarget(
+                fdActorGet(ACTOR_FIRST_LIFT + 1), 968, 0, 248);
+            scFieldActorSetMoveTarget(
+                fdActorGet(ACTOR_FIRST_LIFT + 2), 1000, 0, 184);
+            scFieldActorSetMoveTarget(
+                fdActorGet(ACTOR_LAST_LIFT), 1032, 0, 248);
+            fdActorSetAnimation(ACTOR_LIFT_OPERATOR,
+                                LIFT_OPERATOR_ANIMATION_LIFTS_APART);
         }
         else
         {
-            scFieldActorSetMoveTarget(fdActorGet(ACTOR_FIRST_LIFT), 936, 0, 216);
-            scFieldActorSetMoveTarget(fdActorGet(ACTOR_FIRST_LIFT + 1), 968, 0, 216);
-            scFieldActorSetMoveTarget(fdActorGet(ACTOR_FIRST_LIFT + 2), 1000, 0, 216);
-            scFieldActorSetMoveTarget(fdActorGet(ACTOR_LAST_LIFT), 1032, 0, 216);
-            fdActorSetAnimation(ACTOR_LIFT_OPERATOR, LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
+            scFieldActorSetMoveTarget(
+                fdActorGet(ACTOR_FIRST_LIFT), 936, 0, 216);
+            scFieldActorSetMoveTarget(
+                fdActorGet(ACTOR_FIRST_LIFT + 1), 968, 0, 216);
+            scFieldActorSetMoveTarget(
+                fdActorGet(ACTOR_FIRST_LIFT + 2), 1000, 0, 216);
+            scFieldActorSetMoveTarget(
+                fdActorGet(ACTOR_LAST_LIFT), 1032, 0, 216);
+            fdActorSetAnimation(ACTOR_LIFT_OPERATOR,
+                                LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
         }
     }
     ColosseumSatrageMatchLiftTimer++;
@@ -806,8 +888,8 @@ static void scColosseumSatrageMatchUpdateLifts(void)
     }
 }
 
-// Stops the shifting floor and lines its four lifts up across the channel, for the attendant's
-// demonstration.
+// Stops the shifting floor and lines its four lifts up across the channel, for
+// the attendant's demonstration.
 static void scColosseumSatrageMatchResetLifts(void)
 {
     ColosseumSatrageMatchLiftTimer  = 0;
@@ -817,7 +899,8 @@ static void scColosseumSatrageMatchResetLifts(void)
     fdActorSetPos(ACTOR_FIRST_LIFT + 1, 968, 216);
     fdActorSetPos(ACTOR_FIRST_LIFT + 2, 1000, 216);
     fdActorSetPos(ACTOR_LAST_LIFT, 1032, 216);
-    fdActorSetAnimation(ACTOR_LIFT_OPERATOR, LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
+    fdActorSetAnimation(ACTOR_LIFT_OPERATOR,
+                        LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
 }
 
 // Starts the shifting floor's lifts moving again.
@@ -827,8 +910,8 @@ static void scColosseumSatrageMatchStartLifts(void)
     gmFlagClear(FLAG_FIELD_HANDLING_REQUESTS);
 }
 
-// Waits, for up to ten seconds, until the four lifts stand lined up across the water, for the
-// demonstration to jump onto them.
+// Waits, for up to ten seconds, until the four lifts stand lined up across the
+// water, for the demonstration to jump onto them.
 static void scColosseumSatrageMatchWaitForLiftsLinedUp(void)
 {
     Sint32 elapsedTicks;
@@ -848,8 +931,9 @@ static void scColosseumSatrageMatchWaitForLiftsLinedUp(void)
     }
 }
 
-// Halt on the young man who works the shifting floor's lifts freezes him, and the lifts stop in a
-// line across the channel for Isaac to hop over (FLAG_LIFTS_HALTED).
+// Halt on the young man who works the shifting floor's lifts freezes him, and
+// the lifts stop in a line across the channel for Isaac to hop over
+// (FLAG_LIFTS_HALTED).
 static void scColosseumSatrageMatchHaltLifts(void)
 {
     fdPsynergyHaltActor(ACTOR_LIFT_OPERATOR);
@@ -869,9 +953,9 @@ static void scColosseumSatrageMatchHaltLifts(void)
     fdMapGridCopyMetatileAttributes(57, 11, 1, 1, 58, 11);
 }
 
-// The arena at the west end, reached at metatiles (8, 13) to (8, 18), where Isaac and Satrage meet:
-// the Chain Mail and the Cotton Shirt are the prizes, and the two stand in line along z 256,
-// Satrage to the west.
+// The arena at the west end, reached at metatiles (8, 13) to (8, 18), where
+// Isaac and Satrage meet: the Chain Mail and the Cotton Shirt are the prizes,
+// and the two stand in line along z 256, Satrage to the west.
 #define COLOSSO_BETTER_PRIZE     ITEM_CHAIN_MAIL
 #define COLOSSO_OTHER_PRIZE      ITEM_COTTON_SHIRT
 #define COLOSSO_ARENA_X          104
@@ -904,11 +988,13 @@ Sint32 scInit(void)
     gmFlagSet(FLAG_RETREAT_BLOCKED);
     fdMapGridCopyMetatileAttributes(14, 11, 12, 4, BOARD_WALK_STORE_COLUMN, 11);
     fdMapGridCopyMetatileAttributes(48, 10, 5, 6, LOG_ROLLING_STORE_COLUMN, 10);
-    for (actorId = ACTOR_BOARD_WALK_FIRST_PLATFORM; actorId <= ACTOR_FALLING_LOG; actorId++)
+    for (actorId = ACTOR_BOARD_WALK_FIRST_PLATFORM;
+         actorId <= ACTOR_FALLING_LOG;
+         actorId++)
     {
         actor = fdActorGet(actorId);
-        // The falling log, last of these, takes the same number, its FALLING_LOG_ANIMATION_FALLEN,
-        // until the lines below stand it up.
+        // The falling log, last of these, takes the same number, its
+        // FALLING_LOG_ANIMATION_FALLEN, until the lines below stand it up.
         fdActorSelectAnimation(actor, PLATFORM_ANIMATION_AT_WATERLINE);
         actor->motionFlags   = 0;
         actor->y.fixed       = 0;
@@ -931,8 +1017,8 @@ Sint32 scInit(void)
         actor->y.fixed = toFIXED(16);
     }
     fdActorGet(ACTOR_WALL_PILLAR)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-    // With the wall pillar moved, metatile (35, 77) takes the open ground of the metatile south of
-    // it; the map stores it as a wall.
+    // With the wall pillar moved, metatile (35, 77) takes the open ground of
+    // the metatile south of it; the map stores it as a wall.
     if (gmFlagGet(FLAG_WALL_PILLAR_MOVED))
     {
         fdMapGridCopyMetatileAttributes(35, 78, 1, 1, 35, 77);
@@ -967,7 +1053,8 @@ Sint32 scInit(void)
     actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
     fdMapGridCopyMetatileAttributes(52, 28, 1, 3, column, RIDING_LOG_SOUTH_ROW);
 
-    // Each Mini-Maze pillar stands in the column Move last left it in, or else in its own.
+    // Each Mini-Maze pillar stands in the column Move last left it in, or else
+    // in its own.
     x = scFieldGameFlagGetByte(FLAG_MINI_MAZE_FIRST_PILLAR_COLUMN);
     if (x == 0)
     {
@@ -1000,11 +1087,14 @@ Sint32 scInit(void)
     fdMapGridCopyMetatileAttributes(71, 16, 1, 1, x, 16);
 
     scColosseumSatrageMatchUpdateRollingLogCollision();
-    // With FLAG_LIFTS_HALTED set the lifts stay where they are; otherwise their event resumes.
-    fdActorSetAnimation(ACTOR_LIFT_OPERATOR, LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
+    // With FLAG_LIFTS_HALTED set the lifts stay where they are; otherwise their
+    // event resumes.
+    fdActorSetAnimation(ACTOR_LIFT_OPERATOR,
+                        LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
     if (gmFlagGet(FLAG_LIFTS_HALTED))
     {
-        for (liftId = ACTOR_FIRST_LIFT, row = 13, liftColumn = 58; liftId <= ACTOR_LAST_LIFT;
+        for (liftId = ACTOR_FIRST_LIFT, row = 13, liftColumn = 58;
+             liftId <= ACTOR_LAST_LIFT;
              liftId++, liftColumn += 2)
         {
             actor                = fdActorGet(liftId);
@@ -1012,7 +1102,8 @@ Sint32 scInit(void)
             fdActorSelectAnimation(actor, PLATFORM_ANIMATION_AT_WATERLINE);
             fdMapGridCopyMetatileAttributes(56, 13, 1, 1, liftColumn, row);
         }
-        fdActorSetAnimation(ACTOR_LIFT_OPERATOR, LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
+        fdActorSetAnimation(ACTOR_LIFT_OPERATOR,
+                            LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
         fdPsynergyHaltActor(ACTOR_LIFT_OPERATOR);
     }
     else
@@ -1026,7 +1117,8 @@ Sint32 scInit(void)
             actor->acceleration = toFIXED(1) / 5;
         }
         sySetTickEvent(scColosseumSatrageMatchUpdateLifts, EVENT_PASS_TICK + 5);
-        sySetEventFlags(scColosseumSatrageMatchUpdateLifts, EVENT_FLAG_KEEP_RUNNING);
+        sySetEventFlags(scColosseumSatrageMatchUpdateLifts,
+                        EVENT_FLAG_KEEP_RUNNING);
     }
     fdActorSetAnimation(ACTOR_OPPONENT, WARRIOR_ANIMATION_FIGHTING_STANCE);
     MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
@@ -1061,7 +1153,8 @@ Sint32 scInit(void)
             fdActorWatchAndSetScript(ACTOR_GARET, ACTOR_PARTY_LEADER);
             fdActorWatchAndSetScript(ACTOR_IVAN, ACTOR_PARTY_LEADER);
             fdActorWatchAndSetScript(ACTOR_MIA, ACTOR_PARTY_LEADER);
-            scColosseumSatrageMatchStartOpponentPath(RESOURCE_SATRAGE_OPPONENT_PATH);
+            scColosseumSatrageMatchStartOpponentPath(
+                RESOURCE_SATRAGE_OPPONENT_PATH);
             break;
         case COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST:
             sySetTickEvent(scColossoRaiseTakePlaceOnPsynergy, EVENT_PASS_TICK);
@@ -1083,11 +1176,13 @@ Sint32 scInit(void)
             break;
         case COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_WON:
             scColossoRestoreMatchResult(FINALS_MATCH);
-            syImportScriptSetExitRequest(COLOSSEUM_SATRAGE_MATCH_TO_COLOSSEUM_NORTH);
+            syImportScriptSetExitRequest(
+                COLOSSEUM_SATRAGE_MATCH_TO_COLOSSEUM_NORTH);
             break;
         case COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_LOST:
             scColossoRestoreMatchResult(-FINALS_MATCH);
-            syImportScriptSetExitRequest(COLOSSEUM_SATRAGE_MATCH_TO_BABI_PALACE);
+            syImportScriptSetExitRequest(
+                COLOSSEUM_SATRAGE_MATCH_TO_BABI_PALACE);
             break;
     }
     return 0;
@@ -1133,7 +1228,8 @@ static void scColosseumSatrageMatchTalkToMiniMazeAttendant(Sint32 attendant)
 {
     Sint32 result;
 
-    if (MainRoutineStateWork.entrance == COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST)
+    if (MainRoutineStateWork.entrance
+        == COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST)
     {
         scColossoAskDoneCheering(attendant);
     }
@@ -1154,7 +1250,8 @@ static void scColosseumSatrageMatchTalkToMiniMazeAttendant(Sint32 attendant)
             scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1288, 184);
             scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1288, 216);
             scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1224, 216);
-            // "The rules are simple: get through the maze as quickly as you can."
+            // "The rules are simple: get through the maze as quickly as you
+            // can."
             fdScriptShowMessage(attendant, 0);
             scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1224, 248);
             scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1192, 248);
@@ -1162,7 +1259,8 @@ static void scColosseumSatrageMatchTalkToMiniMazeAttendant(Sint32 attendant)
             fdActorGet(ACTOR_PARTY_LEADER)->velocityY = toFIXED(4);
             fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_ARMS_RAISED);
             fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
-                                     ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                     ATTACHED_EFFECT_IN_FRONT
+                                         | ATTACHED_EFFECT_ONCE);
             fdScriptWait(30);
             // "But you'll have to think on your feet and act quickly to win."
             fdScriptShowMessage(attendant, 0);
@@ -1182,11 +1280,13 @@ static void scColosseumSatrageMatchTalkToMiniMazeAttendant(Sint32 attendant)
 }
 
 // The shifting floor stage's attendant explains stage 2 of Colosseum Final 2.
-static void scColosseumSatrageMatchTalkToShiftingFloorAttendant(Sint32 attendant)
+static void
+scColosseumSatrageMatchTalkToShiftingFloorAttendant(Sint32 attendant)
 {
     Sint32 result;
 
-    if (MainRoutineStateWork.entrance == COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST)
+    if (MainRoutineStateWork.entrance
+        == COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST)
     {
         scColossoAskDoneCheering(attendant);
     }
@@ -1239,7 +1339,8 @@ static void scColosseumSatrageMatchTalkToLogRollingAttendant(Sint32 attendant)
 {
     Sint32 result;
 
-    if (MainRoutineStateWork.entrance == COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST)
+    if (MainRoutineStateWork.entrance
+        == COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST)
     {
         scColossoAskDoneCheering(attendant);
     }
@@ -1287,7 +1388,8 @@ static void scColosseumSatrageMatchTalkToLogRollingAttendant(Sint32 attendant)
         else if (result == COLOSSO_GUIDE_OFFER_CHEERING)
         {
             fdScriptSetMessageId(MsgColossoHereYourObjectiveRideLogs);
-            // "Here, your objective is to ride the logs as quickly as possible."
+            // "Here, your objective is to ride the logs as quickly as
+            // possible."
             fdScriptShowMessage(attendant, 0);
         }
         scColossoOfferCheeringSpot(result, attendant, STAGE_LOG_ROLLING);
@@ -1301,7 +1403,8 @@ static void scColosseumSatrageMatchTalkToWallAttendant(Sint32 attendant)
     ACTOR *actor;
     Sint32 result;
 
-    if (MainRoutineStateWork.entrance == COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST)
+    if (MainRoutineStateWork.entrance
+        == COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST)
     {
         scColossoAskDoneCheering(attendant);
         return;
@@ -1330,8 +1433,10 @@ static void scColosseumSatrageMatchTalkToWallAttendant(Sint32 attendant)
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_CLIMB);
         actor = fdActorGet(ACTOR_PARTY_LEADER);
-        scFieldActorSetMoveTargetFX(
-            actor, actor->x.fixed, actor->y.fixed + toFIXED(64), actor->z.fixed);
+        scFieldActorSetMoveTargetFX(actor,
+                                    actor->x.fixed,
+                                    actor->y.fixed + toFIXED(64),
+                                    actor->z.fixed);
         fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
         fdClimbUp();
         fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
@@ -1358,15 +1463,17 @@ static void scColosseumSatrageMatchTalkToWallAttendant(Sint32 attendant)
     fdScriptEnd();
 }
 
-// In the Board Walk attendant's demonstration, Isaac leans on a log and it rolls west to (x, z) in
-// pixels, with Isaac walking after it half the way.
-static void scColosseumSatrageMatchDemonstrateLogPush(Sint32 logId, Sint32 x, Sint32 z)
+// In the Board Walk attendant's demonstration, Isaac leans on a log and it
+// rolls west to (x, z) in pixels, with Isaac walking after it half the way.
+static void
+scColosseumSatrageMatchDemonstrateLogPush(Sint32 logId, Sint32 x, Sint32 z)
 {
     Sint32 pusher      = MainRoutineStateWork.leaderActorId;
     ACTOR *pusherActor = fdActorGet(pusher);
     ACTOR *log         = fdActorGet(logId);
-    // The test is scColosseumSatrageMatchRollLogToMetatile's, made for half metatiles: given pixels
-    // it always holds, so the push is along x, as this one is.
+    // The test is scColosseumSatrageMatchRollLogToMetatile's, made for half
+    // metatiles: given pixels it always holds, so the push is along x, as this
+    // one is.
     Sint32 alongX      = FIELD_METATILE(log->x.fixed) != x / 2;
     FIXED  offsetX;
     FIXED  offsetZ;
@@ -1394,8 +1501,10 @@ static void scColosseumSatrageMatchDemonstrateLogPush(Sint32 logId, Sint32 x, Si
     fdActorSetAnimation(pusher, ANIM_WALK);
     fdActorSetSpeedAndAcceleration(pusher, 0.5, 0.2);
     fdActorSelectAnimation(pusherActor, ANIM_WALK);
-    scFieldActorSetMoveTargetFX(
-        pusherActor, pusherActor->x.fixed + offsetX, 0, pusherActor->z.fixed + offsetZ);
+    scFieldActorSetMoveTargetFX(pusherActor,
+                                pusherActor->x.fixed + offsetX,
+                                0,
+                                pusherActor->z.fixed + offsetZ);
     fdActorWaitForMove(pusherActor);
     fdActorSelectAnimation(pusherActor, ANIM_STAND);
     fdActorWaitForMove(log);
@@ -1410,7 +1519,8 @@ static void scColosseumSatrageMatchTalkToBoardWalkAttendant(Sint32 attendant)
 {
     Sint32 result;
 
-    if (MainRoutineStateWork.entrance == COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST)
+    if (MainRoutineStateWork.entrance
+        == COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST)
     {
         scColossoAskDoneCheering(attendant);
         return;
@@ -1435,7 +1545,8 @@ static void scColosseumSatrageMatchTalkToBoardWalkAttendant(Sint32 attendant)
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 10);
         // "The logs here are positioned to block your path."
         fdScriptShowMessage(attendant, 0);
-        scColosseumSatrageMatchDemonstrateLogPush(ACTOR_ROLLING_LOG_EAST, 360, 208);
+        scColosseumSatrageMatchDemonstrateLogPush(
+            ACTOR_ROLLING_LOG_EAST, 360, 208);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_SMILE, 45);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
         scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 376, 216);
@@ -1472,8 +1583,9 @@ static void scColosseumSatrageMatchTalkToBoardWalkAttendant(Sint32 attendant)
 
 #include "shared/colosso_path_opponent.c"
 
-// Starts the race gauge, as scColossoStartRaceGauge (shared/colosso_setup.c) does for Colosseum
-// Final 1 and 3: Isaac and Satrage, a bar of segments pieces, and the finish at the arena.
+// Starts the race gauge, as scColossoStartRaceGauge (shared/colosso_setup.c)
+// does for Colosseum Final 1 and 3: Isaac and Satrage, a bar of segments
+// pieces, and the finish at the arena.
 void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
                                            Sint32 opponentId,
                                            Sint32 segments,
@@ -1488,7 +1600,8 @@ void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
     void               *graphics;
     Sint32              vramSlot;
 
-    state    = syHeapSlotAllocateEWRAM(HEAP_SLOT_COLOSSO_RACE, sizeof(COLOSSO_RACE_STATE));
+    state    = syHeapSlotAllocateEWRAM(HEAP_SLOT_COLOSSO_RACE,
+                                       sizeof(COLOSSO_RACE_STATE));
     graphics = syHeapAllocateEWRAM(GAUGE_TILE_COUNT * TILE_SIZE_4BPP);
 
     state->gauge.playerActorId      = leaderId;
@@ -1502,8 +1615,8 @@ void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
     leader                          = fdActorGet(leaderId);
     opponent                        = fdActorGet(opponentId);
 
-    // Unless the party returns to where it stood, the opponent starts level with the leader, as far
-    // on the other side of the finish.
+    // Unless the party returns to where it stood, the opponent starts level
+    // with the leader, as far on the other side of the finish.
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         opponent->x.fixed = (finishX << 1) - leader->x.fixed;
@@ -1517,21 +1630,23 @@ void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
 
     vramSlot               = syVRAMCacheFindFreeEntry();
     state->gauge.vramBlock = vramSlot;
-    syVRAMCacheLoad((Sint16)vramSlot, GAUGE_TILE_COUNT * TILE_SIZE_4BPP, graphics);
+    syVRAMCacheLoad(
+        (Sint16)vramSlot, GAUGE_TILE_COUNT * TILE_SIZE_4BPP, graphics);
 
     sySetTickEvent(scColossoDrawGauge, EVENT_PASS_TICK - 10);
 
     syHeapRelease(graphics);
 }
 
-// Decodes Satrage's recorded path and sets him running it, as scColossoStartOpponent does for the
-// other two matches.
+// Decodes Satrage's recorded path and sets him running it, as
+// scColossoStartOpponent does for the other two matches.
 static void scColosseumSatrageMatchStartOpponentPath(Sint32 pathResource)
 {
     COLOSSO_RACE_STATE *state    = HEAP_SLOT_BLOCK(HEAP_SLOT_COLOSSO_RACE);
     PATH_RECORDER      *recorder = (PATH_RECORDER *)SceneLocalState;
 
-    scFieldDecompressTaggedLZ(syResourceGetTableEntry(pathResource), state->path);
+    scFieldDecompressTaggedLZ(syResourceGetTableEntry(pathResource),
+                              state->path);
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         recorder->mode      = PATH_RECORDER_PLAY;
@@ -1548,12 +1663,15 @@ static void scColosseumSatrageMatchStartOpponentPath(Sint32 pathResource)
 
 #include "shared/colosso_push.c"
 
-// The chests have been opened: a Nut on the Board Walk, in the narrow channel north of its pool,
-// metatile (23, 7); a Smoke Bomb at the foot of The Wall, metatile (34, 16); and a Nut on the
-// shifting floor stage, metatile (56, 7).
-#define FLAG_COLOSSEUM_SATRAGE_MATCH_BOARD_WALK_NUT_CHEST_OPENED     FLAG_AREA_TEMP(0x38)
-#define FLAG_COLOSSEUM_SATRAGE_MATCH_SMOKE_BOMB_CHEST_OPENED         FLAG_AREA_TEMP(0x39)
-#define FLAG_COLOSSEUM_SATRAGE_MATCH_SHIFTING_FLOOR_NUT_CHEST_OPENED FLAG_AREA_TEMP(0x3b)
+// The chests have been opened: a Nut on the Board Walk, in the narrow channel
+// north of its pool, metatile (23, 7); a Smoke Bomb at the foot of The Wall,
+// metatile (34, 16); and a Nut on the shifting floor stage, metatile (56, 7).
+#define FLAG_COLOSSEUM_SATRAGE_MATCH_BOARD_WALK_NUT_CHEST_OPENED               \
+    FLAG_AREA_TEMP(0x38)
+#define FLAG_COLOSSEUM_SATRAGE_MATCH_SMOKE_BOMB_CHEST_OPENED                   \
+    FLAG_AREA_TEMP(0x39)
+#define FLAG_COLOSSEUM_SATRAGE_MATCH_SHIFTING_FLOOR_NUT_CHEST_OPENED           \
+    FLAG_AREA_TEMP(0x3b)
 
 // The chests' metatiles, as the flags above.
 enum
@@ -1563,8 +1681,8 @@ enum
     METATILE_BEHAVIOR_SHIFTING_FLOOR_NUT_CHEST = 104
 };
 
-// A Board Walk log's roll for each quarter turn of the way Isaac pushes it, from east: east or
-// south, it rolls east; west or north, west.
+// A Board Walk log's roll for each quarter turn of the way Isaac pushes it,
+// from east: east or south, it rolls east; west or north, west.
 const Uint8 ColosseumSatrageMatchRollLogAnimations[] = {
     LOG_ANIMATION_ROLL_EAST,
     LOG_ANIMATION_ROLL_EAST,

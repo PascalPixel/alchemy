@@ -1,4 +1,5 @@
-// The tick's sprite lists: affine matrices, depth slots and the OAM build. Part of system.c.
+// The tick's sprite lists: affine matrices, depth slots and the OAM build. Part
+// of system.c.
 
 enum
 {
@@ -6,8 +7,8 @@ enum
     RENDER_DEPTH_SLOT_COUNT = 256 // depth slots a sprite is linked into
 };
 
-// Starts a new tick of sprites: frees the affine matrices and empties the RENDER_DEPTH_SLOT_COUNT
-// depth slots sprites are linked into.
+// Starts a new tick of sprites: frees the affine matrices and empties the
+// RENDER_DEPTH_SLOT_COUNT depth slots sprites are linked into.
 void syOAMResetTick(void)
 {
     OamMatrixCount = 0;
@@ -20,8 +21,8 @@ void syOAMResetTick(void)
 
 typedef void (*OAM_BUILD_ROUTINE)(void *work);
 
-// Hands out the next OAM affine matrix for a sprite drawn with `src`'s scale and rotation and fills
-// it in. Returns the matrix number, 0 to 31.
+// Hands out the next OAM affine matrix for a sprite drawn with `src`'s scale
+// and rotation and fills it in. Returns the matrix number, 0 to 31.
 Sint32       syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
 {
     OAM_MATRIX *matrix;
@@ -42,9 +43,9 @@ Sint32       syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
     coefficient = matrix->coefficients;
     if ((xScale == yScale || -xScale == yScale) && angle == 0)
     {
-        // Unrotated and evenly scaled (or mirrored): pa and pd are the scale's reciprocals
-        // (toFIXED(1) / scale, the 8.8 inverse of an 8.8 scale), pb and pc 0, two halfwords to a
-        // row.
+        // Unrotated and evenly scaled (or mirrored): pa and pd are the scale's
+        // reciprocals (toFIXED(1) / scale, the 8.8 inverse of an 8.8 scale), pb
+        // and pc 0, two halfwords to a row.
         Sint32 reciprocal;
         Sint32 xReciprocal;
 
@@ -58,7 +59,8 @@ Sint32       syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
     }
     else
     {
-        // The inverse of rotate-then-scale: a 16.16 sine over an 8.8 scale is an 8.8 coefficient.
+        // The inverse of rotate-then-scale: a 16.16 sine over an 8.8 scale is
+        // an 8.8 coefficient.
         FIXED sine;
         FIXED cosine;
 
@@ -77,8 +79,8 @@ Sint32       syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
     return index;
 }
 
-// Links a sprite entry into depth slot `slot` (clamped to the RENDER_DEPTH_SLOT_COUNT slots) for
-// this tick.
+// Links a sprite entry into depth slot `slot` (clamped to the
+// RENDER_DEPTH_SLOT_COUNT slots) for this tick.
 void syOAMAddSpriteAtDepth(void *slotEntry, Sint32 slot)
 {
     void **head;
@@ -94,13 +96,14 @@ void syOAMAddSpriteAtDepth(void *slotEntry, Sint32 slot)
     *(void **)slotEntry = prevHead;
 }
 
-// Builds this tick's OAM list in `work` from the sprites linked into the depth slots, with a RAM
-// copy of the ARM builder.
+// Builds this tick's OAM list in `work` from the sprites linked into the depth
+// slots, with a RAM copy of the ARM builder.
 void syOAMBuildBuffer(void *work)
 {
     OAM_BUILD_ROUTINE routine;
 
-    RAM_CODE_LOAD(routine, syOAMBuildBufferKernel, syOAMBuildBufferKernelCodeSize);
+    RAM_CODE_LOAD(
+        routine, syOAMBuildBufferKernel, syOAMBuildBufferKernelCodeSize);
     routine(work);
     syHeapRelease((void *)routine);
 }

@@ -1,8 +1,9 @@
-// The stump Move pushes off a ledge into the water, in Goma Cave Entrance and Goma Cave.
+// The stump Move pushes off a ledge into the water, in Goma Cave Entrance and
+// Goma Cave.
 //
-// The including scene defines where it lands (STUMP_LANDING_X and _Z), where it bounces on to and
-// sinks (STUMP_RESTING_X and _Z), and the height of the ground it comes down to
-// (STUMP_FLOOR_HEIGHT, 16.16).
+// The including scene defines where it lands (STUMP_LANDING_X and _Z), where it
+// bounces on to and sinks (STUMP_RESTING_X and _Z), and the height of the
+// ground it comes down to (STUMP_FLOOR_HEIGHT, 16.16).
 
 // Spins the leaping stump a thirty-second of a turn each tick.
 static void scSpinStump(ACTOR *actor)
@@ -14,8 +15,8 @@ static void scSpinStump(ACTOR *actor)
 
 #include "actor_wait_below_height.c"
 
-// The stump tips over the ledge, leaps spinning into the water, lands with a shake and a ring of
-// dust, bounces once and sinks with a splash.
+// The stump tips over the ledge, leaps spinning into the water, lands with a
+// shake and a ring of dust, bounces once and sinks with a splash.
 static void scLeapStump(Sint32 stumpId)
 {
     ACTOR         *stump;
@@ -78,7 +79,8 @@ static void scLeapStump(Sint32 stumpId)
                   0,
                   0,
                   0,
-                  EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_SCALE_TO_TARGET,
+                  EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
+                      | EFFECT_SCALE_TO_TARGET,
                   &options);
     sySoundPlay(SE_CAST);
     fdActorSetAnimation(stumpId, STUMP_ANIMATION_SPLASH);

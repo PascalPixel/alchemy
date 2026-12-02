@@ -1,39 +1,44 @@
-// Elemental Star Room (SceneIdSolSanctumElementalStarRoom), the heart of Sol Sanctum, reached
-// through the portal in the Luna and Sol rooms (SceneIdSolSanctumLunaSolRooms). Stone pillars stand
-// in a starry dark, and at the four corners a statue holds up a glowing Elemental Star: the Venus
-// Star in the south east, the Mercury Star in the north east, the Jupiter Star in the south west
-// and the Mars Star in the north west. The party arrives on the platform in the middle, under the
-// beam of light it came through.
+// Elemental Star Room (SceneIdSolSanctumElementalStarRoom), the heart of Sol
+// Sanctum, reached through the portal in the Luna and Sol rooms
+// (SceneIdSolSanctumLunaSolRooms). Stone pillars stand in a starry dark, and at
+// the four corners a statue holds up a glowing Elemental Star: the Venus Star
+// in the south east, the Mercury Star in the north east, the Jupiter Star in
+// the south west and the Mars Star in the north west. The party arrives on the
+// platform in the middle, under the beam of light it came through.
 //
 // In story order:
-// - On the first arrival (scSolSanctumElementalStarRoomEnterStarRoom) Isaac, Garet, Jenna and
-//   Kraden appear on the middle platform. Kraden names each star as the view goes to it, is too
-//   unsteady on the slippery stone to fetch them himself, and gives Isaac four Mythril Bags. Jenna
-//   leaves the party and waits with him on the platform, and Kraden calls the boys back if they
-//   walk back into the light (scSolSanctumElementalStarRoomKradenStopsPartyLeaving).
-// - Only the Venus Star can be reached at first. Searching a statue puts its star in a Mythril Bag;
-//   the room shakes and three sunken pillars rise out of the dark as stepping stones to the next.
-//   The Venus Star opens the way to the Mercury Star, and the two open the way to the Jupiter Star.
-// - Taking the Jupiter Star brings out Saturos and Menardi, holding Jenna and Kraden on the middle
-//   platform (scSolSanctumElementalStarRoomBagJupiterStarAndMeetSaturos). Their masked companion
-//   takes off his mask and is Felix, Jenna's brother, and Alex appears and takes the three stars
-//   from Garet. From then on the four stand round Jenna and Kraden, each with a word about the last
-//   star.
-// - Taking the Mars Star, in the north west, sets the room quaking, and the story goes on in the
-//   eruption (scSolSanctumElementalStarRoomTakeMarsStar, SceneIdSolSanctumEruption,
-//   sol_sanctum_eruption.c).
+// - On the first arrival (scSolSanctumElementalStarRoomEnterStarRoom) Isaac,
+//   Garet, Jenna and Kraden appear on the middle platform. Kraden names each
+//   star as the view goes to it, is too unsteady on the slippery stone to fetch
+//   them himself, and gives Isaac four Mythril Bags. Jenna leaves the party and
+//   waits with him on the platform, and Kraden calls the boys back if they walk
+//   back into the light (scSolSanctumElementalStarRoomKradenStopsPartyLeaving).
+// - Only the Venus Star can be reached at first. Searching a statue puts its
+//   star in a Mythril Bag; the room shakes and three sunken pillars rise out of
+//   the dark as stepping stones to the next. The Venus Star opens the way to
+//   the Mercury Star, and the two open the way to the Jupiter Star.
+// - Taking the Jupiter Star brings out Saturos and Menardi, holding Jenna and
+//   Kraden on the middle platform
+//   (scSolSanctumElementalStarRoomBagJupiterStarAndMeetSaturos). Their masked
+//   companion takes off his mask and is Felix, Jenna's brother, and Alex
+//   appears and takes the three stars from Garet. From then on the four stand
+//   round Jenna and Kraden, each with a word about the last star.
+// - Taking the Mars Star, in the north west, sets the room quaking, and the
+//   story goes on in the eruption (scSolSanctumElementalStarRoomTakeMarsStar,
+//   SceneIdSolSanctumEruption, sol_sanctum_eruption.c).
 //
-// A star is taken once, because each statue's examine cue row holds only until its flag is set. A
-// return after a battle finds the room as it was: on every entry scInit puts out the taken stars'
-// glow and redraws the pillars each star raised, and once Alex holds the stars it lines up the
-// captors again (scSolSanctumElementalStarRoomStandAroundHostages).
+// A star is taken once, because each statue's examine cue row holds only until
+// its flag is set. A return after a battle finds the room as it was: on every
+// entry scInit puts out the taken stars' glow and redraws the pillars each star
+// raised, and once Alex holds the stars it lines up the captors again
+// (scSolSanctumElementalStarRoomStandAroundHostages).
 //
-// Ten lights float about the room (scSolSanctumStartFloatingLights), and Retreat does not work
-// here.
+// Ten lights float about the room (scSolSanctumStartFloatingLights), and
+// Retreat does not work here.
 //
-// Whoever arrives on the platform appears 40 pixels above it at a tenth of his size. He grows to
-// full size and floats down onto it, over a shadow that grows with him. The platform's actor,
-// ACTOR_PLATFORM_SHADOW, draws that shadow.
+// Whoever arrives on the platform appears 40 pixels above it at a tenth of his
+// size. He grows to full size and floats down onto it, over a shadow that grows
+// with him. The platform's actor, ACTOR_PLATFORM_SHADOW, draws that shadow.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -61,25 +66,32 @@ static void        scSolSanctumElementalStarRoomOfferHostageGuarantee(void);
 static void        scSolSanctumElementalStarRoomFelixRemovesMask(void);
 static void        scSolSanctumElementalStarRoomAlexTakesStars(void);
 static void        scSolSanctumElementalStarRoomStandAroundHostages(void);
-static void        scSolSanctumElementalStarRoomShowMessageAndWait(Sint32 speaker, Sint32 ticks);
-static Sint32 scSolSanctumElementalStarRoomPresentStarFX(Sint32 item, FIXED x, FIXED y, FIXED z);
+static void   scSolSanctumElementalStarRoomShowMessageAndWait(Sint32 speaker,
+                                                              Sint32 ticks);
+static Sint32 scSolSanctumElementalStarRoomPresentStarFX(Sint32 item,
+                                                         FIXED  x,
+                                                         FIXED  y,
+                                                         FIXED  z);
 // scSolSanctumElementalStarRoomPresentStarFX at a point in whole pixels.
-#define scSolSanctumElementalStarRoomPresentStar(item, x, y, z)                                    \
-    scSolSanctumElementalStarRoomPresentStarFX(item, toFIXED(x), toFIXED(y), toFIXED(z))
+#define scSolSanctumElementalStarRoomPresentStar(item, x, y, z)                \
+    scSolSanctumElementalStarRoomPresentStarFX(                                \
+        item, toFIXED(x), toFIXED(y), toFIXED(z))
 static void scSolSanctumElementalStarRoomGiveMythrilBags(void);
 static void scSolSanctumElementalStarRoomAlexWarpsIn(void);
 
-// The placed actors, numbered in the order of SolSanctumElementalStarRoomActorPlacements.
+// The placed actors, numbered in the order of
+// SolSanctumElementalStarRoomActorPlacements.
 //
 // Garet and Jenna, placed first, keep their own slots.
 typedef enum STAR_ROOM_ACTOR_ID
 {
     // The shadow on the arrival platform under whoever appears there.
     //
-    // It is a blank actor, whose sprite draws only its shadow, set at (471, 290). It grows from a
-    // tenth of its size with the arriving actor, whose own shadow is turned off while he floats
-    // above the platform. That is Isaac and Kraden in scSolSanctumElementalStarRoomEnterStarRoom,
-    // and Felix in scSolSanctumElementalStarRoomDemandElementalStars.
+    // It is a blank actor, whose sprite draws only its shadow, set at (471,
+    // 290). It grows from a tenth of its size with the arriving actor, whose
+    // own shadow is turned off while he floats above the platform. That is
+    // Isaac and Kraden in scSolSanctumElementalStarRoomEnterStarRoom, and Felix
+    // in scSolSanctumElementalStarRoomDemandElementalStars.
     ACTOR_PLATFORM_SHADOW = ACTOR_FIRST_PLACED,
     ACTOR_KRADEN,
     ACTOR_SATUROS,
@@ -88,61 +100,125 @@ typedef enum STAR_ROOM_ACTOR_ID
     ACTOR_FELIX_MASKED,
     ACTOR_FELIX,
     ACTOR_ALEX,
-    // The first of the ten lights that float about the room, all one sprite
-    // (scSolSanctumStartFloatingLights).
-    ACTOR_FIRST_FLOATING_LIGHT,
+    ACTOR_FIRST_FLOATING_LIGHT, // The first of the ten lights that float about
+                                // the room, all one sprite
+                                // (scSolSanctumStartFloatingLights).
     ACTOR_LAST_FLOATING_LIGHT = ACTOR_FIRST_FLOATING_LIGHT + 9
 } STAR_ROOM_ACTOR_ID;
 
 // The metatile behaviors the scripts answer.
 typedef enum SOL_SANCTUM_ELEMENTAL_STAR_ROOM_METATILE_BEHAVIOR
 {
-    // The beam of light north of the middle platform, the way back to the Luna and Sol rooms:
-    // metatiles (29, 17) and (29, 18).
-    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_WAY_BACK       = 1,
-    // The statue holding the Venus Star, in the south east: metatile (44, 28).
-    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_VENUS_STATUE   = 2,
-    // The statue holding the Mercury Star, in the north east: metatile (44, 8).
-    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_MERCURY_STATUE = 3,
-    // The statue holding the Jupiter Star, in the south west: metatile (14, 28).
-    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_JUPITER_STATUE = 4,
-    // The statue holding the Mars Star, in the north west: metatile (14, 8).
-    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_MARS_STATUE    = 5,
-    // A pillar's edge to jump east from: (15, 21) and (45, 28).
-    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_JUMP_EAST      = 10,
+    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_WAY_BACK = 1, // The beam
+                                                                    // of light
+                                                                    // north of
+                                                                    // the
+                                                                    // middle
+                                                                    // platform,
+                                                                    // the way
+                                                                    // back to
+                                                                    // the Luna
+                                                                    // and Sol
+                                                                    // rooms:
+                                                                    // metatiles
+                                                                    // (29, 17)
+                                                                    // and (29,
+                                                                    // 18).
+    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_VENUS_STATUE =
+        2,                                                          // The
+                                                                    // statue
+                                                                    // holding
+                                                                    // the
+                                                                    // Venus
+                                                                    // Star,
+                                                                    // in
+                                                                    // the
+                                                                    // south
+                                                                    // east:
+                                                                    // metatile
+                                                                    // (44,
+                                                                    // 28).
+    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_MERCURY_STATUE =
+        3,                                                          // The
+                                                                    // statue
+                                                                    // holding
+                                                                    // the
+                                                                    // Mercury
+                                                                    // Star,
+                                                                    // in
+                                                                    // the
+                                                                    // north
+                                                                    // east:
+                                                                    // metatile
+                                                                    // (44,
+                                                                    // 8).
+    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_JUPITER_STATUE =
+        4,                                                          // The
+                                                                    // statue
+                                                                    // holding
+                                                                    // the
+                                                                    // Jupiter
+                                                                    // Star,
+                                                                    // in
+                                                                    // the
+                                                                    // south
+                                                                    // west:
+                                                                    // metatile
+                                                                    // (14,
+                                                                    // 28).
+    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_MARS_STATUE =
+        5,                                                          // The
+                                                                    // statue
+                                                                    // holding
+                                                                    // the
+                                                                    // Mars
+                                                                    // Star,
+                                                                    // in the
+                                                                    // north
+                                                                    // west:
+                                                                    // metatile
+                                                                    // (14,
+                                                                    // 8).
+    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_JUMP_EAST =
+        10, // A pillar's edge to
+            // jump east from: (15,
+            // 21) and (45, 28).
     // The middle platform's south edge, to jump south from: (29, 22).
-    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_JUMP_SOUTH     = 11
+    METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_JUMP_SOUTH = 11
 } SOL_SANCTUM_ELEMENTAL_STAR_ROOM_METATILE_BEHAVIOR;
 
-// The room's map (sol_sanctum_elemental_star_room) draws its middle layer from the grid 40 rows
-// down and its overhead layer from 56 columns across, so a metatile of either layer is written as
-// the room's metatile plus that start.
+// The room's map (sol_sanctum_elemental_star_room) draws its middle layer from
+// the grid 40 rows down and its overhead layer from 56 columns across, so a
+// metatile of either layer is written as the room's metatile plus that start.
 #define MIDDLE_LAYER_ROW      40
 #define OVERHEAD_LAYER_COLUMN 56
 
 // Puts out the glow round a statue's star once the star is taken.
 //
-// It draws a blank 3-by-3 of the middle layer over the glow drawn above the statue, whose top-left
-// metatile is (column, row).
-#define PUT_OUT_STAR_LIGHT(column, row)                                                            \
-    fdMapGridCopyMetatilesTo(0, MIDDLE_LAYER_ROW, column, MIDDLE_LAYER_ROW + (row), 3, 3)
+// It draws a blank 3-by-3 of the middle layer over the glow drawn above the
+// statue, whose top-left metatile is (column, row).
+#define PUT_OUT_STAR_LIGHT(column, row)                                        \
+    fdMapGridCopyMetatilesTo(                                                  \
+        0, MIDDLE_LAYER_ROW, column, MIDDLE_LAYER_ROW + (row), 3, 3)
 
-// The overhead layer's column where a risen pillar's picture starts, three metatiles wide about the
-// pillar's own column.
+// The overhead layer's column where a risen pillar's picture starts, three
+// metatiles wide about the pillar's own column.
 #define RISEN_PILLAR_LEFT(column) (OVERHEAD_LAYER_COLUMN + (column) - 1)
 
 // Lets the party onto a risen pillar whose top is the metatile (column, row).
 //
-// The top takes plain ground, and the two ground-layer metatiles under its shaft are redrawn.
-#define OPEN_RISEN_PILLAR(column, row)                                                             \
-    (fdMapGridCopyMetatileAttributes(0, 0, 1, 1, column, row),                                     \
+// The top takes plain ground, and the two ground-layer metatiles under its
+// shaft are redrawn.
+#define OPEN_RISEN_PILLAR(column, row)                                         \
+    (fdMapGridCopyMetatileAttributes(0, 0, 1, 1, column, row),                 \
      fdMapGridCopyMetatilesTo(87, 42, column, (row) + 2, 1, 2))
 
-// Draws a sunken pillar risen, as bagging a star raises three of them into stepping stones: its
-// picture, 3 by 4 metatiles on the overhead layer, then OPEN_RISEN_PILLAR. The scripts play the
-// rise (SolSanctumStarMetatiles) where this draws its last picture.
-#define DRAW_RISEN_PILLAR(column, row)                                                             \
-    (fdMapGridCopyMetatilesTo(83, 40, RISEN_PILLAR_LEFT(column), row, 3, 4),                       \
+// Draws a sunken pillar risen, as bagging a star raises three of them into
+// stepping stones: its picture, 3 by 4 metatiles on the overhead layer, then
+// OPEN_RISEN_PILLAR. The scripts play the rise (SolSanctumStarMetatiles) where
+// this draws its last picture.
+#define DRAW_RISEN_PILLAR(column, row)                                         \
+    (fdMapGridCopyMetatilesTo(83, 40, RISEN_PILLAR_LEFT(column), row, 3, 4),   \
      OPEN_RISEN_PILLAR(column, row))
 
 struct ACTOR;
@@ -178,22 +254,24 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return SolSanctumElementalStarRoomActorPlacements;
 }
 
-// Returns the statues' examine cues, the talk rows, the beam of light that Kraden calls the party
-// back from, and the edges to jump from. The Mind Read rows are there too, though no one in the
-// party knows Mind Read yet.
+// Returns the statues' examine cues, the talk rows, the beam of light that
+// Kraden calls the party back from, and the edges to jump from. The Mind Read
+// rows are there too, though no one in the party knows Mind Read yet.
 const CUE *scGetCues(void)
 {
     return SolSanctumElementalStarRoomCues;
 }
 
-// Isaac searches the statue in the south east of the room (metatile (44, 28)) and puts the Venus
-// Star in a Mythril Bag, and three pillars rise out of the dark.
+// Isaac searches the statue in the south east of the room (metatile (44, 28))
+// and puts the Venus Star in a Mythril Bag, and three pillars rise out of the
+// dark.
 //
-// The room rumbles and flashes the yellow of earth, and the view goes to each sunken pillar in turn
-// as it rises with a clatter: one west of the Venus statue, one east of the Jupiter statue in the
-// south west, and one west of the Mercury statue in the north east. Back at the Venus statue the
-// star's glow goes out and the star rises over Isaac's head. Kraden, on the middle platform, hops
-// for joy: "Good, good! Now, go fetch the others!"
+// The room rumbles and flashes the yellow of earth, and the view goes to each
+// sunken pillar in turn as it rises with a clatter: one west of the Venus
+// statue, one east of the Jupiter statue in the south west, and one west of the
+// Mercury statue in the north east. Back at the Venus statue the star's glow
+// goes out and the star rises over Isaac's head. Kraden, on the middle
+// platform, hops for joy: "Good, good! Now, go fetch the others!"
 static void scSolSanctumElementalStarRoomBagVenusStar(void)
 {
     Uint32 i;
@@ -204,7 +282,8 @@ static void scSolSanctumElementalStarRoomBagVenusStar(void)
     sySoundPlay(SE_RUMBLE);
     for (i = 0; i != 6; i++)
     {
-        fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(18, 18, 14), PALETTES_BG);
+        fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(18, 18, 14),
+                                 PALETTES_BG);
         fdPaletteFadeStartInterpolation(8);
         fdScriptWait(8);
         fdPaletteFadeSetTarget(PALETTE_TINT_NONE, PALETTES_BG);
@@ -245,7 +324,8 @@ static void scSolSanctumElementalStarRoomBagVenusStar(void)
     fdMapGridPlayMapEdit(SolSanctumStarMetatiles, RISEN_PILLAR_LEFT(41), 10);
     OPEN_RISEN_PILLAR(41, 10);
     fdScriptWait(40);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(710, CAMERA_KEEP, 474, 0);
@@ -261,7 +341,8 @@ static void scSolSanctumElementalStarRoomBagVenusStar(void)
     fdScriptWait(20);
     PUT_OUT_STAR_LIGHT(43, 26);
     fdScriptWait(20);
-    member = scSolSanctumElementalStarRoomPresentStar(ITEM_VENUS_STAR, 712, 16, 464);
+    member =
+        scSolSanctumElementalStarRoomPresentStar(ITEM_VENUS_STAR, 712, 16, 464);
     fdScriptWait(40);
     mnMessageArgumentPush(member, MESSAGE_ARGUMENT_ACTOR);
     msg = MsgSolSanctumVenusStarBagged;
@@ -292,12 +373,13 @@ static void scSolSanctumElementalStarRoomBagVenusStar(void)
     fdScriptEnd();
 }
 
-// Isaac searches the statue in the north east of the room (metatile (44, 8)) and puts the Mercury
-// Star in a Mythril Bag, and three more pillars rise.
+// Isaac searches the statue in the north east of the room (metatile (44, 8))
+// and puts the Mercury Star in a Mythril Bag, and three more pillars rise.
 //
-// It plays as the Venus Star does, the room flashing the blue of water. The pillars rise north of
-// the middle platform, west of it, and in the south west by the Jupiter statue, which can now be
-// reached. Kraden hops again: "Good, good! Now, go fetch the others!"
+// It plays as the Venus Star does, the room flashing the blue of water. The
+// pillars rise north of the middle platform, west of it, and in the south west
+// by the Jupiter statue, which can now be reached. Kraden hops again: "Good,
+// good! Now, go fetch the others!"
 static void scSolSanctumElementalStarRoomBagMercuryStar(void)
 {
     Uint32 i;
@@ -308,7 +390,8 @@ static void scSolSanctumElementalStarRoomBagMercuryStar(void)
     sySoundPlay(SE_RUMBLE);
     for (i = 0; i != 6; i++)
     {
-        fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(14, 18, 18), PALETTES_BG);
+        fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(14, 18, 18),
+                                 PALETTES_BG);
         fdPaletteFadeStartInterpolation(8);
         fdScriptWait(8);
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
@@ -350,7 +433,8 @@ static void scSolSanctumElementalStarRoomBagMercuryStar(void)
     fdMapGridPlayMapEdit(SolSanctumStarMetatiles, RISEN_PILLAR_LEFT(21), 29);
     OPEN_RISEN_PILLAR(21, 29);
     fdScriptWait(40);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(712, CAMERA_KEEP, 152, 0);
@@ -366,7 +450,8 @@ static void scSolSanctumElementalStarRoomBagMercuryStar(void)
     fdScriptWait(20);
     PUT_OUT_STAR_LIGHT(43, 6);
     fdScriptWait(20);
-    member = scSolSanctumElementalStarRoomPresentStar(ITEM_MERCURY_STAR, 712, 16, 144);
+    member = scSolSanctumElementalStarRoomPresentStar(
+        ITEM_MERCURY_STAR, 712, 16, 144);
     fdScriptWait(40);
     mnMessageArgumentPush(member, MESSAGE_ARGUMENT_ACTOR);
     msg = MsgSolSanctumPutMercuryStar;
@@ -397,14 +482,15 @@ static void scSolSanctumElementalStarRoomBagMercuryStar(void)
     fdScriptEnd();
 }
 
-// Isaac searches the statue in the south west of the room (metatile (14, 28)) and puts the Jupiter
-// Star in a Mythril Bag. Turning back, he and Garet find Saturos and Menardi holding Jenna and
-// Kraden on the middle platform.
+// Isaac searches the statue in the south west of the room (metatile (14, 28))
+// and puts the Jupiter Star in a Mythril Bag. Turning back, he and Garet find
+// Saturos and Menardi holding Jenna and Kraden on the middle platform.
 //
-// The captors demand the stars. Their masked companion takes off his mask and is Felix, Jenna's
-// brother, believed dead since the day of the Boulder, and he becomes their guarantee that the
-// hostages will not be harmed. Garet carries the three stars over, Alex warps in to take them, and
-// the captors send the boys for the last one. The four then stand round Jenna and Kraden until the
+// The captors demand the stars. Their masked companion takes off his mask and
+// is Felix, Jenna's brother, believed dead since the day of the Boulder, and he
+// becomes their guarantee that the hostages will not be harmed. Garet carries
+// the three stars over, Alex warps in to take them, and the captors send the
+// boys for the last one. The four then stand round Jenna and Kraden until the
 // Mars Star is taken.
 static void scSolSanctumElementalStarRoomBagJupiterStarAndMeetSaturos(void)
 {
@@ -420,9 +506,9 @@ static void scSolSanctumElementalStarRoomBagJupiterStarAndMeetSaturos(void)
     scSolSanctumElementalStarRoomStandAroundHostages();
 }
 
-// The room flashes the purple of wind and three pillars rise, by the Jupiter statue and on the way
-// north to the Mars Star; then the star's glow goes out and Isaac puts the Jupiter Star in a
-// Mythril Bag.
+// The room flashes the purple of wind and three pillars rise, by the Jupiter
+// statue and on the way north to the Mars Star; then the star's glow goes out
+// and Isaac puts the Jupiter Star in a Mythril Bag.
 static void scSolSanctumElementalStarRoomBagJupiterStar(void)
 {
     Uint32 i;
@@ -431,7 +517,8 @@ static void scSolSanctumElementalStarRoomBagJupiterStar(void)
     sySoundPlay(SE_RUMBLE);
     for (i = 0; i != 6; i++)
     {
-        fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(18, 14, 18), PALETTES_BG);
+        fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(18, 14, 18),
+                                 PALETTES_BG);
         fdPaletteFadeStartInterpolation(8);
         fdScriptWait(8);
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
@@ -473,7 +560,8 @@ static void scSolSanctumElementalStarRoomBagJupiterStar(void)
     fdMapGridPlayMapEdit(SolSanctumStarMetatiles, RISEN_PILLAR_LEFT(36), 10);
     OPEN_RISEN_PILLAR(36, 10);
     fdScriptWait(40);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(232, CAMERA_KEEP, 477, 0);
@@ -489,15 +577,16 @@ static void scSolSanctumElementalStarRoomBagJupiterStar(void)
     fdScriptWait(20);
     PUT_OUT_STAR_LIGHT(13, 26);
     fdScriptWait(20);
-    member = scSolSanctumElementalStarRoomPresentStar(ITEM_JUPITER_STAR, 232, 16, 464);
+    member = scSolSanctumElementalStarRoomPresentStar(
+        ITEM_JUPITER_STAR, 232, 16, 464);
     fdScriptWait(40);
     mnMessageArgumentPush(member, MESSAGE_ARGUMENT_ACTOR);
     // "...put the Jupiter Star in a Mythril Bag."
     mnFieldMessageShow(MsgSolSanctumJupiterStarBagged, 1);
 }
 
-// Isaac and Garet turn back to find Saturos and Menardi holding Jenna and Kraden on the centre
-// platform.
+// Isaac and Garet turn back to find Saturos and Menardi holding Jenna and
+// Kraden on the centre platform.
 static void scSolSanctumElementalStarRoomRevealSaturosAndMenardi(void)
 {
     ACTOR *leader;
@@ -555,7 +644,8 @@ static void scSolSanctumElementalStarRoomRevealSaturosAndMenardi(void)
     fdScriptWait(40);
 }
 
-// Saturos and Menardi demand the stars, and the masked man with them, Felix, appears beside them.
+// Saturos and Menardi demand the stars, and the masked man with them, Felix,
+// appears beside them.
 static void scSolSanctumElementalStarRoomDemandElementalStars(void)
 {
     ACTOR *felix;
@@ -649,7 +739,8 @@ static void scSolSanctumElementalStarRoomDemandElementalStars(void)
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_FELIX_MASKED, 2);
     // "That was our agreement, was it not?"
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_FELIX_MASKED, 20);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_FELIX_MASKED, 20);
     fdActorFaceEachOther(ACTOR_JENNA, ACTOR_KRADEN, 0);
     fdScriptWait(20);
     fdActorStartRepeatedMotion(ACTOR_JENNA, 2);
@@ -663,7 +754,8 @@ static void scSolSanctumElementalStarRoomDemandElementalStars(void)
     fdActorFaceDirection(ACTOR_MENARDI, FACING_SOUTH_SOUTHWEST, 10);
     // "That all depends on how well they cooperate."
     scSolSanctumElementalStarRoomShowMessageAndWait(ACTOR_SATUROS, 30);
-    fdActorSetAttachedEffect(ACTOR_FELIX_MASKED, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FELIX_MASKED,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 1);
     fdScriptWait(10);
@@ -700,8 +792,8 @@ static void scSolSanctumElementalStarRoomDemandElementalStars(void)
     {
         scSolSanctumElementalStarRoomSkipMessages(1);
     }
-    // Yes: "No, Isaac! You must not give them the Elemental Stars!" No: "Very good, Isaac! You must
-    // not give them the Elemental Stars!"
+    // Yes: "No, Isaac! You must not give them the Elemental Stars!" No: "Very
+    // good, Isaac! You must not give them the Elemental Stars!"
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 20);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -729,7 +821,8 @@ static void scSolSanctumElementalStarRoomDemandElementalStars(void)
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
 }
 
-// Menardi offers a guarantee of the hostages' safety, and the masked man must remove his mask.
+// Menardi offers a guarantee of the hostages' safety, and the masked man must
+// remove his mask.
 static void scSolSanctumElementalStarRoomOfferHostageGuarantee(void)
 {
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHWEST, 0);
@@ -741,7 +834,8 @@ static void scSolSanctumElementalStarRoomOfferHostageGuarantee(void)
     // "You will have to remove your mask."
     scSolSanctumElementalStarRoomShowMessageAndWait(ACTOR_MENARDI, 20);
     fdActorRunRepeatedMotion(ACTOR_FELIX_MASKED, 2);
-    fdActorSetAttachedEffect(ACTOR_FELIX_MASKED, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FELIX_MASKED,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     // "Th- That means..."
     scSolSanctumElementalStarRoomShowMessageAndWait(ACTOR_FELIX_MASKED, 10);
@@ -769,7 +863,8 @@ static void scSolSanctumElementalStarRoomOfferHostageGuarantee(void)
     // "Under the circumstances, we have little choice. Felix!.."
     scSolSanctumElementalStarRoomShowMessageAndWait(ACTOR_SATUROS, 10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
-    fdActorSetAttachedEffect(ACTOR_FELIX_MASKED, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FELIX_MASKED,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorRunRepeatedMotion(ACTOR_FELIX_MASKED, 3);
     fdScriptWait(40);
     fdActorSetPos(ACTOR_GARET, 346, 440);
@@ -790,14 +885,16 @@ static void scSolSanctumElementalStarRoomOfferHostageGuarantee(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH_SOUTHEAST, 10);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorRunRepeatedMotion(ACTOR_GARET, 3);
-    // "He called that guy Felix... That's what he said, isn't it?" Yes: "You heard it too? Felix?
-    // It can't be..." No: "But that's what I heard. Felix? It can't be..."
+    // "He called that guy Felix... That's what he said, isn't it?" Yes: "You
+    // heard it too? Felix? It can't be..." No: "But that's what I heard. Felix?
+    // It can't be..."
     fdScriptAskYesNo(ACTOR_GARET, 0);
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_SHAKE_HEAD);
     fdScriptWait(10);
-    // "That day... The Boulder... We saw him die, didn't we?" Yes: "You remember it, too, Isaac?.."
-    // No: "We searched for weeks, but we still couldn't find him."
+    // "That day... The Boulder... We saw him die, didn't we?" Yes: "You
+    // remember it, too, Isaac?.." No: "We searched for weeks, but we still
+    // couldn't find him."
     fdScriptAskYesNo(ACTOR_GARET, 0);
     fdScriptWait(10);
     fdScriptSetMessageId(MsgSolSanctumMenardiDontYouWantThem);
@@ -965,7 +1062,8 @@ static void scSolSanctumElementalStarRoomFelixRemovesMask(void)
     {
         Uint32 item = *inventoryEntry & INVENTORY_ITEM_ID_MASK;
         inventoryEntry++;
-        if (item == ITEM_VENUS_STAR || item == ITEM_MERCURY_STAR || item == ITEM_JUPITER_STAR)
+        if (item == ITEM_VENUS_STAR || item == ITEM_MERCURY_STAR
+            || item == ITEM_JUPITER_STAR)
             starCount++;
     }
     // "We don't have any choice..."
@@ -1087,9 +1185,11 @@ static void scSolSanctumElementalStarRoomAlexTakesStars(void)
     fdActorSetPos(ACTOR_SATUROS, 469, 348);
     fdScriptWait(20);
     // "Oh, Alex... You're late!"
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SATUROS, 10);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_SATUROS, 10);
     // "Alex is another of our companions. Hand the stones to him."
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SATUROS, 40);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_SATUROS, 40);
     fdActorSetPos(ACTOR_SATUROS, 507, 348);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdScriptWait(40);
@@ -1182,7 +1282,8 @@ static void scSolSanctumElementalStarRoomAlexTakesStars(void)
                 fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
                 fdScriptWait(10);
                 fdScriptSetMessageId(MsgSolSanctumDoubtHowFeel);
-                // "I doubt that's how you really feel. I'll ask you once again...."
+                // "I doubt that's how you really feel. I'll ask you once
+                // again...."
                 fdScriptOpenMessage(ACTOR_ALEX, 0);
             } while (fdScriptAskYesNoWithActorAnimation(1, 0) == 0);
         }
@@ -1248,8 +1349,8 @@ static void scSolSanctumElementalStarRoomAlexTakesStars(void)
     gmPartyInventoryDiscard(ITEM_JUPITER_STAR);
 }
 
-// Stands Saturos, Menardi, Felix and Alex round Jenna and Kraden after the exchange, all turning to
-// face the leader.
+// Stands Saturos, Menardi, Felix and Alex round Jenna and Kraden after the
+// exchange, all turning to face the leader.
 static void scSolSanctumElementalStarRoomStandAroundHostages(void)
 {
     ACTOR *leader;
@@ -1301,12 +1402,14 @@ static void scSolSanctumElementalStarRoomStandAroundHostages(void)
     fdScriptEnd();
 }
 
-// Isaac searches the statue in the north west of the room (metatile (14, 8)) and puts the Mars Star
-// in a Mythril Bag, and the Sanctum starts to shake apart.
+// Isaac searches the statue in the north west of the room (metatile (14, 8))
+// and puts the Mars Star in a Mythril Bag, and the Sanctum starts to shake
+// apart.
 //
-// The room flashes red, the star's glow goes out and the star rises over Isaac's head. Garet steps
-// out beside him; a crash shakes the room, the two look about them as it shakes again, and jump in
-// alarm as the screen fades. The party goes on in the eruption, the same room breaking up
+// The room flashes red, the star's glow goes out and the star rises over
+// Isaac's head. Garet steps out beside him; a crash shakes the room, the two
+// look about them as it shakes again, and jump in alarm as the screen fades.
+// The party goes on in the eruption, the same room breaking up
 // (SceneIdSolSanctumEruption). The statue can be searched only until then
 // (FLAG_SOL_SANCTUM_STAR_ROOM_COLLAPSED).
 static void scSolSanctumElementalStarRoomTakeMarsStar(void)
@@ -1318,7 +1421,8 @@ static void scSolSanctumElementalStarRoomTakeMarsStar(void)
     sySoundPlay(SE_RUMBLE);
     for (pass = 0; pass != 6; pass++)
     {
-        fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(18, 14, 14), PALETTES_BG);
+        fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(18, 14, 14),
+                                 PALETTES_BG);
         fdPaletteFadeStartInterpolation(8);
         fdScriptWait(8);
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
@@ -1333,7 +1437,8 @@ static void scSolSanctumElementalStarRoomTakeMarsStar(void)
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     PUT_OUT_STAR_LIGHT(13, 6);
     fdScriptWait(20);
-    member = scSolSanctumElementalStarRoomPresentStar(ITEM_MARS_STAR, 232, 16, 144);
+    member =
+        scSolSanctumElementalStarRoomPresentStar(ITEM_MARS_STAR, 232, 16, 144);
     fdScriptWait(40);
     mnMessageArgumentPush(member, MESSAGE_ARGUMENT_ACTOR);
     // "...put the Mars Star in a Mythril Bag."
@@ -1377,16 +1482,17 @@ static void scSolSanctumElementalStarRoomTakeMarsStar(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(SOL_SANCTUM_ELEMENTAL_STAR_ROOM_TO_SOL_SANCTUM_ERUPTION);
+    syImportScriptSetExitRequest(
+        SOL_SANCTUM_ELEMENTAL_STAR_ROOM_TO_SOL_SANCTUM_ERUPTION);
 }
 
-// Kraden, on the middle platform, sends the boys for the stars: "Now, put the Elemental Stars in
-// those bags and bring them here," and once the Venus Star is taken, "Good, good. Now go fetch the
-// others!"
+// Kraden, on the middle platform, sends the boys for the stars: "Now, put the
+// Elemental Stars in those bags and bring them here," and once the Venus Star
+// is taken, "Good, good. Now go fetch the others!"
 //
-// Once Saturos holds him, he says only, "I am sorry, everyone... I am responsible for all of this."
-// His Mind Read row shows that line at any time, though neither Isaac nor Garet knows Mind Read
-// yet.
+// Once Saturos holds him, he says only, "I am sorry, everyone... I am
+// responsible for all of this." His Mind Read row shows that line at any time,
+// though neither Isaac nor Garet knows Mind Read yet.
 static void scSolSanctumElementalStarRoomTalkToKraden(void)
 {
     fdScriptStart();
@@ -1398,8 +1504,8 @@ static void scSolSanctumElementalStarRoomTalkToKraden(void)
     }
     else
     {
-        // "Now, put the Elemental Stars in those bags and bring them here," or once the Venus Star
-        // is taken, "Good, good. Now go fetch the others!"
+        // "Now, put the Elemental Stars in those bags and bring them here," or
+        // once the Venus Star is taken, "Good, good. Now go fetch the others!"
         if (gmFlagGet(FLAG_SOL_SANCTUM_VENUS_STAR_BAGGED) == 0)
             fdScriptSetMessageId(MsgSolSanctumKradenBringTheStarsHere);
         else
@@ -1411,11 +1517,11 @@ static void scSolSanctumElementalStarRoomTalkToKraden(void)
     fdScriptEnd();
 }
 
-// Jenna, on the middle platform, says "Be careful, both of you," and once the Venus Star is taken,
-// teases "Kraden, you're as giddy as a schoolgirl."
+// Jenna, on the middle platform, says "Be careful, both of you," and once the
+// Venus Star is taken, teases "Kraden, you're as giddy as a schoolgirl."
 //
-// Once Saturos holds her, she wonders, "My brother is alive... but...why didn't he tell me sooner?"
-// Her Mind Read row runs the same.
+// Once Saturos holds her, she wonders, "My brother is alive... but...why didn't
+// he tell me sooner?" Her Mind Read row runs the same.
 static void scSolSanctumElementalStarRoomTalkToJenna(void)
 {
     fdScriptStart();
@@ -1427,8 +1533,8 @@ static void scSolSanctumElementalStarRoomTalkToJenna(void)
     }
     else
     {
-        // "Be careful, both of you," or once the Venus Star is taken, "Kraden, you're as giddy as a
-        // schoolgirl."
+        // "Be careful, both of you," or once the Venus Star is taken, "Kraden,
+        // you're as giddy as a schoolgirl."
         if (gmFlagGet(FLAG_SOL_SANCTUM_VENUS_STAR_BAGGED) == 0)
             fdScriptSetMessageId(MsgSolSanctumJennaBeCareful);
         else
@@ -1440,8 +1546,8 @@ static void scSolSanctumElementalStarRoomTalkToJenna(void)
     fdScriptEnd();
 }
 
-// Saturos, standing over the hostages, says "If you want to save them, you'll bring us the final
-// Elemental Star." His Mind Read row shows the same.
+// Saturos, standing over the hostages, says "If you want to save them, you'll
+// bring us the final Elemental Star." His Mind Read row shows the same.
 static void scSolSanctumElementalStarRoomTalkToSaturos(void)
 {
     fdScriptStart();
@@ -1451,8 +1557,8 @@ static void scSolSanctumElementalStarRoomTalkToSaturos(void)
     fdScriptEnd();
 }
 
-// Menardi, standing over the hostages, snaps "What are you doing? Bring us the final gem!" Her Mind
-// Read row runs the same.
+// Menardi, standing over the hostages, snaps "What are you doing? Bring us the
+// final gem!" Her Mind Read row runs the same.
 static void scSolSanctumElementalStarRoomTalkToMenardi(void)
 {
     fdScriptStart();
@@ -1472,8 +1578,8 @@ static void scSolSanctumElementalStarRoomTalkToFelix(void)
     fdScriptEnd();
 }
 
-// Alex, holding the three stars, says "There is only one left. You're almost done." His Mind Read
-// row shows the same.
+// Alex, holding the three stars, says "There is only one left. You're almost
+// done." His Mind Read row shows the same.
 static void scSolSanctumElementalStarRoomTalkToAlex(void)
 {
     fdScriptStart();
@@ -1483,9 +1589,9 @@ static void scSolSanctumElementalStarRoomTalkToAlex(void)
     fdScriptEnd();
 }
 
-// Walking north from the middle platform into the beam of light the party came through (metatiles
-// (29, 17) and (29, 18)) has Kraden call out "There aren't any Elemental Stars out there!", and
-// Isaac stays in the room.
+// Walking north from the middle platform into the beam of light the party came
+// through (metatiles (29, 17) and (29, 18)) has Kraden call out "There aren't
+// any Elemental Stars out there!", and Isaac stays in the room.
 static void scSolSanctumElementalStarRoomKradenStopsPartyLeaving(void)
 {
     fdScriptStart();
@@ -1495,8 +1601,9 @@ static void scSolSanctumElementalStarRoomKradenStopsPartyLeaving(void)
     fdScriptEnd();
 }
 
-// Isaac jumps across a gap to the next pillar when he walks off one of three edges: east off the
-// Venus statue's pillar to the slender pillar beside it (metatile (45, 28)), east at metatile (15,
+// Isaac jumps across a gap to the next pillar when he walks off one of three
+// edges: east off the Venus statue's pillar to the slender pillar beside it
+// (metatile (45, 28)), east at metatile (15,
 // 21) on the west side, or south off the middle platform (metatile (29, 22)).
 //
 // fdTryJumpForward makes the jump, two metatiles ahead.
@@ -1505,10 +1612,15 @@ static void scSolSanctumElementalStarRoomJumpAhead(void)
     fdTryJumpForward();
 }
 
-// Shows one of the Elemental Stars, Kraden beside it, while he describes it, then turns the view
-// back to the party; the camera's point and Kraden's spot are in whole pixels.
-static inline void scSolSanctumElementalStarRoomShowElementalStar(
-    Sint32 cameraX, Sint32 cameraZ, Sint32 actorX, Sint32 actorZ, Sint32 speaker)
+// Shows one of the Elemental Stars, Kraden beside it, while he describes it,
+// then turns the view back to the party; the camera's point and Kraden's spot
+// are in whole pixels.
+static inline void
+scSolSanctumElementalStarRoomShowElementalStar(Sint32 cameraX,
+                                               Sint32 cameraZ,
+                                               Sint32 actorX,
+                                               Sint32 actorZ,
+                                               Sint32 speaker)
 {
     fdCameraMoveToFX(toFIXED(cameraX), CAMERA_KEEP, toFIXED(cameraZ), 1);
     fdCameraWaitForMove();
@@ -1521,14 +1633,14 @@ static inline void scSolSanctumElementalStarRoomShowElementalStar(
     fdCameraWaitForMove();
 }
 
-// The first time through the portal, Isaac floats down onto the middle platform with Garet and
-// Jenna, Kraden follows, and he tells them of the Elemental Stars before sending the boys to fetch
-// them with four Mythril Bags.
+// The first time through the portal, Isaac floats down onto the middle platform
+// with Garet and Jenna, Kraden follows, and he tells them of the Elemental
+// Stars before sending the boys to fetch them with four Mythril Bags.
 //
-// Kraden names each star as the view goes to its statue, speaks of the Wisdom Stone, then steps out
-// onto the stone and nearly slips ("Be careful, Kraden! It looks slippery."). Jenna asks Isaac to
-// fetch the stars for him, and asks again until he says yes. Jenna leaves the party here and stays
-// with Kraden.
+// Kraden names each star as the view goes to its statue, speaks of the Wisdom
+// Stone, then steps out onto the stone and nearly slips ("Be careful, Kraden!
+// It looks slippery."). Jenna asks Isaac to fetch the stars for him, and asks
+// again until he says yes. Jenna leaves the party here and stays with Kraden.
 static void scSolSanctumElementalStarRoomEnterStarRoom(void)
 {
     Uint16 frame;
@@ -1537,13 +1649,15 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     ACTOR *shadow;
 
     fdScriptStart();
-    // For the arrival, the beam's north edge, metatiles (27, 17) to (31, 17) where one of its two
-    // way-back cues lies, takes the attributes of the empty row above it.
+    // For the arrival, the beam's north edge, metatiles (27, 17) to (31, 17)
+    // where one of its two way-back cues lies, takes the attributes of the
+    // empty row above it.
     fdMapGridCopyMetatileAttributes(27, 16, 5, 1, 27, 17);
     fdCameraMoveTo(471, CAMERA_KEEP, 261, 0);
     fdCameraWaitForMove();
     fdMapGridCenterOnFollowedPoint();
-    // Isaac appears above the middle platform at a tenth of his size, over his shadow.
+    // Isaac appears above the middle platform at a tenth of his size, over his
+    // shadow.
     shadow         = fdActorGet(ACTOR_PLATFORM_SHADOW);
     shadow->scaleX = toFIXED(1) / 10;
     shadow->scaleY = toFIXED(1) / 10;
@@ -1554,9 +1668,10 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     rising->scaleY = toFIXED(1) / 10;
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_BLINK);
     fdActorSetPos(ACTOR_PARTY_LEADER, 471, 290);
-    rising->motionFlags             = 0;
-    rising->y.fixed                 = toFIXED(40);
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
+    rising->motionFlags = 0;
+    rising->y.fixed     = toFIXED(40);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
     FieldStateWork->transitionFrame = 32;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1616,9 +1731,12 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorStartRepeatedMotion(ACTOR_JENNA, 3);
     fdActorRunRepeatedMotion(ACTOR_GARET, 3);
     fdScriptWait(40);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JENNA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.2);
     fdActorSetSpeed(ACTOR_JENNA, 1.2);
@@ -1657,7 +1775,8 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHWEST, 60);
-    // Once the three have looked about the room, Kraden appears above the platform the same way.
+    // Once the three have looked about the room, Kraden appears above the
+    // platform the same way.
     rising         = fdActorGet(ACTOR_KRADEN);
     sprite         = rising->sprite;
     sprite->flags  = 0;
@@ -1747,7 +1866,8 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     fdScriptWait(40);
     // "No, it couldn't be... The ocean has waves."
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 30);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 30);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_JENNA, 0);
     fdScriptWait(40);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
@@ -1757,14 +1877,16 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     scSolSanctumElementalStarRoomShowMessageAndWait(ACTOR_GARET, 40);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 20);
     // "The ocean is a thing of endless water at the end of the world."
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 20);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "You would not understand... Someday, I'll show it to you myself."
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 10);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 10);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
@@ -1819,8 +1941,9 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdCameraWaitForMove();
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHWEST, 10);
-    // "Stones, wood, even us... All things are made from those four elements. Did I get it right,
-    // Isaac?" Yes: Kraden, "Exactly..." No: Kraden, "No, Isaac... Garet is quite correct."
+    // "Stones, wood, even us... All things are made from those four elements.
+    // Did I get it right, Isaac?" Yes: Kraden, "Exactly..." No: Kraden, "No,
+    // Isaac... Garet is quite correct."
     fdScriptOpenMessage(ACTOR_GARET, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 0);
@@ -1843,7 +1966,8 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     // "Legend holds that the four Elemental Stars contain the purified..."
     scSolSanctumElementalStarRoomShowMessageAndWait(ACTOR_KRADEN, 10);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     // "And now, those legendary stones are before us!"
     scSolSanctumElementalStarRoomShowMessageAndWait(ACTOR_KRADEN, 10);
@@ -1860,8 +1984,8 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorStop(ACTOR_JENNA);
     fdActorStop(ACTOR_GARET);
     fdCameraSetSpeed(8);
-    // Kraden tours the four Elemental Stars, the view returning to the party after each. "The Venus
-    // Star... The elemental stone of earth!"
+    // Kraden tours the four Elemental Stars, the view returning to the party
+    // after each. "The Venus Star... The elemental stone of earth!"
     scSolSanctumElementalStarRoomShowElementalStar(
         711, 464, 589, 353, SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN);
     fdScriptWait(10);
@@ -1926,9 +2050,9 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 20);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
-    // "...Haven't I told you all this before?" Yes: Garet, "What? I must have fallen asleep, then,
-    // because I don't have a clue what he's talking about!" No: Garet, "Then this must be a lot for
-    // you to take in."
+    // "...Haven't I told you all this before?" Yes: Garet, "What? I must have
+    // fallen asleep, then, because I don't have a clue what he's talking
+    // about!" No: Garet, "Then this must be a lot for you to take in."
     fdScriptOpenMessage(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0);
     if (fdScriptAskYesNoWithActorAnimation(0, 0) == 1)
     {
@@ -1937,27 +2061,31 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 10);
     scSolSanctumElementalStarRoomShowMessageAndWait(ACTOR_GARET, 10);
-    // Kraden speaks of the Wisdom Stone and of the power held in the Elemental Stars.
+    // Kraden speaks of the Wisdom Stone and of the power held in the Elemental
+    // Stars.
     fdScriptSetMessageId(MsgSolSanctumKradenTheWisdomStone);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHWEST, 20);
     fdActorJump(ACTOR_KRADEN, 4, 40);
     // "The Wisdom Stone... the Stone of Sages."
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 10);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 10);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 80);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     // "This stone dominates everything..."
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 40);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 40);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 60);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 20);
-    // "You understand now, don't you?" Yes: "The study of Alchemy began with the search for this
-    // very stone." No: "You still do not understand? Alchemy exists because of the Elemental
-    // Stars."
+    // "You understand now, don't you?" Yes: "The study of Alchemy began with
+    // the search for this very stone." No: "You still do not understand?
+    // Alchemy exists because of the Elemental Stars."
     fdScriptOpenMessage(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0);
     if (fdScriptAskYesNoWithActorAnimation(0, 0) == 1)
     {
@@ -1967,7 +2095,8 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHWEST, 20);
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 40);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 40);
     fdScriptSetMessageId(MsgSolSanctumTheStarsHaveEnormousPower);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_SHAKE_HEAD);
     // "I don't really get how it works, but they have enormous power..."
@@ -1985,7 +2114,8 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 10);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 1);
     // "Now, perhaps, you begin to understand."
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 40);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 40);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 120);
@@ -1997,7 +2127,8 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 80);
     // "Who can say what the truth is?"
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 10);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 10);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 30);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
@@ -2011,16 +2142,21 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHWEST, 40);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JENNA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(80);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     fdScriptWait(20);
     // "That's why I've been searching for the Elemental Stars..."
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 40);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 40);
     rising = fdActorGet(ACTOR_KRADEN);
-    // Kraden steps out towards the stars and nearly slips, then asks the boys to help.
+    // Kraden steps out towards the stars and nearly slips, then asks the boys
+    // to help.
     sySynch(6);
     rising->speedLimit   = toFIXED(3);
     rising->acceleration = toFIXED(2);
@@ -2052,7 +2188,8 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 3);
     fdActorSetDestination(ACTOR_KRADEN, 471, 411);
     fdActorWaitForMoveById(ACTOR_KRADEN);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_KRADEN, 3);
     // "Whoa..."
     scSolSanctumElementalStarRoomShowMessageAndWait(ACTOR_KRADEN, 10);
@@ -2103,7 +2240,8 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 1);
     fdScriptWait(20);
     // "Oh, I couldn't ask . . . Would you mind?"
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 20);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHWEST, 30);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
@@ -2142,7 +2280,8 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(20);
     // "You'll need this, Isaac."
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 60);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 60);
     rising->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_KRADEN, 456, 360);
     fdScriptWait(20);
@@ -2160,20 +2299,23 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHEAST, 20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     // "They're made of woven threads of Mythril."
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 20);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 40);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     // "I prepared them for just such an occasion."
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 10);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 10);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHWEST, 30);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     fdScriptWait(10);
     // "Now, go fetch the Elemental Stars and put them in those bags."
-    scSolSanctumElementalStarRoomShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 30);
+    scSolSanctumElementalStarRoomShowMessageAndWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 30);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdScriptWait(20);
@@ -2188,7 +2330,8 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     gmFlagSet(FLAG_SOL_SANCTUM_STAR_ROOM_EXPLAINED);
     fdPartyRemoveMemberRestored(JENNA);
     scSolSanctumElementalStarRoomGiveMythrilBags();
-    // The beam's north edge gets its own attributes back, from the copy the map keeps at (8, 0).
+    // The beam's north edge gets its own attributes back, from the copy the map
+    // keeps at (8, 0).
     fdMapGridCopyMetatileAttributes(8, 0, 5, 1, 27, 17);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
     gmFlagClear(FLAG_SHOW_AREA_NAME);
@@ -2208,7 +2351,8 @@ Sint32 scInit(void)
         fdActorGet(lightActorId)->collisionFlags = 0;
         fdActorSetSpritePriority(lightActorId++, 1);
     } while (lightActorId <= ACTOR_LAST_FLOATING_LIGHT);
-    // It asks for 16 lights, but the event keeps at most ten, the ten the room places.
+    // It asks for 16 lights, but the event keeps at most ten, the ten the room
+    // places.
     scSolSanctumStartFloatingLights(ACTOR_FIRST_FLOATING_LIGHT, 16);
     if (fdScriptGetFlag(FLAG_SOL_SANCTUM_STAR_ROOM_EXPLAINED) != 0)
     {
@@ -2249,16 +2393,20 @@ Sint32 scInit(void)
 }
 
 // Shows the script's next line at the speaker, then waits the ticks.
-static void scSolSanctumElementalStarRoomShowMessageAndWait(Sint32 speaker, Sint32 ticks)
+static void scSolSanctumElementalStarRoomShowMessageAndWait(Sint32 speaker,
+                                                            Sint32 ticks)
 {
     fdScriptShowMessage(speaker, 0);
     fdScriptWait(ticks);
 }
 
-// Raises a star's picture from a point (16.16 fixed-point pixels) to the treasure fanfare, and
-// swaps the first Mythril Bag among the party's items for the star. Returns who carried the bag,
-// for the message that names him.
-static Sint32 scSolSanctumElementalStarRoomPresentStarFX(Sint32 item, FIXED x, FIXED y, FIXED z)
+// Raises a star's picture from a point (16.16 fixed-point pixels) to the
+// treasure fanfare, and swaps the first Mythril Bag among the party's items for
+// the star. Returns who carried the bag, for the message that names him.
+static Sint32 scSolSanctumElementalStarRoomPresentStarFX(Sint32 item,
+                                                         FIXED  x,
+                                                         FIXED  y,
+                                                         FIXED  z)
 {
     ICON_TRANSFER *glyph;
     ACTOR         *actor;
@@ -2280,12 +2428,13 @@ static Sint32 scSolSanctumElementalStarRoomPresentStarFX(Sint32 item, FIXED x, F
     sprite->image.palette   = 0;
     actor->velocityY        = toFIXED(5) / 2;
     actor->gravity          = toFIXED(1) / 4;
-    glyph                   = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*glyph));
+    glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*glyph));
     mnIconDrawItem(item);
     syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     sySoundPlay(MUS_TREASURE_FOUND);
-    fdItemDisplayShowPicture(actor, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
+    fdItemDisplayShowPicture(actor,
+                             ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
     gmInventoryDiscard(member, slot);
     gmInventoryAddItem(member, item);
     fdActorRelease(actor);
@@ -2293,7 +2442,8 @@ static Sint32 scSolSanctumElementalStarRoomPresentStarFX(Sint32 item, FIXED x, F
     return member;
 }
 
-// Makes room among the items and gives the party four Mythril Bags, keeping the dialogue's place.
+// Makes room among the items and gives the party four Mythril Bags, keeping the
+// dialogue's place.
 static void scSolSanctumElementalStarRoomGiveMythrilBags(void)
 {
     FIELD_STATE *state    = FieldStateWork;
@@ -2352,13 +2502,14 @@ static void scSolSanctumElementalStarRoomAlexWarpsIn(void)
             x        = alex->x.fixed + xOffset;
             x       -= toFIXED(12);
             fdEffectSpawn(x,
-                          alex->y.fixed + toFIXED(syRandomBelow(32)) + toFIXED(32),
+                          alex->y.fixed + toFIXED(syRandomBelow(32))
+                              + toFIXED(32),
                           alex->z.fixed,
                           0,
                           -toFIXED(4),
                           0,
-                          EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
-                              | EFFECT_USE_PALETTE,
+                          EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
+                              | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
                           &options);
         }
         if (frame == WARP_IN_BLINK_TICK)

@@ -1,10 +1,12 @@
-// The sound driver's tables: the song commands' jump table, the PCM and CGB pitch tables, the CGB
-// wave channel's volumes, the note lengths and the extended commands.
+// The sound driver's tables: the song commands' jump table, the PCM and CGB
+// pitch tables, the CGB wave channel's volumes, the note lengths and the
+// extended commands.
 
 #include "types.h"
 #include "sdk/sound_driver.h"
 
-// An entry of MPlayJumpTableTemplate, whose helpers take other parameters than the song commands.
+// An entry of MPlayJumpTableTemplate, whose helpers take other parameters than
+// the song commands.
 typedef void (*SoundFunc)();
 
 // clang-format off

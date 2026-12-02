@@ -1,7 +1,8 @@
-// The end of a turn and of each action: the Djinn recovering and set again, each unit's
-// regeneration, stat changes and statuses counted down with a message for each that ends, the Djinn
-// an enemy drains, and what follows a unit's own action (its summon's power boost, the haunt,
-// poison and the Grim Reaper). Part of battle.c.
+// The end of a turn and of each action: the Djinn recovering and set again,
+// each unit's regeneration, stat changes and statuses counted down with a
+// message for each that ends, the Djinn an enemy drains, and what follows a
+// unit's own action (its summon's power boost, the haunt, poison and the Grim
+// Reaper). Part of battle.c.
 
 // How much likelier, in percent, each lowered stat and status is to end early
 // (btUnitRollCounterEarlyEnd's bias).
@@ -18,23 +19,26 @@ typedef enum EARLY_END_BIAS
     EARLY_END_BIND            = 30 // Bind's seal, once Luff's is gone
 } EARLY_END_BIAS;
 
-// Rolls whether a stat change or status with five turns or fewer left ends early, at `luck * 3 -
-// turns * 5 + bias` percent, and returns 1 when it does.
+// Rolls whether a stat change or status with five turns or fewer left ends
+// early, at `luck * 3 - turns * 5 + bias` percent, and returns 1 when it does.
 Bool btUnitRollCounterEarlyEnd(Sint32 unitId, Sint32 turns, Sint32 bias)
 {
     UNIT *unit = gmUnitGet(unitId);
 
     if (turns <= 5)
     {
-        // 65536 / 100, rounded down, scales the percentage to the 16-bit random range.
-        Sint32 threshold = ((unit->luck * 3 - turns * 5) + bias) * (65536 / 100);
+        // 65536 / 100, rounded down, scales the percentage to the 16-bit random
+        // range.
+        Sint32 threshold =
+            ((unit->luck * 3 - turns * 5) + bias) * (65536 / 100);
         if (threshold >= (gmBattleRandomStub() & 0xffff))
             return TRUE;
     }
     return FALSE;
 }
 
-// Counts down an Attack change and returns 1 when it ends; a lowered Attack may recover early.
+// Counts down an Attack change and returns 1 when it ends; a lowered Attack may
+// recover early.
 Bool btUnitCountDownAttackStage(Sint32 unitId)
 {
     UNIT *unit = gmUnitGet(unitId);
@@ -49,7 +53,9 @@ Bool btUnitCountDownAttackStage(Sint32 unitId)
         }
         if (unit->attackStage < 0)
         {
-            if (btUnitRollCounterEarlyEnd(unitId, unit->attackTurns, EARLY_END_ATTACK_DOWN) != 0)
+            if (btUnitRollCounterEarlyEnd(
+                    unitId, unit->attackTurns, EARLY_END_ATTACK_DOWN)
+                != 0)
             {
                 unit->attackStage = 0;
                 unit->attackTurns = 0;
@@ -60,7 +66,8 @@ Bool btUnitCountDownAttackStage(Sint32 unitId)
     return FALSE;
 }
 
-// Counts down a Defense change and returns 1 when it ends; a lowered Defense may recover early.
+// Counts down a Defense change and returns 1 when it ends; a lowered Defense
+// may recover early.
 Bool btUnitCountDownDefenseStage(Sint32 unitId)
 {
     UNIT *unit = gmUnitGet(unitId);
@@ -74,7 +81,9 @@ Bool btUnitCountDownDefenseStage(Sint32 unitId)
             return TRUE;
         }
         if (unit->defenseStage < 0
-            && btUnitRollCounterEarlyEnd(unitId, unit->defenseTurns, EARLY_END_DEFENSE_DOWN) != 0)
+            && btUnitRollCounterEarlyEnd(
+                   unitId, unit->defenseTurns, EARLY_END_DEFENSE_DOWN)
+                   != 0)
         {
             unit->defenseStage = 0;
             unit->defenseTurns = 0;
@@ -84,8 +93,8 @@ Bool btUnitCountDownDefenseStage(Sint32 unitId)
     return FALSE;
 }
 
-// Counts down a Resistance change and returns 1 when it ends; a lowered Resistance may recover
-// early.
+// Counts down a Resistance change and returns 1 when it ends; a lowered
+// Resistance may recover early.
 Bool btUnitCountDownResistanceStage(Sint32 unitId)
 {
     UNIT *unit = gmUnitGet(unitId);
@@ -99,7 +108,8 @@ Bool btUnitCountDownResistanceStage(Sint32 unitId)
             return TRUE;
         }
         if (unit->resistanceStage < 0
-            && btUnitRollCounterEarlyEnd(unitId, unit->resistanceTurns, EARLY_END_RESISTANCE_DOWN)
+            && btUnitRollCounterEarlyEnd(
+                   unitId, unit->resistanceTurns, EARLY_END_RESISTANCE_DOWN)
                    != 0)
         {
             unit->resistanceStage = 0;
@@ -119,7 +129,9 @@ Bool btUnitCountDownDelusion(Sint32 unitId)
         unit->delusion--;
         if (unit->delusion == 0)
             return TRUE;
-        if (btUnitRollCounterEarlyEnd(unitId, unit->delusion, EARLY_END_DELUSION) != 0)
+        if (btUnitRollCounterEarlyEnd(
+                unitId, unit->delusion, EARLY_END_DELUSION)
+            != 0)
         {
             unit->delusion = 0;
             return TRUE;
@@ -137,7 +149,9 @@ Bool btUnitCountDownConfusion(Sint32 unitId)
         (*(Uint8 *)&unit->confusion)--;
         if (unit->confusion == 0)
             return TRUE;
-        if (btUnitRollCounterEarlyEnd(unitId, (Uint8)unit->confusion, EARLY_END_CONFUSION) != 0)
+        if (btUnitRollCounterEarlyEnd(
+                unitId, (Uint8)unit->confusion, EARLY_END_CONFUSION)
+            != 0)
         {
             unit->confusion = 0;
             return TRUE;
@@ -155,7 +169,8 @@ Bool btUnitCountDownCharm(Sint32 unitId)
         unit->charm--;
         if (unit->charm == 0)
             return TRUE;
-        if (btUnitRollCounterEarlyEnd(unitId, unit->charm, EARLY_END_CHARM) != 0)
+        if (btUnitRollCounterEarlyEnd(unitId, unit->charm, EARLY_END_CHARM)
+            != 0)
         {
             unit->charm = 0;
             return TRUE;
@@ -191,7 +206,8 @@ Bool btUnitCountDownSleep(Sint32 unitId)
         unit->sleep--;
         if (unit->sleep == 0)
             return TRUE;
-        if (btUnitRollCounterEarlyEnd(unitId, unit->sleep, EARLY_END_SLEEP) != 0)
+        if (btUnitRollCounterEarlyEnd(unitId, unit->sleep, EARLY_END_SLEEP)
+            != 0)
         {
             unit->sleep = 0;
             return TRUE;
@@ -200,8 +216,8 @@ Bool btUnitCountDownSleep(Sint32 unitId)
     return FALSE;
 }
 
-// Counts down both seals in UNIT.psySeal and returns 1 when the last ends; only Bind's, once Luff's
-// is gone, may end early.
+// Counts down both seals in UNIT.psySeal and returns 1 when the last ends; only
+// Bind's, once Luff's is gone, may end early.
 Bool btUnitCountDownPsynergySeal(Sint32 unitId)
 {
     UNIT *unit = gmUnitGet(unitId);
@@ -215,7 +231,8 @@ Bool btUnitCountDownPsynergySeal(Sint32 unitId)
         if (unit->psySeal == 0)
             return TRUE;
         if (unit->psySeal <= PSY_SEAL_BIND_MASK
-            && btUnitRollCounterEarlyEnd(unitId, unit->psySeal, EARLY_END_BIND) != 0)
+            && btUnitRollCounterEarlyEnd(unitId, unit->psySeal, EARLY_END_BIND)
+                   != 0)
         {
             unit->psySeal = 0;
             return TRUE;
@@ -224,8 +241,9 @@ Bool btUnitCountDownPsynergySeal(Sint32 unitId)
     return FALSE;
 }
 
-// While Regenerate lasts, heals the unit by a tenth of its max HP for each turn it has left and one
-// more, shown in playback; then counts it down and returns 1 when it runs out.
+// While Regenerate lasts, heals the unit by a tenth of its max HP for each turn
+// it has left and one more, shown in playback; then counts it down and returns
+// 1 when it runs out.
 Bool btUnitCountDownRegenerate(Sint32 unitId)
 {
     UNIT  *unit  = gmUnitGet(unitId);
@@ -283,7 +301,8 @@ Bool btUnitCountDownReflect(Sint32 unitId)
     return FALSE;
 }
 
-// Counts down an Agility change and returns 1 when it runs out; it never ends early.
+// Counts down an Agility change and returns 1 when it runs out; it never ends
+// early.
 Bool btUnitCountDownAgilityStage(Sint32 unitId)
 {
     UNIT  *unit  = gmUnitGet(unitId);
@@ -300,13 +319,14 @@ Bool btUnitCountDownAgilityStage(Sint32 unitId)
     return FALSE;
 }
 
-// Brings the party's recovering Djinn one turn nearer, setting each that is ready, and returns 1
-// when any was set.
+// Brings the party's recovering Djinn one turn nearer, setting each that is
+// ready, and returns 1 when any was set.
 Sint32 btDjinnRecoveryCountDown(void)
 {
-    DJINN_RECOVERY_LIST *list    = &gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->list;
-    Bool                 removed = FALSE;
-    Sint32               i;
+    DJINN_RECOVERY_LIST *list =
+        &gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->list;
+    Bool   removed = FALSE;
+    Sint32 i;
 
     for (i = 0; i < list->count; i++)
     {
@@ -315,8 +335,8 @@ Sint32 btDjinnRecoveryCountDown(void)
         if (entry->turns > 0 && gmUnitGet(entry->unitId)->hp != 0)
             entry->turns--;
     }
-    // Removing an entry moves the next one into its place, so i advances only past entries that
-    // stay.
+    // Removing an entry moves the next one into its place, so i advances only
+    // past entries that stay.
     for (i = 0; i < list->count;)
     {
         DJINN_RECOVERY_ENTRY *entry = &list->entries[i];
@@ -338,8 +358,8 @@ Sint32 btDjinnRecoveryCountDown(void)
     return removed;
 }
 
-// Sets every recovering Djinni of a party member with HP at once, as twenty turns of recovery
-// would; those on standby stay so. Returns 0.
+// Sets every recovering Djinni of a party member with HP at once, as twenty
+// turns of recovery would; those on standby stay so. Returns 0.
 Sint32 btDjinnRecoverAll(void)
 {
     Sint32 turn;
@@ -354,9 +374,10 @@ void btTurnEndNoOperation(void)
 {
 }
 
-// Counts down one side's Djinn recovery at the turn's end, for owners in the battle. Each Djinni
-// that comes back is shown as it is set: its owner raises a hand and glows in its element to a high
-// note, with "... is set to ...!" Returns 1 when a count fell, 2 when a Djinni was set, else 0.
+// Counts down one side's Djinn recovery at the turn's end, for owners in the
+// battle. Each Djinni that comes back is shown as it is set: its owner raises a
+// hand and glows in its element to a high note, with "... is set to ...!"
+// Returns 1 when a count fell, 2 when a Djinni was set, else 0.
 Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
 {
     DJINN_RECOVERY_LIST  *list;
@@ -404,17 +425,19 @@ Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
                     btPlaybackSchedulePhase(30);
                     btPlaybackPush(PLAYBACK_UNIT_NAME, id);
                     btPlaybackPush(PLAYBACK_ABILITY_NAME,
-                                   entry->element * DJINN_PER_ELEMENT + entry->index
-                                       + ABILITY_DJINNI_FIRST);
+                                   entry->element * DJINN_PER_ELEMENT
+                                       + entry->index + ABILITY_DJINNI_FIRST);
                     btPlaybackPush(PLAYBACK_SOUND, SE_NOTE_HIGH);
                     btPlaybackPush(PLAYBACK_DRAW_STATUS, 0);
                     btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgDjinnIsSet);
                     btPlaybackPush(PLAYBACK_REFRESH_UNIT, id);
                     if (btUnitIsListed(id))
                     {
-                        fdActorSelectAnimationStub((ACTOR *)btObjectGet(id)->object, POSE_CAST);
-                        fdActorSetAnimationSpeedStub((ACTOR *)btObjectGet(id)->object,
-                                                     ANIM_STEP_NORMAL * 2);
+                        fdActorSelectAnimationStub(
+                            (ACTOR *)btObjectGet(id)->object, POSE_CAST);
+                        fdActorSetAnimationSpeedStub(
+                            (ACTOR *)btObjectGet(id)->object,
+                            ANIM_STEP_NORMAL * 2);
                     }
                     element = entry->element;
                     gmDjinnSetStub(id, element, entry->index);
@@ -435,9 +458,10 @@ Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
     return result;
 }
 
-// The Japanese text holds these messages in the same order two places later, but its labels for
-// several of them belong to their neighbours, so the Japanese release reaches each of those by its
-// place beside a message whose label fits its text.
+// The Japanese text holds these messages in the same order two places later,
+// but its labels for several of them belong to their neighbours, so the
+// Japanese release reaches each of those by its place beside a message whose
+// label fits its text.
 #if LANGUAGE == LANGUAGE_JAPANESE
 // ねむりからさめた! ("wakes from slumber"), three before MsgResNormal.
 #    define WAKES_MESSAGE         ((Sint32)&MsgResNormal - 3)
@@ -445,13 +469,16 @@ Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
 #    define AGI_NORMAL_MESSAGE    ((Sint32)&MsgDefNormal + 1)
 // われにかえった! ("regains consciousness"), two after MsgDefNormal.
 #    define CONSCIOUS_MESSAGE     ((Sint32)&MsgDefNormal + 2)
-// まぼろしを うちやぶった! ("sees clearly once again"), three before MsgCharmConscious.
+// まぼろしを うちやぶった! ("sees clearly once again"), three before
+// MsgCharmConscious.
 #    define CURE_DELUSION_MESSAGE ((Sint32)&MsgCharmConscious - 3)
-// エナジーふうじがとけた! ("Psynergy seal is gone"), two before MsgCharmConscious.
+// エナジーふうじがとけた! ("Psynergy seal is gone"), two before
+// MsgCharmConscious.
 #    define CURE_SEAL_MESSAGE     ((Sint32)&MsgCharmConscious - 2)
 // しびれがきえた! ("no longer stunned"), the message before MsgCharmConscious.
 #    define CURE_STUN_MESSAGE     ((Sint32)&MsgCharmConscious - 1)
-// リフレクトのこうかがきえた! ("Reflect no longer affects"), after MsgRefrainEnd.
+// リフレクトのこうかがきえた! ("Reflect no longer affects"), after
+// MsgRefrainEnd.
 #    define REFLECT_END_MESSAGE   ((Sint32)&MsgRefrainEnd + 1)
 #else
 #    define WAKES_MESSAGE         ((Sint32)&MsgWakes)
@@ -463,34 +490,35 @@ Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
 #    define REFLECT_END_MESSAGE   ((Sint32)&MsgReflectEnd)
 #endif
 
-// When `test` finds the unit's status over, shows its end, `message`, with the unit's name, and
-// waits for the player.
-#define ANNOUNCE_END(test, message)                                                                \
-    if (test(unitId) != 0)                                                                         \
-    {                                                                                              \
-        btUnitBuildStatusFlags(unitId, btObjectGet(unitId));                                       \
-        mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);                                 \
-        mnBattleMessageShowAndWaitStub(message);                                                   \
-        btMessageWaitForAdvance();                                                                 \
+// When `test` finds the unit's status over, shows its end, `message`, with the
+// unit's name, and waits for the player.
+#define ANNOUNCE_END(test, message)                                            \
+    if (test(unitId) != 0)                                                     \
+    {                                                                          \
+        btUnitBuildStatusFlags(unitId, btObjectGet(unitId));                   \
+        mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);             \
+        mnBattleMessageShowAndWaitStub(message);                               \
+        btMessageWaitForAdvance();                                             \
     }
 
 // As ANNOUNCE_END, turning the unit back to its usual pose before the message.
-#define ANNOUNCE_END_POSE(test, message)                                                           \
-    if (test(unitId) != 0)                                                                         \
-    {                                                                                              \
-        btUnitBuildStatusFlags(unitId, btObjectGet(unitId));                                       \
-        mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);                                 \
-        btObjectUpdatePose(unitId);                                                                \
-        mnBattleMessageShowAndWaitStub(message);                                                   \
-        btMessageWaitForAdvance();                                                                 \
+#define ANNOUNCE_END_POSE(test, message)                                       \
+    if (test(unitId) != 0)                                                     \
+    {                                                                          \
+        btUnitBuildStatusFlags(unitId, btObjectGet(unitId));                   \
+        mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);             \
+        btObjectUpdatePose(unitId);                                            \
+        mnBattleMessageShowAndWaitStub(message);                               \
+        btMessageWaitForAdvance();                                             \
     }
 
-// The bosses whose regeneration is multiplied, the Serpents and Dullahan, regenerate
-// BOSS_REGEN_MULTIPLE times their hpRegen each turn.
+// The bosses whose regeneration is multiplied, the Serpents and Dullahan,
+// regenerate BOSS_REGEN_MULTIPLE times their hpRegen each turn.
 #define BOSS_REGEN_MULTIPLE 10
 
-// Ends a turn: counts down the recovering Djinn and sets those recovered, then gives each unit its
-// regeneration and counts down its stat changes and statuses, showing each that ends.
+// Ends a turn: counts down the recovering Djinn and sets those recovered, then
+// gives each unit its regeneration and counts down its stat changes and
+// statuses, showing each that ends.
 void btProcessTurnEnd(void)
 {
     BATTLE_STATE         *battle;
@@ -504,9 +532,9 @@ void btProcessTurnEnd(void)
 
     battle    = RamHeapSlots->battleState;
     sideCount = (battle->isLink != 0) + 1;
-    // btDjinnRecoveryCountDownSide counts down the same way for the side Eddy speeds up; it stays
-    // apart since it asks btUnitIsListed where this asks btObjectGet, plays no SE_POWER_UP and
-    // returns what it did.
+    // btDjinnRecoveryCountDownSide counts down the same way for the side Eddy
+    // speeds up; it stays apart since it asks btUnitIsListed where this asks
+    // btObjectGet, plays no SE_POWER_UP and returns what it did.
     for (side = 0; side < sideCount; side++)
     {
         list          = &gmDjinnGetRecoveryTableStub(side)->list;
@@ -516,7 +544,8 @@ void btProcessTurnEnd(void)
         {
             do
             {
-                if (timedEntry->turns > 0 && btObjectGet(timedEntry->unitId) != 0
+                if (timedEntry->turns > 0
+                    && btObjectGet(timedEntry->unitId) != 0
                     && gmUnitGet(timedEntry->unitId)->hp != 0)
                 {
                     timedEntry->turns--;
@@ -543,17 +572,21 @@ void btProcessTurnEnd(void)
                         btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
                         btPlaybackPush(PLAYBACK_ABILITY_NAME,
                                        expiredEntry->element * DJINN_PER_ELEMENT
-                                           + expiredEntry->index + ABILITY_DJINNI_FIRST);
+                                           + expiredEntry->index
+                                           + ABILITY_DJINNI_FIRST);
                         btPlaybackPush(PLAYBACK_SOUND, SE_NOTE_HIGH);
                         btPlaybackPush(PLAYBACK_DRAW_STATUS, 0);
-                        btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgDjinnIsSet);
+                        btPlaybackPush(PLAYBACK_MESSAGE,
+                                       (Uint32)&MsgDjinnIsSet);
                         btPlaybackPush(PLAYBACK_REFRESH_UNIT, unitId);
                         sySoundPlayStub(SE_POWER_UP);
                         if (btUnitIsListed(unitId))
                         {
-                            fdActorSelectAnimationStub(btObjectGet(unitId)->object, POSE_CAST);
-                            fdActorSetAnimationSpeedStub((ACTOR *)btObjectGet(unitId)->object,
-                                                         ANIM_STEP_NORMAL * 2);
+                            fdActorSelectAnimationStub(
+                                btObjectGet(unitId)->object, POSE_CAST);
+                            fdActorSetAnimationSpeedStub(
+                                (ACTOR *)btObjectGet(unitId)->object,
+                                ANIM_STEP_NORMAL * 2);
                         }
                         element = expiredEntry->element;
                         gmDjinnSetStub(unitId, element, expiredEntry->index);
@@ -573,7 +606,8 @@ void btProcessTurnEnd(void)
             } while (recoveryIndex < list->count);
         }
     }
-    btBackgroundSetMode(BATTLE_BACKGROUND_ZOOMED, RamHeapSlots->battleState->bg, 0);
+    btBackgroundSetMode(
+        BATTLE_BACKGROUND_ZOOMED, RamHeapSlots->battleState->bg, 0);
     {
         Sint32           *groupList;
         BATTLE_SIDE_ORDER order = BattleTurnEndSideOrder;
@@ -612,29 +646,34 @@ void btProcessTurnEnd(void)
                         hpAmount = unit->hpRegen;
                         switch (unit->enemyId)
                         {
-                            case ENEMY_SERPENT:
-                            case ENEMY_SERPENT_ONE_BEAM:
-                            case ENEMY_SERPENT_TWO_BEAMS:
+                            case ENEMY_SERPENT            :
+                            case ENEMY_SERPENT_ONE_BEAM   :
+                            case ENEMY_SERPENT_TWO_BEAMS  :
                             case ENEMY_SERPENT_THREE_BEAMS:
-                            case ENEMY_SERPENT_FOUR_BEAMS:
-                            case ENEMY_SERPENT_6:
-                            case ENEMY_SERPENT_7:
-                            case ENEMY_DULLAHAN           : hpAmount *= BOSS_REGEN_MULTIPLE; break;
+                            case ENEMY_SERPENT_FOUR_BEAMS :
+                            case ENEMY_SERPENT_6          :
+                            case ENEMY_SERPENT_7          :
+                            case ENEMY_DULLAHAN:
+                                hpAmount *= BOSS_REGEN_MULTIPLE;
+                                break;
                         }
                         if (unit->hp + hpAmount > unit->hpMax)
                         {
                             hpAmount = unit->hpMax - unit->hp;
                         }
                         gmUnitAddHpStub(unitId, hpAmount);
-                        mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);
-                        mnMessageArgumentPushStub(hpAmount, MESSAGE_ARGUMENT_NUMBER);
+                        mnMessageArgumentPushStub(unitId,
+                                                  MESSAGE_ARGUMENT_ACTOR);
+                        mnMessageArgumentPushStub(hpAmount,
+                                                  MESSAGE_ARGUMENT_NUMBER);
                         if (unit->hp == unit->hpMax)
                         {
                             mnBattleMessageShowAndWaitStub((Sint32)&MsgHpFull);
                         }
                         else
                         {
-                            mnBattleMessageShowAndWaitStub((Sint32)&MsgHpRecover);
+                            mnBattleMessageShowAndWaitStub(
+                                (Sint32)&MsgHpRecover);
                         }
                         sySoundPlayStub(SE_NOTE_HIGH);
                         btMessageWaitForAdvance();
@@ -647,15 +686,18 @@ void btProcessTurnEnd(void)
                             ppAmount = unit->ppMax - unit->pp;
                         }
                         gmUnitAddPpStub(unitId, ppAmount);
-                        mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);
-                        mnMessageArgumentPushStub(ppAmount, MESSAGE_ARGUMENT_NUMBER);
+                        mnMessageArgumentPushStub(unitId,
+                                                  MESSAGE_ARGUMENT_ACTOR);
+                        mnMessageArgumentPushStub(ppAmount,
+                                                  MESSAGE_ARGUMENT_NUMBER);
                         if (unit->pp == unit->ppMax)
                         {
                             mnBattleMessageShowAndWaitStub((Sint32)&MsgPpFull);
                         }
                         else
                         {
-                            mnBattleMessageShowAndWaitStub((Sint32)&MsgPpRecover);
+                            mnBattleMessageShowAndWaitStub(
+                                (Sint32)&MsgPpRecover);
                         }
                         sySoundPlayStub(SE_NOTE_HIGH);
                         btMessageWaitForAdvance();
@@ -663,8 +705,10 @@ void btProcessTurnEnd(void)
                 }
                 ANNOUNCE_END(btUnitCountDownAgilityStage, AGI_NORMAL_MESSAGE);
                 ANNOUNCE_END(btUnitCountDownAttackStage, (Sint32)&MsgAtkNormal);
-                ANNOUNCE_END(btUnitCountDownDefenseStage, (Sint32)&MsgDefNormal);
-                ANNOUNCE_END(btUnitCountDownResistanceStage, (Sint32)&MsgResNormal);
+                ANNOUNCE_END(btUnitCountDownDefenseStage,
+                             (Sint32)&MsgDefNormal);
+                ANNOUNCE_END(btUnitCountDownResistanceStage,
+                             (Sint32)&MsgResNormal);
                 ANNOUNCE_END(btUnitCountDownDelusion, CURE_DELUSION_MESSAGE);
                 ANNOUNCE_END(btUnitCountDownConfusion, CONSCIOUS_MESSAGE);
                 ANNOUNCE_END(btUnitCountDownCharm, (Sint32)&MsgCharmConscious);
@@ -679,53 +723,54 @@ void btProcessTurnEnd(void)
     }
 }
 
-// Gives the Djinn a summon used (DJINN_RECOVERY_SUMMONED) their turns to recover, owner by owner:
-// each one turn after the last of its owner's already recovering, and never sooner than turn 2.
-// `each` runs for every Djinni given its turn, with i its entry. Uses the caller's i, owner and
-// recoveryTurn.
-#define QUEUE_SUMMONED_DJINN(pending, each)                                                        \
-    for (;;)                                                                                       \
-    {                                                                                              \
-        owner = -1;                                                                                \
-        for (i = 0; i < (pending)->count; i++)                                                     \
-        {                                                                                          \
-            if ((pending)->entries[i].turns == DJINN_RECOVERY_SUMMONED)                            \
-            {                                                                                      \
-                owner = (pending)->entries[i].unitId;                                              \
-                break;                                                                             \
-            }                                                                                      \
-        }                                                                                          \
-        if (owner == -1)                                                                           \
-            break;                                                                                 \
-        recoveryTurn = -1;                                                                         \
-        for (i = 0; i < (pending)->count; i++)                                                     \
-        {                                                                                          \
-            if ((pending)->entries[i].unitId == owner                                              \
-                && (pending)->entries[i].turns > recoveryTurn)                                     \
-                recoveryTurn = (pending)->entries[i].turns;                                        \
-        }                                                                                          \
-        recoveryTurn++;                                                                            \
-        if (recoveryTurn <= 1)                                                                     \
-            recoveryTurn = 2;                                                                      \
-        for (i = 0; i < (pending)->count; i++)                                                     \
-        {                                                                                          \
-            if ((pending)->entries[i].unitId == owner                                              \
-                && (pending)->entries[i].turns == DJINN_RECOVERY_SUMMONED)                         \
-            {                                                                                      \
-                (pending)->entries[i].turns = recoveryTurn;                                        \
-                each;                                                                              \
-                recoveryTurn++;                                                                    \
-            }                                                                                      \
-        }                                                                                          \
+// Gives the Djinn a summon used (DJINN_RECOVERY_SUMMONED) their turns to
+// recover, owner by owner: each one turn after the last of its owner's already
+// recovering, and never sooner than turn 2. `each` runs for every Djinni given
+// its turn, with i its entry. Uses the caller's i, owner and recoveryTurn.
+#define QUEUE_SUMMONED_DJINN(pending, each)                                    \
+    for (;;)                                                                   \
+    {                                                                          \
+        owner = -1;                                                            \
+        for (i = 0; i < (pending)->count; i++)                                 \
+        {                                                                      \
+            if ((pending)->entries[i].turns == DJINN_RECOVERY_SUMMONED)        \
+            {                                                                  \
+                owner = (pending)->entries[i].unitId;                          \
+                break;                                                         \
+            }                                                                  \
+        }                                                                      \
+        if (owner == -1)                                                       \
+            break;                                                             \
+        recoveryTurn = -1;                                                     \
+        for (i = 0; i < (pending)->count; i++)                                 \
+        {                                                                      \
+            if ((pending)->entries[i].unitId == owner                          \
+                && (pending)->entries[i].turns > recoveryTurn)                 \
+                recoveryTurn = (pending)->entries[i].turns;                    \
+        }                                                                      \
+        recoveryTurn++;                                                        \
+        if (recoveryTurn <= 1)                                                 \
+            recoveryTurn = 2;                                                  \
+        for (i = 0; i < (pending)->count; i++)                                 \
+        {                                                                      \
+            if ((pending)->entries[i].unitId == owner                          \
+                && (pending)->entries[i].turns == DJINN_RECOVERY_SUMMONED)     \
+            {                                                                  \
+                (pending)->entries[i].turns = recoveryTurn;                    \
+                each;                                                          \
+                recoveryTurn++;                                                \
+            }                                                                  \
+        }                                                                      \
     }
 
 // The most Djinn btUnitDrainDjinn gathers to choose from.
 #define DRAIN_CANDIDATE_MAX 10
 
-// Djinnfest, Fugue, Djinn Blast, Djinn Storm and Djinn Stun: puts one of the unit's set Djinn at
-// random on standby (every one, when all is set), or, when none is set, drains one that could be
-// set so it must recover. Djinn Stun's announce shows MsgDjinnOnStandby; the others show
-// MsgDjinnDrained or MsgAllDjinnDrained.
+// Djinnfest, Fugue, Djinn Blast, Djinn Storm and Djinn Stun: puts one of the
+// unit's set Djinn at random on standby (every one, when all is set), or, when
+// none is set, drains one that could be set so it must recover. Djinn Stun's
+// announce shows MsgDjinnOnStandby; the others show MsgDjinnDrained or
+// MsgAllDjinnDrained.
 void btUnitDrainDjinn(Sint32 unitId, Sint32 all, Sint32 announce)
 {
     Uint8                elements[DRAIN_CANDIDATE_MAX];
@@ -792,7 +837,8 @@ picked:
         {
             btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
             btPlaybackPush(PLAYBACK_ABILITY_NAME,
-                           element * DJINN_PER_ELEMENT + djinni + ABILITY_DJINNI_FIRST);
+                           element * DJINN_PER_ELEMENT + djinni
+                               + ABILITY_DJINNI_FIRST);
             btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgDjinnOnStandby);
             return;
         }
@@ -805,12 +851,14 @@ picked:
     list = &gmDjinnGetRecoveryTableStub(unitId < 0 || unitId > ALLY_MAX)->list;
     for (i = 0; i < list->count; i++)
     {
-        if (list->entries[i].element == element && list->entries[i].index == djinni
+        if (list->entries[i].element == element
+            && list->entries[i].index == djinni
             && list->entries[i].turns == DJINN_RECOVERY_AFTER_BATTLE)
             list->entries[i].turns = DJINN_RECOVERY_SUMMONED;
     }
 
-    pending = &gmDjinnGetRecoveryTableStub(unitId < 0 || unitId > ALLY_MAX)->list;
+    pending =
+        &gmDjinnGetRecoveryTableStub(unitId < 0 || unitId > ALLY_MAX)->list;
     QUEUE_SUMMONED_DJINN(pending, (void)0);
 
     if (!shown)
@@ -822,8 +870,10 @@ picked:
             Sint32 msg;
 
             btPlaybackPush(PLAYBACK_ABILITY_NAME,
-                           element * DJINN_PER_ELEMENT + djinni + ABILITY_DJINNI_FIRST);
-            // "...'s ... is drained!", or for an enemy "...'s ... has been drained!"
+                           element * DJINN_PER_ELEMENT + djinni
+                               + ABILITY_DJINNI_FIRST);
+            // "...'s ... is drained!", or for an enemy "...'s ... has been
+            // drained!"
             msg = (Uint32)&MsgDjinnDrained;
             if (unitId < 0 || unitId > ALLY_MAX)
                 msg++;
@@ -838,9 +888,9 @@ picked:
         goto again;
 }
 
-// Ends one unit's action: its Djinn on standby are taken off its set, the Djinn a summon used begin
-// to recover, and the unit takes its summon's power boost, the haunt's damage, poison and the Grim
-// Reaper.
+// Ends one unit's action: its Djinn on standby are taken off its set, the Djinn
+// a summon used begin to recover, and the unit takes its summon's power boost,
+// the haunt's damage, poison and the Grim Reaper.
 void btUnitProcessActionEnd(BATTLE_PLAN *plan)
 {
     Uint32               unitId;
@@ -854,16 +904,19 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
     unitId          = plan->unitId;
     battleContinues = 0;
     unit            = gmUnitGet(unitId);
-    if (unitId <= ALLY_MAX || ((BATTLE_STATE *)RamHeapSlots->battleState)->isLink != 0)
+    if (unitId <= ALLY_MAX
+        || ((BATTLE_STATE *)RamHeapSlots->battleState)->isLink != 0)
     {
         list = &gmDjinnGetRecoveryTableStub(unitId > ALLY_MAX)->list;
         for (entryIndex = 0; entryIndex < list->count; entryIndex++)
         {
             if (list->entries[entryIndex].unitId == unitId
-                && list->entries[entryIndex].turns == DJINN_RECOVERY_AFTER_BATTLE)
+                && list->entries[entryIndex].turns
+                       == DJINN_RECOVERY_AFTER_BATTLE)
             {
-                gmDjinnPutOnStandbyStub(
-                    unitId, list->entries[entryIndex].element, list->entries[entryIndex].index);
+                gmDjinnPutOnStandbyStub(unitId,
+                                        list->entries[entryIndex].element,
+                                        list->entries[entryIndex].index);
             }
         }
     }
@@ -879,7 +932,8 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
 
         pending =
             &gmDjinnGetRecoveryTableStub(
-                 unitId > ALLY_MAX && ((BATTLE_STATE *)RamHeapSlots->battleState)->isLink != 0)
+                 unitId > ALLY_MAX
+                 && ((BATTLE_STATE *)RamHeapSlots->battleState)->isLink != 0)
                  ->list;
         for (i = 0; i < ELEMENT_COUNT; i++)
         {
@@ -896,8 +950,8 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
         syWordsCopyEntry(before, unit, sizeof(UNIT));
         for (i = 0; i < ELEMENT_COUNT; i++)
         {
-            // A summon's boost to an element is how many of its Djinn the summons used, four at
-            // most, and never falls during the battle.
+            // A summon's boost to an element is how many of its Djinn the
+            // summons used, four at most, and never falls during the battle.
             if (counts[i] > 4)
                 counts[i] = 4;
             if (unit->summonBoost[i] < counts[i])
@@ -919,9 +973,10 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
                 btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgEarthPowerUp + i);
                 btPlaybackPush(PLAYBACK_REFRESH_UNIT, unitId);
                 sySoundPlayStub(SE_POWER_UP);
-                fdActorSelectAnimationStub(btObjectGet(unitId)->object, POSE_CAST);
-                fdActorSetAnimationSpeedStub((ACTOR *)btObjectGet(unitId)->object,
-                                             ANIM_STEP_NORMAL * 2);
+                fdActorSelectAnimationStub(btObjectGet(unitId)->object,
+                                           POSE_CAST);
+                fdActorSetAnimationSpeedStub(
+                    (ACTOR *)btObjectGet(unitId)->object, ANIM_STEP_NORMAL * 2);
                 btElementGlowPlay(unitId, i, GLOW_PILLAR, -1);
                 btPlaybackWaitForReady();
             }
@@ -952,8 +1007,9 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
                     btPlaybackPush(PLAYBACK_DEFEAT, unitId);
                     btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
                     btPlaybackPush(PLAYBACK_MESSAGE,
-                                   unitId <= ALLY_MAX ? (Uint32)MsgGoesDown
-                                                      : (Uint32)MsgStrengthExhausted);
+                                   unitId <= ALLY_MAX
+                                       ? (Uint32)MsgGoesDown
+                                       : (Uint32)MsgStrengthExhausted);
                 }
             }
             else
@@ -973,8 +1029,9 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
             btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
             btPlaybackPush(PLAYBACK_NUMBER, damage);
             btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgPoisonDamage);
-            // DEAD: *poison is nonzero here, so the hit's sound is always SE_HEAVY_IMPACT; the ROM
-            // keeps the reread of *poison, the compare and both stores.
+            // DEAD: *poison is nonzero here, so the hit's sound is always
+            // SE_HEAVY_IMPACT; the ROM keeps the reread of *poison, the compare
+            // and both stores.
             if (*poison != 0)
             {
                 battle->events.pendingSound = SE_HEAVY_IMPACT;
@@ -995,8 +1052,9 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
                     btPlaybackPush(PLAYBACK_DEFEAT, unitId);
                     btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
                     btPlaybackPush(PLAYBACK_MESSAGE,
-                                   unitId <= ALLY_MAX ? (Uint32)MsgGoesDown
-                                                      : (Uint32)MsgStrengthExhausted);
+                                   unitId <= ALLY_MAX
+                                       ? (Uint32)MsgGoesDown
+                                       : (Uint32)MsgStrengthExhausted);
                 }
             }
             else
@@ -1016,8 +1074,9 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
             btPlaybackPush(PLAYBACK_HIT, unitId);
             btPlaybackPush(PLAYBACK_DEFEAT, unitId);
             btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
-            // MsgGoesDown, "... goes down...", three messages before MsgReaperCalls, or
-            // MsgStrengthExhausted, "...'s strength is exhausted...", three after it.
+            // MsgGoesDown, "... goes down...", three messages before
+            // MsgReaperCalls, or MsgStrengthExhausted, "...'s strength is
+            // exhausted...", three after it.
             if (unitId <= ALLY_MAX)
             {
                 btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgReaperCalls - 3);

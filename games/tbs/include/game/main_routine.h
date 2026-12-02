@@ -1,8 +1,8 @@
 #ifndef ALCHEMY_MAIN_ROUTINE_H
 #define ALCHEMY_MAIN_ROUTINE_H
 
-// The main routine, which runs the game's engines one after another, and the scene changes between
-// them.
+// The main routine, which runs the game's engines one after another, and the
+// scene changes between them.
 
 #include "types.h"
 

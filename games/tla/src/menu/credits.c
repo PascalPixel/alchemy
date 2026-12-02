@@ -1,9 +1,10 @@
-// The staff credits: the battle backdrops behind them, the lines that scroll past, and the
-// scrolling images with their border strips.
+// The staff credits: the battle backdrops behind them, the lines that scroll
+// past, and the scrolling images with their border strips.
 //
-// One object, as The Broken Seal's credits.c is, with its slides and lines at its end; the
-// background decoders linked before it are assembly (credits_background_decode.s, the backdrops'
-// decoder and then the ending images').
+// One object, as The Broken Seal's credits.c is, with its slides and lines at
+// its end; the background decoders linked before it are assembly
+// (credits_background_decode.s, the backdrops' decoder and then the ending
+// images').
 
 #include "field/field.h"
 #include "game/game.h"
@@ -14,7 +15,9 @@
 
 struct QUEUED_SPR;
 
-typedef Sint32 (*PACKED_DECODER)(const Uint8 *source, void *destination, Uint32 fill);
+typedef Sint32 (*PACKED_DECODER)(const Uint8 *source,
+                                 void        *destination,
+                                 Uint32       fill);
 
 // One eight-byte OAM entry in the credits' sprite buffer.
 typedef struct DISPLAY_SCROLL_OBJECT
@@ -25,31 +28,32 @@ typedef struct DISPLAY_SCROLL_OBJECT
 
 extern const Uint32 DisplayScrollSlideResources[];
 // Draws one line of the credits' scrolling text into object tiles from slot on.
-Sint32              mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align);
-extern const void  *DisplayScrollLineTable[];
+Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align);
+extern const void *DisplayScrollLineTable[];
 
-void                mnCreditsInitCrawlSprites(void);
-void                mnCreditsInitTextSpritesAtPage(Sint32 credits);
-void                mnCreditsStopTextSprites(void);
-Sint32              mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment);
-// mnCreditsDecodeBackground, the ARM decoder RAM_CODE_LOAD copies into a heap block to run
-// (credits_background_decode.s).
-extern const Uint8  mnCreditsDecodeBackgroundCode[];
+void               mnCreditsInitCrawlSprites(void);
+void               mnCreditsInitTextSpritesAtPage(Sint32 credits);
+void               mnCreditsStopTextSprites(void);
+Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment);
+// mnCreditsDecodeBackground, the ARM decoder RAM_CODE_LOAD copies into a heap
+// block to run (credits_background_decode.s).
+extern const Uint8 mnCreditsDecodeBackgroundCode[];
 // mnCreditsDecodeBackgroundCode's bytes, as its address.
-extern Uint8        CreditsDecodeBackgroundCodeSize[];
-extern const Uint8  CreditsGlyphWidths[];
+extern Uint8       CreditsDecodeBackgroundCodeSize[];
+extern const Uint8 CreditsGlyphWidths[];
 // The credits' font, the glyphs mnCreditsDrawLine draws a line's tiles from.
-extern const Uint8  DisplayScrollFont[];
+extern const Uint8 DisplayScrollFont[];
 
-void                mnEndingImageInitStrips(void);
-// The ARM decoder of the ending's scrolling images, which mnEndingImageShow copies into a heap
-// block with RAM_CODE_LOAD to run there (credits_background_decode.s).
-extern const Uint8  EndingImageDecodeCode[];
+void               mnEndingImageInitStrips(void);
+// The ARM decoder of the ending's scrolling images, which mnEndingImageShow
+// copies into a heap block with RAM_CODE_LOAD to run there
+// (credits_background_decode.s).
+extern const Uint8 EndingImageDecodeCode[];
 // EndingImageDecodeCode's bytes, as its address.
-extern Uint8        EndingImageDecodeCodeSize[];
+extern Uint8       EndingImageDecodeCodeSize[];
 
-// Credits text uses six 32-pixel sprites across each 192-pixel line, drawn into a ring of 32 lines
-// of sprite tiles.
+// Credits text uses six 32-pixel sprites across each 192-pixel line, drawn into
+// a ring of 32 lines of sprite tiles.
 #define CREDITS_LINE_PIXELS       192
 #define CREDITS_VISIBLE_ROWS      16
 #define CREDITS_COLUMNS           6
@@ -57,7 +61,8 @@ extern Uint8        EndingImageDecodeCodeSize[];
 #define CREDITS_LINE_TILES        24 // A line's 4bpp tiles, 192 / 8.
 #define CREDITS_RING_TILES        (CREDITS_RING_ROWS * CREDITS_LINE_TILES)
 #define CREDITS_RING_BYTES        (CREDITS_RING_TILES * TILE_SIZE_4BPP)
-// A line's raster: nine rows of 256 one-byte pixels, the ninth for the shadow below the eighth.
+// A line's raster: nine rows of 256 one-byte pixels, the ninth for the shadow
+// below the eighth.
 #define CREDITS_BUFFER_BYTES      2304
 #define CREDITS_RASTER_STRIDE     256
 // OAM entries 0 to 23: the opaque strips above and below the text.
@@ -68,40 +73,45 @@ extern Uint8        EndingImageDecodeCodeSize[];
 #define CREDITS_BORDER_TILE_BYTES (8 * TILE_SIZE_4BPP)
 // One ring line's tiles: the top or bottom half of a drawn line.
 #define CREDITS_LINE_BYTES        (CREDITS_LINE_TILES * TILE_SIZE_4BPP)
-// The line table's page mark, which ends a stretch of the credits: the scroll stops on it, and a
-// page's start is found by counting these marks. Then how far mnCreditsInitTextSpritesAtPage counts
-// for one, and the ticks the credits run on after a mark.
+// The line table's page mark, which ends a stretch of the credits: the scroll
+// stops on it, and a page's start is found by counting these marks. Then how
+// far mnCreditsInitTextSpritesAtPage counts for one, and the ticks the credits
+// run on after a mark.
 #define CREDITS_PAGE_MARK         ((const void *)255)
 #define CREDITS_MAX_LINES         500
 #define CREDITS_TICKS_AFTER_END   375
 // The ring line a scroll line is drawn into, sixteen rows below the top.
-#define CREDITS_RING_LINE(line)                                                                    \
-    ((((line) + CREDITS_VISIBLE_ROWS) & (CREDITS_RING_ROWS - 1)) * CREDITS_LINE_TILES)
-// The scene flag that says a credits line was drawn before, so the next one starts from its shadow
-// row.
+#define CREDITS_RING_LINE(line)                                                \
+    ((((line) + CREDITS_VISIBLE_ROWS) & (CREDITS_RING_ROWS - 1))               \
+     * CREDITS_LINE_TILES)
+// The scene flag that says a credits line was drawn before, so the next one
+// starts from its shadow row.
 #define FLAG_CREDITS_LINE_DRAWN      FLAG_SCENE_TEMP(0x00)
-// The text sprites' rows start below the top strip, and their 192 pixels stand in the middle of the
-// screen.
+// The text sprites' rows start below the top strip, and their 192 pixels stand
+// in the middle of the screen.
 #define CREDITS_TEXT_TOP             16
 #define CREDITS_TEXT_LEFT            ((DISPLAY_WIDTH - CREDITS_LINE_PIXELS) / 2)
-// The x and the y at which the eight spare sprites wait, (192, 192), below the screen.
+// The x and the y at which the eight spare sprites wait, (192, 192), below the
+// screen.
 #define CREDITS_PARKED               192
-// A line's letters are drawn in colour 15, each with its shadow a pixel below and to the right in
-// colour 1, the strips' black.
+// A line's letters are drawn in colour 15, each with its shadow a pixel below
+// and to the right in colour 1, the strips' black.
 #define CREDITS_TEXT_COLOR           15
 #define CREDITS_SHADOW_COLOR         1
-// A glyph of the credits' font is eight rows of a byte each, its leftmost pixel the top bit.
+// A glyph of the credits' font is eight rows of a byte each, its leftmost pixel
+// the top bit.
 #define CREDITS_GLYPH_LEFT_PIXEL_BIT 0x80
 // A message of the story crawl takes two scroll lines of 8 pixels.
 #define CRAWL_MESSAGE_PIXELS         (2 * 8)
 
-// DisplayScrollBusy while the story crawl runs: what its last line stopped it on. A crawl line of
-// dashes draws nothing and stops the crawl, the dashes past the first saying how
-// (mnTextDrawMessageToCanvas).
+// DisplayScrollBusy while the story crawl runs: what its last line stopped it
+// on. A crawl line of dashes draws nothing and stops the crawl, the dashes past
+// the first saying how (mnTextDrawMessageToCanvas).
 typedef enum CRAWL_STOP
 {
     CRAWL_SCROLLING      = 0,
-    CRAWL_STOP_FOR_SLIDE = 1, // "--": the crawl waits for the next slide, which A or B releases
+    CRAWL_STOP_FOR_SLIDE = 1, // "--": the crawl waits for the next slide, which
+                              // A or B releases
     CRAWL_STOP_END       = 2, // "---", the crawl's last line: the crawl ends
     CRAWL_STOP_LONG      = 3  // "----", which no crawl line has
 } CRAWL_STOP;
@@ -114,54 +124,57 @@ typedef enum CREDITS_ALIGNMENT
     CREDITS_ALIGN_RIGHT  = 2
 } CREDITS_ALIGNMENT;
 
-// The ending's scrolling images: a map buffer of 15 columns, each a strip of 4 KB copied into its
-// own 2 KB screen block, 31 rows of 64 bytes at a time.
-#define ENDING_IMAGE_COLUMNS            15
-#define ENDING_IMAGE_STRIP_BYTES        4096
-#define ENDING_IMAGE_SCREEN_BYTES       BG_SCREEN_SIZE
-#define ENDING_IMAGE_ROWS               31
-#define ENDING_IMAGE_ROW_BYTES          64
+// The ending's scrolling images: a map buffer of 15 columns, each a strip of 4
+// KB copied into its own 2 KB screen block, 31 rows of 64 bytes at a time.
+#define ENDING_IMAGE_COLUMNS      15
+#define ENDING_IMAGE_STRIP_BYTES  4096
+#define ENDING_IMAGE_SCREEN_BYTES BG_SCREEN_SIZE
+#define ENDING_IMAGE_ROWS         31
+#define ENDING_IMAGE_ROW_BYTES    64
 // A row's offset wrapped into its screen block.
-#define ENDING_IMAGE_WRAP(offset)       ((offset) & (ENDING_IMAGE_SCREEN_BYTES - 1))
+#define ENDING_IMAGE_WRAP(offset) ((offset) & (ENDING_IMAGE_SCREEN_BYTES - 1))
 // The fade-in's frames, four to each blend step.
-#define ENDING_IMAGE_FADE_FRAMES        (BLEND_WEIGHT_MAX * 4)
+#define ENDING_IMAGE_FADE_FRAMES  (BLEND_WEIGHT_MAX * 4)
 // The map offset of the row of eight pixels a 16.16 scroll stands at.
-#define ENDING_IMAGE_ROW_OFFSET(scroll) ((FIXEDtoINT(scroll) / 8) * ENDING_IMAGE_ROW_BYTES)
+#define ENDING_IMAGE_ROW_OFFSET(scroll)                                        \
+    ((FIXEDtoINT(scroll) / 8) * ENDING_IMAGE_ROW_BYTES)
 // The map buffer: every column's strip.
-#define ENDING_IMAGE_MAP_BYTES          (ENDING_IMAGE_COLUMNS * ENDING_IMAGE_STRIP_BYTES)
+#define ENDING_IMAGE_MAP_BYTES (ENDING_IMAGE_COLUMNS * ENDING_IMAGE_STRIP_BYTES)
 // mnEndingImageWaitForScroll gives up after five seconds.
-#define ENDING_IMAGE_SCROLL_TIMEOUT     (5 * TICKS_PER_SECOND)
+#define ENDING_IMAGE_SCROLL_TIMEOUT (5 * TICKS_PER_SECOND)
 // The image's border strips: eight sprites across at y 120, 136 and 152.
-#define ENDING_IMAGE_STRIP_SPRITES      24
+#define ENDING_IMAGE_STRIP_SPRITES  24
 
-// A backdrop or image resource begins with its 128 colours, the palette half it takes; its packed
-// tiles follow.
-#define BACKDROP_COLORS                 128
-#define BACKDROP_PALETTE_BYTES          (BACKDROP_COLORS * 2)
+// A backdrop or image resource begins with its 128 colours, the palette half it
+// takes; its packed tiles follow.
+#define BACKDROP_COLORS             128
+#define BACKDROP_PALETTE_BYTES      (BACKDROP_COLORS * 2)
 // A battle backdrop's 480 tiles of 256 colours, 256 by 120 pixels.
-#define BACKDROP_TILES                  480
-#define BACKDROP_TILE_BYTES             (BACKDROP_TILES * 64)
-// The credits grey a backdrop's colours: a channel becomes the colour's brightness (2 red + 4 green
-// + blue) and BACKDROP_CHANNEL_WEIGHT parts of itself, over BACKDROP_GREY_PARTS. The weights add to
-// 12, so a grey keeps three quarters of its level.
-#define BACKDROP_CHANNEL_WEIGHT         5
-#define BACKDROP_GREY_PARTS             16
+#define BACKDROP_TILES              480
+#define BACKDROP_TILE_BYTES         (BACKDROP_TILES * 64)
+// The credits grey a backdrop's colours: a channel becomes the colour's
+// brightness (2 red + 4 green + blue) and BACKDROP_CHANNEL_WEIGHT parts of
+// itself, over BACKDROP_GREY_PARTS. The weights add to 12, so a grey keeps
+// three quarters of its level.
+#define BACKDROP_CHANNEL_WEIGHT     5
+#define BACKDROP_GREY_PARTS         16
 
-// The two images' screen blocks, each holding the same tilemap: BG3's, over character block 0, and
-// BG2's, over character block 2.
-#define CREDITS_BG3_SCREEN_BLOCK        15
-#define CREDITS_BG2_SCREEN_BLOCK        31
+// The two images' screen blocks, each holding the same tilemap: BG3's, over
+// character block 0, and BG2's, over character block 2.
+#define CREDITS_BG3_SCREEN_BLOCK    15
+#define CREDITS_BG2_SCREEN_BLOCK    31
 // A tilemap word: two map entries side by side, `left` in its low half.
-#define TILEMAP_PAIR(left, right)       (((right) << 16) | (left))
+#define TILEMAP_PAIR(left, right)   (((right) << 16) | (left))
 // A tilemap row's words.
-#define TILEMAP_ROW_WORDS               (BG_SCREEN_WIDTH / 2)
-// The tile the margins show: the character block's last, which lies in the screen block's own
-// zeroed tail and so is clear.
-#define CREDITS_BLANK_TILE              511
+#define TILEMAP_ROW_WORDS           (BG_SCREEN_WIDTH / 2)
+// The tile the margins show: the character block's last, which lies in the
+// screen block's own zeroed tail and so is clear.
+#define CREDITS_BLANK_TILE          511
 
-// Fills a backdrop's 256-colour tiles with its half's first colour, an opaque black for the next
-// crossfade, and clears the half's 128 palette colours. alternate is 0 for the first half
-// (character block 0, colours 0 to 127), 1 for the second (character block 2, colours 128 to 255).
+// Fills a backdrop's 256-colour tiles with its half's first colour, an opaque
+// black for the next crossfade, and clears the half's 128 palette colours.
+// alternate is 0 for the first half (character block 0, colours 0 to 127), 1
+// for the second (character block 2, colours 128 to 255).
 void mnCreditsClearBuffer(Sint32 alternate)
 {
     Uint32          fillColor;
@@ -185,13 +198,14 @@ void mnCreditsClearBuffer(Sint32 alternate)
     DMA_FILL32_CELL(dmaFill, 0, (void *)paletteDest, BACKDROP_PALETTE_BYTES);
 }
 
-// Loads a backdrop resource (its 128 colours, then its packed tiles) into one half of BG VRAM and
-// queues its palette for the next VBlank, as The Broken Seal does, but greyed by
-// BACKDROP_CHANNEL_WEIGHT and BACKDROP_GREY_PARTS. A zero resource clears that half instead. The
-// tiles are unpacked by mnCreditsDecodeBackground, run from a heap block, and the grey colours are
-// built in CreditsGreyColors: the credits have no buffer of their own for them, and borrow the
-// cells of the SDK's flash library, which IdentifyFlash sets again before the flash code reads
-// them.
+// Loads a backdrop resource (its 128 colours, then its packed tiles) into one
+// half of BG VRAM and queues its palette for the next VBlank, as The Broken
+// Seal does, but greyed by BACKDROP_CHANNEL_WEIGHT and BACKDROP_GREY_PARTS. A
+// zero resource clears that half instead. The tiles are unpacked by
+// mnCreditsDecodeBackground, run from a heap block, and the grey colours are
+// built in CreditsGreyColors: the credits have no buffer of their own for them,
+// and borrow the cells of the SDK's flash library, which IdentifyFlash sets
+// again before the flash code reads them.
 void mnCreditsLoadBackground(Uint32 resourceId, Sint32 alternate)
 {
     const Uint8   *resourceData;
@@ -219,30 +233,34 @@ void mnCreditsLoadBackground(Uint32 resourceId, Sint32 alternate)
         tileDest      = (void *)BG_CHAR_BLOCK(2);
         paletteDest   = (Uint32)&BG_PLTT_COLOR(8, 0);
     }
-    RAM_CODE_LOAD(decoder, mnCreditsDecodeBackgroundCode, CreditsDecodeBackgroundCodeSize);
+    RAM_CODE_LOAD(decoder,
+                  mnCreditsDecodeBackgroundCode,
+                  CreditsDecodeBackgroundCodeSize);
     decoder(resourceData + BACKDROP_PALETTE_BYTES, tileDest, paletteOffset);
     syHeapRelease(decoder);
 
     for (i = 0; i < BACKDROP_COLORS; i++)
     {
-        Uint16 color          = *(const Sint16 *)resourceData;
-        Sint32 blue           = RGB_BLUE(color);
-        Sint32 green          = RGB_GREEN(color);
-        Sint32 red            = RGB_RED(color);
-        Sint32 sum            = (green * 2 + red) * 2 + blue;
+        Uint16 color  = *(const Sint16 *)resourceData;
+        Sint32 blue   = RGB_BLUE(color);
+        Sint32 green  = RGB_GREEN(color);
+        Sint32 red    = RGB_RED(color);
+        Sint32 sum    = (green * 2 + red) * 2 + blue;
 
-        resourceData         += 2;
-        blue                  = (sum + blue * BACKDROP_CHANNEL_WEIGHT) / BACKDROP_GREY_PARTS;
-        green                 = (sum + green * BACKDROP_CHANNEL_WEIGHT) / BACKDROP_GREY_PARTS;
-        red                   = (sum + red * BACKDROP_CHANNEL_WEIGHT) / BACKDROP_GREY_PARTS;
-        CreditsGreyColors[i]  = RGB(red, green, blue);
+        resourceData += 2;
+        blue  = (sum + blue * BACKDROP_CHANNEL_WEIGHT) / BACKDROP_GREY_PARTS;
+        green = (sum + green * BACKDROP_CHANNEL_WEIGHT) / BACKDROP_GREY_PARTS;
+        red   = (sum + red * BACKDROP_CHANNEL_WEIGHT) / BACKDROP_GREY_PARTS;
+        CreditsGreyColors[i] = RGB(red, green, blue);
     }
-    IO_WRITE_QUEUE_PUSH(
-        paletteDest, (Uint32)CreditsGreyColors, DMA_COPY_WORDS(BACKDROP_PALETTE_BYTES / 4));
+    IO_WRITE_QUEUE_PUSH(paletteDest,
+                        (Uint32)CreditsGreyColors,
+                        DMA_COPY_WORDS(BACKDROP_PALETTE_BYTES / 4));
 }
 
-// Builds a backdrop's tilemap, as The Broken Seal does: two blank rows, the backdrop's 480 tiles in
-// order over fifteen rows, three blank rows, then a zeroed tail.
+// Builds a backdrop's tilemap, as The Broken Seal does: two blank rows, the
+// backdrop's 480 tiles in order over fifteen rows, three blank rows, then a
+// zeroed tail.
 void mnCreditsBuildBackgroundTilemap(Uint32 *dest)
 {
     Sint32 i;
@@ -265,8 +283,8 @@ void mnCreditsBuildBackgroundTilemap(Uint32 *dest)
         *dest++ = 0;
 }
 
-// A VBlank event of the credits: drifts both images together, keeping their horizontal offsets
-// aligned throughout the crossfade.
+// A VBlank event of the credits: drifts both images together, keeping their
+// horizontal offsets aligned throughout the crossfade.
 void mnCreditsScrollBackgrounds(void)
 {
     if ((FrameCount & 3) == 0)
@@ -276,9 +294,10 @@ void mnCreditsScrollBackgrounds(void)
     }
 }
 
-// Runs the title's story crawl or the staff credits over the greyed battle backdrops. The story
-// crawl (CREDITS_MODE_STORY_CRAWL) cross-fades a new backdrop each time the crawl stops for one,
-// until Start or the crawl's end; any other mode scrolls the staff credits from page mode -
+// Runs the title's story crawl or the staff credits over the greyed battle
+// backdrops. The story crawl (CREDITS_MODE_STORY_CRAWL) cross-fades a new
+// backdrop each time the crawl stops for one, until Start or the crawl's end;
+// any other mode scrolls the staff credits from page mode -
 // CREDITS_MODE_FIRST_PAGE and returns once they have run out.
 Sint32 mnCreditsRun(Sint32 mode)
 {
@@ -294,17 +313,23 @@ Sint32 mnCreditsRun(Sint32 mode)
     syInitEvent();
     sySetEvent(mnCreditsScrollBackgrounds, EVENT_PASS_VBLANK);
     IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
-    mnCreditsBuildBackgroundTilemap((Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG3_SCREEN_BLOCK));
-    mnCreditsBuildBackgroundTilemap((Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG2_SCREEN_BLOCK));
+    mnCreditsBuildBackgroundTilemap(
+        (Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG3_SCREEN_BLOCK));
+    mnCreditsBuildBackgroundTilemap(
+        (Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG2_SCREEN_BLOCK));
     mnCreditsClearBuffer(0);
     mnCreditsClearBuffer(1);
     IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_256_COLORS
                    | BGCNT_SCREEN_BASE(CREDITS_BG2_SCREEN_BLOCK),
                &REG_BG2CNT);
-    IO_WRITE16(BGCNT_PRIORITY(3) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(CREDITS_BG3_SCREEN_BLOCK),
+    IO_WRITE16(BGCNT_PRIORITY(3) | BGCNT_256_COLORS
+                   | BGCNT_SCREEN_BASE(CREDITS_BG3_SCREEN_BLOCK),
                &REG_BG3CNT);
-    IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON, &REG_DISPCNT);
-    IO_WRITE16(BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BD,
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON
+                   | DISPCNT_OBJ_ON,
+               &REG_DISPCNT);
+    IO_WRITE16(BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3
+                   | BLDCNT_TGT2_BD,
                &REG_BLDCNT);
 
     if (mode == CREDITS_MODE_STORY_CRAWL)
@@ -315,15 +340,19 @@ Sint32 mnCreditsRun(Sint32 mode)
         {
             Sint16 *count = &CreditsPendingSlides;
 
-            mnCreditsLoadBackground(DisplayScrollSlideResources[slide], (slide & 1) ^ 1);
+            mnCreditsLoadBackground(DisplayScrollSlideResources[slide],
+                                    (slide & 1) ^ 1);
             for (step = 1; step <= BLEND_WEIGHT_MAX; step++)
             {
-                // Fade the new half in: an even slide went to BG2, the first target (BLDALPHA
-                // bits 4..0), an odd one to BG3, the second (bits 12..8).
+                // Fade the new half in: an even slide went to BG2, the first
+                // target (BLDALPHA bits 4..0), an odd one to BG3, the second
+                // (bits 12..8).
                 if (slide & 1)
-                    IO_WRITE16((step << 8) | (BLEND_WEIGHT_MAX - step), &REG_BLDALPHA);
+                    IO_WRITE16((step << 8) | (BLEND_WEIGHT_MAX - step),
+                               &REG_BLDALPHA);
                 else
-                    IO_WRITE16(((BLEND_WEIGHT_MAX - step) << 8) | step, &REG_BLDALPHA);
+                    IO_WRITE16(((BLEND_WEIGHT_MAX - step) << 8) | step,
+                               &REG_BLDALPHA);
                 for (frame = 0; frame <= 3; frame++)
                 {
                     if (PerWork.data & KEY_START)
@@ -335,7 +364,8 @@ Sint32 mnCreditsRun(Sint32 mode)
             {
                 do
                 {
-                    // DEAD: a read of the pressed keys nothing uses; the ROM keeps its load.
+                    // DEAD: a read of the pressed keys nothing uses; the ROM
+                    // keeps its load.
                     PerWork.push;
                     if (PerWork.data & KEY_START)
                         goto done;
@@ -365,15 +395,16 @@ done:
 }
 
 // A tick-pass event added by mnCreditsInitCrawlSprites, as The Broken Seal's
-// mnCreditsUpdateTextSprites: maps the visible sixteen rows of the story crawl onto the tile ring
-// and uploads their sprites. While a slide waits, A or B releases the next one
-// (CreditsPendingSlides); the crawl advances a pixel every fourth tick, and every tick but those
-// while B is held.
+// mnCreditsUpdateTextSprites: maps the visible sixteen rows of the story crawl
+// onto the tile ring and uploads their sprites. While a slide waits, A or B
+// releases the next one (CreditsPendingSlides); the crawl advances a pixel
+// every fourth tick, and every tick but those while B is held.
 void mnCreditsUpdateCrawlSprites(void)
 {
     Uint32 fine = DisplayScrollPosition & 7;
     Uint32 tile =
-        (((Sint16)DisplayScrollPosition / 8) & (CREDITS_RING_ROWS - 1)) * CREDITS_LINE_TILES;
+        (((Sint16)DisplayScrollPosition / 8) & (CREDITS_RING_ROWS - 1))
+        * CREDITS_LINE_TILES;
     Uint32 *words = (Uint32 *)(DisplayScrollObjects + CREDITS_BORDER_SPRITES);
     Sint32  row;
 
@@ -383,24 +414,30 @@ void mnCreditsUpdateCrawlSprites(void)
 
         for (column = 0; column < CREDITS_COLUMNS; column++)
         {
-            *words++ = (row * 8 + CREDITS_TEXT_TOP - fine) | OBJ_X(column * 32 + CREDITS_TEXT_LEFT)
-                     | OBJ_SIZE_32X8;
+            *words++  = (row * 8 + CREDITS_TEXT_TOP - fine)
+                      | OBJ_X(column * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
             *words++  = tile;
             tile     += 4;
             if (tile == CREDITS_RING_TILES)
                 tile = 0;
         }
     }
-    syDMAXCopy(DisplayScrollObjects, (void *)OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
+    syDMAXCopy(DisplayScrollObjects,
+               (void *)OAM,
+               DMA_COPY_WORDS(OAM_SIZE / 4),
+               REG_DMA3);
 
-    if (DisplayScrollBusy == CRAWL_STOP_FOR_SLIDE && (PerWork.data & (KEY_A | KEY_B)))
+    if (DisplayScrollBusy == CRAWL_STOP_FOR_SLIDE
+        && (PerWork.data & (KEY_A | KEY_B)))
     {
         DisplayScrollBusy = CRAWL_SCROLLING;
         CreditsPendingSlides++;
     }
 #if CRAWL_PAUSE_WITHOUT_SLIDE
-    // In every edition but the Japanese A or B also goes on past a "----" line, without a slide.
-    if (DisplayScrollBusy == CRAWL_STOP_LONG && (PerWork.data & (KEY_A | KEY_B)))
+    // In every edition but the Japanese A or B also goes on past a "----" line,
+    // without a slide.
+    if (DisplayScrollBusy == CRAWL_STOP_LONG
+        && (PerWork.data & (KEY_A | KEY_B)))
         DisplayScrollBusy = CRAWL_SCROLLING;
 #endif
     if (DisplayScrollBusy == CRAWL_SCROLLING)
@@ -412,8 +449,8 @@ void mnCreditsUpdateCrawlSprites(void)
     }
 }
 
-// A VBlank event added by mnCreditsInitCrawlSprites: draws each line of the story crawl
-// (MsgIntroCrawl) as it enters, two scroll lines a message.
+// A VBlank event added by mnCreditsInitCrawlSprites: draws each line of the
+// story crawl (MsgIntroCrawl) as it enters, two scroll lines a message.
 void mnCreditsDrawEnteringCrawlLine(void)
 {
     Sint32 first = (Sint32)MsgIntroCrawl;
@@ -427,16 +464,18 @@ void mnCreditsDrawEnteringCrawlLine(void)
             != DisplayScrollLastPosition / CRAWL_MESSAGE_PIXELS)
         {
             DisplayScrollLastPosition = current;
-            line                      = (Sint16)((Sint16)DisplayScrollPosition / 8);
-            DisplayScrollBusy         = mnDisplayScrollDrawMessageLine(
-                line / 2 + first - 1, CREDITS_RING_LINE(line), CREDITS_ALIGN_CENTER);
+            line = (Sint16)((Sint16)DisplayScrollPosition / 8);
+            DisplayScrollBusy =
+                mnDisplayScrollDrawMessageLine(line / 2 + first - 1,
+                                               CREDITS_RING_LINE(line),
+                                               CREDITS_ALIGN_CENTER);
         }
     }
 }
 
-// Allocates the story crawl's sprites, builds its border and text rows, and adds
-// mnCreditsUpdateCrawlSprites and mnCreditsDrawEnteringCrawlLine, as The Broken Seal's
-// mnCreditsInitTextSprites starts its credits.
+// Allocates the story crawl's sprites, builds its border and text rows, and
+// adds mnCreditsUpdateCrawlSprites and mnCreditsDrawEnteringCrawlLine, as The
+// Broken Seal's mnCreditsInitTextSprites starts its credits.
 void mnCreditsInitCrawlSprites(void)
 {
     volatile Uint32 fill;
@@ -444,11 +483,15 @@ void mnCreditsInitCrawlSprites(void)
     Uint32          i;
     Uint32          j;
 
-    void  *objects = syHeapAllocateEWRAM(CREDITS_OAM_ENTRIES * sizeof(DISPLAY_SCROLL_OBJECT));
+    void  *objects = syHeapAllocateEWRAM(CREDITS_OAM_ENTRIES
+                                         * sizeof(DISPLAY_SCROLL_OBJECT));
     void **cell    = (void **)&DisplayScrollObjects;
     *cell          = objects;
     fill           = 0;
-    syDMAXCopy((void *)&fill, (void *)OBJ_VRAM0, DMA_FILL_WORDS(CREDITS_RING_BYTES / 4), REG_DMA3);
+    syDMAXCopy((void *)&fill,
+               (void *)OBJ_VRAM0,
+               DMA_FILL_WORDS(CREDITS_RING_BYTES / 4),
+               REG_DMA3);
     fill = PIXELS_4BPP(1);
     syDMAXCopy((void *)&fill,
                (void *)(OBJ_VRAM0 + CREDITS_RING_BYTES),
@@ -493,12 +536,13 @@ void mnCreditsInitCrawlSprites(void)
     {
         for (j = 0; j < CREDITS_COLUMNS; j++)
         {
-            Uint32 *q    = entry;
-            Uint32  tile = (i * 3) * 8 + j * 4;
+            Uint32 *q     = entry;
+            Uint32  tile  = (i * 3) * 8 + j * 4;
 
-            *q++   = (i * 8 + CREDITS_TEXT_TOP) | OBJ_X(j * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
-            *q     = tile;
-            entry += 2;
+            *q++          = (i * 8 + CREDITS_TEXT_TOP)
+                          | OBJ_X(j * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
+            *q            = tile;
+            entry        += 2;
         }
     }
     for (i = 0; i < 8; i++)
@@ -515,12 +559,14 @@ void mnCreditsInitCrawlSprites(void)
     sySetEvent(mnCreditsUpdateCrawlSprites, EVENT_PASS_VBLANK);
     sySetEvent(mnCreditsDrawEnteringCrawlLine, EVENT_PASS_TICK);
     for (i = 0; i < CREDITS_RING_ROWS; i++)
-        mnCreditsDrawLine(DisplayScrollLineTable[0], i * CREDITS_LINE_TILES, CREDITS_ALIGN_CENTER);
+        mnCreditsDrawLine(DisplayScrollLineTable[0],
+                          i * CREDITS_LINE_TILES,
+                          CREDITS_ALIGN_CENTER);
 }
 
-// Draws one line of the credits' scrolling text: the message is drawn into a canvas of one byte a
-// pixel, packed to two pixels a byte, and copied into object tiles from slot on, its top half then
-// its bottom half.
+// Draws one line of the credits' scrolling text: the message is drawn into a
+// canvas of one byte a pixel, packed to two pixels a byte, and copied into
+// object tiles from slot on, its top half then its bottom half.
 Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align)
 {
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
@@ -538,8 +584,8 @@ Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align)
     Sint32  offset;
 
     canvas = syHeapAllocateEWRAM(CREDITS_BUFFER_BYTES);
-    // BUG: the clear, and the packing loop's reads below, cover 3,072 bytes of a 2,304-byte
-    // allocation.
+    // BUG: the clear, and the packing loop's reads below, cover 3,072 bytes of
+    // a 2,304-byte allocation.
     syWordsClear(canvas, 3072);
     busy = mnTextDrawMessageToCanvasStub(msg, canvas, align);
     dest = canvas;
@@ -559,7 +605,9 @@ Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align)
             *tiles++ = column[row * CREDITS_LINE_TILES];
         }
     }
-    for (offset = slot * TILE_SIZE_4BPP, top = (Uint32 *)(canvas + CREDITS_LINE_BYTES), j = 0;
+    for (offset = slot * TILE_SIZE_4BPP,
+        top     = (Uint32 *)(canvas + CREDITS_LINE_BYTES),
+        j       = 0;
          j < CREDITS_LINE_TILES;
          j++, offset += TILE_SIZE_4BPP, top++)
     {
@@ -573,13 +621,14 @@ Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align)
     return busy;
 }
 
-// A VBlank event added by mnCreditsInitTextSpritesAtPage: maps the visible sixteen rows onto the
-// tile ring and uploads their sprites.
+// A VBlank event added by mnCreditsInitTextSpritesAtPage: maps the visible
+// sixteen rows onto the tile ring and uploads their sprites.
 void mnCreditsUpdateTextSprites(void)
 {
-    Uint32  frame = DisplayScrollPosition;
-    Uint32  fine  = frame & 7;
-    Sint32  tile  = (((Sint16)frame / 8) & (CREDITS_RING_ROWS - 1)) * CREDITS_LINE_TILES;
+    Uint32 frame = DisplayScrollPosition;
+    Uint32 fine  = frame & 7;
+    Sint32 tile =
+        (((Sint16)frame / 8) & (CREDITS_RING_ROWS - 1)) * CREDITS_LINE_TILES;
     Uint32 *entry = (Uint32 *)(DisplayScrollObjects + CREDITS_BORDER_SPRITES);
     Sint32  row;
 
@@ -589,25 +638,27 @@ void mnCreditsUpdateTextSprites(void)
 
         for (color = 0; color < CREDITS_COLUMNS; color++)
         {
-            Uint32 *q = entry;
+            Uint32 *q  = entry;
 
-            *q++      = (row * 8 + CREDITS_TEXT_TOP - fine) | OBJ_X(color * 32 + CREDITS_TEXT_LEFT)
-                 | OBJ_SIZE_32X8;
-            entry += 2;
-            *q     = tile;
-            tile  += 4;
+            *q++       = (row * 8 + CREDITS_TEXT_TOP - fine)
+                       | OBJ_X(color * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
+            entry     += 2;
+            *q         = tile;
+            tile      += 4;
             if (tile == CREDITS_RING_TILES)
                 tile = 0;
         }
     }
-    syDMAXCopy(DisplayScrollObjects, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
+    syDMAXCopy(
+        DisplayScrollObjects, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
     if (FrameCount % 3 == 0)
         DisplayScrollPosition++;
 }
 
-// An event added by mnCreditsInitTextSpritesAtPage: draws each line entering the credits sixteen
-// rows ahead of the visible top. A page mark stops the scroll, and blank rows follow it while
-// DisplayScrollBusy counts the ticks since.
+// An event added by mnCreditsInitTextSpritesAtPage: draws each line entering
+// the credits sixteen rows ahead of the visible top. A page mark stops the
+// scroll, and blank rows follow it while DisplayScrollBusy counts the ticks
+// since.
 void mnCreditsDrawEnteringLine(void)
 {
     Sint32       pos;
@@ -621,8 +672,9 @@ void mnCreditsDrawEnteringLine(void)
     if (DisplayScrollBusy != 0)
     {
         DisplayScrollBusy++;
-        mnCreditsDrawLine(
-            DisplayScrollLineTable[0], CREDITS_RING_LINE(pos / 8), CREDITS_ALIGN_CENTER);
+        mnCreditsDrawLine(DisplayScrollLineTable[0],
+                          CREDITS_RING_LINE(pos / 8),
+                          CREDITS_ALIGN_CENTER);
     }
     else if (pos / 8 != DisplayScrollLastPosition / 8)
     {
@@ -631,22 +683,24 @@ void mnCreditsDrawEnteringLine(void)
         if (text == CREDITS_PAGE_MARK)
         {
             DisplayScrollBusy = 1;
-            mnCreditsDrawLine(
-                DisplayScrollLineTable[0], CREDITS_RING_LINE(line), CREDITS_ALIGN_CENTER);
+            mnCreditsDrawLine(DisplayScrollLineTable[0],
+                              CREDITS_RING_LINE(line),
+                              CREDITS_ALIGN_CENTER);
         }
         else
         {
-            DisplayScrollBusy =
-                mnCreditsDrawLine(text, CREDITS_RING_LINE(line), CREDITS_ALIGN_CENTER);
+            DisplayScrollBusy = mnCreditsDrawLine(
+                text, CREDITS_RING_LINE(line), CREDITS_ALIGN_CENTER);
         }
     }
 }
 
-// Starts the scrolling credits at a page, as mnCreditsInitCrawlSprites starts them at the top:
-// counts the line table's 255 page marks up to the page asked for (at most CREDITS_MAX_LINES lines,
-// stopping at the end) and sets the scroll there, then builds the sprite table and its tiles, adds
-// mnCreditsUpdateTextSprites and mnCreditsDrawEnteringLine to the event table and draws the first
-// 32 lines blank.
+// Starts the scrolling credits at a page, as mnCreditsInitCrawlSprites starts
+// them at the top: counts the line table's 255 page marks up to the page asked
+// for (at most CREDITS_MAX_LINES lines, stopping at the end) and sets the
+// scroll there, then builds the sprite table and its tiles, adds
+// mnCreditsUpdateTextSprites and mnCreditsDrawEnteringLine to the event table
+// and draws the first 32 lines blank.
 void mnCreditsInitTextSpritesAtPage(Sint32 page)
 {
     volatile Uint32 fill;
@@ -671,13 +725,16 @@ void mnCreditsInitTextSpritesAtPage(Sint32 page)
     DisplayScrollPosition = i * 8;
 
     {
-        void  *objects = syHeapAllocateEWRAM(CREDITS_OAM_ENTRIES * sizeof(DISPLAY_SCROLL_OBJECT));
+        void  *objects = syHeapAllocateEWRAM(CREDITS_OAM_ENTRIES
+                                             * sizeof(DISPLAY_SCROLL_OBJECT));
         void **cell    = (void **)&DisplayScrollObjects;
 
         *cell          = objects;
         fill           = 0;
-        syDMAXCopy(
-            (void *)&fill, (void *)OBJ_VRAM0, DMA_FILL_WORDS(CREDITS_RING_BYTES / 4), REG_DMA3);
+        syDMAXCopy((void *)&fill,
+                   (void *)OBJ_VRAM0,
+                   DMA_FILL_WORDS(CREDITS_RING_BYTES / 4),
+                   REG_DMA3);
         fill = PIXELS_4BPP(1);
         syDMAXCopy((void *)&fill,
                    (void *)(OBJ_VRAM0 + CREDITS_RING_BYTES),
@@ -725,12 +782,13 @@ void mnCreditsInitTextSpritesAtPage(Sint32 page)
     {
         for (j = 0; j < CREDITS_COLUMNS; j++)
         {
-            Uint32 *q    = entry;
-            Uint32  tile = (i * 3) * 8 + j * 4;
+            Uint32 *q     = entry;
+            Uint32  tile  = (i * 3) * 8 + j * 4;
 
-            *q++   = (i * 8 + CREDITS_TEXT_TOP) | OBJ_X(j * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
-            *q     = tile;
-            entry += 2;
+            *q++          = (i * 8 + CREDITS_TEXT_TOP)
+                          | OBJ_X(j * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
+            *q            = tile;
+            entry        += 2;
         }
     }
     for (i = 0; i < 8; i++)
@@ -746,37 +804,44 @@ void mnCreditsInitTextSpritesAtPage(Sint32 page)
     sySetEvent(mnCreditsUpdateTextSprites, EVENT_PASS_VBLANK);
     sySetEvent(mnCreditsDrawEnteringLine, EVENT_PASS_TICK);
     for (i = 0; i < CREDITS_RING_ROWS; i++)
-        mnCreditsDrawLine(DisplayScrollLineTable[0], i * CREDITS_LINE_TILES, CREDITS_ALIGN_CENTER);
+        mnCreditsDrawLine(DisplayScrollLineTable[0],
+                          i * CREDITS_LINE_TILES,
+                          CREDITS_ALIGN_CENTER);
 }
 
-// Ends the scrolling credits: blanks the tile ring, removes their two events and clears the
-// sprites.
+// Ends the scrolling credits: blanks the tile ring, removes their two events
+// and clears the sprites.
 void mnCreditsStopTextSprites(void)
 {
     Sint32  i;
     Uint32 *objects;
 
     for (i = 0; i < CREDITS_RING_ROWS; i++)
-        mnCreditsDrawLine(DisplayScrollLineTable[0], i * CREDITS_LINE_TILES, CREDITS_ALIGN_CENTER);
+        mnCreditsDrawLine(DisplayScrollLineTable[0],
+                          i * CREDITS_LINE_TILES,
+                          CREDITS_ALIGN_CENTER);
     syCloseEvent(mnCreditsUpdateTextSprites);
     syCloseEvent(mnCreditsDrawEnteringLine);
     objects = (Uint32 *)DisplayScrollObjects;
     for (i = 0; i != CREDITS_OAM_ENTRIES * 2; i++)
         *objects++ = 0;
-    syDMAXCopy(DisplayScrollObjects, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
+    syDMAXCopy(
+        DisplayScrollObjects, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
 }
 
 // A credits tile's row of 4 bytes in object VRAM.
-#define OBJ_TILE_ROW(tile, row) (*(Uint32 *)(OBJ_VRAM0 + (row) * 4 + (tile) * TILE_SIZE_4BPP))
+#define OBJ_TILE_ROW(tile, row)                                                \
+    (*(Uint32 *)(OBJ_VRAM0 + (row) * 4 + (tile) * TILE_SIZE_4BPP))
 
-// Centers, right-aligns or left-aligns one credits line in a 192-pixel row, with its shadow, and
-// writes it as tiles from `firstTile`. Returns -1 at the end of the text.
+// Centers, right-aligns or left-aligns one credits line in a 192-pixel row,
+// with its shadow, and writes it as tiles from `firstTile`. Returns -1 at the
+// end of the text.
 Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment)
 {
-    Uint8        *linePixels = (Uint8 *)syHeapAllocateEWRAM(CREDITS_BUFFER_BYTES);
-    Sint32        startX     = 0;
-    Sint32        lineWidth  = CREDITS_LINE_PIXELS;
-    const Uint8  *font       = DisplayScrollFont;
+    Uint8 *linePixels  = (Uint8 *)syHeapAllocateEWRAM(CREDITS_BUFFER_BYTES);
+    Sint32 startX      = 0;
+    Sint32 lineWidth   = CREDITS_LINE_PIXELS;
+    const Uint8  *font = DisplayScrollFont;
     Sint32        tileCount;
     Sint32        textAdvance;
     const Uint8  *srcBytes;
@@ -794,8 +859,9 @@ Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment)
 
     if (text == NULL)
     {
-        // BUG: the end marker is checked after allocation, leaking one line buffer. syHeapRelease
-        // rewinds this bump pool to the allocation's start.
+        // BUG: the end marker is checked after allocation, leaking one line
+        // buffer. syHeapRelease rewinds this bump pool to the allocation's
+        // start.
 #if FIX_CREDITS_LINE_LEAK
         if (linePixels != NULL)
             syHeapRelease(linePixels);
@@ -810,12 +876,15 @@ Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment)
     }
     else
     {
-        syWordsCopy(linePixels, linePixels + 8 * CREDITS_RASTER_STRIDE, CREDITS_RASTER_STRIDE);
-        syWordsFillEntry(linePixels + CREDITS_RASTER_STRIDE, 8 * CREDITS_RASTER_STRIDE, 0);
+        syWordsCopy(linePixels,
+                    linePixels + 8 * CREDITS_RASTER_STRIDE,
+                    CREDITS_RASTER_STRIDE);
+        syWordsFillEntry(
+            linePixels + CREDITS_RASTER_STRIDE, 8 * CREDITS_RASTER_STRIDE, 0);
     }
 
-    // Measure the line in the credits font, then choose where it starts. srcBytes walks the text
-    // here, and each glyph's rows below.
+    // Measure the line in the credits font, then choose where it starts.
+    // srcBytes walks the text here, and each glyph's rows below.
     srcBytes    = text;
     textAdvance = 0;
     while ((srcValue = *srcBytes++) != 0)
@@ -828,8 +897,8 @@ Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment)
     else if (alignment == CREDITS_ALIGN_CENTER)
         startX = (lineWidth - textAdvance) / 2;
 
-    // Rasterize each glyph and its one-pixel shadow at the aligned start. FAKEMATCH(dead): srcBytes
-    // = text, overwritten before it is read; this
+    // Rasterize each glyph and its one-pixel shadow at the aligned start.
+    // FAKEMATCH(dead): srcBytes = text, overwritten before it is read; this
     // * pass walks text itself; as no store.
     srcBytes    = text;
     textAdvance = 0;
@@ -904,17 +973,18 @@ UNUSED void mnCreditsReservedNoOperation(void)
 {
 }
 
-// Sets the row the ending's scrolling image moves to, in pixels from its top, at most
-// EndingImageSpeed a tick.
+// Sets the row the ending's scrolling image moves to, in pixels from its top,
+// at most EndingImageSpeed a tick.
 void mnEndingImageSetTargetRow(Uint16 row)
 {
     EndingImageTargetRow = row;
 }
 
-// Copies 15 columns of a scrolling image's map into a wrapping 2 KB tilemap by DMA, 31 rows of 64
-// bytes each, from the row the position selects, and records the position in the three scroll
-// words. The scrolling image scene's callback (mnEndingImageScroll) and its image loader
-// (mnEndingImageShow, through its inline copy) call it.
+// Copies 15 columns of a scrolling image's map into a wrapping 2 KB tilemap by
+// DMA, 31 rows of 64 bytes each, from the row the position selects, and records
+// the position in the three scroll words. The scrolling image scene's callback
+// (mnEndingImageScroll) and its image loader (mnEndingImageShow, through its
+// inline copy) call it.
 void mnEndingImageCopyMap(const Uint8 *src, Uint8 *dest, Sint32 pos)
 {
     Uint32 start;
@@ -932,8 +1002,10 @@ void mnEndingImageCopyMap(const Uint8 *src, Uint8 *dest, Sint32 pos)
         offset = ENDING_IMAGE_WRAP(start);
         for (row = 0; row < ENDING_IMAGE_ROWS; row++)
         {
-            syDMAXCopy(
-                src + from, dest + offset, DMA_COPY_WORDS(ENDING_IMAGE_ROW_BYTES / 4), REG_DMA3);
+            syDMAXCopy(src + from,
+                       dest + offset,
+                       DMA_COPY_WORDS(ENDING_IMAGE_ROW_BYTES / 4),
+                       REG_DMA3);
             from   += ENDING_IMAGE_ROW_BYTES;
             offset  = ENDING_IMAGE_WRAP(offset + ENDING_IMAGE_ROW_BYTES);
         }
@@ -942,9 +1014,9 @@ void mnEndingImageCopyMap(const Uint8 *src, Uint8 *dest, Sint32 pos)
     }
 }
 
-// The ending image's VBlank event: fades the new image in over 64 frames, moves the row toward
-// EndingImageTargetRow by at most EndingImageSpeed, eases the 16.16 scroll after it, and copies the
-// map strip that scrolls into view.
+// The ending image's VBlank event: fades the new image in over 64 frames, moves
+// the row toward EndingImageTargetRow by at most EndingImageSpeed, eases the
+// 16.16 scroll after it, and copies the map strip that scrolls into view.
 void mnEndingImageScroll(void)
 {
     Sint32 old = EndingImageScroll;
@@ -1017,9 +1089,10 @@ void mnEndingImageScroll(void)
         scroll = EndingImageScroll;
         if (scroll > old)
         {
-            from = ENDING_IMAGE_ROW_OFFSET((Uint32)scroll)
-                 + (ENDING_IMAGE_ROWS - 1) * ENDING_IMAGE_ROW_BYTES;
-            offset = ENDING_IMAGE_WRAP(start + (ENDING_IMAGE_ROWS - 1) * ENDING_IMAGE_ROW_BYTES);
+            from   = ENDING_IMAGE_ROW_OFFSET((Uint32)scroll)
+                   + (ENDING_IMAGE_ROWS - 1) * ENDING_IMAGE_ROW_BYTES;
+            offset = ENDING_IMAGE_WRAP(
+                start + (ENDING_IMAGE_ROWS - 1) * ENDING_IMAGE_ROW_BYTES);
             for (i = 0; i < ENDING_IMAGE_COLUMNS; i++)
             {
                 syDMAXCopy(src + from,
@@ -1051,8 +1124,9 @@ void mnEndingImageScroll(void)
     BgScrollWork[3].x = d;
 }
 
-// Starts the ending's images (the epilogue scene calls it first): resets the event table and the
-// scroll, adds mnEndingImageScroll, sets up BG2, BG3 and blending, and builds the border strips.
+// Starts the ending's images (the epilogue scene calls it first): resets the
+// event table and the scroll, adds mnEndingImageScroll, sets up BG2, BG3 and
+// blending, and builds the border strips.
 void mnEndingImageStart(void)
 {
     CpuLoadDisplayEnabled = 0;
@@ -1066,24 +1140,30 @@ void mnEndingImageStart(void)
     EndingImageBlock                                          = 0;
     sySetEvent(mnEndingImageScroll, EVENT_PASS_TICK);
     IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
-    mnCreditsBuildBackgroundTilemap((Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG3_SCREEN_BLOCK));
-    mnCreditsBuildBackgroundTilemap((Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG2_SCREEN_BLOCK));
+    mnCreditsBuildBackgroundTilemap(
+        (Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG3_SCREEN_BLOCK));
+    mnCreditsBuildBackgroundTilemap(
+        (Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG2_SCREEN_BLOCK));
     mnCreditsClearBuffer(0);
     mnCreditsClearBuffer(1);
     IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_256_COLORS
                    | BGCNT_SCREEN_BASE(CREDITS_BG2_SCREEN_BLOCK),
                &REG_BG2CNT);
-    IO_WRITE16(BGCNT_PRIORITY(3) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(CREDITS_BG3_SCREEN_BLOCK),
+    IO_WRITE16(BGCNT_PRIORITY(3) | BGCNT_256_COLORS
+                   | BGCNT_SCREEN_BASE(CREDITS_BG3_SCREEN_BLOCK),
                &REG_BG3CNT);
-    IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON, &REG_DISPCNT);
-    IO_WRITE16(BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BD,
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON
+                   | DISPCNT_OBJ_ON,
+               &REG_DISPCNT);
+    IO_WRITE16(BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3
+                   | BLDCNT_TGT2_BD,
                &REG_BLDCNT);
     IO_WRITE16(BLEND_ALPHA(16, 0), &REG_BLDALPHA);
     mnEndingImageInitStrips();
 }
 
-// mnEndingImageCopyMap's body as mnEndingImageShow inlines it: the same copy, written with each
-// column's strip and tilemap found from its number.
+// mnEndingImageCopyMap's body as mnEndingImageShow inlines it: the same copy,
+// written with each column's strip and tilemap found from its number.
 static inline void CopyScrollMap(const Uint8 *src, Uint8 *dest, Sint32 pos)
 {
     Uint32 start;
@@ -1103,20 +1183,23 @@ static inline void CopyScrollMap(const Uint8 *src, Uint8 *dest, Sint32 pos)
         offset             = ENDING_IMAGE_WRAP(start);
         for (row = 0; row < ENDING_IMAGE_ROWS; row++)
         {
-            syDMAXCopy(
-                strip + from, to + offset, DMA_COPY_WORDS(ENDING_IMAGE_ROW_BYTES / 4), REG_DMA3);
+            syDMAXCopy(strip + from,
+                       to + offset,
+                       DMA_COPY_WORDS(ENDING_IMAGE_ROW_BYTES / 4),
+                       REG_DMA3);
             from   += ENDING_IMAGE_ROW_BYTES;
             offset  = ENDING_IMAGE_WRAP(offset + ENDING_IMAGE_ROW_BYTES);
         }
     }
 }
 
-// Shows a scrolling image on the hidden one of the two BG character blocks. With no resource it
-// fills the map buffer with a plain tile word and clears the palette half; otherwise it clears the
-// block's first 2 KB, expands resource's map into the buffer with EndingImageDecodeCode copied to
-// the heap (the fill word marks the second block's tiles), and queues the resource's 128-colour
-// palette. Then it copies the map at position into the tilemap (CopyScrollMap), flips the block and
-// restarts the fade-in counter.
+// Shows a scrolling image on the hidden one of the two BG character blocks.
+// With no resource it fills the map buffer with a plain tile word and clears
+// the palette half; otherwise it clears the block's first 2 KB, expands
+// resource's map into the buffer with EndingImageDecodeCode copied to the heap
+// (the fill word marks the second block's tiles), and queues the resource's
+// 128-colour palette. Then it copies the map at position into the tilemap
+// (CopyScrollMap), flips the block and restarts the fade-in counter.
 void mnEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos)
 {
     volatile Uint32 cell;
@@ -1162,8 +1245,9 @@ void mnEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos)
         RAM_CODE_LOAD(code, EndingImageDecodeCode, EndingImageDecodeCodeSize);
         code(data + BACKDROP_PALETTE_BYTES, map, fill);
         syHeapRelease(code);
-        IO_WRITE_QUEUE_PUSH(
-            (Uint32)palette, (Uint32)data, DMA_COPY_WORDS(BACKDROP_PALETTE_BYTES / 4));
+        IO_WRITE_QUEUE_PUSH((Uint32)palette,
+                            (Uint32)data,
+                            DMA_COPY_WORDS(BACKDROP_PALETTE_BYTES / 4));
     }
     EndingImageMap = map;
     CopyScrollMap(map, tiles, pos);
@@ -1188,7 +1272,8 @@ void mnEndingImageWaitForScroll(void)
     }
 }
 
-// A VBlank event added by mnEndingImageInitStrips: queues the 24 border strip sprites.
+// A VBlank event added by mnEndingImageInitStrips: queues the 24 border strip
+// sprites.
 void mnEndingImageDrawStrips(void)
 {
     QUEUED_SPR *entry = EndingImageStrips;
@@ -1198,9 +1283,10 @@ void mnEndingImageDrawStrips(void)
         syOAMAddSpriteAtDepthClamped(entry++, 0);
 }
 
-// Allocates the 24 sprite entries of the scrolling image's border strips, fills their tiles with
-// colour 1 and adds mnEndingImageDrawStrips to draw them; the entries are written as words, as The
-// Broken Seal's mnCreditsInitCrawlSprites writes its strips.
+// Allocates the 24 sprite entries of the scrolling image's border strips, fills
+// their tiles with colour 1 and adds mnEndingImageDrawStrips to draw them; the
+// entries are written as words, as The Broken Seal's mnCreditsInitCrawlSprites
+// writes its strips.
 void mnEndingImageInitStrips(void)
 {
     Sint32  slot = syVRAMCacheFindFreeEntry();
@@ -1208,9 +1294,11 @@ void mnEndingImageInitStrips(void)
     Sint32  tile;
     Uint32  i;
 
-    EndingImageStrips = syHeapAllocateEWRAM(ENDING_IMAGE_STRIP_SPRITES * sizeof(QUEUED_SPR));
-    tile              = syVRAMCacheLoad(slot, 512, 0);
-    DMA_FILL32(PIXELS_4BPP(1), (void *)(OBJ_VRAM0 + tile * TILE_SIZE_4BPP), 512);
+    EndingImageStrips =
+        syHeapAllocateEWRAM(ENDING_IMAGE_STRIP_SPRITES * sizeof(QUEUED_SPR));
+    tile = syVRAMCacheLoad(slot, 512, 0);
+    DMA_FILL32(
+        PIXELS_4BPP(1), (void *)(OBJ_VRAM0 + tile * TILE_SIZE_4BPP), 512);
     words = (Uint32 *)EndingImageStrips;
     for (i = 0; i < 8; i++)
     {
@@ -1233,7 +1321,8 @@ void mnEndingImageInitStrips(void)
     sySetEvent(mnEndingImageDrawStrips, EVENT_PASS_TICK);
 }
 
-// Moves the top strip's eight sprites to y 120 when enable is set, and to y 0 otherwise.
+// Moves the top strip's eight sprites to y 120 when enable is set, and to y 0
+// otherwise.
 void mnEndingImageLowerTopStrip(Sint32 enable)
 {
     QUEUED_SPR *entry = EndingImageStrips;

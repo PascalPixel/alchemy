@@ -1,28 +1,29 @@
-// The field engine: running a scene until the party leaves it, and its entrance. Part of
-// field_engine.c.
+// The field engine: running a scene until the party leaves it, and its
+// entrance. Part of field_engine.c.
 
 #include "field_engine_internal.h"
 
-// The hazard count's limit each scene starts with, in steps on hazard metatiles: the hazard deals
-// its damage each time the count reaches it.
+// The hazard count's limit each scene starts with, in steps on hazard
+// metatiles: the hazard deals its damage each time the count reaches it.
 #define HAZARD_LIMIT_DEFAULT               16
-// FIELD_STATE.talk's request bit, set above the actor id so that a talk to actor 0 is still a
-// request (The Lost Age sets bit 14).
+// FIELD_STATE.talk's request bit, set above the actor id so that a talk to
+// actor 0 is still a request (The Lost Age sets bit 14).
 #define FIELD_TALK_REQUEST                 (1 << 12)
-// Isaac's pose when the whole party has fallen: lying flat, the picture ANIM_LEADER_FALL ends on
-// (isaac.tsv); any other leader plays ANIM_COLLAPSE.
+// Isaac's pose when the whole party has fallen: lying flat, the picture
+// ANIM_LEADER_FALL ends on (isaac.tsv); any other leader plays ANIM_COLLAPSE.
 #define ANIM_LEADER_LIE_FLAT               37
-// Isaac's pose for the same as a child (FLAG_CHILDHOOD): standing feet apart, the picture
-// isaac_child.tsv's ANIM_LEADER_STRIDE holds.
+// Isaac's pose for the same as a child (FLAG_CHILDHOOD): standing feet apart,
+// the picture isaac_child.tsv's ANIM_LEADER_STRIDE holds.
 #define ISAAC_CHILD_ANIMATION_STAND_BRACED 21
-// The sprite VRAM blocks the Pause menu needs free, or the field's sprites stop drawing while it
-// runs.
+// The sprite VRAM blocks the Pause menu needs free, or the field's sprites stop
+// drawing while it runs.
 #define PAUSE_MENU_VRAM_BLOCKS             136
 
-// The field engine: runs the current scene, which the party entered by entrance, until it leaves;
-// returns the exit kind it left by, for gmTakeExit, or EXIT_KEEP_DESTINATION when the next scene is
-// already in MainRoutineStateWork: a random battle, a party that fell outside battle, Retreat or a
-// script's destination.
+// The field engine: runs the current scene, which the party entered by
+// entrance, until it leaves; returns the exit kind it left by, for gmTakeExit,
+// or EXIT_KEEP_DESTINATION when the next scene is already in
+// MainRoutineStateWork: a random battle, a party that fell outside battle,
+// Retreat or a script's destination.
 Sint32 fdEngineRun(Sint32 entrance)
 {
     FIELD_STATE *state;
@@ -70,7 +71,8 @@ Sint32 fdEngineRun(Sint32 entrance)
     if (mode == ACTOR_SYSTEM_WORLD_MAP)
     {
         fdWorldMapUpdateCurrentTileBlockStub();
-        fdWorldMapLoadGraphicsStub(MainRoutineStateWork.x, MainRoutineStateWork.z);
+        fdWorldMapLoadGraphicsStub(MainRoutineStateWork.x,
+                                   MainRoutineStateWork.z);
     }
     else
     {
@@ -79,14 +81,14 @@ Sint32 fdEngineRun(Sint32 entrance)
     fdPlaceTreasureSpots();
     fdPaletteFadeInit();
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
-    // The default fade is from the backdrop colour over 16 ticks; the scene's initialization may
-    // choose another.
+    // The default fade is from the backdrop colour over 16 ticks; the scene's
+    // initialization may choose another.
     state->transition           = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     state->transitionFrame      = MAP_TRANSITION_TICKS;
     state->transitionActive     = 0;
-    // fdUpdateWalking scales the leader's speed by this (16.16) into the distance counted towards
-    // PP, Djinn recovery and poison: toFIXED(1) / 160 counts each of them on by one about every 160
-    // pixels walked.
+    // fdUpdateWalking scales the leader's speed by this (16.16) into the
+    // distance counted towards PP, Djinn recovery and poison: toFIXED(1) / 160
+    // counts each of them on by one about every 160 pixels walked.
     state->walkingDistanceScale = toFIXED(1) / 160;
     state->walkingDistance      = 0;
     if (MainRoutineStateWork.sceneType == SCENE_TYPE_TOWN)
@@ -95,8 +97,9 @@ Sint32 fdEngineRun(Sint32 entrance)
         gmFlagSetStub(FLAG_RETREAT_BLOCKED);
     }
     state->prevMetatile = (MAP_GRID_METATILE *)RamMapGridMetatileBuffer;
-    // A fresh entry (not a return from battle) resets the hazard count to its defaults (damage 1
-    // every HAZARD_LIMIT_DEFAULT steps), the stopped actor and Cloak.
+    // A fresh entry (not a return from battle) resets the hazard count to its
+    // defaults (damage 1 every HAZARD_LIMIT_DEFAULT steps), the stopped actor
+    // and Cloak.
     if (gmFlagGetStub(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         fdSetRestartPoint();
@@ -125,11 +128,12 @@ Sint32 fdEngineRun(Sint32 entrance)
         {
             if (state->transitionActive == 0)
             {
-                fdScreenTransitionStart(state->transition, state->transitionFrame);
+                fdScreenTransitionStart(state->transition,
+                                        state->transitionFrame);
                 state->transitionActive = 1;
                 PLTT_BACKDROP           = 0;
-                // An arrival the last scene asked for (fdEntrancePlayArrival) plays through the
-                // fade; with none, wait out half of it.
+                // An arrival the last scene asked for (fdEntrancePlayArrival)
+                // plays through the fade; with none, wait out half of it.
                 if (fdEntrancePlayArrival() == 0)
                     sySynch((state->transitionFrame + 1) / 2);
             }
@@ -146,8 +150,10 @@ Sint32 fdEngineRun(Sint32 entrance)
             if (MainRoutineStateWork.pendingItem != 0)
             {
                 fdWorldMapFreeze();
-                if (fdPartyCheckItemLimit(MainRoutineStateWork.pendingItem) == 0)
-                    fdPartyInventoryGiveItem(MainRoutineStateWork.pendingItem, 0);
+                if (fdPartyCheckItemLimit(MainRoutineStateWork.pendingItem)
+                    == 0)
+                    fdPartyInventoryGiveItem(MainRoutineStateWork.pendingItem,
+                                             0);
                 fdWorldMapUnfreeze();
                 MainRoutineStateWork.pendingItem = 0;
             }
@@ -188,37 +194,47 @@ Sint32 fdEngineRun(Sint32 entrance)
                         fdWorldMapFreeze();
                         for (i = 0; i < state->fallenCount; i++)
                         {
-                            fdActorSelectAnimationStub(actor, ANIM_LEADER_LEAN_BACK);
+                            fdActorSelectAnimationStub(actor,
+                                                       ANIM_LEADER_LEAN_BACK);
                             mnMessageArgumentPushStub(state->fallenOwners[i],
                                                       MESSAGE_ARGUMENT_ACTOR);
                             // "[member]'s strength is exhausted..."
-                            mnFieldMessageShowStub(MsgFieldStrengthExhausted, FIELD_MESSAGE_ZOOM);
+                            mnFieldMessageShowStub(MsgFieldStrengthExhausted,
+                                                   FIELD_MESSAGE_ZOOM);
                         }
                         if (state->survivorCount == 0)
                         {
-                            // The whole party fell: back to the last sanctum with 1 HP.
+                            // The whole party fell: back to the last sanctum
+                            // with 1 HP.
                             UNIT *vitals;
 
                             if (MainRoutineStateWork.leaderActorId == 0)
                             {
                                 if (gmFlagGetStub(FLAG_CHILDHOOD) != 0)
-                                    fdActorSelectAnimationStub(actor,
-                                                               ISAAC_CHILD_ANIMATION_STAND_BRACED);
+                                    fdActorSelectAnimationStub(
+                                        actor,
+                                        ISAAC_CHILD_ANIMATION_STAND_BRACED);
                                 else
-                                    fdActorSelectAnimationStub(actor, ANIM_LEADER_LIE_FLAT);
+                                    fdActorSelectAnimationStub(
+                                        actor, ANIM_LEADER_LIE_FLAT);
                             }
                             else
                             {
-                                fdActorSelectAnimationStub(actor, ANIM_COLLAPSE);
+                                fdActorSelectAnimationStub(actor,
+                                                           ANIM_COLLAPSE);
                             }
                             sySoundPlayStub(MUS_DEFEATED);
                             // "Isaac's party has been annihilated..."
-                            mnFieldMessageShowStub(MsgFieldPartyAnnihilated, FIELD_MESSAGE_ZOOM);
-                            vitals     = gmUnitGetStub(MainRoutineStateWork.leaderActorId);
+                            mnFieldMessageShowStub(MsgFieldPartyAnnihilated,
+                                                   FIELD_MESSAGE_ZOOM);
+                            vitals = gmUnitGetStub(
+                                MainRoutineStateWork.leaderActorId);
                             vitals->hp = 1;
                             UNIT_UPDATE_GAUGES(vitals);
-                            MainRoutineStateWork.next     = MainRoutineStateWork.restartScene;
-                            MainRoutineStateWork.entrance = MainRoutineStateWork.restartEntrance;
+                            MainRoutineStateWork.next =
+                                MainRoutineStateWork.restartScene;
+                            MainRoutineStateWork.entrance =
+                                MainRoutineStateWork.restartEntrance;
                             fdWorldMapUnfreeze();
                             result = EXIT_KEEP_DESTINATION;
                             goto done;
@@ -230,7 +246,8 @@ Sint32 fdEngineRun(Sint32 entrance)
                         fdLeaderStopMoving();
                         fdMapScreenShow(RESOURCE_WORLD_MAP_PICTURE);
                     }
-                    else if (state->raisedCue == FIELD_RAISED_CUE_WORLD_MAP_ZOOM)
+                    else if (state->raisedCue
+                             == FIELD_RAISED_CUE_WORLD_MAP_ZOOM)
                     {
                         fdLeaderStopMoving();
                         fdWorldMapZoomOutWhileLHeld();
@@ -270,15 +287,16 @@ Sint32 fdEngineRun(Sint32 entrance)
                 }
                 else if (state->aButton != 0)
                 {
-                    // Examine the actor or metatile ahead, or open the menu if neither has a
-                    // script.
+                    // Examine the actor or metatile ahead, or open the menu if
+                    // neither has a script.
                     Sint32 object;
 
                     mnAreaNameWindowHideStub();
-                    object = fdFindNearbyTalkTarget(MainRoutineStateWork.leaderActorId);
-                    // mode, done with, holds whether there is something to talk to, then the
-                    // metatile behavior ahead.
-                    mode   = 0;
+                    object = fdFindNearbyTalkTarget(
+                        MainRoutineStateWork.leaderActorId);
+                    // mode, done with, holds whether there is something to talk
+                    // to, then the metatile behavior ahead.
+                    mode = 0;
                     if (object != -1)
                     {
                         mode = fdFindActorTalkCue(object) != 0;
@@ -305,13 +323,15 @@ Sint32 fdEngineRun(Sint32 entrance)
                 }
                 else if (state->fieldMenu != 0)
                 {
-                    // The field menu (in debug mode, B + Select opens the debug flag editor).
+                    // The field menu (in debug mode, B + Select opens the debug
+                    // flag editor).
                     mnAreaNameWindowHideStub();
                     fdLeaderStopMoving();
                     sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                     fdWorldMapFreeze();
                     gmFlagSetStub(FLAG_MENU_OPEN);
-                    if (DebugMode != 0 && (PerData & KEY_B) != 0 && (PerData & KEY_SELECT) != 0)
+                    if (DebugMode != 0 && (PerData & KEY_B) != 0
+                        && (PerData & KEY_SELECT) != 0)
                     {
                         mnDebugFlagEditorRunStub();
                     }
@@ -361,8 +381,8 @@ Sint32 fdEngineRun(Sint32 entrance)
                 }
                 else if (state->pauseMenu != 0)
                 {
-                    // The Pause menu (in debug mode, B opens the debug scene select and L the
-                    // palette editor).
+                    // The Pause menu (in debug mode, B opens the debug scene
+                    // select and L the palette editor).
                     sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                     fdLeaderStopMoving();
                     fdWorldMapFreeze();
@@ -384,13 +404,15 @@ Sint32 fdEngineRun(Sint32 entrance)
                     {
                         fdEndBusyAndReveal();
                         mnAreaNameWindowHideStub();
-                        MainRoutineStateWork.returnMusic = sySoundGetCurrentBGMStub();
+                        MainRoutineStateWork.returnMusic =
+                            sySoundGetCurrentBGMStub();
                         if (gmFlagGetStub(FLAG_IN_BATTLE_ARENA) == 0)
                         {
-                            // With fewer than PAUSE_MENU_VRAM_BLOCKS of the sprite VRAM blocks
-                            // free, sprite drawing stays suspended while the menu runs, and a tick
-                            // passes so that the field's sprites give their VRAM back before it
-                            // opens.
+                            // With fewer than PAUSE_MENU_VRAM_BLOCKS of the
+                            // sprite VRAM blocks free, sprite drawing stays
+                            // suspended while the menu runs, and a tick passes
+                            // so that the field's sprites give their VRAM back
+                            // before it opens.
                             ACTOR_SYSTEM_STATE *system = ActorSystemStateWork;
                             Uint8              *owner  = VramCacheBlockOwners;
                             Sint32              free   = 0;
@@ -412,7 +434,8 @@ Sint32 fdEngineRun(Sint32 entrance)
                         else
                         {
                             // "The Pause menu is not available now."
-                            mnFieldMessageShowStub(MsgFieldPauseUnavailable, FIELD_MESSAGE_ZOOM);
+                            mnFieldMessageShowStub(MsgFieldPauseUnavailable,
+                                                   FIELD_MESSAGE_ZOOM);
                         }
                     }
                     fdWorldMapUnfreeze();
@@ -421,16 +444,18 @@ Sint32 fdEngineRun(Sint32 entrance)
                 }
             }
 
-            // Hand the leader back to the player, as climbing, carried through the air (only a key
-            // check runs), on the World Map or walking, and run the walking update until the next
-            // request.
+            // Hand the leader back to the player, as climbing, carried through
+            // the air (only a key check runs), on the World Map or walking, and
+            // run the walking update until the next request.
             gmFlagClearStub(FLAG_FIELD_HANDLING_REQUESTS);
             actor = state->actors[MainRoutineStateWork.leaderActorId];
             if (actor != NULL)
             {
-                if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_AIRBORNE)
+                if (MainRoutineStateWork.movementMode
+                    == LEADER_MOVEMENT_AIRBORNE)
                     fdActorStartKeyCheckStub(actor);
-                else if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_CLIMB)
+                else if (MainRoutineStateWork.movementMode
+                         == LEADER_MOVEMENT_CLIMB)
                     fdActorStartMoveByKeysStub(actor);
                 else if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
                     fdActorStartWorldMapControlStub(actor);
@@ -442,7 +467,10 @@ Sint32 fdEngineRun(Sint32 entrance)
                 sySynch(1);
                 actor = state->actors[MainRoutineStateWork.leaderActorId];
                 if (DebugMode == 0 || gmFlagGetStub(FLAG_DEBUG_STEPS_OFF) == 0)
-                    fdUpdateWalking(actor->layer, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+                    fdUpdateWalking(actor->layer,
+                                    actor->x.fixed,
+                                    actor->y.fixed,
+                                    actor->z.fixed);
             } while (fdCountRequests() == 0);
         }
     }
@@ -458,10 +486,11 @@ done:
     return result;
 }
 
-// Returns the metatile behavior of the map metatile 16 pixels ahead of the party leader when there
-// is something to search there: a fixed search spot (METATILE_BEHAVIOR_JAR to
-// METATILE_BEHAVIOR_WELL) whose ground is level with the leader or up to 64 pixels above it, or a
-// behavior the scene has an examine cue for. Returns 0 otherwise.
+// Returns the metatile behavior of the map metatile 16 pixels ahead of the
+// party leader when there is something to search there: a fixed search spot
+// (METATILE_BEHAVIOR_JAR to METATILE_BEHAVIOR_WELL) whose ground is level with
+// the leader or up to 64 pixels above it, or a behavior the scene has an
+// examine cue for. Returns 0 otherwise.
 Sint32 fdActorGetCueMetatileAheadOfCurrent(void)
 {
     FIELD_STATE           *state;
@@ -482,9 +511,10 @@ Sint32 fdActorGetCueMetatileAheadOfCurrent(void)
         probePos.vector.x = leader->x.fixed;
         probePos.vector.y = leader->y.fixed;
         probePos.vector.z = leader->z.fixed;
-        syVectorAddPolarOffset(toFIXED(16), leader->facing, probePos.coordinates);
-        // World Map metatile tiles are 32 pixels square, 32 to a row; map metatiles 16 pixels
-        // square, 128 to a row, four bytes each.
+        syVectorAddPolarOffset(
+            toFIXED(16), leader->facing, probePos.coordinates);
+        // World Map metatile tiles are 32 pixels square, 32 to a row; map
+        // metatiles 16 pixels square, 128 to a row, four bytes each.
         if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
         {
             metatile = RamMetatileTiles
@@ -494,19 +524,24 @@ Sint32 fdActorGetCueMetatileAheadOfCurrent(void)
         }
         else
         {
-            Uint8 *metatiles = (Uint8 *)grid->layers[MAPGRID_LAYER_GROUND].metatiles;
+            Uint8 *metatiles =
+                (Uint8 *)grid->layers[MAPGRID_LAYER_GROUND].metatiles;
 
-            metatile         = metatiles
-                     + (((probePos.vector.x / toFIXED(MAPGRID_METATILE_PIXELS))
-                         + ((probePos.vector.z / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE))
-                        << 2);
+            metatile =
+                metatiles
+                + (((probePos.vector.x / toFIXED(MAPGRID_METATILE_PIXELS))
+                    + ((probePos.vector.z / toFIXED(MAPGRID_METATILE_PIXELS))
+                       * MAPGRID_SIZE))
+                   << 2);
         }
         behavior = metatile[2];
-        if (behavior >= METATILE_BEHAVIOR_JAR && behavior <= METATILE_BEHAVIOR_WELL)
+        if (behavior >= METATILE_BEHAVIOR_JAR
+            && behavior <= METATILE_BEHAVIOR_WELL)
         {
-            groundHeight =
-                fdMapGridGetTerrainHeightStub(leader->layer, probePos.vector.x, probePos.vector.z);
-            if (groundHeight >= leader->y.fixed && groundHeight <= leader->y.fixed + toFIXED(64))
+            groundHeight = fdMapGridGetTerrainHeightStub(
+                leader->layer, probePos.vector.x, probePos.vector.z);
+            if (groundHeight >= leader->y.fixed
+                && groundHeight <= leader->y.fixed + toFIXED(64))
             {
                 result = behavior;
             }
@@ -519,9 +554,9 @@ Sint32 fdActorGetCueMetatileAheadOfCurrent(void)
     return result;
 }
 
-// Places the party at the entrance it came in by (the first matching entry, or the scene's first
-// one) unless it keeps its position, and sets the map's scroll bounds, at least a screen (240 x 160
-// pixels) wide and tall.
+// Places the party at the entrance it came in by (the first matching entry, or
+// the scene's first one) unless it keeps its position, and sets the map's
+// scroll bounds, at least a screen (240 x 160 pixels) wide and tall.
 void fdApplyEntrance(void)
 {
     MAP_GRID_SCROLL_STATE *grid          = MapGridState[0];
@@ -532,7 +567,8 @@ void fdApplyEntrance(void)
     for (; entranceEntry->entrance != -1; entranceEntry++)
     {
         if (entranceEntry->entrance == entrance
-            && (entranceEntry->requiredFlag == -1 || gmFlagGetStub(entranceEntry->requiredFlag)))
+            && (entranceEntry->requiredFlag == -1
+                || gmFlagGetStub(entranceEntry->requiredFlag)))
         {
             foundEntrance = 1;
             break;

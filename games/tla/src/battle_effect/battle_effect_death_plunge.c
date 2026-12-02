@@ -1,33 +1,38 @@
-// Death Plunge and Death Leap, the user's leap at a foe. Part of battle_effect.c.
+// Death Plunge and Death Leap, the user's leap at a foe. Part of
+// battle_effect.c.
 
 #define DEATH_PLUNGE_TICKS           96
-// The plunge strikes: the target flashes, the user flashes and the damage shows.
+// The plunge strikes: the target flashes, the user flashes and the damage
+// shows.
 #define DEATH_PLUNGE_STRIKE_TICK     54
 // Both land the right way up, and Death Leap's rings start to fade.
 #define DEATH_PLUNGE_LAND_TICK       64
-// Two ticks after the strike the ring of flashes, or Death Leap's bursts and rings, start.
+// Two ticks after the strike the ring of flashes, or Death Leap's bursts and
+// rings, start.
 #define DEATH_PLUNGE_BURST_TICK      56
 // How far toward the target the user runs, in hundredths of the way.
 #define DEATH_PLUNGE_RUN_PERCENT     90
 // The flashes thrown in a ring after the strike.
 #define DEATH_PLUNGE_RING_FLASHES    16
 
-// Death Leap's bursts, given a countdown that sets out four a tick, of which the first
-// DEATH_LEAP_BURSTS fly from the target; each shows FlashBurstSheet's six pictures for four ticks
-// apiece as it rises.
+// Death Leap's bursts, given a countdown that sets out four a tick, of which
+// the first DEATH_LEAP_BURSTS fly from the target; each shows FlashBurstSheet's
+// six pictures for four ticks apiece as it rises.
 #define DEATH_LEAP_BURST_SLOTS       32
 #define DEATH_LEAP_BURSTS            16
 #define DEATH_LEAP_BURST_TICKS       (6 * 4)
-// Death Leap's two rings of light, FireRingTexture a quarter turn apart, swell from a quarter of
-// their size by an eighth a tick (one shifted left by DEATH_LEAP_RING_GROWTH_SHIFT is an eighth of
-// toFIXED(1)) and fade DEATH_LEAP_RING_FADE levels a tick from DEATH_PLUNGE_LAND_TICK.
+// Death Leap's two rings of light, FireRingTexture a quarter turn apart, swell
+// from a quarter of their size by an eighth a tick (one shifted left by
+// DEATH_LEAP_RING_GROWTH_SHIFT is an eighth of toFIXED(1)) and fade
+// DEATH_LEAP_RING_FADE levels a tick from DEATH_PLUNGE_LAND_TICK.
 #define DEATH_LEAP_RINGS             2
 #define DEATH_LEAP_RING_GROWTH_SHIFT 13
 #define DEATH_LEAP_RING_FADE         4
 
-// The user runs at the first target, both leap and turn upside down, and on the hit they bounce
-// apart in a white flash while a ring of flashes swells into a ball of fire over them. Death Leap
-// draws in violet: bursts fly up from the target and two rings of light swell over it.
+// The user runs at the first target, both leap and turn upside down, and on the
+// hit they bounce apart in a white flash while a ring of flashes swells into a
+// ball of fire over them. Death Leap draws in violet: bursts fly up from the
+// target and two rings of light swell over it.
 //
 // Abilities: Death Plunge, Death Leap.
 void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
@@ -59,8 +64,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     state  = RamHeapSlots->battleEffect;
     canvas = RamHeapSlots->battleCanvas;
 
-    // Set up the canvas, the flash sprite sheet, the rings' texture and a clipped blitter keeping
-    // the brighter; Death Leap takes violet colours.
+    // Set up the canvas, the flash sprite sheet, the rings' texture and a
+    // clipped blitter keeping the brighter; Death Leap takes violet colours.
     btEffectStartCanvasLayer(0);
     btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET, state->sheet, 1, 1);
     pixels = RamMapMetatileBuffer;
@@ -71,13 +76,16 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
                          syResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_F),
                          SHEET_PALETTE_BYTES);
         state->transferValue = CANVAS_FADE_HALF;
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
         REG_BLDALPHA = EFFECT_BLEND_ADD;
     }
     else
     {
-        EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+        EFFECT_SET_TRANSFER(
+            state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     }
     state->transferMode = CANVAS_COPY_AND_FADE;
     draw[0]             = RamHeapSlots->ramCode;
@@ -89,8 +97,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     user         = userObject->object;
     target       = targetObject->object;
     percent      = DEATH_PLUNGE_RUN_PERCENT;
-    x            = user->x.fixed + percent * (target->x.fixed - user->x.fixed) / 100;
-    z            = user->z.fixed + percent * (target->z.fixed - user->z.fixed) / 100;
+    x = user->x.fixed + percent * (target->x.fixed - user->x.fixed) / 100;
+    z = user->z.fixed + percent * (target->z.fixed - user->z.fixed) / 100;
     userHeight   = btUnitGetEffectHeightStub(args->user);
     targetHeight = btUnitGetEffectHeightStub(args->targets[0]);
     btEffectPosProjectBattler(args->targets[0], &targetScreen);
@@ -123,10 +131,12 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
             target->y.fixed += targetHeight;
         }
 
-        // The target flashes and both bounce; the user heads back towards the middle of the field.
+        // The target flashes and both bounce; the user heads back towards the
+        // middle of the field.
         if (frame == DEATH_PLUNGE_STRIKE_TICK)
         {
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 10);
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 10);
             target->velocityY   = toFIXED(8);
             target->gravity     = BATTLE_UNIT_GRAVITY;
             user->velocityY     = toFIXED(5);
@@ -145,7 +155,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
             SET_VECTOR(point, user->x.fixed, user->y.fixed, user->z.fixed);
             btEffectPosProjectPoint(point, &screen);
             screen.x >>= 1;
-            if (frame == DEATH_PLUNGE_STRIKE_TICK || frame == DEATH_PLUNGE_STRIKE_TICK + 1)
+            if (frame == DEATH_PLUNGE_STRIKE_TICK
+                || frame == DEATH_PLUNGE_STRIKE_TICK + 1)
                 draw[0](canvas,
                         state->sheet,
                         screen.x - FLASH_BURST_WIDTH / 2,
@@ -157,8 +168,10 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != DEATH_PLUNGE_RING_FLASHES; i++)
                 {
                     Sint32 angle = i * (TRIG_TURN / DEATH_PLUNGE_RING_FLASHES);
-                    Sint32 rx    = screen.x + (FIXEDtoINT(sySin(angle) * (frame - 46) * 2));
-                    Sint32 ry    = (FIXEDtoINT(syCos(angle) * (frame - 46) * 2)) - frame + 100;
+                    Sint32 rx = screen.x
+                              + (FIXEDtoINT(sySin(angle) * (frame - 46) * 2));
+                    Sint32 ry = (FIXEDtoINT(syCos(angle) * (frame - 46) * 2))
+                              - frame + 100;
 
                     draw[0](canvas,
                             state->sheet
@@ -196,14 +209,17 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != DEATH_LEAP_BURSTS; i++)
             {
                 burst = &state->particles[i];
-                if (burst->variant >= 0 && burst->variant < DEATH_LEAP_BURST_TICKS)
+                if (burst->variant >= 0
+                    && burst->variant < DEATH_LEAP_BURST_TICKS)
                 {
-                    draw[0](canvas,
-                            state->sheet + burst->variant / 4 * PICTURE_BYTES(FLASH_BURST),
-                            FIXED_INTEGER_PART(burst->x) - FLASH_BURST_WIDTH / 2,
-                            FIXED_INTEGER_PART(burst->y) - FLASH_BURST_HEIGHT / 2,
-                            FLASH_BURST_WIDTH,
-                            FLASH_BURST_HEIGHT);
+                    draw[0](
+                        canvas,
+                        state->sheet
+                            + burst->variant / 4 * PICTURE_BYTES(FLASH_BURST),
+                        FIXED_INTEGER_PART(burst->x) - FLASH_BURST_WIDTH / 2,
+                        FIXED_INTEGER_PART(burst->y) - FLASH_BURST_HEIGHT / 2,
+                        FLASH_BURST_WIDTH,
+                        FLASH_BURST_HEIGHT);
                     btParticleAdvanceWithGravity2D(burst, 62, -toFIXED(1) / 8);
                 }
                 burst->variant++;
@@ -217,12 +233,14 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
             model    = btRenderAllocateModelList(1);
             if (frame >= DEATH_PLUNGE_BURST_TICK)
             {
-                FIXED scale = ((frame - DEATH_PLUNGE_BURST_TICK) << DEATH_LEAP_RING_GROWTH_SHIFT)
-                            + toFIXED(1) / 4;
+                FIXED  scale = ((frame - DEATH_PLUNGE_BURST_TICK)
+                                << DEATH_LEAP_RING_GROWTH_SHIFT)
+                             + toFIXED(1) / 4;
                 Sint32 shade = 0;
 
                 if (frame >= DEATH_PLUNGE_LAND_TICK)
-                    shade = (DEATH_PLUNGE_LAND_TICK - frame) * DEATH_LEAP_RING_FADE;
+                    shade =
+                        (DEATH_PLUNGE_LAND_TICK - frame) * DEATH_LEAP_RING_FADE;
                 if (shade > MODEL_SHADE_INVISIBLE)
                 {
                     Sint32 angle;
@@ -239,11 +257,14 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
                          angle += DEGtoANG(90), i++)
                     {
                         syInitMatrix();
-                        syTranslate(INTtoFIXED(targetScreen.x / 2 - 64), toFIXED(32), 0);
+                        syTranslate(INTtoFIXED(targetScreen.x / 2 - 64),
+                                    toFIXED(32),
+                                    0);
                         syScale(scale, scale, scale);
                         syRotZ(angle);
                         syRotX(-TRIG_TURN / 16);
-                        btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
+                        btRenderTransformVertices(
+                            BattleEffectGroundSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
                     }
                 }
@@ -259,7 +280,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
             user->scaleY     = -user->scaleY;
             user->y.fixed   -= userHeight;
             target->y.fixed -= targetHeight;
-            // The user takes its first animation, a party member's stance between turns.
+            // The user takes its first animation, a party member's stance
+            // between turns.
             fdActorSelectAnimationStub(user, POSE_STILL);
         }
         if (frame == DEATH_PLUNGE_STRIKE_TICK)

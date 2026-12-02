@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_SCENE_LEMURIAN_SHIP_H
 #define ALCHEMY_SCENE_LEMURIAN_SHIP_H
 
-// The Lemurian Ship's rooms: their tables, doors and set-ups, and the pillar Lift raises.
+// The Lemurian Ship's rooms: their tables, doors and set-ups, and the pillar
+// Lift raises.
 
 #include "types.h"
 #include "scene/scene.h"

@@ -1,15 +1,16 @@
-// The party's sprites, placing a scene's actors, and the actor table. Part of field_engine.c.
+// The party's sprites, placing a scene's actors, and the actor table. Part of
+// field_engine.c.
 
 enum
 {
-    // DJINN_PER_ELEMENT flags per element: the Djinn flags are 48 to 127, their hiding flags the
-    // next 80.
+    // DJINN_PER_ELEMENT flags per element: the Djinn flags are 48 to 127, their
+    // hiding flags the next 80.
     DJINN_FLAG_COUNT = ELEMENT_COUNT * DJINN_PER_ELEMENT
 };
 
-// A placement row's sprite: below PLACEMENT_PARTY_COUNT a party member, who keeps that actor id;
-// one up to PLACEMENT_SPRITE_MAX takes the next free slot, and one above it, which no table names,
-// takes the slot of the row before.
+// A placement row's sprite: below PLACEMENT_PARTY_COUNT a party member, who
+// keeps that actor id; one up to PLACEMENT_SPRITE_MAX takes the next free slot,
+// and one above it, which no table names, takes the slot of the row before.
 #define PLACEMENT_PARTY_COUNT 8
 #define PLACEMENT_SPRITE_MAX  9989
 // A placement's character after the party: the ship.
@@ -18,9 +19,10 @@ enum
 // The ids fdActorLookup answers: more than the FIELD_ACTOR_COUNT slots.
 #define LOOKUP_ID_COUNT       192
 
-// Picks the sprite a scene placement's character id shows: the ship (PLACEMENT_SHIP) is
-// SPRITE_WINGED_SHIP_SMALL on the world map and SPRITE_WINGED_SHIP elsewhere, each one's flying
-// picture once FLAG_SHIP_FLIES is set.
+// Picks the sprite a scene placement's character id shows: the ship
+// (PLACEMENT_SHIP) is SPRITE_WINGED_SHIP_SMALL on the world map and
+// SPRITE_WINGED_SHIP elsewhere, each one's flying picture once FLAG_SHIP_FLIES
+// is set.
 Sint32 fdPartyGetCharacterSprite(Sint32 character)
 {
     Sint32 sprite;
@@ -45,8 +47,8 @@ UNUSED void fdActorReservedNoOperation(void)
 {
 }
 
-// Creates the actors of a scene's actor placement table (ended by sprite -1), and records the table
-// among the scene's tables.
+// Creates the actors of a scene's actor placement table (ended by sprite -1),
+// and records the table among the scene's tables.
 void fdScriptSpawnActorTable(ACTOR_PLACE *entry, Sint32 slot)
 {
     FIELD_STATE *state      = RamHeapSlots->fieldState;
@@ -85,29 +87,34 @@ void fdScriptSpawnActorTable(ACTOR_PLACE *entry, Sint32 slot)
         {
             Sint32 element = (condition - FLAG_DJINN_FIRST) / DJINN_PER_ELEMENT;
 
-            // The last flag of an element stands for the Djinni the scene chose for it, numbered
-            // from 1; with none chosen the actor is left out.
-            if ((condition - FLAG_DJINN_FIRST) % DJINN_PER_ELEMENT == DJINN_PER_ELEMENT - 1)
+            // The last flag of an element stands for the Djinni the scene chose
+            // for it, numbered from 1; with none chosen the actor is left out.
+            if ((condition - FLAG_DJINN_FIRST) % DJINN_PER_ELEMENT
+                == DJINN_PER_ELEMENT - 1)
             {
-                Sint32 member = SceneLocalState[element + SCENE_STATE_CHOSEN_DJINN];
+                Sint32 member =
+                    SceneLocalState[element + SCENE_STATE_CHOSEN_DJINN];
 
                 if (member == 0)
                     continue;
-                condition = element * DJINN_PER_ELEMENT + member + FLAG_DJINN_FIRST - 1;
+                condition =
+                    element * DJINN_PER_ELEMENT + member + FLAG_DJINN_FIRST - 1;
                 if (!fdGameFlagIsConditionActive(condition))
                     continue;
             }
-            // fdDjinnResolvePending hides a Djinni after the party loses or flees.
+            // fdDjinnResolvePending hides a Djinni after the party loses or
+            // flees.
             if (state->mode != ACTOR_SYSTEM_WORLD_MAP
-                && !fdGameFlagIsConditionActive(condition + FLAG_DJINN_HIDING_FIRST
-                                                - FLAG_DJINN_FIRST))
+                && !fdGameFlagIsConditionActive(
+                    condition + FLAG_DJINN_HIDING_FIRST - FLAG_DJINN_FIRST))
                 continue;
         }
         spriteId = fdPartyGetCharacterSprite(entry->sprite);
         actor    = fdActorLookup(actorIndex);
         if (actor == NULL)
         {
-            // ACTOR_PLACEMENT_AT_SCENE_POINT: x is the number of a scene point to stand on.
+            // ACTOR_PLACEMENT_AT_SCENE_POINT: x is the number of a scene point
+            // to stand on.
             if (entry->flags & ACTOR_PLACEMENT_AT_SCENE_POINT)
             {
                 Sint32 pos[3];
@@ -120,9 +127,11 @@ void fdScriptSpawnActorTable(ACTOR_PLACE *entry, Sint32 slot)
             }
             else
             {
-                actor = fdActorCreateStub(spriteId, entry->x, entry->y, entry->z);
+                actor =
+                    fdActorCreateStub(spriteId, entry->x, entry->y, entry->z);
             }
-            // ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE: share the previous actor's sprite resource.
+            // ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE: share the previous actor's
+            // sprite resource.
             if (entry->flags & ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE)
             {
                 ACTOR *prev = fdActorLookup(actorIndex - 1);
@@ -146,14 +155,15 @@ void fdScriptSpawnActorTable(ACTOR_PLACE *entry, Sint32 slot)
         {
             if (entry->sprite == MainRoutineStateWork.leaderActorId)
                 continue;
-            fdActorSetPosAndResetMotionStub(actor, entry->x, entry->y, entry->z);
+            fdActorSetPosAndResetMotionStub(
+                actor, entry->x, entry->y, entry->z);
         }
         if (actor != NULL)
         {
             sprite = actor->sprite;
             fdActorSelectAnimationStub(actor, ANIM_STAND);
-            // Each layer starts its first picture 0 to 4 sixteenths of a tick apart, so actors
-            // placed together do not move in step.
+            // Each layer starts its first picture 0 to 4 sixteenths of a tick
+            // apart, so actors placed together do not move in step.
             if (actor->spriteStorageKind == ACTOR_SPRITE_ONE && sprite != NULL)
             {
                 for (i = 0; i < sprite->count; i++)
@@ -170,8 +180,8 @@ void fdScriptSpawnActorTable(ACTOR_PLACE *entry, Sint32 slot)
             fdActorSetMovementType(actor, entry->behavior);
             actor->homeX = actor->x.fixed / toFIXED(1);
             actor->homeZ = actor->z.fixed / toFIXED(1);
-            // An actor placement with a height is lifted half a pixel more and floats: it neither
-            // follows the ground nor falls.
+            // An actor placement with a height is lifted half a pixel more and
+            // floats: it neither follows the ground nor falls.
             if (actor->y.fixed != 0)
             {
                 actor->motionFlags  = ACTOR_FLOATS;
@@ -185,8 +195,8 @@ void fdScriptSpawnActorTable(ACTOR_PLACE *entry, Sint32 slot)
             }
             else
             {
-                actor->groundHeight =
-                    fdMapGridGetTerrainHeightStub(0, actor->x.fixed, actor->z.fixed);
+                actor->groundHeight = fdMapGridGetTerrainHeightStub(
+                    0, actor->x.fixed, actor->z.fixed);
                 actor->y.fixed += actor->groundHeight;
             }
             actor->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
@@ -195,8 +205,9 @@ void fdScriptSpawnActorTable(ACTOR_PLACE *entry, Sint32 slot)
     }
 }
 
-// Looks point id up in the map's scene points (its points.tsv, ended by id 0xff) and writes
-// its x and z, in 16.16 pixels, to position; returns 0, or -1 when the map has no such point.
+// Looks point id up in the map's scene points (its points.tsv, ended by id
+// 0xff) and writes its x and z, in 16.16 pixels, to position; returns 0, or -1
+// when the map has no such point.
 Sint32 fdScenePointGetPos(Sint32 id, FIXED *pos)
 {
     Uint8 *cursor = RamMapScenePoints;
@@ -217,8 +228,8 @@ Sint32 fdScenePointGetPos(Sint32 id, FIXED *pos)
     return -1;
 }
 
-// Releases the actor in slot actorIndex of the field state's table, if there is one, and empties
-// the slot.
+// Releases the actor in slot actorIndex of the field state's table, if there is
+// one, and empties the slot.
 void fdActorReleaseAtIndex(Uint32 actorIndex)
 {
     FIELD_STATE *state = FieldStateWork;
@@ -233,9 +244,10 @@ void fdActorReleaseAtIndex(Uint32 actorIndex)
 
 Uint8 *fdSpriteAddAnimationStub(void *resource, Sint32 id);
 
-// Creates a scene's actors on entering it, as The Broken Seal's fdActorResetForLeader does: the
-// party leader where the main routine's state puts it, the scene's placement table from actor slot
-// 8, and the camera that follows the leader; it also chooses the leader's control mode.
+// Creates a scene's actors on entering it, as The Broken Seal's
+// fdActorResetForLeader does: the party leader where the main routine's state
+// puts it, the scene's placement table from actor slot 8, and the camera that
+// follows the leader; it also chooses the leader's control mode.
 void   fdActorResetForLeader(Sint32 table)
 {
     FIELD_STATE  *state;
@@ -291,19 +303,23 @@ void   fdActorResetForLeader(Sint32 table)
     else
     {
         MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
-        metatile = ((MAP_STATE *)RamHeapSlots->mapGrid)->layers[actor->layer].metatiles
-                 + ((actor->x.fixed / toFIXED(MAPGRID_METATILE_PIXELS))
-                    + ((actor->z.fixed / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE));
+        metatile =
+            ((MAP_STATE *)RamHeapSlots->mapGrid)->layers[actor->layer].metatiles
+            + ((actor->x.fixed / toFIXED(MAPGRID_METATILE_PIXELS))
+               + ((actor->z.fixed / toFIXED(MAPGRID_METATILE_PIXELS))
+                  * MAPGRID_SIZE));
         above = metatile - MAPGRID_SIZE;
-        if (MainRoutineStateWork.y != 0 && (metatile->attributeB & MAP_METATILE_CLIMBABLE)
+        if (MainRoutineStateWork.y != 0
+            && (metatile->attributeB & MAP_METATILE_CLIMBABLE)
             && (above->attributeB & MAP_METATILE_CLIMBABLE))
         {
-            MainRoutineStateWork.movementMode = LEADER_MOVEMENT_KEYS;
-            height = fdMapGridGetTerrainHeightStub(0, actor->x.fixed, actor->z.fixed - toFIXED(16))
-                   - toFIXED(32);
-            actor->y.fixed      += height;
-            actor->groundHeight  = actor->y.fixed;
-            actor->motionFlags   = 0;
+            MainRoutineStateWork.movementMode  = LEADER_MOVEMENT_KEYS;
+            height                             = fdMapGridGetTerrainHeightStub(
+                                                     0, actor->x.fixed, actor->z.fixed - toFIXED(16))
+                                               - toFIXED(32);
+            actor->y.fixed                    += height;
+            actor->groundHeight                = actor->y.fixed;
+            actor->motionFlags                 = 0;
             fdActorSetSpriteFlagsStub(actor, 0);
             fdActorSelectAnimationStub(actor, ANIM_LEADER_CLING);
         }
@@ -313,7 +329,8 @@ void   fdActorResetForLeader(Sint32 table)
     {
         ACTOR *stand = state->actors[ACTOR_FIRST_PLACED];
 
-        SET_ACTOR_POSITION(stand, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+        SET_ACTOR_POSITION(
+            stand, actor->x.fixed, actor->y.fixed, actor->z.fixed);
         stand->groundHeight = actor->groundHeight;
         stand->facing       = actor->facing;
         actor->x.fixed      = 0;
@@ -321,16 +338,18 @@ void   fdActorResetForLeader(Sint32 table)
         actor               = stand;
     }
 
-    camera = fdActorCreateStub(
-        ACTOR_CREATE_KIND(ACTOR_CREATE_NO_SPRITE), actor->x.fixed, actor->y.fixed, actor->z.fixed);
+    camera = fdActorCreateStub(ACTOR_CREATE_KIND(ACTOR_CREATE_NO_SPRITE),
+                               actor->x.fixed,
+                               actor->y.fixed,
+                               actor->z.fixed);
     camera->groundHeight = actor->groundHeight;
     fdActorStartCameraStub(camera, actor);
-    // On the World Map the leader takes a second layer, kept undrawn until fdActorMoveOnWorldMap
-    // draws it in a forest.
+    // On the World Map the leader takes a second layer, kept undrawn until
+    // fdActorMoveOnWorldMap draws it in a forest.
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        SPR_ANIMATION *secondLayer =
-            (SPR_ANIMATION *)fdSpriteAddAnimationStub(actor->sprite, SPRITE_WORLD_MAP_FOREST_COVER);
+        SPR_ANIMATION *secondLayer = (SPR_ANIMATION *)fdSpriteAddAnimationStub(
+            actor->sprite, SPRITE_WORLD_MAP_FOREST_COVER);
 
         secondLayer->colorMode = SPRITE_COLOR_HIDDEN;
         secondLayer->priority  = SPRITE_LAYER_NOT_DRAWN;
@@ -339,8 +358,8 @@ void   fdActorResetForLeader(Sint32 table)
     state->camera                                = camera;
 }
 
-// Returns the slot after the last placed actor (8 when there is none), or -1 when the last slot is
-// occupied.
+// Returns the slot after the last placed actor (8 when there is none), or -1
+// when the last slot is occupied.
 Sint32 fdActorFindLastActiveId(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -361,8 +380,8 @@ Sint32 fdActorFindLastActiveId(void)
 #define FLAG_IN_VIEW     0x164 // kept clear, so a placement using it appears
 #define FLAG_OUT_OF_VIEW 0x165 // kept set, so a placement using it does not
 
-// Gives each actor placement with condition 0 a condition saying whether it lies within the map's
-// view bounds, so that only those inside appear.
+// Gives each actor placement with condition 0 a condition saying whether it
+// lies within the map's view bounds, so that only those inside appear.
 void fdAssignViewFlags(VIEWED_PLACEMENT *entry)
 {
     MAP_STATE *view = RamHeapSlots->mapGrid;
@@ -382,7 +401,8 @@ void fdAssignViewFlags(VIEWED_PLACEMENT *entry)
         }
         x = entry->x;
         z = entry->z;
-        if (view->minX <= x && x <= view->maxX && view->minZ <= z && z <= view->maxZ)
+        if (view->minX <= x && x <= view->maxX && view->minZ <= z
+            && z <= view->maxZ)
             entry->condition = FLAG_IN_VIEW;
         else
             entry->condition = FLAG_OUT_OF_VIEW;
@@ -407,8 +427,8 @@ ACTOR *fdActorLookup(Uint32 actorId)
 
     if (actorId > LOOKUP_ID_COUNT - 1)
         return NULL;
-    // UB: ids from FIELD_ACTOR_COUNT to LOOKUP_ID_COUNT - 1 read past actors[], into the field
-    // state's requests; UBFIX returns NULL for them.
+    // UB: ids from FIELD_ACTOR_COUNT to LOOKUP_ID_COUNT - 1 read past actors[],
+    // into the field state's requests; UBFIX returns NULL for them.
 #if FIX_ACTOR_LOOKUP_PAST_TABLE
     if (actorId > FIELD_ACTOR_COUNT - 1)
         return NULL;
@@ -416,8 +436,8 @@ ACTOR *fdActorLookup(Uint32 actorId)
     return state->actors[actorId];
 }
 
-// Saves up to 32 actors into SnapshotObjects, with each one's slot, animation, sprite flags and
-// priority, so that they can be put back.
+// Saves up to 32 actors into SnapshotObjects, with each one's slot, animation,
+// sprite flags and priority, so that they can be put back.
 void fdActorTableSnapshot(void)
 {
     ACTOR *copy        = SnapshotObjects;
@@ -466,7 +486,8 @@ void fdActorTableSnapshot(void)
         *indices++ = ACTOR_SNAPSHOT_EMPTY;
 }
 
-// Puts back the actors the snapshot saved, and moves the camera to the party leader's height.
+// Puts back the actors the snapshot saved, and moves the camera to the party
+// leader's height.
 void fdActorRestore(void)
 {
     ACTOR  *copy        = SnapshotObjects;
@@ -491,7 +512,8 @@ void fdActorRestore(void)
         if (actor != NULL)
         {
             sprite = actor->sprite;
-            syDMAXCopy(copy, actor, DMA_COPY_WORDS(sizeof(ACTOR) / 4), REG_DMA3);
+            syDMAXCopy(
+                copy, actor, DMA_COPY_WORDS(sizeof(ACTOR) / 4), REG_DMA3);
             actor->sprite = sprite;
             fdActorSelectAnimationStub(actor, *animations);
             fdActorSetSpriteFlagsStub(actor, *spriteFlags);
@@ -500,10 +522,10 @@ void fdActorRestore(void)
             sprite->shadow.priority = priority;
             if (index == fdPartyGetLeaderActor())
             {
-                camera               = FieldStateWork->camera;
-                view                 = ((MAP_STATE *)RamHeapSlots->mapGrid)->origin;
-                y                    = actor->y.fixed;
-                camera->x.fixed      = actor->x.fixed;
+                camera          = FieldStateWork->camera;
+                view            = ((MAP_STATE *)RamHeapSlots->mapGrid)->origin;
+                y               = actor->y.fixed;
+                camera->x.fixed = actor->x.fixed;
                 camera->groundHeight = y;
                 camera->y.fixed      = y;
                 camera->z.fixed      = actor->z.fixed;

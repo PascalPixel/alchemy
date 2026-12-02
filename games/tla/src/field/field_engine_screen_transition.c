@@ -1,64 +1,69 @@
-// The screen transitions: windows that close over the screen or open it, line by line, and the
-// dissolve. Part of field_engine.c.
+// The screen transitions: windows that close over the screen or open it, line
+// by line, and the dissolve. Part of field_engine.c.
 
-// A window transition's value: from 0, the screen covered, it opens to TRANSITION_OPEN and closes
-// again to TRANSITION_CLOSED; a mode draws the opening half and the closing half mirrored.
+// A window transition's value: from 0, the screen covered, it opens to
+// TRANSITION_OPEN and closes again to TRANSITION_CLOSED; a mode draws the
+// opening half and the closing half mirrored.
 #define TRANSITION_OPEN             32
 #define TRANSITION_CLOSED           64
-// The widest a line's window reaches from the left edge in WINDOW_TRANSITION_NOISE: WIN0H's right
-// edge is a byte.
+// The widest a line's window reaches from the left edge in
+// WINDOW_TRANSITION_NOISE: WIN0H's right edge is a byte.
 #define TRANSITION_NOISE_EDGE_MAX   255
-// WINDOW_TRANSITION_RIPPLE measures a line further than this from its centre as this far.
+// WINDOW_TRANSITION_RIPPLE measures a line further than this from its centre as
+// this far.
 #define TRANSITION_RIPPLE_LINES_MAX 120
 // ScreenTransitionEdgeOffsets' entries, the ripple's period in lines.
 #define TRANSITION_EDGE_OFFSETS     32
-// Where the centre-line transition puts its two lines once they meet: below the screen, so no
-// switch happens.
+// Where the centre-line transition puts its two lines once they meet: below the
+// screen, so no switch happens.
 #define CENTER_LINE_HIDDEN_FIRST    200
 #define CENTER_LINE_HIDDEN_SECOND   250
 // The colour the dissolve covers the screen in, the window palette's last.
 #define DISSOLVE_COVER_COLOR        15
-// REG_WINOUT's high byte, what the sprite window shows, which a window transition keeps as it was.
+// REG_WINOUT's high byte, what the sprite window shows, which a window
+// transition keeps as it was.
 #define WINOUT_WINOBJ_MASK          0xff00
 
 // Keeps a line's window edges on the screen, 0 to DISPLAY_WIDTH.
-#define CLAMP_SPAN_TO_SCREEN(left, right)                                                          \
-    {                                                                                              \
-        if (left < 0)                                                                              \
-            left = 0;                                                                              \
-        if (right < 0)                                                                             \
-            right = 0;                                                                             \
-        if (left > DISPLAY_WIDTH)                                                                  \
-            left = DISPLAY_WIDTH;                                                                  \
-        if (right > DISPLAY_WIDTH)                                                                 \
-            right = DISPLAY_WIDTH;                                                                 \
+#define CLAMP_SPAN_TO_SCREEN(left, right)                                      \
+    {                                                                          \
+        if (left < 0)                                                          \
+            left = 0;                                                          \
+        if (right < 0)                                                         \
+            right = 0;                                                         \
+        if (left > DISPLAY_WIDTH)                                              \
+            left = DISPLAY_WIDTH;                                              \
+        if (right > DISPLAY_WIDTH)                                             \
+            right = DISPLAY_WIDTH;                                             \
     }
-// Writes every line's window edges for an ellipse round (centerX, centerY) whose half-width on a
-// line dy from its centre is sqrt(r * r - squash * dy * dy), with r * r in radiusSquaredFixed
-// (squash in 16.16).
-#define WRITE_ELLIPSE_LINES(squash)                                                                \
-    for (i = 0; i < DISPLAY_HEIGHT; i++)                                                           \
-    {                                                                                              \
-        value            = i - centerY;                                                            \
-        horizontalExtent = sySquartIWRAM(radiusSquaredFixed - value * value * (squash)) >> 8;      \
-        left             = centerX - horizontalExtent;                                             \
-        right            = centerX + horizontalExtent;                                             \
-        CLAMP_SPAN_TO_SCREEN(left, right);                                                         \
-        scanlineData[0]  = (left << 8) + right;                                                    \
-        scanlineData    += 2;                                                                      \
+// Writes every line's window edges for an ellipse round (centerX, centerY)
+// whose half-width on a line dy from its centre is sqrt(r * r - squash * dy *
+// dy), with r * r in radiusSquaredFixed (squash in 16.16).
+#define WRITE_ELLIPSE_LINES(squash)                                            \
+    for (i = 0; i < DISPLAY_HEIGHT; i++)                                       \
+    {                                                                          \
+        value = i - centerY;                                                   \
+        horizontalExtent =                                                     \
+            sySquartIWRAM(radiusSquaredFixed - value * value * (squash)) >> 8; \
+        left  = centerX - horizontalExtent;                                    \
+        right = centerX + horizontalExtent;                                    \
+        CLAMP_SPAN_TO_SCREEN(left, right);                                     \
+        scanlineData[0]  = (left << 8) + right;                                \
+        scanlineData    += 2;                                                  \
     }
 
-// Each VBlank, before drawing: turns windows 0 and 1 on, writes the first four values of the shown
-// page into WININ, WINOUT, WIN0H and WIN1H, and has DMA 0 copy the rest into WIN0H and WIN1H one
-// word each HBlank, so that every line of the screen gets its own window edges.
+// Each VBlank, before drawing: turns windows 0 and 1 on, writes the first four
+// values of the shown page into WININ, WINOUT, WIN0H and WIN1H, and has DMA 0
+// copy the rest into WIN0H and WIN1H one word each HBlank, so that every line
+// of the screen gets its own window edges.
 void fdEffectStartWindowHBlankDMA(void)
 {
     SCREEN_TRANSITION_STATE *state         = RamHeapSlots->screenTransition;
     Uint16                  *scanlineData  = state->pages[state->page];
     volatile Uint16         *dma0          = REG_DMA0;
 
-    // Stop the previous transfer before priming the first line's registers; dma0[5] is the
-    // channel's control, REG_DMA0CNT_H.
+    // Stop the previous transfer before priming the first line's registers;
+    // dma0[5] is the channel's control, REG_DMA0CNT_H.
     dma0[5]                               &= ~DMA_START_TIMING_DRQ_REPEAT;
     dma0[5]                               &= ~DMA_ENABLE;
     (void)dma0[5];
@@ -70,12 +75,16 @@ void fdEffectStartWindowHBlankDMA(void)
     IO_WRITE16(WIN_RANGE(0, DISPLAY_HEIGHT), &REG_WIN0V);
     IO_WRITE16(WIN_RANGE(0, DISPLAY_HEIGHT), &REG_WIN1V);
     // HBlank repeats one word: both horizontal window bounds for the next line.
-    syDMAXCopy(scanlineData, (void *)&REG_WIN0H, DMA_HBLANK_WORD_PER_LINE, (volatile Uint32 *)dma0);
+    syDMAXCopy(scanlineData,
+               (void *)&REG_WIN0H,
+               DMA_HBLANK_WORD_PER_LINE,
+               (volatile Uint32 *)dma0);
 }
 
-// Each tick of a window transition: advances its value toward its end (and at the end turns the
-// windows off, or moves to the next mode), then builds the next page of window edges, WININ and
-// WINOUT first and then a (left << 8 | right) pair for each of the 160 lines.
+// Each tick of a window transition: advances its value toward its end (and at
+// the end turns the windows off, or moves to the next mode), then builds the
+// next page of window edges, WININ and WINOUT first and then a (left << 8 |
+// right) pair for each of the 160 lines.
 void fdScreenTransitionUpdateScanlineTable(void)
 {
     MAP_STATE               *map   = RamHeapSlots->mapGrid;
@@ -109,13 +118,15 @@ void fdScreenTransitionUpdateScanlineTable(void)
             if (state->nextMode == 0)
             {
                 if (state->end == TRANSITION_CLOSED)
-                    REG_DISPCNT &= ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON
-                                     | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);
+                    REG_DISPCNT &=
+                        ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON
+                          | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);
                 else
                     REG_DISPCNT &= ~(DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);
                 if (REG_DISPCNT & DISPCNT_OBJWIN_ON)
-                    REG_WINOUT |= WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
-                                | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ;
+                    REG_WINOUT |= WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1
+                                | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3
+                                | WINOUT_WIN01_OBJ;
                 syCloseEvent(fdEffectStartWindowHBlankDMA);
                 syCloseEvent(fdScreenTransitionUpdateScanlineTable);
                 {
@@ -133,7 +144,8 @@ void fdScreenTransitionUpdateScanlineTable(void)
         {
             state->value =
                 state->start
-                + syIntegerDivide((state->end - state->start) * ++state->step, state->duration);
+                + syIntegerDivide((state->end - state->start) * ++state->step,
+                                  state->duration);
         }
     }
 
@@ -153,7 +165,7 @@ void fdScreenTransitionUpdateScanlineTable(void)
             value = ScreenTransitionBarWidths[value];
             for (i = 0; i < DISPLAY_HEIGHT; i++)
             {
-                leftEdge         = (syRandom() * (DISPLAY_WIDTH + 1 - value)) >> 16;
+                leftEdge = (syRandom() * (DISPLAY_WIDTH + 1 - value)) >> 16;
                 scanlineData[0]  = ((leftEdge << 8) | (leftEdge + value));
                 scanlineData    += 2;
             }
@@ -189,9 +201,9 @@ void fdScreenTransitionUpdateScanlineTable(void)
                     }
                     else
                     {
-                        // A slant: the left edge goes from x0 to x1 and the right from y0 to y1
-                        // over the span's lines, held in radiusSquaredFixed and delta, left and
-                        // right.
+                        // A slant: the left edge goes from x0 to x1 and the
+                        // right from y0 to y1 over the span's lines, held in
+                        // radiusSquaredFixed and delta, left and right.
                         radiusSquaredFixed = span->x0;
                         left               = span->y0;
                         delta              = span->x1;
@@ -199,7 +211,9 @@ void fdScreenTransitionUpdateScanlineTable(void)
                         for (k = 0; k < lineCount; k++)
                         {
                             scanlineData[0] =
-                                ((radiusSquaredFixed + (delta - radiusSquaredFixed) * k / lineCount)
+                                ((radiusSquaredFixed
+                                  + (delta - radiusSquaredFixed) * k
+                                        / lineCount)
                                  << 8)
                                 + (left + (right - left) * k / lineCount);
                             scanlineData += 2;
@@ -221,8 +235,8 @@ void fdScreenTransitionUpdateScanlineTable(void)
                 *scanlineData++ = TRANSITION_SHOW_ALL;
                 *scanlineData++ = WINOUT_WIN01_BG0;
             }
-            // Each line's window runs from the left edge to 16 pixels per step of progress plus up
-            // to 15 at random.
+            // Each line's window runs from the left edge to 16 pixels per step
+            // of progress plus up to 15 at random.
             value &= TRANSITION_OPEN - 1;
             for (i = 0; i < DISPLAY_HEIGHT; i++)
             {
@@ -244,16 +258,19 @@ void fdScreenTransitionUpdateScanlineTable(void)
                 *scanlineData++ = TRANSITION_SHOW_ALL;
                 value           = TRANSITION_CLOSED - value;
             }
-            // A circle about the screen's centre whose radius grows 5 pixels a step, to 160 at
-            // TRANSITION_OPEN; each line's edges are clamped to the screen.
+            // A circle about the screen's centre whose radius grows 5 pixels a
+            // step, to 160 at TRANSITION_OPEN; each line's edges are clamped to
+            // the screen.
             value              *= 5;
             radiusSquaredFixed  = toFIXED(value * value);
             for (i = 0; i < DISPLAY_HEIGHT; i++)
             {
-                value            = i - DISPLAY_HEIGHT / 2;
-                horizontalExtent = sySquartIWRAM(radiusSquaredFixed - toFIXED(value * value)) >> 8;
-                left             = DISPLAY_WIDTH / 2 - horizontalExtent;
-                right            = horizontalExtent + DISPLAY_WIDTH / 2;
+                value = i - DISPLAY_HEIGHT / 2;
+                horizontalExtent =
+                    sySquartIWRAM(radiusSquaredFixed - toFIXED(value * value))
+                    >> 8;
+                left  = DISPLAY_WIDTH / 2 - horizontalExtent;
+                right = horizontalExtent + DISPLAY_WIDTH / 2;
                 CLAMP_SPAN_TO_SCREEN(left, right);
                 scanlineData[0]  = (left << 8) + right;
                 scanlineData    += 2;
@@ -272,12 +289,13 @@ void fdScreenTransitionUpdateScanlineTable(void)
                 *scanlineData++ = TRANSITION_SHOW_ALL;
                 *scanlineData++ = WINOUT_WIN01_BG0;
             }
-            // Even lines' windows grow from the left edge and odd lines' from the right, across the
-            // screen over TRANSITION_OPEN steps.
-            value = (Uint32)(DISPLAY_WIDTH * (value & (TRANSITION_OPEN - 1))) >> 5;
+            // Even lines' windows grow from the left edge and odd lines' from
+            // the right, across the screen over TRANSITION_OPEN steps.
+            value =
+                (Uint32)(DISPLAY_WIDTH * (value & (TRANSITION_OPEN - 1))) >> 5;
             for (i = 0; i < DISPLAY_HEIGHT; i += 2)
             {
-                oppositeEdges    = ((DISPLAY_WIDTH - value) << 8) + DISPLAY_WIDTH;
+                oppositeEdges = ((DISPLAY_WIDTH - value) << 8) + DISPLAY_WIDTH;
                 scanlineData[0]  = value;
                 scanlineData[2]  = oppositeEdges;
                 scanlineData    += 4;
@@ -288,14 +306,16 @@ void fdScreenTransitionUpdateScanlineTable(void)
         {
             Sint32 ax;
 
-            ax              = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
-            cameraY         = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
-            // Centred on the leader's place on screen, 16 pixels above its feet.
-            actor           = fdActorLookup(fdPartyGetLeaderActor());
-            centerX         = (actor->x.fixed - ax) / toFIXED(1);
-            centerY         = ((actor->z.fixed - actor->y.fixed) - cameraY) / toFIXED(1) - 16;
-            // This mode writes the two masks and folds the progress the other way round from
-            // WINDOW_TRANSITION_LEADER.
+            ax      = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+            cameraY = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
+            // Centred on the leader's place on screen, 16 pixels above its
+            // feet.
+            actor   = fdActorLookup(fdPartyGetLeaderActor());
+            centerX = (actor->x.fixed - ax) / toFIXED(1);
+            centerY =
+                ((actor->z.fixed - actor->y.fixed) - cameraY) / toFIXED(1) - 16;
+            // This mode writes the two masks and folds the progress the other
+            // way round from WINDOW_TRANSITION_LEADER.
             *scanlineData++ = state->outsideLayers;
             *scanlineData++ = state->insideLayers;
             value           = state->value;
@@ -319,9 +339,9 @@ void fdScreenTransitionUpdateScanlineTable(void)
             cameraX  = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
             cameraY8 = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
         }
-            // Centred on state->centerX and centerY; each line's edges move out by
-            // ScreenTransitionEdgeOffsets, indexed two entries a line and one a tick, so the
-            // outline ripples.
+            // Centred on state->centerX and centerY; each line's edges move out
+            // by ScreenTransitionEdgeOffsets, indexed two entries a line and
+            // one a tick, so the outline ripples.
             centerX         = (state->centerX - cameraX) / toFIXED(1);
             centerY         = (state->centerY - cameraY8) / toFIXED(1) - 16;
             k               = -centerY * 2 + TickCount;
@@ -342,10 +362,11 @@ void fdScreenTransitionUpdateScanlineTable(void)
                 if (delta > TRANSITION_RIPPLE_LINES_MAX)
                     delta = TRANSITION_RIPPLE_LINES_MAX;
                 delta *= delta;
-                horizontalExtent =
-                    sySquartIWRAM(radiusSquaredFixed - delta * 3 * (toFIXED(1) / 2)) >> 8;
-                left  = centerX - horizontalExtent;
-                right = centerX + horizontalExtent;
+                horizontalExtent = sySquartIWRAM(radiusSquaredFixed
+                                                 - delta * 3 * (toFIXED(1) / 2))
+                                >> 8;
+                left             = centerX - horizontalExtent;
+                right            = centerX + horizontalExtent;
                 if (left < right)
                 {
                     value  = k & (TRANSITION_EDGE_OFFSETS - 1);
@@ -370,11 +391,12 @@ void fdScreenTransitionUpdateScanlineTable(void)
         {
             Sint32 ax;
 
-            ax              = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
-            cameraY         = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
-            actor           = fdActorLookup(fdPartyGetLeaderActor());
-            centerX         = (actor->x.fixed - ax) / toFIXED(1);
-            centerY         = ((actor->z.fixed - actor->y.fixed) - cameraY) / toFIXED(1) - 16;
+            ax      = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+            cameraY = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
+            actor   = fdActorLookup(fdPartyGetLeaderActor());
+            centerX = (actor->x.fixed - ax) / toFIXED(1);
+            centerY =
+                ((actor->z.fixed - actor->y.fixed) - cameraY) / toFIXED(1) - 16;
             *scanlineData++ = state->insideLayers;
             *scanlineData++ = state->outsideLayers;
             value           = state->value;
@@ -392,12 +414,14 @@ void fdScreenTransitionUpdateScanlineTable(void)
         {
             Sint32 ax;
 
-            ax              = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
-            cameraY         = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
-            actor           = fdActorLookup(fdPartyGetLeaderActor());
-            centerX         = (actor->x.fixed - ax) / toFIXED(1);
-            // Centred 8 pixels above the leader's feet, not 16 as in WINDOW_TRANSITION_LEADER.
-            centerY         = ((actor->z.fixed - actor->y.fixed) - cameraY) / toFIXED(1) - 8;
+            ax      = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+            cameraY = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
+            actor   = fdActorLookup(fdPartyGetLeaderActor());
+            centerX = (actor->x.fixed - ax) / toFIXED(1);
+            // Centred 8 pixels above the leader's feet, not 16 as in
+            // WINDOW_TRANSITION_LEADER.
+            centerY =
+                ((actor->z.fixed - actor->y.fixed) - cameraY) / toFIXED(1) - 8;
             *scanlineData++ = state->insideLayers;
             *scanlineData++ = state->outsideLayers;
             value           = state->value;
@@ -417,7 +441,8 @@ void fdScreenTransitionUpdateScanlineTable(void)
     state->page ^= 1;
 }
 
-// Starts window transition mode at value 0, with no duration: the caller moves it.
+// Starts window transition mode at value 0, with no duration: the caller moves
+// it.
 void fdScreenTransitionStartWindowHeld(Sint32 mode)
 {
     SCREEN_TRANSITION_STATE *state =
@@ -432,28 +457,30 @@ void fdScreenTransitionStartWindowHeld(Sint32 mode)
     sySetEvent(fdEffectStartWindowHBlankDMA, EVENT_PASS_VBLANK - 10);
 }
 
-// Unused: suspends the window transition's two events. Nothing calls it, by name, stub call entry
-// or table.
+// Unused: suspends the window transition's two events. Nothing calls it, by
+// name, stub call entry or table.
 UNUSED void fdScreenTransitionSuspendCallbacks(void)
 {
     sySuspendEvent(&fdScreenTransitionUpdateScanlineTable);
     sySuspendEvent(&fdEffectStartWindowHBlankDMA);
 }
 
-// Allocates the screen transition state (HEAP_SLOT_SCREEN_TRANSITION) and clears it.
+// Allocates the screen transition state (HEAP_SLOT_SCREEN_TRANSITION) and
+// clears it.
 SCREEN_TRANSITION_STATE *fdScreenTransitionAllocateAndClearState(void)
 {
     SCREEN_TRANSITION_STATE *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SCREEN_TRANSITION, sizeof(*state));
+    state =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_SCREEN_TRANSITION, sizeof(*state));
     DMA_FILL32(0, state, sizeof(*state));
     return state;
 }
 
-// Fades the screen in over ticks ticks. mode is a SCENE_TRANSITION: its high byte an
-// SCREEN_TRANSITION_STYLE (from black, from the backdrop colour, a window transition whose low byte
-// is an WINDOW_TRANSITION_MODE, a dissolve, or opening from the centre line, which a non-zero low
-// byte makes flicker).
+// Fades the screen in over ticks ticks. mode is a SCENE_TRANSITION: its high
+// byte an SCREEN_TRANSITION_STYLE (from black, from the backdrop colour, a
+// window transition whose low byte is an WINDOW_TRANSITION_MODE, a dissolve, or
+// opening from the centre line, which a non-zero low byte makes flicker).
 void fdScreenTransitionStart(Sint32 mode, Sint32 ticks)
 {
     MAP_VIEW_STATE *display;
@@ -474,22 +501,26 @@ void fdScreenTransitionStart(Sint32 mode, Sint32 ticks)
             fdPaletteFadeSetSource(PALETTE_TINT_FROM_SOURCE, PLTT_BACKDROP);
             fdPaletteFadeStartInterpolation(ticks);
             sySynch(1);
-            IO_WRITE_QUEUE_PUSH(
-                (Uint32)&REG_DISPCNT, REG_DISPCNT | display->dispcnt, IO_WRITE_HALFWORD);
+            IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
+                                REG_DISPCNT | display->dispcnt,
+                                IO_WRITE_HALFWORD);
             fdPaletteFadeSetBackdrop(0);
             return;
         case TRANSITION_WINDOW:
         {
-            SCREEN_TRANSITION_STATE *state = fdScreenTransitionAllocateAndClearState();
-            state->mode                    = variant;
-            state->value                   = 0;
-            state->insideLayers            = WININ_WIN0_ALL;
-            state->outsideLayers           = (REG_WINOUT & WINOUT_WINOBJ_MASK) | WINOUT_WIN01_BG0;
+            SCREEN_TRANSITION_STATE *state =
+                fdScreenTransitionAllocateAndClearState();
+            state->mode         = variant;
+            state->value        = 0;
+            state->insideLayers = WININ_WIN0_ALL;
+            state->outsideLayers =
+                (REG_WINOUT & WINOUT_WINOBJ_MASK) | WINOUT_WIN01_BG0;
             sySetEvent(fdScreenTransitionUpdateScanlineTable, EVENT_PASS_TICK);
             sySetEvent(fdEffectStartWindowHBlankDMA, EVENT_PASS_VBLANK - 10);
             sySynch(1);
-            IO_WRITE_QUEUE_PUSH(
-                (Uint32)&REG_DISPCNT, REG_DISPCNT | display->dispcnt, IO_WRITE_HALFWORD);
+            IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
+                                REG_DISPCNT | display->dispcnt,
+                                IO_WRITE_HALFWORD);
             state->start    = 0;
             state->end      = TRANSITION_OPEN;
             state->duration = ticks;
@@ -498,14 +529,16 @@ void fdScreenTransitionStart(Sint32 mode, Sint32 ticks)
         }
         case TRANSITION_DISSOLVE:
         {
-            SCREEN_TRANSITION_STATE *state = fdScreenTransitionAllocateAndClearState();
-            state->mode                    = variant;
-            state->value                   = TRANSITION_OPEN;
+            SCREEN_TRANSITION_STATE *state =
+                fdScreenTransitionAllocateAndClearState();
+            state->mode  = variant;
+            state->value = TRANSITION_OPEN;
             fdScreenTransitionFillTilemapAndColorTile(DISSOLVE_COVER_COLOR);
             sySynch(1);
             sySetEvent(fdScreenTransitionUpdateDissolve, EVENT_PASS_TICK);
-            IO_WRITE_QUEUE_PUSH(
-                (Uint32)&REG_DISPCNT, REG_DISPCNT | display->dispcnt, IO_WRITE_HALFWORD);
+            IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
+                                REG_DISPCNT | display->dispcnt,
+                                IO_WRITE_HALFWORD);
             state->start    = 0;
             state->end      = TRANSITION_OPEN;
             state->duration = ticks;
@@ -542,10 +575,13 @@ void fdScreenTransitionStart(Sint32 mode, Sint32 ticks)
             break;
         }
     }
-    IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT, REG_DISPCNT | display->dispcnt, IO_WRITE_HALFWORD);
+    IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
+                        REG_DISPCNT | display->dispcnt,
+                        IO_WRITE_HALFWORD);
 }
 
-// Fades the screen out over ticks ticks, as fdScreenTransitionStart fades it in.
+// Fades the screen out over ticks ticks, as fdScreenTransitionStart fades it
+// in.
 void fdScreenTransitionFinish(Sint32 mode, Sint32 ticks)
 {
     Sint32 variant;
@@ -565,11 +601,13 @@ void fdScreenTransitionFinish(Sint32 mode, Sint32 ticks)
             break;
         case TRANSITION_WINDOW:
         {
-            SCREEN_TRANSITION_STATE *state = fdScreenTransitionAllocateAndClearState();
-            state->mode                    = variant;
-            state->value                   = TRANSITION_OPEN;
-            state->insideLayers            = WININ_WIN0_ALL;
-            state->outsideLayers           = (REG_WINOUT & WINOUT_WINOBJ_MASK) | WINOUT_WIN01_BG0;
+            SCREEN_TRANSITION_STATE *state =
+                fdScreenTransitionAllocateAndClearState();
+            state->mode         = variant;
+            state->value        = TRANSITION_OPEN;
+            state->insideLayers = WININ_WIN0_ALL;
+            state->outsideLayers =
+                (REG_WINOUT & WINOUT_WINOBJ_MASK) | WINOUT_WIN01_BG0;
             sySetEvent(fdScreenTransitionUpdateScanlineTable, EVENT_PASS_TICK);
             sySetEvent(fdEffectStartWindowHBlankDMA, EVENT_PASS_VBLANK - 10);
             sySynch(1);
@@ -581,9 +619,10 @@ void fdScreenTransitionFinish(Sint32 mode, Sint32 ticks)
         }
         case TRANSITION_DISSOLVE:
         {
-            SCREEN_TRANSITION_STATE *state = fdScreenTransitionAllocateAndClearState();
-            state->mode                    = variant;
-            state->value                   = TRANSITION_OPEN;
+            SCREEN_TRANSITION_STATE *state =
+                fdScreenTransitionAllocateAndClearState();
+            state->mode  = variant;
+            state->value = TRANSITION_OPEN;
             fdScreenTransitionFillTilemapAndColorTile(0);
             sySynch(1);
             sySetEvent(fdScreenTransitionUpdateDissolve, EVENT_PASS_TICK);
@@ -595,9 +634,10 @@ void fdScreenTransitionFinish(Sint32 mode, Sint32 ticks)
         }
         case TRANSITION_CENTRE_LINE:
         {
-            SCREEN_TRANSITION_STATE *state = fdScreenTransitionAllocateAndClearState();
+            SCREEN_TRANSITION_STATE *state =
+                fdScreenTransitionAllocateAndClearState();
 
-            state->centreLine              = 1;
+            state->centreLine = 1;
             if (variant == CENTRE_LINE_STEADY)
             {
                 sySetEvent(fdScreenTransitionUpdate, EVENT_PASS_TICK);
@@ -621,8 +661,8 @@ void fdScreenTransitionFinish(Sint32 mode, Sint32 ticks)
     }
 }
 
-// Returns 1 while fdScreenTransitionUpdateScanline is the HBlank handler, that is, while a
-// centre-line transition runs.
+// Returns 1 while fdScreenTransitionUpdateScanline is the HBlank handler, that
+// is, while a centre-line transition runs.
 Bool fdScreenTransitionIsScanlineActive(void)
 {
     if (IrqHandlers[IRQ_HBLANK] == fdScreenTransitionUpdateScanline)
@@ -630,9 +670,12 @@ Bool fdScreenTransitionIsScanlineActive(void)
     return FALSE;
 }
 
-// Clears the map's display-control bits for backgrounds 3, 2 and 1 (DISPCNT_BG3_ON, DISPCNT_BG2_ON
-// and DISPCNT_BG1_ON) for each argument that is set.
-void fdScreenTransitionHideBackgrounds(Sint32 clearBg3, Sint32 clearBg2, Sint32 clearBg1)
+// Clears the map's display-control bits for backgrounds 3, 2 and 1
+// (DISPCNT_BG3_ON, DISPCNT_BG2_ON and DISPCNT_BG1_ON) for each argument that is
+// set.
+void fdScreenTransitionHideBackgrounds(Sint32 clearBg3,
+                                       Sint32 clearBg2,
+                                       Sint32 clearBg1)
 {
     MAP_STATE *state;
 
@@ -654,9 +697,9 @@ void fdScreenTransitionHideBackgrounds(Sint32 clearBg3, Sint32 clearBg2, Sint32 
     }
 }
 
-// Each tick of the centre-line transition: moves the value toward its end and sets the two lines
-// where the screen switches between shown and blank; at the end the map draws its usual three extra
-// tiles again.
+// Each tick of the centre-line transition: moves the value toward its end and
+// sets the two lines where the screen switches between shown and blank; at the
+// end the map draws its usual three extra tiles again.
 void fdScreenTransitionUpdate(void)
 {
     SCREEN_TRANSITION_STATE *state;
@@ -685,7 +728,7 @@ void fdScreenTransitionUpdate(void)
             Sint32 value;
 
             state->step++;
-            value        = syIntegerDivide(delta * state->step, state->duration);
+            value = syIntegerDivide(delta * state->step, state->duration);
             state->value = state->start + value;
         }
     }
@@ -732,7 +775,7 @@ void fdScreenTransitionUpdateFromCenter(void)
             Sint32 edgeOffset;
 
             state->step++;
-            edgeOffset   = syIntegerDivide(delta * state->step, state->duration);
+            edgeOffset = syIntegerDivide(delta * state->step, state->duration);
             state->value = state->start + edgeOffset;
         }
     }
@@ -759,14 +802,18 @@ void fdScreenTransitionUpdateFromCenter(void)
 typedef enum SCREEN_TRANSITION_IRQ_PHASE
 {
     DISPLAY_TRANSITION_IRQ_WAIT_SCREEN = 0, // waits for a line on screen
-    DISPLAY_TRANSITION_IRQ_WAIT_EITHER = 1, // Waits for whichever edge line comes first
-    DISPLAY_TRANSITION_IRQ_WAIT_SECOND = 2, // The first line has passed: waits for the second
-    DISPLAY_TRANSITION_IRQ_WAIT_FIRST  = 3, // The second line has passed: waits for the first
+    DISPLAY_TRANSITION_IRQ_WAIT_EITHER = 1, // Waits for whichever edge line
+                                            // comes first
+    DISPLAY_TRANSITION_IRQ_WAIT_SECOND = 2, // The first line has passed: waits
+                                            // for the second
+    DISPLAY_TRANSITION_IRQ_WAIT_FIRST  = 3, // The second line has passed: waits
+                                            // for the first
     DISPLAY_TRANSITION_IRQ_DONE        = 9
 } SCREEN_TRANSITION_IRQ_PHASE;
 
-// The HBlank interrupt of the centre-line transition: switches the display to DISPCNT_MODE_2
-// (nothing shown) at the first line and back to DISPCNT_MODE_0 at the second.
+// The HBlank interrupt of the centre-line transition: switches the display to
+// DISPCNT_MODE_2 (nothing shown) at the first line and back to DISPCNT_MODE_0
+// at the second.
 void fdScreenTransitionUpdateScanline(void)
 {
     Uint32          scanline = REG_VCOUNT;
@@ -780,7 +827,8 @@ again:
         case DISPLAY_TRANSITION_IRQ_WAIT_FIRST:
             if (scanline >= state->irqFirstLine)
             {
-                REG_DISPCNT     = (REG_DISPCNT & (Uint16)~DISPCNT_MODE_MASK) | DISPCNT_MODE_2;
+                REG_DISPCNT =
+                    (REG_DISPCNT & (Uint16)~DISPCNT_MODE_MASK) | DISPCNT_MODE_2;
                 state->irqPhase = DISPLAY_TRANSITION_IRQ_DONE;
             }
             break;
@@ -794,7 +842,8 @@ again:
         case DISPLAY_TRANSITION_IRQ_WAIT_EITHER:
             if (scanline >= state->irqFirstLine)
             {
-                REG_DISPCNT = (REG_DISPCNT & (Uint16)~DISPCNT_MODE_MASK) | DISPCNT_MODE_2;
+                REG_DISPCNT =
+                    (REG_DISPCNT & (Uint16)~DISPCNT_MODE_MASK) | DISPCNT_MODE_2;
                 state->irqPhase++;
                 goto again;
             }
@@ -815,11 +864,12 @@ again:
     }
 }
 
-// Each tick of the dissolve: moves the value toward its end and sets two more of the solid tile's
-// 64 pixels, in the order of ScreenTransitionDitherTable: to colour 0 while the screen opens
-// (values up to TRANSITION_OPEN clear the cover fdScreenTransitionStart filled with
-// DISSOLVE_COVER_COLOR), and to DISSOLVE_COVER_COLOR while it closes (values after it fill the
-// clear tile fdScreenTransitionFinish starts from).
+// Each tick of the dissolve: moves the value toward its end and sets two more
+// of the solid tile's 64 pixels, in the order of ScreenTransitionDitherTable:
+// to colour 0 while the screen opens (values up to TRANSITION_OPEN clear the
+// cover fdScreenTransitionStart filled with DISSOLVE_COVER_COLOR), and to
+// DISSOLVE_COVER_COLOR while it closes (values after it fill the clear tile
+// fdScreenTransitionFinish starts from).
 void fdScreenTransitionUpdateDissolve(void)
 {
     SCREEN_TRANSITION_DISSOLVE_STATE *state =
@@ -847,7 +897,9 @@ void fdScreenTransitionUpdateDissolve(void)
             Sint32 delta = state->end - state->start;
 
             state->step++;
-            state->value = state->start + syIntegerDivide(delta * state->step, state->duration);
+            state->value =
+                state->start
+                + syIntegerDivide(delta * state->step, state->duration);
         }
     }
 
@@ -859,8 +911,9 @@ void fdScreenTransitionUpdateDissolve(void)
     ditherIndex = (ditherIndex & (TRANSITION_OPEN - 1)) * 2;
     for (i = 0; i <= 1; i++)
     {
-        Uint8  pixelIndex = ScreenTransitionDitherTable[ditherIndex & (8 * 8 - 1)];
-        Uint8 *tileByte   = &state->solidTilePixels[pixelIndex >> 1];
+        Uint8 pixelIndex =
+            ScreenTransitionDitherTable[ditherIndex & (8 * 8 - 1)];
+        Uint8 *tileByte = &state->solidTilePixels[pixelIndex >> 1];
 
         if (pixelIndex & 1)
             *tileByte = (*tileByte & 0x0f) | (colorIndex << 4);
@@ -874,8 +927,8 @@ void fdScreenTransitionUpdateDissolve(void)
                         DMA_COPY_WORDS(TILE_SIZE_4BPP / 4));
 }
 
-// Fills background screen block 4 with tile 0 in WINDOW_PALETTE and, unless color is -1, makes tile
-// 0 solid color.
+// Fills background screen block 4 with tile 0 in WINDOW_PALETTE and, unless
+// color is -1, makes tile 0 solid color.
 void fdScreenTransitionFillTilemapAndColorTile(Sint32 color)
 {
     SCREEN_TRANSITION_STATE *state = RamHeapSlots->screenTransition;
@@ -884,7 +937,8 @@ void fdScreenTransitionFillTilemapAndColorTile(Sint32 color)
                DISPLAY_TILE_HEIGHT * BG_SCREEN_WIDTH * sizeof(Uint16));
     if (color != -1)
     {
-        // A row of eight pixels is a word of eight nibbles; a tile is eight rows.
+        // A row of eight pixels is a word of eight nibbles; a tile is eight
+        // rows.
         Uint32  pattern = 0;
         Sint32  i;
         Uint32 *tile;
@@ -893,17 +947,21 @@ void fdScreenTransitionFillTilemapAndColorTile(Sint32 color)
         tile = state->solidTile;
         for (i = 0; i < 8; i++)
             *tile++ = pattern;
-        syDMAXCopy(
-            state->solidTile, BG_CHAR_BLOCK(0), DMA_COPY_WORDS(TILE_SIZE_4BPP / 4), REG_DMA3);
+        syDMAXCopy(state->solidTile,
+                   BG_CHAR_BLOCK(0),
+                   DMA_COPY_WORDS(TILE_SIZE_4BPP / 4),
+                   REG_DMA3);
     }
 }
 
-// Starts a dissolve of the given mode, its value held at 0, and waits two seconds.
+// Starts a dissolve of the given mode, its value held at 0, and waits two
+// seconds.
 void fdScreenTransitionStartDissolveHeld(Sint32 mode)
 {
     SCREEN_TRANSITION_STATE *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SCREEN_TRANSITION, sizeof(*state));
+    state =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_SCREEN_TRANSITION, sizeof(*state));
     DMA_FILL32(0, state, sizeof(*state));
     fdScreenTransitionFillTilemapAndColorTile(0);
     state->mode  = mode;

@@ -1,20 +1,20 @@
-// An action played: its targets, and how an attack, a cast, an item, a summon or a flight is
-// staged. Part of battle.c.
+// An action played: its targets, and how an attack, a cast, an item, a summon
+// or a flight is staged. Part of battle.c.
 
 #include "battle_internal.h"
 
-// A critical hit's zoom on the attacker and its target, in percent: from CRITICAL_ZOOM_START,
-// CRITICAL_ZOOM_GAIN more by the end of the run up.
+// A critical hit's zoom on the attacker and its target, in percent: from
+// CRITICAL_ZOOM_START, CRITICAL_ZOOM_GAIN more by the end of the run up.
 #define CRITICAL_ZOOM_START 100
 #define CRITICAL_ZOOM_GAIN  30
 
-// btStagingRunPlainAttack's flag for a miss: the target hops back and no effect plays. Nothing
-// calls the function, so its other flags are unknown.
+// btStagingRunPlainAttack's flag for a miss: the target hops back and no effect
+// plays. Nothing calls the function, so its other flags are unknown.
 #define PLAIN_ATTACK_MISSED 2
 
-// Plays one action of the turn, after delay ticks facing the party: the action is built and staged,
-// its end effects run and every unit returns to its spot. Returns 1 when the party got away, -1
-// when the unit is already down, else 0.
+// Plays one action of the turn, after delay ticks facing the party: the action
+// is built and staged, its end effects run and every unit returns to its spot.
+// Returns 1 when the party got away, -1 when the unit is already down, else 0.
 Sint32 btStagingDispatchAction(BATTLE_ACTION *request, Sint32 delay)
 {
     BATTLE_BACKGROUND_STATE *view;
@@ -38,8 +38,8 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION *request, Sint32 delay)
     if (unit->classId == CLASS_NONE)
         btAIChooseAction(request, 1);
 
-    // The camera eases back over 60 ticks, the background at full brightness, the far depth well
-    // past the battlefield.
+    // The camera eases back over 60 ticks, the background at full brightness,
+    // the far depth well past the battlefield.
     view               = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_BACKGROUND);
     view->ticks        = 60;
     battle             = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE);
@@ -65,18 +65,30 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION *request, Sint32 delay)
     {
         switch (battle->actionRun.staging)
         {
-            case STAGING_MESSAGES: btStagingRunMessages(&battle->actionRun, 0); break;
-            case STAGING_ATTACK  : btStagingRunAttack(&battle->actionRun, 0); break;
+            case STAGING_MESSAGES:
+                btStagingRunMessages(&battle->actionRun, 0);
+                break;
+            case STAGING_ATTACK:
+                btStagingRunAttack(&battle->actionRun, 0);
+                break;
             case STAGING_SUMMON:
                 btStagingRunFullScreen(&battle->actionRun, STAGING_HIDE_ACTOR);
                 break;
-            case STAGING_FULL_SCREEN: btStagingRunFullScreen(&battle->actionRun, 0); break;
-            case STAGING_CAST       : btStagingRunPsynergyCast(&battle->actionRun, CAST_PSYNERGY); break;
-            case STAGING_DJINNI     : btStagingRunPsynergyCast(&battle->actionRun, CAST_DJINNI); break;
+            case STAGING_FULL_SCREEN:
+                btStagingRunFullScreen(&battle->actionRun, 0);
+                break;
+            case STAGING_CAST:
+                btStagingRunPsynergyCast(&battle->actionRun, CAST_PSYNERGY);
+                break;
+            case STAGING_DJINNI:
+                btStagingRunPsynergyCast(&battle->actionRun, CAST_DJINNI);
+                break;
             case STAGING_ENEMY_CAST:
                 btStagingRunPsynergyCast(&battle->actionRun, CAST_ENEMY);
                 break;
-            case STAGING_ITEM: btStagingRunItem(&battle->actionRun, 0, request); break;
+            case STAGING_ITEM:
+                btStagingRunItem(&battle->actionRun, 0, request);
+                break;
             case STAGING_FLEE:
                 if (btStagingRunFlee(&battle->actionRun) != 0)
                     fled = TRUE;
@@ -95,8 +107,8 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION *request, Sint32 delay)
         btHighlightSetModes(0, HIGHLIGHT_OFF);
     }
 
-    // The action's end, then every unit back to its spot. A party that fled skips this and the
-    // action's mark.
+    // The action's end, then every unit back to its spot. A party that fled
+    // skips this and the action's mark.
     btObjectDestroyAll();
     btUnitProcessActionEnd(&battle->actionRun);
     btObjectPut();
@@ -109,20 +121,24 @@ finish:
     return fled;
 }
 
-// Fills a battle effect command from an action run: its kind and strength, the user and the targets
-// still standing, or all of them for an effect that revives.
-UNREAD_RESULT btStagingBuildTargetList(BATTLE_ACTION_RUN *plan, BATTLE_EFFECT_PARM *args)
+// Fills a battle effect command from an action run: its kind and strength, the
+// user and the targets still standing, or all of them for an effect that
+// revives.
+UNREAD_RESULT btStagingBuildTargetList(BATTLE_ACTION_RUN  *plan,
+                                       BATTLE_EFFECT_PARM *args)
 {
     Sint32 count = 0;
     Sint32 i;
 
     args->prelude = 0;
     args->kind    = plan->battleEffect & EFFECT_ID_MASK;
-    args->variant = (plan->battleEffect & EFFECT_VARIANT_MASK) >> EFFECT_VARIANT_SHIFT;
-    args->user    = plan->unitId;
+    args->variant =
+        (plan->battleEffect & EFFECT_VARIANT_MASK) >> EFFECT_VARIANT_SHIFT;
+    args->user = plan->unitId;
     for (i = 0; i < plan->targetCount; i++)
     {
-        if (gmUnitGetStub(plan->targetIds[i])->hp != 0 || (plan->battleEffect & EFFECT_ON_DOWNED))
+        if (gmUnitGetStub(plan->targetIds[i])->hp != 0
+            || (plan->battleEffect & EFFECT_ON_DOWNED))
             args->targets[count++] = plan->targetIds[i];
     }
     if (count == 0)
@@ -135,20 +151,23 @@ UNREAD_RESULT btStagingBuildTargetList(BATTLE_ACTION_RUN *plan, BATTLE_EFFECT_PA
     args->range       = 1;
 }
 
-// Plays a unit's attempt to run: the party runs off one by one unless the roll failed ("But there's
-// no escape!"); an enemy gets away 7 times in 10. Returns 1 when the party got away.
+// Plays a unit's attempt to run: the party runs off one by one unless the roll
+// failed ("But there's no escape!"); an enemy gets away 7 times in 10. Returns
+// 1 when the party got away.
 Sint32 btStagingRunFlee(BATTLE_ACTION_RUN *plan)
 {
-    BATTLE_BACKGROUND_STATE *view          = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_BACKGROUND);
-    BATTLE_STATE            *battle        = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE);
-    Bool                     completed     = FALSE;
-    Sint32                   rollSucceeded = 0;
+    BATTLE_BACKGROUND_STATE *view =
+        HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_BACKGROUND);
+    BATTLE_STATE *battle        = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE);
+    Bool          completed     = FALSE;
+    Sint32        rollSucceeded = 0;
 
-    view->targetYaw                        = YAW_PARTY_ACTION;
-    view->busy                             = 1;
+    view->targetYaw             = YAW_PARTY_ACTION;
+    view->busy                  = 1;
     btHighlightSetModes(0, HIGHLIGHT_OFF);
 
-    // The party: each party member that can move runs, the last listed first, eight ticks apart.
+    // The party: each party member that can move runs, the last listed first,
+    // eight ticks apart.
     if (plan->unitId <= ALLY_MAX)
     {
         rollSucceeded = completed;
@@ -167,7 +186,8 @@ Sint32 btStagingRunFlee(BATTLE_ACTION_RUN *plan)
         else
         {
             Sint16 unitIds[UNIT_MAX];
-            Sint32 index = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, (Uint16 *)unitIds) - 1;
+            Sint32 index =
+                btUnitListLiving(BATTLE_SIDE_MASK_PARTY, (Uint16 *)unitIds) - 1;
 
             while (index != -1)
             {
@@ -206,9 +226,9 @@ Sint32 btStagingRunFlee(BATTLE_ACTION_RUN *plan)
     return completed;
 }
 
-// Plays a summon or a full-screen Psynergy: the unit glows in its element and the other side fades
-// out while the effect plays, then everyone fades back in. STAGING_HIDE_ACTOR hides the unit too,
-// as the summons do.
+// Plays a summon or a full-screen Psynergy: the unit glows in its element and
+// the other side fades out while the effect plays, then everyone fades back in.
+// STAGING_HIDE_ACTOR hides the unit too, as the summons do.
 Sint32 btStagingRunFullScreen(BATTLE_ACTION_RUN *plan, Sint32 mode)
 {
     Uint16               units[UNIT_MAX];
@@ -225,7 +245,8 @@ Sint32 btStagingRunFullScreen(BATTLE_ACTION_RUN *plan, Sint32 mode)
     void **slots = (void **)&BattleStateWork;
 #endif
 
-    // The camera turns to the acting unit's side for a staged effect, else to the usual view.
+    // The camera turns to the acting unit's side for a staged effect, else to
+    // the usual view.
     btStagingBuildTargetList(plan, &state.effect);
     userId   = plan->unitId;
     targetId = plan->targetIds[0];
@@ -327,16 +348,18 @@ Sint32 btStagingRunFullScreen(BATTLE_ACTION_RUN *plan, Sint32 mode)
         for (n = 0; n < plan->targetCount; n++)
             units[n] = plan->targetIds[n];
         units[n] = BATTLE_UNIT_LIST_END;
-        // Each target's colour modes are saved beside the effect command. XXX (no evidence): what
-        // for; nothing reads them back.
+        // Each target's colour modes are saved beside the effect command. XXX
+        // (no evidence): what for; nothing reads them back.
         for (i = 0; i != state.effect.targetCount; i++)
         {
             SPR   *animation;
             Uint32 child;
 
-            animation = btActorGetSprite(btObjectGet(state.effect.targets[i])->actor, 0);
+            animation = btActorGetSprite(
+                btObjectGet(state.effect.targets[i])->actor, 0);
             for (child = 0; child != animation->count - 1; child++)
-                state.savedAnimationParams[i][child] = animation->entries[child]->colorMode;
+                state.savedAnimationParams[i][child] =
+                    animation->entries[child]->colorMode;
         }
         // The side the battle effect plays on: the targets'.
         if (plan->battleEffect & EFFECT_SUMMON)
@@ -355,8 +378,8 @@ Sint32 btStagingRunFullScreen(BATTLE_ACTION_RUN *plan, Sint32 mode)
         }
         if (plan->battleEffect & EFFECT_OTHER_SIDE)
             state.effect.side ^= 1;
-        // The battle effect runs to its end while playback, an event, plays each target's outcome
-        // from the tick the blow lands.
+        // The battle effect runs to its end while playback, an event, plays
+        // each target's outcome from the tick the blow lands.
         sySetEvent(btPlaybackRun, EVENT_PASS_TICK);
         if (plan->battleEffect & EFFECT_SUMMON)
             btEffectRunSummonStub(&state.effect);
@@ -365,7 +388,8 @@ Sint32 btStagingRunFullScreen(BATTLE_ACTION_RUN *plan, Sint32 mode)
         btPlaybackWaitForReady();
     }
 
-    // Everyone back: the faded units fade in over 16 ticks and every colour mode is cleared.
+    // Everyone back: the faded units fade in over 16 ticks and every colour
+    // mode is cleared.
     btObjectPut();
     count      = btUnitListIds(BATTLE_SIDE_MASK_BOTH, units);
     REG_BLDCNT = BLEND_SPRITES_OVER_ALL;
@@ -388,8 +412,8 @@ Sint32 btStagingRunFullScreen(BATTLE_ACTION_RUN *plan, Sint32 mode)
     return 0;
 }
 
-// Clears the highlights, then applies the action to each target in turn and plays its events; with
-// no target, only waits for the player.
+// Clears the highlights, then applies the action to each target in turn and
+// plays its events; with no target, only waits for the player.
 UNREAD_RESULT btStagingRunMessages(BATTLE_ACTION_RUN *plan, Sint32 unused)
 {
     Sint32 targetIndex;
@@ -410,9 +434,9 @@ UNREAD_RESULT btStagingRunMessages(BATTLE_ACTION_RUN *plan, Sint32 unused)
     sySynch(1);
 }
 
-// Plays an attack: the attacker runs up to its first target and the blow lands. A miss makes the
-// target hop back ("nimbly dodges the blow"); a critical hit zooms in on the pair with only the two
-// of them shown.
+// Plays an attack: the attacker runs up to its first target and the blow lands.
+// A miss makes the target hop back ("nimbly dodges the blow"); a critical hit
+// zooms in on the pair with only the two of them shown.
 Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
 {
     BATTLE_STAGING_STATE     state;
@@ -436,7 +460,8 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
     {
         BATTLE_ACTION_RUN *savedPlan = plan;
 
-        // FAKEMATCH(dead): plan cleared and restored under tests that do nothing.
+        // FAKEMATCH(dead): plan cleared and restored under tests that do
+        // nothing.
         if (view)
             plan = NULL;
         if (view)
@@ -469,7 +494,8 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
     btStagingBuildTargetList(plan, &state.effect);
     // Severe Blow drops the status window's PP row while it plays.
     if (state.effect.kind == EFFECT_ID_SEVERE_BLOW)
-        mnPartyStatusDrawStub(BattleStateWork->partyStatus & ~PARTY_STATUS_SHOW_PP);
+        mnPartyStatusDrawStub(BattleStateWork->partyStatus
+                              & ~PARTY_STATUS_SHOW_PP);
 
     unit = gmUnitGetStub(state.effect.user);
     // DEAD: the first target, fetched and not used; the ROM keeps the call.
@@ -477,14 +503,17 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
     critical  = plan->targetCritical[0];
     missed    = plan->targetMultiplier[0] == 0;
 
-    // The run up lasts as long as the first picture of the attacker's POSE_LEAP, with the hop its
-    // battle sprite gives.
+    // The run up lasts as long as the first picture of the attacker's
+    // POSE_LEAP, with the hop its battle sprite gives.
     animation = btActorGetSprite(btObjectGet(plan->unitId)->actor, 0);
-    ticks =
-        fdSpriteAnimationSumCommandLengthsStub(animation->entries[0]->animationId, POSE_LEAP, 1);
-    btMotionApproachTarget(
-        state.effect.user, state.effect.targets[0], ticks, toFIXED(btSpriteGetAttackHop(unit->id)));
-    fdActorSetAnimationSpeedStub(btObjectGet(state.effect.user)->actor, ANIM_STEP_NORMAL);
+    ticks     = fdSpriteAnimationSumCommandLengthsStub(
+        animation->entries[0]->animationId, POSE_LEAP, 1);
+    btMotionApproachTarget(state.effect.user,
+                           state.effect.targets[0],
+                           ticks,
+                           toFIXED(btSpriteGetAttackHop(unit->id)));
+    fdActorSetAnimationSpeedStub(btObjectGet(state.effect.user)->actor,
+                                 ANIM_STEP_NORMAL);
     // DEAD: btObjectGet on the target, unused; the ROM keeps the call.
     btObjectGet(state.effect.targets[0]);
 
@@ -501,7 +530,8 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
     REG_WINOUT   = BATTLE_WINOUT;
     REG_DISPCNT |= DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
 
-    // A miss: after 10 ticks the target hops back; 16 ticks later the dodge is shown at once.
+    // A miss: after 10 ticks the target hops back; 16 ticks later the dodge is
+    // shown at once.
     if (missed != 0)
     {
         sySynch(10);
@@ -516,7 +546,8 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
     }
     else
     {
-        // A hit; a critical one zooms in on the pair over the rest of the run up.
+        // A hit; a critical one zooms in on the pair over the rest of the run
+        // up.
         zoomOnCritical       = FALSE;
         state.effect.prelude = 0;
         if (plan->battleEffect != 0)
@@ -533,8 +564,8 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
             btObjectSpawnObjectsForList(criticalPair, 0);
         }
 
-        // The battle effect starts 8 ticks before the run up ends, at least one tick after it
-        // began.
+        // The battle effect starts 8 ticks before the run up ends, at least one
+        // tick after it began.
         ticks -= 8;
         if (ticks <= 0)
             ticks = 1;
@@ -548,8 +579,11 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
                 {
                     first  = state.effect.user;
                     second = state.effect.firstTarget;
-                    btCameraSetViewAtPairMidpoint(
-                        first, second, index * CRITICAL_ZOOM_GAIN / ticks + CRITICAL_ZOOM_START);
+                    btCameraSetViewAtPairMidpoint(first,
+                                                  second,
+                                                  index * CRITICAL_ZOOM_GAIN
+                                                          / ticks
+                                                      + CRITICAL_ZOOM_START);
                 }
                 sySynch(1);
             }
@@ -574,7 +608,8 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
     return 0;
 }
 
-// Unused: a plainer attack run, with no hop, no critical zoom and no dodge message.
+// Unused: a plainer attack run, with no hop, no critical zoom and no dodge
+// message.
 UNUSED Sint32 btStagingRunPlainAttack(BATTLE_ACTION_RUN *input, Sint32 flags)
 {
     BATTLE_STAGING_STATE     state;
@@ -620,10 +655,12 @@ UNUSED Sint32 btStagingRunPlainAttack(BATTLE_ACTION_RUN *input, Sint32 flags)
 
     missed    = flags & PLAIN_ATTACK_MISSED;
     animation = btActorGetSprite(btObjectGet(savedInput->unitId)->actor, 0);
-    ticks =
-        fdSpriteAnimationSumCommandLengthsStub(animation->entries[0]->animationId, POSE_LEAP, 1);
-    btMotionApproachTarget(state.effect.user, savedInput->targetIds[0], ticks, 0);
-    fdActorSetAnimationSpeedStub(btObjectGet(state.effect.user)->actor, ANIM_STEP_NORMAL);
+    ticks     = fdSpriteAnimationSumCommandLengthsStub(
+        animation->entries[0]->animationId, POSE_LEAP, 1);
+    btMotionApproachTarget(
+        state.effect.user, savedInput->targetIds[0], ticks, 0);
+    fdActorSetAnimationSpeedStub(btObjectGet(state.effect.user)->actor,
+                                 ANIM_STEP_NORMAL);
     btObjectGet(savedInput->targetIds[0]);
 
     if (savedInput->targetIds[0] <= ALLY_MAX)
@@ -649,10 +686,13 @@ UNUSED Sint32 btStagingRunPlainAttack(BATTLE_ACTION_RUN *input, Sint32 flags)
     return 0;
 }
 
-// Plays an item's use: the user raises the item and, for one with a battle effect, the screen dims
-// while it plays. Then the item is spent as its use type says, and later item commands of the same
-// party member this turn follow their items to their new slots.
-Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan, Sint32 unused, BATTLE_ACTION *selection)
+// Plays an item's use: the user raises the item and, for one with a battle
+// effect, the screen dims while it plays. Then the item is spent as its use
+// type says, and later item commands of the same party member this turn follow
+// their items to their new slots.
+Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan,
+                        Sint32             unused,
+                        BATTLE_ACTION     *selection)
 {
     BATTLE_STAGING_STATE     state;
     ACTOR                   *actor;
@@ -663,9 +703,10 @@ Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan, Sint32 unused, BATTLE_ACTION *s
     BATTLE_BACKGROUND_STATE *view = BattleBackgroundStateWork;
     Sint32                   targetYaw;
 
-    // The camera turns to the user's side, and the user raises the item. XXX (no evidence): whether
-    // > FELIX is a slip for > ALLY_MAX; only Jenna, Sheba and Piers would take the enemies' view,
-    // and none of them fights in this game.
+    // The camera turns to the user's side, and the user raises the item. XXX
+    // (no evidence): whether > FELIX is a slip for > ALLY_MAX; only Jenna,
+    // Sheba and Piers would take the enemies' view, and none of them fights in
+    // this game.
     if (plan->unitId > FELIX)
         targetYaw = YAW_ENEMY_ACTION;
     else
@@ -684,15 +725,17 @@ Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan, Sint32 unused, BATTLE_ACTION *s
 
     for (i = 0; i != state.effect.targetCount; i++)
     {
-        SPR   *animation = btActorGetSprite(btObjectGet(state.effect.targets[i])->actor, 0);
+        SPR *animation =
+            btActorGetSprite(btObjectGet(state.effect.targets[i])->actor, 0);
         Sint32 entryIndex;
 
         for (entryIndex = 0; entryIndex != animation->count - 1; entryIndex++)
-            state.savedAnimationParams[i][entryIndex] = animation->entries[entryIndex]->colorMode;
+            state.savedAnimationParams[i][entryIndex] =
+                animation->entries[entryIndex]->colorMode;
     }
 
-    // An item with a battle effect dims the background, then plays it; one with none waits a
-    // second.
+    // An item with a battle effect dims the background, then plays it; one with
+    // none waits a second.
     sySetEvent(btPlaybackRun, EVENT_PASS_TICK);
     if (state.effect.kind != 0)
     {
@@ -710,8 +753,10 @@ Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan, Sint32 unused, BATTLE_ACTION *s
                 FIXED   value      = toFIXED(1) - fade;
 
                 battle->brightness = value;
-                btGraphicsScaleRGB555Clamped(
-                    palette, BATTLE_BG_PALETTE, value, BATTLE_BACKGROUND_COLORS);
+                btGraphicsScaleRGB555Clamped(palette,
+                                             BATTLE_BG_PALETTE,
+                                             value,
+                                             BATTLE_BACKGROUND_COLORS);
             }
             sySynch(1);
             i++;
@@ -734,8 +779,9 @@ Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan, Sint32 unused, BATTLE_ACTION *s
     item           = gmItemGetDefinitionStub(inventoryEntry);
     if (item->useType == ITEM_USE_CONSUMED)
     {
-        Sint32 result = gmInventoryRemoveStub(selection->unitId, selection->param);
-        Sint32 index  = selection->param;
+        Sint32 result =
+            gmInventoryRemoveStub(selection->unitId, selection->param);
+        Sint32 index = selection->param;
         if (result == INVENTORY_REMOVE_LAST)
         {
             BATTLE_STATE *battle = BattleStateWork;
@@ -759,7 +805,8 @@ Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan, Sint32 unused, BATTLE_ACTION *s
         // One time in eight it breaks, shown at once.
         if ((gmBattleRandomStub() & 7) == 0)
         {
-            btPlaybackPush(PLAYBACK_ITEM_NAME, unit->inventory[selection->param]);
+            btPlaybackPush(PLAYBACK_ITEM_NAME,
+                           unit->inventory[selection->param]);
             btPlaybackPush(PLAYBACK_MESSAGE, MsgUsedItemBroke);
             gmInventoryBreakStub(selection->unitId, selection->param);
             btPlaybackRunAll();
@@ -767,8 +814,8 @@ Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan, Sint32 unused, BATTLE_ACTION *s
     }
     else if (item->useType == ITEM_USE_EMPTIES)
     {
-        // Hermes' Water becomes one Empty Bottle, the slot's other bits dropped; any other such
-        // item stays as it was.
+        // Hermes' Water becomes one Empty Bottle, the slot's other bits
+        // dropped; any other such item stays as it was.
         if ((inventoryEntry & INVENTORY_ITEM_ID_MASK) == ITEM_HERMES_WATER)
             inventoryEntry = ITEM_EMPTY_BOTTLE;
         unit->inventory[selection->param] = inventoryEntry;
@@ -776,8 +823,8 @@ Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan, Sint32 unused, BATTLE_ACTION *s
     return 0;
 }
 
-// Draws every sprite of an actor in a colour mode, its first layer in colorMode and the others
-// plain.
+// Draws every sprite of an actor in a colour mode, its first layer in colorMode
+// and the others plain.
 UNREAD_RESULT btObjectSetColorMode(ACTOR *actor, Sint32 colorMode)
 {
     Sint32          spriteIndex = 0;
@@ -789,7 +836,8 @@ UNREAD_RESULT btObjectSetColorMode(ACTOR *actor, Sint32 colorMode)
     Uint8           lastPictureMask = SPRITE_PICTURE_NONE;
     Uint8           prevPicture;
 
-    for (; (sprite = btActorGetSprite(actor, spriteIndex)) != NULL; spriteIndex++)
+    for (; (sprite = btActorGetSprite(actor, spriteIndex)) != NULL;
+         spriteIndex++)
     {
         children         = &sprite->entries[1];
         child            = sprite->entries[0];
@@ -806,8 +854,9 @@ UNREAD_RESULT btObjectSetColorMode(ACTOR *actor, Sint32 colorMode)
     }
 }
 
-// Plays Psynergy, a Djinni or an enemy's cast: the caster raises its hand and glows in its element,
-// then the cast fails or its battle effect plays, and the targets return to their spots.
+// Plays Psynergy, a Djinni or an enemy's cast: the caster raises its hand and
+// glows in its element, then the cast fails or its battle effect plays, and the
+// targets return to their spots.
 Sint32 btStagingRunPsynergyCast(BATTLE_ACTION_RUN *plan, Sint32 mode)
 {
     BATTLE_STAGING_STATE     state;
@@ -819,8 +868,9 @@ Sint32 btStagingRunPsynergyCast(BATTLE_ACTION_RUN *plan, Sint32 mode)
     // The camera turns toward the targets from the caster's side, or across.
     if (plan->battleEffect & EFFECT_VIEW_ACROSS)
     {
-        view->targetYaw = plan->unitId <= ALLY_MAX ? YAW_ENEMY_ACTION : YAW_BEHIND_ENEMIES;
-        view->ticks     = 60;
+        view->targetYaw =
+            plan->unitId <= ALLY_MAX ? YAW_ENEMY_ACTION : YAW_BEHIND_ENEMIES;
+        view->ticks = 60;
     }
     else
     {
@@ -834,19 +884,24 @@ Sint32 btStagingRunPsynergyCast(BATTLE_ACTION_RUN *plan, Sint32 mode)
             targetYaw = angle + TRIG_TURN * 3 / 32;
         targetYaw = (Sint16)targetYaw;
         targetYaw +=
-            ((plan->unitId <= ALLY_MAX ? YAW_PARTY_ACTION : YAW_ENEMY_ACTION) - targetYaw) * 3 / 4;
+            ((plan->unitId <= ALLY_MAX ? YAW_PARTY_ACTION : YAW_ENEMY_ACTION)
+             - targetYaw)
+            * 3 / 4;
         if (!((plan->unitId <= ALLY_MAX) ^ (plan->targetIds[0] <= ALLY_MAX)))
-            targetYaw = plan->unitId <= ALLY_MAX ? TRIG_TURN * 9 / 64 : -(TRIG_TURN * 9 / 64);
+            targetYaw = plan->unitId <= ALLY_MAX ? TRIG_TURN * 9 / 64
+                                                 : -(TRIG_TURN * 9 / 64);
         if (view->targetYaw != targetYaw)
             view->targetYaw = targetYaw;
     }
     if (plan->battleEffect & EFFECT_VIEW_REVERSED)
     {
-        view->targetYaw = plan->unitId <= ALLY_MAX ? YAW_ENEMY_ACTION : YAW_PARTY_ACTION;
-        view->ticks     = 60;
+        view->targetYaw =
+            plan->unitId <= ALLY_MAX ? YAW_ENEMY_ACTION : YAW_PARTY_ACTION;
+        view->ticks = 60;
     }
 
-    // The caster raises its hand and glows in its element; a Djinni plays its prelude instead.
+    // The caster raises its hand and glows in its element; a Djinni plays its
+    // prelude instead.
     btStagingBuildTargetList(plan, &state.effect);
     isDjinni = mode & CAST_DJINNI;
     if (isDjinni)
@@ -866,9 +921,11 @@ Sint32 btStagingRunPsynergyCast(BATTLE_ACTION_RUN *plan, Sint32 mode)
     else
         state.effect.side = EFFECT_SIDE_ENEMIES;
 
-    for (targetIndex = 0; targetIndex != state.effect.targetCount; targetIndex++)
+    for (targetIndex = 0; targetIndex != state.effect.targetCount;
+         targetIndex++)
     {
-        SPR *animation = btActorGetSprite(btObjectGet(state.effect.targets[targetIndex])->actor, 0);
+        SPR *animation = btActorGetSprite(
+            btObjectGet(state.effect.targets[targetIndex])->actor, 0);
         Sint32 entryIndex;
 
         for (entryIndex = 0; entryIndex != animation->count - 1; entryIndex++)
@@ -876,8 +933,8 @@ Sint32 btStagingRunPsynergyCast(BATTLE_ACTION_RUN *plan, Sint32 mode)
                 animation->entries[entryIndex]->colorMode;
     }
 
-    // A failed cast is shown at once; otherwise the battle effect plays during playback, and an
-    // ability with no battle effect only restores the palette.
+    // A failed cast is shown at once; otherwise the battle effect plays during
+    // playback, and an ability with no battle effect only restores the palette.
     if (plan->failure != ACTION_FAILURE_NONE)
     {
         if (plan->failure == ACTION_FAILURE_SEALED)
@@ -905,7 +962,8 @@ Sint32 btStagingRunPsynergyCast(BATTLE_ACTION_RUN *plan, Sint32 mode)
         }
         btPlaybackWaitForReady();
         fdActorSelectAnimationStub(caster, POSE_STANDING);
-        for (targetIndex = 0; targetIndex != state.effect.targetCount; targetIndex++)
+        for (targetIndex = 0; targetIndex != state.effect.targetCount;
+             targetIndex++)
             btMotionReturnToSpot(state.effect.targets[targetIndex]);
     }
     return 0;
@@ -930,13 +988,15 @@ void btMotionFlashHit(Sint32 unitId, Sint32 unusedA, Sint32 unusedB)
 
         selection[0] = unitId;
         mnPartyStatusHighlightMembersStub(selection);
-        btObjectSetColorMode(btObjectGet(unitId)->actor, btObjectGetPalette(unitId));
+        btObjectSetColorMode(btObjectGet(unitId)->actor,
+                             btObjectGetPalette(unitId));
         sySynch(2);
     }
     mnPartyStatusDrawStub(BattleStateWork->partyStatus);
 }
 
-// Takes a unit out of its side's list and this turn's actions, and frees its name letter.
+// Takes a unit out of its side's list and this turn's actions, and frees its
+// name letter.
 void btObjectRemoveFromLists(Sint32 unitId)
 {
     BATTLE_STATE *battle;
@@ -982,7 +1042,8 @@ removed:
     }
 }
 
-// Shows a downed unit: a party member lies down; an enemy turns grey and dissolves a dot at a time.
+// Shows a downed unit: a party member lies down; an enemy turns grey and
+// dissolves a dot at a time.
 void btMotionShowDowned(Sint32 unitId)
 {
     void          *sprites[4];
@@ -992,7 +1053,9 @@ void btMotionShowDowned(Sint32 unitId)
     Sint32         spriteCount;
 
     unit = gmUnitGetStub(unitId);
-    for (spriteCount = 0; (sprite = btActorGetSprite(btObjectGet(unitId)->actor, spriteCount)) != 0;
+    for (spriteCount = 0;
+         (sprite = btActorGetSprite(btObjectGet(unitId)->actor, spriteCount))
+         != 0;
          spriteCount++)
     {
         if (unit->side != BATTLE_SIDE_ENEMY)
@@ -1003,8 +1066,9 @@ void btMotionShowDowned(Sint32 unitId)
 
     if (unit->side == BATTLE_SIDE_ENEMY)
     {
-        for (spriteCount = 0;
-             (sprite = btActorGetSprite(btObjectGet(unitId)->actor, spriteCount)) != 0;
+        for (spriteCount = 0; (sprite = btActorGetSprite(
+                                   btObjectGet(unitId)->actor, spriteCount))
+                              != 0;
              spriteCount++)
         {
             entry                = sprite->entries[0];

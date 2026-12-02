@@ -3,29 +3,30 @@
 #include "field/field_psynergy_state.h"
 
 // Shows message with the user's and the Psynergy's names, and waits.
-#define PSYNERGY_MESSAGE(user, ability, message)                                                   \
-    (mnMessageArgumentPushStub((user), MESSAGE_ARGUMENT_ACTOR),                                    \
-     mnMessageArgumentPushStub((ability), MESSAGE_ARGUMENT_ABILITY),                               \
+#define PSYNERGY_MESSAGE(user, ability, message)                               \
+    (mnMessageArgumentPushStub((user), MESSAGE_ARGUMENT_ACTOR),                \
+     mnMessageArgumentPushStub((ability), MESSAGE_ARGUMENT_ABILITY),           \
      mnFieldMessageShowStub((Sint32)&(message), FIELD_MESSAGE_ZOOM))
 
-// Uses Psynergy on the field. code holds the Psynergy (bits 0 to 9), its user (bits 10 to 13;
-// UNIT_NONE for the first party member) and ACT_PACKED to use it without paying PP.
+// Uses Psynergy on the field. code holds the Psynergy (bits 0 to 9), its user
+// (bits 10 to 13; UNIT_NONE for the first party member) and ACT_PACKED to use
+// it without paying PP.
 Sint32 fdUsePsynergy(Uint32 code)
 {
-    FIELD_STATE        *fieldState = RamHeapSlots->fieldState;
-    Sint32              abilityId  = ABILITY_ID(code);
-    PENDING_CUE        *before;
-    Sint32              group   = gmAbilityGetDefinitionStub(abilityId)->fieldPsynergy;
-    Sint32              userId  = ACT_UNIT(code);
-    Bool                retreat = FALSE;
-    PENDING_CUE        *after;
-    PENDING_CUE        *during;
-    PENDING_CUE        *event;
-    ACTOR              *actor;
-    Sint32              selector;
-    Sint32              target;
-    Sint32              declined;
-    Sint32              hit;
+    FIELD_STATE *fieldState = RamHeapSlots->fieldState;
+    Sint32       abilityId  = ABILITY_ID(code);
+    PENDING_CUE *before;
+    Sint32       group   = gmAbilityGetDefinitionStub(abilityId)->fieldPsynergy;
+    Sint32       userId  = ACT_UNIT(code);
+    Bool         retreat = FALSE;
+    PENDING_CUE *after;
+    PENDING_CUE *during;
+    PENDING_CUE *event;
+    ACTOR       *actor;
+    Sint32       selector;
+    Sint32       target;
+    Sint32       declined;
+    Sint32       hit;
     FIELD_EFFECT_STATE *effect;
 
     fdLeaderStopMoving();
@@ -52,7 +53,8 @@ Sint32 fdUsePsynergy(Uint32 code)
         }
         if (abilityId == ABILITY_HOVER)
         {
-            if (MainRoutineStateWork.ownerOverride != 0 && syGameFlagGet(FLAG_SHIP_FLIES))
+            if (MainRoutineStateWork.ownerOverride != 0
+                && syGameFlagGet(FLAG_SHIP_FLIES))
             {
                 syGameFlagSet(FLAG_SHIP_HOVERING);
                 fieldState->raisedCue = WORLD_MAP_RAISED_TAKE_OFF;
@@ -76,13 +78,15 @@ Sint32 fdUsePsynergy(Uint32 code)
         if (syGameFlagGet(FLAG_RETREAT_BLOCKED))
         {
             // "Retreat... It doesn't work here."
-            PSYNERGY_MESSAGE(userId, ABILITY_RETREAT, MsgPsynergyDoesntWorkHere);
+            PSYNERGY_MESSAGE(
+                userId, ABILITY_RETREAT, MsgPsynergyDoesntWorkHere);
             return 0;
         }
         mnMessageArgumentPushStub(ABILITY_RETREAT, MESSAGE_ARGUMENT_ABILITY);
         // "Use Retreat?" Yes: retreat; No: nothing more.
         mnFieldMessageShowStub((Sint32)&MsgPsynergyUseQuestion,
-                               FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN | FIELD_MESSAGE_LOWER);
+                               FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN
+                                   | FIELD_MESSAGE_LOWER);
         declined = fdYesNoAsk(TRUE); // 0 is yes
         mnMessageCloseFinishedWindowsStub();
         if (declined != 0)
@@ -100,9 +104,11 @@ Sint32 fdUsePsynergy(Uint32 code)
         retreat          = TRUE;
     }
 
-    // The scene's first script; a use that pays no PP only runs its ending scripts.
+    // The scene's first script; a use that pays no PP only runs its ending
+    // scripts.
     selector = fdSelectPsynergyTarget(group);
-    event    = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_FIRST), group, selector);
+    event =
+        fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_FIRST), group, selector);
     if (event != NULL)
     {
         target = -1;
@@ -115,11 +121,15 @@ Sint32 fdUsePsynergy(Uint32 code)
 
     // Find the scene's scripts; Teleport off the World Map needs one.
     selector = fdSelectPsynergyTarget(group);
-    before   = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_BEFORE_CAST), group, selector);
-    after    = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_AFTER_CAST), group, selector);
-    during   = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), group, selector);
-    if (abilityId == ABILITY_TELEPORT && MainRoutineStateWork.next != SCENE_WORLD_MAP
-        && before == NULL && after == NULL && during == NULL)
+    before   = fdFindPsynergyCue(
+        PSYNERGY_CUE(PSYNERGY_PHASE_BEFORE_CAST), group, selector);
+    after = fdFindPsynergyCue(
+        PSYNERGY_CUE(PSYNERGY_PHASE_AFTER_CAST), group, selector);
+    during =
+        fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), group, selector);
+    if (abilityId == ABILITY_TELEPORT
+        && MainRoutineStateWork.next != SCENE_WORLD_MAP && before == NULL
+        && after == NULL && during == NULL)
     {
         // "Teleport... It doesn't work here."
         PSYNERGY_MESSAGE(userId, ABILITY_TELEPORT, MsgPsynergyDoesntWorkHere);
@@ -150,7 +160,9 @@ Sint32 fdUsePsynergy(Uint32 code)
     if (group == FIELD_PSYNERGY_SAND)
     {
         actor = fdActorLookup(fdPartyGetLeaderActor());
-        if (fdMapGridIsSandMetatile(actor->x.fixed, actor->z.fixed, actor->layer) == 0)
+        if (fdMapGridIsSandMetatile(
+                actor->x.fixed, actor->z.fixed, actor->layer)
+            == 0)
         {
             before = NULL;
             after  = NULL;
@@ -211,7 +223,8 @@ Sint32 fdUsePsynergy(Uint32 code)
     if (hit != -1)
     {
         selector = hit | PSYNERGY_TARGET_ACTOR;
-        event    = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_AFTER_END), group, selector);
+        event    = fdFindPsynergyCue(
+            PSYNERGY_CUE(PSYNERGY_PHASE_AFTER_END), group, selector);
         if (event != NULL)
             fdRunPsynergyScript(event, userId, fieldState->psynergyHitObject);
     }
@@ -225,9 +238,10 @@ Sint32 fdUsePsynergy(Uint32 code)
     return 0;
 }
 
-// Runs the script tied to a field Psynergy: an action below CUE_RESULT_MESSAGE_END is a message,
-// shown at target; any other is a function, called with argument (the user, when a cast runs it)
-// and target. With FLAG_NOTHING_HAPPENS set it then says "But nothing happens."
+// Runs the script tied to a field Psynergy: an action below
+// CUE_RESULT_MESSAGE_END is a message, shown at target; any other is a
+// function, called with argument (the user, when a cast runs it) and target.
+// With FLAG_NOTHING_HAPPENS set it then says "But nothing happens."
 Sint32 fdRunPsynergyScript(PENDING_CUE *event, Sint32 argument, Sint32 target)
 {
     if (event != NULL)
@@ -249,15 +263,16 @@ Sint32 fdRunPsynergyScript(PENDING_CUE *event, Sint32 argument, Sint32 target)
         if (syGameFlagGet(FLAG_NOTHING_HAPPENS))
         {
             fdScriptStart();
-            mnFieldMessageShowStub((Sint32)MsgNothingHappens, FIELD_MESSAGE_ZOOM);
+            mnFieldMessageShowStub((Sint32)MsgNothingHappens,
+                                   FIELD_MESSAGE_ZOOM);
             fdScriptEnd();
         }
     }
     return 0;
 }
 
-// Returns whether the scene has a cue for the field Psynergy kind on what it would act on
-// (fdSelectPsynergyTarget), at any stage.
+// Returns whether the scene has a cue for the field Psynergy kind on what it
+// would act on (fdSelectPsynergyTarget), at any stage.
 Bool fdHasPsynergyCue(Sint32 fieldPsynergy)
 {
     Uint16 kind = fieldPsynergy;

@@ -13,8 +13,8 @@ typedef enum BATTLE_EFFECT_SIDE
     EFFECT_SIDE_PARTY
 } BATTLE_EFFECT_SIDE;
 
-// What a critical hit adds to an attack's effect kind: btStagingRunAttack plays the critical
-// version of the blow, as The Broken Seal's does.
+// What a critical hit adds to an attack's effect kind: btStagingRunAttack plays
+// the critical version of the blow, as The Broken Seal's does.
 #define EFFECT_ID_CRITICAL_OFFSET 200
 
 // The command shared by an effect's caller, dispatcher and handlers.
@@ -36,8 +36,10 @@ STATIC_ASSERT(sizeof(BATTLE_EFFECT_PARM) == 52);
 STATIC_ASSERT(offsetof(BATTLE_EFFECT_PARM, targetCount) == 20);
 STATIC_ASSERT(offsetof(BATTLE_EFFECT_PARM, targets) == 36);
 
-// Loops `i` over the effect's targets, effect->targets[0] to effect->targets[effect->targetCount -
-// 1]: the loops that flash, shake, strike or aim at each target in turn.
-#define EFFECT_FOR_EACH_TARGET(i, effect) for ((i) = 0; (i) != (effect)->targetCount; (i)++)
+// Loops `i` over the effect's targets, effect->targets[0] to
+// effect->targets[effect->targetCount - 1]: the loops that flash, shake, strike
+// or aim at each target in turn.
+#define EFFECT_FOR_EACH_TARGET(i, effect)                                      \
+    for ((i) = 0; (i) != (effect)->targetCount; (i)++)
 
 #endif

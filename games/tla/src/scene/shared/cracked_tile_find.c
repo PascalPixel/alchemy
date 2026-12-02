@@ -1,6 +1,8 @@
-// Finds the room's cracked tiles: every metatile whose script is `kind` (whole) or `kind + 1`
-// (cracked), each given the next flag from `flags`; returns how many.
-Sint32 scCrackedTileFind(Uint32 kind, Sint32 flag, Sint32 flagByte, Sint32 x, Sint32 z)
+// Finds the room's cracked tiles: every metatile whose script is `kind` (whole)
+// or `kind + 1` (cracked), each given the next flag from `flags`; returns how
+// many.
+Sint32
+scCrackedTileFind(Uint32 kind, Sint32 flag, Sint32 flagByte, Sint32 x, Sint32 z)
 {
     METATILE_TARGET       *table = &CrackedTiles;
     METATILE_TARGET_ENTRY *entry = table->entries;
@@ -15,21 +17,22 @@ Sint32 scCrackedTileFind(Uint32 kind, Sint32 flag, Sint32 flagByte, Sint32 x, Si
     Sint32                 k;
 
     syWordsClearEntry(table, 4);
-    table->kind       = kind;
-    table->firstFlag  = flag;
-    table->flagByte   = flagByte;
-    table->x          = x;
-    table->z          = z;
-    table->current    = -1;
-    table->count      = 0;
-    map               = RamHeapSlots->mapGrid;
-    layer             = &map->layers[0];
-    metatiles         = layer->metatiles;
-    x0                = FIELD_METATILE(layer->offsetX + map->minX);
-    z0                = FIELD_METATILE(layer->offsetY + map->minZ);
-    width             = FIELD_METATILE(map->maxX - map->minX);
-    height            = FIELD_METATILE(map->maxZ - map->minZ);
-    metatiles        += FIELD_METATILE(map->minZ) * MAPGRID_SIZE + FIELD_METATILE(map->minX);
+    table->kind      = kind;
+    table->firstFlag = flag;
+    table->flagByte  = flagByte;
+    table->x         = x;
+    table->z         = z;
+    table->current   = -1;
+    table->count     = 0;
+    map              = RamHeapSlots->mapGrid;
+    layer            = &map->layers[0];
+    metatiles        = layer->metatiles;
+    x0               = FIELD_METATILE(layer->offsetX + map->minX);
+    z0               = FIELD_METATILE(layer->offsetY + map->minZ);
+    width            = FIELD_METATILE(map->maxX - map->minX);
+    height           = FIELD_METATILE(map->maxZ - map->minZ);
+    metatiles +=
+        FIELD_METATILE(map->minZ) * MAPGRID_SIZE + FIELD_METATILE(map->minX);
     for (j = 0; j < height; j++)
     {
         metatile = metatiles + j * MAPGRID_SIZE;
@@ -81,8 +84,8 @@ Sint32 scCrackedTileFind(Uint32 kind, Sint32 flag, Sint32 flagByte, Sint32 x, Si
             entry++;
         }
     }
-    // The hole mask scCrackedTileUpdate draws into the OBJ window: a 16 by 32 sprite whose every
-    // pixel is colour 1.
+    // The hole mask scCrackedTileUpdate draws into the OBJ window: a 16 by 32
+    // sprite whose every pixel is colour 1.
     buf = syHeapAllocate(HOLE_MASK_BYTES);
     {
         Uint32 *word = buf;

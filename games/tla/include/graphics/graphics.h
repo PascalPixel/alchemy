@@ -1,13 +1,14 @@
 #ifndef ALCHEMY_GRAPHICS_H
 #define ALCHEMY_GRAPHICS_H
 
-// Code the window system copies to RAM to run, and the sprite colour remap. The screen fade's state
-// and the decoders belong to the system library (system.h).
+// Code the window system copies to RAM to run, and the sprite colour remap. The
+// screen fade's state and the decoders belong to the system library (system.h).
 //
-// A routine of handwritten ARM code that the game copies to RAM before running it (RAM_CODE_LOAD,
-// system.h) is declared as an array of bytes, and a symbol ending in CodeSize is the length of the
-// copy: no object, but an address the linker sets equal to the length, which the loader reads by
-// casting it to a number.
+// A routine of handwritten ARM code that the game copies to RAM before running
+// it (RAM_CODE_LOAD, system.h) is declared as an array of bytes, and a symbol
+// ending in CodeSize is the length of the copy: no object, but an address the
+// linker sets equal to the length, which the loader reads by casting it to a
+// number.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -15,13 +16,13 @@
 #include "edition.h"
 #include "system.h"
 
-// The text decoder's symbol lookup, which mnMessageFind copies to the heap to run
-// (window/message_decode.s).
+// The text decoder's symbol lookup, which mnMessageFind copies to the heap to
+// run (window/message_decode.s).
 extern const Uint8 TextLookupSymbolCode[];
 // The size of TextLookupSymbolCode.
 extern Uint8       TextLookupSymbolCodeSize[];
-// The size of mnScanlineWindowBuildSpansCode, which mnScanlineWindowFillSpans copies to the heap to
-// run.
+// The size of mnScanlineWindowBuildSpansCode, which mnScanlineWindowFillSpans
+// copies to the heap to run.
 extern Uint8       mnScanlineWindowBuildSpansCodeSize[];
 
 // Remaps `size` bytes of pixels in place through SpriteColorGreyTable.
@@ -42,7 +43,7 @@ extern Uint8      *PsynergyIcons[];
 // The end of PsynergyIcons, for mnIconCountPsynergyIcons.
 extern Uint8      *PsynergyIconsEnd[];
 
-// The orbs of RESOURCE_COLOURED_ORBS, one 256-colour tile each: sixteen in five colours, large and
-// small, three colours twice.
+// The orbs of RESOURCE_COLOURED_ORBS, one 256-colour tile each: sixteen in five
+// colours, large and small, three colours twice.
 #define ORB_PICTURES 16
 #endif

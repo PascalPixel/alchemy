@@ -1,5 +1,6 @@
-// Felix walks into a door: it opens, he walks through it, lined up with it, and the screen closes
-// as he leaves by exit. Eastern Alhafra's ship cabin and Lemuria's palace doors open so.
+// Felix walks into a door: it opens, he walks through it, lined up with it, and
+// the screen closes as he leaves by exit. Eastern Alhafra's ship cabin and
+// Lemuria's palace doors open so.
 void scLeaderOpenDoorAndEnter(const MAP_EDIT *door, Sint32 exit, Sint32 unused)
 {
     fdScriptStart();

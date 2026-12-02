@@ -1,7 +1,8 @@
-// Lift: lifting a target with two hands and the heavy impact burst. Part of script_commands.c.
+// Lift: lifting a target with two hands and the heavy impact burst. Part of
+// script_commands.c.
 
-// A hand appears 32 pixels to either side, each moves 14 pixels in, and they lift the target 32
-// pixels with them.
+// A hand appears 32 pixels to either side, each moves 14 pixels in, and they
+// lift the target 32 pixels with them.
 void fdPsynergyLiftOnTarget(void)
 {
     FIELD_EFFECT_STATE *effectState;
@@ -32,18 +33,21 @@ void fdPsynergyLiftOnTarget(void)
     z          = effectState->z;
     pos[2]     = z;
     anchors[0] = fdEffectSpawnLiftHand(x + toFIXED(32), y, z, FACING_WEST);
-    anchors[1] = fdEffectSpawnLiftHand(pos[0] - toFIXED(32), pos[1], pos[2], FACING_EAST);
+    anchors[1] = fdEffectSpawnLiftHand(
+        pos[0] - toFIXED(32), pos[1], pos[2], FACING_EAST);
 
     sySynch(15);
     for (index = 0; index < 2; index++)
     {
         void *anchor = anchors[index];
         if (anchor != 0)
-            fdActorSetTargetPosFromMagnitudeAngle(anchor, toFIXED(14), ((ACTOR *)anchor)->facing);
+            fdActorSetTargetPosFromMagnitudeAngle(
+                anchor, toFIXED(14), ((ACTOR *)anchor)->facing);
     }
 
     fdActorWaitForMoveStub(anchors[0]);
-    ((EFFECT_CHILD *)child)->callback = (void (*)(void))fdActorCycleSpriteColors;
+    ((EFFECT_CHILD *)child)->callback =
+        (void (*)(void))fdActorCycleSpriteColors;
     sySoundPlayStub(SE_PSYNERGY_START);
     ((EFFECT_CHILD *)child)->flags = 4;
 
@@ -64,8 +68,9 @@ void fdPsynergyLiftOnTarget(void)
     fdPsynergyFadeFromCastColor();
 }
 
-// Lift cast with no target: two hands appear 32 pixels to either side of the spot, close 24 pixels
-// in and meet with a crash that scatters ITEM_BREAK_SHARD_MAX sparkles, then vanish.
+// Lift cast with no target: two hands appear 32 pixels to either side of the
+// spot, close 24 pixels in and meet with a crash that scatters
+// ITEM_BREAK_SHARD_MAX sparkles, then vanish.
 void fdPsynergyLift(void)
 {
     FIELD_EFFECT_STATE *state;
@@ -79,7 +84,8 @@ void fdPsynergyLift(void)
     state = RamHeapSlots->fieldEffectState;
     fdPsynergyFadeToCastColor();
     SET_POSITION(&pos, state->x, state->y + toFIXED(16), state->z);
-    pair[0] = fdEffectSpawnLiftHand(pos.x + toFIXED(32), pos.y, pos.z, DEGtoANG(180));
+    pair[0] =
+        fdEffectSpawnLiftHand(pos.x + toFIXED(32), pos.y, pos.z, DEGtoANG(180));
     pair[1] = fdEffectSpawnLiftHand(pos.x - toFIXED(32), pos.y, pos.z, 0);
 
     sySynch(15);
@@ -88,7 +94,8 @@ void fdPsynergyLift(void)
     {
         object = *walk++;
         if (object != 0)
-            fdActorSetTargetPosFromMagnitudeAngle(object, toFIXED(24), object->facing);
+            fdActorSetTargetPosFromMagnitudeAngle(
+                object, toFIXED(24), object->facing);
     }
 
     fdActorWaitForMoveStub(pair[0]);
@@ -113,8 +120,8 @@ void fdPsynergyLift(void)
     fdPsynergyFadeFromCastColor();
 }
 
-// Spawns one of Lift's hands (SPRITE_MOVE_HAND) and grows it from a quarter to full size, an eighth
-// of a turn a tick, then faces it to angle.
+// Spawns one of Lift's hands (SPRITE_MOVE_HAND) and grows it from a quarter to
+// full size, an eighth of a turn a tick, then faces it to angle.
 ACTOR *fdEffectSpawnLiftHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
 {
     ACTOR *actor;
@@ -146,9 +153,10 @@ ACTOR *fdEffectSpawnLiftHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
     return actor;
 }
 
-// Field effect sprite callback of Force's particles (OUT_AND_BACK_STATE): each flies 25 pixels from
-// where it appeared, then back to a point 8 pixels toward the caster's facing from 16 pixels above
-// it, on screen, give or take 4 pixels, and is freed on arrival.
+// Field effect sprite callback of Force's particles (OUT_AND_BACK_STATE): each
+// flies 25 pixels from where it appeared, then back to a point 8 pixels toward
+// the caster's facing from 16 pixels above it, on screen, give or take 4
+// pixels, and is freed on arrival.
 void fdEffectUpdateRadialBurst(FIELD_PARTICLE *effect)
 {
     // OUT_AND_BACK_FLYING_OUT must enter OUT_AND_BACK_AIM_BACK immediately.
@@ -186,8 +194,8 @@ again:
 
     if (state == OUT_AND_BACK_AIM_BACK)
     {
-        // 8 pixels toward effectState->angle from 16 pixels above the main actor, on screen, give
-        // or take 4 pixels.
+        // 8 pixels toward effectState->angle from 16 pixels above the main
+        // actor, on screen, give or take 4 pixels.
         ACTOR *caster = effectState->caster;
 
         pos.x         = caster->x.fixed;
@@ -204,14 +212,15 @@ again:
         return;
     }
 
-    if (state == OUT_AND_BACK_FLYING_BACK && fdParticleHasPendingTarget(effect) == 0)
+    if (state == OUT_AND_BACK_FLYING_BACK
+        && fdParticleHasPendingTarget(effect) == 0)
         fdParticleFree(effect);
 }
 
 #define IMPACT_SHARDS 12
 
-// A heavy impact, as The Broken Seal's: an actor placed below the source for a moment, scattering
-// IMPACT_SHARDS shards from it.
+// A heavy impact, as The Broken Seal's: an actor placed below the source for a
+// moment, scattering IMPACT_SHARDS shards from it.
 Sint32 fdEffectSpawnHeavyImpact(ACTOR *src)
 {
     VECTOR3 pos;

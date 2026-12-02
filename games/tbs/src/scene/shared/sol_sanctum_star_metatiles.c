@@ -1,5 +1,5 @@
-// The Elemental Star room's pillars opening, nine steps of a 3-by-4 picture as each star's pillar
-// rises; the eruption keeps a copy it never plays.
+// The Elemental Star room's pillars opening, nine steps of a 3-by-4 picture as
+// each star's pillar rises; the eruption keeps a copy it never plays.
 
 // clang-format off
 Uint16 SolSanctumStarMetatiles[] = {

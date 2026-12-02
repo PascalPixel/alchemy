@@ -1,8 +1,9 @@
-// An action announced and built for its targets, btActionRunBuild, with whether a unit is in its
-// side's list and how many Djinn a side has on standby. Part of battle.c.
+// An action announced and built for its targets, btActionRunBuild, with whether
+// a unit is in its side's list and how many Djinn a side has on standby. Part
+// of battle.c.
 
-// Returns 1 when the unit is in its side's list of units in the battle (btUnitListIds), 0
-// otherwise.
+// Returns 1 when the unit is in its side's list of units in the battle
+// (btUnitListIds), 0 otherwise.
 Uint32 btUnitIsListed(Uint32 unitId)
 {
     Uint16 list[8];
@@ -24,8 +25,8 @@ Uint32 btUnitIsListed(Uint32 unitId)
     return unitIndex != unitCount;
 }
 
-// Counts the standby Djinn on unitId's side, and each element's count into counts when it is not
-// null.
+// Counts the standby Djinn on unitId's side, and each element's count into
+// counts when it is not null.
 Sint32 btDjinnCountStandby(Uint32 unitId, Uint8 *counts)
 {
     Uint16               unitIds[8];
@@ -84,8 +85,9 @@ typedef enum ACTION_CHANCE
 // gmBattleRollEffectSuccess's successScale at full strength, in percent.
 #define EFFECT_CHANCE_FULL 100
 
-// Announces the action and builds it for its targets, paying its PP or Djinn. Returns 0 to stage
-// it, ACTION_REPORTED when it failed with its message shown, or ACTION_NOTHING_TO_SHOW.
+// Announces the action and builds it for its targets, paying its PP or Djinn.
+// Returns 0 to stage it, ACTION_REPORTED when it failed with its message shown,
+// or ACTION_NOTHING_TO_SHOW.
 Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
 {
     UNIT         *actor  = gmUnitGet(request->unitId);
@@ -93,12 +95,12 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
     Sint32        selectedTargetId;
     Sint32        abilityId;
 
-    // Fills the action's targets: the aimed unit, or the places within its range, every place for
-    // Dazzle; with none, the unit defends.
+    // Fills the action's targets: the aimed unit, or the places within its
+    // range, every place for Dazzle; with none, the unit defends.
     Sint32        btActionRunSetTargets(Sint32 abilityId)
     {
-        ABILITY_DEFINITION *ability       = gmAbilityGetDefinitionStub(abilityId);
-        Sint32              mode          = ability->targetMode;
+        ABILITY_DEFINITION *ability = gmAbilityGetDefinitionStub(abilityId);
+        Sint32              mode    = ability->targetMode;
         Bool                includeDowned = FALSE;
         Sint32              targetCount;
         Sint32              partyCount;
@@ -131,10 +133,14 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                 range       = request->range;
                 for (pass = 0; pass <= 1; pass++)
                 {
-                    for (place = 0; battle->partyUnits[place] != BATTLE_UNIT_LIST_END; place++)
+                    for (place = 0;
+                         battle->partyUnits[place] != BATTLE_UNIT_LIST_END;
+                         place++)
                         ;
                     partyCount = place;
-                    for (place = 0; battle->enemyIds[place] != BATTLE_UNIT_LIST_END; place++)
+                    for (place = 0;
+                         battle->enemyIds[place] != BATTLE_UNIT_LIST_END;
+                         place++)
                         ;
                     enemyCount = place;
                     aimedPlace = request->target & PLACE_INDEX_MASK;
@@ -153,11 +159,13 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                                 targetId = battle->enemyIds[place];
                                 if (targetId == BATTLE_UNIT_REMOVED)
                                     continue;
-                                if (!includeDowned && gmUnitGet(targetId)->hp == 0)
+                                if (!includeDowned
+                                    && gmUnitGet(targetId)->hp == 0)
                                     continue;
                                 plan->targetMultiplier[targetCount] = 1;
-                                plan->targetOffset[targetCount]     = place - aimedPlace;
-                                plan->targetIds[targetCount]        = targetId;
+                                plan->targetOffset[targetCount] =
+                                    place - aimedPlace;
+                                plan->targetIds[targetCount] = targetId;
                                 targetCount++;
                             }
                             else
@@ -167,11 +175,13 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                                 targetId = battle->partyUnits[place];
                                 if (targetId == BATTLE_UNIT_REMOVED)
                                     continue;
-                                if (!includeDowned && gmUnitGet(targetId)->hp == 0)
+                                if (!includeDowned
+                                    && gmUnitGet(targetId)->hp == 0)
                                     continue;
                                 plan->targetMultiplier[targetCount] = 1;
-                                plan->targetOffset[targetCount]     = place - aimedPlace;
-                                plan->targetIds[targetCount]        = targetId;
+                                plan->targetOffset[targetCount] =
+                                    place - aimedPlace;
+                                plan->targetIds[targetCount] = targetId;
                                 targetCount++;
                             }
                         }
@@ -179,8 +189,10 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                     plan->targetCount = targetCount;
                     if (targetCount <= 0)
                     {
-                        mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
-                        mnBattleMessageShowAndWaitStub((Sint32)&MsgActorDefends);
+                        mnMessageArgumentPushStub(request->unitId,
+                                                  MESSAGE_ARGUMENT_ACTOR);
+                        mnBattleMessageShowAndWaitStub(
+                            (Sint32)&MsgActorDefends);
                         if (actor->defendLevel == 0)
                             actor->defendLevel = DEFEND_NORMAL;
                         return ACTION_REPORTED;
@@ -211,7 +223,8 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
         return ACTION_NOTHING_TO_SHOW;
 
     // Debug: hold R to defeat all enemies, or R and Select the whole party.
-    if (DebugMode && syGameFlagGet(FLAG_DEBUG_BATTLE_KEYS) && (PerWork.data & KEY_R))
+    if (DebugMode && syGameFlagGet(FLAG_DEBUG_BATTLE_KEYS)
+        && (PerWork.data & KEY_R))
     {
         Bool   enemy = TRUE;
         Sint32 index;
@@ -239,8 +252,8 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
         return ACTION_NOTHING_TO_SHOW;
     }
 
-    // What stops the unit, unless it strikes back with the Djinn Counter: Ground, sleep, stun, a
-    // bound unit's bad luck.
+    // What stops the unit, unless it strikes back with the Djinn Counter:
+    // Ground, sleep, stun, a bound unit's bad luck.
     mnMessageArgumentClearAllStub();
     if (request->command != COMMAND_DJINN_COUNTER)
     {
@@ -294,7 +307,8 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             }
             else
             {
-                mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
+                mnMessageArgumentPushStub(request->unitId,
+                                          MESSAGE_ARGUMENT_ACTOR);
                 mnBattleMessageShowAndWaitStub((Sint32)&MsgActorRuns);
             }
             btMessageWaitForAdvance();
@@ -308,9 +322,11 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                 return ACTION_REPORTED;
             if (abilityId != ABILITY_ATTACK)
             {
-                mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
-                mnMessageArgumentPushStub(gmInventoryGetEquippedItemStub(actor, EQUIP_WEAPON),
-                                          MESSAGE_ARGUMENT_ITEM);
+                mnMessageArgumentPushStub(request->unitId,
+                                          MESSAGE_ARGUMENT_ACTOR);
+                mnMessageArgumentPushStub(
+                    gmInventoryGetEquippedItemStub(actor, EQUIP_WEAPON),
+                    MESSAGE_ARGUMENT_ITEM);
                 mnBattleMessageShowAndWaitStub((Sint32)&MsgWeaponHowls);
                 btMessageWaitForTyping();
                 mnMessageArgumentPushStub(abilityId, MESSAGE_ARGUMENT_ABILITY);
@@ -321,7 +337,8 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
         case COMMAND_DJINN_COUNTER:
             abilityId = ABILITY_DJINN_COUNTER;
             // Poseidon answers with a plain attack.
-            if ((Uint16)(actor->enemyId - ENEMY_POSEIDON) <= ENEMY_POSEIDON_3 - ENEMY_POSEIDON)
+            if ((Uint16)(actor->enemyId - ENEMY_POSEIDON)
+                <= ENEMY_POSEIDON_3 - ENEMY_POSEIDON)
                 abilityId = ABILITY_ATTACK;
             if (selectedTargetId == BATTLE_UNIT_LIST_END)
                 return ACTION_NOTHING_TO_SHOW;
@@ -345,14 +362,19 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             switch (abilityId)
             {
                 case ABILITY_WILD_WOLF ... ABILITY_PHOENIX:
-                    mnBattleMessageShowAndWaitStub((Sint32)&MsgActorCastsSpecial);
+                    mnBattleMessageShowAndWaitStub(
+                        (Sint32)&MsgActorCastsSpecial);
                     break;
                 case ABILITY_FLAME_CARD ... ABILITY_DEATH_CARD:
-                    mnBattleMessageShowAndWaitStub((Sint32)&MsgActorCastsDjinni);
+                    mnBattleMessageShowAndWaitStub(
+                        (Sint32)&MsgActorCastsDjinni);
                     break;
-                default: mnBattleMessageShowAndWaitStub((Sint32)&MsgActorCasts); break;
+                default:
+                    mnBattleMessageShowAndWaitStub((Sint32)&MsgActorCasts);
+                    break;
             }
-            // Too little PP or a seal fails the cast; only a cast that goes ahead pays.
+            // Too little PP or a seal fails the cast; only a cast that goes
+            // ahead pays.
             if (actor->pp < ability->ppCost)
             {
                 plan->failure = ACTION_FAILURE_NO_PP;
@@ -380,19 +402,23 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
         {
             ITEM_DEFINITION *item;
 
-            // A slot of -1: an earlier command this turn used the item up (btStagingRunItem).
+            // A slot of -1: an earlier command this turn used the item up
+            // (btStagingRunItem).
             if (request->param < 0)
             {
-                mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
+                mnMessageArgumentPushStub(request->unitId,
+                                          MESSAGE_ARGUMENT_ACTOR);
                 mnBattleMessageShowAndWaitStub((Sint32)&MsgItemAlreadyUsed);
                 return ACTION_REPORTED;
             }
             // An item with no ability, or a broken one, and the user defends.
-            item      = gmItemGetDefinitionStub(actor->inventory[request->param]);
+            item = gmItemGetDefinitionStub(actor->inventory[request->param]);
             abilityId = item->abilityId;
-            if (abilityId == 0 || (actor->inventory[request->param] & INVENTORY_BROKEN))
+            if (abilityId == 0
+                || (actor->inventory[request->param] & INVENTORY_BROKEN))
             {
-                mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
+                mnMessageArgumentPushStub(request->unitId,
+                                          MESSAGE_ARGUMENT_ACTOR);
                 mnBattleMessageShowAndWaitStub((Sint32)&MsgActorDefends);
                 if (actor->defendLevel == 0)
                     actor->defendLevel = DEFEND_NORMAL;
@@ -401,20 +427,26 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             if (btActionRunSetTargets(abilityId) == ACTION_REPORTED)
                 return ACTION_REPORTED;
             mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
-            mnMessageArgumentPushStub(actor->inventory[request->param], MESSAGE_ARGUMENT_ITEM);
+            mnMessageArgumentPushStub(actor->inventory[request->param],
+                                      MESSAGE_ARGUMENT_ITEM);
             // An item that is kept is raised ("raises"); anything else is used.
-            if (item->useType == ITEM_USE_MAY_BREAK || item->useType == ITEM_USE_FREE)
+            if (item->useType == ITEM_USE_MAY_BREAK
+                || item->useType == ITEM_USE_FREE)
             {
                 switch (item->type)
                 {
-                    case ITEM_TYPE_WEAPON:
-                    case ITEM_TYPE_SHIELD:
+                    case ITEM_TYPE_WEAPON  :
+                    case ITEM_TYPE_SHIELD  :
                     case ITEM_TYPE_PSYNERGY:
-                    case ITEM_TYPE_TRIDENT:
+                    case ITEM_TYPE_TRIDENT :
                     case ITEM_TYPE_RING:
-                        mnBattleMessageShowAndWaitStub((Sint32)&MsgActorRaisesItem);
+                        mnBattleMessageShowAndWaitStub(
+                            (Sint32)&MsgActorRaisesItem);
                         break;
-                    default: mnBattleMessageShowAndWaitStub((Sint32)&MsgActorUsesBattleItem); break;
+                    default:
+                        mnBattleMessageShowAndWaitStub(
+                            (Sint32)&MsgActorUsesBattleItem);
+                        break;
                 }
             }
             else
@@ -441,7 +473,8 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                 return ACTION_REPORTED;
             mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
             mnMessageArgumentPushStub(abilityId, MESSAGE_ARGUMENT_ABILITY);
-            if ((gmAbilityGetDefinitionStub(abilityId)->flags & ABILITY_FORMULA_MASK)
+            if ((gmAbilityGetDefinitionStub(abilityId)->flags
+                 & ABILITY_FORMULA_MASK)
                 == ABILITY_FORMULA_ENEMY_DAMAGE)
                 msg = (Sint32)&MsgActorUnleashesAbility;
             else
@@ -450,38 +483,56 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             switch (abilityId)
             {
                 case ABILITY_SONIC_WAVE:
-                case ABILITY_SONIC_WAVE_STRONG: msg = (Sint32)&MsgEmitsUltrasonicWaves; break;
-                case ABILITY_HEAT_MIRAGE      : msg = (Sint32)&MsgActorCasts; break;
-                case ABILITY_THREATEN         : msg = (Sint32)&MsgGlowersFerociously; break;
-                case ABILITY_TREMBLE          : msg = (Sint32)&MsgIsIntimidated; break;
-                case ABILITY_CONTAIN          : msg = (Sint32)&MsgBalefulGaze; break;
-                case ABILITY_WORMS            : msg = (Sint32)&MsgEatsWorms; break;
-                case ABILITY_SHRIEK           :
-                case ABILITY_BANSHEE_HOWL     :
-                case ABILITY_CRAZY_VOICE      :
-                case ABILITY_WAR_CRY          :
-                case ABILITY_WICKED_HOWL      : msg = (Sint32)&MsgLetsOutAbility; break;
-                case ABILITY_WING_BEAT        :
-                case ABILITY_WING_FLUTTER     :
-                case ABILITY_WING_STROKE      : msg = (Sint32)&MsgActorUsesAbility; break;
-                case ABILITY_ROTTEN_BLOOD     : msg = (Sint32)&MsgEnemyUnleashesAbility; break;
-                case ABILITY_HEARTRENDER      : msg = (Sint32)&MsgGlowersMiserably; break;
-                case ABILITY_DECOMPOSE        : msg = (Sint32)&MsgSmellOfDecay; break;
-                case ABILITY_BERSERK          : msg = (Sint32)&MsgFuriousRage; break;
-                case ABILITY_SPEED_SURGE      : msg = (Sint32)&MsgAttemptsToDivide; break;
-                case ABILITY_ALLY_SEARCH      : msg = (Sint32)&MsgLooksForAllies; break;
-                case ABILITY_BATTLE_CRY       : msg = (Sint32)&MsgLooksForHelp; break;
-                case ABILITY_PRESSURE         : msg = (Sint32)&MsgCannotMove; break;
+                case ABILITY_SONIC_WAVE_STRONG:
+                    msg = (Sint32)&MsgEmitsUltrasonicWaves;
+                    break;
+                case ABILITY_HEAT_MIRAGE: msg = (Sint32)&MsgActorCasts; break;
+                case ABILITY_THREATEN:
+                    msg = (Sint32)&MsgGlowersFerociously;
+                    break;
+                case ABILITY_TREMBLE: msg = (Sint32)&MsgIsIntimidated; break;
+                case ABILITY_CONTAIN: msg = (Sint32)&MsgBalefulGaze; break;
+                case ABILITY_WORMS  : msg = (Sint32)&MsgEatsWorms; break;
+                case ABILITY_SHRIEK :
+                case ABILITY_BANSHEE_HOWL:
+                case ABILITY_CRAZY_VOICE :
+                case ABILITY_WAR_CRY     :
+                case ABILITY_WICKED_HOWL:
+                    msg = (Sint32)&MsgLetsOutAbility;
+                    break;
+                case ABILITY_WING_BEAT   :
+                case ABILITY_WING_FLUTTER:
+                case ABILITY_WING_STROKE:
+                    msg = (Sint32)&MsgActorUsesAbility;
+                    break;
+                case ABILITY_ROTTEN_BLOOD:
+                    msg = (Sint32)&MsgEnemyUnleashesAbility;
+                    break;
+                case ABILITY_HEARTRENDER:
+                    msg = (Sint32)&MsgGlowersMiserably;
+                    break;
+                case ABILITY_DECOMPOSE: msg = (Sint32)&MsgSmellOfDecay; break;
+                case ABILITY_BERSERK  : msg = (Sint32)&MsgFuriousRage; break;
+                case ABILITY_SPEED_SURGE:
+                    msg = (Sint32)&MsgAttemptsToDivide;
+                    break;
+                case ABILITY_ALLY_SEARCH:
+                    msg = (Sint32)&MsgLooksForAllies;
+                    break;
+                case ABILITY_BATTLE_CRY: msg = (Sint32)&MsgLooksForHelp; break;
+                case ABILITY_PRESSURE  : msg = (Sint32)&MsgCannotMove; break;
             }
             mnBattleMessageShowAndWaitStub(msg);
         }
         break;
 
         case COMMAND_DJINN:
-            // A Djinni on standby that has recovered is set again, and nothing else happens; one
-            // still recovering says so. A set Djinni is unleashed.
-            abilityId = gmDjinnGetAbilityIdStub(DJINN_COMMAND_ELEMENT(request->param),
-                                                DJINN_COMMAND_INDEX(request->param));
+            // A Djinni on standby that has recovered is set again, and nothing
+            // else happens; one still recovering says so. A set Djinni is
+            // unleashed.
+            abilityId =
+                gmDjinnGetAbilityIdStub(DJINN_COMMAND_ELEMENT(request->param),
+                                        DJINN_COMMAND_INDEX(request->param));
             if (!gmDjinnIsSetStub(request->unitId,
                                   DJINN_COMMAND_ELEMENT(request->param),
                                   DJINN_COMMAND_INDEX(request->param)))
@@ -495,15 +546,17 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                     gmDjinnSetStub(request->unitId,
                                    DJINN_COMMAND_ELEMENT(request->param),
                                    DJINN_COMMAND_INDEX(request->param));
-                    gmDjinnRecoveryRemoveStub(request->unitId,
-                                              DJINN_COMMAND_ELEMENT(request->param),
-                                              DJINN_COMMAND_INDEX(request->param));
+                    gmDjinnRecoveryRemoveStub(
+                        request->unitId,
+                        DJINN_COMMAND_ELEMENT(request->param),
+                        DJINN_COMMAND_INDEX(request->param));
                     gmUnitCalculateStub(request->unitId);
                     btPlaybackReset();
                     btPlaybackSchedulePhase(30);
                     btPlaybackPush(PLAYBACK_UNIT_NAME, request->unitId);
                     btPlaybackPush(PLAYBACK_ABILITY_NAME,
-                                   DJINN_COMMAND_ELEMENT(request->param) * DJINN_PER_ELEMENT
+                                   DJINN_COMMAND_ELEMENT(request->param)
+                                           * DJINN_PER_ELEMENT
                                        + DJINN_COMMAND_INDEX(request->param)
                                        + ABILITY_DJINNI_FIRST);
                     btPlaybackPush(PLAYBACK_SOUND, SE_NOTE_HIGH);
@@ -511,16 +564,21 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                     btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgDjinnIsSet);
                     btPlaybackPush(PLAYBACK_REFRESH_UNIT, request->unitId);
                     sySoundPlayStub(SE_POWER_UP);
-                    fdActorSelectAnimationStub(btObjectGet(request->unitId)->object, POSE_CAST);
-                    fdActorSetAnimationSpeedStub((ACTOR *)btObjectGet(request->unitId)->object,
-                                                 ANIM_STEP_NORMAL * 2);
-                    btElementGlowPlay(
-                        request->unitId, DJINN_COMMAND_ELEMENT(request->param), GLOW_BURST, 0);
+                    fdActorSelectAnimationStub(
+                        btObjectGet(request->unitId)->object, POSE_CAST);
+                    fdActorSetAnimationSpeedStub(
+                        (ACTOR *)btObjectGet(request->unitId)->object,
+                        ANIM_STEP_NORMAL * 2);
+                    btElementGlowPlay(request->unitId,
+                                      DJINN_COMMAND_ELEMENT(request->param),
+                                      GLOW_BURST,
+                                      0);
                     btPlaybackWaitForReady();
                     return ACTION_NOTHING_TO_SHOW;
                 }
                 // Recovering.
-                mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
+                mnMessageArgumentPushStub(request->unitId,
+                                          MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(abilityId, MESSAGE_ARGUMENT_ABILITY);
                 sySoundPlayStub(SE_MENU_ERROR);
                 mnBattleMessageShowAndWaitStub((Sint32)&MsgDjinnInRecovery);
@@ -533,11 +591,13 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
 
                 if (btActionRunSetTargets(abilityId) == ACTION_REPORTED)
                     return ACTION_REPORTED;
-                gmDjinnRecoveryAddStandbyStub(request->unitId,
-                                              DJINN_COMMAND_ELEMENT(request->param),
-                                              DJINN_COMMAND_INDEX(request->param));
+                gmDjinnRecoveryAddStandbyStub(
+                    request->unitId,
+                    DJINN_COMMAND_ELEMENT(request->param),
+                    DJINN_COMMAND_INDEX(request->param));
                 ability = gmAbilityGetDefinitionStub(abilityId);
-                mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
+                mnMessageArgumentPushStub(request->unitId,
+                                          MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(abilityId, MESSAGE_ARGUMENT_ABILITY);
                 mnBattleMessageShowAndWaitStub((Sint32)&MsgActorUnleashesDjinn);
                 plan->element = ability->element;
@@ -552,17 +612,21 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             Uint8                    counts[ELEMENT_COUNT];
             Sint32                   index;
 
-            // Enough Djinn of each element on standby? A link battle counts the summoner's side;
-            // any other counts the party's.
+            // Enough Djinn of each element on standby? A link battle counts the
+            // summoner's side; any other counts the party's.
             summon = gmSummonDefinitionGetNearStub(request->param);
             btDjinnCountStandby(
-                ((BATTLE_STATE *)RamHeapSlots->battleState)->isLink ? request->unitId : 0, counts);
+                ((BATTLE_STATE *)RamHeapSlots->battleState)->isLink
+                    ? request->unitId
+                    : 0,
+                counts);
             side = DJINN_RECOVERY_PARTY;
             if ((Uint16)request->unitId > ALLY_MAX
                 && ((BATTLE_STATE *)RamHeapSlots->battleState)->isLink)
                 side = DJINN_RECOVERY_OPPONENT;
             list = &gmDjinnGetRecoveryTableStub(side)->list;
-            for (index = 0; index < ELEMENT_COUNT && counts[index] >= summon->djinnRequired[index];
+            for (index = 0; index < ELEMENT_COUNT
+                            && counts[index] >= summon->djinnRequired[index];
                  index++)
                 counts[index] = summon->djinnRequired[index];
             abilityId = summon->abilityId;
@@ -570,7 +634,8 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                 return ACTION_REPORTED;
             if (index != ELEMENT_COUNT)
             {
-                mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
+                mnMessageArgumentPushStub(request->unitId,
+                                          MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(abilityId, MESSAGE_ARGUMENT_ABILITY);
                 mnBattleMessageShowAndWaitStub((Sint32)&MsgSummonLacksDjinn);
                 return ACTION_REPORTED;
@@ -578,13 +643,14 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
             mnMessageArgumentPushStub(abilityId, MESSAGE_ARGUMENT_ABILITY);
             mnBattleMessageShowAndWaitStub((Sint32)&MsgActorSummons);
-            // Mark the standby Djinn being used DJINN_RECOVERY_SUMMONED, the first found of each
-            // element, from units in the formation.
+            // Mark the standby Djinn being used DJINN_RECOVERY_SUMMONED, the
+            // first found of each element, from units in the formation.
             for (index = 0; index != list->count; index++)
             {
                 DJINN_RECOVERY_ENTRY *entry = &list->entries[index];
 
-                if (entry->turns == DJINN_RECOVERY_AFTER_BATTLE && btUnitIsListed(entry->unitId)
+                if (entry->turns == DJINN_RECOVERY_AFTER_BATTLE
+                    && btUnitIsListed(entry->unitId)
                     && counts[entry->element] != 0)
                 {
                     entry->turns = DJINN_RECOVERY_SUMMONED;
@@ -595,7 +661,8 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             if (abilityId == ABILITY_DAEDALUS)
             {
                 if ((Uint16)request->unitId > ALLY_MAX)
-                    battle->nextDaedalusFromEnemies |= 1 << battle->nextDaedalusStrikes;
+                    battle->nextDaedalusFromEnemies |=
+                        1 << battle->nextDaedalusStrikes;
                 battle->nextDaedalusStrikes++;
             }
         }
@@ -609,10 +676,12 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
         plan->abilityId = ABILITY_ATTACK;
         plan->element   = gmUnitGetAttackElementStub(request->unitId);
         plan->staging   = STAGING_ATTACK;
-        // An enemy's attack effect comes from its class; a party member's from who it is.
+        // An enemy's attack effect comes from its class; a party member's from
+        // who it is.
         if (actor->classId == CLASS_NONE)
         {
-            plan->battleEffect = btSpriteGetAttackEffect(actor->enemyId) | EFFECT_BY_ID_RANGE;
+            plan->battleEffect =
+                btSpriteGetAttackEffect(actor->enemyId) | EFFECT_BY_ID_RANGE;
         }
         else
         {
@@ -621,28 +690,30 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
         }
         mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
         mnBattleMessageShowAndWaitStub((Sint32)&MsgActorAttacks);
-        // A deluded attacker misses CHANCE_DELUDED_MISS times in 256, and any attack 1 in 32; a
-        // target that cannot move is never missed, and in the Djinn tutorial the attack always
-        // misses.
+        // A deluded attacker misses CHANCE_DELUDED_MISS times in 256, and any
+        // attack 1 in 32; a target that cannot move is never missed, and in the
+        // Djinn tutorial the attack always misses.
         do
         {
-            if (target->hp == 0 || target->sleep != 0 || target->stun != 0 || target->immobile != 0
-                || target->charm != 0)
+            if (target->hp == 0 || target->sleep != 0 || target->stun != 0
+                || target->immobile != 0 || target->charm != 0)
                 break;
-            if (actor->delusion != 0 && (gmBattleRandomStub() & 255) < CHANCE_DELUDED_MISS)
+            if (actor->delusion != 0
+                && (gmBattleRandomStub() & 255) < CHANCE_DELUDED_MISS)
                 plan->targetMultiplier[0] = 0;
             if ((gmBattleRandomStub() & 31) == 0)
                 plan->targetMultiplier[0] = 0;
         } while (0);
         if (syGameFlagGet(FLAG_DJINN_LESSON))
             plan->targetMultiplier[0] = 0;
-        // Critical hit: one chance in 32, or else the equipment's unleash bonus in 200ths, against
-        // a 16-bit roll.
+        // Critical hit: one chance in 32, or else the equipment's unleash bonus
+        // in 200ths, against a 16-bit roll.
         if (target->hp != 0)
         {
             if ((gmBattleRandomStub() & 31) == 0)
                 plan->targetCritical[0] = CRITICAL_HIT;
-            else if (toFIXED(1) * gmEquipmentGetUnleashRateBonusStub(actor) / 200
+            else if (toFIXED(1) * gmEquipmentGetUnleashRateBonusStub(actor)
+                         / 200
                      > (gmBattleRandomStub() & 0xffff))
                 plan->targetCritical[0] = CRITICAL_HIT;
         }
@@ -666,8 +737,9 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
         {
             Sint32 index;
 
-            // Vengeance strikes one or two more times, a double or triple blow one or two, each at
-            // its chance: the multiplier on every target rises.
+            // Vengeance strikes one or two more times, a double or triple blow
+            // one or two, each at its chance: the multiplier on every target
+            // rises.
             if (ability->effect == ABILITY_EFFECT_VENGEANCE)
             {
                 Sint32 roll = gmBattleRandomStub() & 255;
@@ -730,9 +802,9 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
         else if (abilityId == ABILITY_ANNIHILATION || abilityId == ABILITY_WHORL
                  || ability->effect == ABILITY_EFFECT_BLOW_AWAY)
         {
-            // Annihilation, Whorl and Gale roll their hit now, so that the effect can show it (the
-            // variant below): against foes at the falloff for each target's distance, at full rate
-            // otherwise.
+            // Annihilation, Whorl and Gale roll their hit now, so that the
+            // effect can show it (the variant below): against foes at the
+            // falloff for each target's distance, at full rate otherwise.
             Sint32 index;
 
             for (index = 0; index < plan->targetCount; index++)
@@ -741,17 +813,19 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
 
                 if (ability->targetMode == ABILITY_TARGET_FOES)
                 {
-                    rate = ActionRunEffectChance[__builtin_abs(plan->targetOffset[index])];
+                    rate = ActionRunEffectChance[__builtin_abs(
+                        plan->targetOffset[index])];
                 }
                 else
                 {
                     rate = EFFECT_CHANCE_FULL;
                 }
-                plan->targetHit[index] = gmBattleRollEffectSuccessStub(request->unitId,
-                                                                       plan->targetIds[index],
-                                                                       ability->element,
-                                                                       ability->effect,
-                                                                       rate);
+                plan->targetHit[index] =
+                    gmBattleRollEffectSuccessStub(request->unitId,
+                                                  plan->targetIds[index],
+                                                  ability->element,
+                                                  ability->effect,
+                                                  rate);
             }
         }
         if (abilityId == ABILITY_MELD)
@@ -765,23 +839,25 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             plan->partnerId = plan->targetIds[0];
             do
             {
-                plan->targetIds[0] =
-                    btGetUnitAtPlace(btAIChooseRandomTarget(plan->partnerId <= ALLY_MAX));
+                plan->targetIds[0] = btGetUnitAtPlace(
+                    btAIChooseRandomTarget(plan->partnerId <= ALLY_MAX));
                 if (plan->targetIds[0] != plan->partnerId)
                     break;
             } while (++tries <= 9);
         }
-        // How it is staged: the ability's battle effect, stronger for a double or triple blow, and
-        // its staging.
+        // How it is staged: the ability's battle effect, stronger for a double
+        // or triple blow, and its staging.
         if (abilityId >= 0 && abilityId <= ABILITY_PSY_BOOST)
         {
             plan->battleEffect = AbilityBattleEffects[abilityId];
             if (plan->targetMultiplier[0] > 1)
-                plan->battleEffect = AbilityBattleEffects[abilityId]
-                                   + (plan->targetMultiplier[0] << EFFECT_VARIANT_SHIFT)
-                                   - (1 << EFFECT_VARIANT_SHIFT);
+                plan->battleEffect =
+                    AbilityBattleEffects[abilityId]
+                    + (plan->targetMultiplier[0] << EFFECT_VARIANT_SHIFT)
+                    - (1 << EFFECT_VARIANT_SHIFT);
         }
-        if ((abilityId >= 0 && abilityId <= ABILITY_PSY_BOOST) && AbilityStaging[abilityId] != 0)
+        if ((abilityId >= 0 && abilityId <= ABILITY_PSY_BOOST)
+            && AbilityStaging[abilityId] != 0)
             plan->staging = AbilityStaging[abilityId];
         else if (btAbilityIsPsynergy(abilityId))
             plan->staging = STAGING_CAST;
@@ -796,7 +872,8 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             plan->staging = STAGING_MESSAGES;
         if (gmBattleIsReviveEffectStub(ability->effect))
             plan->battleEffect |= EFFECT_ON_DOWNED;
-        // When the hit rolled ahead lands on the first target, the effect plays its next variant.
+        // When the hit rolled ahead lands on the first target, the effect plays
+        // its next variant.
         if ((abilityId == ABILITY_ANNIHILATION || abilityId == ABILITY_WHORL
              || ability->effect == ABILITY_EFFECT_BLOW_AWAY)
             && plan->targetHit[0] != 0)

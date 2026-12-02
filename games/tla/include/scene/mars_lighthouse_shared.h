@@ -1,8 +1,8 @@
 #ifndef ALCHEMY_SCENE_MARS_LIGHTHOUSE_SHARED_H
 #define ALCHEMY_SCENE_MARS_LIGHTHOUSE_SHARED_H
 
-// What the Mars Lighthouse rooms with flame throwers share: the flag bytes of the crack the leader
-// falls through, and the functions they call.
+// What the Mars Lighthouse rooms with flame throwers share: the flag bytes of
+// the crack the leader falls through, and the functions they call.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -13,8 +13,9 @@
 #include "field/script_inline.h"
 #include "field/map_grid.h"
 
-// The metatile the leader fell through, its column and row, a byte of area flags each:
-// scMarsLighthouseEntranceFallThroughCrack keeps them, and the star room below lands him under it.
+// The metatile the leader fell through, its column and row, a byte of area
+// flags each: scMarsLighthouseEntranceFallThroughCrack keeps them, and the star
+// room below lands him under it.
 #define FLAG_BYTE_FALL_COLUMN FLAG_AREA_TEMP(0x40)
 #define FLAG_BYTE_FALL_ROW    FLAG_AREA_TEMP(0x48)
 

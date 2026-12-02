@@ -1,57 +1,68 @@
-// Mogall Forest (SceneIdMogallForestSign to SceneIdMogallForestSidePaths), the endless woods
-// between Fuchin Temple and Xian. Master Nyunpa teaches the party Force to find the way through:
-// apes hide in the great hollow purple stumps, and Force on a stump brings its ape out to show the
-// way on, or to attack. Each area is a few screens of clearings joined by paths, and a wrong path
+// Mogall Forest (SceneIdMogallForestSign to SceneIdMogallForestSidePaths), the
+// endless woods between Fuchin Temple and Xian. Master Nyunpa teaches the party
+// Force to find the way through: apes hide in the great hollow purple stumps,
+// and Force on a stump brings its ape out to show the way on, or to attack.
+// Each area is a few screens of clearings joined by paths, and a wrong path
 // leads into the side paths and back.
 //
-// - The first area (SceneIdMogallForestSign) is entered from the World Map at the north of its
-//   first clearing. The first time, an ape peeks out of the stump in the middle and dives back in
-//   (FLAG_MOGALL_FOREST_FIRST_APE_SEEN). A broken sign by the path reads `North: Fuchin Temple
-//   South: Mogall Prairie...` Force on the stump sends its ape off south. Two clearings on, by the
-//   river, the stump on the west of the south bank holds an ape that attacks. Logs on the south
-//   bank are pushed about until the last one rolls into the river, a stepping place up to the
-//   raised meadow north of it, where the ape in the big stump points east to the second area. A Nut
-//   hangs in a tree on the river's east bank.
-// - The second area (SceneIdMogallForestQuartz). In the clearing of two stumps the west one's ape
-//   leads south and the east one's east, to a pond with an Apple in a chest. South, by the river,
-//   Move puts a rock into a ring on the ground so that the log above it can be pushed on, and
-//   another log rolls into the stream. The ape in the stump on the island in the stream first leaps
-//   to a stump on the west bank, then leads west to the third area. Quartz, a Venus Djinni, waits
-//   at the bottom of the clearing to be fought.
-// - The third area (SceneIdMogallForestKillerApe). Of three stumps in a row the east one's ape
-//   attacks, the middle one's leads south and the west one's west, to an Elven Shirt in a chest
-//   that a rock moved with Move and a log pushed east let the party reach. South, two logs on an
-//   island roll into the river and a rock settles with Move, and the ape in the stump on its own
-//   island leaps to a lower stump, then leads south. There a lone stump stands on an island between
-//   two log bridges. Walking up to it, the ape bursts out and runs off south over the bridge
-//   (FLAG_MOGALL_FOREST_LED_TO_KILLER_APE). Following it, at the top of the bridge the Killer Ape
-//   bursts out and attacks (ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, slot 1), and coming back
-//   from the battle at MOGALL_FOREST_KILLER_APE_AFTER_KILLER_APE_ATTACKS marks it beaten
-//   (FLAG_MOGALL_FOREST_KILLER_APE_BEATEN). The way south leads out to the World Map and Xian.
-//   Entering that clearing at MOGALL_FOREST_KILLER_APE_BRIDGES_FROM_RIVER or
-//   MOGALL_FOREST_KILLER_APE_FROM_WORLD_MAP once Force is learned and the Killer Ape beaten sets
-//   FLAG_NYUNPA_ENLIGHTENED. Back at Fuchin Temple the monks then say that Nyunpa has reached
-//   enlightenment and passed away.
-// - SceneIdMogallForestSidePaths, also named Mogall Forest: small clearings that the wrong paths
-//   lead into, whose far sides lead back. A Psynergy Stone lies there.
+// - The first area (SceneIdMogallForestSign) is entered from the World Map at
+//   the north of its first clearing. The first time, an ape peeks out of the
+//   stump in the middle and dives back in (FLAG_MOGALL_FOREST_FIRST_APE_SEEN).
+//   A broken sign by the path reads `North: Fuchin Temple South: Mogall
+//   Prairie...` Force on the stump sends its ape off south. Two clearings on,
+//   by the river, the stump on the west of the south bank holds an ape that
+//   attacks. Logs on the south bank are pushed about until the last one rolls
+//   into the river, a stepping place up to the raised meadow north of it, where
+//   the ape in the big stump points east to the second area. A Nut hangs in a
+//   tree on the river's east bank.
+// - The second area (SceneIdMogallForestQuartz). In the clearing of two stumps
+//   the west one's ape leads south and the east one's east, to a pond with an
+//   Apple in a chest. South, by the river, Move puts a rock into a ring on the
+//   ground so that the log above it can be pushed on, and another log rolls
+//   into the stream. The ape in the stump on the island in the stream first
+//   leaps to a stump on the west bank, then leads west to the third area.
+//   Quartz, a Venus Djinni, waits at the bottom of the clearing to be fought.
+// - The third area (SceneIdMogallForestKillerApe). Of three stumps in a row the
+//   east one's ape attacks, the middle one's leads south and the west one's
+//   west, to an Elven Shirt in a chest that a rock moved with Move and a log
+//   pushed east let the party reach. South, two logs on an island roll into the
+//   river and a rock settles with Move, and the ape in the stump on its own
+//   island leaps to a lower stump, then leads south. There a lone stump stands
+//   on an island between two log bridges. Walking up to it, the ape bursts out
+//   and runs off south over the bridge (FLAG_MOGALL_FOREST_LED_TO_KILLER_APE).
+//   Following it, at the top of the bridge the Killer Ape bursts out and
+//   attacks (ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, slot 1), and coming
+//   back from the battle at MOGALL_FOREST_KILLER_APE_AFTER_KILLER_APE_ATTACKS
+//   marks it beaten (FLAG_MOGALL_FOREST_KILLER_APE_BEATEN). The way south leads
+//   out to the World Map and Xian. Entering that clearing at
+//   MOGALL_FOREST_KILLER_APE_BRIDGES_FROM_RIVER or
+//   MOGALL_FOREST_KILLER_APE_FROM_WORLD_MAP once Force is learned and the
+//   Killer Ape beaten sets FLAG_NYUNPA_ENLIGHTENED. Back at Fuchin Temple the
+//   monks then say that Nyunpa has reached enlightenment and passed away.
+// - SceneIdMogallForestSidePaths, also named Mogall Forest: small clearings
+//   that the wrong paths lead into, whose far sides lead back. A Psynergy Stone
+//   lies there.
 //
-// The apes that attack, one in the first area and one in the third, start a battle with an Ape
-// (ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, slot 0). An ape stays gone once out, and logs
-// pushed into the river stay there, for as long as the party is in the forest (area flags from
-// FLAG_AREA_TEMP(0x00)).
+// The apes that attack, one in the first area and one in the third, start a
+// battle with an Ape (ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, slot 0). An
+// ape stays gone once out, and logs pushed into the river stay there, for as
+// long as the party is in the forest (area flags from FLAG_AREA_TEMP(0x00)).
 //
-// One overlay serves all four scenes. scGetEntrances, scGetActorPlacements and scGetCues choose
-// each scene's tables. scInit puts back the apes already out, the rolled logs and the settled
-// rocks, scene by scene and entrance by entrance.
+// One overlay serves all four scenes. scGetEntrances, scGetActorPlacements and
+// scGetCues choose each scene's tables. scInit puts back the apes already out,
+// the rolled logs and the settled rocks, scene by scene and entrance by
+// entrance.
 //
-// The third area's east ape is also the ape at the lone stump and the Killer Ape. The editions
-// differ in how it is kept out of sight once it has come out (the #if blocks below and in scInit).
+// The third area's east ape is also the ape at the lone stump and the Killer
+// Ape. The editions differ in how it is kept out of sight once it has come out
+// (the #if blocks below and in scInit).
 //
-// The apes and rocks are told apart by colour mode (SPR_COL_MODE). An ape in hiding is
-// SPRITE_COLOR_HIDDEN. A guide that comes out is drawn green, its red and green swapped
-// (SPRITE_COLOR_GRB), and an ape that attacks keeps SPRITE_APE's own tan. The Killer Ape is the
-// same sprite a fifth larger and blue, its colours rotated (SPRITE_COLOR_BRG). The rocks Move
-// pushes are SPRITE_TURNING_ROCK drawn in greys (SPRITE_COLOR_GREY).
+// The apes and rocks are told apart by colour mode (SPR_COL_MODE). An ape in
+// hiding is SPRITE_COLOR_HIDDEN. A guide that comes out is drawn green, its red
+// and green swapped (SPRITE_COLOR_GRB), and an ape that attacks keeps
+// SPRITE_APE's own tan. The Killer Ape is the same sprite a fifth larger and
+// blue, its colours rotated (SPRITE_COLOR_BRG). The rocks Move pushes are
+// SPRITE_TURNING_ROCK drawn in greys (SPRITE_COLOR_GREY).
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -83,81 +94,101 @@ extern CUE            MogallForestSidePathsCues[];
 // MogallForestSignActorPlacements.
 typedef enum MOGALL_FOREST_SIGN_ACTOR_ID
 {
-    // A log lying north to south at (488, 464), pushed as the river log is but with nothing
-    // happening where it stops.
-    ACTOR_FIRST_AREA_LOG = ACTOR_FIRST_PLACED,
-    // The log lying west to east on the river's south bank, which rolls into the river.
-    ACTOR_FIRST_AREA_RIVER_LOG,
-    // The ape in the stump in the middle of the clearing entered from the World Map, the one that
-    // peeks out on the first arrival.
-    ACTOR_FIRST_AREA_NORTH_APE,
-    // The ape in the stump on the west of the river's south bank.
-    ACTOR_FIRST_AREA_ATTACKING_APE,
-    // The ape in the big stump on the raised meadow north of the river.
-    ACTOR_FIRST_AREA_EAST_APE,
-    // The stumps themselves: blank actors on the apes' spots, the targets of Force.
+    ACTOR_FIRST_AREA_LOG = ACTOR_FIRST_PLACED, // A log lying north to south at
+                                               // (488, 464), pushed as the
+                                               // river log is but with nothing
+                                               // happening where it stops.
+    ACTOR_FIRST_AREA_RIVER_LOG,                // The log lying west to east on
+                                               // the river's south bank, which
+                                               // rolls into the river.
+    ACTOR_FIRST_AREA_NORTH_APE,                // The ape in the stump in the
+                                               // middle of the clearing entered
+                                               // from the World Map, the one
+                                               // that peeks out on the first
+                                               // arrival.
+    ACTOR_FIRST_AREA_ATTACKING_APE,            // The ape in the stump on the
+                                               // west of the river's south
+                                               // bank.
+    ACTOR_FIRST_AREA_EAST_APE,                 // The ape in the big stump on
+                                               // the raised meadow north of the
+                                               // river.
+    // The stumps themselves: blank actors on the apes' spots, the targets of
+    // Force.
     ACTOR_FIRST_AREA_NORTH_APE_STUMP,
     ACTOR_FIRST_AREA_ATTACKING_APE_STUMP,
     ACTOR_FIRST_AREA_EAST_APE_STUMP,
-    // A Nut in a tree on the river's east bank, caught with Catch.
-    ACTOR_NUT
+    ACTOR_NUT // A Nut in a tree on the river's east bank, caught with Catch.
 } MOGALL_FOREST_SIGN_ACTOR_ID;
 
-// Actors of the second area (SceneIdMogallForestQuartz), numbered in the order of
-// MogallForestQuartzActorPlacements.
+// Actors of the second area (SceneIdMogallForestQuartz), numbered in the order
+// of MogallForestQuartzActorPlacements.
 typedef enum MOGALL_FOREST_QUARTZ_ACTOR_ID
 {
-    // The upper log lying west to east by the river, held by the rock below it.
-    ACTOR_SECOND_AREA_LOG = ACTOR_FIRST_PLACED,
-    // A log lying west to east at (592, 456), south of ACTOR_SECOND_AREA_LOG, pushed with nothing
-    // happening where it stops.
-    ACTOR_SECOND_AREA_SOUTH_LOG,
-    // The log lying north to south by the stream, which rolls into it.
-    ACTOR_SECOND_AREA_RIVER_LOG,
+    ACTOR_SECOND_AREA_LOG = ACTOR_FIRST_PLACED, // The upper log lying west to
+                                                // east by the river, held by
+                                                // the rock below it.
+    ACTOR_SECOND_AREA_SOUTH_LOG,                // A log lying west to east at
+                                                // (592, 456), south of
+                                                // ACTOR_SECOND_AREA_LOG, pushed
+                                                // with nothing happening where
+                                                // it stops.
+    ACTOR_SECOND_AREA_RIVER_LOG,                // The log lying north to south
+                                                // by the stream, which rolls
+                                                // into it.
     // The small rock below the upper log, moved with Move.
     //
-    // It is drawn as the rocks of Altmiller Cave's color puzzle (MsgAltmillerRotatedRock), drawn
-    // plain as those are while Reveal is off.
-    ACTOR_SECOND_AREA_ROCK,
-    // The apes in the two stumps side by side in the clearing of stumps.
-    ACTOR_SECOND_AREA_WEST_APE,
+    ACTOR_SECOND_AREA_ROCK,     // It is drawn as the rocks of Altmiller Cave's
+                                // color puzzle (MsgAltmillerRotatedRock), drawn
+                                // plain as those are while Reveal is off.
+    ACTOR_SECOND_AREA_WEST_APE, // The apes in the two stumps side by side in
+                                // the clearing of stumps.
     ACTOR_SECOND_AREA_EAST_APE,
-    // The ape in the stump on the island in the stream, which moves to a stump on the stream's west
-    // bank.
+    // The ape in the stump on the island in the stream, which moves to a stump
+    // on the stream's west bank.
     ACTOR_SECOND_AREA_SOUTH_APE,
     ACTOR_SECOND_AREA_WEST_APE_STUMP,
     ACTOR_SECOND_AREA_EAST_APE_STUMP,
     ACTOR_SECOND_AREA_SOUTH_APE_STUMP,
-    // Quartz, a Venus Djinni, at the bottom of the river clearing until the party has it.
-    ACTOR_SECOND_AREA_QUARTZ
+    ACTOR_SECOND_AREA_QUARTZ // Quartz, a Venus Djinni, at the bottom of the
+                             // river clearing until the party has it.
 } MOGALL_FOREST_QUARTZ_ACTOR_ID;
 
-// Actors of the third area (SceneIdMogallForestKillerApe), numbered in the order of
-// MogallForestKillerApeActorPlacements.
+// Actors of the third area (SceneIdMogallForestKillerApe), numbered in the
+// order of MogallForestKillerApeActorPlacements.
 typedef enum MOGALL_FOREST_KILLER_APE_ACTOR_ID
 {
-    // The log lying north to south beside the Elven Shirt's chest.
-    ACTOR_THIRD_AREA_LOG = ACTOR_FIRST_PLACED,
-    // The upper of the two logs lying north to south on the island in the river, which roll east
-    // into it.
-    ACTOR_THIRD_AREA_NORTH_RIVER_LOG,
-    // A log lying north to south at (552, 480), west of the two river logs, pushed with nothing
-    // happening where it stops.
-    ACTOR_THIRD_AREA_WEST_LOG,
+    ACTOR_THIRD_AREA_LOG = ACTOR_FIRST_PLACED, // The log lying north to south
+                                               // beside the Elven Shirt's
+                                               // chest.
+    ACTOR_THIRD_AREA_NORTH_RIVER_LOG,          // The upper of the two logs
+                                               // lying north to south on the
+                                               // island in the river, which
+                                               // roll east into it.
+    ACTOR_THIRD_AREA_WEST_LOG,                 // A log lying north to south at
+                                               // (552, 480), west of the two
+                                               // river logs, pushed with
+                                               // nothing happening where it
+                                               // stops.
     ACTOR_THIRD_AREA_SOUTH_RIVER_LOG,
-    // A log lying west to east at (544, 536), south of ACTOR_THIRD_AREA_WEST_LOG, pushed with
-    // nothing happening where it stops.
-    ACTOR_THIRD_AREA_SOUTHWEST_LOG,
-    // Two rocks moved with Move, as in the second area: the one beside the Elven Shirt's log and
-    // the one beside the upper log on the river island.
-    ACTOR_THIRD_AREA_NORTH_ROCK,
+    ACTOR_THIRD_AREA_SOUTHWEST_LOG,            // A log lying west to east at
+                                               // (544, 536), south of
+                                               // ACTOR_THIRD_AREA_WEST_LOG,
+                                               // pushed with nothing happening
+                                               // where it stops.
+    ACTOR_THIRD_AREA_NORTH_ROCK,               // Two rocks moved with Move, as
+                                               // in the second area: the one
+                                               // beside the Elven Shirt's log
+                                               // and the one beside the upper
+                                               // log on the river island.
     ACTOR_THIRD_AREA_SOUTH_ROCK,
-    // The apes in the three stumps in a row: the east one, the middle and the west.
+    // The apes in the three stumps in a row: the east one, the middle and the
+    // west.
     ACTOR_THIRD_AREA_ATTACKING_APE,
     ACTOR_THIRD_AREA_MIDDLE_APE,
     ACTOR_THIRD_AREA_WEST_APE,
-    // The ape in the stump on its own island in the river clearing, which moves to a lower stump.
-    // It is also the ape at the lone stump and the Killer Ape.
+    // The ape in the stump on its own island in the river clearing, which moves
+    // to a lower stump. It is also the ape at the lone stump and the Killer
+    // Ape.
     ACTOR_THIRD_AREA_EAST_APE,
     ACTOR_THIRD_AREA_ATTACKING_APE_STUMP,
     ACTOR_THIRD_AREA_MIDDLE_APE_STUMP,
@@ -165,8 +196,8 @@ typedef enum MOGALL_FOREST_KILLER_APE_ACTOR_ID
     ACTOR_THIRD_AREA_EAST_APE_STUMP
 } MOGALL_FOREST_KILLER_APE_ACTOR_ID;
 
-// The animations of a river log's sprite (SPRITE_LOG_NORTH_SOUTH and SPRITE_LOG_WEST_EAST), named
-// by when these scenes play them.
+// The animations of a river log's sprite (SPRITE_LOG_NORTH_SOUTH and
+// SPRITE_LOG_WEST_EAST), named by when these scenes play them.
 typedef enum MOGALL_FOREST_LOG_ANIMATION
 {
     MOGALL_FOREST_LOG_ROLLING    = 3, // as it rolls over the bank
@@ -177,8 +208,8 @@ typedef enum MOGALL_FOREST_LOG_ANIMATION
 
 // Kept until the party leaves the forest.
 //
-// There is one for each ape once it has come out (or, for two, moved on to a second hiding place)
-// and one for each rolled log.
+// There is one for each ape once it has come out (or, for two, moved on to a
+// second hiding place) and one for each rolled log.
 enum
 {
     FLAG_MOGALL_FOREST_FIRST_AREA_NORTH_APE_OUT = FLAG_AREA_TEMP(0x00),
@@ -205,23 +236,40 @@ enum
 // The metatile behaviors the cue tables answer.
 typedef enum MOGALL_FOREST_METATILE_BEHAVIOR
 {
-    // Under each log the party pushes by walking into it.
-    METATILE_BEHAVIOR_MOGALL_FOREST_LOG               = 20,
-    // Beside the lone stump on the island between the two log bridges, metatiles (12, 22) and (12,
-    // 23).
-    METATILE_BEHAVIOR_MOGALL_FOREST_BESIDE_LONE_STUMP = 22,
-    // At the top of the south log bridge below the lone stump, metatile (8, 27).
-    METATILE_BEHAVIOR_MOGALL_FOREST_BELOW_LONE_STUMP  = 23,
-    // Where walking on jumps across water: from the first area's river log up to the meadow north
-    // of it, and onto the third area's lower river log from the bank east of it.
-    METATILE_BEHAVIOR_MOGALL_FOREST_JUMP              = 25,
-    // The edge of the first area's meadow above the river log, where walking south jumps down onto
-    // it.
-    METATILE_BEHAVIOR_MOGALL_FOREST_JUMP_SOUTH        = 26,
-    // The broken sign at the first clearing, metatiles (9, 3) and (9, 4).
-    METATILE_BEHAVIOR_MOGALL_FOREST_BROKEN_SIGN       = 27,
-    // Under the Apple's and the Elven Shirt's chests, and under the side paths' Psynergy Stone.
-    METATILE_BEHAVIOR_MOGALL_FOREST_TREASURE          = 100
+    METATILE_BEHAVIOR_MOGALL_FOREST_LOG = 20, // Under each log the party pushes
+                                              // by walking into it.
+    METATILE_BEHAVIOR_MOGALL_FOREST_BESIDE_LONE_STUMP =
+        22,                                   // Beside the lone
+                                              // stump on the island
+                                              // between the two log
+                                              // bridges, metatiles
+                                              // (12, 22) and (12,
+                                              // 23).
+    METATILE_BEHAVIOR_MOGALL_FOREST_BELOW_LONE_STUMP = 23, // At the top of the
+                                                           // south log bridge
+                                                           // below the lone
+                                                           // stump, metatile
+                                                           // (8, 27).
+    METATILE_BEHAVIOR_MOGALL_FOREST_JUMP        = 25, // Where walking on jumps
+                                                      // across water: from the
+                                                      // first area's river log
+                                                      // up to the meadow north
+                                                      // of it, and onto the
+                                                      // third area's lower
+                                                      // river log from the bank
+                                                      // east of it.
+    METATILE_BEHAVIOR_MOGALL_FOREST_JUMP_SOUTH  = 26, // The edge of the first
+                                                      // area's meadow above the
+                                                      // river log, where
+                                                      // walking south jumps
+                                                      // down onto it.
+    METATILE_BEHAVIOR_MOGALL_FOREST_BROKEN_SIGN = 27, // The broken sign at the
+                                                      // first clearing,
+                                                      // metatiles (9, 3) and
+                                                      // (9, 4).
+    // Under the Apple's and the Elven Shirt's chests, and under the side paths'
+    // Psynergy Stone.
+    METATILE_BEHAVIOR_MOGALL_FOREST_TREASURE    = 100
 } MOGALL_FOREST_METATILE_BEHAVIOR;
 
 // An exit metatile: its metatile behavior is the number of the exit it takes.
@@ -233,21 +281,24 @@ enum
     FLAG_MOGALL_FOREST_SOUTH_ROCK_SETTLED = FLAG_SCENE_TEMP(0x14)
 };
 
-// The third area's east ape, at (744, 400). The English edition places it as the other apes, only
-// while it has not come out (FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT clear); the Japanese and
-// European editions place it always.
+// The third area's east ape, at (744, 400). The English edition places it as
+// the other apes, only while it has not come out
+// (FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT clear); the Japanese and European
+// editions place it always.
 #if MOGALL_THIRD_AREA_EAST_APE_PLACED_UNTIL_OUT
-#    define MOGALL_FOREST_EAST_ACTOR_CONDITION FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT
+#    define MOGALL_FOREST_EAST_ACTOR_CONDITION                                 \
+        FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT
 #else
 #    define MOGALL_FOREST_EAST_ACTOR_CONDITION CONDITION_ALWAYS
 #endif
 
-// The east ape's hiding place, which shares its sprite: the Japanese edition places it always, the
-// others only while the ape has not come out.
+// The east ape's hiding place, which shares its sprite: the Japanese edition
+// places it always, the others only while the ape has not come out.
 #if !MOGALL_THIRD_AREA_EAST_APE_HIDING_PLACE_UNTIL_OUT
 #    define MOGALL_FOREST_EAST_SHARED_SPRITE_CONDITION CONDITION_ALWAYS
 #else
-#    define MOGALL_FOREST_EAST_SHARED_SPRITE_CONDITION FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT
+#    define MOGALL_FOREST_EAST_SHARED_SPRITE_CONDITION                         \
+        FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT
 #endif
 
 #include "shared/pushed_actor.c"
@@ -255,15 +306,15 @@ enum
 #include "shared/field_effect_create.c"
 #include "shared/field_effect_spawn.c"
 
-// Talking to Quartz, the Venus Djinni at the bottom of the second area's river clearing, starts the
-// battle with it.
+// Talking to Quartz, the Venus Djinni at the bottom of the second area's river
+// clearing, starts the battle with it.
 static void scMogallForestStartDjinnBattle(void)
 {
     fdRequestDjinnBattle(ACTOR_SECOND_AREA_QUARTZ, DJINNI_QUARTZ);
 }
 
-// The leader springs and leaps to a spot (in 16.16 pixels). Returns FALSE, and does nothing, when
-// the spot is blocked.
+// The leader springs and leaps to a spot (in 16.16 pixels). Returns FALSE, and
+// does nothing, when the spot is blocked.
 static Bool scMogallForestTryJumpLeaderTo(FIELD_POS *pos)
 {
     ACTOR *leader           = fdActorGet(ACTOR_PARTY_LEADER);
@@ -282,7 +333,8 @@ static Bool scMogallForestTryJumpLeaderTo(FIELD_POS *pos)
         leader->velocityY     = toFIXED(4);
         leader->motionFlags  &= ACTOR_JUMP_KEEPS_MOTION;
         fdActorSetSpriteFlags(leader, 0);
-        fdActorMoveToAndWait(ACTOR_PARTY_LEADER, FIXEDtoINT(pos->x), FIXEDtoINT(pos->z));
+        fdActorMoveToAndWait(
+            ACTOR_PARTY_LEADER, FIXEDtoINT(pos->x), FIXEDtoINT(pos->z));
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
         fdActorSetSpriteFlags(leader, SPRITE_FLAG_SHADOW);
         leader->motionFlags = savedMotionFlags;
@@ -306,8 +358,8 @@ static Sint32 scMogallForestClearActorSpriteFlags(ACTOR *actor)
     return 0;
 }
 
-// Hops an actor to a destination in whole pixels with a vertical speed in 16.16 fixed point; scenes
-// call it through scMogallForestHopActorTo.
+// Hops an actor to a destination in whole pixels with a vertical speed in 16.16
+// fixed point; scenes call it through scMogallForestHopActorTo.
 static void scMogallForestHopActorToWithSpeedFX(Sint32 actorId,
                                                 Sint32 targetX,
                                                 Sint32 targetZ,
@@ -331,11 +383,12 @@ static void scMogallForestHopActorToWithSpeedFX(Sint32 actorId,
 
 // Hops an actor with a vertical speed in pixels a tick:
 // `scMogallForestHopActorTo(ACTOR_FIRST_AREA_NORTH_APE, 88, 120, 6)`.
-#define scMogallForestHopActorTo(actorId, targetX, targetZ, verticalSpeed)                         \
-    scMogallForestHopActorToWithSpeedFX(actorId, targetX, targetZ, toFIXED(verticalSpeed))
+#define scMogallForestHopActorTo(actorId, targetX, targetZ, verticalSpeed)     \
+    scMogallForestHopActorToWithSpeedFX(                                       \
+        actorId, targetX, targetZ, toFIXED(verticalSpeed))
 
-// With a thump, scatters a ring of puffs of dust round an actor: the puff an ape makes popping out
-// of a stump or diving back in.
+// With a thump, scatters a ring of puffs of dust round an actor: the puff an
+// ape makes popping out of a stump or diving back in.
 static void scMogallForestSpawnPuffRing(Sint32 actorId)
 {
     VECTOR3        velocity;
@@ -346,8 +399,8 @@ static void scMogallForestSpawnPuffRing(Sint32 actorId)
     actor = fdActorGet(actorId);
     sySoundPlay(SE_THUMP);
     options.priority = 1;
-    // Seventeen puffs a sixteenth of a turn apart, the first and last together, spread a third
-    // wider east to west.
+    // Seventeen puffs a sixteenth of a turn apart, the first and last together,
+    // spread a third wider east to west.
     for (direction = 0; direction <= TRIG_TURN / FACING_STEP; direction++)
     {
         velocity.x  = syCos(direction * FACING_STEP);
@@ -365,20 +418,20 @@ static void scMogallForestSpawnPuffRing(Sint32 actorId)
     }
 }
 
-// A puff of dust at an ape's feet as it lands from its first hop out of the stump, `ahead` pixels
-// in front of it (to the south).
-#define scMogallForestPuffAtFeet(ape, ahead)                                                       \
-    fdEffectSpawn((ape)->x.fixed,                                                                  \
-                  (ape)->y.fixed,                                                                  \
-                  (ape)->z.fixed + toFIXED(ahead),                                                 \
-                  0,                                                                               \
-                  0,                                                                               \
-                  0,                                                                               \
-                  EFFECT_SCRIPT_MEDIUM,                                                            \
+// A puff of dust at an ape's feet as it lands from its first hop out of the
+// stump, `ahead` pixels in front of it (to the south).
+#define scMogallForestPuffAtFeet(ape, ahead)                                   \
+    fdEffectSpawn((ape)->x.fixed,                                              \
+                  (ape)->y.fixed,                                              \
+                  (ape)->z.fixed + toFIXED(ahead),                             \
+                  0,                                                           \
+                  0,                                                           \
+                  0,                                                           \
+                  EFFECT_SCRIPT_MEDIUM,                                        \
                   0)
 
-// Pans the camera to an ape's stump and, half a second later, brings the ape out in a puff of dust,
-// drawn in the colour mode given.
+// Pans the camera to an ape's stump and, half a second later, brings the ape
+// out in a puff of dust, drawn in the colour mode given.
 static void scMogallForestApeComesOut(Sint32 actorId, Sint32 color)
 {
     fdCameraSetSpeedParams(toFIXED(2), toFIXED(1) / 4);
@@ -396,7 +449,8 @@ static inline void scMogallForestApePointsTheWay(Sint32 guideId)
     fdActorTurnToFaceEachOther(guideId, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(20);
     fdActorStartRepeatedMotion(guideId, 2);
-    fdActorSetAttachedEffect(guideId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(guideId,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
 }
 
@@ -449,27 +503,29 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return MogallForestSidePathsActorPlacements;
 }
 
-// The map rows and columns where a pushed log reaches the water and rolls in, or is out of the way.
+// The map rows and columns where a pushed log reaches the water and rolls in,
+// or is out of the way.
 enum
 {
-    // The first area's river log, at the river's south bank.
-    FIRST_AREA_RIVER_BANK_ROW          = 26,
-    // The second area's upper log, pushed a metatile south into the place of the rock below it.
-    SECOND_AREA_LOG_OPENS_WAY_ROW      = 23,
-    // The second area's river log, at the stream's east bank.
-    SECOND_AREA_RIVER_BANK_COLUMN      = 35,
-    // The third area's upper river log, at the island's east bank.
-    THIRD_AREA_NORTH_RIVER_BANK_COLUMN = 42,
+    FIRST_AREA_RIVER_BANK_ROW          = 26, // The first area's river log, at
+                                             // the river's south bank.
+    SECOND_AREA_LOG_OPENS_WAY_ROW      = 23, // The second area's upper log,
+                                             // pushed a metatile south into the
+                                             // place of the rock below it.
+    SECOND_AREA_RIVER_BANK_COLUMN      = 35, // The second area's river log, at
+                                             // the stream's east bank.
+    THIRD_AREA_NORTH_RIVER_BANK_COLUMN = 42, // The third area's upper river
+                                             // log, at the island's east bank.
     // The third area's lower river log, at the island's east bank.
     THIRD_AREA_SOUTH_RIVER_BANK_COLUMN = 40
 };
 
-// Isaac pushes a log on the first area's river bank a metatile by walking into it. The log lying
-// west to east, pushed north to the river (row 26), rolls in and lies there, a stepping place up to
-// the meadow on the far side.
+// Isaac pushes a log on the first area's river bank a metatile by walking into
+// it. The log lying west to east, pushed north to the river (row 26), rolls in
+// and lies there, a stepping place up to the meadow on the far side.
 //
-// Rolling in, the log gives the metatiles (31, 25) to (34, 26) the jump north on their north row,
-// copied from a spare stretch of the map at (38, 27).
+// Rolling in, the log gives the metatiles (31, 25) to (34, 26) the jump north
+// on their north row, copied from a spare stretch of the map at (38, 27).
 static void scMogallForestFirstAreaPushLog(void)
 {
     PUSHED_ACTOR_PROBE probe;
@@ -482,22 +538,27 @@ static void scMogallForestFirstAreaPushLog(void)
             && FIELD_METATILE(probe.pos.z) == FIRST_AREA_RIVER_BANK_ROW)
         {
             gmFlagSet(FLAG_MOGALL_FOREST_FIRST_AREA_LOG_ROLLED);
-            fdActorSetAnimation(ACTOR_FIRST_AREA_RIVER_LOG, MOGALL_FOREST_LOG_ROLLING);
-            fdActorSetSpeedAndAcceleration(ACTOR_FIRST_AREA_RIVER_LOG, 0.25, 0.5);
+            fdActorSetAnimation(ACTOR_FIRST_AREA_RIVER_LOG,
+                                MOGALL_FOREST_LOG_ROLLING);
+            fdActorSetSpeedAndAcceleration(
+                ACTOR_FIRST_AREA_RIVER_LOG, 0.25, 0.5);
             fdActorSetDestinationOffsetById(ACTOR_FIRST_AREA_RIVER_LOG, 0, -16);
             fdScriptWait(45);
-            fdActorSetAnimation(ACTOR_FIRST_AREA_RIVER_LOG, MOGALL_FOREST_LOG_FALLING_IN);
+            fdActorSetAnimation(ACTOR_FIRST_AREA_RIVER_LOG,
+                                MOGALL_FOREST_LOG_FALLING_IN);
             sySoundPlay(SE_LOG_FALL);
             fdActorSetSpritePriority(ACTOR_FIRST_AREA_RIVER_LOG, 1);
-            fdActorGet(ACTOR_FIRST_AREA_RIVER_LOG)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
+            fdActorGet(ACTOR_FIRST_AREA_RIVER_LOG)->priorityFlags =
+                ACTOR_PRIORITY_UNDERFOOT;
             fdMapGridCopyMetatileAttributes(38, 27, 4, 2, 31, 25);
         }
     }
     fdScriptEnd();
 }
 
-// Walking north along the log lying in the first area's river (metatiles (31, 25) to (34, 25))
-// makes Isaac leap up onto the raised meadow north of it, by the big stump.
+// Walking north along the log lying in the first area's river (metatiles (31,
+// 25) to (34, 25)) makes Isaac leap up onto the raised meadow north of it, by
+// the big stump.
 static void scMogallForestFirstAreaJumpNorth(void)
 {
     FIELD_POS pos;
@@ -515,9 +576,10 @@ static void scMogallForestFirstAreaJumpNorth(void)
     scMogallForestTryJumpLeaderTo(&pos);
 }
 
-// Walking south off the edge of the first area's raised meadow (metatiles (31, 23) to (34, 23))
-// makes Isaac leap down onto the log lying in the river, which dips under him: he and the ground
-// under him sink a pixel, then another, and rise back.
+// Walking south off the edge of the first area's raised meadow (metatiles (31,
+// 23) to (34, 23)) makes Isaac leap down onto the log lying in the river, which
+// dips under him: he and the ground under him sink a pixel, then another, and
+// rise back.
 static void scMogallForestFirstAreaJumpSouth(void)
 {
     FIELD_POS pos;
@@ -537,7 +599,8 @@ static void scMogallForestFirstAreaJumpSouth(void)
     {
         fdScriptStart();
         leader->motionFlags = 0;
-        fdActorSetAnimation(ACTOR_FIRST_AREA_RIVER_LOG, MOGALL_FOREST_LOG_STEPPED_ON);
+        fdActorSetAnimation(ACTOR_FIRST_AREA_RIVER_LOG,
+                            MOGALL_FOREST_LOG_STEPPED_ON);
         leader->y.fixed      -= toFIXED(1);
         leader->groundHeight -= toFIXED(1);
         sySynch(2);
@@ -554,9 +617,9 @@ static void scMogallForestFirstAreaJumpSouth(void)
     }
 }
 
-// Isaac reads the broken sign by the path just inside the forest, a broken post a step from where
-// he arrives from the World Map (metatiles (9, 3) and (9, 4)): `The broken sign reads: North:
-// Fuchin Temple South: Mogall Prairie...`
+// Isaac reads the broken sign by the path just inside the forest, a broken post
+// a step from where he arrives from the World Map (metatiles (9, 3) and (9,
+// 4)): `The broken sign reads: North: Fuchin Temple South: Mogall Prairie...`
 static void scMogallForestReadBrokenSign(void)
 {
     fdScriptStart();
@@ -565,8 +628,9 @@ static void scMogallForestReadBrokenSign(void)
     fdScriptEnd();
 }
 
-// Force on the stump in the middle of the first clearing brings a green ape out of it. The ape
-// turns to Isaac, points the way, and hops off south, the way on to the river.
+// Force on the stump in the middle of the first clearing brings a green ape out
+// of it. The ape turns to Isaac, points the way, and hops off south, the way on
+// to the river.
 static void scMogallForestFirstAreaNorthApeShowsWay(void)
 {
     ACTOR *ape;
@@ -601,8 +665,9 @@ static void scMogallForestFirstAreaNorthApeShowsWay(void)
     fdScriptEnd();
 }
 
-// Force on the stump on the west of the river's south bank, in the first area, brings out an ape
-// that cries out in anger, leaps at Isaac and starts a battle with it.
+// Force on the stump on the west of the river's south bank, in the first area,
+// brings out an ape that cries out in anger, leaps at Isaac and starts a battle
+// with it.
 static void scMogallForestFirstAreaApeAttacks(void)
 {
     ACTOR *ape;
@@ -611,16 +676,19 @@ static void scMogallForestFirstAreaApeAttacks(void)
 
     fdScriptStart();
 
-    scMogallForestApeComesOut(ACTOR_FIRST_AREA_ATTACKING_APE, SPRITE_COLOR_NORMAL);
+    scMogallForestApeComesOut(ACTOR_FIRST_AREA_ATTACKING_APE,
+                              SPRITE_COLOR_NORMAL);
     scMogallForestHopActorTo(ACTOR_FIRST_AREA_ATTACKING_APE, 408, 456, 6);
 
     scMogallForestPuffAtFeet(ape, 24);
 
     fdCameraFollowActor(ACTOR_FIRST_AREA_ATTACKING_APE, 1);
-    fdActorTurnToFaceEachOther(ACTOR_FIRST_AREA_ATTACKING_APE, ACTOR_PARTY_LEADER, 0);
+    fdActorTurnToFaceEachOther(
+        ACTOR_FIRST_AREA_ATTACKING_APE, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(30);
     fdActorStartRepeatedMotion(ACTOR_FIRST_AREA_ATTACKING_APE, 2);
-    fdActorShowEmote(ACTOR_FIRST_AREA_ATTACKING_APE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
+    fdActorShowEmote(
+        ACTOR_FIRST_AREA_ATTACKING_APE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     sySoundPlay(SE_BEAST_CRY);
     fdScriptWait(60);
 
@@ -635,13 +703,15 @@ static void scMogallForestFirstAreaApeAttacks(void)
 
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
 
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 0);
+    fdRequestBattleFromEncounterTable(
+        ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 0);
 
     fdScriptEnd();
 }
 
-// Force on the big stump on the meadow north of the first area's river brings a green ape out of
-// it. The ape points the way and hops off east, the way to the second area.
+// Force on the big stump on the meadow north of the first area's river brings a
+// green ape out of it. The ape points the way and hops off east, the way to the
+// second area.
 static void scMogallForestFirstAreaEastApeShowsWay(void)
 {
     ACTOR *ape;
@@ -675,20 +745,21 @@ static void scMogallForestFirstAreaEastApeShowsWay(void)
     fdScriptEnd();
 }
 
-// Catch on the Nut in the tree on the east bank of the first area's river brings it down to Isaac:
-// `Isaac got a Nut.`
+// Catch on the Nut in the tree on the east bank of the first area's river
+// brings it down to Isaac: `Isaac got a Nut.`
 static void scMogallForestCatchNut(void)
 {
     scCatchNut(ACTOR_NUT, FLAG_MOGALL_FOREST_NUT_CAUGHT);
 }
 
-// Isaac pushes a log in the second area's river clearing a metatile by walking into it. Once Move
-// has put the rock below it into its ring, the upper log can go a metatile south and the way on is
-// open. The log by the stream, pushed west to its bank, rolls into the stream and lies there as a
-// way across.
+// Isaac pushes a log in the second area's river clearing a metatile by walking
+// into it. Once Move has put the rock below it into its ring, the upper log can
+// go a metatile south and the way on is open. The log by the stream, pushed
+// west to its bank, rolls into the stream and lies there as a way across.
 //
-// The upper log's push copies the metatiles (35, 67) to (38, 67) onto the row below them. The
-// rolled log copies its metatiles in the stream from a spare stretch of the map at (44, 30).
+// The upper log's push copies the metatiles (35, 67) to (38, 67) onto the row
+// below them. The rolled log copies its metatiles in the stream from a spare
+// stretch of the map at (44, 30).
 static void scMogallForestSecondAreaPushLog(void)
 {
     PUSHED_ACTOR_PROBE probe;
@@ -705,16 +776,21 @@ static void scMogallForestSecondAreaPushLog(void)
             fdMapGridCopyMetatileAttributes(35, 67, 4, 1, 35, 68);
         }
         else if (probe.actorSlot == ACTOR_SECOND_AREA_RIVER_LOG
-                 && (FIELD_METATILE(probe.pos.x)) == SECOND_AREA_RIVER_BANK_COLUMN)
+                 && (FIELD_METATILE(probe.pos.x))
+                        == SECOND_AREA_RIVER_BANK_COLUMN)
         {
             gmFlagSet(FLAG_MOGALL_FOREST_SECOND_AREA_LOG_ROLLED);
-            fdActorSetAnimation(ACTOR_SECOND_AREA_RIVER_LOG, MOGALL_FOREST_LOG_ROLLING);
-            fdActorSetDestinationOffsetById(ACTOR_SECOND_AREA_RIVER_LOG, -16, 6);
+            fdActorSetAnimation(ACTOR_SECOND_AREA_RIVER_LOG,
+                                MOGALL_FOREST_LOG_ROLLING);
+            fdActorSetDestinationOffsetById(
+                ACTOR_SECOND_AREA_RIVER_LOG, -16, 6);
             fdScriptWait(30);
-            fdActorSetAnimation(ACTOR_SECOND_AREA_RIVER_LOG, MOGALL_FOREST_LOG_FALLING_IN);
+            fdActorSetAnimation(ACTOR_SECOND_AREA_RIVER_LOG,
+                                MOGALL_FOREST_LOG_FALLING_IN);
             sySoundPlay(SE_LOG_FALL);
 
-            fdActorGet(ACTOR_SECOND_AREA_RIVER_LOG)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
+            fdActorGet(ACTOR_SECOND_AREA_RIVER_LOG)->priorityFlags =
+                ACTOR_PRIORITY_UNDERFOOT;
 
             fdMapGridCopyMetatileAttributes(44, 30, 2, 4, 34, 30);
             scMapGridFillCollisionRectangle(
@@ -725,25 +801,43 @@ static void scMogallForestSecondAreaPushLog(void)
     fdScriptEnd();
 }
 
-// Makes the rock's new metatile solid and clears the four metatiles round it, one of which it came
-// from. Walls are read from the overhead layer's metatiles (fdMapGridIsWallAt).
+// Makes the rock's new metatile solid and clears the four metatiles round it,
+// one of which it came from. Walls are read from the overhead layer's metatiles
+// (fdMapGridIsWallAt).
 static inline void scMogallForestUpdateRockMetatiles(Sint32 column, Sint32 row)
 {
     scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_OVERHEAD, column, row, 1, 1, METATILE_BEHAVIOR_WALL);
-    scMapGridFillCollisionRectangle(
-        MAPGRID_LAYER_OVERHEAD, column + 1, row, 1, 1, METATILE_BEHAVIOR_NORMAL);
-    scMapGridFillCollisionRectangle(
-        MAPGRID_LAYER_OVERHEAD, column - 1, row, 1, 1, METATILE_BEHAVIOR_NORMAL);
-    scMapGridFillCollisionRectangle(
-        MAPGRID_LAYER_OVERHEAD, column, row + 1, 1, 1, METATILE_BEHAVIOR_NORMAL);
-    scMapGridFillCollisionRectangle(
-        MAPGRID_LAYER_OVERHEAD, column, row - 1, 1, 1, METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(MAPGRID_LAYER_OVERHEAD,
+                                    column + 1,
+                                    row,
+                                    1,
+                                    1,
+                                    METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(MAPGRID_LAYER_OVERHEAD,
+                                    column - 1,
+                                    row,
+                                    1,
+                                    1,
+                                    METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(MAPGRID_LAYER_OVERHEAD,
+                                    column,
+                                    row + 1,
+                                    1,
+                                    1,
+                                    METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(MAPGRID_LAYER_OVERHEAD,
+                                    column,
+                                    row - 1,
+                                    1,
+                                    1,
+                                    METATILE_BEHAVIOR_NORMAL);
 }
 
-// Move on the small grey rock below the upper log in the second area's river clearing pushes it a
-// metatile. Pushed south into the ring on the ground (metatile (36, 24)), it sinks 2 pixels into
-// place and stays, and the log can be pushed.
+// Move on the small grey rock below the upper log in the second area's river
+// clearing pushes it a metatile. Pushed south into the ring on the ground
+// (metatile (36, 24)), it sinks 2 pixels into place and stays, and the log can
+// be pushed.
 static void scMogallForestSecondAreaUpdateRock(void)
 {
     Sint32 column;
@@ -768,8 +862,9 @@ static void scMogallForestSecondAreaUpdateRock(void)
     fdScriptEnd();
 }
 
-// Force on the west one of the two stumps side by side in the second area brings a green ape out of
-// it. The ape points the way and hops off south, the way on toward the river.
+// Force on the west one of the two stumps side by side in the second area
+// brings a green ape out of it. The ape points the way and hops off south, the
+// way on toward the river.
 static void scMogallForestSecondAreaWestApeShowsWay(void)
 {
     ACTOR *ape;
@@ -799,8 +894,9 @@ static void scMogallForestSecondAreaWestApeShowsWay(void)
     fdScriptEnd();
 }
 
-// Force on the east one of the two stumps side by side in the second area brings a green ape out of
-// it. The ape points the way and hops off east, toward the pond with the Apple's chest.
+// Force on the east one of the two stumps side by side in the second area
+// brings a green ape out of it. The ape points the way and hops off east,
+// toward the pond with the Apple's chest.
 static void scMogallForestSecondAreaEastApeShowsWay(void)
 {
     ACTOR *ape;
@@ -840,8 +936,9 @@ static void scMogallForestSecondAreaEastApeShowsWay(void)
     fdScriptEnd();
 }
 
-// Force on the stump on the island in the second area's stream brings a green ape out, which leaps
-// west across the stream into the stump on the bank and hides again.
+// Force on the stump on the island in the second area's stream brings a green
+// ape out, which leaps west across the stream into the stump on the bank and
+// hides again.
 static void scMogallForestSecondAreaSouthApeHidesAgain(void)
 {
     fdScriptStart();
@@ -857,8 +954,9 @@ static void scMogallForestSecondAreaSouthApeHidesAgain(void)
     fdScriptEnd();
 }
 
-// Force on the stump on the west bank of the second area's stream, where the ape from the island
-// hid, brings it out again. It points the way and hops off west, the way to the third area.
+// Force on the stump on the west bank of the second area's stream, where the
+// ape from the island hid, brings it out again. It points the way and hops off
+// west, the way to the third area.
 static void scMogallForestSecondAreaSouthApeShowsWay(void)
 {
     ACTOR *ape;
@@ -900,13 +998,14 @@ static void scMogallForestSecondAreaSouthApeShowsWay(void)
     fdScriptEnd();
 }
 
-// Isaac pushes a log in the third area a metatile by walking into it: the log by the Elven Shirt's
-// chest, or the logs on the island in the river clearing. The two lying north to south on the
-// island, pushed east to its bank, roll into the river and lie there as ways across.
+// Isaac pushes a log in the third area a metatile by walking into it: the log
+// by the Elven Shirt's chest, or the logs on the island in the river clearing.
+// The two lying north to south on the island, pushed east to its bank, roll
+// into the river and lie there as ways across.
 //
-// At every push the chest's log and the upper river log copy metatiles onto their new column from
-// spare stretches of the map, in rows 49 to 52 and 68 to 71. A rolled log copies its metatiles in
-// the river from (26, 20).
+// At every push the chest's log and the upper river log copy metatiles onto
+// their new column from spare stretches of the map, in rows 49 to 52 and 68 to
+// 71. A rolled log copies its metatiles in the river from (26, 20).
 static void scMogallForestThirdAreaPushLog(void)
 {
     PUSHED_ACTOR_PROBE probe;
@@ -922,21 +1021,28 @@ static void scMogallForestThirdAreaPushLog(void)
         {
             if (probe.actorSlot == ACTOR_THIRD_AREA_NORTH_RIVER_LOG)
             {
-                fdMapGridCopyMetatileAttributes(38, 68, 1, 4, FIELD_METATILE(probe.pos.x), 68);
-                if (FIELD_METATILE(probe.pos.x) == THIRD_AREA_NORTH_RIVER_BANK_COLUMN)
+                fdMapGridCopyMetatileAttributes(
+                    38, 68, 1, 4, FIELD_METATILE(probe.pos.x), 68);
+                if (FIELD_METATILE(probe.pos.x)
+                    == THIRD_AREA_NORTH_RIVER_BANK_COLUMN)
                 {
-                    fdMapGridCopyMetatileAttributes(26, 20, 2, 4, FIELD_METATILE(probe.pos.x), 23);
-                    fdActorSetSpritePriority(ACTOR_THIRD_AREA_NORTH_RIVER_LOG, 1);
+                    fdMapGridCopyMetatileAttributes(
+                        26, 20, 2, 4, FIELD_METATILE(probe.pos.x), 23);
+                    fdActorSetSpritePriority(ACTOR_THIRD_AREA_NORTH_RIVER_LOG,
+                                             1);
                     rolledIn = 1;
                     gmFlagSet(FLAG_MOGALL_FOREST_THIRD_AREA_NORTH_LOG_ROLLED);
                 }
             }
             else
             {
-                if (FIELD_METATILE(probe.pos.x) == THIRD_AREA_SOUTH_RIVER_BANK_COLUMN)
+                if (FIELD_METATILE(probe.pos.x)
+                    == THIRD_AREA_SOUTH_RIVER_BANK_COLUMN)
                 {
-                    fdMapGridCopyMetatileAttributes(26, 20, 2, 4, FIELD_METATILE(probe.pos.x), 32);
-                    fdActorSetSpritePriority(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG, 1);
+                    fdMapGridCopyMetatileAttributes(
+                        26, 20, 2, 4, FIELD_METATILE(probe.pos.x), 32);
+                    fdActorSetSpritePriority(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG,
+                                             1);
                     rolledIn = 1;
                     gmFlagSet(FLAG_MOGALL_FOREST_THIRD_AREA_SOUTH_LOG_ROLLED);
                 }
@@ -951,19 +1057,22 @@ static void scMogallForestThirdAreaPushLog(void)
             fdScriptWait(30);
             fdActorSetAnimation(probe.actorSlot, MOGALL_FOREST_LOG_FALLING_IN);
             sySoundPlay(SE_LOG_FALL);
-            fdActorGet(probe.actorSlot)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
+            fdActorGet(probe.actorSlot)->priorityFlags =
+                ACTOR_PRIORITY_UNDERFOOT;
         }
         else
         {
             if (probe.actorSlot == ACTOR_THIRD_AREA_LOG)
-                fdMapGridCopyMetatileAttributes(42, 49, 1, 4, FIELD_METATILE(probe.pos.x), 49);
+                fdMapGridCopyMetatileAttributes(
+                    42, 49, 1, 4, FIELD_METATILE(probe.pos.x), 49);
         }
     }
     fdScriptEnd();
 }
 
-// Walking west off the bank east of the third area's river channel (metatiles (43, 32) to (43, 35))
-// makes Isaac leap onto the lower log once it lies in the channel, which dips under him.
+// Walking west off the bank east of the third area's river channel (metatiles
+// (43, 32) to (43, 35)) makes Isaac leap onto the lower log once it lies in the
+// channel, which dips under him.
 static void scMogallForestThirdAreaJumpWest(void)
 {
     ACTOR    *leader;
@@ -982,7 +1091,8 @@ static void scMogallForestThirdAreaJumpWest(void)
         fdScriptStart();
 
         leader->motionFlags = 0;
-        fdActorSetAnimation(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG, MOGALL_FOREST_LOG_STEPPED_ON);
+        fdActorSetAnimation(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG,
+                            MOGALL_FOREST_LOG_STEPPED_ON);
 
         leader->y.fixed      -= toFIXED(1);
         leader->groundHeight -= toFIXED(1);
@@ -1004,9 +1114,9 @@ static void scMogallForestThirdAreaJumpWest(void)
     }
 }
 
-// Move on the rock beside the log by the Elven Shirt's chest pushes it a metatile. In the ring
-// among the stumps by the stream (metatile (45, 6)) it settles into place and stays, out of the way
-// of the log.
+// Move on the rock beside the log by the Elven Shirt's chest pushes it a
+// metatile. In the ring among the stumps by the stream (metatile (45, 6)) it
+// settles into place and stays, out of the way of the log.
 static void scMogallForestThirdAreaUpdateNorthRock(void)
 {
     Sint32 column;
@@ -1031,9 +1141,9 @@ static void scMogallForestThirdAreaUpdateNorthRock(void)
     fdScriptEnd();
 }
 
-// Move on the rock beside the upper log on the third area's river island pushes it a metatile.
-// Pushed south into the ring on row 27, it settles into place and stays, and the metatile (43, 23)
-// across the channel is made solid.
+// Move on the rock beside the upper log on the third area's river island pushes
+// it a metatile. Pushed south into the ring on row 27, it settles into place
+// and stays, and the metatile (43, 23) across the channel is made solid.
 //
 // scInit runs it too, to settle the rock again on arrival.
 static void scMogallForestThirdAreaUpdateSouthRock(void)
@@ -1057,23 +1167,27 @@ static void scMogallForestThirdAreaUpdateSouthRock(void)
     fdScriptEnd();
 }
 
-// Force on the east one of the three stumps in a row in the third area brings out an ape that cries
-// out in anger, leaps at Isaac and starts a battle with it.
+// Force on the east one of the three stumps in a row in the third area brings
+// out an ape that cries out in anger, leaps at Isaac and starts a battle with
+// it.
 static void scMogallForestThirdAreaApeAttacks(void)
 {
     ACTOR *ape;
 
     ape = fdActorGet(ACTOR_THIRD_AREA_ATTACKING_APE);
     fdScriptStart();
-    scMogallForestApeComesOut(ACTOR_THIRD_AREA_ATTACKING_APE, SPRITE_COLOR_NORMAL);
+    scMogallForestApeComesOut(ACTOR_THIRD_AREA_ATTACKING_APE,
+                              SPRITE_COLOR_NORMAL);
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_ATTACKING_APE, 472, 104, 8);
     fdScriptWait(10);
     scMogallForestPuffAtFeet(ape, 8);
     fdCameraFollowActor(ACTOR_THIRD_AREA_ATTACKING_APE, 1);
-    fdActorTurnToFaceEachOther(ACTOR_THIRD_AREA_ATTACKING_APE, ACTOR_PARTY_LEADER, 0);
+    fdActorTurnToFaceEachOther(
+        ACTOR_THIRD_AREA_ATTACKING_APE, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(30);
     fdActorStartRepeatedMotion(ACTOR_THIRD_AREA_ATTACKING_APE, 2);
-    fdActorShowEmote(ACTOR_THIRD_AREA_ATTACKING_APE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
+    fdActorShowEmote(
+        ACTOR_THIRD_AREA_ATTACKING_APE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     sySoundPlay(SE_BEAST_CRY);
     fdScriptWait(60);
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_ATTACKING_APE,
@@ -1083,12 +1197,14 @@ static void scMogallForestThirdAreaApeAttacks(void)
     fdScriptWait(10);
     gmFlagSet(FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 0);
+    fdRequestBattleFromEncounterTable(
+        ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 0);
     fdScriptEnd();
 }
 
-// Force on the middle one of the three stumps in a row in the third area brings a green ape out of
-// it. The ape points the way and hops off south, the way on to the river.
+// Force on the middle one of the three stumps in a row in the third area brings
+// a green ape out of it. The ape points the way and hops off south, the way on
+// to the river.
 static void scMogallForestThirdAreaMiddleApeShowsWay(void)
 {
     ACTOR *ape;
@@ -1126,8 +1242,9 @@ static void scMogallForestThirdAreaMiddleApeShowsWay(void)
     fdScriptEnd();
 }
 
-// Force on the west one of the three stumps in a row in the third area brings a green ape out of
-// it. The ape points the way and hops off west, toward the Elven Shirt's chest.
+// Force on the west one of the three stumps in a row in the third area brings a
+// green ape out of it. The ape points the way and hops off west, toward the
+// Elven Shirt's chest.
 static void scMogallForestThirdAreaWestApeShowsWay(void)
 {
     ACTOR *ape;
@@ -1165,8 +1282,9 @@ static void scMogallForestThirdAreaWestApeShowsWay(void)
     fdScriptEnd();
 }
 
-// Force on the stump on its own island in the third area's river clearing brings a green ape out,
-// which leaps south into a lower stump and hides again, the camera following it.
+// Force on the stump on its own island in the third area's river clearing
+// brings a green ape out, which leaps south into a lower stump and hides again,
+// the camera following it.
 static void scMogallForestThirdAreaEastApeHidesAgain(void)
 {
     fdScriptStart();
@@ -1182,8 +1300,9 @@ static void scMogallForestThirdAreaEastApeHidesAgain(void)
     fdScriptEnd();
 }
 
-// Force on the lower stump in the third area's river clearing, where the ape from the island hid,
-// brings it out again. It points the way and hops off south, the way to the lone stump.
+// Force on the lower stump in the third area's river clearing, where the ape
+// from the island hid, brings it out again. It points the way and hops off
+// south, the way to the lone stump.
 static void scMogallForestThirdAreaEastApeShowsWay(void)
 {
     ACTOR *ape;
@@ -1224,9 +1343,9 @@ static void scMogallForestThirdAreaEastApeShowsWay(void)
     fdScriptEnd();
 }
 
-// Walking up to the lone stump on the island between the two log bridges, on its east side
-// (metatiles (12, 22) and (12, 23)), the ape that led the party there bursts out of it and hops
-// away south over the bridge. It happens once.
+// Walking up to the lone stump on the island between the two log bridges, on
+// its east side (metatiles (12, 22) and (12, 23)), the ape that led the party
+// there bursts out of it and hops away south over the bridge. It happens once.
 static void scMogallForestApeLeadsToKillerApe(void)
 {
     ACTOR *ape;
@@ -1259,10 +1378,10 @@ static void scMogallForestApeLeadsToKillerApe(void)
     fdScriptEnd();
 }
 
-// Stepping onto the top of the south bridge below the lone stump (metatile (8, 27)) until the
-// Killer Ape is beaten: the camera turns to the stump and the ground shakes twice with puffs of
-// dust round it. Then the Killer Ape, a big blue ape, bursts out, roars, leaps at Isaac and its
-// battle begins.
+// Stepping onto the top of the south bridge below the lone stump (metatile (8,
+// 27)) until the Killer Ape is beaten: the camera turns to the stump and the
+// ground shakes twice with puffs of dust round it. Then the Killer Ape, a big
+// blue ape, bursts out, roars, leaps at Isaac and its battle begins.
 static void scMogallForestKillerApeAttacks(void)
 {
     VECTOR3 velocity;
@@ -1298,7 +1417,8 @@ static void scMogallForestKillerApeAttacks(void)
     fdScriptWait(15);
     // The larger reveal uses a wider, level ring of puffs.
     fdMapGridSetShake(5, 5, 1);
-    for (directionIndex = 0; directionIndex <= TRIG_TURN / FACING_STEP; directionIndex++)
+    for (directionIndex = 0; directionIndex <= TRIG_TURN / FACING_STEP;
+         directionIndex++)
     {
         velocity.x  = syCos(directionIndex * FACING_STEP);
         velocity.y  = 0;
@@ -1322,13 +1442,16 @@ static void scMogallForestKillerApeAttacks(void)
     // It leaps at Isaac, and the battle begins.
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_EAST_APE,
                              fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer,
-                             fdActorGet(ACTOR_PARTY_LEADER)->z.part[0].integer - 16,
+                             fdActorGet(ACTOR_PARTY_LEADER)->z.part[0].integer
+                                 - 16,
                              8);
     fdScriptWait(10);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdScriptSetAfterBattleDestination(SCENE_MOGALL_FOREST_KILLER_APE,
-                                      MOGALL_FOREST_KILLER_APE_AFTER_KILLER_APE_ATTACKS);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 1);
+    fdScriptSetAfterBattleDestination(
+        SCENE_MOGALL_FOREST_KILLER_APE,
+        MOGALL_FOREST_KILLER_APE_AFTER_KILLER_APE_ATTACKS);
+    fdRequestBattleFromEncounterTable(
+        ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 1);
     fdScriptEnd();
 }
 
@@ -1351,9 +1474,9 @@ const CUE *scGetCues(void)
     return MogallForestSidePathsCues;
 }
 
-// Sets up the clearing entered. On the first arrival in the forest it plays the ape peeking out of
-// the first stump; otherwise it puts back the apes already out, the logs in the river and the
-// settled rocks.
+// Sets up the clearing entered. On the first arrival in the forest it plays the
+// ape peeking out of the first stump; otherwise it puts back the apes already
+// out, the logs in the river and the settled rocks.
 Sint32 scInit(void)
 {
     ACTOR *actor;
@@ -1368,31 +1491,37 @@ Sint32 scInit(void)
         entrance = MainRoutineStateWork.entrance;
         switch (entrance)
         {
-            case MOGALL_FOREST_SIGN_FROM_WORLD_MAP:
-            case MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_WEST:
+            case MOGALL_FOREST_SIGN_FROM_WORLD_MAP                     :
+            case MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_WEST :
             case MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_NORTH:
             case MOGALL_FOREST_SIGN_ENTRANCE_FROM_SOUTHWEST_CLEARING:
                 if (fdScriptGetFlag(FLAG_MOGALL_FOREST_FIRST_APE_SEEN) == 0)
                 {
                     fdScriptStart();
                     sySynch(1);
-                    fdActorSetSpriteColorById(ACTOR_FIRST_AREA_NORTH_APE, SPRITE_COLOR_GRB);
+                    fdActorSetSpriteColorById(ACTOR_FIRST_AREA_NORTH_APE,
+                                              SPRITE_COLOR_GRB);
                     fdActorSetPos(ACTOR_FIRST_AREA_NORTH_APE, 92, 120);
-                    fdActorFaceDirection(ACTOR_FIRST_AREA_NORTH_APE, FACING_NORTH_NORTHEAST, 0);
+                    fdActorFaceDirection(
+                        ACTOR_FIRST_AREA_NORTH_APE, FACING_NORTH_NORTHEAST, 0);
                     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.4);
                     fdActorWalkTo(ACTOR_PARTY_LEADER, 136, 64);
                     fdScriptStartScreenTransition();
                     fdScriptWaitTransitionTicks();
                     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
                     fdScriptWait(30);
-                    fdActorShowEmote(
-                        ACTOR_FIRST_AREA_NORTH_APE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+                    fdActorShowEmote(ACTOR_FIRST_AREA_NORTH_APE,
+                                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                                     0);
                     fdActorRunRepeatedMotion(ACTOR_FIRST_AREA_NORTH_APE, 2);
                     fdScriptWait(30);
-                    scMogallForestHopActorTo(ACTOR_FIRST_AREA_NORTH_APE, 136, 116, 7);
+                    scMogallForestHopActorTo(
+                        ACTOR_FIRST_AREA_NORTH_APE, 136, 116, 7);
                     scMogallForestSpawnPuffRing(ACTOR_FIRST_AREA_NORTH_APE);
-                    fdActorSetSpriteColorById(ACTOR_FIRST_AREA_NORTH_APE, SPRITE_COLOR_HIDDEN);
-                    fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_AREA_NORTH_APE), 0);
+                    fdActorSetSpriteColorById(ACTOR_FIRST_AREA_NORTH_APE,
+                                              SPRITE_COLOR_HIDDEN);
+                    fdActorSetSpriteFlags(
+                        fdActorGet(ACTOR_FIRST_AREA_NORTH_APE), 0);
                     gmFlagSet(FLAG_MOGALL_FOREST_FIRST_APE_SEEN);
                     fdScriptWait(60);
                     fdScriptEnd();
@@ -1405,11 +1534,12 @@ Sint32 scInit(void)
                 {
                     break;
                 }
-                fdActorSetSpriteColorById(ACTOR_FIRST_AREA_NORTH_APE, SPRITE_COLOR_HIDDEN);
+                fdActorSetSpriteColorById(ACTOR_FIRST_AREA_NORTH_APE,
+                                          SPRITE_COLOR_HIDDEN);
                 fdActorSetPos(ACTOR_FIRST_AREA_NORTH_APE, 136, 116);
                 break;
 
-            case MOGALL_FOREST_SIGN_RIVER_FROM_SOUTHWEST_CLEARING:
+            case MOGALL_FOREST_SIGN_RIVER_FROM_SOUTHWEST_CLEARING     :
             case MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_EAST:
             case MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_QUARTZ:
                 actor = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1428,9 +1558,12 @@ Sint32 scInit(void)
                 {
                     scFloatNut(ACTOR_NUT);
                 }
-                fdActorSetSpriteColorById(ACTOR_FIRST_AREA_ATTACKING_APE, SPRITE_COLOR_HIDDEN);
-                fdActorSetSpriteColorById(ACTOR_FIRST_AREA_EAST_APE, SPRITE_COLOR_HIDDEN);
-                fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_AREA_ATTACKING_APE), 0);
+                fdActorSetSpriteColorById(ACTOR_FIRST_AREA_ATTACKING_APE,
+                                          SPRITE_COLOR_HIDDEN);
+                fdActorSetSpriteColorById(ACTOR_FIRST_AREA_EAST_APE,
+                                          SPRITE_COLOR_HIDDEN);
+                fdActorSetSpriteFlags(
+                    fdActorGet(ACTOR_FIRST_AREA_ATTACKING_APE), 0);
                 fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_AREA_EAST_APE), 0);
                 scPushedActorBlockFootprint(ACTOR_FIRST_AREA_LOG);
                 if (gmFlagGet(FLAG_MOGALL_FOREST_FIRST_AREA_LOG_ROLLED) == 0)
@@ -1440,9 +1573,11 @@ Sint32 scInit(void)
                 }
                 sySynch(1);
                 fdActorSetPos(ACTOR_FIRST_AREA_RIVER_LOG, 528, 408);
-                fdActorSetAnimation(ACTOR_FIRST_AREA_RIVER_LOG, MOGALL_FOREST_LOG_IN_RIVER);
+                fdActorSetAnimation(ACTOR_FIRST_AREA_RIVER_LOG,
+                                    MOGALL_FOREST_LOG_IN_RIVER);
                 fdMapGridCopyMetatileAttributes(38, 27, 4, 2, 31, 25);
-                fdActorGet(ACTOR_FIRST_AREA_RIVER_LOG)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
+                fdActorGet(ACTOR_FIRST_AREA_RIVER_LOG)->priorityFlags =
+                    ACTOR_PRIORITY_UNDERFOOT;
                 break;
         }
     }
@@ -1452,20 +1587,24 @@ Sint32 scInit(void)
         switch (entrance)
         {
             case MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIDE_PATHS_NORTH:
-            case MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHWEST_CLEARING:
-            case MOGALL_FOREST_QUARTZ_STUMPS_FROM_POND:
+            case MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHWEST_CLEARING     :
+            case MOGALL_FOREST_QUARTZ_STUMPS_FROM_POND                   :
             case MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHEAST_CLEARING:
                 if (gmFlagGet(FLAG_MOGALL_FOREST_SECOND_AREA_WEST_APE_OUT) == 0)
                 {
-                    fdActorSetSpriteColorById(ACTOR_SECOND_AREA_WEST_APE, SPRITE_COLOR_HIDDEN);
-                    fdActorSetSpriteFlags(fdActorGet(ACTOR_SECOND_AREA_WEST_APE), 0);
+                    fdActorSetSpriteColorById(ACTOR_SECOND_AREA_WEST_APE,
+                                              SPRITE_COLOR_HIDDEN);
+                    fdActorSetSpriteFlags(
+                        fdActorGet(ACTOR_SECOND_AREA_WEST_APE), 0);
                 }
                 if (gmFlagGet(FLAG_MOGALL_FOREST_SECOND_AREA_EAST_APE_OUT) != 0)
                 {
                     break;
                 }
-                fdActorSetSpriteColorById(ACTOR_SECOND_AREA_EAST_APE, SPRITE_COLOR_HIDDEN);
-                fdActorSetSpriteFlags(fdActorGet(ACTOR_SECOND_AREA_EAST_APE), 0);
+                fdActorSetSpriteColorById(ACTOR_SECOND_AREA_EAST_APE,
+                                          SPRITE_COLOR_HIDDEN);
+                fdActorSetSpriteFlags(fdActorGet(ACTOR_SECOND_AREA_EAST_APE),
+                                      0);
                 break;
 
             case MOGALL_FOREST_QUARTZ_RIVER_FROM_NORTHEAST_CLEARING:
@@ -1479,13 +1618,18 @@ Sint32 scInit(void)
                 {
                     sySynch(1);
                     fdActorSetPos(ACTOR_SECOND_AREA_RIVER_LOG, 552, 510);
-                    fdActorSetAnimation(ACTOR_SECOND_AREA_RIVER_LOG, MOGALL_FOREST_LOG_IN_RIVER);
+                    fdActorSetAnimation(ACTOR_SECOND_AREA_RIVER_LOG,
+                                        MOGALL_FOREST_LOG_IN_RIVER);
                     fdActorGet(ACTOR_SECOND_AREA_RIVER_LOG)->priorityFlags =
                         ACTOR_PRIORITY_UNDERFOOT;
                     fdMapGridCopyMetatileAttributes(44, 30, 2, 4, 34, 30);
 #if MOGALL_SECOND_AREA_LOG_PUSH_CELL_CLEARED_ON_RETURN
-                    scMapGridFillCollisionRectangle(
-                        MAPGRID_LAYER_GROUND, 35, 29, 1, 4, METATILE_BEHAVIOR_NORMAL);
+                    scMapGridFillCollisionRectangle(MAPGRID_LAYER_GROUND,
+                                                    35,
+                                                    29,
+                                                    1,
+                                                    4,
+                                                    METATILE_BEHAVIOR_NORMAL);
 #endif
                 }
                 scPushedActorBlockFootprint(ACTOR_SECOND_AREA_LOG);
@@ -1498,15 +1642,21 @@ Sint32 scInit(void)
                     1,
                     METATILE_BEHAVIOR_WALL);
                 sySynch(1);
-                fdActorSetSpriteColorById(ACTOR_SECOND_AREA_ROCK, SPRITE_COLOR_GREY);
-                fdActorGet(ACTOR_SECOND_AREA_LOG)->collisionFlags |= ACTOR_NOT_TARGETED;
-                if (gmFlagGet(FLAG_MOGALL_FOREST_SECOND_AREA_SOUTH_APE_OUT) != 0)
+                fdActorSetSpriteColorById(ACTOR_SECOND_AREA_ROCK,
+                                          SPRITE_COLOR_GREY);
+                fdActorGet(ACTOR_SECOND_AREA_LOG)->collisionFlags |=
+                    ACTOR_NOT_TARGETED;
+                if (gmFlagGet(FLAG_MOGALL_FOREST_SECOND_AREA_SOUTH_APE_OUT)
+                    != 0)
                 {
                     break;
                 }
-                fdActorSetSpriteColorById(ACTOR_SECOND_AREA_SOUTH_APE, SPRITE_COLOR_HIDDEN);
-                fdActorSetSpriteFlags(fdActorGet(ACTOR_SECOND_AREA_SOUTH_APE), 0);
-                if (gmFlagGet(FLAG_MOGALL_FOREST_SECOND_AREA_SOUTH_APE_MOVED) == 0)
+                fdActorSetSpriteColorById(ACTOR_SECOND_AREA_SOUTH_APE,
+                                          SPRITE_COLOR_HIDDEN);
+                fdActorSetSpriteFlags(fdActorGet(ACTOR_SECOND_AREA_SOUTH_APE),
+                                      0);
+                if (gmFlagGet(FLAG_MOGALL_FOREST_SECOND_AREA_SOUTH_APE_MOVED)
+                    == 0)
                 {
                     break;
                 }
@@ -1521,58 +1671,75 @@ Sint32 scInit(void)
         switch (entrance)
         {
             case MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_WEST:
-            case MOGALL_FOREST_KILLER_APE_STUMPS_FROM_CHEST:
-            case MOGALL_FOREST_KILLER_APE_STUMPS_FROM_NORTHWEST_CLEARING:
+            case MOGALL_FOREST_KILLER_APE_STUMPS_FROM_CHEST                 :
+            case MOGALL_FOREST_KILLER_APE_STUMPS_FROM_NORTHWEST_CLEARING    :
             case MOGALL_FOREST_KILLER_APE_STUMPS_FROM_RIVER:
                 sySynch(1);
-                if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT) == 0)
+                if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT)
+                    == 0)
                 {
-                    fdActorSetSpriteColorById(ACTOR_THIRD_AREA_ATTACKING_APE, SPRITE_COLOR_HIDDEN);
-                    fdActorSetSpriteFlags(fdActorGet(ACTOR_THIRD_AREA_ATTACKING_APE), 0);
-                    fdActorSetSpriteFlags(fdActorGet(ACTOR_THIRD_AREA_ATTACKING_APE_STUMP), 0);
+                    fdActorSetSpriteColorById(ACTOR_THIRD_AREA_ATTACKING_APE,
+                                              SPRITE_COLOR_HIDDEN);
+                    fdActorSetSpriteFlags(
+                        fdActorGet(ACTOR_THIRD_AREA_ATTACKING_APE), 0);
+                    fdActorSetSpriteFlags(
+                        fdActorGet(ACTOR_THIRD_AREA_ATTACKING_APE_STUMP), 0);
                 }
-                if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_MIDDLE_APE_OUT) == 0)
+                if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_MIDDLE_APE_OUT)
+                    == 0)
                 {
-                    fdActorSetSpriteColorById(ACTOR_THIRD_AREA_MIDDLE_APE, SPRITE_COLOR_HIDDEN);
-                    fdActorSetSpriteFlags(fdActorGet(ACTOR_THIRD_AREA_MIDDLE_APE), 0);
-                    fdActorSetSpriteFlags(fdActorGet(ACTOR_THIRD_AREA_MIDDLE_APE_STUMP), 0);
+                    fdActorSetSpriteColorById(ACTOR_THIRD_AREA_MIDDLE_APE,
+                                              SPRITE_COLOR_HIDDEN);
+                    fdActorSetSpriteFlags(
+                        fdActorGet(ACTOR_THIRD_AREA_MIDDLE_APE), 0);
+                    fdActorSetSpriteFlags(
+                        fdActorGet(ACTOR_THIRD_AREA_MIDDLE_APE_STUMP), 0);
                 }
                 if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_WEST_APE_OUT) != 0)
                 {
                     break;
                 }
-                fdActorSetSpriteColorById(ACTOR_THIRD_AREA_WEST_APE, SPRITE_COLOR_HIDDEN);
+                fdActorSetSpriteColorById(ACTOR_THIRD_AREA_WEST_APE,
+                                          SPRITE_COLOR_HIDDEN);
                 fdActorSetSpriteFlags(fdActorGet(ACTOR_THIRD_AREA_WEST_APE), 0);
-                fdActorSetSpriteFlags(fdActorGet(ACTOR_THIRD_AREA_WEST_APE_STUMP), 0);
+                fdActorSetSpriteFlags(
+                    fdActorGet(ACTOR_THIRD_AREA_WEST_APE_STUMP), 0);
                 break;
 
             case MOGALL_FOREST_KILLER_APE_CHEST_FROM_STUMPS:
                 scMapGridFillCollisionRectangle(
                     MAPGRID_LAYER_OVERHEAD,
-                    FIELD_METATILE(fdActorGet(ACTOR_THIRD_AREA_NORTH_ROCK)->x.fixed),
-                    FIELD_METATILE(fdActorGet(ACTOR_THIRD_AREA_NORTH_ROCK)->z.fixed),
+                    FIELD_METATILE(
+                        fdActorGet(ACTOR_THIRD_AREA_NORTH_ROCK)->x.fixed),
+                    FIELD_METATILE(
+                        fdActorGet(ACTOR_THIRD_AREA_NORTH_ROCK)->z.fixed),
                     1,
                     1,
                     METATILE_BEHAVIOR_WALL);
-                fdActorSetSpriteColorById(ACTOR_THIRD_AREA_NORTH_ROCK, SPRITE_COLOR_GREY);
+                fdActorSetSpriteColorById(ACTOR_THIRD_AREA_NORTH_ROCK,
+                                          SPRITE_COLOR_GREY);
                 sySynch(1);
-                fdActorGet(ACTOR_THIRD_AREA_LOG)->collisionFlags |= ACTOR_NOT_TARGETED;
+                fdActorGet(ACTOR_THIRD_AREA_LOG)->collisionFlags |=
+                    ACTOR_NOT_TARGETED;
                 scPushedActorBlockFootprint(ACTOR_THIRD_AREA_LOG);
                 break;
 
-            case MOGALL_FOREST_KILLER_APE_RIVER_FROM_STUMPS:
-            case MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_EAST:
+            case MOGALL_FOREST_KILLER_APE_RIVER_FROM_STUMPS                  :
+            case MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_EAST :
             case MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_SOUTH:
             case MOGALL_FOREST_KILLER_APE_RIVER_FROM_BRIDGES:
-                // XXX (no evidence): what these two crates are for; they are hidden, not solid and
-                // never a target, so the player neither sees nor meets them.
+                // XXX (no evidence): what these two crates are for; they are
+                // hidden, not solid and never a target, so the player neither
+                // sees nor meets them.
                 scPlaceHiddenActor(734, 0, 370, SPRITE_CRATE);
                 scPlaceHiddenActor(754, 0, 370, SPRITE_CRATE);
                 scPushedActorBlockFootprint(ACTOR_THIRD_AREA_WEST_LOG);
                 scPushedActorBlockFootprint(ACTOR_THIRD_AREA_SOUTHWEST_LOG);
-                if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_NORTH_LOG_ROLLED) == 0)
+                if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_NORTH_LOG_ROLLED)
+                    == 0)
                 {
-                    scPushedActorBlockFootprint(ACTOR_THIRD_AREA_NORTH_RIVER_LOG);
+                    scPushedActorBlockFootprint(
+                        ACTOR_THIRD_AREA_NORTH_RIVER_LOG);
                 }
                 else
                 {
@@ -1580,16 +1747,19 @@ Sint32 scInit(void)
                     fdActorSetAnimation(ACTOR_THIRD_AREA_NORTH_RIVER_LOG,
                                         MOGALL_FOREST_LOG_IN_RIVER);
                     fdActorSetPos(ACTOR_THIRD_AREA_NORTH_RIVER_LOG, 698, 398);
-                    fdActorGet(ACTOR_THIRD_AREA_NORTH_RIVER_LOG)->priorityFlags |=
-                        ACTOR_PRIORITY_UNDERFOOT;
+                    fdActorGet(ACTOR_THIRD_AREA_NORTH_RIVER_LOG)
+                        ->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
                     fdMapGridCopyMetatileAttributes(26, 20, 2, 4, 42, 23);
                     gmFlagSet(FLAG_MOGALL_FOREST_SOUTH_ROCK_SETTLED);
                     fdActorSetPos(ACTOR_THIRD_AREA_SOUTH_ROCK, 632, 440);
-                    fdActorSetSpriteFlags(fdActorGet(ACTOR_THIRD_AREA_SOUTH_ROCK), 0);
+                    fdActorSetSpriteFlags(
+                        fdActorGet(ACTOR_THIRD_AREA_SOUTH_ROCK), 0);
                 }
-                if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_SOUTH_LOG_ROLLED) == 0)
+                if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_SOUTH_LOG_ROLLED)
+                    == 0)
                 {
-                    scPushedActorBlockFootprint(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG);
+                    scPushedActorBlockFootprint(
+                        ACTOR_THIRD_AREA_SOUTH_RIVER_LOG);
                 }
                 else
                 {
@@ -1597,27 +1767,35 @@ Sint32 scInit(void)
                     fdActorSetAnimation(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG,
                                         MOGALL_FOREST_LOG_IN_RIVER);
                     fdActorSetPos(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG, 666, 550);
-                    fdActorGet(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG)->priorityFlags =
-                        ACTOR_PRIORITY_UNDERFOOT;
+                    fdActorGet(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG)
+                        ->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
                     fdMapGridCopyMetatileAttributes(26, 20, 2, 4, 40, 32);
                 }
                 scMapGridFillCollisionRectangle(
                     MAPGRID_LAYER_OVERHEAD,
-                    FIELD_METATILE(fdActorGet(ACTOR_THIRD_AREA_SOUTH_ROCK)->x.fixed),
-                    FIELD_METATILE(fdActorGet(ACTOR_THIRD_AREA_SOUTH_ROCK)->z.fixed),
+                    FIELD_METATILE(
+                        fdActorGet(ACTOR_THIRD_AREA_SOUTH_ROCK)->x.fixed),
+                    FIELD_METATILE(
+                        fdActorGet(ACTOR_THIRD_AREA_SOUTH_ROCK)->z.fixed),
                     1,
                     1,
                     METATILE_BEHAVIOR_WALL);
-                fdActorSetSpriteColorById(ACTOR_THIRD_AREA_SOUTH_ROCK, SPRITE_COLOR_GREY);
+                fdActorSetSpriteColorById(ACTOR_THIRD_AREA_SOUTH_ROCK,
+                                          SPRITE_COLOR_GREY);
                 sySynch(1);
-                fdActorGet(ACTOR_THIRD_AREA_NORTH_RIVER_LOG)->collisionFlags |= ACTOR_NOT_TARGETED;
+                fdActorGet(ACTOR_THIRD_AREA_NORTH_RIVER_LOG)->collisionFlags |=
+                    ACTOR_NOT_TARGETED;
                 if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT) == 0)
                 {
-                    fdActorSetSpriteColorById(ACTOR_THIRD_AREA_EAST_APE, SPRITE_COLOR_HIDDEN);
-                    fdActorSetSpriteFlags(fdActorGet(ACTOR_THIRD_AREA_EAST_APE), 0);
-                    if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_MOVED) != 0)
+                    fdActorSetSpriteColorById(ACTOR_THIRD_AREA_EAST_APE,
+                                              SPRITE_COLOR_HIDDEN);
+                    fdActorSetSpriteFlags(fdActorGet(ACTOR_THIRD_AREA_EAST_APE),
+                                          0);
+                    if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_MOVED)
+                        != 0)
                     {
-                        fdActorSetPos(ACTOR_THIRD_AREA_EAST_APE_STUMP, 744, 504);
+                        fdActorSetPos(
+                            ACTOR_THIRD_AREA_EAST_APE_STUMP, 744, 504);
                         fdActorSetPos(ACTOR_THIRD_AREA_EAST_APE, 744, 504);
                     }
 #if MOGALL_THIRD_AREA_EAST_APE_MOVED_OFF_ON_ENTRY
@@ -1632,7 +1810,8 @@ Sint32 scInit(void)
 
             case MOGALL_FOREST_KILLER_APE_BRIDGES_FROM_RIVER:
             case MOGALL_FOREST_KILLER_APE_FROM_WORLD_MAP:
-                fdActorSetScript(ACTOR_THIRD_AREA_EAST_APE, MogallForestActorScript);
+                fdActorSetScript(ACTOR_THIRD_AREA_EAST_APE,
+                                 MogallForestActorScript);
                 if (gmFlagGet(FLAG_NYUNPA_TAUGHT_FORCE) == 0)
                 {
                     break;
@@ -2210,8 +2389,9 @@ CUE MogallForestSidePathsCues[] = {
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_KILLER_APE_EAST),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_KILLER_APE_SOUTH),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_SIGN_EAST),
-    // The paths marked as the way to the north clearing's west side and to the west clearing's east
-    // side lead instead to the west clearing's west side and the north clearing's east side.
+    // The paths marked as the way to the north clearing's west side and to the
+    // west clearing's east side lead instead to the west clearing's west side
+    // and the north clearing's east side.
     {CUE_EXIT,
      MOGALL_FOREST_SIDE_PATHS_TO_NORTH_CLEARING_WEST, CONDITION_ALWAYS,
      MOGALL_FOREST_SIDE_PATHS_TO_WEST_CLEARING_WEST},

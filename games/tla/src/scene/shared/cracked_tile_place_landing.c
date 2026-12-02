@@ -1,6 +1,7 @@
-// When the leader has fallen through a cracked tile, sets him in the middle of the metatile the two
-// flag bytes saved, counted from metatile (x, z), clears them, centres the view on him and drops
-// him in with the screen transition effect.
+// When the leader has fallen through a cracked tile, sets him in the middle of
+// the metatile the two flag bytes saved, counted from metatile (x, z), clears
+// them, centres the view on him and drops him in with the screen transition
+// effect.
 void scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect)
 {
     ACTOR       *leader = fdActorGet(MainRoutineStateWork.leaderActorId);

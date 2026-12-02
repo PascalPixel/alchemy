@@ -1,15 +1,18 @@
-// The lower rooms of Jupiter Lighthouse's left tower. Past the entrance with its stone archer
-// statue pointing east, the easy chest in the back room is a Mimic. Up the right passage, five blue
-// fallen columns, two lying north to south and three west to east, wall in the Blue Key, which lies
-// on the floor where no one can walk to it: Felix pushes the columns, each sliding as far as it
-// will go (scJupiterLighthousePushColumn), and gets the key only by falling onto it from the room
-// above. That room, drawn west of the columns on the same map, holds the 306 Coins' chest and the
-// Mist Potion's. Its cracked tiles take one step and give way under the next, dropping the party
-// into the column room below (scJupiterLighthouseStepOnCrackedTile). The lone tile at metatile (11,
-// 9), cracked already and over the key, gives way at once, and can only be reached by dropping in
-// from the cracked floor room further up. Move pushes its standing pillar one metatile west into
-// the gap in the floor at metatile (6, 14), where it sinks level with the floor for Felix to cross
-// on the way round to the Mist Potion (scJupiterLighthouseFinishMovingPillar).
+// The lower rooms of Jupiter Lighthouse's left tower. Past the entrance with
+// its stone archer statue pointing east, the easy chest in the back room is a
+// Mimic. Up the right passage, five blue fallen columns, two lying north to
+// south and three west to east, wall in the Blue Key, which lies on the floor
+// where no one can walk to it: Felix pushes the columns, each sliding as far as
+// it will go (scJupiterLighthousePushColumn), and gets the key only by falling
+// onto it from the room above. That room, drawn west of the columns on the same
+// map, holds the 306 Coins' chest and the Mist Potion's. Its cracked tiles take
+// one step and give way under the next, dropping the party into the column room
+// below (scJupiterLighthouseStepOnCrackedTile). The lone tile at metatile (11,
+// 9), cracked already and over the key, gives way at once, and can only be
+// reached by dropping in from the cracked floor room further up. Move pushes
+// its standing pillar one metatile west into the gap in the floor at metatile
+// (6, 14), where it sinks level with the floor for Felix to cross on the way
+// round to the Mist Potion (scJupiterLighthouseFinishMovingPillar).
 
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
 #define OWN_fdMapGridGetMetatileBehavior
@@ -25,19 +28,21 @@
 #include "macros.h"
 #include "field/actor_script.h"
 
-// Set once Move has dropped the pillar into the gap in the floor; cleared whenever the party comes
-// into the scene, except back from a battle (FLAG_KEEP_PARTY_POSITION), so the pillar stands again.
+// Set once Move has dropped the pillar into the gap in the floor; cleared
+// whenever the party comes into the scene, except back from a battle
+// (FLAG_KEEP_PARTY_POSITION), so the pillar stands again.
 #define FLAG_PILLAR_IN_GAP 0xa18
 
-// The rooms' statues, pillar and columns, numbering the rows of ActorPlacements.
+// The rooms' statues, pillar and columns, numbering the rows of
+// ActorPlacements.
 typedef enum JUPITER_LIGHTHOUSE_LEFT_TOWER_ACTOR_ID
 {
     ACTOR_ARCHER_STATUE = ACTOR_FIRST_PLACED,
     ACTOR_WINGED_STATUE,
     ACTOR_PILLAR,
-    // The first of the five blue fallen columns round the Blue Key, two lying north to south and
-    // three west to east.
-    ACTOR_FIRST_COLUMN
+    ACTOR_FIRST_COLUMN // The first of the five blue fallen columns round the
+                       // Blue Key, two lying north to south and three west to
+                       // east.
 } JUPITER_LIGHTHOUSE_LEFT_TOWER_ACTOR_ID;
 
 // The metatile of the gap in the upper room's floor that the pillar drops into.
@@ -50,8 +55,8 @@ enum
 // The room's own metatile behaviors.
 typedef enum JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_METATILE_BEHAVIOR
 {
-    // The floor round the blue fallen columns, metatiles (23, 8) to (37, 15), where walking into a
-    // column pushes it.
+    // The floor round the blue fallen columns, metatiles (23, 8) to (37, 15),
+    // where walking into a column pushes it.
     METATILE_BEHAVIOR_BESIDE_COLUMNS = 30
 } JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_METATILE_BEHAVIOR;
 
@@ -59,14 +64,15 @@ typedef enum JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_METATILE_BEHAVIOR
 #define PILLAR_LANDING_TICKS 30
 
 struct ACTOR;
-Bool                         scCrackedTileStep(void);
-void                         scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
-void                         scJupiterLighthousePushColumn(void);
-ACTOR                       *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind);
+Bool   scCrackedTileStep(void);
+void   scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
+void   scJupiterLighthousePushColumn(void);
+ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind);
 extern Uint16                PushKinds[PUSH_KINDS];
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colours; it is copied whole, with the unlit colours after them.
+// Palette 13's first two colours; it is copied whole, with the unlit colours
+// after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -75,8 +81,8 @@ ACTOR                       *LightSpriteActors[16] BSS_DATA;
 LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
-// The metatiles scCrackedTileStep watches, and the metatile it copies over the one the leader steps
-// on.
+// The metatiles scCrackedTileStep watches, and the metatile it copies over the
+// one the leader steps on.
 METATILE_TARGET CrackedTiles BSS_DATA;
 
 const SCENE_ENTRANCE        *scGetEntrances(void)
@@ -102,16 +108,17 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 Bool scPushTargetFindStop(PUSH_TARGET *target);
 void scPushTargetPush(PUSH_TARGET target);
 
-// Felix steps on a cracked tile in the room above the columns. The first step only cracks it
-// further; on the second it gives way and the party falls through into the column room below.
+// Felix steps on a cracked tile in the room above the columns. The first step
+// only cracks it further; on the second it gives way and the party falls
+// through into the column room below.
 void scJupiterLighthouseStepOnCrackedTile(void)
 {
     if (scCrackedTileStep())
         scFieldScriptSetExitRequest(THROUGH_CRACKED_TILE);
 }
 
-// Felix walks into one of the blue fallen columns round the Blue Key and pushes it: it rolls until
-// something stops it (scPushTargetFindStop).
+// Felix walks into one of the blue fallen columns round the Blue Key and pushes
+// it: it rolls until something stops it (scPushTargetFindStop).
 void scJupiterLighthousePushColumn(void)
 {
     PUSH_TARGET target;
@@ -120,16 +127,17 @@ void scJupiterLighthousePushColumn(void)
         scPushTargetPush(target);
 }
 
-// Nothing visible happens as Move takes hold of the standing pillar in the room above the columns;
-// unlike the other rooms with a pillar to Move, this one needs no metatiles changed before the
-// push.
+// Nothing visible happens as Move takes hold of the standing pillar in the room
+// above the columns; unlike the other rooms with a pillar to Move, this one
+// needs no metatiles changed before the push.
 void scJupiterLighthouseStartMovingPillar(void)
 {
 }
 
-// The standing pillar in the room above the columns, Moved one metatile west into the gap in the
-// floor at metatile (6, 14), drops in with a heavy thud and sinks level with the floor, so that
-// Felix can hop across the gap on top of it. Moved anywhere else, it simply stands where it is put.
+// The standing pillar in the room above the columns, Moved one metatile west
+// into the gap in the floor at metatile (6, 14), drops in with a heavy thud and
+// sinks level with the floor, so that Felix can hop across the gap on top of
+// it. Moved anywhere else, it simply stands where it is put.
 void scJupiterLighthouseFinishMovingPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -150,11 +158,13 @@ void scJupiterLighthouseFinishMovingPillar(Sint32 unused, Sint32 id)
                 i++;
                 if (i > PILLAR_LANDING_TICKS - 1)
                     break;
-            } while (actor->y.fixed > actor->groundHeight || actor->velocityY != 0);
+            } while (actor->y.fixed > actor->groundHeight
+                     || actor->velocityY != 0);
         }
         actor->motionFlags = 0;
         fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, 0);
-        fdMapGridSetMetatileAttributesAt(actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
+        fdMapGridSetMetatileAttributesAt(
+            actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
     }
 }
 
@@ -165,10 +175,10 @@ const CUE *scGetCues(void)
 
 Bool   scPushTargetFillRectangle(Sint32 id);
 
-// Sets up the rooms as the party enters: the archer statue at three quarters size, the five columns
-// blocking their metatiles, the cracked tiles, and the landing when the party has dropped through a
-// crack, into the column room from the room above it, or into that room from the cracked floor
-// room. Returns 0.
+// Sets up the rooms as the party enters: the archer statue at three quarters
+// size, the five columns blocking their metatiles, the cracked tiles, and the
+// landing when the party has dropped through a crack, into the column room from
+// the room above it, or into that room from the cracked floor room. Returns 0.
 Sint32 scInit(void)
 {
     FieldStateWork->transition =
@@ -187,20 +197,30 @@ Sint32 scInit(void)
     scPushTargetFillRectangle(ACTOR_FIRST_COLUMN + 2);
     scPushTargetFillRectangle(ACTOR_FIRST_COLUMN + 3);
     scPushTargetFillRectangle(ACTOR_FIRST_COLUMN + 4);
-    scCrackedTileFind(
-        METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 0, 1);
+    scCrackedTileFind(METATILE_BEHAVIOR_CRACKED_TILE,
+                      FLAG_SCENE_TEMP(0x80),
+                      FLAG_AREA_TEMP(0x80),
+                      0,
+                      1);
     if (MainRoutineStateWork.entrance == THROUGH_CRACKED_TILE)
         scCrackedTilePlaceLanding(
-            19, 0, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
-    else if (MainRoutineStateWork.entrance
-             == JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_NORTH)
+            19,
+            0,
+            SCENE_TRANSITION(TRANSITION_WINDOW,
+                             WINDOW_TRANSITION_INTERLACED_WIPE));
+    else if (
+        MainRoutineStateWork.entrance
+        == JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_NORTH)
         scCrackedTilePlaceLanding(
-            -20, -22, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
+            -20,
+            -22,
+            SCENE_TRANSITION(TRANSITION_WINDOW,
+                             WINDOW_TRANSITION_INTERLACED_WIPE));
     return 0;
 }
 
-// Sets the scene's arrival flags, and puts the dropped pillar back in its hole when the party stays
-// in place. Returns 0.
+// Sets the scene's arrival flags, and puts the dropped pillar back in its hole
+// when the party stays in place. Returns 0.
 Sint32 scPrepareMap(void)
 {
     scSetArrivalFlags(0);
@@ -215,7 +235,8 @@ Sint32 scPrepareMap(void)
         actor->y.fixed      = toFIXED(-PILLAR_SINK_DEPTH);
         fdActorSetPos(ACTOR_PILLAR, 104, 232);
         fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, 0);
-        fdMapGridSetMetatileAttributesAt(actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
+        fdMapGridSetMetatileAttributesAt(
+            actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
     }
     return 0;
 }
@@ -244,8 +265,8 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 
 extern Sint32 WhirlwindEndScript[];
 
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// The ROM's callers here are compiled against this form, which returns an
+// Sint32 where the definition returns a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 #include "shared/whirlwind_update.c"
 
@@ -302,8 +323,8 @@ void scLightSpritesSetPriority(Sint32 value)
 
 #include "../field/field_effect_move.c"
 
-void                 scLeaderCenterInMetatile(void);
-void                 scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
+void scLeaderCenterInMetatile(void);
+void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
 extern const Sint32 *FieldEffectDurationScripts[];
 

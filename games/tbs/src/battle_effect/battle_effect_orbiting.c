@@ -1,14 +1,15 @@
 // Swirling stars, orbiting skulls and target bursts. Part of battle_effect.c.
 
-// None of the three effects here is called or named by any table: nothing in the game reaches them.
+// None of the three effects here is called or named by any table: nothing in
+// the game reaches them.
 
 #define SWIRLING_STARS_TICKS     160
 #define SWIRLING_STARS_COUNT     64 // stars that swirl
 // stars given a place, the first to swirl
 #define SWIRLING_STARS_PLACED    256
-// A star is drawn SWIRLING_STAR_LARGEST pixels wide (and twice as tall) at the nearest depth, a
-// pixel narrower for every SWIRLING_STAR_DEPTH_STEP farther, its depth clamped from
-// SWIRLING_STAR_DEPTH_NEAR to SWIRLING_STAR_DEPTH_FAR.
+// A star is drawn SWIRLING_STAR_LARGEST pixels wide (and twice as tall) at the
+// nearest depth, a pixel narrower for every SWIRLING_STAR_DEPTH_STEP farther,
+// its depth clamped from SWIRLING_STAR_DEPTH_NEAR to SWIRLING_STAR_DEPTH_FAR.
 #define SWIRLING_STAR_LARGEST    9
 #define SWIRLING_STAR_DEPTH_NEAR 250
 #define SWIRLING_STAR_DEPTH_FAR  634
@@ -16,8 +17,8 @@
 // The angle star `i` turns each tick about its axis: each later star faster.
 #define SWIRLING_STAR_SPIN(i)    (((i) + 32) * 8)
 
-// Swirling stars: stars spin about a point above the field, each on its own axis, then are drawn
-// back towards it.
+// Swirling stars: stars spin about a point above the field, each on its own
+// axis, then are drawn back towards it.
 UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
@@ -63,9 +64,13 @@ UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
                 syPushMatrix();
                 switch (i & 3)
                 {
-                    case SPIN_YAW  : syRotY(frame * SWIRLING_STAR_SPIN(i)); break;
-                    case SPIN_PITCH: syRotX(-frame * SWIRLING_STAR_SPIN(i)); break;
-                    case SPIN_ROLL : syRotZ(-frame * SWIRLING_STAR_SPIN(i)); break;
+                    case SPIN_YAW: syRotY(frame * SWIRLING_STAR_SPIN(i)); break;
+                    case SPIN_PITCH:
+                        syRotX(-frame * SWIRLING_STAR_SPIN(i));
+                        break;
+                    case SPIN_ROLL:
+                        syRotZ(-frame * SWIRLING_STAR_SPIN(i));
+                        break;
                     case SPIN_PITCH_AND_ROLL:
                         syRotX(-frame * SWIRLING_STAR_SPIN(i));
                         syRotZ(-frame * SWIRLING_STAR_SPIN(i));
@@ -74,12 +79,16 @@ UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
                 btProjectionPoint(star, &screen);
                 screen.x >>= 1;
                 syPopMatrix();
-                CLAMP(screen.depth, SWIRLING_STAR_DEPTH_NEAR, SWIRLING_STAR_DEPTH_FAR);
+                CLAMP(screen.depth,
+                      SWIRLING_STAR_DEPTH_NEAR,
+                      SWIRLING_STAR_DEPTH_FAR);
                 size = SWIRLING_STAR_LARGEST
-                     - (screen.depth - SWIRLING_STAR_DEPTH_NEAR) / SWIRLING_STAR_DEPTH_STEP;
+                     - (screen.depth - SWIRLING_STAR_DEPTH_NEAR)
+                           / SWIRLING_STAR_DEPTH_STEP;
                 draw[0](canvas,
                         state->sheet
-                            + ((i & 3) * MOTE_SET_BYTES + BattleEffectMotePictures[size - 1]),
+                            + ((i & 3) * MOTE_SET_BYTES
+                               + BattleEffectMotePictures[size - 1]),
                         screen.x - size / 2,
                         screen.y - size,
                         size,
@@ -128,9 +137,11 @@ UNUSED void btEffectRunOrbitingSkulls(void)
     skulls       = syResourceGetTableEntry(RESOURCE_SKULL_SHEET);
     syWordsCopy(BG_PLTT, skulls, SHEET_PALETTE_BYTES);
     syDecompressTaggedLZ(skulls + SHEET_PALETTE_BYTES, state->sheet);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
-    EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_SET_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     if (state->args->side == EFFECT_SIDE_ENEMIES)
@@ -164,14 +175,15 @@ UNUSED void btEffectRunOrbitingSkulls(void)
             screen.x    += xOffset;
             if (memberFrame < 64)
             {
-                // Default: NULL until it is pointed at the point below. FAKEMATCH(temporary):
-                // record, a pointer standing in for
+                // Default: NULL until it is pointed at the point below.
+                // FAKEMATCH(temporary): record, a pointer standing in for
                 // * &point.
                 Sint32 *record = NULL;
 
                 EFFECT_VIEW_FROM_CAMERA(camera);
                 record = point;
-                SET_VECTOR(record, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+                SET_VECTOR(
+                    record, actor->x.fixed, actor->y.fixed, actor->z.fixed);
                 btProjectionPoint(record, &center);
                 center.x += xOffset;
                 // FAKEMATCH(dead): an empty once-only loop.
@@ -185,8 +197,12 @@ UNUSED void btEffectRunOrbitingSkulls(void)
                     Sint32    x;
                     Sint32    y;
 
-                    x = screen.x + FIXEDtoINT((sySin(skull->velocityX + i * (DEGtoANG(120))) * 8));
-                    y = screen.y + FIXEDtoINT((syCos(skull->velocityX + i * (DEGtoANG(120))) * 8));
+                    x                 = screen.x
+                                      + FIXEDtoINT((
+                                          sySin(skull->velocityX + i * (DEGtoANG(120))) * 8));
+                    y                 = screen.y
+                                      + FIXEDtoINT((
+                                          syCos(skull->velocityX + i * (DEGtoANG(120))) * 8));
                     skull->velocityX += TRIG_TURN / 128;
                     draw[0](canvas,
                             state->sheet + i * PICTURE_BYTES(SKULL),
@@ -207,7 +223,8 @@ UNUSED void btEffectRunOrbitingSkulls(void)
 
 #define TARGET_BURSTS_TICKS   96
 
-// Target bursts: on each target in turn a burst flares while puffs of smoke scatter around it.
+// Target bursts: on each target in turn a burst flares while puffs of smoke
+// scatter around it.
 UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
@@ -226,13 +243,17 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
     state->args = args;
     btEffectStartCanvasLayer(0);
     btResourceLoadAndDecompress(RESOURCE_SMOKE_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(
-        RESOURCE_TARGET_BURST_IMAGE, state->sheet + TARGET_BURST_PICTURES, 0, 0);
+    btResourceLoadAndDecompress(RESOURCE_TARGET_BURST_IMAGE,
+                                state->sheet + TARGET_BURST_PICTURES,
+                                0,
+                                0);
     palette = syResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
     syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
     drawBurst = HEAP_SLOT_BLOCK(HEAP_SLOT_RAM_CODE);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     drawSmoke = HEAP_SLOT_BLOCK(HEAP_SLOT_RAM_CODE_PAIRED);
 
     for (i = 0; i != ARRAY_COUNT(state->particles); i++)
@@ -258,7 +279,8 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
         puff->variant   = 0;
     }
 
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     for (frame = 0; frame != TARGET_BURSTS_TICKS; frame++)
     {
@@ -289,9 +311,11 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
                     screen.x >>= 1;
                     if (i == 5)
                     {
-                        btParticleAdvanceWithGravity3D(puff, 62, toFIXED(1) / 32);
+                        btParticleAdvanceWithGravity3D(
+                            puff, 62, toFIXED(1) / 32);
                         drawBurst(canvas,
-                                  state->sheet + picture * PICTURE_BYTES(SMOKE_PUFF)
+                                  state->sheet
+                                      + picture * PICTURE_BYTES(SMOKE_PUFF)
                                       + TARGET_BURST_PICTURES,
                                   screen.x - SMOKE_PUFF_WIDTH / 2,
                                   screen.y - 36,
@@ -300,9 +324,11 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
                     }
                     else
                     {
-                        btParticleAdvanceWithGravity3D(puff, 60, toFIXED(1) / 128);
+                        btParticleAdvanceWithGravity3D(
+                            puff, 60, toFIXED(1) / 128);
                         drawSmoke(canvas,
-                                  state->sheet + picture * PICTURE_BYTES(SMOKE_PUFF),
+                                  state->sheet
+                                      + picture * PICTURE_BYTES(SMOKE_PUFF),
                                   screen.x - SMOKE_PUFF_WIDTH / 2,
                                   screen.y - 36,
                                   SMOKE_PUFF_WIDTH,

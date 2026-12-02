@@ -1,13 +1,14 @@
 // pictures.c
 //
-// Encode the picture containers used by fonts, menus, and effects. Each family owns its dimensions,
-// picture order, offset table, and compression. The dispatcher reads one PNG; family encoders
-// borrow that Image.
+// Encode the picture containers used by fonts, menus, and effects. Each family
+// owns its dimensions, picture order, offset table, and compression. The
+// dispatcher reads one PNG; family encoders borrow that Image.
 #include "resource.h"
 
-// A font's table, NAME.tsv beside its sheet, has a row for each 16x16 cell of the sheet in order:
-// the glyph's code, one more than the row before, its width where the font stores one, and its
-// height, the rows kept from the top of the cell.
+// A font's table, NAME.tsv beside its sheet, has a row for each 16x16 cell of
+// the sheet in order: the glyph's code, one more than the row before, its width
+// where the font stores one, and its height, the rows kept from the top of the
+// cell.
 static Buffer font(const char *input, const Image *image)
 {
     const char *dot = strrchr(input, '.');
@@ -28,9 +29,10 @@ static Buffer font(const char *input, const Image *image)
         Strings f = split(lines.items[index + 1], '\t');
         if (f.len != 3)
             fail("a glyph row has three cells");
-        size_t code = number(trim(f.items[0]), 10, SIZE_MAX),
-               rows = number(trim(f.items[2]), 10, 16), columns = image->width / 16,
-               x = index % columns * 16, y = index / columns * 16;
+        size_t code    = number(trim(f.items[0]), 10, SIZE_MAX),
+               rows    = number(trim(f.items[2]), 10, 16),
+               columns = image->width / 16, x = index % columns * 16,
+               y = index / columns * 16;
         if (!index)
             first = code;
         if (code != first + index)
@@ -43,7 +45,9 @@ static Buffer font(const char *input, const Image *image)
         {
             unsigned value = 0;
             for (size_t dx = 0; dx < 16; dx++)
-                value |= (image->pixels.data[(y + dy) * image->width + x + dx] != 0) << (15 - dx);
+                value |=
+                    (image->pixels.data[(y + dy) * image->width + x + dx] != 0)
+                    << (15 - dx);
             half(&out, value);
         }
         freeStrings(&f);
@@ -82,21 +86,24 @@ static Buffer monochromeTiles(const Image *image)
             {
                 unsigned v = 0;
                 for (size_t dx = 0; dx < 8; dx++)
-                    v = v << 1 | (image->pixels.data[(y + dy) * image->width + x + dx] != 0);
+                    v = v << 1
+                      | (image->pixels.data[(y + dy) * image->width + x + dx]
+                         != 0);
                 byte(&out, v);
             }
 
     return out;
 }
 
-// Offsets stay in picture order although odd pictures are packed before even pictures. An all-255
-// picture has an offset but contributes no payload.
+// Offsets stay in picture order although odd pictures are packed before even
+// pictures. An all-255 picture has an offset but contributes no payload.
 static Buffer effectPictures(const Image *image)
 {
     Buffer out = {0};
     if (image->height % image->width)
         fail("pictures must be square and stacked");
-    size_t count = image->height / image->width, size = image->width * image->width;
+    size_t count = image->height / image->width,
+           size  = image->width * image->width;
     for (size_t i = 0; i <= count; i++)
         word(&out, 0);
     for (unsigned parity = 0; parity < 2; parity++)
@@ -136,7 +143,8 @@ static Buffer menuIcons(const Image *image)
         icon.height       = 32;
         icon.pixels.data += i * 1024;
         icon.pixels.len   = 1024;
-        Buffer raw = tiles(&icon, 8, 8, 8), packed = compressLz(&raw, &raw, "plz", packer);
+        Buffer raw        = tiles(&icon, 8, 8, 8),
+               packed     = compressLz(&raw, &raw, "plz", packer);
         alignBuffer(&packed, 32);
         append(&out, packed.data, packed.len);
         free(raw.data);
@@ -146,8 +154,8 @@ static Buffer menuIcons(const Image *image)
     return out;
 }
 
-// The first offset selects the palette; each later offset selects an independently compressed
-// eight-pixel-high strip.
+// The first offset selects the palette; each later offset selects an
+// independently compressed eight-pixel-high strip.
 static Buffer pictureStrips(const Image *image)
 {
     Buffer out = {0};
@@ -167,7 +175,8 @@ static Buffer pictureStrips(const Image *image)
         strip.height       = 8;
         strip.pixels.data += i * 8 * image->width;
         strip.pixels.len   = 8 * image->width;
-        Buffer raw = tiles(&strip, 8, 8, 8), packed = compressLz(&raw, &raw, "lz", packer);
+        Buffer raw         = tiles(&strip, 8, 8, 8),
+               packed      = compressLz(&raw, &raw, "lz", packer);
         append(&out, packed.data, packed.len);
         free(raw.data);
         free(packed.data);

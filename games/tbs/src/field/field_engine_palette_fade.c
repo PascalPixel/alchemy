@@ -1,25 +1,33 @@
-// The palette fade: palettes moved toward target colours. Part of field_engine.c.
+// The palette fade: palettes moved toward target colours. Part of
+// field_engine.c.
 
 #include "field_engine_internal.h"
 
 // The colours a palette fade moves: the BG's 224, then the OBJ's 224.
-#define COLOR_HALF           224
-#define COLOR_MAX            (2 * COLOR_HALF)
-// Palette fade state holds each channel of a colour in bits 14..10 of a halfword, where RGB555
-// keeps blue: green's bits move up BLUE_SHIFT - GREEN_SHIFT to get there, red's BLUE_SHIFT.
-#define BLUE_CHANNEL(color)  ((color) & BLUE_BITS)
-#define GREEN_CHANNEL(color) (((color) & GREEN_BITS) << (BLUE_SHIFT - GREEN_SHIFT))
-#define RED_CHANNEL(color)   (((color) & RED_BITS) << BLUE_SHIFT)
-// For the brightness 2R + 4G + B: red's level doubled and green's quadrupled, each in the channel's
-// place.
-#define RED_CHANNEL_DOUBLED(color)                                                                 \
+#define COLOR_HALF          224
+#define COLOR_MAX           (2 * COLOR_HALF)
+// Palette fade state holds each channel of a colour in bits 14..10 of a
+// halfword, where RGB555 keeps blue: green's bits move up BLUE_SHIFT -
+// GREEN_SHIFT to get there, red's BLUE_SHIFT.
+#define BLUE_CHANNEL(color) ((color) & BLUE_BITS)
+#define GREEN_CHANNEL(color)                                                   \
+    (((color) & GREEN_BITS) << (BLUE_SHIFT - GREEN_SHIFT))
+#define RED_CHANNEL(color) (((color) & RED_BITS) << BLUE_SHIFT)
+// For the brightness 2R + 4G + B: red's level doubled and green's quadrupled,
+// each in the channel's place.
+#define RED_CHANNEL_DOUBLED(color)                                             \
     (((color) << BRIGHTNESS_RED_SHIFT) & (RED_BITS << BRIGHTNESS_RED_SHIFT))
-#define GREEN_CHANNEL_QUADRUPLED(color)                                                            \
-    (((color) << BRIGHTNESS_GREEN_SHIFT) & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT))
+#define GREEN_CHANNEL_QUADRUPLED(color)                                        \
+    (((color) << BRIGHTNESS_GREEN_SHIFT)                                       \
+     & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT))
 
-// Sets each channel of step (three for each of the 448 colours) to the amount to add each tick for
-// source to reach target in ticks ticks; with ticks 0 or less step is left as it was.
-void fdPaletteFadeCalculateSteps(Sint16 *src, Sint16 *target, Sint16 *step, Sint32 ticks)
+// Sets each channel of step (three for each of the 448 colours) to the amount
+// to add each tick for source to reach target in ticks ticks; with ticks 0 or
+// less step is left as it was.
+void fdPaletteFadeCalculateSteps(Sint16 *src,
+                                 Sint16 *target,
+                                 Sint16 *step,
+                                 Sint32  ticks)
 {
     Sint32 i;
     Sint32 srcChannel;
@@ -39,8 +47,9 @@ void fdPaletteFadeCalculateSteps(Sint16 *src, Sint16 *target, Sint16 *step, Sint
     }
 }
 
-// Each tick (unless FLAG_PALETTE_BLEND_HELD is set): moves the palette fade one step toward its
-// target, packs it into RGB555 and queues it for the BG and OBJ palettes.
+// Each tick (unless FLAG_PALETTE_BLEND_HELD is set): moves the palette fade one
+// step toward its target, packs it into RGB555 and queues it for the BG and OBJ
+// palettes.
 void fdPaletteFadeUpdate(void)
 {
     PALETTE_FADE *state        = PaletteFadeState;
@@ -55,8 +64,8 @@ void fdPaletteFadeUpdate(void)
     {
         return;
     }
-    // Accumulate modular 16-bit channel steps; on the last tick copy the target itself, so rounding
-    // in the steps never leaves the colours short.
+    // Accumulate modular 16-bit channel steps; on the last tick copy the target
+    // itself, so rounding in the steps never leaves the colours short.
     if (++state->step < state->duration)
     {
         Uint16 *currentChannel = state->current;
@@ -72,8 +81,8 @@ void fdPaletteFadeUpdate(void)
     }
 
     {
-        // Pack the channels into the hidden page as RGB555: each channel's bits 14..10 become its
-        // colour's level.
+        // Pack the channels into the hidden page as RGB555: each channel's bits
+        // 14..10 become its colour's level.
         Uint16 *packed   = state->packed[1 ^ state->page];
         Sint32  blueMask = BLUE_BITS;
         Uint16 *current;
@@ -82,29 +91,33 @@ void fdPaletteFadeUpdate(void)
         current = state->current;
         for (; i != 0; i--)
         {
-            *packed++ = (current[0] & blueMask)
-                      | (((Sint16)current[1] >> (BLUE_SHIFT - GREEN_SHIFT)) & GREEN_BITS)
-                      | (((Sint16)current[2] >> BLUE_SHIFT) & RED_BITS);
-            current += 3;
+            *packed++  = (current[0] & blueMask)
+                       | (((Sint16)current[1] >> (BLUE_SHIFT - GREEN_SHIFT))
+                          & GREEN_BITS)
+                       | (((Sint16)current[2] >> BLUE_SHIFT) & RED_BITS);
+            current   += 3;
         }
     }
 
-    // Show the page just written: queue its BG half and OBJ half (224 colours, 112 words each) for
-    // the palettes.
+    // Show the page just written: queue its BG half and OBJ half (224 colours,
+    // 112 words each) for the palettes.
     state->page ^= 1;
     {
         Uint16 *packed = state->packed[state->page];
 
-        IO_WRITE_QUEUE_PUSH((Uint32)BG_PLTT, (Uint32)packed, DMA_COPY_WORDS(COLOR_HALF / 2));
         IO_WRITE_QUEUE_PUSH(
-            (Uint32)OBJ_PLTT, (Uint32)(packed + COLOR_HALF), DMA_COPY_WORDS(COLOR_HALF / 2));
+            (Uint32)BG_PLTT, (Uint32)packed, DMA_COPY_WORDS(COLOR_HALF / 2));
+        IO_WRITE_QUEUE_PUSH((Uint32)OBJ_PLTT,
+                            (Uint32)(packed + COLOR_HALF),
+                            DMA_COPY_WORDS(COLOR_HALF / 2));
     }
 }
 
-// Builds palette fade colours from the palette src into dest, three channels a colour. mode is one
-// RGB555 colour, below PALETTE_TINT_FROM_SOURCE, for every colour alike; PALETTE_TINT_FROM_SOURCE
-// for the backdrop colour alike; a PALETTE_TINT_* value to tint each colour; or the address of
-// ready channels to copy. half is the palette selection: PALETTES_ALL for all 448 colours,
+// Builds palette fade colours from the palette src into dest, three channels a
+// colour. mode is one RGB555 colour, below PALETTE_TINT_FROM_SOURCE, for every
+// colour alike; PALETTE_TINT_FROM_SOURCE for the backdrop colour alike; a
+// PALETTE_TINT_* value to tint each colour; or the address of ready channels to
+// copy. half is the palette selection: PALETTES_ALL for all 448 colours,
 // PALETTES_BG for the BG's 224, PALETTES_SPRITES for the OBJ's 224.
 void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
 {
@@ -134,7 +147,10 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
         *dest++ = BLUE_CHANNEL(mode);
         *dest++ = GREEN_CHANNEL(mode);
         *dest++ = RED_CHANNEL(mode);
-        syDMAXCopy(dest - 3, dest, DMA_COPY_HALFWORDS(((colorCount - 1) * 6) >> 1), REG_DMA3);
+        syDMAXCopy(dest - 3,
+                   dest,
+                   DMA_COPY_HALFWORDS(((colorCount - 1) * 6) >> 1),
+                   REG_DMA3);
     }
     else if (mode < PALETTE_TINT_FLAGS)
     {
@@ -160,7 +176,8 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
                 {
                     color = *src++;
                     red   = RGB_RED(color);
-                    color = syIntegerDivide(red + RGB_GREEN(color) + RGB_BLUE(color),
+                    color = syIntegerDivide(red + RGB_GREEN(color)
+                                                + RGB_BLUE(color),
                                             SEPIA_SHADE_DIVISOR);
                     red   = color * 4 + 5;
                     blue  = color * 3 + 5;
@@ -242,17 +259,17 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
                 {
                     Sint32 mean;
 
-                    color    = *src++;
-                    red      = RGB_RED(color);
-                    green    = RGB_GREEN(color);
-                    blue     = RGB_BLUE(color);
-                    mean     = fdPaletteFadeClampChannel((red + green + blue) / 3);
-                    red      = (red >> 1) + mean;
-                    green    = (green >> 1) + mean;
-                    blue     = (blue >> 1) + mean;
-                    red      = fdPaletteFadeClampChannel(red);
-                    green    = fdPaletteFadeClampChannel(green);
-                    blue     = fdPaletteFadeClampChannel(blue);
+                    color = *src++;
+                    red   = RGB_RED(color);
+                    green = RGB_GREEN(color);
+                    blue  = RGB_BLUE(color);
+                    mean  = fdPaletteFadeClampChannel((red + green + blue) / 3);
+                    red   = (red >> 1) + mean;
+                    green = (green >> 1) + mean;
+                    blue  = (blue >> 1) + mean;
+                    red   = fdPaletteFadeClampChannel(red);
+                    green = fdPaletteFadeClampChannel(green);
+                    blue  = fdPaletteFadeClampChannel(blue);
                     dest[0]  = ColorBufferChannelCurveContrast[blue];
                     dest[1]  = ColorBufferChannelCurveContrast[green];
                     dest[2]  = ColorBufferChannelCurveContrast[red];
@@ -344,7 +361,8 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
     }
     else if (mode & PALETTE_TINT_BLEND)
     {
-        // The brightness R + G + B shared out in the proportions of mode's colour.
+        // The brightness R + G + B shared out in the proportions of mode's
+        // colour.
         Uint32 tintRed;
         Uint32 tintGreen;
         Uint32 tintBlue;
@@ -357,20 +375,26 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
         tintBlue  = RGB_BLUE(mode);
         for (i = 0; i < colorCount; i++)
         {
-            color      = *src++;
-            red        = RGB_RED(color);
-            color      = syIntegerDivide((red + RGB_GREEN(color) + RGB_BLUE(color)) << 4,
-                                    tintRed + tintGreen + tintBlue);
-            blendedRed = syMulFX(toFIXED((color * tintRed) >> 4), (Sint32)toFIXED(tintRed) >> 4);
+            color = *src++;
+            red   = RGB_RED(color);
+            color =
+                syIntegerDivide((red + RGB_GREEN(color) + RGB_BLUE(color)) << 4,
+                                tintRed + tintGreen + tintBlue);
+            blendedRed   = syMulFX(toFIXED((color * tintRed) >> 4),
+                                   (Sint32)toFIXED(tintRed) >> 4);
+            blendedGreen = syMulFX(toFIXED((color * tintGreen) >> 4),
+                                   (Sint32)toFIXED(tintGreen) >> 4);
+            blendedBlue  = syMulFX(toFIXED((color * tintBlue) >> 4),
+                                   (Sint32)toFIXED(tintBlue) >> 4);
+            blendedRed =
+                fdPaletteFadeClampChannel(FIXEDtoINT((Uint32)blendedRed));
             blendedGreen =
-                syMulFX(toFIXED((color * tintGreen) >> 4), (Sint32)toFIXED(tintGreen) >> 4);
-            blendedBlue = syMulFX(toFIXED((color * tintBlue) >> 4), (Sint32)toFIXED(tintBlue) >> 4);
-            blendedRed  = fdPaletteFadeClampChannel(FIXEDtoINT((Uint32)blendedRed));
-            blendedGreen = fdPaletteFadeClampChannel(FIXEDtoINT((Uint32)blendedGreen));
-            blendedBlue  = fdPaletteFadeClampChannel(FIXEDtoINT((Uint32)blendedBlue));
-            *dest++      = ColorBufferChannelCurve[blendedBlue];
-            *dest++      = ColorBufferChannelCurve[blendedGreen];
-            *dest++      = ColorBufferChannelCurve[blendedRed];
+                fdPaletteFadeClampChannel(FIXEDtoINT((Uint32)blendedGreen));
+            blendedBlue =
+                fdPaletteFadeClampChannel(FIXEDtoINT((Uint32)blendedBlue));
+            *dest++ = ColorBufferChannelCurve[blendedBlue];
+            *dest++ = ColorBufferChannelCurve[blendedGreen];
+            *dest++ = ColorBufferChannelCurve[blendedRed];
         }
     }
     else if (mode & PALETTE_TINT_SPLIT)
@@ -386,26 +410,35 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
     }
     else
     {
-        // Copy a ready buffer: mode is its address, and the OBJ half starts 224 colours of three
-        // halfwords in.
+        // Copy a ready buffer: mode is its address, and the OBJ half starts 224
+        // colours of three halfwords in.
         if (half == PALETTES_SPRITES)
             mode += COLOR_HALF * 3 * sizeof(Uint16);
-        syDMAXCopy((const void *)mode, dest, DMA_COPY_WORDS((colorCount * 6) >> 2), REG_DMA3);
+        syDMAXCopy((const void *)mode,
+                   dest,
+                   DMA_COPY_WORDS((colorCount * 6) >> 2),
+                   REG_DMA3);
     }
 }
 
-// Sets up the palette fade (PaletteFadeState) from the BG and OBJ palettes and starts updating the
-// palettes from it each tick.
+// Sets up the palette fade (PaletteFadeState) from the BG and OBJ palettes and
+// starts updating the palettes from it each tick.
 void fdPaletteFadeInit(void)
 {
     PALETTE_FADE *state;
 
     state = syHeapSlotAllocateEWRAM(HEAP_SLOT_PALETTE_FADE, sizeof(*state));
     DMA_FILL32(0, state, sizeof(*state));
-    syDMAXCopy((void *)BG_PLTT, &state->palette[0], DMA_COPY_WORDS(COLOR_HALF / 2), REG_DMA3);
-    syDMAXCopy(
-        (void *)OBJ_PLTT, &state->palette[COLOR_HALF], DMA_COPY_WORDS(COLOR_HALF / 2), REG_DMA3);
-    fdPaletteFadeBuild(PALETTE_TINT_NONE, state->palette, state->target, PALETTES_ALL);
+    syDMAXCopy((void *)BG_PLTT,
+               &state->palette[0],
+               DMA_COPY_WORDS(COLOR_HALF / 2),
+               REG_DMA3);
+    syDMAXCopy((void *)OBJ_PLTT,
+               &state->palette[COLOR_HALF],
+               DMA_COPY_WORDS(COLOR_HALF / 2),
+               REG_DMA3);
+    fdPaletteFadeBuild(
+        PALETTE_TINT_NONE, state->palette, state->target, PALETTES_ALL);
     sySetEvent(fdPaletteFadeUpdate, EVENT_PASS_TICK + 15);
 }
 
@@ -416,8 +449,8 @@ void fdPaletteFadeRelease(void)
     syHeapSlotRelease(HEAP_SLOT_PALETTE_FADE);
 }
 
-// Sets the colours the buffer moves toward (see fdPaletteFadeBuild); does nothing without a palette
-// fade.
+// Sets the colours the buffer moves toward (see fdPaletteFadeBuild); does
+// nothing without a palette fade.
 void fdPaletteFadeSetTarget(Sint32 mode, Sint32 half)
 {
     PALETTE_FADE *state = PaletteFadeState;
@@ -450,8 +483,8 @@ void fdPaletteFadeSetBackdrop(Uint32 color)
     }
 }
 
-// Starts moving the shown colours to the target colours over ticks ticks: sets state->duration,
-// clears state->step and fills state->delta.
+// Starts moving the shown colours to the target colours over ticks ticks: sets
+// state->duration, clears state->step and fills state->delta.
 void fdPaletteFadeStartInterpolation(Sint32 ticks)
 {
     PALETTE_FADE *state = PaletteFadeState;
@@ -460,7 +493,8 @@ void fdPaletteFadeStartInterpolation(Sint32 ticks)
     {
         state->duration = ticks;
         state->step     = 0;
-        fdPaletteFadeCalculateSteps(state->current, state->target, state->delta, ticks);
+        fdPaletteFadeCalculateSteps(
+            state->current, state->target, state->delta, ticks);
     }
 }
 
@@ -474,7 +508,8 @@ Sint32 fdPaletteFadeClampChannel(Sint32 value)
     return value;
 }
 
-// Clamps a colour channel in its place (bits 14..10) to at most the brightest level.
+// Clamps a colour channel in its place (bits 14..10) to at most the brightest
+// level.
 Sint32 fdPaletteFadeClampShiftedChannel(Sint32 value)
 {
     if (value > RGB_LEVEL_MAX << BLUE_SHIFT)

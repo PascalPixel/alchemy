@@ -1,8 +1,12 @@
-// Sets the flame throwers going, unless the scene starts where the party was: up to four listed
-// actors with their flags and reach, and up to four actors their flames stop at; then what is
-// called back when a flame meets a blocked one and the step cue a hit raises. Blends the flames
-// over the room and starts their puffs.
-void scFlameThrowersStart(Uint16 *targets, Uint16 *stops, Sint32 onBlocked, Sint32 hitCue)
+// Sets the flame throwers going, unless the scene starts where the party was:
+// up to four listed actors with their flags and reach, and up to four actors
+// their flames stop at; then what is called back when a flame meets a blocked
+// one and the step cue a hit raises. Blends the flames over the room and starts
+// their puffs.
+void scFlameThrowersStart(Uint16 *targets,
+                          Uint16 *stops,
+                          Sint32  onBlocked,
+                          Sint32  hitCue)
 {
     FLAME_HIT_STATE *state = FLAME_THROWERS_STATE;
     FLAME_THROWER   *entry = state->entries;

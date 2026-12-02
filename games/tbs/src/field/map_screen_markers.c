@@ -4,18 +4,22 @@
 #include "scene_ids.h"
 #include "field/script_commands.h"
 
-// A marker row: the marker tile (MAP_SCREEN_MARKER_TILE), the area group whose FLAG_AREA_VISITED
-// shows it, and the scene whose area name (fdAreaGetNameIndex) the cursor shows near it.
-#define MAP_SCREEN_MARKER(tile, group, scene) (tile) << 16 | FLAG_AREA_VISITED(group), (scene)
+// A marker row: the marker tile (MAP_SCREEN_MARKER_TILE), the area group whose
+// FLAG_AREA_VISITED shows it, and the scene whose area name
+// (fdAreaGetNameIndex) the cursor shows near it.
+#define MAP_SCREEN_MARKER(tile, group, scene)                                  \
+    (tile) << 16 | FLAG_AREA_VISITED(group), (scene)
 // A town's or a place on the way's marker.
-#define AREA_MARKER(group, scene)             MAP_SCREEN_MARKER(MAP_SCREEN_MARKER_AREA, group, scene)
+#define AREA_MARKER(group, scene)                                              \
+    MAP_SCREEN_MARKER(MAP_SCREEN_MARKER_AREA, group, scene)
 // A lighthouse's or Sol Sanctum's marker.
-#define LIGHTHOUSE_MARKER(group, scene)                                                            \
+#define LIGHTHOUSE_MARKER(group, scene)                                        \
     MAP_SCREEN_MARKER(MAP_SCREEN_MARKER_LIGHTHOUSE, group, scene)
 
-// A row for each World Map actor from WORLD_MAP_FIRST_AREA_ACTOR, whose marker is drawn where that
-// actor stands, so a place's spot on the image is its actor's on the World Map. A row of zeros is
-// an actor with no marker, and -1 ends the table.
+// A row for each World Map actor from WORLD_MAP_FIRST_AREA_ACTOR, whose marker
+// is drawn where that actor stands, so a place's spot on the image is its
+// actor's on the World Map. A row of zeros is an actor with no marker, and -1
+// ends the table.
 // clang-format off
 const Sint32 MapScreenAreaMarkers[] = {
     AREA_MARKER(3, SCENE_VALE_PROLOGUE),

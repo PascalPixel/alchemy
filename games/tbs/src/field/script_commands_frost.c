@@ -1,5 +1,5 @@
-// Frost: snowflakes spiral in on the target, and a puddle freezes into an ice pillar. Part of
-// script_commands.c.
+// Frost: snowflakes spiral in on the target, and a puddle freezes into an ice
+// pillar. Part of script_commands.c.
 
 #include "script_commands_internal.h"
 #include "scene/frost_glint.h"
@@ -26,8 +26,8 @@ void fdEffectUpdateOrbitingParticleFade(ACTOR *particle)
     }
 }
 
-// Both winding directions share the countdown and position update. timer starts at
-// FROST_SPIRAL_TICKS (fdPsynergyFrost).
+// Both winding directions share the countdown and position update. timer starts
+// at FROST_SPIRAL_TICKS (fdPsynergyFrost).
 static inline void fdEffectUpdateSpiralParticle(ACTOR *actor, Sint32 clockwise)
 {
     ACTOR  *particle = actor;
@@ -46,11 +46,12 @@ static inline void fdEffectUpdateSpiralParticle(ACTOR *actor, Sint32 clockwise)
             pos.x = particle->targetX;
             pos.y = particle->targetY;
             pos.z = particle->targetZ;
-            syVectorAddPolarOffset(remainingTicks * toFIXED(2),
-                                   clockwise
-                                       ? particle->orbitAngle - remainingTicks * (TRIG_TURN / 32)
-                                       : particle->orbitAngle + remainingTicks * (TRIG_TURN / 32),
-                                   (FIXED *)&pos);
+            syVectorAddPolarOffset(
+                remainingTicks * toFIXED(2),
+                clockwise
+                    ? particle->orbitAngle - remainingTicks * (TRIG_TURN / 32)
+                    : particle->orbitAngle + remainingTicks * (TRIG_TURN / 32),
+                (FIXED *)&pos);
             particle->x.fixed = pos.x;
             particle->y.fixed = pos.y;
             particle->z.fixed = pos.z;
@@ -62,8 +63,9 @@ static inline void fdEffectUpdateSpiralParticle(ACTOR *actor, Sint32 clockwise)
     }
 }
 
-// Per-tick update of a snowflake: spirals anticlockwise in to the target point (targetX to
-// targetZ), at twice the ticks left in pixels, a 32nd of a turn further round for each, then fades.
+// Per-tick update of a snowflake: spirals anticlockwise in to the target point
+// (targetX to targetZ), at twice the ticks left in pixels, a 32nd of a turn
+// further round for each, then fades.
 void fdEffectUpdateOrbitingParticleLeft(ACTOR *actor)
 {
     fdEffectUpdateSpiralParticle(actor, 0);
@@ -93,8 +95,8 @@ void fdPsynergyFrostOnTarget(Sint32 unused)
     }
 }
 
-// FROST_SNOWFLAKES snowflakes spiral in on the Psynergy's position and make the target flash
-// FROST_FLASHES times; without sceneVariant the target freezes.
+// FROST_SNOWFLAKES snowflakes spiral in on the Psynergy's position and make the
+// target flash FROST_FLASHES times; without sceneVariant the target freezes.
 void fdPsynergyFrost(void)
 {
     Sint32              eventTarget;
@@ -110,8 +112,8 @@ void fdPsynergyFrost(void)
     fdPsynergyFadeToCastColor();
     sySoundPlayStub(SE_ICE);
 
-    // A particle every 3 ticks, 0.5 to 1 size, turning either way at random, centred 2 to 6 pixels
-    // from the Psynergy's position.
+    // A particle every 3 ticks, 0.5 to 1 size, turning either way at random,
+    // centred 2 to 6 pixels from the Psynergy's position.
     for (i = 0; i < FROST_SNOWFLAKES; i++)
     {
         particle = fdActorSpawn(SPRITE_SNOWFLAKE, 0, 0, 0);
@@ -168,11 +170,13 @@ void fdPsynergyFrost(void)
         }
 
         target->update = fdEffectUpdateFrostGlint;
-        event          = fdFindPsynergyCue(
-            PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), FIELD_PSYNERGY_FROST, &eventTarget);
+        event          = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
+                                           FIELD_PSYNERGY_FROST,
+                                           &eventTarget);
         if (event != NULL)
         {
-            fdRunPsynergyScript(event, MainRoutineStateWork.leaderActorId, eventTarget);
+            fdRunPsynergyScript(
+                event, MainRoutineStateWork.leaderActorId, eventTarget);
         }
         sySynch(20);
     }

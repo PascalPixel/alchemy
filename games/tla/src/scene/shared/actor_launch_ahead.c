@@ -1,6 +1,6 @@
-// Launches the actor this one carries (scActorAttach) 32 pixels ahead of it, the way
-// `launchFacing` faces, rolling at up to 8 pixels a tick (scActorRollAndCrumble), with the launch
-// sound.
+// Launches the actor this one carries (scActorAttach) 32 pixels ahead of it,
+// the way `launchFacing` faces, rolling at up to 8 pixels a tick
+// (scActorRollAndCrumble), with the launch sound.
 void fdActorLaunchAhead(ACTOR *self)
 {
     ACTOR     *actor  = fdActorGet(self->launchedActorId);

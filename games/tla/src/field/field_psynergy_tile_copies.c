@@ -1,10 +1,12 @@
 
 
 // Finds what Cyclone reaches: of the 21 metatiles round the caster
-// (FieldPsynergyNearbyMetatileOffsets) on its layer, those of a CYCLONE_METATILE_KIND within reach
-// are listed, as metatiles, in the field state's points, which end with -1, -1. A metatile to blow
-// away (CYCLONE_METATILE_BURST) also sets CYCLONE_STATE.kind; the last carry and lift metatiles are
-// kept as the pixels of their centres, in cycloneCarryX, Z and cycloneLiftX, Z.
+// (FieldPsynergyNearbyMetatileOffsets) on its layer, those of a
+// CYCLONE_METATILE_KIND within reach are listed, as metatiles, in the field
+// state's points, which end with -1, -1. A metatile to blow away
+// (CYCLONE_METATILE_BURST) also sets CYCLONE_STATE.kind; the last carry and
+// lift metatiles are kept as the pixels of their centres, in cycloneCarryX, Z
+// and cycloneLiftX, Z.
 void fdPsynergyGatherNearbyMetatiles(void)
 {
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
@@ -25,14 +27,18 @@ void fdPsynergyGatherNearbyMetatiles(void)
     field->cycloneLiftZ       = -1;
     for (i = 0; i < FIELD_PSYNERGY_NEARBY_METATILES; i++)
     {
-        x = caster->x.fixed + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2]);
-        z = caster->z.fixed + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2 + 1]);
-        kind   = fdMapGridGetCycloneMetatileKind(x, z, caster->layer);
+        x    = caster->x.fixed
+             + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2]);
+        z    = caster->z.fixed
+             + FIELD_METATILE_ORIGIN(
+                   FieldPsynergyNearbyMetatileOffsets[i * 2 + 1]);
+        kind = fdMapGridGetCycloneMetatileKind(x, z, caster->layer);
         // pos[1] is left unset: fdMeasurePsynergyHeight reads only x and z.
         pos[0] = x;
         pos[2] = z;
         if (kind == CYCLONE_METATILE_BURST
-            && fdMeasurePsynergyHeight(effect->fieldPsynergy, caster, pos) != -1)
+            && fdMeasurePsynergyHeight(effect->fieldPsynergy, caster, pos)
+                   != -1)
         {
             points[count * 2]     = x / toFIXED(16);
             points[count * 2 + 1] = z / toFIXED(16);
@@ -40,27 +46,33 @@ void fdPsynergyGatherNearbyMetatiles(void)
             state->kind = kind;
         }
         if (kind == CYCLONE_METATILE_CARRY
-            && fdMeasurePsynergyHeight(effect->fieldPsynergy, caster, pos) != -1)
+            && fdMeasurePsynergyHeight(effect->fieldPsynergy, caster, pos)
+                   != -1)
         {
             field->cycloneCarryX = FIXEDtoINT(x);
             field->cycloneCarryZ = FIXEDtoINT(z);
-            field->cycloneCarryX = (field->cycloneCarryX & ~(MAPGRID_METATILE_PIXELS - 1))
-                                 + MAPGRID_METATILE_PIXELS / 2;
-            field->cycloneCarryZ = (field->cycloneCarryZ & ~(MAPGRID_METATILE_PIXELS - 1))
-                                 + MAPGRID_METATILE_PIXELS / 2;
+            field->cycloneCarryX =
+                (field->cycloneCarryX & ~(MAPGRID_METATILE_PIXELS - 1))
+                + MAPGRID_METATILE_PIXELS / 2;
+            field->cycloneCarryZ =
+                (field->cycloneCarryZ & ~(MAPGRID_METATILE_PIXELS - 1))
+                + MAPGRID_METATILE_PIXELS / 2;
             points[count * 2]     = x / toFIXED(16);
             points[count * 2 + 1] = z / toFIXED(16);
             count++;
         }
         if (kind == CYCLONE_METATILE_LIFT
-            && fdMeasurePsynergyHeight(effect->fieldPsynergy, caster, pos) != -1)
+            && fdMeasurePsynergyHeight(effect->fieldPsynergy, caster, pos)
+                   != -1)
         {
             field->cycloneLiftX = FIXEDtoINT(x);
             field->cycloneLiftZ = FIXEDtoINT(z);
-            field->cycloneLiftX = (field->cycloneLiftX & ~(MAPGRID_METATILE_PIXELS - 1))
-                                + MAPGRID_METATILE_PIXELS / 2;
-            field->cycloneLiftZ = (field->cycloneLiftZ & ~(MAPGRID_METATILE_PIXELS - 1))
-                                + MAPGRID_METATILE_PIXELS / 2;
+            field->cycloneLiftX =
+                (field->cycloneLiftX & ~(MAPGRID_METATILE_PIXELS - 1))
+                + MAPGRID_METATILE_PIXELS / 2;
+            field->cycloneLiftZ =
+                (field->cycloneLiftZ & ~(MAPGRID_METATILE_PIXELS - 1))
+                + MAPGRID_METATILE_PIXELS / 2;
             points[count * 2]     = x / toFIXED(16);
             points[count * 2 + 1] = z / toFIXED(16);
             count++;
@@ -73,22 +85,24 @@ void fdPsynergyGatherNearbyMetatiles(void)
 // Read here as a word, though the definition returns a Uint8.
 Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
-// Runs the place's Psynergy script once for each kind of metatile Cyclone touched
-// (FIELD_STATE.psynergyMetatiles), lowest metatile behaviour first.
+// Runs the place's Psynergy script once for each kind of metatile Cyclone
+// touched (FIELD_STATE.psynergyMetatiles), lowest metatile behaviour first.
 void   fdPsynergyRunTouchedScripts(void)
 {
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;
-    TOUCH_METATILE     *metatiles   = (TOUCH_METATILE *)FieldStateWork->psynergyMetatiles;
-    ACTOR              *caster      = effectState->caster;
-    Sint32              count       = 0;
-    Sint16              ids[24];
-    Sint32              i, j;
+    TOUCH_METATILE     *metatiles =
+        (TOUCH_METATILE *)FieldStateWork->psynergyMetatiles;
+    ACTOR *caster = effectState->caster;
+    Sint32 count  = 0;
+    Sint16 ids[24];
+    Sint32 i, j;
 
     for (i = 0; metatiles[i].x != -1; i++)
     {
-        Sint16 id = fdMapGridGetMetatileBehavior(FIELD_METATILE_ORIGIN(metatiles[i].x),
-                                                 FIELD_METATILE_ORIGIN(metatiles[i].z),
-                                                 caster->layer);
+        Sint16 id =
+            fdMapGridGetMetatileBehavior(FIELD_METATILE_ORIGIN(metatiles[i].x),
+                                         FIELD_METATILE_ORIGIN(metatiles[i].z),
+                                         caster->layer);
 
         for (j = 0; j < count; j++)
         {
@@ -119,21 +133,23 @@ void   fdPsynergyRunTouchedScripts(void)
 
     for (i = 0; ids[i] != -1; i++)
     {
-        Sint32 id = ids[i];
-        Sint32 event =
-            fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), effectState->fieldPsynergy, id);
+        Sint32 id    = ids[i];
+        Sint32 event = fdFindPsynergyCue(
+            PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), effectState->fieldPsynergy, id);
 
         if (event != 0)
-            fdRunPsynergyScript(event, effectState->casterId, effectState->targetId);
+            fdRunPsynergyScript(
+                event, effectState->casterId, effectState->targetId);
     }
 }
 
 MAP_METATILE *fdMapGridGetMetatileAt(Sint32 x, Sint32 z, Sint32 layer);
 
-// Clears what Cyclone blew away: each metatile of FIELD_STATE.psynergyMetatiles that falls in the
-// width by height window at (windowX, windowZ) of layerIndex (counted from the layer's scroll and
-// the leader's height) takes the metatile picture from the same place of the window at (srcX,
-// srcZ), is opened on layer 2, and is recorded (up to 64) in TouchCopiesWork to be made again.
+// Clears what Cyclone blew away: each metatile of FIELD_STATE.psynergyMetatiles
+// that falls in the width by height window at (windowX, windowZ) of layerIndex
+// (counted from the layer's scroll and the leader's height) takes the metatile
+// picture from the same place of the window at (srcX, srcZ), is opened on layer
+// 2, and is recorded (up to 64) in TouchCopiesWork to be made again.
 void          fdTileCopiesCopyTouchedMetatiles(Sint32 srcX,
                                                Sint32 srcZ,
                                                Sint32 width,
@@ -162,7 +178,8 @@ void          fdTileCopiesCopyTouchedMetatiles(Sint32 srcX,
         {
             Sint32 n;
 
-            fdMapGridCopyDrawnPicturesRectStub(srcX + x, srcZ + z, 1, 1, windowX + x, windowZ + z);
+            fdMapGridCopyDrawnPicturesRectStub(
+                srcX + x, srcZ + z, 1, 1, windowX + x, windowZ + z);
             fdMapGridGetMetatileAt(FIELD_METATILE_ORIGIN(metatile[i * 2]),
                                    FIELD_METATILE_ORIGIN(metatile[i * 2 + 1]),
                                    2)
@@ -182,8 +199,8 @@ void          fdTileCopiesCopyTouchedMetatiles(Sint32 srcX,
     }
 }
 
-// Makes again each copy fdTileCopiesCopyTouchedMetatiles recorded: copies the metatile picture back
-// and opens the metatile on layer 2.
+// Makes again each copy fdTileCopiesCopyTouchedMetatiles recorded: copies the
+// metatile picture back and opens the metatile on layer 2.
 void fdTileCopiesRestore(void)
 {
     TOUCH_COPIES *base = &TouchCopiesWork;
@@ -195,24 +212,32 @@ void fdTileCopiesRestore(void)
 
         fdMapGridCopyDrawnPicturesRectStub(
             entry->toX, entry->toZ, 1, 1, entry->fromX, entry->fromZ);
-        fdMapGridGetMetatileAt(
-            FIELD_METATILE_ORIGIN(entry->metatileX), FIELD_METATILE_ORIGIN(entry->metatileZ), 2)
+        fdMapGridGetMetatileAt(FIELD_METATILE_ORIGIN(entry->metatileX),
+                               FIELD_METATILE_ORIGIN(entry->metatileZ),
+                               2)
             ->collisionCode = 0;
     }
 }
 
 // The ticks of a Mad Plant's leap at the leader.
 #define MAD_PLANT_LEAP_TICKS   20
-// The pixels of one of the Cyclone's arcs, and the angle from one to the next, about two degrees.
+// The pixels of one of the Cyclone's arcs, and the angle from one to the next,
+// about two degrees.
 #define CYCLONE_ARC_PIXELS     30
 #define CYCLONE_ARC_PIXEL_STEP 368
 
-// Clears the weeds the Cyclone blew away: for each metatile it touched (the field state's list from
-// fdPsynergyGatherNearbyMetatiles) inside the width by height rectangle at (x, z) of the layer,
-// copies the matching metatile tiles from the rectangle at (toX, toZ) over it, opens it on layer 2
-// and records the copy in TouchCopiesWork, up to 64. Gaia Rock calls it after a Cyclone.
-void fdCycloneCopyTouchedMetatiles(
-    Sint32 x, Sint32 z, Sint16 layerIndex, Sint16 width, Sint16 height, Sint32 toX, Sint32 toZ)
+// Clears the weeds the Cyclone blew away: for each metatile it touched (the
+// field state's list from fdPsynergyGatherNearbyMetatiles) inside the width by
+// height rectangle at (x, z) of the layer, copies the matching metatile tiles
+// from the rectangle at (toX, toZ) over it, opens it on layer 2 and records the
+// copy in TouchCopiesWork, up to 64. Gaia Rock calls it after a Cyclone.
+void fdCycloneCopyTouchedMetatiles(Sint32 x,
+                                   Sint32 z,
+                                   Sint16 layerIndex,
+                                   Sint16 width,
+                                   Sint16 height,
+                                   Sint32 toX,
+                                   Sint32 toZ)
 {
     FIELD_STATE *state    = RamHeapSlots->fieldState;
     ACTOR       *owner    = fdActorGetById(fdPartyGetLeaderActor());
@@ -248,8 +273,10 @@ void fdCycloneCopyTouchedMetatiles(
             Sint32 dz = metatileZ - top;
             Sint32 n;
 
-            fdMapGridCopyDrawnPicturesRectStub(toX + dx, toZ + dz, 1, 1, x + dx, z + dz);
-            fdMapGridGetMetatileAt(FIELD_METATILE_ORIGIN(cx), FIELD_METATILE_ORIGIN(cz), 2)
+            fdMapGridCopyDrawnPicturesRectStub(
+                toX + dx, toZ + dz, 1, 1, x + dx, z + dz);
+            fdMapGridGetMetatileAt(
+                FIELD_METATILE_ORIGIN(cx), FIELD_METATILE_ORIGIN(cz), 2)
                 ->collisionCode = 0;
             n                   = TouchCopiesWork.count;
             if (n < (Sint32)ARRAY_COUNT(TouchCopiesWork.copies))
@@ -266,9 +293,10 @@ void fdCycloneCopyTouchedMetatiles(
     }
 }
 
-// A Mad Plant (sprite) springs out of the bushes cleared at the metatile (x, z): it grows, turns to
-// the leader, hops twice and leaps at the leader in an arc before the battle. The Gabomba
-// Catacombs, Taopo Swamp and Gaia Rock each hide one.
+// A Mad Plant (sprite) springs out of the bushes cleared at the metatile (x,
+// z): it grows, turns to the leader, hops twice and leaps at the leader in an
+// arc before the battle. The Gabomba Catacombs, Taopo Swamp and Gaia Rock each
+// hide one.
 void fdMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z)
 {
     Sint32 ownerId = fdPartyGetLeaderActor();
@@ -297,7 +325,8 @@ void fdMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z)
     owner->timer = owner->facing;
     fdScriptWait(10);
     fdActorStartRepeatedMotion(ownerId, 3);
-    fdEffectSetAttached(ownerId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdEffectSetAttached(ownerId,
+                        ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(32);
     actor->gravity   = toFIXED(1);
     actor->velocityY = toFIXED(6);
@@ -326,10 +355,14 @@ void fdMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z)
     }
 }
 
-// Plots an arc of CYCLONE_ARC_PIXELS pixels at radius (at most 31) from the middle of the canvas,
-// from angle on, shading through the canvas palette's colours 1 to 15; offsets maps each point to
-// its byte. The Cyclone draws its swirl with it.
-void fdCyclonePlotArc(Sint32 radius, Sint32 angle, Uint16 *offsets, Uint8 *pixels)
+// Plots an arc of CYCLONE_ARC_PIXELS pixels at radius (at most 31) from the
+// middle of the canvas, from angle on, shading through the canvas palette's
+// colours 1 to 15; offsets maps each point to its byte. The Cyclone draws its
+// swirl with it.
+void fdCyclonePlotArc(Sint32  radius,
+                      Sint32  angle,
+                      Uint16 *offsets,
+                      Uint8  *pixels)
 {
     Sint32 i;
 
@@ -346,23 +379,25 @@ void fdCyclonePlotArc(Sint32 radius, Sint32 angle, Uint16 *offsets, Uint8 *pixel
     }
 }
 
-// Starts Cyclone's 96 leaves, scattered round the caster and spinning, to blow toward the first
-// metatile of FIELD_STATE.psynergyMetatiles (fdParticleBurstUpdate moves them).
+// Starts Cyclone's 96 leaves, scattered round the caster and spinning, to blow
+// toward the first metatile of FIELD_STATE.psynergyMetatiles
+// (fdParticleBurstUpdate moves them).
 void fdParticleBurstStart(void)
 {
-    PARTICLE_BURST_STATE *state    = (PARTICLE_BURST_STATE *)RamHeapSlots->battleEffect;
-    FIELD_EFFECT_STATE   *effect   = RamHeapSlots->fieldEffectState;
-    FIELD_STATE          *field    = RamHeapSlots->fieldState;
-    ACTOR                *owner    = effect->caster;
-    BURST_METATILE       *metatile = (BURST_METATILE *)field->psynergyMetatiles;
-    FIXED                 dx = FIELD_METATILE_ORIGIN(metatile->x) - owner->x.fixed + toFIXED(8);
-    FIXED                 dz = FIELD_METATILE_ORIGIN(metatile->z) - owner->z.fixed + toFIXED(8);
-    Sint32                heading = (Uint16)syAtan(dz, dx);
-    EFFECT_SPR           *sprite;
-    BURST_PARTICLE       *particle;
-    Sint32                resource;
-    Sint32                vram;
-    Sint32                i;
+    PARTICLE_BURST_STATE *state =
+        (PARTICLE_BURST_STATE *)RamHeapSlots->battleEffect;
+    FIELD_EFFECT_STATE *effect   = RamHeapSlots->fieldEffectState;
+    FIELD_STATE        *field    = RamHeapSlots->fieldState;
+    ACTOR              *owner    = effect->caster;
+    BURST_METATILE     *metatile = (BURST_METATILE *)field->psynergyMetatiles;
+    FIXED dx = FIELD_METATILE_ORIGIN(metatile->x) - owner->x.fixed + toFIXED(8);
+    FIXED dz = FIELD_METATILE_ORIGIN(metatile->z) - owner->z.fixed + toFIXED(8);
+    Sint32          heading = (Uint16)syAtan(dz, dx);
+    EFFECT_SPR     *sprite;
+    BURST_PARTICLE *particle;
+    Sint32          resource;
+    Sint32          vram;
+    Sint32          i;
 
     state->frame  = 0;
     state->active = 1;
@@ -372,7 +407,8 @@ void fdParticleBurstStart(void)
     state->cacheEntry = resource;
     state->tile       = vram;
 
-    for (i = 0, particle = state->particles; i < PARTICLE_BURST_COUNT; i++, particle++)
+    for (i = 0, particle = state->particles; i < PARTICLE_BURST_COUNT;
+         i++, particle++)
     {
         sprite = &state->sprites[i];
         fdEffectSpriteInit(sprite, 4, 4, 0, vram);
@@ -381,7 +417,8 @@ void fdParticleBurstStart(void)
         sprite->oam.fullColor = 1;
         sprite->oam.palette   = 0;
         SET_POSITION(particle, owner->x.fixed, owner->y.fixed, owner->z.fixed);
-        syVectorAddPolarOffset(syRandom() * 8 + toFIXED(8), syRandom(), &particle->x);
+        syVectorAddPolarOffset(
+            syRandom() * 8 + toFIXED(8), syRandom(), &particle->x);
         particle->heading = heading;
         particle->speed   = syRandom() + toFIXED(1);
         particle->spin    = (syRandom() >> 6) + 384;

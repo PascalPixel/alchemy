@@ -1,11 +1,12 @@
-// Auto battle, the battle test menu's mode (FLAG_AUTO_BATTLE, set by btDebugBattleRunMenu): no
-// command menu opens, every unit attacks in action order, and each action is played by the simpler
-// routines here instead of battle_staging.c's. Part of battle.c.
+// Auto battle, the battle test menu's mode (FLAG_AUTO_BATTLE, set by
+// btDebugBattleRunMenu): no command menu opens, every unit attacks in action
+// order, and each action is played by the simpler routines here instead of
+// battle_staging.c's. Part of battle.c.
 
 #include "battle_internal.h"
 
-// Gives every living unit a plain attack and sorts them into action order. Returns how
-// many actions there are.
+// Gives every living unit a plain attack and sorts them into action order.
+// Returns how many actions there are.
 Sint32 btAutoBattleBuildActions(BATTLE_ACTION *entries)
 {
     BATTLE_ACTION  swap;
@@ -35,7 +36,8 @@ Sint32 btAutoBattleBuildActions(BATTLE_ACTION *entries)
         entry->target   = FIRST_ENEMY_UNIT;
         count++;
     }
-    // The enemies attack a random party member, replaced when the action plays if it is down.
+    // The enemies attack a random party member, replaced when the action plays
+    // if it is down.
     enemyCount  = btUnitListLiving(BATTLE_SIDE_MASK_ENEMIES, unitIds);
     entry       = &entries[partyCount];
     targetRange = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, NULL);
@@ -55,8 +57,8 @@ Sint32 btAutoBattleBuildActions(BATTLE_ACTION *entries)
         entry++;
     }
 
-    // Bubble the faster units forward. BUG: one pass short of a full sort; with two actions nothing
-    // is sorted.
+    // Bubble the faster units forward. BUG: one pass short of a full sort; with
+    // two actions nothing is sorted.
     for (index = count - 2; index > 0; index--)
     {
         Sint32 swaps = 0;
@@ -67,8 +69,12 @@ Sint32 btAutoBattleBuildActions(BATTLE_ACTION *entries)
             if (entries[pos].priority > entries[pos - 1].priority)
             {
                 syDMAXCopy(&entries[pos], &swap, DMA_COPY_WORDS(4), REG_DMA3);
-                syDMAXCopy(&entries[pos - 1], &entries[pos], DMA_COPY_WORDS(4), REG_DMA3);
-                syDMAXCopy(&swap, &entries[pos - 1], DMA_COPY_WORDS(4), REG_DMA3);
+                syDMAXCopy(&entries[pos - 1],
+                           &entries[pos],
+                           DMA_COPY_WORDS(4),
+                           REG_DMA3);
+                syDMAXCopy(
+                    &swap, &entries[pos - 1], DMA_COPY_WORDS(4), REG_DMA3);
                 swaps++;
             }
         }
@@ -81,8 +87,8 @@ Sint32 btAutoBattleBuildActions(BATTLE_ACTION *entries)
 // Unused: turns the camera while L or R is held.
 DEFINE_ADJUST_CAMERA(btCameraAdjustByShoulderKeys)
 
-// Plays one action, a defeated target replaced by a living unit of its side. Returns 1
-// when the party got away, -1 when the unit is down.
+// Plays one action, a defeated target replaced by a living unit of its side.
+// Returns 1 when the party got away, -1 when the unit is down.
 Sint32 btAutoBattleRunAction(BATTLE_ACTION *action)
 {
     BATTLE_BACKGROUND_STATE *view;
@@ -124,8 +130,8 @@ Sint32 btAutoBattleRunAction(BATTLE_ACTION *action)
         case COMMAND_ATTACK:
         default:
         {
-            // FAKEMATCH(temporary): a second view, read again for this case; as the routine's own
-            // view.
+            // FAKEMATCH(temporary): a second view, read again for this case; as
+            // the routine's own view.
             BATTLE_BACKGROUND_STATE *view = BattleBackgroundStateWork;
             view->keepRange               = 0;
             btAutoBattleRunAttackOrItem(action);
@@ -153,7 +159,8 @@ Sint32 btObjectIsValidId(Uint32 unitId)
     return -1;
 }
 
-// The party tries to run, and gets away 15 times in 16. Returns TRUE when it got away.
+// The party tries to run, and gets away 15 times in 16. Returns TRUE when it
+// got away.
 Bool btFleePlayRun(BATTLE_ACTION *action)
 {
     Sint16 partyMembers[UNIT_MAX];
@@ -176,7 +183,8 @@ Bool btFleePlayRun(BATTLE_ACTION *action)
     return FALSE;
 }
 
-// Shows "<unit> is defending!" for a standing unit. Returns -1 for an invalid unit id, 0 otherwise.
+// Shows "<unit> is defending!" for a standing unit. Returns -1 for an invalid
+// unit id, 0 otherwise.
 Sint32 btAutoBattleShowDefend(const BATTLE_ACTION *action)
 {
     Sint32 unitId;
@@ -199,8 +207,8 @@ Sint32 btAutoBattleShowDefend(const BATTLE_ACTION *action)
     return 0;
 }
 
-// Casts Psynergy: the caster's side fades out while the effect, run as a summon is
-// (btEffectRunSummon), plays over the target's side.
+// Casts Psynergy: the caster's side fades out while the effect, run as a summon
+// is (btEffectRunSummon), plays over the target's side.
 Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION *action)
 {
     Uint16               visibleUnits[UNIT_MAX];
@@ -227,17 +235,19 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION *action)
 
     {
         BATTLE_BACKGROUND_STATE *view = BattleBackgroundStateWork;
-        // An enemy caster turns the camera to YAW_BEHIND_ENEMIES, not YAW_ENEMY_ACTION.
-        view->targetYaw = action->unitId > FELIX ? YAW_BEHIND_ENEMIES : YAW_PARTY_ACTION;
-        view->ticks     = 60;
+        // An enemy caster turns the camera to YAW_BEHIND_ENEMIES, not
+        // YAW_ENEMY_ACTION.
+        view->targetYaw =
+            action->unitId > FELIX ? YAW_BEHIND_ENEMIES : YAW_PARTY_ACTION;
+        view->ticks = 60;
     }
     sySynch(10);
     // A roll nothing uses, which still advances the random number generator.
     syRandom();
     casterActor = btObjectGet(unitId)->actor;
 
-    // The caster's side, taken as the side the target is not on, and the caster's POSE_CAST when
-    // its id is among that side's first sideCount ids.
+    // The caster's side, taken as the side the target is not on, and the
+    // caster's POSE_CAST when its id is among that side's first sideCount ids.
     if (targetId >= 0 && targetId <= ALLY_MAX)
     {
         sideCount = btUnitListLiving(BATTLE_SIDE_MASK_ENEMIES, visibleUnits);
@@ -257,7 +267,8 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION *action)
         }
     }
 
-    // Fade the caster's side out over 16 ticks, and close the party status window.
+    // Fade the caster's side out over 16 ticks, and close the party status
+    // window.
     sySynch(30);
     REG_BLDCNT = BLEND_SPRITES_OVER_ALL;
     for (index = 0; index != sideCount; index++)
@@ -337,8 +348,8 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION *action)
     return 0;
 }
 
-// Unused auto battle attack: "<unit> attacks!", the attacker runs up to its target, the blow, and
-// both return.
+// Unused auto battle attack: "<unit> attacks!", the attacker runs up to its
+// target, the blow, and both return.
 Sint32 btAutoBattleRunApproachAttack(BATTLE_ACTION *input)
 {
     BATTLE_STAGING_STATE state;
@@ -363,14 +374,16 @@ Sint32 btAutoBattleRunApproachAttack(BATTLE_ACTION *input)
     if (btObjectIsValidId(state.effect.targets[0]) < 0)
         return -1;
 
-    // Lookups whose results are unused, and a roll that only advances the random number generator.
+    // Lookups whose results are unused, and a roll that only advances the
+    // random number generator.
     gmUnitGetStub(state.effect.user);
     gmUnitGetStub(state.effect.targets[0]);
     syRandom();
     mnMessageArgumentPushStub(state.effect.user, MESSAGE_ARGUMENT_ACTOR);
     mnBattleMessageShowAndWaitStub(MsgActorAttacks);
     btMotionApproachTarget(state.effect.user, state.effect.targets[0], 13, 0);
-    fdActorSetAnimationSpeedStub(btObjectGet(state.effect.user)->actor, ANIM_STEP_NORMAL);
+    fdActorSetAnimationSpeedStub(btObjectGet(state.effect.user)->actor,
+                                 ANIM_STEP_NORMAL);
     btObjectGet(state.effect.targets[0]);
 
     state.effect.targetCount = 1;
@@ -419,13 +432,15 @@ Sint32 btAutoBattleRunAttackOrItem(BATTLE_ACTION *action)
     if (btObjectIsValidId(state.effect.user) < 0)
         return -1;
     if (state.effect.firstTarget > FIRST_ENEMY_UNIT - 1)
-        state.effect.targetCount = btUnitListLiving(BATTLE_SIDE_MASK_ENEMIES, state.effect.targets);
+        state.effect.targetCount =
+            btUnitListLiving(BATTLE_SIDE_MASK_ENEMIES, state.effect.targets);
     else
-        state.effect.targetCount = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, state.effect.targets);
+        state.effect.targetCount =
+            btUnitListLiving(BATTLE_SIDE_MASK_PARTY, state.effect.targets);
     // The status window without its PP row (see PARTY_STATUS_SUMMONS).
     mnPartyStatusDrawStub(BattleStateWork->partyStatus & ~PARTY_STATUS_SHOW_PP);
-    // The unit raises its hand (POSE_CAST); then only the first living unit of the target's side
-    // takes the effect.
+    // The unit raises its hand (POSE_CAST); then only the first living unit of
+    // the target's side takes the effect.
     userActor = btObjectGet(state.effect.user)->actor;
     fdActorSelectAnimationStub(userActor, POSE_CAST);
     fdActorSetAnimationSpeedStub(userActor, ANIM_STEP_NORMAL);
@@ -442,19 +457,22 @@ Sint32 btAutoBattleRunAttackOrItem(BATTLE_ACTION *action)
         state.effect.targetCount = 1;
     }
 
-    // Save each target's sprite colour modes, all but its last entry's, before the effect.
-    for (targetIndex = 0; targetIndex != state.effect.targetCount; targetIndex++)
+    // Save each target's sprite colour modes, all but its last entry's, before
+    // the effect.
+    for (targetIndex = 0; targetIndex != state.effect.targetCount;
+         targetIndex++)
     {
-        SPR   *sprite = btObjectGet(state.effect.targets[targetIndex])->actor->sprite;
+        SPR *sprite =
+            btObjectGet(state.effect.targets[targetIndex])->actor->sprite;
         Sint32 entryIndex;
 
         for (entryIndex = 0; entryIndex != sprite->count - 1; entryIndex++)
             state.savedAnimationParams[targetIndex][entryIndex] =
                 sprite->entries[entryIndex]->colorMode;
     }
-    // Four pillars of light rise in turn at the attacker's feet, in Venus's yellow, Mercury's blue,
-    // Mars's red and Jupiter's violet, motes spiralling up each while the target flashes white;
-    // then the blow.
+    // Four pillars of light rise in turn at the attacker's feet, in Venus's
+    // yellow, Mercury's blue, Mars's red and Jupiter's violet, motes spiralling
+    // up each while the target flashes white; then the blow.
     state.effect.kind    = ELEMENT_VENUS;
     state.effect.variant = 0;
     btEffectRunElementPillarStub(&state.effect);
@@ -465,20 +483,24 @@ Sint32 btAutoBattleRunAttackOrItem(BATTLE_ACTION *action)
     state.effect.kind = ELEMENT_JUPITER;
     btEffectRunElementPillarStub(&state.effect);
     state.effect.kind = 0;
-    // The blow goes through the dispatch on its kind, which carries no EFFECT_BY_ID_RANGE: it runs
-    // from the handler table.
+    // The blow goes through the dispatch on its kind, which carries no
+    // EFFECT_BY_ID_RANGE: it runs from the handler table.
     BATTLE_EFFECT_RUN(&state.effect, state.effect.kind);
     fdActorSelectAnimationStub(userActor, POSE_STANDING);
-    for (targetIndex = 0; targetIndex != state.effect.targetCount; targetIndex++)
+    for (targetIndex = 0; targetIndex != state.effect.targetCount;
+         targetIndex++)
         btMotionReturnToSpot(state.effect.targets[targetIndex]);
     btMotionReturnToSpot(state.effect.user);
     return 0;
 }
 
-// Unused auto battle damage: takes damage HP from a unit and shows it, with "A bitter blow!" or "A
-// critical hit!" first when showMsg is set. Nothing reads context; a null one is pointed at four
-// zeroed bytes of the routine's own.
-void btAutoBattleApplyDamage(Uint32 unitId, Sint32 damage, Sint32 showMsg, Uint8 *context)
+// Unused auto battle damage: takes damage HP from a unit and shows it, with "A
+// bitter blow!" or "A critical hit!" first when showMsg is set. Nothing reads
+// context; a null one is pointed at four zeroed bytes of the routine's own.
+void btAutoBattleApplyDamage(Uint32 unitId,
+                             Sint32 damage,
+                             Sint32 showMsg,
+                             Uint8 *context)
 {
     Uint8          localContext[4];
     UNIT          *unit;
@@ -541,8 +563,8 @@ void btAutoBattleApplyDamage(Uint32 unitId, Sint32 damage, Sint32 showMsg, Uint8
     fdActorSelectAnimationStub(battleObject->actor, POSE_STANDING);
 }
 
-// For a unit whose HP has run out: plays its falling effect to the last tick and marks its battle
-// object for release (btObjectMarkForRelease).
+// For a unit whose HP has run out: plays its falling effect to the last tick
+// and marks its battle object for release (btObjectMarkForRelease).
 void btMotionPlayFall(Sint32 unitId)
 {
     SPR_ANIMATION *entry;
@@ -561,12 +583,12 @@ void btMotionPlayFall(Sint32 unitId)
     }
 }
 
-// btAbilityReplaceDefeated's result when the target's side is all down, which the battle's end
-// comes before.
+// btAbilityReplaceDefeated's result when the target's side is all down, which
+// the battle's end comes before.
 #define TARGET_SIDE_DEFEATED 256
 
-// Returns the action's target, or a random living unit of its side when the target is down;
-// TARGET_SIDE_DEFEATED when none is left.
+// Returns the action's target, or a random living unit of its side when the
+// target is down; TARGET_SIDE_DEFEATED when none is left.
 Sint32 btAbilityReplaceDefeated(const BATTLE_ACTION *action)
 {
     Uint16 livingUnits[UNIT_MAX];

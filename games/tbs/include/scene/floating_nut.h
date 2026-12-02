@@ -1,8 +1,9 @@
 #ifndef ALCHEMY_FLOATING_NUT_H
 #define ALCHEMY_FLOATING_NUT_H
 
-// A Nut floating where it lies until it is taken, in Vale, Kolima Forest, Mogall Forest, Kalay,
-// Crossbone Isle, Lunpa and McCoy's palace garden (shared/floating_nut.c).
+// A Nut floating where it lies until it is taken, in Vale, Kolima Forest,
+// Mogall Forest, Kalay, Crossbone Isle, Lunpa and McCoy's palace garden
+// (shared/floating_nut.c).
 
 #include "types.h"
 

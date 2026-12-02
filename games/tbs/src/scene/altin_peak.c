@@ -1,51 +1,62 @@
-// Altin Peak, the mine under Altin that the villagers and the Alpine Crossing's signpost call Altin
-// Mine. Its rooms are eleven scenes, all named Altin Peak, except that the international editions
-// name the south entrance the Alpine Crossing when the party comes in from there.
+// Altin Peak, the mine under Altin that the villagers and the Alpine Crossing's
+// signpost call Altin Mine. Its rooms are eleven scenes, all named Altin Peak,
+// except that the international editions name the south entrance the Alpine
+// Crossing when the party comes in from there.
 //
-// Altin is flooded because water beasts are spitting water in the mine. They look just like Altin's
-// guardian statues, and their battles call each one a Living Statue. Each beast Isaac beats lowers
-// the water a step, in the mine and in the village (FLAG_ALTIN_MINE_FIRST_DRAIN to _THIRD_DRAIN).
-// The party goes down three times, each time by another doorway of Altin. Before any of that, the
-// passage Move opens behind Altin's first guardian statue leads to a small cave with the Psy
-// Crystal's chest, a corner of Spritz's room's map.
+// Altin is flooded because water beasts are spitting water in the mine. They
+// look just like Altin's guardian statues, and their battles call each one a
+// Living Statue. Each beast Isaac beats lowers the water a step, in the mine
+// and in the village (FLAG_ALTIN_MINE_FIRST_DRAIN to _THIRD_DRAIN). The party
+// goes down three times, each time by another doorway of Altin. Before any of
+// that, the passage Move opens behind Altin's first guardian statue leads to a
+// small cave with the Psy Crystal's chest, a corner of Spritz's room's map.
 //
-// First, through the doorway in Altin's west cliff, the party follows the beast it saw spitting by
-// the village into its cave. When the party walks up the passage to it, it hops into the cave,
-// freezes the puddle in the gap between two ledges with Frost and hops across the ice. When Isaac
-// climbs the ladder onto the east ledge, it hops off west and settles there to spit. Talking to it,
-// or reading its mind, starts the battle. Back from it, Isaac gets the Frost Jewel and the water
-// drains away; from then on Frost freezes the mine's puddles into ice pillars to hop across. A
-// pillar stays frozen only until the party leaves its room.
+// First, through the doorway in Altin's west cliff, the party follows the beast
+// it saw spitting by the village into its cave. When the party walks up the
+// passage to it, it hops into the cave, freezes the puddle in the gap between
+// two ledges with Frost and hops across the ice. When Isaac climbs the ladder
+// onto the east ledge, it hops off west and settles there to spit. Talking to
+// it, or reading its mind, starts the battle. Back from it, Isaac gets the
+// Frost Jewel and the water drains away; from then on Frost freezes the mine's
+// puddles into ice pillars to hop across. A pillar stays frozen only until the
+// party leaves its room.
 //
-// Second, through the rail tunnel in the north cliff, the rails lead to the second beast's lake.
-// Isaac flips the switch so its arrow points east and rides the mine cart to the beast. After it
-// the water drains from the south entrance's flooded chamber, which leads on to the pool cave: a
-// switch, a Mimic in a chest, and a puddle to freeze on the way to the third beast's room. There a
-// frozen puddle and a cart ride reach the Dragon Shield, and the switch and another ride lead to
-// the beast. The third drain empties the pool and the rest of Altin.
+// Second, through the rail tunnel in the north cliff, the rails lead to the
+// second beast's lake. Isaac flips the switch so its arrow points east and
+// rides the mine cart to the beast. After it the water drains from the south
+// entrance's flooded chamber, which leads on to the pool cave: a switch, a
+// Mimic in a chest, and a puddle to freeze on the way to the third beast's
+// room. There a frozen puddle and a cart ride reach the Dragon Shield, and the
+// switch and another ride lead to the beast. The third drain empties the pool
+// and the rest of Altin.
 //
-// Last, through the doorway in the middle of the village, the party passes the Lucky Medal's chest
-// and comes to the big room where Spritz, a Mercury Djinni, waits. Isaac moves the stone pillar
-// there and freezes three puddles into a path, and a switch and the mine cart take him to Spritz.
-// The way out of that room leads past many small rocks to a narrow passage that ends at a sign:
-// "Watch for falling rocks! Do not strike the wall! Rocks may fall!" Garet strikes the wall anyway,
-// or Isaac uses Force on it, and a boulder chases Isaac down the winding path and crashes into the
-// old doorway at its foot. A ladder there now goes down to a room of ruins buried in the mine,
-// where the Hydros Statue wakes and fights the party. When it is beaten, the statue sinks into the
-// floor and the chest behind it holds the Lifting Gem, whose Lift frees Hsu at the Alpine Crossing
-// (alpine_crossing_lama_temple.c). In the mine, Lift raises the round boulders of the lake room's
-// side chamber (by the Cookie's chest), the junction and the west exit; the field does that alone,
+// Last, through the doorway in the middle of the village, the party passes the
+// Lucky Medal's chest and comes to the big room where Spritz, a Mercury Djinni,
+// waits. Isaac moves the stone pillar there and freezes three puddles into a
+// path, and a switch and the mine cart take him to Spritz. The way out of that
+// room leads past many small rocks to a narrow passage that ends at a sign:
+// "Watch for falling rocks! Do not strike the wall! Rocks may fall!" Garet
+// strikes the wall anyway, or Isaac uses Force on it, and a boulder chases
+// Isaac down the winding path and crashes into the old doorway at its foot. A
+// ladder there now goes down to a room of ruins buried in the mine, where the
+// Hydros Statue wakes and fights the party. When it is beaten, the statue sinks
+// into the floor and the chest behind it holds the Lifting Gem, whose Lift
+// frees Hsu at the Alpine Crossing (alpine_crossing_lama_temple.c). In the
+// mine, Lift raises the round boulders of the lake room's side chamber (by the
+// Cookie's chest), the junction and the west exit; the field does that alone,
 // and their rows run no script of this file's.
 //
-// The south entrance also opens onto the Alpine Crossing, and the west exit onto the World Map.
+// The south entrance also opens onto the Alpine Crossing, and the west exit
+// onto the World Map.
 //
-// Every room's tables are picked by MainRoutineStateWork.next, all the rooms share one exit table,
-// and scInit calls the setup of the room being entered (scAltinPeakRestoreFirstWaterBeastRoom and
-// so on), which puts back what the party has already done there. A beast is SPRITE_WATER_BEAST
-// drawn with its green and blue swapped (SPRITE_COLOR_RBG), and its spit is SPRITE_DUST_PUFF
-// recoloured, as in Altin. The falling boulder is SPRITE_ROCK with a SPRITE_BLANK_LARGE actor for
-// its shadow, and its pieces in the crash are SPRITE_ROCK again, scaled down
-// (scAltinPeakSpawnDebris).
+// Every room's tables are picked by MainRoutineStateWork.next, all the rooms
+// share one exit table, and scInit calls the setup of the room being entered
+// (scAltinPeakRestoreFirstWaterBeastRoom and so on), which puts back what the
+// party has already done there. A beast is SPRITE_WATER_BEAST drawn with its
+// green and blue swapped (SPRITE_COLOR_RBG), and its spit is SPRITE_DUST_PUFF
+// recoloured, as in Altin. The falling boulder is SPRITE_ROCK with a
+// SPRITE_BLANK_LARGE actor for its shadow, and its pieces in the crash are
+// SPRITE_ROCK again, scaled down (scAltinPeakSpawnDebris).
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -60,17 +71,17 @@
 #include "scene/frost_glint.h"
 #include "text/msg_ids.h"
 
-// How far a drain's flicker has gone, 0 to 100: the chance in a hundred that a screen line no
-// longer shows the water (scAltinPeakFlickerWaterAway).
-Uint16 AltinPeakFlickerTimer         BSS_DATA;
+// How far a drain's flicker has gone, 0 to 100: the chance in a hundred that a
+// screen line no longer shows the water (scAltinPeakFlickerWaterAway).
+Uint16 AltinPeakFlickerTimer  BSS_DATA;
 // The spit's direction, FACING_EAST or FACING_WEST.
-Sint32 AltinPeakSpitDirection        BSS_DATA;
+Sint32 AltinPeakSpitDirection BSS_DATA;
 // Where a beast's spit starts, its spout: x, y and z in 16.16 pixels.
-Sint32                               AltinPeakSpitOrigin[3] BSS_DATA;
+Sint32                        AltinPeakSpitOrigin[3] BSS_DATA;
 // Unused: nothing reads or writes these bytes.
-Uint8                                AltinPeakUnusedAfterSpitOrigin[16] BSS_DATA;
+Uint8                         AltinPeakUnusedAfterSpitOrigin[16] BSS_DATA;
 // Ticks left on the water palette's current step (AltinPeakPaletteScript).
-Sint16 AltinPeakPaletteHold          BSS_DATA;
+Sint16 AltinPeakPaletteHold   BSS_DATA;
 // The next byte of AltinPeakPaletteScript; 0 again at its -1.
 Sint16 AltinPeakPaletteStep BSS_DATA ALIGNED(4);
 
@@ -126,48 +137,72 @@ extern CUE                           AltinPeakWestExitCues[];
 extern Sint32                        AltinPeakRumbleTicks;
 extern FIXED                         AltinPeakCartSpeeds[];
 
-// The rail switches by the forks, each set once flipped from its first position; they are area temp
-// flags, kept until the party leaves the mine.
+// The rail switches by the forks, each set once flipped from its first
+// position; they are area temp flags, kept until the party leaves the mine.
 #define FLAG_ALTIN_PEAK_SECOND_WATER_BEAST_ROOM_SWITCH FLAG_AREA_TEMP(0x23)
 #define FLAG_ALTIN_PEAK_THIRD_WATER_BEAST_ROOM_SWITCH  FLAG_AREA_TEMP(0x25)
 #define FLAG_ALTIN_PEAK_POOL_ROOM_SWITCH               FLAG_AREA_TEMP(0x26)
 #define FLAG_ALTIN_PEAK_SPRITZ_ROOM_SWITCH             FLAG_AREA_TEMP(0x27)
 
-// The metatile behaviors the rooms' cue tables answer, besides their exits and chests. Each is a
-// metatile of the map named here.
+// The metatile behaviors the rooms' cue tables answer, besides their exits and
+// chests. Each is a metatile of the map named here.
 typedef enum ALTIN_PEAK_CUE_METATILE
 {
-    // The first water beast's cave: the passage just south of the beast, metatiles (17, 24) to (19,
-    // 24).
-    METATILE_BEHAVIOR_ALTIN_PEAK_BEFORE_FIRST_BEAST   = 10,
-    // The first water beast's cave: the east ledge at the edge of the gap, metatiles (21, 13) and
-    // (21, 14).
-    METATILE_BEHAVIOR_ALTIN_PEAK_EAST_LEDGE_BY_GAP    = 11,
-    // The lake room: the switch by the fork below the torch, metatile (24, 13).
-    METATILE_BEHAVIOR_ALTIN_PEAK_LAKE_SWITCH          = 83,
-    // The switch of the third water beast's room (metatile (11, 7)), the pool cave (metatile (16,
-    // 31)) and Spritz's room (metatile (29, 20)).
-    METATILE_BEHAVIOR_ALTIN_PEAK_SWITCH               = 50,
-    // Spritz's room: the top of the ladder down to the stone pillar, metatiles (25, 18) to (27,
-    // 19).
-    METATILE_BEHAVIOR_ALTIN_PEAK_LADDER_TOP           = 10,
-    // Spritz's room: the foot of that ladder, metatiles (25, 20) to (27, 21).
-    METATILE_BEHAVIOR_ALTIN_PEAK_LADDER_FOOT          = 11,
-    // Spritz's room: west of the stone pillar's first place, metatile (23, 26).
-    METATILE_BEHAVIOR_ALTIN_PEAK_WEST_OF_PILLAR       = 12,
-    // The falling-rock sign, metatile (49, 6).
-    METATILE_BEHAVIOR_ALTIN_PEAK_FALLING_ROCK_SIGN    = 12,
-    // The Hydros statue's room: the top of the steps before the statue, metatiles (19, 7) to (21,
-    // 7).
-    METATILE_BEHAVIOR_ALTIN_PEAK_BEFORE_HYDROS_STATUE = 10,
-    // A room's chest.
-    METATILE_BEHAVIOR_ALTIN_PEAK_CHEST                = 100,
-    // The Psy Crystal's chest, in the small cave behind Altin's first guardian statue that is a
-    // corner of Spritz's room's map.
-    METATILE_BEHAVIOR_ALTIN_PEAK_PSY_CRYSTAL_CHEST    = 101
+    METATILE_BEHAVIOR_ALTIN_PEAK_BEFORE_FIRST_BEAST = 10, // The first water
+                                                          // beast's cave: the
+                                                          // passage just south
+                                                          // of the beast,
+                                                          // metatiles (17, 24)
+                                                          // to (19, 24).
+    METATILE_BEHAVIOR_ALTIN_PEAK_EAST_LEDGE_BY_GAP  = 11, // The first water
+                                                          // beast's cave: the
+                                                          // east ledge at the
+                                                          // edge of the gap,
+                                                          // metatiles (21, 13)
+                                                          // and (21, 14).
+    METATILE_BEHAVIOR_ALTIN_PEAK_LAKE_SWITCH        = 83, // The lake room: the
+                                                          // switch by the fork
+                                                          // below the torch,
+                                                          // metatile (24, 13).
+    METATILE_BEHAVIOR_ALTIN_PEAK_SWITCH             = 50, // The switch of the
+                                                          // third water beast's
+                                                          // room (metatile (11,
+                                                          // 7)), the pool cave
+                                                          // (metatile (16, 31))
+                                                          // and Spritz's room
+    // (metatile (29, 20)).
+    METATILE_BEHAVIOR_ALTIN_PEAK_LADDER_TOP         = 10, // Spritz's room: the
+                                                          // top of the ladder
+                                                          // down to the stone
+                                                          // pillar, metatiles
+                                                          // (25, 18) to (27,
+                                                          // 19).
+    METATILE_BEHAVIOR_ALTIN_PEAK_LADDER_FOOT       = 11,  // Spritz's room: the
+                                                         // foot of that ladder,
+                                                         // metatiles (25, 20)
+                                                         // to (27, 21).
+    METATILE_BEHAVIOR_ALTIN_PEAK_WEST_OF_PILLAR    = 12, // Spritz's room: west
+                                                         // of the stone
+                                                         // pillar's first
+                                                         // place, metatile (23,
+                                                         // 26).
+    METATILE_BEHAVIOR_ALTIN_PEAK_FALLING_ROCK_SIGN = 12, // The falling-rock
+                                                         // sign, metatile (49,
+                                                         // 6).
+    METATILE_BEHAVIOR_ALTIN_PEAK_BEFORE_HYDROS_STATUE =
+        10,                                              // The Hydros statue's
+                                                         // room: the top of the
+                                                         // steps before the
+                                                         // statue, metatiles
+                                                         // (19, 7) to (21, 7).
+    METATILE_BEHAVIOR_ALTIN_PEAK_CHEST             = 100, // A room's chest.
+    // The Psy Crystal's chest, in the small cave behind Altin's first guardian
+    // statue that is a corner of Spritz's room's map.
+    METATILE_BEHAVIOR_ALTIN_PEAK_PSY_CRYSTAL_CHEST = 101
 } ALTIN_PEAK_CUE_METATILE;
 
-// SPRITE_DUST_PUFF's quick puff, the spit's drops: its eight pictures once, two to four ticks each.
+// SPRITE_DUST_PUFF's quick puff, the spit's drops: its eight pictures once, two
+// to four ticks each.
 enum
 {
     DUST_PUFF_ANIMATION_QUICK = 1
@@ -182,8 +217,8 @@ enum
 // SPRITE_HYDROS_STATUE's animations (hydros_statue.tsv).
 typedef enum HYDROS_STATUE_ANIMATION
 {
-    // Grey stone, held: the statue once beaten.
-    HYDROS_STATUE_ANIMATION_STONE   = ANIM_STILL,
+    HYDROS_STATUE_ANIMATION_STONE   = ANIM_STILL, // Grey stone, held: the
+                                                  // statue once beaten.
     // Awake and moving, as it comes at Isaac.
     HYDROS_STATUE_ANIMATION_ADVANCE = 2
 } HYDROS_STATUE_ANIMATION;
@@ -208,9 +243,10 @@ static void scAltinPeakRestoreSpritzRoom(void);
 static void scAltinPeakRestoreFallingRocksRoom(void);
 static void scAltinPeakRestoreHydrosStatueRoom(void);
 static void scAltinPeakRestoreWestExitRoom(void);
-static void scAltinPeakStartSpittingFX(FIXED x, FIXED y, FIXED z, Sint32 facing);
+static void
+scAltinPeakStartSpittingFX(FIXED x, FIXED y, FIXED z, Sint32 facing);
 // scAltinPeakStartSpittingFX from a point in whole pixels.
-#define scAltinPeakStartSpitting(x, y, z, facing)                                                  \
+#define scAltinPeakStartSpitting(x, y, z, facing)                              \
     scAltinPeakStartSpittingFX(toFIXED(x), toFIXED(y), toFIXED(z), facing)
 static void scAltinPeakSpawnDebris(void);
 // Makes the frozen puddle glint (frost_glint.h).
@@ -225,19 +261,20 @@ static void scAltinPeakWallOffPuddle(Sint32 actorId);
 static void scAltinPeakRollCart(Sint32 id, Sint32 heading);
 static void scAltinPeakStartPaletteAnimation(void);
 
-// Each water beast's battle and the Hydros Statue's return the party to its room by
-// ENTRANCE_AFTER_BATTLE, where the room's setup plays what follows.
+// Each water beast's battle and the Hydros Statue's return the party to its
+// room by ENTRANCE_AFTER_BATTLE, where the room's setup plays what follows.
 //
-// ENTRANCE_ROOM_START stands at the way in of each water beast's room and the Hydros statue's, and
-// the statue room's setup lands the party there as it does from the falling-rocks passage. Unused:
-// no exit or script leads to it.
+// ENTRANCE_ROOM_START stands at the way in of each water beast's room and the
+// Hydros statue's, and the statue room's setup lands the party there as it does
+// from the falling-rocks passage. Unused: no exit or script leads to it.
 enum
 {
     ENTRANCE_ROOM_START   = 98,
     ENTRANCE_AFTER_BATTLE = 99
 };
 
-// The mine's battles, by their slots in ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN.
+// The mine's battles, by their slots in
+// ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN.
 enum
 {
     ENCOUNTER_SLOT_LIVING_STATUE = 2, // each water beast
@@ -246,21 +283,20 @@ enum
 
 // The rooms' actors, from their actor placements.
 //
-// The lake room, the third water beast's room, the pool cave and Spritz's room place their mine
-// cart first.
+// The lake room, the third water beast's room, the pool cave and Spritz's room
+// place their mine cart first.
 enum
 {
     ACTOR_CART = ACTOR_FIRST_PLACED
 };
 
-// The first water beast's cave: the puddle that appears by the west ladder when the water drains,
-// the puddle in the gap between the ledges, and the beast.
+// The first water beast's cave: the puddle that appears by the west ladder when
+// the water drains, the puddle in the gap between the ledges, and the beast.
 enum
 {
     ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE = ACTOR_FIRST_PLACED,
     ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE,
-    // Its battle names it a Living Statue.
-    ACTOR_FIRST_WATER_BEAST
+    ACTOR_FIRST_WATER_BEAST // Its battle names it a Living Statue.
 };
 
 // The lake room, the second water beast's.
@@ -290,14 +326,17 @@ enum
     ACTOR_SPRITZ_ROOM_PILLAR,
     ACTOR_SPRITZ_ROOM_SECOND_PUDDLE,
     ACTOR_SPRITZ_ROOM_THIRD_PUDDLE,
-    // Unused: a round boulder at (520, 632), outside both of the room's camera boxes, so the player
-    // never sees it, and no cue names it.
+    // Unused: a round boulder at (520, 632), outside both of the room's camera
+    // boxes, so the player never sees it, and no cue names it.
     //
-    // The boxes are AltinPeakSpritzEntrances'. One ends at z 568, the one below it at x 384. The
-    // boulder stands almost where the junction places its own boulder, (536, 636).
-    ACTOR_UNUSED_SPRITZ_ROOM_BOULDER,
-    // The Mercury Djinni, placed until it has joined.
-    ACTOR_SPRITZ
+    ACTOR_UNUSED_SPRITZ_ROOM_BOULDER, // The boxes are
+                                      // AltinPeakSpritzEntrances'. One ends at
+                                      // z 568, the one below it at x 384. The
+                                      // boulder stands almost where the
+                                      // junction places its own boulder, (536,
+                                      // 636).
+    ACTOR_SPRITZ                      // The Mercury Djinni, placed until it has
+                                      // joined.
 };
 
 // The junction's boulder.
@@ -306,20 +345,21 @@ enum
     ACTOR_JUNCTION_ROOM_BOULDER = ACTOR_FIRST_PLACED
 };
 
-// The falling-rocks passage: the boulder that falls and its shadow, the log standing upright at the
-// dead end, which topples as the boulder comes down, the wall Force is cast on, and the sign.
+// The falling-rocks passage: the boulder that falls and its shadow, the log
+// standing upright at the dead end, which topples as the boulder comes down,
+// the wall Force is cast on, and the sign.
 enum
 {
     ACTOR_FALLING_BOULDER = ACTOR_FIRST_PLACED,
     ACTOR_BOULDER_SHADOW,
-    // SPRITE_LOG_NORTH_SOUTH.
-    ACTOR_STANDING_LOG,
-    // SPRITE_BLANK, at the dead end's wall.
-    ACTOR_WALL,
-    // The falling-rock sign, drawn with the sprite of Lalivero's sign and the Kolima Forest
-    // floodgate's (SPRITE_SIGNPOST). It is read by searching its metatile,
-    // METATILE_BEHAVIOR_ALTIN_PEAK_FALLING_ROCK_SIGN (scAltinPeakReadFallingRockSign).
-    ACTOR_FALLING_ROCK_SIGN
+    ACTOR_STANDING_LOG,     // SPRITE_LOG_NORTH_SOUTH.
+    ACTOR_WALL,             // SPRITE_BLANK, at the dead end's wall.
+    ACTOR_FALLING_ROCK_SIGN // The falling-rock sign, drawn with the sprite of
+                            // Lalivero's sign and the Kolima Forest floodgate's
+                            // (SPRITE_SIGNPOST). It is read by searching its
+                            // metatile,
+                            // METATILE_BEHAVIOR_ALTIN_PEAK_FALLING_ROCK_SIGN
+                            // (scAltinPeakReadFallingRockSign).
 };
 
 // The Hydros statue's room: the statue on its dais and its shadow.
@@ -336,23 +376,31 @@ enum
     ACTOR_WEST_EXIT_ROOM_PILLAR
 };
 
-// The rooms' frozen puddles and Garet at the sign. They are scene temp flags, kept within one visit
-// to a room, across its battles.
+// The rooms' frozen puddles and Garet at the sign. They are scene temp flags,
+// kept within one visit to a room, across its battles.
 enum
 {
-    // Frost has frozen the room's first puddle.
-    FLAG_ALTIN_PEAK_PUDDLE_FROZEN        = FLAG_SCENE_TEMP(0x00),
-    // Frost has frozen the puddle in the gap of the first water beast's cave, or the second puddle
-    // of Spritz's room.
-    FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN = FLAG_SCENE_TEMP(0x01),
-    // Frost has frozen the third puddle of Spritz's room.
-    FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN  = FLAG_SCENE_TEMP(0x04),
+    FLAG_ALTIN_PEAK_PUDDLE_FROZEN =
+        FLAG_SCENE_TEMP(0x00), // Frost has frozen the
+                               // room's first puddle.
+    FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN =
+        FLAG_SCENE_TEMP(0x01), // Frost has frozen the
+                               // puddle in the gap of
+                               // the first water
+                               // beast's cave, or the
+                               // second puddle of
+                               // Spritz's room.
+    FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN =
+        FLAG_SCENE_TEMP(0x04), // Frost has frozen the
+    // third puddle
+    // of Spritz's
+    // room.
     // Garet has come out at the falling-rock sign and struck the wall.
     FLAG_ALTIN_PEAK_GARET_WATCHING_ROCKS = FLAG_SCENE_TEMP(0x05)
 };
 
-// Talking to Spritz, the Mercury Djinni waiting in its big room of the mine, starts its battle;
-// beaten, it joins the party.
+// Talking to Spritz, the Mercury Djinni waiting in its big room of the mine,
+// starts its battle; beaten, it joins the party.
 static void scAltinPeakTalkToDjinni(void)
 {
     fdRequestDjinnBattle(ACTOR_SPRITZ, DJINNI_SPRITZ);
@@ -360,8 +408,8 @@ static void scAltinPeakTalkToDjinni(void)
 
 #include "shared/actor_facing.c"
 
-// The falling boulder's shadow keeps under it, on the ground 12 pixels down, while the boulder
-// bounces.
+// The falling boulder's shadow keeps under it, on the ground 12 pixels down,
+// while the boulder bounces.
 static UNREAD_RESULT scAltinPeakShadowFollowBoulder(ACTOR *follower)
 {
     ACTOR *actor      = fdActorGet(ACTOR_FALLING_BOULDER);
@@ -374,8 +422,9 @@ static UNREAD_RESULT scAltinPeakShadowFollowBoulder(ACTOR *follower)
 #endif
 }
 
-// Each tick of a piece of the crash's debris: it flies by its velocity and drops under its gravity,
-// swelling by its z velocity as though it flew toward the screen.
+// Each tick of a piece of the crash's debris: it flies by its velocity and
+// drops under its gravity, swelling by its z velocity as though it flew toward
+// the screen.
 static Sint32 scAltinPeakFlyDebris(ACTOR *actor)
 {
     FIXED  rise;
@@ -442,8 +491,8 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return AltinPeakEntrancesOther;
 }
 
-// The falling-rocks passage and the Hydros statue's room have exit regions, round the ladder
-// between them.
+// The falling-rocks passage and the Hydros statue's room have exit regions,
+// round the ladder between them.
 const SCENE_EXIT_REGION *scGetExitRegions(void)
 {
     Sint16 sceneId = MainRoutineStateWork.next;
@@ -514,11 +563,11 @@ enum
     QUARTER_PIXEL_SHIFT = 14
 };
 
-// Isaac jumps into a mine cart when he talks to it, and it rolls him along the rails until the end
-// of its line, where he jumps out to the south.
+// Isaac jumps into a mine cart when he talks to it, and it rolls him along the
+// rails until the end of its line, where he jumps out to the south.
 //
-// The ride itself is scAltinPeakRollCart; its turns are metatiles of the map, so a switch changes
-// where it goes.
+// The ride itself is scAltinPeakRollCart; its turns are metatiles of the map,
+// so a switch changes where it goes.
 static void scAltinPeakRideCart(Sint32 cartId)
 {
     ACTOR *cart;
@@ -534,17 +583,20 @@ static void scAltinPeakRideCart(Sint32 cartId)
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 3.2);
     // Leap by the height between leader and cart, in quarter pixels, plus 4.
     leader->velocityY =
-        ((ABS(cart->y.fixed - leader->y.fixed) >> QUARTER_PIXEL_SHIFT) << QUARTER_PIXEL_SHIFT)
+        ((ABS(cart->y.fixed - leader->y.fixed) >> QUARTER_PIXEL_SHIFT)
+         << QUARTER_PIXEL_SHIFT)
         + toFIXED(4);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_LEAP);
-    scFieldActorSetMoveTargetFX(leader, cart->x.fixed, cart->y.fixed, cart->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        leader, cart->x.fixed, cart->y.fixed, cart->z.fixed);
     sySynch(10);
     leader->sprite->image.priority = 3;
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
 
     for (;;)
     {
-        if (!((cart->y.fixed >> QUARTER_PIXEL_SHIFT) < (leader->y.fixed >> QUARTER_PIXEL_SHIFT)))
+        if (!((cart->y.fixed >> QUARTER_PIXEL_SHIFT)
+              < (leader->y.fixed >> QUARTER_PIXEL_SHIFT)))
             break;
         sySynch(1);
     }
@@ -555,43 +607,51 @@ static void scAltinPeakRideCart(Sint32 cartId)
     fdPlayQueuedMusic();
 }
 
-// Talking to the first water beast, or reading its mind, starts its battle (a Living Statue),
-// wherever it stands in its cave.
+// Talking to the first water beast, or reading its mind, starts its battle (a
+// Living Statue), wherever it stands in its cave.
 static void scAltinPeakFightFirstWaterBeast(void)
 {
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_FIRST_WATER_BEAST, ENTRANCE_AFTER_BATTLE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
-                                      ENCOUNTER_SLOT_LIVING_STATUE);
+    fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_FIRST_WATER_BEAST,
+                                      ENTRANCE_AFTER_BATTLE);
+    fdRequestBattleFromEncounterTable(
+        ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+        ENCOUNTER_SLOT_LIVING_STATUE);
 }
 
-// Talking to the second water beast at the lake, or reading its mind, starts its battle, as the
-// first one's does.
+// Talking to the second water beast at the lake, or reading its mind, starts
+// its battle, as the first one's does.
 static void scAltinPeakFightSecondWaterBeast(void)
 {
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_SECOND_WATER_BEAST, ENTRANCE_AFTER_BATTLE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
-                                      ENCOUNTER_SLOT_LIVING_STATUE);
+    fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_SECOND_WATER_BEAST,
+                                      ENTRANCE_AFTER_BATTLE);
+    fdRequestBattleFromEncounterTable(
+        ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+        ENCOUNTER_SLOT_LIVING_STATUE);
 }
 
-// Talking to the third water beast, or reading its mind, starts its battle, as the first one's
-// does.
+// Talking to the third water beast, or reading its mind, starts its battle, as
+// the first one's does.
 static void scAltinPeakFightThirdWaterBeast(void)
 {
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_THIRD_WATER_BEAST, ENTRANCE_AFTER_BATTLE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
-                                      ENCOUNTER_SLOT_LIVING_STATUE);
+    fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_THIRD_WATER_BEAST,
+                                      ENTRANCE_AFTER_BATTLE);
+    fdRequestBattleFromEncounterTable(
+        ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+        ENCOUNTER_SLOT_LIVING_STATUE);
 }
 
-// Move on the stone pillar in Spritz's room, in the channel below the ladder (first at metatile
-// (25, 26)), slides it a metatile, and its top becomes a square Isaac can hop onto, a step of the
-// path he makes there with the frozen puddle beside it.
+// Move on the stone pillar in Spritz's room, in the channel below the ladder
+// (first at metatile (25, 26)), slides it a metatile, and its top becomes a
+// square Isaac can hop onto, a step of the path he makes there with the frozen
+// puddle beside it.
 //
-// The field's Move slides the pillar; this script runs after it, and the room's setup and
-// scAltinPeakPushSpritzRoomPillar call it too. It puts back the floor of both metatiles the pillar
-// can stand on, then gives the one it stands on the hop square kept at metatile (0, 0).
+// The field's Move slides the pillar; this script runs after it, and the room's
+// setup and scAltinPeakPushSpritzRoomPillar call it too. It puts back the floor
+// of both metatiles the pillar can stand on, then gives the one it stands on
+// the hop square kept at metatile (0, 0).
 static void scAltinPeakSettleSpritzRoomPillar(void)
 {
     ACTOR *pillar = fdActorGet(ACTOR_SPRITZ_ROOM_PILLAR);
@@ -617,12 +677,12 @@ static void scAltinPeakSettleSpritzRoomPillar(void)
     }
 }
 
-// Frost on the puddle by the west ladder of the first water beast's cave (metatile (9, 13)), which
-// appears when the water drains, freezes it into an ice pillar against the ledge, whose top Isaac
-// can hop onto.
+// Frost on the puddle by the west ladder of the first water beast's cave
+// (metatile (9, 13)), which appears when the water drains, freezes it into an
+// ice pillar against the ledge, whose top Isaac can hop onto.
 //
-// The puddle's metatile takes the hop square kept at metatile (7, 13), and the pillar is raised 32
-// pixels and drawn under the party.
+// The puddle's metatile takes the hop square kept at metatile (7, 13), and the
+// pillar is raised 32 pixels and drawn under the party.
 static void scAltinPeakFreezeFirstWaterBeastRoomPuddle(void)
 {
     ACTOR *puddle;
@@ -638,12 +698,13 @@ static void scAltinPeakFreezeFirstWaterBeastRoomPuddle(void)
     gmFlagSet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN);
 }
 
-// Frost on the puddle in the gap between the two ledges of the first water beast's cave (metatiles
-// (17, 13) to (19, 13)) freezes it into an ice pillar in the gap again, after the drain has taken
-// the beast's own ice away.
+// Frost on the puddle in the gap between the two ledges of the first water
+// beast's cave (metatiles (17, 13) to (19, 13)) freezes it into an ice pillar
+// in the gap again, after the drain has taken the beast's own ice away.
 //
-// The three metatiles of the gap take the ones kept at metatiles (29, 1) to (31, 1), a hop square
-// between two plain metatiles, and the ice is left to fall to the gap's floor.
+// The three metatiles of the gap take the ones kept at metatiles (29, 1) to
+// (31, 1), a hop square between two plain metatiles, and the ice is left to
+// fall to the gap's floor.
 static void scAltinPeakFreezeFirstWaterBeastRoomSecondPuddle(void)
 {
     ACTOR *puddle;
@@ -657,9 +718,9 @@ static void scAltinPeakFreezeFirstWaterBeastRoomSecondPuddle(void)
     gmFlagSet(FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN);
 }
 
-// Frost on the puddle beside the stone pillar in Spritz's room (metatile (26, 26)) freezes it into
-// an ice pillar whose top Isaac can hop onto, the rest of the path across the channel below the
-// ladder.
+// Frost on the puddle beside the stone pillar in Spritz's room (metatile (26,
+// 26)) freezes it into an ice pillar whose top Isaac can hop onto, the rest of
+// the path across the channel below the ladder.
 static void scAltinPeakFreezeSpritzRoomPuddle(void)
 {
     ACTOR *puddle;
@@ -675,8 +736,9 @@ static void scAltinPeakFreezeSpritzRoomPuddle(void)
     gmFlagSet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN);
 }
 
-// Frost on the puddle in the middle of the third water beast's room (metatile (25, 13)), in the low
-// channel between the ledges, freezes it into an ice pillar whose top Isaac can hop onto.
+// Frost on the puddle in the middle of the third water beast's room (metatile
+// (25, 13)), in the low channel between the ledges, freezes it into an ice
+// pillar whose top Isaac can hop onto.
 static void scAltinPeakFreezeThirdWaterBeastRoomPuddle(void)
 {
     ACTOR *puddle;
@@ -692,8 +754,9 @@ static void scAltinPeakFreezeThirdWaterBeastRoomPuddle(void)
     gmFlagSet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN);
 }
 
-// Frost on the puddle on the way to the third water beast's room, in the pool cave's south-east
-// part (metatile (43, 41)), freezes it into an ice pillar whose top Isaac can hop onto.
+// Frost on the puddle on the way to the third water beast's room, in the pool
+// cave's south-east part (metatile (43, 41)), freezes it into an ice pillar
+// whose top Isaac can hop onto.
 static void scAltinPeakFreezePoolRoomPuddle(void)
 {
     ACTOR *puddle;
@@ -709,11 +772,12 @@ static void scAltinPeakFreezePoolRoomPuddle(void)
     gmFlagSet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN);
 }
 
-// Frost on the puddle between the two torches in the north-west of Spritz's room (metatile (17,
-// 10)) freezes it into an ice pillar whose top Isaac can hop onto, on the way out of the room.
+// Frost on the puddle between the two torches in the north-west of Spritz's
+// room (metatile (17, 10)) freezes it into an ice pillar whose top Isaac can
+// hop onto, on the way out of the room.
 //
-// Its metatile takes the hop square kept at metatile (1, 0), of another ground shape than the one
-// the first puddle takes at metatile (0, 0).
+// Its metatile takes the hop square kept at metatile (1, 0), of another ground
+// shape than the one the first puddle takes at metatile (0, 0).
 static void scAltinPeakFreezeSpritzRoomSecondPuddle(void)
 {
     ACTOR *puddle;
@@ -729,8 +793,9 @@ static void scAltinPeakFreezeSpritzRoomSecondPuddle(void)
     gmFlagSet(FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN);
 }
 
-// Frost on the puddle north of the rails at the top of the ladder in Spritz's room (metatile (26,
-// 15)) freezes it into an ice pillar whose top Isaac can hop onto.
+// Frost on the puddle north of the rails at the top of the ladder in Spritz's
+// room (metatile (26, 15)) freezes it into an ice pillar whose top Isaac can
+// hop onto.
 static void scAltinPeakFreezeSpritzRoomThirdPuddle(void)
 {
     ACTOR *puddle;
@@ -746,8 +811,8 @@ static void scAltinPeakFreezeSpritzRoomThirdPuddle(void)
     gmFlagSet(FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN);
 }
 
-// HBlank handler while the water layer vanishes: a line shows the water while a random number below
-// 100 reaches the timer, so ever fewer lines show it.
+// HBlank handler while the water layer vanishes: a line shows the water while a
+// random number below 100 reaches the timer, so ever fewer lines show it.
 static void scAltinPeakFlickerWaterOut(void)
 {
     Uint16 control = REG_DISPCNT & ~DISPCNT_BG1_ON;
@@ -759,8 +824,8 @@ static void scAltinPeakFlickerWaterOut(void)
     IO_WRITE16(control, &REG_DISPCNT);
 }
 
-// Flickers the water away while the timer counts to 100, then lets the screen settle; every drain
-// ends this way.
+// Flickers the water away while the timer counts to 100, then lets the screen
+// settle; every drain ends this way.
 static inline void scAltinPeakFlickerWaterAway(void)
 {
     syIntFunction(IRQ_HBLANK, 0, scAltinPeakFlickerWaterOut);
@@ -782,11 +847,13 @@ enum
     DRAIN_SINK_PIXELS = 24
 };
 
-// The first drain, after the Frost Jewel is found: with a rumble the water of the first water
-// beast's cave sinks, flickers and is gone, and a new puddle grows by the west ladder as it goes.
+// The first drain, after the Frost Jewel is found: with a rumble the water of
+// the first water beast's cave sinks, flickers and is gone, and a new puddle
+// grows by the west ladder as it goes.
 //
-// The water is the overhead map layer, scrolled down a pixel at a time; the two metatiles under the
-// west ladder (3, 14) and (3, 15) then take their dry form from metatile (0, 0).
+// The water is the overhead map layer, scrolled down a pixel at a time; the two
+// metatiles under the west ladder (3, 14) and (3, 15) then take their dry form
+// from metatile (0, 0).
 static void scAltinPeakDrainFirstWater(void)
 {
     MAP_GRID_SCROLL_STATE *grid = MapGridState[0];
@@ -803,10 +870,13 @@ static void scAltinPeakDrainFirstWater(void)
         sySynch(4);
         if (step == 8)
         {
-            fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE)->scaleX = toFIXED(1) / 10;
-            fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE)->scaleY = toFIXED(1) / 10;
+            fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE)->scaleX =
+                toFIXED(1) / 10;
+            fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE)->scaleY =
+                toFIXED(1) / 10;
             fdActorSetPos(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE, 152, 216);
-            fdActorSetScript(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE, AltinPeakPuddleGrowScript);
+            fdActorSetScript(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE,
+                             AltinPeakPuddleGrowScript);
         }
     }
     scAltinPeakFlickerWaterAway();
@@ -814,10 +884,11 @@ static void scAltinPeakDrainFirstWater(void)
     gmFlagSet(FLAG_ALTIN_MINE_FIRST_DRAIN);
 }
 
-// The second drain, after the beast at the lake: the water sinks and flickers away in the same way.
+// The second drain, after the beast at the lake: the water sinks and flickers
+// away in the same way.
 //
-// The metatiles (77, 28) to (92, 31) take the pictures kept at (93, 41) while the water goes, and
-// their dry form, kept at (77, 41), once it has gone.
+// The metatiles (77, 28) to (92, 31) take the pictures kept at (93, 41) while
+// the water goes, and their dry form, kept at (77, 41), once it has gone.
 static void scAltinPeakDrainSecondWater(void)
 {
     MAP_GRID_SCROLL_STATE *grid = MapGridState[0];
@@ -839,11 +910,12 @@ static void scAltinPeakDrainSecondWater(void)
     gmFlagSet(FLAG_ALTIN_MINE_SECOND_DRAIN);
 }
 
-// The third drain, after the third beast: the same sinking and flicker, which empties the last of
-// the mine's water.
+// The third drain, after the third beast: the same sinking and flicker, which
+// empties the last of the mine's water.
 //
-// The metatiles round (103, 17) take the pictures kept at (111, 31) and nearby while the water
-// goes, and their dry form, kept at (103, 14), once it has gone.
+// The metatiles round (103, 17) take the pictures kept at (111, 31) and nearby
+// while the water goes, and their dry form, kept at (103, 14), once it has
+// gone.
 static void scAltinPeakDrainThirdWater(void)
 {
     MAP_GRID_SCROLL_STATE *grid = MapGridState[0];
@@ -867,13 +939,14 @@ static void scAltinPeakDrainThirdWater(void)
     gmFlagSet(FLAG_ALTIN_MINE_THIRD_DRAIN);
 }
 
-// Turns the arrow of the lake room's switch to point the other way and sends the mine cart down the
-// other branch of the fork below it.
+// Turns the arrow of the lake room's switch to point the other way and sends
+// the mine cart down the other branch of the fork below it.
 //
-// The arrow is the pair of metatiles (24, 11) and (24, 12), redrawn from metatiles (0, 1) or (2,
-// 1). The fork's turn is the cart route's metatile (24, 16) on the overhead layer (row 80 of the
-// grid), set to turn right or left from metatile (0, 0) or (2, 0)
-// (METATILE_BEHAVIOR_ALTIN_PEAK_CART_TURN_RIGHT or _LEFT).
+// The arrow is the pair of metatiles (24, 11) and (24, 12), redrawn from
+// metatiles (0, 1) or (2, 1). The fork's turn is the cart route's metatile (24,
+// 16) on the overhead layer (row 80 of the grid), set to turn right or left
+// from metatile (0, 0) or (2, 0) (METATILE_BEHAVIOR_ALTIN_PEAK_CART_TURN_RIGHT
+// or _LEFT).
 static void scAltinPeakToggleSecondWaterBeastRoomSwitchMetatiles(void)
 {
     if (fdScriptGetFlag(FLAG_ALTIN_PEAK_SECOND_WATER_BEAST_ROOM_SWITCH) != 0)
@@ -890,11 +963,12 @@ static void scAltinPeakToggleSecondWaterBeastRoomSwitchMetatiles(void)
     }
 }
 
-// Searching the switch by the torch in the lake room (metatile (24, 13)) flips it: "Isaac flipped
-// the switch." Its red arrow, first pointing west over the fork below it, turns east, and the mine
-// cart takes the other branch.
+// Searching the switch by the torch in the lake room (metatile (24, 13)) flips
+// it: "Isaac flipped the switch." Its red arrow, first pointing west over the
+// fork below it, turns east, and the mine cart takes the other branch.
 //
-// The way to the second beast is to point the arrow east and then ride the cart.
+// The way to the second beast is to point the arrow east and then ride the
+// cart.
 static void scAltinPeakFlipSecondWaterBeastRoomSwitch(void)
 {
     fdScriptStart();
@@ -906,11 +980,12 @@ static void scAltinPeakFlipSecondWaterBeastRoomSwitch(void)
     fdScriptEnd();
 }
 
-// Turns the arrow of the third water beast's room's switch and the fork's turn, as
-// scAltinPeakToggleSecondWaterBeastRoomSwitchMetatiles does.
+// Turns the arrow of the third water beast's room's switch and the fork's turn,
+// as scAltinPeakToggleSecondWaterBeastRoomSwitchMetatiles does.
 //
-// The arrow is metatiles (11, 4) and (11, 5), redrawn from (48, 32) or (49, 32), and the turn is
-// the route's metatile (11, 9) (row 73), from (12, 72) or (10, 72).
+// The arrow is metatiles (11, 4) and (11, 5), redrawn from (48, 32) or (49,
+// 32), and the turn is the route's metatile (11, 9) (row 73), from (12, 72) or
+// (10, 72).
 static void scAltinPeakToggleThirdWaterBeastRoomSwitchMetatiles(void)
 {
     if (fdScriptGetFlag(FLAG_ALTIN_PEAK_THIRD_WATER_BEAST_ROOM_SWITCH) != 0)
@@ -927,9 +1002,10 @@ static void scAltinPeakToggleThirdWaterBeastRoomSwitchMetatiles(void)
     }
 }
 
-// Searching the switch on the small ledge by the torch at the top of the third water beast's room
-// (metatile (11, 7)) flips it: "Isaac flipped the switch." Its red arrow over the fork below turns
-// from west to east, or back, and the mine cart takes the other branch.
+// Searching the switch on the small ledge by the torch at the top of the third
+// water beast's room (metatile (11, 7)) flips it: "Isaac flipped the switch."
+// Its red arrow over the fork below turns from west to east, or back, and the
+// mine cart takes the other branch.
 static void scAltinPeakFlipThirdWaterBeastRoomSwitch(void)
 {
     fdScriptStart();
@@ -941,12 +1017,13 @@ static void scAltinPeakFlipThirdWaterBeastRoomSwitch(void)
     fdScriptEnd();
 }
 
-// Searching the switch below the fork in the north of the pool cave (metatile (16, 31)) flips it:
-// "Isaac flipped the switch." Its red arrow turns from east to west, or back, and the mine cart
-// takes the other branch.
+// Searching the switch below the fork in the north of the pool cave (metatile
+// (16, 31)) flips it: "Isaac flipped the switch." Its red arrow turns from east
+// to west, or back, and the mine cart takes the other branch.
 //
-// The arrow is metatiles (16, 28) and (16, 29), redrawn from (46, 29) or (47, 29), and the turn is
-// the route's metatile (16, 28) (row 92), from (17, 93) or (15, 93).
+// The arrow is metatiles (16, 28) and (16, 29), redrawn from (46, 29) or (47,
+// 29), and the turn is the route's metatile (16, 28) (row 92), from (17, 93) or
+// (15, 93).
 static void scAltinPeakFlipPoolRoomSwitch(void)
 {
     fdScriptStart();
@@ -969,12 +1046,13 @@ static void scAltinPeakFlipPoolRoomSwitch(void)
     fdScriptEnd();
 }
 
-// Searching the switch east of the ladder's top in Spritz's room (metatile (29, 20)) flips it:
-// "Isaac flipped the switch." Its red arrow by the fork turns from east to west, or back, and the
-// mine cart takes the other branch.
+// Searching the switch east of the ladder's top in Spritz's room (metatile (29,
+// 20)) flips it: "Isaac flipped the switch." Its red arrow by the fork turns
+// from east to west, or back, and the mine cart takes the other branch.
 //
-// The arrow is metatiles (29, 17) and (29, 18), redrawn from (46, 28) or (47, 28), and the turn is
-// the route's metatile (29, 17) (row 81), from (30, 82) or (28, 82).
+// The arrow is metatiles (29, 17) and (29, 18), redrawn from (46, 28) or (47,
+// 28), and the turn is the route's metatile (29, 17) (row 81), from (30, 82) or
+// (28, 82).
 static void scAltinPeakFlipSpritzRoomSwitch(void)
 {
     fdScriptStart();
@@ -997,29 +1075,31 @@ static void scAltinPeakFlipSpritzRoomSwitch(void)
     fdScriptEnd();
 }
 
-// Nothing visible happens when Isaac steps onto the top of the ladder down to the stone pillar in
-// Spritz's room (metatiles (25, 18) to (27, 19)); the game only has the pillar drawn beneath him
-// while he is up there.
+// Nothing visible happens when Isaac steps onto the top of the ladder down to
+// the stone pillar in Spritz's room (metatiles (25, 18) to (27, 19)); the game
+// only has the pillar drawn beneath him while he is up there.
 //
-// It sets the pillar's ACTOR_PRIORITY_UNDERFOOT; scAltinPeakRestorePillarAutomaticPriority clears
-// it at the ladder's foot.
+// It sets the pillar's ACTOR_PRIORITY_UNDERFOOT;
+// scAltinPeakRestorePillarAutomaticPriority clears it at the ladder's foot.
 static void scAltinPeakPlacePillarUnderLeader(void)
 {
     fdActorGet(ACTOR_SPRITZ_ROOM_PILLAR)->priorityFlags =
         ACTOR_PRIORITY_AUTOMATIC | ACTOR_PRIORITY_UNDERFOOT;
 }
 
-// Nothing visible happens when Isaac steps onto the foot of the ladder down to the stone pillar in
-// Spritz's room (metatiles (25, 20) to (27, 21)); the game draws the pillar in front of or behind
-// him by where each stands again, as before he climbed up.
+// Nothing visible happens when Isaac steps onto the foot of the ladder down to
+// the stone pillar in Spritz's room (metatiles (25, 20) to (27, 21)); the game
+// draws the pillar in front of or behind him by where each stands again, as
+// before he climbed up.
 static void scAltinPeakRestorePillarAutomaticPriority(void)
 {
-    fdActorGet(ACTOR_SPRITZ_ROOM_PILLAR)->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGet(ACTOR_SPRITZ_ROOM_PILLAR)->priorityFlags =
+        ACTOR_PRIORITY_AUTOMATIC;
 }
 
-// Walking east into the stone pillar in Spritz's room from metatile (23, 26), after Move has slid
-// it a metatile west, pushes it back with a scrape to where it first stood, Isaac following behind
-// it.
+// Walking east into the stone pillar in Spritz's room from metatile (23, 26),
+// after Move has slid it a metatile west, pushes it back with a scrape to where
+// it first stood, Isaac following behind it.
 //
 // Its metatiles are then set as after Move (scAltinPeakSettleSpritzRoomPillar).
 static void scAltinPeakPushSpritzRoomPillar(void)
@@ -1039,13 +1119,13 @@ static void scAltinPeakPushSpritzRoomPillar(void)
     fdScriptEnd();
 }
 
-// Force on the wall at the dead end of the falling-rocks passage, past the sign, sends the upright
-// log standing there rocking and toppling over, and a boulder drops and chases Isaac down the
-// winding path.
+// Force on the wall at the dead end of the falling-rocks passage, past the
+// sign, sends the upright log standing there rocking and toppling over, and a
+// boulder drops and chases Isaac down the winding path.
 //
-// The Force row is on the blank actor at the wall, and needs the boulder not to have fallen yet.
-// The log is rocked to each side and then falls with its sprite turning, before
-// scAltinPeakRunBoulderChase.
+// The Force row is on the blank actor at the wall, and needs the boulder not to
+// have fallen yet. The log is rocked to each side and then falls with its
+// sprite turning, before scAltinPeakRunBoulderChase.
 static void scAltinPeakForceLogOver(void)
 {
     ACTOR *actor;
@@ -1124,14 +1204,15 @@ static void scAltinPeakForceLogOver(void)
     fdScriptEnd();
 }
 
-// The rockfall in the falling-rocks passage: Isaac looks up at the rumble, a boulder drops beside
-// the toppled log, and he runs down the winding path ahead of it to the clearing at the bottom,
-// where it crashes into the old doorway in a shower of rocks and opens the way down. If Garet
-// struck the wall, he waits at the bottom and comes back to rejoin Isaac.
+// The rockfall in the falling-rocks passage: Isaac looks up at the rumble, a
+// boulder drops beside the toppled log, and he runs down the winding path ahead
+// of it to the clearing at the bottom, where it crashes into the old doorway in
+// a shower of rocks and opens the way down. If Garet struck the wall, he waits
+// at the bottom and comes back to rejoin Isaac.
 //
-// boulderDelay is the ticks Isaac's start is given over the boulder's. The doorway's metatiles from
-// (43, 35) take the broken ones kept from (25, 35), and FLAG_ALTIN_PEAK_BOULDER_FALLEN keeps them
-// on later visits.
+// boulderDelay is the ticks Isaac's start is given over the boulder's. The
+// doorway's metatiles from (43, 35) take the broken ones kept from (25, 35),
+// and FLAG_ALTIN_PEAK_BOULDER_FALLEN keeps them on later visits.
 static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
 {
     ACTOR *leader;
@@ -1144,7 +1225,8 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     boulder     = fdActorGet(ACTOR_FALLING_BOULDER);
     shadow      = fdActorGet(ACTOR_BOULDER_SHADOW);
     standingLog = fdActorGet(ACTOR_STANDING_LOG);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     fdCameraSetSpeed(1);
     fdCameraMoveTo(784, CAMERA_KEEP, 116, 1);
@@ -1186,7 +1268,8 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     fdMapGridSetShake(1, 3, 1);
     fdActorSetSpritePriority(ACTOR_FALLING_BOULDER, 0);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 0);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2.5);
     leader->timer = 0;
     fdActorSetScript(ACTOR_PARTY_LEADER, AltinPeakLeaderFleePath);
@@ -1269,7 +1352,9 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
         actor = fdActorGet(ACTOR_PARTY_LEADER);
         if (actor != NULL)
         {
-            fdActorSetDestination(ACTOR_GARET, actor->x.part[0].integer, actor->z.part[0].integer);
+            fdActorSetDestination(ACTOR_GARET,
+                                  actor->x.part[0].integer,
+                                  actor->z.part[0].integer);
         }
         fdActorWaitForMoveById(ACTOR_GARET);
         fdActorSetPos(ACTOR_GARET, 0, 0);
@@ -1278,14 +1363,15 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     gmFlagSet(FLAG_ALTIN_PEAK_BOULDER_FALLEN);
 }
 
-// Reading the sign at the dead end of the falling-rocks passage (metatile (49, 6)) says "Watch for
-// falling rocks! Do not strike the wall! Rocks may fall!". Without the Orb of Force, Garet then
-// steps out: "Tch! We came this deep into the mine just to find a dead end!" He strikes the wall,
-// the cave rumbles, and he shouts "...I have a bad feeling about this. Run, Isaac! Now!" and runs
-// off down the path before the boulder comes.
+// Reading the sign at the dead end of the falling-rocks passage (metatile (49,
+// 6)) says "Watch for falling rocks! Do not strike the wall! Rocks may fall!".
+// Without the Orb of Force, Garet then steps out: "Tch! We came this deep into
+// the mine just to find a dead end!" He strikes the wall, the cave rumbles, and
+// he shouts "...I have a bad feeling about this. Run, Isaac! Now!" and runs off
+// down the path before the boulder comes.
 //
-// Once the boulder has fallen, or with the Orb of Force, the sign is only read, and Force on the
-// wall brings the rockfall (scAltinPeakForceLogOver).
+// Once the boulder has fallen, or with the Orb of Force, the sign is only read,
+// and Force on the wall brings the rockfall (scAltinPeakForceLogOver).
 static void scAltinPeakReadFallingRockSign(void)
 {
     ACTOR *actor;
@@ -1332,7 +1418,8 @@ static void scAltinPeakReadFallingRockSign(void)
         sySoundPlay(SE_RUMBLE);
         fdMapGridSetShake(1, 1, 1);
         fdScriptWait(40);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 0);
         fdActorFaceDirection(ACTOR_GARET, FACING_EAST, 20);
@@ -1367,8 +1454,8 @@ static void scAltinPeakReadFallingRockSign(void)
     fdScriptEnd();
 }
 
-// The first water beast's cave changes its cues once the first drain has lowered its water: the
-// beast is gone and its two puddles can be frozen.
+// The first water beast's cave changes its cues once the first drain has
+// lowered its water: the beast is gone and its two puddles can be frozen.
 const CUE *scGetCues(void)
 {
     const CUE *table;
@@ -1435,16 +1522,17 @@ const CUE *scGetCues(void)
 #define WATER_BEAST_HOP_PERIOD 60
 
 // A water beast's update function while it hops along a route: it leaps every
-// WATER_BEAST_HOP_PERIOD ticks with SE_JUMP, and lands with a splash (SE_SPLASH) that shakes the
-// screen for a few ticks. Altin's scAltinBeastHop is the same hop in that scene's overlay, its
-// landing shaking the screen up and down where this one shakes it sideways.
+// WATER_BEAST_HOP_PERIOD ticks with SE_JUMP, and lands with a splash
+// (SE_SPLASH) that shakes the screen for a few ticks. Altin's scAltinBeastHop
+// is the same hop in that scene's overlay, its landing shaking the screen up
+// and down where this one shakes it sideways.
 static void scAltinPeakUpdateBeastHops(ACTOR *updated)
 {
     ACTOR *beast = updated;
 
-    // userValue holds the ticks left of the landing's shake, timer counts the ticks
-    // of the hop, and the effect's countdown is set while the beast is in the air, so that it lands
-    // with one splash.
+    // userValue holds the ticks left of the landing's shake, timer counts the
+    // ticks of the hop, and the effect's countdown is set while the beast is in
+    // the air, so that it lands with one splash.
     if (beast->userValue != 0)
     {
         if (--beast->userValue == 1)
@@ -1483,8 +1571,10 @@ static void scAltinPeakUpdateBeastHops(ACTOR *updated)
         beast->timer = 0;
 }
 
-// The beast lands with a splash, shaking the screen by amplitude pixels for holdTicks.
-static inline void scAltinPeakPlayLandingShake(Sint32 amplitude, Sint32 holdTicks)
+// The beast lands with a splash, shaking the screen by amplitude pixels for
+// holdTicks.
+static inline void scAltinPeakPlayLandingShake(Sint32 amplitude,
+                                               Sint32 holdTicks)
 {
     sySoundPlay(SE_SPLASH);
     fdMapGridSetShakeFX(toFIXED(amplitude), 0, toFIXED(1));
@@ -1492,13 +1582,15 @@ static inline void scAltinPeakPlayLandingShake(Sint32 amplitude, Sint32 holdTick
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
 }
 
-// Walking up the passage to the water beast in its cave (metatiles (17, 24) to (19, 24)) makes it
-// show the way: it cries out, hops north into the cave to the gap between the two ledges, freezes
-// the puddle in the gap with Frost, hops round by the east ledge and across the ice to the west
-// ledge, and cries again.
+// Walking up the passage to the water beast in its cave (metatiles (17, 24) to
+// (19, 24)) makes it show the way: it cries out, hops north into the cave to
+// the gap between the two ledges, freezes the puddle in the gap with Frost,
+// hops round by the east ledge and across the ice to the west ledge, and cries
+// again.
 //
-// It happens once (FLAG_ALTIN_PEAK_FIRST_BEAST_CROSSED_GAP). The beast then keeps turning to face
-// Isaac. The ice stays a square to hop on, at metatile (18, 13), so Isaac can follow it across.
+// It happens once (FLAG_ALTIN_PEAK_FIRST_BEAST_CROSSED_GAP). The beast then
+// keeps turning to face Isaac. The ice stays a square to hop on, at metatile
+// (18, 13), so Isaac can follow it across.
 static void scAltinPeakShowFirstBeastRoute(void)
 {
     ACTOR *beast;
@@ -1586,7 +1678,8 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST, WATER_BEAST_ANIMATION_SPIT);
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 295, 215);
     fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST, ANIM_STAND);
-    fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_WATER_BEAST), SPRITE_FLAG_SHADOW);
+    fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_WATER_BEAST),
+                          SPRITE_FLAG_SHADOW);
     scAltinPeakPlayLandingShake(1, 4);
     fdScriptWait(40);
     sySoundPlay(SE_HIGH_JUMP);
@@ -1606,22 +1699,24 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdMapGridCopyMetatileAttributes(4, 0, 1, 1, 19, 13);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     fdCameraSetSpeed(4.8);
-    fdCameraMoveWithinMapBounds(leader->x.fixed, leader->y.fixed, leader->z.fixed, 1);
+    fdCameraMoveWithinMapBounds(
+        leader->x.fixed, leader->y.fixed, leader->z.fixed, 1);
     fdCameraWaitForMove();
     scFieldActorWatchAndStartScript(ACTOR_FIRST_WATER_BEAST,
-                                    ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
+                                    ACTOR_WATCH_KEEP_MOTION
+                                        | ACTOR_PARTY_LEADER,
                                     AltinPeakFaceLeaderScript);
     gmFlagSet(FLAG_ALTIN_PEAK_FIRST_BEAST_CROSSED_GAP);
     fdScriptEnd();
 }
 
-// When Isaac reaches the east ledge at the edge of the gap (metatiles (21, 13) and (21, 14)), the
-// water beast across the ice cries out, hops away to the west end of its ledge and settles there to
-// spit water east.
+// When Isaac reaches the east ledge at the edge of the gap (metatiles (21, 13)
+// and (21, 14)), the water beast across the ice cries out, hops away to the
+// west end of its ledge and settles there to spit water east.
 //
-// It happens once (FLAG_ALTIN_PEAK_FIRST_BEAST_HOPPED_AWAY), and the beast spits there until its
-// battle. The view stays on it for one to two seconds, less if a button is pressed, before going
-// back to Isaac.
+// It happens once (FLAG_ALTIN_PEAK_FIRST_BEAST_HOPPED_AWAY), and the beast
+// spits there until its battle. The view stays on it for one to two seconds,
+// less if a button is pressed, before going back to Isaac.
 static void scAltinPeakFirstBeastHopsAway(void)
 {
     ACTOR *actor;
@@ -1664,7 +1759,8 @@ static void scAltinPeakFirstBeastHopsAway(void)
     fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST, WATER_BEAST_ANIMATION_SPIT);
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 86, 214);
     fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST, ANIM_STAND);
-    fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_WATER_BEAST), SPRITE_FLAG_SHADOW);
+    fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_WATER_BEAST),
+                          SPRITE_FLAG_SHADOW);
     fdScriptWait(10);
     scAltinPeakPlayLandingShake(2, 8);
     fdScriptWait(40);
@@ -1696,14 +1792,15 @@ static void scAltinPeakFirstBeastHopsAway(void)
     }
     actor = fdActorGet(ACTOR_PARTY_LEADER);
     fdCameraSetSpeed(4.8);
-    fdCameraMoveWithinMapBounds(actor->x.fixed, actor->y.fixed, actor->z.fixed, 1);
+    fdCameraMoveWithinMapBounds(
+        actor->x.fixed, actor->y.fixed, actor->z.fixed, 1);
     fdCameraWaitForMove();
     gmFlagSet(FLAG_ALTIN_PEAK_FIRST_BEAST_HOPPED_AWAY);
     fdScriptEnd();
 }
 
-// Sets up the room being entered, with what the party has done there put back and its water as low
-// as the drains have left it.
+// Sets up the room being entered, with what the party has done there put back
+// and its water as low as the drains have left it.
 Sint32 scInit(void)
 {
     FieldStateWork->transition =
@@ -1747,9 +1844,9 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Sets up the first water beast's cave: back from its battle, the Frost Jewel and the drain; before
-// the drain, the beast where it last went; after it, the two puddles, frozen if Frost has frozen
-// them on this visit.
+// Sets up the first water beast's cave: back from its battle, the Frost Jewel
+// and the drain; before the drain, the beast where it last went; after it, the
+// two puddles, frozen if Frost has frozen them on this visit.
 static void scAltinPeakRestoreFirstWaterBeastRoom(void)
 {
     ACTOR                 *actor;
@@ -1788,15 +1885,19 @@ static void scAltinPeakRestoreFirstWaterBeastRoom(void)
         if (gmFlagGet(FLAG_ALTIN_PEAK_FIRST_BEAST_HOPPED_AWAY) != 0)
         {
             // SPRITE_PUDDLE's first animation holds the ice pillar.
-            fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE, ANIM_STILL);
+            fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE,
+                                ANIM_STILL);
             fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE)->update =
                 fdEffectUpdateFrostGlint;
-            fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE)->motionFlags = 0;
-            fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE)->y.fixed     = toFIXED(32);
+            fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE)
+                ->motionFlags = 0;
+            fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE)->y.fixed =
+                toFIXED(32);
             fdMapGridCopyMetatileAttributes(2, 0, 1, 1, 18, 13);
             fdActorSetPos(ACTOR_FIRST_WATER_BEAST, 120, 215);
             fdActorGet(ACTOR_FIRST_WATER_BEAST)->facing = FACING_EAST;
-            fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST, WATER_BEAST_ANIMATION_SPIT);
+            fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST,
+                                WATER_BEAST_ANIMATION_SPIT);
             scAltinPeakStartSpitting(130, 0, 168, FACING_EAST);
             return;
         }
@@ -1804,14 +1905,18 @@ static void scAltinPeakRestoreFirstWaterBeastRoom(void)
         {
             return;
         }
-        fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE, ANIM_STILL);
-        fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE)->update = fdEffectUpdateFrostGlint;
+        fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE,
+                            ANIM_STILL);
+        fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE)->update =
+            fdEffectUpdateFrostGlint;
         fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE)->motionFlags = 0;
-        fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE)->y.fixed     = toFIXED(32);
+        fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE)->y.fixed =
+            toFIXED(32);
         fdMapGridCopyMetatileAttributes(2, 0, 1, 1, 18, 13);
         fdActorSetPos(ACTOR_FIRST_WATER_BEAST, 260, 215);
         scFieldActorWatchAndStartScript(ACTOR_FIRST_WATER_BEAST,
-                                        ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
+                                        ACTOR_WATCH_KEEP_MOTION
+                                            | ACTOR_PARTY_LEADER,
                                         AltinPeakFaceLeaderScript);
     }
     else
@@ -1823,10 +1928,11 @@ static void scAltinPeakRestoreFirstWaterBeastRoom(void)
         scAltinPeakWallOffPuddle(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE);
         if (gmFlagGet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN) != 0)
         {
-            fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE, PUDDLE_ANIMATION_PILLAR);
+            fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE,
+                                PUDDLE_ANIMATION_PILLAR);
             fdMapGridCopyMetatileAttributes(7, 13, 1, 1, 9, 13);
-            actor                 = fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE);
-            actor->y.fixed        = 0;
+            actor          = fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE);
+            actor->y.fixed = 0;
             actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
         }
         scAltinPeakWallOffPuddle(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE);
@@ -1835,15 +1941,16 @@ static void scAltinPeakRestoreFirstWaterBeastRoom(void)
             fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE,
                                 PUDDLE_ANIMATION_PILLAR);
             fdMapGridCopyMetatileAttributes(29, 1, 3, 1, 17, 13);
-            actor                 = fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE);
+            actor = fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE);
             actor->y.fixed        = toFIXED(32);
             actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
         }
     }
 }
 
-// Sets up the lake room: back from its battle, the drain; before it, the beast spitting water at
-// the lake; and the switch's arrow and the fork as last flipped.
+// Sets up the lake room: back from its battle, the drain; before it, the beast
+// spitting water at the lake; and the switch's arrow and the fork as last
+// flipped.
 static void scAltinPeakRestoreSecondWaterBeastRoom(void)
 {
     if (gmFlagGet(FLAG_ALTIN_MINE_SECOND_DRAIN) != 0)
@@ -1865,8 +1972,10 @@ static void scAltinPeakRestoreSecondWaterBeastRoom(void)
             fdMapGridCopyMetatileAttributes(44, 23, 1, 2, 45, 23);
             if (gmFlagGet(FLAG_ALTIN_MINE_SECOND_DRAIN) == 0)
             {
-                fdActorSetSpriteColorById(ACTOR_SECOND_WATER_BEAST, SPRITE_COLOR_RBG);
-                fdActorSetAnimation(ACTOR_SECOND_WATER_BEAST, WATER_BEAST_ANIMATION_SPIT);
+                fdActorSetSpriteColorById(ACTOR_SECOND_WATER_BEAST,
+                                          SPRITE_COLOR_RBG);
+                fdActorSetAnimation(ACTOR_SECOND_WATER_BEAST,
+                                    WATER_BEAST_ANIMATION_SPIT);
                 scAltinPeakStartSpitting(238, 0, 418, FACING_WEST);
             }
         }
@@ -1883,8 +1992,8 @@ static void scAltinPeakRestoreSecondWaterBeastRoom(void)
     }
 }
 
-// Sets up the south entrance: its flooded chamber dries with the second drain, and coming in from
-// the Alpine Crossing shows no area name.
+// Sets up the south entrance: its flooded chamber dries with the second drain,
+// and coming in from the Alpine Crossing shows no area name.
 static void scAltinPeakRestoreSouthEntranceRoom(void)
 {
     if (gmFlagGet(FLAG_ALTIN_MINE_SECOND_DRAIN) != 0)
@@ -1896,14 +2005,17 @@ static void scAltinPeakRestoreSouthEntranceRoom(void)
         fdMapGridCopyMetatileAttributes(52, 42, 1, 1, 53, 42);
     }
     // Either entrance from the Alpine Crossing.
-    if (MainRoutineStateWork.entrance == ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALPINE_CROSSING_WEST
-        || MainRoutineStateWork.entrance == ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALPINE_CROSSING_EAST)
+    if (MainRoutineStateWork.entrance
+            == ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALPINE_CROSSING_WEST
+        || MainRoutineStateWork.entrance
+               == ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALPINE_CROSSING_EAST)
     {
         gmFlagClear(FLAG_SHOW_AREA_NAME);
     }
 }
 
-// Draws an actor under the party, as a frozen puddle's ice pillar is once Isaac can stand on it.
+// Draws an actor under the party, as a frozen puddle's ice pillar is once Isaac
+// can stand on it.
 static inline void scAltinPeakDrawUnderParty(Sint32 actorId)
 {
     ACTOR *actor         = fdActorGet(actorId);
@@ -1911,8 +2023,8 @@ static inline void scAltinPeakDrawUnderParty(Sint32 actorId)
     actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
 }
 
-// Sets up the third water beast's room: back from its battle, the drain; before it, the beast
-// spitting water; the frozen puddle; and the switch.
+// Sets up the third water beast's room: back from its battle, the drain; before
+// it, the beast spitting water; the frozen puddle; and the switch.
 static void scAltinPeakRestoreThirdWaterBeastRoom(void)
 {
     if (gmFlagGet(FLAG_ALTIN_MINE_THIRD_DRAIN) != 0)
@@ -1932,15 +2044,18 @@ static void scAltinPeakRestoreThirdWaterBeastRoom(void)
         scAltinPeakStartPaletteAnimation();
         if (gmFlagGet(FLAG_ALTIN_MINE_THIRD_DRAIN) == 0)
         {
-            fdActorSetSpriteColorById(ACTOR_THIRD_WATER_BEAST, SPRITE_COLOR_RBG);
-            fdActorSetAnimation(ACTOR_THIRD_WATER_BEAST, WATER_BEAST_ANIMATION_SPIT);
+            fdActorSetSpriteColorById(ACTOR_THIRD_WATER_BEAST,
+                                      SPRITE_COLOR_RBG);
+            fdActorSetAnimation(ACTOR_THIRD_WATER_BEAST,
+                                WATER_BEAST_ANIMATION_SPIT);
             scAltinPeakStartSpitting(748, 8, 280, FACING_WEST);
         }
     }
     scAltinPeakWallOffPuddle(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN) != 0)
     {
-        fdActorSetAnimation(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE, PUDDLE_ANIMATION_PILLAR);
+        fdActorSetAnimation(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE,
+                            PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(23, 13, 1, 1, 25, 13);
         scAltinPeakDrawUnderParty(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE);
     }
@@ -1956,8 +2071,9 @@ static void scAltinPeakRestoreThirdWaterBeastRoom(void)
     }
 }
 
-// Sets up the pool cave: the mine cart waiting at (358, 104) when the party comes back up from the
-// south-west part, the frozen puddle, the pool gone after the third drain, and the switch.
+// Sets up the pool cave: the mine cart waiting at (358, 104) when the party
+// comes back up from the south-west part, the frozen puddle, the pool gone
+// after the third drain, and the switch.
 static void scAltinPeakRestorePoolRoom(void)
 {
     ACTOR *pillar;
@@ -1975,13 +2091,15 @@ static void scAltinPeakRestorePoolRoom(void)
         pillar = fdActorGet(ACTOR_POOL_ROOM_PUDDLE);
         fdActorSetAnimation(ACTOR_POOL_ROOM_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(45, 41, 1, 1, 43, 41);
-        pillar->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | pillar->priorityFlags;
+        pillar->priorityFlags =
+            ACTOR_PRIORITY_UNDERFOOT | pillar->priorityFlags;
     }
     if (gmFlagGet(FLAG_ALTIN_MINE_THIRD_DRAIN) != 0)
     {
         ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->flags &= ~DISPCNT_BG1_ON;
     }
-    // The metatiles scAltinPeakFlipPoolRoomSwitch copies as it sets the flag, redrawn on arrival.
+    // The metatiles scAltinPeakFlipPoolRoomSwitch copies as it sets the flag,
+    // redrawn on arrival.
     if (gmFlagGet(FLAG_ALTIN_PEAK_POOL_ROOM_SWITCH) != 0)
     {
         fdMapGridCopyMetatileAttributes(17, 93, 1, 1, 16, 92);
@@ -1994,8 +2112,8 @@ static void scAltinPeakRestorePoolRoom(void)
     }
 }
 
-// Sets up Spritz's room: the stone pillar where it stands, the three puddles frozen on this visit,
-// and the switch.
+// Sets up Spritz's room: the stone pillar where it stands, the three puddles
+// frozen on this visit, and the switch.
 static void scAltinPeakRestoreSpritzRoom(void)
 {
     ACTOR *actor;
@@ -2013,19 +2131,22 @@ static void scAltinPeakRestoreSpritzRoom(void)
     scAltinPeakWallOffPuddle(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN) != 0)
     {
-        fdActorSetAnimation(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE, PUDDLE_ANIMATION_PILLAR);
+        fdActorSetAnimation(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE,
+                            PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(1, 0, 1, 1, 17, 10);
         scAltinPeakDrawUnderParty(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
     }
     scAltinPeakWallOffPuddle(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN) != 0)
     {
-        fdActorSetAnimation(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE, PUDDLE_ANIMATION_PILLAR);
+        fdActorSetAnimation(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE,
+                            PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(1, 0, 1, 1, 26, 15);
         scAltinPeakDrawUnderParty(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
     }
     sySetTickEvent(scAltinPeakUpdateFrostPillarPriority, EVENT_PASS_TICK);
-    // The metatiles scAltinPeakFlipSpritzRoomSwitch copies as it sets the flag, redrawn on arrival.
+    // The metatiles scAltinPeakFlipSpritzRoomSwitch copies as it sets the flag,
+    // redrawn on arrival.
     if (gmFlagGet(FLAG_ALTIN_PEAK_SPRITZ_ROOM_SWITCH) != 0)
     {
         fdMapGridCopyMetatileAttributes(30, 82, 1, 1, 29, 81);
@@ -2038,9 +2159,10 @@ static void scAltinPeakRestoreSpritzRoom(void)
     }
 }
 
-// Sets up the falling-rocks passage: the upright log and the sign, and once the boulder has fallen,
-// the log lying toppled and the doorway broken open. Climbing up the ladder from the Hydros
-// statue's room, Isaac comes up out of the hole.
+// Sets up the falling-rocks passage: the upright log and the sign, and once the
+// boulder has fallen, the log lying toppled and the doorway broken open.
+// Climbing up the ladder from the Hydros statue's room, Isaac comes up out of
+// the hole.
 static void scAltinPeakRestoreFallingRocksRoom(void)
 {
     ACTOR *actor;
@@ -2061,7 +2183,8 @@ static void scAltinPeakRestoreFallingRocksRoom(void)
         actor->y.fixed          -= toFIXED(8);
         actor->sprite->rotation  = TRIG_TURN * 3 / 4;
     }
-    // The metatiles scAltinPeakRunBoulderChase copies as it sets the flag, redrawn on arrival.
+    // The metatiles scAltinPeakRunBoulderChase copies as it sets the flag,
+    // redrawn on arrival.
     if (gmFlagGet(FLAG_ALTIN_PEAK_BOULDER_FALLEN))
     {
         fdMapGridCopyMetatilesTo(25, 36, 43, 36, 11, 9);
@@ -2069,7 +2192,8 @@ static void scAltinPeakRestoreFallingRocksRoom(void)
         fdMapGridCenterOnFollowedPoint();
         sySynch(1);
     }
-    if (MainRoutineStateWork.entrance == ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_HYDROS_STATUE
+    if (MainRoutineStateWork.entrance
+            == ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_HYDROS_STATUE
         && !gmFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         fdScriptStart();
@@ -2081,8 +2205,8 @@ static void scAltinPeakRestoreFallingRocksRoom(void)
     }
 }
 
-// Sets up the Hydros statue's room: the statue stands on its dais until it is beaten, and back from
-// its battle the party talks it over.
+// Sets up the Hydros statue's room: the statue stands on its dais until it is
+// beaten, and back from its battle the party talks it over.
 static void scAltinPeakRestoreHydrosStatueRoom(void)
 {
     Sint32 statuesDefeated;
@@ -2124,18 +2248,20 @@ static void scAltinPeakRestoreHydrosStatueRoom(void)
     }
 }
 
-// Sets up the west exit: coming back out of the Vial's chest room, the stone pillar stands a
-// metatile west of its first place, at (184, 328).
+// Sets up the west exit: coming back out of the Vial's chest room, the stone
+// pillar stands a metatile west of its first place, at (184, 328).
 static void scAltinPeakRestoreWestExitRoom(void)
 {
     fdActorSetSpriteFlags(fdActorGet(ACTOR_WEST_EXIT_ROOM_PILLAR), 0);
-    if (MainRoutineStateWork.entrance == ALTIN_PEAK_WEST_EXIT_TUNNEL_FROM_CHEST_ROOM)
+    if (MainRoutineStateWork.entrance
+        == ALTIN_PEAK_WEST_EXIT_TUNNEL_FROM_CHEST_ROOM)
     {
         fdActorSetPos(ACTOR_WEST_EXIT_ROOM_PILLAR, 184, 328);
     }
 }
 
-// Gives a new drop of spit its look. It stands still, on sprite priority 1 and at 0.3 scale.
+// Gives a new drop of spit its look. It stands still, on sprite priority 1 and
+// at 0.3 scale.
 static void scAltinPeakInitSpit(ACTOR *spit)
 {
     spit->motionFlags            = 0;
@@ -2146,21 +2272,22 @@ static void scAltinPeakInitSpit(ACTOR *spit)
     spit->scaleY = toFIXED(3) / 10;
 }
 
-// A drop of spit's update function: it drifts the way the beast spits, slowing as it goes, with a
-// random wobble, and moves down the screen as it grows; in its last few ticks it spreads flat and
-// shoots on half a pixel a tick. It flashes white the more often the nearer its end, and is
-// released after its countdown.
+// A drop of spit's update function: it drifts the way the beast spits, slowing
+// as it goes, with a random wobble, and moves down the screen as it grows; in
+// its last few ticks it spreads flat and shoots on half a pixel a tick. It
+// flashes white the more often the nearer its end, and is released after its
+// countdown.
 static void scAltinPeakDriftSpit(ACTOR *spit)
 {
     switch (AltinPeakSpitDirection)
     {
         case FACING_EAST:
-            spit->x.fixed +=
-                spit->timer * (toFIXED(1) / 16) + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
+            spit->x.fixed += spit->timer * (toFIXED(1) / 16)
+                           + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
             break;
         case FACING_WEST:
-            spit->x.fixed -=
-                spit->timer * (toFIXED(1) / 16) + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
+            spit->x.fixed -= spit->timer * (toFIXED(1) / 16)
+                           + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
             break;
     }
     if (spit->timer <= 3)
@@ -2189,19 +2316,22 @@ static void scAltinPeakDriftSpit(ACTOR *spit)
         fdActorRelease(spit);
 }
 
-// While a beast spits, a drop of spit starts from its spout every fourth tick and lives 20 ticks.
+// While a beast spits, a drop of spit starts from its spout every fourth tick
+// and lives 20 ticks.
 static void scAltinPeakSpawnSpit(void)
 {
     ACTOR *spit;
 
     if ((TickCount & 3) != 0)
         return;
-    spit = (ACTOR *)fdActorCreate(
-        SPRITE_DUST_PUFF, AltinPeakSpitOrigin[0], AltinPeakSpitOrigin[1], AltinPeakSpitOrigin[2]);
+    spit = (ACTOR *)fdActorCreate(SPRITE_DUST_PUFF,
+                                  AltinPeakSpitOrigin[0],
+                                  AltinPeakSpitOrigin[1],
+                                  AltinPeakSpitOrigin[2]);
     if (spit == NULL)
         return;
-    // The drop's first drift, in sixteenths of a pixel a tick; scAltinPeakDriftSpit slows it by
-    // two each tick.
+    // The drop's first drift, in sixteenths of a pixel a tick;
+    // scAltinPeakDriftSpit slows it by two each tick.
     spit->timer                       = 30;
     // DEAD: nothing reads a drop's userValue; the ROM keeps the store.
     spit->userValue                   = 1;
@@ -2211,8 +2341,9 @@ static void scAltinPeakSpawnSpit(void)
     fdActorSelectAnimation(spit, DUST_PUFF_ANIMATION_QUICK);
 }
 
-// A water beast starts spitting water from (x, y, z), in 16.16 fixed point, toward facing
-// (FACING_EAST or FACING_WEST), with its sound (SE_AMBIENT_WATER).
+// A water beast starts spitting water from (x, y, z), in 16.16 fixed point,
+// toward facing (FACING_EAST or FACING_WEST), with its sound
+// (SE_AMBIENT_WATER).
 static void scAltinPeakStartSpittingFX(FIXED x, FIXED y, FIXED z, Sint32 facing)
 {
     SET_VECTOR(AltinPeakSpitOrigin, x, y, z);
@@ -2222,8 +2353,9 @@ static void scAltinPeakStartSpittingFX(FIXED x, FIXED y, FIXED z, Sint32 facing)
     sySetTickEvent(scAltinPeakSpawnSpit, EVENT_PASS_TICK);
 }
 
-// While the boulder crashes into the doorway, a piece of rock of random size flies up from the
-// crash every third tick and falls, and a crash or a clatter sounds every ninth.
+// While the boulder crashes into the doorway, a piece of rock of random size
+// flies up from the crash every third tick and falls, and a crash or a clatter
+// sounds every ninth.
 static void scAltinPeakSpawnDebris(void)
 {
     ACTOR *debris;
@@ -2231,8 +2363,10 @@ static void scAltinPeakSpawnDebris(void)
 
     if (TickCount % 3 == 0)
     {
-        debris = scFieldActorCreate(
-            SPRITE_ROCK, toFIXED(syRandomBelow(48)) + toFIXED(765), -toFIXED(64), toFIXED(608));
+        debris = scFieldActorCreate(SPRITE_ROCK,
+                                    toFIXED(syRandomBelow(48)) + toFIXED(765),
+                                    -toFIXED(64),
+                                    toFIXED(608));
         if (debris != NULL)
         {
             if (TickCount % 9 == 0)
@@ -2243,18 +2377,20 @@ static void scAltinPeakSpawnDebris(void)
                     sySoundPlay(SE_CLATTER);
             }
             debris->motionFlags = 0;
-            scale               = syRandomBelow(toFIXED(1) / 2) + toFIXED(3) / 10;
-            debris->gravity     = toFIXED(2) / 5;
-            debris->scaleY      = scale;
-            debris->scaleX      = scale;
-            debris->frozen      = 1;
+            scale           = syRandomBelow(toFIXED(1) / 2) + toFIXED(3) / 10;
+            debris->gravity = toFIXED(2) / 5;
+            debris->scaleY  = scale;
+            debris->scaleX  = scale;
+            debris->frozen  = 1;
             fdActorSetSpriteFlags(debris, 0);
             debris->priorityFlags          &= ~ACTOR_PRIORITY_AUTOMATIC;
             debris->sprite->image.priority  = 1;
             fdActorSelectAnimation(debris, ANIM_STAND);
             fdActorStartScript(debris, AltinPeakDebrisScript);
-            SET_VELOCITY(
-                debris, toFIXED(syRandomBelow(6) - 3), toFIXED(8), (syRandomBelow(1536)) - 768);
+            SET_VELOCITY(debris,
+                         toFIXED(syRandomBelow(6) - 3),
+                         toFIXED(8),
+                         (syRandomBelow(1536)) - 768);
         }
     }
 }
@@ -2262,14 +2398,17 @@ static void scAltinPeakSpawnDebris(void)
 // The glint of the ice the first beast leaves in the gap of its cave.
 DEFINE_FROST_GLINT(static, fdActorSetSpriteColor)
 
-// The first water beast casts Frost on the puddle in the gap of its cave, the screen turning red as
-// when the party casts it, and the puddle freezes into an ice pillar.
+// The first water beast casts Frost on the puddle in the gap of its cave, the
+// screen turning red as when the party casts it, and the puddle freezes into an
+// ice pillar.
 //
-// The beast's colours are set back to its green and blue swapped after each step of the cast.
+// The beast's colours are set back to its green and blue swapped after each
+// step of the cast.
 static void scAltinPeakBeastFreezesSecondPuddle(void)
 {
     fdPsynergyLoadResources(ABILITY_FROST, 1);
-    fdPsynergySetupActorPair(ACTOR_FIRST_WATER_BEAST, ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE);
+    fdPsynergySetupActorPair(ACTOR_FIRST_WATER_BEAST,
+                             ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE);
     fdPsynergyStartCast();
     fdActorSetSpriteColorById(ACTOR_FIRST_WATER_BEAST, SPRITE_COLOR_RBG);
     fdPsynergyRunHandler(1);
@@ -2281,9 +2420,9 @@ static void scAltinPeakBeastFreezesSecondPuddle(void)
     fdActorSetSpriteColorById(ACTOR_FIRST_WATER_BEAST, SPRITE_COLOR_RBG);
 }
 
-// Back from the first water beast's battle, on the west ledge where it last stood: the beast is
-// gone, "Isaac got the Frost Jewel.", and the view moves over the cave as the water drains away
-// (scAltinPeakDrainFirstWater).
+// Back from the first water beast's battle, on the west ledge where it last
+// stood: the beast is gone, "Isaac got the Frost Jewel.", and the view moves
+// over the cave as the water drains away (scAltinPeakDrainFirstWater).
 static void scAltinPeakAwardFrostJewelAndDrain(void)
 {
     ACTOR *leader;
@@ -2292,7 +2431,8 @@ static void scAltinPeakAwardFrostJewelAndDrain(void)
     fdScriptStart();
     fdActorSetPos(ACTOR_FIRST_WATER_BEAST, 0, 0);
     fdActorSetPos(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE, 0, 0);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -2312,9 +2452,9 @@ static void scAltinPeakAwardFrostJewelAndDrain(void)
     fdScriptEnd();
 }
 
-// Back from the second water beast's battle: the beast is gone, the mine cart waits where its ride
-// ended, at (328, 424), the switch is back in its first position, and the water drains
-// (scAltinPeakDrainSecondWater).
+// Back from the second water beast's battle: the beast is gone, the mine cart
+// waits where its ride ended, at (328, 424), the switch is back in its first
+// position, and the water drains (scAltinPeakDrainSecondWater).
 static void scAltinPeakDrainAfterSecondBeast(void)
 {
     fdScriptStart();
@@ -2324,7 +2464,8 @@ static void scAltinPeakDrainAfterSecondBeast(void)
     scAltinPeakToggleSecondWaterBeastRoomSwitchMetatiles();
     fdMapGridCenterOnFollowedPoint();
     sySynch(1);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     scAltinPeakDrainSecondWater();
@@ -2333,9 +2474,9 @@ static void scAltinPeakDrainAfterSecondBeast(void)
     fdScriptEnd();
 }
 
-// Back from the third water beast's battle, the same way: the beast is gone, the cart waits at
-// (488, 138), the switch is back in its first position, and the last water drains
-// (scAltinPeakDrainThirdWater).
+// Back from the third water beast's battle, the same way: the beast is gone,
+// the cart waits at (488, 138), the switch is back in its first position, and
+// the last water drains (scAltinPeakDrainThirdWater).
 static void scAltinPeakDrainAfterThirdBeast(void)
 {
     fdScriptStart();
@@ -2345,7 +2486,8 @@ static void scAltinPeakDrainAfterThirdBeast(void)
     scAltinPeakToggleThirdWaterBeastRoomSwitchMetatiles();
     fdMapGridCenterOnFollowedPoint();
     sySynch(1);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     scAltinPeakDrainThirdWater();
@@ -2354,7 +2496,8 @@ static void scAltinPeakDrainAfterThirdBeast(void)
     fdScriptEnd();
 }
 
-// While the Hydros Statue wakes, the floor rumbles (SE_STONE_RUMBLE) once a second.
+// While the Hydros Statue wakes, the floor rumbles (SE_STONE_RUMBLE) once a
+// second.
 static void scAltinPeakPlayHydrosRumble(void)
 {
     AltinPeakRumbleTicks++;
@@ -2365,9 +2508,10 @@ static void scAltinPeakPlayHydrosRumble(void)
     }
 }
 
-// Climbing the steps onto the dais before the guardian statue in the ruins' room (metatiles (19, 7)
-// to (21, 7)) wakes the Hydros Statue: Isaac walks up to it, it roars and slides toward him with
-// the floor rumbling, and its battle starts.
+// Climbing the steps onto the dais before the guardian statue in the ruins'
+// room (metatiles (19, 7) to (21, 7)) wakes the Hydros Statue: Isaac walks up
+// to it, it roars and slides toward him with the floor rumbling, and its battle
+// starts.
 static void scAltinPeakStartHydrosBattle(void)
 {
     fdScriptStart();
@@ -2388,12 +2532,15 @@ static void scAltinPeakStartHydrosBattle(void)
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorWaitForMoveById(ACTOR_STATUE);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_HYDROS_STATUE, ENTRANCE_AFTER_BATTLE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
-                                      ENCOUNTER_SLOT_HYDROS_STATUE);
+    fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_HYDROS_STATUE,
+                                      ENTRANCE_AFTER_BATTLE);
+    fdRequestBattleFromEncounterTable(
+        ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+        ENCOUNTER_SLOT_HYDROS_STATUE);
 }
 
-// As the Hydros Statue sinks it flickers, white and grey by turns, two ticks each.
+// As the Hydros Statue sinks it flickers, white and grey by turns, two ticks
+// each.
 static void scAltinPeakFlickerStatue(void)
 {
     if (((TickCount >> 1) & 1) != 0)
@@ -2406,10 +2553,11 @@ static void scAltinPeakFlickerStatue(void)
     }
 }
 
-// Back from the Hydros Statue's battle, Garet, Ivan and Mia step out beside Isaac on the dais. "We
-// did it, Isaac! We beat the last water beast!" Ivan wonders why Altin's guardian statues turned
-// into monsters, and Mia says they were made long, long ago. The statue flashes white and sinks
-// into the floor, Ivan spots a treasure chest behind it, and Garet says they should check it.
+// Back from the Hydros Statue's battle, Garet, Ivan and Mia step out beside
+// Isaac on the dais. "We did it, Isaac! We beat the last water beast!" Ivan
+// wonders why Altin's guardian statues turned into monsters, and Mia says they
+// were made long, long ago. The statue flashes white and sinks into the floor,
+// Ivan spots a treasure chest behind it, and Garet says they should check it.
 static void scAltinPeakCelebrateHydrosVictory(void)
 {
     ACTOR        *leader;
@@ -2550,18 +2698,20 @@ static void scAltinPeakCelebrateHydrosVictory(void)
 // Unused: asks the field to have Felix use Frost. Nothing calls it.
 UNUSED static void scAltinPeakRequestPsynergy(void)
 {
-    // XXX (no evidence): why the user is Felix, who never joins the party in this game; nothing
-    // calls this, so no caller shows what it was for.
+    // XXX (no evidence): why the user is Felix, who never joins the party in
+    // this game; nothing calls this, so no caller shows what it was for.
     FieldStateWork->psynergy = FIELD_PSYNERGY(FELIX, ABILITY_FROST);
 }
 
-// In Spritz's room, while Isaac stands higher than 48 pixels, the ice pillar of the
-// north-west puddle is drawn under the party and the one north of the rails further back.
+// In Spritz's room, while Isaac stands higher than 48 pixels, the ice pillar of
+// the north-west puddle is drawn under the party and the one north of the rails
+// further back.
 static void scAltinPeakUpdateFrostPillarPriority(void)
 {
     if (fdActorGet(ACTOR_PARTY_LEADER)->y.fixed > toFIXED(48))
     {
-        fdActorGet(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGet(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE)->priorityFlags |=
+            ACTOR_PRIORITY_UNDERFOOT;
         fdActorSetSpritePriority(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE, 3);
     }
     else
@@ -2570,8 +2720,8 @@ static void scAltinPeakUpdateFrostPillarPriority(void)
     }
 }
 
-// Lets the party pass through a puddle's actor and makes its map metatile a wall instead, until
-// Frost gives the metatile a hop square.
+// Lets the party pass through a puddle's actor and makes its map metatile a
+// wall instead, until Frost gives the metatile a hop square.
 static void scAltinPeakWallOffPuddle(Sint32 actorId)
 {
     ACTOR *actor;
@@ -2579,11 +2729,12 @@ static void scAltinPeakWallOffPuddle(Sint32 actorId)
     actor                  = fdActorGet(actorId);
     actor->collisionFlags &= (Uint8)~ACTOR_SOLID;
 
-    fdMapGridSetMetatileBehaviorAt(0, actor->x.fixed, actor->z.fixed, METATILE_BEHAVIOR_WALL);
+    fdMapGridSetMetatileBehaviorAt(
+        0, actor->x.fixed, actor->z.fixed, METATILE_BEHAVIOR_WALL);
 }
 
-// The mine cart reaches the end of its line with a crunch: it settles in the middle of its metatile
-// and Isaac jumps out of it to the south.
+// The mine cart reaches the end of its line with a crunch: it settles in the
+// middle of its metatile and Isaac jumps out of it to the south.
 static void scAltinPeakStopCartAndJumpOff(ACTOR *actor)
 {
     Sint32 x;
@@ -2696,24 +2847,25 @@ static void scAltinPeakTurnCartLeft(ACTOR *actor)
     sySoundPlay(SE_CART_ROLL);
 }
 
-// A countdown metatile's ticks: SE_CART_TURN plays with CART_COUNTDOWN_TURN ticks left, from when
-// the cart's slope animation is picked again, and SE_CART_ROLL at the end.
+// A countdown metatile's ticks: SE_CART_TURN plays with CART_COUNTDOWN_TURN
+// ticks left, from when the cart's slope animation is picked again, and
+// SE_CART_ROLL at the end.
 enum
 {
     CART_COUNTDOWN_TICKS = 33,
     CART_COUNTDOWN_TURN  = 20
 };
 
-// The cart rolls over a countdown metatile. SE_STOP_ACTION_SE plays, and SE_CART_TURN and
-// SE_CART_ROLL follow as its countdown runs out.
+// The cart rolls over a countdown metatile. SE_STOP_ACTION_SE plays, and
+// SE_CART_TURN and SE_CART_ROLL follow as its countdown runs out.
 static void scAltinPeakStartCartCountdown(ACTOR *actor)
 {
     actor->userValue = CART_COUNTDOWN_TICKS;
     sySoundPlay(SE_STOP_ACTION_SE);
 }
 
-// Rolls the cart on by a tick and picks its animation from the terrain ahead of and behind it:
-// flat, uphill or downhill.
+// Rolls the cart on by a tick and picks its animation from the terrain ahead of
+// and behind it: flat, uphill or downhill.
 static void scAltinPeakAdvanceCart(ACTOR *actor)
 {
     Sint32    angle = TRIG_TURN * 3 / 4;
@@ -2740,7 +2892,7 @@ static void scAltinPeakAdvanceCart(ACTOR *actor)
     scFieldVectorAddPolarOffsetFX(syMulFX(speed, toFIXED(3) / 4), angle, &pos);
     actor->x.fixed = pos.x;
     actor->z.fixed = pos.z;
-    ahead          = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z);
+    ahead = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z);
     scFieldVectorAddPolarOffsetFX(-syMulFX(speed, toFIXED(3) / 2), angle, &pos);
     behind = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z);
     if (actor->userValue <= CART_COUNTDOWN_TURN)
@@ -2760,8 +2912,8 @@ static void scAltinPeakAdvanceCart(ACTOR *actor)
     }
 }
 
-// The metatile behaviors that mark the mine cart's route, on the overhead layer (map rows 64 and
-// up): its turns, a countdown before a turn, and its stop.
+// The metatile behaviors that mark the mine cart's route, on the overhead layer
+// (map rows 64 and up): its turns, a countdown before a turn, and its stop.
 typedef enum ALTIN_PEAK_METATILE_BEHAVIOR
 {
     // scAltinPeakStartCartCountdown
@@ -2772,12 +2924,13 @@ typedef enum ALTIN_PEAK_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_ALTIN_PEAK_CART_STOP       = 99
 } ALTIN_PEAK_METATILE_BEHAVIOR;
 
-// Rolls the mine cart Isaac rides, the view following it, from where it stands along the rails
-// until its stop.
+// Rolls the mine cart Isaac rides, the view following it, from where it stands
+// along the rails until its stop.
 //
-// heading is the way it sets off, or -1 for the way it faces; if no rail leads that way, the next
-// quarter turns are tried. Each tick it reads the route's metatile under it
-// (ALTIN_PEAK_METATILE_BEHAVIOR) and rolls faster downhill (AltinPeakCartSpeeds).
+// heading is the way it sets off, or -1 for the way it faces; if no rail leads
+// that way, the next quarter turns are tried. Each tick it reads the route's
+// metatile under it (ALTIN_PEAK_METATILE_BEHAVIOR) and rolls faster downhill
+// (AltinPeakCartSpeeds).
 static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
 {
     ACTOR    *actor  = fdActorGet(id);
@@ -2796,7 +2949,8 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
         pos.y = actor->y.fixed;
         pos.z = actor->z.fixed;
         scFieldVectorAddPolarOffset(16, heading, &pos);
-        if (fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z) == actor->y.fixed)
+        if (fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z)
+            == actor->y.fixed)
         {
             break;
         }
@@ -2829,13 +2983,15 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
     // The route metatiles select turns, a countdown sound, and the destination.
     for (;;)
     {
-        switch (
-            fdMapGridGetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD, actor->x.fixed, actor->z.fixed))
+        switch (fdMapGridGetMetatileBehaviorAt(
+            MAPGRID_LAYER_OVERHEAD, actor->x.fixed, actor->z.fixed))
         {
             case METATILE_BEHAVIOR_ALTIN_PEAK_CART_TURN_RIGHT:
                 scAltinPeakTurnCartRight(actor);
                 break;
-            case METATILE_BEHAVIOR_ALTIN_PEAK_CART_TURN_LEFT: scAltinPeakTurnCartLeft(actor); break;
+            case METATILE_BEHAVIOR_ALTIN_PEAK_CART_TURN_LEFT:
+                scAltinPeakTurnCartLeft(actor);
+                break;
             case METATILE_BEHAVIOR_ALTIN_PEAK_CART_COUNTDOWN:
                 scAltinPeakStartCartCountdown(actor);
                 break;
@@ -2852,8 +3008,8 @@ arrived:
 // Each tick of the water's colour cycle, through AltinPeakPaletteScript.
 static void scAltinPeakStepPaletteAnimation(void)
 {
-    // The palette cycle borrows RGB555 colours from the palette fade's source palette; each step
-    // replaces BG colours 3 to 11.
+    // The palette cycle borrows RGB555 colours from the palette fade's source
+    // palette; each step replaces BG colours 3 to 11.
     Uint16 *palette = PaletteFadeState->palette;
 
     if (AltinPeakPaletteHold <= 0)
@@ -2869,7 +3025,10 @@ static void scAltinPeakStepPaletteAnimation(void)
         }
         AltinPeakPaletteHold  = AltinPeakPaletteScript[AltinPeakPaletteStep++];
         palette              += colorOffset;
-        syDMAXCopy(palette, (void *)&BG_PLTT_COLOR(0, 3), DMA_COPY_HALFWORDS(9), REG_DMA3);
+        syDMAXCopy(palette,
+                   (void *)&BG_PLTT_COLOR(0, 3),
+                   DMA_COPY_HALFWORDS(9),
+                   REG_DMA3);
     }
     AltinPeakPaletteHold--;
 }
@@ -3615,14 +3774,18 @@ CUE AltinPeakJunctionCues[] = {
     {CUE_EXIT,
      ALTIN_PEAK_JUNCTION_TO_ALTIN_PEAK_WEST_EXIT, CONDITION_ALWAYS,
      ALTIN_PEAK_JUNCTION_TO_ALTIN_PEAK_WEST_EXIT},
-    {CUE_EXIT, ALTIN_PEAK_JUNCTION_TO_ALTIN, CONDITION_ALWAYS, ALTIN_PEAK_JUNCTION_TO_ALTIN},
+    {CUE_EXIT,
+     ALTIN_PEAK_JUNCTION_TO_ALTIN, CONDITION_ALWAYS,
+     ALTIN_PEAK_JUNCTION_TO_ALTIN},
     {CUE_EXIT,
      ALTIN_PEAK_JUNCTION_TO_ALTIN_PEAK_FALLING_ROCKS_SOUTH, CONDITION_ALWAYS,
      ALTIN_PEAK_JUNCTION_TO_ALTIN_PEAK_FALLING_ROCKS_SOUTH},
     {EXAMINE_CUE(EXAMINE_CHEST),
      METATILE_BEHAVIOR_ALTIN_PEAK_CHEST, FLAG_ALTIN_PEAK_LUCKY_MEDAL,
      FIND_ITEM(ITEM_LUCKY_MEDAL)},
-    {PSYNERGY_ON_ACTOR(ABILITY_LIFT), ACTOR_JUNCTION_ROOM_BOULDER, CONDITION_ALWAYS, 0},
+    {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
+     ACTOR_JUNCTION_ROOM_BOULDER, CONDITION_ALWAYS,
+     0},
     {CUE_TABLE_END},
 };
 
@@ -3674,8 +3837,12 @@ CUE AltinPeakWestExitCues[] = {
     {CUE_EXIT,
      ALTIN_PEAK_WEST_EXIT_TO_WORLD_MAP, CONDITION_ALWAYS,
      ALTIN_PEAK_WEST_EXIT_TO_WORLD_MAP},
-    {PSYNERGY_ON_ACTOR(ABILITY_LIFT), ACTOR_WEST_EXIT_ROOM_BOULDER, CONDITION_ALWAYS, 0},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WEST_EXIT_ROOM_PILLAR, CONDITION_ALWAYS, 0},
+    {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
+     ACTOR_WEST_EXIT_ROOM_BOULDER, CONDITION_ALWAYS,
+     0},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_WEST_EXIT_ROOM_PILLAR, CONDITION_ALWAYS,
+     0},
     {EXAMINE_CUE(EXAMINE_CHEST),
      METATILE_BEHAVIOR_ALTIN_PEAK_CHEST, FLAG_ALTIN_PEAK_VIAL,
      FIND_ITEM(ITEM_VIAL)},
@@ -3685,15 +3852,17 @@ CUE AltinPeakWestExitCues[] = {
 // Ticks since the statue's last rumble.
 Sint32 AltinPeakRumbleTicks  = 0;
 
-// The cart's speed by its height against where it set off, of which it rolls three quarters a tick:
-// 2 at that height, doubling for each 16 pixels lower and halving for each 16 higher. Entry i is
-// about 2 to the power i / 16.
+// The cart's speed by its height against where it set off, of which it rolls
+// three quarters a tick: 2 at that height, doubling for each 16 pixels lower
+// and halving for each 16 higher. Entry i is about 2 to the power i / 16.
 FIXED  AltinPeakCartSpeeds[] = {
-    toFIXED(1),       toFIXED(1.04427), toFIXED(1.0905),  toFIXED(1.13878), toFIXED(1.1892),
-    toFIXED(1.24186), toFIXED(1.29683), toFIXED(1.35425), toFIXED(1.4142),  toFIXED(1.47683),
-    toFIXED(1.54221), toFIXED(1.6105),  toFIXED(1.68178), toFIXED(1.75625), toFIXED(1.834),
-    toFIXED(1.91521), toFIXED(2),       toFIXED(2.08855), toFIXED(2.181),   toFIXED(2.27758),
-    toFIXED(2.37841), toFIXED(2.48371), toFIXED(2.59368), toFIXED(2.7085),  toFIXED(2.82842),
-    toFIXED(2.95365), toFIXED(3.08442), toFIXED(3.22098), toFIXED(3.36358), toFIXED(3.5125),
-    toFIXED(3.66802), toFIXED(3.8304),  toFIXED(4),
+    toFIXED(1),       toFIXED(1.04427), toFIXED(1.0905),  toFIXED(1.13878),
+    toFIXED(1.1892),  toFIXED(1.24186), toFIXED(1.29683), toFIXED(1.35425),
+    toFIXED(1.4142),  toFIXED(1.47683), toFIXED(1.54221), toFIXED(1.6105),
+    toFIXED(1.68178), toFIXED(1.75625), toFIXED(1.834),   toFIXED(1.91521),
+    toFIXED(2),       toFIXED(2.08855), toFIXED(2.181),   toFIXED(2.27758),
+    toFIXED(2.37841), toFIXED(2.48371), toFIXED(2.59368), toFIXED(2.7085),
+    toFIXED(2.82842), toFIXED(2.95365), toFIXED(3.08442), toFIXED(3.22098),
+    toFIXED(3.36358), toFIXED(3.5125),  toFIXED(3.66802), toFIXED(3.8304),
+    toFIXED(4),
 };

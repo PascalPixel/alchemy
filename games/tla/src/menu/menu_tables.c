@@ -1,14 +1,15 @@
-// The menus' tables: the hand cursor's bob, the item list's sort orders, the cursor widths over the
-// item commands and the Status screen's rows, and the sprites and icons the Djinn and Status
-// screens load. The menus declare them without const, so they are not const here either.
+// The menus' tables: the hand cursor's bob, the item list's sort orders, the
+// cursor widths over the item commands and the Status screen's rows, and the
+// sprites and icons the Djinn and Status screens load. The menus declare them
+// without const, so they are not const here either.
 
 #include "menu/menu.h"
 #include "game/item.h"
 #include "window/battle_status.h"
 #include "sprite_ids.h"
 
-// The hand cursor's bob in pixels, a step every two ticks: right and up by up to two and back
-// (mnCursorPos). The ninth step is never reached.
+// The hand cursor's bob in pixels, a step every two ticks: right and up by up
+// to two and back (mnCursorPos). The ninth step is never reached.
 Uint8 MenuCursorBobX[9] = {0, 1, 1, 2, 2, 1, 1, 0, 0};
 // clang-format off
 Uint8 MenuCursorBobY[9] = {0, (Uint8)-1, (Uint8)-1, (Uint8)-2, (Uint8)-2,
@@ -80,10 +81,12 @@ Uint8 StatusScreenCursorWidths[5] = {6, 7, 7, 6, 6};
 Uint8 StatusScreenCursorWidths[5] = {9, 4, 6, 5, 7};
 #endif
 
-// The four Djinn figures' sprites, one for each element: Venus, Mercury, Mars and Jupiter
-// (mnDjinnFiguresReplaceSlot).
-Sint32 DjinnFiguresSpriteIds[4] = {
-    SPRITE_VENUS_DJINNI, SPRITE_MERCURY_DJINNI, SPRITE_MARS_DJINNI, SPRITE_JUPITER_DJINNI};
+// The four Djinn figures' sprites, one for each element: Venus, Mercury, Mars
+// and Jupiter (mnDjinnFiguresReplaceSlot).
+Sint32 DjinnFiguresSpriteIds[4]   = {SPRITE_VENUS_DJINNI,
+                                     SPRITE_MERCURY_DJINNI,
+                                     SPRITE_MARS_DJINNI,
+                                     SPRITE_JUPITER_DJINNI};
 
 // The status icons (mnIconLoadSlots).
 Uint16 StatusScreenStatusIcons[5] = {OWNER_CONDITION_DOWNED,

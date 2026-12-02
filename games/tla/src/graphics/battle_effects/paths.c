@@ -1,7 +1,9 @@
-// The flight paths of two battle effects: Atalanta's across the screen, and the flame of Dragon
-// Cloud and Epicenter. Each opens with its start, x and then y as 16-bit pixels written a byte to a
-// row (high byte, low byte), and goes on with the change of x and y in pixels for each tick. Both
-// are resources (RESOURCE_ATALANTA_PATH, RESOURCE_DRAGON_CLOUD_FLAME_PATH), as in The Broken Seal.
+// The flight paths of two battle effects: Atalanta's across the screen, and the
+// flame of Dragon Cloud and Epicenter. Each opens with its start, x and then y
+// as 16-bit pixels written a byte to a row (high byte, low byte), and goes on
+// with the change of x and y in pixels for each tick. Both are resources
+// (RESOURCE_ATALANTA_PATH, RESOURCE_DRAGON_CLOUD_FLAME_PATH), as in The Broken
+// Seal.
 
 #include "types.h"
 

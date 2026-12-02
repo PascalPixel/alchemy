@@ -1,13 +1,13 @@
-// Swirling stars and target bursts, two effects no table names and nothing in the game reaches.
-// Part of battle_effect.c.
+// Swirling stars and target bursts, two effects no table names and nothing in
+// the game reaches. Part of battle_effect.c.
 
 #define SWIRLING_STARS_TICKS     160
 #define SWIRLING_STARS_COUNT     64 // stars that swirl
 // stars given a place, the first to swirl
 #define SWIRLING_STARS_PLACED    256
-// A star is drawn SWIRLING_STAR_LARGEST pixels wide (and twice as tall) at the nearest depth, a
-// pixel narrower for every SWIRLING_STAR_DEPTH_STEP farther, its depth clamped from
-// SWIRLING_STAR_DEPTH_NEAR to SWIRLING_STAR_DEPTH_FAR.
+// A star is drawn SWIRLING_STAR_LARGEST pixels wide (and twice as tall) at the
+// nearest depth, a pixel narrower for every SWIRLING_STAR_DEPTH_STEP farther,
+// its depth clamped from SWIRLING_STAR_DEPTH_NEAR to SWIRLING_STAR_DEPTH_FAR.
 #define SWIRLING_STAR_LARGEST    9
 #define SWIRLING_STAR_DEPTH_NEAR 250
 #define SWIRLING_STAR_DEPTH_FAR  634
@@ -15,8 +15,8 @@
 // The angle star `i` turns each tick about its axis: each later star faster.
 #define SWIRLING_STAR_SPIN(i)    (((i) + 32) * 8)
 
-// Unused: nothing calls it. Stars spin about a point above the field, each on its own axis, then
-// are drawn back towards it.
+// Unused: nothing calls it. Stars spin about a point above the field, each on
+// its own axis, then are drawn back towards it.
 UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
@@ -72,12 +72,16 @@ UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
                 btEffectPosProjectPoint(star, &screen);
                 screen.x >>= 1;
                 syPopMatrix();
-                CLAMP(screen.depth, SWIRLING_STAR_DEPTH_NEAR, SWIRLING_STAR_DEPTH_FAR);
+                CLAMP(screen.depth,
+                      SWIRLING_STAR_DEPTH_NEAR,
+                      SWIRLING_STAR_DEPTH_FAR);
                 size = SWIRLING_STAR_LARGEST
-                     - (screen.depth - SWIRLING_STAR_DEPTH_NEAR) / SWIRLING_STAR_DEPTH_STEP;
+                     - (screen.depth - SWIRLING_STAR_DEPTH_NEAR)
+                           / SWIRLING_STAR_DEPTH_STEP;
                 draw[0](canvas,
                         state->sheet
-                            + ((i & 3) * MOTE_SET_BYTES + BattleEffectMotePictures[size - 1]),
+                            + ((i & 3) * MOTE_SET_BYTES
+                               + BattleEffectMotePictures[size - 1]),
                         screen.x - size / 2,
                         screen.y - size,
                         size,
@@ -106,8 +110,8 @@ UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
 
 #define TARGET_BURSTS_TICKS   96
 
-// Unused: nothing calls it. On each target in turn a burst flares while puffs of smoke scatter
-// around it.
+// Unused: nothing calls it. On each target in turn a burst flares while puffs
+// of smoke scatter around it.
 UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
@@ -125,13 +129,17 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
     canvas = RamHeapSlots->battleCanvas;
     btEffectStartCanvasLayer(0);
     btResourceLoadAndDecompress(RESOURCE_SMOKE_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(
-        RESOURCE_TARGET_BURST_IMAGE, state->sheet + TARGET_BURST_PICTURES, 0, 0);
+    btResourceLoadAndDecompress(RESOURCE_TARGET_BURST_IMAGE,
+                                state->sheet + TARGET_BURST_PICTURES,
+                                0,
+                                0);
     palette = syResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
     syWordsCopyEntry((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     drawBurst = RamHeapSlots->ramCode;
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     drawSmoke = RamHeapSlots->ramCodePaired;
 
     for (i = 0; i != ARRAY_COUNT(state->particles); i++)
@@ -157,7 +165,8 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
         puff->variant   = 0;
     }
 
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     for (frame = 0; frame != TARGET_BURSTS_TICKS; frame++)
     {
@@ -187,9 +196,11 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
                     screen.x >>= 1;
                     if (i == 5)
                     {
-                        btParticleAdvanceWithGravity3D(puff, 62, toFIXED(1) / 32);
+                        btParticleAdvanceWithGravity3D(
+                            puff, 62, toFIXED(1) / 32);
                         drawBurst(canvas,
-                                  state->sheet + picture * PICTURE_BYTES(SMOKE_PUFF)
+                                  state->sheet
+                                      + picture * PICTURE_BYTES(SMOKE_PUFF)
                                       + TARGET_BURST_PICTURES,
                                   screen.x - SMOKE_PUFF_WIDTH / 2,
                                   screen.y - 36,
@@ -198,9 +209,11 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
                     }
                     else
                     {
-                        btParticleAdvanceWithGravity3D(puff, 60, toFIXED(1) / 128);
+                        btParticleAdvanceWithGravity3D(
+                            puff, 60, toFIXED(1) / 128);
                         drawSmoke(canvas,
-                                  state->sheet + picture * PICTURE_BYTES(SMOKE_PUFF),
+                                  state->sheet
+                                      + picture * PICTURE_BYTES(SMOKE_PUFF),
                                   screen.x - SMOKE_PUFF_WIDTH / 2,
                                   screen.y - 36,
                                   SMOKE_PUFF_WIDTH,

@@ -1,7 +1,8 @@
-// How each ability is staged in battle: the outcome staging btActionRunBuild gives it and the
-// effect it plays, by ability id, and the effect chance it rolls ahead. The ability names in the
-// comments are the English release's; `?` is the name MsgAbilityName gives those ids. An effect's
-// kind, its low twelve bits, is an BATTLE_EFFECT_ID, an enum SUMMON_EFFECT_ID with EFFECT_SUMMON,
+// How each ability is staged in battle: the outcome staging btActionRunBuild
+// gives it and the effect it plays, by ability id, and the effect chance it
+// rolls ahead. The ability names in the comments are the English release's; `?`
+// is the name MsgAbilityName gives those ids. An effect's kind, its low twelve
+// bits, is an BATTLE_EFFECT_ID, an enum SUMMON_EFFECT_ID with EFFECT_SUMMON,
 // and a number of btEffectRunByIdRange's own with EFFECT_BY_ID_RANGE.
 
 #include "battle/ability_staging.h"

@@ -1,14 +1,15 @@
 // The debug palette editor. Part of field_engine.c.
 
-// The palettes, as plain halfwords, and where the editor draws: from column 13 of row 1 of screen
-// block 4.
+// The palettes, as plain halfwords, and where the editor draws: from column 13
+// of row 1 of screen block 4.
 #define EDITOR_PALETTE     ((Uint16 *)BG_PLTT)
 #define EDITOR_MAP         ((Uint16 *)BG_SCREEN_BLOCK(4) + BG_SCREEN_WIDTH + 13)
-// The swatch tile sheet's tiles, from tile 208 of character block 0: colour n is drawn with
-// EDITOR_SWATCH_TILE + n, and the 32 tiles after the swatches show the numbers 0 to 31.
+// The swatch tile sheet's tiles, from tile 208 of character block 0: colour n
+// is drawn with EDITOR_SWATCH_TILE + n, and the 32 tiles after the swatches
+// show the numbers 0 to 31.
 #define EDITOR_SWATCH_TILE 208
-// The map entry of the tile showing the number 0, in WINDOW_PALETTE: number n is EDITOR_NUMBER_TILE
-// + n.
+// The map entry of the tile showing the number 0, in WINDOW_PALETTE: number n
+// is EDITOR_NUMBER_TILE + n.
 #define EDITOR_NUMBER_TILE WINDOW_TILE(EDITOR_SWATCH_TILE + PALETTE_COLORS)
 // The editor cycles through the map's 14 background palettes.
 #define EDITOR_PALETTES    14
@@ -23,8 +24,8 @@ typedef enum EDITOR_CHANNEL
     EDITOR_CHANNEL_BLUE,
 } EDITOR_CHANNEL;
 
-// The debug palette editor (L on the Pause menu in debug mode). Shows colours 1 to 15 of a palette
-// with their red, green and blue levels, 0 to 31.
+// The debug palette editor (L on the Pause menu in debug mode). Shows colours 1
+// to 15 of a palette with their red, green and blue levels, 0 to 31.
 void fdPaletteEditorRun(void)
 {
     Sint32  palette = 0;
@@ -41,10 +42,12 @@ void fdPaletteEditorRun(void)
     Uint32  i;
 
     syDecompressHalfwords(DebugPaletteSwatchTiles,
-                          BG_CHAR_BLOCK(0) + EDITOR_SWATCH_TILE * TILE_SIZE_4BPP);
+                          BG_CHAR_BLOCK(0)
+                              + EDITOR_SWATCH_TILE * TILE_SIZE_4BPP);
 redraw:
-    // Column 0 shows the palette number and R, G, B; columns 1 to 15 show each colour's swatch,
-    // drawn in the palette being edited, and its three channels.
+    // Column 0 shows the palette number and R, G, B; columns 1 to 15 show each
+    // colour's swatch, drawn in the palette being edited, and its three
+    // channels.
     tile          = BG_TILE_PALETTE(palette) + EDITOR_SWATCH_TILE + 1;
     paletteColor  = &EDITOR_PALETTE[palette * PALETTE_COLORS + 1];
     swatchColumn  = EDITOR_MAP;

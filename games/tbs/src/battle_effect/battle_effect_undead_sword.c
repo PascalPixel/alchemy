@@ -1,9 +1,10 @@
-// Undead Sword, the sword of light that rises under its target. Part of battle_effect.c.
+// Undead Sword, the sword of light that rises under its target. Part of
+// battle_effect.c.
 
 #define UNDEAD_SWORD_TICKS         54
 
-// The lime column sheet's left half of a jagged, pointed blade of light, drawn twice, the second
-// mirrored beside it.
+// The lime column sheet's left half of a jagged, pointed blade of light, drawn
+// twice, the second mirrored beside it.
 #define LIME_COLUMN_WIDTH          14
 #define LIME_COLUMN_HEIGHT         80
 // The blade's foot: the canvas row it stands on, which the puffs billow from.
@@ -15,8 +16,8 @@
 #define UNDEAD_SWORD_PUFF_PICTURES 7
 #define UNDEAD_SWORD_PUFF_TICKS    29
 
-// A blade of lime light thrusts up out of the ground under the first target and sinks again, amid
-// puffs of lime smoke that billow up round it.
+// A blade of lime light thrusts up out of the ground under the first target and
+// sinks again, amid puffs of lime smoke that billow up round it.
 //
 // Abilities: Undead Sword.
 void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
@@ -46,13 +47,16 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
     state       = *slot++;
     canvas      = *slot;
     state->args = args;
-    motes       = HEAP_SLOT_FROM(slots, HEAP_SLOT_BATTLE_EFFECT, HEAP_SLOT_BATTLE_SHEET);
+    motes =
+        HEAP_SLOT_FROM(slots, HEAP_SLOT_BATTLE_EFFECT, HEAP_SLOT_BATTLE_SHEET);
     EFFECT_START_NARROW_CANVAS(0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_LIME_COLUMN_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(RESOURCE_BLAST_SHEET, state->sheet + UNDEAD_SWORD_PUFF_SHEET, 1, 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_BLAST_SHEET, state->sheet + UNDEAD_SWORD_PUFF_SHEET, 1, 0);
     btEffectBuildCanvasBlitters(state->args->side, draw);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     // The canvas is scrolled to stand its middle over the target.
     btProjectionUnit(state->args->targets[0], &screenPos);
@@ -78,12 +82,15 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
         {
             state->shakeFrame = 8;
             EFFECT_SHOW_DAMAGE(SE_POWER_UP);
-            btMotionApplyKnockbackStub(state->args->targets[0], KNOCKBACK_NUDGE);
-            btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
+            btMotionApplyKnockbackStub(state->args->targets[0],
+                                       KNOCKBACK_NUDGE);
+            btEffectTintBattler(
+                state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
         }
 
-        // The blade thrusts up 12 pixels a tick and sinks 6 a tick. While it grows it is added onto
-        // its fading trail and glows; at full height it only lightens it.
+        // The blade thrusts up 12 pixels a tick and sinks 6 a tick. While it
+        // grows it is added onto its fading trail and glows; at full height it
+        // only lightens it.
         if (frame > 7)
         {
             if (frame <= 31)
@@ -104,16 +111,21 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
                 for (i = 0, x = 50; i != 2; i++, x += LIME_COLUMN_WIDTH)
                 {
                     if (i == 0)
-                        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, composite);
-                    else
                         EFFECT_LOAD_BLITTER(
-                            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, composite);
-                    // DEAD: draw[0] is fetched afresh before it is read; the ROM keeps the store.
+                            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, composite);
+                    else
+                        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                                            EFFECT_CLIP_BOUNDS
+                                                | COMPOSITE_FLIP_X,
+                                            composite);
+                    // DEAD: draw[0] is fetched afresh before it is read; the
+                    // ROM keeps the store.
                     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
                     EFFECT_BLITTER(HEAP_SLOT_RAM_CODE)(canvas,
                                                        state->sheet,
                                                        x,
-                                                       UNDEAD_SWORD_FOOT_Y - height,
+                                                       UNDEAD_SWORD_FOOT_Y
+                                                           - height,
                                                        LIME_COLUMN_WIDTH,
                                                        height);
                     syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
@@ -135,9 +147,15 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
                 drawY   = FIXEDtoINT(puff->y);
                 if (picture > UNDEAD_SWORD_PUFF_PICTURES - 1)
                     picture = UNDEAD_SWORD_PUFF_PICTURES - 1;
-                src  = state->sheet + UndeadSwordPuffPictures[picture] + UNDEAD_SWORD_PUFF_SHEET;
+                src  = state->sheet + UndeadSwordPuffPictures[picture]
+                     + UNDEAD_SWORD_PUFF_SHEET;
                 size = UndeadSwordPuffSizes[picture];
-                draw[0](canvas, src, drawX - size / 2, drawY - size / 2, size, size);
+                draw[0](canvas,
+                        src,
+                        drawX - size / 2,
+                        drawY - size / 2,
+                        size,
+                        size);
                 puff->variant++;
                 btParticleAdvanceWithGravity2D(puff, 62, -toFIXED(1) / 8);
             }

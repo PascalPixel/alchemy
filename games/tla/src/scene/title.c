@@ -1,7 +1,8 @@
-// The title: the publisher's and Camelot's logos, the intro, and the starts it leads to, the
-// prologue with Jenna or the game with Felix. TITLE_STORY_CRAWL plays the story crawl a new game
-// opens with, over Vale in the rain, and TITLE_TO_BE_CONTINUED, which nothing reaches, keeps The
-// Broken Seal's Golden Sun logo with "To Be Continued" revealed under it.
+// The title: the publisher's and Camelot's logos, the intro, and the starts it
+// leads to, the prologue with Jenna or the game with Felix. TITLE_STORY_CRAWL
+// plays the story crawl a new game opens with, over Vale in the rain, and
+// TITLE_TO_BE_CONTINUED, which nothing reaches, keeps The Broken Seal's Golden
+// Sun logo with "To Be Continued" revealed under it.
 
 // This unit declares its own form of mnTitleShowCamelotLogo, below.
 #define OWN_mnTitleShowCamelotLogo
@@ -20,13 +21,14 @@ extern Sint16 TitleVramBlock;
 static void   scTitleRevealScreen(Sint32 unused);
 static void   scTitleLoadBackground(void);
 
-// One sprite of the logo's lettering, as syOAMAddSpriteAtDepthClamped queues it.
-// scTitleUpdateSpriteReveal rewrites every entry each tick.
+// One sprite of the logo's lettering, as syOAMAddSpriteAtDepthClamped queues
+// it. scTitleUpdateSpriteReveal rewrites every entry each tick.
 typedef struct TITLE_SPR
 {
-    // [0] the queue link the depth queue writes; [1] OAM attribute 0 (y, mode and shape) in the low
-    // half and attribute 1 (x) in the high half; [2] attribute 2 (the tile, and the palette).
-    Uint32 attribute[3];
+    Uint32 attribute[3]; // [0] the queue link the depth queue writes; [1] OAM
+                         // attribute 0 (y, mode and shape) in the low half and
+                         // attribute 1 (x) in the high half; [2] attribute 2
+                         // (the tile, and the palette).
 } TITLE_SPR;
 
 // Unused: nothing reads these bytes.
@@ -66,7 +68,8 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// The title calls the Camelot logo with an argument it does not take, and ignores what it returns.
+// The title calls the Camelot logo with an argument it does not take, and
+// ignores what it returns.
 void   mnTitleShowCamelotLogo(Sint32 unused);
 
 // The overlay's initialize entry, which plays what the entrance asks for.
@@ -79,7 +82,8 @@ Sint32 scInit(void)
         fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
         fdScriptPlaySound(MUS_TITLE_AFTER_PROLOGUE);
         scTitleRevealScreen(0);
-        // After 120 ticks, the logo waits up to 3600 ticks (a minute) for a key press.
+        // After 120 ticks, the logo waits up to 3600 ticks (a minute) for a key
+        // press.
         sySynch(120);
         for (waitTicks = 0; waitTicks < 3600; waitTicks++)
         {
@@ -111,8 +115,9 @@ Sint32 scInit(void)
             fdScriptPlaySound(MUS_SILENCE);
             mnTitleShowPublisherLogo(0);
             mnTitleShowCamelotLogo(0);
-            // With no save file the intro is skipped. Left alone, the title fades out and the logos
-            // play again after two seconds, or a key press.
+            // With no save file the intro is skipped. Left alone, the title
+            // fades out and the logos play again after two seconds, or a key
+            // press.
             if (mnSaveScanFileSummaries() > 0)
             {
                 fdScriptPlaySound(MUS_MAIN_THEME_TITLE);
@@ -144,7 +149,8 @@ Sint32 scInit(void)
             scFieldWindowColorApply(MainRoutineStateWork.windowHue,
                                     MainRoutineStateWork.windowBrightness);
             gmPartySetLeaderJenna();
-            fdScriptSetDestination(SCENE_VENUS_LIGHTHOUSE, VENUS_LIGHTHOUSE_FROM_TITLE);
+            fdScriptSetDestination(SCENE_VENUS_LIGHTHOUSE,
+                                   VENUS_LIGHTHOUSE_FROM_TITLE);
         }
         if (MainRoutineStateWork.entrance == TITLE_FROM_IDEJIMA)
         {
@@ -181,24 +187,30 @@ void scTitleLoadSprites(Sint32 unused)
     Uint8           *decodedSprites;
     volatile Sint32 *dma3;
 
-    // The decoded data opens with its 16-colour palette, then 40 4-bit tiles of lettering.
-    decodedSprites = syHeapAllocateEWRAM(PALETTE_COLORS * 2 + 40 * TILE_SIZE_4BPP);
+    // The decoded data opens with its 16-colour palette, then 40 4-bit tiles of
+    // lettering.
+    decodedSprites =
+        syHeapAllocateEWRAM(PALETTE_COLORS * 2 + 40 * TILE_SIZE_4BPP);
     if (TitleVramBlock == -1)
         TitleVramBlock = syVRAMCacheFindFreeEntry();
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_TO_BE_CONTINUED), decodedSprites);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_TO_BE_CONTINUED),
+                         decodedSprites);
     syDMAXCopy(decodedSprites,
                (void *)&OBJ_PLTT_COLOR(TO_BE_CONTINUED_PALETTE, 0),
                DMA_COPY_WORDS(PALETTE_COLORS / 2),
                REG_DMA3);
-    syVRAMCacheLoad(TitleVramBlock, 40 * TILE_SIZE_4BPP, decodedSprites + PALETTE_COLORS * 2);
+    syVRAMCacheLoad(TitleVramBlock,
+                    40 * TILE_SIZE_4BPP,
+                    decodedSprites + PALETTE_COLORS * 2);
     dma3 = (volatile Sint32 *)REG_DMA3;
     while (dma3[2] & DMA_BUSY)
         ;
     syHeapRelease(decodedSprites);
 }
 
-// The event that queues the logo's lettering sprites each tick, revealing them from the left: those
-// the reveal has reached are queued, the two newest only on even ticks.
+// The event that queues the logo's lettering sprites each tick, revealing them
+// from the left: those the reveal has reached are queued, the two newest only
+// on even ticks.
 void scTitleUpdateSpriteReveal(void)
 {
     Uint32    *attributes;
@@ -208,7 +220,8 @@ void scTitleUpdateSpriteReveal(void)
     Sint32     revealAge;
     Sint32     screenX;
 
-    // One row of 18 semi-transparent sprites of 8 by 16 pixels at y 136 and x 88 to 224.
+    // One row of 18 semi-transparent sprites of 8 by 16 pixels at y 136 and x
+    // 88 to 224.
     sprite     = TitleSprites;
     attributes = TitleSprites[0].attribute;
     tileIndex  = VramCacheEntries[TitleVramBlock].offset >> 5;
@@ -218,12 +231,13 @@ void scTitleUpdateSpriteReveal(void)
 
         screenX        = 232 - (18 - column) * 8;
 #if FIX_POINTER_OUTSIDE_OBJECT
-        // Stay inside each sprite's three-word array instead of walking into the next struct.
+        // Stay inside each sprite's three-word array instead of walking into
+        // the next struct.
         attributes = TitleSprites[column].attribute;
 #endif
         *attributes++ = 0;
-        *attributes++ =
-            OBJ_X(screenX) | screenY | OBJ_SIZE_8X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
+        *attributes++ = OBJ_X(screenX) | screenY | OBJ_SIZE_8X16
+                      | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
         *attributes++ = OBJ_PALETTE(TO_BE_CONTINUED_PALETTE) | tileIndex;
         revealAge     = TitleRevealTick / 2 - column;
         if (revealAge < 0)
@@ -237,8 +251,8 @@ void scTitleUpdateSpriteReveal(void)
     TitleRevealTick++;
 }
 
-// Shows the Golden Sun logo for TITLE_TO_BE_CONTINUED: its "To Be Continued" lettering is revealed
-// from the left while the logo brightens out of black.
+// Shows the Golden Sun logo for TITLE_TO_BE_CONTINUED: its "To Be Continued"
+// lettering is revealed from the left while the logo brightens out of black.
 static void scTitleRevealScreen(Sint32 unused)
 {
     Sint32 brightnessStep;
@@ -248,23 +262,29 @@ static void scTitleRevealScreen(Sint32 unused)
     TitleRevealTick = 0;
     scTitleLoadSprites(0);
     sySetEvent(scTitleUpdateSpriteReveal, EVENT_PASS_TICK);
-    // Show BG0, BG2 and the sprites. BG1 to BG3 start fully darkened, so the logo on BG2 is black;
-    // the semi-transparent lettering is blended onto the layers under it at full weight.
+    // Show BG0, BG2 and the sprites. BG1 to BG3 start fully darkened, so the
+    // logo on BG2 is black; the semi-transparent lettering is blended onto the
+    // layers under it at full weight.
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
-                        DISPCNT_OBJ_ON | DISPCNT_BG2_ON | DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP,
+                        DISPCNT_OBJ_ON | DISPCNT_BG2_ON | DISPCNT_BG0_ON
+                            | DISPCNT_OBJ_1D_MAP,
                         IO_WRITE_HALFWORD);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDCNT,
-                        BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_DARKEN
-                            | BLDCNT_TGT2_BG0 | BLDCNT_TGT2_BG1 | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3
-                            | BLDCNT_TGT2_BD,
+                        BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3
+                            | BLDCNT_EFFECT_DARKEN | BLDCNT_TGT2_BG0
+                            | BLDCNT_TGT2_BG1 | BLDCNT_TGT2_BG2
+                            | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BD,
                         IO_WRITE_HALFWORD);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDY, BLEND_FADE_MAX, IO_WRITE_HALFWORD);
-    IO_WRITE_QUEUE_PUSH(
-        (Uint32)&REG_BLDALPHA, BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX), IO_WRITE_HALFWORD);
+    IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA,
+                        BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX),
+                        IO_WRITE_HALFWORD);
     fdScriptWait(120);
     for (brightnessStep = 0; brightnessStep <= BLEND_FADE_MAX; brightnessStep++)
     {
-        IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDY, BLEND_FADE_MAX - brightnessStep, IO_WRITE_HALFWORD);
+        IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDY,
+                            BLEND_FADE_MAX - brightnessStep,
+                            IO_WRITE_HALFWORD);
         sySynch(3);
     }
     FieldStateWork->transition      = 0;
@@ -274,9 +294,9 @@ static void scTitleRevealScreen(Sint32 unused)
     FieldStateWork->transitionFrame = 60;
 }
 
-// Puts the Golden Sun logo on BG2: its palette, its 600 tiles decoded and copied to VRAM, a 30 by
-// 20 tilemap of them in order with two blank tiles closing each 32-tile row, and every layer's
-// scroll cleared.
+// Puts the Golden Sun logo on BG2: its palette, its 600 tiles decoded and
+// copied to VRAM, a 30 by 20 tilemap of them in order with two blank tiles
+// closing each 32-tile row, and every layer's scroll cleared.
 static void scTitleLoadBackground(void)
 {
     Uint8     *encodedGraphics;
@@ -294,7 +314,10 @@ static void scTitleLoadBackground(void)
     BgScrollWork[2].y = 0;
     blankTile         = LOGO_BLANK_TILE;
     encodedGraphics   = syResourceGetTableEntry(resourceId);
-    syDMAXCopy(encodedGraphics, (void *)BG_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2), REG_DMA3);
+    syDMAXCopy(encodedGraphics,
+               (void *)BG_PLTT,
+               DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2),
+               REG_DMA3);
     encodedGraphics += LOGO_PALETTE_COLORS * 2;
     scFieldDecompressTaggedLZ(encodedGraphics, RamMapMetatileBuffer);
     syDMAXCopy((void *)RamMapMetatileBuffer,
@@ -318,7 +341,8 @@ static void scTitleLoadBackground(void)
         bgScroll++;
     }
     syDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
-    ((MAP_STATE *)RamHeapSlots->mapGrid)->dispcnt = DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
+    ((MAP_STATE *)RamHeapSlots->mapGrid)->dispcnt =
+        DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
 }
 
 #include "shared/scene_entrances_mapless.c"

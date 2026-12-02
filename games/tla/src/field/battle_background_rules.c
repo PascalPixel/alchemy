@@ -1,11 +1,12 @@
-// The battle background of each scene (fdBattleBackgroundSelectForMap). Where the party restarts
-// after a defeat and where the ship waits is return_rules.s, linked before this.
+// The battle background of each scene (fdBattleBackgroundSelectForMap). Where
+// the party restarts after a defeat and where the ship waits is return_rules.s,
+// linked before this.
 
 #include "field/scene_tables.h"
 #include "field/script_commands.h"
 
-// A backdrop's row in SceneBattleBackgroundRules: its resource number with bit 31 set, before the
-// scenes that take it.
+// A backdrop's row in SceneBattleBackgroundRules: its resource number with bit
+// 31 set, before the scenes that take it.
 #define BATTLE_BACKGROUND(resource) (Sint32)(0x80000000 + (resource))
 
 // clang-format off

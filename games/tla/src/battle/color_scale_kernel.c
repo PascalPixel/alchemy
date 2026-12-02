@@ -1,13 +1,17 @@
-// The BGR555 palette scaling kernel, compiled as ARM code: btColorBufferScale (color_scale.s)
-// copies it to the stack and runs it there, entered in Thumb through ColorBufferScaleKernelCode.
+// The BGR555 palette scaling kernel, compiled as ARM code: btColorBufferScale
+// (color_scale.s) copies it to the stack and runs it there, entered in Thumb
+// through ColorBufferScaleKernelCode.
 
 #include "types.h"
 #include "system/asm.h"
 #include "system/definitions.h"
 
-// Scales count BGR555 colours from source into destination by scale / 256, at most 1.0, masking
-// each channel in place.
-Sint32 btColorBufferScaleArm(const Uint16 *source, Uint16 *destination, Sint32 scale, Sint32 count)
+// Scales count BGR555 colours from source into destination by scale / 256, at
+// most 1.0, masking each channel in place.
+Sint32 btColorBufferScaleArm(const Uint16 *source,
+                             Uint16       *destination,
+                             Sint32        scale,
+                             Sint32        count)
 {
     Sint32 level;
     ASM_REGISTER(Uint32 greenBits, "r6");

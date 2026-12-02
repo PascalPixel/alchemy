@@ -1,5 +1,6 @@
-// The Suhalla Gate, in the prologue: Jenna and Kraden cross it on their way to Idejima, while Alex
-// holds back the soldiers behind them. Its three rooms share this overlay:
+// The Suhalla Gate, in the prologue: Jenna and Kraden cross it on their way to
+// Idejima, while Alex holds back the soldiers behind them. Its three rooms
+// share this overlay:
 //
 // - The road past the gate (SceneIdSuhallaGateRoad), coming from the Venus
 //   Lighthouse in the east, where a Ruffian spots the two and fights them
@@ -8,13 +9,14 @@
 // - The cliffs (SceneIdSuhallaGateCliffs), whose two vines lead down to the
 //   crevice where three Ruffians wait in ambush
 //   (scSuhallaGateRuffiansAmbushParty).
-// - The cave beyond the crevice (SceneIdGatewayCave), where a
-//   Punch Ant jumps out at the two on the way to the Psynergy Stone
+// - The cave beyond the crevice (SceneIdGatewayCave), where a Punch Ant jumps
+//   out at the two on the way to the Psynergy Stone
 //   (scSuhallaGatePunchAntJumpsOut), and whose far end leads to Idejima.
 //
-// Every battle sends the party back to ENTRANCE_AFTER_SUHALLA_GATE_BATTLE in its room, and a lost
-// one to the Venus Lighthouse's entrance (VENUS_LIGHTHOUSE_ENTRANCE_AFTER_DEFEAT). Back from each,
-// its flag set, the beaten Ruffians lie where they fell.
+// Every battle sends the party back to ENTRANCE_AFTER_SUHALLA_GATE_BATTLE in
+// its room, and a lost one to the Venus Lighthouse's entrance
+// (VENUS_LIGHTHOUSE_ENTRANCE_AFTER_DEFEAT). Back from each, its flag set, the
+// beaten Ruffians lie where they fell.
 #include "item_ids.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
@@ -24,17 +26,20 @@
 #include "scene/scene.h"
 #include "text/msg_ids.h"
 
-// Set as the party comes back from beating the Ruffian on the road; he then lies beaten by it.
+// Set as the party comes back from beating the Ruffian on the road; he then
+// lies beaten by it.
 #define FLAG_SUHALLA_GATE_RUFFIAN_BEATEN   0x894
-// Set as the party comes back from beating the three Ruffians at the crevice; they then lie beaten
-// before it.
+// Set as the party comes back from beating the three Ruffians at the crevice;
+// they then lie beaten before it.
 #define FLAG_SUHALLA_GATE_AMBUSH_BEATEN    0x895
-// Set once Kraden has talked over the Punch Ant's battle; the cave's Punch Ant then stays away.
+// Set once Kraden has talked over the Punch Ant's battle; the cave's Punch Ant
+// then stays away.
 #define FLAG_SUHALLA_GATE_PUNCH_ANT_BEATEN 0x896
 // Set once the chest on the cliffs, at metatile (10, 22), has given its Mint.
 #define FLAG_SUHALLA_GATE_MINT             0xfb4
 
-// The entrance each room's battle sends the party back to, 99 in each of the three.
+// The entrance each room's battle sends the party back to, 99 in each of the
+// three.
 #define ENTRANCE_AFTER_SUHALLA_GATE_BATTLE 99
 
 // The road's one placed actor.
@@ -47,15 +52,16 @@ typedef enum SUHALLA_GATE_ROAD_ACTOR_ID
 // The cliffs' placed actors.
 typedef enum SUHALLA_GATE_CLIFFS_ACTOR_ID
 {
-    // Five sprouts (SPRITE_SPROUT, the sprout Growth grows), with no collision, each drawn half or
-    // fully grown as the party enters.
-    ACTOR_FIRST_SPROUT = ACTOR_FIRST_PLACED,
+    ACTOR_FIRST_SPROUT = ACTOR_FIRST_PLACED, // Five sprouts (SPRITE_SPROUT, the
+                                             // sprout Growth grows), with no
+                                             // collision, each drawn half or
+                                             // fully grown as the party enters.
     // The three Ruffians of the ambush, west to east as they line up.
     ACTOR_WEST_RUFFIAN = ACTOR_FIRST_PLACED + 5,
     ACTOR_MIDDLE_RUFFIAN,
     ACTOR_EAST_RUFFIAN,
-    // Kraden, who jumps out from behind Jenna to point the way.
-    ACTOR_CLIFFS_KRADEN
+    ACTOR_CLIFFS_KRADEN // Kraden, who jumps out from behind Jenna to point the
+                        // way.
 } SUHALLA_GATE_CLIFFS_ACTOR_ID;
 
 // The cave's placed actors.
@@ -65,7 +71,8 @@ typedef enum SUHALLA_GATE_CAVE_ACTOR_ID
     ACTOR_CAVE_KRADEN
 } SUHALLA_GATE_CAVE_ACTOR_ID;
 
-// SPRITE_SPROUT's animations as the sprouts here stand, half grown or fully grown.
+// SPRITE_SPROUT's animations as the sprouts here stand, half grown or fully
+// grown.
 enum
 {
     SPROUT_ANIMATION_HALF_GROWN = 3,
@@ -75,21 +82,23 @@ enum
 // The metatiles that run the rooms' scripts.
 typedef enum SUHALLA_GATE_METATILE
 {
-    // The door in the rock at the road's west end, metatile (8, 18), holding the number of the exit
-    // it leads by.
-    ROAD_DOOR_METATILE             = 3,
-    // The road's metatiles (29, 21), (30, 21) and (30, 22), where the Ruffian spots the party.
-    RUFFIAN_SPOTS_PARTY_METATILE   = 20,
-    // Unused: no metatile of the road's map holds it.
-    ROAD_UNUSED_METATILE           = 12,
-    // On the cliffs, metatiles (31, 54), (32, 54) and (31, 55), away from the crevice, where Kraden
-    // calls Jenna back.
-    KRADEN_POINTS_THE_WAY_METATILE = 21,
-    // The cliffs' chest, metatile (10, 22).
-    CLIFFS_CHEST_METATILE          = 100,
-    // On the way to the Psynergy Stone, metatiles (31, 26) to (33, 29), where the Punch Ant jumps
-    // out.
-    PUNCH_ANT_METATILE             = 22,
+    ROAD_DOOR_METATILE             = 3,   // The door in the rock at the road's
+                                          // west end, metatile (8, 18), holding
+                                          // the number of the exit it leads by.
+    RUFFIAN_SPOTS_PARTY_METATILE   = 20,  // The road's metatiles (29, 21), (30,
+                                          // 21) and (30, 22), where the Ruffian
+                                          // spots the party.
+    ROAD_UNUSED_METATILE           = 12,  // Unused: no metatile of the road's
+                                          // map holds it.
+    KRADEN_POINTS_THE_WAY_METATILE = 21,  // On the cliffs, metatiles (31, 54),
+                                          // (32, 54) and (31, 55), away from
+                                          // the crevice, where Kraden calls
+                                          // Jenna back.
+    CLIFFS_CHEST_METATILE          = 100, // The cliffs' chest, metatile (10,
+                                          // 22).
+    PUNCH_ANT_METATILE             = 22,  // On the way to the Psynergy Stone,
+                                          // metatiles (31, 26) to (33, 29),
+                                          // where the Punch Ant jumps out.
     // Unused: no metatile of the cave's map holds it.
     CAVE_UNUSED_METATILE           = 23
 } SUHALLA_GATE_METATILE;
@@ -107,8 +116,9 @@ extern CUE            SuhallaGateRoadCues[];
 extern CUE            SuhallaGateCliffsCues[];
 extern CUE            SuhallaGateCaveCues[];
 
-// Unused: talking to the west Ruffian at the crevice would start a battle with the Djinni Dew, but
-// his own line, "Maybe I should have eaten a bigger breakfast.", always answers first.
+// Unused: talking to the west Ruffian at the crevice would start a battle with
+// the Djinni Dew, but his own line, "Maybe I should have eaten a bigger
+// breakfast.", always answers first.
 void                  scSuhallaGateFightDew(void)
 {
     fdRequestDjinnBattle(ACTOR_WEST_RUFFIAN, DJINNI_DEW);
@@ -165,8 +175,10 @@ void scSuhallaGateSetUpRoad(void)
     if (fdScriptGetFlag(FLAG_SUHALLA_GATE_RUFFIAN_BEATEN))
     {
         fdActorSetPos(ACTOR_ROAD_RUFFIAN, 456, 312);
-        fdActorFallOverWithAnimationById(ACTOR_ROAD_RUFFIAN, FACING_SOUTH, ANIM_STILL);
-        fdActorSetMovementType(fdActorGetById(ACTOR_ROAD_RUFFIAN), MOVEMENT_TYPE_SQUASH);
+        fdActorFallOverWithAnimationById(
+            ACTOR_ROAD_RUFFIAN, FACING_SOUTH, ANIM_STILL);
+        fdActorSetMovementType(fdActorGetById(ACTOR_ROAD_RUFFIAN),
+                               MOVEMENT_TYPE_SQUASH);
     }
 }
 
@@ -206,8 +218,8 @@ void scSuhallaGateSetUpCave(void)
         scSuhallaGateAfterPunchAntBattle();
 }
 
-// Suhalla Gate's setup for each of its rooms: the road by the house, the cliffs of the ambush, and
-// the cave of the Psynergy Stone.
+// Suhalla Gate's setup for each of its rooms: the road by the house, the cliffs
+// of the ambush, and the cave of the Psynergy Stone.
 Sint32 scInit(void)
 {
     FIELD_STATE *state;
@@ -225,18 +237,20 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Unused: copies the cliffs' metatile as their set-up does, and sets FLAG_SHIP_CAN_SAIL, which the
-// Lemurian Ship's deck sets once the party can sail it; no cue runs it.
+// Unused: copies the cliffs' metatile as their set-up does, and sets
+// FLAG_SHIP_CAN_SAIL, which the Lemurian Ship's deck sets once the party can
+// sail it; no cue runs it.
 UNUSED void scSuhallaGateOpenCliffsMetatile(void)
 {
     fdMapGridCopyMetatileAttributes(108, 38, 1, 1, 102, 56);
     fdScriptSetFlag(FLAG_SHIP_CAN_SAIL);
 }
 
-// Walking into the door in the rock at the road's west end, metatile (8, 18), the door opens and
-// the screen fades out with the leader still standing before it; the party comes out on the cliffs.
-// The code walks `ACTOR_ISAAC` in through the doorway, as The Broken Seal's doors walk their
-// leader, but here Jenna leads and Isaac is not on stage, so nobody is seen to go in.
+// Walking into the door in the rock at the road's west end, metatile (8, 18),
+// the door opens and the screen fades out with the leader still standing before
+// it; the party comes out on the cliffs. The code walks `ACTOR_ISAAC` in
+// through the doorway, as The Broken Seal's doors walk their leader, but here
+// Jenna leads and Isaac is not on stage, so nobody is seen to go in.
 void scSuhallaGateEnterRockDoor(void)
 {
     Sint32 exit                              = FieldStateWork->stepCue;
@@ -252,8 +266,8 @@ void scSuhallaGateEnterRockDoor(void)
     syImportScriptSetExitRequest(exit);
 }
 
-// Walking out of the cave's far end, metatile (41, 39), Jenna and Kraden leave for Idejima, and
-// Felix becomes the leader again.
+// Walking out of the cave's far end, metatile (41, 39), Jenna and Kraden leave
+// for Idejima, and Felix becomes the leader again.
 void scSuhallaGateLeaveForIdejima(void)
 {
     Sint32 exit                        = FieldStateWork->stepCue;
@@ -268,9 +282,9 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Walking west along the road, metatiles (29, 21) to (30, 22), Jenna and Kraden are spotted by a
-// Ruffian: "Waahhh! It's them!" He looks for Alex, decides he can handle "some girl and her
-// grandpa", and fights them.
+// Walking west along the road, metatiles (29, 21) to (30, 22), Jenna and Kraden
+// are spotted by a Ruffian: "Waahhh! It's them!" He looks for Alex, decides he
+// can handle "some girl and her grandpa", and fights them.
 void scSuhallaGateRuffianSpotsParty(void)
 {
     fdScriptStart();
@@ -280,7 +294,8 @@ void scSuhallaGateRuffianSpotsParty(void)
     fdCameraMoveTo(456, CAMERA_KEEP, 280, 1);
     fdCameraWaitForArrival();
     fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
     fdScriptWait(10);
     fdActorJump(ACTOR_ROAD_RUFFIAN, 6, 20);
     fdScriptWait(20);
@@ -299,7 +314,8 @@ void scSuhallaGateRuffianSpotsParty(void)
     // "Who cares! I can handle some girl and her grandpa!"
     fdScriptShowMessageThenWait(ACTOR_ROAD_RUFFIAN, 0, 10);
     fdActorWalkToAndWait(ACTOR_ROAD_RUFFIAN, 456, 312);
-    fdScriptSetAfterBattleDestination(SCENE_SUHALLA_GATE_ROAD, ENTRANCE_AFTER_SUHALLA_GATE_BATTLE);
+    fdScriptSetAfterBattleDestination(SCENE_SUHALLA_GATE_ROAD,
+                                      ENTRANCE_AFTER_SUHALLA_GATE_BATTLE);
     fdScriptSetDefeatDestination(SCENE_VENUS_LIGHTHOUSE_ENTRANCE,
                                  VENUS_LIGHTHOUSE_ENTRANCE_AFTER_DEFEAT);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
@@ -307,9 +323,10 @@ void scSuhallaGateRuffianSpotsParty(void)
     fdScriptEnd();
 }
 
-// Trying to enter the crevice below the cliffs' vines, metatile (38, 57), Jenna steps up to it and
-// backs away as three Ruffians step out of it one by one: "Ha! That was a good idea, waiting here
-// for 'em!" Then they fight her and Kraden.
+// Trying to enter the crevice below the cliffs' vines, metatile (38, 57), Jenna
+// steps up to it and backs away as three Ruffians step out of it one by one:
+// "Ha! That was a good idea, waiting here for 'em!" Then they fight her and
+// Kraden.
 void scSuhallaGateRuffiansAmbushParty(void)
 {
     MAIN_ROUTINE_STATE *state;
@@ -365,9 +382,12 @@ void scSuhallaGateFightPunchAnt(void)
     fdActorJump(ACTOR_PUNCH_ANT, 4, 0);
     owner = fdActorGetById(MainRoutineStateWork.leaderActorId);
     if (owner != NULL)
-        fdActorSetDestination(ACTOR_PUNCH_ANT, owner->x.part[0].integer, owner->z.part[0].integer);
+        fdActorSetDestination(ACTOR_PUNCH_ANT,
+                              owner->x.part[0].integer,
+                              owner->z.part[0].integer);
     fdScriptWait(20);
-    fdScriptSetAfterBattleDestination(SCENE_GATEWAY_CAVE, ENTRANCE_AFTER_SUHALLA_GATE_BATTLE);
+    fdScriptSetAfterBattleDestination(SCENE_GATEWAY_CAVE,
+                                      ENTRANCE_AFTER_SUHALLA_GATE_BATTLE);
     fdScriptSetDefeatDestination(SCENE_VENUS_LIGHTHOUSE_ENTRANCE,
                                  VENUS_LIGHTHOUSE_ENTRANCE_AFTER_DEFEAT);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
@@ -375,8 +395,9 @@ void scSuhallaGateFightPunchAnt(void)
     fdScriptEnd();
 }
 
-// On the way to the Psynergy Stone, metatiles (31, 26) to (33, 29), a Punch Ant jumps out from the
-// south-west; Jenna turns to it with a start, and it hops up to her and attacks.
+// On the way to the Psynergy Stone, metatiles (31, 26) to (33, 29), a Punch Ant
+// jumps out from the south-west; Jenna turns to it with a start, and it hops up
+// to her and attacks.
 void scSuhallaGatePunchAntJumpsOut(void)
 {
     fdScriptStart();
@@ -384,8 +405,9 @@ void scSuhallaGatePunchAntJumpsOut(void)
     fdActorSetPos(ACTOR_PUNCH_ANT, 472, 480);
     fdScriptWait(16);
     fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_PUNCH_ANT, 0);
-    scFieldActorShowEmote(
-        MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    scFieldActorShowEmote(MainRoutineStateWork.leaderActorId,
+                          EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                          0);
     fdCameraFollowActor(ACTOR_PUNCH_ANT, 1);
     fdCameraWaitForArrival();
     fdActorJump(ACTOR_PUNCH_ANT, 4, 0);
@@ -402,8 +424,9 @@ void scSuhallaGatePunchAntJumpsOut(void)
     scSuhallaGateFightPunchAnt();
 }
 
-// Unused: the Punch Ant would jump out as in scSuhallaGatePunchAntJumpsOut, but with Jenna first
-// stepping aside and the ant hopping further east after her; no spot in the cave sets it off.
+// Unused: the Punch Ant would jump out as in scSuhallaGatePunchAntJumpsOut, but
+// with Jenna first stepping aside and the ant hopping further east after her;
+// no spot in the cave sets it off.
 void scSuhallaGatePunchAntJumpsOutAsLeaderStepsAside(void)
 {
     Sint32 emote, ticks;
@@ -435,8 +458,8 @@ void scSuhallaGatePunchAntJumpsOutAsLeaderStepsAside(void)
     scSuhallaGateFightPunchAnt();
 }
 
-// Back from the Punch Ant's battle, Kraden finds the fight invigorating: "My! That was
-// invigorating!" Then he falls in behind Jenna again.
+// Back from the Punch Ant's battle, Kraden finds the fight invigorating: "My!
+// That was invigorating!" Then he falls in behind Jenna again.
 void scSuhallaGateAfterPunchAntBattle(void)
 {
     ACTOR *leader;
@@ -454,7 +477,8 @@ void scSuhallaGateAfterPunchAntBattle(void)
     fdScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_CAVE_KRADEN, 2);
     fdScriptWait(20);
-    // "I never knew fighting could be so fun! Ah, but we'd better get on to the peninsula..."
+    // "I never knew fighting could be so fun! Ah, but we'd better get on to the
+    // peninsula..."
     fdScriptShowMessageThenWait(ACTOR_CAVE_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdScriptWait(30);
@@ -462,17 +486,18 @@ void scSuhallaGateAfterPunchAntBattle(void)
     fdActorSetAnimation(ACTOR_CAVE_KRADEN, ANIM_WALK);
     leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     if (leader)
-        fdActorSetDestination(
-            ACTOR_CAVE_KRADEN, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(ACTOR_CAVE_KRADEN,
+                              leader->x.part[0].integer,
+                              leader->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_CAVE_KRADEN);
     fdActorSetPos(ACTOR_CAVE_KRADEN, 0, 0);
     fdScriptWait(10);
     fdScriptEnd();
 }
 
-// Walking onto metatiles (31, 54), (32, 54) or (31, 55) on the cliffs, away from the crevice,
-// Kraden jumps out of the party beside Jenna: "Not that way, Jenna! The meeting spot is down this
-// way." She steps back east.
+// Walking onto metatiles (31, 54), (32, 54) or (31, 55) on the cliffs, away
+// from the crevice, Kraden jumps out of the party beside Jenna: "Not that way,
+// Jenna! The meeting spot is down this way." She steps back east.
 void scSuhallaGatePointToMeetingSpot(void)
 {
     ACTOR *leader;
@@ -482,14 +507,16 @@ void scSuhallaGatePointToMeetingSpot(void)
     fdScriptSetMessageId((Sint32)&MsgNotThatWay);
     fdActorLaunchFromLeader(ACTOR_CLIFFS_KRADEN, -16, 0, FACING_EAST);
     fdActorWaitForMoveById(ACTOR_CLIFFS_KRADEN);
-    // "Not that way, Jenna! The meeting spot is down this way." "We must climb down here and go
-    // into that cave."
-    fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_CLIFFS_KRADEN, 0, 10);
+    // "Not that way, Jenna! The meeting spot is down this way." "We must climb
+    // down here and go into that cave."
+    fdScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_LEFT | ACTOR_CLIFFS_KRADEN, 0, 10);
     fdActorSetAnimation(ACTOR_CLIFFS_KRADEN, ANIM_WALK);
     leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     if (leader)
-        fdActorSetDestination(
-            ACTOR_CLIFFS_KRADEN, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(ACTOR_CLIFFS_KRADEN,
+                              leader->x.part[0].integer,
+                              leader->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_CLIFFS_KRADEN);
     fdActorSetPos(ACTOR_CLIFFS_KRADEN, 0, 0);
     fdScriptWait(10);
@@ -671,7 +698,9 @@ CUE SuhallaGateRoadCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, SUHALLA_GATE_ROAD_TO_SUHALLA_GATE_CLIFFS_A},
     {CUE_EXIT, 4, CONDITION_ALWAYS, SUHALLA_GATE_ROAD_TO_SUHALLA_GATE_CLIFFS_B},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, SUHALLA_GATE_ROAD_TO_VENUS_LIGHTHOUSE_ENTRANCE_EAST},
+    {CUE_EXIT,
+     5, CONDITION_ALWAYS,
+     SUHALLA_GATE_ROAD_TO_VENUS_LIGHTHOUSE_ENTRANCE_EAST},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      ROAD_DOOR_METATILE, CONDITION_ALWAYS,
      SCRIPT_REF(scSuhallaGateEnterRockDoor)},
@@ -679,7 +708,9 @@ CUE SuhallaGateRoadCues[] = {
      RUFFIAN_SPOTS_PARTY_METATILE, FLAG_SUHALLA_GATE_RUFFIAN_BEATEN,
      SCRIPT_REF(scSuhallaGateRuffianSpotsParty)},
     // Unused: no metatile of the road's map runs it.
-    {CUE_STEP, ROAD_UNUSED_METATILE, CONDITION_ALWAYS, SCRIPT_REF(scSuhallaGatePointToMeetingSpot)},
+    {CUE_STEP,
+     ROAD_UNUSED_METATILE, CONDITION_ALWAYS,
+     SCRIPT_REF(scSuhallaGatePointToMeetingSpot)},
     {CUE_TALK, ACTOR_ROAD_RUFFIAN, CONDITION_ALWAYS, MSGNO(MsgOoooogMaybeI)},
     {CUE_TABLE_END},
 };
@@ -690,7 +721,9 @@ CUE SuhallaGateCliffsCues[] = {
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT, 4, CONDITION_ALWAYS, SUHALLA_GATE_CLIFFS_TO_SUHALLA_GATE_ROAD_B},
     // The way into the cave, until the ambush is beaten.
-    {CUE_STEP, 5, FLAG_SUHALLA_GATE_AMBUSH_BEATEN, SCRIPT_REF(scSuhallaGateRuffiansAmbushParty)},
+    {CUE_STEP,
+     5, FLAG_SUHALLA_GATE_AMBUSH_BEATEN,
+     SCRIPT_REF(scSuhallaGateRuffiansAmbushParty)},
     {CUE_EXIT, 5, CONDITION_ALWAYS, SUHALLA_GATE_CLIFFS_TO_GATEWAY_CAVE},
     {CUE_STEP,
      KRADEN_POINTS_THE_WAY_METATILE, CONDITION_ALWAYS,
@@ -698,7 +731,9 @@ CUE SuhallaGateCliffsCues[] = {
     {CUE_TALK, ACTOR_WEST_RUFFIAN, CONDITION_ALWAYS, MSGNO(MsgMaybeIShould)},
     {CUE_TALK, ACTOR_MIDDLE_RUFFIAN, CONDITION_ALWAYS, MSGNO(MsgAllRightSo)},
     {CUE_TALK, ACTOR_EAST_RUFFIAN, CONDITION_ALWAYS, MSGNO(MsgOhManThere)},
-    {CUE_TALK, ACTOR_WEST_RUFFIAN, CONDITION_ALWAYS, SCRIPT_REF(scSuhallaGateFightDew)},
+    {CUE_TALK,
+     ACTOR_WEST_RUFFIAN, CONDITION_ALWAYS,
+     SCRIPT_REF(scSuhallaGateFightDew)},
     {EXAMINE_CUE(EXAMINE_CHEST),
      CLIFFS_CHEST_METATILE, FLAG_SUHALLA_GATE_MINT,
      FIND_ITEM(ITEM_MINT)},
@@ -709,7 +744,9 @@ CUE SuhallaGateCaveCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, GATEWAY_CAVE_TO_SUHALLA_GATE_CLIFFS},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, 3},
-    {CUE_STEP, GATEWAY_CAVE_TO_IDEJIMA, CONDITION_ALWAYS, SCRIPT_REF(scSuhallaGateLeaveForIdejima)},
+    {CUE_STEP,
+     GATEWAY_CAVE_TO_IDEJIMA, CONDITION_ALWAYS,
+     SCRIPT_REF(scSuhallaGateLeaveForIdejima)},
     {CUE_STEP,
      PUNCH_ANT_METATILE, FLAG_SUHALLA_GATE_PUNCH_ANT_BEATEN,
      SCRIPT_REF(scSuhallaGatePunchAntJumpsOut)},

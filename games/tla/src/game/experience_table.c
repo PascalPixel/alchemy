@@ -1,5 +1,6 @@
-// Each character's element group, what the data transfer from The Broken Seal copies and hands out,
-// and the experience each character needs for each level. Part of game.c.
+// Each character's element group, what the data transfer from The Broken Seal
+// copies and hands out, and the experience each character needs for each level.
+// Part of game.c.
 
 // Each character's element group, as The Broken Seal has it.
 const Uint8 CharacterElementGroupTable[] = {
@@ -24,13 +25,14 @@ const Uint16 DataTransferFlags[TRANSFERRED_FLAG_COUNT] = {
     FLAG_BROKEN_SEAL_VAULT_WARNED_OF_ESCAPED_THIEVES,
 };
 
-// The percent chance that gmDataTransferGiveDefaultDjinn hands out each of The Broken Seal's seven
-// Djinn of each element, one row per element.
-const Sint16 DataTransferDjinnChances[ELEMENT_COUNT][TRANSFERRED_DJINN_PER_ELEMENT] = {
-    {100, 70, 70, 30, 40, 50, 20},
-    {100, 50, 70, 70, 30, 30, 70},
-    {70,  50, 30, 60, 70, 40, 70},
-    {50,  50, 70, 50, 20, 70, 70},
+// The percent chance that gmDataTransferGiveDefaultDjinn hands out each of The
+// Broken Seal's seven Djinn of each element, one row per element.
+const Sint16 DataTransferDjinnChances[ELEMENT_COUNT]
+                                     [TRANSFERRED_DJINN_PER_ELEMENT] = {
+                                         {100, 70, 70, 30, 40, 50, 20},
+                                         {100, 50, 70, 70, 30, 30, 70},
+                                         {70,  50, 30, 60, 70, 40, 70},
+                                         {50,  50, 70, 50, 20, 70, 70},
 };
 
 // Experience per level, 99 levels for each character in turn.

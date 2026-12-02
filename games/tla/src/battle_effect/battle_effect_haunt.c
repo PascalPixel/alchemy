@@ -5,7 +5,8 @@
 #define HAUNT_SPIRITS   8  // evil spirits drawn around each target
 #define HAUNT_SLOTS     64 // particles reserved for each target
 
-// Evil spirits (SkullSheet's skulls, smeared pink by the ripple) close in on each target in turn.
+// Evil spirits (SkullSheet's skulls, smeared pink by the ripple) close in on
+// each target in turn.
 //
 // Abilities: Haunt.
 void btEffectRunHaunt(BATTLE_EFFECT_PARM *args)
@@ -24,8 +25,9 @@ void btEffectRunHaunt(BATTLE_EFFECT_PARM *args)
     canvas = RamHeapSlots->battleCanvas;
     btEffectStartCanvasLayer(0);
     btResourceLoadAndDecompress(RESOURCE_SKULL_SHEET, state->sheet, 1, 1);
-    syWordsCopyEntry(
-        (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET), SHEET_PALETTE_BYTES);
+    syWordsCopyEntry((void *)BG_PLTT,
+                     syResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET),
+                     SHEET_PALETTE_BYTES);
     btEffectBuildCanvasBlitters(0, draw);
     sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(4));
@@ -53,12 +55,14 @@ void btEffectRunHaunt(BATTLE_EFFECT_PARM *args)
         if (args->side == EFFECT_SIDE_ENEMIES)
         {
             for (i = 0; i != DISPLAY_HEIGHT; i++)
-                *row++ = CANVAS_WAVE_BG2X(toFIXED(6) - sySin((frame + i) * (TRIG_TURN / 32)) * 6);
+                *row++ = CANVAS_WAVE_BG2X(
+                    toFIXED(6) - sySin((frame + i) * (TRIG_TURN / 32)) * 6);
         }
         else
         {
             for (i = 0; i != DISPLAY_HEIGHT; i++)
-                *row++ = CANVAS_WAVE_BG2X(sySin((frame + i) * (TRIG_TURN / 32)) * 6);
+                *row++ =
+                    CANVAS_WAVE_BG2X(sySin((frame + i) * (TRIG_TURN / 32)) * 6);
         }
 
         EFFECT_FOR_EACH_TARGET(k, args)
@@ -73,10 +77,14 @@ void btEffectRunHaunt(BATTLE_EFFECT_PARM *args)
             {
                 syRotX(frame << 9);
                 if (frame == k * 32 + 32)
-                    btEffectTintBattler(args->targets[k], SPRITE_COLOR_WHITE, POSE_DAMAGE, k, 32);
+                    btEffectTintBattler(args->targets[k],
+                                        SPRITE_COLOR_WHITE,
+                                        POSE_DAMAGE,
+                                        k,
+                                        32);
 
-                // Each spirit steps a part of its distance nearer the centre, and is gone once it
-                // arrives.
+                // Each spirit steps a part of its distance nearer the centre,
+                // and is gone once it arrives.
                 for (i = 0; i != HAUNT_SPIRITS; i++)
                 {
                     PARTICLE *spirit = &PARTICLES[k * HAUNT_SLOTS + i];
@@ -90,7 +98,8 @@ void btEffectRunHaunt(BATTLE_EFFECT_PARM *args)
 
                         if (distance != 0)
                         {
-                            btEffectPosProjectPoint((Sint32 *)spirit, &screenPos);
+                            btEffectPosProjectPoint((Sint32 *)spirit,
+                                                    &screenPos);
                             screenPos.x >>= 1;
                             draw[0](canvas,
                                     state->sheet + i % 3 * PICTURE_BYTES(SKULL),
@@ -116,21 +125,22 @@ void btEffectRunHaunt(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-// The spirals: ORBITING_SPIRALS a quarter turn apart, circling ORBITING_SPIRALS_RADIUS pixels out,
-// each target's ORBITING_SPIRALS_INTERVAL ticks after the one before and for ORBITING_SPIRALS_LIFE
-// ticks less one.
+// The spirals: ORBITING_SPIRALS a quarter turn apart, circling
+// ORBITING_SPIRALS_RADIUS pixels out, each target's ORBITING_SPIRALS_INTERVAL
+// ticks after the one before and for ORBITING_SPIRALS_LIFE ticks less one.
 #define ORBITING_SPIRALS               4
 #define ORBITING_SPIRALS_RADIUS        16
 #define ORBITING_SPIRALS_INTERVAL      16
 #define ORBITING_SPIRALS_LIFE          60
-// The canvas's scroll on the party side until the first tick's wave rows replace it, 8 pixels short
-// of NARROW_CANVAS_PARTY_X.
+// The canvas's scroll on the party side until the first tick's wave rows
+// replace it, 8 pixels short of NARROW_CANVAS_PARTY_X.
 #define ORBITING_SPIRALS_PARTY_START_X (NARROW_CANVAS_PARTY_X - 8)
 
-// Unused: no row of AbilityBattleEffects in either game names its kind, and the handler table is
-// reached with no other kind (btEffectRunFromTable), so the player never sees it. Its code draws
-// the spirals about the point 40 pixels above each target, one target after another, turning a
-// 128th of a turn a tick; each target takes its damage pose 32 ticks into its turn.
+// Unused: no row of AbilityBattleEffects in either game names its kind, and the
+// handler table is reached with no other kind (btEffectRunFromTable), so the
+// player never sees it. Its code draws the spirals about the point 40 pixels
+// above each target, one target after another, turning a 128th of a turn a
+// tick; each target takes its damage pose 32 ticks into its turn.
 void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
@@ -148,8 +158,9 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(RESOURCE_SPIRAL_SHEET, state->sheet, 1, 1);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw[0] = RamHeapSlots->ramCode;
-    EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP, BLITTER_MAX);
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
+                        BLITTER_MAX);
     draw[1] = RamHeapSlots->ramCodePaired;
     sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
@@ -163,7 +174,9 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
         offsetX = 0;
     }
 
-    for (frame = 0; frame != (args->targetCount * ORBITING_SPIRALS_INTERVAL) + 48; frame++)
+    for (frame = 0;
+         frame != (args->targetCount * ORBITING_SPIRALS_INTERVAL) + 48;
+         frame++)
     {
         BATTLE_CAMERA *camera;
         Sint32        *row;
@@ -174,13 +187,15 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
         if (args->side == EFFECT_SIDE_ENEMIES)
         {
             for (i = 0; i != DISPLAY_HEIGHT; i++)
-                *row++ = CANVAS_WAVE_BG2X(toFIXED(8) - sySin((frame + i) * (TRIG_TURN / 64)) * 8);
+                *row++ = CANVAS_WAVE_BG2X(
+                    toFIXED(8) - sySin((frame + i) * (TRIG_TURN / 64)) * 8);
         }
         else
         {
             for (i = 0; i != DISPLAY_HEIGHT; i++)
-                *row++ = CANVAS_WAVE_BG2X(sySin((frame + i) * (TRIG_TURN / 64)) * 8)
-                       - (NARROW_CANVAS_PARTY_X << 8);
+                *row++ =
+                    CANVAS_WAVE_BG2X(sySin((frame + i) * (TRIG_TURN / 64)) * 8)
+                    - (NARROW_CANVAS_PARTY_X << 8);
         }
 
         EFFECT_VIEW_FROM_CAMERA(camera);
@@ -190,13 +205,17 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
 
             target = btObjectGetStub(args->targets[member])->object;
             if (frame > member * ORBITING_SPIRALS_INTERVAL
-                && frame < (member * ORBITING_SPIRALS_INTERVAL) + ORBITING_SPIRALS_LIFE)
+                && frame < (member * ORBITING_SPIRALS_INTERVAL)
+                               + ORBITING_SPIRALS_LIFE)
             {
                 Sint32 spin;
 
                 if (frame == (member * ORBITING_SPIRALS_INTERVAL) + 32)
-                    btEffectTintBattler(
-                        args->targets[member], SPRITE_COLOR_NORMAL, POSE_DAMAGE, TINT_KEEP, 0);
+                    btEffectTintBattler(args->targets[member],
+                                        SPRITE_COLOR_NORMAL,
+                                        POSE_DAMAGE,
+                                        TINT_KEEP,
+                                        0);
                 SET_VECTOR(point, target->x, toFIXED(40), target->z);
                 btEffectPosProjectPoint(point, &screen);
 
@@ -206,12 +225,18 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
                     Sint32 y;
                     Sint32 half;
 
-                    spin = frame * (TRIG_TURN / 128) + i * (TRIG_TURN / ORBITING_SPIRALS);
-                    x    = (screen.x + FIXEDtoINT(sySin(spin) * ORBITING_SPIRALS_RADIUS)) + offsetX;
-                    y    = screen.y + FIXEDtoINT(syCos(spin) * ORBITING_SPIRALS_RADIUS);
+                    spin = frame * (TRIG_TURN / 128)
+                         + i * (TRIG_TURN / ORBITING_SPIRALS);
+                    x    = (screen.x
+                            + FIXEDtoINT(sySin(spin) * ORBITING_SPIRALS_RADIUS))
+                         + offsetX;
+                    y    = screen.y
+                         + FIXEDtoINT(syCos(spin) * ORBITING_SPIRALS_RADIUS);
                     half = frame / 16;
                     draw[half & 1](canvas,
-                                   state->sheet + (frame / 4 - half * 4) * PICTURE_BYTES(SPIRAL),
+                                   state->sheet
+                                       + (frame / 4 - half * 4)
+                                             * PICTURE_BYTES(SPIRAL),
                                    x - SPIRAL_WIDTH / 2,
                                    y - SPIRAL_HEIGHT / 2,
                                    SPIRAL_WIDTH,

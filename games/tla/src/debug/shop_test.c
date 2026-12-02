@@ -1,6 +1,7 @@
-// The debug room Shop test, whose people each run a test when talked to: the inn, the sanctum and
-// four shops, Sunshine's forge, the shop and sanctum messages, the party's names, items, Djinn and
-// levels, and the icon and portrait browsers.
+// The debug room Shop test, whose people each run a test when talked to: the
+// inn, the sanctum and four shops, Sunshine's forge, the shop and sanctum
+// messages, the party's names, items, Djinn and levels, and the icon and
+// portrait browsers.
 
 #include "debug/debug.h"
 #include "game/game.h"
@@ -19,12 +20,13 @@
 // The entrance that brings Isaac's party in (gmPartyAddIsaacsParty).
 #define ENTRANCE_WITH_ISAACS_PARTY      99
 
-// Set while Sunshine forges what the party brought him, as Yallam's FLAG_SUNSHINE_FORGING is; here
-// only leaving the room clears it.
+// Set while Sunshine forges what the party brought him, as Yallam's
+// FLAG_SUNSHINE_FORGING is; here only leaving the room clears it.
 #define FLAG_SHOP_TEST_SUNSHINE_FORGING FLAG_SCENE_TEMP(0x00)
 
-// The room's people, numbered in the order of ActorPlacements: the shops' people, then the testers,
-// each named for what talking to it opens (SceneCues).
+// The room's people, numbered in the order of ActorPlacements: the shops'
+// people, then the testers, each named for what talking to it opens
+// (SceneCues).
 typedef enum SHOP_TEST_ACTOR_ID
 {
     ACTOR_INNKEEPER = ACTOR_FIRST_PLACED,
@@ -48,9 +50,10 @@ typedef enum SHOP_TEST_ACTOR_ID
     ACTOR_ITEM_SELECTOR,
     ACTOR_TREASURE,
     ACTOR_DJINN,
-    // Talking to her takes HP and PP and afflicts the party (dbShopTestDamageAndAfflictParty).
-    ACTOR_FORTUNE_TELLER,
-    // Four light bulbs, which do nothing when talked to (dbShopTestNoOperation).
+    ACTOR_FORTUNE_TELLER, // Talking to her takes HP and PP and afflicts the
+                          // party (dbShopTestDamageAndAfflictParty).
+    // Four light bulbs, which do nothing when talked to
+    // (dbShopTestNoOperation).
     ACTOR_LIGHT_BULB_A,
     ACTOR_LIGHT_BULB_B,
     ACTOR_LIGHT_BULB_C,
@@ -87,8 +90,9 @@ void dbShopTestOpenIconBrowser(void);
 void dbShopTestOpenPortraitBrowser(void);
 void dbShopTestNoOperation(void);
 
-// Shows `count` messages from `msg` in turn: each waits 60 ticks, or until A or B is pressed, then
-// types out at once, and the next follows 10 ticks later or on A. B closes the browser.
+// Shows `count` messages from `msg` in turn: each waits 60 ticks, or until A or
+// B is pressed, then types out at once, and the next follows 10 ticks later or
+// on A. B closes the browser.
 void dbShopTestBrowseMessageRange(Sint32 msg, Sint32 count)
 {
     Sint32 i;
@@ -99,13 +103,14 @@ void dbShopTestBrowseMessageRange(Sint32 msg, Sint32 count)
     window = mnPortraitOpenWindow(SPRITE_YOUNG_MAN_IN_GREEN, 0, 0, 0);
     for (i = 0; i < count; i++)
     {
-        // A sample name, item and number for each message to show: Garet, the Shamshir and a number
-        // of six digits.
+        // A sample name, item and number for each message to show: Garet, the
+        // Shamshir and a number of six digits.
         mnMessageArgumentPush(GARET, MESSAGE_ARGUMENT_ACTOR);
         mnMessageArgumentPush(ITEM_SHAMSHIR, MESSAGE_ARGUMENT_ITEM);
         mnMessageArgumentPush(123456, MESSAGE_ARGUMENT_NUMBER);
         mnMessageCloseFinishedWindows();
-        mnMessageOpenWindow(msg, 5, 0, MESSAGE_WINDOW_FIXED_X | MESSAGE_WINDOW_UNREAD);
+        mnMessageOpenWindow(
+            msg, 5, 0, MESSAGE_WINDOW_FIXED_X | MESSAGE_WINDOW_UNREAD);
         ticks = 0;
         if (!(PerWork.data & (KEY_A | KEY_B)))
         {
@@ -149,7 +154,8 @@ done:
     mnWindowClose(window, 2);
 }
 
-// The shop and sanctum message browsers: talking to ACTOR_SANCTUM_MESSAGES and the three after it.
+// The shop and sanctum message browsers: talking to ACTOR_SANCTUM_MESSAGES and
+// the three after it.
 void dbShopTestBrowseWeaponShopMessages(void)
 {
     dbShopTestBrowseMessageRange((Sint32)MsgWeaponShopWelcome, SHOP_MESSAGES);
@@ -170,10 +176,12 @@ void dbShopTestBrowseItemShopMessages(void)
 // Browses the Sanctum's messages.
 void dbShopTestBrowseSanctumMessages(void)
 {
-    dbShopTestBrowseMessageRange((Sint32)MsgWelcomeWearyWanderers, SANCTUM_MESSAGES);
+    dbShopTestBrowseMessageRange((Sint32)MsgWelcomeWearyWanderers,
+                                 SANCTUM_MESSAGES);
 }
 
-// The shops and the inn, each passed the keeper's actor id: Daila's weapon shop.
+// The shops and the inn, each passed the keeper's actor id: Daila's weapon
+// shop.
 void dbShopTestOpenWeaponShop(Sint32 keeper)
 {
     mnShopRun(SHOP_DAILA_WEAPONS, keeper);
@@ -209,8 +217,8 @@ void dbShopTestOpenSanctum(Sint32 keeper)
     mnSanctumRun(keeper);
 }
 
-// Sunshine, as in Yallam (scYallamRoomsTalkToSunshine) without his walk to the anvil: while
-// FLAG_FORGE_OPEN is set he forges what the party brings.
+// Sunshine, as in Yallam (scYallamRoomsTalkToSunshine) without his walk to the
+// anvil: while FLAG_FORGE_OPEN is set he forges what the party brings.
 void dbShopTestTalkToSunshine(Sint32 actor)
 {
     Sint32 msg;
@@ -236,7 +244,8 @@ void dbShopTestTalkToSunshine(Sint32 actor)
     else if (fdScriptGetFlag(FLAG_SHOP_TEST_SUNSHINE_FORGING))
     {
         fdScriptSetMessageId((Sint32)MsgICanTWait);
-        // "I can't wait to see what I'm going to wind up making with this......"
+        // "I can't wait to see what I'm going to wind up making with
+        // this......"
         fdScriptShowMessageAndWait(actor, 0);
     }
     else if (mnForgeGetItem())
@@ -254,7 +263,8 @@ void dbShopTestTalkToSunshine(Sint32 actor)
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
         {
             fdScriptSetMessageId(msg + 1);
-            // "Well, look at that! You went to get some raw materials for me..."
+            // "Well, look at that! You went to get some raw materials for
+            // me..."
             fdScriptShowMessageAndWait(actor, 0);
             mnForgeRun(actor);
             if (mnForgeGetItem())
@@ -263,26 +273,29 @@ void dbShopTestTalkToSunshine(Sint32 actor)
         else
         {
             fdScriptSetMessageId(msg + 2);
-            // "Hm... Maybe I made a mistake. It's hard to tell... If you want..."
+            // "Hm... Maybe I made a mistake. It's hard to tell... If you
+            // want..."
             fdScriptShowMessageAndWait(actor, 0);
         }
     }
 }
 
-// Sunshine's wife, as in Yallam (scYallamRoomsTalkToSunshinesWife): she hands over what Sunshine
-// made and takes the payment.
+// Sunshine's wife, as in Yallam (scYallamRoomsTalkToSunshinesWife): she hands
+// over what Sunshine made and takes the payment.
 void dbShopTestTalkToSunshinesWife(Sint32 actor)
 {
     if (!fdScriptGetFlag(FLAG_FORGE_OPEN))
     {
         fdScriptSetMessageId((Sint32)MsgThisThisIs);
-        // "This? This is the blacksmith Sunshine's smithy, the best forge in..."
+        // "This? This is the blacksmith Sunshine's smithy, the best forge
+        // in..."
         fdScriptShowMessageAndWait(actor, 0);
     }
     else if (fdScriptGetFlag(FLAG_SHOP_TEST_SUNSHINE_FORGING))
     {
         fdScriptSetMessageId((Sint32)MsgItTakesOur);
-        // "It takes our Sunshine a long time to finish the items he works on...."
+        // "It takes our Sunshine a long time to finish the items he works
+        // on...."
         fdScriptShowMessageAndWait(actor, 0);
     }
     else if (mnForgeGetItem())
@@ -295,24 +308,28 @@ void dbShopTestTalkToSunshinesWife(Sint32 actor)
         mnMessageArgumentPush(price, MESSAGE_ARGUMENT_NUMBER);
         msg = (Sint32)MsgHereSThe;
         fdScriptSetMessageId(msg);
-        // "Here's the item you wanted. Now, about the payment... We only take..."
+        // "Here's the item you wanted. Now, about the payment... We only
+        // take..."
         fdMessageShowAtActor(actor, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) != 0)
         {
             fdScriptSetMessageId(msg + 1);
-            // "Hey, we're not a charity! If you can't pay for it, you don't get it!"
+            // "Hey, we're not a charity! If you can't pay for it, you don't get
+            // it!"
             fdScriptShowMessageAndWait(actor, 0);
         }
         else if (gmPartyInventoryFindRoom(item) < 0)
         {
             fdScriptSetMessageId(msg + 2);
-            // "Whoops! Looks like you've got a full load there! This'll have to..."
+            // "Whoops! Looks like you've got a full load there! This'll have
+            // to..."
             fdScriptShowMessageAndWait(actor, 0);
         }
         else if (MainRoutineStateWork.coins < price)
         {
             fdScriptSetMessageId(msg + 3);
-            // "You don't enough money! What are you trying to pull? I can't give..."
+            // "You don't enough money! What are you trying to pull? I can't
+            // give..."
             fdScriptShowMessageAndWait(actor, 0);
         }
         else
@@ -320,7 +337,8 @@ void dbShopTestTalkToSunshinesWife(Sint32 actor)
             fdScriptSetMessageId(msg + 4);
             // "OK, here you go!"
             fdScriptShowMessageAndWait(actor, 0);
-            fdItemDisplayShowItem(item, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
+            fdItemDisplayShowItem(item,
+                                  ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
             fdPartyInventoryGiveItem(item, 0);
             mnForgeSetItem(0);
             gmPartyAdjustCoins(-price);
@@ -334,8 +352,8 @@ void dbShopTestTalkToSunshinesWife(Sint32 actor)
     }
 }
 
-// Opens the item picker for an item to show, as Naribwe's fortune-teller asks for one, and discards
-// the member and slot chosen.
+// Opens the item picker for an item to show, as Naribwe's fortune-teller asks
+// for one, and discards the member and slot chosen.
 void dbShopTestOpenItemPicker(void)
 {
     Sint32 selection[2];
@@ -358,9 +376,9 @@ static inline void dbShopTestGiveItemTo(Sint32 item, Sint32 owner)
     gmInventoryAddItem(owner, item);
 }
 
-// Gives 777,777 coins, ten each of Game Tickets and Lucky Medals and test equipment to Felix,
-// Jenna, Sheba and Piers; then Isaac, Garet, Ivan and Mia leave the party. Talking to
-// ACTOR_TREASURE.
+// Gives 777,777 coins, ten each of Game Tickets and Lucky Medals and test
+// equipment to Felix, Jenna, Sheba and Piers; then Isaac, Garet, Ivan and Mia
+// leave the party. Talking to ACTOR_TREASURE.
 void dbShopTestGiveEquipmentTestStock(void)
 {
     Sint32 i;
@@ -411,7 +429,8 @@ void dbShopTestGiveEquipmentTestStock(void)
     gmPartyRemoveMember(MIA);
 }
 
-// The level editor's label before a member's level, as IncreaseItemAndLevelLvLabel.
+// The level editor's label before a member's level, as
+// IncreaseItemAndLevelLvLabel.
 char           ShopTestLvLabel[4]     = "Lv";
 
 // The item selector's prompt, before the item number.
@@ -675,14 +694,30 @@ ACTOR_PLACE ActorPlacements[] = {
 };
 
 CUE SceneCues[] = {
-    {CUE_TALK, ACTOR_WEAPON_SHOPKEEPER, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestOpenWeaponShop)},
-    {CUE_TALK, ACTOR_ARMOR_SHOPKEEPER, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestOpenArmorShop)},
-    {CUE_TALK, ACTOR_ITEM_SHOPKEEPER, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestOpenItemShop)},
-    {CUE_TALK, ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestOpenGeneralStore)},
-    {CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestOpenInn)},
-    {CUE_TALK, ACTOR_SANCTUM_PRIEST, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestOpenSanctum)},
-    {CUE_TALK, ACTOR_SUNSHINE, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestTalkToSunshine)},
-    {CUE_TALK, ACTOR_SUNSHINES_WIFE, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestTalkToSunshinesWife)},
+    {CUE_TALK,
+     ACTOR_WEAPON_SHOPKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestOpenWeaponShop)},
+    {CUE_TALK,
+     ACTOR_ARMOR_SHOPKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestOpenArmorShop)},
+    {CUE_TALK,
+     ACTOR_ITEM_SHOPKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestOpenItemShop)},
+    {CUE_TALK,
+     ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestOpenGeneralStore)},
+    {CUE_TALK,
+     ACTOR_INNKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestOpenInn)},
+    {CUE_TALK,
+     ACTOR_SANCTUM_PRIEST, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestOpenSanctum)},
+    {CUE_TALK,
+     ACTOR_SUNSHINE, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestTalkToSunshine)},
+    {CUE_TALK,
+     ACTOR_SUNSHINES_WIFE, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestTalkToSunshinesWife)},
     {CUE_TALK,
      ACTOR_WEAPON_SHOP_MESSAGES, CONDITION_ALWAYS,
      SCRIPT_REF(dbShopTestBrowseWeaponShopMessages)},
@@ -695,28 +730,54 @@ CUE SceneCues[] = {
     {CUE_TALK,
      ACTOR_SANCTUM_MESSAGES, CONDITION_ALWAYS,
      SCRIPT_REF(dbShopTestBrowseSanctumMessages)},
-    {CUE_TALK, ACTOR_ITEM_PICKER, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestOpenItemPicker)},
-    {CUE_TALK, ACTOR_NAME_ENTRY, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestEditPartyNames)},
+    {CUE_TALK,
+     ACTOR_ITEM_PICKER, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestOpenItemPicker)},
+    {CUE_TALK,
+     ACTOR_NAME_ENTRY, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestEditPartyNames)},
     {CUE_TALK,
      ACTOR_MURAMASA_AND_SUMMON, CONDITION_ALWAYS,
      SCRIPT_REF(dbShopTestGiveMuramasaAndSummon)},
-    {CUE_TALK, ACTOR_ICON_BROWSER, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestOpenIconBrowser)},
-    {CUE_TALK, ACTOR_PORTRAIT_BROWSER, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestOpenPortraitBrowser)},
-    {CUE_TALK, ACTOR_LEVEL_EDITOR, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestRunLevelEditor)},
-    {CUE_TALK, ACTOR_ITEM_SELECTOR, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestSelectItem)},
-    {CUE_TALK, ACTOR_FORTUNE_TELLER, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestDamageAndAfflictParty)},
-    {CUE_TALK, ACTOR_TREASURE, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestGiveEquipmentTestStock)},
-    {CUE_TALK, ACTOR_DJINN, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestGivePartyDjinn)},
-    {CUE_TALK, ACTOR_LIGHT_BULB_A, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestNoOperation)},
-    {CUE_TALK, ACTOR_LIGHT_BULB_B, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestNoOperation)},
-    {CUE_TALK, ACTOR_LIGHT_BULB_C, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestNoOperation)},
-    {CUE_TALK, ACTOR_LIGHT_BULB_D, CONDITION_ALWAYS, SCRIPT_REF(dbShopTestNoOperation)},
+    {CUE_TALK,
+     ACTOR_ICON_BROWSER, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestOpenIconBrowser)},
+    {CUE_TALK,
+     ACTOR_PORTRAIT_BROWSER, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestOpenPortraitBrowser)},
+    {CUE_TALK,
+     ACTOR_LEVEL_EDITOR, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestRunLevelEditor)},
+    {CUE_TALK,
+     ACTOR_ITEM_SELECTOR, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestSelectItem)},
+    {CUE_TALK,
+     ACTOR_FORTUNE_TELLER, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestDamageAndAfflictParty)},
+    {CUE_TALK,
+     ACTOR_TREASURE, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestGiveEquipmentTestStock)},
+    {CUE_TALK,
+     ACTOR_DJINN, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestGivePartyDjinn)},
+    {CUE_TALK,
+     ACTOR_LIGHT_BULB_A, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestNoOperation)},
+    {CUE_TALK,
+     ACTOR_LIGHT_BULB_B, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestNoOperation)},
+    {CUE_TALK,
+     ACTOR_LIGHT_BULB_C, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestNoOperation)},
+    {CUE_TALK,
+     ACTOR_LIGHT_BULB_D, CONDITION_ALWAYS,
+     SCRIPT_REF(dbShopTestNoOperation)},
     {CUE_TABLE_END},
 };
 
-// Takes HP and PP from Felix, Jenna and Sheba, poisons and haunts Felix, curses and envenoms Jenna,
-// and breaks the first item each of Felix and Jenna holds that may break when used. Talking to
-// ACTOR_FORTUNE_TELLER.
+// Takes HP and PP from Felix, Jenna and Sheba, poisons and haunts Felix, curses
+// and envenoms Jenna, and breaks the first item each of Felix and Jenna holds
+// that may break when used. Talking to ACTOR_FORTUNE_TELLER.
 void dbShopTestDamageAndAfflictParty(void)
 {
     UNIT            *unit;
@@ -765,7 +826,10 @@ void dbShopTestDamageAndAfflictParty(void)
 }
 
 // Gives an owner one Djinni, marks it found and sets it if `activate` is 1.
-void dbShopTestGiveDjinni(Sint32 owner, Sint32 element, Sint32 djinn, Sint32 activate)
+void dbShopTestGiveDjinni(Sint32 owner,
+                          Sint32 element,
+                          Sint32 djinn,
+                          Sint32 activate)
 {
     syGameFlagSet(FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinn));
     gmDjinnGive(owner, element, djinn);
@@ -774,21 +838,28 @@ void dbShopTestGiveDjinni(Sint32 owner, Sint32 element, Sint32 djinn, Sint32 act
 }
 
 #if !SHOP_TEST_GIVES_EVERY_DJINNI
-// Gives and sets the first Djinn of each element that The Lost Age adds: Felix Echo to Meld, Jenna
-// Cannon to Core, Sheba Breath to Wheeze and Piers Fog to Rime. Talking to ACTOR_DJINN.
+// Gives and sets the first Djinn of each element that The Lost Age adds: Felix
+// Echo to Meld, Jenna Cannon to Core, Sheba Breath to Wheeze and Piers Fog to
+// Rime. Talking to ACTOR_DJINN.
 void dbShopTestGivePartyDjinn(void)
 {
     Sint32 djinn;
 
     // "You got a Djinni!"
     mnFieldMessageShow((Sint32)MsgYouGotA, FIELD_MESSAGE_ZOOM);
-    for (djinn = DJINNI_INDEX(DJINNI_ECHO); djinn <= DJINNI_INDEX(DJINNI_MELD); djinn++)
+    for (djinn = DJINNI_INDEX(DJINNI_ECHO); djinn <= DJINNI_INDEX(DJINNI_MELD);
+         djinn++)
         dbShopTestGiveDjinni(FELIX, ELEMENT_VENUS, djinn, 1);
-    for (djinn = DJINNI_INDEX(DJINNI_CANNON); djinn <= DJINNI_INDEX(DJINNI_CORE); djinn++)
+    for (djinn = DJINNI_INDEX(DJINNI_CANNON);
+         djinn <= DJINNI_INDEX(DJINNI_CORE);
+         djinn++)
         dbShopTestGiveDjinni(JENNA, ELEMENT_MARS, djinn, 1);
-    for (djinn = DJINNI_INDEX(DJINNI_BREATH); djinn <= DJINNI_INDEX(DJINNI_WHEEZE); djinn++)
+    for (djinn = DJINNI_INDEX(DJINNI_BREATH);
+         djinn <= DJINNI_INDEX(DJINNI_WHEEZE);
+         djinn++)
         dbShopTestGiveDjinni(SHEBA, ELEMENT_JUPITER, djinn, 1);
-    for (djinn = DJINNI_INDEX(DJINNI_FOG); djinn <= DJINNI_INDEX(DJINNI_RIME); djinn++)
+    for (djinn = DJINNI_INDEX(DJINNI_FOG); djinn <= DJINNI_INDEX(DJINNI_RIME);
+         djinn++)
         dbShopTestGiveDjinni(PIERS, ELEMENT_MERCURY, djinn, 1);
     gmFlagRefreshLureCap();
 }
@@ -815,7 +886,8 @@ void dbShopTestNoOperation(void)
 {
 }
 
-// Gives a Muramasa, then announces and unlocks Eclipse. Talking to ACTOR_MURAMASA_AND_SUMMON.
+// Gives a Muramasa, then announces and unlocks Eclipse. Talking to
+// ACTOR_MURAMASA_AND_SUMMON.
 void dbShopTestGiveMuramasaAndSummon(void)
 {
     fdPartyInventoryGiveItem(ITEM_MURAMASA, 0);
@@ -828,17 +900,18 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Opens on the backdrop fade at the fast message speed, shows "..." over the message browsers and a
-// light bulb over ACTOR_LIGHT_BULB_A to ACTOR_LIGHT_BULB_D, and brings Isaac's party in when the
-// party came in by ENTRANCE_WITH_ISAACS_PARTY.
+// Opens on the backdrop fade at the fast message speed, shows "..." over the
+// message browsers and a light bulb over ACTOR_LIGHT_BULB_A to
+// ACTOR_LIGHT_BULB_D, and brings Isaac's party in when the party came in by
+// ENTRANCE_WITH_ISAACS_PARTY.
 Sint32 scInit(void)
 {
     FIELD_STATE        *state      = RamHeapSlots->fieldState;
     Sint32             *transition = &state->transition;
     MAIN_ROUTINE_STATE *routine    = &MainRoutineStateWork;
 
-    *transition                    = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    routine->msgSpeed              = MESSAGE_SPEED_FAST;
+    *transition       = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
+    routine->msgSpeed = MESSAGE_SPEED_FAST;
     fdActorSetAnimationById(ACTOR_SANCTUM_MESSAGES, EMOTE_ELLIPSIS);
     fdActorSetAnimationById(ACTOR_WEAPON_SHOP_MESSAGES, EMOTE_ELLIPSIS);
     fdActorSetAnimationById(ACTOR_ARMOR_SHOP_MESSAGES, EMOTE_ELLIPSIS);
@@ -873,9 +946,10 @@ void dbShopTestRaisePartyLevels(Sint32 levels)
     }
 }
 
-// The level-raising window, as Increase item and level's (dbIncreaseItemAndLevelRunLevelEditor):
-// shows the leader's name and level, raises every party member 5 levels on Start or Select and 1 on
-// A, and closes on B. Talking to ACTOR_LEVEL_EDITOR.
+// The level-raising window, as Increase item and level's
+// (dbIncreaseItemAndLevelRunLevelEditor): shows the leader's name and level,
+// raises every party member 5 levels on Start or Select and 1 on A, and closes
+// on B. Talking to ACTOR_LEVEL_EDITOR.
 void dbShopTestRunLevelEditor(void)
 {
     UNIT        *unit   = gmUnitGet(MainRoutineStateWork.leaderActorId);
@@ -920,9 +994,10 @@ void dbShopTestRunLevelEditor(void)
 // The selector's item numbers, 0 to 499, wrapping.
 #define ITEM_SELECTOR_ITEM_COUNT 500
 
-// The item selector, as Increase item and level's (dbIncreaseItemAndLevelSelectItem): Up and Down
-// move one item, Right and Left ten, R and L thirty, skipping items with no icon; A gives the item,
-// B closes. Talking to ACTOR_ITEM_SELECTOR.
+// The item selector, as Increase item and level's
+// (dbIncreaseItemAndLevelSelectItem): Up and Down move one item, Right and Left
+// ten, R and L thirty, skipping items with no icon; A gives the item, B closes.
+// Talking to ACTOR_ITEM_SELECTOR.
 void dbShopTestSelectItem(void)
 {
     void  *window;
@@ -942,10 +1017,11 @@ void dbShopTestSelectItem(void)
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
-    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
-               DMA_COPY_HALFWORDS(1),
-               REG_DMA3);
+    syDMAXCopy(
+        (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
+        (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
+        DMA_COPY_HALFWORDS(1),
+        REG_DMA3);
     sySoundPlay(SE_MENU_CONFIRM);
     sySynch(1);
     while (1)
@@ -960,8 +1036,10 @@ void dbShopTestSelectItem(void)
             if (gmPartyInventoryHasSpace())
             {
                 mnTextDrawStringInWindow(ShopTestItemHelp, window, 0, 32);
-                mnTextDrawMessageAsTiles((Sint32)(item + MsgItemName), window, 120, 0);
-                mnTextDrawMessage((Sint32)(item + MsgItemDescription), window, 0, 16);
+                mnTextDrawMessageAsTiles(
+                    (Sint32)(item + MsgItemName), window, 120, 0);
+                mnTextDrawMessage(
+                    (Sint32)(item + MsgItemDescription), window, 0, 16);
                 mnItemMenuDrawItemDetails((Sint32)details, item);
             }
             else
@@ -1059,8 +1137,13 @@ void dbShopTestOpenPortraitBrowser(void)
 }
 
 // Unused: the Psynergy test's dbPsynergyTestDigMetatiles again.
-UNUSED void dbShopTestDigMetatiles(
-    Sint32 stage, Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY)
+UNUSED void dbShopTestDigMetatiles(Sint32 stage,
+                                   Sint32 srcX,
+                                   Sint32 srcY,
+                                   Sint32 width,
+                                   Sint32 height,
+                                   Sint32 destX,
+                                   Sint32 destY)
 {
     if (stage == SCOOP_STAGE_DUG)
         fdMapCopyMetatilesRect(srcX, srcY, width, height, destX, destY);
@@ -1110,15 +1193,17 @@ UNUSED void dbShopTestDropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
     }
 }
 
-// Unused: the Psynergy test's dbPsynergyTestRaiseStatue again, which starts the battle with the
-// formation at `column` of encounter zone `row`.
-UNUSED void dbShopTestRaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sint32 column)
+// Unused: the Psynergy test's dbPsynergyTestRaiseStatue again, which starts the
+// battle with the formation at `column` of encounter zone `row`.
+UNUSED void dbShopTestRaiseStatue(
+    Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sint32 column)
 {
     ACTOR *actor;
 
     if (stage == SCOOP_STAGE_DUG)
     {
-        actor = scFieldActorCreate(SPRITE_BROWN_BOULDER, toFIXED(x), 0, toFIXED(z));
+        actor =
+            scFieldActorCreate(SPRITE_BROWN_BOULDER, toFIXED(x), 0, toFIXED(z));
         if (actor != NULL)
         {
             fdActorSetSpriteFlags(actor, 0);
@@ -1127,7 +1212,8 @@ UNUSED void dbShopTestRaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 row, 
     }
     if (stage == SCOOP_STAGE_DUG_UP)
     {
-        actor = ((ACTOR *)syImportActorCreate(SPRITE_WINGED_STATUE, toFIXED(x), 0, toFIXED(z)));
+        actor = ((ACTOR *)syImportActorCreate(
+            SPRITE_WINGED_STATUE, toFIXED(x), 0, toFIXED(z)));
         if (actor != NULL)
         {
             Sint32 scale;
@@ -1147,7 +1233,8 @@ UNUSED void dbShopTestRaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 row, 
             actor->scaleX = toFIXED(1);
             actor->scaleY = toFIXED(1);
             actor->facing =
-                fdActorGetById(MainRoutineStateWork.leaderActorId)->facing + DEGtoANG(180);
+                fdActorGetById(MainRoutineStateWork.leaderActorId)->facing
+                + DEGtoANG(180);
             fdRequestBattleFromEncounterTable(row, column);
         }
     }

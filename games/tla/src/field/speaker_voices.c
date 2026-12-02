@@ -1,5 +1,5 @@
-// The voice each sprite speaks in, and a few small actor scripts and tables: an actor's bounce, the
-// dust puffs' lives and a blinking actor's colours.
+// The voice each sprite speaks in, and a few small actor scripts and tables: an
+// actor's bounce, the dust puffs' lives and a blinking actor's colours.
 
 #include "macros.h"
 #include "sounds.h"
@@ -7,12 +7,15 @@
 #include "field/actor_script.h"
 #include "field/sprite.h"
 
-// Each sprite's voice as it speaks and the lines it says while Halted, as halfword pairs of a
-// sprite id and a SPEAKER_DEFINITION's two bytes (field/speaker.h): fdSpeakerFindDefinition
-// searches the first 243 rows by sprite id and gives the last, the default, for any other sprite.
-// No sprite here has Halted lines of its own, so each says MsgPonderEllipsis's first pair.
+// Each sprite's voice as it speaks and the lines it says while Halted, as
+// halfword pairs of a sprite id and a SPEAKER_DEFINITION's two bytes
+// (field/speaker.h): fdSpeakerFindDefinition searches the first 243 rows by
+// sprite id and gives the last, the default, for any other sprite. No sprite
+// here has Halted lines of its own, so each says MsgPonderEllipsis's first
+// pair.
 #define SPEAKER(sprite, voice) {sprite, SE_VOICE_##voice##_A - SE_VOICE_FIRST}
-// A sprite with no voice that Halt never stops (SPEAKER_VOICE_NONE and SPEAKER_HALTED_LINES_NONE).
+// A sprite with no voice that Halt never stops (SPEAKER_VOICE_NONE and
+// SPEAKER_HALTED_LINES_NONE).
 #define SPEAKER_SILENT(sprite) {sprite, -1}
 // The voice of every sprite the table does not list.
 #define SPEAKER_DEFAULT(voice) {0, SE_VOICE_##voice##_A - SE_VOICE_FIRST}
@@ -269,8 +272,8 @@ const Sint16 SpeakerDefinitions[][2] ALIGNED(4) = {
 
 // clang-format on
 
-// Three bounces, each a squash and a stretch back over 10 ticks: fdActorStartRepeatedMotion starts
-// an actor count bounces from the end.
+// Three bounces, each a squash and a stretch back over 10 ticks:
+// fdActorStartRepeatedMotion starts an actor count bounces from the end.
 const Sint32 RepeatedSquashScript[] = {
     SC_SQUASH_BOUNCE,
     SC_SQUASH_BOUNCE,
@@ -278,7 +281,8 @@ const Sint32 RepeatedSquashScript[] = {
     SC_END,
 };
 
-// A dust puff's script (fdEffectSpawnDustPuff): it lasts 38 ticks and is released.
+// A dust puff's script (fdEffectSpawnDustPuff): it lasts 38 ticks and is
+// released.
 const Uint32 DustPuffLongScript[] = {
     SC_WAIT(1),
     SC_LOOP(38, SC_TOP),
@@ -292,8 +296,8 @@ const Uint32 DustPuffShortScript[] = {
     SC_RELEASE,
 };
 
-// The colour of a blinking actor in each of four two-tick steps (fdActorUpdateBlink): white, then
-// its own colours.
+// The colour of a blinking actor in each of four two-tick steps
+// (fdActorUpdateBlink): white, then its own colours.
 const Uint8 ActorBlinkSpriteColors[] = {
     SPRITE_COLOR_WHITE,
     SPRITE_COLOR_NORMAL,

@@ -1,15 +1,18 @@
-// The Shrine of the Sea God east of Daila, in eleven rooms that share this overlay
-// (SceneIdShrineOfTheSeaGodEntrance to SceneIdShrineOfTheSeaGodRightProng).
+// The Shrine of the Sea God east of Daila, in eleven rooms that share this
+// overlay (SceneIdShrineOfTheSeaGodEntrance to
+// SceneIdShrineOfTheSeaGodRightProng).
 //
-// On the first visit Tavi is stuck on a ledge in the entrance and Riki cannot throw
-// him the rope; Riki goes off to the side room by the plank bridge, and Lash ties the rope so Tavi
-// climbs down. Past the crossroads, where the Djinni Breath is first seen, its footprints cross the
-// room below and it is chased round a ledge (Breath's room) until the torch pushed against the
-// north wall traps it. On the second visit, with Frost on the puddles, Move on the pillar over the
-// hole, Lash, and the broken bridges whose planks drop the party into the stream, the party hops
-// across the stones in the water, Reveal showing the seventh in the middle of the hexagon of rocks,
-// to the island. The Sea God's Tear used on its crystal statue raises the water to the statue room,
-// and three ladders more lead up to the Right Prong.
+// On the first visit Tavi is stuck on a ledge in the entrance and Riki cannot
+// throw him the rope; Riki goes off to the side room by the plank bridge, and
+// Lash ties the rope so Tavi climbs down. Past the crossroads, where the Djinni
+// Breath is first seen, its footprints cross the room below and it is chased
+// round a ledge (Breath's room) until the torch pushed against the north wall
+// traps it. On the second visit, with Frost on the puddles, Move on the pillar
+// over the hole, Lash, and the broken bridges whose planks drop the party into
+// the stream, the party hops across the stones in the water, Reveal showing the
+// seventh in the middle of the hexagon of rocks, to the island. The Sea God's
+// Tear used on its crystal statue raises the water to the statue room, and
+// three ladders more lead up to the Right Prong.
 #include "item_ids.h"
 #include "macros.h"
 #include "field/actor_script.h"
@@ -28,13 +31,13 @@
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #include "shared/field_effect_spawn.c"
 
-#define FLAG_CROSSROADS_PILLAR_MOVED     0x84c // Move pushed the crossroads' pillar
-#define FLAG_RIKI_GAVE_UP                0x872 // Riki missed with the rope, went off
-#define FLAG_DJINNI_FLED_EAST            0x874 // the Djinni ran east in the crossroads
-#define FLAG_DJINNI_FLED_SOUTH           0x875 // and ran on, out of it
-#define FLAG_DJINNI_RAN_PAST             0x876 // its footprints are gone
-#define FLAG_DJINNI_BY_LEDGE             0x877 // it waits by the ledge
-#define FLAG_DJINNI_ON_LEDGE             0x87c // it hopped up onto the ledge
+#define FLAG_CROSSROADS_PILLAR_MOVED 0x84c // Move pushed the crossroads' pillar
+#define FLAG_RIKI_GAVE_UP      0x872 // Riki missed with the rope, went off
+#define FLAG_DJINNI_FLED_EAST  0x874 // the Djinni ran east in the crossroads
+#define FLAG_DJINNI_FLED_SOUTH 0x875 // and ran on, out of it
+#define FLAG_DJINNI_RAN_PAST   0x876 // its footprints are gone
+#define FLAG_DJINNI_BY_LEDGE   0x877 // it waits by the ledge
+#define FLAG_DJINNI_ON_LEDGE   0x87c // it hopped up onto the ledge
 
 // Frost froze the puddle at (8, 18).
 #define FLAG_SHRINE_FIRST_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x00)
@@ -61,8 +64,8 @@
 #define FLAG_FIRST_BRIDGE_BROKEN         FLAG_SCENE_TEMP(0x31)
 #define FLAG_SECOND_BRIDGE_BROKEN        FLAG_SCENE_TEMP(0x32)
 #define FLAG_PILLAR_IN_HOLE              FLAG_AREA_TEMP(0x01)
-// Set as the battle with Breath starts, with where it was trapped, so the scene puts it back there
-// once it is beaten.
+// Set as the battle with Breath starts, with where it was trapped, so the scene
+// puts it back there once it is beaten.
 #define FLAG_FIGHTING_BREATH             FLAG_AREA_TEMP(0x40)
 #define FLAG_BREATH_TRAPPED_EAST         FLAG_AREA_TEMP(0x41)
 #define FLAG_BREATH_TRAPPED_WEST         FLAG_AREA_TEMP(0x42)
@@ -70,26 +73,26 @@
 void scShrineOfTheSeaGodSetBlocksShown(Sint32 show);
 void scShrineOfTheSeaGodKeepWithLeader(ACTOR *actor);
 
-// The entrance's actors (SceneIdShrineOfTheSeaGodEntrance), numbering the rows of
-// ShrineOfTheSeaGodEntranceActorPlacements.
+// The entrance's actors (SceneIdShrineOfTheSeaGodEntrance), numbering the rows
+// of ShrineOfTheSeaGodEntranceActorPlacements.
 typedef enum SHRINE_OF_THE_SEA_GOD_ENTRANCE_ACTOR_ID
 {
-    // Two logs floating on the room's water.
-    ACTOR_ENTRANCE_FIRST_LOG = ACTOR_FIRST_PLACED,
+    ACTOR_ENTRANCE_FIRST_LOG = ACTOR_FIRST_PLACED, // Two logs floating on the
+                                                   // room's water.
     ACTOR_ENTRANCE_SECOND_LOG,
-    // The posts of the rope Riki cannot throw up to Tavi: his own, the rope wound round it, which
-    // Lash ties, and the one on Tavi's ledge.
+    // The posts of the rope Riki cannot throw up to Tavi: his own, the rope
+    // wound round it, which Lash ties, and the one on Tavi's ledge.
     ACTOR_ENTRANCE_EAST_POST,
     ACTOR_ENTRANCE_WEST_POST,
     ACTOR_RIKI,
-    // Tavi, stuck on the ledge.
-    ACTOR_TAVI,
+    ACTOR_TAVI, // Tavi, stuck on the ledge.
     ACTOR_ENTRANCE_KRADEN
 } SHRINE_OF_THE_SEA_GOD_ENTRANCE_ACTOR_ID;
 
-// The torch Move pushes, the first row of the side room (SceneIdShrineOfTheSeaGodSideRoom) and
-// of the ledge room (SceneIdShrineOfTheSeaGodBreath): a pedestal whose flame is its own animation.
-// The second row is an unseen actor kept where the flame burns
+// The torch Move pushes, the first row of the side room
+// (SceneIdShrineOfTheSeaGodSideRoom) and of the ledge room
+// (SceneIdShrineOfTheSeaGodBreath): a pedestal whose flame is its own
+// animation. The second row is an unseen actor kept where the flame burns
 // (scShrineOfTheSeaGodKeepFlameOnTorch).
 typedef enum SHRINE_OF_THE_SEA_GOD_TORCH_ACTOR_ID
 {
@@ -100,36 +103,38 @@ typedef enum SHRINE_OF_THE_SEA_GOD_TORCH_ACTOR_ID
 // The rest of the side room's actors.
 typedef enum SHRINE_OF_THE_SEA_GOD_SIDE_ROOM_ACTOR_ID
 {
-    // The plank bridge over the stream.
-    ACTOR_SIDE_ROOM_BRIDGE = ACTOR_TORCH_FLAME_MARKER + 1,
-    // Riki, who has come here looking for something to help Tavi with.
-    ACTOR_SIDE_ROOM_RIKI,
-    // The actor after Riki, which the room disables though no row places it.
-    ACTOR_SIDE_ROOM_DISABLED
+    ACTOR_SIDE_ROOM_BRIDGE = ACTOR_TORCH_FLAME_MARKER + 1, // The plank bridge
+                                                           // over the stream.
+    ACTOR_SIDE_ROOM_RIKI,    // Riki, who has come here looking for something to
+                             // help Tavi with.
+    ACTOR_SIDE_ROOM_DISABLED // The actor after Riki, which the room disables
+                             // though no row places it.
 } SHRINE_OF_THE_SEA_GOD_SIDE_ROOM_ACTOR_ID;
 
-// The crossroads' actors (SceneIdShrineOfTheSeaGodCrossroads), numbering the rows of
-// ShrineOfTheSeaGodCrossroadsActorPlacements.
+// The crossroads' actors (SceneIdShrineOfTheSeaGodCrossroads), numbering the
+// rows of ShrineOfTheSeaGodCrossroadsActorPlacements.
 typedef enum SHRINE_OF_THE_SEA_GOD_CROSSROADS_ACTOR_ID
 {
-    // The stone pillar Move pushes aside.
-    ACTOR_CROSSROADS_PILLAR = ACTOR_FIRST_PLACED,
-    // The room's bridges, the first two logs side by side, drawn in front of or behind the leader
-    // by the level it stands on (scShrineOfTheSeaGodLayerCrossroadsBridges).
+    ACTOR_CROSSROADS_PILLAR = ACTOR_FIRST_PLACED, // The stone pillar Move
+                                                  // pushes aside.
+    // The room's bridges, the first two logs side by side, drawn in front of or
+    // behind the leader by the level it stands on
+    // (scShrineOfTheSeaGodLayerCrossroadsBridges).
     ACTOR_CROSSROADS_LOG_BRIDGE,
     ACTOR_CROSSROADS_FIRST_BRIDGE,
     ACTOR_CROSSROADS_SECOND_BRIDGE,
     ACTOR_CROSSROADS_THIRD_BRIDGE,
-    // A broken bridge: its two ends on their legs, and its middle, which drops into the water below
-    // under the leader.
-    ACTOR_CROSSROADS_BROKEN_BRIDGE_ENDS,
+    ACTOR_CROSSROADS_BROKEN_BRIDGE_ENDS, // A broken bridge: its two ends on
+                                         // their legs, and its middle, which
+                                         // drops into the water below under the
+                                         // leader.
     ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE,
-    // Breath, the Jupiter Djinni, first seen here.
-    ACTOR_CROSSROADS_BREATH
+    ACTOR_CROSSROADS_BREATH              // Breath, the Jupiter Djinni, first
+                                         // seen here.
 } SHRINE_OF_THE_SEA_GOD_CROSSROADS_ACTOR_ID;
 
-// The room below's actors (SceneIdShrineOfTheSeaGodFootprints): Breath's footprints, sixteen of
-// them, left and right feet in turn.
+// The room below's actors (SceneIdShrineOfTheSeaGodFootprints): Breath's
+// footprints, sixteen of them, left and right feet in turn.
 typedef enum SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_ACTOR_ID
 {
     ACTOR_FIRST_FOOTPRINT = ACTOR_FIRST_PLACED,
@@ -143,25 +148,26 @@ typedef enum SHRINE_OF_THE_SEA_GOD_LEDGE_ROOM_ACTOR_ID
     ACTOR_FIRST_PUDDLE = ACTOR_TORCH_FLAME_MARKER + 1,
     ACTOR_SECOND_PUDDLE,
     ACTOR_THIRD_PUDDLE,
-    // The plank bridge over the gap south of the ledge.
-    ACTOR_LEDGE_ROOM_BRIDGE,
-    // Breath, chased round the ledge until it is trapped.
-    ACTOR_BREATH
+    ACTOR_LEDGE_ROOM_BRIDGE, // The plank bridge over the gap south of the
+                             // ledge.
+    ACTOR_BREATH             // Breath, chased round the ledge until it is
+                             // trapped.
 } SHRINE_OF_THE_SEA_GOD_LEDGE_ROOM_ACTOR_ID;
 
 // The exterior's actors (SceneIdShrineOfTheSeaGodExterior).
 typedef enum SHRINE_OF_THE_SEA_GOD_EXTERIOR_ACTOR_ID
 {
-    // The pillar Move pushes into the hole.
-    ACTOR_EXTERIOR_PILLAR = ACTOR_FIRST_PLACED,
-    // Three unseen blocks the room draws or not together (scShrineOfTheSeaGodSetBlocksShown).
+    ACTOR_EXTERIOR_PILLAR = ACTOR_FIRST_PLACED, // The pillar Move pushes into
+                                                // the hole.
+    // Three unseen blocks the room draws or not together
+    // (scShrineOfTheSeaGodSetBlocksShown).
     ACTOR_EXTERIOR_FIRST_BLOCK,
     ACTOR_EXTERIOR_SECOND_BLOCK,
     ACTOR_EXTERIOR_THIRD_BLOCK
 } SHRINE_OF_THE_SEA_GOD_EXTERIOR_ACTOR_ID;
 
-// The broken bridges room's actors (SceneIdShrineOfTheSeaGodBrokenBridges), numbering the rows of
-// ShrineOfTheSeaGodBrokenBridgesActorPlacements.
+// The broken bridges room's actors (SceneIdShrineOfTheSeaGodBrokenBridges),
+// numbering the rows of ShrineOfTheSeaGodBrokenBridgesActorPlacements.
 typedef enum SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_ACTOR_ID
 {
     // The plank bridges between the rock pillars, and a bridge of two logs.
@@ -170,14 +176,14 @@ typedef enum SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_ACTOR_ID
     ACTOR_BROKEN_BRIDGES_THIRD_BRIDGE,
     ACTOR_BROKEN_BRIDGES_FOURTH_BRIDGE,
     ACTOR_BROKEN_BRIDGES_LOG_BRIDGE,
-    // The two broken bridges' ends, then their middles, which drop into the stream under the leader
-    // and carry him down it.
+    // The two broken bridges' ends, then their middles, which drop into the
+    // stream under the leader and carry him down it.
     ACTOR_FIRST_BROKEN_BRIDGE_ENDS,
     ACTOR_SECOND_BROKEN_BRIDGE_ENDS,
     ACTOR_FIRST_BROKEN_BRIDGE_MIDDLE,
     ACTOR_SECOND_BROKEN_BRIDGE_MIDDLE,
-    // The posts of the room's two ropes; Lash ties each by the post its rope is wound round, the
-    // south rope's east one and the north rope's west one.
+    // The posts of the room's two ropes; Lash ties each by the post its rope is
+    // wound round, the south rope's east one and the north rope's west one.
     ACTOR_SOUTH_ROPE_EAST_POST,
     ACTOR_SOUTH_ROPE_WEST_POST,
     ACTOR_NORTH_ROPE_WEST_POST,
@@ -187,16 +193,17 @@ typedef enum SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_ACTOR_ID
     ACTOR_FIRST_BRIDGE_OTHER_SPLASH,
     ACTOR_SECOND_BRIDGE_SPLASH,
     ACTOR_SECOND_BRIDGE_OTHER_SPLASH,
-    // In a render of the room with the leader on its ladder, under the chest, taking each marker
-    // away changes nothing on screen. Unseen markers behind the chest at the top of the room's
-    // ladder; talking to one opens the field menu, as talking to nothing does.
+    // In a render of the room with the leader on its ladder, under the chest,
+    // taking each marker away changes nothing on screen. Unseen markers behind
+    // the chest at the top of the room's ladder; talking to one opens the field
+    // menu, as talking to nothing does.
     ACTOR_CHEST_NORTHWEST_MARKER,
     ACTOR_CHEST_NORTHEAST_MARKER,
     ACTOR_CHEST_NORTH_MARKER
 } SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_ACTOR_ID;
 
-// The island room's actors (SceneIdShrineOfTheSeaGodIsland): three logs floating on the water
-// the Sea God's Tear raises.
+// The island room's actors (SceneIdShrineOfTheSeaGodIsland): three logs
+// floating on the water the Sea God's Tear raises.
 typedef enum SHRINE_OF_THE_SEA_GOD_ISLAND_ACTOR_ID
 {
     ACTOR_ISLAND_FIRST_LOG = ACTOR_FIRST_PLACED,
@@ -204,8 +211,8 @@ typedef enum SHRINE_OF_THE_SEA_GOD_ISLAND_ACTOR_ID
     ACTOR_ISLAND_THIRD_LOG
 } SHRINE_OF_THE_SEA_GOD_ISLAND_ACTOR_ID;
 
-// Where Breath stands on the ledge, kept in its ACTOR.sceneCount: at a corner, or stopped beside
-// the torch on the north side, facing it.
+// Where Breath stands on the ledge, kept in its ACTOR.sceneCount: at a corner,
+// or stopped beside the torch on the north side, facing it.
 typedef enum SHRINE_OF_THE_SEA_GOD_BREATH_PLACE
 {
     BREATH_AT_SOUTHEAST_CORNER,
@@ -217,8 +224,8 @@ typedef enum SHRINE_OF_THE_SEA_GOD_BREATH_PLACE
 } SHRINE_OF_THE_SEA_GOD_BREATH_PLACE;
 
 // The ledge room's step cues round the ledge, each sending Breath on
-// (scShrineOfTheSeaGodChaseDjinni): the ways up at its south-east and south-west corners, and two
-// places on each of its other sides.
+// (scShrineOfTheSeaGodChaseDjinni): the ways up at its south-east and
+// south-west corners, and two places on each of its other sides.
 typedef enum SHRINE_OF_THE_SEA_GOD_LEDGE_STEP
 {
     STEP_LEDGE_SOUTHEAST_WAY_UP = 13,
@@ -231,39 +238,56 @@ typedef enum SHRINE_OF_THE_SEA_GOD_LEDGE_STEP
     STEP_LEDGE_SOUTHWEST_WAY_UP
 } SHRINE_OF_THE_SEA_GOD_LEDGE_STEP;
 
-// The metatiles that run the other rooms' scripts, each room numbering its own after the numbers of
-// its exits.
+// The metatiles that run the other rooms' scripts, each room numbering its own
+// after the numbers of its exits.
 typedef enum SHRINE_OF_THE_SEA_GOD_METATILE
 {
-    // The entrance's metatiles (14, 20) to (18, 20) and (18, 21), where Riki tries the rope again.
-    RIKI_THROWS_ROPE_METATILE              = 10,
-    // The crossroads' metatiles at the ends of its bridges and by its north doorways: (15, 12),
-    // (14, 16) to (16, 16), (23, 13), (23, 20), (34, 13) to (34, 15) and (35, 20) to (35, 22).
-    CROSSROADS_BRIDGE_END_METATILE         = 10,
-    // The foot of the crossroads' ladder below the bridges, metatile (29, 22).
-    CROSSROADS_LADDER_FOOT_METATILE        = 11,
-    // Where Breath, seen again east of the bridges, flees south.
-    CROSSROADS_BREATH_FLEES_SOUTH_METATILE = 12,
-    // The crossroads' broken bridge.
-    CROSSROADS_BROKEN_BRIDGE_METATILE      = 15,
-    // The ledge room's stairs up from the south, where Breath runs north under the bridge.
-    LEDGE_ROOM_SOUTH_STAIRS_METATILE       = 10,
-    // South of the ledge, metatiles (19, 34) to (21, 34), where Breath runs west past the leader.
-    LEDGE_ROOM_SOUTH_PATH_METATILE         = 11,
-    // The path up toward the ledge's south-west corner, metatiles (15, 20) to (18, 23), where
-    // Breath hops onto the ledge.
-    LEDGE_ROOM_WAY_UP_METATILE             = 12,
-    // The broken bridges room's first broken bridge, metatile (20, 13).
-    FIRST_BROKEN_BRIDGE_METATILE           = 5,
-    // Its second broken bridge, metatile (25, 22).
-    SECOND_BROKEN_BRIDGE_METATILE          = 6,
-    // Before the crystal statue on the island, metatile (15, 9).
-    ISLAND_STATUE_METATILE                 = 10,
-    // Before the crystal statue in the room above the island, metatile (21, 15).
+    RIKI_THROWS_ROPE_METATILE              = 10, // The entrance's metatiles
+                                                 // (14, 20) to (18, 20) and
+                                                 // (18, 21), where Riki tries
+                                                 // the rope again.
+    CROSSROADS_BRIDGE_END_METATILE         = 10, // The crossroads' metatiles at
+                                                 // the ends of its bridges and
+                                                 // by its north doorways: (15,
+                                                 // 12), (14, 16) to (16, 16),
+                                                 // (23, 13), (23, 20), (34, 13)
+                                                 // to (34, 15) and (35, 20) to
+                                                 // (35, 22).
+    CROSSROADS_LADDER_FOOT_METATILE        = 11, // The foot of the crossroads'
+                                                 // ladder below the bridges,
+                                                 // metatile (29, 22).
+    CROSSROADS_BREATH_FLEES_SOUTH_METATILE = 12, // Where Breath, seen again
+                                                 // east of the bridges, flees
+                                                 // south.
+    CROSSROADS_BROKEN_BRIDGE_METATILE      = 15, // The crossroads' broken
+                                                 // bridge.
+    LEDGE_ROOM_SOUTH_STAIRS_METATILE       = 10, // The ledge room's stairs up
+                                                 // from the south, where Breath
+                                                 // runs north under the bridge.
+    LEDGE_ROOM_SOUTH_PATH_METATILE         = 11, // South of the ledge,
+                                                 // metatiles (19, 34) to (21,
+                                                 // 34), where Breath runs west
+                                                 // past the leader.
+    LEDGE_ROOM_WAY_UP_METATILE             = 12, // The path up toward the
+                                                 // ledge's south-west corner,
+                                                 // metatiles (15, 20) to (18,
+                                                 // 23), where Breath hops onto
+                                                 // the ledge.
+    FIRST_BROKEN_BRIDGE_METATILE           = 5,  // The broken bridges room's
+                                                 // first broken bridge,
+                                                 // metatile (20, 13).
+    SECOND_BROKEN_BRIDGE_METATILE          = 6,  // Its second broken bridge,
+                                                 // metatile (25, 22).
+    ISLAND_STATUE_METATILE                 = 10, // Before the crystal statue on
+                                                 // the island, metatile (15,
+                                                 // 9).
+    // Before the crystal statue in the room above the island, metatile (21,
+    // 15).
     STATUE_ROOM_STATUE_METATILE            = 1
 } SHRINE_OF_THE_SEA_GOD_METATILE;
 
-// Talking to Breath from up on the ledge, once the torch has stopped it, starts its battle.
+// Talking to Breath from up on the ledge, once the torch has stopped it, starts
+// its battle.
 void scShrineOfTheSeaGodFightBreath(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -294,8 +318,8 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneEntrances;
 }
 
-// The regions of the rooms whose exits are rectangles: the statue room, the ladders and the Right
-// Prong's room.
+// The regions of the rooms whose exits are rectangles: the statue room, the
+// ladders and the Right Prong's room.
 const SCENE_REGION *scGetExitRegions(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
@@ -352,7 +376,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     if (scene == SCENE_SHRINE_OF_THE_SEA_GOD_EXTERIOR)
         return (const ACTOR_PLACE *)ShrineOfTheSeaGodExteriorActorPlacements;
     if (scene == SCENE_SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES)
-        return (const ACTOR_PLACE *)ShrineOfTheSeaGodBrokenBridgesActorPlacements;
+        return (
+            const ACTOR_PLACE *)ShrineOfTheSeaGodBrokenBridgesActorPlacements;
     if (scene == SCENE_SHRINE_OF_THE_SEA_GOD_ISLAND)
         return (const ACTOR_PLACE *)ShrineOfTheSeaGodIslandActorPlacements;
     return (const ACTOR_PLACE *)ShrineOfTheSeaGodPlacements;
@@ -386,8 +411,8 @@ const CUE *scGetCues(void)
 
 extern Uint32 ShrineOfTheSeaGodRikiLooksAround[];
 
-// Examining the crystal statue, on the island or in the room above it: it looks like the one in
-// Daila's Sanctum.
+// Examining the crystal statue, on the island or in the room above it: it looks
+// like the one in Daila's Sanctum.
 void          scShrineOfTheSeaGodExamineStatue(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -400,14 +425,17 @@ void          scShrineOfTheSeaGodExamineStatue(void)
     fdScriptEnd();
 }
 
-// Talking to Riki from behind in the side room startles him; he is busy trying to help Tavi.
+// Talking to Riki from behind in the side room startles him; he is busy trying
+// to help Tavi.
 void scShrineOfTheSeaGodStartleRiki(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorStop(ACTOR_SIDE_ROOM_RIKI);
-    scFieldActorShowEmote(ACTOR_SIDE_ROOM_RIKI, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
-    fdActorFaceActorById(ACTOR_SIDE_ROOM_RIKI, MainRoutineStateWork.leaderActorId, 0);
+    scFieldActorShowEmote(
+        ACTOR_SIDE_ROOM_RIKI, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
+    fdActorFaceActorById(
+        ACTOR_SIDE_ROOM_RIKI, MainRoutineStateWork.leaderActorId, 0);
     fdScriptSetMessageId((Sint32)MsgFieldStartledCompanion);
     // "Wah! You scared me!"
     fdScriptShowMessageAndWait(ACTOR_SIDE_ROOM_RIKI, 0);
@@ -416,12 +444,13 @@ void scShrineOfTheSeaGodStartleRiki(void)
     fdActorSetAnimationById(ACTOR_SIDE_ROOM_RIKI, 4);
     // "Look, I'm kinda busy trying to help my pal Tavi right now, OK?"
     fdScriptShowMessageThenWait(ACTOR_SIDE_ROOM_RIKI, 0, 20);
-    fdActorSetMovementTypeById(ACTOR_SIDE_ROOM_RIKI, ShrineOfTheSeaGodRikiLooksAround);
+    fdActorSetMovementTypeById(ACTOR_SIDE_ROOM_RIKI,
+                               ShrineOfTheSeaGodRikiLooksAround);
     fdScriptEnd();
 }
 
-// Talking to an unseen marker behind the broken bridges room's chest opens the field menu, as
-// talking to nothing does.
+// Talking to an unseen marker behind the broken bridges room's chest opens the
+// field menu, as talking to nothing does.
 void scShrineOfTheSeaGodOpenFieldMenu(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -429,7 +458,8 @@ void scShrineOfTheSeaGodOpenFieldMenu(void)
     state->fieldMenu   = 1;
 }
 
-// The island room's water rises a step, lifting Felix, the camera and the floating logs with it.
+// The island room's water rises a step, lifting Felix, the camera and the
+// floating logs with it.
 void scShrineOfTheSeaGodLiftWithWater(void)
 {
     MAP_STATE *map        = RamHeapSlots->mapGrid;
@@ -463,8 +493,8 @@ void scShrineOfTheSeaGodRaiseWaterLayer(void)
     sySynch(4);
 }
 
-// Copies the next band of the risen water's metatiles, 6 by 56 from (x, y) to (18, 6), then moves
-// the water and ground layers two pixels over 16 ticks.
+// Copies the next band of the risen water's metatiles, 6 by 56 from (x, y) to
+// (18, 6), then moves the water and ground layers two pixels over 16 ticks.
 void scShrineOfTheSeaGodRaiseWaterBand(Sint32 x, Sint32 y)
 {
     MAP_STATE *map    = RamHeapSlots->mapGrid;
@@ -481,13 +511,13 @@ void scShrineOfTheSeaGodRaiseWaterBand(Sint32 x, Sint32 y)
     }
 }
 
-// After its bands, the island room's water rises a pixel a step for this many steps, then lifts the
-// party half a pixel a step for as many again.
+// After its bands, the island room's water rises a pixel a step for this many
+// steps, then lifts the party half a pixel a step for as many again.
 #define WATER_RISE_STEPS 24
 
-// Using the Sea God's Tear on the crystal statue on the island: the room rumbles, the water rises
-// round the island over the stepping stones, and it carries Felix up to the room above
-// (scShrineOfTheSeaGodRiseOnWater).
+// Using the Sea God's Tear on the crystal statue on the island: the room
+// rumbles, the water rises round the island over the stepping stones, and it
+// carries Felix up to the room above (scShrineOfTheSeaGodRiseOnWater).
 void scShrineOfTheSeaGodUseSeaGodsTear(void)
 {
     Uint32 i;
@@ -495,7 +525,8 @@ void scShrineOfTheSeaGodUseSeaGodsTear(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdBlendScriptSuspend();
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     fdCameraMoveWithinMapBounds(toFIXED(248), -1, toFIXED(168), 1);
     fdCameraWaitForArrival();
     sySoundPlay(SE_SANDSTORM);
@@ -545,13 +576,16 @@ void scShrineOfTheSeaGodUseSeaGodsTear(void)
         scShrineOfTheSeaGodRaiseWaterLayer();
     for (i = 0; i < WATER_RISE_STEPS; i++)
         scShrineOfTheSeaGodLiftWithWater();
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    fdScriptSetExitRequest(SHRINE_OF_THE_SEA_GOD_ISLAND_TO_SHRINE_OF_THE_SEA_GOD_STATUE);
+    fdScriptSetExitRequest(
+        SHRINE_OF_THE_SEA_GOD_ISLAND_TO_SHRINE_OF_THE_SEA_GOD_STATUE);
 }
 
-// The island room's water falls a step, lowering Felix, the camera and the floating logs with it.
+// The island room's water falls a step, lowering Felix, the camera and the
+// floating logs with it.
 void scShrineOfTheSeaGodLowerWithWater(void)
 {
     MAP_STATE *map        = RamHeapSlots->mapGrid;
@@ -585,8 +619,9 @@ void scShrineOfTheSeaGodLowerWaterLayer(void)
     sySynch(4);
 }
 
-// Copies the next band of the falling water's metatiles, 6 by 56 from (x, y) to (18, 6), then moves
-// the water and ground layers back two pixels over 16 ticks.
+// Copies the next band of the falling water's metatiles, 6 by 56 from (x, y) to
+// (18, 6), then moves the water and ground layers back two pixels over 16
+// ticks.
 void scShrineOfTheSeaGodLowerWaterBand(Sint32 x, Sint32 y)
 {
     MAP_STATE *map    = RamHeapSlots->mapGrid;
@@ -603,8 +638,8 @@ void scShrineOfTheSeaGodLowerWaterBand(Sint32 x, Sint32 y)
     }
 }
 
-// Back on the island after using the Tear in the room above, the water drains away round Felix
-// until the stepping stones show again.
+// Back on the island after using the Tear in the room above, the water drains
+// away round Felix until the stepping stones show again.
 void scShrineOfTheSeaGodLowerWater(void)
 {
     MAP_STATE *map       = RamHeapSlots->mapGrid;
@@ -643,13 +678,14 @@ void scShrineOfTheSeaGodLowerWater(void)
     thirdLog->z.fixed  += -toFIXED(12);
     fdMapGridCenterOnFollowedPoint();
     sySynch(4);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdMapGridSetShakeFX(toFIXED(1), toFIXED(1), toFIXED(1));
     sySoundPlay(SE_AMBIENT_STREAM);
-    // One step more of each than the rise took: the water's layer ends a pixel and a half from
-    // where it began, the ground's half a pixel.
+    // One step more of each than the rise took: the water's layer ends a pixel
+    // and a half from where it began, the ground's half a pixel.
     i = 0;
     do
     {
@@ -705,7 +741,8 @@ void scShrineOfTheSeaGodLowerWater(void)
     scShrineOfTheSeaGodSetUpFloatingLog(ACTOR_ISLAND_FIRST_LOG);
     scShrineOfTheSeaGodSetUpFloatingLog(ACTOR_ISLAND_SECOND_LOG);
     scShrineOfTheSeaGodSetUpFloatingLog(ACTOR_ISLAND_THIRD_LOG);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_AUTOMATIC;
     leader->motionFlags  = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     leader->y.fixed      = 0;
     leader->groundHeight = 0;
@@ -714,15 +751,16 @@ void scShrineOfTheSeaGodLowerWater(void)
 
 extern Sint16 ShrineOfTheSeaGodPushedActors[];
 
-// How far the water carries the leader between the island and the statue room, in pixels, half a
-// pixel every two ticks.
+// How far the water carries the leader between the island and the statue room,
+// in pixels, half a pixel every two ticks.
 #define STATUE_ROOM_RISE        50
-// Sinking back to the island, the steps of half a pixel left when the screen starts to close.
+// Sinking back to the island, the steps of half a pixel left when the screen
+// starts to close.
 #define STATUE_ROOM_CLOSE_STEPS 10
 
-// Arriving in the room above the island, Felix rises up through the floor on the crystal statue's
-// platform as the screen opens. The platform is the ground layer, which starts STATUE_ROOM_RISE
-// pixels down with him.
+// Arriving in the room above the island, Felix rises up through the floor on
+// the crystal statue's platform as the screen opens. The platform is the ground
+// layer, which starts STATUE_ROOM_RISE pixels down with him.
 void scShrineOfTheSeaGodRiseOnWater(void)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
@@ -747,7 +785,8 @@ void scShrineOfTheSeaGodRiseOnWater(void)
     layer->offsetY       += -toFIXED(STATUE_ROOM_RISE);
     fdMapGridCenterOnFollowedPoint();
     sySynch(1);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
     fdScriptStartScreenTransition();
     fdMapGridSetShakeFX(toFIXED(1), toFIXED(1), toFIXED(1));
     for (i = 0; i < STATUE_ROOM_RISE * 2; i++)
@@ -760,18 +799,20 @@ void scShrineOfTheSeaGodRiseOnWater(void)
     sySoundPlay(SE_STOP_ACTION_SE);
     sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetScreenShake(0, 0, 0);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_AUTOMATIC;
     fdMapGridCopyMetatilesTo(62, 69, 62, 18, 19, 6);
     sySynch(1);
     fdScriptEnd();
 }
 
-// Using the Sea God's Tear on the crystal statue in the room above the island takes Felix back
-// down: he turns to face south, the statue's platform sinks into the floor with him, the screen
-// closes round him, and he is back on the island, where the water drains away
-// (scShrineOfTheSeaGodLowerWater). The platform is the ground layer, lowered STATUE_ROOM_RISE
-// pixels with him.
+// Using the Sea God's Tear on the crystal statue in the room above the island
+// takes Felix back down: he turns to face south, the statue's platform sinks
+// into the floor with him, the screen closes round him, and he is back on the
+// island, where the water drains away (scShrineOfTheSeaGodLowerWater). The
+// platform is the ground layer, lowered STATUE_ROOM_RISE pixels with him.
 void scShrineOfTheSeaGodSinkWithWater(void)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
@@ -787,7 +828,8 @@ void scShrineOfTheSeaGodSinkWithWater(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraMoveWithinMapBounds(toFIXED(344), -1, toFIXED(248), 1);
     fdMapGridCopyMetatilesTo(62, 77, 62, 18, 19, 6);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 20);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTH, 20);
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
     actor->motionFlags = 0;
     sySoundPlay(SE_AMBIENT_STREAM);
@@ -805,36 +847,40 @@ void scShrineOfTheSeaGodSinkWithWater(void)
             fdScriptFinishScreenTransition();
         }
     }
-    fdScriptSetExitRequest(SHRINE_OF_THE_SEA_GOD_STATUE_TO_SHRINE_OF_THE_SEA_GOD_ISLAND);
+    fdScriptSetExitRequest(
+        SHRINE_OF_THE_SEA_GOD_STATUE_TO_SHRINE_OF_THE_SEA_GOD_ISLAND);
 }
 
-// Sets up one of the ledge room's puddles, its ice pillar not shown until Frost freezes it.
+// Sets up one of the ledge room's puddles, its ice pillar not shown until Frost
+// freezes it.
 void scShrineOfTheSeaGodSetUpPuddle(Sint32 actor)
 {
     fdActorDisableById(actor);
     fdActorGetById(actor)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
 }
 
-// Frost on the westernmost of the three puddles west of Breath's ledge, metatile (8, 18), freezes
-// it into a pillar of ice. Felix hops along the three ice pillars to the way out at the room's
-// north-west, metatile (7, 12), to the exterior, with the pillar over the hole; each frozen
-// metatile is given the hop of the spare metatile in the map's corner, (0, 0).
+// Frost on the westernmost of the three puddles west of Breath's ledge,
+// metatile (8, 18), freezes it into a pillar of ice. Felix hops along the three
+// ice pillars to the way out at the room's north-west, metatile (7, 12), to the
+// exterior, with the pillar over the hole; each frozen metatile is given the
+// hop of the spare metatile in the map's corner, (0, 0).
 void scShrineOfTheSeaGodFreezeFirstPuddle(void)
 {
     fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 8, 18);
     syGameFlagSet(FLAG_SHRINE_FIRST_PUDDLE_FROZEN);
 }
 
-// Frost on the puddle two metatiles east of the first, metatile (10, 18), the south one of the pair
-// beside it, freezes it into a pillar of ice to hop along.
+// Frost on the puddle two metatiles east of the first, metatile (10, 18), the
+// south one of the pair beside it, freezes it into a pillar of ice to hop
+// along.
 void scShrineOfTheSeaGodFreezeSecondPuddle(void)
 {
     fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 10, 18);
     syGameFlagSet(FLAG_SHRINE_SECOND_PUDDLE_FROZEN);
 }
 
-// Frost on the north puddle of that pair, metatile (10, 17), freezes it into a pillar of ice to hop
-// along.
+// Frost on the north puddle of that pair, metatile (10, 17), freezes it into a
+// pillar of ice to hop along.
 void scShrineOfTheSeaGodFreezeThirdPuddle(void)
 {
     fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 10, 17);
@@ -847,20 +893,23 @@ void scShrineOfTheSeaGodLiftBlock(void)
     fdActorLiftTargetBlock(ShrineOfTheSeaGodPushedActors);
 }
 
-// Sets the torch down, noting whether it stands against the north wall where it traps Breath.
+// Sets the torch down, noting whether it stands against the north wall where it
+// traps Breath.
 void scShrineOfTheSeaGodSetDownTorch(void)
 {
     ACTOR *actor;
 
     fdActorPlaceMovedBlock();
     actor = fdActorGetById(ACTOR_TORCH);
-    if (FIELD_METATILE(actor->x.fixed) == 21 && FIELD_METATILE(actor->z.fixed) == 13)
+    if (FIELD_METATILE(actor->x.fixed) == 21
+        && FIELD_METATILE(actor->z.fixed) == 13)
         syGameFlagSet(FLAG_TORCH_AT_NORTH_WALL);
     else
         syGameFlagClear(FLAG_TORCH_AT_NORTH_WALL);
 }
 
-// Sets the crossroads' stone pillar down; pushed all the way west, it stays there.
+// Sets the crossroads' stone pillar down; pushed all the way west, it stays
+// there.
 void scShrineOfTheSeaGodMovePillar(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_CROSSROADS_PILLAR);
@@ -901,14 +950,16 @@ void scShrineOfTheSeaGodPushPillarIntoHole(void)
     }
 }
 
-// The crossroads' event: its bridges are drawn under the leader when he is up on them, in front of
-// him below.
+// The crossroads' event: its bridges are drawn under the leader when he is up
+// on them, in front of him below.
 void scShrineOfTheSeaGodLayerCrossroadsBridges(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Uint32 id;
 
-    for (id = ACTOR_CROSSROADS_LOG_BRIDGE; id <= ACTOR_CROSSROADS_BROKEN_BRIDGE_ENDS; id++)
+    for (id = ACTOR_CROSSROADS_LOG_BRIDGE;
+         id <= ACTOR_CROSSROADS_BROKEN_BRIDGE_ENDS;
+         id++)
     {
         ACTOR *actor = fdActorGetById(id);
 
@@ -937,8 +988,8 @@ void scShrineOfTheSeaGodTrackUpperLevel(void)
         MainRoutineStateWork.onUpperLevel = 1;
 }
 
-// The ledge room's event: the puddles are drawn behind or in front of the leader by where it
-// stands.
+// The ledge room's event: the puddles are drawn behind or in front of the
+// leader by where it stands.
 void scShrineOfTheSeaGodLayerPuddles(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -970,7 +1021,8 @@ void scShrineOfTheSeaGodLayerPuddles(void)
     }
 }
 
-// Keeps the marker on the torch's flame, 20 pixels up, as Move carries the torch.
+// Keeps the marker on the torch's flame, 20 pixels up, as Move carries the
+// torch.
 void scShrineOfTheSeaGodKeepFlameOnTorch(void)
 {
     ACTOR *torch  = fdActorGetById(ACTOR_TORCH);
@@ -979,10 +1031,11 @@ void scShrineOfTheSeaGodKeepFlameOnTorch(void)
     SET_ACTOR_POSITION(marker, torch->x.fixed, toFIXED(20), torch->z.fixed);
 }
 
-// field_actors.c's priority update answers what ACTOR_PRIORITY_IGNORES_RISES does: with it, an
-// actor takes only the priority of the metatiles under its feet, and ground rising a metatile or
-// two in front of it never puts it further back. Unused: lets the leader be put behind rising
-// ground again, undoing what the exterior sets on arrival (ACTOR_PRIORITY_IGNORES_RISES).
+// field_actors.c's priority update answers what ACTOR_PRIORITY_IGNORES_RISES
+// does: with it, an actor takes only the priority of the metatiles under its
+// feet, and ground rising a metatile or two in front of it never puts it
+// further back. Unused: lets the leader be put behind rising ground again,
+// undoing what the exterior sets on arrival (ACTOR_PRIORITY_IGNORES_RISES).
 UNUSED void scShrineOfTheSeaGodClearLeaderIgnoresRises(void)
 {
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags &=
@@ -1004,7 +1057,8 @@ void scShrineOfTheSeaGodSetBlocksShown(Sint32 show)
     if (MainRoutineStateWork.next == SCENE_SHRINE_OF_THE_SEA_GOD_EXTERIOR)
         scActorsSetDrawn(show,
                          ACTOR_EXTERIOR_FIRST_BLOCK,
-                         ACTOR_EXTERIOR_THIRD_BLOCK - ACTOR_EXTERIOR_FIRST_BLOCK + 1);
+                         ACTOR_EXTERIOR_THIRD_BLOCK - ACTOR_EXTERIOR_FIRST_BLOCK
+                             + 1);
 }
 
 // Unused: draws the exterior's unseen blocks and notes them shown.
@@ -1023,23 +1077,25 @@ void scShrineOfTheSeaGodHideBlocks(void)
 
 #include "shared/actors_set_hidden.c"
 
-// Nothing visible happens when Felix steps onto a metatile at the end of one of the crossroads'
-// bridges or by its north doorways. The game sets him to be drawn in front of the bridges from then
-// on, so that he shows on top of the one he walks across, until he comes down the ladder below
-// them.
+// Nothing visible happens when Felix steps onto a metatile at the end of one of
+// the crossroads' bridges or by its north doorways. The game sets him to be
+// drawn in front of the bridges from then on, so that he shows on top of the
+// one he walks across, until he comes down the ladder below them.
 void scShrineOfTheSeaGodDrawLeaderInFront(void)
 {
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     syGameFlagSet(FLAG_LEADER_IN_FRONT);
 }
 
-// Nothing visible happens when Felix comes down to the foot of the crossroads' ladder below the
-// bridges, metatile (29, 22). The game lets the ground under him decide again how he is drawn, so
-// that he passes behind the bridges overhead.
+// Nothing visible happens when Felix comes down to the foot of the crossroads'
+// ladder below the bridges, metatile (29, 22). The game lets the ground under
+// him decide again how he is drawn, so that he passes behind the bridges
+// overhead.
 void scShrineOfTheSeaGodDrawLeaderBehind(void)
 {
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_AUTOMATIC;
     syGameFlagClear(FLAG_LEADER_IN_FRONT);
 }
 
@@ -1048,11 +1104,13 @@ void scShrineOfTheSeaGodDrawLeaderBehind(void)
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
-// The broken bridge's middle less the leader's place, 16.16 pixels, as he rocks on it.
+// The broken bridge's middle less the leader's place, 16.16 pixels, as he rocks
+// on it.
 FIXED ShrineOfTheSeaGodBridgeOffset[3] BSS_DATA;
 
-// On a broken bridge's middle the leader sways twice, the middle dipping under him, and loses his
-// shadow; the middle's place against him is kept for the fall (scShrineOfTheSeaGodKeepWithLeader).
+// On a broken bridge's middle the leader sways twice, the middle dipping under
+// him, and loses his shadow; the middle's place against him is kept for the
+// fall (scShrineOfTheSeaGodKeepWithLeader).
 void  scShrineOfTheSeaGodRockOnBridge(ACTOR *leader, ACTOR *middle)
 {
     FIELD_SPR *sprite = leader->sprite;
@@ -1089,7 +1147,8 @@ void  scShrineOfTheSeaGodRockOnBridge(ACTOR *leader, ACTOR *middle)
     ShrineOfTheSeaGodBridgeOffset[0] = middle->x.fixed - leader->x.fixed;
     ShrineOfTheSeaGodBridgeOffset[1] = middle->y.fixed - leader->y.fixed;
     ShrineOfTheSeaGodBridgeOffset[2] = middle->z.fixed - leader->z.fixed;
-    fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), 0);
+    fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
+                          0);
 }
 
 // Keeps a broken bridge's middle where it lies against the leader as he falls.
@@ -1104,10 +1163,12 @@ void scShrineOfTheSeaGodKeepWithLeader(ACTOR *actor)
                        leader->z.fixed + offset[2]);
 }
 
-// The event that carries the crossroads' broken bridge's middle along with the leader.
+// The event that carries the crossroads' broken bridge's middle along with the
+// leader.
 void scShrineOfTheSeaGodKeepCrossroadsBridgeWithLeader(void)
 {
-    scShrineOfTheSeaGodKeepWithLeader(fdActorGetById(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE));
+    scShrineOfTheSeaGodKeepWithLeader(
+        fdActorGetById(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE));
 }
 
 void scFieldEffectSpawn(Sint32                x,
@@ -1119,17 +1180,17 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-// The spray the crossroads' bridge throws up as it hits the water: a drop every sixteenth of a
-// turn, the first direction thrown twice.
+// The spray the crossroads' bridge throws up as it hits the water: a drop every
+// sixteenth of a turn, the first direction thrown twice.
 #define SPRAY_DIRECTIONS 16
 
-// On the crossroads' broken bridge the leader sways until its middle drops with him into the water
-// below, throwing up spray, and tips there.
+// On the crossroads' broken bridge the leader sways until its middle drops with
+// him into the water below, throwing up spray, and tips there.
 void scShrineOfTheSeaGodBreakCrossroadsBridge(void)
 {
-    ACTOR         *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    ACTOR         *middle = fdActorGetById(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE);
-    FIELD_SPR     *sprite = middle->sprite;
+    ACTOR     *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    ACTOR     *middle = fdActorGetById(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE);
+    FIELD_SPR *sprite = middle->sprite;
     EFFECT_OPTIONS options;
     Uint32         i;
 
@@ -1143,7 +1204,8 @@ void scShrineOfTheSeaGodBreakCrossroadsBridge(void)
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpritePriority(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE, 3);
     middle->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    scFieldSetTickEvent(scShrineOfTheSeaGodKeepCrossroadsBridgeWithLeader, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodKeepCrossroadsBridgeWithLeader,
+                        EVENT_PASS_TICK);
     do
         sySynch(1);
     while (leader->velocityY != 0);
@@ -1171,8 +1233,8 @@ void scShrineOfTheSeaGodBreakCrossroadsBridge(void)
                            velocity[0],
                            velocity[1],
                            velocity[2],
-                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE
-                               | EFFECT_SCRIPT_MEDIUM,
+                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE
+                               | EFFECT_USE_PALETTE | EFFECT_SCRIPT_MEDIUM,
                            &options);
     }
     leader->velocityY = toFIXED(4);
@@ -1186,14 +1248,16 @@ void scShrineOfTheSeaGodBreakCrossroadsBridge(void)
         sySynch(1);
     }
     fdMapGridWaitForShakeToSettle();
-    fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), SPRITE_FLAG_SHADOW);
+    fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
+                          SPRITE_FLAG_SHADOW);
     leader->layer = 0;
     sySynch(10);
     fdScriptEnd();
 }
 
-// Waits for the leader, falling with a broken bridge's middle, to land in the stream, then throws
-// up the bridge's two splashes there; bridge counts the splashes from ACTOR_FIRST_BRIDGE_SPLASH.
+// Waits for the leader, falling with a broken bridge's middle, to land in the
+// stream, then throws up the bridge's two splashes there; bridge counts the
+// splashes from ACTOR_FIRST_BRIDGE_SPLASH.
 void scShrineOfTheSeaGodLandBrokenBridge(ACTOR *actor, Sint32 bridge)
 {
     do
@@ -1204,25 +1268,30 @@ void scShrineOfTheSeaGodLandBrokenBridge(ACTOR *actor, Sint32 bridge)
     fdActorSetSpritePriority(ACTOR_FIRST_BRIDGE_SPLASH + bridge, 3);
     fdActorSetSpritePriority(ACTOR_FIRST_BRIDGE_OTHER_SPLASH + bridge, 3);
     fdActorSetPosAndResetMotion(
-        fdActorGetById(ACTOR_FIRST_BRIDGE_SPLASH + bridge), actor->x.fixed, 0, actor->z.fixed);
-    fdActorSetPosAndResetMotion(fdActorGetById(ACTOR_FIRST_BRIDGE_OTHER_SPLASH + bridge),
-                                actor->x.fixed,
-                                0,
-                                actor->z.fixed - toFIXED(16));
+        fdActorGetById(ACTOR_FIRST_BRIDGE_SPLASH + bridge),
+        actor->x.fixed,
+        0,
+        actor->z.fixed);
+    fdActorSetPosAndResetMotion(
+        fdActorGetById(ACTOR_FIRST_BRIDGE_OTHER_SPLASH + bridge),
+        actor->x.fixed,
+        0,
+        actor->z.fixed - toFIXED(16));
     fdActorSetAnimationById(ACTOR_FIRST_BRIDGE_SPLASH + bridge, 1);
     fdActorSetAnimationById(ACTOR_FIRST_BRIDGE_OTHER_SPLASH + bridge, 1);
     sySynch(20);
 }
 
-// The event that carries the broken bridges room's first broken bridge's middle along with the
-// leader.
+// The event that carries the broken bridges room's first broken bridge's middle
+// along with the leader.
 void scShrineOfTheSeaGodKeepFirstBridgeWithLeader(void)
 {
-    scShrineOfTheSeaGodKeepWithLeader(fdActorGetById(ACTOR_FIRST_BROKEN_BRIDGE_MIDDLE));
+    scShrineOfTheSeaGodKeepWithLeader(
+        fdActorGetById(ACTOR_FIRST_BROKEN_BRIDGE_MIDDLE));
 }
 
-// On the broken bridges room's first broken bridge the leader sways until its middle drops with
-// him into the stream, which carries him south on it.
+// On the broken bridges room's first broken bridge the leader sways until its
+// middle drops with him into the stream, which carries him south on it.
 void scShrineOfTheSeaGodBreakFirstBridge(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1238,16 +1307,21 @@ void scShrineOfTheSeaGodBreakFirstBridge(void)
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpritePriority(ACTOR_FIRST_BROKEN_BRIDGE_MIDDLE, 3);
     middle->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    scFieldSetTickEvent(scShrineOfTheSeaGodKeepFirstBridgeWithLeader, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodKeepFirstBridgeWithLeader,
+                        EVENT_PASS_TICK);
     scShrineOfTheSeaGodLandBrokenBridge(leader, 0);
     // Down in the stream, the bridges it passes under are drawn over him.
     fdActorSetSpritePriority(ACTOR_BROKEN_BRIDGES_SECOND_BRIDGE, 1);
-    fdActorGetById(ACTOR_BROKEN_BRIDGES_SECOND_BRIDGE)->priorityFlags &= ~ACTOR_PRIORITY_UNDERFOOT;
+    fdActorGetById(ACTOR_BROKEN_BRIDGES_SECOND_BRIDGE)->priorityFlags &=
+        ~ACTOR_PRIORITY_UNDERFOOT;
     fdActorSetSpritePriority(ACTOR_BROKEN_BRIDGES_FOURTH_BRIDGE, 1);
-    fdActorGetById(ACTOR_BROKEN_BRIDGES_FOURTH_BRIDGE)->priorityFlags &= ~ACTOR_PRIORITY_UNDERFOOT;
-    leader->motionFlags                                                = 0;
-    fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), SPRITE_FLAG_SHADOW);
-    fdActorSetSpeedAndAcceleration(MainRoutineStateWork.leaderActorId, 0.6, 0.1);
+    fdActorGetById(ACTOR_BROKEN_BRIDGES_FOURTH_BRIDGE)->priorityFlags &=
+        ~ACTOR_PRIORITY_UNDERFOOT;
+    leader->motionFlags = 0;
+    fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
+                          SPRITE_FLAG_SHADOW);
+    fdActorSetSpeedAndAcceleration(
+        MainRoutineStateWork.leaderActorId, 0.6, 0.1);
     fdActorMoveToAndWaitById(MainRoutineStateWork.leaderActorId, 328, 224);
     fdActorMoveToAndWait(MainRoutineStateWork.leaderActorId, 321, 256);
     fdActorSetHorizontalPosWithTerrain(ACTOR_FIRST_BRIDGE_SPLASH, 0, 0);
@@ -1258,9 +1332,11 @@ void scShrineOfTheSeaGodBreakFirstBridge(void)
     fdActorMoveToAndWaitById(MainRoutineStateWork.leaderActorId, 321, 536);
     sySoundPlay(SE_RATTLE);
     fdActorSetSpritePriority(ACTOR_BROKEN_BRIDGES_SECOND_BRIDGE, 2);
-    fdActorGetById(ACTOR_BROKEN_BRIDGES_SECOND_BRIDGE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+    fdActorGetById(ACTOR_BROKEN_BRIDGES_SECOND_BRIDGE)->priorityFlags |=
+        ACTOR_PRIORITY_UNDERFOOT;
     fdActorSetSpritePriority(ACTOR_BROKEN_BRIDGES_FOURTH_BRIDGE, 2);
-    fdActorGetById(ACTOR_BROKEN_BRIDGES_FOURTH_BRIDGE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+    fdActorGetById(ACTOR_BROKEN_BRIDGES_FOURTH_BRIDGE)->priorityFlags |=
+        ACTOR_PRIORITY_UNDERFOOT;
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     syCloseEvent(scShrineOfTheSeaGodKeepFirstBridgeWithLeader);
     sySynch(1);
@@ -1268,15 +1344,16 @@ void scShrineOfTheSeaGodBreakFirstBridge(void)
     syGameFlagSet(FLAG_FIRST_BRIDGE_BROKEN);
 }
 
-// The event that carries the broken bridges room's second broken bridge's middle along with the
-// leader.
+// The event that carries the broken bridges room's second broken bridge's
+// middle along with the leader.
 void scShrineOfTheSeaGodKeepSecondBridgeWithLeader(void)
 {
-    scShrineOfTheSeaGodKeepWithLeader(fdActorGetById(ACTOR_SECOND_BROKEN_BRIDGE_MIDDLE));
+    scShrineOfTheSeaGodKeepWithLeader(
+        fdActorGetById(ACTOR_SECOND_BROKEN_BRIDGE_MIDDLE));
 }
 
-// On the broken bridges room's second broken bridge the leader sways until its middle drops with
-// him into the stream, which carries him a little way south.
+// On the broken bridges room's second broken bridge the leader sways until its
+// middle drops with him into the stream, which carries him a little way south.
 void scShrineOfTheSeaGodBreakSecondBridge(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1292,11 +1369,14 @@ void scShrineOfTheSeaGodBreakSecondBridge(void)
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpritePriority(ACTOR_SECOND_BROKEN_BRIDGE_MIDDLE, 3);
     middle->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    scFieldSetTickEvent(scShrineOfTheSeaGodKeepSecondBridgeWithLeader, EVENT_PASS_TICK);
-    scShrineOfTheSeaGodLandBrokenBridge(leader,
-                                        ACTOR_SECOND_BRIDGE_SPLASH - ACTOR_FIRST_BRIDGE_SPLASH);
-    fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), SPRITE_FLAG_SHADOW);
-    fdActorSetSpeedAndAcceleration(MainRoutineStateWork.leaderActorId, 0.6, 0.1);
+    scFieldSetTickEvent(scShrineOfTheSeaGodKeepSecondBridgeWithLeader,
+                        EVENT_PASS_TICK);
+    scShrineOfTheSeaGodLandBrokenBridge(
+        leader, ACTOR_SECOND_BRIDGE_SPLASH - ACTOR_FIRST_BRIDGE_SPLASH);
+    fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
+                          SPRITE_FLAG_SHADOW);
+    fdActorSetSpeedAndAcceleration(
+        MainRoutineStateWork.leaderActorId, 0.6, 0.1);
     fdActorMoveToAndWaitById(MainRoutineStateWork.leaderActorId, 406, 360);
     fdActorMoveToAndWaitById(MainRoutineStateWork.leaderActorId, 400, 392);
     sySoundPlay(SE_RATTLE);
@@ -1322,8 +1402,8 @@ void scShrineOfTheSeaGodHideStone(void)
     fdMapGridCopyMetatileAttributes(14, 14, 1, 1, 15, 14);
 }
 
-// Back in the entrance, Riki tries to throw the rope up to Tavi again, misses and goes off; Kraden
-// joins the leader.
+// Back in the entrance, Riki tries to throw the rope up to Tavi again, misses
+// and goes off; Kraden joins the leader.
 void scShrineOfTheSeaGodThrowRopeAgain(void)
 {
     ACTOR *leader;
@@ -1337,13 +1417,15 @@ void scShrineOfTheSeaGodThrowRopeAgain(void)
     fdActorSetSpeed(ACTOR_ENTRANCE_KRADEN, 0.8);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 272, 336);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-    fdActorSetHorizontalPosWithTerrain(ACTOR_ENTRANCE_KRADEN, toFIXED(272), toFIXED(336));
+    fdActorSetHorizontalPosWithTerrain(
+        ACTOR_ENTRANCE_KRADEN, toFIXED(272), toFIXED(336));
     sySynch(1);
     fdActorWalkToAndWait(ACTOR_ENTRANCE_KRADEN, 256, 336);
     fdActorFaceDirectionById(ACTOR_ENTRANCE_KRADEN, FACING_EAST, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_WEST, 40);
     fdActorFaceDirection(ACTOR_ENTRANCE_KRADEN, FACING_NORTH_NORTHEAST, 0);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraSetSpeed(4.8);
     fdCameraMoveTo(288, CAMERA_KEEP, 126, 1);
@@ -1367,7 +1449,8 @@ void scShrineOfTheSeaGodThrowRopeAgain(void)
     // "What are you, crazy? It knocked you stupid for a good ten minutes!"
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_RIKI, 0);
     fdActorFaceDirectionById(ACTOR_TAVI, FACING_EAST, 0);
-    fdEffectSetAttached(ACTOR_TAVI, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdEffectSetAttached(ACTOR_TAVI,
+                        ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(20);
     // "Yeah, yeah! Just find some way to get me down from here!"
     fdScriptShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_TAVI, 0);
@@ -1389,15 +1472,17 @@ void scShrineOfTheSeaGodThrowRopeAgain(void)
     fdCameraSetSpeed(4.8);
     fdCameraMoveWithinMapBounds(toFIXED(264), -1, toFIXED(320), 1);
     fdCameraWaitForArrival();
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_WEST, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_WEST, 0);
     fdActorFaceDirectionById(ACTOR_ENTRANCE_KRADEN, FACING_EAST, 20);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_ENTRANCE_KRADEN, 3);
     fdActorSetAnimationById(ACTOR_ENTRANCE_KRADEN, 2);
     leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     if (leader != NULL)
-        fdActorSetDestinationById(
-            ACTOR_ENTRANCE_KRADEN, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestinationById(ACTOR_ENTRANCE_KRADEN,
+                                  leader->x.part[0].integer,
+                                  leader->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_ENTRANCE_KRADEN);
     fdActorSetHorizontalPosWithTerrain(ACTOR_ENTRANCE_KRADEN, 0, 0);
     fdActorSetHorizontalPosWithTerrain(ACTOR_TAVI, 0, 0);
@@ -1424,7 +1509,8 @@ void          scShrineOfTheSeaGodLashRope(void)
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorSetSpeed(ACTOR_ENTRANCE_KRADEN, 0.8);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 344, 184);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
     fdActorSetPos(ACTOR_ENTRANCE_KRADEN, 344, 184);
     sySynch(1);
     fdActorWalkToAndWait(ACTOR_ENTRANCE_KRADEN, 356, 196);
@@ -1484,7 +1570,8 @@ void          scShrineOfTheSeaGodLashRope(void)
     fdActorFaceDirection(ACTOR_ENTRANCE_KRADEN, FACING_NORTH_NORTHWEST, 40);
     fdActorFaceDirection(ACTOR_ENTRANCE_KRADEN, FACING_WEST, 0);
     // "We'd heard that you needed some assistance."
-    fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ENTRANCE_KRADEN, 0, 60);
+    fdScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_ENTRANCE_KRADEN, 0, 60);
     // "Well, whatever. Thanks anyway."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_TAVI, 0);
     fdActorSetAnimationById(ACTOR_TAVI, 3);
@@ -1498,7 +1585,8 @@ void          scShrineOfTheSeaGodLashRope(void)
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_RIKI, 0);
     scFieldActorShowEmote(ACTOR_TAVI, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorFaceDirection(ACTOR_TAVI, FACING_SOUTH_SOUTHEAST, 0);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_ENTRANCE_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
     fdCameraSetSpeed(4.8);
     fdCameraMoveTo(376, CAMERA_KEEP, 264, 1);
@@ -1589,8 +1677,9 @@ void          scShrineOfTheSeaGodLashRope(void)
     fdActorSetAnimationById(ACTOR_ENTRANCE_KRADEN, 2);
     leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     if (leader != NULL)
-        fdActorSetDestinationById(
-            ACTOR_ENTRANCE_KRADEN, FIXEDtoINT(leader->x.fixed), FIXEDtoINT(leader->z.fixed));
+        fdActorSetDestinationById(ACTOR_ENTRANCE_KRADEN,
+                                  FIXEDtoINT(leader->x.fixed),
+                                  FIXEDtoINT(leader->z.fixed));
     fdActorWaitForMoveById(ACTOR_ENTRANCE_KRADEN);
     fdActorSetPosFX(ACTOR_ENTRANCE_KRADEN, 0, 0);
     syGameFlagSet(FLAG_TAVI_RESCUED);
@@ -1607,14 +1696,17 @@ void scShrineOfTheSeaGodDjinniFleesEast(void)
     fdCameraGetActor()->motionFlags = off;
     fdCameraMoveWithinMapBounds(toFIXED(480), toFIXED(32), toFIXED(340), 1);
     fdCameraWaitForArrival();
-    fdActorFaceActorById(ACTOR_CROSSROADS_BREATH, MainRoutineStateWork.leaderActorId, 0);
-    fdActorShowEmoteById(ACTOR_CROSSROADS_BREATH, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorFaceActorById(
+        ACTOR_CROSSROADS_BREATH, MainRoutineStateWork.leaderActorId, 0);
+    fdActorShowEmoteById(
+        ACTOR_CROSSROADS_BREATH, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorSetSpritePriority(ACTOR_CROSSROADS_BREATH, 1);
     fdActorGetById(ACTOR_CROSSROADS_BREATH)->motionFlags = off;
     fdActorSetSpeed(ACTOR_CROSSROADS_BREATH, 1.6);
     fdActorWalkToAndWait(ACTOR_CROSSROADS_BREATH, 500, 344);
     fdActorWalkToAndWait(ACTOR_CROSSROADS_BREATH, 580, 344);
-    fdActorWatchAndSetScript(ACTOR_CROSSROADS_BREATH, MainRoutineStateWork.leaderActorId);
+    fdActorWatchAndSetScript(ACTOR_CROSSROADS_BREATH,
+                             MainRoutineStateWork.leaderActorId);
     fdScriptWait(20);
     syGameFlagSet(FLAG_DJINNI_FLED_EAST);
     fdScriptEnd();
@@ -1631,8 +1723,10 @@ void scShrineOfTheSeaGodDjinniFleesSouth(void)
     fdCameraGetActor()->motionFlags = off;
     fdCameraMoveWithinMapBounds(toFIXED(564), toFIXED(32), toFIXED(344), 1);
     fdCameraWaitForArrival();
-    fdActorFaceActorById(ACTOR_CROSSROADS_BREATH, MainRoutineStateWork.leaderActorId, 0);
-    fdActorShowEmoteById(ACTOR_CROSSROADS_BREATH, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorFaceActorById(
+        ACTOR_CROSSROADS_BREATH, MainRoutineStateWork.leaderActorId, 0);
+    fdActorShowEmoteById(
+        ACTOR_CROSSROADS_BREATH, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorSetSpritePriority(ACTOR_CROSSROADS_BREATH, 1);
     fdActorGetById(ACTOR_CROSSROADS_BREATH)->motionFlags = off;
     fdActorSetSpeed(ACTOR_CROSSROADS_BREATH, 1.6);
@@ -1644,7 +1738,8 @@ void scShrineOfTheSeaGodDjinniFleesSouth(void)
     fdScriptEnd();
 }
 
-// The Djinni runs up from the south stairs, under the bridge, and waits by the ledge.
+// The Djinni runs up from the south stairs, under the bridge, and waits by the
+// ledge.
 void scShrineOfTheSeaGodDjinniRunsNorth(void)
 {
     ACTOR *bridge = fdActorGetById(ACTOR_LEDGE_ROOM_BRIDGE);
@@ -1652,11 +1747,14 @@ void scShrineOfTheSeaGodDjinniRunsNorth(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdActorShowEmoteById(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmoteById(MainRoutineStateWork.leaderActorId,
+                         EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                         0);
     fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(328, 32, 552, 1);
     fdCameraWaitForArrival();
-    fdActorSetPosAndFacing(ACTOR_BREATH, toFIXED(328), toFIXED(624), FACING_NORTH);
+    fdActorSetPosAndFacing(
+        ACTOR_BREATH, toFIXED(328), toFIXED(624), FACING_NORTH);
     sySynch(1);
     fdActorWatchAndSetScript(MainRoutineStateWork.leaderActorId, ACTOR_BREATH);
     bridge->priorityFlags &= ~ACTOR_PRIORITY_UNDERFOOT;
@@ -1687,15 +1785,17 @@ void scShrineOfTheSeaGodDjinniRunsWest(void)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        fdActorShowEmoteById(
-            MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        fdActorShowEmoteById(MainRoutineStateWork.leaderActorId,
+                             EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                             0);
         fdCameraGetActor()->motionFlags = done;
         fdCameraMoveWithinMapBounds(toFIXED(328), toFIXED(48), toFIXED(552), 1);
         fdCameraWaitForArrival();
         done = FACING_SOUTH;
         fdActorSetPosAndFacing(ACTOR_BREATH, toFIXED(424), toFIXED(520), done);
         sySynch(1);
-        fdActorWatchAndSetScript(MainRoutineStateWork.leaderActorId, ACTOR_BREATH);
+        fdActorWatchAndSetScript(MainRoutineStateWork.leaderActorId,
+                                 ACTOR_BREATH);
         fdActorSetSpritePriority(ACTOR_BREATH, 1);
         fdActorSetSpeed(ACTOR_BREATH, 1.6);
         fdActorWalkToAndWait(ACTOR_BREATH, 380, 552);
@@ -1724,11 +1824,13 @@ void scShrineOfTheSeaGodDjinniHopsOntoLedge(void)
         off                             = 0;
         fdCameraGetActor()->motionFlags = off;
         fdCameraMoveWithinMapBounds(toFIXED(320), -1, toFIXED(300), 1);
-        scFieldActorShowEmote(ACTOR_BREATH, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+        scFieldActorShowEmote(
+            ACTOR_BREATH, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
         fdActorSetSpeed(ACTOR_BREATH, 1.2);
         fdActorWalkToAndWait(ACTOR_BREATH, 345, 296);
         fdActorWalkToAndWait(ACTOR_BREATH, 392, 296);
-        fdActorWatchAndSetScript(ACTOR_BREATH, MainRoutineStateWork.leaderActorId);
+        fdActorWatchAndSetScript(ACTOR_BREATH,
+                                 MainRoutineStateWork.leaderActorId);
         fdActorGetById(ACTOR_BREATH)->sceneCount = off;
         sySynch(10);
         syGameFlagSet(FLAG_DJINNI_ON_LEDGE);
@@ -1736,7 +1838,8 @@ void scShrineOfTheSeaGodDjinniHopsOntoLedge(void)
     }
 }
 
-// Starts one of Breath's dashes: the camera and Breath stop, and Breath picks up speed.
+// Starts one of Breath's dashes: the camera and Breath stop, and Breath picks
+// up speed.
 void scShrineOfTheSeaGodStartDjinniDash(void)
 {
     fdScriptStart();
@@ -1756,68 +1859,73 @@ void scShrineOfTheSeaGodEndDjinniDash(void)
 }
 
 // A dash of Breath's along the ledge to (toX, toZ), where it stands at place.
-#define DEFINE_DJINNI_DASH(name, toX, toZ, place)                                                  \
-    void name(void)                                                                                \
-    {                                                                                              \
-        scShrineOfTheSeaGodStartDjinniDash();                                                      \
-        fdCameraMoveWithinMapBounds(toFIXED(toX), toFIXED(16), toFIXED(toZ), 1);                   \
-        fdActorWalkToAndWaitById(ACTOR_BREATH, toX, toZ);                                          \
-        fdActorGetById(ACTOR_BREATH)->sceneCount = place;                                          \
-        scShrineOfTheSeaGodEndDjinniDash();                                                        \
+#define DEFINE_DJINNI_DASH(name, toX, toZ, place)                              \
+    void name(void)                                                            \
+    {                                                                          \
+        scShrineOfTheSeaGodStartDjinniDash();                                  \
+        fdCameraMoveWithinMapBounds(                                           \
+            toFIXED(toX), toFIXED(16), toFIXED(toZ), 1);                       \
+        fdActorWalkToAndWaitById(ACTOR_BREATH, toX, toZ);                      \
+        fdActorGetById(ACTOR_BREATH)->sceneCount = place;                      \
+        scShrineOfTheSeaGodEndDjinniDash();                                    \
     }
 
-// With Breath at the ledge's south-east corner, the leader comes up the south- east way: Breath
-// dashes north to the north-east corner.
+// With Breath at the ledge's south-east corner, the leader comes up the south-
+// east way: Breath dashes north to the north-east corner.
 DEFINE_DJINNI_DASH(scShrineOfTheSeaGodDjinniSouthEastToNorthEast,
                    392,
                    216,
                    BREATH_AT_NORTHEAST_CORNER)
 
-// Breath runs along the ledge's north side to stopX, beside the torch's place at the north wall.
-// With the torch there, it turns to face it and stops (stoppedPlace), trapped; otherwise it leaps
-// over to landX and runs on to the corner at cornerX (cornerPlace).
-#define DEFINE_DJINNI_WALK_AND_JUMP(                                                               \
-    name, stopX, turnTo, stoppedPlace, cornerX, landX, cornerPlace)                                \
-    void name(void)                                                                                \
-    {                                                                                              \
-        ACTOR *djinni = fdActorGetById(ACTOR_BREATH);                                              \
-        Uint8 *place;                                                                              \
-        Sint32 flag;                                                                               \
-        scShrineOfTheSeaGodStartDjinniDash();                                                      \
-        fdCameraMoveToFX(toFIXED(stopX), toFIXED(16), toFIXED(216), 1);                            \
-        fdActorWalkToAndWait(ACTOR_BREATH, stopX, 216);                                            \
-        flag  = syGameFlagGet(FLAG_TORCH_AT_NORTH_WALL);                                           \
-        place = &djinni->sceneCount;                                                               \
-        if (flag)                                                                                  \
-        {                                                                                          \
-            djinni->facing = turnTo;                                                               \
-            fdActorSetAttachedEffect(ACTOR_BREATH,                                                 \
-                                     ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);             \
-            fdScriptWait(20);                                                                      \
-            *place = stoppedPlace;                                                                 \
-            syGameFlagSet(FLAG_DJINNI_TRAPPED);                                                    \
-        }                                                                                          \
-        else                                                                                       \
-        {                                                                                          \
-            fdScriptWait(5);                                                                       \
-            fdCameraMoveWithinMapBounds(toFIXED(cornerX), toFIXED(16), toFIXED(216), 1);           \
-            sySoundPlay(SE_HIGH_JUMP);                                                             \
-            fdActorSetSpriteFlags(fdActorGetById(ACTOR_BREATH), 0);                                \
-            fdActorSetSpeed(ACTOR_BREATH, 4.8);                                                    \
-            djinni->velocityY = toFIXED(8);                                                        \
-            fdActorMoveToAndWaitById(ACTOR_BREATH, landX, 216);                                    \
-            fdActorSetSpriteFlags(fdActorGetById(ACTOR_BREATH), SPRITE_FLAG_SHADOW);               \
-            fdScriptWait(10);                                                                      \
-            fdActorSetSpeed(ACTOR_BREATH, 1.6);                                                    \
-            fdActorWalkToAndWait(ACTOR_BREATH, cornerX, 216);                                      \
-            *place = cornerPlace;                                                                  \
-        }                                                                                          \
-        scShrineOfTheSeaGodEndDjinniDash();                                                        \
+// Breath runs along the ledge's north side to stopX, beside the torch's place
+// at the north wall. With the torch there, it turns to face it and stops
+// (stoppedPlace), trapped; otherwise it leaps over to landX and runs on to the
+// corner at cornerX (cornerPlace).
+#define DEFINE_DJINNI_WALK_AND_JUMP(                                           \
+    name, stopX, turnTo, stoppedPlace, cornerX, landX, cornerPlace)            \
+    void name(void)                                                            \
+    {                                                                          \
+        ACTOR *djinni = fdActorGetById(ACTOR_BREATH);                          \
+        Uint8 *place;                                                          \
+        Sint32 flag;                                                           \
+        scShrineOfTheSeaGodStartDjinniDash();                                  \
+        fdCameraMoveToFX(toFIXED(stopX), toFIXED(16), toFIXED(216), 1);        \
+        fdActorWalkToAndWait(ACTOR_BREATH, stopX, 216);                        \
+        flag  = syGameFlagGet(FLAG_TORCH_AT_NORTH_WALL);                       \
+        place = &djinni->sceneCount;                                           \
+        if (flag)                                                              \
+        {                                                                      \
+            djinni->facing = turnTo;                                           \
+            fdActorSetAttachedEffect(ACTOR_BREATH,                             \
+                                     ATTACHED_EFFECT_IN_FRONT                  \
+                                         | ATTACHED_EFFECT_ONCE);              \
+            fdScriptWait(20);                                                  \
+            *place = stoppedPlace;                                             \
+            syGameFlagSet(FLAG_DJINNI_TRAPPED);                                \
+        }                                                                      \
+        else                                                                   \
+        {                                                                      \
+            fdScriptWait(5);                                                   \
+            fdCameraMoveWithinMapBounds(                                       \
+                toFIXED(cornerX), toFIXED(16), toFIXED(216), 1);               \
+            sySoundPlay(SE_HIGH_JUMP);                                         \
+            fdActorSetSpriteFlags(fdActorGetById(ACTOR_BREATH), 0);            \
+            fdActorSetSpeed(ACTOR_BREATH, 4.8);                                \
+            djinni->velocityY = toFIXED(8);                                    \
+            fdActorMoveToAndWaitById(ACTOR_BREATH, landX, 216);                \
+            fdActorSetSpriteFlags(fdActorGetById(ACTOR_BREATH),                \
+                                  SPRITE_FLAG_SHADOW);                         \
+            fdScriptWait(10);                                                  \
+            fdActorSetSpeed(ACTOR_BREATH, 1.6);                                \
+            fdActorWalkToAndWait(ACTOR_BREATH, cornerX, 216);                  \
+            *place = cornerPlace;                                              \
+        }                                                                      \
+        scShrineOfTheSeaGodEndDjinniDash();                                    \
     }
 
-// With Breath at the north-east corner, the leader steps onto the east side's north end: Breath
-// runs west along the north side and leaps the torch's place to the north-west corner, unless the
-// torch stands there.
+// With Breath at the north-east corner, the leader steps onto the east side's
+// north end: Breath runs west along the north side and leaps the torch's place
+// to the north-west corner, unless the torch stands there.
 DEFINE_DJINNI_WALK_AND_JUMP(scShrineOfTheSeaGodDjinniNorthEastJumpsWest,
                             360,
                             FACING_WEST,
@@ -1826,47 +1934,54 @@ DEFINE_DJINNI_WALK_AND_JUMP(scShrineOfTheSeaGodDjinniNorthEastJumpsWest,
                             328,
                             BREATH_AT_NORTHWEST_CORNER)
 
-// A dash of Breath's from the corner at fromX round the ledge's side, by its middle row, to (toX,
-// toZ), where it stands at place.
-#define DEFINE_DJINNI_DASH_AROUND(name, toX, toZ, fromX, place)                                    \
-    void name(void)                                                                                \
-    {                                                                                              \
-        scShrineOfTheSeaGodStartDjinniDash();                                                      \
-        fdCameraMoveWithinMapBounds(toFIXED(toX), toFIXED(16), toFIXED(toZ), 1);                   \
-        fdActorWalkToAndWait(ACTOR_BREATH, fromX, 248);                                            \
-        fdActorWalkToAndWait(ACTOR_BREATH, toX, 248);                                              \
-        fdActorWalkToAndWaitById(ACTOR_BREATH, toX, toZ);                                          \
-        fdActorGetById(ACTOR_BREATH)->sceneCount = place;                                          \
-        scShrineOfTheSeaGodEndDjinniDash();                                                        \
+// A dash of Breath's from the corner at fromX round the ledge's side, by its
+// middle row, to (toX, toZ), where it stands at place.
+#define DEFINE_DJINNI_DASH_AROUND(name, toX, toZ, fromX, place)                \
+    void name(void)                                                            \
+    {                                                                          \
+        scShrineOfTheSeaGodStartDjinniDash();                                  \
+        fdCameraMoveWithinMapBounds(                                           \
+            toFIXED(toX), toFIXED(16), toFIXED(toZ), 1);                       \
+        fdActorWalkToAndWait(ACTOR_BREATH, fromX, 248);                        \
+        fdActorWalkToAndWait(ACTOR_BREATH, toX, 248);                          \
+        fdActorWalkToAndWaitById(ACTOR_BREATH, toX, toZ);                      \
+        fdActorGetById(ACTOR_BREATH)->sceneCount = place;                      \
+        scShrineOfTheSeaGodEndDjinniDash();                                    \
     }
 
-// With Breath at the north-west corner, the leader steps onto the north side's west end: Breath
-// dashes round to the south-west corner.
-DEFINE_DJINNI_DASH_AROUND(
-    scShrineOfTheSeaGodDjinniNorthWestToSouthWest, 280, 296, 296, BREATH_AT_SOUTHWEST_CORNER)
+// With Breath at the north-west corner, the leader steps onto the north side's
+// west end: Breath dashes round to the south-west corner.
+DEFINE_DJINNI_DASH_AROUND(scShrineOfTheSeaGodDjinniNorthWestToSouthWest,
+                          280,
+                          296,
+                          296,
+                          BREATH_AT_SOUTHWEST_CORNER)
 
-// With Breath at the south-west corner, the leader steps onto the west side's south end: Breath
-// dashes east to the south-east corner.
+// With Breath at the south-west corner, the leader steps onto the west side's
+// south end: Breath dashes east to the south-east corner.
 DEFINE_DJINNI_DASH(scShrineOfTheSeaGodDjinniSouthWestToSouthEast,
                    392,
                    296,
                    BREATH_AT_SOUTHEAST_CORNER)
 
-// With Breath at the south-east corner, the leader steps onto the east side's south end: Breath
-// dashes west to the south-west corner.
+// With Breath at the south-east corner, the leader steps onto the east side's
+// south end: Breath dashes west to the south-west corner.
 DEFINE_DJINNI_DASH(scShrineOfTheSeaGodDjinniSouthEastToSouthWest,
                    280,
                    296,
                    BREATH_AT_SOUTHWEST_CORNER)
 
-// With Breath at the south-west corner, the leader comes up the south-west way: Breath dashes round
-// to the north-west corner.
-DEFINE_DJINNI_DASH_AROUND(
-    scShrineOfTheSeaGodDjinniSouthWestToNorthWest, 296, 216, 280, BREATH_AT_NORTHWEST_CORNER)
+// With Breath at the south-west corner, the leader comes up the south-west way:
+// Breath dashes round to the north-west corner.
+DEFINE_DJINNI_DASH_AROUND(scShrineOfTheSeaGodDjinniSouthWestToNorthWest,
+                          296,
+                          216,
+                          280,
+                          BREATH_AT_NORTHWEST_CORNER)
 
-// With Breath at the north-west corner, the leader steps onto the west side's north end: Breath
-// runs east along the north side and leaps the torch's place to the north-east corner, unless the
-// torch stands there.
+// With Breath at the north-west corner, the leader steps onto the west side's
+// north end: Breath runs east along the north side and leaps the torch's place
+// to the north-east corner, unless the torch stands there.
 DEFINE_DJINNI_WALK_AND_JUMP(scShrineOfTheSeaGodDjinniNorthWestJumpsEast,
                             328,
                             FACING_EAST,
@@ -1875,51 +1990,55 @@ DEFINE_DJINNI_WALK_AND_JUMP(scShrineOfTheSeaGodDjinniNorthWestJumpsEast,
                             360,
                             BREATH_AT_NORTHEAST_CORNER)
 
-// With Breath at the north-east corner, the leader steps onto the north side's east end: Breath
-// dashes south to the south-east corner.
+// With Breath at the north-east corner, the leader steps onto the north side's
+// east end: Breath dashes south to the south-east corner.
 DEFINE_DJINNI_DASH(scShrineOfTheSeaGodDjinniNorthEastToSouthEast,
                    392,
                    296,
                    BREATH_AT_SOUTHEAST_CORNER)
 
 // As DEFINE_DJINNI_WALK_AND_JUMP for Breath already beside the torch's place.
-#define DEFINE_DJINNI_JUMP(name, turnTo, stoppedPlace, cornerX, landX, cornerPlace)                \
-    void name(void)                                                                                \
-    {                                                                                              \
-        ACTOR *djinni = fdActorGetById(ACTOR_BREATH);                                              \
-        Uint8 *place;                                                                              \
-        Sint32 flag;                                                                               \
-        scShrineOfTheSeaGodStartDjinniDash();                                                      \
-        flag  = syGameFlagGet(FLAG_TORCH_AT_NORTH_WALL);                                           \
-        place = &djinni->sceneCount;                                                               \
-        if (flag)                                                                                  \
-        {                                                                                          \
-            djinni->facing = turnTo;                                                               \
-            fdActorSetAttachedEffect(ACTOR_BREATH,                                                 \
-                                     ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);             \
-            fdScriptWait(20);                                                                      \
-            *place = stoppedPlace;                                                                 \
-            syGameFlagSet(FLAG_DJINNI_TRAPPED);                                                    \
-        }                                                                                          \
-        else                                                                                       \
-        {                                                                                          \
-            fdCameraMoveWithinMapBounds(toFIXED(cornerX), toFIXED(16), toFIXED(216), 1);           \
-            sySoundPlay(SE_HIGH_JUMP);                                                             \
-            fdActorSetSpriteFlags(fdActorGetById(ACTOR_BREATH), 0);                                \
-            fdActorSetSpeed(ACTOR_BREATH, 4.8);                                                    \
-            djinni->velocityY = toFIXED(8);                                                        \
-            fdActorMoveToAndWaitById(ACTOR_BREATH, landX, 216);                                    \
-            fdActorSetSpriteFlags(fdActorGetById(ACTOR_BREATH), SPRITE_FLAG_SHADOW);               \
-            fdScriptWait(10);                                                                      \
-            fdActorSetSpeed(ACTOR_BREATH, 1.6);                                                    \
-            fdActorWalkToAndWait(ACTOR_BREATH, cornerX, 216);                                      \
-            *place = cornerPlace;                                                                  \
-        }                                                                                          \
-        scShrineOfTheSeaGodEndDjinniDash();                                                        \
+#define DEFINE_DJINNI_JUMP(                                                    \
+    name, turnTo, stoppedPlace, cornerX, landX, cornerPlace)                   \
+    void name(void)                                                            \
+    {                                                                          \
+        ACTOR *djinni = fdActorGetById(ACTOR_BREATH);                          \
+        Uint8 *place;                                                          \
+        Sint32 flag;                                                           \
+        scShrineOfTheSeaGodStartDjinniDash();                                  \
+        flag  = syGameFlagGet(FLAG_TORCH_AT_NORTH_WALL);                       \
+        place = &djinni->sceneCount;                                           \
+        if (flag)                                                              \
+        {                                                                      \
+            djinni->facing = turnTo;                                           \
+            fdActorSetAttachedEffect(ACTOR_BREATH,                             \
+                                     ATTACHED_EFFECT_IN_FRONT                  \
+                                         | ATTACHED_EFFECT_ONCE);              \
+            fdScriptWait(20);                                                  \
+            *place = stoppedPlace;                                             \
+            syGameFlagSet(FLAG_DJINNI_TRAPPED);                                \
+        }                                                                      \
+        else                                                                   \
+        {                                                                      \
+            fdCameraMoveWithinMapBounds(                                       \
+                toFIXED(cornerX), toFIXED(16), toFIXED(216), 1);               \
+            sySoundPlay(SE_HIGH_JUMP);                                         \
+            fdActorSetSpriteFlags(fdActorGetById(ACTOR_BREATH), 0);            \
+            fdActorSetSpeed(ACTOR_BREATH, 4.8);                                \
+            djinni->velocityY = toFIXED(8);                                    \
+            fdActorMoveToAndWaitById(ACTOR_BREATH, landX, 216);                \
+            fdActorSetSpriteFlags(fdActorGetById(ACTOR_BREATH),                \
+                                  SPRITE_FLAG_SHADOW);                         \
+            fdScriptWait(10);                                                  \
+            fdActorSetSpeed(ACTOR_BREATH, 1.6);                                \
+            fdActorWalkToAndWait(ACTOR_BREATH, cornerX, 216);                  \
+            *place = cornerPlace;                                              \
+        }                                                                      \
+        scShrineOfTheSeaGodEndDjinniDash();                                    \
     }
 
-// Breath, stopped east of the torch's place, tries the leap west again as the leader steps onto the
-// east side's north end.
+// Breath, stopped east of the torch's place, tries the leap west again as the
+// leader steps onto the east side's north end.
 DEFINE_DJINNI_JUMP(scShrineOfTheSeaGodTrappedDjinniJumpsWest,
                    FACING_WEST,
                    BREATH_STOPPED_EAST_OF_TORCH,
@@ -1927,22 +2046,22 @@ DEFINE_DJINNI_JUMP(scShrineOfTheSeaGodTrappedDjinniJumpsWest,
                    328,
                    BREATH_AT_NORTHWEST_CORNER)
 
-// Breath, stopped east of the torch, dashes back to the north-east corner as the leader steps onto
-// the north side's west end.
+// Breath, stopped east of the torch, dashes back to the north-east corner as
+// the leader steps onto the north side's west end.
 DEFINE_DJINNI_DASH(scShrineOfTheSeaGodTrappedDjinniToNorthEast,
                    392,
                    216,
                    BREATH_AT_NORTHEAST_CORNER)
 
-// Breath, stopped west of the torch, dashes back to the north-west corner as the leader steps onto
-// the north side's east end.
+// Breath, stopped west of the torch, dashes back to the north-west corner as
+// the leader steps onto the north side's east end.
 DEFINE_DJINNI_DASH(scShrineOfTheSeaGodTrappedDjinniToNorthWest,
                    296,
                    216,
                    BREATH_AT_NORTHWEST_CORNER)
 
-// Breath, stopped west of the torch's place, tries the leap east again as the leader steps onto the
-// west side's north end.
+// Breath, stopped west of the torch's place, tries the leap east again as the
+// leader steps onto the west side's north end.
 DEFINE_DJINNI_JUMP(scShrineOfTheSeaGodTrappedDjinniJumpsEast,
                    FACING_EAST,
                    BREATH_STOPPED_WEST_OF_TORCH,
@@ -1950,8 +2069,9 @@ DEFINE_DJINNI_JUMP(scShrineOfTheSeaGodTrappedDjinniJumpsEast,
                    360,
                    BREATH_AT_NORTHEAST_CORNER)
 
-// Each step onto or round the ledge sends Breath away from the leader to another corner, leaping
-// the north side where the torch's place is, unless the torch stands there and stops it.
+// Each step onto or round the ledge sends Breath away from the leader to
+// another corner, leaping the north side where the torch's place is, unless the
+// torch stands there and stops it.
 void scShrineOfTheSeaGodChaseDjinni(void)
 {
     FIELD_STATE *state;
@@ -1980,7 +2100,8 @@ void scShrineOfTheSeaGodChaseDjinni(void)
 
             if (current == BREATH_AT_NORTHEAST_CORNER)
                 scShrineOfTheSeaGodDjinniNorthEastJumpsWest();
-            else if (current == BREATH_STOPPED_EAST_OF_TORCH && !syGameFlagGet(FLAG_DJINNI_TRAPPED))
+            else if (current == BREATH_STOPPED_EAST_OF_TORCH
+                     && !syGameFlagGet(FLAG_DJINNI_TRAPPED))
                 scShrineOfTheSeaGodTrappedDjinniJumpsWest();
         }
         break;
@@ -2010,7 +2131,8 @@ void scShrineOfTheSeaGodChaseDjinni(void)
 
             if (current == BREATH_AT_NORTHWEST_CORNER)
                 scShrineOfTheSeaGodDjinniNorthWestJumpsEast();
-            else if (current == BREATH_STOPPED_WEST_OF_TORCH && !syGameFlagGet(FLAG_DJINNI_TRAPPED))
+            else if (current == BREATH_STOPPED_WEST_OF_TORCH
+                     && !syGameFlagGet(FLAG_DJINNI_TRAPPED))
                 scShrineOfTheSeaGodTrappedDjinniJumpsEast();
         }
         break;
@@ -2028,8 +2150,8 @@ void scShrineOfTheSeaGodChaseDjinni(void)
 
 extern SHRINE_OF_THE_SEA_GOD_SPOT ShrineOfTheSeaGodFootprintsTable[];
 
-// Lights the torch: the pedestal in its burning animation, and the marker on its flame in its empty
-// picture, disabled.
+// Lights the torch: the pedestal in its burning animation, and the marker on
+// its flame in its empty picture, disabled.
 void                              scShrineOfTheSeaGodLightTorch(void)
 {
     fdActorSetAnimationById(ACTOR_TORCH, 2);
@@ -2037,22 +2159,26 @@ void                              scShrineOfTheSeaGodLightTorch(void)
     fdActorDisableById(ACTOR_TORCH_FLAME_MARKER);
 }
 
-// Casting Sand in the entrance turns Felix to sand as anywhere, and here also moves him onto the
-// map's overhead layer. That layer's metatiles here (behaviour 232, ringed by metatiles 16 pixels
-// down) mark out a winding way under the ridge of rock round the south ladder, metatiles (13, 21)
-// to (25, 23) and (21, 18) to (20, 27), reaching the floor west of the ridge, the corridor south of
-// it and the ledge east of it. Cast on the floor west of the ridge, at metatile (17, 21), Felix
-// sinks into a mound of sand; steered east, then north, then east, the mound slides in under the
-// ridge's rocky rim, comes out on its east side and goes on east along the floor to the room's east
-// wall below the east ladder, still sand. Steered north off the way onto the floor by the water, he
-// rises out of the sand. Cast off the way, as by the south ladder, he sinks and rises again in
-// place a second later, whatever key is held (fdPsynergySand).
+// Casting Sand in the entrance turns Felix to sand as anywhere, and here also
+// moves him onto the map's overhead layer. That layer's metatiles here
+// (behaviour 232, ringed by metatiles 16 pixels down) mark out a winding way
+// under the ridge of rock round the south ladder, metatiles (13, 21) to (25,
+// 23) and (21, 18) to (20, 27), reaching the floor west of the ridge, the
+// corridor south of it and the ledge east of it. Cast on the floor west of the
+// ridge, at metatile (17, 21), Felix sinks into a mound of sand; steered east,
+// then north, then east, the mound slides in under the ridge's rocky rim, comes
+// out on its east side and goes on east along the floor to the room's east wall
+// below the east ladder, still sand. Steered north off the way onto the floor
+// by the water, he rises out of the sand. Cast off the way, as by the south
+// ladder, he sinks and rises again in place a second later, whatever key is
+// held (fdPsynergySand).
 void scShrineOfTheSeaGodCastSand(void)
 {
     fdActorGetById(MainRoutineStateWork.leaderActorId)->layer = 2;
 }
 
-// As Sand wears off, Felix rises out of the sand and walks on the ground layer again.
+// As Sand wears off, Felix rises out of the sand and walks on the ground layer
+// again.
 void scShrineOfTheSeaGodEndSand(void)
 {
     fdActorGetById(MainRoutineStateWork.leaderActorId)->layer = 0;
@@ -2102,8 +2228,8 @@ ACTOR *scShrineOfTheSeaGodSetUpBridge(Sint32 id)
 
 #include "shared/actor_hide.c"
 
-// Back in the exterior with the party kept where it was, stops drawing its unseen blocks unless
-// they were drawn; on a fresh arrival, notes them drawn.
+// Back in the exterior with the party kept where it was, stops drawing its
+// unseen blocks unless they were drawn; on a fresh arrival, notes them drawn.
 void scRunUnlessFlag(void)
 {
     if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
@@ -2122,12 +2248,14 @@ void scShrineOfTheSeaGodSetUpBlocks(void)
 {
     Uint32 i;
 
-    for (i = 0; i <= ACTOR_EXTERIOR_THIRD_BLOCK - ACTOR_EXTERIOR_FIRST_BLOCK; i++)
+    for (i = 0; i <= ACTOR_EXTERIOR_THIRD_BLOCK - ACTOR_EXTERIOR_FIRST_BLOCK;
+         i++)
         scActorHide(ACTOR_EXTERIOR_FIRST_BLOCK + i);
     scRunUnlessFlag();
 }
 
-// Lays the Djinni's footprints across the room below the crossroads, drawn dark on the sand.
+// Lays the Djinni's footprints across the room below the crossroads, drawn dark
+// on the sand.
 void scShrineOfTheSeaGodPlaceFootprints(void)
 {
     const SHRINE_OF_THE_SEA_GOD_SPOT *spot = ShrineOfTheSeaGodFootprintsTable;
@@ -2153,8 +2281,8 @@ void scShrineOfTheSeaGodPlaceFootprints(void)
     }
 }
 
-// Sets up the entrance: its floating logs, the rope, and Riki and Tavi gone once Riki has given
-// up.
+// Sets up the entrance: its floating logs, the rope, and Riki and Tavi gone
+// once Riki has given up.
 void scShrineOfTheSeaGodInitEntrance(void)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
@@ -2164,7 +2292,10 @@ void scShrineOfTheSeaGodInitEntrance(void)
     fdMapSetUpperLevelWading(map);
     scFieldSetTickEvent(scShrineOfTheSeaGodTrackUpperLevel, EVENT_PASS_TICK);
     fdRopeInit();
-    fdRopePlace(0, FLAG_SHRINE_ROPE_TIED, ACTOR_ENTRANCE_EAST_POST, ACTOR_ENTRANCE_WEST_POST);
+    fdRopePlace(0,
+                FLAG_SHRINE_ROPE_TIED,
+                ACTOR_ENTRANCE_EAST_POST,
+                ACTOR_ENTRANCE_WEST_POST);
     if (syGameFlagGet(FLAG_RIKI_GAVE_UP))
     {
         fdActorSetHorizontalPosWithTerrain(ACTOR_RIKI, 0, 0);
@@ -2172,10 +2303,11 @@ void scShrineOfTheSeaGodInitEntrance(void)
     }
 }
 
-// In renders of the room once Riki has given up on the rope, A pressed beside him from the west
-// opens the field menu, and from the east, behind him, he says "Wah! You scared me!". The side
-// room's event: Riki, looking west, can be talked to and read only from behind; while he stands
-// east of the leader he is no target.
+// In renders of the room once Riki has given up on the rope, A pressed beside
+// him from the west opens the field menu, and from the east, behind him, he
+// says "Wah! You scared me!". The side room's event: Riki, looking west, can be
+// talked to and read only from behind; while he stands east of the leader he is
+// no target.
 void scShrineOfTheSeaGodUpdateRikiTarget(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -2187,18 +2319,19 @@ void scShrineOfTheSeaGodUpdateRikiTarget(void)
         riki->collisionFlags &= ~ACTOR_NOT_TARGETED;
 }
 
-// Sets up the side room: the plank bridge down over the stream, the torch, and Riki looking around
-// once he has given up on the rope.
+// Sets up the side room: the plank bridge down over the stream, the torch, and
+// Riki looking around once he has given up on the rope.
 void scShrineOfTheSeaGodInitSideRoom(void)
 {
-    scShrineOfTheSeaGodSetUpBridge(ACTOR_SIDE_ROOM_BRIDGE)->y.fixed = -toFIXED(16);
+    scShrineOfTheSeaGodSetUpBridge(ACTOR_SIDE_ROOM_BRIDGE)->y.fixed =
+        -toFIXED(16);
     fdActorSetSpritePriority(ACTOR_SIDE_ROOM_BRIDGE, 3);
     fdActorPlaceBlocks(ShrineOfTheSeaGodPushedActors);
     scShrineOfTheSeaGodLightTorch();
     scFieldSetTickEvent(scShrineOfTheSeaGodKeepFlameOnTorch, EVENT_PASS_TICK);
     fdActorDisableById(ACTOR_SIDE_ROOM_RIKI);
-    // UB: the room places no ACTOR_SIDE_ROOM_DISABLED, so fdActorGetById returns NULL and these
-    // stores go through it.
+    // UB: the room places no ACTOR_SIDE_ROOM_DISABLED, so fdActorGetById
+    // returns NULL and these stores go through it.
 #if !FIX_NULL_DEREFERENCE
     fdActorDisableById(ACTOR_SIDE_ROOM_DISABLED);
     fdActorGetById(ACTOR_SIDE_ROOM_DISABLED)->motionFlags = 0;
@@ -2210,17 +2343,21 @@ void scShrineOfTheSeaGodInitSideRoom(void)
     }
     else if (syGameFlagGet(FLAG_RIKI_GAVE_UP))
     {
-        fdActorSetPosAndFacing(ACTOR_SIDE_ROOM_RIKI, toFIXED(328), toFIXED(200), FACING_WEST);
+        fdActorSetPosAndFacing(
+            ACTOR_SIDE_ROOM_RIKI, toFIXED(328), toFIXED(200), FACING_WEST);
         sySynch(1);
-        fdActorSetMovementTypeById(ACTOR_SIDE_ROOM_RIKI, ShrineOfTheSeaGodRikiLooksAround);
-        fdActorSetSpriteFlags(fdActorGetById(ACTOR_SIDE_ROOM_RIKI), SPRITE_FLAG_SHADOW);
+        fdActorSetMovementTypeById(ACTOR_SIDE_ROOM_RIKI,
+                                   ShrineOfTheSeaGodRikiLooksAround);
+        fdActorSetSpriteFlags(fdActorGetById(ACTOR_SIDE_ROOM_RIKI),
+                              SPRITE_FLAG_SHADOW);
         fdActorGetById(ACTOR_SIDE_ROOM_RIKI)->collisionFlags = ACTOR_SOLID;
     }
     scFieldSetTickEvent(scShrineOfTheSeaGodUpdateRikiTarget, EVENT_PASS_TICK);
 }
 
-// Sets up the crossroads: its bridges, the broken one's middle down in the water once it has
-// fallen, the stone pillar where Move left it, and Breath where it fled.
+// Sets up the crossroads: its bridges, the broken one's middle down in the
+// water once it has fallen, the stone pillar where Move left it, and Breath
+// where it fled.
 void scShrineOfTheSeaGodInitCrossroads(void)
 {
     ACTOR *middle;
@@ -2230,7 +2367,8 @@ void scShrineOfTheSeaGodInitCrossroads(void)
     scShrineOfTheSeaGodSetUpBridge(ACTOR_CROSSROADS_SECOND_BRIDGE);
     scShrineOfTheSeaGodSetUpBridge(ACTOR_CROSSROADS_THIRD_BRIDGE);
     scShrineOfTheSeaGodSetUpBridge(ACTOR_CROSSROADS_BROKEN_BRIDGE_ENDS);
-    middle = scShrineOfTheSeaGodSetUpBridge(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE);
+    middle =
+        scShrineOfTheSeaGodSetUpBridge(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE);
     fdActorSetAnimationById(ACTOR_CROSSROADS_LOG_BRIDGE, 0);
     fdActorSetAnimationById(ACTOR_CROSSROADS_BROKEN_BRIDGE_ENDS, 0);
     fdActorSetAnimationById(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE, 2);
@@ -2240,10 +2378,12 @@ void scShrineOfTheSeaGodInitCrossroads(void)
     fdActorSetSpritePriority(ACTOR_CROSSROADS_THIRD_BRIDGE, 1);
     fdActorSetSpritePriority(ACTOR_CROSSROADS_BROKEN_BRIDGE_ENDS, 1);
     fdActorSetSpritePriority(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE, 1);
-    scFieldSetTickEvent(scShrineOfTheSeaGodLayerCrossroadsBridges, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodLayerCrossroadsBridges,
+                        EVENT_PASS_TICK);
     if (syGameFlagGet(FLAG_CROSSROADS_BRIDGE_BROKEN))
     {
-        scFieldActorSetPosAndResetMotion(middle, toFIXED(408), -toFIXED(13), toFIXED(336));
+        scFieldActorSetPosAndResetMotion(
+            middle, toFIXED(408), -toFIXED(13), toFIXED(336));
         ((FIELD_SPR *)middle->sprite)->rotation = TRIG_TURN / 16;
         fdActorSetSpritePriority(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE, 3);
         middle->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -2251,13 +2391,17 @@ void scShrineOfTheSeaGodInitCrossroads(void)
     }
     if (syGameFlagGet(FLAG_CROSSROADS_PILLAR_MOVED))
         scFieldActorSetPosAndResetMotion(
-            fdActorGetById(ACTOR_CROSSROADS_PILLAR), toFIXED(200), 0, toFIXED(296));
+            fdActorGetById(ACTOR_CROSSROADS_PILLAR),
+            toFIXED(200),
+            0,
+            toFIXED(296));
     fdActorPlaceBlocks(ShrineOfTheSeaGodPushedActors);
     if (syGameFlagGet(FLAG_DJINNI_FLED_SOUTH))
         fdActorSetHorizontalPosWithTerrain(ACTOR_CROSSROADS_BREATH, 0, 0);
     else if (syGameFlagGet(FLAG_DJINNI_FLED_EAST))
     {
-        fdActorSetPosAndFacing(ACTOR_CROSSROADS_BREATH, toFIXED(580), toFIXED(344), FACING_SOUTH);
+        fdActorSetPosAndFacing(
+            ACTOR_CROSSROADS_BREATH, toFIXED(580), toFIXED(344), FACING_SOUTH);
     }
     fdEffectStartBlankOverlay(0);
     sySynch(1);
@@ -2274,9 +2418,9 @@ void scShrineOfTheSeaGodInitFootprints(void)
     scFieldSetTickEvent(scShrineOfTheSeaGodTrackUpperLevel, EVENT_PASS_TICK);
 }
 
-// Sets up the ledge room: the bridge, under the leader when he comes up the north-east or west
-// stairs and over him otherwise, the puddles, frozen or not, the torch, and Breath where the chase
-// left it.
+// Sets up the ledge room: the bridge, under the leader when he comes up the
+// north-east or west stairs and over him otherwise, the puddles, frozen or not,
+// the torch, and Breath where the chase left it.
 void scShrineOfTheSeaGodInitBreath(void)
 {
     ACTOR *bridge = scShrineOfTheSeaGodSetUpBridge(ACTOR_LEDGE_ROOM_BRIDGE);
@@ -2307,7 +2451,8 @@ void scShrineOfTheSeaGodInitBreath(void)
     fdActorPlaceBlocks(ShrineOfTheSeaGodPushedActors);
     scShrineOfTheSeaGodLightTorch();
     scFieldSetTickEvent(scShrineOfTheSeaGodKeepFlameOnTorch, EVENT_PASS_TICK);
-    if (syGameFlagGet(FLAG_DJINNI(DJINNI_BREATH)) || syGameFlagGet(FLAG_FIGHTING_BREATH))
+    if (syGameFlagGet(FLAG_DJINNI(DJINNI_BREATH))
+        || syGameFlagGet(FLAG_FIGHTING_BREATH))
     {
         syGameFlagSet(FLAG_DJINNI_CHASE_OVER);
     }
@@ -2322,16 +2467,18 @@ void scShrineOfTheSeaGodInitBreath(void)
             djinni->sceneCount = moved;
             fdActorSetPos(ACTOR_BREATH, 392, 296);
         }
-        fdActorWatchAndSetScript(ACTOR_BREATH, MainRoutineStateWork.leaderActorId);
+        fdActorWatchAndSetScript(ACTOR_BREATH,
+                                 MainRoutineStateWork.leaderActorId);
     }
     else if (syGameFlagGet(FLAG_DJINNI_BY_LEDGE))
     {
-        fdActorSetPosAndFacing(ACTOR_BREATH, toFIXED(280), toFIXED(328), FACING_SOUTH);
+        fdActorSetPosAndFacing(
+            ACTOR_BREATH, toFIXED(280), toFIXED(328), FACING_SOUTH);
     }
 }
 
-// Sets up the exterior: the pillar, in its hole once pushed there, and the unseen blocks hidden;
-// the leader stays in front of rising ground.
+// Sets up the exterior: the pillar, in its hole once pushed there, and the
+// unseen blocks hidden; the leader stays in front of rising ground.
 void scShrineOfTheSeaGodInitExterior(void)
 {
     Sint32 open;
@@ -2356,8 +2503,9 @@ void scShrineOfTheSeaGodInitExterior(void)
     scShrineOfTheSeaGodSetUpBlocks();
 }
 
-// Sets up the broken bridges room: its bridges, the broken ones' middles down in the stream once
-// fallen, the room's two ropes, and the splashes, out of sight.
+// Sets up the broken bridges room: its bridges, the broken ones' middles down
+// in the stream once fallen, the room's two ropes, and the splashes, out of
+// sight.
 void scShrineOfTheSeaGodInitBrokenBridges(void)
 {
     ACTOR *firstSplash;
@@ -2381,20 +2529,22 @@ void scShrineOfTheSeaGodInitBrokenBridges(void)
     {
         fdMapCopyMetatileAttributeRect(0, 0, 3, 1, 19, 13);
         fdMapCopyMetatileAttributeRect(40, 0, 2, 1, 19, 33);
-        fdActorSetPosAndResetMotion(fdActorGetById(ACTOR_FIRST_BROKEN_BRIDGE_MIDDLE),
-                                    toFIXED(320),
-                                    -toFIXED(21),
-                                    toFIXED(534));
+        fdActorSetPosAndResetMotion(
+            fdActorGetById(ACTOR_FIRST_BROKEN_BRIDGE_MIDDLE),
+            toFIXED(320),
+            -toFIXED(21),
+            toFIXED(534));
         fdActorSetSpritePriority(ACTOR_FIRST_BROKEN_BRIDGE_MIDDLE, 3);
     }
     if (syGameFlagGet(FLAG_SECOND_BRIDGE_BROKEN))
     {
         fdMapCopyMetatileAttributeRect(0, 0, 3, 1, 24, 22);
         fdMapCopyMetatileAttributeRect(40, 0, 2, 1, 24, 24);
-        fdActorSetPosAndResetMotion(fdActorGetById(ACTOR_SECOND_BROKEN_BRIDGE_MIDDLE),
-                                    toFIXED(400),
-                                    -toFIXED(21),
-                                    toFIXED(390));
+        fdActorSetPosAndResetMotion(
+            fdActorGetById(ACTOR_SECOND_BROKEN_BRIDGE_MIDDLE),
+            toFIXED(400),
+            -toFIXED(21),
+            toFIXED(390));
         fdActorSetSpritePriority(ACTOR_SECOND_BROKEN_BRIDGE_MIDDLE, 3);
     }
     fdRopeInit();
@@ -2403,8 +2553,10 @@ void scShrineOfTheSeaGodInitBrokenBridges(void)
           FLAG_SHRINE_ROPE_TIED,
           ACTOR_SOUTH_ROPE_EAST_POST,
           ACTOR_SOUTH_ROPE_WEST_POST);
-    fdRopePlace(
-        1, FLAG_SHRINE_SECOND_ROPE_TIED, ACTOR_NORTH_ROPE_WEST_POST, ACTOR_NORTH_ROPE_EAST_POST);
+    fdRopePlace(1,
+                FLAG_SHRINE_SECOND_ROPE_TIED,
+                ACTOR_NORTH_ROPE_WEST_POST,
+                ACTOR_NORTH_ROPE_EAST_POST);
     fdActorDisableById(ACTOR_FIRST_BRIDGE_SPLASH);
     fdActorGetById(ACTOR_FIRST_BRIDGE_SPLASH)->motionFlags = 0;
     firstSplash = fdActorGetById(ACTOR_FIRST_BRIDGE_OTHER_SPLASH);
@@ -2419,8 +2571,8 @@ void scShrineOfTheSeaGodInitBrokenBridges(void)
     secondSplash->motionFlags    = 0;
 }
 
-// Sets up the island room: its floating logs, and the water sinking back when the party comes down
-// from the statue room.
+// Sets up the island room: its floating logs, and the water sinking back when
+// the party comes down from the statue room.
 void scShrineOfTheSeaGodInitIsland(void)
 {
     scShrineOfTheSeaGodSetUpFloatingLog(ACTOR_ISLAND_FIRST_LOG);
@@ -2432,7 +2584,8 @@ void scShrineOfTheSeaGodInitIsland(void)
         scShrineOfTheSeaGodLowerWater();
 }
 
-// Sets up the statue room: the party rises on the water when it comes up from the island.
+// Sets up the statue room: the party rises on the water when it comes up from
+// the island.
 void scShrineOfTheSeaGodInitStatue(void)
 {
     if (MainRoutineStateWork.entrance
@@ -2443,7 +2596,8 @@ void scShrineOfTheSeaGodInitStatue(void)
 
 #include "shared/prong_sparkle.c"
 
-// Sets up the Right Prong's room: the Prong floats above its place, shedding sparkles.
+// Sets up the Right Prong's room: the Prong floats above its place, shedding
+// sparkles.
 void scShrineOfTheSeaGodInitRightProng(void)
 {
     ACTOR     *actor  = fdActorGetById(FIELD_TREASURE_ACTOR);
@@ -2474,8 +2628,8 @@ void scShrineOfTheSeaGodSetUpFloatingLog(Sint32 id)
     actor->scaleY         = toFIXED(9) / 10;
 }
 
-// Back from the battle with Breath: once it is beaten, the one enemy defeated, it is put back where
-// the torch trapped it, facing away.
+// Back from the battle with Breath: once it is beaten, the one enemy defeated,
+// it is put back where the torch trapped it, facing away.
 Sint32 scPrepareMap(void)
 {
     if (syGameFlagGet(FLAG_FIGHTING_BREATH))
@@ -2483,10 +2637,12 @@ Sint32 scPrepareMap(void)
         if (MainRoutineStateWork.engineResult == 1)
         {
             if (syGameFlagGet(FLAG_BREATH_TRAPPED_EAST))
-                fdActorSetPosAndFacing(ACTOR_BREATH, toFIXED(360), toFIXED(216), FACING_EAST);
+                fdActorSetPosAndFacing(
+                    ACTOR_BREATH, toFIXED(360), toFIXED(216), FACING_EAST);
             else if (syGameFlagGet(FLAG_BREATH_TRAPPED_WEST))
             {
-                fdActorSetPosAndFacing(ACTOR_BREATH, toFIXED(328), toFIXED(216), FACING_WEST);
+                fdActorSetPosAndFacing(
+                    ACTOR_BREATH, toFIXED(328), toFIXED(216), FACING_WEST);
             }
         }
         syGameFlagClear(FLAG_FIGHTING_BREATH);
@@ -2973,7 +3129,9 @@ CUE           ShrineOfTheSeaGodBreathCues[] = {
      ACTOR_THIRD_PUDDLE, FLAG_SHRINE_THIRD_PUDDLE_FROZEN,
      SCRIPT_REF(scShrineOfTheSeaGodFreezeThirdPuddle)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scShrineOfTheSeaGodLiftBlock)},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scShrineOfTheSeaGodSetDownTorch)},
+    {CUE_PUSHED,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scShrineOfTheSeaGodSetDownTorch)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_TORCH, CONDITION_ALWAYS,
      SCRIPT_REF(scShrineOfTheSeaGodLiftBlock)},
@@ -3013,7 +3171,9 @@ CUE           ShrineOfTheSeaGodBreathCues[] = {
     {CUE_STEP,
      STEP_LEDGE_SOUTHWEST_WAY_UP, FLAG_DJINNI_CHASE_OVER,
      SCRIPT_REF(scShrineOfTheSeaGodChaseDjinni)},
-    {CUE_TALK, ACTOR_BREATH, CONDITION_ALWAYS, SCRIPT_REF(scShrineOfTheSeaGodFightBreath)},
+    {CUE_TALK,
+     ACTOR_BREATH, CONDITION_ALWAYS,
+     SCRIPT_REF(scShrineOfTheSeaGodFightBreath)},
     {CUE_TABLE_END},
 };
 
@@ -3024,7 +3184,9 @@ CUE ShrineOfTheSeaGodExteriorCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      SHRINE_OF_THE_SEA_GOD_EXTERIOR_TO_SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES, CONDITION_ALWAYS,
      SHRINE_OF_THE_SEA_GOD_EXTERIOR_TO_SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES},
-    {CUE_PUSHED, 0, FLAG_PILLAR_IN_HOLE, SCRIPT_REF(scShrineOfTheSeaGodPushPillarIntoHole)},
+    {CUE_PUSHED,
+     0, FLAG_PILLAR_IN_HOLE,
+     SCRIPT_REF(scShrineOfTheSeaGodPushPillarIntoHole)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
      ACTOR_EXTERIOR_PILLAR, FLAG_PILLAR_IN_HOLE,
      SCRIPT_REF(scShrineOfTheSeaGodPushPillarIntoHole)},
@@ -3038,8 +3200,12 @@ CUE ShrineOfTheSeaGodBrokenBridgesCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_TO_SHRINE_OF_THE_SEA_GOD_CROSSROADS, CONDITION_ALWAYS,
      SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_TO_SHRINE_OF_THE_SEA_GOD_CROSSROADS},
-    {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_SOUTH_ROPE_EAST_POST, FLAG_SHRINE_ROPE_TIED, 0},
-    {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_NORTH_ROPE_WEST_POST, FLAG_SHRINE_SECOND_ROPE_TIED, 0},
+    {PSYNERGY_ON_ACTOR(ABILITY_LASH),
+     ACTOR_SOUTH_ROPE_EAST_POST, FLAG_SHRINE_ROPE_TIED,
+     0},
+    {PSYNERGY_ON_ACTOR(ABILITY_LASH),
+     ACTOR_NORTH_ROPE_WEST_POST, FLAG_SHRINE_SECOND_ROPE_TIED,
+     0},
     {CUE_STEP,
      FIRST_BROKEN_BRIDGE_METATILE, FLAG_FIRST_BRIDGE_BROKEN,
      SCRIPT_REF(scShrineOfTheSeaGodBreakFirstBridge)},

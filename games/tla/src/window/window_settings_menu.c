@@ -1,10 +1,11 @@
-// The window colours the player picks, the settings menu that picks them with the message speed,
-// speech and auto-sleep, and the Pause menu. Part of window.c.
+// The window colours the player picks, the settings menu that picks them with
+// the message speed, speech and auto-sleep, and the Pause menu. Part of
+// window.c.
 
 #include "window/settings_menu.h"
 
-// The settings menu's rows, in the order of their help messages (MsgWindowColorHelp on) and of
-// SETTINGS_MENU_STATE.option.
+// The settings menu's rows, in the order of their help messages
+// (MsgWindowColorHelp on) and of SETTINGS_MENU_STATE.option.
 typedef enum SETTINGS_MENU_ROW
 {
     SETTINGS_ROW_WINDOW_COLOR      = 0,
@@ -15,9 +16,13 @@ typedef enum SETTINGS_MENU_ROW
     SETTINGS_ROW_COUNT             = 5
 } SETTINGS_MENU_ROW;
 
-// Returns rgb with each channel scaled (16.16 fixed point) and clamped to 0 to 31, as a BGR555
-// colour. rgb holds three components, not an already packed palette word.
-Uint16 mnColorScaleComponents(Sint16 *rgb, FIXED redScale, FIXED greenScale, FIXED blueScale)
+// Returns rgb with each channel scaled (16.16 fixed point) and clamped to 0 to
+// 31, as a BGR555 colour. rgb holds three components, not an already packed
+// palette word.
+Uint16 mnColorScaleComponents(Sint16 *rgb,
+                              FIXED   redScale,
+                              FIXED   greenScale,
+                              FIXED   blueScale)
 {
     Sint32 red   = FIXEDtoINT(rgb[0] * redScale);
     Sint32 green = FIXEDtoINT(rgb[1] * greenScale);
@@ -30,19 +35,20 @@ Uint16 mnColorScaleComponents(Sint16 *rgb, FIXED redScale, FIXED greenScale, FIX
     return red;
 }
 
-// The window colours the window colour settings set: WINDOW_PALETTE's colours from its background
-// (shade 0, WINDOW_BACKGROUND_COLOR) to shade 6.
-#define WINDOW_SHADE(n) BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR + (n))
-#define WINDOW_SHADE_SET(n, color)                                                                 \
-    do                                                                                             \
-    {                                                                                              \
-        Uint32 color_   = (color);                                                                 \
-        WINDOW_SHADE(n) = color_;                                                                  \
+// The window colours the window colour settings set: WINDOW_PALETTE's colours
+// from its background (shade 0, WINDOW_BACKGROUND_COLOR) to shade 6.
+#define WINDOW_SHADE(n)                                                        \
+    BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR + (n))
+#define WINDOW_SHADE_SET(n, color)                                             \
+    do                                                                         \
+    {                                                                          \
+        Uint32 color_   = (color);                                             \
+        WINDOW_SHADE(n) = color_;                                              \
     } while (0)
 
-// Sets the window colours (WINDOW_SHADE) for a window colour (0 to WINDOW_COLOR_COUNT - 1, a hue
-// around the colour wheel) and brightness (0 to WINDOW_BRIGHTNESS_COUNT - 1,
-// WINDOW_BRIGHTNESS_NEUTRAL the plain one).
+// Sets the window colours (WINDOW_SHADE) for a window colour (0 to
+// WINDOW_COLOR_COUNT - 1, a hue around the colour wheel) and brightness (0 to
+// WINDOW_BRIGHTNESS_COUNT - 1, WINDOW_BRIGHTNESS_NEUTRAL the plain one).
 void mnWindowColorApply(Sint32 color, Sint32 brightness)
 {
     Sint16 rgb[3];
@@ -55,38 +61,53 @@ void mnWindowColorApply(Sint32 color, Sint32 brightness)
     step   = ((color + WINDOW_COLOR_COUNT / 2) % WINDOW_COLOR_COUNT) * 4;
     offset = brightness - WINDOW_BRIGHTNESS_NEUTRAL;
     red    = WindowColorWaveTable[(step % WINDOW_COLOR_WHEEL_STEPS)] + offset;
-    green  = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS / 3) % WINDOW_COLOR_WHEEL_STEPS]
-          + offset;
-    blue =
-        WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS * 2 / 3) % WINDOW_COLOR_WHEEL_STEPS]
-        + offset;
+    green  = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS / 3)
+                                  % WINDOW_COLOR_WHEEL_STEPS]
+           + offset;
+    blue   = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS * 2 / 3)
+                                  % WINDOW_COLOR_WHEEL_STEPS]
+           + offset;
     CLAMP(red, 0, RGB_LEVEL_MAX);
     CLAMP(green, 0, RGB_LEVEL_MAX);
     CLAMP(blue, 0, RGB_LEVEL_MAX);
     rgb[0] = red;
     rgb[1] = green;
     rgb[2] = blue;
-    // Each shade scales the tint by channel, in 16.16 (toFIXED(1) is 1): shades 0 to 3 grow darker,
-    // from about 0.93, 0.8 and 1.07 to 0.63, 0.6 and 0.67, and 4 to 6 lighter, up to about 1.23, 1
-    // and 1.47.
+    // Each shade scales the tint by channel, in 16.16 (toFIXED(1) is 1): shades
+    // 0 to 3 grow darker, from about 0.93, 0.8 and 1.07 to 0.63, 0.6 and 0.67,
+    // and 4 to 6 lighter, up to about 1.23, 1 and 1.47.
     WINDOW_SHADE_SET(
-        0, mnColorScaleComponents(rgb, toFIXED(14) / 15, toFIXED(4) / 5, toFIXED(1.06666)));
+        0,
+        mnColorScaleComponents(
+            rgb, toFIXED(14) / 15, toFIXED(4) / 5, toFIXED(1.06666)));
     WINDOW_SHADE_SET(
-        1, mnColorScaleComponents(rgb, toFIXED(5) / 6, toFIXED(11) / 15, toFIXED(14) / 15));
-    WINDOW_SHADE_SET(2,
-                     mnColorScaleComponents(rgb, toFIXED(11) / 15, toFIXED(2) / 3, toFIXED(4) / 5));
-    WINDOW_SHADE_SET(3,
-                     mnColorScaleComponents(rgb, toFIXED(0.63333), toFIXED(3) / 5, toFIXED(2) / 3));
+        1,
+        mnColorScaleComponents(
+            rgb, toFIXED(5) / 6, toFIXED(11) / 15, toFIXED(14) / 15));
     WINDOW_SHADE_SET(
-        4, mnColorScaleComponents(rgb, toFIXED(31) / 30, toFIXED(13) / 15, toFIXED(6) / 5));
+        2,
+        mnColorScaleComponents(
+            rgb, toFIXED(11) / 15, toFIXED(2) / 3, toFIXED(4) / 5));
     WINDOW_SHADE_SET(
-        5, mnColorScaleComponents(rgb, toFIXED(1.13333), toFIXED(14) / 15, toFIXED(4) / 3));
+        3,
+        mnColorScaleComponents(
+            rgb, toFIXED(0.63333), toFIXED(3) / 5, toFIXED(2) / 3));
+    WINDOW_SHADE_SET(
+        4,
+        mnColorScaleComponents(
+            rgb, toFIXED(31) / 30, toFIXED(13) / 15, toFIXED(6) / 5));
+    WINDOW_SHADE_SET(
+        5,
+        mnColorScaleComponents(
+            rgb, toFIXED(1.13333), toFIXED(14) / 15, toFIXED(4) / 3));
     WINDOW_SHADE_SET(6,
-                     mnColorScaleComponents(rgb, toFIXED(37) / 30, toFIXED(1), toFIXED(22) / 15));
+                     mnColorScaleComponents(
+                         rgb, toFIXED(37) / 30, toFIXED(1), toFIXED(22) / 15));
 }
 
-// The settings menu's per-tick event: moves the cursor and the two slider markers, animates the
-// marker of the slider in use, and pulses the chosen setting's icon.
+// The settings menu's per-tick event: moves the cursor and the two slider
+// markers, animates the marker of the slider in use, and pulses the chosen
+// setting's icon.
 void mnSettingsMenuAnimateCursors(void)
 {
     Sint32               firstMarkerPicture;
@@ -102,53 +123,64 @@ void mnSettingsMenuAnimateCursors(void)
 
     if (selectedOption == SETTINGS_ROW_WINDOW_COLOR)
     {
-        firstMarkerPicture = (state->cursorFrame & 7) + RESOURCE_SHOP_CURSOR_PICTURES;
+        firstMarkerPicture =
+            (state->cursorFrame & 7) + RESOURCE_SHOP_CURSOR_PICTURES;
     }
     else
     {
         firstMarkerPicture = RESOURCE_SHOP_CURSOR_PICTURES;
     }
-    syVRAMCacheLoad(
-        (Uint8)state->marker[0].sprite->index, 256, syResourceGetTableEntry(firstMarkerPicture));
+    syVRAMCacheLoad((Uint8)state->marker[0].sprite->index,
+                    256,
+                    syResourceGetTableEntry(firstMarkerPicture));
 
     if (selectedOption == SETTINGS_ROW_WINDOW_BRIGHTNESS)
     {
-        secondMarkerPicture = (state->cursorFrame & 7) + RESOURCE_SHOP_CURSOR_PICTURES;
+        secondMarkerPicture =
+            (state->cursorFrame & 7) + RESOURCE_SHOP_CURSOR_PICTURES;
     }
     else
     {
         secondMarkerPicture = RESOURCE_SHOP_CURSOR_PICTURES;
     }
-    syVRAMCacheLoad(
-        (Uint8)state->marker[1].sprite->index, 256, syResourceGetTableEntry(secondMarkerPicture));
+    syVRAMCacheLoad((Uint8)state->marker[1].sprite->index,
+                    256,
+                    syResourceGetTableEntry(secondMarkerPicture));
 
     if (selectedOption > SETTINGS_ROW_WINDOW_BRIGHTNESS)
-        mnWindowSpritePulse(state->choiceIcons[selectedOption - SETTINGS_ROW_MESSAGE_SPEED]
-                                              [state->option[selectedOption]]);
+        mnWindowSpritePulse(
+            state->choiceIcons[selectedOption - SETTINGS_ROW_MESSAGE_SPEED]
+                              [state->option[selectedOption]]);
     state->cursorFrame++;
 }
 
-// Allocates the settings menu's state, copies the settings into it with how many values each takes,
-// and starts its per-tick event.
+// Allocates the settings menu's state, copies the settings into it with how
+// many values each takes, and starts its per-tick event.
 void mnSettingsMenuInitState(void)
 {
     SETTINGS_MENU_STATE *state;
     volatile Uint32      zero;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU, sizeof(SETTINGS_MENU_STATE));
+    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
+                                    sizeof(SETTINGS_MENU_STATE));
     zero  = 0;
-    syDMAXCopy(
-        (const void *)&zero, state, DMA_FILL_WORDS(sizeof(SETTINGS_MENU_STATE) / 4), REG_DMA3);
-    state->option[SETTINGS_ROW_WINDOW_COLOR]           = MainRoutineStateWork.windowHue;
-    state->optionCount[SETTINGS_ROW_WINDOW_COLOR]      = WINDOW_COLOR_COUNT;
-    state->option[SETTINGS_ROW_WINDOW_BRIGHTNESS]      = MainRoutineStateWork.windowBrightness;
-    state->optionCount[SETTINGS_ROW_WINDOW_BRIGHTNESS] = WINDOW_BRIGHTNESS_COUNT;
-    state->option[SETTINGS_ROW_MESSAGE_SPEED]          = MainRoutineStateWork.msgSpeed;
-    state->optionCount[SETTINGS_ROW_MESSAGE_SPEED]     = MESSAGE_SPEED_FAST + 1;
-    state->option[SETTINGS_ROW_SPEECH]                 = MainRoutineStateWork.speech;
-    state->optionCount[SETTINGS_ROW_SPEECH]            = 2;
-    state->option[SETTINGS_ROW_AUTO_SLEEP]             = MainRoutineStateWork.idleSleepEnabled;
-    state->optionCount[SETTINGS_ROW_AUTO_SLEEP]        = 2;
+    syDMAXCopy((const void *)&zero,
+               state,
+               DMA_FILL_WORDS(sizeof(SETTINGS_MENU_STATE) / 4),
+               REG_DMA3);
+    state->option[SETTINGS_ROW_WINDOW_COLOR] = MainRoutineStateWork.windowHue;
+    state->optionCount[SETTINGS_ROW_WINDOW_COLOR] = WINDOW_COLOR_COUNT;
+    state->option[SETTINGS_ROW_WINDOW_BRIGHTNESS] =
+        MainRoutineStateWork.windowBrightness;
+    state->optionCount[SETTINGS_ROW_WINDOW_BRIGHTNESS] =
+        WINDOW_BRIGHTNESS_COUNT;
+    state->option[SETTINGS_ROW_MESSAGE_SPEED] = MainRoutineStateWork.msgSpeed;
+    state->optionCount[SETTINGS_ROW_MESSAGE_SPEED] = MESSAGE_SPEED_FAST + 1;
+    state->option[SETTINGS_ROW_SPEECH]      = MainRoutineStateWork.speech;
+    state->optionCount[SETTINGS_ROW_SPEECH] = 2;
+    state->option[SETTINGS_ROW_AUTO_SLEEP] =
+        MainRoutineStateWork.idleSleepEnabled;
+    state->optionCount[SETTINGS_ROW_AUTO_SLEEP] = 2;
     sySetEvent(mnSettingsMenuAnimateCursors, EVENT_PASS_TICK);
 }
 
@@ -163,9 +195,9 @@ void mnSettingsMenuRelease(void)
 #define SLIDER_PALETTE            14
 #define BRIGHTNESS_SLIDER_PALETTE (SLIDER_PALETTE + 1)
 
-// The settings window's layout, sized to its labels: the window, the last column of its dividers,
-// the hue and brightness sliders and the message speed icons. Japanese writes "Message speed" on
-// one line.
+// The settings window's layout, sized to its labels: the window, the last
+// column of its dividers, the hue and brightness sliders and the message speed
+// icons. Japanese writes "Message speed" on one line.
 #if (LANGUAGE == LANGUAGE_JAPANESE)
 #    define OPTION_WINDOW_X     2
 #    define OPTION_WINDOW_WIDTH 26
@@ -193,13 +225,14 @@ extern Sint8        SettingsMenuSleepIcons[];
 extern Uint8        MsgSpeechLabel[];
 extern Uint8        MsgAutoSleepLabel[];
 
-WINDOW_SPR *mnCommandIconCreate(Sint32 icon, Sint32 remap, WINDOW *window, Sint32 x, Sint32 y);
+WINDOW_SPR         *mnCommandIconCreate(
+    Sint32 icon, Sint32 remap, WINDOW *window, Sint32 x, Sint32 y);
 
-// Opens the settings menu's window: the labels, the hue and brightness sliders with their markers,
-// the cursor and the setting icons. Returns the window. Its sprites belong to the window and go
-// when it closes. A slider's marker stands option * OPTION_SLIDER_WIDTH / count pixels right of
-// OPTION_SLIDER_X.
-WINDOW     *mnSettingsMenuOpen(void)
+// Opens the settings menu's window: the labels, the hue and brightness sliders
+// with their markers, the cursor and the setting icons. Returns the window. Its
+// sprites belong to the window and go when it closes. A slider's marker stands
+// option * OPTION_SLIDER_WIDTH / count pixels right of OPTION_SLIDER_X.
+WINDOW *mnSettingsMenuOpen(void)
 {
     SETTINGS_MENU_STATE *state;
     WINDOW              *window;
@@ -209,7 +242,8 @@ WINDOW     *mnSettingsMenuOpen(void)
     Sint32               msg;
 
     state  = RamHeapSlots->settingsMenu;
-    window = mnWindowCreate(OPTION_WINDOW_X, 5, OPTION_WINDOW_WIDTH, 14, WINDOW_FLAG_INSTANT);
+    window = mnWindowCreate(
+        OPTION_WINDOW_X, 5, OPTION_WINDOW_WIDTH, 14, WINDOW_FLAG_INSTANT);
     mnWindowDrawDividerLine(window, 0, 2, OPTION_DIVIDER_END, 2);
     mnWindowDrawDividerLine(window, 0, 4, OPTION_DIVIDER_END, 4);
     mnWindowDrawDividerLine(window, 0, 7, OPTION_DIVIDER_END, 7);
@@ -229,8 +263,11 @@ WINDOW     *mnSettingsMenuOpen(void)
     mnTextDrawMessageAsTiles((Sint32)MsgSpeechLabel, window, 8, 64);
     mnTextDrawMessageAsTiles((Sint32)MsgAutoSleepLabel, window, 8, 88);
 
-    out = mnWindowSpriteCreate(
-        mnPointingHandLoadIntoFreeSlot(), WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
+    out = mnWindowSpriteCreate(mnPointingHandLoadIntoFreeSlot(),
+                               WINDOW_SPRITE_SIZE_16X16,
+                               window,
+                               0,
+                               0);
     state->cursor.sprite = out;
     x                    = window->x * 8;
     y                    = window->y * 8 + 12;
@@ -245,15 +282,19 @@ WINDOW     *mnSettingsMenuOpen(void)
                    REG_DMA3);
         syVRAMCacheLoad(x, 256, SettingsMenuSliderTiles);
         y   = 0;
-        out = mnWindowSpriteCreate(x, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X - 6, y);
+        out = mnWindowSpriteCreate(
+            x, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X - 6, y);
         out->sprite.oam.palette = SLIDER_PALETTE;
-        out = mnWindowSpriteCreate(x, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X + 26, y);
+        out                     = mnWindowSpriteCreate(
+            x, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X + 26, y);
         out->sprite.oam.index   += 4;
         out->sprite.oam.palette  = SLIDER_PALETTE;
         y                        = 16;
-        out = mnWindowSpriteCreate(x, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X - 6, y);
+        out                      = mnWindowSpriteCreate(
+            x, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X - 6, y);
         out->sprite.oam.palette = BRIGHTNESS_SLIDER_PALETTE;
-        out = mnWindowSpriteCreate(x, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X + 26, y);
+        out                     = mnWindowSpriteCreate(
+            x, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X + 26, y);
         out->sprite.oam.index   += 4;
         out->sprite.oam.palette  = BRIGHTNESS_SLIDER_PALETTE;
     }
@@ -262,13 +303,13 @@ WINDOW     *mnSettingsMenuOpen(void)
     if (x < VRAM_CACHE_ENTRY_COUNT)
     {
         syVRAMCacheLoad(x, 256, 0);
-        out                       = mnWindowSpriteCreate(x, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
+        out = mnWindowSpriteCreate(x, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
         out->sprite.oam.fullColor = 1;
         state->marker[0].sprite   = out;
         x                         = window->x * 8 + OPTION_SLIDER_X;
         x += state->option[SETTINGS_ROW_WINDOW_COLOR] * OPTION_SLIDER_WIDTH
            / state->optionCount[SETTINGS_ROW_WINDOW_COLOR];
-        y = window->y * 8 + 4;
+        y  = window->y * 8 + 4;
         mnCursorSetPosImmediateStub(&state->marker[0].cursor, x, y);
     }
 
@@ -276,34 +317,39 @@ WINDOW     *mnSettingsMenuOpen(void)
     if (x < VRAM_CACHE_ENTRY_COUNT)
     {
         syVRAMCacheLoad(x, 256, 0);
-        out                       = mnWindowSpriteCreate(x, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
+        out = mnWindowSpriteCreate(x, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
         out->sprite.oam.fullColor = 1;
         state->marker[1].sprite   = out;
         x                         = window->x * 8 + OPTION_SLIDER_X;
         x += state->option[SETTINGS_ROW_WINDOW_BRIGHTNESS] * OPTION_SLIDER_WIDTH
            / state->optionCount[SETTINGS_ROW_WINDOW_BRIGHTNESS];
-        y = window->y * 8 + 20;
+        y  = window->y * 8 + 20;
         mnCursorSetPosImmediateStub(&state->marker[1].cursor, x, y);
     }
 
-    y = 28;
-    state->choiceIcons[0][0] =
-        mnCommandIconCreate(SettingsMenuSpeedIcons[0], 0, window, OPTION_CHOICE_X, y);
-    state->choiceIcons[0][1] =
-        mnCommandIconCreate(SettingsMenuSpeedIcons[1], 0, window, OPTION_CHOICE_X + 24, y);
-    state->choiceIcons[0][2] =
-        mnCommandIconCreate(SettingsMenuSpeedIcons[2], 0, window, OPTION_CHOICE_X + 48, y);
-    y                        = 52;
-    state->choiceIcons[1][0] = mnCommandIconCreate(SettingsMenuSpeechIcons[0], 0, window, 100, y);
-    state->choiceIcons[1][1] = mnCommandIconCreate(SettingsMenuSpeechIcons[1], 0, window, 124, y);
-    y                        = 76;
-    state->choiceIcons[2][0] = mnCommandIconCreate(SettingsMenuSleepIcons[0], 0, window, 100, y);
-    state->choiceIcons[2][1] = mnCommandIconCreate(SettingsMenuSleepIcons[1], 0, window, 124, y);
+    y                        = 28;
+    state->choiceIcons[0][0] = mnCommandIconCreate(
+        SettingsMenuSpeedIcons[0], 0, window, OPTION_CHOICE_X, y);
+    state->choiceIcons[0][1] = mnCommandIconCreate(
+        SettingsMenuSpeedIcons[1], 0, window, OPTION_CHOICE_X + 24, y);
+    state->choiceIcons[0][2] = mnCommandIconCreate(
+        SettingsMenuSpeedIcons[2], 0, window, OPTION_CHOICE_X + 48, y);
+    y = 52;
+    state->choiceIcons[1][0] =
+        mnCommandIconCreate(SettingsMenuSpeechIcons[0], 0, window, 100, y);
+    state->choiceIcons[1][1] =
+        mnCommandIconCreate(SettingsMenuSpeechIcons[1], 0, window, 124, y);
+    y = 76;
+    state->choiceIcons[2][0] =
+        mnCommandIconCreate(SettingsMenuSleepIcons[0], 0, window, 100, y);
+    state->choiceIcons[2][1] =
+        mnCommandIconCreate(SettingsMenuSleepIcons[1], 0, window, 124, y);
     return window;
 }
 
-// The layout that fits each language's text: the help window's column and width in tiles, then, in
-// pixels from the settings window's left, where the choices' fields start and end.
+// The layout that fits each language's text: the help window's column and width
+// in tiles, then, in pixels from the settings window's left, where the choices'
+// fields start and end.
 #if LANGUAGE == LANGUAGE_JAPANESE
 #    define SETTINGS_HELP_WINDOW_X     2
 #    define SETTINGS_HELP_WINDOW_WIDTH 26
@@ -316,7 +362,7 @@ WINDOW     *mnSettingsMenuOpen(void)
 #    define CHOICE_X                   160
 #    define CHOICE_RIGHT               184
 // The first choice's field is wider in German, French and Italian.
-#    if (LANGUAGE == LANGUAGE_GERMAN) || (LANGUAGE == LANGUAGE_FRENCH)                             \
+#    if (LANGUAGE == LANGUAGE_GERMAN) || (LANGUAGE == LANGUAGE_FRENCH)         \
         || (LANGUAGE == LANGUAGE_ITALIAN)
 #        define FIRST_CHOICE_RIGHT 208
 #    else
@@ -324,20 +370,23 @@ WINDOW     *mnSettingsMenuOpen(void)
 #    endif
 #endif
 
-// The heading above the settings window: Japanese shows the Settings heading; in every edition but
-// the Japanese the screen shows the Pause heading the Pause menu also shows.
-#define SETTINGS_HEADING WHEN(SETTINGS_SHOW_PAUSE_HEADING, MENU_TITLE_PAUSE, MENU_TITLE_SETTINGS)
+// The heading above the settings window: Japanese shows the Settings heading;
+// in every edition but the Japanese the screen shows the Pause heading the
+// Pause menu also shows.
+#define SETTINGS_HEADING                                                       \
+    WHEN(SETTINGS_SHOW_PAUSE_HEADING, MENU_TITLE_PAUSE, MENU_TITLE_SETTINGS)
 
-extern Uint8 MsgMessageSpeedSlow[], MsgSpeechOff[], MsgAutoSleepOff[], MsgWindowColorHelp[],
-    MsgSleepModeHelp[];
+extern Uint8 MsgMessageSpeedSlow[], MsgSpeechOff[], MsgAutoSleepOff[],
+    MsgWindowColorHelp[], MsgSleepModeHelp[];
 
 // The colour presets SELECT steps through (SettingsMenuHuePresets).
 #define SETTINGS_PRESET_COUNT 6
 
 void   mnCommandIconLoad(Sint32 index, Sint32 value, Sint32 flag);
 
-// Runs the settings menu (window colour and brightness, message speed, speech, auto-sleep) until A
-// or START keeps the settings (returns 0) or B drops them (returns -1).
+// Runs the settings menu (window colour and brightness, message speed, speech,
+// auto-sleep) until A or START keeps the settings (returns 0) or B drops them
+// (returns -1).
 Sint32 mnSettingsMenuRun(void)
 {
     SETTINGS_MENU_STATE *state;
@@ -359,9 +408,12 @@ Sint32 mnSettingsMenuRun(void)
     redraw         = TRUE;
     selectedOption = 0;
     mnSettingsMenuInitState();
-    state      = RamHeapSlots->settingsMenu;
-    helpWindow = mnWindowCreate(
-        SETTINGS_HELP_WINDOW_X, 2, SETTINGS_HELP_WINDOW_WIDTH, 3, WINDOW_FLAG_INSTANT);
+    state          = RamHeapSlots->settingsMenu;
+    helpWindow     = mnWindowCreate(SETTINGS_HELP_WINDOW_X,
+                                    2,
+                                    SETTINGS_HELP_WINDOW_WIDTH,
+                                    3,
+                                    WINDOW_FLAG_INSTANT);
     settingsWindow = mnSettingsMenuOpen();
     pair           = mnTitleCreate(SETTINGS_HEADING, settingsWindow, 64, -48);
     sySynch(1);
@@ -372,17 +424,19 @@ Sint32 mnSettingsMenuRun(void)
     {
         if (redraw != 0)
         {
-            redraw         = FALSE;
-            selectedOption = (selectedOption + SETTINGS_ROW_COUNT) % SETTINGS_ROW_COUNT;
+            redraw = FALSE;
+            selectedOption =
+                (selectedOption + SETTINGS_ROW_COUNT) % SETTINGS_ROW_COUNT;
             state->option[selectedOption] =
-                (state->option[selectedOption] + state->optionCount[selectedOption])
+                (state->option[selectedOption]
+                 + state->optionCount[selectedOption])
                 % state->optionCount[selectedOption];
             state->page = selectedOption;
             if (SleepDisabled != 0)
                 state->option[SETTINGS_ROW_AUTO_SLEEP] = 0;
 
-            // Redraw each choice's icon at OAM_DEPTH_FRONT - 4, dimmed unless it is the row's
-            // setting.
+            // Redraw each choice's icon at OAM_DEPTH_FRONT - 4, dimmed unless
+            // it is the row's setting.
 
             for (i = 0; i <= 2; i++)
             {
@@ -393,7 +447,8 @@ Sint32 mnSettingsMenuRun(void)
                 dimmed        = FALSE;
                 if (i != state->option[SETTINGS_ROW_MESSAGE_SPEED])
                     dimmed = TRUE;
-                mnCommandIconLoad(SettingsMenuSpeedIcons[i], resourceIndex, dimmed);
+                mnCommandIconLoad(
+                    SettingsMenuSpeedIcons[i], resourceIndex, dimmed);
             }
             for (i = 0; i <= 1; i++)
             {
@@ -404,7 +459,8 @@ Sint32 mnSettingsMenuRun(void)
                 dimmed        = FALSE;
                 if (i != state->option[SETTINGS_ROW_SPEECH])
                     dimmed = TRUE;
-                mnCommandIconLoad(SettingsMenuSpeechIcons[i], resourceIndex, dimmed);
+                mnCommandIconLoad(
+                    SettingsMenuSpeechIcons[i], resourceIndex, dimmed);
             }
             for (i = 0; i <= 1; i++)
             {
@@ -415,34 +471,40 @@ Sint32 mnSettingsMenuRun(void)
                 dimmed        = FALSE;
                 if (i != state->option[SETTINGS_ROW_AUTO_SLEEP])
                     dimmed = TRUE;
-                mnCommandIconLoad(SettingsMenuSleepIcons[i], resourceIndex, dimmed);
+                mnCommandIconLoad(
+                    SettingsMenuSleepIcons[i], resourceIndex, dimmed);
             }
 
             x  = settingsWindow->x * 8 + OPTION_SLIDER_X;
             x += (*windowColor * OPTION_SLIDER_WIDTH)
                / state->optionCount[SETTINGS_ROW_WINDOW_COLOR];
-            y = settingsWindow->y * 8 + 4;
+            y  = settingsWindow->y * 8 + 4;
             mnCursorSetStub(&state->marker[0].cursor, x, y, 1);
             x  = settingsWindow->x * 8 + OPTION_SLIDER_X;
             x += (*brightness * OPTION_SLIDER_WIDTH)
                / state->optionCount[SETTINGS_ROW_WINDOW_BRIGHTNESS];
-            y = settingsWindow->y * 8 + 20;
+            y  = settingsWindow->y * 8 + 20;
             mnCursorSetStub(&state->marker[1].cursor, x, y, 1);
 
-            x = state->option[SETTINGS_ROW_MESSAGE_SPEED] + (Sint32)MsgMessageSpeedSlow;
-            mnWindowClearInteriorTiles(settingsWindow, CHOICE_X, 40, FIRST_CHOICE_RIGHT, 48);
+            x = state->option[SETTINGS_ROW_MESSAGE_SPEED]
+              + (Sint32)MsgMessageSpeedSlow;
+            mnWindowClearInteriorTiles(
+                settingsWindow, CHOICE_X, 40, FIRST_CHOICE_RIGHT, 48);
             mnTextDrawMessageAsTiles(x, settingsWindow, CHOICE_X, 40);
             x = state->option[SETTINGS_ROW_SPEECH] + (Sint32)MsgSpeechOff;
-            mnWindowClearInteriorTiles(settingsWindow, CHOICE_X, 64, CHOICE_RIGHT, 72);
+            mnWindowClearInteriorTiles(
+                settingsWindow, CHOICE_X, 64, CHOICE_RIGHT, 72);
             mnTextDrawMessageAsTiles(x, settingsWindow, CHOICE_X, 64);
-            x = state->option[SETTINGS_ROW_AUTO_SLEEP] + (Sint32)MsgAutoSleepOff;
-            mnWindowClearInteriorTiles(settingsWindow, CHOICE_X, 88, CHOICE_RIGHT, 96);
+            x = state->option[SETTINGS_ROW_AUTO_SLEEP]
+              + (Sint32)MsgAutoSleepOff;
+            mnWindowClearInteriorTiles(
+                settingsWindow, CHOICE_X, 88, CHOICE_RIGHT, 96);
             mnTextDrawMessageAsTiles(x, settingsWindow, CHOICE_X, 88);
             // The windows show the edited colours at once.
             mnWindowColorApply(*windowColor, *brightness);
 
-            // The cursor goes 3 tiles a row down the window's left edge, the first row's a tile
-            // lower; the help window says what the row sets.
+            // The cursor goes 3 tiles a row down the window's left edge, the
+            // first row's a tile lower; the help window says what the row sets.
             x = settingsWindow->x * 8;
             {
                 Sint32 top = settingsWindow->y;
@@ -453,8 +515,10 @@ Sint32 mnSettingsMenuRun(void)
                 y += 8;
             mnCursorSetStub(&state->cursor.cursor, x, y, 3);
             mnWindowSpriteClearList(helpWindow);
-            mnTextDrawMessage(
-                selectedOption + (Sint32)MsgWindowColorHelp, (Sint32)helpWindow, 0, 0);
+            mnTextDrawMessage(selectedOption + (Sint32)MsgWindowColorHelp,
+                              (Sint32)helpWindow,
+                              0,
+                              0);
         }
         mnTitleBob(pair);
         sySynch(1);
@@ -516,32 +580,39 @@ Sint32 mnSettingsMenuRun(void)
     mnWindowClose(settingsWindow, WINDOW_FLAG_INSTANT);
     if (result == 0)
     {
-        // "In Sleep Mode, press Select and the L and R Buttons to return to the game."
+        // "In Sleep Mode, press Select and the L and R Buttons to return to the
+        // game."
         if (MainRoutineStateWork.idleSleepEnabled == 0
             && state->option[SETTINGS_ROW_AUTO_SLEEP] == 1)
             mnFieldMessageShow((Sint32)MsgSleepModeHelp, 1);
     }
-    // Keep the edits, auto-sleep also taking effect at once (IdleSleepEnabled); or put the saved
-    // window colours back.
+    // Keep the edits, auto-sleep also taking effect at once (IdleSleepEnabled);
+    // or put the saved window colours back.
     if (result == 0)
     {
-        MainRoutineStateWork.windowHue        = state->option[SETTINGS_ROW_WINDOW_COLOR];
-        MainRoutineStateWork.windowBrightness = state->option[SETTINGS_ROW_WINDOW_BRIGHTNESS];
-        MainRoutineStateWork.msgSpeed         = state->option[SETTINGS_ROW_MESSAGE_SPEED];
-        MainRoutineStateWork.speech           = state->option[SETTINGS_ROW_SPEECH];
-        MainRoutineStateWork.idleSleepEnabled = state->option[SETTINGS_ROW_AUTO_SLEEP];
-        IdleSleepEnabled                      = MainRoutineStateWork.idleSleepEnabled;
+        MainRoutineStateWork.windowHue =
+            state->option[SETTINGS_ROW_WINDOW_COLOR];
+        MainRoutineStateWork.windowBrightness =
+            state->option[SETTINGS_ROW_WINDOW_BRIGHTNESS];
+        MainRoutineStateWork.msgSpeed =
+            state->option[SETTINGS_ROW_MESSAGE_SPEED];
+        MainRoutineStateWork.speech = state->option[SETTINGS_ROW_SPEECH];
+        MainRoutineStateWork.idleSleepEnabled =
+            state->option[SETTINGS_ROW_AUTO_SLEEP];
+        IdleSleepEnabled = MainRoutineStateWork.idleSleepEnabled;
     }
     else
     {
-        mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+        mnWindowColorApply(MainRoutineStateWork.windowHue,
+                           MainRoutineStateWork.windowBrightness);
     }
     mnSettingsMenuRelease();
     sySynch(1);
     return result;
 }
 
-// The Pause menu's per-tick event: moves the cursor and pulses the chosen entry's icon.
+// The Pause menu's per-tick event: moves the cursor and pulses the chosen
+// entry's icon.
 void mnPauseMenuAnimateCursor(void)
 {
     SETTINGS_MENU_STATE *state = RamHeapSlots->settingsMenu;
@@ -550,12 +621,13 @@ void mnPauseMenuAnimateCursor(void)
     mnWindowSpritePulse(state->icon[state->page]);
 }
 
-// Allocates the Pause menu's state and starts its per-tick event. The Pause menu shares the
-// settings menu's heap slot: mnPauseMenuChoose frees it before mnPauseMenuRun opens the settings
-// menu.
+// Allocates the Pause menu's state and starts its per-tick event. The Pause
+// menu shares the settings menu's heap slot: mnPauseMenuChoose frees it before
+// mnPauseMenuRun opens the settings menu.
 void mnPauseMenuInit(void)
 {
-    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU, sizeof(SETTINGS_MENU_STATE));
+    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
+                                          sizeof(SETTINGS_MENU_STATE));
 
     DMA_FILL32(0, state, sizeof(SETTINGS_MENU_STATE));
     sySetEvent(mnPauseMenuAnimateCursor, EVENT_PASS_TICK);
@@ -577,9 +649,9 @@ extern Uint8 MsgRoughMenu[];
 #define PAUSE_MENU_ROW_HEIGHT 24 // pixels, 3 tiles
 #define PAUSE_MENU_TEXT_X     48 // pixels into the window, after the icons
 
-// Opens the Pause menu's window with its entries (Save your quest, Sleep, Change settings, and the
-// debug entries in debug mode; only Change settings while FLAG_IN_BATTLE_ARENA is set), their icons
-// and the cursor.
+// Opens the Pause menu's window with its entries (Save your quest, Sleep,
+// Change settings, and the debug entries in debug mode; only Change settings
+// while FLAG_IN_BATTLE_ARENA is set), their icons and the cursor.
 WINDOW *mnPauseMenuOpen(void)
 {
     SETTINGS_MENU_STATE *state;
@@ -620,10 +692,12 @@ WINDOW *mnPauseMenuOpen(void)
         msg = (Sint32)MsgSaveYourQuest;
         mnTextDrawMessage(msg, (Sint32)window, PAUSE_MENU_TEXT_X, 4);
         msg++;
-        mnTextDrawMessage(msg, (Sint32)window, PAUSE_MENU_TEXT_X, 4 + PAUSE_MENU_ROW_HEIGHT);
+        mnTextDrawMessage(
+            msg, (Sint32)window, PAUSE_MENU_TEXT_X, 4 + PAUSE_MENU_ROW_HEIGHT);
         y = 4 + 2 * PAUSE_MENU_ROW_HEIGHT;
     }
-    mnTextDrawMessage((Sint32)MsgChangeSettings, (Sint32)window, PAUSE_MENU_TEXT_X, y);
+    mnTextDrawMessage(
+        (Sint32)MsgChangeSettings, (Sint32)window, PAUSE_MENU_TEXT_X, y);
     y += PAUSE_MENU_ROW_HEIGHT;
     if (DebugMode != 0)
     {
@@ -635,25 +709,30 @@ WINDOW *mnPauseMenuOpen(void)
         msg += 2;
         mnTextDrawMessage(msg, (Sint32)window, PAUSE_MENU_TEXT_X, y);
     }
-    state->cursor.sprite = mnWindowSpriteCreate(
-        mnPointingHandLoadIntoFreeSlot(), WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
+    state->cursor.sprite =
+        mnWindowSpriteCreate(mnPointingHandLoadIntoFreeSlot(),
+                             WINDOW_SPRITE_SIZE_16X16,
+                             window,
+                             0,
+                             0);
     y = -4;
     for (i = 0; i < rows; i++)
     {
-        state->icon[i]  = mnCommandIconCreate(PauseMenuIcons[first + i], 0, window, 12, y);
-        y              += PAUSE_MENU_ROW_HEIGHT;
+        state->icon[i] =
+            mnCommandIconCreate(PauseMenuIcons[first + i], 0, window, 12, y);
+        y += PAUSE_MENU_ROW_HEIGHT;
     }
     return window;
 }
 
-// The heading's top, in pixels from the window's; in every edition but the Japanese it sits 8
-// pixels lower.
+// The heading's top, in pixels from the window's; in every edition but the
+// Japanese it sits 8 pixels lower.
 #define HEADING_Y WHEN(PAUSE_HEADING_LOWER, (-16), (-24))
 
-// Runs the Pause menu until the player picks an entry (enum PAUSE_MENU_ENTRY) or cancels with B or
-// START (-1). The result counts in the full entry table even when only Change settings is shown.
-// The menu's window and state are freed before it returns; mnPauseMenuRun (screens_debug.c)
-// acts on the result.
+// Runs the Pause menu until the player picks an entry (enum PAUSE_MENU_ENTRY)
+// or cancels with B or START (-1). The result counts in the full entry table
+// even when only Change settings is shown. The menu's window and state are
+// freed before it returns; mnPauseMenuRun (screens_debug.c) acts on the result.
 Sint32 mnPauseMenuChoose(Sint32 init)
 {
     WINDOW              *window;
@@ -712,7 +791,9 @@ Sint32 mnPauseMenuChoose(Sint32 init)
                     dimmed        = FALSE;
                     if (i != state->page)
                         dimmed = TRUE;
-                    mnCommandIconLoad(*(Sint8 *)(j + (Sint32)pauseIcons), resourceIndex, dimmed);
+                    mnCommandIconLoad(*(Sint8 *)(j + (Sint32)pauseIcons),
+                                      resourceIndex,
+                                      dimmed);
                     i++;
                     j++;
                 } while (i < rows);

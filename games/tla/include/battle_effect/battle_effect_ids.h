@@ -1,50 +1,68 @@
 #ifndef ALCHEMY_BATTLE_EFFECT_IDS_H
 #define ALCHEMY_BATTLE_EFFECT_IDS_H
 
-// The kinds of battle effect, by BATTLE_PLAN.battleEffect's low twelve bits: the large effects
-// btEffectRunSummon runs, and the effects the table of handlers plays.
+// The kinds of battle effect, by BATTLE_PLAN.battleEffect's low twelve bits:
+// the large effects btEffectRunSummon runs, and the effects the table of
+// handlers plays.
 
-// The large effects btEffectRunSummon runs, by kind: the summons, Ramses to Iris, and the scenes of
-// Daedalus's second strike, Trident, Cruel Ruin and Meteor Blow.
+// The large effects btEffectRunSummon runs, by kind: the summons, Ramses to
+// Iris, and the scenes of Daedalus's second strike, Trident, Cruel Ruin and
+// Meteor Blow.
 typedef enum SUMMON_EFFECT_ID
 {
     SUMMON_EFFECT_NONE,            // runs Meteor's effect
     SUMMON_EFFECT_RAMSES,          // btEffectRunRamses (battle_effect_ramses.c)
     SUMMON_EFFECT_NEREID,          // btEffectRunNereid (battle_effect_nereid.c)
     SUMMON_EFFECT_KIRIN,           // btEffectRunKirin (battle_effect_kirin.c)
-    SUMMON_EFFECT_ATALANTA,        // btEffectRunAtalanta (battle_effect_atalanta.c)
+    SUMMON_EFFECT_ATALANTA,        // btEffectRunAtalanta
+                                   // (battle_effect_atalanta.c)
     SUMMON_EFFECT_CYBELE,          // btEffectRunCybele (battle_effect_cybele.c)
-    SUMMON_EFFECT_NEPTUNE,         // btEffectRunNeptune (battle_effect_neptune.c)
+    SUMMON_EFFECT_NEPTUNE,         // btEffectRunNeptune
+                                   // (battle_effect_neptune.c)
     SUMMON_EFFECT_TIAMAT,          // btEffectRunTiamat (battle_effect_tiamat.c)
     SUMMON_EFFECT_PROCNE,          // btEffectRunProcne (battle_effect_procne.c)
-    SUMMON_EFFECT_JUDGMENT,        // btEffectRunJudgment (battle_effect_judgment.c)
+    SUMMON_EFFECT_JUDGMENT,        // btEffectRunJudgment
+                                   // (battle_effect_judgment.c)
     SUMMON_EFFECT_BOREAS,          // btEffectRunBoreas (battle_effect_boreas.c)
-    SUMMON_EFFECT_METEOR,          // btEffectRunMeteor (battle_effect_starfield_fall.c)
+    SUMMON_EFFECT_METEOR,          // btEffectRunMeteor
+                                   // (battle_effect_starfield_fall.c)
     SUMMON_EFFECT_THOR,            // btEffectRunThor (battle_effect_thor.c)
-    SUMMON_EFFECT_ZAGAN,           // btEffectRunZagan (battle_effect_djinn_heal.c)
-    SUMMON_EFFECT_MEGAERA,         // btEffectRunMegaera (battle_effect_thunder_mine.c)
+    SUMMON_EFFECT_ZAGAN,           // btEffectRunZagan
+                                   // (battle_effect_djinn_heal.c)
+    SUMMON_EFFECT_MEGAERA,         // btEffectRunMegaera
+                                   // (battle_effect_thunder_mine.c)
     SUMMON_EFFECT_FLORA,           // btEffectRunFlora (battle_effect_flora.c)
     SUMMON_EFFECT_MOLOCH,          // btEffectRunMoloch (battle_effect_moloch.c)
-    SUMMON_EFFECT_ULYSSES,         // btEffectRunUlysses (battle_effect_ulysses.c)
+    SUMMON_EFFECT_ULYSSES,         // btEffectRunUlysses
+                                   // (battle_effect_ulysses.c)
     SUMMON_EFFECT_HAURES,          // btEffectRunHaures (battle_effect_haures.c)
-    SUMMON_EFFECT_ECLIPSE,         // btEffectRunEclipse (battle_effect_canvas.c)
-    SUMMON_EFFECT_COATLICUE,       // btEffectRunCoatlicue (battle_effect_vengeance.c)
-    SUMMON_EFFECT_DAEDALUS,        // btEffectRunDaedalus (battle_effect_daedalus.c)
+    SUMMON_EFFECT_ECLIPSE,         // btEffectRunEclipse
+                                   // (battle_effect_canvas.c)
+    SUMMON_EFFECT_COATLICUE,       // btEffectRunCoatlicue
+                                   // (battle_effect_vengeance.c)
+    SUMMON_EFFECT_DAEDALUS,        // btEffectRunDaedalus
+                                   // (battle_effect_daedalus.c)
     SUMMON_EFFECT_AZUL,            // btEffectRunAzul (battle_effect_azul.c)
-    SUMMON_EFFECT_CATASTROPHE,     // btEffectRunCatastrophe (battle_effect_catastrophe.c)
+    SUMMON_EFFECT_CATASTROPHE,     // btEffectRunCatastrophe
+                                   // (battle_effect_catastrophe.c)
     SUMMON_EFFECT_CHARON,          // btEffectRunCharon (battle_effect_charon.c)
     SUMMON_EFFECT_IRIS,            // btEffectRunIris (battle_effect_moloch.c)
-    SUMMON_EFFECT_DAEDALUS_STRIKE, // btEffectRunDaedalusStrike (battle_effect_daedalus.c)
-    SUMMON_EFFECT_TRIDENT,         // btEffectRunTrident (battle_effect_trident.c)
-    SUMMON_EFFECT_CRUEL_RUIN,      // btEffectRunCruelRuin (battle_effect_cruel_ruin.c)
-    SUMMON_EFFECT_METEOR_BLOW      // btEffectRunMeteorBlow (battle_effect_meteor_blow.c)
+    SUMMON_EFFECT_DAEDALUS_STRIKE, // btEffectRunDaedalusStrike
+                                   // (battle_effect_daedalus.c)
+    SUMMON_EFFECT_TRIDENT,         // btEffectRunTrident
+                                   // (battle_effect_trident.c)
+    SUMMON_EFFECT_CRUEL_RUIN,      // btEffectRunCruelRuin
+                                   // (battle_effect_cruel_ruin.c)
+    SUMMON_EFFECT_METEOR_BLOW      // btEffectRunMeteorBlow
+                                   // (battle_effect_meteor_blow.c)
 } SUMMON_EFFECT_ID;
 
-// Effect kinds: the kind an ability's AbilityBattleEffects row selects for btEffectRunFromTable, by
-// the handler of BattleEffectHandlers that plays it; a later kind that shares a handler is named
-// for the ability that uses it, or Unused when none does. Kinds without a handler have no name. A
-// row with EFFECT_SUMMON holds an SUMMON_EFFECT_ID instead, and one with EFFECT_BY_ID_RANGE a
-// number of btEffectRunByIdRange's own.
+// Effect kinds: the kind an ability's AbilityBattleEffects row selects for
+// btEffectRunFromTable, by the handler of BattleEffectHandlers that plays it; a
+// later kind that shares a handler is named for the ability that uses it, or
+// Unused when none does. Kinds without a handler have no name. A row with
+// EFFECT_SUMMON holds an SUMMON_EFFECT_ID instead, and one with
+// EFFECT_BY_ID_RANGE a number of btEffectRunByIdRange's own.
 typedef enum BATTLE_EFFECT_ID
 {
     // No effect.
@@ -82,8 +100,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_WEAKEN                  = 31,
     BATTLE_EFFECT_TAINT                   = 32,
     BATTLE_EFFECT_DELUDE                  = 33,
-    // No ability uses it.
-    BATTLE_EFFECT_UNUSED_ORBITING_SPIRALS = 34,
+    BATTLE_EFFECT_UNUSED_ORBITING_SPIRALS = 34, // No ability uses it.
     // No ability uses it.
     BATTLE_EFFECT_UNUSED_HEARTRENDER      = 35,
     BATTLE_EFFECT_PARALYZE                = 36,
@@ -94,12 +111,9 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_CURSE                   = 41,
     BATTLE_EFFECT_DRAIN                   = 42,
     BATTLE_EFFECT_BREAK                   = 43,
-    // Played by btEffectRunWish.
-    BATTLE_EFFECT_REGENERATE              = 44,
-    // Played by btEffectRunWish.
-    BATTLE_EFFECT_REFLECT                 = 45,
-    // No ability uses it.
-    BATTLE_EFFECT_UNUSED_IMPACT           = 46,
+    BATTLE_EFFECT_REGENERATE              = 44, // Played by btEffectRunWish.
+    BATTLE_EFFECT_REFLECT                 = 45, // Played by btEffectRunWish.
+    BATTLE_EFFECT_UNUSED_IMPACT           = 46, // No ability uses it.
     // No ability uses it.
     BATTLE_EFFECT_UNUSED_IMPAIR           = 47,
     BATTLE_EFFECT_DRAGON_CLOUD            = 49,
@@ -176,25 +190,25 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_THORNY_GRAVE            = 127,
     BATTLE_EFFECT_PLANETARY               = 128,
     BATTLE_EFFECT_LIFE_SHEAR              = 129,
-    // High Impact, which btStagingPlanHighImpact plans.
-    BATTLE_EFFECT_CRUCIBLE_FIRE           = 181,
-    // Aurora Field, which btStagingPlanAuroraField plans.
-    BATTLE_EFFECT_REVERSE_STAR            = 182,
+    BATTLE_EFFECT_CRUCIBLE_FIRE           = 181, // High Impact, which
+                                                 // btStagingPlanHighImpact
+                                                 // plans.
+    BATTLE_EFFECT_REVERSE_STAR            = 182, // Aurora Field, which
+                                                 // btStagingPlanAuroraField
+                                                 // plans.
     BATTLE_EFFECT_GRANITE                 = 200,
     // Played by btEffectRunRevive.
     BATTLE_EFFECT_QUARTZ                  = 201,
     BATTLE_EFFECT_VINE                    = 202,
     BATTLE_EFFECT_GROUND                  = 203,
-    // Played by btEffectRunPly.
-    BATTLE_EFFECT_FIZZ                    = 204,
+    BATTLE_EFFECT_FIZZ                    = 204, // Played by btEffectRunPly.
     BATTLE_EFFECT_SLEET                   = 205,
     // Played by btEffectRunWish.
     BATTLE_EFFECT_SPRITZ                  = 206,
     BATTLE_EFFECT_HAIL                    = 207,
     BATTLE_EFFECT_TONIC                   = 208,
     BATTLE_EFFECT_DEW                     = 209,
-    // Played by btEffectRunImpact.
-    BATTLE_EFFECT_FORGE                   = 210,
+    BATTLE_EFFECT_FORGE                   = 210, // Played by btEffectRunImpact.
     // Played by btEffectRunGuard.
     BATTLE_EFFECT_CORONA                  = 211,
     BATTLE_EFFECT_PSY_CRYSTAL             = 212,
@@ -210,8 +224,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_IRON                    = 220,
     BATTLE_EFFECT_STEAM                   = 221,
     BATTLE_EFFECT_SHADE                   = 222,
-    // Played by btEffectRunImpact.
-    BATTLE_EFFECT_KINDLE                  = 223,
+    BATTLE_EFFECT_KINDLE                  = 223, // Played by btEffectRunImpact.
     BATTLE_EFFECT_COAL                    = 224,
     // Played by btEffectRunCure.
     BATTLE_EFFECT_FLOWER                  = 225,
@@ -293,8 +306,8 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_DYNAMITE                = 338,
     BATTLE_EFFECT_HEADBUTT                = 339,
     BATTLE_EFFECT_POISON_INK              = 340,
-    // Played by btEffectRunBearClaw.
-    BATTLE_EFFECT_COUNTERSTRIKE           = 342,
+    BATTLE_EFFECT_COUNTERSTRIKE           = 342, // Played by
+                                                 // btEffectRunBearClaw.
     // Played by btEffectRunRansack.
     BATTLE_EFFECT_MAD_DASH                = 343,
     BATTLE_EFFECT_SOOTHING_STAR           = 344,
@@ -306,8 +319,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_SLEEP_STAR              = 349,
     BATTLE_EFFECT_DECOMPOSE               = 350,
     BATTLE_EFFECT_HAUNTING                = 351,
-    // Played by btEffectRunCure.
-    BATTLE_EFFECT_WORMS                   = 352,
+    BATTLE_EFFECT_WORMS                   = 352, // Played by btEffectRunCure.
     BATTLE_EFFECT_BERSERK                 = 353,
     // Played by btEffectRunCurse.
     BATTLE_EFFECT_LUCID_PROPHECY          = 354,
@@ -367,10 +379,8 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_CAGE                    = 435,
     BATTLE_EFFECT_PHOENIX                 = 436,
     BATTLE_EFFECT_HUMAN_HUNT              = 437,
-    // No ability uses it.
-    BATTLE_EFFECT_UNUSED_HEAVY_BITE       = 438,
-    // No ability uses it.
-    BATTLE_EFFECT_UNUSED_FLASH_BITE       = 439,
+    BATTLE_EFFECT_UNUSED_HEAVY_BITE       = 438, // No ability uses it.
+    BATTLE_EFFECT_UNUSED_FLASH_BITE       = 439, // No ability uses it.
     // ABILITY_POISON_STING, played by btEffectRunPoisonTail.
     BATTLE_EFFECT_POISON_STING_TAIL       = 440,
     BATTLE_EFFECT_KILL_STING              = 441,

@@ -5,8 +5,8 @@
 #define HELM_SPLITTER_LEAP_TICKS     16
 // The swirl strikes the target.
 #define HELM_SPLITTER_STRIKE_TICK    18
-// FireSwirlSheet's bytes; the sparks' pictures, PinkStarSheet's stars or SkullSheet's skulls,
-// follow them.
+// FireSwirlSheet's bytes; the sparks' pictures, PinkStarSheet's stars or
+// SkullSheet's skulls, follow them.
 #define HELM_SPLITTER_SWIRL_BYTES    16000
 #define HELM_SPLITTER_SPARK_PICTURES HELM_SPLITTER_SWIRL_BYTES
 // Sparks the strike scatters, a variant.
@@ -19,9 +19,10 @@
 // FireSwirlSheet's pictures, the swirl growing; the last one holds.
 #define HELM_SPLITTER_SWIRL_PICTURES 7
 
-// The user leaps at the first target and strikes through a fire swirl; the target reels and sparks
-// scatter, bouncing off the ground: stars for Helm Splitter, and for Skull Splitter twice as many
-// skulls from a swirl of blue flame.
+// The user leaps at the first target and strikes through a fire swirl; the
+// target reels and sparks scatter, bouncing off the ground: stars for Helm
+// Splitter, and for Skull Splitter twice as many skulls from a swirl of blue
+// flame.
 //
 // Abilities: Helm Splitter, Skull Splitter.
 void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
@@ -46,14 +47,16 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(RESOURCE_FIRE_SWIRL_SHEET, state->sheet, 1, 1);
     if (args->variant == EFFECT_VARIANT_BASIC)
     {
-        btResourceLoadAndDecompress(
-            RESOURCE_PINK_STAR_SHEET, state->sheet + HELM_SPLITTER_SPARK_PICTURES, 1, 0);
+        btResourceLoadAndDecompress(RESOURCE_PINK_STAR_SHEET,
+                                    state->sheet + HELM_SPLITTER_SPARK_PICTURES,
+                                    1,
+                                    0);
         state->transferValue = CANVAS_FADE_HALF;
     }
     else
     {
-        // Lift every drawn pixel of the swirl into the upper half of the palette, where the blue
-        // flame's colours go.
+        // Lift every drawn pixel of the swirl into the upper half of the
+        // palette, where the blue flame's colours go.
         Uint8 *pixels = state->sheet;
 
         for (i = 0; i != HELM_SPLITTER_SWIRL_BYTES; i++)
@@ -65,8 +68,10 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
                     pixels[i] = CANVAS_LEVEL_BRIGHTEST;
             }
         }
-        btResourceLoadAndDecompress(
-            RESOURCE_SKULL_SHEET, state->sheet + HELM_SPLITTER_SPARK_PICTURES, 1, 1);
+        btResourceLoadAndDecompress(RESOURCE_SKULL_SHEET,
+                                    state->sheet + HELM_SPLITTER_SPARK_PICTURES,
+                                    1,
+                                    1);
         syWordsCopyEntry((void *)BG_PLTT,
                          syResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
                          SHEET_PALETTE_BYTES);
@@ -77,7 +82,9 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
     btEffectBuildCanvasBlitters(args->side, draw);
 
     // No spark is alive yet.
-    for (i = 0, life = &state->particles[0].variant; i != HELM_SPLITTER_SPARK_SLOTS; i++)
+    for (i = 0, life = &state->particles[0].variant;
+         i != HELM_SPLITTER_SPARK_SLOTS;
+         i++)
     {
         *life  = 0;
         life  += sizeof(PARTICLE) / sizeof(*life);
@@ -85,7 +92,8 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
     sparks = state->particles;
 
     // The user leaps at the target.
-    btMotionApproachTargetStub(args->user, args->targets[0], HELM_SPLITTER_LEAP_TICKS, toFIXED(7));
+    btMotionApproachTargetStub(
+        args->user, args->targets[0], HELM_SPLITTER_LEAP_TICKS, toFIXED(7));
 
     for (frame = 0; frame != HELM_SPLITTER_TICKS; frame++)
     {
@@ -116,8 +124,8 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
                 {
                     draw[0](canvas,
                             state->sheet + HelmSplitterPictures[picture],
-                            -HelmSplitterPictureBiasX[picture] - HelmSplitterPictureWidths[picture]
-                                + 98,
+                            -HelmSplitterPictureBiasX[picture]
+                                - HelmSplitterPictureWidths[picture] + 98,
                             HelmSplitterPictureBiasY[picture] + pos.y - 60,
                             HelmSplitterPictureWidths[picture],
                             HelmSplitterPictureHeights[picture]);
@@ -155,15 +163,18 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        // The strike: the target flashes and reels, the screen shakes and the swirl bursts into
-        // sparks.
+        // The strike: the target flashes and reels, the screen shakes and the
+        // swirl bursts into sparks.
         if (frame == HELM_SPLITTER_STRIKE_TICK)
         {
             btEffectPosProjectBattler(args->targets[0], &pos);
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             EFFECT_STRIKE_TARGET(args, 0, 8, KNOCKBACK_BOUNCE);
             state->shakeFrame = 4;
-            for (i = 0; i != args->variant * HELM_SPLITTER_SPARKS + HELM_SPLITTER_SPARKS; i++)
+            for (i = 0;
+                 i
+                 != args->variant * HELM_SPLITTER_SPARKS + HELM_SPLITTER_SPARKS;
+                 i++)
             {
                 Sint32 force = (syRandom() & 255) + 256;
                 Sint32 angle = syRandom() & TRIG_ANGLE_MASK;
@@ -192,7 +203,8 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
                 {
                     spark->velocityY = -spark->velocityY / 2;
                 }
-                else if ((spark->x >= 0 && spark->x < toFIXED(127)) && spark->y >= 0)
+                else if ((spark->x >= 0 && spark->x < toFIXED(127))
+                         && spark->y >= 0)
                 {
                     Sint32 sx = FIXEDtoINT(spark->x);
                     Sint32 sy = FIXEDtoINT(spark->y);
@@ -201,7 +213,8 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
                         draw[0](canvas,
                                 state->sheet + HELM_SPLITTER_SPARK_PICTURES
                                     + ((frame + i) / 4 % HELM_SPLITTER_STARS)
-                                          * HELM_SPLITTER_STAR_SIZE * HELM_SPLITTER_STAR_SIZE,
+                                          * HELM_SPLITTER_STAR_SIZE
+                                          * HELM_SPLITTER_STAR_SIZE,
                                 sx - HELM_SPLITTER_STAR_SIZE / 2,
                                 sy - HELM_SPLITTER_STAR_SIZE / 2,
                                 HELM_SPLITTER_STAR_SIZE,

@@ -1,5 +1,5 @@
-// The end of an action and of a turn: counters, Djinn recovery, poison and the Grim Reaper. Part of
-// battle.c.
+// The end of an action and of a turn: counters, Djinn recovery, poison and the
+// Grim Reaper. Part of battle.c.
 
 #include "battle_internal.h"
 
@@ -18,23 +18,26 @@ typedef enum EARLY_END_BIAS
     EARLY_END_BIND            = 30 // Bind's seal, once Luff's is gone
 } EARLY_END_BIAS;
 
-// Rolls whether a stat change or status with five turns or fewer left ends early, at `luck * 3 -
-// turns * 5 + bias` percent, and returns 1 when it does.
+// Rolls whether a stat change or status with five turns or fewer left ends
+// early, at `luck * 3 - turns * 5 + bias` percent, and returns 1 when it does.
 Bool btUnitRollCounterEarlyEnd(Sint32 unitId, Sint32 turns, Sint32 bias)
 {
     UNIT *unit = gmUnitGetStub(unitId);
 
     if (turns <= 5)
     {
-        // 65536 / 100, rounded down, scales the percentage to the 16-bit random range.
-        Sint32 threshold = ((unit->luck * 3 - turns * 5) + bias) * (65536 / 100);
+        // 65536 / 100, rounded down, scales the percentage to the 16-bit random
+        // range.
+        Sint32 threshold =
+            ((unit->luck * 3 - turns * 5) + bias) * (65536 / 100);
         if (threshold >= (gmBattleRandomStub() & 0xffff))
             return TRUE;
     }
     return FALSE;
 }
 
-// Counts down an Attack change and returns 1 when it ends; a lowered Attack may recover early.
+// Counts down an Attack change and returns 1 when it ends; a lowered Attack may
+// recover early.
 Bool btUnitCountDownAttackStage(Sint32 unitId)
 {
     UNIT *unit = gmUnitGetStub(unitId);
@@ -49,7 +52,9 @@ Bool btUnitCountDownAttackStage(Sint32 unitId)
         }
         if (unit->attackStage < 0)
         {
-            if (btUnitRollCounterEarlyEnd(unitId, unit->attackTurns, EARLY_END_ATTACK_DOWN) != 0)
+            if (btUnitRollCounterEarlyEnd(
+                    unitId, unit->attackTurns, EARLY_END_ATTACK_DOWN)
+                != 0)
             {
                 unit->attackStage = 0;
                 unit->attackTurns = 0;
@@ -60,79 +65,87 @@ Bool btUnitCountDownAttackStage(Sint32 unitId)
     return FALSE;
 }
 
-// Defines a stat change's turn-end countdown, as btUnitCountDownAttackStage is, a lowered stat
-// ending early at bias.
-#define DEFINE_COUNT_DOWN_MODIFIER(name, counter, level, bias)                                     \
-    Sint32 name(Sint32 unitId)                                                                     \
-    {                                                                                              \
-        UNIT *unit = gmUnitGetStub(unitId);                                                        \
-        if (unit->counter != 0)                                                                    \
-        {                                                                                          \
-            unit->counter--;                                                                       \
-            if (unit->counter == 0)                                                                \
-            {                                                                                      \
-                unit->level = 0;                                                                   \
-                return 1;                                                                          \
-            }                                                                                      \
-            if (unit->level < 0 && btUnitRollCounterEarlyEnd(unitId, unit->counter, bias) != 0)    \
-            {                                                                                      \
-                unit->level   = 0;                                                                 \
-                unit->counter = 0;                                                                 \
-                return 1;                                                                          \
-            }                                                                                      \
-        }                                                                                          \
-        return 0;                                                                                  \
+// Defines a stat change's turn-end countdown, as btUnitCountDownAttackStage is,
+// a lowered stat ending early at bias.
+#define DEFINE_COUNT_DOWN_MODIFIER(name, counter, level, bias)                 \
+    Sint32 name(Sint32 unitId)                                                 \
+    {                                                                          \
+        UNIT *unit = gmUnitGetStub(unitId);                                    \
+        if (unit->counter != 0)                                                \
+        {                                                                      \
+            unit->counter--;                                                   \
+            if (unit->counter == 0)                                            \
+            {                                                                  \
+                unit->level = 0;                                               \
+                return 1;                                                      \
+            }                                                                  \
+            if (unit->level < 0                                                \
+                && btUnitRollCounterEarlyEnd(unitId, unit->counter, bias)      \
+                       != 0)                                                   \
+            {                                                                  \
+                unit->level   = 0;                                             \
+                unit->counter = 0;                                             \
+                return 1;                                                      \
+            }                                                                  \
+        }                                                                      \
+        return 0;                                                              \
     }
 
-// Counts down a Defense change; btProcessTurnEnd shows `MsgDefNormal` when it returns 1.
+// Counts down a Defense change; btProcessTurnEnd shows `MsgDefNormal` when it
+// returns 1.
 DEFINE_COUNT_DOWN_MODIFIER(btUnitCountDownDefenseStage,
                            defenseTurns,
                            defenseStage,
                            EARLY_END_DEFENSE_DOWN)
-// Counts down a Resistance change; btProcessTurnEnd shows `MsgResNormal` when it returns 1.
+// Counts down a Resistance change; btProcessTurnEnd shows `MsgResNormal` when
+// it returns 1.
 DEFINE_COUNT_DOWN_MODIFIER(btUnitCountDownResistanceStage,
                            resistanceTurns,
                            resistanceStage,
                            EARLY_END_RESISTANCE_DOWN)
 
-// Defines a status's turn-end countdown: returns 1 when `counter` runs out, or clears it and
-// returns 1 when the status ends early at `bias`.
-#define DEFINE_COUNT_DOWN_STATUS(name, counter, bias)                                              \
-    Sint32 name(Sint32 unitId)                                                                     \
-    {                                                                                              \
-        UNIT *unit = gmUnitGetStub(unitId);                                                        \
-        if (unit->counter != 0)                                                                    \
-        {                                                                                          \
-            unit->counter--;                                                                       \
-            if (unit->counter == 0)                                                                \
-                return 1;                                                                          \
-            if (btUnitRollCounterEarlyEnd(unitId, unit->counter, bias) != 0)                       \
-            {                                                                                      \
-                unit->counter = 0;                                                                 \
-                return 1;                                                                          \
-            }                                                                                      \
-        }                                                                                          \
-        return 0;                                                                                  \
+// Defines a status's turn-end countdown: returns 1 when `counter` runs out, or
+// clears it and returns 1 when the status ends early at `bias`.
+#define DEFINE_COUNT_DOWN_STATUS(name, counter, bias)                          \
+    Sint32 name(Sint32 unitId)                                                 \
+    {                                                                          \
+        UNIT *unit = gmUnitGetStub(unitId);                                    \
+        if (unit->counter != 0)                                                \
+        {                                                                      \
+            unit->counter--;                                                   \
+            if (unit->counter == 0)                                            \
+                return 1;                                                      \
+            if (btUnitRollCounterEarlyEnd(unitId, unit->counter, bias) != 0)   \
+            {                                                                  \
+                unit->counter = 0;                                             \
+                return 1;                                                      \
+            }                                                                  \
+        }                                                                      \
+        return 0;                                                              \
     }
 
-// Counts down delusion, which may end early; btProcessTurnEnd shows `MsgCureDelusion` when it
-// returns 1.
+// Counts down delusion, which may end early; btProcessTurnEnd shows
+// `MsgCureDelusion` when it returns 1.
 DEFINE_COUNT_DOWN_STATUS(btUnitCountDownDelusion, delusion, EARLY_END_DELUSION)
 
-// Counts down confusion, which may end early; btProcessTurnEnd shows `MsgConfusionConscious` when
-// it returns 1.
-DEFINE_COUNT_DOWN_STATUS(btUnitCountDownConfusion, confusion, EARLY_END_CONFUSION)
+// Counts down confusion, which may end early; btProcessTurnEnd shows
+// `MsgConfusionConscious` when it returns 1.
+DEFINE_COUNT_DOWN_STATUS(btUnitCountDownConfusion,
+                         confusion,
+                         EARLY_END_CONFUSION)
 
-// Counts down charm, which may end early; btProcessTurnEnd shows `MsgCharmConscious` when it
-// returns 1.
+// Counts down charm, which may end early; btProcessTurnEnd shows
+// `MsgCharmConscious` when it returns 1.
 DEFINE_COUNT_DOWN_STATUS(btUnitCountDownCharm, charm, EARLY_END_CHARM)
-// Counts down stun, which may end early; btProcessTurnEnd shows `MsgCureStun` when it returns 1.
+// Counts down stun, which may end early; btProcessTurnEnd shows `MsgCureStun`
+// when it returns 1.
 DEFINE_COUNT_DOWN_STATUS(btUnitCountDownStun, stun, EARLY_END_STUN)
-// Counts down sleep, which may end early; btProcessTurnEnd shows `MsgWakes` when it returns 1.
+// Counts down sleep, which may end early; btProcessTurnEnd shows `MsgWakes`
+// when it returns 1.
 DEFINE_COUNT_DOWN_STATUS(btUnitCountDownSleep, sleep, EARLY_END_SLEEP)
 
-// Counts down both seals in UNIT.psySeal and returns 1 when the last ends; only Bind's, once Luff's
-// is gone, may end early.
+// Counts down both seals in UNIT.psySeal and returns 1 when the last ends; only
+// Bind's, once Luff's is gone, may end early.
 Bool btUnitCountDownPsynergySeal(Sint32 unitId)
 {
     UNIT *unit = gmUnitGetStub(unitId);
@@ -146,7 +159,8 @@ Bool btUnitCountDownPsynergySeal(Sint32 unitId)
         if (unit->psySeal == 0)
             return TRUE;
         if (unit->psySeal <= PSY_SEAL_BIND_MASK
-            && btUnitRollCounterEarlyEnd(unitId, unit->psySeal, EARLY_END_BIND) != 0)
+            && btUnitRollCounterEarlyEnd(unitId, unit->psySeal, EARLY_END_BIND)
+                   != 0)
         {
             unit->psySeal = 0;
             return TRUE;
@@ -155,8 +169,8 @@ Bool btUnitCountDownPsynergySeal(Sint32 unitId)
     return FALSE;
 }
 
-// Counts down UNIT.regenerate and returns 1 when it runs out; it never ends early. btProcessTurnEnd
-// then shows `MsgRefrainEnd`.
+// Counts down UNIT.regenerate and returns 1 when it runs out; it never ends
+// early. btProcessTurnEnd then shows `MsgRefrainEnd`.
 Bool btUnitCountDownRegenerate(Sint32 unitId)
 {
     Uint8 *turns = &gmUnitGetStub(unitId)->regenerate;
@@ -171,8 +185,8 @@ Bool btUnitCountDownRegenerate(Sint32 unitId)
     return FALSE;
 }
 
-// Counts down Reflect and returns 1 when it runs out; it never ends early. btProcessTurnEnd then
-// shows `MsgReflectEnd`.
+// Counts down Reflect and returns 1 when it runs out; it never ends early.
+// btProcessTurnEnd then shows `MsgReflectEnd`.
 Bool btUnitCountDownReflect(Sint32 unitId)
 {
     Uint8 *turns = &gmUnitGetStub(unitId)->reflect;
@@ -187,7 +201,8 @@ Bool btUnitCountDownReflect(Sint32 unitId)
     return FALSE;
 }
 
-// Counts down an Agility change and returns 1 when it runs out; it never ends early.
+// Counts down an Agility change and returns 1 when it runs out; it never ends
+// early.
 Bool btUnitCountDownAgilityStage(Sint32 unitId)
 {
     UNIT  *unit  = gmUnitGetStub(unitId);
@@ -204,13 +219,14 @@ Bool btUnitCountDownAgilityStage(Sint32 unitId)
     return FALSE;
 }
 
-// Brings the party's recovering Djinn one turn nearer, setting each that is ready, and returns 1
-// when any was set.
+// Brings the party's recovering Djinn one turn nearer, setting each that is
+// ready, and returns 1 when any was set.
 Sint32 btDjinnRecoveryCountDown(void)
 {
-    DJINN_RECOVERY_LIST *list    = &gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->list;
-    Bool                 removed = FALSE;
-    Sint32               i;
+    DJINN_RECOVERY_LIST *list =
+        &gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->list;
+    Bool   removed = FALSE;
+    Sint32 i;
 
     for (i = 0; i < list->count; i++)
     {
@@ -219,8 +235,8 @@ Sint32 btDjinnRecoveryCountDown(void)
         if (entry->turns > 0 && gmUnitGetStub(entry->unitId)->hp != 0)
             entry->turns--;
     }
-    // Removing an entry moves the next one into its place, so i advances only past entries that
-    // stay.
+    // Removing an entry moves the next one into its place, so i advances only
+    // past entries that stay.
     for (i = 0; i < list->count;)
     {
         DJINN_RECOVERY_ENTRY *entry = &list->entries[i];
@@ -242,8 +258,8 @@ Sint32 btDjinnRecoveryCountDown(void)
     return removed;
 }
 
-// Runs btDjinnRecoveryCountDown twenty times, which sets every recovering Djinni of a party member
-// with HP; those on standby stay so. Returns 0.
+// Runs btDjinnRecoveryCountDown twenty times, which sets every recovering
+// Djinni of a party member with HP; those on standby stay so. Returns 0.
 Sint32 btDjinnRecoverAll(void)
 {
     Sint32 turn;
@@ -258,8 +274,8 @@ void btTurnEndNoOperation(void)
 {
 }
 
-// Ends a turn: sets recovered Djinn, then gives each unit its regeneration and counts down its stat
-// changes and statuses, showing each that ends.
+// Ends a turn: sets recovered Djinn, then gives each unit its regeneration and
+// counts down its stat changes and statuses, showing each that ends.
 UNREAD_RESULT btProcessTurnEnd(void)
 {
     BATTLE_STATE        *battle;
@@ -269,8 +285,8 @@ UNREAD_RESULT btProcessTurnEnd(void)
     Sint32               i;
     DJINN_RECOVERY_LIST *list;
 
-    // Djinn recovery: the party's list, and in a link battle the opponent's too. Only a Djinni
-    // whose unit is on the field with HP counts down.
+    // Djinn recovery: the party's list, and in a link battle the opponent's
+    // too. Only a Djinni whose unit is on the field with HP counts down.
     battle    = BattleStateWork;
     sideCount = (battle->isLink != 0) + 1;
     for (side = 0; side < sideCount; side++)
@@ -300,18 +316,21 @@ UNREAD_RESULT btProcessTurnEnd(void)
                     btPlaybackSchedulePhase(30);
                     btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
                     btPlaybackPush(PLAYBACK_ABILITY_NAME,
-                                   entry->element * DJINN_PER_ELEMENT + entry->index
-                                       + ABILITY_DJINNI_FIRST);
+                                   entry->element * DJINN_PER_ELEMENT
+                                       + entry->index + ABILITY_DJINNI_FIRST);
                     btPlaybackPush(PLAYBACK_SOUND, SE_NOTE_HIGH);
                     btPlaybackPush(PLAYBACK_DRAW_STATUS, 0);
                     PUSH_MESSAGE(MsgDjinnSet);
                     btPlaybackPush(PLAYBACK_REFRESH_UNIT, unitId);
                     sySoundPlayStub(SE_POWER_UP);
-                    fdActorSelectAnimationStub(btObjectGet(unitId)->actor, POSE_CAST);
-                    fdActorSetAnimationSpeedStub(btObjectGet(unitId)->actor, ANIM_STEP_NORMAL * 2);
+                    fdActorSelectAnimationStub(btObjectGet(unitId)->actor,
+                                               POSE_CAST);
+                    fdActorSetAnimationSpeedStub(btObjectGet(unitId)->actor,
+                                                 ANIM_STEP_NORMAL * 2);
                     element = entry->element;
                     gmDjinnSetStub(unitId, element, entry->index);
-                    gmDjinnRecoveryRemoveStub(unitId, entry->element, entry->index);
+                    gmDjinnRecoveryRemoveStub(
+                        unitId, entry->element, entry->index);
                     gmUnitCalculateStub(unitId);
                     btElementGlowPlay(unitId, element, GLOW_BURST, 0);
                     btPlaybackWaitForReady();
@@ -323,8 +342,8 @@ UNREAD_RESULT btProcessTurnEnd(void)
             }
         }
     }
-    // Fade 0 leaves the palette as it is: this only puts the zoomed background back and rebuilds
-    // its map.
+    // Fade 0 leaves the palette as it is: this only puts the zoomed background
+    // back and rebuilds its map.
     btBackgroundSetMode(BATTLE_BACKGROUND_ZOOMED, BattleStateWork->bg, 0);
     {
         Sint32           *groupList;
@@ -333,8 +352,8 @@ UNREAD_RESULT btProcessTurnEnd(void)
         Sint32            group;
         Sint32            unitIndex;
 
-        // Each unit's regeneration and counters, the party's first; the link child takes the
-        // enemies first, so both consoles show the same order.
+        // Each unit's regeneration and counters, the party's first; the link
+        // child takes the enemies first, so both consoles show the same order.
         if (battle->isLink != 0 && battle->linkSide != 0)
         {
             order.group[0] = BATTLE_SIDE_MASK_ENEMIES;
@@ -355,7 +374,8 @@ UNREAD_RESULT btProcessTurnEnd(void)
                 {
                     unit->ready--;
                 }
-                // Regeneration, capped at the maximum, for a unit still standing.
+                // Regeneration, capped at the maximum, for a unit still
+                // standing.
                 if (unit->hp != 0)
                 {
                     if (unit->hpRegen != 0 && unit->hp != unit->hpMax)
@@ -366,8 +386,10 @@ UNREAD_RESULT btProcessTurnEnd(void)
                             hpAmount = unit->hpMax - unit->hp;
                         }
                         gmUnitAddHpStub(unitId, hpAmount);
-                        mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);
-                        mnMessageArgumentPushStub(hpAmount, MESSAGE_ARGUMENT_NUMBER);
+                        mnMessageArgumentPushStub(unitId,
+                                                  MESSAGE_ARGUMENT_ACTOR);
+                        mnMessageArgumentPushStub(hpAmount,
+                                                  MESSAGE_ARGUMENT_NUMBER);
                         if (unit->hp == unit->hpMax)
                         {
                             mnBattleMessageShowAndWaitStub(MsgHpFull);
@@ -387,8 +409,10 @@ UNREAD_RESULT btProcessTurnEnd(void)
                             ppAmount = unit->ppMax - unit->pp;
                         }
                         gmUnitAddPpStub(unitId, ppAmount);
-                        mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);
-                        mnMessageArgumentPushStub(ppAmount, MESSAGE_ARGUMENT_NUMBER);
+                        mnMessageArgumentPushStub(unitId,
+                                                  MESSAGE_ARGUMENT_ACTOR);
+                        mnMessageArgumentPushStub(ppAmount,
+                                                  MESSAGE_ARGUMENT_NUMBER);
                         if (unit->pp == unit->ppMax)
                         {
                             mnBattleMessageShowAndWaitStub(MsgPpFull);
@@ -401,8 +425,9 @@ UNREAD_RESULT btProcessTurnEnd(void)
                         btMessageWaitForAdvance();
                     }
                 }
-                // Each counter that ends rebuilds the unit's status icons and shows its message;
-                // the end of stun or sleep also sets the unit standing.
+                // Each counter that ends rebuilds the unit's status icons and
+                // shows its message; the end of stun or sleep also sets the
+                // unit standing.
                 if (btUnitCountDownAgilityStage(unitId) != 0)
                 {
                     btUnitBuildStatusFlags(unitId, btObjectGet(unitId));
@@ -494,9 +519,9 @@ UNREAD_RESULT btProcessTurnEnd(void)
     }
 }
 
-// Ends one unit's action: its Djinn on standby are taken off its set, the Djinn a summon used begin
-// to recover, and the unit takes its summon's power boost, the haunt's damage, poison and the Grim
-// Reaper.
+// Ends one unit's action: its Djinn on standby are taken off its set, the Djinn
+// a summon used begin to recover, and the unit takes its summon's power boost,
+// the haunt's damage, poison and the Grim Reaper.
 UNREAD_RESULT btUnitProcessActionEnd(BATTLE_ACTION_RUN *plan)
 {
     Sint32               unitId;
@@ -512,14 +537,15 @@ UNREAD_RESULT btUnitProcessActionEnd(BATTLE_ACTION_RUN *plan)
     unitId          = plan->unitId;
     battleContinues = 0;
     unit            = gmUnitGetStub(unitId);
-    list            = &gmDjinnGetRecoveryTableStub(unitId < 0 || unitId > ALLY_MAX)->list;
+    list = &gmDjinnGetRecoveryTableStub(unitId < 0 || unitId > ALLY_MAX)->list;
     for (index = 0; index < list->count; index++)
     {
         if (list->entries[index].unitId == unitId
             && list->entries[index].turns == DJINN_RECOVERY_AFTER_BATTLE)
         {
-            gmDjinnPutOnStandbyStub(
-                unitId, list->entries[index].element, list->entries[index].index);
+            gmDjinnPutOnStandbyStub(unitId,
+                                    list->entries[index].element,
+                                    list->entries[index].index);
         }
     }
     if (btUnitListLiving(BATTLE_SIDE_MASK_PARTY, 0) != 0
@@ -531,9 +557,10 @@ UNREAD_RESULT btUnitProcessActionEnd(BATTLE_ACTION_RUN *plan)
         Sint32               i;
         Sint32               holderId;
         DJINN_RECOVERY_LIST *pending;
-        pending = &gmDjinnGetRecoveryTableStub(unitId < 0 || unitId > ALLY_MAX)->list;
-        // The Djinn a summon used recover one a turn, after those already recovering and no sooner
-        // than in 2 turns.
+        pending =
+            &gmDjinnGetRecoveryTableStub(unitId < 0 || unitId > ALLY_MAX)->list;
+        // The Djinn a summon used recover one a turn, after those already
+        // recovering and no sooner than in 2 turns.
         for (i = 0; i < ELEMENT_COUNT; i++)
         {
             counts[i] = 0;
@@ -584,7 +611,8 @@ UNREAD_RESULT btUnitProcessActionEnd(BATTLE_ACTION_RUN *plan)
         UNIT  *before;
         Sint32 mostOfOneElement;
         Sint32 i;
-        // The summon's boost: the element it used most Djinn of rises that many levels.
+        // The summon's boost: the element it used most Djinn of rises that many
+        // levels.
         mostOfOneElement = 0;
         before           = syHeapAllocateEWRAM(sizeof(UNIT));
         syWordsCopy(before, unit, sizeof(UNIT));
@@ -617,18 +645,20 @@ UNREAD_RESULT btUnitProcessActionEnd(BATTLE_ACTION_RUN *plan)
                 PUSH_MESSAGE(MsgEarthPowerUp + i);
                 btPlaybackPush(PLAYBACK_REFRESH_UNIT, unitId);
                 sySoundPlayStub(SE_POWER_UP);
-                fdActorSelectAnimationStub(btObjectGet(unitId)->actor, POSE_CAST);
-                fdActorSetAnimationSpeedStub(btObjectGet(unitId)->actor, ANIM_STEP_NORMAL * 2);
-                // The pillar of each element whose power rose, its strength the most Djinn of one
-                // element the summon used, less one.
+                fdActorSelectAnimationStub(btObjectGet(unitId)->actor,
+                                           POSE_CAST);
+                fdActorSetAnimationSpeedStub(btObjectGet(unitId)->actor,
+                                             ANIM_STEP_NORMAL * 2);
+                // The pillar of each element whose power rose, its strength the
+                // most Djinn of one element the summon used, less one.
                 btElementGlowPlay(unitId, i, GLOW_PILLAR, mostOfOneElement - 1);
                 btPlaybackWaitForReady();
             }
         }
         syHeapRelease(before);
     }
-    // Damage at the action's end: the haunting spirit's, poison's, then the Grim Reaper's
-    // countdown.
+    // Damage at the action's end: the haunting spirit's, poison's, then the
+    // Grim Reaper's countdown.
     if (battleContinues != 0)
     {
         Sint8 *poison;
@@ -671,8 +701,9 @@ UNREAD_RESULT btUnitProcessActionEnd(BATTLE_ACTION_RUN *plan)
             btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
             btPlaybackPush(PLAYBACK_NUMBER, damage);
             PUSH_MESSAGE(MsgPoisonDamage);
-            // DEAD: *poison is nonzero here, so the hit's sound is always SE_HEAVY_IMPACT; the ROM
-            // keeps the reread of *poison, the compare and both stores.
+            // DEAD: *poison is nonzero here, so the hit's sound is always
+            // SE_HEAVY_IMPACT; the ROM keeps the reread of *poison, the compare
+            // and both stores.
             if (*poison != 0)
             {
                 battle->playback.pendingSound = SE_HEAVY_IMPACT;
@@ -706,15 +737,17 @@ UNREAD_RESULT btUnitProcessActionEnd(BATTLE_ACTION_RUN *plan)
         // At 0, "The Grim Reaper calls out to ...!" and the unit falls.
         if (unit->grimReaper != 0)
         {
-            if (--unit->grimReaper == 0 && gmUnitAddHpStub(unitId, DEFEAT_HP_CHANGE) == 0)
+            if (--unit->grimReaper == 0
+                && gmUnitAddHpStub(unitId, DEFEAT_HP_CHANGE) == 0)
             {
                 btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
                 PUSH_MESSAGE(MsgReaperCalls);
                 btPlaybackPush(PLAYBACK_HIT, unitId);
                 btPlaybackPush(PLAYBACK_DEFEAT, unitId);
                 btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
-                // MsgGoesDown, "... goes down...", or MsgStrengthExhausted, "...'s strength is
-                // exhausted...", counted from MsgReaperCalls.
+                // MsgGoesDown, "... goes down...", or MsgStrengthExhausted,
+                // "...'s strength is exhausted...", counted from
+                // MsgReaperCalls.
                 if (unitId >= 0 && unitId <= ALLY_MAX)
                 {
                     PUSH_MESSAGE(MsgReaperCalls - 3);

@@ -1,15 +1,17 @@
-// A unit's element glow: the star field of a cast, the streaks, the pillar and the burst, and
-// restoring the background palette. Part of battle.c.
+// A unit's element glow: the star field of a cast, the streaks, the pillar and
+// the burst, and restoring the background palette. Part of battle.c.
 
 // One of the star field's sparks, drawn inward to the centre. Sixteen live in
 // STAR_FIELD_STATE.sparks; a spent one starts again while the field is young.
 struct SPARK
 {
-    Sint32 motion[6]; // x, y, z, then their velocities, in STAR_FIELD_PIXEL units
+    Sint32 motion[6]; // x, y, z, then their velocities, in STAR_FIELD_PIXEL
+                      // units
     Sint32 life;      // ticks left
 };
 
-// A ring of the star field leaving its centre: its place, its speed and its age.
+// A ring of the star field leaving its centre: its place, its speed and its
+// age.
 struct RING
 {
     Sint32 x;
@@ -19,7 +21,8 @@ struct RING
     Sint32 age;
 };
 
-// The star field's sparks and rings, and the ticks in which a spent spark starts again.
+// The star field's sparks and rings, and the ticks in which a spent spark
+// starts again.
 #define STAR_FIELD_SPARKS         16
 #define STAR_FIELD_RINGS          3
 #define STAR_FIELD_SPAWN_TICKS    25
@@ -32,19 +35,22 @@ struct RING
 // The ticks a cast's glow lasts.
 #define STAR_FIELD_TICKS          45
 
-// The ticks the background darkens through as the star field gathers, a BACKGROUND_LEVEL_STEP each.
+// The ticks the background darkens through as the star field gathers, a
+// BACKGROUND_LEVEL_STEP each.
 #define STAR_FIELD_DARKEN_TICKS   25
 
 // The ticks an enemy's cast shows its element's streaks.
 #define ELEMENT_STREAK_TICKS      40
 
-// The blue ring sprite sheet's colours, before its pictures; an element's palette replaces them.
+// The blue ring sprite sheet's colours, before its pictures; an element's
+// palette replaces them.
 #define STAR_FIELD_COLORS         64
 
 // A spark's pictures, by ticks of life left: the rows of ElementGlowSparkSizes.
 #define STAR_FIELD_SPARK_PICTURES 7
 
-// The sparks and rings move in 1/1024 canvas pixels: STAR_FIELD_PIXEL to a pixel.
+// The sparks and rings move in 1/1024 canvas pixels: STAR_FIELD_PIXEL to a
+// pixel.
 #define STAR_FIELD_PIXEL_SHIFT    10
 #define STAR_FIELD_PIXEL          (1 << STAR_FIELD_PIXEL_SHIFT)
 
@@ -55,24 +61,26 @@ struct STAR_FIELD_STATE
     Uint8        sheet[4544];
     struct SPARK sparks[STAR_FIELD_SPARKS];
     struct RING  rings[STAR_FIELD_RINGS];
-    // Ticks drawn; new sparks start only in the first STAR_FIELD_SPAWN_TICKS.
-    Sint32       ticks;
-    // 1 when a drawn tick waits for btElementGlowUploadStarField.
-    Sint32       ready;
-    // Where BG2 shows the 128 by 128 canvas, in 8.8 pixels: btElementGlowPlay keeps it on the unit.
-    Sint32       originX;
+    Sint32       ticks;         // Ticks drawn; new sparks start only in the
+                                // first STAR_FIELD_SPAWN_TICKS.
+    Sint32       ready;         // 1 when a drawn tick waits for
+                                // btElementGlowUploadStarField.
+    Sint32       originX;       // Where BG2 shows the 128 by 128 canvas, in 8.8
+                                // pixels: btElementGlowPlay keeps it on the
+                                // unit.
     Sint32       originY;
-    // 1 once the origin is queued for REG_BG2X.
-    Sint32       originPending;
+    Sint32       originPending; // 1 once the origin is queued for REG_BG2X.
 };
 
-// The star tables: each picture's size and sprite sheet offset, and the ring's four pictures.
+// The star tables: each picture's size and sprite sheet offset, and the ring's
+// four pictures.
 extern const Uint8  ElementGlowSparkSizes[];
 extern const Sint32 ElementGlowSparkPictures[];
 extern const Sint32 ElementGlowRingPictures[];
 
-// Draws the star field's next tick: each spark falls towards the centre and shrinks as its life
-// runs out, a spent one starting again while the field is young, and the three rings move outward.
+// Draws the star field's next tick: each spark falls towards the centre and
+// shrinks as its life runs out, a spent one starting again while the field is
+// young, and the three rings move outward.
 void                btElementGlowUpdateStarField(void)
 {
     Sint32                   ringsLeft;
@@ -110,12 +118,14 @@ void                btElementGlowUpdateStarField(void)
         life  = spark->life;
         if (life != 0)
         {
-            // The motion's first three words are the spark's place, the last three its velocity:
-            // each tick it is pulled toward the centre by the same amount whatever its distance,
-            // and its velocity loses 1/128.
-            distance = sySquartFX((spark->motion[0] >> 8) * (spark->motion[0] >> 8)
-                                  + (spark->motion[1] >> 8) * (spark->motion[1] >> 8)
-                                  + (spark->motion[2] >> 8) * (spark->motion[2] >> 8));
+            // The motion's first three words are the spark's place, the last
+            // three its velocity: each tick it is pulled toward the centre by
+            // the same amount whatever its distance, and its velocity loses
+            // 1/128.
+            distance =
+                sySquartFX((spark->motion[0] >> 8) * (spark->motion[0] >> 8)
+                           + (spark->motion[1] >> 8) * (spark->motion[1] >> 8)
+                           + (spark->motion[2] >> 8) * (spark->motion[2] >> 8));
             if (distance <= toFIXED(1) / 16 - 1)
             {
                 spark->life = 0;
@@ -128,7 +138,7 @@ void                btElementGlowUpdateStarField(void)
                 axis  = spark->motion;
                 for (axisIndex = 0; axisIndex < 3; axisIndex++)
                 {
-                    step     = mulFX(mulFX(-*axis >> 8, scale), toFIXED(19) / 16);
+                    step = mulFX(mulFX(-*axis >> 8, scale), toFIXED(19) / 16);
                     axis[3]  = axis[3] - (axis[3] >> 7) + step;
                     *axis   += axis[3];
                     axis++;
@@ -148,15 +158,19 @@ void                btElementGlowUpdateStarField(void)
             if (spark->motion[1] & 1)
                 spark->motion[1] = -spark->motion[1];
             spark->motion[2] = (Uint32)(syRandom() + toFIXED(0.5)) >> 2;
-            spark->motion[3] = (-spark->motion[0] >> 7) + (spark->motion[1] >> 8);
-            spark->motion[4] = (-spark->motion[1] >> 7) + (-spark->motion[0] >> 8);
+            spark->motion[3] =
+                (-spark->motion[0] >> 7) + (spark->motion[1] >> 8);
+            spark->motion[4] =
+                (-spark->motion[1] >> 7) + (-spark->motion[0] >> 8);
             spark->motion[5] = 0;
             life = spark->life = radius / (8 * STAR_FIELD_PIXEL) + 1;
         }
         if (life != 0)
         {
-            x       = (spark->motion[0] >> STAR_FIELD_PIXEL_SHIFT) + STAR_FIELD_CENTER;
-            y       = (spark->motion[1] >> STAR_FIELD_PIXEL_SHIFT) + STAR_FIELD_CENTER;
+            x       = (spark->motion[0] >> STAR_FIELD_PIXEL_SHIFT)
+                    + STAR_FIELD_CENTER;
+            y       = (spark->motion[1] >> STAR_FIELD_PIXEL_SHIFT)
+                    + STAR_FIELD_CENTER;
             picture = life;
             if (picture < 0)
                 picture = 0;
@@ -172,7 +186,8 @@ void                btElementGlowUpdateStarField(void)
         }
     }
     draw = RamHeapSlots->ramCodePaired;
-    for (ring = state->rings, ringsLeft = STAR_FIELD_RINGS - 1; ringsLeft >= 0; ringsLeft--, ring++)
+    for (ring = state->rings, ringsLeft = STAR_FIELD_RINGS - 1; ringsLeft >= 0;
+         ringsLeft--, ring++)
     {
         ring->x += ring->velocityX;
         ring->y += ring->velocityY;
@@ -182,7 +197,8 @@ void                btElementGlowUpdateStarField(void)
         if (phase >= 0)
         {
             ring->age++;
-            // FAKEMATCH(dead): an empty once-only block after the age's store; as the store alone.
+            // FAKEMATCH(dead): an empty once-only block after the age's store;
+            // as the store alone.
             do
             {
             } while (0);
@@ -209,7 +225,8 @@ Sint32 btElementGlowUploadStarField(void)
         if (state->ready != 0)
         {
             state->ready = 0;
-            return syColorBufferScaleThreeQuarters(src, (void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
+            return syColorBufferScaleThreeQuarters(
+                src, (void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
         }
     }
     return (Sint32)src;
@@ -227,8 +244,9 @@ static __inline__ Sint32 PolarY(Sint32 angle, Sint32 radius)
     return syMulFX(sySin(angle), radius);
 }
 
-// Starts a star field of the element: sixteen sparks on random rings and three rings 120 degrees
-// apart, in the element's colours. Returns the upload event's index.
+// Starts a star field of the element: sixteen sparks on random rings and three
+// rings 120 degrees apart, in the element's colours. Returns the upload event's
+// index.
 Sint32 btElementGlowInitStarField(Sint32 element)
 {
     struct STAR_FIELD_STATE *state;
@@ -238,7 +256,7 @@ Sint32 btElementGlowInitStarField(Sint32 element)
     Uint8                   *data;
 
     RamHeapSlots->battleBg->mode = BATTLE_BACKGROUND_FIXED;
-    state                        = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof *state);
+    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof *state);
     syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
     for (i = 0; i < STAR_FIELD_SPARKS; i++)
     {
@@ -275,35 +293,48 @@ Sint32 btElementGlowInitStarField(Sint32 element)
     state->ticks         = 0;
     state->ready         = 0;
     state->originPending = 0;
-    syWordsClearEntry(RamHeapSlots->battleCanvas, STAR_FIELD_SIZE * STAR_FIELD_SIZE);
+    syWordsClearEntry(RamHeapSlots->battleCanvas,
+                      STAR_FIELD_SIZE * STAR_FIELD_SIZE);
     data = syResourceGetTableEntry(RESOURCE_BLUE_RING_SHEET);
     syWordsCopyEntry((void *)BG_PLTT, data, STAR_FIELD_COLORS * 2);
     data += STAR_FIELD_COLORS * 2;
     syDecompressTaggedLZ(data, state);
     switch (element)
     {
-        case ELEMENT_VENUS  : data = syResourceGetTableEntry(RESOURCE_YELLOW_PALETTE_B); break;
-        case ELEMENT_MERCURY: data = syResourceGetTableEntry(RESOURCE_BLUE_RING_SHEET); break;
-        case ELEMENT_MARS   : data = syResourceGetTableEntry(RESOURCE_RED_PALETTE_C); break;
-        default             : data = syResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_D); break;
+        case ELEMENT_VENUS:
+            data = syResourceGetTableEntry(RESOURCE_YELLOW_PALETTE_B);
+            break;
+        case ELEMENT_MERCURY:
+            data = syResourceGetTableEntry(RESOURCE_BLUE_RING_SHEET);
+            break;
+        case ELEMENT_MARS:
+            data = syResourceGetTableEntry(RESOURCE_RED_PALETTE_C);
+            break;
+        default:
+            data = syResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_D);
+            break;
     }
-    syDMAXCopy(data, (void *)BG_PLTT, DMA_COPY_WORDS(STAR_FIELD_COLORS / 2), REG_DMA3);
+    syDMAXCopy(
+        data, (void *)BG_PLTT, DMA_COPY_WORDS(STAR_FIELD_COLORS / 2), REG_DMA3);
     IO_WRITE32(0, &REG_BG2X);
     IO_WRITE32(0, &REG_BG2Y);
     IO_WRITE16(Q_8_8(1), &REG_BG2PA);
     IO_WRITE16(0, &REG_BG2PB);
     IO_WRITE16(0, &REG_BG2PC);
     IO_WRITE16(Q_8_8(1), &REG_BG2PD);
-    // LEFTOVER(frame): the twin's five-argument btEffectBuildBlitterStub, never taken here; the
-    // ROM's frame still reserves its fifth argument and never touches it; as the call left out.
+    // LEFTOVER(frame): the twin's five-argument btEffectBuildBlitterStub, never
+    // taken here; the ROM's frame still reserves its fifth argument and never
+    // touches it; as the call left out.
     if (0)
         btEffectBuildBlitterStub(HEAP_SLOT_RAM_CODE, 7, 7, 3, 3);
-    // Clipped to the canvas, the additive blitter and then the one that keeps the brighter colour,
-    // packed as btEffectLoadBlitter takes them.
+    // Clipped to the canvas, the additive blitter and then the one that keeps
+    // the brighter colour, packed as btEffectLoadBlitter takes them.
     btEffectLoadBlitterStub(HEAP_SLOT_RAM_CODE,
-                            COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y | BLITTER_ADDITIVE << 4);
+                            COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y
+                                | BLITTER_ADDITIVE << 4);
     btEffectLoadBlitterStub(HEAP_SLOT_RAM_CODE_PAIRED,
-                            COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y | BLITTER_MAX << 4);
+                            COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y
+                                | BLITTER_MAX << 4);
     sySetEvent(btElementGlowUpdateStarField, EVENT_PASS_TICK);
     return sySetEvent(btElementGlowUploadStarField, EVENT_PASS_TICK);
 }
@@ -316,8 +347,8 @@ Sint32 btElementGlowEnd(Sint32 unused)
     syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
     syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
-    REG_DISPCNT =
-        DISPCNT_OBJ_ON | DISPCNT_BG1_ON | DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP | DISPCNT_MODE_1;
+    REG_DISPCNT = DISPCNT_OBJ_ON | DISPCNT_BG1_ON | DISPCNT_BG0_ON
+                | DISPCNT_OBJ_1D_MAP | DISPCNT_MODE_1;
     syCloseEvent(btElementGlowUploadStarField);
     return syCloseEvent(btElementGlowUpdateStarField);
 }
@@ -327,9 +358,12 @@ UNUSED void btElementGlowReservedNoOperation(void)
 {
 }
 
-// Plays a glow of the element about a unit, and returns when it is over: the star field, the
-// streaks, the pillar or the burst.
-void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 variant)
+// Plays a glow of the element about a unit, and returns when it is over: the
+// star field, the streaks, the pillar or the burst.
+void btElementGlowPlay(Sint32 unitId,
+                       Sint32 element,
+                       Sint32 mode,
+                       Sint32 variant)
 {
     SCREEN_POINT              starPos;
     SCREEN_POINT              streakPos;
@@ -347,15 +381,18 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
     btBackgroundSetMode(BATTLE_BACKGROUND_FIXED, battle->bg, 0);
     syWordsClearEntry((void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
     syIOWriteQueueStore16((Uint32)&REG_DISPCNT,
-                          DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON
-                              | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON);
+                          DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
+                              | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON
+                              | DISPCNT_WIN0_ON);
     syIOWriteQueueStore16((Uint32)&REG_BG2CNT,
-                          BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7));
+                          BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+                              | BGCNT_SCREEN_BASE(7));
     syIOWriteQueueStore16((Uint32)&REG_BLDCNT,
-                          BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
+                          BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+                              | BLDCNT_TGT2_ALL);
     sySynch(1);
-    // The glow shows only in the battle view, lines 16 to 135, between the top window and the
-    // party status.
+    // The glow shows only in the battle view, lines 16 to 135, between the top
+    // window and the party status.
     IO_WRITE16(DISPLAY_WIDTH, &REG_WIN0H);
     IO_WRITE16(WIN_RANGE(16, 136), &REG_WIN0V);
     IO_WRITE16(WININ_WIN0_ALL, &REG_WININ);
@@ -363,7 +400,8 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
     if (mode == GLOW_STAR_FIELD)
     {
         // The star field, the background darkening as it starts.
-        syIOWriteQueueStore16((Uint32)&REG_BLDALPHA, BLEND_ALPHA(14, BLEND_WEIGHT_MAX));
+        syIOWriteQueueStore16((Uint32)&REG_BLDALPHA,
+                              BLEND_ALPHA(14, BLEND_WEIGHT_MAX));
         btElementGlowInitStarField(element);
         for (tick = 0, pos = &starPos; tick < STAR_FIELD_TICKS; tick++)
         {
@@ -373,13 +411,16 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
             if (tick < STAR_FIELD_DARKEN_TICKS)
                 btColorBufferScale(battle->palette,
                                    BATTLE_BG_PALETTE,
-                                   *brightness = toFIXED(1) - tick * BACKGROUND_LEVEL_STEP,
+                                   *brightness = toFIXED(1)
+                                               - tick * BACKGROUND_LEVEL_STEP,
                                    BATTLE_BACKGROUND_COLORS);
             btMotionProjectScaledPos(unitId, (Sint32 *)pos);
             state->originX = (STAR_FIELD_CENTER - pos->x) << 8;
             state->originY = (STAR_FIELD_CENTER - pos->y) << 8;
-            IO_WRITE_QUEUE_PUSH_IME(
-                ime, (Uint32)&REG_BG2X, (Uint32)&state->originX, DMA_COPY_WORDS(2));
+            IO_WRITE_QUEUE_PUSH_IME(ime,
+                                    (Uint32)&REG_BG2X,
+                                    (Uint32)&state->originX,
+                                    DMA_COPY_WORDS(2));
             state->originPending = 1;
             sySynch(1);
         }
@@ -394,14 +435,16 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
             btMotionProjectScaledPos(unitId, (Sint32 *)&streakPos);
             origin[0] = (STAR_FIELD_CENTER - streakPos.x) << 8;
             origin[1] = (STAR_FIELD_CENTER - streakPos.y) << 8;
-            IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2X, (Uint32)origin, DMA_COPY_WORDS(2));
+            IO_WRITE_QUEUE_PUSH(
+                (Uint32)&REG_BG2X, (Uint32)origin, DMA_COPY_WORDS(2));
             sySynch(1);
         }
         btEffectEndElementStreaksStub();
     }
     else if (mode == GLOW_PILLAR)
     {
-        // The pillar and the burst run a battle effect with the unit as its user and only target.
+        // The pillar and the burst run a battle effect with the unit as its
+        // user and only target.
         pillarLaunch.prelude     = 0;
         pillarLaunch.kind        = element;
         pillarLaunch.variant     = variant;
@@ -426,14 +469,15 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
     }
 }
 
-// Copies the background's saved palette back undarkened, as the star field of btElementGlowPlay
-// leaves it dark.
+// Copies the background's saved palette back undarkened, as the star field of
+// btElementGlowPlay leaves it dark.
 void btBackgroundRestorePalette(void)
 {
     btBackgroundSetPaletteLevel(0, 0);
 }
 
-// Unused: removes the VCount interrupt's handler, as btTransitionRun installs one.
+// Unused: removes the VCount interrupt's handler, as btTransitionRun installs
+// one.
 UNUSED void btIRQRemoveVCountHandler(void)
 {
     syIntFunction(IRQ_VCOUNT, 0, 0);

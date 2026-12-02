@@ -1,17 +1,19 @@
-// The sites of the three Colosso finals matches (Colosseum Final 1, 2 and 3): what a stage's guide
-// uses to describe the stage. Isaac appears on the stage to show how it is crossed, a blinking
-// pointer moves over the screen, and Isaac is put back where he stood.
+// The sites of the three Colosso finals matches (Colosseum Final 1, 2 and 3):
+// what a stage's guide uses to describe the stage. Isaac appears on the stage
+// to show how it is crossed, a blinking pointer moves over the screen, and
+// Isaac is put back where he stood.
 
-// The sprite outline's colours: the field's own, as field_actors.c sets them up, and those of the
-// warrior a stage's guide shows.
+// The sprite outline's colours: the field's own, as field_actors.c sets them
+// up, and those of the warrior a stage's guide shows.
 #define FIELD_OUTLINE_EDGE   15
 #define FIELD_OUTLINE_FILL   0
 #define WARRIOR_OUTLINE_EDGE 1
 #define WARRIOR_OUTLINE_FILL 4
 
-// Isaac (id) appears at pixel (x, z) on the stage, facing south: he fades in through the
-// backgrounds while he stretches from thin and tall to his own shape, settles and nods. While he is
-// shown his sprite is outlined in the warrior's colours. His position and facing are kept for
+// Isaac (id) appears at pixel (x, z) on the stage, facing south: he fades in
+// through the backgrounds while he stretches from thin and tall to his own
+// shape, settles and nods. While he is shown his sprite is outlined in the
+// warrior's colours. His position and facing are kept for
 // scColossoRestoreWarrior.
 void scColossoFadeInWarrior(Sint32 id, Sint32 x, Sint32 z)
 {
@@ -35,11 +37,12 @@ void scColossoFadeInWarrior(Sint32 id, Sint32 x, Sint32 z)
     fdActorSelectAnimation(actor, ANIM_STILL);
     fdActorSelectAnimation(actor, ANIM_STAND);
     fdActorSetPosFX(id, toFIXED(x), toFIXED(z));
-    // BUG: FACING_SOUTH is passed where an actor id belongs; no actor has it, so the leader does
-    // not turn.
+    // BUG: FACING_SOUTH is passed where an actor id belongs; no actor has it,
+    // so the leader does not turn.
     fdActorFaceActorById(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDCNT,
-                        BLDCNT_TGT2_BG0 | BLDCNT_TGT2_BG1 | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3,
+                        BLDCNT_TGT2_BG0 | BLDCNT_TGT2_BG1 | BLDCNT_TGT2_BG2
+                            | BLDCNT_TGT2_BG3,
                         IO_WRITE_HALFWORD);
     sprite->image.objectMode  = OBJ_MODE_SEMI_TRANSPARENT;
     sprite->shadow.objectMode = OBJ_MODE_SEMI_TRANSPARENT;
@@ -48,12 +51,16 @@ void scColossoFadeInWarrior(Sint32 id, Sint32 x, Sint32 z)
     {
         actor->scaleX = i * (toFIXED(1) / 16) + toFIXED(1) / 16;
         actor->scaleY = toFIXED(31) / 16 - i * (toFIXED(1) / 16);
-        // BLEND_ALPHA(i + 1, BLEND_WEIGHT_MAX - 1 - i), its bottom weight written first.
-        IO_WRITE_QUEUE_PUSH(
-            (Uint32)&REG_BLDALPHA, ((BLEND_WEIGHT_MAX - 1 - i) << 8) | (i + 1), IO_WRITE_HALFWORD);
+        // BLEND_ALPHA(i + 1, BLEND_WEIGHT_MAX - 1 - i), its bottom weight
+        // written first.
+        IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA,
+                            ((BLEND_WEIGHT_MAX - 1 - i) << 8) | (i + 1),
+                            IO_WRITE_HALFWORD);
         sySynch(1);
     }
-    IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA, BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), IO_WRITE_HALFWORD);
+    IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA,
+                        BLEND_ALPHA(BLEND_WEIGHT_MAX, 0),
+                        IO_WRITE_HALFWORD);
     actor->scaleX = toFIXED(17) / 16;
     actor->scaleY = toFIXED(15) / 16;
     fdScriptWait(1);
@@ -66,9 +73,10 @@ void scColossoFadeInWarrior(Sint32 id, Sint32 x, Sint32 z)
     fdScriptWait(20);
 }
 
-// Puts Isaac (id) back where scColossoFadeInWarrior found him: he stands if he was climbing, or
-// else turns south, nods and waits half a second; then returns to his kept position and facing with
-// his motion stopped, and the outline colours are the field's again.
+// Puts Isaac (id) back where scColossoFadeInWarrior found him: he stands if he
+// was climbing, or else turns south, nods and waits half a second; then returns
+// to his kept position and facing with his motion stopped, and the outline
+// colours are the field's again.
 void scColossoRestoreWarrior(Sint32 id)
 {
     ACTOR_SYSTEM_STATE *system;
@@ -118,8 +126,9 @@ void scActorResetMotionFields(Sint32 actorId)
     actor->targetZ   = ACTOR_NO_TARGET;
 }
 
-// The guide's pointer: one 16x16 sprite centred on a point of the screen, shown for
-// POINTER_SHOWN_TICKS of every POINTER_BLINK_TICKS, that can glide from point to point.
+// The guide's pointer: one 16x16 sprite centred on a point of the screen, shown
+// for POINTER_SHOWN_TICKS of every POINTER_BLINK_TICKS, that can glide from
+// point to point.
 #define POINTER_SHOWN_TICKS 13
 #define POINTER_BLINK_TICKS 20
 
@@ -132,8 +141,9 @@ static void scColossoLoadPointer(void)
     }
 }
 
-// The pointer's glide: its steps and the step it is on, where it is now, where the glide started
-// and where it ends (screen pixels), its blink counter and its flip.
+// The pointer's glide: its steps and the step it is on, where it is now, where
+// the glide started and where it ends (screen pixels), its blink counter and
+// its flip.
 extern Sint16             ColossoPointerSteps;
 extern Sint16             ColossoPointerStep;
 extern Sint16             ColossoPointerX;
@@ -145,7 +155,8 @@ extern Sint16             ColossoPointerEndY;
 extern Sint16             ColossoPointerBlink;
 extern Sint16             ColossoPointerFlip;
 
-// The pointer's event: glide one step, then draw it while it blinks on (a glide keeps it on).
+// The pointer's event: glide one step, then draw it while it blinks on (a glide
+// keeps it on).
 static void               scColossoUpdatePointer(void)
 {
     Sint32  tile;
@@ -164,10 +175,12 @@ static void               scColossoUpdatePointer(void)
         step = ++ColossoPointerStep;
         ColossoPointerX =
             ColossoPointerStartX.pixels
-            + (ColossoPointerEndX - ColossoPointerStartX.signedPixels) * (Sint16)step / total;
+            + (ColossoPointerEndX - ColossoPointerStartX.signedPixels)
+                  * (Sint16)step / total;
         ColossoPointerY =
             ColossoPointerStartY.pixels
-            + (ColossoPointerEndY - ColossoPointerStartY.signedPixels) * (Sint16)step / total;
+            + (ColossoPointerEndY - ColossoPointerStartY.signedPixels)
+                  * (Sint16)step / total;
         if ((Sint16)step >= total)
             ColossoPointerSteps = 0;
         ColossoPointerBlink = 0;
@@ -180,8 +193,9 @@ static void               scColossoUpdatePointer(void)
         y           = ColossoPointerY;
         dest        = oam;
         *dest++     = 0;
-        *dest++     = (y - 8) | OBJ_X(x - 8) | size | ColossoPointerFlip * OBJ_HFLIP;
-        *dest       = tile | OBJ_PRIORITY(1);
+        *dest++ =
+            (y - 8) | OBJ_X(x - 8) | size | ColossoPointerFlip * OBJ_HFLIP;
+        *dest = tile | OBJ_PRIORITY(1);
         syOAMAddSpriteAtDepth(oam, OAM_DEPTH_FRONT);
     }
     else if (ColossoPointerBlink >= POINTER_BLINK_TICKS)
@@ -190,8 +204,8 @@ static void               scColossoUpdatePointer(void)
     }
 }
 
-// Shows the pointer at screen pixel (x, y), mirrored by style & 3 (1 left to right, 2 top to
-// bottom); every caller passes 0.
+// Shows the pointer at screen pixel (x, y), mirrored by style & 3 (1 left to
+// right, 2 top to bottom); every caller passes 0.
 void scColossoShowPointer(Uint32 x, Uint32 y, Uint32 style)
 {
     scColossoLoadPointer();
@@ -245,7 +259,8 @@ void scColossoWalkActorTo(Sint32 actorId, Sint32 x, Sint32 z)
     }
 }
 
-// Runs the actor at 1.25 pixels a tick to pixel (x, z), waits until it arrives and stands it there.
+// Runs the actor at 1.25 pixels a tick to pixel (x, z), waits until it arrives
+// and stands it there.
 void scColossoWalkActorToAndStand(Sint32 actorId, Sint32 x, Sint32 z)
 {
     ACTOR *actor = fdActorLookup(actorId);

@@ -1,49 +1,58 @@
-// Vault (SceneIdVault), "the town at the heart of Angara", as the party first finds it after Mt.
-// Aleph's eruption.
+// Vault (SceneIdVault), "the town at the heart of Angara", as the party first
+// finds it after Mt. Aleph's eruption.
 //
-// This scene is its streets, with the townspeople, Ivan, the bell and the dog. The houses, the inn
-// and its loft, where the search for Hammet's stolen Shaman's Rod plays out, are log_rooms_a.c.
+// This scene is its streets, with the townspeople, Ivan, the bell and the dog.
+// The houses, the inn and its loft, where the search for Hammet's stolen
+// Shaman's Rod plays out, are log_rooms_a.c.
 //
-// scGetActorPlacements and scGetCues choose their tables by FLAG_VAULT_THIEVES_JAILED. Once the
-// party has reached Kalay (FLAG_KALAY_REACHED), scInit sends it straight on to the town's later
-// scene (VAULT_TO_VAULT_REVISIT, SceneIdVaultRevisit, vault_revisit.c).
+// scGetActorPlacements and scGetCues choose their tables by
+// FLAG_VAULT_THIEVES_JAILED. Once the party has reached Kalay
+// (FLAG_KALAY_REACHED), scInit sends it straight on to the town's later scene
+// (VAULT_TO_VAULT_REVISIT, SceneIdVaultRevisit, vault_revisit.c).
 //
 // The story flags change the streets in order:
-// - While the rod is missing, the townspeople talk of the eruption, the theft and the travelers
-//   who left in a hurry. Mind Read on them blames the three strangers staying at the inn. One of
-//   the three loiters in town until the party has confronted them in the loft
-//   (FLAG_VAULT_THIEVES_ATTACKED). Once the suspects' minds have been read
-//   (FLAG_VAULT_SUSPECTS_MIND_READ), the young man fixing a roof is missing, and a woman walks
-//   about looking for him.
-// - While Ivan is helping the search (FLAG_VAULT_IVAN_JOINED_ROD_SEARCH), leaving by either path
-//   has him stay behind (scVaultIvanStaysBehind). scInit has him rejoin when the party comes back
-//   in by a path or out of the Vault Sanctum.
-// - Once the thieves are jailed, the townspeople thank the party. The dog, given a Bone
-//   (scVaultGiveBoneToDog, FLAG_VAULT_DOG_SHOWN_PASSAGE), runs to a spot and jumps there three
-//   times. The passage it shows opens only in the later scene.
+// - While the rod is missing, the townspeople talk of the eruption, the theft
+//   and the travelers who left in a hurry. Mind Read on them blames the three
+//   strangers staying at the inn. One of the three loiters in town until the
+//   party has confronted them in the loft (FLAG_VAULT_THIEVES_ATTACKED). Once
+//   the suspects' minds have been read (FLAG_VAULT_SUSPECTS_MIND_READ), the
+//   young man fixing a roof is missing, and a woman walks about looking for
+//   him.
+// - While Ivan is helping the search (FLAG_VAULT_IVAN_JOINED_ROD_SEARCH),
+//   leaving by either path has him stay behind (scVaultIvanStaysBehind). scInit
+//   has him rejoin when the party comes back in by a path or out of the Vault
+//   Sanctum.
+// - Once the thieves are jailed, the townspeople thank the party. The dog,
+//   given a Bone (scVaultGiveBoneToDog, FLAG_VAULT_DOG_SHOWN_PASSAGE), runs to
+//   a spot and jumps there three times. The passage it shows opens only in the
+//   later scene.
 //
-// Sap, a Venus Djinni, hides in the tree east of the bell tower. The first ring since the party
-// came in by a path (FLAG_VAULT_SAP_CALLED_BY_BELL) calls it out: it leaps onto the cliff top above
-// the cave mouth beyond the tree. It joins only in the later scene.
+// Sap, a Venus Djinni, hides in the tree east of the bell tower. The first ring
+// since the party came in by a path (FLAG_VAULT_SAP_CALLED_BY_BELL) calls it
+// out: it leaps onto the cliff top above the cave mouth beyond the tree. It
+// joins only in the later scene.
 //
-// The well in the south-west rumbles with water, and the wooden box beside the mayor's house in the
-// north-west holds a Nut.
+// The well in the south-west rumbles with water, and the wooden box beside the
+// mayor's house in the north-west holds a Nut.
 //
-// The town lies on terraces. Its paths leave north, past the bell tower, and south, under the rope
-// bridge in the south-east. The mayor's house is the big house in the north-west, with the jail's
-// iron door in the cliff below it and the Sanctum's double door further south in the same cliff.
-// The inn stands in the middle, a ladder against its west wall up to the hole a fiery rock burnt in
-// its roof. East of it are a house, the weapon and armor shop's door in the cliff under the bell
-// tower, the item shop's door in the cliff further east, and the house by the rope bridge. Six
-// gravestones stand south of the inn, where the dog sits.
+// The town lies on terraces. Its paths leave north, past the bell tower, and
+// south, under the rope bridge in the south-east. The mayor's house is the big
+// house in the north-west, with the jail's iron door in the cliff below it and
+// the Sanctum's double door further south in the same cliff. The inn stands in
+// the middle, a ladder against its west wall up to the hole a fiery rock burnt
+// in its roof. East of it are a house, the weapon and armor shop's door in the
+// cliff under the bell tower, the item shop's door in the cliff further east,
+// and the house by the rope bridge. Six gravestones stand south of the inn,
+// where the dog sits.
 //
-// The doors open with an animation (Vault*DoorMetatiles). They lead into the houses, shops and inn
-// (SceneIdLogRoomsA), the jail (SceneIdStoneRooms) and the Vault Sanctum (VAULT_TO_SANCTUM). The
-// metatile behaviors the scripts answer are VAULT_METATILE_BEHAVIOR (vault.h).
+// The doors open with an animation (Vault*DoorMetatiles). They lead into the
+// houses, shops and inn (SceneIdLogRoomsA), the jail (SceneIdStoneRooms) and
+// the Vault Sanctum (VAULT_TO_SANCTUM). The metatile behaviors the scripts
+// answer are VAULT_METATILE_BEHAVIOR (vault.h).
 //
-// The rope bridge in the town's south-east spans the path that runs south under it. Stepping onto
-// either end of it or off its west end switches the metatiles beneath it between the deck and the
-// path (shared/vault_toggle.c).
+// The rope bridge in the town's south-east spans the path that runs south under
+// it. Stepping onto either end of it or off its west end switches the metatiles
+// beneath it between the deck and the path (shared/vault_toggle.c).
 
 #include "scene/vault.h"
 #include "ability_ids.h"
@@ -71,59 +80,71 @@ enum
     VAULT_DRIFT_RATE = toFIXED(1) / 10
 };
 
-// The townspeople, named by what they say. Both placement tables number their rows from
-// ACTOR_FIRST_PLACED in this order, Ivan keeping his own party slot.
+// The townspeople, named by what they say. Both placement tables number their
+// rows from ACTOR_FIRST_PLACED in this order, Ivan keeping his own party slot.
 enum
 {
-    // A young man with brown hair outside the house in the east, by the rope bridge. "Welcome to
-    // Vault, the town at the heart of Angara."
-    ACTOR_WELCOMING_YOUNG_MAN = ACTOR_FIRST_PLACED,
-    // A woman with fair hair who asks about the eruption, east of the six gravestones.
-    ACTOR_ERUPTION_WITNESS,
-    // A burly grey-haired man up on the bell tower, beside the bell.
-    ACTOR_VILLAGER_ON_HAMMET,
-    // A woman in a green dress who wanders north of the inn.
-    ACTOR_WOMAN_ON_STEALING,
-    // An old man with a cane, east of the jail's door.
-    ACTOR_OLD_MAN_ON_HAMMETS_SERVANT,
-    // An old woman who wanders east of the inn's door.
-    ACTOR_OLD_WOMAN_ON_THE_TRAVELERS,
-    // The two children who walk round the well, half a circle apart (VaultBoyRoundTheWellRoute,
-    // VaultGirlRoundTheWellRoute).
-    ACTOR_BOY_ROUND_THE_WELL,
+    ACTOR_WELCOMING_YOUNG_MAN = ACTOR_FIRST_PLACED, // A young man with brown
+                                                    // hair outside the house in
+                                                    // the east, by the rope
+                                                    // bridge. "Welcome to
+                                                    // Vault, the town at the
+                                                    // heart of Angara."
+    ACTOR_ERUPTION_WITNESS,                         // A woman with fair hair
+                                                    // who asks about the
+                                                    // eruption, east of the six
+                                                    // gravestones.
+    ACTOR_VILLAGER_ON_HAMMET,                       // A burly grey-haired man
+                                                    // up on the bell tower,
+                                                    // beside the bell.
+    ACTOR_WOMAN_ON_STEALING,                        // A woman in a green dress
+                                                    // who wanders north of the
+                                                    // inn.
+    ACTOR_OLD_MAN_ON_HAMMETS_SERVANT,               // An old man with a cane,
+                                                    // east of the jail's door.
+    ACTOR_OLD_WOMAN_ON_THE_TRAVELERS,               // An old woman who wanders
+                                                    // east of the inn's door.
+    ACTOR_BOY_ROUND_THE_WELL,           // The two children who walk round the
+                                        // well, half a circle apart
+                                        // (VaultBoyRoundTheWellRoute,
+                                        // VaultGirlRoundTheWellRoute).
     ACTOR_GIRL_ROUND_THE_WELL,
-    // A stocky, muscular man who wanders near the west end of the rope bridge.
-    ACTOR_STRONGMAN_ON_WATCH,
-    // One of the three thieves, drawn with long purple hair as in the loft, standing beside the
-    // Sanctum's door until the party confronts them (FLAG_VAULT_THIEVES_ATTACKED).
-    ACTOR_THIEF_IN_TOWN,
-    // A bearded man in a long robe beside the Sanctum's door.
-    ACTOR_STRANDED_TRAVELER,
-    // The dog that sits among the six gravestones.
-    ACTOR_VAULT_DOG,
-    // A young man at the foot of the ladder against the inn's west wall, who is meant to fix the
-    // roof and is later found tied up in the inn's loft.
-    ACTOR_YOUNG_MAN_FIXING_THE_ROOF,
-    // A woman with fair hair who paces in front of the inn's west end, looking for
-    // ACTOR_YOUNG_MAN_FIXING_THE_ROOF.
-    ACTOR_WOMAN_WANTING_THE_ROOF_FIXED,
-    // Sap, a Venus Djinni, hiding in the tree east of the bell tower until the bell calls it. The
-    // row before it is an ivy nothing shows.
+    ACTOR_STRONGMAN_ON_WATCH,           // A stocky, muscular man who wanders
+                                        // near the west end of the rope bridge.
+    ACTOR_THIEF_IN_TOWN,                // One of the three thieves, drawn with
+                                        // long purple hair as in the loft,
+                                        // standing beside the Sanctum's door
+                                        // until the party confronts them
+                                        // (FLAG_VAULT_THIEVES_ATTACKED).
+    ACTOR_STRANDED_TRAVELER,            // A bearded man in a long robe beside
+                                        // the Sanctum's door.
+    ACTOR_VAULT_DOG,                    // The dog that sits among the six
+                                        // gravestones.
+    ACTOR_YOUNG_MAN_FIXING_THE_ROOF,    // A young man at the foot of the ladder
+                                        // against the inn's west wall, who is
+                                        // meant to fix the roof and is later
+                                        // found tied up in the inn's loft.
+    ACTOR_WOMAN_WANTING_THE_ROOF_FIXED, // A woman with fair hair who paces in
+                                        // front of the inn's west end, looking
+                                        // for ACTOR_YOUNG_MAN_FIXING_THE_ROOF.
+    // Sap, a Venus Djinni, hiding in the tree east of the bell tower until the
+    // bell calls it. The row before it is an ivy nothing shows.
     ACTOR_SAP = ACTOR_WOMAN_WANTING_THE_ROOF_FIXED + 2
 };
 
 static void scVaultShowStandingActorMessage(Sint32 actorId);
 static void scVaultShowMessageAndWait(Sint32 actorId, Sint32 delay);
-static void scVaultFaceEachOtherAndWait(Sint32 actorId, Sint32 other, Sint32 delay);
+static void
+scVaultFaceEachOtherAndWait(Sint32 actorId, Sint32 other, Sint32 delay);
 
 #include "shared/field_effect_create.c"
 #include "shared/field_effect_spawn.c"
 
 #include "shared/vault_nearby.c"
 
-// The woman wanting the roof fixed paces in front of the inn looking for the man who should be
-// fixing it, and stops when Isaac comes up in front of her, or while he talks to someone or reads a
-// mind.
+// The woman wanting the roof fixed paces in front of the inn looking for the
+// man who should be fixing it, and stops when Isaac comes up in front of her,
+// or while he talks to someone or reads a mind.
 static UNREAD_RESULT scVaultUpdateWomanWantingRoofFixed(ACTOR *woman)
 {
     WIN_STATE   *window = (WIN_STATE *)WindowStateWork[0];
@@ -175,13 +196,14 @@ static int scVaultGetIvanVenusDjinnCount(void)
 
 #include "shared/vault_djinn.c"
 
-// While Ivan is helping look for the rod, leaving Vault by the path north, past the bell tower
-// (metatiles (13, 7) and (14, 7)), or the path south, under the rope bridge (metatiles (24, 30) and
-// (25, 30)), Ivan steps out of the party and stays behind. "Are you leaving? I'm still worried
-// about the rod, so I'll just wait here until you two return."
+// While Ivan is helping look for the rod, leaving Vault by the path north, past
+// the bell tower (metatiles (13, 7) and (14, 7)), or the path south, under the
+// rope bridge (metatiles (24, 30) and (25, 30)), Ivan steps out of the party
+// and stays behind. "Are you leaving? I'm still worried about the rod, so I'll
+// just wait here until you two return."
 //
-// Before he joins, or once the thieves are jailed, the party simply leaves. If Ivan holds Flint, he
-// gives it back to Isaac first.
+// Before he joins, or once the thieves are jailed, the party simply leaves. If
+// Ivan holds Flint, he gives it back to Isaac first.
 static void scVaultIvanStaysBehind(void)
 {
     ACTOR       *actor;
@@ -193,7 +215,8 @@ static void scVaultIvanStaysBehind(void)
     {
         // The two paths' behaviors are numbered as their World Map exits are.
         syImportScriptSetExitRequest(
-            state->stepCue - (METATILE_BEHAVIOR_VAULT_SOUTH_GATE - VAULT_TO_WORLD_MAP_SOUTH));
+            state->stepCue
+            - (METATILE_BEHAVIOR_VAULT_SOUTH_GATE - VAULT_TO_WORLD_MAP_SOUTH));
         return;
     }
     fdScriptStart();
@@ -218,7 +241,8 @@ static void scVaultIvanStaysBehind(void)
     fdScriptWait(20);
     fdScriptSetMessageId(MsgVaultLeavingImStillWorriedAbout);
     // "Are you leaving? I'm still worried about the rod, so I'll..."
-    fdScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_IVAN, 0, 20);
+    fdScriptShowMessageThenWait(
+        SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_IVAN, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     if (scVaultGetIvanVenusDjinnCount() != 0)
     {
@@ -229,15 +253,16 @@ static void scVaultIvanStaysBehind(void)
         sySynch(20);
     }
     fdPartyRemoveMemberRestored(IVAN);
-    syImportScriptSetExitRequest(state->stepCue
-                                 - (METATILE_BEHAVIOR_VAULT_SOUTH_GATE - VAULT_TO_WORLD_MAP_SOUTH));
+    syImportScriptSetExitRequest(
+        state->stepCue
+        - (METATILE_BEHAVIOR_VAULT_SOUTH_GATE - VAULT_TO_WORLD_MAP_SOUTH));
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
 }
 
-// Isaac peers into the well in the south-west of Vault (metatiles (7, 24) to (8, 25)): "You can
-// hear water rumbling down there."
+// Isaac peers into the well in the south-west of Vault (metatiles (7, 24) to
+// (8, 25)): "You can hear water rumbling down there."
 static void scVaultPeerIntoWell(void)
 {
     fdScriptStart();
@@ -253,8 +278,8 @@ const CUE *scGetCues(void)
     return VaultCues;
 }
 
-// Asks the question in the current message, then shows the reply to Yes or, after a No, the message
-// after it.
+// Asks the question in the current message, then shows the reply to Yes or,
+// after a No, the message after it.
 static inline void scVaultAskYesNoAndShowAnswer(Sint32 speaker)
 {
     fdScriptOpenMessage(speaker, 0);
@@ -263,8 +288,9 @@ static inline void scVaultAskYesNoAndShowAnswer(Sint32 speaker)
     fdScriptShowMessage(speaker, 0);
 }
 
-// While the rod is missing, the fair-haired woman east of the six gravestones asks, "Wasn't the
-// eruption of Mt. Aleph incredible?", and answers Isaac's yes or no.
+// While the rod is missing, the fair-haired woman east of the six gravestones
+// asks, "Wasn't the eruption of Mt. Aleph incredible?", and answers Isaac's yes
+// or no.
 static void scVaultAskAboutEruption(void)
 {
     fdScriptStart();
@@ -275,20 +301,22 @@ static void scVaultAskAboutEruption(void)
     fdScriptEnd();
 }
 
-// While the rod is missing, the old woman east of the inn's door says some travelers left in a big
-// hurry, as if on the run, and asks whether the party saw them coming in.
+// While the rod is missing, the old woman east of the inn's door says some
+// travelers left in a big hurry, as if on the run, and asks whether the party
+// saw them coming in.
 static void scVaultAskAboutFleeingTravelers(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultThoseTravelersLeftInBig);
     fdActorSetAnimation(ACTOR_OLD_WOMAN_ON_THE_TRAVELERS, ANIM_STAND);
-    scVaultFaceEachOtherAndWait(ACTOR_OLD_WOMAN_ON_THE_TRAVELERS, ACTOR_PARTY_LEADER, 2);
+    scVaultFaceEachOtherAndWait(
+        ACTOR_OLD_WOMAN_ON_THE_TRAVELERS, ACTOR_PARTY_LEADER, 2);
     scVaultAskYesNoAndShowAnswer(ACTOR_OLD_WOMAN_ON_THE_TRAVELERS);
     fdScriptEnd();
 }
 
-// The purple-haired thief standing beside the Sanctum's door asks, "Are you accusing us of stealing
-// Hammet's treasured Shaman's Rod?"
+// The purple-haired thief standing beside the Sanctum's door asks, "Are you
+// accusing us of stealing Hammet's treasured Shaman's Rod?"
 static void scVaultThiefDeniesStealing(void)
 {
     fdScriptStart();
@@ -298,8 +326,8 @@ static void scVaultThiefDeniesStealing(void)
     fdScriptEnd();
 }
 
-// While the rod is missing, the robed traveler beside the Sanctum's door asks, "Hmm, off on an
-// adventure, are you?"
+// While the rod is missing, the robed traveler beside the Sanctum's door asks,
+// "Hmm, off on an adventure, are you?"
 static void scVaultAskAboutAdventure(void)
 {
     fdScriptStart();
@@ -309,8 +337,8 @@ static void scVaultAskAboutAdventure(void)
     fdScriptEnd();
 }
 
-// While the rod is missing, the woman in green north of the inn stops and says some folks got
-// robbed during the chaos of the eruption.
+// While the rod is missing, the woman in green north of the inn stops and says
+// some folks got robbed during the chaos of the eruption.
 static void scVaultTalkOfStealingInEruption(void)
 {
     fdScriptStart();
@@ -319,8 +347,8 @@ static void scVaultTalkOfStealingInEruption(void)
     fdScriptEnd();
 }
 
-// While the rod is missing, the strongman by the rope bridge stops and says nobody steals on his
-// watch, so the thieves must be from out of town.
+// While the rod is missing, the strongman by the rope bridge stops and says
+// nobody steals on his watch, so the thieves must be from out of town.
 static void scVaultStrongmanOnWatchSuspectsOutsiders(void)
 {
     fdScriptStart();
@@ -329,8 +357,8 @@ static void scVaultStrongmanOnWatchSuspectsOutsiders(void)
     fdScriptEnd();
 }
 
-// While the rod is missing, the dog among the six gravestones turns to Isaac and barks. "Ruff!
-// Rrruff!!"
+// While the rod is missing, the dog among the six gravestones turns to Isaac
+// and barks. "Ruff! Rrruff!!"
 static void scVaultTalkToDog(void)
 {
     fdScriptStart();
@@ -341,8 +369,8 @@ static void scVaultTalkToDog(void)
     fdScriptEnd();
 }
 
-// While the rod is missing, the boy walking round the well stops: poor Ivan was left at the mayor's
-// to look for the stolen rod.
+// While the rod is missing, the boy walking round the well stops: poor Ivan was
+// left at the mayor's to look for the stolen rod.
 static void scVaultPityIvan(void)
 {
     ACTOR *actor          = fdActorGet(ACTOR_BOY_ROUND_THE_WELL);
@@ -352,7 +380,8 @@ static void scVaultPityIvan(void)
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultPoorGuyLeft);
     fdActorSetAnimation(ACTOR_BOY_ROUND_THE_WELL, ANIM_STILL);
-    scVaultFaceEachOtherAndWait(ACTOR_BOY_ROUND_THE_WELL, ACTOR_PARTY_LEADER, 2);
+    scVaultFaceEachOtherAndWait(
+        ACTOR_BOY_ROUND_THE_WELL, ACTOR_PARTY_LEADER, 2);
     scVaultShowMessageAndWait(ACTOR_BOY_ROUND_THE_WELL, 10);
     actor->facing = savedFacing;
     sySynch(1);
@@ -360,8 +389,8 @@ static void scVaultPityIvan(void)
     actor->villagerFlags &= VILLAGER_IS_BOY;
 }
 
-// While the rod is missing, the girl walking round the well stops: Master Hammet's caravan left
-// town as soon as the eruption stopped.
+// While the rod is missing, the girl walking round the well stops: Master
+// Hammet's caravan left town as soon as the eruption stopped.
 static void scVaultTalkOfHammetsCaravan(void)
 {
     ACTOR *actor          = fdActorGet(ACTOR_GIRL_ROUND_THE_WELL);
@@ -371,7 +400,8 @@ static void scVaultTalkOfHammetsCaravan(void)
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultMasterHammetsCaravan);
     fdActorSetAnimation(ACTOR_GIRL_ROUND_THE_WELL, ANIM_STILL);
-    scVaultFaceEachOtherAndWait(ACTOR_GIRL_ROUND_THE_WELL, ACTOR_PARTY_LEADER, 2);
+    scVaultFaceEachOtherAndWait(
+        ACTOR_GIRL_ROUND_THE_WELL, ACTOR_PARTY_LEADER, 2);
     scVaultShowMessageAndWait(ACTOR_GIRL_ROUND_THE_WELL, 10);
     actor->facing = savedFacing;
     sySynch(1);
@@ -379,15 +409,18 @@ static void scVaultTalkOfHammetsCaravan(void)
     actor->villagerFlags &= VILLAGER_IS_BOY;
 }
 
-// Once the suspects' minds are read, the woman pacing in front of the inn turns to Isaac, cross,
-// and says the young man should be fixing the roof but she can't find him anywhere; he's probably
-// slacking off again.
+// Once the suspects' minds are read, the woman pacing in front of the inn turns
+// to Isaac, cross, and says the young man should be fixing the roof but she
+// can't find him anywhere; he's probably slacking off again.
 static void scVaultLookForManFixingRoof(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultFixingRoofCant);
-    scVaultFaceEachOtherAndWait(ACTOR_WOMAN_WANTING_THE_ROOF_FIXED, ACTOR_PARTY_LEADER, 2);
-    fdActorShowEmote(ACTOR_WOMAN_WANTING_THE_ROOF_FIXED, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
+    scVaultFaceEachOtherAndWait(
+        ACTOR_WOMAN_WANTING_THE_ROOF_FIXED, ACTOR_PARTY_LEADER, 2);
+    fdActorShowEmote(ACTOR_WOMAN_WANTING_THE_ROOF_FIXED,
+                     EMOTE_IN_FRONT | EMOTE_ANGER_VEIN,
+                     0);
     fdScriptWait(30);
     fdScriptOpenMessage(ACTOR_WOMAN_WANTING_THE_ROOF_FIXED, 0);
     fdScriptEnd();
@@ -405,19 +438,20 @@ static void scVaultShowStandingActorMessage(Sint32 actorId)
 
 #include "shared/vault_talk.c"
 
-// Once the thieves are jailed, the young man outside the house in the east asks, "So, you're
-// hitting the road again?"
+// Once the thieves are jailed, the young man outside the house in the east
+// asks, "So, you're hitting the road again?"
 static void scVaultAskAboutLeavingAgain(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultYoureHittingRoadAgain);
-    scVaultFaceEachOtherAndWait(ACTOR_WELCOMING_YOUNG_MAN, ACTOR_PARTY_LEADER, 2);
+    scVaultFaceEachOtherAndWait(
+        ACTOR_WELCOMING_YOUNG_MAN, ACTOR_PARTY_LEADER, 2);
     scVaultAskYesNoAndShowAnswer(ACTOR_WELCOMING_YOUNG_MAN);
     fdScriptEnd();
 }
 
-// Once the thieves are jailed, the woman in green north of the inn says, "It's great that you
-// caught those thieves!"
+// Once the thieves are jailed, the woman in green north of the inn says, "It's
+// great that you caught those thieves!"
 static void scVaultPraiseThievesCapture(void)
 {
     fdScriptStart();
@@ -426,9 +460,9 @@ static void scVaultPraiseThievesCapture(void)
     fdScriptEnd();
 }
 
-// Once the thieves are jailed, the old man east of the jail's door says that Hammet's servant,
-// Ivan, went out to Lunpa. With Ivan in the party: "I see, Ivan... I guess it was impossible to
-// rescue Master Hammet."
+// Once the thieves are jailed, the old man east of the jail's door says that
+// Hammet's servant, Ivan, went out to Lunpa. With Ivan in the party: "I see,
+// Ivan... I guess it was impossible to rescue Master Hammet."
 static void scVaultTalkAboutIvan(void)
 {
     fdScriptStart();
@@ -441,8 +475,9 @@ static void scVaultTalkAboutIvan(void)
     fdScriptEnd();
 }
 
-// Once the thieves are jailed, the old woman east of the inn's door says the eruption devastated
-// roads throughout Angara, and the way to Kalay waits on the southern bridge's repair.
+// Once the thieves are jailed, the old woman east of the inn's door says the
+// eruption devastated roads throughout Angara, and the way to Kalay waits on
+// the southern bridge's repair.
 static void scVaultTalkOfDamagedRoads(void)
 {
     fdScriptStart();
@@ -451,9 +486,9 @@ static void scVaultTalkOfDamagedRoads(void)
     fdScriptEnd();
 }
 
-// Once the thieves are jailed, the boy walking round the well asks, "Ivan didn't go to Lunpa all
-// alone, did he?" With Ivan in the party he laughs that he shouldn't have worried, and asks when
-// Ivan joined up with Isaac.
+// Once the thieves are jailed, the boy walking round the well asks, "Ivan
+// didn't go to Lunpa all alone, did he?" With Ivan in the party he laughs that
+// he shouldn't have worried, and asks when Ivan joined up with Isaac.
 static void scVaultAskWhetherIvanWentToLunpa(void)
 {
     ACTOR *actor          = fdActorGet(ACTOR_BOY_ROUND_THE_WELL);
@@ -465,7 +500,8 @@ static void scVaultAskWhetherIvanWentToLunpa(void)
     if (gmFlagGet(FLAG_IN_PARTY(IVAN)) != 0)
         ++FieldStateWork->msg;
     fdActorSetAnimation(ACTOR_BOY_ROUND_THE_WELL, ANIM_STILL);
-    scVaultFaceEachOtherAndWait(ACTOR_BOY_ROUND_THE_WELL, ACTOR_PARTY_LEADER, 2);
+    scVaultFaceEachOtherAndWait(
+        ACTOR_BOY_ROUND_THE_WELL, ACTOR_PARTY_LEADER, 2);
     scVaultShowMessageAndWait(ACTOR_BOY_ROUND_THE_WELL, 10);
     actor->facing = savedFacing;
     sySynch(1);
@@ -473,8 +509,8 @@ static void scVaultAskWhetherIvanWentToLunpa(void)
     actor->villagerFlags &= VILLAGER_IS_BOY;
 }
 
-// Once the thieves are jailed, the girl walking round the well stops: everyone is grateful the
-// party captured the thieves.
+// Once the thieves are jailed, the girl walking round the well stops: everyone
+// is grateful the party captured the thieves.
 static void scVaultThankForCapturingThieves(void)
 {
     ACTOR *actor          = fdActorGet(ACTOR_GIRL_ROUND_THE_WELL);
@@ -484,7 +520,8 @@ static void scVaultThankForCapturingThieves(void)
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultEveryoneGratefulCaptured);
     fdActorSetAnimation(ACTOR_GIRL_ROUND_THE_WELL, ANIM_STILL);
-    scVaultFaceEachOtherAndWait(ACTOR_GIRL_ROUND_THE_WELL, ACTOR_PARTY_LEADER, 2);
+    scVaultFaceEachOtherAndWait(
+        ACTOR_GIRL_ROUND_THE_WELL, ACTOR_PARTY_LEADER, 2);
     scVaultShowMessageAndWait(ACTOR_GIRL_ROUND_THE_WELL, 10);
     actor->facing = savedFacing;
     sySynch(1);
@@ -492,20 +529,21 @@ static void scVaultThankForCapturingThieves(void)
     actor->villagerFlags &= VILLAGER_IS_BOY;
 }
 
-// Once the thieves are jailed, the strongman by the rope bridge asks about the prisoners. "Those
-// men you captured... They're in jail now?"
+// Once the thieves are jailed, the strongman by the rope bridge asks about the
+// prisoners. "Those men you captured... They're in jail now?"
 static void scVaultAskAboutPrisoners(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultThoseMenCapturedTheyreIn);
     fdActorSetAnimation(ACTOR_STRONGMAN_ON_WATCH, ANIM_STAND);
-    scVaultFaceEachOtherAndWait(ACTOR_STRONGMAN_ON_WATCH, ACTOR_PARTY_LEADER, 2);
+    scVaultFaceEachOtherAndWait(
+        ACTOR_STRONGMAN_ON_WATCH, ACTOR_PARTY_LEADER, 2);
     scVaultAskYesNoAndShowAnswer(ACTOR_STRONGMAN_ON_WATCH);
     fdScriptEnd();
 }
 
-// Once the thieves are jailed, the robed traveler beside the Sanctum's door asks, "Are you the ones
-// who captured the thieves?"
+// Once the thieves are jailed, the robed traveler beside the Sanctum's door
+// asks, "Are you the ones who captured the thieves?"
 static void scVaultAskWhoCapturedThieves(void)
 {
     fdScriptStart();
@@ -515,9 +553,9 @@ static void scVaultAskWhoCapturedThieves(void)
     fdScriptEnd();
 }
 
-// Once the thieves are jailed, the dog south of the six gravestones barks. "Ruff! Rrruff!!" If
-// Isaac carries a Bone and the dog has not yet shown its spot, the field menu opens so that he can
-// give it one.
+// Once the thieves are jailed, the dog south of the six gravestones barks.
+// "Ruff! Rrruff!!" If Isaac carries a Bone and the dog has not yet shown its
+// spot, the field menu opens so that he can give it one.
 static void scVaultTalkToDogAfterCapture(void)
 {
     fdScriptStart();
@@ -526,29 +564,32 @@ static void scVaultTalkToDogAfterCapture(void)
     scVaultFaceEachOtherAndWait(ACTOR_VAULT_DOG, ACTOR_PARTY_LEADER, 2);
     fdScriptShowMessage(ACTOR_VAULT_DOG, 0);
     fdActorSetAnimation(ACTOR_VAULT_DOG, ANIM_STAND);
-    if (gmPartyInventoryFindMember(ITEM_BONE) != -1 && gmFlagGet(FLAG_VAULT_DOG_SHOWN_PASSAGE) == 0)
+    if (gmPartyInventoryFindMember(ITEM_BONE) != -1
+        && gmFlagGet(FLAG_VAULT_DOG_SHOWN_PASSAGE) == 0)
     {
         FieldStateWork->fieldMenu = 1;
     }
     fdScriptEnd();
 }
 
-// Once the thieves are jailed, the young man back at the foot of the inn's ladder nods and thanks
-// the party for the other day, and will pray for their safety.
+// Once the thieves are jailed, the young man back at the foot of the inn's
+// ladder nods and thanks the party for the other day, and will pray for their
+// safety.
 static void scVaultThankBeforeDeparture(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultThankForOtherDayLeaving);
-    scVaultFaceEachOtherAndWait(ACTOR_YOUNG_MAN_FIXING_THE_ROOF, ACTOR_PARTY_LEADER, 2);
+    scVaultFaceEachOtherAndWait(
+        ACTOR_YOUNG_MAN_FIXING_THE_ROOF, ACTOR_PARTY_LEADER, 2);
     fdActorSetAnimationAndWait(ACTOR_YOUNG_MAN_FIXING_THE_ROOF, ANIM_NOD);
     fdScriptWait(20);
     fdScriptShowMessage(ACTOR_YOUNG_MAN_FIXING_THE_ROOF, 0);
     fdScriptEnd();
 }
 
-// Mind Read on the woman in green north of the inn: no man should steal during the panic of an
-// eruption, it's unforgivable. Once the thieves are jailed she wonders how to punish them: "Public
-// humiliation? Or perhaps a beating!"
+// Mind Read on the woman in green north of the inn: no man should steal during
+// the panic of an eruption, it's unforgivable. Once the thieves are jailed she
+// wonders how to punish them: "Public humiliation? Or perhaps a beating!"
 static void scVaultReadMindOnStealing(void)
 {
     fdScriptStart();
@@ -560,9 +601,10 @@ static void scVaultReadMindOnStealing(void)
     fdScriptEnd();
 }
 
-// Mind Read on the old woman east of the inn's door: that group of travelers was a strange bunch,
-// seemingly heading for the north-eastern Goma Range. Once the thieves are jailed she thinks that,
-// with the road out, the only way on is the cave in the Goma Range.
+// Mind Read on the old woman east of the inn's door: that group of travelers
+// was a strange bunch, seemingly heading for the north-eastern Goma Range. Once
+// the thieves are jailed she thinks that, with the road out, the only way on is
+// the cave in the Goma Range.
 static void scVaultReadMindOnTravelers(void)
 {
     fdScriptStart();
@@ -578,9 +620,10 @@ static void scVaultReadMindOnTravelers(void)
     fdScriptEnd();
 }
 
-// Mind Read on the boy walking round the well: "I bet it was those three creeps at the inn who
-// stole the rod." Once the thieves are jailed he wonders where Ivan went all by himself, or, with
-// Ivan in the party, "But when did they join Ivan?"
+// Mind Read on the boy walking round the well: "I bet it was those three creeps
+// at the inn who stole the rod." Once the thieves are jailed he wonders where
+// Ivan went all by himself, or, with Ivan in the party, "But when did they join
+// Ivan?"
 static void scVaultReadMindOnIvan(void)
 {
     fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->villagerFlags |= VILLAGER_TALKED_TO;
@@ -600,8 +643,9 @@ static void scVaultReadMindOnIvan(void)
     fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->villagerFlags &= VILLAGER_IS_BOY;
 }
 
-// Mind Read on the girl walking round the well: it doesn't matter how rich you are if it can't save
-// you from a volcano. Once the thieves are jailed, the party must be stronger than they look.
+// Mind Read on the girl walking round the well: it doesn't matter how rich you
+// are if it can't save you from a volcano. Once the thieves are jailed, the
+// party must be stronger than they look.
 static void scVaultReadMindOnWealth(void)
 {
     fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->villagerFlags |= VILLAGER_TALKED_TO;
@@ -615,8 +659,8 @@ static void scVaultReadMindOnWealth(void)
     fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->villagerFlags &= VILLAGER_IS_BOY;
 }
 
-// Mind Read on the strongman by the rope bridge: everyone knows the three at the inn stole the rod.
-// Once the thieves are jailed he feels much better.
+// Mind Read on the strongman by the rope bridge: everyone knows the three at
+// the inn stole the rod. Once the thieves are jailed he feels much better.
 static void scVaultReadMindOnSuspects(void)
 {
     fdScriptStart();
@@ -628,10 +672,11 @@ static void scVaultReadMindOnSuspects(void)
     fdScriptEnd();
 }
 
-// Mind Read on the dog among the six gravestones. While the rod is missing: "Stealing in the midst
-// of a volcanic eruption... Humans value money more than they value their own lives." Once the
-// thieves are jailed: "If you bring me a bone, I'll tell you something useful." Once it has had
-// one: "A careful search will reveal a passage leading underground nearby."
+// Mind Read on the dog among the six gravestones. While the rod is missing:
+// "Stealing in the midst of a volcanic eruption... Humans value money more than
+// they value their own lives." Once the thieves are jailed: "If you bring me a
+// bone, I'll tell you something useful." Once it has had one: "A careful search
+// will reveal a passage leading underground nearby."
 static void scVaultReadDogMind(void)
 {
     ACTOR *actor  = fdActorGet(ACTOR_VAULT_DOG);
@@ -656,8 +701,8 @@ static void scVaultReadDogMind(void)
     actor->paused = 0;
 }
 
-// Mind Read on the woman pacing in front of the inn: "That sneak... He's just wasting time instead
-// of fixing the roof!"
+// Mind Read on the woman pacing in front of the inn: "That sneak... He's just
+// wasting time instead of fixing the roof!"
 static void scVaultReadWomanWantingTheRoofFixedMind(void)
 {
     fdScriptStart();
@@ -684,11 +729,12 @@ static void scVaultReadWomanWantingTheRoofFixedMind(void)
 #define VAULT_JAIL_EXIT VAULT_TO_STONE_ROOMS
 #include "shared/vault_jail_door.c"
 
-// Isaac climbs the ladder against the inn's west wall to the hole in its roof (metatile (9, 16) at
-// the top) and goes in, into the inn's loft, the room with the crate (VAULT_TO_LOG_ROOMS_A_WEST).
+// Isaac climbs the ladder against the inn's west wall to the hole in its roof
+// (metatile (9, 16) at the top) and goes in, into the inn's loft, the room with
+// the crate (VAULT_TO_LOG_ROOMS_A_WEST).
 //
-// The young man who should be fixing the roof stands at the ladder's foot until the suspects' minds
-// have been read.
+// The young man who should be fixing the roof stands at the ladder's foot until
+// the suspects' minds have been read.
 static void scVaultClimbIntoInnLoft(void)
 {
     sySoundPlay(SE_MAP_EXIT);
@@ -696,7 +742,10 @@ static void scVaultClimbIntoInnLoft(void)
 }
 
 // Moves an actor through a jump and waits up to sixty ticks for it to settle.
-static void scVaultJumpActorToAndWait(Sint32 actorId, Sint32 x, Sint32 z, Sint32 verticalSpeed)
+static void scVaultJumpActorToAndWait(Sint32 actorId,
+                                      Sint32 x,
+                                      Sint32 z,
+                                      Sint32 verticalSpeed)
 {
     ACTOR *actor = fdActorGet(actorId);
     int    ticks;
@@ -717,9 +766,10 @@ static void scVaultJumpActorToAndWait(Sint32 actorId, Sint32 x, Sint32 z, Sint32
     actor->gravity = toFIXED(1);
 }
 
-// Up on the bell tower, Isaac rings the bell (metatile (17, 8)). The first time since the party
-// came in by a path, Sap the Venus Djinni pops up, startled, on top of the tree east of the tower,
-// hops twice and leaps away north-east onto the cliff top above the cave mouth.
+// Up on the bell tower, Isaac rings the bell (metatile (17, 8)). The first time
+// since the party came in by a path, Sap the Venus Djinni pops up, startled, on
+// top of the tree east of the tower, hops twice and leaps away north-east onto
+// the cliff top above the cave mouth.
 static void scVaultRingBell(void)
 {
     fdScriptStart();
@@ -727,7 +777,8 @@ static void scVaultRingBell(void)
     fdScriptWait(40);
     if (fdScriptGetFlag(FLAG_VAULT_SAP_CALLED_BY_BELL) == 0)
     {
-        fdActorSetAttachedEffect(ACTOR_SAP, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_SAP, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdActorJump(ACTOR_SAP, 4, 0);
         fdScriptWait(12);
         fdActorJump(ACTOR_SAP, 4, 0);
@@ -741,8 +792,8 @@ static void scVaultRingBell(void)
     fdScriptEnd();
 }
 
-// Given a Bone, the dog runs into the middle of the six gravestones and jumps there three times,
-// where Reveal later finds the way down to Vault Cave.
+// Given a Bone, the dog runs into the middle of the six gravestones and jumps
+// there three times, where Reveal later finds the way down to Vault Cave.
 static void scVaultGiveBoneToDog(void)
 {
     gmPartyInventoryDiscard(ITEM_BONE);
@@ -766,22 +817,22 @@ static void scVaultGiveBoneToDog(void)
     fdScriptEnd();
 }
 
-// Arriving in Vault puts everyone where the story has them. Coming back in by either path, or out
-// of the Sanctum, while Ivan waits in town, he greets the party, "Welcome back, you two! Let's go
-// find the rod!", and joins again.
+// Arriving in Vault puts everyone where the story has them. Coming back in by
+// either path, or out of the Sanctum, while Ivan waits in town, he greets the
+// party, "Welcome back, you two! Let's go find the rod!", and joins again.
 Sint32 scInit(void)
 {
     Sint32 suspectsMindRead;
     ACTOR *actor;
 
-    // Once the party has reached Kalay (FLAG_KALAY_REACHED), the town is its later scene,
-    // SceneIdVaultRevisit (vault_revisit.c).
+    // Once the party has reached Kalay (FLAG_KALAY_REACHED), the town is its
+    // later scene, SceneIdVaultRevisit (vault_revisit.c).
     if (gmFlagGet(FLAG_KALAY_REACHED) != 0)
     {
         syImportScriptSetExitRequest(VAULT_TO_VAULT_REVISIT);
     }
-    // Back from a battle on the rope bridge, the metatiles under it keep the deck's ground
-    // (shared/vault_toggle.c).
+    // Back from a battle on the rope bridge, the metatiles under it keep the
+    // deck's ground (shared/vault_toggle.c).
     if (gmFlagGet(FLAG_VAULT_ON_BRIDGE) != 0)
     {
         fdMapGridCopyMetatileAttributes(55, 26, 4, 2, 23, 26);
@@ -801,19 +852,21 @@ Sint32 scInit(void)
     suspectsMindRead = gmFlagGet(FLAG_VAULT_SUSPECTS_MIND_READ);
     if (gmFlagGet(FLAG_VAULT_THIEVES_JAILED) == 0)
     {
-        // DEAD: gmFlagGet answers 0 or 1, so the mask changes nothing; the ROM keeps it.
+        // DEAD: gmFlagGet answers 0 or 1, so the mask changes nothing; the ROM
+        // keeps it.
         if ((suspectsMindRead & 1) != 0)
         {
             fdActorGet(ACTOR_WOMAN_WANTING_THE_ROOF_FIXED)->update =
                 (void (*)(ACTOR *))scVaultUpdateWomanWantingRoofFixed;
         }
     }
-    // Back in by either path while Ivan waits in Vault: "Welcome back, you two! Let's go find the
-    // rod!" The entrances up to VAULT_NORTH_UNUSED are the paths': the default one at the foot of
-    // the north path, the south path's and the unused one beside the default. The World Map's north
-    // exit leads to VAULT_FROM_WORLD_MAP_NORTH, which VaultEntrances lacks: the party stands at the
-    // default row's place but keeps that entrance and fails this test, so coming in that way no
-    // welcome plays and Ivan does not rejoin.
+    // Back in by either path while Ivan waits in Vault: "Welcome back, you two!
+    // Let's go find the rod!" The entrances up to VAULT_NORTH_UNUSED are the
+    // paths': the default one at the foot of the north path, the south path's
+    // and the unused one beside the default. The World Map's north exit leads
+    // to VAULT_FROM_WORLD_MAP_NORTH, which VaultEntrances lacks: the party
+    // stands at the default row's place but keeps that entrance and fails this
+    // test, so coming in that way no welcome plays and Ivan does not rejoin.
     if (MainRoutineStateWork.entrance <= VAULT_NORTH_UNUSED)
     {
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
@@ -827,9 +880,11 @@ Sint32 scInit(void)
                     actor = fdActorGet(ACTOR_PARTY_LEADER);
                     if (actor != NULL)
                     {
-                        fdActorSetPosFX(ACTOR_IVAN, actor->x.fixed, actor->z.fixed);
+                        fdActorSetPosFX(
+                            ACTOR_IVAN, actor->x.fixed, actor->z.fixed);
                     }
-                    if (MainRoutineStateWork.entrance == VAULT_FROM_WORLD_MAP_SOUTH)
+                    if (MainRoutineStateWork.entrance
+                        == VAULT_FROM_WORLD_MAP_SOUTH)
                     {
                         fdActorSetPos(ACTOR_IVAN, 400, 448);
                     }
@@ -837,7 +892,8 @@ Sint32 scInit(void)
                     {
                         fdActorSetPos(ACTOR_IVAN, 224, 162);
                     }
-                    fdActorTurnToFaceEachOther(ACTOR_IVAN, ACTOR_PARTY_LEADER, 0);
+                    fdActorTurnToFaceEachOther(
+                        ACTOR_IVAN, ACTOR_PARTY_LEADER, 0);
                     fdScriptStartScreenTransition();
                     fdScriptWaitTransitionTicks();
                     fdScriptWait(30);
@@ -869,7 +925,8 @@ Sint32 scInit(void)
                 {
                     fdScriptStart();
                     fdActorSetPos(ACTOR_IVAN, 40, 310);
-                    fdActorTurnToFaceEachOther(ACTOR_IVAN, ACTOR_PARTY_LEADER, 0);
+                    fdActorTurnToFaceEachOther(
+                        ACTOR_IVAN, ACTOR_PARTY_LEADER, 0);
                     fdScriptStartScreenTransition();
                     fdScriptWaitTransitionTicks();
                     fdScriptWait(30);
@@ -889,8 +946,8 @@ Sint32 scInit(void)
     }
     else
     {
-        // Climbing back down from the inn's loft once the thieves are jailed, the young man is gone
-        // from the ladder's foot.
+        // Climbing back down from the inn's loft once the thieves are jailed,
+        // the young man is gone from the ladder's foot.
         if (MainRoutineStateWork.entrance == VAULT_FROM_LOG_ROOMS_A_WEST)
         {
             if (gmFlagGet(FLAG_VAULT_THIEVES_JAILED) != 0)
@@ -911,7 +968,8 @@ static void scVaultShowMessageAndWait(Sint32 actorId, Sint32 delay)
     fdScriptWait(delay);
 }
 
-static void scVaultFaceEachOtherAndWait(Sint32 actorId, Sint32 other, Sint32 delay)
+static void
+scVaultFaceEachOtherAndWait(Sint32 actorId, Sint32 other, Sint32 delay)
 {
     fdActorTurnToFaceEachOther(actorId, other, 0);
     fdScriptWait(delay);
@@ -942,10 +1000,12 @@ static void scVaultUpdateDriftingEffect(ACTOR *effect)
         effect->targetY  = effect->y.fixed;
     }
 
-    horizontalRate       = effect->speedLimit;
-    effect->speedLimit   = horizontalRate - syMathDivide(horizontalRate, DRIFT_DAMPING);
-    verticalRate         = effect->acceleration;
-    effect->acceleration = verticalRate - syMathDivide(verticalRate, DRIFT_DAMPING);
+    horizontalRate = effect->speedLimit;
+    effect->speedLimit =
+        horizontalRate - syMathDivide(horizontalRate, DRIFT_DAMPING);
+    verticalRate = effect->acceleration;
+    effect->acceleration =
+        verticalRate - syMathDivide(verticalRate, DRIFT_DAMPING);
 }
 
 // Spawns a drifting sprite near the dog, sharing its drawing priority.
@@ -961,7 +1021,8 @@ UNUSED static void scVaultSpawnDriftingEffect(Sint32 flags)
     anchor = fdActorGet(ACTOR_VAULT_DOG);
     if (anchor == NULL)
         return;
-    // Up to four pixels either way of the dog, syRandomBelow(8) - 4 on each roll.
+    // Up to four pixels either way of the dog, syRandomBelow(8) - 4 on each
+    // roll.
     x        = syRandomNext();
     z        = syRandomNext();
     x      <<= 3;
@@ -975,14 +1036,14 @@ UNUSED static void scVaultSpawnDriftingEffect(Sint32 flags)
     x       += anchor->x.fixed;
     y        = anchor->y.fixed;
     z       += anchor->z.fixed;
-    // XXX (no evidence): what this drift was meant to draw; SPRITE_NO_IMAGE's row in sprites.tsv is
-    // empty and nothing calls this function.
+    // XXX (no evidence): what this drift was meant to draw; SPRITE_NO_IMAGE's
+    // row in sprites.tsv is empty and nothing calls this function.
     effect   = fdActorCreate(SPRITE_NO_IMAGE, x, y, z);
     if (effect == NULL)
         return;
     sprite = effect->sprite;
-    // UB: fdSpriteCreate makes no sprite for SPRITE_NO_IMAGE, so sprite is NULL and the two stores
-    // through it below write near address 0.
+    // UB: fdSpriteCreate makes no sprite for SPRITE_NO_IMAGE, so sprite is NULL
+    // and the two stores through it below write near address 0.
 #if FIX_NULL_DEREFERENCE
     if (sprite == NULL)
         return;
@@ -1011,17 +1072,19 @@ UNUSED static void scVaultSpawnDriftingEffect(Sint32 flags)
         directionBias     = flags ^ x;
         directionBias   <<= 2;
         driftMultiplier  += directionBias;
-        effect->acceleration = (2 * VAULT_DRIFT_RATE * flags - VAULT_DRIFT_RATE) * driftMultiplier;
-        driftMultiplier      = (Uint32)syRandomNext() % 15 - 7;
-        effect->speedLimit   = VAULT_DRIFT_RATE * driftMultiplier;
-        effect->timer        = 0;
+        effect->acceleration =
+            (2 * VAULT_DRIFT_RATE * flags - VAULT_DRIFT_RATE) * driftMultiplier;
+        driftMultiplier    = (Uint32)syRandomNext() % 15 - 7;
+        effect->speedLimit = VAULT_DRIFT_RATE * driftMultiplier;
+        effect->timer      = 0;
     }
     else
     {
         Sint32 driftMultiplier;
 
-        driftMultiplier      = (Uint32)syRandomNext() % 10 + 8;
-        effect->speedLimit   = (2 * VAULT_DRIFT_RATE * flags - VAULT_DRIFT_RATE) * driftMultiplier;
+        driftMultiplier = (Uint32)syRandomNext() % 10 + 8;
+        effect->speedLimit =
+            (2 * VAULT_DRIFT_RATE * flags - VAULT_DRIFT_RATE) * driftMultiplier;
         driftMultiplier      = (Uint32)syRandomNext() % 14 + 1;
         effect->acceleration = VAULT_DRIFT_RATE * driftMultiplier;
         effect->timer        = 1;
@@ -1039,9 +1102,10 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// ACTOR_WOMAN_WANTING_THE_ROOF_FIXED's search for the young man fixing the roof, in front of the
-// inn's west end. She walks to one end of her two-metatile path and the other, looks west and east,
-// then shakes her head, for as long as the party stays on the map.
+// ACTOR_WOMAN_WANTING_THE_ROOF_FIXED's search for the young man fixing the
+// roof, in front of the inn's west end. She walks to one end of her
+// two-metatile path and the other, looks west and east, then shakes her head,
+// for as long as the party stays on the map.
 Sint32 VaultWomanWantingTheRoofFixedRoute[] = {
     SC_SPEED(0.4),
     SC_ACCELERATION(0.2),
@@ -1084,7 +1148,8 @@ Sint32 VaultWomanWantingTheRoofFixedRoute[] = {
     SC_WAIT(240),
     SC_LOOP(SC_FOREVER, SC_TO(1)),
     SC_END,
-    // Unused: past the route's end, a solid stroll round her spot that no actor is given.
+    // Unused: past the route's end, a solid stroll round her spot that no actor
+    // is given.
     SC_SPEED(0.4),
     SC_ACCELERATION(0.2),
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
@@ -1476,7 +1541,8 @@ CUE VaultCuesAfterThieves[] = {
 
 #include "shared/vault_door_metatiles.c"
 
-// How long an unused drifting sprite lasts before it is released: about 120 ticks, or about 40.
+// How long an unused drifting sprite lasts before it is released: about 120
+// ticks, or about 40.
 Sint32 VaultDriftScriptA[] = {
     SC_WAIT(1),
     SC_LOOP(118, SC_TOP),

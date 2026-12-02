@@ -1,15 +1,18 @@
-// Characters rendered into tiles, string widths and number formatting. Part of window.c.
+// Characters rendered into tiles, string widths and number formatting. Part of
+// window.c.
 
-// mnTextDrawGlyphPair draws its glyphs into a buffer of one byte per pixel (syDecompressBitRuns
-// writes a glyph's rows there in a colour), in rows 16 bytes apart, then packs its top 16 rows into
-// 4bpp tiles. A glyph is drawn from row 2, its shadow a pixel right of and below it, and a kana's
-// mark at the top right.
+// mnTextDrawGlyphPair draws its glyphs into a buffer of one byte per pixel
+// (syDecompressBitRuns writes a glyph's rows there in a colour), in rows 16
+// bytes apart, then packs its top 16 rows into 4bpp tiles. A glyph is drawn
+// from row 2, its shadow a pixel right of and below it, and a kana's mark at
+// the top right.
 #define GLYPH_BUFFER_WIDTH      16
 #define GLYPH_PIXEL(x, y)       ((y) * GLYPH_BUFFER_WIDTH + (x))
 // The pixels across a tile, which the packing reads a row at a time.
 #define GLYPH_TILE_WIDTH        8
 
-// The first character of a pair, in the low byte of its code, and the second, in bits 8 to 23.
+// The first character of a pair, in the low byte of its code, and the second,
+// in bits 8 to 23.
 #define GLYPH_PAIR_FIRST(code)  ((code) & 0xff)
 #define GLYPH_PAIR_SECOND(code) (((code) << 8) >> 16)
 
@@ -22,9 +25,10 @@
 #define GLYPH_SHADOW_COLOR      1
 
 #if LANGUAGE != LANGUAGE_JAPANESE
-// Draws a character, and a second one when the code carries it in bits 8 to 15, into a 16x16-pixel
-// cell of four 4bpp tiles at out: in the text colour over a shadow, or outlined in
-// TEXT_STYLE_OUTLINED. Returns the pixels the pair takes.
+// Draws a character, and a second one when the code carries it in bits 8 to 15,
+// into a 16x16-pixel cell of four 4bpp tiles at out: in the text colour over a
+// shadow, or outlined in TEXT_STYLE_OUTLINED. Returns the pixels the pair
+// takes.
 Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
 {
     // 24 rows, of which the top 16 are packed.
@@ -62,8 +66,8 @@ Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
     glyph      = firstIndex * sizeof(GLYPH) + (const Uint8 *)FontGlyphs;
     width      = ((const GLYPH *)glyph)->width;
     glyph      = (const Uint8 *)((const GLYPH *)glyph)->rows;
-    // Outlined text is the glyph drawn twice a pixel apart, over its shadow drawn the same way: one
-    // pixel wider.
+    // Outlined text is the glyph drawn twice a pixel apart, over its shadow
+    // drawn the same way: one pixel wider.
     if (state->outline == TEXT_STYLE_OUTLINED)
     {
         syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 3), shadowColour);
@@ -81,11 +85,12 @@ Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
     if ((Uint16)secondIndex != 0)
     {
 #    if FIX_POINTER_OUTSIDE_OBJECT
-        // Form only the actual glyph address: &glyphs[-TEXT_SPACE] is already outside the array
-        // before the later byte offset is added.
+        // Form only the actual glyph address: &glyphs[-TEXT_SPACE] is already
+        // outside the array before the later byte offset is added.
         glyph = (const Uint8 *)&FontGlyphs[(Uint16)secondIndex - TEXT_SPACE];
 #    else
-        glyph = (const Uint8 *)&FontGlyphs[-TEXT_SPACE] + ((Uint16)secondIndex << 5);
+        glyph = (const Uint8 *)&FontGlyphs[-TEXT_SPACE]
+              + ((Uint16)secondIndex << 5);
 #    endif
         secondWidth  = *(const Uint16 *)glyph;
         glyph       += 2;
@@ -111,9 +116,9 @@ Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
     }
 
 #else
-// Draws a character into a 16x16-pixel cell of four 4bpp tiles at out: in the text colour over a
-// shadow, or outlined in TEXT_STYLE_OUTLINED, with the kana mark in the code's top two bits above
-// its top right. Returns its width.
+// Draws a character into a 16x16-pixel cell of four 4bpp tiles at out: in the
+// text colour over a shadow, or outlined in TEXT_STYLE_OUTLINED, with the kana
+// mark in the code's top two bits above its top right. Returns its width.
 Sint32 mnTextDrawGlyphPair(Uint32 code, Uint32 *out)
 {
     Uint8        pixels[GLYPH_BUFFER_WIDTH * GLYPH_BUFFER_WIDTH];
@@ -136,7 +141,8 @@ Sint32 mnTextDrawGlyphPair(Uint32 code, Uint32 *out)
     markCode  = FontMarkGlyphCodes[code >> TEXT_CODE_MARK_SHIFT];
     if (markCode != 0)
         markGlyph = (const Uint8 *)((const GLYPH *)((const Uint8 *)FontGlyphs
-                                                    + (markCode - TEXT_SPACE) * sizeof(GLYPH)))
+                                                    + (markCode - TEXT_SPACE)
+                                                          * sizeof(GLYPH)))
                         ->rows;
     code &= (1 << TEXT_CODE_MARK_SHIFT) - 1;
     if (code <= TEXT_LAST_FONT_CODE)
@@ -147,7 +153,8 @@ Sint32 mnTextDrawGlyphPair(Uint32 code, Uint32 *out)
     }
     else
     {
-        glyph = FontKanjiGlyphs + (code - (TEXT_LAST_FONT_CODE + 1)) * KANJI_GLYPH_SIZE;
+        glyph = FontKanjiGlyphs
+              + (code - (TEXT_LAST_FONT_CODE + 1)) * KANJI_GLYPH_SIZE;
         width = KANJI_WIDTH;
     }
     syWordsClear(pixels, sizeof(pixels));
@@ -167,8 +174,10 @@ Sint32 mnTextDrawGlyphPair(Uint32 code, Uint32 *out)
         syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(2, 3), shadowColour);
         if (markGlyph != 0)
         {
-            syDecompressBitRuns(markGlyph, pixels + GLYPH_PIXEL(8, 1), shadowColour);
-            syDecompressBitRuns(markGlyph, pixels + GLYPH_PIXEL(9, 1), shadowColour);
+            syDecompressBitRuns(
+                markGlyph, pixels + GLYPH_PIXEL(8, 1), shadowColour);
+            syDecompressBitRuns(
+                markGlyph, pixels + GLYPH_PIXEL(9, 1), shadowColour);
         }
         syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(0, 2), colour);
         syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 2), colour);
@@ -184,7 +193,8 @@ Sint32 mnTextDrawGlyphPair(Uint32 code, Uint32 *out)
     {
         syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 3), shadowColour);
         if (markGlyph != 0)
-            syDecompressBitRuns(markGlyph, pixels + GLYPH_PIXEL(8, 1), shadowColour);
+            syDecompressBitRuns(
+                markGlyph, pixels + GLYPH_PIXEL(8, 1), shadowColour);
         syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(0, 2), colour);
         if (markGlyph != 0)
         {
@@ -194,9 +204,9 @@ Sint32 mnTextDrawGlyphPair(Uint32 code, Uint32 *out)
     }
 #endif
 
-    // Pack either font into four tiles, left to right and then down, with the leftmost pixel in the
-    // low nibble: each tile row is read right to left, so the next starts a buffer row on and a
-    // tile's width back.
+    // Pack either font into four tiles, left to right and then down, with the
+    // leftmost pixel in the low nibble: each tile row is read right to left, so
+    // the next starts a buffer row on and a tile's width back.
     pixel   = pixels + GLYPH_TILE_WIDTH - 1;
     tileRow = 0;
     do
@@ -208,7 +218,8 @@ Sint32 mnTextDrawGlyphPair(Uint32 code, Uint32 *out)
             do
             {
                 tileLine = 0;
-                for (pixelsLeft = 0; pixelsLeft < GLYPH_TILE_WIDTH; pixelsLeft++)
+                for (pixelsLeft = 0; pixelsLeft < GLYPH_TILE_WIDTH;
+                     pixelsLeft++)
                 {
                     tileLine = (tileLine << 4) + *pixel--;
                 }
@@ -228,11 +239,12 @@ Sint32 mnTextDrawGlyphPair(Uint32 code, Uint32 *out)
 }
 
 // The main font's glyph n, counted from the space character.
-#define FONT_GLYPH(n) ((const GLYPH *)((n) * sizeof(GLYPH) + (const Uint8 *)FontGlyphs))
+#define FONT_GLYPH(n)                                                          \
+    ((const GLYPH *)((n) * sizeof(GLYPH) + (const Uint8 *)FontGlyphs))
 
-// Returns the width in pixels of a zero-terminated string of 16-bit character codes: 4 for a space,
-// and for other codes up to TEXT_LAST_FONT_CODE the font width, but nothing for the kana marks; 10
-// for a kanji (any code above it).
+// Returns the width in pixels of a zero-terminated string of 16-bit character
+// codes: 4 for a space, and for other codes up to TEXT_LAST_FONT_CODE the font
+// width, but nothing for the kana marks; 10 for a kanji (any code above it).
 Sint32 mnTextGetWideStringWidth(Uint16 *text)
 {
     Sint32  width;
@@ -254,8 +266,8 @@ Sint32 mnTextGetWideStringWidth(Uint16 *text)
         else if (code <= TEXT_LAST_FONT_CODE)
         {
 #if WIDE_STRING_FIXED_WIDTH
-            // From the German release on, every font code counts as 10 pixels, and the codes above
-            // them as nothing.
+            // From the German release on, every font code counts as 10 pixels,
+            // and the codes above them as nothing.
             width += 10;
 #else
             glyphIndex = code - TEXT_MARK_VOICED;
@@ -277,10 +289,13 @@ Sint32 mnTextGetWideStringWidth(Uint16 *text)
     return width;
 }
 
-// Draws a zero-terminated string of 16-bit character codes into a text canvas window at pixel (x,
-// y), running its colour, outline, line spacing and new line codes; other control codes are skipped
-// with their arguments.
-void mnTextDrawWideStringAtOffset(Uint16 *text, WINDOW *window, Sint32 x, Sint32 y)
+// Draws a zero-terminated string of 16-bit character codes into a text canvas
+// window at pixel (x, y), running its colour, outline, line spacing and new
+// line codes; other control codes are skipped with their arguments.
+void mnTextDrawWideStringAtOffset(Uint16 *text,
+                                  WINDOW *window,
+                                  Sint32  x,
+                                  Sint32  y)
 {
     WIN_STATE *state;
     Uint32     code;
@@ -296,7 +311,7 @@ void mnTextDrawWideStringAtOffset(Uint16 *text, WINDOW *window, Sint32 x, Sint32
     {
         text                              = state->textBuf;
         state->textBuf[state->textBufEnd] = code;
-        state->textBufEnd                 = (state->textBufEnd + 1) & TEXT_BUFFER_MASK;
+        state->textBufEnd = (state->textBufEnd + 1) & TEXT_BUFFER_MASK;
     }
 #if LANGUAGE != LANGUAGE_JAPANESE
     for (;;)
@@ -311,8 +326,8 @@ void mnTextDrawWideStringAtOffset(Uint16 *text, WINDOW *window, Sint32 x, Sint32
         if (code == 0)
             break;
 #endif
-        // Colour, style, line spacing and new lines take effect; the other control codes are
-        // skipped with their operands.
+        // Colour, style, line spacing and new lines take effect; the other
+        // control codes are skipped with their operands.
         if (code <= TEXT_END_ALT)
         {
             switch (code)
@@ -334,7 +349,7 @@ void mnTextDrawWideStringAtOffset(Uint16 *text, WINDOW *window, Sint32 x, Sint32
                     x  = lineStartX;
                     y += TEXT_LINE_HEIGHT;
                     break;
-                case TEXT_UNUSED_14:
+                case TEXT_UNUSED_14       :
                 case TEXT_WINDOW_ANIMATION:
                 case TEXT_ACTOR_NAME_START:
                     text++;
@@ -404,11 +419,13 @@ void mnTextDrawWideStringAtOffset(Uint16 *text, WINDOW *window, Sint32 x, Sint32
     }
 }
 
-// Unused: draws a string of 16-bit character codes as tiles in a window at tile (offsetX, offsetY)
-// of its interior, as mnTextDrawMessageAsTiles draws a message; a NULL string draws the decoded
-// text in WIN_STATE.textBuf.
-UNUSED void
-mnTextDrawWideStringAsTiles(Uint16 *buf, const WINDOW *window, Sint32 offsetX, Sint32 offsetY)
+// Unused: draws a string of 16-bit character codes as tiles in a window at tile
+// (offsetX, offsetY) of its interior, as mnTextDrawMessageAsTiles draws a
+// message; a NULL string draws the decoded text in WIN_STATE.textBuf.
+UNUSED void mnTextDrawWideStringAsTiles(Uint16       *buf,
+                                        const WINDOW *window,
+                                        Sint32        offsetX,
+                                        Sint32        offsetY)
 {
     WIN_STATE *state = WINDOW_STATE;
     Uint32     cell;
@@ -417,7 +434,7 @@ mnTextDrawWideStringAsTiles(Uint16 *buf, const WINDOW *window, Sint32 offsetX, S
     {
         buf                               = state->textBuf;
         state->textBuf[state->textBufEnd] = 0;
-        state->textBufEnd                 = (state->textBufEnd + 1) & TEXT_BUFFER_MASK;
+        state->textBufEnd = (state->textBufEnd + 1) & TEXT_BUFFER_MASK;
     }
 
     cell = ((window->y + offsetY + 1) << 5) + (window->x + offsetX) + 1;
@@ -431,14 +448,18 @@ mnTextDrawWideStringAsTiles(Uint16 *buf, const WINDOW *window, Sint32 offsetX, S
         dest  = (Sint32)WINDOW_TILEMAP_VRAM + cell;
         src   = (Sint32)state->tilemap + cell;
 
-        mnTextDrawStringAsTiles(buf, (Uint16 *)src, (Uint16 *)dest, (Sint32)WINDOW_TILEMAP_VRAM);
+        mnTextDrawStringAsTiles(
+            buf, (Uint16 *)src, (Uint16 *)dest, (Sint32)WINDOW_TILEMAP_VRAM);
     }
 }
 
-// Draws a zero-terminated string of 16-bit character codes into a window's tilemap at tile (x, y)
-// of its interior, one tile per character, skipping control codes; a NULL text draws the decoded
-// text in WIN_STATE.textBuf.
-void mnTextDrawWideStringInWindow(Sint16 *text, WINDOW *window, Sint32 x, Sint32 y)
+// Draws a zero-terminated string of 16-bit character codes into a window's
+// tilemap at tile (x, y) of its interior, one tile per character, skipping
+// control codes; a NULL text draws the decoded text in WIN_STATE.textBuf.
+void mnTextDrawWideStringInWindow(Sint16 *text,
+                                  WINDOW *window,
+                                  Sint32  x,
+                                  Sint32  y)
 {
     WIN_STATE *state;
     Uint16     code;
@@ -450,7 +471,7 @@ void mnTextDrawWideStringInWindow(Sint16 *text, WINDOW *window, Sint32 x, Sint32
     {
         text                              = state->textBuf;
         state->textBuf[state->textBufEnd] = 0;
-        state->textBufEnd                 = (state->textBufEnd + 1) & TEXT_BUFFER_MASK;
+        state->textBufEnd = (state->textBufEnd + 1) & TEXT_BUFFER_MASK;
     }
     code = *text++;
     if (code != 0)
@@ -464,17 +485,17 @@ void mnTextDrawWideStringInWindow(Sint16 *text, WINDOW *window, Sint32 x, Sint32
                         x = lineStartX;
                         y++;
                         break;
-                    case TEXT_UNUSED_14:
+                    case TEXT_UNUSED_14       :
                     case TEXT_WINDOW_ANIMATION:
                     case TEXT_ACTOR_NAME_START:
                         text++;
                         // Skip the second operand too. Fall through.
-                    case TEXT_RESET_STYLE:
-                    case TEXT_COLOR:
-                    case TEXT_STYLE:
+                    case TEXT_RESET_STYLE :
+                    case TEXT_COLOR       :
+                    case TEXT_STYLE       :
                     case TEXT_LINE_SPACING:
-                    case TEXT_UNUSED_11:
-                    case TEXT_UNUSED_12:
+                    case TEXT_UNUSED_11   :
+                    case TEXT_UNUSED_12   :
                     case TEXT_ACTOR_NAME:
 #if LANGUAGE != LANGUAGE_JAPANESE
                     case TEXT_ARTICLE_CLASS:
@@ -486,8 +507,8 @@ void mnTextDrawWideStringInWindow(Sint16 *text, WINDOW *window, Sint32 x, Sint32
             else
             {
                 mnWindowPutGlyph(window, code, x, y, GLYPH_DRAW_CHARACTER);
-#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH     \
-    || LANGUAGE == LANGUAGE_ITALIAN
+#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH                \
+    || LANGUAGE == LANGUAGE_FRENCH || LANGUAGE == LANGUAGE_ITALIAN
                 x++;
 #else
                 // The kana marks share a tile.
@@ -503,9 +524,10 @@ void mnTextDrawWideStringInWindow(Sint16 *text, WINDOW *window, Sint32 x, Sint32
 // The digits mnStringFormatNumber writes, in buffer[1] to [12].
 #define NUMBER_DIGITS 12
 
-// Writes `input` as decimal text into `buf` (NUMBER_DIGITS + 2 bytes) and returns where the text
-// starts: with `width` 0, the number alone with its minus sign; otherwise its last `width`
-// characters, right-aligned in spaces, with no sign.
+// Writes `input` as decimal text into `buf` (NUMBER_DIGITS + 2 bytes) and
+// returns where the text starts: with `width` 0, the number alone with its
+// minus sign; otherwise its last `width` characters, right-aligned in spaces,
+// with no sign.
 Uint8 *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width)
 {
     Sint32 offset;
@@ -525,8 +547,8 @@ Uint8 *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width)
         value = 0U - value;
     }
 
-    // The digits, then spaces for the leading zeros (the last digit stays) and the sign in front;
-    // the byte after them ends the text.
+    // The digits, then spaces for the leading zeros (the last digit stays) and
+    // the sign in front; the byte after them ends the text.
     buf[0] = ' ';
     for (offset = NUMBER_DIGITS; offset != 0; offset--)
     {

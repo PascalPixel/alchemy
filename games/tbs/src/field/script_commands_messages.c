@@ -1,18 +1,20 @@
-// The scene scripts' speech: a message window opened beside the actor who speaks, with the
-// speaker's portrait, a yes-or-no question, two speakers at once, and the speaker's voice. Part of
-// script_commands.c.
+// The scene scripts' speech: a message window opened beside the actor who
+// speaks, with the speaker's portrait, a yes-or-no question, two speakers at
+// once, and the speaker's voice. Part of script_commands.c.
 
 #include "script_commands_internal.h"
 
 // fdMessageSetVoiceFromActor's actor id for no voice: it clears the voice.
 #define MESSAGE_VOICE_NONE    0x80000000
 
-// mnPortraitOpenWindow's window is 5 tiles square, and a tile wider under Mind Read.
+// mnPortraitOpenWindow's window is 5 tiles square, and a tile wider under Mind
+// Read.
 #define PORTRAIT_WINDOW_TILES 5
 
-// Opens the script's current message in a speech window next to the speaking actor, with the
-// speaker's portrait beside it when it has one, and moves on to the next message. speaker is the
-// actor id with SPEAKER_ bits above it; the script's flags argument is not read.
+// Opens the script's current message in a speech window next to the speaking
+// actor, with the speaker's portrait beside it when it has one, and moves on to
+// the next message. speaker is the actor id with SPEAKER_ bits above it; the
+// script's flags argument is not read.
 WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
 {
     WIN_STATE   *windowState;
@@ -91,7 +93,8 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
             }
             else
             {
-                if (fdActorGetScreenPos(MainRoutineStateWork.leaderActorId, pos) != -1)
+                if (fdActorGetScreenPos(MainRoutineStateWork.leaderActorId, pos)
+                    != -1)
                     found = 1;
                 else
                     found = 0;
@@ -100,8 +103,8 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
             }
         }
 
-        // Place the message above or below the speaker, or mid-screen when the speaker is not on
-        // screen.
+        // Place the message above or below the speaker, or mid-screen when the
+        // speaker is not on screen.
         if (!found)
         {
             left = DISPLAY_TILE_WIDTH / 2;
@@ -111,7 +114,8 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
         {
             left = 0;
             top  = 0;
-            mnTextGetMessageSizeAllPagesStub(msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
+            mnTextGetMessageSizeAllPagesStub(
+                msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
             left = x - width / 2;
             if (flags & SPEAKER_WINDOW_ABOVE)
                 top = y - height - 1;
@@ -121,9 +125,10 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
                 top = y + 4;
         }
 
-        // Place the portrait beside the speaker, on the side with more room, its window kept on
-        // screen: portraitReach is the window's width less one, and under Mind Read
-        // mnPortraitOpenWindow makes the window a tile wider, 6 by 5.
+        // Place the portrait beside the speaker, on the side with more room,
+        // its window kept on screen: portraitReach is the window's width less
+        // one, and under Mind Read mnPortraitOpenWindow makes the window a tile
+        // wider, 6 by 5.
         if (windowState->mindRead != 0)
             portraitReach = PORTRAIT_WINDOW_TILES;
         column = x;
@@ -152,13 +157,15 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
                 column = x - portraitReach - 2;
         }
 
-        // A speaker with a portrait: put the portrait just above or below the message, within the
-        // screen's rows, and grow the message to the portrait's height.
+        // A speaker with a portrait: put the portrait just above or below the
+        // message, within the screen's rows, and grow the message to the
+        // portrait's height.
 #if SPEECH_WINDOW_ANCHOR_FOLLOWS_PORTRAIT
         found = mnPortraitGetForSpeakerStub(sprite);
         if (found != -1)
         {
-            mnTextGetMessageSizeAllPagesStub(msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
+            mnTextGetMessageSizeAllPagesStub(
+                msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
             msg = -1;
             if (top > y)
                 portraitTop = top - PORTRAIT_WINDOW_TILES;
@@ -166,13 +173,15 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
                 portraitTop = top + height;
             if (portraitTop < 0)
                 portraitTop = top + height;
-            else if (portraitTop + PORTRAIT_WINDOW_TILES > DISPLAY_TILE_HEIGHT - 1)
+            else if (portraitTop + PORTRAIT_WINDOW_TILES
+                     > DISPLAY_TILE_HEIGHT - 1)
                 portraitTop = top - PORTRAIT_WINDOW_TILES;
             if (top < portraitTop)
             {
                 Sint32 lines = height;
 
-                mnTextGetMessageSizeStub(msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
+                mnTextGetMessageSizeStub(
+                    msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
                 msg       = -1;
                 extraRows = lines - height + 1;
             }
@@ -181,7 +190,8 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
         {
             Sint32 lines = height;
 
-            mnTextGetMessageSizeStub(msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
+            mnTextGetMessageSizeStub(
+                msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
             extraRows = lines - height + 1;
             msg       = found;
         }
@@ -190,7 +200,8 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
         found      = -1;
         if (portraitId != found)
         {
-            mnTextGetMessageSizeAllPagesStub(msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
+            mnTextGetMessageSizeAllPagesStub(
+                msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
             msg = found;
             if (top > y)
                 portraitTop = top - PORTRAIT_WINDOW_TILES;
@@ -198,14 +209,16 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
                 portraitTop = top + height;
             if (portraitTop < 0)
                 portraitTop = top + height;
-            else if (portraitTop + PORTRAIT_WINDOW_TILES > DISPLAY_TILE_HEIGHT - 1)
+            else if (portraitTop + PORTRAIT_WINDOW_TILES
+                     > DISPLAY_TILE_HEIGHT - 1)
                 portraitTop = top - PORTRAIT_WINDOW_TILES;
         }
         if (top < y)
         {
             Sint32 lines = height;
 
-            mnTextGetMessageSizeStub(msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
+            mnTextGetMessageSizeStub(
+                msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
             msg       = -1;
             extraRows = lines - height + 1;
         }
@@ -215,40 +228,47 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
         else if (column + portraitReach > DISPLAY_TILE_WIDTH - 1)
             column = DISPLAY_TILE_WIDTH - 1 - portraitReach;
 
-        // Open the message and the portrait, and wait until the text is typed out.
+        // Open the message and the portrait, and wait until the text is typed
+        // out.
         if (windowState->mindRead != 0)
         {
             sySynch(8);
             if (extraRows != 0)
-                window =
-                    mnMessageOpenWindowStub(msg,
-                                            left,
-                                            top + extraRows - 1,
-                                            MESSAGE_WINDOW_ANCHOR_BOTTOM | MESSAGE_WINDOW_UNREAD);
+                window = mnMessageOpenWindowStub(msg,
+                                                 left,
+                                                 top + extraRows - 1,
+                                                 MESSAGE_WINDOW_ANCHOR_BOTTOM
+                                                     | MESSAGE_WINDOW_UNREAD);
             else
-                window = mnMessageOpenWindowStub(msg, left, top, MESSAGE_WINDOW_UNREAD);
+                window = mnMessageOpenWindowStub(
+                    msg, left, top, MESSAGE_WINDOW_UNREAD);
         }
         else
         {
             Sint32 voice = fdSpeakerGetVoice(sprite);
 
             if (extraRows != 0)
+                window = mnMessageOpenWindowStub(
+                    msg,
+                    left,
+                    top + extraRows - 1,
+                    MESSAGE_WINDOW_VOICE(voice) | MESSAGE_WINDOW_ANCHOR_BOTTOM
+                        | MESSAGE_WINDOW_ZOOM);
+            else
                 window = mnMessageOpenWindowStub(msg,
                                                  left,
-                                                 top + extraRows - 1,
+                                                 top,
                                                  MESSAGE_WINDOW_VOICE(voice)
-                                                     | MESSAGE_WINDOW_ANCHOR_BOTTOM
                                                      | MESSAGE_WINDOW_ZOOM);
-            else
-                window = mnMessageOpenWindowStub(
-                    msg, left, top, MESSAGE_WINDOW_VOICE(voice) | MESSAGE_WINDOW_ZOOM);
         }
-        // DEAD: both arms open the same portrait behind a test of windowState->mindRead; the ROM
-        // keeps the test's load of mindRead.
+        // DEAD: both arms open the same portrait behind a test of
+        // windowState->mindRead; the ROM keeps the test's load of mindRead.
         if (windowState->mindRead != 0)
-            portrait = (Sint32)mnPortraitOpenWindowStub(sprite, 0, column, portraitTop);
+            portrait = (Sint32)mnPortraitOpenWindowStub(
+                sprite, 0, column, portraitTop);
         else
-            portrait = (Sint32)mnPortraitOpenWindowStub(sprite, 0, column, portraitTop);
+            portrait = (Sint32)mnPortraitOpenWindowStub(
+                sprite, 0, column, portraitTop);
         while (!mnMessageAllTypedStub())
             sySynch(1);
     }
@@ -258,8 +278,9 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
     return window;
 }
 
-// Opens the current message at actorId (fdMessageShowAtActor) and waits until it has been read and
-// its window has closed; the speaker's portrait is closed once the text is typed out.
+// Opens the current message at actorId (fdMessageShowAtActor) and waits until
+// it has been read and its window has closed; the speaker's portrait is closed
+// once the text is typed out.
 void fdScriptShowMessageAndWait(Sint32 actorId, Sint32 flags)
 {
     Sint32       member;
@@ -270,8 +291,8 @@ void fdScriptShowMessageAndWait(Sint32 actorId, Sint32 flags)
 
     ticks = 0;
     sySynch(1);
-    // A party member the scene does not place has its portrait under its character id, as
-    // fdMessageShowAtActor opened it.
+    // A party member the scene does not place has its portrait under its
+    // character id, as fdMessageShowAtActor opened it.
     sprite = fdActorGetSpriteById(actorId);
     if (actorId < ACTOR_FIRST_PLACED)
     {
@@ -290,11 +311,11 @@ void fdScriptShowMessageAndWait(Sint32 actorId, Sint32 flags)
         {
             sySynch(1);
             ticks++;
-            // After 600 ticks, or at once with Select, L, R and A held, the windows whose text is
-            // typed out close.
+            // After 600 ticks, or at once with Select, L, R and A held, the
+            // windows whose text is typed out close.
             if (ticks > 600
-                || ((PerData & KEY_SELECT) && (PerData & KEY_R) && (PerData & KEY_L)
-                    && (PerData & KEY_A)))
+                || ((PerData & KEY_SELECT) && (PerData & KEY_R)
+                    && (PerData & KEY_L) && (PerData & KEY_A)))
             {
                 mnMessageCloseFinishedWindowsStub();
             }
@@ -311,8 +332,8 @@ void fdScriptShowMessageThenWait(Sint32 actorId, Sint32 flags, Sint32 ticks)
     fdScriptWait(ticks);
 }
 
-// Opens the question at actorId, lets the leader answer, then shows the next message for yes or the
-// one after it for no.
+// Opens the question at actorId, lets the leader answer, then shows the next
+// message for yes or the one after it for no.
 Sint32 fdScriptAskYesNoAndShowResponse(Sint32 actorId, Sint32 flags)
 {
     Sint32              answer;
@@ -337,26 +358,28 @@ Sint32 fdScriptAskYesNoAndShowResponse(Sint32 actorId, Sint32 flags)
     return answer;
 }
 
-// Unused: an empty callback, reached only through a bare stub in engine_stubs.s.
+// Unused: an empty callback, reached only through a bare stub in
+// engine_stubs.s.
 void fdScriptNoOperationCallback(void)
 {
 }
 
-// fdScriptShowSpeakerMessage and fdScriptShowMessageAtPos move a position MESSAGE_POSITION_SHIFT
-// away from the middle row of a MESSAGE_POSITION_WIDTH by MESSAGE_POSITION_HEIGHT area, larger than
-// the 240 by 160 screen, and hold it MESSAGE_POSITION_MARGIN_X and MESSAGE_POSITION_MARGIN_Y inside
-// the area.
+// fdScriptShowSpeakerMessage and fdScriptShowMessageAtPos move a position
+// MESSAGE_POSITION_SHIFT away from the middle row of a MESSAGE_POSITION_WIDTH
+// by MESSAGE_POSITION_HEIGHT area, larger than the 240 by 160 screen, and hold
+// it MESSAGE_POSITION_MARGIN_X and MESSAGE_POSITION_MARGIN_Y inside the area.
 #define MESSAGE_POSITION_WIDTH    320
 #define MESSAGE_POSITION_HEIGHT   240
 #define MESSAGE_POSITION_MARGIN_X 8
 #define MESSAGE_POSITION_MARGIN_Y 20
 #define MESSAGE_POSITION_SHIFT    32
 
-// Unused: reached only through a bare stub in field/engine_stubs.s, which has no symbol, so no code
-// can call it. It would record the speaker, open the message near it and wait unless
-// fast-forwarding, then advance the message index. It places the message as
-// fdScriptShowMessageAtPos does, before passing the position to a window function that takes tiles;
-// with no caller, the units it expected can't be told.
+// Unused: reached only through a bare stub in field/engine_stubs.s, which has
+// no symbol, so no code can call it. It would record the speaker, open the
+// message near it and wait unless fast-forwarding, then advance the message
+// index. It places the message as fdScriptShowMessageAtPos does, before passing
+// the position to a window function that takes tiles; with no caller, the units
+// it expected can't be told.
 void fdScriptShowSpeakerMessage(Sint32 speaker)
 {
     // BUG: the lookup's result is discarded, and pos is left unset.
@@ -373,8 +396,8 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
 
     speaker            &= SPEAKER_ACTOR_MASK;
 #if FIX_UNINITIALIZED_READ
-    // Only the actor slots hold actor pointers; fdActorLookup's legacy range also exposes the
-    // script fields after them.
+    // Only the actor slots hold actor pointers; fdActorLookup's legacy range
+    // also exposes the script fields after them.
     if ((Uint32)speaker < sizeof(state->actors) / sizeof(state->actors[0]))
         actor = fdActorLookup(speaker);
     else
@@ -393,7 +416,9 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
         {
             if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
                 positionFound =
-                    syConvert3Dto2D((const Uint8 *)actor + offsetof(ACTOR, x), pos) != 0;
+                    syConvert3Dto2D((const Uint8 *)actor + offsetof(ACTOR, x),
+                                    pos)
+                    != 0;
             else
                 positionFound = fdActorGetScreenPos(speaker, pos) != -1;
         }
@@ -413,14 +438,18 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
                 windowY += MESSAGE_POSITION_SHIFT;
             else
                 windowY -= MESSAGE_POSITION_SHIFT;
-            windowX = windowX < MESSAGE_POSITION_MARGIN_X ? MESSAGE_POSITION_MARGIN_X : windowX;
+            windowX = windowX < MESSAGE_POSITION_MARGIN_X
+                        ? MESSAGE_POSITION_MARGIN_X
+                        : windowX;
             if (windowX > MESSAGE_POSITION_WIDTH - MESSAGE_POSITION_MARGIN_X)
                 windowX = MESSAGE_POSITION_WIDTH - MESSAGE_POSITION_MARGIN_X;
-            windowY = windowY < MESSAGE_POSITION_MARGIN_Y ? MESSAGE_POSITION_MARGIN_Y : windowY;
+            windowY = windowY < MESSAGE_POSITION_MARGIN_Y
+                        ? MESSAGE_POSITION_MARGIN_Y
+                        : windowY;
             if (windowY > MESSAGE_POSITION_HEIGHT - MESSAGE_POSITION_MARGIN_Y)
                 windowY = MESSAGE_POSITION_HEIGHT - MESSAGE_POSITION_MARGIN_Y;
-            window =
-                (Sint32)mnMessageOpenWindowStub(state->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
+            window = (Sint32)mnMessageOpenWindowStub(
+                state->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
             state->msgWindow = window;
             while (mnWindowIsClosedStub((WINDOW *)window) == 0)
                 sySynch(1);
@@ -429,17 +458,24 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
     state->msg++;
 }
 
-// Unused: reached only through a bare stub in engine_stubs.s; forwards its arguments to
-// fdScriptShowMessageAtPos.
-void fdScriptForwardShowMessageAtPos(Sint32 unusedA, Sint32 unusedB, Sint32 x, Sint32 y)
+// Unused: reached only through a bare stub in engine_stubs.s; forwards its
+// arguments to fdScriptShowMessageAtPos.
+void fdScriptForwardShowMessageAtPos(Sint32 unusedA,
+                                     Sint32 unusedB,
+                                     Sint32 x,
+                                     Sint32 y)
 {
     fdScriptShowMessageAtPos(unusedA, unusedB, x, y);
 }
 
-// Unused: reached only through a bare stub in engine_stubs.s. It would open the script's message at
-// (x, y), moved and held as MESSAGE_POSITION_WIDTH says, wait for it and advance the message index;
-// its units are as unknown as fdScriptShowSpeakerMessage's.
-void fdScriptShowMessageAtPos(Sint32 unusedA, Sint32 unusedB, Sint32 x, Sint32 y)
+// Unused: reached only through a bare stub in engine_stubs.s. It would open the
+// script's message at (x, y), moved and held as MESSAGE_POSITION_WIDTH says,
+// wait for it and advance the message index; its units are as unknown as
+// fdScriptShowSpeakerMessage's.
+void fdScriptShowMessageAtPos(Sint32 unusedA,
+                              Sint32 unusedB,
+                              Sint32 x,
+                              Sint32 y)
 {
     FIELD_STATE *state   = FieldStateWork;
     Sint32       windowY = y;
@@ -459,7 +495,8 @@ void fdScriptShowMessageAtPos(Sint32 unusedA, Sint32 unusedB, Sint32 x, Sint32 y
         windowX = MESSAGE_POSITION_WIDTH - MESSAGE_POSITION_MARGIN_X;
     CLAMP(windowY, minY, MESSAGE_POSITION_HEIGHT - MESSAGE_POSITION_MARGIN_Y);
 
-    window = (Sint32)mnMessageOpenWindowStub(state->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
+    window = (Sint32)mnMessageOpenWindowStub(
+        state->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
     while (mnWindowIsClosedStub((WINDOW *)window) == 0)
         sySynch(1);
     state->msg++;
@@ -475,8 +512,9 @@ void fdActorClosePortrait(Sint32 actorId)
         mnPortraitCloseWindowStub(sprite);
 }
 
-// Two actors speak at once, each message at its own (x, y) with its portrait at (portraitX,
-// portraitY), all in tiles. Waits for A, B, L or R, then closes both.
+// Two actors speak at once, each message at its own (x, y) with its portrait at
+// (portraitX, portraitY), all in tiles. Waits for A, B, L or R, then closes
+// both.
 void fdScriptShowTwoMessagesAndWait(Sint32 first,
                                     Sint32 firstX,
                                     Sint32 firstY,
@@ -495,11 +533,17 @@ void fdScriptShowTwoMessagesAndWait(Sint32 first,
     Sint32       secondWindow;
 
     firstWindow = (Sint32)mnMessageOpenWindowStub(
-        state->msg++, firstX, firstY, MESSAGE_WINDOW_VOICE(fdSpeakerGetVoice(firstSprite)));
+        state->msg++,
+        firstX,
+        firstY,
+        MESSAGE_WINDOW_VOICE(fdSpeakerGetVoice(firstSprite)));
     mnPortraitOpenWindowStub(firstSprite, 0, firstPortraitX, firstPortraitY);
 
     secondWindow = (Sint32)mnMessageOpenWindowStub(
-        state->msg++, secondX, secondY, MESSAGE_WINDOW_VOICE(fdSpeakerGetVoice(secondSprite)));
+        state->msg++,
+        secondX,
+        secondY,
+        MESSAGE_WINDOW_VOICE(fdSpeakerGetVoice(secondSprite)));
     mnPortraitOpenWindowStub(secondSprite, 0, secondPortraitX, secondPortraitY);
 
     while (mnMessageAllTypedStub() == 0)
@@ -523,8 +567,9 @@ void fdScriptShowTwoMessagesAndWait(Sint32 first,
     sySynch(1);
 }
 
-// Sets the voice of the messages that follow to that of actorId's sprite, at the rate the message
-// speed option picks (MessageSpeedVoiceRates); MESSAGE_VOICE_NONE clears it.
+// Sets the voice of the messages that follow to that of actorId's sprite, at
+// the rate the message speed option picks (MessageSpeedVoiceRates);
+// MESSAGE_VOICE_NONE clears it.
 void fdMessageSetVoiceFromActor(Sint32 actorId)
 {
     WIN_STATE *windowState = WINDOW_STATE;
@@ -538,8 +583,8 @@ void fdMessageSetVoiceFromActor(Sint32 actorId)
     }
     else
     {
-        voice                       = fdSpeakerGetVoice(fdActorGetSpriteById(actorId));
-        rate                        = MessageSpeedVoiceRates[MainRoutineStateWork.msgSpeed];
+        voice = fdSpeakerGetVoice(fdActorGetSpriteById(actorId));
+        rate  = MessageSpeedVoiceRates[MainRoutineStateWork.msgSpeed];
         windowState->voiceSound     = voice;
         windowState->voiceCountdown = rate;
     }

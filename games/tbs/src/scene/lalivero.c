@@ -1,28 +1,32 @@
-// Lalivero (SceneIdLalivero), the walled desert town by Babi Lighthouse, with a gate in its north
-// and south walls and a stone obelisk in a pool at its middle. Its houses, shops, inn and Sanctum
-// are timber_rooms_bc.c.
+// Lalivero (SceneIdLalivero), the walled desert town by Babi Lighthouse, with a
+// gate in its north and south walls and a stone obelisk in a pool at its
+// middle. Its houses, shops, inn and Sanctum are timber_rooms_bc.c.
 //
-// The story brings the party here twice, and the town's people and what answers the party change
-// with FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED, set at Venus Lighthouse's aerie.
+// The story brings the party here twice, and the town's people and what answers
+// the party change with FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED, set at Venus
+// Lighthouse's aerie.
 //
-// The first time, the party walks in through the south gate with Iodem and finds two of Tolbi's
-// soldiers lying beaten in the gateway (scLaliveroWatchWoundedSoldiers, once,
-// FLAG_LALIVERO_WOUNDED_SOLDIERS_SEEN). They tell Iodem that Sheba's captors went to the ruins
-// beneath Babi Lighthouse, with Faran after them. The townsfolk talk of Sheba, and the soldier at
-// the door of the shack in the north-west lets no one in.
+// The first time, the party walks in through the south gate with Iodem and
+// finds two of Tolbi's soldiers lying beaten in the gateway
+// (scLaliveroWatchWoundedSoldiers, once, FLAG_LALIVERO_WOUNDED_SOLDIERS_SEEN).
+// They tell Iodem that Sheba's captors went to the ruins beneath Babi
+// Lighthouse, with Faran after them. The townsfolk talk of Sheba, and the
+// soldier at the door of the shack in the north-west lets no one in.
 //
-// The second time, the party comes back from Venus Lighthouse into Faran's house in the south-west.
-// A few steps out of its door Garet stops Isaac, for Iodem asked them to wait; Iodem comes out,
-// talks of Lemuria and gives the party the Black Orb that sails Babi's ship
-// (scLaliveroIodemGivesBlackOrb, once, FLAG_IODEM_FAREWELL_SEEN). If the party saw the ship at
-// Idejima, they talk of it too (scLaliveroTalkAboutIdejimaShip). From then on the soldier at the
-// shack lets the party in (FLAG_LALIVERO_WHARF_OPEN), Garet turns Isaac back from the south gate,
-// and a sign and a wall close the north gate.
+// The second time, the party comes back from Venus Lighthouse into Faran's
+// house in the south-west. A few steps out of its door Garet stops Isaac, for
+// Iodem asked them to wait; Iodem comes out, talks of Lemuria and gives the
+// party the Black Orb that sails Babi's ship (scLaliveroIodemGivesBlackOrb,
+// once, FLAG_IODEM_FAREWELL_SEEN). If the party saw the ship at Idejima, they
+// talk of it too (scLaliveroTalkAboutIdejimaShip). From then on the soldier at
+// the shack lets the party in (FLAG_LALIVERO_WHARF_OPEN), Garet turns Isaac
+// back from the south gate, and a sign and a wall close the north gate.
 //
-// On both visits Torch, a Mars Djinni, waits on a roof until spoken to, and a jar, a stone pillar
-// and a chest hold a Water of Life, a Psy Crystal and a Warrior's Helm. Each door opens before
-// Isaac walks in, and the hatches in two of the flat roofs lead down into Faran's house and the
-// weapon and armor shop. Both gates lead out to the World Map.
+// On both visits Torch, a Mars Djinni, waits on a roof until spoken to, and a
+// jar, a stone pillar and a chest hold a Water of Life, a Psy Crystal and a
+// Warrior's Helm. Each door opens before Isaac walks in, and the hatches in two
+// of the flat roofs lead down into Faran's house and the weapon and armor shop.
+// Both gates lead out to the World Map.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -48,11 +52,12 @@ extern CUE            LaliveroCuesAfterLighthouse[];
 
 static void           scLaliveroTalkAboutIdejimaShip(void);
 
-// Entrances that set up the visit after Venus Lighthouse, the first as if the party had also seen
-// the ship at Idejima (FLAG_SAW_SHIP_AT_IDEJIMA). No exit leads to them and the entrance table has
-// no row for them (the aerie's exit leads into Faran's house,
-// TIMBER_ROOMS_C_FROM_VENUS_LIGHTHOUSE_AERIE). Only the debug scene selector, which exits to any
-// entrance from 0 to 99, reaches them.
+// Entrances that set up the visit after Venus Lighthouse, the first as if the
+// party had also seen the ship at Idejima (FLAG_SAW_SHIP_AT_IDEJIMA). No exit
+// leads to them and the entrance table has no row for them (the aerie's exit
+// leads into Faran's house, TIMBER_ROOMS_C_FROM_VENUS_LIGHTHOUSE_AERIE). Only
+// the debug scene selector, which exits to any entrance from 0 to 99, reaches
+// them.
 enum
 {
     LALIVERO_ENTRANCE_AFTER_LIGHTHOUSE         = 90,
@@ -60,73 +65,92 @@ enum
 };
 
 // The placed actors, numbered in the order of LaliveroActorPlacements.
-// LaliveroActorPlacementsAfterLighthouse, for the later visit, places the same people in the same
-// rows, then the sign and the Black Orb. Its rows for Garet, Ivan and Mia take their own actor ids
-// (fdScriptSpawnActorPlacements).
+// LaliveroActorPlacementsAfterLighthouse, for the later visit, places the same
+// people in the same rows, then the sign and the Black Orb. Its rows for Garet,
+// Ivan and Mia take their own actor ids (fdScriptSpawnActorPlacements).
 typedef enum LALIVERO_ACTOR_ID
 {
-    // Tolbi's soldiers, lying beaten in the street on the first visit. "Uhhnn... We were taken by
-    // surprise..." Later, "Ha ha! I thought they had done me in for sure, but I'm all better now."
-    ACTOR_WEST_SOLDIER = ACTOR_FIRST_PLACED,
-    // "They were terrible! We were no match..."
-    ACTOR_EAST_SOLDIER,
-    // A young man with brown hair who sobs for Sheba (LaliveroCryingScript). "Ohh... They took
-    // Sheba and headed for the ruins."
-    ACTOR_VILLAGER_THEY_TOOK_SHEBA,
-    // A woman with fair hair. "Sheba is our only hope. If something happens to her, Lalivero is
-    // finished." Later she asks whether the party is leaving Lalivero.
-    ACTOR_WOMAN_OUR_ONLY_HOPE,
-    // A man in a white turban. "This all happened because Tolbi took Sheba away from us..."
-    ACTOR_VILLAGER_BLAMING_TOLBI,
-    // A woman in a green dress. "Faran followed Sheba. I'm sure he'll rescue her."
-    ACTOR_WOMAN_TRUSTING_FARAN,
-    // An old man with a cane.
-    ACTOR_OLD_MAN_RUMBLING_WARNING,
-    // An old woman.
-    ACTOR_OLD_WOMAN_EARLIER_EARTHQUAKE,
-    // A small boy with fair hair. "If I were bigger, I would have saved Sheba myself!"
-    ACTOR_BOY_IF_I_WERE_BIGGER,
-    // A little girl with orange pigtails. "I bet Sheba can use her powers to escape them."
-    ACTOR_GIRL_SHEBAS_POWERS,
-    // A soldier who keeps the door to Babi's ship. "Babi's most precious belonging is kept here. No
-    // one may enter!"
-    ACTOR_WHARF_GUARD,
-    // Three plants, SPRITE_SPROUT, the sprout Growth grows at Alpine Crossing and Suhalla Gate.
-    // Here they stand half grown, block nothing and no cue answers them.
-    ACTOR_FIRST_PLANT,
-    // Placed off the map until needed.
-    ACTOR_IODEM = ACTOR_FIRST_PLACED + 14,
-    // Torch, a Mars Djinni, placed until it joins.
-    ACTOR_TORCH,
-    // Placed after Venus Lighthouse. "No trespassing. Danger beyond this point."
-    ACTOR_NORTH_EXIT_SIGN,
-    // The orb Iodem holds out, drawn from its item icon.
-    ACTOR_BLACK_ORB
+    ACTOR_WEST_SOLDIER = ACTOR_FIRST_PLACED, // Tolbi's soldiers, lying beaten
+                                             // in the street on the first
+                                             // visit. "Uhhnn... We were taken
+                                             // by surprise..." Later, "Ha ha! I
+                                             // thought they had done me in for
+                                             // sure, but I'm all better now."
+    ACTOR_EAST_SOLDIER,                      // "They were terrible! We were no
+                                             // match..."
+    ACTOR_VILLAGER_THEY_TOOK_SHEBA,          // A young man with brown hair who
+                                             // sobs for Sheba
+                                             // (LaliveroCryingScript). "Ohh...
+                                             // They took Sheba and headed for
+                                             // the ruins."
+    ACTOR_WOMAN_OUR_ONLY_HOPE,               // A woman with fair hair. "Sheba
+                                             // is our only hope. If something
+                                             // happens to her, Lalivero is
+                                             // finished." Later she asks
+                                             // whether the party is leaving
+                                             // Lalivero.
+    ACTOR_VILLAGER_BLAMING_TOLBI,            // A man in a white turban. "This
+                                             // all happened because Tolbi took
+                                             // Sheba away from us..."
+    ACTOR_WOMAN_TRUSTING_FARAN,              // A woman in a green dress. "Faran
+                                             // followed Sheba. I'm sure he'll
+                                             // rescue her."
+    ACTOR_OLD_MAN_RUMBLING_WARNING,          // An old man with a cane.
+    ACTOR_OLD_WOMAN_EARLIER_EARTHQUAKE,      // An old woman.
+    ACTOR_BOY_IF_I_WERE_BIGGER,              // A small boy with fair hair. "If
+                                             // I were bigger, I would have
+                                             // saved Sheba myself!"
+    ACTOR_GIRL_SHEBAS_POWERS,                // A little girl with orange
+                                             // pigtails. "I bet Sheba can use
+                                             // her powers to escape them."
+    ACTOR_WHARF_GUARD,                       // A soldier who keeps the door to
+                                             // Babi's ship. "Babi's most
+                                             // precious belonging is kept here.
+                                             // No one may enter!"
+    ACTOR_FIRST_PLANT,                       // Three plants, SPRITE_SPROUT, the
+                                             // sprout Growth grows at Alpine
+                                             // Crossing and Suhalla Gate. Here
+                                             // they stand half grown, block
+                                             // nothing and no cue answers them.
+    ACTOR_IODEM = ACTOR_FIRST_PLACED + 14,   // Placed off the map until needed.
+    ACTOR_TORCH,                             // Torch, a Mars Djinni, placed
+                                             // until it joins.
+    ACTOR_NORTH_EXIT_SIGN,                   // Placed after Venus Lighthouse.
+                                             // "No trespassing. Danger beyond
+                                             // this point."
+    ACTOR_BLACK_ORB                          // The orb Iodem holds out, drawn
+                                             // from its item icon.
 } LALIVERO_ACTOR_ID;
 
-// The metatiles of the town the scene gives a meaning of its own. Each door's and roof hatch's
-// metatile is the number of the exit it leads by.
+// The metatiles of the town the scene gives a meaning of its own. Each door's
+// and roof hatch's metatile is the number of the exit it leads by.
 typedef enum LALIVERO_METATILE_BEHAVIOR
 {
-    // The Sanctum's door, a gate two metatiles wide.
-    METATILE_BEHAVIOR_LALIVERO_SANCTUM_GATE         = LALIVERO_TO_TIMBER_ROOMS_B_NORTHEAST,
-    // Two metatiles a few steps from Faran's door, (6, 23) and (6, 24), where Garet stops Isaac for
-    // Iodem's farewell.
-    METATILE_BEHAVIOR_LALIVERO_OUTSIDE_FARANS_HOUSE = 50,
-    // The south gateway, metatiles (12, 25) to (18, 25), where after the farewell Garet turns Isaac
-    // back toward the ship.
-    METATILE_BEHAVIOR_LALIVERO_SOUTH_GATE           = 51
+    METATILE_BEHAVIOR_LALIVERO_SANCTUM_GATE =
+        LALIVERO_TO_TIMBER_ROOMS_B_NORTHEAST, // The Sanctum's door, a gate two
+                                              // metatiles wide.
+    METATILE_BEHAVIOR_LALIVERO_OUTSIDE_FARANS_HOUSE =
+        50,                                   // Two metatiles a few
+                                              // steps from Faran's
+                                              // door, (6, 23) and
+                                              // (6, 24), where Garet
+                                              // stops Isaac for
+                                              // Iodem's farewell.
+    // The south gateway, metatiles (12, 25) to (18, 25), where after the
+    // farewell Garet turns Isaac back toward the ship.
+    METATILE_BEHAVIOR_LALIVERO_SOUTH_GATE = 51
 } LALIVERO_METATILE_BEHAVIOR;
 
-// A metatile of the wall along the town's south edge (METATILE_BEHAVIOR_WALL), whose attributes
-// scInit copies onto metatiles the party may not cross.
+// A metatile of the wall along the town's south edge (METATILE_BEHAVIOR_WALL),
+// whose attributes scInit copies onto metatiles the party may not cross.
 enum
 {
     WALL_METATILE_X = 20,
     WALL_METATILE_Y = 23
 };
 
-// Talking to Torch, a Mars Djinni on a roof in Lalivero, makes it join the party, on either visit.
+// Talking to Torch, a Mars Djinni on a roof in Lalivero, makes it join the
+// party, on either visit.
 static void scLaliveroTalkToTorch(void)
 {
     fdDjinnJoinParty(ACTOR_TORCH, ELEMENT_MARS, DJINNI_INDEX(DJINNI_TORCH));
@@ -147,7 +171,8 @@ const Uint32 *scGetExits(void)
     return LaliveroExits;
 }
 
-// The townsfolk, who stand differently once the party is back from Venus Lighthouse.
+// The townsfolk, who stand differently once the party is back from Venus
+// Lighthouse.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED) != 0)
@@ -157,8 +182,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return LaliveroActorPlacements;
 }
 
-// On the first visit to Lalivero, the young man sobbing for Sheba stops to say she was taken to the
-// ruins, then turns away north and sobs again.
+// On the first visit to Lalivero, the young man sobbing for Sheba stops to say
+// she was taken to the ruins, then turns away north and sobs again.
 static void scLaliveroTalkToVillagerTheyTookSheba(Sint32 actorId)
 {
     fdActorGet(actorId)->scaleX = toFIXED(1);
@@ -171,8 +196,8 @@ static void scLaliveroTalkToVillagerTheyTookSheba(Sint32 actorId)
     fdActorSetScript(actorId, LaliveroCryingScript);
 }
 
-// After Venus Lighthouse, the fair-haired woman in Lalivero asks whether the party is leaving
-// Lalivero, and wishes it well either way.
+// After Venus Lighthouse, the fair-haired woman in Lalivero asks whether the
+// party is leaving Lalivero, and wishes it well either way.
 static void scLaliveroWomanAsksIfLeaving(Sint32 actorId)
 {
     Sint32 message = MsgLaliveroLeavingLalivero;
@@ -191,8 +216,9 @@ static void scLaliveroWomanAsksIfLeaving(Sint32 actorId)
     fdScriptShowMessage(actorId, 0);
 }
 
-// After Venus Lighthouse, the soldier at the door of the shack in the north-west of Lalivero says
-// he was told to let the party in, and steps aside west of the door (FLAG_LALIVERO_WHARF_OPEN).
+// After Venus Lighthouse, the soldier at the door of the shack in the
+// north-west of Lalivero says he was told to let the party in, and steps aside
+// west of the door (FLAG_LALIVERO_WHARF_OPEN).
 static void scLaliveroWharfGuardLetsPartyThrough(void)
 {
     gmFlagSet(FLAG_LALIVERO_WHARF_OPEN);
@@ -205,12 +231,13 @@ static void scLaliveroWharfGuardLetsPartyThrough(void)
     fdScriptWait(10);
 }
 
-// Walking north into one of Lalivero's doors opens it, or the Sanctum's gate, and Isaac walks in.
+// Walking north into one of Lalivero's doors opens it, or the Sanctum's gate,
+// and Isaac walks in.
 static void scLaliveroEnterDoor(void)
 {
-    Sint32 door                                 = FieldStateWork->stepCue;
-    Sint32 x                                    = LaliveroDoorMetatiles[door][0];
-    Sint32 y                                    = LaliveroDoorMetatiles[door][1];
+    Sint32 door = FieldStateWork->stepCue;
+    Sint32 x    = LaliveroDoorMetatiles[door][0];
+    Sint32 y    = LaliveroDoorMetatiles[door][1];
 
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = ACTOR_FALLS;
     sySoundPlay(SE_DOOR_OPEN);
@@ -229,8 +256,9 @@ static void scLaliveroEnterDoor(void)
     syImportScriptSetExitRequest(door);
 }
 
-// Stepping onto the hatch in the flat roof of Faran's house (metatile (6, 18)) or of the weapon and
-// armor shop (metatile (26, 15)) in Lalivero takes Isaac down inside.
+// Stepping onto the hatch in the flat roof of Faran's house (metatile (6, 18))
+// or of the weapon and armor shop (metatile (26, 15)) in Lalivero takes Isaac
+// down inside.
 static void scLaliveroEnterDoorway(void)
 {
     FIELD_STATE *state     = FieldStateWork;
@@ -241,9 +269,9 @@ static void scLaliveroEnterDoorway(void)
     syImportScriptSetExitRequest(exit);
 }
 
-// On the first visit to Lalivero, walking in through the south gate with Iodem, the party finds two
-// more of Tolbi's soldiers lying beaten in the gateway, who tell Iodem that Sheba's captors went to
-// the ruins beneath Babi Lighthouse.
+// On the first visit to Lalivero, walking in through the south gate with Iodem,
+// the party finds two more of Tolbi's soldiers lying beaten in the gateway, who
+// tell Iodem that Sheba's captors went to the ruins beneath Babi Lighthouse.
 static void scLaliveroWatchWoundedSoldiers(void)
 {
     ACTOR *leader;
@@ -453,7 +481,8 @@ static void scLaliveroWatchWoundedSoldiers(void)
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_IODEM, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_IODEM, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_IODEM);
     fdActorSetPos(ACTOR_IODEM, 0, 0);
@@ -461,10 +490,11 @@ static void scLaliveroWatchWoundedSoldiers(void)
     fdScriptEnd();
 }
 
-// After Venus Lighthouse, a few steps out of Faran's house in the south-west of Lalivero (metatiles
-// (6, 23) and (6, 24)), Garet stops Isaac, for Iodem asked them to wait. Iodem comes out of the
-// house, talks of Lemuria and of Babi's promise, and gives the party the Black Orb that sails
-// Babi's ship. Plays once.
+// After Venus Lighthouse, a few steps out of Faran's house in the south-west of
+// Lalivero (metatiles (6, 23) and (6, 24)), Garet stops Isaac, for Iodem asked
+// them to wait. Iodem comes out of the house, talks of Lemuria and of Babi's
+// promise, and gives the party the Black Orb that sails Babi's ship. Plays
+// once.
 static void scLaliveroIodemGivesBlackOrb(void)
 {
     ACTOR *leader;
@@ -472,7 +502,8 @@ static void scLaliveroIodemGivesBlackOrb(void)
     gmFlagSet(FLAG_IODEM_FAREWELL_SEEN);
     fdScriptStart();
     fdScriptSetMessageId(MsgLaliveroWhereGoingIsaacIodemAsked);
-    // Garet reminds the leader that Iodem asked them to wait; the answer picks Mia's reply.
+    // Garet reminds the leader that Iodem asked them to wait; the answer picks
+    // Mia's reply.
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 104, 376);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 0);
     scFieldActorLaunchFromLeader(ACTOR_GARET, -32, 0, FACING_EAST);
@@ -527,8 +558,8 @@ static void scLaliveroIodemGivesBlackOrb(void)
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_IODEM, FACING_SOUTH, 0);
     fdScriptWait(80);
-    // Iodem comes out: the door opens (metatiles 34, 0 drawn at 4, 18) and closes behind him
-    // (metatiles 32, 0).
+    // Iodem comes out: the door opens (metatiles 34, 0 drawn at 4, 18) and
+    // closes behind him (metatiles 32, 0).
     fdActorSetSpeed(ACTOR_IODEM, 0.8);
     fdActorGet(ACTOR_IODEM)->motionFlags = ACTOR_FALLS;
     fdActorSetSpritePriority(ACTOR_IODEM, 2);
@@ -665,7 +696,8 @@ static void scLaliveroIodemGivesBlackOrb(void)
     fdScriptWait(30);
     // "You will need it to sail Babi's ship."
     fdScriptShowMessage(ACTOR_IODEM, 0);
-    // Arriving through the aerie, the party also talks about the ship they saw at Idejima.
+    // Arriving through the aerie, the party also talks about the ship they saw
+    // at Idejima.
     if (gmFlagGet(FLAG_SAW_SHIP_AT_IDEJIMA) != 0)
     {
         scLaliveroTalkAboutIdejimaShip();
@@ -775,7 +807,8 @@ static void scLaliveroIodemGivesBlackOrb(void)
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_GARET, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_GARET, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_GARET);
     fdActorSetPos(ACTOR_GARET, 0, 0);
@@ -783,7 +816,8 @@ static void scLaliveroIodemGivesBlackOrb(void)
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_MIA, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_MIA, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_MIA);
     fdActorSetPos(ACTOR_MIA, 0, 0);
@@ -791,7 +825,8 @@ static void scLaliveroIodemGivesBlackOrb(void)
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_IVAN, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_IVAN, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_IVAN);
     fdActorSetPos(ACTOR_IVAN, 0, 0);
@@ -799,8 +834,9 @@ static void scLaliveroIodemGivesBlackOrb(void)
     fdScriptEnd();
 }
 
-// During Iodem's farewell, if the party saw the ship at Idejima, Iodem says it was not Babi's,
-// which is here in Lalivero, and Garet guesses it was Saturos's.
+// During Iodem's farewell, if the party saw the ship at Idejima, Iodem says it
+// was not Babi's, which is here in Lalivero, and Garet guesses it was
+// Saturos's.
 static void scLaliveroTalkAboutIdejimaShip(void)
 {
     fdScriptSetMessageId(MsgLaliveroThoughtShipWeSawAt);
@@ -849,8 +885,9 @@ static void scLaliveroTalkAboutIdejimaShip(void)
     fdScriptShowMessage(ACTOR_IVAN, 0);
 }
 
-// After Iodem's farewell, walking out through Lalivero's south gate (metatiles (12, 25) to (18,
-// 25)) makes Garet ask whether they are not taking Babi's ship, and Isaac steps back into town.
+// After Iodem's farewell, walking out through Lalivero's south gate (metatiles
+// (12, 25) to (18, 25)) makes Garet ask whether they are not taking Babi's
+// ship, and Isaac steps back into town.
 static void scLaliveroTurnBackToTheShip(void)
 {
     fdScriptStart();
@@ -861,8 +898,8 @@ static void scLaliveroTurnBackToTheShip(void)
     fdScriptEnd();
 }
 
-// What the party can talk to, touch and search, which changes once they are back from Venus
-// Lighthouse.
+// What the party can talk to, touch and search, which changes once they are
+// back from Venus Lighthouse.
 const CUE *scGetCues(void)
 {
     if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED) != 0)
@@ -872,8 +909,9 @@ const CUE *scGetCues(void)
     return LaliveroCues;
 }
 
-// Sets Lalivero up as the party enters: the Black Orb Iodem will hold out, the wounded soldiers of
-// the first visit (and their scene), or the sign at the closed north gate after Venus Lighthouse.
+// Sets Lalivero up as the party enters: the Black Orb Iodem will hold out, the
+// wounded soldiers of the first visit (and their scene), or the sign at the
+// closed north gate after Venus Lighthouse.
 Sint32 scInit(void)
 {
     ACTOR         *actor;
@@ -886,11 +924,12 @@ Sint32 scInit(void)
         gmFlagSet(FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED);
         gmFlagSet(FLAG_SAW_SHIP_AT_IDEJIMA);
     }
-    if (MainRoutineStateWork.entrance == LALIVERO_ENTRANCE_AFTER_LIGHTHOUSE_QUIETLY)
+    if (MainRoutineStateWork.entrance
+        == LALIVERO_ENTRANCE_AFTER_LIGHTHOUSE_QUIETLY)
     {
         gmFlagSet(FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED);
     }
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
+    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     FieldStateWork->transitionFrame = 24;
 
     // The three plants stand half grown and block nothing.
@@ -905,7 +944,8 @@ Sint32 scInit(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_PLANT + 2), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BLACK_ORB), 0);
 
-    // The Black Orb Iodem hands over is drawn from its item icon, floating 10 pixels up.
+    // The Black Orb Iodem hands over is drawn from its item icon, floating 10
+    // pixels up.
     actor                    = fdActorGet(ACTOR_BLACK_ORB);
     actor->retainSpriteCache = 1;
     actor->motionFlags       = 0;
@@ -914,20 +954,23 @@ Sint32 scInit(void)
     sprite->count            = 0;
     sprite->image.fullColor  = 0;
     sprite->image.palette    = 0;
-    icon                     = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    icon = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     mnIconDrawItem(ITEM_BLACK_ORB);
     syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 
     if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED))
     {
-        // A sign now stands at the north exit, and the three open metatiles of the gap in the north
-        // wall become wall, closing the way north.
+        // A sign now stands at the north exit, and the three open metatiles of
+        // the gap in the north wall become wall, closing the way north.
         fdActorSetSpriteFlags(fdActorGet(ACTOR_NORTH_EXIT_SIGN), 0);
         fdActorGet(ACTOR_NORTH_EXIT_SIGN)->collisionFlags = 0;
-        fdMapGridCopyMetatileAttributes(WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 14, 4);
-        fdMapGridCopyMetatileAttributes(WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 15, 4);
-        fdMapGridCopyMetatileAttributes(WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 16, 4);
+        fdMapGridCopyMetatileAttributes(
+            WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 14, 4);
+        fdMapGridCopyMetatileAttributes(
+            WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 15, 4);
+        fdMapGridCopyMetatileAttributes(
+            WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 16, 4);
         if (gmFlagGet(FLAG_LALIVERO_WHARF_OPEN))
         {
             fdActorSetPos(ACTOR_WHARF_GUARD, 56, 184);
@@ -935,10 +978,11 @@ Sint32 scInit(void)
     }
     else
     {
-        // The first visit: the two soldiers lie on the ground, drawn under the party with their own
-        // collision off, and the two metatiles each covers become wall instead. The third metatile
-        // copied, at x 78, lies outside the town's 32 columns, where the camera never goes, and
-        // changes nothing.
+        // The first visit: the two soldiers lie on the ground, drawn under the
+        // party with their own collision off, and the two metatiles each covers
+        // become wall instead. The third metatile copied, at x 78, lies outside
+        // the town's 32 columns, where the camera never goes, and changes
+        // nothing.
         actor                    = fdActorGet(ACTOR_WEST_SOLDIER);
         actor->collisionFlags    = 0;
         actor->priorityFlags    |= ACTOR_PRIORITY_UNDERFOOT;
@@ -949,17 +993,23 @@ Sint32 scInit(void)
         actor->priorityFlags    |= ACTOR_PRIORITY_UNDERFOOT;
         actor->sprite->flags     = 0;
         actor->sprite->rotation  = FACING_SOUTH;
-        fdMapGridCopyMetatileAttributes(WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 13, 23);
-        fdMapGridCopyMetatileAttributes(WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 14, 23);
-        fdMapGridCopyMetatileAttributes(WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 78, 23);
-        fdMapGridCopyMetatileAttributes(WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 17, 23);
-        fdMapGridCopyMetatileAttributes(WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 18, 23);
+        fdMapGridCopyMetatileAttributes(
+            WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 13, 23);
+        fdMapGridCopyMetatileAttributes(
+            WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 14, 23);
+        fdMapGridCopyMetatileAttributes(
+            WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 78, 23);
+        fdMapGridCopyMetatileAttributes(
+            WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 17, 23);
+        fdMapGridCopyMetatileAttributes(
+            WALL_METATILE_X, WALL_METATILE_Y, 1, 1, 18, 23);
         if ((MainRoutineStateWork.entrance == LALIVERO_FROM_WORLD_MAP_EAST
              || MainRoutineStateWork.entrance == LALIVERO_FROM_WORLD_MAP_WEST)
             && !fdScriptGetFlag(FLAG_LALIVERO_WOUNDED_SOLDIERS_SEEN))
         {
             gmFlagSet(FLAG_LALIVERO_WOUNDED_SOLDIERS_SEEN);
-            // The woman and the girl who wander nearest the soldiers stay put during the script.
+            // The woman and the girl who wander nearest the soldiers stay put
+            // during the script.
             actor         = fdActorGet(ACTOR_WOMAN_OUR_ONLY_HOPE);
             actor->paused = 1;
             actor         = fdActorGet(ACTOR_GIRL_SHEBAS_POWERS);
@@ -974,8 +1024,8 @@ Sint32 scInit(void)
     return 0;
 }
 
-// The sobbing of ACTOR_VILLAGER_THEY_TOOK_SHEBA: the sprite squashes and stretches twice, then
-// rests 80 ticks.
+// The sobbing of ACTOR_VILLAGER_THEY_TOOK_SHEBA: the sprite squashes and
+// stretches twice, then rests 80 ticks.
 Sint32 LaliveroCryingScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
@@ -1007,7 +1057,15 @@ Sint32 LaliveroCryingScript[] = {
 };
 
 SCENE_ENTRANCE LaliveroEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 172,
+     0, 149,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {LALIVERO_FROM_TIMBER_ROOMS_C_NORTHWEST,
      CONDITION_ALWAYS, 72,
      0, 184,
@@ -1130,27 +1188,43 @@ SCENE_ENTRANCE LaliveroEntrances[] = {
 
 Uint32 LaliveroExits[] = {
     SCENE_EXITS(Lalivero),
-    SCENE_EXIT(
-        LALIVERO_TO_TIMBER_ROOMS_C_NORTHWEST, TimberRoomsC, TIMBER_ROOMS_C_FROM_LALIVERO_NORTHWEST),
-    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_B_WEST, TimberRoomsB, TIMBER_ROOMS_B_FROM_LALIVERO_WEST),
-    SCENE_EXIT(
-        LALIVERO_TO_TIMBER_ROOMS_C_NORTHEAST, TimberRoomsC, TIMBER_ROOMS_C_FROM_LALIVERO_NORTHEAST),
-    SCENE_EXIT(
-        LALIVERO_TO_TIMBER_ROOMS_B_NORTHWEST, TimberRoomsB, TIMBER_ROOMS_B_FROM_LALIVERO_NORTHWEST),
-    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_B_NORTH, TimberRoomsB, TIMBER_ROOMS_B_FROM_LALIVERO_NORTH),
-    SCENE_EXIT(
-        LALIVERO_TO_TIMBER_ROOMS_B_NORTHEAST, TimberRoomsB, TIMBER_ROOMS_B_FROM_LALIVERO_NORTHEAST),
-    SCENE_EXIT(
-        LALIVERO_TO_TIMBER_ROOMS_C_SOUTHWEST, TimberRoomsC, TIMBER_ROOMS_C_FROM_LALIVERO_SOUTHWEST),
-    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_C_SOUTH, TimberRoomsC, TIMBER_ROOMS_C_FROM_LALIVERO_SOUTH),
-    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_B_SOUTH, TimberRoomsB, TIMBER_ROOMS_B_FROM_LALIVERO_SOUTH),
-    SCENE_EXIT(
-        LALIVERO_TO_TIMBER_ROOMS_B_SOUTHEAST, TimberRoomsB, TIMBER_ROOMS_B_FROM_LALIVERO_SOUTHEAST),
+    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_C_NORTHWEST,
+               TimberRoomsC,
+               TIMBER_ROOMS_C_FROM_LALIVERO_NORTHWEST),
+    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_B_WEST,
+               TimberRoomsB,
+               TIMBER_ROOMS_B_FROM_LALIVERO_WEST),
+    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_C_NORTHEAST,
+               TimberRoomsC,
+               TIMBER_ROOMS_C_FROM_LALIVERO_NORTHEAST),
+    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_B_NORTHWEST,
+               TimberRoomsB,
+               TIMBER_ROOMS_B_FROM_LALIVERO_NORTHWEST),
+    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_B_NORTH,
+               TimberRoomsB,
+               TIMBER_ROOMS_B_FROM_LALIVERO_NORTH),
+    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_B_NORTHEAST,
+               TimberRoomsB,
+               TIMBER_ROOMS_B_FROM_LALIVERO_NORTHEAST),
+    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_C_SOUTHWEST,
+               TimberRoomsC,
+               TIMBER_ROOMS_C_FROM_LALIVERO_SOUTHWEST),
+    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_C_SOUTH,
+               TimberRoomsC,
+               TIMBER_ROOMS_C_FROM_LALIVERO_SOUTH),
+    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_B_SOUTH,
+               TimberRoomsB,
+               TIMBER_ROOMS_B_FROM_LALIVERO_SOUTH),
+    SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_B_SOUTHEAST,
+               TimberRoomsB,
+               TIMBER_ROOMS_B_FROM_LALIVERO_SOUTHEAST),
     SCENE_EXIT(LALIVERO_TO_TIMBER_ROOMS_B_EAST_SOUTHEAST,
                TimberRoomsB,
                TIMBER_ROOMS_B_FROM_LALIVERO_EAST_SOUTHEAST),
-    SCENE_EXIT(LALIVERO_TO_WORLD_MAP_EAST, WorldMap, WORLD_MAP_FROM_LALIVERO_EAST),
-    SCENE_EXIT(LALIVERO_TO_WORLD_MAP_WEST, WorldMap, WORLD_MAP_FROM_LALIVERO_WEST),
+    SCENE_EXIT(
+        LALIVERO_TO_WORLD_MAP_EAST, WorldMap, WORLD_MAP_FROM_LALIVERO_EAST),
+    SCENE_EXIT(
+        LALIVERO_TO_WORLD_MAP_WEST, WorldMap, WORLD_MAP_FROM_LALIVERO_WEST),
     SCENE_EXITS_END,
 };
 

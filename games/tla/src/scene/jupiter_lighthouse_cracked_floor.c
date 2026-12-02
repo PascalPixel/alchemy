@@ -1,11 +1,13 @@
-// Rooms of Jupiter Lighthouse just below its aerie, on one map. Their stairs lead up to the aerie
-// (later to the beacon's floor) and down to the left tower's lower rooms and the upper hall.
-// Standing on the button in the room of cracked tiles holds a stone door open; the pillar beside
-// it, moved onto it (scJupiterLighthouseCheckPillarOnButton), keeps it open, a shortcut through the
-// tower. The room's cracked tiles give way under a second step
-// (scJupiterLighthouseStepOnCrackedTile), dropping the party into the hall of the four winged
-// statues below, where a single cracked tile in a ring of studs
-// (scJupiterLighthouseStepOnSingleCrackedTile) drops it into the left tower's lower rooms.
+// Rooms of Jupiter Lighthouse just below its aerie, on one map. Their stairs
+// lead up to the aerie (later to the beacon's floor) and down to the left
+// tower's lower rooms and the upper hall. Standing on the button in the room of
+// cracked tiles holds a stone door open; the pillar beside it, moved onto it
+// (scJupiterLighthouseCheckPillarOnButton), keeps it open, a shortcut through
+// the tower. The room's cracked tiles give way under a second step
+// (scJupiterLighthouseStepOnCrackedTile), dropping the party into the hall of
+// the four winged statues below, where a single cracked tile in a ring of studs
+// (scJupiterLighthouseStepOnSingleCrackedTile) drops it into the left tower's
+// lower rooms.
 
 // This file declares fdMapGridGetMetatileBehavior its own way, below.
 #define OWN_fdMapGridGetMetatileBehavior
@@ -21,15 +23,16 @@
 #include "field/metatile_target.h"
 #include "scene/lighthouse_palettes.h"
 
-// Declared without its parameters, and read back as a whole Sint32, as these rooms call it; the
-// field defines it taking three Sint32 values and returning a Uint8.
+// Declared without its parameters, and read back as a whole Sint32, as these
+// rooms call it; the field defines it taking three Sint32 values and returning
+// a Uint8.
 Sint32 fdMapGridGetMetatileBehavior();
 
 // Set while the leader stands on the button by the door, which holds it open.
 #define FLAG_DOOR_BUTTON_HELD FLAG_SCENE_TEMP(0x00)
 
-// The pillar the party pushes onto the button by the door, after the four winged statues in
-// ActorPlacements.
+// The pillar the party pushes onto the button by the door, after the four
+// winged statues in ActorPlacements.
 enum
 {
     ACTOR_SHORTCUT_PILLAR = ACTOR_FIRST_PLACED + 4
@@ -42,27 +45,30 @@ enum
     DOOR_BUTTON_METATILE_Z = 37
 };
 
-// The step cues of the button: its metatile, and the three metatiles round it that the leader steps
-// off it onto.
+// The step cues of the button: its metatile, and the three metatiles round it
+// that the leader steps off it onto.
 enum
 {
     CUE_DOOR_BUTTON     = 20,
     CUE_OFF_DOOR_BUTTON = 21
 };
 
-// The metatile behavior of the single cracked tile in the hall below, which takes the next one up
-// as it cracks; the room's own are METATILE_BEHAVIOR_CRACKED_TILE.
+// The metatile behavior of the single cracked tile in the hall below, which
+// takes the next one up as it cracks; the room's own are
+// METATILE_BEHAVIOR_CRACKED_TILE.
 enum
 {
     METATILE_BEHAVIOR_SINGLE_CRACKED_TILE = 43
 };
 
-// The ways between rooms of this map: stairs up from the hall of the four winged statues, where
-// the cracked tiles drop the party, to the room of cracked tiles above it, and stairs up again
-// from that room's west corridor, by the stone door, to the room whose south passage leads to the
-// aerie's west; and a doorway from the statue hall's south passage into the room of the stairs
-// down to the left tower. A way's exit, the metatile that takes it and the entrance at its mouth
-// share its number, so the way back is the entrance the exit leads to.
+// The ways between rooms of this map: stairs up from the hall of the four
+// winged statues, where the cracked tiles drop the party, to the room of
+// cracked tiles above it, and stairs up again from that room's west corridor,
+// by the stone door, to the room whose south passage leads to the aerie's west;
+// and a doorway from the statue hall's south passage into the room of the
+// stairs down to the left tower. A way's exit, the metatile that takes it and
+// the entrance at its mouth share its number, so the way back is the entrance
+// the exit leads to.
 typedef enum JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WAY
 {
     WAY_STATUE_HALL_UP_TO_CRACKED_TILES = 4,
@@ -73,20 +79,21 @@ typedef enum JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WAY
     WAY_LEFT_TOWER_STAIRS_TO_STATUE_HALL
 } JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WAY;
 
-// How scJupiterLighthouseOpenDoor opens the door: at once, as the room is set up, or grinding open
-// with a sound.
+// How scJupiterLighthouseOpenDoor opens the door: at once, as the room is set
+// up, or grinding open with a sound.
 enum
 {
     DOOR_OPEN_AT_ONCE,
     DOOR_GRINDS_OPEN
 };
 
-void                         scJupiterLighthouseOpenDoor(Sint32 how);
-void                         scJupiterLighthouseCheckPillarOnButton(void);
-void                         scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
+void scJupiterLighthouseOpenDoor(Sint32 how);
+void scJupiterLighthouseCheckPillarOnButton(void);
+void scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colors; it is copied whole, with the unlit colors after them.
+// Palette 13's first two colors; it is copied whole, with the unlit colors
+// after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -95,8 +102,8 @@ ACTOR                       *LightSpriteActors[16] BSS_DATA;
 LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
-// The metatiles scCrackedTileStep watches, and the metatile it copies over the one the leader steps
-// on.
+// The metatiles scCrackedTileStep watches, and the metatile it copies over the
+// one the leader steps on.
 METATILE_TARGET CrackedTiles BSS_DATA;
 void                         scJupiterLighthouseStepOffButton(void);
 void                         scJupiterLighthouseFinishMovingBlock(void);
@@ -124,11 +131,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 extern Sint32 PaletteCyclePausesInScripts;
 void          scJupiterLighthouseCloseDoor(void);
 
-// The step handlers below pass on the metatile behavior their cue hands them; scCrackedTileStep
-// finds the leader's metatile itself and never reads it.
+// The step handlers below pass on the metatile behavior their cue hands them;
+// scCrackedTileStep finds the leader's metatile itself and never reads it.
 
-// A cracked tile of the room under a grounded leader: as it gives way the party falls to the hall
-// below.
+// A cracked tile of the room under a grounded leader: as it gives way the party
+// falls to the hall below.
 void          scJupiterLighthouseStepOnCrackedTile(Sint32 metatileBehavior)
 {
     if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0
@@ -136,8 +143,8 @@ void          scJupiterLighthouseStepOnCrackedTile(Sint32 metatileBehavior)
         scFieldScriptSetExitRequest(THROUGH_CRACKED_TILE);
 }
 
-// The single cracked tile of the hall below under a grounded leader: as it gives way the party
-// falls into the left tower's lower rooms.
+// The single cracked tile of the hall below under a grounded leader: as it
+// gives way the party falls into the left tower's lower rooms.
 void scJupiterLighthouseStepOnSingleCrackedTile(Sint32 metatileBehavior)
 {
     if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0
@@ -146,7 +153,8 @@ void scJupiterLighthouseStepOnSingleCrackedTile(Sint32 metatileBehavior)
             JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_NORTH);
 }
 
-// Opens the door, at once or grinding open through a tick between shut and open.
+// Opens the door, at once or grinding open through a tick between shut and
+// open.
 void scJupiterLighthouseOpenDoor(Sint32 how)
 {
     if (how == DOOR_GRINDS_OPEN)
@@ -193,7 +201,8 @@ void scJupiterLighthouseStepOnButton(void)
     }
 }
 
-// Stepping off the button closes the door, unless the shortcut pillar now holds it.
+// Stepping off the button closes the door, unless the shortcut pillar now holds
+// it.
 void scJupiterLighthouseStepOffButton(void)
 {
     if (fdScriptGetFlag(FLAG_DOOR_BUTTON_HELD) == 1)
@@ -219,14 +228,16 @@ static inline void scPaletteCycleSetTick(Sint32 value)
     PaletteCycleTick = value;
 }
 
-// Sets up the rooms as the party enters: the window in, the door as the pillar or the button leaves
-// it, and the cracked tiles of the room entered: the room of cracked tiles by its stairs, or else
-// the hall below, with the landing of a fall from above. Returns 0.
+// Sets up the rooms as the party enters: the window in, the door as the pillar
+// or the button leaves it, and the cracked tiles of the room entered: the room
+// of cracked tiles by its stairs, or else the hall below, with the landing of a
+// fall from above. Returns 0.
 Sint32 scInit(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
-    state->transition  = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+    state->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_SHORTCUT_PILLAR_PLACED))
     {
         fdActorSetPos(ACTOR_SHORTCUT_PILLAR, 72, 600);
@@ -234,15 +245,19 @@ Sint32 scInit(void)
     }
     if (fdScriptGetFlag(FLAG_DOOR_BUTTON_HELD))
         scJupiterLighthouseOpenDoor(DOOR_OPEN_AT_ONCE);
-    // Arriving in the room of cracked tiles by either of its stairs: its tiles' cracked and broken
-    // pictures are kept below metatile (20, 31). Anywhere else, the single tile's are below
-    // (21, 31), and a fall from the room above lands 21 metatiles east and 3 north of the tile
-    // fallen through.
+    // Arriving in the room of cracked tiles by either of its stairs: its tiles'
+    // cracked and broken pictures are kept below metatile (20, 31). Anywhere
+    // else, the single tile's are below (21, 31), and a fall from the room
+    // above lands 21 metatiles east and 3 north of the tile fallen through.
     if (MainRoutineStateWork.entrance >= WAY_CRACKED_TILES_DOWN_TO_STATUE_HALL
-        && MainRoutineStateWork.entrance <= WAY_CRACKED_TILES_UP_TO_AERIE_WEST_ROOM)
+        && MainRoutineStateWork.entrance
+               <= WAY_CRACKED_TILES_UP_TO_AERIE_WEST_ROOM)
     {
-        scCrackedTileFind(
-            METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 20, 31);
+        scCrackedTileFind(METATILE_BEHAVIOR_CRACKED_TILE,
+                          FLAG_SCENE_TEMP(0x80),
+                          FLAG_AREA_TEMP(0x80),
+                          20,
+                          31);
     }
     else
     {
@@ -252,13 +267,16 @@ Sint32 scInit(void)
                           21,
                           31);
         scCrackedTilePlaceLanding(
-            21, -3, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
+            21,
+            -3,
+            SCENE_TRANSITION(TRANSITION_WINDOW,
+                             WINDOW_TRANSITION_INTERLACED_WIPE));
     }
     return 0;
 }
 
-// Sets the scene's arrival flags and loads the lighthouse's palettes; the pillar goes back unless
-// the party stays in place. Returns 0.
+// Sets the scene's arrival flags and loads the lighthouse's palettes; the
+// pillar goes back unless the party stays in place. Returns 0.
 Sint32 scPrepareMap(void)
 {
     scSetArrivalFlags(0);

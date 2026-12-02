@@ -1,5 +1,5 @@
-// Window text tables: each edition's articles and possessives, the kana marks and the sprite motion
-// curves.
+// Window text tables: each edition's articles and possessives, the kana marks
+// and the sprite motion curves.
 
 #include "window/text_font.h"
 
@@ -182,8 +182,8 @@ const Sint8 *const ArticleTable[8] = {
 #endif
 
 #if LANGUAGE == LANGUAGE_JAPANESE
-// The glyph drawn over a kana for the mark in its code's top two bits: none, the voiced mark
-// (dakuten) or the semi-voiced mark (handakuten).
+// The glyph drawn over a kana for the mark in its code's top two bits: none,
+// the voiced mark (dakuten) or the semi-voiced mark (handakuten).
 // clang-format off
 Uint16 FontMarkGlyphCodes[] __attribute__((section(".rodata"))) = {
     TEXT_MARK_NONE,

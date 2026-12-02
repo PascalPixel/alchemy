@@ -9,13 +9,14 @@
 
 struct ACTOR;
 
-// An actor script command's handler: it reads its operands at the actor's script cursor, moves the
-// cursor past them and returns 1 to run the next command this tick or 0 to wait.
+// An actor script command's handler: it reads its operands at the actor's
+// script cursor, moves the cursor past them and returns 1 to run the next
+// command this tick or 0 to wait.
 typedef Sint32 (*SCRIPT_COMMAND)(struct ACTOR *);
 
-// The whole 112-byte slot as SC_SET, SC_ADD and SC_CMP see it: each field is one state value
-// (ACTOR_SCRIPT_VALUE in actor_script.h), reached through ActorScriptOperandHandlerTable, and named
-// for what the field keeps there.
+// The whole 112-byte slot as SC_SET, SC_ADD and SC_CMP see it: each field is
+// one state value (ACTOR_SCRIPT_VALUE in actor_script.h), reached through
+// ActorScriptOperandHandlerTable, and named for what the field keeps there.
 typedef struct SCRIPT_OPERANDS
 {
     Uint32 scriptAddr;        // SW_SCRIPT; an add steps it by whole words
@@ -30,7 +31,8 @@ typedef struct SCRIPT_OPERANDS
     Uint16 radius;            // SW_RADIUS, in pixels; compared as signed
     Uint8  layer;             // no state value
     Uint8  priorityFlags;     // no state value
-    Uint32 velocityX;         // SW_VELOCITY_X, 16.16 fixed-point pixels per tick
+    Uint32 velocityX;         // SW_VELOCITY_X, 16.16 fixed-point pixels per
+                              // tick
     Uint32 velocityY;         // SW_VELOCITY_Y
     Uint32 velocityZ;         // SW_VELOCITY_Z
     Uint32 speedLimit;        // SW_SPEED
@@ -40,7 +42,8 @@ typedef struct SCRIPT_OPERANDS
     Uint32 targetZ;           // SW_TARGET_Z
     Uint32 bounce;            // SW_BOUNCE, or a floating actor's phase
     Uint32 gravity;           // SW_GRAVITY
-    Uint32 sceneWord;         // SW_SCENE_WORD: word fdActorCreate zeroes; only scene code reads
+    Uint32 sceneWord;         // SW_SCENE_WORD: word fdActorCreate zeroes; only
+                              // scene code reads
     Uint32 sprite;            // SW_SPRITE: the sprite, or its list of four
     Uint8  spriteStorageKind; // SW_SPRITE_KIND, an ACTOR_SPR_KIND
     Uint8  motionFlags;       // SW_MOTION, ACTOR_MOTION_FLAG bits
@@ -78,10 +81,12 @@ STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, watchedActor) == 104);
 STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, update) == 108);
 STATIC_ASSERT(sizeof(SCRIPT_OPERANDS) == 112);
 
-// A state value's handler: by operation (SCRIPT_OPERAND_OPERATION in field_script_commands.c) it
-// sets the actor field it names to value, adds value to it, or stores whether it equals value in
-// conditionResult.
-typedef void              (*OPERAND_FUNC)(SCRIPT_OPERANDS *state, Sint32 operation, Sint32 value);
+// A state value's handler: by operation (SCRIPT_OPERAND_OPERATION in
+// field_script_commands.c) it sets the actor field it names to value, adds
+// value to it, or stores whether it equals value in conditionResult.
+typedef void              (*OPERAND_FUNC)(SCRIPT_OPERANDS *state,
+                                          Sint32           operation,
+                                          Sint32           value);
 
 // The handler for each state value number (actor_script_operands.c).
 extern const OPERAND_FUNC ActorScriptOperandHandlerTable[41];

@@ -1,9 +1,10 @@
-// Meteor Blow: a flight through a sky of stars behind a burning meteor, which then crashes down on
-// the foes. Part of battle_effect.c.
+// Meteor Blow: a flight through a sky of stars behind a burning meteor, which
+// then crashes down on the foes. Part of battle_effect.c.
 
-// Meteor Blow's horizontal-blank callback, the same function as battle_effect_starfield_fall.c's
-// btEffectArmPaletteHBlankDMA: stops DMA 0, then arms it to copy one BG palette word per scanline
-// from the line table in the effect state, so the backdrop's colour changes down the screen.
+// Meteor Blow's horizontal-blank callback, the same function as
+// battle_effect_starfield_fall.c's btEffectArmPaletteHBlankDMA: stops DMA 0,
+// then arms it to copy one BG palette word per scanline from the line table in
+// the effect state, so the backdrop's colour changes down the screen.
 void btEffectArmMeteorBlowPaletteDMA(void)
 {
     BATTLE_EFFECT_STATE *state    = RamHeapSlots->battleEffect;
@@ -18,10 +19,14 @@ void btEffectArmMeteorBlowPaletteDMA(void)
                (volatile Uint32 *)channel);
 }
 
-// Fills a grid of columns by rows vertices with two triangles a cell, each cell cellWidth by
-// cellHeight texels of the texture, and ends the list with an all-zero triangle.
-void btMeshBuildGrid(
-    MESH_TRIANGLE *triangles, Sint32 columns, Sint32 rows, Sint32 cellWidth, Sint32 cellHeight)
+// Fills a grid of columns by rows vertices with two triangles a cell, each cell
+// cellWidth by cellHeight texels of the texture, and ends the list with an
+// all-zero triangle.
+void btMeshBuildGrid(MESH_TRIANGLE *triangles,
+                     Sint32         columns,
+                     Sint32         rows,
+                     Sint32         cellWidth,
+                     Sint32         cellHeight)
 {
     Sint32         row;
     Sint32         column;
@@ -34,7 +39,8 @@ void btMeshBuildGrid(
             if (row < rows - 1)
             {
                 MESH_TRIANGLE *triangle =
-                    (MESH_TRIANGLE *)((row * columns + column) * (2 * sizeof(MESH_TRIANGLE))
+                    (MESH_TRIANGLE *)((row * columns + column)
+                                          * (2 * sizeof(MESH_TRIANGLE))
                                       + (Uint32)triangles);
                 Sint32 left          = column * cellWidth;
                 Sint32 right         = left + cellWidth - 1;
@@ -55,11 +61,13 @@ void btMeshBuildGrid(
                 second->uv[2][0]     = right;
                 second->uv[2][1]     = top;
                 triangle->vertex[0]  = (column + 1) % columns + row * columns;
-                triangle->vertex[1]  = column % columns + columns + row * columns;
-                triangle->vertex[2]  = (column + 1) % columns + columns + row * columns;
-                second->vertex[0]    = column % columns + row * columns;
-                second->vertex[1]    = column % columns + columns + row * columns;
-                second->vertex[2]    = (column + 1) % columns + row * columns;
+                triangle->vertex[1] =
+                    column % columns + columns + row * columns;
+                triangle->vertex[2] =
+                    (column + 1) % columns + columns + row * columns;
+                second->vertex[0] = column % columns + row * columns;
+                second->vertex[1] = column % columns + columns + row * columns;
+                second->vertex[2] = (column + 1) % columns + row * columns;
             }
         }
     }
@@ -68,8 +76,8 @@ void btMeshBuildGrid(
     triangles[(rows - 1) * columns * 2].vertex[2] = 0;
 }
 
-// One star of the sky the meteor flies through: a point on a sphere and the picture it is drawn
-// with, or METEOR_BLOW_PIXEL_STAR.
+// One star of the sky the meteor flies through: a point on a sphere and the
+// picture it is drawn with, or METEOR_BLOW_PIXEL_STAR.
 typedef struct METEOR_STAR
 {
     Sint32 x;
@@ -80,12 +88,13 @@ typedef struct METEOR_STAR
 
 extern const SCALE MeteorBlowDoubleScale;
 
-// The sky, drawn over the battle background's image in the map cell buffer: METEOR_BLOW_STAR_COUNT
-// stars on a sphere METEOR_BLOW_SKY_RADIUS across, centred at (METEOR_BLOW_SKY_CENTER_X,
-// METEOR_BLOW_SKY_CENTER_Y). Every METEOR_BLOW_STARS_PER_ORB-th is a glowing orb, one of
-// GlowOrbSetSheet's METEOR_BLOW_ORB_PICTURE_COUNT pictures in turn; the rest are single pixels of
-// the first orb's middle row, METEOR_BLOW_BIG_ORB_SIZE across. The stars are kept in the effect's
-// pictures after the orbs'.
+// The sky, drawn over the battle background's image in the map cell buffer:
+// METEOR_BLOW_STAR_COUNT stars on a sphere METEOR_BLOW_SKY_RADIUS across,
+// centred at (METEOR_BLOW_SKY_CENTER_X, METEOR_BLOW_SKY_CENTER_Y). Every
+// METEOR_BLOW_STARS_PER_ORB-th is a glowing orb, one of GlowOrbSetSheet's
+// METEOR_BLOW_ORB_PICTURE_COUNT pictures in turn; the rest are single pixels of
+// the first orb's middle row, METEOR_BLOW_BIG_ORB_SIZE across. The stars are
+// kept in the effect's pictures after the orbs'.
 #define METEOR_BLOW_STAR_COUNT        256
 #define METEOR_BLOW_SKY_RADIUS        160
 #define METEOR_BLOW_SKY_CENTER_X      120
@@ -94,39 +103,46 @@ extern const SCALE MeteorBlowDoubleScale;
 #define METEOR_BLOW_ORB_PICTURE_COUNT 7
 #define METEOR_BLOW_PIXEL_STAR        METEOR_BLOW_ORB_PICTURE_COUNT
 #define METEOR_BLOW_BIG_ORB_SIZE      30
-#define METEOR_BLOW_STARS                                                                          \
-    (METEOR_BLOW_BIG_ORB_SIZE * METEOR_BLOW_BIG_ORB_SIZE + 3 * 16 * 16 + 10 * 16 + 2 * 8 * 8)
-// The flight lasts METEOR_BLOW_FLIGHT_TICKS. The view starts turned up METEOR_BLOW_START_PITCH and
-// round METEOR_BLOW_START_YAW, and turns a 256th of a turn a tick on each.
+#define METEOR_BLOW_STARS                                                      \
+    (METEOR_BLOW_BIG_ORB_SIZE * METEOR_BLOW_BIG_ORB_SIZE + 3 * 16 * 16         \
+     + 10 * 16 + 2 * 8 * 8)
+// The flight lasts METEOR_BLOW_FLIGHT_TICKS. The view starts turned up
+// METEOR_BLOW_START_PITCH and round METEOR_BLOW_START_YAW, and turns a 256th of
+// a turn a tick on each.
 #define METEOR_BLOW_FLIGHT_TICKS             160
 #define METEOR_BLOW_START_PITCH              3328
 #define METEOR_BLOW_START_YAW                9472
-// From tick 48 the turn round slows by 4 a tick, until it stops at METEOR_BLOW_YAW_STILL_TICK. The
-// turn up would slow by 8 a tick from tick 160, as if it were to stop at
-// METEOR_BLOW_PITCH_STILL_TICK, but the sky is drawn only until METEOR_BLOW_CONE_TICK.
+// From tick 48 the turn round slows by 4 a tick, until it stops at
+// METEOR_BLOW_YAW_STILL_TICK. The turn up would slow by 8 a tick from tick 160,
+// as if it were to stop at METEOR_BLOW_PITCH_STILL_TICK, but the sky is drawn
+// only until METEOR_BLOW_CONE_TICK.
 #define METEOR_BLOW_YAW_STILL_TICK           112
 #define METEOR_BLOW_PITCH_STILL_TICK         152
-// The flight's last stretch. From METEOR_BLOW_SKY_FADE_TICK the stars fade out over
-// METEOR_BLOW_SKY_FADE_TICKS; at METEOR_BLOW_CONE_TICK the canvas takes the sky's place, shown at
-// twice its width, and the cone of flame appears round the meteor, white; from
-// METEOR_BLOW_PLUNGE_TICK the meteor plunges down the screen as the cone widens and turns orange.
+// The flight's last stretch. From METEOR_BLOW_SKY_FADE_TICK the stars fade out
+// over METEOR_BLOW_SKY_FADE_TICKS; at METEOR_BLOW_CONE_TICK the canvas takes
+// the sky's place, shown at twice its width, and the cone of flame appears
+// round the meteor, white; from METEOR_BLOW_PLUNGE_TICK the meteor plunges down
+// the screen as the cone widens and turns orange.
 #define METEOR_BLOW_SKY_FADE_TICK            96
 #define METEOR_BLOW_SKY_FADE_TICKS           16
 #define METEOR_BLOW_CONE_TICK                116
 #define METEOR_BLOW_PLUNGE_TICK              128
 
-// The sky's colour, the backdrop's a line at a time over the battle view: each line's level is a
-// quarter of its line plus a base, half of state->frame (which rises as the meteor comes) over
-// METEOR_BLOW_SKY_BASE_LEVEL; its blue rises from level METEOR_BLOW_SKY_BLUE_LEVEL and its green,
-// with half as much red, from METEOR_BLOW_SKY_GREEN_LEVEL.
+// The sky's colour, the backdrop's a line at a time over the battle view: each
+// line's level is a quarter of its line plus a base, half of state->frame
+// (which rises as the meteor comes) over METEOR_BLOW_SKY_BASE_LEVEL; its blue
+// rises from level METEOR_BLOW_SKY_BLUE_LEVEL and its green, with half as much
+// red, from METEOR_BLOW_SKY_GREEN_LEVEL.
 #define METEOR_BLOW_SKY_BASE_LEVEL           16
 #define METEOR_BLOW_SKY_BLUE_LEVEL           32
 #define METEOR_BLOW_SKY_GREEN_LEVEL          80
 
-// The cone of flame the meteor plunges in: METEOR_BLOW_CONE_ROWS rings of two corners down an arc
-// of a circle METEOR_BLOW_CONE_RADIUS across, six degrees apart, a strip of DustBlobSheet's picture
-// drawn METEOR_BLOW_CONE_STRIPS times round it, each METEOR_BLOW_CONE_STRIP_SCROLL texels further
-// down the picture; its corners, their projections and its mesh are kept in the effect's pictures.
+// The cone of flame the meteor plunges in: METEOR_BLOW_CONE_ROWS rings of two
+// corners down an arc of a circle METEOR_BLOW_CONE_RADIUS across, six degrees
+// apart, a strip of DustBlobSheet's picture drawn METEOR_BLOW_CONE_STRIPS times
+// round it, each METEOR_BLOW_CONE_STRIP_SCROLL texels further down the picture;
+// its corners, their projections and its mesh are kept in the effect's
+// pictures.
 #define METEOR_BLOW_CONE_ROWS                16
 #define METEOR_BLOW_CONE_RADIUS              48
 #define METEOR_BLOW_CONE_STRIPS              5
@@ -135,23 +151,25 @@ extern const SCALE MeteorBlowDoubleScale;
 #define METEOR_BLOW_CONE_CORNERS             24384
 #define METEOR_BLOW_CONE_MESH                25408
 
-// Where DustBlobSheet, BillowTexture and FlameBandTexture are decoded in the effect's pictures.
+// Where DustBlobSheet, BillowTexture and FlameBandTexture are decoded in the
+// effect's pictures.
 #define METEOR_BLOW_DUST_BLOB_PICTURES       8192
 #define METEOR_BLOW_BILLOW                   16384
 #define METEOR_BLOW_FLAME_BAND               20480
 
-// The meteor's step on one axis each tick of its flight: its speed times the heading's sine or
-// cosine, times 64.
+// The meteor's step on one axis each tick of its flight: its speed times the
+// heading's sine or cosine, times 64.
 #define METEOR_BLOW_FLIGHT_STEP(trig, speed) (((trig) * (speed)) >> 10)
-// The meteor's heading starts at DEGtoANG(135); from tick 24 it swings towards 0 by
-// METEOR_BLOW_HEADING_TURN a tick, as if it had swung since METEOR_BLOW_HEADING_TURN_TICK, and
-// stays at 0 from tick 102.
+// The meteor's heading starts at DEGtoANG(135); from tick 24 it swings towards
+// 0 by METEOR_BLOW_HEADING_TURN a tick, as if it had swung since
+// METEOR_BLOW_HEADING_TURN_TICK, and stays at 0 from tick 102.
 #define METEOR_BLOW_HEADING_TURN             286
 #define METEOR_BLOW_HEADING_TURN_TICK        16
 
-// The landing: the meteor comes down on the foes from METEOR_BLOW_LANDING_X, and METEOR_BLOW_SPARKS
-// burst from it at METEOR_BLOW_BURST_TICK. The battle background is tinted dark orange for it, its
-// red raised by METEOR_BLOW_LANDING_TINT_RED levels and its green and blue lowered.
+// The landing: the meteor comes down on the foes from METEOR_BLOW_LANDING_X,
+// and METEOR_BLOW_SPARKS burst from it at METEOR_BLOW_BURST_TICK. The battle
+// background is tinted dark orange for it, its red raised by
+// METEOR_BLOW_LANDING_TINT_RED levels and its green and blue lowered.
 #define METEOR_BLOW_TICKS                    50
 #define METEOR_BLOW_LANDING_X                144
 #define METEOR_BLOW_BURST_TICK               16
@@ -159,13 +177,15 @@ extern const SCALE MeteorBlowDoubleScale;
 #define METEOR_BLOW_LANDING_TINT_RED         5
 #define METEOR_BLOW_LANDING_TINT_GREEN       (-4)
 #define METEOR_BLOW_LANDING_TINT_BLUE        (-12)
-// The billows lean back METEOR_BLOW_BILLOW_TILT and the rings of fire METEOR_BLOW_RING_TILT.
+// The billows lean back METEOR_BLOW_BILLOW_TILT and the rings of fire
+// METEOR_BLOW_RING_TILT.
 #define METEOR_BLOW_BILLOW_TILT              1000
 #define METEOR_BLOW_RING_TILT                2000
 
-// Meteor Blow: the screen goes black and the view flies through a sky of stars as a burning meteor
-// comes in, growing, and plunges in a cone of flame; then it lands on the foes, rings of fire and
-// billows spread from it and sparks fly up as every foe is thrown back.
+// Meteor Blow: the screen goes black and the view flies through a sky of stars
+// as a burning meteor comes in, growing, and plunges in a cone of flame; then
+// it lands on the foes, rings of fire and billows spread from it and sparks fly
+// up as every foe is thrown back.
 //
 // Abilities: Meteor Blow.
 void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
@@ -221,12 +241,16 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     btEffectWipeCanvas(CANVAS_WIPE_DOWN, CANVAS_WIPE_FILL);
     syCloseEvent(btEffectTransferCanvas);
-    btResourceLoadAndDecompress(RESOURCE_GLOW_ORB_SET_SHEET, state->sheet, 1, 1);
     btResourceLoadAndDecompress(
-        RESOURCE_DUST_BLOB_SHEET, state->sheet + METEOR_BLOW_DUST_BLOB_PICTURES, 1, 1);
-    syWordsCopyEntry(sprites,
-                     state->sheet + METEOR_BLOW_BIG_ORB_SIZE / 2 * METEOR_BLOW_BIG_ORB_SIZE,
-                     METEOR_BLOW_BIG_ORB_SIZE);
+        RESOURCE_GLOW_ORB_SET_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(RESOURCE_DUST_BLOB_SHEET,
+                                state->sheet + METEOR_BLOW_DUST_BLOB_PICTURES,
+                                1,
+                                1);
+    syWordsCopyEntry(
+        sprites,
+        state->sheet + METEOR_BLOW_BIG_ORB_SIZE / 2 * METEOR_BLOW_BIG_ORB_SIZE,
+        METEOR_BLOW_BIG_ORB_SIZE);
     LOAD_BG_PALETTE(RESOURCE_ORANGE_PALETTE_B);
     btGraphicsLoadGreyRamp();
     ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
@@ -238,19 +262,21 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     REG_BLDCNT = 0;
     REG_BG2PA  = Q_8_8(1);
     REG_BG1CNT = BGCNT_PRIORITY(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(31);
-    REG_BG2CNT = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7)
-               | BGCNT_WRAP;
+    REG_BG2CNT = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(7) | BGCNT_WRAP;
     IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, 0);
     syWordsCopyEntry((void *)BG_CHAR_BLOCK(1), canvas, CANVAS_BYTES);
     sySetEvent(btEffectTransferFullScreenImage, EVENT_PASS_VBLANK);
-    REG_BLDCNT    = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BLDCNT    = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+                  | BLDCNT_TGT2_ALL;
     REG_BLDALPHA  = EFFECT_BLEND_ADD;
     coneProjected = state->sheet + METEOR_BLOW_CONE_PROJECTED;
     coneCorners   = state->sheet + METEOR_BLOW_CONE_CORNERS;
     coneMesh      = state->sheet + METEOR_BLOW_CONE_MESH;
     background    = RamHeapSlots->battleBg;
     stars         = (METEOR_STAR *)(state->sheet + METEOR_BLOW_STARS);
-    // The flight sets the meteor's place and size and the view's turn on its first tick.
+    // The flight sets the meteor's place and size and the view's turn on its
+    // first tick.
     pitch         = 0;
     yaw           = 0;
     x             = 0;
@@ -262,8 +288,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     for (offset = 0, tick = 0, arcAngle = 0; tick != METEOR_BLOW_CONE_ROWS;
          arcAngle += DEGtoANG(6), offset += 2 * sizeof(MODEL_VERTEX), tick++)
     {
-        Sint32        y = FIXEDtoINT(-syCos(arcAngle) * METEOR_BLOW_CONE_RADIUS);
-        Sint32        r = FIXEDtoINT(sySin(arcAngle) * METEOR_BLOW_CONE_RADIUS);
+        Sint32 y = FIXEDtoINT(-syCos(arcAngle) * METEOR_BLOW_CONE_RADIUS);
+        Sint32 r = FIXEDtoINT(sySin(arcAngle) * METEOR_BLOW_CONE_RADIUS);
         MODEL_VERTEX *v;
 
         j = 0;
@@ -282,9 +308,11 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         Sint32      *starKind;
         METEOR_STAR *current;
 
-        btEffectBuildBlitter(HEAP_SLOT_RAM_CODE, 8, 7, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+        btEffectBuildBlitter(
+            HEAP_SLOT_RAM_CODE, 8, 7, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
         blit[0] = RamHeapSlots->ramCode;
-        // DEAD: both fields are set again before anything reads them; the ROM keeps the two stores.
+        // DEAD: both fields are set again before anything reads them; the ROM
+        // keeps the two stores.
         EFFECT_SET_TRANSFER(state, transferMode, CANVAS_FILL_WORD(4));
         EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
         sySetEvent(btEffectArmMeteorBlowPaletteDMA, EVENT_PASS_VBLANK + 126);
@@ -292,12 +320,13 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         background->busy  = 1;
         starKind          = &stars->kind;
         current           = stars;
-        for (star = 0; star != METEOR_BLOW_STAR_COUNT;
-             star++, starKind += sizeof(METEOR_STAR) / sizeof(Sint32), current++)
+        for (star     = 0; star != METEOR_BLOW_STAR_COUNT; star++,
+            starKind += sizeof(METEOR_STAR) / sizeof(Sint32),
+            current++)
         {
-            Sint32 latitude =
-                (star & (METEOR_BLOW_STAR_COUNT - 1)) * (TRIG_TURN / 2) / METEOR_BLOW_STAR_COUNT;
-            Sint32 radius = METEOR_BLOW_SKY_RADIUS;
+            Sint32 latitude = (star & (METEOR_BLOW_STAR_COUNT - 1))
+                            * (TRIG_TURN / 2) / METEOR_BLOW_STAR_COUNT;
+            Sint32 radius   = METEOR_BLOW_SKY_RADIUS;
             Sint32 longitude;
 
             current->y = sySin(latitude) * radius;
@@ -307,7 +336,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             current->z = syCos(longitude) * radius;
             if ((star & (METEOR_BLOW_STARS_PER_ORB - 1)) == 0)
             {
-                *starKind = (star / METEOR_BLOW_STARS_PER_ORB) % METEOR_BLOW_ORB_PICTURE_COUNT;
+                *starKind = (star / METEOR_BLOW_STARS_PER_ORB)
+                          % METEOR_BLOW_ORB_PICTURE_COUNT;
             }
             else
             {
@@ -317,8 +347,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     }
 
     // The flight through the stars, cut short if the player presses A or B.
-    for (tick = 0;
-         tick != METEOR_BLOW_FLIGHT_TICKS && !(PerWork.repeat & KEY_A) && !(PerWork.repeat & KEY_B);
+    for (tick = 0; tick != METEOR_BLOW_FLIGHT_TICKS && !(PerWork.repeat & KEY_A)
+                   && !(PerWork.repeat & KEY_B);
          tick++)
     {
         Sint32 fade;
@@ -338,11 +368,13 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         {
             sySoundPlayStub(SE_WAVE_HIGH);
         }
-        // The stars fade: the sky's blend weight steps down to none; then full again for the cone.
+        // The stars fade: the sky's blend weight steps down to none; then full
+        // again for the cone.
         fade = tick - METEOR_BLOW_SKY_FADE_TICK;
         if ((Uint32)fade <= METEOR_BLOW_SKY_FADE_TICKS)
         {
-            REG_BLDALPHA = BLEND_ALPHA(METEOR_BLOW_SKY_FADE_TICKS - fade, BLEND_WEIGHT_MAX);
+            REG_BLDALPHA = BLEND_ALPHA(METEOR_BLOW_SKY_FADE_TICKS - fade,
+                                       BLEND_WEIGHT_MAX);
         }
         if (tick == METEOR_BLOW_CONE_TICK - 1)
         {
@@ -352,9 +384,11 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         {
             syCloseEvent(btEffectTransferFullScreenImage);
             sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
-            IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PA, Q_8_8(0.5), IO_WRITE_HALFWORD);
+            IO_WRITE_QUEUE_PUSH(
+                (Uint32)&REG_BG2PA, Q_8_8(0.5), IO_WRITE_HALFWORD);
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2CNT,
-                                BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7),
+                                BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+                                    | BGCNT_SCREEN_BASE(7),
                                 IO_WRITE_HALFWORD);
         }
         // The cone's white steps toward orange.
@@ -362,14 +396,17 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         {
             btEffectStepPaletteToResource(RESOURCE_ORANGE_PALETTE_B);
         }
-        // The sky behind the cone drops back to a dim level, and the cone starts at its own size.
+        // The sky behind the cone drops back to a dim level, and the cone
+        // starts at its own size.
         if (tick == METEOR_BLOW_CONE_TICK + 1)
         {
             state->frame = 45;
-            EFFECT_FREE_PARTICLES(i, state->particles, ARRAY_COUNT(state->particles));
+            EFFECT_FREE_PARTICLES(
+                i, state->particles, ARRAY_COUNT(state->particles));
             scale = toFIXED(1);
         }
-        // DEAD: tick never reaches 1600 here; the ROM keeps the compare and branch.
+        // DEAD: tick never reaches 1600 here; the ROM keeps the compare and
+        // branch.
         if (tick <= 1599)
         {
             Uint16 *dest  = state->backdropLines;
@@ -459,7 +496,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                 syScale(scale, scale, scale);
                 syRotZ(DEGtoANG(180));
                 syRotY(angle);
-                btRenderTransformVertices(coneCorners, coneProjected, 2 * METEOR_BLOW_CONE_ROWS);
+                btRenderTransformVertices(
+                    coneCorners, coneProjected, 2 * METEOR_BLOW_CONE_ROWS);
                 btRenderDrawModelList(model);
                 angle  += TRIG_TURN * 3 / 32;
                 scroll += METEOR_BLOW_CONE_STRIP_SCROLL;
@@ -468,8 +506,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         }
         else
         {
-            // DEAD: tick is at most 115 here, so the second arm never runs; the ROM keeps both
-            // compares and the arm.
+            // DEAD: tick is at most 115 here, so the second arm never runs; the
+            // ROM keeps both compares and the arm.
             if (tick <= 159)
             {
                 pitch += TRIG_TURN / 256;
@@ -530,7 +568,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             }
             else
             {
-                syWordsClearEntry(MapGridMetatileBuffer, BATTLE_BACKGROUND_BYTES);
+                syWordsClearEntry(MapGridMetatileBuffer,
+                                  BATTLE_BACKGROUND_BYTES);
             }
         }
 
@@ -540,7 +579,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         flightPlace[1] = toFIXED(255);
         flightPlace[0] = x;
         flightPlace[2] = z;
-        fdRenderApplyProjectedPlacementStub(state->sprites[0], flightPlace, meteorSize, 0);
+        fdRenderApplyProjectedPlacementStub(
+            state->sprites[0], flightPlace, meteorSize, 0);
         speed = toFIXED(1) / 32;
         {
             Sint32 a = DEGtoANG(135);
@@ -596,7 +636,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     }
     syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     btEffectSetupBlendedDisplay();
-    // DEAD: tick 0 sets meteorX and meteorZ again before any read; the ROM keeps both moves.
+    // DEAD: tick 0 sets meteorX and meteorZ again before any read; the ROM
+    // keeps both moves.
     meteorX      = 200;
     meteorZ      = 0;
     REG_BG2PA    = Q_8_8(0.5);
@@ -604,20 +645,23 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     REG_BG2Y     = -(BATTLE_VIEW_TOP << 8);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     REG_BG2CNT   = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
-    REG_WININ =
-        EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1 | WININ_WIN1_BG2 | WININ_WIN1_CLR;
-    REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1
-               | WINOUT_WINOBJ_BG2;
-    REG_WIN0V = WIN_RANGE(16, 124);
-    REG_WIN1V = WIN_RANGE(0, 136);
+    REG_WININ    = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1
+                 | WININ_WIN1_BG2 | WININ_WIN1_CLR;
+    REG_WINOUT   = WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG0
+                 | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2;
+    REG_WIN0V    = WIN_RANGE(16, 124);
+    REG_WIN1V    = WIN_RANGE(0, 136);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     blit[0] = RamHeapSlots->ramCode;
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET, state->sheet, 1, 0);
-    btResourceLoadAndDecompress(RESOURCE_BILLOW_TEXTURE, state->sheet + METEOR_BLOW_BILLOW, 0, 0);
     btResourceLoadAndDecompress(
-        RESOURCE_FLAME_BAND_TEXTURE, state->sheet + METEOR_BLOW_FLAME_BAND, 0, 0);
+        RESOURCE_BILLOW_TEXTURE, state->sheet + METEOR_BLOW_BILLOW, 0, 0);
+    btResourceLoadAndDecompress(RESOURCE_FLAME_BAND_TEXTURE,
+                                state->sheet + METEOR_BLOW_FLAME_BAND,
+                                0,
+                                0);
     LOAD_BG_PALETTE(RESOURCE_ORANGE_PALETTE_B);
     for (i = 0; i != METEOR_BLOW_SPARKS; i++)
         PARTICLES[i].variant = 0;
@@ -639,7 +683,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             meteorX = METEOR_BLOW_LANDING_X;
             meteorZ = 0;
         }
-        // The meteor comes down steeply for 16 ticks, then sinks slowly until the damage shows.
+        // The meteor comes down steeply for 16 ticks, then sinks slowly until
+        // the damage shows.
         if (tick <= 33)
         {
             meteorScale    = MeteorBlowDoubleScale;
@@ -683,11 +728,11 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                 // FAKEMATCH(dead): updates of count.
                 count++;
                 count--;
-                r            = (syRandom() & 511) + count;
-                a            = (syRandom() & (DEGtoANG(180) - 1)) + DEGtoANG(90);
+                r    = (syRandom() & 511) + count;
+                a    = (syRandom() & (DEGtoANG(180) - 1)) + DEGtoANG(90);
 
-                p->x         = canvasX;
-                p->y         = toFIXED(114);
+                p->x = canvasX;
+                p->y = toFIXED(114);
                 p->velocityX = (sySin(a) * r) >> 6;
                 p->velocityY = (syCos(a) * r * 2) >> 6;
                 p->variant   = (syRandom() & 7) + 24;
@@ -697,7 +742,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != args->targetCount; i++)
             {
                 btMotionApplyKnockbackStub(args->targets[i], KNOCKBACK_HURL);
-                btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 8);
+                btEffectTintBattler(
+                    args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 8);
             }
         }
 
@@ -732,12 +778,15 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                 if (shade > MODEL_SHADE_INVISIBLE)
                 {
                     Sint32 billowScale =
-                        (tick - start) * MeteorBlowWaveGrowth[i] * 2000 + toFIXED(2673) / 4096;
+                        (tick - start) * MeteorBlowWaveGrowth[i] * 2000
+                        + toFIXED(2673) / 4096;
 
                     model->shade = shade;
                     syInitMatrix();
                     syTranslate(toFIXED(billowX), toFIXED(40), 0);
-                    syScale(billowScale, billowScale * MeteorBlowWaveStretch[i], billowScale / 4);
+                    syScale(billowScale,
+                            billowScale * MeteorBlowWaveStretch[i],
+                            billowScale / 4);
                     syRotX(METEOR_BLOW_BILLOW_TILT);
                     if (i & 1)
                     {
@@ -747,7 +796,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                     {
                         syRotY(back);
                     }
-                    btRenderTransformVertices(BattleEffectRingCorners, vertices, 32);
+                    btRenderTransformVertices(
+                        BattleEffectRingCorners, vertices, 32);
                     btRenderDrawModelList(model);
                 }
             }
@@ -757,9 +807,11 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         landingTexture.logWidth  = 7;
         landingTexture.logHeight = 7;
         // FAKEMATCH(dead): meteorX halved by hand, the division's own
-        // * instructions written out so the halving is not shared with billowX's;
+        // * instructions written out so the halving is not shared with
+        //   billowX's;
         // * as meteorX / 2 - CANVAS_SIZE / 2.
-        canvasX = ((meteorX + (Sint32)((Uint32)meteorX >> 31)) >> 1) - CANVAS_SIZE / 2;
+        canvasX = ((meteorX + (Sint32)((Uint32)meteorX >> 31)) >> 1)
+                - CANVAS_SIZE / 2;
         for (i = 0; i != 3; i++)
         {
             Sint32 start = MeteorBlowRingStarts[i] + 8;
@@ -775,15 +827,18 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                 if (shade > MODEL_SHADE_INVISIBLE)
                 {
                     Sint32 ringScale =
-                        (tick - start) * MeteorBlowRingGrowth[i] * 1500 + toFIXED(131) / 512;
+                        (tick - start) * MeteorBlowRingGrowth[i] * 1500
+                        + toFIXED(131) / 512;
 
                     model->shade   = shade;
                     model->scrollU = ((tick + i * 5) & 7) << 4;
                     syInitMatrix();
-                    syTranslate(toFIXED(canvasX), toFIXED(MeteorBlowRingHeights[i]), 0);
+                    syTranslate(
+                        toFIXED(canvasX), toFIXED(MeteorBlowRingHeights[i]), 0);
                     syScale(ringScale, ringScale * 2, ringScale);
                     syRotX(METEOR_BLOW_RING_TILT);
-                    btRenderTransformVertices(BattleEffectCylinderCorners, vertices, 32);
+                    btRenderTransformVertices(
+                        BattleEffectCylinderCorners, vertices, 32);
                     btRenderDrawModelList(model);
                 }
             }

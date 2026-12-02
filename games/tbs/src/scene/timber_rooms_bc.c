@@ -1,35 +1,43 @@
-// Lalivero's rooms are two rooms maps drawn in timber in one overlay, Timber rooms B and C.
+// Lalivero's rooms are two rooms maps drawn in timber in one overlay, Timber
+// rooms B and C.
 //
-// The game packs rooms that share a tile style onto one map, and every room on these two is
-// Lalivero's, entered from the town.
+// The game packs rooms that share a tile style onto one map, and every room on
+// these two is Lalivero's, entered from the town.
 //
-// Their area name is Lalivero, and Lalivero Sanctum for the Sanctum's rooms of TimberRoomsB
-// (TIMBER_ROOMS_B_FROM_LALIVERO_NORTHEAST and TIMBER_ROOMS_B_SANCTUM).
+// Their area name is Lalivero, and Lalivero Sanctum for the Sanctum's rooms of
+// TimberRoomsB (TIMBER_ROOMS_B_FROM_LALIVERO_NORTHEAST and
+// TIMBER_ROOMS_B_SANCTUM).
 //
 // Each scene has tables for before and after Venus Lighthouse, chosen by
 // FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED, as the town's are (lalivero.c).
 //
-// Timber rooms B (SceneIdTimberRoomsB) holds, by the exits that lead in, a house
-// (TIMBER_ROOMS_B_FROM_LALIVERO_WEST), a house (TIMBER_ROOMS_B_FROM_LALIVERO_SOUTHEAST), the item
-// shop with a room upstairs (TIMBER_ROOMS_B_FROM_LALIVERO_NORTH), a house with an upper floor
-// (TIMBER_ROOMS_B_FROM_LALIVERO_NORTHWEST), the weapon and armor shop, entered by either of its two
-// doors (TIMBER_ROOMS_B_FROM_LALIVERO_SOUTH and TIMBER_ROOMS_B_FROM_LALIVERO_EAST_SOUTHEAST), and
-// the Sanctum (TIMBER_ROOMS_B_FROM_LALIVERO_NORTHEAST). Each shopkeeper stands behind a counter and
-// trades only with a leader facing north across it (scTimberRoomsBCTalkToWeaponMerchant and the
-// others). From any other side they talk. Stepping into the Sanctum by TIMBER_ROOMS_B_SANCTUM makes
-// it the place a defeated party wakes. Barrels hold a Lucky Medal and an Antidote.
+// Timber rooms B (SceneIdTimberRoomsB) holds, by the exits that lead in, a
+// house (TIMBER_ROOMS_B_FROM_LALIVERO_WEST), a house
+// (TIMBER_ROOMS_B_FROM_LALIVERO_SOUTHEAST), the item shop with a room upstairs
+// (TIMBER_ROOMS_B_FROM_LALIVERO_NORTH), a house with an upper floor
+// (TIMBER_ROOMS_B_FROM_LALIVERO_NORTHWEST), the weapon and armor shop, entered
+// by either of its two doors (TIMBER_ROOMS_B_FROM_LALIVERO_SOUTH and
+// TIMBER_ROOMS_B_FROM_LALIVERO_EAST_SOUTHEAST), and the Sanctum
+// (TIMBER_ROOMS_B_FROM_LALIVERO_NORTHEAST). Each shopkeeper stands behind a
+// counter and trades only with a leader facing north across it
+// (scTimberRoomsBCTalkToWeaponMerchant and the others). From any other side
+// they talk. Stepping into the Sanctum by TIMBER_ROOMS_B_SANCTUM makes it the
+// place a defeated party wakes. Barrels hold a Lucky Medal and an Antidote.
 //
-// Timber rooms C (SceneIdTimberRoomsC) holds, by the exits that lead in, Faran's house
-// (TIMBER_ROOMS_C_FROM_LALIVERO_SOUTHWEST and TIMBER_ROOMS_C_FROM_LALIVERO_SOUTH), the inn with its
-// upper floor and two guest rooms (TIMBER_ROOMS_C_FROM_LALIVERO_NORTHEAST), and the way out to the
-// wharf where Babi's ship lies (TIMBER_ROOMS_C_FROM_LALIVERO_NORTHWEST, leading on by
-// TIMBER_ROOMS_C_TO_LEMURIAN_SHIP). Before Venus Lighthouse an inn worker apologizes once for her
-// distraction (scTimberRoomsBCTalkToInnWorker, FLAG_LALIVERO_INN_WORKER_APOLOGIZED) and goes back
-// to her chores. The aerie of Venus Lighthouse leads in by
-// TIMBER_ROOMS_C_FROM_VENUS_LIGHTHOUSE_AERIE, which plays scTimberRoomsBCReportToFaran. There the
-// party reports to Faran and Iodem, in one of two versions by FLAG_SAW_SHIP_AT_IDEJIMA. Afterwards
-// Iodem calls the party over (scTimberRoomsBCIodemCallsOut, FLAG_IODEM_ASKED_TO_MEET). That sends
-// the party outside, where Iodem gives it the Black Orb (lalivero.c). A barrel holds a Lucky Medal.
+// Timber rooms C (SceneIdTimberRoomsC) holds, by the exits that lead in,
+// Faran's house (TIMBER_ROOMS_C_FROM_LALIVERO_SOUTHWEST and
+// TIMBER_ROOMS_C_FROM_LALIVERO_SOUTH), the inn with its upper floor and two
+// guest rooms (TIMBER_ROOMS_C_FROM_LALIVERO_NORTHEAST), and the way out to the
+// wharf where Babi's ship lies (TIMBER_ROOMS_C_FROM_LALIVERO_NORTHWEST, leading
+// on by TIMBER_ROOMS_C_TO_LEMURIAN_SHIP). Before Venus Lighthouse an inn worker
+// apologizes once for her distraction (scTimberRoomsBCTalkToInnWorker,
+// FLAG_LALIVERO_INN_WORKER_APOLOGIZED) and goes back to her chores. The aerie
+// of Venus Lighthouse leads in by TIMBER_ROOMS_C_FROM_VENUS_LIGHTHOUSE_AERIE,
+// which plays scTimberRoomsBCReportToFaran. There the party reports to Faran
+// and Iodem, in one of two versions by FLAG_SAW_SHIP_AT_IDEJIMA. Afterwards
+// Iodem calls the party over (scTimberRoomsBCIodemCallsOut,
+// FLAG_IODEM_ASKED_TO_MEET). That sends the party outside, where Iodem gives it
+// the Black Orb (lalivero.c). A barrel holds a Lucky Medal.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -57,18 +65,19 @@ extern CUE               TimberRoomsCCuesAfterLighthouse[];
 
 static void              scTimberRoomsBCTellFaranAboutJenna(void);
 
-// An entrance of either scene that sets FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED, as after Venus
-// Lighthouse, without the report to Faran that TIMBER_ROOMS_C_FROM_VENUS_LIGHTHOUSE_AERIE plays.
+// An entrance of either scene that sets FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED,
+// as after Venus Lighthouse, without the report to Faran that
+// TIMBER_ROOMS_C_FROM_VENUS_LIGHTHOUSE_AERIE plays.
 //
-// No exit leads to it and the entrance table has no row for it. Only the debug scene selector,
-// which exits to any entrance from 0 to 99, reaches it.
+// No exit leads to it and the entrance table has no row for it. Only the debug
+// scene selector, which exits to any entrance from 0 to 99, reaches it.
 enum
 {
     TIMBER_ROOMS_ENTRANCE_AFTER_LIGHTHOUSE = 90
 };
 
-// The shops' stock rows, whose type column in StockTable says they sell weapons, armor and items,
-// and the inn.
+// The shops' stock rows, whose type column in StockTable says they sell
+// weapons, armor and items, and the inn.
 enum
 {
     LALIVERO_WEAPON_STOCK = 32,
@@ -77,89 +86,95 @@ enum
     LALIVERO_INN          = 11
 };
 
-// The actors of both scenes, numbered by the rows of each scene's actor placement tables.
+// The actors of both scenes, numbered by the rows of each scene's actor
+// placement tables.
 //
-// The people are named by what they say before Venus Lighthouse and by what their sprites show.
+// The people are named by what they say before Venus Lighthouse and by what
+// their sprites show.
 typedef enum TIMBER_ROOMS_BC_ACTOR_ID
 {
-    // The houses, the shops and the Sanctum (TimberRoomsB). A young man with brown hair in a purple
-    // shirt, in the house at TIMBER_ROOMS_B_FROM_LALIVERO_WEST.
+    // The houses, the shops and the Sanctum (TimberRoomsB). A young man with
+    // brown hair in a purple shirt, in the house at
+    // TIMBER_ROOMS_B_FROM_LALIVERO_WEST.
     //
-    // He says "Of course I have seen Sheba's power... It's incredible!"
-    ACTOR_VILLAGER_SAW_SHEBAS_POWER = ACTOR_FIRST_PLACED,
+    ACTOR_VILLAGER_SAW_SHEBAS_POWER = ACTOR_FIRST_PLACED, // He says "Of course
+                                                          // I have seen Sheba's
+                                                          // power... It's
+                                                          // incredible!"
     // A woman with fair hair, in the same house.
     //
-    // She says "There are some who do not believe Sheba has any powers... Doubting Sheba? That is
-    // foolish!"
-    ACTOR_WOMAN_DEFENDING_SHEBA,
-    // A man in a white turban, in the house at TIMBER_ROOMS_B_FROM_LALIVERO_SOUTHEAST.
+    ACTOR_WOMAN_DEFENDING_SHEBA, // She says "There are some who do not believe
+                                 // Sheba has any powers... Doubting Sheba? That
+                                 // is foolish!"
+    // A man in a white turban, in the house at
+    // TIMBER_ROOMS_B_FROM_LALIVERO_SOUTHEAST.
     //
-    // He says "Could Faran have tricked us all?"
-    ACTOR_VILLAGER_DOUBTING_FARAN,
+    ACTOR_VILLAGER_DOUBTING_FARAN, // He says "Could Faran have tricked us all?"
     // A woman in a green dress, in the same house.
     //
-    // She says "If Sheba can't use her powers in a time like this, they're useless!"
-    ACTOR_WOMAN_DOUBTING_SHEBA,
-    // An old man with a cane, upstairs in the item shop at TIMBER_ROOMS_B_FROM_LALIVERO_NORTH.
+    ACTOR_WOMAN_DOUBTING_SHEBA, // She says "If Sheba can't use her powers in a
+                                // time like this, they're useless!"
+    // An old man with a cane, upstairs in the item shop at
+    // TIMBER_ROOMS_B_FROM_LALIVERO_NORTH.
     //
-    // He says "Sheba came flying to the ruins like a shooting star."
-    ACTOR_OLD_MAN_SHOOTING_STAR,
+    ACTOR_OLD_MAN_SHOOTING_STAR, // He says "Sheba came flying to the ruins like
+                                 // a shooting star."
     // An old woman, in the same room.
     //
-    // She says "Even Sheba couldn't have escaped six of them..."
-    ACTOR_OLD_WOMAN_SIX_OF_THEM,
-    // A bald, muscular man, in the house at TIMBER_ROOMS_B_FROM_LALIVERO_NORTHWEST.
+    ACTOR_OLD_WOMAN_SIX_OF_THEM, // She says "Even Sheba couldn't have escaped
+                                 // six of them..."
+    // A bald, muscular man, in the house at
+    // TIMBER_ROOMS_B_FROM_LALIVERO_NORTHWEST.
     //
-    // He says "They say a man named Iodem is coming from Tolbi. I guess he plans to make us do even
-    // more work!"
-    ACTOR_WORKER,
+    ACTOR_WORKER, // He says "They say a man named Iodem is coming from Tolbi. I
+                  // guess he plans to make us do even more work!"
     // A bald, muscular man lying asleep upstairs in that house.
     //
-    // He says "No one's called me, so maybe I'll take a nap..." After Venus Lighthouse, Mind Read
-    // hears "I'm worried that we won't get paid now that the construction has ended."
-    ACTOR_NAPPING_WORKER,
+    ACTOR_NAPPING_WORKER, // He says "No one's called me, so maybe I'll take a
+                          // nap..." After Venus Lighthouse, Mind Read hears
+                          // "I'm worried that we won't get paid now that the
+                          // construction has ended."
     // A strongman, in the house at TIMBER_ROOMS_B_FROM_LALIVERO_NORTHWEST.
     //
-    // He says "Sheba said the cave at the ruins leads to the southeast."
-    ACTOR_STRONGMAN_RUINS_CAVE,
+    ACTOR_STRONGMAN_RUINS_CAVE, // He says "Sheba said the cave at the ruins
+                                // leads to the southeast."
     // A strongman who walks about the room upstairs in that house.
     //
-    // He says "The ruins that form the lighthouse foundation are riddled with caves."
+    // He says "The ruins that form the lighthouse foundation are riddled with
+    // caves."
     ACTOR_STRONGMAN_RUINS_RIDDLE,
     ACTOR_WEAPON_MERCHANT,
     ACTOR_ARMOR_MERCHANT,
     ACTOR_ITEM_MERCHANT,
-    // The Sanctum's healer.
-    ACTOR_HEALER,
+    ACTOR_HEALER, // The Sanctum's healer.
 
     // Faran's house and the inn (TimberRoomsC). Faran's wife, who raised Sheba.
     //
-    // She says "We received Sheba from the sky and raised her lovingly... I know Faran will rescue
-    // that child."
-    ACTOR_FARANS_WIFE = ACTOR_FIRST_PLACED,
+    ACTOR_FARANS_WIFE = ACTOR_FIRST_PLACED, // She says "We received Sheba from
+                                            // the sky and raised her
+                                            // lovingly... I know Faran will
+                                            // rescue that child."
     // Faran's son, a small boy with fair hair, younger than Sheba.
     //
-    // He says "I just know that Father will save my elder sister, Sheba."
-    ACTOR_FARANS_SON,
+    ACTOR_FARANS_SON, // He says "I just know that Father will save my elder
+                      // sister, Sheba."
     // A young woman with long brown hair, worried for Sheba.
     //
-    // She says "His wife seems very calm, considering." Mind Read hears "When someone like Sheba is
-    // kidnapped, it worries us all!"
-    ACTOR_WORRIED_YOUNG_WOMAN,
-    // Placed off the map before Venus Lighthouse.
-    ACTOR_FARAN,
-    // Placed off the map before Venus Lighthouse.
-    ACTOR_IODEM,
-    // A man with dark hair.
-    ACTOR_INNKEEPER,
-    // A woman in a pink dress and a white apron who works about the inn, too worried about Sheba to
-    // keep her mind on it.
-    ACTOR_INN_WORKER,
-    // A young man with brown hair in a purple shirt who walks about the hall upstairs in the inn.
+    ACTOR_WORRIED_YOUNG_WOMAN, // She says "His wife seems very calm,
+                               // considering." Mind Read hears "When someone
+                               // like Sheba is kidnapped, it worries us all!"
+    ACTOR_FARAN,               // Placed off the map before Venus Lighthouse.
+    ACTOR_IODEM,               // Placed off the map before Venus Lighthouse.
+    ACTOR_INNKEEPER,           // A man with dark hair.
+    ACTOR_INN_WORKER,          // A woman in a pink dress and a white apron who
+                               // works about the inn, too worried about Sheba
+                               // to keep her mind on it.
+    // A young man with brown hair in a purple shirt who walks about the hall
+    // upstairs in the inn.
     //
-    // After Venus Lighthouse he says "Fishing is so difficult nowadays because the ocean is so
-    // rough. We have little to cook when we can't fish."
-    ACTOR_COOK
+    ACTOR_COOK // After Venus Lighthouse he says "Fishing is so difficult
+               // nowadays because the ocean is so rough. We have little to cook
+               // when we can't fish."
 } TIMBER_ROOMS_BC_ACTOR_ID;
 
 // The napping worker's pose, from his sprite's animation table
@@ -171,8 +186,8 @@ enum
     ANIM_WORKER_LIE_ASLEEP = 6
 };
 
-// The metatiles where, after the report, Iodem calls the party over. The doorways' metatile
-// behaviors are the numbers of the exits they lead to.
+// The metatiles where, after the report, Iodem calls the party over. The
+// doorways' metatile behaviors are the numbers of the exits they lead to.
 enum
 {
     METATILE_BEHAVIOR_TIMBER_ROOMS_C_IODEM_CALLS_OUT = 51
@@ -180,7 +195,8 @@ enum
 
 // The inn worker has apologized.
 //
-// It is the area temp flag FLAG_AREA_TEMP(0x00), which lasts until the party enters another area.
+// It is the area temp flag FLAG_AREA_TEMP(0x00), which lasts until the party
+// enters another area.
 enum
 {
     FLAG_LALIVERO_INN_WORKER_APOLOGIZED = FLAG_AREA_TEMP(0x00)
@@ -189,7 +205,8 @@ enum
 // In the inn (TimberRoomsC), the inn worker sighs between chores.
 static Sint32 scTimberRoomsBCInnWorkerSighs(ACTOR *actor)
 {
-    fdActorSetAttachedEffect(ACTOR_INN_WORKER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_INN_WORKER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     return 0;
 }
 
@@ -227,8 +244,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return TimberRoomsBActorPlacements;
 }
 
-// The side the leader faces, which is the facing rounded to the nearest of east, south, west and
-// north.
+// The side the leader faces, which is the facing rounded to the nearest of
+// east, south, west and north.
 static inline Uint16 scTimberRoomsBCLeaderGetSide(void)
 {
     return FACING_NEAREST_CARDINAL(fdActorGet(ACTOR_PARTY_LEADER)->facing);
@@ -238,7 +255,8 @@ static inline Uint16 scTimberRoomsBCLeaderGetSide(void)
 static void scTimberRoomsBCTalkToWeaponMerchant(Sint32 keeper)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
-    // The side of the counter the leader faces, as scTimberRoomsBCLeaderGetSide rounds it.
+    // The side of the counter the leader faces, as scTimberRoomsBCLeaderGetSide
+    // rounds it.
     Uint16 side   = FACING_NEAREST_CARDINAL(leader->facing);
 
     if (side == FACING_NORTH)
@@ -266,15 +284,16 @@ static void scTimberRoomsBCTalkToWeaponMerchant(Sint32 keeper)
         }
         else
         {
-            // No: "What are you, a shut-in? That's all anyone has been talking about!"
+            // No: "What are you, a shut-in? That's all anyone has been talking
+            // about!"
             fdScriptSetMessageId(message + 2);
         }
         fdScriptShowMessage(keeper, 0);
     }
 }
 
-// In Lalivero (TimberRoomsB), the armor merchant opens the armor shop across the counter, and
-// otherwise makes small talk.
+// In Lalivero (TimberRoomsB), the armor merchant opens the armor shop across
+// the counter, and otherwise makes small talk.
 static void scTimberRoomsBCTalkToArmorMerchant(Sint32 keeper)
 {
     if (scTimberRoomsBCLeaderGetSide() == FACING_NORTH)
@@ -295,8 +314,8 @@ static void scTimberRoomsBCTalkToArmorMerchant(Sint32 keeper)
     }
 }
 
-// In Lalivero (TimberRoomsB), the item merchant opens the item shop across the counter, and
-// otherwise makes small talk.
+// In Lalivero (TimberRoomsB), the item merchant opens the item shop across the
+// counter, and otherwise makes small talk.
 static void scTimberRoomsBCTalkToItemMerchant(Sint32 keeper)
 {
     if (scTimberRoomsBCLeaderGetSide() == FACING_NORTH)
@@ -317,8 +336,8 @@ static void scTimberRoomsBCTalkToItemMerchant(Sint32 keeper)
     }
 }
 
-// In Lalivero Sanctum, the healer offers the Sanctum's services across the counter, and otherwise
-// makes small talk of Babi's lighthouse.
+// In Lalivero Sanctum, the healer offers the Sanctum's services across the
+// counter, and otherwise makes small talk of Babi's lighthouse.
 static void scTimberRoomsBCTalkToHealer(Sint32 healer)
 {
     if (scTimberRoomsBCLeaderGetSide() == FACING_NORTH)
@@ -339,8 +358,8 @@ static void scTimberRoomsBCTalkToHealer(Sint32 healer)
     }
 }
 
-// In Lalivero (TimberRoomsC), the innkeeper of the inn offers a room for the night across the
-// counter, and otherwise makes small talk.
+// In Lalivero (TimberRoomsC), the innkeeper of the inn offers a room for the
+// night across the counter, and otherwise makes small talk.
 static void scTimberRoomsBCTalkToInnkeeper(Sint32 innkeeper)
 {
     if (scTimberRoomsBCLeaderGetSide() == FACING_NORTH)
@@ -361,8 +380,8 @@ static void scTimberRoomsBCTalkToInnkeeper(Sint32 innkeeper)
     }
 }
 
-// In Lalivero (TimberRoomsC), before Venus Lighthouse, the inn worker stops her chores to
-// apologize.
+// In Lalivero (TimberRoomsC), before Venus Lighthouse, the inn worker stops her
+// chores to apologize.
 static void scTimberRoomsBCTalkToInnWorker(void)
 {
     Sint16 side;
@@ -402,7 +421,8 @@ static void scTimberRoomsBCTalkToInnWorker(void)
     fdScriptEnd();
 }
 
-// In Lalivero (TimberRoomsC), the camera finds Iodem, who asks the party to wait for him outside.
+// In Lalivero (TimberRoomsC), the camera finds Iodem, who asks the party to
+// wait for him outside.
 static void scTimberRoomsBCIodemCallsOut(void)
 {
     gmFlagSet(FLAG_IODEM_ASKED_TO_MEET);
@@ -423,8 +443,8 @@ static void scTimberRoomsBCIodemCallsOut(void)
     fdScriptEnd();
 }
 
-// In Lalivero (TimberRoomsC), Iodem, talked to before he has given the Black Orb, repeats his
-// request.
+// In Lalivero (TimberRoomsC), Iodem, talked to before he has given the Black
+// Orb, repeats his request.
 static void scTimberRoomsBCTalkToIodem(void)
 {
     gmFlagSet(FLAG_IODEM_ASKED_TO_MEET);
@@ -435,7 +455,8 @@ static void scTimberRoomsBCTalkToIodem(void)
 
 #include "shared/leave_by_exit.c"
 
-// What the party can talk to, touch and search in each scene, before and after Venus Lighthouse.
+// What the party can talk to, touch and search in each scene, before and after
+// Venus Lighthouse.
 const CUE *scGetCues(void)
 {
     if (MainRoutineStateWork.next == SCENE_TIMBER_ROOMS_C)
@@ -453,7 +474,8 @@ const CUE *scGetCues(void)
     return TimberRoomsBCues;
 }
 
-// In Lalivero (TimberRoomsC), back from Venus Lighthouse, the party reports to Faran and Iodem.
+// In Lalivero (TimberRoomsC), back from Venus Lighthouse, the party reports to
+// Faran and Iodem.
 static void scTimberRoomsBCReportToFaran(void)
 {
     fdScriptStart();
@@ -513,8 +535,8 @@ static void scTimberRoomsBCReportToFaran(void)
     fdActorShowEmote(ACTOR_FARAN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
     // "All we can do for Sheba now is... hope."
     fdScriptShowMessage(ACTOR_FARAN, 0);
-    // The party tells what became of Jenna and the others; the version that saw the ship at Idejima
-    // knows Idejima was swept away with it.
+    // The party tells what became of Jenna and the others; the version that saw
+    // the ship at Idejima knows Idejima was swept away with it.
     if (gmFlagGet(FLAG_SAW_SHIP_AT_IDEJIMA) == 0)
     {
         scTimberRoomsBCTellFaranAboutJenna();
@@ -528,7 +550,8 @@ static void scTimberRoomsBCReportToFaran(void)
         fdScriptShowMessage(ACTOR_FARAN, 0);
         fdScriptWait(10);
         fdActorFaceActor(ACTOR_GARET, ACTOR_PARTY_LEADER, 50);
-        fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
+        fdActorShowEmote(
+            ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
         fdScriptWait(10);
         fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
         fdScriptWait(20);
@@ -790,8 +813,8 @@ static void scTimberRoomsBCReportToFaran(void)
     fdScriptEnd();
 }
 
-// The party tells Faran and Iodem what became of Jenna and the others, when it did not see the ship
-// at Idejima.
+// The party tells Faran and Iodem what became of Jenna and the others, when it
+// did not see the ship at Idejima.
 static void scTimberRoomsBCTellFaranAboutJenna(void)
 {
     fdScriptSetMessageId(MsgLaliveroTellOthers);
@@ -874,12 +897,14 @@ Sint32 scInit(void)
     {
         gmFlagSet(FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED);
     }
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    sceneId                    = MainRoutineStateWork.next;
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    sceneId = MainRoutineStateWork.next;
     if (sceneId == SCENE_TIMBER_ROOMS_B)
     {
-        // Each shopkeeper is drawn under the counter's top, and counts as nearer to talk to
-        // (ACTOR_NEAR_TALK) so that the leader reaches it across the counter.
+        // Each shopkeeper is drawn under the counter's top, and counts as
+        // nearer to talk to (ACTOR_NEAR_TALK) so that the leader reaches it
+        // across the counter.
         actor                          = fdActorGet(ACTOR_ITEM_MERCHANT);
         actor->priorityFlags           = 0;
         actor->collisionFlags         |= ACTOR_NEAR_TALK;
@@ -910,13 +935,18 @@ Sint32 scInit(void)
         {
             fdActorSetScript(ACTOR_INN_WORKER, TimberRoomsBCInnWorkerChores);
         }
-        if (MainRoutineStateWork.entrance == TIMBER_ROOMS_C_FROM_VENUS_LIGHTHOUSE_AERIE)
+        if (MainRoutineStateWork.entrance
+            == TIMBER_ROOMS_C_FROM_VENUS_LIGHTHOUSE_AERIE)
         {
             scTimberRoomsBCReportToFaran();
-            // Iodem and Faran turn toward the leader, as their later actor placements do.
-            fdActorSetMovementType(fdActorGet(ACTOR_IODEM), MOVEMENT_TYPE_FACE_LEADER);
-            fdActorSetMovementType(fdActorGet(ACTOR_FARAN), MOVEMENT_TYPE_FACE_LEADER);
-            MainRoutineStateWork.entrance = TIMBER_ROOMS_C_FROM_LALIVERO_SOUTHWEST;
+            // Iodem and Faran turn toward the leader, as their later actor
+            // placements do.
+            fdActorSetMovementType(fdActorGet(ACTOR_IODEM),
+                                   MOVEMENT_TYPE_FACE_LEADER);
+            fdActorSetMovementType(fdActorGet(ACTOR_FARAN),
+                                   MOVEMENT_TYPE_FACE_LEADER);
+            MainRoutineStateWork.entrance =
+                TIMBER_ROOMS_C_FROM_LALIVERO_SOUTHWEST;
         }
     }
     return 0;
@@ -1037,7 +1067,13 @@ SCENE_ENTRANCE TimberRoomsBCEntrances[] = {
      312, 520,
      552, 744,
      0},
-    {TIMBER_ROOMS_B_SANCTUM, CONDITION_ALWAYS, 432, 0, 630, FACING_NORTH, 0, 312, 520, 552, 744, 0},
+    {TIMBER_ROOMS_B_SANCTUM,
+     CONDITION_ALWAYS, 432,
+     0, 630,
+     FACING_NORTH, 0,
+     312, 520,
+     552, 744,
+     0},
     {TIMBER_ROOMS_C_FROM_LALIVERO_SOUTHWEST,
      CONDITION_ALWAYS, 96,
      0, 168,

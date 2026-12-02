@@ -1,13 +1,13 @@
-// scFlameUpdateForward for a flame flying east or west: it goes along x, and a leader it reaches is
-// knocked back along x.
+// scFlameUpdateForward for a flame flying east or west: it goes along x, and a
+// leader it reaches is knocked back along x.
 void scFlameUpdateSideways(ACTOR *actor)
 {
-    FLAME_HIT_STATE      *state = FLAME_THROWERS_STATE;
-    ACTOR                *other = fdActorGet(MainRoutineStateWork.leaderActorId);
-    FIELD_STATE          *event = RamHeapSlots->fieldState;
-    FIXED                 dx    = actor->bounce;
-    FIXED                 dz;
-    Sint32                i;
+    FLAME_HIT_STATE *state = FLAME_THROWERS_STATE;
+    ACTOR           *other = fdActorGet(MainRoutineStateWork.leaderActorId);
+    FIELD_STATE     *event = RamHeapSlots->fieldState;
+    FIXED            dx    = actor->bounce;
+    FIXED            dz;
+    Sint32           i;
     KNOCK_BACK_DIRECTION *direction;
 
     actor->z.fixed                         += dx;
@@ -45,7 +45,8 @@ void scFlameUpdateSideways(ACTOR *actor)
         if (id == 0)
             break;
         other = fdActorGet(id);
-        if (other->y.fixed == other->groundHeight && fdActorIsBeside(actor, other))
+        if (other->y.fixed == other->groundHeight
+            && fdActorIsBeside(actor, other))
         {
             if (state->slots[i].blocked == 0)
             {

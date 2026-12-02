@@ -1,8 +1,9 @@
 // shared.c
 //
-// Diagnostics, allocation, and byte/bit buffers for the host tools. Growing buffers own their
-// storage and keep a spare trailing NUL. Binary writes use little-endian order; bit streams consume
-// the low bits first. File operations and string-list parsing live in their own modules.
+// Diagnostics, allocation, and byte/bit buffers for the host tools. Growing
+// buffers own their storage and keep a spare trailing NUL. Binary writes use
+// little-endian order; bit streams consume the low bits first. File operations
+// and string-list parsing live in their own modules.
 #include "shared.h"
 #include <stdarg.h>
 
@@ -68,8 +69,8 @@ char *formatString(const char *format, ...)
     return text;
 }
 
-// Reserve payload plus a terminator even for an empty buffer. Growing a buffer must never wrap the
-// allocation size.
+// Reserve payload plus a terminator even for an empty buffer. Growing a buffer
+// must never wrap the allocation size.
 void reserve(Buffer *buffer, size_t extra)
 {
     if (extra > SIZE_MAX - buffer->len - 1)
@@ -154,14 +155,16 @@ void write32(uint8_t *data, uint32_t value)
     write16(data + 2, value >> 16);
 }
 
-// Bits are packed least-significant first; a partial last byte stays zero-filled.
+// Bits are packed least-significant first; a partial last byte stays
+// zero-filled.
 void putBits(Bits *bits, uint32_t value, unsigned count)
 {
     for (unsigned i = 0; i < count; i++)
     {
         if (!(bits->count % 8))
             byte(&bits->bytes, 0);
-        bits->bytes.data[bits->count / 8] |= ((value >> i) & 1) << (bits->count % 8);
+        bits->bytes.data[bits->count / 8] |= ((value >> i) & 1)
+                                          << (bits->count % 8);
         bits->count++;
     }
 }

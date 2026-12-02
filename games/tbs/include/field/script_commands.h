@@ -1,9 +1,9 @@
 #ifndef ALCHEMY_SCRIPT_COMMANDS_H
 #define ALCHEMY_SCRIPT_COMMANDS_H
 
-// What script_commands.c declares for the files that use it: the commands scripts run, moving on
-// the field, weather and line scrolls, Djinn joining the party, each field Psynergy and its
-// effects, and the map screen.
+// What script_commands.c declares for the files that use it: the commands
+// scripts run, moving on the field, weather and line scrolls, Djinn joining the
+// party, each field Psynergy and its effects, and the map screen.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -19,18 +19,20 @@ struct ACTOR;
 // A step of the current field Psynergy (fdPsynergyRunHandler).
 typedef enum FIELD_PSYNERGY_HANDLER
 {
-    // Casts it with no target (fdPsynergyRun).
-    FIELD_PSYNERGY_HANDLER_UNTARGETED    = 0,
-    // Casts it on its target, secondActorId (fdPsynergyDispatch).
-    FIELD_PSYNERGY_HANDLER_ON_TARGET     = 1,
-    // Ends it, when it is Mind Read (fdPsynergyFinishMindRead).
-    FIELD_PSYNERGY_HANDLER_END_MIND_READ = 2,
-    // Ends a lasting one, Reveal, Cloak or Avoid, as it wears off (fdPsynergyRunEnd).
+    FIELD_PSYNERGY_HANDLER_UNTARGETED    = 0, // Casts it with no target
+                                              // (fdPsynergyRun).
+    FIELD_PSYNERGY_HANDLER_ON_TARGET     = 1, // Casts it on its target,
+                                              // secondActorId
+                                              // (fdPsynergyDispatch).
+    FIELD_PSYNERGY_HANDLER_END_MIND_READ = 2, // Ends it, when it is Mind Read
+                                              // (fdPsynergyFinishMindRead).
+    // Ends a lasting one, Reveal, Cloak or Avoid, as it wears off
+    // (fdPsynergyRunEnd).
     FIELD_PSYNERGY_HANDLER_END           = 3
 } FIELD_PSYNERGY_HANDLER;
 
-// A field Psynergy, as the field kind: the type column of games/tbs/src/game/ability_table.c, named
-// for the abilities that have it.
+// A field Psynergy, as the field kind: the type column of
+// games/tbs/src/game/ability_table.c, named for the abilities that have it.
 typedef enum FIELD_PSY
 {
     FIELD_PSYNERGY_MOVE      = 1,
@@ -67,15 +69,15 @@ Sint32                       fdPartyCheckShortcut(Uint32 shortcut);
 Sint32                       fdPartyCheckItemLimit(Sint32 item);
 void                         fdInventoryNoOperationCallback(void);
 void                         fdInventoryReservedNoOperation(void);
-void                         fdActorWaitForAnimationEnd(Sint32 actorId, Sint32 animation);
+void fdActorWaitForAnimationEnd(Sint32 actorId, Sint32 animation);
 // fdRequestDjinnBattle's actorAndHop: the Djinni does not hop first.
 #define DJINN_NO_HOP 0x800
 
-void   fdEffectUpdateDustPuff(struct ACTOR *actor);
-void   fdEffectSpawnDustPuff(struct ACTOR *src, Sint32 color);
-void   fdActorTurnPairToFaceEachOther(struct ACTOR *first, struct ACTOR *second);
-void   fdActorReleaseNoOperation(void);
-void   fdActorUpdateBlink(struct ACTOR *actor);
+void fdEffectUpdateDustPuff(struct ACTOR *actor);
+void fdEffectSpawnDustPuff(struct ACTOR *src, Sint32 color);
+void fdActorTurnPairToFaceEachOther(struct ACTOR *first, struct ACTOR *second);
+void fdActorReleaseNoOperation(void);
+void fdActorUpdateBlink(struct ACTOR *actor);
 Sint32 fdActorStepAngle(struct ACTOR *actor);
 void   fdActorReservedNoOperation(void);
 
@@ -111,7 +113,8 @@ struct FIELD_PARTICLE;
 void fdActorMoveHalfwayTowardTarget(struct ACTOR *actor);
 void fdDjinnRunBattleStartHop(Sint32 djinniId);
 void fdDjinnRestoreActorAfterBattle(void);
-// Declared without a prototype: fdEngineRun calls it with one argument and with two.
+// Declared without a prototype: fdEngineRun calls it with one argument and with
+// two.
 void fdDjinnResolvePending();
 void fdEffectUpdateAllSlots(void);
 void fdEffectAdvanceSpinAngle(struct ACTOR *actor);
@@ -136,7 +139,9 @@ void          fdPsynergyFinishMindRead(void);
 void          fdPsynergyRunEnd(void);
 void          fdActorCycleSpriteColors(struct ACTOR *actor);
 struct ACTOR *fdActorSpawn(Sint32 kind, Sint32 x, Sint32 y, Sint32 z);
-void          fdActorSetOthersPaused(struct ACTOR *except, Sint32 paused, Sint32 animationSpeed);
+void          fdActorSetOthersPaused(struct ACTOR *except,
+                                     Sint32        paused,
+                                     Sint32        animationSpeed);
 void          fdEffectUpdateScaledArcActorA(struct ACTOR *actor);
 void          fdEffectUpdateScaledArcActorB(struct ACTOR *actor);
 void          fdEffectSpawnScaledArcActors(struct ACTOR *watched);
@@ -147,12 +152,12 @@ void          fdEffectUpdateAllEffectSlots(void);
 void          fdPsynergyUpdateMindReadWave(void);
 void          fdMindReadStartRipple(void);
 void          fdMindReadAdvanceTint(void);
-void          fdEffectCalculateHueChannels(FIXED hue, FIXED *r, FIXED *g, FIXED *b);
-Sint32        fdEffectHueChannelRamp(Sint32 angle, Sint32 low, FIXED high);
-FIXED         fdFixedPointRemainder(FIXED value, FIXED divisor);
-void          fdMindReadUpdateCrescent(struct ACTOR *actor);
-// What fdInputGetDpadAngle returns when no direction, or a diagonal, is held: the blank entries of
-// InputDpadAngles.
+void   fdEffectCalculateHueChannels(FIXED hue, FIXED *r, FIXED *g, FIXED *b);
+Sint32 fdEffectHueChannelRamp(Sint32 angle, Sint32 low, FIXED high);
+FIXED  fdFixedPointRemainder(FIXED value, FIXED divisor);
+void   fdMindReadUpdateCrescent(struct ACTOR *actor);
+// What fdInputGetDpadAngle returns when no direction, or a diagonal, is held:
+// the blank entries of InputDpadAngles.
 #define DPAD_ANGLE_NONE 65535
 Sint32        fdInputGetDpadAngle(Uint32 unused);
 void          fdEffectUpdateMoveHand(struct ACTOR *actor);
@@ -190,38 +195,40 @@ void          fdPsynergyDouseOnTarget(Sint32 unused);
 void          fdPsynergyDouse(void);
 void          fdEffectSpawnFallingParticles(void);
 void          fdPsynergySteerLiftedTarget(Sint32 targetId);
-struct ACTOR *fdEffectSpawnCarryHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle);
-void          fdEffectSpawnRadialParticleRing(struct ACTOR *origin);
-void          fdEffectWanderAroundAnchor(struct ACTOR *actor);
-void          fdEffectCircleAnchor(struct ACTOR *actor);
-void          fdWhirlwindUpdateTarget(struct ACTOR *actor);
-void          fdPsynergyWhirlwindOnTarget(Sint32 unused);
-void          fdPsynergyWhirlwind(void);
-void          fdEffectUpdateHaltParticle(FIELD_PARTICLE *effect);
-void          fdPsynergyHaltOnTarget(Sint32 unused);
-void          fdPsynergyHalt(void);
-void          fdPsynergyUpdateHaltedActor(struct ACTOR *actor);
-Sint32        fdPsynergyFilterHaltTarget(Sint32 id);
-void          fdPsynergyCatchOnTarget(Sint32 unused);
-void          fdPsynergyCatch(void);
-void          fdEffectUpdateSpinAngle(struct ACTOR *actor);
-void          fdEffectUpdateRetreatCaster(struct ACTOR *actor);
-void          fdRetreatUpdateSpark(FIELD_PARTICLE *effect);
-void          fdPsynergyRetreat(void);
-void          fdEffectUpdateDescendingParticlePositiveArc(struct ACTOR *actor);
-void          fdEffectUpdateDescendingParticleNegativeArc(struct ACTOR *actor);
-void          fdEffectSpawnDescendingArcParticles(struct ACTOR *src);
-void          fdEffectBlinkAvoidCaster(void);
-void          fdEffectUpdateAvoidCaster(struct ACTOR *actor);
-void          fdPsynergyShowAvoidWoreOff(void);
-void          fdPsynergyAvoid(void);
+struct ACTOR *
+fdEffectSpawnCarryHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle);
+void   fdEffectSpawnRadialParticleRing(struct ACTOR *origin);
+void   fdEffectWanderAroundAnchor(struct ACTOR *actor);
+void   fdEffectCircleAnchor(struct ACTOR *actor);
+void   fdWhirlwindUpdateTarget(struct ACTOR *actor);
+void   fdPsynergyWhirlwindOnTarget(Sint32 unused);
+void   fdPsynergyWhirlwind(void);
+void   fdEffectUpdateHaltParticle(FIELD_PARTICLE *effect);
+void   fdPsynergyHaltOnTarget(Sint32 unused);
+void   fdPsynergyHalt(void);
+void   fdPsynergyUpdateHaltedActor(struct ACTOR *actor);
+Sint32 fdPsynergyFilterHaltTarget(Sint32 id);
+void   fdPsynergyCatchOnTarget(Sint32 unused);
+void   fdPsynergyCatch(void);
+void   fdEffectUpdateSpinAngle(struct ACTOR *actor);
+void   fdEffectUpdateRetreatCaster(struct ACTOR *actor);
+void   fdRetreatUpdateSpark(FIELD_PARTICLE *effect);
+void   fdPsynergyRetreat(void);
+void   fdEffectUpdateDescendingParticlePositiveArc(struct ACTOR *actor);
+void   fdEffectUpdateDescendingParticleNegativeArc(struct ACTOR *actor);
+void   fdEffectSpawnDescendingArcParticles(struct ACTOR *src);
+void   fdEffectBlinkAvoidCaster(void);
+void   fdEffectUpdateAvoidCaster(struct ACTOR *actor);
+void   fdPsynergyShowAvoidWoreOff(void);
+void   fdPsynergyAvoid(void);
 
-void          fdParticleDraw(FIELD_PARTICLE *object);
-void          fdParticleUpdateMotion(FIELD_PARTICLE *effect);
+void   fdParticleDraw(FIELD_PARTICLE *object);
+void   fdParticleUpdateMotion(FIELD_PARTICLE *effect);
 
-// The map screen's marker tiles: the party's dot, the two kinds of area a MAP_SCREEN_MARKER row
-// (AREA_MARKER or LIGHTHOUSE_MARKER) asks for (a town or a place on the way; a lighthouse or Sol
-// Sanctum), and the larger dot that blinks over the marker nearest the cursor.
+// The map screen's marker tiles: the party's dot, the two kinds of area a
+// MAP_SCREEN_MARKER row (AREA_MARKER or LIGHTHOUSE_MARKER) asks for (a town or
+// a place on the way; a lighthouse or Sol Sanctum), and the larger dot that
+// blinks over the marker nearest the cursor.
 typedef enum MAP_SCREEN_MARKER_TILE
 {
     MAP_SCREEN_MARKER_PARTY,
@@ -230,8 +237,8 @@ typedef enum MAP_SCREEN_MARKER_TILE
     MAP_SCREEN_MARKER_NEAREST
 } MAP_SCREEN_MARKER_TILE;
 
-// The World Map's area markers, {tile << 16 | flag, area} for each area's actor id from 11, ended
-// by -1; a zero row reserves an actor id with no marker.
+// The World Map's area markers, {tile << 16 | flag, area} for each area's actor
+// id from 11, ended by -1; a zero row reserves an actor id with no marker.
 extern const Sint32 MapScreenAreaMarkers[];
 
 void                fdMapScreenInit(void);
@@ -241,8 +248,9 @@ void                fdMapScreenShow(Sint32 image);
 void                fdUpdateActorVisibilityBounds(void);
 void                fdWorldMapZoomOutWhileLHeld(void);
 
-// The message voice's rate by message speed option: 1, 3, then 10 (fdMessageSetVoiceFromActor). The
-// same values as MessageSpeedVoiceGaps, which the message reads, in a copy of its own.
+// The message voice's rate by message speed option: 1, 3, then 10
+// (fdMessageSetVoiceFromActor). The same values as MessageSpeedVoiceGaps, which
+// the message reads, in a copy of its own.
 extern const Uint8  MessageSpeedVoiceRates[];
 
 #endif

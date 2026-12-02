@@ -1,9 +1,9 @@
 // tests.c
 //
-// Exercise host tools with small invented assets, without reading a ROM. Tests cover editable
-// inputs, encoded layout, dependency updates, and rejected inputs that must leave an existing
-// output intact. Each run uses a temporary directory and requires ordinary error exits rather than
-// crashes.
+// Exercise host tools with small invented assets, without reading a ROM. Tests
+// cover editable inputs, encoded layout, dependency updates, and rejected
+// inputs that must leave an existing output intact. Each run uses a temporary
+// directory and requires ordinary error exits rather than crashes.
 #define _XOPEN_SOURCE 700
 #define _DARWIN_C_SOURCE
 #include "../ags-graphics/graphics.h"
@@ -25,7 +25,8 @@ static void  check(bool condition, const char *message)
 
 static void equal(const Buffer *a, const Buffer *b, const char *message)
 {
-    check(a->len == b->len && (!a->len || !memcmp(a->data, b->data, a->len)), message);
+    check(a->len == b->len && (!a->len || !memcmp(a->data, b->data, a->len)),
+          message);
 }
 
 static void save(const char *path, const void *data, size_t size)
@@ -39,15 +40,16 @@ static void textFile(const char *path, const char *text)
     save(path, text, strlen(text));
 }
 
-// Capture each command in its own log. A rejected fixture must fail cleanly with status one, not
-// through a signal or missing executable.
+// Capture each command in its own log. A rejected fixture must fail cleanly
+// with status one, not through a signal or missing executable.
 static void runProgram(const char *path, bool success, char *const args[])
 {
     pid_t child = fork();
     check(child >= 0, "fork");
     if (!child)
     {
-        if (!freopen("command.log", "w", stdout) || !freopen("command.log", "a", stderr))
+        if (!freopen("command.log", "w", stdout)
+            || !freopen("command.log", "a", stderr))
             _exit(127);
         execvp(path, args);
         _exit(127);
@@ -56,7 +58,8 @@ static void runProgram(const char *path, bool success, char *const args[])
     while (waitpid(child, &status, 0) < 0)
         check(errno == EINTR, "waitpid");
     // A rejected input must produce an ordinary error, never a crash.
-    if (!WIFEXITED(status) || (success ? WEXITSTATUS(status) != 0 : WEXITSTATUS(status) != 1))
+    if (!WIFEXITED(status)
+        || (success ? WEXITSTATUS(status) != 0 : WEXITSTATUS(status) != 1))
     {
         Buffer log = readFile("command.log");
         fprintf(stderr, "%s", log.data);
@@ -71,7 +74,8 @@ static void run(const char *name, bool success, char *const args[])
     free(path);
 }
 
-#define RUN(name, success, ...) run(name, success, (char *const[]){(char *)name, __VA_ARGS__, NULL})
+#define RUN(name, success, ...)                                                \
+    run(name, success, (char *const[]){(char *)name, __VA_ARGS__, NULL})
 
 static Buffer decodePalette(const Buffer *packed)
 {
@@ -107,11 +111,12 @@ static Buffer decodePalette(const Buffer *packed)
     }
 }
 
-// Round-trip invented palette streams, including copies that overlap their source and literal edits
-// that differ from the packing input.
+// Round-trip invented palette streams, including copies that overlap their
+// source and literal edits that differ from the packing input.
 static void compression(void)
 {
-    for (size_t length = 0; length <= 10000; length = length ? length * 3 + 1 : 1)
+    for (size_t length = 0; length <= 10000;
+         length        = length ? length * 3 + 1 : 1)
     {
         Buffer   input = {0};
         uint32_t seed  = 0x12345678;
@@ -122,7 +127,9 @@ static void compression(void)
         }
         Buffer packed  = compressLz(&input, &input, "plz", packer);
         Buffer decoded = decodePalette(&packed);
-        equal(&input, &decoded, "palette compression round trip, including overlapping copies");
+        equal(&input,
+              &decoded,
+              "palette compression round trip, including overlapping copies");
         free(input.data);
         free(packed.data);
         free(decoded.data);
@@ -170,7 +177,8 @@ static void assembly(void)
     check(first.labels[0].offset == 4 && first.pointers[0].offset == 4,
           "appended assembly rebases labels and relocations together");
     check(strstr((char *)source.data, "@ prefix\n\t.balign 4\n")
-              && strstr((char *)source.data, "Start:\nAlias:\n\t.4byte External + 12\n")
+              && strstr((char *)source.data,
+                        "Start:\nAlias:\n\t.4byte External + 12\n")
               && strstr((char *)source.data, "\t.byte 0x09\nEnd:\n"),
           "assembly preserves caller text, shared labels, pointers, and end "
           "labels");
@@ -197,8 +205,16 @@ static void graphics(void)
     Buffer tiles = readFile("tiles.4bpp");
     check(tiles.len == 128, "four 4bpp tiles");
     for (size_t i = 0; i < tiles.len; i++)
-        check(tiles.data[i] == (i / 32 + 1) * 17, "tile order and packed pixel pairs");
-    RUN("graphics", true, "tiles.png", "redrawn.png", "--from", "4bpp", "--to", "4bpp16x16");
+        check(tiles.data[i] == (i / 32 + 1) * 17,
+              "tile order and packed pixel pairs");
+    RUN("graphics",
+        true,
+        "tiles.png",
+        "redrawn.png",
+        "--from",
+        "4bpp",
+        "--to",
+        "4bpp16x16");
     RUN("graphics", true, "redrawn.png", "redrawn.4bpp16x16");
     Buffer redrawn = readFile("redrawn.4bpp16x16");
     equal(&tiles, &redrawn, "redrawing preserves the tile stream");
@@ -210,7 +226,12 @@ static void graphics(void)
           "a part list names its parts as prerequisites");
     check(!exists("tiles.4bpp.d"), "a single source needs no dependency file");
     textFile("redraw_list.tsv", "part\tform\ntiles\t4bpp\n");
-    RUN("graphics", true, "redraw_list.tsv", "list-redrawn.png", "--to", "4bpp");
+    RUN("graphics",
+        true,
+        "redraw_list.tsv",
+        "list-redrawn.png",
+        "--to",
+        "4bpp");
     RUN("graphics", true, "list-redrawn.png", "list-redrawn.4bpp");
     Buffer listRedrawn = readFile("list-redrawn.4bpp");
     equal(&tiles, &listRedrawn, "redrawing a part list skips its header");
@@ -236,7 +257,9 @@ static void graphics(void)
     }
     RUN("graphics", true, "run_00.png", "run.bitmaps");
     Buffer written = readFile("run.bitmaps");
-    equal(&pictureRun, &written, "a picture run writes each picture's pixels in turn");
+    equal(&pictureRun,
+          &written,
+          "a picture run writes each picture's pixels in turn");
     RUN("graphics", false, "run_01.png", "run.bitmaps");
     free(written.data);
     free(pictureRun.data);
@@ -245,7 +268,9 @@ static void graphics(void)
     Buffer  plane      = readFile("map.plane");
     uint8_t expected[] = {1, 2, 255, 255, 3, 4};
     Buffer  reference  = {expected, sizeof(expected), 0};
-    equal(&plane, &reference, "a plane writes a byte for each cell under its header");
+    equal(&plane,
+          &reference,
+          "a plane writes a byte for each cell under its header");
     textFile("narrow.tsv", "0\t1\n1\t2\n3\n");
     RUN("graphics", false, "narrow.tsv", "narrow.plane");
     textFile("grid_picture.tsv", "0\t1\n1\t5\n1\t8\n");
@@ -255,7 +280,9 @@ static void graphics(void)
     Buffer  grid          = readFile("grid.grid");
     uint8_t gridBytes[]   = {2, 6, 2, 0, 3, 7, 3, 0, 1, 0, 5, 0, 1, 0, 8, 0};
     Buffer  gridReference = {gridBytes, sizeof(gridBytes), 0};
-    equal(&grid, &gridReference, "a grid writes behaviors, shapes, cell pictures");
+    equal(&grid,
+          &gridReference,
+          "a grid writes behaviors, shapes, cell pictures");
     free(grid.data);
     textFile("points.tsv", "id\tx\n1\t2\n");
     textFile("entrances.tsv", "id\tz\n3\t4\n");
@@ -278,9 +305,11 @@ static void graphics(void)
     textFile("grid_picture_ja.tsv", "0\n36863\n");
     RUN("graphics", false, "grid_picture_ja.tsv", "widepicture.grid");
     textFile("grid_picture_ja.tsv", "0\n4095\n");
-    textFile("grid_actors_ja.tsv", "column\trow\tlayer\tpriority\n0\t0\t0\t0\n");
+    textFile("grid_actors_ja.tsv",
+             "column\trow\tlayer\tpriority\n0\t0\t0\t0\n");
     RUN("graphics", false, "grid_picture_ja.tsv", "noactor.grid");
-    textFile("grid_actors_ja.tsv", "column\trow\tlayer\tpriority\n0\t0\t0\t2\n");
+    textFile("grid_actors_ja.tsv",
+             "column\trow\tlayer\tpriority\n0\t0\t0\t2\n");
     textFile("grid_behavior_ja.tsv", "0\n255\n");
     textFile("grid_shape_ja.tsv", "0\n12\n");
     RUN("graphics", true, "grid_picture_ja.tsv", "bases.grid");
@@ -326,11 +355,27 @@ static void graphics(void)
     RUN("graphics", true, "walls.tsv", "walls.collision");
     Buffer walls = readFile("walls.collision");
     check(walls.len == 32, "four collision tiles of eight bytes");
-    uint8_t wallBytes[] = {
-        0x10, 0x32, 0x98, 0xba, 0, 0, 0x22, 0x22, 0x54, 0x76, 0xdc, 0xfe, 0x11, 0x11, 0x33, 0x33};
-    Buffer wallReference = {wallBytes, sizeof(wallBytes), 0};
-    walls.len            = sizeof(wallBytes);
-    equal(&walls, &wallReference, "collision tiles run across, rows down, left value low");
+    uint8_t wallBytes[]   = {0x10,
+                             0x32,
+                             0x98,
+                             0xba,
+                             0,
+                             0,
+                             0x22,
+                             0x22,
+                             0x54,
+                             0x76,
+                             0xdc,
+                             0xfe,
+                             0x11,
+                             0x11,
+                             0x33,
+                             0x33};
+    Buffer  wallReference = {wallBytes, sizeof(wallBytes), 0};
+    walls.len             = sizeof(wallBytes);
+    equal(&walls,
+          &wallReference,
+          "collision tiles run across, rows down, left value low");
     free(walls.data);
     textFile("short.tsv", "0\t1\t2\t3\n0\t1\t2\t3\n0\t1\t2\t3\n0\t1\t2\t3\n");
     RUN("graphics", false, "short.tsv", "short.collision");
@@ -348,7 +393,9 @@ static void graphics(void)
     Buffer  corners         = readFile("corners.table");
     uint8_t cornerBytes[]   = {1, 0x3c, 2, 0};
     Buffer  cornerReference = {cornerBytes, sizeof(cornerBytes), 0};
-    equal(&corners, &cornerReference, "a corner's flip and palette join the tile before them");
+    equal(&corners,
+          &cornerReference,
+          "a corner's flip and palette join the tile before them");
     free(corners.data);
     textFile("anims.tsv",
              "animation\tcommand\tvalue\tcount\tdestination\tticks\n"
@@ -380,7 +427,9 @@ static void graphics(void)
           "a script writes each animation's marker, a paused one's bit 7, "
           "and its own end");
     free(anims.data);
-    textFile("manyanims.tsv", "animation\tcommand\tvalue\tcount\tdestination\tticks\n16\tstop\n");
+    textFile(
+        "manyanims.tsv",
+        "animation\tcommand\tvalue\tcount\tdestination\tticks\n16\tstop\n");
     RUN("graphics", false, "manyanims.tsv", "manyanims.script");
     textFile("blend.tsv",
              "command\tvalue\tticks\ncontrol\t100\n"
@@ -393,8 +442,9 @@ static void graphics(void)
     Buffer  blend          = readFile("blend.script");
     uint8_t blendBytes[]   = {5, 0, 3, 0, 6, 0, 3, 0, 1, 0xfe, 0xff, 0xff};
     Buffer  blendReference = {blendBytes, sizeof(blendBytes), 0};
-    equal(
-        &blend, &blendReference, "a blend's jump counts commands and lands on a pair of halfwords");
+    equal(&blend,
+          &blendReference,
+          "a blend's jump counts commands and lands on a pair of halfwords");
     free(blend.data);
     Image icon = {.width = 32, .height = 32, .depth = 4};
     for (unsigned i = 0; i < 48; i++)
@@ -408,8 +458,10 @@ static void graphics(void)
     textFile("icons.tsv", "slot\ticon\talign\n0\ticon\t32\n1\n");
     RUN("graphics", true, "icons.tsv", "icons.icons4");
     Buffer icons = readFile("icons.icons4");
-    check(icons.len % 32 == 0 && read16(icons.data) == 4 && read16(icons.data + 2) == 0,
-          "an icon is padded to its alignment and the empty slot has no offset");
+    check(
+        icons.len % 32 == 0 && read16(icons.data) == 4
+            && read16(icons.data + 2) == 0,
+        "an icon is padded to its alignment and the empty slot has no offset");
     free(icons.data);
     textFile("icons.tsv", "slot\ticon\talign\n0\ticon\t20\n");
     RUN("graphics", false, "icons.tsv", "icons.icons4");
@@ -417,7 +469,8 @@ static void graphics(void)
     textFile("glyph.tsv", "glyph\twidth\theight\n65\t12\t10\n");
     RUN("graphics", true, "glyph.png", "glyph.font");
     Buffer glyph = readFile("glyph.font");
-    check(glyph.len == 22 && read16(glyph.data) == 12 && read16(glyph.data + 2) == 0xffff,
+    check(glyph.len == 22 && read16(glyph.data) == 12
+              && read16(glyph.data + 2) == 0xffff,
           "a glyph is its width and the rows kept from the top of its cell");
     free(glyph.data);
     textFile("glyph.tsv", "glyph\twidth\theight\n65\t6\tf\n");
@@ -454,10 +507,12 @@ static void tileLayouts(void)
     };
 
     for (unsigned depth = 4; depth <= 8; depth += 4)
-        for (size_t shape = 0; shape < sizeof(shapes) / sizeof(*shapes); shape++)
+        for (size_t shape = 0; shape < sizeof(shapes) / sizeof(*shapes);
+             shape++)
         {
             size_t width = shapes[shape][0], height = shapes[shape][1];
-            Image  image = {.width = width * 2, .height = height * 2, .depth = depth};
+            Image  image = {
+                .width = width * 2, .height = height * 2, .depth = depth};
             for (unsigned i = 0; i < (1u << depth); i++)
             {
                 byte(&image.palette, i & 248);
@@ -466,7 +521,8 @@ static void tileLayouts(void)
             }
             for (size_t y = 0; y < image.height; y++)
                 for (size_t x = 0; x < image.width; x++)
-                    byte(&image.pixels, (x * 3 + y * 5 + x / 8) & ((1u << depth) - 1));
+                    byte(&image.pixels,
+                         (x * 3 + y * 5 + x / 8) & ((1u << depth) - 1));
             Buffer png = writeImage(&image);
             writeFile("shape.png", &png);
             char *form   = formatString("%ubpp%zux%zu", depth, width, height);
@@ -474,21 +530,26 @@ static void tileLayouts(void)
             RUN("graphics", true, "shape.png", output);
             Buffer encoded  = readFile(output);
             Buffer expected = {0};
-            // An explicit nested walk is the reference for the shared row iterator.
+            // An explicit nested walk is the reference for the shared row
+            // iterator.
             for (size_t my = 0; my < image.height; my += height)
                 for (size_t mx = 0; mx < image.width; mx += width)
                     for (size_t ty = 0; ty < height; ty += 8)
                         for (size_t tx = 0; tx < width; tx += 8)
                             for (size_t y = 0; y < 8; y++)
-                                for (size_t x = 0; x < 8; x += depth == 4 ? 2 : 1)
+                                for (size_t x  = 0; x < 8;
+                                     x        += depth == 4 ? 2 : 1)
                                 {
-                                    size_t   at    = (my + ty + y) * image.width + mx + tx + x;
+                                    size_t at = (my + ty + y) * image.width + mx
+                                              + tx + x;
                                     unsigned pixel = image.pixels.data[at];
                                     if (depth == 4)
                                         pixel |= image.pixels.data[at + 1] << 4;
                                     byte(&expected, pixel);
                                 }
-            equal(&encoded, &expected, "sprite shape preserves picture, tile, and pixel order");
+            equal(&encoded,
+                  &expected,
+                  "sprite shape preserves picture, tile, and pixel order");
             RUN("graphics",
                 true,
                 "shape.png",
@@ -500,7 +561,9 @@ static void tileLayouts(void)
                 "--wide",
                 "2");
             Image redrawn = readImageFile("shape-redrawn.png");
-            equal(&image.pixels, &redrawn.pixels, "redraw restores the complete sprite sheet");
+            equal(&image.pixels,
+                  &redrawn.pixels,
+                  "redraw restores the complete sprite sheet");
             freeImage(&redrawn);
             freeImage(&image);
             free(png.data);
@@ -511,8 +574,8 @@ static void tileLayouts(void)
         }
 }
 
-// Sprite animations are named commands; each packs as a command byte and its argument, with a jump
-// counted in commands and written as a byte offset.
+// Sprite animations are named commands; each packs as a command byte and its
+// argument, with a jump counted in commands and written as a byte offset.
 static void spriteAnimations(void)
 {
     const char *columns = "animation\tcommand\tvalue\tticks\n";
@@ -521,20 +584,21 @@ static void spriteAnimations(void)
              "adjust_y\tbox_x\tbox_y\tcodec\tpictures\tanimations\t"
              "animation_count\n"
              "Walker\t8\t8\t256\t0\t0\t0\t0\t0\t0\t\tWalker\n");
-    char *walker =
-        formatString("%s0\tpicture\t3\t6\n0\twait\t\t2\n0\tkind\t17\n0\tjump\t1\n"
-                     "1\tblank\t\t4\n1\tcommand\t242\t10\n1\tplay\t0\n1\thold\t1\n1\tend\n"
-                     "2\tpicture\t0\t1\n2\tloop\n",
-                     columns);
+    char *walker = formatString(
+        "%s0\tpicture\t3\t6\n0\twait\t\t2\n0\tkind\t17\n0\tjump\t1\n"
+        "1\tblank\t\t4\n1\tcommand\t242\t10\n1\tplay\t0\n1\thold\t1\n1\tend\n"
+        "2\tpicture\t0\t1\n2\tloop\n",
+        columns);
     textFile("walker.tsv", walker);
     free(walker);
     RUN("graphics", true, "bank.tsv", "bank.sprites");
     Buffer      bank      = readFile("bank.sprites");
-    const char *scripts[] = {"SpriteWalkerAnimation0:\n"
-                             "\t.byte 0x03, 0x06, 0xf5, 0x02, 0xf0, 0x11, 0xfd, 0x02\n",
-                             "SpriteWalkerAnimation1:\n"
-                             "\t.byte 0xff, 0x04, 0xf2, 0x0a, 0xfe, 0x00, 0xf1, 0x01, 0xef, 0x00\n",
-                             "SpriteWalkerAnimation2:\n\t.byte 0x00, 0x01, 0xfd, 0x00\n"};
+    const char *scripts[] = {
+        "SpriteWalkerAnimation0:\n"
+        "\t.byte 0x03, 0x06, 0xf5, 0x02, 0xf0, 0x11, 0xfd, 0x02\n",
+        "SpriteWalkerAnimation1:\n"
+        "\t.byte 0xff, 0x04, 0xf2, 0x0a, 0xfe, 0x00, 0xf1, 0x01, 0xef, 0x00\n",
+        "SpriteWalkerAnimation2:\n\t.byte 0x00, 0x01, 0xfd, 0x00\n"};
     for (size_t i = 0; i < sizeof(scripts) / sizeof(*scripts); i++)
         check(strstr((char *)bank.data, scripts[i]) != NULL,
               "animation commands pack as command and argument bytes");
@@ -578,10 +642,11 @@ static void audio(void)
     save("tone.wav", wav, sizeof(wav));
     RUN("audio", true, "tone.wav", "tone.bin");
     Buffer sample = readFile("tone.bin");
-    check(sample.len == 20 && read32(sample.data + 4) == 8192000 && read32(sample.data + 12) == 3,
+    check(sample.len == 20 && read32(sample.data + 4) == 8192000
+              && read32(sample.data + 12) == 3,
           "PCM rate and sample count");
-    check(sample.data[16] == 128 && sample.data[17] == 0 && sample.data[18] == 127
-              && sample.data[19] == 192,
+    check(sample.data[16] == 128 && sample.data[17] == 0
+              && sample.data[18] == 127 && sample.data[19] == 192,
           "unsigned WAV becomes signed PCM");
     save("tone.wav", wav, sizeof(wav) - 1);
     RUN("audio", false, "tone.wav", "tone.bin");
@@ -636,14 +701,16 @@ static void music(void)
     midiFile(60);
     RUN("music", true, "song.mid", "song.s");
     Buffer first = readFile("song.s");
-    check(strstr((char *)first.data, "0x3c") && strstr((char *)first.data, "Voices"),
+    check(strstr((char *)first.data, "0x3c")
+              && strstr((char *)first.data, "Voices"),
           "MIDI note and tone-bank relocation");
     check(strstr((char *)first.data, ".global SongSong\n") != NULL,
           "the song's label is its file's name");
     midiFile(61);
     RUN("music", true, "song.mid", "song.s");
     Buffer second = readFile("song.s");
-    check(strstr((char *)second.data, "0x3d") != NULL, "edited MIDI note reaches the assembly");
+    check(strstr((char *)second.data, "0x3d") != NULL,
+          "edited MIDI note reaches the assembly");
     textFile("song.mid", "MThd");
     RUN("music", false, "song.mid", "song.s");
     Buffer preserved = readFile("song.s");
@@ -653,20 +720,23 @@ static void music(void)
     free(preserved.data);
 }
 
-// Check output stability, editable text, equivalent markup, and rejected obsolete controls without
-// using any game messages.
+// Check output stability, editable text, equivalent markup, and rejected
+// obsolete controls without using any game messages.
 static void catalog(void)
 {
-    const char *header = "msgid \"\"\nmsgstr \"\"\n"
-                         "\"X-Alchemy-Format: 1\\n\"\n\"X-Alchemy-Target: tbs-en\\n\"\n"
-                         "\"X-Alchemy-Symbol-Count: 256\\n\"\n\n";
-    char *po = formatString("%smsgctxt \"MsgGreeting\"\nmsgid \"0\"\nmsgstr \"Hello!\"\n", header);
+    const char *header =
+        "msgid \"\"\nmsgstr \"\"\n"
+        "\"X-Alchemy-Format: 1\\n\"\n\"X-Alchemy-Target: tbs-en\\n\"\n"
+        "\"X-Alchemy-Symbol-Count: 256\\n\"\n\n";
+    char *po = formatString(
+        "%smsgctxt \"MsgGreeting\"\nmsgid \"0\"\nmsgstr \"Hello!\"\n", header);
     textFile("text.po", po);
     free(po);
     RUN("text", true, "text.po", "text.inc");
     RUN("text", true, "text.po", "text.h", "--header", "--as-value");
     Buffer ids = readFile("text.h");
-    check(strstr((char *)ids.data, "#define MsgGreeting ((s32)MsgGreeting)") != NULL,
+    check(strstr((char *)ids.data, "#define MsgGreeting ((s32)MsgGreeting)")
+              != NULL,
           "message names remain linker values");
     const char     *outputs[] = {"text.inc", "text.h"};
     struct stat     before[2];
@@ -685,13 +755,17 @@ static void catalog(void)
     for (size_t i = 0; i < 2; i++)
     {
         struct stat after;
-        check(!stat(outputs[i], &after), "stat unchanged generated text output");
-        check(before[i].st_dev == after.st_dev && before[i].st_ino == after.st_ino
-                  && before[i].st_mtime == after.st_mtime,
-              "identical text archives and headers retain their inode and mtime");
+        check(!stat(outputs[i], &after),
+              "stat unchanged generated text output");
+        check(
+            before[i].st_dev == after.st_dev && before[i].st_ino == after.st_ino
+                && before[i].st_mtime == after.st_mtime,
+            "identical text archives and headers retain their inode and mtime");
     }
     Buffer first = readFile("text.inc");
-    po = formatString("%smsgctxt \"MsgGreeting\"\nmsgid \"0\"\nmsgstr \"Goodbye!\"\n", header);
+    po           = formatString(
+        "%smsgctxt \"MsgGreeting\"\nmsgid \"0\"\nmsgstr \"Goodbye!\"\n",
+        header);
     textFile("text.po", po);
     free(po);
     RUN("text", true, "text.po", "text.inc");
@@ -706,33 +780,35 @@ static void catalog(void)
     free(first.data);
     free(second.data);
     free(preserved.data);
-    // PO line wrapping must preserve every native symbol, including embedded ending controls and
-    // control arguments that equal an opcode.
-    po = formatString("%smsgctxt \"MsgGreeting\"\nmsgid \"0\"\n"
-                      "msgstr "
-                      "\"{text_color:5}Hello{line_break}there{text_color:1}"
-                      "{actor_name:2}{end_wait}{text_color:3}red{text_color:9}blue"
-                      "{text_color:16}white{end_wait}\"\n\n"
-                      "msgctxt \"MsgDeparture\"\nmsgid \"1\"\n"
-                      "msgstr \"Now{page_break}go!{end_now}\"\n\n"
-                      "msgctxt \"MsgLiteral\"\nmsgid \"2\"\n"
-                      "msgstr \"Literal{byte:5c}n\"\n\n"
-                      "#, alchemy-null\nmsgctxt \"message\"\nmsgid \"3\"\nmsgstr \"\"\n",
-                      header);
+    // PO line wrapping must preserve every native symbol, including embedded
+    // ending controls and control arguments that equal an opcode.
+    po = formatString(
+        "%smsgctxt \"MsgGreeting\"\nmsgid \"0\"\n"
+        "msgstr "
+        "\"{text_color:5}Hello{line_break}there{text_color:1}"
+        "{actor_name:2}{end_wait}{text_color:3}red{text_color:9}blue"
+        "{text_color:16}white{end_wait}\"\n\n"
+        "msgctxt \"MsgDeparture\"\nmsgid \"1\"\n"
+        "msgstr \"Now{page_break}go!{end_now}\"\n\n"
+        "msgctxt \"MsgLiteral\"\nmsgid \"2\"\n"
+        "msgstr \"Literal{byte:5c}n\"\n\n"
+        "#, alchemy-null\nmsgctxt \"message\"\nmsgid \"3\"\nmsgstr \"\"\n",
+        header);
     textFile("text.po", po);
     free(po);
     RUN("text", true, "text.po", "text.inc");
     Buffer markup = readFile("text.inc");
-    po            = formatString("%smsgctxt \"MsgGreeting\"\nmsgid \"0\"\n"
-                                 "msgstr \"\"\n\"{text_color:yellow}Hello\\n\"\n"
-                                 "\"there{text_color:1}{actor_name:2}{end_wait}{text_color:red}red"
-                                 "{text_color:blue}blue{text_color:white}white{end_wait}\"\n\n"
-                                 "msgctxt \"MsgDeparture\"\nmsgid \"1\"\n"
-                                 "msgstr \"Now{page_break}go!{end_now}\"\n\n"
-                                 "msgctxt \"MsgLiteral\"\nmsgid \"2\"\n"
-                                 "msgstr \"Literal\\\\n\"\n\n"
-                                 "#, alchemy-null\nmsgctxt \"message\"\nmsgid \"3\"\nmsgstr \"\"\n",
-                      header);
+    po            = formatString(
+        "%smsgctxt \"MsgGreeting\"\nmsgid \"0\"\n"
+        "msgstr \"\"\n\"{text_color:yellow}Hello\\n\"\n"
+        "\"there{text_color:1}{actor_name:2}{end_wait}{text_color:red}red"
+        "{text_color:blue}blue{text_color:white}white{end_wait}\"\n\n"
+        "msgctxt \"MsgDeparture\"\nmsgid \"1\"\n"
+        "msgstr \"Now{page_break}go!{end_now}\"\n\n"
+        "msgctxt \"MsgLiteral\"\nmsgid \"2\"\n"
+        "msgstr \"Literal\\\\n\"\n\n"
+        "#, alchemy-null\nmsgctxt \"message\"\nmsgid \"3\"\nmsgstr \"\"\n",
+        header);
     textFile("text.po", po);
     free(po);
     RUN("text", true, "text.po", "text.inc");
@@ -759,21 +835,26 @@ static void catalog(void)
         free(po);
         RUN("text", false, "text.po", "text.inc");
         Buffer unchanged = readFile("text.inc");
-        equal(&multiline, &unchanged, "obsolete ending flags preserve the previous archive");
+        equal(&multiline,
+              &unchanged,
+              "obsolete ending flags preserve the previous archive");
         free(unchanged.data);
     }
-    const char *invalidColors[] = {"{text_color:magenta}", "{actor_name:yellow}"};
+    const char *invalidColors[] = {"{text_color:magenta}",
+                                   "{actor_name:yellow}"};
     for (size_t i = 0; i < sizeof(invalidColors) / sizeof(*invalidColors); i++)
     {
-        po = formatString(
-            "%smsgctxt \"message\"\nmsgid \"0\"\nmsgstr \"%s\"\n", header, invalidColors[i]);
+        po = formatString("%smsgctxt \"message\"\nmsgid \"0\"\nmsgstr \"%s\"\n",
+                          header,
+                          invalidColors[i]);
         textFile("text.po", po);
         free(po);
         RUN("text", false, "text.po", "text.inc");
         Buffer unchanged = readFile("text.inc");
-        equal(&multiline,
-              &unchanged,
-              "unknown colors and color names on other commands preserve output");
+        equal(
+            &multiline,
+            &unchanged,
+            "unknown colors and color names on other commands preserve output");
         free(unchanged.data);
     }
     free(markup.data);
@@ -785,34 +866,55 @@ static void buildFiles(void)
     textFile("a.c", "#include \"a.h\"\n");
     textFile("a.h", "#include \"b.h\"\n");
     textFile("b.h", "#include \"a.h\"\n#include \"text/messages.inc\"\n");
-    RUN("deps", true, "deps.mk", "out", "out/obj", "-I.", "-Gtext/", "--", "a.c");
+    RUN("deps",
+        true,
+        "deps.mk",
+        "out",
+        "out/obj",
+        "-I.",
+        "-Gtext/",
+        "--",
+        "a.c");
     Buffer deps = readFile("deps.mk");
-    check(strstr((char *)deps.data, "out/obj/a.o: a.h b.h out/text/messages.inc") != NULL,
-          "include cycles terminate and generated dependencies remain");
+    check(
+        strstr((char *)deps.data, "out/obj/a.o: a.h b.h out/text/messages.inc")
+            != NULL,
+        "include cycles terminate and generated dependencies remain");
     check(strstr((char *)deps.data, "DEPENDENCIES := a.h b.h\n") != NULL,
           "the scan lists the sources it found, not generated files");
     free(deps.data);
     textFile("cycle.c", "#include \"b.h\"\n");
     textFile("extra.h", "");
     textFile("a.h", "#include \"b.h\"\n#include \"extra.h\"\n");
-    RUN("deps", true, "cycle.mk", "out", "out/obj", "-I.", "-Gtext/", "--", "a.c", "cycle.c");
+    RUN("deps",
+        true,
+        "cycle.mk",
+        "out",
+        "out/obj",
+        "-I.",
+        "-Gtext/",
+        "--",
+        "a.c",
+        "cycle.c");
     deps = readFile("cycle.mk");
-    check(strstr((char *)deps.data, "out/obj/cycle.o: a.h b.h extra.h out/text/messages.inc"),
+    check(strstr((char *)deps.data,
+                 "out/obj/cycle.o: a.h b.h extra.h out/text/messages.inc"),
           "each root sees the complete include cycle, including later headers");
     free(deps.data);
-    // Make must rescan a changed source or header before deciding which objects need rebuilding,
-    // without looping on generated includes.
+    // Make must rescan a changed source or header before deciding which objects
+    // need rebuilding, without looping on generated includes.
     textFile("scan.c", "#include \"scan.h\"\n");
     textFile("scan.h", "#include \"out/generated.h\"\n");
     check(!mkdir("out", 0777), "create generated include directory");
     textFile("out/generated.h", "");
-    char *makefile = formatString(".DEFAULT_GOAL := all\ninclude scan.mk\n"
-                                  "scan.mk: %s/ags-deps\n"
-                                  "\t%s/ags-deps $@ out out/obj -I. -- scan.c\n"
-                                  "all: out/obj/scan.o\n"
-                                  "out/obj/scan.o: scan.c\n\tmkdir -p out/obj\n\ttouch $@\n",
-                                  tools,
-                                  tools);
+    char *makefile =
+        formatString(".DEFAULT_GOAL := all\ninclude scan.mk\n"
+                     "scan.mk: %s/ags-deps\n"
+                     "\t%s/ags-deps $@ out out/obj -I. -- scan.c\n"
+                     "all: out/obj/scan.o\n"
+                     "out/obj/scan.o: scan.c\n\tmkdir -p out/obj\n\ttouch $@\n",
+                     tools,
+                     tools);
     textFile("scan.make", makefile);
     free(makefile);
     char *const makeArgs[]  = {"make", "-f", "scan.make", NULL};
@@ -829,11 +931,12 @@ static void buildFiles(void)
     textFile("added.h", "");
     runProgram("make", true, makeArgs);
     deps = readFile("scan.mk");
-    check(strstr((char *)deps.data, "out/obj/scan.o: added.h out/generated.h scan.h"),
+    check(strstr((char *)deps.data,
+                 "out/obj/scan.o: added.h out/generated.h scan.h"),
           "header edits add transitive object dependencies");
     const char *self = strstr((char *)deps.data, "scan.mk:");
-    check(self && strstr(self, " scan.c") && strstr(self, " scan.h") && strstr(self, " added.h")
-              && !strstr(self, " out/generated.h"),
+    check(self && strstr(self, " scan.c") && strstr(self, " scan.h")
+              && strstr(self, " added.h") && !strstr(self, " out/generated.h"),
           "scanner depends on sources and headers, not generated includes");
     free(deps.data);
     runProgram("make", true, queryArgs);
@@ -843,7 +946,8 @@ static void buildFiles(void)
     runProgram("make", true, makeArgs);
     deps = readFile("scan.mk");
     check(
-        strstr((char *)deps.data, "out/obj/scan.o: added.h out/generated.h scan.h source_added.h"),
+        strstr((char *)deps.data,
+               "out/obj/scan.o: added.h out/generated.h scan.h source_added.h"),
         "source edits add new object dependencies");
     check(strstr((char *)deps.data, "\nscan.c:\n") != NULL,
           "root sources get empty stub rules so removals do not break make");
@@ -863,7 +967,8 @@ static void header(void)
     unsigned sum = 0x19;
     for (size_t i = 0xa0; i <= 0xbd; i++)
         sum += rom.data[i];
-    check(!(sum & 255) && !memcmp(rom.data + 0xa0, "EXAMPLE", 7), "header fields and complement");
+    check(!(sum & 255) && !memcmp(rom.data + 0xa0, "EXAMPLE", 7),
+          "header fields and complement");
     RUN("header", false, "sample.gba", "-");
     RUN("header", false, "sample.gba", "-r256");
     free(rom.data);
@@ -876,7 +981,8 @@ static void overlays(void)
     RUN("overlays", true, "overlay.bin", "overlay.lz");
     uint8_t filtered[] = {0, 0xf0, 1, 0xf8, 0, 0xf0, 2, 0xf8};
     Buffer  input      = {filtered, sizeof(filtered), 0};
-    Buffer expected = compressLz(&input, &input, "tagged", packer), actual = readFile("overlay.lz");
+    Buffer  expected   = compressLz(&input, &input, "tagged", packer),
+            actual     = readFile("overlay.lz");
     equal(&expected,
           &actual,
           "overlay filter handles forward calls and wrapped negative "
@@ -947,7 +1053,8 @@ static void removeTree(const char *path)
 // The file standard: a tree that meets it passes, and each fault is named.
 static void standard(void)
 {
-    check(!mkdir("games", 0777) && !mkdir("games/x", 0777), "create a game folder");
+    check(!mkdir("games", 0777) && !mkdir("games/x", 0777),
+          "create a game folder");
     textFile("games/x/frame_0.png", "");
     textFile("games/x/frame_1.png", "");
     textFile("games/x/good.tsv", "name\tcount\nsword\t3\nshield\n");
@@ -957,7 +1064,8 @@ static void standard(void)
     RUN("check", true, "good.list");
 
     // Length is an alarm and never a failure: a long file passes.
-    check(!mkdir("tools", 0777) && !mkdir("tools/x", 0777), "create a tool folder");
+    check(!mkdir("tools", 0777) && !mkdir("tools/x", 0777),
+          "create a tool folder");
     Buffer code = {0};
     for (int line = 0; line < 1600; line++)
         for (const char *at = "\tmov r0, r1\n"; *at; at++)
@@ -1005,7 +1113,10 @@ static void listsAndMaps(void)
              "name\tfile\tsection\talign\tleft\tpad\tedition\tfill\n"
              "DemoA\tfoo.lz\t\t4\t2f\t4\t\t\n"
              "DemoB\tbar.lz\ta\t\t\t4\ten\tff\n");
-    RUN("list", true, "lm/games/tbs/src/demo/a.list.tsv", "lm/games/tbs/src/demo/a.list.s");
+    RUN("list",
+        true,
+        "lm/games/tbs/src/demo/a.list.tsv",
+        "lm/games/tbs/src/demo/a.list.s");
     Buffer listA = readFile("lm/games/tbs/src/demo/a.list.s");
     check(strstr((char *)listA.data, "\t.section .rodata\n") != NULL
               && strstr((char *)listA.data, "\t.global DemoA\nDemoA:\n") != NULL
@@ -1013,14 +1124,20 @@ static void listsAndMaps(void)
               && strstr((char *)listA.data, "\t.section .rodata.a\n") != NULL
               && strstr((char *)listA.data, "\t.ifdef TBS_EDITION_EN\n") != NULL
               && strstr((char *)listA.data, "\t.balign 4, 0xff\n") != NULL,
-          "ags-list name mode emits sections, alignment, leftovers, and editions");
+          "ags-list name mode emits sections, alignment, leftovers, and "
+          "editions");
     free(listA.data);
     textFile("lm/games/tbs/src/demo/b.list.tsv",
              "file\tname\tja\ten\tde\tes\tfr\tit\n"
              "a/b.lz\tItemOne\taa\t\t\t\t\t\n");
-    RUN("list", true, "lm/games/tbs/src/demo/b.list.tsv", "lm/games/tbs/src/demo/b.list.s");
+    RUN("list",
+        true,
+        "lm/games/tbs/src/demo/b.list.tsv",
+        "lm/games/tbs/src/demo/b.list.s");
     Buffer listB = readFile("lm/games/tbs/src/demo/b.list.s");
-    check(strstr((char *)listB.data, "\t.ifdef TBS_EDITION_JA\n\t.byte 0xaa\n\t.endif\n") != NULL,
+    check(strstr((char *)listB.data,
+                 "\t.ifdef TBS_EDITION_JA\n\t.byte 0xaa\n\t.endif\n")
+              != NULL,
           "ags-list file mode emits per-edition leftovers");
     free(listB.data);
     textFile("lm/games/tbs/src/demo/shared_icon.png", "");
@@ -1031,22 +1148,29 @@ static void listsAndMaps(void)
              "ListA\tshared_icon\n"
              "ListB\tshared_icon\n"
              "ListB\tunique_icon\n");
-    RUN("list", true, "lm/games/tbs/src/demo/c.list.tsv", "lm/games/tbs/src/demo/c.list.s");
+    RUN("list",
+        true,
+        "lm/games/tbs/src/demo/c.list.tsv",
+        "lm/games/tbs/src/demo/c.list.s");
     Buffer      listC       = readFile("lm/games/tbs/src/demo/c.list.s");
     const char *firstShared = strstr((char *)listC.data, ".LSharedIcon:\n");
     check(
         strstr((char *)listC.data, "ListA:\n\t.4byte .LSharedIcon\n") != NULL
-            && strstr((char *)listC.data, "ListB:\n\t.4byte .LSharedIcon\n\t.4byte .LUniqueIcon\n")
+            && strstr((char *)listC.data,
+                      "ListB:\n\t.4byte .LSharedIcon\n\t.4byte .LUniqueIcon\n")
                    != NULL
-            && firstShared != NULL && strstr(firstShared + 1, ".LSharedIcon:\n") == NULL
+            && firstShared != NULL
+            && strstr(firstShared + 1, ".LSharedIcon:\n") == NULL
             && strstr((char *)listC.data,
                       "\t.ifdef TBS_EDITION_JA\n\t.incbin "
                       "\"lm/games/tbs/src/demo/shared_icon_ja.4bpp.lz\"\n")
                    != NULL
             && strstr((char *)listC.data,
-                      ".LUniqueIcon:\n\t.incbin \"lm/games/tbs/src/demo/unique_icon.4bpp.lz\"\n")
+                      ".LUniqueIcon:\n\t.incbin "
+                      "\"lm/games/tbs/src/demo/unique_icon.4bpp.lz\"\n")
                    != NULL,
-        "ags-list list mode deduplicates labels and emits per-edition overrides");
+        "ags-list list mode deduplicates labels and emits per-edition "
+        "overrides");
     free(listC.data);
     textFile("lm/games/tbs/src/demo/bad_form.list.tsv", "list\t\tfoo\nx\ty\n");
     RUN("list",
@@ -1054,7 +1178,10 @@ static void listsAndMaps(void)
         "lm/games/tbs/src/demo/bad_form.list.tsv",
         "lm/games/tbs/src/demo/bad_form.list.s");
     textFile("lm/games/tbs/src/demo/bad.list.tsv", "unknown\tcol\nx\ty\n");
-    RUN("list", false, "lm/games/tbs/src/demo/bad.list.tsv", "lm/games/tbs/src/demo/bad.list.s");
+    RUN("list",
+        false,
+        "lm/games/tbs/src/demo/bad.list.tsv",
+        "lm/games/tbs/src/demo/bad.list.s");
     // ags-maps: map header, layers, contents, spots, and tilesets.
     makeParents("lm/games/tla/src/map/snow_cave/header.tsv");
     makeParents("lm/games/tla/src/graphics/tileset/cave_set/packed.tsv");
@@ -1070,19 +1197,27 @@ static void listsAndMaps(void)
              "none\t\t\t\n"
              "grid\tmap.grid.lz\t4\t\n"
              "spots\t\t\t\n");
-    textFile("lm/games/tla/src/map/snow_cave/spots.tsv", "x\ty\tsubject\tedition\n3\t4\t5\t\n");
-    textFile("lm/games/tla/src/map/snow_cave/tilesets.tsv", "set\tpart\ncave_set\t\n");
+    textFile("lm/games/tla/src/map/snow_cave/spots.tsv",
+             "x\ty\tsubject\tedition\n3\t4\t5\t\n");
+    textFile("lm/games/tla/src/map/snow_cave/tilesets.tsv",
+             "set\tpart\ncave_set\t\n");
     textFile("lm/games/tla/src/graphics/tileset/cave_set/packed.tsv",
              "part\tfile\tleft\tpad\tfill\tedition\n"
              "tiles_a\ttiles_a.lz\t12\t4\t\t\n");
     RUN("maps", true, "lm/games/tla/src/map", "lm/games/tla/src/map/maps.s");
     Buffer maps = readFile("lm/games/tla/src/map/maps.s");
     check(
-        strstr((char *)maps.data, "\t.global FieldSnowCave\nFieldSnowCave:\n") != NULL
+        strstr((char *)maps.data, "\t.global FieldSnowCave\nFieldSnowCave:\n")
+                != NULL
             && strstr((char *)maps.data, "\t.4byte 0\n") != NULL
-            && strstr((char *)maps.data, "\t.4byte .LFieldSnowCave_grid - FieldSnowCave\n") != NULL
-            && strstr((char *)maps.data, "\t.byte 3, 4, 5\n\t.byte 0xff, 0xff, 0xff\n") != NULL
-            && strstr((char *)maps.data, "\t.global TilesetCaveSetTilesA\nTilesetCaveSetTilesA:\n")
+            && strstr((char *)maps.data,
+                      "\t.4byte .LFieldSnowCave_grid - FieldSnowCave\n")
+                   != NULL
+            && strstr((char *)maps.data,
+                      "\t.byte 3, 4, 5\n\t.byte 0xff, 0xff, 0xff\n")
+                   != NULL
+            && strstr((char *)maps.data,
+                      "\t.global TilesetCaveSetTilesA\nTilesetCaveSetTilesA:\n")
                    != NULL,
         "ags-maps emits field headers, blocks, spots, and tilesets");
     free(maps.data);

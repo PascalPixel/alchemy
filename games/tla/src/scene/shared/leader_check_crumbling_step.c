@@ -1,6 +1,6 @@
-// Stepping onto a crumbling pillar of an (actor, flag) list, as scCrumblingPillarStep: the first
-// time it flashes and cracks, the second time it gives way under the leader with a shake, dust and
-// a thump.
+// Stepping onto a crumbling pillar of an (actor, flag) list, as
+// scCrumblingPillarStep: the first time it flashes and cracks, the second time
+// it gives way under the leader with a shake, dust and a thump.
 void scLeaderCheckCrumblingStep(const Uint16 *table)
 {
     ACTOR *leader;

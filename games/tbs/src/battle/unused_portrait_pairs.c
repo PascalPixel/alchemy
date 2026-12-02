@@ -1,5 +1,6 @@
-// Unused: two tables pairing a speaker with a portrait, which no code names. The window code's own,
-// PortraitCharacterMap and PortraitSpriteMap, are the ones the game reads.
+// Unused: two tables pairing a speaker with a portrait, which no code names.
+// The window code's own, PortraitCharacterMap and PortraitSpriteMap, are the
+// ones the game reads.
 
 #include "game/character_ids.h"
 #include "sprite_ids.h"

@@ -1,9 +1,10 @@
 // Jupiter Lighthouse's aerie and its beacon: Karst and Agatio wait
-// (scJupiterLighthouseKarstAndAgatioWait), the party casts the Jupiter Star into the well
-// (scJupiterLighthouseCastTheJupiterStar) and the beacon is lit (scJupiterLighthouseBeaconIsLit);
-// Karst and Agatio are fought three times, Jenna and Sheba coming to help
-// (scJupiterLighthouseJennaJoinsTheFight, scJupiterLighthouseShebaJoinsTheFight), and Alex takes
-// them down on the elevator whether the party wins (scJupiterLighthouseWeBeatThem) or loses
+// (scJupiterLighthouseKarstAndAgatioWait), the party casts the Jupiter Star
+// into the well (scJupiterLighthouseCastTheJupiterStar) and the beacon is lit
+// (scJupiterLighthouseBeaconIsLit); Karst and Agatio are fought three times,
+// Jenna and Sheba coming to help (scJupiterLighthouseJennaJoinsTheFight,
+// scJupiterLighthouseShebaJoinsTheFight), and Alex takes them down on the
+// elevator whether the party wins (scJupiterLighthouseWeBeatThem) or loses
 // (scJupiterLighthouseKarstAndAgatioRetreat).
 
 // This file declares fdMapGridGetMetatileBehavior its own way, below.
@@ -23,15 +24,16 @@
 #include "window/window.h"
 #include "field/actor_script.h"
 
-// The placed actors this file moves by number, besides the angels, the archers and the lid
-// (scene/jupiter_lighthouse_aerie.h). The party's rows take their characters' numbers; the rest
-// count on from 8.
+// The placed actors this file moves by number, besides the angels, the archers
+// and the lid (scene/jupiter_lighthouse_aerie.h). The party's rows take their
+// characters' numbers; the rest count on from 8.
 enum
 {
-    // The chains hanging down the wall below the well (fdHangingVinePlace).
-    ACTOR_WEST_CHAIN = 15,
+    ACTOR_WEST_CHAIN = 15, // The chains hanging down the wall below the well
+                           // (fdHangingVinePlace).
     ACTOR_EAST_CHAIN,
-    // The six platforms floating over the shafts either side of the well, west to east.
+    // The six platforms floating over the shafts either side of the well, west
+    // to east.
     ACTOR_FLOATING_PLATFORM_A = 17,
     ACTOR_FLOATING_PLATFORM_B = 18,
     ACTOR_FLOATING_PLATFORM_C = 19,
@@ -42,20 +44,21 @@ enum
     ACTOR_KARST               = 28,
     ACTOR_ALEX                = 29,
     ACTOR_KRADEN              = 30,
-    // The bottom and top of the column of light that rises out of the well once the Jupiter Star is
-    // cast in (scJupiterLighthouseCastTheJupiterStar).
-    ACTOR_BEAM_BOTTOM         = 31,
+    ACTOR_BEAM_BOTTOM         = 31, // The bottom and top of the column of light
+                                    // that rises out of the well once the
+                                    // Jupiter Star is cast in
+                                    // (scJupiterLighthouseCastTheJupiterStar).
     ACTOR_BEAM_TOP            = 32,
-    // The lit beacon, a great swirling orb over the well.
-    ACTOR_BEACON_ORB          = 36,
-    // The Jupiter Star's shadow: an unseen marker whose shadow alone shows, at an eighth of its
-    // size, following the star from Felix to the well.
+    ACTOR_BEACON_ORB          = 36, // The lit beacon, a great swirling orb over
+                                    // the well.
+    // The Jupiter Star's shadow: an unseen marker whose shadow alone shows, at
+    // an eighth of its size, following the star from Felix to the well.
     ACTOR_STAR_SHADOW         = 37
 };
 
-// The poses of the battles with Karst and Agatio, by each sheet: facing off, weapons ready (Felix,
-// Piers and Jenna seen from behind), and lying beaten on the ground. Jenna and Sheba fall as
-// ANIM_COLLAPSE.
+// The poses of the battles with Karst and Agatio, by each sheet: facing off,
+// weapons ready (Felix, Piers and Jenna seen from behind), and lying beaten on
+// the ground. Jenna and Sheba fall as ANIM_COLLAPSE.
 enum
 {
     ANIM_AGATIO_BATTLE_STANCE = 9,
@@ -68,8 +71,8 @@ enum
     ANIM_JENNA_BATTLE_STANCE  = 27
 };
 
-// Set once Karst and Agatio have met Felix on his way up to the well, so that they do not stop him
-// again.
+// Set once Karst and Agatio have met Felix on his way up to the well, so that
+// they do not stop him again.
 #define FLAG_KARST_AND_AGATIO_MET_FELIX  FLAG_SCENE_TEMP(0x00)
 // Sends up the column of light's particles every tick rather than every third
 // (scJupiterLighthouseSpawnBeaconParticle); nothing here sets it.
@@ -77,9 +80,10 @@ enum
 // Set once the unused scJupiterLighthouseRaiseBeaconLight has finished.
 #define FLAG_BEACON_LIGHT_RISEN          FLAG_SCENE_TEMP(0x02)
 
-// The doorways down to the cracked floor in the west and east walls under the well, metatiles
-// (28, 23) and (35, 23), beside entrances 1 and 2; the metatiles on the way up to the well where
-// Karst and Agatio meet Felix; and the row before the well where he can cast the Jupiter Star.
+// The doorways down to the cracked floor in the west and east walls under the
+// well, metatiles (28, 23) and (35, 23), beside entrances 1 and 2; the
+// metatiles on the way up to the well where Karst and Agatio meet Felix; and
+// the row before the well where he can cast the Jupiter Star.
 enum
 {
     METATILE_WEST_DOORWAY_DOWN = 1,
@@ -88,19 +92,20 @@ enum
     METATILE_BEFORE_THE_WELL
 };
 
-// The entrances the beacon's scripts arrive by after each battle with Karst and Agatio, next after
-// JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT, the way back from the World Map's view of the lit
-// beacon.
+// The entrances the beacon's scripts arrive by after each battle with Karst and
+// Agatio, next after JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT, the way back
+// from the World Map's view of the lit beacon.
 enum
 {
-    ENTRANCE_AFTER_FIRST_BATTLE = JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT + 1,
+    ENTRANCE_AFTER_FIRST_BATTLE = JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT
+        + 1,
     ENTRANCE_AFTER_SECOND_BATTLE,
     ENTRANCE_LAST_BATTLE_WON,
     ENTRANCE_LAST_BATTLE_LOST
 };
 
-// An actor-script call: plays the jump sound and drops the actor's shadow as it hops onto the next
-// floating platform.
+// An actor-script call: plays the jump sound and drops the actor's shadow as it
+// hops onto the next floating platform.
 Sint32 scJupiterLighthouseJumpWithoutShadow(ACTOR *actor)
 {
     fdScriptPlaySound(SE_JUMP);
@@ -137,8 +142,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 #include "shared/actor_stop_where_it_stands.c"
 
-// Turns a particle round the column of light's bottom (ACTOR_BEAM_BOTTOM) by its circleAngle, a
-// thirty-second of a turn a tick, as far across as its speed and two pixels deep.
+// Turns a particle round the column of light's bottom (ACTOR_BEAM_BOTTOM) by
+// its circleAngle, a thirty-second of a turn a tick, as far across as its speed
+// and two pixels deep.
 void scJupiterLighthouseCircleBeacon(ACTOR *self)
 {
     ACTOR *center = fdActorGet(ACTOR_BEAM_BOTTOM);
@@ -158,8 +164,8 @@ void scJupiterLighthouseCircleBeacon(ACTOR *self)
     self->timer   -= DEGtoANG(45) / 4;
 }
 
-// Turns a spark round the beacon's rising light (ACTOR_BEACON_ORB), wider across than deep, its
-// radius from its speed and its sceneCount.
+// Turns a spark round the beacon's rising light (ACTOR_BEACON_ORB), wider
+// across than deep, its radius from its speed and its sceneCount.
 void scJupiterLighthouseCircleBeaconWide(ACTOR *self)
 {
     ACTOR *center  = fdActorGet(ACTOR_BEACON_ORB);
@@ -180,17 +186,18 @@ void scJupiterLighthouseCircleBeaconWide(ACTOR *self)
 struct METATILE_TARGET;
 struct METATILE_TARGET_ENTRY;
 
-void                                   scJupiterLighthouseKarstAndAgatioWait(void);
+void scJupiterLighthouseKarstAndAgatioWait(void);
 
-void                                   scActorStopWhereItStands(ACTOR *actor);
+void scActorStopWhereItStands(ACTOR *actor);
 
-Sint32 JupiterLighthouseElevatorLevel  BSS_DATA;
+Sint32 JupiterLighthouseElevatorLevel BSS_DATA;
 // Unused: nothing reads these bytes.
-Uint8                                  JupiterLighthouseUnusedAfterElevatorLevel[4] BSS_DATA;
+Uint8 JupiterLighthouseUnusedAfterElevatorLevel[4] BSS_DATA;
 Sint32 JupiterLighthouseBeaconRiseTick BSS_DATA;
 Sint32 WhirlwindRiding                 BSS_DATA;
 Uint16                                 PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colors; it is copied whole, with the unlit colors after them.
+// Palette 13's first two colors; it is copied whole, with the unlit colors
+// after them.
 Uint16                                 PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                                 PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile                 BSS_DATA;
@@ -199,18 +206,19 @@ ACTOR                                 *LightSpriteActors[16] BSS_DATA;
 LIGHT_OAM                              LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge               BSS_DATA;
 Sint16 LightSpritePriority             BSS_DATA;
-// The metatiles scCrackedTileStep watches, and the metatile it copies over the one the leader steps
-// on.
+// The metatiles scCrackedTileStep watches, and the metatile it copies over the
+// one the leader steps on.
 METATILE_TARGET CrackedTiles           BSS_DATA;
 
-void          scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
+void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
 extern Sint32 JupiterLighthouseBeaconOrbBreathesScript[];
 extern Sint32 JupiterLighthouseBeaconSparkScript[];
 
-// Whom scJupiterLighthouseLowerElevator carries down, and where the camera goes: Alex, Agatio and
-// Karst with the camera moving south after them; Isaac, the camera after him; Felix, carried all
-// the way down; and Alex, Agatio and Karst with the camera following Isaac.
+// Whom scJupiterLighthouseLowerElevator carries down, and where the camera
+// goes: Alex, Agatio and Karst with the camera moving south after them; Isaac,
+// the camera after him; Felix, carried all the way down; and Alex, Agatio and
+// Karst with the camera following Isaac.
 typedef enum ELEVATOR_DESCENT
 {
     DESCENT_ALEX_AGATIO_KARST,
@@ -219,8 +227,8 @@ typedef enum ELEVATOR_DESCENT
     DESCENT_ALEX_AGATIO_KARST_FOLLOWING_ISAAC
 } ELEVATOR_DESCENT;
 
-// How scJupiterLighthouseRaiseElevator brings the elevator back: put back at once, or rising with
-// the camera moving after it.
+// How scJupiterLighthouseRaiseElevator brings the elevator back: put back at
+// once, or rising with the camera moving after it.
 typedef enum ELEVATOR_ASCENT
 {
     ASCENT_AT_ONCE,
@@ -231,14 +239,16 @@ void        scJupiterLighthouseLowerElevator(Sint32 descent);
 void        scJupiterLighthouseRaiseElevator(Sint32 ascent);
 void        scJupiterLighthousePlaceRaisedActors(void);
 
-// Declared without its parameters, and read back as a whole Sint32, as these rooms call it; the
-// field defines it taking three Sint32 values and returning a Uint8.
+// Declared without its parameters, and read back as a whole Sint32, as these
+// rooms call it; the field defines it taking three Sint32 values and returning
+// a Uint8.
 Sint32      fdMapGridGetMetatileBehavior();
 
-// Unused: one tick of the beacon's rise as The Broken Seal's Venus Lighthouse aerie plays it,
-// counted by JupiterLighthouseBeaconRiseTick: the tower shakes and flashes, the orb
-// (ACTOR_BEACON_ORB) climbs from below the map shedding sparks, and the screen fades to white;
-// FLAG_BEACON_LIGHT_RISEN is set once it is done. No script here starts it.
+// Unused: one tick of the beacon's rise as The Broken Seal's Venus Lighthouse
+// aerie plays it, counted by JupiterLighthouseBeaconRiseTick: the tower shakes
+// and flashes, the orb (ACTOR_BEACON_ORB) climbs from below the map shedding
+// sparks, and the screen fades to white; FLAG_BEACON_LIGHT_RISEN is set once it
+// is done. No script here starts it.
 UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
 {
     ACTOR     *center;
@@ -255,7 +265,8 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
         case 0:
             fdScriptPlaySound(SE_SHIMMER);
             fdMapGridSetShake(6, 6, 1);
-            fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(31, 31, 24), PALETTES_BG);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(31, 31, 24),
+                                     PALETTES_BG);
             fdPaletteFadeInterpolate(8);
             break;
         case 8:
@@ -270,13 +281,15 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
             center->scaleX  = toFIXED(1);
             center->scaleY  = toFIXED(1);
             scActorStopWhereItStands(center);
-            fdActorSetScript(ACTOR_BEACON_ORB, JupiterLighthouseBeaconOrbBreathesScript);
+            fdActorSetScript(ACTOR_BEACON_ORB,
+                             JupiterLighthouseBeaconOrbBreathesScript);
             break;
         case 25:
             JupiterLighthouseBeaconRiseTick--;
             if (center->y.fixed > 0)
             {
-                fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(16, 16, 12), PALETTES_ALL);
+                fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(16, 16, 12),
+                                         PALETTES_ALL);
                 fdPaletteFadeInterpolate(16);
                 JupiterLighthouseBeaconRiseTick++;
             }
@@ -325,10 +338,11 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
     if (spawnParticles)
     {
         randomHeight = toFIXED(syRandomBelow(80));
-        effect       = scFieldActorCreate(SPRITE_PARTICLE,
-                                    center->x.fixed,
-                                    center->y.fixed - randomHeight + -toFIXED(8),
-                                    center->z.fixed);
+        effect =
+            scFieldActorCreate(SPRITE_PARTICLE,
+                               center->x.fixed,
+                               center->y.fixed - randomHeight + -toFIXED(8),
+                               center->z.fixed);
         if (effect != 0)
         {
             sprite = effect->sprite;
@@ -344,8 +358,8 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
                 effect->sceneCount = depth;
             }
             effect->update     = scJupiterLighthouseCircleBeaconWide;
-            // The random speed is thrown away at once: every spark's radius takes the orb's speed
-            // instead.
+            // The random speed is thrown away at once: every spark's radius
+            // takes the orb's speed instead.
             effect->speedLimit = sySin((Uint32)(syRandom() * 65535) >> 20) * 24;
             effect->speedLimit = FIXEDtoINT(center->speedLimit);
             sprite->flags      = 0;
@@ -355,9 +369,9 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
     JupiterLighthouseBeaconRiseTick++;
 }
 
-// Walking up towards the well in the aerie's center (metatiles (33, 21) and (34, 21)) once Isaac
-// and Ivan have fallen, Felix is met by Karst and Agatio waiting there: "You're late, Felix!" and
-// "Now light the beacon!".
+// Walking up towards the well in the aerie's center (metatiles (33, 21) and
+// (34, 21)) once Isaac and Ivan have fallen, Felix is met by Karst and Agatio
+// waiting there: "You're late, Felix!" and "Now light the beacon!".
 void scJupiterLighthouseKarstAndAgatioWait(void)
 {
     if (fdScriptGetFlag(FLAG_ISAAC_AND_IVAN_FELL))
@@ -368,7 +382,8 @@ void scJupiterLighthouseKarstAndAgatioWait(void)
             fdScriptStart();
             scFieldScriptEndLastingPsynergy(0);
             scFieldScriptSetMessageId((Sint32)MsgYouReLate);
-            fdActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
+            fdActorShowEmote(
+                ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
             // "You're late, Felix!"
             fdScriptShowMessage(ACTOR_KARST, 0);
             fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_NOD, 20);
@@ -381,8 +396,9 @@ void scJupiterLighthouseKarstAndAgatioWait(void)
 
 extern Sint32 JupiterLighthouseBeaconParticleScript[];
 
-// Every third tick, or every tick with FLAG_BEACON_PARTICLES_EVERY_TICK, sends up a particle from a
-// random height on the first column of light, circling it (scJupiterLighthouseCircleBeacon).
+// Every third tick, or every tick with FLAG_BEACON_PARTICLES_EVERY_TICK, sends
+// up a particle from a random height on the first column of light, circling it
+// (scJupiterLighthouseCircleBeacon).
 void          scJupiterLighthouseSpawnBeaconParticle(void)
 {
     ACTOR     *center;
@@ -390,7 +406,8 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
     FIELD_SPR *sprite;
     Sint32     angle;
 
-    if (fdScriptGetFlag(FLAG_BEACON_PARTICLES_EVERY_TICK) == 0 && TickCount % 3 != 0)
+    if (fdScriptGetFlag(FLAG_BEACON_PARTICLES_EVERY_TICK) == 0
+        && TickCount % 3 != 0)
         return;
     center = fdActorGet(ACTOR_BEAM_BOTTOM);
     if (fdScriptGetFlag(FLAG_BEACON_PARTICLES_EVERY_TICK) != 0)
@@ -400,8 +417,8 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
         random = syRandom();
         effect = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
-                                    (Sint32)((Uint32)(random << 8) >> 16 << 16) + center->y.fixed
-                                        - toFIXED(28),
+                                    (Sint32)((Uint32)(random << 8) >> 16 << 16)
+                                        + center->y.fixed - toFIXED(28),
                                     center->z.fixed);
     }
     else
@@ -411,8 +428,8 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
         random = syRandom();
         effect = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
-                                    (Sint32)((Uint32)(random << 6) >> 16 << 16) + center->y.fixed
-                                        - toFIXED(28),
+                                    (Sint32)((Uint32)(random << 6) >> 16 << 16)
+                                        + center->y.fixed - toFIXED(28),
                                     center->z.fixed);
     }
     if (effect != 0)
@@ -425,18 +442,21 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
         effect->circleAngle = angle;
         effect->userValue   = 0;
         effect->update      = scJupiterLighthouseCircleBeacon;
-        effect->speedLimit  = sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
-        sprite->flags       = 0;
-        sprite->priority    = 1;
+        effect->speedLimit =
+            sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
+        sprite->flags    = 0;
+        sprite->priority = 1;
     }
 }
 
-// The furthest south the view may lie, in pixels, with the lit beacon's light drawn over the well.
+// The furthest south the view may lie, in pixels, with the lit beacon's light
+// drawn over the well.
 #define BEACON_ORB_VIEW_Z_MAX 177
 
-// The lit beacon's light (ACTOR_BEACON_ORB) pulses over the well while the view lies no further
-// south than BEACON_ORB_VIEW_Z_MAX: full size on odd ticks, 1.3 times the size and 7 pixels lower
-// on even ones. Further south it is put away at the origin.
+// The lit beacon's light (ACTOR_BEACON_ORB) pulses over the well while the view
+// lies no further south than BEACON_ORB_VIEW_Z_MAX: full size on odd ticks, 1.3
+// times the size and 7 pixels lower on even ones. Further south it is put away
+// at the origin.
 void scJupiterLighthousePulseBeacon(void)
 {
     ACTOR     *actor = fdActorGet(ACTOR_BEACON_ORB);
@@ -444,14 +464,16 @@ void scJupiterLighthousePulseBeacon(void)
 
     syRandom();
 #if BEACON_ORB_NULL_CHECK
-    // In every edition but the Japanese; the Japanese release goes on when the light is missing.
+    // In every edition but the Japanese; the Japanese release goes on when the
+    // light is missing.
     if (actor == NULL)
         return;
 #endif
     if (FIXEDtoINT(map->view[1]) <= BEACON_ORB_VIEW_Z_MAX)
     {
-        ((SPR_ANIMATION *)((FIELD_SPR *)fdActorGet(ACTOR_BEACON_ORB)->sprite)->record)->colorMode =
-            SPRITE_COLOR_GRB;
+        ((SPR_ANIMATION *)((FIELD_SPR *)fdActorGet(ACTOR_BEACON_ORB)->sprite)
+             ->record)
+            ->colorMode = SPRITE_COLOR_GRB;
         if (TickCount & 1)
         {
             fdActorSetPos(ACTOR_BEACON_ORB, 512, 264);
@@ -475,14 +497,15 @@ void scJupiterLighthousePulseBeacon(void)
 
 extern Sint32 JupiterLighthouseBeamOpenScript[];
 
-// Stepping up to the well in the aerie's center (metatiles (29, 18) to (34, 18)) once Isaac and
-// Ivan have fallen, Felix is asked whether to cast the Elemental Star into its wide hole. Yes, and
-// he throws the Jupiter Star in, its light rises out of the well in two beams and the beacon is
-// lit; the lit beacon is shown from the world map, then the party returns to the aerie beside it.
-// No, and he steps back from the well.
+// Stepping up to the well in the aerie's center (metatiles (29, 18) to (34,
+// 18)) once Isaac and Ivan have fallen, Felix is asked whether to cast the
+// Elemental Star into its wide hole. Yes, and he throws the Jupiter Star in,
+// its light rises out of the well in two beams and the beacon is lit; the lit
+// beacon is shown from the world map, then the party returns to the aerie
+// beside it. No, and he steps back from the well.
 //
-// The party returns by JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT, where Karst and Agatio turn on
-// it (scJupiterLighthouseBeaconIsLit).
+// The party returns by JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT, where Karst
+// and Agatio turn on it (scJupiterLighthouseBeaconIsLit).
 void          scJupiterLighthouseCastTheJupiterStar(void)
 {
     Sint32         answer, floats;
@@ -523,8 +546,10 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             sySynch(20);
             gmPartyInventoryRemove(ITEM_MYTHRIL_BAG_B);
             felix = fdActorGetById(ACTOR_FELIX);
-            star  = scFieldActorCreate(
-                SPRITE_UNSEEN_MARKER, felix->x.fixed, felix->y.fixed + toFIXED(8), felix->z.fixed);
+            star  = scFieldActorCreate(SPRITE_UNSEEN_MARKER,
+                                       felix->x.fixed,
+                                       felix->y.fixed + toFIXED(8),
+                                       felix->z.fixed);
             if (star != 0)
             {
                 sprite                   = star->sprite;
@@ -537,7 +562,8 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
                 star->retainSpriteCache  = ACTOR_KEEP_SPRITE_VRAM;
                 star->speedLimit         = toFIXED(2) / 5;
                 star->acceleration       = toFIXED(1) / 20;
-                glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+                glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
+                                           sizeof(ICON_TRANSFER));
                 gmItemLoadIcon(ITEM_JUPITER_STAR);
                 mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
                 syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
@@ -552,8 +578,9 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             shadow->speedLimit   = toFIXED(2) / 5;
             shadow->scaleX       = toFIXED(1) / 8;
             shadow->scaleY       = toFIXED(1) / 8;
-            // The message after the question, in the English text Piers's line on the lit beacon,
-            // which scJupiterLighthouseBeaconIsLit sets again when the party is back beside it.
+            // The message after the question, in the English text Piers's line
+            // on the lit beacon, which scJupiterLighthouseBeaconIsLit sets
+            // again when the party is back beside it.
             scFieldScriptSetMessageId((Sint32)MsgThereSeemsTo + 1);
             fdScriptPlaySound(MUS_CONFRONTATION);
             if (star != 0)
@@ -564,8 +591,10 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
                 star->bounce    = toFIXED(4) / 5;
                 star->velocityY = toFIXED(8);
                 scFieldActorSetMoveTarget(star, 512, 128, 294);
-                scFieldActorSetMoveTargetFX(shadow, toFIXED(512), -1, toFIXED(294));
-                fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
+                scFieldActorSetMoveTargetFX(
+                    shadow, toFIXED(512), -1, toFIXED(294));
+                fdActorPlaceOnActor(ACTOR_PIERS,
+                                    MainRoutineStateWork.leaderActorId);
                 sySynch(1);
                 fdActorSetSpeed(ACTOR_PIERS, 0.8);
                 fdActorWalkBy(ACTOR_PIERS, 12, 0);
@@ -583,7 +612,8 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
                 scFieldScriptWait(90);
                 *flags = 0;
                 scFieldActorSetMoveTarget(star, 512, 128, 264);
-                scFieldActorSetMoveTargetFX(shadow, toFIXED(512), -1, toFIXED(264));
+                scFieldActorSetMoveTargetFX(
+                    shadow, toFIXED(512), -1, toFIXED(264));
                 *flags = floats;
                 scFieldScriptWait(60);
                 *flags            = 0;
@@ -630,28 +660,43 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             scFieldScriptWait(30);
             fdMapGridSetShake(2, 2, 1);
             scFieldScriptWait(30);
-            fdActorGetById(ACTOR_ISAAC)->priorityFlags       |= ACTOR_PRIORITY_AUTOMATIC;
-            fdActorGetById(ACTOR_GARET)->priorityFlags       |= ACTOR_PRIORITY_AUTOMATIC;
-            fdActorGetById(ACTOR_IVAN)->priorityFlags        |= ACTOR_PRIORITY_AUTOMATIC;
-            fdActorGetById(ACTOR_MIA)->priorityFlags         |= ACTOR_PRIORITY_AUTOMATIC;
-            fdActorGetById(ACTOR_FELIX)->priorityFlags       |= ACTOR_PRIORITY_AUTOMATIC;
-            fdActorGetById(ACTOR_JENNA)->priorityFlags       |= ACTOR_PRIORITY_AUTOMATIC;
-            fdActorGetById(ACTOR_PIERS)->priorityFlags       |= ACTOR_PRIORITY_AUTOMATIC;
-            fdActorGetById(ACTOR_SHEBA)->priorityFlags       |= ACTOR_PRIORITY_AUTOMATIC;
-            fdActorGetById(ACTOR_KRADEN)->priorityFlags      |= ACTOR_PRIORITY_AUTOMATIC;
-            fdActorGetById(ACTOR_AGATIO)->priorityFlags      |= ACTOR_PRIORITY_AUTOMATIC;
-            fdActorGetById(ACTOR_KARST)->priorityFlags       |= ACTOR_PRIORITY_AUTOMATIC;
-            fdActorGetById(ACTOR_BEAM_BOTTOM)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
-            fdActorGetById(ACTOR_BEAM_TOP)->priorityFlags    |= ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_ISAAC)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_GARET)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_IVAN)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_MIA)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_FELIX)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_JENNA)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_PIERS)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_SHEBA)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_KRADEN)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_AGATIO)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_KARST)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_BEAM_BOTTOM)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
+            fdActorGetById(ACTOR_BEAM_TOP)->priorityFlags |=
+                ACTOR_PRIORITY_AUTOMATIC;
             fdCameraMoveTo(512, 96, 264, 1);
             fdCameraWaitForArrival();
             scFieldActorSetSpritePriority(ACTOR_BEAM_BOTTOM, 1);
             scFieldActorSetSpritePriority(ACTOR_BEAM_TOP, 1);
-            scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
+            scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId,
+                                          1);
             scFieldActorSetSpritePriority(ACTOR_PIERS, 1);
             scFieldScriptWait(20);
             fdActorSetSpriteFlags(fdActorGetById(ACTOR_BEAM_BOTTOM), 0);
-            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_BEAM_BOTTOM), SPRITE_COLOR_WHITE);
+            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_BEAM_BOTTOM),
+                                       SPRITE_COLOR_WHITE);
             bottom                 = fdActorGetById(ACTOR_BEAM_BOTTOM);
             bottom->scaleY         = -toFIXED(1);
             bottom->scaleX         = toFIXED(1) / 10;
@@ -661,7 +706,8 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             bottom->z.fixed        = toFIXED(264);
             bottom->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
             fdActorSetSpriteFlags(fdActorGetById(ACTOR_BEAM_TOP), 0);
-            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_BEAM_TOP), SPRITE_COLOR_WHITE);
+            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_BEAM_TOP),
+                                       SPRITE_COLOR_WHITE);
             top                 = fdActorGetById(ACTOR_BEAM_TOP);
             top->scaleY         = -toFIXED(1);
             top->scaleX         = toFIXED(1) / 10;
@@ -670,16 +716,19 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             top->y.fixed        = toFIXED(160);
             top->z.fixed        = toFIXED(264);
             top->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-            fdActorSetScript(ACTOR_BEAM_BOTTOM, JupiterLighthouseBeamOpenScript);
+            fdActorSetScript(ACTOR_BEAM_BOTTOM,
+                             JupiterLighthouseBeamOpenScript);
             fdActorSetScript(ACTOR_BEAM_TOP, JupiterLighthouseBeamOpenScript);
-            sySetTickEvent(scJupiterLighthouseSpawnBeaconParticle, EVENT_PASS_TICK);
+            sySetTickEvent(scJupiterLighthouseSpawnBeaconParticle,
+                           EVENT_PASS_TICK);
             fdActorSetPos(ACTOR_LEFT_ANGEL, 0, 0);
             fdActorSetPos(ACTOR_RIGHT_ANGEL, 0, 0);
             fdActorSetPos(ACTOR_LID, 0, 0);
             fdActorSetPos(ACTOR_UNSEEN_LID, 0, 0);
             fdScriptPlaySound(SE_CRASH);
             fdMapGridSetShake(6, 6, 1);
-            fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24), PALETTES_ALL);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24),
+                                     PALETTES_ALL);
             fdPaletteFadeInterpolate(16);
             sySynch(16);
             fdScriptPlaySound(MUS_ALCHEMY_UNLEASHED);
@@ -690,15 +739,16 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             sySynch(60);
             scFieldCloseEvent(scJupiterLighthouseSpawnBeaconParticle);
             fdScriptSetFlag(FLAG_KEEP_MUSIC_ONCE);
-            scFieldScriptSetExitRequest(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_WORLD_MAP);
+            scFieldScriptSetExitRequest(
+                JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_WORLD_MAP);
         }
         fdScriptEnd();
     }
 }
 
-// Back on the aerie beside the lit beacon, Karst and Agatio turn on Felix and Piers, give back the
-// Mythril Bag, and the first battle with them begins. The party arrives by
-// JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT.
+// Back on the aerie beside the lit beacon, Karst and Agatio turn on Felix and
+// Piers, give back the Mythril Bag, and the first battle with them begins. The
+// party arrives by JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT.
 void scJupiterLighthouseBeaconIsLit(void)
 {
     FIELD_STATE *state;
@@ -717,7 +767,8 @@ void scJupiterLighthouseBeaconIsLit(void)
     fdMapGridCenterOnFollowedPoint();
     sySynch(1);
     scFieldScriptSetMessageId((Sint32)MsgWeHaveIgnited);
-    fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(508), toFIXED(278), facing = FACING_NORTH);
+    fdActorSetPosAndFacing(
+        ACTOR_FELIX, toFIXED(508), toFIXED(278), facing = FACING_NORTH);
     fdActorSetPosAndFacing(ACTOR_PIERS, toFIXED(532), toFIXED(278), facing);
     fdScriptPlaySound(SE_RUMBLE);
     fdMapGridSetShake(4, 4, 1);
@@ -775,7 +826,8 @@ void scJupiterLighthouseBeaconIsLit(void)
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_SOUTH);
     scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_NOD, 20);
-    // "And now that Jupiter Lighthouse is lit, I'm afraid we have little use..."
+    // "And now that Jupiter Lighthouse is lit, I'm afraid we have little
+    // use..."
     scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
     scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorRunRepeatedMotion(ACTOR_KARST, 2);
@@ -785,14 +837,16 @@ void scJupiterLighthouseBeaconIsLit(void)
     if (!scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
         // "I'd be happy to tell you. Mars Lighthouse is in Prox."
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0, 0);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0, 0);
         FieldStateWork->msg++;
     }
     else
     {
         FieldStateWork->msg++;
         // "Figured it out, have you? Yes, Mars Lighthouse is in Prox."
-        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0, 0);
+        scFieldScriptShowMessageThenWait(
+            SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0, 0);
     }
     scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
@@ -813,11 +867,13 @@ void scJupiterLighthouseBeaconIsLit(void)
     // "What are you doing!?"
     scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
     // "They stole the Mars Star!"
-    mnMessageShowCentered(FieldStateWork->msg++, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN);
+    mnMessageShowCentered(FieldStateWork->msg++,
+                          FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN);
     gmPartyInventoryAdd(ITEM_MYTHRIL_BAG);
     for (slot = 0; slot < INVENTORY_SLOTS; slot++)
     {
-        if ((gmUnitGet(FELIX)->inventory[slot] & INVENTORY_ITEM_ID_MASK) == ITEM_MYTHRIL_BAG)
+        if ((gmUnitGet(FELIX)->inventory[slot] & INVENTORY_ITEM_ID_MASK)
+            == ITEM_MYTHRIL_BAG)
         {
             gmInventoryEquip(FELIX, slot);
             break;
@@ -841,10 +897,12 @@ void scJupiterLighthouseBeaconIsLit(void)
     scFieldActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     fdActorFaceDirection(ACTOR_AGATIO, FACING_NORTH_NORTHEAST, 0);
     // "We've got the Mars Star! We don't need you anymore!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_SOUTH);
     scFieldScriptWait(10);
-    fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PIERS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(30);
@@ -873,17 +931,20 @@ void scJupiterLighthouseBeaconIsLit(void)
     scFieldActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     fdActorFaceDirection(ACTOR_AGATIO, FACING_NORTH_NORTHEAST, 0);
     // "We keep our promises! Once all four lighthouses have been lit, we..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
     scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     fdActorFaceDirection(ACTOR_KARST, FACING_NORTH_NORTHEAST, 0);
     fdActorAnimateThenWait(ACTOR_KARST, ANIM_SHAKE_HEAD, 33);
-    // "We would never do anything as terrible as breaking our word... as you..."
+    // "We would never do anything as terrible as breaking our word... as
+    // you..."
     scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     fdActorFaceDirection(ACTOR_AGATIO, FACING_NORTH_NORTHWEST, 0);
     fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_SHAKE_HEAD, 33);
     // "But if you're dead... Who will come to take them home from Prox?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
     fdActorAnimateThenWait(ACTOR_KARST, ANIM_NOD, 20);
     // "I guess they'll just have to spend their remaining years in the..."
     scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
@@ -892,22 +953,26 @@ void scJupiterLighthouseBeaconIsLit(void)
     scFieldScriptWait(5);
     fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_NOD, 20);
     // "Don't worry! They'll be fine! Now prepare for the end!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
-    scFieldScriptSetAfterBattleDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
-                                           ENTRANCE_AFTER_FIRST_BATTLE);
+    scFieldScriptSetAfterBattleDestination(
+        (Sint32)&SceneIdJupiterLighthouseAerieBeacon,
+        ENTRANCE_AFTER_FIRST_BATTLE);
     fdScriptSetDefeatDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
                                  ENTRANCE_AFTER_FIRST_BATTLE);
     fdScriptSetFlag(FLAG_KEEP_MUSIC_HELD);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_MOAPA, 5);
 }
 
-// The HP the next battle's script takes from Felix when the party lost to Karst and Agatio: more
-// than the 1 HP the defeat revived him with (gmReturnFromEngine), so he goes into it downed.
+// The HP the next battle's script takes from Felix when the party lost to Karst
+// and Agatio: more than the 1 HP the defeat revived him with
+// (gmReturnFromEngine), so he goes into it downed.
 #define DEFEAT_REVIVAL_HP_TAKEN 10
 
-// After the first battle with Karst and Agatio on the aerie, Jenna comes to help, joins Felix, and
-// the second battle begins. The party arrives by ENTRANCE_AFTER_FIRST_BATTLE.
+// After the first battle with Karst and Agatio on the aerie, Jenna comes to
+// help, joins Felix, and the second battle begins. The party arrives by
+// ENTRANCE_AFTER_FIRST_BATTLE.
 void scJupiterLighthouseJennaJoinsTheFight(void)
 {
     Sint32 northwest;
@@ -921,7 +986,8 @@ void scJupiterLighthouseJennaJoinsTheFight(void)
     southeast = FACING_SOUTHEAST;
     fdActorSetPosAndFacing(ACTOR_AGATIO, toFIXED(504), toFIXED(304), southeast);
     fdActorSetPosAndFacing(ACTOR_KARST, toFIXED(520), toFIXED(288), southeast);
-    fdActorSetPosAndFacing(ACTOR_JENNA, toFIXED(552), toFIXED(392), FACING_NORTH);
+    fdActorSetPosAndFacing(
+        ACTOR_JENNA, toFIXED(552), toFIXED(392), FACING_NORTH);
     fdActorSetAnimation(ACTOR_AGATIO, ANIM_AGATIO_BATTLE_STANCE);
     fdActorSetAnimation(ACTOR_KARST, ANIM_KARST_BATTLE_STANCE);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_LEADER_BATTLE_STANCE);
@@ -997,15 +1063,17 @@ void scJupiterLighthouseJennaJoinsTheFight(void)
         scFieldUnitAddHp(FELIX, -DEFEAT_REVIVAL_HP_TAKEN);
     }
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
-    scFieldScriptSetAfterBattleDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
-                                           ENTRANCE_AFTER_SECOND_BATTLE);
+    scFieldScriptSetAfterBattleDestination(
+        (Sint32)&SceneIdJupiterLighthouseAerieBeacon,
+        ENTRANCE_AFTER_SECOND_BATTLE);
     fdScriptSetDefeatDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
                                  ENTRANCE_AFTER_SECOND_BATTLE);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_MOAPA, 6);
 }
 
-// After the second battle on the aerie, Sheba comes to help, joins the party, and the last battle
-// with Karst and Agatio begins. The party arrives by ENTRANCE_AFTER_SECOND_BATTLE.
+// After the second battle on the aerie, Sheba comes to help, joins the party,
+// and the last battle with Karst and Agatio begins. The party arrives by
+// ENTRANCE_AFTER_SECOND_BATTLE.
 void scJupiterLighthouseShebaJoinsTheFight(void)
 {
     Sint32 northwest = FACING_NORTHWEST;
@@ -1105,20 +1173,21 @@ void scJupiterLighthouseShebaJoinsTheFight(void)
     if (MainRoutineStateWork.engineResult == BATTLE_OUTCOME_LOST)
         scFieldUnitAddHp(FELIX, -DEFEAT_REVIVAL_HP_TAKEN);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
-    scFieldScriptSetAfterBattleDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
-                                           ENTRANCE_LAST_BATTLE_WON);
+    scFieldScriptSetAfterBattleDestination(
+        (Sint32)&SceneIdJupiterLighthouseAerieBeacon, ENTRANCE_LAST_BATTLE_WON);
     fdScriptSetDefeatDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
                                  ENTRANCE_LAST_BATTLE_LOST);
     fdScriptClearFlag(FLAG_KEEP_MUSIC_HELD);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_MOAPA, 7);
 }
 
-// The caster's arcs of light reach a fallen actor and it stands up: Mia healing Felix's party, or
-// Alex healing Agatio and Karst.
+// The caster's arcs of light reach a fallen actor and it stands up: Mia healing
+// Felix's party, or Alex healing Agatio and Karst.
 void scJupiterLighthouseHealActor(Sint32 casterId, Sint32 targetId)
 {
     fdBattleEffectStartArcEffect();
-    fdBattleEffectSetObjectUpdateMode(fdActorGet(casterId), CASTER_LOOK_CYCLING_COLORS);
+    fdBattleEffectSetObjectUpdateMode(fdActorGet(casterId),
+                                      CASTER_LOOK_CYCLING_COLORS);
     fdScriptPlaySound(SE_ASCEND);
     scFieldScriptWait(60);
     fdBattleEffectSetObjectUpdateMode(fdActorGet(casterId), CASTER_LOOK_NORMAL);
@@ -1132,9 +1201,10 @@ extern Sint32 JupiterLighthouseWalkToPlatformsScript[];
 extern Sint32 JupiterLighthouseHopWestOverPlatformsScript[];
 extern Sint32 JupiterLighthouseHopEastOverPlatformsScript[];
 
-// When the party loses the last battle on the aerie, Alex arrives and takes Karst and Agatio down
-// on the elevator; Isaac's party comes up, Mia heals Felix's party, and both parties leave on the
-// elevator. The party arrives by ENTRANCE_LAST_BATTLE_LOST.
+// When the party loses the last battle on the aerie, Alex arrives and takes
+// Karst and Agatio down on the elevator; Isaac's party comes up, Mia heals
+// Felix's party, and both parties leave on the elevator. The party arrives by
+// ENTRANCE_LAST_BATTLE_LOST.
 void          scJupiterLighthouseKarstAndAgatioRetreat(void)
 {
     Sint32       northwest;
@@ -1144,7 +1214,8 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
 
     FIELD_STATE *state;
 
-    // Restores every party member's HP, and with clearStatus 1 also cures poison and haunting.
+    // Restores every party member's HP, and with clearStatus 1 also cures
+    // poison and haunting.
     void         scJupiterLighthouseHealParty(Sint32 clearStatus)
     {
         Sint32 count;
@@ -1159,10 +1230,12 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
 
             member                    = gmUnitGet(party->party[i]);
             maxHp = member->hp = member->hpMax;
-            member->hpGauge    = gmUnitClampGauge((maxHp << UNIT_GAUGE_SHIFT) / maxHp);
+            member->hpGauge =
+                gmUnitClampGauge((maxHp << UNIT_GAUGE_SHIFT) / maxHp);
             if (member->hpGauge == 0 && member->hp != 0)
                 member->hpGauge = 1;
-            member->ppGauge = gmUnitClampGauge((member->pp << UNIT_GAUGE_SHIFT) / member->ppMax);
+            member->ppGauge = gmUnitClampGauge((member->pp << UNIT_GAUGE_SHIFT)
+                                               / member->ppMax);
             if (member->ppGauge == 0 && member->pp != 0)
                 member->ppGauge = 1;
             if (clearStatus == 1)
@@ -1196,7 +1269,8 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     fdActorSetPosAndFacing(ACTOR_JENNA, toFIXED(528), toFIXED(304), northwest);
     fdActorSetPosAndFacing(ACTOR_SHEBA, toFIXED(552), toFIXED(288), north);
     fdActorSetPosAndFacing(ACTOR_ALEX, toFIXED(480), toFIXED(360), north);
-    fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(592), toFIXED(392), FACING_EAST);
+    fdActorSetPosAndFacing(
+        ACTOR_KRADEN, toFIXED(592), toFIXED(392), FACING_EAST);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_COLLAPSE);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_COLLAPSE);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_COLLAPSE);
@@ -1262,7 +1336,8 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     fdActorFaceDirectionAndWait(ACTOR_AGATIO, FACING_NORTHEAST);
     scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_ALEX, ANIM_SHAKE_HEAD, 33);
-    // "After fighting both Isaac and Felix, you're in no condition to fight me."
+    // "After fighting both Isaac and Felix, you're in no condition to fight
+    // me."
     scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_EAST);
     // "And if Isaac and the others come, what chance will you have?"
@@ -1304,10 +1379,11 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     fdActorSetScript(ACTOR_ALEX, JupiterLighthouseWalkToPlatformsScript);
     fdActorSetScript(ACTOR_KARST, JupiterLighthouseWalkToPlatformsScript);
     scFieldActorWaitForScriptEndById(ACTOR_ALEX);
-    fdActorGet(ACTOR_ALEX)->priorityFlags   |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-    fdActorGet(ACTOR_AGATIO)->priorityFlags |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-    fdActorGet(ACTOR_KARST)->priorityFlags  |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-    fdActorGet(ACTOR_ALEX)->motionFlags      = ACTOR_FALLS;
+    fdActorGet(ACTOR_ALEX)->priorityFlags |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
+    fdActorGet(ACTOR_AGATIO)->priorityFlags |=
+        ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
+    fdActorGet(ACTOR_KARST)->priorityFlags |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
+    fdActorGet(ACTOR_ALEX)->motionFlags     = ACTOR_FALLS;
     fdActorSetScript(ACTOR_ALEX, JupiterLighthouseHopWestOverPlatformsScript);
     scFieldActorWaitForScriptEndById(ACTOR_AGATIO);
     fdActorSetScript(ACTOR_AGATIO, JupiterLighthouseHopWestOverPlatformsScript);
@@ -1354,7 +1430,8 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     // "It seems they fought with Agatio and Karst..."
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorAnimateThenWait(ACTOR_IVAN, ANIM_SHAKE_HEAD, 33);
-    // "I had a really bad feeling after Sheba left. I hate it when I'm right..."
+    // "I had a really bad feeling after Sheba left. I hate it when I'm
+    // right..."
     scFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_MIA, FACING_SOUTH);
     scFieldScriptWait(10);
@@ -1506,26 +1583,30 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
         scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
         fdActorAnimateThenWait(ACTOR_ISAAC, ANIM_NOD, 20);
         scFieldScriptWait(10);
-        // "I've never stopped trusting you, Jenna. I'll be waiting for you in..."
+        // "I've never stopped trusting you, Jenna. I'll be waiting for you
+        // in..."
         scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     }
     fdActorSetAnimation(ACTOR_IVAN, ANIM_WALK);
     actor = fdActorGet(ACTOR_ISAAC);
     if (actor != 0)
     {
-        fdActorSetDestination(ACTOR_IVAN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_IVAN, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorSetAnimation(ACTOR_MIA, ANIM_WALK);
     actor = fdActorGet(ACTOR_ISAAC);
     if (actor != 0)
     {
-        fdActorSetDestination(ACTOR_MIA, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_MIA, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorSetAnimation(ACTOR_GARET, ANIM_WALK);
     actor = fdActorGet(ACTOR_ISAAC);
     if (actor != 0)
     {
-        fdActorSetDestination(ACTOR_GARET, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_GARET, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorSetScript(ACTOR_IVAN, JupiterLighthouseJoinLeaderScript);
     fdActorSetScript(ACTOR_MIA, JupiterLighthouseJoinLeaderScript);
@@ -1546,8 +1627,9 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTH);
     fdActorRunRepeatedMotion(ACTOR_ISAAC, 2);
     scFieldScriptWait(5);
-    // Yes: "We'll be waiting for you... So don't think you can sneak off again!"; No: "We'll be
-    // expecting you. Don't think you can sneak out of this!..."
+    // Yes: "We'll be waiting for you... So don't think you can sneak off
+    // again!"; No: "We'll be expecting you. Don't think you can sneak out of
+    // this!..."
     scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     fdActorWalkToAndWait(ACTOR_ISAAC, 573, 358);
     fdActorWalkToAndWait(ACTOR_ISAAC, 584, 300);
@@ -1588,25 +1670,29 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     actor = fdActorGet(ACTOR_FELIX);
     if (actor != 0)
     {
-        fdActorSetDestination(ACTOR_PIERS, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_PIERS, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_WALK);
     actor = fdActorGet(ACTOR_FELIX);
     if (actor != 0)
     {
-        fdActorSetDestination(ACTOR_SHEBA, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_SHEBA, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorSetAnimation(ACTOR_JENNA, ANIM_WALK);
     actor = fdActorGet(ACTOR_FELIX);
     if (actor != 0)
     {
-        fdActorSetDestination(ACTOR_JENNA, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_JENNA, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     actor = fdActorGet(ACTOR_FELIX);
     if (actor != 0)
     {
-        fdActorSetDestination(ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdActorSetScript(ACTOR_PIERS, JupiterLighthouseJoinLeaderScript);
     fdActorSetScript(ACTOR_SHEBA, JupiterLighthouseJoinLeaderScript);
@@ -1629,19 +1715,21 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     scFieldScriptWait(10);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     scJupiterLighthouseLowerElevator(DESCENT_FELIX);
-    state                  = FieldStateWork;
-    state->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+    state = FieldStateWork;
+    state->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     state->transitionFrame = 24;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     scJupiterLighthouseHealParty(0);
-    scFieldScriptSetExitRequest(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ENTRANCE);
+    scFieldScriptSetExitRequest(
+        JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ENTRANCE);
     fdScriptEnd();
 }
 
-// When the party wins the last battle on the aerie, Alex heals Karst and Agatio and takes them down
-// on the elevator; Isaac's party comes up, and both parties leave on the elevator. The party
-// arrives by ENTRANCE_LAST_BATTLE_WON.
+// When the party wins the last battle on the aerie, Alex heals Karst and Agatio
+// and takes them down on the elevator; Isaac's party comes up, and both parties
+// leave on the elevator. The party arrives by ENTRANCE_LAST_BATTLE_WON.
 void scJupiterLighthouseWeBeatThem(void)
 {
     Sint32       northwest;
@@ -1674,7 +1762,8 @@ void scJupiterLighthouseWeBeatThem(void)
     north = FACING_NORTH;
     fdActorSetPosAndFacing(ACTOR_SHEBA, toFIXED(560), toFIXED(288), north);
     fdActorSetPosAndFacing(ACTOR_ALEX, toFIXED(480), toFIXED(360), north);
-    fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(592), toFIXED(392), FACING_EAST);
+    fdActorSetPosAndFacing(
+        ACTOR_KRADEN, toFIXED(592), toFIXED(392), FACING_EAST);
     fdActorSetAnimation(ACTOR_AGATIO, ANIM_AGATIO_LIE_BEATEN);
     fdActorSetAnimation(ACTOR_KARST, ANIM_KARST_LIE_BEATEN);
     fdCameraSetSpeed(1);
@@ -1752,7 +1841,8 @@ void scJupiterLighthouseWeBeatThem(void)
     // "If Karst is not bluffing... If you kill them, all of your efforts..."
     scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_EAST);
-    // "Do you understand, Felix? If that happens, Isaac will suffer the same..."
+    // "Do you understand, Felix? If that happens, Isaac will suffer the
+    // same..."
     scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
@@ -1814,7 +1904,8 @@ void scJupiterLighthouseWeBeatThem(void)
     scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
     scFieldScriptWait(5);
-    // "If they're coming up, how do you plan on avoiding them on your way down?"
+    // "If they're coming up, how do you plan on avoiding them on your way
+    // down?"
     scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Do not worry about us... We'll just take the elevator."
@@ -1843,10 +1934,11 @@ void scJupiterLighthouseWeBeatThem(void)
     scFieldScriptWait(30);
     fdActorSetScript(ACTOR_KARST, JupiterLighthouseWalkToPlatformsScript);
     scFieldActorWaitForScriptEndById(ACTOR_ALEX);
-    fdActorGet(ACTOR_ALEX)->priorityFlags   |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-    fdActorGet(ACTOR_AGATIO)->priorityFlags |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-    fdActorGet(ACTOR_KARST)->priorityFlags  |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-    fdActorGet(ACTOR_ALEX)->motionFlags      = ACTOR_FALLS;
+    fdActorGet(ACTOR_ALEX)->priorityFlags |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
+    fdActorGet(ACTOR_AGATIO)->priorityFlags |=
+        ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
+    fdActorGet(ACTOR_KARST)->priorityFlags |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
+    fdActorGet(ACTOR_ALEX)->motionFlags     = ACTOR_FALLS;
     fdActorSetScript(ACTOR_ALEX, JupiterLighthouseHopWestOverPlatformsScript);
     scFieldActorWaitForScriptEndById(ACTOR_AGATIO);
     fdActorSetScript(ACTOR_AGATIO, JupiterLighthouseHopWestOverPlatformsScript);
@@ -1868,10 +1960,14 @@ void scJupiterLighthouseWeBeatThem(void)
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     // "Oh! You're looking better!"
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
-    fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(512), toFIXED(328), FACING_NORTH);
-    fdActorSetPosAndFacing(ACTOR_ISAAC, toFIXED(536), toFIXED(336), FACING_NORTH);
-    fdActorSetPosAndFacing(ACTOR_GARET, toFIXED(536), toFIXED(352), FACING_NORTH);
-    fdActorSetPosAndFacing(ACTOR_IVAN, toFIXED(552), toFIXED(352), FACING_NORTH);
+    fdActorSetPosAndFacing(
+        ACTOR_KRADEN, toFIXED(512), toFIXED(328), FACING_NORTH);
+    fdActorSetPosAndFacing(
+        ACTOR_ISAAC, toFIXED(536), toFIXED(336), FACING_NORTH);
+    fdActorSetPosAndFacing(
+        ACTOR_GARET, toFIXED(536), toFIXED(352), FACING_NORTH);
+    fdActorSetPosAndFacing(
+        ACTOR_IVAN, toFIXED(552), toFIXED(352), FACING_NORTH);
     fdActorSetPosAndFacing(ACTOR_MIA, toFIXED(552), toFIXED(368), FACING_NORTH);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
@@ -1978,26 +2074,30 @@ void scJupiterLighthouseWeBeatThem(void)
         scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
         fdActorAnimateThenWait(ACTOR_ISAAC, ANIM_NOD, 20);
         scFieldScriptWait(10);
-        // "I've never stopped trusting you, Jenna. I'll be waiting for you in..."
+        // "I've never stopped trusting you, Jenna. I'll be waiting for you
+        // in..."
         scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     }
     fdActorSetAnimation(ACTOR_IVAN, ANIM_WALK);
     leader = fdActorGet(ACTOR_ISAAC);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_IVAN, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_IVAN, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorSetAnimation(ACTOR_MIA, ANIM_WALK);
     leader = fdActorGet(ACTOR_ISAAC);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_MIA, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_MIA, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorSetAnimation(ACTOR_GARET, ANIM_WALK);
     leader = fdActorGet(ACTOR_ISAAC);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_GARET, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_GARET, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorSetScript(ACTOR_IVAN, JupiterLighthouseJoinLeaderScript);
     fdActorSetScript(ACTOR_MIA, JupiterLighthouseJoinLeaderScript);
@@ -2018,8 +2118,9 @@ void scJupiterLighthouseWeBeatThem(void)
     scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_ISAAC, 2);
     scFieldScriptWait(5);
-    // Yes: "We'll be waiting for you... So don't think you can sneak off again!"; No: "We'll be
-    // expecting you. Don't think you can sneak out of this!..."
+    // Yes: "We'll be waiting for you... So don't think you can sneak off
+    // again!"; No: "We'll be expecting you. Don't think you can sneak out of
+    // this!..."
     scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     fdActorWalkToAndWait(ACTOR_ISAAC, 573, 358);
     fdActorWalkToAndWait(ACTOR_ISAAC, 584, 300);
@@ -2060,25 +2161,29 @@ void scJupiterLighthouseWeBeatThem(void)
     leader = fdActorGet(ACTOR_FELIX);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_PIERS, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_PIERS, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_WALK);
     leader = fdActorGet(ACTOR_FELIX);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_SHEBA, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_SHEBA, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorSetAnimation(ACTOR_JENNA, ANIM_WALK);
     leader = fdActorGet(ACTOR_FELIX);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_JENNA, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_JENNA, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     leader = fdActorGet(ACTOR_FELIX);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_KRADEN, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_KRADEN, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorSetScript(ACTOR_PIERS, JupiterLighthouseJoinLeaderScript);
     fdActorSetScript(ACTOR_SHEBA, JupiterLighthouseJoinLeaderScript);
@@ -2101,12 +2206,14 @@ void scJupiterLighthouseWeBeatThem(void)
     scFieldScriptWait(10);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     scJupiterLighthouseLowerElevator(DESCENT_FELIX);
-    state                  = FieldStateWork;
-    state->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+    state = FieldStateWork;
+    state->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     state->transitionFrame = 24;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    scFieldScriptSetExitRequest(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ENTRANCE);
+    scFieldScriptSetExitRequest(
+        JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ENTRANCE);
     fdScriptEnd();
 }
 
@@ -2115,9 +2222,9 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Unused: writes to out the slots of the actors standing on the elevator, which lies in columns 4
-// to 8 and three rows down from row 72 less scrollZ's row, as The Broken Seal's
-// scMercuryLighthouseAerieFindActorsOnLift finds its lift's.
+// Unused: writes to out the slots of the actors standing on the elevator, which
+// lies in columns 4 to 8 and three rows down from row 72 less scrollZ's row, as
+// The Broken Seal's scMercuryLighthouseAerieFindActorsOnLift finds its lift's.
 UNUSED void scJupiterLighthouseFindElevatorRiders(Sint32 *out, Sint32 scrollZ)
 {
     Sint32       z     = scrollZ;
@@ -2140,7 +2247,8 @@ UNUSED void scJupiterLighthouseFindElevatorRiders(Sint32 *out, Sint32 scrollZ)
     }
 }
 
-// Ends a list of the elevator's riders: the first id past the actors a scene places.
+// Ends a list of the elevator's riders: the first id past the actors a scene
+// places.
 #define ELEVATOR_RIDERS_END FIELD_TREASURE_ACTOR
 
 extern Sint32 JupiterLighthouseFirstElevatorRiders[];
@@ -2149,14 +2257,15 @@ extern Sint32 JupiterLighthouseThirdElevatorRiders[];
 extern Sint32 JupiterLighthouseFourthElevatorRiders[];
 extern Sint32 JupiterLighthouseFloatingPlatforms[];
 
-// The ticks the elevator takes to sink all the way, the tick of a ride at which the camera sets off
-// after it, and the tick at which a rise and every descent but DESCENT_FELIX stop.
+// The ticks the elevator takes to sink all the way, the tick of a ride at which
+// the camera sets off after it, and the tick at which a rise and every descent
+// but DESCENT_FELIX stop.
 #define ELEVATOR_DOWN_TICKS  228
 #define ELEVATOR_CAMERA_TICK 40
 #define ELEVATOR_RIDE_TICKS  120
 
-// The elevator, drawn on the map's overhead layer, sinks with the riders of its descent, speeding
-// up a tenth of a pixel every fourth tick.
+// The elevator, drawn on the map's overhead layer, sinks with the riders of its
+// descent, speeding up a tenth of a pixel every fourth tick.
 void scJupiterLighthouseLowerElevator(Sint32 descent)
 {
     FIXED      speed;
@@ -2166,9 +2275,10 @@ void scJupiterLighthouseLowerElevator(Sint32 descent)
     Uint32     j;
     MAP_LAYER *elevator;
 
-    elevator = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_OVERHEAD];
-    speed    = toFIXED(1) / 10;
-    count    = 0;
+    elevator =
+        &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_OVERHEAD];
+    speed                          = toFIXED(1) / 10;
+    count                          = 0;
     JupiterLighthouseElevatorLevel = elevator->offsetY;
     switch (descent)
     {
@@ -2252,20 +2362,22 @@ void scJupiterLighthouseLowerElevator(Sint32 descent)
 
 extern Sint32 JupiterLighthouseRisingElevatorRiders[];
 
-// The rising elevator keeps (ELEVATOR_DRAG - 1) / ELEVATOR_DRAG of its speed every fourth tick once
-// it is less than ELEVATOR_SLOWING_TICKS ticks' travel from its level.
+// The rising elevator keeps (ELEVATOR_DRAG - 1) / ELEVATOR_DRAG of its speed
+// every fourth tick once it is less than ELEVATOR_SLOWING_TICKS ticks' travel
+// from its level.
 #define ELEVATOR_DRAG          16
 #define ELEVATOR_SLOWING_TICKS 30
 
-// The elevator rises back to where it was before it sank, slowing as it nears it, or with
-// ASCENT_AT_ONCE is only put back.
+// The elevator rises back to where it was before it sank, slowing as it nears
+// it, or with ASCENT_AT_ONCE is only put back.
 void scJupiterLighthouseRaiseElevator(Sint32 ascent)
 {
-    MAP_LAYER *elevator = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_OVERHEAD];
-    Sint32     speed    = toFIXED(3) / 2;
-    Uint32     count    = 0;
-    Uint32     i;
-    Sint32    *ids = JupiterLighthouseRisingElevatorRiders;
+    MAP_LAYER *elevator =
+        &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_OVERHEAD];
+    Sint32  speed = toFIXED(3) / 2;
+    Uint32  count = 0;
+    Uint32  i;
+    Sint32 *ids = JupiterLighthouseRisingElevatorRiders;
 
     for (i = 0; i <= 4 && ids[i] != ELEVATOR_RIDERS_END; i++)
     {
@@ -2309,22 +2421,29 @@ void scJupiterLighthouseRaiseElevator(Sint32 ascent)
     sySynch(2);
 }
 
-// Sets up the scene as the party enters: the floating platforms and the lid, the beacon's light,
-// and the script of the entrance taken (JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT to
-// ENTRANCE_LAST_BATTLE_LOST).
+// Sets up the scene as the party enters: the floating platforms and the lid,
+// the beacon's light, and the script of the entrance taken
+// (JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT to ENTRANCE_LAST_BATTLE_LOST).
 Sint32 scInit(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     Call2(fdHangingVinePlace, ACTOR_WEST_CHAIN, 1);
     fdHangingVinePlace(ACTOR_EAST_CHAIN, 1);
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-    fdActorGet(ACTOR_FLOATING_PLATFORM_A)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    fdActorGet(ACTOR_FLOATING_PLATFORM_B)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    fdActorGet(ACTOR_FLOATING_PLATFORM_C)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    fdActorGet(ACTOR_FLOATING_PLATFORM_D)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    fdActorGet(ACTOR_FLOATING_PLATFORM_E)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    fdActorGet(ACTOR_FLOATING_PLATFORM_F)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
+    fdActorGet(ACTOR_FLOATING_PLATFORM_A)->priorityFlags |=
+        ACTOR_PRIORITY_PLATFORM;
+    fdActorGet(ACTOR_FLOATING_PLATFORM_B)->priorityFlags |=
+        ACTOR_PRIORITY_PLATFORM;
+    fdActorGet(ACTOR_FLOATING_PLATFORM_C)->priorityFlags |=
+        ACTOR_PRIORITY_PLATFORM;
+    fdActorGet(ACTOR_FLOATING_PLATFORM_D)->priorityFlags |=
+        ACTOR_PRIORITY_PLATFORM;
+    fdActorGet(ACTOR_FLOATING_PLATFORM_E)->priorityFlags |=
+        ACTOR_PRIORITY_PLATFORM;
+    fdActorGet(ACTOR_FLOATING_PLATFORM_F)->priorityFlags |=
+        ACTOR_PRIORITY_PLATFORM;
     if (!fdScriptGetFlag(FLAG_JUPITER_BEACON_LIT))
     {
         scJupiterLighthousePlaceRaisedActors();
@@ -2345,11 +2464,13 @@ Sint32 scInit(void)
     // DEAD: the same flags cleared a second time; the ROM keeps both calls.
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BEACON_ORB), 0);
     sySetTickEvent(scJupiterLighthousePulseBeacon, EVENT_PASS_TICK);
-    if (MainRoutineStateWork.entrance == JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT)
+    if (MainRoutineStateWork.entrance
+        == JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT)
     {
         scJupiterLighthouseBeaconIsLit();
-        MainRoutineStateWork.retreatScene    = SCENE_JUPITER_LIGHTHOUSE_ENTRANCE;
-        MainRoutineStateWork.retreatEntrance = JUPITER_LIGHTHOUSE_ENTRANCE_FROM_WORLD_MAP;
+        MainRoutineStateWork.retreatScene = SCENE_JUPITER_LIGHTHOUSE_ENTRANCE;
+        MainRoutineStateWork.retreatEntrance =
+            JUPITER_LIGHTHOUSE_ENTRANCE_FROM_WORLD_MAP;
     }
     else if (MainRoutineStateWork.entrance == ENTRANCE_AFTER_FIRST_BATTLE)
     {
@@ -2392,8 +2513,8 @@ extern Sint32 PaletteCyclePausesInScripts;
 
 extern Sint32      PaletteCycleTick;
 
-// Sets how many ticks the palette cycle has run, which picks the place its colours stand at
-// (fdPaletteCycleStep); 0 starts it from the first.
+// Sets how many ticks the palette cycle has run, which picks the place its
+// colours stand at (fdPaletteCycleStep); 0 starts it from the first.
 static inline void scPaletteCycleSetTick(Sint32 value)
 {
     PaletteCycleTick = value;
@@ -2471,12 +2592,14 @@ void syGameFlagSetByte(Sint32 flag, Sint32 value);
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"
 
-// Who the elevator carries down, by scJupiterLighthouseLowerElevator's descent: Alex, Agatio and
-// Karst; Isaac; Felix; no one.
+// Who the elevator carries down, by scJupiterLighthouseLowerElevator's descent:
+// Alex, Agatio and Karst; Isaac; Felix; no one.
 Sint32 JupiterLighthouseFirstElevatorRiders[] = {
     ACTOR_ALEX, ACTOR_AGATIO, ACTOR_KARST, ELEVATOR_RIDERS_END};
-Sint32        JupiterLighthouseSecondElevatorRiders[] = {ACTOR_ISAAC, ELEVATOR_RIDERS_END};
-Sint32        JupiterLighthouseThirdElevatorRiders[]  = {ACTOR_FELIX, ELEVATOR_RIDERS_END};
+Sint32        JupiterLighthouseSecondElevatorRiders[] = {ACTOR_ISAAC,
+                                                         ELEVATOR_RIDERS_END};
+Sint32        JupiterLighthouseThirdElevatorRiders[]  = {ACTOR_FELIX,
+                                                         ELEVATOR_RIDERS_END};
 Sint32        JupiterLighthouseFourthElevatorRiders[] = {ELEVATOR_RIDERS_END};
 // Who rides the elevator back up (scJupiterLighthouseRaiseElevator): no one.
 Sint32        JupiterLighthouseRisingElevatorRiders[] = {ELEVATOR_RIDERS_END};
@@ -2822,7 +2945,9 @@ LATE_DATA CUE SceneCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_KARST, CONDITION_ALWAYS,
      MSGNO(MsgOnceJupiterIsLit)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_AGATIO, CONDITION_ALWAYS, MSGNO(MsgDoEvenThink)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_AGATIO, CONDITION_ALWAYS,
+     MSGNO(MsgDoEvenThink)},
     {CUE_TABLE_END},
 };
 

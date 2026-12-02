@@ -2,9 +2,10 @@
 
 #define MEGIDDO_TICKS                 188
 
-// Where the textures are decoded: FlameGradientTexture at the start of the effect's pictures, then
-// GlowBandTextureA, FireStripesTexture's five 64x16 pictures of the corona's flames and
-// DustBlobSheet's 32x32 cloud; FireRingTexture in the map cell buffer.
+// Where the textures are decoded: FlameGradientTexture at the start of the
+// effect's pictures, then GlowBandTextureA, FireStripesTexture's five 64x16
+// pictures of the corona's flames and DustBlobSheet's 32x32 cloud;
+// FireRingTexture in the map cell buffer.
 #define MEGIDDO_GLOW_BAND             2048
 #define MEGIDDO_FIRE_STRIPES          4096
 #define MEGIDDO_FIRE_STRIPES_WIDTH    64
@@ -14,25 +15,27 @@
 #define MEGIDDO_DUST_BLOB_SIZE        32
 #define MEGIDDO_FIRE_RING             16384
 
-// The turned corners of the corona and of the flames, and the corona's strip, in the map cell
-// buffer; the flames' corners and their strip in the effect's pictures.
+// The turned corners of the corona and of the flames, and the corona's strip,
+// in the map cell buffer; the flames' corners and their strip in the effect's
+// pictures.
 #define MEGIDDO_TRANSFORMED           (RamMapMetatileBuffer + 4096)
 #define MEGIDDO_CORONA_MESH           (RamMapMetatileBuffer + 8192)
 #define MEGIDDO_FLAME_CORNERS         24384
 #define MEGIDDO_FLAME_MESH            25408
 
-// The sun's corona: a ring of MEGIDDO_CORONA_QUADS quads of the fire stripes round the sun, from
-// MEGIDDO_CORONA_INNER_RADIUS out to a flickering MEGIDDO_CORONA_OUTER_RADIUS, scaled by
-// MEGIDDO_CORONA_SCALE with the sun.
+// The sun's corona: a ring of MEGIDDO_CORONA_QUADS quads of the fire stripes
+// round the sun, from MEGIDDO_CORONA_INNER_RADIUS out to a flickering
+// MEGIDDO_CORONA_OUTER_RADIUS, scaled by MEGIDDO_CORONA_SCALE with the sun.
 #define MEGIDDO_CORONA_QUADS          32
 #define MEGIDDO_CORONA_VERTICES       ((MEGIDDO_CORONA_QUADS + 1) * 2)
 #define MEGIDDO_CORONA_INNER_RADIUS   80
 #define MEGIDDO_CORONA_OUTER_RADIUS   120
 #define MEGIDDO_CORONA_SCALE          toFIXED(0.71009)
 
-// The flames that wrap the falling sun: MEGIDDO_FLAMES bands of the cloud turned 3/32 of a turn
-// apart about it, each a quarter circle of MEGIDDO_FLAME_ROWS rows from its point to its rim,
-// MEGIDDO_FLAME_RADIUS round and an eighth of a turn wide. Each band's cloud is scrolled
+// The flames that wrap the falling sun: MEGIDDO_FLAMES bands of the cloud
+// turned 3/32 of a turn apart about it, each a quarter circle of
+// MEGIDDO_FLAME_ROWS rows from its point to its rim, MEGIDDO_FLAME_RADIUS round
+// and an eighth of a turn wide. Each band's cloud is scrolled
 // MEGIDDO_FLAME_SCROLL_STEP texels on from the one before.
 #define MEGIDDO_FLAMES                10
 #define MEGIDDO_FLAME_ROWS            16
@@ -41,21 +44,23 @@
 #define MEGIDDO_FLAME_SCROLL_STEP     20
 #define MEGIDDO_FLAME_SCROLL_MASK     0x7f
 
-// As the sun falls, its flames and the sparks about it start turned by MEGIDDO_FALL_TILT about the
-// screen's horizontal and turn back over MEGIDDO_FALL_TILT_TICKS.
+// As the sun falls, its flames and the sparks about it start turned by
+// MEGIDDO_FALL_TILT about the screen's horizontal and turn back over
+// MEGIDDO_FALL_TILT_TICKS.
 #define MEGIDDO_FALL_TILT             (TRIG_TURN * 3 / 16)
 #define MEGIDDO_FALL_TILT_TICKS       32
 
-// How much the falling sun's scale grows a tick, from a quarter to three quarters.
+// How much the falling sun's scale grows a tick, from a quarter to three
+// quarters.
 #define MEGIDDO_SUN_GROWTH            toFIXED(0.01886)
 
-// How many lines a tick the red haze scrolls at its fastest; it slows to a stop at
-// MEGIDDO_HAZE_REST_TICK.
+// How many lines a tick the red haze scrolls at its fastest; it slows to a stop
+// at MEGIDDO_HAZE_REST_TICK.
 #define MEGIDDO_HAZE_SPEED            16
 #define MEGIDDO_HAZE_REST_TICK        72
-// The red haze's colours: raised as it loads, its red by MEGIDDO_HAZE_FADE_RED and its green and
-// blue by MEGIDDO_HAZE_FADE; lowered again as the sun falls, the red by MEGIDDO_HAZE_FALL_FADE_RED,
-// below where it loaded.
+// The red haze's colours: raised as it loads, its red by MEGIDDO_HAZE_FADE_RED
+// and its green and blue by MEGIDDO_HAZE_FADE; lowered again as the sun falls,
+// the red by MEGIDDO_HAZE_FALL_FADE_RED, below where it loaded.
 #define MEGIDDO_HAZE_FADE_RED         8
 #define MEGIDDO_HAZE_FADE             2
 #define MEGIDDO_HAZE_FALL_FADE_RED    12
@@ -63,23 +68,25 @@
 // Once the sun strikes, the canvas is filled at this level after each copy.
 #define MEGIDDO_STRIKE_FILL_LEVEL     16
 
-// The rings of light, FireRingTexture flashing out from the caster as the effect starts and from
-// the target as the sun strikes (MegiddoFlash*). Each shines for MEGIDDO_FLASH_SHINE_TICKS, then
-// fades 8 levels a tick.
+// The rings of light, FireRingTexture flashing out from the caster as the
+// effect starts and from the target as the sun strikes (MegiddoFlash*). Each
+// shines for MEGIDDO_FLASH_SHINE_TICKS, then fades 8 levels a tick.
 #define MEGIDDO_FLASHES               5
 #define MEGIDDO_FLASH_SHINE_TICKS     8
 
-// The rays that fan out about the caster (MegiddoRay*), the flame of FlameGradientTexture stretched
-// long: one every two ticks from MEGIDDO_RAYS_START, each for MEGIDDO_RAY_TICKS, shrinking away
-// over the last MEGIDDO_RAY_SHRINK_TICKS.
+// The rays that fan out about the caster (MegiddoRay*), the flame of
+// FlameGradientTexture stretched long: one every two ticks from
+// MEGIDDO_RAYS_START, each for MEGIDDO_RAY_TICKS, shrinking away over the last
+// MEGIDDO_RAY_SHRINK_TICKS.
 #define MEGIDDO_RAYS                  8
 #define MEGIDDO_RAYS_START            16
 #define MEGIDDO_RAY_TICKS             64
 #define MEGIDDO_RAY_SHRINK_TICKS      16
 
-// Megiddo: the caster leaps and hangs in the air before a red haze, rings of light flashing round
-// them, rays fanning out about them and sparks rising; a burning sun sweeps down across the sky,
-// then falls onto the target wrapped in flames and bursts in rings of light.
+// Megiddo: the caster leaps and hangs in the air before a red haze, rings of
+// light flashing round them, rays fanning out about them and sparks rising; a
+// burning sun sweeps down across the sky, then falls onto the target wrapped in
+// flames and bursts in rings of light.
 //
 // Abilities: Megiddo.
 void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
@@ -146,8 +153,10 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
     x            = 0;
     z            = 0;
     scale        = toFIXED(1);
-    btRenderBuildQuadStrip(coronaMesh, 8, MEGIDDO_FIRE_STRIPES_HEIGHT, MEGIDDO_CORONA_QUADS);
-    btRenderBuildQuadStrip(flameMesh, 2, MEGIDDO_DUST_BLOB_SIZE, MEGIDDO_FLAME_ROWS - 1);
+    btRenderBuildQuadStrip(
+        coronaMesh, 8, MEGIDDO_FIRE_STRIPES_HEIGHT, MEGIDDO_CORONA_QUADS);
+    btRenderBuildQuadStrip(
+        flameMesh, 2, MEGIDDO_DUST_BLOB_SIZE, MEGIDDO_FLAME_ROWS - 1);
     for (j = 0; j != MEGIDDO_FLAME_ROWS; j++)
     {
         Sint32 angle = j * (DEGtoANG(90) / (MEGIDDO_FLAME_ROWS - 1));
@@ -202,17 +211,30 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
         }
         if (frame == 0)
         {
-            syWordsFillEntry(canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFillEntry(canvas,
+                             CANVAS_VIEW_BYTES,
+                             CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            btResourceLoadAndDecompress(RESOURCE_FIRE_RING_TEXTURE,
+                                        RamMapMetatileBuffer
+                                            + MEGIDDO_FIRE_RING,
+                                        0,
+                                        0);
             btResourceLoadAndDecompress(
-                RESOURCE_FIRE_RING_TEXTURE, RamMapMetatileBuffer + MEGIDDO_FIRE_RING, 0, 0);
-            btResourceLoadAndDecompress(RESOURCE_FLAME_GRADIENT_TEXTURE, state->sheet, 0, 0);
-            // DEAD: GlowBandTextureA, which nothing draws; the ROM keeps its decode.
-            btResourceLoadAndDecompress(
-                RESOURCE_GLOW_BAND_TEXTURE_A, state->sheet + MEGIDDO_GLOW_BAND, 0, 0);
-            btResourceLoadAndDecompress(
-                RESOURCE_FIRE_STRIPES_TEXTURE, state->sheet + MEGIDDO_FIRE_STRIPES, 1, 1);
-            btResourceLoadAndDecompress(
-                RESOURCE_DUST_BLOB_SHEET, state->sheet + MEGIDDO_DUST_BLOB, 1, 0);
+                RESOURCE_FLAME_GRADIENT_TEXTURE, state->sheet, 0, 0);
+            // DEAD: GlowBandTextureA, which nothing draws; the ROM keeps its
+            // decode.
+            btResourceLoadAndDecompress(RESOURCE_GLOW_BAND_TEXTURE_A,
+                                        state->sheet + MEGIDDO_GLOW_BAND,
+                                        0,
+                                        0);
+            btResourceLoadAndDecompress(RESOURCE_FIRE_STRIPES_TEXTURE,
+                                        state->sheet + MEGIDDO_FIRE_STRIPES,
+                                        1,
+                                        1);
+            btResourceLoadAndDecompress(RESOURCE_DUST_BLOB_SHEET,
+                                        state->sheet + MEGIDDO_DUST_BLOB,
+                                        1,
+                                        0);
             btGraphicsLoadGreyRamp();
             REG_BLDALPHA = EFFECT_BLEND_ADD;
             if (args->side == EFFECT_SIDE_ENEMIES)
@@ -225,7 +247,8 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             }
             z = -toFIXED(96);
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2CNT,
-                                BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7),
+                                BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+                                    | BGCNT_SCREEN_BASE(7),
                                 IO_WRITE_HALFWORD);
         }
         // The caster alone before the red haze, and the sun's sprite.
@@ -235,9 +258,11 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             list[0]          = args->user;
             list[1]          = BATTLE_UNIT_LIST_END;
             btActorSpawnObjectsForListStub(list, 0);
-            btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, RESOURCE_RED_HAZE_BACKDROP, 0);
+            btBackgroundLoadStub(
+                BATTLE_BACKGROUND_FIXED, RESOURCE_RED_HAZE_BACKDROP, 0);
             btEffectBuildRepeatingTilemap();
-            btPaletteBrightenBattleBg(MEGIDDO_HAZE_FADE_RED, MEGIDDO_HAZE_FADE, MEGIDDO_HAZE_FADE);
+            btPaletteBrightenBattleBg(
+                MEGIDDO_HAZE_FADE_RED, MEGIDDO_HAZE_FADE, MEGIDDO_HAZE_FADE);
             btEffectCreateSprites(1, SPRITE_SUN, 2);
         }
         btEffectPosProjectScaledBattler(args->user, &pos);
@@ -267,23 +292,28 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
 
                 if (i != 1)
                 {
-                    r = (FIXEDtoINT(sySin((frame + k * 4) * (TRIG_TURN / 16)) * 2))
+                    r = (FIXEDtoINT(sySin((frame + k * 4) * (TRIG_TURN / 16))
+                                    * 2))
                       + MEGIDDO_CORONA_OUTER_RADIUS;
                 }
-                SET_POSITION(v,
-                             FIXEDtoINT(sySin(k * (TRIG_TURN / MEGIDDO_CORONA_QUADS)) * r),
-                             FIXEDtoINT(syCos(k * (TRIG_TURN / MEGIDDO_CORONA_QUADS)) * r),
-                             0);
+                SET_POSITION(
+                    v,
+                    FIXEDtoINT(sySin(k * (TRIG_TURN / MEGIDDO_CORONA_QUADS))
+                               * r),
+                    FIXEDtoINT(syCos(k * (TRIG_TURN / MEGIDDO_CORONA_QUADS))
+                               * r),
+                    0);
             }
         }
 
-        // The red haze scrolls fast, comes to rest at MEGIDDO_HAZE_REST_TICK, and scrolls the other
-        // way, the view with it, as the sun comes down.
+        // The red haze scrolls fast, comes to rest at MEGIDDO_HAZE_REST_TICK,
+        // and scrolls the other way, the view with it, as the sun comes down.
         {
             Sint32 y = BgScrollWork[1].y;
             Sint32 d;
 
-            // A scroll above the haze's range is a negative one, read back from its halfword.
+            // A scroll above the haze's range is a negative one, read back from
+            // its halfword.
             if (y > BATTLE_BACKGROUND_HEIGHT - BATTLE_VIEW_TOP)
             {
                 y -= BG_SCROLL_WRAP;
@@ -347,14 +377,15 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             }
             z += toFIXED(4);
         }
-        // The fall: the camera comes back, and the sun falls on the target, alone at the middle of
-        // the field.
+        // The fall: the camera comes back, and the sun falls on the target,
+        // alone at the middle of the field.
         if (frame == 143)
         {
             MOTION_OBJECT *target;
 
-            btPaletteBrightenBattleBg(
-                -MEGIDDO_HAZE_FALL_FADE_RED, -MEGIDDO_HAZE_FADE, -MEGIDDO_HAZE_FADE);
+            btPaletteBrightenBattleBg(-MEGIDDO_HAZE_FALL_FADE_RED,
+                                      -MEGIDDO_HAZE_FADE,
+                                      -MEGIDDO_HAZE_FADE);
             camera->yaw   = savedYaw;
             x             = toFIXED(120);
             z             = toFIXED(48);
@@ -381,23 +412,30 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
         if (frame == 84)
         {
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2CNT,
-                                BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
-                                    | BGCNT_SCREEN_BASE(7),
+                                BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1)
+                                    | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7),
                                 IO_WRITE_HALFWORD);
             fdActorSetAnimationSpeedStub(caster, ANIM_STEP_NORMAL * 8);
-            syWordsFillEntry(canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
-            EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(6));
+            syWordsFillEntry(canvas,
+                             CANVAS_VIEW_BYTES,
+                             CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            EFFECT_SET_TRANSFER(
+                state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(6));
         }
         // The sun strikes.
         if (frame == 171)
         {
             state->shakeFrame = 8;
             sySoundPlayStub(SE_CRASH);
-            syWordsFillEntry(canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFillEntry(canvas,
+                             CANVAS_VIEW_BYTES,
+                             CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_NUDGE);
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
-            EFFECT_SET_TRANSFER(
-                state, CANVAS_COPY_AND_CLEAR, CANVAS_FILL_WORD(MEGIDDO_STRIKE_FILL_LEVEL));
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
+            EFFECT_SET_TRANSFER(state,
+                                CANVAS_COPY_AND_CLEAR,
+                                CANVAS_FILL_WORD(MEGIDDO_STRIKE_FILL_LEVEL));
         }
         if (frame > 174)
         {
@@ -446,7 +484,8 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
 
             model       = btRenderAllocateModelList(1);
             t           = &texture;
-            // The corona: a 64x16 picture of the fire stripes, its sizes as powers of two.
+            // The corona: a 64x16 picture of the fire stripes, its sizes as
+            // powers of two.
             model->kind = MODEL_SHADED_MAX;
             ASM_REWRITE_READING_ZERO(model);
             t->logWidth     = 6;
@@ -473,11 +512,12 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             syTranslate(x - toFIXED(126), z - toFIXED(76), 0);
             syMatrixScaleUniform(MEGIDDO_CORONA_SCALE);
             syMatrixScaleUniform(scale);
-            btRenderTransformVertices(coronaCorners, transformed, MEGIDDO_CORONA_VERTICES);
+            btRenderTransformVertices(
+                coronaCorners, transformed, MEGIDDO_CORONA_VERTICES);
             btRenderDrawModelList(model);
 
-            // The flames that wrap the sun as it falls. FAKEMATCH(dead): updates of t that cancel
-            // out.
+            // The flames that wrap the sun as it falls. FAKEMATCH(dead):
+            // updates of t that cancel out.
             t            += frame;
             t            -= frame;
             t->logWidth   = 5;
@@ -520,7 +560,8 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                     scroll += MEGIDDO_FLAME_SCROLL_STEP;
                     syRotX(tilt - MEGIDDO_FALL_TILT);
                     syRotY(angle);
-                    btRenderTransformVertices(flameCorners, transformed, MEGIDDO_FLAME_VERTICES);
+                    btRenderTransformVertices(
+                        flameCorners, transformed, MEGIDDO_FLAME_VERTICES);
                     btRenderDrawModelList(model);
                     angle += TRIG_TURN * 3 / 32;
                 }
@@ -531,7 +572,9 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
         // Sparks rise over the canvas while the rays shoot.
         if (frame == 8)
         {
-            syWordsFillEntry(canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFillEntry(canvas,
+                             CANVAS_VIEW_BYTES,
+                             CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             p = state->particles;
             for (i = 0; i != ARRAY_COUNT(state->particles); i++, p++)
             {
@@ -560,7 +603,12 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                     {
                         y += 128;
                     }
-                    blit[0](canvas, sprites + BattleEffectMotePictures[size - 1], mx, y, size, 2);
+                    blit[0](canvas,
+                            sprites + BattleEffectMotePictures[size - 1],
+                            mx,
+                            y,
+                            size,
+                            2);
                 }
             }
         }
@@ -578,11 +626,15 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                 p = state->particles;
                 for (i = 0; i != ARRAY_COUNT(state->particles); i++, p++)
                 {
-                    SET_POSITION(p, syRandom() & 127, syRandom() % 192 - 64, syRandom() & 127);
+                    SET_POSITION(p,
+                                 syRandom() & 127,
+                                 syRandom() % 192 - 64,
+                                 syRandom() & 127);
                 }
             }
             syInitMatrix();
-            syRotX(n * (MEGIDDO_FALL_TILT / MEGIDDO_FALL_TILT_TICKS) - MEGIDDO_FALL_TILT);
+            syRotX(n * (MEGIDDO_FALL_TILT / MEGIDDO_FALL_TILT_TICKS)
+                   - MEGIDDO_FALL_TILT);
             p = state->particles;
             for (i = 0; i != ARRAY_COUNT(state->particles); i++, p++)
             {
@@ -630,7 +682,9 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                     syInitMatrix();
                     if (i <= 1)
                     {
-                        syTranslate(INTtoFIXED(pos.x / 2 - 64), INTtoFIXED(pos.y - 48), 0);
+                        syTranslate(INTtoFIXED(pos.x / 2 - 64),
+                                    INTtoFIXED(pos.y - 48),
+                                    0);
                     }
                     else
                     {
@@ -639,7 +693,8 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                     syScale(s, s * 2, s);
                     syRotX(MegiddoFlashPitches[i]);
                     syRotY(MegiddoFlashYaws[i]);
-                    btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
+                    btRenderTransformVertices(
+                        BattleEffectSquareCorners, verts, 4);
                     btRenderDrawModelList(model);
                 }
             }
@@ -654,7 +709,8 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
         {
             Sint32 start = MEGIDDO_RAYS_START + i * 2;
 
-            if (frame >= start && frame < i * 2 + MEGIDDO_RAYS_START + MEGIDDO_RAY_TICKS)
+            if (frame >= start
+                && frame < i * 2 + MEGIDDO_RAYS_START + MEGIDDO_RAY_TICKS)
             {
                 Sint32 t     = frame - start;
                 Sint32 shade = MODEL_SHADE_INVISIBLE + t * 8;
@@ -670,7 +726,8 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                 }
                 if (t >= MEGIDDO_RAY_TICKS - MEGIDDO_RAY_SHRINK_TICKS)
                 {
-                    s = s - t * (toFIXED(1) / MEGIDDO_RAY_SHRINK_TICKS) + toFIXED(3);
+                    s = s - t * (toFIXED(1) / MEGIDDO_RAY_SHRINK_TICKS)
+                      + toFIXED(3);
                 }
                 model->shade = shade;
                 syInitMatrix();
@@ -698,7 +755,8 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                 syRotX(MegiddoRayPitches[i]);
                 syRotY(MegiddoRayYaws[i]);
                 syScale(s / 4, s * 4, s / 2);
-                btRenderTransformVertices(BattleEffectStandingSquareCorners, verts, 4);
+                btRenderTransformVertices(
+                    BattleEffectStandingSquareCorners, verts, 4);
                 btRenderDrawModelList(model);
             }
         }
@@ -717,7 +775,8 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
     caster->verticalMotionStrength = casterVerticalMotion;
     btObjectPutStub();
     background->busy = 0;
-    btBackgroundLoadStub(
-        BATTLE_BACKGROUND_FIXED, RamHeapSlots->battleState->bg, BACKGROUND_DARKEN_TICKS);
+    btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED,
+                         RamHeapSlots->battleState->bg,
+                         BACKGROUND_DARKEN_TICKS);
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }

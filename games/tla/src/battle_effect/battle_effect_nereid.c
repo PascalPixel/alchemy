@@ -19,8 +19,9 @@
 #define NEREID_UNREAD_FIRST     24
 #define NEREID_UNREAD_COUNT     16
 
-// Nereid rides in on her turtle over rising waves, columns of water and spray rise over the
-// targets, and she bursts away. A or B skips ahead to her leaving.
+// Nereid rides in on her turtle over rising waves, columns of water and spray
+// rise over the targets, and she bursts away. A or B skips ahead to her
+// leaving.
 //
 // Abilities: Nereid.
 void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
@@ -38,10 +39,13 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     btEffectBuildCanvasBlitters(0, draw);
     btResourceLoadAndDecompress(RESOURCE_WATER_SPRAY_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(
-        RESOURCE_FIRE_PILLAR_SHEET_A, state->sheet + NEREID_COLUMN_PICTURE, 1, 0);
+    btResourceLoadAndDecompress(RESOURCE_FIRE_PILLAR_SHEET_A,
+                                state->sheet + NEREID_COLUMN_PICTURE,
+                                1,
+                                0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, graphics, 0, 0);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     {
         VECTOR2   focus;
         VECTOR2   velocity;
@@ -59,8 +63,8 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
         velocity.x = -toFIXED(16);
         velocity.y = -toFIXED(4);
         EFFECT_FREE_PARTICLES(k, state->particles, 64);
-        // DEAD: particles NEREID_UNREAD_FIRST on get a place and delay nothing reads; the ROM keeps
-        // the stores.
+        // DEAD: particles NEREID_UNREAD_FIRST on get a place and delay nothing
+        // reads; the ROM keeps the stores.
         for (k = 0; k != NEREID_UNREAD_COUNT; k++)
         {
             point          = &state->particles[NEREID_UNREAD_FIRST + k];
@@ -77,7 +81,8 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
 
         for (frame = 0; frame != NEREID_TICKS; frame++)
         {
-            if ((PerWork.repeat & (KEY_A | KEY_B)) && frame > NEREID_COLUMNS_TICK && frame <= 97)
+            if ((PerWork.repeat & (KEY_A | KEY_B))
+                && frame > NEREID_COLUMNS_TICK && frame <= 97)
                 frame = 98;
             if (frame == 120)
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
@@ -95,7 +100,8 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
                 if (focus.x < toFIXED(120))
                     velocity.x += toFIXED(1) / 2;
             }
-            btEffectPlaceFormationSprites(SUMMON_FORMATION_NEREID, focus.x, focus.y);
+            btEffectPlaceFormationSprites(
+                SUMMON_FORMATION_NEREID, focus.x, focus.y);
 
             // Drops burst up among the targets.
             if (frame == 28)
@@ -105,11 +111,11 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
                     drop = &drops[k];
                     if (drop->variant == -1)
                     {
-                        Sint32 radius   = syRandom() & 63;
-                        Sint32 angle    = syRandom() & TRIG_ANGLE_MASK;
+                        Sint32 radius = syRandom() & 63;
+                        Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
 
-                        drop->x         = ((sySin(angle) * radius) >> 3) + toFIXED(32);
-                        drop->y         = ((syCos(angle) * radius) >> 2) + toFIXED(96);
+                        drop->x = ((sySin(angle) * radius) >> 3) + toFIXED(32);
+                        drop->y = ((syCos(angle) * radius) >> 2) + toFIXED(96);
                         drop->velocityX = ((syRandom() & 63) - 32) << 14;
                         drop->velocityY = (-(syRandom() & 63) - 8) << 13;
                         drop->variant   = 0;
@@ -125,11 +131,11 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
                     drop = &drops[k];
                     if (drop->variant == -1)
                     {
-                        Sint32 radius   = syRandom() & 63;
-                        Sint32 angle    = syRandom() & TRIG_ANGLE_MASK;
+                        Sint32 radius = syRandom() & 63;
+                        Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
 
-                        drop->x         = ((sySin(angle) * radius) >> 3) + toFIXED(32);
-                        drop->y         = ((syCos(angle) * radius) >> 2) + toFIXED(96);
+                        drop->x = ((sySin(angle) * radius) >> 3) + toFIXED(32);
+                        drop->y = ((syCos(angle) * radius) >> 2) + toFIXED(96);
                         drop->velocityX = ((syRandom() & 63) - 32) << 14;
                         drop->velocityY = (-(syRandom() & 63) - 8) << 13;
                         drop->variant   = 0;
@@ -151,12 +157,14 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
             {
                 for (k = 0; k != NEREID_COLUMNS; k++)
                 {
-                    Sint32 span = (frame * 16 - 256 + k * 25) % FIRE_PILLAR_HEIGHT;
+                    Sint32 span =
+                        (frame * 16 - 256 + k * 25) % FIRE_PILLAR_HEIGHT;
 
                     draw[0](canvas,
                             state->sheet + NEREID_COLUMN_PICTURE,
                             NereidColumns[k * 2] - FIRE_PILLAR_WIDTH / 2,
-                            NereidColumns[k * 2 + 1] - span - FIRE_PILLAR_HEIGHT,
+                            NereidColumns[k * 2 + 1] - span
+                                - FIRE_PILLAR_HEIGHT,
                             FIRE_PILLAR_WIDTH,
                             FIRE_PILLAR_HEIGHT);
                     draw[0](canvas,
@@ -174,14 +182,16 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
                 for (k = 0; k != 5; k++)
                     draw[0](canvas,
                             state->sheet,
-                            k * WATER_WAVE_WIDTH + ((frame / 4) & 31) - WATER_WAVE_WIDTH,
+                            k * WATER_WAVE_WIDTH + ((frame / 4) & 31)
+                                - WATER_WAVE_WIDTH,
                             120 - rise,
                             WATER_WAVE_WIDTH,
                             WATER_WAVE_HEIGHT);
             }
 
-            // Drops swell as they clear: they fall under gravity until NEREID_COLUMNS_END_TICK,
-            // then rise away, and a falling drop that sinks into the waves is freed.
+            // Drops swell as they clear: they fall under gravity until
+            // NEREID_COLUMNS_END_TICK, then rise away, and a falling drop that
+            // sinks into the waves is freed.
             for (k = 0; k != NEREID_DROPS; k++)
             {
                 drop = &drops[k];
@@ -216,7 +226,8 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
                     drop->velocityX = drop->velocityX * 62 / DAMPING_SCALE;
                     drop->velocityY = drop->velocityY * 62 / DAMPING_SCALE;
                     drop->variant++;
-                    if (drop->velocityY > 0 && FIXED_INTEGER_PART(drop->y) > NEREID_WAVES_Y)
+                    if (drop->velocityY > 0
+                        && FIXED_INTEGER_PART(drop->y) > NEREID_WAVES_Y)
                         drop->variant = -1;
                 }
             }
@@ -232,16 +243,24 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
 
                         if (phase == 0)
                         {
-                            MOTION_OBJECT *target = btObjectGetStub(args->targets[k])->object;
+                            MOTION_OBJECT *target =
+                                btObjectGetStub(args->targets[k])->object;
 
-                            btEffectTintBattler(
-                                args->targets[k], SPRITE_COLOR_WHITE, POSE_DAMAGE, TINT_KEEP, 0);
-                            target->velocityY              = toFIXED(9) / 2;
-                            target->verticalMotionStrength = BATTLE_UNIT_GRAVITY;
+                            btEffectTintBattler(args->targets[k],
+                                                SPRITE_COLOR_WHITE,
+                                                POSE_DAMAGE,
+                                                TINT_KEEP,
+                                                0);
+                            target->velocityY = toFIXED(9) / 2;
+                            target->verticalMotionStrength =
+                                BATTLE_UNIT_GRAVITY;
                         }
                         if (phase == 6)
-                            btEffectTintBattler(
-                                args->targets[k], SPRITE_COLOR_NORMAL, POSE_DAMAGE, TINT_KEEP, 0);
+                            btEffectTintBattler(args->targets[k],
+                                                SPRITE_COLOR_NORMAL,
+                                                POSE_DAMAGE,
+                                                TINT_KEEP,
+                                                0);
                     }
                 }
             }
@@ -258,6 +277,7 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-// NEREID_TICKS, NEREID_COLUMNS_TICK, NEREID_COLUMNS_END_TICK, NEREID_OBJECTS, NEREID_COLUMNS,
-// NEREID_DROPS, NEREID_COLUMN_PICTURE, NEREID_WAVES_Y, NEREID_UNREAD_FIRST and NEREID_UNREAD_COUNT
-// stay defined: battle_effect_starfield_fall.c's copy of Nereid runs by them.
+// NEREID_TICKS, NEREID_COLUMNS_TICK, NEREID_COLUMNS_END_TICK, NEREID_OBJECTS,
+// NEREID_COLUMNS, NEREID_DROPS, NEREID_COLUMN_PICTURE, NEREID_WAVES_Y,
+// NEREID_UNREAD_FIRST and NEREID_UNREAD_COUNT stay defined:
+// battle_effect_starfield_fall.c's copy of Nereid runs by them.

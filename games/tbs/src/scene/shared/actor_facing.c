@@ -1,10 +1,11 @@
 #include "field/script_operands.h"
 
-// Altin Peak, Bilibin, Imil, Kolima, McCoy's palace and garden, Sol Sanctum's Elemental Star room,
-// and Vale's Kraden, Babi, home and rooms scenes: people who turn to keep someone in view.
+// Altin Peak, Bilibin, Imil, Kolima, McCoy's palace and garden, Sol Sanctum's
+// Elemental Star room, and Vale's Kraden, Babi, home and rooms scenes: people
+// who turn to keep someone in view.
 
-// An actor script call: an actor with a facing target turns towards it, at most a sixteenth of a
-// turn a tick.
+// An actor script call: an actor with a facing target turns towards it, at most
+// a sixteenth of a turn a tick.
 static Sint32 scTurnTowardTarget(ACTOR *actor)
 {
     Sint32 delta;
@@ -15,8 +16,10 @@ static Sint32 scTurnTowardTarget(ACTOR *actor)
     target = (ACTOR *)actor->watchedActor;
     if (target != NULL)
     {
-        actor->steeringFlags = ((Uint8)~ACTOR_FACES_MOTION & actor->steeringFlags);
-        angle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed, target->x.fixed - actor->x.fixed);
+        actor->steeringFlags =
+            ((Uint8)~ACTOR_FACES_MOTION & actor->steeringFlags);
+        angle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
+                                target->x.fixed - actor->x.fixed);
         facing = actor->facing;
         delta  = (Sint16)(angle - facing);
         if (delta != 0)

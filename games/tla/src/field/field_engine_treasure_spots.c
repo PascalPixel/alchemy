@@ -8,13 +8,14 @@ void fdActorSnapToTerrain(void *actorPtr)
     ACTOR *actor = actorPtr;
     Sint32 groundHeight;
 
-    groundHeight        = fdMapGridGetTerrainHeightStub(0, actor->x.fixed, actor->z.fixed);
+    groundHeight =
+        fdMapGridGetTerrainHeightStub(0, actor->x.fixed, actor->z.fixed);
     actor->y.fixed      = groundHeight;
     actor->groundHeight = groundHeight;
 }
 
-// The current scene's rows of the scene item table (SceneItems): those after the first header for
-// this scene whose flag is -1 or not yet set, or NULL.
+// The current scene's rows of the scene item table (SceneItems): those after
+// the first header for this scene whose flag is -1 or not yet set, or NULL.
 Sint16 *fdSceneItemGetRows(void)
 {
     Sint32  scene = MainRoutineStateWork.next;
@@ -30,7 +31,8 @@ Sint16 *fdSceneItemGetRows(void)
         flag   = *p++;
         if (header == 0)
             break;
-        if ((header & (SCENE_ITEMS_HEADER - 1)) == scene && (flag == -1 || !syGameFlagGet(flag)))
+        if ((header & (SCENE_ITEMS_HEADER - 1)) == scene
+            && (flag == -1 || !syGameFlagGet(flag)))
         {
             found = p;
             break;
@@ -42,17 +44,18 @@ Sint16 *fdSceneItemGetRows(void)
     return found;
 }
 
-// Clears out, then fills it with the position of scene point value; returns 0 when the point was
-// found, else -1.
+// Clears out, then fills it with the position of scene point value; returns 0
+// when the point was found, else -1.
 Sint32 fdSceneItemFindPos(Sint32 value, Sint32 *out)
 {
     SET_VECTOR(out, 0, 0, 0);
     return fdScenePointGetPos(value, out);
 }
 
-// Places an actor at each of the map's treasure spots (ids 100 to 239) that the scene has a script
-// for, up to sixteen: a chest for a chest script, shown open once its flag is set and gone once its
-// mimic was beaten, and a Psynergy Stone for an examine cue giving one, until it is taken.
+// Places an actor at each of the map's treasure spots (ids 100 to 239) that the
+// scene has a script for, up to sixteen: a chest for a chest script, shown open
+// once its flag is set and gone once its mimic was beaten, and a Psynergy Stone
+// for an examine cue giving one, until it is taken.
 void fdPlaceTreasureSpots(void)
 {
     Sint16      *rows  = fdSceneItemGetRows();
@@ -83,7 +86,8 @@ void fdPlaceTreasureSpots(void)
             && !fdSceneItemFindPos(id, pos))
         {
             buried = 0;
-            if ((Uint16)(type - CONTAINER_CHEST) <= CONTAINER_MIMIC - CONTAINER_CHEST)
+            if ((Uint16)(type - CONTAINER_CHEST)
+                <= CONTAINER_MIMIC - CONTAINER_CHEST)
                 kind = SPRITE_CHEST;
             else if (type == CONTAINER_PSYNERGY_STONE)
                 kind = SPRITE_PSYNERGY_STONE;
@@ -107,8 +111,8 @@ void fdPlaceTreasureSpots(void)
                 }
                 else
                 {
-                    actor->groundHeight =
-                        fdMapGridGetTerrainHeightStub(0, actor->x.fixed, actor->z.fixed);
+                    actor->groundHeight = fdMapGridGetTerrainHeightStub(
+                        0, actor->x.fixed, actor->z.fixed);
                     actor->y.fixed += actor->groundHeight;
                     if (buried)
                     {
@@ -124,11 +128,12 @@ void fdPlaceTreasureSpots(void)
                         map                  = RamHeapSlots->mapGrid;
                         x                    = FIELD_METATILE(actor->x.fixed);
                         z                    = FIELD_METATILE(actor->z.fixed);
-                        metatiles            = (MAP_METATILE *)MapGridMetatileBuffer;
+                        metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
                         if (map != NULL)
                             metatiles = map->layers[0].metatiles;
                         metatiles += x + z * MAPGRID_SIZE;
-                        if ((Uint32)(metatiles->collisionCode - METATILE_BEHAVIOR_JAR)
+                        if ((Uint32)(metatiles->collisionCode
+                                     - METATILE_BEHAVIOR_JAR)
                             <= METATILE_BEHAVIOR_WELL - METATILE_BEHAVIOR_JAR)
                             metatiles->collisionCode = METATILE_BEHAVIOR_NORMAL;
                     }
@@ -138,10 +143,10 @@ void fdPlaceTreasureSpots(void)
                 if (syGameFlagGet(flag))
                     fdActorSelectAnimationStub(actor, TREASURE_SPOT_CHEST_OPEN);
                 fdActorStartIdleStub(actor);
-                actor->homeX                            = actor->x.fixed / toFIXED(1);
-                actor->homeZ                            = actor->z.fixed / toFIXED(1);
-                actor->priorityFlags                    = ACTOR_PRIORITY_AUTOMATIC;
-                actor->collisionFlags                   = ACTOR_SOLID;
+                actor->homeX          = actor->x.fixed / toFIXED(1);
+                actor->homeZ          = actor->z.fixed / toFIXED(1);
+                actor->priorityFlags  = ACTOR_PRIORITY_AUTOMATIC;
+                actor->collisionFlags = ACTOR_SOLID;
                 state->actors[FIELD_TREASURE_ACTOR + i] = actor;
                 if (type == CONTAINER_GROUND)
                     fdActorShowItemIconById(FIELD_TREASURE_ACTOR + i, item);
@@ -158,16 +163,18 @@ void fdPlaceTreasureSpots(void)
     } while (!(type & SCENE_ITEMS_HEADER));
 }
 
-// OAM attribute 1's sizes (GBATEK "OBJ Attributes"): an OBJ_SHAPE_HORIZONTAL sprite of size 0 is 16
-// by 8 pixels, an OBJ_SHAPE_SQUARE one of size 1 16 by 16.
+// OAM attribute 1's sizes (GBATEK "OBJ Attributes"): an OBJ_SHAPE_HORIZONTAL
+// sprite of size 0 is 16 by 8 pixels, an OBJ_SHAPE_SQUARE one of size 1 16 by
+// 16.
 enum
 {
     OAM_SIZE_16X8  = 0, // with OBJ_SHAPE_HORIZONTAL
     OAM_SIZE_16X16 = 1  // with OBJ_SHAPE_SQUARE
 };
 
-// TREASURE_SPOT_PUT_AWAY moves the actor to x and z 0 and marks it with sceneWord
-// TREASURE_SPOT_ON_METATILE; any other mode draws its sprite wide, 16 by 8 pixels, 4 pixels lower.
+// TREASURE_SPOT_PUT_AWAY moves the actor to x and z 0 and marks it with
+// sceneWord TREASURE_SPOT_ON_METATILE; any other mode draws its sprite wide, 16
+// by 8 pixels, 4 pixels lower.
 void fdActorSetWideSprite(Uint32 actorId, Sint32 mode)
 {
     ACTOR *actor;
@@ -208,7 +215,8 @@ void fdActorSetSquareSprite(Uint32 actorId)
     sprite->image.size  = OAM_SIZE_16X16;
 }
 
-// Returns the OAM shape of the actor's sprite (0 square, 1 wide, 2 tall), or 0 without one.
+// Returns the OAM shape of the actor's sprite (0 square, 1 wide, 2 tall), or 0
+// without one.
 Sint32 fdActorGetSpriteShape(Uint32 actorId)
 {
     ACTOR *actor;
@@ -225,8 +233,9 @@ Sint32 fdActorGetSpriteShape(Uint32 actorId)
     return shape;
 }
 
-// RETURN_HOME_CLEAR_Z moves the actor to z 0; RETURN_HOME_DUG_UP sets flag, draws a moved actor
-// square again and drops it back home (homeX, homeZ) at Scoop's anchor.
+// RETURN_HOME_CLEAR_Z moves the actor to z 0; RETURN_HOME_DUG_UP sets flag,
+// draws a moved actor square again and drops it back home (homeX, homeZ) at
+// Scoop's anchor.
 void fdActorReturnHome(Sint32 mode, Uint32 actorId, Sint32 flag)
 {
     ACTOR *actor;
@@ -273,18 +282,19 @@ UNUSED void fdActorShakeAngle(Uint32 actorId)
     actor->facing = angle;
 }
 
-// Closes the chest of the actor again (its item could not be carried), with SE_CHEST_CLOSE, and
-// waits 12 ticks.
+// Closes the chest of the actor again (its item could not be carried), with
+// SE_CHEST_CLOSE, and waits 12 ticks.
 void fdTreasureSpotCloseChest(Uint32 actorId)
 {
-    fdActorSelectAnimationStub(fdActorLookup(actorId), TREASURE_SPOT_CHEST_CLOSING);
+    fdActorSelectAnimationStub(fdActorLookup(actorId),
+                               TREASURE_SPOT_CHEST_CLOSING);
     sySoundPlayStub(SE_CHEST_CLOSE);
     sySynch(12);
 }
 
 // Makes the chest of the actor jump up as a mimic: after 18 ticks it takes
-// TREASURE_SPOT_CHEST_MIMIC, plays SE_ENEMY_CRY and gets an upward velocity of 8 pixels a tick, its
-// shadow shown.
+// TREASURE_SPOT_CHEST_MIMIC, plays SE_ENEMY_CRY and gets an upward velocity of
+// 8 pixels a tick, its shadow shown.
 void fdTreasureSpotLaunchMimic(Uint32 actorId)
 {
     ACTOR *actor;
@@ -303,7 +313,8 @@ void fdTreasureSpotLaunchMimic(Uint32 actorId)
 // Opens the chest of the actor with SE_CHEST_OPEN, and waits 12 ticks.
 void fdTreasureSpotOpenChest(Uint32 actorId)
 {
-    fdActorSelectAnimationStub(fdActorLookup(actorId), TREASURE_SPOT_CHEST_OPENING);
+    fdActorSelectAnimationStub(fdActorLookup(actorId),
+                               TREASURE_SPOT_CHEST_OPENING);
     sySoundPlayStub(SE_CHEST_OPEN);
     sySynch(12);
 }
@@ -311,13 +322,15 @@ void fdTreasureSpotOpenChest(Uint32 actorId)
 // Shows the chest of the actor open, with no sound.
 void fdTreasureSpotShowOpened(Uint32 actorId)
 {
-    fdActorSelectAnimationStub(fdActorLookup(actorId), TREASURE_SPOT_CHEST_OPEN);
+    fdActorSelectAnimationStub(fdActorLookup(actorId),
+                               TREASURE_SPOT_CHEST_OPEN);
 }
 
 // Opens the empty chest of the actor with SE_CHEST_OPEN, and waits 12 ticks.
 void fdTreasureSpotOpenEmptyChest(Uint32 actorId)
 {
-    fdActorSelectAnimationStub(fdActorLookup(actorId), TREASURE_SPOT_CHEST_OPENING_EMPTY);
+    fdActorSelectAnimationStub(fdActorLookup(actorId),
+                               TREASURE_SPOT_CHEST_OPENING_EMPTY);
     sySoundPlayStub(SE_CHEST_OPEN);
     sySynch(12);
 }
@@ -334,8 +347,8 @@ void fdTreasureSpotRemove(Uint32 actorId)
     fdActorReleaseAtIndex(actorId);
 }
 
-// Moves the actor to (x, z) on the ground, 16.16 pixels; -1 keeps its home (homeX, homeZ) on that
-// axis.
+// Moves the actor to (x, z) on the ground, 16.16 pixels; -1 keeps its home
+// (homeX, homeZ) on that axis.
 void fdTreasureSpotSetActorPos(Uint32 actorId, FIXED x, FIXED z)
 {
     ACTOR *actor;
@@ -349,5 +362,6 @@ void fdTreasureSpotSetActorPos(Uint32 actorId, FIXED x, FIXED z)
         z = toFIXED(actor->homeZ);
     actor->x.fixed = x;
     actor->z.fixed = z;
-    actor->y.fixed = actor->groundHeight = fdMapGridGetTerrainHeightStub(0, x, z);
+    actor->y.fixed = actor->groundHeight =
+        fdMapGridGetTerrainHeightStub(0, x, z);
 }

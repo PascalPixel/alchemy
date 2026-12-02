@@ -1,7 +1,8 @@
-// The Cybele summon, and a routine nothing calls that opens and closes a tiled canvas. Part of
-// battle_effect.c.
+// The Cybele summon, and a routine nothing calls that opens and closes a tiled
+// canvas. Part of battle_effect.c.
 
-// Opens the canvas layer on BG2, tiled across its map, and closes it again at once.
+// Opens the canvas layer on BG2, tiled across its map, and closes it again at
+// once.
 UNUSED void btEffectOpenAndCloseTiledCanvas(void)
 {
     btEffectStartTiledCanvas(BGCNT_PRIORITY(1));
@@ -9,8 +10,8 @@ UNUSED void btEffectOpenAndCloseTiledCanvas(void)
 }
 
 #define CYBELE_TICKS             366
-// The first target lands on its spreading ring, sixteen ticks after it is dropped; the others
-// follow.
+// The first target lands on its spreading ring, sixteen ticks after it is
+// dropped; the others follow.
 #define CYBELE_LANDING_TICK      302
 #define CYBELE_DROP_TICK         (CYBELE_LANDING_TICK - 16)
 
@@ -30,21 +31,22 @@ UNUSED void btEffectOpenAndCloseTiledCanvas(void)
 // The dust cloud in CybeleBlastPictures.
 #define CYBELE_DUST_PICTURE      6
 #define CYBELE_SPRITES           8
-// The left and right sprites of Cybele's middle row, her mouth, which take the poses of
-// CybeleObjectPoses as it opens and shuts.
+// The left and right sprites of Cybele's middle row, her mouth, which take the
+// poses of CybeleObjectPoses as it opens and shuts.
 #define CYBELE_MOUTH_LEFT        3
 #define CYBELE_MOUTH_RIGHT       4
-// How far right of the screen's left edge the canvas shows until the chips fly, in pixels.
+// How far right of the screen's left edge the canvas shows until the chips fly,
+// in pixels.
 #define CYBELE_CANVAS_X          32
-// The order the canvas dissolves in: shuffled runs of the canvas's columns, row y taking run y %
-// CYBELE_DISSOLVE_RUNS.
+// The order the canvas dissolves in: shuffled runs of the canvas's columns, row
+// y taking run y % CYBELE_DISSOLVE_RUNS.
 #define CYBELE_DISSOLVE_RUNS     8
-// The dissolve clears CYBELE_DISSOLVE_PIXELS pixels a tick from each of the CYBELE_DISSOLVE_BAND
-// rows it moves down the canvas.
+// The dissolve clears CYBELE_DISSOLVE_PIXELS pixels a tick from each of the
+// CYBELE_DISSOLVE_BAND rows it moves down the canvas.
 #define CYBELE_DISSOLVE_BAND     32
 #define CYBELE_DISSOLVE_PIXELS   4
-// The vines are drawn for CYBELE_VINE_TICKS ticks from the chips' first, growing for the first
-// CYBELE_VINE_GROW_TICKS.
+// The vines are drawn for CYBELE_VINE_TICKS ticks from the chips' first,
+// growing for the first CYBELE_VINE_GROW_TICKS.
 #define CYBELE_VINE_TICKS        96
 #define CYBELE_VINE_GROW_TICKS   80
 // The vines drawn, of the CYBELE_VINES set out.
@@ -52,20 +54,20 @@ UNUSED void btEffectOpenAndCloseTiledCanvas(void)
 // The chips that fly, from the first after the sparks.
 #define CYBELE_FLYING_CHIPS      32
 #define CYBELE_FIRST_FLYING_CHIP 32
-// The sparks round each target, from CYBELE_FIRST_SPARK, flashing from the vines' first tick to
-// CYBELE_SPARKS_END ticks after it.
+// The sparks round each target, from CYBELE_FIRST_SPARK, flashing from the
+// vines' first tick to CYBELE_SPARKS_END ticks after it.
 #define CYBELE_TARGET_SPARKS     6
 #define CYBELE_SPARKS_END        172
-// Each target's dust puffs, from state->particles[target * CYBELE_TARGET_DUST]: set out a fifth of
-// a turn apart (rounded up), the first CYBELE_TARGET_DUST_DRAWN drawn until their
-// CYBELE_DUST_LAST_TICK.
+// Each target's dust puffs, from state->particles[target * CYBELE_TARGET_DUST]:
+// set out a fifth of a turn apart (rounded up), the first
+// CYBELE_TARGET_DUST_DRAWN drawn until their CYBELE_DUST_LAST_TICK.
 #define CYBELE_TARGET_DUST       10
 #define CYBELE_TARGET_DUST_DRAWN 5
 #define CYBELE_DUST_SPREAD       ((TRIG_TURN + 4) / 5)
 #define CYBELE_DUST_LAST_TICK    26
 
-// The vine pictures in the thorn vine sprite sheet, below a tip at 0; the flowers, thorns and
-// sparks follow.
+// The vine pictures in the thorn vine sprite sheet, below a tip at 0; the
+// flowers, thorns and sparks follow.
 #define CYBELE_VINE_WIDTH        24
 #define CYBELE_VINE_TIP_HEIGHT   8
 #define CYBELE_VINE_STEM_HEIGHT  64
@@ -73,18 +75,21 @@ UNUSED void btEffectOpenAndCloseTiledCanvas(void)
 #define CYBELE_RING_HALF_WIDTH   20
 #define CYBELE_RING_HALF_HEIGHT  24
 
-// Where each picture starts in ThornVineSheet, in bytes: a vine's tip, then its stem.
+// Where each picture starts in ThornVineSheet, in bytes: a vine's tip, then its
+// stem.
 typedef enum THORN_VINE_SHEET_PICTURE
 {
     CYBELE_VINE_STEM = CYBELE_VINE_WIDTH * CYBELE_VINE_TIP_HEIGHT,
     // a thinner vine: its tip, then its stem
-    CYBELE_THIN_VINE = CYBELE_VINE_STEM + CYBELE_VINE_WIDTH * CYBELE_VINE_STEM_HEIGHT
+    CYBELE_THIN_VINE = CYBELE_VINE_STEM
+        + CYBELE_VINE_WIDTH * CYBELE_VINE_STEM_HEIGHT
 } THORN_VINE_SHEET_PICTURE;
 
-// Cybele drops in at the right and thorns fly from her mouth; flowering vines grow out of the
-// ground, lifting the targets while sparks flash around them; then the canvas greys and dissolves
-// pixel by pixel, the targets drop, each landing on a spreading ring in a cloud of dust, and Cybele
-// bursts away in a flash. A or B skips to the drop.
+// Cybele drops in at the right and thorns fly from her mouth; flowering vines
+// grow out of the ground, lifting the targets while sparks flash around them;
+// then the canvas greys and dissolves pixel by pixel, the targets drop, each
+// landing on a spreading ring in a cloud of dust, and Cybele bursts away in a
+// flash. A or B skips to the drop.
 //
 // Abilities: Cybele.
 void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
@@ -129,10 +134,12 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
     EFFECT_START_NARROW_CANVAS(0);
     REG_BLDCNT = 0;
     btResourceLoadAndDecompress(RESOURCE_THORN_VINE_SHEET, state->sheet, 1, 1);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
-    draw[0] = RamHeapSlots->ramCode;
     EFFECT_LOAD_BLITTER(
-        HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_TRANSPARENT);
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
+    draw[0] = RamHeapSlots->ramCode;
+    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                        EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                        BLITTER_TRANSPARENT);
     draw[1] = RamHeapSlots->ramCodePaired;
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
     REG_BG2X = -(CYBELE_CANVAS_X << 8);
@@ -181,7 +188,8 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
 
         // A or B skips the vines straight to the drop.
-        if ((PerWork.repeat & (KEY_A | KEY_B)) != 0 && tick > 190 && tick < CYBELE_DROP_TICK)
+        if ((PerWork.repeat & (KEY_A | KEY_B)) != 0 && tick > 190
+            && tick < CYBELE_DROP_TICK)
         {
             syWordsClearEntry(canvas, CANVAS_BYTES);
             tick = CYBELE_DROP_TICK;
@@ -202,7 +210,8 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         if (tick == 140)
             sySoundPlayStub(SE_SWITCH_MECHANISM);
 
-        // Cybele settles, and her mouth opens as the thorns fly and shuts again.
+        // Cybele settles, and her mouth opens as the thorns fly and shuts
+        // again.
         speed  += toFIXED(1) / 4;
         height += speed;
         if (height > toFIXED(64))
@@ -230,15 +239,17 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                     Sint32 pictureIndex = (tick + i) / 4 % 5;
                     Sint32 x            = FIXED_INTEGER_PART(thorn->x);
                     Sint32 y            = FIXEDtoINT(thorn->y);
-                    Uint8 *picture      = state->sheet + CybeleThornPictures[pictureIndex];
-                    Uint32 width        = CybeleThornWidths[pictureIndex];
+                    Uint8 *picture =
+                        state->sheet + CybeleThornPictures[pictureIndex];
+                    Uint32 width = CybeleThornWidths[pictureIndex];
                     Uint32 tall;
 
                     x    -= width >> 1;
                     tall  = CybeleThornHeights[pictureIndex];
                     y    -= tall >> 1;
                     draw[0](canvas, picture, x, y, width, tall);
-                    btParticleAdvanceWithGravity2D(thorn, PARTICLE_DAMPING_NONE, toFIXED(1) / 16);
+                    btParticleAdvanceWithGravity2D(
+                        thorn, PARTICLE_DAMPING_NONE, toFIXED(1) / 16);
                 }
             }
         }
@@ -280,9 +291,11 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                     if (i > 5)
                         sheet = state->sheet + CYBELE_THIN_VINE;
                     top = (rise - vine->variant) * vine->velocityY;
-                    // A vine taller than the battle view has lost its tip off the top; past a stem
-                    // more, it is wound back a stem, so its stems keep rising.
-                    for (wrap  = top; wrap > BATTLE_VIEW_HEIGHT + CYBELE_VINE_STEM_HEIGHT;
+                    // A vine taller than the battle view has lost its tip off
+                    // the top; past a stem more, it is wound back a stem, so
+                    // its stems keep rising.
+                    for (wrap = top;
+                         wrap > BATTLE_VIEW_HEIGHT + CYBELE_VINE_STEM_HEIGHT;
                          wrap -= CYBELE_VINE_STEM_HEIGHT)
                         ;
                     if (wrap < BATTLE_VIEW_HEIGHT)
@@ -294,7 +307,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                                     CYBELE_VINE_TIP_HEIGHT);
                     for (k = 0; k != 3; k++)
                     {
-                        Sint32 y    = vine->y - wrap + k * CYBELE_VINE_STEM_HEIGHT;
+                        Sint32 y = vine->y - wrap + k * CYBELE_VINE_STEM_HEIGHT;
                         Sint32 skip = 0;
                         Sint32 rows = CYBELE_VINE_STEM_HEIGHT;
 
@@ -327,7 +340,8 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                             rows -= y + rows - vine->y;
                         if (rows > 0)
                             draw[i & 1](canvas,
-                                        state->sheet + CybeleFlowerPictures[kind],
+                                        state->sheet
+                                            + CybeleFlowerPictures[kind],
                                         vine->x + 8,
                                         y,
                                         full,
@@ -341,7 +355,8 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         {
             for (i = 0; i != CYBELE_FLYING_CHIPS; i++)
             {
-                PARTICLE *chip = &state->particles[CYBELE_FIRST_FLYING_CHIP + i];
+                PARTICLE *chip =
+                    &state->particles[CYBELE_FIRST_FLYING_CHIP + i];
 
                 if (chip->variant >= 0)
                 {
@@ -401,16 +416,18 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         {
             EFFECT_FOR_EACH_TARGET(i, args)
             {
-                MOTION_OBJECT *target = btObjectGetStub(args->targets[i])->object;
+                MOTION_OBJECT *target =
+                    btObjectGetStub(args->targets[i])->object;
 
-                point[0]              = target->x;
-                point[1]              = target->y;
-                point[2]              = target->z;
+                point[0] = target->x;
+                point[1] = target->y;
+                point[2] = target->z;
                 btEffectPosProjectPoint(point, &screen);
                 for (j = 0; j != CYBELE_TARGET_SPARKS; j++)
                 {
                     PARTICLE *spark =
-                        &state->particles[CYBELE_FIRST_SPARK + i * CYBELE_TARGET_SPARKS + j];
+                        &state->particles[CYBELE_FIRST_SPARK
+                                          + i * CYBELE_TARGET_SPARKS + j];
 
                     if (spark->variant == 0)
                     {
@@ -419,11 +436,17 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                     }
                     if (spark->variant >= 0 && spark->variant <= 4)
                     {
-                        Uint8 *picture = state->sheet + CybeleSparkPictures[spark->variant];
-                        Uint32 size    = CybeleSparkSizes[spark->variant];
-                        Uint32 half    = size >> 1;
+                        Uint8 *picture =
+                            state->sheet + CybeleSparkPictures[spark->variant];
+                        Uint32 size = CybeleSparkSizes[spark->variant];
+                        Uint32 half = size >> 1;
 
-                        draw[0](canvas, picture, spark->x - half, spark->y - half, size, size);
+                        draw[0](canvas,
+                                picture,
+                                spark->x - half,
+                                spark->y - half,
+                                size,
+                                size);
                     }
                     spark->variant++;
                     if (tick <= 199 && spark->variant == 5)
@@ -445,8 +468,9 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
 
                     if (y >= 0 && y < CANVAS_SIZE)
                     {
-                        Sint32 x = order[(y & (CYBELE_DISSOLVE_RUNS - 1)) * CANVAS_SIZE
-                                         + i * CYBELE_DISSOLVE_PIXELS + j];
+                        Sint32 x =
+                            order[(y & (CYBELE_DISSOLVE_RUNS - 1)) * CANVAS_SIZE
+                                  + i * CYBELE_DISSOLVE_PIXELS + j];
 
                         canvas[CANVAS_PIXEL_OFFSET(x, y)] = 0;
                     }
@@ -461,8 +485,9 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
 
                     if (y >= 0 && y < CANVAS_SIZE)
                     {
-                        Sint32 x = order[(y & (CYBELE_DISSOLVE_RUNS - 1)) * CANVAS_SIZE
-                                         + i * CYBELE_DISSOLVE_PIXELS + j];
+                        Sint32 x =
+                            order[(y & (CYBELE_DISSOLVE_RUNS - 1)) * CANVAS_SIZE
+                                  + i * CYBELE_DISSOLVE_PIXELS + j];
 
                         canvas[CANVAS_PIXEL_OFFSET(x, y)] = 0;
                     }
@@ -486,7 +511,10 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                     if (target->y > toFIXED(128))
                         target->y = toFIXED(128);
                     target->verticalMotionStrength = 0;
-                    for (part = 0; (sprite = btActorGetSpriteStub(slot->object, part)) != 0; part++)
+                    for (part = 0;
+                         (sprite = btActorGetSpriteStub(slot->object, part))
+                         != 0;
+                         part++)
                         fdSpriteStartAnimationStub(sprite, POSE_DAMAGE);
                 }
             }
@@ -496,14 +524,16 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         {
             if (tick == i * 5 + CYBELE_DROP_TICK)
             {
-                MOTION_OBJECT *target          = btObjectGetStub(args->targets[i])->object;
+                MOTION_OBJECT *target =
+                    btObjectGetStub(args->targets[i])->object;
 
                 target->y                      = toFIXED(96);
                 target->verticalMotionStrength = BATTLE_UNIT_GRAVITY;
             }
             if (tick == i * 5 + CYBELE_LANDING_TICK)
             {
-                btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
+                btEffectTintBattler(
+                    args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
                 sySoundPlayStub(SE_HEAVY_IMPACT);
                 state->shakeFrame = 8;
             }
@@ -512,26 +542,35 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         if (tick == CYBELE_LANDING_TICK)
         {
             EFFECT_RELEASE_BLITTERS();
-            btResourceLoadAndDecompress(RESOURCE_YELLOW_RING_SHEET, state->sheet, 1, 0);
             btResourceLoadAndDecompress(
-                RESOURCE_BLAST_SHEET, state->sheet + CYBELE_BLAST_PICTURES, 1, 1);
-            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
-            draw[0] = RamHeapSlots->ramCode;
+                RESOURCE_YELLOW_RING_SHEET, state->sheet, 1, 0);
+            btResourceLoadAndDecompress(RESOURCE_BLAST_SHEET,
+                                        state->sheet + CYBELE_BLAST_PICTURES,
+                                        1,
+                                        1);
             EFFECT_LOAD_BLITTER(
-                HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
+                HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+            draw[0] = RamHeapSlots->ramCode;
+            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                                BLITTER_MAX);
             // FAKEMATCH(temporary): ramCodePaired read through its own address.
             draw[1]    = *(DRAW_RECTANGLE *)&RamHeapSlots->ramCodePaired;
-            REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+            REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+                       | BLDCNT_TGT2_ALL;
             REG_BG2PA  = Q_8_8(0.5);
             REG_BG2X   = 0;
-            EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+            EFFECT_START_TRANSFER(
+                state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
             EFFECT_FOR_EACH_TARGET(i, args)
             {
-                MOTION_OBJECT *target = btObjectGetStub(args->targets[i])->object;
+                MOTION_OBJECT *target =
+                    btObjectGetStub(args->targets[i])->object;
 
                 for (j = 0; j != CYBELE_TARGET_DUST; j++)
                 {
-                    PARTICLE *dust = &state->particles[i * CYBELE_TARGET_DUST + j];
+                    PARTICLE *dust =
+                        &state->particles[i * CYBELE_TARGET_DUST + j];
 
                     SET_POSITION(dust, target->x, toFIXED(20), target->z);
                     dust->velocityX = sySin(j * CYBELE_DUST_SPREAD) * 4;
@@ -551,21 +590,26 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                 if (tick >= start && tick < i * 4 + CYBELE_LANDING_TICK + 12)
                 {
                     Sint32         pictureIndex = (tick - start) / 2;
-                    MOTION_OBJECT *target       = btObjectGetStub(args->targets[i])->object;
+                    MOTION_OBJECT *target =
+                        btObjectGetStub(args->targets[i])->object;
 
-                    point[0]                    = target->x;
-                    point[1]                    = 0;
-                    point[2]                    = target->z;
+                    point[0] = target->x;
+                    point[1] = 0;
+                    point[2] = target->z;
                     btEffectPosProjectPoint(point, &screen);
                     screen.x >>= 1;
                     draw[0](canvas,
-                            state->sheet + pictureIndex * PICTURE_BYTES(CYBELE_RING_HALF),
+                            state->sheet
+                                + pictureIndex
+                                      * PICTURE_BYTES(CYBELE_RING_HALF),
                             screen.x - CYBELE_RING_HALF_WIDTH,
                             screen.y - CYBELE_RING_HALF_HEIGHT,
                             CYBELE_RING_HALF_WIDTH,
                             CYBELE_RING_HALF_HEIGHT);
                     draw[1](canvas,
-                            state->sheet + pictureIndex * PICTURE_BYTES(CYBELE_RING_HALF),
+                            state->sheet
+                                + pictureIndex
+                                      * PICTURE_BYTES(CYBELE_RING_HALF),
                             screen.x,
                             screen.y - CYBELE_RING_HALF_HEIGHT,
                             CYBELE_RING_HALF_WIDTH,
@@ -575,15 +619,18 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                 {
                     for (j = 0; j != CYBELE_TARGET_DUST_DRAWN; j++)
                     {
-                        PARTICLE *dust = &state->particles[i * CYBELE_TARGET_DUST + j];
+                        PARTICLE *dust =
+                            &state->particles[i * CYBELE_TARGET_DUST + j];
 
                         btEffectPosProjectPoint(&dust->x, &screen);
                         screen.x >>= 1;
-                        if (dust->variant >= 0 && dust->variant <= CYBELE_DUST_LAST_TICK)
+                        if (dust->variant >= 0
+                            && dust->variant <= CYBELE_DUST_LAST_TICK)
                         {
                             Sint32 pictureIndex = CYBELE_DUST_PICTURE;
-                            Uint8 *src          = state->sheet + CybeleBlastPictures[pictureIndex];
-                            Uint32 size         = CybeleBlastSizes[pictureIndex];
+                            Uint8 *src  = state->sheet
+                                        + CybeleBlastPictures[pictureIndex];
+                            Uint32 size = CybeleBlastSizes[pictureIndex];
 
                             draw[0](canvas,
                                     src,
@@ -592,7 +639,8 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                                     size,
                                     size);
                         }
-                        btParticleAdvanceWithGravity2D(dust, 60, toFIXED(1) / 16);
+                        btParticleAdvanceWithGravity2D(
+                            dust, 60, toFIXED(1) / 16);
                         dust->variant++;
                     }
                 }

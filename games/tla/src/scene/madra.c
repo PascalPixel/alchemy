@@ -1,13 +1,15 @@
-// Madra, the walled town of eastern Gondowan that Felix reaches over the Dehkan Plateau. Briggs's
-// Champa pirates have just raided it to free their leader, so the two guards at the south gate stop
-// the party and look it over before letting it in. Outside the wall in the north-east corner is the
-// hole the Champa dug, with a ladder down into the catacombs; a worker in it turns Felix away until
-// the guards have let him in. Piers is held in the jail on the west side, and coming out of it
-// after he has made his shaft of ice, Felix is granted passage to Osenia by Milady. Once Briggs is
-// caught the Kibombo have raided the town in turn, the hole is being sealed and the guards question
-// the party again. When Felix brings Piers home the hole is filled in, and leaving the mayor's
-// house after the welcome the mayor gives him the Cyclone Chip and Karst, come looking for Menardi,
-// confronts him.
+// Madra, the walled town of eastern Gondowan that Felix reaches over the Dehkan
+// Plateau. Briggs's Champa pirates have just raided it to free their leader, so
+// the two guards at the south gate stop the party and look it over before
+// letting it in. Outside the wall in the north-east corner is the hole the
+// Champa dug, with a ladder down into the catacombs; a worker in it turns Felix
+// away until the guards have let him in. Piers is held in the jail on the west
+// side, and coming out of it after he has made his shaft of ice, Felix is
+// granted passage to Osenia by Milady. Once Briggs is caught the Kibombo have
+// raided the town in turn, the hole is being sealed and the guards question the
+// party again. When Felix brings Piers home the hole is filled in, and leaving
+// the mayor's house after the welcome the mayor gives him the Cyclone Chip and
+// Karst, come looking for Menardi, confronts him.
 
 #include "item_ids.h"
 #include "game/game.h"
@@ -23,45 +25,48 @@
 #define FLAG_MADRA_WORKER_SEEN_AT_HOLE        FLAG_SCENE_TEMP(0x80)
 // Set once Felix has told the worker he is coming through the hole.
 #define FLAG_MADRA_TOLD_WORKER_COMING_THROUGH FLAG_SCENE_TEMP(0x81)
-// Set once the boy has asked the party about the Champa boat, or about Briggs; he no longer turns
-// to face Felix first.
+// Set once the boy has asked the party about the Champa boat, or about Briggs;
+// he no longer turns to face Felix first.
 #define FLAG_MADRA_BOY_HAS_ASKED              FLAG_AREA_TEMP(0x00)
 // Set once Felix has told the boat owner that Jenna is with him.
 #define FLAG_MADRA_TOLD_OF_JENNA              FLAG_AREA_TEMP(0x01)
-// Set as the guards let the party go after questioning it about the Kibombo's raid.
+// Set as the guards let the party go after questioning it about the Kibombo's
+// raid.
 #define FLAG_MADRA_RAID_QUESTIONING_DONE      0x914
-// Set once Karst has come to Madra looking for Menardi; she is gone from the town afterwards.
+// Set once Karst has come to Madra looking for Menardi; she is gone from the
+// town afterwards.
 #define FLAG_MADRA_KARST_MET                  0x98e
 // Set once the party has heard Karst call for her sister, this visit.
 #define FLAG_MADRA_KARST_CALLED_FOR_MENARDI   FLAG_SCENE_TEMP(0x0f)
 
-// The metatiles whose step cues run Madra's scripts; a door's metatile takes the number of the exit
-// it leads by.
+// The metatiles whose step cues run Madra's scripts; a door's metatile takes
+// the number of the exit it leads by.
 typedef enum MADRA_METATILE_BEHAVIOR
 {
-    // The Champa's hole outside the north-east wall, metatile (46, 15).
-    METATILE_BEHAVIOR_MADRA_CHAMPAS_HOLE = 16,
-    // The gate's inner metatiles, (29, 25) and (30, 25).
-    METATILE_BEHAVIOR_MADRA_GATE_INSIDE  = 19,
-    // The gate's outer metatiles, (29, 26) and (30, 26).
-    METATILE_BEHAVIOR_MADRA_GATE_OUTSIDE,
-    // The path east of the mayor's house, (13, 17) to (13, 19).
-    METATILE_BEHAVIOR_MADRA_PATH_PAST_KARST
+    METATILE_BEHAVIOR_MADRA_CHAMPAS_HOLE = 16, // The Champa's hole outside the
+                                               // north-east wall, metatile (46,
+                                               // 15).
+    METATILE_BEHAVIOR_MADRA_GATE_INSIDE  = 19, // The gate's inner metatiles,
+                                               // (29, 25) and (30, 25).
+    METATILE_BEHAVIOR_MADRA_GATE_OUTSIDE,      // The gate's outer metatiles,
+                                               // (29, 26) and (30, 26).
+    METATILE_BEHAVIOR_MADRA_PATH_PAST_KARST    // The path east of the mayor's
+                                               // house, (13, 17) to (13, 19).
 } MADRA_METATILE_BEHAVIOR;
 
-// The town's placed actors, by the rows of MadraPlacements, the first visit's: Kraden, out of
-// sight, steps out from behind Felix at the gate, and Milady and her guard wait out of sight until
-// they hurry to the jail.
+// The town's placed actors, by the rows of MadraPlacements, the first visit's:
+// Kraden, out of sight, steps out from behind Felix at the gate, and Milady and
+// her guard wait out of sight until they hurry to the jail.
 typedef enum MADRA_ACTOR_ID
 {
-    // The townsfolk, each named for what they talk of on the first visit; their lines change once
-    // the Kibombo have raided the town (FLAG_BRIGGS_CAUGHT) and again when the party returns with
-    // Piers.
+    // The townsfolk, each named for what they talk of on the first visit; their
+    // lines change once the Kibombo have raided the town (FLAG_BRIGGS_CAUGHT)
+    // and again when the party returns with Piers.
     ACTOR_YOUNG_MAN_ON_THE_ELDER = ACTOR_FIRST_PLACED,
     ACTOR_YOUNG_WOMAN_ON_THE_DISASTERS,
     ACTOR_OLD_MAN_ON_THE_WAVE,
-    // Who owns the boats the tidal wave ruined; on the party's return she asks after Jenna for
-    // Isaac's party.
+    // Who owns the boats the tidal wave ruined; on the party's return she asks
+    // after Jenna for Isaac's party.
     ACTOR_BOAT_OWNER,
     ACTOR_OLD_MAN_ON_THE_CAPTURED_CHAMPA,
     ACTOR_OLD_WOMAN_ON_AIRS_ROCK,
@@ -74,42 +79,42 @@ typedef enum MADRA_ACTOR_ID
     ACTOR_GIRL_ON_THE_BIG_HOLE,
     ACTOR_YOUNG_MAN_AGAINST_THE_PRISONER,
     ACTOR_YOUNG_WOMAN_ON_THE_PRISONER,
-    // Two jail guards, one whose friend was on guard when Briggs's men attacked, one whose partner
-    // ran off.
-    ACTOR_GUARD_ON_HIS_FRIEND,
+    ACTOR_GUARD_ON_HIS_FRIEND, // Two jail guards, one whose friend was on guard
+                               // when Briggs's men attacked, one whose partner
+                               // ran off.
     ACTOR_GUARD_ON_HIS_PARTNER,
-    // The guards who stop the party at the gate.
-    ACTOR_GATE_GUARD,
+    ACTOR_GATE_GUARD,          // The guards who stop the party at the gate.
     ACTOR_SECOND_GATE_GUARD,
-    // The worker who pops up out of the Champa's hole into the catacombs.
-    ACTOR_HOLE_WORKER,
-    // The two who saw the shaft of ice in the jail, there once Piers has used Frost.
+    ACTOR_HOLE_WORKER,         // The worker who pops up out of the Champa's
+                               // hole into the catacombs.
+    // The two who saw the shaft of ice in the jail, there once Piers has used
+    // Frost.
     ACTOR_ICE_SHAFT_WITNESS,
     ACTOR_FRIGHTENED_WITNESS,
     ACTOR_WEAPON_MERCHANT,
     ACTOR_ARMOR_MERCHANT,
-    // The item merchant, back at her stand once Briggs is caught.
-    ACTOR_ITEM_MERCHANT,
+    ACTOR_ITEM_MERCHANT,          // The item merchant, back at her stand once
+                                  // Briggs is caught.
     ACTOR_KRADEN,
-    // The lady who grants the party passage to Osenia, called "Milady", and her guard.
-    ACTOR_LADY,
+    ACTOR_LADY,                   // The lady who grants the party passage to
+                                  // Osenia, called "Milady", and her guard.
     ACTOR_LADYS_GUARD,
-    // Who keeps the item stand while her sister recovers from the raid.
-    ACTOR_ITEM_MERCHANTS_SIBLING,
-    // The map's third treasure spot, where the mayor sets the Cyclone Chip down (scMadraMeetKarst);
-    // out of sight otherwise.
+    ACTOR_ITEM_MERCHANTS_SIBLING, // Who keeps the item stand while her sister
+                                  // recovers from the raid.
+    // The map's third treasure spot, where the mayor sets the Cyclone Chip down
+    // (scMadraMeetKarst); out of sight otherwise.
     ACTOR_CYCLONE_CHIP = FIELD_TREASURE_ACTOR + 2
 } MADRA_ACTOR_ID;
 
-// The rows of MadraPlacementsOnReturn that differ: Karst, who comes looking for Menardi, and the
-// mayor, back from Alhafra.
+// The rows of MadraPlacementsOnReturn that differ: Karst, who comes looking for
+// Menardi, and the mayor, back from Alhafra.
 typedef enum MADRA_ON_RETURN_ACTOR_ID
 {
     ACTOR_KARST = ACTOR_LADY,
     ACTOR_MAYOR,
-    // A man with a pack who wanders in front of the jail, asking whether the Kibombo scare the
-    // party.
-    ACTOR_MAN_AFRAID_OF_THE_KIBOMBO
+    ACTOR_MAN_AFRAID_OF_THE_KIBOMBO // A man with a pack who wanders in front of
+                                    // the jail, asking whether the Kibombo
+                                    // scare the party.
 } MADRA_ON_RETURN_ACTOR_ID;
 
 extern ACTOR_PLACE    MadraPlacements[];
@@ -149,16 +154,18 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 extern MAP_EDIT MadraDoors[];
 
-// Felix walks up to one of Madra's doors: it opens with a door's sound, he steps through and the
-// screen fades to the room inside. The doors are the left cavern home's two in the cliff at the top
-// of town, the mayor's house on the north-west, the two of the inn (its ground floor and its
-// upstairs), the house of the couple wary of Gondowan by the south-west corner, the mushroom
-// couple's house and the house east of it, and the round sanctum by the south wall. The jail's
-// doorway on the west side is a plain exit, with no door to open.
+// Felix walks up to one of Madra's doors: it opens with a door's sound, he
+// steps through and the screen fades to the room inside. The doors are the left
+// cavern home's two in the cliff at the top of town, the mayor's house on the
+// north-west, the two of the inn (its ground floor and its upstairs), the house
+// of the couple wary of Gondowan by the south-west corner, the mushroom
+// couple's house and the house east of it, and the round sanctum by the south
+// wall. The jail's doorway on the west side is a plain exit, with no door to
+// open.
 //
-// Each door metatile's step cue is the number of the exit it leads by, and `MadraDoors` holds, at
-// that number less one, the metatiles that redraw the door open. Everyone else on the map stops
-// while Felix walks in.
+// Each door metatile's step cue is the number of the exit it leads by, and
+// `MadraDoors` holds, at that number less one, the metatiles that redraw the
+// door open. Everyone else on the map stops while Felix walks in.
 void            scMadraEnterDoor(void)
 {
     FIELD_STATE *state;
@@ -205,12 +212,14 @@ enum
     SHOP_MADRA_ITEMS   = 6
 };
 
-// Talking to the weapon merchant, the bald man in red at the east tent of the market, from across
-// his counter opens his shop. Spoken to from any other side he talks of the merchants fighting off
-// the Champa, and later of the strange weapons the Kibombo left behind.
+// Talking to the weapon merchant, the bald man in red at the east tent of the
+// market, from across his counter opens his shop. Spoken to from any other side
+// he talks of the merchants fighting off the Champa, and later of the strange
+// weapons the Kibombo left behind.
 void scMadraTalkToWeaponMerchant(Sint32 arg)
 {
-    if (FACING_NEAREST_CARDINAL(fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
+    if (FACING_NEAREST_CARDINAL(
+            fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
         == FACING_NORTH)
     {
         mnShopRun(SHOP_MADRA_WEAPONS, arg);
@@ -222,16 +231,19 @@ void scMadraTalkToWeaponMerchant(Sint32 arg)
         fdScriptSetMessageId((Sint32)&MsgMadraArmorerAndIAreBusy);
     else
         fdScriptSetMessageId((Sint32)&MsgMadraAfterChampaOpenedJailCells);
-    // "After the Champa opened the jail metatiles, they came over here... All..."
+    // "After the Champa opened the jail metatiles, they came over here...
+    // All..."
     fdScriptShowMessage(ACTOR_WEAPON_MERCHANT, 0);
 }
 
-// Talking to the armor merchant, the young man in green at the middle tent of the market, from
-// across his counter opens his shop. From any other side he moans of a bone bruise from the
-// fighting, and later talks of the pirates and the Kibombo.
+// Talking to the armor merchant, the young man in green at the middle tent of
+// the market, from across his counter opens his shop. From any other side he
+// moans of a bone bruise from the fighting, and later talks of the pirates and
+// the Kibombo.
 void scMadraTalkToArmorMerchant(Sint32 arg)
 {
-    if (FACING_NEAREST_CARDINAL(fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
+    if (FACING_NEAREST_CARDINAL(
+            fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
         == FACING_NORTH)
     {
         mnShopRun(SHOP_MADRA_ARMOR, arg);
@@ -247,13 +259,15 @@ void scMadraTalkToArmorMerchant(Sint32 arg)
     fdScriptShowMessage(ACTOR_ARMOR_MERCHANT, 0);
 }
 
-// Talking to whoever keeps the west tent of the market from across the counter opens the item shop.
-// Spoken to from any other side, at first the merchant's sister, keeping the tent, says the
-// merchant was hurt in the Champa's attack; once Briggs is caught the merchant is back, healed, and
-// later worries about her boyfriend Shin.
+// Talking to whoever keeps the west tent of the market from across the counter
+// opens the item shop. Spoken to from any other side, at first the merchant's
+// sister, keeping the tent, says the merchant was hurt in the Champa's attack;
+// once Briggs is caught the merchant is back, healed, and later worries about
+// her boyfriend Shin.
 void scMadraTalkToItemMerchant(Sint32 arg)
 {
-    if (FACING_NEAREST_CARDINAL(fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
+    if (FACING_NEAREST_CARDINAL(
+            fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
         == FACING_NORTH)
     {
         mnShopRun(SHOP_MADRA_ITEMS, arg);
@@ -269,8 +283,8 @@ void scMadraTalkToItemMerchant(Sint32 arg)
     fdScriptShowMessage(arg, 0);
 }
 
-// Karst, told the party does not know her sister, shakes her head and sends it off: "If you don't
-// know my sister, then I have nothing to say to you."
+// Karst, told the party does not know her sister, shakes her head and sends it
+// off: "If you don't know my sister, then I have nothing to say to you."
 void scMadraKarstSendsPartyAway(void)
 {
     fdScriptSetMessageId((Sint32)&MsgMadraIfYouDontKnow);
@@ -280,9 +294,10 @@ void scMadraKarstSendsPartyAway(void)
     fdScriptShowMessageThenWait(ACTOR_KARST, 0, 10);
 }
 
-// Talking to Karst, the red-haired woman outside the mayor's house when Felix brings Piers home:
-// she asks whether the party has seen a girl named Menardi. Answering yes, and yes again when she
-// asks whether her sister is dead, makes her threaten the party; either no sends it away.
+// Talking to Karst, the red-haired woman outside the mayor's house when Felix
+// brings Piers home: she asks whether the party has seen a girl named Menardi.
+// Answering yes, and yes again when she asks whether her sister is dead, makes
+// her threaten the party; either no sends it away.
 void scMadraKarstAsksAboutMenardi(void)
 {
     fdScriptSetMessageId((Sint32)MsgMadraHaveYouByChanceSeen);
@@ -290,13 +305,16 @@ void scMadraKarstAsksAboutMenardi(void)
     fdScriptOpenMessage(ACTOR_KARST, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
-        scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
+        scFieldActorShowEmote(
+            ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
         // "You have? And... And you're telling me that my sister is...dead?"
         fdScriptOpenMessage(ACTOR_KARST, 0);
         if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
         {
-            scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
-            // "If you continue these lies, I might take it upon myself to shut you..."
+            scFieldActorShowEmote(
+                ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
+            // "If you continue these lies, I might take it upon myself to shut
+            // you..."
             fdScriptShowMessageThenWait(ACTOR_KARST, 0, 10);
         }
         else
@@ -310,8 +328,9 @@ void scMadraKarstAsksAboutMenardi(void)
     }
 }
 
-// Casting Mind Read on Karst outside the mayor's house: she feels it, smiles and asks whether the
-// party is too dense to be afraid, then tells it to leave her to her thoughts.
+// Casting Mind Read on Karst outside the mayor's house: she feels it, smiles
+// and asks whether the party is too dense to be afraid, then tells it to leave
+// her to her thoughts.
 void scMadraMindReadKarst(void)
 {
     fdScriptSetMessageId((Sint32)MsgMadraUsingPsynergyOnMe);
@@ -328,8 +347,8 @@ void scMadraMindReadKarst(void)
 
 // Walking towards the mayor's house along the path east of it (metatiles (13,
 // 17) to (13, 19)) when Felix brings Piers home, the party hears Karst,
-// standing just east of the path, call for her sister: "Where could Menardi have gone? Where are
-// you, my sister?" She calls once a visit.
+// standing just east of the path, call for her sister: "Where could Menardi
+// have gone? Where are you, my sister?" She calls once a visit.
 void scMadraKarstCallsForMenardi(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_KARST_CALLED_FOR_MENARDI) == 0)
@@ -345,9 +364,10 @@ void scMadraKarstCallsForMenardi(void)
     }
 }
 
-// Talking to the man with a pack who wanders in front of the jail when Felix brings Piers home:
-// "Everyone here in Madra is afraid of the Kibombo now. Do they scare you, too?" Either way he says
-// their smoke signals have since announced a truce.
+// Talking to the man with a pack who wanders in front of the jail when Felix
+// brings Piers home: "Everyone here in Madra is afraid of the Kibombo now. Do
+// they scare you, too?" Either way he says their smoke signals have since
+// announced a truce.
 void scMadraAskAfraidOfKibombo(Sint32 actor)
 {
     Sint32 msg = (Sint32)&MsgMadraEveryoneHereInMadra;
@@ -367,9 +387,10 @@ void scMadraAskAfraidOfKibombo(Sint32 actor)
     fdScriptShowMessage(actor, 0);
 }
 
-// The worker in the Champa's hole outside the north-east wall asks "You comin' through here?", and
-// whatever Felix answers, tells him nobody can come through while they work and he must enter Madra
-// through the front gates. Once told yes, he says only that.
+// The worker in the Champa's hole outside the north-east wall asks "You comin'
+// through here?", and whatever Felix answers, tells him nobody can come through
+// while they work and he must enter Madra through the front gates. Once told
+// yes, he says only that.
 void scMadraAskComingThroughHole(void)
 {
     Sint32 msg;
@@ -389,7 +410,8 @@ void scMadraAskComingThroughHole(void)
         {
             fdScriptSetFlag(FLAG_MADRA_TOLD_WORKER_COMING_THROUGH);
             fdScriptWait(10);
-            scFieldActorShowEmote(ACTOR_HOLE_WORKER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
+            scFieldActorShowEmote(
+                ACTOR_HOLE_WORKER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
             fdScriptSetMessageId(msg + 1);
         }
         else
@@ -402,9 +424,9 @@ void scMadraAskComingThroughHole(void)
     fdScriptShowMessage(ACTOR_HOLE_WORKER, 0);
 }
 
-// Once the Kibombo have raided Madra, the worker in the Champa's hole asks "Oh, uh... You coming
-// through?", and whatever Felix answers, says they are sealing the hole up and sends him round to
-// the main gates.
+// Once the Kibombo have raided Madra, the worker in the Champa's hole asks "Oh,
+// uh... You coming through?", and whatever Felix answers, says they are sealing
+// the hole up and sends him round to the main gates.
 void scMadraAskComingThroughSealedHole(void)
 {
     Sint32 msg;
@@ -424,7 +446,8 @@ void scMadraAskComingThroughSealedHole(void)
         {
             fdScriptSetFlag(FLAG_MADRA_TOLD_WORKER_COMING_THROUGH);
             fdScriptWait(10);
-            scFieldActorShowEmote(ACTOR_HOLE_WORKER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
+            scFieldActorShowEmote(
+                ACTOR_HOLE_WORKER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
             fdScriptSetMessageId(msg + 1);
         }
         else
@@ -437,17 +460,20 @@ void scMadraAskComingThroughSealedHole(void)
     fdScriptShowMessage(ACTOR_HOLE_WORKER, 0);
 }
 
-// Places an actor facing an angle, the angle taken as the Uint16 an actor's facing is.
-static inline void scMadraPlaceFacing(Sint32 actorId, Sint32 x, Sint32 z, Uint16 facing)
+// Places an actor facing an angle, the angle taken as the Uint16 an actor's
+// facing is.
+static inline void
+scMadraPlaceFacing(Sint32 actorId, Sint32 x, Sint32 z, Uint16 facing)
 {
     fdActorSetPosAndFacing(actorId, x, z, facing);
 }
 
-// Felix steps into the hole the Champa dug among the flowers outside the town wall in the
-// north-east corner (metatile (46, 15)). Once the guards at the gate have let the party in, the
-// ladder in it takes him down into the catacombs. Before that, the first time on a visit, a worker
-// pops his head up out of the hole, Felix hops back out of his way, and the worker turns him away
-// (scMadraAskComingThroughHole); later steps that visit do nothing.
+// Felix steps into the hole the Champa dug among the flowers outside the town
+// wall in the north-east corner (metatile (46, 15)). Once the guards at the
+// gate have let the party in, the ladder in it takes him down into the
+// catacombs. Before that, the first time on a visit, a worker pops his head up
+// out of the hole, Felix hops back out of his way, and the worker turns him
+// away (scMadraAskComingThroughHole); later steps that visit do nothing.
 void scMadraWorkerBlocksHole(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_GATE_INSPECTED))
@@ -459,21 +485,24 @@ void scMadraWorkerBlocksHole(void)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        scMadraPlaceFacing(ACTOR_HOLE_WORKER, toFIXED(744), toFIXED(257), FACING_SOUTH);
+        scMadraPlaceFacing(
+            ACTOR_HOLE_WORKER, toFIXED(744), toFIXED(257), FACING_SOUTH);
         fdActorGetById(ACTOR_FELIX)->velocityY = toFIXED(5);
         fdActorSetSpeed(ACTOR_FELIX, 2);
         fdActorWalkToAndWait(ACTOR_FELIX, 720, 244);
         fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTHEAST);
-        scMadraPlaceFacing(ACTOR_FELIX, toFIXED(720), toFIXED(244), FACING_SOUTHEAST);
+        scMadraPlaceFacing(
+            ACTOR_FELIX, toFIXED(720), toFIXED(244), FACING_SOUTHEAST);
         fdScriptSetFlag(FLAG_MADRA_WORKER_SEEN_AT_HOLE);
         scMadraAskComingThroughHole();
         fdScriptEnd();
     }
 }
 
-// Once the Kibombo have raided Madra, stepping into the Champa's hole (metatile (46, 15)) the first
-// time on a visit makes the worker pop up out of it again, Felix hops back, and the worker says
-// they are sealing it (scMadraAskComingThroughSealedHole). Later steps that visit do nothing, and
+// Once the Kibombo have raided Madra, stepping into the Champa's hole (metatile
+// (46, 15)) the first time on a visit makes the worker pop up out of it again,
+// Felix hops back, and the worker says they are sealing it
+// (scMadraAskComingThroughSealedHole). Later steps that visit do nothing, and
 // the hole no longer leads down.
 void scMadraWorkerBlocksSealedHole(void)
 {
@@ -481,12 +510,14 @@ void scMadraWorkerBlocksSealedHole(void)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        scMadraPlaceFacing(ACTOR_HOLE_WORKER, toFIXED(744), toFIXED(256), FACING_SOUTH);
+        scMadraPlaceFacing(
+            ACTOR_HOLE_WORKER, toFIXED(744), toFIXED(256), FACING_SOUTH);
         fdActorGetById(ACTOR_FELIX)->velocityY = toFIXED(5);
         fdActorSetSpeed(ACTOR_FELIX, 2);
         fdActorWalkToAndWait(ACTOR_FELIX, 720, 244);
         fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTHEAST);
-        scMadraPlaceFacing(ACTOR_FELIX, toFIXED(720), toFIXED(244), FACING_SOUTHEAST);
+        scMadraPlaceFacing(
+            ACTOR_FELIX, toFIXED(720), toFIXED(244), FACING_SOUTHEAST);
         fdScriptSetFlag(FLAG_MADRA_WORKER_SEEN_AT_HOLE);
         scMadraAskComingThroughSealedHole();
         fdScriptEnd();
@@ -502,26 +533,30 @@ const CUE *scGetCues(void)
     return MadraCuesBeforeRaid;
 }
 
-// Makes the metatiles around the Champa's hole, (45, 14) to (47, 16), plain ground, copied from
-// spare metatiles at (109, 14), so that stepping there no longer runs anything.
+// Makes the metatiles around the Champa's hole, (45, 14) to (47, 16), plain
+// ground, copied from spare metatiles at (109, 14), so that stepping there no
+// longer runs anything.
 void scMadraSealHoleMetatiles(void)
 {
     fdMapGridCopyMetatileAttributes(109, 14, 3, 3, 45, 14);
 }
 
-// When Felix brings Piers home the Champa's hole is filled in: a mound of earth is drawn where the
-// ladder was, copied from spare metatiles at (51, 10), and its metatiles become plain ground.
+// When Felix brings Piers home the Champa's hole is filled in: a mound of earth
+// is drawn where the ladder was, copied from spare metatiles at (51, 10), and
+// its metatiles become plain ground.
 void scMadraSealHole(void)
 {
     fdMapGridCopyMetatilesLayered(51, 10, 3, 3, 45, 10);
     scMadraSealHoleMetatiles();
 }
 
-// Sets up the town as the party enters: the hole is filled in once Felix brings Piers home;
-// otherwise the worker stands down in it, out of sight unless he has already popped up this visit,
-// and the two who saw the shaft of ice are gone once Briggs is caught. Coming out of the jail Felix
-// is granted passage to Osenia (scMadraGrantPassageToOsenia), and on the return, coming out of the
-// mayor's house after the farewell, he is met once by the mayor and Karst (scMadraMeetKarst).
+// Sets up the town as the party enters: the hole is filled in once Felix brings
+// Piers home; otherwise the worker stands down in it, out of sight unless he
+// has already popped up this visit, and the two who saw the shaft of ice are
+// gone once Briggs is caught. Coming out of the jail Felix is granted passage
+// to Osenia (scMadraGrantPassageToOsenia), and on the return, coming out of the
+// mayor's house after the farewell, he is met once by the mayor and Karst
+// (scMadraMeetKarst).
 Sint32 scInit(void)
 {
     ACTOR *actor;
@@ -537,9 +572,10 @@ Sint32 scInit(void)
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_HOLE_WORKER), 0);
         actor         = fdActorGetById(ACTOR_HOLE_WORKER);
         actor->radius = fdActorGetById(ACTOR_HOLE_WORKER)->radius * 4 / 3;
-        ((FIELD_SPR *)fdActorGetById(ACTOR_HOLE_WORKER)->sprite)->flags |= SPRITE_FLAG_SUNK;
-        ((SPR *)fdActorGetById(ACTOR_HOLE_WORKER)->sprite)->sunkRows     = 8;
-        ((FIELD_SPR *)fdActorGetById(ACTOR_HOLE_WORKER)->sprite)->dirty  = 1;
+        ((FIELD_SPR *)fdActorGetById(ACTOR_HOLE_WORKER)->sprite)->flags |=
+            SPRITE_FLAG_SUNK;
+        ((SPR *)fdActorGetById(ACTOR_HOLE_WORKER)->sprite)->sunkRows    = 8;
+        ((FIELD_SPR *)fdActorGetById(ACTOR_HOLE_WORKER)->sprite)->dirty = 1;
         if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED) == 0
             && fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) != 0)
         {
@@ -561,7 +597,8 @@ Sint32 scInit(void)
     if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED) != 0
         && fdScriptGetFlag(FLAG_MADRA_FAREWELL_SAID) != 0)
     {
-        if (MainRoutineStateWork.entrance == MADRA_FROM_MADRA_ROOMS_HOUSES_NORTHWEST
+        if (MainRoutineStateWork.entrance
+                == MADRA_FROM_MADRA_ROOMS_HOUSES_NORTHWEST
             && fdScriptGetFlag(FLAG_MADRA_KARST_MET) == 0)
         {
             scMadraMeetKarst();
@@ -582,9 +619,9 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Talking to the strongman outside the jail who saw Piers raise his shaft of ice: "Was I just
-// dreaming when that shaft of ice appeared?" Told yes, he is relieved; told no, he hopes Felix is
-// joking.
+// Talking to the strongman outside the jail who saw Piers raise his shaft of
+// ice: "Was I just dreaming when that shaft of ice appeared?" Told yes, he is
+// relieved; told no, he hopes Felix is joking.
 void scMadraAskAboutIceShaft(Sint32 actor)
 {
     Sint32 msg;
@@ -609,16 +646,18 @@ void scMadraAskAboutIceShaft(Sint32 actor)
     fdScriptEnd();
 }
 
-// The actor the lines of the boy who asks about Briggs open beside. BUG: the boy's lines open
-// beside ACTOR_FIRST_PLACED, the young man who talks of the elder, wherever he stands, and not
-// beside the boy: fdMessageShowAtActor places the window by its speaker's place on screen. In a
-// render of the talk the young man is off screen to the north-west and every window stands at the
+// The actor the lines of the boy who asks about Briggs open beside. BUG: the
+// boy's lines open beside ACTOR_FIRST_PLACED, the young man who talks of the
+// elder, wherever he stands, and not beside the boy: fdMessageShowAtActor
+// places the window by its speaker's place on screen. In a render of the talk
+// the young man is off screen to the north-west and every window stands at the
 // screen's left edge; with BUGFIX's speaker, the boy, they stand over his head.
-#define BRIGGS_FAN_SPEAKER WHEN(FIX_BRIGGS_FAN_SPEAKER, ACTOR_BRIGGS_FAN, ACTOR_FIRST_PLACED)
+#define BRIGGS_FAN_SPEAKER                                                     \
+    WHEN(FIX_BRIGGS_FAN_SPEAKER, ACTOR_BRIGGS_FAN, ACTOR_FIRST_PLACED)
 
-// Talking to the boy in a blue shirt beside the round sanctum: he asks whether the party came over
-// the Dehkan Plateau and saw the boat grounded near the cave, or, once Briggs is caught, whether
-// Felix is the one who beat him up.
+// Talking to the boy in a blue shirt beside the round sanctum: he asks whether
+// the party came over the Dehkan Plateau and saw the boat grounded near the
+// cave, or, once Briggs is caught, whether Felix is the one who beat him up.
 void scMadraAskAboutBriggs(void)
 {
     Sint32 msg;
@@ -649,7 +688,8 @@ void scMadraAskAboutBriggs(void)
             fdActorFaceActor(ACTOR_BRIGGS_FAN, ACTOR_FELIX, 0);
         msg = (Sint32)&MsgMadraDidYouComeHereOver;
         fdScriptSetMessageId(msg);
-        // "Did you come here over the Dehkan Plateau? Yeah? You must have seen..."
+        // "Did you come here over the Dehkan Plateau? Yeah? You must have
+        // seen..."
         fdScriptOpenMessage(BRIGGS_FAN_SPEAKER, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
         {
@@ -668,9 +708,10 @@ void scMadraAskAboutBriggs(void)
     fdScriptEnd();
 }
 
-// Casting Mind Read on the boy beside the sanctum before he has asked his question makes him ask it
-// aloud, as talking to him does (scMadraAskAboutBriggs); while Briggs is free he starts, an
-// exclamation mark over his head, and turns to Felix first.
+// Casting Mind Read on the boy beside the sanctum before he has asked his
+// question makes him ask it aloud, as talking to him does
+// (scMadraAskAboutBriggs); while Briggs is free he starts, an exclamation mark
+// over his head, and turns to Felix first.
 void scMadraMindReadBriggsFan(void)
 {
     Sint32 msg, x, z;
@@ -706,7 +747,8 @@ void scMadraMindReadBriggsFan(void)
         }
         msg = (Sint32)&MsgMadraDidYouComeHereOver;
         fdScriptSetMessageId(msg);
-        // "Did you come here over the Dehkan Plateau? Yeah? You must have seen..."
+        // "Did you come here over the Dehkan Plateau? Yeah? You must have
+        // seen..."
         fdScriptOpenMessage(BRIGGS_FAN_SPEAKER, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
         {
@@ -725,10 +767,11 @@ void scMadraMindReadBriggsFan(void)
     fdScriptEnd();
 }
 
-// Talking to the auburn-haired boat owner south-east of the jail when Felix brings Piers home: she
-// asks whether a girl named Jenna is with him. Told yes, she says the four weatherworn travellers
-// with the amazing ship must have been looking for them; told no, she asks him to let Jenna know
-// Isaac is looking for her, and asks again next time.
+// Talking to the auburn-haired boat owner south-east of the jail when Felix
+// brings Piers home: she asks whether a girl named Jenna is with him. Told yes,
+// she says the four weatherworn travellers with the amazing ship must have been
+// looking for them; told no, she asks him to let Jenna know Isaac is looking
+// for her, and asks again next time.
 void scMadraAskAboutJenna(void)
 {
     Sint32 flags;
@@ -738,29 +781,33 @@ void scMadraAskAboutJenna(void)
     fdActorFaceActor(ACTOR_BOAT_OWNER, ACTOR_FELIX, 0);
     fdScriptSetMessageId((Sint32)&MsgMadraIsThereByAnyChance);
     flags = 0;
-    // "Is there by any chance a girl named Jenna with you?" Yes: "Ah! Those people must have been
-    // looking for..." No: "Oh... Well, if you run across anyone named..."
+    // "Is there by any chance a girl named Jenna with you?" Yes: "Ah! Those
+    // people must have been looking for..." No: "Oh... Well, if you run across
+    // anyone named..."
     fdScriptOpenMessage(ACTOR_BOAT_OWNER, flags);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
         fdScriptSetFlag(FLAG_MADRA_TOLD_OF_JENNA);
-        // "Ah! Those people must have been looking for you! There were four of..."
+        // "Ah! Those people must have been looking for you! There were four
+        // of..."
         fdScriptShowMessage(ACTOR_BOAT_OWNER, 0);
         (FieldStateWork->msg)++;
     }
     else
     {
         (FieldStateWork->msg)++;
-        // "Oh... Well, if you run across anyone named Jenna, let her know Isaac..."
+        // "Oh... Well, if you run across anyone named Jenna, let her know
+        // Isaac..."
         fdScriptShowMessage(ACTOR_BOAT_OWNER, 0);
     }
     fdScriptEnd();
 }
 
-// The first time Felix walks north into the south gate (metatiles (29, 26) and (30, 26)), the two
-// guards stop the party: "You there! Hold your ground!" Kraden asks what the trouble is, one guard
-// walks round the party looking it over, and they agree it is not the Champa, who raided the town
-// to free Briggs, and let it pass.
+// The first time Felix walks north into the south gate (metatiles (29, 26) and
+// (30, 26)), the two guards stop the party: "You there! Hold your ground!"
+// Kraden asks what the trouble is, one guard walks round the party looking it
+// over, and they agree it is not the Champa, who raided the town to free
+// Briggs, and let it pass.
 void scMadraInspectPartyAtGate(void)
 {
     ACTOR *actor;
@@ -776,7 +823,8 @@ void scMadraInspectPartyAtGate(void)
     fdActorWaitForMoveById(ACTOR_SECOND_GATE_GUARD);
     fdActorWalkToAndWait(ACTOR_FELIX, 472, 426);
     fdScriptWait(10);
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_NORTH);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_NORTH);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, 16, 1, FACING_NORTH);
     fdCameraWaitForArrival();
     fdActorWaitForMoveById(ACTOR_KRADEN);
@@ -810,14 +858,16 @@ void scMadraInspectPartyAtGate(void)
     fdActorSetAnimationAndWait(ACTOR_SECOND_GATE_GUARD, ANIM_NOD);
     fdScriptWait(30);
     fdActorFaceDirection(ACTOR_GATE_GUARD, FACING_SOUTH_SOUTHWEST, 0);
-    fdActorGetById(ACTOR_SECOND_GATE_GUARD)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGetById(ACTOR_SECOND_GATE_GUARD)->priorityFlags &=
+        ~ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetSpritePriority(ACTOR_SECOND_GATE_GUARD, 3);
     fdActorWalkToAndWait(ACTOR_SECOND_GATE_GUARD, 457, 402);
     fdActorWalkByAndWait(ACTOR_SECOND_GATE_GUARD, 16, 0);
     fdActorWalkToAndWait(ACTOR_SECOND_GATE_GUARD, 472, 420);
     fdScriptWait(30);
     fdActorWalkToAndWait(ACTOR_SECOND_GATE_GUARD, 484, 420);
-    fdActorGetById(ACTOR_SECOND_GATE_GUARD)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGetById(ACTOR_SECOND_GATE_GUARD)->priorityFlags |=
+        ACTOR_PRIORITY_AUTOMATIC;
     fdActorFaceDirection(ACTOR_SECOND_GATE_GUARD, FACING_SOUTH, 0);
     fdScriptWait(60);
     fdScriptWait(10);
@@ -836,12 +886,14 @@ void scMadraInspectPartyAtGate(void)
     fdScriptWait(5);
     // "Sorry for the delay. You may pass."
     fdScriptShowMessageThenWait(ACTOR_SECOND_GATE_GUARD, 0, 2);
-    fdActorGetById(ACTOR_SECOND_GATE_GUARD)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGetById(ACTOR_SECOND_GATE_GUARD)->priorityFlags &=
+        ~ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetSpritePriority(ACTOR_SECOND_GATE_GUARD, 3);
     fdActorWalkByAndWait(ACTOR_SECOND_GATE_GUARD, 0, -16);
     fdActorWalkToAndWait(ACTOR_SECOND_GATE_GUARD, 475, 400);
     fdActorWalkByAndWait(ACTOR_SECOND_GATE_GUARD, -16, 0);
-    fdActorGetById(ACTOR_SECOND_GATE_GUARD)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGetById(ACTOR_SECOND_GATE_GUARD)->priorityFlags |=
+        ACTOR_PRIORITY_AUTOMATIC;
     fdCameraMoveTo(476, CAMERA_KEEP, 396, 1);
     fdActorWalkToAndWait(ACTOR_SECOND_GATE_GUARD, 459, 416);
     fdActorFaceDirection(ACTOR_SECOND_GATE_GUARD, FACING_SOUTHEAST, 0);
@@ -868,10 +920,12 @@ void scMadraInspectPartyAtGate(void)
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
-    scFieldActorShowEmote(ACTOR_SECOND_GATE_GUARD, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 50);
+    scFieldActorShowEmote(
+        ACTOR_SECOND_GATE_GUARD, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 50);
     // "They came from the east, a small party, and we repelled them with..."
     fdScriptShowMessageThenWait(ACTOR_GATE_GUARD, 0, 2);
-    scFieldActorShowEmote(ACTOR_SECOND_GATE_GUARD, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 20);
+    scFieldActorShowEmote(
+        ACTOR_SECOND_GATE_GUARD, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 0);
     // "But then, foreigners struck from the west, exploiting a weak point..."
     fdScriptShowMessageThenWait(ACTOR_SECOND_GATE_GUARD, 0, 2);
@@ -897,7 +951,8 @@ void scMadraInspectPartyAtGate(void)
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
     if (actor != NULL)
-        fdActorSetDestination(ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
     fdScriptSetFlag(FLAG_MADRA_GATE_INSPECTED);
@@ -905,9 +960,10 @@ void scMadraInspectPartyAtGate(void)
     fdScriptEnd();
 }
 
-// Coming out of the jail after seeing Piers raise his shaft of ice, Felix meets Milady and her
-// guard, who hurry up crying "Has Piers escaped!?"; she asks whether the party is going to Osenia
-// and grants it passage over the drawbridge. It runs once (FLAG_PIERS_INTERROGATED, then
+// Coming out of the jail after seeing Piers raise his shaft of ice, Felix meets
+// Milady and her guard, who hurry up crying "Has Piers escaped!?"; she asks
+// whether the party is going to Osenia and grants it passage over the
+// drawbridge. It runs once (FLAG_PIERS_INTERROGATED, then
 // FLAG_OSENIA_PASSAGE_GRANTED).
 void scMadraGrantPassageToOsenia(void)
 {
@@ -943,8 +999,10 @@ void scMadraGrantPassageToOsenia(void)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_LADY, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_LADYS_GUARD, FACING_NORTH, 0);
-    fdActorSetAttachedEffect(ACTOR_LADYS_GUARD, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_LADY, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_LADYS_GUARD,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_LADY,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(50);
     fdActorSetAnimationAndWait(ACTOR_LADYS_GUARD, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_LADY, ANIM_NOD);
@@ -1035,7 +1093,8 @@ void scMadraGrantPassageToOsenia(void)
     fdScriptShowMessageThenWait(ACTOR_LADYS_GUARD, 0, 10);
     fdScriptWait(20);
     scFieldActorShowEmote(ACTOR_LADY, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 30);
-    // "Are you...going to Osenia?" Yes: "I knew it!" No: "No need to be shy, my friends."
+    // "Are you...going to Osenia?" Yes: "I knew it!" No: "No need to be shy, my
+    // friends."
     fdMessageShowAtActor(ACTOR_LADY, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
@@ -1091,9 +1150,10 @@ void scMadraGrantPassageToOsenia(void)
     fdScriptEnd();
 }
 
-// Once the Kibombo have raided Madra, the first time Felix walks north into the south gate
-// (metatiles (29, 26) and (30, 26)) a guard cries "Hey! You lot! Hold it right there!", but the
-// other says the party could not be involved, and with Kraden's answers they let it go.
+// Once the Kibombo have raided Madra, the first time Felix walks north into the
+// south gate (metatiles (29, 26) and (30, 26)) a guard cries "Hey! You lot!
+// Hold it right there!", but the other says the party could not be involved,
+// and with Kraden's answers they let it go.
 void scMadraStopPartyAfterRaid(void)
 {
     ACTOR *actor;
@@ -1107,7 +1167,8 @@ void scMadraStopPartyAfterRaid(void)
     fdActorWalkByAndWait(ACTOR_GATE_GUARD, -3, 8);
     fdActorWalkToAndWait(ACTOR_FELIX, 472, 426);
     fdScriptWait(10);
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_NORTH);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_NORTH);
     fdActorLaunchFromLeader(ACTOR_KRADEN, 16, 1, FACING_NORTH);
     fdCameraWaitForArrival();
     fdActorWaitForMoveById(ACTOR_KRADEN);
@@ -1145,15 +1206,16 @@ void scMadraStopPartyAfterRaid(void)
     fdActorSetAnimationAndWait(ACTOR_SECOND_GATE_GUARD, ANIM_NOD);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 0);
     fdScriptWait(10);
-    // "Do you know about the Kibombo?" Yes: "You must be pretty worldly, considering that..." No:
-    // "Not many people do... They're a barbaric..."
+    // "Do you know about the Kibombo?" Yes: "You must be pretty worldly,
+    // considering that..." No: "Not many people do... They're a barbaric..."
     fdScriptOpenMessage(ACTOR_SECOND_GATE_GUARD, 0);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_NORTH_NORTHWEST);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
         fdScriptWait(25);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 0);
-        // "You must be pretty worldly, considering that they rarely leave the..."
+        // "You must be pretty worldly, considering that they rarely leave
+        // the..."
         fdScriptShowMessageThenWait(ACTOR_SECOND_GATE_GUARD, 0, 10);
         (FieldStateWork->msg)++;
     }
@@ -1170,7 +1232,8 @@ void scMadraStopPartyAfterRaid(void)
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTH_NORTHWEST);
     // "When did all this happen?!"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
-    scFieldActorShowEmote(ACTOR_SECOND_GATE_GUARD, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
+    scFieldActorShowEmote(
+        ACTOR_SECOND_GATE_GUARD, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Not too long ago..."
     fdScriptShowMessageThenWait(ACTOR_SECOND_GATE_GUARD, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_GATE_GUARD, 2);
@@ -1189,7 +1252,8 @@ void scMadraStopPartyAfterRaid(void)
         {
             fdScriptWait(20);
             fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-            // "Of course! They did seem to be acting awfully strange when we saw..."
+            // "Of course! They did seem to be acting awfully strange when we
+            // saw..."
             fdScriptShowMessage(ACTOR_KRADEN, 0);
             (FieldStateWork->msg)++;
         }
@@ -1198,7 +1262,8 @@ void scMadraStopPartyAfterRaid(void)
             fdScriptWait(20);
             (FieldStateWork->msg)++;
             fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
-            // "Surely you remember, Felix! The cave? Those strange men we saw in..."
+            // "Surely you remember, Felix! The cave? Those strange men we saw
+            // in..."
             fdScriptShowMessage(ACTOR_KRADEN, 0);
         }
     }
@@ -1209,12 +1274,14 @@ void scMadraStopPartyAfterRaid(void)
     // "Was anything stolen?"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdScriptWait(40);
-    scFieldActorShowEmote(ACTOR_GATE_GUARD, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
+    scFieldActorShowEmote(
+        ACTOR_GATE_GUARD, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     fdActorFaceDirection(ACTOR_GATE_GUARD, FACING_WEST, 0);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH_NORTHWEST, 0);
-    scFieldActorShowEmote(ACTOR_SECOND_GATE_GUARD, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
+    scFieldActorShowEmote(
+        ACTOR_SECOND_GATE_GUARD, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorSetAnimationAndWait(ACTOR_SECOND_GATE_GUARD, ANIM_SHAKE_HEAD);
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_SECOND_GATE_GUARD, FACING_SOUTHEAST, 0);
@@ -1252,17 +1319,19 @@ void scMadraStopPartyAfterRaid(void)
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
     if (actor != NULL)
-        fdActorSetDestination(ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_NORTH);
     fdScriptEnd();
 }
 
-// Coming out of the mayor's house after Piers's farewell, Felix hears the mayor call "Felix, wait!"
-// and is given the Cyclone Chip promised for the boat (with no room for it, the mayor sets it down
-// beside his house to be picked up later). Then Karst, hearing Felix's name, confronts the party
-// about Menardi, learns of Isaac and swears to have her revenge.
+// Coming out of the mayor's house after Piers's farewell, Felix hears the mayor
+// call "Felix, wait!" and is given the Cyclone Chip promised for the boat (with
+// no room for it, the mayor sets it down beside his house to be picked up
+// later). Then Karst, hearing Felix's name, confronts the party about Menardi,
+// learns of Isaac and swears to have her revenge.
 void scMadraMeetKarst(void)
 {
     ACTOR *actor;
@@ -1273,10 +1342,11 @@ void scMadraMeetKarst(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();
-    // The second flag is the one after the six gmDataTransferApply copies from The Broken Seal's
-    // save, which no code sets.
+    // The second flag is the one after the six gmDataTransferApply copies from
+    // The Broken Seal's save, which no code sets.
     if (syGameFlagGet(FLAG_TRANSFERRED_VAULT_WARNED_OF_ESCAPED_THIEVES)
-        || syGameFlagGet(FLAG_TRANSFERRED_DODONPA_LOCKED_UP + TRANSFERRED_FLAG_COUNT))
+        || syGameFlagGet(FLAG_TRANSFERRED_DODONPA_LOCKED_UP
+                         + TRANSFERRED_FLAG_COUNT))
         syGameFlagSet(FLAG_BANDIT_ON_WORLD_MAP);
     fdScriptSetMessageId((Sint32)MsgMadraFelixWait);
     // "Felix, wait!"
@@ -1290,9 +1360,10 @@ void scMadraMeetKarst(void)
     fdActorWaitForMoveById(ACTOR_FELIX);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdScriptWait(20);
-    fdMapGridAnimateMetatiles(MadraDoors[MADRA_TO_MADRA_ROOMS_HOUSES_NORTHWEST - 1].steps,
-                              MadraDoors[MADRA_TO_MADRA_ROOMS_HOUSES_NORTHWEST - 1].x,
-                              MadraDoors[MADRA_TO_MADRA_ROOMS_HOUSES_NORTHWEST - 1].y);
+    fdMapGridAnimateMetatiles(
+        MadraDoors[MADRA_TO_MADRA_ROOMS_HOUSES_NORTHWEST - 1].steps,
+        MadraDoors[MADRA_TO_MADRA_ROOMS_HOUSES_NORTHWEST - 1].x,
+        MadraDoors[MADRA_TO_MADRA_ROOMS_HOUSES_NORTHWEST - 1].y);
     fdActorSetHorizontalPosAndAngleWithTerrain(ACTOR_MAYOR, x, z, FACING_SOUTH);
     fdActorWalkByAndWaitById(ACTOR_MAYOR, 0, 4);
     fdActorAnimateThenWait(ACTOR_MAYOR, ANIM_NOD, 20);
@@ -1358,7 +1429,8 @@ void scMadraMeetKarst(void)
     fdActorFaceDirection(ACTOR_MAYOR, FACING_SOUTH, 0);
     if (gmPartyInventoryFindRoom(ITEM_CYCLONE_CHIP) >= 0)
     {
-        fdItemDisplayShowItem(ITEM_CYCLONE_CHIP, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
+        fdItemDisplayShowItem(ITEM_CYCLONE_CHIP,
+                              ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
         fdPartyInventoryGiveItem(ITEM_CYCLONE_CHIP, 0);
         (FieldStateWork->msg)++;
         fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
@@ -1390,7 +1462,8 @@ void scMadraMeetKarst(void)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
-    // "Your travels seem to take you from danger into greater danger. Please..."
+    // "Your travels seem to take you from danger into greater danger.
+    // Please..."
     fdScriptShowMessageThenWait(ACTOR_MAYOR, 0, 0);
     fdActorSetAnimationById(ACTOR_KRADEN, ANIM_NOD);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
@@ -1458,8 +1531,8 @@ void scMadraMeetKarst(void)
     fdScriptShowMessageAndWait(ACTOR_KARST, 0);
     fdActorFaceActorById(ACTOR_KARST, ACTOR_FELIX, 0);
     fdScriptWait(20);
-    // "Can it be true? Is my sister dead?" Yes: "I can't believe it... No one has the power..." No:
-    // "No? Then where is she!? Show me my sister!"
+    // "Can it be true? Is my sister dead?" Yes: "I can't believe it... No one
+    // has the power..." No: "No? Then where is she!? Show me my sister!"
     fdMessageShowAtActor(ACTOR_KARST, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
     {
@@ -1469,7 +1542,8 @@ void scMadraMeetKarst(void)
         fdScriptWait(40);
         fdActorAnimateThenWait(ACTOR_KARST, ANIM_NOD, 20);
         fdScriptWait(20);
-        // "What is the matter? Is it so very hard? You were traveling with her..."
+        // "What is the matter? Is it so very hard? You were traveling with
+        // her..."
         fdScriptShowMessageAndWait(ACTOR_KARST, 0);
         fdActorTurnToFaceEachOther(ACTOR_SHEBA, ACTOR_JENNA, 0);
         fdScriptWait(40);
@@ -1479,14 +1553,17 @@ void scMadraMeetKarst(void)
         fdActorSetAnimationById(ACTOR_JENNA, ANIM_SHAKE_HEAD);
         fdActorAnimateThenWait(ACTOR_SHEBA, ANIM_SHAKE_HEAD, 33);
         fdScriptWait(20);
-        scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
-        // "She would never have left you behind...and yet you are alone... So..."
+        scFieldActorShowEmote(
+            ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
+        // "She would never have left you behind...and yet you are alone...
+        // So..."
         fdScriptShowMessageAndWait(ACTOR_KARST, 0);
     }
     else
     {
         fdScriptSetMessageId((Sint32)MsgMadraICantBelieveItNo);
-        // "I can't believe it... No one has the power to defeat Saturos and my..."
+        // "I can't believe it... No one has the power to defeat Saturos and
+        // my..."
         fdScriptShowMessageAndWait(ACTOR_KARST, 0);
         fdActorTurnToFaceEachOther(ACTOR_SHEBA, ACTOR_JENNA, 0);
         fdScriptWait(40);
@@ -1496,8 +1573,10 @@ void scMadraMeetKarst(void)
         fdActorSetAnimationById(ACTOR_JENNA, ANIM_SHAKE_HEAD);
         fdActorAnimateThenWait(ACTOR_SHEBA, ANIM_SHAKE_HEAD, 33);
         fdScriptWait(20);
-        scFieldActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
-        // "Yet you all avoid my gaze... And that look on your faces... It...is..."
+        scFieldActorShowEmote(
+            ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
+        // "Yet you all avoid my gaze... And that look on your faces...
+        // It...is..."
         fdScriptShowMessageAndWait(ACTOR_KARST, 0);
     }
     fdScriptSetMessageId((Sint32)MsgMadraWhoIsThisIsaac);
@@ -1529,7 +1608,8 @@ void scMadraMeetKarst(void)
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorAnimateThenWait(ACTOR_KARST, ANIM_NOD, 20);
     fdScriptWait(20);
-    // "Is this Isaac the same one they've been speaking of? Is he pursuing you?"
+    // "Is this Isaac the same one they've been speaking of? Is he pursuing
+    // you?"
     fdScriptShowMessageAndWait(ACTOR_KARST, 0);
     fdActorFaceDirectionById(ACTOR_KARST, FACING_EAST, 0);
     fdScriptWait(20);
@@ -1552,7 +1632,8 @@ void scMadraMeetKarst(void)
     scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     fdActorFaceDirection(ACTOR_KARST, FACING_WEST, 0);
     fdScriptWait(20);
-    // "And besides, I doubt Felix could find it in himself to betray my sister."
+    // "And besides, I doubt Felix could find it in himself to betray my
+    // sister."
     fdScriptShowMessageAndWait(ACTOR_KARST, 0);
     scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "He knows that the lives of those he holds dear would hang in the..."
@@ -1597,8 +1678,9 @@ void scMadraMeetKarst(void)
     fdScriptShowMessageAndWait(ACTOR_KARST, 0);
     fdActorAnimateThenWait(ACTOR_KARST, ANIM_NOD, 20);
     fdScriptWait(20);
-    // "We have our own work to do, and number one on the list is taking..." Yes: "Aren't you an
-    // obedient boy... If you're worried..." No: "What's the matter? Afraid you can't perform..."
+    // "We have our own work to do, and number one on the list is taking..."
+    // Yes: "Aren't you an obedient boy... If you're worried..." No: "What's the
+    // matter? Afraid you can't perform..."
     fdMessageShowAtActor(ACTOR_KARST, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
@@ -1609,9 +1691,11 @@ void scMadraMeetKarst(void)
     }
     else
     {
-        scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
+        scFieldActorShowEmote(
+            ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
         (FieldStateWork->msg)++;
-        // "What's the matter? Afraid you can't perform your duties? We could..."
+        // "What's the matter? Afraid you can't perform your duties? We
+        // could..."
         fdScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     }
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
@@ -1759,28 +1843,32 @@ void scMadraMeetKarst(void)
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     actor = fdActorGetById(ACTOR_FELIX);
     if (actor != NULL)
-        fdActorSetDestinationById(ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestinationById(
+            ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
     fdActorSetSpeed(ACTOR_JENNA, 1.2);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_WALK);
     actor = fdActorGetById(ACTOR_FELIX);
     if (actor != NULL)
-        fdActorSetDestinationById(ACTOR_JENNA, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestinationById(
+            ACTOR_JENNA, actor->x.part[0].integer, actor->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_JENNA);
     fdActorSetPos(ACTOR_JENNA, 0, 0);
     fdActorSetSpeed(ACTOR_SHEBA, 1.2);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_WALK);
     actor = fdActorGetById(ACTOR_FELIX);
     if (actor != NULL)
-        fdActorSetDestinationById(ACTOR_SHEBA, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestinationById(
+            ACTOR_SHEBA, actor->x.part[0].integer, actor->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_SHEBA);
     fdActorSetPos(ACTOR_SHEBA, 0, 0);
     fdActorSetSpeed(ACTOR_PIERS, 1.2);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_WALK);
     actor = fdActorGetById(ACTOR_FELIX);
     if (actor != NULL)
-        fdActorSetDestinationById(ACTOR_PIERS, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestinationById(
+            ACTOR_PIERS, actor->x.part[0].integer, actor->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_PIERS);
     fdActorSetPos(ACTOR_PIERS, 0, 0);
     syGameFlagSet(FLAG_MENARDIS_SHIP_SEEN);
@@ -1788,32 +1876,35 @@ void scMadraMeetKarst(void)
     fdScriptEnd();
 }
 
-// Nothing visible happens when Felix walks south out through the gate (metatiles (29, 25) and (30,
-// 25)) without having been inspected; the game marks the inspection done, so that the guards do not
-// stop him on the metatiles south of it.
+// Nothing visible happens when Felix walks south out through the gate
+// (metatiles (29, 25) and (30, 25)) without having been inspected; the game
+// marks the inspection done, so that the guards do not stop him on the
+// metatiles south of it.
 void scMadraSkipGateInspection(void)
 {
     syGameFlagSet(FLAG_MADRA_GATE_INSPECTED);
 }
 
-// Nothing visible happens when Felix walks south out through the gate (metatiles (29, 25) and (30,
-// 25)) after the Kibombo's raid without having been questioned; the game marks the questioning
-// done, so that the guards do not stop him on the metatiles south of it.
+// Nothing visible happens when Felix walks south out through the gate
+// (metatiles (29, 25) and (30, 25)) after the Kibombo's raid without having
+// been questioned; the game marks the questioning done, so that the guards do
+// not stop him on the metatiles south of it.
 void scMadraSkipRaidQuestioning(void)
 {
     syGameFlagSet(FLAG_MADRA_RAID_QUESTIONING_DONE);
 }
 
-// The last of the ladder tops' step cues that lead down to the catacombs' east ladders; those above
-// it lead to the west ones. No metatile of Madra's map has one.
+// The last of the ladder tops' step cues that lead down to the catacombs' east
+// ladders; those above it lead to the west ones. No metatile of Madra's map has
+// one.
 enum
 {
     METATILE_BEHAVIOR_MADRA_EAST_LADDERS_LAST = 34
 };
 
-// Felix, already beside a ladder top, turns north, steps onto the rungs and climbs down out of
-// sight to the catacombs' east or west ladders, by the ladder top's step cue. Only the unused
-// functions below call it.
+// Felix, already beside a ladder top, turns north, steps onto the rungs and
+// climbs down out of sight to the catacombs' east or west ladders, by the
+// ladder top's step cue. Only the unused functions below call it.
 void scMadraClimbDownLadder(void)
 {
     Sint32 next;
@@ -1837,7 +1928,8 @@ void scMadraClimbDownLadder(void)
     fdScriptEnd();
 }
 
-// Unused: Felix steps up to a ladder top from its west side and climbs down; no cue runs it.
+// Unused: Felix steps up to a ladder top from its west side and climbs down; no
+// cue runs it.
 UNUSED void scMadraStepOntoLadderFacingEast(void)
 {
     fdScriptStart();
@@ -1847,7 +1939,8 @@ UNUSED void scMadraStepOntoLadderFacingEast(void)
     scMadraClimbDownLadder();
 }
 
-// Unused: Felix steps up to a ladder top from its east side and climbs down; no cue runs it.
+// Unused: Felix steps up to a ladder top from its east side and climbs down; no
+// cue runs it.
 UNUSED void scMadraStepOntoLadderFacingWest(void)
 {
     fdScriptStart();
@@ -2042,8 +2135,8 @@ Uint16 MadraCavernHomeDoorOpening[] = {
 };
 // clang-format on
 
-// The town's doors that open with a metatile animation as the party walks through, by the exits
-// they lead by.
+// The town's doors that open with a metatile animation as the party walks
+// through, by the exits they lead by.
 MAP_EDIT MadraDoors[] = {
     {MadraCavernHomeDoorOpening, 20, 3 },
     {MadraDoorOpening,           13, 23},
@@ -2102,17 +2195,27 @@ CUE MadraCuesBeforeRaid[] = {
     {CUE_STEP,
      METATILE_BEHAVIOR_MADRA_GATE_OUTSIDE, FLAG_MADRA_GATE_INSPECTED,
      SCRIPT_REF(scMadraInspectPartyAtGate)},
-    {CUE_TALK, ACTOR_YOUNG_MAN_ON_THE_ELDER, CONDITION_ALWAYS, MSGNO(MsgMadraTownElderTookOff)},
+    {CUE_TALK,
+     ACTOR_YOUNG_MAN_ON_THE_ELDER, CONDITION_ALWAYS,
+     MSGNO(MsgMadraTownElderTookOff)},
     {CUE_TALK,
      ACTOR_YOUNG_WOMAN_ON_THE_DISASTERS, CONDITION_ALWAYS,
      MSGNO(MsgMadraYouPickedWrongTime)},
-    {CUE_TALK, ACTOR_OLD_MAN_ON_THE_WAVE, CONDITION_ALWAYS, MSGNO(MsgMadraThatBigWaveMovedWhole)},
-    {CUE_TALK, ACTOR_BOAT_OWNER, CONDITION_ALWAYS, MSGNO(MsgMadraLetMeGuessYouWant)},
+    {CUE_TALK,
+     ACTOR_OLD_MAN_ON_THE_WAVE, CONDITION_ALWAYS,
+     MSGNO(MsgMadraThatBigWaveMovedWhole)},
+    {CUE_TALK,
+     ACTOR_BOAT_OWNER, CONDITION_ALWAYS,
+     MSGNO(MsgMadraLetMeGuessYouWant)},
     {CUE_TALK,
      ACTOR_OLD_MAN_ON_THE_CAPTURED_CHAMPA, CONDITION_ALWAYS,
      MSGNO(MsgMadraMaybeWellLearnBriggssWhereabouts)},
-    {CUE_TALK, ACTOR_OLD_WOMAN_ON_AIRS_ROCK, CONDITION_ALWAYS, MSGNO(MsgMadraIfICouldWalk)},
-    {CUE_TALK, ACTOR_BRIGGS_FAN, CONDITION_ALWAYS, SCRIPT_REF(scMadraAskAboutBriggs)},
+    {CUE_TALK,
+     ACTOR_OLD_WOMAN_ON_AIRS_ROCK, CONDITION_ALWAYS,
+     MSGNO(MsgMadraIfICouldWalk)},
+    {CUE_TALK,
+     ACTOR_BRIGGS_FAN, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraAskAboutBriggs)},
     {CUE_TALK,
      ACTOR_GIRL_ON_THE_SUPERCONTINENT, CONDITION_ALWAYS,
      MSGNO(MsgMadraItsLikeAllThreeContinents)},
@@ -2125,25 +2228,45 @@ CUE MadraCuesBeforeRaid[] = {
     {CUE_TALK,
      ACTOR_MAN_ON_THE_CHAMPAS_PLAN, CONDITION_ALWAYS,
      MSGNO(MsgMadraIDoubtChampaCouldHave)},
-    {CUE_TALK, ACTOR_GIRL_ON_THE_BIG_HOLE, CONDITION_ALWAYS, MSGNO(MsgMadraIGotSomeoneToShow)},
+    {CUE_TALK,
+     ACTOR_GIRL_ON_THE_BIG_HOLE, CONDITION_ALWAYS,
+     MSGNO(MsgMadraIGotSomeoneToShow)},
     {CUE_TALK,
      ACTOR_YOUNG_MAN_AGAINST_THE_PRISONER, CONDITION_ALWAYS,
      MSGNO(MsgMadraIDontCareWhatElder)},
     {CUE_TALK,
      ACTOR_YOUNG_WOMAN_ON_THE_PRISONER, CONDITION_ALWAYS,
      MSGNO(MsgMadraWeTookThatUnconsciousGuy)},
-    {CUE_TALK, ACTOR_GUARD_ON_HIS_FRIEND, CONDITION_ALWAYS, MSGNO(MsgMadraMyFriendWasOnGuard)},
+    {CUE_TALK,
+     ACTOR_GUARD_ON_HIS_FRIEND, CONDITION_ALWAYS,
+     MSGNO(MsgMadraMyFriendWasOnGuard)},
     {CUE_TALK,
      ACTOR_GUARD_ON_HIS_PARTNER, CONDITION_ALWAYS,
      MSGNO(MsgMadraMyPartnerWasGuardingPrison)},
-    {CUE_TALK, ACTOR_GATE_GUARD, CONDITION_ALWAYS, MSGNO(MsgMadraTheresNoWayThosePirates)},
-    {CUE_TALK, ACTOR_SECOND_GATE_GUARD, CONDITION_ALWAYS, MSGNO(MsgMadraAllOfIndraShifted)},
-    {CUE_TALK, ACTOR_HOLE_WORKER, CONDITION_ALWAYS, SCRIPT_REF(scMadraAskComingThroughHole)},
-    {CUE_TALK, ACTOR_ICE_SHAFT_WITNESS, CONDITION_ALWAYS, SCRIPT_REF(scMadraAskAboutIceShaft)},
-    {CUE_TALK, ACTOR_FRIGHTENED_WITNESS, CONDITION_ALWAYS, MSGNO(MsgMadraEvenIfWeTried)},
-    {CUE_TALK, ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scMadraTalkToWeaponMerchant)},
-    {CUE_TALK, ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scMadraTalkToArmorMerchant)},
-    {CUE_TALK, ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scMadraTalkToItemMerchant)},
+    {CUE_TALK,
+     ACTOR_GATE_GUARD, CONDITION_ALWAYS,
+     MSGNO(MsgMadraTheresNoWayThosePirates)},
+    {CUE_TALK,
+     ACTOR_SECOND_GATE_GUARD, CONDITION_ALWAYS,
+     MSGNO(MsgMadraAllOfIndraShifted)},
+    {CUE_TALK,
+     ACTOR_HOLE_WORKER, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraAskComingThroughHole)},
+    {CUE_TALK,
+     ACTOR_ICE_SHAFT_WITNESS, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraAskAboutIceShaft)},
+    {CUE_TALK,
+     ACTOR_FRIGHTENED_WITNESS, CONDITION_ALWAYS,
+     MSGNO(MsgMadraEvenIfWeTried)},
+    {CUE_TALK,
+     ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraTalkToWeaponMerchant)},
+    {CUE_TALK,
+     ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraTalkToArmorMerchant)},
+    {CUE_TALK,
+     ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraTalkToItemMerchant)},
     {CUE_TALK,
      ACTOR_ITEM_MERCHANTS_SIBLING, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraTalkToItemMerchant)},
@@ -2228,7 +2351,8 @@ CUE MadraCuesBeforeRaid[] = {
     {CUE_TABLE_END},
 };
 
-// The town's doors, gate, talk and Mind Read once the Kibombo have raided Madra.
+// The town's doors, gate, talk and Mind Read once the Kibombo have raided
+// Madra.
 CUE MadraCuesAfterRaid[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      MADRA_TO_MADRA_ROOMS_CAVERN_HOMES_EAST, CONDITION_ALWAYS,
@@ -2282,14 +2406,18 @@ CUE MadraCuesAfterRaid[] = {
     {CUE_TALK,
      ACTOR_OLD_MAN_ON_THE_WAVE, CONDITION_ALWAYS,
      MSGNO(MsgMadraKibomboCameInThroughBroken)},
-    {CUE_TALK, ACTOR_BOAT_OWNER, CONDITION_ALWAYS, MSGNO(MsgMadraIHeardThatElderGot)},
+    {CUE_TALK,
+     ACTOR_BOAT_OWNER, CONDITION_ALWAYS,
+     MSGNO(MsgMadraIHeardThatElderGot)},
     {CUE_TALK,
      ACTOR_OLD_MAN_ON_THE_CAPTURED_CHAMPA, CONDITION_ALWAYS,
      MSGNO(MsgMadraIGuessThatGuy)},
     {CUE_TALK,
      ACTOR_OLD_WOMAN_ON_AIRS_ROCK, CONDITION_ALWAYS,
      MSGNO(MsgMadraGondowanSoundsLikeFrighteningPlace)},
-    {CUE_TALK, ACTOR_BRIGGS_FAN, CONDITION_ALWAYS, SCRIPT_REF(scMadraAskAboutBriggs)},
+    {CUE_TALK,
+     ACTOR_BRIGGS_FAN, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraAskAboutBriggs)},
     {CUE_TALK,
      ACTOR_GIRL_ON_THE_SUPERCONTINENT, CONDITION_ALWAYS,
      MSGNO(MsgMadraICantBelieveSomeoneStomped)},
@@ -2302,19 +2430,39 @@ CUE MadraCuesAfterRaid[] = {
     {CUE_TALK,
      ACTOR_MAN_ON_THE_CHAMPAS_PLAN, CONDITION_ALWAYS,
      MSGNO(MsgMadraBriggsDidntHaveNearly)},
-    {CUE_TALK, ACTOR_GIRL_ON_THE_BIG_HOLE, CONDITION_ALWAYS, MSGNO(MsgMadraTheseCavesWereMySecret)},
-    {CUE_TALK, ACTOR_YOUNG_MAN_AGAINST_THE_PRISONER, CONDITION_ALWAYS, MSGNO(MsgThatGuyWasn)},
-    {CUE_TALK, ACTOR_YOUNG_WOMAN_ON_THE_PRISONER, CONDITION_ALWAYS, MSGNO(MsgOhWeReleased)},
-    {CUE_TALK, ACTOR_GUARD_ON_HIS_FRIEND, CONDITION_ALWAYS, MSGNO(MsgMadraEveryoneYelledAtMe)},
+    {CUE_TALK,
+     ACTOR_GIRL_ON_THE_BIG_HOLE, CONDITION_ALWAYS,
+     MSGNO(MsgMadraTheseCavesWereMySecret)},
+    {CUE_TALK,
+     ACTOR_YOUNG_MAN_AGAINST_THE_PRISONER, CONDITION_ALWAYS,
+     MSGNO(MsgThatGuyWasn)},
+    {CUE_TALK,
+     ACTOR_YOUNG_WOMAN_ON_THE_PRISONER, CONDITION_ALWAYS,
+     MSGNO(MsgOhWeReleased)},
+    {CUE_TALK,
+     ACTOR_GUARD_ON_HIS_FRIEND, CONDITION_ALWAYS,
+     MSGNO(MsgMadraEveryoneYelledAtMe)},
     {CUE_TALK,
      ACTOR_GUARD_ON_HIS_PARTNER, CONDITION_ALWAYS,
      MSGNO(MsgMadraYouShouldaSeenMyPartner)},
-    {CUE_TALK, ACTOR_GATE_GUARD, CONDITION_ALWAYS, MSGNO(MsgMadraFirstPiratesRaidOurTown)},
-    {CUE_TALK, ACTOR_SECOND_GATE_GUARD, CONDITION_ALWAYS, MSGNO(MsgMadraMyGuessIsKibomboHave)},
-    {CUE_TALK, ACTOR_HOLE_WORKER, CONDITION_ALWAYS, SCRIPT_REF(scMadraAskComingThroughSealedHole)},
-    {CUE_TALK, ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scMadraTalkToWeaponMerchant)},
-    {CUE_TALK, ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scMadraTalkToArmorMerchant)},
-    {CUE_TALK, ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scMadraTalkToItemMerchant)},
+    {CUE_TALK,
+     ACTOR_GATE_GUARD, CONDITION_ALWAYS,
+     MSGNO(MsgMadraFirstPiratesRaidOurTown)},
+    {CUE_TALK,
+     ACTOR_SECOND_GATE_GUARD, CONDITION_ALWAYS,
+     MSGNO(MsgMadraMyGuessIsKibomboHave)},
+    {CUE_TALK,
+     ACTOR_HOLE_WORKER, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraAskComingThroughSealedHole)},
+    {CUE_TALK,
+     ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraTalkToWeaponMerchant)},
+    {CUE_TALK,
+     ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraTalkToArmorMerchant)},
+    {CUE_TALK,
+     ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraTalkToItemMerchant)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_YOUNG_MAN_ON_THE_ELDER, CONDITION_ALWAYS,
      MSGNO(MsgMadraIfItWerent)},
@@ -2384,7 +2532,8 @@ CUE MadraCuesAfterRaid[] = {
     {CUE_TABLE_END},
 };
 
-// The town's doors, talk and Mind Read once the party returns with Piers, and Karst's visit.
+// The town's doors, talk and Mind Read once the party returns with Piers, and
+// Karst's visit.
 CUE MadraCuesOnReturn[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      MADRA_TO_MADRA_ROOMS_CAVERN_HOMES_EAST, CONDITION_ALWAYS,
@@ -2423,38 +2572,78 @@ CUE MadraCuesOnReturn[] = {
     {CUE_STEP,
      METATILE_BEHAVIOR_MADRA_PATH_PAST_KARST, FLAG_MADRA_KARST_MET,
      SCRIPT_REF(scMadraKarstCallsForMenardi)},
-    {CUE_TALK, ACTOR_YOUNG_MAN_ON_THE_ELDER, CONDITION_ALWAYS, MSGNO(MsgMadraIDontThinkMayorEver)},
-    {CUE_TALK, ACTOR_YOUNG_WOMAN_ON_THE_DISASTERS, CONDITION_ALWAYS, MSGNO(MsgMadraWeGoToAll)},
-    {CUE_TALK, ACTOR_OLD_MAN_ON_THE_WAVE, CONDITION_ALWAYS, MSGNO(MsgMadraIHeardBoatMayorGot)},
-    {CUE_TALK, ACTOR_BOAT_OWNER, FLAG_MADRA_TOLD_OF_JENNA, SCRIPT_REF(scMadraAskAboutJenna)},
-    {CUE_TALK, ACTOR_BOAT_OWNER, CONDITION_ALWAYS, MSGNO(MsgMadraThoseTravelersLookedWorriedAbout)},
+    {CUE_TALK,
+     ACTOR_YOUNG_MAN_ON_THE_ELDER, CONDITION_ALWAYS,
+     MSGNO(MsgMadraIDontThinkMayorEver)},
+    {CUE_TALK,
+     ACTOR_YOUNG_WOMAN_ON_THE_DISASTERS, CONDITION_ALWAYS,
+     MSGNO(MsgMadraWeGoToAll)},
+    {CUE_TALK,
+     ACTOR_OLD_MAN_ON_THE_WAVE, CONDITION_ALWAYS,
+     MSGNO(MsgMadraIHeardBoatMayorGot)},
+    {CUE_TALK,
+     ACTOR_BOAT_OWNER, FLAG_MADRA_TOLD_OF_JENNA,
+     SCRIPT_REF(scMadraAskAboutJenna)},
+    {CUE_TALK,
+     ACTOR_BOAT_OWNER, CONDITION_ALWAYS,
+     MSGNO(MsgMadraThoseTravelersLookedWorriedAbout)},
     {CUE_TALK,
      ACTOR_OLD_MAN_ON_THE_CAPTURED_CHAMPA, CONDITION_ALWAYS,
      MSGNO(MsgMadraIWonderIfLegends)},
-    {CUE_TALK, ACTOR_OLD_WOMAN_ON_AIRS_ROCK, CONDITION_ALWAYS, MSGNO(MsgIDonTKnowWhatWill)},
-    {CUE_TALK, ACTOR_BRIGGS_FAN, CONDITION_ALWAYS, MSGNO(MsgMadraGroupOfSharpLookingTravelers)},
+    {CUE_TALK,
+     ACTOR_OLD_WOMAN_ON_AIRS_ROCK, CONDITION_ALWAYS,
+     MSGNO(MsgIDonTKnowWhatWill)},
+    {CUE_TALK,
+     ACTOR_BRIGGS_FAN, CONDITION_ALWAYS,
+     MSGNO(MsgMadraGroupOfSharpLookingTravelers)},
     {CUE_TALK,
      ACTOR_GIRL_ON_THE_SUPERCONTINENT, CONDITION_ALWAYS,
      MSGNO(MsgMadraIfYouHaveBigEnough)},
     {CUE_TALK,
      ACTOR_OLD_MAN_WHO_SCARED_THE_CHAMPA, CONDITION_ALWAYS,
      MSGNO(MsgMadraIWasAtMayorsHouse)},
-    {CUE_TALK, ACTOR_OLD_MAN_ON_THE_CHAMPAS_HOLE, CONDITION_ALWAYS, MSGNO(MsgMadraItsNotThatIDont)},
-    {CUE_TALK, ACTOR_MAN_ON_THE_CHAMPAS_PLAN, CONDITION_ALWAYS, MSGNO(MsgMadraMayorAskedMeToGo)},
-    {CUE_TALK, ACTOR_GIRL_ON_THE_BIG_HOLE, CONDITION_ALWAYS, MSGNO(MsgMadraItSeemsNoOne)},
-    {CUE_TALK, ACTOR_YOUNG_MAN_AGAINST_THE_PRISONER, CONDITION_ALWAYS, MSGNO(MsgSayThereWas)},
+    {CUE_TALK,
+     ACTOR_OLD_MAN_ON_THE_CHAMPAS_HOLE, CONDITION_ALWAYS,
+     MSGNO(MsgMadraItsNotThatIDont)},
+    {CUE_TALK,
+     ACTOR_MAN_ON_THE_CHAMPAS_PLAN, CONDITION_ALWAYS,
+     MSGNO(MsgMadraMayorAskedMeToGo)},
+    {CUE_TALK,
+     ACTOR_GIRL_ON_THE_BIG_HOLE, CONDITION_ALWAYS,
+     MSGNO(MsgMadraItSeemsNoOne)},
+    {CUE_TALK,
+     ACTOR_YOUNG_MAN_AGAINST_THE_PRISONER, CONDITION_ALWAYS,
+     MSGNO(MsgSayThereWas)},
     {CUE_TALK,
      ACTOR_YOUNG_WOMAN_ON_THE_PRISONER, CONDITION_ALWAYS,
      MSGNO(MsgMadraIThoughtShinAndOthers)},
-    {CUE_TALK, ACTOR_GUARD_ON_HIS_FRIEND, CONDITION_ALWAYS, MSGNO(MsgWhenAndHis)},
-    {CUE_TALK, ACTOR_GUARD_ON_HIS_PARTNER, CONDITION_ALWAYS, MSGNO(MsgMadraUhhhnnnUhhhnnn)},
-    {CUE_TALK, ACTOR_GATE_GUARD, CONDITION_ALWAYS, MSGNO(MsgMadraMayorFinallyReturnedFromAlhafra)},
-    {CUE_TALK, ACTOR_SECOND_GATE_GUARD, CONDITION_ALWAYS, MSGNO(MsgMadraHeyItsYouGuys)},
-    {CUE_TALK, ACTOR_HOLE_WORKER, CONDITION_ALWAYS, MSGNO(MsgMadraYeahWellWereWorkin)},
-    {CUE_TALK, ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scMadraTalkToWeaponMerchant)},
-    {CUE_TALK, ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scMadraTalkToArmorMerchant)},
-    {CUE_TALK, ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scMadraTalkToItemMerchant)},
-    {CUE_TALK, ACTOR_KARST, CONDITION_ALWAYS, SCRIPT_REF(scMadraKarstAsksAboutMenardi)},
+    {CUE_TALK,
+     ACTOR_GUARD_ON_HIS_FRIEND, CONDITION_ALWAYS,
+     MSGNO(MsgWhenAndHis)},
+    {CUE_TALK,
+     ACTOR_GUARD_ON_HIS_PARTNER, CONDITION_ALWAYS,
+     MSGNO(MsgMadraUhhhnnnUhhhnnn)},
+    {CUE_TALK,
+     ACTOR_GATE_GUARD, CONDITION_ALWAYS,
+     MSGNO(MsgMadraMayorFinallyReturnedFromAlhafra)},
+    {CUE_TALK,
+     ACTOR_SECOND_GATE_GUARD, CONDITION_ALWAYS,
+     MSGNO(MsgMadraHeyItsYouGuys)},
+    {CUE_TALK,
+     ACTOR_HOLE_WORKER, CONDITION_ALWAYS,
+     MSGNO(MsgMadraYeahWellWereWorkin)},
+    {CUE_TALK,
+     ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraTalkToWeaponMerchant)},
+    {CUE_TALK,
+     ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraTalkToArmorMerchant)},
+    {CUE_TALK,
+     ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraTalkToItemMerchant)},
+    {CUE_TALK,
+     ACTOR_KARST, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraKarstAsksAboutMenardi)},
     {CUE_TALK,
      ACTOR_MAN_AFRAID_OF_THE_KIBOMBO, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraAskAfraidOfKibombo)},

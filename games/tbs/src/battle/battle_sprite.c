@@ -1,10 +1,10 @@
-// Reading a unit's row of BattleSprites by its id (UNIT.id): an enemy's sprite, palette, size,
-// attack and defeat sound. Part of battle.c.
+// Reading a unit's row of BattleSprites by its id (UNIT.id): an enemy's sprite,
+// palette, size, attack and defeat sound. Part of battle.c.
 
 #include "battle_internal.h"
 
-// Returns the enemy's defeat-sound kind, 0 to 4, or -1 for none; a fallen enemy's sound is
-// SE_ENEMY_CRY plus it. Reads any index unchecked.
+// Returns the enemy's defeat-sound kind, 0 to 4, or -1 for none; a fallen
+// enemy's sound is SE_ENEMY_CRY plus it. Reads any index unchecked.
 Uint32 btSpriteGetDefeatSound(Sint32 index)
 {
     Uint32 kind = BattleSprites[index].defeatSound;
@@ -25,9 +25,9 @@ Sint32 btSpriteGetSprite(Sint32 index)
     return BattleSprites[index].animation;
 }
 
-// XXX (no evidence): whether returning the sprite for a bad index is a slip copied from
-// btSpriteGetSprite. Returns the enemy's sprite palette. For an index out of range it returns row
-// 0's sprite, not a palette.
+// XXX (no evidence): whether returning the sprite for a bad index is a slip
+// copied from btSpriteGetSprite. Returns the enemy's sprite palette. For an
+// index out of range it returns row 0's sprite, not a palette.
 Sint32 btSpriteGetPalette(Sint32 index)
 {
     if (index < 0 || index > BATTLE_SPRITE_ROW_LAST)
@@ -35,8 +35,8 @@ Sint32 btSpriteGetPalette(Sint32 index)
     return BattleSprites[index].palette;
 }
 
-// Returns 1 for a small enemy, which takes one enemy sprite slot instead of two and stands closer
-// to its neighbours; 0 out of range.
+// Returns 1 for a small enemy, which takes one enemy sprite slot instead of two
+// and stands closer to its neighbours; 0 out of range.
 Sint32 btSpriteIsSmall(Sint32 index)
 {
     Bool result;
@@ -60,7 +60,8 @@ Uint32 btSpriteGetAttackEffect(Uint32 index)
     return value ? value : 1;
 }
 
-// Returns how high an enemy hops as it runs up to attack, in pixels; 0 out of range.
+// Returns how high an enemy hops as it runs up to attack, in pixels; 0 out of
+// range.
 Uint32 btSpriteGetAttackHop(Uint32 index)
 {
     Uint16 value;
@@ -71,8 +72,8 @@ Uint32 btSpriteGetAttackHop(Uint32 index)
     return value ? value : 0;
 }
 
-// Returns 1 for an enemy whose blow lands with SE_HEAVY_IMPACT, the Venus Lighthouse aerie's
-// bosses.
+// Returns 1 for an enemy whose blow lands with SE_HEAVY_IMPACT, the Venus
+// Lighthouse aerie's bosses.
 Sint32 btSpriteHasHeavyImpact(Sint32 index)
 {
     if (index < 0 || index > BATTLE_SPRITE_ROW_LAST)
@@ -80,8 +81,8 @@ Sint32 btSpriteHasHeavyImpact(Sint32 index)
     return BattleSprites[index].heavyImpact;
 }
 
-// Returns the height a battle effect is drawn at over an enemy, in pixels, or 0 for its size's
-// default; 0 out of range.
+// Returns the height a battle effect is drawn at over an enemy, in pixels, or 0
+// for its size's default; 0 out of range.
 Sint32 btSpriteGetEffectHeight(Sint32 index)
 {
     if (index < 0 || index > BATTLE_SPRITE_ROW_LAST)

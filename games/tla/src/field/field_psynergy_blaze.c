@@ -1,5 +1,5 @@
-// Blaze, and the check whether an actor stands where the map or another actor blocks it. Part of
-// field_psynergy.c.
+// Blaze, and the check whether an actor stands where the map or another actor
+// blocks it. Part of field_psynergy.c.
 
 extern const Sint32 BlazeTintColors[];
 
@@ -11,7 +11,8 @@ extern const Sint32 BlazeTintColors[];
 // How far in front of the caster the jet's flames are drawn.
 #define BLAZE_FLAME_DEPTH        10
 
-// The flame's colour, after the torch it is cast at: an index of BlazeTintColors.
+// The flame's colour, after the torch it is cast at: an index of
+// BlazeTintColors.
 typedef enum BLAZE_LOOK
 {
     BLAZE_RED,
@@ -20,12 +21,13 @@ typedef enum BLAZE_LOOK
     BLAZE_BLUE
 } BLAZE_LOOK;
 
-// Blaze: a jet of flame sprays from the caster, with smoke, until B is pressed or for
-// BLAZE_SPRAY_TICKS at most: red, or violet, yellow or blue to match the torch
-// (SPRITE_MARS_TORCH_LIT) it is cast at. Each actor it reaches runs its Blaze script, and one that
-// is lit by it ends the jet, its actor id kept in the field state. Cast at nothing, the nearest
-// fire in reach is the target: a brazier, a lit candlestick, a lit Mars Lighthouse torch, or an
-// actor wearing SPRITE_EXCLAMATION_BUBBLE (the Gondowan Cliffs hideout's unseen marker at its
+// Blaze: a jet of flame sprays from the caster, with smoke, until B is pressed
+// or for BLAZE_SPRAY_TICKS at most: red, or violet, yellow or blue to match the
+// torch (SPRITE_MARS_TORCH_LIT) it is cast at. Each actor it reaches runs its
+// Blaze script, and one that is lit by it ends the jet, its actor id kept in
+// the field state. Cast at nothing, the nearest fire in reach is the target: a
+// brazier, a lit candlestick, a lit Mars Lighthouse torch, or an actor wearing
+// SPRITE_EXCLAMATION_BUBBLE (the Gondowan Cliffs hideout's unseen marker at its
 // fire).
 void fdPsynergyBlaze(void)
 {
@@ -89,14 +91,17 @@ void fdPsynergyBlaze(void)
             id           = ACTOR_FIRST_LAYER(cursor.actor)->animationId;
             if (cursor.actor != NULL && cursor.actor->script != NULL
                 && (id == SPRITE_EXCLAMATION_BUBBLE || id == SPRITE_BRAZIER
-                    || id == SPRITE_LIT_CANDLESTICK || id == SPRITE_MARS_TORCH_LIT))
+                    || id == SPRITE_LIT_CANDLESTICK
+                    || id == SPRITE_MARS_TORCH_LIT))
             {
-                distance = fdMeasurePsynergyReach(scene->fieldPsynergy, scene->casterId, i);
+                distance = fdMeasurePsynergyReach(
+                    scene->fieldPsynergy, scene->casterId, i);
                 if (distance != -1 && best > distance)
                 {
-                    height           = toFIXED((Sint8)fdResourceGetMetadataRecordStubStub(
-                                         ACTOR_FIRST_LAYER(cursor.actor)->animationId)
-                                         ->spriteTop);
+                    height = toFIXED(
+                        (Sint8)fdResourceGetMetadataRecordStubStub(
+                            ACTOR_FIRST_LAYER(cursor.actor)->animationId)
+                            ->spriteTop);
                     state->mode      = BLAZE_LIGHT_TORCH;
                     state->origin[0] = cursor.actor->x.fixed;
                     state->origin[1] = cursor.actor->y.fixed + height;
@@ -185,14 +190,15 @@ void fdPsynergyBlaze(void)
             sprite = &state->flames[j];
 
             fdEffectSpriteInit(sprite, 15, 24, OBJ_SIZE_32X32, tile);
-            sprite->depth          = fdActorGetSpriteDepth(caster) + BLAZE_FLAME_DEPTH;
+            sprite->depth = fdActorGetSpriteDepth(caster) + BLAZE_FLAME_DEPTH;
             sprite->oam.priority   = fdActorGetSpritePriority(caster);
             sprite->oam.fullColor  = 1;
             sprite->oam.palette    = 0;
             cursor.particle->timer = -1;
             cursor.particle++;
         }
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DUST_PUFF_A), state);
+        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DUST_PUFF_A),
+                             state);
         puffSlot        = syVRAMCacheFindFreeEntry();
         tile            = syVRAMCacheLoad(puffSlot, 2048, state);
         state->puffTile = tile;
@@ -218,14 +224,17 @@ void fdPsynergyBlaze(void)
             sySynch(1);
             if (state->hit != 0)
             {
-                pending = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_HITS),
-                                            scene->fieldPsynergy,
-                                            (Sint16)(state->hitObject | PSYNERGY_TARGET_ACTOR));
+                pending = fdFindPsynergyCue(
+                    PSYNERGY_CUE(PSYNERGY_PHASE_HITS),
+                    scene->fieldPsynergy,
+                    (Sint16)(state->hitObject | PSYNERGY_TARGET_ACTOR));
                 if (pending != NULL)
-                    fdRunPsynergyScript(pending, scene->casterId, state->hitObject);
-                if (fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_AFTER_END),
-                                      scene->fieldPsynergy,
-                                      (Sint16)(state->hitObject | PSYNERGY_TARGET_ACTOR))
+                    fdRunPsynergyScript(
+                        pending, scene->casterId, state->hitObject);
+                if (fdFindPsynergyCue(
+                        PSYNERGY_CUE(PSYNERGY_PHASE_AFTER_END),
+                        scene->fieldPsynergy,
+                        (Sint16)(state->hitObject | PSYNERGY_TARGET_ACTOR))
                     != NULL)
                 {
                     event->psynergyHitObject = state->hitObject;
@@ -240,7 +249,8 @@ void fdPsynergyBlaze(void)
         for (k = 0; k < 60; k++)
         {
             cursor.particle = state->flameMotion;
-            for (j = 0; j < BLAZE_FLAMES && cursor.particle->timer == -1; j++, cursor.particle++)
+            for (j = 0; j < BLAZE_FLAMES && cursor.particle->timer == -1;
+                 j++, cursor.particle++)
                 ;
             if (j == BLAZE_FLAMES)
                 break;
@@ -255,11 +265,12 @@ void fdPsynergyBlaze(void)
 }
 
 // Nonzero when the map blocks an actor at (x, z) on a layer at a height.
-Sint32 fdMapGridCheckCollisionAtStub(Sint32 x, Sint32 z, Sint32 layer, Sint32 height);
+Sint32
+fdMapGridCheckCollisionAtStub(Sint32 x, Sint32 z, Sint32 layer, Sint32 height);
 
 // Says whether an actor stands where it may not: 1 when, outside the World Map,
-// fdMapGridCheckCollisionAtStub reports its metatile, ORed with 2 when it overlaps any other solid
-// actor (each radius less 2 pixels).
+// fdMapGridCheckCollisionAtStub reports its metatile, ORed with 2 when it
+// overlaps any other solid actor (each radius less 2 pixels).
 Sint32 fdActorCheckBlocked(ACTOR *actor)
 {
     Sint32       result;
@@ -270,17 +281,21 @@ Sint32 fdActorCheckBlocked(ACTOR *actor)
     result             = 0;
     if (state->mode != ACTOR_SYSTEM_WORLD_MAP)
     {
-        if (fdMapGridCheckCollisionAtStub(actor->x.fixed, actor->z.fixed, 0, actor->groundHeight)
+        if (fdMapGridCheckCollisionAtStub(
+                actor->x.fixed, actor->z.fixed, 0, actor->groundHeight)
             != 0)
             result = 1;
     }
     other = RamHeapSlots->actors;
     for (i = 0; i < ACTOR_COUNT; i++, other++)
     {
-        if (other->script != NULL && (other->collisionFlags & ACTOR_SOLID) && other != actor)
+        if (other->script != NULL && (other->collisionFlags & ACTOR_SOLID)
+            && other != actor)
         {
-            if (fdCheckSpheresOverlapStub(
-                    &actor->x.fixed, actor->radius - 2, &other->x.fixed, other->radius - 2)
+            if (fdCheckSpheresOverlapStub(&actor->x.fixed,
+                                          actor->radius - 2,
+                                          &other->x.fixed,
+                                          other->radius - 2)
                 >= 0)
                 result |= 2;
         }

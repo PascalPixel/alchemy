@@ -1,6 +1,7 @@
-// The debug parameter sets: runs of party members, each run ended by DEBUG_PARAMETER_SET_END, that
-// btDebugParamSetLoad gives the party when the man hidden below the Battle lobby is given the run's
-// number. From set 70 on, an even set brings the odd one after it too.
+// The debug parameter sets: runs of party members, each run ended by
+// DEBUG_PARAMETER_SET_END, that btDebugParamSetLoad gives the party when the
+// man hidden below the Battle lobby is given the run's number. From set 70 on,
+// an even set brings the odd one after it too.
 
 #include "ability_ids.h"
 #include "item_ids.h"

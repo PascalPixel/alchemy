@@ -1,7 +1,7 @@
 // ags-audio.c
 //
-// Encode editable sounds for the sound driver. WAV parsing validates mono PCM and optional
-// tuning/loop metadata before writing the native sample header.
+// Encode editable sounds for the sound driver. WAV parsing validates mono PCM
+// and optional tuning/loop metadata before writing the native sample header.
 
 #include "../shared/shared.h"
 #include <ctype.h>
@@ -42,8 +42,9 @@ static Wave readWave(const Buffer *input)
         const uint8_t *chunk = data + at + 8;
         if (!memcmp(data + at, "fmt ", 4))
         {
-            if (wave.rate || size != 16 || read16(chunk) != 1 || read16(chunk + 2) != 1
-                || !read32(chunk + 4) || read32(chunk + 8) != read32(chunk + 4)
+            if (wave.rate || size != 16 || read16(chunk) != 1
+                || read16(chunk + 2) != 1 || !read32(chunk + 4)
+                || read32(chunk + 8) != read32(chunk + 4)
                 || read16(chunk + 12) != 1 || read16(chunk + 14) != 8)
                 fail("WAV must be mono 8-bit PCM");
             wave.rate = read32(chunk + 4);
@@ -59,7 +60,8 @@ static Wave readWave(const Buffer *input)
         else if (!memcmp(data + at, "smpl", 4))
         {
             uint32_t loops = checkedWord(chunk, size, 28);
-            if (sampler || loops > 1 || checkedWord(chunk, size, 32) || size != 36 + loops * 24
+            if (sampler || loops > 1 || checkedWord(chunk, size, 32)
+                || size != 36 + loops * 24
                 || checkedWord(chunk, size, 12) > 127)
                 fail("unsupported WAV sampler metadata");
             sampler       = true;
@@ -68,7 +70,8 @@ static Wave readWave(const Buffer *input)
             wave.loop     = loops != 0;
             if (wave.loop)
             {
-                if (read32(chunk + 40) || read32(chunk + 52) || read32(chunk + 56))
+                if (read32(chunk + 40) || read32(chunk + 52)
+                    || read32(chunk + 56))
                     fail("WAV needs one infinite forward loop");
                 wave.loopStart = read32(chunk + 44);
                 end            = read32(chunk + 48);
@@ -83,7 +86,8 @@ static Wave readWave(const Buffer *input)
                 fail("invalid WAV padding");
         }
     }
-    if (!wave.rate || !haveData || !wave.samples.len || wave.samples.len - 1 > UINT32_MAX)
+    if (!wave.rate || !haveData || !wave.samples.len
+        || wave.samples.len - 1 > UINT32_MAX)
         fail("WAV has no valid samples");
     if (wave.loop && (wave.loopStart > end || end != wave.samples.len - 1))
         fail("native PCM loop must end at the last sample");
@@ -94,7 +98,9 @@ static Wave readWave(const Buffer *input)
 static uint32_t samplePitch(const Wave *wave)
 {
     double scaled =
-        wave->rate * pow(2.0, (60.0 - wave->unity - wave->fraction / 4294967296.0) / 12.0) * 1024.0;
+        wave->rate
+        * pow(2.0, (60.0 - wave->unity - wave->fraction / 4294967296.0) / 12.0)
+        * 1024.0;
     double pitch = round(scaled);
     if (!isfinite(pitch) || pitch < 1 || pitch > UINT32_MAX)
         fail("WAV pitch exceeds native format");
@@ -103,8 +109,8 @@ static uint32_t samplePitch(const Wave *wave)
     return (uint32_t)pitch;
 }
 
-// The native header stores the last sample index, not the sample count. Looping samples end at that
-// same index, checked by readWave.
+// The native header stores the last sample index, not the sample count. Looping
+// samples end at that same index, checked by readWave.
 static Buffer encodeWave(const Wave *wave)
 {
     Buffer out = {0};
@@ -124,7 +130,8 @@ int main(int argc, char **argv)
     if (argc != 3)
         fail("%s", usage);
     const char *ext = extension(argv[1]);
-    if (tolower((unsigned char)ext[0]) != 'w' || tolower((unsigned char)ext[1]) != 'a'
+    if (tolower((unsigned char)ext[0]) != 'w'
+        || tolower((unsigned char)ext[1]) != 'a'
         || tolower((unsigned char)ext[2]) != 'v' || ext[3])
         fail("not a sound input: %s", argv[1]);
     Buffer input = readFile(argv[1]);

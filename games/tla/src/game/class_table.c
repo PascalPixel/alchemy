@@ -1,5 +1,5 @@
-// The 244 classes, by class id. Each name is the English release's (MsgClassName plus the class
-// id). Part of game.c.
+// The 244 classes, by class id. Each name is the English release's
+// (MsgClassName plus the class id). Part of game.c.
 
 // clang-format off
 // The 244 classes, by class id.

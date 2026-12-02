@@ -1,5 +1,5 @@
-// A whirlwind blows out of the stone face at `src`. Mars Lighthouse keeps a copy nothing calls, its
-// whirlwinds starting from a gust.
+// A whirlwind blows out of the stone face at `src`. Mars Lighthouse keeps a
+// copy nothing calls, its whirlwinds starting from a gust.
 ACTOR *scWhirlwindSpawn(ACTOR *src)
 {
     VECTOR3        pos;

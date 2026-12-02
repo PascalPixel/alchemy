@@ -1,10 +1,11 @@
-// The field_psynergy object: the field Psynergy that spread effects around their target, then in
-// ROM order the tile copies, the field Psynergy The Lost Age adds, from Cyclone to Hover (each part
-// named for the Psynergy it runs, its kind in fdPsynergyRun), the summon tablets, the actors'
-// metatiles, the canvas, sparks and field particles, and the world and map screen and its image.
-// field_psynergy_internal.h holds the includes every part shares; the parts beside it,
-// field_psynergy_<part>.c, are included here in ROM order. The ROM shows one object; the parts are
-// ours.
+// The field_psynergy object: the field Psynergy that spread effects around
+// their target, then in ROM order the tile copies, the field Psynergy The Lost
+// Age adds, from Cyclone to Hover (each part named for the Psynergy it runs,
+// its kind in fdPsynergyRun), the summon tablets, the actors' metatiles, the
+// canvas, sparks and field particles, and the world and map screen and its
+// image. field_psynergy_internal.h holds the includes every part shares; the
+// parts beside it, field_psynergy_<part>.c, are included here in ROM order. The
+// ROM shows one object; the parts are ours.
 
 // Two parts declare their own forms of fdMapGridGetMetatileBehavior and
 // fdMapGridIsClimbableMetatile.

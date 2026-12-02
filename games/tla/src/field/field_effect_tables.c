@@ -1,7 +1,8 @@
-// Tables of the field Psynergy, in the order of The Broken Seal's field_engine_tables.c: the pad's
-// eight headings, Move's hand poses, the scripts of Growth's leaves, Force's fist and the three
-// effect lengths, a halted actor's flicker, the Arrow's wobble, the metatiles Cyclone looks at and
-// Blaze's tints.
+// Tables of the field Psynergy, in the order of The Broken Seal's
+// field_engine_tables.c: the pad's eight headings, Move's hand poses, the
+// scripts of Growth's leaves, Force's fist and the three effect lengths, a
+// halted actor's flicker, the Arrow's wobble, the metatiles Cyclone looks at
+// and Blaze's tints.
 
 #include "field/actor_script.h"
 #include "field/field.h"

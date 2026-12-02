@@ -1,15 +1,15 @@
 // Sol Sanctum (SceneIdSolSanctumPsynergyStone), a room off the statue room
 // (SceneIdSolSanctumStatue) that holds a Psynergy Stone.
 //
-// Its one exit, SOL_SANCTUM_PSYNERGY_STONE_TO_SOL_SANCTUM_STATUE, leads back to the statue room,
-// and it places nobody.
+// Its one exit, SOL_SANCTUM_PSYNERGY_STONE_TO_SOL_SANCTUM_STATUE, leads back to
+// the statue room, and it places nobody.
 //
-// Searching in it finds the Psynergy Stone, which restores all PP. The stone is kept by an area
-// flag (FLAG_SOL_SANCTUM_PSYNERGY_STONE_TAKEN) rather than a story flag, so gmArrive puts it back
-// whenever the party enters another area.
+// Searching in it finds the Psynergy Stone, which restores all PP. The stone is
+// kept by an area flag (FLAG_SOL_SANCTUM_PSYNERGY_STONE_TAKEN) rather than a
+// story flag, so gmArrive puts it back whenever the party enters another area.
 //
-// Retreat does not work here. Once Mt. Aleph has erupted, the room rumbles and shakes, as the rest
-// of the sanctum does.
+// Retreat does not work here. Once Mt. Aleph has erupted, the room rumbles and
+// shakes, as the rest of the sanctum does.
 
 #include "flags.h"
 #include "battle/battle.h"
@@ -22,8 +22,8 @@ extern Uint32         SolSanctumPsynergyStoneExits[];
 extern ACTOR_PLACE    SolSanctumPsynergyStoneActorPlacements[];
 extern CUE            SolSanctumPsynergyStoneCues[];
 
-// Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another area, and other areas
-// use the numbers for their own.
+// Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another
+// area, and other areas use the numbers for their own.
 #define FLAG_SOL_SANCTUM_PSYNERGY_STONE_TAKEN FLAG_AREA_TEMP(0x50)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -72,7 +72,15 @@ Sint32 scInit(void)
 }
 
 SCENE_ENTRANCE SolSanctumPsynergyStoneEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 87, 0, 142, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 87,
+     0, 142,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {SOL_SANCTUM_PSYNERGY_STONE_FROM_SOL_SANCTUM_STATUE,
      CONDITION_ALWAYS, 87,
      0, 142,
@@ -101,6 +109,8 @@ CUE SolSanctumPsynergyStoneCues[] = {
     {CUE_EXIT,
      SOL_SANCTUM_PSYNERGY_STONE_TO_SOL_SANCTUM_STATUE, CONDITION_ALWAYS,
      SOL_SANCTUM_PSYNERGY_STONE_TO_SOL_SANCTUM_STATUE},
-    {EXAMINE_CUE(EXAMINE_SILENT), 100, FLAG_SOL_SANCTUM_PSYNERGY_STONE_TAKEN, FIND_PSYNERGY_STONE},
+    {EXAMINE_CUE(EXAMINE_SILENT),
+     100, FLAG_SOL_SANCTUM_PSYNERGY_STONE_TAKEN,
+     FIND_PSYNERGY_STONE},
     {CUE_TABLE_END},
 };

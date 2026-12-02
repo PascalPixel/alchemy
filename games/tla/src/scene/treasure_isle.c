@@ -1,14 +1,17 @@
-// Treasure Isle, the island cave in the north-east corner of the world, its five rooms one overlay.
-// It can be entered early, but finishing it needs Grind and Isaac's Lift.
+// Treasure Isle, the island cave in the north-east corner of the world, its
+// five rooms one overlay. It can be entered early, but finishing it needs Grind
+// and Isaac's Lift.
 //
-// Past the entrance room's three pillars, the chests' room is a lake of small islands joined by
-// jumps and a tightrope: a red button on one island raises spiky rocks out of the water, which
-// Grind breaks again, and a pillar Moved onto a switch in its east part raises one more. The
-// spiky rocks' room beyond has another button and three spiky rocks in a row. In Gale's room,
-// boulders stand in the way; Lift raises them into the air for good, and Gale, the Jupiter Djinni,
-// waits on the west side. In the last rooms, a Venus Djinni from The Broken Seal that the party
-// lacks waits in the west room, and in the east chamber the Star Magician, the guardian of water,
-// fights for the Azul tablet behind it.
+// Past the entrance room's three pillars, the chests' room is a lake of small
+// islands joined by jumps and a tightrope: a red button on one island raises
+// spiky rocks out of the water, which Grind breaks again, and a pillar Moved
+// onto a switch in its east part raises one more. The spiky rocks' room beyond
+// has another button and three spiky rocks in a row. In Gale's room, boulders
+// stand in the way; Lift raises them into the air for good, and Gale, the
+// Jupiter Djinni, waits on the west side. In the last rooms, a Venus Djinni
+// from The Broken Seal that the party lacks waits in the west room, and in the
+// east chamber the Star Magician, the guardian of water, fights for the Azul
+// tablet behind it.
 #include "edition.h"
 #include "macros.h"
 #include "field/actor_script.h"
@@ -31,37 +34,41 @@
 #define EFFECT_SPRITE_PRIORITY
 #include "shared/field_effect_spawn.c"
 
-// Set as Move pushes the entrance room's pillar n aside from its doorway: 0 the middle doorway's, 1
-// the east doorway's, 2 the chests' room's. scInit sets all three on entry, so the doorways always
-// stand open.
-#define FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(n)  (FLAG_AREA_TEMP(0x00) + (n))
-// Set as spiky rock n (0 to 4) of the chests' room rises, cleared as Grind breaks it
-// (TreasureIsleChestsSpikyRocks).
-#define FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(n)      (FLAG_AREA_TEMP(0x03) + (n))
+// Set as Move pushes the entrance room's pillar n aside from its doorway: 0 the
+// middle doorway's, 1 the east doorway's, 2 the chests' room's. scInit sets all
+// three on entry, so the doorways always stand open.
+#define FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(n) (FLAG_AREA_TEMP(0x00) + (n))
+// Set as spiky rock n (0 to 4) of the chests' room rises, cleared as Grind
+// breaks it (TreasureIsleChestsSpikyRocks).
+#define FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(n)     (FLAG_AREA_TEMP(0x03) + (n))
 // Set as Move pushes the chests' room's stone pillar to its place.
-#define FLAG_TREASURE_ISLE_CHESTS_PILLAR_MOVED       FLAG_AREA_TEMP(0x08)
+#define FLAG_TREASURE_ISLE_CHESTS_PILLAR_MOVED      FLAG_AREA_TEMP(0x08)
 // Set as Move pushes the spiky rocks' room's stone pillar to its place.
-#define FLAG_TREASURE_ISLE_SPIKY_ROCKS_PILLAR_MOVED  FLAG_AREA_TEMP(0x09)
-// Set as spiky rock n (0 to 2) of the spiky rocks' room rises, cleared as Grind breaks it
-// (TreasureIsleSpikyRocksRoomRocks).
-#define FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(n) (FLAG_AREA_TEMP(0x0a) + (n))
+#define FLAG_TREASURE_ISLE_SPIKY_ROCKS_PILLAR_MOVED FLAG_AREA_TEMP(0x09)
+// Set as spiky rock n (0 to 2) of the spiky rocks' room rises, cleared as Grind
+// breaks it (TreasureIsleSpikyRocksRoomRocks).
+#define FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(n)                           \
+    (FLAG_AREA_TEMP(0x0a) + (n))
 // Set as Move pushes the stone pillar of Gale's room to its place.
-#define FLAG_TREASURE_ISLE_GALE_ROOM_PILLAR_MOVED    FLAG_AREA_TEMP(0x0d)
-// Set as Lift raises boulder n (0 to 7) of Gale's room; while it is clear the boulder stands and
-// the party can jump onto it.
-#define FLAG_TREASURE_ISLE_BOULDER_LIFTED(n)         (FLAG_SCENE_TEMP(0x00) + (n))
-// Set once the Star Magician, the guardian of water, has been beaten; it is gone.
-#define FLAG_STAR_MAGICIAN_BEATEN                    0x9bb
+#define FLAG_TREASURE_ISLE_GALE_ROOM_PILLAR_MOVED FLAG_AREA_TEMP(0x0d)
+// Set as Lift raises boulder n (0 to 7) of Gale's room; while it is clear the
+// boulder stands and the party can jump onto it.
+#define FLAG_TREASURE_ISLE_BOULDER_LIFTED(n)      (FLAG_SCENE_TEMP(0x00) + (n))
+// Set once the Star Magician, the guardian of water, has been beaten; it is
+// gone.
+#define FLAG_STAR_MAGICIAN_BEATEN                 0x9bb
 
-// Gale answers from any side in the Japanese edition; from the international editions on, only
-// while the leader faces east.
-#define GALE_TALK_CUE                                                                              \
-    WHEN(GALE_TALK_NEEDS_LEADER_FACING_EAST, TALK_CUE_FACING(FACING_EAST), CUE_TALK)
+// Gale answers from any side in the Japanese edition; from the international
+// editions on, only while the leader faces east.
+#define GALE_TALK_CUE                                                          \
+    WHEN(GALE_TALK_NEEDS_LEADER_FACING_EAST,                                   \
+         TALK_CUE_FACING(FACING_EAST),                                         \
+         CUE_TALK)
 
-// The entrance room's three stone pillars (TreasureIsleEntrancePlacements), placed in the
-// doorways they block and always found pushed aside beside them: the hall's middle and east
-// doorways, and the one at the top of the east passage into the chests' room. The hall's west
-// doorway has none.
+// The entrance room's three stone pillars (TreasureIsleEntrancePlacements),
+// placed in the doorways they block and always found pushed aside beside them:
+// the hall's middle and east doorways, and the one at the top of the east
+// passage into the chests' room. The hall's west doorway has none.
 enum
 {
     ACTOR_MIDDLE_DOORWAY_PILLAR = ACTOR_FIRST_PLACED,
@@ -69,8 +76,8 @@ enum
     ACTOR_CHESTS_DOORWAY_PILLAR
 };
 
-// The chests' and the spiky rocks' rooms' tightrope posts and the stone pillar Move pushes; the
-// chests' room has a second pillar.
+// The chests' and the spiky rocks' rooms' tightrope posts and the stone pillar
+// Move pushes; the chests' room has a second pillar.
 enum
 {
     ACTOR_TIGHTROPE_POST_A = ACTOR_FIRST_PLACED,
@@ -79,8 +86,8 @@ enum
     ACTOR_SECOND_STONE_PILLAR
 };
 
-// Gale's room (TreasureIsleGalePlacements): its stone pillar, the eight boulders Lift raises, the
-// posts of its three tightropes, and Gale.
+// Gale's room (TreasureIsleGalePlacements): its stone pillar, the eight
+// boulders Lift raises, the posts of its three tightropes, and Gale.
 typedef enum TREASURE_ISLE_GALE_ROOM_ACTOR_ID
 {
     ACTOR_GALE_ROOM_PILLAR = ACTOR_FIRST_PLACED,
@@ -95,17 +102,19 @@ typedef enum TREASURE_ISLE_GALE_ROOM_ACTOR_ID
     ACTOR_GALE
 } TREASURE_ISLE_GALE_ROOM_ACTOR_ID;
 
-// The Star Magician, the guardian of water, in the last room (TreasureIsleGuardianPlacements), and
-// the Venus Djinni waiting there: the spare DJINNI_EARTH19 stands for one of The Broken Seal's
-// Venus Djinn the party lacks (SCENE_STATE_CHOSEN_DJINN), and with none lacking it is not placed.
+// The Star Magician, the guardian of water, in the last room
+// (TreasureIsleGuardianPlacements), and the Venus Djinni waiting there: the
+// spare DJINNI_EARTH19 stands for one of The Broken Seal's Venus Djinn the
+// party lacks (SCENE_STATE_CHOSEN_DJINN), and with none lacking it is not
+// placed.
 enum
 {
     ACTOR_STAR_MAGICIAN = ACTOR_FIRST_PLACED,
     ACTOR_VENUS_DJINNI
 };
 
-// Where Move leaves each stone pillar, in pixels: scInit puts a pillar whose flag is set back
-// there.
+// Where Move leaves each stone pillar, in pixels: scInit puts a pillar whose
+// flag is set back there.
 #define MIDDLE_DOORWAY_PILLAR_MOVED_X 264
 #define MIDDLE_DOORWAY_PILLAR_MOVED_Z 440
 #define EAST_DOORWAY_PILLAR_MOVED_X   328
@@ -118,64 +127,71 @@ enum
 #define SPIKY_ROCKS_PILLAR_MOVED_Z    248
 #define GALE_ROOM_PILLAR_MOVED_X      696
 #define GALE_ROOM_PILLAR_MOVED_Z      600
-// The place of the chests' room's second pillar that raises the last spiky rock.
+// The place of the chests' room's second pillar that raises the last spiky
+// rock.
 #define CHESTS_SECOND_PILLAR_MOVED_X  680
 #define CHESTS_SECOND_PILLAR_MOVED_Z  664
 
-// The ways between two parts of one room: each leads to its partner's entrance and back.
+// The ways between two parts of one room: each leads to its partner's entrance
+// and back.
 typedef enum TREASURE_ISLE_WAY
 {
-    // The entrance hall's three doorways in its north wall, each to a small alcove of two chests.
+    // The entrance hall's three doorways in its north wall, each to a small
+    // alcove of two chests.
     HALL_WEST_DOORWAY = 2,
     WEST_ALCOVE,
     HALL_MIDDLE_DOORWAY,
     MIDDLE_ALCOVE,
     HALL_EAST_DOORWAY,
     EAST_ALCOVE,
-    // The chests' room: the south end of the sand path in its west part, to the cave mouth over the
-    // east part's water.
-    CHESTS_ROOM_WEST_PATH = 2,
+    CHESTS_ROOM_WEST_PATH = 2,            // The chests' room: the south end of
+                                          // the sand path in its west part, to
+                                          // the cave mouth over the east part's
+                                          // water.
     CHESTS_ROOM_EAST_CAVE_MOUTH,
-    // The spiky rocks' room: the cave mouth over its east part's water, to the end of the sand
-    // path in its west part.
-    SPIKY_ROCKS_ROOM_EAST_CAVE_MOUTH = 3,
+    SPIKY_ROCKS_ROOM_EAST_CAVE_MOUTH = 3, // The spiky rocks' room: the cave
+                                          // mouth over its east part's water,
+                                          // to the end of the sand path in its
+                                          // west part.
     SPIKY_ROCKS_ROOM_WEST_PATH,
-    // Gale's room: the south part's doorways, above the stone pillar and by the chest, to the ends
-    // of the north part's paths east and west.
+    // Gale's room: the south part's doorways, above the stone pillar and by the
+    // chest, to the ends of the north part's paths east and west.
     GALE_ROOM_PILLAR_DOORWAY = 2,
     GALE_ROOM_EAST_PATH,
     GALE_ROOM_CHEST_DOORWAY,
     GALE_ROOM_WEST_PATH,
-    // The last rooms: the first room's north doorway, to the foot of the path into the Star
-    // Magician's chamber.
-    GUARDIAN_ROOM_DOORWAY = 2,
+    GUARDIAN_ROOM_DOORWAY = 2, // The last rooms: the first room's north
+                               // doorway, to the foot of the path into the Star
+                               // Magician's chamber.
     STAR_MAGICIAN_CHAMBER_PATH
 } TREASURE_ISLE_WAY;
 
-// What the rooms' map metatiles do when Felix steps on them or casts at them, beside their exits.
+// What the rooms' map metatiles do when Felix steps on them or casts at them,
+// beside their exits.
 enum
 {
-    // The red button in the chests' and the spiky rocks' rooms.
-    CUE_BUTTON               = 30,
-    // The switch in the chests' room's east part, metatile (42, 41).
-    CUE_SWITCH               = 31,
-    // A metatile Felix jumps two metatiles on from, over a gap in the water.
-    CUE_JUMP                 = 35,
-    // In Gale's room, the metatiles beside its first six boulders Felix jumps from, west and east
-    // in turn, two to a boulder.
-    CUE_FIRST_BOULDER_JUMP   = 31,
+    CUE_BUTTON               = 30, // The red button in the chests' and the
+                                   // spiky rocks' rooms.
+    CUE_SWITCH               = 31, // The switch in the chests' room's east
+                                   // part, metatile (42, 41).
+    CUE_JUMP                 = 35, // A metatile Felix jumps two metatiles on
+                                   // from, over a gap in the water.
+    CUE_FIRST_BOULDER_JUMP   = 31, // In Gale's room, the metatiles beside its
+                                   // first six boulders Felix jumps from, west
+                                   // and east in turn, two to a boulder.
     // The metatiles before the Star Magician in the last chamber.
     CUE_BEFORE_STAR_MAGICIAN = 42
 };
 
 // The metatiles Grind breaks each spiky rock from, the chests' room's from
-// CHESTS_FIRST_ROCK_METATILE and the spiky rocks' room's from SPIKY_ROCKS_FIRST_ROCK_METATILE, in
-// the order of their rooms' lists.
+// CHESTS_FIRST_ROCK_METATILE and the spiky rocks' room's from
+// SPIKY_ROCKS_FIRST_ROCK_METATILE, in the order of their rooms' lists.
 #define CHESTS_FIRST_ROCK_METATILE      40
 #define SPIKY_ROCKS_FIRST_ROCK_METATILE 50
 
-// A spiky rock's pictures, 3 by 4 metatiles each, side by side from x 0 of row 100 of the map: from
-// standing to broken in the water, as Grind breaks it, and back as it rises.
+// A spiky rock's pictures, 3 by 4 metatiles each, side by side from x 0 of row
+// 100 of the map: from standing to broken in the water, as Grind breaks it, and
+// back as it rises.
 enum
 {
     SPIKY_ROCK_RISEN  = 0,
@@ -184,14 +200,19 @@ enum
     SPIKY_ROCK_BROKEN = 9
 };
 
-// Draws one of a listed spiky rock's pictures over its metatile, on the map's upper layer, which
-// the map keeps 64 metatiles east of the ground: from a metatile west of the rock and two north.
-#define DRAW_SPIKY_ROCK(metatiles, index, picture)                                                 \
-    fdMapGridCopyMetatilesLayered(                                                                 \
-        picture, 100, 3, 4, (metatiles)[index].x + 63, (metatiles)[index].z - 2)
+// Draws one of a listed spiky rock's pictures over its metatile, on the map's
+// upper layer, which the map keeps 64 metatiles east of the ground: from a
+// metatile west of the rock and two north.
+#define DRAW_SPIKY_ROCK(metatiles, index, picture)                             \
+    fdMapGridCopyMetatilesLayered(picture,                                     \
+                                  100,                                         \
+                                  3,                                           \
+                                  4,                                           \
+                                  (metatiles)[index].x + 63,                   \
+                                  (metatiles)[index].z - 2)
 
-// The two background palettes of water whose colours cycle, and the four colours of each that
-// cycle.
+// The two background palettes of water whose colours cycle, and the four
+// colours of each that cycle.
 #define WATER_PALETTE_A           3
 #define WATER_PALETTE_B           10
 #define WATER_FIRST_CYCLING_COLOR 2
@@ -211,7 +232,8 @@ extern CUE                    TreasureIsleSpikyRocksCues[];
 extern CUE                    TreasureIsleGaleCues[];
 extern CUE                    TreasureIsleGuardianCues[];
 
-void          scTreasureIsleSetSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 index);
+void          scTreasureIsleSetSpikyRock(TREASURE_ISLE_METATILE *metatiles,
+                                         Sint16                  index);
 
 void          scTreasureIsleCycleWaterColors(void);
 
@@ -265,17 +287,21 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 #include "shared/map_metatile_set.c"
 
-// Draws a spiky rock risen at its metatile, blocks the metatile and sets its flag.
+// Draws a spiky rock risen at its metatile, blocks the metatile and sets its
+// flag.
 void scTreasureIsleSetSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 index)
 {
     DRAW_SPIKY_ROCK(metatiles, index, SPIKY_ROCK_RISEN);
-    fdMapGridCopyMetatileAttributes(1, 0, 1, 1, metatiles[index].x, metatiles[index].z);
+    fdMapGridCopyMetatileAttributes(
+        1, 0, 1, 1, metatiles[index].x, metatiles[index].z);
     fdScriptSetFlag(metatiles[index].flags);
 }
 
-// A spiky rock rises out of the water at a listed metatile: the camera goes to it, the ground
-// shakes, the water sprays up around it, and scTreasureIsleSetSpikyRock leaves it standing.
-void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 index)
+// A spiky rock rises out of the water at a listed metatile: the camera goes to
+// it, the ground shakes, the water sprays up around it, and
+// scTreasureIsleSetSpikyRock leaves it standing.
+void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles,
+                                  Sint16                  index)
 {
     EFFECT_OPTIONS options;
 
@@ -299,8 +325,8 @@ void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 inde
                        0,
                        0,
                        0,
-                       EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
-                           | EFFECT_USE_PRIORITY,
+                       EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
+                           | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY,
                        &options);
     options.startScaleX = toFIXED(6) / 10;
     scFieldEffectSpawn(FIELD_METATILE_ORIGIN(metatiles[index].x) - toFIXED(2),
@@ -309,8 +335,8 @@ void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 inde
                        0,
                        0,
                        0,
-                       EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
-                           | EFFECT_USE_PRIORITY,
+                       EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
+                           | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY,
                        &options);
     scFieldEffectSpawn(FIELD_METATILE_ORIGIN(metatiles[index].x) + toFIXED(18),
                        0,
@@ -318,8 +344,8 @@ void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 inde
                        0,
                        0,
                        0,
-                       EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
-                           | EFFECT_USE_PRIORITY,
+                       EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
+                           | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY,
                        &options);
     scFieldScriptWait(10);
     DRAW_SPIKY_ROCK(metatiles, index, SPIKY_ROCK_LOW);
@@ -329,58 +355,76 @@ void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 inde
     scTreasureIsleSetSpikyRock(metatiles, index);
 }
 
-// One spiky rock of a red button's list: unless it stands already, it rises, the button's script
-// starting with the first that does; count counts the rocks risen.
-#define RAISE_SPIKY_ROCK_UNLESS_RISEN(rocks, index, risenFlag, count)                              \
-    if (!fdScriptGetFlag(risenFlag))                                                               \
-    {                                                                                              \
-        if ((count) == 0)                                                                          \
-            fdScriptStart();                                                                       \
-        scFieldScriptEndLastingPsynergy(0);                                                        \
-        scTreasureIsleRaiseSpikyRock(rocks, index);                                                \
-        fdScriptSetFlag(risenFlag);                                                                \
-        (count)++;                                                                                 \
+// One spiky rock of a red button's list: unless it stands already, it rises,
+// the button's script starting with the first that does; count counts the rocks
+// risen.
+#define RAISE_SPIKY_ROCK_UNLESS_RISEN(rocks, index, risenFlag, count)          \
+    if (!fdScriptGetFlag(risenFlag))                                           \
+    {                                                                          \
+        if ((count) == 0)                                                      \
+            fdScriptStart();                                                   \
+        scFieldScriptEndLastingPsynergy(0);                                    \
+        scTreasureIsleRaiseSpikyRock(rocks, index);                            \
+        fdScriptSetFlag(risenFlag);                                            \
+        (count)++;                                                             \
     }
 
-// Stepping on the red button on a small island in the chests' room's water, metatile (9, 15),
-// raises the room's first four spiky rocks out of the water one after another, the camera going to
-// each as it bursts up in a spray: at metatiles (7, 21), (7, 17), (12, 15) and (9, 11). A rock
-// Grind has broken rises again; one still standing is left as it is.
+// Stepping on the red button on a small island in the chests' room's water,
+// metatile (9, 15), raises the room's first four spiky rocks out of the water
+// one after another, the camera going to each as it bursts up in a spray: at
+// metatiles (7, 21), (7, 17), (12, 15) and (9, 11). A rock Grind has broken
+// rises again; one still standing is left as it is.
 void scTreasureIslePressChestsRoomButton(void)
 {
     Sint16 count = 0;
 
-    RAISE_SPIKY_ROCK_UNLESS_RISEN(
-        TreasureIsleChestsSpikyRocks, 0, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(0), count);
-    RAISE_SPIKY_ROCK_UNLESS_RISEN(
-        TreasureIsleChestsSpikyRocks, 1, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(1), count);
-    RAISE_SPIKY_ROCK_UNLESS_RISEN(
-        TreasureIsleChestsSpikyRocks, 2, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(2), count);
-    RAISE_SPIKY_ROCK_UNLESS_RISEN(
-        TreasureIsleChestsSpikyRocks, 3, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(3), count);
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(TreasureIsleChestsSpikyRocks,
+                                  0,
+                                  FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(0),
+                                  count);
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(TreasureIsleChestsSpikyRocks,
+                                  1,
+                                  FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(1),
+                                  count);
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(TreasureIsleChestsSpikyRocks,
+                                  2,
+                                  FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(2),
+                                  count);
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(TreasureIsleChestsSpikyRocks,
+                                  3,
+                                  FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(3),
+                                  count);
     if (count != 0)
         fdScriptEnd();
 }
 
-// Stepping on the red button in the spiky rocks' room, metatile (47, 27), raises the room's
-// three spiky rocks out of the water in a row, one after another, at metatiles (41, 23), (47, 23)
-// and (53, 23). A rock Grind has broken rises again.
+// Stepping on the red button in the spiky rocks' room, metatile (47, 27),
+// raises the room's three spiky rocks out of the water in a row, one after
+// another, at metatiles (41, 23), (47, 23) and (53, 23). A rock Grind has
+// broken rises again.
 void scTreasureIslePressSpikyRocksRoomButton(void)
 {
     Sint16 count = 0;
 
-    RAISE_SPIKY_ROCK_UNLESS_RISEN(
-        TreasureIsleSpikyRocksRoomRocks, 0, FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0), count);
-    RAISE_SPIKY_ROCK_UNLESS_RISEN(
-        TreasureIsleSpikyRocksRoomRocks, 1, FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(1), count);
-    RAISE_SPIKY_ROCK_UNLESS_RISEN(
-        TreasureIsleSpikyRocksRoomRocks, 2, FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(2), count);
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(TreasureIsleSpikyRocksRoomRocks,
+                                  0,
+                                  FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0),
+                                  count);
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(TreasureIsleSpikyRocksRoomRocks,
+                                  1,
+                                  FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(1),
+                                  count);
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(TreasureIsleSpikyRocksRoomRocks,
+                                  2,
+                                  FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(2),
+                                  count);
     if (count != 0)
         fdScriptEnd();
 }
 
-// Stepping on the switch in the chests' room's east part, metatile (42, 41), or pushing its stone
-// pillar onto it, raises a fifth spiky rock out of the water at metatile (46, 38), once.
+// Stepping on the switch in the chests' room's east part, metatile (42, 41), or
+// pushing its stone pillar onto it, raises a fifth spiky rock out of the water
+// at metatile (46, 38), once.
 void scTreasureIsleRaiseLastSpikyRock(void)
 {
     if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(4)))
@@ -393,9 +437,10 @@ void scTreasureIsleRaiseLastSpikyRock(void)
     }
 }
 
-// Move or a push leaving one of the stone pillars where it belongs sets its flag, so the pillar is
-// put back there next time; nothing more is seen. The pillar in the chests' room's east part, left
-// on its switch, metatile (42, 41), raises the fifth spiky rock (scTreasureIsleRaiseLastSpikyRock).
+// Move or a push leaving one of the stone pillars where it belongs sets its
+// flag, so the pillar is put back there next time; nothing more is seen. The
+// pillar in the chests' room's east part, left on its switch, metatile (42,
+// 41), raises the fifth spiky rock (scTreasureIsleRaiseLastSpikyRock).
 void scTreasureIsleSettleMovedPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -425,7 +470,8 @@ void scTreasureIsleSettleMovedPillar(Sint32 unused, Sint32 id)
             && FIELD_HALF_METATILE(actor->x.fixed)
                    == FIELD_HALF_METATILE(toFIXED(CHESTS_SECOND_PILLAR_MOVED_X))
             && FIELD_HALF_METATILE(actor->z.fixed)
-                   == FIELD_HALF_METATILE(toFIXED(CHESTS_SECOND_PILLAR_MOVED_Z)))
+                   == FIELD_HALF_METATILE(
+                       toFIXED(CHESTS_SECOND_PILLAR_MOVED_Z)))
             scTreasureIsleRaiseLastSpikyRock();
     }
     if (MainRoutineStateWork.next == SCENE_TREASURE_ISLE_SPIKY_ROCKS)
@@ -450,18 +496,20 @@ void scTreasureIsleFightGale(void)
     fdRequestDjinnBattle(ACTOR_GALE, DJINNI_GALE);
 }
 
-// Talking to the Venus Djinni waiting in the west room before the Star Magician's chamber, metatile
-// (12, 8), makes it join the party without a fight. It is one of The Broken Seal's Venus Djinn the
-// party lacks, and is not there when none is lacking.
+// Talking to the Venus Djinni waiting in the west room before the Star
+// Magician's chamber, metatile (12, 8), makes it join the party without a
+// fight. It is one of The Broken Seal's Venus Djinn the party lacks, and is not
+// there when none is lacking.
 void scTreasureIsleVenusDjinniJoins(void)
 {
-    fdDjinnJoinParty(
-        ACTOR_VENUS_DJINNI, DJINNI_EARTH19 / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_EARTH19));
+    fdDjinnJoinParty(ACTOR_VENUS_DJINNI,
+                     DJINNI_EARTH19 / DJINN_PER_ELEMENT,
+                     DJINNI_INDEX(DJINNI_EARTH19));
 }
 
-// Grind on a spiky rock in the chests' or the spiky rocks' room crushes it back into the water
-// in three steps, clearing the way. Grind calls this as it plays, with how far it has got in
-// `frame`, and `id` says which rock.
+// Grind on a spiky rock in the chests' or the spiky rocks' room crushes it back
+// into the water in three steps, clearing the way. Grind calls this as it
+// plays, with how far it has got in `frame`, and `id` says which rock.
 void scTreasureIsleGrindSpikyRock(Sint32 unused, Sint32 frame, Sint32 id)
 {
     TREASURE_ISLE_METATILE *metatiles;
@@ -487,45 +535,50 @@ void scTreasureIsleGrindSpikyRock(Sint32 unused, Sint32 frame, Sint32 id)
     else if (frame == 45)
     {
         DRAW_SPIKY_ROCK(metatiles, id, SPIKY_ROCK_BROKEN);
-        fdMapGridCopyMetatileAttributes(0, 0, 1, 1, metatiles[id].x, metatiles[id].z);
+        fdMapGridCopyMetatileAttributes(
+            0, 0, 1, 1, metatiles[id].x, metatiles[id].z);
         fdScriptClearFlag(metatiles[id].flags);
     }
 }
 
-// Lift on one of Gale's room's boulders raises it into the air out of the way for good: its sprite
-// is drawn at priority 1 from then on, no longer by its place on the map, and its flag is set. Six
-// stand in two rows of three in the room's north part, and while one stands Felix can jump across
-// it from the metatiles either side.
-#define DEFINE_LIFT_BOULDER(name, n)                                                               \
-    void name(void)                                                                                \
-    {                                                                                              \
-        ACTOR *boulder                            = fdActorGet(ACTOR_FIRST_BOULDER + (n));         \
-        ((FIELD_SPR *)boulder->sprite)->priority  = 1;                                             \
-        boulder->priorityFlags                   &= ~ACTOR_PRIORITY_AUTOMATIC;                     \
-        fdScriptSetFlag(FLAG_TREASURE_ISLE_BOULDER_LIFTED(n));                                     \
+// Lift on one of Gale's room's boulders raises it into the air out of the way
+// for good: its sprite is drawn at priority 1 from then on, no longer by its
+// place on the map, and its flag is set. Six stand in two rows of three in the
+// room's north part, and while one stands Felix can jump across it from the
+// metatiles either side.
+#define DEFINE_LIFT_BOULDER(name, n)                                           \
+    void name(void)                                                            \
+    {                                                                          \
+        ACTOR *boulder = fdActorGet(ACTOR_FIRST_BOULDER + (n));                \
+        ((FIELD_SPR *)boulder->sprite)->priority  = 1;                         \
+        boulder->priorityFlags                   &= ~ACTOR_PRIORITY_AUTOMATIC; \
+        fdScriptSetFlag(FLAG_TREASURE_ISLE_BOULDER_LIFTED(n));                 \
     }
 
-// The south row's east, middle and west boulders, metatiles (20, 20), (13, 19) and (6, 20).
+// The south row's east, middle and west boulders, metatiles (20, 20), (13, 19)
+// and (6, 20).
 DEFINE_LIFT_BOULDER(scTreasureIsleLiftSouthRowEastBoulder, 0)
 DEFINE_LIFT_BOULDER(scTreasureIsleLiftSouthRowMiddleBoulder, 1)
 DEFINE_LIFT_BOULDER(scTreasureIsleLiftSouthRowWestBoulder, 2)
 
-// The north row's east, middle and west boulders, metatiles (19, 13), (13, 12) and (7, 13).
+// The north row's east, middle and west boulders, metatiles (19, 13), (13, 12)
+// and (7, 13).
 DEFINE_LIFT_BOULDER(scTreasureIsleLiftNorthRowEastBoulder, 3)
 DEFINE_LIFT_BOULDER(scTreasureIsleLiftNorthRowMiddleBoulder, 4)
 DEFINE_LIFT_BOULDER(scTreasureIsleLiftNorthRowWestBoulder, 5)
 
-// In the south part, the boulder blocking the narrow passage north to the stone pillar's doorway,
-// metatile (46, 45), which rises above the passage.
+// In the south part, the boulder blocking the narrow passage north to the stone
+// pillar's doorway, metatile (46, 45), which rises above the passage.
 DEFINE_LIFT_BOULDER(scTreasureIsleLiftPillarDoorwayBoulder, 6)
 
-// In the south part, the boulder in the passage north to the doorway by the chest, metatile
-// (26, 42).
+// In the south part, the boulder in the passage north to the doorway by the
+// chest, metatile (26, 42).
 DEFINE_LIFT_BOULDER(scTreasureIsleLiftChestDoorwayBoulder, 7)
 
-// Walking up the steps to the Star Magician in the last chamber, metatiles (48, 10) to (50, 10),
-// until it is beaten: it stirs, the screen glows warm and it speaks, then it moves at Felix and the
-// battle with it and its balls starts, with no escape.
+// Walking up the steps to the Star Magician in the last chamber, metatiles (48,
+// 10) to (50, 10), until it is beaten: it stirs, the screen glows warm and it
+// speaks, then it moves at Felix and the battle with it and its balls starts,
+// with no escape.
 void scTreasureIsleMeetStarMagician(void)
 {
     ACTOR *leader;
@@ -538,7 +591,8 @@ void scTreasureIsleMeetStarMagician(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 1);
     fdPaletteFadeInterpolate(60);
     scFieldScriptWait(60);
-    // "I am the guardian of water. If you would claim my power, you must prove your worth."
+    // "I am the guardian of water. If you would claim my power, you must prove
+    // your worth."
     mnFieldMessageShowCentered((Sint32)MsgIAmTheGuardian, 0, 6);
     fdPaletteFadeApplyTarget(toFIXED(1), 0);
     fdPaletteFadeInterpolate(60);
@@ -546,13 +600,15 @@ void scTreasureIsleMeetStarMagician(void)
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     if (leader != 0)
     {
-        fdActorSetDestination(
-            ACTOR_STAR_MAGICIAN, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(ACTOR_STAR_MAGICIAN,
+                              leader->x.part[0].integer,
+                              leader->z.part[0].integer);
     }
     scFieldScriptWait(20);
     MainRoutineStateWork.pendingDjinni = IF_FLAG_SET(FLAG_STAR_MAGICIAN_BEATEN);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_HIDDEN_BOSSES, HIDDEN_BOSS_TREASURE_ISLE);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_HIDDEN_BOSSES,
+                                      HIDDEN_BOSS_TREASURE_ISLE);
 }
 
 extern CUE TreasureIsleEntranceCues[];
@@ -576,8 +632,8 @@ const CUE *scGetCues(void)
 // The water colours' cycle tick, -1 until the first tick saves the palettes.
 extern Sint32 TreasureIsleColorCycleTick;
 
-// An event: cycles four colours of the two water palettes every eight ticks, saving both palettes
-// the first time.
+// An event: cycles four colours of the two water palettes every eight ticks,
+// saving both palettes the first time.
 void          scTreasureIsleCycleWaterColors(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -595,23 +651,25 @@ void          scTreasureIsleCycleWaterColors(void)
         syWordsCopy(TreasureIsleSavedWaterColorsA.colors,
                     (void *)&BG_PLTT_COLOR(WATER_PALETTE_A, 0),
                     sizeof(PALETTE));
-        syWordsCopyEntry(
-            TreasureIsleWaterColorsA.colors, TreasureIsleSavedWaterColorsA.colors, sizeof(PALETTE));
+        syWordsCopyEntry(TreasureIsleWaterColorsA.colors,
+                         TreasureIsleSavedWaterColorsA.colors,
+                         sizeof(PALETTE));
         syWordsCopyEntry(TreasureIsleSavedWaterColorsB.colors,
                          (void *)&BG_PLTT_COLOR(WATER_PALETTE_B, 0),
                          sizeof(PALETTE));
-        syWordsCopyEntry(
-            TreasureIsleWaterColorsB.colors, TreasureIsleSavedWaterColorsB.colors, sizeof(PALETTE));
+        syWordsCopyEntry(TreasureIsleWaterColorsB.colors,
+                         TreasureIsleSavedWaterColorsB.colors,
+                         sizeof(PALETTE));
         TreasureIsleColorCycleTick = 0;
     }
     phase = TreasureIsleColorCycleTick / 8 % WATER_CYCLING_COLORS;
     for (i = 0; i < WATER_CYCLING_COLORS; i++)
     {
-        TreasureIsleWaterColorsA
-            .colors[(phase + i) % WATER_CYCLING_COLORS + WATER_FIRST_CYCLING_COLOR] =
+        TreasureIsleWaterColorsA.colors[(phase + i) % WATER_CYCLING_COLORS
+                                        + WATER_FIRST_CYCLING_COLOR] =
             TreasureIsleSavedWaterColorsA.colors[i + WATER_FIRST_CYCLING_COLOR];
-        TreasureIsleWaterColorsB
-            .colors[(phase + i) % WATER_CYCLING_COLORS + WATER_FIRST_CYCLING_COLOR] =
+        TreasureIsleWaterColorsB.colors[(phase + i) % WATER_CYCLING_COLORS
+                                        + WATER_FIRST_CYCLING_COLOR] =
             TreasureIsleSavedWaterColorsB.colors[i + WATER_FIRST_CYCLING_COLOR];
     }
     IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(WATER_PALETTE_A, 0),
@@ -623,10 +681,11 @@ void          scTreasureIsleCycleWaterColors(void)
     TreasureIsleColorCycleTick++;
 }
 
-// Treasure Isle's setup for each of its rooms: places the pillars already pushed to their places,
-// cycles the water colours in the chests' and the spiky rocks' rooms and stands their risen
-// spiky rocks again, and in Gale's room strings the tightropes and draws the boulders' shadows at
-// the lowest priority.
+// Treasure Isle's setup for each of its rooms: places the pillars already
+// pushed to their places, cycles the water colours in the chests' and the spiky
+// rocks' rooms and stands their risen spiky rocks again, and in Gale's room
+// strings the tightropes and draws the boulders' shadows at the lowest
+// priority.
 Sint32 scInit(void)
 {
     Sint32 i;
@@ -636,7 +695,8 @@ Sint32 scInit(void)
     fdTightropeInit();
     if (MainRoutineStateWork.next == SCENE_TREASURE_ISLE_ENTRANCE)
     {
-        // The pillars are always found pushed aside: their flags are set before they are read.
+        // The pillars are always found pushed aside: their flags are set before
+        // they are read.
         fdScriptSetFlag(FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(0));
         fdScriptSetFlag(FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(1));
         fdScriptSetFlag(FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(2));
@@ -658,7 +718,9 @@ Sint32 scInit(void)
         sySetTickEvent(scTreasureIsleCycleWaterColors, EVENT_PASS_TICK);
         fdTightropePlace(0, ACTOR_TIGHTROPE_POST_A, ACTOR_TIGHTROPE_POST_B);
         if (fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_PILLAR_MOVED))
-            fdActorSetPos(ACTOR_STONE_PILLAR, CHESTS_PILLAR_MOVED_X, CHESTS_PILLAR_MOVED_Z);
+            fdActorSetPos(ACTOR_STONE_PILLAR,
+                          CHESTS_PILLAR_MOVED_X,
+                          CHESTS_PILLAR_MOVED_Z);
         if (fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(0)))
             scTreasureIsleSetSpikyRock(TreasureIsleChestsSpikyRocks, 0);
         if (fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(1)))
@@ -675,8 +737,9 @@ Sint32 scInit(void)
         sySetTickEvent(scTreasureIsleCycleWaterColors, EVENT_PASS_TICK);
         fdTightropePlace(0, ACTOR_TIGHTROPE_POST_A, ACTOR_TIGHTROPE_POST_B);
         if (fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_PILLAR_MOVED))
-            fdActorSetPos(
-                ACTOR_STONE_PILLAR, SPIKY_ROCKS_PILLAR_MOVED_X, SPIKY_ROCKS_PILLAR_MOVED_Z);
+            fdActorSetPos(ACTOR_STONE_PILLAR,
+                          SPIKY_ROCKS_PILLAR_MOVED_X,
+                          SPIKY_ROCKS_PILLAR_MOVED_Z);
         if (fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0)))
             scTreasureIsleSetSpikyRock(TreasureIsleSpikyRocksRoomRocks, 0);
         if (fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(1)))
@@ -687,13 +750,21 @@ Sint32 scInit(void)
     if (MainRoutineStateWork.next == SCENE_TREASURE_ISLE_GALE)
     {
         if (fdScriptGetFlag(FLAG_TREASURE_ISLE_GALE_ROOM_PILLAR_MOVED))
-            fdActorSetPos(
-                ACTOR_GALE_ROOM_PILLAR, GALE_ROOM_PILLAR_MOVED_X, GALE_ROOM_PILLAR_MOVED_Z);
-        fdTightropePlace(0, ACTOR_GALE_ROOM_TIGHTROPE_POST_A, ACTOR_GALE_ROOM_TIGHTROPE_POST_B);
-        fdTightropePlace(1, ACTOR_GALE_ROOM_TIGHTROPE_POST_C, ACTOR_GALE_ROOM_TIGHTROPE_POST_D);
-        fdTightropePlace(2, ACTOR_GALE_ROOM_TIGHTROPE_POST_E, ACTOR_GALE_ROOM_TIGHTROPE_POST_F);
+            fdActorSetPos(ACTOR_GALE_ROOM_PILLAR,
+                          GALE_ROOM_PILLAR_MOVED_X,
+                          GALE_ROOM_PILLAR_MOVED_Z);
+        fdTightropePlace(0,
+                         ACTOR_GALE_ROOM_TIGHTROPE_POST_A,
+                         ACTOR_GALE_ROOM_TIGHTROPE_POST_B);
+        fdTightropePlace(1,
+                         ACTOR_GALE_ROOM_TIGHTROPE_POST_C,
+                         ACTOR_GALE_ROOM_TIGHTROPE_POST_D);
+        fdTightropePlace(2,
+                         ACTOR_GALE_ROOM_TIGHTROPE_POST_E,
+                         ACTOR_GALE_ROOM_TIGHTROPE_POST_F);
         for (i = 0; i <= ACTOR_LAST_BOULDER - ACTOR_FIRST_BOULDER; i++)
-            ((FIELD_SPR *)fdActorGet(i + ACTOR_FIRST_BOULDER)->sprite)->shadowPriority = 3;
+            ((FIELD_SPR *)fdActorGet(i + ACTOR_FIRST_BOULDER)->sprite)
+                ->shadowPriority = 3;
     }
     return 0;
 }
@@ -703,9 +774,10 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Walking towards a gap from one of its jump metatiles, Felix jumps two metatiles across it if
-// there is ground to land on: in the chests' room from metatile (18, 11) east, in the spiky
-// rocks' room from metatile (43, 15) north or east, and in Gale's room across a standing boulder.
+// Walking towards a gap from one of its jump metatiles, Felix jumps two
+// metatiles across it if there is ground to land on: in the chests' room from
+// metatile (18, 11) east, in the spiky rocks' room from metatile (43, 15) north
+// or east, and in Gale's room across a standing boulder.
 void scTreasureIsleJumpForward(void)
 {
     fdTryJumpForward();
@@ -957,8 +1029,12 @@ CUE TreasureIsleEntranceCues[] = {
     {CUE_EXIT, MIDDLE_ALCOVE, CONDITION_ALWAYS, MIDDLE_ALCOVE},
     {CUE_EXIT, HALL_EAST_DOORWAY, CONDITION_ALWAYS, HALL_EAST_DOORWAY},
     {CUE_EXIT, EAST_ALCOVE, CONDITION_ALWAYS, EAST_ALCOVE},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, TREASURE_ISLE_ENTRANCE_TO_TREASURE_ISLE_CHESTS},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
+    {CUE_EXIT,
+     8, CONDITION_ALWAYS,
+     TREASURE_ISLE_ENTRANCE_TO_TREASURE_ISLE_CHESTS},
+    {CUE_PUSHED,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
      ACTOR_MIDDLE_DOORWAY_PILLAR, FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(0),
      SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
@@ -972,13 +1048,25 @@ CUE TreasureIsleEntranceCues[] = {
 };
 
 CUE TreasureIsleChestsCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_ENTRANCE},
+    {CUE_EXIT,
+     1, CONDITION_ALWAYS,
+     TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_ENTRANCE},
     {CUE_EXIT, CHESTS_ROOM_WEST_PATH, CONDITION_ALWAYS, CHESTS_ROOM_WEST_PATH},
-    {CUE_EXIT, CHESTS_ROOM_EAST_CAVE_MOUTH, CONDITION_ALWAYS, CHESTS_ROOM_EAST_CAVE_MOUTH},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_SPIKY_ROCKS_EAST},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_SPIKY_ROCKS_WEST},
-    {CUE_STEP, CUE_BUTTON, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIslePressChestsRoomButton)},
-    {CUE_STEP, CUE_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIsleRaiseLastSpikyRock)},
+    {CUE_EXIT,
+     CHESTS_ROOM_EAST_CAVE_MOUTH, CONDITION_ALWAYS,
+     CHESTS_ROOM_EAST_CAVE_MOUTH},
+    {CUE_EXIT,
+     4, CONDITION_ALWAYS,
+     TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_SPIKY_ROCKS_EAST},
+    {CUE_EXIT,
+     5, CONDITION_ALWAYS,
+     TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_SPIKY_ROCKS_WEST},
+    {CUE_STEP,
+     CUE_BUTTON, CONDITION_ALWAYS,
+     SCRIPT_REF(scTreasureIslePressChestsRoomButton)},
+    {CUE_STEP,
+     CUE_SWITCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scTreasureIsleRaiseLastSpikyRock)},
     {STEP_CUE_WALKING_INTO(FACING_EAST),
      CUE_JUMP, CONDITION_ALWAYS,
      SCRIPT_REF(scTreasureIsleJumpForward)},
@@ -1007,17 +1095,25 @@ CUE TreasureIsleChestsCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
      ACTOR_SECOND_STONE_PILLAR, CONDITION_ALWAYS,
      SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
+    {CUE_PUSHED,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
     {CUE_TABLE_END},
 };
 
 CUE TreasureIsleSpikyRocksCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, TREASURE_ISLE_SPIKY_ROCKS_TO_TREASURE_ISLE_CHESTS_EAST},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, TREASURE_ISLE_SPIKY_ROCKS_TO_TREASURE_ISLE_CHESTS_WEST},
+    {CUE_EXIT,
+     1, CONDITION_ALWAYS,
+     TREASURE_ISLE_SPIKY_ROCKS_TO_TREASURE_ISLE_CHESTS_EAST},
+    {CUE_EXIT,
+     2, CONDITION_ALWAYS,
+     TREASURE_ISLE_SPIKY_ROCKS_TO_TREASURE_ISLE_CHESTS_WEST},
     {CUE_EXIT,
      SPIKY_ROCKS_ROOM_EAST_CAVE_MOUTH, CONDITION_ALWAYS,
      SPIKY_ROCKS_ROOM_EAST_CAVE_MOUTH},
-    {CUE_EXIT, SPIKY_ROCKS_ROOM_WEST_PATH, CONDITION_ALWAYS, SPIKY_ROCKS_ROOM_WEST_PATH},
+    {CUE_EXIT,
+     SPIKY_ROCKS_ROOM_WEST_PATH, CONDITION_ALWAYS,
+     SPIKY_ROCKS_ROOM_WEST_PATH},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      5, CONDITION_ALWAYS,
      TREASURE_ISLE_SPIKY_ROCKS_TO_TREASURE_ISLE_GALE},
@@ -1027,7 +1123,9 @@ CUE TreasureIsleSpikyRocksCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_EAST),
      CUE_JUMP, CONDITION_ALWAYS,
      SCRIPT_REF(scTreasureIsleJumpForward)},
-    {CUE_STEP, CUE_BUTTON, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIslePressSpikyRocksRoomButton)},
+    {CUE_STEP,
+     CUE_BUTTON, CONDITION_ALWAYS,
+     SCRIPT_REF(scTreasureIslePressSpikyRocksRoomButton)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_GRIND, PSYNERGY_PHASE_ACTS),
      SPIKY_ROCKS_FIRST_ROCK_METATILE, IF_FLAG_SET(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0)),
      SCRIPT_REF(scTreasureIsleGrindSpikyRock)},
@@ -1042,21 +1140,30 @@ CUE TreasureIsleSpikyRocksCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
      ACTOR_STONE_PILLAR, FLAG_TREASURE_ISLE_SPIKY_ROCKS_PILLAR_MOVED,
      SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
+    {CUE_PUSHED,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
     {CUE_TABLE_END},
 };
 
-// Gale's room: its exits, the jumps between the pillar tops and boulders while each boulder stands,
-// Gale, the stone pillar Move pushes and the boulders Lift raises.
+// Gale's room: its exits, the jumps between the pillar tops and boulders while
+// each boulder stands, Gale, the stone pillar Move pushes and the boulders Lift
+// raises.
 CUE TreasureIsleGaleCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      1, CONDITION_ALWAYS,
      TREASURE_ISLE_GALE_TO_TREASURE_ISLE_SPIKY_ROCKS},
-    {CUE_EXIT, GALE_ROOM_PILLAR_DOORWAY, CONDITION_ALWAYS, GALE_ROOM_PILLAR_DOORWAY},
+    {CUE_EXIT,
+     GALE_ROOM_PILLAR_DOORWAY, CONDITION_ALWAYS,
+     GALE_ROOM_PILLAR_DOORWAY},
     {CUE_EXIT, GALE_ROOM_EAST_PATH, CONDITION_ALWAYS, GALE_ROOM_EAST_PATH},
-    {CUE_EXIT, GALE_ROOM_CHEST_DOORWAY, CONDITION_ALWAYS, GALE_ROOM_CHEST_DOORWAY},
+    {CUE_EXIT,
+     GALE_ROOM_CHEST_DOORWAY, CONDITION_ALWAYS,
+     GALE_ROOM_CHEST_DOORWAY},
     {CUE_EXIT, GALE_ROOM_WEST_PATH, CONDITION_ALWAYS, GALE_ROOM_WEST_PATH},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, TREASURE_ISLE_GALE_TO_TREASURE_ISLE_GUARDIAN},
+    {CUE_EXIT,
+     6, CONDITION_ALWAYS,
+     TREASURE_ISLE_GALE_TO_TREASURE_ISLE_GUARDIAN},
     {STEP_CUE_WALKING_INTO(FACING_WEST),
      CUE_FIRST_BOULDER_JUMP, FLAG_TREASURE_ISLE_BOULDER_LIFTED(0),
      SCRIPT_REF(scTreasureIsleJumpForward)},
@@ -1104,11 +1211,15 @@ CUE TreasureIsleGaleCues[] = {
      CUE_FIRST_BOULDER_JUMP + 11,
      FLAG_TREASURE_ISLE_BOULDER_LIFTED(5),
      SCRIPT_REF(scTreasureIsleJumpForward)},
-    {GALE_TALK_CUE, ACTOR_GALE, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIsleFightGale)},
+    {GALE_TALK_CUE,
+     ACTOR_GALE, CONDITION_ALWAYS,
+     SCRIPT_REF(scTreasureIsleFightGale)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
      ACTOR_GALE_ROOM_PILLAR, FLAG_TREASURE_ISLE_GALE_ROOM_PILLAR_MOVED,
      SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
+    {CUE_PUSHED,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
     {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
      ACTOR_FIRST_BOULDER, FLAG_TREASURE_ISLE_BOULDER_LIFTED(0),
      SCRIPT_REF(scTreasureIsleLiftSouthRowEastBoulder)},
@@ -1143,13 +1254,19 @@ CUE TreasureIsleGaleCues[] = {
 };
 
 CUE TreasureIsleGuardianCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, TREASURE_ISLE_GUARDIAN_TO_TREASURE_ISLE_GALE},
+    {CUE_EXIT,
+     1, CONDITION_ALWAYS,
+     TREASURE_ISLE_GUARDIAN_TO_TREASURE_ISLE_GALE},
     {CUE_EXIT, GUARDIAN_ROOM_DOORWAY, CONDITION_ALWAYS, GUARDIAN_ROOM_DOORWAY},
-    {CUE_EXIT, STAR_MAGICIAN_CHAMBER_PATH, CONDITION_ALWAYS, STAR_MAGICIAN_CHAMBER_PATH},
+    {CUE_EXIT,
+     STAR_MAGICIAN_CHAMBER_PATH, CONDITION_ALWAYS,
+     STAR_MAGICIAN_CHAMBER_PATH},
     {CUE_STEP,
      CUE_BEFORE_STAR_MAGICIAN, FLAG_STAR_MAGICIAN_BEATEN,
      SCRIPT_REF(scTreasureIsleMeetStarMagician)},
-    {CUE_TALK, ACTOR_VENUS_DJINNI, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIsleVenusDjinniJoins)},
+    {CUE_TALK,
+     ACTOR_VENUS_DJINNI, CONDITION_ALWAYS,
+     SCRIPT_REF(scTreasureIsleVenusDjinniJoins)},
     {CUE_TABLE_END},
 };
 

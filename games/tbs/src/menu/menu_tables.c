@@ -1,20 +1,23 @@
-// The menu tables: cursor bobbing, sort orders, highlight widths and resource ids. None of these is
-// const: the code that reads them declares them without it.
+// The menu tables: cursor bobbing, sort orders, highlight widths and resource
+// ids. None of these is const: the code that reads them declares them without
+// it.
 
 #include "field/field.h"
 #include "game/item.h"
 #include "menu/menu.h"
 
-// The hand cursor's bobbing offsets in pixels, which mnCursorPos adds to its x at step (TickCount
-// >> 1) & 7; the ninth entry is never read.
+// The hand cursor's bobbing offsets in pixels, which mnCursorPos adds to its x
+// at step (TickCount >> 1) & 7; the ninth entry is never read.
 Uint8 MenuCursorBobX[9] = {0, 1, 1, 2, 2, 1, 1, 0, 0};
-// The same for y: in the cursor's 8-bit OAM y, -1 and -2 wrap to one and two pixels up.
+// The same for y: in the cursor's 8-bit OAM y, -1 and -2 wrap to one and two
+// pixels up.
 Uint8 MenuCursorBobY[9] = {0, -1, -1, -2, -2, -1, -1, 0, 0};
 
-// The item menu's sort orders (LIST_SORT, mnCopyListOrder): one item type per byte, with
-// LIST_ORDER_EQUIPPED for only the equipped items of that type, ending with LIST_ORDER_END. Every
-// order also lists the item type between ITEM_TYPE_PSYNERGY and ITEM_TYPE_RING, which no item has
-// and no ITEM_TYPE enumerator names.
+// The item menu's sort orders (LIST_SORT, mnCopyListOrder): one item type per
+// byte, with LIST_ORDER_EQUIPPED for only the equipped items of that type,
+// ending with LIST_ORDER_END. Every order also lists the item type between
+// ITEM_TYPE_PSYNERGY and ITEM_TYPE_RING, which no item has and no ITEM_TYPE
+// enumerator names.
 // clang-format off
 // LIST_SORT_ITEMS_FIRST: the items that are not equipment first.
 Uint8 MenuListOrderItemsFirst[11] = {
@@ -63,8 +66,8 @@ Sint32 ItemMenuCommandColumnXTable[6] = {
 // clang-format on
 #endif
 
-// The width in tiles of the Status screen's highlight on each status row (Down, Poison, Venom,
-// Curse and Haunt).
+// The width in tiles of the Status screen's highlight on each status row (Down,
+// Poison, Venom, Curse and Haunt).
 #if LANGUAGE == LANGUAGE_JAPANESE
 Uint8 StatusScreenCursorWidths[5] = {9, 4, 6, 5, 7};
 #elif LANGUAGE == LANGUAGE_GERMAN
@@ -73,7 +76,9 @@ Uint8 StatusScreenCursorWidths[5] = {7, 5, 7, 6, 5};
 Uint8 StatusScreenCursorWidths[5] = {6, 7, 7, 6, 6};
 #endif
 
-// The sprites of the four Djinn DjinnFigures shows: a Venus, a Mercury, a Mars and a Jupiter
-// Djinni.
-Sint32 DjinnFiguresSpriteIds[4] = {
-    SPRITE_VENUS_DJINNI, SPRITE_MERCURY_DJINNI, SPRITE_MARS_DJINNI, SPRITE_JUPITER_DJINNI};
+// The sprites of the four Djinn DjinnFigures shows: a Venus, a Mercury, a Mars
+// and a Jupiter Djinni.
+Sint32 DjinnFiguresSpriteIds[4] = {SPRITE_VENUS_DJINNI,
+                                   SPRITE_MERCURY_DJINNI,
+                                   SPRITE_MARS_DJINNI,
+                                   SPRITE_JUPITER_DJINNI};

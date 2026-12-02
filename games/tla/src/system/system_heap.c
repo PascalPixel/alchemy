@@ -1,7 +1,7 @@
 // The heap: its two bump allocators and heap slots. Part of system.c.
 
-// Empties the heap: clears the heap slots (both pool pointers and every slot) and sets the pools'
-// next addresses to IwramHeap and EwramHeap.
+// Empties the heap: clears the heap slots (both pool pointers and every slot)
+// and sets the pools' next addresses to IwramHeap and EwramHeap.
 void syHeapInit(void)
 {
     HEAP_SLOTS *state = RamHeapSlots;
@@ -20,7 +20,8 @@ Sint32 syHeapGetRemainingIWRAM(void)
     return (Sint32)IwramSoundMixWorkspace - (Sint32)state->nextIwram;
 }
 
-// Returns the EWRAM bytes left to allocate, up to the end of EWRAM. Nothing calls it or its stub.
+// Returns the EWRAM bytes left to allocate, up to the end of EWRAM. Nothing
+// calls it or its stub.
 Sint32 syHeapGetRemainingEWRAM(void)
 {
     HEAP_SLOTS *state = RamHeapSlots;
@@ -28,8 +29,8 @@ Sint32 syHeapGetRemainingEWRAM(void)
     return EWRAM_END - (Sint32)state->nextEwram;
 }
 
-// Returns heap slot `slot`'s block, first allocating `size` bytes for it (rounded up to words),
-// from IWRAM when they fit and EWRAM otherwise.
+// Returns heap slot `slot`'s block, first allocating `size` bytes for it
+// (rounded up to words), from IWRAM when they fit and EWRAM otherwise.
 void *syHeapSlotAllocate(Sint32 slot, Sint32 size)
 {
     HEAP_SLOTS *state;
@@ -66,8 +67,8 @@ void *syHeapSlotAllocate(Sint32 slot, Sint32 size)
     return (void *)block;
 }
 
-// As syHeapSlotAllocate, but tries EWRAM first, for blocks that need room more than speed: the
-// battle, shop and save state, among others.
+// As syHeapSlotAllocate, but tries EWRAM first, for blocks that need room more
+// than speed: the battle, shop and save state, among others.
 void *syHeapSlotAllocateEWRAM(Sint32 slot, Sint32 size)
 {
     HEAP_SLOTS *state;
@@ -104,7 +105,8 @@ void *syHeapSlotAllocateEWRAM(Sint32 slot, Sint32 size)
     return (void *)block;
 }
 
-// Fills the free space of both heaps, from each pool's next address to its end, with `value`.
+// Fills the free space of both heaps, from each pool's next address to its end,
+// with `value`.
 void syHeapFillFreeWords(Uint32 value)
 {
     HEAP_SLOTS *state = RamHeapSlots;
@@ -116,8 +118,8 @@ void syHeapFillFreeWords(Uint32 value)
     syWordsFillEntry((void *)addr, (Uint32)EWRAM_END - addr, value);
 }
 
-// Allocates `size` bytes (rounded up to words) with no heap slot, from IWRAM when they fit and
-// EWRAM otherwise, and advances that pool's next address.
+// Allocates `size` bytes (rounded up to words) with no heap slot, from IWRAM
+// when they fit and EWRAM otherwise, and advances that pool's next address.
 void *syHeapAllocate(Sint32 size)
 {
     HEAP_SLOTS *state = RamHeapSlots;
@@ -150,8 +152,8 @@ void *syHeapAllocate(Sint32 size)
     return (void *)addr;
 }
 
-// As syHeapAllocate, but tries EWRAM first. Called mostly by the battle engine and the credits for
-// buffers too large to want IWRAM.
+// As syHeapAllocate, but tries EWRAM first. Called mostly by the battle engine
+// and the credits for buffers too large to want IWRAM.
 void *syHeapAllocateEWRAM(Sint32 size)
 {
     HEAP_SLOTS *state = RamHeapSlots;

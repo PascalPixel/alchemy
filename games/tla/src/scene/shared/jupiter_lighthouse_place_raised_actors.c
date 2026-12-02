@@ -1,9 +1,9 @@
 #include "scene/jupiter_lighthouse_aerie.h"
 
-// Puts the aerie's two angels and the well's lid where the archers' arrows left them
-// (FLAG_JUPITER_LIGHTHOUSE_LEFT_ANGEL_SHOT and its right twin): each shot angel and its archer
-// glow, the angel rises and its side of the lid lifts; with both, the angels and the lid float over
-// the well.
+// Puts the aerie's two angels and the well's lid where the archers' arrows left
+// them (FLAG_JUPITER_LIGHTHOUSE_LEFT_ANGEL_SHOT and its right twin): each shot
+// angel and its archer glow, the angel rises and its side of the lid lifts;
+// with both, the angels and the lid float over the well.
 void scJupiterLighthousePlaceRaisedActors(void)
 {
     ACTOR     *leftAngel  = fdActorGet(ACTOR_LEFT_ANGEL);
@@ -32,8 +32,10 @@ void scJupiterLighthousePlaceRaisedActors(void)
         }
         lid->x.fixed     -= ANGEL_RISE_TICKS * (toFIXED(1) / 25);
         sprite->rotation += TRIG_TURN / 32;
-        fdActorSetSpriteColorMode(fdActorGet(ACTOR_LEFT_ANGEL), SPRITE_COLOR_GBR);
-        fdActorSetSpriteColorMode(fdActorGet(ACTOR_LEFT_ARCHER), SPRITE_COLOR_GBR);
+        fdActorSetSpriteColorMode(fdActorGet(ACTOR_LEFT_ANGEL),
+                                  SPRITE_COLOR_GBR);
+        fdActorSetSpriteColorMode(fdActorGet(ACTOR_LEFT_ARCHER),
+                                  SPRITE_COLOR_GBR);
     }
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_RIGHT_ANGEL_SHOT))
     {
@@ -45,8 +47,10 @@ void scJupiterLighthousePlaceRaisedActors(void)
         }
         lid->x.fixed     += ANGEL_RISE_TICKS * (toFIXED(1) / 25);
         sprite->rotation -= TRIG_TURN / 32;
-        fdActorSetSpriteColorMode(fdActorGet(ACTOR_RIGHT_ANGEL), SPRITE_COLOR_GBR);
-        fdActorSetSpriteColorMode(fdActorGet(ACTOR_RIGHT_ARCHER), SPRITE_COLOR_GBR);
+        fdActorSetSpriteColorMode(fdActorGet(ACTOR_RIGHT_ANGEL),
+                                  SPRITE_COLOR_GBR);
+        fdActorSetSpriteColorMode(fdActorGet(ACTOR_RIGHT_ARCHER),
+                                  SPRITE_COLOR_GBR);
     }
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_LEFT_ANGEL_SHOT)
         && fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_RIGHT_ANGEL_SHOT))
@@ -54,7 +58,8 @@ void scJupiterLighthousePlaceRaisedActors(void)
         leftAngel->y.fixed  += LID_LIFT_TICKS * (toFIXED(1) / 10);
         rightAngel->y.fixed += LID_LIFT_TICKS * (toFIXED(1) / 10);
         {
-            FIXED step = ANGEL_RISE_TICKS * (toFIXED(3) / 100) + LID_LIFT_TICKS * (toFIXED(1) / 10);
+            FIXED step    = ANGEL_RISE_TICKS * (toFIXED(3) / 100)
+                          + LID_LIFT_TICKS * (toFIXED(1) / 10);
 
             lid->y.fixed += step;
         }

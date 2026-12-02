@@ -1,53 +1,58 @@
-// The sound driver's core: its start-up and sound mode, stopping and fading the music players, the
-// four CGB channels, the track controls (tempo, volume, pitch, pan and modulation) and the songs'
-// extended commands.
+// The sound driver's core: its start-up and sound mode, stopping and fading the
+// music players, the four CGB channels, the track controls (tempo, volume,
+// pitch, pan and modulation) and the songs' extended commands.
 
 #include "types.h"
 #include "sdk/sound_driver.h"
 #include "system/definitions.h"
 
-// Detaches a note through the jump table entry installed by the driver (RealClearChain).
+// Detaches a note through the jump table entry installed by the driver
+// (RealClearChain).
 void ClearChain(struct SoundChannel *note)
 {
     MPLAY_FUNC_CAST(void (*)(struct SoundChannel *),
                     RamMPlayJumpTable[MPLAY_JUMP_CLEAR_CHAIN])(note);
 }
 
-// Clears a 64-byte music player or track prefix through the driver's jump table (SoundMainBTM).
-// Called by MPlayOpen and m4aMPlayImmInit.
+// Clears a 64-byte music player or track prefix through the driver's jump table
+// (SoundMainBTM). Called by MPlayOpen and m4aMPlayImmInit.
 void Clear64byte(void *block)
 {
-    MPLAY_FUNC_CAST(void (*)(void *), RamMPlayJumpTable[MPLAY_JUMP_CLEAR_64BYTE])(block);
+    MPLAY_FUNC_CAST(void (*)(void *),
+                    RamMPlayJumpTable[MPLAY_JUMP_CLEAR_64BYTE])(block);
 }
 
-// The VBlank rate in ten-thousandths of a hertz (SOUND_RATE_E4_UNIT): 59.7275 Frames a second.
+// The VBlank rate in ten-thousandths of a hertz (SOUND_RATE_E4_UNIT): 59.7275
+// Frames a second.
 #define SOUND_VBLANK_RATE_E4 597275
 #define SOUND_RATE_E4_UNIT   10000
 
-// The PCM notes and volume SoundInit starts with, until m4aSoundInit sets the game's mode: 8 notes
-// at full volume.
+// The PCM notes and volume SoundInit starts with, until m4aSoundInit sets the
+// game's mode: 8 notes at full volume.
 enum
 {
     SOUND_INITIAL_PCM_NOTE_COUNT = 8,
     SOUND_PCM_VOLUME_MAX         = 15
 };
 
-// What m4aSoundVSyncOff adds to the work's ident while the FIFO transfers are stopped, so that
-// nothing else takes the driver until m4aSoundVSyncOn.
+// What m4aSoundVSyncOff adds to the work's ident while the FIFO transfers are
+// stopped, so that nothing else takes the driver until m4aSoundVSyncOn.
 enum
 {
     SOUND_IDENT_VSYNC_OFF = 10
 };
 
 // A sound FIFO DMA's control word while it feeds its FIFO at each request.
-#define SOUND_DMA_REPEATING     (DMA_REPEAT << 16)
-// Rearms a sound FIFO's DMA for four words at once, not repeated, which leaves it stopped.
-#define SOUND_DMA_LAST_TRANSFER ((DMA_ENABLE | DMA_32BIT | DMA_DEST_FIXED) << 16 | 4)
+#define SOUND_DMA_REPEATING (DMA_REPEAT << 16)
+// Rearms a sound FIFO's DMA for four words at once, not repeated, which leaves
+// it stopped.
+#define SOUND_DMA_LAST_TRANSFER                                                \
+    ((DMA_ENABLE | DMA_32BIT | DMA_DEST_FIXED) << 16 | 4)
 
-// Resets the sound hardware, clears the whole sound work block and installs the default PCM driver:
-// stores `work` in SOUND_INFO_PTR, points the FIFO DMAs at its two buffers, fills in the driver
-// callbacks and command table, sets the default rate and finally sets the work's ident to
-// ID_NUMBER.
+// Resets the sound hardware, clears the whole sound work block and installs the
+// default PCM driver: stores `work` in SOUND_INFO_PTR, points the FIFO DMAs at
+// its two buffers, fills in the driver callbacks and command table, sets the
+// default rate and finally sets the work's ident to ID_NUMBER.
 void SoundInit(struct SoundInfo *work)
 {
     u32 zero;
@@ -60,16 +65,21 @@ void SoundInit(struct SoundInfo *work)
     REG_DMA1CNT_H  = DMA_32BIT;
     REG_DMA2CNT_H  = DMA_32BIT;
     REG_SOUNDCNT_X = SOUNDCNT_X_ENABLE | SOUNDCNT_X_ALL_TONES_ON;
-    REG_SOUNDCNT_H = SOUND_B_FIFO_RESET | SOUND_B_TIMER_0 | SOUND_B_LEFT_OUTPUT | SOUND_A_FIFO_RESET
-                   | SOUND_A_TIMER_0 | SOUND_A_RIGHT_OUTPUT | SOUND_ALL_MIX_FULL;
-    REG_SOUNDBIAS_H = (REG_SOUNDBIAS_H & SOUNDBIAS_H_LEVEL) | SOUNDBIAS_H_RESOLUTION_8BIT;
-    REG_DMA1SAD     = (u32)work->buffers[0];
-    REG_DMA1DAD     = (u32)&REG_FIFO_A;
-    REG_DMA2SAD     = (u32)work->buffers[1];
-    REG_DMA2DAD     = (u32)&REG_FIFO_B;
-    SOUND_INFO_PTR  = work;
-    zero            = 0;
-    BiosCpuSet(&zero, work, CPU_SET_SRC_FIXED | CPU_SET_32BIT | sizeof(struct SoundInfo) / 4);
+    REG_SOUNDCNT_H = SOUND_B_FIFO_RESET | SOUND_B_TIMER_0 | SOUND_B_LEFT_OUTPUT
+                   | SOUND_A_FIFO_RESET | SOUND_A_TIMER_0 | SOUND_A_RIGHT_OUTPUT
+                   | SOUND_ALL_MIX_FULL;
+    REG_SOUNDBIAS_H =
+        (REG_SOUNDBIAS_H & SOUNDBIAS_H_LEVEL) | SOUNDBIAS_H_RESOLUTION_8BIT;
+    REG_DMA1SAD    = (u32)work->buffers[0];
+    REG_DMA1DAD    = (u32)&REG_FIFO_A;
+    REG_DMA2SAD    = (u32)work->buffers[1];
+    REG_DMA2DAD    = (u32)&REG_FIFO_B;
+    SOUND_INFO_PTR = work;
+    zero           = 0;
+    BiosCpuSet(&zero,
+               work,
+               CPU_SET_SRC_FIXED | CPU_SET_32BIT
+                   | sizeof(struct SoundInfo) / 4);
     work->pcmNoteCount        = SOUND_INITIAL_PCM_NOTE_COUNT;
     work->volume              = SOUND_PCM_VOLUME_MAX;
     work->noteOn              = ply_note;
@@ -79,34 +89,37 @@ void SoundInit(struct SoundInfo *work)
     work->externalVolumePitch = DummyFunc;
     MPlayJumpTableCopy(RamMPlayJumpTable);
     work->commands = RamMPlayJumpTable;
-    // Rate 4 (224 samples a frame, 13379 a second) until m4aSoundInit sets the game's mode.
+    // Rate 4 (224 samples a frame, 13379 a second) until m4aSoundInit sets the
+    // game's mode.
     SampleFreqSet(SOUND_MODE_FREQ_INITIAL);
     work->ident = ID_NUMBER;
 }
 
-// Sets the PCM rate in samples a frame (`mode` bits 16 to 19 pick a PcmSamplesPerVBlankTable entry)
-// and the rates derived from it, and Timer 0's reload, starting it as the last line is drawn.
+// Sets the PCM rate in samples a frame (`mode` bits 16 to 19 pick a
+// PcmSamplesPerVBlankTable entry) and the rates derived from it, and Timer 0's
+// reload, starting it as the last line is drawn.
 void SampleFreqSet(u32 mode)
 {
     struct SoundInfo *work = SOUND_INFO_PTR;
     u32               pcmSamplesPerVBlank;
     volatile u16     *timer;
 
-    mode                      = (mode & SOUND_MODE_FREQ) >> SOUND_MODE_FREQ_SHIFT;
-    work->rate                = mode;
-    pcmSamplesPerVBlank       = PcmSamplesPerVBlankTable[mode - 1];
+    mode                = (mode & SOUND_MODE_FREQ) >> SOUND_MODE_FREQ_SHIFT;
+    work->rate          = mode;
+    pcmSamplesPerVBlank = PcmSamplesPerVBlankTable[mode - 1];
     work->pcmSamplesPerVBlank = pcmSamplesPerVBlank;
-    // Frames the DMA plays before the buffer wraps, and the sample rate in hertz (rounded), and
-    // half its reciprocal in 24-bit fixed point
-    work->transferPeriod      = __divsi3(SOUND_PCM_BUFFER_SIZE, pcmSamplesPerVBlank);
-    work->outputRate = __divsi3(SOUND_VBLANK_RATE_E4 * pcmSamplesPerVBlank + SOUND_RATE_E4_UNIT / 2,
-                                SOUND_RATE_E4_UNIT);
-    work->rateStep   = (__divsi3(SOUND_RATE_STEP_ONE, work->outputRate) + 1) >> 1;
-    // Timer 0 counts the CPU cycles of one sample: it overflows, and the FIFOs take their next
-    // sample, pcmSamplesPerVBlank times a frame.
-    REG_TM0CNT_H     = 0;
-    timer            = &REG_TM0CNT_L;
-    *timer           = -__divsi3(SOUND_CYCLES_PER_VBLANK, pcmSamplesPerVBlank);
+    // Frames the DMA plays before the buffer wraps, and the sample rate in
+    // hertz (rounded), and half its reciprocal in 24-bit fixed point
+    work->transferPeriod = __divsi3(SOUND_PCM_BUFFER_SIZE, pcmSamplesPerVBlank);
+    work->outputRate     = __divsi3(SOUND_VBLANK_RATE_E4 * pcmSamplesPerVBlank
+                                        + SOUND_RATE_E4_UNIT / 2,
+                                    SOUND_RATE_E4_UNIT);
+    work->rateStep = (__divsi3(SOUND_RATE_STEP_ONE, work->outputRate) + 1) >> 1;
+    // Timer 0 counts the CPU cycles of one sample: it overflows, and the FIFOs
+    // take their next sample, pcmSamplesPerVBlank times a frame.
+    REG_TM0CNT_H   = 0;
+    timer          = &REG_TM0CNT_L;
+    *timer         = -__divsi3(SOUND_CYCLES_PER_VBLANK, pcmSamplesPerVBlank);
     m4aSoundVSyncOn();
     // Wait out the last line drawn if it has begun, then for it to begin anew.
     while (*(volatile u8 *)&REG_VCOUNT == DISPLAY_HEIGHT - 1)
@@ -116,8 +129,8 @@ void SampleFreqSet(u32 mode)
     REG_TM0CNT_H = TIMER_ENABLE;
 }
 
-// Applies the reverb, channel-count, volume, bias and sample-rate fields of `mode` to the sound
-// work, with its ident raised.
+// Applies the reverb, channel-count, volume, bias and sample-rate fields of
+// `mode` to the sound work, with its ident raised.
 void m4aSoundMode(u32 mode)
 {
     struct SoundInfo    *work = SOUND_INFO_PTR;
@@ -151,8 +164,8 @@ void m4aSoundMode(u32 mode)
     modeField = mode & SOUND_MODE_DA_BIT;
     if (modeField != 0)
     {
-        modeField = (modeField & SOUND_MODE_DA_BIT_RESOLUTION)
-                 >> (SOUND_MODE_DA_BIT_SHIFT - SOUNDBIAS_H_RESOLUTION_SHIFT);
+        modeField       = (modeField & SOUND_MODE_DA_BIT_RESOLUTION)
+                       >> (SOUND_MODE_DA_BIT_SHIFT - SOUNDBIAS_H_RESOLUTION_SHIFT);
         REG_SOUNDBIAS_H = (REG_SOUNDBIAS_H & SOUNDBIAS_H_LEVEL) | modeField;
     }
     modeField = mode & SOUND_MODE_FREQ;
@@ -164,7 +177,8 @@ void m4aSoundMode(u32 mode)
     work->ident = ID_NUMBER;
 }
 
-// Unused: silences every PCM and CGB channel with the sound work's ident raised.
+// Unused: silences every PCM and CGB channel with the sound work's ident
+// raised.
 UNUSED void SoundClear(void)
 {
     struct SoundInfo *work = SOUND_INFO_PTR;
@@ -200,15 +214,15 @@ UNUSED void SoundClear(void)
     work->ident = ID_NUMBER;
 }
 
-// Stops both FIFO transfers and clears their sample buffers, raising the work's ident by
-// SOUND_IDENT_VSYNC_OFF until m4aSoundVSyncOn.
+// Stops both FIFO transfers and clears their sample buffers, raising the work's
+// ident by SOUND_IDENT_VSYNC_OFF until m4aSoundVSyncOn.
 void m4aSoundVSyncOff(void)
 {
     struct SoundInfo *work = SOUND_INFO_PTR;
     u32               zero;
 
-    // Only a free driver, or one raised once (m4aSoundMode's), may be suspended; a suspended or
-    // uninitialized driver is left as it is.
+    // Only a free driver, or one raised once (m4aSoundMode's), may be
+    // suspended; a suspended or uninitialized driver is left as it is.
     if (work->ident - ID_NUMBER > 1)
         return;
     work->ident += SOUND_IDENT_VSYNC_OFF;
@@ -219,10 +233,13 @@ void m4aSoundVSyncOff(void)
     REG_DMA1CNT_H = DMA_32BIT;
     REG_DMA2CNT_H = DMA_32BIT;
     zero          = 0;
-    BiosCpuSet(&zero, work->buffers, CPU_SET_SRC_FIXED | CPU_SET_32BIT | sizeof(work->buffers) / 4);
+    BiosCpuSet(&zero,
+               work->buffers,
+               CPU_SET_SRC_FIXED | CPU_SET_32BIT | sizeof(work->buffers) / 4);
 }
 
-// Restarts both FIFO transfers and takes SOUND_IDENT_VSYNC_OFF back off the work's ident.
+// Restarts both FIFO transfers and takes SOUND_IDENT_VSYNC_OFF back off the
+// work's ident.
 void m4aSoundVSyncOn(void)
 {
     struct SoundInfo *work  = SOUND_INFO_PTR;
@@ -230,14 +247,17 @@ void m4aSoundVSyncOn(void)
 
     if (ident == ID_NUMBER)
         return;
-    REG_DMA1CNT_H           = DMA_ENABLE | DMA_START_SPECIAL | DMA_REPEAT | DMA_32BIT;
-    REG_DMA2CNT_H           = DMA_ENABLE | DMA_START_SPECIAL | DMA_REPEAT | DMA_32BIT;
+    REG_DMA1CNT_H = DMA_ENABLE | DMA_START_SPECIAL | DMA_REPEAT | DMA_32BIT;
+    REG_DMA2CNT_H = DMA_ENABLE | DMA_START_SPECIAL | DMA_REPEAT | DMA_32BIT;
     work->transferCountdown = 0;
     work->ident             = ident - SOUND_IDENT_VSYNC_OFF;
 }
 
-// Deactivates up to sixteen tracks and links the music player into the MPlayMain chain.
-void MPlayOpen(struct MusicPlayerInfo *player, struct MusicPlayerTrack *tracks, u8 trackCount)
+// Deactivates up to sixteen tracks and links the music player into the
+// MPlayMain chain.
+void MPlayOpen(struct MusicPlayerInfo  *player,
+               struct MusicPlayerTrack *tracks,
+               u8                       trackCount)
 {
     struct SoundInfo *work;
 
@@ -282,19 +302,20 @@ void MPlayStart(struct MusicPlayerInfo *player, const struct SongHeader *header)
     if (player->ident != ID_NUMBER)
         return;
 
-    // Preserve a higher-priority song unless the music player is idle. checkPriority is 0 for every
-    // music player (sound/music_player_table.c), so in this game a new song always replaces the one
-    // playing.
+    // Preserve a higher-priority song unless the music player is idle.
+    // checkPriority is 0 for every music player (sound/music_player_table.c),
+    // so in this game a new song always replaces the one playing.
     if (player->checkPriority != 0
-        && ((player->header != NULL && (player->tracks[0].flags & MPT_FLG_START))
+        && ((player->header != NULL
+             && (player->tracks[0].flags & MPT_FLG_START))
             || ((player->status & MUSICPLAYER_STATUS_TRACK) != 0
                 && !(player->status & MUSICPLAYER_STATUS_PAUSE)))
         && player->priority > header->priority)
         return;
 
     player->ident++;
-    // Reset song timing and fade state before assigning track streams: a tick a VBlank until the
-    // song's tempo command.
+    // Reset song timing and fade state before assigning track streams: a tick a
+    // VBlank until the song's tempo command.
     player->status     = 0;
     player->header     = header;
     player->voices     = header->voices;
@@ -330,8 +351,8 @@ void MPlayStart(struct MusicPlayerInfo *player, const struct SongHeader *header)
     player->ident = ID_NUMBER;
 }
 
-// Pauses this music player and stops all of its tracks, with its ident raised. Called by
-// m4aSongNumStop and m4aMPlayAllStop.
+// Pauses this music player and stops all of its tracks, with its ident raised.
+// Called by m4aSongNumStop and m4aMPlayAllStop.
 void m4aMPlayStop(struct MusicPlayerInfo *player)
 {
     s32                      tracksRemaining;
@@ -352,8 +373,8 @@ void m4aMPlayStop(struct MusicPlayerInfo *player)
     player->ident = ID_NUMBER;
 }
 
-// Advances a due fade step, updating active track volumes, or at the end of a fade out stops (or
-// pauses) the music player.
+// Advances a due fade step, updating active track volumes, or at the end of a
+// fade out stops (or pauses) the music player.
 void FadeOutBody(struct MusicPlayerInfo *player)
 {
     s32                      tracksRemaining;
@@ -419,15 +440,15 @@ enum
     SOUND_PAN_RIGHT = 127
 };
 
-// 1.0 in the factor (SOUND_MODULATION_ONE + modAmount) / SOUND_MODULATION_ONE by which volume
-// modulation scales a track's volume.
+// 1.0 in the factor (SOUND_MODULATION_ONE + modAmount) / SOUND_MODULATION_ONE
+// by which volume modulation scales a track's volume.
 enum
 {
     SOUND_MODULATION_ONE = 128
 };
 
-// A semitone in a track's pitch, kept in 1/256 semitone, and in its tune and bend, in 1/64, and its
-// pitch modulation, in 1/16.
+// A semitone in a track's pitch, kept in 1/256 semitone, and in its tune and
+// bend, in 1/64, and its pitch modulation, in 1/16.
 enum
 {
     SOUND_PITCH_SEMITONE      = 256,
@@ -435,16 +456,19 @@ enum
     SOUND_MODULATION_SEMITONE = 16
 };
 
-// Works out a track's volume on each speaker and its pitch again, each only when its flags ask,
-// from the song's settings, the player's controls and the vibrato.
-void TrkVolPitSet(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track)
+// Works out a track's volume on each speaker and its pitch again, each only
+// when its flags ask, from the song's settings, the player's controls and the
+// vibrato.
+void TrkVolPitSet(struct MusicPlayerInfo  *player,
+                  struct MusicPlayerTrack *track)
 {
     u32 volume;
     s32 pan;
     s32 pitch;
     s32 bend;
 
-    // Mix the volume modulation and clamped stereo pan: the song's volume times volumeScale (0 to
+    // Mix the volume modulation and clamped stereo pan: the song's volume times
+    // volumeScale (0 to
     // 64) / 32, then shared between the speakers by pan.
     if (track->flags & MPT_FLG_VOLSET)
     {
@@ -464,21 +488,23 @@ void TrkVolPitSet(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track
     // The key offsets are in semitones, fine already in 1/256.
     if (track->flags & MPT_FLG_PITSET)
     {
-        bend  = track->bend * track->bendRange;
-        pitch = (track->tune + bend) * (SOUND_PITCH_SEMITONE / SOUND_TUNE_SEMITONE)
-              + (track->keyOffsetA * SOUND_PITCH_SEMITONE)
-              + (track->keyOffsetB * SOUND_PITCH_SEMITONE) + track->fine;
+        bend = track->bend * track->bendRange;
+        pitch =
+            (track->tune + bend) * (SOUND_PITCH_SEMITONE / SOUND_TUNE_SEMITONE)
+            + (track->keyOffsetA * SOUND_PITCH_SEMITONE)
+            + (track->keyOffsetB * SOUND_PITCH_SEMITONE) + track->fine;
         if (track->modTarget == SOUND_MODULATION_PITCH)
-            pitch += track->modAmount * (SOUND_PITCH_SEMITONE / SOUND_MODULATION_SEMITONE);
+            pitch += track->modAmount
+                   * (SOUND_PITCH_SEMITONE / SOUND_MODULATION_SEMITONE);
         track->pitchHi = pitch >> 8;
         track->pitchLo = pitch;
     }
     track->flags &= ~(MPT_FLG_VOLSET | MPT_FLG_PITSET);
 }
 
-// The keys the CGB channels play: the noise channel's from its lowest, one NoiseTable entry each,
-// and the tone channels' from theirs, one CgbScaleTable entry each. A key below a channel's lowest
-// plays it.
+// The keys the CGB channels play: the noise channel's from its lowest, one
+// NoiseTable entry each, and the tone channels' from theirs, one CgbScaleTable
+// entry each. A key below a channel's lowest plays it.
 enum
 {
     CGB_NOISE_LOWEST_KEY = 21,
@@ -487,15 +513,16 @@ enum
     CGB_TONE_KEY_COUNT   = 132
 };
 
-// The tone channels' frequency values run below it: a value is it less the tone's period.
+// The tone channels' frequency values run below it: a value is it less the
+// tone's period.
 #define CGB_FREQUENCY_RANGE    2048
-// A CgbScaleTable code: its semitone's period in CgbFreqTable in the low four bits, and above them
-// the octaves to halve it.
+// A CgbScaleTable code: its semitone's period in CgbFreqTable in the low four
+// bits, and above them the octaves to halve it.
 #define CGB_SCALE_SEMITONE     0x0F
 #define CGB_SCALE_OCTAVE_SHIFT 4
 
-// Converts a key and fractional pitch to a CGB tone or noise-register value. Installed as the
-// work's cgbFrequency callback by MPlayExtender.
+// Converts a key and fractional pitch to a CGB tone or noise-register value.
+// Installed as the work's cgbFrequency callback by MPlayExtender.
 s32 MidiKeyToCgbFreq(u8 kind, u8 key, u8 fine)
 {
     s32 lowerFrequency;
@@ -514,8 +541,8 @@ s32 MidiKeyToCgbFreq(u8 kind, u8 key, u8 fine)
         return NoiseTable[key];
     }
 
-    // The highest key plays as the one below it at the finest pitch under the next, so that a key
-    // above it is always in the table.
+    // The highest key plays as the one below it at the finest pitch under the
+    // next, so that a key above it is always in the table.
     if (key < CGB_TONE_LOWEST_KEY)
     {
         fine = 0;
@@ -536,10 +563,12 @@ s32 MidiKeyToCgbFreq(u8 kind, u8 key, u8 fine)
     upperFrequency = CgbScaleTable[key + 1];
     upperFrequency = CgbFreqTable[upperFrequency & CGB_SCALE_SEMITONE]
                   >> (upperFrequency >> CGB_SCALE_OCTAVE_SHIFT);
-    return lowerFrequency + ((fine * (upperFrequency - lowerFrequency)) >> 8) + CGB_FREQUENCY_RANGE;
+    return lowerFrequency + ((fine * (upperFrequency - lowerFrequency)) >> 8)
+         + CGB_FREQUENCY_RANGE;
 }
 
-// Silences one CGB channel: restarted at volume 0, or for CGB_CHANNEL_WAVE, stopped.
+// Silences one CGB channel: restarted at volume 0, or for CGB_CHANNEL_WAVE,
+// stopped.
 void CgbOscOff(u8 channel)
 {
     switch (channel)
@@ -560,7 +589,8 @@ void CgbOscOff(u8 channel)
     }
 }
 
-// Routes a CGB note at least twice as loud on one side to that side only, returning whether it did.
+// Routes a CGB note at least twice as loud on one side to that side only,
+// returning whether it did.
 static __inline__ s32 CgbPan(struct CgbChannel *note)
 {
     u32 right = note->outRight;
@@ -594,8 +624,9 @@ enum
     SOUND_ECHO_LEVEL_ONE = 256
 };
 
-// Chooses stereo routing and derives peak and sustain levels for a CGB note, writing them into
-// `note`: peak is the two levels' sum / 16, at most CGB_LEVEL_MAX on one side; sustainLevel is peak
+// Chooses stereo routing and derives peak and sustain levels for a CGB note,
+// writing them into `note`: peak is the two levels' sum / 16, at most
+// CGB_LEVEL_MAX on one side; sustainLevel is peak
 // * sustain / 16, rounded up.
 void CgbModVol(struct CgbChannel *note)
 {
@@ -614,22 +645,23 @@ void CgbModVol(struct CgbChannel *note)
     note->panBits      &= note->channelBits;
 }
 
-// The frames in which the CGB envelopes take one step more than frames, 16 in 15: 63.7 steps a
-// second, close to the 64 a second the hardware steps its own envelopes, where one step a frame
-// would give 59.7.
+// The frames in which the CGB envelopes take one step more than frames, 16 in
+// 15: 63.7 steps a second, close to the 64 a second the hardware steps its own
+// envelopes, where one step a frame would give 59.7.
 enum
 {
     CGB_EXTRA_STEP_PERIOD = 15
 };
 
-// The envelope steps a sustained CGB note waits each time before its level is set to its sustain
-// level again.
+// The envelope steps a sustained CGB note waits each time before its level is
+// set to its sustain level again.
 enum
 {
     CGB_SUSTAIN_STEPS = 7
 };
 
-// Steps CGB note envelopes and writes changed pitch, volume and cue registers, once a VBlank.
+// Steps CGB note envelopes and writes changed pitch, volume and cue registers,
+// once a VBlank.
 void CgbSound(void)
 {
     s32                channel;
@@ -655,7 +687,8 @@ void CgbSound(void)
         if (!(note->state & SOUND_CHANNEL_SF_ON))
             continue;
 
-        // Select this channel's sweep, length, envelope and frequency registers.
+        // Select this channel's sweep, length, envelope and frequency
+        // registers.
         switch (channel)
         {
             case CGB_CHANNEL_SWEEP_SQUARE:
@@ -705,13 +738,14 @@ void CgbSound(void)
                         *sweepOrWaveControl = note->sweep;
                         // Fall through.
                     case CGB_CHANNEL_SQUARE:
-                        // NRx1: the duty, which a square voice keeps in wave, in bits 7..6 over the
-                        // length.
-                        *lengthDutyRegister = ((u32)note->wave << 6) + note->length;
+                        // NRx1: the duty, which a square voice keeps in wave,
+                        // in bits 7..6 over the length.
+                        *lengthDutyRegister =
+                            ((u32)note->wave << 6) + note->length;
                         goto init_envelope;
                     case CGB_CHANNEL_WAVE:
-                        // A new wave is written into the first bank while the second is selected,
-                        // then the first selected.
+                        // A new wave is written into the first bank while the
+                        // second is selected, then the first selected.
                         if (note->wave != note->loadedWave)
                         {
                             *sweepOrWaveControl = NR30_SECOND_BANK;
@@ -732,7 +766,8 @@ void CgbSound(void)
                         *lengthDutyRegister       = note->length;
                         *frequencyOrNoiseRegister = (u32)note->wave << 3;
                     init_envelope:
-                        // The hardware envelope counts the volume up, at the attack's pace.
+                        // The hardware envelope counts the volume up, at the
+                        // attack's pace.
                         envelopeControl = note->attack + NRX2_ENVELOPE_UP;
                         if (note->length)
                             note->cue = NRX4_LENGTH_STOP;
@@ -759,7 +794,8 @@ void CgbSound(void)
             note->state = 0;
             goto done;
         }
-        else if ((note->state & SOUND_CHANNEL_SF_STOP) && (note->state & SOUND_CHANNEL_SF_ENV))
+        else if ((note->state & SOUND_CHANNEL_SF_STOP)
+                 && (note->state & SOUND_CHANNEL_SF_ENV))
         {
             // A note let go enters its release, then its echo.
             note->state &= ~SOUND_CHANNEL_SF_ENV;
@@ -781,13 +817,15 @@ void CgbSound(void)
                 if (channel == CGB_CHANNEL_WAVE)
                     note->modified |= CGB_CHANNEL_MO_VOL;
                 CgbModVol(note);
-                if ((note->state & SOUND_CHANNEL_SF_ENV) == SOUND_CHANNEL_SF_ENV_RELEASE)
+                if ((note->state & SOUND_CHANNEL_SF_ENV)
+                    == SOUND_CHANNEL_SF_ENV_RELEASE)
                 {
                     if ((s8)--note->level <= 0)
                     {
                     echo:
-                        note->level =
-                            ((note->peak * note->echoLevel) + SOUND_ECHO_LEVEL_ONE - 1) >> 8;
+                        note->level = ((note->peak * note->echoLevel)
+                                       + SOUND_ECHO_LEVEL_ONE - 1)
+                                   >> 8;
                         if (note->level)
                         {
                             note->state    |= SOUND_CHANNEL_SF_IEC;
@@ -800,13 +838,15 @@ void CgbSound(void)
                     }
                     note->counter = note->release;
                 }
-                else if ((note->state & SOUND_CHANNEL_SF_ENV) == SOUND_CHANNEL_SF_ENV_SUSTAIN)
+                else if ((note->state & SOUND_CHANNEL_SF_ENV)
+                         == SOUND_CHANNEL_SF_ENV_SUSTAIN)
                 {
                 sustain:
                     note->level   = note->sustainLevel;
                     note->counter = CGB_SUSTAIN_STEPS;
                 }
-                else if ((note->state & SOUND_CHANNEL_SF_ENV) == SOUND_CHANNEL_SF_ENV_DECAY)
+                else if ((note->state & SOUND_CHANNEL_SF_ENV)
+                         == SOUND_CHANNEL_SF_ENV_DECAY)
                 {
                     if ((s8)--note->level <= (s8)note->sustainLevel)
                     {
@@ -860,21 +900,25 @@ void CgbSound(void)
             {
                 s32 bias = REG_SOUNDBIAS_H;
 
-                // At the sound bias's two finest resolutions the frequency is rounded to a multiple
-                // of 4 or 2.
+                // At the sound bias's two finest resolutions the frequency is
+                // rounded to a multiple of 4 or 2.
                 if (bias < SOUNDBIAS_H_RESOLUTION_8BIT)
-                    note->frequency = (note->frequency + 2) & (CGB_FREQUENCY_RANGE - 4);
+                    note->frequency =
+                        (note->frequency + 2) & (CGB_FREQUENCY_RANGE - 4);
                 else if (bias < SOUNDBIAS_H_RESOLUTION_7BIT)
-                    note->frequency = (note->frequency + 1) & (CGB_FREQUENCY_RANGE - 2);
+                    note->frequency =
+                        (note->frequency + 1) & (CGB_FREQUENCY_RANGE - 2);
             }
             if (channel != CGB_CHANNEL_NOISE)
                 *frequencyOrNoiseRegister = note->frequency;
             else
                 *frequencyOrNoiseRegister =
-                    (*frequencyOrNoiseRegister & NR43_WIDTH_7BIT) | note->frequency;
+                    (*frequencyOrNoiseRegister & NR43_WIDTH_7BIT)
+                    | note->frequency;
             // The frequency's top three bits go in the cue register's low bits.
             *triggerRegister = note->cue =
-                (note->cue & (NRX4_RESTART | NRX4_LENGTH_STOP)) + *((u8 *)&note->frequency + 1);
+                (note->cue & (NRX4_RESTART | NRX4_LENGTH_STOP))
+                + *((u8 *)&note->frequency + 1);
         }
 
         if (note->modified & CGB_CHANNEL_MO_VOL)
@@ -883,7 +927,8 @@ void CgbSound(void)
             REG_NR51 = (REG_NR51 & ~note->channelBits) | note->panBits;
             if (channel == CGB_CHANNEL_WAVE)
             {
-                // CGB_CHANNEL_WAVE has no envelope: its level maps to an NR32 volume code.
+                // CGB_CHANNEL_WAVE has no envelope: its level maps to an NR32
+                // volume code.
                 *volumeEnvelopeRegister = Cgb3Vol[note->level];
                 if (note->cue & NRX4_RESTART)
                 {
@@ -894,13 +939,15 @@ void CgbSound(void)
             }
             else
             {
-                // NRx2: the starting volume in the high nibble, the envelope below.
+                // NRx2: the starting volume in the high nibble, the envelope
+                // below.
                 envelopeControl         &= NRX2_ENVELOPE;
                 *volumeEnvelopeRegister  = (note->level << 4) + envelopeControl;
                 *triggerRegister         = note->cue | NRX4_RESTART;
-                // CGB_CHANNEL_SWEEP_SQUARE is restarted a second time unless its sweep falls (8
-                // alone is no sweep), as in pret's m4a.c.
-                if (channel == CGB_CHANNEL_SWEEP_SQUARE && !(*sweepOrWaveControl & NR10_SWEEP_DOWN))
+                // CGB_CHANNEL_SWEEP_SQUARE is restarted a second time unless
+                // its sweep falls (8 alone is no sweep), as in pret's m4a.c.
+                if (channel == CGB_CHANNEL_SWEEP_SQUARE
+                    && !(*sweepOrWaveControl & NR10_SWEEP_DOWN))
                     *triggerRegister = note->cue | NRX4_RESTART;
             }
         }
@@ -910,8 +957,8 @@ void CgbSound(void)
     }
 }
 
-// Sets the tempo multiplier (SOUND_TEMPO_SCALE_NORMAL the song's own tempo) and updates the number
-// of ticks advanced per frame.
+// Sets the tempo multiplier (SOUND_TEMPO_SCALE_NORMAL the song's own tempo) and
+// updates the number of ticks advanced per frame.
 void m4aMPlayTempoControl(struct MusicPlayerInfo *player, u16 scale)
 {
     if (player->ident == ID_NUMBER)
@@ -923,8 +970,9 @@ void m4aMPlayTempoControl(struct MusicPlayerInfo *player, u16 scale)
     }
 }
 
-// Sets the volume scale of active tracks selected by the bit mask and marks their output for
-// recalculation. `volume` runs 0 to 256 (full) and is kept as volumeScale, a quarter of it.
+// Sets the volume scale of active tracks selected by the bit mask and marks
+// their output for recalculation. `volume` runs 0 to 256 (full) and is kept as
+// volumeScale, a quarter of it.
 void m4aMPlayVolumeControl(struct MusicPlayerInfo *player, u16 mask, u16 volume)
 {
     s32                      tracksRemaining;
@@ -954,9 +1002,9 @@ void m4aMPlayVolumeControl(struct MusicPlayerInfo *player, u16 mask, u16 volume)
     player->ident = ID_NUMBER;
 }
 
-// Sets the semitone and fractional pitch offsets of selected active tracks and marks their pitch
-// for recalculation. `pitch` is in 1/256 semitone: its high byte becomes keyOffsetB and its low
-// byte fine.
+// Sets the semitone and fractional pitch offsets of selected active tracks and
+// marks their pitch for recalculation. `pitch` is in 1/256 semitone: its high
+// byte becomes keyOffsetB and its low byte fine.
 void m4aMPlayPitchControl(struct MusicPlayerInfo *player, u16 mask, s16 pitch)
 {
     s32                      tracksRemaining;
@@ -988,7 +1036,8 @@ void m4aMPlayPitchControl(struct MusicPlayerInfo *player, u16 mask, s16 pitch)
 }
 
 // Unused: sets the stereo pan offset of selected active tracks.
-UNUSED void m4aMPlayPanpotControl(struct MusicPlayerInfo *player, u16 mask, s8 pan)
+UNUSED void
+m4aMPlayPanpotControl(struct MusicPlayerInfo *player, u16 mask, s8 pan)
 {
     s32                      tracksRemaining;
     struct MusicPlayerTrack *track;
@@ -1017,8 +1066,9 @@ UNUSED void m4aMPlayPanpotControl(struct MusicPlayerInfo *player, u16 mask, s8 p
     player->ident = ID_NUMBER;
 }
 
-// Resets the LFO phase and amount, marking the affected output for recalculation. Called by
-// m4aMPlayModDepthSet and m4aMPlayLFOSpeedSet when they set 0.
+// Resets the LFO phase and amount, marking the affected output for
+// recalculation. Called by m4aMPlayModDepthSet and m4aMPlayLFOSpeedSet when
+// they set 0.
 void ClearModM(struct MusicPlayerTrack *track)
 {
     track->lfoPhase  = 0;
@@ -1029,8 +1079,11 @@ void ClearModM(struct MusicPlayerTrack *track)
         track->flags |= MPT_FLG_VOLCHG;
 }
 
-// Sets modulation depth on selected active tracks, resetting zero-depth modulation.
-void m4aMPlayModDepthSet(struct MusicPlayerInfo *player, s32 selectedTracks, s32 depthArgument)
+// Sets modulation depth on selected active tracks, resetting zero-depth
+// modulation.
+void m4aMPlayModDepthSet(struct MusicPlayerInfo *player,
+                         s32                     selectedTracks,
+                         s32                     depthArgument)
 {
     u16                      mask  = selectedTracks;
     u8                       depth = depthArgument;
@@ -1064,7 +1117,9 @@ void m4aMPlayModDepthSet(struct MusicPlayerInfo *player, s32 selectedTracks, s32
 }
 
 // Sets LFO speed on selected active tracks, resetting modulation when stopped.
-void m4aMPlayLFOSpeedSet(struct MusicPlayerInfo *player, u32 selectedTracks, u32 speedArgument)
+void m4aMPlayLFOSpeedSet(struct MusicPlayerInfo *player,
+                         u32                     selectedTracks,
+                         u32                     speedArgument)
 {
     u16                      mask  = selectedTracks;
     u8                       speed = speedArgument;
@@ -1201,14 +1256,15 @@ union WordBytes
     } part;
 };
 
-// Finishes a track through the jump table's ply_fine entry. Extended commands 0 and 3: they end the
-// track as the finish command (0xB1) does.
+// Finishes a track through the jump table's ply_fine entry. Extended commands 0
+// and 3: they end the track as the finish command (0xB1) does.
 void ply_xxx(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track)
 {
     RamMPlayJumpTable[MPLAY_JUMP_FINE](player, track);
 }
 
-// Reads an unaligned little-endian voice target address from the sequence (extended command 1).
+// Reads an unaligned little-endian voice target address from the sequence
+// (extended command 1).
 void ply_xwave(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track)
 {
     const u8       *source = track->cursor;
@@ -1257,14 +1313,16 @@ void ply_xrele(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track)
     track->cursor++;
 }
 
-// Reads each new note's echo level from the sequence (extended command 8, MPlayDef's xIECV).
+// Reads each new note's echo level from the sequence (extended command 8,
+// MPlayDef's xIECV).
 void ply_xiecv(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track)
 {
     track->echoLevel = *track->cursor;
     track->cursor++;
 }
 
-// Reads each new note's echo length from the sequence (extended command 9, MPlayDef's xIECL).
+// Reads each new note's echo length from the sequence (extended command 9,
+// MPlayDef's xIECL).
 void ply_xiecl(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track)
 {
     track->echoLength = *track->cursor;
@@ -1278,7 +1336,8 @@ void ply_xleng(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track)
     track->cursor++;
 }
 
-// Reads the voice pan or CGB sweep setting from the sequence (extended command 11).
+// Reads the voice pan or CGB sweep setting from the sequence (extended command
+// 11).
 void ply_xswee(struct MusicPlayerInfo *player, struct MusicPlayerTrack *track)
 {
     track->voice.panOrSweep = *track->cursor;

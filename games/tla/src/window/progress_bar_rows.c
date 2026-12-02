@@ -1,10 +1,10 @@
-// The saving screen's progress bar, laid out by step: its own file, between the progress bar's
-// tiles and the word-aligned tables after it.
+// The saving screen's progress bar, laid out by step: its own file, between the
+// progress bar's tiles and the word-aligned tables after it.
 
 #include "types.h"
 
-// The progress bar's tiles (progress.png), from its left end to its right: the empty bar in green,
-// the filled part in yellow.
+// The progress bar's tiles (progress.png), from its left end to its right: the
+// empty bar in green, the filled part in yellow.
 enum
 {
     BAR_LEFT_EMPTY  = 0,

@@ -11,22 +11,21 @@ typedef struct PREVIEW_SPR
 {
     Uint32 link; // the output's depth-queue link (WINDOW_SPR.link)
 
-    // OAM attributes 0 and 1, written whole as 0x40000400 first.
-    union
+    union        // OAM attributes 0 and 1, written whole as 0x40000400 first.
     {
         Uint32 word;
 
         struct
         {
             unsigned y     : 8; // screen pixels
-            unsigned flags : 8; // attribute 0's high byte: 0x04, semi-transparent
+            unsigned flags : 8; // attribute 0's high byte: 0x04,
+                                // semi-transparent
             unsigned x     : 9; // screen pixels
             unsigned high  : 7; // attribute 1's flip and size bits: 16 by 16
         } bits;
     } attributes;
 
-    // OAM attribute 2: the arrow's VRAM tile.
-    union
+    union // OAM attribute 2: the arrow's VRAM tile.
     {
         Uint32 value;
 
@@ -38,8 +37,8 @@ typedef struct PREVIEW_SPR
     } tile;
 } PREVIEW_SPR;
 
-// The up arrow a Djinni preview shows beside a stat that would rise, 16 by 16 pixels
-// (graphics/ui/pointing_hand.list.tsv).
+// The up arrow a Djinni preview shows beside a stat that would rise, 16 by 16
+// pixels (graphics/ui/pointing_hand.list.tsv).
 extern const Uint8 DjinnMenuArrowUpTiles[];
 // The down arrow, beside a stat that would fall.
 extern const Uint8 DjinnMenuArrowDownTiles[];

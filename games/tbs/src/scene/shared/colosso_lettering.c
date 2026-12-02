@@ -1,16 +1,17 @@
-// The sites of the three Colosso finals matches (Colosseum Final 1, 2 and 3): the large lettering a
-// visit opens with, `Lend a Hand!` for the friends' turns, and for the race `The 1st Match` (or 2nd
-// or 3rd), 3, 2, 1 and `GO`; and `WIN` or `LOSE` once the match's battle is over.
+// The sites of the three Colosso finals matches (Colosseum Final 1, 2 and 3):
+// the large lettering a visit opens with, `Lend a Hand!` for the friends'
+// turns, and for the race `The 1st Match` (or 2nd or 3rd), 3, 2, 1 and `GO`;
+// and `WIN` or `LOSE` once the match's battle is over.
 
-// The wait in ColossoLetteringTitle while the title stands still in the middle, and the first in
-// ColossoLetteringWin and ColossoLetteringLose, while `WIN` or `LOSE` stands: the script entries
-// each match rewrites.
+// The wait in ColossoLetteringTitle while the title stands still in the middle,
+// and the first in ColossoLetteringWin and ColossoLetteringLose, while `WIN` or
+// `LOSE` stands: the script entries each match rewrites.
 #define LETTERING_TITLE_HOLD  15
 #define LETTERING_RESULT_HOLD 13
 
 // Starts the lettering event on the picture last loaded, laid out in shape
-// (COLOSSO_LETTERING_SHAPE) and moved by that shape's script; secondHalf picks the second half of
-// the picture: 2 rather than 3, or LOSE rather than WIN.
+// (COLOSSO_LETTERING_SHAPE) and moved by that shape's script; secondHalf picks
+// the second half of the picture: 2 rather than 3, or LOSE rather than WIN.
 static void scColossoStartLettering(Uint32 shape, Uint32 secondHalf)
 {
     const Sint16 *script;
@@ -48,9 +49,10 @@ static void scColossoStartLettering(Uint32 shape, Uint32 secondHalf)
     ColossoLetteringPosition     = 0;
 }
 
-// Shows the lettering a visit opens with: `Lend a Hand!` when match is LETTERING_LEND_A_HAND, or
-// else `The 1st Match` to `The 3rd Match`, held for match seconds, and the count of 3, 2, 1 and
-// `GO`, after which the race music starts.
+// Shows the lettering a visit opens with: `Lend a Hand!` when match is
+// LETTERING_LEND_A_HAND, or else `The 1st Match` to `The 3rd Match`, held for
+// match seconds, and the count of 3, 2, 1 and `GO`, after which the race music
+// starts.
 static void scColossoShowOpeningLettering(Sint32 match)
 {
     if (match == LETTERING_LEND_A_HAND)
@@ -102,14 +104,17 @@ static void scColossoShowOpeningLettering(Sint32 match)
     gmFlagSet(FLAG_IN_TOWN);
 }
 
-// UB: the result calls scColossoStartLettering through an Sint32 function type, the call the bytes
-// show; UBFIX calls it as declared.
-#define COLOSSO_START_LETTERING                                                                    \
-    WHEN(FIX_FUNCTION_SIGNATURES, scColossoStartLettering, ((Sint32 (*)())scColossoStartLettering))
+// UB: the result calls scColossoStartLettering through an Sint32 function type,
+// the call the bytes show; UBFIX calls it as declared.
+#define COLOSSO_START_LETTERING                                                \
+    WHEN(FIX_FUNCTION_SIGNATURES,                                              \
+         scColossoStartLettering,                                              \
+         ((Sint32 (*)())scColossoStartLettering))
 
-// Shows how a match ended, back in the arena after its battle: `WIN`, or `LOSE` in blue, swells
-// over the arena with its jingle, the loser shows an ellipsis, and the screen closes. result is the
-// match's number, 1 to 3, negated when Isaac lost it; the lettering stands a second for each.
+// Shows how a match ended, back in the arena after its battle: `WIN`, or `LOSE`
+// in blue, swells over the arena with its jingle, the loser shows an ellipsis,
+// and the screen closes. result is the match's number, 1 to 3, negated when
+// Isaac lost it; the lettering stands a second for each.
 static void scColossoShowMatchResult(Sint32 result)
 {
     Sint32 loser;
@@ -132,7 +137,8 @@ static void scColossoShowMatchResult(Sint32 result)
     else
     {
         fdScriptWait(30);
-        // The 1st to 3rd match play MUS_LUCKY, MUS_VERY_LUCKY and MUS_SUPER_LUCKY.
+        // The 1st to 3rd match play MUS_LUCKY, MUS_VERY_LUCKY and
+        // MUS_SUPER_LUCKY.
         sySoundPlay(result + (MUS_LUCKY - 1));
         scColossoLoadLettering(COLOSSO_PICTURE_WIN_LOSE);
         COLOSSO_START_LETTERING(COLOSSO_SHAPE_RESULT, 0);

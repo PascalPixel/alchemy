@@ -1,9 +1,13 @@
-// Rushing strikes, where the user charges into its target (Bone Charge, Brute Force, Onslaught,
-// Headbutt). Part of battle_effect.c.
+// Rushing strikes, where the user charges into its target (Bone Charge, Brute
+// Force, Onslaught, Headbutt). Part of battle_effect.c.
 
-// Squeezes the six yellow orb pictures to half width, keeping every second pixel, for the ring that
-// flares where a rushing strike hits. It always packs the orbs' own rows; rowCount is not read.
-void btEffectPackYellowOrbs(Uint8 *src, Uint8 *dest, Sint32 stride, Sint32 rowCount)
+// Squeezes the six yellow orb pictures to half width, keeping every second
+// pixel, for the ring that flares where a rushing strike hits. It always packs
+// the orbs' own rows; rowCount is not read.
+void btEffectPackYellowOrbs(Uint8 *src,
+                            Uint8 *dest,
+                            Sint32 stride,
+                            Sint32 rowCount)
 {
     Sint32 row    = 0;
     Sint32 rows   = YELLOW_ORB_PICTURES * YELLOW_ORB_HEIGHT;
@@ -27,8 +31,8 @@ void btEffectPackYellowOrbs(Uint8 *src, Uint8 *dest, Sint32 stride, Sint32 rowCo
 // One ring picture: a yellow orb packed to half width, in the map grid buffer.
 #define RUSHING_STRIKE_RING_BYTES  PICTURE_BYTES(YELLOW_ORB_PACKED)
 
-// The palette of a rushing strike's sparks (btEffectRunRushingStrike), each named for the ability
-// that plays it and borrowed from another effect's sheet.
+// The palette of a rushing strike's sparks (btEffectRunRushingStrike), each
+// named for the ability that plays it and borrowed from another effect's sheet.
 typedef enum RUSHING_STRIKE_MODE
 {
     RUSHING_STRIKE_BONE_CHARGE, // the fire pillar's
@@ -69,8 +73,8 @@ void btEffectRunHeadbutt(BATTLE_EFFECT_PARM *args)
     btEffectRunRushingStrike(args, RUSHING_STRIKE_HEADBUTT);
 }
 
-// BlueBurstSheet's one picture, the top half of a burst: drawn as it is and mirrored top to bottom
-// beneath, a 40x64 burst that follows the user in.
+// BlueBurstSheet's one picture, the top half of a burst: drawn as it is and
+// mirrored top to bottom beneath, a 40x64 burst that follows the user in.
 #define BLUE_BURST_WIDTH           40
 #define BLUE_BURST_HEIGHT          32
 #define RUSHING_STRIKE_TICKS       60
@@ -79,7 +83,8 @@ void btEffectRunHeadbutt(BATTLE_EFFECT_PARM *args)
 #define RUSHING_STRIKE_RING_TICKS  12 // its pictures, two ticks each
 #define RUSHING_STRIKE_TICK        10 // the user strikes
 
-// The user rushes at the first target; a ring flares where it hits and sparks scatter.
+// The user rushes at the first target; a ring flares where it hits and sparks
+// scatter.
 void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state;
@@ -110,37 +115,52 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     if (state->args->side == EFFECT_SIDE_ENEMIES)
     {
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
         EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y, COMPOSITE_LIGHTEN);
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
+                            COMPOSITE_LIGHTEN);
     }
     else
     {
-        EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, COMPOSITE_LIGHTEN);
-        EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP, COMPOSITE_LIGHTEN);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            COMPOSITE_LIGHTEN);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
+                            COMPOSITE_LIGHTEN);
     }
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
 
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_ORB_SHEET, state->sheet, 1, 0);
-    btEffectPackYellowOrbs(
-        state->sheet, (Uint8 *)rings, YELLOW_ORB_WIDTH, YELLOW_ORB_PICTURES * YELLOW_ORB_HEIGHT);
+    btEffectPackYellowOrbs(state->sheet,
+                           (Uint8 *)rings,
+                           YELLOW_ORB_WIDTH,
+                           YELLOW_ORB_PICTURES * YELLOW_ORB_HEIGHT);
     btResourceLoadAndDecompress(RESOURCE_BLUE_BURST_SHEET, state->sheet, 1, 1);
     switch (mode)
     {
-        case RUSHING_STRIKE_BONE_CHARGE: paletteSheet = RESOURCE_FIRE_PILLAR_SHEET_B; break;
-        case RUSHING_STRIKE_BRUTE_FORCE: paletteSheet = RESOURCE_ICE_BLOCK_SHEET; break;
-        case RUSHING_STRIKE_ONSLAUGHT  : paletteSheet = RESOURCE_PINK_BURST_SHEET; break;
-        default                        : paletteSheet = RESOURCE_BLAST_SHEET; break;
+        case RUSHING_STRIKE_BONE_CHARGE:
+            paletteSheet = RESOURCE_FIRE_PILLAR_SHEET_B;
+            break;
+        case RUSHING_STRIKE_BRUTE_FORCE:
+            paletteSheet = RESOURCE_ICE_BLOCK_SHEET;
+            break;
+        case RUSHING_STRIKE_ONSLAUGHT:
+            paletteSheet = RESOURCE_PINK_BURST_SHEET;
+            break;
+        default: paletteSheet = RESOURCE_BLAST_SHEET; break;
     }
-    syWordsCopy(BG_PLTT, syResourceGetTableEntry(paletteSheet), SHEET_PALETTE_BYTES);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    syWordsCopy(
+        BG_PLTT, syResourceGetTableEntry(paletteSheet), SHEET_PALETTE_BYTES);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     // Send the user in, and ready the sparks at the target.
-    btEffectSetApproachMotion(state->args->user, state->args->targets[0], RUSHING_STRIKE_TICK);
+    btEffectSetApproachMotion(
+        state->args->user, state->args->targets[0], RUSHING_STRIKE_TICK);
     target = btObjectGetStub(state->args->targets[0])->actor;
     for (i = 0; i != RUSHING_STRIKE_SPARK_COUNT; i++)
     {
@@ -179,7 +199,8 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
         if (frame == RUSHING_STRIKE_TICK)
         {
-            btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
+            btEffectTintBattler(
+                state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
             btMotionApplyKnockbackStub(state->args->targets[0], KNOCKBACK_HURL);
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             state->shakeFrame = 8;
@@ -210,8 +231,14 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     size          >>= 4;
                     size           += 2;
                     sparkScreen.x >>= 1;
-                    EFFECT_DRAW_MOTE(draw[0], canvas, motes, sparkScreen.x, sparkScreen.y, size);
-                    btParticleAdvanceWithGravity3D(spark, 60, -toFIXED(1) / 128);
+                    EFFECT_DRAW_MOTE(draw[0],
+                                     canvas,
+                                     motes,
+                                     sparkScreen.x,
+                                     sparkScreen.y,
+                                     size);
+                    btParticleAdvanceWithGravity3D(
+                        spark, 60, -toFIXED(1) / 128);
                     spark->variant--;
                 }
             }

@@ -1,8 +1,9 @@
-// Lobbed shells (Mad Spatter, Mud, Decompose, Bone Chiller, Sticky Goo, Poison Ink, Sticky Poison,
-// Rotten Blood, Rising Venom, Formic Acid). Part of battle_effect.c.
+// Lobbed shells (Mad Spatter, Mud, Decompose, Bone Chiller, Sticky Goo, Poison
+// Ink, Sticky Poison, Rotten Blood, Rising Venom, Formic Acid). Part of
+// battle_effect.c.
 
-// The lobbed shells' styles (btEffectRunLobbedShells), each named for the effect that plays it, and
-// its row of LobbedShellsStyles.
+// The lobbed shells' styles (btEffectRunLobbedShells), each named for the
+// effect that plays it, and its row of LobbedShellsStyles.
 typedef enum LOBBED_SHELLS_MODE
 {
     LOBBED_SHELLS_BONE_CHILLER,  // blue, bursting into smoke
@@ -25,7 +26,8 @@ void btEffectRunMadSpatter(BATTLE_EFFECT_PARM *args)
     btEffectRunLobbedShells(args, LOBBED_SHELLS_MAD_SPATTER);
 }
 
-// A Venus Djinni appears, then four gold shells arc onto each target and burst into shards.
+// A Venus Djinni appears, then four gold shells arc onto each target and burst
+// into shards.
 //
 // Abilities: Mud.
 void btEffectRunMud(BATTLE_EFFECT_PARM *args)
@@ -33,8 +35,8 @@ void btEffectRunMud(BATTLE_EFFECT_PARM *args)
     btEffectRunLobbedShells(args, LOBBED_SHELLS_MUD);
 }
 
-// Green shells arc from the user onto each target in turn and burst into smoke, then Dull's effect
-// plays.
+// Green shells arc from the user onto each target in turn and burst into smoke,
+// then Dull's effect plays.
 //
 // Abilities: Decompose.
 void btEffectRunDecompose(BATTLE_EFFECT_PARM *args)
@@ -50,8 +52,8 @@ void btEffectRunBoneChiller(BATTLE_EFFECT_PARM *args)
     btEffectRunLobbedShells(args, LOBBED_SHELLS_BONE_CHILLER);
 }
 
-// Shells in the spider web's colours arc from the user onto each target in turn and burst into
-// smoke.
+// Shells in the spider web's colours arc from the user onto each target in turn
+// and burst into smoke.
 //
 // Abilities: Sticky Goo.
 void btEffectRunStickyGoo(BATTLE_EFFECT_PARM *args)
@@ -59,7 +61,8 @@ void btEffectRunStickyGoo(BATTLE_EFFECT_PARM *args)
     btEffectRunLobbedShells(args, LOBBED_SHELLS_STICKY_GOO);
 }
 
-// Shells in Mars Djinn colours arc from the user onto each target in turn and burst into smoke.
+// Shells in Mars Djinn colours arc from the user onto each target in turn and
+// burst into smoke.
 //
 // Abilities: Poison Ink.
 void btEffectRunPoisonInk(BATTLE_EFFECT_PARM *args)
@@ -75,8 +78,8 @@ void btEffectRunStickyPoison(BATTLE_EFFECT_PARM *args)
     btEffectRunLobbedShells(args, LOBBED_SHELLS_STICKY_POISON);
 }
 
-// Green shells arc from the user onto each target in turn and burst into shards, then Impair's
-// effect plays.
+// Green shells arc from the user onto each target in turn and burst into
+// shards, then Impair's effect plays.
 //
 // Abilities: Rotten Blood.
 void btEffectRunRottenBlood(BATTLE_EFFECT_PARM *args)
@@ -84,7 +87,8 @@ void btEffectRunRottenBlood(BATTLE_EFFECT_PARM *args)
     btEffectRunLobbedShells(args, LOBBED_SHELLS_ROTTEN_BLOOD);
 }
 
-// Glowing lime shells arc from the user onto each target in turn and burst into smoke.
+// Glowing lime shells arc from the user onto each target in turn and burst into
+// smoke.
 //
 // Abilities: Rising Venom.
 void btEffectRunRisingVenom(BATTLE_EFFECT_PARM *args)
@@ -100,50 +104,53 @@ void btEffectRunFormicAcid(BATTLE_EFFECT_PARM *args)
     btEffectRunLobbedShells(args, LOBBED_SHELLS_FORMIC_ACID);
 }
 
-// The bursts, after the shells in PARTICLES: LOBBED_SHELLS_PIECE_SLOTS for each shell,
-// LOBBED_SHELLS_TARGET_SHELLS shells' worth for each target.
+// The bursts, after the shells in PARTICLES: LOBBED_SHELLS_PIECE_SLOTS for each
+// shell, LOBBED_SHELLS_TARGET_SHELLS shells' worth for each target.
 #define LOBBED_SHELLS_BURSTS        (PARTICLES + 256)
 #define LOBBED_SHELLS_PIECE_SLOTS   8
 // Mud's shells for each target.
 #define LOBBED_SHELLS_TARGET_SHELLS 4
 // Piece `n` of the burst of target `target`'s shell `shell`.
-#define LOBBED_SHELLS_PIECE(target, shell, n)                                                      \
-    LOBBED_SHELLS_BURSTS[((target) * LOBBED_SHELLS_TARGET_SHELLS + (shell))                        \
-                             * LOBBED_SHELLS_PIECE_SLOTS                                           \
+#define LOBBED_SHELLS_PIECE(target, shell, n)                                  \
+    LOBBED_SHELLS_BURSTS[((target) * LOBBED_SHELLS_TARGET_SHELLS + (shell))    \
+                             * LOBBED_SHELLS_PIECE_SLOTS                       \
                          + (n)]
 // Particles reserved for each target.
-#define LOBBED_SHELLS_SLOTS               16
+#define LOBBED_SHELLS_SLOTS          16
 // Burst particles after the shells.
-#define LOBBED_SHELLS_BURST_SLOTS         256
+#define LOBBED_SHELLS_BURST_SLOTS    256
 // The smoke pictures in the sprite sheet.
-#define LOBBED_SHELLS_SMOKE_PICTURES      16000
+#define LOBBED_SHELLS_SMOKE_PICTURES 16000
 // GoldShellSheet's shell as it tumbles, upright and then turned on its side.
-#define LOBBED_SHELL_WIDTH                24
-#define LOBBED_SHELL_HEIGHT               32
+#define LOBBED_SHELL_WIDTH           24
+#define LOBBED_SHELL_HEIGHT          32
 // The shell's tumbling pictures, and the shards' pictures after them.
-#define LOBBED_SHELL_PICTURES             10
-#define LOBBED_SHELLS_SHARD_PICTURES      (LOBBED_SHELL_PICTURES * PICTURE_BYTES(LOBBED_SHELL))
+#define LOBBED_SHELL_PICTURES        10
+#define LOBBED_SHELLS_SHARD_PICTURES                                           \
+    (LOBBED_SHELL_PICTURES * PICTURE_BYTES(LOBBED_SHELL))
 // The pieces a shell bursts into: puffs of smoke, or shards.
 #define LOBBED_SHELLS_SMOKE_PUFFS         4
 #define LOBBED_SHELLS_SHARDS              16
 // The ticks a burst's piece is drawn for.
 #define LOBBED_SHELLS_BURST_TICKS         45
-// A shard tumbles through nine pictures, five ticks each: the large shard's, or for every second
-// shard the small shard's, which follow them.
+// A shard tumbles through nine pictures, five ticks each: the large shard's, or
+// for every second shard the small shard's, which follow them.
 #define LOBBED_SHELLS_SMALL_SHARD         9
 
-// A style's record in LobbedShellsStyles: nonzero when its shells burst into shards instead of
-// smoke, the blitter its shells are drawn with (0 keeps the brighter level, 1 adds), its shells for
-// each target, and the ticks the effect runs past the targets' share.
+// A style's record in LobbedShellsStyles: nonzero when its shells burst into
+// shards instead of smoke, the blitter its shells are drawn with (0 keeps the
+// brighter level, 1 adds), its shells for each target, and the ticks the effect
+// runs past the targets' share.
 #define LOBBED_SHELLS_SHATTER(mode)       LobbedShellsStyles[(mode) * 4]
 #define LOBBED_SHELLS_SHELL_BLITTER(mode) LobbedShellsStyles[(mode) * 4 + 1]
 #define LOBBED_SHELLS_SHELLS(mode)        LobbedShellsStyles[(mode) * 4 + 2]
 #define LOBBED_SHELLS_TICKS(mode)         LobbedShellsStyles[(mode) * 4 + 3]
 
-// Lobs shells from the user at each target in turn, eight ticks apart, one each or Mud's four; they
-// tumble as they fly, and when one lands the target flashes and the shell bursts into smoke that
-// drifts up or shards that fly up and fall. Mud's Venus Djinni appears first; Rotten Blood and
-// Decompose go on into Impair's and Dull's effects.
+// Lobs shells from the user at each target in turn, eight ticks apart, one each
+// or Mud's four; they tumble as they fly, and when one lands the target flashes
+// and the shell bursts into smoke that drifts up or shards that fly up and
+// fall. Mud's Venus Djinni appears first; Rotten Blood and Decompose go on into
+// Impair's and Dull's effects.
 void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     SCREEN_POINT         pos;
@@ -168,14 +175,15 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
     if (mode == LOBBED_SHELLS_MUD)
     {
         btEffectStartCanvasLayer(0);
-        btEffectRunDjinniEntrance(args,
-                                  DJINNI_ENTRANCE(ELEMENT_VENUS + DJINNI_ENTRANCE_LONG,
-                                                  args->side,
-                                                  DJINNI_ANCHOR_OVER_USER),
-                                  preludeOrigin,
-                                  preludeSize);
-        REG_BG2CNT =
-            BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
+        btEffectRunDjinniEntrance(
+            args,
+            DJINNI_ENTRANCE(ELEMENT_VENUS + DJINNI_ENTRANCE_LONG,
+                            args->side,
+                            DJINNI_ANCHOR_OVER_USER),
+            preludeOrigin,
+            preludeSize);
+        REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+                   | BGCNT_SCREEN_BASE(7);
     }
     else
     {
@@ -183,8 +191,10 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
         REG_BLDALPHA = EFFECT_BLEND_ADD;
     }
     btResourceLoadAndDecompress(RESOURCE_GOLD_SHELL_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(
-        RESOURCE_SMOKE_SHEET, state->sheet + LOBBED_SHELLS_SMOKE_PICTURES, 1, 1);
+    btResourceLoadAndDecompress(RESOURCE_SMOKE_SHEET,
+                                state->sheet + LOBBED_SHELLS_SMOKE_PICTURES,
+                                1,
+                                1);
     if (mode == LOBBED_SHELLS_BONE_CHILLER)
         palette = syResourceGetTableEntry(RESOURCE_BLUE_PALETTE);
     else if (mode == LOBBED_SHELLS_STICKY_GOO)
@@ -205,8 +215,8 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
         palette = syResourceGetTableEntry(RESOURCE_GREEN_PALETTE);
     syWordsCopyEntry((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
 
-    // The shells leave the user at the style's height, each aimed at its target with a little
-    // spread in depth.
+    // The shells leave the user at the style's height, each aimed at its target
+    // with a little spread in depth.
     EFFECT_FREE_PARTICLES(i, PARTICLES, PARTICLE_POOL_COUNT);
     src = btObjectGetStub(args->user)->object;
     if (mode == LOBBED_SHELLS_MUD)
@@ -217,7 +227,8 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
         height = toFIXED(4);
     EFFECT_FOR_EACH_TARGET(k, args)
     {
-        MOTION_OBJECT *target = btObjectGetStub(args->targets[k % args->targetCount])->object;
+        MOTION_OBJECT *target =
+            btObjectGetStub(args->targets[k % args->targetCount])->object;
 
         for (i = 0; i != LOBBED_SHELLS_SLOTS; i++)
         {
@@ -226,7 +237,10 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             SET_POSITION(shot, src->x, height, src->z);
             aimZ = target->z + toFIXED(((syRandom() & 31) - 16) * 2);
-            SET_VELOCITY(shot, (target->x - src->x) >> 4, toFIXED(4), (aimZ - src->z) >> 4);
+            SET_VELOCITY(shot,
+                         (target->x - src->x) >> 4,
+                         toFIXED(4),
+                         (aimZ - src->z) >> 4);
             shot->variant = 0;
         }
     }
@@ -240,7 +254,8 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     else
     {
-        EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+        EFFECT_SET_TRANSFER(
+            state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     }
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     total = LOBBED_SHELLS_TICKS(mode) + args->targetCount * 8;
@@ -253,8 +268,8 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
         EFFECT_VIEW_FROM_CAMERA(camera);
 
-        // The shells: each starts four ticks after the last, flies under gravity and tumbles
-        // through its pictures; on the ground it bursts.
+        // The shells: each starts four ticks after the last, flies under
+        // gravity and tumbles through its pictures; on the ground it bursts.
         EFFECT_FOR_EACH_TARGET(k, args)
         {
             for (i = 0; i != LOBBED_SHELLS_SHELLS(mode); i++)
@@ -267,11 +282,12 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                     if (frame == start + 17)
                     {
-                        btEffectTintBattler(args->targets[k % args->targetCount],
-                                            SPRITE_COLOR_WHITE,
-                                            POSE_DAMAGE,
-                                            k,
-                                            16);
+                        btEffectTintBattler(
+                            args->targets[k % args->targetCount],
+                            SPRITE_COLOR_WHITE,
+                            POSE_DAMAGE,
+                            k,
+                            16);
                         EFFECT_SHOW_DAMAGE(SE_IMPACT);
                     }
                     if (shot->variant >= 0)
@@ -286,7 +302,8 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         if (step > 4)
                             draw[LOBBED_SHELLS_SHELL_BLITTER(mode)](
                                 canvas,
-                                state->sheet + step * PICTURE_BYTES(LOBBED_SHELL),
+                                state->sheet
+                                    + step * PICTURE_BYTES(LOBBED_SHELL),
                                 pos.x - LOBBED_SHELL_HEIGHT / 2,
                                 pos.y - LOBBED_SHELL_WIDTH / 2,
                                 LOBBED_SHELL_HEIGHT,
@@ -294,13 +311,15 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         else
                             draw[LOBBED_SHELLS_SHELL_BLITTER(mode)](
                                 canvas,
-                                state->sheet + step * PICTURE_BYTES(LOBBED_SHELL),
+                                state->sheet
+                                    + step * PICTURE_BYTES(LOBBED_SHELL),
                                 pos.x - LOBBED_SHELL_WIDTH / 2,
                                 pos.y - LOBBED_SHELL_HEIGHT / 2,
                                 LOBBED_SHELL_WIDTH,
                                 LOBBED_SHELL_HEIGHT);
                         if (shot->variant == 0)
-                            btParticleAdvanceWithGravity3D(shot, 63, -toFIXED(1) / 2);
+                            btParticleAdvanceWithGravity3D(
+                                shot, 63, -toFIXED(1) / 2);
                         if (shot->y < 0)
                         {
                             Sint32 count;
@@ -312,8 +331,9 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 count = LOBBED_SHELLS_SMOKE_PUFFS;
                             else
                                 count = LOBBED_SHELLS_SHARDS;
-                            // Mud's LOBBED_SHELLS_SHARDS share half their slots with the next
-                            // shell's burst, and the later burst takes them.
+                            // Mud's LOBBED_SHELLS_SHARDS share half their slots
+                            // with the next shell's burst, and the later burst
+                            // takes them.
                             for (n = 0; n != count; n++)
                             {
                                 piece = &LOBBED_SHELLS_PIECE(k, i, n);
@@ -323,14 +343,16 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     SET_VELOCITY(piece,
                                                  ((syRandom() & 63) - 32) << 11,
                                                  0,
-                                                 ((syRandom() & 63) - 32) << 11);
+                                                 ((syRandom() & 63) - 32)
+                                                     << 11);
                                 }
                                 else
                                 {
                                     SET_VELOCITY(piece,
                                                  ((syRandom() & 63) - 32) << 13,
                                                  ((syRandom() & 31) + 32) << 12,
-                                                 ((syRandom() & 63) - 32) << 13);
+                                                 ((syRandom() & 63) - 32)
+                                                     << 13);
                                 }
                                 piece->variant = 0;
                             }
@@ -340,18 +362,22 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
         }
 
-        // The bursts: smoke rises slowly and spreads; shards fly up, fall and tumble, facing the
-        // way they move.
-        for (i = 0, burst = LOBBED_SHELLS_BURSTS; i != LOBBED_SHELLS_BURST_SLOTS; burst++, i++)
+        // The bursts: smoke rises slowly and spreads; shards fly up, fall and
+        // tumble, facing the way they move.
+        for (i = 0, burst = LOBBED_SHELLS_BURSTS;
+             i != LOBBED_SHELLS_BURST_SLOTS;
+             burst++, i++)
         {
-            if (burst->variant >= 0 && burst->variant < LOBBED_SHELLS_BURST_TICKS && burst->y >= 0)
+            if (burst->variant >= 0
+                && burst->variant < LOBBED_SHELLS_BURST_TICKS && burst->y >= 0)
             {
                 btEffectPosProjectPoint(burst, &pos);
                 pos.x >>= 1;
                 if (LOBBED_SHELLS_SHATTER(mode) == 0)
                 {
                     draw[1](canvas,
-                            state->sheet + burst->variant / 8 * PICTURE_BYTES(SMOKE_PUFF)
+                            state->sheet
+                                + burst->variant / 8 * PICTURE_BYTES(SMOKE_PUFF)
                                 + LOBBED_SHELLS_SMOKE_PICTURES,
                             pos.x - SMOKE_PUFF_WIDTH / 2,
                             pos.y - SMOKE_PUFF_HEIGHT / 2,

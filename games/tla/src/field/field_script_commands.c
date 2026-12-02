@@ -1,38 +1,45 @@
 // Actor script commands: waits, jumps, flags, moves and work values.
 //
-// Each SC_ handler here is reached through ActorScriptCommandTable (map_grid_data.c), which
-// fdActorUpdateAllOnField calls for each live actor; each returns 1 to run the actor's next command
-// at once and 0 to end the actor's tick. Part of field.c.
+// Each SC_ handler here is reached through ActorScriptCommandTable
+// (map_grid_data.c), which fdActorUpdateAllOnField calls for each live actor;
+// each returns 1 to run the actor's next command at once and 0 to end the
+// actor's tick. Part of field.c.
 
 #include "sounds.h"
 
-// The heading of each direction-pad combination (facing.c), read here and by the leader's controls
-// after this file in field.c, on foot as on the World Map.
+// The heading of each direction-pad combination (facing.c), read here and by
+// the leader's controls after this file in field.c, on foot as on the World
+// Map.
 extern const Sint16 WorldMapKeyHeadings[16];
 
 // The actor script commands' limits, angles and distances.
 enum
 {
-    // Script words a jump searches.
-    SCRIPT_LABEL_SEARCH_WORDS    = 1024,
-    // Refused ticks SC_SYNC waits through.
-    SCRIPT_BLOCKED_MOVE_TICKS    = 60,
-    // Random points a wander tries a tick.
-    SCRIPT_WANDER_TRIES          = 7,
-    // The wander probes' distance, 8 pixels in 16.16: past the point for ground, and along the
-    // heading for solid actors (SC_WANDER_HOME).
-    SCRIPT_WANDER_PROBE_DISTANCE = toFIXED(8),
-    // One eighth of a turn.
-    SCRIPT_WANDER_DIAGONAL_ANGLE = DEGtoANG(45),
-    // One quarter of a turn.
-    SCRIPT_WANDER_SIDE_ANGLE     = DEGtoANG(90),
+    SCRIPT_LABEL_SEARCH_WORDS    = 1024,           // Script words a jump
+                                                   // searches.
+    SCRIPT_BLOCKED_MOVE_TICKS    = 60,             // Refused ticks SC_SYNC
+                                                   // waits through.
+    SCRIPT_WANDER_TRIES          = 7,              // Random points a wander
+                                                   // tries a tick.
+    SCRIPT_WANDER_PROBE_DISTANCE = toFIXED(8),     // The wander probes'
+                                                   // distance, 8 pixels in
+                                                   // 16.16: past the point for
+                                                   // ground, and along the
+                                                   // heading for solid actors
+                                                   // (SC_WANDER_HOME).
+    SCRIPT_WANDER_DIAGONAL_ANGLE = DEGtoANG(45),   // One eighth of a turn.
+    SCRIPT_WANDER_SIDE_ANGLE     = DEGtoANG(90),   // One quarter of a turn.
     SCRIPT_HALF_TURN             = DEGtoANG(180),
-    // Whole pixels SC_APPROACH_WATCHED stays short of its watched actor.
-    SCRIPT_APPROACH_DISTANCE     = 16,
-    // Under 64 pixels (16.16) SC_CAMERA measures its distance in 16.16.
-    CAMERA_FOLLOW_FINE_DISTANCE  = toFIXED(64),
-    // Within a quarter pixel (16.16) SC_CAMERA lands on its point.
-    CAMERA_FOLLOW_SNAP_DISTANCE  = toFIXED(1) / 4,
+    SCRIPT_APPROACH_DISTANCE     = 16,             // Whole pixels
+                                                   // SC_APPROACH_WATCHED stays
+                                                   // short of its watched
+                                                   // actor.
+    CAMERA_FOLLOW_FINE_DISTANCE  = toFIXED(64),    // Under 64 pixels (16.16)
+                                                   // SC_CAMERA measures its
+                                                   // distance in 16.16.
+    CAMERA_FOLLOW_SNAP_DISTANCE  = toFIXED(1) / 4, // Within a quarter pixel
+                                                   // (16.16) SC_CAMERA lands on
+                                                   // its point.
     // Within half a pixel (16.16) SC_CAMERA takes the leader's height at once.
     CAMERA_FOLLOW_HEIGHT_SNAP    = toFIXED(1) / 2
 };
@@ -40,9 +47,10 @@ enum
 // SC_LABEL and SC_TO differ only in bit 30; a jump searches for the label.
 #define SCRIPT_LABEL_KEY_MASK 0xbfffffff
 
-// Advances the motion of those of the first RUNNING_LIST_SLOTS actors whose script is running by
-// one tick, without running their scripts: steering towards a target or braking, gravity and
-// bouncing, arrival, and turning to face the direction of travel.
+// Advances the motion of those of the first RUNNING_LIST_SLOTS actors whose
+// script is running by one tick, without running their scripts: steering
+// towards a target or braking, gravity and bouncing, arrival, and turning to
+// face the direction of travel.
 void fdActorUpdateAllMotion(void)
 {
     ACTOR  *list[RUNNING_LIST_SLOTS + 1];
@@ -68,8 +76,8 @@ void fdActorUpdateAllMotion(void)
         x = actor->x.fixed;
         y = actor->y.fixed;
         z = actor->z.fixed;
-        // UB: a frozen actor otherwise reads an uninitialized arrival flag, or inherits the
-        // preceding actor's flag.
+        // UB: a frozen actor otherwise reads an uninitialized arrival flag, or
+        // inherits the preceding actor's flag.
 #if FIX_UNINITIALIZED_READ
         arrivedAtTarget = 0;
 #endif
@@ -84,13 +92,14 @@ void fdActorUpdateAllMotion(void)
                 dx       = (actor->targetX - x) / toFIXED(1);
                 dz       = (actor->targetZ - z) / toFIXED(1);
                 distance = toFIXED(sySquartIWRAM(dx * dx + dz * dz));
-                // Under 256 pixels, measure again in 16.16: the root of a 16.16 square is 8.8, and
-                // << 8 makes it 16.16 again.
+                // Under 256 pixels, measure again in 16.16: the root of a 16.16
+                // square is 8.8, and << 8 makes it 16.16 again.
                 if (distance <= toFIXED(256) - 1)
                 {
                     dx       = actor->targetX - x;
                     dz       = actor->targetZ - z;
-                    distance = sySquartIWRAM(syMulFX(dx, dx) + syMulFX(dz, dz)) << 8;
+                    distance = sySquartIWRAM(syMulFX(dx, dx) + syMulFX(dz, dz))
+                            << 8;
                 }
                 if (distance == 0)
                 {
@@ -104,7 +113,8 @@ void fdActorUpdateAllMotion(void)
                     actor->velocityZ += syMulFX(dz, ratio);
                     dx                = actor->velocityX;
                     dz                = actor->velocityZ;
-                    distance          = sySquartIWRAM(syMulFX(dx, dx) + syMulFX(dz, dz)) << 8;
+                    distance = sySquartIWRAM(syMulFX(dx, dx) + syMulFX(dz, dz))
+                            << 8;
                     if (distance > actor->speedLimit)
                     {
                         ratio            = syDivFX(distance, actor->speedLimit);
@@ -119,7 +129,8 @@ void fdActorUpdateAllMotion(void)
                 dz = actor->velocityZ;
                 if ((dx | dz) != 0)
                 {
-                    distance = sySquartIWRAM(syMulFX(dx, dx) + syMulFX(dz, dz)) << 8;
+                    distance = sySquartIWRAM(syMulFX(dx, dx) + syMulFX(dz, dz))
+                            << 8;
                     if (distance != 0)
                     {
                         if (distance - actor->acceleration < 0)
@@ -129,7 +140,8 @@ void fdActorUpdateAllMotion(void)
                         }
                         else
                         {
-                            ratio            = syDivFX(distance, distance - actor->acceleration);
+                            ratio = syDivFX(distance,
+                                            distance - actor->acceleration);
                             actor->velocityX = syMulFX(dx, ratio);
                             actor->velocityZ = syMulFX(dz, ratio);
                         }
@@ -150,9 +162,11 @@ void fdActorUpdateAllMotion(void)
                 }
                 else if (actor->velocityY < 0)
                 {
-                    y                = actor->groundHeight;
-                    actor->velocityY = -syMulFX(actor->velocityY, actor->bounce);
-                    if ((actor->velocityY < 0 ? -actor->velocityY : actor->velocityY)
+                    y = actor->groundHeight;
+                    actor->velocityY =
+                        -syMulFX(actor->velocityY, actor->bounce);
+                    if ((actor->velocityY < 0 ? -actor->velocityY
+                                              : actor->velocityY)
                         <= actor->gravity)
                         actor->velocityY = 0;
                 }
@@ -167,17 +181,23 @@ void fdActorUpdateAllMotion(void)
             {
                 case ARRIVAL_AXIS_X:
                     if (x == actor->targetX
-                        || ((actor->x.fixed - actor->targetX) ^ (x - actor->targetX)) < 0)
+                        || ((actor->x.fixed - actor->targetX)
+                            ^ (x - actor->targetX))
+                               < 0)
                         arrivedAtTarget = 1;
                     break;
                 case ARRIVAL_AXIS_Y:
                     if (y == actor->targetY
-                        || ((actor->y.fixed - actor->targetY) ^ (y - actor->targetY)) < 0)
+                        || ((actor->y.fixed - actor->targetY)
+                            ^ (y - actor->targetY))
+                               < 0)
                         arrivedAtTarget = 1;
                     break;
                 case ARRIVAL_AXIS_Z:
                     if (z == actor->targetZ
-                        || ((actor->z.fixed - actor->targetZ) ^ (z - actor->targetZ)) < 0)
+                        || ((actor->z.fixed - actor->targetZ)
+                            ^ (z - actor->targetZ))
+                               < 0)
                         arrivedAtTarget = 1;
                     break;
             }
@@ -201,8 +221,8 @@ void fdActorUpdateAllMotion(void)
             actor->arrivalAxis = 0;
         }
         SET_ACTOR_POSITION(actor, x, y, z);
-        // Turn to face the direction of travel, at most a sixteenth of a turn a tick, the shorter
-        // way round.
+        // Turn to face the direction of travel, at most a sixteenth of a turn a
+        // tick, the shorter way round.
         if (actor->steeringFlags & ACTOR_FACES_MOTION)
         {
             x = actor->velocityX;
@@ -231,9 +251,9 @@ Sint32 fdActorScriptWait(ACTOR *interpreter)
     return 0;
 }
 
-// SC_SYNC: waits until the actor arrives at its target, or until a solid actor has blocked it for
-// SCRIPT_BLOCKED_MOVE_TICKS ticks (refused is the blocked count, which fdActorUpdateAllOnField
-// raises), when its target is cleared.
+// SC_SYNC: waits until the actor arrives at its target, or until a solid actor
+// has blocked it for SCRIPT_BLOCKED_MOVE_TICKS ticks (refused is the blocked
+// count, which fdActorUpdateAllOnField raises), when its target is cleared.
 Bool fdActorScriptWaitForArrival(ACTOR *interpreter)
 {
     WAITING_ACTOR *actor = (WAITING_ACTOR *)interpreter;
@@ -260,7 +280,8 @@ Bool fdActorScriptWaitForArrival(ACTOR *interpreter)
 Bool fdActorScriptInvokeCallback(ACTOR *interpreter)
 {
     Sint16         initCursor = interpreter->scriptCursor;
-    SCRIPT_COMMAND callback   = (SCRIPT_COMMAND)interpreter->script[initCursor + 1];
+    SCRIPT_COMMAND callback =
+        (SCRIPT_COMMAND)interpreter->script[initCursor + 1];
 
     if (callback(interpreter) != 0)
         return FALSE;
@@ -269,9 +290,10 @@ Bool fdActorScriptInvokeCallback(ACTOR *interpreter)
     return TRUE;
 }
 
-// Returns the cursor just past the script's label key (SC_LABEL or SC_TO, matched without the bit
-// that tells them apart), searching its first SCRIPT_LABEL_SEARCH_WORDS words, or 0 (the start)
-// when key is 0 or not found, so a missing label restarts the script. Clears the wait.
+// Returns the cursor just past the script's label key (SC_LABEL or SC_TO,
+// matched without the bit that tells them apart), searching its first
+// SCRIPT_LABEL_SEARCH_WORDS words, or 0 (the start) when key is 0 or not found,
+// so a missing label restarts the script. Clears the wait.
 Sint32 fdActorScriptFindLabel(ACTOR *interpreter, Uint32 labelKey)
 {
     Uint32 *scriptWords;
@@ -295,8 +317,8 @@ Sint32 fdActorScriptFindLabel(ACTOR *interpreter, Uint32 labelKey)
     return 0;
 }
 
-// SC_LOOP(n, to): jumps to label to until it has done so n - 1 times, then moves on; with n =
-// SC_FOREVER it always jumps.
+// SC_LOOP(n, to): jumps to label to until it has done so n - 1 times, then
+// moves on; with n = SC_FOREVER it always jumps.
 Sint32 fdActorScriptRepeatOrJump(ACTOR *interpreter)
 {
     const Sint32 *arguments;
@@ -310,7 +332,8 @@ Sint32 fdActorScriptRepeatOrJump(ACTOR *interpreter)
     jumpKey     = *arguments;
     if (repeatLimit == SC_FOREVER)
     {
-        interpreter->scriptCursor = fdActorScriptFindLabel(interpreter, jumpKey);
+        interpreter->scriptCursor =
+            fdActorScriptFindLabel(interpreter, jumpKey);
     }
     else
     {
@@ -319,7 +342,8 @@ Sint32 fdActorScriptRepeatOrJump(ACTOR *interpreter)
         *repeatCount = nextCount;
         if ((Sint32)(Uint8)nextCount < (Sint32)(Sint16)repeatLimit)
         {
-            interpreter->scriptCursor = fdActorScriptFindLabel(interpreter, jumpKey);
+            interpreter->scriptCursor =
+                fdActorScriptFindLabel(interpreter, jumpKey);
         }
         else
         {
@@ -333,8 +357,8 @@ Sint32 fdActorScriptRepeatOrJump(ACTOR *interpreter)
 // SC_JUMP(to): jumps to label to.
 Sint32 fdActorScriptJumpToLabel(ACTOR *interpreter)
 {
-    interpreter->scriptCursor =
-        fdActorScriptFindLabel(interpreter, interpreter->script[interpreter->scriptCursor + 1]);
+    interpreter->scriptCursor = fdActorScriptFindLabel(
+        interpreter, interpreter->script[interpreter->scriptCursor + 1]);
     return 1;
 }
 
@@ -347,7 +371,8 @@ Sint32 fdActorScriptJumpIfTrue(ACTOR *interpreter)
 
     if (interpreter->conditionResult != 0)
     {
-        interpreter->scriptCursor = fdActorScriptFindLabel(interpreter, labelKey);
+        interpreter->scriptCursor =
+            fdActorScriptFindLabel(interpreter, labelKey);
     }
     else
     {
@@ -365,7 +390,8 @@ Sint32 fdActorScriptJumpIfFalse(ACTOR *interpreter)
 
     if (interpreter->conditionResult == 0)
     {
-        interpreter->scriptCursor = fdActorScriptFindLabel(interpreter, labelKey);
+        interpreter->scriptCursor =
+            fdActorScriptFindLabel(interpreter, labelKey);
     }
     else
     {
@@ -374,8 +400,8 @@ Sint32 fdActorScriptJumpIfFalse(ACTOR *interpreter)
     return 1;
 }
 
-// SC_END: hands the actor back to the idle script, ActorScriptIdleScript, whose lone SC_END runs
-// again each tick. Returns 0.
+// SC_END: hands the actor back to the idle script, ActorScriptIdleScript, whose
+// lone SC_END runs again each tick. Returns 0.
 Sint32 fdActorScriptEnd(ACTOR *interpreter)
 {
     Sint32 result;
@@ -402,7 +428,7 @@ Sint32 fdActorScriptSetFlagAndTest(ACTOR *interpreter)
 {
     Sint32 flag;
 
-    flag                         = interpreter->script[interpreter->scriptCursor + 1];
+    flag = interpreter->script[interpreter->scriptCursor + 1];
     interpreter->conditionResult = syGameFlagGet(flag);
     syGameFlagSet(flag);
     interpreter->scriptCursor += 2;
@@ -414,7 +440,7 @@ Sint32 fdActorScriptClearFlagAndTest(ACTOR *interpreter)
 {
     Sint32 flag;
 
-    flag                         = interpreter->script[interpreter->scriptCursor + 1];
+    flag = interpreter->script[interpreter->scriptCursor + 1];
     interpreter->conditionResult = syGameFlagGet(flag);
     syGameFlagClear(flag);
     interpreter->scriptCursor += 2;
@@ -426,7 +452,7 @@ Sint32 fdActorScriptToggleFlagAndTest(ACTOR *interpreter)
 {
     Sint32 flag;
 
-    flag                         = interpreter->script[interpreter->scriptCursor + 1];
+    flag = interpreter->script[interpreter->scriptCursor + 1];
     interpreter->conditionResult = syGameFlagGet(flag);
     if (interpreter->conditionResult == 1)
         syGameFlagClear(flag);
@@ -439,13 +465,14 @@ Sint32 fdActorScriptToggleFlagAndTest(ACTOR *interpreter)
 // SC_ANIMATION(v): switches the actor's sprites to animation v.
 Sint32 fdActorScriptSetAnimation(ACTOR *interpreter)
 {
-    fdActorSelectAnimation(interpreter, interpreter->script[interpreter->scriptCursor + 1]);
+    fdActorSelectAnimation(interpreter,
+                           interpreter->script[interpreter->scriptCursor + 1]);
     interpreter->scriptCursor += 2;
     return 1;
 }
 
-// SC_RELEASE: releases the actor through fdActorRelease, which releases its sprites and zeroes its
-// slot.
+// SC_RELEASE: releases the actor through fdActorRelease, which releases its
+// sprites and zeroes its slot.
 Sint32 fdActorScriptRelease(ACTOR *interpreter)
 {
     fdActorRelease(interpreter);
@@ -467,16 +494,18 @@ Sint32 fdActorScriptPlaySound(ACTOR *interpreter)
     return 1;
 }
 
-// SC_SE_IN_VIEW(n): plays sound n when the actor is in view of the camera (fdActorPlaySoundInView).
+// SC_SE_IN_VIEW(n): plays sound n when the actor is in view of the camera
+// (fdActorPlaySoundInView).
 Sint32 fdActorScriptPlaySoundInView(ACTOR *interpreter)
 {
-    fdActorPlaySoundInViewStub(interpreter, interpreter->script[interpreter->scriptCursor + 1]);
+    fdActorPlaySoundInViewStub(
+        interpreter, interpreter->script[interpreter->scriptCursor + 1]);
     interpreter->scriptCursor += 2;
     return 1;
 }
 
-// Returns -1 when an actor at pos would overlap a solid actor, each radius less 2
-// pixels; otherwise 0.
+// Returns -1 when an actor at pos would overlap a solid actor, each radius less
+// 2 pixels; otherwise 0.
 Sint32 fdActorScriptCheckOverlap(ACTOR *actor, Sint32 *pos)
 {
     Sint32 actorIndex;
@@ -484,11 +513,13 @@ Sint32 fdActorScriptCheckOverlap(ACTOR *actor, Sint32 *pos)
 
     for (actorIndex = 0; actorIndex < ACTOR_COUNT; actorIndex++, candidate++)
     {
-        if (candidate->script != NULL && (candidate->collisionFlags & ACTOR_SOLID)
-            && candidate != actor)
+        if (candidate->script != NULL
+            && (candidate->collisionFlags & ACTOR_SOLID) && candidate != actor)
         {
-            if (fdCheckSpheresOverlap(
-                    &candidate->x.fixed, candidate->radius - 2, pos, actor->radius - 2)
+            if (fdCheckSpheresOverlap(&candidate->x.fixed,
+                                      candidate->radius - 2,
+                                      pos,
+                                      actor->radius - 2)
                 >= 0)
                 return -1;
         }
@@ -505,11 +536,13 @@ ACTOR *fdActorScriptFindOverlappingActor(ACTOR *actor, Sint32 *pos)
 
     for (actorIndex = 0; actorIndex < ACTOR_COUNT; actorIndex++, candidate++)
     {
-        if (candidate->script != NULL && (candidate->collisionFlags & ACTOR_SOLID)
-            && candidate != actor)
+        if (candidate->script != NULL
+            && (candidate->collisionFlags & ACTOR_SOLID) && candidate != actor)
         {
-            if (fdCheckSpheresOverlap(
-                    &candidate->x.fixed, candidate->radius - 2, pos, actor->radius - 2)
+            if (fdCheckSpheresOverlap(&candidate->x.fixed,
+                                      candidate->radius - 2,
+                                      pos,
+                                      actor->radius - 2)
                 >= 0)
                 return candidate;
         }
@@ -517,8 +550,8 @@ ACTOR *fdActorScriptFindOverlappingActor(ACTOR *actor, Sint32 *pos)
     return NULL;
 }
 
-// SC_POSITION(x, y, z): places the actor at (x, y, z) and stops it; with y -1 an actor that follows
-// the ground is raised by the ground height there.
+// SC_POSITION(x, y, z): places the actor at (x, y, z) and stops it; with y -1
+// an actor that follows the ground is raised by the ground height there.
 Sint32 fdActorScriptSetPosAndResetMotion(ACTOR *actor)
 {
     const Sint32 *argument = actor->script + actor->scriptCursor + 1;
@@ -530,16 +563,18 @@ Sint32 fdActorScriptSetPosAndResetMotion(ACTOR *actor)
     fdActorSetPosAndResetMotion(actor, x, y, z);
     if (y == -1 && (actor->motionFlags & ACTOR_FOLLOWS_TERRAIN))
     {
-        height         = fdMapGridGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
-        actor->y.fixed = actor->y.fixed - actor->groundHeight + height;
+        height = fdMapGridGetTerrainHeight(
+            actor->layer, actor->x.fixed, actor->z.fixed);
+        actor->y.fixed      = actor->y.fixed - actor->groundHeight + height;
         actor->groundHeight = height;
     }
     actor->scriptCursor += 4;
     return 1;
 }
 
-// SC_POSITION_ORIGIN: puts the actor at x and z 0, keeping its height, with no destination or
-// speed; one that follows the ground then takes the ground height there.
+// SC_POSITION_ORIGIN: puts the actor at x and z 0, keeping its height, with no
+// destination or speed; one that follows the ground then takes the ground
+// height there.
 Sint32 fdActorScriptResetToOrigin(ACTOR *actor)
 {
     FIXED height;
@@ -547,8 +582,9 @@ Sint32 fdActorScriptResetToOrigin(ACTOR *actor)
     fdActorSetPosAndResetMotion(actor, 0, actor->y.fixed, 0);
     if (actor->motionFlags & ACTOR_FOLLOWS_TERRAIN)
     {
-        height         = fdMapGridGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
-        actor->y.fixed = actor->y.fixed - actor->groundHeight + height;
+        height = fdMapGridGetTerrainHeight(
+            actor->layer, actor->x.fixed, actor->z.fixed);
+        actor->y.fixed      = actor->y.fixed - actor->groundHeight + height;
         actor->groundHeight = height;
     }
     actor->scriptCursor += 1;
@@ -589,19 +625,23 @@ Sint32 fdActorScriptMoveBy(ACTOR *actor)
     Sint32  deltaY       = *arguments++;
     Sint32  deltaZ       = *arguments;
 
-    fdActorSetMoveTarget(
-        actor, actor->x.fixed + deltaX, actor->y.fixed + deltaY, actor->z.fixed + deltaZ);
+    fdActorSetMoveTarget(actor,
+                         actor->x.fixed + deltaX,
+                         actor->y.fixed + deltaY,
+                         actor->z.fixed + deltaZ);
     actor->scriptCursor += 4;
     return 1;
 }
 
-// SC_FACE_WATCHED: turns the actor to face its watched actor, on the ground plane (x and z).
+// SC_FACE_WATCHED: turns the actor to face its watched actor, on the ground
+// plane (x and z).
 Sint32 fdActorScriptFaceWatched(ACTOR *actor)
 {
     ACTOR *target;
 
     target        = (ACTOR *)actor->watchedActor;
-    actor->facing = syAtan((target->z.fixed - actor->z.fixed), (target->x.fixed - actor->x.fixed));
+    actor->facing = syAtan((target->z.fixed - actor->z.fixed),
+                           (target->x.fixed - actor->x.fixed));
     actor->scriptCursor++;
     return 1;
 }
@@ -612,18 +652,20 @@ Sint32 fdActorScriptMoveToWatched(ACTOR *actor)
     ACTOR *target;
 
     target = (ACTOR *)actor->watchedActor;
-    fdActorSetMoveTarget(actor, target->x.fixed, target->y.fixed, target->z.fixed);
+    fdActorSetMoveTarget(
+        actor, target->x.fixed, target->y.fixed, target->z.fixed);
     actor->scriptCursor++;
     return 1;
 }
 
-// SC_MOVE_LOCAL(a, b): sends the actor towards its position plus an offset that is never filled in;
-// the operands are skipped unread.
+// SC_MOVE_LOCAL(a, b): sends the actor towards its position plus an offset that
+// is never filled in; the operands are skipped unread.
 Sint32 fdActorScriptMoveLocal(ACTOR *actor)
 {
     Sint32 localOffset[3];
 
-    // BUG: offset is never set, so the target is the position plus whatever the stack held.
+    // BUG: offset is never set, so the target is the position plus whatever the
+    // stack held.
 #if FIX_UNINITIALIZED_READ
     localOffset[0] = localOffset[1] = localOffset[2] = 0;
 #endif
@@ -638,8 +680,9 @@ Sint32 fdActorScriptMoveLocal(ACTOR *actor)
 // How far apart a and b are.
 #define DISTANCE(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))
 
-// SC_CAMERA: keeps the camera actor on its leader (watchedActor), clamped so the view stays on the
-// map, and pushed out of the map's camera boxes, which the view may not show.
+// SC_CAMERA: keeps the camera actor on its leader (watchedActor), clamped so
+// the view stays on the map, and pushed out of the map's camera boxes, which
+// the view may not show.
 Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
 {
     ACTOR     *camera = interpreter;
@@ -670,12 +713,13 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
         return 1;
     }
 #endif
-    // A layered map draws a point at screen row z - y, so the z bounds move with the leader's
-    // height and the clamp keeps that row inside the map.
+    // A layered map draws a point at screen row z - y, so the z bounds move
+    // with the leader's height and the clamp keeps that row inside the map.
     minX                = bounds->minX + FIELD_VIEW_FOCUS_X;
     minZ                = bounds->minZ + leader->y.fixed + FIELD_VIEW_FOCUS_Y;
     maxX                = bounds->maxX - FIELD_VIEW_FOCUS_X;
-    maxZ                = bounds->maxZ + leader->y.fixed - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
+    maxZ                = bounds->maxZ + leader->y.fixed
+                        - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
     camera->motionFlags = 0;
     if (leader != NULL && leader->script != NULL)
     {
@@ -700,10 +744,11 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
             {
                 // The points from which the view would show some of the box.
                 minX = toFIXED(region[0]) - FIELD_VIEW_FOCUS_X;
-                minZ =
-                    toFIXED(region[1]) + leader->y.fixed - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
+                minZ = toFIXED(region[1]) + leader->y.fixed
+                     - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
                 maxX = toFIXED(region[2]) + FIELD_VIEW_FOCUS_X;
-                maxZ = toFIXED(region[3]) + leader->y.fixed + FIELD_VIEW_FOCUS_Y;
+                maxZ =
+                    toFIXED(region[3]) + leader->y.fixed + FIELD_VIEW_FOCUS_Y;
                 if (x >= minX && z >= minZ && x <= maxX && z <= maxZ)
                 {
                     dx = minX;
@@ -730,7 +775,8 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
             dx       = (x - camera->x.fixed) / toFIXED(1);
             // LEFTOVER(template): this whole-pixel dy, overwritten below and
             // * not used for the distance; Camelot's template: the sibling
-            // * routine fdActorSetMoveTarget (field_actor_motion.c) computes the
+            // * routine fdActorSetMoveTarget (field_actor_motion.c) computes
+            //   the
             // * same three whole-pixel deltas and uses y's in its distance; as
             // * the line removed.
             dy       = (y - camera->y.fixed) / toFIXED(1);
@@ -740,7 +786,8 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
             dy       = y - camera->y.fixed;
             dz       = z - camera->z.fixed;
             if (distance < CAMERA_FOLLOW_FINE_DISTANCE)
-                distance = sySquartFX(syIWRAMMulFX(dx, dx) + syIWRAMMulFX(dz, dz));
+                distance =
+                    sySquartFX(syIWRAMMulFX(dx, dx) + syIWRAMMulFX(dz, dz));
             if ((moveStep = distance / 8) > camera->speedLimit)
                 moveStep = camera->speedLimit;
             if (distance < CAMERA_FOLLOW_SNAP_DISTANCE)
@@ -755,7 +802,7 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
                     FIXED  ratio                    = syDivFX(distance, dx);
                     Sint32 (*mulFX)(Sint32, Sint32) = syIWRAMMulFX;
                     dx                              = mulFX(ratio, moveStep);
-                    dz                              = mulFX(syDivFX(distance, dz), moveStep);
+                    dz = mulFX(syDivFX(distance, dz), moveStep);
                 }
                 camera->x.fixed += dx;
                 camera->z.fixed += dz;
@@ -769,9 +816,10 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
     return 1;
 }
 
-// SC_CAMERA_IN_BOUNDS: as SC_CAMERA, clamped to the map alone, without its camera boxes. Its
-// approach is SC_CAMERA's written out again: its bounds ignore the leader's height and it scales
-// the step by syMulFX, not the IWRAM copy, so no one body serves both.
+// SC_CAMERA_IN_BOUNDS: as SC_CAMERA, clamped to the map alone, without its
+// camera boxes. Its approach is SC_CAMERA's written out again: its bounds
+// ignore the leader's height and it scales the step by syMulFX, not the IWRAM
+// copy, so no one body serves both.
 Sint32 fdCameraFollowWatchedInBounds(ACTOR *camera)
 {
     ACTOR     *leader;
@@ -789,12 +837,12 @@ Sint32 fdCameraFollowWatchedInBounds(ACTOR *camera)
     FIXED      distance;
     FIXED      moveStep;
 
-    bounds              = RamHeapSlots->mapGrid;
-    leader              = (ACTOR *)camera->watchedActor;
-    minX                = bounds->minX + FIELD_VIEW_FOCUS_X;
-    minZ                = bounds->minZ + FIELD_VIEW_FOCUS_Y;
-    maxX                = bounds->maxX - FIELD_VIEW_FOCUS_X;
-    maxZ                = bounds->maxZ - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
+    bounds = RamHeapSlots->mapGrid;
+    leader = (ACTOR *)camera->watchedActor;
+    minX   = bounds->minX + FIELD_VIEW_FOCUS_X;
+    minZ   = bounds->minZ + FIELD_VIEW_FOCUS_Y;
+    maxX   = bounds->maxX - FIELD_VIEW_FOCUS_X;
+    maxZ   = bounds->maxZ - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
     camera->motionFlags = 0;
     if (leader != NULL && leader->script != NULL)
     {
@@ -821,7 +869,8 @@ Sint32 fdCameraFollowWatchedInBounds(ACTOR *camera)
             dx       = (x - camera->x.fixed) / toFIXED(1);
             // LEFTOVER(template): this whole-pixel dy, overwritten below and
             // * not used for the distance; Camelot's template: the sibling
-            // * routine fdActorSetMoveTarget (field_actor_motion.c) computes the
+            // * routine fdActorSetMoveTarget (field_actor_motion.c) computes
+            //   the
             // * same three whole-pixel deltas and uses y's in its distance; as
             // * the line removed.
             dy       = (y - camera->y.fixed) / toFIXED(1);
@@ -859,8 +908,8 @@ Sint32 fdCameraFollowWatchedInBounds(ACTOR *camera)
 }
 
 // SC_APPROACH_WATCHED: follows the watched actor at its speed. Further than
-// SCRIPT_APPROACH_DISTANCE away it walks to that distance short of it and runs on; nearer, it
-// stands and waits for the next tick.
+// SCRIPT_APPROACH_DISTANCE away it walks to that distance short of it and runs
+// on; nearer, it stands and waits for the next tick.
 Bool fdActorApproachWatchedActor(ACTOR *actor)
 {
     Sint32 distancePixels;
@@ -880,13 +929,17 @@ Bool fdActorApproachWatchedActor(ACTOR *actor)
     dz                  = watched->z.fixed - actor->z.fixed;
     deltaXPixels        = FIXEDtoINT(dx);
     deltaZPixels        = FIXEDtoINT(dz);
-    distancePixels = sySquartIWRAM((deltaXPixels * deltaXPixels) + (deltaZPixels * deltaZPixels));
+    distancePixels      = sySquartIWRAM((deltaXPixels * deltaXPixels)
+                                        + (deltaZPixels * deltaZPixels));
     if (distancePixels > SCRIPT_APPROACH_DISTANCE)
     {
         remainingDistance = distancePixels - SCRIPT_APPROACH_DISTANCE;
         moveX             = dx * remainingDistance / distancePixels;
         moveZ             = dz * remainingDistance / distancePixels;
-        fdActorSetMoveTarget(actor, actor->x.fixed + moveX, actor->y.fixed, actor->z.fixed + moveZ);
+        fdActorSetMoveTarget(actor,
+                             actor->x.fixed + moveX,
+                             actor->y.fixed,
+                             actor->z.fixed + moveZ);
         fdActorSelectAnimation(actor, ANIM_WALK);
         actor->scriptCursor = (actor->scriptCursor + 1);
         return TRUE;
@@ -895,11 +948,12 @@ Bool fdActorApproachWatchedActor(ACTOR *actor)
     return FALSE;
 }
 
-// SC_WANDER(base, range, limit): walks to a random point base to base + range away, within
-// SCRIPT_WANDER_SIDE_ANGLE either side of its facing, that no solid actor or wall blocks, with
-// clear ground SCRIPT_WANDER_PROBE_DISTANCE further at SCRIPT_WANDER_DIAGONAL_ANGLE either side,
-// and within limit pixels of home. After SCRIPT_WANDER_TRIES failed tries it turns around and waits
-// for the next tick.
+// SC_WANDER(base, range, limit): walks to a random point base to base + range
+// away, within SCRIPT_WANDER_SIDE_ANGLE either side of its facing, that no
+// solid actor or wall blocks, with clear ground SCRIPT_WANDER_PROBE_DISTANCE
+// further at SCRIPT_WANDER_DIAGONAL_ANGLE either side, and within limit pixels
+// of home. After SCRIPT_WANDER_TRIES failed tries it turns around and waits for
+// the next tick.
 Bool fdActorWander(ACTOR *actor)
 {
     POS           candidatePos;
@@ -925,26 +979,34 @@ Bool fdActorWander(ACTOR *actor)
         attempts++;
         if (attempts <= SCRIPT_WANDER_TRIES)
         {
-            SET_POSITION(&candidatePos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            travelDistance = minimumDistance + syMulFX(syRandom(), distanceRange);
-            heading        = actor->facing + (syRandom() >> 2) - (syRandom() >> 2);
+            SET_POSITION(
+                &candidatePos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            travelDistance =
+                minimumDistance + syMulFX(syRandom(), distanceRange);
+            heading = actor->facing + (syRandom() >> 2) - (syRandom() >> 2);
             syVectorAddPolarOffset(travelDistance, heading, &candidatePos);
             if (fdActorScriptCheckOverlap(actor, (Sint32 *)&candidatePos) != 0
                 || fdMapGridCheckCollision(actor, &candidatePos) != 0)
                 continue;
             travelDistance += SCRIPT_WANDER_PROBE_DISTANCE;
-            SET_POSITION(&probePos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            // BUG: the probe straight ahead is placed but never tested, so only the two at
-            // SCRIPT_WANDER_DIAGONAL_ANGLE need clear ground; SC_WANDER_HOME tests all three.
+            SET_POSITION(
+                &probePos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            // BUG: the probe straight ahead is placed but never tested, so only
+            // the two at SCRIPT_WANDER_DIAGONAL_ANGLE need clear ground;
+            // SC_WANDER_HOME tests all three.
             syVectorAddPolarOffset(travelDistance, heading, &probePos);
-            SET_POSITION(&probePos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(
-                travelDistance, heading + SCRIPT_WANDER_DIAGONAL_ANGLE, &probePos);
+            SET_POSITION(
+                &probePos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            syVectorAddPolarOffset(travelDistance,
+                                   heading + SCRIPT_WANDER_DIAGONAL_ANGLE,
+                                   &probePos);
             if (fdMapGridCheckCollision(actor, &probePos) != 0)
                 continue;
-            SET_POSITION(&probePos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(
-                travelDistance, heading - SCRIPT_WANDER_DIAGONAL_ANGLE, &probePos);
+            SET_POSITION(
+                &probePos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            syVectorAddPolarOffset(travelDistance,
+                                   heading - SCRIPT_WANDER_DIAGONAL_ANGLE,
+                                   &probePos);
             if (fdMapGridCheckCollision(actor, &probePos) != 0)
                 continue;
             // FAKEMATCH(dead): the offsets in both arms of a test of actor; as
@@ -964,20 +1026,22 @@ Bool fdActorWander(ACTOR *actor)
         }
         else
         {
-            // Out of tries: face the other way and stay on this command, to try again next tick.
+            // Out of tries: face the other way and stay on this command, to try
+            // again next tick.
             actor->facing += SCRIPT_HALF_TURN;
             actor->wait    = 1;
             return FALSE;
         }
-        fdActorSetMoveTarget(actor, candidatePos.x, candidatePos.y, candidatePos.z);
+        fdActorSetMoveTarget(
+            actor, candidatePos.x, candidatePos.y, candidatePos.z);
         actor->scriptCursor += 4;
         return TRUE;
     }
 }
 
-// SC_WANDER_HOME(base, range, limit): wanders as SC_WANDER does, testing more ground around the
-// point, while it is within limit pixels of home; outside that, or when no point works, it heads
-// back towards home.
+// SC_WANDER_HOME(base, range, limit): wanders as SC_WANDER does, testing more
+// ground around the point, while it is within limit pixels of home; outside
+// that, or when no point works, it heads back towards home.
 Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
 {
     POS           candidatePosition;
@@ -1009,14 +1073,25 @@ Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
             attempts++;
             if (attempts <= SCRIPT_WANDER_TRIES)
             {
-                travelDistance = minimumDistance + syMulFX(syRandom(), distanceRange);
-                heading        = angle + (syRandom() >> 2) - (syRandom() >> 2);
-                SET_POSITION(&candidatePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                syVectorAddPolarOffset(SCRIPT_WANDER_PROBE_DISTANCE, heading, &candidatePosition);
-                if (fdActorScriptCheckOverlap(actor, (Sint32 *)&candidatePosition) != 0)
+                travelDistance =
+                    minimumDistance + syMulFX(syRandom(), distanceRange);
+                heading = angle + (syRandom() >> 2) - (syRandom() >> 2);
+                SET_POSITION(&candidatePosition,
+                             actor->x.fixed,
+                             actor->y.fixed,
+                             actor->z.fixed);
+                syVectorAddPolarOffset(
+                    SCRIPT_WANDER_PROBE_DISTANCE, heading, &candidatePosition);
+                if (fdActorScriptCheckOverlap(actor,
+                                              (Sint32 *)&candidatePosition)
+                    != 0)
                     continue;
-                SET_POSITION(&candidatePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                syVectorAddPolarOffset(travelDistance, heading, &candidatePosition);
+                SET_POSITION(&candidatePosition,
+                             actor->x.fixed,
+                             actor->y.fixed,
+                             actor->z.fixed);
+                syVectorAddPolarOffset(
+                    travelDistance, heading, &candidatePosition);
                 if (fdMapGridCheckCollision(actor, &candidatePosition) != 0)
                     continue;
                 probePosition.x  = actor->x.fixed;
@@ -1026,24 +1101,40 @@ Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
                 syVectorAddPolarOffset(travelDistance, heading, &probePosition);
                 if (fdMapGridCheckCollision(actor, &probePosition) != 0)
                     continue;
-                SET_POSITION(&probePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                syVectorAddPolarOffset(
-                    travelDistance, heading + SCRIPT_WANDER_DIAGONAL_ANGLE, &probePosition);
+                SET_POSITION(&probePosition,
+                             actor->x.fixed,
+                             actor->y.fixed,
+                             actor->z.fixed);
+                syVectorAddPolarOffset(travelDistance,
+                                       heading + SCRIPT_WANDER_DIAGONAL_ANGLE,
+                                       &probePosition);
                 if (fdMapGridCheckCollision(actor, &probePosition) != 0)
                     continue;
-                SET_POSITION(&probePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                syVectorAddPolarOffset(
-                    travelDistance, heading - SCRIPT_WANDER_DIAGONAL_ANGLE, &probePosition);
+                SET_POSITION(&probePosition,
+                             actor->x.fixed,
+                             actor->y.fixed,
+                             actor->z.fixed);
+                syVectorAddPolarOffset(travelDistance,
+                                       heading - SCRIPT_WANDER_DIAGONAL_ANGLE,
+                                       &probePosition);
                 if (fdMapGridCheckCollision(actor, &probePosition) != 0)
                     continue;
-                SET_POSITION(&probePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                syVectorAddPolarOffset(
-                    travelDistance, heading + SCRIPT_WANDER_SIDE_ANGLE, &probePosition);
+                SET_POSITION(&probePosition,
+                             actor->x.fixed,
+                             actor->y.fixed,
+                             actor->z.fixed);
+                syVectorAddPolarOffset(travelDistance,
+                                       heading + SCRIPT_WANDER_SIDE_ANGLE,
+                                       &probePosition);
                 if (fdMapGridCheckCollision(actor, &probePosition) != 0)
                     continue;
-                SET_POSITION(&probePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                syVectorAddPolarOffset(
-                    travelDistance, heading - SCRIPT_WANDER_SIDE_ANGLE, &probePosition);
+                SET_POSITION(&probePosition,
+                             actor->x.fixed,
+                             actor->y.fixed,
+                             actor->z.fixed);
+                syVectorAddPolarOffset(travelDistance,
+                                       heading - SCRIPT_WANDER_SIDE_ANGLE,
+                                       &probePosition);
                 if (fdMapGridCheckCollision(actor, &probePosition) != 0)
                     continue;
                 dx = candidatePosition.x / toFIXED(1) - actor->homeX;
@@ -1051,8 +1142,10 @@ Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
                 if (dx * dx + dz * dz > homeRadiusSquared)
                     continue;
                 actor->collisionFlags |= ACTOR_PUSHABLE;
-                fdActorSetMoveTarget(
-                    actor, candidatePosition.x, candidatePosition.y, candidatePosition.z);
+                fdActorSetMoveTarget(actor,
+                                     candidatePosition.x,
+                                     candidatePosition.y,
+                                     candidatePosition.z);
                 goto done;
             }
             break;
@@ -1065,19 +1158,30 @@ Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
         attempts++;
         if (attempts <= SCRIPT_WANDER_TRIES)
         {
-            travelDistance = minimumDistance + syMulFX(syRandom(), distanceRange);
-            heading        = angle + (syRandom() >> 2) - (syRandom() >> 2);
-            SET_POSITION(&candidatePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(SCRIPT_WANDER_PROBE_DISTANCE, heading, &candidatePosition);
-            if (fdActorScriptCheckOverlap(actor, (Sint32 *)&candidatePosition) != 0)
+            travelDistance =
+                minimumDistance + syMulFX(syRandom(), distanceRange);
+            heading = angle + (syRandom() >> 2) - (syRandom() >> 2);
+            SET_POSITION(&candidatePosition,
+                         actor->x.fixed,
+                         actor->y.fixed,
+                         actor->z.fixed);
+            syVectorAddPolarOffset(
+                SCRIPT_WANDER_PROBE_DISTANCE, heading, &candidatePosition);
+            if (fdActorScriptCheckOverlap(actor, (Sint32 *)&candidatePosition)
+                != 0)
                 continue;
-            SET_POSITION(&candidatePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            SET_POSITION(&candidatePosition,
+                         actor->x.fixed,
+                         actor->y.fixed,
+                         actor->z.fixed);
             syVectorAddPolarOffset(travelDistance, heading, &candidatePosition);
             if (fdMapGridCheckCollision(actor, &candidatePosition) != 0)
                 continue;
             actor->collisionFlags &= ~ACTOR_PUSHABLE;
-            fdActorSetMoveTarget(
-                actor, candidatePosition.x, candidatePosition.y, candidatePosition.z);
+            fdActorSetMoveTarget(actor,
+                                 candidatePosition.x,
+                                 candidatePosition.y,
+                                 candidatePosition.z);
         }
         break;
     }
@@ -1086,7 +1190,8 @@ done:
     return 1;
 }
 
-// What a work value handler does with its value, for SC_SET, SC_ADD and SC_CMP in turn.
+// What a work value handler does with its value, for SC_SET, SC_ADD and SC_CMP
+// in turn.
 typedef enum SCRIPT_OPERAND_OPERATION
 {
     SCRIPT_OPERAND_SET,
@@ -1094,66 +1199,68 @@ typedef enum SCRIPT_OPERAND_OPERATION
     SCRIPT_OPERAND_COMPARE // sets conditionResult to 1 when equal, else 0
 } SCRIPT_OPERAND_OPERATION;
 
-// Defines the handler for a 32-bit work value: set it, add to it, or compare it (into
-// conditionResult).
-#define SCRIPT_DEFINE_OPERAND_WORD(name, field)                                                    \
-    void name(SCRIPT_OPERANDS *operands, Sint32 operation, Sint32 value)                           \
-    {                                                                                              \
-        if (operation == SCRIPT_OPERAND_SET)                                                       \
-        {                                                                                          \
-            operands->field = value;                                                               \
-            return;                                                                                \
-        }                                                                                          \
-        if (operation == SCRIPT_OPERAND_ADD)                                                       \
-        {                                                                                          \
-            operands->field += value;                                                              \
-            return;                                                                                \
-        }                                                                                          \
-        operands->conditionResult = operands->field == value;                                      \
+// Defines the handler for a 32-bit work value: set it, add to it, or compare it
+// (into conditionResult).
+#define SCRIPT_DEFINE_OPERAND_WORD(name, field)                                \
+    void name(SCRIPT_OPERANDS *operands, Sint32 operation, Sint32 value)       \
+    {                                                                          \
+        if (operation == SCRIPT_OPERAND_SET)                                   \
+        {                                                                      \
+            operands->field = value;                                           \
+            return;                                                            \
+        }                                                                      \
+        if (operation == SCRIPT_OPERAND_ADD)                                   \
+        {                                                                      \
+            operands->field += value;                                          \
+            return;                                                            \
+        }                                                                      \
+        operands->conditionResult = operands->field == value;                  \
     }
 
 // The same for an address: an add steps by value words (value * 4 bytes).
-#define SCRIPT_DEFINE_OPERAND_ADDRESS(name, field)                                                 \
-    void name(SCRIPT_OPERANDS *operands, Sint32 operation, Sint32 value)                           \
-    {                                                                                              \
-        if (operation == SCRIPT_OPERAND_SET)                                                       \
-        {                                                                                          \
-            operands->field = value;                                                               \
-            return;                                                                                \
-        }                                                                                          \
-        if (operation == SCRIPT_OPERAND_ADD)                                                       \
-        {                                                                                          \
-            operands->field += value * 4;                                                          \
-            return;                                                                                \
-        }                                                                                          \
-        operands->conditionResult = operands->field == value;                                      \
+#define SCRIPT_DEFINE_OPERAND_ADDRESS(name, field)                             \
+    void name(SCRIPT_OPERANDS *operands, Sint32 operation, Sint32 value)       \
+    {                                                                          \
+        if (operation == SCRIPT_OPERAND_SET)                                   \
+        {                                                                      \
+            operands->field = value;                                           \
+            return;                                                            \
+        }                                                                      \
+        if (operation == SCRIPT_OPERAND_ADD)                                   \
+        {                                                                      \
+            operands->field += value * 4;                                      \
+            return;                                                            \
+        }                                                                      \
+        operands->conditionResult = operands->field == value;                  \
     }
 
 // The same for an 8- or 16-bit value: a compare narrows value to its type.
-#define SCRIPT_DEFINE_OPERAND_NARROW(name, field, type)                                            \
-    void name(SCRIPT_OPERANDS *operands, Sint32 operation, Sint32 value)                           \
-    {                                                                                              \
-        if (operation == SCRIPT_OPERAND_SET)                                                       \
-        {                                                                                          \
-            operands->field = value;                                                               \
-        }                                                                                          \
-        else if (operation == SCRIPT_OPERAND_ADD)                                                  \
-        {                                                                                          \
-            operands->field += value;                                                              \
-        }                                                                                          \
-        else                                                                                       \
-        {                                                                                          \
-            operands->conditionResult = operands->field == (type)value;                            \
-        }                                                                                          \
+#define SCRIPT_DEFINE_OPERAND_NARROW(name, field, type)                        \
+    void name(SCRIPT_OPERANDS *operands, Sint32 operation, Sint32 value)       \
+    {                                                                          \
+        if (operation == SCRIPT_OPERAND_SET)                                   \
+        {                                                                      \
+            operands->field = value;                                           \
+        }                                                                      \
+        else if (operation == SCRIPT_OPERAND_ADD)                              \
+        {                                                                      \
+            operands->field += value;                                          \
+        }                                                                      \
+        else                                                                   \
+        {                                                                      \
+            operands->conditionResult = operands->field == (type)value;        \
+        }                                                                      \
     }
 
 // The work value handlers, one for each entry of ACTOR_SCRIPT_VALUE (see
-// ActorScriptOperandHandlerTable in map_grid_data.c); each names the actor field it sets, adds to
-// or compares.
+// ActorScriptOperandHandlerTable in map_grid_data.c); each names the actor
+// field it sets, adds to or compares.
 SCRIPT_DEFINE_OPERAND_ADDRESS(fdActorScriptSetOrCompareScriptAddress, script)
 
 // Work value SW_CURSOR: sets, adds to or compares the script cursor.
-void fdActorScriptSetOrCompareCursor(SCRIPT_OPERANDS *operands, Sint32 operation, Sint32 value)
+void fdActorScriptSetOrCompareCursor(SCRIPT_OPERANDS *operands,
+                                     Sint32           operation,
+                                     Sint32           value)
 {
     if (operation == SCRIPT_OPERAND_SET)
     {
@@ -1175,7 +1282,9 @@ SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareY, y)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareZ, z)
 
 // Work value SW_RADIUS: sets, adds to or compares the actor's radius.
-void fdActorScriptSetOrCompareRadius(SCRIPT_OPERANDS *state, Sint32 operation, Sint32 value)
+void fdActorScriptSetOrCompareRadius(SCRIPT_OPERANDS *state,
+                                     Sint32           operation,
+                                     Sint32           value)
 {
     if (operation == SCRIPT_OPERAND_SET)
     {
@@ -1205,32 +1314,55 @@ SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareGravity, gravity)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareTerrainHeight, groundHeight)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareSceneWord, sceneWord)
 SCRIPT_DEFINE_OPERAND_ADDRESS(fdActorScriptSetOrCompareSprite, sprite)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSpriteStorageKind, spriteStorageKind, Uint8)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareMotionFlags, motionFlags, Uint8)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareArrivalAxis, arrivalAxis, Uint8)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareConditionResult, conditionResult, Uint8)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSnapToTarget, snapToTarget, Uint8)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareCollisionFlags, collisionFlags, Uint8)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSteeringFlags, steeringFlags, Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSpriteStorageKind,
+                             spriteStorageKind,
+                             Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareMotionFlags,
+                             motionFlags,
+                             Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareArrivalAxis,
+                             arrivalAxis,
+                             Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareConditionResult,
+                             conditionResult,
+                             Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSnapToTarget,
+                             snapToTarget,
+                             Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareCollisionFlags,
+                             collisionFlags,
+                             Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSteeringFlags,
+                             steeringFlags,
+                             Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrComparePaused, paused, Uint8)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareRepeatCount, repeatCount, Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareRepeatCount,
+                             repeatCount,
+                             Uint8)
 
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareWait, wait, Sint16)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareTimer, timer, Sint16)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareUserValue, userValue, Sint16)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareUserValue,
+                             userValue,
+                             Sint16)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareWatchedActor, watchedActor)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareUpdateAddress, update)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneCount, sceneCount, Uint8)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneByte, sceneByte, Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneCount,
+                             sceneCount,
+                             Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneByte,
+                             sceneByte,
+                             Uint8)
 
-// Reads the two words after the command (a work value number and a value) and passes operation to
-// that value's handler.
-static __inline__ Sint32 fdActorScriptApplyOperandCommand(SCRIPT_OPERANDS *operands,
-                                                          Sint32           operation)
+// Reads the two words after the command (a work value number and a value) and
+// passes operation to that value's handler.
+static __inline__ Sint32
+fdActorScriptApplyOperandCommand(SCRIPT_OPERANDS *operands, Sint32 operation)
 {
     Sint16        commandCursor = operands->cursor;
-    const Sint32 *arguments     = (const Sint32 *)operands->script + commandCursor + 1;
-    OPERAND_FUNC  handler       = ActorScriptOperandHandlerTable[arguments[0]];
+    const Sint32 *arguments =
+        (const Sint32 *)operands->script + commandCursor + 1;
+    OPERAND_FUNC handler = ActorScriptOperandHandlerTable[arguments[0]];
 
     if (handler != 0)
         handler(operands, operation, arguments[1]);
@@ -1269,8 +1401,8 @@ UNUSED void fdActorSetUpdate(ACTOR *actor, void (*update)(void))
         actor->update = update;
 }
 
-// SC_HOVER: the leader hovering (the Hover Psynergy), moved by the direction pad over what lies
-// below.
+// SC_HOVER: the leader hovering (the Hover Psynergy), moved by the direction
+// pad over what lies below.
 Bool fdActorUpdateHoverControl(ACTOR *actor)
 {
     POS    pos;
@@ -1303,8 +1435,8 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
         actor->acceleration = toFIXED(1) / 8;
     }
 
-    // FAKEMATCH(signature): WorldMapKeyHeadings is declared Sint16 above, though facing.c defines
-    // it Uint16, so this read is signed.
+    // FAKEMATCH(signature): WorldMapKeyHeadings is declared Sint16 above,
+    // though facing.c defines it Uint16, so this read is signed.
     angle = WorldMapKeyHeadings[DPAD_INDEX(PerWork.data)];
     if ((Uint16)angle == WORLD_MAP_KEY_HEADING_NONE)
     {
@@ -1322,26 +1454,42 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
         }
         else
         {
-            // The way pressed is open when the point 8 pixels ahead and those turned a little and
-            // 45 degrees either side are all clear.
+            // The way pressed is open when the point 8 pixels ahead and those
+            // turned a little and 45 degrees either side are all clear.
             if (fdMapGridCheckCollisionAbove(actor, &pos) == 0)
             {
-                SET_POSITION(&testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                syVectorAddPolarOffset(toFIXED(8), (Uint16)angle + FIELD_PROBE_ANGLE, &testPos);
+                SET_POSITION(
+                    &testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+                syVectorAddPolarOffset(
+                    toFIXED(8), (Uint16)angle + FIELD_PROBE_ANGLE, &testPos);
                 if (fdMapGridCheckCollisionAbove(actor, &testPos) == 0)
                 {
-                    SET_POSITION(&testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(8), (Uint16)angle - FIELD_PROBE_ANGLE, &testPos);
+                    SET_POSITION(&testPos,
+                                 actor->x.fixed,
+                                 actor->y.fixed,
+                                 actor->z.fixed);
+                    syVectorAddPolarOffset(toFIXED(8),
+                                           (Uint16)angle - FIELD_PROBE_ANGLE,
+                                           &testPos);
                     if (fdMapGridCheckCollisionAbove(actor, &testPos) == 0)
                     {
-                        SET_POSITION(&testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                        syVectorAddPolarOffset(toFIXED(8), (Uint16)angle + DEGtoANG(45), &testPos);
+                        SET_POSITION(&testPos,
+                                     actor->x.fixed,
+                                     actor->y.fixed,
+                                     actor->z.fixed);
+                        syVectorAddPolarOffset(
+                            toFIXED(8), (Uint16)angle + DEGtoANG(45), &testPos);
                         if (fdMapGridCheckCollisionAbove(actor, &testPos) == 0)
                         {
-                            SET_POSITION(&testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                            syVectorAddPolarOffset(
-                                toFIXED(8), (Uint16)angle - DEGtoANG(45), &testPos);
-                            if (fdMapGridCheckCollisionAbove(actor, &testPos) == 0)
+                            SET_POSITION(&testPos,
+                                         actor->x.fixed,
+                                         actor->y.fixed,
+                                         actor->z.fixed);
+                            syVectorAddPolarOffset(toFIXED(8),
+                                                   (Uint16)angle - DEGtoANG(45),
+                                                   &testPos);
+                            if (fdMapGridCheckCollisionAbove(actor, &testPos)
+                                == 0)
                             {
                                 heading = angle;
                                 goto check_objects;
@@ -1350,8 +1498,9 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
                     }
                 }
             }
-            // Blocked: try headings turned ever further either side, so the leader slides along
-            // the wall; with none open the leader stays put.
+            // Blocked: try headings turned ever further either side, so the
+            // leader slides along the wall; with none open the leader stays
+            // put.
             direction                     = angle;
             headingCount                  = 0;
             slideHeadings[headingCount++] = direction + FIELD_PROBE_ANGLE;
@@ -1363,24 +1512,33 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
             for (angleIndex = 0; angleIndex < headingCount; angleIndex++)
             {
                 heading = slideHeadings[angleIndex];
-                SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+                SET_POSITION(
+                    &pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
                 syVectorAddPolarOffset(toFIXED(8), (Uint16)heading, &pos);
                 if (fdMapGridCheckCollisionAbove(actor, &pos) != 0)
                     continue;
-                SET_POSITION(&testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                syVectorAddPolarOffset(toFIXED(8), (Uint16)heading + FIELD_PROBE_ANGLE, &testPos);
+                SET_POSITION(
+                    &testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+                syVectorAddPolarOffset(
+                    toFIXED(8), (Uint16)heading + FIELD_PROBE_ANGLE, &testPos);
                 if (fdMapGridCheckCollisionAbove(actor, &testPos) != 0)
                     continue;
-                SET_POSITION(&testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                syVectorAddPolarOffset(toFIXED(8), (Uint16)heading - FIELD_PROBE_ANGLE, &testPos);
+                SET_POSITION(
+                    &testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+                syVectorAddPolarOffset(
+                    toFIXED(8), (Uint16)heading - FIELD_PROBE_ANGLE, &testPos);
                 if (fdMapGridCheckCollisionAbove(actor, &testPos) != 0)
                     continue;
-                SET_POSITION(&testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                syVectorAddPolarOffset(toFIXED(8), (Uint16)heading + DEGtoANG(45), &testPos);
+                SET_POSITION(
+                    &testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+                syVectorAddPolarOffset(
+                    toFIXED(8), (Uint16)heading + DEGtoANG(45), &testPos);
                 if (fdMapGridCheckCollisionAbove(actor, &testPos) != 0)
                     continue;
-                SET_POSITION(&testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                syVectorAddPolarOffset(toFIXED(8), (Uint16)heading - DEGtoANG(45), &testPos);
+                SET_POSITION(
+                    &testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+                syVectorAddPolarOffset(
+                    toFIXED(8), (Uint16)heading - DEGtoANG(45), &testPos);
                 if (fdMapGridCheckCollisionAbove(actor, &testPos) == 0)
                     goto check_objects;
             }
@@ -1388,10 +1546,12 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
             collision |= PLAYER_STEP_BLOCKED_BY_MAP;
 
         check_objects:
-            SET_POSITION(&contact, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            SET_POSITION(
+                &contact, actor->x.fixed, actor->y.fixed, actor->z.fixed);
             syVectorAddPolarOffset(toFIXED(4), (Uint16)heading, &contact);
             other = RamHeapSlots->actors;
-            for (angleIndex = 0; angleIndex < ACTOR_COUNT; angleIndex++, other++)
+            for (angleIndex = 0; angleIndex < ACTOR_COUNT;
+                 angleIndex++, other++)
             {
                 Sint32 radius;
 
@@ -1402,7 +1562,8 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
                     continue;
                 if (other == actor)
                     continue;
-                if (fdCheckSpheresOverlap(&other->x.fixed, radius, &contact.x, other->radius - 2)
+                if (fdCheckSpheresOverlap(
+                        &other->x.fixed, radius, &contact.x, other->radius - 2)
                     < 0)
                     continue;
                 collision |= PLAYER_STEP_BLOCKED_BY_ACTOR;
@@ -1476,8 +1637,8 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
     }
     else
     {
-        actor->groundHeight =
-            fdMapGridGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
+        actor->groundHeight = fdMapGridGetTerrainHeight(
+            actor->layer, actor->x.fixed, actor->z.fixed);
         actor->scriptCursor++;
     }
     return TRUE;

@@ -1,5 +1,5 @@
-// Flashes an actor's sprite on its timer: white three ticks in four, its own colours on the fourth,
-// redrawn each tick.
+// Flashes an actor's sprite on its timer: white three ticks in four, its own
+// colours on the fourth, redrawn each tick.
 void scActorCyclePictures(ACTOR *actor)
 {
     ANIMATED_SPR  *sprite          = (ANIMATED_SPR *)actor->sprite;

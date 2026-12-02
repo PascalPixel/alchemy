@@ -1,13 +1,16 @@
-// Seventeen scenes with things the leader pushes (Altmiller Cave, Babi Lighthouse, Crossbone Isle
-// and its rooms, Goma Cave's pillar room, Gondowan Cave, Kolima Forest (SceneIdKolimaForestEntrance
-// to SceneIdKolimaForestCliff), Lunpa's fortress, Mercury Lighthouse and its entrance, Mogall
-// Forest, the Tunnel Ruins, Vale and its cave): things pushed a metatile at a time, such as stone
-// pillars, and logs and other large things that roll until they meet something, redrawn into the
-// map grid where they stop.
+// Seventeen scenes with things the leader pushes (Altmiller Cave, Babi
+// Lighthouse, Crossbone Isle and its rooms, Goma Cave's pillar room, Gondowan
+// Cave, Kolima Forest (SceneIdKolimaForestEntrance to
+// SceneIdKolimaForestCliff), Lunpa's fortress, Mercury Lighthouse and its
+// entrance, Mogall Forest, the Tunnel Ruins, Vale and its cave): things pushed
+// a metatile at a time, such as stone pillars, and logs and other large things
+// that roll until they meet something, redrawn into the map grid where they
+// stop.
 //
-// A large thing is a log, a pipe or a fallen column, lying west to east or north to south: one of
-// six rectangles, by its sprite (PushedActorRectangleKinds), with its edges in
-// PushedActorRectangles (pushed_actor_tables.c).
+// A large thing is a log, a pipe or a fallen column, lying west to east or
+// north to south: one of six rectangles, by its sprite
+// (PushedActorRectangleKinds), with its edges in PushedActorRectangles
+// (pushed_actor_tables.c).
 
 #include "field/map_grid.h"
 #include "scene/actor_step.h"
@@ -18,15 +21,17 @@ extern PUSHED_ACTOR_RECTANGLE PushedActorRectangles[];
 
 #include "position_distance.c"
 
-// Returns the placed actor on the metatile of the 16.16 position and at its height (in whole
-// pixels), or 0. origin is not read.
+// Returns the placed actor on the metatile of the 16.16 position and at its
+// height (in whole pixels), or 0. origin is not read.
 static ACTOR *scPushedActorFindAtTile(const FIELD_POS *pos, const ACTOR *origin)
 {
     FIELD_STATE *state = FieldStateWork;
     ACTOR      **slots = state->actors;
     Uint32       i;
 
-    for (i = ACTOR_FIRST_PLACED; i < sizeof(state->actors) / sizeof(state->actors[0]); i++)
+    for (i = ACTOR_FIRST_PLACED;
+         i < sizeof(state->actors) / sizeof(state->actors[0]);
+         i++)
     {
         ACTOR *actor = slots[i];
 
@@ -45,9 +50,10 @@ static ACTOR *scPushedActorFindAtTile(const FIELD_POS *pos, const ACTOR *origin)
     return 0;
 }
 
-// The leader pushes what stands in front of them a metatile on, unless something solid is beyond it
-// or on top of it, the ground beyond refuses it or it is still moving: after a quarter second's
-// push it and the leader slide one metatile together, with SE_PUSH.
+// The leader pushes what stands in front of them a metatile on, unless
+// something solid is beyond it or on top of it, the ground beyond refuses it or
+// it is still moving: after a quarter second's push it and the leader slide one
+// metatile together, with SE_PUSH.
 UNUSED static void scPushedActorAdvancePair(void)
 {
     FIELD_POS dest;
@@ -111,8 +117,8 @@ UNUSED static void scPushedActorAdvancePair(void)
 
 #include "pushed_actor_fill_rectangle.c"
 
-// The leader's update function while pushing a large thing: stop the leader when another actor that
-// is not a large thing, or a wall, is in the way.
+// The leader's update function while pushing a large thing: stop the leader
+// when another actor that is not a large thing, or a wall, is in the way.
 static UNREAD_RESULT scPushedActorStopBlockedMotion(ACTOR *actor)
 {
     FIELD_POS probe;
@@ -154,10 +160,12 @@ static UNREAD_RESULT scPushedActorStopBlockedMotion(ACTOR *actor)
 #endif
 }
 
-// Returns the large thing whose rectangle covers the metatile ahead of the leader (the leader not
-// standing in line with its first column or row), with the leader's direction, its actor id and its
-// rectangle; or NULL.
-static ACTOR *scPushedActorFindLargeThingAhead(Sint32 *direction, Sint32 *slot, Sint32 *rectangle)
+// Returns the large thing whose rectangle covers the metatile ahead of the
+// leader (the leader not standing in line with its first column or row), with
+// the leader's direction, its actor id and its rectangle; or NULL.
+static ACTOR *scPushedActorFindLargeThingAhead(Sint32 *direction,
+                                               Sint32 *slot,
+                                               Sint32 *rectangle)
 {
     FIELD_STATE *state  = FieldStateWork;
     ACTOR       *player = fdActorGetById(ACTOR_PARTY_LEADER);
@@ -166,7 +174,9 @@ static ACTOR *scPushedActorFindLargeThingAhead(Sint32 *direction, Sint32 *slot, 
 
     *direction = FACING_INDEX(player->facing);
     list       = state->actors + ACTOR_FIRST_PLACED;
-    for (i = ACTOR_FIRST_PLACED; i < sizeof(state->actors) / sizeof(state->actors[0]); list++, i++)
+    for (i = ACTOR_FIRST_PLACED;
+         i < sizeof(state->actors) / sizeof(state->actors[0]);
+         list++, i++)
     {
         ACTOR *actor = *list;
         Sint32 kind;
@@ -181,15 +191,21 @@ static ACTOR *scPushedActorFindLargeThingAhead(Sint32 *direction, Sint32 *slot, 
             {
                 Sint32 x, z, left, top, right, bottom;
                 *rectangle = j;
-                x          = ((FIXEDtoINT(player->x.fixed))
-                     + (FIXEDtoINT(PushedActorDirectionSteps[*direction])))
-                 >> 4;
-                z = ((FIXEDtoINT(player->z.fixed)) + (Sint16)PushedActorDirectionSteps[*direction])
-                 >> 4;
-                left   = (actor->x.part[0].integer + PushedActorRectangles[j].x0) >> 4;
-                top    = (actor->z.part[0].integer + PushedActorRectangles[j].z0) >> 4;
-                right  = (actor->x.part[0].integer + PushedActorRectangles[j].x1) >> 4;
-                bottom = (actor->z.part[0].integer + PushedActorRectangles[j].z1) >> 4;
+                x     = ((FIXEDtoINT(player->x.fixed))
+                         + (FIXEDtoINT(PushedActorDirectionSteps[*direction])))
+                     >> 4;
+                z     = ((FIXEDtoINT(player->z.fixed))
+                         + (Sint16)PushedActorDirectionSteps[*direction])
+                     >> 4;
+                left  = (actor->x.part[0].integer + PushedActorRectangles[j].x0)
+                     >> 4;
+                top   = (actor->z.part[0].integer + PushedActorRectangles[j].z0)
+                     >> 4;
+                right = (actor->x.part[0].integer + PushedActorRectangles[j].x1)
+                     >> 4;
+                bottom =
+                    (actor->z.part[0].integer + PushedActorRectangles[j].z1)
+                    >> 4;
                 if (left <= x && x < right && top <= z && z < bottom)
                 {
                     if (j & 1)
@@ -212,10 +228,11 @@ static ACTOR *scPushedActorFindLargeThingAhead(Sint32 *direction, Sint32 *slot, 
     return NULL;
 }
 
-// Finds where the large thing ahead of the leader would roll to: step its rectangle on, a metatile
-// at a time the way the leader faces, until a metatile of it meets something (a collision result of
-// 2). Fills probe with the thing, its rectangle and that position; returns 0 when there is no thing
-// or it cannot move.
+// Finds where the large thing ahead of the leader would roll to: step its
+// rectangle on, a metatile at a time the way the leader faces, until a metatile
+// of it meets something (a collision result of 2). Fills probe with the thing,
+// its rectangle and that position; returns 0 when there is no thing or it
+// cannot move.
 UNUSED static Sint32 scPushedActorFindClearPos(PUSHED_ACTOR_PROBE *probe)
 {
     Sint32    direction;
@@ -229,7 +246,8 @@ UNUSED static Sint32 scPushedActorFindClearPos(PUSHED_ACTOR_PROBE *probe)
     Sint32    index;
 
     probe->callback = 0;
-    actor = scPushedActorFindLargeThingAhead(&direction, &probe->actorSlot, &probe->rectangleIndex);
+    actor           = scPushedActorFindLargeThingAhead(
+        &direction, &probe->actorSlot, &probe->rectangleIndex);
     if (actor == NULL)
     {
         return 0;
@@ -264,20 +282,25 @@ UNUSED static Sint32 scPushedActorFindClearPos(PUSHED_ACTOR_PROBE *probe)
         }
         width = (nearEdge + farEdge) >> 4;
     }
-    pos.x = actor->x.fixed + DIRECTION_STEP_X_FIXED(PushedActorDirectionSteps[direction]);
+    pos.x = actor->x.fixed
+          + DIRECTION_STEP_X_FIXED(PushedActorDirectionSteps[direction]);
     {
         FIXED y = actor->y.fixed;
 
         pos.y   = y;
-        pos.z   = actor->z.fixed + DIRECTION_STEP_Z_FIXED(PushedActorDirectionSteps[direction]);
+        pos.z   = actor->z.fixed
+                + DIRECTION_STEP_Z_FIXED(PushedActorDirectionSteps[direction]);
         probe->pos.y = y;
     }
     for (;;)
     {
-        probe->pos.z = pos.z + toFIXED(PushedActorRectangles[probe->rectangleIndex].z0);
+        probe->pos.z =
+            pos.z + toFIXED(PushedActorRectangles[probe->rectangleIndex].z0);
         for (row = 0; row < height; row++)
         {
-            probe->pos.x = pos.x + toFIXED(PushedActorRectangles[probe->rectangleIndex].x0);
+            probe->pos.x =
+                pos.x
+                + toFIXED(PushedActorRectangles[probe->rectangleIndex].x0);
             for (column = 0; column < width; column++)
             {
                 if (scFieldActorCheckMovementCollision(actor, &probe->pos) == 2)
@@ -299,18 +322,21 @@ found:
         return 0;
     }
     probe->pos.x =
-        actor->x.fixed + DIRECTION_STEP_X_FIXED(PushedActorDirectionSteps[direction]) * steps;
+        actor->x.fixed
+        + DIRECTION_STEP_X_FIXED(PushedActorDirectionSteps[direction]) * steps;
     probe->pos.y = actor->y.fixed;
     probe->pos.z =
-        actor->z.fixed + DIRECTION_STEP_Z_FIXED(PushedActorDirectionSteps[direction]) * steps;
+        actor->z.fixed
+        + DIRECTION_STEP_Z_FIXED(PushedActorDirectionSteps[direction]) * steps;
     return 1;
 }
 
-// Rolls the large thing to the position probe found: the leader pushes, the thing rolls (its
-// sheet's animation 3 or 2, by the direction) with SE_HEAVY_MOVE while the leader follows half a
-// metatile, and it stops with SE_STOP_ACTION_SE and SE_HEAVY_STOP. Its metatiles are blocked
-// (METATILE_BEHAVIOR_WALL) at its new place, through the map grid's layer 1 offset, and its old
-// place is given back what was under it.
+// Rolls the large thing to the position probe found: the leader pushes, the
+// thing rolls (its sheet's animation 3 or 2, by the direction) with
+// SE_HEAVY_MOVE while the leader follows half a metatile, and it stops with
+// SE_STOP_ACTION_SE and SE_HEAVY_STOP. Its metatiles are blocked
+// (METATILE_BEHAVIOR_WALL) at its new place, through the map grid's layer 1
+// offset, and its old place is given back what was under it.
 UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
 {
     MAP_GRID_SCROLL_STATE *state;
@@ -352,13 +378,19 @@ UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
     actor->acceleration = toFIXED(1) / 10;
     originalPos.x       = actor->x.fixed;
     originalPos.z       = actor->z.fixed;
-    tilePos.x           = actor->x.fixed + toFIXED(PushedActorRectangles[probe.rectangleIndex].x0);
-    tilePos.z           = actor->z.fixed + toFIXED(PushedActorRectangles[probe.rectangleIndex].z0);
-    tilePos.x           = FIELD_METATILE(tilePos.x);
-    tilePos.z           = FIELD_METATILE(tilePos.z);
+    tilePos.x = actor->x.fixed
+              + toFIXED(PushedActorRectangles[probe.rectangleIndex].x0);
+    tilePos.z = actor->z.fixed
+              + toFIXED(PushedActorRectangles[probe.rectangleIndex].z0);
+    tilePos.x = FIELD_METATILE(tilePos.x);
+    tilePos.z = FIELD_METATILE(tilePos.z);
 
-    scMapGridFillCollisionRectangle(
-        0, tilePos.x, tilePos.z, horizontalExtent, verticalExtent, METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(0,
+                                    tilePos.x,
+                                    tilePos.z,
+                                    horizontalExtent,
+                                    verticalExtent,
+                                    METATILE_BEHAVIOR_NORMAL);
     fdActorSetSpeedAndAcceleration(ACTOR_PARTY_LEADER, 0.5, 0.1);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_PUSH);
     fdScriptWait(15);
@@ -369,11 +401,13 @@ UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
         {
             Sint32 verticalDelta = (probe.pos.z - originalPos.z) / toFIXED(2);
 
-            fdActorSetDestinationOffsetById(ACTOR_PARTY_LEADER, horizontalDelta, verticalDelta);
+            fdActorSetDestinationOffsetById(
+                ACTOR_PARTY_LEADER, horizontalDelta, verticalDelta);
         }
     }
 
-    fdActorGetById(ACTOR_PARTY_LEADER)->update = (void (*)(ACTOR *))scPushedActorStopBlockedMotion;
+    fdActorGetById(ACTOR_PARTY_LEADER)->update =
+        (void (*)(ACTOR *))scPushedActorStopBlockedMotion;
     fdScriptWait(4);
     if (direction >= FACING_INDEX(FACING_SOUTHWEST)
         && direction <= FACING_INDEX(FACING_NORTH_NORTHEAST))
@@ -389,9 +423,10 @@ UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
 
     {
         Sint32 packedOrientation = PushedActorDirectionSteps[direction];
-        fdActorSetDestinationOffsetById(ACTOR_PARTY_LEADER,
-                                        (Sint16)DIRECTION_STEP_X(packedOrientation) / 2,
-                                        DIRECTION_STEP_Z(packedOrientation) / 2);
+        fdActorSetDestinationOffsetById(
+            ACTOR_PARTY_LEADER,
+            (Sint16)DIRECTION_STEP_X(packedOrientation) / 2,
+            DIRECTION_STEP_Z(packedOrientation) / 2);
     }
     if (probe.callback != 0)
         probe.callback();
@@ -413,12 +448,12 @@ UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
         Sint32 horizontalOrigin;
         Sint32 verticalOrigin;
 
-        probe.pos.x      += toFIXED(PushedActorRectangles[probe.rectangleIndex].x0);
-        probe.pos.z      += toFIXED(PushedActorRectangles[probe.rectangleIndex].z0);
-        probe.pos.x       = FIELD_METATILE(probe.pos.x);
-        probe.pos.z       = FIELD_METATILE(probe.pos.z);
-        horizontalOrigin  = FIELD_METATILE(state->layers[1].offsetX);
-        verticalOrigin    = FIELD_METATILE(state->layers[1].offsetY);
+        probe.pos.x += toFIXED(PushedActorRectangles[probe.rectangleIndex].x0);
+        probe.pos.z += toFIXED(PushedActorRectangles[probe.rectangleIndex].z0);
+        probe.pos.x  = FIELD_METATILE(probe.pos.x);
+        probe.pos.z  = FIELD_METATILE(probe.pos.z);
+        horizontalOrigin = FIELD_METATILE(state->layers[1].offsetX);
+        verticalOrigin   = FIELD_METATILE(state->layers[1].offsetY);
 
         fdMapGridCopyMetatileAttributes(probe.pos.x,
                                         probe.pos.z,
@@ -426,13 +461,23 @@ UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
                                         verticalExtent,
                                         horizontalOrigin + probe.pos.x,
                                         verticalOrigin + probe.pos.z);
-        scMapGridFillCollisionRectangle(
-            0, probe.pos.x, probe.pos.z, horizontalExtent, verticalExtent, METATILE_BEHAVIOR_WALL);
-        scMapGridFillCollisionRectangle(
-            2, probe.pos.x, probe.pos.z, horizontalExtent, verticalExtent, METATILE_BEHAVIOR_WALL);
+        scMapGridFillCollisionRectangle(0,
+                                        probe.pos.x,
+                                        probe.pos.z,
+                                        horizontalExtent,
+                                        verticalExtent,
+                                        METATILE_BEHAVIOR_WALL);
+        scMapGridFillCollisionRectangle(2,
+                                        probe.pos.x,
+                                        probe.pos.z,
+                                        horizontalExtent,
+                                        verticalExtent,
+                                        METATILE_BEHAVIOR_WALL);
 
-        originalPos.x    += toFIXED(PushedActorRectangles[probe.rectangleIndex].x0);
-        originalPos.z    += toFIXED(PushedActorRectangles[probe.rectangleIndex].z0);
+        originalPos.x +=
+            toFIXED(PushedActorRectangles[probe.rectangleIndex].x0);
+        originalPos.z +=
+            toFIXED(PushedActorRectangles[probe.rectangleIndex].z0);
         originalPos.x     = FIELD_METATILE(originalPos.x);
         originalPos.z     = FIELD_METATILE(originalPos.z);
         horizontalOrigin += originalPos.x;
@@ -454,8 +499,9 @@ UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
     fdPlayQueuedMusic();
 }
 
-// Blocks large thing id's metatiles (METATILE_BEHAVIOR_WALL) where it stands, through the map
-// grid's layer 1 offset; returns 0 when its sprite is no large thing.
+// Blocks large thing id's metatiles (METATILE_BEHAVIOR_WALL) where it stands,
+// through the map grid's layer 1 offset; returns 0 when its sprite is no large
+// thing.
 UNUSED static Sint32 scPushedActorBlockFootprint(Sint32 id)
 {
     MAP_GRID_SCROLL_STATE *grid  = MapGridState[0];
@@ -473,7 +519,8 @@ UNUSED static Sint32 scPushedActorBlockFootprint(Sint32 id)
 
     for (index = 0; index <= 5; index++)
     {
-        if (actor->sprite->entries[0]->animationId == PushedActorRectangleKinds[index])
+        if (actor->sprite->entries[0]->animationId
+            == PushedActorRectangleKinds[index])
         {
             probe.rectangleIndex = index;
             break;
@@ -507,8 +554,12 @@ UNUSED static Sint32 scPushedActorBlockFootprint(Sint32 id)
     probe.pos.z  = FIELD_METATILE(probe.pos.z);
     index        = FIELD_METATILE(grid->layers[1].offsetX);
     destZ        = FIELD_METATILE(grid->layers[1].offsetY);
-    fdMapGridCopyMetatileAttributeRect(
-        probe.pos.x, probe.pos.z, width, height, index + probe.pos.x, destZ + probe.pos.z);
+    fdMapGridCopyMetatileAttributeRect(probe.pos.x,
+                                       probe.pos.z,
+                                       width,
+                                       height,
+                                       index + probe.pos.x,
+                                       destZ + probe.pos.z);
     scMapGridFillCollisionRectangle(
         0, probe.pos.x, probe.pos.z, width, height, METATILE_BEHAVIOR_WALL);
     scMapGridFillCollisionRectangle(

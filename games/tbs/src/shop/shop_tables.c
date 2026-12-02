@@ -1,12 +1,14 @@
-// The shop's tables: the quantity bar's and the price digits' tile offsets, the Game Ticket costs,
-// the gift items, every shop's stock, the sanctum's tunes and the inns' prices. The linker places
-// them after the shop's pictures, apart from its code.
+// The shop's tables: the quantity bar's and the price digits' tile offsets, the
+// Game Ticket costs, the gift items, every shop's stock, the sanctum's tunes
+// and the inns' prices. The linker places them after the shop's pictures, apart
+// from its code.
 
 #include "shop_internal.h"
 #include "sounds.h"
 
-// Where each of the quantity bar's 30 segments starts in its tile buffer: a byte column of a 4-bit
-// tile, so four segments to a tile and the next tile TILE_SIZE_4BPP bytes on, eight tiles in all.
+// Where each of the quantity bar's 30 segments starts in its tile buffer: a
+// byte column of a 4-bit tile, so four segments to a tile and the next tile
+// TILE_SIZE_4BPP bytes on, eight tiles in all.
 const Uint16 ShopQuantityBarSegmentOffsets[30] = {
     0,  1,   2,   3,   32,  33,  34,  35,  64,  65,  66,  67,  96,  97,  98,
     99, 128, 129, 130, 131, 160, 161, 162, 163, 192, 193, 194, 195, 224, 225,
@@ -21,9 +23,10 @@ const Uint16 ShopPriceDigitTileOffsets[5] = {
     64,
 };
 
-// The shop credit each Game Ticket costs, by how many have been given: five at each price: 300,
-// then 500 doubling to 8000. The gift count stops at 28 (gmPartyAdjustShopGifts), so every ticket
-// from the 29th costs entry 28's 8000 and entry 29 is never read.
+// The shop credit each Game Ticket costs, by how many have been given: five at
+// each price: 300, then 500 doubling to 8000. The gift count stops at 28
+// (gmPartyAdjustShopGifts), so every ticket from the 29th costs entry 28's 8000
+// and entry 29 is never read.
 // clang-format off
 const Sint16 ShopGameTicketCreditCosts[30] = {
     300, 300, 300, 300, 300,
@@ -251,9 +254,10 @@ const Sint8 SanctumServiceTunes[4] = {
     [SANCTUM_SERVICE_REMOVE_CURSE] = MUS_CURSE_LIFTED,
 };
 
-// The coins a night costs each living guest, by inn: Vale, Vault, Bilibin, Kolima, Imil, Xian,
-// Altin, Kalay, Lunpa, Tolbi, Suhalla, Lalivero, in the order of their area names. Unused: Tolbi's
-// row, 9, costs nothing and no script opens it, since Tolbi's inns are always full
+// The coins a night costs each living guest, by inn: Vale, Vault, Bilibin,
+// Kolima, Imil, Xian, Altin, Kalay, Lunpa, Tolbi, Suhalla, Lalivero, in the
+// order of their area names. Unused: Tolbi's row, 9, costs nothing and no
+// script opens it, since Tolbi's inns are always full
 // (MsgTolbiInteriorsIsaacCheckedTheSignInnFull).
 const Sint8 InnPricesPerGuest[12] = {
     2,

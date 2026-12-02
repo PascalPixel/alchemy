@@ -11,10 +11,11 @@ Sint32 mnShopChooseMember(void)
     Bool        redraw      = TRUE;
     Sint32      unitId      = 0;
 
-    shop->moneyWindow = mnWindowCreateStub(0, 9, SHOP_MONEY_WINDOW_WIDTH, 4, WINDOW_FLAG_INSTANT);
+    shop->moneyWindow       = mnWindowCreateStub(
+        0, 9, SHOP_MONEY_WINDOW_WIDTH, 4, WINDOW_FLAG_INSTANT);
     mnShopDrawMoney();
-    shop->itemWindow            = mnWindowCreateStub(16, 12, 14, 8, WINDOW_FLAG_INSTANT);
-    listWindow                  = mnWindowCreateStub(0, 14, 13, 3, WINDOW_FLAG_INSTANT);
+    shop->itemWindow = mnWindowCreateStub(16, 12, 14, 8, WINDOW_FLAG_INSTANT);
+    listWindow       = mnWindowCreateStub(0, 14, 13, 3, WINDOW_FLAG_INSTANT);
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
     shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
     mnCreatePartyFiguresStub(listWindow, 2, 0, 8, 0);
@@ -23,9 +24,10 @@ Sint32 mnShopChooseMember(void)
     {
         if (redraw != 0)
         {
-            redraw      = FALSE;
-            memberIndex = (memberIndex + shop->partyMemberCount) % shop->partyMemberCount;
-            unitId      = shop->partyMemberIds[memberIndex];
+            redraw = FALSE;
+            memberIndex =
+                (memberIndex + shop->partyMemberCount) % shop->partyMemberCount;
+            unitId = shop->partyMemberIds[memberIndex];
             mnCursorPlace(listWindow, memberIndex * 24 - 12, 0);
             shop->cursorMoveTicks = 3;
             mnShopDrawParty(listWindow, memberIndex, 0);
@@ -80,9 +82,9 @@ Sint32 mnShopChooseMember(void)
     }
 }
 
-// Lets the player choose items to sell from the party member's grid, one at a time, with each one's
-// price and description, until B or the inventory is empty. Returns -1 when cancelled, 0 when the
-// inventory ran out.
+// Lets the player choose items to sell from the party member's grid, one at a
+// time, with each one's price and description, until B or the inventory is
+// empty. Returns -1 when cancelled, 0 when the inventory ran out.
 Sint32 mnShopSelectSell(Sint32 unitId)
 {
     WINDOW     *descriptionWindow;
@@ -101,13 +103,14 @@ Sint32 mnShopSelectSell(Sint32 unitId)
     shop           = MenuState;
     unit           = gmUnitGetStub(unitId);
     inventoryCount = 1;
-    priceWindow =
-        mnWindowCreateStub(SHOP_SELL_PRICE_X, 8, SHOP_SELL_PRICE_WIDTH, 4, WINDOW_FLAG_INSTANT);
+    priceWindow    = mnWindowCreateStub(
+        SHOP_SELL_PRICE_X, 8, SHOP_SELL_PRICE_WIDTH, 4, WINDOW_FLAG_INSTANT);
     slot = 0;
 
     for (;;)
     {
-        descriptionWindow           = mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
+        descriptionWindow =
+            mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
         shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HOP_DOWN_LEFT;
         shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
         redraw                      = TRUE;
@@ -123,7 +126,8 @@ Sint32 mnShopSelectSell(Sint32 unitId)
                 itemId = INVENTORY_ITEM_ID_MASK & unit->inventory[slot];
                 window = shop->itemWindow;
                 x      = slot % SHOP_INVENTORY_COLUMNS * 16;
-                mnCursorPlace(window, x, slot / SHOP_INVENTORY_COLUMNS * 16 + 8);
+                mnCursorPlace(
+                    window, x, slot / SHOP_INVENTORY_COLUMNS * 16 + 8);
                 shop->cursorMoveTicks = 3;
                 mnShopDrawItemPrice(priceWindow,
                                     itemId,
@@ -200,7 +204,8 @@ Sint32 mnShopSelectSell(Sint32 unitId)
     return result;
 }
 
-// Draws the party member's items as icons in rows of five, or a line saying it has none.
+// Draws the party member's items as icons in rows of five, or a line saying it
+// has none.
 void mnShopDrawMemberItems(WINDOW *window, Sint32 unitId)
 {
     UNIT       *unit;
@@ -217,7 +222,8 @@ void mnShopDrawMemberItems(WINDOW *window, Sint32 unitId)
         mnWindowSpritePrepareForRedrawStub(window);
         if (gmInventoryCountStub(unitId) == 0)
         {
-            mnTextDrawMessageStub(MsgNoItems, window, SHOP_EMPTY_GRID_X, SHOP_EMPTY_GRID_Y);
+            mnTextDrawMessageStub(
+                MsgNoItems, window, SHOP_EMPTY_GRID_X, SHOP_EMPTY_GRID_Y);
         }
         else
         {
@@ -225,12 +231,13 @@ void mnShopDrawMemberItems(WINDOW *window, Sint32 unitId)
             {
                 if (unit->inventory[slot] != 0)
                 {
-                    icon        = mnWindowSpriteCreateLoadedStub(unit->inventory[slot],
-                                                          ICON_BASE | ICON_COUNT_ABOVE_ONE
-                                                              | ICON_BROKEN | ICON_EQUIPPED,
-                                                          window,
-                                                          x,
-                                                          y);
+                    icon = mnWindowSpriteCreateLoadedStub(
+                        unit->inventory[slot],
+                        ICON_BASE | ICON_COUNT_ABOVE_ONE | ICON_BROKEN
+                            | ICON_EQUIPPED,
+                        window,
+                        x,
+                        y);
                     icon->depth = OAM_DEPTH_FRONT - 3;
                 }
                 x += 16;
@@ -266,7 +273,8 @@ Sint32 mnShopSelectSellCount(Sint32 unitId, Sint32 slot)
     item          = gmItemGetDefinitionStub(unit->inventory[slot]);
     result        = 1;
     unitSalePrice = mnShopSalePrice(unit->inventory[slot]);
-    // gmInventoryGetQuantityStub is game/stubs.s's name for gmInventoryGetQuantity
+    // gmInventoryGetQuantityStub is game/stubs.s's name for
+    // gmInventoryGetQuantity
     stackQuantity = gmInventoryGetQuantityStub(unitId, slot);
     if ((item->flags & ITEM_STACKABLE) && stackQuantity > 1)
     {
@@ -285,16 +293,16 @@ Sint32 mnShopSelectSellCount(Sint32 unitId, Sint32 slot)
     return result;
 }
 
-// Sells `count` of the item in `slot`, after the shopkeeper's offer that fits it and a Yes;
-// whatever the shops keep a stock of goes back on sale. A count of -1 sells the one old piece of
-// equipment a purchase replaced.
+// Sells `count` of the item in `slot`, after the shopkeeper's offer that fits
+// it and a Yes; whatever the shops keep a stock of goes back on sale. A count
+// of -1 sells the one old piece of equipment a purchase replaced.
 void mnShopSellItem(Sint32 unitId, Sint32 slot, Sint32 count)
 {
-    SHOP_STATE      *shop                = MenuState;
-    UNIT            *unit                = gmUnitGetStub(unitId);
-    Sint32           itemId              = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
-    ITEM_DEFINITION *item                = gmItemGetDefinitionStub(itemId);
-    Uint8            rare                = item->flags & ITEM_RARE;
+    SHOP_STATE      *shop   = MenuState;
+    UNIT            *unit   = gmUnitGetStub(unitId);
+    Sint32           itemId = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
+    ITEM_DEFINITION *item   = gmItemGetDefinitionStub(itemId);
+    Uint8            rare   = item->flags & ITEM_RARE;
     Sint32           sellingReplacedItem = 0;
     Sint32           total;
     Sint32           msg;
@@ -313,16 +321,18 @@ void mnShopSellItem(Sint32 unitId, Sint32 slot, Sint32 count)
         mnShopShowKeeperMessageHidingCursor(MsgWeDoNotBuy);
         return;
     }
-    if ((unit->inventory[slot] & INVENTORY_EQUIPPED) && (item->flags & ITEM_CANNOT_UNEQUIP))
+    if ((unit->inventory[slot] & INVENTORY_EQUIPPED)
+        && (item->flags & ITEM_CANNOT_UNEQUIP))
     {
         mnMessageArgumentPushStub(itemId, MESSAGE_ARGUMENT_ITEM);
         // "You can't remove your (item). Come back once it's off."
         mnShopShowKeeperMessageHidingCursor(MsgCannotSellEquipped);
         return;
     }
-    // "How about (total) coins for your old (item)?", "Your (item) is damaged, so...maybe (total)
-    // coins?", "That comes to (total) coins! Sound good?", "What rare stuff! How about (total)
-    // coins?" or "How about (total) coins for your (item)?"
+    // "How about (total) coins for your old (item)?", "Your (item) is damaged,
+    // so...maybe (total) coins?", "That comes to (total) coins! Sound good?",
+    // "What rare stuff! How about (total) coins?" or "How about (total) coins
+    // for your (item)?"
     if (sellingReplacedItem)
         msg = MsgOldItemSellOffer;
     else if (unit->inventory[slot] & INVENTORY_BROKEN)
@@ -338,8 +348,8 @@ void mnShopSellItem(Sint32 unitId, Sint32 slot, Sint32 count)
     mnShopShowKeeperMessageHidingCursor(msg);
     if (mnShopAskYesNo(0) != 0)
     {
-        // "You don't want to let go of it, do you?", or "What? Changed your mind? Well, too bad for
-        // you."
+        // "You don't want to let go of it, do you?", or "What? Changed your
+        // mind? Well, too bad for you."
         if (rare || sellingReplacedItem)
             msg = MsgKeepIt;
         else

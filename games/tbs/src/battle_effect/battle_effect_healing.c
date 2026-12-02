@@ -1,29 +1,33 @@
-// The healing motes of Ply, Wish, Cure, Cure Poison, Tonic and Psy Crystal. Part of
-// battle_effect.c.
+// The healing motes of Ply, Wish, Cure, Cure Poison, Tonic and Psy Crystal.
+// Part of battle_effect.c.
 
 #define HEALING_SPARKS          512 // sparks in PARTICLES
 
-// Healing sparkles come in seven modes of one runner, the wrappers naming the mode of each effect.
-// Each mote keeps its place relative to its target, so the swirl is one turn of the whole group.
+// Healing sparkles come in seven modes of one runner, the wrappers naming the
+// mode of each effect. Each mote keeps its place relative to its target, so the
+// swirl is one turn of the whole group.
 
 // the Djinni picture in the sprite sheet
 #define HEALING_DJINNI_PICTURE  4096
 // How far the Djinni sways to either side, in screen pixels.
 #define HEALING_DJINNI_SWAY     20
-// Each target's motes: HEALING_MOTES for the stronger variant, half that for the basic and twice
-// for the strongest. A target's motes start HEALING_MOTES after the last target's in PARTICLES, so
-// the strongest variant's run on into the next target's.
+// Each target's motes: HEALING_MOTES for the stronger variant, half that for
+// the basic and twice for the strongest. A target's motes start HEALING_MOTES
+// after the last target's in PARTICLES, so the strongest variant's run on into
+// the next target's.
 #define HEALING_MOTES           64
-// The ticks each target's ring of Cure motes lags the last target's in its turn.
+// The ticks each target's ring of Cure motes lags the last target's in its
+// turn.
 #define HEALING_CURE_RING_LAG   40
-// A sparkle or mote is drawn at one of three sizes by its depth, from HEALING_MOTE_DEPTH_NEAR, one
-// size smaller every HEALING_MOTE_DEPTH_STEP farther, its depth held below HEALING_MOTE_DEPTH_FAR.
+// A sparkle or mote is drawn at one of three sizes by its depth, from
+// HEALING_MOTE_DEPTH_NEAR, one size smaller every HEALING_MOTE_DEPTH_STEP
+// farther, its depth held below HEALING_MOTE_DEPTH_FAR.
 #define HEALING_MOTE_DEPTH_NEAR 314
 #define HEALING_MOTE_DEPTH_STEP 128
 #define HEALING_MOTE_DEPTH_FAR  634
 
-// The healing motes' modes (btEffectRunHealingMotes), each named for the first ability that plays
-// it.
+// The healing motes' modes (btEffectRunHealingMotes), each named for the first
+// ability that plays it.
 typedef enum HEALING_MOTES_MODE
 {
     HEALING_MODE_PLY,         // swirling sparkles, the canvas at its own width
@@ -35,10 +39,12 @@ typedef enum HEALING_MOTES_MODE
     HEALING_MODE_PSY_CRYSTAL  // motes in the Mars Djinni palette
 } HEALING_MOTES_MODE;
 
-// Sparkles of light swirl around each target and close in on it, in the ice shard's or ice block's
-// colours, with the canvas shown at its own width and centred on the first target.
+// Sparkles of light swirl around each target and close in on it, in the ice
+// shard's or ice block's colours, with the canvas shown at its own width and
+// centred on the first target.
 //
-// Abilities: Ply, Ply Well, Pure Ply, Herb, Nut, Vial, Potion, Soothing Water; Fizz.
+// Abilities: Ply, Ply Well, Pure Ply, Herb, Nut, Vial, Potion, Soothing Water;
+// Fizz.
 void btEffectRunPly(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunHealingMotes(args, HEALING_MODE_PLY);
@@ -52,7 +58,8 @@ void btEffectRunWish(BATTLE_EFFECT_PARM *args)
     btEffectRunHealingMotes(args, HEALING_MODE_WISH);
 }
 
-// A ring of healing motes below each target closes in on it, in the blast sprite sheet's colours.
+// A ring of healing motes below each target closes in on it, in the blast
+// sprite sheet's colours.
 //
 // Abilities: Cure, Cure Well, Potent Cure, Corn; Worms.
 void btEffectRunCure(BATTLE_EFFECT_PARM *args)
@@ -60,8 +67,8 @@ void btEffectRunCure(BATTLE_EFFECT_PARM *args)
     btEffectRunHealingMotes(args, HEALING_MODE_CURE);
 }
 
-// Sparkles twinkle around each target, four more a tick, and go out one by one instead of closing
-// in.
+// Sparkles twinkle around each target, four more a tick, and go out one by one
+// instead of closing in.
 //
 // Abilities: Cure Poison, Restore, Antidote, Elixir.
 void btEffectRunCurePoison(BATTLE_EFFECT_PARM *args)
@@ -74,14 +81,15 @@ void btEffectRunCurePoison(BATTLE_EFFECT_PARM *args)
     btEffectRunHealingMotes(args, HEALING_MODE_RESTORE);
 }
 
-// Plays the healing motes as Restore shows them; no effect table entry reaches this one.
+// Plays the healing motes as Restore shows them; no effect table entry reaches
+// this one.
 UNUSED void btEffectRunUnusedRestoreMotes(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunHealingMotes(args, HEALING_MODE_RESTORE);
 }
 
-// Sparkles twinkle around each target, turning on two axes, and go out one by one; the runner plays
-// HEALING_MODE_TONIC exactly as HEALING_MODE_RESTORE.
+// Sparkles twinkle around each target, turning on two axes, and go out one by
+// one; the runner plays HEALING_MODE_TONIC exactly as HEALING_MODE_RESTORE.
 //
 // Abilities: Tonic.
 void btEffectRunTonic(BATTLE_EFFECT_PARM *args)
@@ -89,8 +97,8 @@ void btEffectRunTonic(BATTLE_EFFECT_PARM *args)
     btEffectRunHealingMotes(args, HEALING_MODE_TONIC);
 }
 
-// Healing motes gather around each target in the Mars Djinni palette; with a prelude, a Mars Djinni
-// appears first.
+// Healing motes gather around each target in the Mars Djinni palette; with a
+// prelude, a Mars Djinni appears first.
 //
 // Abilities: Psy Crystal, Adept Ring, Ember.
 void btEffectRunPsyCrystal(BATTLE_EFFECT_PARM *args)
@@ -98,7 +106,8 @@ void btEffectRunPsyCrystal(BATTLE_EFFECT_PARM *args)
     btEffectRunHealingMotes(args, HEALING_MODE_PSY_CRYSTAL);
 }
 
-// Motes of light scattered around each target swirl in towards it, one target after another.
+// Motes of light scattered around each target swirl in towards it, one target
+// after another.
 void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
 {
     BATTLE_EFFECT_STATE *state;
@@ -128,14 +137,23 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
 
     if (state->args->prelude == 1)
     {
-        Sint32 element = mode == HEALING_MODE_PSY_CRYSTAL ? ELEMENT_MARS : ELEMENT_MERCURY;
+        Sint32 element =
+            mode == HEALING_MODE_PSY_CRYSTAL ? ELEMENT_MARS : ELEMENT_MERCURY;
 
         if (mode == HEALING_MODE_PSY_CRYSTAL || mode == HEALING_MODE_PLY)
-            btEffectRunDjinniEntrance(
-                args, element, state->args->side, DJINNI_ANCHOR_OVER_TARGET, &originX, &originY);
+            btEffectRunDjinniEntrance(args,
+                                      element,
+                                      state->args->side,
+                                      DJINNI_ANCHOR_OVER_TARGET,
+                                      &originX,
+                                      &originY);
         else
-            btEffectRunDjinniEntrance(
-                args, element, state->args->side, DJINNI_ANCHOR_TARGET_X, &originX, &originY);
+            btEffectRunDjinniEntrance(args,
+                                      element,
+                                      state->args->side,
+                                      DJINNI_ANCHOR_TARGET_X,
+                                      &originX,
+                                      &originY);
         state->args->variant = EFFECT_VARIANT_BASIC;
     }
 
@@ -184,7 +202,8 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
         if (mode == HEALING_MODE_PSY_CRYSTAL)
             resource = syResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET);
         else
-            resource = syResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SMALL_SHEET);
+            resource =
+                syResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SMALL_SHEET);
     }
     resource += SHEET_PALETTE_BYTES;
     syDecompressTaggedLZ(resource, state->sheet + HEALING_DJINNI_PICTURE);
@@ -227,7 +246,10 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
             Sint32    heading = syRandom() & TRIG_ANGLE_MASK;
             Sint32    radius  = (syRandom() & 63) + 32;
 
-            SET_POSITION(spark, sySin(heading) * radius, -toFIXED(50), syCos(heading) * radius);
+            SET_POSITION(spark,
+                         sySin(heading) * radius,
+                         -toFIXED(50),
+                         syCos(heading) * radius);
             spark->velocityY = ((syRandom() & 31) + 32) << 13;
             spark->variant   = 0;
         }
@@ -283,9 +305,11 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
         {
             if (doubleWidth == 0)
             {
-                Sint32 x = FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * HEALING_DJINNI_SWAY)
+                Sint32 x = FIXEDtoINT(sySin(frame * (TRIG_TURN / 32))
+                                      * HEALING_DJINNI_SWAY)
                          + originX + canvasShiftX - DJINNI_WIDTH / 2;
-                Sint32 y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4) + originY - 24;
+                Sint32 y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4)
+                         + originY - 24;
 
                 if (frame > 32)
                     y = y - frame * 2 + 64;
@@ -305,9 +329,11 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
             }
             else
             {
-                Sint32 x = FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * (HEALING_DJINNI_SWAY / 2))
+                Sint32 x = FIXEDtoINT(sySin(frame * (TRIG_TURN / 32))
+                                      * (HEALING_DJINNI_SWAY / 2))
                          + originX / 2 - SMALL_DJINNI_WIDTH / 2;
-                Sint32 y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4) + originY - 24;
+                Sint32 y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4)
+                         + originY - 24;
 
                 if (frame > 32)
                     y = y - frame * 2 + 64;
@@ -338,13 +364,17 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
             if (frame == start + 20)
                 sySoundPlayStub(SE_RECOVERY);
             if (frame == start + 36)
-                btEffectTintBattler(
-                    state->args->targets[member], SPRITE_COLOR_WHITE, TINT_KEEP, member, 28);
+                btEffectTintBattler(state->args->targets[member],
+                                    SPRITE_COLOR_WHITE,
+                                    TINT_KEEP,
+                                    member,
+                                    28);
 
             // Each target's motes swirl round it.
             if (frame > start)
             {
-                if (mode == HEALING_MODE_PLY || mode == HEALING_MODE_PSY_CRYSTAL)
+                if (mode == HEALING_MODE_PLY
+                    || mode == HEALING_MODE_PSY_CRYSTAL)
                 {
                     syRotY((frame - start) * (TRIG_TURN / 128));
                 }
@@ -355,7 +385,8 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 }
                 else if (mode == HEALING_MODE_CURE)
                 {
-                    syRotY((frame - member * HEALING_CURE_RING_LAG) * (TRIG_TURN / 128));
+                    syRotY((frame - member * HEALING_CURE_RING_LAG)
+                           * (TRIG_TURN / 128));
                 }
                 else if (mode == HEALING_MODE_CURE_POISON)
                 {
@@ -373,7 +404,8 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     PARTICLE *spark = &PARTICLES[member * HEALING_MOTES + i];
                     Sint32    endFrame;
 
-                    if (mode == HEALING_MODE_CURE_POISON || mode == HEALING_MODE_RESTORE
+                    if (mode == HEALING_MODE_CURE_POISON
+                        || mode == HEALING_MODE_RESTORE
                         || mode == HEALING_MODE_TONIC)
                         endFrame = start + i / 2 + 32;
                     else
@@ -396,31 +428,47 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                                 screen.x >>= 1;
                             screen.y += 16;
 
-                            CLAMP(screen.depth, HEALING_MOTE_DEPTH_NEAR, HEALING_MOTE_DEPTH_FAR);
+                            CLAMP(screen.depth,
+                                  HEALING_MOTE_DEPTH_NEAR,
+                                  HEALING_MOTE_DEPTH_FAR);
                             size = 3
                                  - (screen.depth - HEALING_MOTE_DEPTH_NEAR)
                                        / HEALING_MOTE_DEPTH_STEP;
                             if (mode == HEALING_MODE_PLY)
                                 size = (i * 4 + frame) % 9;
-                            if (mode == HEALING_MODE_PLY || mode == HEALING_MODE_CURE_POISON
-                                || mode == HEALING_MODE_RESTORE || mode == HEALING_MODE_TONIC)
+                            if (mode == HEALING_MODE_PLY
+                                || mode == HEALING_MODE_CURE_POISON
+                                || mode == HEALING_MODE_RESTORE
+                                || mode == HEALING_MODE_TONIC)
                             {
-                                Uint8 *picture = state->sheet + BattleEffectSparklePictures[size];
-                                Uint32 edge    = BattleEffectSparkleSizes[size];
-                                Uint32 half    = edge >> 1;
+                                Uint8 *picture =
+                                    state->sheet
+                                    + BattleEffectSparklePictures[size];
+                                Uint32 edge = BattleEffectSparkleSizes[size];
+                                Uint32 half = edge >> 1;
 
-                                blit[1](
-                                    canvas, picture, screen.x - half, screen.y - half, edge, edge);
+                                blit[1](canvas,
+                                        picture,
+                                        screen.x - half,
+                                        screen.y - half,
+                                        edge,
+                                        edge);
                             }
                             else
                             {
-                                EFFECT_DRAW_MOTE(
-                                    blit[1], canvas, sprites, screen.x, screen.y, size);
+                                EFFECT_DRAW_MOTE(blit[1],
+                                                 canvas,
+                                                 sprites,
+                                                 screen.x,
+                                                 screen.y,
+                                                 size);
                             }
 
-                            // Ply, Wish, Cure and Psy Crystal draw the motes in; the others leave
-                            // them where they are until they go out.
-                            if (mode <= HEALING_MODE_CURE || mode == HEALING_MODE_PSY_CRYSTAL)
+                            // Ply, Wish, Cure and Psy Crystal draw the motes
+                            // in; the others leave them where they are until
+                            // they go out.
+                            if (mode <= HEALING_MODE_CURE
+                                || mode == HEALING_MODE_PSY_CRYSTAL)
                             {
                                 spark->x -= spark->x / distance;
                                 spark->y -= spark->y / distance;

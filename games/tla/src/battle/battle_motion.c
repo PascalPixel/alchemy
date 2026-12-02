@@ -1,13 +1,15 @@
-// The units' movements: returning to their spots, running and leaping, and their positions on the
-// screen. Part of battle.c.
+// The units' movements: returning to their spots, running and leaping, and
+// their positions on the screen. Part of battle.c.
 
 #define fdActorStartIdleStub ((void (*)(MOTION_OBJECT *))fdActorStartIdleStub)
-#define fdActorSetMoveTargetStub                                                                   \
-    ((void (*)(MOTION_OBJECT *, Sint32, Sint32, Sint32))fdActorSetMoveTargetStub)
-#define fdActorSelectAnimationStub ((void (*)(MOTION_OBJECT *, Sint32))fdActorSelectAnimationStub)
+#define fdActorSetMoveTargetStub                                               \
+    ((void (*)(                                                                \
+        MOTION_OBJECT *, Sint32, Sint32, Sint32))fdActorSetMoveTargetStub)
+#define fdActorSelectAnimationStub                                             \
+    ((void (*)(MOTION_OBJECT *, Sint32))fdActorSelectAnimationStub)
 
-// Sends unitId back to its spot, landing exactly there (snapToTarget), and turns it to face the
-// centre at once.
+// Sends unitId back to its spot, landing exactly there (snapToTarget), and
+// turns it to face the centre at once.
 void btMotionReturnToSpot(Sint32 unitId)
 {
     BATTLE_OBJECT *slot;
@@ -25,11 +27,12 @@ void btMotionReturnToSpot(Sint32 unitId)
     fdActorStartIdleStub(object);
     fdActorSetMoveTargetStub(object, slot->anchorX, 0, slot->anchorZ);
     // As btObjectMake turns a new actor.
-    object->angle = (Sint16)(syAtan(slot->anchorZ / 8, slot->anchorX) - DEGtoANG(180));
+    object->angle =
+        (Sint16)(syAtan(slot->anchorZ / 8, slot->anchorX) - DEGtoANG(180));
 }
 
-// Sends unitId running off its side of the battlefield, three times as far out as its spot, with a
-// hop, in POSE_STANDING.
+// Sends unitId running off its side of the battlefield, three times as far out
+// as its spot, with a hop, in POSE_STANDING.
 void btMotionSetupEscapeObject(Sint32 unitId)
 {
     BATTLE_OBJECT *slot;
@@ -48,8 +51,8 @@ void btMotionSetupEscapeObject(Sint32 unitId)
     fdActorSelectAnimationStub(object, POSE_STANDING);
 }
 
-// Unused: sends one unit leaping progress percent of the way toward another, and turns off the
-// colour effects.
+// Unused: sends one unit leaping progress percent of the way toward another,
+// and turns off the colour effects.
 void btMotionLeapToward(ACTOR **startSlot, ACTOR **endSlot, Sint32 progress)
 {
     ACTOR *start = *startSlot;
@@ -57,8 +60,8 @@ void btMotionLeapToward(ACTOR **startSlot, ACTOR **endSlot, Sint32 progress)
     FIXED  x;
     FIXED  z;
 
-    x                    = start->x.fixed + (end->x.fixed - start->x.fixed) * progress / 100;
-    z                    = start->z.fixed + (end->z.fixed - start->z.fixed) * progress / 100;
+    x = start->x.fixed + (end->x.fixed - start->x.fixed) * progress / 100;
+    z = start->z.fixed + (end->z.fixed - start->z.fixed) * progress / 100;
     REG_BLDCNT           = 0;
     start->acceleration  = toFIXED(2);
     start->speedLimit    = toFIXED(8);
@@ -83,7 +86,8 @@ void btMotionReturnObjectToSpot(BATTLE_OBJECT *slot)
     fdActorSetMoveTargetStub(object, slot->anchorX, 0, slot->anchorZ);
 }
 
-// Sends unitId hopping out to one and a half times its spot's distance from the centre.
+// Sends unitId hopping out to one and a half times its spot's distance from the
+// centre.
 void btMotionHopBack(Sint32 unitId)
 {
     BATTLE_OBJECT *slot;
@@ -101,8 +105,8 @@ void btMotionHopBack(Sint32 unitId)
     fdActorSetMoveTargetStub(object, slot->anchorX * 3 / 2, 0, slot->anchorZ);
 }
 
-// Unused: sends unitId leaping back to 1.3 times its spot's distance from the centre, in
-// POSE_DAMAGE.
+// Unused: sends unitId leaping back to 1.3 times its spot's distance from the
+// centre, in POSE_DAMAGE.
 void btMotionLeapBack(Sint32 unitId)
 {
     BATTLE_OBJECT *slot;
@@ -122,13 +126,15 @@ void btMotionLeapBack(Sint32 unitId)
         Sint32 anchor = slot->anchorX;
 
         mul           = syMulFX;
-        fdActorSetMoveTargetStub(object, mul(anchor, toFIXED(13) / 10), 0, slot->anchorZ);
+        fdActorSetMoveTargetStub(
+            object, mul(anchor, toFIXED(13) / 10), 0, slot->anchorZ);
     }
     fdActorSelectAnimationStub(object, POSE_DAMAGE);
 }
 
-// Knocks a unit back as the knockback variant (BATTLE_KNOCKBACK) says, in its damage pose; the
-// Fusion Dragon and the Doom Dragon's three forms only take the pose.
+// Knocks a unit back as the knockback variant (BATTLE_KNOCKBACK) says, in its
+// damage pose; the Fusion Dragon and the Doom Dragon's three forms only take
+// the pose.
 void btMotionApplyKnockback(Sint32 id, Sint32 variant)
 {
     BATTLE_OBJECT *slot;
@@ -145,7 +151,8 @@ void btMotionApplyKnockback(Sint32 id, Sint32 variant)
     {
         object->acceleration = BattleKnockbackAcceleration[variant];
         object->speedLimit   = BattleKnockbackSpeedLimit[variant];
-        // A unit already in the air keeps its hop, except from KNOCKBACK_SKID on.
+        // A unit already in the air keeps its hop, except from KNOCKBACK_SKID
+        // on.
         if (object->y == 0 || variant > 4)
             object->velocityY = BattleKnockbackVelocityY[variant];
         fdActorStartIdleStub(object);
@@ -159,7 +166,8 @@ void btMotionApplyKnockback(Sint32 id, Sint32 variant)
     fdActorSelectAnimationStub(object, POSE_DAMAGE);
 }
 
-// Sends one unit leaping three quarters of the way to another, arriving in travelTicks ticks.
+// Sends one unit leaping three quarters of the way to another, arriving in
+// travelTicks ticks.
 void btMotionApproachTarget(Sint32 actorId,
                             Sint32 targetId,
                             Sint32 travelTicks,
@@ -193,8 +201,8 @@ void btMotionApproachTarget(Sint32 actorId,
     object->speedLimit   = distance;
     object->snapToTarget = 1;
 
-    // DEAD: the store under ACTOR_FLOATS is overwritten at once; the ROM keeps the test and its
-    // store.
+    // DEAD: the store under ACTOR_FLOATS is overwritten at once; the ROM keeps
+    // the test and its store.
     if (object->motionFlags & ACTOR_FLOATS)
         object->velocityY = initVelocityY;
     object->velocityY              = initVelocityY;
@@ -220,13 +228,14 @@ void btMotionRestartLeap(Sint32 id)
 #undef fdActorSetMoveTargetStub
 #undef fdActorSelectAnimationStub
 
-// Does nothing; btMotionApplyPairMidpoint, its only caller, passes it a position and a distance.
+// Does nothing; btMotionApplyPairMidpoint, its only caller, passes it a
+// position and a distance.
 void btMotionMidpointNoOperation(void *pos, Sint32 speed)
 {
 }
 
-// Unused: works out the point halfway between two units and hands it to a function that does
-// nothing.
+// Unused: works out the point halfway between two units and hands it to a
+// function that does nothing.
 void btMotionApplyPairMidpoint(Sint32 firstId, Sint32 secondId)
 {
     BATTLE_OBJECT *secondSlot;
@@ -274,8 +283,8 @@ void btMotionApplyPairMidpoint(Sint32 firstId, Sint32 secondId)
     btMotionMidpointNoOperation(&pos, toFIXED(1) / 16);
 }
 
-// Unused: plays the hit flash on a unit's sprite and waits ten ticks. Only a single-sprite actor
-// takes it.
+// Unused: plays the hit flash on a unit's sprite and waits ten ticks. Only a
+// single-sprite actor takes it.
 void btMotionPlayHitFlash(Sint32 unitId)
 {
     BATTLE_OBJECT *battleObject = btObjectGet(unitId);
@@ -283,10 +292,11 @@ void btMotionPlayHitFlash(Sint32 unitId)
 
     if (battleObject->object != NULL)
     {
-        if ((battleObject->object->recordStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
+        if ((battleObject->object->recordStorageKind & ACTOR_SPRITE_KIND_MASK)
+            == ACTOR_SPRITE_ONE)
         {
-            effect = (SPR_ANIMATION *)fdSpriteAddAnimationStub(battleObject->object->records,
-                                                               SPRITE_STAR_BURST);
+            effect = (SPR_ANIMATION *)fdSpriteAddAnimationStub(
+                battleObject->object->records, SPRITE_STAR_BURST);
             if (effect != NULL)
             {
                 fdSpriteAnimationStartStub(effect, 1);
@@ -297,13 +307,14 @@ void btMotionPlayHitFlash(Sint32 unitId)
     }
 }
 
-// The pixels above a unit where its battle effects play when its class gives none: a small enemy's,
-// and everyone else's.
+// The pixels above a unit where its battle effects play when its class gives
+// none: a small enemy's, and everyone else's.
 #define EFFECT_HEIGHT_SMALL 24
 #define EFFECT_HEIGHT_LARGE 48
 
-// Projects the point above a unit where its battle effects play (btUnitGetEffectHeight) onto the
-// screen, into screen, scaled as its sprite is. Returns 0.
+// Projects the point above a unit where its battle effects play
+// (btUnitGetEffectHeight) onto the screen, into screen, scaled as its sprite
+// is. Returns 0.
 Sint32 btMotionProjectScaledPos(Sint32 unitId, Sint32 *screen)
 {
     MOTION_OBJECT *object = btObjectGet(unitId)->object;
@@ -319,9 +330,9 @@ Sint32 btMotionProjectScaledPos(Sint32 unitId, Sint32 *screen)
     return 0;
 }
 
-// Projects the point above a unit onto the screen, into screen: the target cursor's place,
-// EFFECT_HEIGHT_SMALL up for a small enemy and EFFECT_HEIGHT_LARGE for others, scaled as the sprite
-// is. Returns 0.
+// Projects the point above a unit onto the screen, into screen: the target
+// cursor's place, EFFECT_HEIGHT_SMALL up for a small enemy and
+// EFFECT_HEIGHT_LARGE for others, scaled as the sprite is. Returns 0.
 Sint32 btMotionProjectCursorPoint(Sint32 unitId, Sint32 *screen)
 {
     MOTION_OBJECT *object = btObjectGet(unitId)->object;
@@ -337,11 +348,13 @@ Sint32 btMotionProjectCursorPoint(Sint32 unitId, Sint32 *screen)
     return 0;
 }
 
-// Returns the height above a unit where its battle effects play, in 16.16 pixels: its class's own,
-// else EFFECT_HEIGHT_SMALL for a small enemy and EFFECT_HEIGHT_LARGE for others.
+// Returns the height above a unit where its battle effects play, in 16.16
+// pixels: its class's own, else EFFECT_HEIGHT_SMALL for a small enemy and
+// EFFECT_HEIGHT_LARGE for others.
 FIXED btUnitGetEffectHeight(Sint32 unitId)
 {
-    FIXED value = toFIXED((Uint8)btSpriteGetEffectHeight(gmUnitGet(unitId)->enemyId));
+    FIXED value =
+        toFIXED((Uint8)btSpriteGetEffectHeight(gmUnitGet(unitId)->enemyId));
 
     if (value == 0)
     {

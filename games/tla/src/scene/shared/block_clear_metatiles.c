@@ -1,5 +1,5 @@
-// Opens again the overhead metatiles a marked pillar walled off (scBlocksMarkMetatiles) and clears
-// its mark.
+// Opens again the overhead metatiles a marked pillar walled off
+// (scBlocksMarkMetatiles) and clears its mark.
 void scMagmaRockInsideClearBlockMetatiles(ACTOR *actor)
 {
     MAP_STATE     *map;

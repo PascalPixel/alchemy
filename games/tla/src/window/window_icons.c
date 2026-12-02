@@ -1,9 +1,10 @@
-// The 16x16 icons of items, Psynergy and commands, built from their pictures, a tick under them and
-// the marks over them, and the 32x32 icons and portraits loaded with their colours. Part of
-// window.c.
+// The 16x16 icons of items, Psynergy and commands, built from their pictures, a
+// tick under them and the marks over them, and the 32x32 icons and portraits
+// loaded with their colours. Part of window.c.
 
-// The encoded icons: the command icons' bases and the pictures drawn over them, the marks an item
-// icon may carry (equipped, broken), and the digits of its count.
+// The encoded icons: the command icons' bases and the pictures drawn over them,
+// the marks an item icon may carry (equipped, broken), and the digits of its
+// count.
 extern Uint8 *IconBasePointerTable[];
 extern Uint8 *IconOverlayPointerTable[];
 extern Uint8 *IconMarkPointers[];
@@ -22,7 +23,8 @@ typedef enum ICON_MARK
 {
     ICON_MARK_EQUIPPED = 0, // the E of an item equipped
     ICON_MARK_BROKEN   = 1, // the cross of a broken item
-    ICON_MARK_ARTIFACT = 2  // The phi of an equipped item that cannot be removed (ICON_CURSED)
+    ICON_MARK_ARTIFACT = 2  // The phi of an equipped item that cannot be
+                            // removed (ICON_CURSED)
 } ICON_MARK;
 
 // IconDigitPointers: the digits 0 to 9, then the tens 10 to 30 from this entry.
@@ -30,28 +32,31 @@ typedef enum ICON_MARK
 
 void   mnIconDecode(ICON_TRANSFER *glyph, Sint32 overlay);
 
-// Returns how many item icons the icon table holds; mnIconBuildItemIconTiles draws icon 0 for a
-// number past them.
+// Returns how many item icons the icon table holds; mnIconBuildItemIconTiles
+// draws icon 0 for a number past them.
 Sint32 mnIconCountItemIcons(void)
 {
     return ItemIconsEnd - ItemIcons;
 }
 
-// Returns how many Psynergy icons the icon table holds; mnIconBuildAbilityIconTiles draws icon 0
-// for a number past them.
+// Returns how many Psynergy icons the icon table holds;
+// mnIconBuildAbilityIconTiles draws icon 0 for a number past them.
 Sint32 mnIconCountPsynergyIcons(void)
 {
     return PsynergyIconsEnd - PsynergyIcons;
 }
 
-// Builds a command icon (overlay overlayIcon over base baseIcon) and loads it into a sprite tile
-// slot: *slot, or a free one when reuse is 0.
-void mnIconBuildCommandIconTiles(
-    Sint32 overlayIcon, Sint32 baseIcon, Sint32 *slot, Sint32 *tileOut, Sint32 reuse)
+// Builds a command icon (overlay overlayIcon over base baseIcon) and loads it
+// into a sprite tile slot: *slot, or a free one when reuse is 0.
+void mnIconBuildCommandIconTiles(Sint32  overlayIcon,
+                                 Sint32  baseIcon,
+                                 Sint32 *slot,
+                                 Sint32 *tileOut,
+                                 Sint32  reuse)
 {
     ICON_TRANSFER *state;
 
-    state          = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    state = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     state->encoded = IconBasePointerTable[baseIcon];
     state->width   = 2;
     state->height  = 2;
@@ -68,24 +73,30 @@ void mnIconBuildCommandIconTiles(
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 }
 
-// Unused: builds the icon of a battle action as an item's icon (mnIconBuildItemIconTiles), where
-// mnAbilityBuildIconTiles builds its Psynergy icon.
+// Unused: builds the icon of a battle action as an item's icon
+// (mnIconBuildItemIconTiles), where mnAbilityBuildIconTiles builds its Psynergy
+// icon.
 UNUSED void mnAbilityBuildItemIconTiles(
     Sint32 action, Sint32 withBase, Sint32 *slot, Sint32 *tile, Sint32 reuse)
 {
-    mnIconBuildItemIconTiles(gmAbilityGetDefinitionStub(action)->icon, withBase, slot, tile, reuse);
+    mnIconBuildItemIconTiles(
+        gmAbilityGetDefinitionStub(action)->icon, withBase, slot, tile, reuse);
 }
 
-// Builds item icon glyph, over the icon base when withBase is set, and loads it into *cacheSlot (a
-// free slot unless reuse is set). Returns the tile in *tileOut.
-void mnIconBuildItemIconTiles(
-    Uint32 glyph, Sint32 withBase, Sint32 *cacheSlot, Sint32 *tileOut, Sint32 reuse)
+// Builds item icon glyph, over the icon base when withBase is set, and loads it
+// into *cacheSlot (a free slot unless reuse is set). Returns the tile in
+// *tileOut.
+void mnIconBuildItemIconTiles(Uint32  glyph,
+                              Sint32  withBase,
+                              Sint32 *cacheSlot,
+                              Sint32 *tileOut,
+                              Sint32  reuse)
 {
     ICON_TRANSFER *state;
     Sint32         overlay;
 
     overlay = 0;
-    state   = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    state = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
 
     if (glyph >= mnIconCountItemIcons())
         glyph = 0;
@@ -107,13 +118,15 @@ void mnIconBuildItemIconTiles(
     if (reuse == 0)
         *cacheSlot = syVRAMCacheFindFreeEntry();
 
-    *tileOut = syVRAMCacheLoad(*cacheSlot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
+    *tileOut =
+        syVRAMCacheLoad(*cacheSlot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 }
 
-// Draws an item's icon into the glyph buffer from its inventory code (INVENTORY_ENCODING) with the
-// layers asked for (ICON_ flags): the tick, the equipped, broken and artifact marks, and the count.
-// Returns 256, which no caller reads, or -1 without the glyph buffer.
+// Draws an item's icon into the glyph buffer from its inventory code
+// (INVENTORY_ENCODING) with the layers asked for (ICON_ flags): the tick, the
+// equipped, broken and artifact marks, and the count. Returns 256, which no
+// caller reads, or -1 without the glyph buffer.
 Sint32 mnItemIconCompose(Uint32 code, Uint32 layers)
 {
     Bool             overlay;
@@ -153,8 +166,8 @@ Sint32 mnItemIconCompose(Uint32 code, Uint32 layers)
         state->height  = 2;
         mnIconDecode(state, 1);
     }
-    if ((layers & ICON_CURSED) && (code & INVENTORY_EQUIPPED) && (item->flags & ITEM_CURSED)
-        && (item->flags & ITEM_CANNOT_UNEQUIP))
+    if ((layers & ICON_CURSED) && (code & INVENTORY_EQUIPPED)
+        && (item->flags & ITEM_CURSED) && (item->flags & ITEM_CANNOT_UNEQUIP))
     {
         state->encoded = IconMarkPointers[ICON_MARK_ARTIFACT];
         state->width   = 2;
@@ -184,18 +197,21 @@ Sint32 mnItemIconCompose(Uint32 code, Uint32 layers)
         mnIconDecode(state, 1);
         if (count / 10 != 0)
         {
-            state->encoded = IconDigitPointers[count / 10 + (ICON_DIGIT_TENS_FIRST - 1)];
-            state->width   = 2;
-            state->height  = 2;
+            state->encoded =
+                IconDigitPointers[count / 10 + (ICON_DIGIT_TENS_FIRST - 1)];
+            state->width  = 2;
+            state->height = 2;
             mnIconDecode(state, 1);
         }
     }
     return 256;
 }
 
-// Draws an item's icon from its inventory code with the layers asked for (mnItemIconCompose) and
-// loads it into VRAM cache entry cacheSlot.
-Sint32 mnItemIconLoadLayersIntoSlot(Sint32 inventoryCode, Sint32 layers, Sint32 cacheSlot)
+// Draws an item's icon from its inventory code with the layers asked for
+// (mnItemIconCompose) and loads it into VRAM cache entry cacheSlot.
+Sint32 mnItemIconLoadLayersIntoSlot(Sint32 inventoryCode,
+                                    Sint32 layers,
+                                    Sint32 cacheSlot)
 {
     ICON_TRANSFER *state;
 
@@ -206,9 +222,10 @@ Sint32 mnItemIconLoadLayersIntoSlot(Sint32 inventoryCode, Sint32 layers, Sint32 
     return 1;
 }
 
-// Draws one of the other icons (ICON_KIND_PATTERN) and loads it into cacheSlot, as
-// mnItemIconLoadLayersIntoSlot does an item's.
-Sint32 mnIconBuildMiscellaneousIconTiles(Sint32 icon, Sint32 unused, Sint32 cacheSlot)
+// Draws one of the other icons (ICON_KIND_PATTERN) and loads it into cacheSlot,
+// as mnItemIconLoadLayersIntoSlot does an item's.
+Sint32
+mnIconBuildMiscellaneousIconTiles(Sint32 icon, Sint32 unused, Sint32 cacheSlot)
 {
     ICON_TRANSFER *state;
 
@@ -223,7 +240,8 @@ Sint32 mnIconBuildMiscellaneousIconTiles(Sint32 icon, Sint32 unused, Sint32 cach
 void mnIconDrawItem(Sint32 code)
 {
     ICON_TRANSFER   *state = RamHeapSlots->glyphTransfer;
-    ITEM_DEFINITION *item  = gmItemGetDefinitionStub(INVENTORY_ITEM_ID_MASK & code);
+    ITEM_DEFINITION *item =
+        gmItemGetDefinitionStub(INVENTORY_ITEM_ID_MASK & code);
 
     if (code != 0)
         state->encoded = ItemIcons[item->icon];
@@ -242,15 +260,19 @@ void mnAbilityBuildIconTiles(
         gmAbilityGetDefinitionStub(action)->icon, withBase, slot, tile, reuse);
 }
 
-// Builds Psynergy icon glyph, over the icon base when withBase is set, and loads it into *cacheSlot
-// (a free slot unless reuse is set). Returns the tile in *tileOut.
-void mnIconBuildAbilityIconTiles(
-    Uint32 glyph, Sint32 withBase, Sint32 *cacheSlot, Sint32 *tileOut, Sint32 reuse)
+// Builds Psynergy icon glyph, over the icon base when withBase is set, and
+// loads it into *cacheSlot (a free slot unless reuse is set). Returns the tile
+// in *tileOut.
+void mnIconBuildAbilityIconTiles(Uint32  glyph,
+                                 Sint32  withBase,
+                                 Sint32 *cacheSlot,
+                                 Sint32 *tileOut,
+                                 Sint32  reuse)
 {
     ICON_TRANSFER *state;
     Sint32         overlay;
 
-    state   = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    state = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     overlay = 0;
 
     if (glyph >= mnIconCountPsynergyIcons())
@@ -273,7 +295,8 @@ void mnIconBuildAbilityIconTiles(
     if (reuse == 0)
         *cacheSlot = syVRAMCacheFindFreeEntry();
 
-    *tileOut = syVRAMCacheLoad(*cacheSlot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
+    *tileOut =
+        syVRAMCacheLoad(*cacheSlot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 }
 
@@ -288,15 +311,21 @@ void mnIconDrawMiscellaneous(Uint32 index)
     mnIconDecode(state, 0);
 }
 
-// The icon resource's row of the first sprite portrait, PORTRAIT_FIRST_SPRITE_PORTRAIT.
+// The icon resource's row of the first sprite portrait,
+// PORTRAIT_FIRST_SPRITE_PORTRAIT.
 #define PORTRAIT_FIRST_SPRITE_ICON 16
 
-// Loads a 32x32 icon from the icon resource into sprite tile slot *slot (a free slot unless reuse
-// is set) and its colours into the sprite palette named by palette. Returns the tile in *tile. Each
-// icon of the resource has its PALETTE_COLORS colours before its encoded tiles. Portraits
-// (mnPortraitCreate) come through here.
-void mnIconLoadWithPalette(
-    Uint32 icon, Sint32 unused, Sint32 *slot, Sint32 *tile, Sint32 palette, Sint32 reuse)
+// Loads a 32x32 icon from the icon resource into sprite tile slot *slot (a free
+// slot unless reuse is set) and its colours into the sprite palette named by
+// palette. Returns the tile in *tile. Each icon of the resource has its
+// PALETTE_COLORS colours before its encoded tiles. Portraits (mnPortraitCreate)
+// come through here.
+void mnIconLoadWithPalette(Uint32  icon,
+                           Sint32  unused,
+                           Sint32 *slot,
+                           Sint32 *tile,
+                           Sint32  palette,
+                           Sint32  reuse)
 {
     ICON_TRANSFER *state;
     Uint16        *table;
@@ -308,7 +337,8 @@ void mnIconLoadWithPalette(
     if (icon < PORTRAIT_FIRST_SPRITE_PORTRAIT)
         index = icon;
     else
-        index = icon - PORTRAIT_FIRST_SPRITE_PORTRAIT + PORTRAIT_FIRST_SPRITE_ICON;
+        index =
+            icon - PORTRAIT_FIRST_SPRITE_PORTRAIT + PORTRAIT_FIRST_SPRITE_ICON;
     entry          = (Uint8 *)table + table[index];
     state->encoded = entry + PALETTE_COLORS * sizeof(Uint16);
     state->width   = 4;
@@ -318,8 +348,10 @@ void mnIconLoadWithPalette(
         *slot = syVRAMCacheFindFreeEntry();
     *tile = syVRAMCacheLoad(*slot, 4 * 4 * TILE_SIZE_4BPP, state->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
-    syDMAXCopy(
-        entry, (void *)&OBJ_PLTT_COLOR(palette, 0), DMA_COPY_HALFWORDS(PALETTE_COLORS), REG_DMA3);
+    syDMAXCopy(entry,
+               (void *)&OBJ_PLTT_COLOR(palette, 0),
+               DMA_COPY_HALFWORDS(PALETTE_COLORS),
+               REG_DMA3);
 }
 
 // Unused: does nothing.
@@ -327,8 +359,8 @@ UNUSED void mnIconReservedNoOperation(void)
 {
 }
 
-// The tile functions RAM_CODE_LOAD copies to RAM to run, and their sizes, as these symbols'
-// addresses.
+// The tile functions RAM_CODE_LOAD copies to RAM to run, and their sizes, as
+// these symbols' addresses.
 extern Uint8 mnTileDecompress4bppCode[];
 extern Uint8 mnTileExpandMaskedCode[];
 extern Uint8 mnTileExpandOpaqueCode[];
@@ -336,9 +368,9 @@ extern Uint8 TileDecompress4bppCodeSize[];
 extern Uint8 TileExpandMaskedCodeSize[];
 extern Uint8 TileExpandOpaqueCodeSize[];
 
-// Decodes a compressed icon into the glyph buffer and expands it to tiles, opaque for the first
-// layer, or over what is there, its colour 0 clear, when overlay is set. glyph->width and height
-// are the icon's size in tiles.
+// Decodes a compressed icon into the glyph buffer and expands it to tiles,
+// opaque for the first layer, or over what is there, its colour 0 clear, when
+// overlay is set. glyph->width and height are the icon's size in tiles.
 void         mnIconDecode(ICON_TRANSFER *glyph, Sint32 overlay)
 {
     void *code;
@@ -350,7 +382,9 @@ void         mnIconDecode(ICON_TRANSFER *glyph, Sint32 overlay)
         RAM_CODE_LOAD(code, mnTileExpandMaskedCode, TileExpandMaskedCodeSize);
     else
         RAM_CODE_LOAD(code, mnTileExpandOpaqueCode, TileExpandOpaqueCodeSize);
-    ((void (*)(Uint8 *, Uint8 *, Uint32, Uint32))code)(
-        glyph->input, glyph->tiles, (Uint16)glyph->width, (Uint16)glyph->height);
+    ((void (*)(Uint8 *, Uint8 *, Uint32, Uint32))code)(glyph->input,
+                                                       glyph->tiles,
+                                                       (Uint16)glyph->width,
+                                                       (Uint16)glyph->height);
     syHeapRelease(code);
 }

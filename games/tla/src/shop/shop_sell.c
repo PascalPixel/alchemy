@@ -1,7 +1,7 @@
 // Selling: choosing a party member, the item grid and the sale. Part of shop.c.
 
-// Lets the player choose whose items to sell, repair or forge, by shop->action, until B or, at the
-// forge, an item is taken.
+// Lets the player choose whose items to sell, repair or forge, by shop->action,
+// until B or, at the forge, an item is taken.
 Sint32 mnShopChooseMember(void)
 {
     SHOP_STATE *shop        = RamHeapSlots->menuState;
@@ -11,11 +11,12 @@ Sint32 mnShopChooseMember(void)
     Sint32      redraw = 1;
     Sint32      result;
 
-    shop->moneyWindow = mnWindowCreateStub(0, 9, SHOP_COIN_WINDOW_WIDTH, 4, WINDOW_FLAG_INSTANT);
+    shop->moneyWindow = mnWindowCreateStub(
+        0, 9, SHOP_COIN_WINDOW_WIDTH, 4, WINDOW_FLAG_INSTANT);
     mnShopDrawMoney();
-    shop->itemWindow            = mnWindowCreateStub(16, 12, 14, 8, WINDOW_FLAG_INSTANT);
-    listWindow                  = mnWindowCreateStub(0, 14, 13, 3, WINDOW_FLAG_INSTANT);
-    shop->listWindow            = listWindow;
+    shop->itemWindow = mnWindowCreateStub(16, 12, 14, 8, WINDOW_FLAG_INSTANT);
+    listWindow       = mnWindowCreateStub(0, 14, 13, 3, WINDOW_FLAG_INSTANT);
+    shop->listWindow = listWindow;
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
     shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
     mnShowPartyFiguresStub(listWindow, 2, 0);
@@ -27,7 +28,9 @@ Sint32 mnShopChooseMember(void)
         if (redraw != 0)
         {
             unitId = shop->partyMemberIds[memberIndex];
-            mnCursorPlace(listWindow, (memberIndex % SHOP_PARTY_PAGE_MEMBERS) * 24 - 12, 0);
+            mnCursorPlace(listWindow,
+                          (memberIndex % SHOP_PARTY_PAGE_MEMBERS) * 24 - 12,
+                          0);
             shop->cursorFrame = 3;
             if (redraw == MENU_GRID_CHANGED_PAGE)
             {
@@ -75,8 +78,8 @@ Sint32 mnShopChooseMember(void)
         }
         else
         {
-            redraw =
-                mnGridMoveCursor(&memberIndex, shop->partyMemberCount, SHOP_PARTY_PAGE_MEMBERS);
+            redraw = mnGridMoveCursor(
+                &memberIndex, shop->partyMemberCount, SHOP_PARTY_PAGE_MEMBERS);
             sySynch(1);
         }
     }
@@ -94,9 +97,10 @@ Sint32 mnShopChooseMember(void)
 #define PRICE_WINDOW_WIDTH   BY_LANGUAGE(14, 15, 16, 15, 16, 15)
 #define DETAILS_WINDOW_WIDTH BY_LANGUAGE(13, 16, 18, 18, 18, 18)
 
-// Lets the player choose items to sell, repair or forge from the party member's grid, one at a
-// time, with each one's price and description, until B or the inventory is empty. Returns -1 when
-// cancelled, 0 when the inventory ran out or, at the forge, an item was taken.
+// Lets the player choose items to sell, repair or forge from the party member's
+// grid, one at a time, with each one's price and description, until B or the
+// inventory is empty. Returns -1 when cancelled, 0 when the inventory ran out
+// or, at the forge, an item was taken.
 Sint32 mnShopSelectSell(Sint32 unitId)
 {
     SHOP_STATE *shop;
@@ -115,10 +119,12 @@ Sint32 mnShopSelectSell(Sint32 unitId)
     unit           = gmUnitGet(unitId);
     slot           = 0;
     inventoryCount = 1;
-    priceWindow = mnWindowCreateStub(PRICE_WINDOW_X, 8, PRICE_WINDOW_WIDTH, 4, WINDOW_FLAG_INSTANT);
+    priceWindow    = mnWindowCreateStub(
+        PRICE_WINDOW_X, 8, PRICE_WINDOW_WIDTH, 4, WINDOW_FLAG_INSTANT);
     do
     {
-        descriptionWindow           = mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
+        descriptionWindow =
+            mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
         shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HOP_DOWN_LEFT;
         shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
         redraw                      = TRUE;
@@ -141,16 +147,18 @@ Sint32 mnShopSelectSell(Sint32 unitId)
                                         mnShopSalePrice(unit->inventory[slot]),
                                         SHOP_PRICE_KIND_SELL);
                 else if (shop->action == SHOP_ACTION_REPAIR)
-                    mnShopDrawItemPrice(priceWindow,
-                                        itemId,
-                                        mnShopRepairPrice(unit->inventory[slot]),
-                                        SHOP_PRICE_KIND_REPAIR);
+                    mnShopDrawItemPrice(
+                        priceWindow,
+                        itemId,
+                        mnShopRepairPrice(unit->inventory[slot]),
+                        SHOP_PRICE_KIND_REPAIR);
                 else
                     mnShopDrawItemPrice(priceWindow,
                                         itemId,
                                         mnForgeGetItemCondition(itemId),
                                         SHOP_PRICE_KIND_FORGE);
-                mnShopDrawMessage(descriptionWindow, itemId + (Sint32)MsgItemDescription);
+                mnShopDrawMessage(descriptionWindow,
+                                  itemId + (Sint32)MsgItemDescription);
             }
             if (PerWork.push & KEY_A)
             {
@@ -169,7 +177,8 @@ Sint32 mnShopSelectSell(Sint32 unitId)
                 Uint32 inventoryEntry = unit->inventory[slot];
 
                 sySoundPlayStub(SE_RECOVERY);
-                window = mnWindowCreateStub(0, 9, DETAILS_WINDOW_WIDTH, 10, WINDOW_FLAG_INSTANT);
+                window = mnWindowCreateStub(
+                    0, 9, DETAILS_WINDOW_WIDTH, 10, WINDOW_FLAG_INSTANT);
                 mnItemMenuDrawItemDetailsStub(window, inventoryEntry);
                 *(Uint8 *)&shop->memberSpritesShown = 0;
                 while (PerWork.data & KEY_SELECT)
@@ -182,8 +191,8 @@ Sint32 mnShopSelectSell(Sint32 unitId)
                 mnShopDrawMemberItems(shop->itemWindow, unitId);
 #endif
                 sySynch(1);
-                // The Japanese release goes on to the next tick without redrawing the cursor, price
-                // and name.
+                // The Japanese release goes on to the next tick without
+                // redrawing the cursor, price and name.
 #if LANGUAGE != LANGUAGE_JAPANESE
                 redraw = TRUE;
                 continue;
@@ -260,11 +269,13 @@ Sint32 mnShopSelectSell(Sint32 unitId)
 #undef PRICE_WINDOW_WIDTH
 #undef DETAILS_WINDOW_WIDTH
 
-// Where the item grid writes MsgNoItems for a party member with no items, in pixels.
+// Where the item grid writes MsgNoItems for a party member with no items, in
+// pixels.
 #define SHOP_EMPTY_GRID_X ITALIAN_OR(20, 8)
 #define SHOP_EMPTY_GRID_Y ITALIAN_OR(12, 20)
 
-// Draws the party member's items as icons in rows of five, or a line saying it has none.
+// Draws the party member's items as icons in rows of five, or a line saying it
+// has none.
 void mnShopDrawMemberItems(WINDOW *window, Sint32 unitId)
 {
     if (window != NULL)
@@ -272,16 +283,18 @@ void mnShopDrawMemberItems(WINDOW *window, Sint32 unitId)
         mnWindowSpritePrepareForRedrawStub(window);
         mnItemIconGridShowInventory(window, 8, 0, unitId);
         if (gmInventoryCountStub(unitId) == 0)
-            mnTextDrawMessageStub(
-                (Sint32)MsgNoItems, (Sint32)window, SHOP_EMPTY_GRID_X, SHOP_EMPTY_GRID_Y);
+            mnTextDrawMessageStub((Sint32)MsgNoItems,
+                                  (Sint32)window,
+                                  SHOP_EMPTY_GRID_X,
+                                  SHOP_EMPTY_GRID_Y);
     }
 }
 
 #undef SHOP_EMPTY_GRID_X
 #undef SHOP_EMPTY_GRID_Y
 
-// Asks how many of a stack to sell, when the party member holds more than one, and returns the
-// count, -1 when cancelled; 1 otherwise.
+// Asks how many of a stack to sell, when the party member holds more than one,
+// and returns the count, -1 when cancelled; 1 otherwise.
 Sint32 mnShopSelectSellCount(Sint32 unitId, Sint32 slot)
 {
     Sint32           result;
@@ -317,21 +330,21 @@ Sint32 mnShopSelectSellCount(Sint32 unitId, Sint32 slot)
     return result;
 }
 
-// Sells `count` of the item in `slot` once the player accepts the shopkeeper's offer, worded for a
-// broken item, for several or for a rare one. A `count` of -1 is the offer for the equipment a
-// purchase replaced, and sells one. The shop refuses an item it pays nothing for and one its wearer
-// cannot take off.
+// Sells `count` of the item in `slot` once the player accepts the shopkeeper's
+// offer, worded for a broken item, for several or for a rare one. A `count` of
+// -1 is the offer for the equipment a purchase replaced, and sells one. The
+// shop refuses an item it pays nothing for and one its wearer cannot take off.
 void mnShopSellItem(Sint32 unitId, Sint32 slot, Sint32 count)
 {
     SHOP_STATE *shop;
 
     shop = RamHeapSlots->menuState;
     {
-        UNIT            *unit   = gmUnitGet(unitId);
-        Sint32           itemId = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
-        ITEM_DEFINITION *item   = gmItemGetDefinitionStub(itemId);
-        Uint8            rare   = item->flags & ITEM_RARE;
-        Sint32           all    = 0;
+        UNIT  *unit           = gmUnitGet(unitId);
+        Sint32 itemId         = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
+        ITEM_DEFINITION *item = gmItemGetDefinitionStub(itemId);
+        Uint8            rare = item->flags & ITEM_RARE;
+        Sint32           all  = 0;
         Sint32           total;
         Sint32           msg;
         Sint32           i;
@@ -348,7 +361,8 @@ void mnShopSellItem(Sint32 unitId, Sint32 slot, Sint32 count)
             mnShopShowKeeperMessageHidingCursor((Sint32)MsgWeDoNotBuy);
             return;
         }
-        if ((unit->inventory[slot] & INVENTORY_EQUIPPED) && (item->flags & ITEM_CANNOT_UNEQUIP))
+        if ((unit->inventory[slot] & INVENTORY_EQUIPPED)
+            && (item->flags & ITEM_CANNOT_UNEQUIP))
         {
             mnMessageArgumentPushStub(itemId, MESSAGE_ARGUMENT_ITEM);
             mnShopShowKeeperMessageHidingCursor((Sint32)MsgCannotSellEquipped);

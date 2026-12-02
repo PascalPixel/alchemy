@@ -4,8 +4,8 @@
 #include "field/script.h"
 #include "field/sprite.h"
 
-// fdEffectAdvanceMotion, then gives the effect's sprite the leader's sprite priority, so the effect
-// is drawn at the leader's depth.
+// fdEffectAdvanceMotion, then gives the effect's sprite the leader's sprite
+// priority, so the effect is drawn at the leader's depth.
 void scEffectAdvanceMotionAtLeaderPriority(FIELD_OBJECT *object)
 {
     FIELD_EFFECT       *effect    = &object->effect;

@@ -1,8 +1,9 @@
 
 
-// Per-tick update: spins by FACING_STEP + spinRampTicks * 80 a tick, speeding up (spinRampTicks
-// counts up) until spinRampTicks * 80 reaches FACING_STEP: from 1/16 turn a tick to just over 1/8
-// in 52 ticks, as fdEffectAdvanceAngleWithRamp.
+// Per-tick update: spins by FACING_STEP + spinRampTicks * 80 a tick, speeding
+// up (spinRampTicks counts up) until spinRampTicks * 80 reaches FACING_STEP:
+// from 1/16 turn a tick to just over 1/8 in 52 ticks, as
+// fdEffectAdvanceAngleWithRamp.
 void fdEffectUpdateSpinAngle(ACTOR *actor)
 {
     Uint32 step;
@@ -13,8 +14,8 @@ void fdEffectUpdateSpinAngle(ACTOR *actor)
         actor->spinRampTicks = actor->spinRampTicks + 1;
 }
 
-// Per-tick update: spins 1/8 turn a tick as it shrinks, rising a pixel a tick; its sprite is hidden
-// once its scale falls below 3/16.
+// Per-tick update: spins 1/8 turn a tick as it shrinks, rising a pixel a tick;
+// its sprite is hidden once its scale falls below 3/16.
 void fdEffectUpdateRetreatCaster(ACTOR *actor)
 {
     Uint32 scale;
@@ -28,9 +29,10 @@ void fdEffectUpdateRetreatCaster(ACTOR *actor)
         actor->spriteStorageKind = ACTOR_SPRITE_NONE;
 }
 
-// Field effect sprite callback: a spark flies 120 pixels from the caster's place on screen (8
-// pixels lower) in a direction within 1/8 turn of up the screen, at up to 5 pixels a tick, and
-// starts again from the caster on arrival until it takes its last flight.
+// Field effect sprite callback: a spark flies 120 pixels from the caster's
+// place on screen (8 pixels lower) in a direction within 1/8 turn of up the
+// screen, at up to 5 pixels a tick, and starts again from the caster on arrival
+// until it takes its last flight.
 void fdRetreatUpdateSpark(FIELD_PARTICLE *effect)
 {
     VECTOR3 pos;
@@ -54,7 +56,8 @@ void fdRetreatUpdateSpark(FIELD_PARTICLE *effect)
         // Up the screen, within 1/8 turn either way.
         spread                      = syRandom();
         syVectorAddPolarOffset(toFIXED(120),
-                               FIXEDtoINT(spread * (TRIG_TURN / 8)) - syRandomBelow(TRIG_TURN / 8)
+                               FIXEDtoINT(spread * (TRIG_TURN / 8))
+                                   - syRandomBelow(TRIG_TURN / 8)
                                    + FACING_NORTH,
                                &pos);
 
@@ -80,8 +83,9 @@ void fdRetreatUpdateSpark(FIELD_PARTICLE *effect)
     }
 }
 
-// Retreat ("Return to the dungeon's entrance."): the caster turns to face the player, raises their
-// arms, spins faster and faster and shrinks away while sparks fly up the screen, one a tick.
+// Retreat ("Return to the dungeon's entrance."): the caster turns to face the
+// player, raises their arms, spins faster and faster and shrinks away while
+// sparks fly up the screen, one a tick.
 void fdPsynergyRetreat(void)
 {
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;

@@ -1,9 +1,10 @@
 // Dragon Cloud and Epicenter, a flame flown at a foe. Part of battle_effect.c.
 
 #define DRAGON_CLOUD_TICKS               150
-// The flame leaves the user at DRAGON_CLOUD_LAUNCH_TICK; at DRAGON_CLOUD_PUFF_TICK the puffs bloom
-// on their arc, the screen shakes and the target flashes; from DRAGON_CLOUD_DIVE_TICK the flame
-// dives from above the target, and it strikes at DRAGON_CLOUD_STRIKE_TICK.
+// The flame leaves the user at DRAGON_CLOUD_LAUNCH_TICK; at
+// DRAGON_CLOUD_PUFF_TICK the puffs bloom on their arc, the screen shakes and
+// the target flashes; from DRAGON_CLOUD_DIVE_TICK the flame dives from above
+// the target, and it strikes at DRAGON_CLOUD_STRIKE_TICK.
 #define DRAGON_CLOUD_LAUNCH_TICK         18
 #define DRAGON_CLOUD_PUFF_TICK           50
 #define DRAGON_CLOUD_DIVE_TICK           78
@@ -24,43 +25,46 @@
 #define DRAGON_CLOUD_EMBERS              40
 // Flashes, after the embers.
 #define DRAGON_CLOUD_FLASHES             16
-// The trail's copies of the flame's path, the older ones from DRAGON_CLOUD_TRAIL_BRIGHT on drawn
-// darker, four levels a copy.
+// The trail's copies of the flame's path, the older ones from
+// DRAGON_CLOUD_TRAIL_BRIGHT on drawn darker, four levels a copy.
 #define DRAGON_CLOUD_TRAIL_LENGTH        20
 #define DRAGON_CLOUD_TRAIL_BRIGHT        10
 // The puffs' arc: this many pixels across and down from its centre.
 #define DRAGON_CLOUD_PUFF_RADIUS_X       24
 #define DRAGON_CLOUD_PUFF_RADIUS_Y       16
-// An ember is drawn at size DRAGON_CLOUD_EMBER_SIZE_MAX at depth DRAGON_CLOUD_EMBER_DEPTH_NEAR or
-// nearer, one size smaller every DRAGON_CLOUD_EMBER_DEPTH_STEP farther, its depth held below
+// An ember is drawn at size DRAGON_CLOUD_EMBER_SIZE_MAX at depth
+// DRAGON_CLOUD_EMBER_DEPTH_NEAR or nearer, one size smaller every
+// DRAGON_CLOUD_EMBER_DEPTH_STEP farther, its depth held below
 // DRAGON_CLOUD_EMBER_DEPTH_FAR.
 #define DRAGON_CLOUD_EMBER_SIZE_MAX      9
 #define DRAGON_CLOUD_EMBER_DEPTH_NEAR    160
 #define DRAGON_CLOUD_EMBER_DEPTH_STEP    64
 #define DRAGON_CLOUD_EMBER_DEPTH_FAR     799
-// The flash and puff animations: six pictures, two ticks each (Epicenter's flashes, four ticks
-// each).
+// The flash and puff animations: six pictures, two ticks each (Epicenter's
+// flashes, four ticks each).
 #define DRAGON_CLOUD_ANIMATION_PICTURES  6
 
-// Epicenter's sparks, EPICENTER_SPARK_COUNT of EXTRA_PARTICLES, come in three batches: at the
-// target, thrown up from the user's side, and shed by the flame. The sparks thrown up start on
-// EPICENTER_SPARK_GROUND and bounce there.
+// Epicenter's sparks, EPICENTER_SPARK_COUNT of EXTRA_PARTICLES, come in three
+// batches: at the target, thrown up from the user's side, and shed by the
+// flame. The sparks thrown up start on EPICENTER_SPARK_GROUND and bounce there.
 #define EPICENTER_SPARK_COUNT            512
 #define EPICENTER_SPARK_BATCH            128
 #define EPICENTER_SPARK_GROUND           108
 
 // Draws one puff picture sized by the puff tables.
-#define DRAGON_CLOUD_DRAW_PUFF(blit, canvas, sheet, picture, x, y)                                 \
-    blit(canvas,                                                                                   \
-         &(sheet)[BattleEffectEmberStreakPictures[picture] + DRAGON_CLOUD_PUFF_PICTURES],          \
-         x,                                                                                        \
-         y,                                                                                        \
-         BattleEffectEmberStreakPictureWidths[picture],                                            \
+#define DRAGON_CLOUD_DRAW_PUFF(blit, canvas, sheet, picture, x, y)             \
+    blit(canvas,                                                               \
+         &(sheet)[BattleEffectEmberStreakPictures[picture]                     \
+                  + DRAGON_CLOUD_PUFF_PICTURES],                               \
+         x,                                                                    \
+         y,                                                                    \
+         BattleEffectEmberStreakPictureWidths[picture],                        \
          BattleEffectEmberStreakPictureHeights[picture])
 
-// A flame leaves the user along a stored path with a fading trail behind it, strikes the first
-// target and bursts into embers and flashes. Epicenter's burns orange and throws sparks: up from
-// the user's side at the start, off the flame as it flies, and over the target at the strike.
+// A flame leaves the user along a stored path with a fading trail behind it,
+// strikes the first target and bursts into embers and flashes. Epicenter's
+// burns orange and throws sparks: up from the user's side at the start, off the
+// flame as it flies, and over the target at the strike.
 //
 // Abilities: Dragon Cloud, Epicenter.
 void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
@@ -92,7 +96,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
     btEffectStartCanvasLayer(0);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
 
-    btResourceLoadAndDecompress(RESOURCE_FIRE_PILLAR_SHEET_B, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_FIRE_PILLAR_SHEET_B, state->sheet, 1, 1);
     // Darker copies of the trail picture, for the trail's tail.
     for (i = 1; i != DRAGON_CLOUD_TRAIL_LENGTH; i++)
     {
@@ -106,25 +111,30 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                 if (shade < 0)
                     shade = 0;
                 state->sheet[DRAGON_CLOUD_TRAIL_PICTURE
-                             + (i - DRAGON_CLOUD_TRAIL_BRIGHT) * DRAGON_CLOUD_TRAIL_PICTURE_BYTES
+                             + (i - DRAGON_CLOUD_TRAIL_BRIGHT)
+                                   * DRAGON_CLOUD_TRAIL_PICTURE_BYTES
                              + j] = shade;
             }
         }
     }
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
+    btResourceLoadAndDecompress(RESOURCE_EMBER_STREAK_SHEET,
+                                &state->sheet[DRAGON_CLOUD_PUFF_PICTURES],
+                                1,
+                                1);
     btResourceLoadAndDecompress(
-        RESOURCE_EMBER_STREAK_SHEET, &state->sheet[DRAGON_CLOUD_PUFF_PICTURES], 1, 1);
-    btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET, RamMapMetatileBuffer, 1, 0);
+        RESOURCE_FLASH_BURST_SHEET, RamMapMetatileBuffer, 1, 0);
     if (args->variant == EFFECT_VARIANT_STRONGER)
     {
         LOAD_BG_PALETTE(RESOURCE_ORANGE_PALETTE_B);
     }
     btEffectBuildCanvasBlitters(args->side, draw);
-    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
+    EFFECT_START_TRANSFER(
+        state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     // The embers and flashes thrown at the strike wait at the target: the first
-    // DragonCloudSparkCounts[variant] are drawn as embers, the rest play the flash pictures and
-    // rise more slowly.
+    // DragonCloudSparkCounts[variant] are drawn as embers, the rest play the
+    // flash pictures and rise more slowly.
     actor = (ACTOR *)btObjectGetStub(args->targets[0])->object;
     for (i = 0; i != DRAGON_CLOUD_EMBERS + DRAGON_CLOUD_FLASHES; i++)
     {
@@ -143,8 +153,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         particle->variant = 1;
     }
 
-    // Epicenter's sparks: all asleep but the first batch, at the target (only Epicenter draws
-    // them).
+    // Epicenter's sparks: all asleep but the first batch, at the target (only
+    // Epicenter draws them).
     for (i = 0; i != EPICENTER_SPARK_COUNT; i++)
         EXTRA_PARTICLES[i].variant = -1;
     for (i = 0; i != EPICENTER_SPARK_BATCH; i++)
@@ -158,18 +168,23 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
     }
 
     // The eight puffs, on an arc over the user, each two ticks after the last.
-    for (i = 0, angle = -DEGtoANG(90); i != DRAGON_CLOUD_PUFFS; angle += TRIG_TURN / 16, i++)
+    for (i = 0, angle = -DEGtoANG(90); i != DRAGON_CLOUD_PUFFS;
+         angle += TRIG_TURN / 16, i++)
     {
         particle = &state->particles[i];
         if (args->side == EFFECT_SIDE_PARTY)
         {
-            particle->x = FIXEDtoINT(sySin(angle) * DRAGON_CLOUD_PUFF_RADIUS_X) + 88;
-            particle->y = FIXEDtoINT(syCos(angle) * DRAGON_CLOUD_PUFF_RADIUS_Y) + 40;
+            particle->x =
+                FIXEDtoINT(sySin(angle) * DRAGON_CLOUD_PUFF_RADIUS_X) + 88;
+            particle->y =
+                FIXEDtoINT(syCos(angle) * DRAGON_CLOUD_PUFF_RADIUS_Y) + 40;
         }
         else
         {
-            particle->x = FIXEDtoINT(-(sySin(angle) * DRAGON_CLOUD_PUFF_RADIUS_X)) + 16;
-            particle->y = FIXEDtoINT(syCos(angle) * DRAGON_CLOUD_PUFF_RADIUS_Y) + 40;
+            particle->x =
+                FIXEDtoINT(-(sySin(angle) * DRAGON_CLOUD_PUFF_RADIUS_X)) + 16;
+            particle->y =
+                FIXEDtoINT(syCos(angle) * DRAGON_CLOUD_PUFF_RADIUS_Y) + 40;
         }
         particle->variant = -(i * 2);
     }
@@ -222,15 +237,17 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                     BattleEffectEmberStreakPictureBiasY[picture] + 60,
                     BattleEffectEmberStreakPictureWidths[picture],
                     BattleEffectEmberStreakPictureHeights[picture]);
-            DRAGON_CLOUD_DRAW_PUFF(draw[1],
-                                   canvas,
-                                   state->sheet,
-                                   picture,
-                                   64 - BattleEffectEmberStreakPictureWidths[picture] / 2,
-                                   BattleEffectEmberStreakPictureBiasY[picture] + 60);
+            DRAGON_CLOUD_DRAW_PUFF(
+                draw[1],
+                canvas,
+                state->sheet,
+                picture,
+                64 - BattleEffectEmberStreakPictureWidths[picture] / 2,
+                BattleEffectEmberStreakPictureBiasY[picture] + 60);
         }
 
-        // Epicenter: a batch of sparks thrown up from the user's side at the start.
+        // Epicenter: a batch of sparks thrown up from the user's side at the
+        // start.
         if (args->variant == EFFECT_VARIANT_STRONGER)
         {
             if (frame == 0)
@@ -240,11 +257,11 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                     Sint32 angle;
                     Sint32 force;
 
-                    particle            = &EXTRA_PARTICLES[EPICENTER_SPARK_BATCH + i];
-                    particle->x         = toFIXED(60);
-                    particle->y         = toFIXED(EPICENTER_SPARK_GROUND);
-                    angle               = (syRandom() & 0x7fff) + DEGtoANG(90);
-                    force               = (syRandom() & 255) + 127;
+                    particle    = &EXTRA_PARTICLES[EPICENTER_SPARK_BATCH + i];
+                    particle->x = toFIXED(60);
+                    particle->y = toFIXED(EPICENTER_SPARK_GROUND);
+                    angle       = (syRandom() & 0x7fff) + DEGtoANG(90);
+                    force       = (syRandom() & 255) + 127;
                     particle->velocityX = (sySin(angle) * force) >> 7;
                     particle->velocityY = (syCos(angle) * force) >> 5;
                     particle->variant   = (syRandom() & 15) + 24;
@@ -264,8 +281,10 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                                 FIXED_INTEGER_PART(particle->y) - size,
                                 size,
                                 size * 2);
-                    btParticleAdvanceWithGravity2D(particle, 62, toFIXED(1) / 4);
-                    if (particle->y > INTtoFIXED((i & 3) + EPICENTER_SPARK_GROUND))
+                    btParticleAdvanceWithGravity2D(
+                        particle, 62, toFIXED(1) / 4);
+                    if (particle->y
+                        > INTtoFIXED((i & 3) + EPICENTER_SPARK_GROUND))
                         particle->velocityY = -particle->velocityY / 2;
                     particle->variant--;
                 }
@@ -303,22 +322,25 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        // The trail: each copy takes the place of the one before, the older ones darker.
+        // The trail: each copy takes the place of the one before, the older
+        // ones darker.
         for (j = DRAGON_CLOUD_TRAIL_LENGTH - 1; j != 0; j--)
         {
-            if (frame > j + DRAGON_CLOUD_LAUNCH_TICK && frame <= j + DRAGON_CLOUD_STRIKE_TICK)
+            if (frame > j + DRAGON_CLOUD_LAUNCH_TICK
+                && frame <= j + DRAGON_CLOUD_STRIKE_TICK)
             {
                 trail[j].x = trail[j - 1].x;
                 trail[j].y = trail[j - 1].y;
                 if (j > DRAGON_CLOUD_TRAIL_BRIGHT)
-                    draw[0](canvas,
-                            &state->sheet[DRAGON_CLOUD_TRAIL_PICTURE
-                                          + (j - DRAGON_CLOUD_TRAIL_BRIGHT)
-                                                * DRAGON_CLOUD_TRAIL_PICTURE_BYTES],
-                            trail[j].x - DRAGON_CLOUD_TRAIL_WIDTH / 2,
-                            trail[j].y,
-                            DRAGON_CLOUD_TRAIL_WIDTH,
-                            DRAGON_CLOUD_TRAIL_HEIGHT);
+                    draw[0](
+                        canvas,
+                        &state->sheet[DRAGON_CLOUD_TRAIL_PICTURE
+                                      + (j - DRAGON_CLOUD_TRAIL_BRIGHT)
+                                            * DRAGON_CLOUD_TRAIL_PICTURE_BYTES],
+                        trail[j].x - DRAGON_CLOUD_TRAIL_WIDTH / 2,
+                        trail[j].y,
+                        DRAGON_CLOUD_TRAIL_WIDTH,
+                        DRAGON_CLOUD_TRAIL_HEIGHT);
                 else
                     draw[0](canvas,
                             &state->sheet[DRAGON_CLOUD_TRAIL_PICTURE],
@@ -332,7 +354,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         syLookAtLoad(camera->eye, camera->focus);
 
         // The flame leans as it rises and falls.
-        if (frame >= DRAGON_CLOUD_LAUNCH_TICK && frame <= DRAGON_CLOUD_STRIKE_TICK)
+        if (frame >= DRAGON_CLOUD_LAUNCH_TICK
+            && frame <= DRAGON_CLOUD_STRIKE_TICK)
         {
             Sint32 lift;
 
@@ -370,20 +393,21 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                 Sint32 force;
                 Sint32 index;
 
-                index = ((frame * 4 + i) & (EPICENTER_SPARK_BATCH - 1)) + EPICENTER_SPARK_BATCH * 2;
-                particle            = &EXTRA_PARTICLES[index];
-                particle->x         = toFIXED(pos.x);
-                particle->y         = toFIXED(pos.y);
-                angle               = syRandom();
-                force               = (syRandom() & 255) + 127;
+                index       = ((frame * 4 + i) & (EPICENTER_SPARK_BATCH - 1))
+                            + EPICENTER_SPARK_BATCH * 2;
+                particle    = &EXTRA_PARTICLES[index];
+                particle->x = toFIXED(pos.x);
+                particle->y = toFIXED(pos.y);
+                angle       = syRandom();
+                force       = (syRandom() & 255) + 127;
                 particle->velocityX = (sySin(angle) * force) >> 7;
                 particle->velocityY = (syCos(angle) * force) >> 5;
                 particle->variant   = (syRandom() & 15) + 24;
             }
         }
 
-        // After the strike the embers rise and fall back, sized by depth, and the flashes play the
-        // flash pictures.
+        // After the strike the embers rise and fall back, sized by depth, and
+        // the flashes play the flash pictures.
         if (frame >= DRAGON_CLOUD_STRIKE_TICK)
         {
             for (i = 0; i != DRAGON_CLOUD_EMBERS + DRAGON_CLOUD_FLASHES; i++)
@@ -412,15 +436,17 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                             picture = particle->variant / 4;
                         if (picture < DRAGON_CLOUD_ANIMATION_PICTURES)
                         {
-                            draw[args->variant](canvas,
-                                                RamMapMetatileBuffer
-                                                    + picture * PICTURE_BYTES(FLASH_BURST),
-                                                pos.x - FLASH_BURST_WIDTH / 2,
-                                                pos.y - 40,
-                                                FLASH_BURST_WIDTH,
-                                                FLASH_BURST_HEIGHT);
+                            draw[args->variant](
+                                canvas,
+                                RamMapMetatileBuffer
+                                    + picture * PICTURE_BYTES(FLASH_BURST),
+                                pos.x - FLASH_BURST_WIDTH / 2,
+                                pos.y - 40,
+                                FLASH_BURST_WIDTH,
+                                FLASH_BURST_HEIGHT);
                             particle->variant++;
-                            btParticleAdvanceWithGravity3D(particle, 62, toFIXED(1) / 8);
+                            btParticleAdvanceWithGravity3D(
+                                particle, 62, toFIXED(1) / 8);
                         }
                     }
                     else
@@ -458,7 +484,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                                     pos.y - size,
                                     size,
                                     size * 2);
-                        btParticleAdvanceWithGravity3D(particle, 62, toFIXED(1) / 8);
+                        btParticleAdvanceWithGravity3D(
+                            particle, 62, toFIXED(1) / 8);
                         particle->variant--;
                     }
                 }
@@ -496,7 +523,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         if (frame == DRAGON_CLOUD_PUFF_TICK)
         {
             state->shakeFrame = 12;
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
         }
         // The puffs.
         if (frame >= DRAGON_CLOUD_PUFF_TICK)
@@ -514,8 +542,10 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                         canvas,
                         state->sheet,
                         picture,
-                        particle->x - BattleEffectEmberStreakPictureWidths[picture] / 2,
-                        particle->y + BattleEffectEmberStreakPictureBiasY[picture]);
+                        particle->x
+                            - BattleEffectEmberStreakPictureWidths[picture] / 2,
+                        particle->y
+                            + BattleEffectEmberStreakPictureBiasY[picture]);
                 }
                 particle->variant++;
             }

@@ -1,15 +1,17 @@
-// Lighthouse Aerie (SceneIdMercuryLighthouseAerie), the top of Mercury Lighthouse, where its beacon
-// burns.
+// Lighthouse Aerie (SceneIdMercuryLighthouseAerie), the top of Mercury
+// Lighthouse, where its beacon burns.
 //
-// Isaac and Garet, with Ivan and Mia, have climbed the lighthouse after Saturos and Menardi, who
-// hold Jenna and Kraden and carry the Elemental Stars. Ply on the statue below the rainbow turns
-// the last waterfall to stream upward, and the party comes out at the top. They come too late to
-// stop the beacon being lit.
+// Isaac and Garet, with Ivan and Mia, have climbed the lighthouse after Saturos
+// and Menardi, who hold Jenna and Kraden and carry the Elemental Stars. Ply on
+// the statue below the rainbow turns the last waterfall to stream upward, and
+// the party comes out at the top. They come too late to stop the beacon being
+// lit.
 //
-// The aerie is three tower tops in the sky. The party lands on the east one, where a Psynergy Stone
-// lies. The beacon stands on the middle one, at the head of a wide flight of stairs, with two
-// statues either side of it. The west one is a lift, a tower top with a statue on it that sinks to
-// the ground and rises again. Three floating platforms bridge each gap, and the leader jumps from
+// The aerie is three tower tops in the sky. The party lands on the east one,
+// where a Psynergy Stone lies. The beacon stands on the middle one, at the head
+// of a wide flight of stairs, with two statues either side of it. The west one
+// is a lift, a tower top with a statue on it that sinks to the ground and rises
+// again. Three floating platforms bridge each gap, and the leader jumps from
 // one to the next.
 //
 // - The arrival (MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT,
@@ -19,11 +21,12 @@
 // - The beacon (scMercuryLighthouseAerieConfrontSaturos). Climbing the stairs
 //   to it, Garet sees `It's too late! The lighthouse has already been lit!`
 //   Mia learns that the party came from Vale to recover the Elemental
-// Stars, and that Vale protected Sol Sanctum as her clan protects the lighthouse. Jenna calls out
-// from the west tower top, where Kraden, Felix and Menardi hold her. Saturos sends Menardi on to
-// the next lighthouse with the others, and Menardi leaps onto the lift, which sinks with them.
-// Saturos fights the party alone (ENCOUNTER_ZONE_SCRIPTED_TRET_MERCURY, slot 2), the light of
-// Mercury weakening his Psynergy.
+// Stars, and that Vale protected Sol Sanctum as her clan protects the
+// lighthouse. Jenna calls out from the west tower top, where Kraden, Felix and
+// Menardi hold her. Saturos sends Menardi on to the next lighthouse with the
+// others, and Menardi leaps onto the lift, which sinks with them. Saturos
+// fights the party alone (ENCOUNTER_ZONE_SCRIPTED_TRET_MERCURY, slot 2), the
+// light of Mercury weakening his Psynergy.
 // - Back from the battle (MERCURY_LIGHTHOUSE_AERIE_AFTER_SATUROS_BATTLE,
 //   scMercuryLighthouseAerieAlexAppears): `Isaac, we got him!` Alex, the
 //   apprentice Mia lost, appears. He explains that Saturos, aligned with
@@ -44,18 +47,20 @@
 //       (MERCURY_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EXTERIOR) leaves the
 //       lift up.
 //
-// Every arrival sets FLAG_IN_MERCURY_LIGHTHOUSE, under which Mercury Adepts regain PP faster.
+// Every arrival sets FLAG_IN_MERCURY_LIGHTHOUSE, under which Mercury Adepts
+// regain PP faster.
 //
 // On the aerie Retreat is blocked, and the beacon flickers and sheds sparks
 // (scMercuryLighthouseAerieFlickerBeacon).
 //
-// Jenna, Kraden, Felix and Menardi are placed only on the first arrival. Every other entrance sets
-// FLAG_HOSTAGES_GONE before the actor placements are read.
+// Jenna, Kraden, Felix and Menardi are placed only on the first arrival. Every
+// other entrance sets FLAG_HOSTAGES_GONE before the actor placements are read.
 //
-// Unused: SceneIdUnusedMercuryLighthouseAerieCopy, which the area names call Mercury Lighthouse and
-// the debug scene list labels `MTO07NG`, loads this overlay and the same map. The setup does
-// nothing for it, and no exit, table or code leads there. Only the debug scene selector, which
-// reaches every scene, can.
+// Unused: SceneIdUnusedMercuryLighthouseAerieCopy, which the area names call
+// Mercury Lighthouse and the debug scene list labels `MTO07NG`, loads this
+// overlay and the same map. The setup does nothing for it, and no exit, table
+// or code leads there. Only the debug scene selector, which reaches every
+// scene, can.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -72,18 +77,19 @@
 // The metatile behaviors the aerie's cues answer.
 typedef enum MERCURY_LIGHTHOUSE_AERIE_METATILE_BEHAVIOR
 {
-    // The stairs up to the beacon, metatiles (20, 14) and (21, 14).
-    METATILE_BEHAVIOR_BEACON_STAIRS  = 5,
-    // The stairs on the west side of the beacon's tower, metatile (12, 9), from which the lift is
-    // called up.
-    METATILE_BEHAVIOR_LIFT_LANDING   = 6,
-    // The six floating platforms.
-    METATILE_BEHAVIOR_PLATFORM       = 10,
-    // The ground beside the platforms: the foot of the stairs either side of the beacon's tower and
-    // the east tower top.
-    METATILE_BEHAVIOR_PLATFORM_EDGE  = 11,
-    // The lift's floor, metatile (6, 10), stepped onto from the westmost platform.
-    METATILE_BEHAVIOR_LIFT           = 12,
+    METATILE_BEHAVIOR_BEACON_STAIRS  = 5,  // The stairs up to the beacon,
+                                           // metatiles (20, 14) and (21, 14).
+    METATILE_BEHAVIOR_LIFT_LANDING   = 6,  // The stairs on the west side of the
+                                           // beacon's tower, metatile (12, 9),
+                                           // from which the lift is called up.
+    METATILE_BEHAVIOR_PLATFORM       = 10, // The six floating platforms.
+    METATILE_BEHAVIOR_PLATFORM_EDGE  = 11, // The ground beside the platforms:
+                                           // the foot of the stairs either side
+                                           // of the beacon's tower and the east
+                                           // tower top.
+    METATILE_BEHAVIOR_LIFT           = 12, // The lift's floor, metatile (6,
+                                           // 10), stepped onto from the
+                                           // westmost platform.
     // Where the Psynergy Stone lies on the east tower top, metatile (31, 8).
     METATILE_BEHAVIOR_PSYNERGY_STONE = 100
 } MERCURY_LIGHTHOUSE_AERIE_METATILE_BEHAVIOR;
@@ -97,22 +103,27 @@ extern Sint32         BeaconSparkScript[];
 
 // The aerie's actors.
 //
-// The party and Jenna stand in their own slots. The speakers are known from the text: Kraden ("It's
-// all right, Jenna."), Felix ("Jenna, please... Just do as she says"), Saturos (Menardi: "Oh,
-// Saturos..."), Menardi (Saturos: "Menardi... Wait!") and Alex (Mia: "Alex!"). Saturos is fought as
+// The party and Jenna stand in their own slots. The speakers are known from the
+// text: Kraden ("It's all right, Jenna."), Felix ("Jenna, please... Just do as
+// she says"), Saturos (Menardi: "Oh, Saturos..."), Menardi (Saturos:
+// "Menardi... Wait!") and Alex (Mia: "Alex!"). Saturos is fought as
 // ENCOUNTER_ZONE_SCRIPTED_TRET_MERCURY, slot 2.
 typedef enum MERCURY_LIGHTHOUSE_AERIE_ACTOR_ID
 {
-    // Flickers between two sizes and sheds sparks while in view
-    // (scMercuryLighthouseAerieFlickerBeacon).
-    ACTOR_BEACON = ACTOR_FIRST_PLACED,
-    // The statue on the lift, the west tower top. It rides up and down with it.
-    ACTOR_LIFT_STATUE,
-    // Four more statues flank the beacon, two on each side of it. The two east of it,
-    // ACTOR_FIRST_BEACON_STATUE + 2 and + 3, are drawn mirrored.
-    ACTOR_FIRST_BEACON_STATUE,
-    // The six floating platforms, three in each gap between the towers.
-    ACTOR_FIRST_PLATFORM      = ACTOR_FIRST_PLACED + 6,
+    ACTOR_BEACON =
+        ACTOR_FIRST_PLACED,    // Flickers between two sizes and sheds sparks
+                               // while in view
+                               // (scMercuryLighthouseAerieFlickerBeacon).
+    ACTOR_LIFT_STATUE,         // The statue on the lift, the west tower top. It
+                               // rides up and down with it.
+    ACTOR_FIRST_BEACON_STATUE, // Four more statues flank the beacon, two on
+                               // each side of it. The two east of it,
+                               // ACTOR_FIRST_BEACON_STATUE + 2 and + 3, are
+                               // drawn mirrored.
+    ACTOR_FIRST_PLATFORM      = ACTOR_FIRST_PLACED + 6, // The six floating
+                                                        // platforms, three in
+                                                        // each gap between the
+                                                        // towers.
     // The two platforms that stand on the lift and go up and down with it.
     ACTOR_FIRST_LIFT_PLATFORM = ACTOR_FIRST_PLATFORM + 3,
     ACTOR_SECOND_LIFT_PLATFORM,
@@ -123,27 +134,29 @@ typedef enum MERCURY_LIGHTHOUSE_AERIE_ACTOR_ID
     ACTOR_ALEX
 } MERCURY_LIGHTHOUSE_AERIE_ACTOR_ID;
 
-// Animations of the aerie's sprites beyond ACTOR_ANIMATION, as their animation tables and ticks
-// under graphics/sprite draw them.
+// Animations of the aerie's sprites beyond ACTOR_ANIMATION, as their animation
+// tables and ticks under graphics/sprite draw them.
 typedef enum MERCURY_LIGHTHOUSE_AERIE_ANIMATION
 {
-    // Mia seen side-on, her head bowed and her hands clasped at her chest (mia.png).
+    // Mia seen side-on, her head bowed and her hands clasped at her chest
+    // (mia.png).
     ANIM_MIA_HEAD_BOWED = 16
 } MERCURY_LIGHTHOUSE_AERIE_ANIMATION;
 
 // Scene flags, kept while the party stays on the aerie.
 enum
 {
-    // The leader stands on a platform, which has dipped under the weight.
-    FLAG_ON_PLATFORM   = FLAG_SCENE_TEMP(0x50),
+    FLAG_ON_PLATFORM   = FLAG_SCENE_TEMP(0x50), // The leader stands on a
+                                                // platform, which has dipped
+                                                // under the weight.
     FLAG_LIFT_UP       = FLAG_SCENE_TEMP(0x51),
-    // Set on every arrival but the first, because Jenna, Kraden, Felix and Menardi are placed only
-    // before it.
+    // Set on every arrival but the first, because Jenna, Kraden, Felix and
+    // Menardi are placed only before it.
     FLAG_HOSTAGES_GONE = FLAG_SCENE_TEMP(0x53)
 };
 
-// The aerie's Psynergy Stone. It is an area temp flag, so it refills once the party has been to
-// another area.
+// The aerie's Psynergy Stone. It is an area temp flag, so it refills once the
+// party has been to another area.
 enum
 {
     FLAG_PSYNERGY_STONE = FLAG_AREA_TEMP(0x50)
@@ -172,18 +185,20 @@ const SCENE_EXIT_REGION *scGetExitRegions(void)
     return 0;
 }
 
-// Returns the one exit, the lift down to the ground before Mercury Lighthouse, by the Fountain of
-// Healing (MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_AERIE).
+// Returns the one exit, the lift down to the ground before Mercury Lighthouse,
+// by the Fountain of Healing
+// (MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_AERIE).
 const Uint32 *scGetExits(void)
 {
     return MercuryLighthouseAerieExits;
 }
 
-// Returns the actors, with Jenna, Kraden, Felix and Menardi placed only on the first arrival
-// (MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT).
+// Returns the actors, with Jenna, Kraden, Felix and Menardi placed only on the
+// first arrival (MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT).
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    if (MainRoutineStateWork.entrance != MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT)
+    if (MainRoutineStateWork.entrance
+        != MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT)
     {
         gmFlagSet(FLAG_HOSTAGES_GONE);
     }
@@ -245,14 +260,16 @@ Sint32 scInit(void)
         fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_BEACON_STATUE + 3), 0);
         fdActorGet(ACTOR_FIRST_BEACON_STATUE + 2)->scaleX = -toFIXED(1);
         fdActorGet(ACTOR_FIRST_BEACON_STATUE + 3)->scaleX = -toFIXED(1);
-        if (MainRoutineStateWork.entrance == MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT)
+        if (MainRoutineStateWork.entrance
+            == MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT)
         {
             if (!gmFlagGet(FLAG_KEEP_PARTY_POSITION))
             {
                 scMercuryLighthouseAeriePartyArrives();
             }
         }
-        else if (MainRoutineStateWork.entrance == MERCURY_LIGHTHOUSE_AERIE_AFTER_SATUROS_BATTLE)
+        else if (MainRoutineStateWork.entrance
+                 == MERCURY_LIGHTHOUSE_AERIE_AFTER_SATUROS_BATTLE)
         {
             if (!gmFlagGet(FLAG_LIFT_UP))
             {
@@ -281,11 +298,13 @@ Sint32 scInit(void)
     return 0;
 }
 
-// The party arrives at the top: the aerie shakes, a white flash fills the screen, and Isaac, Garet,
-// Ivan and Mia lie on the east tower top, then get up and gather round Isaac.
+// The party arrives at the top: the aerie shakes, a white flash fills the
+// screen, and Isaac, Garet, Ivan and Mia lie on the east tower top, then get up
+// and gather round Isaac.
 //
-// It plays at MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT, the entrance the world map sends the party
-// to after the waterfall below turns to stream upward, but not on a return from a battle there.
+// It plays at MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT, the entrance the world
+// map sends the party to after the waterfall below turns to stream upward, but
+// not on a return from a battle there.
 static void scMercuryLighthouseAeriePartyArrives(void)
 {
     ACTOR *leader;
@@ -365,13 +384,16 @@ static void scMercuryLighthouseAeriePartyArrives(void)
     fdActorSetAnimation(ACTOR_MIA, ANIM_WALK);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
-        fdActorSetDestination(ACTOR_GARET, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_GARET, leader->x.part[0].integer, leader->z.part[0].integer);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
-        fdActorSetDestination(ACTOR_IVAN, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_IVAN, leader->x.part[0].integer, leader->z.part[0].integer);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
-        fdActorSetDestination(ACTOR_MIA, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_MIA, leader->x.part[0].integer, leader->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_MIA);
     fdActorSetPos(ACTOR_MIA, 0, 0);
     fdActorWaitForMoveById(ACTOR_IVAN);
@@ -384,13 +406,15 @@ static void scMercuryLighthouseAeriePartyArrives(void)
 #include "shared/position_distance.c"
 #include "shared/floating_platform.c"
 
-// Walking on from a platform, or from the tower edge beside one, makes Isaac crouch and leap two
-// metatiles to the next platform or tower top, if there is ground there to land on.
+// Walking on from a platform, or from the tower edge beside one, makes Isaac
+// crouch and leap two metatiles to the next platform or tower top, if there is
+// ground there to land on.
 //
-// The metatiles are the platforms in the gaps west and east of the beacon's tower, metatiles (6,
-// 12), (8, 12), (10, 12), (27, 12), (29, 12) and (31, 12), and the ground beside them: the foot of
-// the stairs either side of the beacon's tower, (12, 12) and (25, 12), and the east tower top, (31,
-// 10). Before the leap every platform is set floating again.
+// The metatiles are the platforms in the gaps west and east of the beacon's
+// tower, metatiles (6, 12), (8, 12), (10, 12), (27, 12), (29, 12) and (31, 12),
+// and the ground beside them: the foot of the stairs either side of the
+// beacon's tower, (12, 12) and (25, 12), and the east tower top, (31, 10).
+// Before the leap every platform is set floating again.
 static void scMercuryLighthouseAerieJumpToNextPlatform(void)
 {
     ACTOR    *actor;
@@ -419,18 +443,20 @@ static void scMercuryLighthouseAerieJumpToNextPlatform(void)
         actor->velocityY     = toFIXED(4);
         actor->motionFlags  &= ACTOR_JUMP_KEEPS_MOTION;
         fdActorSetSpriteFlags(actor, 0);
-        fdActorMoveToAndWait(ACTOR_PARTY_LEADER, FIXEDtoINT(pos.x), FIXEDtoINT(pos.z));
+        fdActorMoveToAndWait(
+            ACTOR_PARTY_LEADER, FIXEDtoINT(pos.x), FIXEDtoINT(pos.z));
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
         fdActorSetSpriteFlags(actor, SPRITE_FLAG_SHADOW);
         actor->motionFlags = flags;
     }
 }
 
-// Landing on one of the floating platforms makes it dip under Isaac and spring back up.
+// Landing on one of the floating platforms makes it dip under Isaac and spring
+// back up.
 //
-// The platforms are metatiles (6, 12), (8, 12) and (10, 12) west of the beacon's tower and (27,
-// 12), (29, 12) and (31, 12) east of it. The one under him stops floating and holds still while he
-// stands on it (FLAG_ON_PLATFORM).
+// The platforms are metatiles (6, 12), (8, 12) and (10, 12) west of the
+// beacon's tower and (27, 12), (29, 12) and (31, 12) east of it. The one under
+// him stops floating and holds still while he stands on it (FLAG_ON_PLATFORM).
 static void scMercuryLighthouseAerieLandOnPlatform(void)
 {
     ACTOR *leader;
@@ -444,7 +470,7 @@ static void scMercuryLighthouseAerieLandOnPlatform(void)
     if (platformId != 0)
     {
         gmFlagSet(FLAG_ON_PLATFORM);
-        platform               = fdActorGet(MercuryLighthouseAerieLandedPlatform);
+        platform = fdActorGet(MercuryLighthouseAerieLandedPlatform);
         platform->motionFlags  = 0;
         leader->motionFlags   &= ~ACTOR_FOLLOWS_TERRAIN;
         platform->y.fixed     -= toFIXED(3);
@@ -470,15 +496,17 @@ static void scMercuryLighthouseAerieLandOnPlatform(void)
     fdScriptEnd();
 }
 
-// Nothing visible happens when Isaac steps off the platforms onto the foot of the stairs either
-// side of the beacon's tower, metatiles (12, 12) and (25, 12), or onto the east tower top at
-// metatile (31, 10). The game sets every platform floating again, the one he left included, which
-// stopped under him when he landed.
+// Nothing visible happens when Isaac steps off the platforms onto the foot of
+// the stairs either side of the beacon's tower, metatiles (12, 12) and (25,
+// 12), or onto the east tower top at metatile (31, 10). The game sets every
+// platform floating again, the one he left included, which stopped under him
+// when he landed.
 //
 // The leap from one platform to the next calls it too.
 static void scMercuryLighthouseAerieFloatPlatforms(void)
 {
-    fdActorGet(ACTOR_PARTY_LEADER)->motionFlags         = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+    fdActorGet(ACTOR_PARTY_LEADER)->motionFlags =
+        ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorGet(ACTOR_FIRST_PLATFORM)->motionFlags       = ACTOR_FLOATS;
     fdActorGet(ACTOR_FIRST_PLATFORM + 1)->motionFlags   = ACTOR_FLOATS;
     fdActorGet(ACTOR_FIRST_PLATFORM + 2)->motionFlags   = ACTOR_FLOATS;
@@ -487,19 +515,21 @@ static void scMercuryLighthouseAerieFloatPlatforms(void)
     fdActorGet(ACTOR_FIRST_PLATFORM + 5)->motionFlags   = ACTOR_FLOATS;
 }
 
-// Climbing the wide stairs up to the beacon, at metatiles (20, 14) and (21, 14), the party finds it
-// already lit, Menardi rides the lift down with Jenna, Kraden and Felix, and Saturos fights the
-// party alone.
+// Climbing the wide stairs up to the beacon, at metatiles (20, 14) and (21,
+// 14), the party finds it already lit, Menardi rides the lift down with Jenna,
+// Kraden and Felix, and Saturos fights the party alone.
 //
-// Garet sees `It's too late! The lighthouse has already been lit!` The party gathers on the stairs
-// and talks it over with Mia before Jenna calls out from the west tower top. It plays until Saturos
-// is beaten (FLAG_MERCURY_LIGHTHOUSE_AERIE_ALEX_APPEARED).
+// Garet sees `It's too late! The lighthouse has already been lit!` The party
+// gathers on the stairs and talks it over with Mia before Jenna calls out from
+// the west tower top. It plays until Saturos is beaten
+// (FLAG_MERCURY_LIGHTHOUSE_AERIE_ALEX_APPEARED).
 static void scMercuryLighthouseAerieConfrontSaturos(void)
 {
     ACTOR *actor;
 
     fdScriptStart();
-    fdActorGet(ACTOR_FIRST_LIFT_PLATFORM)->motionFlags &= ~(ACTOR_FOLLOWS_TERRAIN | ACTOR_FLOATS);
+    fdActorGet(ACTOR_FIRST_LIFT_PLATFORM)->motionFlags &=
+        ~(ACTOR_FOLLOWS_TERRAIN | ACTOR_FLOATS);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
     fdActorSetSpeed(ACTOR_GARET, 0.8);
     fdActorSetSpeed(ACTOR_IVAN, 0.8);
@@ -550,7 +580,8 @@ static void scMercuryLighthouseAerieConfrontSaturos(void)
     fdScriptSetMessageId(MsgMercuryLighthouseAlreadyLit);
     // "It's too late! The lighthouse has already been lit!"
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 20);
-    fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MIA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     fdActorSetSpeed(ACTOR_MIA, 1.5);
     fdActorWalkToAndWait(ACTOR_MIA, 328, 232);
@@ -826,13 +857,15 @@ static void scMercuryLighthouseAerieConfrontSaturos(void)
     fdScriptWait(20);
     // "Felix, I'd get your sister to obey me, if you hope to keep..."
     fdScriptShowMessageThenWait(ACTOR_MENARDI, 0, 20);
-    fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FELIX,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
     // "Jenna, please... Just do as she says for now."
     fdScriptShowMessageThenWait(ACTOR_FELIX, 0, 20);
-    fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_JENNA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     // "Felix..."
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 40);
@@ -866,7 +899,8 @@ static void scMercuryLighthouseAerieConfrontSaturos(void)
     fdActorGet(ACTOR_FIRST_LIFT_PLATFORM)->motionFlags = ACTOR_FLOATS;
     fdActorMoveToAndWait(ACTOR_MENARDI, 104, 168);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_MENARDI), SPRITE_FLAG_SHADOW);
-    fdActorGet(ACTOR_MENARDI)->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+    fdActorGet(ACTOR_MENARDI)->motionFlags =
+        ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorFaceDirection(ACTOR_MENARDI, FACING_EAST, 30);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 10);
     // "Isaac and Garet shouldn't have come after us..."
@@ -981,19 +1015,21 @@ static void scMercuryLighthouseAerieConfrontSaturos(void)
     // "I must finish this quickly... Come on, fools!"
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 20);
     fdActorWalkToAndWait(ACTOR_SATUROS, 336, 216);
-    fdScriptSetAfterBattleDestination(SCENE_MERCURY_LIGHTHOUSE_AERIE,
-                                      MERCURY_LIGHTHOUSE_AERIE_AFTER_SATUROS_BATTLE);
+    fdScriptSetAfterBattleDestination(
+        SCENE_MERCURY_LIGHTHOUSE_AERIE,
+        MERCURY_LIGHTHOUSE_AERIE_AFTER_SATUROS_BATTLE);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     // Saturos: ENCOUNTER_ZONE_SCRIPTED_TRET_MERCURY, slot 2.
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_TRET_MERCURY, 2);
     fdScriptEnd();
 }
 
-// Back from the battle, Saturos is beaten, but Alex appears, stalls until Saturos recovers and
-// leaves with him on the lift.
+// Back from the battle, Saturos is beaten, but Alex appears, stalls until
+// Saturos recovers and leaves with him on the lift.
 //
-// It plays at MERCURY_LIGHTHOUSE_AERIE_AFTER_SATUROS_BATTLE, unless the party returns there after
-// another battle. If the lift is down it is raised for them first.
+// It plays at MERCURY_LIGHTHOUSE_AERIE_AFTER_SATUROS_BATTLE, unless the party
+// returns there after another battle. If the lift is down it is raised for them
+// first.
 static void scMercuryLighthouseAerieAlexAppears(void)
 {
     fdScriptStart();
@@ -1520,7 +1556,8 @@ static void scMercuryLighthouseAerieAlexAppears(void)
     {
         fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
         fdScriptWait(20);
-        // "That's right, Isaac! All we have to do is stop them from lighting..."
+        // "That's right, Isaac! All we have to do is stop them from
+        // lighting..."
         fdScriptShowMessageThenWait(ACTOR_IVAN, 0, 20);
         FieldStateWork->msg++;
     }
@@ -1578,9 +1615,12 @@ static void scMercuryLighthouseAerieAlexAppears(void)
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_IVAN, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
-    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GARET,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_IVAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     // "But the people of Imil need you, Mia."
     fdScriptShowMessageThenWait(ACTOR_IVAN, 0, 20);
@@ -1625,9 +1665,10 @@ static void scMercuryLighthouseAerieAlexAppears(void)
     fdActorWaitForMoveById(ACTOR_MIA);
     fdActorSetPos(ACTOR_MIA, 0, 0);
     {
-        MAP_GRID_LAYER_SCROLL *lift = &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->layers[2];
+        MAP_GRID_LAYER_SCROLL *lift =
+            &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->layers[2];
 
-        lift->offsetY               = toFIXED(1024);
+        lift->offsetY = toFIXED(1024);
     }
     fdMapGridCenterOnFollowedPoint();
     sySynch(1);
@@ -1637,11 +1678,12 @@ static void scMercuryLighthouseAerieAlexAppears(void)
     fdScriptEnd();
 }
 
-// Walking down the stairs on the west side of the beacon's tower, at metatile (12, 9), brings the
-// lift back up while it is down.
+// Walking down the stairs on the west side of the beacon's tower, at metatile
+// (12, 9), brings the lift back up while it is down.
 //
-// The camera pans west to the empty space, the lift rises into it with its statue and the two
-// platforms it carries, and the camera comes back to Isaac. It stays up (FLAG_LIFT_UP).
+// The camera pans west to the empty space, the lift rises into it with its
+// statue and the two platforms it carries, and the camera comes back to Isaac.
+// It stays up (FLAG_LIFT_UP).
 static void scMercuryLighthouseAerieCallLift(void)
 {
     MAP_GRID_LAYER_SCROLL *lift;
@@ -1671,11 +1713,12 @@ static void scMercuryLighthouseAerieCallLift(void)
     fdScriptEnd();
 }
 
-// Stepping onto the lift from the westmost platform, at metatile (6, 10), rides it down to the
-// ground before Mercury Lighthouse, by the Fountain of Healing.
+// Stepping onto the lift from the westmost platform, at metatile (6, 10), rides
+// it down to the ground before Mercury Lighthouse, by the Fountain of Healing.
 //
-// Isaac walks to the middle of the lift and turns to face south, and the lift sinks with him before
-// the party leaves by MERCURY_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EXTERIOR.
+// Isaac walks to the middle of the lift and turns to face south, and the lift
+// sinks with him before the party leaves by
+// MERCURY_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EXTERIOR.
 static void scMercuryLighthouseAerieRideLiftDown(void)
 {
     fdScriptStart();
@@ -1686,7 +1729,8 @@ static void scMercuryLighthouseAerieRideLiftDown(void)
     fdActorSetSpritePriority(ACTOR_SECOND_LIFT_PLATFORM, 0);
     scMercuryLighthouseAerieLowerLift();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    syImportScriptSetExitRequest(MERCURY_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EXTERIOR);
+    syImportScriptSetExitRequest(
+        MERCURY_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EXTERIOR);
     fdScriptEnd();
 }
 
@@ -1722,13 +1766,14 @@ static void scMercuryLighthouseAerieSaturosAndAlexWarpOut(void)
             x += r;
             x -= toFIXED(12);
             fdEffectSpawn(x,
-                          left->y.fixed + toFIXED(syRandomBelow(32)) - toFIXED(16),
+                          left->y.fixed + toFIXED(syRandomBelow(32))
+                              - toFIXED(16),
                           left->z.fixed,
                           0,
                           toFIXED(4),
                           0,
-                          EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
-                              | EFFECT_USE_PALETTE,
+                          EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
+                              | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
                           &options);
         }
         else
@@ -1738,13 +1783,14 @@ static void scMercuryLighthouseAerieSaturosAndAlexWarpOut(void)
             x += r;
             x -= toFIXED(12);
             fdEffectSpawn(x,
-                          right->y.fixed + toFIXED(syRandomBelow(32)) - toFIXED(16),
+                          right->y.fixed + toFIXED(syRandomBelow(32))
+                              - toFIXED(16),
                           right->z.fixed,
                           0,
                           toFIXED(4),
                           0,
-                          EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
-                              | EFFECT_USE_PALETTE,
+                          EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
+                              | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
                           &options);
         }
     }
@@ -1782,13 +1828,14 @@ static void scMercuryLighthouseAerieSaturosAndAlexWarpIn(void)
             x += r;
             x -= toFIXED(12);
             fdEffectSpawn(x,
-                          left->y.fixed + toFIXED(syRandomBelow(32)) + toFIXED(32),
+                          left->y.fixed + toFIXED(syRandomBelow(32))
+                              + toFIXED(32),
                           left->z.fixed,
                           0,
                           -toFIXED(4),
                           0,
-                          EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
-                              | EFFECT_USE_PALETTE,
+                          EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
+                              | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
                           &options);
         }
         else
@@ -1798,13 +1845,14 @@ static void scMercuryLighthouseAerieSaturosAndAlexWarpIn(void)
             x += r;
             x -= toFIXED(12);
             fdEffectSpawn(x,
-                          right->y.fixed + toFIXED(syRandomBelow(32)) + toFIXED(32),
+                          right->y.fixed + toFIXED(syRandomBelow(32))
+                              + toFIXED(32),
                           right->z.fixed,
                           0,
                           -toFIXED(4),
                           0,
-                          EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
-                              | EFFECT_USE_PALETTE,
+                          EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
+                              | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
                           &options);
         }
         if (frame == WARP_IN_BLINK_TICK)
@@ -1819,8 +1867,8 @@ static void scMercuryLighthouseAerieSaturosAndAlexWarpIn(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ALEX), SPRITE_FLAG_SHADOW);
 }
 
-// Writes to out the ids of the actors standing on the lift, columns 4 to 8 and three rows from its
-// top, while its map layer is scrolled y pixels down.
+// Writes to out the ids of the actors standing on the lift, columns 4 to 8 and
+// three rows from its top, while its map layer is scrolled y pixels down.
 static void scMercuryLighthouseAerieFindActorsOnLift(Sint32 *out, Sint32 y)
 {
     FIELD_STATE *state;
@@ -1828,7 +1876,8 @@ static void scMercuryLighthouseAerieFindActorsOnLift(Sint32 *out, Sint32 y)
 
     state = FieldStateWork;
     y     = 64 - FIELD_METATILE(y);
-    for (slot = 0; slot < sizeof(state->actors) / sizeof(state->actors[0]); slot++)
+    for (slot = 0; slot < sizeof(state->actors) / sizeof(state->actors[0]);
+         slot++)
     {
         ACTOR *actor = state->actors[slot];
 
@@ -1846,7 +1895,8 @@ static void scMercuryLighthouseAerieFindActorsOnLift(Sint32 *out, Sint32 y)
 // How long the lift takes to sink, speeding up every fourth tick.
 #define LIFT_DOWN_TICKS    228
 
-// How long the lift takes to rise, and the last ticks of it in which it slows every fourth tick.
+// How long the lift takes to rise, and the last ticks of it in which it slows
+// every fourth tick.
 #define LIFT_UP_TICKS      86
 #define LIFT_SLOWING_TICKS 10
 
@@ -1937,8 +1987,8 @@ static void scMercuryLighthouseAerieRaiseLift(void)
 
 // Unused: Alex casts Ply on the lift's statue.
 //
-// Nothing calls it. In the game, Alex and Saturos vanish, appear on the lift and ride it down
-// without it (scMercuryLighthouseAerieAlexAppears).
+// Nothing calls it. In the game, Alex and Saturos vanish, appear on the lift
+// and ride it down without it (scMercuryLighthouseAerieAlexAppears).
 UNUSED static void scMercuryLighthouseAerieUnusedAlexCastsPly(void)
 {
     // XXX (no evidence): what this was for; no script plays it.
@@ -1950,12 +2000,14 @@ UNUSED static void scMercuryLighthouseAerieUnusedAlexCastsPly(void)
     fdPsynergyEnd();
 }
 
-// A beacon spark circles the beacon this many pixels out, and up to SPARK_ORBIT_BULGE more the
-// nearer it rose from the middle of the beacon's height, so the sparks outline a ball.
+// A beacon spark circles the beacon this many pixels out, and up to
+// SPARK_ORBIT_BULGE more the nearer it rose from the middle of the beacon's
+// height, so the sparks outline a ball.
 #define SPARK_ORBIT_RADIUS    28
 #define SPARK_ORBIT_BULGE     24
 
-// The beacon is in sight, and drawn, while the view's top is at most this far down the map.
+// The beacon is in sight, and drawn, while the view's top is at most this far
+// down the map.
 #define BEACON_SHOWN_VIEW_TOP 129
 
 // A beacon spark's update, which swings it round the beacon it watches.
@@ -1966,7 +2018,8 @@ static void scMercuryLighthouseAerieUpdateBeaconSpark(ACTOR *spark)
 
     beacon          = (ACTOR *)spark->watchedActor;
     angle           = spark->timer;
-    spark->x.fixed  = beacon->x.fixed + syCos(angle) * (spark->speedLimit + SPARK_ORBIT_RADIUS);
+    spark->x.fixed  = beacon->x.fixed
+                    + syCos(angle) * (spark->speedLimit + SPARK_ORBIT_RADIUS);
     spark->z.fixed  = (sySin(angle) << 4) + toFIXED(144);
     spark->targetX  = spark->x.fixed;
     spark->targetZ  = spark->z.fixed;
@@ -2018,9 +2071,9 @@ static void scMercuryLighthouseAerieFlickerBeacon(void)
         return;
     }
     spark    = scFieldActorCreate(SPRITE_PARTICLE,
-                               beacon->x.fixed + toFIXED(8),
-                               beacon->y.fixed + height + toFIXED(8),
-                               beacon->z.fixed);
+                                  beacon->x.fixed + toFIXED(8),
+                                  beacon->y.fixed + height + toFIXED(8),
+                                  beacon->z.fixed);
     height   = height / toFIXED(6);
     height <<= 16;
     if (spark == NULL)
@@ -2030,13 +2083,14 @@ static void scMercuryLighthouseAerieFlickerBeacon(void)
     sprite = spark->sprite;
     fdActorStartScript(spark, BeaconSparkScript);
     fdActorSetSpriteColor(spark, SPRITE_COLOR_BGR);
-    spark->motionFlags     = cycleTick;
-    angle                  = syRandomNext() & 0x0ffff000;
-    spark->timer           = angle;
-    spark->userValue       = cycleTick;
-    spark->watchedActor    = (ACTOR_OR_EFFECT *)beacon;
-    spark->update          = scMercuryLighthouseAerieUpdateBeaconSpark;
-    spark->speedLimit      = FIXEDtoINT(sySin((height & 0xfffff) >> 4) * SPARK_ORBIT_BULGE);
+    spark->motionFlags  = cycleTick;
+    angle               = syRandomNext() & 0x0ffff000;
+    spark->timer        = angle;
+    spark->userValue    = cycleTick;
+    spark->watchedActor = (ACTOR_OR_EFFECT *)beacon;
+    spark->update       = scMercuryLighthouseAerieUpdateBeaconSpark;
+    spark->speedLimit =
+        FIXEDtoINT(sySin((height & 0xfffff) >> 4) * SPARK_ORBIT_BULGE);
     sprite->flags          = 0;
     sprite->image.priority = beacon->sprite->image.priority;
 }
@@ -2050,7 +2104,15 @@ const Sint32 *FieldEffectDurationScripts[] = {
 };
 
 SCENE_ENTRANCE MercuryLighthouseAerieEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 172,
+     0, 149,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT,
      CONDITION_ALWAYS, 8,
      0, 8,

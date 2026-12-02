@@ -1,51 +1,60 @@
 // SceneIdXian, the village of Xian.
 //
-// Its houses, shops and inn are the rooms of lacquer_rooms_b.c. Master Feh's school is a room of
-// the Fuchin Temple overlay (fuchin_temple.c), the scene LacquerRoomsA, which
-// XIAN_TO_LACQUER_ROOMS_A_FEHS_SCHOOL leads into.
+// Its houses, shops and inn are the rooms of lacquer_rooms_b.c. Master Feh's
+// school is a room of the Fuchin Temple overlay (fuchin_temple.c), the scene
+// LacquerRoomsA, which XIAN_TO_LACQUER_ROOMS_A_FEHS_SCHOOL leads into.
 //
-// Xian is the village of silk and kung fu beyond Mogall Forest. The party comes in from the World
-// Map at the south end and may pass straight through to Altin, but there is a Djinni to win here
-// first.
+// Xian is the village of silk and kung fu beyond Mogall Forest. The party comes
+// in from the World Map at the south end and may pass straight through to
+// Altin, but there is a Djinni to win here first.
 //
-// What the villagers say turns on the news that Hsu is trapped (FLAG_XIAN_HEARD_HSU_TRAPPED), which
-// Master Hama's Reveal lesson at Lama Temple brings. Every villager's talk and Mind Read has a row
-// for each side of it. After the news the small boy looks west, the kung fu student stands where
+// What the villagers say turns on the news that Hsu is trapped
+// (FLAG_XIAN_HEARD_HSU_TRAPPED), which Master Hama's Reveal lesson at Lama
+// Temple brings. Every villager's talk and Mind Read has a row for each side of
+// it. After the news the small boy looks west, the kung fu student stands where
 // her strike leaves her, and the muscular man turns to face the party.
 //
-// Once Feizhi has left Master Feh's school to look for Hsu (FLAG_FEIZHI_WENT_TO_HSU,
-// fuchin_temple.c) she waits by the village's south way out, looking for someone to take her west.
-// She is gone once she has found the road blocked at Alpine Crossing (FLAG_FEIZHI_SAW_ROCKSLIDE) or
-// Xian has heard the news.
+// Once Feizhi has left Master Feh's school to look for Hsu
+// (FLAG_FEIZHI_WENT_TO_HSU, fuchin_temple.c) she waits by the village's south
+// way out, looking for someone to take her west. She is gone once she has found
+// the road blocked at Alpine Crossing (FLAG_FEIZHI_SAW_ROCKSLIDE) or Xian has
+// heard the news.
 //
-// A woman carries water along the street below the waterfall, from the pool at its west end,
-// metatile (17, 14), to the door of the east house at its east end, metatile (26, 13), and back.
-// Spoken to on the eastern part of her round she spills her water, and a puddle spreads at her feet
-// that Isaac must hop over. Spilled at the east end, by the wall, Frost freezes it into an ice
-// pillar that Isaac climbs onto the ledge where Mist, a Mercury Djinni, waits at metatile (28, 20);
-// Mist joins when spoken to. Standing in her way at the west end for two seconds makes her march
-// Isaac back to the pool.
+// A woman carries water along the street below the waterfall, from the pool at
+// its west end, metatile (17, 14), to the door of the east house at its east
+// end, metatile (26, 13), and back. Spoken to on the eastern part of her round
+// she spills her water, and a puddle spreads at her feet that Isaac must hop
+// over. Spilled at the east end, by the wall, Frost freezes it into an ice
+// pillar that Isaac climbs onto the ledge where Mist, a Mercury Djinni, waits
+// at metatile (28, 20); Mist joins when spoken to. Standing in her way at the
+// west end for two seconds makes her march Isaac back to the pool.
 //
-// The kung fu student, a little girl by the bridge north of the mulberry orchard, shows her strike
-// on the training tree before her once, and Force on the tree makes it jump on its own, to her
-// surprise. The tree is drawn with the log sprite (SPRITE_LOG_NORTH_SOUTH), shrunk and turned half
-// a turn (scInit); Mind Read on her reads "Breaking trees with my hand hurts me very much."
+// The kung fu student, a little girl by the bridge north of the mulberry
+// orchard, shows her strike on the training tree before her once, and Force on
+// the tree makes it jump on its own, to her surprise. The tree is drawn with
+// the log sprite (SPRITE_LOG_NORTH_SOUTH), shrunk and turned half a turn
+// (scInit); Mind Read on her reads "Breaking trees with my hand hurts me very
+// much."
 //
-// The spilled water and the student's strike last until the party next enters a scene other than by
-// returning from a battle.
+// The spilled water and the student's strike last until the party next enters a
+// scene other than by returning from a battle.
 //
 // A jar by the mulberry orchard, at metatile (10, 22), holds a Lucky Medal.
 //
 // The village's doors and where they lead:
-// - Five doors lead into the houses, shops and inn (SceneIdLacquerRoomsB): the house at metatile
-//   (21, 20), the north and east houses on the water carrier's street at metatiles (23, 13) and
-//   (26, 13), the inn at (25, 26) and the weapon and armor shop at (13, 11).
-// - The Sanctum's sliding door at metatiles (10, 13) and (11, 13) leads into Xian Sanctum.
+// - Five doors lead into the houses, shops and inn (SceneIdLacquerRoomsB): the
+//   house at metatile (21, 20), the north and east houses on the water
+//   carrier's street at metatiles (23, 13) and (26, 13), the inn at (25, 26)
+//   and the weapon and armor shop at (13, 11).
+// - The Sanctum's sliding door at metatiles (10, 13) and (11, 13) leads into
+//   Xian Sanctum.
 // - The door at metatile (24, 11) leads into Master Feh's school.
-// - The road south at metatiles (23, 32) and (24, 32) leads out to the World Map.
+// - The road south at metatiles (23, 32) and (24, 32) leads out to the World
+//   Map.
 //
-// Coming back from the school (XIAN_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL) or the Sanctum
-// (XIAN_FROM_SANCTUM_WEST) clears FLAG_SHOW_AREA_NAME, so the name is not shown again.
+// Coming back from the school (XIAN_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL) or the
+// Sanctum (XIAN_FROM_SANCTUM_WEST) clears FLAG_SHOW_AREA_NAME, so the name is
+// not shown again.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -63,7 +72,8 @@
 #define FLAG_XIAN_SPILLED_WATER_FROZEN FLAG_SCENE_TEMP(0x01)
 // The kung fu student has shown her strike on the tree.
 #define FLAG_XIAN_STRIKE_SHOWN         FLAG_SCENE_TEMP(0x02)
-// Force has made the kung fu student's tree jump once, which picks her second line.
+// Force has made the kung fu student's tree jump once, which picks her second
+// line.
 #define FLAG_XIAN_TREE_JUMPED          FLAG_SCENE_TEMP(0x03)
 
 Sint32                scInit(void);
@@ -84,43 +94,38 @@ extern CUE            XianCues[];
 #include "shared/field_effect_create.c"
 #include "shared/field_effect_spawn.c"
 
-// The actors, numbering the rows of XianActorPlacements. Each person is named by what their sprite
-// shows and what they talk of before Xian hears of Hsu.
+// The actors, numbering the rows of XianActorPlacements. Each person is named
+// by what their sprite shows and what they talk of before Xian hears of Hsu.
 typedef enum XIAN_ACTOR_ID
 {
-    // A young man in a blue jacket.
-    ACTOR_YOUNG_MAN_WELCOMING_TRAVELERS = ACTOR_FIRST_PLACED,
-    // A young woman (scXianAskAboutYoungWarriors).
-    ACTOR_WOMAN_ON_YOUNG_WARRIORS,
-    // A man with a topknot.
-    ACTOR_MAN_ON_KINU,
-    // An old man.
-    ACTOR_OLD_MAN_ON_MARTIAL_ARTS,
-    // An old woman with a cane.
-    ACTOR_OLD_WOMAN_ON_FEHS_SCHOOL,
-    // A small boy.
-    ACTOR_BOY_ON_SILK_CLOTHES,
-    // A little girl who strikes the tree before her with a shout.
-    ACTOR_KUNG_FU_STUDENT,
-    // A bare-chested, muscular man.
-    ACTOR_MUSCULAR_MAN_ON_DISASTERS,
-    // A young woman.
-    ACTOR_WOMAN_IN_THE_MULBERRY_ORCHARD,
-    // Feizhi, as at Alpine Crossing: looking for someone to take her west.
-    ACTOR_FEIZHI,
-    // A young woman who carries water along the street. "You made me spill my water!"
-    ACTOR_WOMAN_CARRYING_WATER,
-    // The tree the student strikes; it jumps when hit.
-    ACTOR_TRAINING_TREE,
-    // The spilled water, which Frost freezes.
-    ACTOR_SPILLED_WATER,
-    // Force's mark on the training tree.
-    ACTOR_FORCE_TARGET,
-    // Mist, a Mercury Djinni.
-    ACTOR_MIST,
-    // The first of three crates placed with SPRITE_CRATE, which scInit hides (SPRITE_COLOR_HIDDEN):
-    // the player never sees them.
-    ACTOR_FIRST_CRATE
+    ACTOR_YOUNG_MAN_WELCOMING_TRAVELERS = ACTOR_FIRST_PLACED, // A young man in
+                                                              // a blue jacket.
+    ACTOR_WOMAN_ON_YOUNG_WARRIORS,                            // A young woman
+                                   // (scXianAskAboutYoungWarriors).
+    ACTOR_MAN_ON_KINU,                   // A man with a topknot.
+    ACTOR_OLD_MAN_ON_MARTIAL_ARTS,       // An old man.
+    ACTOR_OLD_WOMAN_ON_FEHS_SCHOOL,      // An old woman with a cane.
+    ACTOR_BOY_ON_SILK_CLOTHES,           // A small boy.
+    ACTOR_KUNG_FU_STUDENT,               // A little girl who strikes the tree
+                                         // before her with a shout.
+    ACTOR_MUSCULAR_MAN_ON_DISASTERS,     // A bare-chested, muscular man.
+    ACTOR_WOMAN_IN_THE_MULBERRY_ORCHARD, // A young woman.
+    ACTOR_FEIZHI,                        // Feizhi, as at Alpine Crossing:
+                                         // looking for someone to take her
+                                         // west.
+    ACTOR_WOMAN_CARRYING_WATER,          // A young woman who carries water
+                                         // along the street. "You made me spill
+                                         // my water!"
+    ACTOR_TRAINING_TREE,                 // The tree the student strikes; it
+                                         // jumps when hit.
+    ACTOR_SPILLED_WATER,                 // The spilled water, which Frost
+                                         // freezes.
+    ACTOR_FORCE_TARGET,                  // Force's mark on the training tree.
+    ACTOR_MIST,                          // Mist, a Mercury Djinni.
+    ACTOR_FIRST_CRATE                    // The first of three crates placed
+                                         // with SPRITE_CRATE, which scInit
+                                         // hides (SPRITE_COLOR_HIDDEN): the
+                                         // player never sees them.
 } XIAN_ACTOR_ID;
 
 // The script the water carrier raises when the leader has stood in her way for
@@ -130,16 +135,22 @@ typedef enum XIAN_RAISED_CUE
     RAISED_CARRIER_BLOCKED = 200
 } XIAN_RAISED_CUE;
 
-// Xian's own metatile behaviors. The doors' metatiles carry the numbers of their exits, so their
-// rows of XianCues name them by the exit.
+// Xian's own metatile behaviors. The doors' metatiles carry the numbers of
+// their exits, so their rows of XianCues name them by the exit.
 typedef enum XIAN_METATILE_BEHAVIOR
 {
-    // The water carrier's street, metatiles (19, 14) to (27, 14), and the metatiles beside it,
-    // where Isaac hops over the spilled water.
-    METATILE_BEHAVIOR_XIAN_WATER_STREET       = 20,
-    // The metatile north of the street between the north and east houses' doors, metatile (25, 13),
-    // from which Isaac hops south over the spilled water.
-    METATILE_BEHAVIOR_XIAN_WATER_STREET_NORTH = 21,
+    METATILE_BEHAVIOR_XIAN_WATER_STREET       = 20, // The water carrier's
+                                                    // street, metatiles (19,
+                                                    // 14) to (27, 14), and the
+                                                    // metatiles beside it,
+                                                    // where Isaac hops over the
+                                                    // spilled water.
+    METATILE_BEHAVIOR_XIAN_WATER_STREET_NORTH = 21, // The metatile north of the
+                                                    // street between the north
+                                                    // and east houses' doors,
+                                                    // metatile (25, 13), from
+                                                    // which Isaac hops south
+                                                    // over the spilled water.
     // The jar by the mulberry orchard, metatile (10, 22), with the Lucky Medal.
     METATILE_BEHAVIOR_XIAN_JAR                = 101
 } XIAN_METATILE_BEHAVIOR;
@@ -151,8 +162,8 @@ enum
     XIAN_CARRIER_BLOCKED_TICKS = 120
 };
 
-// The water carrier's round (XianWaterCarrierRoute) runs along map row 14 between columns 17 and
-// 26, where she turns north and back.
+// The water carrier's round (XianWaterCarrierRoute) runs along map row 14
+// between columns 17 and 26, where she turns north and back.
 enum
 {
     CARRIER_ROUTE_ROW         = 14,
@@ -166,17 +177,20 @@ static void scXianMistJoins(void)
     fdDjinnJoinParty(ACTOR_MIST, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_MIST));
 }
 
-// Keeps the ice pillar drawn under Isaac while he stands on top of it, 32 pixels up or higher.
+// Keeps the ice pillar drawn under Isaac while he stands on top of it, 32
+// pixels up or higher.
 static void scXianUpdateFrozenWaterLayer(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader->y.part[0].integer > 31)
     {
-        fdActorGet(ACTOR_SPILLED_WATER)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGet(ACTOR_SPILLED_WATER)->priorityFlags |=
+            ACTOR_PRIORITY_UNDERFOOT;
     }
     else
     {
-        fdActorGet(ACTOR_SPILLED_WATER)->priorityFlags &= ~ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGet(ACTOR_SPILLED_WATER)->priorityFlags &=
+            ~ACTOR_PRIORITY_UNDERFOOT;
     }
 }
 
@@ -215,14 +229,17 @@ static void scXianSpawnTrainingParticles(void)
 
 #include "shared/position_distance.c"
 
-// Stops the water carrier where she stands while `target` is within `distanceLimit` pixels of her
-// and no more than a sixteenth of a turn off her heading, or whenever `alwaysStop` is set, and sets
-// her walking on otherwise. Returns whether she is stopped.
+// Stops the water carrier where she stands while `target` is within
+// `distanceLimit` pixels of her and no more than a sixteenth of a turn off her
+// heading, or whenever `alwaysStop` is set, and sets her walking on otherwise.
+// Returns whether she is stopped.
 //
-// `paused` holds her still, and `timer` is 1 while this function holds her; paused with
-// `timer` 0, she stays put whatever the leader does.
-static Sint32
-scXianStopCarrierBeforeLeader(ACTOR *actor, ACTOR *target, Sint32 distanceLimit, Sint32 alwaysStop)
+// `paused` holds her still, and `timer` is 1 while this function holds her;
+// paused with `timer` 0, she stays put whatever the leader does.
+static Sint32 scXianStopCarrierBeforeLeader(ACTOR *actor,
+                                            ACTOR *target,
+                                            Sint32 distanceLimit,
+                                            Sint32 alwaysStop)
 {
     Sint32 stopped = 0;
 
@@ -234,7 +251,8 @@ scXianStopCarrierBeforeLeader(ACTOR *actor, ACTOR *target, Sint32 distanceLimit,
 
     if (fdActorDistance(target, actor) < distanceLimit || alwaysStop != 0)
     {
-        Uint16 angle = syAtan(target->z.fixed - actor->z.fixed, target->x.fixed - actor->x.fixed);
+        Uint16 angle           = syAtan(target->z.fixed - actor->z.fixed,
+                                        target->x.fixed - actor->x.fixed);
         Sint32 previousHeading = FACING_SIXTEENTH(angle - FACING_STEP);
         Sint32 nextHeading     = FACING_SIXTEENTH(angle + FACING_STEP);
         Sint32 targetHeading   = FACING_SIXTEENTH(angle);
@@ -265,15 +283,17 @@ scXianStopCarrierBeforeLeader(ACTOR *actor, ACTOR *target, Sint32 distanceLimit,
     return stopped;
 }
 
-// The water carrier's update: she stops and looks at Isaac when he stands in front of her, and when
-// he has stood in her way at the west end of her round, metatiles (17, 14) and (18, 14), for two
-// seconds on her way back, she raises RAISED_CARRIER_BLOCKED.
+// The water carrier's update: she stops and looks at Isaac when he stands in
+// front of her, and when he has stood in her way at the west end of her round,
+// metatiles (17, 14) and (18, 14), for two seconds on her way back, she raises
+// RAISED_CARRIER_BLOCKED.
 static UNREAD_RESULT scXianWatchWaterCarrierPath(ACTOR *carrier)
 {
     ACTOR *leader;
     Sint32 near = 0;
 
-    if (carrier->targetX == ACTOR_NO_TARGET && carrier->targetZ == ACTOR_NO_TARGET)
+    if (carrier->targetX == ACTOR_NO_TARGET
+        && carrier->targetZ == ACTOR_NO_TARGET)
         RETURN_UNREAD(0);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (FIELD_METATILE(leader->x.fixed) >= CARRIER_ROUTE_WEST_COLUMN
@@ -303,9 +323,9 @@ static UNREAD_RESULT scXianWatchWaterCarrierPath(ACTOR *carrier)
 }
 
 // scXianWatchWaterCarrierPath, as an actor's update takes it.
-#define XIAN_WATER_CARRIER_UPDATE                                                                  \
-    WHEN(FIX_FUNCTION_SIGNATURES,                                                                  \
-         scXianWatchWaterCarrierPath,                                                              \
+#define XIAN_WATER_CARRIER_UPDATE                                              \
+    WHEN(FIX_FUNCTION_SIGNATURES,                                              \
+         scXianWatchWaterCarrierPath,                                          \
          ((void *)scXianWatchWaterCarrierPath))
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -323,34 +343,39 @@ const Uint32 *scGetExits(void)
     return XianExits;
 }
 
-// Once Xian has heard Hsu is trapped, the muscular man turns to face the party when spoken to.
+// Once Xian has heard Hsu is trapped, the muscular man turns to face the party
+// when spoken to.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (gmFlagGet(FLAG_XIAN_HEARD_HSU_TRAPPED) != 0)
-        XianActorPlacements[ACTOR_MUSCULAR_MAN_ON_DISASTERS - ACTOR_FIRST_PLACED].talkFacing =
-            TALK_FACING_PARTY;
+        XianActorPlacements[ACTOR_MUSCULAR_MAN_ON_DISASTERS
+                            - ACTOR_FIRST_PLACED]
+            .talkFacing = TALK_FACING_PARTY;
     return XianActorPlacements;
 }
 
-// A villager in Xian asks whether the young warriors came through Mogall Forest.
+// A villager in Xian asks whether the young warriors came through Mogall
+// Forest.
 static void scXianAskAboutYoungWarriors(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgXianYoungWarriorsVeryGallantCame);
-    // "Young warriors, very gallant! You came through Mogall Forest?" Yes: "Incredible. I respect
-    // your deeds." No: "Came from Altin? No. That is a lie. Silk Road is blocked. No..."
+    // "Young warriors, very gallant! You came through Mogall Forest?" Yes:
+    // "Incredible. I respect your deeds." No: "Came from Altin? No. That is a
+    // lie. Silk Road is blocked. No..."
     fdScriptAskYesNo(ACTOR_WOMAN_ON_YOUNG_WARRIORS, 0);
     fdScriptEnd();
 }
 
-// Talking to the water carrier on the eastern part of her round makes her spill her water: a puddle
-// spreads at her feet, she cries "What are you doing! You made me spill my water!" and walks back
-// to the pool for more.
+// Talking to the water carrier on the eastern part of her round makes her spill
+// her water: a puddle spreads at her feet, she cries "What are you doing! You
+// made me spill my water!" and walks back to the pool for more.
 //
-// Near the pool, or once her water is spilled, she only says "Do not speak to me. I might spill my
-// water." or "Now I must get water again." If Isaac is on the street with her, he first steps up
-// beside her, and he steps back out of her way before she leaves. The puddle's metatile takes a
-// blocking metatile behavior copied from the map's store at metatile (16, 16).
+// Near the pool, or once her water is spilled, she only says "Do not speak to
+// me. I might spill my water." or "Now I must get water again." If Isaac is on
+// the street with her, he first steps up beside her, and he steps back out of
+// her way before she leaves. The puddle's metatile takes a blocking metatile
+// behavior copied from the map's store at metatile (16, 16).
 static void scXianTalkToWaterCarrier(void)
 {
     ACTOR *puddle;
@@ -390,36 +415,46 @@ static void scXianTalkToWaterCarrier(void)
             fdScriptShowMessage(ACTOR_WOMAN_CARRYING_WATER, 0);
             fdActorFaceDirection(ACTOR_WOMAN_CARRYING_WATER, FACING_WEST, 20);
         }
-        fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->update = XIAN_WATER_CARRIER_UPDATE;
+        fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->update =
+            XIAN_WATER_CARRIER_UPDATE;
         fdScriptEnd();
         return;
     }
-    if (FIELD_HALF_METATILE(fdActorGet(ACTOR_PARTY_LEADER)->z.fixed) >= 2 * CARRIER_ROUTE_ROW
-        && FIELD_HALF_METATILE(fdActorGet(ACTOR_PARTY_LEADER)->z.fixed) <= 2 * CARRIER_ROUTE_ROW + 1
-        && (FIELD_METATILE(fdActorGet(ACTOR_PARTY_LEADER)->x.fixed)) != CARRIER_ROUTE_EAST_COLUMN)
+    if (FIELD_HALF_METATILE(fdActorGet(ACTOR_PARTY_LEADER)->z.fixed)
+            >= 2 * CARRIER_ROUTE_ROW
+        && FIELD_HALF_METATILE(fdActorGet(ACTOR_PARTY_LEADER)->z.fixed)
+               <= 2 * CARRIER_ROUTE_ROW + 1
+        && (FIELD_METATILE(fdActorGet(ACTOR_PARTY_LEADER)->x.fixed))
+               != CARRIER_ROUTE_EAST_COLUMN)
     {
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
         fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_WOMAN_CARRYING_WATER, 0);
         fdScriptWait(5);
-        // He steps up to the middle of the metatile beside hers on the street, on the side he
-        // stands (row 14's middle is 232 pixels down).
+        // He steps up to the middle of the metatile beside hers on the street,
+        // on the side he stands (row 14's middle is 232 pixels down).
         leader = fdActorGet(ACTOR_PARTY_LEADER);
         if (leader->x.fixed < fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->x.fixed)
         {
-            fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags &= ~ACTOR_FACES_MOTION;
-            fdActorWalkTo(ACTOR_PARTY_LEADER,
-                          (FIELD_METATILE(fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->x.fixed) << 4)
-                              - 8,
-                          232);
+            fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags &=
+                ~ACTOR_FACES_MOTION;
+            fdActorWalkTo(
+                ACTOR_PARTY_LEADER,
+                (FIELD_METATILE(fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->x.fixed)
+                 << 4)
+                    - 8,
+                232);
             leaderMustStepAside = 1;
         }
         else
         {
-            fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags &= ~ACTOR_FACES_MOTION;
-            fdActorWalkTo(ACTOR_PARTY_LEADER,
-                          (FIELD_METATILE(fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->x.fixed) << 4)
-                              + 24,
-                          232);
+            fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags &=
+                ~ACTOR_FACES_MOTION;
+            fdActorWalkTo(
+                ACTOR_PARTY_LEADER,
+                (FIELD_METATILE(fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->x.fixed)
+                 << 4)
+                    + 24,
+                232);
         }
         fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
     }
@@ -431,17 +466,23 @@ static void scXianTalkToWaterCarrier(void)
     fdActorRunRepeatedMotion(ACTOR_WOMAN_CARRYING_WATER, 2);
     fdScriptWait(10);
     sySoundPlay(SE_SPARKLING_PASSAGE);
-    puddle->scaleX   = toFIXED(3) / 10;
-    puddle->scaleY   = toFIXED(3) / 10;
-    carrierMetatileX = FIELD_METATILE(fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->x.fixed);
-    carrierMetatileZ = FIELD_METATILE(fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->z.fixed);
+    puddle->scaleX = toFIXED(3) / 10;
+    puddle->scaleY = toFIXED(3) / 10;
+    carrierMetatileX =
+        FIELD_METATILE(fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->x.fixed);
+    carrierMetatileZ =
+        FIELD_METATILE(fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->z.fixed);
     fdActorSetPosFX(ACTOR_SPILLED_WATER,
                     FIELD_METATILE_CENTER(carrierMetatileX),
                     FIELD_METATILE_CENTER(carrierMetatileZ));
     carrierX = fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->x.fixed;
     carrier  = fdActorGet(ACTOR_WOMAN_CARRYING_WATER);
-    fdMapGridCopyMetatileAttributes(
-        16, 16, 1, 1, FIELD_METATILE(carrierX), FIELD_METATILE(carrier->z.fixed));
+    fdMapGridCopyMetatileAttributes(16,
+                                    16,
+                                    1,
+                                    1,
+                                    FIELD_METATILE(carrierX),
+                                    FIELD_METATILE(carrier->z.fixed));
     fdActorSetSpritePriority(ACTOR_SPILLED_WATER, 2);
     puddle->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
     do
@@ -453,18 +494,22 @@ static void scXianTalkToWaterCarrier(void)
         scaleX         += toFIXED(1) / 10;
         puddle->scaleX  = scaleX;
     } while (scaleX <= toFIXED(1) - 1);
-    fdActorShowEmote(ACTOR_WOMAN_CARRYING_WATER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 70);
+    fdActorShowEmote(
+        ACTOR_WOMAN_CARRYING_WATER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 70);
     fdActorFaceActor(ACTOR_WOMAN_CARRYING_WATER, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(20);
-    fdActorShowEmote(ACTOR_WOMAN_CARRYING_WATER, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
+    fdActorShowEmote(
+        ACTOR_WOMAN_CARRYING_WATER, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorStartRepeatedMotion(ACTOR_WOMAN_CARRYING_WATER, 2);
     fdScriptWait(70);
     fdScriptSetMessageId(MsgXianDoingMadeMeSpillMy);
     // "What are you doing! You made me spill my water!"
     fdScriptShowMessageThenWait(ACTOR_WOMAN_CARRYING_WATER, 0, 20);
     fdPlayQueuedMusic();
-    if (FIELD_METATILE(fdActorGet(ACTOR_PARTY_LEADER)->x.fixed) == CARRIER_ROUTE_EAST_COLUMN
-        && (FIELD_METATILE(fdActorGet(ACTOR_PARTY_LEADER)->z.fixed)) >= CARRIER_ROUTE_ROW)
+    if (FIELD_METATILE(fdActorGet(ACTOR_PARTY_LEADER)->x.fixed)
+            == CARRIER_ROUTE_EAST_COLUMN
+        && (FIELD_METATILE(fdActorGet(ACTOR_PARTY_LEADER)->z.fixed))
+               >= CARRIER_ROUTE_ROW)
     {
         leaderMustStepAside = 1;
     }
@@ -479,11 +524,13 @@ static void scXianTalkToWaterCarrier(void)
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     }
     fdActorSetSpeed(ACTOR_WOMAN_CARRYING_WATER, 0.8);
-    if (FIELD_METATILE(fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->z.fixed) != CARRIER_ROUTE_ROW)
+    if (FIELD_METATILE(fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->z.fixed)
+        != CARRIER_ROUTE_ROW)
     {
-        fdActorWalkToAndWait(ACTOR_WOMAN_CARRYING_WATER,
-                             fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->x.part[0].integer,
-                             232);
+        fdActorWalkToAndWait(
+            ACTOR_WOMAN_CARRYING_WATER,
+            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->x.part[0].integer,
+            232);
     }
     fdActorWalkToAndWait(ACTOR_WOMAN_CARRYING_WATER, 280, 232);
     gmFlagSet(FLAG_XIAN_WATER_SPILLED);
@@ -491,10 +538,11 @@ static void scXianTalkToWaterCarrier(void)
     fdScriptEnd();
 }
 
-// When Isaac casts Frost on the spilled water from north of the street, at the foot of the cliff,
-// the puddle is brought to the front drawing layer before it freezes. All this changes on screen is
-// brief: as the ice rises it is drawn over the left of the Psynergy ring around Isaac rather than
-// behind it, and a moment later the ice stands as it would without this.
+// When Isaac casts Frost on the spilled water from north of the street, at the
+// foot of the cliff, the puddle is brought to the front drawing layer before it
+// freezes. All this changes on screen is brief: as the ice rises it is drawn
+// over the left of the Psynergy ring around Isaac rather than behind it, and a
+// moment later the ice stands as it would without this.
 static void scXianUpdatePuddlePriority(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -502,9 +550,9 @@ static void scXianUpdatePuddlePriority(void)
         fdActorSetSpritePriority(ACTOR_SPILLED_WATER, 1);
 }
 
-// Frost on the spilled water in Xian freezes the puddle into an ice pillar. Isaac can climb onto
-// it, and from the one at the street's east end onto the ledge where Mist waits; there is nothing
-// left to hop over.
+// Frost on the spilled water in Xian freezes the puddle into an ice pillar.
+// Isaac can climb onto it, and from the one at the street's east end onto the
+// ledge where Mist waits; there is nothing left to hop over.
 //
 // The pillar's metatile takes the raised metatile stored at metatile (3, 17).
 static void scXianFreezeSpilledWater(void)
@@ -515,19 +563,24 @@ static void scXianFreezeSpilledWater(void)
     fdScriptStart();
     fdActorGet(ACTOR_SPILLED_WATER)->priorityFlags &= ~ACTOR_PRIORITY_UNDERFOOT;
     fdActorGet(ACTOR_SPILLED_WATER)->motionFlags    = 0;
-    puddleX                                         = fdActorGet(ACTOR_SPILLED_WATER)->x.fixed;
-    puddle                                          = fdActorGet(ACTOR_SPILLED_WATER);
-    fdMapGridCopyMetatileAttributes(
-        3, 17, 1, 1, FIELD_METATILE(puddleX), (FIELD_METATILE(puddle->z.fixed)));
+    puddleX = fdActorGet(ACTOR_SPILLED_WATER)->x.fixed;
+    puddle  = fdActorGet(ACTOR_SPILLED_WATER);
+    fdMapGridCopyMetatileAttributes(3,
+                                    17,
+                                    1,
+                                    1,
+                                    FIELD_METATILE(puddleX),
+                                    (FIELD_METATILE(puddle->z.fixed)));
     sySetTickEvent(scXianUpdateFrozenWaterLayer, EVENT_PASS_TICK);
     gmFlagSet(FLAG_XIAN_SPILLED_WATER_FROZEN);
     fdActorSetSpritePriority(ACTOR_SPILLED_WATER, 2);
     fdScriptEnd();
 }
 
-// Talking to the kung fu student by the bridge the first time, she cries "Hoo-whaaa... Hachaaa!",
-// Isaac steps back, and she leaps west in a blur of after-images and strikes the tree, which jumps
-// spinning into the air and drops back. "Heh heh heh..." After that she only boasts of her kung fu.
+// Talking to the kung fu student by the bridge the first time, she cries
+// "Hoo-whaaa... Hachaaa!", Isaac steps back, and she leaps west in a blur of
+// after-images and strikes the tree, which jumps spinning into the air and
+// drops back. "Heh heh heh..." After that she only boasts of her kung fu.
 static void scXianTalkToKungFuStudent(void)
 {
     FIXED          reboundVelocity;
@@ -553,11 +606,13 @@ static void scXianTalkToKungFuStudent(void)
         fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
         fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags &= ~ACTOR_FACES_MOTION;
         SET_VECTOR(stepBackOffset, 0, 0, 0);
-        scFieldVectorAddPolarOffset(
-            -8, fdActorGet(ACTOR_PARTY_LEADER)->facing, (FIELD_POS *)stepBackOffset);
+        scFieldVectorAddPolarOffset(-8,
+                                    fdActorGet(ACTOR_PARTY_LEADER)->facing,
+                                    (FIELD_POS *)stepBackOffset);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
-        fdActorSetDestinationOffset(
-            ACTOR_PARTY_LEADER, stepBackOffset[0] / toFIXED(1), stepBackOffset[2] / toFIXED(1));
+        fdActorSetDestinationOffset(ACTOR_PARTY_LEADER,
+                                    stepBackOffset[0] / toFIXED(1),
+                                    stepBackOffset[2] / toFIXED(1));
         fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
         fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags |= ACTOR_FACES_MOTION;
         fdScriptWait(30);
@@ -605,8 +660,14 @@ static void scXianTalkToKungFuStudent(void)
         fdActorSetDestination(ACTOR_KUNG_FU_STUDENT, 146, 312);
         fdActorWaitForMoveById(ACTOR_KUNG_FU_STUDENT);
         syCloseEvent(scXianSpawnTrainingParticles);
-        fdEffectSpawn(
-            toFIXED(144), 0, toFIXED(312), 0, 0, 0, EFFECT_USE_PRIORITY | EFFECT_SCRIPT_MEDIUM, 0);
+        fdEffectSpawn(toFIXED(144),
+                      0,
+                      toFIXED(312),
+                      0,
+                      0,
+                      0,
+                      EFFECT_USE_PRIORITY | EFFECT_SCRIPT_MEDIUM,
+                      0);
         fdEffectSpawn(toFIXED(144),
                       0,
                       toFIXED(312),
@@ -615,8 +676,8 @@ static void scXianTalkToKungFuStudent(void)
                       0,
                       EFFECT_USE_PRIORITY | EFFECT_SCRIPT_MEDIUM,
                       0);
-        // Half a pixel a tick back east for this puff. Below, the same value is the tree's
-        // rotation: half a turn, standing it as scInit does.
+        // Half a pixel a tick back east for this puff. Below, the same value is
+        // the tree's rotation: half a turn, standing it as scInit does.
         reboundVelocity = -toFIXED(1) / 2;
         fdEffectSpawn(toFIXED(144),
                       0,
@@ -673,15 +734,16 @@ static void scXianTalkToFeizhi(void)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgXianWarriorsFromSchoolStrongWarriors);
-    // "You are the warriors from the school... Are you strong warriors?" Yes: "I am happy to see
-    // strong warriors. I hope you will go west." No: "You are weak warriors? Very few warriors
-    // would call..."
+    // "You are the warriors from the school... Are you strong warriors?" Yes:
+    // "I am happy to see strong warriors. I hope you will go west." No: "You
+    // are weak warriors? Very few warriors would call..."
     fdScriptAskYesNo(ACTOR_FEIZHI, 0);
     fdScriptEnd();
 }
 
-// Walking into the spilled water in Xian before it is frozen, along the street or south from the
-// doorsteps above it, makes Isaac hop over it, landing two metatiles on if nothing stands there.
+// Walking into the spilled water in Xian before it is frozen, along the street
+// or south from the doorsteps above it, makes Isaac hop over it, landing two
+// metatiles on if nothing stands there.
 static void scXianJumpOverSpilledWater(void)
 {
     Sint32    savedMotionFlags;
@@ -695,7 +757,8 @@ static void scXianJumpOverSpilledWater(void)
         landingPos.x = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         landingPos.y = leader->y.fixed;
         landingPos.z = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-        scFieldVectorAddPolarOffset(32, FACING_NEAREST_CARDINAL(leader->facing), &landingPos);
+        scFieldVectorAddPolarOffset(
+            32, FACING_NEAREST_CARDINAL(leader->facing), &landingPos);
         if (scFieldActorCheckMovementCollision(leader, &landingPos) == 0)
         {
             fdScriptStart();
@@ -708,8 +771,9 @@ static void scXianJumpOverSpilledWater(void)
             leader->velocityY     = toFIXED(4);
             leader->motionFlags  &= ACTOR_JUMP_KEEPS_MOTION;
             fdActorSetSpriteFlags(leader, 0);
-            fdActorMoveToAndWait(
-                ACTOR_PARTY_LEADER, FIXEDtoINT(landingPos.x), FIXEDtoINT(landingPos.z));
+            fdActorMoveToAndWait(ACTOR_PARTY_LEADER,
+                                 FIXEDtoINT(landingPos.x),
+                                 FIXEDtoINT(landingPos.z));
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
             fdActorSetSpriteFlags(leader, SPRITE_FLAG_SHADOW);
             leader->motionFlags = savedMotionFlags;
@@ -718,8 +782,8 @@ static void scXianJumpOverSpilledWater(void)
     }
 }
 
-// Walks the leader through a doorway and leaves by its exit. Through the Sanctum's door the leader
-// walks straight in, without centering on it.
+// Walks the leader through a doorway and leaves by its exit. Through the
+// Sanctum's door the leader walks straight in, without centering on it.
 static void scXianWalkThroughExit(Sint32 exitNumber)
 {
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
@@ -737,8 +801,8 @@ static void scXianWalkThroughExit(Sint32 exitNumber)
     syImportScriptSetExitRequest(exitNumber);
 }
 
-// Walking north into one of Xian's doors opens it with a creak, or the Sanctum's sliding door with
-// a thump, and the party goes in.
+// Walking north into one of Xian's doors opens it with a creak, or the
+// Sanctum's sliding door with a thump, and the party goes in.
 static void scXianOpenDoorAndLeave(void)
 {
     FIELD_STATE *state = FieldStateWork;
@@ -782,9 +846,9 @@ static void scXianOpenDoorAndLeave(void)
     fdScriptEnd();
 }
 
-// Force on the tree the kung fu student strikes makes it jump into the air spinning and drop back,
-// and she cries "Wha-Wha-What happened? The tree jumped on its own!" Each time after that: "...It
-// jumped again... I am too tired..."
+// Force on the tree the kung fu student strikes makes it jump into the air
+// spinning and drop back, and she cries "Wha-Wha-What happened? The tree jumped
+// on its own!" Each time after that: "...It jumped again... I am too tired..."
 static void scXianStrikeTrainingTreeWithForce(void)
 {
     EVENT_FUNC rotate;
@@ -837,8 +901,9 @@ static void scXianStrikeTrainingTreeWithForce(void)
     fdScriptEnd();
 }
 
-// Standing in the water carrier's way at the west end of her round for two seconds makes her angry:
-// she marches back to the pool with Isaac before her, he winces, and she starts her round again.
+// Standing in the water carrier's way at the west end of her round for two
+// seconds makes her angry: she marches back to the pool with Isaac before her,
+// he winces, and she starts her round again.
 static void scXianWaterCarrierStartsRoundAgain(void)
 {
     fdScriptStart();
@@ -850,7 +915,8 @@ static void scXianWaterCarrierStartsRoundAgain(void)
     fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->velocityZ    = 0;
     fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->speedLimit   = 0;
     fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->acceleration = 0;
-    fdActorShowEmote(ACTOR_WOMAN_CARRYING_WATER, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
+    fdActorShowEmote(
+        ACTOR_WOMAN_CARRYING_WATER, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorStartRepeatedMotion(ACTOR_WOMAN_CARRYING_WATER, 2);
     fdScriptWait(60);
     fdActorSetSpeed(ACTOR_WOMAN_CARRYING_WATER, 1.5);
@@ -870,7 +936,8 @@ const CUE *scGetCues(void)
     return XianCues;
 }
 
-// Plays the village's wind and sets up the village as the story and this visit left it.
+// Plays the village's wind and sets up the village as the story and this visit
+// left it.
 Sint32 scInit(void)
 {
     ACTOR *actor;
@@ -878,8 +945,9 @@ Sint32 scInit(void)
 
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdQueueMusic(SE_AMBIENT_WIND);
-    // Back from the school (XIAN_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL) or the Sanctum
-    // (XIAN_FROM_SANCTUM_WEST), the last two entrances, the name is not shown.
+    // Back from the school (XIAN_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL) or the
+    // Sanctum (XIAN_FROM_SANCTUM_WEST), the last two entrances, the name is not
+    // shown.
     if (MainRoutineStateWork.entrance >= XIAN_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL)
     {
         gmFlagClear(FLAG_SHOW_AREA_NAME);
@@ -894,24 +962,26 @@ Sint32 scInit(void)
             fdActorSetPos(ACTOR_FEIZHI, 0, 0);
         }
     }
-    // Gone once she has found the road blocked (Alpine Crossing's FLAG_FEIZHI_SAW_ROCKSLIDE).
+    // Gone once she has found the road blocked (Alpine Crossing's
+    // FLAG_FEIZHI_SAW_ROCKSLIDE).
     if (gmFlagGet(FLAG_FEIZHI_SAW_ROCKSLIDE))
     {
         fdActorSetPos(ACTOR_FEIZHI, 0, 0);
     }
-    // Set the three crates up as scPlaceHiddenActor sets up its actors: still, not solid,
-    // never a target and hidden. XXX (no evidence): what the crates are for; nothing reads them
-    // again.
+    // Set the three crates up as scPlaceHiddenActor sets up its actors: still,
+    // not solid, never a target and hidden. XXX (no evidence): what the crates
+    // are for; nothing reads them again.
     for (crateIndex = 0; crateIndex <= 2; crateIndex++)
     {
-        ACTOR *crate                  = fdActorGet(crateIndex + ACTOR_FIRST_CRATE);
+        ACTOR *crate = fdActorGet(crateIndex + ACTOR_FIRST_CRATE);
         crate->sprite->image.priority = 1;
         crate->motionFlags            = 0;
         crate->collisionFlags         = ACTOR_NOT_TARGETED;
         fdActorSetSpriteFlags(crate, 0);
         fdActorSetSpriteColor(crate, SPRITE_COLOR_HIDDEN);
         crate->priorityFlags =
-            (crate->priorityFlags & ~ACTOR_PRIORITY_AUTOMATIC) | ACTOR_PRIORITY_UNDERFOOT;
+            (crate->priorityFlags & ~ACTOR_PRIORITY_AUTOMATIC)
+            | ACTOR_PRIORITY_UNDERFOOT;
     }
     if (gmFlagGet(FLAG_XIAN_STRIKE_SHOWN))
     {
@@ -937,13 +1007,13 @@ Sint32 scInit(void)
     // The water carrier's sprite is drawn with its green and blue swapped.
     fdActorSetSpriteColorById(ACTOR_WOMAN_CARRYING_WATER, SPRITE_COLOR_RBG);
     fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->update = XIAN_WATER_CARRIER_UPDATE;
-    actor                                          = fdActorGet(ACTOR_TRAINING_TREE);
-    actor->motionFlags                             = 0;
-    actor->y.fixed                                 = toFIXED(16);
-    actor->targetY                                 = toFIXED(16);
-    actor->scaleX                                  = toFIXED(11) / 20;
-    actor->scaleY                                  = toFIXED(2) / 5;
-    actor->sprite->rotation                        = DEGtoANG(180);
+    actor                   = fdActorGet(ACTOR_TRAINING_TREE);
+    actor->motionFlags      = 0;
+    actor->y.fixed          = toFIXED(16);
+    actor->targetY          = toFIXED(16);
+    actor->scaleX           = toFIXED(11) / 20;
+    actor->scaleY           = toFIXED(2) / 5;
+    actor->sprite->rotation = DEGtoANG(180);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FORCE_TARGET), 0);
     fdActorGet(ACTOR_FORCE_TARGET)->motionFlags = 0;
     fdActorGet(ACTOR_FORCE_TARGET)->y.fixed     = 0;
@@ -959,8 +1029,9 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The water carrier's round: from the pool at the street's west end, metatile (17, 14), east to
-// metatile (26, 14), up to the east house's door and back, pausing at each end.
+// The water carrier's round: from the pool at the street's west end, metatile
+// (17, 14), east to metatile (26, 14), up to the east house's door and back,
+// pausing at each end.
 Sint32 XianWaterCarrierRoute[] = {
     SC_SPEED(0.4),
     SC_ACCELERATION(0.1),
@@ -1025,8 +1096,8 @@ Sint32 XianTrainingParticleScript[] = {
     SC_RELEASE,
 };
 
-// Each door opening: two steps, each a rectangle of the map's stored metatiles copied over the door
-// and held for 4 ticks (fdMapGridPlayMapEdit).
+// Each door opening: two steps, each a rectangle of the map's stored metatiles
+// copied over the door and held for 4 ticks (fdMapGridPlayMapEdit).
 Uint16 XianHouseDoorOpens[] = {
     MAP_EDIT_STEP_ROW(64, 48, 1, 2, 4),
     MAP_EDIT_STEP_ROW(63, 48, 1, 2, 4),
@@ -1055,7 +1126,15 @@ Uint16 XianSchoolDoorOpens[] = {
 
 SCENE_ENTRANCE XianEntrances[] = {
     {0, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {XIAN_FROM_HOUSE, CONDITION_ALWAYS, 376, 0, 504, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {XIAN_FROM_HOUSE,
+     CONDITION_ALWAYS, 376,
+     0, 504,
+     FACING_NORTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {XIAN_FROM_WEAPON_AND_ARMOR_SHOP,
      CONDITION_ALWAYS, 344,
      0, 328,
@@ -1065,7 +1144,15 @@ SCENE_ENTRANCE XianEntrances[] = {
      -1,
      -1,
      0},
-    {XIAN_FROM_HOUSE_NORTH, CONDITION_ALWAYS, 376, 0, 216, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {XIAN_FROM_HOUSE_NORTH,
+     CONDITION_ALWAYS, 376,
+     0, 216,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {XIAN_FROM_LACQUER_ROOMS_B_EAST,
      CONDITION_ALWAYS, 424,
      0, 216,
@@ -1102,7 +1189,15 @@ SCENE_ENTRANCE XianEntrances[] = {
      -1,
      -1,
      0},
-    {XIAN_FROM_SANCTUM_WEST, CONDITION_ALWAYS, 176, 0, 216, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {XIAN_FROM_SANCTUM_WEST,
+     CONDITION_ALWAYS, 176,
+     0, 216,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {SCENE_TABLE_END},
 };
 
@@ -1110,12 +1205,17 @@ Uint32 XianExits[] = {
     SCENE_EXITS(Xian),
     SCENE_EXIT(XIAN_TO_HOUSE, LacquerRoomsB, LACQUER_ROOMS_B_HOUSE),
     SCENE_EXIT(XIAN_TO_HOUSE_NORTH, LacquerRoomsB, LACQUER_ROOMS_B_HOUSE_NORTH),
-    SCENE_EXIT(XIAN_TO_LACQUER_ROOMS_B_EAST, LacquerRoomsB, LACQUER_ROOMS_B_FROM_XIAN_EAST),
+    SCENE_EXIT(XIAN_TO_LACQUER_ROOMS_B_EAST,
+               LacquerRoomsB,
+               LACQUER_ROOMS_B_FROM_XIAN_EAST),
     SCENE_EXIT(XIAN_TO_INN, LacquerRoomsB, LACQUER_ROOMS_B_INN_SOUTH),
-    SCENE_EXIT(XIAN_TO_WEAPON_AND_ARMOR_SHOP, LacquerRoomsB, LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP),
+    SCENE_EXIT(XIAN_TO_WEAPON_AND_ARMOR_SHOP,
+               LacquerRoomsB,
+               LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP),
     SCENE_EXIT(XIAN_TO_SANCTUM, Sanctum, SANCTUM_FROM_XIAN),
-    SCENE_EXIT(
-        XIAN_TO_LACQUER_ROOMS_A_FEHS_SCHOOL, LacquerRoomsA, LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN),
+    SCENE_EXIT(XIAN_TO_LACQUER_ROOMS_A_FEHS_SCHOOL,
+               LacquerRoomsA,
+               LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN),
     SCENE_EXIT(XIAN_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_XIAN),
     SCENE_EXITS_END,
 };

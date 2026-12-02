@@ -1,6 +1,7 @@
-// The lesson at the heart of each Rock, which Air's Rock, Aqua Rock, Gaia Rock and Magma Rock keep
-// a copy of: as the Adept reads the tablet, the tablet lifts off its stand and the Adept rises as
-// the sparks circle in, and both settle back as the lesson ends.
+// The lesson at the heart of each Rock, which Air's Rock, Aqua Rock, Gaia Rock
+// and Magma Rock keep a copy of: as the Adept reads the tablet, the tablet
+// lifts off its stand and the Adept rises as the sparks circle in, and both
+// settle back as the lesson ends.
 
 // The tablet lifts 24 pixels.
 Uint32 LessonTabletRiseScript[] = {

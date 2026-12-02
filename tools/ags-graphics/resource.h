@@ -1,7 +1,7 @@
 // resource.h
 //
-// Private interfaces between resource recipe families. Parsers borrow their input; each returned
-// Buffer or Strings list belongs to its caller.
+// Private interfaces between resource recipe families. Parsers borrow their
+// input; each returned Buffer or Strings list belongs to its caller.
 #ifndef AGS_RESOURCE_H
 #define AGS_RESOURCE_H
 #include "graphics.h"
@@ -18,5 +18,8 @@ Buffer  collision(const Buffer *input);
 Buffer  script(const char *input, const Buffer *data);
 Buffer  blocks(const Buffer *input);
 Buffer  imageForm(const char *input, const char *form, const Buffer *data);
-Buffer  mappedPart(const char *input, const char *path, const char *form, const Strings *fields);
+Buffer  mappedPart(const char    *input,
+                   const char    *path,
+                   const char    *form,
+                   const Strings *fields);
 #endif

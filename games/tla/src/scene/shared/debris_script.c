@@ -1,5 +1,6 @@
-// The script of a thrown bit of rock, ice or earth, which the scenes that scatter debris keep a
-// copy of: Gaia Rock's stone heads, Taopo Swamp's tremor, Mars Lighthouse's ice and rubble.
+// The script of a thrown bit of rock, ice or earth, which the scenes that
+// scatter debris keep a copy of: Gaia Rock's stone heads, Taopo Swamp's tremor,
+// Mars Lighthouse's ice and rubble.
 
 // A piece of debris flies for 40 ticks, then blinks ten times and is gone.
 Uint32 DebrisScript[] = {

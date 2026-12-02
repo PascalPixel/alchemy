@@ -1,36 +1,40 @@
-// Suhalla, the desert village of Gondowan at the edge of the Suhalla Desert. Isaac's party, with
-// Iodem, reaches it from the west after the Gondowan Bridge, and leaves it eastward for the desert
-// on the way to Lalivero.
+// Suhalla, the desert village of Gondowan at the edge of the Suhalla Desert.
+// Isaac's party, with Iodem, reaches it from the west after the Gondowan
+// Bridge, and leaves it eastward for the desert on the way to Lalivero.
 //
-// Before Babi's audience after Colosso, the village talks of the sandstorms that close the desert,
-// of its distrust of Angara and of Sheba, the hostage. After it, the village talks of the soldiers
-// the storms caught on the way to Babi Lighthouse, who lie in the house in the south-east corner
-// (timber_rooms_a.c), and a woman the sandstorms brought here stands by the south-west house.
+// Before Babi's audience after Colosso, the village talks of the sandstorms
+// that close the desert, of its distrust of Angara and of Sheba, the hostage.
+// After it, the village talks of the soldiers the storms caught on the way to
+// Babi Lighthouse, who lie in the house in the south-east corner
+// (timber_rooms_a.c), and a woman the sandstorms brought here stands by the
+// south-west house.
 //
-// The people come in two sets, each an actor placement table and a cue table, chosen by
-// FLAG_BABI_SPOKE_AFTER_COLOSSO. The same people stand in the same rows of both actor placement
-// tables, so one enum names them; the woman the sandstorms brought stands off the map until the
-// audience.
+// The people come in two sets, each an actor placement table and a cue table,
+// chosen by FLAG_BABI_SPOKE_AFTER_COLOSSO. The same people stand in the same
+// rows of both actor placement tables, so one enum names them; the woman the
+// sandstorms brought stands off the map until the audience.
 //
-// Five doors lead indoors: the inn in the north-west (its door at metatile (8, 9)), the Sanctum's
-// arched double door in the north, inside a ring of water (metatile (15, 7)), and along the south
-// the shop (metatile (5, 18)), the old couple's house (metatile (13, 17)) and the house in the
-// south-east corner (metatile (18, 18)). Each opens as the leader walks north into it
-// (scSuhallaEnterDoor, scSuhallaEnterSanctumDoor). Their metatile behaviors are their exits'
-// numbers (SUHALLA_TO_INN to SUHALLA_TO_HOUSE_EAST).
+// Five doors lead indoors: the inn in the north-west (its door at metatile (8,
+// 9)), the Sanctum's arched double door in the north, inside a ring of water
+// (metatile (15, 7)), and along the south the shop (metatile (5, 18)), the old
+// couple's house (metatile (13, 17)) and the house in the south-east corner
+// (metatile (18, 18)). Each opens as the leader walks north into it
+// (scSuhallaEnterDoor, scSuhallaEnterSanctumDoor). Their metatile behaviors are
+// their exits' numbers (SUHALLA_TO_INN to SUHALLA_TO_HOUSE_EAST).
 //
-// The village's west, north and east edges lead out onto the World Map, and the desert's sandstorms
-// drop a caught party outside it (WORLD_MAP_FROM_SUHALLA).
+// The village's west, north and east edges lead out onto the World Map, and the
+// desert's sandstorms drop a caught party outside it (WORLD_MAP_FROM_SUHALLA).
 //
-// A jar on the west edge just south of the way in holds 5 coins. The Lucky Medal is in a jar beside
-// the Sanctum, reached by hopping over the water behind it, and the Hard Nut is in a chest farther
-// on, in the north-west corner (metatile (1, 1)). Growth on the sprout beside the inn's door grows
-// a vine up the inn's wall.
+// A jar on the west edge just south of the way in holds 5 coins. The Lucky
+// Medal is in a jar beside the Sanctum, reached by hopping over the water
+// behind it, and the Hard Nut is in a chest farther on, in the north-west
+// corner (metatile (1, 1)). Growth on the sprout beside the inn's door grows a
+// vine up the inn's wall.
 //
 // Its scene flag:
 //
-// - FLAG_SUHALLA_SPROUT_GROWN: Growth has grown the sprout. A return that
-//   keeps the party's position, as after a battle, draws it grown again.
+// - FLAG_SUHALLA_SPROUT_GROWN: Growth has grown the sprout. A return that keeps
+//   the party's position, as after a battle, draws it grown again.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -56,62 +60,73 @@ extern CUE            SuhallaCuesLater[];
 // A return that keeps the party's position draws it grown again.
 #define FLAG_SUHALLA_SPROUT_GROWN FLAG_SCENE_TEMP(0x01)
 
-// The metatile behaviors of the village's edges, each a way out onto the World Map.
+// The metatile behaviors of the village's edges, each a way out onto the World
+// Map.
 typedef enum SUHALLA_METATILE_BEHAVIOR
 {
-    // The west edge, where the party comes in from the Gondowan Bridge.
-    METATILE_BEHAVIOR_SUHALLA_WEST_EDGE = 10,
+    METATILE_BEHAVIOR_SUHALLA_WEST_EDGE = 10, // The west edge, where the party
+                                              // comes in from the Gondowan
+                                              // Bridge.
     METATILE_BEHAVIOR_SUHALLA_NORTH_EDGE,
-    // The east edge, toward the Suhalla Desert.
-    METATILE_BEHAVIOR_SUHALLA_EAST_EDGE
+    METATILE_BEHAVIOR_SUHALLA_EAST_EDGE       // The east edge, toward the
+                                              // Suhalla Desert.
 } SUHALLA_METATILE_BEHAVIOR;
 
-// Suhalla's people and its sprout, numbering the rows of both actor placement tables from
-// ACTOR_FIRST_PLACED.
+// Suhalla's people and its sprout, numbering the rows of both actor placement
+// tables from ACTOR_FIRST_PLACED.
 //
-// SuhallaActorPlacementsLater places the same people, by sprite, in the same rows. Each note gives
-// what they say before Babi's audience, then after it.
+// SuhallaActorPlacementsLater places the same people, by sprite, in the same
+// rows. Each note gives what they say before Babi's audience, then after it.
 typedef enum SUHALLA_ACTOR_ID
 {
-    // A man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), who warns the party off the desert.
+    // A man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), who warns the
+    // party off the desert.
     //
-    // Later he says "Welcome to Suhalla. I bet the sandstorms were terrible..."
-    ACTOR_MAN_THIS_IS_SUHALLA = ACTOR_FIRST_PLACED,
-    // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR), who asks whether the party is trying to
-    // get to Lalivero (scSuhallaAskIfGoingToLalivero).
+    ACTOR_MAN_THIS_IS_SUHALLA = ACTOR_FIRST_PLACED, // Later he says "Welcome to
+                                                    // Suhalla. I bet the
+                                                    // sandstorms were
+                                                    // terrible..."
+    // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR), who asks whether
+    // the party is trying to get to Lalivero (scSuhallaAskIfGoingToLalivero).
     //
-    // Later she says "The desert is enveloped in sandstorms! It's frightening!"
-    ACTOR_WOMAN_ASKING_ABOUT_LALIVERO,
-    // A bearded man in a white turban (SPRITE_MAN_IN_WHITE_TURBAN), who distrusts Angara for taking
-    // Sheba as a hostage.
+    ACTOR_WOMAN_ASKING_ABOUT_LALIVERO, // Later she says "The desert is
+                                       // enveloped in sandstorms! It's
+                                       // frightening!"
+    // A bearded man in a white turban (SPRITE_MAN_IN_WHITE_TURBAN), who
+    // distrusts Angara for taking Sheba as a hostage.
     //
-    // Later he says "Soldiers from Tolbi were caught in the sandstorms, and nearly all perished!"
-    ACTOR_MAN_NEVER_TRUSTING_ANGARA,
-    // A woman in a green dress (SPRITE_WOMAN_IN_GREEN_DRESS), placed off the map until Babi's
-    // audience.
+    ACTOR_MAN_NEVER_TRUSTING_ANGARA, // Later he says "Soldiers from Tolbi were
+                                     // caught in the sandstorms, and nearly all
+                                     // perished!"
+    // A woman in a green dress (SPRITE_WOMAN_IN_GREEN_DRESS), placed off the
+    // map until Babi's audience.
     //
-    // After it she is one of those the sandstorms have brought here.
-    ACTOR_WOMAN_BROUGHT_BY_SANDSTORMS,
-    // A bent old man with a cane (SPRITE_OLD_MAN_WITH_CANE), who speaks of the desert spirits.
+    ACTOR_WOMAN_BROUGHT_BY_SANDSTORMS, // After it she is one of those the
+                                       // sandstorms have brought here.
+    // A bent old man with a cane (SPRITE_OLD_MAN_WITH_CANE), who speaks of the
+    // desert spirits.
     //
-    // Later he says "This sandstorm is the fault of the Angarans!"
-    ACTOR_OLD_MAN_ON_DESERT_SPIRITS,
-    // An old woman with white hair (SPRITE_OLD_WOMAN), who doubts there is a way to southern
-    // Gondowan.
+    ACTOR_OLD_MAN_ON_DESERT_SPIRITS, // Later he says "This sandstorm is the
+                                     // fault of the Angarans!"
+    // An old woman with white hair (SPRITE_OLD_WOMAN), who doubts there is a
+    // way to southern Gondowan.
     //
-    // Later she asks whether a sandstorm brought the party (scSuhallaAskIfBroughtBySandstorm).
-    ACTOR_OLD_WOMAN_ON_SOUTHERN_GONDOWAN,
-    // A small boy with fair hair (SPRITE_BOY_WITH_FAIR_HAIR), who would like to see Tolbi's
-    // festivals.
+    ACTOR_OLD_WOMAN_ON_SOUTHERN_GONDOWAN, // Later she asks whether a sandstorm
+                                          // brought the party
+                                          // (scSuhallaAskIfBroughtBySandstorm).
+    // A small boy with fair hair (SPRITE_BOY_WITH_FAIR_HAIR), who would like to
+    // see Tolbi's festivals.
     //
-    // Later he says "Why are the sandstorms attacking humans?"
-    ACTOR_BOY_ON_TOLBI_FESTIVALS,
-    // A little girl with orange pigtails (SPRITE_GIRL_WITH_PIGTAILS), who worries about the storms.
+    ACTOR_BOY_ON_TOLBI_FESTIVALS, // Later he says "Why are the sandstorms
+                                  // attacking humans?"
+    // A little girl with orange pigtails (SPRITE_GIRL_WITH_PIGTAILS), who
+    // worries about the storms.
     //
-    // Later she says "Those soldiers kept mumbling about monsters..."
-    ACTOR_GIRL_SANDSTORMS_INCREASED,
-    // The sprout beside the inn's door, which Growth grows into a vine (scSuhallaGrowSprout).
-    ACTOR_SPROUT
+    ACTOR_GIRL_SANDSTORMS_INCREASED, // Later she says "Those soldiers kept
+                                     // mumbling about monsters..."
+    ACTOR_SPROUT                     // The sprout beside the inn's door, which
+                                     // Growth grows into a vine
+                                     // (scSuhallaGrowSprout).
 } SUHALLA_ACTOR_ID;
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -139,8 +154,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return SuhallaActorPlacements;
 }
 
-// The woman with fair hair, who wanders by the houses in the south, asks whether the party is
-// trying to get to Lalivero, and answers yes or no.
+// The woman with fair hair, who wanders by the houses in the south, asks
+// whether the party is trying to get to Lalivero, and answers yes or no.
 static void scSuhallaAskIfGoingToLalivero(Sint32 actorId)
 {
     Sint32 firstMessage = MsgSuhallaTryingGetLalivero;
@@ -155,15 +170,15 @@ static void scSuhallaAskIfGoingToLalivero(Sint32 actorId)
     }
     else
     {
-        // No: "Didn't you come from Angara? Anytime Angarans come to Suhalla, they're always going
-        // to Lalivero."
+        // No: "Didn't you come from Angara? Anytime Angarans come to Suhalla,
+        // they're always going to Lalivero."
         fdScriptSetMessageId(firstMessage + 2);
     }
     fdScriptShowMessage(actorId, 0);
 }
 
-// After Babi's audience, the old woman by the south-west house asks whether the sandstorm brought
-// the party to Suhalla, and answers yes or no.
+// After Babi's audience, the old woman by the south-west house asks whether the
+// sandstorm brought the party to Suhalla, and answers yes or no.
 static void scSuhallaAskIfBroughtBySandstorm(Sint32 actorId)
 {
     Sint32 firstMessage = MsgSuhallaBroughtSuhallaSandstorm;
@@ -173,33 +188,35 @@ static void scSuhallaAskIfBroughtBySandstorm(Sint32 actorId)
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
         fdScriptWait(10);
-        // Yes: "Everyone who gets caught in the sandstorms winds up in Suhalla..."
+        // Yes: "Everyone who gets caught in the sandstorms winds up in
+        // Suhalla..."
         fdScriptSetMessageId(firstMessage + 1);
     }
     else
     {
-        // No: "I don't care what anyone says, there shouldn't be so many sandstorms!..."
+        // No: "I don't care what anyone says, there shouldn't be so many
+        // sandstorms!..."
         fdScriptSetMessageId(firstMessage + 2);
     }
     fdScriptShowMessage(actorId, 0);
 }
 
-// Growth on the sprout beside the inn's door, in the north-west of Suhalla, grows a green vine up
-// the inn's wall (metatile (4, 9)).
+// Growth on the sprout beside the inn's door, in the north-west of Suhalla,
+// grows a green vine up the inn's wall (metatile (4, 9)).
 //
-// The vine's metatile takes its attributes from a spare metatile off the drawn map, so it can be
-// climbed.
+// The vine's metatile takes its attributes from a spare metatile off the drawn
+// map, so it can be climbed.
 static void scSuhallaGrowSprout(void)
 {
     fdMapGridCopyMetatileAttributes(25, 9, 1, 1, 4, 9);
     gmFlagSet(FLAG_SUHALLA_SPROUT_GROWN);
 }
 
-// Walking north into the door of the inn, or of the shop or one of the two houses along Suhalla's
-// south side, opens it and takes the party inside.
+// Walking north into the door of the inn, or of the shop or one of the two
+// houses along Suhalla's south side, opens it and takes the party inside.
 //
-// The door is drawn open, the leader walks a step in, and the scene leaves by the exit numbered as
-// the door's metatile behavior.
+// The door is drawn open, the leader walks a step in, and the scene leaves by
+// the exit numbered as the door's metatile behavior.
 static void scSuhallaEnterDoor(void)
 {
     FIELD_STATE *state     = FieldStateWork;
@@ -214,8 +231,9 @@ static void scSuhallaEnterDoor(void)
     syImportScriptSetExitRequest(exitCue);
 }
 
-// Walking north into the Sanctum's arched double door, in the north of Suhalla inside the ring of
-// water (metatile (15, 7)), opens it and takes the party into Suhalla's Sanctum.
+// Walking north into the Sanctum's arched double door, in the north of Suhalla
+// inside the ring of water (metatile (15, 7)), opens it and takes the party
+// into Suhalla's Sanctum.
 //
 // It works as scSuhallaEnterDoor does, with a door two metatiles wide.
 static void scSuhallaEnterSanctumDoor(void)
@@ -232,7 +250,8 @@ static void scSuhallaEnterSanctumDoor(void)
     syImportScriptSetExitRequest(exitCue);
 }
 
-// Suhalla's doors, people, treasure and sprout, before or after Babi's audience.
+// Suhalla's doors, people, treasure and sprout, before or after Babi's
+// audience.
 const CUE *scGetCues(void)
 {
     if (gmFlagGet(FLAG_BABI_SPOKE_AFTER_COLOSSO) != 0)
@@ -242,8 +261,9 @@ const CUE *scGetCues(void)
     return SuhallaCues;
 }
 
-// Sets Suhalla up as the party enters: arriving from Babi's audience turns the village to its later
-// people, and after a battle a vine Growth has grown stands again.
+// Sets Suhalla up as the party enters: arriving from Babi's audience turns the
+// village to its later people, and after a battle a vine Growth has grown
+// stands again.
 Sint32 scInit(void)
 {
     FIELD_STATE *state;
@@ -266,14 +286,78 @@ Sint32 scInit(void)
 }
 
 SCENE_ENTRANCE SuhallaEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {SUHALLA_FROM_INN, CONDITION_ALWAYS, 136, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {SUHALLA_FROM_SANCTUM, CONDITION_ALWAYS, 256, 0, 120, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {SUHALLA_FROM_SHOP, CONDITION_ALWAYS, 88, 0, 296, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {SUHALLA_FROM_HOUSE_SOUTH, CONDITION_ALWAYS, 216, 0, 280, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {SUHALLA_FROM_HOUSE_EAST, CONDITION_ALWAYS, 296, 0, 296, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {SUHALLA_SIXTH_UNUSED, CONDITION_ALWAYS, 120, 0, 272, FACING_EAST, 0, -1, -1, -1, -1, 0},
-    {SUHALLA_FROM_WORLD_MAP, CONDITION_ALWAYS, 40, 0, 176, FACING_EAST, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 172,
+     0, 149,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {SUHALLA_FROM_INN,
+     CONDITION_ALWAYS, 136,
+     0, 152,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {SUHALLA_FROM_SANCTUM,
+     CONDITION_ALWAYS, 256,
+     0, 120,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {SUHALLA_FROM_SHOP,
+     CONDITION_ALWAYS, 88,
+     0, 296,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {SUHALLA_FROM_HOUSE_SOUTH,
+     CONDITION_ALWAYS, 216,
+     0, 280,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {SUHALLA_FROM_HOUSE_EAST,
+     CONDITION_ALWAYS, 296,
+     0, 296,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {SUHALLA_SIXTH_UNUSED,
+     CONDITION_ALWAYS, 120,
+     0, 272,
+     FACING_EAST, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {SUHALLA_FROM_WORLD_MAP,
+     CONDITION_ALWAYS, 40,
+     0, 176,
+     FACING_EAST, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
     {SCENE_TABLE_END},
 };
 
@@ -282,11 +366,14 @@ Uint32 SuhallaExits[] = {
     SCENE_EXIT(SUHALLA_TO_INN, TimberRoomsA, TIMBER_ROOMS_A_INN),
     SCENE_EXIT(SUHALLA_TO_SANCTUM, TimberRoomsA, TIMBER_ROOMS_A_SANCTUM),
     SCENE_EXIT(SUHALLA_TO_SHOP, TimberRoomsA, TIMBER_ROOMS_A_SHOP),
-    SCENE_EXIT(SUHALLA_TO_HOUSE_SOUTH, TimberRoomsA, TIMBER_ROOMS_A_HOUSE_SOUTH),
+    SCENE_EXIT(
+        SUHALLA_TO_HOUSE_SOUTH, TimberRoomsA, TIMBER_ROOMS_A_HOUSE_SOUTH),
     SCENE_EXIT(SUHALLA_TO_HOUSE_EAST, TimberRoomsA, TIMBER_ROOMS_A_HOUSE_EAST),
     SCENE_EXIT(SUHALLA_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_SUHALLA),
-    SCENE_EXIT(SUHALLA_TO_WORLD_MAP_NORTH, WorldMap, WORLD_MAP_FROM_SUHALLA_NORTH),
-    SCENE_EXIT(SUHALLA_TO_WORLD_MAP_EAST, WorldMap, WORLD_MAP_FROM_SUHALLA_EAST),
+    SCENE_EXIT(
+        SUHALLA_TO_WORLD_MAP_NORTH, WorldMap, WORLD_MAP_FROM_SUHALLA_NORTH),
+    SCENE_EXIT(
+        SUHALLA_TO_WORLD_MAP_EAST, WorldMap, WORLD_MAP_FROM_SUHALLA_EAST),
     SCENE_EXITS_END,
 };
 

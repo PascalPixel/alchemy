@@ -1,17 +1,20 @@
-// Kolima Forest (SceneIdKolimaForestGlade), the second of the forest's five scenes, on the party's
-// way to Tret between SceneIdKolimaForestEntrance and SceneIdKolimaForestCliff.
+// Kolima Forest (SceneIdKolimaForestGlade), the second of the forest's five
+// scenes, on the party's way to Tret between SceneIdKolimaForestEntrance and
+// SceneIdKolimaForestCliff.
 //
-// Three logs lie in the grass to be rolled by walking into them. A Nut floats out of reach until
-// Catch pulls it in (FLAG_KOLIMA_FOREST_NUT_CAUGHT).
+// Three logs lie in the grass to be rolled by walking into them. A Nut floats
+// out of reach until Catch pulls it in (FLAG_KOLIMA_FOREST_NUT_CAUGHT).
 //
-// Until Tret lifts the curse (FLAG_KOLIMA_CURSE_LIFTED), scKolimaPaletteCurse gives the forest
-// redder, darker colours.
+// Until Tret lifts the curse (FLAG_KOLIMA_CURSE_LIFTED), scKolimaPaletteCurse
+// gives the forest redder, darker colours.
 //
-// Until the third patch the Nut's actor placement row tested Vale's FLAG_VALE_NUT_CAUGHT rather
-// than FLAG_KOLIMA_FOREST_NUT_CAUGHT, so once Vale's Nut had been caught this one was never placed.
+// Until the third patch the Nut's actor placement row tested Vale's
+// FLAG_VALE_NUT_CAUGHT rather than FLAG_KOLIMA_FOREST_NUT_CAUGHT, so once
+// Vale's Nut had been caught this one was never placed.
 //
-// The scene's name, Glade, is ours, for what sets the scene apart. It is open grass and stumps
-// ringed by trees, with no cliff or river (places/kolima-forest-glade_cursed/map-0.png).
+// The scene's name, Glade, is ours, for what sets the scene apart. It is open
+// grass and stumps ringed by trees, with no cliff or river
+// (places/kolima-forest-glade_cursed/map-0.png).
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -29,22 +32,23 @@ extern Uint32         KolimaForestGladeExits[];
 extern ACTOR_PLACE    KolimaForestGladeActorPlacements[];
 extern CUE            KolimaForestGladeCues[];
 
-// Kolima Forest's actors, numbering the rows of KolimaForestGladeActorPlacements.
+// Kolima Forest's actors, numbering the rows of
+// KolimaForestGladeActorPlacements.
 typedef enum KOLIMA_FOREST_GLADE_ACTOR_ID
 {
-    // The three logs.
-    ACTOR_FIRST_LOG = ACTOR_FIRST_PLACED,
+    ACTOR_FIRST_LOG = ACTOR_FIRST_PLACED, // The three logs.
     // The Nut that floats until Catch pulls it in.
     ACTOR_NUT       = ACTOR_FIRST_LOG + 3
 } KOLIMA_FOREST_GLADE_ACTOR_ID;
 
-// How far the curse tints the glade until it is lifted: green and blue lose 1 / GLADE_CURSE_DIVISOR
-// of themselves (scKolimaPaletteCurse).
+// How far the curse tints the glade until it is lifted: green and blue lose 1 /
+// GLADE_CURSE_DIVISOR of themselves (scKolimaPaletteCurse).
 #define GLADE_CURSE_DIVISOR 11
 
 #include "shared/pushed_actor.c"
 
-// Where the party enters, from SceneIdKolimaForestEntrance and SceneIdKolimaForestCliff.
+// Where the party enters, from SceneIdKolimaForestEntrance and
+// SceneIdKolimaForestCliff.
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return KolimaForestGladeEntrances;
@@ -55,7 +59,8 @@ const SCENE_EXIT_REGION *scGetExitRegions(void)
     return 0;
 }
 
-// The ways on into the forest (SceneIdKolimaForestCliff) and back (SceneIdKolimaForestEntrance).
+// The ways on into the forest (SceneIdKolimaForestCliff) and back
+// (SceneIdKolimaForestEntrance).
 const Uint32 *scGetExits(void)
 {
     return KolimaForestGladeExits;
@@ -67,8 +72,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return KolimaForestGladeActorPlacements;
 }
 
-// In Kolima Forest (SceneIdKolimaForestGlade), walking into a log rolls it ahead until something
-// stops it.
+// In Kolima Forest (SceneIdKolimaForestGlade), walking into a log rolls it
+// ahead until something stops it.
 static void scKolimaForestGladePushLog(void)
 {
     PUSHED_ACTOR_PROBE result;
@@ -78,8 +83,8 @@ static void scKolimaForestGladePushLog(void)
     fdScriptEnd();
 }
 
-// In Kolima Forest (SceneIdKolimaForestGlade), Catch on the floating Nut makes it vanish, and the
-// party finds a Nut.
+// In Kolima Forest (SceneIdKolimaForestGlade), Catch on the floating Nut makes
+// it vanish, and the party finds a Nut.
 static void scKolimaForestGladeCatchNut(void)
 {
     scCatchNut(ACTOR_NUT, FLAG_KOLIMA_FOREST_NUT_CAUGHT);
@@ -162,7 +167,9 @@ ACTOR_PLACE KolimaForestGladeActorPlacements[] = {
 
 CUE KolimaForestGladeCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_FOREST_GLADE_TO_KOLIMA_FOREST_CLIFF},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, KOLIMA_FOREST_GLADE_TO_KOLIMA_FOREST_ENTRANCE},
+    {CUE_EXIT,
+     2, CONDITION_ALWAYS,
+     KOLIMA_FOREST_GLADE_TO_KOLIMA_FOREST_ENTRANCE},
     {CUE_STEP | STEP_CUE_FLAG_WALKING,
      10, CONDITION_ALWAYS,
      SCRIPT_REF(scKolimaForestGladePushLog)},
@@ -172,8 +179,8 @@ CUE KolimaForestGladeCues[] = {
     {CUE_TABLE_END},
 };
 
-// The healthy colours, kept by scKolimaPaletteSaveHealthy: the palette fade's 448 background and
-// sprite colours, in the array's first half.
+// The healthy colours, kept by scKolimaPaletteSaveHealthy: the palette fade's
+// 448 background and sprite colours, in the array's first half.
 Uint8 KolimaPaletteHealthy[1792] BSS_DATA ALIGNED(16);
 // The cursed colours, kept by scKolimaPaletteSaveCursed.
 Uint8                                     KolimaPaletteCursed[896] BSS_DATA;

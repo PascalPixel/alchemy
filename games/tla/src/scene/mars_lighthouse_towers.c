@@ -1,23 +1,28 @@
-// The Mars Lighthouse's four towers, one scene each in this overlay. Each is reached from the
-// central hall by its ledge in the rain and comes out on the beacon ledge where its element's flame
-// is lit. Every tower has white dragon heads on its walls whose flames knock Felix back, and white
-// urn torches that, once fire reaches them, send a fireball rolling.
+// The Mars Lighthouse's four towers, one scene each in this overlay. Each is
+// reached from the central hall by its ledge in the rain and comes out on the
+// beacon ledge where its element's flame is lit. Every tower has white dragon
+// heads on its walls whose flames knock Felix back, and white urn torches that,
+// once fire reaches them, send a fireball rolling.
 //
-// The Mars tower: Burst breaks its cracked walls. Stepping on a button in the lava sets a dragon
-// head sliding along the north wall until its flame lights an urn torch; Blaze at that torch
-// carries on to the one below, whose fireball cracks the centre wall for Burst. In its pipe room,
-// pipes pushed into line turn the fire from one dragon head to another until the way is clear.
+// The Mars tower: Burst breaks its cracked walls. Stepping on a button in the
+// lava sets a dragon head sliding along the north wall until its flame lights
+// an urn torch; Blaze at that torch carries on to the one below, whose fireball
+// cracks the centre wall for Burst. In its pipe room, pipes pushed into line
+// turn the fire from one dragon head to another until the way is clear.
 //
-// The Mercury tower: across black ice, frozen puddles and pushed pipes mend the pipeline until no
-// fire bursts from the pipes' ends; then Blaze lights a dragon head whose flame reaches an urn
-// torch, and its fireball melts the icebergs.
+// The Mercury tower: across black ice, frozen puddles and pushed pipes mend the
+// pipeline until no fire bursts from the pipes' ends; then Blaze lights a
+// dragon head whose flame reaches an urn torch, and its fireball melts the
+// icebergs.
 //
-// The Jupiter tower: Cyclone on its circles lifts the party from room to room, Move drops a block
-// to bridge a gap and pushes a white dragon statue into the flames of the big room, Reveal shows
-// stepping stones, and a hole drops the party back to the first hall.
+// The Jupiter tower: Cyclone on its circles lifts the party from room to room,
+// Move drops a block to bridge a gap and pushes a white dragon statue into the
+// flames of the big room, Reveal shows stepping stones, and a hole drops the
+// party back to the first hall.
 //
-// The Venus tower: gaps jumped and filled with stones Carry lifts, a robed statue pushed off a
-// ledge, a tightrope, and statues that hide dragon heads or the way on.
+// The Venus tower: gaps jumped and filled with stones Carry lifts, a robed
+// statue pushed off a ledge, a tightrope, and statues that hide dragon heads or
+// the way on.
 
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
 #define OWN_fdMapGridGetMetatileBehavior
@@ -47,7 +52,8 @@
 #define FLAG_WEST_WALL_BURST               0xa44
 #define FLAG_EAST_WALL_BURST               0xa45
 #define FLAG_CENTER_WALL_BURST             0xa46
-// The Mars tower's button, and the Mercury tower's two puddles, each held while in that tower.
+// The Mars tower's button, and the Mercury tower's two puddles, each held while
+// in that tower.
 #define FLAG_BUTTON_PRESSED                FLAG_SCENE_TEMP(0x20)
 #define FLAG_UPPER_PUDDLE_FROZEN           FLAG_SCENE_TEMP(0x20)
 #define FLAG_CENTER_PUDDLE_FROZEN          FLAG_SCENE_TEMP(0x21)
@@ -57,18 +63,20 @@
 #define FLAG_SAW_PIPELINE_MENDED           FLAG_AREA_TEMP(0x51)
 #define FLAG_BLOCK_DROPPED                 FLAG_AREA_TEMP(0x58)
 
-// The Jupiter tower's exit and entrance by its hole, which drops the party back to the tower's
-// first room.
+// The Jupiter tower's exit and entrance by its hole, which drops the party back
+// to the tower's first room.
 #define JUPITER_TOWER_THROUGH_HOLE         16
 
-// The Mercury tower's exit back into itself, and the entrance it lands at, once its pipeline is
-// first mended: the tower is loaded afresh and the torch the pipeline feeds flares up.
+// The Mercury tower's exit back into itself, and the entrance it lands at, once
+// its pipeline is first mended: the tower is loaded afresh and the torch the
+// pipeline feeds flares up.
 #define MERCURY_TOWER_PIPELINE_MENDED      9
 
-// The doorways inside the Mars and Mercury towers between two of their parts: each is an entrance,
-// and the exit of its number goes through it to the other. The Mars tower's join its first rooms,
-// by the lava and the button, to its pipe room; the Mercury tower's join its hall of pipes to the
-// room of the dragon head Blaze lights.
+// The doorways inside the Mars and Mercury towers between two of their parts:
+// each is an entrance, and the exit of its number goes through it to the other.
+// The Mars tower's join its first rooms, by the lava and the button, to its
+// pipe room; the Mercury tower's join its hall of pipes to the room of the
+// dragon head Blaze lights.
 enum
 {
     MARS_TOWER_FIRST_ROOMS_DOORWAY         = 2,
@@ -77,10 +85,11 @@ enum
     MERCURY_TOWER_DRAGON_HEAD_ROOM_DOORWAY = 3
 };
 
-// The Mercury tower's other doorways, paired the same way: the arch of its first room, where the
-// party comes in from the Mercury ledge, with the arch on the east side of the room of the dragon
-// head and the icebergs; and that room's west passage with the arch of its last room, where the
-// way out to the beacon ledge is.
+// The Mercury tower's other doorways, paired the same way: the arch of its
+// first room, where the party comes in from the Mercury ledge, with the arch on
+// the east side of the room of the dragon head and the icebergs; and that
+// room's west passage with the arch of its last room, where the way out to the
+// beacon ledge is.
 enum
 {
     MERCURY_TOWER_FIRST_ROOM_ARCH               = 4,
@@ -89,8 +98,9 @@ enum
     MERCURY_TOWER_LAST_ROOM_ARCH                = 7
 };
 
-// The Jupiter tower's Cyclone circles, by the exit each one's whirlwind takes, the number its
-// metatiles carry. A circle the party also lands on shares its number with that landing (below).
+// The Jupiter tower's Cyclone circles, by the exit each one's whirlwind takes,
+// the number its metatiles carry. A circle the party also lands on shares its
+// number with that landing (below).
 enum
 {
     CYCLONE_FROM_FIRST_HALL_WEST_CIRCLE        = 2,
@@ -108,9 +118,9 @@ enum
     CYCLONE_FROM_CARVED_DRAGON_CIRCLE          = 14
 };
 
-// The Jupiter tower's landings from Cyclone's whirlwinds, each where an exit of a Cyclone circle
-// sets the party down: most on the circle that takes it back, the rest in the big room of the white
-// dragon statue.
+// The Jupiter tower's landings from Cyclone's whirlwinds, each where an exit of
+// a Cyclone circle sets the party down: most on the circle that takes it back,
+// the rest in the big room of the white dragon statue.
 enum
 {
     JUPITER_TOWER_FIRST_HALL_WEST_CIRCLE       = 2,
@@ -131,22 +141,24 @@ enum
 // The step cues the towers' floors carry, each read in its own tower.
 enum
 {
-    // The Jupiter tower's hole under the great carved dragon.
-    STEP_CUE_HOLE          = 20,
-    // The Venus tower's ledge, where gaps are hopped or grey stones pushed; the gap Felix hops
-    // walking west from (38, 11); and the upper ledge before the robed statue.
+    STEP_CUE_HOLE          = 20, // The Jupiter tower's hole under the great
+                                 // carved dragon.
+    // The Venus tower's ledge, where gaps are hopped or grey stones pushed; the
+    // gap Felix hops walking west from (38, 11); and the upper ledge before the
+    // robed statue.
     STEP_CUE_LEDGE         = 30,
     STEP_CUE_WEST_GAP      = 31,
     STEP_CUE_STATUE_LEDGE  = 33,
-    // The Mars tower's floor round its two pipes, and its button in the lava room.
-    STEP_CUE_MARS_PIPES    = 30,
+    STEP_CUE_MARS_PIPES    = 30, // The Mars tower's floor round its two pipes,
+                                 // and its button in the lava room.
     STEP_CUE_BUTTON        = 33,
-    // The Mercury tower's black ice, and its floor round its three pipes.
-    STEP_CUE_BLACK_ICE     = 30,
+    STEP_CUE_BLACK_ICE     = 30, // The Mercury tower's black ice, and its floor
+                                 // round its three pipes.
     STEP_CUE_MERCURY_PIPES = 33
 };
 
-// The Mars tower's cracked walls, by the number their metatiles carry for Burst.
+// The Mars tower's cracked walls, by the number their metatiles carry for
+// Burst.
 enum
 {
     METATILE_WEST_WALL = 20,
@@ -154,11 +166,12 @@ enum
     METATILE_CENTER_WALL
 };
 
-// The Venus tower's doorways the party comes through from the small rooms between its halls: the
-// west and east doorways of the hall of the flame throwers and stones; the statue hall's west
-// doorway (the upper doorway, whose statue stands aside once moved) and east doorway; the statue
-// hall's south passage, from the lower hall; and the lower hall's doorway in its row of statues
-// (the lower doorway).
+// The Venus tower's doorways the party comes through from the small rooms
+// between its halls: the west and east doorways of the hall of the flame
+// throwers and stones; the statue hall's west doorway (the upper doorway, whose
+// statue stands aside once moved) and east doorway; the statue hall's south
+// passage, from the lower hall; and the lower hall's doorway in its row of
+// statues (the lower doorway).
 enum
 {
     VENUS_TOWER_HALL_WEST_DOORWAY         = 6,
@@ -169,9 +182,9 @@ enum
     VENUS_TOWER_LOWER_DOORWAY             = 15
 };
 
-// The Venus tower's two small rooms between its halls, west and east, each with an arch at its
-// north end, where the stairs down from the hall of the flame throwers come out, and a passage at
-// its south end to the statue hall.
+// The Venus tower's two small rooms between its halls, west and east, each with
+// an arch at its north end, where the stairs down from the hall of the flame
+// throwers come out, and a passage at its south end to the statue hall.
 enum
 {
     VENUS_TOWER_WEST_ROOM_ARCH          = 7,
@@ -180,37 +193,37 @@ enum
     VENUS_TOWER_EAST_ROOM_SOUTH_PASSAGE = 12
 };
 
-// The Mars tower. Its first rooms: the flame thrower the button sets moving, the torch its flame
-// lights (two actors, lit and unlit), the torch below it that shoots at the center wall, its glint
-// and fireball, and the unseen point at the wall's foot. Its pipe room: two pipes that can be
-// pushed, the four places its fire comes from, and a dragon statue.
+// The Mars tower. Its first rooms: the flame thrower the button sets moving,
+// the torch its flame lights (two actors, lit and unlit), the torch below it
+// that shoots at the center wall, its glint and fireball, and the unseen point
+// at the wall's foot. Its pipe room: two pipes that can be pushed, the four
+// places its fire comes from, and a dragon statue.
 enum
 {
     ACTOR_BUTTON_FLAME_THROWER = 8,
     ACTOR_MARS_TORCH           = 9,
     ACTOR_UNLIT_MARS_TORCH     = 10,
     ACTOR_WALL_TORCH           = 11,
-    // The glint that leaves the torch.
-    ACTOR_WALL_SPARKLE         = 12,
+    ACTOR_WALL_SPARKLE         = 12, // The glint that leaves the torch.
     // The fireball the glint sets rolling.
     ACTOR_WALL_FIREBALL        = 13,
     ACTOR_CENTER_WALL          = 14,
     ACTOR_MARS_PIPE_A          = 15,
     ACTOR_MARS_PIPE_B          = 16,
-    // Where the fire bursts out: unseen points at the pipes' open ends, or, once a pipe is pushed
-    // into line, the flame thrower it feeds.
-    ACTOR_PIPE_FLAME_A         = 18,
+    ACTOR_PIPE_FLAME_A         = 18, // Where the fire bursts out: unseen points
+                                     // at the pipes' open ends, or, once a pipe
+                                     // is pushed into line, the flame thrower
+                                     // it feeds.
     ACTOR_PIPE_FLAME_B,
-    // A dragon head seen from the side.
-    ACTOR_MARS_PIPE_A_FLAME_THROWER,
-    // A white dragon head.
-    ACTOR_MARS_PIPE_B_FLAME_THROWER,
+    ACTOR_MARS_PIPE_A_FLAME_THROWER, // A dragon head seen from the side.
+    ACTOR_MARS_PIPE_B_FLAME_THROWER, // A white dragon head.
     ACTOR_PIPE_STATUE
 };
 
-// The Mercury tower: three pushable pipes, two puddles for Frost, the unseen points at the pipes'
-// ends where the fire bursts out, the flame thrower Blaze lights, the torch the mended pipeline
-// lights (lit and unlit), and the torch that shoots at the icebergs, with its glint and fireball.
+// The Mercury tower: three pushable pipes, two puddles for Frost, the unseen
+// points at the pipes' ends where the fire bursts out, the flame thrower Blaze
+// lights, the torch the mended pipeline lights (lit and unlit), and the torch
+// that shoots at the icebergs, with its glint and fireball.
 enum
 {
     ACTOR_MERCURY_PIPE_A       = 8,
@@ -226,15 +239,14 @@ enum
     ACTOR_MERCURY_TORCH         = 17,
     ACTOR_UNLIT_MERCURY_TORCH   = 18,
     ACTOR_ICEBERG_TORCH         = 19,
-    // The glint that leaves the torch.
-    ACTOR_ICEBERG_SPARKLE       = 21,
+    ACTOR_ICEBERG_SPARKLE       = 21, // The glint that leaves the torch.
     // The fireball the glint sets rolling.
     ACTOR_ICEBERG_FIREBALL      = 22
 };
 
 // The Mars tower's pipe room's flame throwers, by their rows in
-// MarsLighthouseTowersMarsPipeFlameThrowers: the two pipes' open ends, then the dragon head each
-// pipe feeds once pushed into line.
+// MarsLighthouseTowersMarsPipeFlameThrowers: the two pipes' open ends, then the
+// dragon head each pipe feeds once pushed into line.
 enum
 {
     MARS_PIPE_A_END = 0,
@@ -243,8 +255,9 @@ enum
     MARS_PIPE_B_DRAGON_HEAD
 };
 
-// The Mercury tower's flame throwers, by their rows in MarsLighthouseTowersMercuryFlameThrowers:
-// the three open pipe ends the fire can spout from, then the dragon head Blaze lights.
+// The Mercury tower's flame throwers, by their rows in
+// MarsLighthouseTowersMercuryFlameThrowers: the three open pipe ends the fire
+// can spout from, then the dragon head Blaze lights.
 enum
 {
     MERCURY_PIPE_END_A = 0,
@@ -253,9 +266,9 @@ enum
     MERCURY_DRAGON_HEAD
 };
 
-// The Jupiter tower: its flame throwers, the purple block Move drops into the gap, the white dragon
-// statue Move pushes into the flames, and the torch above the great carved dragon, with its glint
-// and fireball.
+// The Jupiter tower: its flame throwers, the purple block Move drops into the
+// gap, the white dragon statue Move pushes into the flames, and the torch above
+// the great carved dragon, with its glint and fireball.
 enum
 {
     ACTOR_JUPITER_FLAME_THROWER_A = 8,
@@ -266,12 +279,14 @@ enum
     ACTOR_UPPER_FLAME_THROWER = 13,
     ACTOR_DROP_TORCH          = 14,
     ACTOR_DROP_SPARKLE        = 15, // the glint that leaves the torch
-    ACTOR_DROP_FIREBALL       = 16  // the fireball that drops where the glint stops
+    ACTOR_DROP_FIREBALL       = 16  // the fireball that drops where the glint
+                                    // stops
 };
 
-// The Venus tower: the tightrope's posts, the three stones Carry lifts, its flame throwers, the
-// robed stone statue pushed off the ledge, the statues before the two doorways, which stand aside
-// once moved, the five that hide flame throwers, and those three hidden flame throwers.
+// The Venus tower: the tightrope's posts, the three stones Carry lifts, its
+// flame throwers, the robed stone statue pushed off the ledge, the statues
+// before the two doorways, which stand aside once moved, the five that hide
+// flame throwers, and those three hidden flame throwers.
 enum
 {
     ACTOR_TIGHTROPE_NEAR_POST   = 8,
@@ -315,73 +330,77 @@ struct EFFECT_OPTIONS;
 struct LIGHT_OAM;
 
 extern Sint16 SlideOnIceSteerAngles[];
-// The first of SlideOnIceSteerAngles' second row, which keeps only the four straight headings: the
-// first row has an entry for each of the sixteen combinations of the pad's four direction keys.
+// The first of SlideOnIceSteerAngles' second row, which keeps only the four
+// straight headings: the first row has an entry for each of the sixteen
+// combinations of the pad's four direction keys.
 #define STEER_STRAIGHT_ROW 16
 
-void          scMarsLighthouseTowersMeltPuddle(Sint32 id);
+void scMarsLighthouseTowersMeltPuddle(Sint32 id);
 
-void          scLeaderSetSlideStopped(Sint32 value);
+void scLeaderSetSlideStopped(Sint32 value);
 
-void          scFlameThrowersCreate(void);
+void scFlameThrowersCreate(void);
 
-void          scFlameThrowersReleaseFlame(void);
+void scFlameThrowersReleaseFlame(void);
 
-void          scFlameThrowerSetPuffsOffScreen(Sint32 index, Sint16 value);
+void scFlameThrowerSetPuffsOffScreen(Sint32 index, Sint16 value);
 
-void          scCrackedTileDropIn(void);
+void scCrackedTileDropIn(void);
 
-Bool          scPushTargetFillRectangle(Sint32 id);
+Bool scPushTargetFillRectangle(Sint32 id);
 
-void          scLightSpritesInitPathGlows(void);
+void scLightSpritesInitPathGlows(void);
 
-void          scLightSpritesAdd(Sint32 id, Sint32 value);
+void scLightSpritesAdd(Sint32 id, Sint32 value);
 
-void          scLightSpritesSetPriority(Sint32 value);
+void scLightSpritesSetPriority(Sint32 value);
 
-void          scMarsLighthouseTowersShootFireballAtIcebergs(void);
+void scMarsLighthouseTowersShootFireballAtIcebergs(void);
 
-void          scMarsLighthouseTowersDropFireball(void);
+void scMarsLighthouseTowersDropFireball(void);
 
-void          scWhirlwindUpdate(ACTOR *self);
+void scWhirlwindUpdate(ACTOR *self);
 
-void          scFieldEffectSpawn(Sint32                x,
-                                 Sint32                y,
-                                 Sint32                z,
-                                 Sint32                velocityX,
-                                 Sint32                velocityY,
-                                 Sint32                velocityZ,
-                                 Uint32                flags,
-                                 const EFFECT_OPTIONS *options);
+void scFieldEffectSpawn(Sint32                x,
+                        Sint32                y,
+                        Sint32                z,
+                        Sint32                velocityX,
+                        Sint32                velocityY,
+                        Sint32                velocityZ,
+                        Uint32                flags,
+                        const EFFECT_OPTIONS *options);
 
-Bool          fdActorIsTouching(ACTOR *a, ACTOR *b);
-Bool          fdActorIsBeside(ACTOR *a, ACTOR *b);
-void          scFlameUpdateForward(ACTOR *actor);
+Bool fdActorIsTouching(ACTOR *a, ACTOR *b);
+Bool fdActorIsBeside(ACTOR *a, ACTOR *b);
+void scFlameUpdateForward(ACTOR *actor);
 
-void          scFlameUpdateSideways(ACTOR *actor);
+void scFlameUpdateSideways(ACTOR *actor);
 
-void          scFlameThrowerSendForward(Sint32 *pos, Sint32 speed, Sint32 offScreen);
-void          scFlameThrowerSendBackward(Sint32 *pos, Sint32 speed, Sint32 offScreen);
-void          scFlameThrowerSendEast(Sint32 *pos, Sint32 speed, Sint32 offScreen);
-void          scFlameThrowerSendWest(Sint32 *pos, Sint32 speed, Sint32 offScreen);
-void          scFlameThrowersPuff(void);
+void scFlameThrowerSendForward(Sint32 *pos, Sint32 speed, Sint32 offScreen);
+void scFlameThrowerSendBackward(Sint32 *pos, Sint32 speed, Sint32 offScreen);
+void scFlameThrowerSendEast(Sint32 *pos, Sint32 speed, Sint32 offScreen);
+void scFlameThrowerSendWest(Sint32 *pos, Sint32 speed, Sint32 offScreen);
+void scFlameThrowersPuff(void);
 
-extern Uint32 MarsLighthouseTowersMercuryFlameThrowerRoute[];
+extern Uint32          MarsLighthouseTowersMercuryFlameThrowerRoute[];
 
-void          gmPartyTakeFallDamage(void);
+void                   gmPartyTakeFallDamage(void);
 
-void          scLeaderCenterInMetatile(void);
+void                   scLeaderCenterInMetatile(void);
 
-// 0 when two spheres overlap, else -1 (fdCheckSpheresOverlap, through the overlay's own import
-// row).
-Sint32
-syImportFieldCheckSpheresOverlap(Sint32 *a, Sint32 radiusA, struct POSITION *b, Sint32 radiusB);
+// 0 when two spheres overlap, else -1 (fdCheckSpheresOverlap, through the
+// overlay's own import row).
+Sint32                 syImportFieldCheckSpheresOverlap(Sint32          *a,
+                                                        Sint32           radiusA,
+                                                        struct POSITION *b,
+                                                        Sint32           radiusB);
 
-Sint32 WhirlwindRiding            BSS_DATA;
-Uint16                            PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colours; it is copied whole, with the unlit colours after them.
-Uint16                            PaletteCycleUnlitPalette[2] BSS_DATA;
-Uint16                            PaletteCycleUnlitColors[14] BSS_DATA;
+Sint32 WhirlwindRiding BSS_DATA;
+Uint16                 PaletteCycleColors[16] BSS_DATA;
+// Palette 13's first two colours; it is copied whole, with the unlit colours
+// after them.
+Uint16                 PaletteCycleUnlitPalette[2] BSS_DATA;
+Uint16                 PaletteCycleUnlitColors[14] BSS_DATA;
 METATILE_TARGET CrackedTiles      BSS_DATA;
 volatile Sint16 SlideOnIceStopped BSS_DATA;
 Sint16 LightSpriteTile BSS_DATA   ALIGNED(4);
@@ -392,24 +411,31 @@ Sint16 LightSpritesLarge          BSS_DATA;
 Sint16 LightSpritePriority        BSS_DATA;
 
 // Whether two spheres overlap (fdCheckSpheresOverlap), from a script.
-static inline Sint32
-scScriptCheckSpheresOverlap(Sint32 *a, Sint32 radiusA, Sint32 *b, Sint32 radiusB)
+static inline Sint32              scScriptCheckSpheresOverlap(Sint32 *a,
+                                                              Sint32  radiusA,
+                                                              Sint32 *b,
+                                                              Sint32  radiusB)
 {
-    return syImportFieldCheckSpheresOverlap(a, radiusA, (struct POSITION *)b, radiusB);
+    return syImportFieldCheckSpheresOverlap(
+        a, radiusA, (struct POSITION *)b, radiusB);
 }
 
-void fdLeaderStopIfPending(void);
-void fdActorSteerByPad(ACTOR *actor);
-void scMapGridFillCollisionRectangle(
-    Sint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 collisionCode);
-ACTOR                *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind);
+void   fdLeaderStopIfPending(void);
+void   fdActorSteerByPad(ACTOR *actor);
+void   scMapGridFillCollisionRectangle(Sint32 layer,
+                                       Sint32 x,
+                                       Sint32 z,
+                                       Uint32 width,
+                                       Uint32 height,
+                                       Sint32 collisionCode);
+ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind);
 
-void                  scActorStopAtPushTarget(ACTOR *actor);
+void   scActorStopAtPushTarget(ACTOR *actor);
 
-void                  scMarsLighthouseTowersMeltIcebergs(void);
-// Declared here as returning an Sint32, as this overlay reads it; the field's definition returns a
-// Uint8.
-Sint32                fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+void   scMarsLighthouseTowersMeltIcebergs(void);
+// Declared here as returning an Sint32, as this overlay reads it; the field's
+// definition returns a Uint8.
+Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -454,10 +480,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return MarsLighthouseTowersPlacements;
 }
 
-// Nothing visible happens yet when Felix casts Blaze at the lit urn torch of the Mars tower or the
-// Mercury tower; the game only makes this cast's jet the faster, longer one (BLAZE_LONG_SPRAY), so
-// that it carries past the torch to the torch or dragon head beyond. Each cast starts with the
-// field state's `blazeLongSpray` clear.
+// Nothing visible happens yet when Felix casts Blaze at the lit urn torch of
+// the Mars tower or the Mercury tower; the game only makes this cast's jet the
+// faster, longer one (BLAZE_LONG_SPRAY), so that it carries past the torch to
+// the torch or dragon head beyond. Each cast starts with the field state's
+// `blazeLongSpray` clear.
 void scMarsLighthouseTowersStartBlazeOnTorch(void)
 {
     FIELD_STATE *state    = RamHeapSlots->fieldState;
@@ -465,9 +492,10 @@ void scMarsLighthouseTowersStartBlazeOnTorch(void)
     state->blazeLongSpray = 1;
 }
 
-// Walking east or west at one of the gaps along the ledge in the Venus tower's first hall
-// (metatiles (37, 8), (39, 8), (42, 8) and (44, 8)), Felix hops across it, unless one of the grey
-// stones stands in his way, which he pushes instead.
+// Walking east or west at one of the gaps along the ledge in the Venus tower's
+// first hall (metatiles (37, 8), (39, 8), (42, 8) and (44, 8)), Felix hops
+// across it, unless one of the grey stones stands in his way, which he pushes
+// instead.
 void scMarsLighthouseTowersJumpGapOrPushStone(void)
 {
     ACTOR *actor  = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -483,13 +511,16 @@ void scMarsLighthouseTowersJumpGapOrPushStone(void)
         else
             x++;
         actor = fdActorGet(ACTOR_FIRST_STONE);
-        if (FIELD_METATILE(actor->x.fixed) != x || FIELD_METATILE(actor->z.fixed) != z)
+        if (FIELD_METATILE(actor->x.fixed) != x
+            || FIELD_METATILE(actor->z.fixed) != z)
         {
             actor = fdActorGet(ACTOR_SECOND_STONE);
-            if (FIELD_METATILE(actor->x.fixed) != x || FIELD_METATILE(actor->z.fixed) != z)
+            if (FIELD_METATILE(actor->x.fixed) != x
+                || FIELD_METATILE(actor->z.fixed) != z)
             {
                 actor = fdActorGet(ACTOR_THIRD_STONE);
-                if (FIELD_METATILE(actor->x.fixed) != x || FIELD_METATILE(actor->z.fixed) != z)
+                if (FIELD_METATILE(actor->x.fixed) != x
+                    || FIELD_METATILE(actor->z.fixed) != z)
                 {
                     fdTryJumpForward();
                     return;
@@ -501,8 +532,8 @@ void scMarsLighthouseTowersJumpGapOrPushStone(void)
         fdLeaderPushObjectAhead();
 }
 
-// Walking west from metatile (38, 11) in the Venus tower's first hall, Felix hops across the gap
-// before him.
+// Walking west from metatile (38, 11) in the Venus tower's first hall, Felix
+// hops across the gap before him.
 void scMarsLighthouseTowersJumpGap(void)
 {
     fdTryJumpForward();
@@ -510,17 +541,17 @@ void scMarsLighthouseTowersJumpGap(void)
 
 #if MARS_LIGHTHOUSE_LEDGE_PUSH_BLOCKED_BY_STONE
 
-// Walking into a grey stone on metatile (38, 11) of the Venus tower's first hall, Felix pushes it
-// along the ledge; in every edition but the Japanese it moves only while no other stone stands
-// beyond it.
+// Walking into a grey stone on metatile (38, 11) of the Venus tower's first
+// hall, Felix pushes it along the ledge; in every edition but the Japanese it
+// moves only while no other stone stands beyond it.
 void scMarsLighthouseTowersPushStoneAlongLedge(void)
 {
     Sint32 pos[3];
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32 angle = FACING_INDEX(actor->facing);
 
-    // The facing rounded to the nearest of east, south, west and north: two sixteenths on, whole
-    // quarters kept, and back from sixteenths to a facing.
+    // The facing rounded to the nearest of east, south, west and north: two
+    // sixteenths on, whole quarters kept, and back from sixteenths to a facing.
     angle        = FACING_FROM_INDEX((angle + 2) & 0xc);
     pos[0]       = actor->x.fixed;
     pos[1]       = (actor->y.fixed + toFIXED(4)) & ~(toFIXED(8) - 1);
@@ -541,8 +572,8 @@ void scMarsLighthouseTowersPushStoneAlongLedge(void)
 
 #else
 
-// Walking into a grey stone on metatile (38, 11) of the Venus tower's first hall, Felix pushes it
-// along the ledge.
+// Walking into a grey stone on metatile (38, 11) of the Venus tower's first
+// hall, Felix pushes it along the ledge.
 void scMarsLighthouseTowersPushStoneAlongLedge(void)
 {
     fdLeaderPushObjectAhead();
@@ -552,9 +583,10 @@ void scMarsLighthouseTowersPushStoneAlongLedge(void)
 
 extern Sint16 MarsLighthouseTowersStatueFlameThrowers[];
 
-// Felix Moves the robed statue on the Venus tower's upper ledge: once it reaches the ledge's east
-// end (metatile column 50), it drops off to the floor below, where it stays.
-void          scMarsLighthouseTowersMoveVenusStatueOffLedge(Sint32 unused, Sint32 id)
+// Felix Moves the robed statue on the Venus tower's upper ledge: once it
+// reaches the ledge's east end (metatile column 50), it drops off to the floor
+// below, where it stays.
+void scMarsLighthouseTowersMoveVenusStatueOffLedge(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -565,9 +597,9 @@ void          scMarsLighthouseTowersMoveVenusStatueOffLedge(Sint32 unused, Sint3
     }
 }
 
-// Walking east into the robed statue on the Venus tower's upper ledge (from metatile (48, 19)),
-// Felix pushes it; once it reaches the ledge's east end (metatile column 50), it drops off to the
-// floor below, where it stays.
+// Walking east into the robed statue on the Venus tower's upper ledge (from
+// metatile (48, 19)), Felix pushes it; once it reaches the ledge's east end
+// (metatile column 50), it drops off to the floor below, where it stays.
 void scMarsLighthouseTowersPushVenusStatueOffLedge(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_PUSHED_STATUE);
@@ -580,41 +612,46 @@ void scMarsLighthouseTowersPushVenusStatueOffLedge(void)
     }
 }
 
-// Nothing visible happens as a push or Move of the first grey stone starts; the game frees it from
-// the ground's height so that it can slide over the gaps.
+// Nothing visible happens as a push or Move of the first grey stone starts; the
+// game frees it from the ground's height so that it can slide over the gaps.
 void scMarsLighthouseTowersStartMovingStone(Sint32 unused, Sint32 id)
 {
     if (id == ACTOR_FIRST_STONE)
         fdActorGet(ACTOR_FIRST_STONE)->motionFlags = 0;
 }
 
-// When a push or Move ends, the robed statue drops if it is at the ledge's end, and the first grey
-// stone settles back onto the ground (in every edition but the Japanese, into a gap it fills, which
-// Felix can then walk over).
+// When a push or Move ends, the robed statue drops if it is at the ledge's end,
+// and the first grey stone settles back onto the ground (in every edition but
+// the Japanese, into a gap it fills, which Felix can then walk over).
 void scMarsLighthouseTowersStopMovingStone(Sint32 unused, Sint32 id)
 {
     if (id == ACTOR_PUSHED_STATUE)
     {
-        scMarsLighthouseTowersMoveVenusStatueOffLedge(unused, ACTOR_PUSHED_STATUE);
+        scMarsLighthouseTowersMoveVenusStatueOffLedge(unused,
+                                                      ACTOR_PUSHED_STATUE);
     }
     else if (id == ACTOR_FIRST_STONE)
     {
-        fdActorGet(ACTOR_FIRST_STONE)->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+        fdActorGet(ACTOR_FIRST_STONE)->motionFlags =
+            ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
 #if MARS_LIGHTHOUSE_FILLED_GAPS_BECOME_FLOOR
         scMarsLighthouseTowersFillGapsWithStones();
 #endif
     }
 }
 
-// Felix Moves one of the five trap statues of the Venus tower: as it slides aside, a dragon head
-// that was hidden behind it shows and breathes fire.
+// Felix Moves one of the five trap statues of the Venus tower: as it slides
+// aside, a dragon head that was hidden behind it shows and breathes fire.
 void scMarsLighthouseTowersUncoverFlameThrower(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
     Sint32 flameThrower;
 
-    flameThrower = MarsLighthouseTowersStatueFlameThrowers[id - ACTOR_TRAP_STATUE_A];
-    fdActorSetPosFX(flameThrower, toFIXED(actor->homeX), (toFIXED(actor->homeZ)) - toFIXED(8));
+    flameThrower =
+        MarsLighthouseTowersStatueFlameThrowers[id - ACTOR_TRAP_STATUE_A];
+    fdActorSetPosFX(flameThrower,
+                    toFIXED(actor->homeX),
+                    (toFIXED(actor->homeZ)) - toFIXED(8));
 }
 
 // Moved back to where it stood, a trap statue hides its dragon head again.
@@ -624,18 +661,20 @@ void scMarsLighthouseTowersCoverFlameThrower(Sint32 unused, Sint32 id)
     FIXED  x;
     Sint32 flameThrower;
 
-    x            = actor->x.fixed;
-    flameThrower = MarsLighthouseTowersStatueFlameThrowers[id - ACTOR_TRAP_STATUE_A];
-    // The timer shares its halfword with homeX, which nothing changes as a standing statue is
-    // Moved, so it still holds where the statue was placed, in pixels: back in its own metatile
-    // column, the statue hides its dragon head again.
+    x = actor->x.fixed;
+    flameThrower =
+        MarsLighthouseTowersStatueFlameThrowers[id - ACTOR_TRAP_STATUE_A];
+    // The timer shares its halfword with homeX, which nothing changes as a
+    // standing statue is Moved, so it still holds where the statue was placed,
+    // in pixels: back in its own metatile column, the statue hides its dragon
+    // head again.
     if (FIELD_METATILE(x) == actor->timer >> 4)
         fdActorSetPos(flameThrower, 0, 0);
 }
 
 #if MARS_LIGHTHOUSE_FILLED_GAPS_BECOME_FLOOR
-// In every edition but the Japanese: the gaps at metatiles (38, 8) and (43, 8), and (47, 8) for the
-// first stone, are floor wherever a stone fills them.
+// In every edition but the Japanese: the gaps at metatiles (38, 8) and (43, 8),
+// and (47, 8) for the first stone, are floor wherever a stone fills them.
 void scMarsLighthouseTowersFillGapsWithStones(void)
 {
     ACTOR *actor;
@@ -670,8 +709,8 @@ void scMarsLighthouseTowersFillGapsWithStones(void)
 }
 #endif
 
-// Where the two pipes stand decides which of the pipe room's dragon heads breathe fire and which
-// pipe ends spout it.
+// Where the two pipes stand decides which of the pipe room's dragon heads
+// breathe fire and which pipe ends spout it.
 void scMarsLighthouseTowersRouteFireThroughPipes(void)
 {
     if (FIELD_METATILE(fdActorGet(ACTOR_MARS_PIPE_A)->z.fixed) == 14)
@@ -696,10 +735,12 @@ void scMarsLighthouseTowersRouteFireThroughPipes(void)
     }
 }
 
-// Walking into one of the two pipes in the Mars tower's pipe room (the metatiles round them, (7,
-// 12) to (10, 16) and (4, 20) to (7, 23)), Felix pushes it along, and the fire takes its new way: a
-// pipe pushed into line feeds a dragon head, and one pushed out of line leaves its fire spouting
-// from the open end.
+// Walking into one of the two pipes in the Mars tower's pipe room (the
+// metatiles round them, (7,
+// 12) to (10, 16) and (4, 20) to (7, 23)), Felix pushes it along, and the fire
+//     takes its new way: a
+// pipe pushed into line feeds a dragon head, and one pushed out of line leaves
+// its fire spouting from the open end.
 void scMarsLighthouseTowersPushPipe(void)
 {
     PUSH_TARGET box;
@@ -711,34 +752,46 @@ void scMarsLighthouseTowersPushPipe(void)
     }
 }
 
-// Defines what Burst does to a cracked wall: it breaks open, drawn from the spare metatiles at x
-// wallX on the ground layer and upperX on the upper layer, row 50, and its flag is set.
-#define DEFINE_BURST_WALL(name, wallX, upperX, flag)                                               \
-    void name(Sint32 phase, Sint32 unused)                                                         \
-    {                                                                                              \
-        if (phase == 1)                                                                            \
-        {                                                                                          \
-            fdMapGridCopyMetatiles(29, 56, 3, 4, wallX, 50);                                       \
-            fdMapGridCopyMetatilesLayered(93, 56, 3, 4, upperX, 50);                               \
-            fdScriptSetFlag(flag);                                                                 \
-        }                                                                                          \
+// Defines what Burst does to a cracked wall: it breaks open, drawn from the
+// spare metatiles at x wallX on the ground layer and upperX on the upper layer,
+// row 50, and its flag is set.
+#define DEFINE_BURST_WALL(name, wallX, upperX, flag)                           \
+    void name(Sint32 phase, Sint32 unused)                                     \
+    {                                                                          \
+        if (phase == 1)                                                        \
+        {                                                                      \
+            fdMapGridCopyMetatiles(29, 56, 3, 4, wallX, 50);                   \
+            fdMapGridCopyMetatilesLayered(93, 56, 3, 4, upperX, 50);           \
+            fdScriptSetFlag(flag);                                             \
+        }                                                                      \
     }
 
-// Felix casts Burst on the cracked west wall at the start of the Mars tower (metatile (11, 52)):
-// the wall breaks open, and stays broken.
-DEFINE_BURST_WALL(scMarsLighthouseTowersBurstWestWall, 10, 74, FLAG_WEST_WALL_BURST)
+// Felix casts Burst on the cracked west wall at the start of the Mars tower
+// (metatile (11, 52)): the wall breaks open, and stays broken.
+DEFINE_BURST_WALL(scMarsLighthouseTowersBurstWestWall,
+                  10,
+                  74,
+                  FLAG_WEST_WALL_BURST)
 
-// Felix casts Burst on the cracked east wall at the start of the Mars tower (metatile (19, 52)):
-// the wall breaks open, and stays broken.
-DEFINE_BURST_WALL(scMarsLighthouseTowersBurstEastWall, 18, 82, FLAG_EAST_WALL_BURST)
+// Felix casts Burst on the cracked east wall at the start of the Mars tower
+// (metatile (19, 52)): the wall breaks open, and stays broken.
+DEFINE_BURST_WALL(scMarsLighthouseTowersBurstEastWall,
+                  18,
+                  82,
+                  FLAG_EAST_WALL_BURST)
 
-// Felix casts Burst on the centre wall at the start of the Mars tower, once the urn torch's
-// fireball has cracked it (metatile (15, 52)): the wall breaks open, and stays broken.
-DEFINE_BURST_WALL(scMarsLighthouseTowersBurstCenterWall, 14, 78, FLAG_CENTER_WALL_BURST)
+// Felix casts Burst on the centre wall at the start of the Mars tower, once the
+// urn torch's fireball has cracked it (metatile (15, 52)): the wall breaks
+// open, and stays broken.
+DEFINE_BURST_WALL(scMarsLighthouseTowersBurstCenterWall,
+                  14,
+                  78,
+                  FLAG_CENTER_WALL_BURST)
 
-// Felix steps on the button in the corner of the lava room of the Mars tower (metatile (6, 36)):
-// with a click, the dragon head on the north wall starts sliding east and west along it, breathing
-// fire down at the lava, until its flame lights the urn torch.
+// Felix steps on the button in the corner of the lava room of the Mars tower
+// (metatile (6, 36)): with a click, the dragon head on the north wall starts
+// sliding east and west along it, breathing fire down at the lava, until its
+// flame lights the urn torch.
 void scMarsLighthouseTowersPressButton(void)
 {
     fdScriptPlaySound(SE_BUTTON_PRESS);
@@ -746,8 +799,8 @@ void scMarsLighthouseTowersPressButton(void)
     fdScriptSetFlag(FLAG_BUTTON_PRESSED);
 }
 
-// The sliding dragon head's flame reaches the unlit urn torch in the Mars tower, which flares up
-// with a whoosh and stays lit from now on.
+// The sliding dragon head's flame reaches the unlit urn torch in the Mars
+// tower, which flares up with a whoosh and stays lit from now on.
 void scMarsLighthouseTowersLightTorch(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_MARS_TORCH);
@@ -758,8 +811,8 @@ void scMarsLighthouseTowersLightTorch(void)
     fdScriptPlaySound(SE_WHOOSH);
 }
 
-// Felix's long Blaze from the lit urn torch in the Mars tower reaches the torch below it, which
-// sends a fireball rolling south toward the centre wall.
+// Felix's long Blaze from the lit urn torch in the Mars tower reaches the torch
+// below it, which sends a fireball rolling south toward the centre wall.
 void scMarsLighthouseTowersBlazeTorch(void)
 {
     scMarsLighthouseTowersShootFireballAtWall();
@@ -771,10 +824,11 @@ extern Uint32 MarsLighthouseTowersLateRubbleScript[];
 // The pieces of wall scMarsLighthouseTowersScatterRubble throws.
 #define RUBBLE_PIECES 12
 
-// Twelve green pieces of wall burst from an actor, fly up and bounce away down over the lava, then
-// flicker out: as the Mars tower's fireball cracks the centre wall
-// (scMarsLighthouseTowersCrackCenterWall). Each piece flickers out after DebrisScript's wait or, at
-// random, two ticks later (MarsLighthouseTowersLateRubbleScript).
+// Twelve green pieces of wall burst from an actor, fly up and bounce away down
+// over the lava, then flicker out: as the Mars tower's fireball cracks the
+// centre wall (scMarsLighthouseTowersCrackCenterWall). Each piece flickers out
+// after DebrisScript's wait or, at random, two ticks later
+// (MarsLighthouseTowersLateRubbleScript).
 void scMarsLighthouseTowersScatterRubble(Sint32 id)
 {
     ACTOR *origin = fdActorGet(id);
@@ -786,8 +840,10 @@ void scMarsLighthouseTowersScatterRubble(Sint32 id)
         FIXED  x     = origin->x.fixed + (east << 4) - (syRandom() << 4);
         Sint32 up    = syRandom();
         Sint32 south = syRandom();
-        ACTOR *actor = scFieldActorCreate(
-            SPRITE_ROUND_BOULDER, x, (up << 3) + origin->y.fixed, (south << 4) + origin->z.fixed);
+        ACTOR *actor = scFieldActorCreate(SPRITE_ROUND_BOULDER,
+                                          x,
+                                          (up << 3) + origin->y.fixed,
+                                          (south << 4) + origin->z.fixed);
 
         if (actor != NULL)
         {
@@ -817,8 +873,8 @@ void scMarsLighthouseTowersScatterRubble(Sint32 id)
     }
 }
 
-// The camera follows the fireball from the Mars tower's lower torch south to the centre wall and
-// holds there for two seconds.
+// The camera follows the fireball from the Mars tower's lower torch south to
+// the centre wall and holds there for two seconds.
 void scMarsLighthouseTowersWatchFireballCrackWall(void)
 {
     FieldStateWork->psynergy = 0;
@@ -837,9 +893,9 @@ void scMarsLighthouseTowersWatchFireballCrackWall(void)
     fdScriptEnd();
 }
 
-// The fireball cracks the Mars tower's centre wall, ready for Burst, with pieces of wall flying,
-// unless Burst has broken it already. On entering the tower, already cracked, it is drawn cracked
-// without them.
+// The fireball cracks the Mars tower's centre wall, ready for Burst, with
+// pieces of wall flying, unless Burst has broken it already. On entering the
+// tower, already cracked, it is drawn cracked without them.
 void scMarsLighthouseTowersCrackCenterWall(Sint32 byFireball)
 {
     if (!fdScriptGetFlag(FLAG_CENTER_WALL_BURST))
@@ -852,106 +908,113 @@ void scMarsLighthouseTowersCrackCenterWall(Sint32 byFireball)
     }
 }
 
-// Felix casts Cyclone on the west circle of the Jupiter tower's first hall (metatile (3, 57)): a
-// whirlwind lifts the party spinning and sets them down on the circle of the small room at the foot
-// of the long corridor. Each circle of the Jupiter tower has its own exit, of the number its
-// metatiles carry.
+// Felix casts Cyclone on the west circle of the Jupiter tower's first hall
+// (metatile (3, 57)): a whirlwind lifts the party spinning and sets them down
+// on the circle of the small room at the foot of the long corridor. Each circle
+// of the Jupiter tower has its own exit, of the number its metatiles carry.
 void scMarsLighthouseTowersCycloneOnFirstHallWestCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_FIRST_HALL_WEST_CIRCLE);
 }
 
-// Felix casts Cyclone on the circle of the small room at the foot of the long corridor (metatile
-// (34, 16)): a whirlwind lifts the party spinning and sets them down on the west circle of the
-// first hall.
+// Felix casts Cyclone on the circle of the small room at the foot of the long
+// corridor (metatile (34, 16)): a whirlwind lifts the party spinning and sets
+// them down on the west circle of the first hall.
 void scMarsLighthouseTowersCycloneOnCorridorFootCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_CORRIDOR_FOOT_CIRCLE);
 }
 
-// Felix casts Cyclone on the east circle of the Jupiter tower's first hall (metatile (21, 57)): a
-// whirlwind lifts the party spinning and sets them down on the first circle of the narrow room.
+// Felix casts Cyclone on the east circle of the Jupiter tower's first hall
+// (metatile (21, 57)): a whirlwind lifts the party spinning and sets them down
+// on the first circle of the narrow room.
 void scMarsLighthouseTowersCycloneOnFirstHallEastCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_FIRST_HALL_EAST_CIRCLE);
 }
 
-// Felix casts Cyclone on the first circle of the narrow room (metatile (41, 40)): a whirlwind lifts
-// the party spinning and sets them down on the east circle of the first hall.
+// Felix casts Cyclone on the first circle of the narrow room (metatile (41,
+// 40)): a whirlwind lifts the party spinning and sets them down on the east
+// circle of the first hall.
 void scMarsLighthouseTowersCycloneOnNarrowRoomFirstCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_NARROW_ROOM_FIRST_CIRCLE);
 }
 
-// Felix casts Cyclone on the east circle at the head of the long corridor (metatile (37, 5)): a
-// whirlwind lifts the party spinning and sets them down in the south-west of the big room of the
-// white dragon statue.
+// Felix casts Cyclone on the east circle at the head of the long corridor
+// (metatile (37, 5)): a whirlwind lifts the party spinning and sets them down
+// in the south-west of the big room of the white dragon statue.
 void scMarsLighthouseTowersCycloneOnCorridorHeadEastCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_CORRIDOR_HEAD_EAST_CIRCLE);
 }
 
-// Felix casts Cyclone on the west circle at the head of the long corridor (metatile (32, 5)): a
-// whirlwind lifts the party spinning and sets them down in the far west of the big room.
+// Felix casts Cyclone on the west circle at the head of the long corridor
+// (metatile (32, 5)): a whirlwind lifts the party spinning and sets them down
+// in the far west of the big room.
 void scMarsLighthouseTowersCycloneOnCorridorHeadWestCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_CORRIDOR_HEAD_WEST_CIRCLE);
 }
 
-// Felix casts Cyclone on the raised circle in the middle of the big room (metatile (18, 24)): a
-// whirlwind lifts the party spinning and sets them down on the first circle of the room with two
-// circles.
+// Felix casts Cyclone on the raised circle in the middle of the big room
+// (metatile (18, 24)): a whirlwind lifts the party spinning and sets them down
+// on the first circle of the room with two circles.
 void scMarsLighthouseTowersCycloneOnBigRoomRaisedCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_BIG_ROOM_RAISED_CIRCLE);
 }
 
-// Felix casts Cyclone on the first circle of the room with two circles (metatile (31, 60)): a
-// whirlwind lifts the party spinning and sets them down on the raised circle in the middle of the
-// big room.
+// Felix casts Cyclone on the first circle of the room with two circles
+// (metatile (31, 60)): a whirlwind lifts the party spinning and sets them down
+// on the raised circle in the middle of the big room.
 void scMarsLighthouseTowersCycloneOnTwoCircleRoomFirstCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_TWO_CIRCLE_ROOM_FIRST_CIRCLE);
 }
 
-// Felix casts Cyclone on the second circle of the room with two circles (metatile (36, 57)): a
-// whirlwind lifts the party spinning and sets them down on a ledge in the north-east of the big
-// room.
+// Felix casts Cyclone on the second circle of the room with two circles
+// (metatile (36, 57)): a whirlwind lifts the party spinning and sets them down
+// on a ledge in the north-east of the big room.
 void scMarsLighthouseTowersCycloneOnTwoCircleRoomSecondCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_TWO_CIRCLE_ROOM_SECOND_CIRCLE);
 }
 
-// Felix casts Cyclone on the circle at the east of the big room (metatile (24, 19)): a whirlwind
-// lifts the party spinning and sets them down on the second circle of the narrow room.
+// Felix casts Cyclone on the circle at the east of the big room (metatile (24,
+// 19)): a whirlwind lifts the party spinning and sets them down on the second
+// circle of the narrow room.
 void scMarsLighthouseTowersCycloneOnBigRoomEastCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_BIG_ROOM_EAST_CIRCLE);
 }
 
-// Felix casts Cyclone on the second circle of the narrow room (metatile (43, 29)): a whirlwind
-// lifts the party spinning and sets them down on the circle at the east of the big room.
+// Felix casts Cyclone on the second circle of the narrow room (metatile (43,
+// 29)): a whirlwind lifts the party spinning and sets them down on the circle
+// at the east of the big room.
 void scMarsLighthouseTowersCycloneOnNarrowRoomSecondCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_NARROW_ROOM_SECOND_CIRCLE);
 }
 
-// Felix casts Cyclone on the circle west of the big room's middle (metatile (13, 14)): a whirlwind
-// lifts the party spinning and sets them down on the circle under the great carved dragon.
+// Felix casts Cyclone on the circle west of the big room's middle (metatile
+// (13, 14)): a whirlwind lifts the party spinning and sets them down on the
+// circle under the great carved dragon.
 void scMarsLighthouseTowersCycloneOnBigRoomWestCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_BIG_ROOM_WEST_CIRCLE);
 }
 
-// Felix casts Cyclone on the circle under the great carved dragon (metatile (54, 12)): a whirlwind
-// lifts the party spinning and sets them down on the circle west of the big room's middle.
+// Felix casts Cyclone on the circle under the great carved dragon (metatile
+// (54, 12)): a whirlwind lifts the party spinning and sets them down on the
+// circle west of the big room's middle.
 void scMarsLighthouseTowersCycloneOnCarvedDragonCircle(void)
 {
     syImportScriptSetExitRequest(CYCLONE_FROM_CARVED_DRAGON_CIRCLE);
 }
 
-// Felix Moves the purple block in the Jupiter tower: once it reaches metatile column 13 it drops
-// into the gap with a thud, bridging it for good.
+// Felix Moves the purple block in the Jupiter tower: once it reaches metatile
+// column 13 it drops into the gap with a thud, bridging it for good.
 void scMarsLighthouseTowersDropBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -960,12 +1023,14 @@ void scMarsLighthouseTowersDropBlock(Sint32 unused, Sint32 id)
     {
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         if (actor->groundHeight
-            != fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed))
+            != fdMapGetTerrainHeight(
+                actor->layer, actor->x.fixed, actor->z.fixed))
         {
             Sint32 ticks;
 
             sySynch(2);
-            for (ticks = 0; ticks < 30 && actor->y.fixed > actor->groundHeight; ticks++)
+            for (ticks = 0; ticks < 30 && actor->y.fixed > actor->groundHeight;
+                 ticks++)
                 sySynch(1);
             fdScriptPlaySound(SE_IMPACT);
         }
@@ -978,16 +1043,17 @@ void scMarsLighthouseTowersDropBlock(Sint32 unused, Sint32 id)
     }
 }
 
-// Felix Moves the white dragon statue in the Jupiter tower's big room: once it stands at metatile
-// column 7, under the dragon head, it blocks the flames, and stays there.
+// Felix Moves the white dragon statue in the Jupiter tower's big room: once it
+// stands at metatile column 7, under the dragon head, it blocks the flames, and
+// stays there.
 void scMarsLighthouseTowersMoveJupiterStatueIntoFlames(Sint32 unused, Sint32 id)
 {
     if (FIELD_METATILE(fdActorGet(id)->x.fixed) == 7)
         fdScriptSetFlag(FLAG_JUPITER_STATUE_BLOCKS_FLAMES);
 }
 
-// While Felix's Reveal lasts in the Jupiter tower, the hidden stepping stones show, the secret way
-// east.
+// While Felix's Reveal lasts in the Jupiter tower, the hidden stepping stones
+// show, the secret way east.
 void scMarsLighthouseTowersRevealSteppingStones(void)
 {
     fdMapGridCopyMetatiles(17, 24, 3, 1, 17, 13);
@@ -1003,9 +1069,10 @@ void scMarsLighthouseTowersHideSteppingStones(void)
     fdMapGridCopyMetatiles(62, 22, 1, 2, 54, 20);
 }
 
-// Felix steps into the hole in the floor of the room under the great carved dragon in the Jupiter
-// tower (metatiles (52, 19) to (56, 22)): he raises his arms, sinks out of sight with a puff of
-// dust, and drops back to the tower's first hall.
+// Felix steps into the hole in the floor of the room under the great carved
+// dragon in the Jupiter tower (metatiles (52, 19) to (56, 22)): he raises his
+// arms, sinks out of sight with a puff of dust, and drops back to the tower's
+// first hall.
 void scMarsLighthouseTowersFallIntoHole(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1013,7 +1080,8 @@ void scMarsLighthouseTowersFallIntoHole(void)
 
     fdLeaderStopMoving();
     fdActorSetSpriteFlags(actor, 0);
-    fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
+    fdActorSetAnimation(MainRoutineStateWork.leaderActorId,
+                        ANIM_LEADER_ARMS_RAISED);
     scFieldScriptWait(16);
     for (tick = 0; tick <= 39; tick++)
     {
@@ -1025,16 +1093,19 @@ void scMarsLighthouseTowersFallIntoHole(void)
         actor->y.fixed     += -(toFIXED(6) / 10);
         sySynch(1);
     }
-    fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = ACTOR_SPRITE_NONE;
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind =
+        ACTOR_SPRITE_NONE;
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     scFieldScriptSetExitRequest(JUPITER_TOWER_THROUGH_HOLE);
 }
 
-// Where the Mercury tower's three pipes stand decides which open pipe end spouts fire; with all
-// three in line none does, and the first time that happens the camera pans north to show the
-// pipeline mended and the tower is loaded afresh.
+// Where the Mercury tower's three pipes stand decides which open pipe end
+// spouts fire; with all three in line none does, and the first time that
+// happens the camera pans north to show the pipeline mended and the tower is
+// loaded afresh.
 void scMarsLighthouseTowersRouteFireThroughPipeline(void)
 {
     scFlameThrowerSet(MERCURY_PIPE_END_C, FLAME_THROWER_DRY | 1);
@@ -1068,8 +1139,9 @@ void scMarsLighthouseTowersRouteFireThroughPipeline(void)
     }
 }
 
-// Felix's long Blaze from the lit urn torch in the Mercury tower reaches the dragon head beyond it,
-// which starts breathing fire, and the camera begins to move south.
+// Felix's long Blaze from the lit urn torch in the Mercury tower reaches the
+// dragon head beyond it, which starts breathing fire, and the camera begins to
+// move south.
 void scMarsLighthouseTowersLightFlameThrower(void)
 {
     scFlameThrowerSet(MERCURY_DRAGON_HEAD, FLAME_FORWARD | 3);
@@ -1077,8 +1149,8 @@ void scMarsLighthouseTowersLightFlameThrower(void)
     fdCameraMoveTo(184, CAMERA_KEEP, 560, 1);
 }
 
-// The camera follows the Mercury tower's newly lit dragon head's flame south toward the urn torch
-// by the icebergs.
+// The camera follows the Mercury tower's newly lit dragon head's flame south
+// toward the urn torch by the icebergs.
 void scMarsLighthouseTowersWatchFlameThrower(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -1097,9 +1169,10 @@ void scMarsLighthouseTowersWatchFlameThrower(void)
     fdScriptEnd();
 }
 
-// Walking into one of the three pipes of the Mercury tower's pipe room (the metatiles round them,
-// about (34, 7) to (40, 10)), Felix pushes it along; a frozen puddle the fire now reaches melts
-// back into water. Where no pipe stands he hops across the gap ahead, if there is ground beyond.
+// Walking into one of the three pipes of the Mercury tower's pipe room (the
+// metatiles round them, about (34, 7) to (40, 10)), Felix pushes it along; a
+// frozen puddle the fire now reaches melts back into water. Where no pipe
+// stands he hops across the gap ahead, if there is ground beyond.
 void scMarsLighthouseTowersPushPipeOrJump(void)
 {
     PUSH_TARGET box;
@@ -1139,19 +1212,20 @@ void scMarsLighthouseTowersPushPipeOrJump(void)
 
         // DEAD: the leader looked up and not used; the ROM keeps the call.
         fdActorGet(MainRoutineStateWork.leaderActorId);
-        // The way the d-pad points, if straight: a hop goes only north, south, east or west.
+        // The way the d-pad points, if straight: a hop goes only north, south,
+        // east or west.
         keys  = &PerWork.data;
         table = &SlideOnIceSteerAngles[STEER_STRAIGHT_ROW];
-        // FAKEMATCH(temporary): the heading read at its byte offset in the row; as
-        // table[DPAD_INDEX(*keys)].
+        // FAKEMATCH(temporary): the heading read at its byte offset in the row;
+        // as table[DPAD_INDEX(*keys)].
         angle = *(Sint16 *)((Uint8 *)table + (DPAD_INDEX(*keys) << 1));
         if (angle != -1)
         {
-            MAP_STATE    *map    = RamHeapSlots->mapGrid;
-            ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-            Sint32        pos[3];
-            Sint32        x;
-            Sint32        z;
+            MAP_STATE *map    = RamHeapSlots->mapGrid;
+            ACTOR     *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
+            Sint32     pos[3];
+            Sint32     x;
+            Sint32     z;
             MAP_METATILE *metatiles;
 
             SET_VECTOR(pos,
@@ -1181,16 +1255,16 @@ void       scLeaderSlideOnIceFromEdge(void);
 // Frost turns a puddle into a pillar of ice that blocks the fire's way.
 void       scMarsLighthouseTowersFreezePuddle(Sint32 id)
 {
-    ACTOR        *actor            = fdActorGet(id);
-    MAP_STATE    *map              = RamHeapSlots->mapGrid;
-    Sint32        row              = FIELD_METATILE(actor->z.fixed) * MAPGRID_SIZE;
-    FIXED         x                = actor->x.fixed;
-    MAP_METATILE *metatile         = map->layers[2].metatiles;
-    Sint32        offset           = FIELD_METATILE(x) + row;
+    ACTOR        *actor      = fdActorGet(id);
+    MAP_STATE    *map        = RamHeapSlots->mapGrid;
+    Sint32        row        = FIELD_METATILE(actor->z.fixed) * MAPGRID_SIZE;
+    FIXED         x          = actor->x.fixed;
+    MAP_METATILE *metatile   = map->layers[2].metatiles;
+    Sint32        offset     = FIELD_METATILE(x) + row;
 
-    metatile                      += offset;
-    metatile->collisionCode        = METATILE_BEHAVIOR_WALL;
-    fdActorGet(id)->priorityFlags  = 0;
+    metatile                += offset;
+    metatile->collisionCode  = METATILE_BEHAVIOR_WALL;
+    fdActorGet(id)->priorityFlags = 0;
 }
 
 // A thawed puddle is water again.
@@ -1208,38 +1282,41 @@ void scMarsLighthouseTowersMeltPuddle(Sint32 id)
     fdActorFlagsSet(&fdActorGet(id)->priorityFlags, ACTOR_PRIORITY_UNDERFOOT);
 }
 
-// Defines what Frost does to a puddle: it freezes and its flag is set; unless the flame thrower
-// flameThrower stands dry, the flame melts it again and the flag is cleared.
-#define DEFINE_FROST_PUDDLE(name, flag, flameThrower)                                              \
-    void name(Sint32 unused, Sint32 id)                                                            \
-    {                                                                                              \
-        scMarsLighthouseTowersFreezePuddle(id);                                                    \
-        fdScriptSetFlag(flag);                                                                     \
-        if (scFlameThrowerGetFlags(flameThrower) != FLAME_THROWER_DRY)                             \
-        {                                                                                          \
-            ACTOR *actor  = fdActorGet(id);                                                        \
-            actor->update = NULL;                                                                  \
-            fdActorSetSpriteColorMode(actor, SPRITE_COLOR_NORMAL);                                 \
-            fdActorSetAnimation(id, 6);                                                            \
-            fdScriptClearFlag(flag);                                                               \
-            scMarsLighthouseTowersMeltPuddle(id);                                                  \
-        }                                                                                          \
+// Defines what Frost does to a puddle: it freezes and its flag is set; unless
+// the flame thrower flameThrower stands dry, the flame melts it again and the
+// flag is cleared.
+#define DEFINE_FROST_PUDDLE(name, flag, flameThrower)                          \
+    void name(Sint32 unused, Sint32 id)                                        \
+    {                                                                          \
+        scMarsLighthouseTowersFreezePuddle(id);                                \
+        fdScriptSetFlag(flag);                                                 \
+        if (scFlameThrowerGetFlags(flameThrower) != FLAME_THROWER_DRY)         \
+        {                                                                      \
+            ACTOR *actor  = fdActorGet(id);                                    \
+            actor->update = NULL;                                              \
+            fdActorSetSpriteColorMode(actor, SPRITE_COLOR_NORMAL);             \
+            fdActorSetAnimation(id, 6);                                        \
+            fdScriptClearFlag(flag);                                           \
+            scMarsLighthouseTowersMeltPuddle(id);                              \
+        }                                                                      \
     }
 
-// Felix casts Frost on the upper right puddle of the Mercury tower's pipe room: it rises into a
-// pillar of ice, unless fire is spouting onto it, which melts it at once.
+// Felix casts Frost on the upper right puddle of the Mercury tower's pipe room:
+// it rises into a pillar of ice, unless fire is spouting onto it, which melts
+// it at once.
 DEFINE_FROST_PUDDLE(scMarsLighthouseTowersFrostUpperPuddle,
                     FLAG_UPPER_PUDDLE_FROZEN,
                     MERCURY_PIPE_END_C)
 
-// Felix casts Frost on the centre puddle of the Mercury tower's pipe room: it rises into a pillar
-// of ice, unless fire is spouting onto it, which melts it at once.
+// Felix casts Frost on the centre puddle of the Mercury tower's pipe room: it
+// rises into a pillar of ice, unless fire is spouting onto it, which melts it
+// at once.
 DEFINE_FROST_PUDDLE(scMarsLighthouseTowersFrostCenterPuddle,
                     FLAG_CENTER_PUDDLE_FROZEN,
                     MERCURY_PIPE_END_A)
 
-// The fireball from the Mercury tower's lower urn torch melts the icebergs in its way, opening the
-// path over the black ice.
+// The fireball from the Mercury tower's lower urn torch melts the icebergs in
+// its way, opening the path over the black ice.
 void scMarsLighthouseTowersMeltIcebergs(void)
 {
     fdScriptSetFlag(FLAG_ICEBERGS_MELTED);
@@ -1293,9 +1370,9 @@ extern Uint16 MarsLighthouseTowersVenusFlameStops[];
 extern Uint16 MarsLighthouseTowersVenusStatueFlameThrowers[];
 extern Uint16 MarsLighthouseTowersVenusStatueFlameStops[];
 
-// Sets up the tower being entered: the flame throwers of the part of it entered, and what the flags
-// have changed (lit torches, broken walls, pipes in line, puddles frozen, the dropped block,
-// statues in the flames).
+// Sets up the tower being entered: the flame throwers of the part of it
+// entered, and what the flags have changed (lit torches, broken walls, pipes in
+// line, puddles frozen, the dropped block, statues in the flames).
 Sint32        scInit(void)
 {
     MAIN_ROUTINE_STATE *state    = &MainRoutineStateWork;
@@ -1306,14 +1383,16 @@ Sint32        scInit(void)
 
     ((FIELD_STATE *)heap->fieldState)->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
-    transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+    transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     fdScriptSetFlag(FLAG_IN_MARS_LIGHTHOUSE);
     scFlameThrowersCreate();
     if (scene == SCENE_MARS_LIGHTHOUSE_MARS_TOWER)
     {
         fdEffectStartBlankOverlay(0);
         ((FIELD_STATE *)heap->fieldState)->transition = transition;
-        if (entrance == MARS_LIGHTHOUSE_MARS_TOWER_FROM_MARS_LIGHTHOUSE_MARS_LEDGE
+        if (entrance
+                == MARS_LIGHTHOUSE_MARS_TOWER_FROM_MARS_LIGHTHOUSE_MARS_LEDGE
             || entrance == MARS_TOWER_FIRST_ROOMS_DOORWAY)
         {
             scFlameThrowersStart(MarsLighthouseTowersMarsButtonFlameThrowers,
@@ -1373,9 +1452,10 @@ Sint32        scInit(void)
             fdScriptPlaySound(SE_WHOOSH);
             fdScriptWait(60);
             fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
-            // The tower is loaded afresh, the party at the dragon head room's doorway.
-            // FAKEMATCH(signature): the exit request, which returns nothing, called as returning a
-            // value, and its result returned; as the call and a plain return 0.
+            // The tower is loaded afresh, the party at the dragon head room's
+            // doorway. FAKEMATCH(signature): the exit request, which returns
+            // nothing, called as returning a value, and its result returned; as
+            // the call and a plain return 0.
             return Value1((Sint32 (*)())syImportScriptSetExitRequest,
                           MERCURY_TOWER_DRAGON_HEAD_ROOM_DOORWAY);
         }
@@ -1393,8 +1473,10 @@ Sint32        scInit(void)
         scPushTargetFillRectangle(ACTOR_MERCURY_PIPE_A);
         scPushTargetFillRectangle(ACTOR_MERCURY_PIPE_B);
         scPushTargetFillRectangle(ACTOR_MERCURY_PIPE_C);
-        fdActorGetById(ACTOR_UPPER_PUDDLE)->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-        fdActorGetById(ACTOR_CENTER_PUDDLE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGetById(ACTOR_UPPER_PUDDLE)->priorityFlags |=
+            ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGetById(ACTOR_CENTER_PUDDLE)->priorityFlags |=
+            ACTOR_PRIORITY_UNDERFOOT;
         if (fdScriptGetFlag(FLAG_UPPER_PUDDLE_FROZEN))
             scMarsLighthouseTowersFreezePuddle(ACTOR_UPPER_PUDDLE);
         if (fdScriptGetFlag(FLAG_CENTER_PUDDLE_FROZEN))
@@ -1426,7 +1508,8 @@ Sint32        scInit(void)
         if (fdScriptGetFlag(FLAG_JUPITER_STATUE_BLOCKS_FLAMES))
             fdActorSetPos(ACTOR_JUPITER_STATUE, 120, 296);
         if (entrance == JUPITER_TOWER_CARVED_DRAGON_CIRCLE
-            || entrance == MARS_LIGHTHOUSE_JUPITER_TOWER_FROM_MARS_LIGHTHOUSE_BEACON_LEDGE)
+            || entrance
+                   == MARS_LIGHTHOUSE_JUPITER_TOWER_FROM_MARS_LIGHTHOUSE_BEACON_LEDGE)
         {
             scFlameThrowersStart(MarsLighthouseTowersJupiterUpperFlameThrowers,
                                  MarsLighthouseTowersJupiterUpperFlameStops,
@@ -1442,8 +1525,8 @@ Sint32        scInit(void)
                                  STEP_CUE_FLAME_HIT);
         }
         // On some of Cyclone's landings the party spins down from above
-        // (fdActorDescendInWhirlwind), on the others it shows in a widening whirlwind
-        // (fdActorAppearInWhirlwind).
+        // (fdActorDescendInWhirlwind), on the others it shows in a widening
+        // whirlwind (fdActorAppearInWhirlwind).
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
         {
             if (entrance == JUPITER_TOWER_FIRST_HALL_WEST_CIRCLE
@@ -1471,10 +1554,12 @@ Sint32        scInit(void)
         fdEffectStartBlankOverlay(0);
         ((FIELD_STATE *)heap->fieldState)->transition = transition;
         fdTightropeInit();
-        fdTightropePlace(0, ACTOR_TIGHTROPE_NEAR_POST, ACTOR_TIGHTROPE_FAR_POST);
+        fdTightropePlace(
+            0, ACTOR_TIGHTROPE_NEAR_POST, ACTOR_TIGHTROPE_FAR_POST);
         fdActorGetById(ACTOR_TIGHTROPE_NEAR_POST)->sceneCount = 1;
         fdActorGetById(ACTOR_TIGHTROPE_FAR_POST)->sceneCount  = 1;
-        if (entrance == MARS_LIGHTHOUSE_VENUS_TOWER_FROM_MARS_LIGHTHOUSE_BEACON_LEDGE
+        if (entrance
+                == MARS_LIGHTHOUSE_VENUS_TOWER_FROM_MARS_LIGHTHOUSE_BEACON_LEDGE
             || entrance == VENUS_TOWER_HALL_WEST_DOORWAY
             || entrance == VENUS_TOWER_HALL_EAST_DOORWAY)
         {
@@ -1486,11 +1571,13 @@ Sint32        scInit(void)
             scMarsLighthouseTowersFillGapsWithStones();
 #endif
         }
-        else if (entrance == VENUS_TOWER_UPPER_DOORWAY
-                 || entrance == VENUS_TOWER_STATUE_HALL_EAST_DOORWAY
-                 || entrance == VENUS_TOWER_STATUE_HALL_SOUTH_PASSAGE
-                 || entrance == MARS_LIGHTHOUSE_VENUS_TOWER_FROM_MARS_LIGHTHOUSE_VENUS_LEDGE
-                 || entrance == VENUS_TOWER_LOWER_DOORWAY)
+        else if (
+            entrance == VENUS_TOWER_UPPER_DOORWAY
+            || entrance == VENUS_TOWER_STATUE_HALL_EAST_DOORWAY
+            || entrance == VENUS_TOWER_STATUE_HALL_SOUTH_PASSAGE
+            || entrance
+                   == MARS_LIGHTHOUSE_VENUS_TOWER_FROM_MARS_LIGHTHOUSE_VENUS_LEDGE
+            || entrance == VENUS_TOWER_LOWER_DOORWAY)
         {
             scFlameThrowersStart(MarsLighthouseTowersVenusStatueFlameThrowers,
                                  MarsLighthouseTowersVenusStatueFlameStops,
@@ -1515,8 +1602,10 @@ Sint32        scInit(void)
             ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
         fdActorGetById(ACTOR_FIRST_STONE)->priorityFlags |=
             ACTOR_PRIORITY_WALKS_ON_PLATFORMS | ACTOR_PRIORITY_PLATFORM;
-        fdActorGetById(ACTOR_SECOND_STONE)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-        fdActorGetById(ACTOR_THIRD_STONE)->priorityFlags  |= ACTOR_PRIORITY_PLATFORM;
+        fdActorGetById(ACTOR_SECOND_STONE)->priorityFlags |=
+            ACTOR_PRIORITY_PLATFORM;
+        fdActorGetById(ACTOR_THIRD_STONE)->priorityFlags |=
+            ACTOR_PRIORITY_PLATFORM;
     }
     return 0;
 }
@@ -1532,7 +1621,8 @@ Sint32        scPrepareMap(void)
 
     state                    = &MainRoutineStateWork;
     if (fdScriptGetFlag(flag))
-        fdMapCopyPalette(state->mapId + MARS_LIGHTHOUSE_THAWED_MAPS, (Sint32)BG_PLTT);
+        fdMapCopyPalette(state->mapId + MARS_LIGHTHOUSE_THAWED_MAPS,
+                         (Sint32)BG_PLTT);
     return 0;
 }
 
@@ -1546,8 +1636,8 @@ void scMarsLighthouseTowersShootFireballAtWall(void)
                   MarsLighthouseTowersFireballToWall);
 }
 
-// The dragon head's flame reaches the Mercury tower's lower urn torch, which sends its fireball
-// south at the icebergs.
+// The dragon head's flame reaches the Mercury tower's lower urn torch, which
+// sends its fireball south at the icebergs.
 void scMarsLighthouseTowersShootFireballAtIcebergs(void)
 {
     scActorAttach(ACTOR_ICEBERG_TORCH,
@@ -1558,8 +1648,8 @@ void scMarsLighthouseTowersShootFireballAtIcebergs(void)
     scFlameThrowerSet(MERCURY_DRAGON_HEAD, FLAME_SPARK | 3);
 }
 
-// The flame reaches the Jupiter tower's urn torch above the great carved dragon, whose fireball
-// drops to the floor below.
+// The flame reaches the Jupiter tower's urn torch above the great carved
+// dragon, whose fireball drops to the floor below.
 void scMarsLighthouseTowersDropFireball(void)
 {
     scActorAttach(ACTOR_DROP_TORCH,
@@ -1661,15 +1751,16 @@ void scMarsLighthouseTowersKnockBackIfHit(void)
         fdLeaderKnockBack();
 }
 
-// A rolling fireball hits Felix in the Jupiter tower: the party takes damage, and he sits blinking
-// on the fireball and is carried along with it until it stops.
+// A rolling fireball hits Felix in the Jupiter tower: the party takes damage,
+// and he sits blinking on the fireball and is carried along with it until it
+// stops.
 Sint32 scFireballCarryLeader(void)
 {
     FIELD_STATE     *state = RamHeapSlots->fieldState;
     FLAME_HIT_STATE *ride;
     ACTOR           *leader;
-    // LEFTOVER(frame): an unused local that only sizes the stack frame; with no local, the frame is
-    // smaller.
+    // LEFTOVER(frame): an unused local that only sizes the stack frame; with no
+    // local, the frame is smaller.
     UNUSED Sint32    unused[3];
 
     if (state->transitionActive == 0)
@@ -1683,8 +1774,8 @@ Sint32 scFireballCarryLeader(void)
     state->pauseMenu = 0;
     state->aButton   = 0;
     state->encounter = 0;
-    // UB: gmPartyTakeFallDamage takes no arguments and returns nothing; it is called with two
-    // through an int-returning type.
+    // UB: gmPartyTakeFallDamage takes no arguments and returns nothing; it is
+    // called with two through an int-returning type.
 #if FIX_FUNCTION_SIGNATURES
     gmPartyTakeFallDamage();
 #else
@@ -1711,9 +1802,11 @@ Sint32 scFireballCarryLeader(void)
         else
         {
             if (ride->car->stepX != 0)
-                leader->x.fixed = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+                leader->x.fixed =
+                    (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
             if (ride->car->stepZ != 0)
-                leader->z.fixed = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+                leader->z.fixed =
+                    (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         }
         ride->active = 0;
         sySynch(1);
@@ -1797,8 +1890,8 @@ extern Sint16 SlideOnIceSteerAngles[];
 
 extern Sint16 SlideOnIceAnglesByKey[];
 
-// This room's slides reach fdCheckSpheresOverlap through the overlay's first import of it,
-// syImportFieldCheckSpheresOverlap.
+// This room's slides reach fdCheckSpheresOverlap through the overlay's first
+// import of it, syImportFieldCheckSpheresOverlap.
 #define fdCheckSpheresOverlap syImportFieldCheckSpheresOverlap
 #include "shared/leader_slide_on_ice.c"
 #include "shared/slide_on_ice_from_edge.c"
@@ -1819,8 +1912,12 @@ extern Sint8  PushRectangles[][4];
 #include "shared/push_target_fill_rectangle.c"
 
 // Sets the collision code of a rectangle of one layer's map metatiles.
-void scMapGridFillCollisionRectangle(
-    Sint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 collisionCode)
+void scMapGridFillCollisionRectangle(Sint32 layer,
+                                     Sint32 x,
+                                     Sint32 z,
+                                     Uint32 width,
+                                     Uint32 height,
+                                     Sint32 collisionCode)
 {
     MAP_STATE    *map       = RamHeapSlots->mapGrid;
     MAP_METATILE *metatiles = map->layers[layer].metatiles;
@@ -2148,12 +2245,12 @@ Sint32 MarsLighthouseTowersFireballDrop[] = {
 #include "shared/push_leader_steps.c"
 // clang-format on
 
-// The stones fill the gaps in every edition but the Japanese; in the Japanese edition their rows
-// run nothing.
+// The stones fill the gaps in every edition but the Japanese; in the Japanese
+// edition their rows run nothing.
 #if !MARS_LIGHTHOUSE_FILLED_GAPS_BECOME_FLOOR
 #    define MARS_LIGHTHOUSE_TOWERS_FILL_GAPS_WITH_STONES 0
 #else
-#    define MARS_LIGHTHOUSE_TOWERS_FILL_GAPS_WITH_STONES                                           \
+#    define MARS_LIGHTHOUSE_TOWERS_FILL_GAPS_WITH_STONES                       \
         ((Sint32)scMarsLighthouseTowersFillGapsWithStones)
 #endif
 
@@ -2167,17 +2264,20 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXIT(MARS_LIGHTHOUSE_MARS_TOWER_TO_MARS_LIGHTHOUSE_MARS_LEDGE,
                MarsLighthouseMarsLedge,
                MARS_LIGHTHOUSE_MARS_LEDGE_FROM_MARS_LIGHTHOUSE_MARS_TOWER),
-    SCENE_EXIT(
-        MARS_TOWER_FIRST_ROOMS_DOORWAY, MarsLighthouseMarsTower, MARS_TOWER_PIPE_ROOM_DOORWAY),
-    SCENE_EXIT(
-        MARS_TOWER_PIPE_ROOM_DOORWAY, MarsLighthouseMarsTower, MARS_TOWER_FIRST_ROOMS_DOORWAY),
+    SCENE_EXIT(MARS_TOWER_FIRST_ROOMS_DOORWAY,
+               MarsLighthouseMarsTower,
+               MARS_TOWER_PIPE_ROOM_DOORWAY),
+    SCENE_EXIT(MARS_TOWER_PIPE_ROOM_DOORWAY,
+               MarsLighthouseMarsTower,
+               MARS_TOWER_FIRST_ROOMS_DOORWAY),
     SCENE_EXIT(MARS_LIGHTHOUSE_MARS_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE,
                MarsLighthouseBeaconLedge,
                MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_MARS_TOWER),
     SCENE_EXITS(MarsLighthouseMercuryTower),
-    SCENE_EXIT(MARS_LIGHTHOUSE_MERCURY_TOWER_TO_MARS_LIGHTHOUSE_MERCURY_LEDGE,
-               MarsLighthouseMercuryLedge,
-               MARS_LIGHTHOUSE_MERCURY_LEDGE_FROM_MARS_LIGHTHOUSE_MERCURY_TOWER),
+    SCENE_EXIT(
+        MARS_LIGHTHOUSE_MERCURY_TOWER_TO_MARS_LIGHTHOUSE_MERCURY_LEDGE,
+        MarsLighthouseMercuryLedge,
+        MARS_LIGHTHOUSE_MERCURY_LEDGE_FROM_MARS_LIGHTHOUSE_MERCURY_TOWER),
     SCENE_EXIT(MERCURY_TOWER_PIPE_HALL_DOORWAY,
                MarsLighthouseMercuryTower,
                MERCURY_TOWER_DRAGON_HEAD_ROOM_DOORWAY),
@@ -2199,12 +2299,14 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXIT(MARS_LIGHTHOUSE_MERCURY_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE,
                MarsLighthouseBeaconLedge,
                MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_MERCURY_TOWER),
-    SCENE_EXIT(
-        MERCURY_TOWER_PIPELINE_MENDED, MarsLighthouseMercuryTower, MERCURY_TOWER_PIPELINE_MENDED),
+    SCENE_EXIT(MERCURY_TOWER_PIPELINE_MENDED,
+               MarsLighthouseMercuryTower,
+               MERCURY_TOWER_PIPELINE_MENDED),
     SCENE_EXITS(MarsLighthouseJupiterTower),
-    SCENE_EXIT(MARS_LIGHTHOUSE_JUPITER_TOWER_TO_MARS_LIGHTHOUSE_JUPITER_LEDGE,
-               MarsLighthouseJupiterLedge,
-               MARS_LIGHTHOUSE_JUPITER_LEDGE_FROM_MARS_LIGHTHOUSE_JUPITER_TOWER),
+    SCENE_EXIT(
+        MARS_LIGHTHOUSE_JUPITER_TOWER_TO_MARS_LIGHTHOUSE_JUPITER_LEDGE,
+        MarsLighthouseJupiterLedge,
+        MARS_LIGHTHOUSE_JUPITER_LEDGE_FROM_MARS_LIGHTHOUSE_JUPITER_TOWER),
     SCENE_EXIT(CYCLONE_FROM_FIRST_HALL_WEST_CIRCLE,
                MarsLighthouseJupiterTower,
                JUPITER_TOWER_CORRIDOR_FOOT_CIRCLE),
@@ -2247,29 +2349,43 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXIT(MARS_LIGHTHOUSE_JUPITER_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE,
                MarsLighthouseBeaconLedge,
                MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_JUPITER_TOWER),
-    SCENE_EXIT(JUPITER_TOWER_THROUGH_HOLE, MarsLighthouseJupiterTower, JUPITER_TOWER_THROUGH_HOLE),
+    SCENE_EXIT(JUPITER_TOWER_THROUGH_HOLE,
+               MarsLighthouseJupiterTower,
+               JUPITER_TOWER_THROUGH_HOLE),
     SCENE_EXITS(MarsLighthouseVenusTower),
     SCENE_EXIT(MARS_LIGHTHOUSE_VENUS_TOWER_TO_MARS_LIGHTHOUSE_VENUS_LEDGE,
                MarsLighthouseVenusLedge,
                MARS_LIGHTHOUSE_VENUS_LEDGE_FROM_MARS_LIGHTHOUSE_VENUS_TOWER),
-    SCENE_EXIT(VENUS_TOWER_HALL_WEST_DOORWAY, MarsLighthouseVenusTower, VENUS_TOWER_WEST_ROOM_ARCH),
-    SCENE_EXIT(VENUS_TOWER_WEST_ROOM_ARCH, MarsLighthouseVenusTower, VENUS_TOWER_HALL_WEST_DOORWAY),
-    SCENE_EXIT(VENUS_TOWER_HALL_EAST_DOORWAY, MarsLighthouseVenusTower, VENUS_TOWER_EAST_ROOM_ARCH),
-    SCENE_EXIT(VENUS_TOWER_EAST_ROOM_ARCH, MarsLighthouseVenusTower, VENUS_TOWER_HALL_EAST_DOORWAY),
-    SCENE_EXIT(
-        VENUS_TOWER_WEST_ROOM_SOUTH_PASSAGE, MarsLighthouseVenusTower, VENUS_TOWER_UPPER_DOORWAY),
-    SCENE_EXIT(
-        VENUS_TOWER_UPPER_DOORWAY, MarsLighthouseVenusTower, VENUS_TOWER_WEST_ROOM_SOUTH_PASSAGE),
+    SCENE_EXIT(VENUS_TOWER_HALL_WEST_DOORWAY,
+               MarsLighthouseVenusTower,
+               VENUS_TOWER_WEST_ROOM_ARCH),
+    SCENE_EXIT(VENUS_TOWER_WEST_ROOM_ARCH,
+               MarsLighthouseVenusTower,
+               VENUS_TOWER_HALL_WEST_DOORWAY),
+    SCENE_EXIT(VENUS_TOWER_HALL_EAST_DOORWAY,
+               MarsLighthouseVenusTower,
+               VENUS_TOWER_EAST_ROOM_ARCH),
+    SCENE_EXIT(VENUS_TOWER_EAST_ROOM_ARCH,
+               MarsLighthouseVenusTower,
+               VENUS_TOWER_HALL_EAST_DOORWAY),
+    SCENE_EXIT(VENUS_TOWER_WEST_ROOM_SOUTH_PASSAGE,
+               MarsLighthouseVenusTower,
+               VENUS_TOWER_UPPER_DOORWAY),
+    SCENE_EXIT(VENUS_TOWER_UPPER_DOORWAY,
+               MarsLighthouseVenusTower,
+               VENUS_TOWER_WEST_ROOM_SOUTH_PASSAGE),
     SCENE_EXIT(VENUS_TOWER_EAST_ROOM_SOUTH_PASSAGE,
                MarsLighthouseVenusTower,
                VENUS_TOWER_STATUE_HALL_EAST_DOORWAY),
     SCENE_EXIT(VENUS_TOWER_STATUE_HALL_EAST_DOORWAY,
                MarsLighthouseVenusTower,
                VENUS_TOWER_EAST_ROOM_SOUTH_PASSAGE),
-    SCENE_EXIT(
-        VENUS_TOWER_STATUE_HALL_SOUTH_PASSAGE, MarsLighthouseVenusTower, VENUS_TOWER_LOWER_DOORWAY),
-    SCENE_EXIT(
-        VENUS_TOWER_LOWER_DOORWAY, MarsLighthouseVenusTower, VENUS_TOWER_STATUE_HALL_SOUTH_PASSAGE),
+    SCENE_EXIT(VENUS_TOWER_STATUE_HALL_SOUTH_PASSAGE,
+               MarsLighthouseVenusTower,
+               VENUS_TOWER_LOWER_DOORWAY),
+    SCENE_EXIT(VENUS_TOWER_LOWER_DOORWAY,
+               MarsLighthouseVenusTower,
+               VENUS_TOWER_STATUE_HALL_SOUTH_PASSAGE),
     SCENE_EXIT(MARS_LIGHTHOUSE_VENUS_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE,
                MarsLighthouseBeaconLedge,
                MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_VENUS_TOWER),

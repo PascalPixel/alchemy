@@ -1,38 +1,40 @@
-// The party member chooser and the Status menu: its party member row, status page, Psynergy page
-// and equipment page. Part of menu.c.
+// The party member chooser and the Status menu: its party member row, status
+// page, Psynergy page and equipment page. Part of menu.c.
 
 #include "menu_internal.h"
 
-// The party figures the chooser lowers before it raises the chosen one's: eight outside Japan and
-// four in the Japanese edition, as the Status menu's STATUS_MEMBER_FIGURE_COUNT.
+// The party figures the chooser lowers before it raises the chosen one's: eight
+// outside Japan and four in the Japanese edition, as the Status menu's
+// STATUS_MEMBER_FIGURE_COUNT.
 #define MEMBER_CHOOSER_MEMBER_COUNT WHEN(EIGHT_PARTY_FIGURES_RESET, 8, 4)
 
-// The window tiles the Status menu saves and restores, more where it draws its text into extra
-// tiles.
-#define STATUS_SAVED_TILE_BYTES     WHEN(STATUS_MENU_EXTRA_TEXT_TILES, 8192, 2048)
+// The window tiles the Status menu saves and restores, more where it draws its
+// text into extra tiles.
+#define STATUS_SAVED_TILE_BYTES WHEN(STATUS_MENU_EXTRA_TEXT_TILES, 8192, 2048)
 
-// Background palettes 0 and 1, which the Status menu fills with the element icons' colours: two
-// palettes of PALETTE_COLORS two-byte colours.
-#define STATUS_SAVED_PALETTE_BYTES  (2 * PALETTE_COLORS * 2)
+// Background palettes 0 and 1, which the Status menu fills with the element
+// icons' colours: two palettes of PALETTE_COLORS two-byte colours.
+#define STATUS_SAVED_PALETTE_BYTES (2 * PALETTE_COLORS * 2)
 
-// The page modes of mnStatusScreenDrawStatusPage and mnStatusScreenDrawTopRows, in the mode's low
-// byte: the party row's summary, or the full status page, with the elemental levels, Power and
-// Resist.
+// The page modes of mnStatusScreenDrawStatusPage and mnStatusScreenDrawTopRows,
+// in the mode's low byte: the party row's summary, or the full status page,
+// with the elemental levels, Power and Resist.
 enum
 {
     STATUS_PAGE_SUMMARY = 0,
     STATUS_PAGE_FULL    = 1
 };
 
-// A bit over the page mode: draw without clearing the window first, as for a window just opened.
+// A bit over the page mode: draw without clearing the window first, as for a
+// window just opened.
 #define STATUS_PAGE_NO_CLEAR          (1 << 8)
 #define STATUS_PAGE_MODE_MASK         (STATUS_PAGE_NO_CLEAR - 1)
 
 // The longest status help text, in characters.
 #define STATUS_HELP_TEXT_MAX          JAPANESE_OR(64, 128)
 
-// The stat column of the status page's top rows: three digits from 200 or four from 192, both
-// ending at pixel 224.
+// The stat column of the status page's top rows: three digits from 200 or four
+// from 192, both ending at pixel 224.
 #define STATUS_STAT_DIGITS            JAPANESE_OR(4, 3)
 #define STATUS_STAT_X                 JAPANESE_OR(192, 200)
 
@@ -47,8 +49,8 @@ enum
 #define STATUS_EQUIP_SLOT_X           JAPANESE_OR(2, 1)
 #define STATUS_EQUIP_SLOT_WIDTH       JAPANESE_OR(9, 12)
 
-// The equipment page's item list: its page icons, the item names, and the Attack and Defense
-// figures.
+// The equipment page's item list: its page icons, the item names, and the
+// Attack and Defense figures.
 #define STATUS_ITEM_PAGE_ICONS_X      JAPANESE_OR(123, 119)
 #define STATUS_ITEM_NAME_X            JAPANESE_OR(136, 128)
 #define STATUS_ITEM_STAT_X            JAPANESE_OR(72, 80)
@@ -60,31 +62,34 @@ enum
 #define STATUS_EQUIP_WINDOW_WIDTH     JAPANESE_OR(13, 15)
 #define STATUS_EQUIPPED_NAME_X        JAPANESE_OR(16, 8)
 
-// The Djinn figures stand in a row 32 pixels apart, at y STATUS_FIGURE_ROW_Y, over the status
-// page's Djinn counts. On the full status page those stand three tiles higher, and the figures at
-// STATUS_FIGURE_FULL_PAGE_ROW_Y; the Psynergy page puts them above the screen.
+// The Djinn figures stand in a row 32 pixels apart, at y STATUS_FIGURE_ROW_Y,
+// over the status page's Djinn counts. On the full status page those stand
+// three tiles higher, and the figures at STATUS_FIGURE_FULL_PAGE_ROW_Y; the
+// Psynergy page puts them above the screen.
 #define STATUS_FIGURE_X(index)        (130 + (index) * 32)
 #define STATUS_FIGURE_ROW_Y           128
 #define STATUS_FIGURE_FULL_PAGE_ROW_Y 104
 #define STATUS_FIGURE_ABOVE_SCREEN_Y  -16
 
-// The Djinn list (mnStatusScreenShowDjinnList): a column for each element, its Djinni figure
-// standing over it.
+// The Djinn list (mnStatusScreenShowDjinnList): a column for each element, its
+// Djinni figure standing over it.
 #define DJINN_LIST_COLUMN_WIDTH       56
 #define DJINN_LIST_FIGURE_X(element)  (32 + (element) * DJINN_LIST_COLUMN_WIDTH)
 #define DJINN_LIST_FIGURE_Y           70
-// The window tile of the first element icon, Venus's; the four elements follow it in order.
-// STATUS_ELEMENT_TILE is its map entry in palette 1, as TILEMAP_ENTRY_ICON gives it.
+// The window tile of the first element icon, Venus's; the four elements follow
+// it in order. STATUS_ELEMENT_TILE is its map entry in palette 1, as
+// TILEMAP_ENTRY_ICON gives it.
 #define ELEMENT_ICON_FIRST_TILE       1
-#define STATUS_ELEMENT_TILE           (BG_TILE_PALETTE(1) | ELEMENT_ICON_FIRST_TILE)
+#define STATUS_ELEMENT_TILE   (BG_TILE_PALETTE(1) | ELEMENT_ICON_FIRST_TILE)
 
 // The switch help's two lines, drawn above the status window's interior.
-#define SWITCH_HELP_Y                 -24
+#define SWITCH_HELP_Y         -24
 
 // The status page's ailments, one a row of 16 pixels from y 40.
-#define STATUS_AILMENT_Y(row)         ((row) * 16 + 40)
+#define STATUS_AILMENT_Y(row) ((row) * 16 + 40)
 
-// The two sides of the status page: the statuses on the left, the stats on the right.
+// The two sides of the status page: the statuses on the left, the stats on the
+// right.
 enum
 {
     STATUS_SIDE_STATUSES,
@@ -92,9 +97,10 @@ enum
     STATUS_SIDE_COUNT
 };
 
-// The rows of the status page's right side, in the order of their help (MsgProgressHelp): the
-// first four beside the top rows, the others under the element icons. Without Djinn there is no
-// Djinn row, and the rows after it move up one.
+// The rows of the status page's right side, in the order of their help
+// (MsgProgressHelp): the first four beside the top rows, the others under the
+// element icons. Without Djinn there is no Djinn row, and the rows after it
+// move up one.
 enum
 {
     STATUS_ROW_NAME,
@@ -106,7 +112,8 @@ enum
     STATUS_ROW_POWER,
     STATUS_ROW_RESIST,
     STATUS_ROW_COUNT,
-    // The experience row's help at the top level, "These are your experience points."
+    // The experience row's help at the top level, "These are your experience
+    // points."
     STATUS_ROW_EXPERIENCE_AT_MAX_LEVEL = STATUS_ROW_COUNT
 };
 
@@ -115,11 +122,13 @@ enum
 {
     PSYNERGY_USABLE_IN_BATTLE = 1,
     PSYNERGY_USABLE_IN_FIELD  = 2,
-    PSYNERGY_USABLE_ANYWHERE  = PSYNERGY_USABLE_IN_BATTLE | PSYNERGY_USABLE_IN_FIELD
+    PSYNERGY_USABLE_ANYWHERE  = PSYNERGY_USABLE_IN_BATTLE
+        | PSYNERGY_USABLE_IN_FIELD
 };
 
-// The equipment window's four slots, from the top, under the game's labels "Weapon", "Head",
-// "Shield" and "Chest"; each slot's item name is on the tile row below its label.
+// The equipment window's four slots, from the top, under the game's labels
+// "Weapon", "Head", "Shield" and "Chest"; each slot's item name is on the tile
+// row below its label.
 enum
 {
     EQUIP_ROW_WEAPON,
@@ -133,37 +142,44 @@ enum
 // Each element's column of the Djinn list holds its seven Djinn.
 #define DJINN_LIST_DJINN_PER_ELEMENT   7
 
-// The status page's four element columns, 4 tiles apart from tile 15, where each element's icon
-// stands; its figures end left of it.
+// The status page's four element columns, 4 tiles apart from tile 15, where
+// each element's icon stands; its figures end left of it.
 #define STATUS_ELEMENT_COLUMN(element) ((element) * 4 + 15)
 #define STATUS_ELEMENT_X(element)      (STATUS_ELEMENT_COLUMN(element) * 8)
 
-// The highlight palette, and the first sprite palette into background palettes 0 and 1 for the
-// element icons drawn as window tiles: palette 0, for the highlighted row, takes
-// HIGHLIGHT_PALETTE's WINDOW_BACKGROUND_COLOR as its TEXT_BACKGROUND_COLOR, palette 1
-// WINDOW_PALETTE's (mnStatusScreenShowPsynergyRow).
+// The highlight palette, and the first sprite palette into background palettes
+// 0 and 1 for the element icons drawn as window tiles: palette 0, for the
+// highlighted row, takes HIGHLIGHT_PALETTE's WINDOW_BACKGROUND_COLOR as its
+// TEXT_BACKGROUND_COLOR, palette 1 WINDOW_PALETTE's
+// (mnStatusScreenShowPsynergyRow).
 static __inline__ void mnStatusScreenLoadIconPalettes(void)
 {
     mnPaletteLightenHighlight(HIGHLIGHT_PALETTE);
-    syDMAXCopy((void *)OBJ_PLTT, (void *)BG_PLTT, DMA_COPY_HALFWORDS(16), REG_DMA3);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
-               DMA_COPY_HALFWORDS(1),
+    syDMAXCopy(
+        (void *)OBJ_PLTT, (void *)BG_PLTT, DMA_COPY_HALFWORDS(16), REG_DMA3);
+    syDMAXCopy(
+        (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, WINDOW_BACKGROUND_COLOR),
+        (void *)&BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
+        DMA_COPY_HALFWORDS(1),
+        REG_DMA3);
+    syDMAXCopy((void *)OBJ_PLTT,
+               (void *)&BG_PLTT_COLOR(1, 0),
+               DMA_COPY_HALFWORDS(16),
                REG_DMA3);
-    syDMAXCopy((void *)OBJ_PLTT, (void *)&BG_PLTT_COLOR(1, 0), DMA_COPY_HALFWORDS(16), REG_DMA3);
     syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
                (void *)&BG_PLTT_COLOR(1, TEXT_BACKGROUND_COLOR),
                DMA_COPY_HALFWORDS(1),
                REG_DMA3);
 }
 
-// Lets the player choose one party member, over the field (the Colosso scenes use it, through
-// stubs.s, and so does the debug test).
+// Lets the player choose one party member, over the field (the Colosso scenes
+// use it, through stubs.s, and so does the debug test).
 Sint32 mnPartyMemberChooserOpen(void)
 {
-    STATUS_SCREEN_STATE *menu = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
-    Sint32               result;
-    Sint32               index;
+    STATUS_SCREEN_STATE *menu =
+        syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    Sint32 result;
+    Sint32 index;
 
     ActorSystemStateWork->suspended = 1;
     mnWindowDrawBorderStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
@@ -172,7 +188,8 @@ Sint32 mnPartyMemberChooserOpen(void)
 
     menu->partyCount = gmPartyListMembersStub(menu->memberIds);
     mnStatusScreenInit(0, 3, 0, 7);
-    menu->selectorWindow = mnWindowCreateStub(13, 0, 17, 5, WINDOW_FLAG_INSTANT);
+    menu->selectorWindow =
+        mnWindowCreateStub(13, 0, 17, 5, WINDOW_FLAG_INSTANT);
     for (index = 0; index < MEMBER_CHOOSER_MEMBER_COUNT; index++)
         menu->memberY[index] = MENU_MEMBER_Y;
     menu->page = STATUS_SCREEN_PAGE_CHOOSER;
@@ -206,17 +223,19 @@ Sint32 mnPartyMemberChooserRun(void)
     return result;
 }
 
-// The Status screen, the field menu's Status (mnFieldMenuRun, FIELD_MENU_STATUS), over the field:
-// saves the first two background palettes and the window tiles it draws over, sets up the party row
-// and, when the party has Djinn, the four Djinn sprites, runs the status pages, then puts
+// The Status screen, the field menu's Status (mnFieldMenuRun,
+// FIELD_MENU_STATUS), over the field: saves the first two background palettes
+// and the window tiles it draws over, sets up the party row and, when the party
+// has Djinn, the four Djinn sprites, runs the status pages, then puts
 // everything back.
 Sint32 mnStatusScreenRun(void)
 {
-    STATUS_SCREEN_STATE *menu    = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
-    void                *palette = syHeapAllocateEWRAM(STATUS_SAVED_PALETTE_BYTES);
-    void                *tiles   = syHeapAllocateEWRAM(STATUS_SAVED_TILE_BYTES);
-    Sint32               result;
-    Sint32               index;
+    STATUS_SCREEN_STATE *menu =
+        syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    void  *palette = syHeapAllocateEWRAM(STATUS_SAVED_PALETTE_BYTES);
+    void  *tiles   = syHeapAllocateEWRAM(STATUS_SAVED_TILE_BYTES);
+    Sint32 result;
+    Sint32 index;
 
     ActorSystemStateWork->suspended = 1;
     mnWindowDrawBorderStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
@@ -236,7 +255,8 @@ Sint32 mnStatusScreenRun(void)
     syWordsFill(BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES, PIXELS_4BPP(3));
     mnTextUseExtraTilesStub(1);
 #endif
-    menu->selectorWindow = mnWindowCreateStub(13, 0, 17, 5, WINDOW_FLAG_INSTANT);
+    menu->selectorWindow =
+        mnWindowCreateStub(13, 0, 17, 5, WINDOW_FLAG_INSTANT);
     for (index = 0; index < STATUS_MEMBER_FIGURE_COUNT; index++)
         menu->memberY[index] = MENU_MEMBER_Y;
     if (gmPartySumDjinnCountsStub(DJINN_ALL_ELEMENTS) != 0)
@@ -289,9 +309,9 @@ typedef enum STAT_SCREEN_STEP
     STATUS_STEP_EQUIPMENT = 3  // their equipment page
 } STAT_SCREEN_STEP;
 
-// The Status menu's pages: choose a party member, then their status page, A for their Psynergy page
-// and A again for their equipment page, whose A goes back round to the status page; B on any page
-// goes back to the party member row.
+// The Status menu's pages: choose a party member, then their status page, A for
+// their Psynergy page and A again for their equipment page, whose A goes back
+// round to the status page; B on any page goes back to the party member row.
 Sint32 mnStatusScreenRunPages(void)
 {
     STATUS_SCREEN_STATE *menu     = MenuState;
@@ -319,14 +339,14 @@ Sint32 mnStatusScreenRunPages(void)
                 break;
             case STATUS_STEP_PSYNERGY:
                 menu->memberCursors[0]->motion = ICON_HIDDEN;
-                result                         = mnStatusScreenRunPsynergyPage();
-                step                           = STATUS_STEP_MEMBER;
+                result = mnStatusScreenRunPsynergyPage();
+                step   = STATUS_STEP_MEMBER;
                 if (result != -1)
                     step = STATUS_STEP_EQUIPMENT;
                 break;
             case STATUS_STEP_EQUIPMENT:
                 menu->memberCursors[0]->motion = ICON_HIDDEN;
-                result                         = mnStatusScreenRunEquipmentPage();
+                result = mnStatusScreenRunEquipmentPage();
                 if (result == -1)
                     step = STATUS_STEP_MEMBER;
                 else
@@ -342,8 +362,9 @@ Sint32 mnStatusScreenRunPages(void)
     return result;
 }
 
-// Lets the player choose a party member in slot, from the one chosen last: the party member chooser
-// on STATUS_SCREEN_PAGE_CHOOSER, else the Status menu's party row.
+// Lets the player choose a party member in slot, from the one chosen last: the
+// party member chooser on STATUS_SCREEN_PAGE_CHOOSER, else the Status menu's
+// party row.
 Sint32 mnStatusScreenSelectMember(Sint32 slot)
 {
     STATUS_SCREEN_STATE *menu;
@@ -358,9 +379,10 @@ Sint32 mnStatusScreenSelectMember(Sint32 slot)
     cursor->motion        = ICON_SHOWN;
     cursor->animationStep = 0;
     mnWindowSpriteRedrawSavedRectStub(menu->memberWindow);
-    // FLAG_LINK_BATTLE_ARRANGED is set while a link battle is arranged in the Battle Arena, in
-    // which only the first three party members fight (scBattleArenaPartyContains); the divider
-    // falls between the third and fourth figures, which stand three tiles apart.
+    // FLAG_LINK_BATTLE_ARRANGED is set while a link battle is arranged in the
+    // Battle Arena, in which only the first three party members fight
+    // (scBattleArenaPartyContains); the divider falls between the third and
+    // fourth figures, which stand three tiles apart.
     if (gmFlagGetStub(FLAG_LINK_BATTLE_ARRANGED))
         mnWindowDrawDividerLineStub(menu->memberWindow, 9, 1, 9, 3);
     if (index == -1)
@@ -377,8 +399,8 @@ Sint32 mnStatusScreenSelectMember(Sint32 slot)
     return result;
 }
 
-// Shows every Djinn the party has found, a column of seven for each element, until A, B or Select,
-// then puts the screen back.
+// Shows every Djinn the party has found, a column of seven for each element,
+// until A, B or Select, then puts the screen back.
 Sint32 mnStatusScreenShowDjinnList(void)
 {
     DJINN_MENU_STATE *menu;
@@ -414,17 +436,20 @@ Sint32 mnStatusScreenShowDjinnList(void)
         {
             Sint32 id = element * DJINN_PER_ELEMENT + djinn;
 
-            // FLAG_DJINN_FIRST on: one per Djinni found, DJINN_PER_ELEMENT to an element.
+            // FLAG_DJINN_FIRST on: one per Djinni found, DJINN_PER_ELEMENT to
+            // an element.
             if (gmFlagGetStub(FLAG_DJINNI(id)))
             {
-                mnWindowSetTilemapEntryStub(window,
-                                            STATUS_ELEMENT_TILE + element,
-                                            element * (DJINN_LIST_COLUMN_WIDTH / 8) + 1,
-                                            djinn + 3,
-                                            TILEMAP_ENTRY_PLAIN);
+                mnWindowSetTilemapEntryStub(
+                    window,
+                    STATUS_ELEMENT_TILE + element,
+                    element * (DJINN_LIST_COLUMN_WIDTH / 8) + 1,
+                    djinn + 3,
+                    TILEMAP_ENTRY_PLAIN);
                 mnTextDrawMessageAsTilesStub(MsgDjinnName + id,
                                              window,
-                                             element * DJINN_LIST_COLUMN_WIDTH + 16,
+                                             element * DJINN_LIST_COLUMN_WIDTH
+                                                 + 16,
                                              djinn * 8 + 24);
             }
         }
@@ -459,8 +484,9 @@ Sint32 mnStatusScreenShowDjinnList(void)
 }
 
 // Lowers the party figures, then raises the currently selected party member.
-static __inline__ void mnStatusScreenSetSelectedMemberRow(STATUS_SCREEN_STATE *menu,
-                                                          Sint32               selectedMember)
+static __inline__ void
+mnStatusScreenSetSelectedMemberRow(STATUS_SCREEN_STATE *menu,
+                                   Sint32               selectedMember)
 {
     Sint32 rowIndex;
 
@@ -469,9 +495,10 @@ static __inline__ void mnStatusScreenSetSelectedMemberRow(STATUS_SCREEN_STATE *m
     menu->memberY[selectedMember] = MENU_MEMBER_RAISED_Y;
 }
 
-// The Status menu's party row: Left and Right choose a party member, showing their status; L and R
-// move the party member one place along the party order; Select lists the Djinn found (once the
-// first is caught, FLAG_DJINN_FIRST); A chooses the party member and B backs out.
+// The Status menu's party row: Left and Right choose a party member, showing
+// their status; L and R move the party member one place along the party order;
+// Select lists the Djinn found (once the first is caught, FLAG_DJINN_FIRST); A
+// chooses the party member and B backs out.
 Sint32 mnStatusScreenRunPartyRow(void)
 {
     STATUS_SCREEN_STATE *menu;
@@ -502,14 +529,18 @@ Sint32 mnStatusScreenRunPartyRow(void)
             redraw = FALSE;
             // The help lines, and the party member's status and figure.
             mnWindowSpriteRedrawSavedRectStub(menu->selectorWindow);
-            mnTextDrawMessageAsTilesStub(MsgRearrangeHelp, menu->selectorWindow, 0, 0);
+            mnTextDrawMessageAsTilesStub(
+                MsgRearrangeHelp, menu->selectorWindow, 0, 0);
             if (gmFlagGetStub(FLAG_DJINN_FIRST))
-                mnTextDrawMessageAsTilesStub(MsgDjinnListHelp, menu->selectorWindow, 0, 16);
+                mnTextDrawMessageAsTilesStub(
+                    MsgDjinnListHelp, menu->selectorWindow, 0, 16);
             // "A: Details"
-            mnTextDrawMessageAsTilesStub(MsgRearrangeHelp - 3, menu->selectorWindow, 0, 8);
+            mnTextDrawMessageAsTilesStub(
+                MsgRearrangeHelp - 3, menu->selectorWindow, 0, 8);
             memberIndex = (memberIndex + memberCount) % memberCount;
             gmUnitGetStub(menu->memberIds[memberIndex]);
-            // A wrap over three pages, which mnStatusScreenShowMemberStatus does not use.
+            // A wrap over three pages, which mnStatusScreenShowMemberStatus
+            // does not use.
             page = (page + 3) % 3;
             mnStatusScreenShowMemberStatus(menu->memberIds[memberIndex], page);
             mnReloadMemberPortrait(menu, menu->memberIds[memberIndex]);
@@ -595,8 +626,9 @@ Sint32 mnStatusScreenRunPartyRow(void)
     return result;
 }
 
-// The party member chooser (STATUS_SCREEN_PAGE_CHOOSER): Left and Right choose a party member,
-// showing their status and Psynergy icons; A chooses and B backs out.
+// The party member chooser (STATUS_SCREEN_PAGE_CHOOSER): Left and Right choose
+// a party member, showing their status and Psynergy icons; A chooses and B
+// backs out.
 Sint32 mnPartyMemberChooserChooseMember(void)
 {
     STATUS_SCREEN_STATE *menu        = MenuState;
@@ -610,8 +642,10 @@ Sint32 mnPartyMemberChooserChooseMember(void)
     gmUnitGetStub(menu->memberIds[memberIndex]);
     mnWindowSpriteRedrawSavedRectStub(menu->selectorWindow);
     // "Choose a character" and "A: Decide".
-    mnTextDrawMessageAsTilesStub(MsgChooseCharacter, menu->selectorWindow, 0, 0);
-    mnTextDrawMessageAsTilesStub(MsgChooseCharacter + 1, menu->selectorWindow, 0, 16);
+    mnTextDrawMessageAsTilesStub(
+        MsgChooseCharacter, menu->selectorWindow, 0, 0);
+    mnTextDrawMessageAsTilesStub(
+        MsgChooseCharacter + 1, menu->selectorWindow, 0, 16);
     for (;;)
     {
         if (redraw)
@@ -619,15 +653,19 @@ Sint32 mnPartyMemberChooserChooseMember(void)
             redraw      = FALSE;
             memberIndex = (memberIndex + memberCount) % memberCount;
             gmUnitGetStub(menu->memberIds[memberIndex]);
-            // A wrap over three pages, which mnStatusScreenShowMemberStatus does not use.
+            // A wrap over three pages, which mnStatusScreenShowMemberStatus
+            // does not use.
             page = (page + 3) % 3;
             mnStatusScreenShowMemberStatus(menu->memberIds[memberIndex], page);
             mnReloadMemberPortrait(menu, menu->memberIds[memberIndex]);
-            for (rowIndex = 0; rowIndex < STATUS_MEMBER_FIGURE_COUNT; rowIndex++)
+            for (rowIndex = 0; rowIndex < STATUS_MEMBER_FIGURE_COUNT;
+                 rowIndex++)
                 menu->memberY[rowIndex] = MENU_MEMBER_Y;
             menu->memberY[memberIndex] = MENU_MEMBER_RAISED_Y;
             menu->entryCount           = mnPsynergyMenuCollectActions(
-                gmUnitGetStub(menu->memberIds[memberIndex]), menu->entries, PSYNERGY_LIST_ALL);
+                gmUnitGetStub(menu->memberIds[memberIndex]),
+                menu->entries,
+                PSYNERGY_LIST_ALL);
             mnPsynergyMenuDrawPsynergyIcons(menu->entries);
             mnPlaceEntryIconsInGrid(96, 96, 8);
             mnHideEmptyEntryIcons(menu->entries);
@@ -671,8 +709,8 @@ Sint32 mnPartyMemberChooserChooseMember(void)
     return result;
 }
 
-// Moves the party member at selectedIndex one place later (direction 1) or earlier (0) in the party
-// order. Returns 1, or 0 when it cannot move.
+// Moves the party member at selectedIndex one place later (direction 1) or
+// earlier (0) in the party order. Returns 1, or 0 when it cannot move.
 Bool mnStatusScreenMovePartyMember(Sint32 selectedIndex, Sint32 direction)
 {
     STATUS_SCREEN_STATE *menu = MenuState;
@@ -733,8 +771,9 @@ Bool mnStatusScreenMovePartyMember(Sint32 selectedIndex, Sint32 direction)
     return TRUE;
 }
 
-// Sets up the Status menu's first screen: the cursor window with the party's figures, no other
-// windows yet, and an 8 by 2 cursor grid. x, y, mode and columns are not used.
+// Sets up the Status menu's first screen: the cursor window with the party's
+// figures, no other windows yet, and an 8 by 2 cursor grid. x, y, mode and
+// columns are not used.
 void mnStatusScreenInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns)
 {
     STATUS_SCREEN_STATE *menu;
@@ -751,10 +790,11 @@ void mnStatusScreenInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns)
     menu->rowCount       = 2;
 }
 
-// Shows `member`'s status in the status window (0, 5, 30 by 15), opening it first with the party
-// member's portrait (kept as the state's statusCursor), the 32 entry icons (the chooser's Psynergy
-// icons) on the chooser page, and the eight status icon sprites; then draws the stats and statuses.
-// page is not used.
+// Shows `member`'s status in the status window (0, 5, 30 by 15), opening it
+// first with the party member's portrait (kept as the state's statusCursor),
+// the 32 entry icons (the chooser's Psynergy icons) on the chooser page, and
+// the eight status icon sprites; then draws the stats and statuses. page is not
+// used.
 void mnStatusScreenShowMemberStatus(Sint32 member, Sint32 page)
 {
     Sint32               created;
@@ -767,15 +807,17 @@ void mnStatusScreenShowMemberStatus(Sint32 member, Sint32 page)
     window  = menu->statusWindow;
     if (window == 0)
     {
-        created = mnWindowUpdateOrCreate(&menu->statusWindow, 0, 5, 30, 15, WINDOW_FLAG_INSTANT);
-        window  = menu->statusWindow;
+        created = mnWindowUpdateOrCreate(
+            &menu->statusWindow, 0, 5, 30, 15, WINDOW_FLAG_INSTANT);
+        window = menu->statusWindow;
     }
     if (created != 0)
     {
         cursor             = mnPortraitCreateStub(member, 0, 0, window, 0, 0);
         menu->statusCursor = cursor;
         // The portrait goes to depth slot 240, as the status icons do.
-        if ((cursor->depth = OAM_DEPTH_WINDOW, menu->page) == STATUS_SCREEN_PAGE_CHOOSER)
+        if ((cursor->depth = OAM_DEPTH_WINDOW, menu->page)
+            == STATUS_SCREEN_PAGE_CHOOSER)
         {
             mnSpawnIconEntries((ITEM_MENU_STATE *)menu, window);
         }
@@ -786,10 +828,10 @@ void mnStatusScreenShowMemberStatus(Sint32 member, Sint32 page)
     mnStatusScreenDrawStatusPage(window, member, STATUS_PAGE_SUMMARY);
 }
 
-// The Status menu's status page for the chosen party member: on the left their statuses, on the
-// right their stats, a help line for the one under the cursor in the window above; Left and Right
-// change sides, Up and Down rows, L and R party member. Returns 1 for A (on to the Psynergy page),
-// -1 for B.
+// The Status menu's status page for the chosen party member: on the left their
+// statuses, on the right their stats, a help line for the one under the cursor
+// in the window above; Left and Right change sides, Up and Down rows, L and R
+// party member. Returns 1 for A (on to the Psynergy page), -1 for B.
 Sint32 mnStatusScreenRunStatusPage(void)
 {
     STATUS_SCREEN_STATE *menu;
@@ -826,8 +868,9 @@ Sint32 mnStatusScreenRunStatusPage(void)
     while (done == 0 && gmFlagGetStub(FLAG_MENU_START_PRESSED) == 0)
     {
         gmUnitGetStub(menu->selectedIds[0]);
-        mnStatusScreenDrawStatusPage(menu->statusWindow, menu->selectedIds[0], STATUS_PAGE_FULL);
-        count       = mnStatusScreenListStatuses(entries, 1, menu->selectedIds[0]);
+        mnStatusScreenDrawStatusPage(
+            menu->statusWindow, menu->selectedIds[0], STATUS_PAGE_FULL);
+        count = mnStatusScreenListStatuses(entries, 1, menu->selectedIds[0]);
         hasAilments = FALSE;
         if (count == 0)
             count = 1;
@@ -855,29 +898,37 @@ Sint32 mnStatusScreenRunStatusPage(void)
                                                      menu->statusWindow,
                                                      SWITCH_HELP_X,
                                                      SWITCH_HELP_Y);
-                        mnTextDrawMessageAsTilesStub(
-                            MsgSwitchCharacterHelp + 1, menu->statusWindow, 0, SWITCH_HELP_Y);
+                        mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp + 1,
+                                                     menu->statusWindow,
+                                                     0,
+                                                     SWITCH_HELP_Y);
                     }
                 }
                 else
                 {
-                    // The right side has eight entries, seven without the Djinn row.
+                    // The right side has eight entries, seven without the Djinn
+                    // row.
                     mnWindowSpriteRedrawSavedRectStub(menu->helpWindow);
                     if (hasDjinn != 0)
-                        selected = (selected + STATUS_ROW_COUNT) % STATUS_ROW_COUNT;
+                        selected =
+                            (selected + STATUS_ROW_COUNT) % STATUS_ROW_COUNT;
                     else
-                        selected = (selected + STATUS_ROW_COUNT - 1) % (STATUS_ROW_COUNT - 1);
+                        selected = (selected + STATUS_ROW_COUNT - 1)
+                                 % (STATUS_ROW_COUNT - 1);
                 }
                 mnStatusScreenDrawSelectionCursor(side, selected, entries, 0);
                 mnWindowSpriteClearListStub(menu->helpWindow);
                 sySynch(1);
                 if (side == STATUS_SIDE_STATUSES)
-                    mnStatusScreenDrawSelectionLabels(menu->helpWindow, selected, entries);
+                    mnStatusScreenDrawSelectionLabels(
+                        menu->helpWindow, selected, entries);
                 else
-                    mnStatusScreenShowMemberProgressMessage(menu->helpWindow, selected, hasDjinn);
+                    mnStatusScreenShowMemberProgressMessage(
+                        menu->helpWindow, selected, hasDjinn);
             }
-            // The statuses are 16 pixels apart; the right side's first four rows (name to PP) are 8
-            // apart, the rows below them 8 apart from y 112.
+            // The statuses are 16 pixels apart; the right side's first four
+            // rows (name to PP) are 8 apart, the rows below them 8 apart from y
+            // 112.
             menu->memberCursors[0]->motion = ICON_SHOWN;
             if (side == STATUS_SIDE_STATUSES)
                 mnCursorPos(-10, selected * 16 + 88);
@@ -936,7 +987,7 @@ Sint32 mnStatusScreenRunStatusPage(void)
                     member++;
                 else
                     member--;
-                member               = (member + menu->partyCount) % menu->partyCount;
+                member = (member + menu->partyCount) % menu->partyCount;
                 menu->selectedMember = menu->memberIds[member];
                 menu->selectedIds[0] = menu->memberIds[member];
                 menu->memberIndex[0] = member;
@@ -955,10 +1006,14 @@ Sint32 mnStatusScreenRunStatusPage(void)
     return result;
 }
 
-// Highlights (invert 0) or unhighlights (invert 1) the selected entry of the status page: on side 0
-// the selected status row, as wide as its label (StatusScreenCursorWidths); on side 1 one of the
-// first four stat rows or of the rows below.
-void mnStatusScreenDrawSelectionCursor(Sint32 side, Sint32 selected, Uint8 *entries, Sint32 invert)
+// Highlights (invert 0) or unhighlights (invert 1) the selected entry of the
+// status page: on side 0 the selected status row, as wide as its label
+// (StatusScreenCursorWidths); on side 1 one of the first four stat rows or of
+// the rows below.
+void mnStatusScreenDrawSelectionCursor(Sint32 side,
+                                       Sint32 selected,
+                                       Uint8 *entries,
+                                       Sint32 invert)
 {
     STATUS_SCREEN_STATE *menu = MenuState;
     Sint32               count;
@@ -1007,9 +1062,12 @@ void mnStatusScreenDrawSelectionCursor(Sint32 side, Sint32 selected, Uint8 *entr
     mnWindowSetHighlightRect(menu->statusWindow, x, y, width, 1, palette);
 }
 
-// Writes the advice for the selected status (two lines, for example how to revive a party member
-// who is down) into window target, or that the party member is well when they have no status.
-void mnStatusScreenDrawSelectionLabels(WINDOW *target, Sint32 selected, const Uint8 *entries)
+// Writes the advice for the selected status (two lines, for example how to
+// revive a party member who is down) into window target, or that the party
+// member is well when they have no status.
+void mnStatusScreenDrawSelectionLabels(WINDOW      *target,
+                                       Sint32       selected,
+                                       const Uint8 *entries)
 {
     Sint32 labelCount = 0;
     Sint32 labelIndex;
@@ -1032,18 +1090,21 @@ void mnStatusScreenDrawSelectionLabels(WINDOW *target, Sint32 selected, const Ui
         mnTextDrawMessageStub(MsgStatusNormal, target, 0, 0);
 }
 
-// The experience still needed is worked out in 64 bits outside Japanese; the message argument takes
-// 32 bits either way.
+// The experience still needed is worked out in 64 bits outside Japanese; the
+// message argument takes 32 bits either way.
 #if EXPERIENCE_NEEDED_64_BIT
 typedef Uint64 EXPERIENCE_DIFFERENCE;
 #else
 typedef Uint32 EXPERIENCE_DIFFERENCE;
 #endif
 
-// Writes the help text of the status page's right-hand row `row` into destination: the rows skip
-// the Djinn row when the party has no Djinn (hasDjinn 0); the experience row says how many points
-// the next level needs, or, at level 99, gives the plain experience text.
-void mnStatusScreenShowMemberProgressMessage(WINDOW *dest, Sint32 row, Sint32 hasDjinn)
+// Writes the help text of the status page's right-hand row `row` into
+// destination: the rows skip the Djinn row when the party has no Djinn
+// (hasDjinn 0); the experience row says how many points the next level needs,
+// or, at level 99, gives the plain experience text.
+void mnStatusScreenShowMemberProgressMessage(WINDOW *dest,
+                                             Sint32  row,
+                                             Sint32  hasDjinn)
 {
     STATUS_SCREEN_STATE *menu = MenuState;
     void                *buf;
@@ -1064,7 +1125,8 @@ void mnStatusScreenShowMemberProgressMessage(WINDOW *dest, Sint32 row, Sint32 ha
         else
         {
             EXPERIENCE_DIFFERENCE remaining =
-                gmUnitGetExperienceForLevelStub(menu->selectedIds[0], member->level + 1)
+                gmUnitGetExperienceForLevelStub(menu->selectedIds[0],
+                                                member->level + 1)
                 - member->experience;
             mnMessageArgumentPushStub(remaining, MESSAGE_ARGUMENT_NUMBER);
         }
@@ -1076,9 +1138,10 @@ void mnStatusScreenShowMemberProgressMessage(WINDOW *dest, Sint32 row, Sint32 ha
     syHeapRelease(buf);
 }
 
-// Draws party member memberId's status page into window: the top rows (mnStatusScreenDrawTopRows),
-// the status list or "Normal", and except on the chooser page the Djinn counts by element and, on
-// STATUS_PAGE_FULL, the elemental levels, Power and Resist.
+// Draws party member memberId's status page into window: the top rows
+// (mnStatusScreenDrawTopRows), the status list or "Normal", and except on the
+// chooser page the Djinn counts by element and, on STATUS_PAGE_FULL, the
+// elemental levels, Power and Resist.
 void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 memberId, Sint32 mode)
 {
     STATUS_SCREEN_STATE *menu = MenuState;
@@ -1094,7 +1157,8 @@ void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 memberId, Sint32 mode)
     else
         hasDjinn = 0;
     unit = gmUnitGetStub(memberId);
-    // The Djinn row, in tiles: higher on STATUS_PAGE_FULL, which has the elemental rows below it.
+    // The Djinn row, in tiles: higher on STATUS_PAGE_FULL, which has the
+    // elemental rows below it.
     if ((mode & STATUS_PAGE_MODE_MASK) == STATUS_PAGE_FULL)
         djinnRow = 7;
     else
@@ -1110,31 +1174,37 @@ void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 memberId, Sint32 mode)
     i = 0;
     if (ailments[CHARACTER_DOWN] != 0)
     {
-        mnTextDrawMessageAsTilesStub(MsgDownLabel, window, 16, STATUS_AILMENT_Y(0));
+        mnTextDrawMessageAsTilesStub(
+            MsgDownLabel, window, 16, STATUS_AILMENT_Y(0));
         i = 1;
     }
     if (ailments[CHARACTER_POISON] != 0)
     {
-        mnTextDrawMessageAsTilesStub(MsgPoisonLabel, window, 16, STATUS_AILMENT_Y(i));
+        mnTextDrawMessageAsTilesStub(
+            MsgPoisonLabel, window, 16, STATUS_AILMENT_Y(i));
         i++;
     }
     if (ailments[CHARACTER_VENOM] != 0)
     {
-        mnTextDrawMessageAsTilesStub(MsgVenomLabel, window, 16, STATUS_AILMENT_Y(i));
+        mnTextDrawMessageAsTilesStub(
+            MsgVenomLabel, window, 16, STATUS_AILMENT_Y(i));
         i++;
     }
     if (ailments[CHARACTER_CURSE] != 0)
     {
-        mnTextDrawMessageAsTilesStub(MsgCurseLabel, window, 16, STATUS_AILMENT_Y(i));
+        mnTextDrawMessageAsTilesStub(
+            MsgCurseLabel, window, 16, STATUS_AILMENT_Y(i));
         i++;
     }
     if (ailments[CHARACTER_HAUNT] != 0)
     {
-        mnTextDrawMessageAsTilesStub(MsgHauntLabel, window, 16, STATUS_AILMENT_Y(i));
+        mnTextDrawMessageAsTilesStub(
+            MsgHauntLabel, window, 16, STATUS_AILMENT_Y(i));
         i++;
     }
     if (i == 0)
-        mnTextDrawMessageAsTilesStub(MsgNormalLabel, window, 0, STATUS_AILMENT_Y(0));
+        mnTextDrawMessageAsTilesStub(
+            MsgNormalLabel, window, 0, STATUS_AILMENT_Y(0));
     mnStatusScreenLoadStatusIcons(ailments);
     mnStatusScreenShowStatusIcons(ailments);
     if (menu->page == STATUS_SCREEN_PAGE_CHOOSER)
@@ -1144,8 +1214,8 @@ void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 memberId, Sint32 mode)
         sySynch(1);
         mnWindowClearInteriorTilesStub(window, 64, 56, 224, 96);
     }
-    // The four element icons, then the Djinn counts and, on STATUS_PAGE_FULL, the elemental levels,
-    // Power and Resist.
+    // The four element icons, then the Djinn counts and, on STATUS_PAGE_FULL,
+    // the elemental levels, Power and Resist.
     mnTextSetColorStub(TEXT_COLOR_NORMAL);
     if (mode == STATUS_PAGE_FULL || hasDjinn == 1)
     {
@@ -1171,21 +1241,27 @@ void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 memberId, Sint32 mode)
                                     TILEMAP_ENTRY_ICON);
     }
     if (hasDjinn)
-        mnTextDrawMessageAsTilesStub(MsgDjinnLabel, window, 64, (djinnRow + 1) * 8);
+        mnTextDrawMessageAsTilesStub(
+            MsgDjinnLabel, window, 64, (djinnRow + 1) * 8);
     if (mode == STATUS_PAGE_FULL)
     {
         if (!hasDjinn)
             djinnRow--;
         MENU_DRAW_STATUS_LABEL(MenuLvString, window, 64, (djinnRow + 2) * 8);
         // "Power" and "Resist".
-        mnTextDrawMessageAsTilesStub(MsgPowerLabel, window, 64, (djinnRow + 3) * 8);
-        mnTextDrawMessageAsTilesStub(MsgPowerLabel + 1, window, 64, (djinnRow + 4) * 8);
+        mnTextDrawMessageAsTilesStub(
+            MsgPowerLabel, window, 64, (djinnRow + 3) * 8);
+        mnTextDrawMessageAsTilesStub(
+            MsgPowerLabel + 1, window, 64, (djinnRow + 4) * 8);
     }
     for (i = 0; i < ELEMENT_COUNT; i++)
     {
         if (hasDjinn)
-            mnTextDrawNumberInWindowStub(
-                unit->djinnHeldCounts[i], 1, window, STATUS_ELEMENT_X(i), (djinnRow + 1) * 8);
+            mnTextDrawNumberInWindowStub(unit->djinnHeldCounts[i],
+                                         1,
+                                         window,
+                                         STATUS_ELEMENT_X(i),
+                                         (djinnRow + 1) * 8);
         if ((mode & STATUS_PAGE_MODE_MASK) == STATUS_PAGE_FULL)
         {
             if (hasDjinn)
@@ -1195,16 +1271,21 @@ void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 memberId, Sint32 mode)
                                              window,
                                              STATUS_ELEMENT_X(i) - 16,
                                              (djinnRow + 1) * 8);
-                mnTextDrawStringInWindowStub(
-                    MenuSlashString, window, STATUS_ELEMENT_X(i) - 8, (djinnRow + 1) * 8);
+                mnTextDrawStringInWindowStub(MenuSlashString,
+                                             window,
+                                             STATUS_ELEMENT_X(i) - 8,
+                                             (djinnRow + 1) * 8);
             }
             mnTextDrawNumberInWindowStub(gmUnitGetElementLevelStub(memberId, i),
                                          2,
                                          window,
                                          STATUS_ELEMENT_X(i) - 8,
                                          (djinnRow + 2) * 8);
-            mnTextDrawNumberInWindowStub(
-                unit->element[i].power, 3, window, STATUS_ELEMENT_X(i) - 16, (djinnRow + 3) * 8);
+            mnTextDrawNumberInWindowStub(unit->element[i].power,
+                                         3,
+                                         window,
+                                         STATUS_ELEMENT_X(i) - 16,
+                                         (djinnRow + 3) * 8);
             mnTextDrawNumberInWindowStub(unit->element[i].resistance,
                                          3,
                                          window,
@@ -1227,12 +1308,14 @@ void mnBusyWait(void)
 
 #endif
 
-// Stat label `n` of "Attack", "Defense", "Agility" and "Luck" (MsgStatLabel + n), counted back from
-// "Exp" (MsgExpLabel), which the status page also shows.
-#define STAT_LABEL(n) (MsgExpLabel - (MSGNO(MsgExpLabel) - MSGNO(MsgStatLabel)) + (n))
+// Stat label `n` of "Attack", "Defense", "Agility" and "Luck" (MsgStatLabel +
+// n), counted back from "Exp" (MsgExpLabel), which the status page also shows.
+#define STAT_LABEL(n)                                                          \
+    (MsgExpLabel - (MSGNO(MsgExpLabel) - MSGNO(MsgStatLabel)) + (n))
 
-// Draws the top rows of party member memberId's status page into window: name, class, level,
-// experience, HP and PP on the left, Attack, Defense, Agility and Luck on the right.
+// Draws the top rows of party member memberId's status page into window: name,
+// class, level, experience, HP and PP on the left, Attack, Defense, Agility and
+// Luck on the right.
 void mnStatusScreenDrawTopRows(WINDOW *window, Sint32 memberId, Sint32 flags)
 {
     ITEM_MENU_STATE *menu;
@@ -1271,15 +1354,21 @@ void mnStatusScreenDrawTopRows(WINDOW *window, Sint32 memberId, Sint32 flags)
     mnTextDrawMessageAsTilesStub(STAT_LABEL(1), window, 152, 8);
     mnTextDrawMessageAsTilesStub(STAT_LABEL(2), window, 152, 16);
     mnTextDrawMessageAsTilesStub(STAT_LABEL(3), window, 152, 24);
-    mnTextDrawNumberInWindowStub(unit->attack, STATUS_STAT_DIGITS, window, STATUS_STAT_X, 0);
-    mnTextDrawNumberInWindowStub(unit->defense, STATUS_STAT_DIGITS, window, STATUS_STAT_X, 8);
-    mnTextDrawNumberInWindowStub(unit->agility, STATUS_STAT_DIGITS, window, STATUS_STAT_X, 16);
-    mnTextDrawNumberInWindowStub(unit->luck, STATUS_STAT_DIGITS, window, STATUS_STAT_X, 24);
+    mnTextDrawNumberInWindowStub(
+        unit->attack, STATUS_STAT_DIGITS, window, STATUS_STAT_X, 0);
+    mnTextDrawNumberInWindowStub(
+        unit->defense, STATUS_STAT_DIGITS, window, STATUS_STAT_X, 8);
+    mnTextDrawNumberInWindowStub(
+        unit->agility, STATUS_STAT_DIGITS, window, STATUS_STAT_X, 16);
+    mnTextDrawNumberInWindowStub(
+        unit->luck, STATUS_STAT_DIGITS, window, STATUS_STAT_X, 24);
 }
 
-// Fills ailments (indexed by UNIT_STAT) with party member memberId's statuses: down (only when
-// includeDown is 1), poison or venom, curse and haunt. Returns how many they have.
-Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 includeDown, Sint32 memberId)
+// Fills ailments (indexed by UNIT_STAT) with party member memberId's statuses:
+// down (only when includeDown is 1), poison or venom, curse and haunt. Returns
+// how many they have.
+Sint32
+mnStatusScreenListStatuses(Uint8 *ailments, Sint32 includeDown, Sint32 memberId)
 {
     UNIT  *unit;
     Sint32 ailmentIndex;
@@ -1287,7 +1376,8 @@ Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 includeDown, Sint32 me
     Sint32 poison;
 
     unit = gmUnitGetStub(memberId);
-    for (ailmentIndex = 0; ailmentIndex < CHARACTER_AILMENT_COUNT; ailmentIndex++)
+    for (ailmentIndex = 0; ailmentIndex < CHARACTER_AILMENT_COUNT;
+         ailmentIndex++)
         ailments[ailmentIndex] = 0;
 
     count = 0;
@@ -1319,9 +1409,9 @@ Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 includeDown, Sint32 me
     return count;
 }
 
-// Fills result with the item list of the party member in side index for the equipment pages: their
-// unit, the menu's item count, and the page and row of the item chosen last for them,
-// STATUS_EQUIP_PAGE_SIZE items to a page.
+// Fills result with the item list of the party member in side index for the
+// equipment pages: their unit, the menu's item count, and the page and row of
+// the item chosen last for them, STATUS_EQUIP_PAGE_SIZE items to a page.
 Sint32 mnPagedListBuild(PAGED_LIST *result, Sint32 index)
 {
     Sint32           unit;
@@ -1359,22 +1449,23 @@ Sint32 mnPagedListBuild(PAGED_LIST *result, Sint32 index)
     return 1;
 }
 
-// The Psynergy range icons' tiles: two sets of RANGE_ICON_PAIRS tile pairs, a pair
-// RANGE_ICON_PAIR_WORDS of tile data, a word to a 4bpp tile row. RANGE_ICON_ALL, the last pair,
-// stands for ABILITY_RANGE_ALL.
+// The Psynergy range icons' tiles: two sets of RANGE_ICON_PAIRS tile pairs, a
+// pair RANGE_ICON_PAIR_WORDS of tile data, a word to a 4bpp tile row.
+// RANGE_ICON_ALL, the last pair, stands for ABILITY_RANGE_ALL.
 enum
 {
     RANGE_ICON_PAIRS      = 6,
     RANGE_ICON_PAIR_WORDS = 2 * TILE_SIZE_4BPP / 4
 };
 
-// Builds the Psynergy range icons' tiles in the window tile area, each a fill of
-// WINDOW_BACKGROUND_COLOR with the rows of MenuPatternRowMasks XORed in, the first set growing row
-// by row and the second skipping its top row.
+// Builds the Psynergy range icons' tiles in the window tile area, each a fill
+// of WINDOW_BACKGROUND_COLOR with the rows of MenuPatternRowMasks XORed in, the
+// first set growing row by row and the second skipping its top row.
 void mnBuildPatternTiles(void)
 {
     Uint32 *vram =
-        (Uint32 *)(BG_CHAR_BLOCK(0) + (RANGE_ICON_TILE & TILE_NUMBER_MASK) * TILE_SIZE_4BPP);
+        (Uint32 *)(BG_CHAR_BLOCK(0)
+                   + (RANGE_ICON_TILE & TILE_NUMBER_MASK) * TILE_SIZE_4BPP);
     Sint32 set;
     Sint32 tileIndex;
 
@@ -1384,7 +1475,7 @@ void mnBuildPatternTiles(void)
         {
             Uint32 *tile = vram + set * RANGE_ICON_PAIRS * RANGE_ICON_PAIR_WORDS
                          + tileIndex * RANGE_ICON_PAIR_WORDS;
-            Sint32 rowIndex;
+            Sint32  rowIndex;
 
             syWordsFill(tile, 2 * TILE_SIZE_4BPP, TEXT_CANVAS_BACKGROUND_WORD);
             for (rowIndex = 1; rowIndex <= 7; rowIndex++)
@@ -1403,19 +1494,22 @@ void mnBuildPatternTiles(void)
                         mask = 0;
                     }
                 }
-                tile[rowIndex] = mnXorWord(tile[rowIndex], MenuPatternRowMasks[mask].firstTile);
-                tile[rowIndex + 8] =
-                    mnXorWord(tile[rowIndex + 8], MenuPatternRowMasks[mask].secondTile);
+                tile[rowIndex] = mnXorWord(tile[rowIndex],
+                                           MenuPatternRowMasks[mask].firstTile);
+                tile[rowIndex + 8] = mnXorWord(
+                    tile[rowIndex + 8], MenuPatternRowMasks[mask].secondTile);
             }
         }
     }
 }
 
-// Draws a Psynergy range icon at tile (x, y) of window: three tiles from pair range of the range
-// icon tiles (mnBuildPatternTiles), the side tile on both ends, mirrored on the left, and the
-// centre tile between. range is the ability's range less one (0 for the aimed unit alone), or
-// RANGE_ICON_ALL for ABILITY_RANGE_ALL (mnStatusScreenDrawPsynergyPage).
-void mnPsynergyMenuDrawRange(WINDOW *window, Sint32 x, Sint32 y, Sint32 range, Sint32 unused)
+// Draws a Psynergy range icon at tile (x, y) of window: three tiles from pair
+// range of the range icon tiles (mnBuildPatternTiles), the side tile on both
+// ends, mirrored on the left, and the centre tile between. range is the
+// ability's range less one (0 for the aimed unit alone), or RANGE_ICON_ALL for
+// ABILITY_RANGE_ALL (mnStatusScreenDrawPsynergyPage).
+void mnPsynergyMenuDrawRange(
+    WINDOW *window, Sint32 x, Sint32 y, Sint32 range, Sint32 unused)
 {
     Sint32 iconIndex;
     Sint32 tile;
@@ -1424,15 +1518,18 @@ void mnPsynergyMenuDrawRange(WINDOW *window, Sint32 x, Sint32 y, Sint32 range, S
 
     iconIndex = range * 2;
     tile      = iconIndex + RANGE_ICON_TILE + 1;
-    mnWindowSetTilemapEntryStub(window, TILE_HFLIP | tile, x, y, TILEMAP_ENTRY_PLAIN);
-    mnWindowSetTilemapEntryStub(window, iconIndex + RANGE_ICON_TILE, x + 1, y, TILEMAP_ENTRY_PLAIN);
+    mnWindowSetTilemapEntryStub(
+        window, TILE_HFLIP | tile, x, y, TILEMAP_ENTRY_PLAIN);
+    mnWindowSetTilemapEntryStub(
+        window, iconIndex + RANGE_ICON_TILE, x + 1, y, TILEMAP_ENTRY_PLAIN);
     mnWindowSetTilemapEntryStub(window, tile, x + 2, y, TILEMAP_ENTRY_PLAIN);
 }
 
-// Updates the Psynergy page for the row under the cursor: the Psynergy's description in the info
-// window, where it can be used (in the field, in battle, or anywhere), and the row highlights with
-// the range icons.
-Sint32 mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *state)
+// Updates the Psynergy page for the row under the cursor: the Psynergy's
+// description in the info window, where it can be used (in the field, in
+// battle, or anywhere), and the row highlights with the range icons.
+Sint32
+mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *state)
 {
     PSYNERGY_MENU_STATE *menu;
     ABILITY_DEFINITION  *ability;
@@ -1451,18 +1548,20 @@ Sint32 mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *
     sySynch(1);
     if (menu->psynergies[state->selectedIndex] != 0)
     {
-        MENU_DRAW_DESCRIPTION((menu->psynergies[state->selectedIndex] & PSYNERGY_ABILITY_MASK)
-                                  + MsgAbilityDescription,
-                              menu->infoWindow,
-                              0,
-                              0);
-        ability = gmAbilityGetDefinitionStub(menu->psynergies[state->selectedIndex]
-                                             & PSYNERGY_ABILITY_MASK);
+        MENU_DRAW_DESCRIPTION(
+            (menu->psynergies[state->selectedIndex] & PSYNERGY_ABILITY_MASK)
+                + MsgAbilityDescription,
+            menu->infoWindow,
+            0,
+            0);
+        ability = gmAbilityGetDefinitionStub(
+            menu->psynergies[state->selectedIndex] & PSYNERGY_ABILITY_MASK);
 #if LANGUAGE != LANGUAGE_JAPANESE
         mnWindowClearInteriorTilesStub(window, 0, 96, 224, 104);
         // row holds where it can be used meanwhile, as PSYNERGY_USABLE_ bits.
         row = 0;
-        if (ability->fieldPsynergy != 0 || (ability->flags & ABILITY_USABLE_IN_FIELD) != 0)
+        if (ability->fieldPsynergy != 0
+            || (ability->flags & ABILITY_USABLE_IN_FIELD) != 0)
         {
             row = PSYNERGY_USABLE_IN_FIELD;
         }
@@ -1485,14 +1584,16 @@ Sint32 mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *
 #else
         mnWindowClearInteriorTilesStub(window, 0, 72, 64, 96);
         row = 0;
-        if (ability->fieldPsynergy != 0 || (ability->flags & ABILITY_USABLE_IN_FIELD) != 0)
+        if (ability->fieldPsynergy != 0
+            || (ability->flags & ABILITY_USABLE_IN_FIELD) != 0)
         {
             mnTextDrawMessageAsTilesStub(MsgUsableInField, window, 0, 72);
             row = 1;
         }
         if ((ability->flags & ABILITY_USABLE_IN_BATTLE) != 0)
         {
-            mnTextDrawMessageAsTilesStub(MsgUsableInBattle, window, 0, row * 8 + 72);
+            mnTextDrawMessageAsTilesStub(
+                MsgUsableInBattle, window, 0, row * 8 + 72);
             row++;
         }
         mnTextDrawMessageAsTilesStub(MsgCanBeUsed, window, 0, row * 8 + 72);
@@ -1505,46 +1606,78 @@ Sint32 mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *
     {
         if (row == state->row)
         {
-            ability =
-                gmAbilityGetDefinitionStub(menu->psynergies[base + row] & PSYNERGY_ABILITY_MASK);
+            ability = gmAbilityGetDefinitionStub(menu->psynergies[base + row]
+                                                 & PSYNERGY_ABILITY_MASK);
             if (ability->element != ELEMENT_NONE)
             {
-                mnWindowSetTilemapEntryStub(window,
-                                            ELEMENT_ICON_FIRST_TILE + ability->element,
-                                            24,
-                                            row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW,
-                                            TILEMAP_ENTRY_PLAIN);
-                mnWindowSetHighlightRect(
-                    window, 9, row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW, 15, 1, HIGHLIGHT_PALETTE);
-                mnWindowSetHighlightRect(
-                    window, 25, row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW, 3, 1, HIGHLIGHT_PALETTE);
+                mnWindowSetTilemapEntryStub(
+                    window,
+                    ELEMENT_ICON_FIRST_TILE + ability->element,
+                    24,
+                    row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW,
+                    TILEMAP_ENTRY_PLAIN);
+                mnWindowSetHighlightRect(window,
+                                         9,
+                                         row * 2
+                                             + STATUS_PSYNERGY_LIST_FIRST_ROW,
+                                         15,
+                                         1,
+                                         HIGHLIGHT_PALETTE);
+                mnWindowSetHighlightRect(window,
+                                         25,
+                                         row * 2
+                                             + STATUS_PSYNERGY_LIST_FIRST_ROW,
+                                         3,
+                                         1,
+                                         HIGHLIGHT_PALETTE);
             }
             else
             {
-                mnWindowSetHighlightRect(
-                    window, 9, row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW, 19, 1, HIGHLIGHT_PALETTE);
+                mnWindowSetHighlightRect(window,
+                                         9,
+                                         row * 2
+                                             + STATUS_PSYNERGY_LIST_FIRST_ROW,
+                                         19,
+                                         1,
+                                         HIGHLIGHT_PALETTE);
             }
         }
         else
         {
-            ability =
-                gmAbilityGetDefinitionStub(menu->psynergies[base + row] & PSYNERGY_ABILITY_MASK);
+            ability = gmAbilityGetDefinitionStub(menu->psynergies[base + row]
+                                                 & PSYNERGY_ABILITY_MASK);
             if (ability->element != ELEMENT_NONE)
             {
-                mnWindowSetTilemapEntryStub(window,
-                                            ELEMENT_ICON_FIRST_TILE + ability->element,
-                                            24,
-                                            row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW,
-                                            TILEMAP_ENTRY_ICON);
-                mnWindowSetHighlightRect(
-                    window, 9, row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW, 15, 1, WINDOW_PALETTE);
-                mnWindowSetHighlightRect(
-                    window, 25, row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW, 3, 1, WINDOW_PALETTE);
+                mnWindowSetTilemapEntryStub(
+                    window,
+                    ELEMENT_ICON_FIRST_TILE + ability->element,
+                    24,
+                    row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW,
+                    TILEMAP_ENTRY_ICON);
+                mnWindowSetHighlightRect(window,
+                                         9,
+                                         row * 2
+                                             + STATUS_PSYNERGY_LIST_FIRST_ROW,
+                                         15,
+                                         1,
+                                         WINDOW_PALETTE);
+                mnWindowSetHighlightRect(window,
+                                         25,
+                                         row * 2
+                                             + STATUS_PSYNERGY_LIST_FIRST_ROW,
+                                         3,
+                                         1,
+                                         WINDOW_PALETTE);
             }
             else
             {
-                mnWindowSetHighlightRect(
-                    window, 9, row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW, 19, 1, WINDOW_PALETTE);
+                mnWindowSetHighlightRect(window,
+                                         9,
+                                         row * 2
+                                             + STATUS_PSYNERGY_LIST_FIRST_ROW,
+                                         19,
+                                         1,
+                                         WINDOW_PALETTE);
             }
         }
     }
@@ -1552,10 +1685,12 @@ Sint32 mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *
     return 1;
 }
 
-// Draws one page of the Status menu's Psynergy list into window: up to STATUS_LIST_PAGE_ROWS names
-// with their icons, PP costs and range icons, the page numbers or "no Psynergy", and the party
-// member's name, class and level.
-Sint32 mnStatusScreenDrawPsynergyPage(WINDOW *window, Sint32 unused, const PAGED_LIST *res)
+// Draws one page of the Status menu's Psynergy list into window: up to
+// STATUS_LIST_PAGE_ROWS names with their icons, PP costs and range icons, the
+// page numbers or "no Psynergy", and the party member's name, class and level.
+Sint32 mnStatusScreenDrawPsynergyPage(WINDOW           *window,
+                                      Sint32            unused,
+                                      const PAGED_LIST *res)
 {
     PSYNERGY_MENU_STATE *menu = MenuState;
     UNIT                *member;
@@ -1582,9 +1717,11 @@ Sint32 mnStatusScreenDrawPsynergyPage(WINDOW *window, Sint32 unused, const PAGED
                    window,
                    STATUS_PSYNERGY_LIST_ICONS_X,
                    STATUS_PSYNERGY_LIST_ICONS_Y);
-    mnPagedListDrawPageNumbers(window, res->entryCount, STATUS_LIST_PAGE_ROWS, res->page, 28);
+    mnPagedListDrawPageNumbers(
+        window, res->entryCount, STATUS_LIST_PAGE_ROWS, res->page, 28);
 
-    mnTextDrawMessageAsTilesStub(MsgPsynergyPp, window, STATUS_PSYNERGY_LIST_PP_X, 0);
+    mnTextDrawMessageAsTilesStub(
+        MsgPsynergyPp, window, STATUS_PSYNERGY_LIST_PP_X, 0);
 
     row = 0;
     if (rows > row)
@@ -1596,12 +1733,14 @@ Sint32 mnStatusScreenDrawPsynergyPage(WINDOW *window, Sint32 unused, const PAGED
             Sint32              msgId;
             Sint32              y;
             Sint32              range;
-            action =
-                gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK & menu->psynergies[entryIndex]);
-            msgId = (menu->psynergies[entryIndex] & PSYNERGY_ABILITY_MASK) + MsgAbilityName;
-            y     = row * 16 + STATUS_PSYNERGY_LIST_FIRST_ROW * 8;
+            action = gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK
+                                                & menu->psynergies[entryIndex]);
+            msgId  = (menu->psynergies[entryIndex] & PSYNERGY_ABILITY_MASK)
+                   + MsgAbilityName;
+            y      = row * 16 + STATUS_PSYNERGY_LIST_FIRST_ROW * 8;
 
-            mnTextDrawMessageAsTilesStub(msgId, window, STATUS_PSYNERGY_LIST_NAME_X, y);
+            mnTextDrawMessageAsTilesStub(
+                msgId, window, STATUS_PSYNERGY_LIST_NAME_X, y);
             mnTextDrawNumberAtOffsetStub(
                 action->ppCost, 2, window, STATUS_PSYNERGY_LIST_PP_NUMBER_X, y);
 
@@ -1615,7 +1754,8 @@ Sint32 mnStatusScreenDrawPsynergyPage(WINDOW *window, Sint32 unused, const PAGED
             {
                 range--;
             }
-            mnPsynergyMenuDrawRange(window, 25, row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW, range, 0);
+            mnPsynergyMenuDrawRange(
+                window, 25, row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW, range, 0);
 
             row++;
             entryIndex++;
@@ -1624,7 +1764,8 @@ Sint32 mnStatusScreenDrawPsynergyPage(WINDOW *window, Sint32 unused, const PAGED
 
     if (menu->psynergyCount == 0)
     {
-        mnTextDrawMessageAsTilesStub(MsgNoPsynergy, window, 96, STATUS_PSYNERGY_LIST_EMPTY_Y);
+        mnTextDrawMessageAsTilesStub(
+            MsgNoPsynergy, window, 96, STATUS_PSYNERGY_LIST_EMPTY_Y);
     }
 
     mnTextDrawStringAtOffsetStub(member->name, (void *)window, 40, 0);
@@ -1639,14 +1780,16 @@ Sint32 mnStatusScreenDrawPsynergyPage(WINDOW *window, Sint32 unused, const PAGED
     return 1;
 }
 
-// The Status menu's Psynergy page: the party member's Psynergy, STATUS_LIST_PAGE_ROWS to a page,
-// each with its PP cost and range icon; the cursor's Psynergy is described in the info window with
-// where it can be used. The page lists and draws the Psynergy with the Psynergy menu's own routines
-// and keeps each party member's row in selectedIndexByMember, which lies past STATUS_SCREEN_STATE's
-// end, so it and its helpers read the state as PSYNERGY_MENU_STATE. There tabIndex,
-// sideMemberCount, memberTable, memberCount and memberIds are STATUS_SCREEN_STATE's memberIndex,
-// memberCount, memberIds, partyCount and selectedIds, and infoWindow and msgWindow its helpWindow
-// and selectorWindow.
+// The Status menu's Psynergy page: the party member's Psynergy,
+// STATUS_LIST_PAGE_ROWS to a page, each with its PP cost and range icon; the
+// cursor's Psynergy is described in the info window with where it can be used.
+// The page lists and draws the Psynergy with the Psynergy menu's own routines
+// and keeps each party member's row in selectedIndexByMember, which lies past
+// STATUS_SCREEN_STATE's end, so it and its helpers read the state as
+// PSYNERGY_MENU_STATE. There tabIndex, sideMemberCount, memberTable,
+// memberCount and memberIds are STATUS_SCREEN_STATE's memberIndex, memberCount,
+// memberIds, partyCount and selectedIds, and infoWindow and msgWindow its
+// helpWindow and selectorWindow.
 Sint32 mnStatusScreenRunPsynergyPage(void)
 {
 
@@ -1666,8 +1809,9 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
     mnBuildPatternTiles();
     mnWindowSpriteRedrawSavedRectStub(menu->msgWindow);
     mnWindowUpdateOrCreate(&menu->infoWindow, 0, 0, 30, 5, WINDOW_FLAG_INSTANT);
-    // The four Djinn figures (slotY, STATUS_SCREEN_STATE's rowY) go above the screen while this
-    // page is up, until the party member row or the status page puts them back.
+    // The four Djinn figures (slotY, STATUS_SCREEN_STATE's rowY) go above the
+    // screen while this page is up, until the party member row or the status
+    // page puts them back.
     for (iconIndex = 0; iconIndex < ELEMENT_COUNT; iconIndex++)
         menu->slotY[iconIndex] = STATUS_FIGURE_ABOVE_SCREEN_Y;
     {
@@ -1684,20 +1828,26 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
     }
     syCloseEvent(mnPlacePartyFigures);
     mnSpawnIconEntries((ITEM_MENU_STATE *)menu, menu->msgWindow);
-    mnTextDrawMessageAsTilesStub(
-        MsgSwitchCharacterHelp, menu->statusWindow, SWITCH_HELP_X, SWITCH_HELP_Y);
+    mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp,
+                                 menu->statusWindow,
+                                 SWITCH_HELP_X,
+                                 SWITCH_HELP_Y);
     // "A: Item"
-    mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp + 2, menu->statusWindow, 0, SWITCH_HELP_Y);
+    mnTextDrawMessageAsTilesStub(
+        MsgSwitchCharacterHelp + 2, menu->statusWindow, 0, SWITCH_HELP_Y);
 
     while (done == 0 && gmFlagGetStub(FLAG_MENU_START_PRESSED) == 0)
     {
         mnHideEntryIcons();
         mnWindowSpriteRedrawSavedRectStub(menu->statusWindow);
-        menu->psynergyCount = mnPsynergyMenuCollectActions(
-            gmUnitGetStub(menu->memberIds[0]), menu->psynergies, PSYNERGY_LIST_ALL);
+        menu->psynergyCount =
+            mnPsynergyMenuCollectActions(gmUnitGetStub(menu->memberIds[0]),
+                                         menu->psynergies,
+                                         PSYNERGY_LIST_ALL);
         sySynch(1);
         mnPagedListBuild(&state, 0);
-        mnPsynergyMenuDrawPreparedPsynergyIcons(menu->statusWindow, menu->memberIds[0]);
+        mnPsynergyMenuDrawPreparedPsynergyIcons(menu->statusWindow,
+                                                menu->memberIds[0]);
         redraw          = TRUE;
         listNeedsRedraw = TRUE;
 
@@ -1709,16 +1859,21 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
                 if (listNeedsRedraw != 0)
                 {
                     listNeedsRedraw = FALSE;
-                    mnStatusScreenDrawPsynergyPage(menu->statusWindow, 0, &state);
+                    mnStatusScreenDrawPsynergyPage(
+                        menu->statusWindow, 0, &state);
                 }
                 mnStatusScreenShowPsynergyRow(menu->statusWindow, 0, &state);
                 sySynch(1);
             }
             sySynch(1);
-            navigationResult = mnPagedListHandleInput(
-                0, state.entryCount, STATUS_LIST_PAGE_ROWS, &state.row, &state.page);
+            navigationResult = mnPagedListHandleInput(0,
+                                                      state.entryCount,
+                                                      STATUS_LIST_PAGE_ROWS,
+                                                      &state.row,
+                                                      &state.page);
             menu->sideIcon[0]->motion = ICON_SHOWN;
-            mnCursorPos(STATUS_PSYNERGY_CURSOR_X, state.row * 16 + STATUS_PSYNERGY_CURSOR_Y);
+            mnCursorPos(STATUS_PSYNERGY_CURSOR_X,
+                        state.row * 16 + STATUS_PSYNERGY_CURSOR_Y);
             if (navigationResult == 1)
             {
                 listNeedsRedraw = TRUE;
@@ -1746,13 +1901,15 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
             if ((PerRepeat & KEY_R) || (PerRepeat & KEY_L))
             {
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-                memberIndex                                                 = menu->tabIndex[0];
-                menu->selectedIndexByMember[menu->memberTable[memberIndex]] = state.selectedIndex;
+                memberIndex = menu->tabIndex[0];
+                menu->selectedIndexByMember[menu->memberTable[memberIndex]] =
+                    state.selectedIndex;
                 if (PerRepeat & KEY_R)
                     memberIndex++;
                 else
                     memberIndex--;
-                memberIndex          = (memberIndex + menu->memberCount) % menu->memberCount;
+                memberIndex =
+                    (memberIndex + menu->memberCount) % menu->memberCount;
                 menu->selectedMember = menu->memberTable[memberIndex];
                 menu->memberIds[0]   = menu->memberTable[memberIndex];
                 menu->tabIndex[0]    = memberIndex;
@@ -1775,9 +1932,10 @@ UNUSED Sint32 mnStatusScreenPsynergyPageReturnTrue(void)
     return 1;
 }
 
-// Hides every entry icon, then loads the icons of the Psynergy already listed in the state
-// (psynergies) into them. memberId is only looked up.
-void mnPsynergyMenuDrawPreparedPsynergyIcons(const void *unused, Sint32 memberId)
+// Hides every entry icon, then loads the icons of the Psynergy already listed
+// in the state (psynergies) into them. memberId is only looked up.
+void mnPsynergyMenuDrawPreparedPsynergyIcons(const void *unused,
+                                             Sint32      memberId)
 {
     PSYNERGY_MENU_STATE *menu = MenuState;
 
@@ -1795,10 +1953,11 @@ UNUSED void mnPsynergyMenuPreparedIconsSecondNoOperation(void)
 {
 }
 
-// Updates the Status menu's equipment page for the row under the cursor: the item's plain name in
-// the info window, the row highlights, and in the equipment window the highlight of the slot the
-// item is worn in, if it is.
-Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST *state)
+// Updates the Status menu's equipment page for the row under the cursor: the
+// item's plain name in the info window, the row highlights, and in the
+// equipment window the highlight of the slot the item is worn in, if it is.
+Sint32
+mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST *state)
 {
     ITEM_MENU_STATE *menu;
     ITEM_DEFINITION *item;
@@ -1818,33 +1977,38 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
     sySynch(1);
     if (menu->items[state->selectedIndex] != 0)
     {
-        MENU_DRAW_DESCRIPTION((menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK)
-                                  + MsgItemPlainName,
-                              menu->descriptionWindow,
-                              0,
-                              0);
+        MENU_DRAW_DESCRIPTION(
+            (menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK)
+                + MsgItemPlainName,
+            menu->descriptionWindow,
+            0,
+            0);
     }
 
-    // An item with an element shows its icon at tile column 27, in palette 0 on the highlighted row
-    // and palette 1 (TILEMAP_ENTRY_ICON) elsewhere, and the highlight stops short of it.
+    // An item with an element shows its icon at tile column 27, in palette 0 on
+    // the highlighted row and palette 1 (TILEMAP_ENTRY_ICON) elsewhere, and the
+    // highlight stops short of it.
     for (rowIndex = 0; rowIndex < STATUS_LIST_PAGE_ROWS; rowIndex++)
     {
         if (rowIndex == state->row)
         {
-            item =
-                gmItemGetDefinitionStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
+            item = gmItemGetDefinitionStub(menu->items[state->selectedIndex]
+                                           & INVENTORY_ITEM_ID_MASK);
             if (item->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(window,
-                                            ELEMENT_ICON_FIRST_TILE + item->element,
+                                            ELEMENT_ICON_FIRST_TILE
+                                                + item->element,
                                             27,
                                             rowIndex * 2 + 1,
                                             TILEMAP_ENTRY_PLAIN);
-                mnWindowSetHighlightRect(window, 14, rowIndex * 2 + 1, 13, 1, HIGHLIGHT_PALETTE);
+                mnWindowSetHighlightRect(
+                    window, 14, rowIndex * 2 + 1, 13, 1, HIGHLIGHT_PALETTE);
             }
             else
             {
-                mnWindowSetHighlightRect(window, 14, rowIndex * 2 + 1, 14, 1, HIGHLIGHT_PALETTE);
+                mnWindowSetHighlightRect(
+                    window, 14, rowIndex * 2 + 1, 14, 1, HIGHLIGHT_PALETTE);
             }
         }
         else
@@ -1854,15 +2018,18 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
             if (item->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(window,
-                                            ELEMENT_ICON_FIRST_TILE + item->element,
+                                            ELEMENT_ICON_FIRST_TILE
+                                                + item->element,
                                             27,
                                             rowIndex * 2 + 1,
                                             TILEMAP_ENTRY_ICON);
-                mnWindowSetHighlightRect(window, 14, rowIndex * 2 + 1, 13, 1, WINDOW_PALETTE);
+                mnWindowSetHighlightRect(
+                    window, 14, rowIndex * 2 + 1, 13, 1, WINDOW_PALETTE);
             }
             else
             {
-                mnWindowSetHighlightRect(window, 14, rowIndex * 2 + 1, 14, 1, WINDOW_PALETTE);
+                mnWindowSetHighlightRect(
+                    window, 14, rowIndex * 2 + 1, 14, 1, WINDOW_PALETTE);
             }
         }
     }
@@ -1880,40 +2047,45 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
     // Other worn items have no row.
     if (menu->items[state->selectedIndex] & INVENTORY_EQUIPPED)
     {
-        item = gmItemGetDefinitionStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
+        item = gmItemGetDefinitionStub(menu->items[state->selectedIndex]
+                                       & INVENTORY_ITEM_ID_MASK);
         switch (item->type)
         {
             case ITEM_TYPE_WEAPON:
-                mnWindowSetHighlightRect(menu->equipWindow,
-                                         STATUS_EQUIP_SLOT_X,
-                                         EQUIP_ROW_NAME_TILE_ROW(EQUIP_ROW_WEAPON),
-                                         STATUS_EQUIP_SLOT_WIDTH,
-                                         1,
-                                         HIGHLIGHT_PALETTE);
+                mnWindowSetHighlightRect(
+                    menu->equipWindow,
+                    STATUS_EQUIP_SLOT_X,
+                    EQUIP_ROW_NAME_TILE_ROW(EQUIP_ROW_WEAPON),
+                    STATUS_EQUIP_SLOT_WIDTH,
+                    1,
+                    HIGHLIGHT_PALETTE);
                 break;
             case ITEM_TYPE_HELM:
-                mnWindowSetHighlightRect(menu->equipWindow,
-                                         STATUS_EQUIP_SLOT_X,
-                                         EQUIP_ROW_NAME_TILE_ROW(EQUIP_ROW_HEAD),
-                                         STATUS_EQUIP_SLOT_WIDTH,
-                                         1,
-                                         HIGHLIGHT_PALETTE);
+                mnWindowSetHighlightRect(
+                    menu->equipWindow,
+                    STATUS_EQUIP_SLOT_X,
+                    EQUIP_ROW_NAME_TILE_ROW(EQUIP_ROW_HEAD),
+                    STATUS_EQUIP_SLOT_WIDTH,
+                    1,
+                    HIGHLIGHT_PALETTE);
                 break;
             case ITEM_TYPE_SHIELD:
-                mnWindowSetHighlightRect(menu->equipWindow,
-                                         STATUS_EQUIP_SLOT_X,
-                                         EQUIP_ROW_NAME_TILE_ROW(EQUIP_ROW_SHIELD),
-                                         STATUS_EQUIP_SLOT_WIDTH,
-                                         1,
-                                         HIGHLIGHT_PALETTE);
+                mnWindowSetHighlightRect(
+                    menu->equipWindow,
+                    STATUS_EQUIP_SLOT_X,
+                    EQUIP_ROW_NAME_TILE_ROW(EQUIP_ROW_SHIELD),
+                    STATUS_EQUIP_SLOT_WIDTH,
+                    1,
+                    HIGHLIGHT_PALETTE);
                 break;
             case ITEM_TYPE_ARMOR:
-                mnWindowSetHighlightRect(menu->equipWindow,
-                                         STATUS_EQUIP_SLOT_X,
-                                         EQUIP_ROW_NAME_TILE_ROW(EQUIP_ROW_CHEST),
-                                         STATUS_EQUIP_SLOT_WIDTH,
-                                         1,
-                                         HIGHLIGHT_PALETTE);
+                mnWindowSetHighlightRect(
+                    menu->equipWindow,
+                    STATUS_EQUIP_SLOT_X,
+                    EQUIP_ROW_NAME_TILE_ROW(EQUIP_ROW_CHEST),
+                    STATUS_EQUIP_SLOT_WIDTH,
+                    1,
+                    HIGHLIGHT_PALETTE);
                 break;
         }
     }
@@ -1921,10 +2093,13 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
     return 1;
 }
 
-// Draws one page of the Status menu's equipment page into window: up to STATUS_LIST_PAGE_ROWS item
-// names with their icons and the page numbers, or "no items", and the party member's name with
-// their Attack and Defense. Returns 1.
-Sint32 mnStatusScreenDrawEquipmentPage(WINDOW *window, Sint32 unused, PAGED_LIST *state)
+// Draws one page of the Status menu's equipment page into window: up to
+// STATUS_LIST_PAGE_ROWS item names with their icons and the page numbers, or
+// "no items", and the party member's name with their Attack and Defense.
+// Returns 1.
+Sint32 mnStatusScreenDrawEquipmentPage(WINDOW     *window,
+                                       Sint32      unused,
+                                       PAGED_LIST *state)
 {
     ITEM_MENU_STATE *menu = MenuState;
     UNIT            *unit;
@@ -1940,11 +2115,17 @@ Sint32 mnStatusScreenDrawEquipmentPage(WINDOW *window, Sint32 unused, PAGED_LIST
     rowCount   = (Uint8)(state->entryCount - firstEntry);
     if (rowCount > STATUS_LIST_PAGE_ROWS)
         rowCount = STATUS_LIST_PAGE_ROWS;
-    mnSetPageIcons(STATUS_LIST_PAGE_ROWS, firstEntry, window, STATUS_ITEM_PAGE_ICONS_X, 52);
-    mnPagedListDrawPageNumbers(window, state->entryCount, STATUS_LIST_PAGE_ROWS, state->page, 28);
+    mnSetPageIcons(STATUS_LIST_PAGE_ROWS,
+                   firstEntry,
+                   window,
+                   STATUS_ITEM_PAGE_ICONS_X,
+                   52);
+    mnPagedListDrawPageNumbers(
+        window, state->entryCount, STATUS_LIST_PAGE_ROWS, state->page, 28);
     if (menu->itemCount == 0)
     {
-        mnTextDrawMessageAsTilesStub(MsgItemMenuEmpty, window, STATUS_ITEM_EMPTY_MESSAGE_X, 8);
+        mnTextDrawMessageAsTilesStub(
+            MsgItemMenuEmpty, window, STATUS_ITEM_EMPTY_MESSAGE_X, 8);
     }
     else
     {
@@ -1954,11 +2135,11 @@ Sint32 mnStatusScreenDrawEquipmentPage(WINDOW *window, Sint32 unused, PAGED_LIST
             inventoryEntry = &menu->items[firstEntry];
             do
             {
-                mnTextDrawMessageAsTilesStub((*inventoryEntry & INVENTORY_ITEM_ID_MASK)
-                                                 + MsgItemName,
-                                             window,
-                                             STATUS_ITEM_NAME_X,
-                                             (rowIndex << 4) + 8);
+                mnTextDrawMessageAsTilesStub(
+                    (*inventoryEntry & INVENTORY_ITEM_ID_MASK) + MsgItemName,
+                    window,
+                    STATUS_ITEM_NAME_X,
+                    (rowIndex << 4) + 8);
                 rowIndex = (Uint8)(rowIndex + 1);
                 inventoryEntry++;
             } while (rowCount > rowIndex);
@@ -1969,14 +2150,16 @@ Sint32 mnStatusScreenDrawEquipmentPage(WINDOW *window, Sint32 unused, PAGED_LIST
     msg = MsgStatLabel;
     mnTextDrawMessageAsTilesStub(msg, window, 32, 16);
     mnTextDrawMessageAsTilesStub(msg + 1, window, 32, 24);
-    mnTextDrawNumberInWindowStub(unit->attack, 3, window, STATUS_ITEM_STAT_X, 16);
-    mnTextDrawNumberInWindowStub(unit->defense, 3, window, STATUS_ITEM_STAT_X, 24);
+    mnTextDrawNumberInWindowStub(
+        unit->attack, 3, window, STATUS_ITEM_STAT_X, 16);
+    mnTextDrawNumberInWindowStub(
+        unit->defense, 3, window, STATUS_ITEM_STAT_X, 24);
     return 1;
 }
 
-// The Status menu's equipment page: the party member's items in the first list order
-// (LIST_SORT_EQUIPPED_THEN_ITEMS), STATUS_LIST_PAGE_ROWS to a page, beside the equipment window of
-// what they wear.
+// The Status menu's equipment page: the party member's items in the first list
+// order (LIST_SORT_EQUIPPED_THEN_ITEMS), STATUS_LIST_PAGE_ROWS to a page,
+// beside the equipment window of what they wear.
 Sint32 mnStatusScreenRunEquipmentPage(void)
 {
 
@@ -1999,8 +2182,12 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
         result          = 0;
         gmUnitGetStub(menu->memberIds[memberId]);
     }
-    mnWindowUpdateOrCreate(
-        &menu->equipWindow, 0, 10, STATUS_EQUIP_WINDOW_WIDTH, 10, WINDOW_FLAG_INSTANT);
+    mnWindowUpdateOrCreate(&menu->equipWindow,
+                           0,
+                           10,
+                           STATUS_EQUIP_WINDOW_WIDTH,
+                           10,
+                           WINDOW_FLAG_INSTANT);
     mnHideEntryIcons();
 
     for (iconIndex = 0; iconIndex < MENU_ENTRY_ICONS; iconIndex++)
@@ -2012,9 +2199,11 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
     }
 
     syCloseEvent(mnPlacePartyFigures);
-    mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp, menu->statusWindow, 64, SWITCH_HELP_Y);
+    mnTextDrawMessageAsTilesStub(
+        MsgSwitchCharacterHelp, menu->statusWindow, 64, SWITCH_HELP_Y);
     // "A: Status"
-    mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp + 3, menu->statusWindow, 0, SWITCH_HELP_Y);
+    mnTextDrawMessageAsTilesStub(
+        MsgSwitchCharacterHelp + 3, menu->statusWindow, 0, SWITCH_HELP_Y);
     mnHideEntryIcons();
     sySynch(1);
     mnSpawnIconEntries((ITEM_MENU_STATE *)menu, menu->questionWindow);
@@ -2046,7 +2235,8 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
                 if (listNeedsRedraw != 0)
                 {
                     listNeedsRedraw = FALSE;
-                    mnStatusScreenDrawEquipmentPage(menu->statusWindow, 0, &state);
+                    mnStatusScreenDrawEquipmentPage(
+                        menu->statusWindow, 0, &state);
                 }
                 mnStatusScreenShowEquipmentRow(menu->statusWindow, 0, &state);
             }
@@ -2054,8 +2244,11 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
             mnCursorPos(96, state.row * 16 + 52);
             sySynch(1);
 
-            navigationResult = mnPagedListHandleInput(
-                0, state.entryCount, STATUS_LIST_PAGE_ROWS, &state.row, &state.page);
+            navigationResult = mnPagedListHandleInput(0,
+                                                      state.entryCount,
+                                                      STATUS_LIST_PAGE_ROWS,
+                                                      &state.row,
+                                                      &state.page);
             if (navigationResult == 1)
             {
                 listNeedsRedraw = TRUE;
@@ -2083,17 +2276,19 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
             if ((PerRepeat & KEY_R) || (PerRepeat & KEY_L))
             {
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-                memberIndex                                               = menu->sideIndex[0];
-                menu->selectedIndexByMember[menu->memberIds[memberIndex]] = state.selectedIndex;
+                memberIndex = menu->sideIndex[0];
+                menu->selectedIndexByMember[menu->memberIds[memberIndex]] =
+                    state.selectedIndex;
                 if (PerRepeat & KEY_R)
                     memberIndex++;
                 else
                     memberIndex--;
-                // Copy back the inventory saved as the list was built; only the list was sorted, so
-                // this writes what is already there.
+                // Copy back the inventory saved as the list was built; only the
+                // list was sorted, so this writes what is already there.
                 for (iconIndex = 0; iconIndex < INVENTORY_SLOTS; iconIndex++)
                     member->inventory[iconIndex] = savedInventory[iconIndex];
-                memberIndex          = (memberIndex + menu->partyCount) % menu->partyCount;
+                memberIndex =
+                    (memberIndex + menu->partyCount) % menu->partyCount;
                 menu->selectedMember = menu->memberIds[memberIndex];
                 menu->sideMember[0]  = menu->memberIds[memberIndex];
                 menu->sideIndex[0]   = memberIndex;
@@ -2112,7 +2307,8 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
     return result;
 }
 
-// Moves through the status grid's irregular rows and returns row * 9 + column. Nothing calls it.
+// Moves through the status grid's irregular rows and returns row * 9 + column.
+// Nothing calls it.
 Sint32 mnMoveGridCursor(Sint32 *columnOut, Sint32 *rowOut, Sint32 direction)
 {
     Sint32 row;
@@ -2214,15 +2410,16 @@ UNUSED Sint32 mnGridCursorReturnTrue(void)
     return 1;
 }
 
-// The equipment slots' rows (EQUIP_ROW_) in mnItemMenuDrawEquipment's window, 16 pixels apart. A
-// slot's label stands on its row, its item's name a line below, and its icon at EQUIPPED_ICON_X on
-// screen.
+// The equipment slots' rows (EQUIP_ROW_) in mnItemMenuDrawEquipment's window,
+// 16 pixels apart. A slot's label stands on its row, its item's name a line
+// below, and its icon at EQUIPPED_ICON_X on screen.
 #define EQUIPPED_ROW_Y(row)  ((row) * 16)
 #define EQUIPPED_ICON_X      216
 #define EQUIPPED_ICON_Y(row) (EQUIPPED_ROW_Y(row) + 32)
 
-// Writes the four equipment slot labels (Weapon, Head, Shield and Chest, one a 16-pixel row) and
-// the names of the items worn in them into window; mode 0 also shows their icons at the right.
+// Writes the four equipment slot labels (Weapon, Head, Shield and Chest, one a
+// 16-pixel row) and the names of the items worn in them into window; mode 0
+// also shows their icons at the right.
 void mnItemMenuDrawEquipment(WINDOW *window, Sint32 memberId, Sint32 mode)
 {
     ITEM_MENU_STATE *menu = MenuState;
@@ -2231,11 +2428,14 @@ void mnItemMenuDrawEquipment(WINDOW *window, Sint32 memberId, Sint32 mode)
     gmUnitGetStub(memberId);
     mnHideEntryIcons();
     mnItemMenuHideAllIcons();
-    // The labels are messages in the order "Weapon", "Shield", "Head" and "Chest".
-    mnTextDrawMessageAsTilesStub(MsgEquipSlotLabels, window, 0, EQUIPPED_ROW_Y(EQUIP_ROW_WEAPON));
+    // The labels are messages in the order "Weapon", "Shield", "Head" and
+    // "Chest".
+    mnTextDrawMessageAsTilesStub(
+        MsgEquipSlotLabels, window, 0, EQUIPPED_ROW_Y(EQUIP_ROW_WEAPON));
     mnTextDrawMessageAsTilesStub(
         MsgEquipSlotLabels + 1, window, 0, EQUIPPED_ROW_Y(EQUIP_ROW_SHIELD));
-    mnTextDrawMessageAsTilesStub(MsgEquipSlotLabels + 2, window, 0, EQUIPPED_ROW_Y(EQUIP_ROW_HEAD));
+    mnTextDrawMessageAsTilesStub(
+        MsgEquipSlotLabels + 2, window, 0, EQUIPPED_ROW_Y(EQUIP_ROW_HEAD));
     mnTextDrawMessageAsTilesStub(
         MsgEquipSlotLabels + 3, window, 0, EQUIPPED_ROW_Y(EQUIP_ROW_CHEST));
     items = menu->items;
@@ -2248,8 +2448,8 @@ void mnItemMenuDrawEquipment(WINDOW *window, Sint32 memberId, Sint32 mode)
     }
 }
 
-// Writes the name of each worn weapon, armor, shield and helm under its slot label
-// (mnItemMenuDrawEquipment). Other worn items are not listed.
+// Writes the name of each worn weapon, armor, shield and helm under its slot
+// label (mnItemMenuDrawEquipment). Other worn items are not listed.
 void mnItemMenuDrawEquippedItemNames(WINDOW *window, Uint16 *items)
 {
     Sint32 slotIndex;
@@ -2263,36 +2463,41 @@ void mnItemMenuDrawEquippedItemNames(WINDOW *window, Uint16 *items)
             switch (gmItemGetDefinitionStub(itemId)->type)
             {
                 case ITEM_TYPE_WEAPON:
-                    mnTextDrawMessageAsTilesStub(itemId + MsgItemName,
-                                                 window,
-                                                 STATUS_EQUIPPED_NAME_X,
-                                                 EQUIPPED_ROW_Y(EQUIP_ROW_WEAPON) + 8);
+                    mnTextDrawMessageAsTilesStub(
+                        itemId + MsgItemName,
+                        window,
+                        STATUS_EQUIPPED_NAME_X,
+                        EQUIPPED_ROW_Y(EQUIP_ROW_WEAPON) + 8);
                     break;
                 case ITEM_TYPE_ARMOR:
                     mnTextDrawMessageAsTilesStub(itemId + MsgItemName,
                                                  window,
                                                  STATUS_EQUIPPED_NAME_X,
-                                                 EQUIPPED_ROW_Y(EQUIP_ROW_CHEST) + 8);
+                                                 EQUIPPED_ROW_Y(EQUIP_ROW_CHEST)
+                                                     + 8);
                     break;
                 case ITEM_TYPE_SHIELD:
-                    mnTextDrawMessageAsTilesStub(itemId + MsgItemName,
-                                                 window,
-                                                 STATUS_EQUIPPED_NAME_X,
-                                                 EQUIPPED_ROW_Y(EQUIP_ROW_SHIELD) + 8);
+                    mnTextDrawMessageAsTilesStub(
+                        itemId + MsgItemName,
+                        window,
+                        STATUS_EQUIPPED_NAME_X,
+                        EQUIPPED_ROW_Y(EQUIP_ROW_SHIELD) + 8);
                     break;
                 case ITEM_TYPE_HELM:
                     mnTextDrawMessageAsTilesStub(itemId + MsgItemName,
                                                  window,
                                                  STATUS_EQUIPPED_NAME_X,
-                                                 EQUIPPED_ROW_Y(EQUIP_ROW_HEAD) + 8);
+                                                 EQUIPPED_ROW_Y(EQUIP_ROW_HEAD)
+                                                     + 8);
                     break;
             }
         }
     }
 }
 
-// Places the 32 entry icons in a grid of 16x16 cells, columns wide, from (originX, originY), and
-// shows them: the party member chooser's Psynergy icons.
+// Places the 32 entry icons in a grid of 16x16 cells, columns wide, from
+// (originX, originY), and shows them: the party member chooser's Psynergy
+// icons.
 void mnPlaceEntryIconsInGrid(Sint32 originX, Sint32 originY, Sint32 columns)
 {
     Sint32       entryIndex;
@@ -2314,10 +2519,14 @@ void mnPlaceEntryIconsInGrid(Sint32 originX, Sint32 originY, Sint32 columns)
 // The side of a cell of the grids mnPlaceEntryIconInGrid places icons in.
 #define ENTRY_ICON_CELL_SIZE 16
 
-// Places icon at cell index (an index above 31 is taken as 0) of a grid of ENTRY_ICON_CELL_SIZE
-// square cells, columns wide, from (originX, originY), and shows it.
-void mnPlaceEntryIconInGrid(
-    WINDOW_SPR *icon, Sint32 index, Sint32 originX, Sint32 originY, Sint32 columns)
+// Places icon at cell index (an index above 31 is taken as 0) of a grid of
+// ENTRY_ICON_CELL_SIZE square cells, columns wide, from (originX, originY), and
+// shows it.
+void mnPlaceEntryIconInGrid(WINDOW_SPR *icon,
+                            Sint32      index,
+                            Sint32      originX,
+                            Sint32      originY,
+                            Sint32      columns)
 {
     Sint32 entryIndex;
 
@@ -2331,8 +2540,8 @@ void mnPlaceEntryIconInGrid(
     mnIconShow(icon);
 }
 
-// Places the icon of each worn weapon, armor, shield and helm at EQUIPPED_ICON_X, on its slot's
-// row; the others stay off screen.
+// Places the icon of each worn weapon, armor, shield and helm at
+// EQUIPPED_ICON_X, on its slot's row; the others stay off screen.
 void mnItemMenuPlaceEquippedIcons(Uint16 *items)
 {
     ITEM_MENU_STATE *menu;
@@ -2343,12 +2552,15 @@ void mnItemMenuPlaceEquippedIcons(Uint16 *items)
     mnHideEntryIcons();
     for (slotIndex = 0; slotIndex < INVENTORY_SLOTS; slotIndex++)
     {
-        if (items[slotIndex] != 0 && (items[slotIndex] & INVENTORY_EQUIPPED) != 0)
+        if (items[slotIndex] != 0
+            && (items[slotIndex] & INVENTORY_EQUIPPED) != 0)
         {
             icon = menu->entryIcons[slotIndex];
             if (icon != 0)
             {
-                switch (gmItemGetDefinitionStub(items[slotIndex] & INVENTORY_ITEM_ID_MASK)->type)
+                switch (gmItemGetDefinitionStub(items[slotIndex]
+                                                & INVENTORY_ITEM_ID_MASK)
+                            ->type)
                 {
                     case ITEM_TYPE_WEAPON:
                         icon->x = EQUIPPED_ICON_X;
@@ -2373,8 +2585,8 @@ void mnItemMenuPlaceEquippedIcons(Uint16 *items)
     }
 }
 
-// Moves all 32 entry icons off screen, to MENU_ICON_HIDDEN_X and _Y, before a screen lays them out
-// again.
+// Moves all 32 entry icons off screen, to MENU_ICON_HIDDEN_X and _Y, before a
+// screen lays them out again.
 void mnHideEntryIcons(void)
 {
     ITEM_MENU_STATE *menu  = MenuState;
@@ -2396,8 +2608,9 @@ void mnHideEntryIcons(void)
     }
 }
 
-// Creates the eight status icon sprites in window, off screen at MENU_ICON_HIDDEN_X and _Y, each on
-// item graphic slot of the same number; the Status menu shows the status icons with the first five
+// Creates the eight status icon sprites in window, off screen at
+// MENU_ICON_HIDDEN_X and _Y, each on item graphic slot of the same number; the
+// Status menu shows the status icons with the first five
 // (mnStatusScreenLoadStatusIcons).
 Sint32 mnStatusScreenCreateStatusIcons(WINDOW *window)
 {
@@ -2424,8 +2637,9 @@ Sint32 mnStatusScreenCreateStatusIcons(WINDOW *window)
     }
 }
 
-// Shows the icon of each status that flags marks (mnStatusScreenListStatuses) down the left edge
-// from y 88, 16 pixels apart, beside the status labels of mnStatusScreenDrawStatusPage.
+// Shows the icon of each status that flags marks (mnStatusScreenListStatuses)
+// down the left edge from y 88, 16 pixels apart, beside the status labels of
+// mnStatusScreenDrawStatusPage.
 void mnStatusScreenShowStatusIcons(const Uint8 *flags)
 {
     ITEM_MENU_STATE *menu;
@@ -2436,7 +2650,9 @@ void mnStatusScreenShowStatusIcons(const Uint8 *flags)
 
     menu = MenuState;
     mnStatusScreenHideStatusIcons();
-    for (index = 0, slot = menu->statusIcons, shown = 0; index < CHARACTER_AILMENT_COUNT; index++)
+    for (index = 0, slot = menu->statusIcons, shown = 0;
+         index < CHARACTER_AILMENT_COUNT;
+         index++)
     {
         entry = *slot++;
         if (entry != 0 && flags[index] != 0)
@@ -2450,8 +2666,8 @@ void mnStatusScreenShowStatusIcons(const Uint8 *flags)
     }
 }
 
-// Moves the five status icons off screen, before they are shown again or while another view covers
-// them.
+// Moves the five status icons off screen, before they are shown again or while
+// another view covers them.
 void mnStatusScreenHideStatusIcons(void)
 {
     ITEM_MENU_STATE *menu = MenuState;
@@ -2471,8 +2687,9 @@ void mnStatusScreenHideStatusIcons(void)
     }
 }
 
-// Loads each enabled status's icon into its sprite's tile slot: kind is the icon's number in
-// IconMiscellaneousIconPointers, which the battle Status screen shows for the same status.
+// Loads each enabled status's icon into its sprite's tile slot: kind is the
+// icon's number in IconMiscellaneousIconPointers, which the battle Status
+// screen shows for the same status.
 Sint32 mnStatusScreenLoadStatusIcons(const Uint8 *enabled)
 {
     ITEM_MENU_STATE *menu = MenuState;
@@ -2487,13 +2704,18 @@ Sint32 mnStatusScreenLoadStatusIcons(const Uint8 *enabled)
             {
                 case CHARACTER_DOWN  : kind = OWNER_CONDITION_DOWNED; break;
                 case CHARACTER_POISON: kind = OWNER_CONDITION_POISON; break;
-                case CHARACTER_VENOM : kind = OWNER_CONDITION_DEADLY_POISON; break;
-                case CHARACTER_CURSE : kind = OWNER_CONDITION_CURSED_ITEM; break;
-                case CHARACTER_HAUNT : kind = OWNER_CONDITION_HAUNT; break;
-                default              : kind = OWNER_CONDITION_NORMAL; break;
+                case CHARACTER_VENOM:
+                    kind = OWNER_CONDITION_DEADLY_POISON;
+                    break;
+                case CHARACTER_CURSE: kind = OWNER_CONDITION_CURSED_ITEM; break;
+                case CHARACTER_HAUNT: kind = OWNER_CONDITION_HAUNT; break;
+                default             : kind = OWNER_CONDITION_NORMAL; break;
             }
             mnSelectionIconLoadIntoSlotStub(
-                ICON_KIND_PATTERN, kind, (Uint8)menu->statusIcons[index]->index, 0);
+                ICON_KIND_PATTERN,
+                kind,
+                (Uint8)menu->statusIcons[index]->index,
+                0);
         }
     }
     return 1;

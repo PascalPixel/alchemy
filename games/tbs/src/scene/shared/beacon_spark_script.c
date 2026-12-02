@@ -1,4 +1,5 @@
-// The Mercury and Venus Lighthouse aeries: the sparks that circle the beacon's light.
+// The Mercury and Venus Lighthouse aeries: the sparks that circle the beacon's
+// light.
 
 // A spark is drawn at seven fifths of its size for half a second, then gone.
 Sint32 BeaconSparkScript[] = {

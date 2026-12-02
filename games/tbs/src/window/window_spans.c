@@ -1,7 +1,7 @@
-// The windows' outline for a screen transition: for each scan line, the left and right edge of the
-// windows on it, read off the UI tilemap by ARM code that mnScanlineWindowFillSpans copies into RAM
-// for each call. The windows' rounded corners cut a pixel off each end of a window's top and bottom
-// line.
+// The windows' outline for a screen transition: for each scan line, the left
+// and right edge of the windows on it, read off the UI tilemap by ARM code that
+// mnScanlineWindowFillSpans copies into RAM for each call. The windows' rounded
+// corners cut a pixel off each end of a window's top and bottom line.
 
 #include "window/glyph_arm.h"
 #include "edition.h"
@@ -9,11 +9,12 @@
 #include "system/definitions.h"
 #include "window/window.h"
 
-// Builds the screen transition's window 1 edges for each of the screen's 160 scanlines from the
-// window borders in the UI tilemap at `tilemap` (BG_SCREEN_WIDTH tiles a row, DISPLAY_TILE_WIDTH
-// shown), so the windows stay in view while the transition covers the rest: each line takes a pair
-// of halfwords in `scanlineBounds`, the second (left << 8) | right, and a corner's line is a pixel
-// narrower.
+// Builds the screen transition's window 1 edges for each of the screen's 160
+// scanlines from the window borders in the UI tilemap at `tilemap`
+// (BG_SCREEN_WIDTH tiles a row, DISPLAY_TILE_WIDTH shown), so the windows stay
+// in view while the transition covers the rest: each line takes a pair of
+// halfwords in `scanlineBounds`, the second (left << 8) | right, and a corner's
+// line is a pixel narrower.
 void mnScanlineWindowBuildEdges(Uint16 *scanlineBounds, Uint16 *tilemap)
 {
     Uint32 tileRow;
@@ -44,8 +45,8 @@ void mnScanlineWindowBuildEdges(Uint16 *scanlineBounds, Uint16 *tilemap)
 
             if (tile == 0)
                 continue;
-            // The first border tile establishes the left edge and a one-tile span. A later right
-            // border tile extends that span.
+            // The first border tile establishes the left edge and a one-tile
+            // span. A later right border tile extends that span.
             if (foundLeftEdge == 0)
             {
                 switch (tile)
@@ -68,9 +69,9 @@ void mnScanlineWindowBuildEdges(Uint16 *scanlineBounds, Uint16 *tilemap)
                         bottomRight = left + 7;
                         foundLeftEdge++;
                         break;
-                    // XXX (no evidence): why tile 7 counts as a side; it is blank in every
-                    // edition's window tiles and no code writes it into the UI tilemap, so no
-                    // screen shows it.
+                    // XXX (no evidence): why tile 7 counts as a side; it is
+                    // blank in every edition's window tiles and no code writes
+                    // it into the UI tilemap, so no screen shows it.
                     case WINDOW_TILE(7):
                     case WINDOW_TILE_BORDER_LEFT:
 #if TRANSITION_MASK_COUNTS_SIDE_TEES
@@ -112,8 +113,8 @@ void mnScanlineWindowBuildEdges(Uint16 *scanlineBounds, Uint16 *tilemap)
                 }
             }
         }
-        // The tile row's eight scanlines, the second halfword of each pair: its top line, six
-        // middle lines and its bottom line.
+        // The tile row's eight scanlines, the second halfword of each pair: its
+        // top line, six middle lines and its bottom line.
         horizontalBounds  = topRight + (topLeft << 8);
         *scanlineBounds++ = horizontalBounds;
         horizontalBounds  = right + (left << 8);

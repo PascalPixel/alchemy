@@ -1,12 +1,15 @@
-// Four small places the ship can put in at, sharing one overlay, each with its houses. In Gondowan
-// Settlement, below Magma Rock, Cyclone blows away the leftmost bush to uncover a ladder down to a
-// cave with Star Dust. Hesperia Settlement is built into a cliff: Growth turns its sprout into a
-// vine, the crate on top of the wall is pushed down to make a step up to Tinder, and a hole beside
-// a palm on the wall top leads down into a room below. On Kalt Island Catch takes the apple out of
-// the snowy trees, the frozen river slides Felix along, Lash ties a rope across it, and Gel waits
-// by the house. On SW Atteka Islet, by the falls at the edge of the world, the pillar pushed into
-// the river stops the crate sent down the falls, and once the boulder is lifted a Jupiter Djinni
-// the party lacks from The Broken Seal waits among the posts in the river.
+// Four small places the ship can put in at, sharing one overlay, each with its
+// houses. In Gondowan Settlement, below Magma Rock, Cyclone blows away the
+// leftmost bush to uncover a ladder down to a cave with Star Dust. Hesperia
+// Settlement is built into a cliff: Growth turns its sprout into a vine, the
+// crate on top of the wall is pushed down to make a step up to Tinder, and a
+// hole beside a palm on the wall top leads down into a room below. On Kalt
+// Island Catch takes the apple out of the snowy trees, the frozen river slides
+// Felix along, Lash ties a rope across it, and Gel waits by the house. On SW
+// Atteka Islet, by the falls at the edge of the world, the pillar pushed into
+// the river stops the crate sent down the falls, and once the boulder is lifted
+// a Jupiter Djinni the party lacks from The Broken Seal waits among the posts
+// in the river.
 
 // This unit declares its own form of fdRopeLash, below.
 #define OWN_fdRopeLash
@@ -25,8 +28,8 @@
 #include "graphics/glyph.h"
 #include "text/msg_ids.h"
 
-// Declared here the old way, with no parameter list and an Sint32 result; the routine takes the
-// rope and its two posts and returns nothing.
+// Declared here the old way, with no parameter list and an Sint32 result; the
+// routine takes the rope and its two posts and returns nothing.
 Sint32 fdRopeLash();
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
@@ -38,76 +41,75 @@ Sint32 fdRopeLash();
 
 // Kalt Island's rope across the frozen river, tied by Lash, for this visit.
 #define FLAG_KALT_ROPE_TIED       FLAG_SCENE_TEMP(0x03)
-// Kalt Island: set by a step onto metatile (5, 12), the top of the climb on the frozen river's west
-// bank, and cleared by one onto metatile (5, 13) below it; while it is set the river's ice slides
-// no one (fdLeaderSlideOnIce).
+// Kalt Island: set by a step onto metatile (5, 12), the top of the climb on the
+// frozen river's west bank, and cleared by one onto metatile (5, 13) below it;
+// while it is set the river's ice slides no one (fdLeaderSlideOnIce).
 #define FLAG_ICE_SLIDES_STOPPED   FLAG_SCENE_TEMP(0x01)
-// SW Atteka Islet: the pillar has been pushed into the river at metatile (11, 12), and its top
-// stands in the water like the river's other posts.
+// SW Atteka Islet: the pillar has been pushed into the river at metatile (11,
+// 12), and its top stands in the water like the river's other posts.
 #define FLAG_PILLAR_SUNK          FLAG_SCENE_TEMP(0x04)
-// SW Atteka Islet: the crate has gone down the falls and stuck against the sunk pillar, making the
-// path to the Dragon Skin's chest.
+// SW Atteka Islet: the crate has gone down the falls and stuck against the sunk
+// pillar, making the path to the Dragon Skin's chest.
 #define FLAG_FALLS_CRATE_AT_REST  FLAG_SCENE_TEMP(0x05)
-// SW Atteka Islet: the crate has gone down the falls with no pillar to stop it, and is lost.
+// SW Atteka Islet: the crate has gone down the falls with no pillar to stop it,
+// and is lost.
 #define FLAG_FALLS_CRATE_LOST     FLAG_SCENE_TEMP(0x06)
-// SW Atteka Islet: the crate, moved onto metatile (16, 12) at the grass's south edge, has dropped
-// down the cliff there.
+// SW Atteka Islet: the crate, moved onto metatile (16, 12) at the grass's south
+// edge, has dropped down the cliff there.
 #define FLAG_FALLS_CRATE_DROPPED  FLAG_SCENE_TEMP(0x07)
 // SW Atteka Islet: Lift has raised the boulder.
 #define FLAG_BOULDER_LIFTED       FLAG_SCENE_TEMP(0x08)
-// Hesperia Settlement: Felix has stepped on metatile (13, 11) and walks by the wall top's metatiles
-// (scSettlementsStepOntoWall).
+// Hesperia Settlement: Felix has stepped on metatile (13, 11) and walks by the
+// wall top's metatiles (scSettlementsStepOntoWall).
 #define FLAG_ON_WALL              FLAG_SCENE_TEMP(0x20)
 // Hesperia Settlement: the crate has been pushed down off the wall.
 #define FLAG_WALL_CRATE_DROPPED   FLAG_SCENE_TEMP(0x21)
-// Hesperia Settlement: the crate has been pushed off the wall at metatile (16, 15), the wall's
-// whole height, to the ground below.
+// Hesperia Settlement: the crate has been pushed off the wall at metatile (16,
+// 15), the wall's whole height, to the ground below.
 #define FLAG_WALL_CRATE_ON_GROUND FLAG_SCENE_TEMP(0x05)
-// Hesperia Settlement: the crate, pushed down onto the step at metatile (12, 15), has been pushed
-// east off it to the ground at metatile (13, 15).
+// Hesperia Settlement: the crate, pushed down onto the step at metatile (12,
+// 15), has been pushed east off it to the ground at metatile (13, 15).
 #define FLAG_WALL_CRATE_OFF_STEP  FLAG_SCENE_TEMP(0x04)
 // Hesperia Settlement: Growth has made the sprout below the west cliff a vine.
 #define FLAG_VINE_GROWN           FLAG_SCENE_TEMP(0x30)
 
-// The bush over the ladder hole in the west of Gondowan Settlement is blown away.
+// The bush over the ladder hole in the west of Gondowan Settlement is blown
+// away.
 #define FLAG_LADDER_BUSH_CUT      0xa60
 
-// Gondowan Settlement's metatiles that run a script. The two beside the ladder hole are the numbers
-// of the exits they lead down by.
+// Gondowan Settlement's metatiles that run a script. The two beside the ladder
+// hole are the numbers of the exits they lead down by.
 typedef enum GONDOWAN_SETTLEMENT_METATILE
 {
-    // Metatile (5, 16), north of the hole.
-    GONDOWAN_LADDER_HOLE_NORTH = 3,
-    // Metatile (4, 17), west of the hole.
-    GONDOWAN_LADDER_HOLE_WEST  = 4,
-    // The leafy bushes west of the village, such as metatile (7, 15).
-    GONDOWAN_BUSH              = 10,
+    GONDOWAN_LADDER_HOLE_NORTH = 3,  // Metatile (5, 16), north of the hole.
+    GONDOWAN_LADDER_HOLE_WEST  = 4,  // Metatile (4, 17), west of the hole.
+    GONDOWAN_BUSH              = 10, // The leafy bushes west of the village,
+                                     // such as metatile (7, 15).
     // The leftmost bush, at metatile (5, 17), over the ladder hole.
     GONDOWAN_LADDER_BUSH       = 11
 } GONDOWAN_SETTLEMENT_METATILE;
 
-// Hesperia Settlement's metatiles that run a script. The door and the three sides of the ladder
-// hole are the numbers of the exits they lead by.
+// Hesperia Settlement's metatiles that run a script. The door and the three
+// sides of the ladder hole are the numbers of the exits they lead by.
 typedef enum HESPERIA_SETTLEMENT_METATILE
 {
-    // Metatile (23, 16), before the door in the cliff east of Tinder's ledge.
-    HESPERIA_HOUSE_DOOR        = 2,
-    // Metatile (23, 12), north of the hole beside the palm on the wall top.
-    HESPERIA_LADDER_HOLE_NORTH = 3,
-    // Metatile (22, 13), west of the hole.
-    HESPERIA_LADDER_HOLE_WEST  = 4,
-    // Metatile (24, 13), east of the hole.
-    HESPERIA_LADDER_HOLE_EAST  = 5,
-    // Metatile (13, 11), on the stairs in the cliff west of the wall, where Felix comes onto the
-    // wall top's metatiles.
-    HESPERIA_ONTO_WALL         = 34,
+    HESPERIA_HOUSE_DOOR        = 2,  // Metatile (23, 16), before the door in
+                                     // the cliff east of Tinder's ledge.
+    HESPERIA_LADDER_HOLE_NORTH = 3,  // Metatile (23, 12), north of the hole
+                                     // beside the palm on the wall top.
+    HESPERIA_LADDER_HOLE_WEST  = 4,  // Metatile (22, 13), west of the hole.
+    HESPERIA_LADDER_HOLE_EAST  = 5,  // Metatile (24, 13), east of the hole.
+    HESPERIA_ONTO_WALL         = 34, // Metatile (13, 11), on the stairs in the
+                                     // cliff west of the wall, where Felix
+                                     // comes onto the wall top's metatiles.
     // Metatile (10, 9), further along the stairs, where he leaves them.
     HESPERIA_OFF_WALL          = 35
 } HESPERIA_SETTLEMENT_METATILE;
 
-// The stairs inside Hesperia Settlement's house, between the room the north door opens into and
-// the room with beds the south door opens into: up from the first, arriving by the second's
-// entrance 13, and down from the second, arriving at the first's north wall by its entrance 12.
+// The stairs inside Hesperia Settlement's house, between the room the north
+// door opens into and the room with beds the south door opens into: up from the
+// first, arriving by the second's entrance 13, and down from the second,
+// arriving at the first's north wall by its entrance 12.
 enum
 {
     HESPERIA_HOUSES_UP_TO_BED_ROOM         = 12,
@@ -119,12 +121,11 @@ enum
 // Kalt Island's metatiles that run a script.
 typedef enum KALT_ISLAND_METATILE
 {
-    // Metatile (14, 18), before the house's door (its exit's number).
-    KALT_HOUSE_DOOR     = 2,
-    // Metatile (5, 12), the top of the climb on the frozen river's west bank.
-    KALT_ICE_SLIDES_OFF = 10,
-    // Metatile (5, 13), below it.
-    KALT_ICE_SLIDES_ON  = 11,
+    KALT_HOUSE_DOOR     = 2,  // Metatile (14, 18), before the house's door (its
+                              // exit's number).
+    KALT_ICE_SLIDES_OFF = 10, // Metatile (5, 12), the top of the climb on the
+                              // frozen river's west bank.
+    KALT_ICE_SLIDES_ON  = 11, // Metatile (5, 13), below it.
     // The frozen river's ice.
     KALT_ICE            = 20
 } KALT_ISLAND_METATILE;
@@ -136,7 +137,8 @@ typedef enum KALT_ISLAND_HOUSES_METATILE
     KALT_HOUSES_OVEN = 200
 } KALT_ISLAND_HOUSES_METATILE;
 
-// The people of Gondowan Settlement, by the rows of SettlementsGondowanSettlementPlacements.
+// The people of Gondowan Settlement, by the rows of
+// SettlementsGondowanSettlementPlacements.
 typedef enum GONDOWAN_SETTLEMENT_ACTOR_ID
 {
     ACTOR_MAN_ON_THE_RIDDLE_OF_THE_ROCK = ACTOR_FIRST_PLACED,
@@ -150,7 +152,8 @@ typedef enum GONDOWAN_SETTLEMENT_HOUSES_ACTOR_ID
     ACTOR_WOMAN_ON_THE_KIBOMBO = ACTOR_FIRST_PLACED
 } GONDOWAN_SETTLEMENT_HOUSES_ACTOR_ID;
 
-// The Hesperia Settlement, by the rows of SettlementsHesperiaSettlementPlacements.
+// The Hesperia Settlement, by the rows of
+// SettlementsHesperiaSettlementPlacements.
 typedef enum HESPERIA_SETTLEMENT_ACTOR_ID
 {
     ACTOR_HESPERIA_MAN = ACTOR_FIRST_PLACED,
@@ -162,10 +165,11 @@ typedef enum HESPERIA_SETTLEMENT_ACTOR_ID
 // The Hesperia Settlement's houses.
 typedef enum HESPERIA_SETTLEMENT_HOUSES_ACTOR_ID
 {
-    // "There's a place called Shaman Village..."
-    ACTOR_WOMAN_ON_SHAMAN_VILLAGE = ACTOR_FIRST_PLACED,
-    // "The people of Shaman Village..."
-    ACTOR_BOY_ON_THE_SHAMANS
+    ACTOR_WOMAN_ON_SHAMAN_VILLAGE = ACTOR_FIRST_PLACED, // "There's a place
+                                                        // called Shaman
+                                                        // Village..."
+    ACTOR_BOY_ON_THE_SHAMANS                            // "The people of Shaman
+                                                        // Village..."
 } HESPERIA_SETTLEMENT_HOUSES_ACTOR_ID;
 
 // Kalt Island, by the rows of SettlementsKaltIslandPlacements.
@@ -181,22 +185,23 @@ typedef enum KALT_ISLAND_ACTOR_ID
 // Kalt Island's houses.
 typedef enum KALT_ISLAND_HOUSES_ACTOR_ID
 {
-    // "If you want to cross the glaciers of the Northern Sea..."
-    ACTOR_OLD_MAN_ON_THE_GLACIERS = ACTOR_FIRST_PLACED,
-    // "A long time ago, we used to trade with a village named Prox..."
-    ACTOR_OLD_WOMAN_ON_PROX_TRADE
+    ACTOR_OLD_MAN_ON_THE_GLACIERS = ACTOR_FIRST_PLACED, // "If you want to cross
+                                                        // the glaciers of the
+                                                        // Northern Sea..."
+    ACTOR_OLD_WOMAN_ON_PROX_TRADE                       // "A long time ago, we
+                                                        // used to trade with a
+                                                        // village named
+                                                        // Prox..."
 } KALT_ISLAND_HOUSES_ACTOR_ID;
 
 // SW Atteka Islet, by the rows of SettlementsAttekaIsletPlacements.
 typedef enum ATTEKA_ISLET_ACTOR_ID
 {
     ACTOR_ISLANDER = ACTOR_FIRST_PLACED,
-    // On the grass by the river, pushed into it.
-    ACTOR_PILLAR,
-    // By the tent, pushed down the falls.
-    ACTOR_FALLS_CRATE,
-    // The stone posts standing in the river, alike, bobbing in the current; the last is kept out of
-    // sight until the pillar sinks in its place.
+    ACTOR_PILLAR,      // On the grass by the river, pushed into it.
+    ACTOR_FALLS_CRATE, // By the tent, pushed down the falls.
+    // The stone posts standing in the river, alike, bobbing in the current; the
+    // last is kept out of sight until the pillar sinks in its place.
     ACTOR_RIVER_POST_A,
     ACTOR_RIVER_POST_B,
     ACTOR_RIVER_POST_C,
@@ -208,11 +213,11 @@ typedef enum ATTEKA_ISLET_ACTOR_ID
     ACTOR_RIVER_POST_I,
     ACTOR_RIVER_POST_J,
     ACTOR_RIVER_POST_K,
-    // On the grass above the river's posts, raised by Lift.
-    ACTOR_BOULDER,
-    // The Jupiter Djinni among the posts in the river, standing for whichever of The Broken Seal's
-    // Jupiter Djinn the party lacks.
-    ACTOR_JUPITER_DJINNI
+    ACTOR_BOULDER,       // On the grass above the river's posts, raised by
+                         // Lift.
+    ACTOR_JUPITER_DJINNI // The Jupiter Djinni among the posts in the river,
+                         // standing for whichever of The Broken Seal's Jupiter
+                         // Djinn the party lacks.
 } ATTEKA_ISLET_ACTOR_ID;
 
 // SW Atteka Islet's houses.
@@ -279,44 +284,52 @@ typedef struct SETTLEMENTS_VECTOR
     Sint32 z;
 } SETTLEMENTS_VECTOR;
 
-// The falls' palette as the map loads it, and as it is shown with its water colours turned.
-Uint16                                 SettlementsLoadedWaterColors[16] BSS_DATA;
-Uint16                                 SettlementsShownWaterColors[16] BSS_DATA;
-Uint8                                  SettlementsUnusedAfterShownWaterColors[64] BSS_DATA;
+// The falls' palette as the map loads it, and as it is shown with its water
+// colours turned.
+Uint16 SettlementsLoadedWaterColors[16] BSS_DATA;
+Uint16 SettlementsShownWaterColors[16] BSS_DATA;
+Uint8  SettlementsUnusedAfterShownWaterColors[64] BSS_DATA;
 Sint32 SettlementsWaterfallLine        BSS_DATA;
 Uint16 SettlementsWaterfallScrollAbove BSS_DATA;
 Uint16 SettlementsWaterfallScrollBelow BSS_DATA;
 
-void                                   scSettlementsSpawnDustRing(Sint32 actorId);
+void scSettlementsSpawnDustRing(Sint32 actorId);
 
-void                                   scSettlementsMovePillar(void);
+void scSettlementsMovePillar(void);
 
-// Felix talks to Gel, the Mercury Djinni in the snow east of Kalt Island's house, and Gel joins the
-// party: "Felix found the Mercury Djinni Gel!"
-void                                   scSettlementsMeetGel(void)
-{
-    fdDjinnJoinParty(ACTOR_GEL, DJINNI_GEL / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_GEL));
-}
-
-// Felix talks to Tinder, the Mars Djinni on the ledge below Hesperia Settlement's wall, and Tinder
-// joins the party: "Felix found the Mars Djinni Tinder!"
-void scSettlementsMeetTinder(void)
-{
-    fdDjinnJoinParty(ACTOR_TINDER, DJINNI_TINDER / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_TINDER));
-}
-
-// Felix talks to the Jupiter Djinni among the posts in SW Atteka Islet's river, west of the boulder
-// Lift moves, and it joins the party. It is whichever of The Broken Seal's seven Jupiter Djinn the
-// party did not bring; with none missing, it is not there at all.
-void scSettlementsMeetLostJupiterDjinni(void)
+// Felix talks to Gel, the Mercury Djinni in the snow east of Kalt Island's
+// house, and Gel joins the party: "Felix found the Mercury Djinni Gel!"
+void scSettlementsMeetGel(void)
 {
     fdDjinnJoinParty(
-        ACTOR_JUPITER_DJINNI, DJINNI_WIND19 / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_WIND19));
+        ACTOR_GEL, DJINNI_GEL / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_GEL));
 }
 
-// A script call for SW Atteka Islet's river posts, which stand sunk 16 pixels in the water: their
-// shadow, drawn at the water's surface, would show as a black blot on each post's top, so it is
-// taken away with the rest of the sprite's flags.
+// Felix talks to Tinder, the Mars Djinni on the ledge below Hesperia
+// Settlement's wall, and Tinder joins the party: "Felix found the Mars Djinni
+// Tinder!"
+void scSettlementsMeetTinder(void)
+{
+    fdDjinnJoinParty(ACTOR_TINDER,
+                     DJINNI_TINDER / DJINN_PER_ELEMENT,
+                     DJINNI_INDEX(DJINNI_TINDER));
+}
+
+// Felix talks to the Jupiter Djinni among the posts in SW Atteka Islet's river,
+// west of the boulder Lift moves, and it joins the party. It is whichever of
+// The Broken Seal's seven Jupiter Djinn the party did not bring; with none
+// missing, it is not there at all.
+void scSettlementsMeetLostJupiterDjinni(void)
+{
+    fdDjinnJoinParty(ACTOR_JUPITER_DJINNI,
+                     DJINNI_WIND19 / DJINN_PER_ELEMENT,
+                     DJINNI_INDEX(DJINNI_WIND19));
+}
+
+// A script call for SW Atteka Islet's river posts, which stand sunk 16 pixels
+// in the water: their shadow, drawn at the water's surface, would show as a
+// black blot on each post's top, so it is taken away with the rest of the
+// sprite's flags.
 Sint32 scSettlementsHidePostShadow(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
@@ -381,8 +394,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return SettlementsPlacements;
 }
 
-// Felix casts Catch on the apple floating in the snowy trees west of Kalt Island's frozen river;
-// the hand brings it to him, he holds it up, and "Felix got an Apple."
+// Felix casts Catch on the apple floating in the snowy trees west of Kalt
+// Island's frozen river; the hand brings it to him, he holds it up, and "Felix
+// got an Apple."
 void scSettlementsCatchApple(void)
 {
     Sint32 flags;
@@ -391,22 +405,25 @@ void scSettlementsCatchApple(void)
     scFieldScriptEndLastingPsynergy(0);
     fdActorSetPos(ACTOR_APPLE, 0, 0);
     fdScriptSetFlag(FLAG_KALT_ISLAND_APPLE_TAKEN);
-    fdItemDisplayShowItem(ITEM_APPLE, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
+    fdItemDisplayShowItem(ITEM_APPLE,
+                          ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
     flags = 0;
     gmPartyGiveItem(ITEM_APPLE, flags);
     fdScriptEnd();
 }
 
-// Talking to the man wandering in front of the houses of Gondowan Settlement: "Don't tell me,
-// you're here to solve the riddle of the rock!" Yes, and he warns that even the warriors who make
-// it back barely survive; no, and he says to steer clear of the mountain.
+// Talking to the man wandering in front of the houses of Gondowan Settlement:
+// "Don't tell me, you're here to solve the riddle of the rock!" Yes, and he
+// warns that even the warriors who make it back barely survive; no, and he says
+// to steer clear of the mountain.
 void scSettlementsWarnOfRiddleOfRock(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgSettlementsDontTellMeYoureHere;
 
     scFieldScriptSetMessageId(msg);
     fdScriptOpenMessage(actor, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0)
+        == 0)
     {
         scFieldScriptWait(10);
         scFieldScriptSetMessageId(msg + 1);
@@ -419,16 +436,17 @@ void scSettlementsWarnOfRiddleOfRock(Sint32 actor)
     fdScriptShowMessage(actor, 0);
 }
 
-// Felix casts Cyclone on the leafy bushes west of Gondowan Settlement's houses (metatile (7, 15)
-// and the rest), and the ones the whirlwind reaches are blown away and stay gone.
+// Felix casts Cyclone on the leafy bushes west of Gondowan Settlement's houses
+// (metatile (7, 15) and the rest), and the ones the whirlwind reaches are blown
+// away and stay gone.
 void scSettlementsCutBushes(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(5, 70, 9, 7, 5, 43, 1);
 }
 
-// Felix casts Cyclone on the leftmost bush west of Gondowan Settlement (metatile (5, 17)), and
-// blowing it away uncovers a hole with a ladder down to a cave. Had he been standing on the bush,
-// he hops off it to the south first.
+// Felix casts Cyclone on the leftmost bush west of Gondowan Settlement
+// (metatile (5, 17)), and blowing it away uncovers a hole with a ladder down to
+// a cave. Had he been standing on the bush, he hops off it to the south first.
 void scSettlementsCutLadderBush(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -446,8 +464,8 @@ void scSettlementsCutLadderBush(void)
     fdScriptSetFlag(FLAG_LADDER_BUSH_CUT);
 }
 
-// Felix steps onto the ladder's top, faces north and climbs down it, and the scene changes to the
-// place below.
+// Felix steps onto the ladder's top, faces north and climbs down it, and the
+// scene changes to the place below.
 void scSettlementsClimbDownLadder(void)
 {
     Sint32 next = FieldStateWork->stepCue;
@@ -469,10 +487,10 @@ void scSettlementsClimbDownLadder(void)
     fdScriptEnd();
 }
 
-// Felix walks east onto the ladder hole on Hesperia Settlement's wall top, beside the palm
-// (metatile (22, 13)), or onto the hole Cyclone uncovered in Gondowan Settlement (metatile (4,
-// 17)), and climbs down: in Hesperia into a room with beds below, in Gondowan into the cave with
-// the Star Dust.
+// Felix walks east onto the ladder hole on Hesperia Settlement's wall top,
+// beside the palm (metatile (22, 13)), or onto the hole Cyclone uncovered in
+// Gondowan Settlement (metatile (4, 17)), and climbs down: in Hesperia into a
+// room with beds below, in Gondowan into the cave with the Star Dust.
 void scSettlementsStepOntoLadderFromWest(void)
 {
     fdScriptStart();
@@ -482,8 +500,9 @@ void scSettlementsStepOntoLadderFromWest(void)
     scSettlementsClimbDownLadder();
 }
 
-// Felix walks west onto the ladder hole beside the palm on Hesperia Settlement's wall top (metatile
-// (24, 13)) and climbs down into the room with beds below.
+// Felix walks west onto the ladder hole beside the palm on Hesperia
+// Settlement's wall top (metatile (24, 13)) and climbs down into the room with
+// beds below.
 void scSettlementsStepOntoLadderFromEast(void)
 {
     fdScriptStart();
@@ -493,9 +512,10 @@ void scSettlementsStepOntoLadderFromEast(void)
     scSettlementsClimbDownLadder();
 }
 
-// Felix walks south onto the ladder hole beside the palm on Hesperia Settlement's wall top
-// (metatile (23, 12)), or onto the hole Cyclone uncovered in Gondowan Settlement (metatile (5,
-// 16)), turns to face north and climbs down.
+// Felix walks south onto the ladder hole beside the palm on Hesperia
+// Settlement's wall top (metatile (23, 12)), or onto the hole Cyclone uncovered
+// in Gondowan Settlement (metatile (5, 16)), turns to face north and climbs
+// down.
 void scSettlementsTurnAndClimbDownLadder(void)
 {
     fdScriptStart();
@@ -504,8 +524,8 @@ void scSettlementsTurnAndClimbDownLadder(void)
     scSettlementsClimbDownLadder();
 }
 
-// Felix casts Growth on the sprout below Hesperia Settlement's west cliff, and it grows into a vine
-// he can climb (its metatile, (3, 15), becomes climbable).
+// Felix casts Growth on the sprout below Hesperia Settlement's west cliff, and
+// it grows into a vine he can climb (its metatile, (3, 15), becomes climbable).
 void scSettlementsGrowVine(void)
 {
     fdMapGridCopyMetatileAttributes(0, 3, 1, 1, 3, 15);
@@ -555,9 +575,10 @@ void scSettlementsPuffChimneySmoke(void)
         scSmokeSpawn(toFIXED(248), toFIXED(48), toFIXED(256));
 }
 
-// The apple each tick: it sways up to two pixels either side of its spot and dips up to two pixels
-// below it, at a random pace, as The Broken Seal's Nut floats. A frozen actor is never steered, so
-// the apple keeps the sway's angle in its speedLimit and its spot in targetX and targetY.
+// The apple each tick: it sways up to two pixels either side of its spot and
+// dips up to two pixels below it, at a random pace, as The Broken Seal's Nut
+// floats. A frozen actor is never steered, so the apple keeps the sway's angle
+// in its speedLimit and its spot in targetX and targetY.
 Sint32 scSettlementsFloatApple(ACTOR *apple)
 {
     FIELD_SPR *sprite = (FIELD_SPR *)apple->sprite;
@@ -565,18 +586,19 @@ Sint32 scSettlementsFloatApple(ACTOR *apple)
 
     if (dip > 0)
         dip = -dip;
-    apple->x.fixed     = apple->targetX + syCos(apple->speedLimit) * 2;
-    apple->y.fixed     = apple->targetY + dip;
-    sprite->rotation   = syCos(apple->speedLimit + DEGtoANG(180)) / 8;
+    apple->x.fixed   = apple->targetX + syCos(apple->speedLimit) * 2;
+    apple->y.fixed   = apple->targetY + dip;
+    sprite->rotation = syCos(apple->speedLimit + DEGtoANG(180)) / 8;
     // The pace: a sixty-fourth of a turn and two random steps under 1/128 each.
-    apple->speedLimit += syRandomBelow(512) + syRandomBelow(512) + TRIG_TURN / 64;
+    apple->speedLimit +=
+        syRandomBelow(512) + syRandomBelow(512) + TRIG_TURN / 64;
     return 0;
 }
 
 #include "shared/field_rope_place.c"
 
-// Sets up Kalt Island: the see-through sprites, the chimney smoke, the rope if it is tied, and,
-// until it is taken, the apple floating in the trees.
+// Sets up Kalt Island: the see-through sprites, the chimney smoke, the rope if
+// it is tied, and, until it is taken, the apple floating in the trees.
 void scSettlementsSetUpKaltIsland(void)
 {
     ACTOR         *actor;
@@ -592,7 +614,8 @@ void scSettlementsSetUpKaltIsland(void)
     }
     fdRopeInit();
     fdRopeInit();
-    scFieldRopePlace(1, FLAG_KALT_ROPE_TIED, ACTOR_ROPE_POST_A, ACTOR_ROPE_POST_B);
+    scFieldRopePlace(
+        1, FLAG_KALT_ROPE_TIED, ACTOR_ROPE_POST_A, ACTOR_ROPE_POST_B);
     if (fdScriptGetFlag(FLAG_KALT_ISLAND_APPLE_TAKEN))
     {
         fdActorSetPos(ACTOR_APPLE, 0, 0);
@@ -611,7 +634,7 @@ void scSettlementsSetUpKaltIsland(void)
         actor->y.fixed += toFIXED(16);
     actor->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
     actor->frozen         = 1;
-    glyph                 = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     gmItemLoadIcon(ITEM_APPLE);
     mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
@@ -638,10 +661,12 @@ Sint32        scInit(void)
         fdActorPlaceBlocks(SettlementsFallsObjects);
         if (fdScriptGetFlag(FLAG_FALLS_CRATE_LOST))
             fdActorSetPos(ACTOR_FALLS_CRATE, 0, 0);
-        fdActorGetById(ACTOR_FALLS_CRATE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-        // The posts in the pool at the foot of the falls, the one that stands for the sunk pillar
-        // among them, and the crate once it rests there take their sheet's animation 2; the posts
-        // in the running river above keep SettlementsRiverPostScript's 3.
+        fdActorGetById(ACTOR_FALLS_CRATE)->priorityFlags |=
+            ACTOR_PRIORITY_UNDERFOOT;
+        // The posts in the pool at the foot of the falls, the one that stands
+        // for the sunk pillar among them, and the crate once it rests there
+        // take their sheet's animation 2; the posts in the running river above
+        // keep SettlementsRiverPostScript's 3.
         fdActorSetAnimation(ACTOR_RIVER_POST_H, 2);
         fdActorSetAnimation(ACTOR_RIVER_POST_I, 2);
         fdActorSetAnimation(ACTOR_RIVER_POST_K, 2);
@@ -665,7 +690,8 @@ Sint32        scInit(void)
             fdMapGridCopyMetatileAttributes(0, 3, 1, 1, 3, 15);
             fdActorSetAnimation(ACTOR_SPROUT, 4);
         }
-        if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) && fdScriptGetFlag(FLAG_ON_WALL))
+        if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
+            && fdScriptGetFlag(FLAG_ON_WALL))
         {
             fdScriptClearFlag(FLAG_ON_WALL);
             scSettlementsStepOntoWall();
@@ -714,33 +740,35 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Nothing visible happens when Felix climbs the ladder up the low cliff on Kalt Island's frozen
-// river's west bank onto metatile (5, 12), the ledge at its top; from then on the ice no longer
-// slides him, until he comes back down past metatile (5, 13). The ledge is the one the rope's west
-// post stands on, at the river's edge: walking east from the ladder's top Felix stops beside the
-// rope lying coiled on its post.
+// Nothing visible happens when Felix climbs the ladder up the low cliff on Kalt
+// Island's frozen river's west bank onto metatile (5, 12), the ledge at its
+// top; from then on the ice no longer slides him, until he comes back down past
+// metatile (5, 13). The ledge is the one the rope's west post stands on, at the
+// river's edge: walking east from the ladder's top Felix stops beside the rope
+// lying coiled on its post.
 void scSettlementsStopIceSlides(void)
 {
     syGameFlagSet(FLAG_ICE_SLIDES_STOPPED);
 }
 
-// Nothing visible happens when Felix climbs down onto metatile (5, 13) on Kalt Island's frozen
-// river's west bank; the ice slides him again.
+// Nothing visible happens when Felix climbs down onto metatile (5, 13) on Kalt
+// Island's frozen river's west bank; the ice slides him again.
 void scSettlementsResumeIceSlides(void)
 {
     syGameFlagClear(FLAG_ICE_SLIDES_STOPPED);
 }
 
-// Felix steps onto Kalt Island's frozen river and slides along the ice in the way he was walking
-// until he stops against a bank.
+// Felix steps onto Kalt Island's frozen river and slides along the ice in the
+// way he was walking until he stops against a bank.
 void scSettlementsStepOnIceSlide(void)
 {
     fdLeaderSlideOnIce();
 }
 
-// Felix walks north into a house's door: the door in the cliff east of Tinder's ledge in Hesperia
-// Settlement (metatile (23, 16)), or the door of Kalt Island's house (metatile (14, 18)). The
-// people outside stop, the door opens, and he walks in as the screen fades.
+// Felix walks north into a house's door: the door in the cliff east of Tinder's
+// ledge in Hesperia Settlement (metatile (23, 16)), or the door of Kalt
+// Island's house (metatile (14, 18)). The people outside stop, the door opens,
+// and he walks in as the screen fades.
 void scSettlementsEnterHouse(void)
 {
     Uint32 i;
@@ -770,8 +798,8 @@ void scSettlementsEnterHouse(void)
     fdScriptEnd();
 }
 
-// Felix casts Lash on the post at the west end of Kalt Island's rope, and the rope is tied across
-// the frozen river to the post on its east bank.
+// Felix casts Lash on the post at the west end of Kalt Island's rope, and the
+// rope is tied across the frozen river to the post on its east bank.
 void scSettlementsLashRope(void)
 {
     fdRopeLash(1, ACTOR_ROPE_POST_A, ACTOR_ROPE_POST_B);
@@ -780,8 +808,8 @@ void scSettlementsLashRope(void)
 
 extern Sint32 SettlementsWaterColorTick;
 
-// An event on SW Atteka Islet: the falls' water runs, its four colours moving along by one every 8
-// ticks.
+// An event on SW Atteka Islet: the falls' water runs, its four colours moving
+// along by one every 8 ticks.
 void          scSettlementsCycleWaterColors(void)
 {
     FIELD_STATE *state = (FIELD_STATE *)RamHeapSlots->fieldState;
@@ -795,14 +823,18 @@ void          scSettlementsCycleWaterColors(void)
     {
         Uint16 *colors = SettlementsLoadedWaterColors;
 
-        syWordsCopy(
-            colors, (void *)&BG_PLTT_COLOR(FALLS_PALETTE, 0), sizeof(SettlementsLoadedWaterColors));
-        syWordsCopy(SettlementsShownWaterColors, colors, sizeof(SettlementsLoadedWaterColors));
+        syWordsCopy(colors,
+                    (void *)&BG_PLTT_COLOR(FALLS_PALETTE, 0),
+                    sizeof(SettlementsLoadedWaterColors));
+        syWordsCopy(SettlementsShownWaterColors,
+                    colors,
+                    sizeof(SettlementsLoadedWaterColors));
         *tick = 0;
     }
     phase = (*tick / 8) % WATER_COLORS;
     for (i = 0; i < WATER_COLORS; i++)
-        SettlementsShownWaterColors[FIRST_WATER_COLOR + (phase + i) % WATER_COLORS] =
+        SettlementsShownWaterColors[FIRST_WATER_COLOR
+                                    + (phase + i) % WATER_COLORS] =
             SettlementsLoadedWaterColors[FIRST_WATER_COLOR + i];
     {
         IO_WRITE_QUEUE *queue = &IoWriteQueueWork;
@@ -825,19 +857,20 @@ void          scSettlementsCycleWaterColors(void)
     SettlementsWaterColorTick++;
 }
 
-// Starts SW Atteka Islet's falls: the running colours of the water, the sound of water, and the
-// split of the screen that scScrollHBlank draws.
+// Starts SW Atteka Islet's falls: the running colours of the water, the sound
+// of water, and the split of the screen that scScrollHBlank draws.
 void scSettlementsStartWaterfall(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     scFieldSetTickEvent(scSettlementsCycleWaterColors, EVENT_PASS_TICK);
     fdQueueMusic(SE_AMBIENT_WATER);
     scScrollStartHBlank();
 }
 
-// Each line of the screen as it is drawn: above the line scLayerTrackScroll sets, background layer
-// BG1 keeps to the map and is drawn solid; below it, the layer drifts sideways with time and is
-// drawn see-through.
+// Each line of the screen as it is drawn: above the line scLayerTrackScroll
+// sets, background layer BG1 keeps to the map and is drawn solid; below it, the
+// layer drifts sideways with time and is drawn see-through.
 void scScrollHBlank(void)
 {
     if (REG_VCOUNT < SettlementsWaterfallLine)
@@ -853,42 +886,46 @@ void scScrollHBlank(void)
     }
 }
 
-// The falls' tick event: where scScrollHBlank's line falls on screen, from the third map layer's
-// scroll, and how far BG1 is scrolled above and below it.
+// The falls' tick event: where scScrollHBlank's line falls on screen, from the
+// third map layer's scroll, and how far BG1 is scrolled above and below it.
 void scLayerTrackScroll(void)
 {
     MAP_LAYER *layer                = fdMapGridGetLayer(2);
     Sint16     y                    = FIXEDtoINT(layer->y);
 
-    // The third layer's picture starts 1024 pixels down the map, and the split is its row 424: line
-    // 72 of the screen with the view as far down as it goes.
+    // The third layer's picture starts 1024 pixels down the map, and the split
+    // is its row 424: line 72 of the screen with the view as far down as it
+    // goes.
     SettlementsWaterfallLine        = 1024 + 424 - y;
     SettlementsWaterfallScrollAbove = FIXEDtoINT(layer->x);
-    SettlementsWaterfallScrollBelow = (Sint16)FIXEDtoINT(layer->x) - (TickCount >> 2);
+    SettlementsWaterfallScrollBelow =
+        (Sint16)FIXEDtoINT(layer->x) - (TickCount >> 2);
 }
 
 #include "shared/scroll_start_hblank.c"
 
-// Nothing visible happens as Felix casts Move on SW Atteka Islet's pillar or crate; the game frees
-// the metatile it stands on so it can move.
+// Nothing visible happens as Felix casts Move on SW Atteka Islet's pillar or
+// crate; the game frees the metatile it stands on so it can move.
 void scSettlementsUnblockFallsObjects(void)
 {
     fdActorLiftTargetBlock(SettlementsFallsObjects);
 }
 
-// Nothing visible happens as Felix starts to push SW Atteka Islet's pillar or crate; the game frees
-// the metatile it stands on and keeps Felix drawn in front of it.
+// Nothing visible happens as Felix starts to push SW Atteka Islet's pillar or
+// crate; the game frees the metatile it stands on and keeps Felix drawn in
+// front of it.
 void scSettlementsStartPushingFallsObject(void)
 {
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_UNDERFOOT;
     fdActorLiftTargetBlock(SettlementsFallsObjects);
 }
 
 void scSettlementsSplashIntoRiver(Sint32 id);
 
-// The pillar pushed off the grass into SW Atteka Islet's river (metatile (11, 12)) sinks with a
-// splash until only its top shows, a post like the others in the water, which the crate can later
-// stop against.
+// The pillar pushed off the grass into SW Atteka Islet's river (metatile (11,
+// 12)) sinks with a splash until only its top shows, a post like the others in
+// the water, which the crate can later stop against.
 void scSettlementsSinkPillar(void)
 {
     ACTOR *actor  = fdActorGetById(ACTOR_PILLAR);
@@ -915,20 +952,21 @@ void scSettlementsSinkPillar(void)
 }
 
 // Sinks actor 2 pixels a tick for the given ticks, counting in i.
-#define SINK(ticks)                                                                                \
-    i = (ticks);                                                                                   \
-    do                                                                                             \
-    {                                                                                              \
-        scFieldScriptWait(1);                                                                      \
-        actor->y.fixed -= toFIXED(2);                                                              \
-        i--;                                                                                       \
+#define SINK(ticks)                                                            \
+    i = (ticks);                                                               \
+    do                                                                         \
+    {                                                                          \
+        scFieldScriptWait(1);                                                  \
+        actor->y.fixed -= toFIXED(2);                                          \
+        i--;                                                                   \
     } while (i > 0)
 
-// The crate pushed into the river above SW Atteka Islet's falls (metatile (11, 9)) sinks in with a
-// splash, drifts to the edge and goes down the falls with the camera watching. With the pillar sunk
-// below, it sticks against it and makes the path to the Dragon Skin's chest; without, it is swept
-// away and lost for this visit. Pushed off the grass's south edge at metatile (16, 12) instead, it
-// drops down the cliff.
+// The crate pushed into the river above SW Atteka Islet's falls (metatile (11,
+// 9)) sinks in with a splash, drifts to the edge and goes down the falls with
+// the camera watching. With the pillar sunk below, it sticks against it and
+// makes the path to the Dragon Skin's chest; without, it is swept away and lost
+// for this visit. Pushed off the grass's south edge at metatile (16, 12)
+// instead, it drops down the cliff.
 void scSettlementsSlideCrateDownFalls(void)
 {
     ACTOR *actor  = fdActorGetById(ACTOR_FALLS_CRATE);
@@ -948,7 +986,8 @@ void scSettlementsSlideCrateDownFalls(void)
         fdActorSetDestinationOffset(ACTOR_FALLS_CRATE, 0, 8);
         scFieldActorWaitForMoveById(ACTOR_FALLS_CRATE);
         scFieldScriptWait(10);
-        fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
+        fdActorFaceDirection(
+            MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
         fdActorSetSpeed(ACTOR_FALLS_CRATE, 2.4);
         fdActorSetDestinationOffset(ACTOR_FALLS_CRATE, 0, 80);
         scFieldActorWaitForMoveById(ACTOR_FALLS_CRATE);
@@ -979,7 +1018,8 @@ void scSettlementsSlideCrateDownFalls(void)
         }
         fdScriptEnd();
     }
-    else if (!fdScriptGetFlag(FLAG_FALLS_CRATE_DROPPED) && column == 16 && row == 12)
+    else if (!fdScriptGetFlag(FLAG_FALLS_CRATE_DROPPED) && column == 16
+             && row == 12)
     {
         fdMapGridCopyMetatileAttributes(17, 12, 1, 1, column, row);
         flags  = &actor->motionFlags;
@@ -991,27 +1031,30 @@ void scSettlementsSlideCrateDownFalls(void)
     }
 }
 
-// Felix moves SW Atteka Islet's pillar with Move; moved into the river, it sinks.
+// Felix moves SW Atteka Islet's pillar with Move; moved into the river, it
+// sinks.
 void scSettlementsMovePillar(void)
 {
     fdActorPlaceMovedBlock();
     scSettlementsSinkPillar();
 }
 
-// Felix moves SW Atteka Islet's crate with Move; moved into the river above the falls, it goes down
-// them.
+// Felix moves SW Atteka Islet's crate with Move; moved into the river above the
+// falls, it goes down them.
 void scSettlementsMoveCrate(void)
 {
     fdActorPlaceMovedBlock();
     scSettlementsSlideCrateDownFalls();
 }
 
-// Felix pushes SW Atteka Islet's pillar or crate one metatile: the pillar pushed into the river
-// sinks, and the crate pushed into the river above the falls goes down them.
+// Felix pushes SW Atteka Islet's pillar or crate one metatile: the pillar
+// pushed into the river sinks, and the crate pushed into the river above the
+// falls goes down them.
 void scSettlementsPushIntoFalls(void)
 {
     fdActorPlaceMovedBlock();
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags -= ACTOR_PRIORITY_UNDERFOOT;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags -=
+        ACTOR_PRIORITY_UNDERFOOT;
     scSettlementsSinkPillar();
     scSettlementsSlideCrateDownFalls();
 }
@@ -1030,16 +1073,19 @@ void scSettlementsRestoreWallMetatiles(void)
     fdMapGridCopyMetatileAttributes(64, 10, 10, 10, 42, 73);
 }
 
-// Nothing visible happens when Felix steps on metatile (13, 11), on the stairs in the cliff west of
-// Hesperia Settlement's wall: until the crate is pushed off the wall, the wall's metatiles are kept
-// and the overhead layer's are swapped in, so that its closed block over the wall, metatiles
-// (11, 11) to (20, 14), becomes open ground 96 pixels up, ringed by closed metatiles. Coming back
-// after a battle there does it again; stepping on metatile (10, 9) undoes it. Nothing the player
-// does on the wall top shows the swap: walks along its north and south edges, and moving the crate
-// from (17, 13), go alike with it and without.
+// Nothing visible happens when Felix steps on metatile (13, 11), on the stairs
+// in the cliff west of Hesperia Settlement's wall: until the crate is pushed
+// off the wall, the wall's metatiles are kept and the overhead layer's are
+// swapped in, so that its closed block over the wall, metatiles (11, 11) to
+// (20, 14), becomes open ground 96 pixels up, ringed by closed metatiles.
+// Coming back after a battle there does it again; stepping on metatile (10, 9)
+// undoes it. Nothing the player does on the wall top shows the swap: walks
+// along its north and south edges, and moving the crate from (17, 13), go alike
+// with it and without.
 void scSettlementsStepOntoWall(void)
 {
-    if (!fdScriptGetFlag(FLAG_WALL_CRATE_DROPPED) && !fdScriptGetFlag(FLAG_ON_WALL))
+    if (!fdScriptGetFlag(FLAG_WALL_CRATE_DROPPED)
+        && !fdScriptGetFlag(FLAG_ON_WALL))
     {
         fdMapGridCopyMetatileAttributes(11, 73, 10, 10, 64, 50);
         fdMapGridCopyMetatileAttributes(42, 73, 10, 10, 64, 60);
@@ -1048,8 +1094,9 @@ void scSettlementsStepOntoWall(void)
     }
 }
 
-// Nothing visible happens when Felix steps on metatile (10, 9), at the other end of the stairs west
-// of Hesperia Settlement's wall; the wall's own metatiles come back.
+// Nothing visible happens when Felix steps on metatile (10, 9), at the other
+// end of the stairs west of Hesperia Settlement's wall; the wall's own
+// metatiles come back.
 void scSettlementsStepOffWall(void)
 {
     if (fdScriptGetFlag(FLAG_ON_WALL))
@@ -1060,8 +1107,9 @@ void scSettlementsStepOffWall(void)
     }
 }
 
-// Nothing visible happens as Felix starts to move or push the crate on Hesperia Settlement's wall;
-// the game frees the metatiles where it may go, by where it stands.
+// Nothing visible happens as Felix starts to move or push the crate on Hesperia
+// Settlement's wall; the game frees the metatiles where it may go, by where it
+// stands.
 void scSettlementsUnblockCrate(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_WALL_CRATE);
@@ -1093,12 +1141,13 @@ void scSettlementsUnblockCrate(void)
 
 extern Sint32 SettlementsCrateOnTinderScript[];
 
-// Hesperia Settlement's crate pushed off the south edge of the wall drops with the camera following
-// it and lands in a ring of dust: through the leftmost gap onto the step at metatile (12, 15), from
-// there east to the ground at metatile (13, 15) (the way to Tinder, leaving a step up the wall), at
-// metatile (16, 15) the wall's whole height to the ground, or onto Tinder's ledge at metatile (19,
-// 15). Tinder, if not yet met, is gone from the ledge for this visit, and the crate where he stood
-// hops and rocks from then on (scActorBob).
+// Hesperia Settlement's crate pushed off the south edge of the wall drops with
+// the camera following it and lands in a ring of dust: through the leftmost gap
+// onto the step at metatile (12, 15), from there east to the ground at metatile
+// (13, 15) (the way to Tinder, leaving a step up the wall), at metatile (16,
+// 15) the wall's whole height to the ground, or onto Tinder's ledge at metatile
+// (19, 15). Tinder, if not yet met, is gone from the ledge for this visit, and
+// the crate where he stood hops and rocks from then on (scActorBob).
 void          scSettlementsDropCrate(void)
 {
     ACTOR *actor;
@@ -1120,7 +1169,8 @@ void          scSettlementsDropCrate(void)
         scSettlementsSpawnDustRing(ACTOR_WALL_CRATE);
         scFieldScriptWait(20);
     }
-    else if (!fdScriptGetFlag(FLAG_WALL_CRATE_ON_GROUND) && column == 16 && row == 15)
+    else if (!fdScriptGetFlag(FLAG_WALL_CRATE_ON_GROUND) && column == 16
+             && row == 15)
     {
         actor->motionFlags = 0;
         fdScriptSetFlag(FLAG_WALL_CRATE_ON_GROUND);
@@ -1144,7 +1194,8 @@ void          scSettlementsDropCrate(void)
         }
         scFieldScriptWait(20);
     }
-    else if (!fdScriptGetFlag(FLAG_WALL_CRATE_OFF_STEP) && column == 13 && row == 15)
+    else if (!fdScriptGetFlag(FLAG_WALL_CRATE_OFF_STEP) && column == 13
+             && row == 15)
     {
         fdMapGridCopyMetatileAttributes(1, 3, 1, 1, 12, row);
         fdMapGridCopyMetatileAttributes(1, 3, 1, 1, column, row);
@@ -1162,8 +1213,8 @@ void          scSettlementsDropCrate(void)
     fdScriptEnd();
 }
 
-// Felix has moved or pushed the crate on Hesperia Settlement's wall; pushed over the edge, it
-// drops.
+// Felix has moved or pushed the crate on Hesperia Settlement's wall; pushed
+// over the edge, it drops.
 void scSettlementsBlockCrate(void)
 {
     fdActorPlaceMovedBlock();
@@ -1176,7 +1227,8 @@ extern Sint32 SettlementsSmokeScript[];
 // Water splashes up where the pillar or crate goes into the river.
 void          scSettlementsSplashIntoRiver(Sint32 id)
 {
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
+    // touches.
     UNUSED SETTLEMENTS_VECTOR velocity;
     EFFECT_OPTIONS            spawn;
     ACTOR                    *actor = fdActorGet(id);
@@ -1194,7 +1246,8 @@ void          scSettlementsSplashIntoRiver(Sint32 id)
                        0,
                        0,
                        0,
-                       EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_SCALE_TO_TARGET,
+                       EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
+                           | EFFECT_SCALE_TO_TARGET,
                        &spawn);
 }
 
@@ -1238,8 +1291,9 @@ void scSettlementsSpawnDustRing(Sint32 actorId)
     }
 }
 
-// Felix casts Lift on the round boulder on SW Atteka Islet's grass above the river, and the hands
-// raise it up out of the way, opening the way to the posts in the river and the Jupiter Djinni.
+// Felix casts Lift on the round boulder on SW Atteka Islet's grass above the
+// river, and the hands raise it up out of the way, opening the way to the posts
+// in the river and the Jupiter Djinni.
 void scSettlementsLiftBoulder(void)
 {
     syGameFlagSet(FLAG_BOULDER_LIFTED);
@@ -1255,7 +1309,7 @@ volatile Sint16 SlideOnIceStopped BSS_DATA;
 
 void                              fdActorSteerByPad(ACTOR *actor);
 void                              fdLeaderStopIfPending(void);
-Sint32                            fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
+Sint32 fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
 
 #include "shared/slide_on_ice_from_edge.c"
 
@@ -1547,7 +1601,9 @@ CUE           SettlementsGondowanSettlementCues[] = {
     {CUE_TALK,
      ACTOR_MAN_ON_THE_RIDDLE_OF_THE_ROCK, CONDITION_ALWAYS,
      SCRIPT_REF(scSettlementsWarnOfRiddleOfRock)},
-    {CUE_TALK, ACTOR_GONDOWAN_BOY, CONDITION_ALWAYS, MSGNO(MsgSettlementsThereWasGiantExplosion)},
+    {CUE_TALK,
+     ACTOR_GONDOWAN_BOY, CONDITION_ALWAYS,
+     MSGNO(MsgSettlementsThereWasGiantExplosion)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_MAN_ON_THE_RIDDLE_OF_THE_ROCK, CONDITION_ALWAYS,
      MSGNO(MsgSettlementsMountainIsCalledMagmaRock)},
@@ -1589,13 +1645,21 @@ CUE SettlementsHesperiaSettlementCues[] = {
      HESPERIA_LADDER_HOLE_EAST, CONDITION_ALWAYS,
      SCRIPT_REF(scSettlementsStepOntoLadderFromEast)},
     {CUE_EXIT | CUE_FLAG_FACING | FACING_NORTH, 6, CONDITION_ALWAYS, 6},
-    {CUE_STEP, HESPERIA_ONTO_WALL, FLAG_ON_WALL, SCRIPT_REF(scSettlementsStepOntoWall)},
-    {CUE_STEP, HESPERIA_OFF_WALL, IF_FLAG_SET(FLAG_ON_WALL), SCRIPT_REF(scSettlementsStepOffWall)},
-    {CUE_TALK, ACTOR_HESPERIA_MAN, CONDITION_ALWAYS, MSGNO(MsgSettlementsYouMustBeVeryBrave)},
+    {CUE_STEP,
+     HESPERIA_ONTO_WALL, FLAG_ON_WALL,
+     SCRIPT_REF(scSettlementsStepOntoWall)},
+    {CUE_STEP,
+     HESPERIA_OFF_WALL, IF_FLAG_SET(FLAG_ON_WALL),
+     SCRIPT_REF(scSettlementsStepOffWall)},
+    {CUE_TALK,
+     ACTOR_HESPERIA_MAN, CONDITION_ALWAYS,
+     MSGNO(MsgSettlementsYouMustBeVeryBrave)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_HESPERIA_MAN, CONDITION_ALWAYS,
      MSGNO(MsgSettlementsForContinentAsDesolate)},
-    {CUE_TALK, ACTOR_TINDER, CONDITION_ALWAYS, SCRIPT_REF(scSettlementsMeetTinder)},
+    {CUE_TALK,
+     ACTOR_TINDER, CONDITION_ALWAYS,
+     SCRIPT_REF(scSettlementsMeetTinder)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_WALL_CRATE, CONDITION_ALWAYS,
      SCRIPT_REF(scSettlementsUnblockCrate)},
@@ -1640,9 +1704,15 @@ CUE SettlementsKaltIslandCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      KALT_HOUSE_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scSettlementsEnterHouse)},
-    {CUE_STEP, KALT_ICE_SLIDES_OFF, CONDITION_ALWAYS, SCRIPT_REF(scSettlementsStopIceSlides)},
-    {CUE_STEP, KALT_ICE_SLIDES_ON, CONDITION_ALWAYS, SCRIPT_REF(scSettlementsResumeIceSlides)},
-    {CUE_STEP, KALT_ICE, FLAG_ICE_SLIDES_STOPPED, SCRIPT_REF(scSettlementsStepOnIceSlide)},
+    {CUE_STEP,
+     KALT_ICE_SLIDES_OFF, CONDITION_ALWAYS,
+     SCRIPT_REF(scSettlementsStopIceSlides)},
+    {CUE_STEP,
+     KALT_ICE_SLIDES_ON, CONDITION_ALWAYS,
+     SCRIPT_REF(scSettlementsResumeIceSlides)},
+    {CUE_STEP,
+     KALT_ICE, FLAG_ICE_SLIDES_STOPPED,
+     SCRIPT_REF(scSettlementsStepOnIceSlide)},
     {PSYNERGY_ON_ACTOR(ABILITY_LASH),
      ACTOR_ROPE_POST_A, FLAG_KALT_ROPE_TIED,
      SCRIPT_REF(scSettlementsLashRope)},
@@ -1676,7 +1746,9 @@ CUE SettlementsKaltIslandHousesCues[] = {
 CUE SettlementsAttekaIsletCues[] = {
     {CUE_EXIT | CUE_FLAG_FACING | FACING_NORTH, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | CUE_FLAG_FACING | FACING_NORTH, 2, CONDITION_ALWAYS, 2},
-    {CUE_TALK, ACTOR_ISLANDER, CONDITION_ALWAYS, MSGNO(MsgSettlementsSeaWestOfHereSpills)},
+    {CUE_TALK,
+     ACTOR_ISLANDER, CONDITION_ALWAYS,
+     MSGNO(MsgSettlementsSeaWestOfHereSpills)},
     {CUE_TALK,
      ACTOR_JUPITER_DJINNI, CONDITION_ALWAYS,
      SCRIPT_REF(scSettlementsMeetLostJupiterDjinni)},
@@ -1695,7 +1767,9 @@ CUE SettlementsAttekaIsletCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
      ACTOR_FALLS_CRATE, FLAG_FALLS_CRATE_AT_REST,
      SCRIPT_REF(scSettlementsMoveCrate)},
-    {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scSettlementsStartPushingFallsObject)},
+    {CUE_PUSH,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scSettlementsStartPushingFallsObject)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scSettlementsPushIntoFalls)},
     {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
      ACTOR_BOULDER, FLAG_BOULDER_LIFTED,

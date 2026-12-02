@@ -1,22 +1,22 @@
 
 
-// The battle's state, as the forms of Poseidon and the Doom Dragon read it before btAIChooseAction
-// sets its own battle further on.
+// The battle's state, as the forms of Poseidon and the Doom Dragon read it
+// before btAIChooseAction sets its own battle further on.
 #define AI_BATTLE             ((BATTLE_STATE *)RamHeapSlots->battleState)
 
-// The Doom Dragon's poses for its later actions in a turn, beside POSE_CAST, a head thrust forward:
-// one head lunging low, and one reared high (battle_doom_dragon_a.png's pictures 6 and 8, and 14
-// and 16).
+// The Doom Dragon's poses for its later actions in a turn, beside POSE_CAST, a
+// head thrust forward: one head lunging low, and one reared high
+// (battle_doom_dragon_a.png's pictures 6 and 8, and 14 and 16).
 #define DOOM_DRAGON_POSE_LOW  6
 #define DOOM_DRAGON_POSE_HIGH 7
 
 // The choices an enemy may fail to carry out before it defends instead.
 #define AI_MAX_FAILED_CHOICES 16
 
-// Chooses an enemy's action: one of the eight in its definition, picked by its action strategy,
-// with an item instead where its item mask says so, and a target worth the ability. Called with
-// retry 0 for each enemy as the turn is built and with retry 1 when it acts
-// (btStagingDispatchAction).
+// Chooses an enemy's action: one of the eight in its definition, picked by its
+// action strategy, with an item instead where its item mask says so, and a
+// target worth the ability. Called with retry 0 for each enemy as the turn is
+// built and with retry 1 when it acts (btStagingDispatchAction).
 Sint32 btAIChooseAction(BATTLE_ACTION_RECORD *request, Sint32 retry)
 {
     UNIT                    *unit;
@@ -46,8 +46,8 @@ Sint32 btAIChooseAction(BATTLE_ACTION_RECORD *request, Sint32 retry)
     Sint32                   element;
     const SUMMON_DEFINITION *summon;
 
-    // Picks a place in the action list from a 0-255 roll and eight weights: the first place whose
-    // running total passes the roll, else place 0.
+    // Picks a place in the action list from a 0-255 roll and eight weights: the
+    // first place whose running total passes the roll, else place 0.
     Sint32                   btEnemySelectWeightedAction(Uint8 *weights)
     {
         Sint32 roll;
@@ -98,15 +98,15 @@ Sint32 btAIChooseAction(BATTLE_ACTION_RECORD *request, Sint32 retry)
         {
             case 1:
                 AI_BATTLE->actingAnimation = DOOM_DRAGON_POSE_LOW;
-                enemy                      = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_C);
+                enemy = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_C);
                 break;
             case 2:
                 AI_BATTLE->actingAnimation = POSE_CAST;
-                enemy                      = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_B);
+                enemy = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_B);
                 break;
             case 3:
                 AI_BATTLE->actingAnimation = DOOM_DRAGON_POSE_HIGH;
-                enemy                      = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_D);
+                enemy = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_D);
                 break;
         }
     }
@@ -117,11 +117,11 @@ Sint32 btAIChooseAction(BATTLE_ACTION_RECORD *request, Sint32 retry)
         {
             case 1:
                 AI_BATTLE->actingAnimation = DOOM_DRAGON_POSE_LOW;
-                enemy                      = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_G);
+                enemy = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_G);
                 break;
             case 2:
                 AI_BATTLE->actingAnimation = POSE_CAST;
-                enemy                      = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_F);
+                enemy = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_F);
                 break;
         }
     }
@@ -131,14 +131,15 @@ Sint32 btAIChooseAction(BATTLE_ACTION_RECORD *request, Sint32 retry)
         if (request->turnAction == 1)
         {
             AI_BATTLE->actingAnimation = POSE_CAST;
-            enemy                      = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_I);
+            enemy = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_I);
         }
     }
     else if (unit->enemyId == ENEMY_DULLAHAN)
     {
         if (selectionMemory->initialized == 0)
             selectionMemory->form = syRandomBelow(3);
-        enemy = gmEnemyGetDefinitionStub(BattleAIDullahanForms[selectionMemory->form]);
+        enemy = gmEnemyGetDefinitionStub(
+            BattleAIDullahanForms[selectionMemory->form]);
     }
 
     if (retry != 0 && request->command != COMMAND_ABILITY)
@@ -162,14 +163,16 @@ select_again:
     switch (strategyKind)
     {
         case ACTION_STRATEGY_EVEN:
-            selection = btEnemySelectWeightedAction(BattleAIActionWeights[ACTION_STRATEGY_EVEN]);
+            selection = btEnemySelectWeightedAction(
+                BattleAIActionWeights[ACTION_STRATEGY_EVEN]);
             break;
         case ACTION_STRATEGY_FALLING:
-            selection = btEnemySelectWeightedAction(BattleAIActionWeights[ACTION_STRATEGY_FALLING]);
+            selection = btEnemySelectWeightedAction(
+                BattleAIActionWeights[ACTION_STRATEGY_FALLING]);
             break;
         case ACTION_STRATEGY_FIRST_FAVOURED:
-            selection =
-                btEnemySelectWeightedAction(BattleAIActionWeights[ACTION_STRATEGY_FIRST_FAVOURED]);
+            selection = btEnemySelectWeightedAction(
+                BattleAIActionWeights[ACTION_STRATEGY_FIRST_FAVOURED]);
             break;
         case ACTION_STRATEGY_RANDOM_START:
             if (selectionMemory->initialized == 0)
@@ -254,25 +257,29 @@ select_again:
         {
             switch (request->command)
             {
-                case COMMAND_DEFEND:
+                case COMMAND_DEFEND       :
                 case COMMAND_TOTAL_DEFENSE: break;
                 default                   : goto done;
             }
         }
 
-        if (request->command != COMMAND_ITEM && btAbilityIsPsynergy(abilityId) != 0)
+        if (request->command != COMMAND_ITEM
+            && btAbilityIsPsynergy(abilityId) != 0)
         {
             request->command = COMMAND_PSYNERGY;
             request->param   = abilityId;
-            if (ability->ppCost > unit->pp && enemy->targetStrategy != TARGET_STRATEGY_MOST_HP)
+            if (ability->ppCost > unit->pp
+                && enemy->targetStrategy != TARGET_STRATEGY_MOST_HP)
                 goto next_candidate;
-            if (unit->psySeal != 0 && enemy->targetStrategy == TARGET_STRATEGY_RANDOM)
+            if (unit->psySeal != 0
+                && enemy->targetStrategy == TARGET_STRATEGY_RANDOM)
                 goto next_candidate;
         }
         command = request->command;
         if (command == COMMAND_FLEE && (Uint8)unit->challenge != 0)
             goto next_candidate;
-        if (retry != 0 && (command == COMMAND_DEFEND || command == COMMAND_TOTAL_DEFENSE))
+        if (retry != 0
+            && (command == COMMAND_DEFEND || command == COMMAND_TOTAL_DEFENSE))
             goto next_candidate;
 
         if (command == COMMAND_ABILITY)
@@ -287,9 +294,11 @@ select_again:
                 summonIndex = gmSummonListLearnedStub(summons);
                 for (summonIndex--; summonIndex >= 0; summonIndex--)
                 {
-                    summon = gmSummonDefinitionGetNearStub(summons[summonIndex]);
-                    for (element = 0; element <= ELEMENT_JUPITER
-                                      && summon->djinnRequired[element] <= counts[element];
+                    summon =
+                        gmSummonDefinitionGetNearStub(summons[summonIndex]);
+                    for (element = 0;
+                         element <= ELEMENT_JUPITER
+                         && summon->djinnRequired[element] <= counts[element];
                          element++)
                         ;
                     if (element == ELEMENT_COUNT)
@@ -298,8 +307,9 @@ select_again:
                 if (summonIndex < 0)
                     goto next_candidate;
                 request->param = summons[summonIndex];
-                abilityId      = gmSummonDefinitionGetNearStub(summons[summonIndex])->abilityId;
-                ability        = gmAbilityGetDefinitionStub(abilityId);
+                abilityId = gmSummonDefinitionGetNearStub(summons[summonIndex])
+                                ->abilityId;
+                ability   = gmAbilityGetDefinitionStub(abilityId);
             }
         }
 
@@ -308,7 +318,8 @@ select_again:
         {
             case ABILITY_TARGET_ALLIES:
             case ABILITY_TARGET_SELF:
-                if (abilityId == ABILITY_GUARD_AURA || abilityId == ABILITY_EARNEST_PLY)
+                if (abilityId == ABILITY_GUARD_AURA
+                    || abilityId == ABILITY_EARNEST_PLY)
                     allyTarget = btAIChooseTarget(FIRST_ENEMY_UNIT, ability);
                 else
                     allyTarget = btAIChooseTarget(request->unitId, ability);
@@ -340,10 +351,13 @@ select_again:
                     needsChoice     = FALSE;
                 }
                 break;
-            case ABILITY_TARGET_UNUSED: request->target = btFindUnitPlace(request->unitId); break;
+            case ABILITY_TARGET_UNUSED:
+                request->target = btFindUnitPlace(request->unitId);
+                break;
             default:
                 if (ability->effect == ABILITY_EFFECT_CALL_REINFORCEMENT
-                    && !btEnemyHasSpriteRoom(unit->enemyId == ENEMY_STAR_MAGICIAN
+                    && !btEnemyHasSpriteRoom(unit->enemyId
+                                                     == ENEMY_STAR_MAGICIAN
                                                  ? ENEMY_REFRESH_BALL
                                                  : ENEMY_SEA_FIGHTER))
                     break;
@@ -353,7 +367,8 @@ select_again:
                     if (battle->spoils.queueCount == 0)
                         break;
                     if (!btEnemyHasSpriteRoom(
-                            battle->spoils.queuedSummons[battle->spoils.queueHead]))
+                            battle->spoils
+                                .queuedSummons[battle->spoils.queueHead]))
                         break;
                 }
                 request->target = btFindUnitPlace(request->unitId);
@@ -373,7 +388,8 @@ next_candidate:
     if (needsChoice != 0)
         goto select_again;
 done:
-    if (unit->enemyId == ENEMY_DULLAHAN && retry == 1 && selectionMemory->selection == 0)
+    if (unit->enemyId == ENEMY_DULLAHAN && retry == 1
+        && selectionMemory->selection == 0)
         selectionMemory->form = (selectionMemory->form + 1) % 3;
     return 0;
 }

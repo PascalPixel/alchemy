@@ -1,10 +1,10 @@
-// Helpers the field Psynergy kinds share: map metatiles, spawned actors and particles, and the
-// field's tint. Part of script_commands.c.
+// Helpers the field Psynergy kinds share: map metatiles, spawned actors and
+// particles, and the field's tint. Part of script_commands.c.
 
 #include "field/field_effect.h"
 
-// If the scene's sprite is active, stops its update callback (fdPsynergyDrawCanvasSprite) and frees
-// its VRAM cache entry.
+// If the scene's sprite is active, stops its update callback
+// (fdPsynergyDrawCanvasSprite) and frees its VRAM cache entry.
 void fdPsynergyReleaseSceneSprite(void)
 {
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;
@@ -17,8 +17,8 @@ void fdPsynergyReleaseSceneSprite(void)
     }
 }
 
-// Returns the map metatile at position x, z in the given layer, read from the world map's blocks or
-// the metatile buffer by the script state's mode.
+// Returns the map metatile at position x, z in the given layer, read from the
+// world map's blocks or the metatile buffer by the script state's mode.
 MAP_METATILE *fdMapGridGetMetatileAt(Sint32 x, Sint32 z, Sint32 layer)
 {
     FIELD_STATE  *event = RamHeapSlots->fieldState;
@@ -27,11 +27,13 @@ MAP_METATILE *fdMapGridGetMetatileAt(Sint32 x, Sint32 z, Sint32 layer)
 
     if (event->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        metatiles = &((MAP_METATILE *)RamMapBlocks)[((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
-                                                     & (WORLD_MAP_VIEW_METATILES - 1))
-                                                    + ((z / toFIXED(WORLD_MAP_METATILE_PIXELS))
-                                                       & (WORLD_MAP_VIEW_METATILES - 1))
-                                                          * WORLD_MAP_VIEW_METATILES];
+        metatiles =
+            &((MAP_METATILE *)
+                  RamMapBlocks)[((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                                 & (WORLD_MAP_VIEW_METATILES - 1))
+                                + ((z / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                                   & (WORLD_MAP_VIEW_METATILES - 1))
+                                      * WORLD_MAP_VIEW_METATILES];
     }
     else
     {
@@ -39,15 +41,17 @@ MAP_METATILE *fdMapGridGetMetatileAt(Sint32 x, Sint32 z, Sint32 layer)
             metatiles = map->layers[layer].metatiles;
         else
             metatiles = (MAP_METATILE *)RamMapMetatileBuffer;
-        metatiles = &metatiles[x / toFIXED(MAPGRID_METATILE_PIXELS)
-                               + (z / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE];
+        metatiles =
+            &metatiles[x / toFIXED(MAPGRID_METATILE_PIXELS)
+                       + (z / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE];
     }
     return metatiles;
 }
 
-// Whether the Scoop can dig at (x, z): on the world map, sand; elsewhere not on a Cyclone metatile,
-// water or raised ground, and then on sand, or on a MAP_METATILE_SCOOP metatile (any other, where
-// FIELD_STATE.sceneAttributeLow is set).
+// Whether the Scoop can dig at (x, z): on the world map, sand; elsewhere not on
+// a Cyclone metatile, water or raised ground, and then on sand, or on a
+// MAP_METATILE_SCOOP metatile (any other, where FIELD_STATE.sceneAttributeLow
+// is set).
 Sint32 fdMapGridCanScoop(Sint32 x, Sint32 z, Sint32 layer)
 {
     FIELD_STATE *event = RamHeapSlots->fieldState;
@@ -61,29 +65,32 @@ Sint32 fdMapGridCanScoop(Sint32 x, Sint32 z, Sint32 layer)
     if (fdMapGridIsSandMetatile(x, z, layer) != 0)
         return 1;
     if (event->sceneAttributeLow == 0)
-        return fdMapGridGetMetatileAt(x, z, layer)->attributeB & MAP_METATILE_SCOOP;
-    return ~fdMapGridGetMetatileAt(x, z, layer)->attributeB & MAP_METATILE_SCOOP;
+        return fdMapGridGetMetatileAt(x, z, layer)->attributeB
+             & MAP_METATILE_SCOOP;
+    return ~fdMapGridGetMetatileAt(x, z, layer)->attributeB
+         & MAP_METATILE_SCOOP;
 }
 
-// Whether Cloak can hide the leader on the metatile at (x, z): the overhead layer's collision code
-// is METATILE_BEHAVIOR_CLOAK, whatever layer is passed.
+// Whether Cloak can hide the leader on the metatile at (x, z): the overhead
+// layer's collision code is METATILE_BEHAVIOR_CLOAK, whatever layer is passed.
 Sint32 fdMapGridIsCloakMetatile(Sint32 x, Sint32 z, Sint32 layer)
 {
     return fdMapGridGetMetatileAt(x, z, MAPGRID_LAYER_OVERHEAD)->collisionCode
         == METATILE_BEHAVIOR_CLOAK;
 }
 
-// Whether Hover holds up over the metatile at (x, z): the overhead layer's collision code is
-// METATILE_BEHAVIOR_HOVER, whatever layer is passed.
+// Whether Hover holds up over the metatile at (x, z): the overhead layer's
+// collision code is METATILE_BEHAVIOR_HOVER, whatever layer is passed.
 Sint32 fdMapGridIsHoverMetatile(Sint32 x, Sint32 z, Sint32 layer)
 {
     return fdMapGridGetMetatileAt(x, z, MAPGRID_LAYER_OVERHEAD)->collisionCode
         == METATILE_BEHAVIOR_HOVER;
 }
 
-// Whether the leader can move as sand on the metatile at (x, z): the overhead layer's
-// METATILE_BEHAVIOR_SAND, or on the world map collision WORLD_MAP_COLLISION_WALKABLE_FIRST or
-// shallow water; FIELD_STATE.sceneAttributeHigh turns the answer round.
+// Whether the leader can move as sand on the metatile at (x, z): the overhead
+// layer's METATILE_BEHAVIOR_SAND, or on the world map collision
+// WORLD_MAP_COLLISION_WALKABLE_FIRST or shallow water;
+// FIELD_STATE.sceneAttributeHigh turns the answer round.
 Sint32 fdMapGridIsSandMetatile(Sint32 x, Sint32 z, Sint32 layer)
 {
     FIELD_STATE *event  = RamHeapSlots->fieldState;
@@ -93,12 +100,15 @@ Sint32 fdMapGridIsSandMetatile(Sint32 x, Sint32 z, Sint32 layer)
         Sint32 pos[3];
 
         SET_VECTOR(pos, column, 0, z);
-        column = (Uint32)(fdWorldMapGetCollisionStub(pos) - WORLD_MAP_COLLISION_WALKABLE_FIRST)
-              <= WORLD_MAP_COLLISION_SHALLOW_WATER - WORLD_MAP_COLLISION_WALKABLE_FIRST;
+        column = (Uint32)(fdWorldMapGetCollisionStub(pos)
+                          - WORLD_MAP_COLLISION_WALKABLE_FIRST)
+              <= WORLD_MAP_COLLISION_SHALLOW_WATER
+                     - WORLD_MAP_COLLISION_WALKABLE_FIRST;
     }
     else
     {
-        Sint32 code = fdMapGridGetMetatileAt(column, z, MAPGRID_LAYER_OVERHEAD)->collisionCode;
+        Sint32 code = fdMapGridGetMetatileAt(column, z, MAPGRID_LAYER_OVERHEAD)
+                          ->collisionCode;
 
         column      = code == METATILE_BEHAVIOR_SAND;
     }
@@ -107,15 +117,18 @@ Sint32 fdMapGridIsSandMetatile(Sint32 x, Sint32 z, Sint32 layer)
     return column;
 }
 
-// Whether the metatile at (x, z) can be climbed (MAP_METATILE_CLIMBABLE): Sand starts up a wall
-// face only there (fdActorMoveAsSand) and ends its climb off one.
+// Whether the metatile at (x, z) can be climbed (MAP_METATILE_CLIMBABLE): Sand
+// starts up a wall face only there (fdActorMoveAsSand) and ends its climb off
+// one.
 Uint8 fdMapGridIsClimbableMetatile(Sint32 x, Sint32 z, Sint32 layer)
 {
-    return fdMapGridGetMetatileAt(x, z, layer)->attributeB & MAP_METATILE_CLIMBABLE;
+    return fdMapGridGetMetatileAt(x, z, layer)->attributeB
+         & MAP_METATILE_CLIMBABLE;
 }
 
-// Whether the metatile at (x, z) is water: MAP_METATILE_WATER, or on the world map collision
-// WORLD_MAP_COLLISION_WATER_FIRST to WORLD_MAP_COLLISION_SEA_LAST.
+// Whether the metatile at (x, z) is water: MAP_METATILE_WATER, or on the world
+// map collision WORLD_MAP_COLLISION_WATER_FIRST to
+// WORLD_MAP_COLLISION_SEA_LAST.
 Sint32 fdMapGridIsWaterMetatile(Sint32 x, Sint32 z, Sint32 layer)
 {
     FIELD_STATE *event = RamHeapSlots->fieldState;
@@ -132,14 +145,17 @@ Sint32 fdMapGridIsWaterMetatile(Sint32 x, Sint32 z, Sint32 layer)
         return (Uint32)(collision - WORLD_MAP_COLLISION_WATER_FIRST)
             <= WORLD_MAP_COLLISION_SEA_LAST - WORLD_MAP_COLLISION_WATER_FIRST;
     }
-    return (Uint8)(fdMapGridGetMetatileAt(x, z, layer)->attributeB & MAP_METATILE_WATER);
+    return (Uint8)(fdMapGridGetMetatileAt(x, z, layer)->attributeB
+                   & MAP_METATILE_WATER);
 }
 
-// The Cyclone's kind of the metatile at (x, z), from the overhead layer's collision code
-// (CYCLONE_METATILE_KIND). fdPsynergyGatherNearbyMetatiles lists them.
+// The Cyclone's kind of the metatile at (x, z), from the overhead layer's
+// collision code (CYCLONE_METATILE_KIND). fdPsynergyGatherNearbyMetatiles lists
+// them.
 Sint32 fdMapGridGetCycloneMetatileKind(Sint32 x, Sint32 z, Sint32 layer)
 {
-    Uint8 code = fdMapGridGetMetatileAt(x, z, MAPGRID_LAYER_OVERHEAD)->collisionCode;
+    Uint8 code =
+        fdMapGridGetMetatileAt(x, z, MAPGRID_LAYER_OVERHEAD)->collisionCode;
 
     if (code == METATILE_BEHAVIOR_CYCLONE)
         return CYCLONE_METATILE_BURST;
@@ -156,8 +172,12 @@ Uint8 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer)
     return fdMapGridGetMetatileAt(x, z, layer)->collisionCode;
 }
 
-// Sets the metatile behavior of the map metatile at x, z in layer, and returns it.
-Uint8 fdMapGridSetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer, Sint32 value)
+// Sets the metatile behavior of the map metatile at x, z in layer, and returns
+// it.
+Uint8 fdMapGridSetMetatileBehavior(Sint32 x,
+                                   Sint32 z,
+                                   Sint32 layer,
+                                   Sint32 value)
 {
     fdMapGridGetMetatileAt(x, z, layer)->collisionCode = value;
     return value;
@@ -170,14 +190,20 @@ Sint32 fdMapGridGetMetatileAttributesAt(Sint32 x, Sint32 z, Sint32 layer)
 }
 
 // Sets the attribute byte of the map metatile at x, z in layer.
-Uint8 fdMapGridSetMetatileAttributesAt(Sint32 x, Sint32 z, Sint32 layer, Sint32 value)
+Uint8 fdMapGridSetMetatileAttributesAt(Sint32 x,
+                                       Sint32 z,
+                                       Sint32 layer,
+                                       Sint32 value)
 {
     fdMapGridGetMetatileAt(x, z, layer)->attributeB = value;
     return value;
 }
 
 // Sets bits in the attribute byte of the map metatile at x, z in layer.
-Uint8 fdMapGridSetMetatileAttributeBitsAt(Sint32 x, Sint32 z, Sint32 layer, Sint32 bits)
+Uint8 fdMapGridSetMetatileAttributeBitsAt(Sint32 x,
+                                          Sint32 z,
+                                          Sint32 layer,
+                                          Sint32 bits)
 {
     Sint32        flags     = fdMapGridGetMetatileAttributesAt(x, z, layer);
     MAP_METATILE *metatile  = fdMapGridGetMetatileAt(x, z, layer);
@@ -188,7 +214,10 @@ Uint8 fdMapGridSetMetatileAttributeBitsAt(Sint32 x, Sint32 z, Sint32 layer, Sint
 }
 
 // Clears bits in the attribute byte of the map metatile at x, z in layer.
-Uint8 fdMapGridClearAttributeBBitsAt(Sint32 x, Sint32 z, Sint32 layer, Sint32 bits)
+Uint8 fdMapGridClearAttributeBBitsAt(Sint32 x,
+                                     Sint32 z,
+                                     Sint32 layer,
+                                     Sint32 bits)
 {
     Sint32        flags     = fdMapGridGetMetatileAttributesAt(x, z, layer);
     MAP_METATILE *metatile  = fdMapGridGetMetatileAt(x, z, layer);
@@ -198,17 +227,18 @@ Uint8 fdMapGridClearAttributeBBitsAt(Sint32 x, Sint32 z, Sint32 layer, Sint32 bi
     return flags;
 }
 
-// Returns 1 when two upright cylinders overlap, their centres closer on the ground than the sum of
-// radiusA and radiusB; else -1.
-Sint32 fdPsynergyCheckOverlap(Sint32 *a, Sint32 radiusA, Sint32 *b, Sint32 radiusB)
+// Returns 1 when two upright cylinders overlap, their centres closer on the
+// ground than the sum of radiusA and radiusB; else -1.
+Sint32
+fdPsynergyCheckOverlap(Sint32 *a, Sint32 radiusA, Sint32 *b, Sint32 radiusB)
 {
     Sint32 dx     = FIXEDtoINT(*a++ - *b++);
     Sint32 dy     = FIXEDtoINT(*a++ - *b++);
     Sint32 dz     = FIXEDtoINT(*a - *b);
     Sint32 radius = radiusA + radiusB;
 
-    // The box and height bounds are 16.16 against whole-pixel differences, so on a map they never
-    // reject a pair and the ground circle alone decides.
+    // The box and height bounds are 16.16 against whole-pixel differences, so
+    // on a map they never reject a pair and the ground circle alone decides.
     if (dx > toFIXED(64) || dz > toFIXED(64))
         return -1;
     if (dy > toFIXED(radius))
@@ -218,8 +248,8 @@ Sint32 fdPsynergyCheckOverlap(Sint32 *a, Sint32 radiusA, Sint32 *b, Sint32 radiu
     return -1;
 }
 
-// Moves the actor from 16 pixels above the caster to (x, y, z), growing it from a quarter to full
-// size.
+// Moves the actor from 16 pixels above the caster to (x, y, z), growing it from
+// a quarter to full size.
 void fdPsynergyGrowFromCaster(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z)
 {
     FIELD_EFFECT_STATE *scene     = RamHeapSlots->fieldEffectState;
@@ -238,16 +268,18 @@ void fdPsynergyGrowFromCaster(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z)
                            start[0] + (x - start[0]) * i / GROW_STEPS,
                            start[1] + (y - start[1]) * i / GROW_STEPS,
                            start[2] + (z - start[2]) * i / GROW_STEPS);
-        actor->scaleY = actor->scaleX = i * (toFIXED(3) / 4) / GROW_STEPS + toFIXED(1) / 4;
+        actor->scaleY = actor->scaleX =
+            i * (toFIXED(3) / 4) / GROW_STEPS + toFIXED(1) / 4;
         sySynch(1);
     }
 }
 
-// fdPsynergyGrowFromCaster backwards: moves the actor from (x, y, z) to 16 pixels above the caster,
-// shrinking it from full size to a quarter.
+// fdPsynergyGrowFromCaster backwards: moves the actor from (x, y, z) to 16
+// pixels above the caster, shrinking it from full size to a quarter.
 void fdPsynergyShrinkToCaster(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z)
 {
-    ACTOR *mainActor = ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;
+    ACTOR *mainActor =
+        ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;
     FIXED  start[3];
     Sint32 i;
 
@@ -261,13 +293,14 @@ void fdPsynergyShrinkToCaster(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z)
                            x + (start[0] - x) * i / GROW_STEPS,
                            y + (start[1] - y) * i / GROW_STEPS,
                            z + (start[2] - z) * i / GROW_STEPS);
-        actor->scaleY = actor->scaleX = i * -(toFIXED(3) / 4) / GROW_STEPS + toFIXED(1);
+        actor->scaleY = actor->scaleX =
+            i * -(toFIXED(3) / 4) / GROW_STEPS + toFIXED(1);
         sySynch(1);
     }
 }
 
-// Spawns a sparkle at x, y, z that hops off in a random direction 8 to 32 pixels away at 1 to 2
-// pixels a tick.
+// Spawns a sparkle at x, y, z that hops off in a random direction 8 to 32
+// pixels away at 1 to 2 pixels a tick.
 ACTOR *fdBattleEffectSpawnScatterParticle(Sint32 x, Sint32 y, Sint32 z)
 {
     ACTOR *actor = fdActorSpawn(SPRITE_SPARKLE, x, y, z);
@@ -283,7 +316,8 @@ ACTOR *fdBattleEffectSpawnScatterParticle(Sint32 x, Sint32 y, Sint32 z)
         magnitude            = syRandom();
         magnitude           -= syRandom();
         actor->velocityY     = magnitude;
-        fdActorSetTargetPosFromMagnitudeAngle(actor, syRandom() * 24 + toFIXED(8), syRandom());
+        fdActorSetTargetPosFromMagnitudeAngle(
+            actor, syRandom() * 24 + toFIXED(8), syRandom());
     }
     return actor;
 }
@@ -308,8 +342,8 @@ Sint32 fdResourceTableCountFreeBlocks(void)
     return freeCount;
 }
 
-// Makes srcSprite share sharedSprite's VRAM block, releasing its own; with no sharedSprite it keeps
-// its block.
+// Makes srcSprite share sharedSprite's VRAM block, releasing its own; with no
+// sharedSprite it keeps its block.
 void *fdSpriteShareVRAMCacheEntry(void *srcSprite, void *sharedSprite)
 {
     SPR *shared;
@@ -335,10 +369,11 @@ void *fdSpriteShareVRAMCacheEntry(void *srcSprite, void *sharedSprite)
     return shared;
 }
 
-#define fdActorSetAnimationSpeedStub ((void (*)(ACTOR *, Sint32))fdActorSetAnimationSpeedStub)
+#define fdActorSetAnimationSpeedStub                                           \
+    ((void (*)(ACTOR *, Sint32))fdActorSetAnimationSpeedStub)
 
-// Creates an actor for a field Psynergy, at the caster's ground height, with sprite priority 0 and
-// animation 1.
+// Creates an actor for a field Psynergy, at the caster's ground height, with
+// sprite priority 0 and animation 1.
 ACTOR *fdActorSpawn(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
 {
     FIELD_EFFECT_STATE *scene = RamHeapSlots->fieldEffectState;
@@ -362,9 +397,11 @@ ACTOR *fdActorSpawn(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
     return actor;
 }
 
-// Pauses or resumes every actor but the Halted one and excluded, and sets their animation speed, as
-// Sand stills the field around the leader.
-void fdActorSetOthersPaused(ACTOR *excluded, Sint32 paused, Sint32 animationSpeed)
+// Pauses or resumes every actor but the Halted one and excluded, and sets their
+// animation speed, as Sand stills the field around the leader.
+void fdActorSetOthersPaused(ACTOR *excluded,
+                            Sint32 paused,
+                            Sint32 animationSpeed)
 {
     Sint16 *haltedId;
     ACTOR  *actor;
@@ -381,8 +418,8 @@ void fdActorSetOthersPaused(ACTOR *excluded, Sint32 paused, Sint32 animationSpee
             fdActorSetAnimationSpeedStub(actor, animationSpeed);
         }
         actorId++;
-        // BUG: one past the actor table: fdActorLookup(FIELD_ACTOR_COUNT) reads the step cue and
-        // push metatile requests as an actor.
+        // BUG: one past the actor table: fdActorLookup(FIELD_ACTOR_COUNT) reads
+        // the step cue and push metatile requests as an actor.
 #if FIX_ACTOR_LOOP_ONE_PAST_END
     } while (actorId < FIELD_ACTOR_COUNT);
 #else
@@ -400,22 +437,29 @@ void fdStartColorTransition(Sint32 ticks, Sint32 color)
     FIELD_STATE  *field = RamHeapSlots->fieldState;
     PALETTE_FADE *state = RamHeapSlots->paletteFade;
 
-    // The OBJ colours are kept always, the BG colours only while Reveal has not greyed them.
+    // The OBJ colours are kept always, the BG colours only while Reveal has not
+    // greyed them.
     syDMAXCopy(&state->target[BG_CHANNELS],
                &field->savedFadeTarget[BG_CHANNELS],
                DMA_COPY_WORDS((PALETTE_FADE_CHANNELS - BG_CHANNELS) / 2),
                REG_DMA3);
     if (field->revealActive == 0)
-        syDMAXCopy(
-            state->target, field->savedFadeTarget, DMA_COPY_WORDS(BG_CHANNELS / 2), REG_DMA3);
-    syDMAXCopy(state->target, state->current, DMA_COPY_WORDS(sizeof state->current / 4), REG_DMA3);
+        syDMAXCopy(state->target,
+                   field->savedFadeTarget,
+                   DMA_COPY_WORDS(BG_CHANNELS / 2),
+                   REG_DMA3);
+    syDMAXCopy(state->target,
+               state->current,
+               DMA_COPY_WORDS(sizeof state->current / 4),
+               REG_DMA3);
     fdPaletteFadeSetTarget(PALETTE_TINT_CUSTOM | color, PALETTES_BG);
     syGameFlagSet(FLAG_PSYNERGY_TINTED);
     fdPaletteFadeStartInterpolation(ticks);
 }
 
-// Fades the palettes back from fdStartColorTransition's colour over ticks ticks, the BG half to
-// grey while Reveal is active; clears FLAG_PSYNERGY_TINTED.
+// Fades the palettes back from fdStartColorTransition's colour over ticks
+// ticks, the BG half to grey while Reveal is active; clears
+// FLAG_PSYNERGY_TINTED.
 void fdStartPaletteTransition(Sint32 ticks)
 {
     FIELD_STATE *state         = RamHeapSlots->fieldState;
@@ -430,9 +474,10 @@ void fdStartPaletteTransition(Sint32 ticks)
     fdPaletteFadeStartInterpolation(ticks);
 }
 
-// Tints the field for a Psynergy animation: a tint chosen by the tick counter (so each cast looks a
-// little different), fixed for some animations, and forced by the tint flags; then fades towards it
-// over eight ticks. The palettes are copied by fdStartColorTransition.
+// Tints the field for a Psynergy animation: a tint chosen by the tick counter
+// (so each cast looks a little different), fixed for some animations, and
+// forced by the tint flags; then fades towards it over eight ticks. The
+// palettes are copied by fdStartColorTransition.
 void fdPsynergyFadeToCastColor(void)
 {
     FIELD_EFFECT_STATE *scene = RamHeapSlots->fieldEffectState;

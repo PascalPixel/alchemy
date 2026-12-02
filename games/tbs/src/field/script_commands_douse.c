@@ -1,20 +1,21 @@
-// Douse: a rain cloud floats out over the target and rains on it, then shrinks back into the
-// caster. Part of script_commands.c.
+// Douse: a rain cloud floats out over the target and rains on it, then shrinks
+// back into the caster. Part of script_commands.c.
 
 #include "script_commands_internal.h"
 
-// The drops Douse rains: cast at nothing, cast on a target, and cast on a target in Mercury
-// Lighthouse's entrance or middle floors (FIELD_EFFECT_STATE.lit), where larger blue drops sway
-// down in their place and none splashes; elsewhere, as in Imil, the drops are small and white. XXX
-// (no evidence): why those two floors take other drops; the code only tests the map, and a
-// recording shows the difference, not its reason.
+// The drops Douse rains: cast at nothing, cast on a target, and cast on a
+// target in Mercury Lighthouse's entrance or middle floors
+// (FIELD_EFFECT_STATE.lit), where larger blue drops sway down in their place
+// and none splashes; elsewhere, as in Imil, the drops are small and white. XXX
+// (no evidence): why those two floors take other drops; the code only tests the
+// map, and a recording shows the difference, not its reason.
 #define DOUSE_DROPS                   10
 #define DOUSE_DROPS_ON_TARGET         24
 #define DOUSE_SWAYING_DROPS_ON_TARGET 30
 
-// Per-tick update of a falling drop: on reaching its ground height it is released 2 ticks later and
-// scatters three half-size splashes, which hop toward points 32 pixels away and are released after
-// 6 ticks.
+// Per-tick update of a falling drop: on reaching its ground height it is
+// released 2 ticks later and scatters three half-size splashes, which hop
+// toward points 32 pixels away and are released after 6 ticks.
 void fdEffectUpdateDouseDrop(ACTOR *drop)
 {
     Sint32 i;
@@ -27,10 +28,12 @@ void fdEffectUpdateDouseDrop(ACTOR *drop)
         splash       = NULL;
         drop->update = NULL;
 
-        // Half size, hopping up at a pixel a tick, toward a random point 32 pixels away.
+        // Half size, hopping up at a pixel a tick, toward a random point 32
+        // pixels away.
         for (i = 0; i <= 2; i++)
         {
-            splash = fdActorSpawn(SPRITE_DROPLET, drop->x.fixed, drop->y.fixed, drop->z.fixed);
+            splash = fdActorSpawn(
+                SPRITE_DROPLET, drop->x.fixed, drop->y.fixed, drop->z.fixed);
             if (splash == NULL)
             {
                 break;
@@ -40,15 +43,16 @@ void fdEffectUpdateDouseDrop(ACTOR *drop)
             splash->motionFlags = ACTOR_FALLS;
             splash->velocityY   = toFIXED(1);
             splash->speedLimit  = syRandom() + toFIXED(6) / 5;
-            fdActorSetTargetPosFromMagnitudeAngle(splash, toFIXED(32), syRandom());
+            fdActorSetTargetPosFromMagnitudeAngle(
+                splash, toFIXED(32), syRandom());
             splash->wait = 6;
             fdActorStartScriptStub(splash, FieldEffectSharedParticleScript);
         }
     }
 }
 
-// Per-tick update: drifts from side to side, up to a pixel a tick, as it falls 0.3 pixels a tick,
-// and is released on reaching its ground height.
+// Per-tick update: drifts from side to side, up to a pixel a tick, as it falls
+// 0.3 pixels a tick, and is released on reaching its ground height.
 void fdEffectUpdateDriftingFallActor(ACTOR *particle)
 {
     Sint32 drift;
@@ -68,8 +72,9 @@ void fdPsynergyDouseOnTarget(Sint32 unused)
     fdPsynergyDouse();
 }
 
-// A rain cloud rises from 16 pixels above the caster to 32 pixels above the destination (80 with
-// sceneVariant) over GROW_STEPS ticks, growing as it goes, rains drops, and returns.
+// A rain cloud rises from 16 pixels above the caster to 32 pixels above the
+// destination (80 with sceneVariant) over GROW_STEPS ticks, growing as it goes,
+// rains drops, and returns.
 void fdPsynergyDouse(void)
 {
     VECTOR3             pos;
@@ -94,11 +99,15 @@ void fdPsynergyDouse(void)
     {
         effectState->x = caster->x.fixed;
         effectState->z = caster->z.fixed;
-        syVectorAddPolarOffset(toFIXED(16), effectState->angle, (FIXED *)&effectState->x);
-        effectState->y =
-            fdMapGridGetTerrainHeightStub(MAPGRID_LAYER_GROUND, effectState->x, effectState->z);
+        syVectorAddPolarOffset(
+            toFIXED(16), effectState->angle, (FIXED *)&effectState->x);
+        effectState->y = fdMapGridGetTerrainHeightStub(
+            MAPGRID_LAYER_GROUND, effectState->x, effectState->z);
     }
-    SET_POSITION(&start, caster->x.fixed, caster->y.fixed + toFIXED(16), caster->z.fixed);
+    SET_POSITION(&start,
+                 caster->x.fixed,
+                 caster->y.fixed + toFIXED(16),
+                 caster->z.fixed);
     end.x = effectState->x;
     y     = effectState->y;
     end.y = y + toFIXED(32);
@@ -124,8 +133,8 @@ void fdPsynergyDouse(void)
 
     if ((Sint8)effectState->lit == 0)
     {
-        // A drop every 6 ticks from 3 to 8 pixels round the cloud (the last right under it);
-        // aimAhead is cleared once a target is dispatched.
+        // A drop every 6 ticks from 3 to 8 pixels round the cloud (the last
+        // right under it); aimAhead is cleared once a target is dispatched.
         count = DOUSE_DROPS;
         if (effectState->aimAhead == 0)
             count = DOUSE_DROPS_ON_TARGET;
@@ -134,7 +143,8 @@ void fdPsynergyDouse(void)
             pos.x = cloud->x.fixed;
             pos.y = cloud->y.fixed;
             pos.z = cloud->z.fixed;
-            syVectorAddPolarOffset(syRandom() * 5 + toFIXED(3), syRandom(), (FIXED *)&pos);
+            syVectorAddPolarOffset(
+                syRandom() * 5 + toFIXED(3), syRandom(), (FIXED *)&pos);
             if (step == count - 1)
             {
                 sySynch(25);
@@ -156,7 +166,8 @@ void fdPsynergyDouse(void)
     }
     else
     {
-        // Every 6 ticks, a blue drop sways down from 3 to 8 pixels round the cloud.
+        // Every 6 ticks, a blue drop sways down from 3 to 8 pixels round the
+        // cloud.
         if (effectState->aimAhead != 0)
             count = DOUSE_DROPS;
         else
@@ -166,12 +177,13 @@ void fdPsynergyDouse(void)
             pos.x = cloud->x.fixed;
             pos.y = cloud->y.fixed;
             pos.z = cloud->z.fixed;
-            syVectorAddPolarOffset(syRandom() * 5 + toFIXED(3), syRandom(), (FIXED *)&pos);
+            syVectorAddPolarOffset(
+                syRandom() * 5 + toFIXED(3), syRandom(), (FIXED *)&pos);
             particle = fdActorSpawn(SPRITE_PARTICLE, pos.x, pos.y, pos.z);
             if (particle != 0)
             {
-                particle->update                 = fdEffectUpdateDriftingFallActor;
-                particle->motionFlags            = 0;
+                particle->update      = fdEffectUpdateDriftingFallActor;
+                particle->motionFlags = 0;
                 particle->sprite->image.priority = 2;
                 fdActorSelectAnimationStub(particle, 8);
                 fdActorSetSpriteColorModeStub(particle, SPRITE_COLOR_WHITE);

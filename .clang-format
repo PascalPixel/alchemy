@@ -2,7 +2,7 @@ BasedOnStyle: LLVM
 # As much visible structure as clang-format can give.
 IndentWidth: 4
 UseTab: Never
-ColumnLimit: 100
+ColumnLimit: 80
 BreakBeforeBraces: Allman
 IndentCaseLabels: true
 IndentPPDirectives: AfterHash

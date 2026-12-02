@@ -1,5 +1,5 @@
-// Force: a fist flies out from the caster and knocks what it hits back a metatile. Part of
-// script_commands.c.
+// Force: a fist flies out from the caster and knocks what it hits back a
+// metatile. Part of script_commands.c.
 
 #include "script_commands_internal.h"
 
@@ -15,12 +15,15 @@ void fdPsynergyForceOnTarget(Sint32 unused)
 // Writes the position 16 pixels above the actor.
 static __inline__ void fdEffectGetPosAboveActor(ACTOR *actor, VECTOR3 *pos)
 {
-    SET_POSITION(pos, actor->x.fixed, actor->y.fixed + PSYNERGY_EFFECT_HEIGHT, actor->z.fixed);
+    SET_POSITION(pos,
+                 actor->x.fixed,
+                 actor->y.fixed + PSYNERGY_EFFECT_HEIGHT,
+                 actor->z.fixed);
 }
 
-// Flashes burst from over the caster's head, then a fist (SPRITE_MOVE_HAND) appears in front of it,
-// grows and flies forward with three afterimages; what it hits (effectState->target) is pushed 16
-// pixels.
+// Flashes burst from over the caster's head, then a fist (SPRITE_MOVE_HAND)
+// appears in front of it, grows and flies forward with three afterimages; what
+// it hits (effectState->target) is pushed 16 pixels.
 void fdPsynergyForce(void)
 {
     ACTOR              *target;
@@ -52,15 +55,16 @@ void fdPsynergyForce(void)
         fdParticleInit(effect, SPRITE_PARTICLE, pos.x, pos.z);
         fdParticleSetCallback(effect, fdEffectUpdateRadialBurst);
         fdParticleSetAnimation(effect, PARTICLE_ANIMATION_FLICKER);
-        fdSpriteSetAnimationColorModesStub(effect->sprite, SPRITE_COLOR_BLUE_TINT);
+        fdSpriteSetAnimationColorModesStub(effect->sprite,
+                                           SPRITE_COLOR_BLUE_TINT);
         effect->scaleY = toFIXED(7) / 10;
         effect->scaleX = toFIXED(7) / 10;
         sySynch(2);
         effect++;
     }
 
-    // The fist: 8 pixels in front of the caster, growing from 0.25 to full size by 5/256 a tick (39
-    // ticks).
+    // The fist: 8 pixels in front of the caster, growing from 0.25 to full size
+    // by 5/256 a tick (39 ticks).
     caster = effectState->caster;
     pos.x  = caster->x.fixed;
     pos.y  = caster->y.fixed + PSYNERGY_EFFECT_HEIGHT;
@@ -98,8 +102,10 @@ void fdPsynergyForce(void)
     sharedSprite = NULL;
     for (i = 2; i >= 0; i--)
     {
-        copy = copies[i] = fdActorSpawn(
-            SPRITE_MOVE_HAND, projectile->x.fixed, projectile->y.fixed, projectile->z.fixed);
+        copy = copies[i] = fdActorSpawn(SPRITE_MOVE_HAND,
+                                        projectile->x.fixed,
+                                        projectile->y.fixed,
+                                        projectile->z.fixed);
         if (copy != NULL)
         {
             copy->scaleY       = AFTERIMAGE_SCALE;
@@ -110,13 +116,14 @@ void fdPsynergyForce(void)
             copy->motionFlags  = 0;
             fdActorSelectAnimationStub(copy, MOVE_HAND_ANIMATION_FIST);
             fdActorSetSpriteColorModeStub(copy, SPRITE_COLOR_RBG);
-            sharedSprite = fdSpriteShareVRAMCacheEntry((SPR *)copy->sprite, sharedSprite);
+            sharedSprite =
+                fdSpriteShareVRAMCacheEntry((SPR *)copy->sprite, sharedSprite);
         }
     }
     resourceSlot = sharedSprite->slot;
 
-    // Destination: 56 pixels in front of the caster with effectState->aimAhead set (no cue named
-    // the target), otherwise the Psynergy's position.
+    // Destination: 56 pixels in front of the caster with effectState->aimAhead
+    // set (no cue named the target), otherwise the Psynergy's position.
     if (effectState->aimAhead != 0)
     {
         caster = effectState->caster;
@@ -149,8 +156,9 @@ void fdPsynergyForce(void)
     for (i = 0; i < 60 && projectile->script != NULL; i++)
         sySynch(1);
 
-    // Push what was hit 16 pixels, at 1 pixel a tick, if nothing is in the way: the ground there
-    // must be within a step (fdMapGridCheckCollision 0) and free of actors.
+    // Push what was hit 16 pixels, at 1 pixel a tick, if nothing is in the way:
+    // the ground there must be within a step (fdMapGridCheckCollision 0) and
+    // free of actors.
     if (target != NULL && effectState->leaveTarget == 0)
     {
         if (effectState->sceneVariant != 0)
@@ -159,7 +167,8 @@ void fdPsynergyForce(void)
         pos.y = target->y.fixed;
         pos.z = target->z.fixed;
         syVectorAddPolarOffset(toFIXED(16), effectState->angle, (FIXED *)&pos);
-        if (fdMapGridCheckCollisionStub(target, (FIELD_POS *)&pos) == COLLISION_NONE
+        if (fdMapGridCheckCollisionStub(target, (FIELD_POS *)&pos)
+                == COLLISION_NONE
             && fdActorScriptCheckOverlapStub(target, (Sint32 *)&pos) == 0)
         {
             target->acceleration = toFIXED(1);
@@ -168,10 +177,11 @@ void fdPsynergyForce(void)
         }
     }
 
-    event =
-        fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), FIELD_PSYNERGY_FORCE, &eventTarget);
+    event = fdFindPsynergyCue(
+        PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), FIELD_PSYNERGY_FORCE, &eventTarget);
     if (event != NULL)
-        fdRunPsynergyScript(event, MainRoutineStateWork.leaderActorId, eventTarget);
+        fdRunPsynergyScript(
+            event, MainRoutineStateWork.leaderActorId, eventTarget);
     sySynch(10);
     fdPsynergyFadeFromCastColor();
     sySynch(20);

@@ -1,12 +1,12 @@
 // ags-graphics.c
 //
-// Select an image conversion or resource recipe from command-line options. Ordinary resource forms
-// and codecs come from the output suffix. Redrawing and explicit LZ conversion have separate
-// options and validation.
+// Select an image conversion or resource recipe from command-line options.
+// Ordinary resource forms and codecs come from the output suffix. Redrawing and
+// explicit LZ conversion have separate options and validation.
 #include "graphics.h"
 
-// Options are pairs validated by main. Keep first-occurrence lookup so a repeated option has the
-// same interpretation in every conversion path.
+// Options are pairs validated by main. Keep first-occurrence lookup so a
+// repeated option has the same interpretation in every conversion path.
 static const char *option(int argc, char **argv, const char *name)
 {
     for (int i = 3; i < argc; i++)
@@ -19,8 +19,9 @@ static const char *option(int argc, char **argv, const char *name)
     return NULL;
 }
 
-// A recipe reads more than its INPUT: a part list its parts, a sprite bank its sprites. OUTPUT.d
-// names them for make, as a compiler's -MMD -MP would, and is removed when nothing else was read.
+// A recipe reads more than its INPUT: a part list its parts, a sprite bank its
+// sprites. OUTPUT.d names them for make, as a compiler's -MMD -MP would, and is
+// removed when nothing else was read.
 static void writeDependencies(const char *input, const char *output)
 {
     const Strings *read  = filesRead();
@@ -48,16 +49,18 @@ static void writeDependencies(const char *input, const char *output)
 
 int main(int argc, char **argv)
 {
-    const char *usage = "usage: ags-graphics INPUT OUTPUT [-mwidth N -mheight N]\n"
-                        "       ags-graphics INPUT OUTPUT.png --from FORM --to FORM "
-                        "[--wide N] [--palette PNG]";
+    const char *usage =
+        "usage: ags-graphics INPUT OUTPUT [-mwidth N -mheight N]\n"
+        "       ags-graphics INPUT OUTPUT.png --from FORM --to FORM "
+        "[--wide N] [--palette PNG]";
     startTool(argc, argv, usage);
     if (argc < 3)
         fail("%s", usage);
     trackReads(true);
     const char *input = argv[1], *output = argv[2];
     Buffer      out       = {0};
-    const char *allowed[] = {"-mwidth", "-mheight", "--from", "--to", "--wide", "--palette"};
+    const char *allowed[] = {
+        "-mwidth", "-mheight", "--from", "--to", "--wide", "--palette"};
     for (int i = 3; i < argc; i += 2)
     {
         bool valid = false;
@@ -71,18 +74,21 @@ int main(int argc, char **argv)
         const char *wide  = option(argc, argv, "--wide");
         size_t      width = wide ? number(wide, 10, SIZE_MAX) : SIZE_MAX;
         out               = redraw(input,
-                     option(argc, argv, "--from"),
-                     option(argc, argv, "--to"),
-                     width,
-                     option(argc, argv, "--palette"));
+                                   option(argc, argv, "--from"),
+                                   option(argc, argv, "--to"),
+                                   width,
+                                   option(argc, argv, "--palette"));
     }
     else if (!strcmp(extension(input), "png")
-             && (!strcmp(extension(output), "4bpp") || !strcmp(extension(output), "8bpp")))
+             && (!strcmp(extension(output), "4bpp")
+                 || !strcmp(extension(output), "8bpp")))
     {
-        const char *w = option(argc, argv, "-mwidth"), *h = option(argc, argv, "-mheight");
-        size_t mw = w ? number(w, 10, SIZE_MAX / 8) : 1, mh = h ? number(h, 10, SIZE_MAX / 8) : 1;
-        Image  image = readImageFile(input);
-        out          = tiles(&image, extension(output)[0] - '0', mw * 8, mh * 8);
+        const char *w = option(argc, argv, "-mwidth"),
+                   *h = option(argc, argv, "-mheight");
+        size_t mw     = w ? number(w, 10, SIZE_MAX / 8) : 1,
+               mh     = h ? number(h, 10, SIZE_MAX / 8) : 1;
+        Image  image  = readImageFile(input);
+        out = tiles(&image, extension(output)[0] - '0', mw * 8, mh * 8);
         freeImage(&image);
     }
     else
@@ -91,9 +97,13 @@ int main(int argc, char **argv)
         if ((parts.len != 2 && parts.len != 3) || !*parts.items[0])
             fail("output must name STEM.FORM[.CODEC]");
         if (parts.len == 2 && !strncmp(parts.items[1], "sprite", 6))
-            out = spriteSource(input, parts.items[0], !strcmp(parts.items[1], "spriteblocks"));
+            out = spriteSource(
+                input, parts.items[0], !strcmp(parts.items[1], "spriteblocks"));
         else
-            out = buildResource(input, parts.items[1], parts.len == 3 ? parts.items[2] : NULL, 0);
+            out = buildResource(input,
+                                parts.items[1],
+                                parts.len == 3 ? parts.items[2] : NULL,
+                                0);
         freeStrings(&parts);
     }
     writeFile(output, &out);

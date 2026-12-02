@@ -1,19 +1,23 @@
-// The outside of Gaia Rock, the great rock near Izumo where the Serpent lives, in three areas of
-// this overlay.
+// The outside of Gaia Rock, the great rock near Izumo where the Serpent lives,
+// in three areas of this overlay.
 //
-// The path from the world map runs north under stone arches to the cliffs, where a dark cave mouth
-// leads into the rock (gaia_rock_inside.c); the way up is outside. On the first cliffs
-// (SceneIdGaiaRockEntrance) Felix pushes a stone pillar west along a ledge until it drops into a
-// gap and bridges it (scGaiaRockFinishMovingPillar), climbs walls of handholds and rides slides,
-// and sees a stone statue blow whirlwinds at a hanging vine to set it swinging. Whirlwind on
-// another vine, over a gap, swings him across, and a second pillar Moved east off the ledge beyond
-// drops into a notch below. On the next cliffs (SceneIdGaiaRockCliffs) more statues blow at vines,
-// and on a great wall of handholds three stone heads lie in wait: when Felix climbs onto one it
-// bursts out under him and knocks him off the holds (scGaiaRockClimbOntoLowestStoneHead). Beyond, a
-// pillar slides in a slot, and on the mesa past it Reveal shows the Dancing Idol on an altar ringed
-// by pillars (scGaiaRockRevealIdol), for Uzume in Izumo. Once the party has fought the Serpent
-// inside, they come out to find Susa lying worn out by the cave mouth, and he asks whether they
-// will tell Kushinada they slew it (scGaiaRockSusaAsksAboutTheSerpent).
+// The path from the world map runs north under stone arches to the cliffs,
+// where a dark cave mouth leads into the rock (gaia_rock_inside.c); the way up
+// is outside. On the first cliffs (SceneIdGaiaRockEntrance) Felix pushes a
+// stone pillar west along a ledge until it drops into a gap and bridges it
+// (scGaiaRockFinishMovingPillar), climbs walls of handholds and rides slides,
+// and sees a stone statue blow whirlwinds at a hanging vine to set it swinging.
+// Whirlwind on another vine, over a gap, swings him across, and a second pillar
+// Moved east off the ledge beyond drops into a notch below. On the next cliffs
+// (SceneIdGaiaRockCliffs) more statues blow at vines, and on a great wall of
+// handholds three stone heads lie in wait: when Felix climbs onto one it bursts
+// out under him and knocks him off the holds
+// (scGaiaRockClimbOntoLowestStoneHead). Beyond, a pillar slides in a slot, and
+// on the mesa past it Reveal shows the Dancing Idol on an altar ringed by
+// pillars (scGaiaRockRevealIdol), for Uzume in Izumo. Once the party has fought
+// the Serpent inside, they come out to find Susa lying worn out by the cave
+// mouth, and he asks whether they will tell Kushinada they slew it
+// (scGaiaRockSusaAsksAboutTheSerpent).
 
 #include "scene/gaia_rock.h"
 #include "field/field_engine.h"
@@ -27,14 +31,16 @@
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
-// Set once Susa has said he only needs rest ("I'm not dying... I'm just so tired...").
+// Set once Susa has said he only needs rest ("I'm not dying... I'm just so
+// tired...").
 #define FLAG_SUSA_RESTED 0xa61
 
-// The first cliffs, from the world map's path to the cave mouth (SceneIdGaiaRockEntrance): the
-// eight hanging vines, the two pillars Moved into the gaps, the statue that blows whirlwinds, a
-// whirlwind that never leaves the map's corner (the statue spawns the ones it blows), and Susa,
-// who lies by the cave mouth after the Serpent ("Kushinada's safe... She's safe! Nothing else
-// matters.").
+// The first cliffs, from the world map's path to the cave mouth
+// (SceneIdGaiaRockEntrance): the eight hanging vines, the two pillars Moved
+// into the gaps, the statue that blows whirlwinds, a whirlwind that never
+// leaves the map's corner (the statue spawns the ones it blows), and Susa, who
+// lies by the cave mouth after the Serpent ("Kushinada's safe... She's safe!
+// Nothing else matters.").
 enum
 {
     ACTOR_FIRST_VINE   = ACTOR_FIRST_PLACED,
@@ -45,9 +51,9 @@ enum
     ACTOR_SUSA
 };
 
-// The next cliffs, with the great wall of handholds (SceneIdGaiaRockCliffs): seven hanging
-// vines, two statues that blow wind, and the three stone heads that burst out of the wall under
-// Felix.
+// The next cliffs, with the great wall of handholds (SceneIdGaiaRockCliffs):
+// seven hanging vines, two statues that blow wind, and the three stone heads
+// that burst out of the wall under Felix.
 enum
 {
     ACTOR_LOWEST_STONE_HEAD = ACTOR_FIRST_VINE + 9,
@@ -55,8 +61,8 @@ enum
     ACTOR_HIGHEST_STONE_HEAD
 };
 
-// The top, with the altar's mesa (SceneIdGaiaRockDancingIdol): the pillar that slides in its slot,
-// the altar and the Dancing Idol on it.
+// The top, with the altar's mesa (SceneIdGaiaRockDancingIdol): the pillar that
+// slides in its slot, the altar and the Dancing Idol on it.
 enum
 {
     ACTOR_PUSHED_PILLAR = ACTOR_FIRST_PLACED,
@@ -64,25 +70,27 @@ enum
     ACTOR_DANCING_IDOL
 };
 
-// Set once each stone head has burst out of the great wall, so that it stays out until the party
-// enters another area.
+// Set once each stone head has burst out of the great wall, so that it stays
+// out until the party enters another area.
 #define FLAG_LOWEST_STONE_HEAD_OUT  FLAG_AREA_TEMP(0x00)
 #define FLAG_MIDDLE_STONE_HEAD_OUT  FLAG_AREA_TEMP(0x01)
 #define FLAG_HIGHEST_STONE_HEAD_OUT FLAG_AREA_TEMP(0x02)
 
-// The two pillars Moved into the gaps: each stands sunk into its gap, its top level with the ledge
-// it was Moved along, for good.
+// The two pillars Moved into the gaps: each stands sunk into its gap, its top
+// level with the ledge it was Moved along, for good.
 #define FLAG_FIRST_PILLAR_DROPPED   0x920
 #define FLAG_SECOND_PILLAR_DROPPED  0x921
 
 // The metatile behaviors of the cue tables.
 typedef enum GAIA_ROCK_METATILE_BEHAVIOR
 {
-    // On the first cliffs, the tufts of weeds below the cliff east of the cave mouth, which Cyclone
-    // blows away.
-    METATILE_BEHAVIOR_CAVE_MOUTH_WEEDS  = 20,
-    // On the next cliffs, the great wall's three trap holds, lowest first, in its overhead layer
-    // (scGaiaRockCueWallMetatile reads them as Felix climbs).
+    METATILE_BEHAVIOR_CAVE_MOUTH_WEEDS  = 20, // On the first cliffs, the tufts
+                                              // of weeds below the cliff east
+                                              // of the cave mouth, which
+                                              // Cyclone blows away.
+    // On the next cliffs, the great wall's three trap holds, lowest first, in
+    // its overhead layer (scGaiaRockCueWallMetatile reads them as Felix
+    // climbs).
     METATILE_BEHAVIOR_LOWEST_STONE_HEAD = 20,
     METATILE_BEHAVIOR_MIDDLE_STONE_HEAD,
     METATILE_BEHAVIOR_HIGHEST_STONE_HEAD,
@@ -90,10 +98,11 @@ typedef enum GAIA_ROCK_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_PAST_SUSA = 42
 } GAIA_ROCK_METATILE_BEHAVIOR;
 
-// The passages within the first two areas. Each of their maps holds two parts, each with a camera
-// of its own: on the first cliffs, the path to the cave mouth in the south and the cliffs above it
-// in the north; on the next cliffs, the cliffs of vines in the west and the great wall under the
-// two wind statues in the east. A passage's exit and the entrance it leads to.
+// The passages within the first two areas. Each of their maps holds two parts,
+// each with a camera of its own: on the first cliffs, the path to the cave
+// mouth in the south and the cliffs above it in the north; on the next cliffs,
+// the cliffs of vines in the west and the great wall under the two wind statues
+// in the east. A passage's exit and the entrance it leads to.
 typedef enum GAIA_ROCK_PASSAGE
 {
     GAIA_ROCK_ENTRANCE_CLIFFS_TO_CAVE_MOUTH = 2,
@@ -106,17 +115,17 @@ typedef enum GAIA_ROCK_PASSAGE
     GAIA_ROCK_CLIFFS_WALL_FROM_VINES
 } GAIA_ROCK_PASSAGE;
 
-// Whether the party arrives on the next cliffs' great wall side: by its passage, or down from the
-// mesa (the entrance after it).
-#define ARRIVES_AT_GREAT_WALL()                                                                    \
-    (MainRoutineStateWork.entrance >= GAIA_ROCK_CLIFFS_WALL_FROM_VINES                             \
+// Whether the party arrives on the next cliffs' great wall side: by its
+// passage, or down from the mesa (the entrance after it).
+#define ARRIVES_AT_GREAT_WALL()                                                \
+    (MainRoutineStateWork.entrance >= GAIA_ROCK_CLIFFS_WALL_FROM_VINES         \
      && MainRoutineStateWork.entrance <= GAIA_ROCK_CLIFFS_WALL_FROM_VINES + 1)
 
 // Susa's sheet's animation lying on his back, worn out.
 #define ANIM_SUSA_LYING_DOWN 5
 
-// The whirlwind sheet's animations: spinning, and spinning a while longer before it breaks up and
-// vanishes.
+// The whirlwind sheet's animations: spinning, and spinning a while longer
+// before it breaks up and vanishes.
 enum
 {
     ANIM_WHIRLWIND_SPIN_AWAY = 1,
@@ -187,33 +196,36 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return GaiaRockPlacements;
 }
 
-// Climbing the great wall of handholds, Felix reaches the lowest of its three trap holds, near the
-// middle of the wall: a stone head bursts out of the rock under him in a shower of stones, and he
-// flails and loses his hold on the wall: he is left standing on the head, and when the player
-// climbs on he drops off it, facing out, down the wall to its foot. The hold is metatile (111, 50)
-// of the wall's overhead layer, drawn at (47, 50); the head stays out, and the hold is solid rock,
-// until the party enters another area.
+// Climbing the great wall of handholds, Felix reaches the lowest of its three
+// trap holds, near the middle of the wall: a stone head bursts out of the rock
+// under him in a shower of stones, and he flails and loses his hold on the
+// wall: he is left standing on the head, and when the player climbs on he drops
+// off it, facing out, down the wall to its foot. The hold is metatile (111, 50)
+// of the wall's overhead layer, drawn at (47, 50); the head stays out, and the
+// hold is solid rock, until the party enters another area.
 void scGaiaRockClimbOntoLowestStoneHead(void)
 {
     scStoneHeadBurstOut(ACTOR_LOWEST_STONE_HEAD, FLAG_LOWEST_STONE_HEAD_OUT);
 }
 
-// As scGaiaRockClimbOntoLowestStoneHead, for the middle trap hold, a little higher and to the east:
-// metatile (113, 42) of the overhead layer, drawn at (49, 42).
+// As scGaiaRockClimbOntoLowestStoneHead, for the middle trap hold, a little
+// higher and to the east: metatile (113, 42) of the overhead layer, drawn at
+// (49, 42).
 void scGaiaRockClimbOntoMiddleStoneHead(void)
 {
     scStoneHeadBurstOut(ACTOR_MIDDLE_STONE_HEAD, FLAG_MIDDLE_STONE_HEAD_OUT);
 }
 
-// As scGaiaRockClimbOntoLowestStoneHead, for the highest trap hold, a little west of the middle
-// one: metatile (112, 33) of the overhead layer, drawn at (48, 33).
+// As scGaiaRockClimbOntoLowestStoneHead, for the highest trap hold, a little
+// west of the middle one: metatile (112, 33) of the overhead layer, drawn at
+// (48, 33).
 void scGaiaRockClimbOntoHighestStoneHead(void)
 {
     scStoneHeadBurstOut(ACTOR_HIGHEST_STONE_HEAD, FLAG_HIGHEST_STONE_HEAD_OUT);
 }
 
-// A pillar that drops into its gap lands silently in the Japanese edition, and with a boom
-// (SE_BOOM) in the later ones.
+// A pillar that drops into its gap lands silently in the Japanese edition, and
+// with a boom (SE_BOOM) in the later ones.
 #if !GAIA_ROCK_PILLAR_LANDS_WITH_BOOM
 #    include "shared/actor_wait_to_land.c"
 
@@ -221,9 +233,10 @@ void scGaiaRockClimbOntoHighestStoneHead(void)
 #    include "shared/actor_wait_to_land_with_snd.c"
 #endif
 
-// As Felix's Move takes hold of the stone pillar on the west ledge of the first cliffs, standing at
-// metatile (7, 27), the map's metatile beside it, in the map's lower half, is freed so that the
-// pillar can slide; scGaiaRockFinishMovingPillar sets it back.
+// As Felix's Move takes hold of the stone pillar on the west ledge of the first
+// cliffs, standing at metatile (7, 27), the map's metatile beside it, in the
+// map's lower half, is freed so that the pillar can slide;
+// scGaiaRockFinishMovingPillar sets it back.
 void scGaiaRockStartMovingPillar(void)
 {
     fdMapGridCopyMetatileAttributes(7, 90, 1, 1, 8, 91);
@@ -235,29 +248,33 @@ void scGaiaRockStartMovingPillar(void)
 #    define DROP_PILLAR(id) scActorWaitToLandWithSound(id, SE_BOOM)
 #endif
 
-// A pillar of the first cliffs stops after a push or a Move. The pillar on the west ledge, once
-// pushed or Moved west over the gap at metatile (5, 27), drops in, its top level with the ledge, so
-// that Felix can walk across. The pillar on the ledge past the swinging vine, at metatile (37, 46),
-// once Moved east off the ledge's end drops onto the ledge below, and one Move more sets it for
-// good in the notch where a grey block shows, metatile (40, 46), its top a square Felix hops
-// across.
+// A pillar of the first cliffs stops after a push or a Move. The pillar on the
+// west ledge, once pushed or Moved west over the gap at metatile (5, 27), drops
+// in, its top level with the ledge, so that Felix can walk across. The pillar
+// on the ledge past the swinging vine, at metatile (37, 46), once Moved east
+// off the ledge's end drops onto the ledge below, and one Move more sets it for
+// good in the notch where a grey block shows, metatile (40, 46), its top a
+// square Felix hops across.
 void scGaiaRockFinishMovingPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
     fdMapGridCopyMetatileAttributes(8, 90, 1, 1, 8, 91);
-    if (id == ACTOR_FIRST_PILLAR && fdScriptGetFlag(FLAG_FIRST_PILLAR_DROPPED) == 0
+    if (id == ACTOR_FIRST_PILLAR
+        && fdScriptGetFlag(FLAG_FIRST_PILLAR_DROPPED) == 0
         && FIELD_HALF_METATILE(actor->x.fixed) <= 11)
     {
         DROP_PILLAR(ACTOR_FIRST_PILLAR);
         fdScriptSetFlag(FLAG_FIRST_PILLAR_DROPPED);
         fdMapGridCopyMetatileAttributes(6, 27, 1, 1, 5, 27);
     }
-    if (id == ACTOR_SECOND_PILLAR && fdScriptGetFlag(FLAG_SECOND_PILLAR_DROPPED) == 0)
+    if (id == ACTOR_SECOND_PILLAR
+        && fdScriptGetFlag(FLAG_SECOND_PILLAR_DROPPED) == 0)
     {
         if (FIELD_HALF_METATILE(actor->x.fixed) == 77)
             fdMapGridCopyMetatileAttributes(33, 102, 1, 2, 37, 102);
-        if (FIELD_HALF_METATILE(actor->x.fixed) == 79 && FIELD_HALF_METATILE(actor->y.fixed) == 12)
+        if (FIELD_HALF_METATILE(actor->x.fixed) == 79
+            && FIELD_HALF_METATILE(actor->y.fixed) == 12)
         {
             DROP_PILLAR(ACTOR_SECOND_PILLAR);
             fdMapGridCopyMetatileAttributes(38, 46, 1, 1, 39, 46);
@@ -271,38 +288,50 @@ void scGaiaRockFinishMovingPillar(Sint32 unused, Sint32 id)
     }
 }
 
-// Felix starts to push or Move the stone pillar at the east edge of the top, where he arrives,
-// which slides north and south in its slot (metatiles (13, 14) to (13, 18)): the slot's metatile
-// under it is freed so that it can slide.
+// Felix starts to push or Move the stone pillar at the east edge of the top,
+// where he arrives, which slides north and south in its slot (metatiles (13,
+// 14) to (13, 18)): the slot's metatile under it is freed so that it can slide.
 void scGaiaRockStartPushingPillar(void)
 {
     fdMapGridCopyMetatileAttributes(
-        13, 18, 1, 1, 13, FIELD_METATILE(fdActorGet(ACTOR_PUSHED_PILLAR)->z.fixed));
+        13,
+        18,
+        1,
+        1,
+        13,
+        FIELD_METATILE(fdActorGet(ACTOR_PUSHED_PILLAR)->z.fixed));
 }
 
-// The pillar in its slot at the east edge of the top stops, and its metatile becomes a square
-// Felix hops across, so that he can jump over the pillar's top. Moved to the slot's south end,
-// metatile (13, 18), it opens the way on to the altar.
+// The pillar in its slot at the east edge of the top stops, and its metatile
+// becomes a square Felix hops across, so that he can jump over the pillar's
+// top. Moved to the slot's south end, metatile (13, 18), it opens the way on to
+// the altar.
 void scGaiaRockFinishPushingPillar(void)
 {
     fdMapGridCopyMetatileAttributes(
-        11, 14, 1, 1, 13, FIELD_METATILE(fdActorGet(ACTOR_PUSHED_PILLAR)->z.fixed));
+        11,
+        14,
+        1,
+        1,
+        13,
+        FIELD_METATILE(fdActorGet(ACTOR_PUSHED_PILLAR)->z.fixed));
 }
 
-// Felix casts Cyclone among the tufts of weeds below the cliff east of the cave mouth (metatiles
-// (49, 48), (51, 48), (50, 49), (58, 48), (59, 47) and a few more), and its whirl of leaves blows
-// away the tufts within its reach: cast from metatile (50, 50), the two either side of the sapling
-// below the cave mouth; from metatile (57, 49), the one just east of Felix. The thick bushes south
-// of them stay as they were. The game takes each tuft's picture from the overhead layer's block at
-// metatiles (110, 64) to (123, 75) of map.txt into its place, in the block from (110, 47) that the
-// overhead layer shows here.
+// Felix casts Cyclone among the tufts of weeds below the cliff east of the cave
+// mouth (metatiles (49, 48), (51, 48), (50, 49), (58, 48), (59, 47) and a few
+// more), and its whirl of leaves blows away the tufts within its reach: cast
+// from metatile (50, 50), the two either side of the sapling below the cave
+// mouth; from metatile (57, 49), the one just east of Felix. The thick bushes
+// south of them stay as they were. The game takes each tuft's picture from the
+// overhead layer's block at metatiles (110, 64) to (123, 75) of map.txt into
+// its place, in the block from (110, 47) that the overhead layer shows here.
 void scGaiaRockCycloneBlowsAwayWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(110, 64, 14, 12, 110, 47, 1);
 }
 
-// Casting Reveal at the top of the cliffs shows the Dancing Idol standing on the altar, on the mesa
-// ringed by six pillars, until the party has taken it.
+// Casting Reveal at the top of the cliffs shows the Dancing Idol standing on
+// the altar, on the mesa ringed by six pillars, until the party has taken it.
 void scGaiaRockRevealIdol(void)
 {
     ACTOR *actor = fdActorGet(FIELD_TREASURE_ACTOR);
@@ -326,9 +355,10 @@ void scGaiaRockHideIdol(void)
         fdActorSetPos(FIELD_TREASURE_ACTOR, 0, 0);
 }
 
-// Felix examines the altar on the mesa ringed by six pillars: "Felix checked the altar." With the
-// Dancing Idol revealed on it, he takes it. Before that he says "I'm...sensing something..." and
-// the field menu opens, a hint to cast Reveal; once it is taken, "I can't feel anything...".
+// Felix examines the altar on the mesa ringed by six pillars: "Felix checked
+// the altar." With the Dancing Idol revealed on it, he takes it. Before that he
+// says "I'm...sensing something..." and the field menu opens, a hint to cast
+// Reveal; once it is taken, "I can't feel anything...".
 void scGaiaRockCheckAltar(void)
 {
     ACTOR *actor = fdActorGet(FIELD_TREASURE_ACTOR);
@@ -351,10 +381,11 @@ void scGaiaRockCheckAltar(void)
     }
 }
 
-// Once the Serpent is slain, Felix walks past Susa, who lies by the cave mouth (on the metatiles
-// just south of him, (45, 52) to (50, 52)), and Susa asks: "You're going to tell Kushinada that you
-// defeated the serpent, aren't you?" Yes: "Ha ha ha! Of course!" No: he says they should accept the
-// credit. It plays once.
+// Once the Serpent is slain, Felix walks past Susa, who lies by the cave mouth
+// (on the metatiles just south of him, (45, 52) to (50, 52)), and Susa asks:
+// "You're going to tell Kushinada that you defeated the serpent, aren't you?"
+// Yes: "Ha ha ha! Of course!" No: he says they should accept the credit. It
+// plays once.
 void scGaiaRockSusaAsksAboutTheSerpent(void)
 {
     if (fdScriptGetFlag(FLAG_SERPENT_SLAIN))
@@ -371,8 +402,9 @@ void scGaiaRockSusaAsksAboutTheSerpent(void)
     }
 }
 
-// Talking to Susa where he lies by the cave mouth: before he has asked about the serpent, "If
-// you're going to Izumo, tell my sister that I'm still alive."; after, he asks again.
+// Talking to Susa where he lies by the cave mouth: before he has asked about
+// the serpent, "If you're going to Izumo, tell my sister that I'm still
+// alive."; after, he asks again.
 void scGaiaRockTalkToSusa(void)
 {
     if (fdScriptGetFlag(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
@@ -388,9 +420,9 @@ void scGaiaRockTalkToSusa(void)
     }
 }
 
-// Mind Read on Susa where he lies by the cave mouth: "I really got worked over, but as long as
-// Kushinada's safe, it was worth it." before he has asked about the serpent, "Kushinada's safe...
-// She's safe!" after.
+// Mind Read on Susa where he lies by the cave mouth: "I really got worked over,
+// but as long as Kushinada's safe, it was worth it." before he has asked about
+// the serpent, "Kushinada's safe... She's safe!" after.
 void scGaiaRockMindReadSusa(void)
 {
     if (fdScriptGetFlag(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
@@ -402,7 +434,8 @@ void scGaiaRockMindReadSusa(void)
     else
     {
         scFieldScriptSetMessageId(MsgIReallyGot);
-        // "I really got worked over, but as long as Kushinada's safe, it was..."
+        // "I really got worked over, but as long as Kushinada's safe, it
+        // was..."
         fdScriptShowMessage(ACTOR_SUSA, 0);
     }
 }
@@ -416,8 +449,8 @@ const CUE *scGetCues(void)
     return GaiaRockCues;
 }
 
-// A circling leaf as its update reads it: ACTOR's fields under a type of its own, the timer
-// unsigned and the update taking the leaf.
+// A circling leaf as its update reads it: ACTOR's fields under a type of its
+// own, the timer unsigned and the update taking the leaf.
 typedef struct ORBIT_EFFECT
 {
     // The script and its cursor, not read here.
@@ -440,8 +473,8 @@ typedef struct ORBIT_EFFECT
     void                 (*update)(struct ORBIT_EFFECT *);
 } ORBIT_EFFECT;
 
-// Each tick, carries a leaf round a wobbling circle, now and then turning faster for a moment, and
-// releases it at its 71st tick.
+// Each tick, carries a leaf round a wobbling circle, now and then turning
+// faster for a moment, and releases it at its 71st tick.
 void scGaiaRockCircleLeaf(ORBIT_EFFECT *effect)
 {
     Sint32 radius;
@@ -469,7 +502,8 @@ void scGaiaRockCircleLeaf(ORBIT_EFFECT *effect)
         fdActorStartScript((ACTOR *)effect, GaiaRockLeafScript);
 }
 
-// The whirlwind's 16 leaves, spawned in a column around it, each circling from its own start.
+// The whirlwind's 16 leaves, spawned in a column around it, each circling from
+// its own start.
 Sint32 scGaiaRockSpawnCirclingLeaves(ORBIT_EFFECT *src)
 {
     Sint32 i;
@@ -488,9 +522,13 @@ Sint32 scGaiaRockSpawnCirclingLeaves(ORBIT_EFFECT *src)
             pos[1] = src->y + i * (toFIXED(4) / 5) + toFIXED(4);
             pos[2] = src->z;
             radius = syRandom();
-            scFieldVectorAddPolarOffsetFX(radius * 5 + toFIXED(3), syRandom(), pos);
-            effect = (ORBIT_EFFECT *)Value4(
-                (Sint32 (*)())fdActorSpawn, SPRITE_LEAF, pos[0], pos[1], pos[2]);
+            scFieldVectorAddPolarOffsetFX(
+                radius * 5 + toFIXED(3), syRandom(), pos);
+            effect = (ORBIT_EFFECT *)Value4((Sint32 (*)())fdActorSpawn,
+                                            SPRITE_LEAF,
+                                            pos[0],
+                                            pos[1],
+                                            pos[2]);
             if (effect != NULL)
             {
                 effect->update        = scGaiaRockCircleLeaf;
@@ -508,7 +546,8 @@ Sint32 scGaiaRockSpawnCirclingLeaves(ORBIT_EFFECT *src)
     return 0;
 }
 
-// The hanging vine of actor id, or NULL: this overlay's copy of fdHangingVineFindSlot.
+// The hanging vine of actor id, or NULL: this overlay's copy of
+// fdHangingVineFindSlot.
 static inline HANGING_VINE_SLOT *scGaiaRockFindVineSlot(Sint32 id)
 {
     HANGING_VINE_WORK *state = HANGING_VINE_STATE;
@@ -546,8 +585,8 @@ void scGaiaRockWhirlwindBlowsVineHarder(void)
 
 void fdActorPlaySoundInView(ACTOR *actor, Sint32 sound);
 
-// Every 256 ticks the stone statue on the upper ledge of the first cliffs blows a whirlwind west at
-// the hanging vine beside it, setting it swinging.
+// Every 256 ticks the stone statue on the upper ledge of the first cliffs blows
+// a whirlwind west at the hanging vine beside it, setting it swinging.
 void scGaiaRockStatueBlowsWind(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_WIND_STATUE);
@@ -556,7 +595,8 @@ void scGaiaRockStatueBlowsWind(void)
     if (phase == 0)
     {
         fdActorPlaySoundInView(actor, SE_FLAME_FLARE);
-        actor = fdActorSpawn(SPRITE_WHIRLWIND, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+        actor = fdActorSpawn(
+            SPRITE_WHIRLWIND, actor->x.fixed, actor->y.fixed, actor->z.fixed);
         if (actor != NULL)
         {
             actor->acceleration  = toFIXED(2);
@@ -565,35 +605,41 @@ void scGaiaRockStatueBlowsWind(void)
             actor->scaleY        = toFIXED(1) / 10;
             actor->priorityFlags = phase;
             fdActorSelectAnimation(actor, ANIM_WHIRLWIND_SPIN);
-            scFieldActorSetMoveTargetFX(
-                actor, actor->x.fixed - toFIXED(32), actor->y.fixed, actor->z.fixed);
+            scFieldActorSetMoveTargetFX(actor,
+                                        actor->x.fixed - toFIXED(32),
+                                        actor->y.fixed,
+                                        actor->z.fixed);
             fdActorStartScript(actor, GaiaRockWindScript);
             fdActorSetSpritePriorityDirect(actor, 2);
         }
     }
 }
 
-// The transition Gaia Rock opens with: the window's shape in the Japanese edition, an interlaced
-// wipe in the later ones.
+// The transition Gaia Rock opens with: the window's shape in the Japanese
+// edition, an interlaced wipe in the later ones.
 #if !REVISED_ENTRANCE_TRANSITIONS
-#    define SCREEN_EFFECT SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE)
+#    define SCREEN_EFFECT                                                      \
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE)
 #else
-#    define SCREEN_EFFECT SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE)
+#    define SCREEN_EFFECT                                                      \
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE)
 #endif
 
-// Sets up whichever of the three areas is being entered: on the first cliffs the vines, the
-// statue's whirlwinds, the pillars where they were left and Susa after the Serpent; on the next
-// cliffs the vines and the stone heads already out; at the top, the Dancing Idol kept hidden for
-// Reveal and the pillar in its slot.
+// Sets up whichever of the three areas is being entered: on the first cliffs
+// the vines, the statue's whirlwinds, the pillars where they were left and Susa
+// after the Serpent; on the next cliffs the vines and the stone heads already
+// out; at the top, the Dancing Idol kept hidden for Reveal and the pillar in
+// its slot.
 Sint32 scInit(void)
 {
     ACTOR       *actor;
     FIELD_STATE *state;
 
-    FieldStateWork->transition                              = SCREEN_EFFECT;
-    MainRoutineStateWork.retreatScene                       = SCENE_GAIA_ROCK_ENTRANCE;
-    MainRoutineStateWork.retreatEntrance                    = GAIA_ROCK_ENTRANCE_FROM_WORLD_MAP;
-    fdActorGetById(fdPartyGetLeaderActor())->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    FieldStateWork->transition           = SCREEN_EFFECT;
+    MainRoutineStateWork.retreatScene    = SCENE_GAIA_ROCK_ENTRANCE;
+    MainRoutineStateWork.retreatEntrance = GAIA_ROCK_ENTRANCE_FROM_WORLD_MAP;
+    fdActorGetById(fdPartyGetLeaderActor())->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_ENTRANCE)
     {
         sySetEvent((Sint32)scGaiaRockStatueBlowsWind, EVENT_PASS_TICK);
@@ -637,11 +683,13 @@ Sint32 scInit(void)
                 fdMapGridCopyMetatileAttributes(38, 46, 1, 1, 39, 46);
             }
         }
-        if (syGameFlagGet(FLAG_SERPENT_SLAIN) && !syGameFlagGet(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
+        if (syGameFlagGet(FLAG_SERPENT_SLAIN)
+            && !syGameFlagGet(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
         {
             fdActorSetPos(ACTOR_SUSA, 798, 800);
-            // He lies across metatiles (49, 49) and (50, 49), in front of the sapling by the cave
-            // mouth; both take the wall of metatile (53, 52), so that no one walks over him.
+            // He lies across metatiles (49, 49) and (50, 49), in front of the
+            // sapling by the cave mouth; both take the wall of metatile (53,
+            // 52), so that no one walks over him.
             fdMapCopyMetatileAttributeRect(53, 52, 1, 1, 49, 49);
             fdMapCopyMetatileAttributeRect(53, 52, 1, 1, 50, 49);
             fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_LYING_DOWN);
@@ -649,13 +697,14 @@ Sint32 scInit(void)
             {
                 fdScriptStartScreenTransition();
                 fdScriptWaitTransitionTicks();
-                // He squashes and springs back three times where he lies, and twice more when he
-                // has spoken.
+                // He squashes and springs back three times where he lies, and
+                // twice more when he has spoken.
                 scFieldActorStartRepeatedMotion(ACTOR_SUSA, 3);
                 fdCameraMoveToActorById(ACTOR_SUSA, 1);
                 scFieldScriptWait(30);
                 scFieldScriptSetMessageId((Sint32)MsgIMNot);
-                // "I'm not dying... I'm just so tired... I'm going to lie down for a..."
+                // "I'm not dying... I'm just so tired... I'm going to lie down
+                // for a..."
                 fdScriptShowMessage(ACTOR_SUSA, 0);
                 scFieldActorStartRepeatedMotion(ACTOR_SUSA, 2);
                 scFieldScriptWait(30);
@@ -679,15 +728,24 @@ Sint32 scInit(void)
         }
         if (syGameFlagGet(FLAG_LOWEST_STONE_HEAD_OUT))
         {
-            scStoneHeadPlace(ACTOR_LOWEST_STONE_HEAD, toFIXED(764), -toFIXED(391), toFIXED(424));
+            scStoneHeadPlace(ACTOR_LOWEST_STONE_HEAD,
+                             toFIXED(764),
+                             -toFIXED(391),
+                             toFIXED(424));
         }
         if (syGameFlagGet(FLAG_MIDDLE_STONE_HEAD_OUT))
         {
-            scStoneHeadPlace(ACTOR_MIDDLE_STONE_HEAD, toFIXED(789), -toFIXED(248), toFIXED(424));
+            scStoneHeadPlace(ACTOR_MIDDLE_STONE_HEAD,
+                             toFIXED(789),
+                             -toFIXED(248),
+                             toFIXED(424));
         }
         if (syGameFlagGet(FLAG_HIGHEST_STONE_HEAD_OUT))
         {
-            scStoneHeadPlace(ACTOR_HIGHEST_STONE_HEAD, toFIXED(778), -toFIXED(119), toFIXED(424));
+            scStoneHeadPlace(ACTOR_HIGHEST_STONE_HEAD,
+                             toFIXED(778),
+                             -toFIXED(119),
+                             toFIXED(424));
         }
     }
     else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_DANCING_IDOL)
@@ -700,21 +758,24 @@ Sint32 scInit(void)
         state                               = RamHeapSlots->fieldState;
         actor                               = state->actors[ACTOR_DANCING_IDOL];
         state->actors[FIELD_TREASURE_ACTOR] = actor;
-        actor                               = fdActorGetById(ACTOR_PUSHED_PILLAR);
-        actor->motionFlags                  = 0;
-        fdMapGridCopyMetatileAttributes(11, 14, 1, 1, 13, FIELD_METATILE(actor->z.fixed));
+        actor              = fdActorGetById(ACTOR_PUSHED_PILLAR);
+        actor->motionFlags = 0;
+        fdMapGridCopyMetatileAttributes(
+            11, 14, 1, 1, 13, FIELD_METATILE(actor->z.fixed));
     }
     return 0;
 }
 
-// Arriving on the great wall's side of the next cliffs, sets back the far layer of sky and hills,
-// which scrolls a quarter as fast as the view, so that it shows behind the wall as it does behind
-// the vines. That side's views lie 512 pixels east of the vines' side's in the map's picture, and
-// lower down: the layer is set a quarter of 512 west, and 216 pixels (a quarter of 864) above the
-// 1312 its map gives it.
+// Arriving on the great wall's side of the next cliffs, sets back the far layer
+// of sky and hills, which scrolls a quarter as fast as the view, so that it
+// shows behind the wall as it does behind the vines. That side's views lie 512
+// pixels east of the vines' side's in the map's picture, and lower down: the
+// layer is set a quarter of 512 west, and 216 pixels (a quarter of 864) above
+// the 1312 its map gives it.
 Sint32 scPrepareMap(void)
 {
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_CLIFFS && ARRIVES_AT_GREAT_WALL())
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_CLIFFS
+        && ARRIVES_AT_GREAT_WALL())
     {
         MAP_LAYER *layer = fdMapGridGetLayer(1);
 

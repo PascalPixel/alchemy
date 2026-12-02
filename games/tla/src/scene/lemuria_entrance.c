@@ -1,7 +1,8 @@
-// The channels among the cliffs where the party's ship comes into Lemuria. In the north-east is the
-// harbor of moored Lemurian ships, whose quay is the way ashore to the city. In the north-west a
-// brown rock blocks the channel until Grind breaks it up; past it the channel runs south to a
-// second quay, by two moored boats, the way ashore to another part of the ruins. Sailing out after
+// The channels among the cliffs where the party's ship comes into Lemuria. In
+// the north-east is the harbor of moored Lemurian ships, whose quay is the way
+// ashore to the city. In the north-west a brown rock blocks the channel until
+// Grind breaks it up; past it the channel runs south to a second quay, by two
+// moored boats, the way ashore to another part of the ruins. Sailing out after
 // the audience with King Hydros, Sheba asks Piers how old he is.
 
 #include "field/field_engine.h"
@@ -20,10 +21,11 @@ extern Sint32 LemuriaEntranceShipSailsOut[];
 // The way in's actors, by the rows of ActorPlacements.
 enum
 {
-    // The party's ship, placed blank; it sails out of the harbor (LemuriaEntranceShipSailsOut).
-    ACTOR_SHIP = ACTOR_FIRST_PLACED,
-    // Boats moored in the harbor: four SPRITE_MOORED_BOAT and six on the winged ship's sprite sheet
-    // (SPRITE_WINGED_SHIP).
+    ACTOR_SHIP = ACTOR_FIRST_PLACED, // The party's ship, placed blank; it sails
+                                     // out of the harbor
+                                     // (LemuriaEntranceShipSailsOut).
+    // Boats moored in the harbor: four SPRITE_MOORED_BOAT and six on the winged
+    // ship's sprite sheet (SPRITE_WINGED_SHIP).
     ACTOR_MOORED_BOAT_A,
     ACTOR_MOORED_BOAT_B,
     ACTOR_MOORED_BOAT_C,
@@ -34,34 +36,35 @@ enum
     ACTOR_MOORED_SHIP_D,
     ACTOR_MOORED_SHIP_E,
     ACTOR_MOORED_SHIP_F,
-    // the brown rock in the north-west channel, which Grind breaks up
-    ACTOR_ROCK
+    ACTOR_ROCK // the brown rock in the north-west channel, which Grind breaks
+               // up
 };
 
-// Who speaks a line of scLemuriaEntranceShebaAsksPiersAge: the party by their numbers, and Kraden
-// as 8, who shows his own portrait.
+// Who speaks a line of scLemuriaEntranceShebaAsksPiersAge: the party by their
+// numbers, and Kraden as 8, who shows his own portrait.
 enum
 {
     SPEAKER_KRADEN = 8
 };
 
-// Unused: no exit leads here; it hands the ship to the player and enters again by entrance 1.
+// Unused: no exit leads here; it hands the ship to the player and enters again
+// by entrance 1.
 enum
 {
     ENTRANCE_ABOARD_SHIP = 90
 };
 
-void          scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks);
+void scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks);
 
-void          scLemuriaEntranceShebaAsksPiersAge(void);
+void scLemuriaEntranceShebaAsksPiersAge(void);
 
 extern Sint32 LemuriaEntranceShipAtRest[];
 
 // Grind has broken up the brown rock in the north-west channel.
 #define FLAG_ROCK_GROUND_AWAY 0x909
 
-// The channel past the rock runs on in the map's south half: its north end (exit and entrance 2)
-// leads to its south end (exit and entrance 4), and back.
+// The channel past the rock runs on in the map's south half: its north end
+// (exit and entrance 2) leads to its south end (exit and entrance 4), and back.
 enum
 {
     CHANNEL_NORTH_END = 2,
@@ -95,9 +98,10 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// The ship sails up to the quay in the harbor of moored Lemurian ships, in the north-east, and the
-// party goes ashore on Lemuria's dock, the way to the city. Clearing FLAG_LEMURIA_OTHER_WAY_IN
-// makes the dock's ways lead back here and on towards the city.
+// The ship sails up to the quay in the harbor of moored Lemurian ships, in the
+// north-east, and the party goes ashore on Lemuria's dock, the way to the city.
+// Clearing FLAG_LEMURIA_OTHER_WAY_IN makes the dock's ways lead back here and
+// on towards the city.
 void scLemuriaEntranceLandAtHarbor(Sint32 exit)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
@@ -112,10 +116,10 @@ void scLemuriaEntranceLandAtHarbor(Sint32 exit)
     scFieldScriptSetExitRequest(exit);
 }
 
-// The ship sails up to the quay by the two moored boats, at the south end of the channel past the
-// rock Grind breaks up, and the party goes ashore on Lemuria's dock. Setting
-// FLAG_LEMURIA_OTHER_WAY_IN makes the dock's ways lead back to this quay and on to the other part
-// of the ruins.
+// The ship sails up to the quay by the two moored boats, at the south end of
+// the channel past the rock Grind breaks up, and the party goes ashore on
+// Lemuria's dock. Setting FLAG_LEMURIA_OTHER_WAY_IN makes the dock's ways lead
+// back to this quay and on to the other part of the ruins.
 void scLemuriaEntranceLandAtSouthQuay(Sint32 exit)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
@@ -130,8 +134,8 @@ void scLemuriaEntranceLandAtSouthQuay(Sint32 exit)
     scFieldScriptSetExitRequest(exit);
 }
 
-// Felix casts Grind on the brown rock in the north-west channel: it breaks up and is gone for good,
-// opening the way south to the second quay.
+// Felix casts Grind on the brown rock in the north-west channel: it breaks up
+// and is gone for good, opening the way south to the second quay.
 void scLemuriaEntranceGrindRock(void)
 {
     fdScriptSetFlag(FLAG_ROCK_GROUND_AWAY);
@@ -143,8 +147,8 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Unused: once FLAG_TRANSFERRED_DJINN_FIRST is set, the party boards the ship and takes the helm;
-// otherwise Felix walks on as before. Nothing calls it.
+// Unused: once FLAG_TRANSFERRED_DJINN_FIRST is set, the party boards the ship
+// and takes the helm; otherwise Felix walks on as before. Nothing calls it.
 UNUSED void scLemuriaEntranceBoardShip(void)
 {
     if (fdScriptGetFlag(FLAG_TRANSFERRED_DJINN_FIRST) != 0)
@@ -172,14 +176,16 @@ UNUSED void scLemuriaEntranceBoardShip(void)
     }
 }
 
-// The scene's setup: places its actors, then plays what the entrance it was reached by calls for.
+// The scene's setup: places its actors, then plays what the entrance it was
+// reached by calls for.
 Sint32 scInit(void)
 {
     Sint32 *screen = &FieldStateWork->transition;
     Sint32  effect = SCENE_TRANSITION(TRANSITION_WINDOW, 4);
 
     *screen        = effect;
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ROCK), 0);
     fdScriptSetFlag(FLAG_LEMURIA_REACHED);
     fdScriptClearFlag(FLAG_SHIP_AT_ATTEKA_INLET);
@@ -200,17 +206,20 @@ Sint32 scInit(void)
         MainRoutineStateWork.ownerOverride = 1;
         fdScriptSetDestination(SCENE_LEMURIA_ENTRANCE, 1);
     }
-    if (MainRoutineStateWork.entrance == LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_NORTH
-        || MainRoutineStateWork.entrance == LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_SOUTH)
+    if (MainRoutineStateWork.entrance
+            == LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_NORTH
+        || MainRoutineStateWork.entrance
+               == LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_SOUTH)
     {
         MainRoutineStateWork.leaderActorId = ACTOR_SHIP;
-        FieldStateWork->transition         = SCENE_TRANSITION(TRANSITION_WINDOW, 9);
+        FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, 9);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         MainRoutineStateWork.leaderActorId = ACTOR_FELIX;
         FieldStateWork->transition         = effect;
     }
-    if (MainRoutineStateWork.entrance == LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_NORTH
+    if (MainRoutineStateWork.entrance
+            == LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_NORTH
         && fdScriptGetFlag(FLAG_SHEBA_TO_ASK_PIERS_AGE))
     {
         fdScriptClearFlag(FLAG_SHEBA_TO_ASK_PIERS_AGE);
@@ -224,9 +233,10 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Shows the next line of a conversation beside its speaker's portrait (Kraden's for
-// SPEAKER_KRADEN), holds it the given ticks once typed, and closes it. Piers's lines stand further
-// right with his portrait at their right-hand end; everyone else's portrait is at the left.
+// Shows the next line of a conversation beside its speaker's portrait (Kraden's
+// for SPEAKER_KRADEN), holds it the given ticks once typed, and closes it.
+// Piers's lines stand further right with his portrait at their right-hand end;
+// everyone else's portrait is at the left.
 void scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -270,9 +280,9 @@ void scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks)
     mnMessageCloseFinishedWindows();
 }
 
-// Coming back aboard after the audience with King Hydros, the ship sails out of the harbor and
-// through the channels while Sheba asks Piers how old he really is, "Umm... Piers?", and Piers will
-// not say. Then the ship is out on the sea.
+// Coming back aboard after the audience with King Hydros, the ship sails out of
+// the harbor and through the channels while Sheba asks Piers how old he really
+// is, "Umm... Piers?", and Piers will not say. Then the ship is out on the sea.
 void scLemuriaEntranceShebaAsksPiersAge(void)
 {
     FIELD_STATE *state;
@@ -372,14 +382,18 @@ SCENE_ENTRANCE SceneEntrances[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(LemuriaEntrance),
+    SCENE_EXIT_UNLESS(LEMURIA_ENTRANCE_TO_WORLD_MAP,
+                      WorldMap,
+                      WORLD_MAP_FROM_LEMURIA_ENTRANCE,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(
-        LEMURIA_ENTRANCE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_LEMURIA_ENTRANCE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CHANNEL_NORTH_END, LemuriaEntrance, CHANNEL_SOUTH_END, EXIT_FLAG_NONE),
+        CHANNEL_NORTH_END, LemuriaEntrance, CHANNEL_SOUTH_END, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(LEMURIA_ENTRANCE_TO_LEMURIA_DOCK_NORTH,
                       LemuriaDock,
                       LEMURIA_DOCK_FROM_LEMURIA_ENTRANCE,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CHANNEL_SOUTH_END, LemuriaEntrance, CHANNEL_NORTH_END, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(
+        CHANNEL_SOUTH_END, LemuriaEntrance, CHANNEL_NORTH_END, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(LEMURIA_ENTRANCE_TO_LEMURIA_DOCK_SOUTH,
                       LemuriaDock,
                       LEMURIA_DOCK_FROM_LEMURIA_ENTRANCE,
@@ -500,7 +514,9 @@ ACTOR_PLACE ActorPlacements[] = {
 };
 
 CUE SceneCues[] = {
-    {CUE_EXIT, LEMURIA_ENTRANCE_TO_WORLD_MAP, CONDITION_ALWAYS, LEMURIA_ENTRANCE_TO_WORLD_MAP},
+    {CUE_EXIT,
+     LEMURIA_ENTRANCE_TO_WORLD_MAP, CONDITION_ALWAYS,
+     LEMURIA_ENTRANCE_TO_WORLD_MAP},
     {CUE_EXIT, CHANNEL_NORTH_END, CONDITION_ALWAYS, CHANNEL_NORTH_END},
     {CUE_EXIT, CHANNEL_SOUTH_END, CONDITION_ALWAYS, CHANNEL_SOUTH_END},
     {CUE_STEP,

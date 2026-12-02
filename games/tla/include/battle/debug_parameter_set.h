@@ -5,9 +5,9 @@
 
 #include "types.h"
 
-// A row of the debug parameter sets: a party member, its level, its Djinn of each element, its
-// equipped items and two Psynergy it learns. A row whose party member is DEBUG_PARAMETER_SET_END
-// ends a parameter set.
+// A row of the debug parameter sets: a party member, its level, its Djinn of
+// each element, its equipped items and two Psynergy it learns. A row whose
+// party member is DEBUG_PARAMETER_SET_END ends a parameter set.
 typedef struct DEBUG_PARTY_ENTRY
 {
     Sint8  owner;

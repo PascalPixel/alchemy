@@ -1,19 +1,22 @@
-// The 3D transform, its stack, the look-at matrix and the projection. Part of system.c.
+// The 3D transform, its stack, the look-at matrix and the projection. Part of
+// system.c.
 
-// The dot product of (ax, ay, az) and (bx, by, bz), in 16.16 (RelocatedInnerProduct, run from a
-// copy on the stack).
+// The dot product of (ax, ay, az) and (bx, by, bz), in 16.16
+// (RelocatedInnerProduct, run from a copy on the stack).
 typedef Sint32 (*DOT_PRODUCT_ROUTINE)(
     Sint32 ax, Sint32 bx, Sint32 ay, Sint32 by, Sint32 az, Sint32 bz);
 
 #define MATRIX_DMA             (DMA_COPY_WORDS(MATRIX_WORDS)) // one matrix
 
-// syMatrixBuildLookAt's reciprocals divide toFIXED(1) << RECIPROCAL_SHIFT, 2^31, the most a Uint32
-// holds: the quotient shifted right by RECIPROCAL_SHIFT is toFIXED(1) over a whole-number divisor,
-// and doubled it is the 16.16 reciprocal of a 16.16 divisor.
+// syMatrixBuildLookAt's reciprocals divide toFIXED(1) << RECIPROCAL_SHIFT,
+// 2^31, the most a Uint32 holds: the quotient shifted right by RECIPROCAL_SHIFT
+// is toFIXED(1) over a whole-number divisor, and doubled it is the 16.16
+// reciprocal of a 16.16 divisor.
 #define RECIPROCAL_SHIFT       15
 
-// syConvert3Dto2D's depth drops its low PROJECTION_DEPTH_SHIFT bits, and the focal length gains the
-// rest of toFIXED(1)'s, so that the focal length over the depth comes out in 16.16 within 32 bits.
+// syConvert3Dto2D's depth drops its low PROJECTION_DEPTH_SHIFT bits, and the
+// focal length gains the rest of toFIXED(1)'s, so that the focal length over
+// the depth comes out in 16.16 within 32 bits.
 #define PROJECTION_DEPTH_SHIFT 11
 
 // The cosine: the sine a quarter turn on.
@@ -24,23 +27,26 @@ void syRenderNoOperationHook(void)
 {
 }
 
-// Allocates the one-level save area (heap slot HEAP_SLOT_MATRIX_STACK), clears MatrixStackDepth and
-// resets CurrentMatrix to the unit matrix.
+// Allocates the one-level save area (heap slot HEAP_SLOT_MATRIX_STACK), clears
+// MatrixStackDepth and resets CurrentMatrix to the unit matrix.
 void syInitMatrix(void)
 {
-    MatrixStackTop   = syHeapSlotAllocateEWRAM(HEAP_SLOT_MATRIX_STACK, sizeof(CurrentMatrix));
+    MatrixStackTop =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_MATRIX_STACK, sizeof(CurrentMatrix));
     MatrixStackDepth = 0;
     syUnitMatrixCurrentInline();
 }
 
-// Empties the matrix stack: the next syPushMatrix saves at the start of its save area again.
+// Empties the matrix stack: the next syPushMatrix saves at the start of its
+// save area again.
 void syMatrixRewindStack(void)
 {
     MatrixStackTop   = RamHeapSlots->matrixStack;
     MatrixStackDepth = 0;
 }
 
-// Saves CurrentMatrix into the save area (one level deep; a second save is ignored).
+// Saves CurrentMatrix into the save area (one level deep; a second save is
+// ignored).
 void syPushMatrix(void)
 {
     if (MatrixStackDepth <= 0)
@@ -80,8 +86,8 @@ void syUnitMatrixCurrent(void)
     syUnitMatrixCurrentInline();
 }
 
-// Rotates CurrentMatrix by angles[0], angles[1] and angles[2] about the X, Y and Z axes, in that
-// order, with one combined matrix.
+// Rotates CurrentMatrix by angles[0], angles[1] and angles[2] about the X, Y
+// and Z axes, in that order, with one combined matrix.
 void syMatrixRotate(Sint32 *angles)
 {
     FIXED  sinX;
@@ -99,12 +105,12 @@ void syMatrixRotate(Sint32 *angles)
     sinZ = sySin(angles[2]);
     cosZ = COS(angles[2]);
     SET_VECTOR(matrix, syMulFX(cosY, cosZ), syMulFX(cosY, sinZ), -sinY);
-    matrix[M10]                  = syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ);
-    matrix[M11]                  = syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ);
-    matrix[M12]                  = syMulFX(sinX, cosY);
-    matrix[M20]                  = syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ);
-    matrix[M21]                  = syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ);
-    matrix[M22]                  = syMulFX(cosX, cosY);
+    matrix[M10] = syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ);
+    matrix[M11] = syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ);
+    matrix[M12] = syMulFX(sinX, cosY);
+    matrix[M20] = syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ);
+    matrix[M21] = syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ);
+    matrix[M22] = syMulFX(cosX, cosY);
     matrix[MATRIX_TRANSLATION_X] = 0;
     matrix[MATRIX_TRANSLATION_Y] = 0;
     matrix[MATRIX_TRANSLATION_Z] = 0;
@@ -246,8 +252,8 @@ void syMatrixScaleUniform(FIXED scale)
     syMultiMatrix(matrix);
 }
 
-// Rotates CurrentMatrix by `angles` and translates it by `pos` in one matrix. Reached through the
-// stub table.
+// Rotates CurrentMatrix by `angles` and translates it by `pos` in one matrix.
+// Reached through the stub table.
 void syMatrixRotateTranslate(Sint32 *angles, POINT pos)
 {
     FIXED  sinX;
@@ -265,19 +271,20 @@ void syMatrixRotateTranslate(Sint32 *angles, POINT pos)
     sinZ = sySin(angles[2]);
     cosZ = COS(angles[2]);
     SET_VECTOR(matrix, syMulFX(cosY, cosZ), syMulFX(cosY, sinZ), -sinY);
-    matrix[M10]                  = syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ);
-    matrix[M11]                  = syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ);
-    matrix[M12]                  = syMulFX(sinX, cosY);
-    matrix[M20]                  = syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ);
-    matrix[M21]                  = syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ);
-    matrix[M22]                  = syMulFX(cosX, cosY);
+    matrix[M10] = syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ);
+    matrix[M11] = syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ);
+    matrix[M12] = syMulFX(sinX, cosY);
+    matrix[M20] = syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ);
+    matrix[M21] = syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ);
+    matrix[M22] = syMulFX(cosX, cosY);
     matrix[MATRIX_TRANSLATION_X] = pos[0];
     matrix[MATRIX_TRANSLATION_Y] = pos[1];
     matrix[MATRIX_TRANSLATION_Z] = pos[2];
     syMultiMatrix(matrix);
 }
 
-// Rotates by `angles`, scales each rotation row by `scale` and translates by `pos`, in one matrix.
+// Rotates by `angles`, scales each rotation row by `scale` and translates by
+// `pos`, in one matrix.
 void syMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale)
 {
     FIXED  sinX, cosX, sinY;
@@ -299,13 +306,17 @@ void syMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale)
                syMulFX(axisScale, syMulFX(cosY, sinZ)),
                syMulFX(axisScale, -sinY));
     axisScale   = scale[1];
-    matrix[M10] = syMulFX(axisScale, syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ));
-    matrix[M11] = syMulFX(axisScale, syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ));
+    matrix[M10] = syMulFX(
+        axisScale, syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ));
+    matrix[M11] = syMulFX(
+        axisScale, syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ));
     matrix[M12] = syMulFX(axisScale, syMulFX(sinX, cosY));
     axisScale   = scale[2];
-    matrix[M20] = syMulFX(axisScale, syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ));
-    matrix[M21] = syMulFX(axisScale, syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ));
-    matrix[M22] = syMulFX(axisScale, syMulFX(cosX, cosY));
+    matrix[M20] = syMulFX(
+        axisScale, syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ));
+    matrix[M21] = syMulFX(
+        axisScale, syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ));
+    matrix[M22]                  = syMulFX(axisScale, syMulFX(cosX, cosY));
     matrix[MATRIX_TRANSLATION_X] = pos[0];
     matrix[MATRIX_TRANSLATION_Y] = pos[1];
     matrix[MATRIX_TRANSLATION_Z] = pos[2];
@@ -315,8 +326,8 @@ void syMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale)
 // sySquartFX written in place, as syMatrixBuildLookAt takes it.
 #define sySquartFX(v) (sySquartIWRAM(v) << 8)
 
-// Builds in `out` the camera matrix of an eye at `eye` looking at `target`. The camera's sideways
-// axis is kept level (no Y component).
+// Builds in `out` the camera matrix of an eye at `eye` looking at `target`. The
+// camera's sideways axis is kept level (no Y component).
 void syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
 {
     ASM_REGISTER(DOT_PRODUCT_ROUTINE dot, "sl");
@@ -335,26 +346,28 @@ void syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
     ASM_REGISTER(Uint32 (*divide)(Uint32 dividend, Uint32 divisor), "r9");
     ASM_REGISTER(Sint32 (*mul)(Sint32 a, Sint32 b), "fp");
 
-    // The three functions this calls again and again are kept by address in registers Thumb code
-    // has little other use for; the call through a register takes any of them. The dot-product
-    // function is copied to the stack and called there.
+    // The three functions this calls again and again are kept by address in
+    // registers Thumb code has little other use for; the call through a
+    // register takes any of them. The dot-product function is copied to the
+    // stack and called there.
     mul    = syMulFX;
     dot    = (DOT_PRODUCT_ROUTINE)code;
     divide = syIntegerDivideUnsignedEntry;
     syDMAXCopy(RelocatedInnerProduct, code, DMA_COPY_WORDS(8), REG_DMA3);
 
-    // The view axis d, pointing from the target back to the eye, normalized: its length in whole
-    // pixels, and toFIXED(1) over it, negated.
+    // The view axis d, pointing from the target back to the eye, normalized:
+    // its length in whole pixels, and toFIXED(1) over it, negated.
     dx     = target[0] - eye[0];
     dy     = target[1] - eye[1];
     dz     = target[2] - eye[2];
-    length = sySquartIWRAM(dot(dx >> 8, dx >> 8, dy >> 8, dy >> 8, dz >> 8, dz >> 8));
-    scale  = divide(dividend, length) >> RECIPROCAL_SHIFT;
-    scale  = -scale;
-    dx     = mul(dx, scale);
-    dy     = mul(dy, scale);
-    dz     = mul(dz, scale);
-    uz     = -dx;
+    length = sySquartIWRAM(
+        dot(dx >> 8, dx >> 8, dy >> 8, dy >> 8, dz >> 8, dz >> 8));
+    scale = divide(dividend, length) >> RECIPROCAL_SHIFT;
+    scale = -scale;
+    dx    = mul(dx, scale);
+    dy    = mul(dy, scale);
+    dz    = mul(dz, scale);
+    uz    = -dx;
 
     // Normalize the horizontal axis u = (dz, 0, -dx), unless d is vertical.
     do
@@ -365,25 +378,25 @@ void syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
             break;
         scale = divide(dividend, sySquartFX(levelSquared)) << 1;
     } while (0);
-    ux                        = mul(dz, scale);
-    uz                        = mul(uz, scale);
+    ux     = mul(dz, scale);
+    uz     = mul(uz, scale);
 
     // Up axis v is the cross product of d and u.
-    vx                        = mul(dy, uz);
-    vy                        = mul(dz, ux) - mul(dx, uz);
-    vz                        = -mul(dy, ux);
-    scale                     = divide(dividend, sySquartFX(dot(vx, vx, vy, vy, vz, vz))) << 1;
-    vx                        = mul(vx, scale);
-    vy                        = mul(vy, scale);
-    vz                        = mul(vz, scale);
+    vx     = mul(dy, uz);
+    vy     = mul(dz, ux) - mul(dx, uz);
+    vz     = -mul(dy, ux);
+    scale  = divide(dividend, sySquartFX(dot(vx, vx, vy, vy, vz, vz))) << 1;
+    vx     = mul(vx, scale);
+    vy     = mul(vy, scale);
+    vz     = mul(vz, scale);
 
     // Place the three axes in columns; translation uses dot products with eye.
-    ex                        = eye[0];
-    ey                        = eye[1];
-    ez                        = eye[2];
-    out[0]                    = ux;
-    out[3]                    = 0;
-    out[6]                    = uz;
+    ex     = eye[0];
+    ey     = eye[1];
+    ez     = eye[2];
+    out[0] = ux;
+    out[3] = 0;
+    out[6] = uz;
     out[MATRIX_TRANSLATION_X] = -dot(ex, ux, ez, uz, 0, 0);
     out[1]                    = vx;
     out[4]                    = vy;
@@ -410,8 +423,9 @@ void syLookAt(POINT eye, POINT target)
     syMultiMatrix(state);
 }
 
-// Sets the projection from a vertical field of view (1/65536 turns): the focal length, in 16.16
-// pixels, is half the screen's height over the tangent of half the angle.
+// Sets the projection from a vertical field of view (1/65536 turns): the focal
+// length, in 16.16 pixels, is half the screen's height over the tangent of half
+// the angle.
 void syPerspective(Sint32 fieldOfView, FIXED nearDepth, FIXED farDepth)
 {
     Sint32 halfAngle;
@@ -436,9 +450,9 @@ void sySetScreenDist(Uint32 focal, Uint32 nearDepth, Uint32 farDepth)
     projection->far        = farDepth;
 }
 
-// Transforms `point` by CurrentMatrix and projects it onto the screen into `screen`, returning the
-// scale at its depth; a point outside the near and far depths keeps its view coordinates and
-// returns 0.
+// Transforms `point` by CurrentMatrix and projects it onto the screen into
+// `screen`, returning the scale at its depth; a point outside the near and far
+// depths keeps its view coordinates and returns 0.
 Sint32 syConvert3Dto2D(const POINT point, PROJECTED_POINT *screen)
 {
     PROJECTED_POINT view;
@@ -459,7 +473,8 @@ Sint32 syConvert3Dto2D(const POINT point, PROJECTED_POINT *screen)
             Uint32 shifted = (Uint32)depth >> PROJECTION_DEPTH_SHIFT;
 
             scale          = syIntegerDivideUnsigned(
-                projection->focal * (toFIXED(1) >> PROJECTION_DEPTH_SHIFT), shifted);
+                projection->focal * (toFIXED(1) >> PROJECTION_DEPTH_SHIFT),
+                shifted);
         }
         else
         {

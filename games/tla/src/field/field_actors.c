@@ -1,6 +1,6 @@
-// Actors: a sprite dissolving pixel by pixel, the actor system, creating and releasing actors,
-// their animations and scripts, and placing their sprites each tick under the scrolling or the
-// fixed camera. Part of field.c.
+// Actors: a sprite dissolving pixel by pixel, the actor system, creating and
+// releasing actors, their animations and scripts, and placing their sprites
+// each tick under the scrolling or the fixed camera. Part of field.c.
 
 #include "field/actor_script.h"
 #include "field/map_grid.h"
@@ -12,8 +12,8 @@
 // The longest an actor's script or move is waited for: 10 seconds.
 #define ACTOR_WAIT_TICKS_MAX 600
 
-// Waits, at most TRACK_END_WAIT_TICKS, for a sprite's animation to change or for its first layer's
-// script to reach ANIMCMD_HOLD.
+// Waits, at most TRACK_END_WAIT_TICKS, for a sprite's animation to change or
+// for its first layer's script to reach ANIMCMD_HOLD.
 void fdSpriteWaitForTrackEnd(SPR *sprite)
 {
     Uint8          animation = sprite->lastNo;
@@ -38,14 +38,14 @@ void fdSpriteWaitForTrackEnd(SPR *sprite)
     }
 }
 
-// How much further along the pixel order each tile reads than the tile before, besides the step it
-// is ahead.
+// How much further along the pixel order each tile reads than the tile before,
+// besides the step it is ahead.
 #define DISSOLVE_ORDER_STRIDE 16
 // Keeps a pixel pair's odd pixel, its high byte, clearing the even one.
 #define PIXEL_PAIR_ODD_MASK   0xff00
 
-// Step `step` of dissolving a sprite: clears the one pixel of each of its tiles that this step
-// takes, tile after tile one step later than the tile before.
+// Step `step` of dissolving a sprite: clears the one pixel of each of its tiles
+// that this step takes, tile after tile one step later than the tile before.
 void fdSpriteDissolveStep(Uint8 *spritePtr, Uint32 step)
 {
     Uint16      *tile;
@@ -55,9 +55,9 @@ void fdSpriteDissolveStep(Uint8 *spritePtr, Uint32 step)
 
     SPR         *sprite = (SPR *)spritePtr;
 
-    tile                = (Uint16 *)(OBJ_VRAM0 + VramCacheEntries[sprite->slot].offset);
-    tileCount           = (sprite->width * sprite->height) / DISSOLVE_TILE_PIXELS;
-    i                   = 0;
+    tile      = (Uint16 *)(OBJ_VRAM0 + VramCacheEntries[sprite->slot].offset);
+    tileCount = (sprite->width * sprite->height) / DISSOLVE_TILE_PIXELS;
+    i         = 0;
 
     if (i < tileCount)
     {
@@ -74,13 +74,18 @@ void fdSpriteDissolveStep(Uint8 *spritePtr, Uint32 step)
                     Uint16 *pixelPair;
                     Uint32  isOdd;
 
-                    // Each tile reads the order 17 entries on from the tile before, so neighbouring
-                    // tiles lose different pixels at the same step.
-                    pixel      = order[(step + i * DISSOLVE_ORDER_STRIDE) & indexMask];
-                    // The halfword holding the pixel: its offset rounded down to even.
-                    pixelPair  = (Uint16 *)((Uint8 *)tile + (pixel & (DISSOLVE_TILE_PIXELS - 2)));
-                    isOdd      = 1;
-                    isOdd     &= pixel;
+                    // Each tile reads the order 17 entries on from the tile
+                    // before, so neighbouring tiles lose different pixels at
+                    // the same step.
+                    pixel =
+                        order[(step + i * DISSOLVE_ORDER_STRIDE) & indexMask];
+                    // The halfword holding the pixel: its offset rounded down
+                    // to even.
+                    pixelPair =
+                        (Uint16 *)((Uint8 *)tile
+                                   + (pixel & (DISSOLVE_TILE_PIXELS - 2)));
+                    isOdd  = 1;
+                    isOdd &= pixel;
                     if (isOdd != 0)
                         *pixelPair = *(Uint8 *)pixelPair;
                     else
@@ -142,8 +147,8 @@ void fdSpriteDissolveRunMany(Uint8 **sprites, Sint32 count)
     }
 }
 
-// Writes the actor's screen position, in pixels, to screenPos[0..1] and returns 0 when it is on or
-// near the screen; otherwise writes 0, 0 and returns -1.
+// Writes the actor's screen position, in pixels, to screenPos[0..1] and returns
+// 0 when it is on or near the screen; otherwise writes 0, 0 and returns -1.
 Sint32 fdMapGridGetScreenRelativePos(ACTOR *actor, Sint32 *screenPos)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
@@ -156,9 +161,10 @@ Sint32 fdMapGridGetScreenRelativePos(ACTOR *actor, Sint32 *screenPos)
     viewZ = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     x     = actor->x.fixed - viewX;
     y     = actor->z.fixed - viewZ;
-    // Across, from 32 pixels left of the screen to 32 past its 240; down, below the view's top and
-    // above 224.
-    if ((x >= -(toFIXED(32) - 1) && x <= toFIXED(272) - 1) && y > 0 && y < toFIXED(224))
+    // Across, from 32 pixels left of the screen to 32 past its 240; down, below
+    // the view's top and above 224.
+    if ((x >= -(toFIXED(32) - 1) && x <= toFIXED(272) - 1) && y > 0
+        && y < toFIXED(224))
     {
         *screenPos++ = FIXEDtoINT(x);
         *screenPos   = FIXEDtoINT(y);
@@ -169,14 +175,14 @@ Sint32 fdMapGridGetScreenRelativePos(ACTOR *actor, Sint32 *screenPos)
     return -1;
 }
 
-// The colour fdGridDrawOutlineArm draws an outlined sprite's edge in: the basic sprite palette's
-// white, which SPRITE_COLOR_WHITE paints with too.
+// The colour fdGridDrawOutlineArm draws an outlined sprite's edge in: the basic
+// sprite palette's white, which SPRITE_COLOR_WHITE paints with too.
 #define OUTLINE_EDGE_COLOR 15
 
-// Sets up the actor system: allocates and zeroes the 64 actors and the system's state, sets the
-// outline's colours and registers the per-tick updates (mode is an ACTOR_SYSTEM_MODE). A battle
-// moves its actors with fdActorUpdateAllMotion; the World Map and a battle place their sprites with
-// the fixed camera.
+// Sets up the actor system: allocates and zeroes the 64 actors and the system's
+// state, sets the outline's colours and registers the per-tick updates (mode is
+// an ACTOR_SYSTEM_MODE). A battle moves its actors with fdActorUpdateAllMotion;
+// the World Map and a battle place their sprites with the fixed camera.
 void fdActorSystemInit(Sint32 mode)
 {
     ACTOR_SYSTEM_STATE *system;
@@ -185,12 +191,13 @@ void fdActorSystemInit(Sint32 mode)
     volatile Uint32     zero;
 
     system = syHeapSlotAllocateEWRAM(HEAP_SLOT_ACTOR_SYSTEM, sizeof(*system));
-    pool   = syHeapSlotAllocateEWRAM(HEAP_SLOT_ACTORS, ACTOR_COUNT * sizeof(*pool));
+    pool =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_ACTORS, ACTOR_COUNT * sizeof(*pool));
     fdActorSystemConfigure(mode);
     DMA_FILL32_CELL(zero, 0, pool, ACTOR_COUNT * sizeof(*pool));
     DMA_FILL32_CELL(zero, 0, system, sizeof(*system));
-    // The higher rank runs first each tick: the actors move, then ride their carriers, and their
-    // sprites are placed last.
+    // The higher rank runs first each tick: the actors move, then ride their
+    // carriers, and their sprites are placed last.
     if (mode == ACTOR_SYSTEM_BATTLE)
     {
         sySetEvent(fdActorUpdateAllMotion, EVENT_PASS_TICK + 10);
@@ -220,7 +227,8 @@ UNUSED void fdActorSystemReservedNoOperationB(void)
 
 // Creating and releasing actors, and what they show.
 
-// Returns an unused actor (one without a script) from the 64 slots, or 0 if none is free.
+// Returns an unused actor (one without a script) from the 64 slots, or 0 if
+// none is free.
 void *fdActorFindFree(void)
 {
     ACTOR *actor      = ((ACTOR *)RamHeapSlots->actors);
@@ -240,8 +248,8 @@ void *fdActorFindFree(void)
     return freeActor;
 }
 
-// Releases an actor's sprites and zeroes it, releasing its slot. Clearing the script lets
-// fdActorFindFree hand the actor out again.
+// Releases an actor's sprites and zeroes it, releasing its slot. Clearing the
+// script lets fdActorFindFree hand the actor out again.
 void fdActorRelease(ACTOR *actor)
 {
     Sint32 i;
@@ -266,8 +274,9 @@ void fdActorRelease(ACTOR *actor)
     }
 }
 
-// Creates an actor at (x, y, z), in 16.16 pixels, or returns NULL when every slot is in use.
-// encodedSprite / 4096 is what it is made with (ACTOR_CREATE) and its low 12 bits the sprite id.
+// Creates an actor at (x, y, z), in 16.16 pixels, or returns NULL when every
+// slot is in use. encodedSprite / 4096 is what it is made with (ACTOR_CREATE)
+// and its low 12 bits the sprite id.
 ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
 {
     ACTOR          *actor;
@@ -290,7 +299,10 @@ ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
                 {
                     actor->spriteStorageKind = ACTOR_SPRITE_ONE;
                     actor->sprite            = sprite;
-                    actor->radius = fdResourceGetMetadataRecordStub(encodedSprite)->footprint >> 1;
+                    actor->radius =
+                        fdResourceGetMetadataRecordStub(encodedSprite)
+                            ->footprint
+                        >> 1;
                 }
                 else
                 {
@@ -298,8 +310,8 @@ ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
                 }
                 break;
             case ACTOR_CREATE_GROUP:
-                // Take the actor system's next sprite group table, cleared, and fill it with the
-                // sprites of id and id + 1.
+                // Take the actor system's next sprite group table, cleared, and
+                // fill it with the sprites of id and id + 1.
                 spriteSlots = (void **)RamHeapSlots->actorSystem->spriteGroups
                             + RamHeapSlots->actorSystem->count++;
                 actor->spriteStorageKind = createKind;
@@ -309,8 +321,11 @@ ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
                 sprite = fdSpriteCreate(encodedSprite);
                 if (sprite != NULL)
                 {
-                    actor->radius = fdResourceGetMetadataRecordStub(encodedSprite)->footprint >> 1;
-                    *spriteSlots  = sprite;
+                    actor->radius =
+                        fdResourceGetMetadataRecordStub(encodedSprite)
+                            ->footprint
+                        >> 1;
+                    *spriteSlots = sprite;
                     spriteSlots++;
                 }
                 sprite = fdSpriteCreate(encodedSprite + 1);
@@ -345,8 +360,8 @@ ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
     return actor;
 }
 
-// Gives an actor a script and starts it from the top. Sets the script and clears the cursor, the
-// pause, the loop count and the last flag test.
+// Gives an actor a script and starts it from the top. Sets the script and
+// clears the cursor, the pause, the loop count and the last flag test.
 void fdActorStartScript(ACTOR *actor, const Sint32 *script)
 {
     if (actor != 0)
@@ -359,7 +374,8 @@ void fdActorStartScript(ACTOR *actor, const Sint32 *script)
     }
 }
 
-// Starts an animation on an actor's sprite, or on each of the four sprites of a group.
+// Starts an animation on an actor's sprite, or on each of the four sprites of a
+// group.
 void fdActorSelectAnimation(ACTOR *actor, Sint32 animation)
 {
     SPR  **sprites;
@@ -370,7 +386,9 @@ void fdActorSelectAnimation(ACTOR *actor, Sint32 animation)
     {
         switch (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
         {
-            case ACTOR_SPRITE_ONE: fdSpriteStartAnimation(((SPR *)actor->sprite), animation); break;
+            case ACTOR_SPRITE_ONE:
+                fdSpriteStartAnimation(((SPR *)actor->sprite), animation);
+                break;
             case ACTOR_SPRITE_GROUP:
                 sprites = ((SPR **)actor->sprite);
                 for (i = 0; i < 4; i++)
@@ -384,8 +402,8 @@ void fdActorSelectAnimation(ACTOR *actor, Sint32 animation)
     }
 }
 
-// Sets the animation speed, the timer step, of an actor's sprite, or of each sprite of a group
-// (SPRITE_ANIMATION_NORMAL_STEP is normal speed).
+// Sets the animation speed, the timer step, of an actor's sprite, or of each
+// sprite of a group (SPRITE_ANIMATION_NORMAL_STEP is normal speed).
 void fdActorSetAnimationSpeed(ACTOR *actor, Sint32 step)
 {
     Sint32 i;
@@ -396,7 +414,9 @@ void fdActorSetAnimationSpeed(ACTOR *actor, Sint32 step)
     {
         switch (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
         {
-            case ACTOR_SPRITE_ONE: fdSpriteSetAnimationSpeed(((SPR *)actor->sprite), step); return;
+            case ACTOR_SPRITE_ONE:
+                fdSpriteSetAnimationSpeed(((SPR *)actor->sprite), step);
+                return;
             case ACTOR_SPRITE_GROUP:
                 sprites = ((SPR **)actor->sprite);
                 for (i = 0; i < 4; i++)
@@ -410,7 +430,8 @@ void fdActorSetAnimationSpeed(ACTOR *actor, Sint32 step)
     }
 }
 
-// Both of the above: starts an animation on all of an actor's sprites at the speed `step`.
+// Both of the above: starts an animation on all of an actor's sprites at the
+// speed `step`.
 void fdActorSetAnimationAndSpeed(ACTOR *actor, Sint32 animation, Sint32 step)
 {
     void **sprites;
@@ -444,17 +465,21 @@ void fdActorSetAnimationAndSpeed(ACTOR *actor, Sint32 animation, Sint32 step)
 // Sets the rotation of an actor's sprite, when it has just one.
 void fdActorSetSpriteRotation(ACTOR *actor, Uint32 value)
 {
-    if (actor != 0 && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
+    if (actor != 0
+        && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
+               == ACTOR_SPRITE_ONE)
         ((SPR *)actor->sprite)->rotation = value;
 }
 
-// Changes the animation id of a one-sprite actor's first sprite animation, and restarts its
-// animations; a negative id leaves them as they are.
+// Changes the animation id of a one-sprite actor's first sprite animation, and
+// restarts its animations; a negative id leaves them as they are.
 void fdActorSetFirstSpriteAnimation(ACTOR *actor, Sint32 animationId)
 {
     SPR *sprite;
 
-    if (actor != NULL && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
+    if (actor != NULL
+        && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
+               == ACTOR_SPRITE_ONE)
     {
         sprite = ((SPR *)actor->sprite);
         if (animationId >= 0)
@@ -465,10 +490,13 @@ void fdActorSetFirstSpriteAnimation(ACTOR *actor, Sint32 animationId)
     }
 }
 
-// Adds a sprite animation, by its id, to a one-sprite actor's sprite; a negative id adds none.
+// Adds a sprite animation, by its id, to a one-sprite actor's sprite; a
+// negative id adds none.
 void fdActorAddSpriteAnimation(ACTOR *actor, Sint32 animationId)
 {
-    if (actor != 0 && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
+    if (actor != 0
+        && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
+               == ACTOR_SPRITE_ONE)
     {
         SPR *sprite = actor->sprite;
         if (animationId >= 0)
@@ -476,8 +504,8 @@ void fdActorAddSpriteAnimation(ACTOR *actor, Sint32 animationId)
     }
 }
 
-// Starts an actor on the script that approaches its watched actor (SC_APPROACH_WATCHED), watching
-// watchedActorHandle.
+// Starts an actor on the script that approaches its watched actor
+// (SC_APPROACH_WATCHED), watching watchedActorHandle.
 void fdActorStartApproachWatched(ACTOR *actor, Sint32 watchedActorHandle)
 {
     fdActorStartScript(actor, ActorApproachWatchedScript);
@@ -485,7 +513,8 @@ void fdActorStartApproachWatched(ACTOR *actor, Sint32 watchedActorHandle)
 }
 
 // Starts the leader's control script for the way the party moves now
-// (MainRoutineStateWork.movementMode), waiting a tick first for Sand on the World Map.
+// (MainRoutineStateWork.movementMode), waiting a tick first for Sand on the
+// World Map.
 void fdActorStartMovementModeScript(ACTOR *actor)
 {
     const Sint32       *script;
@@ -520,8 +549,8 @@ void fdActorStartIdle(ACTOR *actor)
     fdActorStartScript(actor, ActorScriptEndScript);
 }
 
-// Starts an actor on the camera script (SC_CAMERA). With a leader to follow, it also gets a speed
-// limit of 4 pixels a tick and an acceleration of 0.5.
+// Starts an actor on the camera script (SC_CAMERA). With a leader to follow, it
+// also gets a speed limit of 4 pixels a tick and an acceleration of 0.5.
 void fdActorStartCamera(ACTOR *actor, Sint32 watchedActorHandle)
 {
     fdActorStartScript(actor, ActorCameraScript);
@@ -534,13 +563,15 @@ void fdActorStartCamera(ACTOR *actor, Sint32 watchedActorHandle)
     }
 }
 
-// Waits until the actor's script reaches SC_END, at most ACTOR_WAIT_TICKS_MAX ticks; it returns as
-// soon as the script idles, and after the limit whether or not it has.
+// Waits until the actor's script reaches SC_END, at most ACTOR_WAIT_TICKS_MAX
+// ticks; it returns as soon as the script idles, and after the limit whether or
+// not it has.
 void fdActorWaitForScriptEnd(ACTOR *actor)
 {
     Sint32 waitedTicks = 0;
 
-    if (actor->script != 0 && ((const Sint32 *)actor->script)[actor->scriptCursor] != SC_END)
+    if (actor->script != 0
+        && ((const Sint32 *)actor->script)[actor->scriptCursor] != SC_END)
     {
         do
         {
@@ -549,14 +580,17 @@ void fdActorWaitForScriptEnd(ACTOR *actor)
             if (waitedTicks >= ACTOR_WAIT_TICKS_MAX)
                 break;
         } while (actor->script != 0
-                 && ((const Sint32 *)actor->script)[actor->scriptCursor] != SC_END);
+                 && ((const Sint32 *)actor->script)[actor->scriptCursor]
+                        != SC_END);
     }
 }
 
 // Sets the flags of a one-sprite actor's sprite (SPR_FLAG).
 void fdActorSetSpriteFlags(ACTOR *actor, Uint32 value)
 {
-    if (actor != NULL && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
+    if (actor != NULL
+        && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
+               == ACTOR_SPRITE_ONE)
         ((SPR *)actor->sprite)->flags = value;
 }
 
@@ -570,23 +604,24 @@ void fdActorSetBlendMode(ACTOR *actor, Uint32 mode)
     }
 }
 
-// Sets a one-sprite actor's sprite's own-scale bit: drawn at its own scale, not scaled by distance.
+// Sets a one-sprite actor's sprite's own-scale bit: drawn at its own scale, not
+// scaled by distance.
 void fdActorSetOwnScale(ACTOR *actor, Uint32 value)
 {
     if (actor != NULL && actor->spriteStorageKind == ACTOR_SPRITE_ONE)
         ((SPR *)actor->sprite)->useOwnScale = value;
 }
 
-// Sets the colour mode (SPR_COL_MODE) of a one-sprite actor's sprite animations, except those drawn
-// hidden.
+// Sets the colour mode (SPR_COL_MODE) of a one-sprite actor's sprite
+// animations, except those drawn hidden.
 void fdActorSetSpriteColorMode(ACTOR *actor, Uint32 value)
 {
     if (actor != NULL && actor->spriteStorageKind == ACTOR_SPRITE_ONE)
         fdSpriteSetAnimationColorModes(((SPR *)actor->sprite), value);
 }
 
-// Fixes the priority of a one-sprite actor's sprite and its shadow, which then no longer follow the
-// metatiles under it (ACTOR_PRIORITY_AUTOMATIC).
+// Fixes the priority of a one-sprite actor's sprite and its shadow, which then
+// no longer follow the metatiles under it (ACTOR_PRIORITY_AUTOMATIC).
 void fdActorSetSpritePriorityDirect(ACTOR *actor, Sint32 priority)
 {
     SPR *sprite;
@@ -601,7 +636,8 @@ void fdActorSetSpritePriorityDirect(ACTOR *actor, Sint32 priority)
     actor->priorityFlags    &= ~ACTOR_PRIORITY_AUTOMATIC;
 }
 
-// Shows item id's icon on its owner's sprite, 16 pixels square at scale 1.0 in 16-colour palette 0.
+// Shows item id's icon on its owner's sprite, 16 pixels square at scale 1.0 in
+// 16-colour palette 0.
 void fdActorSetItemIcon(ACTOR *owner, Sint32 id)
 {
     SPR           *sprite;
@@ -615,7 +651,8 @@ void fdActorSetItemIcon(ACTOR *owner, Sint32 id)
     sprite                   = owner->sprite;
     if (sprite == 0)
         return;
-    transfer = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    transfer =
+        syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     mnIconDrawItemStub(id);
     tile = syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, transfer->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
@@ -631,7 +668,8 @@ void fdActorSetItemIcon(ACTOR *owner, Sint32 id)
     sprite->image.palette   = 0;
 }
 
-// The sprite id (SPRITE_*) an actor shows: its first sprite animation's id, or 0 for none.
+// The sprite id (SPRITE_*) an actor shows: its first sprite animation's id, or
+// 0 for none.
 Sint32 fdActorGetSpriteId(ACTOR *actor)
 {
     SPR *sprite = actor->sprite;
@@ -648,8 +686,9 @@ void fdActorWaitForTrackEnd(ACTOR *actor)
         fdSpriteWaitForTrackEnd(actor->sprite);
 }
 
-// Stops placing the actors' sprites, starts the palette fading back to normal and, a tick later,
-// shows the sprites alone with BG1-3 hidden, leaving BG0 as it is.
+// Stops placing the actors' sprites, starts the palette fading back to normal
+// and, a tick later, shows the sprites alone with BG1-3 hidden, leaving BG0 as
+// it is.
 void fdActorSystemSuspendProjectionAndShowSprites(void)
 {
     Uint16 dispcnt;
@@ -661,7 +700,8 @@ void fdActorSystemSuspendProjectionAndShowSprites(void)
     sySynch(1);
     dispcnt = REG_DISPCNT;
     REG_DISPCNT =
-        (dispcnt & (Uint16)~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON)) | DISPCNT_OBJ_ON;
+        (dispcnt & (Uint16)~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON))
+        | DISPCNT_OBJ_ON;
 }
 
 // Places the actors' sprites again, and hides BG1-3 and the sprites.
@@ -669,7 +709,8 @@ void fdActorSystemResumeProjectionAndHideLayers(void)
 {
     syResumeEvent(fdActorSystemPlaceSprites);
     syResumeEvent(fdActorSystemProjectSprites);
-    REG_DISPCNT &= ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON);
+    REG_DISPCNT &=
+        ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON);
 }
 
 // Unused: returns 1.

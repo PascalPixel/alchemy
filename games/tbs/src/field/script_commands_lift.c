@@ -1,10 +1,10 @@
-// Lift: two hands grip the target and raise it, and Force's flashes and heavy impact, linked beside
-// it. Part of script_commands.c.
+// Lift: two hands grip the target and raise it, and Force's flashes and heavy
+// impact, linked beside it. Part of script_commands.c.
 
 #include "script_commands_internal.h"
 
-// A hand appears 32 pixels to either side, each moves 14 pixels in, and they lift the target 32
-// pixels with them.
+// A hand appears 32 pixels to either side, each moves 14 pixels in, and they
+// lift the target 32 pixels with them.
 void fdPsynergyLiftOnTarget(Sint32 unused)
 {
     FIELD_EFFECT_STATE *effectState;
@@ -36,16 +36,18 @@ void fdPsynergyLiftOnTarget(Sint32 unused)
     z        = effectState->z;
     pos[2]   = z;
     hands[0] = fdEffectSpawnLiftHand(x + toFIXED(32), y, z, FACING_WEST);
-    hands[1] = fdEffectSpawnLiftHand(pos[0] - toFIXED(32), pos[1], pos[2], FACING_EAST);
+    hands[1] = fdEffectSpawnLiftHand(
+        pos[0] - toFIXED(32), pos[1], pos[2], FACING_EAST);
 
-    // Each hand faces the target (FACING_WEST on the right, FACING_EAST on the left) and moves 14
-    // pixels that way.
+    // Each hand faces the target (FACING_WEST on the right, FACING_EAST on the
+    // left) and moves 14 pixels that way.
     sySynch(15);
     for (handIndex = 0; handIndex < 2; handIndex++)
     {
         ACTOR *hand = hands[handIndex];
         if (hand != NULL)
-            fdActorSetTargetPosFromMagnitudeAngle(hand, toFIXED(14), hand->facing);
+            fdActorSetTargetPosFromMagnitudeAngle(
+                hand, toFIXED(14), hand->facing);
     }
 
     fdActorWaitForMoveStub(hands[0]);
@@ -72,12 +74,12 @@ void fdPsynergyLiftOnTarget(Sint32 unused)
     fdPsynergyFadeFromCastColor();
 }
 
-// Two hands appear 16 pixels above the spot in front of the caster, 32 pixels to either side, then
-// close in 24 pixels and clap, and sparkles scatter.
+// Two hands appear 16 pixels above the spot in front of the caster, 32 pixels
+// to either side, then close in 24 pixels and clap, and sparkles scatter.
 DEFINE_CLAPPING_HANDS_CAST(fdPsynergyLift, fdEffectSpawnLiftHand)
 
-// Spawns a hand (SPRITE_MOVE_HAND) and grows it, spinning, from a quarter to full size over 24
-// ticks; angle is the way it faces once grown.
+// Spawns a hand (SPRITE_MOVE_HAND) and grows it, spinning, from a quarter to
+// full size over 24 ticks; angle is the way it faces once grown.
 ACTOR *fdEffectSpawnLiftHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
 {
     ACTOR *hand;
@@ -109,9 +111,9 @@ ACTOR *fdEffectSpawnLiftHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
     return hand;
 }
 
-// Field effect sprite callback of a particle that scatters 25 pixels from its origin in a random
-// direction, then gathers in front of the caster and is freed: each of Force's FORCE_FLASHES
-// flashes (script_commands_force.c).
+// Field effect sprite callback of a particle that scatters 25 pixels from its
+// origin in a random direction, then gathers in front of the caster and is
+// freed: each of Force's FORCE_FLASHES flashes (script_commands_force.c).
 void fdEffectUpdateRadialBurst(FIELD_PARTICLE *effect)
 {
     // OUT_AND_BACK_FLYING_OUT must enter OUT_AND_BACK_AIM_BACK immediately.
@@ -149,8 +151,8 @@ again:
 
     if (state == OUT_AND_BACK_AIM_BACK)
     {
-        // 8 pixels toward effectState->angle from 16 pixels above the caster, on screen, give or
-        // take 4 pixels.
+        // 8 pixels toward effectState->angle from 16 pixels above the caster,
+        // on screen, give or take 4 pixels.
         ACTOR *caster = effectState->caster;
 
         pos.x         = caster->x.fixed;
@@ -167,14 +169,16 @@ again:
         return;
     }
 
-    if (state == OUT_AND_BACK_FLYING_BACK && fdParticleHasPendingTarget(effect) == 0)
+    if (state == OUT_AND_BACK_FLYING_BACK
+        && fdParticleHasPendingTarget(effect) == 0)
         fdParticleFree(effect);
 }
 
 #define HEAVY_IMPACT_SPARKLES 12
 
-// A heavy impact: places a star burst (SPRITE_STAR_BURST) 32 pixels below the source for 20 ticks
-// and scatters HEAVY_IMPACT_SPARKLES sparkles (SPRITE_SPARKLE) from it.
+// A heavy impact: places a star burst (SPRITE_STAR_BURST) 32 pixels below the
+// source for 20 ticks and scatters HEAVY_IMPACT_SPARKLES sparkles
+// (SPRITE_SPARKLE) from it.
 Sint32 fdEffectSpawnHeavyImpact(ACTOR *src)
 {
     VECTOR3 pos;

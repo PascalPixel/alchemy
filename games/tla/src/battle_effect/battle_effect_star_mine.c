@@ -1,36 +1,38 @@
-// Star Mine, the enemies' Rising Dragon and the backdrop it scrolls, then the entry points of the
-// rushing strikes. Part of battle_effect.c.
+// Star Mine, the enemies' Rising Dragon and the backdrop it scrolls, then the
+// entry points of the rushing strikes. Part of battle_effect.c.
 
 #define STAR_MINE_TICKS                144
 #define STAR_MINE_STARS                6
-// The flash bursts' slots in state->particles after the stars, eight for each star, and the
-// sparks', in PARTICLES.
+// The flash bursts' slots in state->particles after the stars, eight for each
+// star, and the sparks', in PARTICLES.
 #define STAR_MINE_FLASH_BURSTS         48
 #define STAR_MINE_SPARKS               192
-// What a star's speed gains toward its target each tick: 1/1024 of the distance between them.
+// What a star's speed gains toward its target each tick: 1/1024 of the distance
+// between them.
 #define STAR_MINE_PULL(distance)       ((distance) >> 10)
 
-// Where the two stars are built in the effect's pictures, each a 24 by 48 picture mirrored from one
-// half of BlueCrescentSheet's.
+// Where the two stars are built in the effect's pictures, each a 24 by 48
+// picture mirrored from one half of BlueCrescentSheet's.
 #define STAR_MINE_STAR_PICTURES        4608
 #define STAR_WIDTH                     24
 #define STAR_HEIGHT                    48
-// The bytes of a star's source in BlueCrescentSheet, 24 by 24: each row's even pixels are the right
-// half of the star's row, its odd ones the left.
+// The bytes of a star's source in BlueCrescentSheet, 24 by 24: each row's even
+// pixels are the right half of the star's row, its odd ones the left.
 #define STAR_HALF                      (PICTURE_BYTES(STAR) / 2)
 // The flash bursts and the sparks each star bursts into.
 #define STAR_BURST_FLASH_BURSTS        4
 #define STAR_BURST_SPARKS              (STAR_MINE_SPARKS / STAR_MINE_STARS)
 // Where FlashBurstSheet is decoded in the effect's pictures.
 #define STAR_MINE_FLASH_BURST_PICTURES 16384
-// A flash burst plays FlashBurstSheet's pictures, a flash turning to a fireball that burns out,
-// FLASH_BURST_PICTURE_TICKS ticks apiece; its first two ticks are not drawn.
+// A flash burst plays FlashBurstSheet's pictures, a flash turning to a fireball
+// that burns out, FLASH_BURST_PICTURE_TICKS ticks apiece; its first two ticks
+// are not drawn.
 #define FLASH_BURST_PICTURE_TICKS      4
 
-// Six twinkling stars (a 24 by 48 picture mirrored both ways from the sprite sheet's two halves)
-// are thrown up from the caster, each at a target in turn; from tick 8 * i + 11 each is pulled
-// toward its target and bursts once it has passed it, into four flash bursts and 32 sparks,
-// knocking the target back.
+// Six twinkling stars (a 24 by 48 picture mirrored both ways from the sprite
+// sheet's two halves) are thrown up from the caster, each at a target in turn;
+// from tick 8 * i + 11 each is pulled toward its target and bursts once it has
+// passed it, into four flash bursts and 32 sparks, knocking the target back.
 //
 // Abilities: Star Mine.
 void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
@@ -56,13 +58,15 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     btEffectBuildCanvasBlitters(0, blitters);
-    btResourceLoadAndDecompress(RESOURCE_BLUE_CRESCENT_SHEET, state->sheet, 1, 1);
+    btResourceLoadAndDecompress(
+        RESOURCE_BLUE_CRESCENT_SHEET, state->sheet, 1, 1);
 
-    // The star: each half of the sprite sheet's 24-wide picture mirrored left to right and top to
-    // bottom.
+    // The star: each half of the sprite sheet's 24-wide picture mirrored left
+    // to right and top to bottom.
     for (i = 0; i != 2; i++)
     {
-        Uint8 *picture = state->sheet + STAR_MINE_STAR_PICTURES + i * PICTURE_BYTES(STAR);
+        Uint8 *picture =
+            state->sheet + STAR_MINE_STAR_PICTURES + i * PICTURE_BYTES(STAR);
         Sint32 y;
 
         for (y = 0; y != STAR_HEIGHT / 2; y++)
@@ -77,16 +81,20 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
                     state->sheet[i * STAR_HALF + y * STAR_WIDTH + x * 2];
                 picture[(STAR_HEIGHT - 1 - y) * STAR_WIDTH + x] =
                     state->sheet[i * STAR_HALF + y * STAR_WIDTH + x * 2 + 1];
-                picture[(STAR_HEIGHT - 1 - y) * STAR_WIDTH + STAR_WIDTH - 1 - x] =
+                picture[(STAR_HEIGHT - 1 - y) * STAR_WIDTH + STAR_WIDTH - 1
+                        - x] =
                     state->sheet[i * STAR_HALF + y * STAR_WIDTH + x * 2];
             }
         }
     }
-    btResourceLoadAndDecompress(
-        RESOURCE_FLASH_BURST_SHEET, state->sheet + STAR_MINE_FLASH_BURST_PICTURES, 1, 0);
+    btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET,
+                                state->sheet + STAR_MINE_FLASH_BURST_PICTURES,
+                                1,
+                                0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
-    syWordsCopyEntry(
-        (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B), SHEET_PALETTE_BYTES);
+    syWordsCopyEntry((void *)BG_PLTT,
+                     syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+                     SHEET_PALETTE_BYTES);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
     for (frame = 0; frame != STAR_MINE_TICKS; frame++)
@@ -96,15 +104,20 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
         {
             PARTICLE *thrown;
 
-            for (i = 0, thrown = state->particles; i != STAR_MINE_STARS; i++, thrown++)
+            for (i = 0, thrown = state->particles; i != STAR_MINE_STARS;
+                 i++, thrown++)
             {
                 ACTOR *caster = btObjectGetStub(args->user)->object;
                 Sint32 height = btUnitGetEffectHeightStub(args->user) / 2;
                 Sint32 velocity;
 
-                SET_POSITION(thrown, caster->x.fixed, caster->y.fixed + height, caster->z.fixed);
+                SET_POSITION(thrown,
+                             caster->x.fixed,
+                             caster->y.fixed + height,
+                             caster->z.fixed);
                 velocity          = ((syRandom() & 255) - 128) << 8;
-                // DEAD: both stores are overwritten by the 0 below; the ROM keeps them.
+                // DEAD: both stores are overwritten by the 0 below; the ROM
+                // keeps them.
                 thrown->velocityX = velocity;
                 if (thrown->x > 0)
                 {
@@ -123,7 +136,8 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
         }
         EFFECT_VIEW_FROM_CAMERA(camera);
 
-        for (i = 0, star = state->particles, delay = 0, firstSpark = 0; i != STAR_MINE_STARS;
+        for (i = 0, star = state->particles, delay = 0, firstSpark = 0;
+             i != STAR_MINE_STARS;
              star++, delay += 8, firstSpark += STAR_BURST_SPARKS, i++)
         {
             Sint32 k;
@@ -147,7 +161,8 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
             btEffectPosProjectPoint(star, &screenPos);
             screenPos.x >>= 1;
             blitters[0](canvas,
-                        state->sheet + STAR_MINE_STAR_PICTURES + picture * PICTURE_BYTES(STAR),
+                        state->sheet + STAR_MINE_STAR_PICTURES
+                            + picture * PICTURE_BYTES(STAR),
                         screenPos.x - STAR_WIDTH / 2,
                         screenPos.y - STAR_HEIGHT / 2,
                         STAR_WIDTH,
@@ -157,9 +172,9 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
             {
                 continue;
             }
-            dx               = STAR_MINE_PULL(target->x.fixed - star->x);
-            dy               = STAR_MINE_PULL(target->y.fixed + height - star->y);
-            dz               = STAR_MINE_PULL(target->z.fixed - star->z);
+            dx = STAR_MINE_PULL(target->x.fixed - star->x);
+            dy = STAR_MINE_PULL(target->y.fixed + height - star->y);
+            dz = STAR_MINE_PULL(target->z.fixed - star->z);
             star->velocityX += dx;
             star->velocityY += dy;
             star->velocityZ += dz;
@@ -182,9 +197,9 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
             // Passed its target: the burst.
             for (k = 0; k != STAR_BURST_FLASH_BURSTS; k++)
             {
-                particle            = &state->particles[STAR_MINE_STARS + delay + k];
-                particle->x         = toFIXED(screenPos.x);
-                particle->y         = toFIXED(screenPos.y);
+                particle    = &state->particles[STAR_MINE_STARS + delay + k];
+                particle->x = toFIXED(screenPos.x);
+                particle->y = toFIXED(screenPos.y);
                 particle->velocityX = ((syRandom() & 127) - 64) << 12;
                 particle->velocityY = (192 - (syRandom() & 255)) << 10;
                 particle->variant   = 0;
@@ -205,9 +220,17 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
             }
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             sySoundPlayStub(SE_CRASH);
-            btEffectStartActorMotion(
-                args->targets[member], 1, toFIXED(2), toFIXED(8), toFIXED(2), i * 5 + 110);
-            btEffectTintBattler(args->targets[member], SPRITE_COLOR_WHITE, POSE_DAMAGE, member, 16);
+            btEffectStartActorMotion(args->targets[member],
+                                     1,
+                                     toFIXED(2),
+                                     toFIXED(8),
+                                     toFIXED(2),
+                                     i * 5 + 110);
+            btEffectTintBattler(args->targets[member],
+                                SPRITE_COLOR_WHITE,
+                                POSE_DAMAGE,
+                                member,
+                                16);
             state->shakeFrame = 4;
             star->variant     = -1;
         }
@@ -215,18 +238,21 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
         for (i = 0; i != STAR_MINE_FLASH_BURSTS; i++)
         {
             particle = &state->particles[STAR_MINE_STARS + i];
-            if ((Uint32)particle->variant < FLASH_BURST_PICTURE_COUNT * FLASH_BURST_PICTURE_TICKS)
+            if ((Uint32)particle->variant
+                < FLASH_BURST_PICTURE_COUNT * FLASH_BURST_PICTURE_TICKS)
             {
                 if (particle->variant > 1)
                 {
-                    blitters[0](canvas,
-                                state->sheet + STAR_MINE_FLASH_BURST_PICTURES
-                                    + (particle->variant / FLASH_BURST_PICTURE_TICKS)
-                                          * PICTURE_BYTES(FLASH_BURST),
-                                FIXED_INTEGER_PART(particle->x) - FLASH_BURST_WIDTH / 2,
-                                FIXED_INTEGER_PART(particle->y) - FLASH_BURST_HEIGHT / 2,
-                                FLASH_BURST_WIDTH,
-                                FLASH_BURST_HEIGHT);
+                    blitters[0](
+                        canvas,
+                        state->sheet + STAR_MINE_FLASH_BURST_PICTURES
+                            + (particle->variant / FLASH_BURST_PICTURE_TICKS)
+                                  * PICTURE_BYTES(FLASH_BURST),
+                        FIXED_INTEGER_PART(particle->x) - FLASH_BURST_WIDTH / 2,
+                        FIXED_INTEGER_PART(particle->y)
+                            - FLASH_BURST_HEIGHT / 2,
+                        FLASH_BURST_WIDTH,
+                        FLASH_BURST_HEIGHT);
                 }
                 btParticleAdvanceWithGravity2D(particle, 60, -toFIXED(1) / 16);
                 particle->variant++;
@@ -255,15 +281,16 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS();
 }
 
-// The battle background's image in BG1's flat map: BACKDROP_ROWS rows of BG_SCREEN_WIDTH tiles from
-// BACKDROP_FIRST_TILE.
+// The battle background's image in BG1's flat map: BACKDROP_ROWS rows of
+// BG_SCREEN_WIDTH tiles from BACKDROP_FIRST_TILE.
 #define BACKDROP_FIRST_TILE 512
 #define BACKDROP_ROWS       15
 // The first tile of the picture's right half.
 #define BACKDROP_RIGHT_HALF (BACKDROP_FIRST_TILE + BG_SCREEN_WIDTH / 2)
 
-// Lays BG1's map with the right half of the battle background's image, 16 tiles by BACKDROP_ROWS,
-// twice across and twice down, so that the backdrop scrolls on without end.
+// Lays BG1's map with the right half of the battle background's image, 16 tiles
+// by BACKDROP_ROWS, twice across and twice down, so that the backdrop scrolls
+// on without end.
 void btEffectBuildRepeatingTilemap(void)
 {
     Uint16 *dest = (Uint16 *)BG_SCREEN_BLOCK(BATTLE_BG1_SCREEN_BLOCK);
@@ -275,7 +302,8 @@ void btEffectBuildRepeatingTilemap(void)
         if (y >= BACKDROP_ROWS)
         {
             for (x = 0; x != BG_SCREEN_WIDTH; x++)
-                *dest++ = (y - BACKDROP_ROWS) * BG_SCREEN_WIDTH + (x & 15) + BACKDROP_RIGHT_HALF;
+                *dest++ = (y - BACKDROP_ROWS) * BG_SCREEN_WIDTH + (x & 15)
+                        + BACKDROP_RIGHT_HALF;
         }
         else
         {
@@ -291,45 +319,50 @@ typedef struct CORNER_ROW
     CORNER corners[2];
 } CORNER_ROW;
 
-// The dragon's buffers in the map cell buffer: its strip's corners, their transformed vertices, the
-// strip mesh, and the sparks, in EXTRA_PARTICLES: the first half thrown up at the start, the second
-// the trail behind the dragon, and all of them scattered from its top at tick 134.
-#define RISING_DRAGON_ENEMY_VERTICES                   4096
-#define RISING_DRAGON_ENEMY_STRIP                      8192
-#define RISING_DRAGON_ENEMY_SPARK_COUNT                256
-#define TRAIL_SPARKS                                   (RISING_DRAGON_ENEMY_SPARK_COUNT / 2)
+// The dragon's buffers in the map cell buffer: its strip's corners, their
+// transformed vertices, the strip mesh, and the sparks, in EXTRA_PARTICLES: the
+// first half thrown up at the start, the second the trail behind the dragon,
+// and all of them scattered from its top at tick 134.
+#define RISING_DRAGON_ENEMY_VERTICES    4096
+#define RISING_DRAGON_ENEMY_STRIP       8192
+#define RISING_DRAGON_ENEMY_SPARK_COUNT 256
+#define TRAIL_SPARKS                    (RISING_DRAGON_ENEMY_SPARK_COUNT / 2)
 
-// The dragon's body: a strip of RISING_DRAGON_ENEMY_SEGMENTS rows, RISING_DRAGON_ENEMY_BODY_WIDTH
-// across, each row swaying RISING_DRAGON_ENEMY_ROW_PHASE further along than the one before, the
-// sway turning a 64th of a turn a tick; the strip is drawn at RISING_DRAGON_ENEMY_BODY_SCALE.
-#define RISING_DRAGON_ENEMY_SEGMENTS                   33
-#define RISING_DRAGON_ENEMY_BODY_WIDTH                 20
-#define RISING_DRAGON_ENEMY_ROW_PHASE                  2018
-#define RISING_DRAGON_ENEMY_BODY_SCALE                 toFIXED(2.09156)
-#define RISING_DRAGON_ENEMY_SWAY_STEP                  (TRIG_TURN / 64)
+// The dragon's body: a strip of RISING_DRAGON_ENEMY_SEGMENTS rows,
+// RISING_DRAGON_ENEMY_BODY_WIDTH across, each row swaying
+// RISING_DRAGON_ENEMY_ROW_PHASE further along than the one before, the sway
+// turning a 64th of a turn a tick; the strip is drawn at
+// RISING_DRAGON_ENEMY_BODY_SCALE.
+#define RISING_DRAGON_ENEMY_SEGMENTS    33
+#define RISING_DRAGON_ENEMY_BODY_WIDTH  20
+#define RISING_DRAGON_ENEMY_ROW_PHASE   2018
+#define RISING_DRAGON_ENEMY_BODY_SCALE  toFIXED(2.09156)
+#define RISING_DRAGON_ENEMY_SWAY_STEP   (TRIG_TURN / 64)
 
 // Where FlashBurstSheet is decoded in the effect's pictures.
 #define RISING_DRAGON_ENEMY_FLASH_BURST_PICTURES       2048
-// Where ClawSlashSheet, a dragon's head of flame, is decoded in the effect's pictures.
+// Where ClawSlashSheet, a dragon's head of flame, is decoded in the effect's
+// pictures.
 #define RISING_DRAGON_ENEMY_FLAME_DRAGON_HEAD_PICTURES 16384
-// The flash bursts at the top of the dragon from tick 134: RISING_DRAGON_ENEMY_BURSTS_A_TICK a tick
-// for RISING_DRAGON_ENEMY_BURST_TICKS.
+// The flash bursts at the top of the dragon from tick 134:
+// RISING_DRAGON_ENEMY_BURSTS_A_TICK a tick for RISING_DRAGON_ENEMY_BURST_TICKS.
 #define RISING_DRAGON_ENEMY_BURST_TICKS                8
 #define RISING_DRAGON_ENEMY_BURSTS_A_TICK              4
-#define RISING_DRAGON_ENEMY_FLASH_BURSTS                                                           \
+#define RISING_DRAGON_ENEMY_FLASH_BURSTS                                       \
     (RISING_DRAGON_ENEMY_BURST_TICKS * RISING_DRAGON_ENEMY_BURSTS_A_TICK)
 // How many lines a tick the sky scrolls past as the dragon climbs.
 #define RISING_DRAGON_ENEMY_HAZE_SPEED  8
-// The level the canvas is cleared to each tick of the whitening from tick 152, until its last five
-// ticks turn it CANVAS_LEVEL_BRIGHTEST.
+// The level the canvas is cleared to each tick of the whitening from tick 152,
+// until its last five ticks turn it CANVAS_LEVEL_BRIGHTEST.
 #define RISING_DRAGON_ENEMY_FLASH_LEVEL 32
 
 #define RISING_DRAGON_ENEMY_TICKS       186
 
-// A dragon of flame bursts up under the target in a shower of sparks and carries it off in its
-// jaws, into a teal sky (the red haze, its colours turned) that scrolls past as it climbs, swaying.
-// At tick 134 the dragon's top bursts into flashes and sparks, and from tick 152 the screen
-// whitens; at tick 166 the battle's own background is back and the target drops to the field,
+// A dragon of flame bursts up under the target in a shower of sparks and
+// carries it off in its jaws, into a teal sky (the red haze, its colours
+// turned) that scrolls past as it climbs, swaying. At tick 134 the dragon's top
+// bursts into flashes and sparks, and from tick 152 the screen whitens; at tick
+// 166 the battle's own background is back and the target drops to the field,
 // landing at 179.
 //
 // Abilities: Rising Dragon (the enemies').
@@ -385,12 +418,16 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
     btEffectPosProjectBattler(args->targets[0], &src);
     btEffectPosProjectBattler(args->targets[0], &target);
     btResourceLoadAndDecompress(RESOURCE_SMOKE_BAND_SHEET, state->sheet, 1, 1);
-    btResourceLoadAndDecompress(
-        RESOURCE_FLASH_BURST_SHEET, state->sheet + RISING_DRAGON_ENEMY_FLASH_BURST_PICTURES, 1, 0);
-    btResourceLoadAndDecompress(RESOURCE_CLAW_SLASH_SHEET,
-                                state->sheet + RISING_DRAGON_ENEMY_FLAME_DRAGON_HEAD_PICTURES,
+    btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET,
+                                state->sheet
+                                    + RISING_DRAGON_ENEMY_FLASH_BURST_PICTURES,
                                 1,
                                 0);
+    btResourceLoadAndDecompress(
+        RESOURCE_CLAW_SLASH_SHEET,
+        state->sheet + RISING_DRAGON_ENEMY_FLAME_DRAGON_HEAD_PICTURES,
+        1,
+        0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
     REG_BG2PA = Q_8_8(0.5);
     btRenderBuildQuadStrip(strip, 4, 32, RISING_DRAGON_ENEMY_SEGMENTS - 1);
@@ -410,7 +447,8 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
             {
                 EXTRA_PARTICLES[TRAIL_SPARKS + i].variant = -1;
             }
-            for (i = 0, spawned = EXTRA_PARTICLES; i != TRAIL_SPARKS; i++, spawned++)
+            for (i = 0, spawned = EXTRA_PARTICLES; i != TRAIL_SPARKS;
+                 i++, spawned++)
             {
                 Sint32 angle;
                 Sint32 speed;
@@ -426,18 +464,21 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
         }
         if (frame == 4)
         {
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 2);
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 2);
             state->shakeFrame = 8;
             sySoundPlayStub(SE_CRASH);
         }
         if (frame == 163)
         {
-            REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
+            REG_BG2CNT =
+                BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
         }
         if (frame == 164)
         {
-            btBackgroundLoadStub(
-                BATTLE_BACKGROUND_FIXED, RamHeapSlots->battleState->bg, BACKGROUND_DARKEN_TICKS);
+            btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED,
+                                 RamHeapSlots->battleState->bg,
+                                 BACKGROUND_DARKEN_TICKS);
         }
         if (frame == 165)
         {
@@ -454,7 +495,8 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
             victim->y                      = toFIXED(100);
             victim->z                      = savedZ;
             BgScrollWork[1].y              = BATTLE_BACKGROUND_SCROLL_Y;
-            btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
+            btEffectTintBattler(
+                args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
         }
         if (frame == 179)
         {
@@ -463,23 +505,27 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
         }
         if (frame > 165)
         {
-            EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(4));
+            EFFECT_SET_TRANSFER(
+                state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(4));
         }
         else
         {
 
             if (frame == 59)
             {
-                syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+                syWordsFillEntry(canvas,
+                                 CANVAS_BYTES,
+                                 CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             }
             if (frame == 60)
             {
                 Uint16 *color;
                 Uint16  channelMax = RGB_LEVEL_MAX;
 
-                // Into the sky: the red haze, each colour's blue made its red and its red its green
-                // and blue, which turns it teal.
-                btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, RESOURCE_RED_HAZE_BACKDROP, 0);
+                // Into the sky: the red haze, each colour's blue made its red
+                // and its red its green and blue, which turns it teal.
+                btBackgroundLoadStub(
+                    BATTLE_BACKGROUND_FIXED, RESOURCE_RED_HAZE_BACKDROP, 0);
                 color = (Uint16 *)&BG_PLTT_COLOR(6, 0);
                 for (i = 0; i != BATTLE_BACKGROUND_COLORS; i++, color++)
                 {
@@ -495,7 +541,8 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                     // * the colour here; as no green at all.
                     green = RGB_GREEN((Uint16)entry);
                     blue  = RGB_BLUE((Uint16)entry);
-                    // DEAD: red and blue are already at most 31; the ROM keeps both compares.
+                    // DEAD: red and blue are already at most 31; the ROM keeps
+                    // both compares.
                     if (red > RGB_LEVEL_MAX)
                     {
                         red = RGB_LEVEL_MAX;
@@ -511,7 +558,7 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                     *color = RGB(blue, red, red);
                 }
                 btEffectBuildRepeatingTilemap();
-                BgScrollWork[1].y      = BATTLE_BACKGROUND_HEIGHT - BATTLE_VIEW_TOP;
+                BgScrollWork[1].y = BATTLE_BACKGROUND_HEIGHT - BATTLE_VIEW_TOP;
                 ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
                 if (args->side == EFFECT_SIDE_ENEMIES)
                 {
@@ -530,14 +577,17 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
             if (frame == 134)
             {
                 sySoundPlayStub(SE_CRASH);
-                syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+                syWordsFillEntry(canvas,
+                                 CANVAS_BYTES,
+                                 CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             }
             if (frame > 59)
             {
                 Sint32 scroll = BgScrollWork[1].y;
                 Sint32 climb;
 
-                // A scroll above the haze's range is a negative one, read back from its halfword.
+                // A scroll above the haze's range is a negative one, read back
+                // from its halfword.
                 if (scroll > BATTLE_BACKGROUND_HEIGHT - BATTLE_VIEW_TOP)
                 {
                     scroll -= BG_SCROLL_WRAP;
@@ -585,16 +635,19 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
             }
             if ((Uint32)(frame - 152) <= 15)
             {
-                EFFECT_SET_TRANSFER(state,
-                                    CANVAS_COPY_AND_CLEAR,
-                                    CANVAS_FILL_WORD(RISING_DRAGON_ENEMY_FLASH_LEVEL));
+                EFFECT_SET_TRANSFER(
+                    state,
+                    CANVAS_COPY_AND_CLEAR,
+                    CANVAS_FILL_WORD(RISING_DRAGON_ENEMY_FLASH_LEVEL));
                 if (frame > 162)
                 {
-                    state->transferValue = CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST);
+                    state->transferValue =
+                        CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST);
                 }
                 btPaletteBrightenBgEntries(2, 2, 2);
             }
-            // DEAD: tick is never negative; the ROM keeps the compare and branch.
+            // DEAD: tick is never negative; the ROM keeps the compare and
+            // branch.
             if (frame >= 0)
             {
 
@@ -605,9 +658,10 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                     {
                         (cells[j].corners + i)->x =
                             i * RISING_DRAGON_ENEMY_BODY_WIDTH
-                            + (FIXEDtoINT(sySin(j * RISING_DRAGON_ENEMY_ROW_PHASE
-                                                + frame * RISING_DRAGON_ENEMY_SWAY_STEP)
-                                          * 2))
+                            + (FIXEDtoINT(
+                                sySin(j * RISING_DRAGON_ENEMY_ROW_PHASE
+                                      + frame * RISING_DRAGON_ENEMY_SWAY_STEP)
+                                * 2))
                             - RISING_DRAGON_ENEMY_BODY_WIDTH / 2;
                         (cells[j].corners + i)->z = 0;
                         (cells[j].corners + i)->y = j * 2 - 64;
@@ -634,39 +688,46 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                     syRotY(DEGtoANG(180));
                 }
                 syMatrixScaleUniform(RISING_DRAGON_ENEMY_BODY_SCALE);
-                btRenderTransformVertices(cells, vertices, RISING_DRAGON_ENEMY_SEGMENTS * 2);
+                btRenderTransformVertices(
+                    cells, vertices, RISING_DRAGON_ENEMY_SEGMENTS * 2);
                 btRenderDrawModelList(model);
                 syPopMatrix();
-                // The dragon's head, its jaws about the target, until tick 16 and again from tick
-                // 60 until the burst.
+                // The dragon's head, its jaws about the target, until tick 16
+                // and again from tick 60 until the burst.
                 if (frame <= 133 && (Uint32)(frame - 17) > 42)
                 {
                     texture.logWidth  = 6;
                     texture.logHeight = 6;
                     model->mesh       = BattleEffectSquareMesh;
                     model->scrollU    = zero;
-                    texture.pixels = state->sheet + RISING_DRAGON_ENEMY_FLAME_DRAGON_HEAD_PICTURES;
-                    syTranslate(INTtoFIXED(target.x - 124), INTtoFIXED(height - 144), 0);
+                    texture.pixels =
+                        state->sheet
+                        + RISING_DRAGON_ENEMY_FLAME_DRAGON_HEAD_PICTURES;
+                    syTranslate(INTtoFIXED(target.x - 124),
+                                INTtoFIXED(height - 144),
+                                0);
                     syRotZ(DEGtoANG(90));
                     // Drawn one and a third to one and a half times its size.
                     syScale(toFIXED(1) + 40000, toFIXED(1) + 20000, toFIXED(1));
-                    btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
+                    btRenderTransformVertices(
+                        BattleEffectSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
                 syHeapRelease(model);
 
                 if (frame == 134)
                 {
-                    for (i = 0, scatter = EXTRA_PARTICLES; i != RISING_DRAGON_ENEMY_SPARK_COUNT;
+                    for (i = 0, scatter = EXTRA_PARTICLES;
+                         i != RISING_DRAGON_ENEMY_SPARK_COUNT;
                          i++, scatter++)
                     {
                         Sint32 angle;
                         Sint32 speed;
 
-                        scatter->x         = toFIXED(src.x / 2);
-                        scatter->y         = 0;
-                        angle              = (syRandom() & 0x7fff) - DEGtoANG(90);
-                        speed              = (syRandom() & 255) + 32;
+                        scatter->x = toFIXED(src.x / 2);
+                        scatter->y = 0;
+                        angle      = (syRandom() & 0x7fff) - DEGtoANG(90);
+                        speed      = (syRandom() & 255) + 32;
                         scatter->velocityX = (sySin(angle) * speed) >> 5;
                         scatter->velocityY = (syCos(angle) * speed) >> 5;
                         scatter->variant   = (syRandom() & 7) + 32;
@@ -675,7 +736,8 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                 burstFrame = frame - 134;
                 if ((Uint32)burstFrame < RISING_DRAGON_ENEMY_BURST_TICKS)
                 {
-                    Sint32 first = burstFrame * RISING_DRAGON_ENEMY_BURSTS_A_TICK;
+                    Sint32 first =
+                        burstFrame * RISING_DRAGON_ENEMY_BURSTS_A_TICK;
                     for (i = 0; i != RISING_DRAGON_ENEMY_BURSTS_A_TICK; i++)
                     {
                         PARTICLE *burst = &state->particles[first + i];
@@ -691,25 +753,32 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                         burst->variant   = 0;
                     }
                 }
-                for (i = 0, particle = state->particles; i != RISING_DRAGON_ENEMY_FLASH_BURSTS;
+                for (i = 0, particle = state->particles;
+                     i != RISING_DRAGON_ENEMY_FLASH_BURSTS;
                      i++, particle++)
                 {
                     Sint32 age = particle->variant;
 
-                    if ((Uint32)age < FLASH_BURST_PICTURE_COUNT * FLASH_BURST_PICTURE_TICKS)
+                    if ((Uint32)age
+                        < FLASH_BURST_PICTURE_COUNT * FLASH_BURST_PICTURE_TICKS)
                     {
                         if (age > 1)
                         {
-                            blit[0](canvas,
-                                    state->sheet + RISING_DRAGON_ENEMY_FLASH_BURST_PICTURES
-                                        + (age / FLASH_BURST_PICTURE_TICKS)
-                                              * PICTURE_BYTES(FLASH_BURST),
-                                    FIXED_INTEGER_PART(particle->x) - FLASH_BURST_WIDTH / 2,
-                                    FIXED_INTEGER_PART(particle->y) - FLASH_BURST_HEIGHT / 2,
-                                    FLASH_BURST_WIDTH,
-                                    FLASH_BURST_HEIGHT);
+                            blit[0](
+                                canvas,
+                                state->sheet
+                                    + RISING_DRAGON_ENEMY_FLASH_BURST_PICTURES
+                                    + (age / FLASH_BURST_PICTURE_TICKS)
+                                          * PICTURE_BYTES(FLASH_BURST),
+                                FIXED_INTEGER_PART(particle->x)
+                                    - FLASH_BURST_WIDTH / 2,
+                                FIXED_INTEGER_PART(particle->y)
+                                    - FLASH_BURST_HEIGHT / 2,
+                                FLASH_BURST_WIDTH,
+                                FLASH_BURST_HEIGHT);
                         }
-                        btParticleAdvanceWithGravity2D(particle, 60, -toFIXED(1) / 16);
+                        btParticleAdvanceWithGravity2D(
+                            particle, 60, -toFIXED(1) / 16);
                         particle->variant++;
                     }
                 }
@@ -728,7 +797,9 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                         y = height - 80;
                     }
                     first = slot * 2;
-                    for (i = 0, startY = toFIXED(y), trail = &EXTRA_PARTICLES[TRAIL_SPARKS + first];
+                    for (i     = 0,
+                        startY = toFIXED(y),
+                        trail  = &EXTRA_PARTICLES[TRAIL_SPARKS + first];
                          i != 2;
                          i++, trail++)
                     {
@@ -763,7 +834,8 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                     {
                         gravity = toFIXED(1) / 4;
                     }
-                    for (i = 0, spark = EXTRA_PARTICLES; i != RISING_DRAGON_ENEMY_SPARK_COUNT;
+                    for (i = 0, spark = EXTRA_PARTICLES;
+                         i != RISING_DRAGON_ENEMY_SPARK_COUNT;
                          i++, spark++)
                     {
                         Sint32 size;

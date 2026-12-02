@@ -1,7 +1,7 @@
 // midi.h
 //
-// Parsed MIDI tracks in original event order. Each event owns its payload; freeMidi releases the
-// complete hierarchy.
+// Parsed MIDI tracks in original event order. Each event owns its payload;
+// freeMidi releases the complete hierarchy.
 #ifndef AGS_MIDI_H
 #define AGS_MIDI_H
 #include "../shared/shared.h"

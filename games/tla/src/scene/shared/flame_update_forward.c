@@ -1,7 +1,8 @@
-// A flame's update as it flies along z, slowing, growing and turning as it goes: on reaching the
-// leader where he stands it sets the way he is knocked back, passes under his feet and rises away,
-// and raises the hit cue; on reaching a slot's actor it rises away the same, unless the slot is
-// blocked, which marks the state blocked.
+// A flame's update as it flies along z, slowing, growing and turning as it
+// goes: on reaching the leader where he stands it sets the way he is knocked
+// back, passes under his feet and rises away, and raises the hit cue; on
+// reaching a slot's actor it rises away the same, unless the slot is blocked,
+// which marks the state blocked.
 void scFlameUpdateForward(ACTOR *flame)
 {
     FLAME_HIT_STATE *state = FLAME_THROWERS_STATE;
@@ -47,7 +48,8 @@ void scFlameUpdateForward(ACTOR *flame)
     {
         actor = fdActorGet(id);
 
-        if (actor->y.fixed == actor->groundHeight && fdActorIsBeside(flame, actor))
+        if (actor->y.fixed == actor->groundHeight
+            && fdActorIsBeside(flame, actor))
         {
             if (state->slots[i].blocked == 0)
             {

@@ -1,4 +1,5 @@
-// The 380 enemy formations, by formation id, and the enemies a monster battle never draws.
+// The 380 enemy formations, by formation id, and the enemies a monster battle
+// never draws.
 
 #include "battle/formations.h"
 #include "enemy_ids.h"

@@ -1,9 +1,10 @@
-// Vale and the World Map: the golden ring that rises around someone using Psynergy.
+// Vale and the World Map: the golden ring that rises around someone using
+// Psynergy.
 
 #include "field/field_psynergy_state.h"
 
-// Sets off a golden ring around the actor: its two halves (field_effect_vertical.c), drawn from the
-// Psynergy's cached tiles.
+// Sets off a golden ring around the actor: its two halves
+// (field_effect_vertical.c), drawn from the Psynergy's cached tiles.
 void scSpawnGoldenRing(ACTOR *parent)
 {
     ACTOR              *pair[2];
@@ -14,8 +15,10 @@ void scSpawnGoldenRing(ACTOR *parent)
 
     for (i = 0; i < 2; ++i)
     {
-        child = scFieldActorCreate(
-            SPRITE_GOLDEN_RINGS, parent->x.fixed, parent->y.fixed, parent->z.fixed);
+        child   = scFieldActorCreate(SPRITE_GOLDEN_RINGS,
+                                     parent->x.fixed,
+                                     parent->y.fixed,
+                                     parent->z.fixed);
         pair[i] = child;
         if (child != NULL)
         {
@@ -32,7 +35,8 @@ void scSpawnGoldenRing(ACTOR *parent)
                 sprite->slot             = effectState->tileSlot;
                 sprite->retainCacheEntry = 1;
                 sprite->image.tile =
-                    (VramCacheEntries[sprite->slot].offset / TILE_SIZE_4BPP) & OBJ_TILE_MASK;
+                    (VramCacheEntries[sprite->slot].offset / TILE_SIZE_4BPP)
+                    & OBJ_TILE_MASK;
                 sprite->image.fullColor     = 0;
                 sprite->image.shape         = RING_HALF_SHAPE;
                 sprite->image.size          = RING_HALF_SIZE;

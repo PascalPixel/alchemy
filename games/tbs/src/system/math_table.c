@@ -2,7 +2,8 @@
 
 #include "system.h"
 
-// A quarter-wave sine table, scaled by 65536: entry i is the sine of i/1024 of a turn.
+// A quarter-wave sine table, scaled by 65536: entry i is the sine of i/1024 of
+// a turn.
 // clang-format off
 const Uint16 MathSinQuarter[256] = {
     0, 402, 804, 1206, 1608, 2010, 2412, 2814,

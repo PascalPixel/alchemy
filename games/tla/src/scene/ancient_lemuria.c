@@ -1,13 +1,16 @@
-// Ancient Lemuria, the ruined shore before the hidden city, where the party lands after getting
-// past Poseidon.
+// Ancient Lemuria, the ruined shore before the hidden city, where the party
+// lands after getting past Poseidon.
 //
-// From the boat dock at the south, the party climbs the shore. Move pushes a blue statue onto its
-// spot by the path north, metatile (8, 36), and the Psynergy brings out two Lemurians, who wonder
-// whether this is the party that defeated Poseidon and, seeing Piers, hurry back into the city
-// (scAncientLemuriaMeetTheLemurians). Cyclone clears six patches of weeds; under the first is Rime,
-// the Mercury Djinni, which hops off and hides in another blue statue until Tremor shakes it out
-// (scAncientLemuriaCycloneRevealsRime, scAncientLemuriaTremorShakesOutRime). Walking back to the
-// dock before King Hydros is met, Kraden calls Felix back to keep exploring.
+// From the boat dock at the south, the party climbs the shore. Move pushes a
+// blue statue onto its spot by the path north, metatile (8, 36), and the
+// Psynergy brings out two Lemurians, who wonder whether this is the party that
+// defeated Poseidon and, seeing Piers, hurry back into the city
+// (scAncientLemuriaMeetTheLemurians). Cyclone clears six patches of weeds;
+// under the first is Rime, the Mercury Djinni, which hops off and hides in
+// another blue statue until Tremor shakes it out
+// (scAncientLemuriaCycloneRevealsRime, scAncientLemuriaTremorShakesOutRime).
+// Walking back to the dock before King Hydros is met, Kraden calls Felix back
+// to keep exploring.
 
 #include "field/field_script.h"
 #include "field/script_inline.h"
@@ -19,9 +22,10 @@ void scAncientLemuriaStillTheStatue(Sint32 id);
 void scAncientLemuriaMeetTheLemurians(void);
 
 #include "text/msg_ids.h"
-// The shore's water: its two background palettes, from the first, the colours of each that rotate
-// every four ticks, the colour of the first that shines in the colours of
-// AncientLemuriaShiningWaterColors in turn, and how many there are.
+// The shore's water: its two background palettes, from the first, the colours
+// of each that rotate every four ticks, the colour of the first that shines in
+// the colours of AncientLemuriaShiningWaterColors in turn, and how many there
+// are.
 #define FIRST_SHORE_WATER_PALETTE 7
 #define SHORE_WATER_FIRST_COLOR   1
 #define SHORE_WATER_LAST_COLOR    14
@@ -30,24 +34,24 @@ void scAncientLemuriaMeetTheLemurians(void);
 
 extern Sint16 AncientLemuriaShiningWaterColors[SHINING_WATER_COLORS];
 
-// The ticks the statue Rime hides in takes to rock from side to side and back, clicking as each
-// rock starts.
+// The ticks the statue Rime hides in takes to rock from side to side and back,
+// clicking as each rock starts.
 #define RIME_STATUE_ROCK_TICKS      16
 
-// Rime's story: brought out of the first weeds by Cyclone, hiding in the blue statue, which rocks,
-// until Tremor shakes it out.
+// Rime's story: brought out of the first weeds by Cyclone, hiding in the blue
+// statue, which rocks, until Tremor shakes it out.
 #define FLAG_RIME_REVEALED          0x96c
 #define FLAG_RIME_OUT_OF_THE_STATUE 0x96d
 #define FLAG_RIME_IN_THE_STATUE     0x96e
 
-// Set once Move has pushed the blue statue onto metatile (8, 36), where the Lemurians see the
-// Psynergy and come out.
+// Set once Move has pushed the blue statue onto metatile (8, 36), where the
+// Lemurians see the Psynergy and come out.
 #define FLAG_BLUE_STATUE_MOVED      0x961
 
-// The metatile behaviours the shore's cue table answers: the way south to the boat dock, where
-// Kraden may call Felix back; the rows across the dock where the view stops scrolling north and may
-// again; the ledge's edge beside the blue statue's spot; and the six patches of weeds Cyclone blows
-// away.
+// The metatile behaviours the shore's cue table answers: the way south to the
+// boat dock, where Kraden may call Felix back; the rows across the dock where
+// the view stops scrolling north and may again; the ledge's edge beside the
+// blue statue's spot; and the six patches of weeds Cyclone blows away.
 enum
 {
     METATILE_BEHAVIOR_WAY_TO_DOCK       = 2,
@@ -62,8 +66,9 @@ enum
     METATILE_BEHAVIOR_SIXTH_WEEDS
 };
 
-// The shore's own way between the ruined gateway in its north-east and its south-east corner: the
-// exits by where they lead, the entrances by where the party comes out.
+// The shore's own way between the ruined gateway in its north-east and its
+// south-east corner: the exits by where they lead, the entrances by where the
+// party comes out.
 enum
 {
     ANCIENT_LEMURIA_TO_SOUTHEAST_CORNER  = 1,
@@ -79,30 +84,34 @@ enum
 // The shore's actors, numbering ActorPlacements' rows that are not the party's.
 typedef enum ANCIENT_LEMURIA_ACTOR_ID
 {
-    // The blue statue Move pushes along the shore.
-    ACTOR_BLUE_STATUE = ACTOR_FIRST_PLACED,
+    ACTOR_BLUE_STATUE = ACTOR_FIRST_PLACED, // The blue statue Move pushes along
+                                            // the shore.
     // The Lemurians who meet the party (scAncientLemuriaMeetTheLemurians).
     ACTOR_LEMURIAN,
     ACTOR_SECOND_LEMURIAN,
     ACTOR_KRADEN,
     ACTOR_RIME,
-    // The blue statue Rime hides in until Tremor shakes it out.
-    ACTOR_RIMES_STATUE
+    ACTOR_RIMES_STATUE // The blue statue Rime hides in until Tremor shakes it
+                       // out.
 } ANCIENT_LEMURIA_ACTOR_ID;
 
-// Felix talks to Rime once Tremor has shaken it out of its statue, and it joins the party.
+// Felix talks to Rime once Tremor has shaken it out of its statue, and it joins
+// the party.
 void scAncientLemuriaRimeJoins(void)
 {
-    fdDjinnJoinParty(ACTOR_RIME, DJINNI_RIME / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_RIME));
+    fdDjinnJoinParty(
+        ACTOR_RIME, DJINNI_RIME / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_RIME));
 }
 
-// The statue Rime hides in rocks from side to side, clicking as each rock starts.
+// The statue Rime hides in rocks from side to side, clicking as each rock
+// starts.
 void scAncientLemuriaRockTheStatue(ACTOR *actor)
 {
     FIELD_SPR *sprite = actor->sprite;
     Sint16     time   = actor->timer++;
 
-    sprite->rotation = syMulFX(sySin(time * (TRIG_TURN / RIME_STATUE_ROCK_TICKS)), TRIG_TURN / 256);
+    sprite->rotation  = syMulFX(
+        sySin(time * (TRIG_TURN / RIME_STATUE_ROCK_TICKS)), TRIG_TURN / 256);
     if ((time & (RIME_STATUE_ROCK_TICKS - 1)) == 0)
         sySoundPlay(SE_SWITCH);
 }
@@ -138,31 +147,32 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// Felix walks north across the boat dock towards the gangway, over metatiles (8, 52) to (12, 52):
-// the game stops the view scrolling north. Setting out from the dock's south edge, the view follows
-// him only a step or so (some 18 pixels) and then stays put, and he climbs the screen until he
-// steps onto the gangway; walking back south, the view comes back down with him.
+// Felix walks north across the boat dock towards the gangway, over metatiles
+// (8, 52) to (12, 52): the game stops the view scrolling north. Setting out
+// from the dock's south edge, the view follows him only a step or so (some 18
+// pixels) and then stays put, and he climbs the screen until he steps onto the
+// gangway; walking back south, the view comes back down with him.
 void scAncientLemuriaKeepCameraSouth(void)
 {
     ((MAP_STATE *)RamHeapSlots->mapGrid)->minZ = toFIXED(750);
 }
 
-// Nothing visible happens as Felix walks over the next row, metatiles (8, 53) to (12, 53); the view
-// may scroll north over the whole shore again.
+// Nothing visible happens as Felix walks over the next row, metatiles (8, 53)
+// to (12, 53); the view may scroll north over the whole shore again.
 void scAncientLemuriaLetCameraNorth(void)
 {
     ((MAP_STATE *)RamHeapSlots->mapGrid)->minZ = toFIXED(352);
 }
 
-// Nothing more than the move itself happens as Felix starts casting Move on the blue statue by the
-// path north.
+// Nothing more than the move itself happens as Felix starts casting Move on the
+// blue statue by the path north.
 void scAncientLemuriaStartMovingStatue(void)
 {
 }
 
-// Felix moves the blue statue by the path north with Move. Set down on its spot beside the ledge,
-// metatile (8, 36), it stays there, and the two Lemurians come out to meet the party
-// (scAncientLemuriaMeetTheLemurians).
+// Felix moves the blue statue by the path north with Move. Set down on its spot
+// beside the ledge, metatile (8, 36), it stays there, and the two Lemurians
+// come out to meet the party (scAncientLemuriaMeetTheLemurians).
 void scAncientLemuriaFinishMovingStatue(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
@@ -183,9 +193,10 @@ static inline void Hop(Sint32 dx, Sint32 dz)
     fdScriptWait(3);
 }
 
-// Felix casts Cyclone on the first patch of weeds (metatile (5, 13)): the weeds blow away and, the
-// first time, Rime pops out of the ground, spinning as it grows, then hops off east with Felix
-// turning to watch it and hides in a blue statue, which starts to rock.
+// Felix casts Cyclone on the first patch of weeds (metatile (5, 13)): the weeds
+// blow away and, the first time, Rime pops out of the ground, spinning as it
+// grows, then hops off east with Felix turning to watch it and hides in a blue
+// statue, which starts to rock.
 void scAncientLemuriaCycloneRevealsRime(void)
 {
     ACTOR *actor;
@@ -222,7 +233,8 @@ void scAncientLemuriaCycloneRevealsRime(void)
     fdActorWalkToAndWaitById(ACTOR_RIME, 136, 200);
     fdScriptWait(3);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_STAND);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
     Hop(0, -16);
     Hop(16, 0);
     Hop(16, 0);
@@ -231,7 +243,8 @@ void scAncientLemuriaCycloneRevealsRime(void)
     Hop(0, -16);
     Hop(16, 0);
     Hop(16, 0);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
+    fdActorFaceDirectionById(
+        MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
     Hop(0, 16);
     Hop(16, 0);
     Hop(16, 0);
@@ -242,44 +255,50 @@ void scAncientLemuriaCycloneRevealsRime(void)
     fdActorGetById(ACTOR_RIMES_STATUE)->timer  = 0;
 }
 
-// Felix casts Cyclone on the second patch of weeds (metatile (8, 9)), and they blow away.
+// Felix casts Cyclone on the second patch of weeds (metatile (8, 9)), and they
+// blow away.
 void scAncientLemuriaCycloneSecondWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(9, 9, 2, 3, 8, 9, 0);
 }
 
-// Felix casts Cyclone on the third patch of weeds (metatile (12, 7)), and they blow away.
+// Felix casts Cyclone on the third patch of weeds (metatile (12, 7)), and they
+// blow away.
 void scAncientLemuriaCycloneThirdWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(38, 0, 5, 2, 12, 7, 0);
 }
 
-// Felix casts Cyclone on the fourth patch of weeds (metatile (14, 11)), and they blow away.
+// Felix casts Cyclone on the fourth patch of weeds (metatile (14, 11)), and
+// they blow away.
 void scAncientLemuriaCycloneFourthWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(39, 2, 4, 3, 14, 11, 0);
 }
 
-// Felix casts Cyclone on the fifth patch of weeds (metatile (21, 9)), and they blow away.
+// Felix casts Cyclone on the fifth patch of weeds (metatile (21, 9)), and they
+// blow away.
 void scAncientLemuriaCycloneFifthWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(39, 2, 3, 3, 21, 9, 0);
 }
 
-// Felix casts Cyclone on the sixth patch of weeds (metatile (25, 8)), and they blow away.
+// Felix casts Cyclone on the sixth patch of weeds (metatile (25, 8)), and they
+// blow away.
 void scAncientLemuriaCycloneSixthWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(39, 0, 4, 3, 25, 8, 0);
 }
 
-// As Felix starts casting Tremor on the rocking statue Rime hides in, it stands still.
+// As Felix starts casting Tremor on the rocking statue Rime hides in, it stands
+// still.
 void scAncientLemuriaStartTremorOnTheStatue(void)
 {
     scAncientLemuriaStillTheStatue(ACTOR_RIMES_STATUE);
 }
 
-// Tremor on the shaking statue, once Rime hides in it: Rime is thrown out, spinning as it grows
-// back to its full size.
+// Tremor on the shaking statue, once Rime hides in it: Rime is thrown out,
+// spinning as it grows back to its full size.
 void scAncientLemuriaTremorShakesOutRime(void)
 {
     ACTOR *actor;
@@ -314,13 +333,15 @@ void scAncientLemuriaTremorShakesOutRime(void)
     fdActorWaitForMoveById(ACTOR_RIME);
 }
 
-// Felix walks south onto the boat dock: once the Lemurians have met the party and until King Hydros
-// is met, Kraden calls him back to keep exploring; otherwise the party leaves Lemuria by boat.
+// Felix walks south onto the boat dock: once the Lemurians have met the party
+// and until King Hydros is met, Kraden calls him back to keep exploring;
+// otherwise the party leaves Lemuria by boat.
 void scAncientLemuriaHeadForTheDock(void)
 {
     ACTOR *actor;
 
-    if (!syGameFlagGet(FLAG_BLUE_STATUE_MOVED) || syGameFlagGet(FLAG_MET_KING_HYDROS))
+    if (!syGameFlagGet(FLAG_BLUE_STATUE_MOVED)
+        || syGameFlagGet(FLAG_MET_KING_HYDROS))
     {
         sySoundPlay(SE_MAP_EXIT);
         syImportScriptSetExitRequest(ANCIENT_LEMURIA_TO_LEMURIA_DOCK_EAST_A);
@@ -329,28 +350,32 @@ void scAncientLemuriaHeadForTheDock(void)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        scFieldActorLaunchFromLeader(ACTOR_KRADEN, 0, -16, FACING_SOUTH_SOUTHWEST);
+        scFieldActorLaunchFromLeader(
+            ACTOR_KRADEN, 0, -16, FACING_SOUTH_SOUTHWEST);
         fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
         fdActorWaitForMoveById(ACTOR_KRADEN);
         fdScriptWait(20);
         if (syGameFlagGet(FLAG_IN_PARTY(ACTOR_PIERS)))
         {
             fdScriptSetMessageId(MsgLemuriaStayExploring);
-            // "Lost already, Felix? That's the way to the boat dock! You can't..."
+            // "Lost already, Felix? That's the way to the boat dock! You
+            // can't..."
             fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         }
         else
         {
             fdScriptSetMessageId(MsgLemuriaStayExploringAlternate);
-            // "Lost already, Felix? That's the way to the boat dock! You can't..."
+            // "Lost already, Felix? That's the way to the boat dock! You
+            // can't..."
             fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         }
         fdActorSetSpeed(ACTOR_KRADEN, 1.2);
         fdActorSetAnimationById(ACTOR_KRADEN, ANIM_WALK);
         actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
         if (actor != NULL)
-            fdActorSetDestinationById(
-                ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
+            fdActorSetDestinationById(ACTOR_KRADEN,
+                                      actor->x.part[0].integer,
+                                      actor->z.part[0].integer);
         fdActorWaitForMoveById(ACTOR_KRADEN);
         fdActorSetPos(ACTOR_KRADEN, 0, 0);
         fdActorWalkToAndWait(ACTOR_FELIX, 168, 832);
@@ -363,8 +388,9 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// The water's shine: every four ticks the rotating colours of both water palettes move on by one,
-// and the shining colour takes the next of AncientLemuriaShiningWaterColors.
+// The water's shine: every four ticks the rotating colours of both water
+// palettes move on by one, and the shining colour takes the next of
+// AncientLemuriaShiningWaterColors.
 Sint32 scAncientLemuriaCycleWaterColors(void)
 {
     if ((*RamTickCount & 3) == 0)
@@ -372,32 +398,39 @@ Sint32 scAncientLemuriaCycleWaterColors(void)
         Sint16 saved;
         Sint32 index;
 
-        saved = BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE, SHORE_WATER_LAST_COLOR);
-        for (index = SHORE_WATER_LAST_COLOR; index != SHORE_WATER_FIRST_COLOR; index--)
+        saved =
+            BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE, SHORE_WATER_LAST_COLOR);
+        for (index = SHORE_WATER_LAST_COLOR; index != SHORE_WATER_FIRST_COLOR;
+             index--)
             BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE, index) =
                 BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE, index - 1);
-        BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE, SHORE_WATER_FIRST_COLOR) = saved;
-        saved = BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE + 1, SHORE_WATER_LAST_COLOR);
-        for (index = SHORE_WATER_LAST_COLOR; index != SHORE_WATER_FIRST_COLOR; index--)
+        BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE, SHORE_WATER_FIRST_COLOR) =
+            saved;
+        saved = BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE + 1,
+                              SHORE_WATER_LAST_COLOR);
+        for (index = SHORE_WATER_LAST_COLOR; index != SHORE_WATER_FIRST_COLOR;
+             index--)
             BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE + 1, index) =
                 BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE + 1, index - 1);
-        BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE + 1, SHORE_WATER_FIRST_COLOR) = saved;
+        BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE + 1, SHORE_WATER_FIRST_COLOR) =
+            saved;
     }
     {
-        Sint16 color =
-            AncientLemuriaShiningWaterColors[(*RamTickCount >> 2) % SHINING_WATER_COLORS];
+        Sint16 color = AncientLemuriaShiningWaterColors[(*RamTickCount >> 2)
+                                                        % SHINING_WATER_COLORS];
 
         BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE, WATER_SHINING_COLOR) = color;
         return color;
     }
 }
 
-// Sets the shore up on entry: its water shines, the area's name shows only on coming out at the
-// north-east gateway, the blue statue and the Lemurians are as the party left them, and Rime's
-// statue rocks while Rime hides in it.
+// Sets the shore up on entry: its water shines, the area's name shows only on
+// coming out at the north-east gateway, the blue statue and the Lemurians are
+// as the party left them, and Rime's statue rocks while Rime hides in it.
 Sint32 scInit(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     sySetEvent(scAncientLemuriaCycleWaterColors, EVENT_PASS_VBLANK);
     if (MainRoutineStateWork.entrance != ANCIENT_LEMURIA_AT_NORTHEAST_GATEWAY)
         syGameFlagClear(FLAG_SHOW_AREA_NAME);
@@ -412,17 +445,19 @@ Sint32 scInit(void)
     if (fdScriptGetFlag(FLAG_RIME_OUT_OF_THE_STATUE))
         fdActorSetPos(ACTOR_RIME, 312, 184);
     if (MainRoutineStateWork.entrance == ANCIENT_LEMURIA_AT_NORTHEAST_GATEWAY
-        && !syGameFlagGet(FLAG_RIME_OUT_OF_THE_STATUE) && syGameFlagGet(FLAG_RIME_REVEALED))
+        && !syGameFlagGet(FLAG_RIME_OUT_OF_THE_STATUE)
+        && syGameFlagGet(FLAG_RIME_REVEALED))
     {
-        fdActorGetById(ACTOR_RIMES_STATUE)->update = scAncientLemuriaRockTheStatue;
-        fdActorGetById(ACTOR_RIMES_STATUE)->timer  = 0;
+        fdActorGetById(ACTOR_RIMES_STATUE)->update =
+            scAncientLemuriaRockTheStatue;
+        fdActorGetById(ACTOR_RIMES_STATUE)->timer = 0;
     }
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_RIMES_STATUE), 0);
     return 0;
 }
 
-// Notes which way the party came into the shore (FLAG_LEMURIA_OTHER_WAY_IN), and come the other
-// way, redraws the south of the shore to match.
+// Notes which way the party came into the shore (FLAG_LEMURIA_OTHER_WAY_IN),
+// and come the other way, redraws the south of the shore to match.
 Sint32 scPrepareMap(void)
 {
     Sint32 entrance = MainRoutineStateWork.entrance;
@@ -446,15 +481,16 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Felix walks east off the ledge beside the blue statue's spot (metatile (9, 36)) and jumps across,
-// if nothing stands in the way.
+// Felix walks east off the ledge beside the blue statue's spot (metatile (9,
+// 36)) and jumps across, if nothing stands in the way.
 void scAncientLemuriaJumpForward(void)
 {
     fdTryJumpForward();
 }
 
-// The two Lemurians who saw the Psynergy come out, wonder whether the party are the ones who
-// defeated Poseidon and, seeing Piers, hurry back into the city ahead of the party.
+// The two Lemurians who saw the Psynergy come out, wonder whether the party are
+// the ones who defeated Poseidon and, seeing Piers, hurry back into the city
+// ahead of the party.
 void scAncientLemuriaMeetTheLemurians(void)
 {
     ACTOR *leader;
@@ -511,7 +547,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     {
         fdScriptWait(30);
         fdActorStartRepeatedMotion(ACTOR_SECOND_LEMURIAN, 3);
-        fdEffectSetAttached(ACTOR_SECOND_LEMURIAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdEffectSetAttached(ACTOR_SECOND_LEMURIAN,
+                            ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
         // "That's quite something! Who are you, that you could defeat that..."
         fdScriptShowMessageThenWait(ACTOR_SECOND_LEMURIAN, 0, 10);
@@ -521,7 +558,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     {
         fdScriptWait(40);
         fdActorStartRepeatedMotion(ACTOR_SECOND_LEMURIAN, 3);
-        fdEffectSetAttached(ACTOR_SECOND_LEMURIAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdEffectSetAttached(ACTOR_SECOND_LEMURIAN,
+                            ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
         FieldStateWork->msg++;
         // "But clearly, you are here, and the beast is gone..."
@@ -531,7 +569,8 @@ void scAncientLemuriaMeetTheLemurians(void)
         fdScriptWait(10);
     }
     fdActorShowEmote(ACTOR_LEMURIAN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
-    // "If you are strong enough to defeat Poseidon, you are too dangerous to..."
+    // "If you are strong enough to defeat Poseidon, you are too dangerous
+    // to..."
     fdScriptShowMessageThenWait(ACTOR_LEMURIAN, 0, 10);
     fdActorShowEmote(ACTOR_SECOND_LEMURIAN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "The king's orders are clear! We cannot grant you entry."
@@ -541,7 +580,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "King? Who is your king?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_LEMURIAN, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_LEMURIAN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
@@ -562,7 +602,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdScriptShowMessageThenWait(ACTOR_SECOND_LEMURIAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LEMURIAN, ANIM_NOD);
     fdScriptWait(10);
-    // "King Hydros has decreed that Lemuria must be kept safe from dangerous..."
+    // "King Hydros has decreed that Lemuria must be kept safe from
+    // dangerous..."
     fdScriptShowMessageThenWait(ACTOR_LEMURIAN, 0, 10);
     fdActorPlaceOnActor(ACTOR_PIERS, ACTOR_FELIX);
     fdActorGetById(ACTOR_PIERS)->scaleX = 0;
@@ -580,12 +621,14 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_LEMURIAN, FACING_SOUTH_SOUTHWEST, 0);
     fdActorShowEmote(ACTOR_LEMURIAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorShowEmote(ACTOR_SECOND_LEMURIAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+    fdActorShowEmote(
+        ACTOR_SECOND_LEMURIAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Piers!"
     fdMessageShowAtActor(ACTOR_LEMURIAN, 0);
     fdScriptWait(20);
     // "Piers!"
-    fdScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_SECOND_LEMURIAN, 0, 0);
+    fdScriptShowMessageThenWait(
+        SPEAKER_WINDOW_BELOW | ACTOR_SECOND_LEMURIAN, 0, 0);
     mnMessageCloseFinishedWindows();
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_SMILE, 40);
@@ -620,7 +663,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
     fdScriptWait(25);
     fdActorStartRepeatedMotion(ACTOR_LEMURIAN, 3);
-    fdActorSetAttachedEffect(ACTOR_LEMURIAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_LEMURIAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_SECOND_LEMURIAN, 3);
     fdActorSetAttachedEffect(ACTOR_SECOND_LEMURIAN,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -654,7 +698,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "So, you people really take your kings seriously, don't you?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorJump(ACTOR_LEMURIAN, 6, 15);
     fdActorJump(ACTOR_LEMURIAN, 6, 23);
     fdActorShowEmote(ACTOR_LEMURIAN, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
@@ -665,20 +710,23 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdActorJump(ACTOR_KRADEN, 6, 23);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     // "Pup? I must be twice your age! Who are you calling "pup"?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorShowEmote(ACTOR_SECOND_LEMURIAN, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "You wish to see Lemuria, and yet you know so little of us! I am far..."
     fdScriptShowMessageThenWait(ACTOR_SECOND_LEMURIAN, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Pah! Older than me?! Inconceivable!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirectionById(ACTOR_PIERS, FACING_SOUTHEAST, 0);
     fdScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_SHAKE_HEAD);
     // "Er... Actually, Kraden, these two are perhaps older than all of you..."
     fdScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_KRADEN, 3);
-    fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_KRADEN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(50);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
     fdScriptWait(10);
@@ -686,7 +734,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Ah... Well... I suppose I recall something of that sort or another..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, -16);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirectionById(ACTOR_PIERS, FACING_EAST, 0);
@@ -694,7 +743,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     fdScriptWait(10);
     // "But perhaps I was rude, and I hope you accept my apology..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LEMURIAN, ANIM_NOD);
     fdScriptWait(10);
     // "Well, just so long as we're clear on that."
@@ -703,7 +753,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_SECOND_LEMURIAN, FACING_WEST, 0);
     fdScriptWait(20);
-    // "But if your fighting is as skilled as your wordplay, then perhaps you..."
+    // "But if your fighting is as skilled as your wordplay, then perhaps
+    // you..."
     fdScriptShowMessageThenWait(ACTOR_SECOND_LEMURIAN, 0, 10);
     fdActorFaceDirectionById(ACTOR_LEMURIAN, FACING_EAST, 0);
     fdScriptWait(20);
@@ -745,13 +796,15 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(10);
     // "How long do you think we'll be waiting?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirectionById(ACTOR_PIERS, FACING_EAST, 0);
     fdScriptWait(20);
     // "Good point. Time means little to most Lemurians. Mere moments to us..."
     fdScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_LEMURIAN, 3);
-    fdActorSetAttachedEffect(ACTOR_LEMURIAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_LEMURIAN,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_SECOND_LEMURIAN, 3);
     fdActorSetAttachedEffect(ACTOR_SECOND_LEMURIAN,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -769,7 +822,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 55);
-    fdActorShowEmote(ACTOR_SECOND_LEMURIAN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
+    fdActorShowEmote(
+        ACTOR_SECOND_LEMURIAN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "King Hydros instructed us to be kind to the elderly at all times."
     fdScriptShowMessageThenWait(ACTOR_SECOND_LEMURIAN, 0, 10);
     fdActorFaceDirectionById(ACTOR_LEMURIAN, FACING_EAST, 0);
@@ -807,7 +861,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_LEMURIAN, ANIM_NOD);
     fdScriptWait(10);
-    // "Then we place our trust in each of you. You may enter. But...don't do..."
+    // "Then we place our trust in each of you. You may enter. But...don't
+    // do..."
     fdScriptShowMessageThenWait(ACTOR_LEMURIAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_SECOND_LEMURIAN, ANIM_NOD);
     fdScriptWait(10);
@@ -827,21 +882,27 @@ void scAncientLemuriaMeetTheLemurians(void)
             fdScriptWait(30);
             fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
             fdScriptWait(10);
-            // "Ooo! Ooo! Finally! What could be waiting for me in Lemuria? I..."
-            fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+            // "Ooo! Ooo! Finally! What could be waiting for me in Lemuria?
+            // I..."
+            fdScriptShowMessageThenWait(
+                SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
             FieldStateWork->msg++;
         }
         else
         {
             fdScriptWait(35);
             fdActorShowEmote(ACTOR_LEMURIAN, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
-            fdActorShowEmote(ACTOR_SECOND_LEMURIAN, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
+            fdActorShowEmote(
+                ACTOR_SECOND_LEMURIAN, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
             fdActorFaceDirectionById(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
             fdScriptWait(30);
-            fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
+            fdActorShowEmote(
+                ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
             FieldStateWork->msg++;
-            // "We've come a long way to see Lemuria. I won't have anything ruin..."
-            fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+            // "We've come a long way to see Lemuria. I won't have anything
+            // ruin..."
+            fdScriptShowMessageThenWait(
+                SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
         }
         FieldStateWork->msg += 2;
     }
@@ -852,27 +913,34 @@ void scAncientLemuriaMeetTheLemurians(void)
         {
             fdScriptWait(25);
             fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
-            fdActorFaceDirectionAndRefreshById(ACTOR_PIERS, FACING_SOUTH_SOUTHEAST);
+            fdActorFaceDirectionAndRefreshById(ACTOR_PIERS,
+                                               FACING_SOUTH_SOUTHEAST);
             fdScriptWait(10);
             fdActorShowEmoteById(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
             fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
             fdScriptWait(10);
-            // "But thank you for speaking honestly. Sometimes, you can say the..."
-            fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+            // "But thank you for speaking honestly. Sometimes, you can say
+            // the..."
+            fdScriptShowMessageThenWait(
+                SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
             FieldStateWork->msg++;
         }
         else
         {
             fdScriptWait(35);
             fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
-            fdActorFaceDirectionAndRefreshById(ACTOR_PIERS, FACING_SOUTH_SOUTHEAST);
+            fdActorFaceDirectionAndRefreshById(ACTOR_PIERS,
+                                               FACING_SOUTH_SOUTHEAST);
             fdScriptWait(10);
-            fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 40);
+            fdActorShowEmote(
+                ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 40);
             fdActorJump(ACTOR_KRADEN, 6, 15);
             fdActorJump(ACTOR_KRADEN, 6, 23);
             FieldStateWork->msg++;
-            // "What!? Are you INSANE!? Or maybe you think you're funny? Because..."
-            fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+            // "What!? Are you INSANE!? Or maybe you think you're funny?
+            // Because..."
+            fdScriptShowMessageThenWait(
+                SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
         }
         fdActorFaceDirectionAndRefreshById(ACTOR_PIERS, FACING_NORTH);
         fdScriptWait(10);
@@ -891,7 +959,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdScriptShowMessageThenWait(ACTOR_SECOND_LEMURIAN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_LEMURIAN, 2);
     fdScriptWait(10);
-    // "You must already be aware of this, but you are not permitted to enter..."
+    // "You must already be aware of this, but you are not permitted to
+    // enter..."
     fdScriptShowMessageThenWait(ACTOR_LEMURIAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_SECOND_LEMURIAN, ANIM_SHAKE_HEAD);
     // "If the king were to find out about this, we'd be in big trouble."
@@ -920,7 +989,8 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_WEST, 0);
     fdScriptWait(20);
     // "Is this Hydros really so fearsome?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirectionById(ACTOR_PIERS, FACING_EAST, 0);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
@@ -1010,8 +1080,10 @@ Uint32 SceneExits[] = {
                       LemuriaDock,
                       LEMURIA_DOCK_FROM_ANCIENT_LEMURIA_EAST_A,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        ANCIENT_LEMURIA_TO_LEMURIA, Lemuria, LEMURIA_FROM_ANCIENT_LEMURIA, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANCIENT_LEMURIA_TO_LEMURIA,
+                      Lemuria,
+                      LEMURIA_FROM_ANCIENT_LEMURIA,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(ANCIENT_LEMURIA_TO_NORTHEAST_GATEWAY,
                       AncientLemuria,
                       ANCIENT_LEMURIA_AT_NORTHEAST_GATEWAY,
@@ -1082,7 +1154,9 @@ CUE SceneCues[] = {
     {CUE_STEP,
      METATILE_BEHAVIOR_WAY_TO_DOCK, CONDITION_ALWAYS,
      SCRIPT_REF(scAncientLemuriaHeadForTheDock)},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, ANCIENT_LEMURIA_TO_LEMURIA},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     3, CONDITION_ALWAYS,
+     ANCIENT_LEMURIA_TO_LEMURIA},
     {CUE_EXIT, 4, CONDITION_ALWAYS, ANCIENT_LEMURIA_TO_NORTHEAST_GATEWAY},
     {CUE_STEP,
      METATILE_BEHAVIOR_KEEP_CAMERA_SOUTH, CONDITION_ALWAYS,
@@ -1093,7 +1167,9 @@ CUE SceneCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_EAST),
      METATILE_BEHAVIOR_LEDGE_BY_STATUE_SPOT, CONDITION_ALWAYS,
      SCRIPT_REF(scAncientLemuriaJumpForward)},
-    {CUE_TALK, ACTOR_RIME, CONDITION_ALWAYS, SCRIPT_REF(scAncientLemuriaRimeJoins)},
+    {CUE_TALK,
+     ACTOR_RIME, CONDITION_ALWAYS,
+     SCRIPT_REF(scAncientLemuriaRimeJoins)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_BLUE_STATUE, FLAG_BLUE_STATUE_MOVED,
      (Uint32)(scAncientLemuriaStartMovingStatue)},

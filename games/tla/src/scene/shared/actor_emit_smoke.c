@@ -1,6 +1,7 @@
-// Smoke rising from an actor: every eighth tick a black puff at 0.7 of its size rises from within 4
-// pixels of it, 13 to 32 pixels up, at half a pixel to 0.9 a tick. The energy block smokes so once
-// lightning has struck it (scJupiterLighthouseFlashSky).
+// Smoke rising from an actor: every eighth tick a black puff at 0.7 of its size
+// rises from within 4 pixels of it, 13 to 32 pixels up, at half a pixel to 0.9
+// a tick. The energy block smokes so once lightning has struck it
+// (scJupiterLighthouseFlashSky).
 Sint32 scActorEmitSmoke(ACTOR *actor)
 {
     EFFECT_OPTIONS puff;
@@ -24,7 +25,8 @@ Sint32 scActorEmitSmoke(ACTOR *actor)
                            0,
                            speed,
                            0,
-                           EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY | EFFECT_USE_START_SCALE,
+                           EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY
+                               | EFFECT_USE_START_SCALE,
                            &puff);
     }
     return 0;

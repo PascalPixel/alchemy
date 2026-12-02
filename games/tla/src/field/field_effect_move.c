@@ -3,8 +3,8 @@
 #include "field/field_effect.h"
 #include "field/sprite.h"
 
-// An effect's update function: moves the effect by its velocity, which keeps its speed, grows it at
-// its rates and turns its sprite by its spin.
+// An effect's update function: moves the effect by its velocity, which keeps
+// its speed, grows it at its rates and turns its sprite by its spin.
 void fdEffectUpdateMotionScaleAndSpin(FIELD_OBJECT *object)
 {
     Sint32 x;

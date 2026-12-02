@@ -1,9 +1,9 @@
 #ifndef ALCHEMY_WINDOW_INTERNAL_H
 #define ALCHEMY_WINDOW_INTERNAL_H
 
-// What every part of the window object shares: its includes, edition values, macros and the codes
-// of decoded text. window.c includes it before the parts, and each part includes it too, so that a
-// part read on its own still resolves.
+// What every part of the window object shares: its includes, edition values,
+// macros and the codes of decoded text. window.c includes it before the parts,
+// and each part includes it too, so that a part read on its own still resolves.
 
 #include "ability_ids.h"
 #include "enemy_ids.h"
@@ -30,19 +30,22 @@
 #include "window/text_font.h"
 #include "text/msg_ids.h"
 
-// Writes code at position in the ring of decoded text and steps position on, wrapping at the ring's
-// end.
-#define TEXT_APPEND(entries, position, code)                                                       \
-    ((entries)[position] = (code), (position) = ((position) + 1) & TEXT_BUFFER_MASK)
+// Writes code at position in the ring of decoded text and steps position on,
+// wrapping at the ring's end.
+#define TEXT_APPEND(entries, position, code)                                   \
+    ((entries)[position] = (code),                                             \
+     (position)          = ((position) + 1) & TEXT_BUFFER_MASK)
 
-// The possessives an item's name can take: two in Spanish, four in the other languages.
+// The possessives an item's name can take: two in Spanish, four in the other
+// languages.
 #define ITEM_POSSESSIVE_TEXT_COUNT SPANISH_OR(2, 4)
 
-// What a message's em dash (MESSAGE_EM_DASH) draws before its hyphen. In English it is the font's
-// code 143, a 9-pixel line at the hyphen's height that runs into it as one long dash; German,
-// Spanish, French and Italian write a space, and a space after the hyphen.
-#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH     \
-    || LANGUAGE == LANGUAGE_ITALIAN
+// What a message's em dash (MESSAGE_EM_DASH) draws before its hyphen. In
+// English it is the font's code 143, a 9-pixel line at the hyphen's height that
+// runs into it as one long dash; German, Spanish, French and Italian write a
+// space, and a space after the hyphen.
+#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH                \
+    || LANGUAGE == LANGUAGE_FRENCH || LANGUAGE == LANGUAGE_ITALIAN
 #    define TEXT_EM_DASH_LEAD ' '
 #else
 #    define TEXT_EM_DASH_LEAD 143
@@ -53,27 +56,32 @@
 
 #ifdef MODERN
 // The window code calls these before any declaration of them.
-void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mode);
-void mnWindowClearTextTilesInRect(Sint32 x, Sint32 y, Uint32 width, Uint32 height);
+void mnWindowPutGlyph(
+    WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mode);
+void mnWindowClearTextTilesInRect(Sint32 x,
+                                  Sint32 y,
+                                  Uint32 width,
+                                  Uint32 height);
 #endif
 
 // WIN_STATE owns three messages, each with four line gaps.
-#define MESSAGE_COUNT                3
-#define MESSAGE_LINE_COUNT           4                // lines a page; spacing has one gap each
-#define TEXT_DEFAULT_COLOR           TEXT_COLOR_WHITE // a message's text colour at start
-#define TEXT_DEFAULT_LINE_SPACING    10               // a message's line spacing at start
-#define TEXT_LINE_HEIGHT             15               // pixels per text line in a fitted window
+#define MESSAGE_COUNT      3
+#define MESSAGE_LINE_COUNT 4 // lines a page; spacing has one gap each
+#define TEXT_DEFAULT_COLOR TEXT_COLOR_WHITE // a message's text colour at start
+#define TEXT_DEFAULT_LINE_SPACING 10        // a message's line spacing at start
+#define TEXT_LINE_HEIGHT          15 // pixels per text line in a fitted window
 
 // Window animation lengths.
-#define WINDOW_OPEN_TICKS            8
-#define WINDOW_CLOSE_TICKS           4
+#define WINDOW_OPEN_TICKS         8
+#define WINDOW_CLOSE_TICKS        4
 
-// Scratch capacities are in bytes unless the name says halfwords. mnStringFormatNumber writes 14 of
-// them.
-#define TEXT_NUMBER_BUFFER_SIZE      16
+// Scratch capacities are in bytes unless the name says halfwords.
+// mnStringFormatNumber writes 14 of them.
+#define TEXT_NUMBER_BUFFER_SIZE   16
 // A byte string widened to codes: 255 bytes and the terminator.
 #define TEXT_WIDE_STRING_BUFFER_SIZE 512
-// A name the decoder writes out into a message, decoded first into a buffer of this many halfwords.
+// A name the decoder writes out into a message, decoded first into a buffer of
+// this many halfwords.
 #define MESSAGE_NAME_HALFWORDS       24
 // The message argument table's places.
 #define MESSAGE_ARGUMENT_COUNT       8
@@ -82,75 +90,78 @@ void mnWindowClearTextTilesInRect(Sint32 x, Sint32 y, Uint32 width, Uint32 heigh
 // How long the area's name shows.
 #define AREA_NAME_WINDOW_TICKS       90
 
-// The control codes of decoded message text (WIN_STATE.textBuf). Codes from TEXT_SPACE up are
-// characters.
+// The control codes of decoded message text (WIN_STATE.textBuf). Codes from
+// TEXT_SPACE up are characters.
 enum
 {
-    // The text ends; the window stays open.
-    TEXT_END                       = 0,
-    // Wait for a button, then clear the window for a new page.
-    TEXT_PAGE                      = 1,
-    // Wait for a button, then close the window.
-    TEXT_WAIT_KEY                  = 2,
+    TEXT_END                       = 0,  // The text ends; the window stays
+                                         // open.
+    TEXT_PAGE                      = 1,  // Wait for a button, then clear the
+                                         // window for a new page.
+    TEXT_WAIT_KEY                  = 2,  // Wait for a button, then close the
+                                         // window.
     TEXT_NEWLINE                   = 3,
-    // A 60-tick pause.
-    TEXT_PAUSE_LONG                = 4,
-    // A 20-tick pause a button can cut short.
-    TEXT_PAUSE_SHORT               = 5,
-    // A 120-tick pause a button can cut short.
-    TEXT_PAUSE_LONGEST             = 6,
-    // TEXT_DEFAULT_COLOR, TEXT_STYLE_PLAIN and TEXT_DEFAULT_LINE_SPACING again (the catalogs'
-    // reset_text_style).
-    TEXT_RESET_STYLE               = 7,
-    // The next entry is the text colour.
-    TEXT_COLOR                     = 8,
-    // The next entry is the text style (TXT_STYLE).
-    TEXT_STYLE                     = 9,
-    // The next entry is the line spacing; a glyph sprite sits half of it below its line's top.
-    TEXT_LINE_SPACING              = 10,
-    // XXX (no evidence): what codes 11 and 12 (one operand) and 14 (two) are for, which drawing and
-    // measuring skip with their operands; no message of The Broken Seal uses them and neither
-    // game's decoder names them, so nothing the game shows settles it.
+    TEXT_PAUSE_LONG                = 4,  // A 60-tick pause.
+    TEXT_PAUSE_SHORT               = 5,  // A 20-tick pause a button can cut
+                                         // short.
+    TEXT_PAUSE_LONGEST             = 6,  // A 120-tick pause a button can cut
+                                         // short.
+    TEXT_RESET_STYLE               = 7,  // TEXT_DEFAULT_COLOR, TEXT_STYLE_PLAIN
+                                         // and TEXT_DEFAULT_LINE_SPACING again
+                                         // (the catalogs' reset_text_style).
+    TEXT_COLOR                     = 8,  // The next entry is the text colour.
+    TEXT_STYLE                     = 9,  // The next entry is the text style
+                                         // (TXT_STYLE).
+    TEXT_LINE_SPACING              = 10, // The next entry is the line spacing;
+                                         // a glyph sprite sits half of it below
+                                         // its line's top.
+    // XXX (no evidence): what codes 11 and 12 (one operand) and 14 (two) are
+    // for, which drawing and measuring skip with their operands; no message of
+    // The Broken Seal uses them and neither game's decoder names them, so
+    // nothing the game shows settles it.
     TEXT_UNUSED_11                 = 11,
     TEXT_UNUSED_12                 = 12,
     TEXT_UNUSED_14                 = 14,
-    // The next entry is the window animation to run.
-    TEXT_WINDOW_ANIMATION          = 15,
-    // MESSAGE_ACTOR_NAME as mnMessageDecodeRaw keeps it, unexpanded: the next entry names the unit,
-    // and drawing and measuring skip both.
-    TEXT_ACTOR_NAME                = 17,
-    // The first letters of a unit's name, a stammer, as The Lost Age's decoder writes its
-    // MESSAGE_ACTOR_NAME_START: the next two entries are the unit and how many letters, and drawing
-    // and measuring skip all three, as The Lost Age's do. No message of The Broken Seal uses it.
-    TEXT_ACTOR_NAME_START          = 28,
-    // MESSAGE_ARTICLE_CLASS as mnMessageDecodeRaw keeps it outside Japanese, at the head of an item
-    // or class name: drawing skips it and its class.
-    TEXT_ARTICLE_CLASS             = 29,
-    // Ends the text as TEXT_END does.
-    TEXT_END_ALT                   = 30,
-    // The message runs the codes below it as control codes and draws the rest.
-    TEXT_COMMANDS                  = 31,
+    TEXT_WINDOW_ANIMATION          = 15, // The next entry is the window
+                                         // animation to run.
+    TEXT_ACTOR_NAME                = 17, // MESSAGE_ACTOR_NAME as
+                                         // mnMessageDecodeRaw keeps it,
+                                         // unexpanded: the next entry names the
+                                         // unit, and drawing and measuring skip
+                                         // both.
+    TEXT_ACTOR_NAME_START          = 28, // The first letters of a unit's name,
+                                         // a stammer, as The Lost Age's decoder
+                                         // writes its MESSAGE_ACTOR_NAME_START:
+                                         // the next two entries are the unit
+                                         // and how many letters, and drawing
+                                         // and measuring skip all three, as The
+                                         // Lost Age's do. No message of The
+                                         // Broken Seal uses it.
+    TEXT_ARTICLE_CLASS             = 29, // MESSAGE_ARTICLE_CLASS as
+                                         // mnMessageDecodeRaw keeps it outside
+                                         // Japanese, at the head of an item or
+                                         // class name: drawing skips it and its
+                                         // class.
+    TEXT_END_ALT                   = 30, // Ends the text as TEXT_END does.
+    TEXT_COMMANDS                  = 31, // The message runs the codes below it
+                                         // as control codes and draws the rest.
     TEXT_SPACE                     = 32,
 
-    // Characters the decoder and the measure test by code, as the fonts draw them: the Japanese one
-    // by charmap_ja.tsv, the others by Latin-1 and its CP1252 extension (tools/ags-text).
+    // Characters the decoder and the measure test by code, as the fonts draw
+    // them: the Japanese one by charmap_ja.tsv, the others by Latin-1 and its
+    // CP1252 extension (tools/ags-text).
 
-    // “, outside Japanese.
-    TEXT_OPENING_QUOTE             = 142,
-    // ¡, outside Japanese.
-    TEXT_INVERTED_EXCLAMATION_MARK = 161,
-    // 。
-    TEXT_JAPANESE_FULL_STOP        = 161,
-    // 、
-    TEXT_JAPANESE_COMMA            = 164,
-    // ・
-    TEXT_JAPANESE_MIDDLE_DOT       = 165,
+    TEXT_OPENING_QUOTE             = 142, // “, outside Japanese.
+    TEXT_INVERTED_EXCLAMATION_MARK = 161, // ¡, outside Japanese.
+    TEXT_JAPANESE_FULL_STOP        = 161, // 。
+    TEXT_JAPANESE_COMMA            = 164, // 、
+    TEXT_JAPANESE_MIDDLE_DOT       = 165, // ・
     // ¿, outside Japanese.
     TEXT_INVERTED_QUESTION_MARK    = 191
 };
 
-// The kana mark drawn with a character, in the top two bits of its code (the index into
-// FontMarkGlyphCodes).
+// The kana mark drawn with a character, in the top two bits of its code (the
+// index into FontMarkGlyphCodes).
 #define TEXT_CODE_MARK_SHIFT 14
 #define TEXT_CODE_VOICED     (1 << TEXT_CODE_MARK_SHIFT)
 #define TEXT_CODE_SEMIVOICED (2 << TEXT_CODE_MARK_SHIFT)
@@ -162,8 +173,8 @@ typedef enum SELECTION_ICON_GROUP
     SELECTION_ICON_CHOSEN = 1  // the five icons already chosen; any nonzero
 } SELECTION_ICON_GROUP;
 
-// The style of sprite text (WIN_STATE.outline, set by TEXT_STYLE): its glyphs outlined, or a motion
-// of the glyph sprites (mnGlyphDraw).
+// The style of sprite text (WIN_STATE.outline, set by TEXT_STYLE): its glyphs
+// outlined, or a motion of the glyph sprites (mnGlyphDraw).
 typedef enum TXT_STYLE
 {
     TEXT_STYLE_PLAIN    = 0,
@@ -174,38 +185,44 @@ typedef enum TXT_STYLE
     TEXT_STYLE_SPIN     = 5  // WINDOW_SPRITE_MOTION_SPIN, a pixel wider too
 } TXT_STYLE;
 
-// Outside Japanese, two narrow characters whose glyphs come to this many pixels at most are drawn
-// together in one 16-pixel cell (mnMessageType, mnTextDrawWideStringAtOffset).
+// Outside Japanese, two narrow characters whose glyphs come to this many pixels
+// at most are drawn together in one 16-pixel cell (mnMessageType,
+// mnTextDrawWideStringAtOffset).
 #define GLYPH_PAIR_WIDTH_MAX          15
-// As GLYPH_PAIR_WIDTH_MAX, in Spanish, in the outlined style, which widens each glyph by one.
+// As GLYPH_PAIR_WIDTH_MAX, in Spanish, in the outlined style, which widens each
+// glyph by one.
 #define GLYPH_PAIR_OUTLINED_WIDTH_MAX 14
 
-// The window animation a message can start (TEXT_WINDOW_ANIMATION): the window's frame grows by a
-// tile and its text sprites pulse, for the message's countdown.
+// The window animation a message can start (TEXT_WINDOW_ANIMATION): the
+// window's frame grows by a tile and its text sprites pulse, for the message's
+// countdown.
 #define WINDOW_ANIMATION_SWELL        4
 
-// A window's WINDOW.state while a message types into it, and once its text has ended.
+// A window's WINDOW.state while a message types into it, and once its text has
+// ended.
 enum
 {
     WINDOW_TYPING = 0,
     WINDOW_TYPED  = 1,
 };
 
-// The pixels between a battle message's lines: the first line is 10 pixels down its canvas, the
-// second this far below it, and the text then scrolls up a line at a time.
+// The pixels between a battle message's lines: the first line is 10 pixels down
+// its canvas, the second this far below it, and the text then scrolls up a line
+// at a time.
 #define BATTLE_MESSAGE_LINE_HEIGHT 13
 
 // How mnWindowFitOnScreen sizes a window (its flags).
 enum
 {
-    // Measure every page and take the widest and tallest (mnTextMeasureAllPages) rather than the
-    // first page alone.
-    WINDOW_FIT_ALL_PAGES  = 1,
-    // Take the width and height given, in tiles, instead of measuring.
-    WINDOW_FIT_GIVEN_SIZE = 2,
+    WINDOW_FIT_ALL_PAGES  = 1, // Measure every page and take the widest and
+                               // tallest (mnTextMeasureAllPages) rather than
+                               // the first page alone.
+    WINDOW_FIT_GIVEN_SIZE = 2, // Take the width and height given, in tiles,
+                               // instead of measuring.
 };
 
-// The icon frames of IconBasePointerTable (graphics/ui/marks.s) an icon is drawn over.
+// The icon frames of IconBasePointerTable (graphics/ui/marks.s) an icon is
+// drawn over.
 typedef enum ICON_FRAME
 {
     ICON_FRAME_COMMAND     = 0,
@@ -224,15 +241,16 @@ typedef enum ICON_MARK
 // IconDigitPointers' first tens digit, 1: the digits 0 to 9 come before it.
 #define ICON_DIGIT_TENS_FIRST 10
 
-// A sprite cell's affine field (OAM attribute 0's bits 8 and 9) and its shape field, as the window
-// and selection sprites set them.
+// A sprite cell's affine field (OAM attribute 0's bits 8 and 9) and its shape
+// field, as the window and selection sprites set them.
 enum
 {
     SPRITE_AFFINE_OFF         = 0,
     SPRITE_AFFINE_ON          = 1,
-    // Affine in a box twice its size: the sprite stands 8 pixels up and left of its plain place for
-    // a 16x16 sprite, 16 for a 32x32 one.
-    SPRITE_AFFINE_DOUBLE_SIZE = 3,
+    SPRITE_AFFINE_DOUBLE_SIZE = 3, // Affine in a box twice its size: the sprite
+                                   // stands 8 pixels up and left of its plain
+                                   // place for a 16x16 sprite, 16 for a 32x32
+                                   // one.
 };
 
 enum
@@ -242,13 +260,14 @@ enum
     SPRITE_SHAPE_TALL   = 2, // size 0 is 8x16
 };
 
-// HEAP_SLOT_ICON_TRANSFER's pointer, kept in IWRAM (system/iwram.s, after WindowStateWork and
-// PartyStatusState): the glyph transfer buffer icons are built in. Each icon builder allocates the
-// slot for its build and frees it after.
+// HEAP_SLOT_ICON_TRANSFER's pointer, kept in IWRAM (system/iwram.s, after
+// WindowStateWork and PartyStatusState): the glyph transfer buffer icons are
+// built in. Each icon builder allocates the slot for its build and frees it
+// after.
 #define GlyphState (*(ICON_TRANSFER **)&HeapSlots[HEAP_SLOT_ICON_TRANSFER])
 
-// Each message context bank's Huffman models and their offsets, which the message catalog built
-// from games/tbs/text defines.
+// Each message context bank's Huffman models and their offsets, which the
+// message catalog built from games/tbs/text defines.
 extern const void *const TextMessageContexts[][2];
 
 #endif

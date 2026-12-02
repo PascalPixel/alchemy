@@ -1,15 +1,18 @@
-// Air's Rock, the great purple rock in the desert south of Yampi, climbed from outside over three
-// screens before the way inside opens.
+// Air's Rock, the great purple rock in the desert south of Yampi, climbed from
+// outside over three screens before the way inside opens.
 //
-// On the first, where the party arrives, Felix casts Whirlwind on the Wind Stones to blow away the
-// barriers of sand and rock on the paths, then on the huge twister-shaped rock at the foot of the
-// cliff, whose great whirlwind blows the mud off the wall above it so that it can be climbed. The
-// second is the cliff: statues breathe little whirlwinds that carry Felix along and up it, pillars
-// pushed or moved over gaps close them, a puddle Frost turns into a pillar, and a golden door low
-// on the cliff leads into the rock's great hall. The third holds the ledges below the fog, where
-// the party climbs down level by level and rides the statues' whirlwinds back up, the fog Whirlwind
-// lifts from the wall above, and the top, where Whirlwind on the last twister rock calls down
-// lightning on a pile of rocks and opens the way in (airs_rock_inside.c).
+// On the first, where the party arrives, Felix casts Whirlwind on the Wind
+// Stones to blow away the barriers of sand and rock on the paths, then on the
+// huge twister-shaped rock at the foot of the cliff, whose great whirlwind
+// blows the mud off the wall above it so that it can be climbed. The second is
+// the cliff: statues breathe little whirlwinds that carry Felix along and up
+// it, pillars pushed or moved over gaps close them, a puddle Frost turns into a
+// pillar, and a golden door low on the cliff leads into the rock's great hall.
+// The third holds the ledges below the fog, where the party climbs down level
+// by level and rides the statues' whirlwinds back up, the fog Whirlwind lifts
+// from the wall above, and the top, where Whirlwind on the last twister rock
+// calls down lightning on a pile of rocks and opens the way in
+// (airs_rock_inside.c).
 
 #include "field/field_engine.h"
 #include "field/script_inline.h"
@@ -22,8 +25,8 @@
 #include "game/game.h"
 #include "field/call.h"
 
-// Set once the first of the cliff's pillars has dropped into its gap, by the golden door, metatile
-// (16, 43).
+// Set once the first of the cliff's pillars has dropped into its gap, by the
+// golden door, metatile (16, 43).
 #define FLAG_AIRS_ROCK_PILLAR_PLACED_FIRST  0x85f
 // As FLAG_AIRS_ROCK_PILLAR_PLACED_FIRST, the second, metatile (45, 45).
 #define FLAG_AIRS_ROCK_PILLAR_PLACED_SECOND 0x860
@@ -33,41 +36,47 @@
 #define FLAG_AIRS_ROCK_PILLAR_PLACED_FOURTH 0x862
 // As FLAG_AIRS_ROCK_PILLAR_PLACED_FIRST, the fifth, metatile (49, 18).
 #define FLAG_AIRS_ROCK_PILLAR_PLACED_FIFTH  0x887
-// Set once Move has pushed the pillar in the fog into its gap (scAirsRockMoveThirdPillar).
+// Set once Move has pushed the pillar in the fog into its gap
+// (scAirsRockMoveThirdPillar).
 #define FLAG_AIRS_ROCK_THIRD_PILLAR_MOVED   0x879
 
-// Set while the left and the right of the two pillars on the ledges below the fog stand moved one
-// metatile west (scAirsRockMoveFirstPillar, scAirsRockMoveSecondPillar), so that they stand there
-// when the party comes back.
+// Set while the left and the right of the two pillars on the ledges below the
+// fog stand moved one metatile west (scAirsRockMoveFirstPillar,
+// scAirsRockMoveSecondPillar), so that they stand there when the party comes
+// back.
 #define FLAG_FIRST_PILLAR_MOVED_WEST        FLAG_AREA_TEMP(0x10)
 #define FLAG_SECOND_PILLAR_MOVED_WEST       FLAG_AREA_TEMP(0x11)
 // Set while Frost holds the cliff's puddle frozen into a pillar.
 #define FLAG_PUDDLE_FROZEN                  FLAG_SCENE_TEMP(0x00)
 
-// Story flags: the eight barriers the Wind Stones' gusts blow away, in the order of
-// AirsRockGustTargets, then the mud blown from the wall, the fog cleared and the way to the top
-// opened.
+// Story flags: the eight barriers the Wind Stones' gusts blow away, in the
+// order of AirsRockGustTargets, then the mud blown from the wall, the fog
+// cleared and the way to the top opened.
 #define FLAG_AIRS_ROCK_FIRST_BARRIER_BLOWN  0x850
 #define FLAG_AIRS_ROCK_WALL_CLEARED         0x858
 #define FLAG_AIRS_ROCK_FOG_CLEARED          0x87a
 #define FLAG_AIRS_ROCK_TOP_OPENED           0x87b
 
-// What these rooms mark as the collision code (METATILE_CODE) of a metatile on the second layer.
+// What these rooms mark as the collision code (METATILE_CODE) of a metatile on
+// the second layer.
 typedef enum AIRS_ROCK_METATILE_MARK
 {
-    // A barrier a gust blows away is marked this plus its kind, a row of AirsRockGustTargets; the
-    // metatile beyond it holds the barrier's number plus one, which picks its flag.
-    METATILE_MARK_FIRST_GUST_TARGET = 30,
-    // A statue's whirlwind fades here.
-    METATILE_MARK_WHIRLWIND_END     = 212,
-    // A gust stops here with nothing to blow, and a whirlwind's rider cannot land here.
+    METATILE_MARK_FIRST_GUST_TARGET = 30,  // A barrier a gust blows away is
+                                           // marked this plus its kind, a row
+                                           // of AirsRockGustTargets; the
+                                           // metatile beyond it holds the
+                                           // barrier's number plus one, which
+                                           // picks its flag.
+    METATILE_MARK_WHIRLWIND_END     = 212, // A statue's whirlwind fades here.
+    // A gust stops here with nothing to blow, and a whirlwind's rider cannot
+    // land here.
     METATILE_MARK_BLOCKED           = 255
 } AIRS_ROCK_METATILE_MARK;
 
-// The kinds of barrier a gust sweeps away, each a row of AirsRockGustTargets, by the way the gust
-// crosses it: a bank of sand across an east-west path the gust blows north or south through a
-// metatile at a time, or a mound across a north-south path it blows west through a column at a
-// time.
+// The kinds of barrier a gust sweeps away, each a row of AirsRockGustTargets,
+// by the way the gust crosses it: a bank of sand across an east-west path the
+// gust blows north or south through a metatile at a time, or a mound across a
+// north-south path it blows west through a column at a time.
 typedef enum AIRS_ROCK_GUST_BARRIER
 {
     GUST_BARRIER_BLOWN_NORTH = 0,
@@ -75,22 +84,25 @@ typedef enum AIRS_ROCK_GUST_BARRIER
     GUST_BARRIER_BLOWN_WEST
 } AIRS_ROCK_GUST_BARRIER;
 
-// Clears a barrier a gust blew away on an earlier visit: a mound three metatiles wide or a bank
-// three metatiles tall, (x, z) its north-west metatile.
-#define CLEAR_SAND_MOUND(x, z)                                                                     \
-    (fdMapGridCopyMetatilesTo(64, 0, (x) + 64, (z) - 1, 3, 3),                                     \
-     fdMapGridCopyMetatileAttributes(64, 0, 3, 2, (x) + 64, z),                                    \
+// Clears a barrier a gust blew away on an earlier visit: a mound three
+// metatiles wide or a bank three metatiles tall, (x, z) its north-west
+// metatile.
+#define CLEAR_SAND_MOUND(x, z)                                                 \
+    (fdMapGridCopyMetatilesTo(64, 0, (x) + 64, (z) - 1, 3, 3),                 \
+     fdMapGridCopyMetatileAttributes(64, 0, 3, 2, (x) + 64, z),                \
      fdMapGridCopyMetatileAttributes(64, 0, 3, 2, x, z))
-#define CLEAR_SAND_BANK(x, z)                                                                      \
-    (fdMapGridCopyMetatilesTo(64, 0, (x) + 64, (z) - 1, 1, 4),                                     \
-     fdMapGridCopyMetatileAttributes(64, 0, 1, 3, (x) + 64, z),                                    \
+#define CLEAR_SAND_BANK(x, z)                                                  \
+    (fdMapGridCopyMetatilesTo(64, 0, (x) + 64, (z) - 1, 1, 4),                 \
+     fdMapGridCopyMetatileAttributes(64, 0, 1, 3, (x) + 64, z),                \
      fdMapGridCopyMetatileAttributes(64, 0, 1, 3, x, z))
 
 // The entrance, numbering AirsRockEntrancePlacements.
 typedef enum AIRS_ROCK_ENTRANCE_ACTOR_ID
 {
-    // The huge twister-shaped rock Whirlwind clears the wall's mud with.
-    ACTOR_TWISTER_ROCK_BY_THE_WALL = ACTOR_FIRST_PLACED,
+    ACTOR_TWISTER_ROCK_BY_THE_WALL = ACTOR_FIRST_PLACED, // The huge
+                                                         // twister-shaped rock
+                                                         // Whirlwind clears the
+                                                         // wall's mud with.
     // The five Wind Stones, whose gusts Whirlwind strengthens.
     ACTOR_WIND_STONE_A,
     ACTOR_WIND_STONE_B,
@@ -107,9 +119,9 @@ typedef enum AIRS_ROCK_CLIFF_ACTOR_ID
     ACTOR_SECOND_SLOPE_STATUE,
     ACTOR_THIRD_SLOPE_STATUE,
     ACTOR_FOURTH_SLOPE_STATUE,
-    // The pillars that drop into the cliff's gaps, each with its FLAG_AIRS_ROCK_PILLAR_PLACED_
-    // flag.
-    ACTOR_FIRST_LEDGE_PILLAR,
+    ACTOR_FIRST_LEDGE_PILLAR, // The pillars that drop into the cliff's gaps,
+                              // each with its FLAG_AIRS_ROCK_PILLAR_PLACED_
+                              // flag.
     ACTOR_SECOND_LEDGE_PILLAR,
     // The puddle Frost freezes into a pillar.
     ACTOR_PUDDLE,
@@ -120,61 +132,65 @@ typedef enum AIRS_ROCK_CLIFF_ACTOR_ID
     ACTOR_SECOND_CLIFF_STATUE,
     ACTOR_THIRD_CLIFF_STATUE,
     ACTOR_FOURTH_CLIFF_STATUE,
-    // The statue exhaling little whirlwinds to the left.
-    ACTOR_BREATHING_STATUE,
+    ACTOR_BREATHING_STATUE, // The statue exhaling little whirlwinds to the
+                            // left.
     ACTOR_FIFTH_LEDGE_PILLAR
 } AIRS_ROCK_CLIFF_ACTOR_ID;
 
 // The summit, numbering AirsRockSummitPlacements.
 typedef enum AIRS_ROCK_SUMMIT_ACTOR_ID
 {
-    // The statues whose whirlwinds carry the party up the cliff.
-    ACTOR_FIRST_BREATHING_STATUE = ACTOR_FIRST_PLACED,
+    ACTOR_FIRST_BREATHING_STATUE = ACTOR_FIRST_PLACED, // The statues whose
+                                                       // whirlwinds carry the
+                                                       // party up the cliff.
     ACTOR_SECOND_BREATHING_STATUE,
-    // The left and right of the two pillars on the ledges below the fog.
-    ACTOR_FIRST_PILLAR,
+    ACTOR_FIRST_PILLAR,                                // The left and right of
+                                                       // the two pillars on the
+                                                       // ledges below the fog.
     ACTOR_SECOND_PILLAR,
-    // The twister rock whose whirlwind clears the fog.
-    ACTOR_TWISTER_ROCK_IN_THE_FOG,
+    ACTOR_TWISTER_ROCK_IN_THE_FOG,                     // The twister rock whose
+                                                       // whirlwind clears the
+                                                       // fog.
     ACTOR_THIRD_PILLAR,
-    // The twister rock whose whirlwind opens the way to the top.
-    ACTOR_TWISTER_ROCK_AT_THE_TOP
+    ACTOR_TWISTER_ROCK_AT_THE_TOP                      // The twister rock whose
+                                                       // whirlwind opens the
+                                                       // way to the top.
 } AIRS_ROCK_SUMMIT_ACTOR_ID;
 
-// The slopes' own ways in, where the leader climbs between the lower slopes and the cliff above
-// them.
+// The slopes' own ways in, where the leader climbs between the lower slopes and
+// the cliff above them.
 typedef enum AIRS_ROCK_CLIFF_ENTRANCE
 {
-    // At the top of the lower slopes' wall, climbing down from the cliff.
-    ENTRANCE_DOWN_FROM_THE_CLIFF_WEST = 5,
+    ENTRANCE_DOWN_FROM_THE_CLIFF_WEST = 5, // At the top of the lower slopes'
+                                           // wall, climbing down from the
+                                           // cliff.
     ENTRANCE_DOWN_FROM_THE_CLIFF_EAST,
-    // At the foot of the cliff, climbing up from the lower slopes.
-    ENTRANCE_UP_THE_CLIFF_WEST = 10,
+    ENTRANCE_UP_THE_CLIFF_WEST = 10,       // At the foot of the cliff, climbing
+                                           // up from the lower slopes.
     ENTRANCE_UP_THE_CLIFF_EAST
 } AIRS_ROCK_CLIFF_ENTRANCE;
 
-// The summit's own ways in: off its ledges onto the paths west of them and back, and up and down
-// its wall into and out of the fog.
+// The summit's own ways in: off its ledges onto the paths west of them and
+// back, and up and down its wall into and out of the fog.
 typedef enum AIRS_ROCK_SUMMIT_ENTRANCE
 {
-    // On the ledges, back from the lower and the upper path.
-    ENTRANCE_LEDGES_FROM_LOWER_PATH = 2,
+    ENTRANCE_LEDGES_FROM_LOWER_PATH = 2, // On the ledges, back from the lower
+                                         // and the upper path.
     ENTRANCE_LEDGES_FROM_UPPER_PATH,
-    // On the paths, from the ledges.
-    ENTRANCE_LOWER_PATH,
+    ENTRANCE_LOWER_PATH,                 // On the paths, from the ledges.
     ENTRANCE_UPPER_PATH,
-    // On the wall below the fog, climbing down out of it.
-    ENTRANCE_BELOW_THE_FOG_WEST,
+    ENTRANCE_BELOW_THE_FOG_WEST,         // On the wall below the fog, climbing
+                                         // down out of it.
     ENTRANCE_BELOW_THE_FOG_EAST,
-    // On the wall in the fog, climbing up into it; while the fog lasts, the top of the wall leads
-    // back here.
-    ENTRANCE_INTO_THE_FOG_WEST,
+    ENTRANCE_INTO_THE_FOG_WEST,          // On the wall in the fog, climbing up
+                                         // into it; while the fog lasts, the
+                                         // top of the wall leads back here.
     ENTRANCE_INTO_THE_FOG_EAST,
-    // At the top of the wall in the fog, climbing down from above it.
-    ENTRANCE_DOWN_INTO_THE_FOG_WEST,
+    ENTRANCE_DOWN_INTO_THE_FOG_WEST,     // At the top of the wall in the fog,
+                                         // climbing down from above it.
     ENTRANCE_DOWN_INTO_THE_FOG_EAST,
-    // On the wall above the fog, climbing up out of it once it is cleared.
-    ENTRANCE_ABOVE_THE_FOG_WEST,
+    ENTRANCE_ABOVE_THE_FOG_WEST,         // On the wall above the fog, climbing
+                                         // up out of it once it is cleared.
     ENTRANCE_ABOVE_THE_FOG_EAST,
     // Unused: no exit leads here. The way to the top opens at once
     // (scAirsRockWhirlwindOpensTheTop).
@@ -207,8 +223,8 @@ Sint32 scAirsRockClearScriptedActorSpriteFlags(Sint32 actorId)
 
 #include "shared/blocks_mark_metatiles.c"
 
-// Frees the metatiles ahead of and behind a block that scBlocksMarkMetatiles blocked, and clears
-// its mark.
+// Frees the metatiles ahead of and behind a block that scBlocksMarkMetatiles
+// blocked, and clears its mark.
 void scBlocksUnmarkMetatiles(ACTOR *block)
 {
     MAP_STATE *map;
@@ -218,17 +234,17 @@ void scBlocksUnmarkMetatiles(ACTOR *block)
         map = RamHeapSlots->mapGrid;
         if (map != NULL)
         {
-            MAP_METATILE **metatiles  = &map->layers[2].metatiles;
-            MAP_METATILE  *metatile   = *metatiles;
-            Sint32         x          = FIELD_METATILE(block->x.fixed);
-            Sint32         row        = FIELD_METATILE(block->z.fixed - block->y.fixed);
+            MAP_METATILE **metatiles = &map->layers[2].metatiles;
+            MAP_METATILE  *metatile  = *metatiles;
+            Sint32         x         = FIELD_METATILE(block->x.fixed);
+            Sint32 row  = FIELD_METATILE(block->z.fixed - block->y.fixed);
 
-            metatile                 += x + ((row + 1) << 7);
-            metatile->collisionCode   = 0;
-            metatile                  = *metatiles;
-            metatile                 += x + ((row - 1) << 7);
-            metatile->collisionCode   = 0;
-            block->sceneByte          = 0;
+            metatile   += x + ((row + 1) << 7);
+            metatile->collisionCode  = 0;
+            metatile                 = *metatiles;
+            metatile                += x + ((row - 1) << 7);
+            metatile->collisionCode  = 0;
+            block->sceneByte         = 0;
         }
     }
 }
@@ -267,21 +283,21 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return AirsRockSummitPlacements;
 }
 
-// Felix reads a Wind Stone on the first screen: "Beware the Wind Stones." and its warning that the
-// stones magnify the wind.
+// Felix reads a Wind Stone on the first screen: "Beware the Wind Stones." and
+// its warning that the stones magnify the wind.
 void scAirsRockExamineWindStone(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    // "Beware the Wind Stones." "The stones magnify the power of the wind. Use caution when
-    // approaching Air's Rock."
+    // "Beware the Wind Stones." "The stones magnify the power of the wind. Use
+    // caution when approaching Air's Rock."
     mnMessageShowCentered((Sint32)MsgFieldWindStoneWarning, 1);
     fdScriptEnd();
 }
 
-// Felix walks north into the golden door low on the cliff, beside the first pillar's gap (metatile
-// (19, 43)): the door slides open, he walks in and the screen wipes to the great hall inside Air's
-// Rock.
+// Felix walks north into the golden door low on the cliff, beside the first
+// pillar's gap (metatile (19, 43)): the door slides open, he walks in and the
+// screen wipes to the great hall inside Air's Rock.
 void scAirsRockEnterTheRock(void)
 {
     fdScriptStart();
@@ -301,9 +317,10 @@ void scAirsRockEnterTheRock(void)
     fdScriptEnd();
 }
 
-// Felix casts Move on the left of the two pillars on the ledges below the fog. Nothing more happens
-// on screen than the move itself; the game remembers whether it now stands one metatile west of
-// where it started (column 31), so that it is still there when the party comes back.
+// Felix casts Move on the left of the two pillars on the ledges below the fog.
+// Nothing more happens on screen than the move itself; the game remembers
+// whether it now stands one metatile west of where it started (column 31), so
+// that it is still there when the party comes back.
 void scAirsRockMoveFirstPillar(void)
 {
     ACTOR *actor;
@@ -322,15 +339,18 @@ void scAirsRockMoveFirstPillar(void)
     fdScriptEnd();
 }
 
-// Felix casts Move on the right of the two pillars on the ledges below the fog, from across the gap
-// east of them. With the left pillar moved one metatile west, the hand pulls this one west beside
-// it, and the metatile where it stood, (33, 54), is open to walk on: Felix jumps the gap west onto
-// it, and stepping south off it he drops to the ledge below (scAirsRockDropOffLedge), where a
-// whirlwind carries him up past the pillars' ledge to a ledge above (scAirsRockRideWhirlwind). The
-// game remembers the pillar there; anywhere else that metatile stays closed.
+// Felix casts Move on the right of the two pillars on the ledges below the fog,
+// from across the gap east of them. With the left pillar moved one metatile
+// west, the hand pulls this one west beside it, and the metatile where it
+// stood, (33, 54), is open to walk on: Felix jumps the gap west onto it, and
+// stepping south off it he drops to the ledge below (scAirsRockDropOffLedge),
+// where a whirlwind carries him up past the pillars' ledge to a ledge above
+// (scAirsRockRideWhirlwind). The game remembers the pillar there; anywhere else
+// that metatile stays closed.
 //
 // The ledge's metatile is changed in the copy of it kept for the level it is on
-// (scAirsRockSetLedgeMetatilesByLevel) and, while Felix stands on that level, in the map itself.
+// (scAirsRockSetLedgeMetatilesByLevel) and, while Felix stands on that level,
+// in the map itself.
 void scAirsRockMoveSecondPillar(void)
 {
     ACTOR *actor;
@@ -351,7 +371,8 @@ void scAirsRockMoveSecondPillar(void)
     else
     {
         fdScriptClearFlag(FLAG_SECOND_PILLAR_MOVED_WEST);
-        value = METATILE_ATTRIBUTES(METATILE_MARK_BLOCKED, value & METATILE_ATTRIBUTE_BITS);
+        value = METATILE_ATTRIBUTES(METATILE_MARK_BLOCKED,
+                                    value & METATILE_ATTRIBUTE_BITS);
         scMapMetatileSetAttributes(4, 70, 67, value);
         scMapMetatileSetAttributes(2, 33, 54, value);
     }
@@ -361,8 +382,9 @@ void scAirsRockMoveSecondPillar(void)
     fdScriptEnd();
 }
 
-// Felix casts Move on the pillar in the fog: pushed one metatile east into the gap (metatile (11,
-// 17)), it stays there for good, a way across the gap and a shortcut back.
+// Felix casts Move on the pillar in the fog: pushed one metatile east into the
+// gap (metatile (11, 17)), it stays there for good, a way across the gap and a
+// shortcut back.
 void scAirsRockMoveThirdPillar(void)
 {
     ACTOR *actor;
@@ -377,9 +399,10 @@ void scAirsRockMoveThirdPillar(void)
     fdScriptEnd();
 }
 
-// Felix walks south off the edge of the ledges below the fog, in front of the two pillars (metatile
-// (33, 55), on the second level): he hops over the edge, lowers himself a little way down the rock
-// face, lets go and drops to the ledge below.
+// Felix walks south off the edge of the ledges below the fog, in front of the
+// two pillars (metatile (33, 55), on the second level): he hops over the edge,
+// lowers himself a little way down the rock face, lets go and drops to the
+// ledge below.
 void scAirsRockDropOffLedge(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -393,10 +416,12 @@ void scAirsRockDropOffLedge(void)
     fdActorSetSpriteFlags(leader, 0);
     leader->motionFlags |= ACTOR_FALLS;
     leader->velocityY    = toFIXED(4);
-    scFieldActorSetMoveTargetFX(leader, leader->x.fixed, leader->y.fixed, z + toFIXED(12));
+    scFieldActorSetMoveTargetFX(
+        leader, leader->x.fixed, leader->y.fixed, z + toFIXED(12));
     sySynch(6);
     fdScriptPlaySound(SE_FLOOR_SWITCH);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_SOUTH_SOUTHWEST, 0);
     leader->motionFlags = 0;
     for (i = 0; i < 14; i++)
     {
@@ -406,7 +431,8 @@ void scAirsRockDropOffLedge(void)
     }
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     leader->velocityY   = toFIXED(3);
-    scFieldActorSetMoveTargetFX(leader, leader->x.fixed, leader->y.fixed, z + toFIXED(16));
+    scFieldActorSetMoveTargetFX(
+        leader, leader->x.fixed, leader->y.fixed, z + toFIXED(16));
     scFieldActorWaitForMove(leader);
     fdActorSetSpriteFlags(leader, 1);
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
@@ -424,17 +450,19 @@ const CUE *scGetCues(void)
     return AirsRockSummitCues;
 }
 
-// Nothing visible happens of its own as Felix starts casting Whirlwind on a Wind Stone or a twister
-// rock; the game clears what is pending so that the cast can go on to the stone's or rock's own
-// whirlwind (scAirsRockTakeOverWhirlwind).
+// Nothing visible happens of its own as Felix starts casting Whirlwind on a
+// Wind Stone or a twister rock; the game clears what is pending so that the
+// cast can go on to the stone's or rock's own whirlwind
+// (scAirsRockTakeOverWhirlwind).
 void scAirsRockStartWhirlwind(void)
 {
     fdScriptEndLastingPsynergy(0);
 }
 
-// Nothing visible happens of its own as Felix casts Whirlwind on a Wind Stone or a twister rock;
-// the game tells Whirlwind to leave out its usual little whirlwind, so that what follows is the
-// stone's or the rock's own (scAirsRockBlowGust and the rest).
+// Nothing visible happens of its own as Felix casts Whirlwind on a Wind Stone
+// or a twister rock; the game tells Whirlwind to leave out its usual little
+// whirlwind, so that what follows is the stone's or the rock's own
+// (scAirsRockBlowGust and the rest).
 void scAirsRockTakeOverWhirlwind(void)
 {
     ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->sceneVariant = 1;
@@ -445,40 +473,47 @@ extern Sint16 AirsRockGustTargets[][4];
 // The turn a gust's spark makes each tick: a lap every 32 ticks.
 #define GUST_LAP_STEP (TRIG_TURN / 32)
 
-// A gust's spark: circles the centre kept in bounce and sceneWord, a lap every 32 ticks, its radius
-// growing as it rises.
+// A gust's spark: circles the centre kept in bounce and sceneWord, a lap every
+// 32 ticks, its radius growing as it rises.
 void scAirsRockSpiralGust(ACTOR *actor)
 {
-    Sint32 radius    = actor->y.fixed;
-    Sint32 step      = actor->speedLimit;
+    Sint32 radius   = actor->y.fixed;
+    Sint32 step     = actor->speedLimit;
 
-    radius         >>= 1;
-    radius          += toFIXED(16);
-    actor->x.fixed   = actor->bounce + syMulFX(syCos((step & 0xff) * GUST_LAP_STEP), radius);
+    radius        >>= 1;
+    radius         += toFIXED(16);
+    actor->x.fixed =
+        actor->bounce + syMulFX(syCos((step & 0xff) * GUST_LAP_STEP), radius);
     actor->z.fixed =
-        actor->sceneWord + syMulFX(sySin((actor->speedLimit & 0xff) * GUST_LAP_STEP), radius) / 3;
+        actor->sceneWord
+        + syMulFX(sySin((actor->speedLimit & 0xff) * GUST_LAP_STEP), radius)
+              / 3;
     actor->y.fixed += actor->gravity;
     actor->speedLimit++;
 }
 
-// The same circle on a smaller radius, twice as wide, blinking blue every other two ticks.
+// The same circle on a smaller radius, twice as wide, blinking blue every other
+// two ticks.
 void scAirsRockSpiralSpark(ACTOR *actor)
 {
-    Sint32 radius    = actor->y.fixed;
-    Sint32 step      = actor->speedLimit;
+    Sint32 radius   = actor->y.fixed;
+    Sint32 step     = actor->speedLimit;
 
-    radius         >>= 2;
-    radius          += toFIXED(12);
-    actor->x.fixed   = actor->bounce + syMulFX(syCos((step & 0xff) * GUST_LAP_STEP), radius) * 2;
+    radius        >>= 2;
+    radius         += toFIXED(12);
+    actor->x.fixed = actor->bounce
+                   + syMulFX(syCos((step & 0xff) * GUST_LAP_STEP), radius) * 2;
     actor->z.fixed =
-        actor->sceneWord + syMulFX(sySin((actor->speedLimit & 0xff) * GUST_LAP_STEP), radius);
+        actor->sceneWord
+        + syMulFX(sySin((actor->speedLimit & 0xff) * GUST_LAP_STEP), radius);
     actor->y.fixed += actor->gravity;
     actor->speedLimit++;
-    scFieldActorSetSpriteColor(actor, ((TickCount & 2) >> 1) * SPRITE_COLOR_BLUE_TINT);
+    scFieldActorSetSpriteColor(actor,
+                               ((TickCount & 2) >> 1) * SPRITE_COLOR_BLUE_TINT);
 }
 
-// A Whirlwind target's update while the gust gathers: it flickers to the colour mode in sceneCount
-// (a SPR_COL_MODE), at the rate sceneByte sets.
+// A Whirlwind target's update while the gust gathers: it flickers to the colour
+// mode in sceneCount (a SPR_COL_MODE), at the rate sceneByte sets.
 void scAirsRockFlickerTarget(ACTOR *actor)
 {
     Uint32 on = ((TickCount & 3) >> actor->sceneByte) & 1;
@@ -486,18 +521,21 @@ void scAirsRockFlickerTarget(ACTOR *actor)
     scFieldActorSetSpriteColor(actor, (Uint8)(on * actor->sceneCount));
 }
 
-// Felix casts Whirlwind on one of the five Wind Stones on the first screen: a whirlwind rises from
-// the stone, which flickers as it grows, then blows off the way Felix faces, sparkling as it goes.
-// If a barrier of sand or rocks stands in its path it blows it away for good, opening the path;
-// with nothing in its path it fades at the next wall with a whoosh.
+// Felix casts Whirlwind on one of the five Wind Stones on the first screen: a
+// whirlwind rises from the stone, which flickers as it grows, then blows off
+// the way Felix faces, sparkling as it goes. If a barrier of sand or rocks
+// stands in its path it blows it away for good, opening the path; with nothing
+// in its path it fades at the next wall with a whoosh.
 //
-// The gust looks ahead along the second layer for the first metatile with a mark: a wall
-// (METATILE_MARK_BLOCKED) or a barrier (METATILE_MARK_FIRST_GUST_TARGET plus its kind). It travels
-// to that metatile, sweeps a barrier's metatiles away as it blows three metatiles on, and sets the
-// flag counted from FLAG_AIRS_ROCK_FIRST_BARRIER_BLOWN by the metatile beyond it.
+// The gust looks ahead along the second layer for the first metatile with a
+// mark: a wall (METATILE_MARK_BLOCKED) or a barrier
+// (METATILE_MARK_FIRST_GUST_TARGET plus its kind). It travels to that metatile,
+// sweeps a barrier's metatiles away as it blows three metatiles on, and sets
+// the flag counted from FLAG_AIRS_ROCK_FIRST_BARRIER_BLOWN by the metatile
+// beyond it.
 void scAirsRockBlowGust(void)
 {
-    ACTOR              *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
     ACTOR              *gust, *spark;
     VECTOR3             velocity;
@@ -508,13 +546,15 @@ void scAirsRockBlowGust(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     sySoundPlay(SE_RUSH);
-    gust = scFieldActorCreate(SPRITE_WHIRLWIND, leader->x.fixed, leader->y.fixed, leader->z.fixed);
+    gust = scFieldActorCreate(
+        SPRITE_WHIRLWIND, leader->x.fixed, leader->y.fixed, leader->z.fixed);
     fdActorSelectAnimation(gust, 2);
     fdActorSetSpriteFlags(gust, 0);
-    gust->scaleX                          = toFIXED(17) / 10;
-    gust->scaleY                          = toFIXED(1) / 5;
-    gust->motionFlags                     = 0;
-    ((FIELD_SPR *)gust->sprite)->priority = ((FIELD_SPR *)effect->target->sprite)->priority;
+    gust->scaleX      = toFIXED(17) / 10;
+    gust->scaleY      = toFIXED(1) / 5;
+    gust->motionFlags = 0;
+    ((FIELD_SPR *)gust->sprite)->priority =
+        ((FIELD_SPR *)effect->target->sprite)->priority;
     fdActorSetMoveTarget(gust,
                          effect->target->x.fixed,
                          effect->target->y.fixed,
@@ -530,8 +570,10 @@ void scAirsRockBlowGust(void)
     {
         if ((TickCount & 3) == 0)
         {
-            spark = scFieldActorCreate(
-                SPRITE_PARTICLE, effect->target->x.fixed, 0, effect->target->z.fixed);
+            spark                 = scFieldActorCreate(SPRITE_PARTICLE,
+                                                       effect->target->x.fixed,
+                                                       0,
+                                                       effect->target->z.fixed);
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
             spark->bounce         = spark->x.fixed;
@@ -560,7 +602,8 @@ void scAirsRockBlowGust(void)
     sySoundPlay(SE_WHOOSH);
     metatile.x = FIELD_METATILE(effect->target->x.fixed);
     metatile.z = FIELD_METATILE(effect->target->z.fixed);
-    // The leader's facing rounded to the nearest of east, south, west and north.
+    // The leader's facing rounded to the nearest of east, south, west and
+    // north.
     angle      = FACING_QUARTER(leader->facing + DEGtoANG(45));
     delta.x    = FIXEDtoINT(syCos(angle));
     delta.z    = FIXEDtoINT(sySin(angle));
@@ -584,7 +627,8 @@ void scAirsRockBlowGust(void)
     metatile.z                            = newZ;
     gust->speedLimit                      = toFIXED(4);
     gust->acceleration                    = toFIXED(4);
-    fdActorSetMoveTarget(gust, INTtoFIXED(metatile.x), gust->y.fixed, INTtoFIXED(metatile.z));
+    fdActorSetMoveTarget(
+        gust, INTtoFIXED(metatile.x), gust->y.fixed, INTtoFIXED(metatile.z));
     fdCameraSetSpeedAndAcceleration(5, 5);
     fdCameraMoveToFX(INTtoFIXED(newX), -1, toFIXED(newZ), 1);
     while (fdActorHasArrived(gust) == 0)
@@ -603,7 +647,8 @@ void scAirsRockBlowGust(void)
                                velocity.x,
                                0,
                                velocity.z,
-                               EFFECT_USE_TYPE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
+                               EFFECT_USE_TYPE | EFFECT_USE_PRIORITY
+                                   | EFFECT_USE_PALETTE,
                                &glints);
         }
         fdScriptWait(1);
@@ -618,7 +663,10 @@ void scAirsRockBlowGust(void)
         metatile.z         = gust->z.part[0].integer + delta.z * 48;
         gust->speedLimit   = toFIXED(1) / 2;
         gust->acceleration = toFIXED(1) / 2;
-        fdActorSetMoveTarget(gust, INTtoFIXED(metatile.x), gust->y.fixed, INTtoFIXED(metatile.z));
+        fdActorSetMoveTarget(gust,
+                             INTtoFIXED(metatile.x),
+                             gust->y.fixed,
+                             INTtoFIXED(metatile.z));
         sySoundPlay(SE_GUST);
         hit -= METATILE_MARK_FIRST_GUST_TARGET;
         while (fdActorHasArrived(gust) == 0)
@@ -626,10 +674,11 @@ void scAirsRockBlowGust(void)
             if ((TickCount & 1) == 0)
             {
                 dust.priority    = 1;
-                dust.startScaleX = dust.startScaleY = (syRandom() & 0xffff) + toFIXED(1);
-                velocity.x                          = syCos((TickCount & 0x1ff) * FACING_STEP) << 1;
-                velocity.y                          = toFIXED(1);
-                velocity.z                          = sySin((TickCount & 0x1ff) * FACING_STEP);
+                dust.startScaleX = dust.startScaleY =
+                    (syRandom() & 0xffff) + toFIXED(1);
+                velocity.x = syCos((TickCount & 0x1ff) * FACING_STEP) << 1;
+                velocity.y = toFIXED(1);
+                velocity.z = sySin((TickCount & 0x1ff) * FACING_STEP);
                 scFieldEffectSpawn(gust->x.fixed,
                                    gust->y.fixed,
                                    gust->z.fixed,
@@ -641,8 +690,10 @@ void scAirsRockBlowGust(void)
             }
             if ((TickCount & 3) == 0)
             {
-                metatile.x = AirsRockGustTargets[hit][2] + FIELD_METATILE(gust->x.fixed);
-                metatile.z = AirsRockGustTargets[hit][3] + FIELD_METATILE(gust->z.fixed);
+                metatile.x =
+                    AirsRockGustTargets[hit][2] + FIELD_METATILE(gust->x.fixed);
+                metatile.z =
+                    AirsRockGustTargets[hit][3] + FIELD_METATILE(gust->z.fixed);
                 if (hit & 1)
                 {
                     fdMapGridCopyMetatilesTo(AirsRockGustTargets[hit][0],
@@ -657,12 +708,13 @@ void scAirsRockBlowGust(void)
                                                     2,
                                                     metatile.x,
                                                     metatile.z);
-                    fdMapGridCopyMetatileAttributes(AirsRockGustTargets[hit][0],
-                                                    AirsRockGustTargets[hit][1],
-                                                    1,
-                                                    2,
-                                                    FIELD_METATILE(gust->x.fixed),
-                                                    FIELD_METATILE(gust->z.fixed));
+                    fdMapGridCopyMetatileAttributes(
+                        AirsRockGustTargets[hit][0],
+                        AirsRockGustTargets[hit][1],
+                        1,
+                        2,
+                        FIELD_METATILE(gust->x.fixed),
+                        FIELD_METATILE(gust->z.fixed));
                 }
                 else
                 {
@@ -678,23 +730,28 @@ void scAirsRockBlowGust(void)
                                                     1,
                                                     metatile.x,
                                                     metatile.z);
-                    fdMapGridCopyMetatileAttributes(AirsRockGustTargets[hit][0],
-                                                    AirsRockGustTargets[hit][1],
-                                                    1,
-                                                    1,
-                                                    FIELD_METATILE(gust->x.fixed),
-                                                    FIELD_METATILE(gust->z.fixed));
+                    fdMapGridCopyMetatileAttributes(
+                        AirsRockGustTargets[hit][0],
+                        AirsRockGustTargets[hit][1],
+                        1,
+                        1,
+                        FIELD_METATILE(gust->x.fixed),
+                        FIELD_METATILE(gust->z.fixed));
                 }
                 fdMapGridCenterOnFollowedPoint();
             }
             fdScriptWait(1);
         }
-        // Blown south, the sweep clears the row behind the gust, so the row it stops on is cleared
-        // last.
+        // Blown south, the sweep clears the row behind the gust, so the row it
+        // stops on is cleared last.
         if (hit == GUST_BARRIER_BLOWN_SOUTH)
         {
-            fdMapGridCopyMetatilesTo(
-                AirsRockGustTargets[2][0], AirsRockGustTargets[2][1], metatile.x, metatile.z, 1, 1);
+            fdMapGridCopyMetatilesTo(AirsRockGustTargets[2][0],
+                                     AirsRockGustTargets[2][1],
+                                     metatile.x,
+                                     metatile.z,
+                                     1,
+                                     1);
             fdMapGridCenterOnFollowedPoint();
         }
         sySoundPlay(SE_STOP_EXIT_SE);
@@ -719,8 +776,8 @@ void scAirsRockBlowGust(void)
     fdScriptEnd();
 }
 
-// The line scroll of the great whirlwind or the fog, a halfword a line; three a line while the fog
-// lifts.
+// The line scroll of the great whirlwind or the fog, a halfword a line; three a
+// line while the fog lifts.
 Sint16 AirsRockWaveLines[DISPLAY_HEIGHT * 3] BSS_DATA ALIGNED(16);
 
 // The great whirlwind's sway: BG0's line scroll, by HBlank DMA.
@@ -728,9 +785,9 @@ Sint16 AirsRockWaveLines[DISPLAY_HEIGHT * 3] BSS_DATA ALIGNED(16);
 #define WAVE_SCROLL_LINES AirsRockWaveLines
 #include "shared/field_effect_wave_scroll.c"
 
-// A cloud of the wall's mud swept round the great whirlwind: west of x 320 it speeds up eastward
-// and grows, past it westward and shrinks, passing in front of the whirlwind going east and behind
-// it going west, and it spins.
+// A cloud of the wall's mud swept round the great whirlwind: west of x 320 it
+// speeds up eastward and grows, past it westward and shrinks, passing in front
+// of the whirlwind going east and behind it going west, and it spins.
 void scAirsRockSwirlDust(ACTOR *actor)
 {
     FIXED scale;
@@ -759,13 +816,15 @@ void scAirsRockSwirlDust(ACTOR *actor)
 
 // The bytes of one row of the whirlwind's tiles.
 #define WHIRLWIND_TILE_ROW_SIZE  (WHIRLWIND_ROW_TILES * TILE_SIZE_4BPP)
-// Where each row of the whirlwind's map is copied into its screen block row, in bytes: the word
-// copy drops the odd bytes, so the picture's rows start at column 6.
+// Where each row of the whirlwind's map is copied into its screen block row, in
+// bytes: the word copy drops the odd bytes, so the picture's rows start at
+// column 6.
 #define WHIRLWIND_MAP_ROW_OFFSET 15
 
-// Felix casts Whirlwind on the huge twister-shaped rock below the cliff on the first screen: it
-// glows, the view pans north to the wall caked in mud, and a great whirlwind rises and blows the
-// mud away, baring the holds that climb it. The rock turns grey, spent.
+// Felix casts Whirlwind on the huge twister-shaped rock below the cliff on the
+// first screen: it glows, the view pans north to the wall caked in mud, and a
+// great whirlwind rises and blows the mud away, baring the holds that climb it.
+// The rock turns grey, spent.
 void scAirsRockWhirlwindClearsWall(void)
 {
     MAIN_ROUTINE_STATE *state;
@@ -778,7 +837,8 @@ void scAirsRockWhirlwindClearsWall(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_TILES), buf);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_TILES),
+                         buf);
     syDMAXCopy(buf,
                BG_CHAR_BLOCK(3) + WHIRLWIND_TOP_TILE * TILE_SIZE_4BPP,
                DMA_COPY_WORDS(WHIRLWIND_TILE_ROW_SIZE / 4),
@@ -790,11 +850,13 @@ void scAirsRockWhirlwindClearsWall(void)
     syHeapRelease(buf);
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     scFieldActorSetSpritePriority(ACTOR_TWISTER_ROCK_BY_THE_WALL, 1);
-    IO_WRITE16(BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(4), &REG_BG0CNT);
+    IO_WRITE16(BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(4),
+               &REG_BG0CNT);
     REG_BG1CNT &= ~BGCNT_PRIORITY(3);
     REG_BG1CNT |= BGCNT_PRIORITY(2);
     DMA_FILL16(WHIRLWIND_FILL_TILE, BG_SCREEN_BLOCK(4), 1280);
-    buf = syHeapAllocate(WHIRLWIND_MAP_HEIGHT * WHIRLWIND_MAP_WIDTH * sizeof(Uint16));
+    buf = syHeapAllocate(WHIRLWIND_MAP_HEIGHT * WHIRLWIND_MAP_WIDTH
+                         * sizeof(Uint16));
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_MAP), buf);
     entry = buf;
     for (i = 0; i != WHIRLWIND_MAP_HEIGHT * WHIRLWIND_MAP_WIDTH; i++)
@@ -814,19 +876,24 @@ void scAirsRockWhirlwindClearsWall(void)
     }
     syHeapRelease(buf);
     fdScriptPlaySound(SE_GLITTER);
-    fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->sceneCount = SPRITE_COLOR_BLUE_TINT;
-    fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->sceneByte  = 1;
-    fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->update     = scAirsRockFlickerTarget;
+    fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->sceneCount =
+        SPRITE_COLOR_BLUE_TINT;
+    fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->sceneByte = 1;
+    fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->update =
+        scAirsRockFlickerTarget;
     for (i = 0; i != 45; i++)
     {
         if ((TickCount & 3) == 0)
         {
-            spark = scFieldActorCreate(SPRITE_PARTICLE,
-                                       fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->x.fixed,
-                                       fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->y.fixed,
-                                       fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->z.fixed);
+            spark = scFieldActorCreate(
+                SPRITE_PARTICLE,
+                fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->x.fixed,
+                fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->y.fixed,
+                fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->z.fixed);
             ((FIELD_SPR *)spark->sprite)->priority =
-                ((FIELD_SPR *)fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->sprite)->priority;
+                ((FIELD_SPR *)fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)
+                     ->sprite)
+                    ->priority;
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
             spark->bounce         = spark->x.fixed;
@@ -860,7 +927,8 @@ void scAirsRockWhirlwindClearsWall(void)
     }
     scFieldScriptWait(60);
     REG_BLDALPHA = BLEND_ALPHA(15, 0);
-    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3;
+    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG2
+                 | BLDCNT_TGT2_BG3;
     fdMapGridSetShake(3, 3, 1);
     {
         Uint32 j = 0;
@@ -885,11 +953,14 @@ void scAirsRockWhirlwindClearsWall(void)
                                    velocity.x,
                                    velocity.y,
                                    velocity.z,
-                                   EFFECT_USE_UPDATE | EFFECT_USE_PRIORITY | EFFECT_SCRIPT_MEDIUM,
+                                   EFFECT_USE_UPDATE | EFFECT_USE_PRIORITY
+                                       | EFFECT_SCRIPT_MEDIUM,
                                    &options);
             }
-            REG_BLDALPHA = (((j >> 4) & 0xf) << 8) | (BLEND_WEIGHT_MAX - ((j >> 4) & 0xf));
-            fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->sceneCount = syRandom() & 7;
+            REG_BLDALPHA =
+                (((j >> 4) & 0xf) << 8) | (BLEND_WEIGHT_MAX - ((j >> 4) & 0xf));
+            fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->sceneCount =
+                syRandom() & 7;
             scFieldScriptWait(1);
         } while (j != 255);
     }
@@ -912,7 +983,8 @@ void scAirsRockWhirlwindClearsWall(void)
     fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->sceneByte = 0;
     sySynch(30);
     fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->update = NULL;
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL), SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL),
+                               SPRITE_COLOR_GREY);
     scFieldMapGridWaitForShakeToSettle();
     scFieldScriptWait(60);
     REG_BLDCNT = 0;
@@ -928,10 +1000,11 @@ void scAirsRockWhirlwindClearsWall(void)
         fdActorGet(*ownerId)->priorityFlags &= ~ACTOR_PRIORITY_IGNORES_RISES;
         fdActorGet(*ownerId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
         {
-            Uint8 *flags     = &fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->priorityFlags;
-            Uint8  automatic = *flags | ACTOR_PRIORITY_AUTOMATIC;
+            Uint8 *flags =
+                &fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->priorityFlags;
+            Uint8 automatic = *flags | ACTOR_PRIORITY_AUTOMATIC;
 
-            *flags           = automatic;
+            *flags          = automatic;
         }
         scScriptCameraFollowActor(*ownerId, 1);
     }
@@ -940,10 +1013,11 @@ void scAirsRockWhirlwindClearsWall(void)
     fdScriptEnd();
 }
 
-// Felix is caught by one of the little whirlwinds the cliff's statues breathe: he spins round on
-// top of it as it carries him along, and where it fades he jumps off. On a whirlwind blowing up the
-// cliff, he has a moment to hold Up, Left or Right and choose which way to leap onto the ledge at
-// its top; otherwise he drops off where it ends.
+// Felix is caught by one of the little whirlwinds the cliff's statues breathe:
+// he spins round on top of it as it carries him along, and where it fades he
+// jumps off. On a whirlwind blowing up the cliff, he has a moment to hold Up,
+// Left or Right and choose which way to leap onto the ledge at its top;
+// otherwise he drops off where it ends.
 void scAirsRockRideWhirlwind(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -981,11 +1055,12 @@ void scAirsRockRideWhirlwind(void)
         dx                    = 0;
         dz                    = 0;
         leader->priorityFlags = ACTOR_PRIORITY_OVERHEAD;
-        leader->x.fixed =
-            FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(leader->x.fixed) & ~1) + 1);
-        leader->y.fixed = FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(ride->y.fixed) & ~1) + 3);
-        leader->z.fixed =
-            FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(leader->z.fixed) & ~1) + 1);
+        leader->x.fixed       = FIELD_HALF_METATILE_ORIGIN(
+            (FIELD_HALF_METATILE(leader->x.fixed) & ~1) + 1);
+        leader->y.fixed = FIELD_HALF_METATILE_ORIGIN(
+            (FIELD_HALF_METATILE(ride->y.fixed) & ~1) + 3);
+        leader->z.fixed = FIELD_HALF_METATILE_ORIGIN(
+            (FIELD_HALF_METATILE(leader->z.fixed) & ~1) + 1);
         for (i = 0; i != 60; i++)
         {
             moved = 0;
@@ -1022,19 +1097,19 @@ void scAirsRockRideWhirlwind(void)
         dx             = 0;
         leader->facing = FACING_NORTH;
         dz             = -toFIXED(16);
-        if ((Uint16)METATILE_CODE(
-                scMapMetatileGetAttributes(2,
-                                           FIELD_METATILE(ride->x.fixed),
-                                           FIELD_METATILE(ride->z.fixed - ride->y.fixed + dz)))
+        if ((Uint16)METATILE_CODE(scMapMetatileGetAttributes(
+                2,
+                FIELD_METATILE(ride->x.fixed),
+                FIELD_METATILE(ride->z.fixed - ride->y.fixed + dz)))
             == METATILE_MARK_BLOCKED)
         {
             dx             = toFIXED(16);
             dz             = 0;
             leader->facing = FACING_EAST;
-            if ((Uint16)METATILE_CODE(
-                    scMapMetatileGetAttributes(2,
-                                               FIELD_METATILE(ride->x.fixed + dx),
-                                               FIELD_METATILE(ride->z.fixed - ride->y.fixed)))
+            if ((Uint16)METATILE_CODE(scMapMetatileGetAttributes(
+                    2,
+                    FIELD_METATILE(ride->x.fixed + dx),
+                    FIELD_METATILE(ride->z.fixed - ride->y.fixed)))
                 == METATILE_MARK_BLOCKED)
             {
                 dx             = -toFIXED(16);
@@ -1043,7 +1118,8 @@ void scAirsRockRideWhirlwind(void)
         }
     found:
         // The statue's sceneCount holds the layer of the ledge he lands on.
-        height = fdMapGetTerrainHeight(statue->sceneCount, ride->x.fixed + dx, ride->z.fixed + dz);
+        height = fdMapGetTerrainHeight(
+            statue->sceneCount, ride->x.fixed + dx, ride->z.fixed + dz);
         leader->y.fixed      = height;
         leader->groundHeight = height;
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -1056,8 +1132,10 @@ void scAirsRockRideWhirlwind(void)
         leader->motionFlags   = ACTOR_FALLS;
         leader->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
         leader->layer         = statue->sceneCount;
-        scFieldActorSetMoveTargetFX(
-            leader, leader->x.fixed + dx, leader->y.fixed, leader->z.fixed + dz);
+        scFieldActorSetMoveTargetFX(leader,
+                                    leader->x.fixed + dx,
+                                    leader->y.fixed,
+                                    leader->z.fixed + dz);
         scActorWaitUntilLanded(leader);
         scFieldActorWaitForMove(leader);
         fdActorSetSpriteFlags(leader, 1);
@@ -1066,10 +1144,11 @@ void scAirsRockRideWhirlwind(void)
     else
     {
         angle           = ride->facing;
-        leader->x.fixed = FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(ride->x.fixed) & ~1)
-                                                     + (angle = FACING_EIGHTH_INDEX(angle)) - 1);
-        leader->z.fixed =
-            FIELD_HALF_METATILE_ORIGIN((FIELD_HALF_METATILE(ride->z.fixed) & ~1) - (angle & 2) + 1);
+        leader->x.fixed = FIELD_HALF_METATILE_ORIGIN(
+            (FIELD_HALF_METATILE(ride->x.fixed) & ~1)
+            + (angle = FACING_EIGHTH_INDEX(angle)) - 1);
+        leader->z.fixed = FIELD_HALF_METATILE_ORIGIN(
+            (FIELD_HALF_METATILE(ride->z.fixed) & ~1) - (angle & 2) + 1);
         fdActorSetSpriteFlags(leader, 1);
         leader->velocityY     = toFIXED(6);
         leader->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
@@ -1079,14 +1158,16 @@ void scAirsRockRideWhirlwind(void)
         camera->speedLimit   = toFIXED(8);
         camera->acceleration = toFIXED(1);
         camera->motionFlags  = 0;
-        scFieldActorSetMoveTargetFX(camera,
-                                    leader->x.fixed,
-                                    fdMapGetTerrainHeight(0, leader->x.fixed, leader->z.fixed),
-                                    leader->z.fixed);
+        scFieldActorSetMoveTargetFX(
+            camera,
+            leader->x.fixed,
+            fdMapGetTerrainHeight(0, leader->x.fixed, leader->z.fixed),
+            leader->z.fixed);
         scActorWaitUntilLanded(leader);
         scFieldActorWaitForMove(camera);
     }
-    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_AUTOMATIC;
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
     fdScriptClearFlag(FLAG_RIDING_WHIRLWIND);
@@ -1102,12 +1183,12 @@ void scAirsRockRideWhirlwind(void)
 extern Uint32 AirsRockWhirlwindRisesScript[];
 extern Uint32 AirsRockWhirlwindFadesScript[];
 
-// How near a whirlwind passes to pick up the leader across the wall he climbs, in pixels; across
-// the ground it is WHIRLWIND_REACH.
+// How near a whirlwind passes to pick up the leader across the wall he climbs,
+// in pixels; across the ground it is WHIRLWIND_REACH.
 #define WHIRLWIND_REACH_ON_WALL 16
 
-// A statue's whirlwind's update: it travels its way, picks up a leader it touches and fades on a
-// wall or another statue.
+// A statue's whirlwind's update: it travels its way, picks up a leader it
+// touches and fades on a wall or another statue.
 void scAirsRockMoveWhirlwind(ACTOR *shot)
 {
     ACTOR       *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1120,7 +1201,8 @@ void scAirsRockMoveWhirlwind(ACTOR *shot)
     Sint32      *shotPos;
     ACTOR      **actors;
 
-    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0
+        || state->item != 0
         || MainRoutineStateWork.movementMode == LEADER_MOVEMENT_SAND)
     {
         fdActorSetAnimationSpeed(shot, 0);
@@ -1128,7 +1210,9 @@ void scAirsRockMoveWhirlwind(ACTOR *shot)
     }
     fdActorSetAnimationSpeed(shot, ANIM_STEP_NORMAL);
     if (METATILE_CODE(scMapMetatileGetAttributes(
-            2, FIELD_METATILE(shot->x.fixed), FIELD_METATILE(shot->z.fixed - shot->y.fixed)))
+            2,
+            FIELD_METATILE(shot->x.fixed),
+            FIELD_METATILE(shot->z.fixed - shot->y.fixed)))
         == METATILE_MARK_WHIRLWIND_END)
     {
     end:
@@ -1143,33 +1227,37 @@ void scAirsRockMoveWhirlwind(ACTOR *shot)
     }
     if (shot->sceneCount == 0)
     {
-        // i first says whether the whirlwind is beside the leader; the loop below reuses it as the
-        // actor index.
+        // i first says whether the whirlwind is beside the leader; the loop
+        // below reuses it as the actor index.
         i         = 0;
         leaderPos = &leader->x.fixed;
         shotPos   = &shot->x.fixed;
         if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_KEYS)
         {
-            if (scPosDistanceAbove(leaderPos, shotPos) <= WHIRLWIND_REACH_ON_WALL
-                && FIELD_METATILE(leader->z.fixed) == FIELD_METATILE(shot->z.fixed))
+            if (scPosDistanceAbove(leaderPos, shotPos)
+                    <= WHIRLWIND_REACH_ON_WALL
+                && FIELD_METATILE(leader->z.fixed)
+                       == FIELD_METATILE(shot->z.fixed))
                 i = 1;
         }
         else
         {
             if (scPosFlatDistance(leaderPos, shotPos) <= WHIRLWIND_REACH
-                && FIELD_METATILE(leader->y.fixed) == FIELD_METATILE(shot->y.fixed))
+                && FIELD_METATILE(leader->y.fixed)
+                       == FIELD_METATILE(shot->y.fixed))
                 i = 1;
         }
         if (i && !syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
         {
-            leader->facing                           = shot->facing;
-            leader->watchedActor                     = (FIELD_OBJECT *)shot;
-            leader->priorityFlags                   &= ~ACTOR_PRIORITY_AUTOMATIC;
-            ((FIELD_SPR *)leader->sprite)->priority  = ((FIELD_SPR *)shot->sprite)->priority;
-            state->raisedCue                         = RAISED_RIDE_WHIRLWIND;
-            MainRoutineStateWork.movementMode        = LEADER_MOVEMENT_WALK;
-            shot->sceneCount                         = 1;
-            shot->sceneByte                          = 1;
+            leader->facing         = shot->facing;
+            leader->watchedActor   = (FIELD_OBJECT *)shot;
+            leader->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+            ((FIELD_SPR *)leader->sprite)->priority =
+                ((FIELD_SPR *)shot->sprite)->priority;
+            state->raisedCue                  = RAISED_RIDE_WHIRLWIND;
+            MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
+            shot->sceneCount                  = 1;
+            shot->sceneByte                   = 1;
         }
     }
     actors = &state->actors[ACTOR_FIRST_PLACED];
@@ -1179,12 +1267,17 @@ void scAirsRockMoveWhirlwind(ACTOR *shot)
         if (other->script != 0)
         {
             launcher = &shot->watchedActor->actor;
-            if (FIELD_METATILE(launcher->x.fixed) != FIELD_METATILE(other->x.fixed)
-                || FIELD_METATILE(launcher->y.fixed) != FIELD_METATILE(other->y.fixed)
-                || FIELD_METATILE(launcher->z.fixed) != FIELD_METATILE(other->z.fixed))
+            if (FIELD_METATILE(launcher->x.fixed)
+                    != FIELD_METATILE(other->x.fixed)
+                || FIELD_METATILE(launcher->y.fixed)
+                       != FIELD_METATILE(other->y.fixed)
+                || FIELD_METATILE(launcher->z.fixed)
+                       != FIELD_METATILE(other->z.fixed))
             {
-                if (scPosFlatDistance(&other->x.fixed, &shot->x.fixed) <= WHIRLWIND_REACH
-                    && FIELD_METATILE(other->y.fixed) == FIELD_METATILE(shot->y.fixed))
+                if (scPosFlatDistance(&other->x.fixed, &shot->x.fixed)
+                        <= WHIRLWIND_REACH
+                    && FIELD_METATILE(other->y.fixed)
+                           == FIELD_METATILE(shot->y.fixed))
                     goto end;
             }
         }
@@ -1201,9 +1294,10 @@ void scAirsRockMoveWhirlwind(ACTOR *shot)
     }
 }
 
-// A statue's update: while no Psynergy, menu or item is in use it counts ticks, and every
-// WHIRLWIND_BREATH_TICKS breathes a whirlwind (scAirsRockMoveWhirlwind) 8 pixels ahead of it with a
-// puff of dust, with a gust's sound unless the leader is riding one.
+// A statue's update: while no Psynergy, menu or item is in use it counts ticks,
+// and every WHIRLWIND_BREATH_TICKS breathes a whirlwind
+// (scAirsRockMoveWhirlwind) 8 pixels ahead of it with a puff of dust, with a
+// gust's sound unless the leader is riding one.
 void scAirsRockStatueBreathesWhirlwind(ACTOR *actor)
 {
     FIELD_STATE   *state = RamHeapSlots->fieldState;
@@ -1211,7 +1305,8 @@ void scAirsRockStatueBreathesWhirlwind(ACTOR *actor)
     VECTOR3        pos;
     EFFECT_OPTIONS options;
 
-    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0)
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0
+        || state->item != 0)
         return;
     if (actor->timer == WHIRLWIND_BREATH_TICKS)
     {
@@ -1224,10 +1319,13 @@ void scAirsRockStatueBreathesWhirlwind(ACTOR *actor)
         }
         else
         {
-            pos.x = actor->x.fixed + syMathMulFX(toFIXED(8), syCos(actor->facing));
-            pos.z = actor->z.fixed + syMathMulFX(toFIXED(8), sySin(actor->facing));
+            pos.x =
+                actor->x.fixed + syMathMulFX(toFIXED(8), syCos(actor->facing));
+            pos.z =
+                actor->z.fixed + syMathMulFX(toFIXED(8), sySin(actor->facing));
         }
-        shot = scFieldActorCreate(SPRITE_WHIRLWIND, pos.x, actor->y.fixed, pos.z);
+        shot =
+            scFieldActorCreate(SPRITE_WHIRLWIND, pos.x, actor->y.fixed, pos.z);
         fdActorSelectAnimation(shot, 2);
         fdActorSetSpriteFlags(shot, 0);
         ((FIELD_SPR *)shot->sprite)->priority = 1;
@@ -1252,8 +1350,9 @@ void scAirsRockStatueBreathesWhirlwind(ACTOR *actor)
     actor->timer++;
 }
 
-// Nothing visible happens as Felix starts to push one of the cliff's pillars, or casts Move on one;
-// the game takes it off the metatiles it was closing so that it can slide.
+// Nothing visible happens as Felix starts to push one of the cliff's pillars,
+// or casts Move on one; the game takes it off the metatiles it was closing so
+// that it can slide.
 void scAirsRockLiftPillar(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -1262,8 +1361,9 @@ void scAirsRockLiftPillar(void)
     scBlocksUnmarkMetatiles(state->movedBlock);
 }
 
-// Once Felix has pushed or moved one of the cliff's pillars: if it now stands over a gap it drops
-// into it with a thump, closing the gap so the party can walk over it, and it stays there for good.
+// Once Felix has pushed or moved one of the cliff's pillars: if it now stands
+// over a gap it drops into it with a thump, closing the gap so the party can
+// walk over it, and it stays there for good.
 void scAirsRockPlacePillar(void)
 {
     ACTOR *actor = FieldStateWork->movedBlock;
@@ -1273,7 +1373,8 @@ void scAirsRockPlacePillar(void)
     scFieldScriptEndLastingPsynergy(0);
     fdActorPlaceMovedBlock();
     scBlocksMarkMetatiles(((Uint8 *)AirsRockCliffPillars));
-    if (fdMapGetTerrainHeight(2, actor->x.fixed, actor->z.fixed) != actor->y.fixed)
+    if (fdMapGetTerrainHeight(2, actor->x.fixed, actor->z.fixed)
+        != actor->y.fixed)
     {
         actor->layer       = 2;
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -1298,7 +1399,8 @@ void scAirsRockPlacePillar(void)
     fdScriptEnd();
 }
 
-// Felix casts Frost on the puddle on the cliff and it freezes into a pillar of ice.
+// Felix casts Frost on the puddle on the cliff and it freezes into a pillar of
+// ice.
 void scAirsRockFreezePuddle(void)
 {
     fdScriptStart();
@@ -1309,8 +1411,8 @@ void scAirsRockFreezePuddle(void)
 
 extern Sint32 AirsRockRubbleScript[];
 
-// A crumbling rock's clouds of dust, every fourth at its own size and the rest twice as big, and
-// the pieces of rubble it scatters.
+// A crumbling rock's clouds of dust, every fourth at its own size and the rest
+// twice as big, and the pieces of rubble it scatters.
 #define CRUMBLE_DUST_CLOUDS 12
 #define CRUMBLE_PIECES      6
 
@@ -1339,7 +1441,8 @@ void scAirsRockCrumbleRock(Sint32 x, Sint32 z)
                                0,
                                scatter.y,
                                0,
-                               EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY | EFFECT_SCRIPT_MEDIUM,
+                               EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
+                                   | EFFECT_SCRIPT_MEDIUM,
                                &options);
         else
             scFieldEffectSpawn(scatter.x,
@@ -1362,26 +1465,29 @@ void scAirsRockCrumbleRock(Sint32 x, Sint32 z)
         fdActorSetSpriteFlags(rock, 0);
         fdActorStartScript(rock, AirsRockRubbleScript);
         fdActorSelectAnimation(rock, 2);
-        rock->velocityY                       = toFIXED(syRandom() & 3) + toFIXED(4);
-        rock->gravity                         = toFIXED(1) / 5;
-        rock->bounce                          = toFIXED(2) / 5;
-        rock->scaleX                          = toFIXED(4) / 5;
-        rock->scaleY                          = toFIXED(4) / 5;
-        rock->speedLimit                      = toFIXED(4) / 5;
-        scatter.y                             = syRandom() & 7;
-        scatter.x                             = syMulFX(syCos(scatter.y * FACING_STEP), radius);
-        scatter.z                             = syMulFX(sySin(scatter.y * FACING_STEP), radius);
+        rock->velocityY  = toFIXED(syRandom() & 3) + toFIXED(4);
+        rock->gravity    = toFIXED(1) / 5;
+        rock->bounce     = toFIXED(2) / 5;
+        rock->scaleX     = toFIXED(4) / 5;
+        rock->scaleY     = toFIXED(4) / 5;
+        rock->speedLimit = toFIXED(4) / 5;
+        scatter.y        = syRandom() & 7;
+        scatter.x        = syMulFX(syCos(scatter.y * FACING_STEP), radius);
+        scatter.z        = syMulFX(sySin(scatter.y * FACING_STEP), radius);
         ((FIELD_SPR *)rock->sprite)->priority = 1;
-        scFieldActorSetMoveTargetFX(
-            rock, rock->x.fixed + scatter.x, rock->y.fixed, rock->z.fixed + scatter.z);
+        scFieldActorSetMoveTargetFX(rock,
+                                    rock->x.fixed + scatter.x,
+                                    rock->y.fixed,
+                                    rock->z.fixed + scatter.z);
     }
     fdMapGridSetShake(5, 7, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
 }
 
-// Felix casts Whirlwind on the twister rock at the top of Air's Rock: it glows, the light turns
-// yellow, lightning strikes the pile of rocks in the hollow below it twice and they crumble with a
-// crash and a flash (scAirsRockCrumbleRock), clearing the way to the doorway into the rock. The
+// Felix casts Whirlwind on the twister rock at the top of Air's Rock: it glows,
+// the light turns yellow, lightning strikes the pile of rocks in the hollow
+// below it twice and they crumble with a crash and a flash
+// (scAirsRockCrumbleRock), clearing the way to the doorway into the rock. The
 // rock turns grey, spent.
 void scAirsRockWhirlwindOpensTheTop(void)
 {
@@ -1394,17 +1500,21 @@ void scAirsRockWhirlwindOpensTheTop(void)
     scFieldScriptEndLastingPsynergy(0);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
     IO_WRITE16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES), buf);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES),
+                         buf);
     syDMAXCopy(buf,
                (void *)BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(LIGHTNING_TILES * TILE_SIZE_4BPP / 4),
                REG_DMA3);
     syHeapRelease(buf);
-    DMA_FILL16(0, (void *)BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK), BG_SCREEN_SIZE);
-    buf = syHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS * sizeof(Uint16));
+    DMA_FILL16(
+        0, (void *)BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK), BG_SCREEN_SIZE);
+    buf = syHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS
+                         * sizeof(Uint16));
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_MAP), buf);
     entry = buf;
-    // The map numbers the bolt's tiles from 512: brought down to the tiles just loaded.
+    // The map numbers the bolt's tiles from 512: brought down to the tiles just
+    // loaded.
     for (i = 0; i != LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS; i++)
     {
         *entry &= 0xfcff;
@@ -1414,26 +1524,30 @@ void scAirsRockWhirlwindOpensTheTop(void)
     for (i = 0; i != LIGHTNING_MAP_ROWS; i++)
     {
         syDMAXCopy(entry,
-                   (void *)(BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK) + i * MAP_ROW_BYTES),
+                   (void *)(BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK)
+                            + i * MAP_ROW_BYTES),
                    DMA_COPY_WORDS(LIGHTNING_MAP_COLUMNS * sizeof(Uint16) / 4),
                    REG_DMA3);
         entry += LIGHTNING_MAP_COLUMNS;
     }
     syHeapRelease(buf);
     fdScriptPlaySound(SE_GLITTER);
-    fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->sceneCount = SPRITE_COLOR_BLUE_TINT;
-    fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->sceneByte  = 1;
-    fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->update     = scAirsRockFlickerTarget;
+    fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->sceneCount =
+        SPRITE_COLOR_BLUE_TINT;
+    fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->sceneByte = 1;
+    fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->update = scAirsRockFlickerTarget;
     for (i = 0; i != 45; i++)
     {
         if ((TickCount & 3) == 0)
         {
-            spark = (scFieldActorCreate(SPRITE_PARTICLE,
-                                        fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->x.fixed,
-                                        fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->y.fixed,
-                                        fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->z.fixed));
+            spark = (scFieldActorCreate(
+                SPRITE_PARTICLE,
+                fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->x.fixed,
+                fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->y.fixed,
+                fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->z.fixed));
             ((FIELD_SPR *)spark->sprite)->priority =
-                ((FIELD_SPR *)fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->sprite)->priority;
+                ((FIELD_SPR *)fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->sprite)
+                    ->priority;
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
             spark->bounce         = spark->x.fixed;
@@ -1457,7 +1571,8 @@ void scAirsRockWhirlwindOpensTheTop(void)
     fdCameraMoveTo(536, CAMERA_KEEP, 216, 1);
     fdCameraWaitForArrival();
     fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->update = 0;
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP), SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP),
+                               SPRITE_COLOR_GREY);
     REG_BLDALPHA      = BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX);
     REG_BLDCNT        = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     BgScrollWork[0].x = -120;
@@ -1478,7 +1593,8 @@ void scAirsRockWhirlwindOpensTheTop(void)
     scAirsRockCrumbleRock(toFIXED(552), toFIXED(228));
     for (i = 0; i != BLEND_WEIGHT_MAX * 2; i++)
     {
-        REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX - (i >> 1), BLEND_WEIGHT_MAX);
+        REG_BLDALPHA =
+            BLEND_ALPHA(BLEND_WEIGHT_MAX - (i >> 1), BLEND_WEIGHT_MAX);
         sySynch(1);
     }
     BgScrollWork[0].x = -84;
@@ -1498,7 +1614,8 @@ void scAirsRockWhirlwindOpensTheTop(void)
     scAirsRockCrumbleRock(toFIXED(520), toFIXED(242));
     for (i = 0; i != BLEND_WEIGHT_MAX * 2; i++)
     {
-        REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX - (i >> 1), BLEND_WEIGHT_MAX);
+        REG_BLDALPHA =
+            BLEND_ALPHA(BLEND_WEIGHT_MAX - (i >> 1), BLEND_WEIGHT_MAX);
         sySynch(1);
     }
     fdScriptPlaySound(SE_CRASH);
@@ -1523,7 +1640,8 @@ void scAirsRockWhirlwindOpensTheTop(void)
     sySynch(70);
     syWindowLoadGraphics();
     syPrintClear();
-    scFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+    scFieldWindowColorApply(MainRoutineStateWork.windowHue,
+                            MainRoutineStateWork.windowBrightness);
     REG_BLDCNT         = 0;
     REG_DISPCNT       |= DISPCNT_BG0_ON;
     BgScrollWork[0].x  = 0;
@@ -1537,8 +1655,8 @@ void scAirsRockWhirlwindOpensTheTop(void)
 // A fog line's ripple: a sine shifted down to at most 8 pixels either way.
 #define FOG_RIPPLE_SHIFT 13
 
-// The fog over the wall drifts, thickening and thinning between FOG_WEIGHT and half that while its
-// lines ripple.
+// The fog over the wall drifts, thickening and thinning between FOG_WEIGHT and
+// half that while its lines ripple.
 void scAirsRockDriftFog(void)
 {
     MAP_LAYER       *layer = fdMapGridGetLayer(2);
@@ -1550,13 +1668,15 @@ void scAirsRockDriftFog(void)
     if ((*RamTickCount & 15) == 0)
     {
         AirsRockFogAlpha += AirsRockFogAlphaStep;
-        if (AirsRockFogAlpha == FOG_WEIGHT || AirsRockFogAlpha == FOG_WEIGHT / 2)
+        if (AirsRockFogAlpha == FOG_WEIGHT
+            || AirsRockFogAlpha == FOG_WEIGHT / 2)
             AirsRockFogAlphaStep *= -1;
     }
     for (i = 0; i != DISPLAY_HEIGHT; i++)
     {
         *line = FIXEDtoINT(layer->x)
-              + (sySin((i + (Uint8)*RamTickCount + FIXEDtoINT(layer->y)) << 9) >> FOG_RIPPLE_SHIFT);
+              + (sySin((i + (Uint8)*RamTickCount + FIXEDtoINT(layer->y)) << 9)
+                 >> FOG_RIPPLE_SHIFT);
         line++;
     }
     line         = AirsRockWaveLines;
@@ -1565,12 +1685,15 @@ void scAirsRockDriftFog(void)
     channel[5]  &= ~DMA_START_TIMING_DRQ_REPEAT;
     channel[5]  &= ~DMA_ENABLE;
     channel[5];
-    syDMAXCopy(
-        line + 1, (void *)&REG_BG1HOFS, DMA_HBLANK_HALFWORD_PER_LINE, (volatile Uint32 *)channel);
+    syDMAXCopy(line + 1,
+               (void *)&REG_BG1HOFS,
+               DMA_HBLANK_HALFWORD_PER_LINE,
+               (volatile Uint32 *)channel);
 }
 
-// As the fog lifts, the great whirlwind sways and scatters the more the higher it stands above its
-// foot, while the fog ripples and thickens and thins as in scAirsRockDriftFog.
+// As the fog lifts, the great whirlwind sways and scatters the more the higher
+// it stands above its foot, while the fog ripples and thickens and thins as in
+// scAirsRockDriftFog.
 void scAirsRockLiftFog(void)
 {
     MAP_LAYER       *layer = fdMapGridGetLayer(2);
@@ -1583,12 +1706,14 @@ void scAirsRockLiftFog(void)
 
     for (i = 0; i != DISPLAY_HEIGHT; i++)
     {
-        spread   = (DISPLAY_HEIGHT - i) >> 2;
-        wave     = sySin((i + (Uint8)TickCount) << 8);
-        // Swayed by up to half the line's height above the foot, less 4, and jittered by up to a
-        // quarter of the lines below; a line swung past WAVE_SCROLL_MAX or WAVE_SCROLL_MIN is
-        // pulled back by as much.
-        value    = (syMulFX(wave, (WAVE_SCROLL_CALM_LINE - i) * (toFIXED(1) / 64)) >> 11) - 4;
+        spread = (DISPLAY_HEIGHT - i) >> 2;
+        wave   = sySin((i + (Uint8)TickCount) << 8);
+        // Swayed by up to half the line's height above the foot, less 4, and
+        // jittered by up to a quarter of the lines below; a line swung past
+        // WAVE_SCROLL_MAX or WAVE_SCROLL_MIN is pulled back by as much.
+        value  = (syMulFX(wave, (WAVE_SCROLL_CALM_LINE - i) * (toFIXED(1) / 64))
+                  >> 11)
+               - 4;
         line[0]  = value;
         line[0] += syRandom() % (spread * 2) - spread;
         if (line[0] > WAVE_SCROLL_MAX)
@@ -1604,7 +1729,8 @@ void scAirsRockLiftFog(void)
     if ((TickCount & 15) == 0)
     {
         AirsRockLiftingFogAlpha += AirsRockLiftingFogAlphaStep;
-        if (AirsRockLiftingFogAlpha == FOG_WEIGHT || AirsRockLiftingFogAlpha == FOG_WEIGHT / 2)
+        if (AirsRockLiftingFogAlpha == FOG_WEIGHT
+            || AirsRockLiftingFogAlpha == FOG_WEIGHT / 2)
             AirsRockLiftingFogAlphaStep *= -1;
     }
     table                            = AirsRockWaveLines;
@@ -1615,13 +1741,15 @@ void scAirsRockLiftFog(void)
     channel[5]                      &= ~DMA_START_TIMING_DRQ_REPEAT;
     channel[5]                      &= ~DMA_ENABLE;
     channel[5];
-    syDMAXCopy(
-        table + 1, REG_BG0HOFS, DMA_HBLANK_HALFWORD_PER_LINE + 2, (volatile Uint32 *)channel);
+    syDMAXCopy(table + 1,
+               REG_BG0HOFS,
+               DMA_HBLANK_HALFWORD_PER_LINE + 2,
+               (volatile Uint32 *)channel);
 }
 
-// Felix casts Whirlwind on the twister rock at the foot of the foggy wall: a great whirlwind rises
-// from it and the fog lifts (scAirsRockLiftFog) for good, so that the wall can be climbed out of
-// it. The rock turns grey, spent.
+// Felix casts Whirlwind on the twister rock at the foot of the foggy wall: a
+// great whirlwind rises from it and the fog lifts (scAirsRockLiftFog) for good,
+// so that the wall can be climbed out of it. The rock turns grey, spent.
 void scAirsRockWhirlwindClearsFog(void)
 {
     Uint16    *buf = syHeapAllocate(2 * WHIRLWIND_TILE_ROW_SIZE);
@@ -1634,7 +1762,8 @@ void scAirsRockWhirlwindClearsFog(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_TILES), buf);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_TILES),
+                         buf);
     syDMAXCopy(buf,
                BG_CHAR_BLOCK(3) + WHIRLWIND_TOP_TILE * TILE_SIZE_4BPP,
                DMA_COPY_WORDS(WHIRLWIND_TILE_ROW_SIZE / 4),
@@ -1644,9 +1773,11 @@ void scAirsRockWhirlwindClearsFog(void)
                DMA_COPY_WORDS(WHIRLWIND_TILE_ROW_SIZE / 4),
                REG_DMA3);
     syHeapRelease(buf);
-    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(4), &REG_BG0CNT);
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(4),
+               &REG_BG0CNT);
     DMA_FILL16(WHIRLWIND_FILL_TILE, BG_SCREEN_BLOCK(4), 1280);
-    buf = syHeapAllocate(WHIRLWIND_MAP_HEIGHT * WHIRLWIND_MAP_WIDTH * sizeof(Uint16));
+    buf = syHeapAllocate(WHIRLWIND_MAP_HEIGHT * WHIRLWIND_MAP_WIDTH
+                         * sizeof(Uint16));
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_MAP), buf);
     entry = buf;
     for (i = 0; i != WHIRLWIND_MAP_HEIGHT * WHIRLWIND_MAP_WIDTH; i++)
@@ -1666,21 +1797,24 @@ void scAirsRockWhirlwindClearsFog(void)
     }
     syHeapRelease(buf);
     fdScriptPlaySound(SE_GLITTER);
-    fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->sceneCount = SPRITE_COLOR_BLUE_TINT;
-    fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->sceneByte  = 1;
-    fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->update     = scAirsRockFlickerTarget;
+    fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->sceneCount =
+        SPRITE_COLOR_BLUE_TINT;
+    fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->sceneByte = 1;
+    fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->update = scAirsRockFlickerTarget;
     for (i = 0; i != 45; i++)
     {
         Sint32 low = TickCount & 3;
 
         if (low == 0)
         {
-            spark = (scFieldActorCreate(SPRITE_PARTICLE,
-                                        fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->x.fixed,
-                                        fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->y.fixed,
-                                        fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->z.fixed));
+            spark = (scFieldActorCreate(
+                SPRITE_PARTICLE,
+                fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->x.fixed,
+                fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->y.fixed,
+                fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->z.fixed));
             ((FIELD_SPR *)spark->sprite)->priority =
-                ((FIELD_SPR *)fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->sprite)->priority;
+                ((FIELD_SPR *)fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->sprite)
+                    ->priority;
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
             spark->bounce         = spark->x.fixed;
@@ -1715,7 +1849,8 @@ void scAirsRockWhirlwindClearsFog(void)
     REG_DISPCNT |= DISPCNT_BG0_ON;
     fdMapGridSetShake(3, 3, 1);
     z = -toFIXED(1) / 2;
-    for (i = toFIXED(1) / 4; i != toFIXED(9) / 2; i += toFIXED(1) / 64, z -= toFIXED(1) / 64)
+    for (i  = toFIXED(1) / 4; i != toFIXED(9) / 2;
+         i += toFIXED(1) / 64, z -= toFIXED(1) / 64)
     {
         fog->speedX                                           = i;
         fog->speedY                                           = z;
@@ -1749,18 +1884,23 @@ void scAirsRockWhirlwindClearsFog(void)
     fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->sceneByte = 0;
     sySynch(30);
     fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->update = NULL;
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG), SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG),
+                               SPRITE_COLOR_GREY);
     scFieldMapGridWaitForShakeToSettle();
     scFieldScriptWait(60);
     REG_BLDCNT = 0;
     syWindowLoadGraphics();
     syPrintClear();
-    scFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
-    REG_BG1CNT                                                    &= ~BGCNT_PRIORITY(3);
-    REG_BG1CNT                                                    |= BGCNT_PRIORITY(1);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags &= ~ACTOR_PRIORITY_IGNORES_RISES;
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
-    fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->priorityFlags      |= ACTOR_PRIORITY_AUTOMATIC;
+    scFieldWindowColorApply(MainRoutineStateWork.windowHue,
+                            MainRoutineStateWork.windowBrightness);
+    REG_BG1CNT &= ~BGCNT_PRIORITY(3);
+    REG_BG1CNT |= BGCNT_PRIORITY(1);
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags &=
+        ~ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_AUTOMATIC;
+    fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->priorityFlags |=
+        ACTOR_PRIORITY_AUTOMATIC;
     scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdScriptSetFlag(FLAG_AIRS_ROCK_FOG_CLEARED);
@@ -1772,25 +1912,34 @@ extern Sint32 AirsRockLeaderLevel;
 // The climb's levels are this many pixels apart.
 #define CLIMB_LEVEL_HEIGHT 112
 
-// Nothing visible happens: as Felix climbs or drops between the four levels of the ledges below the
-// fog, the game swaps in the metatiles of the ledges in front of the two pillars for the level he
-// is on, since the ledges of all four levels are drawn over the same rows of the map. On the second
-// level they hold the edge he drops off (scAirsRockDropOffLedge).
+// Nothing visible happens: as Felix climbs or drops between the four levels of
+// the ledges below the fog, the game swaps in the metatiles of the ledges in
+// front of the two pillars for the level he is on, since the ledges of all four
+// levels are drawn over the same rows of the map. On the second level they hold
+// the edge he drops off (scAirsRockDropOffLedge).
 void scAirsRockSetLedgeMetatilesByLevel(void)
 {
     ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
     Sint32 level;
 
     actor->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-    level                 = FIXEDtoINT(actor->y.fixed + toFIXED(32)) / CLIMB_LEVEL_HEIGHT;
+    level = FIXEDtoINT(actor->y.fixed + toFIXED(32)) / CLIMB_LEVEL_HEIGHT;
     if (AirsRockLeaderLevel != level)
     {
         switch (level)
         {
-            case 3: fdMapGridCopyMetatileAttributes(64, 64, 21, 3, 27, 54); break;
-            case 2: fdMapGridCopyMetatileAttributes(64, 67, 21, 3, 27, 54); break;
-            case 1: fdMapGridCopyMetatileAttributes(64, 70, 21, 3, 27, 54); break;
-            case 0: fdMapGridCopyMetatileAttributes(64, 73, 21, 3, 27, 54); break;
+            case 3:
+                fdMapGridCopyMetatileAttributes(64, 64, 21, 3, 27, 54);
+                break;
+            case 2:
+                fdMapGridCopyMetatileAttributes(64, 67, 21, 3, 27, 54);
+                break;
+            case 1:
+                fdMapGridCopyMetatileAttributes(64, 70, 21, 3, 27, 54);
+                break;
+            case 0:
+                fdMapGridCopyMetatileAttributes(64, 73, 21, 3, 27, 54);
+                break;
         }
         AirsRockLeaderLevel = level;
     }
@@ -1800,20 +1949,21 @@ void scAirsRockSetLedgeMetatilesByLevel(void)
 
 #define LEADER() fdActorGetById(MainRoutineStateWork.leaderActorId)
 
-// The fog's picture repeats every FOG_WRAP map metatiles (64 pixels) across and down.
+// The fog's picture repeats every FOG_WRAP map metatiles (64 pixels) across and
+// down.
 #define FOG_WRAP 4
 
-// Sets a statue breathing whirlwinds (scAirsRockStatueBreathesWhirlwind), its count started at
-// `ticks` of WHIRLWIND_BREATH_TICKS.
-#define START_BREATHING(id, ticks)                                                                 \
-    (fdActorGetById(id)->timer  = (ticks),                                                         \
-     fdActorGetById(id)->update = scAirsRockStatueBreathesWhirlwind,                               \
+// Sets a statue breathing whirlwinds (scAirsRockStatueBreathesWhirlwind), its
+// count started at `ticks` of WHIRLWIND_BREATH_TICKS.
+#define START_BREATHING(id, ticks)                                             \
+    (fdActorGetById(id)->timer  = (ticks),                                     \
+     fdActorGetById(id)->update = scAirsRockStatueBreathesWhirlwind,           \
      fdActorSetSpriteFlags(fdActorGetById(id), 0))
 
 // The same for a statue hung on the cliff at the given height.
-#define HANG_BREATHING(id, height, ticks)                                                          \
-    (fdActorGetById(id)->motionFlags = 0,                                                          \
-     fdActorGetById(id)->y.fixed     = (height),                                                   \
+#define HANG_BREATHING(id, height, ticks)                                      \
+    (fdActorGetById(id)->motionFlags = 0,                                      \
+     fdActorGetById(id)->y.fixed     = (height),                               \
      START_BREATHING(id, ticks))
 
 Sint32 scInit(void)
@@ -1830,9 +1980,10 @@ Sint32 scInit(void)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_WEST:
+            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_WEST  :
             case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_A:
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_B: scLeaderLift(toFIXED(88));
+            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_B:
+                scLeaderLift(toFIXED(88));
         }
         // The barriers already blown away stay gone.
         if (syGameFlagGet(FLAG_AIRS_ROCK_FIRST_BARRIER_BLOWN))
@@ -1845,8 +1996,8 @@ Sint32 scInit(void)
             CLEAR_SAND_BANK(23, 44);
         if (syGameFlagGet(FLAG_AIRS_ROCK_FIRST_BARRIER_BLOWN + 4))
         {
-            // The bank at (6, 52), the one a gust blows south through: its edits start a row lower
-            // than the other banks'.
+            // The bank at (6, 52), the one a gust blows south through: its
+            // edits start a row lower than the other banks'.
             fdMapGridCopyMetatilesTo(64, 0, 70, 52, 1, 4);
             fdMapGridCopyMetatileAttributes(64, 0, 1, 3, 70, 52);
             fdMapGridCopyMetatileAttributes(64, 0, 1, 3, 6, 53);
@@ -1862,8 +2013,9 @@ Sint32 scInit(void)
             fdMapGridCopyMetatilesTo(68, 0, 79, 0, 11, 10);
             fdMapGridCopyMetatileAttributes(38, 9, 1, 1, 16, 9);
             fdMapGridCopyMetatileAttributes(38, 9, 1, 1, 24, 9);
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_TWISTER_ROCK_BY_THE_WALL),
-                                  SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(
+                fdActorGetById(ACTOR_TWISTER_ROCK_BY_THE_WALL),
+                SPRITE_COLOR_GREY);
         }
     }
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_CLIFF)
@@ -1926,13 +2078,16 @@ Sint32 scInit(void)
                 HANG_BREATHING(ACTOR_SECOND_CLIFF_STATUE, -toFIXED(48), 100);
                 HANG_BREATHING(ACTOR_FOURTH_CLIFF_STATUE, toFIXED(144), 180);
                 fdActorGetById(ACTOR_BREATHING_STATUE)->motionFlags = 0;
-                fdActorGetById(ACTOR_BREATHING_STATUE)->y.fixed     = -toFIXED(144);
+                fdActorGetById(ACTOR_BREATHING_STATUE)->y.fixed = -toFIXED(144);
                 fdActorSetSpritePriority(ACTOR_BREATHING_STATUE, 2);
-                fdActorGetById(ACTOR_BREATHING_STATUE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-                fdActorGetById(ACTOR_BREATHING_STATUE)->timer          = 180;
-                fdActorGetById(ACTOR_BREATHING_STATUE)->sceneCount     = 1;
-                fdActorGetById(ACTOR_BREATHING_STATUE)->update = scAirsRockStatueBreathesWhirlwind;
-                fdActorSetSpriteFlags(fdActorGetById(ACTOR_BREATHING_STATUE), 0);
+                fdActorGetById(ACTOR_BREATHING_STATUE)->priorityFlags |=
+                    ACTOR_PRIORITY_UNDERFOOT;
+                fdActorGetById(ACTOR_BREATHING_STATUE)->timer      = 180;
+                fdActorGetById(ACTOR_BREATHING_STATUE)->sceneCount = 1;
+                fdActorGetById(ACTOR_BREATHING_STATUE)->update =
+                    scAirsRockStatueBreathesWhirlwind;
+                fdActorSetSpriteFlags(fdActorGetById(ACTOR_BREATHING_STATUE),
+                                      0);
                 break;
         }
     }
@@ -1941,25 +2096,30 @@ Sint32 scInit(void)
         switch (MainRoutineStateWork.entrance)
         {
             case AIRS_ROCK_SUMMIT_FROM_AIRS_ROCK_CLIFF:
-            case ENTRANCE_LEDGES_FROM_LOWER_PATH:
+            case ENTRANCE_LEDGES_FROM_LOWER_PATH      :
             case ENTRANCE_LEDGES_FROM_UPPER_PATH:
-                sySetTickEvent(scAirsRockSetLedgeMetatilesByLevel, EVENT_PASS_TICK);
+                sySetTickEvent(scAirsRockSetLedgeMetatilesByLevel,
+                               EVENT_PASS_TICK);
                 fdActorGetById(ACTOR_FIRST_BREATHING_STATUE)->motionFlags = 0;
-                fdActorGetById(ACTOR_FIRST_BREATHING_STATUE)->y.fixed     = -toFIXED(8);
+                fdActorGetById(ACTOR_FIRST_BREATHING_STATUE)->y.fixed =
+                    -toFIXED(8);
                 fdActorSetSpritePriority(ACTOR_FIRST_BREATHING_STATUE, 2);
                 fdActorGetById(ACTOR_FIRST_BREATHING_STATUE)->timer      = 60;
                 fdActorGetById(ACTOR_FIRST_BREATHING_STATUE)->sceneCount = 0;
                 fdActorGetById(ACTOR_FIRST_BREATHING_STATUE)->update =
                     scAirsRockStatueBreathesWhirlwind;
-                fdActorSetSpriteFlags(fdActorGetById(ACTOR_FIRST_BREATHING_STATUE), 0);
+                fdActorSetSpriteFlags(
+                    fdActorGetById(ACTOR_FIRST_BREATHING_STATUE), 0);
                 fdActorGetById(ACTOR_SECOND_BREATHING_STATUE)->motionFlags = 0;
-                fdActorGetById(ACTOR_SECOND_BREATHING_STATUE)->y.fixed     = -toFIXED(8);
+                fdActorGetById(ACTOR_SECOND_BREATHING_STATUE)->y.fixed =
+                    -toFIXED(8);
                 fdActorSetSpritePriority(ACTOR_SECOND_BREATHING_STATUE, 2);
                 fdActorGetById(ACTOR_SECOND_BREATHING_STATUE)->timer      = 180;
                 fdActorGetById(ACTOR_SECOND_BREATHING_STATUE)->sceneCount = 0;
                 fdActorGetById(ACTOR_SECOND_BREATHING_STATUE)->update =
                     scAirsRockStatueBreathesWhirlwind;
-                fdActorSetSpriteFlags(fdActorGetById(ACTOR_SECOND_BREATHING_STATUE), 0);
+                fdActorSetSpriteFlags(
+                    fdActorGetById(ACTOR_SECOND_BREATHING_STATUE), 0);
                 fdActorGetById(ACTOR_FIRST_PILLAR)->layer = 2;
                 fdActorSetSpritePriority(ACTOR_FIRST_PILLAR, 1);
                 fdActorGetById(ACTOR_FIRST_PILLAR)->y.fixed = toFIXED(208);
@@ -1986,7 +2146,7 @@ Sint32 scInit(void)
                 if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->y.fixed += toFIXED(24);
             case ENTRANCE_BELOW_THE_FOG_EAST: scLeaderLift(toFIXED(72));
-            case ENTRANCE_LOWER_PATH:
+            case ENTRANCE_LOWER_PATH        :
             case ENTRANCE_UPPER_PATH:
                 fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
                 break;
@@ -2015,25 +2175,29 @@ Sint32 scInit(void)
                     fdActorSetPos(ACTOR_THIRD_PILLAR, 184, 280);
                 if (!syGameFlagGet(FLAG_AIRS_ROCK_FOG_CLEARED))
                 {
-                    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-                    REG_BLDALPHA               = BLEND_ALPHA(FOG_WEIGHT, BLEND_WEIGHT_MAX);
-                    REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-                    dma        = (volatile DMA_REGISTERS *)REG_DMA0;
+                    FieldStateWork->transition =
+                        SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
+                    REG_BLDALPHA = BLEND_ALPHA(FOG_WEIGHT, BLEND_WEIGHT_MAX);
+                    REG_BLDCNT =
+                        BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+                    dma = (volatile DMA_REGISTERS *)REG_DMA0;
                     while ((Sint32)dma->control < 0)
                         ;
                     sySetTickEvent(scAirsRockDriftFog, EVENT_PASS_VBLANK);
                     fdMapGridGetLayer(2)->speedX = toFIXED(0.25);
                     fdMapGridGetLayer(2)->speedY = -toFIXED(0.5);
                     fdMapGridGetLayer(2)->maskX  = FOG_WRAP - 1;
-                    fdMapGridGetLayer(2)->maskY  = (FOG_WRAP - 1) * MAPGRID_SIZE;
+                    fdMapGridGetLayer(2)->maskY = (FOG_WRAP - 1) * MAPGRID_SIZE;
                 }
                 else
                 {
-                    REG_BLDALPHA  = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
-                    REG_BLDCNT    = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-                    REG_DISPCNT  &= ~DISPCNT_BG1_ON;
-                    fdActorSetSpriteColor(fdActorGetById(ACTOR_TWISTER_ROCK_IN_THE_FOG),
-                                          SPRITE_COLOR_GREY);
+                    REG_BLDALPHA = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
+                    REG_BLDCNT =
+                        BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+                    REG_DISPCNT &= ~DISPCNT_BG1_ON;
+                    fdActorSetSpriteColor(
+                        fdActorGetById(ACTOR_TWISTER_ROCK_IN_THE_FOG),
+                        SPRITE_COLOR_GREY);
                 }
                 break;
             case ENTRANCE_ABOVE_THE_FOG_WEST:
@@ -2059,8 +2223,9 @@ Sint32 scInit(void)
                 }
                 else
                 {
-                    fdActorSetSpriteColor(fdActorGetById(ACTOR_TWISTER_ROCK_AT_THE_TOP),
-                                          SPRITE_COLOR_GREY);
+                    fdActorSetSpriteColor(
+                        fdActorGetById(ACTOR_TWISTER_ROCK_AT_THE_TOP),
+                        SPRITE_COLOR_GREY);
                 }
                 fdActorSetSpritePriority(ACTOR_TWISTER_ROCK_AT_THE_TOP, 1);
                 fdMapGridCenterOnFollowedPoint();
@@ -2069,9 +2234,13 @@ Sint32 scInit(void)
                 {
                     leader          = LEADER();
                     leader->layer   = 0;
-                    leader->y.fixed = leader->groundHeight = fdMapGetTerrainHeight(
-                        0, leader->x.fixed, leader->z.fixed - leader->y.fixed);
-                    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
+                    leader->y.fixed = leader->groundHeight =
+                        fdMapGetTerrainHeight(0,
+                                              leader->x.fixed,
+                                              leader->z.fixed
+                                                  - leader->y.fixed);
+                    scScriptCameraFollowActor(
+                        MainRoutineStateWork.leaderActorId, 0);
                 }
                 break;
             case ENTRANCE_OPEN_THE_TOP:
@@ -2427,8 +2596,9 @@ Sint16 AirsRockGustTargets[][4] = {
 };
 // clang-format on
 
-// The fog's blend weight, in sixteenths, and its step every sixteenth tick: it thickens and thins
-// between FOG_WEIGHT / 2 and FOG_WEIGHT (scAirsRockDriftFog).
+// The fog's blend weight, in sixteenths, and its step every sixteenth tick: it
+// thickens and thins between FOG_WEIGHT / 2 and FOG_WEIGHT
+// (scAirsRockDriftFog).
 Sint8  AirsRockFogAlpha            = 6;
 Sint8  AirsRockFogAlphaStep        = 1;
 
@@ -2436,5 +2606,6 @@ Sint8  AirsRockFogAlphaStep        = 1;
 Sint8  AirsRockLiftingFogAlpha     = 6;
 Sint8  AirsRockLiftingFogAlphaStep = 1;
 
-// The ledges' level the leader stood on when their metatiles were last swapped; -1 before.
+// The ledges' level the leader stood on when their metatiles were last swapped;
+// -1 before.
 Sint32 AirsRockLeaderLevel         = -1;

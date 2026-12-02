@@ -1,13 +1,16 @@
-// The Alhafran Cave under the town, in two scenes that share this overlay: the cave behind the rear
-// entrance by the mayor's home, which the hungry boy's father lets the party into once they give
-// the boy Large Bread (SceneIdAlhafranCave), and the town's jail with the caves beyond it
+// The Alhafran Cave under the town, in two scenes that share this overlay: the
+// cave behind the rear entrance by the mayor's home, which the hungry boy's
+// father lets the party into once they give the boy Large Bread
+// (SceneIdAlhafranCave), and the town's jail with the caves beyond it
 // (SceneIdAlhafraJail).
 //
-// After Briggs and his crew are jailed, his wife Chaucha and their son Eoleo visit him as Felix
-// walks into the jail, and the boy lifts the cell's key with Psynergy of his own until his
-// father stops him (scAlhafranCaveChauchaAndEoleoVisit). In the caves, Pound and Lash reach three
-// chests; once Briggs has escaped, a pillar no longer blocks the way, and Frost on a puddle makes a
-// pillar of ice up to three more (scAlhafranCaveFreezePuddle).
+// After Briggs and his crew are jailed, his wife Chaucha and their son Eoleo
+// visit him as Felix walks into the jail, and the boy lifts the cell's key with
+// Psynergy of his own until his father stops him
+// (scAlhafranCaveChauchaAndEoleoVisit). In the caves, Pound and Lash reach
+// three chests; once Briggs has escaped, a pillar no longer blocks the way, and
+// Frost on a puddle makes a pillar of ice up to three more
+// (scAlhafranCaveFreezePuddle).
 
 // This unit declares its own form of fdActorTakeLeaderLayer, below.
 #define OWN_fdActorTakeLeaderLayer
@@ -43,13 +46,14 @@ extern Sint16 AlhafranCavePuddles[];
 extern Uint16 AlhafranCavePoundStakes[];
 extern Uint8  MsgYouHereTo[];
 
-// Declared as this file calls them, with no arguments and no result, though their definitions take
-// the actor (and fdActorTakeLeaderLayer returns an Sint32).
+// Declared as this file calls them, with no arguments and no result, though
+// their definitions take the actor (and fdActorTakeLeaderLayer returns an
+// Sint32).
 void          fdActorCycleSpriteColors(void);
 void          fdActorTakeLeaderLayer(void);
 
-// Set while the ground under the cave's bridges stands at their height, so that the leader walks
-// over them rather than under.
+// Set while the ground under the cave's bridges stands at their height, so that
+// the leader walks over them rather than under.
 #define FLAG_BRIDGE_METATILES_RAISED     FLAG_SCENE_TEMP(0x04)
 // Set once Lash has tied the jail's rope.
 #define FLAG_JAIL_ROPE_TIED              FLAG_SCENE_TEMP(0x00)
@@ -61,66 +65,70 @@ void          fdActorTakeLeaderLayer(void);
 // The top of the jail's crate, drawn each tick where the crate stands
 // (scAlhafranCaveDrawCrateSprite).
 EFFECT_SPR AlhafranCaveCrateSprite BSS_DATA ALIGNED(16);
-// The tick count of scAlhafranCaveIdleEvent, cleared as the event is added, as other scenes clear
-// the count their script's event keeps; the event is empty, so nothing counts it or reads it.
+// The tick count of scAlhafranCaveIdleEvent, cleared as the event is added, as
+// other scenes clear the count their script's event keeps; the event is empty,
+// so nothing counts it or reads it.
 Sint32 AlhafranCaveIdleEventTick            BSS_DATA;
 
-// The cave's actors (SceneIdAlhafranCave), numbering the rows of AlhafranCaveCaveActorPlacements.
+// The cave's actors (SceneIdAlhafranCave), numbering the rows of
+// AlhafranCaveCaveActorPlacements.
 typedef enum ALHAFRAN_CAVE_ACTOR_ID
 {
     // Three stone bridges, raised twelve pixels over the channel and the chasm.
     ACTOR_CAVE_FIRST_BRIDGE = ACTOR_FIRST_PLACED,
     ACTOR_CAVE_SECOND_BRIDGE,
     ACTOR_CAVE_THIRD_BRIDGE,
-    // A broken bridge: its two ends on their legs (SPRITE_WOODEN_SIGN, in its animations 2 and 3)
-    // and its middle fallen below them, turned a sixteenth of a turn.
+    // A broken bridge: its two ends on their legs (SPRITE_WOODEN_SIGN, in its
+    // animations 2 and 3) and its middle fallen below them, turned a sixteenth
+    // of a turn.
     ACTOR_CAVE_BROKEN_BRIDGE_WEST_END,
     ACTOR_CAVE_BROKEN_BRIDGE_EAST_END,
     ACTOR_CAVE_BROKEN_BRIDGE_MIDDLE,
-    // Two stone pillars, one in front of a ladder and one across a passage, that stand 16 pixels
-    // west once the mast is cleared and the jail is empty.
-    ACTOR_CAVE_PILLAR_AT_LADDER,
+    ACTOR_CAVE_PILLAR_AT_LADDER, // Two stone pillars, one in front of a ladder
+                                 // and one across a passage, that stand 16
+                                 // pixels west once the mast is cleared and the
+                                 // jail is empty.
     ACTOR_CAVE_PILLAR_IN_PASSAGE,
-    // The puddle Frost freezes into a pillar of ice.
-    ACTOR_CAVE_PUDDLE
+    ACTOR_CAVE_PUDDLE            // The puddle Frost freezes into a pillar of
+                                 // ice.
 } ALHAFRAN_CAVE_ACTOR_ID;
 
-// The jail's actors (SceneIdAlhafraJail), numbering the rows of AlhafranCaveJailActorPlacements.
+// The jail's actors (SceneIdAlhafraJail), numbering the rows of
+// AlhafranCaveJailActorPlacements.
 typedef enum ALHAFRA_JAIL_ACTOR_ID
 {
-    // The crate Move pushes.
-    ACTOR_CRATE = ACTOR_FIRST_PLACED,
-    // The stake Pound sinks.
-    ACTOR_JAIL_STAKE,
-    // The posts of the rope Lash ties, on the floor and on the ledge.
-    ACTOR_JAIL_ROPE_LOW_POST,
+    ACTOR_CRATE = ACTOR_FIRST_PLACED, // The crate Move pushes.
+    ACTOR_JAIL_STAKE,                 // The stake Pound sinks.
+    ACTOR_JAIL_ROPE_LOW_POST,         // The posts of the rope Lash ties, on the
+                                      // floor and on the ledge.
     ACTOR_JAIL_ROPE_HIGH_POST,
     // A broken bridge's two ends and its fallen middle, as the cave's.
     ACTOR_JAIL_BROKEN_BRIDGE_WEST_END,
     ACTOR_JAIL_BROKEN_BRIDGE_EAST_END,
     ACTOR_JAIL_BROKEN_BRIDGE_MIDDLE,
-    // The key on the guard's table outside the cell, which Eoleo lifts with a Move hand of his
-    // own.
-    ACTOR_JAIL_KEY,
-    // Briggs and his crew in their cell, once Briggs is caught. "I hate prison. The food is
-    // terrible..."
-    ACTOR_PIRATE_WHO_HATES_PRISON,
-    // "It sounds like the mayor of Alhafra lost interest in fixing that boat."
-    ACTOR_PIRATE_ON_THE_BOAT,
+    ACTOR_JAIL_KEY,                 // The key on the guard's table outside the
+                                    // cell, which Eoleo lifts with a Move hand
+                                    // of his own.
+    ACTOR_PIRATE_WHO_HATES_PRISON,  // Briggs and his crew in their cell, once
+                                    // Briggs is caught. "I hate prison. The
+                                    // food is terrible..."
+    ACTOR_PIRATE_ON_THE_BOAT,       // "It sounds like the mayor of Alhafra lost
+                                    // interest in fixing that boat."
     ACTOR_BRIGGS,
-    // "Everything would have been fine if it hadn't been for you meddling kids..."
-    ACTOR_PIRATE_BLAMING_THE_PARTY,
+    ACTOR_PIRATE_BLAMING_THE_PARTY, // "Everything would have been fine if it
+                                    // hadn't been for you meddling kids..."
     // "I saw you staring at Eoleo..."
     ACTOR_PIRATE_GUARDING_EOLEOS_SECRET,
     ACTOR_EOLEO,
     ACTOR_CHAUCHA,
-    // "Everything's so boring here... Why doesn't anybody do anything...?"
-    ACTOR_BORED_GUARD,
+    ACTOR_BORED_GUARD, // "Everything's so boring here... Why doesn't anybody do
+                       // anything...?"
     ACTOR_GUARD
 } ALHAFRA_JAIL_ACTOR_ID;
 
-// The cave's stairs between its two levels: down at metatile (30, 40) and up at metatile (9, 5). A
-// way's exit and the entrance at its other end share its number.
+// The cave's stairs between its two levels: down at metatile (30, 40) and up at
+// metatile (9, 5). A way's exit and the entrance at its other end share its
+// number.
 typedef enum ALHAFRAN_CAVE_WAY
 {
     EXIT_DOWN_THE_STAIRS     = 2,
@@ -129,20 +137,22 @@ typedef enum ALHAFRAN_CAVE_WAY
     ENTRANCE_DOWN_THE_STAIRS = 3
 } ALHAFRAN_CAVE_WAY;
 
-// The jail's tunnel behind the cell: down through the hole the crate hides (metatile (45, 10)) to
-// the tunnel's far end (metatile (22, 15)), and back up through the hole.
+// The jail's tunnel behind the cell: down through the hole the crate hides
+// (metatile (45, 10)) to the tunnel's far end (metatile (22, 15)), and back up
+// through the hole.
 typedef enum ALHAFRA_JAIL_WAY
 {
     EXIT_DOWN_UNDER_CRATE = 9,
     EXIT_BACK_TO_CRATE    = 10,
-    // Climbing up through the hole, the crate pushed aside.
-    ENTRANCE_UNDER_CRATE  = 9,
+    ENTRANCE_UNDER_CRATE  = 9, // Climbing up through the hole, the crate pushed
+                               // aside.
     ENTRANCE_TUNNEL_END   = 10
 } ALHAFRA_JAIL_WAY;
 
-// The metatile behaviours the step cues answer: in the cave, the ledge's metatiles that raise the
-// ground under the bridges (metatile (18, 8)) and lower it again (metatiles (17, 7) and (15, 25));
-// in the jail, the way in from the town past the guard (metatiles (49, 16) to (49, 19)).
+// The metatile behaviours the step cues answer: in the cave, the ledge's
+// metatiles that raise the ground under the bridges (metatile (18, 8)) and
+// lower it again (metatiles (17, 7) and (15, 25)); in the jail, the way in from
+// the town past the guard (metatiles (49, 16) to (49, 19)).
 enum
 {
     METATILE_BEHAVIOR_LOWER_BRIDGES = 20,
@@ -182,31 +192,36 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return AlhafranCaveCaveActorPlacements;
 }
 
-// Felix casts Pound on the stake in the caves beyond the jail and drives it into the ground.
+// Felix casts Pound on the stake in the caves beyond the jail and drives it
+// into the ground.
 void scAlhafranCavePoundStake(Sint32 mode, Sint32 frame)
 {
     fdPoundSinkTarget(AlhafranCavePoundStakes, mode, frame);
 }
 
-// Nothing more than the move itself happens as Felix starts casting Move on the crate in the jail.
+// Nothing more than the move itself happens as Felix starts casting Move on the
+// crate in the jail.
 void scAlhafranCaveStartMovingCrate(void)
 {
 }
 
-// Nothing more than the move itself happens once Move has set the jail's crate down.
+// Nothing more than the move itself happens once Move has set the jail's crate
+// down.
 void scAlhafranCaveFinishMovingCrate(void)
 {
 }
 
-// Felix talks to Briggs in his cell, who asks whether he has stopped by for a visit, and
-// answers yes or no.
+// Felix talks to Briggs in his cell, who asks whether he has stopped by for a
+// visit, and answers yes or no.
 void scAlhafranCaveTalkToBriggs(Sint32 id)
 {
     scFieldScriptSetMessageId((Sint32)MsgOhStoppedBy);
-    // "Oh, stopped by for a visit, did you?" Yes: "I wish that I'd met you under different
-    // circumstances..." No: "Ah, so you just came here to check up on us? Hah! Well, as you can..."
+    // "Oh, stopped by for a visit, did you?" Yes: "I wish that I'd met you
+    // under different circumstances..." No: "Ah, so you just came here to check
+    // up on us? Hah! Well, as you can..."
     fdScriptOpenMessage(id, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0)
+        == 0)
     {
         scFieldScriptWait(10);
         scFieldScriptSetMessageId((Sint32)MsgOhStoppedBy + 1);
@@ -219,35 +234,39 @@ void scAlhafranCaveTalkToBriggs(Sint32 id)
     fdScriptShowMessage(id, 0);
 }
 
-// Felix casts Frost on the puddle below the three chests in the cave, and it freezes into a pillar
-// of ice that lifts the way up to them.
+// Felix casts Frost on the puddle below the three chests in the cave, and it
+// freezes into a pillar of ice that lifts the way up to them.
 void scAlhafranCaveFreezePuddle(void)
 {
     fdFlagBlockApplyFlags(AlhafranCavePuddles);
 }
 
-// Nothing visible happens as Felix walks east onto metatile (18, 8), on the ledge 32 pixels up
-// along the cave's north wall; the game raises the ground under the southern stone bridge
-// (metatiles (25, 19) to (27, 19)) and under the broken bridge's two ends (metatiles (18, 24) and
-// (21, 24)) to the height of the ledges they join, so that from the ledges he walks over the
-// bridges rather than under them. Walking back west along the ledge onto metatile (17, 7), the
-// metatile north-west of it, lowers them again (scAlhafranCaveLowerBridgeMetatiles).
+// Nothing visible happens as Felix walks east onto metatile (18, 8), on the
+// ledge 32 pixels up along the cave's north wall; the game raises the ground
+// under the southern stone bridge (metatiles (25, 19) to (27, 19)) and under
+// the broken bridge's two ends (metatiles (18, 24) and (21, 24)) to the height
+// of the ledges they join, so that from the ledges he walks over the bridges
+// rather than under them. Walking back west along the ledge onto metatile (17,
+// 7), the metatile north-west of it, lowers them again
+// (scAlhafranCaveLowerBridgeMetatiles).
 //
-// The ground goes up four steps, and the metatile north-west of the southern bridge becomes a wall
-// so that he cannot step off its end.
+// The ground goes up four steps, and the metatile north-west of the southern
+// bridge becomes a wall so that he cannot step off its end.
 void scAlhafranCaveRaiseBridgeMetatiles(void)
 {
     fdScriptSetFlag(FLAG_BRIDGE_METATILES_RAISED);
     scFieldMapGridSetMetatileHeight(toFIXED(400), toFIXED(304), 0, 4);
     scFieldMapGridSetMetatileHeight(toFIXED(416), toFIXED(304), 0, 4);
     fdMapGridSetMetatileHeight(toFIXED(432), toFIXED(304), 0, 4);
-    scFieldMapGridSetMetatileBehavior(toFIXED(384), toFIXED(288), 0, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(
+        toFIXED(384), toFIXED(288), 0, METATILE_BEHAVIOR_WALL);
     scFieldMapGridSetMetatileHeight(toFIXED(288), toFIXED(384), 0, 4);
     fdMapGridSetMetatileHeight(toFIXED(336), toFIXED(384), 0, 4);
 }
 
-// Nothing visible happens as Felix walks past metatile (17, 7) or (15, 25); the game lowers the
-// ground under the bridges to the cave's floor again, so that down there he walks under them.
+// Nothing visible happens as Felix walks past metatile (17, 7) or (15, 25); the
+// game lowers the ground under the bridges to the cave's floor again, so that
+// down there he walks under them.
 void scAlhafranCaveLowerBridgeMetatiles(void)
 {
     fdScriptClearFlag(FLAG_BRIDGE_METATILES_RAISED);
@@ -259,8 +278,9 @@ void scAlhafranCaveLowerBridgeMetatiles(void)
     fdMapGridSetMetatileHeight(toFIXED(336), toFIXED(384), 0, 0);
 }
 
-// Felix casts Sand in the cave: the world turns grey and he sinks into the floor as a mound of
-// sand. The game draws the mound's sand trail at priority 2 here rather than the usual 3.
+// Felix casts Sand in the cave: the world turns grey and he sinks into the
+// floor as a mound of sand. The game draws the mound's sand trail at priority 2
+// here rather than the usual 3.
 void scAlhafranCaveCastSand(void)
 {
     FIELD_STATE *state       = RamHeapSlots->fieldState;
@@ -280,8 +300,8 @@ const CUE *scGetCues(void)
     return AlhafranCaveCaveCues;
 }
 
-// Nothing visible: each tick the game notes whether Felix stands on the cave's upper level, for
-// wading.
+// Nothing visible: each tick the game notes whether Felix stands on the cave's
+// upper level, for wading.
 void scAlhafranCaveCheckUpperLevel(void)
 {
     FIXED y = fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed;
@@ -297,8 +317,10 @@ Sint32 scAlhafranCaveDrawCrateSprite(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_CRATE);
 
-    fdEffectSpriteDrawAtWorldXYZ(
-        &AlhafranCaveCrateSprite, actor->x.fixed, actor->y.fixed + toFIXED(28), actor->z.fixed);
+    fdEffectSpriteDrawAtWorldXYZ(&AlhafranCaveCrateSprite,
+                                 actor->x.fixed,
+                                 actor->y.fixed + toFIXED(28),
+                                 actor->z.fixed);
     return 0;
 }
 
@@ -307,7 +329,8 @@ Sint32 scInit(void)
 {
 // The Japanese edition does not check the entrance.
 #if !REVISED_ENTRANCE_TRANSITIONS
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     if (MainRoutineStateWork.next == SCENE_ALHAFRAN_CAVE)
         scAlhafranCaveSetUpCave();
     else if (MainRoutineStateWork.next == SCENE_ALHAFRA_JAIL)
@@ -318,7 +341,8 @@ Sint32 scInit(void)
 
     if (scene == SCENE_ALHAFRAN_CAVE)
     {
-        FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+        FieldStateWork->transition =
+            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
         scAlhafranCaveSetUpCave();
     }
     else if (scene == SCENE_ALHAFRA_JAIL)
@@ -336,15 +360,17 @@ Sint32 scInit(void)
 #endif
 }
 
-// Sets up the cave: its bridges, the broken bridge, the pillars, the puddle, and the metatiles
-// under the bridges if the leader was on the ledges.
+// Sets up the cave: its bridges, the broken bridge, the pillars, the puddle,
+// and the metatiles under the bridges if the leader was on the ledges.
 void scAlhafranCaveSetUpCave(void)
 {
-    MAP_STATE_GROUND_EFFECTS *map = (MAP_STATE_GROUND_EFFECTS *)RamHeapSlots->mapGrid;
-    ACTOR                    *actor;
+    MAP_STATE_GROUND_EFFECTS *map =
+        (MAP_STATE_GROUND_EFFECTS *)RamHeapSlots->mapGrid;
+    ACTOR *actor;
 
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-    map->wading                                                    = MAP_WADING_UPPER_LEVEL;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
+    map->wading = MAP_WADING_UPPER_LEVEL;
     sySetTickEvent(scAlhafranCaveCheckUpperLevel, EVENT_PASS_TICK);
     if (fdScriptGetFlag(FLAG_BRIDGE_METATILES_RAISED))
         scAlhafranCaveRaiseBridgeMetatiles();
@@ -357,28 +383,38 @@ void scAlhafranCaveSetUpCave(void)
     actor              = fdActorGet(ACTOR_CAVE_THIRD_BRIDGE);
     actor->motionFlags = 0;
     actor->y.fixed     = toFIXED(12);
-    fdActorSetSpriteColorMode(fdActorGet(ACTOR_CAVE_FIRST_BRIDGE), SPRITE_COLOR_GREY);
-    fdActorSetSpriteColorMode(fdActorGet(ACTOR_CAVE_SECOND_BRIDGE), SPRITE_COLOR_GREY);
-    fdActorSetSpriteColorMode(fdActorGet(ACTOR_CAVE_THIRD_BRIDGE), SPRITE_COLOR_GREY);
+    fdActorSetSpriteColorMode(fdActorGet(ACTOR_CAVE_FIRST_BRIDGE),
+                              SPRITE_COLOR_GREY);
+    fdActorSetSpriteColorMode(fdActorGet(ACTOR_CAVE_SECOND_BRIDGE),
+                              SPRITE_COLOR_GREY);
+    fdActorSetSpriteColorMode(fdActorGet(ACTOR_CAVE_THIRD_BRIDGE),
+                              SPRITE_COLOR_GREY);
     actor              = fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_EAST_END);
     actor->motionFlags = 0;
     actor->y.fixed     = toFIXED(16);
     actor              = fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_WEST_END);
     actor->motionFlags = 0;
     actor->y.fixed     = toFIXED(16);
-    scFieldActorSetSpriteRotationById(ACTOR_CAVE_BROKEN_BRIDGE_MIDDLE, TRIG_TURN / 16);
+    scFieldActorSetSpriteRotationById(ACTOR_CAVE_BROKEN_BRIDGE_MIDDLE,
+                                      TRIG_TURN / 16);
     fdActorSetAnimation(ACTOR_CAVE_BROKEN_BRIDGE_WEST_END, 2);
     fdActorSetAnimation(ACTOR_CAVE_BROKEN_BRIDGE_EAST_END, 3);
     fdActorSetAnimation(ACTOR_CAVE_BROKEN_BRIDGE_MIDDLE, 2);
     scFieldActorSetSpritePriority(ACTOR_CAVE_BROKEN_BRIDGE_WEST_END, 2);
     scFieldActorSetSpritePriority(ACTOR_CAVE_BROKEN_BRIDGE_EAST_END, 2);
     scFieldActorSetSpritePriority(ACTOR_CAVE_BROKEN_BRIDGE_MIDDLE, 3);
-    fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_WEST_END)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_EAST_END)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_MIDDLE)->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
-    fdActorSetSpriteColorMode(fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_WEST_END), SPRITE_COLOR_GREY);
-    fdActorSetSpriteColorMode(fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_EAST_END), SPRITE_COLOR_GREY);
-    fdActorSetSpriteColorMode(fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_MIDDLE), SPRITE_COLOR_GREY);
+    fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_WEST_END)->priorityFlags |=
+        ACTOR_PRIORITY_UNDERFOOT;
+    fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_EAST_END)->priorityFlags |=
+        ACTOR_PRIORITY_UNDERFOOT;
+    fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_MIDDLE)->priorityFlags |=
+        ACTOR_PRIORITY_UNDERFOOT;
+    fdActorSetSpriteColorMode(fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_WEST_END),
+                              SPRITE_COLOR_GREY);
+    fdActorSetSpriteColorMode(fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_EAST_END),
+                              SPRITE_COLOR_GREY);
+    fdActorSetSpriteColorMode(fdActorGet(ACTOR_CAVE_BROKEN_BRIDGE_MIDDLE),
+                              SPRITE_COLOR_GREY);
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED))
     {
         fdActorSetPos(ACTOR_CAVE_PILLAR_AT_LADDER, 200, 136);
@@ -395,9 +431,10 @@ void scAlhafranCaveSetUpCave(void)
     actor->y.fixed      = 0;
     fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, 4);
     fdFlagBlockPlaceAllMarkingEdges(AlhafranCavePuddles);
-    fdActorSetMovementType(fdActorGet(ACTOR_CAVE_PUDDLE), MOVEMENT_TYPE_TAKE_LEADER_LAYER);
-    // Until the mast is cleared, the ladder behind the first pillar is drawn as rock, with two more
-    // stretches of the cave.
+    fdActorSetMovementType(fdActorGet(ACTOR_CAVE_PUDDLE),
+                           MOVEMENT_TYPE_TAKE_LEADER_LAYER);
+    // Until the mast is cleared, the ladder behind the first pillar is drawn as
+    // rock, with two more stretches of the cave.
     if (!fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED))
     {
         fdMapGridCopyMetatilesLayered(0, 58, 12, 7, 13, 58);
@@ -406,46 +443,64 @@ void scAlhafranCaveSetUpCave(void)
     }
 }
 
-// Sets up the jail and the cave: who is held and who visits, by how far the story has gone (Briggs
-// caught, his family's visit, the mast cleared), and the crate pushed aside as the party climbs up
-// through the hole under it.
+// Sets up the jail and the cave: who is held and who visits, by how far the
+// story has gone (Briggs caught, his family's visit, the mast cleared), and the
+// crate pushed aside as the party climbs up through the hole under it.
 void scAlhafranCaveSetUpJail(void)
 {
     EFFECT_SPR  *crate;
     FIELD_STATE *state;
 
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-    fdActorGet(ACTOR_CRATE)->priorityFlags                        |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGet(ACTOR_CRATE)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdEffectStartBlankOverlay(0);
     crate = &AlhafranCaveCrateSprite;
     fdFadeOverlayFillTiles(0);
-    Call4((void (*)())fdEffectSpriteInitWithFadeOverlay, (Sint32)crate, 8, 15, OBJ_SIZE_16X16);
+    Call4((void (*)())fdEffectSpriteInitWithFadeOverlay,
+          (Sint32)crate,
+          8,
+          15,
+          OBJ_SIZE_16X16);
     scFieldSetTickEvent(scAlhafranCaveDrawCrateSprite, EVENT_PASS_TICK);
     if (MainRoutineStateWork.entrance == ALHAFRA_JAIL_FROM_ALHAFRA
         || MainRoutineStateWork.entrance == ENTRANCE_UNDER_CRATE)
     {
-        state                    = RamHeapSlots->fieldState;
+        state = RamHeapSlots->fieldState;
 
-        state->psynergyDrawFlags = PSYNERGY_DRAW_NO_SCENE_SPRITE | PSYNERGY_DRAW_FIXED_PRIORITY;
+        state->psynergyDrawFlags =
+            PSYNERGY_DRAW_NO_SCENE_SPRITE | PSYNERGY_DRAW_FIXED_PRIORITY;
     }
     fdRopeInit();
-    fdRopePlace(0, FLAG_JAIL_ROPE_TIED, ACTOR_JAIL_ROPE_LOW_POST, ACTOR_JAIL_ROPE_HIGH_POST);
-    fdActorGet(ACTOR_JAIL_ROPE_LOW_POST)->priorityFlags  |= ACTOR_PRIORITY_IGNORES_RISES;
-    fdActorGet(ACTOR_JAIL_ROPE_HIGH_POST)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdRopePlace(0,
+                FLAG_JAIL_ROPE_TIED,
+                ACTOR_JAIL_ROPE_LOW_POST,
+                ACTOR_JAIL_ROPE_HIGH_POST);
+    fdActorGet(ACTOR_JAIL_ROPE_LOW_POST)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGet(ACTOR_JAIL_ROPE_HIGH_POST)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     scPillarPlace(AlhafranCavePoundStakes);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_JAIL_STAKE), 0);
-    scFieldActorSetSpriteRotationById(ACTOR_JAIL_BROKEN_BRIDGE_MIDDLE, TRIG_TURN / 16);
+    scFieldActorSetSpriteRotationById(ACTOR_JAIL_BROKEN_BRIDGE_MIDDLE,
+                                      TRIG_TURN / 16);
     fdActorSetAnimation(ACTOR_JAIL_BROKEN_BRIDGE_WEST_END, 0);
     fdActorSetAnimation(ACTOR_JAIL_BROKEN_BRIDGE_EAST_END, 1);
     fdActorSetAnimation(ACTOR_JAIL_BROKEN_BRIDGE_MIDDLE, 2);
     scFieldActorSetSpritePriority(ACTOR_JAIL_BROKEN_BRIDGE_WEST_END, 1);
     scFieldActorSetSpritePriority(ACTOR_JAIL_BROKEN_BRIDGE_EAST_END, 1);
-    fdActorGet(ACTOR_JAIL_BROKEN_BRIDGE_WEST_END)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    fdActorGet(ACTOR_JAIL_BROKEN_BRIDGE_EAST_END)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    fdActorGet(ACTOR_JAIL_BROKEN_BRIDGE_MIDDLE)->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
-    fdActorSetSpriteColorMode(fdActorGet(ACTOR_JAIL_BROKEN_BRIDGE_WEST_END), SPRITE_COLOR_GREY);
-    fdActorSetSpriteColorMode(fdActorGet(ACTOR_JAIL_BROKEN_BRIDGE_EAST_END), SPRITE_COLOR_GREY);
-    fdActorSetSpriteColorMode(fdActorGet(ACTOR_JAIL_BROKEN_BRIDGE_MIDDLE), SPRITE_COLOR_GREY);
+    fdActorGet(ACTOR_JAIL_BROKEN_BRIDGE_WEST_END)->priorityFlags |=
+        ACTOR_PRIORITY_UNDERFOOT;
+    fdActorGet(ACTOR_JAIL_BROKEN_BRIDGE_EAST_END)->priorityFlags |=
+        ACTOR_PRIORITY_UNDERFOOT;
+    fdActorGet(ACTOR_JAIL_BROKEN_BRIDGE_MIDDLE)->priorityFlags |=
+        ACTOR_PRIORITY_UNDERFOOT;
+    fdActorSetSpriteColorMode(fdActorGet(ACTOR_JAIL_BROKEN_BRIDGE_WEST_END),
+                              SPRITE_COLOR_GREY);
+    fdActorSetSpriteColorMode(fdActorGet(ACTOR_JAIL_BROKEN_BRIDGE_EAST_END),
+                              SPRITE_COLOR_GREY);
+    fdActorSetSpriteColorMode(fdActorGet(ACTOR_JAIL_BROKEN_BRIDGE_MIDDLE),
+                              SPRITE_COLOR_GREY);
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED))
     {
         fdActorSetPos(ACTOR_JAIL_KEY, 0, 0);
@@ -501,8 +556,9 @@ void scAlhafranCaveSetUpJail(void)
     }
 }
 
-// Once the mast is cleared and the jail stands empty, the passage where the tunnel from under the
-// crate comes out (ENTRANCE_TUNNEL_END) is drawn into the rope's cave.
+// Once the mast is cleared and the jail stands empty, the passage where the
+// tunnel from under the crate comes out (ENTRANCE_TUNNEL_END) is drawn into the
+// rope's cave.
 Sint32 scPrepareMap(void)
 {
     if (MainRoutineStateWork.next == SCENE_ALHAFRA_JAIL
@@ -515,16 +571,18 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// An empty event, added as Eoleo starts crying and never removed; it does nothing.
+// An empty event, added as Eoleo starts crying and never removed; it does
+// nothing.
 void scAlhafranCaveIdleEvent(void)
 {
 }
 
-// Felix walks west into the jail after Briggs is caught (metatiles (49, 16) to (49, 19)): the guard
-// asks if he is here to see Briggs, and Briggs's wife Chaucha and their son Eoleo visit him. Eoleo
-// lifts the cell's key off the guard's table with Psynergy of his own until Briggs cries out
-// his name, then bursts into tears, and Chaucha takes him home. It happens once, and not after the
-// mast is cleared.
+// Felix walks west into the jail after Briggs is caught (metatiles (49, 16) to
+// (49, 19)): the guard asks if he is here to see Briggs, and Briggs's wife
+// Chaucha and their son Eoleo visit him. Eoleo lifts the cell's key off the
+// guard's table with Psynergy of his own until Briggs cries out his name, then
+// bursts into tears, and Chaucha takes him home. It happens once, and not after
+// the mast is cleared.
 void scAlhafranCaveChauchaAndEoleoVisit(void)
 {
     ACTOR *eoleo;
@@ -568,14 +626,16 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
     fdActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "How...is your cell? Is there anything I can do to make this easier..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_PIRATE_WHO_HATES_PRISON, 2);
     scFieldScriptWait(10);
     // "I'm fine, Chaucha. My only complaint is that the food here is terrible."
     scFieldScriptShowMessageThenWait(ACTOR_PIRATE_WHO_HATES_PRISON, 0, 10);
     fdActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "What!? Are they forcing you to eat this disgusting gruel?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHEAST, 0);
     scFieldScriptWait(30);
     (void *)fdActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_SCOWL, 50);
@@ -584,7 +644,8 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_EOLEO, ANIM_NOD);
     scFieldActorStartRepeatedMotion(ACTOR_GUARD, 3);
-    fdActorSetAttachedEffect(ACTOR_GUARD, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_GUARD,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     scScriptCameraFollowActor(ACTOR_GUARD, 1);
     fdCameraWaitForArrival();
@@ -615,7 +676,8 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     key   = fdActorGet(ACTOR_JAIL_KEY);
     fdScriptStartColorTransition(8, RGB(16, 16, 4));
     fdBattleEffectStartArcEffect();
-    fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_EOLEO), CASTER_LOOK_CYCLING_COLORS);
+    fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_EOLEO),
+                                      CASTER_LOOK_CYCLING_COLORS);
     fdScriptPlaySound(SE_ASCEND);
     scFieldScriptWait(40);
     effect               = fdEffectSpawnMoveHand(eoleo);
@@ -637,25 +699,30 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorSetAnimationAndWait(ACTOR_PIRATE_ON_THE_BOAT, ANIM_NOD);
     scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_PIRATE_BLAMING_THE_PARTY, ANIM_NOD);
-    fdActorFaceDirection(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_SOUTH_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_SOUTH_SOUTHEAST, 0);
     scFieldScriptWait(30);
     fdCameraMoveTo(808, CAMERA_KEEP, 288, 1);
     fdCameraWaitForArrival();
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
-    fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_FELIX,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(50);
-    fdActorShowEmote(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
+    fdActorShowEmote(
+        ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     fdCameraMoveTo(744, CAMERA_KEEP, 272, 1);
     fdCameraWaitForArrival();
     scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, -16, 0);
     scFieldScriptWait(20);
-    (void *)fdActorShowEmote(
-        ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
+    (void *)fdActorShowEmote(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET,
+                             EMOTE_IN_FRONT | EMOTE_ELLIPSIS,
+                             60);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHEAST, 0);
     scFieldScriptWait(40);
     scFieldActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
-    fdActorSetAttachedEffect(ACTOR_BRIGGS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_BRIGGS,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHWEST, 0);
     scFieldScriptWait(30);
@@ -665,7 +732,8 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     key->update = 0;
     fdActorSetSpriteColorMode(key, 0);
     fdEffectBurstHand(effect);
-    fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_EOLEO), CASTER_LOOK_NORMAL);
+    fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_EOLEO),
+                                      CASTER_LOOK_NORMAL);
     fdBattleEffectWaitForArcGroups();
     fdBattleEffectEndArcEffect();
     fdStartPaletteTransition(8);
@@ -673,22 +741,27 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_WHO_HATES_PRISON, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_ON_THE_BOAT, FACING_SOUTH_SOUTHEAST, 0);
-    fdActorFaceDirection(ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_GUARD, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_NORTH_NORTHWEST, 0);
     scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_EOLEO, 3);
-    fdActorSetAttachedEffect(ACTOR_EOLEO, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_EOLEO,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_EOLEO, FACING_NORTH, 0);
     scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_SHAKE_HEAD);
     scFieldScriptWait(20);
-    fdActorFaceDirection(ACTOR_PIRATE_WHO_HATES_PRISON, FACING_SOUTH_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_PIRATE_WHO_HATES_PRISON, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_ON_THE_BOAT, FACING_SOUTH_SOUTHEAST, 0);
-    fdActorFaceDirection(ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHWEST, 0);
-    fdActorFaceDirection(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_GUARD, FACING_WEST, 0);
@@ -700,18 +773,21 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     scFieldScriptWait(20);
     fdStartColorTransition(8, RGB(16, 16, 4));
     fdBattleEffectStartArcEffect();
-    fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_EOLEO), CASTER_LOOK_CYCLING_COLORS);
+    fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_EOLEO),
+                                      CASTER_LOOK_CYCLING_COLORS);
     fdScriptPlaySound(SE_ASCEND);
     scFieldScriptWait(40);
     // "Eoleo!"
     scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
-    fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_EOLEO), CASTER_LOOK_NORMAL);
+    fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_EOLEO),
+                                      CASTER_LOOK_NORMAL);
     fdBattleEffectWaitForArcGroups();
     fdBattleEffectEndArcEffect();
     fdStartPaletteTransition(8);
     fdActorFaceDirection(ACTOR_PIRATE_WHO_HATES_PRISON, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_ON_THE_BOAT, FACING_SOUTH_SOUTHEAST, 0);
-    fdActorFaceDirection(ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_GUARD, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_NORTH_NORTHWEST, 0);
@@ -720,7 +796,8 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     scFieldScriptWait(20);
     // "Hooo..."
     scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
-    (void *)fdActorShowEmote(ACTOR_EOLEO, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 50);
+    (void *)fdActorShowEmote(
+        ACTOR_EOLEO, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 50);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHWEST, 0);
     scFieldScriptWait(30);
     fdActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
@@ -728,15 +805,19 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     scFieldScriptWait(20);
     // "Ahhh waaah..."
     scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
-    fdActorFaceDirection(ACTOR_PIRATE_WHO_HATES_PRISON, FACING_SOUTH_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_PIRATE_WHO_HATES_PRISON, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_ON_THE_BOAT, FACING_SOUTH_SOUTHEAST, 0);
-    fdActorFaceDirection(ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHWEST, 0);
-    fdActorFaceDirection(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHWEST, 0);
+    fdActorFaceDirection(
+        ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_GUARD, FACING_WEST, 0);
     scFieldScriptWait(20);
-    fdActorSetAttachedEffect(ACTOR_EOLEO, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
+    fdActorSetAttachedEffect(ACTOR_EOLEO,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     // "WAHHH!"
     scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 20);
     AlhafranCaveIdleEventTick = 0;
@@ -756,16 +837,19 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_WEST, 0);
     scFieldScriptWait(20);
     // "There there, Eoleo... What's the matter?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_EOLEO, 2);
     scFieldScriptWait(10);
-    fdActorSetAttachedEffect(ACTOR_EOLEO, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
+    fdActorSetAttachedEffect(ACTOR_EOLEO,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     // "Waa waa waa!"
     scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_NOD);
     scFieldScriptWait(10);
     // "Did the mean old guard frighten you?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorFaceDirection(ACTOR_EOLEO, FACING_EAST, 0);
     scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_EOLEO, ANIM_NOD);
@@ -775,7 +859,8 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_NOD);
     scFieldScriptWait(10);
     // "Don't let him bother you... He's just a big bully! Come on! Let's..."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_EOLEO, ANIM_NOD);
     scFieldScriptWait(10);
     // "Waa waa..."
@@ -783,7 +868,8 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_EAST_NORTHEAST, 0);
     scFieldScriptWait(30);
     // "We'll be back again later. Will that be all right?"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_GUARD, ANIM_NOD);
     scFieldScriptWait(10);
     // "Yeah, yeah. That's fine."
@@ -791,7 +877,8 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_NORTH_NORTHWEST, 0);
     scFieldScriptWait(20);
     // "We'll come back soon, dear."
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
     scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_NOD);
@@ -810,7 +897,8 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorWalkByAndWait(ACTOR_EOLEO, 52, 0);
     scFieldScriptWait(15);
     scFieldActorStartRepeatedMotion(ACTOR_CHAUCHA, 3);
-    fdActorSetAttachedEffect(ACTOR_CHAUCHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_CHAUCHA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_EOLEO);
     scFieldActorSetSpritePriority(ACTOR_CHAUCHA, 2);
@@ -820,19 +908,22 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorSetScript(ACTOR_EOLEO, AlhafranCaveVisitorsLeaveScript);
     scFieldScriptWait(10);
     fdActorWalkByAndWait(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, 16, 0);
-    fdActorFaceDirection(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_SOUTH_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_SOUTH_SOUTHEAST, 0);
     fdActorWalkBy(ACTOR_PIRATE_ON_THE_BOAT, 0, 16);
     fdActorWalkByAndWait(ACTOR_PIRATE_BLAMING_THE_PARTY, 0, 16);
     scFieldScriptWait(5);
     fdActorFaceDirection(ACTOR_PIRATE_ON_THE_BOAT, FACING_SOUTH_SOUTHEAST, 0);
-    fdActorFaceDirection(ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHEAST, 0);
     scFieldActorWaitForScriptEndById(ACTOR_EOLEO);
     scFieldActorStop(ACTOR_GUARD);
     scFieldActorStop(ACTOR_FELIX);
     fdActorSetPos(ACTOR_CHAUCHA, 0, 0);
     fdActorSetPos(ACTOR_EOLEO, 0, 0);
-    fdActorSetMovementType(fdActorGet(ACTOR_GUARD), MOVEMENT_TYPE_TAKE_LEADER_LAYER);
+    fdActorSetMovementType(fdActorGet(ACTOR_GUARD),
+                           MOVEMENT_TYPE_TAKE_LEADER_LAYER);
     scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdScriptEnd();
 }

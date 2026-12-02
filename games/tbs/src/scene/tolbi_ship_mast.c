@@ -1,20 +1,22 @@
-// Tolbi-bound Ship (SceneIdTolbiShipMast) is the top of the ship's mast, where the ship's lookout
-// (ACTOR_LOOKOUT) keeps watch.
+// Tolbi-bound Ship (SceneIdTolbiShipMast) is the top of the ship's mast, where
+// the ship's lookout (ACTOR_LOOKOUT) keeps watch.
 //
-// It is one of the ship's three scenes on its voyage from Kalay to Tolbi, which tolbi_ship_deck.c
-// describes.
+// It is one of the ship's three scenes on its voyage from Kalay to Tolbi, which
+// tolbi_ship_deck.c describes.
 //
-// The party climbs up by the deck's ladder (TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK). It climbs down
-// again by METATILE_BEHAVIOR_TOLBI_SHIP_MAST_LADDER and the region of
+// The party climbs up by the deck's ladder
+// (TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK). It climbs down again by
+// METATILE_BEHAVIOR_TOLBI_SHIP_MAST_LADDER and the region of
 // TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK.
 //
-// The entrances from TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK_COURSE_CLEAR on are the voyage's scripts
-// here, each leading on into the next. During the attacks the restart point
-// (MainRoutineStateWork.restartScene) is set to SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT, which
-// starts the voyage over.
+// The entrances from TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK_COURSE_CLEAR on are
+// the voyage's scripts here, each leading on into the next. During the attacks
+// the restart point (MainRoutineStateWork.restartScene) is set to
+// SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT, which starts the voyage over.
 //
-// While the ship is under way, the setup rocks the view. The ship is under way when it is rowing,
-// or at sea after the first attack, and neither at the island nor at Tolbi.
+// While the ship is under way, the setup rocks the view. The ship is under way
+// when it is rowing, or at sea after the first attack, and neither at the
+// island nor at Tolbi.
 //
 // In story order:
 //
@@ -24,20 +26,22 @@
 //   (FLAG_TOLBI_SHIP_ANCHOR_CHARM_FOUND). It does so only once the party
 // has confronted the crewman on deck or the warriors have gone to the captain
 //       (FLAG_TOLBI_SHIP_CREWMAN_CAUGHT or
-// FLAG_TOLBI_SHIP_WARRIORS_SEEK_CAPTAIN). The lookout is the crewman who hid it. Until the first
-// attack, Mind Read on him has him wonder whether the party has worked out that he was the one.
-// Once the charm is back the setup moves him to his lookout spot.
+// FLAG_TOLBI_SHIP_WARRIORS_SEEK_CAPTAIN). The lookout is the crewman who hid
+// it. Until the first attack, Mind Read on him has him wonder whether the party
+// has worked out that he was the one. Once the charm is back the setup moves
+// him to his lookout spot.
 // - Under sail, at TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK_COURSE_CLEAR, he scans
 //   both sides and calls the course clear, which leads below to the
-// cast-off. The first time, the leader is moved out of view. On later departures he stands by.
+// cast-off. The first time, the leader is moved out of view. On later
+// departures he stands by.
 // - The attacks. TOLBI_SHIP_MAST_FROM_WORLD_MAP_FIRST_ATTACK is "Avast!
 //   Monsters sighted!", as three monsters appear where a sparkle twinkles
 // and close in (FLAG_TOLBI_SHIP_MONSTERS_SIGHTED, which plays
 //       MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE). Then comes Sean's
 //       "Monsters!" after a bird swoops at the lookout
 //       (TOLBI_SHIP_MAST_FROM_WORLD_MAP_SECOND_ATTACK). Last is a monster
-// dropping in beside the lookout (TOLBI_SHIP_MAST_FROM_WORLD_MAP_THIRD_ATTACK). Each leads below or
-// to the deck.
+// dropping in beside the lookout (TOLBI_SHIP_MAST_FROM_WORLD_MAP_THIRD_ATTACK).
+// Each leads below or to the deck.
 // - Land. At TOLBI_SHIP_MAST_FROM_WORLD_MAP_LAND_HO the seven birds
 //   (ACTOR_FIRST_BIRD) fly away before "Land ho!". The rowing values of the
 //   passengers chosen to row (TolbiShipPassengerRowValues) decide where
@@ -49,8 +53,8 @@
 // Tolbi. Once the rowers have switched sides at the island the balance is the
 //       opposite, so the ship comes in to Tolbi.
 //
-// At sea the lookout says he is the lookout, not an oarsman. At the island he warns of monsters and
-// wonders at its treasures.
+// At sea the lookout says he is the lookout, not an oarsman. At the island he
+// warns of monsters and wonders at its treasures.
 
 #include "ability_ids.h"
 #include "item_ids.h"
@@ -64,47 +68,48 @@
 #include "scene/tolbi_ship.h"
 #include "text/msg_ids.h"
 
-extern Sint32                            TolbiShipMastSparkleActions[];
-extern Sint32                            TolbiShipMastLookoutActions[];
-extern Sint32                            TolbiShipMastDriftActions[];
-extern Sint32                            ActorTrembleScript[];
-extern Sint32                            TolbiShipMastBirdDepartureA[];
-extern Sint32                            TolbiShipMastBirdDepartureB[];
-extern Sint32                            TolbiShipMastBirdDepartureC[];
-extern Sint32                            TolbiShipMastBirdDepartureD[];
-extern Sint32                            TolbiShipMastBirdDepartureE[];
-extern Sint32                            TolbiShipMastBirdDepartureF[];
-extern Uint32                            TolbiShipMastBirdDepartureG[];
-extern SCENE_ENTRANCE                    TolbiShipMastEntrances[];
-extern SCENE_EXIT_REGION                 TolbiShipMastRegions[];
-extern Uint32                            TolbiShipMastExits[];
-extern ACTOR_PLACE                       TolbiShipMastActorPlacements[];
-extern ACTOR_PLACE                       TolbiShipMastFirstAttackActorPlacements[];
-extern ACTOR_PLACE                       TolbiShipMastBirdActorPlacements[];
-extern ACTOR_PLACE                       TolbiShipMastLandingActorPlacements[];
-extern CUE                               TolbiShipMastCues[];
+extern Sint32            TolbiShipMastSparkleActions[];
+extern Sint32            TolbiShipMastLookoutActions[];
+extern Sint32            TolbiShipMastDriftActions[];
+extern Sint32            ActorTrembleScript[];
+extern Sint32            TolbiShipMastBirdDepartureA[];
+extern Sint32            TolbiShipMastBirdDepartureB[];
+extern Sint32            TolbiShipMastBirdDepartureC[];
+extern Sint32            TolbiShipMastBirdDepartureD[];
+extern Sint32            TolbiShipMastBirdDepartureE[];
+extern Sint32            TolbiShipMastBirdDepartureF[];
+extern Uint32            TolbiShipMastBirdDepartureG[];
+extern SCENE_ENTRANCE    TolbiShipMastEntrances[];
+extern SCENE_EXIT_REGION TolbiShipMastRegions[];
+extern Uint32            TolbiShipMastExits[];
+extern ACTOR_PLACE       TolbiShipMastActorPlacements[];
+extern ACTOR_PLACE       TolbiShipMastFirstAttackActorPlacements[];
+extern ACTOR_PLACE       TolbiShipMastBirdActorPlacements[];
+extern ACTOR_PLACE       TolbiShipMastLandingActorPlacements[];
+extern CUE               TolbiShipMastCues[];
 
-static void                              scTolbiShipMastWatchCourseFirstTime(void);
-static void                              scTolbiShipMastWatchCourseAgain(void);
-static void                              scTolbiShipMastAnnounceClearCourse(void);
-static void                              scTolbiShipMastPlayFirstAttack(void);
-static void                              scTolbiShipMastPlaySecondAttack(void);
-static void                              scTolbiShipMastStartBirdDrifting(Sint32 actorId);
-static void                              scTolbiShipMastPlayThirdAttack(void);
-static void                              scTolbiShipMastAnnounceLand(void);
-static void                              scTolbiShipMastRockView(void);
-static Sint32                            scTolbiShipMastGetRowingBalance(void);
-static Sint32                            scTolbiShipMastGetSeatRowValue(Uint32 seat);
+static void              scTolbiShipMastWatchCourseFirstTime(void);
+static void              scTolbiShipMastWatchCourseAgain(void);
+static void              scTolbiShipMastAnnounceClearCourse(void);
+static void              scTolbiShipMastPlayFirstAttack(void);
+static void              scTolbiShipMastPlaySecondAttack(void);
+static void              scTolbiShipMastStartBirdDrifting(Sint32 actorId);
+static void              scTolbiShipMastPlayThirdAttack(void);
+static void              scTolbiShipMastAnnounceLand(void);
+static void              scTolbiShipMastRockView(void);
+static Sint32            scTolbiShipMastGetRowingBalance(void);
+static Sint32            scTolbiShipMastGetSeatRowValue(Uint32 seat);
 
-// How far the rocking has moved the view in all (scTolbiShipMastRockView), which nothing reads
-// back, and the angles of its swing up and down and across.
+// How far the rocking has moved the view in all (scTolbiShipMastRockView),
+// which nothing reads back, and the angles of its swing up and down and across.
 Sint32 TolbiShipMastRockOffsetY BSS_DATA ALIGNED(16);
 Sint32 TolbiShipMastRockOffsetX          BSS_DATA;
 Sint32 TolbiShipMastRockAngleY           BSS_DATA;
 // Unused: nothing reads or writes it.
 Sint32 TolbiShipMastRockUnused           BSS_DATA;
-// Where the sparkle appears, and where the camera was then: the sparkle moves with the rocking
-// camera across, and half as far up and down (scTolbiShipMastTurnSparkle).
+// Where the sparkle appears, and where the camera was then: the sparkle moves
+// with the rocking camera across, and half as far up and down
+// (scTolbiShipMastTurnSparkle).
 Sint32                                   TolbiShipMastCameraCenter[2] BSS_DATA;
 Sint32                                   TolbiShipMastCameraOrigin[2] BSS_DATA;
 Sint32 TolbiShipMastRockAngleX           BSS_DATA;
@@ -112,77 +117,101 @@ Sint32 TolbiShipMastRockAngleX           BSS_DATA;
 // The scene's one actor placement row.
 typedef enum TOLBI_SHIP_MAST_ACTOR_ID
 {
-    // The ship's lookout is a man in a blue bandana (SPRITE_MAN_IN_BLUE_BANDANA).
+    // The ship's lookout is a man in a blue bandana
+    // (SPRITE_MAN_IN_BLUE_BANDANA).
     //
-    // He is the crewman who hid the captain's anchor charm (ACTOR_KALAY_CREWMAN on deck,
-    // ACTOR_QUARTERS_CREWMAN below), in the same sprite. Mind Read on him at Kalay hears "I was the
-    // one who hid the anchor" (MsgTolbiShipHiddenAnchorDiscovered).
+    // He is the crewman who hid the captain's anchor charm (ACTOR_KALAY_CREWMAN
+    // on deck, ACTOR_QUARTERS_CREWMAN below), in the same sprite. Mind Read on
+    // him at Kalay hears "I was the one who hid the anchor"
+    // (MsgTolbiShipHiddenAnchorDiscovered).
     ACTOR_LOOKOUT = ACTOR_FIRST_PLACED
 } TOLBI_SHIP_MAST_ACTOR_ID;
 
-// The first attack's actors (TOLBI_SHIP_MAST_FROM_WORLD_MAP_FIRST_ATTACK). They are placed after
-// the lookout from TolbiShipMastFirstAttackActorPlacements.
+// The first attack's actors (TOLBI_SHIP_MAST_FROM_WORLD_MAP_FIRST_ATTACK). They
+// are placed after the lookout from TolbiShipMastFirstAttackActorPlacements.
 typedef enum TOLBI_SHIP_MAST_FIRST_ATTACK_ACTOR_ID
 {
-    // A sparkle, placed nowhere else. Its picture is graphics/sprite/glint.png, a four-pointed
-    // sparkle in eight shrinking ticks.
+    // A sparkle, placed nowhere else. Its picture is graphics/sprite/glint.png,
+    // a four-pointed sparkle in eight shrinking ticks.
     //
-    // It turns, swells for 10 ticks and shrinks for 24 (TolbiShipMastSparkleActions) where the
-    // monsters then appear.
-    ACTOR_SPARKLE = ACTOR_LOOKOUT + 1,
-    // The first of three monsters, all with the sprite of the first attack's monsters below decks
-    // (ShipRoomsFirstAttackMonsters). They grow from half size as they close in.
-    ACTOR_FIRST_SIGHTED_MONSTER
+    ACTOR_SPARKLE = ACTOR_LOOKOUT + 1, // It turns, swells for 10 ticks and
+                                       // shrinks for 24
+                                       // (TolbiShipMastSparkleActions) where
+                                       // the monsters then appear.
+    ACTOR_FIRST_SIGHTED_MONSTER        // The first of three monsters, all with
+                                       // the sprite of the first attack's
+                                       // monsters below decks
+                                       // (ShipRoomsFirstAttackMonsters). They
+                                       // grow from half size as they close in.
 } TOLBI_SHIP_MAST_FIRST_ATTACK_ACTOR_ID;
 
-// The actors of the later scripts, from TOLBI_SHIP_MAST_FROM_WORLD_MAP_SECOND_ATTACK on.
+// The actors of the later scripts, from
+// TOLBI_SHIP_MAST_FROM_WORLD_MAP_SECOND_ATTACK on.
 //
-// They are placed after the lookout from TolbiShipMastBirdActorPlacements and, at
-// TOLBI_SHIP_MAST_FROM_WORLD_MAP_THIRD_ATTACK, then from TolbiShipMastLandingActorPlacements.
+// They are placed after the lookout from TolbiShipMastBirdActorPlacements and,
+// at TOLBI_SHIP_MAST_FROM_WORLD_MAP_THIRD_ATTACK, then from
+// TolbiShipMastLandingActorPlacements.
 typedef enum TOLBI_SHIP_MAST_ENSEMBLE_ACTOR_ID
 {
-    // The first of seven birds, all of one sprite (SPRITE_BIRD, a white bird in three wing poses).
-    // They flutter and bob about the mast (scTolbiShipMastDriftBird).
+    // The first of seven birds, all of one sprite (SPRITE_BIRD, a white bird in
+    // three wing poses). They flutter and bob about the mast
+    // (scTolbiShipMastDriftBird).
     //
-    // One swoops at the lookout at the second attack. They scatter as the third attack's monster
-    // comes, and they fly off just before "Land ho!".
-    ACTOR_FIRST_BIRD = ACTOR_LOOKOUT + 1,
-    // Sean, by the sprite he has in the hold (ACTOR_HOLD_SEAN, ship_rooms.c) and on deck
-    // (ACTOR_SEA_SEAN, tolbi_ship_deck.c). He cries "Monsters!" at the second attack.
-    ACTOR_SEAN       = ACTOR_FIRST_BIRD + 7,
-    // The sprite of the third attack's monster below decks (ShipRoomsThirdAttackMonsters). It drops
-    // in beside the lookout.
-    ACTOR_LANDING_MONSTER,
-    // The landing monster's shadow. A blank sprite (SPRITE_BLANK) draws only its shadow, which
-    // grows from a tenth of its size where ACTOR_LANDING_MONSTER drops, then follows the monster
-    // away. tolbi_ship_deck.c's ACTOR_SEA_FALLING_MONSTER_SHADOW does the same.
-    ACTOR_LANDING_MONSTER_SHADOW
+    ACTOR_FIRST_BIRD = ACTOR_LOOKOUT + 1,    // One swoops at the lookout at the
+                                             // second attack. They scatter as
+                                             // the third attack's monster
+                                             // comes, and they fly off just
+                                             // before "Land ho!".
+    ACTOR_SEAN       = ACTOR_FIRST_BIRD + 7, // Sean, by the sprite he has in
+                                             // the hold (ACTOR_HOLD_SEAN,
+                                             // ship_rooms.c) and on deck
+                                             // (ACTOR_SEA_SEAN,
+                                             // tolbi_ship_deck.c). He cries
+                                             // "Monsters!" at the second
+                                             // attack.
+    ACTOR_LANDING_MONSTER,                   // The sprite of the third attack's
+                                             // monster below decks
+                                             // (ShipRoomsThirdAttackMonsters).
+                                             // It drops in beside the lookout.
+    ACTOR_LANDING_MONSTER_SHADOW             // The landing monster's shadow. A
+                                             // blank sprite (SPRITE_BLANK)
+                                             // draws only its shadow, which
+                                             // grows from a tenth of its size
+                                             // where ACTOR_LANDING_MONSTER
+                                             // drops, then follows the monster
+                                             // away. tolbi_ship_deck.c's
+                                             // ACTOR_SEA_FALLING_MONSTER_SHADOW
+                                             // does the same.
 } TOLBI_SHIP_MAST_ENSEMBLE_ACTOR_ID;
 
 // The mast's step cue and examine cue metatiles.
 typedef enum TOLBI_SHIP_MAST_METATILE_BEHAVIOR
 {
-    // the top of the ladder down to the deck
-    METATILE_BEHAVIOR_TOLBI_SHIP_MAST_LADDER       = 10,
+    METATILE_BEHAVIOR_TOLBI_SHIP_MAST_LADDER       = 10, // the top of the
+                                                         // ladder down to the
+                                                         // deck
     // Where the crewman hid the captain's anchor charm.
     METATILE_BEHAVIOR_TOLBI_SHIP_MAST_ANCHOR_CHARM = 11
 } TOLBI_SHIP_MAST_METATILE_BEHAVIOR;
 
-// Each tick of the sparkle on the sea: it keeps its place against the rocking view and turns.
+// Each tick of the sparkle on the sea: it keeps its place against the rocking
+// view and turns.
 static Sint32 scTolbiShipMastTurnSparkle(ACTOR *actor)
 {
     Sint32 *camera  = ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->origin;
     Sint32  cameraX = *camera++;
     Sint32  cameraY = *camera;
 
-    actor->x.fixed  = TolbiShipMastCameraCenter[0] + (cameraX - TolbiShipMastCameraOrigin[0]);
-    actor->y.fixed  = TolbiShipMastCameraCenter[1] + (cameraY - TolbiShipMastCameraOrigin[1]) / 2;
+    actor->x.fixed =
+        TolbiShipMastCameraCenter[0] + (cameraX - TolbiShipMastCameraOrigin[0]);
+    actor->y.fixed           = TolbiShipMastCameraCenter[1]
+                             + (cameraY - TolbiShipMastCameraOrigin[1]) / 2;
     actor->sprite->rotation += TRIG_TURN * 3 / 128;
     return 0;
 }
 
-// The lookout's watch: now and then (two chances in 64 a tick) he turns to look a little east or a
-// little west of north.
+// The lookout's watch: now and then (two chances in 64 a tick) he turns to look
+// a little east or a little west of north.
 static Sint32 scTolbiShipMastTurnLookoutAtRandom(ACTOR *actor)
 {
     Uint32 sample = syRandomBelow(64);
@@ -209,8 +238,8 @@ static void scTolbiShipMastGrowActorScale(ACTOR *actor)
     }
 }
 
-// Which way scTolbiShipMastDriftBird moves a bird along each axis. It is kept in the actor's
-// timer (the drift) and its userValue (the bob).
+// Which way scTolbiShipMastDriftBird moves a bird along each axis. It is kept
+// in the actor's timer (the drift) and its userValue (the bob).
 typedef enum TOLBI_SHIP_MAST_DRIFT
 {
     DRIFT_INCREASING = 0, // the drift speeding up, or the bob rising
@@ -218,8 +247,8 @@ typedef enum TOLBI_SHIP_MAST_DRIFT
     DRIFT_HELD       = 9  // held at zero; nothing here sets it
 } TOLBI_SHIP_MAST_DRIFT;
 
-// Each tick of a bird about the mast: it drifts east and west, speeding up and slowing by random
-// amounts, and bobs up and down.
+// Each tick of a bird about the mast: it drifts east and west, speeding up and
+// slowing by random amounts, and bobs up and down.
 static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
 {
     // The drift: sceneWord is the speed added to x each tick.
@@ -272,8 +301,8 @@ static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
     return 1;
 }
 
-// A bird flies off into the distance, growing smaller each tick; once small enough it is put away
-// at the origin, standing still.
+// A bird flies off into the distance, growing smaller each tick; once small
+// enough it is put away at the origin, standing still.
 static Sint32 scTolbiShipMastFlyBirdAway(ACTOR *actor)
 {
     SPR *sprite            = actor->sprite;
@@ -296,13 +325,15 @@ static Sint32 scTolbiShipMastFlyBirdAway(ACTOR *actor)
     return 1;
 }
 
-// Returns the entrances, which are the one from the deck's ladder and the voyage's scripts.
+// Returns the entrances, which are the one from the deck's ladder and the
+// voyage's scripts.
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return TolbiShipMastEntrances;
 }
 
-// Returns the top of the ladder, where climbing down takes the party to the deck.
+// Returns the top of the ladder, where climbing down takes the party to the
+// deck.
 const SCENE_EXIT_REGION *scGetExitRegions(void)
 {
     return TolbiShipMastRegions;
@@ -326,16 +357,16 @@ const CUE *scGetCues(void)
     return TolbiShipMastCues;
 }
 
-// Walking south onto the ladder at the mast's top (METATILE_BEHAVIOR_TOLBI_SHIP_MAST_LADDER) has
-// the leader climb down.
+// Walking south onto the ladder at the mast's top
+// (METATILE_BEHAVIOR_TOLBI_SHIP_MAST_LADDER) has the leader climb down.
 static void scTolbiShipMastClimbDownMast(void)
 {
     fdClimbDown();
 }
 
 // Searching the mast's top for the captain's anchor charm
-// (METATILE_BEHAVIOR_TOLBI_SHIP_MAST_ANCHOR_CHARM) gives the Anchor Charm once the crewman has been
-// confronted or the warriors have gone to the captain.
+// (METATILE_BEHAVIOR_TOLBI_SHIP_MAST_ANCHOR_CHARM) gives the Anchor Charm once
+// the crewman has been confronted or the warriors have gone to the captain.
 static void scTolbiShipMastFindAnchorCharm(void)
 {
     if (gmFlagGet(FLAG_TOLBI_SHIP_CREWMAN_CAUGHT) != 0
@@ -349,14 +380,15 @@ static void scTolbiShipMastFindAnchorCharm(void)
     }
 }
 
-// The mast's setup rocks the view while the ship is under way, puts the lookout to his spot once
-// the charm is back, and plays what the entrance calls for.
+// The mast's setup rocks the view while the ship is under way, puts the lookout
+// to his spot once the charm is back, and plays what the entrance calls for.
 Sint32 scInit(void)
 {
     ACTOR *leader;
 
     gmFlagSet(FLAG_RETREAT_BLOCKED);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     if ((gmFlagGet(FLAG_TOLBI_SHIP_ROWING) != 0
          || gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
         && gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) == 0
@@ -400,27 +432,32 @@ Sint32 scInit(void)
             }
             break;
         case TOLBI_SHIP_MAST_FROM_WORLD_MAP_FIRST_ATTACK:
-            MainRoutineStateWork.restartScene    = SCENE_SHIP_ROOMS;
-            MainRoutineStateWork.restartEntrance = SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT;
+            MainRoutineStateWork.restartScene = SCENE_SHIP_ROOMS;
+            MainRoutineStateWork.restartEntrance =
+                SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT;
             scTolbiShipMastPlayFirstAttack();
             break;
         case TOLBI_SHIP_MAST_FROM_WORLD_MAP_SECOND_ATTACK:
-            MainRoutineStateWork.restartScene    = SCENE_SHIP_ROOMS;
-            MainRoutineStateWork.restartEntrance = SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT;
+            MainRoutineStateWork.restartScene = SCENE_SHIP_ROOMS;
+            MainRoutineStateWork.restartEntrance =
+                SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT;
             scTolbiShipMastPlaySecondAttack();
             break;
         case TOLBI_SHIP_MAST_FROM_WORLD_MAP_THIRD_ATTACK:
-            MainRoutineStateWork.restartScene    = SCENE_SHIP_ROOMS;
-            MainRoutineStateWork.restartEntrance = SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT;
+            MainRoutineStateWork.restartScene = SCENE_SHIP_ROOMS;
+            MainRoutineStateWork.restartEntrance =
+                SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT;
             scTolbiShipMastPlayThirdAttack();
             break;
-        case TOLBI_SHIP_MAST_FROM_WORLD_MAP_LAND_HO: scTolbiShipMastAnnounceLand(); break;
+        case TOLBI_SHIP_MAST_FROM_WORLD_MAP_LAND_HO:
+            scTolbiShipMastAnnounceLand();
+            break;
     }
     return 0;
 }
 
-// The first time the ship sails, the view is set on the lookout alone, with the leader taken off
-// the mast, before he calls the course clear.
+// The first time the ship sails, the view is set on the lookout alone, with the
+// leader taken off the mast, before he calls the course clear.
 static void scTolbiShipMastWatchCourseFirstTime(void)
 {
     fdScriptStart();
@@ -435,7 +472,8 @@ static void scTolbiShipMastWatchCourseFirstTime(void)
     fdScriptEnd();
 }
 
-// On later departures the leader stands by, unseen, while the lookout calls the course clear.
+// On later departures the leader stands by, unseen, while the lookout calls the
+// course clear.
 static void scTolbiShipMastWatchCourseAgain(void)
 {
     fdScriptStart();
@@ -449,11 +487,12 @@ static void scTolbiShipMastWatchCourseAgain(void)
     fdScriptEnd();
 }
 
-// On the mast at TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK_COURSE_CLEAR, the lookout scans both sides
-// and announces a clear course.
+// On the mast at TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK_COURSE_CLEAR, the lookout
+// scans both sides and announces a clear course.
 static void scTolbiShipMastAnnounceClearCourse(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -474,8 +513,8 @@ static void scTolbiShipMastAnnounceClearCourse(void)
     syImportScriptSetExitRequest(TOLBI_SHIP_MAST_TO_SHIP_ROOMS_CAST_OFF);
 }
 
-// On the mast at TOLBI_SHIP_MAST_FROM_WORLD_MAP_FIRST_ATTACK, the first attack, three monsters
-// close in and the lookout cries out. "Avast!"
+// On the mast at TOLBI_SHIP_MAST_FROM_WORLD_MAP_FIRST_ATTACK, the first attack,
+// three monsters close in and the lookout cries out. "Avast!"
 static void scTolbiShipMastPlayFirstAttack(void)
 {
     Sint32 *cameraOrigin = ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->origin;
@@ -489,7 +528,8 @@ static void scTolbiShipMastPlayFirstAttack(void)
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     fdActorSetScript(ACTOR_LOOKOUT, TolbiShipMastLookoutActions);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -519,8 +559,10 @@ static void scTolbiShipMastPlayFirstAttack(void)
     fdActorSetSpritePriority(ACTOR_FIRST_SIGHTED_MONSTER + 1, 3);
     fdActorSetSpritePriority(ACTOR_FIRST_SIGHTED_MONSTER + 2, 3);
     fdActorSetSpriteColorById(ACTOR_FIRST_SIGHTED_MONSTER, SPRITE_COLOR_BGR);
-    fdActorSetSpriteColorById(ACTOR_FIRST_SIGHTED_MONSTER + 1, SPRITE_COLOR_BGR);
-    fdActorSetSpriteColorById(ACTOR_FIRST_SIGHTED_MONSTER + 2, SPRITE_COLOR_BGR);
+    fdActorSetSpriteColorById(ACTOR_FIRST_SIGHTED_MONSTER + 1,
+                              SPRITE_COLOR_BGR);
+    fdActorSetSpriteColorById(ACTOR_FIRST_SIGHTED_MONSTER + 2,
+                              SPRITE_COLOR_BGR);
     actor         = fdActorGet(ACTOR_FIRST_SIGHTED_MONSTER);
     actor->scaleY = toFIXED(1) / 2;
     actor->scaleX = toFIXED(1) / 2;
@@ -548,7 +590,8 @@ static void scTolbiShipMastPlayFirstAttack(void)
     fdActorStartRepeatedMotion(ACTOR_LOOKOUT, 3);
     // "Monsters sighted!"
     fdScriptShowMessageThenWait(ACTOR_LOOKOUT, 0, 20);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     syImportScriptSetExitRequest(TOLBI_SHIP_MAST_TO_SHIP_ROOMS_MONSTERS);
@@ -596,8 +639,8 @@ static inline void scTolbiShipMastStartBirdsFlyingOff(void)
     fdActorSetSpeed(ACTOR_FIRST_BIRD + 6, 3);
 }
 
-// On the mast at TOLBI_SHIP_MAST_FROM_WORLD_MAP_SECOND_ATTACK, the second attack, a bird swoops at
-// the lookout twice and Sean cries out. "Monsters!"
+// On the mast at TOLBI_SHIP_MAST_FROM_WORLD_MAP_SECOND_ATTACK, the second
+// attack, a bird swoops at the lookout twice and Sean cries out. "Monsters!"
 static void scTolbiShipMastPlaySecondAttack(void)
 {
     ACTOR *approachingActor;
@@ -610,7 +653,8 @@ static void scTolbiShipMastPlaySecondAttack(void)
     sySynch(1);
     scTolbiShipMastStartBirdsDrifting();
     fdActorSetScript(ACTOR_LOOKOUT, TolbiShipMastLookoutActions);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(120);
@@ -672,12 +716,13 @@ static void scTolbiShipMastPlaySecondAttack(void)
     fdActorRunRepeatedMotion(ACTOR_LOOKOUT, 2);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_SECOND_ATTACK);
+    syImportScriptSetExitRequest(
+        TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_SECOND_ATTACK);
     fdScriptEnd();
 }
 
-// Sets a bird drifting from a random start: heading east or west, rising or sinking, 6 to 9 pixels
-// up and a quarter larger than its sheet.
+// Sets a bird drifting from a random start: heading east or west, rising or
+// sinking, 6 to 9 pixels up and a quarter larger than its sheet.
 static void scTolbiShipMastStartBirdDrifting(Sint32 actorId)
 {
     ACTOR *actor;
@@ -694,8 +739,8 @@ static void scTolbiShipMastStartBirdDrifting(Sint32 actorId)
     fdActorSetScript(actorId, TolbiShipMastDriftActions);
 }
 
-// On the mast at TOLBI_SHIP_MAST_FROM_WORLD_MAP_THIRD_ATTACK, the third attack, the birds scatter,
-// then ACTOR_LANDING_MONSTER drops in beside the lookout.
+// On the mast at TOLBI_SHIP_MAST_FROM_WORLD_MAP_THIRD_ATTACK, the third attack,
+// the birds scatter, then ACTOR_LANDING_MONSTER drops in beside the lookout.
 static void scTolbiShipMastPlayThirdAttack(void)
 {
     Uint32 frame;
@@ -711,7 +756,8 @@ static void scTolbiShipMastPlayThirdAttack(void)
     sySynch(1);
     scTolbiShipMastStartBirdsDrifting();
     fdActorSetScript(ACTOR_LOOKOUT, TolbiShipMastLookoutActions);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(300);
@@ -737,8 +783,8 @@ static void scTolbiShipMastPlayThirdAttack(void)
     fdActorSetPos(ACTOR_FIRST_BIRD + 5, 0, 0);
     fdActorSetPos(ACTOR_FIRST_BIRD + 6, 0, 0);
     fdScriptWait(100);
-    // ACTOR_LANDING_MONSTER_SHADOW grows where the monster will land, then ACTOR_LANDING_MONSTER
-    // drops onto it.
+    // ACTOR_LANDING_MONSTER_SHADOW grows where the monster will land, then
+    // ACTOR_LANDING_MONSTER drops onto it.
     actor         = fdActorGet(ACTOR_LANDING_MONSTER_SHADOW);
     actor->scaleX = toFIXED(1) / 10;
     actor->scaleY = toFIXED(1) / 10;
@@ -749,8 +795,8 @@ static void scTolbiShipMastPlayThirdAttack(void)
     fdActorFaceDirection(ACTOR_LOOKOUT, FACING_SOUTH_SOUTHEAST, 0);
     sySoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
     gmFlagSet(FLAG_TOLBI_SHIP_MONSTERS_SIGHTED);
-    // ACTOR_LANDING_MONSTER_SHADOW grows for 32 ticks before ACTOR_LANDING_MONSTER is placed above
-    // it.
+    // ACTOR_LANDING_MONSTER_SHADOW grows for 32 ticks before
+    // ACTOR_LANDING_MONSTER is placed above it.
     for (frame = 0; frame < 32; frame++)
     {
         actor->scaleX += toFIXED(1) / 20;
@@ -792,15 +838,18 @@ static void scTolbiShipMastPlayThirdAttack(void)
     actor->scaleY = toFIXED(1);
     actor->facing = FACING_SOUTH_SOUTHWEST;
     fdScriptWait(40);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_THIRD_ATTACK);
+    syImportScriptSetExitRequest(
+        TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_THIRD_ATTACK);
     fdScriptEnd();
 }
 
-// On the mast at TOLBI_SHIP_MAST_FROM_WORLD_MAP_LAND_HO, the seven birds fly off, then the lookout
-// announces land, and the rowing balance chooses the exit.
+// On the mast at TOLBI_SHIP_MAST_FROM_WORLD_MAP_LAND_HO, the seven birds fly
+// off, then the lookout announces land, and the rowing balance chooses the
+// exit.
 static void scTolbiShipMastAnnounceLand(void)
 {
     fdScriptStart();
@@ -810,7 +859,8 @@ static void scTolbiShipMastAnnounceLand(void)
     sySynch(1);
     scTolbiShipMastStartBirdsDrifting();
     fdActorSetScript(ACTOR_LOOKOUT, TolbiShipMastLookoutActions);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(400);
@@ -825,7 +875,8 @@ static void scTolbiShipMastAnnounceLand(void)
     fdActorSetScript(ACTOR_FIRST_BIRD + 6, TolbiShipMastBirdDepartureG);
     fdScriptWait(40);
     fdActorStartRepeatedMotion(ACTOR_LOOKOUT, 3);
-    fdActorSetAttachedEffect(ACTOR_LOOKOUT, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_LOOKOUT,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(120);
     fdActorStartRepeatedMotion(ACTOR_LOOKOUT, 1);
     fdActorShowEmote(ACTOR_LOOKOUT, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
@@ -836,35 +887,40 @@ static void scTolbiShipMastAnnounceLand(void)
     fdScriptSetMessageId(MsgTolbiShipLandHo);
     // "Land ho!"
     fdScriptShowMessageThenWait(ACTOR_LOOKOUT, 0, 20);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    // The rowing balance picks where the ship comes in: ROWING_BALANCE_OFF_COURSE takes
+    // The rowing balance picks where the ship comes in:
+    // ROWING_BALANCE_OFF_COURSE takes
     // TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_OFF_COURSE, off course to the island.
-    MainRoutineStateWork.restartScene    = SCENE_SHIP_ROOMS;
-    MainRoutineStateWork.restartEntrance = SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK;
+    MainRoutineStateWork.restartScene = SCENE_SHIP_ROOMS;
+    MainRoutineStateWork.restartEntrance =
+        SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK;
     if (scTolbiShipMastGetRowingBalance() == ROWING_BALANCE_OFF_COURSE)
     {
-        syImportScriptSetExitRequest(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_OFF_COURSE);
+        syImportScriptSetExitRequest(
+            TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_OFF_COURSE);
     }
     else
     {
-        syImportScriptSetExitRequest(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_LAND_SIGHTED);
+        syImportScriptSetExitRequest(
+            TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_LAND_SIGHTED);
     }
     fdScriptEnd();
 }
 
-// Rocks the view with the ship: adds a random swing across and up and down to the camera's origin
-// each tick.
+// Rocks the view with the ship: adds a random swing across and up and down to
+// the camera's origin each tick.
 static void scTolbiShipMastRockView(void)
 {
-    Sint32 *camera            = ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->origin;
-    FIXED   rockX             = syCos(TolbiShipMastRockAngleX);
-    Sint32  rockY             = sySin(TolbiShipMastRockAngleY);
+    Sint32 *camera  = ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->origin;
+    FIXED   rockX   = syCos(TolbiShipMastRockAngleX);
+    Sint32  rockY   = sySin(TolbiShipMastRockAngleY);
 
-    *camera++                += rockX;
-    rockY                    *= 4;
-    *camera                  += rockY;
+    *camera++      += rockX;
+    rockY          *= 4;
+    *camera        += rockY;
     TolbiShipMastRockOffsetX += rockX;
     TolbiShipMastRockOffsetY += rockY;
     TolbiShipMastRockAngleX  += syRandomBelow(384);
@@ -873,15 +929,17 @@ static void scTolbiShipMastRockView(void)
     TolbiShipMastRockAngleY  &= TRIG_ANGLE_MASK;
 }
 
-// The rowing balance of the chosen passengers. It is the values of those at the west seats (the
-// first and third filled) less those at the east seats.
+// The rowing balance of the chosen passengers. It is the values of those at the
+// west seats (the first and third filled) less those at the east seats.
 static Sint32 scTolbiShipMastGetRowingBalance(void)
 {
     Sint32 westSeats;
     Sint32 eastSeats;
 
-    westSeats = scTolbiShipMastGetSeatRowValue(0) + scTolbiShipMastGetSeatRowValue(2);
-    eastSeats = scTolbiShipMastGetSeatRowValue(1) + scTolbiShipMastGetSeatRowValue(3);
+    westSeats =
+        scTolbiShipMastGetSeatRowValue(0) + scTolbiShipMastGetSeatRowValue(2);
+    eastSeats =
+        scTolbiShipMastGetSeatRowValue(1) + scTolbiShipMastGetSeatRowValue(3);
     return westSeats - eastSeats;
 }
 

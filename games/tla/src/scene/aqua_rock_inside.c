@@ -1,14 +1,17 @@
-// Aqua Rock's inner rooms, inside the rock on the island south of the Apojii Islands, which Felix
-// enters from the rock's outer slopes. The file holds ten rooms, most of them several screens, and
-// their water puzzles. A grey Moai that Douse fills pours water and floods its room, lifting the
-// yellow stepping blocks; a stone pillar Moved before a Moai's mouth stops it and the water sinks.
-// Vents blow Felix off their ledge until Move sets a pillar in front of them. A Water Stone, the
-// big blue drop, sends a stream along the blocks when Douse is cast on it. There are puddles to
-// Frost, a tightrope, a Psynergy Stone, and in the entrance room a waterfall that carries Felix
-// back up to the summit. Setting the Aquarius Stone in the empty column of the great pool's room
-// opens a causeway and a gold door in the dais at its heart, which lead to the tablet where Piers
-// learns Parch (scAquaRockInsideReadParchTablet). With Parch, Felix can dry the pool by the sunken
-// Rusty Sword chest and stop the Moai whose stream hides Steam, the Mercury Djinni
+// Aqua Rock's inner rooms, inside the rock on the island south of the Apojii
+// Islands, which Felix enters from the rock's outer slopes. The file holds ten
+// rooms, most of them several screens, and their water puzzles. A grey Moai
+// that Douse fills pours water and floods its room, lifting the yellow stepping
+// blocks; a stone pillar Moved before a Moai's mouth stops it and the water
+// sinks. Vents blow Felix off their ledge until Move sets a pillar in front of
+// them. A Water Stone, the big blue drop, sends a stream along the blocks when
+// Douse is cast on it. There are puddles to Frost, a tightrope, a Psynergy
+// Stone, and in the entrance room a waterfall that carries Felix back up to the
+// summit. Setting the Aquarius Stone in the empty column of the great pool's
+// room opens a causeway and a gold door in the dais at its heart, which lead to
+// the tablet where Piers learns Parch (scAquaRockInsideReadParchTablet). With
+// Parch, Felix can dry the pool by the sunken Rusty Sword chest and stop the
+// Moai whose stream hides Steam, the Mercury Djinni
 // (scAquaRockInsideFightSteam).
 
 #include "macros.h"
@@ -19,9 +22,9 @@
 #include "scene/scene.h"
 #include "graphics/palette_buffers.h"
 
-// A water pillar or spout drawn over its metatile: its place, height and resting height, kind,
-// state (PILLAR_ENTRY_STATE), the actor's position it follows, and its top's and column's sprite
-// attributes.
+// A water pillar or spout drawn over its metatile: its place, height and
+// resting height, kind, state (PILLAR_ENTRY_STATE), the actor's position it
+// follows, and its top's and column's sprite attributes.
 typedef struct PILLAR_ENTRY
 {
     Sint32  x;
@@ -35,8 +38,9 @@ typedef struct PILLAR_ENTRY
     Uint32  column[3];
 } PILLAR_ENTRY;
 
-// A PILLAR_ENTRY's states: none, a spout standing on its metatile, or a pillar on an actor, which
-// follows the actor and is never drawn at the lowest priority.
+// A PILLAR_ENTRY's states: none, a spout standing on its metatile, or a pillar
+// on an actor, which follows the actor and is never drawn at the lowest
+// priority.
 typedef enum PILLAR_ENTRY_STATE
 {
     PILLAR_NONE,
@@ -47,19 +51,22 @@ typedef enum PILLAR_ENTRY_STATE
 // The most water pillars and spouts a room has.
 #define PILLAR_ENTRIES       32
 
-// The kinds of spout, each a run of collision codes from the first a room's spouts take, and of
-// pillar top: AquaRockInsidePillarTiles holds a 16x16 top for each, then the 16x8 pieces of column
-// under them, one for each step of height up to PILLAR_COLUMN_PIECES.
+// The kinds of spout, each a run of collision codes from the first a room's
+// spouts take, and of pillar top: AquaRockInsidePillarTiles holds a 16x16 top
+// for each, then the 16x8 pieces of column under them, one for each step of
+// height up to PILLAR_COLUMN_PIECES.
 #define SPOUT_KINDS          8
 #define PILLAR_COLUMN_PIECES 8
 #define PILLAR_TOP_TILES     SPRITE_TILES_8BPP(16, 16)
 #define PILLAR_COLUMN_TILES  SPRITE_TILES_8BPP(16, 8)
 
-// The depth the water pillars and the streams' splashes take past their screen row, behind an actor
-// and the scene's other sprites (SCENE_SPRITE_DEPTH) at the same spot.
+// The depth the water pillars and the streams' splashes take past their screen
+// row, behind an actor and the scene's other sprites (SCENE_SPRITE_DEPTH) at
+// the same spot.
 #define WATER_SPRITE_DEPTH   50
 
-// The water pillars and spouts scAquaRockInsideDrawPillars draws, and their VRAM entry.
+// The water pillars and spouts scAquaRockInsideDrawPillars draws, and their
+// VRAM entry.
 typedef struct PILLAR_STATE
 {
     Uint16       vramEntry;
@@ -67,8 +74,8 @@ typedef struct PILLAR_STATE
     PILLAR_ENTRY entries[PILLAR_ENTRIES];
 } PILLAR_STATE;
 
-// The head of one of the two streams a Water Stone sends: its place and the way it runs, in
-// quarter turns from east.
+// The head of one of the two streams a Water Stone sends: its place and the way
+// it runs, in quarter turns from east.
 typedef struct STREAM_HEAD
 {
     Sint32 x;
@@ -104,18 +111,19 @@ typedef struct STREAM_STATE
 // The great pool's pictures as it drains, from full to dry.
 #define POOL_LEVELS 16
 
-void          scActorSpawnWadingSplash(ACTOR *actor);
-Sint32        scActorEmitMist(ACTOR *actor);
+void   scActorSpawnWadingSplash(ACTOR *actor);
+Sint32 scActorEmitMist(ACTOR *actor);
 
-void          scAquaRockInsideDrainStream(void);
-Sint32        scAquaRockInsideBlockMetatileUnder(Sint32 id, Sint32 value);
-void          scAquaRockInsideSetPillarMetatileJumpableInWater(void);
-void          scAquaRockInsideAddMoaiWater(Sint32 id);
-void          scAquaRockInsideDrawPillars(void);
-void          scAquaRockInsideSetPillarsHeight(Sint32 value);
-void          scAquaRockInsideDrawSplashes(void);
-void          scAquaRockInsideStartSplashes(void);
-Sint32        scAquaRockInsideStartStream(Sint32 x, Sint32 y, Sint32 z, Sint32 direction);
+void   scAquaRockInsideDrainStream(void);
+Sint32 scAquaRockInsideBlockMetatileUnder(Sint32 id, Sint32 value);
+void   scAquaRockInsideSetPillarMetatileJumpableInWater(void);
+void   scAquaRockInsideAddMoaiWater(Sint32 id);
+void   scAquaRockInsideDrawPillars(void);
+void   scAquaRockInsideSetPillarsHeight(Sint32 value);
+void   scAquaRockInsideDrawSplashes(void);
+void   scAquaRockInsideStartSplashes(void);
+Sint32
+scAquaRockInsideStartStream(Sint32 x, Sint32 y, Sint32 z, Sint32 direction);
 Sint32        scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target);
 // The motion of a thing a vent throws out (shared/actor_vent_bounce.c).
 void          scVentBounce(ACTOR *actor);
@@ -126,7 +134,8 @@ Sint32        scVentGetCounter(void);
 Sint32        scVentAdvanceCounter(Sint32 limit);
 
 extern Sint32 AquaRockInsideStreamLevel;
-// Where on the map each of the great pool's pictures is taken from: a column and a row for each.
+// Where on the map each of the great pool's pictures is taken from: a column
+// and a row for each.
 extern Uint8  AquaRockInsidePoolLevelMetatiles[POOL_LEVELS * 2];
 extern Sint8  AquaRockInsideStreamTurns[];
 PILLAR_STATE AquaRockInsidePillars BSS_DATA;
@@ -135,7 +144,8 @@ extern Uint32                      OrbitSparkScript[];
 extern Uint32                      AquaRockInsideSplashScript[];
 extern Uint32                      WadingSplashScript[];
 extern Uint32                      RippleScript[];
-// The water pillars' tiles, compressed (graphics/aqua_rock_inside/tiles.list.tsv).
+// The water pillars' tiles, compressed
+// (graphics/aqua_rock_inside/tiles.list.tsv).
 extern const Uint8                 AquaRockInsidePillarTiles[];
 // The splashes' tiles, compressed.
 extern const Uint8                 AquaRockInsideSplashTiles[];
@@ -181,20 +191,21 @@ void scAquaRockInsideAddPillar(Sint32 id, Sint32 kind, Sint32 height);
 // How far the water rises or falls when a Moai fills, in pixels.
 #define WATER_LEVEL_STEP                                 32
 
-// The spout under the flooded hall's blue rock, by the rock's column: the rock is pushed among the
-// three yellow blocks of columns 49 to 51 on row 46, the south-east room's spouts 7 to 9.
+// The spout under the flooded hall's blue rock, by the rock's column: the rock
+// is pushed among the three yellow blocks of columns 49 to 51 on row 46, the
+// south-east room's spouts 7 to 9.
 #define BLUE_ROCK_SPOUT(column)                          ((column) - 42)
 
-// Aqua Rock's lasting flags. The flooded hall's west and east stone pillars, each Moved into its
-// gap (scAquaRockInsideSetPillarInGap).
+// Aqua Rock's lasting flags. The flooded hall's west and east stone pillars,
+// each Moved into its gap (scAquaRockInsideSetPillarInGap).
 #define FLAG_AQUA_ROCK_WEST_PILLAR_SET                   0x95a
 #define FLAG_AQUA_ROCK_EAST_PILLAR_SET                   0x95b
 // The stone pillar of Steam's room, pushed off its ledge to the floor below.
 #define FLAG_AQUA_ROCK_STEAM_ROOM_PILLAR_DROPPED         0x95c
 // The Aquarius Stone set in the column of the great pool's room.
 #define FLAG_AQUA_ROCK_AQUARIUS_STONE_SET                0x95d
-// Douse on the Water Stones: the streams they turn, as each room's scAquaRockInsideAdvanceStreams
-// leaves them.
+// Douse on the Water Stones: the streams they turn, as each room's
+// scAquaRockInsideAdvanceStreams leaves them.
 #define FLAG_AQUA_ROCK_LOWER_EXIT_STREAMS_TURNED         0xa64
 #define FLAG_AQUA_ROCK_WATERFALL_STREAMS_TURNED          0xa65
 #define FLAG_AQUA_ROCK_AQUARIUS_STONE_WATER_STONE_DOUSED 0xa66
@@ -203,8 +214,8 @@ void scAquaRockInsideAddPillar(Sint32 id, Sint32 kind, Sint32 height);
 #define FLAG_AQUA_ROCK_LOWER_EXIT_POOL_PARCHED           0xa6a
 // Set once Piers has read the tablet and learned Parch.
 #define FLAG_PIERS_LEARNED_PARCH                         0x9ae
-// This visit's flags, room by room. Douse on the flooded hall's east and west Moai: each has
-// filled, and the water has risen.
+// This visit's flags, room by room. Douse on the flooded hall's east and west
+// Moai: each has filled, and the water has risen.
 #define FLAG_FLOODED_HALL_EAST_MOAI_FILLED               FLAG_SCENE_TEMP(0x30)
 #define FLAG_FLOODED_HALL_WEST_MOAI_FILLED               FLAG_SCENE_TEMP(0x31)
 // Frost on the flooded hall's puddle.
@@ -223,20 +234,23 @@ void scAquaRockInsideAddPillar(Sint32 id, Sint32 kind, Sint32 height);
 // Douse on the waterfall room's Moai, and then on its Water Stone.
 #define FLAG_WATERFALL_MOAI_FILLED                       FLAG_SCENE_TEMP(0x4b)
 #define FLAG_WATERFALL_WATER_STONE_DOUSED                FLAG_SCENE_TEMP(0x4a)
-// The Parch tablet's room's water has sunk and left its last pool, until Parch dries it.
+// The Parch tablet's room's water has sunk and left its last pool, until Parch
+// dries it.
 #define FLAG_PARCH_TABLET_POOL_LEFT                      FLAG_AREA_TEMP(0x49)
-// The metatile of the mouth of the Moai of Steam's room, metatile (48, 15): Parch on it, then
-// raised to drain the stream.
+// The metatile of the mouth of the Moai of Steam's room, metatile (48, 15):
+// Parch on it, then raised to drain the stream.
 #define CUE_STEAM_ROOM_MOAI                              88
-// The metatiles in front of the west and east vents of the vents room and the entrance, where the
-// gust blows Felix off the ledge (scAquaRockInsideStepIntoVentGust); a stone pillar Moved in front
-// of a vent shields them.
+// The metatiles in front of the west and east vents of the vents room and the
+// entrance, where the gust blows Felix off the ledge
+// (scAquaRockInsideStepIntoVentGust); a stone pillar Moved in front of a vent
+// shields them.
 #define CUE_WEST_VENT_GUST                               77
 #define CUE_EAST_VENT_GUST                               78
 
-// The ways between the rooms each of these maps holds, named by the room a way leaves and the room
-// it leads to, each room by where it lies on its map; a way's exit and the entrance at its foot
-// share its number, so the way back is the entrance the exit leads to.
+// The ways between the rooms each of these maps holds, named by the room a way
+// leaves and the room it leads to, each room by where it lies on its map; a
+// way's exit and the entrance at its foot share its number, so the way back is
+// the entrance the exit leads to.
 typedef enum AQUA_ROCK_INSIDE_FLOODED_HALL_WAY
 {
     WAY_FLOODED_HALL_NORTHWEST_TO_NORTHEAST = 2,
@@ -269,9 +283,9 @@ typedef enum AQUA_ROCK_INSIDE_VENTS_WAY
     WAY_VENTS_WEST_TO_EAST
 } AQUA_ROCK_INSIDE_VENTS_WAY;
 
-// The entrance: its lower floor in the south-east, the vents' room south-west of it and the upper
-// passages north-east, whose doorways at their north end the party comes out of after leaving the
-// lower floor by its south edge.
+// The entrance: its lower floor in the south-east, the vents' room south-west
+// of it and the upper passages north-east, whose doorways at their north end
+// the party comes out of after leaving the lower floor by its south edge.
 typedef enum AQUA_ROCK_INSIDE_ENTRANCE_WAY
 {
     WAY_ENTRANCE_SOUTHEAST_TO_SOUTHWEST_A = 4,
@@ -284,45 +298,53 @@ typedef enum AQUA_ROCK_INSIDE_ENTRANCE_WAY
     ENTRANCE_EAST_DOORWAY
 } AQUA_ROCK_INSIDE_ENTRANCE_WAY;
 
-// The metatiles the rooms' step, examine and Parch cues answer, by their collision code.
+// The metatiles the rooms' step, examine and Parch cues answer, by their
+// collision code.
 typedef enum AQUA_ROCK_INSIDE_CUE_METATILE
 {
-    // A gap's edge Felix hops across the water from (scAquaRockInsideJumpForward): the flooded
-    // hall's two, walked into north or west and south, the lower exit's and the vents room's.
+    // A gap's edge Felix hops across the water from
+    // (scAquaRockInsideJumpForward): the flooded hall's two, walked into north
+    // or west and south, the lower exit's and the vents room's.
     CUE_FLOODED_HALL_GAP       = 50,
     CUE_FLOODED_HALL_SOUTH_GAP = 51,
     CUE_LOWER_EXIT_GAP         = 55,
     CUE_VENTS_GAP              = 70,
-    // A stream that carries Felix down it (scLeaderFlowWithStream).
-    CUE_STREAM                 = 40,
-    // The pools Parch dries: round the Rusty Sword chest, and on the Parch tablet's steps.
-    CUE_LOWER_EXIT_POOL        = 50,
+    CUE_STREAM                 = 40, // A stream that carries Felix down it
+                                     // (scLeaderFlowWithStream).
+    CUE_LOWER_EXIT_POOL        = 50, // The pools Parch dries: round the Rusty
+                                     // Sword chest, and on the Parch tablet's
+                                     // steps.
     CUE_PARCH_TABLET_POOL      = 40,
-    // The Psynergy Stone, and the Parch tablet, examined.
-    CUE_PSYNERGY_STONE         = 30,
+    CUE_PSYNERGY_STONE         = 30, // The Psynergy Stone, and the Parch
+                                     // tablet, examined.
     CUE_PARCH_TABLET           = 30
 } AQUA_ROCK_INSIDE_CUE_METATILE;
 
 // The collision codes the rooms' water reads (MAP_METATILE.collisionCode).
 typedef enum AQUA_ROCK_INSIDE_COLLISION_CODE
 {
-    // The first of the eight codes of the bends that turn a stream (AquaRockInsideStreamTurns'
-    // columns); their metatiles raise spouts too (scAquaRockInsideAddSpouts).
-    COLLISION_STREAM_BEND   = 33,
-    // The first of the eight codes of a room's second set of spouts.
-    COLLISION_SECOND_SPOUTS = 40,
-    // A stream's goal: scAquaRockInsideAdvanceStreams counts the streams that reach it.
-    COLLISION_STREAM_GOAL   = 55,
+    COLLISION_STREAM_BEND   = 33, // The first of the eight codes of the bends
+                                  // that turn a stream
+                                  // (AquaRockInsideStreamTurns' columns); their
+                                  // metatiles raise spouts too
+                                  // (scAquaRockInsideAddSpouts).
+    COLLISION_SECOND_SPOUTS = 40, // The first of the eight codes of a room's
+                                  // second set of spouts.
+    COLLISION_STREAM_GOAL   = 55, // A stream's goal:
+                                  // scAquaRockInsideAdvanceStreams counts the
+                                  // streams that reach it.
     // An open metatile: a stream runs on across it and leaves a splash.
     COLLISION_STREAM_OPEN   = 255
 } AQUA_ROCK_INSIDE_COLLISION_CODE;
 
-// In AquaRockInsideStreamTurns, a bend a stream cannot run through: it stops there.
+// In AquaRockInsideStreamTurns, a bend a stream cannot run through: it stops
+// there.
 #define STREAM_STOP 8
 
-// The bends among the eight codes from COLLISION_STREAM_BEND, by the two sides of the metatile a
-// stream runs between, which a spout's or a water pillar's top shows; the codes before them run
-// straight north and south, then east and west, and the first and last stop a stream.
+// The bends among the eight codes from COLLISION_STREAM_BEND, by the two sides
+// of the metatile a stream runs between, which a spout's or a water pillar's
+// top shows; the codes before them run straight north and south, then east and
+// west, and the first and last stop a stream.
 typedef enum STREAM_BEND
 {
     STREAM_BEND_NORTH_EAST = 3,
@@ -331,21 +353,23 @@ typedef enum STREAM_BEND
     STREAM_BEND_SOUTH_WEST
 } STREAM_BEND;
 
-// The actors of the inner rooms the set-up places, numbering each room's placement table, named by
-// the Psynergy their cues answer: a Moai (SPRITE_MOAI) that Douse fills, so that the water rises,
-// or a Water Stone (SPRITE_WATER_DROP_LARGE, a tear-shaped rock) that Douse sets spouting, which
-// turns the streams; a stone pillar (SPRITE_STONE_PILLAR) Moved in front of a vent or a Moai or
-// into a gap, and the water pillars topped by yellow blocks (SPRITE_YELLOW_BLOCK)
-// scAquaRockInsideAddPillar raises.
+// The actors of the inner rooms the set-up places, numbering each room's
+// placement table, named by the Psynergy their cues answer: a Moai
+// (SPRITE_MOAI) that Douse fills, so that the water rises, or a Water Stone
+// (SPRITE_WATER_DROP_LARGE, a tear-shaped rock) that Douse sets spouting, which
+// turns the streams; a stone pillar (SPRITE_STONE_PILLAR) Moved in front of a
+// vent or a Moai or into a gap, and the water pillars topped by yellow blocks
+// (SPRITE_YELLOW_BLOCK) scAquaRockInsideAddPillar raises.
 typedef enum AQUA_ROCK_INSIDE_FLOODED_HALL_ACTOR_ID
 {
     ACTOR_FLOODED_HALL_EAST_MOAI = ACTOR_FIRST_PLACED,
     ACTOR_FLOODED_HALL_WEST_MOAI,
     ACTOR_FLOODED_HALL_WEST_PILLAR,
     ACTOR_FLOODED_HALL_EAST_PILLAR,
-    // The small blue rock, which keeps the yellow block under it down as the others rise with the
-    // water (scAquaRockInsideSetPillarHeight).
-    ACTOR_FLOODED_HALL_BLUE_ROCK,
+    ACTOR_FLOODED_HALL_BLUE_ROCK, // The small blue rock, which keeps the yellow
+                                  // block under it down as the others rise with
+                                  // the water
+                                  // (scAquaRockInsideSetPillarHeight).
     ACTOR_FLOODED_HALL_PUDDLE
 } AQUA_ROCK_INSIDE_FLOODED_HALL_ACTOR_ID;
 
@@ -353,19 +377,19 @@ typedef enum AQUA_ROCK_INSIDE_FLOODED_HALL_ACTOR_ID
 typedef enum AQUA_ROCK_INSIDE_STEAM_ACTOR_ID
 {
     ACTOR_STEAM_ROOM_MOAI = ACTOR_FIRST_PLACED,
-    // The pillar pushed off its ledge (scAquaRockInsidePushPillarOffLedge).
-    ACTOR_STEAM_ROOM_PILLAR,
-    // The Mercury Djinni Steam (SPRITE_MERCURY_DJINNI).
-    ACTOR_STEAM
+    ACTOR_STEAM_ROOM_PILLAR, // The pillar pushed off its ledge
+                             // (scAquaRockInsidePushPillarOffLedge).
+    ACTOR_STEAM              // The Mercury Djinni Steam
+                             // (SPRITE_MERCURY_DJINNI).
 } AQUA_ROCK_INSIDE_STEAM_ACTOR_ID;
 
 // The Aquarius Stone's room (AquaRockInsideAquariusStonePlacements).
 typedef enum AQUA_ROCK_INSIDE_AQUARIUS_STONE_ACTOR_ID
 {
     ACTOR_AQUARIUS_STONE_WATER_STONE = ACTOR_FIRST_PLACED,
-    // Two hidden actors where the stone appears; the second shows it
-    // (scAquaRockInsideShowAquariusStone).
-    ACTOR_AQUARIUS_STONE_BASE,
+    ACTOR_AQUARIUS_STONE_BASE, // Two hidden actors where the stone appears; the
+                               // second shows it
+                               // (scAquaRockInsideShowAquariusStone).
     ACTOR_AQUARIUS_STONE
 } AQUA_ROCK_INSIDE_AQUARIUS_STONE_ACTOR_ID;
 
@@ -394,14 +418,17 @@ typedef enum AQUA_ROCK_INSIDE_VENTS_ACTOR_ID
 // The entrance (AquaRockInsideEntrancePlacements).
 typedef enum AQUA_ROCK_INSIDE_ENTRANCE_ACTOR_ID
 {
-    // The pillar Moved before the Moai (scAquaRockInsideBlockMoaiWithPillar).
-    ACTOR_ENTRANCE_MOAI_PILLAR = ACTOR_FIRST_PLACED,
+    ACTOR_ENTRANCE_MOAI_PILLAR =
+        ACTOR_FIRST_PLACED,          // The pillar Moved before
+                                     // the Moai
+                                     // (scAquaRockInsideBlockMoaiWithPillar).
     ACTOR_ENTRANCE_MOAI,
-    // The two pillars beside the vents (scAquaRockInsideStepIntoVentGust).
-    ACTOR_ENTRANCE_WEST_VENT_PILLAR,
+    ACTOR_ENTRANCE_WEST_VENT_PILLAR, // The two pillars beside the vents
+                                     // (scAquaRockInsideStepIntoVentGust).
     ACTOR_ENTRANCE_EAST_VENT_PILLAR,
-    // A hidden actor that splashes at the foot of the waterfall (scAquaRockInsideSplashBeneath).
-    ACTOR_ENTRANCE_SPLASH,
+    ACTOR_ENTRANCE_SPLASH,           // A hidden actor that splashes at the foot
+                                     // of the waterfall
+                                     // (scAquaRockInsideSplashBeneath).
     // The three puddles Frost freezes (scAquaRockInsideFreezeRoomPuddle).
     ACTOR_ENTRANCE_PUDDLE_A,
     ACTOR_ENTRANCE_PUDDLE_B,
@@ -430,23 +457,23 @@ typedef enum AQUA_ROCK_INSIDE_WATERFALL_ACTOR_ID
     ACTOR_WATERFALL_WATER_PILLAR_G,
     ACTOR_WATERFALL_WATER_PILLAR_H,
     ACTOR_WATERFALL_WATER_PILLAR_I,
-    // The stone pillars Moved into the puzzle (scAquaRockInsideMovePuzzlePillar).
-    ACTOR_WATERFALL_PILLAR_A,
+    ACTOR_WATERFALL_PILLAR_A, // The stone pillars Moved into the puzzle
+                              // (scAquaRockInsideMovePuzzlePillar).
     ACTOR_WATERFALL_PILLAR_B
 } AQUA_ROCK_INSIDE_WATERFALL_ACTOR_ID;
 
 // The Parch tablet's room (AquaRockInsideParchTabletPlacements).
 typedef enum AQUA_ROCK_INSIDE_PARCH_TABLET_ACTOR_ID
 {
-    // The six water pillars.
-    ACTOR_PARCH_TABLET_FIRST_WATER_PILLAR = ACTOR_FIRST_PLACED,
+    ACTOR_PARCH_TABLET_FIRST_WATER_PILLAR = ACTOR_FIRST_PLACED, // The six water
+                                                                // pillars.
     // The tablet Piers reads to learn Parch.
-    ACTOR_PARCH_TABLET                    = ACTOR_PARCH_TABLET_FIRST_WATER_PILLAR + 6
+    ACTOR_PARCH_TABLET = ACTOR_PARCH_TABLET_FIRST_WATER_PILLAR + 6
 } AQUA_ROCK_INSIDE_PARCH_TABLET_ACTOR_ID;
 
-// Talking to Steam, the Mercury Djinni standing at the head of the stream before the Moai of
-// Steam's room, starts a battle with it. Felix reaches it once Parch has dried the stream
-// (scAquaRockInsideSteamRoomStreamDrains).
+// Talking to Steam, the Mercury Djinni standing at the head of the stream
+// before the Moai of Steam's room, starts a battle with it. Felix reaches it
+// once Parch has dried the stream (scAquaRockInsideSteamRoomStreamDrains).
 void scAquaRockInsideFightSteam(void)
 {
     fdRequestDjinnBattle(ACTOR_STEAM, DJINNI_STEAM);
@@ -506,11 +533,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return AquaRockInsidePlacements;
 }
 
-// Moving or pushing one of the two stone pillars of the flooded hall into its gap: the west pillar
-// north along the dotted track to the round hole at its end (metatile (9, 12)), the east one two
-// squares east into its gap among the yellow stepping blocks (column 51). There it settles a pixel
-// lower and stays for good, opening a shortcut across the room; with the west one in place, its
-// square and metatile (13, 12) become places Felix hops across (MAP_METATILE_JUMP).
+// Moving or pushing one of the two stone pillars of the flooded hall into its
+// gap: the west pillar north along the dotted track to the round hole at its
+// end (metatile (9, 12)), the east one two squares east into its gap among the
+// yellow stepping blocks (column 51). There it settles a pixel lower and stays
+// for good, opening a shortcut across the room; with the west one in place, its
+// square and metatile (13, 12) become places Felix hops across
+// (MAP_METATILE_JUMP).
 void scAquaRockInsideSetPillarInGap(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -539,25 +568,27 @@ void scAquaRockInsideSetPillarInGap(Sint32 unused, Sint32 id)
     }
 }
 
-// Walking forward at the edge of a gap in the water hops Felix across onto the yellow block beyond:
-// at the foot of the vents' ledge in the vents room (metatiles (17, 24) and (19, 24)), at the east
-// stone pillar's squares in the flooded hall (metatiles (49, 13) and (50, 13)) and at two spots of
-// the lower exit (metatiles (12, 44) and (20, 44)). The field engine's fdTryJumpForward finds the
-// block to land on.
+// Walking forward at the edge of a gap in the water hops Felix across onto the
+// yellow block beyond: at the foot of the vents' ledge in the vents room
+// (metatiles (17, 24) and (19, 24)), at the east stone pillar's squares in the
+// flooded hall (metatiles (49, 13) and (50, 13)) and at two spots of the lower
+// exit (metatiles (12, 44) and (20, 44)). The field engine's fdTryJumpForward
+// finds the block to land on.
 void scAquaRockInsideJumpForward(void)
 {
     fdTryJumpForward();
 }
 
-// Douse on the grey east Moai of the flooded hall: it turns green and pours water from its mouth,
-// the room floods, and the yellow stepping blocks rise with the water, all but the one the small
-// blue rock stands on.
+// Douse on the grey east Moai of the flooded hall: it turns green and pours
+// water from its mouth, the room floods, and the yellow stepping blocks rise
+// with the water, all but the one the small blue rock stands on.
 void scAquaRockInsideDouseFloodedHallEastMoai(Sint32 unused, Sint32 id)
 {
-    MAP_LAYER *layer = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
-    Sint32     i;
-    Sint32     column;
-    Sint32     moai = id;
+    MAP_LAYER *layer =
+        &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
+    Sint32 i;
+    Sint32 column;
+    Sint32 moai = id;
 
     scFieldActorSetSpriteColor(fdActorGet(moai), SPRITE_COLOR_NORMAL);
     scAquaRockInsideAddMoaiWater(moai);
@@ -565,7 +596,8 @@ void scAquaRockInsideDouseFloodedHallEastMoai(Sint32 unused, Sint32 id)
     layer->offsetY -= toFIXED(WATER_LEVEL_STEP);
     fdMapLoadMetatilesAndShapes();
     fdMapGridCenterOnFollowedPoint();
-    column = BLUE_ROCK_SPOUT(FIELD_METATILE(fdActorGet(ACTOR_FLOODED_HALL_BLUE_ROCK)->x.fixed));
+    column = BLUE_ROCK_SPOUT(
+        FIELD_METATILE(fdActorGet(ACTOR_FLOODED_HALL_BLUE_ROCK)->x.fixed));
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_HIGH);
@@ -582,12 +614,13 @@ void scAquaRockInsideDouseFloodedHallEastMoai(Sint32 unused, Sint32 id)
     fdScriptSetFlag(FLAG_FLOODED_HALL_EAST_MOAI_FILLED);
 }
 
-// Douse on the grey west Moai of the flooded hall: it pours water from its mouth, the room floods
-// and the yellow stepping blocks rise.
+// Douse on the grey west Moai of the flooded hall: it pours water from its
+// mouth, the room floods and the yellow stepping blocks rise.
 void scAquaRockInsideDouseFloodedHallWestMoai(Sint32 unused, Sint32 id)
 {
-    MAP_LAYER *layer = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
-    Sint32     i;
+    MAP_LAYER *layer =
+        &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
+    Sint32 i;
 
     scFieldActorSetSpriteColor(fdActorGet(id), SPRITE_COLOR_NORMAL);
     scAquaRockInsideAddMoaiWater(id);
@@ -608,14 +641,16 @@ void scAquaRockInsideDouseFloodedHallWestMoai(Sint32 unused, Sint32 id)
     fdScriptSetFlag(FLAG_FLOODED_HALL_WEST_MOAI_FILLED);
 }
 
-// Felix uses Move on the small blue rock of the flooded hall: Move's hand lifts it and sets it down
-// further on, as it moves a pillar, and nothing more happens.
+// Felix uses Move on the small blue rock of the flooded hall: Move's hand lifts
+// it and sets it down further on, as it moves a pillar, and nothing more
+// happens.
 void scAquaRockInsideMoveBlueRock(void)
 {
 }
 
-// Frost on the puddle of the flooded hall, at metatile (43, 44), freezes it, and Felix can hop
-// across it (MAP_METATILE_JUMP): one way through the room's puzzle.
+// Frost on the puddle of the flooded hall, at metatile (43, 44), freezes it,
+// and Felix can hop across it (MAP_METATILE_JUMP): one way through the room's
+// puzzle.
 void scAquaRockInsideFreezePuddle(void)
 {
     fdMapGridCopyMetatileAttributes(41, 42, 1, 1, 43, 44);
@@ -623,7 +658,8 @@ void scAquaRockInsideFreezePuddle(void)
 }
 
 #if AQUA_ROCK_PILLAR_LANDS_WITH_THUMP
-// In every edition but the Japanese: lets the actor fall and waits until it lands with a thump.
+// In every edition but the Japanese: lets the actor fall and waits until it
+// lands with a thump.
 void scAquaRockInsideWaitToLand(ACTOR *actor)
 {
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -637,9 +673,10 @@ void scAquaRockInsideWaitToLand(ACTOR *actor)
 }
 #endif
 
-// Moving or pushing the stone pillar of Steam's room east off the edge of its ledge (column 39)
-// drops it to the floor below, onto the round mark there; in every edition but the Japanese it
-// lands with a thump. Its square becomes one Felix hops across (MAP_METATILE_JUMP).
+// Moving or pushing the stone pillar of Steam's room east off the edge of its
+// ledge (column 39) drops it to the floor below, onto the round mark there; in
+// every edition but the Japanese it lands with a thump. Its square becomes one
+// Felix hops across (MAP_METATILE_JUMP).
 void scAquaRockInsidePushPillarOffLedge(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -668,19 +705,20 @@ void scAquaRockInsidePushPillarOffLedge(Sint32 unused, Sint32 id)
     }
 }
 
-// Parch on the Moai of Steam's room, at its mouth (metatile (48, 15)): the Moai turns grey and
-// stops pouring, and the stream it fed starts to drain (scAquaRockInsideSteamRoomStreamDrains,
-// which raising the cue runs).
+// Parch on the Moai of Steam's room, at its mouth (metatile (48, 15)): the Moai
+// turns grey and stops pouring, and the stream it fed starts to drain
+// (scAquaRockInsideSteamRoomStreamDrains, which raising the cue runs).
 void scAquaRockInsideParchSteamRoomMoai(void)
 {
     fdActorSetAnimation(ACTOR_STEAM_ROOM_MOAI, 4);
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_STEAM_ROOM_MOAI), SPRITE_COLOR_GREY);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_STEAM_ROOM_MOAI),
+                               SPRITE_COLOR_GREY);
     fdMapGridCopyMetatiles(123, 15, 5, 3, 110, 15);
     FieldStateWork->raisedCue = CUE_STEAM_ROOM_MOAI;
 }
 
-// Each tick while a stream drains: its level falls a step and the water's pictures follow it down
-// from the Moai, until the bed is dry.
+// Each tick while a stream drains: its level falls a step and the water's
+// pictures follow it down from the Moai, until the bed is dry.
 void scAquaRockInsideDrainStream(void)
 {
     Sint32 count = AquaRockInsideStreamLevel - 1;
@@ -688,14 +726,15 @@ void scAquaRockInsideDrainStream(void)
 
     AquaRockInsideStreamLevel = count;
     row                       = count / 8;
-    fdMapGridCopyMetatiles((count & 1) * 5 + 118, 47 - row, 5, 2, 110, 47 - row);
+    fdMapGridCopyMetatiles(
+        (count & 1) * 5 + 118, 47 - row, 5, 2, 110, 47 - row);
     if (AquaRockInsideStreamLevel == 0)
         scFieldCloseEvent(scAquaRockInsideDrainStream);
 }
 
-// After Parch on its Moai, the stream of Steam's room drains away: Felix faces south and the camera
-// follows the water down the stream's bed to its far end, then the bed (metatiles (46, 16) to (50,
-// 47)) becomes dry ground.
+// After Parch on its Moai, the stream of Steam's room drains away: Felix faces
+// south and the camera follows the water down the stream's bed to its far end,
+// then the bed (metatiles (46, 16) to (50, 47)) becomes dry ground.
 void scAquaRockInsideSteamRoomStreamDrains(void)
 {
     Sint32 priority;
@@ -722,8 +761,9 @@ void scAquaRockInsideShowAquariusStone(void)
     SPR   *sprite;
 
     scFieldActorShowItemIconById(ACTOR_AQUARIUS_STONE, ITEM_AQUARIUS_STONE);
-    // UB: this room has no actor 20 (it places actors 8 to 10 and treasure spots 64 and 65), so
-    // fdActorGet returns NULL and the stores below go through it.
+    // UB: this room has no actor 20 (it places actors 8 to 10 and treasure
+    // spots 64 and 65), so fdActorGet returns NULL and the stores below go
+    // through it.
     actor = fdActorGet(20);
 #if FIX_NULL_DEREFERENCE
     if (actor == NULL)
@@ -735,10 +775,11 @@ void scAquaRockInsideShowAquariusStone(void)
     actor->y.fixed           = toFIXED(24);
 }
 
-// Using the Aquarius Stone on the empty column at the south of the great pool's room sets it there.
-// The music fades, the ground shakes harder and harder, and as the camera pans north to the dais in
-// the middle of the pool the water falls away to leave a causeway and a gold door in the dais; a
-// jingle plays once the shaking stops.
+// Using the Aquarius Stone on the empty column at the south of the great pool's
+// room sets it there. The music fades, the ground shakes harder and harder, and
+// as the camera pans north to the dais in the middle of the pool the water
+// falls away to leave a causeway and a gold door in the dais; a jingle plays
+// once the shaking stops.
 void scAquaRockInsideUseAquariusStone(void)
 {
     Sint32 priority;
@@ -758,9 +799,10 @@ void scAquaRockInsideUseAquariusStone(void)
     scFieldScriptWait(20);
     fdMapGridSetShake(1, 3, 1);
     scFieldScriptWait(40);
-    // scAquaRockInsideDrainStream runs here too, as in Steam's room, rewriting metatiles (110, 16)
-    // to (114, 47); in this room's map those metatiles lie far east of the room (x 1760 on, the
-    // room ending at x 704), so nothing the player sees is them.
+    // scAquaRockInsideDrainStream runs here too, as in Steam's room, rewriting
+    // metatiles (110, 16) to (114, 47); in this room's map those metatiles lie
+    // far east of the room (x 1760 on, the room ending at x 704), so nothing
+    // the player sees is them.
     priority = EVENT_PASS_TICK;
     scFieldSetTickEvent(scAquaRockInsideDrainStream, priority);
     fdCameraSetSpeedAndAcceleration(2.5, 0.25);
@@ -772,18 +814,20 @@ void scAquaRockInsideUseAquariusStone(void)
     fdMapGridCopyMetatileAttributes(43, 0, 5, 9, 17, 31);
     for (i = 0; i < POOL_LEVELS - 1; i++)
     {
-        // Seven ticks a picture, flickering between it and the next and ending on the next.
+        // Seven ticks a picture, flickering between it and the next and ending
+        // on the next.
         for (j = 0; j <= 6; j++)
         {
             {
                 Sint32 index = (i + (1 & ~j)) * 2;
 
-                fdMapGridCopyMetatilesLayered(AquaRockInsidePoolLevelMetatiles[index],
-                                              AquaRockInsidePoolLevelMetatiles[index + 1],
-                                              7,
-                                              13,
-                                              80,
-                                              27);
+                fdMapGridCopyMetatilesLayered(
+                    AquaRockInsidePoolLevelMetatiles[index],
+                    AquaRockInsidePoolLevelMetatiles[index + 1],
+                    7,
+                    13,
+                    80,
+                    27);
                 sySynch(1);
             }
         }
@@ -800,9 +844,9 @@ void scAquaRockInsideUseAquariusStone(void)
     fdScriptSetFlag(FLAG_ITEM_USED_UP);
 }
 
-// Walking into the gold door in the dais of the great pool's room, once the Aquarius Stone is set
-// (metatile (19, 31)): it opens with a thump and Felix walks through, by `exit`, to the Parch
-// tablet's room.
+// Walking into the gold door in the dais of the great pool's room, once the
+// Aquarius Stone is set (metatile (19, 31)): it opens with a thump and Felix
+// walks through, by `exit`, to the Parch tablet's room.
 void scAquaRockInsideOpenDoorToTablet(Sint32 exit)
 {
     Sint32 width  = 1;
@@ -821,16 +865,18 @@ void scAquaRockInsideOpenDoorToTablet(Sint32 exit)
     scFieldScriptWait(15);
     fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
     fdActorGet(MainRoutineStateWork.leaderActorId)->speedLimit =
-        fdActorGet(MainRoutineStateWork.leaderActorId)->acceleration = toFIXED(1) / 2;
+        fdActorGet(MainRoutineStateWork.leaderActorId)->acceleration =
+            toFIXED(1) / 2;
     fdScriptPlaySound(SE_MAP_EXIT);
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 312, 496);
     scFieldScriptWait(5);
     scFieldScriptSetExitRequest(exit);
 }
 
-// Checking the empty column at the south of the great pool's room: "It's a column with a spot where
-// you can place something.", and the field menu opens if the party holds the Aquarius Stone. Once
-// the stone is set, the message is "You placed the Aquarius Stone."
+// Checking the empty column at the south of the great pool's room: "It's a
+// column with a spot where you can place something.", and the field menu opens
+// if the party holds the Aquarius Stone. Once the stone is set, the message is
+// "You placed the Aquarius Stone."
 void scAquaRockInsideCheckColumn(void)
 {
     Sint32       seen;
@@ -856,8 +902,8 @@ void scAquaRockInsideCheckColumn(void)
     fdScriptEnd();
 }
 
-// Douse on the Water Stone on the dais of the great pool's room: two streams of sparkles run east
-// and west from it along the yellow blocks, six squares.
+// Douse on the Water Stone on the dais of the great pool's room: two streams of
+// sparkles run east and west from it along the yellow blocks, six squares.
 void scAquaRockInsideDouseAquariusStoneWaterStone(void)
 {
     Sint32 i;
@@ -867,14 +913,15 @@ void scAquaRockInsideDouseAquariusStoneWaterStone(void)
     scAquaRockInsideStartStream(22, 4, 16, 0);
     for (i = 0; i < 6; i++)
     {
-        scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
+        scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND,
+                                       COLLISION_STREAM_GOAL);
         sySynch(15);
     }
     fdScriptSetFlag(FLAG_AQUA_ROCK_AQUARIUS_STONE_WATER_STONE_DOUSED);
 }
 
-// Parch on the pool around the sunken Rusty Sword chest dries it for good, leaving the chest within
-// reach.
+// Parch on the pool around the sunken Rusty Sword chest dries it for good,
+// leaving the chest within reach.
 void scAquaRockInsideParchPool(void)
 {
     fdMapGridCopyMetatilesLayered(106, 14, 14, 13, 81, 14);
@@ -883,7 +930,8 @@ void scAquaRockInsideParchPool(void)
     fdScriptSetFlag(FLAG_AQUA_ROCK_LOWER_EXIT_POOL_PARCHED);
 }
 
-// Gives the metatile under actor `id` the collision code `value`, so a stream turns there.
+// Gives the metatile under actor `id` the collision code `value`, so a stream
+// turns there.
 Sint32 scAquaRockInsideBlockMetatileUnder(Sint32 id, Sint32 value)
 {
     MAP_STATE *map   = RamHeapSlots->mapGrid;
@@ -891,48 +939,64 @@ Sint32 scAquaRockInsideBlockMetatileUnder(Sint32 id, Sint32 value)
 
     if (actor != 0)
     {
-        MAP_METATILE *metatiles  = map->layers[MAPGRID_LAYER_GROUND].metatiles;
-        MAP_METATILE *metatile   = &metatiles[FIELD_METATILE(actor->x.fixed)
-                                            + FIELD_METATILE(actor->z.fixed) * MAPGRID_SIZE];
+        MAP_METATILE *metatiles = map->layers[MAPGRID_LAYER_GROUND].metatiles;
+        MAP_METATILE *metatile =
+            &metatiles[FIELD_METATILE(actor->x.fixed)
+                       + FIELD_METATILE(actor->z.fixed) * MAPGRID_SIZE];
 
         metatile->collisionCode  = value;
         metatile->attributeB    |= MAP_METATILE_JUMP;
     }
 }
 
-// Once the Moai of the lower exit's puzzle has filled, the square under the water pillar Felix can
-// Move becomes one he hops across in the water (MAP_METATILE_JUMP and MAP_METATILE_WATER).
+// Once the Moai of the lower exit's puzzle has filled, the square under the
+// water pillar Felix can Move becomes one he hops across in the water
+// (MAP_METATILE_JUMP and MAP_METATILE_WATER).
 void scAquaRockInsideSetPillarMetatileJumpableInWater(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_LOWER_EXIT_WATER_PILLAR_A);
 
-    fdMapGridCopyMetatileAttributes(
-        64, 43, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
+    fdMapGridCopyMetatileAttributes(64,
+                                    43,
+                                    1,
+                                    1,
+                                    FIELD_METATILE(actor->x.fixed),
+                                    FIELD_METATILE(actor->z.fixed));
 }
 
-// Where the water pillar Felix can Move in the lower exit's puzzle comes to rest, its square
-// becomes one he hops across (MAP_METATILE_JUMP).
+// Where the water pillar Felix can Move in the lower exit's puzzle comes to
+// rest, its square becomes one he hops across (MAP_METATILE_JUMP).
 void scAquaRockInsideSetPillarMetatileJumpable(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_LOWER_EXIT_WATER_PILLAR_A);
 
-    fdMapGridCopyMetatileAttributes(
-        64, 42, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
+    fdMapGridCopyMetatileAttributes(64,
+                                    42,
+                                    1,
+                                    1,
+                                    FIELD_METATILE(actor->x.fixed),
+                                    FIELD_METATILE(actor->z.fixed));
 }
 
-// Lets the lower exit's movable water pillar slide: as Felix starts to Move or push it, the square
-// it leaves takes MAP_METATILE_PUSH, as the ground a pushed thing slides over does.
+// Lets the lower exit's movable water pillar slide: as Felix starts to Move or
+// push it, the square it leaves takes MAP_METATILE_PUSH, as the ground a pushed
+// thing slides over does.
 void scAquaRockInsideSetPillarMetatilePushable(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_LOWER_EXIT_WATER_PILLAR_A);
 
-    fdMapGridCopyMetatileAttributes(
-        64, 41, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
+    fdMapGridCopyMetatileAttributes(64,
+                                    41,
+                                    1,
+                                    1,
+                                    FIELD_METATILE(actor->x.fixed),
+                                    FIELD_METATILE(actor->z.fixed));
 }
 
-// Douse on the Water Stone of the lower exit's puzzle, once its Moai has flooded the room: the
-// stream runs along the water pillars, turned by the one Felix has Moved, and if it reaches its
-// goal it stays turned for good. Before the Moai fills, nothing happens.
+// Douse on the Water Stone of the lower exit's puzzle, once its Moai has
+// flooded the room: the stream runs along the water pillars, turned by the one
+// Felix has Moved, and if it reaches its goal it stays turned for good. Before
+// the Moai fills, nothing happens.
 void scAquaRockInsideDouseLowerExitWaterStone(void)
 {
     Sint32 i;
@@ -941,25 +1005,30 @@ void scAquaRockInsideDouseLowerExitWaterStone(void)
     if (fdScriptGetFlag(FLAG_LOWER_EXIT_MOAI_FILLED))
     {
         scAquaRockInsideBlockMetatileUnder(ACTOR_LOWER_EXIT_WATER_PILLAR_A,
-                                           COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_EAST);
+                                           COLLISION_STREAM_BEND
+                                               + STREAM_BEND_SOUTH_EAST);
         scAquaRockInsideStartSplashes();
         scAquaRockInsideStartStream(12, 2, 45, 1);
         for (i = 0; i < 4; i++)
-            result = scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
+            result = scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND,
+                                                    COLLISION_STREAM_GOAL);
         fdScriptSetFlag(FLAG_LOWER_EXIT_WATER_STONE_DOUSED);
         if (result == 1)
             fdScriptSetFlag(FLAG_AQUA_ROCK_LOWER_EXIT_STREAMS_TURNED);
     }
 }
 
-// Douse on the grey Moai of the lower exit's puzzle: it turns blue and pours water from its mouth,
-// and the room floods around the water pillars, so that the Water Stone's stream can run.
+// Douse on the grey Moai of the lower exit's puzzle: it turns blue and pours
+// water from its mouth, and the room floods around the water pillars, so that
+// the Water Stone's stream can run.
 void scAquaRockInsideDouseLowerExitMoai(Sint32 unused, Sint32 id)
 {
-    MAP_LAYER *layer = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
-    Sint32     i;
+    MAP_LAYER *layer =
+        &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
+    Sint32 i;
 
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_LOWER_EXIT_MOAI), SPRITE_COLOR_BRG);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_LOWER_EXIT_MOAI),
+                               SPRITE_COLOR_BRG);
     scAquaRockInsideAddMoaiWater(id);
     fdActorSetAnimation(id, 3);
     layer->offsetY -= toFIXED(WATER_LEVEL_STEP);
@@ -981,14 +1050,16 @@ void scAquaRockInsideDouseLowerExitMoai(Sint32 unused, Sint32 id)
 // Felix jumps down the ledge he faces.
 void scAquaRockInsideJumpDownLedge()
 {
-    fdActorJumpDownLedge(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, 0);
+    fdActorJumpDownLedge(
+        MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, 0);
     fdScriptEnd();
 }
 
-// Stepping in front of a vent in the entrance or vents room (metatiles (9, 34) and (13, 34) in the
-// first, (17, 22) and (19, 22) in the second, with the squares south of them): its gust blows Felix
-// south, spinning, to the edge of the ledge and over it. A stone pillar Moved in front of the vent
-// shields him, and nothing happens.
+// Stepping in front of a vent in the entrance or vents room (metatiles (9, 34)
+// and (13, 34) in the first, (17, 22) and (19, 22) in the second, with the
+// squares south of them): its gust blows Felix south, spinning, to the edge of
+// the ledge and over it. A stone pillar Moved in front of the vent shields him,
+// and nothing happens.
 void scAquaRockInsideStepIntoVentGust(Sint32 cue)
 {
     Sint32  clear = 1;
@@ -1008,10 +1079,14 @@ void scAquaRockInsideStepIntoVentGust(Sint32 cue)
     if (MainRoutineStateWork.next == SCENE_AQUA_ROCK_INSIDE_ENTRANCE)
     {
         if (cue == CUE_WEST_VENT_GUST
-            && FIELD_METATILE(fdActorGet(ACTOR_ENTRANCE_WEST_VENT_PILLAR)->x.fixed) == 9)
+            && FIELD_METATILE(
+                   fdActorGet(ACTOR_ENTRANCE_WEST_VENT_PILLAR)->x.fixed)
+                   == 9)
             clear = 0;
         if (cue == CUE_EAST_VENT_GUST
-            && FIELD_METATILE(fdActorGet(ACTOR_ENTRANCE_EAST_VENT_PILLAR)->x.fixed) == 13)
+            && FIELD_METATILE(
+                   fdActorGet(ACTOR_ENTRANCE_EAST_VENT_PILLAR)->x.fixed)
+                   == 13)
             clear = 0;
     }
     if (clear == 0)
@@ -1056,8 +1131,8 @@ void scAquaRockInsideStepIntoVentGust(Sint32 cue)
     }
 }
 
-// Douse on the Water Stone of the vents room: a stream of sparkles runs west from it along the
-// yellow blocks, five squares.
+// Douse on the Water Stone of the vents room: a stream of sparkles runs west
+// from it along the yellow blocks, five squares.
 void scAquaRockInsideDouseVentsWaterStone(void)
 {
     Sint32 i;
@@ -1066,15 +1141,17 @@ void scAquaRockInsideDouseVentsWaterStone(void)
     scAquaRockInsideStartStream(44, 0, 34, 2);
     for (i = 0; i < 5; i++)
     {
-        scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
+        scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND,
+                                       COLLISION_STREAM_GOAL);
         sySynch(15);
     }
     fdScriptSetFlag(FLAG_AQUA_ROCK_VENTS_WATER_STONE_DOUSED);
 }
 
-// Stepping into the foot of the waterfall in the entrance, at the north end of its pool (metatile
-// (10, 10)): Felix tumbles, turns blue with his arms raised and is carried up out of sight, and
-// comes out by `exit` on Aqua Rock's summit.
+// Stepping into the foot of the waterfall in the entrance, at the north end of
+// its pool (metatile (10, 10)): Felix tumbles, turns blue with his arms raised
+// and is carried up out of sight, and comes out by `exit` on Aqua Rock's
+// summit.
 void scAquaRockInsideRideFalls(Sint32 exit)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1101,9 +1178,10 @@ void scAquaRockInsideRideFalls(Sint32 exit)
             fdScriptFinishScreenTransition();
         speed          += toFIXED(1) / 4;
         actor->y.fixed += speed;
-        // Every eighth tick a wading splash is made at the third puddle's place, not the
-        // waterfall's: that puddle is not on stage until the Moai is blocked, and then lies at
-        // (808, 744), in another camera box of the room, so none shows on screen as he rises.
+        // Every eighth tick a wading splash is made at the third puddle's
+        // place, not the waterfall's: that puddle is not on stage until the
+        // Moai is blocked, and then lies at (808, 744), in another camera box
+        // of the room, so none shows on screen as he rises.
         if ((i & 7) == 0)
             scActorSpawnWadingSplash(fdActorGet(ACTOR_ENTRANCE_PUDDLE_C));
         sySynch(1);
@@ -1112,21 +1190,24 @@ void scAquaRockInsideRideFalls(Sint32 exit)
     scFieldScriptSetExitRequest(exit);
 }
 
-// Moving the stone pillar of the entrance in front of the green Moai's mouth (column 49) stops its
-// water: the pool below sinks a level and three puddles are left on its floor for Frost.
+// Moving the stone pillar of the entrance in front of the green Moai's mouth
+// (column 49) stops its water: the pool below sinks a level and three puddles
+// are left on its floor for Frost.
 void scAquaRockInsideBlockMoaiWithPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
 
     if (FIELD_METATILE(actor->x.fixed) == 49)
     {
-        MAP_LAYER *layer = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
-        Sint32     i;
-        Sint32     fade;
+        MAP_LAYER *layer =
+            &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
+        Sint32 i;
+        Sint32 fade;
 
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
-        fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
+        fdActorFaceDirection(
+            MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
         fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
         fdActorSetAnimation(ACTOR_ENTRANCE_MOAI, 2);
         fdMapGridCopyMetatilesLayered(114, 39, 1, 2, 113, 39);
@@ -1148,8 +1229,9 @@ void scAquaRockInsideBlockMoaiWithPillar(Sint32 unused, Sint32 id)
         fdBlendScriptSuspend();
         for (fade = 12; fade >= 0; fade--)
         {
-            IO_WRITE_QUEUE_PUSH(
-                (Uint32)&REG_BLDALPHA, BLEND_ALPHA(fade, BLEND_WEIGHT_MAX), IO_WRITE_HALFWORD);
+            IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA,
+                                BLEND_ALPHA(fade, BLEND_WEIGHT_MAX),
+                                IO_WRITE_HALFWORD);
             sySynch(4);
         }
         fdMapGridCopyMetatileAttributes(105, 41, 12, 13, 41, 41);
@@ -1160,31 +1242,38 @@ void scAquaRockInsideBlockMoaiWithPillar(Sint32 unused, Sint32 id)
     }
 }
 
-// Frost on one of the three puddles left in the entrance's sunken pool freezes it, and Felix can
-// hop across it (MAP_METATILE_JUMP).
+// Frost on one of the three puddles left in the entrance's sunken pool freezes
+// it, and Felix can hop across it (MAP_METATILE_JUMP).
 void scAquaRockInsideFreezeRoomPuddle(Sint32 unused, Sint32 id)
 {
     if ((Uint32)(id - ACTOR_ENTRANCE_PUDDLE_A) <= 2)
     {
         ACTOR *actor = fdActorGet(id);
 
-        fdMapGridCopyMetatileAttributes(
-            47, 45, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
-        fdScriptSetFlag(FLAG_ENTRANCE_PUDDLE_A_FROZEN - ACTOR_ENTRANCE_PUDDLE_A + id);
+        fdMapGridCopyMetatileAttributes(47,
+                                        45,
+                                        1,
+                                        1,
+                                        FIELD_METATILE(actor->x.fixed),
+                                        FIELD_METATILE(actor->z.fixed));
+        fdScriptSetFlag(FLAG_ENTRANCE_PUDDLE_A_FROZEN - ACTOR_ENTRANCE_PUDDLE_A
+                        + id);
         actor->priorityFlags = 0;
     }
 }
 
-// Lets the stone pillars beside the entrance's vents slide: as Felix starts to Move or push one,
-// the ground along their row (row 34) takes MAP_METATILE_PUSH, keeping the vents' gusts, so the
-// pillar can go in front of a vent.
+// Lets the stone pillars beside the entrance's vents slide: as Felix starts to
+// Move or push one, the ground along their row (row 34) takes
+// MAP_METATILE_PUSH, keeping the vents' gusts, so the pillar can go in front of
+// a vent.
 void scAquaRockInsideFreeVentPillars(void)
 {
     fdMapGridCopyMetatileAttributes(8, 63, 7, 1, 8, 34);
 }
 
-// When either stone pillar beside the entrance's vents comes to rest, both stop, and the square
-// under each loses its gust and becomes one Felix hops across (MAP_METATILE_JUMP).
+// When either stone pillar beside the entrance's vents comes to rest, both
+// stop, and the square under each loses its gust and becomes one Felix hops
+// across (MAP_METATILE_JUMP).
 void scAquaRockInsideSettleVentPillars(Sint32 unused, Sint32 id)
 {
     if ((Uint32)(id - ACTOR_ENTRANCE_WEST_VENT_PILLAR) <= 1)
@@ -1192,10 +1281,12 @@ void scAquaRockInsideSettleVentPillars(Sint32 unused, Sint32 id)
         ACTOR *actor       = fdActorGet(ACTOR_ENTRANCE_WEST_VENT_PILLAR);
 
         actor->motionFlags = 0;
-        fdMapGridCopyMetatileAttributes(8, 33, 1, 1, FIELD_METATILE(actor->x.fixed), 34);
+        fdMapGridCopyMetatileAttributes(
+            8, 33, 1, 1, FIELD_METATILE(actor->x.fixed), 34);
         actor              = fdActorGet(ACTOR_ENTRANCE_EAST_VENT_PILLAR);
         actor->motionFlags = 0;
-        fdMapGridCopyMetatileAttributes(8, 33, 1, 1, FIELD_METATILE(actor->x.fixed), 34);
+        fdMapGridCopyMetatileAttributes(
+            8, 33, 1, 1, FIELD_METATILE(actor->x.fixed), 34);
     }
 }
 
@@ -1213,8 +1304,8 @@ void scAquaRockInsideWaitToRise(ACTOR *actor)
     }
 }
 
-// Checking the big Psynergy Stone in the middle of its cave (metatile (12, 13)): "Everyone's PP was
-// replenished!"
+// Checking the big Psynergy Stone in the middle of its cave (metatile (12,
+// 13)): "Everyone's PP was replenished!"
 void scAquaRockInsideCheckPsynergyStone(void)
 {
     fdScriptStart();
@@ -1228,20 +1319,22 @@ void scAquaRockInsideCheckPsynergyStone(void)
     fdScriptEnd();
 }
 
-// Move on the west of the two stone pillars at the south of the waterfall room (row 39): the ground
-// follows it, the two pillars' starting squares going back to floor and its new square taking the
-// pillar's.
+// Move on the west of the two stone pillars at the south of the waterfall room
+// (row 39): the ground follows it, the two pillars' starting squares going back
+// to floor and its new square taking the pillar's.
 void scAquaRockInsideMovePuzzlePillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
     fdMapGridCopyMetatileAttributes(17, 39, 2, 1, 20, 39);
-    fdMapGridCopyMetatileAttributes(23, 39, 1, 1, FIELD_METATILE(actor->x.fixed), 39);
+    fdMapGridCopyMetatileAttributes(
+        23, 39, 1, 1, FIELD_METATILE(actor->x.fixed), 39);
 }
 
-// Douse on the Water Stone of the waterfall room's puzzle, once its Moai has flooded the room: the
-// stream runs along the water pillars, turned by the three Felix can Move, and if it reaches its
-// goal it stays turned for good. Before the Moai fills, nothing happens.
+// Douse on the Water Stone of the waterfall room's puzzle, once its Moai has
+// flooded the room: the stream runs along the water pillars, turned by the
+// three Felix can Move, and if it reaches its goal it stays turned for good.
+// Before the Moai fills, nothing happens.
 void scAquaRockInsideDouseWaterfallWaterStone(void)
 {
     Sint32 i;
@@ -1256,23 +1349,26 @@ void scAquaRockInsideDouseWaterfallWaterStone(void)
               ACTOR_WATERFALL_WATER_PILLAR_D,
               COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_WEST);
         scAquaRockInsideBlockMetatileUnder(ACTOR_WATERFALL_WATER_PILLAR_F,
-                                           COLLISION_STREAM_BEND + STREAM_BEND_NORTH_WEST);
+                                           COLLISION_STREAM_BEND
+                                               + STREAM_BEND_NORTH_WEST);
         scAquaRockInsideStartSplashes();
         scAquaRockInsideStartStream(38, 2, 19, 1);
         for (i = 0; i < 9; i++)
-            result = scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
+            result = scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND,
+                                                    COLLISION_STREAM_GOAL);
         fdScriptSetFlag(FLAG_WATERFALL_WATER_STONE_DOUSED);
         if (result == 1)
             fdScriptSetFlag(FLAG_AQUA_ROCK_WATERFALL_STREAMS_TURNED);
     }
 }
 
-// Douse on the grey Moai of the waterfall room's puzzle: it turns blue and pours water from its
-// mouth, and the room floods around the water pillars.
+// Douse on the grey Moai of the waterfall room's puzzle: it turns blue and
+// pours water from its mouth, and the room floods around the water pillars.
 void scAquaRockInsideDouseWaterfallMoai(Sint32 unused, Sint32 id)
 {
-    MAP_LAYER *layer = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
-    Sint32     i;
+    MAP_LAYER *layer =
+        &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
+    Sint32 i;
 
     scFieldActorSetSpriteColor(fdActorGet(id), SPRITE_COLOR_BRG);
     scAquaRockInsideAddMoaiWater(id);
@@ -1292,20 +1388,21 @@ void scAquaRockInsideDouseWaterfallMoai(Sint32 unused, Sint32 id)
     fdScriptSetFlag(FLAG_WATERFALL_MOAI_FILLED);
 }
 
-// The times the last pool's metatiles flicker between two of its pictures, two ticks each, as the
-// water starts to sink.
+// The times the last pool's metatiles flicker between two of its pictures, two
+// ticks each, as the water starts to sink.
 enum
 {
     POOL_FLICKERS = 15
 };
 
-// Once Piers has learned Parch, the ground trembles and the water round the tablet's dais sinks
-// away, but a pool is left on the steps before the tablet, which keeps Felix from leaving until
-// Parch dries it.
+// Once Piers has learned Parch, the ground trembles and the water round the
+// tablet's dais sinks away, but a pool is left on the steps before the tablet,
+// which keeps Felix from leaving until Parch dries it.
 void scAquaRockInsideWaterSinks(void)
 {
-    MAP_LAYER *layer = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
-    Sint32     i;
+    MAP_LAYER *layer =
+        &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
+    Sint32 i;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1331,8 +1428,8 @@ void scAquaRockInsideWaterSinks(void)
     fdScriptSetFlag(FLAG_PARCH_TABLET_POOL_LEFT);
 }
 
-// Parch on the pool left on the steps before the Parch tablet dries it, and the way out of the room
-// is open.
+// Parch on the pool left on the steps before the Parch tablet dries it, and the
+// way out of the room is open.
 void scAquaRockInsideParchLastPool(void)
 {
     fdMapGridCopyMetatilesLayered(70, 8, 7, 6, 77, 8);
@@ -1347,8 +1444,8 @@ void scAquaRockInsideParchLastPool(void)
 #include "shared/actor_step_to_watched.c"
 #include "shared/actor_emit_sparkles.c"
 
-// The tablet (`tabletId`) rises and glows, sparks gather on Piers (`adeptId`) and he learns Parch
-// in a flash.
+// The tablet (`tabletId`) rises and glows, sparks gather on Piers (`adeptId`)
+// and he learns Parch in a flash.
 void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
 {
     ACTOR       *tablet = fdActorGetById(tabletId);
@@ -1359,7 +1456,8 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
     Sint32       i;
     Uint16       noMotion;
     const Uint8 *script;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
+    // touches.
     Sint32       unused[3];
 
     script = LessonAdeptRiseScript;
@@ -1386,8 +1484,10 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     for (i = 0; i != TABLET_RISING_SPARKS; i++)
     {
-        actor = ((void *)syImportActorCreate(
-            SPRITE_PARTICLE, tablet->x.fixed, tablet->y.fixed, tablet->z.fixed));
+        actor = ((void *)syImportActorCreate(SPRITE_PARTICLE,
+                                             tablet->x.fixed,
+                                             tablet->y.fixed,
+                                             tablet->z.fixed));
         sySoundPlay(SE_GLITTER);
         actor->x.fixed      += toFIXED((syRandom() & 31) - 16);
         actor->y.fixed      += toFIXED((syRandom() & 15) - 8);
@@ -1413,23 +1513,26 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
     sySynch(30);
     for (i = 0; i != LEARN_SPARKS; i++)
     {
-        spark = scFieldActorCreate(SPRITE_PARTICLE, adept->x.fixed, adept->y.fixed, adept->z.fixed);
+        spark = scFieldActorCreate(
+            SPRITE_PARTICLE, adept->x.fixed, adept->y.fixed, adept->z.fixed);
         sySoundPlay(SE_SPARKS);
-        // It sets off from the north half of a circle 122 pixels round Piers, at one of four
-        // speeds, every other spark turning the other way.
+        // It sets off from the north half of a circle 122 pixels round Piers,
+        // at one of four speeds, every other spark turning the other way.
         spark->circleAngle  = (syRandom() & 0x7fff) + DEGtoANG(180);
         spark->circleTurn   = (((i & 1) << 1) - 1) << ((syRandom() & 3) + 9);
         noMotion            = 0;
         spark->motionFlags  = noMotion;
         spark->sceneWord    = toFIXED(122);
         spark->watchedActor = (FIELD_OBJECT *)adept;
-        spark->sceneCount   = (LEARN_SPARKS - i) * LEARN_SPARK_INTERVAL + LEARN_SPIRAL_TICKS;
+        spark->sceneCount =
+            (LEARN_SPARKS - i) * LEARN_SPARK_INTERVAL + LEARN_SPIRAL_TICKS;
         fdActorSetSpriteColor(spark, SPRITE_COLOR_RBG);
         scSetActorSpritePriority(spark, 1);
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, OBJ_MODE_SEMI_TRANSPARENT);
-        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->circleAngle, &spark->x.fixed);
+        scFieldVectorAddPolarOffsetFX(
+            spark->sceneWord, spark->circleAngle, &spark->x.fixed);
         fdActorStartScript(spark, AquaRockInsideSpiralSparkScript);
         if (i == 3)
         {
@@ -1445,7 +1548,7 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
     sySynch(16);
     for (i = 2; i != ORBIT_HALF_TURN; i += 2)
     {
-        swirl                = scFieldActorCreate(SPRITE_PARTICLE,
+        swirl = scFieldActorCreate(SPRITE_PARTICLE,
                                    adept->x.fixed,
                                    adept->y.fixed + i * toFIXED(1) - toFIXED(8),
                                    adept->z.fixed);
@@ -1486,10 +1589,11 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
     sySynch(1);
 }
 
-// Reading the tablet from its south side: "Wielder of Water's strength... Lay your hands upon this
-// stone." Piers steps out of the party ("Water's strength, huh? That sounds like my sort of
-// thing"), touches it, rises in a glow and learns Parch. The water then sinks, leaving a pool on
-// the steps; Piers wonders what went wrong, decides their power is being tested, and walks back
+// Reading the tablet from its south side: "Wielder of Water's strength... Lay
+// your hands upon this stone." Piers steps out of the party ("Water's strength,
+// huh? That sounds like my sort of thing"), touches it, rises in a glow and
+// learns Parch. The water then sinks, leaving a pool on the steps; Piers
+// wonders what went wrong, decides their power is being tested, and walks back
 // into Felix. Once Parch is learned only the tablet's words show.
 void scAquaRockInsideReadParchTablet(void)
 {
@@ -1520,7 +1624,8 @@ void scAquaRockInsideReadParchTablet(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     scFieldScriptWait(30);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 248, 184);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
     scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
     scFieldScriptWait(20);
@@ -1542,7 +1647,9 @@ void scAquaRockInsideReadParchTablet(void)
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
     scFieldScriptWait(10);
-    fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+    fdActorShowEmote(MainRoutineStateWork.leaderActorId,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     0);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scAquaRockInsideWaterSinks();
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
@@ -1565,15 +1672,17 @@ void scAquaRockInsideReadParchTablet(void)
     actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     if (actor != 0)
     {
-        fdActorSetDestination(ACTOR_PIERS, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_PIERS, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     scFieldActorWaitForMoveById(ACTOR_PIERS);
     fdActorSetPos(ACTOR_PIERS, 0, 0);
     fdScriptEnd();
 }
 
-// Checking the Parch tablet from its north side: Felix walks round to the front and reads it
-// (scAquaRockInsideReadParchTablet), or once Parch is learned only its words show.
+// Checking the Parch tablet from its north side: Felix walks round to the front
+// and reads it (scAquaRockInsideReadParchTablet), or once Parch is learned only
+// its words show.
 void scAquaRockInsideWalkToParchTablet(void)
 {
     if (fdScriptGetFlag(FLAG_PIERS_LEARNED_PARCH))
@@ -1588,38 +1697,45 @@ void scAquaRockInsideWalkToParchTablet(void)
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 248, 152);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 248, 184);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 184);
-        fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
+        fdActorFaceDirection(
+            MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
         scFieldScriptWait(10);
         scAquaRockInsideReadParchTablet();
     }
 }
 
-// Defines a function for checking the Parch tablet from one side: once Piers has learned Parch the
-// game only says so; before, Felix walks from sideX round to its front, faces it, and reads it.
-#define DEFINE_AQUA_ROCK_INSIDE_READ_TABLET(name, sideX)                                           \
-    void name(void)                                                                                \
-    {                                                                                              \
-        if (fdScriptGetFlag(FLAG_PIERS_LEARNED_PARCH))                                             \
-        {                                                                                          \
-            fdScriptStart();                                                                       \
-            scFieldScriptEndLastingPsynergy(0);                                                    \
-            mnMessageShowCentered(MsgCheckedTheTabletIt, 1);                                       \
-            fdScriptEnd();                                                                         \
-        }                                                                                          \
-        else                                                                                       \
-        {                                                                                          \
-            fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, sideX, 184);                  \
-            fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 184);                    \
-            fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);             \
-            scFieldScriptWait(10);                                                                 \
-            scAquaRockInsideReadParchTablet();                                                     \
-        }                                                                                          \
+// Defines a function for checking the Parch tablet from one side: once Piers
+// has learned Parch the game only says so; before, Felix walks from sideX round
+// to its front, faces it, and reads it.
+#define DEFINE_AQUA_ROCK_INSIDE_READ_TABLET(name, sideX)                       \
+    void name(void)                                                            \
+    {                                                                          \
+        if (fdScriptGetFlag(FLAG_PIERS_LEARNED_PARCH))                         \
+        {                                                                      \
+            fdScriptStart();                                                   \
+            scFieldScriptEndLastingPsynergy(0);                                \
+            mnMessageShowCentered(MsgCheckedTheTabletIt, 1);                   \
+            fdScriptEnd();                                                     \
+        }                                                                      \
+        else                                                                   \
+        {                                                                      \
+            fdActorWalkToAndWait(                                              \
+                MainRoutineStateWork.leaderActorId, sideX, 184);               \
+            fdActorWalkToAndWait(                                              \
+                MainRoutineStateWork.leaderActorId, 264, 184);                 \
+            fdActorFaceDirection(                                              \
+                MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);          \
+            scFieldScriptWait(10);                                             \
+            scAquaRockInsideReadParchTablet();                                 \
+        }                                                                      \
     }
 
-// Checking the Parch tablet from its east side: Felix steps round to the front and reads it.
+// Checking the Parch tablet from its east side: Felix steps round to the front
+// and reads it.
 DEFINE_AQUA_ROCK_INSIDE_READ_TABLET(scAquaRockInsideReadTabletFacingWest, 280)
 
-// Checking the Parch tablet from its west side: Felix steps round to the front and reads it.
+// Checking the Parch tablet from its west side: Felix steps round to the front
+// and reads it.
 DEFINE_AQUA_ROCK_INSIDE_READ_TABLET(scAquaRockInsideReadTabletFacingEast, 248)
 
 extern CUE AquaRockInsideCues[];
@@ -1661,16 +1777,16 @@ const CUE *scGetCues(void)
     return AquaRockInsideCues;
 }
 
-// Gives a Moai its water, a sprite added to its own: the pool in the top of its head and the water
-// pouring from its mouth.
+// Gives a Moai its water, a sprite added to its own: the pool in the top of its
+// head and the water pouring from its mouth.
 void scAquaRockInsideAddMoaiWater(Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
     if (actor != 0)
     {
-        SPR_ANIMATION *water =
-            (SPR_ANIMATION *)fdSpriteAddAnimation(actor->sprite, SPRITE_MOAI_WATER);
+        SPR_ANIMATION *water = (SPR_ANIMATION *)fdSpriteAddAnimation(
+            actor->sprite, SPRITE_MOAI_WATER);
 
         water->colorMode = SPRITE_COLOR_NORMAL;
         water->priority  = 0;
@@ -1678,16 +1794,17 @@ void scAquaRockInsideAddMoaiWater(Sint32 id)
     }
 }
 
-// The hook of the hidden actor at the foot of the entrance's waterfall: every sixteenth tick a ring
-// of spray (SPRITE_SPLASH_RING's animation 2) spreads on the water there for 31 ticks.
+// The hook of the hidden actor at the foot of the entrance's waterfall: every
+// sixteenth tick a ring of spray (SPRITE_SPLASH_RING's animation 2) spreads on
+// the water there for 31 ticks.
 void scAquaRockInsideSplashBeneath(ACTOR *actor)
 {
     Sint32 phase = TickCount & 15;
 
     if (phase == 0)
     {
-        ACTOR *child =
-            scFieldActorCreate(SPRITE_SPLASH_RING, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+        ACTOR *child = scFieldActorCreate(
+            SPRITE_SPLASH_RING, actor->x.fixed, actor->y.fixed, actor->z.fixed);
 
         if (child != 0)
         {
@@ -1707,9 +1824,9 @@ void scAquaRockInsideSplashBeneath(ACTOR *actor)
     }
 }
 
-// Arriving in the entrance down its waterfall from Aqua Rock's summit: Felix, tinted blue, drops
-// spinning into the pool at the waterfall's foot, splashes and comes to stand on the yellow block
-// there.
+// Arriving in the entrance down its waterfall from Aqua Rock's summit: Felix,
+// tinted blue, drops spinning into the pool at the waterfall's foot, splashes
+// and comes to stand on the yellow block there.
 void scAquaRockInsideFallThroughWater(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1767,9 +1884,10 @@ void scAquaRockInsideUpdateVents(void)
     scVentAdvanceCounter(VENT_BLOW_TICKS);
 }
 
-// Entering one of the inner rooms: the Moai already filled pour water and the empty ones stand
-// grey, Steam's room shows its drained stream and its dropped pillar, the vents blow in the rooms
-// that have them, and arriving from the summit Felix falls through the waterfall into the entrance.
+// Entering one of the inner rooms: the Moai already filled pour water and the
+// empty ones stand grey, Steam's room shows its drained stream and its dropped
+// pillar, the vents blow in the rooms that have them, and arriving from the
+// summit Felix falls through the waterfall into the entrance.
 Sint32 scInit(void)
 {
     Sint32 scene    = MainRoutineStateWork.next;
@@ -1787,8 +1905,9 @@ Sint32 scInit(void)
         }
         else
         {
-            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FLOODED_HALL_EAST_MOAI),
-                                       SPRITE_COLOR_GREY);
+            scFieldActorSetSpriteColor(
+                fdActorGetById(ACTOR_FLOODED_HALL_EAST_MOAI),
+                SPRITE_COLOR_GREY);
         }
         if (syGameFlagGet(FLAG_FLOODED_HALL_WEST_MOAI_FILLED))
         {
@@ -1797,8 +1916,9 @@ Sint32 scInit(void)
         }
         else
         {
-            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FLOODED_HALL_WEST_MOAI),
-                                       SPRITE_COLOR_GREY);
+            scFieldActorSetSpriteColor(
+                fdActorGetById(ACTOR_FLOODED_HALL_WEST_MOAI),
+                SPRITE_COLOR_GREY);
         }
     }
     else if (scene == SCENE_AQUA_ROCK_INSIDE_STEAM)
@@ -1807,7 +1927,8 @@ Sint32 scInit(void)
         {
             fdMapGridCopyMetatilesLayered(118, 15, 5, 32, 110, 15);
             fdMapGridCopyMetatileAttributes(59, 16, 5, 32, 46, 16);
-            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_STEAM_ROOM_MOAI), SPRITE_COLOR_GREY);
+            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_STEAM_ROOM_MOAI),
+                                       SPRITE_COLOR_GREY);
         }
         else
         {
@@ -1826,7 +1947,8 @@ Sint32 scInit(void)
     }
     else if (scene == SCENE_AQUA_ROCK_INSIDE_AQUARIUS_STONE)
     {
-        if (entrance == AQUA_ROCK_INSIDE_AQUARIUS_STONE_FROM_AQUA_ROCK_INSIDE_PSYNERGY_STONE)
+        if (entrance
+            == AQUA_ROCK_INSIDE_AQUARIUS_STONE_FROM_AQUA_ROCK_INSIDE_PSYNERGY_STONE)
             scLeaderRiseFromWater();
     }
     else if (scene == SCENE_AQUA_ROCK_INSIDE_LOWER_EXIT)
@@ -1836,21 +1958,23 @@ Sint32 scInit(void)
         scAquaRockInsideAddMoaiWater(ACTOR_LOWER_EXIT_MOAI_B);
         fdActorSetAnimation(ACTOR_LOWER_EXIT_MOAI_B, 3);
         // In the south-west room, from the vents room or the south-east one.
-        if ((Uint32)(entrance - AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_VENTS)
+        if ((Uint32)(entrance
+                     - AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_VENTS)
             <= WAY_LOWER_EXIT_SOUTHWEST_TO_SOUTHEAST
                    - AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_VENTS)
         {
             if (syGameFlagGet(FLAG_LOWER_EXIT_MOAI_FILLED))
             {
-                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_LOWER_EXIT_MOAI), SPRITE_COLOR_BRG);
+                scFieldActorSetSpriteColor(
+                    fdActorGetById(ACTOR_LOWER_EXIT_MOAI), SPRITE_COLOR_BRG);
                 scAquaRockInsideAddMoaiWater(ACTOR_LOWER_EXIT_MOAI);
                 fdActorSetAnimation(ACTOR_LOWER_EXIT_MOAI, 3);
                 scAquaRockInsideSetPillarMetatileJumpableInWater();
             }
             else
             {
-                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_LOWER_EXIT_MOAI),
-                                           SPRITE_COLOR_GREY);
+                scFieldActorSetSpriteColor(
+                    fdActorGetById(ACTOR_LOWER_EXIT_MOAI), SPRITE_COLOR_GREY);
             }
         }
         fdActorGetById(ACTOR_LOWER_EXIT_WATER_PILLAR_B)->sceneCount = 1;
@@ -1867,9 +1991,11 @@ Sint32 scInit(void)
     {
         // In the west room, the vents', from the east one or the lower exit.
         if ((Uint32)(entrance - WAY_VENTS_WEST_TO_EAST)
-            <= AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT - WAY_VENTS_WEST_TO_EAST)
+            <= AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT
+                   - WAY_VENTS_WEST_TO_EAST)
         {
-            // scVentsStart, defined below, is called with no prototype in scope.
+            // scVentsStart, defined below, is called with no prototype in
+            // scope.
             scVentsStart(AquaRockInsideVentsRoomVents,
                          AquaRockInsideVentsRoomVentPillars,
                          scAquaRockInsideUpdateVents);
@@ -1886,7 +2012,8 @@ Sint32 scInit(void)
                          AquaRockInsideEntranceVentPillars,
                          scAquaRockInsideUpdateVents);
             fdQueueMusic(SE_AMBIENT_WATER);
-            scAquaRockInsideSettleVentPillars(0, ACTOR_ENTRANCE_WEST_VENT_PILLAR);
+            scAquaRockInsideSettleVentPillars(0,
+                                              ACTOR_ENTRANCE_WEST_VENT_PILLAR);
         }
         if (!syGameFlagGet(FLAG_ENTRANCE_MOAI_BLOCKED))
         {
@@ -1906,13 +2033,15 @@ Sint32 scInit(void)
     {
         if (syGameFlagGet(FLAG_WATERFALL_MOAI_FILLED))
         {
-            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_WATERFALL_MOAI), SPRITE_COLOR_BRG);
+            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_WATERFALL_MOAI),
+                                       SPRITE_COLOR_BRG);
             scAquaRockInsideAddMoaiWater(ACTOR_WATERFALL_MOAI);
             fdActorSetAnimation(ACTOR_WATERFALL_MOAI, 3);
         }
         else
         {
-            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_WATERFALL_MOAI), SPRITE_COLOR_GREY);
+            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_WATERFALL_MOAI),
+                                       SPRITE_COLOR_GREY);
         }
         fdActorGetById(ACTOR_WATERFALL_WATER_PILLAR_A)->sceneCount = 1;
         fdActorGetById(ACTOR_WATERFALL_WATER_PILLAR_B)->sceneCount = 1;
@@ -1925,28 +2054,29 @@ Sint32 scInit(void)
 }
 
 // Sets BG1CNT's priority bits, through the volatile copy the function keeps.
-#define SET_BG1CNT_PRIORITY(priority)                                                              \
-    {                                                                                              \
-        Uint16 value;                                                                              \
-        value = (control = REG_BG1CNT & ~BGCNT_PRIORITY(3));                                       \
-        do                                                                                         \
-        {                                                                                          \
-            REG_BG1CNT = value | (priority);                                                       \
-        } while (0);                                                                               \
+#define SET_BG1CNT_PRIORITY(priority)                                          \
+    {                                                                          \
+        Uint16 value;                                                          \
+        value = (control = REG_BG1CNT & ~BGCNT_PRIORITY(3));                   \
+        do                                                                     \
+        {                                                                      \
+            REG_BG1CNT = value | (priority);                                   \
+        } while (0);                                                           \
     }
 
-// Readies the map of the room the party enters: raises its spouts and water pillars to the water's
-// level, floods or drains it as its Moai and Parch have left it, sets the stone pillars where they
-// were Moved, sends the streams of the Water Stones already doused, and opens the great pool once
-// the Aquarius Stone is set. The entrance's puddles wait at the map's corner until the Moai there
-// is stopped.
+// Readies the map of the room the party enters: raises its spouts and water
+// pillars to the water's level, floods or drains it as its Moai and Parch have
+// left it, sets the stone pillars where they were Moved, sends the streams of
+// the Water Stones already doused, and opens the great pool once the Aquarius
+// Stone is set. The entrance's puddles wait at the map's corner until the Moai
+// there is stopped.
 Sint32 scPrepareMap(void)
 {
     Sint32          scene    = MainRoutineStateWork.next;
     Sint32          entrance = MainRoutineStateWork.entrance;
     volatile Uint16 control;
-    Sint32 streamStep, lowerExitStep, lowerExitPillar, ventsStep, hiddenPuddle, entrancePuddle,
-        waterfallStep, waterfallPillar;
+    Sint32 streamStep, lowerExitStep, lowerExitPillar, ventsStep, hiddenPuddle,
+        entrancePuddle, waterfallStep, waterfallPillar;
     ACTOR     *actor;
     MAP_STATE *map;
 
@@ -1954,7 +2084,8 @@ Sint32 scPrepareMap(void)
     scAquaRockInsideStartPillars();
     if (scene == SCENE_AQUA_ROCK_INSIDE_FLOODED_HALL)
     {
-        // By the room the party is in: the north-east, the south-east, the south.
+        // By the room the party is in: the north-east, the south-east, the
+        // south.
         if ((Uint32)(entrance - WAY_FLOODED_HALL_NORTHEAST_TO_NORTHWEST)
                 <= WAY_FLOODED_HALL_NORTHEAST_TO_SOUTHEAST_WEST
                        - WAY_FLOODED_HALL_NORTHEAST_TO_NORTHWEST
@@ -1986,16 +2117,18 @@ Sint32 scPrepareMap(void)
             {
                 scAquaRockInsideAddSpouts(COLLISION_STREAM_BEND, 4, 0);
                 actor = fdActorGetById(ACTOR_FLOODED_HALL_BLUE_ROCK);
-                scAquaRockInsideSetPillarHeight(BLUE_ROCK_SPOUT(FIELD_METATILE(actor->x.fixed)), 0);
+                scAquaRockInsideSetPillarHeight(
+                    BLUE_ROCK_SPOUT(FIELD_METATILE(actor->x.fixed)), 0);
             }
             if (syGameFlagGet(FLAG_FLOODED_HALL_PUDDLE_FROZEN))
             {
                 fdMapGridCopyMetatileAttributes(41, 42, 1, 1, 43, 44);
             }
         }
-        else if ((Uint32)(entrance - WAY_FLOODED_HALL_SOUTH_TO_NORTHEAST)
-                 <= AQUA_ROCK_INSIDE_FLOODED_HALL_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT
-                        - WAY_FLOODED_HALL_SOUTH_TO_NORTHEAST)
+        else if (
+            (Uint32)(entrance - WAY_FLOODED_HALL_SOUTH_TO_NORTHEAST)
+            <= AQUA_ROCK_INSIDE_FLOODED_HALL_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT
+                   - WAY_FLOODED_HALL_SOUTH_TO_NORTHEAST)
         {
             if (!syGameFlagGet(FLAG_FLOODED_HALL_WEST_MOAI_FILLED))
             {
@@ -2023,7 +2156,8 @@ Sint32 scPrepareMap(void)
     else if (scene == SCENE_AQUA_ROCK_INSIDE_STEAM)
     {
         // In the north-west room.
-        if ((Uint32)(entrance - AQUA_ROCK_INSIDE_STEAM_FROM_AQUA_ROCK_INSIDE_PSYNERGY_STONE)
+        if ((Uint32)(entrance
+                     - AQUA_ROCK_INSIDE_STEAM_FROM_AQUA_ROCK_INSIDE_PSYNERGY_STONE)
             <= WAY_STEAM_NORTHWEST_TO_EAST
                    - AQUA_ROCK_INSIDE_STEAM_FROM_AQUA_ROCK_INSIDE_PSYNERGY_STONE)
         {
@@ -2047,7 +2181,8 @@ Sint32 scPrepareMap(void)
             scAquaRockInsideStartStream(16, 4, 16, 2);
             scAquaRockInsideStartStream(22, 4, 16, 0);
             for (streamStep = 0; streamStep < 6; streamStep++)
-                scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
+                scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND,
+                                               COLLISION_STREAM_GOAL);
         }
         if (syGameFlagGet(FLAG_AQUA_ROCK_AQUARIUS_STONE_SET))
         {
@@ -2066,7 +2201,8 @@ Sint32 scPrepareMap(void)
     {
         fdEffectStartBlankOverlay(0);
         // In the south-west room.
-        if ((Uint32)(entrance - AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_VENTS)
+        if ((Uint32)(entrance
+                     - AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_VENTS)
             <= WAY_LOWER_EXIT_SOUTHWEST_TO_SOUTHEAST
                    - AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_VENTS)
         {
@@ -2102,12 +2238,14 @@ Sint32 scPrepareMap(void)
                 {
                     fdActorSetPos(ACTOR_LOWER_EXIT_WATER_PILLAR_A, 280, 712);
                 }
-                scAquaRockInsideBlockMetatileUnder(ACTOR_LOWER_EXIT_WATER_PILLAR_A,
-                                                   COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_EAST);
+                scAquaRockInsideBlockMetatileUnder(
+                    ACTOR_LOWER_EXIT_WATER_PILLAR_A,
+                    COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_EAST);
                 scAquaRockInsideStartSplashes();
                 scAquaRockInsideStartStream(12, 2, 45, 1);
                 for (lowerExitStep = 0; lowerExitStep < 8; lowerExitStep++)
-                    scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
+                    scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND,
+                                                   COLLISION_STREAM_GOAL);
                 fdScriptSetFlag(FLAG_LOWER_EXIT_MOAI_FILLED);
             }
             for (lowerExitPillar = ACTOR_LOWER_EXIT_WATER_PILLAR_A;
@@ -2135,34 +2273,42 @@ Sint32 scPrepareMap(void)
         scAquaRockInsideAddSpouts(COLLISION_SECOND_SPOUTS, 0, 0);
         fdEffectStartBlankOverlay(0);
         // In the east room.
-        if (((Uint32)(entrance - AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_ENTRANCE_NORTHWEST)
+        if (((Uint32)(entrance
+                      - AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_ENTRANCE_NORTHWEST)
                  <= WAY_VENTS_EAST_TO_WEST
                         - AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_ENTRANCE_NORTHWEST
-             || entrance == AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_ENTRANCE_SOUTH)
+             || entrance
+                    == AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_ENTRANCE_SOUTH)
             && syGameFlagGet(FLAG_AQUA_ROCK_VENTS_WATER_STONE_DOUSED))
         {
             scAquaRockInsideStartSplashes();
             scAquaRockInsideStartStream(44, 0, 34, 2);
             for (ventsStep = 0; ventsStep <= 4; ventsStep++)
-                scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
+                scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND,
+                                               COLLISION_STREAM_GOAL);
         }
     }
     else if (scene == SCENE_AQUA_ROCK_INSIDE_ENTRANCE)
     {
         fdEffectStartBlankOverlay(0);
-        if (entrance == AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_INSIDE_VENTS_NORTHWEST
+        if (entrance
+                == AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_INSIDE_VENTS_NORTHWEST
             || entrance == AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_SUMMIT)
         {
             scAquaRockInsideAddSpouts(COLLISION_STREAM_BEND, 0, -2);
         }
-        else if (entrance == ENTRANCE_WEST_DOORWAY || entrance == ENTRANCE_EAST_DOORWAY
-                 || entrance == AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_INSIDE_VENTS_SOUTH)
+        else if (
+            entrance == ENTRANCE_WEST_DOORWAY
+            || entrance == ENTRANCE_EAST_DOORWAY
+            || entrance
+                   == AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_INSIDE_VENTS_SOUTH)
         {
             scAquaRockInsideAddSpouts(COLLISION_STREAM_BEND, 0, -2);
         }
         if (!syGameFlagGet(FLAG_ENTRANCE_MOAI_BLOCKED))
         {
-            for (hiddenPuddle = ACTOR_ENTRANCE_PUDDLE_A; hiddenPuddle <= ACTOR_ENTRANCE_PUDDLE_C;
+            for (hiddenPuddle = ACTOR_ENTRANCE_PUDDLE_A;
+                 hiddenPuddle <= ACTOR_ENTRANCE_PUDDLE_C;
                  hiddenPuddle++)
             {
                 actor              = fdActorGetById(hiddenPuddle);
@@ -2182,15 +2328,16 @@ Sint32 scPrepareMap(void)
                  entrancePuddle++)
             {
                 actor = fdActorGetById(entrancePuddle);
-                if (syGameFlagGet(FLAG_ENTRANCE_PUDDLE_A_FROZEN - ACTOR_ENTRANCE_PUDDLE_A
-                                  + entrancePuddle))
+                if (syGameFlagGet(FLAG_ENTRANCE_PUDDLE_A_FROZEN
+                                  - ACTOR_ENTRANCE_PUDDLE_A + entrancePuddle))
                 {
-                    fdMapGridCopyMetatileAttributes(47,
-                                                    45,
-                                                    1,
-                                                    1,
-                                                    FIELD_METATILE(actor->x.fixed),
-                                                    FIELD_METATILE(actor->z.fixed));
+                    fdMapGridCopyMetatileAttributes(
+                        47,
+                        45,
+                        1,
+                        1,
+                        FIELD_METATILE(actor->x.fixed),
+                        FIELD_METATILE(actor->z.fixed));
                 }
             }
         }
@@ -2204,7 +2351,8 @@ Sint32 scPrepareMap(void)
         fdEffectStartBlankOverlay(0);
         scAquaRockInsideAddSpouts(COLLISION_STREAM_BEND, 0, -2);
         fdTightropeInit();
-        fdTightropePlace(0, ACTOR_TIGHTROPE_WEST_POST, ACTOR_TIGHTROPE_EAST_POST);
+        fdTightropePlace(
+            0, ACTOR_TIGHTROPE_WEST_POST, ACTOR_TIGHTROPE_EAST_POST);
     }
     else if (scene == SCENE_AQUA_ROCK_INSIDE_WATERFALL)
     {
@@ -2278,12 +2426,14 @@ Sint32 scPrepareMap(void)
                 Call2((void (*)())scAquaRockInsideBlockMetatileUnder,
                       ACTOR_WATERFALL_WATER_PILLAR_D,
                       COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_WEST);
-                scAquaRockInsideBlockMetatileUnder(ACTOR_WATERFALL_WATER_PILLAR_F,
-                                                   COLLISION_STREAM_BEND + STREAM_BEND_NORTH_WEST);
+                scAquaRockInsideBlockMetatileUnder(
+                    ACTOR_WATERFALL_WATER_PILLAR_F,
+                    COLLISION_STREAM_BEND + STREAM_BEND_NORTH_WEST);
                 scAquaRockInsideStartSplashes();
                 scAquaRockInsideStartStream(38, 2, 19, 1);
                 for (waterfallStep = 0; waterfallStep < 8; waterfallStep++)
-                    scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
+                    scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND,
+                                                   COLLISION_STREAM_GOAL);
                 fdScriptSetFlag(FLAG_WATERFALL_MOAI_FILLED);
             }
         }
@@ -2297,9 +2447,11 @@ Sint32 scPrepareMap(void)
             actor->y.fixed      = 0;
         }
         actor = fdActorGetById(ACTOR_WATERFALL_PILLAR_A);
-        fdMapGridCopyMetatileAttributes(23, 39, 1, 1, FIELD_METATILE(actor->x.fixed), 39);
+        fdMapGridCopyMetatileAttributes(
+            23, 39, 1, 1, FIELD_METATILE(actor->x.fixed), 39);
         // In the west room.
-        if ((Uint32)(entrance - AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_WEST)
+        if ((Uint32)(entrance
+                     - AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_WEST)
             <= AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT
                    - AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_WEST)
         {
@@ -2334,8 +2486,8 @@ Sint32 scPrepareMap(void)
 #include "shared/leader_sink_away.c"
 #include "shared/leader_rise_from_water.c"
 
-// Draws the scene's pillars: a top sprite for each active one and, when it stands above its base, a
-// column sprite as tall as its height.
+// Draws the scene's pillars: a top sprite for each active one and, when it
+// stands above its base, a column sprite as tall as its height.
 void scAquaRockInsideDrawPillars(void)
 {
     PILLAR_STATE *state = &AquaRockInsidePillars;
@@ -2413,12 +2565,13 @@ void scAquaRockInsideDrawPillars(void)
                         column   = entry->column;
                         if ((Uint32)rise > PILLAR_COLUMN_PIECES - 1)
                             rise = PILLAR_COLUMN_PIECES - 1;
-                        rise       = rise * PILLAR_COLUMN_TILES + SPOUT_KINDS * PILLAR_TOP_TILES;
-                        column[0]  = 0;
-                        screenY   |= OBJ_X(x);
-                        screenY   |= OBJ_SIZE_16X8 | OBJ_256_COLORS;
-                        entry->column[1] = screenY;
-                        entry->column[2] = attributes | (tile + rise);
+                        rise              = rise * PILLAR_COLUMN_TILES
+                                          + SPOUT_KINDS * PILLAR_TOP_TILES;
+                        column[0]         = 0;
+                        screenY          |= OBJ_X(x);
+                        screenY          |= OBJ_SIZE_16X8 | OBJ_256_COLORS;
+                        entry->column[1]  = screenY;
+                        entry->column[2]  = attributes | (tile + rise);
                         syOAMAddSpriteAtDepthClamped(column, depth);
                     }
                 }
@@ -2428,7 +2581,8 @@ void scAquaRockInsideDrawPillars(void)
     }
 }
 
-// Clears the water pillars, loads their tiles into VRAM and starts their drawing.
+// Clears the water pillars, loads their tiles into VRAM and starts their
+// drawing.
 void scAquaRockInsideStartPillars(void)
 {
     void  *buf;
@@ -2444,9 +2598,9 @@ void scAquaRockInsideStartPillars(void)
     scFieldSetTickEvent(scAquaRockInsideDrawPillars, priority);
 }
 
-// Adds a water spout on every map metatile of the given layer whose spout kind lies in [first,
-// first + SPOUT_KINDS), at the given heights, and gives those metatiles MAP_SHAPE_MARKED, its entry
-// set to `level`.
+// Adds a water spout on every map metatile of the given layer whose spout kind
+// lies in [first, first + SPOUT_KINDS), at the given heights, and gives those
+// metatiles MAP_SHAPE_MARKED, its entry set to `level`.
 void scAquaRockInsideAddSpouts(Uint32 first, Sint32 level, Sint32 baseLevel)
 {
     MAP_STATE    *map       = RamHeapSlots->mapGrid;
@@ -2458,12 +2612,14 @@ void scAquaRockInsideAddSpouts(Uint32 first, Sint32 level, Sint32 baseLevel)
     Sint32        width     = FIELD_METATILE(map->maxX - map->minX);
     Sint32        depth     = FIELD_METATILE(map->maxZ - map->minZ);
     PILLAR_ENTRY *spout     = &state->entries[state->count];
-    Sint32        corner    = (FIELD_METATILE(map->minZ) << 7) + FIELD_METATILE(map->minX);
-    Sint16        row;
+    Sint32        corner =
+        (FIELD_METATILE(map->minZ) << 7) + FIELD_METATILE(map->minX);
+    Sint16 row;
 
-    *(Sint32 *)(MapGridShapes + MAP_SHAPE_MARKED * 4)  = MAP_SHAPE(0, level, 0, 0);
-    metatiles                                         += corner;
-    row                                                = 0;
+    *(Sint32 *)(MapGridShapes + MAP_SHAPE_MARKED * 4) =
+        MAP_SHAPE(0, level, 0, 0);
+    metatiles += corner;
+    row        = 0;
     if (row < depth)
     {
         MAP_METATILE *metatile;
@@ -2483,11 +2639,14 @@ void scAquaRockInsideAddSpouts(Uint32 first, Sint32 level, Sint32 baseLevel)
                     {
                         Uint32 kind = metatile->collisionCode;
 
-                        if (kind != 0 && kind >= first && kind < first + SPOUT_KINDS)
+                        if (kind != 0 && kind >= first
+                            && kind < first + SPOUT_KINDS)
                         {
-                            spout->x = FIELD_METATILE_ORIGIN((Uint16)column) + originX + toFIXED(8);
-                            spout->z = FIELD_METATILE_ORIGIN((Uint16)row) + originZ + toFIXED(8);
-                            spout->base   = baseLevel * toFIXED(8);
+                            spout->x    = FIELD_METATILE_ORIGIN((Uint16)column)
+                                        + originX + toFIXED(8);
+                            spout->z    = FIELD_METATILE_ORIGIN((Uint16)row)
+                                        + originZ + toFIXED(8);
+                            spout->base = baseLevel * toFIXED(8);
                             spout->height = level * toFIXED(8);
                             spout->kind   = kind - first;
                             spout->pos    = 0;
@@ -2496,9 +2655,11 @@ void scAquaRockInsideAddSpouts(Uint32 first, Sint32 level, Sint32 baseLevel)
                             state->count++;
                             {
                                 Uint8 *terrain =
-                                    map->layers[MAPGRID_LAYER_GROUND].terrainIds + corner;
+                                    map->layers[MAPGRID_LAYER_GROUND].terrainIds
+                                    + corner;
 
-                                terrain[(Uint16)column + ((Uint16)row << 7)] = MAP_SHAPE_MARKED;
+                                terrain[(Uint16)column + ((Uint16)row << 7)] =
+                                    MAP_SHAPE_MARKED;
                             }
                         }
                     }
@@ -2533,8 +2694,8 @@ void scAquaRockInsideAddPillar(Sint32 id, Sint32 kind, Sint32 height)
     }
 }
 
-// Raises every spout to `height`, and the ground of their metatiles (MAP_SHAPE_MARKED) with them;
-// the pillars on actors stay as they are.
+// Raises every spout to `height`, and the ground of their metatiles
+// (MAP_SHAPE_MARKED) with them; the pillars on actors stay as they are.
 void scAquaRockInsideSetPillarsHeight(Sint32 height)
 {
     PILLAR_STATE *state = &AquaRockInsidePillars;
@@ -2552,8 +2713,8 @@ void scAquaRockInsideSetPillarsHeight(Sint32 height)
     }
 }
 
-// Raises spout `index` alone to `height`, its metatile taking MAP_SHAPE_RAISED_ALONE at that
-// height.
+// Raises spout `index` alone to `height`, its metatile taking
+// MAP_SHAPE_RAISED_ALONE at that height.
 void scAquaRockInsideSetPillarHeight(Uint32 index, Sint32 height)
 {
     MAP_STATE    *map   = RamHeapSlots->mapGrid;
@@ -2569,7 +2730,8 @@ void scAquaRockInsideSetPillarHeight(Uint32 index, Sint32 height)
                 MAP_SHAPE(0, (height / toFIXED(8)) & 0xff, 0, 0);
             {
                 Uint8 *ids = map->layers[MAPGRID_LAYER_GROUND].terrainIds;
-                Sint32 at  = FIELD_METATILE(entry->x) + FIELD_METATILE(entry->z) * MAPGRID_SIZE;
+                Sint32 at  = FIELD_METATILE(entry->x)
+                           + FIELD_METATILE(entry->z) * MAPGRID_SIZE;
                 Sint32 v   = MAP_SHAPE_RAISED_ALONE;
                 ids[at]    = v;
             }
@@ -2578,8 +2740,8 @@ void scAquaRockInsideSetPillarHeight(Uint32 index, Sint32 height)
     }
 }
 
-// Each tick, draws the splashes the streams have left, each shaken a few random pixels and showing
-// one of its three pictures at random.
+// Each tick, draws the splashes the streams have left, each shaken a few random
+// pixels and showing one of its three pictures at random.
 void scAquaRockInsideDrawSplashes(void)
 {
     MAP_STATE    *map      = RamHeapSlots->mapGrid;
@@ -2624,8 +2786,9 @@ void scAquaRockInsideDrawSplashes(void)
 
                 screenY           &= 255;
                 splash->sprite[0]  = 0;
-                splash->sprite[1]  = screenY | OBJ_X(column) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
-                *frame             = (tile + ((syRandomBelow(3)) << 3)) | priority;
+                splash->sprite[1] =
+                    screenY | OBJ_X(column) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
+                *frame = (tile + ((syRandomBelow(3)) << 3)) | priority;
                 syOAMAddSpriteAtDepthClamped(splash->sprite, z);
             }
         }
@@ -2634,7 +2797,8 @@ void scAquaRockInsideDrawSplashes(void)
     } while (i >= 0);
 }
 
-// Clears the streams' splashes, loads their tiles into VRAM and starts their drawing.
+// Clears the streams' splashes, loads their tiles into VRAM and starts their
+// drawing.
 void scAquaRockInsideStartSplashes(void)
 {
     void  *buf;
@@ -2651,24 +2815,28 @@ void scAquaRockInsideStartSplashes(void)
     fdScriptPlaySound(SE_SHIMMER);
 }
 
-// Starts a stream from metatile (x, z), at height y, running in `direction`, quarter turns from
-// east; a second call starts the second stream.
-Sint32 scAquaRockInsideStartStream(Sint32 x, Sint32 y, Sint32 z, Sint32 direction)
+// Starts a stream from metatile (x, z), at height y, running in `direction`,
+// quarter turns from east; a second call starts the second stream.
+Sint32
+scAquaRockInsideStartStream(Sint32 x, Sint32 y, Sint32 z, Sint32 direction)
 {
     STREAM_STATE *state = &AquaRockInsideStreams;
     STREAM_HEAD  *entry = state->entries;
 
     if (entry->x != 0)
         entry++;
-    SET_POSITION(
-        entry, FIELD_METATILE_CENTER(x), FIELD_METATILE_ORIGIN(y), FIELD_METATILE_CENTER(z));
+    SET_POSITION(entry,
+                 FIELD_METATILE_CENTER(x),
+                 FIELD_METATILE_ORIGIN(y),
+                 FIELD_METATILE_CENTER(z));
     entry->direction = direction;
 }
 
-// Advances Aqua Rock's two water streams one metatile along the map: each stream follows the turn
-// its metatile's kind gives, leaves a splash on every open metatile it crosses, stops on a wall
-// kind and counts the metatiles of the given kind it reaches; then it clears the splashes past the
-// new count and opens the metatiles under those left.
+// Advances Aqua Rock's two water streams one metatile along the map: each
+// stream follows the turn its metatile's kind gives, leaves a splash on every
+// open metatile it crosses, stops on a wall kind and counts the metatiles of
+// the given kind it reaches; then it clears the splashes past the new count and
+// opens the metatiles under those left.
 Sint32 scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
 {
     Sint32        reached = 0;
@@ -2688,10 +2856,12 @@ Sint32 scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
             splash = &state->splashes[state->count];
             do
             {
-                MAP_METATILE *metatiles = map->layers[MAPGRID_LAYER_GROUND].metatiles;
-                MAP_METATILE *metatile  = &metatiles[FIELD_METATILE(stream->x)
-                                                    + FIELD_METATILE(stream->z) * MAPGRID_SIZE];
-                Sint32        kind      = metatile->collisionCode;
+                MAP_METATILE *metatiles =
+                    map->layers[MAPGRID_LAYER_GROUND].metatiles;
+                MAP_METATILE *metatile =
+                    &metatiles[FIELD_METATILE(stream->x)
+                               + FIELD_METATILE(stream->z) * MAPGRID_SIZE];
+                Sint32 kind = metatile->collisionCode;
 
                 if (kind == COLLISION_STREAM_OPEN)
                 {
@@ -2706,7 +2876,8 @@ Sint32 scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
                 }
                 else if (kind >= first && kind <= first + 7)
                 {
-                    turn = AquaRockInsideStreamTurns[(stream->direction << 3) + kind - first];
+                    turn = AquaRockInsideStreamTurns[(stream->direction << 3)
+                                                     + kind - first];
                     if (turn != STREAM_STOP)
                         count = state->count;
                     again = FALSE;
@@ -2725,9 +2896,11 @@ Sint32 scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
                 }
                 if (turn != STREAM_STOP)
                 {
-                    // Each step of `turn` is a quarter turn, one way or the other.
+                    // Each step of `turn` is a quarter turn, one way or the
+                    // other.
                     stream->direction = (Uint32)(stream->direction + turn) % 4;
-                    scFieldVectorAddPolarOffset(16, stream->direction * DEGtoANG(90), &stream->x);
+                    scFieldVectorAddPolarOffset(
+                        16, stream->direction * DEGtoANG(90), &stream->x);
                 }
             } while (again != 0);
             state->count = count;
@@ -2753,9 +2926,11 @@ Sint32 scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
         {
             if (splash->active != 0)
             {
-                MAP_METATILE *metatiles  = map->layers[MAPGRID_LAYER_GROUND].metatiles;
-                MAP_METATILE *metatile   = &metatiles[FIELD_METATILE(splash->x)
-                                                    + FIELD_METATILE(splash->z) * MAPGRID_SIZE];
+                MAP_METATILE *metatiles =
+                    map->layers[MAPGRID_LAYER_GROUND].metatiles;
+                MAP_METATILE *metatile =
+                    &metatiles[FIELD_METATILE(splash->x)
+                               + FIELD_METATILE(splash->z) * MAPGRID_SIZE];
 
                 metatile->collisionCode  = 0;
                 metatile->attributeB    |= MAP_METATILE_JUMP;
@@ -2771,18 +2946,20 @@ Sint32 scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
 #include "shared/actor_vent_bounce.c"
 #include "shared/actor_start_scripted.c"
 
-// A puff of mist a vent blows out at `pos`: it drifts east or west and up at under a pixel a tick
-// each and south at the gust's speed `base` and under a pixel more, spinning at random
-// (scVentBounce).
+// A puff of mist a vent blows out at `pos`: it drifts east or west and up at
+// under a pixel a tick each and south at the gust's speed `base` and under a
+// pixel more, spinning at random (scVentBounce).
 void scVentPuff(Sint32 *pos, Sint32 base)
 {
-    ACTOR *actor = scFieldActorCreate(SPRITE_DUST_CLOUD, pos[0], pos[1], pos[2] - toFIXED(2));
+    ACTOR *actor = scFieldActorCreate(
+        SPRITE_DUST_CLOUD, pos[0], pos[1], pos[2] - toFIXED(2));
     Sint32 angle;
 
     if (actor != 0)
     {
-        actor->bounce = syCos(((Uint32)(syRandom() * (toFIXED(3) / 16)) >> 16) + (toFIXED(3) / 16));
-        actor->gravity   = (Uint16)syRandom();
+        actor->bounce  = syCos(((Uint32)(syRandom() * (toFIXED(3) / 16)) >> 16)
+                               + (toFIXED(3) / 16));
+        actor->gravity = (Uint16)syRandom();
         actor->sceneWord = (Uint16)(syRandom() << 1) + base;
         angle            = (Uint16)syRandom() - DEGtoANG(180);
         actor->timer     = angle;

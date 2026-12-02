@@ -2,9 +2,10 @@
 
 #define GEODE_TICKS              74
 
-// The clod of earth: the battlefield's picture wrapped round a cylinder of GEODE_CYLINDER_RADIUS,
-// GEODE_CLOD_RINGS rings of GEODE_CLOD_RING_VERTICES stacked GEODE_RING_SPACING apart, which over
-// GEODE_ROLL_TICKS rolls up into a ball of GEODE_CLOD_RADIUS, its rings from pole to pole.
+// The clod of earth: the battlefield's picture wrapped round a cylinder of
+// GEODE_CYLINDER_RADIUS, GEODE_CLOD_RINGS rings of GEODE_CLOD_RING_VERTICES
+// stacked GEODE_RING_SPACING apart, which over GEODE_ROLL_TICKS rolls up into a
+// ball of GEODE_CLOD_RADIUS, its rings from pole to pole.
 #define GEODE_CLOD_RINGS         16
 #define GEODE_CLOD_RING_VERTICES 16
 #define GEODE_CLOD_VERTICES      (GEODE_CLOD_RINGS * GEODE_CLOD_RING_VERTICES)
@@ -14,32 +15,37 @@
 #define GEODE_CYLINDER_RADIUS    56
 #define GEODE_CLOD_RADIUS        48
 #define GEODE_ROLL_TICKS         16
-// From GEODE_TUMBLE_TICK the clod tumbles forward, faster and then slower, along a sine that
-// advances GEODE_TUMBLE_STEP a tick.
+// From GEODE_TUMBLE_TICK the clod tumbles forward, faster and then slower,
+// along a sine that advances GEODE_TUMBLE_STEP a tick.
 #define GEODE_TUMBLE_TICK        8
 #define GEODE_TUMBLE_STEP        924
-// BG2 shows the canvas at zoom / GEODE_ZOOM_ONE times its width: twice, the battlefield at its own
-// size, while the clod is flat, and once when it is round.
+// BG2 shows the canvas at zoom / GEODE_ZOOM_ONE times its width: twice, the
+// battlefield at its own size, while the clod is flat, and once when it is
+// round.
 #define GEODE_ZOOM_ONE           32
 
-// From GEODE_FLIGHT_TICK the clod flies onto the target over GEODE_FLIGHT_TICKS, the Djinni
-// streaking behind it, and lands at GEODE_CRASH_TICK.
+// From GEODE_FLIGHT_TICK the clod flies onto the target over
+// GEODE_FLIGHT_TICKS, the Djinni streaking behind it, and lands at
+// GEODE_CRASH_TICK.
 #define GEODE_FLIGHT_TICK        36
 #define GEODE_FLIGHT_TICKS       12
 #define GEODE_CRASH_TICK         (GEODE_FLIGHT_TICK + GEODE_FLIGHT_TICKS)
 // The billows lean back GEODE_BILLOW_TILT.
 #define GEODE_BILLOW_TILT        1000
 
-// The effect's pictures open with the clod's projected corners, then its corners and its mesh;
-// BillowTexture and VenusDjinnSmallSheet are decoded further on.
-#define GEODE_CLOD_CORNERS       (GEODE_CLOD_VERTICES * sizeof(PROJECTED_VERTEX))
-#define GEODE_CLOD_MESH          (GEODE_CLOD_CORNERS + GEODE_CLOD_VERTICES * sizeof(MODEL_VERTEX))
-#define GEODE_BILLOW             18192
-#define GEODE_DJINNI_PICTURE     26048 // the small Venus Djinni
+// The effect's pictures open with the clod's projected corners, then its
+// corners and its mesh; BillowTexture and VenusDjinnSmallSheet are decoded
+// further on.
+#define GEODE_CLOD_CORNERS (GEODE_CLOD_VERTICES * sizeof(PROJECTED_VERTEX))
+#define GEODE_CLOD_MESH                                                        \
+    (GEODE_CLOD_CORNERS + GEODE_CLOD_VERTICES * sizeof(MODEL_VERTEX))
+#define GEODE_BILLOW         18192
+#define GEODE_DJINNI_PICTURE 26048 // the small Venus Djinni
 
-// The battlefield itself rolls up into a clod of earth over the caster, spinning and tumbling, and
-// flies onto the target with the Venus Djinni streaking behind it in fire; it lands in a white
-// flash, billows of fire burst up and the screen shakes, and the backdrop comes back.
+// The battlefield itself rolls up into a clod of earth over the caster,
+// spinning and tumbling, and flies onto the target with the Venus Djinni
+// streaking behind it in fire; it lands in a white flash, billows of fire burst
+// up and the screen shakes, and the backdrop comes back.
 //
 // Abilities: Geode.
 void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
@@ -74,24 +80,28 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
     canvas   = RamHeapSlots->battleCanvas;
     backdrop = RamHeapSlots->battleBg;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(2));
-    btEffectRunDjinniEntrance(
-        args,
-        DJINNI_ENTRANCE(ELEMENT_VENUS, args->side, DJINNI_ANCHOR_CENTRE_BRIGHTENING),
-        screenA,
-        screenB);
+    btEffectRunDjinniEntrance(args,
+                              DJINNI_ENTRANCE(ELEMENT_VENUS,
+                                              args->side,
+                                              DJINNI_ANCHOR_CENTRE_BRIGHTENING),
+                              screenA,
+                              screenB);
     btEffectConfigureEffectDisplay();
-    REG_WININ =
-        EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2 | WININ_WIN1_OBJ | WININ_WIN1_CLR;
-    REG_WINOUT     = WINOUT_WIN01_BG0 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR | WINOUT_WINOBJ_ALL;
+    REG_WININ      = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2
+                   | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+    REG_WINOUT     = WINOUT_WIN01_BG0 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR
+                   | WINOUT_WINOBJ_ALL;
     backdrop->busy = 1;
     if (args->side == EFFECT_SIDE_ENEMIES)
     {
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
+        EFFECT_LOAD_BLITTER(
+            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     }
     else
     {
-        EFFECT_LOAD_BLITTER(
-            HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_ADDITIVE);
+        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
+                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                            BLITTER_ADDITIVE);
     }
     blit[0]      = RamHeapSlots->ramCode;
     REG_BLDALPHA = EFFECT_BLEND_ADD;
@@ -106,8 +116,8 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
     battle            = RamHeapSlots->battleState;
     caster            = btObjectGetStub(args->user)->object;
     BgScrollWork[1].x = -56;
-    // The battlefield's picture, the clod's texture: BG2's 256-colour tiles copied a tile's line at
-    // a time into plain lines of pixels.
+    // The battlefield's picture, the clod's texture: BG2's 256-colour tiles
+    // copied a tile's line at a time into plain lines of pixels.
     picture           = MapGridMetatileBuffer;
     {
         Uint8 *cell = picture;
@@ -115,19 +125,26 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
 
         for (i = 0; i < BATTLE_BACKGROUND_HEIGHT; i++)
         {
-            for (x = 0; x < BATTLE_BACKGROUND_WIDTH / 8 * TILE_SIZE_8BPP; x += TILE_SIZE_8BPP)
+            for (x  = 0; x < BATTLE_BACKGROUND_WIDTH / 8 * TILE_SIZE_8BPP;
+                 x += TILE_SIZE_8BPP)
             {
-                syWordsCopyEntry(
-                    cell, (Uint8 *)BG_CHAR_BLOCK(2) + (((i / 8) << 8) + (i & 7)) * 8 + x, 8);
+                syWordsCopyEntry(cell,
+                                 (Uint8 *)BG_CHAR_BLOCK(2)
+                                     + (((i / 8) << 8) + (i & 7)) * 8 + x,
+                                 8);
                 cell += 8;
             }
         }
     }
+    btResourceLoadAndDecompress(RESOURCE_VENUS_DJINN_SMALL_SHEET,
+                                state->sheet + GEODE_DJINNI_PICTURE,
+                                1,
+                                1);
     btResourceLoadAndDecompress(
-        RESOURCE_VENUS_DJINN_SMALL_SHEET, state->sheet + GEODE_DJINNI_PICTURE, 1, 1);
-    btResourceLoadAndDecompress(RESOURCE_BILLOW_TEXTURE, state->sheet + GEODE_BILLOW, 0, 0);
-    syWordsCopyEntry(
-        (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B), SHEET_PALETTE_BYTES);
+        RESOURCE_BILLOW_TEXTURE, state->sheet + GEODE_BILLOW, 0, 0);
+    syWordsCopyEntry((void *)BG_PLTT,
+                     syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+                     SHEET_PALETTE_BYTES);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PA, Q_8_8(0.5), IO_WRITE_HALFWORD);
     fdActorSetAnimationSpeedStub(caster, ANIM_STEP_NORMAL * 3);
     btMeshBuildGrid(mesh,
@@ -141,7 +158,8 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
         btEffectPosProjectBattler(args->user, &src);
         btEffectPosProjectBattler(args->targets[0], &target);
 
-        // The backdrop's colours come down from the entrance's white to its own.
+        // The backdrop's colours come down from the entrance's white to its
+        // own.
         if (frame <= 11)
         {
             Uint16 *from = battle->palette;
@@ -186,8 +204,9 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
         if (frame == 1)
         {
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
-                                DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
-                                    | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
+                                DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP
+                                    | DISPCNT_BG0_ON | DISPCNT_BG2_ON
+                                    | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
                                     | DISPCNT_WIN1_ON,
                                 IO_WRITE_HALFWORD);
             btEffectBuildCanvasTilemap();
@@ -195,10 +214,12 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
         if (frame == 34)
         {
             syCloseEvent(btEffectTransferCanvas);
-            sySetEvent(btEffectProcessPendingBlock2Transfer, EVENT_PASS_VBLANK + 15);
+            sySetEvent(btEffectProcessPendingBlock2Transfer,
+                       EVENT_PASS_VBLANK + 15);
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
-                                DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
-                                    | DISPCNT_BG1_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
+                                DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP
+                                    | DISPCNT_BG0_ON | DISPCNT_BG1_ON
+                                    | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
                                     | DISPCNT_WIN1_ON,
                                 IO_WRITE_HALFWORD);
             syWordsClearEntry(canvas, CANVAS_VIEW_BYTES);
@@ -206,7 +227,8 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
             BgScrollWork[1].x  = CANVAS_SIZE / 2 - src.x;
             REG_BG1CNT        &= ~BGCNT_PRIORITY(3);
             REG_BG1CNT        |= BGCNT_PRIORITY(1);
-            REG_BG2CNT         = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
+            REG_BG2CNT =
+                BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
         }
         if (frame == 35)
         {
@@ -214,10 +236,13 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
             syCloseEvent(btEffectProcessPendingBlock2Transfer);
             sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK + 15);
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2X, 0, IO_WRITE_WORD);
-            IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2Y, -(BATTLE_VIEW_TOP << 8), IO_WRITE_WORD);
-            IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PA, Q_8_8(0.5), IO_WRITE_HALFWORD);
+            IO_WRITE_QUEUE_PUSH(
+                (Uint32)&REG_BG2Y, -(BATTLE_VIEW_TOP << 8), IO_WRITE_WORD);
+            IO_WRITE_QUEUE_PUSH(
+                (Uint32)&REG_BG2PA, Q_8_8(0.5), IO_WRITE_HALFWORD);
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDCNT,
-                                BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL,
+                                BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+                                    | BLDCNT_TGT2_ALL,
                                 IO_WRITE_HALFWORD);
         }
         if (frame == 18)
@@ -227,7 +252,8 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
         if (frame == 36)
         {
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-            IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT, EFFECT_DISPCNT, IO_WRITE_HALFWORD);
+            IO_WRITE_QUEUE_PUSH(
+                (Uint32)&REG_DISPCNT, EFFECT_DISPCNT, IO_WRITE_HALFWORD);
         }
         if ((Uint32)(frame - 34) <= 5)
         {
@@ -248,8 +274,9 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
             REG_WIN1H = WIN_RANGE(0, DISPLAY_WIDTH);
         }
 
-        // The clod, now on BG1, flies onto the target with the Djinni behind it, drawn twice to
-        // glow twice as bright in the canvas's orange, its trail fading by half a tick.
+        // The clod, now on BG1, flies onto the target with the Djinni behind
+        // it, drawn twice to glow twice as bright in the canvas's orange, its
+        // trail fading by half a tick.
         if ((Uint32)(frame - GEODE_FLIGHT_TICK) <= 25)
         {
             Sint32 t = frame - GEODE_FLIGHT_TICK;
@@ -260,8 +287,8 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
             {
                 t = GEODE_FLIGHT_TICKS;
             }
-            x                 = src.x + (target.x - src.x) * t / GEODE_FLIGHT_TICKS;
-            y                 = t * 64 / GEODE_FLIGHT_TICKS + 16;
+            x = src.x + (target.x - src.x) * t / GEODE_FLIGHT_TICKS;
+            y = t * 64 / GEODE_FLIGHT_TICKS + 16;
             BgScrollWork[1].x = CANVAS_SIZE / 2 - x;
             BgScrollWork[1].y = t * -46 / GEODE_FLIGHT_TICKS + 78;
             if (args->side == EFFECT_SIDE_ENEMIES)
@@ -300,9 +327,10 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
             {
                 curl = GEODE_ROLL_TICKS;
             }
-            zoom    = GEODE_ZOOM_ONE * 2 - curl * (GEODE_ZOOM_ONE / GEODE_ROLL_TICKS);
-            // DEAD: tick >= 0 is always true inside this range, so the defaults are always
-            // overwritten; the ROM keeps both moves and the compare.
+            zoom =
+                GEODE_ZOOM_ONE * 2 - curl * (GEODE_ZOOM_ONE / GEODE_ROLL_TICKS);
+            // DEAD: tick >= 0 is always true inside this range, so the defaults
+            // are always overwritten; the ROM keeps both moves and the compare.
             centerX = DISPLAY_WIDTH / 2;
             centerY = -16;
             if (frame >= 0)
@@ -313,10 +341,12 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
                 {
                     f = GEODE_ROLL_TICKS;
                 }
-                centerX = (src.x - DISPLAY_WIDTH / 2) * f / GEODE_ROLL_TICKS + DISPLAY_WIDTH / 2;
+                centerX = (src.x - DISPLAY_WIDTH / 2) * f / GEODE_ROLL_TICKS
+                        + DISPLAY_WIDTH / 2;
                 centerY = 46 * f / GEODE_ROLL_TICKS - 16;
             }
-            state->bg2x = (CANVAS_SIZE / 2 - centerX * GEODE_ZOOM_ONE / zoom) << 8;
+            state->bg2x = (CANVAS_SIZE / 2 - centerX * GEODE_ZOOM_ONE / zoom)
+                       << 8;
             state->bg2y = centerY << 8;
             {
                 Sint32 ratio = Q_8_8(1) * GEODE_ZOOM_ONE / zoom;
@@ -324,21 +354,26 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
                 state->bg2pa = ratio;
                 state->bg2pd = Q_8_8(1);
             }
-            // Each ring moves from its place on the cylinder toward its place on the ball as the
-            // clod curls.
-            for (row = 0, height = GEODE_CLOD_TOP, angle = 0; row != GEODE_CLOD_RINGS; row++)
+            // Each ring moves from its place on the cylinder toward its place
+            // on the ball as the clod curls.
+            for (row = 0, height = GEODE_CLOD_TOP, angle = 0;
+                 row != GEODE_CLOD_RINGS;
+                 row++)
             {
-                Sint32 ballY      = FIXEDtoINT(-syCos(angle) * GEODE_CLOD_RADIUS);
-                Sint32 ballRadius = FIXEDtoINT(sySin(angle) * GEODE_CLOD_RADIUS);
+                Sint32 ballY = FIXEDtoINT(-syCos(angle) * GEODE_CLOD_RADIUS);
+                Sint32 ballRadius =
+                    FIXEDtoINT(sySin(angle) * GEODE_CLOD_RADIUS);
                 Sint32 column;
                 Sint32 y;
                 Sint32 radius;
                 y      = (ballY - height) * curl / GEODE_ROLL_TICKS + height;
-                radius = (ballRadius - GEODE_CYLINDER_RADIUS) * curl / GEODE_ROLL_TICKS
+                radius = (ballRadius - GEODE_CYLINDER_RADIUS) * curl
+                           / GEODE_ROLL_TICKS
                        + GEODE_CYLINDER_RADIUS;
                 for (column = 0; column != GEODE_CLOD_RING_VERTICES; column++)
                 {
-                    Sint32 turn = column * (TRIG_TURN / GEODE_CLOD_RING_VERTICES);
+                    Sint32 turn =
+                        column * (TRIG_TURN / GEODE_CLOD_RING_VERTICES);
 
                     vertices[row * GEODE_CLOD_RING_VERTICES + column].x =
                         FIXEDtoINT(sySin(turn) * radius);
@@ -363,7 +398,8 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
             syInitMatrix();
             if (frame >= GEODE_TUMBLE_TICK)
             {
-                pitch += sySin((frame - GEODE_TUMBLE_TICK) * GEODE_TUMBLE_STEP) >> 5;
+                pitch +=
+                    sySin((frame - GEODE_TUMBLE_TICK) * GEODE_TUMBLE_STEP) >> 5;
                 syRotX(pitch * 3 / 2);
             }
             syRotY(frame * (TRIG_TURN / 128));
@@ -374,15 +410,16 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
         if (frame == GEODE_CRASH_TICK)
         {
             sySoundPlayStub(SE_CRASH);
-            syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+            syWordsFillEntry(
+                canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
         if (frame == 64)
         {
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         }
 
-        // Billows of fire burst from where the clod lands: four flared rings stretched tall that
-        // grow and fade, turning one way and the other.
+        // Billows of fire burst from where the clod lands: four flared rings
+        // stretched tall that grow and fade, turning one way and the other.
         if (frame >= GEODE_CRASH_TICK)
         {
             void *ring       = syHeapAllocateEWRAM(512);
@@ -407,7 +444,8 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
                 {
                     continue;
                 }
-                scale = (frame - start) * GeodeWaveGrowth[i] * 2000 + toFIXED(1) / 2;
+                scale = (frame - start) * GeodeWaveGrowth[i] * 2000
+                      + toFIXED(1) / 2;
                 shade = (start - frame) * 8 + 56;
                 if (shade > 0)
                 {
@@ -419,8 +457,9 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
                 }
                 rings->shade = shade;
                 syInitMatrix();
-                syTranslate(
-                    INTtoFIXED(target.x / 2 - CANVAS_SIZE / 2), toFIXED(GeodeWaveHeights[i]), 0);
+                syTranslate(INTtoFIXED(target.x / 2 - CANVAS_SIZE / 2),
+                            toFIXED(GeodeWaveHeights[i]),
+                            0);
                 syScale(scale >> 1, scale << 2, scale >> 1);
                 syRotX(GEODE_BILLOW_TILT);
                 if (i & 1)
@@ -440,7 +479,8 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
         if (frame == 61)
         {
             backdrop->busy = 0;
-            syWordsFillEntry((void *)&BG_PLTT_COLOR(6, 0), BATTLE_BACKGROUND_COLORS * 2, 0);
+            syWordsFillEntry(
+                (void *)&BG_PLTT_COLOR(6, 0), BATTLE_BACKGROUND_COLORS * 2, 0);
         }
         if (frame == 62)
         {

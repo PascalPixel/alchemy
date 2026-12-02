@@ -1,8 +1,8 @@
 
 
-// Field effect sprite callback (OUT_AND_BACK_STATE): the particle heads for a point 40 to 70 pixels
-// from where it appeared, then for a point 4 pixels round 8 pixels above the Psynergy's position on
-// screen, and is freed on arrival.
+// Field effect sprite callback (OUT_AND_BACK_STATE): the particle heads for a
+// point 40 to 70 pixels from where it appeared, then for a point 4 pixels round
+// 8 pixels above the Psynergy's position on screen, and is freed on arrival.
 void fdEffectUpdateHaltParticle(FIELD_PARTICLE *effect)
 {
     FIELD_EFFECT_STATE *effectState;
@@ -18,7 +18,8 @@ top:
         pos.x = effect->originX;
         pos.z = effect->originZ;
         angle = syRandom();
-        syVectorAddPolarOffset(syRandom() * 30 + toFIXED(40), (Uint16)angle, &pos);
+        syVectorAddPolarOffset(
+            syRandom() * 30 + toFIXED(40), (Uint16)angle, &pos);
         effect->targetX         = pos.x;
         effect->targetZ         = pos.z;
         effect->acceleration    = toFIXED(4);
@@ -48,14 +49,16 @@ top:
         effect->state++;
         return;
     }
-    if (state == OUT_AND_BACK_FLYING_BACK && fdParticleHasPendingTarget(effect) == 0)
+    if (state == OUT_AND_BACK_FLYING_BACK
+        && fdParticleHasPendingTarget(effect) == 0)
         fdParticleFree(effect);
 }
 
 // Pauses the target (effectState->child) and runs fdPsynergyHalt.
 void fdPsynergyHaltOnTarget(Sint32 unused)
 {
-    ACTOR *target  = ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->target;
+    ACTOR *target =
+        ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->target;
 
     target->paused = 1;
     fdPsynergyHalt();
@@ -64,9 +67,9 @@ void fdPsynergyHaltOnTarget(Sint32 unused)
 // The particles Halt scatters from the stopwatch.
 #define HALT_PARTICLES 16
 
-// Halt: throws a stopwatch (SPRITE_STOPWATCH) from the caster to the Psynergy's position over
-// CAST_THROW_STEPS ticks, ticks three low tones and a high one, and scatters it into HALT_PARTICLES
-// particles.
+// Halt: throws a stopwatch (SPRITE_STOPWATCH) from the caster to the Psynergy's
+// position over CAST_THROW_STEPS ticks, ticks three low tones and a high one,
+// and scatters it into HALT_PARTICLES particles.
 void fdPsynergyHalt(void)
 {
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;
@@ -86,7 +89,8 @@ void fdPsynergyHalt(void)
     if (orb == 0)
         return;
 
-    // From 16 pixels above the caster to 8 pixels above the Psynergy's position.
+    // From 16 pixels above the caster to 8 pixels above the Psynergy's
+    // position.
     fdPsynergyFadeToCastColor();
     from.x = caster->x.fixed;
     from.y = caster->y.fixed + toFIXED(16);
@@ -114,7 +118,8 @@ void fdPsynergyHalt(void)
             break;
     }
 
-    // Three low tones and a high one, 10 ticks apart, as the orb changes to its second animation.
+    // Three low tones and a high one, 10 ticks apart, as the orb changes to its
+    // second animation.
     sySynch(5);
     fdActorSelectAnimationStub(orb, 1);
     sySoundPlayStub(SE_TRIPLE_TONE_LOW);
@@ -125,7 +130,8 @@ void fdPsynergyHalt(void)
     sySynch(10);
     sySoundPlayStub(SE_TRIPLE_TONE_HIGH);
 
-    // Particles 4 pixels round it fly out, then come back to the Psynergy's position.
+    // Particles 4 pixels round it fly out, then come back to the Psynergy's
+    // position.
     effect = &effectState->particles[0];
     for (i = 0; i < HALT_PARTICLES; i++)
     {
@@ -150,8 +156,8 @@ void fdPsynergyHalt(void)
     fdPsynergyFadeFromCastColor();
 }
 
-// Per-tick update of an actor held by Halt: its sprite flickers through the colour modes of
-// HaltFlickerColorModes at random.
+// Per-tick update of an actor held by Halt: its sprite flickers through the
+// colour modes of HaltFlickerColorModes at random.
 void fdPsynergyUpdateHaltedActor(ACTOR *actor)
 {
     const Sint8 *table  = HaltFlickerColorModes;
@@ -159,8 +165,9 @@ void fdPsynergyUpdateHaltedActor(ACTOR *actor)
     fdActorSetSpriteColorModeStub(actor, table[(Uint32)(random * 8) >> 16]);
 }
 
-// Holds an actor still under Halt, keeping its per-tick update and its first animation's colour
-// mode in MainRoutineStateWork for fdPsynergyResumeHaltedActor.
+// Holds an actor still under Halt, keeping its per-tick update and its first
+// animation's colour mode in MainRoutineStateWork for
+// fdPsynergyResumeHaltedActor.
 void fdPsynergyHaltActor(Sint32 actorId)
 {
     ACTOR         *actor;
@@ -185,7 +192,8 @@ void fdPsynergyHaltActor(Sint32 actorId)
     }
 }
 
-// Lets a halted actor move again, with the update and colour mode kept by fdPsynergyHaltActor.
+// Lets a halted actor move again, with the update and colour mode kept by
+// fdPsynergyHaltActor.
 void fdPsynergyResumeHaltedActor(Sint32 actorId)
 {
     ACTOR *actor = fdActorLookup(actorId);
@@ -194,9 +202,10 @@ void fdPsynergyResumeHaltedActor(Sint32 actorId)
     {
         if (actor->update == (OBJECT_UPDATE)fdPsynergyUpdateHaltedActor)
         {
-            actor->update                     = MainRoutineStateWork.pausedUpdate;
+            actor->update = MainRoutineStateWork.pausedUpdate;
             MainRoutineStateWork.pausedUpdate = NULL;
-            fdActorSetSpriteColorModeStub(actor, (Sint8)MainRoutineStateWork.pausedColorMode);
+            fdActorSetSpriteColorModeStub(
+                actor, (Sint8)MainRoutineStateWork.pausedColorMode);
         }
         actor->paused = 0;
         fdActorSetAnimationSpeedStub(actor, ANIM_STEP_NORMAL);
@@ -205,8 +214,8 @@ void fdPsynergyResumeHaltedActor(Sint32 actorId)
 
 Sint32 fdSpeakerGetHaltedLines(Sint32 id);
 
-// Returns no target (-1) when Halt passes actor id over (its sprite has no halted lines,
-// SPEAKER_HALTED_LINES_NONE), else id.
+// Returns no target (-1) when Halt passes actor id over (its sprite has no
+// halted lines, SPEAKER_HALTED_LINES_NONE), else id.
 Sint32 fdPsynergyFilterHaltTarget(Sint32 id)
 {
     if (fdSpeakerGetHaltedLines(id) == SPEAKER_HALTED_LINES_NONE)

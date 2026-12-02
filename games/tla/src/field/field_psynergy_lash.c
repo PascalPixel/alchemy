@@ -11,16 +11,16 @@ typedef enum LASH_PHASE
     LASH_HAND_GONE   = 4  // its sparkles die away
 } LASH_PHASE;
 
-// Each tick of Lash on a rope: the hand trembles, takes the rope's end and rises away, scattering
-// sparkles all the while.
+// Each tick of Lash on a rope: the hand trembles, takes the rope's end and
+// rises away, scattering sparkles all the while.
 void fdPsynergyUpdateLash(void)
 {
-    SCATTER_STATE           *state = (SCATTER_STATE *)RamHeapSlots->battleEffect;
-    FIELD_EFFECT_STATE      *scene = RamHeapSlots->fieldEffectState;
-    FIELD_STATE             *field = RamHeapSlots->fieldState;
-    ACTOR                   *actor = state->actor;
-    VECTOR3                  pos;
-    EFFECT_SPR              *sprite;
+    SCATTER_STATE      *state = (SCATTER_STATE *)RamHeapSlots->battleEffect;
+    FIELD_EFFECT_STATE *scene = RamHeapSlots->fieldEffectState;
+    FIELD_STATE        *field = RamHeapSlots->fieldState;
+    ACTOR              *actor = state->actor;
+    VECTOR3             pos;
+    EFFECT_SPR         *sprite;
     FIELD_PSYNERGY_PARTICLE *particle;
     Sint32                   i;
 
@@ -44,7 +44,8 @@ void fdPsynergyUpdateLash(void)
         state->next &= SCATTER_PARTICLE_COUNT - 1;
     }
 
-    for (i = 0, particle = state->particles; i < SCATTER_PARTICLE_COUNT; i++, particle++)
+    for (i = 0, particle = state->particles; i < SCATTER_PARTICLE_COUNT;
+         i++, particle++)
     {
         Sint32 timer = particle->timer;
 
@@ -84,7 +85,8 @@ void fdPsynergyUpdateLash(void)
             break;
         }
         case LASH_HAND_STILL:
-            fdActorSetPosAndResetMotionStub(actor, scene->x, scene->y, scene->z);
+            fdActorSetPosAndResetMotionStub(
+                actor, scene->x, scene->y, scene->z);
             if (state->timer == 6)
             {
                 state->phase++;
@@ -127,8 +129,9 @@ void fdPsynergyUpdateLash(void)
     state->timer++;
 }
 
-// Lash cast on a rope: finds the rope's two ends (fdRopeFindById); with none, Lash runs as if cast
-// on nothing, else the field state keeps the rope and its ends. Then runs fdPsynergyLash.
+// Lash cast on a rope: finds the rope's two ends (fdRopeFindById); with none,
+// Lash runs as if cast on nothing, else the field state keeps the rope and its
+// ends. Then runs fdPsynergyLash.
 void fdPsynergyLashOnTarget(Sint32 rope)
 {
     FIELD_STATE        *field = RamHeapSlots->fieldState;
@@ -149,21 +152,23 @@ void fdPsynergyLashOnTarget(Sint32 rope)
     fdPsynergyLash();
 }
 
-// The ticks Lash's hand comes down, 2 pixels a tick, and the sparkles it bursts into with no
-// target.
+// The ticks Lash's hand comes down, 2 pixels a tick, and the sparkles it bursts
+// into with no target.
 #define LASH_FALL_TICKS 16
 #define LASH_SPARKLES   16
 
-// Lash: a hand forms over the spot and comes down on it. With no target it bursts into sparkles;
-// cast on a rope's end it whips out and ties the rope (fdRopeLash) at the script's target.
+// Lash: a hand forms over the spot and comes down on it. With no target it
+// bursts into sparkles; cast on a rope's end it whips out and ties the rope
+// (fdRopeLash) at the script's target.
 void fdPsynergyLash(void)
 {
-    SCATTER_STATE      *state  = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SCATTER_STATE));
-    FIELD_EFFECT_STATE *scene  = RamHeapSlots->fieldEffectState;
-    FIELD_STATE        *field  = RamHeapSlots->fieldState;
-    ACTOR              *caster = scene->caster;
-    ACTOR              *actor;
-    EFFECT_SPR         *sprite;
+    SCATTER_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SCATTER_STATE));
+    FIELD_EFFECT_STATE      *scene  = RamHeapSlots->fieldEffectState;
+    FIELD_STATE             *field  = RamHeapSlots->fieldState;
+    ACTOR                   *caster = scene->caster;
+    ACTOR                   *actor;
+    EFFECT_SPR              *sprite;
     FIELD_PSYNERGY_PARTICLE *particle;
     Sint32                   slotA;
     Sint32                   slotB;
@@ -185,11 +190,13 @@ void fdPsynergyLash(void)
             actor->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
         fdActorSelectAnimationStub(actor, 0);
         sySoundPlayStub(SE_ITEM_BREAK);
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_SPARKLE_FADE), state);
+        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_SPARKLE_FADE),
+                             state);
         slotA        = syVRAMCacheFindFreeEntry();
         tileA        = syVRAMCacheLoad(slotA, 256, state);
         state->tileA = tileA;
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE), state);
+        syDecompressTaggedLZ(
+            syResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE), state);
         slotB        = syVRAMCacheFindFreeEntry();
         state->tileB = syVRAMCacheLoad(slotB, 256, state);
 
@@ -202,14 +209,16 @@ void fdPsynergyLash(void)
             sprite->oam.priority  = 0;
             sprite->oam.fullColor = 1;
             sprite->oam.palette   = 0;
-            SET_POSITION(particle, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            SET_POSITION(
+                particle, actor->x.fixed, actor->y.fixed, actor->z.fixed);
             syVectorAddPolarOffset(toFIXED(12), syRandom(), particle);
             particle->timer = -1;
             sprite++;
             particle++;
         }
 
-        fdPsynergyGrowFromCaster(actor, scene->x, scene->y + toFIXED(32), scene->z);
+        fdPsynergyGrowFromCaster(
+            actor, scene->x, scene->y + toFIXED(32), scene->z);
         fdActorSelectAnimationStub(actor, 1);
         sySynch(10);
         for (i = 0; i < LASH_FALL_TICKS; i++)
@@ -221,7 +230,8 @@ void fdPsynergyLash(void)
         if (scene->aimAhead != 0)
         {
             for (i = 0; i < LASH_SPARKLES; i++)
-                fdBattleEffectSpawnScatterParticle(actor->x.fixed, actor->y.fixed, actor->z.fixed);
+                fdBattleEffectSpawnScatterParticle(
+                    actor->x.fixed, actor->y.fixed, actor->z.fixed);
             sySynch(1);
         }
         else

@@ -1,5 +1,6 @@
-// While the leader slides on ice, turns him toward the held direction, at most a sixteenth of a
-// turn a tick; with none held, or a menu open, he looks around.
+// While the leader slides on ice, turns him toward the held direction, at most
+// a sixteenth of a turn a tick; with none held, or a menu open, he looks
+// around.
 void fdActorSteerByPad(ACTOR *actor)
 {
     Sint32 angle;

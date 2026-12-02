@@ -8,7 +8,8 @@
 #include "types.h"
 #include "static_assert.h"
 
-// A moving point of an effect: its position, its velocity and a value each effect uses its own way.
+// A moving point of an effect: its position, its velocity and a value each
+// effect uses its own way.
 typedef struct PARTICLE
 {
 #if FIX_POINTER_OUTSIDE_OBJECT
@@ -16,36 +17,27 @@ typedef struct PARTICLE
     {
         struct
         {
-            // 16.16 fixed-point pixels.
-            FIXED x;
-            // 16.16 fixed-point pixels.
-            FIXED y;
-            // 16.16 fixed-point pixels.
-            FIXED z;
+            FIXED x; // 16.16 fixed-point pixels.
+            FIXED y; // 16.16 fixed-point pixels.
+            FIXED z; // 16.16 fixed-point pixels.
         };
 
         Sint32 coordinates[3];
     };
 #else
-    // 16.16 fixed-point pixels.
-    FIXED x;
-    // 16.16 fixed-point pixels.
-    FIXED y;
-    // 16.16 fixed-point pixels.
-    FIXED z;
+    FIXED x; // 16.16 fixed-point pixels.
+    FIXED y; // 16.16 fixed-point pixels.
+    FIXED z; // 16.16 fixed-point pixels.
 #endif
-    // 16.16 fixed-point pixels per tick.
-    FIXED  velocityX;
-    // 16.16 fixed-point pixels per tick.
-    FIXED  velocityY;
-    // 16.16 fixed-point pixels per tick.
-    FIXED  velocityZ;
-    // Each effect's own.
-    Sint32 variant;
+    FIXED  velocityX; // 16.16 fixed-point pixels per tick.
+    FIXED  velocityY; // 16.16 fixed-point pixels per tick.
+    FIXED  velocityZ; // 16.16 fixed-point pixels per tick.
+    Sint32 variant;   // Each effect's own.
 } PARTICLE;
 
-// Returns the step's three coordinates as an array. UB: indexing from &x crosses the step's
-// separate scalar members. UBFIX supplies a real coordinate array without including motion state.
+// Returns the step's three coordinates as an array. UB: indexing from &x
+// crosses the step's separate scalar members. UBFIX supplies a real coordinate
+// array without including motion state.
 static inline const Sint32 *btParticleCoordinates(const PARTICLE *step)
 {
 #if FIX_POINTER_OUTSIDE_OBJECT
@@ -59,32 +51,29 @@ static inline const Sint32 *btParticleCoordinates(const PARTICLE *step)
 typedef struct SCREEN_POINT
 {
 #if FIX_POINTER_OUTSIDE_OBJECT
-    // Projection writes three coordinates; effects read their named components.
-    union
+    union // Projection writes three coordinates; effects read their named
+          // components.
     {
         struct
         {
-            // Screen pixels.
-            Sint32 x;
-            // Screen pixels.
-            Sint32 y;
+            Sint32 x; // Screen pixels.
+            Sint32 y; // Screen pixels.
             Sint32 depth;
         };
 
         Sint32 coordinates[3];
     };
 #else
-    // Screen pixels.
-    Sint32 x;
-    // Screen pixels.
-    Sint32 y;
+    Sint32 x; // Screen pixels.
+    Sint32 y; // Screen pixels.
     Sint32 depth;
 #endif
 } SCREEN_POINT;
 
-// Returns the position's three coordinates as an array. UB: indexing from &x crosses separate
-// scalar members in the legacy record. UBFIX provides a real array while keeping the effects' named
-// coordinates. An always-on union changes native alias analysis in the effect/window code.
+// Returns the position's three coordinates as an array. UB: indexing from &x
+// crosses separate scalar members in the legacy record. UBFIX provides a real
+// array while keeping the effects' named coordinates. An always-on union
+// changes native alias analysis in the effect/window code.
 static inline Sint32 *fdScreenPointCoordinates(SCREEN_POINT *pos)
 {
 #if FIX_POINTER_OUTSIDE_OBJECT
@@ -94,7 +83,9 @@ static inline Sint32 *fdScreenPointCoordinates(SCREEN_POINT *pos)
 #endif
 }
 
-void   btEffectPosAdvanceWithGravity3D(PARTICLE *step, Sint32 damping, Sint32 gravity);
+void   btEffectPosAdvanceWithGravity3D(PARTICLE *step,
+                                       Sint32    damping,
+                                       Sint32    gravity);
 Sint32 btEffectPosProjectPoint(const void *point, SCREEN_POINT *pos);
 void   btEffectPosProjectScaledBattler(Sint32 id, SCREEN_POINT *pos);
 

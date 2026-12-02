@@ -1,6 +1,6 @@
-// The grammatical gender of each item's name, by item id, in the German and Italian releases
-// (ITEM_GENDER), which picks the possessive a message writes before the item. The names in the
-// comments are the English release's.
+// The grammatical gender of each item's name, by item id, in the German and
+// Italian releases (ITEM_GENDER), which picks the possessive a message writes
+// before the item. The names in the comments are the English release's.
 
 #include "window/articles.h"
 

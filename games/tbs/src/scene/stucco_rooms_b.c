@@ -1,35 +1,42 @@
-// Stucco rooms B (SceneIdStuccoRoomsB) is a rooms map drawn in stucco holding Tolbi's houses, its
-// weapon and armor shop, its inn and the Tolbi Sanctum, each entered by its own door in the town
-// (tolbi.c) and left by the exit of the same name. A defeat while Iodem waits at Gondowan Passage
-// returns the party to the Sanctum's north end (STUCCO_ROOMS_B_SANCTUM_NORTH).
+// Stucco rooms B (SceneIdStuccoRoomsB) is a rooms map drawn in stucco holding
+// Tolbi's houses, its weapon and armor shop, its inn and the Tolbi Sanctum,
+// each entered by its own door in the town (tolbi.c) and left by the exit of
+// the same name. A defeat while Iodem waits at Gondowan Passage returns the
+// party to the Sanctum's north end (STUCCO_ROOMS_B_SANCTUM_NORTH).
 //
-// The shopkeepers and the Sanctum's healer serve the party across their counters. The inn is full,
-// "Inn Full / No Vacancies", and during the festival one household lines up beds and becomes a
-// makeshift inn while visitors have rented another house. Stairs lead down from the inn to its
-// basement, a passage with two wooden doors in its north wall and two doorways in its south wall,
-// each into a guest room.
+// The shopkeepers and the Sanctum's healer serve the party across their
+// counters. The inn is full, "Inn Full / No Vacancies", and during the festival
+// one household lines up beds and becomes a makeshift inn while visitors have
+// rented another house. Stairs lead down from the inn to its basement, a
+// passage with two wooden doors in its north wall and two doorways in its south
+// wall, each into a guest room.
 //
-// The rooms' talk follows Colosso in the same three stages as the town, each with its own cue
-// table, and after Colosso a crowd of its own:
+// The rooms' talk follows Colosso in the same three stages as the town, each
+// with its own cue table, and after Colosso a crowd of its own:
 //
-// - During the festival Babi is missing and the town is full of visitors, among them a tour group
-//   from Kalay that reserved only two rooms.
-// - On finals day (FLAG_BABI_SAVED) Babi has shown himself at the finals. The Spanish and Italian
-//   editions add a question about it.
-// - After Colosso (FLAG_COLOSSO_OVER) no ship sails the Karagol and the visitors are stranded.
+// - During the festival Babi is missing and the town is full of visitors, among
+//   them a tour group from Kalay that reserved only two rooms.
+// - On finals day (FLAG_BABI_SAVED) Babi has shown himself at the finals. The
+//   Spanish and Italian editions add a question about it.
+// - After Colosso (FLAG_COLOSSO_OVER) no ship sails the Karagol and the
+//   visitors are stranded.
 //
-// After Colosso each of two guest rooms plays a short scene the first time the party walks in. In
-// the one behind the passage's north-east door a woman finds something on the floor, starts at the
-// sight of the party and hides it behind the trash pile. It is a Lucky Medal, which the party can
-// then take from that barrel; she greets them afterwards, startled, and Mind Read hears her hope
-// its owner will not ask for it back. In the one behind the south-east doorway, stranded passengers
-// argue that the captain will not sail although they agreed to do whatever it takes.
+// After Colosso each of two guest rooms plays a short scene the first time the
+// party walks in. In the one behind the passage's north-east door a woman finds
+// something on the floor, starts at the sight of the party and hides it behind
+// the trash pile. It is a Lucky Medal, which the party can then take from that
+// barrel; she greets them afterwards, startled, and Mind Read hears her hope
+// its owner will not ask for it back. In the one behind the south-east doorway,
+// stranded passengers argue that the captain will not sail although they agreed
+// to do whatever it takes.
 //
-// A man who rode the ship from Kalay with the party greets it as "the would-be warrior". He and
-// ACTOR_STUCCO_ROOMS_B_COLOSSO_FAN leave once the party has watched the passengers confront the
-// tour guide on the Tolbi docks (FLAG_TOLBI_DOCKS_TOUR_GROUP_BLAMED).
+// A man who rode the ship from Kalay with the party greets it as "the would-be
+// warrior". He and ACTOR_STUCCO_ROOMS_B_COLOSSO_FAN leave once the party has
+// watched the passengers confront the tour guide on the Tolbi docks
+// (FLAG_TOLBI_DOCKS_TOUR_GROUP_BLAMED).
 //
-// Barrels hold a Vial and a Lucky Medal, and searching the ovens shows what is cooking.
+// Barrels hold a Vial and a Lucky Medal, and searching the ovens shows what is
+// cooking.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -48,94 +55,119 @@ extern CUE            StuccoRoomsBCuesFinalsDay[];
 extern CUE            StuccoRoomsBCuesAfterColosso[];
 extern MAP_EDIT       StuccoRoomsBDoors[];
 
-// The placed actors, numbering the rows of the actor placement table from ACTOR_FIRST_PLACED. Both
-// tables hold the same people in the same order up to the healer, except that after Colosso
+// The placed actors, numbering the rows of the actor placement table from
+// ACTOR_FIRST_PLACED. Both tables hold the same people in the same order up to
+// the healer, except that after Colosso
 // (StuccoRoomsBActorPlacementsAfterColosso) two others stand in the rows of
-// ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST and ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST, and six more rows
-// follow the healer.
+// ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST and
+// ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST, and six more rows follow the healer.
 typedef enum STUCCO_ROOMS_B_ACTOR_ID
 {
-    // A young man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR) who runs a makeshift inn
-    // during the festival.
-    ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER = ACTOR_FIRST_PLACED,
-    // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR) who offers a stay.
-    ACTOR_STUCCO_ROOMS_B_HOST,
-    // A strongman (SPRITE_STRONGMAN), during the festival.
-    ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST,
-    // A stout man (SPRITE_STOUT_MAN), during the festival.
-    ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST,
-    // An old woman (SPRITE_OLD_WOMAN); on finals day, "I'm stuck housesitting!"
-    ACTOR_STUCCO_ROOMS_B_HOUSE_TENANT,
-    // A burly grey-haired man (SPRITE_BURLY_MAN_WITH_GREY_HAIR).
-    ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER,
-    // A small boy with fair hair (SPRITE_BOY_WITH_FAIR_HAIR).
-    ACTOR_STUCCO_ROOMS_B_CRYING_BOY,
-    // A strongman (SPRITE_STRONGMAN). "I wonder if they really can't find Babi..."
-    ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER,
-    // A strongman (SPRITE_STRONGMAN). "Babi wasn't at Colosso according to all the spectators..."
-    ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC,
-    // A stout man (SPRITE_STOUT_MAN).
-    ACTOR_STUCCO_ROOMS_B_MERCHANT,
-    // A stout man (SPRITE_STOUT_MAN), after Colosso.
-    ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT,
-    // A bald man in red (SPRITE_BALD_MAN_IN_RED) behind the weapon shop's counter
-    // (scStuccoRoomsBTalkToWeaponMerchant).
-    ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT,
-    // A young man in green (SPRITE_YOUNG_MAN_IN_GREEN) behind the armor shop's counter
-    // (scStuccoRoomsBTalkToArmorMerchant).
-    ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT,
-    // A young woman with a ponytail (SPRITE_WOMAN_WITH_PONYTAIL) behind the item shop's counter
-    // (scStuccoRoomsBTalkToItemMerchant).
-    ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT,
-    // The inn's master, a man with dark hair (SPRITE_MAN_WITH_DARK_HAIR). His own thought: "I'm the
-    // one who really wants to skip work to watch the finals!"
-    ACTOR_STUCCO_ROOMS_B_INN_MASTER,
-    // The inn's lady, a woman in a pink apron (SPRITE_WOMAN_IN_PINK_APRON). "This year I'm not
-    // letting anyone skip work for Colosso!"
-    ACTOR_STUCCO_ROOMS_B_INN_LADY,
-    // A young man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR).
-    ACTOR_STUCCO_ROOMS_B_INN_WORKER,
-    // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR) who, after Colosso, hides the Lucky
-    // Medal she found behind the trash pile (FLAG_STUCCO_ROOMS_B_MEDAL_HIDDEN).
-    ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN,
-    // The inn's cook (SPRITE_CHEF).
-    ACTOR_STUCCO_ROOMS_B_CHEF,
-    // A young woman in green (SPRITE_YOUNG_WOMAN_IN_GREEN) waiting at the tables.
-    ACTOR_STUCCO_ROOMS_B_WAITRESS,
-    // A young man with blue hair (SPRITE_YOUNG_MAN_WITH_BLUE_HAIR).
-    ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT,
-    // A young man with red hair (SPRITE_YOUNG_MAN_WITH_RED_HAIR).
-    ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT,
-    // Tolbi Sanctum's healer, a man in a tall hat (SPRITE_MAN_IN_TALL_HAT), who opens the sanctum
-    // across his counter (scStuccoRoomsBTalkToHealer).
-    ACTOR_STUCCO_ROOMS_B_HEALER,
-    // After Colosso, passengers stranded at an inn because no ship sails: the angry one, a man
-    // carrying a pack (SPRITE_MAN_CARRYING_A_PACK), his wife, an old woman (SPRITE_OLD_WOMAN), and
-    // a third, a woman in a green dress (SPRITE_WOMAN_IN_GREEN_DRESS).
+    ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER =
+        ACTOR_FIRST_PLACED,                // A young man with brown hair
+                                           // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR)
+                                           // who runs a makeshift inn during
+                                           // the festival.
+    ACTOR_STUCCO_ROOMS_B_HOST,             // A woman with fair hair
+                                           // (SPRITE_WOMAN_WITH_FAIR_HAIR) who
+                                           // offers a stay.
+    ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST,  // A strongman (SPRITE_STRONGMAN),
+                                           // during the festival.
+    ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST, // A stout man (SPRITE_STOUT_MAN),
+                                           // during the festival.
+    ACTOR_STUCCO_ROOMS_B_HOUSE_TENANT,     // An old woman (SPRITE_OLD_WOMAN);
+                                           // on finals day, "I'm stuck
+                                           // housesitting!"
+    ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER,   // A burly grey-haired man
+                                           // (SPRITE_BURLY_MAN_WITH_GREY_HAIR).
+    ACTOR_STUCCO_ROOMS_B_CRYING_BOY,       // A small boy with fair hair
+                                           // (SPRITE_BOY_WITH_FAIR_HAIR).
+    ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER,  // A strongman (SPRITE_STRONGMAN). "I
+                                           // wonder if they really can't find
+                                           // Babi..."
+    ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC,     // A strongman (SPRITE_STRONGMAN).
+                                           // "Babi wasn't at Colosso according
+                                           // to all the spectators..."
+    ACTOR_STUCCO_ROOMS_B_MERCHANT,         // A stout man (SPRITE_STOUT_MAN).
+    ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT, // A stout man (SPRITE_STOUT_MAN),
+                                             // after Colosso.
+    ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT,    // A bald man in red
+                                          // (SPRITE_BALD_MAN_IN_RED) behind the
+                                          // weapon shop's counter
+                                          // (scStuccoRoomsBTalkToWeaponMerchant).
+    ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, // A young man in green
+                                         // (SPRITE_YOUNG_MAN_IN_GREEN) behind
+                                         // the armor shop's counter
+                                         // (scStuccoRoomsBTalkToArmorMerchant).
+    ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT,  // A young woman with a ponytail
+                                         // (SPRITE_WOMAN_WITH_PONYTAIL) behind
+                                         // the item shop's counter
+                                         // (scStuccoRoomsBTalkToItemMerchant).
+    ACTOR_STUCCO_ROOMS_B_INN_MASTER,     // The inn's master, a man with dark
+                                         // hair (SPRITE_MAN_WITH_DARK_HAIR).
+                                         // His own thought: "I'm the one who
+                                         // really wants to skip work to watch
+                                         // the finals!"
+    ACTOR_STUCCO_ROOMS_B_INN_LADY,       // The inn's lady, a woman in a pink
+                                         // apron (SPRITE_WOMAN_IN_PINK_APRON).
+                                         // "This year I'm not letting anyone
+                                         // skip work for Colosso!"
+    ACTOR_STUCCO_ROOMS_B_INN_WORKER,     // A young man with brown hair
+                                         // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR).
+    ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN,    // A woman with fair hair
+                                         // (SPRITE_WOMAN_WITH_FAIR_HAIR) who,
+                                         // after Colosso, hides the Lucky Medal
+                                         // she found behind the trash pile
+                                         // (FLAG_STUCCO_ROOMS_B_MEDAL_HIDDEN).
+    ACTOR_STUCCO_ROOMS_B_CHEF,           // The inn's cook (SPRITE_CHEF).
+    ACTOR_STUCCO_ROOMS_B_WAITRESS,       // A young woman in green
+                                         // (SPRITE_YOUNG_WOMAN_IN_GREEN)
+                                         // waiting at the tables.
+    ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT,   // A young man with blue hair
+                                         // (SPRITE_YOUNG_MAN_WITH_BLUE_HAIR).
+    ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT, // A young man with red hair
+                                              // (SPRITE_YOUNG_MAN_WITH_RED_HAIR).
+    ACTOR_STUCCO_ROOMS_B_HEALER, // Tolbi Sanctum's healer, a man in a tall hat
+                                 // (SPRITE_MAN_IN_TALL_HAT), who opens the
+                                 // sanctum across his counter
+                                 // (scStuccoRoomsBTalkToHealer).
+    // After Colosso, passengers stranded at an inn because no ship sails: the
+    // angry one, a man carrying a pack (SPRITE_MAN_CARRYING_A_PACK), his wife,
+    // an old woman (SPRITE_OLD_WOMAN), and a third, a woman in a green dress
+    // (SPRITE_WOMAN_IN_GREEN_DRESS).
     ACTOR_STUCCO_ROOMS_B_ANGRY_PASSENGER,
     ACTOR_STUCCO_ROOMS_B_PASSENGER_WIFE,
     ACTOR_STUCCO_ROOMS_B_THIRD_PASSENGER,
-    // A small boy with fair hair (SPRITE_BOY_WITH_FAIR_HAIR), after Colosso.
-    ACTOR_STUCCO_ROOMS_B_BORED_BOY,
-    // After Colosso, a young man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR) who rode the
-    // ship from Kalay with the party.
-    ACTOR_STUCCO_ROOMS_B_FELLOW_PASSENGER,
-    // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR), after Colosso.
-    ACTOR_STUCCO_ROOMS_B_COLOSSO_FAN,
-    // A burly grey-haired man (SPRITE_BURLY_MAN_WITH_GREY_HAIR), after Colosso, in
-    // ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST's row.
-    ACTOR_STUCCO_ROOMS_B_STRANDED_TRAVELER = ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST,
+    ACTOR_STUCCO_ROOMS_B_BORED_BOY,        // A small boy with fair hair
+                                           // (SPRITE_BOY_WITH_FAIR_HAIR), after
+                                           // Colosso.
+    ACTOR_STUCCO_ROOMS_B_FELLOW_PASSENGER, // After Colosso, a young man with
+                                           // brown hair
+                                           // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR)
+                                           // who rode the ship from Kalay with
+                                           // the party.
+    ACTOR_STUCCO_ROOMS_B_COLOSSO_FAN,      // A woman with fair hair
+                                           // (SPRITE_WOMAN_WITH_FAIR_HAIR),
+                                           // after Colosso.
+    ACTOR_STUCCO_ROOMS_B_STRANDED_TRAVELER =
+        ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST, // A burly grey-haired man
+                                              // (SPRITE_BURLY_MAN_WITH_GREY_HAIR),
+                                              // after Colosso, in
+                                              // ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST's
+                                              // row.
     // A woman in a green dress (SPRITE_WOMAN_IN_GREEN_DRESS), after Colosso, in
-    // ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST's row. "The tourists are all in a fix, because the
-    // ships aren't sailing."
-    ACTOR_STUCCO_ROOMS_B_CAVE_RUMOR_GUEST  = ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST
+    // ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST's row. "The tourists are all in a
+    // fix, because the ships aren't sailing."
+    ACTOR_STUCCO_ROOMS_B_CAVE_RUMOR_GUEST =
+        ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST
 } STUCCO_ROOMS_B_ACTOR_ID;
 
-// The metatile behaviors the rooms' coord and examine cues answer: the things the party can search,
-// and the four wooden doors of the inn's basement. A door's metatile carries the number of the exit
-// it leaves by, from STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHWEST to
-// STUCCO_ROOMS_B_GUEST_ROOM_SOUTHWEST_TO_INN_PASSAGE, so the cue rows name the exits, and
-// StuccoRoomsBDoors lists the doors in that order.
+// The metatile behaviors the rooms' coord and examine cues answer: the things
+// the party can search, and the four wooden doors of the inn's basement. A
+// door's metatile carries the number of the exit it leaves by, from
+// STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHWEST to
+// STUCCO_ROOMS_B_GUEST_ROOM_SOUTHWEST_TO_INN_PASSAGE, so the cue rows name the
+// exits, and StuccoRoomsBDoors lists the doors in that order.
 typedef enum STUCCO_ROOMS_B_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_STUCCO_ROOMS_B_FIRST_DOOR =
@@ -150,17 +182,23 @@ typedef enum STUCCO_ROOMS_B_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_STUCCO_ROOMS_B_SEAFOOD_PASTA_OVEN  = 202,
 } STUCCO_ROOMS_B_METATILE_BEHAVIOR;
 
-// Set once the stranded passengers' argument has played. It is an area flag, cleared when the
-// party enters another area, so the argument plays again on a later visit to Tolbi.
-#define FLAG_STUCCO_ROOMS_B_PASSENGERS_SEEN    FLAG_AREA_TEMP(0x00)
+// Set once the stranded passengers' argument has played. It is an area flag,
+// cleared when the party enters another area, so the argument plays again on a
+// later visit to Tolbi.
+#define FLAG_STUCCO_ROOMS_B_PASSENGERS_SEEN FLAG_AREA_TEMP(0x00)
 
-// How far the camera goes in the inn's basement passage and its guest rooms: the southern pair lie
-// east of the passage on the map, the northern pair south of it. In every edition but the Japanese
-// it goes 8 pixels further; in the Japanese edition those last 8 pixels stay off screen, cutting
-// off the passage's south doorways, the southern rooms' east walls and the northern rooms' doors.
-#define STUCCO_ROOMS_B_INN_CAMERA_MAX_Z        WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 744, 736)
-#define STUCCO_ROOMS_B_EAST_ROOM_CAMERA_MAX_X  WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 952, 944)
-#define STUCCO_ROOMS_B_SOUTH_ROOM_CAMERA_MAX_Z WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 936, 928)
+// How far the camera goes in the inn's basement passage and its guest rooms:
+// the southern pair lie east of the passage on the map, the northern pair south
+// of it. In every edition but the Japanese it goes 8 pixels further; in the
+// Japanese edition those last 8 pixels stay off screen, cutting off the
+// passage's south doorways, the southern rooms' east walls and the northern
+// rooms' doors.
+#define STUCCO_ROOMS_B_INN_CAMERA_MAX_Z                                        \
+    WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 744, 736)
+#define STUCCO_ROOMS_B_EAST_ROOM_CAMERA_MAX_X                                  \
+    WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 952, 944)
+#define STUCCO_ROOMS_B_SOUTH_ROOM_CAMERA_MAX_Z                                 \
+    WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 936, 928)
 
 // Tolbi's shops, as mnShopRun numbers their stock.
 enum
@@ -170,8 +208,8 @@ enum
     STUCCO_ROOMS_B_ITEM_SHOP   = 28
 };
 
-// Asks a yes/no question, then answers with the message after the question for yes or the one after
-// that for no.
+// Asks a yes/no question, then answers with the message after the question for
+// yes or the one after that for no.
 static inline void scStuccoRoomsBAskYesNo(Sint32 question, Sint32 speaker)
 {
     fdScriptSetMessageId(question);
@@ -214,13 +252,14 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 #if BABI_FINALS_QUESTION
-// On finals day, in the Spanish and Italian editions, the strongman in the storeroom of hay bales
-// and barrels asks Isaac whether Babi's disappearance was a misunderstanding, now that Babi has
-// shown himself at the finals. Yes: it must have been, since he is at the Colosseum now. No: so
-// they found him in time for the finals? Ridiculous!
+// On finals day, in the Spanish and Italian editions, the strongman in the
+// storeroom of hay bales and barrels asks Isaac whether Babi's disappearance
+// was a misunderstanding, now that Babi has shown himself at the finals. Yes:
+// it must have been, since he is at the Colosseum now. No: so they found him in
+// time for the finals? Ridiculous!
 //
-// The other editions skip the question and keep only the yes answer, "Well, I guess so, since he's
-// in the colosseum now."
+// The other editions skip the question and keep only the yes answer, "Well, I
+// guess so, since he's in the colosseum now."
 static void scStuccoRoomsBAskWhetherBabiWasMissing(Sint32 speaker)
 {
     scStuccoRoomsBAskYesNo(MsgTolbiInteriorsBabiShowedHimselfAtFinals, speaker);
@@ -243,18 +282,20 @@ const CUE *scGetCues(void)
 // Unused: leaves the scene through a 24-tick window transition. No cue runs it.
 UNUSED static void scStuccoRoomsBExitThroughWindow(void)
 {
-    FIELD_STATE *state     = FieldStateWork;
+    FIELD_STATE *state = FieldStateWork;
 
-    state->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    state->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     state->transitionFrame = 24;
     syImportScriptSetExitRequest();
 }
 
-// Isaac walks north into one of the four wooden doors of Tolbi's inn basement, down the stairs from
-// the inn, and it opens as he walks through: the two in the north wall of the passage (metatiles
-// (24, 42) and (33, 42)), into the guest rooms north of it, or the door in the north wall of either
-// guest room behind the passage's south doorways (metatiles (50, 41) and (52, 51)), back out to the
-// passage.
+// Isaac walks north into one of the four wooden doors of Tolbi's inn basement,
+// down the stairs from the inn, and it opens as he walks through: the two in
+// the north wall of the passage (metatiles (24, 42) and (33, 42)), into the
+// guest rooms north of it, or the door in the north wall of either guest room
+// behind the passage's south doorways (metatiles (50, 41) and (52, 51)), back
+// out to the passage.
 static void scStuccoRoomsBEnterDoor(void)
 {
     Uint32       actorId;
@@ -284,10 +325,10 @@ static void scStuccoRoomsBEnterDoor(void)
     syImportScriptSetExitRequest(*cue);
 }
 
-// The first time the party enters the guest room behind the north-east door of the inn's basement
-// after Colosso, a woman with fair hair finds something sparkling on the floor, starts at the sight
-// of them, and hides it behind the trash pile. It is a Lucky Medal, in the barrel there (metatile
-// (35, 52)).
+// The first time the party enters the guest room behind the north-east door of
+// the inn's basement after Colosso, a woman with fair hair finds something
+// sparkling on the floor, starts at the sight of them, and hides it behind the
+// trash pile. It is a Lucky Medal, in the barrel there (metatile (35, 52)).
 static void scStuccoRoomsBWatchWomanHideMedal(void)
 {
     ACTOR *sparkle;
@@ -297,7 +338,8 @@ static void scStuccoRoomsBWatchWomanHideMedal(void)
 
     // A sparkle on the floor where she finds it.
     fdScriptWait(40);
-    sparkle = scFieldActorCreate(SPRITE_PARTICLE, toFIXED(600), 0, toFIXED(824));
+    sparkle =
+        scFieldActorCreate(SPRITE_PARTICLE, toFIXED(600), 0, toFIXED(824));
     fdActorSetSpriteFlags(sparkle, 0);
     fdActorSelectAnimation(sparkle, PARTICLE_ANIMATION_GROW_AND_FLICKER);
     fdScriptWait(10);
@@ -307,7 +349,9 @@ static void scStuccoRoomsBWatchWomanHideMedal(void)
     fdScriptWait(2);
 
     // She runs to it and picks it up.
-    fdActorShowEmote(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
+    fdActorShowEmote(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     50);
     fdActorSetSpeed(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, 1);
     fdActorWalkToAndWait(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, 600, 848);
     fdActorFaceDirection(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, FACING_NORTH, 0);
@@ -321,11 +365,13 @@ static void scStuccoRoomsBWatchWomanHideMedal(void)
     fdScriptWait(30);
 
     // She notices the party.
-    fdActorShowEmote(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, EMOTE_IN_FRONT | EMOTE_SMILE, 50);
+    fdActorShowEmote(
+        ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, EMOTE_IN_FRONT | EMOTE_SMILE, 50);
     fdScriptWait(20);
     fdActorWalkByAndWait(ACTOR_PARTY_LEADER, 0, -16);
     fdScriptWait(20);
-    fdActorFaceDirection(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, FACING_SOUTH_SOUTHEAST, 0);
+    fdActorFaceDirection(
+        ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, 2);
     fdScriptWait(20);
@@ -334,12 +380,14 @@ static void scStuccoRoomsBWatchWomanHideMedal(void)
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     fdScriptWait(20);
-    fdActorSetAnimationAndWait(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, ANIM_SHAKE_HEAD);
+    fdActorSetAnimationAndWait(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN,
+                               ANIM_SHAKE_HEAD);
     fdScriptWait(20);
     // "I didn't find anything!"
     fdScriptShowMessage(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, 0);
     fdScriptWait(30);
-    fdActorShowEmote(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
+    fdActorShowEmote(
+        ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
     // "I was just doing some work I...had to do."
     fdScriptShowMessage(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, 0);
 
@@ -361,9 +409,10 @@ static void scStuccoRoomsBWatchWomanHideMedal(void)
     fdScriptEnd();
 }
 
-// The first time the party enters the lower right guest room of the inn's basement after Colosso,
-// through the passage's south-east doorway (metatile (33, 46)), three stranded passengers argue
-// that the captain won't sail the ship, though they agreed to do whatever it takes.
+// The first time the party enters the lower right guest room of the inn's
+// basement after Colosso, through the passage's south-east doorway (metatile
+// (33, 46)), three stranded passengers argue that the captain won't sail the
+// ship, though they agreed to do whatever it takes.
 static void scStuccoRoomsBWatchPassengersArgue(void)
 {
     fdScriptStart();
@@ -375,14 +424,16 @@ static void scStuccoRoomsBWatchPassengersArgue(void)
     fdScriptShowMessage(ACTOR_STUCCO_ROOMS_B_ANGRY_PASSENGER, 0);
     fdScriptWait(10);
 
-    fdActorShowEmote(ACTOR_STUCCO_ROOMS_B_PASSENGER_WIFE, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
+    fdActorShowEmote(
+        ACTOR_STUCCO_ROOMS_B_PASSENGER_WIFE, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_STUCCO_ROOMS_B_PASSENGER_WIFE, ANIM_NOD);
     fdScriptWait(30);
     // "Co-Correct. The ships cannot go out for any reason."
     fdScriptShowMessage(ACTOR_STUCCO_ROOMS_B_PASSENGER_WIFE, 0);
     fdScriptWait(10);
-    fdActorSetAnimationAndWait(ACTOR_STUCCO_ROOMS_B_THIRD_PASSENGER, ANIM_SHAKE_HEAD);
+    fdActorSetAnimationAndWait(ACTOR_STUCCO_ROOMS_B_THIRD_PASSENGER,
+                               ANIM_SHAKE_HEAD);
     fdScriptWait(20);
     // "What kind of person would refuse such an offer?"
     fdScriptShowMessage(ACTOR_STUCCO_ROOMS_B_THIRD_PASSENGER, 0);
@@ -397,31 +448,36 @@ static void scStuccoRoomsBWatchPassengersArgue(void)
     fdScriptEnd();
 }
 
-// After Colosso, sets the stranded passengers and the woman who hid the medal where they now stand,
-// and plays each guest room's short scene the first time the party walks in.
+// After Colosso, sets the stranded passengers and the woman who hid the medal
+// where they now stand, and plays each guest room's short scene the first time
+// the party walks in.
 Sint32 scInit(void)
 {
     ACTOR *actor;
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     if (gmFlagGet(FLAG_COLOSSO_OVER) != 0)
     {
-        // The raised floor at metatiles (51, 45) to (53, 45), by where the angry passenger and his
-        // wife now stand, becomes wall as row 47 is, and the two keep sprite priority 2 rather than
-        // taking it from the metatiles under them.
+        // The raised floor at metatiles (51, 45) to (53, 45), by where the
+        // angry passenger and his wife now stand, becomes wall as row 47 is,
+        // and the two keep sprite priority 2 rather than taking it from the
+        // metatiles under them.
         fdMapGridCopyMetatileAttributes(51, 47, 3, 1, 51, 45);
-        actor                         = fdActorGet(ACTOR_STUCCO_ROOMS_B_ANGRY_PASSENGER);
-        actor->priorityFlags          = 0;
+        actor                = fdActorGet(ACTOR_STUCCO_ROOMS_B_ANGRY_PASSENGER);
+        actor->priorityFlags = 0;
         actor->sprite->image.priority = 2;
-        actor                         = fdActorGet(ACTOR_STUCCO_ROOMS_B_PASSENGER_WIFE);
-        actor->priorityFlags          = 0;
+        actor                = fdActorGet(ACTOR_STUCCO_ROOMS_B_PASSENGER_WIFE);
+        actor->priorityFlags = 0;
         actor->sprite->image.priority = 2;
         if (fdScriptGetFlag(FLAG_STUCCO_ROOMS_B_MEDAL_HIDDEN) != 0)
         {
             fdActorSetPos(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, 560, 680);
-            fdActorFaceDirection(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, FACING_WEST, 0);
+            fdActorFaceDirection(
+                ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, FACING_WEST, 0);
         }
-        if (MainRoutineStateWork.entrance == STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_FROM_INN_PASSAGE)
+        if (MainRoutineStateWork.entrance
+            == STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_FROM_INN_PASSAGE)
         {
             if (fdScriptGetFlag(FLAG_STUCCO_ROOMS_B_MEDAL_HIDDEN) == 0)
             {
@@ -430,7 +486,8 @@ Sint32 scInit(void)
                 scStuccoRoomsBWatchWomanHideMedal();
             }
         }
-        if (MainRoutineStateWork.entrance == STUCCO_ROOMS_B_GUEST_ROOM_SOUTHEAST_FROM_INN_PASSAGE)
+        if (MainRoutineStateWork.entrance
+            == STUCCO_ROOMS_B_GUEST_ROOM_SOUTHEAST_FROM_INN_PASSAGE)
         {
             if (fdScriptGetFlag(FLAG_STUCCO_ROOMS_B_PASSENGERS_SEEN) == 0)
             {
@@ -439,7 +496,8 @@ Sint32 scInit(void)
                 scStuccoRoomsBWatchPassengersArgue();
             }
         }
-        // Once the docks' confrontation (the refund) is seen, these two have left.
+        // Once the docks' confrontation (the refund) is seen, these two have
+        // left.
         if (gmFlagGet(FLAG_TOLBI_DOCKS_TOUR_GROUP_BLAMED) != 0)
         {
             fdActorSetPos(ACTOR_STUCCO_ROOMS_B_FELLOW_PASSENGER, 0, 0);
@@ -471,8 +529,9 @@ static void scStuccoRoomsBTalkToItemMerchant(Sint32 speaker)
     }
     else
     {
-        // "Is this your first time to Tolbi?" Yes: "Tolbi offers many chances to powerful
-        // warriors..." No: "Tolbi is a fun place, no matter how many times you visit!..."
+        // "Is this your first time to Tolbi?" Yes: "Tolbi offers many chances
+        // to powerful warriors..." No: "Tolbi is a fun place, no matter how
+        // many times you visit!..."
         scStuccoRoomsBAskYesNo(MsgTolbiFirstTimeTolbi, speaker);
     }
 }
@@ -487,8 +546,9 @@ static void scStuccoRoomsBTalkToWeaponMerchant(Sint32 speaker)
     }
     else if (gmFlagGet(FLAG_COLOSSO_OVER) != 0)
     {
-        // "Did you come all the way from Kalay?" Yes: "It's too bad you can't go back..." No: "The
-        // people visiting from the east are all stuck at Karagol Sea Port."
+        // "Did you come all the way from Kalay?" Yes: "It's too bad you can't
+        // go back..." No: "The people visiting from the east are all stuck at
+        // Karagol Sea Port."
         scStuccoRoomsBAskYesNo(MsgTolbiComeWayKalay, speaker);
     }
     else if (gmFlagGet(FLAG_BABI_SAVED) != 0)
@@ -544,9 +604,9 @@ static void scStuccoRoomsBTalkToArmorMerchant(Sint32 speaker)
 static void scStuccoRoomsBTalkToChef(Sint32 speaker)
 {
     fdScriptStart();
-    // "You look like a warrior, but you were watching Colosso, right?" Yes: "Tsk! Just watching
-    // doesn't make you any better than the next guy!..." No: "Oh? Didn't even watch? What are you,
-    // crazy?..."
+    // "You look like a warrior, but you were watching Colosso, right?" Yes:
+    // "Tsk! Just watching doesn't make you any better than the next guy!..."
+    // No: "Oh? Didn't even watch? What are you, crazy?..."
     scStuccoRoomsBAskYesNo(MsgTolbiLookLikeWarrior, speaker);
     fdScriptEnd();
 }
@@ -561,27 +621,28 @@ static void scStuccoRoomsBTalkToWaitress(Sint32 speaker)
     fdScriptEnd();
 }
 
-// During the festival a woman with fair hair asks Isaac whether he wants to stay with them, then
-// admits the house is already full.
+// During the festival a woman with fair hair asks Isaac whether he wants to
+// stay with them, then admits the house is already full.
 static void scStuccoRoomsBTalkToHost(Sint32 speaker)
 {
     fdScriptStart();
-    // "Do you want to stay with us?" Yes: "Actually, I'm sorry, but we're already full..." No:
-    // "That's good... Our place is already full, anyway."
+    // "Do you want to stay with us?" Yes: "Actually, I'm sorry, but we're
+    // already full..." No: "That's good... Our place is already full, anyway."
     scStuccoRoomsBAskYesNo(MsgTolbiWantStay, speaker);
     fdScriptEnd();
 }
 
-// Isaac talks to the woman who hid the Lucky Medal in the upper right guest room of the inn's
-// basement. Until he takes it she giggles, "Hee hee! Do I look like I'm that excited?"; afterwards
-// she greets him, startled, "Oh... Hello!", and says it's nothing.
+// Isaac talks to the woman who hid the Lucky Medal in the upper right guest
+// room of the inn's basement. Until he takes it she giggles, "Hee hee! Do I
+// look like I'm that excited?"; afterwards she greets him, startled, "Oh...
+// Hello!", and says it's nothing.
 static void scStuccoRoomsBTalkToMedalWoman(Sint32 speaker)
 {
     fdScriptStart();
     if (gmFlagGet(FLAG_STUCCO_ROOMS_B_MEDAL_TAKEN) == 0)
     {
-        // "Hee hee! Do I look like I'm that excited?" Yes: "I see. That must be because the weather
-        // is nice." No: "Yeah! I'm the same as always."
+        // "Hee hee! Do I look like I'm that excited?" Yes: "I see. That must be
+        // because the weather is nice." No: "Yeah! I'm the same as always."
         scStuccoRoomsBAskYesNo(MsgTolbiHeeHeeLook, speaker);
     }
     else
@@ -603,8 +664,9 @@ static void scStuccoRoomsBTalkToMedalWoman(Sint32 speaker)
     fdScriptEnd();
 }
 
-// Isaac reads the medal woman's mind: she just hid the thing she found behind the trash pile, and
-// nobody will ever know. Once he has taken it, she hopes its owner won't ask her to return it.
+// Isaac reads the medal woman's mind: she just hid the thing she found behind
+// the trash pile, and nobody will ever know. Once he has taken it, she hopes
+// its owner won't ask her to return it.
 static void scStuccoRoomsBReadMedalWomanMind(void)
 {
     fdScriptStart();
@@ -625,20 +687,23 @@ static void scStuccoRoomsBTalkToAngryPassenger(Sint32 speaker)
 {
     fdScriptStart();
     fdScriptSetMessageId(MsgTolbiGrrrScamWhyWontThey);
-    fdActorShowEmote(ACTOR_STUCCO_ROOMS_B_ANGRY_PASSENGER, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 40);
+    fdActorShowEmote(ACTOR_STUCCO_ROOMS_B_ANGRY_PASSENGER,
+                     EMOTE_IN_FRONT | EMOTE_ANGER_VEIN,
+                     40);
     // "Grrr! What a scam! Why won't they let the ships sail out..."
     fdScriptShowMessage(speaker, 0);
     fdScriptEnd();
 }
 
-// A man who rode the ship from Kalay with the party greets Isaac, "Hey! You're the would-be
-// warrior! Do you remember me?", and is stuck in Tolbi with no way back.
+// A man who rode the ship from Kalay with the party greets Isaac, "Hey! You're
+// the would-be warrior! Do you remember me?", and is stuck in Tolbi with no way
+// back.
 static void scStuccoRoomsBTalkToFellowPassenger(Sint32 speaker)
 {
     fdScriptStart();
-    // "Hey! You're the would-be warrior! Do you remember me?" Yes: "You do? Wow! That's great!
-    // Neither of us can get back to Kalay..." No: "It's me! We rode the same ship from Kalay! I
-    // guess you forgot."
+    // "Hey! You're the would-be warrior! Do you remember me?" Yes: "You do?
+    // Wow! That's great! Neither of us can get back to Kalay..." No: "It's me!
+    // We rode the same ship from Kalay! I guess you forgot."
     scStuccoRoomsBAskYesNo(MsgTolbiWarriorRemember, speaker);
     fdScriptEnd();
 }
@@ -674,7 +739,8 @@ static void scStuccoRoomsBTalkToHealer(Sint32 speaker)
     }
 }
 
-// The waitress fuming after Colosso: she squashes and stretches twice, then rests 40 ticks.
+// The waitress fuming after Colosso: she squashes and stretches twice, then
+// rests 40 ticks.
 Sint32 StuccoRoomsBSquashStretch[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
@@ -706,8 +772,22 @@ Sint32 StuccoRoomsBSquashStretch[] = {
 };
 
 SCENE_ENTRANCE StuccoRoomsBEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {STUCCO_ROOMS_B_HOUSE_EAST, CONDITION_ALWAYS, 160, 0, 216, FACING_NORTH, 0, 0, 0, 256, 256, 0},
+    {ENTRANCE_DEFAULT,
+     CONDITION_ALWAYS, 172,
+     0, 149,
+     FACING_SOUTH, 0,
+     -1,
+     -1,
+     -1,
+     -1,
+     0},
+    {STUCCO_ROOMS_B_HOUSE_EAST,
+     CONDITION_ALWAYS, 160,
+     0, 216,
+     FACING_NORTH, 0,
+     0, 0,
+     256, 256,
+     0},
     {STUCCO_ROOMS_B_HOUSE_NORTH,
      CONDITION_ALWAYS, 336,
      0, 200,
@@ -743,8 +823,20 @@ SCENE_ENTRANCE StuccoRoomsBEntrances[] = {
      208, 272,
      456, 488,
      0},
-    {STUCCO_ROOMS_B_SANCTUM, CONDITION_ALWAYS, 824, 0, 528, FACING_NORTH, 0, 688, 248, 944, 568, 0},
-    {STUCCO_ROOMS_B_INN, CONDITION_ALWAYS, 128, 0, 768, FACING_NORTH, 0, 0, 536, 304, 800, 0},
+    {STUCCO_ROOMS_B_SANCTUM,
+     CONDITION_ALWAYS, 824,
+     0, 528,
+     FACING_NORTH, 0,
+     688, 248,
+     944, 568,
+     0},
+    {STUCCO_ROOMS_B_INN,
+     CONDITION_ALWAYS, 128,
+     0, 768,
+     FACING_NORTH, 0,
+     0, 536,
+     304, 800,
+     0},
     {STUCCO_ROOMS_B_INN_FROM_INN_PASSAGE,
      CONDITION_ALWAYS, 56,
      0, 608,
@@ -828,20 +920,31 @@ SCENE_ENTRANCE StuccoRoomsBEntrances[] = {
 
 Uint32 StuccoRoomsBExits[] = {
     SCENE_EXITS(StuccoRoomsB),
-    SCENE_EXIT(STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, Tolbi, TOLBI_FROM_HOUSE_NORTHWEST),
-    SCENE_EXIT(STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, Tolbi, TOLBI_FROM_HOUSE_NORTH),
+    SCENE_EXIT(STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI,
+               Tolbi,
+               TOLBI_FROM_HOUSE_NORTHWEST),
+    SCENE_EXIT(
+        STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, Tolbi, TOLBI_FROM_HOUSE_NORTH),
     SCENE_EXIT(STUCCO_ROOMS_B_INN_TO_TOLBI, Tolbi, TOLBI_FROM_INN),
     SCENE_EXIT(STUCCO_ROOMS_B_UNUSED_TO_TOLBI, Tolbi, TOLBI_FROM_LUCKY_WHEELS),
-    SCENE_EXIT(STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI, Tolbi, TOLBI_FROM_HOUSE_EAST),
-    SCENE_EXIT(STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI, Tolbi, TOLBI_FROM_HOUSE_SOUTHEAST),
     SCENE_EXIT(
-        STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI, Tolbi, TOLBI_FROM_WEAPON_AND_ARMOR_SHOP),
-    SCENE_EXIT(STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI, Tolbi, TOLBI_FROM_HOUSE_SOUTHWEST),
+        STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI, Tolbi, TOLBI_FROM_HOUSE_EAST),
+    SCENE_EXIT(STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI,
+               Tolbi,
+               TOLBI_FROM_HOUSE_SOUTHEAST),
+    SCENE_EXIT(STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI,
+               Tolbi,
+               TOLBI_FROM_WEAPON_AND_ARMOR_SHOP),
+    SCENE_EXIT(STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI,
+               Tolbi,
+               TOLBI_FROM_HOUSE_SOUTHWEST),
     SCENE_EXIT(STUCCO_ROOMS_B_SANCTUM_TO_TOLBI, Tolbi, TOLBI_FROM_SANCTUM),
-    SCENE_EXIT(
-        STUCCO_ROOMS_B_INN_TO_INN_PASSAGE, StuccoRoomsB, STUCCO_ROOMS_B_INN_PASSAGE_FROM_INN),
-    SCENE_EXIT(
-        STUCCO_ROOMS_B_INN_PASSAGE_TO_INN, StuccoRoomsB, STUCCO_ROOMS_B_INN_FROM_INN_PASSAGE),
+    SCENE_EXIT(STUCCO_ROOMS_B_INN_TO_INN_PASSAGE,
+               StuccoRoomsB,
+               STUCCO_ROOMS_B_INN_PASSAGE_FROM_INN),
+    SCENE_EXIT(STUCCO_ROOMS_B_INN_PASSAGE_TO_INN,
+               StuccoRoomsB,
+               STUCCO_ROOMS_B_INN_FROM_INN_PASSAGE),
     SCENE_EXIT(STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST,
                StuccoRoomsB,
                STUCCO_ROOMS_B_GUEST_ROOM_SOUTHWEST_FROM_INN_PASSAGE),
@@ -1443,9 +1546,9 @@ CUE StuccoRoomsBCuesAfterColosso[] = {
 };
 // clang-format on
 
-// A wooden door of the inn's basement opening, and where each is drawn: its two metatiles on map
-// layer 2, whose rows begin at the map's row 60, over the door's step metatile, in the order of the
-// exits the doors' metatiles carry.
+// A wooden door of the inn's basement opening, and where each is drawn: its two
+// metatiles on map layer 2, whose rows begin at the map's row 60, over the
+// door's step metatile, in the order of the exits the doors' metatiles carry.
 Uint16 StuccoRoomsBDoorOpening[] = {
     MAP_EDIT_STEP_ROW(2, 123, 1, 2, 6),
     MAP_EDIT_STEP_ROW(4, 123, 1, 2, 6),

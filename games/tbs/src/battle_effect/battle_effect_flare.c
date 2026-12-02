@@ -33,10 +33,13 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
     canvas      = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_CANVAS);
     state->args = args;
     btEffectStartCanvasLayer(0);
-    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+                 | BLDCNT_TGT2_ALL;
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
-    btResourceLoadAndDecompress(RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 1);
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
+    btResourceLoadAndDecompress(
+        RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 1);
+    EFFECT_LOAD_BLITTER(
+        HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
     draw = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
 
     // The arc of flames.
@@ -55,8 +58,11 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
         Sint32 angle = i * (TRIG_TURN / 16) - DEGtoANG(90);
 
         arcFlame     = &state->particles[i];
-        arcFlame->x  = ((direction * FIXEDtoINT(sySin(angle) * FLARE_ARC_RADIUS_X)) + originX) + 20;
-        arcFlame->y  = FIXEDtoINT(syCos(angle) * FLARE_ARC_RADIUS_Y) + 40;
+        arcFlame->x =
+            ((direction * FIXEDtoINT(sySin(angle) * FLARE_ARC_RADIUS_X))
+             + originX)
+            + 20;
+        arcFlame->y       = FIXEDtoINT(syCos(angle) * FLARE_ARC_RADIUS_Y) + 40;
         arcFlame->variant = -i * 4;
     }
 
@@ -82,7 +88,8 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
         for (i = 0; i != FLARE_ARC_COUNT; i++)
         {
             flame = &state->particles[i];
-            if (flame->variant >= 0 && flame->variant < FLARE_FLAME_PICTURES * FLARE_PICTURE_TICKS)
+            if (flame->variant >= 0
+                && flame->variant < FLARE_FLAME_PICTURES * FLARE_PICTURE_TICKS)
             {
                 picture = flame->variant / FLARE_PICTURE_TICKS;
                 // UB: width is assigned in one argument and read in another.
@@ -97,13 +104,15 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
 #else
                 draw(canvas,
                      state->sheet + BattleEffectPuffArcPictures[picture],
-                     flame->x - ((width = BattleEffectPuffArcPictureWidths[picture]) >> 1),
+                     flame->x
+                         - ((width = BattleEffectPuffArcPictureWidths[picture])
+                            >> 1),
                      flame->y + BattleEffectPuffArcPictureBiasY[picture],
                      width,
                      BattleEffectPuffArcPictureHeights[picture]);
 #endif
-                // Flare Wall stacks a flame 16 pixels higher, and Flare Storm another 16 above
-                // that.
+                // Flare Wall stacks a flame 16 pixels higher, and Flare Storm
+                // another 16 above that.
                 if (state->args->variant != EFFECT_VARIANT_BASIC)
                 {
 #if FIX_UNSEQUENCED_SIDE_EFFECT
@@ -111,14 +120,19 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
                     draw(canvas,
                          state->sheet + BattleEffectPuffArcPictures[picture],
                          flame->x - (width >> 1),
-                         (flame->y + BattleEffectPuffArcPictureBiasY[picture]) - 16,
+                         (flame->y + BattleEffectPuffArcPictureBiasY[picture])
+                             - 16,
                          width,
                          BattleEffectPuffArcPictureHeights[picture]);
 #else
                     draw(canvas,
                          state->sheet + BattleEffectPuffArcPictures[picture],
-                         flame->x - ((width = BattleEffectPuffArcPictureWidths[picture]) >> 1),
-                         (flame->y + BattleEffectPuffArcPictureBiasY[picture]) - 16,
+                         flame->x
+                             - ((width =
+                                     BattleEffectPuffArcPictureWidths[picture])
+                                >> 1),
+                         (flame->y + BattleEffectPuffArcPictureBiasY[picture])
+                             - 16,
                          width,
                          BattleEffectPuffArcPictureHeights[picture]);
 #endif
@@ -130,14 +144,19 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
                     draw(canvas,
                          state->sheet + BattleEffectPuffArcPictures[picture],
                          flame->x - (width >> 1),
-                         (flame->y + BattleEffectPuffArcPictureBiasY[picture]) - 32,
+                         (flame->y + BattleEffectPuffArcPictureBiasY[picture])
+                             - 32,
                          width,
                          BattleEffectPuffArcPictureHeights[picture]);
 #else
                     draw(canvas,
                          state->sheet + BattleEffectPuffArcPictures[picture],
-                         flame->x - ((width = BattleEffectPuffArcPictureWidths[picture]) >> 1),
-                         (flame->y + BattleEffectPuffArcPictureBiasY[picture]) - 32,
+                         flame->x
+                             - ((width =
+                                     BattleEffectPuffArcPictureWidths[picture])
+                                >> 1),
+                         (flame->y + BattleEffectPuffArcPictureBiasY[picture])
+                             - 32,
                          width,
                          BattleEffectPuffArcPictureHeights[picture]);
 #endif
@@ -151,8 +170,11 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
         {
             if (frame == (i * 8) + 16)
             {
-                btEffectTintBattler(
-                    state->args->targets[i], SPRITE_COLOR_RED_TINT, POSE_DAMAGE, i, 12);
+                btEffectTintBattler(state->args->targets[i],
+                                    SPRITE_COLOR_RED_TINT,
+                                    POSE_DAMAGE,
+                                    i,
+                                    12);
             }
         }
         EFFECT_END_TICK(state);
@@ -162,9 +184,10 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-// Lists the indices within indexRadius of where currentValue sits in values, up to entryLimit, and
-// returns how many.
-UNUSED Sint32 btEffectBuildCenteredIndexList(BATTLE_EFFECT_INDEX_WINDOW *window, Sint16 *output)
+// Lists the indices within indexRadius of where currentValue sits in values, up
+// to entryLimit, and returns how many.
+UNUSED Sint32 btEffectBuildCenteredIndexList(BATTLE_EFFECT_INDEX_WINDOW *window,
+                                             Sint16                     *output)
 {
     Sint32 windowLength = window->indexRadius * 2 + 1;
     Sint32 outputCount  = 0;

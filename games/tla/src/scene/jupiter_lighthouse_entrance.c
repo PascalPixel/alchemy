@@ -1,11 +1,13 @@
-// The sandy grounds before Jupiter Lighthouse, reached from the world map at their south edge. The
-// lighthouse's front wall runs across the north, with a door at each end (metatiles (11, 16) and
-// (27, 16)) that leads into the ground floor once its gates are opened from within.
+// The sandy grounds before Jupiter Lighthouse, reached from the world map at
+// their south edge. The lighthouse's front wall runs across the north, with a
+// door at each end (metatiles (11, 16) and (27, 16)) that leads into the ground
+// floor once its gates are opened from within.
 //
-// The way round to the west ends in a dead end with a purple teleporter pad among weeds, metatile
-// (7, 21): Cyclone on it lifts the party away to the basement beneath the lighthouse
-// (scJupiterLighthouseTeleportToBasement). Weeds also grow in three patches along the path under
-// the front wall, and Cyclone there uncovers a Mint (scJupiterLighthouseScatterWeedsOverMint).
+// The way round to the west ends in a dead end with a purple teleporter pad
+// among weeds, metatile (7, 21): Cyclone on it lifts the party away to the
+// basement beneath the lighthouse (scJupiterLighthouseTeleportToBasement).
+// Weeds also grow in three patches along the path under the front wall, and
+// Cyclone there uncovers a Mint (scJupiterLighthouseScatterWeedsOverMint).
 
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
 #define OWN_fdMapGridGetMetatileBehavior
@@ -22,7 +24,8 @@
 
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colours; it is copied whole, with the unlit colours after them.
+// Palette 13's first two colours; it is copied whole, with the unlit colours
+// after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -40,14 +43,15 @@ void                         scFieldEffectSpawn(Sint32                x,
                                                 Sint32                velocityZ,
                                                 Uint32                flags,
                                                 const EFFECT_OPTIONS *options);
-void                         scJupiterLighthouseScatterWeedsSouthOfTheTeleporter(void);
-void                         scJupiterLighthouseScatterWeedsBelowTheStairs(void);
-void                         scJupiterLighthouseScatterEastWeeds(void);
-void                         scJupiterLighthouseScatterWeedsOverMint(void);
-void                         scJupiterLighthouseTeleportToBasement(void);
+void scJupiterLighthouseScatterWeedsSouthOfTheTeleporter(void);
+void scJupiterLighthouseScatterWeedsBelowTheStairs(void);
+void scJupiterLighthouseScatterEastWeeds(void);
+void scJupiterLighthouseScatterWeedsOverMint(void);
+void scJupiterLighthouseTeleportToBasement(void);
 
-// The grounds' map metatiles that answer Cyclone: the weeds round the teleporter pad and under the
-// front wall, the pad itself, and the weeds over the Mint.
+// The grounds' map metatiles that answer Cyclone: the weeds round the
+// teleporter pad and under the front wall, the pad itself, and the weeds over
+// the Mint.
 enum
 {
     METATILE_WEEDS_NORTH_OF_THE_TELEPORTER = 30,
@@ -79,48 +83,55 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// Cyclone cast in the weeds just north of the teleporter pad in the west dead end (metatiles (9,
-// 19), (6, 20) and (7, 20)) scatters those within two metatiles of Felix.
+// Cyclone cast in the weeds just north of the teleporter pad in the west dead
+// end (metatiles (9, 19), (6, 20) and (7, 20)) scatters those within two
+// metatiles of Felix.
 void scJupiterLighthouseScatterWeedsNorthOfTheTeleporter(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(56, 0, 4, 2, 70, 19, 1);
 }
 
-// Cyclone cast in the weeds just south of the teleporter pad in the west dead end (metatiles (5,
+// Cyclone cast in the weeds just south of the teleporter pad in the west dead
+// end (metatiles (5,
 // 22) to (8, 23)) scatters those within two metatiles of Felix.
 void scJupiterLighthouseScatterWeedsSouthOfTheTeleporter(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(56, 0, 4, 2, 69, 22, 1);
 }
 
-// Cyclone cast in the weeds under the west end of the lighthouse's front wall (metatiles (15, 25)
-// to (17, 27)) scatters those within two metatiles of Felix.
+// Cyclone cast in the weeds under the west end of the lighthouse's front wall
+// (metatiles (15, 25) to (17, 27)) scatters those within two metatiles of
+// Felix.
 void scJupiterLighthouseScatterWestWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(56, 0, 3, 3, 79, 25, 1);
 }
 
-// Cyclone cast in the weeds below the stairs in the middle of the lighthouse's front (metatiles
-// (21, 26) to (25, 28)) scatters those within two metatiles of Felix.
+// Cyclone cast in the weeds below the stairs in the middle of the lighthouse's
+// front (metatiles (21, 26) to (25, 28)) scatters those within two metatiles of
+// Felix.
 void scJupiterLighthouseScatterWeedsBelowTheStairs(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(56, 0, 5, 3, 85, 26, 1);
 }
 
-// Cyclone cast in the weeds under the east part of the lighthouse's front (metatiles (30, 26) to
-// (34, 28)) scatters those within two metatiles of Felix.
+// Cyclone cast in the weeds under the east part of the lighthouse's front
+// (metatiles (30, 26) to (34, 28)) scatters those within two metatiles of
+// Felix.
 void scJupiterLighthouseScatterEastWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(56, 0, 5, 3, 94, 26, 1);
 }
 
-// Where the Mint lies under the weeds below the west end of the front wall: metatile (17, 27).
+// Where the Mint lies under the weeds below the west end of the front wall:
+// metatile (17, 27).
 #define MINT_SPOT_X 280
 #define MINT_SPOT_Z 440
 
-// Cyclone cast standing on metatile (17, 27), in the weeds under the west end of the lighthouse's
-// front wall, scatters them and, until it is found, uncovers a Mint under Felix's feet: he jumps a
-// metatile west off it, and its green leaf lies in the cleared sand.
+// Cyclone cast standing on metatile (17, 27), in the weeds under the west end
+// of the lighthouse's front wall, scatters them and, until it is found,
+// uncovers a Mint under Felix's feet: he jumps a metatile west off it, and its
+// green leaf lies in the cleared sand.
 void scJupiterLighthouseScatterWeedsOverMint(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -129,14 +140,18 @@ void scJupiterLighthouseScatterWeedsOverMint(void)
     if (!fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_MINT))
     {
         fdActorSetPos(FIELD_TREASURE_ACTOR, MINT_SPOT_X, MINT_SPOT_Z);
-        if (FIELD_METATILE(leader->x.fixed) == FIELD_METATILE(toFIXED(MINT_SPOT_X))
-            && FIELD_METATILE(leader->z.fixed) == FIELD_METATILE(toFIXED(MINT_SPOT_Z)))
+        if (FIELD_METATILE(leader->x.fixed)
+                == FIELD_METATILE(toFIXED(MINT_SPOT_X))
+            && FIELD_METATILE(leader->z.fixed)
+                   == FIELD_METATILE(toFIXED(MINT_SPOT_Z)))
         {
             fdScriptStart();
             scFieldScriptEndLastingPsynergy(0);
             fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
-                                     ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-            fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, -16, 0);
+                                     ATTACHED_EFFECT_IN_FRONT
+                                         | ATTACHED_EFFECT_ONCE);
+            fdActorSetDestinationOffset(
+                MainRoutineStateWork.leaderActorId, -16, 0);
             leader->velocityY = toFIXED(6);
             scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
             fdScriptEnd();
@@ -144,12 +159,13 @@ void scJupiterLighthouseScatterWeedsOverMint(void)
     }
 }
 
-// Cyclone on the purple teleporter pad in the west dead end, metatile (7, 21): the whirlwind lifts
-// Felix up off the screen, and he drops onto the near teleporter in the cave beneath the
-// lighthouse.
+// Cyclone on the purple teleporter pad in the west dead end, metatile (7, 21):
+// the whirlwind lifts Felix up off the screen, and he drops onto the near
+// teleporter in the cave beneath the lighthouse.
 void scJupiterLighthouseTeleportToBasement(void)
 {
-    syImportScriptSetExitRequest(JUPITER_LIGHTHOUSE_ENTRANCE_TO_JUPITER_LIGHTHOUSE_BASEMENT);
+    syImportScriptSetExitRequest(
+        JUPITER_LIGHTHOUSE_ENTRANCE_TO_JUPITER_LIGHTHOUSE_BASEMENT);
 }
 
 const CUE *scGetCues(void)
@@ -157,8 +173,9 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Sets up the grounds as the party enters: the fade in, the teleporter's ring when the party
-// arrives by it, and Contigo's shops as where a defeat returns to. Returns 0.
+// Sets up the grounds as the party enters: the fade in, the teleporter's ring
+// when the party arrives by it, and Contigo's shops as where a defeat returns
+// to. Returns 0.
 Sint32 scInit(void)
 {
     Sint32 keepPos;
@@ -171,8 +188,9 @@ Sint32 scInit(void)
             == JUPITER_LIGHTHOUSE_ENTRANCE_FROM_JUPITER_LIGHTHOUSE_BASEMENT)
             fdActorAppearInWhirlwind(MainRoutineStateWork.leaderActorId);
     }
-    MainRoutineStateWork.restartScene    = SCENE_CONTIGO_SHOPS;
-    MainRoutineStateWork.restartEntrance = CONTIGO_SHOPS_FROM_CONTIGO_NORTHEAST_A;
+    MainRoutineStateWork.restartScene = SCENE_CONTIGO_SHOPS;
+    MainRoutineStateWork.restartEntrance =
+        CONTIGO_SHOPS_FROM_CONTIGO_NORTHEAST_A;
     return 0;
 }
 
@@ -207,8 +225,8 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 
 extern Sint32 WhirlwindEndScript[];
 
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// The ROM's callers here are compiled against this form, which returns an
+// Sint32 where the definition returns a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 #include "shared/whirlwind_update_lower.c"
 #include "shared/whirlwind_spawn.c"
@@ -222,7 +240,8 @@ Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 #include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
-// Unused: sets the priority the lit actors' sprites are drawn at; nothing in the entrance calls it.
+// Unused: sets the priority the lit actors' sprites are drawn at; nothing in
+// the entrance calls it.
 UNUSED void scLightSpritesSetPriority(Sint32 value)
 {
     LightSpritePriority = value;

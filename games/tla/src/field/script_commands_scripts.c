@@ -1,5 +1,6 @@
-// The particle scripts of the field commands after the rope and vine pictures, Mind Read's colour
-// cycle and the pad's headings, in the order of The Broken Seal's field_engine_tables.c.
+// The particle scripts of the field commands after the rope and vine pictures,
+// Mind Read's colour cycle and the pad's headings, in the order of The Broken
+// Seal's field_engine_tables.c.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -20,16 +21,16 @@ const Sint32 FieldEffectReleaseScript[] = {
     SC_RELEASE,
 };
 
-// Faces the watched actor every tick, forever: the caster holding its target while Move, Carry or
-// Lift has it (each gives the caster its target first).
+// Faces the watched actor every tick, forever: the caster holding its target
+// while Move, Carry or Lift has it (each gives the caster its target first).
 const Sint32 FieldEffectSourceHoldScript[] = {
     SC_FACE_WATCHED,
     SC_WAIT(1),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// A shard or particle: waits to arrive, slows to 1/16 pixel a tick, and releases itself 10 ticks
-// later.
+// A shard or particle: waits to arrive, slows to 1/16 pixel a tick, and
+// releases itself 10 ticks later.
 const Sint32 FieldEffectFragmentScript[] = {
     SC_SYNC,
     SC_SPEED(0.0625),
@@ -38,9 +39,9 @@ const Sint32 FieldEffectFragmentScript[] = {
     SC_RELEASE,
 };
 
-// The colour modes Mind Read's caster cycles through, two ticks each (fdActorSetLayersColorMode):
-// its colour channels swapped one way after another and back to its own; The Broken Seal's
-// MindReadCasterPaletteCycle.
+// The colour modes Mind Read's caster cycles through, two ticks each
+// (fdActorSetLayersColorMode): its colour channels swapped one way after
+// another and back to its own; The Broken Seal's MindReadCasterPaletteCycle.
 const Uint8 MindReadCasterColorCycle[8] = {
     SPRITE_COLOR_GRB,
     SPRITE_COLOR_RBG,

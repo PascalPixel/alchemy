@@ -1,6 +1,6 @@
-// The base of Mercury Lighthouse in Imil, near the end of the game: as the last beacon, Mars
-// Lighthouse's, is lit, two of Imil's children hear the voices of the heroes far away, glints of
-// light rising round them.
+// The base of Mercury Lighthouse in Imil, near the end of the game: as the last
+// beacon, Mars Lighthouse's, is lit, two of Imil's children hear the voices of
+// the heroes far away, glints of light rising round them.
 
 #include "field/script_inline.h"
 #include "game/game.h"
@@ -19,15 +19,19 @@ Uint32 MercuryLighthouseGlintTicks BSS_DATA; // ticks the glint has run
 
 enum
 {
-    // Unused: an entrance no exit leads to, which the map does not have. By it the screen fades to
-    // white to SE_ASCEND, as the Mars Lighthouse aerie does before it sends the party here, and the
-    // party comes in again by EXIT_BACK_TO_THE_VOICES.
-    ENTRANCE_UNUSED_WHITE_FADE = 12,
+    ENTRANCE_UNUSED_WHITE_FADE = 12, // Unused: an entrance no exit leads to,
+                                     // which the map does not have. By it the
+                                     // screen fades to white to SE_ASCEND, as
+                                     // the Mars Lighthouse aerie does before it
+                                     // sends the party here, and the party
+                                     // comes in again by
+                                     // EXIT_BACK_TO_THE_VOICES.
     // Back into this scene by the entrance where the voices begin.
     EXIT_BACK_TO_THE_VOICES    = 9
 };
 
-// A glint's script call: it flickers, hidden and white by turns every two ticks.
+// A glint's script call: it flickers, hidden and white by turns every two
+// ticks.
 Sint32 scMercuryLighthouseFlickerGlint(ACTOR *actor)
 {
     if ((MercuryLighthouseGlintTicks >> 1) & 1)
@@ -37,8 +41,8 @@ Sint32 scMercuryLighthouseFlickerGlint(ACTOR *actor)
     return 0;
 }
 
-// An Imil villager's update while the voices talk: every 40 to 120 ticks it turns between two
-// headings, as if looking around for them.
+// An Imil villager's update while the voices talk: every 40 to 120 ticks it
+// turns between two headings, as if looking around for them.
 void scMercuryLighthouseLookAround(ACTOR *actor)
 {
     Uint8 *timer = &actor->sceneCount;
@@ -97,35 +101,36 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// The actors at the lighthouse, by the rows of ActorPlacements; Mia's, Garet's and Sheba's rows go
-// to their party slots.
+// The actors at the lighthouse, by the rows of ActorPlacements; Mia's, Garet's
+// and Sheba's rows go to their party slots.
 enum
 {
-    // Two of Imil's children, who hear the party: "Hey! I know that voice! It's Mia, I just know
-    // it!" and "Of course it's us! We can hear you, Mia!"
-    ACTOR_BOY = ACTOR_FIRST_PLACED,
+    ACTOR_BOY = ACTOR_FIRST_PLACED, // Two of Imil's children, who hear the
+                                    // party: "Hey! I know that voice! It's Mia,
+                                    // I just know it!" and "Of course it's us!
+                                    // We can hear you, Mia!"
     ACTOR_GIRL,
-    // Placed at the map's corner, out of sight; nothing uses her.
-    ACTOR_WOMAN,
-    // "I don't know. They've been standing here telling everyone to leave..."
-    ACTOR_OLD_MAN,
-    // "Who are those two kids talking to?"
-    ACTOR_OLD_WOMAN,
-    // Two unseen actors the voices' Mind Read wave runs between.
-    ACTOR_VOICES_SOURCE,
+    ACTOR_WOMAN,                    // Placed at the map's corner, out of sight;
+                                    // nothing uses her.
+    ACTOR_OLD_MAN,                  // "I don't know. They've been standing here
+                                    // telling everyone to leave..."
+    ACTOR_OLD_WOMAN,                // "Who are those two kids talking to?"
+    ACTOR_VOICES_SOURCE,            // Two unseen actors the voices' Mind Read
+                                    // wave runs between.
     ACTOR_VOICES_TARGET
 };
 
-// The event scMercuryLighthouseHearVoices starts: every 16 ticks it starts a flickering glint
-// (SPRITE_GLINT) at a random spot in front of the lighthouse, and it counts the ticks in
-// MercuryLighthouseGlintTicks.
+// The event scMercuryLighthouseHearVoices starts: every 16 ticks it starts a
+// flickering glint (SPRITE_GLINT) at a random spot in front of the lighthouse,
+// and it counts the ticks in MercuryLighthouseGlintTicks.
 void scMercuryLighthouseSpawnGlints(void)
 {
     ACTOR *actor;
 
     fdActorSetSpritePriority(ACTOR_BOY, 3);
     fdActorSetSpritePriority(ACTOR_GIRL, 3);
-    fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), 0);
+    fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
+                          0);
     if ((TickCount & 15) == 0)
     {
         actor = syImportActorCreate(SPRITE_GLINT, 0, 0, 0);
@@ -149,10 +154,10 @@ void scMercuryLighthouseSpawnGlints(void)
     MercuryLighthouseGlintTicks++;
 }
 
-// As the Mars beacon is lit, two children of Imil at the base of Mercury Lighthouse hear Mia and
-// her friends far away, each of their lines carried on a Mind Read wave, until Sheba knows who sent
-// the children there: "The... The Wise One!" The party then returns to the aerie, its beacon
-// burning.
+// As the Mars beacon is lit, two children of Imil at the base of Mercury
+// Lighthouse hear Mia and her friends far away, each of their lines carried on
+// a Mind Read wave, until Sheba knows who sent the children there: "The... The
+// Wise One!" The party then returns to the aerie, its beacon burning.
 void scMercuryLighthouseHearVoices(void)
 {
     ACTOR *actor;
@@ -160,8 +165,9 @@ void scMercuryLighthouseHearVoices(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    scFieldActorSetSpriteColor(fdActorGetById(MainRoutineStateWork.leaderActorId),
-                               SPRITE_COLOR_HIDDEN);
+    scFieldActorSetSpriteColor(
+        fdActorGetById(MainRoutineStateWork.leaderActorId),
+        SPRITE_COLOR_HIDDEN);
     sySynch(1);
     MercuryLighthouseGlintTicks = 0;
     sySetEvent(scMercuryLighthouseSpawnGlints, EVENT_PASS_TICK);
@@ -191,7 +197,8 @@ void scMercuryLighthouseHearVoices(void)
     fdScriptShowMessage(ACTOR_MIA, 0);
     fdPsynergyStopMindReadWave();
     fdActorSetAnimation(ACTOR_GIRL, ANIM_NOD);
-    // "Of course it's us! We can hear you, Mia! You're all right! I'm so happy!"
+    // "Of course it's us! We can hear you, Mia! You're all right! I'm so
+    // happy!"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_GIRL, 0);
     fdActorFaceDirectionAndWait(ACTOR_OLD_WOMAN, FACING_EAST);
     // "Who are those two kids talking to?"
@@ -240,7 +247,8 @@ void scMercuryLighthouseHearVoices(void)
     fdScriptShowMessage(ACTOR_MIA, 0);
     fdPsynergyStopMindReadWave();
     fdActorSetAnimationAndWait(ACTOR_BOY, ANIM_NOD);
-    // "I don't know, but he told us to warn people away from Mt. Aleph as well!"
+    // "I don't know, but he told us to warn people away from Mt. Aleph as
+    // well!"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_BOY, 0);
     fdPsynergyStartMindReadWave(ACTOR_VOICES_SOURCE, ACTOR_VOICES_TARGET);
     // "But who is "he"!? You still haven't told us!!!"
@@ -266,11 +274,13 @@ void scMercuryLighthouseHearVoices(void)
     BG_PLTT_COLOR(0, 0) = RGB(0, 0, 0);
     sySynch(1);
     FieldStateWork->transitionFrame = 16;
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptSetFlag(FLAG_MARS_BEACON_BURNING);
-    scFieldScriptSetExitRequest(MERCURY_LIGHTHOUSE_TO_MARS_LIGHTHOUSE_AERIE_EAST_B);
+    scFieldScriptSetExitRequest(
+        MERCURY_LIGHTHOUSE_TO_MARS_LIGHTHOUSE_AERIE_EAST_B);
 }
 
 Sint32 scInit(void)
@@ -319,7 +329,9 @@ Sint32 MercuryLighthouseGlintScript[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(MercuryLighthouse),
-    SCENE_EXIT(2, MercuryLighthouse, MERCURY_LIGHTHOUSE_FROM_MARS_LIGHTHOUSE_AERIE_EAST_A),
+    SCENE_EXIT(2,
+               MercuryLighthouse,
+               MERCURY_LIGHTHOUSE_FROM_MARS_LIGHTHOUSE_AERIE_EAST_A),
     SCENE_EXIT(MERCURY_LIGHTHOUSE_TO_MARS_LIGHTHOUSE_AERIE_EAST_B,
                MarsLighthouseAerie,
                MARS_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EAST_B),

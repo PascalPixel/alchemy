@@ -1,7 +1,7 @@
-// Felix, walking into one of Aqua Rock's streams, is carried down it two pixels a tick, splashing,
-// until something blocks the way; where it pours off a ledge he drops with the water and lands
-// sitting down. It runs every tick he stands on the stream's metatiles; on the Moai room's dry
-// ground it does nothing.
+// Felix, walking into one of Aqua Rock's streams, is carried down it two pixels
+// a tick, splashing, until something blocks the way; where it pours off a ledge
+// he drops with the water and lands sitting down. It runs every tick he stands
+// on the stream's metatiles; on the Moai room's dry ground it does nothing.
 void scLeaderFlowWithStream(void)
 {
     ACTOR *camera;
@@ -17,7 +17,8 @@ void scLeaderFlowWithStream(void)
         camera             = state->camera;
     }
     leader = fdActorGet(id);
-    if (MainRoutineStateWork.next == SCENE_AQUA_ROCK_ENTRANCE && leader->groundHeight == 0)
+    if (MainRoutineStateWork.next == SCENE_AQUA_ROCK_ENTRANCE
+        && leader->groundHeight == 0)
         return;
     pos[0] = leader->x.fixed;
     pos[1] = leader->y.fixed;
@@ -27,9 +28,12 @@ void scLeaderFlowWithStream(void)
         scActorSpawnWadingSplash(leader);
     if (hit < 0)
     {
-        fdActorSetAttachedEffect(id, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        scFieldActorSetMoveTargetFX(
-            leader, leader->x.fixed, leader->y.fixed, leader->z.fixed + toFIXED(8));
+        fdActorSetAttachedEffect(
+            id, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        scFieldActorSetMoveTargetFX(leader,
+                                    leader->x.fixed,
+                                    leader->y.fixed,
+                                    leader->z.fixed + toFIXED(8));
         fdActorSelectAnimation(leader, ANIM_LEADER_SIT);
         scFieldActorWaitForMove(leader);
         do

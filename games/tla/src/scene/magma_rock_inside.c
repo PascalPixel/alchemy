@@ -1,15 +1,18 @@
-// Magma Rock's inside, the rooms in the volcano that the great blast on its top opened. Three halls
-// are each watched by a great stone face: Burst on the small statue beside it makes the statue spit
-// a fireball into the face, whose eyes light red as it pours lava over the hall's floor, and a
-// floor switch beside a grated gate lets the lava drain away again. While the lava is up, platforms
-// float round it and Felix leaps from its edge onto them, or onto the pillars he has pushed into
-// it. A Mars Djinni left over from the first journey may wait in the entrance hall's south, Fury
-// waits in its own room, and the Lucky Medal, Mist Potion, Salamander Tail and Golem Core lie in
-// chests. Deep inside, stepping onto an islet in the lava sets off a rock that bursts out of it,
-// throwing burning rocks and flames round the room; a crest on the stone wall there opens into a
-// stairway to a sea of lava crossed on stepping stones, where Jenna learns Blaze at the tablet.
-// Blaze then carries a flame to a torch to sink the pillar on the way out, and back in the ember
-// stone's room carries the fallen flames to the two torches that let the party reach the stone and
+// Magma Rock's inside, the rooms in the volcano that the great blast on its top
+// opened. Three halls are each watched by a great stone face: Burst on the
+// small statue beside it makes the statue spit a fireball into the face, whose
+// eyes light red as it pours lava over the hall's floor, and a floor switch
+// beside a grated gate lets the lava drain away again. While the lava is up,
+// platforms float round it and Felix leaps from its edge onto them, or onto the
+// pillars he has pushed into it. A Mars Djinni left over from the first journey
+// may wait in the entrance hall's south, Fury waits in its own room, and the
+// Lucky Medal, Mist Potion, Salamander Tail and Golem Core lie in chests. Deep
+// inside, stepping onto an islet in the lava sets off a rock that bursts out of
+// it, throwing burning rocks and flames round the room; a crest on the stone
+// wall there opens into a stairway to a sea of lava crossed on stepping stones,
+// where Jenna learns Blaze at the tablet. Blaze then carries a flame to a torch
+// to sink the pillar on the way out, and back in the ember stone's room carries
+// the fallen flames to the two torches that let the party reach the stone and
 // take the Magma Ball from it.
 
 #include "graphics/palette_buffers.h"
@@ -27,18 +30,19 @@
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
-void                     scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
+void          scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
 
-extern Sint32            MagmaRockInsideFlameScript[];
+extern Sint32 MagmaRockInsideFlameScript[];
 
-extern Sint32            MagmaRockInsideLastStepMetatile;
+extern Sint32 MagmaRockInsideLastStepMetatile;
 
-void                     scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 tick);
-void                     scMagmaRockInsideTrackStepMetatile(void);
-void                     fdActorSetMetatileShape(Sint32 heightOffset, Sint32 layer, Sint32 owner);
+void          scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 tick);
+void          scMagmaRockInsideTrackStepMetatile(void);
+void fdActorSetMetatileShape(Sint32 heightOffset, Sint32 layer, Sint32 owner);
 
 // Creates an actor of the given sprite at a point in the room.
-static __inline__ ACTOR *scMagmaRockInsideCreateActor(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
+static __inline__ ACTOR *
+scMagmaRockInsideCreateActor(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
 {
     return syImportActorCreate(kind, x, y, z);
 }
@@ -47,17 +51,18 @@ static __inline__ ACTOR *scMagmaRockInsideCreateActor(Sint32 kind, Sint32 x, Sin
 #include "scene/pushed_actor.h"
 #include "scene/tundaria_tower.h"
 
-// The lava rises in three parts of the volcano, each when a statue's fireball strikes the great
-// stone face there, and drains when a floor switch by that part's gate is pressed; the flags hold
-// the state until the party comes back in from outside.
+// The lava rises in three parts of the volcano, each when a statue's fireball
+// strikes the great stone face there, and drains when a floor switch by that
+// part's gate is pressed; the flags hold the state until the party comes back
+// in from outside.
 #define FLAG_ENTRANCE_FLOODED              FLAG_AREA_TEMP(0x00)
 #define FLAG_FURY_FLOODED                  FLAG_AREA_TEMP(0x01)
 #define FLAG_LOWER_ROOMS_FLOODED           FLAG_AREA_TEMP(0x02)
 #define FLAG_WEST_TORCH_LIT                FLAG_AREA_TEMP(0x03)
 #define FLAG_EAST_TORCH_LIT                FLAG_AREA_TEMP(0x04)
 #define FLAG_TABLET_TORCH_LIT              FLAG_AREA_TEMP(0x05)
-// Set as Burst breaks each of the cracked pillars' room's two pillars, until the party leaves Magma
-// Rock.
+// Set as Burst breaks each of the cracked pillars' room's two pillars, until
+// the party leaves Magma Rock.
 #define FLAG_INSIDE_CRACKED_PILLAR_A_BURST FLAG_AREA_TEMP(0x50)
 #define FLAG_INSIDE_CRACKED_PILLAR_B_BURST FLAG_AREA_TEMP(0x51)
 // Each pushed pillar's flag keeps it where it was pushed.
@@ -72,9 +77,9 @@ static __inline__ ACTOR *scMagmaRockInsideCreateActor(Sint32 kind, Sint32 x, Sin
 #define FLAG_ROCKS_RELEASED                0x9f8
 #define FLAG_MAGMA_BALL_TAKEN              0x9f9
 #define FLAG_BLAZE_LEARNED                 0x9fa
-// The Blaze tablet's room: the map's upper layer numbers some of the stones on the way to the
-// tablet; stopping on one raises the cue STEP_METATILE_CUE_BASE plus its number, and its flag then
-// keeps the stone behind it gone.
+// The Blaze tablet's room: the map's upper layer numbers some of the stones on
+// the way to the tablet; stopping on one raises the cue STEP_METATILE_CUE_BASE
+// plus its number, and its flag then keeps the stone behind it gone.
 #define FLAG_ANY_MARKER_LIT                FLAG_SCENE_TEMP(0x00)
 #define FLAG_MARKER_LIT(marker)            (FLAG_SCENE_TEMP(0x00) + (marker))
 
@@ -84,68 +89,67 @@ enum
     STEP_METATILE_CUE_BASE = 200
 };
 
-// The numbers the Blaze tablet room's upper layer gives the metatiles of column 16 on the way to
-// the tablet: the end of the entrance's walkway (row 26), then a stone every second row, up to the
-// foot of the tablet's platform (row 14). The five stones between are the ones that fade away.
+// The numbers the Blaze tablet room's upper layer gives the metatiles of column
+// 16 on the way to the tablet: the end of the entrance's walkway (row 26), then
+// a stone every second row, up to the foot of the tablet's platform (row 14).
+// The five stones between are the ones that fade away.
 enum
 {
     MARKER_WALKWAY_END   = 1,
     MARKER_PLATFORM_FOOT = 7
 };
 
-// The metatile behaviours the rooms' maps mark their spots with, which the cue tables answer. A
-// room may use a number in its own sense.
+// The metatile behaviours the rooms' maps mark their spots with, which the cue
+// tables answer. A room may use a number in its own sense.
 typedef enum MAGMA_ROCK_INSIDE_METATILE_BEHAVIOR
 {
-    // A floor switch beside a lava gate; the room of chains has a second.
-    METATILE_FLOOR_SWITCH        = 30,
+    METATILE_FLOOR_SWITCH        = 30, // A floor switch beside a lava gate; the
+                                       // room of chains has a second.
     METATILE_SECOND_FLOOR_SWITCH = 31,
-    // The ember stone's room: the islets in the lava that set the stone off, and the stone where it
-    // lands.
-    METATILE_ERUPTION_ISLET      = 30,
+    METATILE_ERUPTION_ISLET      = 30, // The ember stone's room: the islets in
+                                       // the lava that set the stone off, and
+                                       // the stone where it lands.
     METATILE_EMBER_STONE         = 31,
-    // The Blaze tablet, read from any side.
-    METATILE_BLAZE_TABLET        = 30,
+    METATILE_BLAZE_TABLET        = 30, // The Blaze tablet, read from any side.
     // The metatile before a fire-spitting statue that Burst is cast at.
     METATILE_STATUE              = 50,
     METATILE_LOWER_WEST_STATUE   = 51,
     METATILE_LOWER_EAST_STATUE   = 52,
-    // The lava's edge, where Felix leaps onto what stands in the lava; the cracked pillars' room's
-    // two pillars stand on edge metatiles of their own.
+    // The lava's edge, where Felix leaps onto what stands in the lava; the
+    // cracked pillars' room's two pillars stand on edge metatiles of their own.
     METATILE_LAVA_EDGE           = 70,
     METATILE_CRACKED_PILLAR_A    = 71,
     METATILE_CRACKED_PILLAR_B    = 72,
-    // Leapt from walking north.
-    METATILE_LAVA_EDGE_NORTH     = 73,
-    // Leapt from walking west.
-    METATILE_LAVA_EDGE_WEST      = 75,
-    // The far side of the upper passages' lava.
-    METATILE_LAVA_EDGE_EAST      = 78,
-    // The Blaze tablet room's stepping stones, two pictures of them in turn.
-    METATILE_STEPPING_STONE_A    = 80,
+    METATILE_LAVA_EDGE_NORTH     = 73, // Leapt from walking north.
+    METATILE_LAVA_EDGE_WEST      = 75, // Leapt from walking west.
+    METATILE_LAVA_EDGE_EAST      = 78, // The far side of the upper passages'
+                                       // lava.
+    METATILE_STEPPING_STONE_A    = 80, // The Blaze tablet room's stepping
+                                       // stones, two pictures of them in turn.
     METATILE_STEPPING_STONE_B    = 81
 } MAGMA_ROCK_INSIDE_METATILE_BEHAVIOR;
 
-// The cracked pillars' room's entrances up to this one open onto its upper hall, whose lava rises
-// with Fury's room's; the rest onto its lower rooms.
+// The cracked pillars' room's entrances up to this one open onto its upper
+// hall, whose lava rises with Fury's room's; the rest onto its lower rooms.
 enum
 {
     CRACKED_PILLARS_UPPER_HALL_LAST_ENTRANCE = 7
 };
 
-// The room of chains' entrances up to this one open onto its north part, by the north floor
-// switch; the rest onto its south part.
+// The room of chains' entrances up to this one open onto its north part, by the
+// north floor switch; the rest onto its south part.
 enum
 {
     CHAINS_NORTH_LAST_ENTRANCE = 8
 };
 
-// The passages between the parts of a room, by its map (scene_exits.h names only the exits between
-// scenes). An exit and the entrance on its side share a number; each joins a doorway in one part's
-// north wall to the foot of a passage leading south out of another.
+// The passages between the parts of a room, by its map (scene_exits.h names
+// only the exits between scenes). An exit and the entrance on its side share a
+// number; each joins a doorway in one part's north wall to the foot of a
+// passage leading south out of another.
 
-// The upper passages' two parts: a doorway in the west part's north wall leads to the foot of a
-// passage in the east part, and back.
+// The upper passages' two parts: a doorway in the west part's north wall leads
+// to the foot of a passage in the east part, and back.
 typedef enum MAGMA_ROCK_INSIDE_UPPER_PASSAGES_PASSAGE
 {
     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_TO_EAST   = 1,
@@ -154,8 +158,8 @@ typedef enum MAGMA_ROCK_INSIDE_UPPER_PASSAGES_PASSAGE
     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_FROM_WEST = 4
 } MAGMA_ROCK_INSIDE_UPPER_PASSAGES_PASSAGE;
 
-// The entrance hall's passage south, from the hall's south-east to a doorway in the north wall of
-// the room south of it, and back.
+// The entrance hall's passage south, from the hall's south-east to a doorway in
+// the north wall of the room south of it, and back.
 typedef enum MAGMA_ROCK_INSIDE_ENTRANCE_PASSAGE
 {
     MAGMA_ROCK_INSIDE_ENTRANCE_HALL_TO_SOUTH_ROOM = 6,
@@ -164,9 +168,9 @@ typedef enum MAGMA_ROCK_INSIDE_ENTRANCE_PASSAGE
     MAGMA_ROCK_INSIDE_ENTRANCE_SOUTH_ROOM_FROM_HALL
 } MAGMA_ROCK_INSIDE_ENTRANCE_PASSAGE;
 
-// Fury's room's three parts: a passage south from the west end of its north part to a doorway of
-// the south-west part, and a passage south from that part to the doorway of the south-east part,
-// where Fury waits.
+// Fury's room's three parts: a passage south from the west end of its north
+// part to a doorway of the south-west part, and a passage south from that part
+// to the doorway of the south-east part, where Fury waits.
 typedef enum MAGMA_ROCK_INSIDE_FURY_PASSAGE
 {
     MAGMA_ROCK_INSIDE_FURY_NORTH_TO_SOUTHWEST     = 2,
@@ -179,8 +183,9 @@ typedef enum MAGMA_ROCK_INSIDE_FURY_PASSAGE
     MAGMA_ROCK_INSIDE_FURY_SOUTHEAST_FROM_SOUTHWEST
 } MAGMA_ROCK_INSIDE_FURY_PASSAGE;
 
-// The room of chains' two passages from its north part, by the north floor switch, south to the two
-// doorways of its south part, by the south floor switch and the grated gate.
+// The room of chains' two passages from its north part, by the north floor
+// switch, south to the two doorways of its south part, by the south floor
+// switch and the grated gate.
 typedef enum MAGMA_ROCK_INSIDE_CHAINS_PASSAGE
 {
     MAGMA_ROCK_INSIDE_CHAINS_NORTH_TO_SOUTH_WEST = 3,
@@ -193,8 +198,9 @@ typedef enum MAGMA_ROCK_INSIDE_CHAINS_PASSAGE
     MAGMA_ROCK_INSIDE_CHAINS_SOUTH_FROM_NORTH_EAST
 } MAGMA_ROCK_INSIDE_CHAINS_PASSAGE;
 
-// The lower rooms' passages into the south-east room: three passages south from the north-east room
-// to its three doorways, and two doorways of the south-west room to the feet of its two passages.
+// The lower rooms' passages into the south-east room: three passages south from
+// the north-east room to its three doorways, and two doorways of the south-west
+// room to the feet of its two passages.
 typedef enum MAGMA_ROCK_INSIDE_LOWER_ROOMS_PASSAGE
 {
     MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_WEST = 8,
@@ -219,10 +225,11 @@ typedef enum MAGMA_ROCK_INSIDE_LOWER_ROOMS_PASSAGE
     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_FROM_SOUTHWEST_EAST
 } MAGMA_ROCK_INSIDE_LOWER_ROOMS_PASSAGE;
 
-// The ember stone room's passages: three passages south from its west part, the way to the Blaze
-// tablet's stairway, to the two doorways of the north-east part, where the stone lies in the lava,
-// and to the doorway behind the pillar the two torches sink; and a passage south from the
-// north-east part to the doorway of the south-east part.
+// The ember stone room's passages: three passages south from its west part, the
+// way to the Blaze tablet's stairway, to the two doorways of the north-east
+// part, where the stone lies in the lava, and to the doorway behind the pillar
+// the two torches sink; and a passage south from the north-east part to the
+// doorway of the south-east part.
 typedef enum MAGMA_ROCK_INSIDE_EMBER_STONE_PASSAGE
 {
     MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_NORTHEAST_WEST = 2,
@@ -249,9 +256,10 @@ typedef enum MAGMA_ROCK_INSIDE_UPPER_PASSAGES_ACTOR_ID
     ACTOR_UPPER_PASSAGES_PLATFORM = ACTOR_FIRST_PLACED
 } MAGMA_ROCK_INSIDE_UPPER_PASSAGES_ACTOR_ID;
 
-// The entrance hall: the small statue whose fireball sets the great face flooding it, the row of
-// columns standing across its lava, the pillar pushed into that row, an unseen marker on its floor
-// switch and the Mars Djinni "Fire19".
+// The entrance hall: the small statue whose fireball sets the great face
+// flooding it, the row of columns standing across its lava, the pillar pushed
+// into that row, an unseen marker on its floor switch and the Mars Djinni
+// "Fire19".
 typedef enum MAGMA_ROCK_INSIDE_ENTRANCE_ACTOR_ID
 {
     ACTOR_STATUE = ACTOR_FIRST_PLACED,
@@ -266,8 +274,8 @@ typedef enum MAGMA_ROCK_INSIDE_ENTRANCE_ACTOR_ID
     ACTOR_FIRE19 // the Mars Djinni left over from the first journey
 } MAGMA_ROCK_INSIDE_ENTRANCE_ACTOR_ID;
 
-// Fury's room: the statue, an unseen marker on its floor switch, two lava platforms, the pillar
-// pushed into the lava, the tightrope's posts and Fury.
+// Fury's room: the statue, an unseen marker on its floor switch, two lava
+// platforms, the pillar pushed into the lava, the tightrope's posts and Fury.
 typedef enum MAGMA_ROCK_INSIDE_FURY_ACTOR_ID
 {
     ACTOR_FURY_SWITCH_MARKER = ACTOR_FIRST_PLACED + 1,
@@ -279,10 +287,11 @@ typedef enum MAGMA_ROCK_INSIDE_FURY_ACTOR_ID
     ACTOR_FURY
 } MAGMA_ROCK_INSIDE_FURY_ACTOR_ID;
 
-// The room of the cracked pillars: three statues, the two cracked pillars Burst breaks, ten lava
-// platforms, three pillars to push and a column. Its north statue and its upper hall's two
-// platforms stand in the slots ACTOR_STATUE, ACTOR_WEST_PLATFORM and ACTOR_EAST_PLATFORM name, as
-// in the entrance hall and Fury's room.
+// The room of the cracked pillars: three statues, the two cracked pillars Burst
+// breaks, ten lava platforms, three pillars to push and a column. Its north
+// statue and its upper hall's two platforms stand in the slots ACTOR_STATUE,
+// ACTOR_WEST_PLATFORM and ACTOR_EAST_PLATFORM name, as in the entrance hall and
+// Fury's room.
 typedef enum MAGMA_ROCK_INSIDE_CRACKED_PILLARS_ACTOR_ID
 {
     ACTOR_CRACKED_PILLAR_A  = ACTOR_FIRST_PLACED + 1,
@@ -303,8 +312,9 @@ typedef enum MAGMA_ROCK_INSIDE_CRACKED_PILLARS_ACTOR_ID
     ACTOR_LOWER_COLUMN
 } MAGMA_ROCK_INSIDE_CRACKED_PILLARS_ACTOR_ID;
 
-// The room of chains: unseen markers on its two floor switches and the two chains hanging down
-// its wall either side of its doorway, which Whirlwind swings.
+// The room of chains: unseen markers on its two floor switches and the two
+// chains hanging down its wall either side of its doorway, which Whirlwind
+// swings.
 typedef enum MAGMA_ROCK_INSIDE_CHAINS_ACTOR_ID
 {
     ACTOR_NORTH_SWITCH_MARKER = ACTOR_FIRST_PLACED,
@@ -323,9 +333,9 @@ typedef enum MAGMA_ROCK_INSIDE_LOWER_ROOMS_ACTOR_ID
     ACTOR_EAST_PILLAR
 } MAGMA_ROCK_INSIDE_LOWER_ROOMS_ACTOR_ID;
 
-// The room of the ember stone: the sunken pillars, the pillar the two torches lower, the stone that
-// holds the Magma Ball, the rocks and flames that fall with it, the torches' flames and a pillar to
-// push.
+// The room of the ember stone: the sunken pillars, the pillar the two torches
+// lower, the stone that holds the Magma Ball, the rocks and flames that fall
+// with it, the torches' flames and a pillar to push.
 typedef enum MAGMA_ROCK_INSIDE_EMBER_STONE_ACTOR_ID
 {
     ACTOR_SUNKEN_PILLAR_A = ACTOR_FIRST_PLACED,
@@ -346,13 +356,14 @@ typedef enum MAGMA_ROCK_INSIDE_EMBER_STONE_ACTOR_ID
     ACTOR_LEDGE_PILLAR
 } MAGMA_ROCK_INSIDE_EMBER_STONE_ACTOR_ID;
 
-// The flag that keeps a torch of the ember stone's room lit, by its flame's actor:
-// FLAG_WEST_TORCH_LIT or FLAG_EAST_TORCH_LIT.
-#define FLAG_TORCH_LIT(flame) ((flame) - ACTOR_WEST_TORCH_FLAME + FLAG_WEST_TORCH_LIT)
+// The flag that keeps a torch of the ember stone's room lit, by its flame's
+// actor: FLAG_WEST_TORCH_LIT or FLAG_EAST_TORCH_LIT.
+#define FLAG_TORCH_LIT(flame)                                                  \
+    ((flame) - ACTOR_WEST_TORCH_FLAME + FLAG_WEST_TORCH_LIT)
 
-// The animations of the yellow-topped stone pillars (SPRITE_YELLOW_BLOCK) and of the orange
-// columns: standing whole (animation 1 of both sprites), or sunk to their tops in the lava or (the
-// pillars) into the floor.
+// The animations of the yellow-topped stone pillars (SPRITE_YELLOW_BLOCK) and
+// of the orange columns: standing whole (animation 1 of both sprites), or sunk
+// to their tops in the lava or (the pillars) into the floor.
 enum
 {
     PILLAR_ANIMATION_SUNK     = 4,
@@ -360,37 +371,37 @@ enum
     COLUMN_ANIMATION_SUNK     = 2
 };
 
-// A torch Blaze lights: its flame starts a sixteenth of its size and grows by a sixteenth
-// FLAME_GROW_STEPS times, 5 ticks apart; then the pillar the torches guard sinks PILLAR_SINK_DEPTH
-// pixels into the floor, a pixel every 5 ticks, as deep as the ember stone room's sunken pillars
-// stand.
+// A torch Blaze lights: its flame starts a sixteenth of its size and grows by a
+// sixteenth FLAME_GROW_STEPS times, 5 ticks apart; then the pillar the torches
+// guard sinks PILLAR_SINK_DEPTH pixels into the floor, a pixel every 5 ticks,
+// as deep as the ember stone room's sunken pillars stand.
 enum
 {
     FLAME_GROW_STEPS = 16
 };
 
-// The quarter turn a facing lies in, as Felix faces a switch or the lava: an eighth of a turn
-// added, then this kept.
+// The quarter turn a facing lies in, as Felix faces a switch or the lava: an
+// eighth of a turn added, then this kept.
 #define FACING_QUARTER_MASK (TRIG_TURN - DEGtoANG(90))
 
-// What scMagmaRockInsideRaiseLava and scMagmaRockInsideDrainLava keep while the lava is already up;
-// only its being nonzero is read.
+// What scMagmaRockInsideRaiseLava and scMagmaRockInsideDrainLava keep while the
+// lava is already up; only its being nonzero is read.
 enum
 {
     LAVA_ALREADY_UP = 212
 };
 
-// A lava platform's path script is four corners, each a move and a wait for arrival, five words:
-// the second platform of each pair of the cracked pillars' room starts at this word, the third
-// corner, across from the first.
+// A lava platform's path script is four corners, each a move and a wait for
+// arrival, five words: the second platform of each pair of the cracked pillars'
+// room starts at this word, the third corner, across from the first.
 enum
 {
     PLATFORM_PATH_THIRD_CORNER = 10
 };
 
-// The Blaze tablet's room: the tablet, and on the ledge in the lava's south-west the pillar in the
-// way out, the flame burning in the west bowl beside it, which Blaze carries, and the flame of the
-// east bowl it lights.
+// The Blaze tablet's room: the tablet, and on the ledge in the lava's
+// south-west the pillar in the way out, the flame burning in the west bowl
+// beside it, which Blaze carries, and the flame of the east bowl it lights.
 typedef enum MAGMA_ROCK_INSIDE_BLAZE_TABLET_ACTOR_ID
 {
     ACTOR_BLAZE_TABLET = ACTOR_FIRST_PLACED,
@@ -432,13 +443,13 @@ Sint32        scPosFlatDistance(FIXED *from, FIXED *to);
 void          scMagmaRockInsideTrailEmbers(ACTOR *actor);
 void          scMagmaRockInsideRaiseLava(void);
 
-void          scMagmaRockInsideDropRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
+void scMagmaRockInsideDropRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
 
-void          scMagmaRockInsideStartFallingRocks(void);
+void scMagmaRockInsideStartFallingRocks(void);
 
-void          scMagmaRockInsideSetEntranceFlooded(void);
-void          scMagmaRockInsideSetFuryFlooded(void);
-void          scMagmaRockInsideSetLowerRoomsFlooded(void);
+void scMagmaRockInsideSetEntranceFlooded(void);
+void scMagmaRockInsideSetFuryFlooded(void);
+void scMagmaRockInsideSetLowerRoomsFlooded(void);
 
 extern Sint32 MagmaRockInsideCrackedPillarsFirstPairPath[];
 extern Sint32 MagmaRockInsideCrackedPillarsSecondPairPath[];
@@ -456,9 +467,13 @@ extern Uint32 DustBurstScript[];
 
 // Decompresses a tagged LZ resource through the overlay's import.
 void          scMagmaRockInsideDecompressTaggedLZ(void *entry, void *dest);
-// Sets up an effect sprite of the given size, attributes and tile, through the overlay's import.
-void          scMagmaRockInsideInitRockSprite(
-             EFFECT_SPR *sprite, Sint32 width, Sint32 height, Uint32 attributes, Sint32 tile);
+// Sets up an effect sprite of the given size, attributes and tile, through the
+// overlay's import.
+void          scMagmaRockInsideInitRockSprite(EFFECT_SPR *sprite,
+                                              Sint32      width,
+                                              Sint32      height,
+                                              Uint32      attributes,
+                                              Sint32      tile);
 
 void          scParticleUpdateFalling(void);
 
@@ -468,8 +483,9 @@ extern Uint32 FieldEffectMediumScript[];
 void          syImportFieldPsynergySetupActorPair(Sint32 owner, Uint16 value);
 void          fdActorPlaySoundInView(ACTOR *actor, Sint32 sound);
 
-// The stepping stone Felix stands on in the Blaze tablet's room, whose picture was swapped for one
-// of him on top of it: the size and map place of the metatiles to put back as he leaves it.
+// The stepping stone Felix stands on in the Blaze tablet's room, whose picture
+// was swapped for one of him on top of it: the size and map place of the
+// metatiles to put back as he leaves it.
 Sint32 MagmaRockInsideStepMetatileWidth  BSS_DATA;
 Sint32 MagmaRockInsideStepMetatileHeight BSS_DATA;
 Sint32 MagmaRockInsideStepMetatileX      BSS_DATA;
@@ -480,20 +496,23 @@ extern Sint32                            PushLeaderSteps[];
 #include "shared/block_push_onto.c"
 #include "shared/map_metatile_fill_byte.c"
 
-// Talking to Fury, the Mars Djinni on the ledge just west of the north doorway into its room's east
-// hall, starts a battle with it.
+// Talking to Fury, the Mars Djinni on the ledge just west of the north doorway
+// into its room's east hall, starts a battle with it.
 void scMagmaRockInsideFightFury(void)
 {
     fdRequestDjinnBattle(ACTOR_FURY, DJINNI_FURY);
 }
 
-// Talking to the Mars Djinni in the entrance hall's south (metatile (18, 31)) makes it join the
-// party. It is the spare Djinni the text names "Fire19" (DJINNI_FIRE19), and it stands there until
-// it has joined (its FLAG_DJINNI): a Mars Djinni of the first journey, waiting here for a party
-// that did not bring all seven over from it.
+// Talking to the Mars Djinni in the entrance hall's south (metatile (18, 31))
+// makes it join the party. It is the spare Djinni the text names "Fire19"
+// (DJINNI_FIRE19), and it stands there until it has joined (its FLAG_DJINNI): a
+// Mars Djinni of the first journey, waiting here for a party that did not bring
+// all seven over from it.
 void scMagmaRockInsideMeetDjinni(void)
 {
-    fdDjinnJoinParty(ACTOR_FIRE19, DJINNI_FIRE19 / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_FIRE19));
+    fdDjinnJoinParty(ACTOR_FIRE19,
+                     DJINNI_FIRE19 / DJINN_PER_ELEMENT,
+                     DJINNI_INDEX(DJINNI_FIRE19));
 }
 
 #include "shared/position_flat_distance.c"
@@ -523,25 +542,27 @@ void scMagmaRockInsideWaitForLanding(ACTOR *actor)
 
 #include "shared/blocks_mark_metatiles.c"
 
-// Clears a pillar's mark and opens the metatiles ahead of and behind it that the mark walled off.
+// Clears a pillar's mark and opens the metatiles ahead of and behind it that
+// the mark walled off.
 #include "shared/block_clear_metatiles.c"
 
-// A lava platform's update: holds it still while a menu, Psynergy or an item is in use, and before
-// the room's opening transition has started.
+// A lava platform's update: holds it still while a menu, Psynergy or an item is
+// in use, and before the room's opening transition has started.
 void scMagmaRockInsidePausePlatform(ACTOR *actor)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     Uint8       *paused = &actor->paused;
 
-    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0
-        || state->transitionActive == 0)
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0
+        || state->item != 0 || state->transitionActive == 0)
         *paused = 1;
     else
         *paused = 0;
 }
 
-// Sets a white lava platform afloat: risen and running round its path while flag (its part's lava)
-// is set, sunk under the floor otherwise; its update holds it still during menus.
+// Sets a white lava platform afloat: risen and running round its path while
+// flag (its part's lava) is set, sunk under the floor otherwise; its update
+// holds it still during menus.
 void scMagmaRockInsideStartLavaPlatform(Sint32 id, Sint32 *path, Sint16 flag)
 {
     ACTOR *platform;
@@ -569,7 +590,10 @@ void scMagmaRockInsideStartLavaPlatform(Sint32 id, Sint32 *path, Sint16 flag)
     platform->update = (OBJECT_UPDATE)scMagmaRockInsidePausePlatform;
 }
 
-Sint32 scMagmaRockInsideSetMetatileShape(Sint32 terrain, Sint32 x, Sint32 z, Sint32 height);
+Sint32 scMagmaRockInsideSetMetatileShape(Sint32 terrain,
+                                         Sint32 x,
+                                         Sint32 z,
+                                         Sint32 height);
 
 #include "shared/actors_raise_metatiles.c"
 
@@ -624,9 +648,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return MagmaRockInsidePlacements;
 }
 
-// Nothing visible happens as Felix starts to push one of the yellow-topped stone pillars, whether
-// by walking into it or with Move; the game frees the metatiles it walled off, so that it can
-// slide.
+// Nothing visible happens as Felix starts to push one of the yellow-topped
+// stone pillars, whether by walking into it or with Move; the game frees the
+// metatiles it walled off, so that it can slide.
 void scMagmaRockInsideStartPushingPillar(void)
 {
     FIELD_STATE *state;
@@ -647,12 +671,14 @@ void scMagmaRockInsideStartPushingPillar(void)
     scMagmaRockInsideClearBlockMetatiles(state->movedBlock);
 }
 
-// A yellow-topped stone pillar Felix has pushed comes to rest a metatile further on. Pushed off the
-// ledge in the lower rooms or the ember stone's room, it drops with a thud, into the lava
-// when it is up, sinking until only its top shows. Once a pillar reaches its place its flag keeps
-// it there when the party comes back: the entrance hall's pushed north into the row of columns (row
-// 16 of the map), Fury's room's at row 41, the cracked pillars' room's three at column 21, the
-// lower rooms' at columns 47 and 57 and the ember stone room's at column 43.
+// A yellow-topped stone pillar Felix has pushed comes to rest a metatile
+// further on. Pushed off the ledge in the lower rooms or the ember stone's
+// room, it drops with a thud, into the lava when it is up, sinking until only
+// its top shows. Once a pillar reaches its place its flag keeps it there when
+// the party comes back: the entrance hall's pushed north into the row of
+// columns (row 16 of the map), Fury's room's at row 41, the cracked pillars'
+// room's three at column 21, the lower rooms' at columns 47 and 57 and the
+// ember stone room's at column 43.
 void scMagmaRockInsideFinishPushingPillar(void)
 {
     ACTOR *actor = FieldStateWork->movedBlock;
@@ -667,7 +693,8 @@ void scMagmaRockInsideFinishPushingPillar(void)
     if (scene == SCENE_MAGMA_ROCK_INSIDE_LOWER_ROOMS)
     {
         scBlocksMarkMetatiles(MagmaRockInsideLowerRoomsPillars);
-        if (fdMapGetTerrainHeight(2, actor->x.fixed, actor->z.fixed) != actor->y.fixed)
+        if (fdMapGetTerrainHeight(2, actor->x.fixed, actor->z.fixed)
+            != actor->y.fixed)
         {
             actor->layer       = 2;
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -680,10 +707,11 @@ void scMagmaRockInsideFinishPushingPillar(void)
                 actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
                 REG_BLDALPHA          = BLEND_ALPHA(0, 16);
                 REG_BLDCNT            = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-                copy                  = scPlaceTranslucentBlackActorFX(actor->x.fixed,
-                                                      actor->groundHeight,
-                                                      actor->z.fixed + toFIXED(16),
-                                                      SPRITE_YELLOW_BLOCK);
+                copy =
+                    scPlaceTranslucentBlackActorFX(actor->x.fixed,
+                                                   actor->groundHeight,
+                                                   actor->z.fixed + toFIXED(16),
+                                                   SPRITE_YELLOW_BLOCK);
                 scMagmaRockInsideWaitForLanding(actor);
                 fdScriptPlaySound(SE_HEAVY_STOP);
                 fdActorRelease(copy);
@@ -703,7 +731,8 @@ void scMagmaRockInsideFinishPushingPillar(void)
     else if (scene == SCENE_MAGMA_ROCK_INSIDE_EMBER_STONE)
     {
         scBlocksMarkMetatiles(MagmaRockInsideEmberStonePillars);
-        if (fdMapGetTerrainHeight(2, actor->x.fixed, actor->z.fixed) != actor->y.fixed)
+        if (fdMapGetTerrainHeight(2, actor->x.fixed, actor->z.fixed)
+            != actor->y.fixed)
         {
             ACTOR *copy;
 
@@ -714,7 +743,7 @@ void scMagmaRockInsideFinishPushingPillar(void)
             actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
             REG_BLDALPHA          = BLEND_ALPHA(0, 16);
             REG_BLDCNT            = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-            copy                  = scPlaceTranslucentBlackActorFX(actor->x.fixed,
+            copy = scPlaceTranslucentBlackActorFX(actor->x.fixed,
                                                   actor->groundHeight,
                                                   actor->z.fixed + toFIXED(16),
                                                   SPRITE_YELLOW_BLOCK);
@@ -775,8 +804,9 @@ void scMagmaRockInsideFinishPushingPillar(void)
 // The overlay's import stub to fdBattleEffectStopMainActor.
 Sint32 syImportBattleEffectStopMainActor(void);
 
-// Plays Burst from Felix at an actor, as when he casts it, for a statue's fireball that strikes
-// one: in the cracked pillars' room, the pillar it hits breaks as if Burst had been cast at it.
+// Plays Burst from Felix at an actor, as when he casts it, for a statue's
+// fireball that strikes one: in the cracked pillars' room, the pillar it hits
+// breaks as if Burst had been cast at it.
 void   scMagmaRockInsidePlayBurst(Uint16 value)
 {
     MAIN_ROUTINE_STATE *party;
@@ -800,8 +830,8 @@ void          scFieldEffectSpawn(Sint32                x,
                                  Uint32                flags,
                                  const EFFECT_OPTIONS *options);
 
-// A statue's fireball's update as it flies: it trails an ember every fourth tick, a few pixels to
-// either side, and whooshes every sixteenth.
+// A statue's fireball's update as it flies: it trails an ember every fourth
+// tick, a few pixels to either side, and whooshes every sixteenth.
 void          scMagmaRockInsideTrailEmbers(ACTOR *actor)
 {
     EFFECT_OPTIONS options;
@@ -824,16 +854,17 @@ void          scMagmaRockInsideTrailEmbers(ACTOR *actor)
                        0,
                        0,
                        vz,
-                       EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_PRIORITY | 1,
+                       EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_PRIORITY
+                           | 1,
                        &options);
 }
 
 #include "shared/statue_flash_under_burst.c"
 #include "shared/statue_find_under_burst.c"
 
-// Nothing visible happens as Felix starts casting Burst at a fire-spitting statue; the game
-// finishes what the field engine still had pending, so that the cast and the statue's fire play
-// undisturbed.
+// Nothing visible happens as Felix starts casting Burst at a fire-spitting
+// statue; the game finishes what the field engine still had pending, so that
+// the cast and the statue's fire play undisturbed.
 void scMagmaRockInsideResolveBeforeBurst(void)
 {
     fdScriptEndLastingPsynergy(0);
@@ -844,10 +875,11 @@ extern Sint16 MagmaRockInsideCrackedPillarsStatues[];
 
 void          scStatueFlashUnderBurst(ACTOR *actor);
 
-// As Felix casts Burst at the small statue beside a great stone face, the statue blinks red, slowly
-// through the small explosions and faster at the last blast. In the entrance hall the statue's
-// metatile is (26, 12); in Fury's room (20, 15); the cracked pillars' room has three, at (12, 12),
-// (20, 33) and (30, 33), and its own table.
+// As Felix casts Burst at the small statue beside a great stone face, the
+// statue blinks red, slowly through the small explosions and faster at the last
+// blast. In the entrance hall the statue's metatile is (26, 12); in Fury's room
+// (20, 15); the cracked pillars' room has three, at (12, 12), (20, 33) and (30,
+// 33), and its own table.
 void          scMagmaRockInsideTargetStatue(Sint32 stage)
 {
     Uint16             *table;
@@ -857,7 +889,8 @@ void          scMagmaRockInsideTargetStatue(Sint32 stage)
     table = MagmaRockInsideStatues;
     scFieldScriptEndLastingPsynergy(0);
     scene = MainRoutineStateWork.next;
-    // DEAD: the entrance hall's and Fury's room's arms are empty; the ROM keeps both tests.
+    // DEAD: the entrance hall's and Fury's room's arms are empty; the ROM keeps
+    // both tests.
     if (scene == SCENE_MAGMA_ROCK_INSIDE_ENTRANCE)
     {
     }
@@ -888,8 +921,8 @@ void          scMagmaRockInsideTargetStatue(Sint32 stage)
     }
 }
 
-// An ember's update as a statue's fireball bursts: moves it by its velocity, kept in bounce,
-// gravity and sceneWord, and slows it by an eighth.
+// An ember's update as a statue's fireball bursts: moves it by its velocity,
+// kept in bounce, gravity and sceneWord, and slows it by an eighth.
 void scMagmaRockInsideDriftAndSlow(ACTOR *actor)
 {
     Sint32 dx, dy, dz;
@@ -905,16 +938,18 @@ void scMagmaRockInsideDriftAndSlow(ACTOR *actor)
     actor->sceneWord      = dz;
 }
 
-// The ticks a statue's fireball bursts where it lands, throwing out an ember every other tick.
+// The ticks a statue's fireball bursts where it lands, throwing out an ember
+// every other tick.
 enum
 {
     FIRE_BURST_TICKS = 16
 };
 
-// A statue's fireball flies the way the statue faces, the camera following, until it meets the edge
-// of the fire's reach, a great stone face or something standing in its path. It bursts against the
-// edge or a stone pillar; against a face it sets the face pouring lava
-// (scMagmaRockInsideRaiseLava); against anything else it plays Burst there.
+// A statue's fireball flies the way the statue faces, the camera following,
+// until it meets the edge of the fire's reach, a great stone face or something
+// standing in its path. It bursts against the edge or a stone pillar; against a
+// face it sets the face pouring lava (scMagmaRockInsideRaiseLava); against
+// anything else it plays Burst there.
 void scMagmaRockInsideFireFromStatue(ACTOR *source)
 {
     ACTOR *flame = scMagmaRockInsideCreateActor(
@@ -938,10 +973,11 @@ void scMagmaRockInsideFireFromStatue(ACTOR *source)
     for (;;)
     {
         position[0] += step;
-        metatile     = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
-                                              FIELD_METATILE(position[0]),
-                                              FIELD_METATILE(position[2] - position[1]))
-                >> 8;
+        metatile     = scMapMetatileGetAttributes(
+                           MAPGRID_LAYER_OVERHEAD,
+                           FIELD_METATILE(position[0]),
+                           FIELD_METATILE(position[2] - position[1]))
+                    >> 8;
         if (metatile == METATILE_BEHAVIOR_MAGMA_ROCK_FIRE_EDGE
             || metatile == METATILE_BEHAVIOR_MAGMA_ROCK_LAVA_FALL)
             goto end;
@@ -950,15 +986,19 @@ void scMagmaRockInsideFireFromStatue(ACTOR *source)
             other = FieldStateWork->actors[id];
             if (other->script == NULL)
                 continue;
-            if (FIELD_METATILE(source->x.fixed) == FIELD_METATILE(other->x.fixed)
-                && FIELD_METATILE(source->y.fixed) == FIELD_METATILE(other->y.fixed)
-                && FIELD_METATILE(source->z.fixed) == FIELD_METATILE(other->z.fixed))
+            if (FIELD_METATILE(source->x.fixed)
+                    == FIELD_METATILE(other->x.fixed)
+                && FIELD_METATILE(source->y.fixed)
+                       == FIELD_METATILE(other->y.fixed)
+                && FIELD_METATILE(source->z.fixed)
+                       == FIELD_METATILE(other->z.fixed))
                 continue;
             if (scPosFlatDistance(&other->x.fixed, position) > 8)
                 continue;
             if (FIELD_METATILE(other->y.fixed) != FIELD_METATILE(position[1]))
                 continue;
-            if (((SPR *)other->sprite)->entries[0]->animationId == SPRITE_STONE_PILLAR)
+            if (((SPR *)other->sprite)->entries[0]->animationId
+                == SPRITE_STONE_PILLAR)
                 goto end;
             goto hit;
         }
@@ -981,16 +1021,17 @@ end:
         {
             options.type     = SPRITE_FLAME_PUFF;
             options.priority = 1;
-            options.update   = (void (*)(FIELD_OBJECT *))scMagmaRockInsideDriftAndSlow;
-            options.script   = MagmaRockEmberScript;
+            options.update =
+                (void (*)(FIELD_OBJECT *))scMagmaRockInsideDriftAndSlow;
+            options.script = MagmaRockEmberScript;
             scFieldEffectSpawn(position[0],
                                position[1],
                                position[2],
                                ((syRandom() & 31) - 16) << 13,
                                ((syRandom() & 31) - 16) << 13,
                                odd,
-                               EFFECT_USE_UPDATE | EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
-                                   | EFFECT_USE_PRIORITY,
+                               EFFECT_USE_UPDATE | EFFECT_USE_SCRIPT
+                                   | EFFECT_USE_TYPE | EFFECT_USE_PRIORITY,
                                &options);
         }
         sySynch(1);
@@ -1028,10 +1069,10 @@ hit:
 
 void scRockEndFalling(void);
 
-// Once Felix's Burst on the small statue beside a great stone face is over, the statue flashes
-// white and spits a fireball the way it faces. In the three halls with a face the fireball strikes
-// it, and the face's eyes light red as it pours lava over the floor
-// (scMagmaRockInsideFireFromStatue).
+// Once Felix's Burst on the small statue beside a great stone face is over, the
+// statue flashes white and spits a fireball the way it faces. In the three
+// halls with a face the fireball strikes it, and the face's eyes light red as
+// it pours lava over the floor (scMagmaRockInsideFireFromStatue).
 void scMagmaRockInsideFireStatue(void)
 {
     FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
@@ -1050,18 +1091,20 @@ void scMagmaRockInsideFireStatue(void)
     fdScriptEnd();
 }
 
-// A cracked pillar's animation as Burst breaks it: its two cracked pictures, then its stump, 41
-// ticks each. It starts at tick CRACKED_PILLAR_CRUMBLE_TICK of the cast, among the small
-// explosions, and the pillar has crumbled to its stump by the last blast, which takes it away.
+// A cracked pillar's animation as Burst breaks it: its two cracked pictures,
+// then its stump, 41 ticks each. It starts at tick CRACKED_PILLAR_CRUMBLE_TICK
+// of the cast, among the small explosions, and the pillar has crumbled to its
+// stump by the last blast, which takes it away.
 enum
 {
     CRACKED_PILLAR_ANIMATION_CRUMBLE = 3,
     CRACKED_PILLAR_CRUMBLE_TICK      = 178
 };
 
-// Burst on one of the tall cracked pillars: rocks fall round it while Burst lasts, one at each
-// small explosion and eight at the last blast, which also takes the pillar away, leaving a cloud of
-// dust; meanwhile the pillar crumbles.
+// Burst on one of the tall cracked pillars: rocks fall round it while Burst
+// lasts, one at each small explosion and eight at the last blast, which also
+// takes the pillar away, leaving a cloud of dust; meanwhile the pillar
+// crumbles.
 void scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 tick)
 {
     FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
@@ -1072,14 +1115,16 @@ void scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 tick)
     {
         ACTOR *actor = state->target;
 
-        scMagmaRockInsideDropRocks(actor->x.fixed, actor->y.fixed + toFIXED(15), actor->z.fixed, 1);
+        scMagmaRockInsideDropRocks(
+            actor->x.fixed, actor->y.fixed + toFIXED(15), actor->z.fixed, 1);
     }
     if (stage == BURST_STAGE_GREAT_BLAST)
     {
         ACTOR *actor = state->target;
         ACTOR *target;
 
-        scMagmaRockInsideDropRocks(actor->x.fixed, actor->y.fixed + toFIXED(15), actor->z.fixed, 8);
+        scMagmaRockInsideDropRocks(
+            actor->x.fixed, actor->y.fixed + toFIXED(15), actor->z.fixed, 8);
         target = state->target;
         SET_ACTOR_POSITION(target, 0, 0, 0);
     }
@@ -1089,11 +1134,12 @@ void scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 tick)
         fdActorSelectAnimation(state->target, CRACKED_PILLAR_ANIMATION_CRUMBLE);
 }
 
-// Felix walks to the lava's edge where something stands in the lava two metatiles ahead, a white
-// platform, a column or a pillar pushed in, and springs across onto it, keeping pace with a
-// platform as it moves. Such edges are on both sides of the upper passages' lava, at metatiles
-// (44, 39) and (50, 39), and along the lava in Fury's room, the cracked pillars' room and, once its
-// lava is up, the lower rooms. Where nothing stands there, nothing happens.
+// Felix walks to the lava's edge where something stands in the lava two
+// metatiles ahead, a white platform, a column or a pillar pushed in, and
+// springs across onto it, keeping pace with a platform as it moves. Such edges
+// are on both sides of the upper passages' lava, at metatiles (44, 39) and (50,
+// 39), and along the lava in Fury's room, the cracked pillars' room and, once
+// its lava is up, the lower rooms. Where nothing stands there, nothing happens.
 void scMagmaRockInsideLeapOverLava(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1143,25 +1189,28 @@ void scMagmaRockInsideLeapOverLava(void)
 
 extern Sint32 MagmaRockFlameEmberScript[];
 
-// The bursts of flame, 8 ticks apart, as a statue's fireball strikes a great stone face.
+// The bursts of flame, 8 ticks apart, as a statue's fireball strikes a great
+// stone face.
 enum
 {
     LAVA_FALL_FLAME_BURSTS = 16
 };
 
-// A statue's fireball strikes the great stone face: the screen shakes as flames burst over the
-// face, it roars and its eyes light red, lava pours from its mouth and spreads over the hall's
-// floor until the hall is flooded. When the lava is already up, the face only flares and pours
-// again.
+// A statue's fireball strikes the great stone face: the screen shakes as flames
+// burst over the face, it roars and its eyes light red, lava pours from its
+// mouth and spreads over the hall's floor until the hall is flooded. When the
+// lava is already up, the face only flares and pours again.
 void scMagmaRockInsideRaiseLava(void)
 {
-    Sint32         srcX  = 0;
-    Sint32         srcZ  = 0;
-    FIXED          baseX = 0;
-    MAP_LAYER     *layer = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
+    Sint32     srcX  = 0;
+    Sint32     srcZ  = 0;
+    FIXED      baseX = 0;
+    MAP_LAYER *layer =
+        &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
     EFFECT_OPTIONS options;
     Sint32         pos[3];
-    // LAVA_ALREADY_UP when the room is already flooded; then the ticks the lava takes to rise.
+    // LAVA_ALREADY_UP when the room is already flooded; then the ticks the lava
+    // takes to rise.
     Uint32         tick = 0;
     Uint32         i;
     Uint32         row;
@@ -1191,7 +1240,8 @@ void scMagmaRockInsideRaiseLava(void)
         if (fdScriptGetFlag(FLAG_FURY_FLOODED))
             tick = LAVA_ALREADY_UP;
     }
-    else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_CRACKED_PILLARS)
+    else if (MainRoutineStateWork.next
+             == SCENE_MAGMA_ROCK_INSIDE_CRACKED_PILLARS)
     {
         baseX  = toFIXED(392);
         pos[1] = toFIXED(32);
@@ -1211,8 +1261,9 @@ void scMagmaRockInsideRaiseLava(void)
                            0,
                            (syRandom() & 31) << 12,
                            0,
-                           EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
-                               | EFFECT_USE_PRIORITY | 1,
+                           EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
+                               | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
+                               | 1,
                            &options);
         fdMapGridSetShake(5, 5, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -1234,12 +1285,13 @@ void scMagmaRockInsideRaiseLava(void)
                            0,
                            0,
                            (syRandom() & 31) << 10,
-                           EFFECT_USE_START_SCALE | EFFECT_SCALE_TO_TARGET | EFFECT_USE_PRIORITY
-                               | 1,
+                           EFFECT_USE_START_SCALE | EFFECT_SCALE_TO_TARGET
+                               | EFFECT_USE_PRIORITY | 1,
                            &options);
     }
-    // The face's other pictures are kept on the map beyond the rooms: first its eyes lit red and
-    // its mouth open, then lava at its lips, then lava pouring from it, a longer fall in each.
+    // The face's other pictures are kept on the map beyond the rooms: first its
+    // eyes lit red and its mouth open, then lava at its lips, then lava pouring
+    // from it, a longer fall in each.
     fdMapGridCopyMetatilesTo(68, 70, srcX, srcZ, 3, 6);
     fdMapGridSetShake(5, 7, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -1270,7 +1322,8 @@ void scMagmaRockInsideRaiseLava(void)
                                    0,
                                    toFIXED(1),
                                    0,
-                                   EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_PRIORITY
+                                   EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
+                                       | EFFECT_USE_PRIORITY
                                        | EFFECT_USE_PALETTE,
                                    &options);
             }
@@ -1292,7 +1345,8 @@ void scMagmaRockInsideRaiseLava(void)
                                        0,
                                        toFIXED(1),
                                        0,
-                                       EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_PRIORITY
+                                       EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
+                                           | EFFECT_USE_PRIORITY
                                            | EFFECT_USE_PALETTE,
                                        &options);
                 }
@@ -1306,7 +1360,8 @@ void scMagmaRockInsideRaiseLava(void)
             else if (tick <= 63)
             {
                 REG_BLDALPHA = ((16 - (tick >> 2)) << 8) | (tick >> 2);
-                REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+                REG_BLDCNT =
+                    BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
             }
             else if (tick == 64)
             {
@@ -1316,7 +1371,8 @@ void scMagmaRockInsideRaiseLava(void)
             {
                 layer->offsetY += toFIXED(1) / 2;
                 pos[2]         -= toFIXED(1) / 2;
-                fdMapGridCopyMetatilesTo(71, 76, srcX, srcZ - ((tick - 47) >> 5) + 8, 3, 1);
+                fdMapGridCopyMetatilesTo(
+                    71, 76, srcX, srcZ - ((tick - 47) >> 5) + 8, 3, 1);
             }
             else if (tick == 128)
             {
@@ -1340,8 +1396,9 @@ void scMagmaRockInsideRaiseLava(void)
                            0,
                            0,
                            0,
-                           EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
-                               | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
+                           EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
+                               | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
+                               | EFFECT_USE_PALETTE,
                            &options);
     }
     fdMapGridSetShake(5, 7, 1);
@@ -1355,20 +1412,22 @@ void scMagmaRockInsideRaiseLava(void)
         scMagmaRockInsideSetEntranceFlooded();
     else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_FURY)
         scMagmaRockInsideSetFuryFlooded();
-    else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_CRACKED_PILLARS)
+    else if (MainRoutineStateWork.next
+             == SCENE_MAGMA_ROCK_INSIDE_CRACKED_PILLARS)
         scMagmaRockInsideSetLowerRoomsFlooded();
 }
 
-// Felix steps onto the small floor switch beside a grated gate and presses it down: the ground
-// shakes and the gate lifts. If the lava is up it pours out through the gate, embers rising as it
-// fades from the floor; then the gate drops shut and he steps back off the switch. The switches are
-// at metatile (19, 27) in the entrance hall, (32, 21) in Fury's room, and (47, 13) and (49, 42) in
-// the room of chains, which drain the lower rooms.
+// Felix steps onto the small floor switch beside a grated gate and presses it
+// down: the ground shakes and the gate lifts. If the lava is up it pours out
+// through the gate, embers rising as it fades from the floor; then the gate
+// drops shut and he steps back off the switch. The switches are at metatile
+// (19, 27) in the entrance hall, (32, 21) in Fury's room, and (47, 13) and (49,
+// 42) in the room of chains, which drain the lower rooms.
 void scMagmaRockInsideDrainLava(void)
 {
-    ACTOR         *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-    Uint32         facing = (leader->facing + DEGtoANG(45)) & FACING_QUARTER_MASK;
-    Sint32         pos[3];
+    ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
+    Uint32 facing = (leader->facing + DEGtoANG(45)) & FACING_QUARTER_MASK;
+    Sint32 pos[3];
     EFFECT_OPTIONS options;
     FIXED          baseX   = 0;
     Sint32         destX   = 0;
@@ -1385,8 +1444,9 @@ void scMagmaRockInsideDrainLava(void)
     scFieldScriptEndLastingPsynergy(0);
     pos[0] = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     pos[2] = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-    fdActorWalkToAndWait(
-        MainRoutineStateWork.leaderActorId, FIXEDtoINT(pos[0]), FIXEDtoINT(pos[2]));
+    fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId,
+                         FIXEDtoINT(pos[0]),
+                         FIXEDtoINT(pos[2]));
     scFieldScriptWait(20);
     fdScriptPlaySound(SE_BUTTON_PRESS);
     flags   = &leader->priorityFlags;
@@ -1408,7 +1468,8 @@ void scMagmaRockInsideDrainLava(void)
             flooded = LAVA_ALREADY_UP;
         fdScriptClearFlag(FLAG_ENTRANCE_FLOODED);
         facing = FACING_EAST;
-        scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 15, 13, MAP_METATILE_CLIMBABLE);
+        scMapMetatileSetAttributes(
+            MAPGRID_LAYER_GROUND, 15, 13, MAP_METATILE_CLIMBABLE);
         scFieldActorSetSpritePriority(ACTOR_ENTRANCE_PILLAR, 3);
         for (j = 0; j != ACTOR_ENTRANCE_PILLAR - ACTOR_COLUMN_A + 1; j++)
             fdActorSetAnimation(j + ACTOR_COLUMN_A, COLUMN_ANIMATION_STANDING);
@@ -1425,8 +1486,10 @@ void scMagmaRockInsideDrainLava(void)
         if (fdScriptGetFlag(FLAG_FURY_FLOODED))
             flooded = LAVA_ALREADY_UP;
         fdScriptClearFlag(FLAG_FURY_FLOODED);
-        scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 24, 15, MAP_METATILE_CLIMBABLE);
-        scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 9, 16, MAP_METATILE_CLIMBABLE);
+        scMapMetatileSetAttributes(
+            MAPGRID_LAYER_GROUND, 24, 15, MAP_METATILE_CLIMBABLE);
+        scMapMetatileSetAttributes(
+            MAPGRID_LAYER_GROUND, 9, 16, MAP_METATILE_CLIMBABLE);
         fdActorSetAnimation(ACTOR_FURY_PILLAR, PILLAR_ANIMATION_SUNK);
     }
     else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_CHAINS)
@@ -1489,25 +1552,29 @@ void scMagmaRockInsideDrainLava(void)
                                    0,
                                    toFIXED(1),
                                    0,
-                                   EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_PRIORITY
+                                   EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
+                                       | EFFECT_USE_PRIORITY
                                        | EFFECT_USE_PALETTE,
                                    &options);
             }
             sySynch(3);
-            // The lava pours out under the gate, a longer fall every other row of embers.
+            // The lava pours out under the gate, a longer fall every other row
+            // of embers.
             fdMapGridCopyMetatilesTo(75, 64, destX, destZ, 3, (row >> 1) + 1);
         }
         for (j = 0; j != BLEND_WEIGHT_MAX * 4; j++)
         {
             REG_BLDALPHA = ((j >> 2) << 8) | (BLEND_WEIGHT_MAX - (j >> 2));
-            REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+            REG_BLDCNT =
+                BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
             sySynch(3);
         }
         // The way under the gate, empty of lava.
         fdMapGridCopyMetatilesTo(78, 64, destX, destZ, 3, 5);
     }
     if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_ENTRANCE)
-        fdActorGet(ACTOR_ENTRANCE_PILLAR)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+        fdActorGet(ACTOR_ENTRANCE_PILLAR)->priorityFlags |=
+            ACTOR_PRIORITY_AUTOMATIC;
     fdScriptPlaySound(SE_STOP_ACTION_SE);
     fdScriptPlaySound(SE_BOOM);
     fdMapGridSetShake(5, 7, 1);
@@ -1518,45 +1585,50 @@ void scMagmaRockInsideDrainLava(void)
     fdScriptPlaySound(SE_BUTTON_PRESS);
     fdActorFlagsSet(flags, ACTOR_PRIORITY_WALKS_ON_PLATFORMS);
     scFieldScriptWait(20);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &= ~ACTOR_FACES_MOTION;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &=
+        ~ACTOR_FACES_MOTION;
     pos[0] = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     pos[1] = leader->y.fixed;
     pos[2] = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     scFieldVectorAddPolarOffset(16, (Sint32)facing ^ DEGtoANG(180), pos);
     leader->facing = facing;
-    fdActorWalkToAndWait(
-        MainRoutineStateWork.leaderActorId, FIXEDtoINT(pos[0]), FIXEDtoINT(pos[2]));
-    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
+    fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId,
+                         FIXEDtoINT(pos[0]),
+                         FIXEDtoINT(pos[2]));
+    fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |=
+        ACTOR_FACES_MOTION;
     fdScriptEnd();
 }
 
-// Defines what Burst does to a cracked pillar: it crumbles (scMagmaRockInsideBurstCrackedPillar)
-// and its flag is set.
-#define DEFINE_MAGMA_ROCK_INSIDE_BURST_PILLAR(name, pillar, flag)                                  \
-    void name(Sint32 stage, Sint32 tick)                                                           \
-    {                                                                                              \
-        FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;                                \
-        state->target             = fdActorGet(pillar);                                            \
-        scMagmaRockInsideBurstCrackedPillar(stage, tick);                                          \
-        fdScriptSetFlag(flag);                                                                     \
+// Defines what Burst does to a cracked pillar: it crumbles
+// (scMagmaRockInsideBurstCrackedPillar) and its flag is set.
+#define DEFINE_MAGMA_ROCK_INSIDE_BURST_PILLAR(name, pillar, flag)              \
+    void name(Sint32 stage, Sint32 tick)                                       \
+    {                                                                          \
+        FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;            \
+        state->target             = fdActorGet(pillar);                        \
+        scMagmaRockInsideBurstCrackedPillar(stage, tick);                      \
+        fdScriptSetFlag(flag);                                                 \
     }
 
-// Burst cast at the tall cracked pillar east of the cracked pillars' room's north statue (metatile
-// (17, 12)) breaks it: rocks fall round it as it crumbles and the last blast leaves only dust. The
-// statue's own fireball breaks it the same way. `FLAG_INSIDE_CRACKED_PILLAR_A_BURST` keeps it gone.
+// Burst cast at the tall cracked pillar east of the cracked pillars' room's
+// north statue (metatile (17, 12)) breaks it: rocks fall round it as it
+// crumbles and the last blast leaves only dust. The statue's own fireball
+// breaks it the same way. `FLAG_INSIDE_CRACKED_PILLAR_A_BURST` keeps it gone.
 DEFINE_MAGMA_ROCK_INSIDE_BURST_PILLAR(MagmaRockInsideBurstCrackedPillarA,
                                       ACTOR_CRACKED_PILLAR_A,
                                       FLAG_INSIDE_CRACKED_PILLAR_A_BURST)
 
-// Burst cast at the cracked pillars' room's other tall cracked pillar (metatiles (19, 14) and (24,
-// 16)) breaks it: rocks fall round it as it crumbles and the last blast leaves only dust.
+// Burst cast at the cracked pillars' room's other tall cracked pillar
+// (metatiles (19, 14) and (24, 16)) breaks it: rocks fall round it as it
+// crumbles and the last blast leaves only dust.
 // `FLAG_INSIDE_CRACKED_PILLAR_B_BURST` keeps it gone.
 DEFINE_MAGMA_ROCK_INSIDE_BURST_PILLAR(MagmaRockInsideBurstCrackedPillarB,
                                       ACTOR_CRACKED_PILLAR_B,
                                       FLAG_INSIDE_CRACKED_PILLAR_B_BURST)
 
-// The update of a rock or flame the ember stone throws: it trails smoking embers every other tick
-// for 64 ticks.
+// The update of a rock or flame the ember stone throws: it trails smoking
+// embers every other tick for 64 ticks.
 void scMagmaRockInsideSmokeEmber(ACTOR *actor)
 {
     if (++actor->timer > 64)
@@ -1575,14 +1647,14 @@ void scMagmaRockInsideSmokeEmber(ACTOR *actor)
                            0,
                            toFIXED(1) / 16,
                            0,
-                           EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_PRIORITY
-                               | EFFECT_USE_PALETTE,
+                           EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
+                               | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
                            &options);
     }
 }
 
-// Throws a rock or flame up out of the lava where the ember stone lies, to land at (x, z) in
-// pixels, smoking as it flies (scMagmaRockInsideSmokeEmber).
+// Throws a rock or flame up out of the lava where the ember stone lies, to land
+// at (x, z) in pixels, smoking as it flies (scMagmaRockInsideSmokeEmber).
 static __inline__ void ThrowFromLava(Sint32 id, Sint32 x, Sint32 z)
 {
     fdActorSetPos(id, 776, 248);
@@ -1593,10 +1665,11 @@ static __inline__ void ThrowFromLava(Sint32 id, Sint32 x, Sint32 z)
     fdActorGetById(id)->update    = scMagmaRockInsideSmokeEmber;
 }
 
-// The first time Felix hops onto the islet in the lava at metatile (45, 19), in the ember stone's
-// room east of the torches' ledge, the room shakes and the camera turns to the lava: embers spout
-// and pound, four rocks and four flames are thrown out to land on the islets round the spot, and
-// last the ember stone itself, a glowing red rock, lands on an islet to the west.
+// The first time Felix hops onto the islet in the lava at metatile (45, 19), in
+// the ember stone's room east of the torches' ledge, the room shakes and the
+// camera turns to the lava: embers spout and pound, four rocks and four flames
+// are thrown out to land on the islets round the spot, and last the ember stone
+// itself, a glowing red rock, lands on an islet to the west.
 // `FLAG_ROCKS_RELEASED` keeps them there.
 void scMagmaRockInsideReleaseRocks(void)
 {
@@ -1618,8 +1691,9 @@ void scMagmaRockInsideReleaseRocks(void)
     options.startScaleY = toFIXED(3) / 2;
     options.startScaleX = toFIXED(3) / 2;
     position[1]         = 0;
-    // A beat every 3 ticks: embers burst from the stone, a pound every eighth beat; the rocks and
-    // flames are thrown eight beats apart from beat 32, and the stone itself at beat 112.
+    // A beat every 3 ticks: embers burst from the stone, a pound every eighth
+    // beat; the rocks and flames are thrown eight beats apart from beat 32, and
+    // the stone itself at beat 112.
     for (beat = 0; beat != 128; beat++)
     {
         position[0] = toFIXED(syRandom() & 31) + (toFIXED(760));
@@ -1630,8 +1704,9 @@ void scMagmaRockInsideReleaseRocks(void)
                            0,
                            toFIXED(1),
                            0,
-                           EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
-                               | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
+                           EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
+                               | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
+                               | EFFECT_USE_PALETTE,
                            &options);
         if ((beat & 7) == 0)
             fdScriptPlaySound(SE_POUND);
@@ -1675,7 +1750,8 @@ void scMagmaRockInsideReleaseRocks(void)
             fdActorGetById(ACTOR_EMBER_STONE)->velocityY = toFIXED(13);
             fdActorGetById(ACTOR_EMBER_STONE)->gravity   = toFIXED(1) / 2;
             fdActorGetById(ACTOR_EMBER_STONE)->timer     = 0;
-            fdActorGetById(ACTOR_EMBER_STONE)->update    = scMagmaRockInsideSmokeEmber;
+            fdActorGetById(ACTOR_EMBER_STONE)->update =
+                scMagmaRockInsideSmokeEmber;
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         }
         sySynch(3);
@@ -1691,9 +1767,10 @@ void scMagmaRockInsideReleaseRocks(void)
     fdScriptEnd();
 }
 
-// Felix casts Blaze at one of the flames the ember stone threw into the lava: Blaze sprays far, and
-// unless the east torch on the ledge west of the lava is already lit, a small hidden flame waits on
-// it, which grows if the spray reaches it (scMagmaRockInsideGrowFlame).
+// Felix casts Blaze at one of the flames the ember stone threw into the lava:
+// Blaze sprays far, and unless the east torch on the ledge west of the lava is
+// already lit, a small hidden flame waits on it, which grows if the spray
+// reaches it (scMagmaRockInsideGrowFlame).
 void scMagmaRockInsideTakeFlame(void)
 {
     FIELD_STATE *state    = RamHeapSlots->fieldState;
@@ -1701,33 +1778,41 @@ void scMagmaRockInsideTakeFlame(void)
     state->blazeLongSpray = 1;
     if (!fdScriptGetFlag(FLAG_EAST_TORCH_LIT))
     {
-        scFieldActorSetSpriteColor(fdActorGet(ACTOR_EAST_TORCH_FLAME), SPRITE_COLOR_HIDDEN);
+        scFieldActorSetSpriteColor(fdActorGet(ACTOR_EAST_TORCH_FLAME),
+                                   SPRITE_COLOR_HIDDEN);
         fdActorSetPos(ACTOR_EAST_TORCH_FLAME, 632, 312);
-        fdActorGet(ACTOR_EAST_TORCH_FLAME)->scaleX = fdActorGet(ACTOR_EAST_TORCH_FLAME)->scaleY =
-            toFIXED(1) / 16;
+        fdActorGet(ACTOR_EAST_TORCH_FLAME)->scaleX =
+            fdActorGet(ACTOR_EAST_TORCH_FLAME)->scaleY = toFIXED(1) / 16;
     }
 }
 
-// Defines what Blaze at a torch does: unless litFlag is set, flame waits hidden on it at (x, z), a
-// sixteenth of its size.
-#define DEFINE_MAGMA_ROCK_INSIDE_LIGHT_TORCH(name, litFlag, flame, x, z)                           \
-    void name(void)                                                                                \
-    {                                                                                              \
-        if (!fdScriptGetFlag(litFlag))                                                             \
-        {                                                                                          \
-            scFieldActorSetSpriteColor(fdActorGet(flame), SPRITE_COLOR_HIDDEN);                    \
-            fdActorSetPos(flame, x, z);                                                            \
-            fdActorGet(flame)->scaleX = fdActorGet(flame)->scaleY = toFIXED(1) / 16;               \
-        }                                                                                          \
+// Defines what Blaze at a torch does: unless litFlag is set, flame waits hidden
+// on it at (x, z), a sixteenth of its size.
+#define DEFINE_MAGMA_ROCK_INSIDE_LIGHT_TORCH(name, litFlag, flame, x, z)       \
+    void name(void)                                                            \
+    {                                                                          \
+        if (!fdScriptGetFlag(litFlag))                                         \
+        {                                                                      \
+            scFieldActorSetSpriteColor(fdActorGet(flame),                      \
+                                       SPRITE_COLOR_HIDDEN);                   \
+            fdActorSetPos(flame, x, z);                                        \
+            fdActorGet(flame)->scaleX = fdActorGet(flame)->scaleY =            \
+                toFIXED(1) / 16;                                               \
+        }                                                                      \
     }
 
-// Felix casts Blaze at the east torch's flame on the ledge west of the ember stone's lava: unless
-// the west torch beside it is lit, a small hidden flame waits on the west torch, which grows if the
-// spray reaches it (scMagmaRockInsideGrowFlame).
-DEFINE_MAGMA_ROCK_INSIDE_LIGHT_TORCH(
-    MagmaRockInsideLightTorch, FLAG_WEST_TORCH_LIT, ACTOR_WEST_TORCH_FLAME, 600, 312)
+// Felix casts Blaze at the east torch's flame on the ledge west of the ember
+// stone's lava: unless the west torch beside it is lit, a small hidden flame
+// waits on the west torch, which grows if the spray reaches it
+// (scMagmaRockInsideGrowFlame).
+DEFINE_MAGMA_ROCK_INSIDE_LIGHT_TORCH(MagmaRockInsideLightTorch,
+                                     FLAG_WEST_TORCH_LIT,
+                                     ACTOR_WEST_TORCH_FLAME,
+                                     600,
+                                     312)
 
-// The flame Blaze's spray reached shows and grows from a sixteenth of its size to full.
+// The flame Blaze's spray reached shows and grows from a sixteenth of its size
+// to full.
 static __inline__ void GrowFlame(ACTOR *flame)
 {
     Sint32 i;
@@ -1743,8 +1828,8 @@ static __inline__ void GrowFlame(ACTOR *flame)
     } while (i != FLAME_GROW_STEPS);
 }
 
-// Once a torch's flame burns, Felix's Psynergy ends and the ground rumbles, before the camera
-// turns to the pillar the torch guards (SinkPillar).
+// Once a torch's flame burns, Felix's Psynergy ends and the ground rumbles,
+// before the camera turns to the pillar the torch guards (SinkPillar).
 static __inline__ void RumbleBeforePillarSinks(void)
 {
     fdScriptStart();
@@ -1754,8 +1839,9 @@ static __inline__ void RumbleBeforePillarSinks(void)
     scFieldScriptWait(30);
 }
 
-// The pillar a torch guards sinks PILLAR_SINK_DEPTH pixels into the floor, a pixel every 5 ticks,
-// with a translucent black silhouette of it (scPlaceTranslucentBlackActorFX) until it is down.
+// The pillar a torch guards sinks PILLAR_SINK_DEPTH pixels into the floor, a
+// pixel every 5 ticks, with a translucent black silhouette of it
+// (scPlaceTranslucentBlackActorFX) until it is down.
 static __inline__ void SinkPillar(ACTOR *pillar)
 {
     ACTOR *silhouette;
@@ -1766,10 +1852,11 @@ static __inline__ void SinkPillar(ACTOR *pillar)
     REG_BLDALPHA = BLEND_ALPHA(0, 16);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     {
-        ACTOR *copy         = scPlaceTranslucentBlackActorFX(pillar->x.fixed,
-                                                     pillar->groundHeight,
-                                                     pillar->z.fixed + toFIXED(48),
-                                                     SPRITE_YELLOW_BLOCK);
+        ACTOR *copy =
+            scPlaceTranslucentBlackActorFX(pillar->x.fixed,
+                                           pillar->groundHeight,
+                                           pillar->z.fixed + toFIXED(48),
+                                           SPRITE_YELLOW_BLOCK);
 
         pillar->motionFlags = 0;
         silhouette          = copy;
@@ -1788,10 +1875,10 @@ static __inline__ void SinkPillar(ACTOR *pillar)
     REG_BLDCNT = 0;
 }
 
-// Blaze's spray reaches a torch on the ledge west of the ember stone's lava, and its flame grows
-// until it burns full. Once both torches burn, the ground rumbles, the camera turns to the stone
-// pillar between them, and it sinks into the floor, opening the doorway behind it (metatile (38,
-// 18)).
+// Blaze's spray reaches a torch on the ledge west of the ember stone's lava,
+// and its flame grows until it burns full. Once both torches burn, the ground
+// rumbles, the camera turns to the stone pillar between them, and it sinks into
+// the floor, opening the doorway behind it (metatile (38, 18)).
 void scMagmaRockInsideGrowFlame(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -1801,7 +1888,8 @@ void scMagmaRockInsideGrowFlame(void)
     flame = fdActorGetById(state->psynergyHitObject);
     GrowFlame(flame);
     fdScriptSetFlag(FLAG_TORCH_LIT(state->psynergyHitObject));
-    if (fdScriptGetFlag(FLAG_WEST_TORCH_LIT) && fdScriptGetFlag(FLAG_EAST_TORCH_LIT))
+    if (fdScriptGetFlag(FLAG_WEST_TORCH_LIT)
+        && fdScriptGetFlag(FLAG_EAST_TORCH_LIT))
     {
         pillar = fdActorGetById(ACTOR_BLOCKING_PILLAR);
         RumbleBeforePillarSinks();
@@ -1813,8 +1901,9 @@ void scMagmaRockInsideGrowFlame(void)
     }
 }
 
-// Nothing visible happens when Blaze, cast at a flame in the ember stone's room, reaches no torch;
-// the game takes away the hidden flames it had set waiting on the unlit torches.
+// Nothing visible happens when Blaze, cast at a flame in the ember stone's
+// room, reaches no torch; the game takes away the hidden flames it had set
+// waiting on the unlit torches.
 void scMagmaRockInsidePutOutFlames(void)
 {
     if (FieldStateWork->psynergyHitObject == -1)
@@ -1826,9 +1915,10 @@ void scMagmaRockInsidePutOutFlames(void)
     }
 }
 
-// Examining the ember stone, the red rock the eruption threw onto an islet in the lava (metatile
-// (43, 14)): "There's something burning like an ember within the stone." Answering yes, Felix takes
-// the Magma Ball from it, if someone in the party can carry it.
+// Examining the ember stone, the red rock the eruption threw onto an islet in
+// the lava (metatile (43, 14)): "There's something burning like an ember within
+// the stone." Answering yes, Felix takes the Magma Ball from it, if someone in
+// the party can carry it.
 void scMagmaRockInsideExamineEmberStone(void)
 {
     const Uint8 *msg;
@@ -1839,7 +1929,9 @@ void scMagmaRockInsideExamineEmberStone(void)
     mnMessageShowCentered(msg, 1);
     scFieldScriptSetMessageId(msg + 1);
     fdScriptOpenMessage(ACTOR_EMBER_STONE, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(
+            MainRoutineStateWork.leaderActorId, 0)
+        == 0)
     {
         gmPartyGiveItem(ITEM_MAGMA_BALL, 0);
         if (scFieldPartyInventoryFindMember(ITEM_MAGMA_BALL) == -1)
@@ -1847,16 +1939,18 @@ void scMagmaRockInsideExamineEmberStone(void)
             fdScriptEnd();
             return;
         }
-        fdItemDisplayShowItem(ITEM_MAGMA_BALL, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
+        fdItemDisplayShowItem(ITEM_MAGMA_BALL,
+                              ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
         fdActorSetAnimation(ACTOR_EMBER_STONE, 2);
         fdScriptSetFlag(FLAG_MAGMA_BALL_TAKEN);
     }
     fdScriptEnd();
 }
 
-// Walking north into the stone wall under its golden crest, at the end of the sunken pillars' path
-// in the ember stone room's west (metatile (15, 21)), opens a stairway in it step by step, and
-// Felix walks in and on to the Blaze tablet's room.
+// Walking north into the stone wall under its golden crest, at the end of the
+// sunken pillars' path in the ember stone room's west (metatile (15, 21)),
+// opens a stairway in it step by step, and Felix walks in and on to the Blaze
+// tablet's room.
 void scMagmaRockInsideOpenStairs(void)
 {
     Sint32 width  = 1;
@@ -1875,17 +1969,20 @@ void scMagmaRockInsideOpenStairs(void)
     scFieldScriptWait(15);
     fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
     fdActorGet(MainRoutineStateWork.leaderActorId)->speedLimit =
-        fdActorGet(MainRoutineStateWork.leaderActorId)->acceleration = toFIXED(1) / 2;
+        fdActorGet(MainRoutineStateWork.leaderActorId)->acceleration =
+            toFIXED(1) / 2;
     fdScriptPlaySound(SE_MAP_EXIT);
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 248, 328);
     scFieldScriptWait(5);
-    scFieldScriptSetExitRequest(MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_BLAZE_TABLET);
+    scFieldScriptSetExitRequest(
+        MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_BLAZE_TABLET);
     fdScriptEnd();
 }
 
-// A tick event: once Felix stops on a new metatile, puts back the picture of the stepping stone he
-// left and, in the Blaze tablet's room, raises the cue of that stone if the map's upper layer
-// numbers it (STEP_METATILE_CUE_BASE plus its number, scMagmaRockInsideStepOnMarker).
+// A tick event: once Felix stops on a new metatile, puts back the picture of
+// the stepping stone he left and, in the Blaze tablet's room, raises the cue of
+// that stone if the map's upper layer numbers it (STEP_METATILE_CUE_BASE plus
+// its number, scMagmaRockInsideStepOnMarker).
 void scMagmaRockInsideTrackStepMetatile(void)
 {
     ACTOR       *actor = fdActorGet(scFieldPartyGetLeaderActor());
@@ -1930,12 +2027,13 @@ void scMagmaRockInsideStartStepMetatiles(void)
     scFieldSetTickEvent(scMagmaRockInsideTrackStepMetatile, EVENT_PASS_TICK);
 }
 
-// Nothing seems to happen as Felix steps onto one of the stepping stones that cross the Blaze
-// tablet room's lava, but he is seen standing on top of it: the game saves the stone's picture
-// under him (to metatile (73, 72)) and draws the picture kept at (70, 72) in its place, until he
-// leaves it (scMagmaRockInsideTrackStepMetatile). The stones of this picture alternate with the
-// other kind along each row (scMagmaRockInsideStampOtherStepMetatile), as Air's Rock's do
-// (scAirsRockInsideStampWideMetatileUnderLeader).
+// Nothing seems to happen as Felix steps onto one of the stepping stones that
+// cross the Blaze tablet room's lava, but he is seen standing on top of it: the
+// game saves the stone's picture under him (to metatile (73, 72)) and draws the
+// picture kept at (70, 72) in its place, until he leaves it
+// (scMagmaRockInsideTrackStepMetatile). The stones of this picture alternate
+// with the other kind along each row (scMagmaRockInsideStampOtherStepMetatile),
+// as Air's Rock's do (scAirsRockInsideStampWideMetatileUnderLeader).
 void scMagmaRockInsideStampStepMetatile(void)
 {
     ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
@@ -1951,8 +2049,12 @@ void scMagmaRockInsideStampStepMetatile(void)
         MagmaRockInsideStepMetatileHeight = 2;
         MagmaRockInsideStepMetatileX      = x + 64;
         MagmaRockInsideStepMetatileZ      = z - y;
-        fdMapGridCopyMetatilesLayered(
-            MagmaRockInsideStepMetatileX, MagmaRockInsideStepMetatileZ, 1, 2, 73, 72);
+        fdMapGridCopyMetatilesLayered(MagmaRockInsideStepMetatileX,
+                                      MagmaRockInsideStepMetatileZ,
+                                      1,
+                                      2,
+                                      73,
+                                      72);
         fdMapGridCopyMetatilesLayered(70,
                                       72,
                                       MagmaRockInsideStepMetatileWidth,
@@ -1962,9 +2064,9 @@ void scMagmaRockInsideStampStepMetatile(void)
     }
 }
 
-// Nothing seems to happen as Felix steps onto a stepping stone of the other kind in the Blaze
-// tablet room's lava, but he is seen standing on top of it: as scMagmaRockInsideStampStepMetatile,
-// drawing the picture kept at (71, 72).
+// Nothing seems to happen as Felix steps onto a stepping stone of the other
+// kind in the Blaze tablet room's lava, but he is seen standing on top of it:
+// as scMagmaRockInsideStampStepMetatile, drawing the picture kept at (71, 72).
 void scMagmaRockInsideStampOtherStepMetatile(void)
 {
     ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
@@ -1980,8 +2082,12 @@ void scMagmaRockInsideStampOtherStepMetatile(void)
         MagmaRockInsideStepMetatileHeight = 2;
         MagmaRockInsideStepMetatileX      = x + 64;
         MagmaRockInsideStepMetatileZ      = z - y;
-        fdMapGridCopyMetatilesLayered(
-            MagmaRockInsideStepMetatileX, MagmaRockInsideStepMetatileZ, 1, 2, 73, 72);
+        fdMapGridCopyMetatilesLayered(MagmaRockInsideStepMetatileX,
+                                      MagmaRockInsideStepMetatileZ,
+                                      1,
+                                      2,
+                                      73,
+                                      72);
         fdMapGridCopyMetatilesLayered(71,
                                       72,
                                       MagmaRockInsideStepMetatileWidth,
@@ -1991,16 +2097,17 @@ void scMagmaRockInsideStampOtherStepMetatile(void)
     }
 }
 
-// The stepping stone at (x, z), in pixels, in the line of stepping stones that leads to the Blaze
-// tablet, glows white with a drip and fades away into the lava (an object window over it, blended
-// out), and its metatile is walled off.
+// The stepping stone at (x, z), in pixels, in the line of stepping stones that
+// leads to the Blaze tablet, glows white with a drip and fades away into the
+// lava (an object window over it, blended out), and its metatile is walled off.
 void scMagmaRockInsideFadeStoneAway(Sint32 x, Sint32 z)
 {
     ACTOR *actor;
     Sint32 i;
     Sint32 metatileZ;
 
-    actor        = scFieldActorCreate(SPRITE_STACKED_CRATES, toFIXED(x), 0, toFIXED(z));
+    actor =
+        scFieldActorCreate(SPRITE_STACKED_CRATES, toFIXED(x), 0, toFIXED(z));
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     scSetActorSpritePriority(actor, 0);
@@ -2008,8 +2115,8 @@ void scMagmaRockInsideFadeStoneAway(Sint32 x, Sint32 z)
     ((FIELD_SPR *)actor->sprite)->objectMode = OBJ_MODE_WINDOW;
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3
-               | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_ALL;
+    REG_WINOUT   = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
+                 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_ALL;
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
     fdScriptPlaySound(SE_DRIP);
     for (i = 0; i != BLEND_WEIGHT_MAX / 2; i++)
@@ -2025,19 +2132,22 @@ void scMagmaRockInsideFadeStoneAway(Sint32 x, Sint32 z)
     x         >>= 4;
     metatileZ   = (z >> 4) - 1;
     fdMapGridCopyMetatilesTo(65, 1, x + 64, metatileZ, 1, 2);
-    scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, x, metatileZ, METATILE_BEHAVIOR_WALL << 8);
+    scMapMetatileSetAttributes(
+        MAPGRID_LAYER_GROUND, x, metatileZ, METATILE_BEHAVIOR_WALL << 8);
     fdActorRelease(actor);
     fdScriptEnd();
     REG_BLDCNT   = 0;
     REG_DISPCNT &= ~DISPCNT_OBJWIN_ON;
 }
 
-// Felix walks north from the Blaze tablet room's entrance along the line of stepping stones to the
-// tablet's platform (column 16 of the map): on every second stone, the stone he has just stepped
-// off glows white with a drip and fades away into the lava, so there is no way back. Five go in
-// all, the first the stone just north of the entrance's walkway, the last the stone just below the
-// tablet's platform. Retreat is barred in this room too, so the party leaves by the way Blaze opens
-// (scMagmaRockInsideGrowTabletFlame). The flags keep the stones gone.
+// Felix walks north from the Blaze tablet room's entrance along the line of
+// stepping stones to the tablet's platform (column 16 of the map): on every
+// second stone, the stone he has just stepped off glows white with a drip and
+// fades away into the lava, so there is no way back. Five go in all, the first
+// the stone just north of the entrance's walkway, the last the stone just below
+// the tablet's platform. Retreat is barred in this room too, so the party
+// leaves by the way Blaze opens (scMagmaRockInsideGrowTabletFlame). The flags
+// keep the stones gone.
 void scMagmaRockInsideStepOnMarker(void)
 {
     FIELD_STATE *state = FieldStateWork;
@@ -2045,11 +2155,13 @@ void scMagmaRockInsideStepOnMarker(void)
     Sint16      *cue;
     Sint32       marker, row = 54;
 
-    leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-    marker = scMapMetatileGetAttributes(
-        MAPGRID_LAYER_OVERHEAD, FIELD_METATILE(leader->x.fixed), FIELD_METATILE(leader->z.fixed));
+    leader   = fdActorGet(MainRoutineStateWork.leaderActorId);
+    marker   = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+                                          FIELD_METATILE(leader->x.fixed),
+                                          FIELD_METATILE(leader->z.fixed));
     cue      = &state->raisedCue;
-    // The marker's row in 8-pixel steps: 54 for the first, two metatiles up for each after it.
+    // The marker's row in 8-pixel steps: 54 for the first, two metatiles up for
+    // each after it.
     row     -= (*cue - (STEP_METATILE_CUE_BASE + 1)) << 2;
     marker >>= 8;
     if (marker != MARKER_WALKWAY_END && marker != MARKER_PLATFORM_FOOT)
@@ -2066,16 +2178,21 @@ void scMagmaRockInsideStepOnMarker(void)
     }
 }
 
-// Felix casts Blaze at the flame in the west bowl on the ledge in the Blaze tablet room's
-// south-west: unless the east bowl beside it is lit, a small hidden flame waits in the east bowl,
-// which grows if the spray reaches it (scMagmaRockInsideGrowTabletFlame).
-DEFINE_MAGMA_ROCK_INSIDE_LIGHT_TORCH(
-    MagmaRockInsideLightTabletTorch, FLAG_TABLET_TORCH_LIT, ACTOR_TORCH_FLAME, 136, 360)
+// Felix casts Blaze at the flame in the west bowl on the ledge in the Blaze
+// tablet room's south-west: unless the east bowl beside it is lit, a small
+// hidden flame waits in the east bowl, which grows if the spray reaches it
+// (scMagmaRockInsideGrowTabletFlame).
+DEFINE_MAGMA_ROCK_INSIDE_LIGHT_TORCH(MagmaRockInsideLightTabletTorch,
+                                     FLAG_TABLET_TORCH_LIT,
+                                     ACTOR_TORCH_FLAME,
+                                     136,
+                                     360)
 
-// Blaze's spray reaches the east bowl on the Blaze tablet room's south-west ledge, and its flame
-// grows until it burns full; the ground rumbles, the camera turns to the stone pillar between the
-// bowls, and it sinks into the floor until its top is a stepping stone across the lava (metatile
-// (7, 21)), the way out of the room.
+// Blaze's spray reaches the east bowl on the Blaze tablet room's south-west
+// ledge, and its flame grows until it burns full; the ground rumbles, the
+// camera turns to the stone pillar between the bowls, and it sinks into the
+// floor until its top is a stepping stone across the lava (metatile (7, 21)),
+// the way out of the room.
 void scMagmaRockInsideGrowTabletFlame(void)
 {
     ACTOR *flame;
@@ -2093,9 +2210,9 @@ void scMagmaRockInsideGrowTabletFlame(void)
     fdScriptEnd();
 }
 
-// Nothing visible happens when Blaze, cast at the flame on the Blaze tablet room's south-west
-// ledge, does not reach the east bowl; the game takes away the hidden flame it had set waiting
-// there.
+// Nothing visible happens when Blaze, cast at the flame on the Blaze tablet
+// room's south-west ledge, does not reach the east bowl; the game takes away
+// the hidden flame it had set waiting there.
 void scMagmaRockInsidePutOutTabletFlame(void)
 {
     if (FieldStateWork->psynergyHitObject == -1)
@@ -2105,12 +2222,12 @@ void scMagmaRockInsidePutOutTabletFlame(void)
     }
 }
 
-// Leaves a small red spark behind a spark circling in to Jenna as she learns Blaze
-// (scMagmaRockInsideOrbitParent).
+// Leaves a small red spark behind a spark circling in to Jenna as she learns
+// Blaze (scMagmaRockInsideOrbitParent).
 void scMagmaRockInsideSpawnSpark(ACTOR *src)
 {
-    ACTOR *actor =
-        scMagmaRockInsideCreateActor(SPRITE_PARTICLE, src->x.fixed, src->y.fixed, src->z.fixed);
+    ACTOR *actor = scMagmaRockInsideCreateActor(
+        SPRITE_PARTICLE, src->x.fixed, src->y.fixed, src->z.fixed);
 
     actor->scaleY      = toFIXED(2) / 5;
     actor->scaleX      = toFIXED(2) / 5;
@@ -2123,8 +2240,9 @@ void scMagmaRockInsideSpawnSpark(ACTOR *src)
     fdActorStartScript(actor, MagmaRockInsideFlameScript);
 }
 
-// A spark circling Jenna as she learns Blaze, as its script reads the actor: its place, the radius
-// it circles at, the steps it has left, its angle and speed, and the actor it circles.
+// A spark circling Jenna as she learns Blaze, as its script reads the actor:
+// its place, the radius it circles at, the steps it has left, its angle and
+// speed, and the actor it circles.
 typedef struct SPARK_ORBITER
 {
     Uint8                 beforeX[8];
@@ -2141,8 +2259,8 @@ typedef struct SPARK_ORBITER
     struct SPARK_ORBITER *parent;
 } SPARK_ORBITER;
 
-// A spark's script call: circles in to its parent, leaving sparks, until its steps run out; 0 ends
-// its script.
+// A spark's script call: circles in to its parent, leaving sparks, until its
+// steps run out; 0 ends its script.
 Bool scMagmaRockInsideOrbitParent(SPARK_ORBITER *object)
 {
     Uint16        *angle  = &object->angle;
@@ -2177,8 +2295,8 @@ Bool scMagmaRockInsideOrbitParent(SPARK_ORBITER *object)
 #include "shared/orbit_update.c"
 #include "shared/actor_aim_at_watched.c"
 
-// A rising spark's script call: drifts by its centre and radius, kept as velocities, for its
-// phase's count of steps; 0 ends its script.
+// A rising spark's script call: drifts by its centre and radius, kept as
+// velocities, for its phase's count of steps; 0 ends its script.
 Sint32 scMagmaRockInsideDriftForSteps(ORBIT *object)
 {
     Uint8 *steps;
@@ -2216,7 +2334,8 @@ void scMagmaRockInsideTrailSparks(ACTOR *actor)
                        0,
                        toFIXED(1) / 2,
                        tick,
-                       EFFECT_USE_TYPE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
+                       EFFECT_USE_TYPE | EFFECT_USE_PRIORITY
+                           | EFFECT_USE_PALETTE,
                        &options);
 }
 
@@ -2228,10 +2347,10 @@ extern Sint32 MagmaRockInsideOrbitScript[];
 extern Sint32 LessonTabletSettleScript[];
 extern Sint32 LessonAdeptSettleScript[];
 
-// The Blaze tablet's lesson: the music fades, the ground shakes and the screen takes on a warm tint
-// as the tablet lifts, blinking and shooting sparks up; red sparks circle in to the one who learns
-// and rise round her as she lifts too, the screen flashes white, and both settle back as the music
-// returns.
+// The Blaze tablet's lesson: the music fades, the ground shakes and the screen
+// takes on a warm tint as the tablet lifts, blinking and shooting sparks up;
+// red sparks circle in to the one who learns and rise round her as she lifts
+// too, the screen flashes white, and both settle back as the music returns.
 void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
 {
     ACTOR       *tablet  = fdActorGetById(tabletId);
@@ -2242,7 +2361,8 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
     Sint32       i;
     Uint16       noMotion;
     const Uint8 *script;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
+    // touches.
     Sint32       unused[3];
 
     script = LessonAdeptRiseScript;
@@ -2298,8 +2418,10 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
     sySynch(30);
     for (i = 0; i != LEARN_SPARKS; i++)
     {
-        spark = scFieldActorCreate(
-            SPRITE_PARTICLE, learner->x.fixed, learner->y.fixed, learner->z.fixed);
+        spark = scFieldActorCreate(SPRITE_PARTICLE,
+                                   learner->x.fixed,
+                                   learner->y.fixed,
+                                   learner->z.fixed);
         fdScriptPlaySound(SE_SPARKS);
         spark->circleAngle  = (syRandom() & 0x7fff) + DEGtoANG(180);
         spark->circleTurn   = (((i & 1) << 1) - 1) << ((syRandom() & 3) + 9);
@@ -2307,13 +2429,15 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
         spark->motionFlags  = noMotion;
         spark->sceneWord    = toFIXED(122);
         spark->watchedActor = (FIELD_OBJECT *)learner;
-        spark->stepsLeft    = (LEARN_SPARKS - i) * LEARN_SPARK_INTERVAL + LEARN_SPIRAL_TICKS;
+        spark->stepsLeft =
+            (LEARN_SPARKS - i) * LEARN_SPARK_INTERVAL + LEARN_SPIRAL_TICKS;
         scFieldActorSetSpriteColor(spark, SPRITE_COLOR_RED_TINT);
         scSetActorSpritePriority(spark, 1);
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, OBJ_MODE_SEMI_TRANSPARENT);
-        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->circleAngle, &spark->x.fixed);
+        scFieldVectorAddPolarOffsetFX(
+            spark->sceneWord, spark->circleAngle, &spark->x.fixed);
         fdActorStartScript(spark, MagmaRockInsideCirclingSparkScript);
         if (i == 3)
         {
@@ -2330,10 +2454,11 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
     i = 2;
     do
     {
-        riser                    = scFieldActorCreate(SPRITE_PARTICLE,
-                                   learner->x.fixed,
-                                   learner->y.fixed + i * toFIXED(1) - toFIXED(8),
-                                   learner->z.fixed);
+        riser =
+            scFieldActorCreate(SPRITE_PARTICLE,
+                               learner->x.fixed,
+                               learner->y.fixed + i * toFIXED(1) - toFIXED(8),
+                               learner->z.fixed);
         riser->circleAngle       = syRandom();
         riser->circleTurn        = TRIG_TURN / 32;
         ((ORBIT *)riser)->phase  = i;
@@ -2372,11 +2497,12 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
     sySynch(1);
 }
 
-// Felix reads the Blaze tablet from the south: "Wielder of Flame's strength, Lay your hands upon
-// this stone." The first time, Jenna steps out beside him ("Flame's strength? Hey, that must mean
-// it's finally my turn!"), he nods and steps back, she lays her hands on the tablet and learns
-// Blaze, and after they nod to each other she walks back into the party. Once Blaze is learned,
-// only the inscription is shown.
+// Felix reads the Blaze tablet from the south: "Wielder of Flame's strength,
+// Lay your hands upon this stone." The first time, Jenna steps out beside him
+// ("Flame's strength? Hey, that must mean it's finally my turn!"), he nods and
+// steps back, she lays her hands on the tablet and learns Blaze, and after they
+// nod to each other she walks back into the party. Once Blaze is learned, only
+// the inscription is shown.
 void scMagmaRockInsideReadBlazeTablet(void)
 {
     ACTOR *actor;
@@ -2400,7 +2526,8 @@ void scMagmaRockInsideReadBlazeTablet(void)
         fdActorWalkTo(ACTOR_JENNA, 272, 136);
         scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
         scFieldActorWaitForMoveById(ACTOR_JENNA);
-        fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
+        fdActorFaceDirection(
+            MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
         scFieldScriptWait(10);
         // "Flame's strength? Hey, that must mean it's finally my turn!"
@@ -2408,7 +2535,8 @@ void scMagmaRockInsideReadBlazeTablet(void)
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
         scFieldScriptWait(30);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 256, 152);
-        fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
+        fdActorFaceDirection(
+            MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
         scFieldScriptWait(20);
         fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
         scFieldScriptWait(20);
@@ -2430,7 +2558,8 @@ void scMagmaRockInsideReadBlazeTablet(void)
         scMagmaRockInsideLearnBlaze(ACTOR_BLAZE_TABLET, ACTOR_JENNA);
         fdPartyLearnAbility(JENNA, ABILITY_BLAZE);
         fdScriptSetFlag(FLAG_BLAZE_LEARNED);
-        fdActorFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_JENNA, 0);
+        fdActorFaceEachOther(
+            MainRoutineStateWork.leaderActorId, ACTOR_JENNA, 0);
         scFieldScriptWait(10);
         fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
@@ -2439,17 +2568,21 @@ void scMagmaRockInsideReadBlazeTablet(void)
         fdActorSetAnimation(ACTOR_JENNA, ANIM_WALK);
         actor = fdActorGet(MainRoutineStateWork.leaderActorId);
         if (actor != NULL)
-            fdActorSetDestination(ACTOR_JENNA, actor->x.part[0].integer, actor->z.part[0].integer);
+            fdActorSetDestination(ACTOR_JENNA,
+                                  actor->x.part[0].integer,
+                                  actor->z.part[0].integer);
         scFieldActorWaitForMoveById(ACTOR_JENNA);
         fdActorSetPos(ACTOR_JENNA, 0, 0);
-        fdActorSetMovementType(fdActorGet(ACTOR_BLAZE_TABLET), MOVEMENT_TYPE_TAKE_LEADER_LAYER);
+        fdActorSetMovementType(fdActorGet(ACTOR_BLAZE_TABLET),
+                               MOVEMENT_TYPE_TAKE_LEADER_LAYER);
         fdScriptEnd();
     }
 }
 
-// Felix reads the Blaze tablet from behind, on its north side: the first time he walks round its
-// west side to the front and it is read there (scMagmaRockInsideReadBlazeTablet); once Blaze is
-// learned only its inscription is shown.
+// Felix reads the Blaze tablet from behind, on its north side: the first time
+// he walks round its west side to the front and it is read there
+// (scMagmaRockInsideReadBlazeTablet); once Blaze is learned only its
+// inscription is shown.
 void scMagmaRockInsideReadBlazeTabletFromNorth(void)
 {
     if (fdScriptGetFlag(FLAG_BLAZE_LEARNED))
@@ -2464,43 +2597,50 @@ void scMagmaRockInsideReadBlazeTabletFromNorth(void)
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 248, 107);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 248, 136);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 136);
-        fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
+        fdActorFaceDirection(
+            MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
         scFieldScriptWait(10);
         scMagmaRockInsideReadBlazeTablet();
     }
 }
 
-// Defines a function for reading the Blaze tablet from one side: once Blaze is learned only its
-// inscription shows; before, Felix walks from sideX round to its front, faces it, and reads it.
-#define DEFINE_MAGMA_ROCK_INSIDE_READ_TABLET_FROM(name, sideX)                                     \
-    void name(void)                                                                                \
-    {                                                                                              \
-        if (fdScriptGetFlag(FLAG_BLAZE_LEARNED))                                                   \
-        {                                                                                          \
-            fdScriptStart();                                                                       \
-            scFieldScriptEndLastingPsynergy(0);                                                    \
-            mnMessageShowCentered(MsgBlazeTabletInscription, 1);                                   \
-            fdScriptEnd();                                                                         \
-        }                                                                                          \
-        else                                                                                       \
-        {                                                                                          \
-            fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, sideX, 136);                  \
-            fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 136);                    \
-            fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);             \
-            scFieldScriptWait(10);                                                                 \
-            scMagmaRockInsideReadBlazeTablet();                                                    \
-        }                                                                                          \
+// Defines a function for reading the Blaze tablet from one side: once Blaze is
+// learned only its inscription shows; before, Felix walks from sideX round to
+// its front, faces it, and reads it.
+#define DEFINE_MAGMA_ROCK_INSIDE_READ_TABLET_FROM(name, sideX)                 \
+    void name(void)                                                            \
+    {                                                                          \
+        if (fdScriptGetFlag(FLAG_BLAZE_LEARNED))                               \
+        {                                                                      \
+            fdScriptStart();                                                   \
+            scFieldScriptEndLastingPsynergy(0);                                \
+            mnMessageShowCentered(MsgBlazeTabletInscription, 1);               \
+            fdScriptEnd();                                                     \
+        }                                                                      \
+        else                                                                   \
+        {                                                                      \
+            fdActorWalkToAndWait(                                              \
+                MainRoutineStateWork.leaderActorId, sideX, 136);               \
+            fdActorWalkToAndWait(                                              \
+                MainRoutineStateWork.leaderActorId, 264, 136);                 \
+            fdActorFaceDirection(                                              \
+                MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);          \
+            scFieldScriptWait(10);                                             \
+            scMagmaRockInsideReadBlazeTablet();                                \
+        }                                                                      \
     }
 
-// Felix reads the Blaze tablet from its east side: the first time he steps round to the front and
-// it is read there (scMagmaRockInsideReadBlazeTablet); once Blaze is learned only its inscription
-// is shown.
-DEFINE_MAGMA_ROCK_INSIDE_READ_TABLET_FROM(MagmaRockInsideReadBlazeTabletFromEast, 280)
+// Felix reads the Blaze tablet from its east side: the first time he steps
+// round to the front and it is read there (scMagmaRockInsideReadBlazeTablet);
+// once Blaze is learned only its inscription is shown.
+DEFINE_MAGMA_ROCK_INSIDE_READ_TABLET_FROM(
+    MagmaRockInsideReadBlazeTabletFromEast, 280)
 
-// Felix reads the Blaze tablet from its west side: the first time he steps round to the front and
-// it is read there (scMagmaRockInsideReadBlazeTablet); once Blaze is learned only its inscription
-// is shown.
-DEFINE_MAGMA_ROCK_INSIDE_READ_TABLET_FROM(MagmaRockInsideReadBlazeTabletFromWest, 248)
+// Felix reads the Blaze tablet from its west side: the first time he steps
+// round to the front and it is read there (scMagmaRockInsideReadBlazeTablet);
+// once Blaze is learned only its inscription is shown.
+DEFINE_MAGMA_ROCK_INSIDE_READ_TABLET_FROM(
+    MagmaRockInsideReadBlazeTabletFromWest, 248)
 
 extern CUE MagmaRockInsideCues[];
 extern CUE MagmaRockInsideEntranceCues[];
@@ -2535,8 +2675,8 @@ const CUE *scGetCues(void)
     return MagmaRockInsideCues;
 }
 
-// The entrance hall as flooded: its flag set, the metatile at (15, 13) no longer climbable, and its
-// columns and pillar shown standing in the lava.
+// The entrance hall as flooded: its flag set, the metatile at (15, 13) no
+// longer climbable, and its columns and pillar shown standing in the lava.
 void scMagmaRockInsideSetEntranceFlooded(void)
 {
     Sint32 i;
@@ -2548,9 +2688,9 @@ void scMagmaRockInsideSetEntranceFlooded(void)
     fdActorSetAnimation(ACTOR_ENTRANCE_PILLAR, PILLAR_ANIMATION_SUNK);
 }
 
-// Fury's room as flooded: its flag set, the metatiles at (24, 15) and (9, 16) no longer climbable,
-// and its pillar shown standing in the lava; from the cracked pillars' room, only the metatile at
-// (26, 14).
+// Fury's room as flooded: its flag set, the metatiles at (24, 15) and (9, 16)
+// no longer climbable, and its pillar shown standing in the lava; from the
+// cracked pillars' room, only the metatile at (26, 14).
 void scMagmaRockInsideSetFuryFlooded(void)
 {
     fdScriptSetFlag(FLAG_FURY_FLOODED);
@@ -2566,9 +2706,10 @@ void scMagmaRockInsideSetFuryFlooded(void)
     }
 }
 
-// The lower rooms as flooded: their flag set and, in the cracked pillars' room, its eight white
-// platforms afloat in pairs, each pair's second starting across the square from the first, and its
-// three pillars and column shown standing in the lava.
+// The lower rooms as flooded: their flag set and, in the cracked pillars' room,
+// its eight white platforms afloat in pairs, each pair's second starting across
+// the square from the first, and its three pillars and column shown standing in
+// the lava.
 void scMagmaRockInsideSetLowerRoomsFlooded(void)
 {
     fdScriptSetFlag(FLAG_LOWER_ROOMS_FLOODED);
@@ -2576,34 +2717,46 @@ void scMagmaRockInsideSetLowerRoomsFlooded(void)
     {
         Sint32 *script = MagmaRockInsideCrackedPillarsFirstPairPath;
 
-        scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_A, script, FLAG_LOWER_ROOMS_FLOODED);
-        scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_B,
-                                           MagmaRockInsideCrackedPillarsFirstPairPath,
-                                           FLAG_LOWER_ROOMS_FLOODED);
-        scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_C,
-                                           MagmaRockInsideCrackedPillarsSecondPairPath,
-                                           FLAG_LOWER_ROOMS_FLOODED);
-        scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_D,
-                                           MagmaRockInsideCrackedPillarsSecondPairPath,
-                                           FLAG_LOWER_ROOMS_FLOODED);
-        scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_E,
-                                           MagmaRockInsideCrackedPillarsThirdPairPath,
-                                           FLAG_LOWER_ROOMS_FLOODED);
-        scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_F,
-                                           MagmaRockInsideCrackedPillarsThirdPairPath,
-                                           FLAG_LOWER_ROOMS_FLOODED);
-        scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_G,
-                                           MagmaRockInsideCrackedPillarsFourthPairPath,
-                                           FLAG_LOWER_ROOMS_FLOODED);
-        scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_H,
-                                           MagmaRockInsideCrackedPillarsFourthPairPath,
-                                           FLAG_LOWER_ROOMS_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(
+            ACTOR_LAVA_PLATFORM_A, script, FLAG_LOWER_ROOMS_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(
+            ACTOR_LAVA_PLATFORM_B,
+            MagmaRockInsideCrackedPillarsFirstPairPath,
+            FLAG_LOWER_ROOMS_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(
+            ACTOR_LAVA_PLATFORM_C,
+            MagmaRockInsideCrackedPillarsSecondPairPath,
+            FLAG_LOWER_ROOMS_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(
+            ACTOR_LAVA_PLATFORM_D,
+            MagmaRockInsideCrackedPillarsSecondPairPath,
+            FLAG_LOWER_ROOMS_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(
+            ACTOR_LAVA_PLATFORM_E,
+            MagmaRockInsideCrackedPillarsThirdPairPath,
+            FLAG_LOWER_ROOMS_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(
+            ACTOR_LAVA_PLATFORM_F,
+            MagmaRockInsideCrackedPillarsThirdPairPath,
+            FLAG_LOWER_ROOMS_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(
+            ACTOR_LAVA_PLATFORM_G,
+            MagmaRockInsideCrackedPillarsFourthPairPath,
+            FLAG_LOWER_ROOMS_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(
+            ACTOR_LAVA_PLATFORM_H,
+            MagmaRockInsideCrackedPillarsFourthPairPath,
+            FLAG_LOWER_ROOMS_FLOODED);
         if (fdActorGet(ACTOR_LAVA_PLATFORM_B)->scriptCursor == 0)
         {
-            fdActorGet(ACTOR_LAVA_PLATFORM_B)->scriptCursor = PLATFORM_PATH_THIRD_CORNER;
-            fdActorGet(ACTOR_LAVA_PLATFORM_D)->scriptCursor = PLATFORM_PATH_THIRD_CORNER;
-            fdActorGet(ACTOR_LAVA_PLATFORM_F)->scriptCursor = PLATFORM_PATH_THIRD_CORNER;
-            fdActorGet(ACTOR_LAVA_PLATFORM_H)->scriptCursor = PLATFORM_PATH_THIRD_CORNER;
+            fdActorGet(ACTOR_LAVA_PLATFORM_B)->scriptCursor =
+                PLATFORM_PATH_THIRD_CORNER;
+            fdActorGet(ACTOR_LAVA_PLATFORM_D)->scriptCursor =
+                PLATFORM_PATH_THIRD_CORNER;
+            fdActorGet(ACTOR_LAVA_PLATFORM_F)->scriptCursor =
+                PLATFORM_PATH_THIRD_CORNER;
+            fdActorGet(ACTOR_LAVA_PLATFORM_H)->scriptCursor =
+                PLATFORM_PATH_THIRD_CORNER;
         }
         fdActorSetAnimation(ACTOR_PILLAR_A, PILLAR_ANIMATION_SUNK);
         fdActorSetAnimation(ACTOR_PILLAR_B, PILLAR_ANIMATION_SUNK);
@@ -2612,8 +2765,9 @@ void scMagmaRockInsideSetLowerRoomsFlooded(void)
     }
 }
 
-// The entrance hall pillar's update: its drawing order comes from the metatiles under it, except
-// while Felix stands at its height and not in front of it, when it is drawn at the lowest priority.
+// The entrance hall pillar's update: its drawing order comes from the metatiles
+// under it, except while Felix stands at its height and not in front of it,
+// when it is drawn at the lowest priority.
 void scMagmaRockInsideLayerWithLeader(ACTOR *pillar)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
@@ -2628,7 +2782,8 @@ void scMagmaRockInsideLayerWithLeader(ACTOR *pillar)
     flags   = &pillar->priorityFlags;
 
     if (leaderY != y
-        || (Sint16)(FIXEDtoINT(leader->z.fixed)) < (Sint16)(FIXEDtoINT(pillar->z.fixed)))
+        || (Sint16)(FIXEDtoINT(leader->z.fixed))
+               < (Sint16)(FIXEDtoINT(pillar->z.fixed)))
     {
         *flags = ACTOR_PRIORITY_AUTOMATIC;
     }
@@ -2650,15 +2805,16 @@ extern Sint32 MagmaRockInsideLowerRoomsNorthPlatformPath[];
 extern Sint32 MagmaRockInsideLowerRoomsSouthwestPlatformPath[];
 extern Sint32 MagmaRockInsideLowerRoomsSoutheastPlatformPath[];
 
-// Hides the lava's layer (BG2) while the lava is down: it is blended in at weight 0.
-#define HIDE_LAVA()                                                                                \
-    {                                                                                              \
-        REG_BLDALPHA = BLEND_ALPHA(0, 16);                                                         \
-        REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;                    \
+// Hides the lava's layer (BG2) while the lava is down: it is blended in at
+// weight 0.
+#define HIDE_LAVA()                                                             \
+    {                                                                           \
+        REG_BLDALPHA = BLEND_ALPHA(0, 16);                                      \
+        REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL; \
     }
 
-// Stands an unseen marker 20 pixels up on a floor switch, a platform Felix stands on until he
-// presses the switch down (scMagmaRockInsideDrainLava).
+// Stands an unseen marker 20 pixels up on a floor switch, a platform Felix
+// stands on until he presses the switch down (scMagmaRockInsideDrainLava).
 static __inline__ void RaiseSwitchMarker(Sint32 id)
 {
     ACTOR *actor       = fdActorGetById(id);
@@ -2675,8 +2831,9 @@ static __inline__ void SettleActorAt(Sint32 id, Sint32 height)
     fdActorGetById(id)->y.fixed = fdActorGetById(id)->groundHeight = height;
 }
 
-// Sets up the room the party comes into: Felix able to stand on the lava platforms, the room's
-// pillars, statues and switch markers in place, and its lava up or hidden by the flags.
+// Sets up the room the party comes into: Felix able to stand on the lava
+// platforms, the room's pillars, statues and switch markers in place, and its
+// lava up or hidden by the flags.
 Sint32 scInit(void)
 {
     Sint32 i;
@@ -2687,9 +2844,10 @@ Sint32 scInit(void)
     {
         fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
             ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-        scMagmaRockInsideStartLavaPlatform(ACTOR_UPPER_PASSAGES_PLATFORM,
-                                           MagmaRockInsideUpperPassagesPlatformPath,
-                                           FLAG_ENTRANCE_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(
+            ACTOR_UPPER_PASSAGES_PLATFORM,
+            MagmaRockInsideUpperPassagesPlatformPath,
+            FLAG_ENTRANCE_FLOODED);
         if (!fdScriptGetFlag(FLAG_ENTRANCE_FLOODED))
         {
             HIDE_LAVA();
@@ -2701,7 +2859,8 @@ Sint32 scInit(void)
         Sint32 j;
 
         fdEffectStartBlankOverlay(0);
-        fdActorGetById(ACTOR_ENTRANCE_PILLAR)->update = scMagmaRockInsideLayerWithLeader;
+        fdActorGetById(ACTOR_ENTRANCE_PILLAR)->update =
+            scMagmaRockInsideLayerWithLeader;
         for (j = 0; j != ACTOR_COLUMN_F - ACTOR_COLUMN_A + 1; j++)
         {
             {
@@ -2730,34 +2889,42 @@ Sint32 scInit(void)
             fdActorGetById(ACTOR_FURY_PILLAR)->z.fixed = toFIXED(664);
         fdActorPlaceBlocks(MagmaRockInsideFuryPillars);
         fdTightropeInit();
-        fdTightropePlace(0, ACTOR_TIGHTROPE_WEST_POST, ACTOR_TIGHTROPE_EAST_POST);
+        fdTightropePlace(
+            0, ACTOR_TIGHTROPE_WEST_POST, ACTOR_TIGHTROPE_EAST_POST);
         scMagmaRockInsideRaiseActorMetatiles(MagmaRockInsideStatues);
         fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
             ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
         RaiseSwitchMarker(ACTOR_FURY_SWITCH_MARKER);
-        scMagmaRockInsideStartLavaPlatform(
-            ACTOR_WEST_PLATFORM, MagmaRockInsideFuryWestPlatformPath, FLAG_FURY_FLOODED);
-        scMagmaRockInsideStartLavaPlatform(
-            ACTOR_EAST_PLATFORM, MagmaRockInsideFuryEastPlatformPath, FLAG_FURY_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(ACTOR_WEST_PLATFORM,
+                                           MagmaRockInsideFuryWestPlatformPath,
+                                           FLAG_FURY_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(ACTOR_EAST_PLATFORM,
+                                           MagmaRockInsideFuryEastPlatformPath,
+                                           FLAG_FURY_FLOODED);
         if (fdScriptGetFlag(FLAG_FURY_FLOODED))
             scMagmaRockInsideSetFuryFlooded();
         else
             HIDE_LAVA();
     }
-    else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_CRACKED_PILLARS)
+    else if (MainRoutineStateWork.next
+             == SCENE_MAGMA_ROCK_INSIDE_CRACKED_PILLARS)
     {
         fdEffectStartBlankOverlay(0);
         fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
             ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-        scMagmaRockInsideRaiseActorMetatiles(MagmaRockInsideCrackedPillarsStatues);
-        if (MainRoutineStateWork.entrance <= CRACKED_PILLARS_UPPER_HALL_LAST_ENTRANCE)
+        scMagmaRockInsideRaiseActorMetatiles(
+            MagmaRockInsideCrackedPillarsStatues);
+        if (MainRoutineStateWork.entrance
+            <= CRACKED_PILLARS_UPPER_HALL_LAST_ENTRANCE)
         {
-            scMagmaRockInsideStartLavaPlatform(ACTOR_WEST_PLATFORM,
-                                               MagmaRockInsideCrackedPillarsWestPlatformPath,
-                                               FLAG_FURY_FLOODED);
-            scMagmaRockInsideStartLavaPlatform(ACTOR_EAST_PLATFORM,
-                                               MagmaRockInsideCrackedPillarsEastPlatformPath,
-                                               FLAG_FURY_FLOODED);
+            scMagmaRockInsideStartLavaPlatform(
+                ACTOR_WEST_PLATFORM,
+                MagmaRockInsideCrackedPillarsWestPlatformPath,
+                FLAG_FURY_FLOODED);
+            scMagmaRockInsideStartLavaPlatform(
+                ACTOR_EAST_PLATFORM,
+                MagmaRockInsideCrackedPillarsEastPlatformPath,
+                FLAG_FURY_FLOODED);
             if (fdScriptGetFlag(FLAG_FURY_FLOODED))
             {
                 scMagmaRockInsideSetFuryFlooded();
@@ -2770,9 +2937,12 @@ Sint32 scInit(void)
         }
         else
         {
-            fdActorGetById(ACTOR_PILLAR_A)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-            fdActorGetById(ACTOR_PILLAR_B)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-            fdActorGetById(ACTOR_PILLAR_C)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+            fdActorGetById(ACTOR_PILLAR_A)->priorityFlags |=
+                ACTOR_PRIORITY_IGNORES_RISES;
+            fdActorGetById(ACTOR_PILLAR_B)->priorityFlags |=
+                ACTOR_PRIORITY_IGNORES_RISES;
+            fdActorGetById(ACTOR_PILLAR_C)->priorityFlags |=
+                ACTOR_PRIORITY_IGNORES_RISES;
             fdActorSetSpritePriority(ACTOR_PILLAR_A, 3);
             fdActorSetSpritePriority(ACTOR_PILLAR_B, 3);
             fdActorSetSpritePriority(ACTOR_PILLAR_C, 3);
@@ -2784,8 +2954,9 @@ Sint32 scInit(void)
                 fdActorGetById(ACTOR_PILLAR_C)->x.fixed = toFIXED(344);
             fdActorPlaceBlocks(MagmaRockInsideCrackedPillarsPillars);
             SettleActorAt(ACTOR_LOWER_COLUMN, 0);
-            // The platforms ride in and out of view: each keeps its sprite's tiles in VRAM and its
-            // picture composed while off screen, so it shows at once as it comes back.
+            // The platforms ride in and out of view: each keeps its sprite's
+            // tiles in VRAM and its picture composed while off screen, so it
+            // shows at once as it comes back.
             fdActorGetById(ACTOR_LAVA_PLATFORM_A)->retainSpriteCache =
                 ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
             fdActorGetById(ACTOR_LAVA_PLATFORM_B)->retainSpriteCache =
@@ -2802,30 +2973,38 @@ Sint32 scInit(void)
                 ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
             fdActorGetById(ACTOR_LAVA_PLATFORM_H)->retainSpriteCache =
                 ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
-            scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_A,
-                                               MagmaRockInsideCrackedPillarsFirstPairPath,
-                                               FLAG_LOWER_ROOMS_FLOODED);
-            scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_B,
-                                               MagmaRockInsideCrackedPillarsFirstPairPath,
-                                               FLAG_LOWER_ROOMS_FLOODED);
-            scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_C,
-                                               MagmaRockInsideCrackedPillarsSecondPairPath,
-                                               FLAG_LOWER_ROOMS_FLOODED);
-            scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_D,
-                                               MagmaRockInsideCrackedPillarsSecondPairPath,
-                                               FLAG_LOWER_ROOMS_FLOODED);
-            scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_E,
-                                               MagmaRockInsideCrackedPillarsThirdPairPath,
-                                               FLAG_LOWER_ROOMS_FLOODED);
-            scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_F,
-                                               MagmaRockInsideCrackedPillarsThirdPairPath,
-                                               FLAG_LOWER_ROOMS_FLOODED);
-            scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_G,
-                                               MagmaRockInsideCrackedPillarsFourthPairPath,
-                                               FLAG_LOWER_ROOMS_FLOODED);
-            scMagmaRockInsideStartLavaPlatform(ACTOR_LAVA_PLATFORM_H,
-                                               MagmaRockInsideCrackedPillarsFourthPairPath,
-                                               FLAG_LOWER_ROOMS_FLOODED);
+            scMagmaRockInsideStartLavaPlatform(
+                ACTOR_LAVA_PLATFORM_A,
+                MagmaRockInsideCrackedPillarsFirstPairPath,
+                FLAG_LOWER_ROOMS_FLOODED);
+            scMagmaRockInsideStartLavaPlatform(
+                ACTOR_LAVA_PLATFORM_B,
+                MagmaRockInsideCrackedPillarsFirstPairPath,
+                FLAG_LOWER_ROOMS_FLOODED);
+            scMagmaRockInsideStartLavaPlatform(
+                ACTOR_LAVA_PLATFORM_C,
+                MagmaRockInsideCrackedPillarsSecondPairPath,
+                FLAG_LOWER_ROOMS_FLOODED);
+            scMagmaRockInsideStartLavaPlatform(
+                ACTOR_LAVA_PLATFORM_D,
+                MagmaRockInsideCrackedPillarsSecondPairPath,
+                FLAG_LOWER_ROOMS_FLOODED);
+            scMagmaRockInsideStartLavaPlatform(
+                ACTOR_LAVA_PLATFORM_E,
+                MagmaRockInsideCrackedPillarsThirdPairPath,
+                FLAG_LOWER_ROOMS_FLOODED);
+            scMagmaRockInsideStartLavaPlatform(
+                ACTOR_LAVA_PLATFORM_F,
+                MagmaRockInsideCrackedPillarsThirdPairPath,
+                FLAG_LOWER_ROOMS_FLOODED);
+            scMagmaRockInsideStartLavaPlatform(
+                ACTOR_LAVA_PLATFORM_G,
+                MagmaRockInsideCrackedPillarsFourthPairPath,
+                FLAG_LOWER_ROOMS_FLOODED);
+            scMagmaRockInsideStartLavaPlatform(
+                ACTOR_LAVA_PLATFORM_H,
+                MagmaRockInsideCrackedPillarsFourthPairPath,
+                FLAG_LOWER_ROOMS_FLOODED);
             if (fdScriptGetFlag(FLAG_LOWER_ROOMS_FLOODED))
                 scMagmaRockInsideSetLowerRoomsFlooded();
             else
@@ -2865,15 +3044,18 @@ Sint32 scInit(void)
         if (fdScriptGetFlag(FLAG_EAST_PILLAR_PUSHED))
             fdActorSetPos(ACTOR_EAST_PILLAR, 920, 616);
         fdActorPlaceBlocks(MagmaRockInsideLowerRoomsPillars);
-        scMagmaRockInsideStartLavaPlatform(ACTOR_NORTH_PLATFORM,
-                                           MagmaRockInsideLowerRoomsNorthPlatformPath,
-                                           FLAG_LOWER_ROOMS_FLOODED);
-        scMagmaRockInsideStartLavaPlatform(ACTOR_SOUTHWEST_PLATFORM,
-                                           MagmaRockInsideLowerRoomsSouthwestPlatformPath,
-                                           FLAG_LOWER_ROOMS_FLOODED);
-        scMagmaRockInsideStartLavaPlatform(ACTOR_SOUTHEAST_PLATFORM,
-                                           MagmaRockInsideLowerRoomsSoutheastPlatformPath,
-                                           FLAG_LOWER_ROOMS_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(
+            ACTOR_NORTH_PLATFORM,
+            MagmaRockInsideLowerRoomsNorthPlatformPath,
+            FLAG_LOWER_ROOMS_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(
+            ACTOR_SOUTHWEST_PLATFORM,
+            MagmaRockInsideLowerRoomsSouthwestPlatformPath,
+            FLAG_LOWER_ROOMS_FLOODED);
+        scMagmaRockInsideStartLavaPlatform(
+            ACTOR_SOUTHEAST_PLATFORM,
+            MagmaRockInsideLowerRoomsSoutheastPlatformPath,
+            FLAG_LOWER_ROOMS_FLOODED);
         if (fdScriptGetFlag(FLAG_LOWER_ROOMS_FLOODED))
         {
             fdActorSetAnimation(ACTOR_NORTH_PILLAR, PILLAR_ANIMATION_SUNK);
@@ -2912,14 +3094,16 @@ Sint32 scInit(void)
             fdActorSetPos(ACTOR_WEST_TORCH_FLAME, 0, 0);
         if (!fdScriptGetFlag(FLAG_EAST_TORCH_LIT))
             fdActorSetPos(ACTOR_EAST_TORCH_FLAME, 0, 0);
-        if (fdScriptGetFlag(FLAG_WEST_TORCH_LIT) && fdScriptGetFlag(FLAG_EAST_TORCH_LIT))
+        if (fdScriptGetFlag(FLAG_WEST_TORCH_LIT)
+            && fdScriptGetFlag(FLAG_EAST_TORCH_LIT))
         {
             SettleActorAt(ACTOR_BLOCKING_PILLAR, -toFIXED(PILLAR_SINK_DEPTH));
             fdActorSetAnimation(ACTOR_BLOCKING_PILLAR, PILLAR_ANIMATION_SUNK);
         }
         else
         {
-            scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 38, 18, METATILE_BEHAVIOR_WALL << 8);
+            scMapMetatileSetAttributes(
+                MAPGRID_LAYER_GROUND, 38, 18, METATILE_BEHAVIOR_WALL << 8);
         }
         if (fdScriptGetFlag(FLAG_MAGMA_BALL_TAKEN))
             fdActorSetAnimation(ACTOR_EMBER_STONE, 0);
@@ -2957,17 +3141,19 @@ Sint32 scInit(void)
         }
         else
         {
-            scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 7, 21, METATILE_BEHAVIOR_WALL << 8);
+            scMapMetatileSetAttributes(
+                MAPGRID_LAYER_GROUND, 7, 21, METATILE_BEHAVIOR_WALL << 8);
             fdActorSetPos(ACTOR_TORCH_FLAME, 0, 0);
         }
         SettleActorAt(ACTOR_BLAZE_TABLET, toFIXED(16));
-        fdActorSetMovementType(fdActorGetById(ACTOR_BLAZE_TABLET), MOVEMENT_TYPE_TAKE_LEADER_LAYER);
+        fdActorSetMovementType(fdActorGetById(ACTOR_BLAZE_TABLET),
+                               MOVEMENT_TYPE_TAKE_LEADER_LAYER);
     }
     return 0;
 }
 
-// Coming back in from outside, at the summit or by the door from Magma Rock's entrance, the party
-// finds the lava drained from every room.
+// Coming back in from outside, at the summit or by the door from Magma Rock's
+// entrance, the party finds the lava drained from every room.
 Sint32 scPrepareMap(void)
 {
     Sint32 scene    = MainRoutineStateWork.next;
@@ -2978,7 +3164,8 @@ Sint32 scPrepareMap(void)
         if ((scene == SCENE_MAGMA_ROCK_INSIDE_ENTRANCE
              && entrance == MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_SUMMIT)
             || (scene == SCENE_MAGMA_ROCK_INSIDE_EMBER_STONE
-                && entrance == MAGMA_ROCK_INSIDE_EMBER_STONE_FROM_MAGMA_ROCK_ENTRANCE))
+                && entrance
+                       == MAGMA_ROCK_INSIDE_EMBER_STONE_FROM_MAGMA_ROCK_ENTRANCE))
         {
             fdScriptClearFlag(FLAG_ENTRANCE_FLOODED);
             fdScriptClearFlag(FLAG_FURY_FLOODED);
@@ -2990,13 +3177,13 @@ Sint32 scPrepareMap(void)
 
 // The crumbling pillars and floors of Magma Rock's outside follow, unused here.
 
-// On entering, sets each listed pillar from its two flags, then lifts the leader onto the ground
-// under it.
+// On entering, sets each listed pillar from its two flags, then lifts the
+// leader onto the ground under it.
 #include "shared/pillar_restore_raised.c"
 #include "shared/leader_check_crumbling_step.c"
 
-// Unused: a crumbling pillar named in the (actor, flag) table gives way with a shake, rubble and a
-// thump, as on Magma Rock's outside.
+// Unused: a crumbling pillar named in the (actor, flag) table gives way with a
+// shake, rubble and a thump, as on Magma Rock's outside.
 UNUSED void scMagmaRockInsideCrumblePillar(const void *data, Sint32 id)
 {
     const TRAP_ENTRY *entry = data;
@@ -3042,8 +3229,9 @@ UNUSED void scMagmaRockInsideCrumblePillar(const void *data, Sint32 id)
 #include "shared/pillar_restore.c"
 #include "shared/actor_take_place_of.c"
 
-// Unused: stepping onto a crumbling floor, as on Magma Rock's outside: the first time it shakes and
-// cracks, the second time it gives way with the leader.
+// Unused: stepping onto a crumbling floor, as on Magma Rock's outside: the
+// first time it shakes and cracks, the second time it gives way with the
+// leader.
 UNUSED void scMagmaRockInsideStepOnTrap(const Uint16 *table)
 {
     ACTOR *leader;
@@ -3081,15 +3269,19 @@ UNUSED void scMagmaRockInsideStepOnTrap(const Uint16 *table)
                 scActorTakePlaceOf(partner, trap);
                 sySynch(1);
                 fdScriptPlaySound(SE_CHEST_CLOSE);
-                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED), SPRITE_COLOR_WHITE);
+                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED),
+                                           SPRITE_COLOR_WHITE);
                 sySynch(2);
                 fdActorSelectAnimation(partner, 0);
                 fdActorCopyGraphics(id, ACTOR_FIRST_PLACED + 1);
-                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED), SPRITE_COLOR_NORMAL);
+                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED),
+                                           SPRITE_COLOR_NORMAL);
                 sySynch(2);
-                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED), SPRITE_COLOR_WHITE);
+                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED),
+                                           SPRITE_COLOR_WHITE);
                 sySynch(4);
-                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED), SPRITE_COLOR_NORMAL);
+                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED),
+                                           SPRITE_COLOR_NORMAL);
                 scDustScatter(0);
                 scActorTakePlaceOf(trap, partner);
                 sySynch(1);
@@ -3152,27 +3344,32 @@ void scMagmaRockInsideSpawnDustRing(void)
     sharedSprite = 0;
     for (i = 0; i <= DUST_RING_PUFFS; i++)
     {
-        effect = (FIELD_EFFECT *)scFieldActorCreate(
-            SPRITE_DUST_CLOUD, leader->x.fixed, leader->y.fixed, leader->z.fixed);
+        effect = (FIELD_EFFECT *)scFieldActorCreate(SPRITE_DUST_CLOUD,
+                                                    leader->x.fixed,
+                                                    leader->y.fixed,
+                                                    leader->z.fixed);
         if (effect != NULL)
         {
-            sharedSprite           = fdSpriteShareVRAMCacheEntry(effect->sprite, sharedSprite);
+            sharedSprite =
+                fdSpriteShareVRAMCacheEntry(effect->sprite, sharedSprite);
             effect->motionFlags    = 0;
             effect->collisionFlags = 0;
             fdActorSetSpriteFlags(effect, 0);
             fdActorSelectAnimation(effect, 2);
             fdActorStartScript(effect, DustBurstScript);
-            effect->velocity.x        = syCos(i * FACING_STEP);
-            effect->velocity.y        = 0;
-            effect->velocity.z        = sySin(i * FACING_STEP);
-            effect->velocity.x       += effect->velocity.x >> 1;
-            effect->velocity.x       += syRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
-            effect->velocity.z       += syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
-            effect->spin              = syRandomBelow(4096) - TRIG_TURN / 32;
-            effect->scaleRateX        = 0;
-            effect->scaleRateY        = 0;
-            effect->update            = scEffectAdvanceMotionAtLeaderPriority;
-            effect->sprite->priority  = ((FIELD_SPR *)leader->sprite)->priority;
+            effect->velocity.x  = syCos(i * FACING_STEP);
+            effect->velocity.y  = 0;
+            effect->velocity.z  = sySin(i * FACING_STEP);
+            effect->velocity.x += effect->velocity.x >> 1;
+            effect->velocity.x +=
+                syRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
+            effect->velocity.z +=
+                syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
+            effect->spin             = syRandomBelow(4096) - TRIG_TURN / 32;
+            effect->scaleRateX       = 0;
+            effect->scaleRateY       = 0;
+            effect->update           = scEffectAdvanceMotionAtLeaderPriority;
+            effect->sprite->priority = ((FIELD_SPR *)leader->sprite)->priority;
         }
     }
 }
@@ -3181,8 +3378,8 @@ void scMagmaRockInsideSpawnDustRing(void)
 #include "shared/leader_set_metatile_shape.c"
 #include "shared/particle_update_falling.c"
 
-// Spawns count rocks around (x, y, z), each pushed out at a random angle and thrown up and out
-// along it.
+// Spawns count rocks around (x, y, z), each pushed out at a random angle and
+// thrown up and out along it.
 void scMagmaRockInsideDropRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
 {
     ROCK_STATE *state;
@@ -3198,18 +3395,20 @@ void scMagmaRockInsideDropRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
         rock->pos[0] = x;
         rock->pos[1] = y;
         rock->pos[2] = z;
-        scFieldVectorAddPolarOffsetFX((syRandom() << 3) + toFIXED(8), angle, rock->pos);
+        scFieldVectorAddPolarOffsetFX(
+            (syRandom() << 3) + toFIXED(8), angle, rock->pos);
         rock->velocity[0] = 0;
         rock->velocity[1] = toFIXED(5);
         rock->velocity[2] = 0;
-        scFieldVectorAddPolarOffsetFX((syRandom() << 1) + toFIXED(2), angle, rock->velocity);
+        scFieldVectorAddPolarOffsetFX(
+            (syRandom() << 1) + toFIXED(2), angle, rock->velocity);
         state->next++;
         state->next &= ROCK_COUNT - 1;
     }
 }
 
-// Starts the falling rocks: loads their picture, prepares 64 small sprites and adds the event that
-// draws them.
+// Starts the falling rocks: loads their picture, prepares 64 small sprites and
+// adds the event that draws them.
 void scMagmaRockInsideStartFallingRocks(void)
 {
     ROCK_STATE *state = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_STATE));
@@ -3219,7 +3418,8 @@ void scMagmaRockInsideStartFallingRocks(void)
     ROCK       *rock;
     EFFECT_SPR *sprite;
 
-    scMagmaRockInsideDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FALLING_ROCK), state);
+    scMagmaRockInsideDecompressTaggedLZ(
+        syResourceGetTableEntry(RESOURCE_FALLING_ROCK), state);
     entry           = syVRAMCacheFindFreeEntry();
     tile            = mnVRAMLoad(entry, sizeof(state->tiles), state);
     state->tileBase = tile;
@@ -3914,12 +4114,18 @@ CUE MagmaRockInsideEntranceCues[] = {
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_SUMMIT, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_SUMMIT},
-    {CUE_STEP, METATILE_FLOOR_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideDrainLava)},
+    {CUE_STEP,
+     METATILE_FLOOR_SWITCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideDrainLava)},
     {TALK_CUE_FACING(FACING_NORTH),
      ACTOR_FIRE19, CONDITION_ALWAYS,
      SCRIPT_REF(scMagmaRockInsideMeetDjinni)},
-    {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideFinishPushingPillar)},
+    {CUE_PUSH,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
+    {CUE_PUSHED,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideFinishPushingPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_ENTRANCE_PILLAR, FLAG_ENTRANCE_PILLAR_PUSHED,
      SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
@@ -3973,13 +4179,21 @@ CUE MagmaRockInsideFuryCues[] = {
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTH, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTH},
-    {CUE_STEP, METATILE_FLOOR_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideDrainLava)},
+    {CUE_STEP,
+     METATILE_FLOOR_SWITCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideDrainLava)},
     {STEP_CUE_WALKING,
      METATILE_LAVA_EDGE, CONDITION_ALWAYS,
      SCRIPT_REF(scMagmaRockInsideLeapOverLava)},
-    {CUE_TALK, ACTOR_FURY, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideFightFury)},
-    {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideFinishPushingPillar)},
+    {CUE_TALK,
+     ACTOR_FURY, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideFightFury)},
+    {CUE_PUSH,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
+    {CUE_PUSHED,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideFinishPushingPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_FURY_PILLAR, FLAG_FURY_PILLAR_PUSHED,
      SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
@@ -4034,8 +4248,8 @@ CUE MagmaRockInsideCrackedPillarsCues[] = {
      MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_WEST, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_WEST},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST},
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST,
+     CONDITION_ALWAYS, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST},
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_A, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_A},
@@ -4057,8 +4271,12 @@ CUE MagmaRockInsideCrackedPillarsCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_WEST),
      METATILE_LAVA_EDGE_WEST, CONDITION_ALWAYS,
      SCRIPT_REF(scMagmaRockInsideLeapOverLava)},
-    {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideFinishPushingPillar)},
+    {CUE_PUSH,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
+    {CUE_PUSHED,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideFinishPushingPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_PILLAR_A, FLAG_PILLAR_A_PUSHED,
      SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
@@ -4148,12 +4366,18 @@ CUE MagmaRockInsideChainsCues[] = {
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_CHAINS_SOUTH_TO_NORTH_EAST, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_CHAINS_SOUTH_TO_NORTH_EAST},
-    {CUE_STEP, METATILE_FLOOR_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideDrainLava)},
+    {CUE_STEP,
+     METATILE_FLOOR_SWITCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideDrainLava)},
     {CUE_STEP,
      METATILE_SECOND_FLOOR_SWITCH, CONDITION_ALWAYS,
      SCRIPT_REF(scMagmaRockInsideDrainLava)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_HANGING_CHAIN_A, CONDITION_ALWAYS, 0},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_HANGING_CHAIN_B, CONDITION_ALWAYS, 0},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
+     ACTOR_HANGING_CHAIN_A, CONDITION_ALWAYS,
+     0},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
+     ACTOR_HANGING_CHAIN_B, CONDITION_ALWAYS,
+     0},
     {CUE_TABLE_END},
 };
 
@@ -4163,8 +4387,8 @@ CUE MagmaRockInsideLowerRoomsCues[] = {
      MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST},
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST,
+     CONDITION_ALWAYS, MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST},
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_NORTHWEST, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_NORTHWEST},
@@ -4219,8 +4443,12 @@ CUE MagmaRockInsideLowerRoomsCues[] = {
     {STEP_CUE_WALKING,
      METATILE_LAVA_EDGE, IF_FLAG_SET(FLAG_LOWER_ROOMS_FLOODED),
      SCRIPT_REF(scMagmaRockInsideLeapOverLava)},
-    {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideFinishPushingPillar)},
+    {CUE_PUSH,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
+    {CUE_PUSHED,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideFinishPushingPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_NORTH_PILLAR, FLAG_NORTH_PILLAR_PUSHED,
      SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
@@ -4277,8 +4505,12 @@ CUE MagmaRockInsideEmberStoneCues[] = {
     {CUE_EXAMINE,
      METATILE_EMBER_STONE, FLAG_MAGMA_BALL_TAKEN,
      SCRIPT_REF(scMagmaRockInsideExamineEmberStone)},
-    {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideFinishPushingPillar)},
+    {CUE_PUSH,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
+    {CUE_PUSHED,
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMagmaRockInsideFinishPushingPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_LEDGE_PILLAR, FLAG_LEDGE_PILLAR_PUSHED,
      SCRIPT_REF(scMagmaRockInsideStartPushingPillar)},
@@ -4327,8 +4559,8 @@ CUE MagmaRockInsideEmberStoneCues[] = {
     {CUE_TABLE_END},
 };
 
-// The metatile the leader last stopped on, x in the high half and z in the low, or -1 for none
-// (scMagmaRockInsideTrackStepMetatile).
+// The metatile the leader last stopped on, x in the high half and z in the low,
+// or -1 for none (scMagmaRockInsideTrackStepMetatile).
 Sint32 MagmaRockInsideLastStepMetatile  = -1;
 
 // The cues of the Blaze tablet's room.

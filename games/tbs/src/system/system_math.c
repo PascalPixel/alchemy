@@ -1,7 +1,8 @@
 // Random numbers, angles and square roots. Part of system.c.
 
-// Advances the game's random number generator (the C library's classic linear congruential one),
-// stores the new seed and returns its bits 8 to 23, 0 to 65535.
+// Advances the game's random number generator (the C library's classic linear
+// congruential one), stores the new seed and returns its bits 8 to 23, 0 to
+// 65535.
 Uint32 syRandom(void)
 {
     enum
@@ -16,8 +17,8 @@ Uint32 syRandom(void)
     return (Uint16)(value >> 8);
 }
 
-// Moves the point `pos` by `radius` in direction `angle` on the ground plane: x by the cosine, z by
-// the sine.
+// Moves the point `pos` by `radius` in direction `angle` on the ground plane: x
+// by the cosine, z by the sine.
 void syVectorAddPolarOffset(FIXED radius, ANGLE angle, POINT pos)
 {
     FIXED *coordinate  = pos;
@@ -27,16 +28,16 @@ void syVectorAddPolarOffset(FIXED radius, ANGLE angle, POINT pos)
     *coordinate += syMulFX(radius, sySin(angle));
 }
 
-// The entries of MathTanTable in a quarter turn, which syAtan searches, the angle between
-// neighbouring entries, and the tangent of the last one searched, in 8.8, beyond which syAtan gives
-// a quarter turn.
+// The entries of MathTanTable in a quarter turn, which syAtan searches, the
+// angle between neighbouring entries, and the tangent of the last one searched,
+// in 8.8, beyond which syAtan gives a quarter turn.
 #define ATAN_ENTRIES     256
 #define ATAN_ENTRY_ANGLE (DEGtoANG(90) / ATAN_ENTRIES)
 #define ATAN_RATIO_MAX   64362
 
-// Returns the angle of the vector (x, y), from 0 to TRIG_TURN - 1, measured from the y axis: 0
-// along +y, a quarter turn along +x; (0, 0) gives 0. It binary-searches the tangent table to
-// ATAN_ENTRY_ANGLE.
+// Returns the angle of the vector (x, y), from 0 to TRIG_TURN - 1, measured
+// from the y axis: 0 along +y, a quarter turn along +x; (0, 0) gives 0. It
+// binary-searches the tangent table to ATAN_ENTRY_ANGLE.
 ANGLE syAtan(FIXED x, FIXED y)
 {
     const Uint16 *table;
@@ -44,8 +45,8 @@ ANGLE syAtan(FIXED x, FIXED y)
     Sint32        ratio;
     Sint32        result;
 
-    // Handle axes without dividing by zero; the quadrant correction below supplies the half-turn
-    // for a vector along -y.
+    // Handle axes without dividing by zero; the quadrant correction below
+    // supplies the half-turn for a vector along -y.
     if (x == 0)
     {
         result = 0;
@@ -65,14 +66,15 @@ ANGLE syAtan(FIXED x, FIXED y)
             value = -value;
 
         ratio  = (value << 8) / ratio;
-        // Beyond the last entry's tangent, use the quarter-turn limit instead of the largest angle
-        // the eight search bits can represent.
+        // Beyond the last entry's tangent, use the quarter-turn limit instead
+        // of the largest angle the eight search bits can represent.
         result = DEGtoANG(90);
         if (ratio <= ATAN_RATIO_MAX)
         {
-            // Eight comparisons halve the entries searched each time. Each decides one bit of the
-            // entry's index, from the highest down, and so of the angle, from an eighth of a turn
-            // down to ATAN_ENTRY_ANGLE.
+            // Eight comparisons halve the entries searched each time. Each
+            // decides one bit of the entry's index, from the highest down, and
+            // so of the angle, from an eighth of a turn down to
+            // ATAN_ENTRY_ANGLE.
             table   = &MathTanTable[ATAN_ENTRIES / 2 - 1];
             result  = 0;
 
@@ -143,8 +145,8 @@ ANGLE syAtan(FIXED x, FIXED y)
 // The bits of a 32-bit value's square root.
 #define ROOT_BITS 16
 
-// Returns the integer square root of `value`, rounded down, a bit at a time; a negative `value`
-// gives 0. Reached through the stub table.
+// Returns the integer square root of `value`, rounded down, a bit at a time; a
+// negative `value` gives 0. Reached through the stub table.
 Sint32 sySquart(Sint32 value)
 {
     Sint32 trial;
@@ -167,8 +169,8 @@ Sint32 sySquart(Sint32 value)
     return result;
 }
 
-// Square root of a 16.16 fixed-point value, in 16.16. The square root of the raw value is the
-// result in 8.8, so the low eight bits are always 0.
+// Square root of a 16.16 fixed-point value, in 16.16. The square root of the
+// raw value is the result in 8.8, so the low eight bits are always 0.
 FIXED sySquartFX(FIXED value)
 {
     return sySquartIWRAM(value) << 8;

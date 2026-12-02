@@ -1,59 +1,67 @@
-// Altmiller Cave, north of Tolbi, where the party finds Babi while all of Tolbi searches for him
-// during Colosso (babi_palace.c). Its six scenes share this overlay and the area name Altmiller
-// Cave. In the order the party goes through them:
+// Altmiller Cave, north of Tolbi, where the party finds Babi while all of Tolbi
+// searches for him during Colosso (babi_palace.c). Its six scenes share this
+// overlay and the area name Altmiller Cave. In the order the party goes through
+// them:
 //
 // - The winding passage in from the cave mouth (`AltmillerCaveEntrance`). It
 //   grows darker in steps as the party walks in, until only a circle of
-// light around them is bright. At its end a hole leads into a small chamber, where a torch burns
-// beside the doorway down.
+// light around them is bright. At its end a hole leads into a small chamber,
+// where a torch burns beside the doorway down.
 // - The big dark room below (`AltmillerCaveBabi`). Near its middle an old man
 //   lies on the floor, seen only as a white outline: the invisible Babi
 //   (scAltmillerCaveMeetInvisibleBabi). He asks the party to fetch his
-// draught from the bottom of the cave and tells them the order of the five rocks' colors. The chest
-// on the room's east side is a Mimic.
+// draught from the bottom of the cave and tells them the order of the five
+// rocks' colors. The chest on the room's east side is a Mimic.
 // - Two dark rooms with a chest each: the Vial (`AltmillerCaveVialChest`)
 //   and, further down, the Cookie (`AltmillerCaveCookieChest`).
 // - Between them, a lit hall with a brick floor (`AltmillerCaveSquall`):
 //   three fallen columns to push, a puddle Frost turns into an ice pillar
-// to stop them, Squall, a Jupiter Djinni, in the north-west corner, and a stone pillar on a ledge
-// to push into the pit before the way on.
+// to stop them, Squall, a Jupiter Djinni, in the north-west corner, and a stone
+// pillar on a ledge to push into the pit before the way on.
 // - The lit rooms at the bottom (`AltmillerCaveDraught`): a hall of three more
 //   fallen columns, the room of the five rocks (scAltmillerCaveTurnRock),
 // and behind the wall the rocks open, the Mystic Draught's chest on a stone
 //       table.
 //
-// Back in Babi's room with the draught, the party watches him drink it and appear, and two men from
-// Tolbi come to take him home (scAltmillerCaveRestoreBabiAndInviteParty). Saving him
-// (FLAG_BABI_SAVED) is the story flag the rest of Tolbi waits on. Everything else the cave
-// remembers is kept in scene temp flags and SceneLocalState, so the puzzles start over on every
-// ordinary arrival.
+// Back in Babi's room with the draught, the party watches him drink it and
+// appear, and two men from Tolbi come to take him home
+// (scAltmillerCaveRestoreBabiAndInviteParty). Saving him (FLAG_BABI_SAVED) is
+// the story flag the rest of Tolbi waits on. Everything else the cave remembers
+// is kept in scene temp flags and SceneLocalState, so the puzzles start over on
+// every ordinary arrival.
 //
-// The rooms share one entrance table and one exit table, and the other getters choose by
-// MainRoutineStateWork.next. scInit sends an entry from outside the cave (entrance 0) to the room's
-// first entrance, darkens the dark rooms and puts back what the party has done.
+// The rooms share one entrance table and one exit table, and the other getters
+// choose by MainRoutineStateWork.next. scInit sends an entry from outside the
+// cave (entrance 0) to the room's first entrance, darkens the dark rooms and
+// puts back what the party has done.
 //
-// The darkness is BG1 laid over the rest (ALTMILLER_CAVE_DARKNESS_BLEND), and the light around the
-// party is a display window, an ellipse around the leader inside which the layers are drawn
-// differently (scAltmillerCaveInitDarkness). In the dark rooms BG1 covers everything outside the
-// light, so the room is black there but for the glow of the torches on its walls, and inside it BG1
+// The darkness is BG1 laid over the rest (ALTMILLER_CAVE_DARKNESS_BLEND), and
+// the light around the party is a display window, an ellipse around the leader
+// inside which the layers are drawn differently (scAltmillerCaveInitDarkness).
+// In the dark rooms BG1 covers everything outside the light, so the room is
+// black there but for the glow of the torches on its walls, and inside it BG1
 // only dims the ground.
 //
-// The passage in darkens by steps instead (FLAG_ALTMILLER_CAVE_DARKENS_BY_STEPS). Six kinds of
-// metatile along it each set a darkness level, kept in the cave's state: at the mouth the passage
-// is fully lit, and five lines further in each make everything outside the light a little dimmer
-// (scAltmillerCaveApplyFadeBlend). Where one level meets the next a metatile of each lies side by
-// side, so the level is always that of the last metatile stepped on, whichever way the party walks.
+// The passage in darkens by steps instead
+// (FLAG_ALTMILLER_CAVE_DARKENS_BY_STEPS). Six kinds of metatile along it each
+// set a darkness level, kept in the cave's state: at the mouth the passage is
+// fully lit, and five lines further in each make everything outside the light a
+// little dimmer (scAltmillerCaveApplyFadeBlend). Where one level meets the next
+// a metatile of each lies side by side, so the level is always that of the last
+// metatile stepped on, whichever way the party walks.
 //
 // Reveal lights the passage in while it lasts and shows the rocks' colors
 // (scAltmillerCaveStartReveal, scAltmillerCaveEndReveal).
 //
-// The rock puzzle keeps the rounds matched, its state and the light at the top in the cave's state.
-// Turning the leftmost rock and then the rightmost brings out a ring of five lights above the
-// rocks. The ring spins (scAltmillerCaveSpinLights, an event) and stops with one light at the top.
-// Turning that light's rock spins it on to a different light. A wrong rock puts the lights away.
-// The third match bursts the wall behind the rocks open (scAltmillerCaveReleaseWallBurst). Coming
-// up to the rocks from the hall of fallen columns (ALTMILLER_CAVE_DRAUGHT_ROCKS_FROM_PILLAR_CAVE)
-// starts the puzzle over.
+// The rock puzzle keeps the rounds matched, its state and the light at the top
+// in the cave's state. Turning the leftmost rock and then the rightmost brings
+// out a ring of five lights above the rocks. The ring spins
+// (scAltmillerCaveSpinLights, an event) and stops with one light at the top.
+// Turning that light's rock spins it on to a different light. A wrong rock puts
+// the lights away. The third match bursts the wall behind the rocks open
+// (scAltmillerCaveReleaseWallBurst). Coming up to the rocks from the hall of
+// fallen columns (ALTMILLER_CAVE_DRAUGHT_ROCKS_FROM_PILLAR_CAVE) starts the
+// puzzle over.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -90,22 +98,27 @@ extern CUE                 AltmillerCaveSquallCues[];
 extern CUE                 AltmillerCaveCookieChestCues[];
 extern CUE                 AltmillerCaveDraughtCues[];
 
-// The actors of Babi's room: Babi while invisible and once seen, and the two men from Tolbi who
-// come looking for him. Garet, Ivan and Mia are placed first, in their own party slots.
+// The actors of Babi's room: Babi while invisible and once seen, and the two
+// men from Tolbi who come looking for him. Garet, Ivan and Mia are placed
+// first, in their own party slots.
 enum
 {
-    // Babi while invisible (SPRITE_INVISIBLE_BABI), seen only as a white outline lying on the floor
-    // near the middle of his room.
-    ACTOR_INVISIBLE_BABI = ACTOR_FIRST_PLACED,
-    // SPRITE_BABI, the same old man once he has drunk the draught.
-    ACTOR_BABI,
-    // Their sprite is a helmeted soldier carrying a torch (SPRITE_SOLDIER_WITH_TORCH).
-    ACTOR_FIRST_SOLDIER,
+    ACTOR_INVISIBLE_BABI = ACTOR_FIRST_PLACED, // Babi while invisible
+                                               // (SPRITE_INVISIBLE_BABI), seen
+                                               // only as a white outline lying
+                                               // on the floor near the middle
+                                               // of his room.
+    ACTOR_BABI,                                // SPRITE_BABI, the same old man
+                                               // once he has drunk the draught.
+    ACTOR_FIRST_SOLDIER,                       // Their sprite is a helmeted
+                                               // soldier carrying a torch
+                                               // (SPRITE_SOLDIER_WITH_TORCH).
     ACTOR_SECOND_SOLDIER
 };
 
-// Squall's hall and the hall at the bottom place first the three fallen columns the party pushes.
-// Squall's hall then places its puddle, the stone pillar on the ledge and Squall, a Jupiter Djinni.
+// Squall's hall and the hall at the bottom place first the three fallen columns
+// the party pushes. Squall's hall then places its puddle, the stone pillar on
+// the ledge and Squall, a Jupiter Djinni.
 enum
 {
     ACTOR_FIRST_FALLEN_COLUMN = ACTOR_FIRST_PLACED,
@@ -114,8 +127,8 @@ enum
     ACTOR_SQUALL
 };
 
-// The rock room, after the hall's three fallen columns: the five colored lights and the five rocks,
-// each in Babi's order, the rocks left to right.
+// The rock room, after the hall's three fallen columns: the five colored lights
+// and the five rocks, each in Babi's order, the rocks left to right.
 enum
 {
     ACTOR_FIRST_LIGHT = ACTOR_FIRST_FALLEN_COLUMN + 3,
@@ -138,8 +151,9 @@ enum
     LIGHT_COUNT = 5
 };
 
-// The colour mode that draws a light or a rock in each of Babi's five colors, a shuffle or tint of
-// the sprite's own colours, and greyscale for a rock while Reveal is off.
+// The colour mode that draws a light or a rock in each of Babi's five colors, a
+// shuffle or tint of the sprite's own colours, and greyscale for a rock while
+// Reveal is off.
 enum
 {
     COLOR_BLUE   = SPRITE_COLOR_GRB,
@@ -153,94 +167,143 @@ enum
 // The scene temp flags the cave keeps.
 enum
 {
-    // The room is dark. It is set on entry everywhere but Squall's hall and the lit rooms at the
-    // bottom.
-    FLAG_ALTMILLER_CAVE_DARK             = FLAG_SCENE_TEMP(0x00),
-    // The passage in from the cave mouth darkens by steps as the party walks in.
-    FLAG_ALTMILLER_CAVE_DARKENS_BY_STEPS = FLAG_SCENE_TEMP(0x01),
-    // Frost has turned the puddle in Squall's hall into an ice pillar.
-    FLAG_ALTMILLER_CAVE_PUDDLE_FROZEN    = FLAG_SCENE_TEMP(0x11),
-    // The stone pillar in Squall's hall has dropped into the pit before the way on. Only the first
-    // patch on keeps it: the pit's metatile is then filled again when the party comes back, though
-    // the pillar is drawn back on its ledge either way.
-    FLAG_ALTMILLER_CAVE_PILLAR_IN_PLACE  = FLAG_SCENE_TEMP(0x12)
+    FLAG_ALTMILLER_CAVE_DARK = FLAG_SCENE_TEMP(0x00), // The room is dark. It is
+                                                      // set on entry everywhere
+                                                      // but Squall's hall and
+                                                      // the lit rooms at the
+                                                      // bottom.
+    FLAG_ALTMILLER_CAVE_DARKENS_BY_STEPS =
+        FLAG_SCENE_TEMP(0x01),                        // The passage in from
+                                                      // the cave mouth
+                                                      // darkens by steps as
+                                                      // the party walks in.
+    FLAG_ALTMILLER_CAVE_PUDDLE_FROZEN =
+        FLAG_SCENE_TEMP(0x11),                        // Frost has turned the
+                                                      // puddle in
+    // Squall's hall
+    // into an ice
+    // pillar.
+    // The stone pillar in Squall's hall has dropped into the pit before the way
+    // on. Only the first patch on keeps it: the pit's metatile is then filled
+    // again when the party comes back, though the pillar is drawn back on its
+    // ledge either way.
+    FLAG_ALTMILLER_CAVE_PILLAR_IN_PLACE = FLAG_SCENE_TEMP(0x12)
 };
 
-// The metatile behaviors the rooms' cue tables answer, besides their exits, whose metatiles carry
-// the exit's own number. Each is a metatile of the map named here.
+// The metatile behaviors the rooms' cue tables answer, besides their exits,
+// whose metatiles carry the exit's own number. Each is a metatile of the map
+// named here.
 typedef enum ALTMILLER_CAVE_CUE_METATILE
 {
-    // The passage in: the first bend north of the cave mouth, on the mouth's side, metatiles (27,
-    // 19) to (27, 21). The passage is fully lit.
-    METATILE_BEHAVIOR_ALTMILLER_CAVE_FULL_LIGHT           = 60,
-    // Each further line across the passage, on its far side: the first bend (metatiles (28, 19) and
-    // (28, 20)) and the way north (metatile (26, 10)).
-    METATILE_BEHAVIOR_ALTMILLER_CAVE_DARKNESS_1           = 61,
-    // North up the passage (metatile (26, 9)), and where it turns west along the north wall
-    // (metatiles (18, 4) and (18, 5)).
-    METATILE_BEHAVIOR_ALTMILLER_CAVE_DARKNESS_2           = 62,
-    // Along the north wall (metatiles (17, 4) and (17, 5)), and where the passage turns south in
-    // the north-west (metatiles (7, 8) and (7, 9)).
-    METATILE_BEHAVIOR_ALTMILLER_CAVE_DARKNESS_3           = 63,
-    // The north-west turn (metatiles (6, 8) and (6, 9)), and down the west side (metatiles (7, 20)
-    // to (9, 20)).
-    METATILE_BEHAVIOR_ALTMILLER_CAVE_DARKNESS_4           = 64,
-    // The last stretch before the hole into the torch-lit chamber, metatiles (8, 21) to (10, 21).
-    METATILE_BEHAVIOR_ALTMILLER_CAVE_DARKNESS_5           = 65,
-    // Babi's room: the floor just west of where he lies, on the way to the stairs down, metatiles
-    // (11, 9) to (13, 9).
-    METATILE_BEHAVIOR_ALTMILLER_CAVE_BESIDE_BABI          = 19,
-    // The floor of the fallen columns: in Squall's hall metatiles (19, 11) to (26, 19), and in the
-    // hall at the bottom metatiles (23, 24) to (27, 32).
-    METATILE_BEHAVIOR_ALTMILLER_CAVE_DRAUGHT_COLUMN_FLOOR = 70,
+    METATILE_BEHAVIOR_ALTMILLER_CAVE_FULL_LIGHT  = 60, // The passage in: the
+                                                       // first bend north of
+                                                       // the cave mouth, on the
+                                                       // mouth's side,
+                                                       // metatiles (27, 19) to
+                                                       // (27, 21). The passage
+                                                       // is fully lit.
+    METATILE_BEHAVIOR_ALTMILLER_CAVE_DARKNESS_1  = 61, // Each further line
+                                                       // across the passage, on
+                                                       // its far side: the
+                                                       // first bend (metatiles
+                                                       // (28, 19) and (28, 20))
+                                                       // and the way north
+                                                       // (metatile (26, 10)).
+    METATILE_BEHAVIOR_ALTMILLER_CAVE_DARKNESS_2  = 62, // North up the passage
+                                                       // (metatile (26, 9)),
+                                                       // and where it turns
+                                                       // west along the north
+                                                       // wall (metatiles (18,
+                                                       // 4) and (18, 5)).
+    METATILE_BEHAVIOR_ALTMILLER_CAVE_DARKNESS_3  = 63, // Along the north wall
+                                                       // (metatiles (17, 4) and
+                                                       // (17, 5)), and where
+                                                       // the passage turns
+                                                       // south in the
+                                                       // north-west (metatiles
+                                                       // (7, 8) and (7, 9)).
+    METATILE_BEHAVIOR_ALTMILLER_CAVE_DARKNESS_4  = 64, // The north-west turn
+                                                       // (metatiles (6, 8) and
+                                                       // (6, 9)), and down the
+                                                       // west side (metatiles
+                                                       // (7, 20) to (9, 20)).
+    METATILE_BEHAVIOR_ALTMILLER_CAVE_DARKNESS_5  = 65, // The last stretch
+                                                       // before the hole into
+                                                       // the torch-lit chamber,
+                                                       // metatiles (8, 21) to
+                                                       // (10, 21).
+    METATILE_BEHAVIOR_ALTMILLER_CAVE_BESIDE_BABI = 19, // Babi's room: the floor
+                                                       // just west of where he
+                                                       // lies, on the way to
+                                                       // the stairs down,
+                                                       // metatiles (11, 9) to
+                                                       // (13, 9).
+    METATILE_BEHAVIOR_ALTMILLER_CAVE_DRAUGHT_COLUMN_FLOOR = 70, // The floor of
+                                                                // the fallen
+                                                                // columns: in
+                                                                // Squall's hall
+                                                                // metatiles
+                                                                // (19, 11) to
+                                                                // (26, 19), and
+                                                                // in the hall
+                                                                // at the bottom
+                                                                // metatiles
+                                                                // (23, 24) to
+                                                                // (27, 32).
     METATILE_BEHAVIOR_ALTMILLER_CAVE_SQUALL_COLUMN_FLOOR  = 71,
-    // Squall's hall: the four metatiles around the puddle at (23, 17), north, east, south and west
-    // of it.
+    // Squall's hall: the four metatiles around the puddle at (23, 17), north,
+    // east, south and west of it.
     METATILE_BEHAVIOR_ALTMILLER_CAVE_NORTH_OF_PUDDLE      = 72,
     METATILE_BEHAVIOR_ALTMILLER_CAVE_EAST_OF_PUDDLE       = 73,
     METATILE_BEHAVIOR_ALTMILLER_CAVE_SOUTH_OF_PUDDLE      = 74,
     METATILE_BEHAVIOR_ALTMILLER_CAVE_WEST_OF_PUDDLE       = 75,
-    // Squall's hall: the ledge just west of the stone pillar, metatile (28, 20).
-    METATILE_BEHAVIOR_ALTMILLER_CAVE_WEST_OF_PILLAR       = 77,
-    // The chest in each room that has one: the Mimic in Babi's room (metatile (28, 36)), the Vial
-    // (metatile (25, 13)), the Cookie (metatile (12, 8)) and the Mystic Draught on its table
-    // (metatile (11, 7)).
-    METATILE_BEHAVIOR_ALTMILLER_CAVE_CHEST                = 100
+    METATILE_BEHAVIOR_ALTMILLER_CAVE_WEST_OF_PILLAR = 77, // Squall's hall: the
+                                                          // ledge just west of
+                                                          // the stone pillar,
+                                                          // metatile (28, 20).
+    // The chest in each room that has one: the Mimic in Babi's room (metatile
+    // (28, 36)), the Vial (metatile (25, 13)), the Cookie (metatile (12, 8))
+    // and the Mystic Draught on its table (metatile (11, 7)).
+    METATILE_BEHAVIOR_ALTMILLER_CAVE_CHEST          = 100
 } ALTMILLER_CAVE_CUE_METATILE;
 
 // The darkness: BG1 blended over every layer, at the weights
 
 // BLEND_ALPHA gives each level.
-#define ALTMILLER_CAVE_DARKNESS_BLEND (BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL)
+#define ALTMILLER_CAVE_DARKNESS_BLEND                                          \
+    (BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL)
 // A dark room's weights, which the passage's levels do not use.
-#define ALTMILLER_CAVE_DARK_ALPHA     BLEND_ALPHA(4, 12)
+#define ALTMILLER_CAVE_DARK_ALPHA  BLEND_ALPHA(4, 12)
 
-// The light around the party is a window, an ellipse a little taller than wide around the leader
-// (WINDOW_TRANSITION_LEADER_LOW); the transition's progress sets its size, 5 pixels to each side of
-// the leader for each step. The light's progress: 25 pixels to each side of the leader.
-#define ALTMILLER_CAVE_LIGHT_STEPS    5
+// The light around the party is a window, an ellipse a little taller than wide
+// around the leader (WINDOW_TRANSITION_LEADER_LOW); the transition's progress
+// sets its size, 5 pixels to each side of the leader for each step. The light's
+// progress: 25 pixels to each side of the leader.
+#define ALTMILLER_CAVE_LIGHT_STEPS 5
 // The light's progress once Babi is found: wide enough to fill the screen.
-#define ALTMILLER_CAVE_LIGHT_FULL     32
-// Inside the light where the passage darkens by steps: every layer but BG1, with no blend, so the
-// party's surroundings show at full brightness.
-#define ALTMILLER_CAVE_STEPS_LIGHT_WININ                                                           \
-    (WININ_WIN0_BG0 | WININ_WIN0_BG2 | WININ_WIN0_BG3 | WININ_WIN0_OBJ | WININ_WIN1_BG0            \
-     | WININ_WIN1_BG2 | WININ_WIN1_BG3 | WININ_WIN1_OBJ)
+#define ALTMILLER_CAVE_LIGHT_FULL  32
+// Inside the light where the passage darkens by steps: every layer but BG1,
+// with no blend, so the party's surroundings show at full brightness.
+#define ALTMILLER_CAVE_STEPS_LIGHT_WININ                                       \
+    (WININ_WIN0_BG0 | WININ_WIN0_BG2 | WININ_WIN0_BG3 | WININ_WIN0_OBJ         \
+     | WININ_WIN1_BG0 | WININ_WIN1_BG2 | WININ_WIN1_BG3 | WININ_WIN1_OBJ)
 // Outside that light: everything, blended to the step's darkness.
 #define ALTMILLER_CAVE_STEPS_LIGHT_WINOUT WINOUT_WIN01_ALL
-// Inside the light of an evenly dark room: everything, blended at ALTMILLER_CAVE_DARK_ALPHA.
+// Inside the light of an evenly dark room: everything, blended at
+// ALTMILLER_CAVE_DARK_ALPHA.
 #define ALTMILLER_CAVE_DARK_LIGHT_WININ   (WININ_WIN0_ALL | WININ_WIN1_ALL)
 // Outside it: every layer with no blend, so BG1 covers the room.
-#define ALTMILLER_CAVE_DARK_LIGHT_WINOUT                                                           \
-    (WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ)
-// Outside the light once Babi is found: everything, blended, so the whole room brightens as BG1
-// fades.
+#define ALTMILLER_CAVE_DARK_LIGHT_WINOUT                                       \
+    (WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3 \
+     | WINOUT_WIN01_OBJ)
+// Outside the light once Babi is found: everything, blended, so the whole room
+// brightens as BG1 fades.
 #define ALTMILLER_CAVE_BRIGHTENING_WINOUT (WINOUT_WIN01_ALL | WINOUT_WINOBJ_ALL)
 
 static void scAltmillerCaveReleaseWallBurst(void);
 
-// The ring of five lights above the rocks as it spins to its next light. Angles are 16-bit turns,
-// and the light at the top is the chosen one.
+// The ring of five lights above the rocks as it spins to its next light. Angles
+// are 16-bit turns, and the light at the top is the chosen one.
 typedef struct LIGHT_WHEEL
 {
     Sint16 phase;  // WHEEL_SPEEDING_UP to WHEEL_STOPPED
@@ -251,8 +314,8 @@ typedef struct LIGHT_WHEEL
     Uint16 travel; // How far the ring has turned since its last click
 } LIGHT_WHEEL;
 
-// The ring speeds up, coasts half a second, slows down, then stops with the chosen light at the
-// top.
+// The ring speeds up, coasts half a second, slows down, then stops with the
+// chosen light at the top.
 enum
 {
     WHEEL_SPEEDING_UP,
@@ -262,9 +325,9 @@ enum
     WHEEL_STOPPED = 99
 };
 
-// The ring's speeds, in angle a tick. It speeds up by WHEEL_SPEED_STEP a tick to WHEEL_TOP_SPEED
-// and slows by half a step a tick to WHEEL_LOW_SPEED, then stops on the chosen light once it is
-// within a tick's turn of the top.
+// The ring's speeds, in angle a tick. It speeds up by WHEEL_SPEED_STEP a tick
+// to WHEEL_TOP_SPEED and slows by half a step a tick to WHEEL_LOW_SPEED, then
+// stops on the chosen light once it is within a tick's turn of the top.
 enum
 {
     WHEEL_SPEED_STEP = TRIG_TURN / 4096,
@@ -278,7 +341,8 @@ enum
     WALL_BURST_PIECES = 24
 };
 
-// The cave's own state, bytes of SceneLocalState: the rock puzzle and the passage's darkness.
+// The cave's own state, bytes of SceneLocalState: the rock puzzle and the
+// passage's darkness.
 enum
 {
     CAVE_ROUNDS_MATCHED = 0, // the rounds of lights matched, up to three
@@ -301,8 +365,8 @@ typedef struct ROCK_PUZZLE_STATE
 // The rock puzzle's bytes in the cave's state.
 #define ROCK_PUZZLE ((ROCK_PUZZLE_STATE *)&CAVE_STATE(CAVE_PUZZLE))
 
-// The puzzle's states. The leftmost rock is turned, then the rightmost, which shows the lights.
-// After three lights matched the wall opens.
+// The puzzle's states. The leftmost rock is turned, then the rightmost, which
+// shows the lights. After three lights matched the wall opens.
 enum
 {
     PUZZLE_START,
@@ -316,8 +380,8 @@ LIGHT_WHEEL AltmillerCaveLightWheelState __attribute__((nocommon)) ALIGNED(4);
 
 #include "shared/pushed_actor.c"
 
-// Talking to Squall, the Jupiter Djinni in the north-west corner of the hall of fallen columns,
-// starts a battle with it.
+// Talking to Squall, the Jupiter Djinni in the north-west corner of the hall of
+// fallen columns, starts a battle with it.
 static void scAltmillerCaveStartDjinnBattle(void)
 {
     fdRequestDjinnBattle(ACTOR_SQUALL, DJINNI_SQUALL);
@@ -358,9 +422,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return AltmillerCaveActorPlacementsOther;
 }
 
-// Darkens the passage in to its current level: everything outside the light around the party is
-// drawn at its full brightness at level 0, and two sixteenths dimmer at each level after, down to
-// six sixteenths at level 5.
+// Darkens the passage in to its current level: everything outside the light
+// around the party is drawn at its full brightness at level 0, and two
+// sixteenths dimmer at each level after, down to six sixteenths at level 5.
 static void scAltmillerCaveApplyFadeBlend(void)
 {
     Sint8 level = CAVE_SIGNED_STATE(CAVE_DARKNESS);
@@ -392,7 +456,8 @@ static void scAltmillerCaveApplyFadeBlend(void)
     }
 }
 
-// Keeps the passage's darkness level, and shows it unless Reveal is lighting the passage.
+// Keeps the passage's darkness level, and shows it unless Reveal is lighting
+// the passage.
 static void scAltmillerCaveSetFadeLevel(Sint32 level)
 {
     FIELD_STATE *state        = FieldStateWork;
@@ -404,52 +469,57 @@ static void scAltmillerCaveSetFadeLevel(Sint32 level)
     }
 }
 
-// Walking back toward the cave mouth past the first bend north of it (metatiles (27, 19) to (27,
-// 21)) lifts the darkness: the passage is as bright as at the mouth again.
+// Walking back toward the cave mouth past the first bend north of it (metatiles
+// (27, 19) to (27, 21)) lifts the darkness: the passage is as bright as at the
+// mouth again.
 static void scAltmillerCaveDarkenToLevel0(void)
 {
     scAltmillerCaveSetFadeLevel(0);
 }
 
-// Everything outside the light around the party grows a little darker as Isaac walks on east from
-// the first bend north of the cave mouth (metatiles (28, 19) and (28, 20)), or comes back down the
-// passage from the north (metatile (26, 10)).
+// Everything outside the light around the party grows a little darker as Isaac
+// walks on east from the first bend north of the cave mouth (metatiles (28, 19)
+// and (28, 20)), or comes back down the passage from the north (metatile (26,
+// 10)).
 static void scAltmillerCaveDarkenToLevel1(void)
 {
     scAltmillerCaveSetFadeLevel(1);
 }
 
-// The passage grows darker again as Isaac walks on north up it (metatile (26, 9)), or comes back
-// east along the north wall (metatiles (18, 4) and (18, 5)).
+// The passage grows darker again as Isaac walks on north up it (metatile (26,
+// 9)), or comes back east along the north wall (metatiles (18, 4) and (18, 5)).
 static void scAltmillerCaveDarkenToLevel2(void)
 {
     scAltmillerCaveSetFadeLevel(2);
 }
 
-// The passage grows darker again as Isaac walks on west along the cave's north wall (metatiles (17,
-// 4) and (17, 5)), or comes back from the north-west turn (metatiles (7, 8) and (7, 9)).
+// The passage grows darker again as Isaac walks on west along the cave's north
+// wall (metatiles (17,
+// 4) and (17, 5)), or comes back from the north-west turn (metatiles (7, 8) and
+//    (7, 9)).
 static void scAltmillerCaveDarkenToLevel3(void)
 {
     scAltmillerCaveSetFadeLevel(3);
 }
 
-// The passage grows darker again as Isaac turns south at its north-west end (metatiles (6, 8) and
-// (6, 9)), or comes back up the west side (metatiles (7, 20) to (9, 20)).
+// The passage grows darker again as Isaac turns south at its north-west end
+// (metatiles (6, 8) and (6, 9)), or comes back up the west side (metatiles (7,
+// 20) to (9, 20)).
 static void scAltmillerCaveDarkenToLevel4(void)
 {
     scAltmillerCaveSetFadeLevel(4);
 }
 
-// The passage is at its darkest, only the light around the party bright, as Isaac walks down the
-// west side into the last stretch before the small torch-lit chamber (metatiles (8, 21) to (10,
-// 21)).
+// The passage is at its darkest, only the light around the party bright, as
+// Isaac walks down the west side into the last stretch before the small
+// torch-lit chamber (metatiles (8, 21) to (10, 21)).
 static void scAltmillerCaveDarkenToLevel5(void)
 {
     scAltmillerCaveSetFadeLevel(5);
 }
 
-// Darkens the room on entry, with the light around the party. The passage in darkens by its levels,
-// the other dark rooms evenly, black outside the light.
+// Darkens the room on entry, with the light around the party. The passage in
+// darkens by its levels, the other dark rooms evenly, black outside the light.
 static void scAltmillerCaveInitDarkness(void)
 {
     FIELD_STATE             *fieldState = FieldStateWork;
@@ -474,9 +544,10 @@ static void scAltmillerCaveInitDarkness(void)
     IO_WRITE16(ALTMILLER_CAVE_DARK_ALPHA, &REG_BLDALPHA);
 }
 
-// Casting Reveal in the passage in lights the whole passage while Reveal lasts, and in the rock
-// room at the bottom of the cave shows each of the five rocks in its color. The rocks are blue,
-// green, white, yellow and red from the left, the order Babi gives.
+// Casting Reveal in the passage in lights the whole passage while Reveal lasts,
+// and in the rock room at the bottom of the cave shows each of the five rocks
+// in its color. The rocks are blue, green, white, yellow and red from the left,
+// the order Babi gives.
 static void scAltmillerCaveStartReveal(void)
 {
     if (MainRoutineStateWork.next == SCENE_ALTMILLER_CAVE_ENTRANCE)
@@ -493,11 +564,12 @@ static void scAltmillerCaveStartReveal(void)
     }
 }
 
-// When Reveal wears off, a dark room goes dark again around the light, and the five rocks in the
-// rock room turn back to plain grey.
+// When Reveal wears off, a dark room goes dark again around the light, and the
+// five rocks in the rock room turn back to plain grey.
 static void scAltmillerCaveEndReveal(void)
 {
-    FIELD_EFFECT_STATE *effectState = (FIELD_EFFECT_STATE *)FieldEffectStateWork;
+    FIELD_EFFECT_STATE *effectState =
+        (FIELD_EFFECT_STATE *)FieldEffectStateWork;
 
     if (gmFlagGet(FLAG_ALTMILLER_CAVE_DARK) != 0)
     {
@@ -515,9 +587,9 @@ static void scAltmillerCaveEndReveal(void)
     }
 }
 
-// Casting Retreat in the dark rooms of the cave first turns Isaac to face the screen, then lets the
-// spell carry the party out. Retreat plays on a copy of him made after the turn, and the leader
-// himself stops updating.
+// Casting Retreat in the dark rooms of the cave first turns Isaac to face the
+// screen, then lets the spell carry the party out. Retreat plays on a copy of
+// him made after the turn, and the leader himself stops updating.
 static void scAltmillerCaveStartRetreat(void)
 {
     FIELD_EFFECT_STATE *effectState;
@@ -529,24 +601,28 @@ static void scAltmillerCaveStartRetreat(void)
     fdActorFaceDirection(effectState->casterId, FACING_SOUTH, 0);
     fdActorSetSpriteColorMode(original, SPRITE_COLOR_NORMAL);
     fdScriptWait(20);
-    replacement = scFieldActorCreate(0, original->x.fixed, original->y.fixed, original->z.fixed);
+    replacement = scFieldActorCreate(
+        0, original->x.fixed, original->y.fixed, original->z.fixed);
     if (replacement != NULL)
     {
-        syDMAXCopy(original, replacement, DMA_COPY_WORDS(sizeof(ACTOR) / 4), REG_DMA3);
+        syDMAXCopy(
+            original, replacement, DMA_COPY_WORDS(sizeof(ACTOR) / 4), REG_DMA3);
         original->update            = 0;
         effectState->caster         = replacement;
         original->spriteStorageKind = 0;
     }
 }
 
-// Once the stone pillar on the ledge in Squall's hall has been pushed east over the edge, with Move
-// or by hand, it drops into the pit below (metatile (30, 20)), and its top fills the gap so the
-// party can cross to the way on. Pushed anywhere else, nothing more happens.
+// Once the stone pillar on the ledge in Squall's hall has been pushed east over
+// the edge, with Move or by hand, it drops into the pit below (metatile (30,
+// 20)), and its top fills the gap so the party can cross to the way on. Pushed
+// anywhere else, nothing more happens.
 static void scAltmillerCaveDropPillarIntoPit(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SQUALL_ROOM_PILLAR);
 
-    if (FIELD_METATILE(actor->x.fixed) == 30 && FIELD_METATILE(actor->z.fixed) == 20)
+    if (FIELD_METATILE(actor->x.fixed) == 30
+        && FIELD_METATILE(actor->z.fixed) == 20)
     {
         actor->motionFlags   = ACTOR_FALLS;
         actor->groundHeight  = 0;
@@ -558,21 +634,22 @@ static void scAltmillerCaveDropPillarIntoPit(void)
     }
 }
 
-// Walking east into the stone pillar on the ledge in Squall's hall, from metatile (28, 20), pushes
-// it a metatile and over the edge into the pit.
+// Walking east into the stone pillar on the ledge in Squall's hall, from
+// metatile (28, 20), pushes it a metatile and over the edge into the pit.
 static void scAltmillerCavePushPillar(void)
 {
     scPushedActorAdvancePair();
     scAltmillerCaveDropPillarIntoPit();
 }
 
-// Before Frost is cast on the puddle in Squall's hall, the game checks whether anything stands on
-// it. If so, nothing freezes.
+// Before Frost is cast on the puddle in Squall's hall, the game checks whether
+// anything stands on it. If so, nothing freezes.
 static void scAltmillerCaveCheckPuddleCovered(void)
 {
-    FIELD_EFFECT_STATE *effectState = (FIELD_EFFECT_STATE *)FieldEffectStateWork;
-    ACTOR              *target      = fdActorGet(ACTOR_SQUALL_ROOM_PUDDLE);
-    FIELD_POS           pos;
+    FIELD_EFFECT_STATE *effectState =
+        (FIELD_EFFECT_STATE *)FieldEffectStateWork;
+    ACTOR    *target = fdActorGet(ACTOR_SQUALL_ROOM_PUDDLE);
+    FIELD_POS pos;
 
     pos.x = target->x.fixed;
     pos.y = target->y.fixed;
@@ -584,15 +661,16 @@ static void scAltmillerCaveCheckPuddleCovered(void)
     }
 }
 
-// Frost on the puddle in Squall's hall (metatile (23, 17)) turns it into a pillar of ice. A fallen
-// column pushed toward it stops against it, which is how the party wedges the columns out of the
-// way to reach Squall. The puddle's metatile becomes a wall, copied from a spare metatile of the
-// map.
+// Frost on the puddle in Squall's hall (metatile (23, 17)) turns it into a
+// pillar of ice. A fallen column pushed toward it stops against it, which is
+// how the party wedges the columns out of the way to reach Squall. The puddle's
+// metatile becomes a wall, copied from a spare metatile of the map.
 static void scAltmillerCaveFreezePuddle(void)
 {
-    FIELD_EFFECT_STATE *effectState = (FIELD_EFFECT_STATE *)FieldEffectStateWork;
-    ACTOR              *puddle      = fdActorGet(ACTOR_SQUALL_ROOM_PUDDLE);
-    Sint32              blocked;
+    FIELD_EFFECT_STATE *effectState =
+        (FIELD_EFFECT_STATE *)FieldEffectStateWork;
+    ACTOR *puddle = fdActorGet(ACTOR_SQUALL_ROOM_PUDDLE);
+    Sint32 blocked;
 
     blocked = effectState->leaveTarget;
     if (blocked == 0)
@@ -609,9 +687,9 @@ static void scAltmillerCaveFreezePuddle(void)
     }
 }
 
-// Pushing against the puddle in Squall's hall from any side (metatiles (23, 16), (24, 17), (23, 18)
-// and (22, 17)) makes Isaac hop over it, if the ground two metatiles on is clear. Once the puddle
-// is frozen he can no longer hop it.
+// Pushing against the puddle in Squall's hall from any side (metatiles (23,
+// 16), (24, 17), (23, 18) and (22, 17)) makes Isaac hop over it, if the ground
+// two metatiles on is clear. Once the puddle is frozen he can no longer hop it.
 static void scAltmillerCaveHopOverPuddle(void)
 {
     ACTOR *actor       = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -646,8 +724,9 @@ static void scAltmillerCaveHopOverPuddle(void)
         actor->velocityY     = toFIXED(4);
         actor->motionFlags  &= ACTOR_JUMP_KEEPS_MOTION;
         fdActorSetSpriteFlags(actor, 0);
-        fdActorMoveToAndWait(
-            ACTOR_PARTY_LEADER, components[0].part[0].integer, components[2].part[0].integer);
+        fdActorMoveToAndWait(ACTOR_PARTY_LEADER,
+                             components[0].part[0].integer,
+                             components[2].part[0].integer);
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
         fdActorSetSpriteFlags(actor, SPRITE_FLAG_SHADOW);
         actor->motionFlags = motionFlags;
@@ -657,7 +736,8 @@ static void scAltmillerCaveHopOverPuddle(void)
 
 #include "shared/pushed_actor_push.c"
 
-// Update function of the light at the top of the stopped ring. It pulses through four sizes.
+// Update function of the light at the top of the stopped ring. It pulses
+// through four sizes.
 static void scAltmillerCavePulseLight(ACTOR *light)
 {
     Sint32 scale  = AltmillerCavePulseScales[(light->timer >> 2) & 3];
@@ -668,8 +748,10 @@ static void scAltmillerCavePulseLight(ACTOR *light)
     light->timer &= 15;
 }
 
-// Puts a light on the ring, radius pixels from its center above the rocks, at the given angle.
-static void scAltmillerCavePlaceLight(Sint32 actorId, Sint32 radius, Sint32 angle)
+// Puts a light on the ring, radius pixels from its center above the rocks, at
+// the given angle.
+static void
+scAltmillerCavePlaceLight(Sint32 actorId, Sint32 radius, Sint32 angle)
 {
     FIXED  centreX      = toFIXED(504);
     FIXED  centreHeight = toFIXED(24);
@@ -736,10 +818,11 @@ static void scAltmillerCaveSpinLights(void)
 
         if (fromTop > -WHEEL_LOW_SPEED && fromTop < WHEEL_LOW_SPEED)
         {
-            wheel->angle                                        = chosenAngle + DEGtoANG(90);
-            wheel->phase                                        = WHEEL_STOPPED;
-            wheel->speed                                        = 0;
-            fdActorGet(ACTOR_FIRST_LIGHT + chosenLight)->update = scAltmillerCavePulseLight;
+            wheel->angle = chosenAngle + DEGtoANG(90);
+            wheel->phase = WHEEL_STOPPED;
+            wheel->speed = 0;
+            fdActorGet(ACTOR_FIRST_LIGHT + chosenLight)->update =
+                scAltmillerCavePulseLight;
         }
     }
     else if (phase == WHEEL_STOPPED)
@@ -760,11 +843,13 @@ static void scAltmillerCaveSpinLights(void)
     AltmillerCaveLightWheel->ticks++;
 }
 
-// Pressing A at one of the five rocks in the rock room at the bottom of the cave turns it: "Isaac
-// rotated the rock." A chime says it was the right rock and an error sound the wrong one. The
-// leftmost and then the rightmost bring out the ring of five lights on the wall above the middle
-// rock; after that, the rock of the light at the top spins the ring on, and the third such match
-// makes the ground shake, the ring spiral into nothing and the wall behind the rocks burst open.
+// Pressing A at one of the five rocks in the rock room at the bottom of the
+// cave turns it: "Isaac rotated the rock." A chime says it was the right rock
+// and an error sound the wrong one. The leftmost and then the rightmost bring
+// out the ring of five lights on the wall above the middle rock; after that,
+// the rock of the light at the top spins the ring on, and the third such match
+// makes the ground shake, the ring spiral into nothing and the wall behind the
+// rocks burst open.
 static void scAltmillerCaveTurnRock(Sint32 rock)
 {
     Uint8       *puzzle;
@@ -826,7 +911,8 @@ static void scAltmillerCaveTurnRock(Sint32 rock)
             angle = AltmillerCaveLightWheel->angle;
             for (i = 0; i < LIGHT_COUNT; i++)
             {
-                scAltmillerCavePlaceLight(ACTOR_FIRST_LIGHT + i, toFIXED(24), angle);
+                scAltmillerCavePlaceLight(
+                    ACTOR_FIRST_LIGHT + i, toFIXED(24), angle);
                 sySoundPlay(SE_LIGHT_APPEAR);
                 actor         = fdActorGet(ACTOR_FIRST_LIGHT + i);
                 actor->scaleX = 0;
@@ -904,8 +990,8 @@ static void scAltmillerCaveTurnRock(Sint32 rock)
         }
         else
         {
-            // The third light matched: the ground shakes, the ring spirals in to nothing, and the
-            // wall bursts.
+            // The third light matched: the ground shakes, the ring spirals in
+            // to nothing, and the wall bursts.
             *puzzle = PUZZLE_SOLVED;
             while (AltmillerCaveLightWheel->phase != WHEEL_SLOWING)
             {
@@ -927,7 +1013,8 @@ static void scAltmillerCaveTurnRock(Sint32 rock)
                     actor          = fdActorGet(ACTOR_FIRST_LIGHT + i);
                     actor->scaleX -= toFIXED(1) / 4096;
                     actor->scaleY -= toFIXED(1) / 4096;
-                    scAltmillerCavePlaceLight(ACTOR_FIRST_LIGHT + i, radius, angle);
+                    scAltmillerCavePlaceLight(
+                        ACTOR_FIRST_LIGHT + i, radius, angle);
                     angle -= DEGtoANG(72);
                 }
                 radius -= toFIXED(1) / 5;
@@ -954,10 +1041,11 @@ static inline void scAltmillerCaveFacePartyNorth(void)
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 0);
 }
 
-// Talking to the invisible Babi in his room, or reading his mind, once the party has the Mystic
-// Draught: he drinks it and appears. Ivan reads his mind and learns who he is, Lord Babi of Tolbi.
-// Two men from Tolbi arrive with torches to take him home, and he asks the party to enter Colosso's
-// finals. They decide whether to.
+// Talking to the invisible Babi in his room, or reading his mind, once the
+// party has the Mystic Draught: he drinks it and appears. Ivan reads his mind
+// and learns who he is, Lord Babi of Tolbi. Two men from Tolbi arrive with
+// torches to take him home, and he asks the party to enter Colosso's finals.
+// They decide whether to.
 static void scAltmillerCaveRestoreBabiAndInviteParty(void)
 {
     SCREEN_TRANSITION_STATE *state;
@@ -1139,8 +1227,8 @@ static void scAltmillerCaveRestoreBabiAndInviteParty(void)
     fdActorWalkByAndWait(ACTOR_IVAN, 0, -48);
     fdActorFaceDirection(ACTOR_IVAN, FACING_WEST, 0);
     fdScriptWait(40);
-    // Ivan reads Babi's mind: he is Babi, the ruler of Tolbi, and hid by the power of an ancient
-    // civilization.
+    // Ivan reads Babi's mind: he is Babi, the ruler of Tolbi, and hid by the
+    // power of an ancient civilization.
     fdPsynergyLoadResources(ABILITY_MIND_READ, 1);
     fdPsynergySetupActorPair(ACTOR_IVAN, ACTOR_BABI);
     fdPsynergyStartCast();
@@ -1308,8 +1396,8 @@ static void scAltmillerCaveRestoreBabiAndInviteParty(void)
     fdScriptOpenMessage(ACTOR_BABI, 0);
     fdScriptSetMessageId(MsgAltmillerBabi);
     fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0);
-    // The room brightens as two men from Tolbi arrive: "Babi!" The light widens to fill the screen
-    // and the darkness (BG1) fades out.
+    // The room brightens as two men from Tolbi arrive: "Babi!" The light widens
+    // to fill the screen and the darkness (BG1) fades out.
     state        = ScreenTransitionStateWork;
     state->value = ALTMILLER_CAVE_LIGHT_FULL;
     for (eva = 0, evb = BLEND_WEIGHT_MAX; eva <= BLEND_WEIGHT_MAX; eva++, evb--)
@@ -1652,8 +1740,8 @@ static void scAltmillerCaveRestoreBabiAndInviteParty(void)
     fdActorSetPos(ACTOR_FIRST_SOLDIER, 0, 0);
     fdActorSetPos(ACTOR_SECOND_SOLDIER, 0, 0);
     fdScriptWait(20);
-    // With Babi gone the darkness returns: BG1 fades back in, then the light shrinks around the
-    // party again.
+    // With Babi gone the darkness returns: BG1 fades back in, then the light
+    // shrinks around the party again.
     for (eva = 0, evb = BLEND_WEIGHT_MAX; eva <= BLEND_WEIGHT_MAX; eva++, evb--)
     {
         IO_WRITE16(ALTMILLER_CAVE_DARKNESS_BLEND, &REG_BLDCNT);
@@ -1799,9 +1887,10 @@ static void scAltmillerCaveRestoreBabiAndInviteParty(void)
     fdScriptEnd();
 }
 
-// Talking to the white outline lying on the floor near the middle of Babi's room, or reading its
-// mind with Mind Read, the first time: the invisible Babi, too weak to move, asks the party to
-// bring his draught from deep in the cave and tells them the order of the rocks' colors.
+// Talking to the white outline lying on the floor near the middle of Babi's
+// room, or reading its mind with Mind Read, the first time: the invisible Babi,
+// too weak to move, asks the party to bring his draught from deep in the cave
+// and tells them the order of the rocks' colors.
 static void scAltmillerCaveMeetInvisibleBabi(void)
 {
     ACTOR *leader;
@@ -1835,7 +1924,8 @@ static void scAltmillerCaveMeetInvisibleBabi(void)
     // "Wrapped in Psynergetic light... Who could it be?"
     fdScriptShowMessage(ACTOR_MIA, 0);
     fdScriptWait(10);
-    fdActorShowEmote(ACTOR_INVISIBLE_BABI, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorShowEmote(
+        ACTOR_INVISIBLE_BABI, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     // "You know about Psynergy? And you can see me?"
     fdScriptShowMessage(ACTOR_INVISIBLE_BABI, 0);
     fdScriptWait(10);
@@ -1846,7 +1936,8 @@ static void scAltmillerCaveMeetInvisibleBabi(void)
     // "Come on, mister! Don't hide-show yourself!"
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdScriptWait(10);
-    fdActorSetAttachedEffect(ACTOR_INVISIBLE_BABI, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_INVISIBLE_BABI,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorRunRepeatedMotion(ACTOR_INVISIBLE_BABI, 2);
     fdScriptWait(30);
     // "Even if I wanted to show myself... As you can see, I cannot..."
@@ -1859,7 +1950,8 @@ static void scAltmillerCaveMeetInvisibleBabi(void)
     // "What do you mean, 'as you can see'? You're invisible!"
     fdScriptShowMessage(ACTOR_IVAN, 0);
     fdScriptWait(10);
-    fdActorShowEmote(ACTOR_INVISIBLE_BABI, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorShowEmote(
+        ACTOR_INVISIBLE_BABI, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     // "Oh... That's right."
     fdScriptShowMessage(ACTOR_INVISIBLE_BABI, 0);
     fdScriptWait(10);
@@ -1891,7 +1983,8 @@ static void scAltmillerCaveMeetInvisibleBabi(void)
     // "You seem to be in a lot of pain. Your life depends on that..."
     fdScriptShowMessage(ACTOR_MIA, 0);
     fdScriptWait(30);
-    fdActorShowEmote(ACTOR_INVISIBLE_BABI, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
+    fdActorShowEmote(
+        ACTOR_INVISIBLE_BABI, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     // "It does. Could you do me a favor?"
     fdScriptShowMessage(ACTOR_INVISIBLE_BABI, 0);
     fdScriptWait(10);
@@ -1997,7 +2090,8 @@ static void scAltmillerCaveMeetInvisibleBabi(void)
     line += 7;
     fdScriptSetMessageId(line);
     fdScriptWait(30);
-    fdActorShowEmote(ACTOR_INVISIBLE_BABI, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+    fdActorShowEmote(
+        ACTOR_INVISIBLE_BABI, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     // "Will you get it for me?!"
     fdScriptShowMessage(ACTOR_INVISIBLE_BABI, 0);
     fdScriptWait(10);
@@ -2097,7 +2191,8 @@ static void scAltmillerCaveMeetInvisibleBabi(void)
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_GARET, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_GARET, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_GARET);
     fdActorSetPos(ACTOR_GARET, 0, 0);
@@ -2105,7 +2200,8 @@ static void scAltmillerCaveMeetInvisibleBabi(void)
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_IVAN, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_IVAN, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_IVAN);
     fdActorSetPos(ACTOR_IVAN, 0, 0);
@@ -2113,7 +2209,8 @@ static void scAltmillerCaveMeetInvisibleBabi(void)
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
     {
-        fdActorSetDestination(ACTOR_MIA, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_MIA, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     fdActorWaitForMoveById(ACTOR_MIA);
     fdActorSetPos(ACTOR_MIA, 0, 0);
@@ -2121,8 +2218,8 @@ static void scAltmillerCaveMeetInvisibleBabi(void)
     fdScriptEnd();
 }
 
-// Talking to the invisible Babi again before the draught is found: he asks whether the party forgot
-// the order of the rock colors, and tells it again.
+// Talking to the invisible Babi again before the draught is found: he asks
+// whether the party forgot the order of the rock colors, and tells it again.
 static void scAltmillerCaveRepeatRockOrder(void)
 {
     Sint32 question;
@@ -2149,9 +2246,10 @@ static void scAltmillerCaveRepeatRockOrder(void)
     fdScriptEnd();
 }
 
-// As the party walks away from the invisible Babi toward the stairs down in the north-west of his
-// room (metatiles (11, 9) to (13, 9)), he calls them back once: "Wait..." Isaac turns, and Babi
-// tells where the draught is: "The draught is... on a table behind the door."
+// As the party walks away from the invisible Babi toward the stairs down in the
+// north-west of his room (metatiles (11, 9) to (13, 9)), he calls them back
+// once: "Wait..." Isaac turns, and Babi tells where the draught is: "The
+// draught is... on a table behind the door."
 static void scAltmillerCaveBabiCallsPartyBack(void)
 {
     if (gmFlagGet(FLAG_MET_INVISIBLE_BABI) == 0)
@@ -2203,14 +2301,15 @@ const CUE *scGetCues(void)
     return AltmillerCaveCuesOther;
 }
 
-// Update function of the fallen columns in the hall at the bottom of the cave: each is drawn at the
-// leader's own sprite priority.
+// Update function of the fallen columns in the hall at the bottom of the cave:
+// each is drawn at the leader's own sprite priority.
 static void scAltmillerCaveMatchLeaderPriority(ACTOR *actor)
 {
     if (actor != NULL)
     {
-        actor->priorityFlags          = 0;
-        actor->sprite->image.priority = fdActorGet(ACTOR_PARTY_LEADER)->sprite->image.priority;
+        actor->priorityFlags = 0;
+        actor->sprite->image.priority =
+            fdActorGet(ACTOR_PARTY_LEADER)->sprite->image.priority;
     }
 }
 
@@ -2222,9 +2321,9 @@ static inline void scAltmillerCaveBlockFallenColumnMetatiles(void)
     scPushedActorBlockFootprint(ACTOR_FIRST_FALLEN_COLUMN + 2);
 }
 
-// Sets up the room being entered: darkness, the ice pillar in Squall's hall as the party left it,
-// Babi still lying there or gone, and in the rock room the rocks and lights as far as the puzzle
-// got. Returns 0.
+// Sets up the room being entered: darkness, the ice pillar in Squall's hall as
+// the party left it, Babi still lying there or gone, and in the rock room the
+// rocks and lights as far as the puzzle got. Returns 0.
 Sint32 scInit(void)
 {
     ACTOR *actor;
@@ -2234,30 +2333,36 @@ Sint32 scInit(void)
     {
         if (MainRoutineStateWork.next == SCENE_ALTMILLER_CAVE_BABI)
         {
-            MainRoutineStateWork.entrance = ALTMILLER_CAVE_BABI_FROM_ALTMILLER_CAVE_ENTRANCE;
+            MainRoutineStateWork.entrance =
+                ALTMILLER_CAVE_BABI_FROM_ALTMILLER_CAVE_ENTRANCE;
         }
         if (MainRoutineStateWork.next == SCENE_ALTMILLER_CAVE_VIAL_CHEST)
         {
-            MainRoutineStateWork.entrance = ALTMILLER_CAVE_VIAL_CHEST_FROM_ALTMILLER_CAVE_BABI;
+            MainRoutineStateWork.entrance =
+                ALTMILLER_CAVE_VIAL_CHEST_FROM_ALTMILLER_CAVE_BABI;
         }
         if (MainRoutineStateWork.next == SCENE_ALTMILLER_CAVE_SQUALL)
         {
-            MainRoutineStateWork.entrance = ALTMILLER_CAVE_SQUALL_FROM_ALTMILLER_CAVE_VIAL_CHEST;
+            MainRoutineStateWork.entrance =
+                ALTMILLER_CAVE_SQUALL_FROM_ALTMILLER_CAVE_VIAL_CHEST;
         }
         if (MainRoutineStateWork.next == SCENE_ALTMILLER_CAVE_COOKIE_CHEST)
         {
-            MainRoutineStateWork.entrance = ALTMILLER_CAVE_COOKIE_CHEST_FROM_ALTMILLER_CAVE_SQUALL;
+            MainRoutineStateWork.entrance =
+                ALTMILLER_CAVE_COOKIE_CHEST_FROM_ALTMILLER_CAVE_SQUALL;
         }
         if (MainRoutineStateWork.next == SCENE_ALTMILLER_CAVE_DRAUGHT)
         {
-            MainRoutineStateWork.entrance = ALTMILLER_CAVE_DRAUGHT_FROM_ALTMILLER_CAVE_COOKIE_CHEST;
+            MainRoutineStateWork.entrance =
+                ALTMILLER_CAVE_DRAUGHT_FROM_ALTMILLER_CAVE_COOKIE_CHEST;
         }
     }
     gmFlagSet(FLAG_ALTMILLER_CAVE_DARK);
     fdScriptClearFlag(FLAG_ALTMILLER_CAVE_DARKENS_BY_STEPS);
     if (MainRoutineStateWork.next == SCENE_ALTMILLER_CAVE_ENTRANCE)
     {
-        if (MainRoutineStateWork.entrance == ALTMILLER_CAVE_ENTRANCE_FROM_WORLD_MAP)
+        if (MainRoutineStateWork.entrance
+            == ALTMILLER_CAVE_ENTRANCE_FROM_WORLD_MAP)
         {
             if (!gmFlagGet(FLAG_KEEP_PARTY_POSITION))
             {
@@ -2265,7 +2370,8 @@ Sint32 scInit(void)
             }
             gmFlagSet(FLAG_ALTMILLER_CAVE_DARKENS_BY_STEPS);
         }
-        if (MainRoutineStateWork.entrance == ALTMILLER_CAVE_ENTRANCE_FROM_TORCH_CHAMBER)
+        if (MainRoutineStateWork.entrance
+            == ALTMILLER_CAVE_ENTRANCE_FROM_TORCH_CHAMBER)
         {
             if (!gmFlagGet(FLAG_KEEP_PARTY_POSITION))
             {
@@ -2294,17 +2400,19 @@ Sint32 scInit(void)
         scAltmillerCaveBlockFallenColumnMetatiles();
         if (gmFlagGet(FLAG_ALTMILLER_CAVE_PUDDLE_FROZEN))
         {
-            fdActorSetAnimation(ACTOR_SQUALL_ROOM_PUDDLE, PUDDLE_ANIMATION_PILLAR);
+            fdActorSetAnimation(ACTOR_SQUALL_ROOM_PUDDLE,
+                                PUDDLE_ANIMATION_PILLAR);
             fdMapGridCopyMetatileAttributes(76, 16, 1, 1, 73, 17);
         }
         else
         {
-            fdActorGet(ACTOR_SQUALL_ROOM_PUDDLE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+            fdActorGet(ACTOR_SQUALL_ROOM_PUDDLE)->priorityFlags |=
+                ACTOR_PRIORITY_UNDERFOOT;
         }
         fdActorSetSpriteFlags(fdActorGet(ACTOR_SQUALL_ROOM_PUDDLE), 0);
 #if ALTMILLER_PILLAR_BRIDGE_KEPT_AFTER_BATTLE
-        // The metatiles scAltmillerCaveDropPillarIntoPit copies as it sets the flag, redrawn on
-        // arrival.
+        // The metatiles scAltmillerCaveDropPillarIntoPit copies as it sets the
+        // flag, redrawn on arrival.
         if (gmFlagGet(FLAG_ALTMILLER_CAVE_PILLAR_IN_PLACE))
         {
             fdMapGridCopyMetatileAttributes(30, 20, 1, 1, 32, 20);
@@ -2315,25 +2423,31 @@ Sint32 scInit(void)
     {
         gmFlagClear(FLAG_ALTMILLER_CAVE_DARK);
         scAltmillerCaveBlockFallenColumnMetatiles();
-        fdActorGet(ACTOR_FIRST_FALLEN_COLUMN)->update     = scAltmillerCaveMatchLeaderPriority;
-        fdActorGet(ACTOR_FIRST_FALLEN_COLUMN + 1)->update = scAltmillerCaveMatchLeaderPriority;
+        fdActorGet(ACTOR_FIRST_FALLEN_COLUMN)->update =
+            scAltmillerCaveMatchLeaderPriority;
+        fdActorGet(ACTOR_FIRST_FALLEN_COLUMN + 1)->update =
+            scAltmillerCaveMatchLeaderPriority;
         // UB: the last is stored through a word view of the function pointer.
 #if FIX_TYPE_PUNNING
-        fdActorGet(ACTOR_FIRST_FALLEN_COLUMN + 2)->update = scAltmillerCaveMatchLeaderPriority;
+        fdActorGet(ACTOR_FIRST_FALLEN_COLUMN + 2)->update =
+            scAltmillerCaveMatchLeaderPriority;
 #else
         *(Sint32 *)&fdActorGet(ACTOR_FIRST_FALLEN_COLUMN + 2)->update =
             (Sint32)scAltmillerCaveMatchLeaderPriority;
 #endif
-        // Coming up to the rocks (ALTMILLER_CAVE_DRAUGHT_ROCKS_FROM_PILLAR_CAVE) starts the puzzle
+        // Coming up to the rocks
+        // (ALTMILLER_CAVE_DRAUGHT_ROCKS_FROM_PILLAR_CAVE) starts the puzzle
         // over, with the red light first.
-        if (MainRoutineStateWork.entrance == ALTMILLER_CAVE_DRAUGHT_ROCKS_FROM_PILLAR_CAVE)
+        if (MainRoutineStateWork.entrance
+            == ALTMILLER_CAVE_DRAUGHT_ROCKS_FROM_PILLAR_CAVE)
         {
             DMA_FILL32(0, AltmillerCaveLightWheel, sizeof(LIGHT_WHEEL));
             if (!gmFlagGet(FLAG_KEEP_PARTY_POSITION))
             {
                 CAVE_STATE(CAVE_ROUNDS_MATCHED) = 0;
                 CAVE_STATE(CAVE_PUZZLE)         = PUZZLE_START;
-                CAVE_STATE(CAVE_CHOSEN_LIGHT)   = ACTOR_RED_LIGHT - ACTOR_FIRST_LIGHT;
+                CAVE_STATE(CAVE_CHOSEN_LIGHT) =
+                    ACTOR_RED_LIGHT - ACTOR_FIRST_LIGHT;
             }
         }
         if (CAVE_SIGNED_STATE(CAVE_PUZZLE) == PUZZLE_SOLVED)
@@ -2344,7 +2458,8 @@ Sint32 scInit(void)
         if (CAVE_SIGNED_STATE(CAVE_PUZZLE) == PUZZLE_LIGHTS_SHOWN)
         {
             scAltmillerCavePlaceLights(
-                (CAVE_SIGNED_STATE(CAVE_CHOSEN_LIGHT) * TRIG_TURN) / LIGHT_COUNT + DEGtoANG(90));
+                (CAVE_SIGNED_STATE(CAVE_CHOSEN_LIGHT) * TRIG_TURN) / LIGHT_COUNT
+                + DEGtoANG(90));
         }
         for (i = 0; i < LIGHT_COUNT; i++)
         {
@@ -2354,8 +2469,8 @@ Sint32 scInit(void)
             actor->scaleX         = toFIXED(1);
             actor->scaleY         = toFIXED(1);
             fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_LIGHT + i), 0);
-            // The lights glimmer alike, each starting six ticks after the one before, so that they
-            // do not glimmer in step.
+            // The lights glimmer alike, each starting six ticks after the one
+            // before, so that they do not glimmer in step.
             fdActorSetAnimation(ACTOR_FIRST_LIGHT + i, i + 1);
         }
         fdActorSetSpriteColorById(ACTOR_BLUE_LIGHT, COLOR_BLUE);
@@ -2370,8 +2485,8 @@ Sint32 scInit(void)
         fdActorSetSpriteColorById(ACTOR_RED_ROCK, COLOR_NONE);
         fdActorGet(ACTOR_BLUE_ROCK)->sprite->image.priority = 3;
         fdActorGet(ACTOR_RED_ROCK)->sprite->image.priority  = 3;
-        fdActorGet(ACTOR_BLUE_ROCK)->priorityFlags          = ACTOR_PRIORITY_UNDERFOOT;
-        fdActorGet(ACTOR_RED_ROCK)->priorityFlags           = ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGet(ACTOR_BLUE_ROCK)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
+        fdActorGet(ACTOR_RED_ROCK)->priorityFlags  = ACTOR_PRIORITY_UNDERFOOT;
         fdActorSetSpriteFlags(fdActorGet(ACTOR_BLUE_ROCK), 0);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_RED_ROCK), 0);
     }
@@ -2381,15 +2496,15 @@ Sint32 scInit(void)
     }
     else
     {
-        FieldStateWork->transition =
-            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+        FieldStateWork->transition = SCENE_TRANSITION(
+            TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
         FieldStateWork->transitionFrame = 24;
     }
     return 0;
 }
 
-// Update function of a piece of the burst wall. It flies from the wall's center to a random point
-// 120 pixels away, then starts again from the center.
+// Update function of a piece of the burst wall. It flies from the wall's center
+// to a random point 120 pixels away, then starts again from the center.
 static void scAltmillerCaveUpdateWallFragment(FIELD_PARTICLE *fragment)
 {
     FIXED pos[3];
@@ -2428,10 +2543,10 @@ static void scAltmillerCaveUpdateWallFragment(FIELD_PARTICLE *fragment)
     }
 }
 
-// The wall above the middle rock bursts open. Pieces of rock fly out from where the ring was, with
-// heavy thuds, the wall becomes an opening into the Mystic Draught's room, and the shaking calms.
-// While the WALL_BURST_PIECES pieces fly, the field's colors are tinted
-// (mnShopSaveAndTintFieldPalette).
+// The wall above the middle rock bursts open. Pieces of rock fly out from where
+// the ring was, with heavy thuds, the wall becomes an opening into the Mystic
+// Draught's room, and the shaking calms. While the WALL_BURST_PIECES pieces
+// fly, the field's colors are tinted (mnShopSaveAndTintFieldPalette).
 static void scAltmillerCaveReleaseWallBurst(void)
 {
     FIELD_EFFECT_STATE *effectState;
@@ -2455,7 +2570,7 @@ static void scAltmillerCaveReleaseWallBurst(void)
         fdParticleSetCallback(fragment, scAltmillerCaveUpdateWallFragment);
         fdParticleSetAnimation(fragment, PARTICLE_ANIMATION_FLICKER);
         fdSpriteSetAnimationColorModes(fragment->sprite, syRandomBelow(7));
-        scale            = syMathDivideUnsigned(syRandomNext(), 3) + toFIXED(3) / 2;
+        scale = syMathDivideUnsigned(syRandomNext(), 3) + toFIXED(3) / 2;
         fragment->scaleY = scale;
         fragment->scaleX = scale;
         sySynch(1);
@@ -2467,7 +2582,8 @@ static void scAltmillerCaveReleaseWallBurst(void)
     sySynch(50);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     sySynch(30);
-    for (fragmentIndex = 0; fragmentIndex < (Sint32)ARRAY_COUNT(effectState->particles);
+    for (fragmentIndex = 0;
+         fragmentIndex < (Sint32)ARRAY_COUNT(effectState->particles);
          fragmentIndex++)
     {
         if (effectState->particles[fragmentIndex].active)
@@ -2609,8 +2725,9 @@ SCENE_ENTRANCE AltmillerCaveEntrances[] = {
 
 Uint32 AltmillerCaveExits[] = {
     SCENE_EXITS(AltmillerCaveEntrance),
-    SCENE_EXIT(
-        ALTMILLER_CAVE_ENTRANCE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_ALTMILLER_CAVE_ENTRANCE),
+    SCENE_EXIT(ALTMILLER_CAVE_ENTRANCE_TO_WORLD_MAP,
+               WorldMap,
+               WORLD_MAP_FROM_ALTMILLER_CAVE_ENTRANCE),
     SCENE_EXIT(ALTMILLER_CAVE_ENTRANCE_TO_TORCH_CHAMBER,
                AltmillerCaveEntrance,
                ALTMILLER_CAVE_ENTRANCE_TORCH_CHAMBER_FROM_PASSAGE),
@@ -3127,7 +3244,9 @@ CUE AltmillerCaveDraughtCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      ALTMILLER_CAVE_DRAUGHT_TO_ALTMILLER_CAVE_COOKIE_CHEST, CONDITION_ALWAYS,
      ALTMILLER_CAVE_DRAUGHT_TO_ALTMILLER_CAVE_COOKIE_CHEST},
-    {CUE_EXIT, ALTMILLER_CAVE_DRAUGHT_TO_ROCKS, CONDITION_ALWAYS, ALTMILLER_CAVE_DRAUGHT_TO_ROCKS},
+    {CUE_EXIT,
+     ALTMILLER_CAVE_DRAUGHT_TO_ROCKS, CONDITION_ALWAYS,
+     ALTMILLER_CAVE_DRAUGHT_TO_ROCKS},
     {CUE_EXIT,
      ALTMILLER_CAVE_DRAUGHT_ROCKS_TO_PILLAR_CAVE, CONDITION_ALWAYS,
      ALTMILLER_CAVE_DRAUGHT_ROCKS_TO_PILLAR_CAVE},
@@ -3140,11 +3259,21 @@ CUE AltmillerCaveDraughtCues[] = {
     {CUE_STEP | STEP_CUE_FLAG_WALKING,
      METATILE_BEHAVIOR_ALTMILLER_CAVE_DRAUGHT_COLUMN_FLOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scPushedActorPushIfClear)},
-    {CUE_TALK, ACTOR_BLUE_ROCK, CONDITION_ALWAYS, SCRIPT_REF(scAltmillerCaveTurnRock)},
-    {CUE_TALK, ACTOR_GREEN_ROCK, CONDITION_ALWAYS, SCRIPT_REF(scAltmillerCaveTurnRock)},
-    {CUE_TALK, ACTOR_WHITE_ROCK, CONDITION_ALWAYS, SCRIPT_REF(scAltmillerCaveTurnRock)},
-    {CUE_TALK, ACTOR_YELLOW_ROCK, CONDITION_ALWAYS, SCRIPT_REF(scAltmillerCaveTurnRock)},
-    {CUE_TALK, ACTOR_RED_ROCK, CONDITION_ALWAYS, SCRIPT_REF(scAltmillerCaveTurnRock)},
+    {CUE_TALK,
+     ACTOR_BLUE_ROCK, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltmillerCaveTurnRock)},
+    {CUE_TALK,
+     ACTOR_GREEN_ROCK, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltmillerCaveTurnRock)},
+    {CUE_TALK,
+     ACTOR_WHITE_ROCK, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltmillerCaveTurnRock)},
+    {CUE_TALK,
+     ACTOR_YELLOW_ROCK, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltmillerCaveTurnRock)},
+    {CUE_TALK,
+     ACTOR_RED_ROCK, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltmillerCaveTurnRock)},
     {EXAMINE_CUE(EXAMINE_CHEST),
      METATILE_BEHAVIOR_ALTMILLER_CAVE_CHEST, FLAG_ALTMILLER_CAVE_MYSTIC_DRAUGHT,
      FIND_ITEM(ITEM_MYSTIC_DRAUGHT)},

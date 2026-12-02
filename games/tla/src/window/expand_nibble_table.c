@@ -1,5 +1,5 @@
-// The colour map of the page number tiles, built twice from the UI's digits, and the link battle
-// timer's label.
+// The colour map of the page number tiles, built twice from the UI's digits,
+// and the link battle timer's label.
 
 #include "types.h"
 #include "edition.h"
@@ -13,7 +13,8 @@ Uint16 GraphicsExpandNibbleTable[32] = {
 };
 // clang-format on
 
-// The label of the link battle's countdown window (mnLinkCreateCountdownLabelWindow).
+// The label of the link battle's countdown window
+// (mnLinkCreateCountdownLabelWindow).
 #if LANGUAGE == LANGUAGE_SPANISH
 Uint8 LinkTimeLabelString[] = "TMPO.";
 #elif LANGUAGE == LANGUAGE_FRENCH

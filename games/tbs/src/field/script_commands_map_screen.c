@@ -1,36 +1,37 @@
-// The map screen R shows on the World Map: its area markers, the cursor and the name of the area
-// nearest it. Part of script_commands.c.
+// The map screen R shows on the World Map: its area markers, the cursor and the
+// name of the area nearest it. Part of script_commands.c.
 
 #include "script_commands_internal.h"
 
 // The generated marker pictures: four 16-colour 8 by 8 tiles, 32 bytes each.
 #define MAP_SCREEN_MARKER_TILES      4
 #define MAP_SCREEN_MARKER_TILE_BYTES (MAP_SCREEN_MARKER_TILES * TILE_SIZE_4BPP)
-// The first five of a marker tile row's eight 4-bit pixels, the leftmost in the low bits; the rest
-// are 0.
-#define MAP_SCREEN_MARKER_ROW(p0, p1, p2, p3, p4)                                                  \
+// The first five of a marker tile row's eight 4-bit pixels, the leftmost in the
+// low bits; the rest are 0.
+#define MAP_SCREEN_MARKER_ROW(p0, p1, p2, p3, p4)                              \
     ((p0) | (p1) << 4 | (p2) << 8 | (p3) << 12 | (p4) << 16)
-// The marker tile a MAP_SCREEN_MARKER row (AREA_MARKER or LIGHTHOUSE_MARKER) holds above its flag
-// in its first word.
+// The marker tile a MAP_SCREEN_MARKER row (AREA_MARKER or LIGHTHOUSE_MARKER)
+// holds above its flag in its first word.
 #define MAP_SCREEN_AREA_MARKER_TILE(row) ((row) >> 16)
 // The image's width and height, the screen's.
 #define MAP_SCREEN_WIDTH                 240
 #define MAP_SCREEN_HEIGHT                160
 // The image resource: its 14 palettes of BG colours, then its pixels.
 #define MAP_SCREEN_PALETTE_BYTES         (14 * PALETTE_COLORS * 2)
-// The World Map's size in field pixels each way, which the image shows at 240 by 160.
+// The World Map's size in field pixels each way, which the image shows at 240
+// by 160.
 #define WORLD_MAP_WORLD_SIZE             4096
 // Field x of the image's left edge.
 #define WORLD_MAP_X_ORIGIN               toFIXED(4096)
-// The first ordinary area actor, the first slot with a row of MapScreenAreaMarkers whatever the
-// leader is.
+// The first ordinary area actor, the first slot with a row of
+// MapScreenAreaMarkers whatever the leader is.
 #define WORLD_MAP_FIRST_AREA_ACTOR       11
 // One marker per actor slot.
 #define MAP_SCREEN_MARKER_CAPACITY       66
 // The cursor's sprite entry, after the markers'.
 #define MAP_SCREEN_CURSOR_PART           MAP_SCREEN_MARKER_CAPACITY
-// The cursor's depth slot, among the windows' and in front of every marker, whose slot is its y on
-// the image.
+// The cursor's depth slot, among the windows' and in front of every marker,
+// whose slot is its y on the image.
 #define MAP_SCREEN_CURSOR_DEPTH          (OAM_DEPTH_WINDOW + 6)
 // Cursor speed limits, in screen pixels a tick.
 #define MAP_SCREEN_CURSOR_MIN_SPEED      toFIXED(1)
@@ -44,24 +45,27 @@
 #define MAP_SCREEN_CURSOR_MAX_X          (MAP_SCREEN_WIDTH - 1)
 #define MAP_SCREEN_CURSOR_MAX_Y          141
 
-// BUG: the marker tiles' size is reserved in words, though the heap counts bytes, so 128 bytes are
-// written and uploaded from 32; BUGFIX reserves the whole tile buffer.
-#define MAP_SCREEN_MARKER_ALLOCATION_SIZE                                                          \
-    WHEN(FIX_MAP_MARKER_TILE_ALLOCATION,                                                           \
-         MAP_SCREEN_MARKER_TILE_BYTES,                                                             \
+// BUG: the marker tiles' size is reserved in words, though the heap counts
+// bytes, so 128 bytes are written and uploaded from 32; BUGFIX reserves the
+// whole tile buffer.
+#define MAP_SCREEN_MARKER_ALLOCATION_SIZE                                      \
+    WHEN(FIX_MAP_MARKER_TILE_ALLOCATION,                                       \
+         MAP_SCREEN_MARKER_TILE_BYTES,                                         \
          (MAP_SCREEN_MARKER_TILE_BYTES / 4))
 
-// The map screen's state while fdMapScreenShow owns MapGridMetatileBuffer. `markers` packs the
-// visible areas' markers from the start, then the tick round the nearest; the last entry is the
-// cursor.
+// The map screen's state while fdMapScreenShow owns MapGridMetatileBuffer.
+// `markers` packs the visible areas' markers from the start, then the tick
+// round the nearest; the last entry is the cursor.
 typedef struct MAP_SCREEN_STATE
 {
-    Uint16             markerVramBlock;      // owns the four generated marker tiles
+    Uint16             markerVramBlock;      // owns the four generated marker
+                                             // tiles
     Uint16             cursorVramBlock;      // owns the cursor picture's tiles
     FIELD_COORDINATE   cursorX;              // screen column, 16.16 pixels
     FIELD_COORDINATE   cursorY;              // screen row, 16.16 pixels
     Uint8              unreadAfterCursor[6]; // not read by this screen
-    Sint16             namedMarker;          // actor whose name is drawn; -1 clears the name
+    Sint16             namedMarker;          // actor whose name is drawn; -1
+                                             // clears the name
     Uint8              unreadAfterName[4];   // not read by this screen
     FIXED              cursorSpeed;          // 16.16 screen pixels per tick
     WINDOW            *nameWindow;           // owned until this screen closes
@@ -71,13 +75,16 @@ typedef struct MAP_SCREEN_STATE
 STATIC_ASSERT(offsetof(MAP_SCREEN_STATE, markers) == 32);
 STATIC_ASSERT(sizeof(MAP_SCREEN_STATE) == 836);
 STATIC_ASSERT(MAP_SCREEN_MARKER_CAPACITY
-              == sizeof(((FIELD_STATE *)0)->actors) / sizeof(((FIELD_STATE *)0)->actors[0]));
+              == sizeof(((FIELD_STATE *)0)->actors)
+                     / sizeof(((FIELD_STATE *)0)->actors[0]));
 
-// Sets up the map screen: the marker tiles and their OAM entries, the cursor where the leader is on
-// the map (or mid-screen when the area is not on it), and the name window.
+// Sets up the map screen: the marker tiles and their OAM entries, the cursor
+// where the leader is on the map (or mid-screen when the area is not on it),
+// and the name window.
 void fdMapScreenInit(void)
 {
-    Uint32           *entryWords; // the markers' sprite entries, a word at a time
+    Uint32           *entryWords; // the markers' sprite entries, a word at a
+                                  // time
     Uint32            (*markerTiles)[TILE_SIZE_4BPP / 4];
     MAP_SCREEN_STATE *state;
     ACTOR            *actor;
@@ -86,14 +93,14 @@ void fdMapScreenInit(void)
     Uint32            tile;
     Uint32            cursorAttributes;
 
-    markerTiles            = syHeapAllocateEWRAM(MAP_SCREEN_MARKER_ALLOCATION_SIZE);
-    state                  = (MAP_SCREEN_STATE *)MapGridMetatileBuffer;
-    entryWords             = (Uint32 *)state->markers;
-    actor                  = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    markerTiles = syHeapAllocateEWRAM(MAP_SCREEN_MARKER_ALLOCATION_SIZE);
+    state       = (MAP_SCREEN_STATE *)MapGridMetatileBuffer;
+    entryWords  = (Uint32 *)state->markers;
+    actor       = fdActorGetById(MainRoutineStateWork.leaderActorId);
     state->markerVramBlock = syVRAMCacheFindFreeEntry();
     DMA_FILL32(0, markerTiles, MAP_SCREEN_MARKER_TILE_BYTES);
-    // Each marker tile holds one dot in its top-left corner, with a shadow in colour 1 to its right
-    // and below (# the dot, + the shadow):
+    // Each marker tile holds one dot in its top-left corner, with a shadow in
+    // colour 1 to its right and below (# the dot, + the shadow):
     //
     //       tiles 0 to 2      tile 3
     //         ##.               .##..
@@ -102,25 +109,40 @@ void fdMapScreenInit(void)
     //                                               .##++
     //                                               ..++.
     //
-    // The party's dot and the nearest marker's are colour 15, an area's colour 4 and a lighthouse's
-    // colour 7.
-    markerTiles[MAP_SCREEN_MARKER_PARTY][0]      = MAP_SCREEN_MARKER_ROW(15, 15, 0, 0, 0);
-    markerTiles[MAP_SCREEN_MARKER_PARTY][1]      = MAP_SCREEN_MARKER_ROW(15, 15, 1, 0, 0);
-    markerTiles[MAP_SCREEN_MARKER_PARTY][2]      = MAP_SCREEN_MARKER_ROW(0, 1, 1, 0, 0);
-    markerTiles[MAP_SCREEN_MARKER_AREA][0]       = MAP_SCREEN_MARKER_ROW(4, 4, 0, 0, 0);
-    markerTiles[MAP_SCREEN_MARKER_AREA][1]       = MAP_SCREEN_MARKER_ROW(4, 4, 1, 0, 0);
-    markerTiles[MAP_SCREEN_MARKER_AREA][2]       = MAP_SCREEN_MARKER_ROW(0, 1, 1, 0, 0);
-    markerTiles[MAP_SCREEN_MARKER_LIGHTHOUSE][0] = MAP_SCREEN_MARKER_ROW(7, 7, 0, 0, 0);
-    markerTiles[MAP_SCREEN_MARKER_LIGHTHOUSE][1] = MAP_SCREEN_MARKER_ROW(7, 7, 1, 0, 0);
-    markerTiles[MAP_SCREEN_MARKER_LIGHTHOUSE][2] = MAP_SCREEN_MARKER_ROW(0, 1, 1, 0, 0);
-    markerTiles[MAP_SCREEN_MARKER_NEAREST][0]    = MAP_SCREEN_MARKER_ROW(0, 15, 15, 0, 0);
-    markerTiles[MAP_SCREEN_MARKER_NEAREST][1]    = MAP_SCREEN_MARKER_ROW(15, 15, 15, 15, 0);
-    markerTiles[MAP_SCREEN_MARKER_NEAREST][2]    = MAP_SCREEN_MARKER_ROW(15, 15, 15, 15, 1);
-    markerTiles[MAP_SCREEN_MARKER_NEAREST][3]    = MAP_SCREEN_MARKER_ROW(0, 15, 15, 1, 1);
-    markerTiles[MAP_SCREEN_MARKER_NEAREST][4]    = MAP_SCREEN_MARKER_ROW(0, 0, 1, 1, 0);
-    tileAttributes =
-        syVRAMCacheLoad(state->markerVramBlock, MAP_SCREEN_MARKER_TILE_BYTES, markerTiles)
-        | OBJ_PRIORITY(1);
+    // The party's dot and the nearest marker's are colour 15, an area's colour
+    // 4 and a lighthouse's colour 7.
+    markerTiles[MAP_SCREEN_MARKER_PARTY][0] =
+        MAP_SCREEN_MARKER_ROW(15, 15, 0, 0, 0);
+    markerTiles[MAP_SCREEN_MARKER_PARTY][1] =
+        MAP_SCREEN_MARKER_ROW(15, 15, 1, 0, 0);
+    markerTiles[MAP_SCREEN_MARKER_PARTY][2] =
+        MAP_SCREEN_MARKER_ROW(0, 1, 1, 0, 0);
+    markerTiles[MAP_SCREEN_MARKER_AREA][0] =
+        MAP_SCREEN_MARKER_ROW(4, 4, 0, 0, 0);
+    markerTiles[MAP_SCREEN_MARKER_AREA][1] =
+        MAP_SCREEN_MARKER_ROW(4, 4, 1, 0, 0);
+    markerTiles[MAP_SCREEN_MARKER_AREA][2] =
+        MAP_SCREEN_MARKER_ROW(0, 1, 1, 0, 0);
+    markerTiles[MAP_SCREEN_MARKER_LIGHTHOUSE][0] =
+        MAP_SCREEN_MARKER_ROW(7, 7, 0, 0, 0);
+    markerTiles[MAP_SCREEN_MARKER_LIGHTHOUSE][1] =
+        MAP_SCREEN_MARKER_ROW(7, 7, 1, 0, 0);
+    markerTiles[MAP_SCREEN_MARKER_LIGHTHOUSE][2] =
+        MAP_SCREEN_MARKER_ROW(0, 1, 1, 0, 0);
+    markerTiles[MAP_SCREEN_MARKER_NEAREST][0] =
+        MAP_SCREEN_MARKER_ROW(0, 15, 15, 0, 0);
+    markerTiles[MAP_SCREEN_MARKER_NEAREST][1] =
+        MAP_SCREEN_MARKER_ROW(15, 15, 15, 15, 0);
+    markerTiles[MAP_SCREEN_MARKER_NEAREST][2] =
+        MAP_SCREEN_MARKER_ROW(15, 15, 15, 15, 1);
+    markerTiles[MAP_SCREEN_MARKER_NEAREST][3] =
+        MAP_SCREEN_MARKER_ROW(0, 15, 15, 1, 1);
+    markerTiles[MAP_SCREEN_MARKER_NEAREST][4] =
+        MAP_SCREEN_MARKER_ROW(0, 0, 1, 1, 0);
+    tileAttributes = syVRAMCacheLoad(state->markerVramBlock,
+                                     MAP_SCREEN_MARKER_TILE_BYTES,
+                                     markerTiles)
+                   | OBJ_PRIORITY(1);
     for (i = 0; i < MAP_SCREEN_MARKER_CAPACITY; i++)
     {
         *entryWords++ = 0;
@@ -135,28 +157,32 @@ void fdMapScreenInit(void)
     }
     else
     {
-        state->cursorX.fixed = toFIXED(FIXEDtoINT(actor->x.fixed - WORLD_MAP_X_ORIGIN)
-                                       * MAP_SCREEN_WIDTH / WORLD_MAP_WORLD_SIZE);
+        state->cursorX.fixed =
+            toFIXED(FIXEDtoINT(actor->x.fixed - WORLD_MAP_X_ORIGIN)
+                    * MAP_SCREEN_WIDTH / WORLD_MAP_WORLD_SIZE);
         state->cursorY.fixed =
-            toFIXED((actor->z.part[0].integer * MAP_SCREEN_HEIGHT) / WORLD_MAP_WORLD_SIZE);
+            toFIXED((actor->z.part[0].integer * MAP_SCREEN_HEIGHT)
+                    / WORLD_MAP_WORLD_SIZE);
     }
-    state->cursorVramBlock  = mnPointingHandLoadIntoFreeSlotStub();
-    tile                    = VramCacheEntries[state->cursorVramBlock].offset;
-    state->nameWindow       = mnWindowCreateStub(0, 0, 0, 0, WINDOW_FLAG_INSTANT);
-    state->namedMarker      = -1;
-    state->cursorSpeed      = MAP_SCREEN_CURSOR_MIN_SPEED;
-    *entryWords++           = 0;
-    *entryWords++           = OBJ_SIZE_16X16;
-    cursorAttributes        = OBJ_PRIORITY(1);
-    cursorAttributes       |= tile >> 5;
-    *entryWords             = cursorAttributes;
+    state->cursorVramBlock = mnPointingHandLoadIntoFreeSlotStub();
+    tile                   = VramCacheEntries[state->cursorVramBlock].offset;
+    state->nameWindow   = mnWindowCreateStub(0, 0, 0, 0, WINDOW_FLAG_INSTANT);
+    state->namedMarker  = -1;
+    state->cursorSpeed  = MAP_SCREEN_CURSOR_MIN_SPEED;
+    *entryWords++       = 0;
+    *entryWords++       = OBJ_SIZE_16X16;
+    cursorAttributes    = OBJ_PRIORITY(1);
+    cursorAttributes   |= tile >> 5;
+    *entryWords         = cursorAttributes;
 }
 
 #if MAP_SCREEN_CURSOR_SNAPS
 // The cursor snaps to the nearest area when the d-pad is released.
 #    define MAP_SCREEN_CURSOR_SNAPS 1
-#    define MAP_SCREEN_NAME_RANGE   64 // squared distance that shows a marker's name
-#    define MAP_SCREEN_NAME_LEFT    3  // how far left of its marker the name goes
+#    define MAP_SCREEN_NAME_RANGE                                              \
+        64                         // squared distance that shows a marker's
+                                   // name
+#    define MAP_SCREEN_NAME_LEFT 3 // how far left of its marker the name goes
 #else
 #    define MAP_SCREEN_CURSOR_SNAPS 0
 #    define MAP_SCREEN_NAME_RANGE   100
@@ -173,9 +199,9 @@ void fdMapScreenRelease(void)
     mnWindowCloseStub(state->nameWindow, 2);
 }
 
-// Event of the map screen: shows a marker at each area whose flag is set, moves the cursor with the
-// d-pad (to the current area while L or R is held) and shows the name of the marker nearest the
-// cursor.
+// Event of the map screen: shows a marker at each area whose flag is set, moves
+// the cursor with the d-pad (to the current area while L or R is held) and
+// shows the name of the marker nearest the cursor.
 void fdMapScreenUpdateMarkers(void)
 {
     Sint32              leader;
@@ -219,25 +245,27 @@ void fdMapScreenUpdateMarkers(void)
 #endif
     nearestMarker          = -1;
     nearestDistanceSquared = MAP_SCREEN_NAME_RANGE;
-    blend = WorldMapMarkerBlendCycle[(TickCount >> 1) & (MAP_SCREEN_MARKER_BLEND_STEPS - 1)];
+    blend = WorldMapMarkerBlendCycle[(TickCount >> 1)
+                                     & (MAP_SCREEN_MARKER_BLEND_STEPS - 1)];
 
-    // fdEngineRun creates the selected actor before FIELD_RAISED_CUE_MAP_SCREEN opens this screen.
-    // No actor event removes it while the marker event runs.
+    // fdEngineRun creates the selected actor before FIELD_RAISED_CUE_MAP_SCREEN
+    // opens this screen. No actor event removes it while the marker event runs.
     if (!gmFlagGetStub(FLAG_WORLD_MAP_LEFT) && (PerData & KEYS_SHOULDERS))
     {
         // L or R: the current area.
         areaActor = fdActorLookup(MainRoutineStateWork.leaderActorId);
 #if FIX_UNINITIALIZED_READ
-        // UB: with no selected actor the ROM leaves this tick's cursor coordinates unset; UBFIX
-        // skips the tick.
+        // UB: with no selected actor the ROM leaves this tick's cursor
+        // coordinates unset; UBFIX skips the tick.
         if (areaActor == NULL)
             return;
 #endif
         if (areaActor != NULL)
         {
-            cursorX = FIXEDtoINT(areaActor->x.fixed - WORLD_MAP_X_ORIGIN) * MAP_SCREEN_WIDTH
+            cursorX = FIXEDtoINT(areaActor->x.fixed - WORLD_MAP_X_ORIGIN)
+                    * MAP_SCREEN_WIDTH / WORLD_MAP_WORLD_SIZE;
+            cursorY = areaActor->z.part[0].integer * MAP_SCREEN_HEIGHT
                     / WORLD_MAP_WORLD_SIZE;
-            cursorY = areaActor->z.part[0].integer * MAP_SCREEN_HEIGHT / WORLD_MAP_WORLD_SIZE;
         }
     }
     else
@@ -272,7 +300,8 @@ void fdMapScreenUpdateMarkers(void)
     }
 
     // Actor id 0 consumes no marker row.
-    for (markerIndex = 0; markerIndex < MAP_SCREEN_MARKER_CAPACITY; markerIndex++)
+    for (markerIndex = 0; markerIndex < MAP_SCREEN_MARKER_CAPACITY;
+         markerIndex++)
     {
         if (markerIndex != leader && markerIndex < WORLD_MAP_FIRST_AREA_ACTOR)
             continue;
@@ -309,9 +338,10 @@ void fdMapScreenUpdateMarkers(void)
             continue;
 
         // Field x starts at 4096; the image covers 4096 square world pixels.
-        x = FIXEDtoINT(areaActor->x.fixed - WORLD_MAP_X_ORIGIN) * MAP_SCREEN_WIDTH
-          / WORLD_MAP_WORLD_SIZE;
-        y = areaActor->z.part[0].integer * MAP_SCREEN_HEIGHT / WORLD_MAP_WORLD_SIZE;
+        x                  = FIXEDtoINT(areaActor->x.fixed - WORLD_MAP_X_ORIGIN)
+                           * MAP_SCREEN_WIDTH / WORLD_MAP_WORLD_SIZE;
+        y                  = areaActor->z.part[0].integer * MAP_SCREEN_HEIGHT
+                           / WORLD_MAP_WORLD_SIZE;
         marker->objectMode = mode;
         marker->tile       = tileBase + tile;
         marker->x          = x - 1;
@@ -325,7 +355,8 @@ void fdMapScreenUpdateMarkers(void)
             if (markerIndex != 0)
 #endif
                 nearestName = msg;
-            // These coordinates and the name are valid only with nearestMarker set.
+            // These coordinates and the name are valid only with nearestMarker
+            // set.
             nearestMarker          = markerIndex;
             nearestDistanceSquared = width * width + height * height;
             nearestX               = x;
@@ -398,7 +429,8 @@ void fdMapScreenUpdateMarkers(void)
             if (nearestMarker == 0)
                 nearestName = MsgPresentLocation;
             else
-                nearestName = fdAreaGetNameIndex(nearestName, 1) + MsgDebugAreaName;
+                nearestName =
+                    fdAreaGetNameIndex(nearestName, 1) + MsgDebugAreaName;
             mnTextMeasureMessageStub(nearestName, &width, &height);
             cursorX  = nearestX;
             cursorY  = nearestY;
@@ -412,30 +444,35 @@ void fdMapScreenUpdateMarkers(void)
             }
             if (cursorY < 0)
                 cursorY = 0;
-            mnTextDrawMessageStub(nearestName, state->nameWindow, cursorX, cursorY);
+            mnTextDrawMessageStub(
+                nearestName, state->nameWindow, cursorX, cursorY);
         }
     }
 
-    // Pulse the markers' transparency: they weigh blend sixteenths against the image's 16 less
-    // blend (REG_BLDALPHA's EVA and EVB).
-    IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDCNT, BLDCNT_TGT2_ALL, IO_WRITE_HALFWORD);
+    // Pulse the markers' transparency: they weigh blend sixteenths against the
+    // image's 16 less blend (REG_BLDALPHA's EVA and EVB).
     IO_WRITE_QUEUE_PUSH(
-        (Uint32)&REG_BLDALPHA, (BLEND_WEIGHT_MAX - blend) << 8 | blend, IO_WRITE_HALFWORD);
+        (Uint32)&REG_BLDCNT, BLDCNT_TGT2_ALL, IO_WRITE_HALFWORD);
+    IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA,
+                        (BLEND_WEIGHT_MAX - blend) << 8 | blend,
+                        IO_WRITE_HALFWORD);
 }
 
-// The map screen, shown over the World Map when the player presses R, until A or B closes it; it
-// borrows the map-metatile buffer for its pixels.
+// The map screen, shown over the World Map when the player presses R, until A
+// or B closes it; it borrows the map-metatile buffer for its pixels.
 void fdMapScreenShow(Sint32 picture)
 {
     MAP_GRID_SCROLL_STATE *gridState = MapGridState[0];
-    FIELD_STATE           *state    = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
-    ACTOR_SYSTEM_STATE    *menu     = HEAP_SLOT_BLOCK(HEAP_SLOT_ACTOR_SYSTEM);
-    Sint32                 resource = RESOURCE_WORLD_MAP_PICTURE;
-    TILESET_ANIM          *layer;
-    Uint8  savedFlags[sizeof(gridState->animations) / sizeof(gridState->animations[0])];
-    Sint32 i;
-    Uint8 *graphics;
-    Sint32 savedTransitionTicks;
+    FIELD_STATE           *state =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+    ACTOR_SYSTEM_STATE *menu     = HEAP_SLOT_BLOCK(HEAP_SLOT_ACTOR_SYSTEM);
+    Sint32              resource = RESOURCE_WORLD_MAP_PICTURE;
+    TILESET_ANIM       *layer;
+    Uint8               savedFlags[sizeof(gridState->animations)
+                                   / sizeof(gridState->animations[0])];
+    Sint32              i;
+    Uint8              *graphics;
+    Sint32              savedTransitionTicks;
 
     if (state->mode != ACTOR_SYSTEM_WORLD_MAP)
         return;
@@ -456,19 +493,26 @@ void fdMapScreenShow(Sint32 picture)
     {
         Sint16 blend = REG_BLDALPHA;
 
-        // The image's BG colours, then its 240 by 160 pixels of 256 colours, a byte each, decoded
-        // into the borrowed buffer and copied to BG1's tiles.
+        // The image's BG colours, then its 240 by 160 pixels of 256 colours, a
+        // byte each, decoded into the borrowed buffer and copied to BG1's
+        // tiles.
         graphics     = syResourceGetTableEntry(resource);
-        syDMAXCopy(
-            graphics, (void *)BG_PLTT, DMA_COPY_WORDS(MAP_SCREEN_PALETTE_BYTES / 4), REG_DMA3);
+        syDMAXCopy(graphics,
+                   (void *)BG_PLTT,
+                   DMA_COPY_WORDS(MAP_SCREEN_PALETTE_BYTES / 4),
+                   REG_DMA3);
         BG_PLTT[0] = 0;
-        syDecompressTaggedLZ(graphics + MAP_SCREEN_PALETTE_BYTES, MapGridMetatileBuffer);
+        syDecompressTaggedLZ(graphics + MAP_SCREEN_PALETTE_BYTES,
+                             MapGridMetatileBuffer);
         syDMAXCopy(MapGridMetatileBuffer,
-                   BG_CHAR_BLOCK(0) + WORLD_MAP_STILL_FIRST_TILE * TILE_SIZE_8BPP,
+                   BG_CHAR_BLOCK(0)
+                       + WORLD_MAP_STILL_FIRST_TILE * TILE_SIZE_8BPP,
                    DMA_COPY_WORDS(MAP_SCREEN_WIDTH * MAP_SCREEN_HEIGHT / 4),
                    REG_DMA3);
-        IO_WRITE16(BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6) | BGCNT_PRIORITY(2), &REG_BG1CNT);
-        IO_WRITE16(DISPCNT_OBJ_ON | DISPCNT_BG1_ON | DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP,
+        IO_WRITE16(BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6) | BGCNT_PRIORITY(2),
+                   &REG_BG1CNT);
+        IO_WRITE16(DISPCNT_OBJ_ON | DISPCNT_BG1_ON | DISPCNT_BG0_ON
+                       | DISPCNT_OBJ_1D_MAP,
                    &REG_DISPCNT);
         fdMapScreenInit();
         sySetEvent(fdMapScreenUpdateMarkers, EVENT_PASS_TICK);
@@ -485,9 +529,11 @@ void fdMapScreenShow(Sint32 picture)
         fdMapScreenRelease();
         IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
         fdWorldMapLoadAreaGraphicsStub();
-        IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA, (Uint16)blend, IO_WRITE_HALFWORD);
+        IO_WRITE_QUEUE_PUSH(
+            (Uint32)&REG_BLDALPHA, (Uint16)blend, IO_WRITE_HALFWORD);
         layer = gridState->animations;
-        for (i = 0; i < (Sint32)(sizeof(savedFlags) / sizeof(savedFlags[0])); i++)
+        for (i = 0; i < (Sint32)(sizeof(savedFlags) / sizeof(savedFlags[0]));
+             i++)
         {
             layer->paused = savedFlags[i];
             layer++;
@@ -500,8 +546,8 @@ void fdMapScreenShow(Sint32 picture)
     }
 }
 
-// On the World Map, shows only the scene's actors within 320 pixels sideways, 600 above and 400
-// below the camera.
+// On the World Map, shows only the scene's actors within 320 pixels sideways,
+// 600 above and 400 below the camera.
 void fdUpdateActorVisibilityBounds(void)
 {
     ACTOR *actor;
@@ -513,7 +559,8 @@ void fdUpdateActorVisibilityBounds(void)
     FIXED  bottom;
     Uint32 id;
 
-    // The selected actor lookup has no used result; the bounds follow the camera.
+    // The selected actor lookup has no used result; the bounds follow the
+    // camera.
     fdActorGetById(MainRoutineStateWork.leaderActorId);
     actor  = FieldStateWork->camera;
     x      = actor->x.fixed;
@@ -544,10 +591,12 @@ void fdUpdateActorVisibilityBounds(void)
     }
 }
 
-// On the World Map, zooms the view out to toFIXED(1) * 8 / 13 while L is held, then back.
+// On the World Map, zooms the view out to toFIXED(1) * 8 / 13 while L is held,
+// then back.
 void fdWorldMapZoomOutWhileLHeld(void)
 {
-    FIELD_STATE *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+    FIELD_STATE *state =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
 
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {

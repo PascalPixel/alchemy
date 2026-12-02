@@ -1,10 +1,11 @@
-// Using an item or Psynergy from the menu: what it does to the party, and the sound it plays. Part
-// of menu.c.
+// Using an item or Psynergy from the menu: what it does to the party, and the
+// sound it plays. Part of menu.c.
 
-// Uses the item in memberId's inventory slot on targetId, or on the whole party when its ability's
-// range is ABILITY_RANGE_ALL. An item heals by its ability's plain power, not by its user's
-// elemental power as Psynergy does. A consumed item leaves the inventory and Hermes' Water leaves
-// its Empty Bottle; returns -1 when it did nothing, keeping the item.
+// Uses the item in memberId's inventory slot on targetId, or on the whole party
+// when its ability's range is ABILITY_RANGE_ALL. An item heals by its ability's
+// plain power, not by its user's elemental power as Psynergy does. A consumed
+// item leaves the inventory and Hermes' Water leaves its Empty Bottle; returns
+// -1 when it did nothing, keeping the item.
 Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId)
 {
     ITEM_MENU_STATE *menu;
@@ -13,12 +14,12 @@ Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId)
     UNIT            *unit;
     ITEM_DEFINITION *item;
 
-    unit   = gmUnitGet(memberId);
-    menu   = RamHeapSlots->menuState;
-    itemId = INVENTORY_ITEM_ID_MASK & unit->inventory[slot];
-    item   = gmItemGetDefinitionStub(itemId);
-    useResult =
-        mnAbilityApplyToTargets(PSYNERGY_ABILITY_MASK & item->abilityId, memberId, targetId, 1);
+    unit      = gmUnitGet(memberId);
+    menu      = RamHeapSlots->menuState;
+    itemId    = INVENTORY_ITEM_ID_MASK & unit->inventory[slot];
+    item      = gmItemGetDefinitionStub(itemId);
+    useResult = mnAbilityApplyToTargets(
+        PSYNERGY_ABILITY_MASK & item->abilityId, memberId, targetId, 1);
     if (useResult != -1)
     {
         item = gmItemGetDefinitionStub(unit->inventory[slot]);
@@ -38,13 +39,19 @@ Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId)
     return useResult;
 }
 
-Sint32 gmBattleCalculateRecoveryStub(Sint32 value, Sint32 selector, Sint32 multiplier);
+Sint32
+gmBattleCalculateRecoveryStub(Sint32 value, Sint32 selector, Sint32 multiplier);
 
-// Applies the healing, curing, revival or lasting stat rise of ability abilityId, used by party
-// member userId, to targetId, or to the whole party when its range is ABILITY_RANGE_ALL. HP healing
-// is scaled by the user's power in the ability's element unless plainPower is set, as it is for an
-// item. Leaves the result's message in the menu's state; returns 0, or -1 when nothing changed.
-Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId, Sint32 plainPower)
+// Applies the healing, curing, revival or lasting stat rise of ability
+// abilityId, used by party member userId, to targetId, or to the whole party
+// when its range is ABILITY_RANGE_ALL. HP healing is scaled by the user's power
+// in the ability's element unless plainPower is set, as it is for an item.
+// Leaves the result's message in the menu's state; returns 0, or -1 when
+// nothing changed.
+Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
+                               Sint32 userId,
+                               Sint32 targetId,
+                               Sint32 plainPower)
 {
     ABILITY_DEFINITION *ability;
     ITEM_MENU_STATE    *menu;
@@ -98,8 +105,8 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
                     }
                     else
                         elementPower = HEALING_BASE_POWER;
-                    amount =
-                        gmBattleCalculateRecoveryStub(amount, elementPower, BATTLE_MULTIPLIER_ONE);
+                    amount = gmBattleCalculateRecoveryStub(
+                        amount, elementPower, BATTLE_MULTIPLIER_ONE);
                 }
 
                 if (target->hp <= 0)
@@ -139,8 +146,9 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
                 }
                 break;
 
-            // The lasting rises: the item's power, give or take one, except Lucky Pepper's. One
-            // time in four it is one more, one time in four one less.
+            // The lasting rises: the item's power, give or take one, except
+            // Lucky Pepper's. One time in four it is one more, one time in four
+            // one less.
             case ABILITY_FORMULA_NO_POWER:
                 randomAdjust = syRandomBelow(4);
                 if (randomAdjust == 0)
@@ -179,8 +187,8 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
                         break;
                     case ABILITY_APPLE:
                         target->baseAttack += amount + randomAdjust;
-                        // "Your Attack increased!" shows no number: neither this 3 nor the Apple's
-                        // power is seen.
+                        // "Your Attack increased!" shows no number: neither
+                        // this 3 nor the Apple's power is seen.
                         mnMessageArgumentPushStub(3, MESSAGE_ARGUMENT_NUMBER);
                         result  = ITEM_USE_RESULT_ATTACK_UP;
                         changed = 1;
@@ -225,13 +233,13 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
                 }
                 break;
 
-            case ABILITY_FORMULA_EFFECT:
-            case ABILITY_FORMULA_ATTACK:
+            case ABILITY_FORMULA_EFFECT           :
+            case ABILITY_FORMULA_ATTACK           :
             case ABILITY_FORMULA_ATTACK_MULTIPLIED:
-            case ABILITY_FORMULA_DAMAGE:
-            case ABILITY_FORMULA_ENEMY_DAMAGE:
-            case ABILITY_FORMULA_EFFECT_ONLY:
-            case ABILITY_FORMULA_SUMMON:
+            case ABILITY_FORMULA_DAMAGE           :
+            case ABILITY_FORMULA_ENEMY_DAMAGE     :
+            case ABILITY_FORMULA_EFFECT_ONLY      :
+            case ABILITY_FORMULA_SUMMON           :
             case ABILITY_FORMULA_PP_DAMAGE        : break;
         }
 
@@ -300,8 +308,8 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
                 }
                 break;
 
-            // Quartz's and Dew's revivals, which only battle uses: the menu never reaches these
-            // two.
+            // Quartz's and Dew's revivals, which only battle uses: the menu
+            // never reaches these two.
             case ABILITY_EFFECT_REVIVE_HALF:
                 if (target->hp == 0)
                 {
@@ -361,16 +369,18 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
     return 0;
 }
 
-// Plays the sound of using item from the menu (mnAbilityPlayUseSound), after a use that changed
-// something.
+// Plays the sound of using item from the menu (mnAbilityPlayUseSound), after a
+// use that changed something.
 void mnItemPlayUseSound(Sint32 item)
 {
-    mnAbilityPlayUseSound(gmItemGetDefinitionStub(item)->abilityId & PSYNERGY_ABILITY_MASK);
+    mnAbilityPlayUseSound(gmItemGetDefinitionStub(item)->abilityId
+                          & PSYNERGY_ABILITY_MASK);
 }
 
-// Plays the sound of a Psynergy or item used from the menu; unlike in battle, no animation is drawn
-// and nothing waits. Healing HP or PP plays SE_RECOVERY, revival MUS_RECOVERING_AFTER_COMBAT,
-// curing poison MUS_POISON_CURED, and any other effect MUS_LUCKY.
+// Plays the sound of a Psynergy or item used from the menu; unlike in battle,
+// no animation is drawn and nothing waits. Healing HP or PP plays SE_RECOVERY,
+// revival MUS_RECOVERING_AFTER_COMBAT, curing poison MUS_POISON_CURED, and any
+// other effect MUS_LUCKY.
 void mnAbilityPlayUseSound(Sint32 abilityId)
 {
     Sint32              formula;
@@ -382,8 +392,8 @@ void mnAbilityPlayUseSound(Sint32 abilityId)
     switch (formula)
     {
         case ABILITY_FORMULA_HEAL_HP:
-            // Started twice on the same music player, the second start restarts the first in the
-            // same tick, so it is heard once.
+            // Started twice on the same music player, the second start restarts
+            // the first in the same tick, so it is heard once.
             mnUseSoundPlay(SE_RECOVERY);
             // Fall through.
         case ABILITY_FORMULA_HEAL_PP: mnUseSoundPlay(SE_RECOVERY); return;
@@ -391,17 +401,21 @@ void mnAbilityPlayUseSound(Sint32 abilityId)
             effect = ability->effect;
             switch (effect)
             {
-                case ABILITY_EFFECT_REVIVE     : mnUseSoundPlay(MUS_RECOVERING_AFTER_COMBAT); return;
-                case ABILITY_EFFECT_CURE_POISON: mnUseSoundPlay(MUS_POISON_CURED); return;
+                case ABILITY_EFFECT_REVIVE:
+                    mnUseSoundPlay(MUS_RECOVERING_AFTER_COMBAT);
+                    return;
+                case ABILITY_EFFECT_CURE_POISON:
+                    mnUseSoundPlay(MUS_POISON_CURED);
+                    return;
                 default:
                     mnUseSoundPlay(MUS_LUCKY);
                     // Fall through.
 
-                // Silent: no ability restores HP or PP this way (ability_table.c), and the drains
-                // are battle attacks.
+                // Silent: no ability restores HP or PP this way
+                // (ability_table.c), and the drains are battle attacks.
                 case ABILITY_EFFECT_RESTORE_HP:
                 case ABILITY_EFFECT_RESTORE_PP:
-                case ABILITY_EFFECT_DRAIN_HP:
+                case ABILITY_EFFECT_DRAIN_HP  :
                 case ABILITY_EFFECT_DRAIN_PP  : return;
             }
             break;

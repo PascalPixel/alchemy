@@ -1,4 +1,5 @@
-// What every battle unit starts with: its actor script, and the kind of weapon each item is.
+// What every battle unit starts with: its actor script, and the kind of weapon
+// each item is.
 
 #include "battle/weapon_kind.h"
 #include "field/actor_script.h"

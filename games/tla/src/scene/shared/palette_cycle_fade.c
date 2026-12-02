@@ -23,8 +23,9 @@ void fdPaletteCycleFade(void)
     src = PaletteCycleColors;
     for (i = 0; i < PaletteCycleLength; i++)
     {
-        dest  = &BG_PLTT[PaletteCycleSlots[PaletteCycleIndex * PaletteCycleLength + i]];
-        red   = *src++;
+        dest = &BG_PLTT[PaletteCycleSlots[PaletteCycleIndex * PaletteCycleLength
+                                          + i]];
+        red  = *src++;
         green = *src++;
         blue  = *src++;
         SET_RGB(*dest, red, green, blue);

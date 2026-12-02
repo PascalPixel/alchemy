@@ -1,4 +1,5 @@
-// Debug: the unit snapshot, the parameter sets and the battle test menu. Part of battle.c.
+// Debug: the unit snapshot, the parameter sets and the battle test menu. Part
+// of battle.c.
 
 // Unused: runs random encounters one after another, forever.
 UNUSED void btDebugBattleRunForever(void)
@@ -7,9 +8,11 @@ UNUSED void btDebugBattleRunForever(void)
         btRun(0);
 }
 
-// After the first two parts of Karst and Agatio's battle (FORMATION_KARST_AND_AGATIO_A and _B),
-// snapshots the five units of ScriptedBattleUnits that fought (Felix, Piers and Jenna, and the
-// first two enemies) for btScriptedBattleRestoreUnits to bring back as the next part begins.
+// After the first two parts of Karst and Agatio's battle
+// (FORMATION_KARST_AND_AGATIO_A and _B), snapshots the five units of
+// ScriptedBattleUnits that fought (Felix, Piers and Jenna, and the first two
+// enemies) for btScriptedBattleRestoreUnits to bring back as the next part
+// begins.
 void btScriptedBattleSaveUnits(void)
 {
     Sint32         j;
@@ -65,8 +68,9 @@ void btScriptedBattleSaveUnits(void)
     }
 }
 
-// Restores the five units btScriptedBattleSaveUnits snapshotted, each one still in the battle and
-// listed then: the first three's summon boosts, each one's statuses, and the last two's HP and PP.
+// Restores the five units btScriptedBattleSaveUnits snapshotted, each one still
+// in the battle and listed then: the first three's summon boosts, each one's
+// statuses, and the last two's HP and PP.
 void btScriptedBattleRestoreUnits(void)
 {
     Sint32         i;
@@ -122,14 +126,17 @@ void btScriptedBattleRestoreUnits(void)
 // Works out a character's class, Psynergy and base elements again.
 void gmUnitUpdateClassStub(Sint32 owner);
 
-// From this parameter set on, an even set is loaded together with the odd one after it.
+// From this parameter set on, an even set is loaded together with the odd one
+// after it.
 #define DEBUG_PAIRED_SETS_FIRST      70
 
-// The last row of DebugParameterSets; the scan reports a missing parameter set past it.
+// The last row of DebugParameterSets; the scan reports a missing parameter set
+// past it.
 #define DEBUG_PARAMETER_SET_LAST_ROW 440
 
-// Debug: replaces the party with parameter set number set, each member at its level with its Djinn,
-// abilities and equipped items. Returns 1 when the table ends before that set.
+// Debug: replaces the party with parameter set number set, each member at its
+// level with its Djinn, abilities and equipped items. Returns 1 when the table
+// ends before that set.
 Sint32 btDebugParamSetLoad(Sint32 set)
 {
     // The next Djinni number of each element to hand out.
@@ -143,8 +150,8 @@ Sint32 btDebugParamSetLoad(Sint32 set)
     Sint32 i;
 
     notFound = FALSE;
-    // Empty the party and the Djinn on standby; the parameter set's rows add its party members
-    // back.
+    // Empty the party and the Djinn on standby; the parameter set's rows add
+    // its party members back.
     gmPartyRemoveMemberStub(ISAAC);
     gmPartyRemoveMemberStub(GARET);
     gmPartyRemoveMemberStub(IVAN);
@@ -159,9 +166,9 @@ Sint32 btDebugParamSetLoad(Sint32 set)
     for (i = 0; i < ELEMENT_COUNT; i++)
         nextDjinn[i] = 0;
 
-    // Parameter sets are runs of rows each ended by a DEBUG_PARAMETER_SET_END row; skip to the run
-    // numbered set and apply its rows, and from DEBUG_PAIRED_SETS_FIRST on the odd run after it
-    // too.
+    // Parameter sets are runs of rows each ended by a DEBUG_PARAMETER_SET_END
+    // row; skip to the run numbered set and apply its rows, and from
+    // DEBUG_PAIRED_SETS_FIRST on the odd run after it too.
     for (row = 0;; row++)
     {
         unitId = DebugParameterSets[row].owner;
@@ -204,50 +211,63 @@ Sint32 btDebugParamSetLoad(Sint32 set)
         for (i = 0; i < 2; i++)
         {
             if (DebugParameterSets[row].actions[i] != 0)
-                gmUnitLearnPsynergyStub(unitId, DebugParameterSets[row].actions[i]);
+                gmUnitLearnPsynergyStub(unitId,
+                                        DebugParameterSets[row].actions[i]);
         }
 
-        // Djinn are numbered across the party, so no two party members get the same: from this
-        // game's own first Djinni of each element, wrapping within its eighteen.
+        // Djinn are numbered across the party, so no two party members get the
+        // same: from this game's own first Djinni of each element, wrapping
+        // within its eighteen.
         for (i = 0; i < ELEMENT_COUNT; i++)
         {
-            for (djinnIndex = 0; djinnIndex < DebugParameterSets[row].djinnCounts[i]; djinnIndex++)
+            for (djinnIndex = 0;
+                 djinnIndex < DebugParameterSets[row].djinnCounts[i];
+                 djinnIndex++)
             {
-                gmDjinnGiveStub(unitId, i, (nextDjinn[i] + DJINN_OWN_FIRST) % DJINNI_SPARE_FIRST);
-                gmDjinnSetStub(unitId, i, (nextDjinn[i] + DJINN_OWN_FIRST) % DJINNI_SPARE_FIRST);
+                gmDjinnGiveStub(unitId,
+                                i,
+                                (nextDjinn[i] + DJINN_OWN_FIRST)
+                                    % DJINNI_SPARE_FIRST);
+                gmDjinnSetStub(unitId,
+                               i,
+                               (nextDjinn[i] + DJINN_OWN_FIRST)
+                                   % DJINNI_SPARE_FIRST);
                 nextDjinn[i]++;
             }
         }
 
-        // Empty the inventory, removing slot 0 one time more than there are slots, then add and
-        // equip the row's items.
+        // Empty the inventory, removing slot 0 one time more than there are
+        // slots, then add and equip the row's items.
         for (i = 0; i < (INVENTORY_SLOTS + 1); i++)
             gmInventoryRemoveStub(unitId, 0);
         for (i = 0; i < 6; i++)
         {
             if (DebugParameterSets[row].items[i] != 0)
                 gmInventoryEquipStub(
-                    unitId, gmInventoryAddItemStub(unitId, DebugParameterSets[row].items[i]));
+                    unitId,
+                    gmInventoryAddItemStub(unitId,
+                                           DebugParameterSets[row].items[i]));
         }
         gmUnitUpdateClassStub(unitId);
     }
     return notFound;
 }
 
-// Does nothing; the debug battle menu calls it when Start is pressed, as The Broken Seal's calls
-// btDebugSelectNoOperation on Select.
+// Does nothing; the debug battle menu calls it when Start is pressed, as The
+// Broken Seal's calls btDebugSelectNoOperation on Select.
 void btDebugStartNoOperation(void)
 {
 }
 
-// The encounter the debug battle starts with (Moapa and two Knights), and The Broken Seal's Djinn
-// tutorial encounter, here an unused Mars Djinni's battle: rows of formations.c.
+// The encounter the debug battle starts with (Moapa and two Knights), and The
+// Broken Seal's Djinn tutorial encounter, here an unused Mars Djinni's battle:
+// rows of formations.c.
 #define DEBUG_FIRST_ENCOUNTER    69
 #define DJINN_TUTORIAL_ENCOUNTER 28
 
-// Debug: the battle test menu, which never returns. It fights the first encounter again and again
-// with auto battle on, unless Down is held at the start to open the chooser of encounter and
-// parameter set.
+// Debug: the battle test menu, which never returns. It fights the first
+// encounter again and again with auto battle on, unless Down is held at the
+// start to open the chooser of encounter and parameter set.
 void btDebugBattleRunMenu(void)
 {
     Sint32              startModeSet = 0;
@@ -297,8 +317,8 @@ restart:
                     break;
                 if (input->repeat & KEY_START)
                     btDebugStartNoOperation();
-                // DEAD: once startModeSet is set, setting it again changes nothing; the ROM keeps
-                // the test.
+                // DEAD: once startModeSet is set, setting it again changes
+                // nothing; the ROM keeps the test.
                 if ((input->repeat & KEY_B) || startModeSet)
                     startModeSet = 1;
                 sySynch(1);

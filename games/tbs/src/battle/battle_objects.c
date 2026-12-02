@@ -1,23 +1,23 @@
-// Each tick's sprite priorities, the status icons, the poses and the sprites of the battle objects.
-// Part of battle.c.
+// Each tick's sprite priorities, the status icons, the poses and the sprites of
+// the battle objects. Part of battle.c.
 
 #include "battle_internal.h"
 
-// The order a battle unit's sprite animations are drawn into its picture (SPR_ANIMATION.priority),
-// the lowest first: the shadow under the body and its weapon, the status icon over them. Any order
-// above 3 is not drawn.
+// The order a battle unit's sprite animations are drawn into its picture
+// (SPR_ANIMATION.priority), the lowest first: the shadow under the body and its
+// weapon, the status icon over them. Any order above 3 is not drawn.
 #define ANIM_PRIORITY_SHADOW      0
 #define ANIM_PRIORITY_BODY        1
 #define ANIM_PRIORITY_STATUS_ICON 3
 #define ANIM_PRIORITY_HIDDEN      9
 
-// Runs each tick of a battle: advances the status icons, hides an airborne unit's shadow, and draws
-// whichever side is nearer the camera in front.
+// Runs each tick of a battle: advances the status icons, hides an airborne
+// unit's shadow, and draws whichever side is nearer the camera in front.
 void btObjectUpdateSpritePriorities(void)
 {
     Uint16 unitIds[UNIT_MAX];
-    // The party's, then the enemies': sprite priority 1 for the side in front, 2 behind (the lower
-    // number draws over the higher).
+    // The party's, then the enemies': sprite priority 1 for the side in front,
+    // 2 behind (the lower number draws over the higher).
     Sint32 sidePriorities[2];
     Sint32 unitIndex;
     Sint32 spriteIndex;
@@ -49,7 +49,8 @@ void btObjectUpdateSpritePriorities(void)
                         SPR_ANIMATION *shadow;
                         Sint32         shadowPriority = ANIM_PRIORITY_SHADOW;
 
-                        // Off the ground the shadow would rise with the picture.
+                        // Off the ground the shadow would rise with the
+                        // picture.
                         if (actor->y.fixed != 0)
                             shadowPriority = ANIM_PRIORITY_HIDDEN;
                         shadow = slot->shadowEntry;
@@ -62,13 +63,14 @@ void btObjectUpdateSpritePriorities(void)
                 }
             }
             unitIndex++;
-            if (unitIndex >= UNIT_MAX || unitIds[unitIndex] == BATTLE_UNIT_LIST_END)
+            if (unitIndex >= UNIT_MAX
+                || unitIds[unitIndex] == BATTLE_UNIT_LIST_END)
                 break;
         }
     }
 
-    // The camera's turn decides which side is in front: with the yaw in the first half turn, not
-    // negative, the party.
+    // The camera's turn decides which side is in front: with the yaw in the
+    // first half turn, not negative, the party.
     if (BattleCameraWork->yaw >= 0)
     {
         sidePriorities[0] = 1;
@@ -102,7 +104,9 @@ void btObjectUpdateSpritePriorities(void)
                     case ACTOR_SPRITE_GROUP:
                     {
                         sprites = (SPR **)actor->sprite;
-                        for (spriteIndex = 0; spriteIndex < ACTOR_SPRITE_GROUP_SIZE; spriteIndex++)
+                        for (spriteIndex = 0;
+                             spriteIndex < ACTOR_SPRITE_GROUP_SIZE;
+                             spriteIndex++)
                         {
                             sprite = *sprites++;
                             if (sprite != 0)
@@ -137,7 +141,9 @@ void btObjectUpdateSpritePriorities(void)
                     case ACTOR_SPRITE_GROUP:
                     {
                         sprites = (SPR **)actor->sprite;
-                        for (spriteIndex = 0; spriteIndex < ACTOR_SPRITE_GROUP_SIZE; spriteIndex++)
+                        for (spriteIndex = 0;
+                             spriteIndex < ACTOR_SPRITE_GROUP_SIZE;
+                             spriteIndex++)
                         {
                             sprite = *sprites++;
                             if (sprite != 0)
@@ -166,8 +172,8 @@ void btObjectUpdateSpritePriorities(void)
 // The kinds of icon.
 #define ICON_MAX               14
 
-// Builds the status icon bits of unit id's statuses into its battle object's activeStatuses, which
-// btStatusIconCycle shows.
+// Builds the status icon bits of unit id's statuses into its battle object's
+// activeStatuses, which btStatusIconCycle shows.
 UNREAD_RESULT btUnitBuildStatusFlags(Sint32 unitId, BATTLE_OBJECT *battleObject)
 {
     UNIT  *unit   = gmUnitGetStub(unitId);
@@ -204,12 +210,13 @@ UNREAD_RESULT btUnitBuildStatusFlags(Sint32 unitId, BATTLE_OBJECT *battleObject)
 // The ticks each status icon shows before the next one's turn.
 #define ICON_CYCLE_TICKS      80
 
-// The icons' first animations, for units 32 pixels wide and for the rest: each adds the icon's bit
-// number (ICON_POISON's 0 up).
+// The icons' first animations, for units 32 pixels wide and for the rest: each
+// adds the icon's bit number (ICON_POISON's 0 up).
 #define ICON_ANIMATION_NARROW SPRITE_STATUS_POISON
 #define ICON_ANIMATION_WIDE   SPRITE_STATUS_WIDE_POISON
 
-// Shows a unit's status icons one after another, and removes the icon when no status is left.
+// Shows a unit's status icons one after another, and removes the icon when no
+// status is left.
 UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
 {
     SPR_ANIMATION *shownIcon;
@@ -224,11 +231,13 @@ UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
     if (battleObject->cycleTimer >= 0)
         battleObject->cycleTimer--;
 
-    // Move on when the time is up, when the shown status has ended, or when a status appears with
-    // no icon shown.
+    // Move on when the time is up, when the shown status has ended, or when a
+    // status appears with no icon shown.
     shownIcon = battleObject->animationEntry;
-    if ((shownIcon == 0 ? battleObject->activeStatuses != 0
-                        : ((battleObject->activeStatuses >> battleObject->shownStatus) & 1) == 0)
+    if ((shownIcon == 0
+             ? battleObject->activeStatuses != 0
+             : ((battleObject->activeStatuses >> battleObject->shownStatus) & 1)
+                   == 0)
         || battleObject->cycleTimer == 0)
     {
         iconAnimation = -1;
@@ -257,7 +266,8 @@ UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
             changed = 1;
         }
 
-        // Swap the icon on the unit's first sprite; iconAnimation is -1 when no status is left.
+        // Swap the icon on the unit's first sprite; iconAnimation is -1 when no
+        // status is left.
         sprite = btActorGetSprite(actor, 0);
         if (sprite != 0)
         {
@@ -272,14 +282,16 @@ UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
 
             if (battleObject->animationEntry != 0 && changed != 0)
             {
-                fdSpriteRemoveAnimationStub(sprite, (Sint32)battleObject->animationEntry);
+                fdSpriteRemoveAnimationStub(
+                    sprite, (Sint32)battleObject->animationEntry);
                 battleObject->animationEntry = 0;
             }
 
             if (iconAnimation >= 0 && changed != 0)
             {
-                // The handle is stored first and cleared again when registration fails.
-                iconHandle                   = fdSpriteAddAnimationStub(sprite, iconAnimation);
+                // The handle is stored first and cleared again when
+                // registration fails.
+                iconHandle = fdSpriteAddAnimationStub(sprite, iconAnimation);
                 battleObject->animationEntry = (SPR_ANIMATION *)iconHandle;
                 if (iconHandle == -1)
                     battleObject->animationEntry = 0;
@@ -300,8 +312,8 @@ UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
     }
 }
 
-// Sets a unit's pose to match its state, held, down or standing, and sets its sway a little out of
-// step with its neighbours'.
+// Sets a unit's pose to match its state, held, down or standing, and sets its
+// sway a little out of step with its neighbours'.
 UNREAD_RESULT btObjectUpdatePose(Sint32 unitId)
 {
     UNIT  *unit;
@@ -312,7 +324,8 @@ UNREAD_RESULT btObjectUpdatePose(Sint32 unitId)
     if (unit->hp != 0)
     {
         if (unit->sleep != 0 || unit->stun != 0 || unit->immobile != 0)
-            pose = unit->side == BATTLE_SIDE_ENEMY ? POSE_STILL : POSE_PARTY_HELD;
+            pose =
+                unit->side == BATTLE_SIDE_ENEMY ? POSE_STILL : POSE_PARTY_HELD;
     }
     else if (unit->side == BATTLE_SIDE_ENEMY)
     {
@@ -324,11 +337,12 @@ UNREAD_RESULT btObjectUpdatePose(Sint32 unitId)
     }
 
     fdActorSelectAnimationStub(btObjectGet(unitId)->actor, pose);
-    fdActorSetAnimationSpeedStub(btObjectGet(unitId)->actor, ANIM_STEP_NORMAL - 2 + (unitId & 3));
+    fdActorSetAnimationSpeedStub(btObjectGet(unitId)->actor,
+                                 ANIM_STEP_NORMAL - 2 + (unitId & 3));
 }
 
-// Releases every sprite unitId's actor holds and leaves it with none, clearing the battle object's
-// animationEntry and shadowEntry.
+// Releases every sprite unitId's actor holds and leaves it with none, clearing
+// the battle object's animationEntry and shadowEntry.
 void btObjectDestroySprites(Sint32 unitId)
 {
     BATTLE_OBJECT *battleObject;
@@ -344,7 +358,8 @@ void btObjectDestroySprites(Sint32 unitId)
         {
             battleObject->animationEntry = 0;
             battleObject->shadowEntry    = 0;
-            for (spriteIndex = 0; (sprite = btActorGetSprite(actor, spriteIndex)) != NULL;
+            for (spriteIndex = 0;
+                 (sprite = btActorGetSprite(actor, spriteIndex)) != NULL;
                  spriteIndex++)
             {
                 fdSpriteDestroyStub(sprite);
@@ -355,8 +370,8 @@ void btObjectDestroySprites(Sint32 unitId)
     }
 }
 
-// Readies the sprites of the units in the list and releases everyone else's; with refreshPoses,
-// sets every listed unit's pose again.
+// Readies the sprites of the units in the list and releases everyone else's;
+// with refreshPoses, sets every listed unit's pose again.
 void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
 {
     Sint32         unitIndex;
@@ -380,13 +395,14 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
             btObjectDestroySprites(releasedUnitId);
         }
     }
-    // A tick passes between releasing and creating sprites, except inside an event, which cannot
-    // wait.
+    // A tick passes between releasing and creating sprites, except inside an
+    // event, which cannot wait.
     if (EventsRunning == 0)
         sySynch(1);
 
     for (unitIndex = 0;
-         unitIndex < UNIT_MAX && (unitId = unitIds[unitIndex]) != BATTLE_UNIT_LIST_END;
+         unitIndex < UNIT_MAX
+         && (unitId = unitIds[unitIndex]) != BATTLE_UNIT_LIST_END;
          unitIndex++)
     {
         if (unitId == BATTLE_UNIT_REMOVED)
@@ -401,12 +417,15 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
         if (actor->spriteStorageKind != ACTOR_SPRITE_NONE)
             continue;
         if ((battleObject->resource & SPRITE_ID_MASK) == SPRITE_BATTLE_KRAKEN
-            || (battleObject->resource & SPRITE_ID_MASK) == SPRITE_BATTLE_FUSION_DRAGON)
+            || (battleObject->resource & SPRITE_ID_MASK)
+                   == SPRITE_BATTLE_FUSION_DRAGON)
         {
-            // A two-part enemy: its two sprites in the actor system's next group table. BUG: a
-            // failed create leaves sprite null, and its flags are still written.
-            sprites  = ActorSystemStateWork->spriteGroups + ActorSystemStateWork->count;
-            spriteId = battleObject->resource;
+            // A two-part enemy: its two sprites in the actor system's next
+            // group table. BUG: a failed create leaves sprite null, and its
+            // flags are still written.
+            sprites                  = ActorSystemStateWork->spriteGroups
+                                     + ActorSystemStateWork->count;
+            spriteId                 = battleObject->resource;
             actor->spriteStorageKind = ACTOR_SPRITE_GROUP;
             actor->sprite            = sprites;
             syWordsClear(sprites, ACTOR_SPRITE_GROUP_SIZE * sizeof *sprites);
@@ -414,8 +433,9 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
             if (sprite != 0)
             {
                 sprite->scale = syMulFX(sprite->scale, battleObject->scale);
-                actor->radius = syResourceGetMetadataRecordStub(spriteId)->footprint >> 1;
-                *sprites      = sprite;
+                actor->radius =
+                    syResourceGetMetadataRecordStub(spriteId)->footprint >> 1;
+                *sprites = sprite;
                 sprites++;
             }
             sprite->flags = 0;
@@ -435,18 +455,20 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
             {
                 actor->spriteStorageKind = ACTOR_SPRITE_ONE;
                 actor->sprite            = sprite;
-                sprite->scale            = syMulFX(sprite->scale, battleObject->scale);
-                entry                    = sprite->entries[0];
-                entry->priority          = ANIM_PRIORITY_BODY;
-                entry->colorMode         = battleObject->palette;
+                sprite->scale    = syMulFX(sprite->scale, battleObject->scale);
+                entry            = sprite->entries[0];
+                entry->priority  = ANIM_PRIORITY_BODY;
+                entry->colorMode = battleObject->palette;
                 if ((spriteId = battleObject->overlay) != 0)
                 {
-                    entry           = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, spriteId);
+                    entry = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite,
+                                                                      spriteId);
                     entry->priority = ANIM_PRIORITY_BODY;
                 }
                 if ((spriteId = battleObject->animation) != 0)
                 {
-                    entry = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, spriteId);
+                    entry = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite,
+                                                                      spriteId);
                     battleObject->animationEntry = entry;
                     fdSpriteAnimationStartStub(entry, 0);
                     entry->priority = ANIM_PRIORITY_STATUS_ICON;
@@ -455,7 +477,8 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
                 {
                     if (sprite->width == 32)
                         spriteId = SPRITE_BATTLE_SHADOW_NARROW;
-                    entry = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, spriteId);
+                    entry = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite,
+                                                                      spriteId);
                     battleObject->shadowEntry = entry;
                     entry->priority           = ANIM_PRIORITY_SHADOW;
                     sprite->flags             = 0;
@@ -473,8 +496,8 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
         {
             for (;;)
             {
-                // DEAD: actor = battleObject->actor in the test, never read after it; the ROM keeps
-                // the store.
+                // DEAD: actor = battleObject->actor in the test, never read
+                // after it; the ROM keeps the store.
                 if (unitIds[unitIndex] != BATTLE_UNIT_REMOVED
                     && (battleObject = btObjectGet(spriteId)) != 0
                     && (actor = (BATTLE_ACTOR *)battleObject->actor) != 0)
@@ -488,14 +511,16 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
     }
 }
 
-// Returns unitId's battle object, through its place, or null for a unit with no place.
+// Returns unitId's battle object, through its place, or null for a unit with no
+// place.
 BATTLE_OBJECT *btObjectGet(Sint32 unitId)
 {
     BATTLE_STATE  *battle  = BattleStateWork;
     BATTLE_OBJECT *objects = battle->objects;
     Sint32         place   = unitId;
 
-    // Enemy unit ids from FIRST_ENEMY_UNIT index the places from PARTY_UNIT_COUNT.
+    // Enemy unit ids from FIRST_ENEMY_UNIT index the places from
+    // PARTY_UNIT_COUNT.
     if (unitId > ALLY_MAX)
         place -= FIRST_ENEMY_UNIT - PARTY_UNIT_COUNT;
     if (battle->objectIndex[place] == BATTLE_OBJECT_NONE)
@@ -541,8 +566,8 @@ void btActorDetachSpriteScripts(ACTOR *actor)
     }
 }
 
-// Frees the enemy sprite slots a unit holds and marks its actor for release at the end of the
-// action. Returns 0.
+// Frees the enemy sprite slots a unit holds and marks its actor for release at
+// the end of the action. Returns 0.
 Sint32 btObjectMarkForRelease(Sint32 unitId)
 {
     BATTLE_OBJECT *battleObject;
@@ -552,8 +577,8 @@ Sint32 btObjectMarkForRelease(Sint32 unitId)
     return 0;
 }
 
-// Releases the actor of every unit marked by btObjectMarkForRelease, leaving its battle object with
-// no actor.
+// Releases the actor of every unit marked by btObjectMarkForRelease, leaving
+// its battle object with no actor.
 #if FIX_FUNCTION_SIGNATURES
 void btObjectDestroyAll(void)
 {
@@ -581,16 +606,19 @@ void *btObjectDestroyAll(void)
     }
 }
 
-// Unused: writes the battlefield spot of place (its anchor, on the ground) to pos, and returns 0.
+// Unused: writes the battlefield spot of place (its anchor, on the ground) to
+// pos, and returns 0.
 Sint32 btObjectGetAnchor(Sint32 place, POS *pos)
 {
     BATTLE_STATE *battle = BattleStateWork;
 
-    SET_POSITION(pos, battle->objects[place].anchorX, 0, battle->objects[place].anchorZ);
+    SET_POSITION(
+        pos, battle->objects[place].anchorX, 0, battle->objects[place].anchorZ);
     return 0;
 }
 
-// Sets up the camera's view for projecting points, tilted further while commands are chosen.
+// Sets up the camera's view for projecting points, tilted further while
+// commands are chosen.
 UNREAD_RESULT btCameraApplyTransform(void)
 {
     BATTLE_CAMERA *camera = BattleCameraWork;
@@ -606,8 +634,8 @@ UNREAD_RESULT btCameraApplyTransform(void)
     }
 }
 
-// Projects unit id's position onto the screen, into projected (its pixel x and y, then its depth;
-// syConvert3Dto2D). Returns 0.
+// Projects unit id's position onto the screen, into projected (its pixel x and
+// y, then its depth; syConvert3Dto2D). Returns 0.
 Sint32 btMotionProjectPos(Sint32 unitId, Sint32 *projected)
 {
     ACTOR *actor  = btObjectGet(unitId)->actor;
@@ -618,14 +646,14 @@ Sint32 btMotionProjectPos(Sint32 unitId, Sint32 *projected)
     btCameraApplyTransform();
     SET_VECTOR(pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     projectionScale = syConvert3Dto2D(pos, projected);
-    // The sprite's projected scale is worked out and thrown away; compare btMotionProjectScaledPos,
-    // which keeps it.
+    // The sprite's projected scale is worked out and thrown away; compare
+    // btMotionProjectScaledPos, which keeps it.
     (void)syMulFX(projectionScale, sprite->scale);
     return 0;
 }
 
-// Returns sprite spriteIndex of an actor (0 only, for a single sprite), or null when it has no such
-// sprite.
+// Returns sprite spriteIndex of an actor (0 only, for a single sprite), or null
+// when it has no such sprite.
 void *btActorGetSprite(ACTOR *actor, Sint32 spriteIndex)
 {
     Sint32 storageKind = actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK;
@@ -649,8 +677,8 @@ void btCameraSetDefaultView(void)
     BATTLE_CAMERA *camera = BattleCameraWork;
     POINT          eyeOffset;
 
-    // A yaw of 3/16 of a turn and a pitch of -1/128, BATTLE_CAMERA_DISTANCE away as in
-    // btCameraSetView.
+    // A yaw of 3/16 of a turn and a pitch of -1/128, BATTLE_CAMERA_DISTANCE
+    // away as in btCameraSetView.
     camera->yaw      = TRIG_TURN * 3 / 16;
     camera->pitch    = TRIG_TURN - TRIG_TURN / 128;
     camera->distance = BATTLE_CAMERA_DISTANCE;

@@ -1,14 +1,16 @@
-// The Djinn menu's preview of a set, standby, give or trade before it is made, the party member's
-// "Char. Status" page, and the check that keeps the party's Djinn balanced. Part of menu.c.
+// The Djinn menu's preview of a set, standby, give or trade before it is made,
+// the party member's "Char. Status" page, and the check that keeps the party's
+// Djinn balanced. Part of menu.c.
 
 void mnCreatePairFigures(Sint32 first, Sint32 second);
 
-// The Djinni figures of a give or trade preview hop across between the two party members once every
-// DJINN_PREVIEW_HOP_PERIOD ticks, a few ticks into it: a hop takes DJINN_PREVIEW_HOP_TICKS ticks
-// along half a sine wave of DJINN_PREVIEW_HOP_SINE_HEIGHT pixels, cut flat at
-// DJINN_PREVIEW_HOP_HEIGHT. A figure may sink to DJINN_PREVIEW_HOP_DEPTH below its line, which the
-// half sine never does, and its slide would wrap after DJINN_PREVIEW_SLIDE_STEPS steps, which a hop
-// never reaches.
+// The Djinni figures of a give or trade preview hop across between the two
+// party members once every DJINN_PREVIEW_HOP_PERIOD ticks, a few ticks into it:
+// a hop takes DJINN_PREVIEW_HOP_TICKS ticks along half a sine wave of
+// DJINN_PREVIEW_HOP_SINE_HEIGHT pixels, cut flat at DJINN_PREVIEW_HOP_HEIGHT. A
+// figure may sink to DJINN_PREVIEW_HOP_DEPTH below its line, which the half
+// sine never does, and its slide would wrap after DJINN_PREVIEW_SLIDE_STEPS
+// steps, which a hop never reaches.
 #define DJINN_PREVIEW_HOP_PERIOD      60
 #define DJINN_PREVIEW_HOP_TICKS       30
 #define DJINN_PREVIEW_HOP_DELAY       5
@@ -17,33 +19,36 @@ void mnCreatePairFigures(Sint32 first, Sint32 second);
 #define DJINN_PREVIEW_HOP_DEPTH       12
 #define DJINN_PREVIEW_SLIDE_STEPS     35
 
-// The Psynergy one page of the preview lists: a row fewer when the change has its gains and losses
-// to sum up below them.
+// The Psynergy one page of the preview lists: a row fewer when the change has
+// its gains and losses to sum up below them.
 #define DJINN_PREVIEW_PSYNERGY_ROWS   6
 
-// The tilemap rows at the top of the screen that a tutorial message covers, saved before it opens
-// and put back after it closes.
+// The tilemap rows at the top of the screen that a tutorial message covers,
+// saved before it opens and put back after it closes.
 #define DJINN_TUTORIAL_COVERED_ROWS   8
 
 // The most Psynergy mnPsynergyListDifference lists, gained and lost together.
 #define DJINN_DIFFERENCE_ENTRIES      48
 
-// What mnDjinnMenuRunPreview redraws on its next pass: both windows, or both windows a tick later.
+// What mnDjinnMenuRunPreview redraws on its next pass: both windows, or both
+// windows a tick later.
 #define DJINN_PREVIEW_REDRAW          1
 #define DJINN_PREVIEW_REDRAW_LATER    2
 
-// Shows or hides the menu's cursor while a line of the Djinn tutorial points at the preview.
-#define DJINN_TUTORIAL_SET_CURSOR(menu, value)                                                     \
-    do                                                                                             \
-    {                                                                                              \
-        (menu)->cursor->motion = (value);                                                          \
+// Shows or hides the menu's cursor while a line of the Djinn tutorial points at
+// the preview.
+#define DJINN_TUTORIAL_SET_CURSOR(menu, value)                                 \
+    do                                                                         \
+    {                                                                          \
+        (menu)->cursor->motion = (value);                                      \
     } while (0)
 
-// Previews a give, trade, set or standby (mode, DJINN_COMPARE_OPERATION) before it is made: each
-// party member's stats and Psynergy as they would be, the given Djinni hopping across, and "Is this
-// OK?". R turns between both members' stats and each one's Psynergy, Left and Right their pages.
-// Returns DJINN_RESULT_CONFIRMED for Yes, DJINN_RESULT_BACK for No or B, and DJINN_RESULT_START for
-// Start.
+// Previews a give, trade, set or standby (mode, DJINN_COMPARE_OPERATION) before
+// it is made: each party member's stats and Psynergy as they would be, the
+// given Djinni hopping across, and "Is this OK?". R turns between both members'
+// stats and each one's Psynergy, Left and Right their pages. Returns
+// DJINN_RESULT_CONFIRMED for Yes, DJINN_RESULT_BACK for No or B, and
+// DJINN_RESULT_START for Start.
 Sint32 mnDjinnMenuRunPreview(Uint32 mode)
 {
     DJINN_MENU_STATE     *menu;
@@ -115,7 +120,8 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         Sint32  gainedCount;
         Sint32  size;
 
-        differences   = syHeapAllocateEWRAM(DJINN_DIFFERENCE_ENTRIES * sizeof(Uint16));
+        differences =
+            syHeapAllocateEWRAM(DJINN_DIFFERENCE_ENTRIES * sizeof(Uint16));
         size          = sizeof(UNIT);
         original      = syHeapAllocateEWRAM(size);
         secondElement = 0;
@@ -137,8 +143,11 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                 gmDjinnSetStub(memberId, secondElement, secondIndex);
         }
         gmUnitCalculateStub(memberId);
-        pageCounts[0] = mnPsynergyListDifference(
-            original->psynergy, unit->psynergy, differences, &gainedCount, &lostCount);
+        pageCounts[0] = mnPsynergyListDifference(original->psynergy,
+                                                 unit->psynergy,
+                                                 differences,
+                                                 &gainedCount,
+                                                 &lostCount);
         syWordsCopyEntry(unit, original, size);
 
         memberId = menu->shownMember[1];
@@ -150,8 +159,11 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         if (firstWasSet != 0)
             gmDjinnSetStub(memberId, firstElement, firstIndex);
         gmUnitCalculateStub(memberId);
-        pageCounts[1] = mnPsynergyListDifference(
-            original->psynergy, unit->psynergy, differences, &gainedCount, &lostCount);
+        pageCounts[1] = mnPsynergyListDifference(original->psynergy,
+                                                 unit->psynergy,
+                                                 differences,
+                                                 &gainedCount,
+                                                 &lostCount);
         syWordsCopyEntry(unit, original, size);
         syHeapRelease(original);
         syHeapRelease(differences);
@@ -168,7 +180,8 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         Sint32  lostCount;
         Sint32  gainedCount;
 
-        differences  = syHeapAllocateEWRAM(DJINN_DIFFERENCE_ENTRIES * sizeof(Uint16));
+        differences =
+            syHeapAllocateEWRAM(DJINN_DIFFERENCE_ENTRIES * sizeof(Uint16));
         original     = syHeapAllocateEWRAM(sizeof(UNIT));
         memberId     = menu->shownMember[0];
         firstElement = menu->pairElement[0];
@@ -180,8 +193,11 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         if (setsDjinni != 0)
             gmDjinnSetStub(memberId, firstElement, firstIndex);
         gmUnitCalculateStub(memberId);
-        pageCounts[0] = mnPsynergyListDifference(
-            original->psynergy, unit->psynergy, differences, &gainedCount, &lostCount);
+        pageCounts[0] = mnPsynergyListDifference(original->psynergy,
+                                                 unit->psynergy,
+                                                 differences,
+                                                 &gainedCount,
+                                                 &lostCount);
         syWordsCopyEntry(unit, original, sizeof(UNIT));
         pageCounts[1] = pageCounts[0];
         page          = DJINN_COMPARE_PAGE_GIVER;
@@ -195,27 +211,34 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
     if (pageCounts[1] == 0)
         pageCounts[1] = 1;
     mnWindowUpdateOrCreate(&menu->window, 0, 5, 15, 15, WINDOW_FLAG_INSTANT);
-    mnWindowUpdateOrCreate(&menu->secondWindow, 15, 5, 15, 15, WINDOW_FLAG_INSTANT);
+    mnWindowUpdateOrCreate(
+        &menu->secondWindow, 15, 5, 15, 15, WINDOW_FLAG_INSTANT);
     mnWindowSpriteRedrawSavedRectStub(help);
     if (mode == DJINN_COMPARE_STANDBY)
     {
-        mnTextDrawMessageAsTilesStub((Sint32)MsgDjinnCompareStandby, help, 96, 0);
-        mnTextDrawMessageAsTilesStub((Sint32)MsgDjinnCompareConfirm, help, 96, 16);
+        mnTextDrawMessageAsTilesStub(
+            (Sint32)MsgDjinnCompareStandby, help, 96, 0);
+        mnTextDrawMessageAsTilesStub(
+            (Sint32)MsgDjinnCompareConfirm, help, 96, 16);
     }
     else if (mode == DJINN_COMPARE_SET)
     {
         mnTextDrawMessageAsTilesStub((Sint32)MsgDjinnCompareSet, help, 96, 0);
-        mnTextDrawMessageAsTilesStub((Sint32)MsgDjinnCompareConfirm, help, 96, 16);
+        mnTextDrawMessageAsTilesStub(
+            (Sint32)MsgDjinnCompareConfirm, help, 96, 16);
     }
     else if (mode == DJINN_COMPARE_TRADE)
     {
-        mnTextDrawMessageAsTilesStub((Sint32)MsgDjinnCompareTrade, help, 128, 0);
-        mnTextDrawMessageAsTilesStub((Sint32)MsgDjinnCompareConfirm, help, 128, 8);
+        mnTextDrawMessageAsTilesStub(
+            (Sint32)MsgDjinnCompareTrade, help, 128, 0);
+        mnTextDrawMessageAsTilesStub(
+            (Sint32)MsgDjinnCompareConfirm, help, 128, 8);
     }
     else
     {
         mnTextDrawMessageAsTilesStub((Sint32)MsgDjinnCompareGive, help, 128, 0);
-        mnTextDrawMessageAsTilesStub((Sint32)MsgDjinnCompareConfirm, help, 128, 8);
+        mnTextDrawMessageAsTilesStub(
+            (Sint32)MsgDjinnCompareConfirm, help, 128, 8);
     }
     row         = 0;
     chosenEntry = menu->pairEntries[0];
@@ -236,10 +259,14 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         if ((chosenEntry & DJINN_ENTRY_IS_SET) != 0)
             mnTextSetColorStub(TEXT_COLOR_RED);
         mnDjinnMenuDrawEntry(help, 40, 16, chosenEntry);
-        // The blinking down arrow between the two, a tile of BG character block 1, the block after
-        // the windows' own.
-        mnWindowSetTilemapEntryStub(
-            help, WINDOW_TILE(BG_CHAR_SIZE / TILE_SIZE_4BPP + DJINN_BACKDROP_BORDER_TILE), 7, 1, 0);
+        // The blinking down arrow between the two, a tile of BG character block
+        // 1, the block after the windows' own.
+        mnWindowSetTilemapEntryStub(help,
+                                    WINDOW_TILE(BG_CHAR_SIZE / TILE_SIZE_4BPP
+                                                + DJINN_BACKDROP_BORDER_TILE),
+                                    7,
+                                    1,
+                                    0);
     }
 
     for (;;)
@@ -264,7 +291,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             switch (backdrop->tutorialStep)
             {
                 case DJINN_TUTORIAL_GIVE_PREVIEW:
-                case DJINN_TUTORIAL_SET_PREVIEW:
+                case DJINN_TUTORIAL_SET_PREVIEW :
                 case DJINN_TUTORIAL_POWERS_PREVIEW:
                     if (backdrop->tutorialTimer == 100)
                     {
@@ -280,11 +307,12 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                         Sint32 window;
 
                         syWordsCopyEntry(saved, state->tilemap, size);
-                        window = mnMessageOpenWindowStub(mnGetDjinnGiveMessage()
-                                                             + DJINN_TUTORIAL_LINE_SET_CHANGES,
-                                                         8,
-                                                         0,
-                                                         MESSAGE_WINDOW_ZOOM);
+                        window = mnMessageOpenWindowStub(
+                            mnGetDjinnGiveMessage()
+                                + DJINN_TUTORIAL_LINE_SET_CHANGES,
+                            8,
+                            0,
+                            MESSAGE_WINDOW_ZOOM);
                         DJINN_TUTORIAL_SET_CURSOR(menu, ICON_SHOWN);
                         mnCursorSlide(2, 96);
                         MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_NORMAL;
@@ -306,11 +334,12 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                         Sint32 window;
 
                         syWordsCopyEntry(saved, state->tilemap, size);
-                        window = mnMessageOpenWindowStub(mnGetDjinnGiveMessage()
-                                                             + DJINN_TUTORIAL_LINE_CLASS_PSYNERGY,
-                                                         8,
-                                                         0,
-                                                         MESSAGE_WINDOW_ZOOM);
+                        window = mnMessageOpenWindowStub(
+                            mnGetDjinnGiveMessage()
+                                + DJINN_TUTORIAL_LINE_CLASS_PSYNERGY,
+                            8,
+                            0,
+                            MESSAGE_WINDOW_ZOOM);
                         DJINN_TUTORIAL_SET_CURSOR(menu, ICON_SHOWN);
                         mnCursorSlide(106, 56);
                         MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_NORMAL;
@@ -339,13 +368,16 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                 mnWindowClearInteriorTilesStub(help, 128, 16, 224, 24);
                 if (page == DJINN_COMPARE_PAGE_RECEIVER)
                 {
-                    mnTextDrawMessageAsTilesStub((Sint32)MsgDjinnStatusHelp, help, 128, 16);
+                    mnTextDrawMessageAsTilesStub(
+                        (Sint32)MsgDjinnStatusHelp, help, 128, 16);
                 }
                 else
                 {
-                    mnMessageArgumentPushStub(menu->shownMember[page != DJINN_COMPARE_PAGE_BOTH],
-                                              MESSAGE_ARGUMENT_ACTOR);
-                    mnTextDrawMessageAsTilesStub((Sint32)MsgDjinnPsyHelp, help, 128, 16);
+                    mnMessageArgumentPushStub(
+                        menu->shownMember[page != DJINN_COMPARE_PAGE_BOTH],
+                        MESSAGE_ARGUMENT_ACTOR);
+                    mnTextDrawMessageAsTilesStub(
+                        (Sint32)MsgDjinnPsyHelp, help, 128, 16);
                 }
             }
             state->holdTilemapUpload = 1;
@@ -374,8 +406,15 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                 case DJINN_COMPARE_PAGE_RECEIVER:
                     if (mode == DJINN_COMPARE_GIVE)
                         previewMode = DJINN_PREVIEW_ADD;
-                    mnDjinnMenuDrawStatPreview(
-                        menu->window, 0, 0, menu->shownMember[1], page, 0, previewMode, 0, 0);
+                    mnDjinnMenuDrawStatPreview(menu->window,
+                                               0,
+                                               0,
+                                               menu->shownMember[1],
+                                               page,
+                                               0,
+                                               previewMode,
+                                               0,
+                                               0);
                     mnDjinnMenuDrawStatPreview((Sint32)menu->secondWindow,
                                                0,
                                                0,
@@ -428,13 +467,22 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                     if (index > 8)
                         tile = WINDOW_TILE('?');
                     if (index == selectedPages[page])
-                        tile -= BG_TILE_PALETTE(WINDOW_PALETTE - HIGHLIGHT_PALETTE);
-                    mnWindowSetTilemapEntryStub(
-                        (Sint32)list, tile, list->width - pageCounts[page] + index - 2, -1, 0);
+                        tile -=
+                            BG_TILE_PALETTE(WINDOW_PALETTE - HIGHLIGHT_PALETTE);
+                    mnWindowSetTilemapEntryStub((Sint32)list,
+                                                tile,
+                                                list->width - pageCounts[page]
+                                                    + index - 2,
+                                                -1,
+                                                0);
                 }
+                mnWindowSetTilemapEntryStub((Sint32)list,
+                                            PAGE_ARROW_LEFT,
+                                            list->width - pageCounts[page] - 3,
+                                            -1,
+                                            0);
                 mnWindowSetTilemapEntryStub(
-                    (Sint32)list, PAGE_ARROW_LEFT, list->width - pageCounts[page] - 3, -1, 0);
-                mnWindowSetTilemapEntryStub((Sint32)list, PAGE_ARROW_RIGHT, list->width - 2, -1, 0);
+                    (Sint32)list, PAGE_ARROW_RIGHT, list->width - 2, -1, 0);
                 WINDOW_MARK_TILEMAP_ROW(state, list->y);
             }
         }
@@ -453,13 +501,14 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             FIXED  rise;
             Sint32 slide;
 
-            rise = -syMulFX(
-                DJINN_PREVIEW_HOP_SINE_HEIGHT,
-                sySin(step % DJINN_PREVIEW_HOP_TICKS * (DEGtoANG(180) / DJINN_PREVIEW_HOP_TICKS)));
+            rise = -syMulFX(DJINN_PREVIEW_HOP_SINE_HEIGHT,
+                            sySin(step % DJINN_PREVIEW_HOP_TICKS
+                                  * (DEGtoANG(180) / DJINN_PREVIEW_HOP_TICKS)));
             if (rise < -DJINN_PREVIEW_HOP_HEIGHT)
                 rise = -DJINN_PREVIEW_HOP_HEIGHT;
-            // DEAD: rise is never positive, the hop's half sine wave staying above the line, so
-            // DJINN_PREVIEW_HOP_DEPTH never applies; the ROM keeps its test.
+            // DEAD: rise is never positive, the hop's half sine wave staying
+            // above the line, so DJINN_PREVIEW_HOP_DEPTH never applies; the ROM
+            // keeps its test.
             if (rise > DJINN_PREVIEW_HOP_DEPTH)
                 rise = DJINN_PREVIEW_HOP_DEPTH;
             slide = step % DJINN_PREVIEW_SLIDE_STEPS * 2;
@@ -530,7 +579,8 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             if (page <= DJINN_COMPARE_PAGE_RECEIVER)
             {
                 selectedPages[page]--;
-                selectedPages[page] = mnWrapIndex(selectedPages[page], pageCounts[page]);
+                selectedPages[page] =
+                    mnWrapIndex(selectedPages[page], pageCounts[page]);
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                 syInputResetKeyRepeat();
                 redraw = DJINN_PREVIEW_REDRAW;
@@ -543,8 +593,9 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                 syInputResetKeyRepeat();
                 selectedPages[page]++;
-                redraw              = DJINN_PREVIEW_REDRAW;
-                selectedPages[page] = mnWrapIndex(selectedPages[page], pageCounts[page]);
+                redraw = DJINN_PREVIEW_REDRAW;
+                selectedPages[page] =
+                    mnWrapIndex(selectedPages[page], pageCounts[page]);
             }
         }
         sySynch(1);
@@ -556,7 +607,8 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
     ((WIN_STATE *)RamHeapSlots->windowState)->holdTilemapUpload = 1;
     mnWindowCloseIfOpen(&menu->helpWindow, 1);
     sySynch(1);
-    mnWindowUpdateOrCreate(&menu->helpWindow, 13, 0, 17, 5, WINDOW_FLAG_INSTANT);
+    mnWindowUpdateOrCreate(
+        &menu->helpWindow, 13, 0, 17, 5, WINDOW_FLAG_INSTANT);
     mnWindowCloseIfOpen(&menu->window, 1);
     mnWindowCloseIfOpen(&menu->secondWindow, 1);
     mnWindowSpriteRedrawSavedRectStub(menu->listWindow);
@@ -567,10 +619,11 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
     return result;
 }
 
-// Shows the chosen party member's current stats and paged Psynergy list. Opened by L on the Djinn
-// list ("Char. Status"): the party member's stats on the left, their Psynergy six to a page on the
-// right, which Left and Right turn. Returns DJINN_RESULT_BACK for A, B, L or R, and
-// DJINN_RESULT_START for Start, which closes the Djinn menu.
+// Shows the chosen party member's current stats and paged Psynergy list. Opened
+// by L on the Djinn list ("Char. Status"): the party member's stats on the
+// left, their Psynergy six to a page on the right, which Left and Right turn.
+// Returns DJINN_RESULT_BACK for A, B, L or R, and DJINN_RESULT_START for Start,
+// which closes the Djinn menu.
 Sint32 mnDjinnMenuShowMemberStatus(void)
 {
     Sint32                selectedPages[2];
@@ -609,11 +662,12 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
     sySynch(1);
     pageCounts[0] = 1;
     pageCounts[1] = 1;
-    listedActions = syHeapAllocateEWRAM(DJINN_DIFFERENCE_ENTRIES * sizeof(Uint16));
+    listedActions =
+        syHeapAllocateEWRAM(DJINN_DIFFERENCE_ENTRIES * sizeof(Uint16));
     saved         = syHeapAllocateEWRAM(sizeof(UNIT));
     unit          = gmUnitGet(menu->shownMember[0]);
-    pageCounts[0] =
-        mnPsynergyListDifference(unit->psynergy, unit->psynergy, listedActions, &gained, &lost);
+    pageCounts[0] = mnPsynergyListDifference(
+        unit->psynergy, unit->psynergy, listedActions, &gained, &lost);
     pageCounts[1] = pageCounts[0];
     syHeapRelease(saved);
     syHeapRelease(listedActions);
@@ -630,8 +684,10 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
     helpWindowSlot = &menu->helpWindow;
     mnWindowSpriteRedrawSavedRectStub(*helpWindowSlot);
     mnWindowSpriteRedrawSavedRectStub(menu->statusWindow);
-    mnTextDrawMessageAsTilesStub((Sint32)MsgCurrentStatus, menu->statusWindow, 0, 0);
-    mnTextDrawMessageAsTilesStub((Sint32)MsgCurrentStatus + 2, menu->statusWindow, 0, 16);
+    mnTextDrawMessageAsTilesStub(
+        (Sint32)MsgCurrentStatus, menu->statusWindow, 0, 0);
+    mnTextDrawMessageAsTilesStub(
+        (Sint32)MsgCurrentStatus + 2, menu->statusWindow, 0, 16);
     side = 0;
     while (1)
     {
@@ -643,8 +699,15 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
             render->holdTilemapUpload = 1;
             mnWindowSpritePrepareForRedrawStub(menu->window);
             mnWindowSpritePrepareForRedrawStub((Sint32)menu->secondWindow);
-            mnDjinnMenuDrawStatPreview(
-                menu->window, 0, 0, menu->pairMember[0], 0, 0, DJINN_PREVIEW_NO_CHANGE, 0, 1);
+            mnDjinnMenuDrawStatPreview(menu->window,
+                                       0,
+                                       0,
+                                       menu->pairMember[0],
+                                       0,
+                                       0,
+                                       DJINN_PREVIEW_NO_CHANGE,
+                                       0,
+                                       1);
             mnDjinnMenuDrawStatPreview((Sint32)menu->secondWindow,
                                        0,
                                        0,
@@ -656,7 +719,8 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
                                        1);
             render->holdTilemapUpload = 0;
         }
-        // The page numbers over the Psynergy window, drawn as mnDjinnMenuRunPreview draws them.
+        // The page numbers over the Psynergy window, drawn as
+        // mnDjinnMenuRunPreview draws them.
         if (pageCounts[side] > 1)
         {
             window = menu->secondWindow;
@@ -667,12 +731,20 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
                     tile = WINDOW_TILE('?');
                 if (pageIndex == selectedPages[side])
                     tile -= BG_TILE_PALETTE(WINDOW_PALETTE - HIGHLIGHT_PALETTE);
-                mnWindowSetTilemapEntryStub(
-                    (Sint32)window, tile, window->width - pageCounts[side] + pageIndex - 2, -1, 0);
+                mnWindowSetTilemapEntryStub((Sint32)window,
+                                            tile,
+                                            window->width - pageCounts[side]
+                                                + pageIndex - 2,
+                                            -1,
+                                            0);
             }
+            mnWindowSetTilemapEntryStub((Sint32)window,
+                                        PAGE_ARROW_LEFT,
+                                        window->width - pageCounts[side] - 3,
+                                        -1,
+                                        0);
             mnWindowSetTilemapEntryStub(
-                (Sint32)window, PAGE_ARROW_LEFT, window->width - pageCounts[side] - 3, -1, 0);
-            mnWindowSetTilemapEntryStub((Sint32)window, PAGE_ARROW_RIGHT, window->width - 2, -1, 0);
+                (Sint32)window, PAGE_ARROW_RIGHT, window->width - 2, -1, 0);
             WINDOW_MARK_TILEMAP_ROW(render, window->y);
         }
         frame++;
@@ -680,15 +752,17 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
         hopStep = frame % DJINN_PREVIEW_HOP_PERIOD - DJINN_PREVIEW_HOP_DELAY;
         CLAMP(hopStep, 0, DJINN_PREVIEW_HOP_TICKS - 1);
         mnDjinnFiguresSetSlotPos(0, 32, MENU_FIGURE_HIDDEN_Y);
-        // DEAD: the test cannot change the result, redraw = 0 alone does the same; the ROM keeps
-        // the compare (its twin also steps a phase under it).
+        // DEAD: the test cannot change the result, redraw = 0 alone does the
+        // same; the ROM keeps the compare (its twin also steps a phase under
+        // it).
         if (redraw)
             redraw = FALSE;
         if ((frame & 3) == 0)
         {
             if (frame & 4)
-                syWordsCopyEntry(
-                    (void *)DJINN_BACKDROP_BORDER_VRAM, MenuBackdropBorderTile, TILE_SIZE_4BPP);
+                syWordsCopyEntry((void *)DJINN_BACKDROP_BORDER_VRAM,
+                                 MenuBackdropBorderTile,
+                                 TILE_SIZE_4BPP);
             else
                 syWordsFillEntry((void *)DJINN_BACKDROP_BORDER_VRAM,
                                  TILE_SIZE_4BPP,
@@ -709,7 +783,8 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
         if (repeatedKeys & KEY_LEFT)
         {
             selectedPages[side]--;
-            selectedPages[side] = mnWrapIndex(selectedPages[side], pageCounts[side]);
+            selectedPages[side] =
+                mnWrapIndex(selectedPages[side], pageCounts[side]);
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             syInputResetKeyRepeat();
             redraw = TRUE;
@@ -717,7 +792,8 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
         else if (repeatedKeys & KEY_RIGHT)
         {
             selectedPages[side]++;
-            selectedPages[side] = mnWrapIndex(selectedPages[side], pageCounts[side]);
+            selectedPages[side] =
+                mnWrapIndex(selectedPages[side], pageCounts[side]);
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             syInputResetKeyRepeat();
             redraw = TRUE;
@@ -741,10 +817,12 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
 
 Sint32 mnDjinnCheckGiveBalance(Sint32 self, Sint32 other);
 
-// Marks the party members the second Djinn chooser offers only Trade: requiresTrade[i] becomes 1
-// for each other party member i who, given one of `srcMemberColumn`'s Djinn, would hold two Djinn
-// or more beyond the giver's (mnDjinnCheckGiveBalance), else 0. Returns how many there are.
-Sint32 mnDjinnMarkTradeOnlyRecipients(Sint8 *requiresTrade, Sint32 srcMemberColumn)
+// Marks the party members the second Djinn chooser offers only Trade:
+// requiresTrade[i] becomes 1 for each other party member i who, given one of
+// `srcMemberColumn`'s Djinn, would hold two Djinn or more beyond the giver's
+// (mnDjinnCheckGiveBalance), else 0. Returns how many there are.
+Sint32 mnDjinnMarkTradeOnlyRecipients(Sint8 *requiresTrade,
+                                      Sint32 srcMemberColumn)
 {
     Sint32            tradeCount;
     Sint32            memberColumn;
@@ -777,8 +855,8 @@ Sint32 mnDjinnMarkTradeOnlyRecipients(Sint8 *requiresTrade, Sint32 srcMemberColu
 
 void   mnDjinnCountOwned(Uint8 *counts);
 
-// Returns whether column `from` could give column `to` a Djinni: not when the receiver would then
-// hold two Djinn or more beyond the giver's.
+// Returns whether column `from` could give column `to` a Djinni: not when the
+// receiver would then hold two Djinn or more beyond the giver's.
 Sint32 mnDjinnCheckGiveBalance(Sint32 from, Sint32 to)
 {
     Sint8 counts[16];
@@ -793,7 +871,8 @@ Sint32 mnDjinnCheckGiveBalance(Sint32 from, Sint32 to)
     return balanced;
 }
 
-// Writes how many Djinn each party member holds, set or not, into `ownedCounts` by list column.
+// Writes how many Djinn each party member holds, set or not, into `ownedCounts`
+// by list column.
 void mnDjinnCountOwned(Uint8 *ownedCounts)
 {
     DJINN_MENU_STATE *menu;

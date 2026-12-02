@@ -1,5 +1,5 @@
-// Running a field Psynergy by its kind, and the priority and depth its sprites take to be drawn
-// with an actor. Part of script_commands.c.
+// Running a field Psynergy by its kind, and the priority and depth its sprites
+// take to be drawn with an actor. Part of script_commands.c.
 
 // Field Psynergy: the dispatchers that run each animation
 
@@ -21,8 +21,9 @@ void fdPsynergyParchOnTarget(Sint32 targetId);
 void fdPsynergyBurstOnTarget(Sint32 targetId);
 void fdPsynergyPoundOnTarget(Sint32 targetId);
 
-// Runs one step of the scene's field Psynergy: cast with no target, cast on the chosen target
-// (secondActorId), Mind Read's end, or what a lasting Psynergy does when it ends.
+// Runs one step of the scene's field Psynergy: cast with no target, cast on the
+// chosen target (secondActorId), Mind Read's end, or what a lasting Psynergy
+// does when it ends.
 void fdPsynergyRunHandler(Sint32 kind)
 {
     if (kind == FIELD_PSYNERGY_HANDLER_UNTARGETED)
@@ -35,8 +36,8 @@ void fdPsynergyRunHandler(Sint32 kind)
         fdPsynergyRunEnd();
 }
 
-// Runs the field Psynergy animation the scene names, with no target chosen yet: each kind runs its
-// effect to the end.
+// Runs the field Psynergy animation the scene names, with no target chosen yet:
+// each kind runs its effect to the end.
 void fdPsynergyRun(void)
 {
     FIELD_EFFECT_STATE *scene     = RamHeapSlots->fieldEffectState;
@@ -103,8 +104,8 @@ void fdPsynergyRun(void)
         fdPsynergyRing();
     else if (animation == FIELD_PSYNERGY_HALT)
     {
-        // Resume the actor stopped before, then stop the nearest one that has an script to run;
-        // with none, the stopwatch is thrown at nothing.
+        // Resume the actor stopped before, then stop the nearest one that has
+        // an script to run; with none, the stopwatch is thrown at nothing.
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
         Sint32              paused;
 
@@ -137,8 +138,8 @@ void fdPsynergyRun(void)
     }
 }
 
-// Runs the field Psynergy animation the scene names on the target the player chose
-// (FIELD_EFFECT_STATE.targetId).
+// Runs the field Psynergy animation the scene names on the target the player
+// chose (FIELD_EFFECT_STATE.targetId).
 void fdPsynergyDispatch(void)
 {
     FIELD_EFFECT_STATE *scene     = RamHeapSlots->fieldEffectState;
@@ -203,8 +204,8 @@ void fdPsynergyDispatch(void)
         fdPsynergyRing();
     else if (animation == FIELD_PSYNERGY_MIND_READ)
     {
-        // The wave and colour effect, stopping a running Reveal first; a target other than the
-        // halted actor stands still while the wave runs.
+        // The wave and colour effect, stopping a running Reveal first; a target
+        // other than the halted actor stands still while the wave runs.
         MAIN_ROUTINE_STATE *party;
 
         if (event->revealActive != 0)
@@ -230,8 +231,8 @@ void fdPsynergyDispatch(void)
     }
 }
 
-// Finishes the current field Psynergy when it is Mind Read: ends it and lets its target move again,
-// unless the target is the actor kept stopped.
+// Finishes the current field Psynergy when it is Mind Read: ends it and lets
+// its target move again, unless the target is the actor kept stopped.
 void fdPsynergyFinishMindRead(void)
 {
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;
@@ -246,8 +247,8 @@ void fdPsynergyFinishMindRead(void)
     }
 }
 
-// Ends the current field Psynergy when it is Reveal, Cloak, Avoid, Sand, Hover or the Ring: what
-// each does as it ends.
+// Ends the current field Psynergy when it is Reveal, Cloak, Avoid, Sand, Hover
+// or the Ring: what each does as it ends.
 void fdPsynergyRunEnd(void)
 {
     FIELD_EFFECT_STATE *scene = RamHeapSlots->fieldEffectState;
@@ -263,8 +264,8 @@ void fdPsynergyRunEnd(void)
     }
 }
 
-// Per-tick update: sets every part of an actor's sprite to the next of the six orders of its colour
-// channels (SPRITE_COLOR_NORMAL to SPRITE_COLOR_BRG).
+// Per-tick update: sets every part of an actor's sprite to the next of the six
+// orders of its colour channels (SPRITE_COLOR_NORMAL to SPRITE_COLOR_BRG).
 void fdActorCycleSpriteColors(ACTOR *actor)
 {
     SPR   *sprite;
@@ -278,14 +279,17 @@ void fdActorCycleSpriteColors(ACTOR *actor)
         {
             count = sprite->count;
             for (i = 0; i < count; i++)
-                sprite->entries[i]->colorMode = TickCount % (SPRITE_COLOR_BRG + 1);
+                sprite->entries[i]->colorMode =
+                    TickCount % (SPRITE_COLOR_BRG + 1);
             sprite->dirty = 1;
         }
     }
 }
 
 // Sends the actor toward the point magnitude away from it at angle.
-void fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor, Sint32 magnitude, Sint32 angle)
+void fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor,
+                                           Sint32 magnitude,
+                                           Sint32 angle)
 {
     Sint32 values[3];
 
@@ -297,8 +301,8 @@ void fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor, Sint32 magnitude, Sint3
     }
 }
 
-// The OBJ priority a Psynergy's canvas takes: the caster's own when it casts facing away
-// (FACING_NORTH), else 0, in front of everything.
+// The OBJ priority a Psynergy's canvas takes: the caster's own when it casts
+// facing away (FACING_NORTH), else 0, in front of everything.
 Sint32 fdPsynergyGetCanvasPriority(ACTOR *actor, Sint32 facing)
 {
     if (facing == FACING_NORTH)
@@ -312,14 +316,16 @@ Sint32 fdActorGetSpritePriority(ACTOR *actor)
     return ((PLACED_SPR *)actor->sprite)->priority;
 }
 
-// On the world map a sprite's depth slot is one more for each two pixels its point is nearer the
-// camera than 512, about the camera's distance from the ground it looks at, where the slot is 128,
-// as fdRenderPlaceProjectedSprite sorts a projected sprite.
+// On the world map a sprite's depth slot is one more for each two pixels its
+// point is nearer the camera than 512, about the camera's distance from the
+// ground it looks at, where the slot is 128, as fdRenderPlaceProjectedSprite
+// sorts a projected sprite.
 #define WORLD_MAP_GROUND_DEPTH 512
 #define WORLD_MAP_GROUND_SLOT  128
 
-// Returns the depth slot the actor's sprite takes, so that a sprite drawn with it sorts with it:
-// from its projected depth on the world map, otherwise from its screen row.
+// Returns the depth slot the actor's sprite takes, so that a sprite drawn with
+// it sorts with it: from its projected depth on the world map, otherwise from
+// its screen row.
 Sint32 fdActorGetSpriteDepth(ACTOR *actor)
 {
     FIXED  point[3];
@@ -332,7 +338,8 @@ Sint32 fdActorGetSpriteDepth(ACTOR *actor)
         point[1] = actor->y.fixed;
         point[2] = actor->z.fixed;
         syConvert3Dto2D(point, screen);
-        depth = (WORLD_MAP_GROUND_DEPTH - screen[2]) / 2 + WORLD_MAP_GROUND_SLOT;
+        depth =
+            (WORLD_MAP_GROUND_DEPTH - screen[2]) / 2 + WORLD_MAP_GROUND_SLOT;
         if (depth <= 0)
             depth = 1;
     }
@@ -342,7 +349,7 @@ Sint32 fdActorGetSpriteDepth(ACTOR *actor)
         Sint32     bias = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
         Sint32     base = map->origin[1];
 
-        depth           = FIXEDtoINT(actor->y.fixed - base + actor->z.fixed - base - bias)
+        depth = FIXEDtoINT(actor->y.fixed - base + actor->z.fixed - base - bias)
               + PLACEMENT_IMAGE_DEPTH;
     }
     return depth;
@@ -351,13 +358,15 @@ Sint32 fdActorGetSpriteDepth(ACTOR *actor)
 // Draws the Psynergy's canvas sprite (FIELD_EFFECT_STATE.sprite) each tick.
 void fdPsynergyDrawCanvasSprite(void)
 {
-    fdEffectSpriteDraw(&((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->sprite);
+    fdEffectSpriteDraw(
+        &((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->sprite);
 }
 
-// When the caster faces away (FACING_NORTH), starts the Psynergy's canvas sprite
-// (FIELD_EFFECT_STATE.sprite): a blank 32x32 sprite of its own VRAM cache entry, twice as tall, 28
-// pixels above the caster in front of everything, drawn each tick by fdPsynergyDrawCanvasSprite
-// until fdPsynergyReleaseSceneSprite.
+// When the caster faces away (FACING_NORTH), starts the Psynergy's canvas
+// sprite (FIELD_EFFECT_STATE.sprite): a blank 32x32 sprite of its own VRAM
+// cache entry, twice as tall, 28 pixels above the caster in front of
+// everything, drawn each tick by fdPsynergyDrawCanvasSprite until
+// fdPsynergyReleaseSceneSprite.
 void fdPsynergyStartSceneSprite(void)
 {
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;

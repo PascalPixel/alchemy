@@ -1,12 +1,14 @@
-// Yallam, the village near Taopo Swamp where Sunshine the blacksmith lives (its houses, inn and
-// shops are in yallam_rooms.c). East of the village is a meadow of stumps ringed by worn paths
-// round a big tree, where four children play the game that goes with Yepp's songs: asked, the boy
-// standing there leads Felix and Jenna round the rings to the words of the songs of the stars, the
-// moon and the sun, which tell the way through the Sea of Time. Cyclone scatters weeds round the
-// village: the pair south of the Sanctum's door hide an Antidote and the three in the south-east
-// corner a Nut. Once the party has Force, the log standing beside the cave mouth near Sunshine's
-// house can be tipped into the gap below it, and Cyclone on the weed patch in the north-west corner
-// opens a hole down into the cave that leads to the Masamune's chest.
+// Yallam, the village near Taopo Swamp where Sunshine the blacksmith lives (its
+// houses, inn and shops are in yallam_rooms.c). East of the village is a meadow
+// of stumps ringed by worn paths round a big tree, where four children play the
+// game that goes with Yepp's songs: asked, the boy standing there leads Felix
+// and Jenna round the rings to the words of the songs of the stars, the moon
+// and the sun, which tell the way through the Sea of Time. Cyclone scatters
+// weeds round the village: the pair south of the Sanctum's door hide an
+// Antidote and the three in the south-east corner a Nut. Once the party has
+// Force, the log standing beside the cave mouth near Sunshine's house can be
+// tipped into the gap below it, and Cyclone on the weed patch in the north-west
+// corner opens a hole down into the cave that leads to the Masamune's chest.
 #include "field/field_engine.h"
 #include "macros.h"
 #include "edition.h"
@@ -20,49 +22,53 @@
 #include "window/window.h"
 #include "text/msg_ids.h"
 
-// Set once Force has pushed the log off its ledge, to stand upright in the gap below.
+// Set once Force has pushed the log off its ledge, to stand upright in the gap
+// below.
 #define FLAG_YALLAM_LOG_FALLEN FLAG_AREA_TEMP(0x00)
 
 // Yallam's actors, numbering the rows of YallamPlacements.
 typedef enum YALLAM_ACTOR_ID
 {
-    // The tree trunk on the ledge: its broken stump, which stays, and the log standing on it, which
-    // Force pushes off (scYallamForceLogDown).
-    ACTOR_LOG_STUMP = ACTOR_FIRST_PLACED,
+    ACTOR_LOG_STUMP = ACTOR_FIRST_PLACED, // The tree trunk on the ledge: its
+                                          // broken stump, which stays, and the
+                                          // log standing on it, which Force
+                                          // pushes off (scYallamForceLogDown).
     ACTOR_FALLING_LOG,
-    // Unused: a standing log, placed at the map's corner out of sight, where nothing moves it.
-    ACTOR_STANDING_LOG,
-    // "Yallam doesn't get many visitors. Hasn't for a long time."
-    ACTOR_VILLAGER_FEW_VISITORS,
-    // "Our master boatsman, Yepp, died."
-    ACTOR_VILLAGER_YEPP_DIED,
-    // "If Yepp were alive today, our village would be thriving."
-    ACTOR_VILLAGER_IF_YEPP_LIVED,
-    // "Yepp found this huge bed of pearls and sold them in another town."
-    ACTOR_VILLAGER_PEARL_BED,
-    // "There used to be a lot of pearl divers here in Yallam."
-    ACTOR_VILLAGER_PEARL_DIVERS,
-    // "When we lost Yepp, all of Yallam practically fell to pieces."
-    ACTOR_VILLAGER_LOST_YEPP,
-    // "Yepp was the one who taught me how to handle a boat."
-    ACTOR_BOATSMAN_TAUGHT_BY_YEPP,
-    // "Yepp told me the only thing he could teach me was how..."
-    ACTOR_BOATSMAN_TAUGHT_LITTLE
+    ACTOR_STANDING_LOG,                   // Unused: a standing log, placed at
+                                          // the map's corner out of sight,
+                                          // where nothing moves it.
+    ACTOR_VILLAGER_FEW_VISITORS,          // "Yallam doesn't get many visitors.
+                                          // Hasn't for a long time."
+    ACTOR_VILLAGER_YEPP_DIED,             // "Our master boatsman, Yepp, died."
+    ACTOR_VILLAGER_IF_YEPP_LIVED,         // "If Yepp were alive today, our
+                                          // village would be thriving."
+    ACTOR_VILLAGER_PEARL_BED,             // "Yepp found this huge bed of pearls
+                                          // and sold them in another town."
+    ACTOR_VILLAGER_PEARL_DIVERS,          // "There used to be a lot of pearl
+                                          // divers here in Yallam."
+    ACTOR_VILLAGER_LOST_YEPP,             // "When we lost Yepp, all of Yallam
+                                          // practically fell to pieces."
+    ACTOR_BOATSMAN_TAUGHT_BY_YEPP,        // "Yepp was the one who taught me how
+                                          // to handle a boat."
+    ACTOR_BOATSMAN_TAUGHT_LITTLE          // "Yepp told me the only thing he
+                                          // could teach me was how..."
 } YALLAM_ACTOR_ID;
 
-// The children's meadow's actors, numbering the rows of YallamSongGamePlacements: the four children
-// who play the song game.
+// The children's meadow's actors, numbering the rows of
+// YallamSongGamePlacements: the four children who play the song game.
 typedef enum YALLAM_SONG_GAME_ACTOR_ID
 {
-    // "Yepp's songs are a lot of fun, because he made this game..."; he offers the song
-    // (scYallamOfferYeppSong) and leads the game.
-    ACTOR_SONG_LEADER = ACTOR_FIRST_PLACED,
-    // "Running around in circles here while singing one of..."
-    ACTOR_CIRCLES_CHILD,
-    // "There's a game that goes along with the song, but it's tough."
-    ACTOR_GAME_CHILD,
-    // "Yepp wrote all of his children's songs while he was out here..."
-    ACTOR_STORY_CHILD
+    ACTOR_SONG_LEADER = ACTOR_FIRST_PLACED, // "Yepp's songs are a lot of fun,
+                                            // because he made this game..."; he
+                                            // offers the song
+                                            // (scYallamOfferYeppSong) and leads
+                                            // the game.
+    ACTOR_CIRCLES_CHILD,                    // "Running around in circles here
+                                            // while singing one of..."
+    ACTOR_GAME_CHILD,                       // "There's a game that goes along
+                                            // with the song, but it's tough."
+    ACTOR_STORY_CHILD                       // "Yepp wrote all of his children's
+                                            // songs while he was out here..."
 } YALLAM_SONG_GAME_ACTOR_ID;
 
 // Yallam's hidden treasure, the rows of its item table.
@@ -73,24 +79,26 @@ typedef enum YALLAM_TREASURE_ACTOR_ID
     ACTOR_HIDDEN_ANTIDOTE
 } YALLAM_TREASURE_ACTOR_ID;
 
-// How near in front of it, in pixels, a running child stops for the other child or for the leader.
+// How near in front of it, in pixels, a running child stops for the other child
+// or for the leader.
 #define STOP_RANGE           24
-// In every edition but the Japanese, a running child walks on while the leader is this near, in
-// pixels.
+// In every edition but the Japanese, a running child walks on while the leader
+// is this near, in pixels.
 #define LEADER_WALK_ON_RANGE 11
 
 // The running children keep these flags in ACTOR.songStep.
 enum
 {
-    // Set on the circles child, who runs after ACTOR_GAME_CHILD.
-    CHILD_CHASES_GAME_CHILD = 1,
-    // Stops the child for the leader, whatever its heading, while a talk or Mind Read is open;
-    // nothing here sets it, since a talk stops a child by its sceneByte.
+    CHILD_CHASES_GAME_CHILD = 1, // Set on the circles child, who runs after
+                                 // ACTOR_GAME_CHILD.
+    // Stops the child for the leader, whatever its heading, while a talk or
+    // Mind Read is open; nothing here sets it, since a talk stops a child by
+    // its sceneByte.
     CHILD_TALKING           = 2
 };
 
-// The map metatiles Cyclone answers on, by the behaviour the map gives them: each set of weeds it
-// scatters.
+// The map metatiles Cyclone answers on, by the behaviour the map gives them:
+// each set of weeds it scatters.
 typedef enum YALLAM_METATILE
 {
     METATILE_WEEDS_OVER_CAVE_HOLE = 20,
@@ -101,14 +109,16 @@ typedef enum YALLAM_METATILE
     METATILE_WEEDS_BY_SANCTUM     = 25
 } YALLAM_METATILE;
 
-// Where the Antidote and the Nut lie once Cyclone has scattered the weeds over them, in pixels.
+// Where the Antidote and the Nut lie once Cyclone has scattered the weeds over
+// them, in pixels.
 #define ANTIDOTE_SPOT_X  424
 #define ANTIDOTE_SPOT_Z  232
 #define NUT_SPOT_X       680
 #define NUT_SPOT_Z       344
 
-// The falling log's spin, in angle units a tick: it gains this much each tick, from rest as it tips
-// off the ledge and from TOPPLE_ROLL_SPIN as it rolls down.
+// The falling log's spin, in angle units a tick: it gains this much each tick,
+// from rest as it tips off the ledge and from TOPPLE_ROLL_SPIN as it rolls
+// down.
 #define TOPPLE_SPIN_GAIN 40
 #define TOPPLE_ROLL_SPIN 400
 
@@ -142,8 +152,8 @@ UNUSED Sint32 scYallamTurnSpriteAround(ACTOR *actor)
     return 0;
 }
 
-// Takes the shadow off a log's part, as its actor script's call, once the script has set it in
-// place.
+// Takes the shadow off a log's part, as its actor script's call, once the
+// script has set it in place.
 Sint32 scYallamHideShadow(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
@@ -155,7 +165,8 @@ Sint32 scYallamHideShadow(ACTOR *actor)
 void scYallamRunSongPath(Sint32 id);
 void scYallamShowSongGame(void);
 
-// A song game runner's ACTOR fields of the same names, kept while the game waits between songs.
+// A song game runner's ACTOR fields of the same names, kept while the game
+// waits between songs.
 typedef struct SONG_RUNNER_STATE
 {
     Sint32 songStep;
@@ -164,8 +175,8 @@ typedef struct SONG_RUNNER_STATE
     Sint32 sceneByte;
 } SONG_RUNNER_STATE;
 
-// The song leader's songCommand in the song game: a command to every runner, which
-// scYallamUpdateSongGame passes on and clears.
+// The song leader's songCommand in the song game: a command to every runner,
+// which scYallamUpdateSongGame passes on and clears.
 enum
 {
     SONG_GAME_GO             = 1,
@@ -186,14 +197,20 @@ enum
 SONG_RUNNER_STATE YallamSavedSongGame[5] BSS_DATA ALIGNED(16);
 extern MAP_EDIT                                   YallamDoors[];
 
-Sint32 scYallamStopIfFacingNear(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force);
+Sint32 scYallamStopIfFacingNear(ACTOR *actor,
+                                ACTOR *target,
+                                Sint32 range,
+                                Sint32 force);
 void   scYallamUpdateSongGame(void);
 
-// Stops the actor (paused, standing) when the target is nearer than range pixels and lies ahead of
-// it, within a sixteenth of a turn either side of its heading; force stops it regardless, and so
-// does a talk with it (its sceneByte set). Returns 1 when it stopped. A target out of range sets it
-// walking again.
-Sint32 scYallamStopIfFacingNear(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force)
+// Stops the actor (paused, standing) when the target is nearer than range
+// pixels and lies ahead of it, within a sixteenth of a turn either side of its
+// heading; force stops it regardless, and so does a talk with it (its sceneByte
+// set). Returns 1 when it stopped. A target out of range sets it walking again.
+Sint32 scYallamStopIfFacingNear(ACTOR *actor,
+                                ACTOR *target,
+                                Sint32 range,
+                                Sint32 force)
 {
     Sint32  result = 0;
     Sint32 *targetPos;
@@ -208,7 +225,8 @@ Sint32 scYallamStopIfFacingNear(ACTOR *actor, ACTOR *target, Sint32 range, Sint3
     actorPos  = &actor->x.fixed;
     if (scPosDistance(targetPos, actorPos) < range || force != 0)
     {
-        Uint32 angle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed, *targetPos - *actorPos);
+        Uint32 angle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
+                                       *targetPos - *actorPos);
         Uint32 left   = FACING_SIXTEENTH(angle - FACING_STEP);
         Uint32 right  = FACING_SIXTEENTH(angle + FACING_STEP);
         Uint32 ahead  = FACING_SIXTEENTH(angle);
@@ -230,9 +248,9 @@ Sint32 scYallamStopIfFacingNear(ACTOR *actor, ACTOR *target, Sint32 range, Sint3
 }
 
 #if CHILDREN_WALK_ON_WHEN_TOUCHING_LEADER
-// The update of the two children running their rings. Each stops when it runs up behind the other,
-// and otherwise when the leader is in its way; outside Japan it walks on while the leader is right
-// beside it.
+// The update of the two children running their rings. Each stops when it runs
+// up behind the other, and otherwise when the leader is in its way; outside
+// Japan it walks on while the leader is right beside it.
 Sint32 scYallamUpdateRunningChild(ACTOR *actor)
 {
     WIN_STATE   *state = (WIN_STATE *)RamHeapSlots->windowState;
@@ -244,7 +262,8 @@ Sint32 scYallamUpdateRunningChild(ACTOR *actor)
 
     leader             = fdActorGet(MainRoutineStateWork.leaderActorId);
 
-    if (scPosDistance(&leader->x.fixed, &actor->x.fixed) <= LEADER_WALK_ON_RANGE)
+    if (scPosDistance(&leader->x.fixed, &actor->x.fixed)
+        <= LEADER_WALK_ON_RANGE)
     {
         actor->paused = 0;
         fdActorSelectAnimation(actor, ANIM_WALK);
@@ -258,7 +277,8 @@ Sint32 scYallamUpdateRunningChild(ACTOR *actor)
     if (scYallamStopIfFacingNear(actor, target, STOP_RANGE, 0) == 0)
     {
         leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-        if ((event->talk != 0 || state->mindRead != 0) && (*flags & CHILD_TALKING))
+        if ((event->talk != 0 || state->mindRead != 0)
+            && (*flags & CHILD_TALKING))
             force = TRUE;
         scYallamStopIfFacingNear(actor, leader, STOP_RANGE, force);
     }
@@ -281,7 +301,8 @@ Sint32 scYallamUpdateRunningChild(ACTOR *actor)
     {
         ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
-        if ((event->talk != 0 || state->mindRead != 0) && (*flags & CHILD_TALKING))
+        if ((event->talk != 0 || state->mindRead != 0)
+            && (*flags & CHILD_TALKING))
             force = TRUE;
         scYallamStopIfFacingNear(actor, leader, STOP_RANGE, force);
     }
@@ -304,9 +325,10 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-// The children's meadow, where the song game is played. The path off the village's east edge
-// (metatiles (45, 15) to (45, 17)) is exit 12, arriving by the meadow's entrance 15; the meadow's
-// own way out, exit 15, arrives back by entrance 12.
+// The children's meadow, where the song game is played. The path off the
+// village's east edge (metatiles (45, 15) to (45, 17)) is exit 12, arriving by
+// the meadow's entrance 15; the meadow's own way out, exit 15, arrives back by
+// entrance 12.
 enum
 {
     YALLAM_TO_SONG_GAME   = 12,
@@ -329,11 +351,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return YallamPlacements;
 }
 
-// Walking north into one of Yallam's doors opens it with a click and takes Felix inside: the inn's
-// (metatile (35, 11)), Sunshine's by the log (metatile (15, 11)), the two other huts' (metatiles
-// (34, 21) and (28, 23)), the three shops' in the ledge (metatiles (20, 20), (16, 19) and (13, 20))
-// or the Sanctum's wide door in the cliff (metatiles (26, 8) and (27, 8)). Each door's metatiles
-// carry its exit's number, which also picks its picture as it opens from `YallamDoors`.
+// Walking north into one of Yallam's doors opens it with a click and takes
+// Felix inside: the inn's (metatile (35, 11)), Sunshine's by the log (metatile
+// (15, 11)), the two other huts' (metatiles (34, 21) and (28, 23)), the three
+// shops' in the ledge (metatiles (20, 20), (16, 19) and (13, 20)) or the
+// Sanctum's wide door in the cliff (metatiles (26, 8) and (27, 8)). Each door's
+// metatiles carry its exit's number, which also picks its picture as it opens
+// from `YallamDoors`.
 void scYallamEnterDoor(void)
 {
     FIELD_STATE *event = RamHeapSlots->fieldState;
@@ -352,13 +376,15 @@ void scYallamEnterDoor(void)
     index = event->stepCue;
     fdScriptPlaySound(SE_DOOR_OPEN);
     index--;
-    fdMapGridAnimateMetatiles(YallamDoors[index].steps, YallamDoors[index].x, YallamDoors[index].y);
+    fdMapGridAnimateMetatiles(
+        YallamDoors[index].steps, YallamDoors[index].x, YallamDoors[index].y);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     {
         Sint32 owner = MainRoutineStateWork.leaderActorId;
 
-        // The sanctum's door is two metatiles wide: the leader walks straight in.
+        // The sanctum's door is two metatiles wide: the leader walks straight
+        // in.
         if (index == YALLAM_TO_MIKASALLA_ROOMS_SANCTUM - 1)
             fdActorSetDestinationOffset(owner, 0, -4);
         else
@@ -371,10 +397,12 @@ void scYallamEnterDoor(void)
     fdScriptEnd();
 }
 
-// Cyclone cast in the weed patch in the village's north-west corner (metatiles (3, 7) to (7, 11))
-// scatters the weeds and uncovers a wood-rimmed hole in the middle of the patch, the way down into
-// the cave that leads to the Masamune's chest. The hole's picture and its exit to the cave
-// (`YALLAM_TO_YALLAM_CAVE_WEST`) are copied from a spare metatile below the village.
+// Cyclone cast in the weed patch in the village's north-west corner (metatiles
+// (3, 7) to (7, 11)) scatters the weeds and uncovers a wood-rimmed hole in the
+// middle of the patch, the way down into the cave that leads to the Masamune's
+// chest. The hole's picture and its exit to the cave
+// (`YALLAM_TO_YALLAM_CAVE_WEST`) are copied from a spare metatile below the
+// village.
 void scYallamUncoverCaveHole(void)
 {
     fdTileCopiesCopyTouchedMetatiles(67, 25, 5, 5, 67, 5, 1);
@@ -382,20 +410,23 @@ void scYallamUncoverCaveHole(void)
     fdMapGridCopyMetatileAttributes(23, 29, 1, 1, 5, 8);
 }
 
-// Cyclone cast by the weeds on the ledge below the shops' doors (metatiles (15, 22) and (16, 22))
-// scatters them; nothing lies under them. The eastern of the two weeds south of the Sanctum's door
-// (metatile (27, 14) of the raised ground's layer) runs this too, but only the metatiles the whirl
-// touched inside the two below the shops are cleared, so a cast there clears nothing here; that
-// pair is scattered, and its Antidote shown, by scYallamUncoverAntidote.
+// Cyclone cast by the weeds on the ledge below the shops' doors (metatiles (15,
+// 22) and (16, 22)) scatters them; nothing lies under them. The eastern of the
+// two weeds south of the Sanctum's door (metatile (27, 14) of the raised
+// ground's layer) runs this too, but only the metatiles the whirl touched
+// inside the two below the shops are cleared, so a cast there clears nothing
+// here; that pair is scattered, and its Antidote shown, by
+// scYallamUncoverAntidote.
 void scYallamScatterWeedsBelowShops(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(67, 25, 2, 1, 79, 22, 1);
 }
 
-// Cyclone cast at the pair of weeds on the raised ground south of the Sanctum's door (metatile (26,
-// 14)) scatters both and uncovers the Antidote that lies under them, to be picked up there. Until
-// the Antidote is taken, its hidden item (`ACTOR_HIDDEN_ANTIDOTE`) is set at the spot, and if Felix
-// is standing on it he hops a metatile east, off it.
+// Cyclone cast at the pair of weeds on the raised ground south of the Sanctum's
+// door (metatile (26, 14)) scatters both and uncovers the Antidote that lies
+// under them, to be picked up there. Until the Antidote is taken, its hidden
+// item (`ACTOR_HIDDEN_ANTIDOTE`) is set at the spot, and if Felix is standing
+// on it he hops a metatile east, off it.
 void scYallamUncoverAntidote(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -404,14 +435,18 @@ void scYallamUncoverAntidote(void)
     if (fdScriptGetFlag(FLAG_YALLAM_ANTIDOTE) == 0)
     {
         fdActorSetPos(ACTOR_HIDDEN_ANTIDOTE, ANTIDOTE_SPOT_X, ANTIDOTE_SPOT_Z);
-        if (FIELD_METATILE(leader->x.fixed) == FIELD_METATILE(toFIXED(ANTIDOTE_SPOT_X))
-            && FIELD_METATILE(leader->z.fixed) == FIELD_METATILE(toFIXED(ANTIDOTE_SPOT_Z)))
+        if (FIELD_METATILE(leader->x.fixed)
+                == FIELD_METATILE(toFIXED(ANTIDOTE_SPOT_X))
+            && FIELD_METATILE(leader->z.fixed)
+                   == FIELD_METATILE(toFIXED(ANTIDOTE_SPOT_Z)))
         {
             fdScriptStart();
             scFieldScriptEndLastingPsynergy(0);
             fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
-                                     ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-            fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 16, 0);
+                                     ATTACHED_EFFECT_IN_FRONT
+                                         | ATTACHED_EFFECT_ONCE);
+            fdActorSetDestinationOffset(
+                MainRoutineStateWork.leaderActorId, 16, 0);
             leader->velocityY = toFIXED(6);
             scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
             fdScriptEnd();
@@ -419,18 +454,19 @@ void scYallamUncoverAntidote(void)
     }
 }
 
-// Cyclone cast at the three weeds in the village's south-east corner (metatiles (44, 22), (43, 23)
-// and (44, 23)) scatters them all; the Nut lies under the one at metatile (42, 21)
-// (scYallamUncoverNut).
+// Cyclone cast at the three weeds in the village's south-east corner (metatiles
+// (44, 22), (43, 23) and (44, 23)) scatters them all; the Nut lies under the
+// one at metatile (42, 21) (scYallamUncoverNut).
 void scYallamScatterWeedsInCorner(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(67, 25, 3, 3, 106, 20, 1);
 }
 
-// Cyclone cast at the westernmost of the three weeds in the village's south-east corner (metatile
-// (42, 21)) scatters them all and uncovers the Nut under it, to be picked up there. Until the Nut
-// is taken, its hidden item is set at the spot, and if Felix is standing on it he hops a metatile
-// north, off it.
+// Cyclone cast at the westernmost of the three weeds in the village's
+// south-east corner (metatile (42, 21)) scatters them all and uncovers the Nut
+// under it, to be picked up there. Until the Nut is taken, its hidden item is
+// set at the spot, and if Felix is standing on it he hops a metatile north, off
+// it.
 void scYallamUncoverNut(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -439,14 +475,18 @@ void scYallamUncoverNut(void)
     if (fdScriptGetFlag(FLAG_YALLAM_NUT) == 0)
     {
         fdActorSetPos(ACTOR_HIDDEN_NUT, NUT_SPOT_X, NUT_SPOT_Z);
-        if (FIELD_METATILE(leader->x.fixed) == FIELD_METATILE(toFIXED(NUT_SPOT_X))
-            && FIELD_METATILE(leader->z.fixed) == FIELD_METATILE(toFIXED(NUT_SPOT_Z)))
+        if (FIELD_METATILE(leader->x.fixed)
+                == FIELD_METATILE(toFIXED(NUT_SPOT_X))
+            && FIELD_METATILE(leader->z.fixed)
+                   == FIELD_METATILE(toFIXED(NUT_SPOT_Z)))
         {
             fdScriptStart();
             scFieldScriptEndLastingPsynergy(0);
             fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
-                                     ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-            fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 0, -16);
+                                     ATTACHED_EFFECT_IN_FRONT
+                                         | ATTACHED_EFFECT_ONCE);
+            fdActorSetDestinationOffset(
+                MainRoutineStateWork.leaderActorId, 0, -16);
             leader->velocityY = toFIXED(6);
             scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
             fdScriptEnd();
@@ -454,8 +494,8 @@ void scYallamUncoverNut(void)
     }
 }
 
-// Cyclone cast at the two weeds just west of the Sanctum's door (metatiles (24, 8) and (23, 9))
-// scatters them; nothing lies under them.
+// Cyclone cast at the two weeds just west of the Sanctum's door (metatiles (24,
+// 8) and (23, 9)) scatters them; nothing lies under them.
 void scYallamScatterWeedsBySanctum(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(67, 25, 2, 2, 87, 8, 1);
@@ -475,10 +515,10 @@ const CUE *scGetCues(void)
     return YallamCues;
 }
 
-// The boy standing in the children's meadow asks "Do you want to hear one of the songs Yepp
-// wrote?". A yes starts the song game (scYallamShowSongGame); a no, and he says this is where all
-// the kids in Yallam come to play. Felix talks to him facing any way but west, south-west or
-// north-west.
+// The boy standing in the children's meadow asks "Do you want to hear one of
+// the songs Yepp wrote?". A yes starts the song game (scYallamShowSongGame); a
+// no, and he says this is where all the kids in Yallam come to play. Felix
+// talks to him facing any way but west, south-west or north-west.
 void scYallamOfferYeppSong(void)
 {
     fdScriptStart();
@@ -486,8 +526,8 @@ void scYallamOfferYeppSong(void)
     scFieldScriptSetMessageId(MsgDoYouWant);
     // "Do you want to hear one of the songs Yepp wrote?"
     fdScriptOpenMessage(ACTOR_SONG_LEADER, 0);
-    // The answer animates Isaac, who is not here, where the other questions pass the leader: nobody
-    // nods or shakes his head.
+    // The answer animates Isaac, who is not here, where the other questions
+    // pass the leader: nobody nods or shakes his head.
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_ISAAC, 0) == 0)
         scYallamShowSongGame();
     else
@@ -495,10 +535,11 @@ void scYallamOfferYeppSong(void)
     fdScriptEnd();
 }
 
-// The boy running round the big tree in the children's meadow stops, turns to Felix and says
-// running round in circles while singing one of Yepp's songs is pretty tough, then runs on; Mind
-// Read hears that there is a lot to remember for each song. The boy keeps his heading through the
-// talk, so he runs on the way he was going; Mind Read stops him without turning him.
+// The boy running round the big tree in the children's meadow stops, turns to
+// Felix and says running round in circles while singing one of Yepp's songs is
+// pretty tough, then runs on; Mind Read hears that there is a lot to remember
+// for each song. The boy keeps his heading through the talk, so he runs on the
+// way he was going; Mind Read stops him without turning him.
 void scYallamTalkAboutSongCircles(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -510,14 +551,16 @@ void scYallamTalkAboutSongCircles(void)
     actor->sceneByte = 1;
     if (state->psynergy == 0)
     {
-        fdActorFaceActor(ACTOR_CIRCLES_CHILD, MainRoutineStateWork.leaderActorId, 0);
-        // "Running around in circles here while singing one of Yepp's songs is pretty tough."
+        fdActorFaceActor(
+            ACTOR_CIRCLES_CHILD, MainRoutineStateWork.leaderActorId, 0);
+        // "Running around in circles here while singing one of Yepp's songs is
+        // pretty tough."
         scFieldScriptSetMessageId(MsgRunningAroundIn);
     }
     else
     {
-        // "There's a lot of stuff to remember for each song. It's tough to play without making any
-        // mistakes."
+        // "There's a lot of stuff to remember for each song. It's tough to play
+        // without making any mistakes."
         scFieldScriptSetMessageId(MsgThereSALot);
     }
     fdScriptShowMessage(ACTOR_CIRCLES_CHILD, 0);
@@ -527,9 +570,10 @@ void scYallamTalkAboutSongCircles(void)
     fdScriptEnd();
 }
 
-// The girl with a topknot running round the big tree in the children's meadow stops, turns to Felix
-// and says the game that goes with the song is tough and she wants to play something else, then
-// runs on; Mind Read hears she once heard that children's songs and stories have hidden meanings.
+// The girl with a topknot running round the big tree in the children's meadow
+// stops, turns to Felix and says the game that goes with the song is tough and
+// she wants to play something else, then runs on; Mind Read hears she once
+// heard that children's songs and stories have hidden meanings.
 void scYallamTalkAboutSongGame(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -541,14 +585,16 @@ void scYallamTalkAboutSongGame(void)
     actor->sceneByte = 1;
     if (state->psynergy == 0)
     {
-        fdActorFaceActor(ACTOR_GAME_CHILD, MainRoutineStateWork.leaderActorId, 0);
-        // "There's a game that goes along with the song, but it's tough. I want to play something
-        // else."
+        fdActorFaceActor(
+            ACTOR_GAME_CHILD, MainRoutineStateWork.leaderActorId, 0);
+        // "There's a game that goes along with the song, but it's tough. I want
+        // to play something else."
         scFieldScriptSetMessageId(MsgThereSAGame);
     }
     else
     {
-        // "I once heard that children's songs and stories have hidden meanings."
+        // "I once heard that children's songs and stories have hidden
+        // meanings."
         scFieldScriptSetMessageId(MsgIOnceHeard);
     }
     fdScriptShowMessage(ACTOR_GAME_CHILD, 0);
@@ -568,11 +614,13 @@ Bool scYallamHasArrived(ACTOR *actor)
     return FALSE;
 }
 
-// The step of the runners' path where each verse's run begins, the step the singing waits for
-// before it sings that verse; the stars song's first verse runs from step 0.
+// The step of the runners' path where each verse's run begins, the step the
+// singing waits for before it sings that verse; the stars song's first verse
+// runs from step 0.
 enum
 {
-    SONG_STEP_STARS_EAST  = 34,  // "...head to the east, past three to the north."
+    SONG_STEP_STARS_EAST  = 34,  // "...head to the east, past three to the
+                                 // north."
     SONG_STEP_STARS_RINGS = 42,  // "There, run 'round thrice..."
     SONG_STEP_MOON        = 108, // "If you want to go to the moon..."
     SONG_STEP_MOON_WEST   = 114, // "Face west from the stars..."
@@ -580,61 +628,65 @@ enum
     SONG_STEP_MOON_RINGS  = 154, // "There, run 'round thrice..."
     SONG_STEP_SUN         = 216, // "If you want to go to the sun..."
     SONG_STEP_SUN_SOUTH   = 218, // "Face south from the moon..."
-    SONG_STEP_SUN_WEST    = 254, // "...head to the west, then six to the north."
+    SONG_STEP_SUN_WEST    = 254, // "...head to the west, then six to the
+                                 // north."
     SONG_STEP_SUN_RINGS   = 258, // "There, run 'round thrice..."
     SONG_STEP_END         = 324  // the sun reached: the game is over
 };
 
-// A step of a song game runner's path, kept in its songStep: sends it toward a point in the meadow,
-// in pixels, and the step after waits for it to arrive there.
-#define RUN_TO(step, x, z)                                                                         \
-    case step:                                                                                     \
-        fdActorSetDestination(actorId, x, z);                                                      \
-        (*songStep)++;                                                                             \
-        return;                                                                                    \
-    case step + 1:                                                                                 \
-        if (scYallamHasArrived(actor) == 0)                                                        \
-            return;                                                                                \
-        (*songStep)++;                                                                             \
+// A step of a song game runner's path, kept in its songStep: sends it toward a
+// point in the meadow, in pixels, and the step after waits for it to arrive
+// there.
+#define RUN_TO(step, x, z)                                                     \
+    case step:                                                                 \
+        fdActorSetDestination(actorId, x, z);                                  \
+        (*songStep)++;                                                         \
+        return;                                                                \
+    case step + 1:                                                             \
+        if (scYallamHasArrived(actor) == 0)                                    \
+            return;                                                            \
+        (*songStep)++;                                                         \
         return
 
-// As RUN_TO, at a new speed in pixels a tick: faster on the straight runs between the rings.
-#define RUN_TO_AT_SPEED(step, speed, x, z)                                                         \
-    case step:                                                                                     \
-        fdActorSetSpeedAndAcceleration(actorId, speed, speed);                                     \
-        fdActorSetDestination(actorId, x, z);                                                      \
-        (*songStep)++;                                                                             \
-        return;                                                                                    \
-    case step + 1:                                                                                 \
-        if (scYallamHasArrived(actor) == 0)                                                        \
-            return;                                                                                \
-        (*songStep)++;                                                                             \
+// As RUN_TO, at a new speed in pixels a tick: faster on the straight runs
+// between the rings.
+#define RUN_TO_AT_SPEED(step, speed, x, z)                                     \
+    case step:                                                                 \
+        fdActorSetSpeedAndAcceleration(actorId, speed, speed);                 \
+        fdActorSetDestination(actorId, x, z);                                  \
+        (*songStep)++;                                                         \
+        return;                                                                \
+    case step + 1:                                                             \
+        if (scYallamHasArrived(actor) == 0)                                    \
+            return;                                                            \
+        (*songStep)++;                                                         \
         return
 
-// As RUN_TO to (x, z) and then to (nextX, nextZ), but the wait at the first point falls into the
-// step after it: the runner turns for the next point a tick after setting out for this one, cutting
-// the corner.
-#define RUN_PAST(step, x, z, nextX, nextZ)                                                         \
-    case step:                                                                                     \
-        fdActorSetDestination(actorId, x, z);                                                      \
-        (*songStep)++;                                                                             \
-        return;                                                                                    \
-    case step + 1:                                                                                 \
-        if (scYallamHasArrived(actor) != 0)                                                        \
-            actor->songStep++;                                                                     \
-    case step + 2:                                                                                 \
-        fdActorSetDestination(actorId, nextX, nextZ);                                              \
-        actor->songStep++;                                                                         \
-        return;                                                                                    \
-    case step + 3:                                                                                 \
-        if (scYallamHasArrived(actor) == 0)                                                        \
-            return;                                                                                \
-        (*songStep)++;                                                                             \
+// As RUN_TO to (x, z) and then to (nextX, nextZ), but the wait at the first
+// point falls into the step after it: the runner turns for the next point a
+// tick after setting out for this one, cutting the corner.
+#define RUN_PAST(step, x, z, nextX, nextZ)                                     \
+    case step:                                                                 \
+        fdActorSetDestination(actorId, x, z);                                  \
+        (*songStep)++;                                                         \
+        return;                                                                \
+    case step + 1:                                                             \
+        if (scYallamHasArrived(actor) != 0)                                    \
+            actor->songStep++;                                                 \
+    case step + 2:                                                             \
+        fdActorSetDestination(actorId, nextX, nextZ);                          \
+        actor->songStep++;                                                     \
+        return;                                                                \
+    case step + 3:                                                             \
+        if (scYallamHasArrived(actor) == 0)                                    \
+            return;                                                            \
+        (*songStep)++;                                                         \
         return
 
-// One step of a runner's path round the meadow's rings in the song game, by its step counter,
-// halting or going on as the song leader commands (scYallamUpdateSongGame). Each verse of the songs
-// ends at a step the singing waits for (scYallamShowSongGame).
+// One step of a runner's path round the meadow's rings in the song game, by its
+// step counter, halting or going on as the song leader commands
+// (scYallamUpdateSongGame). Each verse of the songs ends at a step the singing
+// waits for (scYallamShowSongGame).
 void scYallamRunSongPath(Sint32 actorId)
 {
     ACTOR  *actor = fdActorGetById(actorId);
@@ -646,20 +698,22 @@ void scYallamRunSongPath(Sint32 actorId)
     songStep = &actor->songStep;
     switch (state)
     {
-        case RUNNER_GOING           : fdActorSelectAnimation(actor, ANIM_WALK); break;
-        case RUNNER_HALTED          : break;
+        case RUNNER_GOING : fdActorSelectAnimation(actor, ANIM_WALK); break;
+        case RUNNER_HALTED: break;
         case RUNNER_HALTING_TO_STAND: fdActorSelectAnimation(actor, ANIM_STAND);
         case RUNNER_HALTING:
-            // Back to the step that sets out for the point, so the runner heads for it again on
-            // going on.
-            fdActorSetMoveTarget(actor, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            // Back to the step that sets out for the point, so the runner heads
+            // for it again on going on.
+            fdActorSetMoveTarget(
+                actor, actor->x.fixed, actor->y.fixed, actor->z.fixed);
             *songStep         &= ~1;
             actor->sceneCount  = RUNNER_HALTED;
             return;
     }
     switch (*songStep)
     {
-        // The stars song: north past the twins and two swirls, then twice round the trunk.
+        // The stars song: north past the twins and two swirls, then twice round
+        // the trunk.
         RUN_TO(0, 344, 824);
         RUN_TO(2, 324, 820);
         RUN_TO(4, 320, 808);
@@ -838,8 +892,8 @@ void scYallamRunSongPath(Sint32 actorId)
 #undef RUN_TO_AT_SPEED
 #undef RUN_PAST
 
-// The song game's tick event: passes the song leader's command on to every runner, Felix among
-// them, and moves each a step along the path.
+// The song game's tick event: passes the song leader's command on to every
+// runner, Felix among them, and moves each a step along the path.
 void scYallamUpdateSongGame(void)
 {
     ACTOR *songLeader   = fdActorGet(ACTOR_SONG_LEADER);
@@ -906,7 +960,7 @@ void scYallamPauseSongGame(void)
     YallamSavedSongGame[3].songCommand = actor->songCommand;
     YallamSavedSongGame[3].sceneCount  = actor->sceneCount;
     YallamSavedSongGame[3].sceneByte   = actor->sceneByte;
-    actor                              = fdActorGet(MainRoutineStateWork.leaderActorId);
+    actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     YallamSavedSongGame[4].songStep    = actor->songStep;
     YallamSavedSongGame[4].songCommand = actor->songCommand;
     YallamSavedSongGame[4].sceneCount  = actor->sceneCount;
@@ -970,8 +1024,9 @@ extern Uint32 YallamSongLeaderStarts[];
 extern Uint32 YallamGameChildStarts[];
 extern Uint32 YallamCirclesChildStarts[];
 
-// The boy sings the song of the stars ("If you want to go to the stars...") while the children lead
-// Felix and Jenna round the meadow's rings, one verse at a time; then he offers the second song.
+// The boy sings the song of the stars ("If you want to go to the stars...")
+// while the children lead Felix and Jenna round the meadow's rings, one verse
+// at a time; then he offers the second song.
 void          scYallamShowSongGame(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SONG_LEADER);
@@ -994,7 +1049,8 @@ void          scYallamShowSongGame(void)
     fdCameraMoveTo(304, CAMERA_KEEP, 878, 1);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 296, 872);
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_EAST);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_EAST);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     fdActorFaceDirection(ACTOR_SONG_LEADER, FACING_NORTH_NORTHWEST, 20);
     fdActorFaceDirectionAndWait(ACTOR_SONG_LEADER, FACING_NORTH_NORTHEAST);
@@ -1009,7 +1065,8 @@ void          scYallamShowSongGame(void)
     fdActorRunScriptAndWait(ACTOR_STORY_CHILD, YallamStoryChildForms);
     fdActorSetPos(ACTOR_JENNA, 296, 872);
     sySynch(1);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
     fdActorSetSpeed(ACTOR_JENNA, 1.2);
     fdActorWalkToAndWait(ACTOR_JENNA, 312, 854);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_SOUTHWEST);
@@ -1019,14 +1076,16 @@ void          scYallamShowSongGame(void)
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     if (leader != 0)
     {
-        fdActorSetDestination(ACTOR_JENNA, leader->x.part[0].integer, leader->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_JENNA, leader->x.part[0].integer, leader->z.part[0].integer);
     }
     scFieldActorWaitForMoveById(ACTOR_JENNA);
     fdActorSetPos(ACTOR_JENNA, 0, 0);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 316, 896);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 344, 912);
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_NORTH);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_NORTH);
     fdScriptPlaySound(MUS_CHILDRENS_SONG);
     fdActorFaceDirectionAndWait(ACTOR_SONG_LEADER, FACING_NORTH);
     // "If you want to go to the stars, if you want to go to the stars."
@@ -1043,7 +1102,8 @@ void          scYallamShowSongGame(void)
     scYallamStartRunner(ACTOR_STORY_CHILD);
     scYallamStartRunner(MainRoutineStateWork.leaderActorId);
     sySetTickEvent(scYallamUpdateSongGame, EVENT_PASS_TICK);
-    // "Go north past the twins, passing two swirls, run deasil twice 'round the trunk."
+    // "Go north past the twins, passing two swirls, run deasil twice 'round the
+    // trunk."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
@@ -1059,8 +1119,8 @@ void          scYallamShowSongGame(void)
     while (actor->songStep != SONG_STEP_STARS_RINGS);
     actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
-    // "There, run 'round thrice and wait for the waves. When they stop, run north and go to the
-    // stars."
+    // "There, run 'round thrice and wait for the waves. When they stop, run
+    // north and go to the stars."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
@@ -1068,7 +1128,8 @@ void          scYallamShowSongGame(void)
     while (actor->songStep != SONG_STEP_MOON);
     actor->songCommand = SONG_GAME_HALT_AND_STAND;
     sySynch(1);
-    // "If you race full of folly and take the wrong way, you'll find yourself a watery grave."
+    // "If you race full of folly and take the wrong way, you'll find yourself a
+    // watery grave."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scYallamPauseSongGame();
     scFieldActorJump(ACTOR_SONG_LEADER, 4, 0);
@@ -1082,7 +1143,9 @@ void          scYallamShowSongGame(void)
     fdActorFaceDirectionAndWait(ACTOR_STORY_CHILD, FACING_WEST);
     // "Do you wanna hear the second children's song Yepp wrote?"
     fdScriptOpenMessage(ACTOR_SONG_LEADER, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(
+            MainRoutineStateWork.leaderActorId, 0)
+        == 0)
     {
         scYallamSingMoonSong();
     }
@@ -1101,8 +1164,8 @@ void          scYallamShowSongGame(void)
 // The moon song's words, sung verse by verse.
 extern Uint8 MsgIfYouWant[];
 
-// The song of the moon, sung and run round the meadow's rings verse by verse as the stars song was;
-// then the boy offers the third song.
+// The song of the moon, sung and run round the meadow's rings verse by verse as
+// the stars song was; then the boy offers the third song.
 void         scYallamSingMoonSong(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SONG_LEADER);
@@ -1111,7 +1174,8 @@ void         scYallamSingMoonSong(void)
     fdActorFaceDirection(ACTOR_GAME_CHILD, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_CIRCLES_CHILD, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_STORY_CHILD, FACING_NORTH_NORTHWEST, 0);
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_EAST);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_EAST);
     scFieldScriptSetMessageId((Sint32)&MsgIfYouWant);
     // "If you want to go to the moon, if you want to go to the moon."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
@@ -1122,7 +1186,8 @@ void         scYallamSingMoonSong(void)
     while (actor->songStep != SONG_STEP_MOON_WEST);
     actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
-    // "Face west from the stars and run straight past three swirls, then circle 'round twice."
+    // "Face west from the stars and run straight past three swirls, then circle
+    // 'round twice."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
@@ -1138,8 +1203,8 @@ void         scYallamSingMoonSong(void)
     while (actor->songStep != SONG_STEP_MOON_RINGS);
     actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
-    // "There, run 'round thrice and wait for the waves. When they stop, run south and go for the
-    // moon."
+    // "There, run 'round thrice and wait for the waves. When they stop, run
+    // south and go for the moon."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
@@ -1147,7 +1212,8 @@ void         scYallamSingMoonSong(void)
     while (actor->songStep != SONG_STEP_SUN);
     actor->songCommand = SONG_GAME_HALT_AND_STAND;
     sySynch(1);
-    // "If you race full of folly and take the wrong way, you'll find yourself a watery grave."
+    // "If you race full of folly and take the wrong way, you'll find yourself a
+    // watery grave."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scYallamPauseSongGame();
     scFieldActorJump(ACTOR_SONG_LEADER, 4, 0);
@@ -1161,7 +1227,9 @@ void         scYallamSingMoonSong(void)
     fdActorFaceDirectionAndWait(ACTOR_STORY_CHILD, FACING_NORTH_NORTHEAST);
     // "OK, so, now do you want to hear the third children's song?"
     fdScriptOpenMessage(ACTOR_SONG_LEADER, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(
+            MainRoutineStateWork.leaderActorId, 0)
+        == 0)
     {
         scYallamSingSunSong();
     }
@@ -1180,9 +1248,9 @@ void         scYallamSingMoonSong(void)
 // The sun song's words, sung verse by verse.
 extern Uint8 MsgIfYouWantTo[];
 
-// The song of the sun, sung and run round the meadow's rings verse by verse; then each child hops
-// away and back in turn, the boy says that is all the games they have, and the screen fades back to
-// the village.
+// The song of the sun, sung and run round the meadow's rings verse by verse;
+// then each child hops away and back in turn, the boy says that is all the
+// games they have, and the screen fades back to the village.
 void         scYallamSingSunSong(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SONG_LEADER);
@@ -1192,7 +1260,8 @@ void         scYallamSingSunSong(void)
     fdActorFaceDirection(ACTOR_GAME_CHILD, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_CIRCLES_CHILD, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_STORY_CHILD, FACING_SOUTH_SOUTHWEST, 0);
-    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTHWEST);
+    fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                FACING_SOUTHWEST);
     scFieldScriptSetMessageId((Sint32)&MsgIfYouWantTo);
     // "If you want to go to the sun, if you want to go to the sun."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
@@ -1203,7 +1272,8 @@ void         scYallamSingSunSong(void)
     while (actor->songStep != SONG_STEP_SUN_SOUTH);
     actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
-    // "Face south from the moon and run straight through two swirls, then circle 'round twice."
+    // "Face south from the moon and run straight through two swirls, then
+    // circle 'round twice."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
@@ -1219,8 +1289,8 @@ void         scYallamSingSunSong(void)
     while (actor->songStep != SONG_STEP_SUN_RINGS);
     actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
-    // "There, run 'round thrice and wait for the waves. When they stop, run north and go for the
-    // sun."
+    // "There, run 'round thrice and wait for the waves. When they stop, run
+    // north and go for the sun."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
@@ -1228,14 +1298,15 @@ void         scYallamSingSunSong(void)
     while (actor->songStep != SONG_STEP_END);
     actor->songCommand = SONG_GAME_HALT_AND_STAND;
     sySynch(1);
-    // "If you race full of folly and take the wrong way, you'll find yourself a watery grave."
+    // "If you race full of folly and take the wrong way, you'll find yourself a
+    // watery grave."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scYallamPauseSongGame();
     fdActorFaceDirectionAndWait(ACTOR_SONG_LEADER, FACING_SOUTH_SOUTHWEST);
     fdActorGet(ACTOR_SONG_LEADER)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    actor                                         = fdActorGet(ACTOR_SONG_LEADER);
-    z                                             = actor->z.fixed;
-    x                                             = actor->x.fixed;
+    actor = fdActorGet(ACTOR_SONG_LEADER);
+    z     = actor->z.fixed;
+    x     = actor->x.fixed;
     fdActorSetSpeed(ACTOR_SONG_LEADER, 2.4);
     scFieldActorJump(ACTOR_SONG_LEADER, 6, 0);
     fdActorMoveToAndWait(ACTOR_SONG_LEADER, 200, 670);
@@ -1255,9 +1326,9 @@ void         scYallamSingSunSong(void)
     scFieldScriptWait(5);
     fdActorFaceDirectionAndWait(ACTOR_CIRCLES_CHILD, FACING_WEST);
     fdActorGet(ACTOR_CIRCLES_CHILD)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    actor                                           = fdActorGet(ACTOR_CIRCLES_CHILD);
-    z                                               = actor->z.fixed;
-    x                                               = actor->x.fixed;
+    actor = fdActorGet(ACTOR_CIRCLES_CHILD);
+    z     = actor->z.fixed;
+    x     = actor->x.fixed;
     fdActorSetSpeed(ACTOR_CIRCLES_CHILD, 2.4);
     scFieldActorJump(ACTOR_CIRCLES_CHILD, 6, 0);
     fdActorMoveToAndWait(ACTOR_CIRCLES_CHILD, 200, 670);
@@ -1266,9 +1337,9 @@ void         scYallamSingSunSong(void)
     scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_STORY_CHILD, FACING_NORTH_NORTHWEST);
     fdActorGet(ACTOR_STORY_CHILD)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    actor                                         = fdActorGet(ACTOR_STORY_CHILD);
-    z                                             = actor->z.fixed;
-    x                                             = actor->x.fixed;
+    actor = fdActorGet(ACTOR_STORY_CHILD);
+    z     = actor->z.fixed;
+    x     = actor->x.fixed;
     fdActorSetSpeed(ACTOR_STORY_CHILD, 2.4);
     scFieldActorJump(ACTOR_STORY_CHILD, 6, 0);
     fdActorMoveToAndWait(ACTOR_STORY_CHILD, 200, 670);
@@ -1278,7 +1349,8 @@ void         scYallamSingSunSong(void)
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 184, 686);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 186, 674);
-    fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
+    fdActorFaceDirection(
+        MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
     fdActorGet(ACTOR_SONG_LEADER)->steeringFlags   |= ACTOR_FACES_MOTION;
     fdActorGet(ACTOR_GAME_CHILD)->steeringFlags    |= ACTOR_FACES_MOTION;
     fdActorGet(ACTOR_CIRCLES_CHILD)->steeringFlags |= ACTOR_FACES_MOTION;
@@ -1287,8 +1359,8 @@ void         scYallamSingSunSong(void)
     fdActorFaceDirection(ACTOR_GAME_CHILD, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_CIRCLES_CHILD, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_STORY_CHILD, FACING_WEST, 20);
-    // "That's it. That's all the games we have for the songs... If you want to play some more, just
-    // give me a holler."
+    // "That's it. That's all the games we have for the songs... If you want to
+    // play some more, just give me a holler."
     scFieldScriptShowMessageThenWait(ACTOR_SONG_LEADER, 0, 20);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1302,7 +1374,8 @@ void scYallamPlaceFallenLog(void)
 {
     if (fdScriptGetFlag(FLAG_YALLAM_LOG_FALLEN))
     {
-        SET_ACTOR_POSITION(fdActorGet(ACTOR_FALLING_LOG), toFIXED(168), 0, toFIXED(192));
+        SET_ACTOR_POSITION(
+            fdActorGet(ACTOR_FALLING_LOG), toFIXED(168), 0, toFIXED(192));
     }
 }
 
@@ -1318,23 +1391,27 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Once the log has fallen, its metatile takes the hop again (scYallamForceLogDown).
+// Once the log has fallen, its metatile takes the hop again
+// (scYallamForceLogDown).
 Sint32 scPrepareMap(void)
 {
-    if (MainRoutineStateWork.next == SCENE_YALLAM && fdScriptGetFlag(FLAG_YALLAM_LOG_FALLEN))
+    if (MainRoutineStateWork.next == SCENE_YALLAM
+        && fdScriptGetFlag(FLAG_YALLAM_LOG_FALLEN))
         fdMapGridCopyMetatileAttributes(8, 12, 1, 1, 10, 12);
     return 0;
 }
 
-// Nothing happens as Force first reaches the log; the push itself is scYallamForceLogDown.
+// Nothing happens as Force first reaches the log; the push itself is
+// scYallamForceLogDown.
 void scYallamNoOperation(void)
 {
 }
 
-// Force cast at the log standing on its stump east of the cave mouth near Sunshine's house tips it
-// over west: it spins off the ledge with a crash and drops upright into the gap below (metatile
-// (10, 12)), a post Felix can now hop onto. The hop comes from the map's own hop metatile at
-// (8, 12), whose flags are copied onto the log's metatile.
+// Force cast at the log standing on its stump east of the cave mouth near
+// Sunshine's house tips it over west: it spins off the ledge with a crash and
+// drops upright into the gap below (metatile (10, 12)), a post Felix can now
+// hop onto. The hop comes from the map's own hop metatile at (8, 12), whose
+// flags are copied onto the log's metatile.
 void scYallamForceLogDown(void)
 {
     Sint32     step;
@@ -1365,8 +1442,8 @@ void scYallamForceLogDown(void)
     scFieldActorWaitForMove(actor);
     scFieldScriptWait(2);
     fdScriptPlaySound(SE_LOG_FALL);
-    // The log stands upright and still where it fell.
-    // FAKEMATCH(temporary): the loop counter i carries the zero these stores write.
+    // The log stands upright and still where it fell. FAKEMATCH(temporary): the
+    // loop counter i carries the zero these stores write.
     i                = 0;
     sprite->rotation = i;
     actor->x.fixed   = toFIXED(168);
@@ -1377,8 +1454,8 @@ void scYallamForceLogDown(void)
     fdMapGridCopyMetatileAttributes(8, 12, 1, 1, 10, 12);
 }
 
-// The boy and the girl with a topknot run round the big tree in the children's meadow, each after
-// the other (scYallamUpdateRunningChild).
+// The boy and the girl with a topknot run round the big tree in the children's
+// meadow, each after the other (scYallamUpdateRunningChild).
 void scYallamStartRunningChildren(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_CIRCLES_CHILD);
@@ -1812,11 +1889,15 @@ CUE YallamSongGameCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_SONG_LEADER, CONDITION_ALWAYS,
      MSGNO(MsgYeppSSongs)},
-    {CUE_TALK, ACTOR_CIRCLES_CHILD, CONDITION_ALWAYS, SCRIPT_REF(scYallamTalkAboutSongCircles)},
+    {CUE_TALK,
+     ACTOR_CIRCLES_CHILD, CONDITION_ALWAYS,
+     SCRIPT_REF(scYallamTalkAboutSongCircles)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_CIRCLES_CHILD, CONDITION_ALWAYS,
      SCRIPT_REF(scYallamTalkAboutSongCircles)},
-    {CUE_TALK, ACTOR_GAME_CHILD, CONDITION_ALWAYS, SCRIPT_REF(scYallamTalkAboutSongGame)},
+    {CUE_TALK,
+     ACTOR_GAME_CHILD, CONDITION_ALWAYS,
+     SCRIPT_REF(scYallamTalkAboutSongGame)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_GAME_CHILD, CONDITION_ALWAYS,
      SCRIPT_REF(scYallamTalkAboutSongGame)},

@@ -1,12 +1,13 @@
 // redraw.c
 //
-// Rearrange a tile stream into an editable indexed PNG sheet. Input parts contribute tiles in
-// recipe order. Output shape and row width change only their placement; pixel indices and the
-// selected palette survive the conversion.
+// Rearrange a tile stream into an editable indexed PNG sheet. Input parts
+// contribute tiles in recipe order. Output shape and row width change only
+// their placement; pixel indices and the selected palette survive the
+// conversion.
 #include "graphics.h"
 
-// The first picture supplies the output palette unless one was selected explicitly. Later parts
-// must agree before their tile streams are joined.
+// The first picture supplies the output palette unless one was selected
+// explicitly. Later parts must agree before their tile streams are joined.
 static void appendPicture(Buffer     *stream,
                           Image      *palette,
                           const char *path,
@@ -29,10 +30,14 @@ static void appendPicture(Buffer     *stream,
     }
     else if (!explicitPalette
              && (palette->palette.len != image.palette.len
-                 || memcmp(palette->palette.data, image.palette.data, palette->palette.len)
+                 || memcmp(palette->palette.data,
+                           image.palette.data,
+                           palette->palette.len)
                  || palette->alpha.len != image.alpha.len
                  || (palette->alpha.len
-                     && memcmp(palette->alpha.data, image.alpha.data, palette->alpha.len))))
+                     && memcmp(palette->alpha.data,
+                               image.alpha.data,
+                               palette->alpha.len))))
         fail("part palettes differ; specify --palette");
     Buffer pixels = tiles(&image, 8, w, h);
     append(stream, pixels.data, pixels.len);
@@ -40,8 +45,11 @@ static void appendPicture(Buffer     *stream,
     freeImage(&image);
 }
 
-Buffer
-redraw(const char *input, const char *from, const char *to, size_t wide, const char *palettePath)
+Buffer redraw(const char *input,
+              const char *from,
+              const char *to,
+              size_t      wide,
+              const char *palettePath)
 {
     unsigned depth;
     size_t   w, h;
@@ -79,9 +87,15 @@ redraw(const char *input, const char *from, const char *to, size_t wide, const c
             Strings f = split(lines.items[i], '\t');
             if (f.len != 2)
                 fail("redrawing requires plain tile parts");
-            char *name = formatString("%s.png", trim(f.items[0])), *path = sibling(input, name);
+            char *name = formatString("%s.png", trim(f.items[0])),
+                 *path = sibling(input, name);
             free(name);
-            appendPicture(&stream, &image, path, trim(f.items[1]), depth, palettePath != NULL);
+            appendPicture(&stream,
+                          &image,
+                          path,
+                          trim(f.items[1]),
+                          depth,
+                          palettePath != NULL);
             free(path);
             freeStrings(&f);
         }
@@ -106,7 +120,8 @@ redraw(const char *input, const char *from, const char *to, size_t wide, const c
         memcpy(image.pixels.data + offset, stream.data + row * 8, 8);
     }
     for (size_t i = 0; i < stream.len; i++)
-        if (stream.data[i] >= image.palette.len / 3 || stream.data[i] >= (1u << image.depth))
+        if (stream.data[i] >= image.palette.len / 3
+            || stream.data[i] >= (1u << image.depth))
             fail("redraw palette cannot represent source pixels");
     Buffer result = writeImage(&image);
     free(stream.data);

@@ -1,11 +1,11 @@
-// The order the two sides take their turn-end effects in, and two tables after it that no code
-// names.
+// The order the two sides take their turn-end effects in, and two tables after
+// it that no code names.
 
 #include "battle/battle_side.h"
 #include "system.h"
 
-// The party takes its turn-end effects first, then the enemies; the second console of a link battle
-// swaps them (btProcessTurnEnd).
+// The party takes its turn-end effects first, then the enemies; the second
+// console of a link battle swaps them (btProcessTurnEnd).
 const BATTLE_SIDE_ORDER BattleTurnEndSideOrder = {
     {BATTLE_SIDE_MASK_PARTY, BATTLE_SIDE_MASK_ENEMIES},
 };

@@ -1,8 +1,9 @@
 // image.c
 //
-// Read and write indexed PNG images without changing palette indices. The Image owns unpacked
-// pixels, RGB palette entries, and optional alpha entries. Reject true-color input and partial
-// transparency so editing cannot silently change the meaning of a pixel or palette pen.
+// Read and write indexed PNG images without changing palette indices. The Image
+// owns unpacked pixels, RGB palette entries, and optional alpha entries. Reject
+// true-color input and partial transparency so editing cannot silently change
+// the meaning of a pixel or palette pen.
 #include "graphics.h"
 #include <png.h>
 
@@ -43,13 +44,14 @@ static void pngFlush(png_structp png)
     (void)png;
 }
 
-// Unpack sub-byte pixels while preserving their palette indices. Transparency may hide a pen
-// completely, but must not require blending.
+// Unpack sub-byte pixels while preserving their palette indices. Transparency
+// may hide a pen completely, but must not require blending.
 Image readImage(const Buffer *data)
 {
     PngInput    in    = {data, 0};
     Image       image = {0};
-    png_structp png   = png_create_read_struct(PNG_LIBPNG_VER_STRING, NULL, pngError, pngWarning);
+    png_structp png   = png_create_read_struct(
+        PNG_LIBPNG_VER_STRING, NULL, pngError, pngWarning);
     if (!png)
         fail("cannot create PNG reader");
     png_infop info = png_create_info_struct(png);
@@ -60,13 +62,14 @@ Image readImage(const Buffer *data)
     image.width  = png_get_image_width(png, info);
     image.height = png_get_image_height(png, info);
     image.depth  = png_get_bit_depth(png, info);
-    if (!image.width || !image.height || png_get_color_type(png, info) != PNG_COLOR_TYPE_PALETTE
+    if (!image.width || !image.height
+        || png_get_color_type(png, info) != PNG_COLOR_TYPE_PALETTE
         || image.depth > 8)
         fail("PNG must use an indexed 1/2/4/8-bit palette");
     png_colorp palette;
     int        colors;
-    if (!png_get_PLTE(png, info, &palette, &colors) || colors < 1 || colors > 256
-        || colors > (1 << image.depth))
+    if (!png_get_PLTE(png, info, &palette, &colors) || colors < 1
+        || colors > 256 || colors > (1 << image.depth))
         fail("invalid PNG palette");
     for (int i = 0; i < colors; i++)
     {
@@ -113,7 +116,8 @@ Image readImage(const Buffer *data)
 Buffer writeImage(const Image *image)
 {
     Buffer      out = {0};
-    png_structp png = png_create_write_struct(PNG_LIBPNG_VER_STRING, NULL, pngError, pngWarning);
+    png_structp png = png_create_write_struct(
+        PNG_LIBPNG_VER_STRING, NULL, pngError, pngWarning);
     if (!png)
         fail("cannot create PNG writer");
     png_infop info = png_create_info_struct(png);

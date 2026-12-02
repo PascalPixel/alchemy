@@ -1,5 +1,6 @@
-// Ropes, tightropes and hanging vines: chains of nodes laid between two points or round one, drawn
-// and updated each tick, and the leader crossing them. Part of script_commands.c.
+// Ropes, tightropes and hanging vines: chains of nodes laid between two points
+// or round one, drawn and updated each tick, and the leader crossing them. Part
+// of script_commands.c.
 
 // The animations of a rope's or tightrope's post (SPRITE_TIGHTROPE_POST).
 typedef enum POST_ANIMATION
@@ -9,41 +10,44 @@ typedef enum POST_ANIMATION
     ANIM_POST_TIED  = 4  // the rope wound round the post
 } POST_ANIMATION;
 
-// A sprite's depth slot is its point's y + z in pixels plus a bias: an actor's sprite adds 62 and
-// its shadow 60 (fdRenderApplyProjectedPlacement), a rope's and a tightrope's sprites this, a
-// hanging vine's links HANGING_VINE_DEPTH.
+// A sprite's depth slot is its point's y + z in pixels plus a bias: an actor's
+// sprite adds 62 and its shadow 60 (fdRenderApplyProjectedPlacement), a rope's
+// and a tightrope's sprites this, a hanging vine's links HANGING_VINE_DEPTH.
 #define ROPE_DEPTH        58
 
-// The ropes Lash ties (HEAP_SLOT_ROPE), as in the Shrine of the Sea God: eight slots, each a chain
-// of nodes between two posts, coiled round the foot of the first post until tied; tied, the rope
-// runs from post to post and is wound round both, and can be crossed hand over hand
-// (LEADER_MOVEMENT_ROPE). Pushing at a rope's post for more than ROPE_PUSH_STEPS ticks raises
-// FIELD_RAISED_CUE_ROPE_ON, whose scene script puts the leader on the rope; on it, it raises
-// FIELD_RAISED_CUE_ROPE_OFF. fdActorCrossRope, which ActorRopeScript runs once a tick, adds half a
-// pixel to the rope's swing, up to two, on each tick it sends the leader on toward a node, so the
-// swing is full within a few ticks of setting off. fdRopeUpdate and fdRopeLayBowed bow the middle
-// of the rope that far either way of its line, in a cycle of 16 ticks, the swing losing a twentieth
-// a tick.
+// The ropes Lash ties (HEAP_SLOT_ROPE), as in the Shrine of the Sea God: eight
+// slots, each a chain of nodes between two posts, coiled round the foot of the
+// first post until tied; tied, the rope runs from post to post and is wound
+// round both, and can be crossed hand over hand (LEADER_MOVEMENT_ROPE). Pushing
+// at a rope's post for more than ROPE_PUSH_STEPS ticks raises
+// FIELD_RAISED_CUE_ROPE_ON, whose scene script puts the leader on the rope; on
+// it, it raises FIELD_RAISED_CUE_ROPE_OFF. fdActorCrossRope, which
+// ActorRopeScript runs once a tick, adds half a pixel to the rope's swing, up
+// to two, on each tick it sends the leader on toward a node, so the swing is
+// full within a few ticks of setting off. fdRopeUpdate and fdRopeLayBowed bow
+// the middle of the rope that far either way of its line, in a cycle of 16
+// ticks, the swing losing a twentieth a tick.
 
 // The leader steps onto a rope or tightrope once it has pushed against its post
 // (FIELD_STATE.blockedSteps) for more than this many ticks.
 #define ROPE_PUSH_STEPS   12
 
-// A post whose sceneByte byte holds this keeps in watchedActor a hook giving the point Lash throws
-// the rope to (fdRopeLash); no scene marks a post so.
+// A post whose sceneByte byte holds this keeps in watchedActor a hook giving
+// the point Lash throws the rope to (fdRopeLash); no scene marks a post so.
 #define ROPE_POST_HOOKED  99
 
-// The posts the unused debug hooks (fdRopeDebugSwing, fdTightropeDebugSwing) swing rope 0 between:
-// the fifth and sixth actors a scene places.
+// The posts the unused debug hooks (fdRopeDebugSwing, fdTightropeDebugSwing)
+// swing rope 0 between: the fifth and sixth actors a scene places.
 #define DEBUG_FIRST_POST  (ACTOR_FIRST_PLACED + 4)
 #define DEBUG_SECOND_POST (ACTOR_FIRST_PLACED + 5)
 
-// Allocates the ropes' state, loads their node picture and starts fdRopeDraw and fdRopeUpdate. A
-// scene with ropes to lash calls it first.
+// Allocates the ropes' state, loads their node picture and starts fdRopeDraw
+// and fdRopeUpdate. A scene with ropes to lash calls it first.
 void fdRopeInit(void)
 {
-    ROPE_WORK *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_ROPE, sizeof(ROPE_WORK));
-    void      *buf   = syHeapAllocate(256);
+    ROPE_WORK *state =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_ROPE, sizeof(ROPE_WORK));
+    void *buf = syHeapAllocate(256);
 
     DMA_FILL32(0, state, sizeof(ROPE_WORK));
     state->vramEntry = syVRAMCacheFindFreeEntry();
@@ -54,19 +58,19 @@ void fdRopeInit(void)
     syHeapRelease(buf);
 }
 
-// The ropes' drawing event: a sprite at the midpoint of each pair of neighbouring nodes, 4 pixels
-// up, turned along the pair and given its rope's priority, for the pairs on screen; a rope's first
-// node keeps the last turn.
+// The ropes' drawing event: a sprite at the midpoint of each pair of
+// neighbouring nodes, 4 pixels up, turned along the pair and given its rope's
+// priority, for the pairs on screen; a rope's first node keeps the last turn.
 void fdRopeDraw(void)
 {
-    ROPE_WORK       *state = ROPE_STATE;
-    ROPE_SLOT       *slot  = state->slots;
-    Sint32           i;
-    Sint32           prevX   = 0;
-    Sint32           prevY   = 0;
-    Uint32           tile    = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
-    Sint32           prevZ   = 0;
-    Sint32           started = 0;
+    ROPE_WORK *state = ROPE_STATE;
+    ROPE_SLOT *slot  = state->slots;
+    Sint32     i;
+    Sint32     prevX = 0;
+    Sint32     prevY = 0;
+    Uint32 tile    = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
+    Sint32 prevZ   = 0;
+    Sint32 started = 0;
     MAP_STATE       *map     = RamHeapSlots->mapGrid;
     Sint32           viewX   = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
     Sint32           viewZ   = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
@@ -92,32 +96,37 @@ void fdRopeDraw(void)
                 Sint32 depth;
                 Sint32 screenY;
 
-                angle = ((Uint16)syAtan(prevX - x, (z - prevZ) + (prevY - y)) + DEGtoANG(90))
-                      & TRIG_ANGLE_MASK;
+                angle   = ((Uint16)syAtan(prevX - x, (z - prevZ) + (prevY - y))
+                           + DEGtoANG(90))
+                        & TRIG_ANGLE_MASK;
                 screenX = (prevX + x) / 2 - viewX;
                 prevY   = (prevY + y) / 2 - originY;
                 depth   = (prevZ + z) / 2 - viewZ - originY;
                 screenY = depth - prevY;
-                if (screenX > -toFIXED(32) && screenX < toFIXED(DISPLAY_WIDTH + 32)
-                    && screenY > -toFIXED(32) && screenY < toFIXED(DISPLAY_HEIGHT + 64))
+                if (screenX > -toFIXED(32)
+                    && screenX < toFIXED(DISPLAY_WIDTH + 32)
+                    && screenY > -toFIXED(32)
+                    && screenY < toFIXED(DISPLAY_HEIGHT + 64))
                 {
-                    Sint32              spriteX = (FIXEDtoINT(screenX) - 4) & OBJ_X_MASK;
-                    Sint32              spriteY = (FIXEDtoINT(screenY) - 4) & OBJ_Y_MASK;
+                    Sint32 spriteX = (FIXEDtoINT(screenX) - 4) & OBJ_X_MASK;
+                    Sint32 spriteY = (FIXEDtoINT(screenY) - 4) & OBJ_Y_MASK;
                     ANIMATION_SPR_PART *sprite;
 
-                    prevY                        = FIXEDtoINT(prevY + depth) + ROPE_DEPTH;
-                    sprite                       = &node->sprite;
+                    prevY  = FIXEDtoINT(prevY + depth) + ROPE_DEPTH;
+                    sprite = &node->sprite;
 
-                    ((Uint32 *)sprite)[0]        = 0;
-                    ((Uint32 *)&node->sprite)[1] = spriteY | OBJ_X(spriteX) | OBJ_256_COLORS;
+                    ((Uint32 *)sprite)[0] = 0;
+                    ((Uint32 *)&node->sprite)[1] =
+                        spriteY | OBJ_X(spriteX) | OBJ_256_COLORS;
                     ((Uint32 *)&node->sprite)[2] = OBJ_PRIORITY(2) | tile;
                     if (angle != 0)
                     {
-                        transform.angle          = angle;
-                        transform.scaleX         = AFFINE_SCALE_ONE;
-                        transform.scaleY         = AFFINE_SCALE_ONE;
-                        node->sprite.affine      = 1;
-                        node->sprite.affineIndex = syOAMMatrixAllocateFromTransform(&transform);
+                        transform.angle     = angle;
+                        transform.scaleX    = AFFINE_SCALE_ONE;
+                        transform.scaleY    = AFFINE_SCALE_ONE;
+                        node->sprite.affine = 1;
+                        node->sprite.affineIndex =
+                            syOAMMatrixAllocateFromTransform(&transform);
                     }
                     node->sprite.priority = priority;
                     node->angle           = angle;
@@ -138,9 +147,10 @@ void fdRopeDraw(void)
     }
 }
 
-// The ropes' event: unless the field is handling a request, raises FIELD_RAISED_CUE_ROPE_ON when
-// the leader has pushed at one end of a tied rope, or FIELD_RAISED_CUE_ROPE_OFF while on one; then
-// swings each swinging rope, its swing losing a twentieth a tick until under a tenth of a pixel.
+// The ropes' event: unless the field is handling a request, raises
+// FIELD_RAISED_CUE_ROPE_ON when the leader has pushed at one end of a tied
+// rope, or FIELD_RAISED_CUE_ROPE_OFF while on one; then swings each swinging
+// rope, its swing losing a twentieth a tick until under a tenth of a pixel.
 void fdRopeUpdate(void)
 {
     FIELD_STATE *event = RamHeapSlots->fieldState;
@@ -148,19 +158,23 @@ void fdRopeUpdate(void)
     ROPE_SLOT   *slot;
     Sint32       i = 0;
 
-    if (!syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS) && event->blockedSteps > ROPE_PUSH_STEPS)
+    if (!syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS)
+        && event->blockedSteps > ROPE_PUSH_STEPS)
     {
         if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_WALK)
         {
-            Sint32 target = fdFindNearbyTalkTarget(MainRoutineStateWork.leaderActorId);
+            Sint32 target =
+                fdFindNearbyTalkTarget(MainRoutineStateWork.leaderActorId);
 
             if (target != -1)
             {
                 for (i = 0; i < ROPE_SLOT_COUNT; i++)
-                    if (state->slots[i].first == target || state->slots[i].second == target)
+                    if (state->slots[i].first == target
+                        || state->slots[i].second == target)
                         break;
                 if (i < ROPE_SLOT_COUNT
-                    && fdRopeIsLeaderAtEnd(state->slots[i].first, state->slots[i].second))
+                    && fdRopeIsLeaderAtEnd(state->slots[i].first,
+                                           state->slots[i].second))
                     event->raisedCue = FIELD_RAISED_CUE_ROPE_ON;
             }
         }
@@ -204,8 +218,8 @@ ROPE_NODE *fdRopeAllocateNode(void)
     return NULL;
 }
 
-// Lays rope index tied between posts id and other, and shows both posts with the rope wound round
-// them.
+// Lays rope index tied between posts id and other, and shows both posts with
+// the rope wound round them.
 void fdRopeTie(Sint32 index, Sint32 id, Sint32 other)
 {
     ROPE_WORK *state    = ROPE_STATE;
@@ -235,9 +249,16 @@ void fdRopeTie(Sint32 index, Sint32 id, Sint32 other)
     fdActorSelectAnimationStub(second, ANIM_POST_TIE);
 }
 
-// Builds rope index's nodes on the line between two points, one for each 6 pixels, waved a pixel
-// either way by one whole sine; marks it tied and swinging and sets its flag.
-Sint32 fdRopeLayTied(Sint32 index, Sint32 x1, Sint32 y1, Sint32 z1, Sint32 x2, Sint32 y2, Sint32 z2)
+// Builds rope index's nodes on the line between two points, one for each 6
+// pixels, waved a pixel either way by one whole sine; marks it tied and
+// swinging and sets its flag.
+Sint32 fdRopeLayTied(Sint32 index,
+                     Sint32 x1,
+                     Sint32 y1,
+                     Sint32 z1,
+                     Sint32 x2,
+                     Sint32 y2,
+                     Sint32 z2)
 {
     ROPE_WORK  *state  = ROPE_STATE;
     Sint32      result = 0;
@@ -256,7 +277,9 @@ Sint32 fdRopeLayTied(Sint32 index, Sint32 x1, Sint32 y1, Sint32 z1, Sint32 x2, S
     FIXED       cos;
     Sint32      i;
 
-    count          = sySquartIWRAM(syMulFX(sx, sx) + syMulFX(sy, sy) + syMulFX(sz, sz)) / 6 + 1;
+    count =
+        sySquartIWRAM(syMulFX(sx, sx) + syMulFX(sy, sy) + syMulFX(sz, sz)) / 6
+        + 1;
     slot           = &state->slots[index];
     link           = &slot->head;
     angle          = syAtan(sx, sy);
@@ -296,7 +319,8 @@ Sint32 fdRopeLayTied(Sint32 index, Sint32 x1, Sint32 y1, Sint32 z1, Sint32 x2, S
     return result;
 }
 
-// Lays rope index again between posts from and to, its middle bowed height pixels (16.16) aside.
+// Lays rope index again between posts from and to, its middle bowed height
+// pixels (16.16) aside.
 void fdRopeSwingBetween(Sint32 index, Sint32 from, Sint32 to, FIXED height)
 {
     ACTOR *a = fdActorLookup(from);
@@ -313,13 +337,20 @@ void fdRopeSwingBetween(Sint32 index, Sint32 from, Sint32 to, FIXED height)
                        height);
 }
 
-// VIEW(ropes): routine syAtan as returning Sint16; system.h has it return Sint32.
+// VIEW(ropes): routine syAtan as returning Sint16; system.h has it return
+// Sint32.
 extern Sint16 syTrigAtanHalfword(Sint32 x, Sint32 y);
 
-// Lays a rope's nodes along the line between two points again, bowed by half a sine height pixels
-// (16.16) high.
-Sint32        fdRopeLayBowed(
-           Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ, FIXED height)
+// Lays a rope's nodes along the line between two points again, bowed by half a
+// sine height pixels (16.16) high.
+Sint32        fdRopeLayBowed(Sint32 index,
+                             Sint32 x,
+                             Sint32 y,
+                             Sint32 z,
+                             Sint32 toX,
+                             Sint32 toY,
+                             Sint32 toZ,
+                             FIXED  height)
 {
     ROPE_WORK *state    = ROPE_STATE;
     Sint32     dx       = toX - x;
@@ -348,8 +379,8 @@ Sint32        fdRopeLayBowed(
     return 0;
 }
 
-// Coils rope index at post firstId, its length reaching post secondId: the rope as it waits to be
-// lashed.
+// Coils rope index at post firstId, its length reaching post secondId: the rope
+// as it waits to be lashed.
 void fdRopeCoil(Sint32 index, Sint32 firstId, Sint32 secondId)
 {
     ROPE_WORK *state    = ROPE_STATE;
@@ -377,16 +408,23 @@ void fdRopeCoil(Sint32 index, Sint32 firstId, Sint32 secondId)
     }
 }
 
-// Builds rope index's nodes, one for each 6 pixels between two points, as a flat spiral around the
-// first point: the rope coiled at its post.
-Sint32 fdRopeLayCoil(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ)
+// Builds rope index's nodes, one for each 6 pixels between two points, as a
+// flat spiral around the first point: the rope coiled at its post.
+Sint32 fdRopeLayCoil(Sint32 index,
+                     Sint32 x,
+                     Sint32 y,
+                     Sint32 z,
+                     Sint32 toX,
+                     Sint32 toY,
+                     Sint32 toZ)
 {
-    ROPE_WORK  *state    = ROPE_STATE;
-    Sint32      result   = 0;
-    Sint32      dx       = (toX - x) >> 8;
-    Sint32      dy       = (toY - y) >> 8;
-    Sint32      dz       = (toZ - z) >> 8;
-    Sint32      length   = sySquartEntry(syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz));
+    ROPE_WORK *state  = ROPE_STATE;
+    Sint32     result = 0;
+    Sint32     dx     = (toX - x) >> 8;
+    Sint32     dy     = (toY - y) >> 8;
+    Sint32     dz     = (toZ - z) >> 8;
+    Sint32     length =
+        sySquartEntry(syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz));
     Sint32      segments = length / 6 + 1;
     ROPE_SLOT  *slot     = &state->slots[index];
     ROPE_NODE **link     = &slot->head;
@@ -406,7 +444,10 @@ Sint32 fdRopeLayCoil(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sin
             result = -1;
             break;
         }
-        SET_POSITION(node, x + syMulFX(syCos(angle), radius), y, z + syMulFX(sySin(angle), radius));
+        SET_POSITION(node,
+                     x + syMulFX(syCos(angle), radius),
+                     y,
+                     z + syMulFX(sySin(angle), radius));
         node->kind  = kind;
         *link       = node;
         step        = syAtan(toFIXED(6), radius);
@@ -440,14 +481,26 @@ void fdRopeGetEndNodePos(Sint32 index, Sint32 *pos)
 
 extern Sint32 RopeLashPhase;
 
-Sint32        fdRopeThrow(
-           Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ, Sint32 wave);
-Sint32 fdRopeRecoil(
-    Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ, Sint32 wave);
+Sint32        fdRopeThrow(Sint32 index,
+                          Sint32 x,
+                          Sint32 y,
+                          Sint32 z,
+                          Sint32 toX,
+                          Sint32 toY,
+                          Sint32 toZ,
+                          Sint32 wave);
+Sint32        fdRopeRecoil(Sint32 index,
+                           Sint32 x,
+                           Sint32 y,
+                           Sint32 z,
+                           Sint32 toX,
+                           Sint32 toY,
+                           Sint32 toZ,
+                           Sint32 wave);
 
-// Lash: throws rope index from post fromId to post toId and winds it round both. A rope coiled too
-// short to reach falls back to its post.
-void fdRopeLash(Sint32 index, Sint32 fromId, Sint32 toId)
+// Lash: throws rope index from post fromId to post toId and winds it round
+// both. A rope coiled too short to reach falls back to its post.
+void          fdRopeLash(Sint32 index, Sint32 fromId, Sint32 toId)
 {
     ROPE_WORK *state = ROPE_STATE;
     ACTOR     *from  = fdActorLookup(fromId);
@@ -518,12 +571,20 @@ void fdRopeLash(Sint32 index, Sint32 fromId, Sint32 toId)
     }
 }
 
-// Throws rope index from one point to another over twice its node count in ticks: the end flies on
-// an arc and each node follows the one ahead at 6 pixels; then the rope swings and its flag is set.
-// Does nothing to a rope already thrown. The callers pass the wobble fdTightropeRecoil takes, which
-// a rope leaves unused, and read no result: 0, or nothing for a rope already thrown.
-Sint32 fdRopeThrow(
-    Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ, Sint32 wave)
+// Throws rope index from one point to another over twice its node count in
+// ticks: the end flies on an arc and each node follows the one ahead at 6
+// pixels; then the rope swings and its flag is set. Does nothing to a rope
+// already thrown. The callers pass the wobble fdTightropeRecoil takes, which a
+// rope leaves unused, and read no result: 0, or nothing for a rope already
+// thrown.
+Sint32 fdRopeThrow(Sint32 index,
+                   Sint32 x,
+                   Sint32 y,
+                   Sint32 z,
+                   Sint32 toX,
+                   Sint32 toY,
+                   Sint32 toZ,
+                   Sint32 wave)
 {
     ROPE_WORK  *state = ROPE_STATE;
     Sint32      dx    = toX - x;
@@ -566,7 +627,7 @@ Sint32 fdRopeThrow(
             node->slot = index + 1;
             if (i == segments)
             {
-                ex      = syMulFX(sySin(frame * (TRIG_TURN / 4) / i), toFIXED(8));
+                ex = syMulFX(sySin(frame * (TRIG_TURN / 4) / i), toFIXED(8));
 
                 node->x = x + dx * frame / 2 / i + syMulFX(ex, cosine);
                 lastX   = node->x;
@@ -582,7 +643,8 @@ Sint32 fdRopeThrow(
                 ex = (lastX - node->x) >> 8;
                 ey = (lastY - node->y) >> 8;
                 ez = (lastZ - node->z) >> 8;
-                ex = sySquartEntry(syMulFX(ex, ex) + syMulFX(ey, ey) + syMulFX(ez, ez));
+                ex = sySquartEntry(syMulFX(ex, ex) + syMulFX(ey, ey)
+                                   + syMulFX(ez, ez));
 
                 if (ex > 6)
                 {
@@ -637,12 +699,18 @@ void          fdRopeUntie(Sint32 index, Sint32 fromId, Sint32 toId)
     }
 }
 
-// Pulls a thrown rope back into its coil at the first point, one node a tick, clearing its flag,
-// starting four ticks after both posts start to unwind. The far end and the wobble are
-// fdTightropeRecoil's arguments, which a rope leaves unused; as with fdRopeThrow, no caller reads
-// the result.
-Sint32 fdRopeRecoil(
-    Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ, Sint32 wave)
+// Pulls a thrown rope back into its coil at the first point, one node a tick,
+// clearing its flag, starting four ticks after both posts start to unwind. The
+// far end and the wobble are fdTightropeRecoil's arguments, which a rope leaves
+// unused; as with fdRopeThrow, no caller reads the result.
+Sint32 fdRopeRecoil(Sint32 index,
+                    Sint32 x,
+                    Sint32 y,
+                    Sint32 z,
+                    Sint32 toX,
+                    Sint32 toY,
+                    Sint32 toZ,
+                    Sint32 wave)
 {
     ROPE_WORK *state = ROPE_STATE;
     // Default: each count below sets it again.
@@ -709,7 +777,8 @@ Sint32 fdRopeRecoil(
                 Sint32 dy = (lastY - node->y) >> 8;
                 Sint32 dz = (lastZ - node->z) >> 8;
 
-                radius    = sySquartEntry(syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz));
+                radius    = sySquartEntry(syMulFX(dx, dx) + syMulFX(dy, dy)
+                                          + syMulFX(dz, dz));
 
                 if (radius <= 6)
                     break;
@@ -735,8 +804,8 @@ UNUSED void fdRopeReservedNoOperation(void)
 
 extern Sint32 RopeDebugSwinging;
 
-// Unused: nothing refers to it. An actor hook that, once L is pressed, lays rope 0 again between
-// DEBUG_FIRST_POST and DEBUG_SECOND_POST every tick.
+// Unused: nothing refers to it. An actor hook that, once L is pressed, lays
+// rope 0 again between DEBUG_FIRST_POST and DEBUG_SECOND_POST every tick.
 UNUSED void   fdRopeDebugSwing(ACTOR *actor)
 {
     SPR *sprite     = actor->sprite;
@@ -749,8 +818,8 @@ UNUSED void   fdRopeDebugSwing(ACTOR *actor)
         fdRopeSwingBetween(0, DEBUG_FIRST_POST, DEBUG_SECOND_POST, 0);
 }
 
-// Returns 1 when the leader stands on the metatile of post firstId or secondId, or a metatile
-// beside it along an axis, at the same height.
+// Returns 1 when the leader stands on the metatile of post firstId or secondId,
+// or a metatile beside it along an axis, at the same height.
 Bool fdRopeIsLeaderAtEnd(Sint32 firstId, Sint32 secondId)
 {
     ACTOR *leader  = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -795,8 +864,8 @@ Bool fdRopeIsLeaderAtEnd(Sint32 firstId, Sint32 secondId)
     return FALSE;
 }
 
-// Finds the rope whose first post is id: writes its other post and its index and returns 0, or
-// returns -1.
+// Finds the rope whose first post is id: writes its other post and its index
+// and returns 0, or returns -1.
 Sint32 fdRopeFindById(Sint32 id, Sint32 *value, Sint32 *index)
 {
     ROPE_WORK *state = ROPE_STATE;
@@ -828,8 +897,9 @@ Sint32 fdRopeGetState(Sint32 index)
     return slot->state;
 }
 
-// Gives rope index its flag and places it between posts firstId and secondId: tied when the flag is
-// set, else coiled at the first. A scene places each of its ropes with it.
+// Gives rope index its flag and places it between posts firstId and secondId:
+// tied when the flag is set, else coiled at the first. A scene places each of
+// its ropes with it.
 void fdRopePlace(Sint32 index, Sint32 flag, Sint32 firstId, Sint32 secondId)
 {
     ROPE_WORK *state = ROPE_STATE;
@@ -843,16 +913,18 @@ void fdRopePlace(Sint32 index, Sint32 flag, Sint32 firstId, Sint32 secondId)
         fdRopeTie(index, firstId, secondId);
 }
 
-// The tightropes (HEAP_SLOT_TIGHTROPE), as in Champa: ropes stretched straight from post to post
-// across a drop, that the party walks (LEADER_MOVEMENT_TIGHTROPE) and that wobble underfoot. The
-// group copies the ropes' functions.
+// The tightropes (HEAP_SLOT_TIGHTROPE), as in Champa: ropes stretched straight
+// from post to post across a drop, that the party walks
+// (LEADER_MOVEMENT_TIGHTROPE) and that wobble underfoot. The group copies the
+// ropes' functions.
 
-// Allocates the tightropes' state, loads their node picture and starts fdTightropeDraw and
-// fdTightropeUpdate.
+// Allocates the tightropes' state, loads their node picture and starts
+// fdTightropeDraw and fdTightropeUpdate.
 void fdTightropeInit(void)
 {
-    TIGHTROPE_WORK *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_TIGHTROPE, sizeof(TIGHTROPE_WORK));
-    void           *buf   = syHeapAllocate(2304);
+    TIGHTROPE_WORK *state =
+        syHeapSlotAllocateEWRAM(HEAP_SLOT_TIGHTROPE, sizeof(TIGHTROPE_WORK));
+    void *buf = syHeapAllocate(2304);
 
     DMA_FILL32(0, state, sizeof(TIGHTROPE_WORK));
     state->vramEntry = syVRAMCacheFindFreeEntry();
@@ -863,17 +935,18 @@ void fdTightropeInit(void)
     syHeapRelease(buf);
 }
 
-// The tightropes' drawing event: as fdRopeDraw, a sprite at the midpoint of each pair of
-// neighbouring nodes, 4 pixels up, for the pairs on screen, all of a tightrope turned along it.
+// The tightropes' drawing event: as fdRopeDraw, a sprite at the midpoint of
+// each pair of neighbouring nodes, 4 pixels up, for the pairs on screen, all of
+// a tightrope turned along it.
 void fdTightropeDraw(void)
 {
-    TIGHTROPE_WORK  *state = TIGHTROPE_STATE;
-    Sint32           i;
-    Sint32           prevX   = 0;
-    FIXED            prevY   = 0;
-    Sint32           prevZ   = 0;
-    Sint32           started = 0;
-    Uint32           tile    = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
+    TIGHTROPE_WORK *state = TIGHTROPE_STATE;
+    Sint32          i;
+    Sint32          prevX   = 0;
+    FIXED           prevY   = 0;
+    Sint32          prevZ   = 0;
+    Sint32          started = 0;
+    Uint32 tile = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
     MAP_STATE       *map     = RamHeapSlots->mapGrid;
     Sint32           viewX   = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
     Sint32           viewZ   = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
@@ -917,15 +990,18 @@ void fdTightropeDraw(void)
                 prevZ   = (prevZ + z) / 2 - viewZ - originY;
                 screenY = prevZ - prevY;
 
-                if (screenX > -toFIXED(32) && screenX < toFIXED(DISPLAY_WIDTH + 32)
-                    && screenY > -toFIXED(32) && screenY < toFIXED(DISPLAY_HEIGHT + 64))
+                if (screenX > -toFIXED(32)
+                    && screenX < toFIXED(DISPLAY_WIDTH + 32)
+                    && screenY > -toFIXED(32)
+                    && screenY < toFIXED(DISPLAY_HEIGHT + 64))
                 {
-                    Sint32 left                  = (FIXEDtoINT(screenX) - 4) & OBJ_X_MASK;
-                    Sint32 top                   = (FIXEDtoINT(screenY) - 4) & OBJ_Y_MASK;
-                    Sint32 key                   = FIXEDtoINT(prevY + prevZ) + ROPE_DEPTH;
+                    Sint32 left = (FIXEDtoINT(screenX) - 4) & OBJ_X_MASK;
+                    Sint32 top  = (FIXEDtoINT(screenY) - 4) & OBJ_Y_MASK;
+                    Sint32 key  = FIXEDtoINT(prevY + prevZ) + ROPE_DEPTH;
 
                     ((Uint32 *)&node->sprite)[0] = 0;
-                    ((Uint32 *)&node->sprite)[1] = top | OBJ_X(left) | OBJ_256_COLORS;
+                    ((Uint32 *)&node->sprite)[1] =
+                        top | OBJ_X(left) | OBJ_256_COLORS;
                     ((Uint32 *)&node->sprite)[2] = tile | OBJ_PRIORITY(2);
                     node->sprite.affine          = affine;
                     node->sprite.affineIndex     = matrix;
@@ -944,8 +1020,9 @@ void fdTightropeDraw(void)
     }
 }
 
-// The tightropes' event: fdRopeUpdate for the tightropes, raising FIELD_RAISED_CUE_TIGHTROPE_ON and
-// FIELD_RAISED_CUE_TIGHTROPE_OFF; the middle of a wobbling tightrope bobs up and down.
+// The tightropes' event: fdRopeUpdate for the tightropes, raising
+// FIELD_RAISED_CUE_TIGHTROPE_ON and FIELD_RAISED_CUE_TIGHTROPE_OFF; the middle
+// of a wobbling tightrope bobs up and down.
 void fdTightropeUpdate(void)
 {
     FIELD_STATE    *event = RamHeapSlots->fieldState;
@@ -953,7 +1030,8 @@ void fdTightropeUpdate(void)
     TIGHTROPE_SLOT *slot;
     Sint32          i = 0;
 
-    if (!syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS) && event->blockedSteps > ROPE_PUSH_STEPS)
+    if (!syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS)
+        && event->blockedSteps > ROPE_PUSH_STEPS)
     {
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
@@ -965,11 +1043,13 @@ void fdTightropeUpdate(void)
             {
                 for (i = 0; i < ROPE_SLOT_COUNT; i++)
                 {
-                    if (state->slots[i].first == target || state->slots[i].second == target)
+                    if (state->slots[i].first == target
+                        || state->slots[i].second == target)
                         break;
                 }
                 if (i < ROPE_SLOT_COUNT
-                    && fdRopeIsLeaderAtEnd(state->slots[i].first, state->slots[i].second))
+                    && fdRopeIsLeaderAtEnd(state->slots[i].first,
+                                           state->slots[i].second))
                     event->raisedCue = FIELD_RAISED_CUE_TIGHTROPE_ON;
             }
         }
@@ -1014,8 +1094,9 @@ TIGHTROPE_NODE *fdTightropeAllocateNode(void)
     return NULL;
 }
 
-// Lays tightrope slotNo straight between posts firstId and secondId, and shows the rope wound round
-// both. Declared Sint32, as the scenes call it, though it returns no value; no caller reads one.
+// Lays tightrope slotNo straight between posts firstId and secondId, and shows
+// the rope wound round both. Declared Sint32, as the scenes call it, though it
+// returns no value; no caller reads one.
 Sint32 fdTightropePlace(Sint32 slotNo, Sint32 firstId, Sint32 secondId)
 {
     TIGHTROPE_WORK *state  = TIGHTROPE_STATE;
@@ -1040,9 +1121,15 @@ Sint32 fdTightropePlace(Sint32 slotNo, Sint32 firstId, Sint32 secondId)
     }
 }
 
-// Builds tightrope index's nodes on the straight line between two points, one for each 6 pixels.
-Sint32
-fdTightropeLay(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ)
+// Builds tightrope index's nodes on the straight line between two points, one
+// for each 6 pixels.
+Sint32 fdTightropeLay(Sint32 index,
+                      Sint32 x,
+                      Sint32 y,
+                      Sint32 z,
+                      Sint32 toX,
+                      Sint32 toY,
+                      Sint32 toZ)
 {
     TIGHTROPE_WORK *state  = TIGHTROPE_STATE;
     Sint32          result = 0;
@@ -1052,7 +1139,9 @@ fdTightropeLay(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 to
     Sint32          sy     = dy >> 8;
     Sint32          dz     = toZ - z;
     Sint32          sz     = dz >> 8;
-    Sint32 segments = sySquartEntry(syMulFX(sx, sx) + syMulFX(sy, sy) + syMulFX(sz, sz)) / 6 + 1;
+    Sint32          segments =
+        sySquartEntry(syMulFX(sx, sx) + syMulFX(sy, sy) + syMulFX(sz, sz)) / 6
+        + 1;
     TIGHTROPE_NODE **link = &state->slots[index].head;
     Sint32           i;
 
@@ -1067,7 +1156,10 @@ fdTightropeLay(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 to
             break;
         }
         node->slot = index + 1;
-        SET_POSITION(node, x + i * dx / segments, y + i * dy / segments, z + i * dz / segments);
+        SET_POSITION(node,
+                     x + i * dx / segments,
+                     y + i * dy / segments,
+                     z + i * dz / segments);
         if (i == segments)
             node->kind = ROPE_NODE_UNCROSSABLE;
         else
@@ -1080,8 +1172,12 @@ fdTightropeLay(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 to
     return result;
 }
 
-// Lays tightrope index again between posts from and to, its middle raised height pixels (16.16).
-void fdTightropeWobbleBetween(Sint32 index, Sint32 from, Sint32 to, FIXED height)
+// Lays tightrope index again between posts from and to, its middle raised
+// height pixels (16.16).
+void fdTightropeWobbleBetween(Sint32 index,
+                              Sint32 from,
+                              Sint32 to,
+                              FIXED  height)
 {
     ACTOR *a = fdActorLookup(from);
     ACTOR *b = fdActorLookup(to);
@@ -1097,10 +1193,16 @@ void fdTightropeWobbleBetween(Sint32 index, Sint32 from, Sint32 to, FIXED height
                             height);
 }
 
-// fdRopeLayBowed for a tightrope: lays its nodes along the line between two points again, raised by
-// half a sine height pixels (16.16) high.
-Sint32 fdTightropeLayBowed(
-    Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ, FIXED height)
+// fdRopeLayBowed for a tightrope: lays its nodes along the line between two
+// points again, raised by half a sine height pixels (16.16) high.
+Sint32 fdTightropeLayBowed(Sint32 index,
+                           Sint32 x,
+                           Sint32 y,
+                           Sint32 z,
+                           Sint32 toX,
+                           Sint32 toY,
+                           Sint32 toZ,
+                           FIXED  height)
 {
     TIGHTROPE_WORK *state = TIGHTROPE_STATE;
     Sint32          dx    = toX - x;
@@ -1109,8 +1211,10 @@ Sint32 fdTightropeLayBowed(
     Sint32          sy    = dy >> 8;
     Sint32          dz    = toZ - z;
     Sint32          sz    = dz >> 8;
-    Sint32          segments =
-        sySquartEntry(syIWRAMMulFX(sx, sx) + syIWRAMMulFX(sy, sy) + syIWRAMMulFX(sz, sz)) / 6 + 1;
+    Sint32 segments = sySquartEntry(syIWRAMMulFX(sx, sx) + syIWRAMMulFX(sy, sy)
+                                    + syIWRAMMulFX(sz, sz))
+                        / 6
+                    + 1;
     TIGHTROPE_NODE *node = state->slots[index].head;
     Sint32          i;
     Sint32          kind = ROPE_NODE_CROSSABLE;
@@ -1119,8 +1223,10 @@ Sint32 fdTightropeLayBowed(
     {
         FIXED bow = syIWRAMMulFX(sySin(i * (TRIG_TURN / 2) / segments), height);
 
-        SET_POSITION(
-            node, x + i * dx / segments, y + i * dy / segments + bow, z + i * dz / segments);
+        SET_POSITION(node,
+                     x + i * dx / segments,
+                     y + i * dy / segments + bow,
+                     z + i * dz / segments);
         node->kind = kind;
         node       = node->next;
     }
@@ -1150,17 +1256,23 @@ UNUSED void fdTightropeCoil(Sint32 index, Sint32 from, Sint32 to)
     }
 }
 
-// fdRopeLayCoil for a tightrope. Only the unused fdTightropeCoil calls it, and it takes its nodes
-// from the ropes' pool.
-Sint32
-fdTightropeLayCoil(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ)
+// fdRopeLayCoil for a tightrope. Only the unused fdTightropeCoil calls it, and
+// it takes its nodes from the ropes' pool.
+Sint32 fdTightropeLayCoil(Sint32 index,
+                          Sint32 x,
+                          Sint32 y,
+                          Sint32 z,
+                          Sint32 toX,
+                          Sint32 toY,
+                          Sint32 toZ)
 {
-    TIGHTROPE_WORK  *state    = TIGHTROPE_STATE;
-    Sint32           result   = 0;
-    Sint32           dx       = (toX - x) >> 8;
-    Sint32           dy       = (toY - y) >> 8;
-    Sint32           dz       = (toZ - z) >> 8;
-    Sint32           length   = sySquartEntry(syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz));
+    TIGHTROPE_WORK *state  = TIGHTROPE_STATE;
+    Sint32          result = 0;
+    Sint32          dx     = (toX - x) >> 8;
+    Sint32          dy     = (toY - y) >> 8;
+    Sint32          dz     = (toZ - z) >> 8;
+    Sint32          length =
+        sySquartEntry(syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz));
     Sint32           segments = length / 6 + 1;
     TIGHTROPE_NODE **link     = &state->slots[index].head;
     Sint32           angle    = 0;
@@ -1178,7 +1290,10 @@ fdTightropeLayCoil(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint3
             result = -1;
             break;
         }
-        SET_POSITION(node, x + syMulFX(syCos(angle), radius), y, z + syMulFX(sySin(angle), radius));
+        SET_POSITION(node,
+                     x + syMulFX(syCos(angle), radius),
+                     y,
+                     z + syMulFX(sySin(angle), radius));
         node->kind  = kind;
         *link       = node;
         step        = syAtan(toFIXED(6), radius);
@@ -1192,7 +1307,8 @@ fdTightropeLayCoil(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint3
 
 extern Sint32 TightropeLashPhase;
 
-// Unused: nothing refers to it. fdRopeLash for a tightrope, without the short rope's fall.
+// Unused: nothing refers to it. fdRopeLash for a tightrope, without the short
+// rope's fall.
 UNUSED void   fdTightropeLash(Sint32 index, Sint32 firstId, Sint32 secondId)
 {
     ACTOR *first  = fdActorLookup(firstId);
@@ -1216,8 +1332,13 @@ UNUSED void   fdTightropeLash(Sint32 index, Sint32 firstId, Sint32 secondId)
 }
 
 // fdRopeThrow for a tightrope.
-Sint32
-fdTightropeThrow(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ)
+Sint32 fdTightropeThrow(Sint32 index,
+                        Sint32 x,
+                        Sint32 y,
+                        Sint32 z,
+                        Sint32 toX,
+                        Sint32 toY,
+                        Sint32 toZ)
 {
     TIGHTROPE_WORK *state = TIGHTROPE_STATE;
     Sint32          dx    = toX - x;
@@ -1226,8 +1347,10 @@ fdTightropeThrow(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 
     Sint32          ey    = dy >> 8;
     Sint32          dz    = toZ - z;
     Sint32          ez    = dz >> 8;
-    Sint32 segments = sySquartEntry(syMulFX(ex, ex) + syMulFX(ey, ey) + syMulFX(ez, ez)) / 6 + 1;
-    Sint32 frame;
+    Sint32          segments =
+        sySquartEntry(syMulFX(ex, ex) + syMulFX(ey, ey) + syMulFX(ez, ez)) / 6
+        + 1;
+    Sint32          frame;
     TIGHTROPE_NODE *node = state->slots[index].head;
     FIXED           sine;
     Sint32          height;
@@ -1264,7 +1387,8 @@ fdTightropeThrow(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 
                 FIXED offsetX;
                 FIXED offsetY;
 
-                height  = syMulFX(sySin(frame * (TRIG_TURN / 4) / i), toFIXED(8));
+                height =
+                    syMulFX(sySin(frame * (TRIG_TURN / 4) / i), toFIXED(8));
                 offsetX = syMulFX(height, cosine);
                 lastX = node->x = x + dx * frame / 2 / i + offsetX;
                 offsetY         = syMulFX(height, sine);
@@ -1276,7 +1400,8 @@ fdTightropeThrow(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 
                 ex     = (lastX - node->x) >> 8;
                 ey     = (lastY - node->y) >> 8;
                 ez     = (lastZ - node->z) >> 8;
-                height = sySquartEntry(syMulFX(ex, ex) + syMulFX(ey, ey) + syMulFX(ez, ez));
+                height = sySquartEntry(syMulFX(ex, ex) + syMulFX(ey, ey)
+                                       + syMulFX(ez, ez));
 
                 if (height <= 6)
                     break;
@@ -1326,8 +1451,14 @@ UNUSED void   fdTightropeUntie(Sint32 index, Sint32 firstId, Sint32 secondId)
 }
 
 // fdRopeRecoil for a tightrope.
-Sint32 fdTightropeRecoil(
-    Sint32 slot, Sint32 x1, Sint32 y1, Sint32 z1, Sint32 x2, Sint32 y2, Sint32 z2, Sint32 wave)
+Sint32 fdTightropeRecoil(Sint32 slot,
+                         Sint32 x1,
+                         Sint32 y1,
+                         Sint32 z1,
+                         Sint32 x2,
+                         Sint32 y2,
+                         Sint32 z2,
+                         Sint32 wave)
 {
     TIGHTROPE_WORK *state    = TIGHTROPE_STATE;
     Sint32          wobbling = 0;
@@ -1443,8 +1574,8 @@ UNUSED void fdTightropeDebugSwing(ACTOR *actor)
         fdTightropeWobbleBetween(0, DEBUG_FIRST_POST, DEBUG_SECOND_POST, 0);
 }
 
-// The four pictures of each kind of hanging link, a vine's and a chain's: top, upper, lower and
-// bottom.
+// The four pictures of each kind of hanging link, a vine's and a chain's: top,
+// upper, lower and bottom.
 extern const Uint8 HangingVineVineTopPicture[], HangingVineVineUpperPicture[],
     HangingVineVineLowerPicture[];
 extern const Uint8 HangingVineVineBottomPicture[], HangingVineChainTopPicture[],
@@ -1453,8 +1584,8 @@ extern const Uint8 HangingVineVineBottomPicture[], HangingVineChainTopPicture[],
 // The bytes of a link's picture, 16 by 16 pixels of 256 colours.
 #define VINE_LINK_PICTURE_SIZE (16 * 16)
 
-// HANGING_VINE_LINK.kind: a free link, the anchor (not drawn), then a link showing each of the four
-// pictures, in their order in VRAM.
+// HANGING_VINE_LINK.kind: a free link, the anchor (not drawn), then a link
+// showing each of the four pictures, in their order in VRAM.
 typedef enum HANGING_VINE_LINK_KIND
 {
     VINE_LINK_FREE,
@@ -1465,9 +1596,10 @@ typedef enum HANGING_VINE_LINK_KIND
     VINE_LINK_BOTTOM
 } HANGING_VINE_LINK_KIND;
 
-// A vine's swing: its top link stays put, the first link below it sways one and a half times the
-// swing either way, and each link below that half a swing more (fdHangingVineUpdate). A vine left
-// alone eases to the first, and while the leader stands beside it to the second.
+// A vine's swing: its top link stays put, the first link below it sways one and
+// a half times the swing either way, and each link below that half a swing more
+// (fdHangingVineUpdate). A vine left alone eases to the first, and while the
+// leader stands beside it to the second.
 #define VINE_SWING_ALONE   (TRIG_TURN / 256)
 #define VINE_SWING_BESIDE  (TRIG_TURN / 2048)
 // Each link sways this far behind the one above it, a turn being TRIG_TURN.
@@ -1476,22 +1608,24 @@ typedef enum HANGING_VINE_LINK_KIND
 // A vine link's depth slot bias, as ROPE_DEPTH a rope's.
 #define HANGING_VINE_DEPTH 34
 
-// The hanging vines (HEAP_SLOT_HANGING_VINE): eight slots, each seven links hung below an anchor
-// actor, as the leafy vine that hangs down a wall in Gaia Rock's altar room, hanging down the wall
-// to just over the leader's head. A vine sways, swings less while the leader stands beside it
-// (fdHangingVineUpdate), and once Whirlwind blows on it, swings the leader across
-// (fdHangingVineSwing, which fdPsynergyWhirlwind calls on its target).
+// The hanging vines (HEAP_SLOT_HANGING_VINE): eight slots, each seven links
+// hung below an anchor actor, as the leafy vine that hangs down a wall in Gaia
+// Rock's altar room, hanging down the wall to just over the leader's head. A
+// vine sways, swings less while the leader stands beside it
+// (fdHangingVineUpdate), and once Whirlwind blows on it, swings the leader
+// across (fdHangingVineSwing, which fdPsynergyWhirlwind calls on its target).
 
-// Starts the hanging vines: takes and clears their state, loads the vine's pictures for an anchor
-// of SPRITE_SPROUTING_LEAVES, else the chain's, and adds the events fdHangingVineDraw and
-// fdHangingVineUpdate.
+// Starts the hanging vines: takes and clears their state, loads the vine's
+// pictures for an anchor of SPRITE_SPROUTING_LEAVES, else the chain's, and adds
+// the events fdHangingVineDraw and fdHangingVineUpdate.
 HANGING_VINE_WORK *fdHangingVineInit(Sint32 spriteId)
 {
     HANGING_VINE_WORK *state;
     Uint8             *pictures;
     Sint32             size;
 
-    state    = syHeapSlotAllocateEWRAM(HEAP_SLOT_HANGING_VINE, sizeof(HANGING_VINE_WORK));
+    state    = syHeapSlotAllocateEWRAM(HEAP_SLOT_HANGING_VINE,
+                                       sizeof(HANGING_VINE_WORK));
     size     = 4 * VINE_LINK_PICTURE_SIZE;
     pictures = syHeapAllocate(size);
     DMA_FILL32(0, state, sizeof(HANGING_VINE_WORK));
@@ -1499,17 +1633,23 @@ HANGING_VINE_WORK *fdHangingVineInit(Sint32 spriteId)
     if (spriteId == SPRITE_SPROUTING_LEAVES)
     {
         syDecompressTaggedLZ(HangingVineVineTopPicture, pictures);
-        syDecompressTaggedLZ(HangingVineVineUpperPicture, pictures + VINE_LINK_PICTURE_SIZE);
-        syDecompressTaggedLZ(HangingVineVineLowerPicture, pictures + 2 * VINE_LINK_PICTURE_SIZE);
-        syDecompressTaggedLZ(HangingVineVineBottomPicture, pictures + 3 * VINE_LINK_PICTURE_SIZE);
+        syDecompressTaggedLZ(HangingVineVineUpperPicture,
+                             pictures + VINE_LINK_PICTURE_SIZE);
+        syDecompressTaggedLZ(HangingVineVineLowerPicture,
+                             pictures + 2 * VINE_LINK_PICTURE_SIZE);
+        syDecompressTaggedLZ(HangingVineVineBottomPicture,
+                             pictures + 3 * VINE_LINK_PICTURE_SIZE);
         syVRAMCacheLoad(state->vramEntry, size, pictures);
     }
     else
     {
         syDecompressTaggedLZ(HangingVineChainTopPicture, pictures);
-        syDecompressTaggedLZ(HangingVineChainMiddlePicture, pictures + VINE_LINK_PICTURE_SIZE);
-        syDecompressTaggedLZ(HangingVineChainMiddlePicture, pictures + 2 * VINE_LINK_PICTURE_SIZE);
-        syDecompressTaggedLZ(HangingVineChainBottomPicture, pictures + 3 * VINE_LINK_PICTURE_SIZE);
+        syDecompressTaggedLZ(HangingVineChainMiddlePicture,
+                             pictures + VINE_LINK_PICTURE_SIZE);
+        syDecompressTaggedLZ(HangingVineChainMiddlePicture,
+                             pictures + 2 * VINE_LINK_PICTURE_SIZE);
+        syDecompressTaggedLZ(HangingVineChainBottomPicture,
+                             pictures + 3 * VINE_LINK_PICTURE_SIZE);
         syVRAMCacheLoad(state->vramEntry, size, pictures);
     }
     sySetEvent(fdHangingVineDraw, EVENT_PASS_TICK);
@@ -1518,17 +1658,17 @@ HANGING_VINE_WORK *fdHangingVineInit(Sint32 spriteId)
     return state;
 }
 
-// The vines' drawing event: each link's picture at the midpoint between it and the link above,
-// turned along the vine, for the links on screen.
+// The vines' drawing event: each link's picture at the midpoint between it and
+// the link above, turned along the vine, for the links on screen.
 void fdHangingVineDraw(void)
 {
     HANGING_VINE_WORK *state = HANGING_VINE_STATE;
     Sint32             i;
     Uint32             angle;
-    Sint32             prevX  = 0;
-    Sint32             prevY  = 0;
-    Uint32             tiles  = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
-    Sint32             prevZ  = 0;
+    Sint32             prevX = 0;
+    Sint32             prevY = 0;
+    Uint32 tiles = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
+    Sint32 prevZ = 0;
     MAP_STATE         *map    = RamHeapSlots->mapGrid;
     Sint32             viewX  = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
     Sint32             viewZ  = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
@@ -1556,30 +1696,36 @@ void fdHangingVineDraw(void)
                     angle = (Uint16)syAtan(prevX - x, dy);
                 else
                     angle = (Uint16)syAtan(prevX - x, dz);
-                tile = tiles
-                     + (link->kind - VINE_LINK_TOP) * (VINE_LINK_PICTURE_SIZE / TILE_SIZE_4BPP);
+                tile    = tiles
+                        + (link->kind - VINE_LINK_TOP)
+                              * (VINE_LINK_PICTURE_SIZE / TILE_SIZE_4BPP);
                 screenX = (prevX + x) / 2 - viewX;
                 prevY   = (prevY + y) / 2 - height;
                 prevZ   = (prevZ + z) / 2 - viewZ - height;
                 screenY = prevZ - prevY;
-                if (screenX > -toFIXED(32) && screenX < toFIXED(DISPLAY_WIDTH + 32)
-                    && screenY > -toFIXED(32) && screenY < toFIXED(DISPLAY_HEIGHT + 64))
+                if (screenX > -toFIXED(32)
+                    && screenX < toFIXED(DISPLAY_WIDTH + 32)
+                    && screenY > -toFIXED(32)
+                    && screenY < toFIXED(DISPLAY_HEIGHT + 64))
                 {
-                    Sint32              sx       = (FIXEDtoINT(screenX) - 8) & OBJ_X_MASK;
-                    Sint32              sy       = (FIXEDtoINT(screenY) - 8) & OBJ_Y_MASK;
-                    Sint32              depth    = FIXEDtoINT(prevY + prevZ) + HANGING_VINE_DEPTH;
-                    ANIMATION_SPR_PART *sprite   = &link->sprite;
+                    Sint32 sx = (FIXEDtoINT(screenX) - 8) & OBJ_X_MASK;
+                    Sint32 sy = (FIXEDtoINT(screenY) - 8) & OBJ_Y_MASK;
+                    Sint32 depth =
+                        FIXEDtoINT(prevY + prevZ) + HANGING_VINE_DEPTH;
+                    ANIMATION_SPR_PART *sprite = &link->sprite;
 
-                    ((Uint32 *)sprite)[0]        = 0;
-                    ((Uint32 *)&link->sprite)[1] = sy | OBJ_X(sx) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
+                    ((Uint32 *)sprite)[0]      = 0;
+                    ((Uint32 *)&link->sprite)[1] =
+                        sy | OBJ_X(sx) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
                     ((Uint32 *)&link->sprite)[2] = tile | OBJ_PRIORITY(2);
                     if (angle != 0)
                     {
-                        transform.angle          = angle;
-                        transform.scaleX         = AFFINE_SCALE_ONE;
-                        transform.scaleY         = AFFINE_SCALE_ONE;
-                        link->sprite.affine      = 1;
-                        link->sprite.affineIndex = syOAMMatrixAllocateFromTransform(&transform);
+                        transform.angle     = angle;
+                        transform.scaleX    = AFFINE_SCALE_ONE;
+                        transform.scaleY    = AFFINE_SCALE_ONE;
+                        link->sprite.affine = 1;
+                        link->sprite.affineIndex =
+                            syOAMMatrixAllocateFromTransform(&transform);
                     }
                     link->angle = angle;
                     syOAMAddSpriteAtDepthClamped(sprite, depth);
@@ -1600,8 +1746,9 @@ void fdHangingVineDraw(void)
 
 #undef VINE_LINK_PICTURE_SIZE
 
-// The vines' event: sways each active vine's links below its anchor, the swing easing towards
-// VINE_SWING_BESIDE while the leader stands beside the vine, else towards VINE_SWING_ALONE.
+// The vines' event: sways each active vine's links below its anchor, the swing
+// easing towards VINE_SWING_BESIDE while the leader stands beside the vine,
+// else towards VINE_SWING_ALONE.
 void fdHangingVineUpdate(void)
 {
     HANGING_VINE_WORK *state = HANGING_VINE_STATE;
@@ -1634,17 +1781,19 @@ void fdHangingVineUpdate(void)
         z            = link->z;
         swing        = slot->swing;
 
-        // The leader stands beside the vine: within 8 pixels across and 16 deep of its top link,
-        // and between 8 above and 80 below it.
+        // The leader stands beside the vine: within 8 pixels across and 16 deep
+        // of its top link, and between 8 above and 80 below it.
         if ((x - leader->x.fixed >= 0 ? x - leader->x.fixed < toFIXED(8)
                                       : leader->x.fixed - x < toFIXED(8))
-            && (Uint32)(z - leader->z.fixed + (toFIXED(16) - 1)) <= toFIXED(16) - 2
-            && y + toFIXED(8) > leader->y.fixed && y - toFIXED(80) < leader->y.fixed)
+            && (Uint32)(z - leader->z.fixed + (toFIXED(16) - 1))
+                   <= toFIXED(16) - 2
+            && y + toFIXED(8) > leader->y.fixed
+            && y - toFIXED(80) < leader->y.fixed)
             target = VINE_SWING_BESIDE;
 
-        // Hang the five links below the top one. BUG: the link loop reuses the slot counter and
-        // leaves it at 6, so past the first active vine the loop goes on only while the next slot
-        // holds an active vine too.
+        // Hang the five links below the top one. BUG: the link loop reuses the
+        // slot counter and leaves it at 6, so past the first active vine the
+        // loop goes on only while the next slot holds an active vine too.
         link = link->next;
 #if FIX_VINE_SLOT_COUNTER
         slotIndex = i;
@@ -1652,7 +1801,8 @@ void fdHangingVineUpdate(void)
         for (i = 1, sway = swing; i <= 5; i++)
         {
             radius   = i * slot->spacing;
-            angle    = syMulFX(sySin(slot->phase - i * VINE_LINK_LAG), swing + sway / 2);
+            angle    = syMulFX(sySin(slot->phase - i * VINE_LINK_LAG),
+                               swing + sway / 2);
             link->x  = x - syMulFX(sySin(angle), radius);
             sway    += swing;
             link->y  = y - syMulFX(syCos(angle), radius);
@@ -1689,7 +1839,8 @@ HANGING_VINE_SLOT *fdHangingVineFindFreeSlot(void)
     return found;
 }
 
-// Returns the vine slot among HANGING_VINE_STATE's eight that holds actor id, or NULL.
+// Returns the vine slot among HANGING_VINE_STATE's eight that holds actor id,
+// or NULL.
 HANGING_VINE_SLOT *fdHangingVineFindSlot(Sint32 id)
 {
     HANGING_VINE_WORK *state = HANGING_VINE_STATE;
@@ -1723,9 +1874,9 @@ HANGING_VINE_LINK *fdHangingVineAllocateLink(void)
     return NULL;
 }
 
-// Hangs a vine of seven links from the anchor actor objectId, clearing the five metatiles it hangs
-// over, starting the vines first if they are not running; with grow set, the vine drops into place
-// over 28 ticks.
+// Hangs a vine of seven links from the anchor actor objectId, clearing the five
+// metatiles it hangs over, starting the vines first if they are not running;
+// with grow set, the vine drops into place over 28 ticks.
 void fdHangingVineHang(Sint32 objectId, Sint32 grow)
 {
     ACTOR              *actor;
@@ -1784,8 +1935,8 @@ void fdHangingVineHang(Sint32 objectId, Sint32 grow)
     actor->y.fixed        -= toFIXED(64);
     fdActorSetSpriteFlagsStub(actor, 0);
 
-    // Hang the links 14 pixels apart, the upper and lower pictures taking turns between the top and
-    // the bottom.
+    // Hang the links 14 pixels apart, the upper and lower pictures taking turns
+    // between the top and the bottom.
     last = 6;
     tail = (HANGING_VINE_LINK **)&slot->root;
     for (i = 0; i <= last && (link = fdHangingVineAllocateLink()) != 0; i++)
@@ -1836,22 +1987,25 @@ void fdHangingVineHang(Sint32 objectId, Sint32 grow)
     slot->spacing = toFIXED(14);
 }
 
-// The half turn on the leader's side of the anchor: 0 on its right, 1 on its left.
+// The half turn on the leader's side of the anchor: 0 on its right, 1 on its
+// left.
 #define SIDE_TURN(side)     ((side) * (DEGtoANG(180)))
 
-// A vine's phase within one turn, its low byte dropped: a phase grows by TRIG_TURN / 128 a tick and
-// never wraps.
+// A vine's phase within one turn, its low byte dropped: a phase grows by
+// TRIG_TURN / 128 a tick and never wraps.
 #define VINE_PHASE_MASK     (TRIG_ANGLE_MASK & ~0xff)
 
-// A vine's swing, as VINE_SWING_ALONE: wound up a step a tick as Whirlwind blows on it, while the
-// leader hangs on, and while it carries the leader across.
+// A vine's swing, as VINE_SWING_ALONE: wound up a step a tick as Whirlwind
+// blows on it, while the leader hangs on, and while it carries the leader
+// across.
 #define VINE_SWING_STEP     (TRIG_TURN / 1024)
 #define VINE_SWING_HELD     (TRIG_TURN * 3 / 128)
 #define VINE_SWING_CARRYING (TRIG_TURN / 32)
 
-// Whirlwind on the vine hanging from actor id: the vine swings out to the leader's side and the
-// leader takes hold. While the leader hangs on, B, Down or the direction away from the vine lets
-// go; any other button leaps, and the vine carries the leader across to the far side.
+// Whirlwind on the vine hanging from actor id: the vine swings out to the
+// leader's side and the leader takes hold. While the leader hangs on, B, Down
+// or the direction away from the vine lets go; any other button leaps, and the
+// vine carries the leader across to the far side.
 void fdHangingVineSwing(Sint32 id)
 {
     Sint32             rootX, rootY;
@@ -1898,7 +2052,8 @@ void fdHangingVineSwing(Sint32 id)
         slot->phase = SIDE_TURN(side) + DEGtoANG(90);
         sySynch(1);
     }
-    while ((slot->phase & VINE_PHASE_MASK) != SIDE_TURN(side ^ 1) + DEGtoANG(90))
+    while ((slot->phase & VINE_PHASE_MASK)
+           != SIDE_TURN(side ^ 1) + DEGtoANG(90))
     {
         slot->swing = VINE_SWING_HELD;
         sySynch(1);
@@ -1927,8 +2082,8 @@ void fdHangingVineSwing(Sint32 id)
                 slot->spacing    = toFIXED(29) / 2;
                 sprite->rotation = direction * (TRIG_TURN / 64);
                 break;
-            case 1:
-            case 2:
+            case 1 :
+            case 2 :
             case 17:
             case 18:
                 slot->swing      += TRIG_TURN / 4096;
@@ -1975,7 +2130,8 @@ void fdHangingVineSwing(Sint32 id)
     rootY               = ((HANGING_VINE_LINK *)slot->root)->next->y;
     radius              = toFIXED(65);
     steps               = 8;
-    while ((slot->phase & VINE_PHASE_MASK) != SIDE_TURN(side) + TRIG_TURN * 7 / 32)
+    while ((slot->phase & VINE_PHASE_MASK)
+           != SIDE_TURN(side) + TRIG_TURN * 7 / 32)
     {
         if (steps != 0)
         {
@@ -1983,15 +2139,15 @@ void fdHangingVineSwing(Sint32 id)
             slot->spacing += toFIXED(1) / 16;
             steps--;
         }
-        slot->swing          = VINE_SWING_CARRYING;
-        slot->active         = 1;
+        slot->swing     = VINE_SWING_CARRYING;
+        slot->active    = 1;
         // The leader hangs where the bottom link sways.
-        sine                 = sySin(slot->phase - 5 * VINE_LINK_LAG);
-        angle                = syIWRAMMulFX(sine, slot->swing + slot->swing * 5 / 2);
-        leader->x.fixed      = rootX - syIWRAMMulFX(sySin(angle), radius);
-        leader->y.fixed      = rootY - syIWRAMMulFX(syCos(angle), radius);
-        leader->targetX      = leader->x.fixed;
-        leader->targetY      = leader->y.fixed;
+        sine            = sySin(slot->phase - 5 * VINE_LINK_LAG);
+        angle           = syIWRAMMulFX(sine, slot->swing + slot->swing * 5 / 2);
+        leader->x.fixed = rootX - syIWRAMMulFX(sySin(angle), radius);
+        leader->y.fixed = rootY - syIWRAMMulFX(syCos(angle), radius);
+        leader->targetX = leader->x.fixed;
+        leader->targetY = leader->y.fixed;
         heldSprite->rotation = angle;
         sySynch(1);
     }
@@ -2013,9 +2169,10 @@ void fdHangingVineSwing(Sint32 id)
     slot->active = 1;
 }
 
-// Hangs a vine at once from high above actor id down to its feet (fdHangingVineHang): an actor that
-// is not moving is lifted and moved 16 pixels north first, which fdHangingVineHang undoes; a moving
-// one has its vine only when force is set.
+// Hangs a vine at once from high above actor id down to its feet
+// (fdHangingVineHang): an actor that is not moving is lifted and moved 16
+// pixels north first, which fdHangingVineHang undoes; a moving one has its vine
+// only when force is set.
 void fdHangingVinePlace(Sint32 id, Sint32 force)
 {
     ACTOR *actor = fdActorGetById(id);

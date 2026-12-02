@@ -4,7 +4,8 @@
 #define DRAIN_TARGET_TICKS      20
 
 #define BREAK_SHARDS_PER_TARGET 128
-// Break runs DRAIN_TARGET_TICKS a target and then this many while the last shards fall.
+// Break runs DRAIN_TARGET_TICKS a target and then this many while the last
+// shards fall.
 #define BREAK_FALL_TICKS        56
 #define BREAK_HIT_TICK          32
 // The canvas row below which a falling shard goes out.
@@ -40,8 +41,9 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
     camera = RamHeapSlots->cameraState;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
-    syWordsCopyEntry(
-        (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET), SHEET_PALETTE_BYTES);
+    syWordsCopyEntry((void *)BG_PLTT,
+                     syResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET),
+                     SHEET_PALETTE_BYTES);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw = RamHeapSlots->ramCode;
 
@@ -69,11 +71,12 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
             Sint32    angle;
             Sint32    lift;
 
-            radius           = syRandom() & 0xff;
-            angle            = syRandom() & TRIG_ANGLE_MASK;
-            shard->x         = ((sySin(angle) * radius) >> 7) + toFIXED(screen.x);
-            shard->y         = ((syCos(angle) * radius) >> 3) + toFIXED(screen.y);
-            // Thrown up at 2 to 6 pixels a tick, and up to a pixel a tick aside.
+            radius   = syRandom() & 0xff;
+            angle    = syRandom() & TRIG_ANGLE_MASK;
+            shard->x = ((sySin(angle) * radius) >> 7) + toFIXED(screen.x);
+            shard->y = ((syCos(angle) * radius) >> 3) + toFIXED(screen.y);
+            // Thrown up at 2 to 6 pixels a tick, and up to a pixel a tick
+            // aside.
             shard->velocityX = (128 - (syRandom() & 0xff)) << 9;
             lift             = syRandom() & 0xff;
             shard->variant   = 0;
@@ -83,7 +86,9 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
 
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
-    for (frame = 0; frame != args->targetCount * DRAIN_TARGET_TICKS + BREAK_FALL_TICKS; frame++)
+    for (frame = 0;
+         frame != args->targetCount * DRAIN_TARGET_TICKS + BREAK_FALL_TICKS;
+         frame++)
     {
         if (frame == BREAK_HIT_TICK)
             EFFECT_SHOW_DAMAGE(0);
@@ -92,15 +97,19 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
             if (frame == member * DRAIN_TARGET_TICKS)
             {
                 sySoundPlayStub(SE_CRACK);
-                btEffectTintBattler(
-                    args->targets[member], SPRITE_COLOR_WHITE, TINT_KEEP, member, 20);
+                btEffectTintBattler(args->targets[member],
+                                    SPRITE_COLOR_WHITE,
+                                    TINT_KEEP,
+                                    member,
+                                    20);
             }
             // A shard falls and goes out below the ground.
             if (frame > member * DRAIN_TARGET_TICKS)
             {
                 for (i = 0; i != BREAK_SHARDS_PER_TARGET; i++)
                 {
-                    PARTICLE *shard = &PARTICLES[member * BREAK_SHARDS_PER_TARGET + i];
+                    PARTICLE *shard =
+                        &PARTICLES[member * BREAK_SHARDS_PER_TARGET + i];
 
                     if (shard->variant >= 0)
                     {
@@ -113,10 +122,12 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
                                          FIXED_INTEGER_PART(shard->x),
                                          FIXED_INTEGER_PART(shard->y),
                                          size);
-                        btParticleAdvanceWithGravity2D(shard, 62, DrainGravities[i & 3]);
+                        btParticleAdvanceWithGravity2D(
+                            shard, 62, DrainGravities[i & 3]);
                         shard->variant++;
                         if (shard->velocityY > 0
-                            && FIXED_INTEGER_PART(shard->y) > BREAK_SHARD_GROUND)
+                            && FIXED_INTEGER_PART(shard->y)
+                                   > BREAK_SHARD_GROUND)
                             shard->variant = -1;
                     }
                 }
@@ -128,8 +139,8 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
 
-// Motes of light burst from each target in turn, and are pulled into the centre of the user's body:
-// white for the basic variant, golden for the stronger.
+// Motes of light burst from each target in turn, and are pulled into the centre
+// of the user's body: white for the basic variant, golden for the stronger.
 //
 // Abilities: Drain, Psy Drain.
 void btEffectRunDrain(BATTLE_EFFECT_PARM *args)
@@ -140,8 +151,8 @@ void btEffectRunDrain(BATTLE_EFFECT_PARM *args)
     btEffectRunDrainMotes(args, variant != 0);
 }
 
-// Large violet orbs burst from each target in turn, and are pulled into the centre of the user's
-// body.
+// Large violet orbs burst from each target in turn, and are pulled into the
+// centre of the user's body.
 //
 // Abilities: True Collide.
 void btEffectRunTrueCollide(BATTLE_EFFECT_PARM *args)
@@ -151,23 +162,24 @@ void btEffectRunTrueCollide(BATTLE_EFFECT_PARM *args)
 
 #define DRAIN_MOTES_PER_TARGET 128
 #define DRAIN_DRAWN            32 // motes drawn for each target
-// Drain runs DRAIN_TARGET_TICKS a target and then this many; the user glows from DRAIN_GLOW_TICK
-// until DRAIN_GLOW_END_TICKS before the end.
+// Drain runs DRAIN_TARGET_TICKS a target and then this many; the user glows
+// from DRAIN_GLOW_TICK until DRAIN_GLOW_END_TICKS before the end.
 #define DRAIN_END_TICKS        72
 #define DRAIN_GLOW_TICK        40
 #define DRAIN_GLOW_END_TICKS   20
 #define DRAIN_HIT_TICK         64
-// A mote homes in on the user this many ticks after its target's turn, each mote a tick after the
-// one before, gaining a 256th of the distance a tick.
+// A mote homes in on the user this many ticks after its target's turn, each
+// mote a tick after the one before, gaining a 256th of the distance a tick.
 #define DRAIN_PULL_DELAY       10
 #define DRAIN_PULL(distance)   ((distance) >> 8)
-// A mote goes out within this many pixels of the middle of the user, across and in depth.
+// A mote goes out within this many pixels of the middle of the user, across and
+// in depth.
 #define DRAIN_ARRIVAL_DISTANCE 16
 // The red and blue of True Collide's first colour, a dim violet.
 #define TRUE_COLLIDE_VIOLET    21
 
-// Motes burst out of each target in turn and are pulled into the centre of the user's body, which
-// glows white as they arrive (DRAIN_MOTES_MODE).
+// Motes burst out of each target in turn and are pulled into the centre of the
+// user's body, which glows white as they arrive (DRAIN_MOTES_MODE).
 void btEffectRunDrainMotes(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state;
@@ -196,7 +208,8 @@ void btEffectRunDrainMotes(BATTLE_EFFECT_PARM *args, Sint32 mode)
         palette = RESOURCE_BLAST_SHEET;
     else
         palette = RESOURCE_VIOLET_PALETTE_C;
-    syWordsCopyEntry((void *)BG_PLTT, syResourceGetTableEntry(palette), SHEET_PALETTE_BYTES);
+    syWordsCopyEntry(
+        (void *)BG_PLTT, syResourceGetTableEntry(palette), SHEET_PALETTE_BYTES);
 
     // The motes fly out of each target's body.
     EFFECT_FREE_PARTICLES(i, PARTICLES, 8 * DRAIN_MOTES_PER_TARGET);
@@ -232,8 +245,8 @@ void btEffectRunDrainMotes(BATTLE_EFFECT_PARM *args, Sint32 mode)
     draw = RamHeapSlots->ramCode;
     if (mode == DRAIN_MOTES_TRUE_COLLIDE)
     {
-        // Colours 1 to 63 run from violet down to black, so an orb is dark where its level is
-        // highest; the canvas is blended 16:6 and trails.
+        // Colours 1 to 63 run from violet down to black, so an orb is dark
+        // where its level is highest; the canvas is blended 16:6 and trails.
         Uint16 *color = &BG_PLTT_COLOR(0, 1);
 
         for (i = 1; i != SHEET_PALETTE_COLORS; i++)
@@ -253,7 +266,9 @@ void btEffectRunDrainMotes(BATTLE_EFFECT_PARM *args, Sint32 mode)
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     sySoundPlayStub(SE_SWIRL);
 
-    for (frame = 0; frame != args->targetCount * DRAIN_TARGET_TICKS + DRAIN_END_TICKS; frame++)
+    for (frame = 0;
+         frame != args->targetCount * DRAIN_TARGET_TICKS + DRAIN_END_TICKS;
+         frame++)
     {
         MOTION_OBJECT *user;
         Sint32         halfHeight;
@@ -264,20 +279,27 @@ void btEffectRunDrainMotes(BATTLE_EFFECT_PARM *args, Sint32 mode)
             EFFECT_SHOW_DAMAGE(SE_IMPACT);
         EFFECT_VIEW_FROM_CAMERA(camera);
         if (frame == DRAIN_GLOW_TICK)
-            btEffectTintBattler(args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
+            btEffectTintBattler(
+                args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
         if (frame
-            == args->targetCount * DRAIN_TARGET_TICKS + DRAIN_END_TICKS - DRAIN_GLOW_END_TICKS)
-            btEffectTintBattler(args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
+            == args->targetCount * DRAIN_TARGET_TICKS + DRAIN_END_TICKS
+                   - DRAIN_GLOW_END_TICKS)
+            btEffectTintBattler(
+                args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
         for (member = 0; member != args->targetCount; member++)
         {
             if (frame == member * DRAIN_TARGET_TICKS)
-                btEffectTintBattler(
-                    args->targets[member], SPRITE_COLOR_WHITE, POSE_DAMAGE, member, 42);
+                btEffectTintBattler(args->targets[member],
+                                    SPRITE_COLOR_WHITE,
+                                    POSE_DAMAGE,
+                                    member,
+                                    42);
             if (frame > member * DRAIN_TARGET_TICKS)
             {
                 for (i = 0; i != DRAIN_DRAWN; i++)
                 {
-                    PARTICLE *mote = &PARTICLES[member * DRAIN_MOTES_PER_TARGET + i];
+                    PARTICLE *mote =
+                        &PARTICLES[member * DRAIN_MOTES_PER_TARGET + i];
 
                     if (mote->variant >= 0)
                     {
@@ -297,27 +319,33 @@ void btEffectRunDrainMotes(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         }
                         else
                         {
-                            EFFECT_DRAW_MOTE(draw, canvas, sheet, screen.x, screen.y, size);
+                            EFFECT_DRAW_MOTE(
+                                draw, canvas, sheet, screen.x, screen.y, size);
                             btParticleAdvanceWithGravity3D(mote, 62, 0);
                         }
 
                         // After a moment a mote is pulled into the user.
-                        if (frame > member * DRAIN_TARGET_TICKS + i + DRAIN_PULL_DELAY)
+                        if (frame > member * DRAIN_TARGET_TICKS + i
+                                        + DRAIN_PULL_DELAY)
                         {
                             Sint32 dx;
                             Sint32 dy;
                             Sint32 dz;
 
-                            dx               = DRAIN_PULL(user->x - mote->x);
-                            dy               = DRAIN_PULL(user->y + halfHeight - mote->y);
-                            dz               = DRAIN_PULL(user->z - mote->z);
+                            dx = DRAIN_PULL(user->x - mote->x);
+                            dy = DRAIN_PULL(user->y + halfHeight - mote->y);
+                            dz = DRAIN_PULL(user->z - mote->z);
                             mote->velocityX += dx;
                             mote->velocityY += dy;
                             mote->velocityZ += dz;
-                            if ((dx > -DRAIN_PULL(toFIXED(DRAIN_ARRIVAL_DISTANCE))
-                                 && dx < DRAIN_PULL(toFIXED(DRAIN_ARRIVAL_DISTANCE)))
-                                && (dz > -DRAIN_PULL(toFIXED(DRAIN_ARRIVAL_DISTANCE))
-                                    && dz < DRAIN_PULL(toFIXED(DRAIN_ARRIVAL_DISTANCE))))
+                            if ((dx > -DRAIN_PULL(
+                                     toFIXED(DRAIN_ARRIVAL_DISTANCE))
+                                 && dx < DRAIN_PULL(
+                                        toFIXED(DRAIN_ARRIVAL_DISTANCE)))
+                                && (dz > -DRAIN_PULL(
+                                        toFIXED(DRAIN_ARRIVAL_DISTANCE))
+                                    && dz < DRAIN_PULL(
+                                           toFIXED(DRAIN_ARRIVAL_DISTANCE))))
                                 mote->variant = -1;
                         }
                     }

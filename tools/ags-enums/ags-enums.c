@@ -1,10 +1,10 @@
 // ags-enums.c
 //
-// Give assembly a C header's enum constants, so a table in a .s file names an id the way the C
-// does. Each enumerator becomes an .equiv with its value, and so does each macro defined as one
-// integer literal (a flag of flags.h). An initializer is an integer literal or an earlier
-// enumerator; anything else, or a conditional inside an enum, is refused, since only C could
-// evaluate it.
+// Give assembly a C header's enum constants, so a table in a .s file names an
+// id the way the C does. Each enumerator becomes an .equiv with its value, and
+// so does each macro defined as one integer literal (a flag of flags.h). An
+// initializer is an integer literal or an earlier enumerator; anything else, or
+// a conditional inside an enum, is refused, since only C could evaluate it.
 #include "../shared/shared.h"
 #include <ctype.h>
 
@@ -64,13 +64,14 @@ static void add(Constants *constants, const char *name, long value)
 {
     if (hasString(&constants->names, name))
         refuse("an enumerator defined twice");
-    constants->values = resize(constants->values, constants->names.len + 1, sizeof(long));
+    constants->values =
+        resize(constants->values, constants->names.len + 1, sizeof(long));
     constants->values[constants->names.len] = value;
     addString(&constants->names, name);
 }
 
-// A `#define NAME literal` line, `at` on its #: the name takes the literal's value. Any other
-// preprocessor line is left alone.
+// A `#define NAME literal` line, `at` on its #: the name takes the literal's
+// value. Any other preprocessor line is left alone.
 static void define(const char *at)
 {
     at++;
@@ -105,8 +106,8 @@ static void define(const char *at)
     free(text);
 }
 
-// Skip blanks, comments and preprocessor lines, taking what a line defines; a preprocessor line
-// inside an enum is refused.
+// Skip blanks, comments and preprocessor lines, taking what a line defines; a
+// preprocessor line inside an enum is refused.
 static const char *skip(const char *at, bool inEnum)
 {
     for (;;)
@@ -204,7 +205,10 @@ int main(int argc, char **argv)
     Buffer out = {0};
     print(&out, "@ Written by ags-enums from %s: do not edit.\n", path);
     for (size_t i = 0; i < constants.names.len; i++)
-        print(&out, "\t.equiv %s, %ld\n", constants.names.items[i], constants.values[i]);
+        print(&out,
+              "\t.equiv %s, %ld\n",
+              constants.names.items[i],
+              constants.values[i]);
     writeChanged(argv[2], &out);
     freeStrings(&constants.names);
     free(constants.values);

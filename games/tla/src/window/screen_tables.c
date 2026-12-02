@@ -1,6 +1,6 @@
-// The screens' tables from the save summary's level label to the range icons' patterns: the name
-// entry's marks and labels, the Djinn and party sprites, the summons' abilities and the window
-// sprites' motions.
+// The screens' tables from the save summary's level label to the range icons'
+// patterns: the name entry's marks and labels, the Djinn and party sprites, the
+// summons' abilities and the window sprites' motions.
 
 #include "ability_ids.h"
 #include "sprite_ids.h"
@@ -44,7 +44,8 @@ const Uint8 NameEntrySemivoicedMarkRanges[] = {
 // The name entry caret's sway, in pixels by tick.
 const Sint8 NameEntryCaretWave[8] = {0, 1, 2, 3, 3, 2, 1, 0};
 
-// The name entry's labels for its delete and end keys in German, Spanish and French.
+// The name entry's labels for its delete and end keys in German, Spanish and
+// French.
 #if LANGUAGE == LANGUAGE_GERMAN
 const Uint8 NameEntryDeleteKeyLabel[] = "ENT";
 const Uint8 NameEntryEndKeyLabel[]    = "ENDE";
@@ -76,30 +77,36 @@ const Sint16 CharacterSpriteTable[8] = {
     SPRITE_PIERS,
 };
 
-// The ability of each summon, by its number (mnSummonShowLearnedMessage names it).
+// The ability of each summon, by its number (mnSummonShowLearnedMessage names
+// it).
 const Uint16 SummonAbilities[SUMMON_END] = {
-    ABILITY_VENUS,   ABILITY_MERCURY,     ABILITY_MARS,     ABILITY_JUPITER,   ABILITY_RAMSES,
-    ABILITY_NEREID,  ABILITY_KIRIN,       ABILITY_ATALANTA, ABILITY_CYBELE,    ABILITY_NEPTUNE,
-    ABILITY_TIAMAT,  ABILITY_PROCNE,      ABILITY_JUDGMENT, ABILITY_BOREAS,    ABILITY_METEOR,
-    ABILITY_THOR,    ABILITY_ZAGAN,       ABILITY_MEGAERA,  ABILITY_FLORA,     ABILITY_MOLOCH,
-    ABILITY_ULYSSES, ABILITY_HAURES,      ABILITY_ECLIPSE,  ABILITY_COATLICUE, ABILITY_DAEDALUS,
-    ABILITY_AZUL,    ABILITY_CATASTROPHE, ABILITY_CHARON,   ABILITY_IRIS,
+    ABILITY_VENUS,    ABILITY_MERCURY, ABILITY_MARS,        ABILITY_JUPITER,
+    ABILITY_RAMSES,   ABILITY_NEREID,  ABILITY_KIRIN,       ABILITY_ATALANTA,
+    ABILITY_CYBELE,   ABILITY_NEPTUNE, ABILITY_TIAMAT,      ABILITY_PROCNE,
+    ABILITY_JUDGMENT, ABILITY_BOREAS,  ABILITY_METEOR,      ABILITY_THOR,
+    ABILITY_ZAGAN,    ABILITY_MEGAERA, ABILITY_FLORA,       ABILITY_MOLOCH,
+    ABILITY_ULYSSES,  ABILITY_HAURES,  ABILITY_ECLIPSE,     ABILITY_COATLICUE,
+    ABILITY_DAEDALUS, ABILITY_AZUL,    ABILITY_CATASTROPHE, ABILITY_CHARON,
+    ABILITY_IRIS,
 };
 
 // Unused: each summon's element, by its number, which nothing reads.
 const Uint8 SummonUnusedElements[SUMMON_END] = {
-    ELEMENT_VENUS,   ELEMENT_MERCURY, ELEMENT_MARS,    ELEMENT_JUPITER, ELEMENT_VENUS,
-    ELEMENT_MERCURY, ELEMENT_MARS,    ELEMENT_JUPITER, ELEMENT_VENUS,   ELEMENT_MERCURY,
-    ELEMENT_MARS,    ELEMENT_JUPITER, ELEMENT_VENUS,   ELEMENT_MERCURY, ELEMENT_MARS,
-    ELEMENT_JUPITER, ELEMENT_VENUS,   ELEMENT_MARS,    ELEMENT_JUPITER, ELEMENT_MERCURY,
-    ELEMENT_MARS,    ELEMENT_VENUS,   ELEMENT_JUPITER, ELEMENT_MERCURY, ELEMENT_MARS,
-    ELEMENT_MERCURY, ELEMENT_JUPITER, ELEMENT_VENUS,   ELEMENT_MARS,
+    ELEMENT_VENUS, ELEMENT_MERCURY, ELEMENT_MARS,    ELEMENT_JUPITER,
+    ELEMENT_VENUS, ELEMENT_MERCURY, ELEMENT_MARS,    ELEMENT_JUPITER,
+    ELEMENT_VENUS, ELEMENT_MERCURY, ELEMENT_MARS,    ELEMENT_JUPITER,
+    ELEMENT_VENUS, ELEMENT_MERCURY, ELEMENT_MARS,    ELEMENT_JUPITER,
+    ELEMENT_VENUS, ELEMENT_MARS,    ELEMENT_JUPITER, ELEMENT_MERCURY,
+    ELEMENT_MARS,  ELEMENT_VENUS,   ELEMENT_JUPITER, ELEMENT_MERCURY,
+    ELEMENT_MARS,  ELEMENT_MERCURY, ELEMENT_JUPITER, ELEMENT_VENUS,
+    ELEMENT_MARS,
 };
 
 // A window sprite pair's bob, in pixels, one step every four ticks.
 const Uint8 MenuTitleBobOffsets[8]     = {0, 0, 1, 2, 3, 3, 2, 1};
 
-// A window sprite's pulse, its scale one step every two ticks: about 1.10 up to 1.22 and back.
+// A window sprite's pulse, its scale one step every two ticks: about 1.10 up to
+// 1.22 and back.
 const FIXED WindowSpritePulseScales[8] = {
     toFIXED(1.1),
     toFIXED(1.13),
@@ -111,9 +118,9 @@ const FIXED WindowSpritePulseScales[8] = {
     toFIXED(1.13),
 };
 
-// A row of 4-bit pixels for the centre tile and one for the end tile of a Psynergy range icon,
-// colour 5 where the pattern marks (mnRangeIconBuildTiles); a word's lowest nibble is its leftmost
-// pixel.
+// A row of 4-bit pixels for the centre tile and one for the end tile of a
+// Psynergy range icon, colour 5 where the pattern marks
+// (mnRangeIconBuildTiles); a word's lowest nibble is its leftmost pixel.
 const BAR_PATTERN_ROW MenuBarPatternRows[6] = {
     {0x00055000, 0x00000000},
     {0x05055050, 0x00000000},

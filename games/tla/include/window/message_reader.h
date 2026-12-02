@@ -10,9 +10,11 @@
 // A place in a Huffman-coded message.
 typedef struct TEXT_READER
 {
-    Uint32       prevCode; // the symbol decoded last, which picks the next's tree
+    Uint32       prevCode; // the symbol decoded last, which picks the next's
+                           // tree
     const Uint8 *bytes;    // the message's next byte of bits
-    Uint32       bits;     // unused bits of last byte, lowest first, stop bit BIT_STREAM_STOP
+    Uint32       bits;     // unused bits of last byte, lowest first, stop bit
+                           // BIT_STREAM_STOP
 } TEXT_READER;
 
 STATIC_ASSERT(sizeof(TEXT_READER) == 12);

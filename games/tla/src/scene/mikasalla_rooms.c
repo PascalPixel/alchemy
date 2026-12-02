@@ -1,10 +1,11 @@
-// Mikasalla's houses and, as a second scene, the sanctums of Mikasalla, the Apojii Islands and
-// Yallam.
+// Mikasalla's houses and, as a second scene, the sanctums of Mikasalla, the
+// Apojii Islands and Yallam.
 //
-// Behind the village's doors are the inn (the northeast door), where Galahad waits in a linked
-// game, the general store (northwest), the house of an old man who keeps trying to climb Air's Rock
-// (east) and the house of the family of the explorer who founded the village (southwest). The same
-// scene holds the old couple's house on the East Tundaria Islet.
+// Behind the village's doors are the inn (the northeast door), where Galahad
+// waits in a linked game, the general store (northwest), the house of an old
+// man who keeps trying to climb Air's Rock (east) and the house of the family
+// of the explorer who founded the village (southwest). The same scene holds the
+// old couple's house on the East Tundaria Islet.
 
 #include "game/game.h"
 #include "field/field_engine_script.h"
@@ -18,49 +19,53 @@
 #define FLAG_MIKASALLA_GALAHAD_MET            0xa39
 // Set if the party told Galahad it knows Isaac.
 #define FLAG_MIKASALLA_TOLD_GALAHAD_OF_ISAAC  FLAG_AREA_TEMP(0x40)
-// Set as Galahad meets the party, for this visit: he stays in the inn until the party leaves the
-// area.
+// Set as Galahad meets the party, for this visit: he stays in the inn until the
+// party leaves the area.
 #define FLAG_MIKASALLA_GALAHAD_MET_THIS_VISIT FLAG_AREA_TEMP(0x41)
 
-// Mikasalla's houses and inn (MikasallaRoomsHouses), by the rows of MikasallaRoomsHousesPlacements.
+// Mikasalla's houses and inn (MikasallaRoomsHouses), by the rows of
+// MikasallaRoomsHousesPlacements.
 typedef enum MIKASALLA_ROOMS_ACTOR_ID
 {
-    // The family of the explorer who founded the village: his son, the son's wife, and the grandson
-    // who asks whether the leader is an explorer too.
+    // The family of the explorer who founded the village: his son, the son's
+    // wife, and the grandson who asks whether the leader is an explorer too.
     ACTOR_EXPLORERS_SON = ACTOR_FIRST_PLACED,
     ACTOR_EXPLORERS_DAUGHTER_IN_LAW,
     ACTOR_EXPLORERS_GRANDSON,
-    // An old man who keeps trying to climb Air's Rock, and his wife, worried that he will be hurt.
-    ACTOR_OLD_MAN_ON_AIRS_ROCK,
+    ACTOR_OLD_MAN_ON_AIRS_ROCK,     // An old man who keeps trying to climb
+                                    // Air's Rock, and his wife, worried that he
+                                    // will be hurt.
     ACTOR_WORRIED_WIFE,
-    // The keeper of the general store: "We only have a small shop here."
-    ACTOR_GENERAL_STOREKEEPER,
-    // A man at the inn: "There aren't any towns between here and Garoh."
-    ACTOR_MAN_ON_THE_ROAD_TO_GAROH,
-    // A woman in a pink apron behind the inn's counter.
-    ACTOR_INNKEEPER,
-    // An old couple by the fire, who talk of Tundaria.
-    ACTOR_OLD_MAN_ON_TUNDARIA,
+    ACTOR_GENERAL_STOREKEEPER,      // The keeper of the general store: "We only
+                                    // have a small shop here."
+    ACTOR_MAN_ON_THE_ROAD_TO_GAROH, // A man at the inn: "There aren't any towns
+                                    // between here and Garoh."
+    ACTOR_INNKEEPER,                // A woman in a pink apron behind the inn's
+                                    // counter.
+    ACTOR_OLD_MAN_ON_TUNDARIA,      // An old couple by the fire, who talk of
+                                    // Tundaria.
     ACTOR_OLD_WOMAN_BY_THE_FIRE,
-    // Galahad, in the inn in a linked game.
-    ACTOR_GALAHAD
+    ACTOR_GALAHAD                   // Galahad, in the inn in a linked game.
 } MIKASALLA_ROOMS_ACTOR_ID;
 
-// The sanctums: Mikasalla's, and those of the Apojii Islands and Yallam, which this scene also
-// holds; by the rows of `MikasallaRoomsSanctumPlacements`.
+// The sanctums: Mikasalla's, and those of the Apojii Islands and Yallam, which
+// this scene also holds; by the rows of `MikasallaRoomsSanctumPlacements`.
 typedef enum MIKASALLA_ROOMS_SANCTUM_ACTOR_ID
 {
-    // The healers of Mikasalla's and the Apojii Islands' sanctums.
-    ACTOR_MIKASALLA_HEALER = ACTOR_FIRST_PLACED,
+    ACTOR_MIKASALLA_HEALER = ACTOR_FIRST_PLACED, // The healers of Mikasalla's
+                                                 // and the Apojii Islands'
+                                                 // sanctums.
     ACTOR_APOJII_HEALER,
-    // Two Apojii islanders tired of their island paradise.
-    ACTOR_ISLANDER_SICK_OF_PARADISE,
+    ACTOR_ISLANDER_SICK_OF_PARADISE,             // Two Apojii islanders tired
+                                                 // of their island paradise.
     ACTOR_ISLANDER_LONGING_FOR_LAND,
-    // The healer of Yallam's sanctum.
-    ACTOR_YALLAM_HEALER,
-    // Blank actors on the counters of Mikasalla's and the Apojii sanctums, so the healers answer
-    // from across them.
-    ACTOR_MIKASALLA_COUNTER,
+    ACTOR_YALLAM_HEALER,                         // The healer of Yallam's
+                                                 // sanctum.
+    ACTOR_MIKASALLA_COUNTER,                     // Blank actors on the counters
+                                                 // of Mikasalla's and the
+                                                 // Apojii sanctums, so the
+                                                 // healers answer from across
+                                                 // them.
     ACTOR_APOJII_COUNTER
 } MIKASALLA_ROOMS_SANCTUM_ACTOR_ID;
 
@@ -103,8 +108,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return MikasallaRoomsHousesPlacements;
 }
 
-// Felix casts Mind Read on the counter of Mikasalla's Sanctum and reads the healer behind it: "I
-// wonder if there are werewolves beyond those in Garoh..."
+// Felix casts Mind Read on the counter of Mikasalla's Sanctum and reads the
+// healer behind it: "I wonder if there are werewolves beyond those in Garoh..."
 Sint32 scMikasallaRoomsReadHealersMind(void)
 {
     fdScriptStart();
@@ -116,13 +121,15 @@ Sint32 scMikasallaRoomsReadHealersMind(void)
     return 0;
 }
 
-// Felix casts Mind Read on the counter of the Apojii Islands' Sanctum and reads the healer behind
-// it: "Whenever visitors come out, the islanders start to complain..."
+// Felix casts Mind Read on the counter of the Apojii Islands' Sanctum and reads
+// the healer behind it: "Whenever visitors come out, the islanders start to
+// complain..."
 Sint32 scMikasallaRoomsReadApojiiHealersMind(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsWheneverVisitorsComeOutIslanders);
+    scFieldScriptSetMessageId(
+        (Sint32)MsgMikasallaRoomsWheneverVisitorsComeOutIslanders);
     // "Whenever visitors come out, the islanders start to complain about..."
     fdScriptShowMessage(ACTOR_APOJII_HEALER, 0);
     fdScriptEnd();
@@ -136,9 +143,10 @@ const CUE *scGetCues(void)
     return MikasallaRoomsHousesCues;
 }
 
-// The boy in a blue shirt in the explorer's family's house, behind the village's southwest door,
-// asks Felix: "Hey, mister! Are you an explorer?" Yes, and he wants to be one too someday; no, and
-// he says his grandpa travelled the whole world.
+// The boy in a blue shirt in the explorer's family's house, behind the
+// village's southwest door, asks Felix: "Hey, mister! Are you an explorer?"
+// Yes, and he wants to be one too someday; no, and he says his grandpa
+// travelled the whole world.
 void scMikasallaRoomsAskAreYouExplorer(void)
 {
     fdScriptStart();
@@ -146,27 +154,32 @@ void scMikasallaRoomsAskAreYouExplorer(void)
     scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer);
     // "Hey, mister! Are you an explorer?"
     fdScriptOpenMessage(ACTOR_EXPLORERS_GRANDSON, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0)
+        == 0)
     {
         scFieldScriptWait(10);
-        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer + 1);
+        scFieldScriptSetMessageId(
+            (Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer + 1);
     }
     else
     {
         scFieldScriptWait(20);
-        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer + 2);
+        scFieldScriptSetMessageId(
+            (Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer + 2);
     }
     fdScriptShowMessage(ACTOR_EXPLORERS_GRANDSON, 0);
     fdScriptEnd();
 }
 
-// Felix talks to the woman behind the counter of Mikasalla's general store: facing her across it,
-// he can shop; from elsewhere she says the shop used to sell only items.
+// Felix talks to the woman behind the counter of Mikasalla's general store:
+// facing her across it, he can shop; from elsewhere she says the shop used to
+// sell only items.
 void scMikasallaRoomsTalkToGeneralStorekeeper(Sint32 speaker)
 {
     Uint16 facing;
 
-    facing = FACING_NEAREST_CARDINAL(fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
+    facing = FACING_NEAREST_CARDINAL(
+        fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
     if (facing == FACING_NORTH)
     {
         mnShopRun(SHOP_MIKASALLA, speaker);
@@ -174,18 +187,21 @@ void scMikasallaRoomsTalkToGeneralStorekeeper(Sint32 speaker)
     else
     {
         scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsWeOnlyHaveSmallShop);
-        // "We only have a small shop here. I used to specialize in items... But..."
+        // "We only have a small shop here. I used to specialize in items...
+        // But..."
         fdScriptShowMessage(speaker, 0);
     }
 }
 
-// Felix talks to the woman in a pink apron behind the inn's counter: facing her across it, he can
-// stay the night; from elsewhere she bids the party rest its feet.
+// Felix talks to the woman in a pink apron behind the inn's counter: facing her
+// across it, he can stay the night; from elsewhere she bids the party rest its
+// feet.
 void scMikasallaRoomsTalkToInnkeeper(Sint32 speaker)
 {
     Uint16 facing;
 
-    facing = FACING_NEAREST_CARDINAL(fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
+    facing = FACING_NEAREST_CARDINAL(
+        fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
     if (facing == FACING_NORTH)
     {
         mnInnCheckIn(MIKASALLA_INN, speaker);
@@ -194,20 +210,22 @@ void scMikasallaRoomsTalkToInnkeeper(Sint32 speaker)
     {
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
-        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsYouveComeLongWayFriends);
+        scFieldScriptSetMessageId(
+            (Sint32)MsgMikasallaRoomsYouveComeLongWayFriends);
         // "You've come a long way, friends. Stay a while, and rest your feet."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
     }
 }
 
-// Felix talks to the healer of Mikasalla's Sanctum: across the counter, he can use the Sanctum;
-// from elsewhere the healer asks whether he has been to Garoh.
+// Felix talks to the healer of Mikasalla's Sanctum: across the counter, he can
+// use the Sanctum; from elsewhere the healer asks whether he has been to Garoh.
 void scMikasallaRoomsTalkToHealer(Sint32 speaker)
 {
     Uint16 facing;
 
-    facing = FACING_NEAREST_CARDINAL(fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
+    facing = FACING_NEAREST_CARDINAL(
+        fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
     if (facing == FACING_NORTH)
     {
         mnSanctumRun(speaker);
@@ -219,28 +237,34 @@ void scMikasallaRoomsTalkToHealer(Sint32 speaker)
         scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh);
         // "Have you been to Garoh?"
         fdScriptOpenMessage(speaker, 0);
-        if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(
+                scFieldPartyGetLeaderActor(), 0)
+            == 0)
         {
             scFieldScriptWait(10);
-            scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh + 1);
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh + 1);
         }
         else
         {
             scFieldScriptWait(20);
-            scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh + 2);
+            scFieldScriptSetMessageId(
+                (Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh + 2);
         }
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
     }
 }
 
-// Felix talks to the healer of the Apojii Islands' Sanctum: across the counter, he can use the
-// Sanctum; from elsewhere the healer says the little island must seem boring to him.
+// Felix talks to the healer of the Apojii Islands' Sanctum: across the counter,
+// he can use the Sanctum; from elsewhere the healer says the little island must
+// seem boring to him.
 void scMikasallaRoomsTalkToApojiiHealer(Sint32 speaker)
 {
     Uint16 facing;
 
-    facing = FACING_NEAREST_CARDINAL(fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
+    facing = FACING_NEAREST_CARDINAL(
+        fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
     if (facing == FACING_NORTH)
     {
         mnSanctumRun(speaker);
@@ -249,20 +273,22 @@ void scMikasallaRoomsTalkToApojiiHealer(Sint32 speaker)
     {
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
-        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsThisLittleIslandMustSeem);
+        scFieldScriptSetMessageId(
+            (Sint32)MsgMikasallaRoomsThisLittleIslandMustSeem);
         // "This little island must seem quite boring to you sophisticated..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
     }
 }
 
-// Felix talks to the healer of Yallam's Sanctum: across the counter, he can use the Sanctum; from
-// elsewhere the healer talks of the far-off shores.
+// Felix talks to the healer of Yallam's Sanctum: across the counter, he can use
+// the Sanctum; from elsewhere the healer talks of the far-off shores.
 void scMikasallaRoomsTalkToYallamHealer(Sint32 speaker)
 {
     Uint16 facing;
 
-    facing = FACING_NEAREST_CARDINAL(fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
+    facing = FACING_NEAREST_CARDINAL(
+        fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
     if (facing == FACING_NORTH)
     {
         mnSanctumRun(speaker);
@@ -272,24 +298,29 @@ void scMikasallaRoomsTalkToYallamHealer(Sint32 speaker)
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
         scFieldScriptSetMessageId((Sint32)MsgEvenOutInFarOffShores);
-        // "Even out in these far-off shores, people need the services and hope..."
+        // "Even out in these far-off shores, people need the services and
+        // hope..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
     }
 }
 
-// Opens the rooms around the leader. In the houses, Galahad stands in the inn in a game linked to
-// one where Isaac won at Colosso, from his meeting with the party until it leaves the area, and
-// before the party is reunited. In the sanctums, the healers of Mikasalla and the Apojii Islands
-// answer from across their counters, and the Apojii and Yallam sanctums, which this scene holds,
+// Opens the rooms around the leader. In the houses, Galahad stands in the inn
+// in a game linked to one where Isaac won at Colosso, from his meeting with the
+// party until it leaves the area, and before the party is reunited. In the
+// sanctums, the healers of Mikasalla and the Apojii Islands answer from across
+// their counters, and the Apojii and Yallam sanctums, which this scene holds,
 // show no area name.
 Sint32 scInit(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
+        ACTOR_PRIORITY_IGNORES_RISES;
     if (MainRoutineStateWork.next == SCENE_MIKASALLA_ROOMS_HOUSES)
     {
-        if (MainRoutineStateWork.entrance == MIKASALLA_ROOMS_HOUSES_FROM_EAST_TUNDARIA_ISLET)
+        if (MainRoutineStateWork.entrance
+            == MIKASALLA_ROOMS_HOUSES_FROM_EAST_TUNDARIA_ISLET)
             scFadeInAndClearFlag();
         else if (!fdScriptGetFlag(FLAG_TRANSFERRED_WON_COLOSSO)
                  || (fdScriptGetFlag(FLAG_MIKASALLA_GALAHAD_MET)
@@ -297,7 +328,8 @@ Sint32 scInit(void)
                  || fdScriptGetFlag(FLAG_REUNION))
             fdActorSetPos(ACTOR_GALAHAD, 0, 0);
         else
-            scFieldActorSetSpriteColor(fdActorGet(ACTOR_GALAHAD), SPRITE_COLOR_GBR);
+            scFieldActorSetSpriteColor(fdActorGet(ACTOR_GALAHAD),
+                                       SPRITE_COLOR_GBR);
         return 0;
     }
     if (MainRoutineStateWork.next == SCENE_MIKASALLA_ROOMS_SANCTUM)
@@ -306,7 +338,8 @@ Sint32 scInit(void)
 
         if (entrance == MIKASALLA_ROOMS_SANCTUM_FROM_MIKASALLA)
         {
-            fdActorGet(ACTOR_MIKASALLA_HEALER)->collisionFlags |= ACTOR_NEAR_TALK;
+            fdActorGet(ACTOR_MIKASALLA_HEALER)->collisionFlags |=
+                ACTOR_NEAR_TALK;
             scFieldActorSetSpritePriority(ACTOR_MIKASALLA_HEALER, 2);
         }
         else if (entrance == MIKASALLA_ROOMS_SANCTUM_FROM_APOJII_ISLANDS)
@@ -328,23 +361,27 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Arriving from the East Tundaria Islet, the rooms open around the leader and show no area name.
+// Arriving from the East Tundaria Islet, the rooms open around the leader and
+// show no area name.
 #include "shared/scene_fade_in_and_clear_flag.c"
 
 void scMikasallaRoomsMeetGalahad(void);
 
-// Felix talks to Galahad, the warrior in a golden helmet in Mikasalla's inn in a linked game: the
-// first time, he introduces himself; after that, he thinks Isaac is in the Eastern Sea if the party
-// said it knows him, and otherwise says Isaac's enemies are gathering.
+// Felix talks to Galahad, the warrior in a golden helmet in Mikasalla's inn in
+// a linked game: the first time, he introduces himself; after that, he thinks
+// Isaac is in the Eastern Sea if the party said it knows him, and otherwise
+// says Isaac's enemies are gathering.
 void scMikasallaRoomsTalkToGalahad(void)
 {
     if (fdScriptGetFlag(FLAG_MIKASALLA_GALAHAD_MET))
     {
-        // "I think Isaac must be somewhere in the Eastern Sea right now..." or "Isaac's enemies are
-        // gathering now, to destroy him and erase their shame."
-        scFieldScriptSetMessageId(fdScriptGetFlag(FLAG_MIKASALLA_TOLD_GALAHAD_OF_ISAAC)
-                                      ? (Sint32)MsgMikasallaRoomsIThinkIsaacMust
-                                      : (Sint32)MsgMikasallaRoomsIsaacsEnemiesAreGatheringNow);
+        // "I think Isaac must be somewhere in the Eastern Sea right now..." or
+        // "Isaac's enemies are gathering now, to destroy him and erase their
+        // shame."
+        scFieldScriptSetMessageId(
+            fdScriptGetFlag(FLAG_MIKASALLA_TOLD_GALAHAD_OF_ISAAC)
+                ? (Sint32)MsgMikasallaRoomsIThinkIsaacMust
+                : (Sint32)MsgMikasallaRoomsIsaacsEnemiesAreGatheringNow);
         fdScriptShowMessage(ACTOR_GALAHAD, 0);
     }
     else
@@ -353,8 +390,8 @@ void scMikasallaRoomsTalkToGalahad(void)
     }
 }
 
-// Felix casts Mind Read on Galahad in Mikasalla's inn: before they have met, Galahad introduces
-// himself; after, he fears for Isaac.
+// Felix casts Mind Read on Galahad in Mikasalla's inn: before they have met,
+// Galahad introduces himself; after, he fears for Isaac.
 void scMikasallaRoomsMindReadGalahad(void)
 {
     if (!fdScriptGetFlag(FLAG_MIKASALLA_GALAHAD_MET))
@@ -363,14 +400,16 @@ void scMikasallaRoomsMindReadGalahad(void)
     }
     else
     {
-        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsIFearWhatMightHappen);
-        // "I fear what might happen if the three find Isaac before I can warn..."
+        scFieldScriptSetMessageId(
+            (Sint32)MsgMikasallaRoomsIFearWhatMightHappen);
+        // "I fear what might happen if the three find Isaac before I can
+        // warn..."
         fdScriptShowMessage(ACTOR_GALAHAD, 0);
     }
 }
 
-// Galahad introduces himself, asks whether the party knows Isaac, and warns that the three
-// gladiators Isaac beat are seeking revenge.
+// Galahad introduces himself, asks whether the party knows Isaac, and warns
+// that the three gladiators Isaac beat are seeking revenge.
 void scMikasallaRoomsMeetGalahad(void)
 {
     fdScriptStart();
@@ -380,7 +419,9 @@ void scMikasallaRoomsMeetGalahad(void)
     fdActorFaceActor(ACTOR_GALAHAD, MainRoutineStateWork.leaderActorId, 0);
     // "Forgive my manners..."
     fdScriptShowMessage(ACTOR_GALAHAD, 0);
-    fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+    fdActorShowEmote(MainRoutineStateWork.leaderActorId,
+                     EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
+                     60);
     fdActorSetAnimation(ACTOR_GALAHAD, ANIM_SHAKE_HEAD);
     scFieldScriptWait(15);
     // "No, please... Do not fear me."
@@ -388,9 +429,12 @@ void scMikasallaRoomsMeetGalahad(void)
     fdActorShowEmote(ACTOR_GALAHAD, EMOTE_IN_FRONT | EMOTE_SMILE, 60);
     // "I am the warrior Galahad. I am looking for someone, and I need your..."
     fdScriptOpenMessage(ACTOR_GALAHAD, 0);
-    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(
+            MainRoutineStateWork.leaderActorId, 0)
+        == 0)
     {
-        // "You do? I must warn Sir Isaac that he is in danger most grievous......"
+        // "You do? I must warn Sir Isaac that he is in danger most
+        // grievous......"
         fdScriptShowMessage(ACTOR_GALAHAD, 0);
         fdScriptSetFlag(FLAG_MIKASALLA_TOLD_GALAHAD_OF_ISAAC);
     }
@@ -613,7 +657,9 @@ CUE MikasallaRoomsSanctumCues[] = {
      MIKASALLA_ROOMS_SANCTUM_TO_APOJII_ISLANDS, CONDITION_ALWAYS,
      MIKASALLA_ROOMS_SANCTUM_TO_APOJII_ISLANDS},
     {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
-    {CUE_TALK, ACTOR_MIKASALLA_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scMikasallaRoomsTalkToHealer)},
+    {CUE_TALK,
+     ACTOR_MIKASALLA_HEALER, CONDITION_ALWAYS,
+     SCRIPT_REF(scMikasallaRoomsTalkToHealer)},
     {CUE_TALK,
      ACTOR_APOJII_HEALER, CONDITION_ALWAYS,
      SCRIPT_REF(scMikasallaRoomsTalkToApojiiHealer)},
@@ -626,7 +672,9 @@ CUE MikasallaRoomsSanctumCues[] = {
     {CUE_TALK,
      ACTOR_YALLAM_HEALER, CONDITION_ALWAYS,
      SCRIPT_REF(scMikasallaRoomsTalkToYallamHealer)},
-    {CUE_TALK, ACTOR_MIKASALLA_COUNTER, CONDITION_ALWAYS, SCRIPT_REF(scMikasallaRoomsTalkToHealer)},
+    {CUE_TALK,
+     ACTOR_MIKASALLA_COUNTER, CONDITION_ALWAYS,
+     SCRIPT_REF(scMikasallaRoomsTalkToHealer)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_MIKASALLA_HEALER, CONDITION_ALWAYS,
      MSGNO(MsgMikasallaRoomsIWonderIfThere)},

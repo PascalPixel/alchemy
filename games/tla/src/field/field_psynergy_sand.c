@@ -1,8 +1,9 @@
-// Sand: the leader sinking into the ground and moving as sand, the grains it throws up, the event
-// that ends it off sand, and the dust puff it ends with. Part of field_psynergy.c.
+// Sand: the leader sinking into the ground and moving as sand, the grains it
+// throws up, the event that ends it off sand, and the dust puff it ends with.
+// Part of field_psynergy.c.
 
-// The grains of sand thrown up round the leader, and how many of them are drawn as it sinks and as
-// it rises.
+// The grains of sand thrown up round the leader, and how many of them are drawn
+// as it sinks and as it rises.
 #define SAND_GRAIN_COUNT        64
 #define SAND_SINK_GRAINS        33
 #define SAND_RISE_GRAINS        30
@@ -10,28 +11,30 @@
 #define SAND_PICTURE_SIZE       32
 // The phase the leader's sunk picture rises from, 1.5 less each tick.
 #define SAND_RISE_PHASE         92
-// An OAM attribute's high byte: the bits below its top two, the shape in attribute 0 and the size
-// in attribute 1, and the size bits of a sprite 32 pixels square.
+// An OAM attribute's high byte: the bits below its top two, the shape in
+// attribute 0 and the size in attribute 1, and the size bits of a sprite 32
+// pixels square.
 #define OAM_BELOW_SHAPE_OR_SIZE 63
 #define OAM_SIZE_32X32_BYTE     (OBJ_SIZE_32X32 >> 24)
 
-// Sand's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the leader's picture and the copy it sinks into
-// the ground, the grains of sand thrown up round it and the sprite the sinking leader is drawn
-// with.
+// Sand's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the leader's picture and
+// the copy it sinks into the ground, the grains of sand thrown up round it and
+// the sprite the sinking leader is drawn with.
 typedef struct SAND_STATE
 {
-    // The leader's picture, 8 bits a pixel.
-    Uint8                   picture[SAND_PICTURE_SIZE * SAND_PICTURE_SIZE];
+    Uint8 picture[SAND_PICTURE_SIZE * SAND_PICTURE_SIZE]; // The leader's
+                                                          // picture, 8 bits a
+                                                          // pixel.
     // The picture with its columns sunk by a wave.
-    Uint8                   sunken[SAND_PICTURE_SIZE * SAND_PICTURE_SIZE];
+    Uint8 sunken[SAND_PICTURE_SIZE * SAND_PICTURE_SIZE];
     EFFECT_SPR              grainSprites[SAND_GRAIN_COUNT];
     FIELD_PSYNERGY_PARTICLE grains[SAND_GRAIN_COUNT];
     EFFECT_SPR              leader;
     Uint8                   unused[4];
 } SAND_STATE;
 
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// The ROM's callers here are compiled against this form, which returns an
+// Sint32 where the definition returns a Uint8.
 Sint32 fdMapGridIsClimbableMetatile(Sint32 x, Sint32 z, Sint32 layer);
 
 // fdActorCheckBlocked's bit for another solid actor overlapping the actor.
@@ -43,13 +46,15 @@ typedef enum SAND_END
     SAND_GOES_ON         = 0,
     SAND_END_UPPER_LEVEL = 1, // the leader is on a scene's upper level
     SAND_END_OFF_SAND    = 2,
-    SAND_END_OFF_CLIMB   = 3, // climbing as sand, it left the climbable metatiles
+    SAND_END_OFF_CLIMB   = 3, // climbing as sand, it left the climbable
+                              // metatiles
     SAND_END_FACING_WALL = 4  // climbing as sand, the metatile above is not one
 } SAND_END;
 
-// Event of the Sand: ends it (sound ABILITY_SAND | ACT_PACKED) when the leader, not blocked by
-// another actor, stands off sand or on a scene's upper level (MainRoutineStateWork.onUpperLevel),
-// or while it climbs as sand it leaves a climbable metatile or faces one that is not.
+// Event of the Sand: ends it (sound ABILITY_SAND | ACT_PACKED) when the leader,
+// not blocked by another actor, stands off sand or on a scene's upper level
+// (MainRoutineStateWork.onUpperLevel), or while it climbs as sand it leaves a
+// climbable metatile or faces one that is not.
 void fdPsynergyWatchSandGround(void)
 {
     FIELD_STATE        *state  = RamHeapSlots->fieldState;
@@ -59,7 +64,8 @@ void fdPsynergyWatchSandGround(void)
 
     if (party->onUpperLevel != 0)
         reason = SAND_END_UPPER_LEVEL;
-    if (fdMapGridIsSandMetatile(actor->x.fixed, actor->z.fixed, actor->layer) == 0)
+    if (fdMapGridIsSandMetatile(actor->x.fixed, actor->z.fixed, actor->layer)
+        == 0)
         reason = SAND_END_OFF_SAND;
     if (party->movementMode == LEADER_MOVEMENT_SAND && actor->sandClimbing != 0
         && actor->sandMoving == 0)
@@ -67,14 +73,16 @@ void fdPsynergyWatchSandGround(void)
         FIXED x;
         FIXED z;
 
-        if (fdMapGridIsClimbableMetatile(actor->x.fixed, actor->z.fixed, 2) == 0)
+        if (fdMapGridIsClimbableMetatile(actor->x.fixed, actor->z.fixed, 2)
+            == 0)
             reason = SAND_END_OFF_CLIMB;
         x = (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         z = (actor->z.fixed & FIELD_METATILE_MASK) - toFIXED(8);
         if (fdMapGridIsClimbableMetatile(x, z, 2) == 0)
             reason = SAND_END_FACING_WALL;
     }
-    if (reason != SAND_GOES_ON && (fdActorCheckBlocked(actor) & BLOCKED_BY_ACTOR) == 0)
+    if (reason != SAND_GOES_ON
+        && (fdActorCheckBlocked(actor) & BLOCKED_BY_ACTOR) == 0)
         state->psynergy = ABILITY_SAND | ACT_PACKED;
 }
 
@@ -82,8 +90,8 @@ void fdPsynergyWatchSandGround(void)
 #define PICTURE_FORMAT_TAGGED_LZ  1 // one tagged LZ stream
 #define PICTURE_FORMAT_COMPRESSED 3 // compressed, then run through the decoder
 
-// A sprite layer (SPR_ANIMATION) as fdPsynergyDecodePicture reads it: how its pictures are coded
-// and the one shown.
+// A sprite layer (SPR_ANIMATION) as fdPsynergyDecodePicture reads it: how its
+// pictures are coded and the one shown.
 typedef struct PICTURE_SOURCE
 {
     Uint8        unused[5];               // no code names it
@@ -95,19 +103,22 @@ typedef struct PICTURE_SOURCE
     Uint8        picture;
 } PICTURE_SOURCE;
 
-typedef void       (*PICTURE_DECODER)(const void *source, void *destination, Sint32 mode);
+typedef void       (*PICTURE_DECODER)(const void *source,
+                                      void       *destination,
+                                      Sint32      mode);
 
 // The ARM picture decoder fdPsynergyDecodePicture copies into RAM.
 extern const Uint8 BattleEffectDecodePictureCode[];
 // The end of the part of the decoder that is copied.
 extern const Uint8 BattleEffectDecodePictureCopyEnd[];
-// The decoder with its tables and its state (ld_script.ld). The block is larger than the copy,
-// which stops before the state.
+// The decoder with its tables and its state (ld_script.ld). The block is larger
+// than the copy, which stops before the state.
 extern Uint8       BattleEffectDecodePictureBlockSize[];
 
-// Draws the current picture into a cleared buffer of the given size. The ARM picture decoder runs
-// from RAM: when no copy is loaded yet, this loads one for the call and releases it afterwards.
-void               fdPsynergyDecodePicture(PICTURE_SOURCE *src, void *buf, Sint32 size)
+// Draws the current picture into a cleared buffer of the given size. The ARM
+// picture decoder runs from RAM: when no copy is loaded yet, this loads one for
+// the call and releases it afterwards.
+void fdPsynergyDecodePicture(PICTURE_SOURCE *src, void *buf, Sint32 size)
 {
     Sint32          decoderLoaded = 1;
     PICTURE_DECODER decode        = RamHeapSlots->frameScratch;
@@ -116,9 +127,11 @@ void               fdPsynergyDecodePicture(PICTURE_SOURCE *src, void *buf, Sint3
     {
         syDMAXCopy(
             BattleEffectDecodePictureCode,
-            syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH, (Sint32)BattleEffectDecodePictureBlockSize),
-            DMA_COPY_WORDS(
-                (Uint32)(BattleEffectDecodePictureCopyEnd - BattleEffectDecodePictureCode) >> 2),
+            syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH,
+                               (Sint32)BattleEffectDecodePictureBlockSize),
+            DMA_COPY_WORDS((Uint32)(BattleEffectDecodePictureCopyEnd
+                                    - BattleEffectDecodePictureCode)
+                           >> 2),
             REG_DMA3);
         decode        = RamHeapSlots->frameScratch;
         decoderLoaded = 0;
@@ -131,7 +144,8 @@ void               fdPsynergyDecodePicture(PICTURE_SOURCE *src, void *buf, Sint3
     }
     else if (src->format == PICTURE_FORMAT_COMPRESSED)
     {
-        const void *stream = syDecompressSpritePicture(src->pictures[src->picture], buf);
+        const void *stream =
+            syDecompressSpritePicture(src->pictures[src->picture], buf);
 
         if (stream != NULL)
             decode(stream, buf, 0);
@@ -149,8 +163,9 @@ void               fdPsynergyDecodePicture(PICTURE_SOURCE *src, void *buf, Sint3
 #undef PICTURE_FORMAT_TAGGED_LZ
 #undef PICTURE_FORMAT_COMPRESSED
 
-// fdPictureShiftColumnsByWave as the Sand sinks the leader into the ground: each column's pixels
-// below a wave line move down by phase (1.3 pixels a step), those above it stay.
+// fdPictureShiftColumnsByWave as the Sand sinks the leader into the ground:
+// each column's pixels below a wave line move down by phase (1.3 pixels a
+// step), those above it stay.
 void fdPictureSinkColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase)
 {
     Sint32 width  = SAND_PICTURE_SIZE;
@@ -182,8 +197,8 @@ void fdPictureSinkColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase)
     }
 }
 
-// Sets up the sprite the Sand draws the sinking leader as: the leader's depth, priority, scale
-// (three quarters on the world map) and place.
+// Sets up the sprite the Sand draws the sinking leader as: the leader's depth,
+// priority, scale (three quarters on the world map) and place.
 void fdSandInitLeaderSprite(EFFECT_SPR *sprite, Sint32 tiles)
 {
     FIELD_EFFECT_STATE *scene = RamHeapSlots->fieldEffectState;
@@ -219,14 +234,19 @@ void fdSandDrawLeaderSprite(void *sprite)
     fdEffectSpriteDraw(sprite);
 }
 
-// One grain of sand thrown up round the leader as it sinks: 4 pixels out, or, cast off sand (high),
-// 2 pixels up and 2 out and drifting more slowly; drawn small just in front of the leader.
-void fdSandSpawnGrain(
-    EFFECT_SPR *sprite, FIELD_PSYNERGY_PARTICLE *particle, Sint32 unused, Sint32 tiles, Sint32 high)
+// One grain of sand thrown up round the leader as it sinks: 4 pixels out, or,
+// cast off sand (high), 2 pixels up and 2 out and drifting more slowly; drawn
+// small just in front of the leader.
+void fdSandSpawnGrain(EFFECT_SPR              *sprite,
+                      FIELD_PSYNERGY_PARTICLE *particle,
+                      Sint32                   unused,
+                      Sint32                   tiles,
+                      Sint32                   high)
 {
-    ACTOR *mainActor = ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;
-    FIXED  pos[3];
-    FIXED  y;
+    ACTOR *mainActor =
+        ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;
+    FIXED pos[3];
+    FIXED y;
 
     pos[0] = mainActor->x.fixed;
     pos[1] = y = mainActor->y.fixed;
@@ -259,10 +279,11 @@ void fdSandSpawnGrain(
     sprite->oam.palette   = 0;
 }
 
-// Advances one particle by a tick. For its first 32 ticks its sprite steps through eight pictures
-// of eight tiles from tiles, four ticks each, grows by a tenth of its size a tick to full size, is
-// placed on screen at the particle's position and drawn, and the particle moves on; after that only
-// its age counts on. Reached from fdPsynergyEndSand and fdPsynergySand.
+// Advances one particle by a tick. For its first 32 ticks its sprite steps
+// through eight pictures of eight tiles from tiles, four ticks each, grows by a
+// tenth of its size a tick to full size, is placed on screen at the particle's
+// position and drawn, and the particle moves on; after that only its age counts
+// on. Reached from fdPsynergyEndSand and fdPsynergySand.
 void fdGrowingParticleUpdate(EFFECT_SPR              *sprite,
                              FIELD_PSYNERGY_PARTICLE *particle,
                              Sint32                   unused,
@@ -301,18 +322,19 @@ void fdActorSetFirstSpriteAnimationStub(ACTOR *actor, Sint32 index);
 // Sets a sprite's first layer to a SPR_COL_MODE and redraws it.
 void fdSpriteSetFirstAnimationColorModeStub(void *animation, Sint32 value);
 
-// Ends Sand: the leader rises out of the ground in a spray of grains and takes its own sprite back;
-// on sand, the place's Sand script then runs.
+// Ends Sand: the leader rises out of the ground in a spray of grains and takes
+// its own sprite back; on sand, the place's Sand script then runs.
 void fdPsynergyEndSand(void)
 {
-    SAND_STATE         *state  = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SAND_STATE));
-    FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
-    FIELD_STATE        *field  = RamHeapSlots->fieldState;
-    Sint32              pictureEntry;
-    ACTOR              *owner = effect->caster;
-    Sint32              particleEntry;
-    Sint32              particleTiles;
-    Sint32              sprite;
+    SAND_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SAND_STATE));
+    FIELD_EFFECT_STATE      *effect = RamHeapSlots->fieldEffectState;
+    FIELD_STATE             *field  = RamHeapSlots->fieldState;
+    Sint32                   pictureEntry;
+    ACTOR                   *owner = effect->caster;
+    Sint32                   particleEntry;
+    Sint32                   particleTiles;
+    Sint32                   sprite;
     FIELD_PSYNERGY_PARTICLE *particle;
     EFFECT_SPR              *particleSprite;
     Uint8                   *animation;
@@ -335,7 +357,8 @@ void fdPsynergyEndSand(void)
     particleSprite = state->grainSprites;
     for (; i < SAND_GRAIN_COUNT; i++)
     {
-        fdSandSpawnGrain(particleSprite, particle, i, particleTiles, field->standing);
+        fdSandSpawnGrain(
+            particleSprite, particle, i, particleTiles, field->standing);
         particle->timer = delay;
         particleSprite++;
         delay -= 2;
@@ -346,7 +369,8 @@ void fdPsynergyEndSand(void)
     mask               = OAM_BELOW_SHAPE_OR_SIZE;
     fdActorSetPosAndResetMotionStub(
         owner, owner->x.fixed, owner->y.fixed + toFIXED(10), owner->z.fixed);
-    fdActorSetFirstSpriteAnimationStub(owner, MainRoutineStateWork.leaderActorId);
+    fdActorSetFirstSpriteAnimationStub(owner,
+                                       MainRoutineStateWork.leaderActorId);
     // The image's OAM shape and size: square, 32 by 32 pixels.
     ((Uint8 *)owner->sprite)[5] &= mask;
     mask                        &= ((Uint8 *)owner->sprite)[7];
@@ -359,8 +383,9 @@ void fdPsynergyEndSand(void)
     fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_HIDDEN);
     sySynch(1);
     fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_NORMAL);
-    fdPsynergyDecodePicture(
-        ((SPR *)owner->sprite)->entries[0], state->picture, sizeof(state->picture));
+    fdPsynergyDecodePicture(((SPR *)owner->sprite)->entries[0],
+                            state->picture,
+                            sizeof(state->picture));
     fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_HIDDEN);
     pictureEntry = syVRAMCacheFindFreeEntry();
     sprite       = syVRAMCacheLoad(pictureEntry, sizeof(state->picture), NULL);
@@ -377,7 +402,8 @@ void fdPsynergyEndSand(void)
             fdPictureSinkColumnsByWave(
                 state->picture, state->sunken, SAND_RISE_PHASE - frame * 3 / 2);
             pictureOffset = sprite * TILE_SIZE_4BPP;
-            ((void (*)(void *, Sint32, Sint32, void *))RamHeapSlots->pictureUploader)(
+            ((void (*)(
+                void *, Sint32, Sint32, void *))RamHeapSlots->pictureUploader)(
                 state->sunken,
                 SAND_PICTURE_SIZE,
                 SAND_PICTURE_SIZE,
@@ -387,8 +413,10 @@ void fdPsynergyEndSand(void)
         if (frame == 66)
         {
             fdActorSelectAnimationStub(owner, 1);
-            fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_NORMAL);
-            fdActorSetSpriteFlagsStub(fdActorGetById(effect->casterId), SPRITE_FLAG_SHADOW);
+            fdSpriteSetFirstAnimationColorModeStub(owner->sprite,
+                                                   SPRITE_COLOR_NORMAL);
+            fdActorSetSpriteFlagsStub(fdActorGetById(effect->casterId),
+                                      SPRITE_FLAG_SHADOW);
             fdCameraFollowActor(effect->casterId, 1);
             sySoundPlayStub(SE_SAND_EMERGE);
             if (field->mode == ACTOR_SYSTEM_WORLD_MAP)
@@ -399,13 +427,14 @@ void fdPsynergyEndSand(void)
             else
             {
                 MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
-                owner->motionFlags                = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+                owner->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
             }
             if (field->standing == 0)
                 fdRunPsynergyScript(
-                    fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_FADES),
-                                      effect->fieldPsynergy,
-                                      fdSelectPsynergyTarget(effect->fieldPsynergy)),
+                    fdFindPsynergyCue(
+                        PSYNERGY_CUE(PSYNERGY_PHASE_FADES),
+                        effect->fieldPsynergy,
+                        fdSelectPsynergyTarget(effect->fieldPsynergy)),
                     effect->casterId,
                     -1);
         }
@@ -432,24 +461,26 @@ void fdPsynergySandOnTarget(void)
     fdPsynergySand();
 }
 
-// Sand: the leader spins and sinks into the ground in a spray of grains, then moves on as a mound
-// of sand (LEADER_MOVEMENT_SAND, or LEADER_MOVEMENT_WORLD_SAND on the World Map) until
-// fdPsynergyWatchSandGround ends it. Off sand it rises again at once; a leader whose sprite is not
-// 32 by 32 pixels does nothing.
+// Sand: the leader spins and sinks into the ground in a spray of grains, then
+// moves on as a mound of sand (LEADER_MOVEMENT_SAND, or
+// LEADER_MOVEMENT_WORLD_SAND on the World Map) until fdPsynergyWatchSandGround
+// ends it. Off sand it rises again at once; a leader whose sprite is not 32 by
+// 32 pixels does nothing.
 void fdPsynergySand(void)
 {
-    SAND_STATE         *state  = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SAND_STATE));
-    FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
-    FIELD_STATE        *field  = RamHeapSlots->fieldState;
-    ACTOR              *owner;
-    Sint32              pictureEntry;
-    Sint32              particleEntry;
-    Sint32              particleTiles;
-    FIXED               savedY;
-    Uint8               savedFlags;
-    Uint8              *motionFlags;
-    Sint32              pictureTiles;
-    EFFECT_SPR         *sprite;
+    SAND_STATE *state =
+        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SAND_STATE));
+    FIELD_EFFECT_STATE      *effect = RamHeapSlots->fieldEffectState;
+    FIELD_STATE             *field  = RamHeapSlots->fieldState;
+    ACTOR                   *owner;
+    Sint32                   pictureEntry;
+    Sint32                   particleEntry;
+    Sint32                   particleTiles;
+    FIXED                    savedY;
+    Uint8                    savedFlags;
+    Uint8                   *motionFlags;
+    Sint32                   pictureTiles;
+    EFFECT_SPR              *sprite;
     FIELD_PSYNERGY_PARTICLE *particle;
     Sint32                   frame;
     Sint32                   delay;
@@ -464,12 +495,15 @@ void fdPsynergySand(void)
     {
         fdPsynergyMarkWorldMapTilesUsed();
         fdActorSetOthersPaused(owner, 1, 0);
-        if (fdMapGridIsSandMetatile(owner->x.fixed, owner->z.fixed, owner->layer) == 0)
+        if (fdMapGridIsSandMetatile(
+                owner->x.fixed, owner->z.fixed, owner->layer)
+            == 0)
             field->standing = 1;
         else
             field->standing = 0;
         fdPsynergyFadeToCastColor();
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DUST_PUFF_A), state);
+        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DUST_PUFF_A),
+                             state);
         particleEntry = syVRAMCacheFindFreeEntry();
         particleTiles = syVRAMCacheLoad(particleEntry, 2048, state);
         i             = 0;
@@ -478,7 +512,8 @@ void fdPsynergySand(void)
         sprite        = state->grainSprites;
         for (; i < SAND_GRAIN_COUNT; i++)
         {
-            fdSandSpawnGrain(sprite, particle, i, particleTiles, field->standing);
+            fdSandSpawnGrain(
+                sprite, particle, i, particleTiles, field->standing);
             particle->timer = delay;
             sprite++;
             delay -= 2;
@@ -486,7 +521,8 @@ void fdPsynergySand(void)
         }
         fdCameraMoveWithinMapBounds(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
         fdBattleEffectSetObjectUpdateMode(effect->caster, CASTER_LOOK_NORMAL);
-        fdActorSetPosAndResetMotionStub(owner, owner->x.fixed, owner->y.fixed, owner->z.fixed);
+        fdActorSetPosAndResetMotionStub(
+            owner, owner->x.fixed, owner->y.fixed, owner->z.fixed);
         *motionFlags = 0;
         sySynch(2);
         for (frame = 0; frame < 40; frame++)
@@ -500,17 +536,21 @@ void fdPsynergySand(void)
         }
         owner->facing = DEGtoANG(90);
         sySynch(1);
-        fdPsynergyDecodePicture((PICTURE_SOURCE *)((SPR *)owner->sprite)->entries[0],
-                                state->picture,
-                                sizeof(state->picture));
+        fdPsynergyDecodePicture(
+            (PICTURE_SOURCE *)((SPR *)owner->sprite)->entries[0],
+            state->picture,
+            sizeof(state->picture));
         pictureEntry = syVRAMCacheFindFreeEntry();
-        pictureTiles = syVRAMCacheLoad(pictureEntry, sizeof(state->picture), NULL);
+        pictureTiles =
+            syVRAMCacheLoad(pictureEntry, sizeof(state->picture), NULL);
         fdSandInitLeaderSprite(&state->leader, pictureTiles);
         frame = 15;
         for (; frame <= 92; frame++)
         {
-            fdPictureSinkColumnsByWave(state->picture, state->sunken, frame * 3 / 2);
-            ((void (*)(void *, Sint32, Sint32, void *))RamHeapSlots->pictureUploader)(
+            fdPictureSinkColumnsByWave(
+                state->picture, state->sunken, frame * 3 / 2);
+            ((void (*)(
+                void *, Sint32, Sint32, void *))RamHeapSlots->pictureUploader)(
                 state->sunken,
                 SAND_PICTURE_SIZE,
                 SAND_PICTURE_SIZE,
@@ -526,7 +566,8 @@ void fdPsynergySand(void)
                 particle++;
             }
             if (frame == 16)
-                fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_HIDDEN);
+                fdSpriteSetFirstAnimationColorModeStub(owner->sprite,
+                                                       SPRITE_COLOR_HIDDEN);
             if (frame == 45)
                 sySoundPlayStub(SE_WHOOSH);
             if (frame == 60)
@@ -542,7 +583,8 @@ void fdPsynergySand(void)
                 *motionFlags   = savedFlags;
             }
             if (frame == 61)
-                fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_NORMAL);
+                fdSpriteSetFirstAnimationColorModeStub(owner->sprite,
+                                                       SPRITE_COLOR_NORMAL);
             sySynch(1);
         }
         if (field->mode == ACTOR_SYSTEM_WORLD_MAP)

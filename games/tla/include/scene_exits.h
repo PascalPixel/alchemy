@@ -1,17 +1,21 @@
 #ifndef ALCHEMY_SCENE_EXITS_H
 #define ALCHEMY_SCENE_EXITS_H
 
-// The ways between scenes: each scene's entrances, named by where the party arrives from, and its
-// exits, named by where they lead, in the exit tables' numbers (SCENE_EXIT). A door is named the
-// same from both sides: an exit and the entrance it leads to face each other, and a door's two
-// sides usually share its number in each scene. Where two scenes share several doors, each is named
-// by the compass point it lies at on the map of the place the other opens off; doors that no
-// compass point tells apart yet take letters (GONDOWAN_CLIFFS_TO_WORLD_MAP_A and _B). An entrance
-// that another scene's script sends the party to is named for that scene or for the moment it is
-// reached (CLEAR_FROM_EPILOGUE, YAMPI_DESERT_SCORPION_PIT_AFTER_KING_SCORPION_BATTLE).
+// The ways between scenes: each scene's entrances, named by where the party
+// arrives from, and its exits, named by where they lead, in the exit tables'
+// numbers (SCENE_EXIT). A door is named the same from both sides: an exit and
+// the entrance it leads to face each other, and a door's two sides usually
+// share its number in each scene. Where two scenes share several doors, each is
+// named by the compass point it lies at on the map of the place the other opens
+// off; doors that no compass point tells apart yet take letters
+// (GONDOWAN_CLIFFS_TO_WORLD_MAP_A and _B). An entrance that another scene's
+// script sends the party to is named for that scene or for the moment it is
+// reached (CLEAR_FROM_EPILOGUE,
+// YAMPI_DESERT_SCORPION_PIT_AFTER_KING_SCORPION_BATTLE).
 
-// The entrance a scene's table lists first: gmTakeExit sends the party there when an exit has no
-// row of its own, and the debug scene selector starts there.
+// The entrance a scene's table lists first: gmTakeExit sends the party there
+// when an exit has no row of its own, and the debug scene selector starts
+// there.
 typedef enum DEFAULT_ENTRANCE
 {
     ENTRANCE_DEFAULT = 0
@@ -20,28 +24,30 @@ typedef enum DEFAULT_ENTRANCE
 // SceneIdTitle's entrances, named by what each plays.
 enum
 {
-    // The publisher's and Camelot's logos and the intro, then the clear-data screen (power-on, and
-    // after saving the clear data).
-    TITLE_START           = 1,
-    // The intro without its prompt, then the prologue with Jenna.
-    TITLE_PROLOGUE        = 2,
-    // At the end of the prologue: the intro once more, then the game with Felix.
-    TITLE_FROM_IDEJIMA    = 3,
-    // A new game, once the clear-data screen has its difficulty: the story crawl ("Ages ago, or so
-    // the stories tell...") over mnCreditsRun's slide show, then TITLE_PROLOGUE.
-    TITLE_STORY_CRAWL     = 8,
-    // Unused: nothing sends the party here. The Golden Sun logo with "To Be Continued" under it,
-    // held up to a minute, then TITLE_PROLOGUE.
-    TITLE_TO_BE_CONTINUED = 10,
+    TITLE_START           = 1,  // The publisher's and Camelot's logos and the
+                                // intro, then the clear-data screen (power-on,
+                                // and after saving the clear data).
+    TITLE_PROLOGUE        = 2,  // The intro without its prompt, then the
+                                // prologue with Jenna.
+    TITLE_FROM_IDEJIMA    = 3,  // At the end of the prologue: the intro once
+                                // more, then the game with Felix.
+    TITLE_STORY_CRAWL     = 8,  // A new game, once the clear-data screen has
+                                // its difficulty: the story crawl ("Ages ago,
+                                // or so the stories tell...") over
+                                // mnCreditsRun's slide show, then
+                                // TITLE_PROLOGUE.
+    TITLE_TO_BE_CONTINUED = 10, // Unused: nothing sends the party here. The
+                                // Golden Sun logo with "To Be Continued" under
+                                // it, held up to a minute, then TITLE_PROLOGUE.
 };
 
 // SceneIdClear's entrances.
 enum
 {
-    // From the title's intro, to the file menu; the Battle Arena's way out comes back here too.
-    CLEAR_FROM_TITLE    = 1,
-    // From the end of the epilogue, which offers to save the cleared game.
-    CLEAR_FROM_EPILOGUE = 2,
+    CLEAR_FROM_TITLE    = 1, // From the title's intro, to the file menu; the
+                             // Battle Arena's way out comes back here too.
+    CLEAR_FROM_EPILOGUE = 2, // From the end of the epilogue, which offers to
+                             // save the cleared game.
 };
 
 // SceneIdWorldMap's entrances.
@@ -110,41 +116,57 @@ enum
     WORLD_MAP_FROM_NORTHERN_REACHES_NORTH         = 61,
     WORLD_MAP_FROM_PROX_SOUTH_GATE                = 62,
     WORLD_MAP_FROM_PROX_NORTH                     = 63,
-    // From Idejima at the prologue's end: Venus Lighthouse is lit and falls, and the earthquake
-    // breaks Idejima away with Jenna, Kraden and Alex on it.
-    WORLD_MAP_VENUS_COLLAPSE                      = 64,
-    // Once land comes in sight from Idejima (IDEJIMA_TO_WORLD_MAP_NORTHEAST): Idejima drifts north
-    // of the continent, and a tidal wave rises behind it and carries it away.
-    WORLD_MAP_DRIFT_NORTH                         = 65,
-    // The view of Air's Rock from Alhafra's manor, where the man gazing at it sends the party.
-    WORLD_MAP_ALHAFRA_MANOR_VIEW                  = 67,
-    // From the Lemurian Ship's main deck: the party takes the tiller and learns to sail.
-    WORLD_MAP_FIRST_VOYAGE                        = 68,
-    // Once the Black Crystal is set in the Lemurian Ship's engine (scLemurianShipSetBlackCrystal):
-    // the ship sails to its berth and the party goes down to the deck.
-    WORLD_MAP_SAIL_TO_DECK                        = 69,
-    // After the talk at the tiller (LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_AFTER_TALK), where the ship
-    // lies at its berth.
-    WORLD_MAP_AFTER_TILLER_TALK                   = 71,
-    // From Jupiter Lighthouse's beacon once it is lit: the World Map shows the lighthouse shining,
-    // Piers marvels at it, and the party goes back up to the beacon.
-    WORLD_MAP_JUPITER_BEACON                      = 72,
-    // After the collapse (WORLD_MAP_VENUS_COLLAPSE): the camera follows Idejima as it drifts away
-    // north.
-    WORLD_MAP_IDEJIMA_DRIFTING                    = 77,
-    // From the Apojii Islands: the party, hidden in a trail of sparkles, is carried across the sea
-    // to Aqua Rock.
-    WORLD_MAP_CARRIED_TO_AQUA_ROCK                = 78,
-    WORLD_MAP_FROM_NORTH_OSENIA_ISLET_B           = 80,
-    WORLD_MAP_FROM_NORTH_OSENIA_ISLET_C           = 81,
-    WORLD_MAP_FROM_OSENIA_CAVERN                  = 82,
-    WORLD_MAP_FROM_INDRA_CAVERN                   = 83,
-    WORLD_MAP_FROM_MARS_LIGHTHOUSE_OUTSIDE        = 84,
-    WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_NORTH     = 85,
-    WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_SOUTH     = 86,
-    WORLD_MAP_FROM_TREASURE_ISLE_ENTRANCE         = 87,
-    WORLD_MAP_FROM_ATTEKA_CAVERN                  = 88,
-    WORLD_MAP_FROM_ANGARA_CAVERN                  = 89,
+    WORLD_MAP_VENUS_COLLAPSE                      = 64, // From Idejima at the
+                                                        // prologue's end: Venus
+                                                        // Lighthouse is lit and
+                                                        // falls, and the
+                                                        // earthquake breaks
+                                                        // Idejima away with
+                                                        // Jenna, Kraden and
+                                                        // Alex on it.
+    WORLD_MAP_DRIFT_NORTH        = 65, // Once land comes in sight from Idejima
+                                       // (IDEJIMA_TO_WORLD_MAP_NORTHEAST):
+                                       // Idejima drifts north of the continent,
+                                       // and a tidal wave rises behind it and
+                                       // carries it away.
+    WORLD_MAP_ALHAFRA_MANOR_VIEW = 67, // The view of Air's Rock from Alhafra's
+                                       // manor, where the man gazing at it
+                                       // sends the party.
+    WORLD_MAP_FIRST_VOYAGE       = 68, // From the Lemurian Ship's main deck:
+                                       // the party takes the tiller and learns
+                                       // to sail.
+    WORLD_MAP_SAIL_TO_DECK       = 69, // Once the Black Crystal is set in the
+                                       // Lemurian Ship's engine
+                                       // (scLemurianShipSetBlackCrystal): the
+                                       // ship sails to its berth and the party
+                                       // goes down to the deck.
+    WORLD_MAP_AFTER_TILLER_TALK =
+        71,                            // After the talk at the tiller
+            // (LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_AFTER_TALK),
+            // where the ship lies at its berth.
+    WORLD_MAP_JUPITER_BEACON               = 72, // From Jupiter Lighthouse's
+                                                 // beacon once it is lit: the
+                                                 // World Map shows the
+                                                 // lighthouse shining, Piers
+                                                 // marvels at it, and the party
+                                                 // goes back up to the beacon.
+    WORLD_MAP_IDEJIMA_DRIFTING             = 77, // After the collapse
+                                                 // (WORLD_MAP_VENUS_COLLAPSE):
+                                                 // the camera follows Idejima
+                                                 // as it drifts away north.
+    // From the Apojii Islands: the party, hidden in a trail of sparkles, is
+    // carried across the sea to Aqua Rock.
+    WORLD_MAP_CARRIED_TO_AQUA_ROCK         = 78,
+    WORLD_MAP_FROM_NORTH_OSENIA_ISLET_B    = 80,
+    WORLD_MAP_FROM_NORTH_OSENIA_ISLET_C    = 81,
+    WORLD_MAP_FROM_OSENIA_CAVERN           = 82,
+    WORLD_MAP_FROM_INDRA_CAVERN            = 83,
+    WORLD_MAP_FROM_MARS_LIGHTHOUSE_OUTSIDE = 84,
+    WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_NORTH = 85,
+    WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_SOUTH = 86,
+    WORLD_MAP_FROM_TREASURE_ISLE_ENTRANCE     = 87,
+    WORLD_MAP_FROM_ATTEKA_CAVERN              = 88,
+    WORLD_MAP_FROM_ANGARA_CAVERN              = 89,
 };
 
 // SceneIdWorldMap's exits.
@@ -212,32 +234,40 @@ enum
     WORLD_MAP_TO_NORTHERN_REACHES_NORTH         = 61,
     WORLD_MAP_TO_PROX_SOUTH_GATE                = 62,
     WORLD_MAP_TO_PROX_NORTH                     = 63,
-    // As the tidal wave carries Idejima away (scWorldMapDriftNorthOfContinent): to
-    // IDEJIMA_FROM_WORLD_MAP_SOUTH, where Felix wakes on the island run aground.
-    WORLD_MAP_TO_IDEJIMA_NORTHEAST              = 65,
-    // Once the ship reaches its berth (scWorldMapSailToShipDeck): to
-    // LEMURIAN_SHIP_TILLER_TALK.
-    WORLD_MAP_TO_LEMURIAN_SHIP_TILLER_TALK      = 66,
-    // At the end of Idejima's drift (scWorldMapShowIdejimaDrifting): to IDEJIMA_AFTER_DRIFT.
-    WORLD_MAP_TO_IDEJIMA_AFTER_DRIFT            = 77,
-    WORLD_MAP_TO_AQUA_ROCK_ENTRANCE_NORTH       = 78,
-    WORLD_MAP_TO_OSENIA_CAVERN                  = 82,
-    WORLD_MAP_TO_INDRA_CAVERN                   = 83,
-    WORLD_MAP_TO_MARS_LIGHTHOUSE_OUTSIDE        = 84,
-    WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_NORTH     = 85,
-    WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_SOUTH     = 86,
-    WORLD_MAP_TO_TREASURE_ISLE_ENTRANCE         = 87,
-    WORLD_MAP_TO_ATTEKA_CAVERN                  = 88,
-    WORLD_MAP_TO_ANGARA_CAVERN                  = 89,
+    WORLD_MAP_TO_IDEJIMA_NORTHEAST = 65, // As the tidal wave carries Idejima
+                                         // away
+                                         // (scWorldMapDriftNorthOfContinent):
+                                         // to IDEJIMA_FROM_WORLD_MAP_SOUTH,
+                                         // where Felix wakes on the island run
+                                         // aground.
+    WORLD_MAP_TO_LEMURIAN_SHIP_TILLER_TALK  = 66, // Once the ship reaches its
+                                                  // berth
+                                                  // (scWorldMapSailToShipDeck):
+                                                  // to
+                                                  // LEMURIAN_SHIP_TILLER_TALK.
+    // At the end of Idejima's drift (scWorldMapShowIdejimaDrifting): to
+    // IDEJIMA_AFTER_DRIFT.
+    WORLD_MAP_TO_IDEJIMA_AFTER_DRIFT        = 77,
+    WORLD_MAP_TO_AQUA_ROCK_ENTRANCE_NORTH   = 78,
+    WORLD_MAP_TO_OSENIA_CAVERN              = 82,
+    WORLD_MAP_TO_INDRA_CAVERN               = 83,
+    WORLD_MAP_TO_MARS_LIGHTHOUSE_OUTSIDE    = 84,
+    WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_NORTH = 85,
+    WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_SOUTH = 86,
+    WORLD_MAP_TO_TREASURE_ISLE_ENTRANCE     = 87,
+    WORLD_MAP_TO_ATTEKA_CAVERN              = 88,
+    WORLD_MAP_TO_ANGARA_CAVERN              = 89,
 };
 
 // SceneIdStaffCredit's entrances.
 enum
 {
     STAFF_CREDIT_FROM_PROX_SOUTH_GATE = 0,
-    // Unused: from Mt. Aleph's summit straight to the credits, which open on the World Map by
-    // Jupiter Lighthouse (mt_aleph_summit.c's ENTRANCE_SKIP_TO_CREDITS).
-    STAFF_CREDIT_FROM_MT_ALEPH_SUMMIT = 72,
+    STAFF_CREDIT_FROM_MT_ALEPH_SUMMIT = 72, // Unused: from Mt. Aleph's summit
+                                            // straight to the credits, which
+                                            // open on the World Map by Jupiter
+                                            // Lighthouse (mt_aleph_summit.c's
+                                            // ENTRANCE_SKIP_TO_CREDITS).
 };
 
 // SceneIdVenusLighthouseEntrance's entrances.
@@ -245,9 +275,12 @@ enum
 {
     VENUS_LIGHTHOUSE_ENTRANCE_FROM_SUHALLA_GATE_ROAD_EAST = 2,
     VENUS_LIGHTHOUSE_ENTRANCE_FROM_VENUS_LIGHTHOUSE       = 9,
-    // Where a battle lost in the prologue sends the party, from Suhalla Gate's three rooms and from
-    // the Ruffian's battle here: Jenna wakes by the door.
-    VENUS_LIGHTHOUSE_ENTRANCE_AFTER_DEFEAT                = 98,
+    VENUS_LIGHTHOUSE_ENTRANCE_AFTER_DEFEAT = 98, // Where a battle lost in the
+                                                 // prologue sends the party,
+                                                 // from Suhalla Gate's three
+                                                 // rooms and from the Ruffian's
+                                                 // battle here: Jenna wakes by
+                                                 // the door.
 };
 
 // SceneIdVenusLighthouseEntrance's exits.
@@ -261,8 +294,8 @@ enum
 enum
 {
     VENUS_LIGHTHOUSE_FROM_VENUS_LIGHTHOUSE_ENTRANCE = 1,
-    // Where the title's prologue sends Jenna: the game opens here.
-    VENUS_LIGHTHOUSE_FROM_TITLE                     = 99,
+    VENUS_LIGHTHOUSE_FROM_TITLE = 99, // Where the title's prologue sends Jenna:
+                                      // the game opens here.
 };
 
 // SceneIdVenusLighthouse's exits.
@@ -319,32 +352,41 @@ enum
 // SceneIdIdejima's entrances.
 enum
 {
-    // Where Felix wakes on the grass once the tidal wave has run the island aground near Daila; no
-    // door of the World Map leads here, only WORLD_MAP_TO_IDEJIMA_NORTHEAST at the wave's end.
-    IDEJIMA_FROM_WORLD_MAP_SOUTH     = 2,
-    // Back onto the island from the World Map, at its west edge.
-    IDEJIMA_FROM_WORLD_MAP_SOUTHWEST = 4,
-    // From the Gateway Cave, in the prologue (GATEWAY_CAVE_TO_IDEJIMA).
-    IDEJIMA_FROM_GATEWAY_CAVE        = 11,
-    // Where the World Map leaves Idejima after its drift (scWorldMapShowIdejimaDrifting).
-    IDEJIMA_AFTER_DRIFT              = 12,
-    // Where the title sends Felix after the prologue: Idejima rides the tidal wave.
-    IDEJIMA_RIDE_THE_TIDAL_WAVE      = 13,
+    IDEJIMA_FROM_WORLD_MAP_SOUTH     = 2,  // Where Felix wakes on the grass
+                                           // once the tidal wave has run the
+                                           // island aground near Daila; no door
+                                           // of the World Map leads here, only
+                                           // WORLD_MAP_TO_IDEJIMA_NORTHEAST at
+                                           // the wave's end.
+    IDEJIMA_FROM_WORLD_MAP_SOUTHWEST = 4,  // Back onto the island from the
+                                           // World Map, at its west edge.
+    IDEJIMA_FROM_GATEWAY_CAVE        = 11, // From the Gateway Cave, in the
+                                           // prologue
+                                           // (GATEWAY_CAVE_TO_IDEJIMA).
+    IDEJIMA_AFTER_DRIFT              = 12, // Where the World Map leaves Idejima
+                                           // after its drift
+                                           // (scWorldMapShowIdejimaDrifting).
+    IDEJIMA_RIDE_THE_TIDAL_WAVE      = 13, // Where the title sends Felix after
+                                           // the prologue: Idejima rides the
+                                           // tidal wave.
 };
 
 // SceneIdIdejima's exits.
 enum
 {
     IDEJIMA_TO_WORLD_MAP_SOUTHWEST      = 4,
-    // Once Jenna, Kraden and Alex wonder why the beacon is not yet lit: to
-    // WORLD_MAP_VENUS_COLLAPSE.
-    IDEJIMA_TO_WORLD_MAP_VENUS_COLLAPSE = 11,
-    // Once Alex has found Felix and Sheba washed up (scIdejimaFindFelixAndSheba): to
-    // TITLE_FROM_IDEJIMA.
-    IDEJIMA_TO_TITLE                    = 12,
-    // Once Kraden sees the land is "a new continent!" (scIdejimaRideTheTidalWave): to
-    // WORLD_MAP_DRIFT_NORTH.
-    IDEJIMA_TO_WORLD_MAP_NORTHEAST      = 13,
+    IDEJIMA_TO_WORLD_MAP_VENUS_COLLAPSE = 11, // Once Jenna, Kraden and Alex
+                                              // wonder why the beacon is not
+                                              // yet lit: to
+                                              // WORLD_MAP_VENUS_COLLAPSE.
+    IDEJIMA_TO_TITLE                    = 12, // Once Alex has found Felix and
+                                              // Sheba washed up
+                                              // (scIdejimaFindFelixAndSheba):
+                                              // to TITLE_FROM_IDEJIMA.
+    IDEJIMA_TO_WORLD_MAP_NORTHEAST      = 13, // Once Kraden sees the land is "a
+                                              // new continent!"
+                                              // (scIdejimaRideTheTidalWave): to
+                                              // WORLD_MAP_DRIFT_NORTH.
 };
 
 // SceneIdDailaFlooded's entrances.
@@ -610,64 +652,75 @@ enum
 // SceneIdShrineOfTheSeaGodCrossroads's entrances.
 enum
 {
-    SHRINE_OF_THE_SEA_GOD_CROSSROADS_FROM_SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES = 1,
-    SHRINE_OF_THE_SEA_GOD_CROSSROADS_FROM_SHRINE_OF_THE_SEA_GOD_ISLAND_WEST    = 2,
-    SHRINE_OF_THE_SEA_GOD_CROSSROADS_FROM_SHRINE_OF_THE_SEA_GOD_ISLAND_EAST    = 3,
-    SHRINE_OF_THE_SEA_GOD_CROSSROADS_FROM_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS     = 4,
-    SHRINE_OF_THE_SEA_GOD_CROSSROADS_FROM_SHRINE_OF_THE_SEA_GOD_ENTRANCE       = 5,
+    SHRINE_OF_THE_SEA_GOD_CROSSROADS_FROM_SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES =
+        1,
+    SHRINE_OF_THE_SEA_GOD_CROSSROADS_FROM_SHRINE_OF_THE_SEA_GOD_ISLAND_WEST = 2,
+    SHRINE_OF_THE_SEA_GOD_CROSSROADS_FROM_SHRINE_OF_THE_SEA_GOD_ISLAND_EAST = 3,
+    SHRINE_OF_THE_SEA_GOD_CROSSROADS_FROM_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS  = 4,
+    SHRINE_OF_THE_SEA_GOD_CROSSROADS_FROM_SHRINE_OF_THE_SEA_GOD_ENTRANCE    = 5,
 };
 
 // SceneIdShrineOfTheSeaGodCrossroads's exits.
 enum
 {
-    SHRINE_OF_THE_SEA_GOD_CROSSROADS_TO_SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES = 1,
-    SHRINE_OF_THE_SEA_GOD_CROSSROADS_TO_SHRINE_OF_THE_SEA_GOD_ISLAND_WEST    = 2,
-    SHRINE_OF_THE_SEA_GOD_CROSSROADS_TO_SHRINE_OF_THE_SEA_GOD_ISLAND_EAST    = 3,
-    SHRINE_OF_THE_SEA_GOD_CROSSROADS_TO_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS     = 4,
-    SHRINE_OF_THE_SEA_GOD_CROSSROADS_TO_SHRINE_OF_THE_SEA_GOD_ENTRANCE       = 5,
+    SHRINE_OF_THE_SEA_GOD_CROSSROADS_TO_SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES =
+        1,
+    SHRINE_OF_THE_SEA_GOD_CROSSROADS_TO_SHRINE_OF_THE_SEA_GOD_ISLAND_WEST = 2,
+    SHRINE_OF_THE_SEA_GOD_CROSSROADS_TO_SHRINE_OF_THE_SEA_GOD_ISLAND_EAST = 3,
+    SHRINE_OF_THE_SEA_GOD_CROSSROADS_TO_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS  = 4,
+    SHRINE_OF_THE_SEA_GOD_CROSSROADS_TO_SHRINE_OF_THE_SEA_GOD_ENTRANCE    = 5,
 };
 
 // SceneIdShrineOfTheSeaGodFootprints's entrances.
 enum
 {
-    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_FROM_SHRINE_OF_THE_SEA_GOD_CROSSROADS       = 1,
-    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_FROM_SHRINE_OF_THE_SEA_GOD_BREATH_NORTHEAST = 2,
-    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_FROM_SHRINE_OF_THE_SEA_GOD_BREATH_SOUTHEAST = 3,
-    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_FROM_SHRINE_OF_THE_SEA_GOD_BREATH_WEST      = 4,
+    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_FROM_SHRINE_OF_THE_SEA_GOD_CROSSROADS = 1,
+    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_FROM_SHRINE_OF_THE_SEA_GOD_BREATH_NORTHEAST =
+        2,
+    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_FROM_SHRINE_OF_THE_SEA_GOD_BREATH_SOUTHEAST =
+        3,
+    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_FROM_SHRINE_OF_THE_SEA_GOD_BREATH_WEST = 4,
 };
 
 // SceneIdShrineOfTheSeaGodFootprints's exits.
 enum
 {
-    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_TO_SHRINE_OF_THE_SEA_GOD_CROSSROADS       = 1,
-    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_TO_SHRINE_OF_THE_SEA_GOD_BREATH_NORTHEAST = 2,
-    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_TO_SHRINE_OF_THE_SEA_GOD_BREATH_SOUTHEAST = 3,
-    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_TO_SHRINE_OF_THE_SEA_GOD_BREATH_WEST      = 4,
+    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_TO_SHRINE_OF_THE_SEA_GOD_CROSSROADS = 1,
+    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_TO_SHRINE_OF_THE_SEA_GOD_BREATH_NORTHEAST =
+        2,
+    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_TO_SHRINE_OF_THE_SEA_GOD_BREATH_SOUTHEAST =
+        3,
+    SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_TO_SHRINE_OF_THE_SEA_GOD_BREATH_WEST = 4,
 };
 
 // SceneIdShrineOfTheSeaGodBreath's entrances.
 enum
 {
-    SHRINE_OF_THE_SEA_GOD_BREATH_FROM_SHRINE_OF_THE_SEA_GOD_EXTERIOR             = 1,
-    SHRINE_OF_THE_SEA_GOD_BREATH_FROM_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_NORTHEAST = 2,
-    SHRINE_OF_THE_SEA_GOD_BREATH_FROM_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_WEST      = 3,
-    SHRINE_OF_THE_SEA_GOD_BREATH_FROM_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_SOUTHEAST = 4,
+    SHRINE_OF_THE_SEA_GOD_BREATH_FROM_SHRINE_OF_THE_SEA_GOD_EXTERIOR = 1,
+    SHRINE_OF_THE_SEA_GOD_BREATH_FROM_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_NORTHEAST =
+        2,
+    SHRINE_OF_THE_SEA_GOD_BREATH_FROM_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_WEST = 3,
+    SHRINE_OF_THE_SEA_GOD_BREATH_FROM_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_SOUTHEAST =
+        4,
 };
 
 // SceneIdShrineOfTheSeaGodBreath's exits.
 enum
 {
-    SHRINE_OF_THE_SEA_GOD_BREATH_TO_SHRINE_OF_THE_SEA_GOD_EXTERIOR             = 1,
-    SHRINE_OF_THE_SEA_GOD_BREATH_TO_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_NORTHEAST = 2,
-    SHRINE_OF_THE_SEA_GOD_BREATH_TO_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_WEST      = 3,
-    SHRINE_OF_THE_SEA_GOD_BREATH_TO_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_SOUTHEAST = 4,
+    SHRINE_OF_THE_SEA_GOD_BREATH_TO_SHRINE_OF_THE_SEA_GOD_EXTERIOR = 1,
+    SHRINE_OF_THE_SEA_GOD_BREATH_TO_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_NORTHEAST =
+        2,
+    SHRINE_OF_THE_SEA_GOD_BREATH_TO_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_WEST = 3,
+    SHRINE_OF_THE_SEA_GOD_BREATH_TO_SHRINE_OF_THE_SEA_GOD_FOOTPRINTS_SOUTHEAST =
+        4,
 };
 
 // SceneIdShrineOfTheSeaGodExterior's entrances.
 enum
 {
-    SHRINE_OF_THE_SEA_GOD_EXTERIOR_FROM_SHRINE_OF_THE_SEA_GOD_BREATH         = 1,
-    SHRINE_OF_THE_SEA_GOD_EXTERIOR_FROM_SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES = 2,
+    SHRINE_OF_THE_SEA_GOD_EXTERIOR_FROM_SHRINE_OF_THE_SEA_GOD_BREATH = 1,
+    SHRINE_OF_THE_SEA_GOD_EXTERIOR_FROM_SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES =
+        2,
 };
 
 // SceneIdShrineOfTheSeaGodExterior's exits.
@@ -680,15 +733,18 @@ enum
 // SceneIdShrineOfTheSeaGodBrokenBridges's entrances.
 enum
 {
-    SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_FROM_SHRINE_OF_THE_SEA_GOD_EXTERIOR   = 1,
-    SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_FROM_SHRINE_OF_THE_SEA_GOD_CROSSROADS = 2,
+    SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_FROM_SHRINE_OF_THE_SEA_GOD_EXTERIOR =
+        1,
+    SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_FROM_SHRINE_OF_THE_SEA_GOD_CROSSROADS =
+        2,
 };
 
 // SceneIdShrineOfTheSeaGodBrokenBridges's exits.
 enum
 {
-    SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_TO_SHRINE_OF_THE_SEA_GOD_EXTERIOR   = 1,
-    SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_TO_SHRINE_OF_THE_SEA_GOD_CROSSROADS = 2,
+    SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_TO_SHRINE_OF_THE_SEA_GOD_EXTERIOR = 1,
+    SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES_TO_SHRINE_OF_THE_SEA_GOD_CROSSROADS =
+        2,
 };
 
 // SceneIdShrineOfTheSeaGodIsland's entrances.
@@ -724,8 +780,9 @@ enum
 // SceneIdShrineOfTheSeaGodLadders's entrances.
 enum
 {
-    SHRINE_OF_THE_SEA_GOD_LADDERS_FROM_SHRINE_OF_THE_SEA_GOD_STATUE_NORTH     = 40,
-    SHRINE_OF_THE_SEA_GOD_LADDERS_FROM_SHRINE_OF_THE_SEA_GOD_RIGHT_PRONG_EAST = 41,
+    SHRINE_OF_THE_SEA_GOD_LADDERS_FROM_SHRINE_OF_THE_SEA_GOD_STATUE_NORTH = 40,
+    SHRINE_OF_THE_SEA_GOD_LADDERS_FROM_SHRINE_OF_THE_SEA_GOD_RIGHT_PRONG_EAST =
+        41,
 };
 
 // SceneIdShrineOfTheSeaGodLadders's exits.
@@ -738,7 +795,8 @@ enum
 // SceneIdShrineOfTheSeaGodRightProng's entrances.
 enum
 {
-    SHRINE_OF_THE_SEA_GOD_RIGHT_PRONG_FROM_SHRINE_OF_THE_SEA_GOD_LADDERS_WEST = 40,
+    SHRINE_OF_THE_SEA_GOD_RIGHT_PRONG_FROM_SHRINE_OF_THE_SEA_GOD_LADDERS_WEST =
+        40,
 };
 
 // SceneIdShrineOfTheSeaGodRightProng's exits.
@@ -1010,9 +1068,11 @@ enum
 // SceneIdLemurianShipTiller's entrances.
 enum
 {
-    // Once the ship has sailed to its berth (WORLD_MAP_SAIL_TO_DECK): the party talks over where to
-    // sail, until Kraden calls "To the open sea, Felix!" (scLemurianShipDeckTakeTheTiller).
-    LEMURIAN_SHIP_TILLER_TALK                    = 10,
+    LEMURIAN_SHIP_TILLER_TALK = 10, // Once the ship has sailed to its berth
+                                    // (WORLD_MAP_SAIL_TO_DECK): the party talks
+                                    // over where to sail, until Kraden calls
+                                    // "To the open sea, Felix!"
+                                    // (scLemurianShipDeckTakeTheTiller).
     LEMURIAN_SHIP_TILLER_FROM_SEA_OF_TIME_SWIRLS = 20,
 };
 
@@ -1021,8 +1081,9 @@ enum
 {
     LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_A          = 1,
     LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_B          = 2,
-    // At the end of that talk, with the ship free to sail.
-    LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_AFTER_TALK = 10,
+    LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_AFTER_TALK = 10, // At the end of that
+                                                       // talk, with the ship
+                                                       // free to sail.
 };
 
 // SceneIdLemurianShipMainDeck's entrances.
@@ -1623,8 +1684,10 @@ enum
 enum
 {
     YAMPI_DESERT_SCORPION_PIT_FROM_YAMPI_DESERT_KING_SCORPION = 1,
-    // Where the party lands after the King Scorpion's battle.
-    YAMPI_DESERT_SCORPION_PIT_AFTER_KING_SCORPION_BATTLE      = 2,
+    YAMPI_DESERT_SCORPION_PIT_AFTER_KING_SCORPION_BATTLE =
+        2, // Where the party
+           // lands after the King
+           // Scorpion's battle.
 };
 
 // SceneIdYampiDesertScorpionPit's exits.
@@ -1987,10 +2050,10 @@ enum
 // SceneIdAlhafraManor's entrances.
 enum
 {
-    ALHAFRA_MANOR_FROM_ALHAFRA        = 1,
-    // Back from the view of Air's Rock on the World Map, beside the man who showed it
-    // (world_map.c's scWorldMapShowAirsRockFromAlhafra).
-    ALHAFRA_MANOR_FROM_WORLD_MAP_VIEW = 80,
+    ALHAFRA_MANOR_FROM_ALHAFRA = 1,
+    ALHAFRA_MANOR_FROM_WORLD_MAP_VIEW =
+        80, // Back from the view of Air's Rock on the World Map, beside the man
+            // who showed it (world_map.c's scWorldMapShowAirsRockFromAlhafra).
 };
 
 // SceneIdAlhafraManor's exits.
@@ -2303,9 +2366,10 @@ enum
     KIBOMBO_CEREMONY_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_WEST_B = 10,
 };
 
-// SceneIdKibomboStatueGroundsCeremony's entrances. From 10 on they are the steps of the offering to
-// the Great Gabomba, which cuts between the grounds, the statue's eyes room and its face: each
-// plays its step on arrival (scKibomboInitStatueGroundsCeremony), and none is a door.
+// SceneIdKibomboStatueGroundsCeremony's entrances. From 10 on they are the
+// steps of the offering to the Great Gabomba, which cuts between the grounds,
+// the statue's eyes room and its face: each plays its step on arrival
+// (scKibomboInitStatueGroundsCeremony), and none is a door.
 enum
 {
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_KIBOMBO_CEREMONY_EAST             = 1,
@@ -2313,20 +2377,96 @@ enum
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_ENTRANCE           = 3,
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_CHAMBER_IDOL_SOUTH = 4,
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_KIBOMBO_CEREMONY_WEST_B           = 5,
-    // After the first look at the face: Akafubu presents the Black Crystal to the Great Gabomba.
-    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_A       = 10,
-    // After the charges stick in the broken channel: the statue stays silent.
-    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_B       = 11,
-    // After Kraden sees how the statue works: Akafubu feels the witch doctor's power.
-    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_SOUTH         = 12,
-    // The mended channel's offering when no charge reaches the statue: still nothing.
-    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_CHAMBER_IDOL_NORTH = 13,
-    // When the blue charge arrives first: the Great Gabomba has seen the jewel.
-    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_D       = 14,
-    // When the red charge arrives first: its eyes flash and embers rise from its fire.
-    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_E       = 15,
-    // When both charges arrive together, after the face's eyes open: its tongue takes the gift.
-    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_FACE_EAST_A        = 16,
+    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_A =
+        10, // After
+            // the
+            // first
+            // look
+            // at
+            // the
+            // face:
+            // Akafubu
+            // presents
+            // the
+            // Black
+            // Crystal
+            // to
+            // the
+            // Great
+            // Gabomba.
+    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_B =
+        11, // After
+            // the
+            // charges
+            // stick
+            // in
+            // the
+            // broken
+            // channel:
+            // the
+            // statue
+            // stays
+            // silent.
+    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_SOUTH =
+        12, // After
+            // Kraden
+            // sees
+            // how
+            // the
+            // statue
+            // works:
+            // Akafubu
+            // feels
+            // the
+            // witch
+            // doctor's
+            // power.
+    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_CHAMBER_IDOL_NORTH =
+        13, // The
+            // mended
+            // channel's
+            // offering
+            // when
+            // no
+            // charge
+            // reaches
+            // the
+            // statue:
+            // still
+            // nothing.
+    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_D =
+        14, // When
+            // the
+            // blue
+            // charge
+            // arrives
+            // first:
+            // the
+            // Great
+            // Gabomba
+            // has
+            // seen
+            // the
+            // jewel.
+    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_E =
+        15, // When
+            // the
+            // red
+            // charge
+            // arrives
+            // first:
+            // its
+            // eyes
+            // flash
+            // and
+            // embers
+            // rise
+            // from
+            // its
+            // fire.
+    KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_FACE_EAST_A =
+        16, // When both charges arrive together, after the face's eyes open:
+            // its tongue takes the gift.
 };
 
 // SceneIdKibomboStatueGroundsCeremony's exits.
@@ -2337,15 +2477,60 @@ enum
     KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_ENTRANCE           = 3,
     KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_CHAMBER_IDOL_SOUTH = 4,
     KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_KIBOMBO_CEREMONY_WEST_B           = 5,
-    // The offering's steps back into the statue, none of them a door. Once the Black Crystal is
-    // presented: the party watches the charges stick.
-    KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_NORTH_A       = 10,
-    // Once the statue stays silent: Kraden sees how it works.
-    KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_NORTH_B       = 11,
-    // Back to the eyes room, by its door from the idol's chamber, after any other step.
-    KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_SOUTH         = 12,
-    // Once the gift is taken: into the idol's chamber, where Piers asks where the orb went.
-    KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_CHAMBER_IDOL_NORTH = 13,
+    KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_NORTH_A =
+        10, // The
+            // offering's
+            // steps
+            // back
+            // into
+            // the
+            // statue,
+            // none
+            // of
+            // them
+            // a
+            // door.
+            // Once
+            // the
+            // Black
+            // Crystal
+            // is
+            // presented:
+            // the
+            // party
+            // watches
+            // the
+            // charges
+            // stick.
+    KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_NORTH_B =
+        11, // Once
+            // the
+            // statue
+            // stays
+            // silent:
+            // Kraden
+            // sees
+            // how
+            // it
+            // works.
+    KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_SOUTH =
+        12, // Back
+            // to the
+            // eyes
+            // room,
+            // by its
+            // door
+            // from
+            // the
+            // idol's
+            // chamber,
+            // after
+            // any
+            // other
+            // step.
+    KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_CHAMBER_IDOL_NORTH =
+        13, // Once the gift is taken: into the idol's chamber, where Piers asks
+            // where the orb went.
 };
 
 // SceneIdGabombaStatueCorridors's entrances.
@@ -2461,34 +2646,67 @@ enum
 // SceneIdGabombaStatueEyes's entrances.
 enum
 {
-    GABOMBA_STATUE_EYES_FROM_GABOMBA_STATUE_CHAMBER_IDOL_EAST          = 1,
-    // The offering's steps, played on arrival (scGabombaStatueWatchTheChargesStick, then
-    // scGabombaStatueSeeHowItWorks); neither is a door.
-    GABOMBA_STATUE_EYES_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_A   = 2,
+    GABOMBA_STATUE_EYES_FROM_GABOMBA_STATUE_CHAMBER_IDOL_EAST = 1,
+    GABOMBA_STATUE_EYES_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_A =
+        2, // The
+           // offering's
+           // steps,
+           // played
+           // on
+           // arrival
+           // (scGabombaStatueWatchTheChargesStick,
+           // then
+           // scGabombaStatueSeeHowItWorks);
+           // neither
+           // is
+           // a
+           // door.
     GABOMBA_STATUE_EYES_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_A = 3,
 };
 
 // SceneIdGabombaStatueEyes's exits.
 enum
 {
-    GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_CHAMBER_IDOL_EAST          = 1,
-    // From 10 on, the offering's steps out of the eyes room, none of them a door. This one's row
-    // leads where 17's does, to the face as it answers; no script here requests it by name.
-    GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_A_A              = 10,
-    // Once Akafubu calls "Focus your energies!": the first look at the Great Gabomba's face.
-    GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_B                = 11,
-    // Once the charges stick in the broken channel.
-    GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_B = 12,
-    // Once the party agrees to mend the channel.
-    GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_SOUTH     = 13,
-    // The mended channel's offering (scGabombaStatueHearTheOffering), by how the two charges
-    // reach the statue: neither, the blue first, the red first, or both together.
-    GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_C   = 14,
-    GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_D   = 15,
-    GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_E   = 16,
-    GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_A_B              = 17,
-    // Once the party has told Akafubu how it mended the channel.
-    GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_CHAMBER_IDOL_WEST          = 18,
+    GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_CHAMBER_IDOL_EAST = 1,
+    GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_A_A =
+        10, // From 10 on, the
+            // offering's steps out
+            // of the eyes room,
+            // none of them a door.
+            // This one's row leads
+            // where 17's does, to
+            // the face as it
+            // answers; no script
+            // here requests it by
+            // name.
+    GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_B = 11, // Once Akafubu
+                                                            // calls "Focus your
+                                                            // energies!": the
+                                                            // first look at the
+                                                            // Great Gabomba's
+                                                            // face.
+    GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_B =
+        12,                                                 // Once
+                                                            // the
+                                                            // charges
+                                                            // stick
+                                                            // in
+                                                            // the
+                                                            // broken
+                                                            // channel.
+    GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_SOUTH =
+        13, // Once the party agrees to mend the channel.
+    // The mended channel's offering (scGabombaStatueHearTheOffering), by how
+    // the two charges reach the statue: neither, the blue first, the red first,
+    // or both together.
+    GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_C = 14,
+    GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_D = 15,
+    GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_E = 16,
+    GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_A_B            = 17,
+    GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_CHAMBER_IDOL_WEST =
+        18, // Once the party has
+            // told Akafubu how it
+            // mended the channel.
 };
 
 // SceneIdGabombaStatueChamberLift's entrances.
@@ -2534,9 +2752,10 @@ enum
     GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR_TO_KIBOMBO_HOUSES                = 3,
 };
 
-// SceneIdGabombaStatueFace's entrances: the close views of the Great Gabomba's face during the
-// offering, A as it answers (scKibomboStatueFlashes) and B the first look (scKibomboGazeAtStatue).
-// Each leaves by its exit of the same letter, back to the grounds' next step.
+// SceneIdGabombaStatueFace's entrances: the close views of the Great Gabomba's
+// face during the offering, A as it answers (scKibomboStatueFlashes) and B the
+// first look (scKibomboGazeAtStatue). Each leaves by its exit of the same
+// letter, back to the grounds' next step.
 enum
 {
     GABOMBA_STATUE_FACE_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_EAST_A = 10,
@@ -3875,9 +4094,12 @@ enum
 {
     SEA_OF_TIME_SWIRLS_TO_WORLD_MAP            = 1,
     SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_POSEIDON = 2,
-    // Unused: no cue or script of the great sea requests it. Back to the sea's own start, where the
-    // ship sails in from the world map.
-    SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_SWIRLS   = 3,
+    SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_SWIRLS   = 3, // Unused: no cue or script
+                                                    // of the great sea requests
+                                                    // it. Back to the sea's own
+                                                    // start, where the ship
+                                                    // sails in from the world
+                                                    // map.
     SEA_OF_TIME_SWIRLS_TO_LEMURIAN_SHIP_TILLER = 4,
 };
 
@@ -4394,13 +4616,16 @@ enum
 // SceneIdMagmaRockInsideFury's entrances.
 enum
 {
-    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_UPPER_PASSAGES              = 1,
-    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHWEST   = 3,
-    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHEAST_A = 4,
-    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHEAST_B = 5,
-    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST        = 7,
-    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST   = 10,
-    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTH       = 11,
+    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_UPPER_PASSAGES            = 1,
+    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHWEST = 3,
+    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHEAST_A =
+        4,
+    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHEAST_B =
+        5,
+    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST = 7,
+    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST =
+        10,
+    MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTH = 11,
 };
 
 // SceneIdMagmaRockInsideFury's exits.
@@ -4411,46 +4636,58 @@ enum
     MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHEAST_A = 4,
     MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHEAST_B = 5,
     MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST        = 7,
-    MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST   = 10,
-    MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTH       = 11,
+    MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST = 10,
+    MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTH     = 11,
 };
 
 // SceneIdMagmaRockInsideCrackedPillars's entrances.
 enum
 {
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_NORTHWEST        = 1,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_NORTHEAST_A      = 2,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_NORTHEAST_B      = 3,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_WEST             = 4,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_SOUTHWEST        = 5,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_SOUTH            = 6,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTH     = 7,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_CHAINS_EAST_A         = 8,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_CHAINS_EAST_B         = 9,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_CHAINS_WEST           = 10,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_WEST      = 11,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST = 12,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_A    = 13,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_B    = 14,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_NORTHWEST = 1,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_NORTHEAST_A =
+        2,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_NORTHEAST_B =
+        3,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_WEST      = 4,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_SOUTHWEST = 5,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_SOUTH     = 6,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTH =
+        7,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_CHAINS_EAST_A = 8,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_CHAINS_EAST_B = 9,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_CHAINS_WEST   = 10,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_WEST =
+        11,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST =
+        12,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_A =
+        13,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_B =
+        14,
 };
 
 // SceneIdMagmaRockInsideCrackedPillars's exits.
 enum
 {
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_NORTHWEST        = 1,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_NORTHEAST_A      = 2,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_NORTHEAST_B      = 3,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_WEST             = 4,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_SOUTHWEST        = 5,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_SOUTH            = 6,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTH     = 7,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST_A         = 8,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST_B         = 9,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_WEST           = 10,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_WEST      = 11,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST = 12,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_A    = 13,
-    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_B    = 14,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_NORTHWEST   = 1,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_NORTHEAST_A = 2,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_NORTHEAST_B = 3,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_WEST        = 4,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_SOUTHWEST   = 5,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_SOUTH       = 6,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTH =
+        7,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST_A = 8,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST_B = 9,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_WEST   = 10,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_WEST =
+        11,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST =
+        12,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_A =
+        13,
+    MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_B =
+        14,
 };
 
 // SceneIdMagmaRockInsideChains's entrances.
@@ -4478,29 +4715,38 @@ enum
 // SceneIdMagmaRockInsideLowerRooms's entrances.
 enum
 {
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST      = 1,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST = 2,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CHAINS_NORTHWEST          = 3,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CHAINS_EAST               = 4,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A    = 5,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B    = 6,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH     = 7,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CHAINS_SOUTH              = 11,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_EMBER_STONE               = 15,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST =
+        1,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST =
+        2,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CHAINS_NORTHWEST = 3,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CHAINS_EAST      = 4,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A =
+        5,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B =
+        6,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH =
+        7,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CHAINS_SOUTH = 11,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_EMBER_STONE  = 15,
 };
 
 // SceneIdMagmaRockInsideLowerRooms's exits.
 enum
 {
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST      = 1,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST = 2,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_NORTHWEST          = 3,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST               = 4,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A    = 5,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B    = 6,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH     = 7,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_SOUTH              = 11,
-    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_EMBER_STONE               = 15,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST = 1,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST =
+        2,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_NORTHWEST = 3,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST      = 4,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A =
+        5,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B =
+        6,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH =
+        7,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_SOUTH = 11,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_EMBER_STONE  = 15,
 };
 
 // SceneIdMagmaRockInsideEmberStone's entrances.
@@ -4897,29 +5143,33 @@ enum
 // SceneIdJupiterLighthouseBasement's entrances.
 enum
 {
-    JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE = 1,
-    JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_ENTRANCE                = 4,
-    JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_GROUND_FLOOR            = 6,
+    JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE =
+        1,
+    JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_ENTRANCE     = 4,
+    JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_GROUND_FLOOR = 6,
 };
 
 // SceneIdJupiterLighthouseBasement's exits.
 enum
 {
-    JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE = 1,
-    JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_ENTRANCE                = 4,
-    JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_GROUND_FLOOR            = 6,
+    JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE =
+        1,
+    JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_ENTRANCE     = 4,
+    JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_GROUND_FLOOR = 6,
 };
 
 // SceneIdJupiterLighthouseBasementPsynergyStone's entrances.
 enum
 {
-    JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_FROM_JUPITER_LIGHTHOUSE_BASEMENT = 1,
+    JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_FROM_JUPITER_LIGHTHOUSE_BASEMENT =
+        1,
 };
 
 // SceneIdJupiterLighthouseBasementPsynergyStone's exits.
 enum
 {
-    JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_TO_JUPITER_LIGHTHOUSE_BASEMENT = 1,
+    JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_TO_JUPITER_LIGHTHOUSE_BASEMENT =
+        1,
 };
 
 // SceneIdJupiterLighthouseGroundFloor's entrances.
@@ -4943,91 +5193,125 @@ enum
 // SceneIdJupiterLighthouseCentralRoom's entrances.
 enum
 {
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_GROUND_FLOOR           = 1,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH_A     = 6,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH_B     = 7,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST   = 8,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST_A = 9,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST_B = 10,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTH       = 11,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_GROUND_FLOOR = 1,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH_A =
+        6,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH_B =
+        7,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST =
+        8,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST_A =
+        9,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST_B =
+        10,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTH =
+        11,
 };
 
 // SceneIdJupiterLighthouseCentralRoom's exits.
 enum
 {
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_GROUND_FLOOR           = 1,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH_A     = 6,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH_B     = 7,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST   = 8,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST_A = 9,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST_B = 10,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTH       = 11,
-    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS           = 12,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_GROUND_FLOOR = 1,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH_A =
+        6,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH_B =
+        7,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST =
+        8,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST_A =
+        9,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST_B =
+        10,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTH = 11,
+    JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS     = 12,
 };
 
 // SceneIdJupiterLighthouseSideHalls's entrances.
 enum
 {
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_TERRACES_NORTH           = 1,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_NORTH       = 2,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_TERRACES_SOUTHWEST       = 3,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_TERRACES_SOUTHEAST       = 4,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_NORTH_A     = 6,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_NORTH_B     = 7,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTHWEST   = 8,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTHEAST_A = 9,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTHEAST_B = 10,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTH       = 11,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_SOUTHWEST   = 12,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_SOUTHEAST   = 13,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_TERRACES_NORTH = 1,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_NORTH =
+        2,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_TERRACES_SOUTHWEST =
+        3,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_TERRACES_SOUTHEAST =
+        4,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_NORTH_A =
+        6,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_NORTH_B =
+        7,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTHWEST =
+        8,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTHEAST_A =
+        9,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTHEAST_B =
+        10,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTH =
+        11,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_SOUTHWEST =
+        12,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_SOUTHEAST =
+        13,
 };
 
 // SceneIdJupiterLighthouseSideHalls's exits.
 enum
 {
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_TERRACES_NORTH           = 1,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS_NORTH       = 2,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_TERRACES_SOUTHWEST       = 3,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_TERRACES_SOUTHEAST       = 4,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_NORTH_A     = 6,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_NORTH_B     = 7,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTHWEST   = 8,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTHEAST_A = 9,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTHEAST_B = 10,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTH       = 11,
-    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS_SOUTHWEST   = 12,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_TERRACES_NORTH     = 1,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS_NORTH = 2,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_TERRACES_SOUTHWEST = 3,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_TERRACES_SOUTHEAST = 4,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_NORTH_A =
+        6,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_NORTH_B =
+        7,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTHWEST =
+        8,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTHEAST_A =
+        9,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTHEAST_B =
+        10,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_SOUTH = 11,
+    JUPITER_LIGHTHOUSE_SIDE_HALLS_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS_SOUTHWEST =
+        12,
 };
 
 // SceneIdJupiterLighthouseLockedDoors's entrances.
 enum
 {
-    JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL           = 1,
-    JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH     = 2,
-    JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_TERRACES_WEST        = 9,
-    JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_TERRACES_EAST        = 10,
-    JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM         = 11,
-    JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST = 12,
+    JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL = 1,
+    JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH =
+        2,
+    JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_TERRACES_WEST = 9,
+    JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_TERRACES_EAST = 10,
+    JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM  = 11,
+    JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST =
+        12,
 };
 
 // SceneIdJupiterLighthouseLockedDoors's exits.
 enum
 {
-    JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_UPPER_HALL           = 1,
-    JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH     = 2,
-    JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_TERRACES_WEST        = 9,
-    JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_TERRACES_EAST        = 10,
-    JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST = 12,
-    JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST = 13,
+    JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_UPPER_HALL       = 1,
+    JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH = 2,
+    JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_TERRACES_WEST    = 9,
+    JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_TERRACES_EAST    = 10,
+    JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST =
+        12,
+    JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST =
+        13,
 };
 
 // SceneIdJupiterLighthouseUpperHall's entrances.
 enum
 {
-    JUPITER_LIGHTHOUSE_UPPER_HALL_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS       = 1,
-    JUPITER_LIGHTHOUSE_UPPER_HALL_FROM_JUPITER_LIGHTHOUSE_TERRACES_WEST      = 5,
-    JUPITER_LIGHTHOUSE_UPPER_HALL_FROM_JUPITER_LIGHTHOUSE_TERRACES_EAST      = 6,
-    JUPITER_LIGHTHOUSE_UPPER_HALL_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST = 9,
-    JUPITER_LIGHTHOUSE_UPPER_HALL_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_EAST = 10,
+    JUPITER_LIGHTHOUSE_UPPER_HALL_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS  = 1,
+    JUPITER_LIGHTHOUSE_UPPER_HALL_FROM_JUPITER_LIGHTHOUSE_TERRACES_WEST = 5,
+    JUPITER_LIGHTHOUSE_UPPER_HALL_FROM_JUPITER_LIGHTHOUSE_TERRACES_EAST = 6,
+    JUPITER_LIGHTHOUSE_UPPER_HALL_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST =
+        9,
+    JUPITER_LIGHTHOUSE_UPPER_HALL_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_EAST =
+        10,
 };
 
 // SceneIdJupiterLighthouseUpperHall's exits.
@@ -5043,83 +5327,98 @@ enum
 // SceneIdJupiterLighthouseCrackedFloor's entrances.
 enum
 {
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_AERIE_SOUTHEAST        = 1,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_AERIE_EAST             = 2,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_AERIE_WEST             = 3,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_SOUTH = 8,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_WEST        = 9,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST        = 10,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_AERIE_SOUTHEAST =
+        1,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_AERIE_EAST = 2,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_AERIE_WEST = 3,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_SOUTH =
+        8,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_WEST =
+        9,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST =
+        10,
 };
 
 // SceneIdJupiterLighthouseCrackedFloor's exits.
 enum
 {
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_SOUTHEAST        = 1,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_EAST             = 2,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_WEST             = 3,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_SOUTH = 8,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_UPPER_HALL_WEST        = 9,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST        = 10,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_NORTH = 14,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_BEACON_A         = 21,
-    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_BEACON_B         = 22,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_SOUTHEAST = 1,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_EAST      = 2,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_WEST      = 3,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_SOUTH =
+        8,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_UPPER_HALL_WEST = 9,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST = 10,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_NORTH =
+        14,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_BEACON_A = 21,
+    JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_BEACON_B = 22,
 };
 
 // SceneIdJupiterLighthouseRightTowerLower's entrances.
 enum
 {
-    JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER = 1,
-    JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_TERRACES          = 8,
+    JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER =
+        1,
+    JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_TERRACES = 8,
 };
 
 // SceneIdJupiterLighthouseRightTowerLower's exits.
 enum
 {
-    JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER = 1,
-    JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_TERRACES          = 8,
+    JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER =
+        1,
+    JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_TERRACES = 8,
 };
 
 // SceneIdJupiterLighthouseLeftTowerLower's entrances.
 enum
 {
-    JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_TERRACES            = 7,
-    JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_SOUTH = 8,
-    JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_NORTH = 14,
+    JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_TERRACES = 7,
+    JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_SOUTH =
+        8,
+    JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_NORTH =
+        14,
 };
 
 // SceneIdJupiterLighthouseLeftTowerLower's exits.
 enum
 {
-    JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_TERRACES            = 7,
-    JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_SOUTH = 8,
+    JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_TERRACES = 7,
+    JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_SOUTH =
+        8,
 };
 
 // SceneIdJupiterLighthouseRightTowerUpper's entrances.
 enum
 {
-    JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_FROM_JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER = 1,
-    JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_FROM_JUPITER_LIGHTHOUSE_AERIE             = 4,
+    JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_FROM_JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER =
+        1,
+    JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_FROM_JUPITER_LIGHTHOUSE_AERIE = 4,
 };
 
 // SceneIdJupiterLighthouseRightTowerUpper's exits.
 enum
 {
-    JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER = 1,
-    JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_TO_JUPITER_LIGHTHOUSE_AERIE             = 4,
+    JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER =
+        1,
+    JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_TO_JUPITER_LIGHTHOUSE_AERIE = 4,
 };
 
 // SceneIdJupiterLighthouseTerraces's entrances.
 enum
 {
-    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH     = 1,
-    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST = 3,
-    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST = 4,
-    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_WEST      = 5,
-    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST      = 6,
-    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER     = 7,
-    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER    = 8,
-    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_WEST    = 9,
-    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_EAST    = 10,
+    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH = 1,
+    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST =
+        3,
+    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST =
+        4,
+    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_WEST   = 5,
+    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST   = 6,
+    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER  = 7,
+    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER = 8,
+    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_WEST = 9,
+    JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_EAST = 10,
 };
 
 // SceneIdJupiterLighthouseTerraces's exits.
@@ -5139,10 +5438,11 @@ enum
 // SceneIdJupiterLighthouseAerie's entrances.
 enum
 {
-    JUPITER_LIGHTHOUSE_AERIE_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_SOUTHEAST = 1,
-    JUPITER_LIGHTHOUSE_AERIE_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_EAST      = 2,
-    JUPITER_LIGHTHOUSE_AERIE_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST      = 3,
-    JUPITER_LIGHTHOUSE_AERIE_FROM_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER       = 4,
+    JUPITER_LIGHTHOUSE_AERIE_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_SOUTHEAST =
+        1,
+    JUPITER_LIGHTHOUSE_AERIE_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_EAST = 2,
+    JUPITER_LIGHTHOUSE_AERIE_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST = 3,
+    JUPITER_LIGHTHOUSE_AERIE_FROM_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER  = 4,
 };
 
 // SceneIdJupiterLighthouseAerie's exits.
@@ -5159,19 +5459,22 @@ enum
 {
     JUPITER_LIGHTHOUSE_AERIE_BEACON_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_A = 1,
     JUPITER_LIGHTHOUSE_AERIE_BEACON_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_B = 2,
-    // From the World Map's view of the lit beacon: Karst and Agatio turn on Felix and Piers.
-    JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT                              = 9,
+    JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT = 9, // From the World Map's view
+                                                    // of the lit beacon: Karst
+                                                    // and Agatio turn on Felix
+                                                    // and Piers.
 };
 
 // SceneIdJupiterLighthouseAerieBeacon's exits.
 enum
 {
-    JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ENTRANCE          = 1,
-    JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_WORLD_MAP                            = 2,
-    JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_A   = 11,
-    JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_B   = 12,
-    JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_C   = 13,
-    JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER = 14,
+    JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ENTRANCE        = 1,
+    JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_WORLD_MAP                          = 2,
+    JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_A = 11,
+    JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_B = 12,
+    JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_C = 13,
+    JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER =
+        14,
 };
 
 // SceneIdLoho's entrances.
@@ -5314,8 +5617,10 @@ enum
     PROX_HOUSES_FROM_PROX_SOUTHWEST        = 8,
     PROX_HOUSES_FROM_PROX_CAVE_HOMES_SOUTH = 9,
     PROX_HOUSES_FROM_PROX_EAST_A           = 10,
-    // Once the Mars beacon is lit: Puelle and the elder thank Felix, Isaac and Kraden for it.
-    PROX_HOUSES_FROM_MARS_LIGHTHOUSE_AERIE = 20,
+    PROX_HOUSES_FROM_MARS_LIGHTHOUSE_AERIE = 20, // Once the Mars beacon is lit:
+                                                 // Puelle and the elder thank
+                                                 // Felix, Isaac and Kraden for
+                                                 // it.
 };
 
 // SceneIdProxHouses's exits.
@@ -5562,8 +5867,11 @@ enum
     MARS_LIGHTHOUSE_STAR_ROOM_FROM_MARS_LIGHTHOUSE_DRAGON_FACE_EAST        = 9,
     MARS_LIGHTHOUSE_STAR_ROOM_FROM_MARS_LIGHTHOUSE_DRAGON_FACE_WEST        = 10,
     MARS_LIGHTHOUSE_STAR_ROOM_FROM_MARS_LIGHTHOUSE_CRACKED_ICE_NORTHWEST_B = 11,
-    // Where the battle with the Flame Dragons returns the party.
-    MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE                   = 20,
+    MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE =
+        20, // Where the battle
+            // with the Flame
+            // Dragons returns the
+            // party.
 };
 
 // SceneIdMarsLighthouseStarRoom's exits.
@@ -5730,21 +6038,32 @@ enum
 // SceneIdMarsLighthouseAerie's entrances.
 enum
 {
-    MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_HALL      = 1,
-    // At the beacon, from the fallen Doom Dragon: Jenna's parents and Kyle lie dying.
-    MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE     = 3,
-    // Back from Imil once the beacon is lit: the Golden Sun begins to rise.
-    MARS_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EAST_B = 5,
+    MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_HALL  = 1,
+    MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE = 3, // At the beacon, from
+                                                          // the fallen Doom
+                                                          // Dragon: Jenna's
+                                                          // parents and Kyle
+                                                          // lie dying.
+    MARS_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EAST_B =
+        5,                                                // Back from Imil once
+                                                          // the beacon is lit:
+                                                          // the Golden Sun
+                                                          // begins to rise.
 };
 
 // SceneIdMarsLighthouseAerie's exits.
 enum
 {
-    MARS_LIGHTHOUSE_AERIE_TO_MARS_LIGHTHOUSE_HALL      = 1,
-    // Once the Mars Star lights the beacon: to Imil, where two children hear the party's voices.
-    MARS_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EAST_A = 3,
-    // Once the Golden Sun begins to rise: to Prox, where the elder thanks the party.
-    MARS_LIGHTHOUSE_AERIE_TO_PROX_HOUSES               = 4,
+    MARS_LIGHTHOUSE_AERIE_TO_MARS_LIGHTHOUSE_HALL = 1,
+    MARS_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EAST_A =
+        3,                                    // Once the Mars Star
+                                              // lights the beacon:
+                                              // to Imil, where two
+                                              // children hear the
+                                              // party's voices.
+    MARS_LIGHTHOUSE_AERIE_TO_PROX_HOUSES = 4, // Once the Golden Sun begins to
+                                              // rise: to Prox, where the elder
+                                              // thanks the party.
 };
 
 // SceneIdTreasureIsleEntrance's entrances.
@@ -5824,8 +6143,9 @@ enum
 {
     ANEMOS_INNER_SANCTUM_GATE_FROM_ANEMOS_INNER_SANCTUM_DULLAHAN     = 1,
     ANEMOS_INNER_SANCTUM_GATE_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES = 2,
-    // Where Teleport from Contigo's circle lands (scContigoTeleportOut).
-    ANEMOS_INNER_SANCTUM_GATE_FROM_CONTIGO                           = 99,
+    ANEMOS_INNER_SANCTUM_GATE_FROM_CONTIGO = 99, // Where Teleport from
+                                                 // Contigo's circle lands
+                                                 // (scContigoTeleportOut).
 };
 
 // SceneIdAnemosInnerSanctumGate's exits.
@@ -5839,95 +6159,136 @@ enum
 // SceneIdAnemosInnerSanctumElevator's entrances.
 enum
 {
-    ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER                = 4,
-    ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHWEST = 6,
-    ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_WEST      = 8,
-    ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST      = 16,
+    ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER = 4,
+    ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHWEST =
+        6,
+    ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_WEST =
+        8,
+    ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST =
+        16,
 };
 
 // SceneIdAnemosInnerSanctumElevator's exits.
 enum
 {
-    ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_BOULDER                = 4,
-    ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHWEST = 6,
-    ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_WEST      = 8,
-    ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST      = 16,
+    ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_BOULDER = 4,
+    ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHWEST =
+        6,
+    ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_WEST = 8,
+    ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST =
+        16,
 };
 
 // SceneIdAnemosInnerSanctumBoulder's entrances.
 enum
 {
-    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHEAST = 2,
-    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_SOUTHWEST  = 6,
-    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTH     = 7,
-    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR                = 8,
-    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHWEST = 9,
-    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST  = 12,
-    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST       = 16,
+    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHEAST =
+        2,
+    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_SOUTHWEST =
+        6,
+    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTH =
+        7,
+    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR = 8,
+    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHWEST =
+        9,
+    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST =
+        12,
+    ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST =
+        16,
 };
 
 // SceneIdAnemosInnerSanctumBoulder's exits.
 enum
 {
-    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHEAST = 2,
-    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_SOUTHWEST  = 6,
-    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTH     = 7,
-    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_ELEVATOR                = 8,
-    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHWEST = 9,
-    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST  = 12,
-    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST       = 16,
+    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHEAST =
+        2,
+    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_SOUTHWEST =
+        6,
+    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTH =
+        7,
+    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_ELEVATOR = 8,
+    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHWEST =
+        9,
+    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST =
+        12,
+    ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST = 16,
 };
 
 // SceneIdAnemosInnerSanctumCrackedFloor's entrances.
 enum
 {
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTHWEST      = 1,
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTH          = 2,
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_DULLAHAN               = 5,
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST      = 6,
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHEAST      = 7,
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST = 10,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTHWEST =
+        1,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTH =
+        2,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_DULLAHAN = 5,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST =
+        6,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHEAST =
+        7,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST =
+        10,
 };
 
 // SceneIdAnemosInnerSanctumCrackedFloor's exits.
 enum
 {
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTHWEST      = 1,
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTH          = 2,
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_DULLAHAN               = 5,
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST      = 6,
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHEAST      = 7,
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST = 10,
-    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_SOUTHWEST = 13,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTHWEST =
+        1,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTH =
+        2,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_DULLAHAN = 5,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST =
+        6,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHEAST =
+        7,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST =
+        10,
+    ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_SOUTHWEST =
+        13,
 };
 
 // SceneIdAnemosInnerSanctumMimicStones's entrances.
 enum
 {
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST           = 1,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST      = 2,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_BOULDER_EAST            = 3,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTHEAST       = 4,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_EAST      = 5,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHEAST = 6,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHWEST       = 7,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_EAST           = 9,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_GATE                    = 10,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHWEST = 12,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST =
+        1,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST =
+        2,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_BOULDER_EAST =
+        3,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTHEAST =
+        4,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_EAST =
+        5,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHEAST =
+        6,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHWEST =
+        7,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_EAST =
+        9,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_GATE = 10,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHWEST =
+        12,
 };
 
 // SceneIdAnemosInnerSanctumMimicStones's exits.
 enum
 {
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST           = 1,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST      = 2,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_EAST            = 3,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTHEAST       = 4,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_EAST      = 5,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHEAST = 6,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHWEST       = 7,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_EAST           = 9,
-    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_GATE                    = 10,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST = 1,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST =
+        2,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_EAST = 3,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTHEAST =
+        4,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_EAST =
+        5,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHEAST =
+        6,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHWEST =
+        7,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_EAST = 9,
+    ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_GATE = 10,
 };
 
 // SceneIdAnemosInnerSanctumDullahan's entrances.
@@ -5950,8 +6311,9 @@ enum
     ANEMOS_INNER_SANCTUM_DULLAHAN_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR = 5,
 };
 
-// SceneIdMercuryLighthouse's entrances: only the ending's view of Imil as the Mars beacon is lit
-// (scMercuryLighthouseHearVoices), whose one exit leads back to Mars Lighthouse's aerie.
+// SceneIdMercuryLighthouse's entrances: only the ending's view of Imil as the
+// Mars beacon is lit (scMercuryLighthouseHearVoices), whose one exit leads back
+// to Mars Lighthouse's aerie.
 enum
 {
     MERCURY_LIGHTHOUSE_FROM_MARS_LIGHTHOUSE_AERIE_EAST_A = 2,

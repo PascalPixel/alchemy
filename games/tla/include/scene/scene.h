@@ -1,9 +1,9 @@
 #ifndef ALCHEMY_SCENE_SCENE_H
 #define ALCHEMY_SCENE_SCENE_H
 
-// What every scene includes: the headers of the field's coordinates, sprites and map grid, the
-// scenes' shared actors, effects and puzzles, and a few calls the overlays make through their
-// import rows.
+// What every scene includes: the headers of the field's coordinates, sprites
+// and map grid, the scenes' shared actors, effects and puzzles, and a few calls
+// the overlays make through their import rows.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -31,14 +31,15 @@ struct POSITION;
 struct VECTOR3;
 struct WINDOW;
 
-// Counts one more weird answer Felix gives (fdScriptCountAnswer, through the overlay's own import
-// row).
+// Counts one more weird answer Felix gives (fdScriptCountAnswer, through the
+// overlay's own import row).
 void               scEasternAlhafraShipCountAnswer();
 
-// The scene's cue of a kind for a target whose condition holds, or NULL (fdFindCue, through the
-// overlay's own import row).
+// The scene's cue of a kind for a target whose condition holds, or NULL
+// (fdFindCue, through the overlay's own import row).
 Sint32             scSceneCueFindActiveRecord(Sint32 kind, Sint32 target);
 
-// The map screen's third set of compressed tiles (graphics/world_map/storyc.png).
+// The map screen's third set of compressed tiles
+// (graphics/world_map/storyc.png).
 extern const Uint8 WorldMapPackedTilesC[];
 #endif

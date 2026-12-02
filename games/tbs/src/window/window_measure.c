@@ -1,21 +1,23 @@
-// Sizing windows to their text and fitting them on the screen. Part of window.c.
+// Sizing windows to their text and fitting them on the screen. Part of
+// window.c.
 
 // The pixels of a window's two border tiles, left and right.
 #define WINDOW_BORDER_WIDTH 16
-// The widest gap between characters that spreads a line across its window, in pixels, outside
-// Japanese.
+// The widest gap between characters that spreads a line across its window, in
+// pixels, outside Japanese.
 #define LINE_GAP_MAX        12
 
-// What a window adds to its text's size in pixels before it is cut to tiles: across, its border and
-// 3, so a width rounds up to the next tile only past 4 pixels into it; down, 15, so a height rounds
-// up and takes one tile more.
+// What a window adds to its text's size in pixels before it is cut to tiles:
+// across, its border and 3, so a width rounds up to the next tile only past 4
+// pixels into it; down, 15, so a height rounds up and takes one tile more.
 #define WINDOW_PAD_X        (WINDOW_BORDER_WIDTH + 3)
 #define WINDOW_PAD_Y        15
 
-// Sizes a window for the decoded text at entryIndex, as flags (WINDOW_FIT_) ask, and moves
-// (*windowX, *windowY) so the window fits on the screen; spacing receives each line's extra gap
-// between characters. In the Japanese and English releases, under Mind Read, a measured window is 2
-// tiles wider and kept off the screen's last column.
+// Sizes a window for the decoded text at entryIndex, as flags (WINDOW_FIT_)
+// ask, and moves (*windowX, *windowY) so the window fits on the screen; spacing
+// receives each line's extra gap between characters. In the Japanese and
+// English releases, under Mind Read, a measured window is 2 tiles wider and
+// kept off the screen's last column.
 void mnWindowFitOnScreen(Sint32  entryIndex,
                          Sint32 *windowX,
                          Sint32 *windowY,
@@ -45,9 +47,11 @@ void mnWindowFitOnScreen(Sint32  entryIndex,
     if (!(flags & WINDOW_FIT_GIVEN_SIZE))
     {
         if (flags & WINDOW_FIT_ALL_PAGES)
-            mnTextMeasureAllPages(entryIndex, windowWidth, windowHeight, spacing);
+            mnTextMeasureAllPages(
+                entryIndex, windowWidth, windowHeight, spacing);
         else
-            mnTextMeasureDecoded(entryIndex, windowWidth, windowHeight, spacing);
+            mnTextMeasureDecoded(
+                entryIndex, windowWidth, windowHeight, spacing);
     }
 
     if (*windowWidth == 0 && *windowHeight == 0)
@@ -67,7 +71,8 @@ void mnWindowFitOnScreen(Sint32  entryIndex,
 #endif
     }
 
-    // Slide the window back onto the screen, rightLimit columns by DISPLAY_TILE_HEIGHT rows.
+    // Slide the window back onto the screen, rightLimit columns by
+    // DISPLAY_TILE_HEIGHT rows.
     right = x + *windowWidth;
     if (right > rightLimit)
     {
@@ -109,11 +114,15 @@ void mnTextMeasureMessage(Sint32 msg, Sint32 *x, Sint32 *y)
 // Sizes and places a window for a message's first page.
 DEFINE_GET_RESOURCE_DIMENSIONS(mnTextGetMessageSize, 0)
 // Sizes and places a window for all of a message's pages.
-DEFINE_GET_RESOURCE_DIMENSIONS(mnTextGetMessageSizeAllPages, WINDOW_FIT_ALL_PAGES)
+DEFINE_GET_RESOURCE_DIMENSIONS(mnTextGetMessageSizeAllPages,
+                               WINDOW_FIT_ALL_PAGES)
 
-// Measures decoded text from entryIndex to its first page's end: returns the width of the longest
-// line and the height (TEXT_LINE_HEIGHT a line) in pixels.
-void mnTextMeasureDecoded(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeight, Uint16 *spacing)
+// Measures decoded text from entryIndex to its first page's end: returns the
+// width of the longest line and the height (TEXT_LINE_HEIGHT a line) in pixels.
+void mnTextMeasureDecoded(Sint32  entryIndex,
+                          Uint32 *outWidth,
+                          Uint32 *outHeight,
+                          Uint16 *spacing)
 {
     WIN_STATE *state;
     Uint32     lines;
@@ -171,12 +180,14 @@ void mnTextMeasureDecoded(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeight
                 }
                 else
                 {
-                    // Punctuation at the end of a line takes less room than its cell.
+                    // Punctuation at the end of a line takes less room than its
+                    // cell.
                     if (code == TEXT_JAPANESE_MIDDLE_DOT)
                         trailing = -1;
                     else if (code == '!')
                         trailing = -3;
-                    else if (code == TEXT_JAPANESE_FULL_STOP || code == TEXT_JAPANESE_COMMA)
+                    else if (code == TEXT_JAPANESE_FULL_STOP
+                             || code == TEXT_JAPANESE_COMMA)
                         trailing = -6;
                     else
                         trailing = 0;
@@ -184,7 +195,8 @@ void mnTextMeasureDecoded(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeight
                     if (code <= TEXT_LAST_FONT_CODE)
                         glyph = FontGlyphs[code - TEXT_SPACE].width;
                     style = state->outline;
-                    if (style == TEXT_STYLE_OUTLINED || style == TEXT_STYLE_SPIN)
+                    if (style == TEXT_STYLE_OUTLINED
+                        || style == TEXT_STYLE_SPIN)
                         glyph++;
                     lineWidth += glyph;
                 }
@@ -201,8 +213,8 @@ void mnTextMeasureDecoded(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeight
 #endif
                 goto done;
             case TEXT_NEWLINE:
-                // Outside Japanese, count is the line's spaces plus one, its words: the gap is
-                // spread over the spaces.
+                // Outside Japanese, count is the line's spaces plus one, its
+                // words: the gap is spread over the spaces.
 #if LANGUAGE != LANGUAGE_JAPANESE
                 count++;
 #else
@@ -220,8 +232,8 @@ void mnTextMeasureDecoded(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeight
                 break;
 #if PAGE_BREAK_RESETS_STYLE
             case TEXT_PAGE:
-                // The French, Spanish and Italian releases end the style at a page break, as their
-                // messages do (mnMessageType).
+                // The French, Spanish and Italian releases end the style at a
+                // page break, as their messages do (mnMessageType).
                 state->outline = TEXT_STYLE_PLAIN;
                 goto done;
 #endif
@@ -229,10 +241,12 @@ void mnTextMeasureDecoded(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeight
             case TEXT_ACTOR_NAME_START:
                 entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
                 // Skip the second operand too. Fall through.
-            case TEXT_COLOR:
-            case TEXT_LINE_SPACING:
+            case TEXT_COLOR           :
+            case TEXT_LINE_SPACING    :
             case TEXT_WINDOW_ANIMATION:
-            case TEXT_ACTOR_NAME      : entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK; break;
+            case TEXT_ACTOR_NAME:
+                entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
+                break;
             case TEXT_STYLE:
                 state->outline = state->textBuf[entryIndex];
                 entryIndex     = (entryIndex + 1) & TEXT_BUFFER_MASK;
@@ -255,9 +269,10 @@ done:
 #endif
     *outWidth  = width;
     *outHeight = height;
-    // Each line's extra gap between characters, in 1/256 pixel, to spread it across the window's
-    // inner width: the window's width in tiles, as mnWindowFitOnScreen makes it, less the tick, in
-    // pixels, and 4 pixels of margin.
+    // Each line's extra gap between characters, in 1/256 pixel, to spread it
+    // across the window's inner width: the window's width in tiles, as
+    // mnWindowFitOnScreen makes it, less the tick, in pixels, and 4 pixels of
+    // margin.
     width      = (width + WINDOW_PAD_X) >> 3;
     width      = (width << 3) - WINDOW_BORDER_WIDTH;
     if (spacing != NULL)
@@ -275,8 +290,9 @@ done:
                 gap -= 4;
                 if (gap < 0)
                     gap = 0;
-                // Outside Japanese a gap over LINE_GAP_MAX pixels falls back to 2; in Japanese one
-                // over 8 is dropped and the rest held to at most 1.
+                // Outside Japanese a gap over LINE_GAP_MAX pixels falls back to
+                // 2; in Japanese one over 8 is dropped and the rest held to at
+                // most 1.
                 gap = ((gap << 8) / (lineSpacingCounts[lineIndex] - 1));
 #if LANGUAGE != LANGUAGE_JAPANESE
                 if (gap < 0 || gap > Q_8_8(LINE_GAP_MAX))
@@ -294,10 +310,13 @@ done:
     }
 }
 
-// Measures decoded text from start over all its pages: the width of the first page's longest line
-// and the height of its tallest page, in pixels, with each line's extra character gap in spacing as
-// mnTextMeasureDecoded.
-void mnTextMeasureAllPages(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeight, Uint16 *spacing)
+// Measures decoded text from start over all its pages: the width of the first
+// page's longest line and the height of its tallest page, in pixels, with each
+// line's extra character gap in spacing as mnTextMeasureDecoded.
+void mnTextMeasureAllPages(Sint32  entryIndex,
+                           Uint32 *outWidth,
+                           Uint32 *outHeight,
+                           Uint16 *spacing)
 {
     Uint32     pageHeights[16];
     Uint16     lineSpacingCounts[MESSAGE_LINE_COUNT];
@@ -357,7 +376,8 @@ void mnTextMeasureAllPages(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeigh
             {
                 glyph   = FontGlyphs[code - TEXT_SPACE].width;
                 outline = state->outline;
-                if (outline == TEXT_STYLE_OUTLINED || outline == TEXT_STYLE_SPIN)
+                if (outline == TEXT_STYLE_OUTLINED
+                    || outline == TEXT_STYLE_SPIN)
                     glyph++;
                 width += glyph;
             }
@@ -374,7 +394,8 @@ void mnTextMeasureAllPages(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeigh
                         trailing = -1;
                     else if (code == '!')
                         trailing = -3;
-                    else if (code == TEXT_JAPANESE_FULL_STOP || code == TEXT_JAPANESE_COMMA)
+                    else if (code == TEXT_JAPANESE_FULL_STOP
+                             || code == TEXT_JAPANESE_COMMA)
                         trailing = -6;
                     else
                         trailing = 0;
@@ -382,7 +403,8 @@ void mnTextMeasureAllPages(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeigh
                     if (code <= TEXT_LAST_FONT_CODE)
                         glyph = FontGlyphs[code - TEXT_SPACE].width;
                     outline = state->outline;
-                    if (outline == TEXT_STYLE_OUTLINED || outline == TEXT_STYLE_SPIN)
+                    if (outline == TEXT_STYLE_OUTLINED
+                        || outline == TEXT_STYLE_SPIN)
                         glyph++;
                     width += glyph;
                 }
@@ -440,10 +462,12 @@ void mnTextMeasureAllPages(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeigh
             case TEXT_ACTOR_NAME_START:
                 entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
                 // Skip the second operand too. Fall through.
-            case TEXT_COLOR:
-            case TEXT_LINE_SPACING:
+            case TEXT_COLOR           :
+            case TEXT_LINE_SPACING    :
             case TEXT_WINDOW_ANIMATION:
-            case TEXT_ACTOR_NAME      : entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK; break;
+            case TEXT_ACTOR_NAME:
+                entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
+                break;
             case TEXT_STYLE:
                 state->outline = state->textBuf[entryIndex];
                 entryIndex     = (entryIndex + 1) & TEXT_BUFFER_MASK;
@@ -451,9 +475,10 @@ void mnTextMeasureAllPages(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeigh
         }
     }
 done:
-    // Under Mind Read the pages measure 2 pixels wider. The German, Spanish, French and Italian
-    // editions dropped Mind Read's widening from the first-page measure, the fit and the pen; the
-    // Spanish and Italian editions put it back here alone.
+    // Under Mind Read the pages measure 2 pixels wider. The German, Spanish,
+    // French and Italian editions dropped Mind Read's widening from the
+    // first-page measure, the fit and the pen; the Spanish and Italian editions
+    // put it back here alone.
 #if !MIND_READ_ALL_PAGES_NOT_MEASURED_WIDER
     if (state->mindRead != 0)
         maxWidth += 2;

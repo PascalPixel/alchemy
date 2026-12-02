@@ -1,7 +1,7 @@
 // shared.h
 //
-// Shared allocation, buffer, file, and string-list interfaces. Returned buffers and strings belong
-// to the caller unless the declaration says otherwise.
+// Shared allocation, buffer, file, and string-list interfaces. Returned buffers
+// and strings belong to the caller unless the declaration says otherwise.
 #ifndef AGS_SHARED_H
 #define AGS_SHARED_H
 
@@ -12,8 +12,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Buffers own their allocation. Append operations keep a spare trailing NUL; len counts only the
-// payload, which may contain zero bytes.
+// Buffers own their allocation. Append operations keep a spare trailing NUL;
+// len counts only the payload, which may contain zero bytes.
 typedef struct
 {
     uint8_t *data;
@@ -87,12 +87,12 @@ int64_t        signedNumber(const char *text, int64_t minimum, int64_t maximum);
 
 // Game/edition assembly helpers shared by ags-list and ags-maps.
 void           gamePrefix(const char *path, char out[4]);
-void           emitEditionIfdef(Buffer *out, const char *game, const char *lang);
-void           emitHexBytes(Buffer *out, const char *hex);
+void     emitEditionIfdef(Buffer *out, const char *game, const char *lang);
+void     emitHexBytes(Buffer *out, const char *hex);
 
 // Least-significant-bit-first output.
-void           putBits(Bits *bits, uint32_t value, unsigned count);
-void           alignBits(Bits *bits, unsigned alignment, unsigned fill);
-unsigned       bitLength(size_t value);
+void     putBits(Bits *bits, uint32_t value, unsigned count);
+void     alignBits(Bits *bits, unsigned alignment, unsigned fill);
+unsigned bitLength(size_t value);
 
 #endif

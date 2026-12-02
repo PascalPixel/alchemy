@@ -1,17 +1,21 @@
-// The terraces high outside Jupiter Lighthouse, over the clouds, which link its main tower, by the
-// red and blue doors, with its left and right towers. On the walkway west to the left tower, a
-// whirlwind blows Felix back east if he walks into its path
-// (scJupiterLighthouseRideUpperWhirlwind). Outside the upper doorway, the grey block pushed one
-// metatile east onto a trapdoor and the purple button in front of the doorway make a shortcut:
-// standing on the button opens the trapdoor and the block drops through
-// (scJupiterLighthouseOpenFloor). Pushed into its gap, the energy block draws a bolt of lightning
-// that lights the path to a Hover pad (scJupiterLighthouseFinishMovingBlock); Hovering from it,
-// Felix is caught by a whirlwind that takes him on towards the right tower
-// (scJupiterLighthouseRideWhirlwind). Once both halves of the well's lid are lifted, on the way
-// back to the aerie the party finds Isaac's party: Garet hangs from the ledge, Mia unable to pull
-// him up, while Isaac and Ivan fight Karst and Agatio (scJupiterLighthouseStartTheFight); the party
-// arrives to watch (scJupiterLighthousePartyArrivesAtTheFight), and Isaac and Ivan are hurt
-// (scJupiterLighthouseIsaacAndIvanAreHurt) and fall (scJupiterLighthouseIsaacAndIvanFall).
+// The terraces high outside Jupiter Lighthouse, over the clouds, which link its
+// main tower, by the red and blue doors, with its left and right towers. On the
+// walkway west to the left tower, a whirlwind blows Felix back east if he walks
+// into its path (scJupiterLighthouseRideUpperWhirlwind). Outside the upper
+// doorway, the grey block pushed one metatile east onto a trapdoor and the
+// purple button in front of the doorway make a shortcut: standing on the button
+// opens the trapdoor and the block drops through
+// (scJupiterLighthouseOpenFloor). Pushed into its gap, the energy block draws a
+// bolt of lightning that lights the path to a Hover pad
+// (scJupiterLighthouseFinishMovingBlock); Hovering from it, Felix is caught by
+// a whirlwind that takes him on towards the right tower
+// (scJupiterLighthouseRideWhirlwind). Once both halves of the well's lid are
+// lifted, on the way back to the aerie the party finds Isaac's party: Garet
+// hangs from the ledge, Mia unable to pull him up, while Isaac and Ivan fight
+// Karst and Agatio (scJupiterLighthouseStartTheFight); the party arrives to
+// watch (scJupiterLighthousePartyArrivesAtTheFight), and Isaac and Ivan are
+// hurt (scJupiterLighthouseIsaacAndIvanAreHurt) and fall
+// (scJupiterLighthouseIsaacAndIvanFall).
 
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
 #define OWN_fdMapGridGetMetatileBehavior
@@ -32,14 +36,16 @@
 
 void scLeaderCenterInMetatile(void);
 
-// The energy block pushed into its gap: lightning has struck it, and the path's grooves light up to
-// the Hover pad beyond.
+// The energy block pushed into its gap: lightning has struck it, and the path's
+// grooves light up to the Hover pad beyond.
 #define FLAG_ENERGY_BLOCK_IN_GAP          0xa0c
-// The grey block pushed over the trapdoor has dropped through it, a shortcut to the rooms below.
+// The grey block pushed over the trapdoor has dropped through it, a shortcut to
+// the rooms below.
 #define FLAG_GRAY_BLOCK_DROPPED           0xa0d
 // For this visit: Lash has tied the rope between the two tightrope posts.
 #define FLAG_JUPITER_LIGHTHOUSE_ROPE_TIED FLAG_SCENE_TEMP(0x00)
-// Set while Felix stands on the button by the upper doorway, which holds the trapdoor open.
+// Set while Felix stands on the button by the upper doorway, which holds the
+// trapdoor open.
 #define FLAG_TRAPDOOR_OPEN                FLAG_SCENE_TEMP(0x02)
 
 struct METATILE_TARGET;
@@ -87,7 +93,8 @@ extern Uint32                FieldEffectMediumScript[];
 
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colours; it is copied whole, with the unlit colours after them.
+// Palette 13's first two colours; it is copied whole, with the unlit colours
+// after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -96,16 +103,16 @@ ACTOR                       *LightSpriteActors[16] BSS_DATA;
 LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
-// The metatiles scCrackedTileStep watches, and the metatile it copies over the one the leader steps
-// on.
+// The metatiles scCrackedTileStep watches, and the metatile it copies over the
+// one the leader steps on.
 METATILE_TARGET CrackedTiles BSS_DATA;
 
 void   scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
 void   scCrackedTileFall(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// The ROM's callers here are compiled against this form, which returns an
+// Sint32 where the definition returns a Uint8.
 Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 #include "text/msg_ids.h"
 #include "scene/lighthouse_palettes.h"
@@ -132,17 +139,19 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-// Where the battle this room starts returns the party, won or lost; and an entrance no exit or
-// battle leads to, which plays Isaac and Ivan's fall again without its flags.
+// Where the battle this room starts returns the party, won or lost; and an
+// entrance no exit or battle leads to, which plays Isaac and Ivan's fall again
+// without its flags.
 enum
 {
     ENTRANCE_AFTER_THE_FIGHT     = 77,
     ENTRANCE_ISAAC_AND_IVAN_FALL = 99
 };
 
-// The poses of the fight on the terrace, by each sheet: Isaac hunched and battered, then on his
-// back; Ivan on one knee, then down; Mia kneeling; Agatio bent over, catching his breath; Garet
-// seen from behind, hanging by his hands from the ledge.
+// The poses of the fight on the terrace, by each sheet: Isaac hunched and
+// battered, then on his back; Ivan on one knee, then down; Mia kneeling; Agatio
+// bent over, catching his breath; Garet seen from behind, hanging by his hands
+// from the ledge.
 enum
 {
     ANIM_ISAAC_STAGGER       = 38,
@@ -162,11 +171,13 @@ enum
 };
 
 // The path from the energy block's gap lit, and the Hover pad at its end.
-#define scJupiterLighthouseLightPathToHoverPad()                                                   \
-    (fdMapGridCopyMetatilesLayered(104, 42, 5, 11, 61, 42),                                        \
-     fdMapGridCopyMetatilesLayered(106, 52, 1, 1, 63, 84),                                         \
-     scFieldMapGridSetMetatileBehavior(                                                            \
-         toFIXED(1040), toFIXED(160), MAPGRID_LAYER_OVERHEAD, METATILE_BEHAVIOR_HOVER))
+#define scJupiterLighthouseLightPathToHoverPad()                               \
+    (fdMapGridCopyMetatilesLayered(104, 42, 5, 11, 61, 42),                    \
+     fdMapGridCopyMetatilesLayered(106, 52, 1, 1, 63, 84),                     \
+     scFieldMapGridSetMetatileBehavior(toFIXED(1040),                          \
+                                       toFIXED(160),                           \
+                                       MAPGRID_LAYER_OVERHEAD,                 \
+                                       METATILE_BEHAVIOR_HOVER))
 
 // The trapdoor's four columns in front of the upper doorway, west to east.
 enum
@@ -175,54 +186,56 @@ enum
 };
 
 // The trapdoor shown open, and its metatiles left open to fall through.
-#define scJupiterLighthouseLeaveTrapdoorOpen()                                                     \
-    (fdMapGridCopyMetatilesLayered(49, 106, 4, 3, 49, 76),                                         \
+#define scJupiterLighthouseLeaveTrapdoorOpen()                                 \
+    (fdMapGridCopyMetatilesLayered(49, 106, 4, 3, 49, 76),                     \
      fdMapGridCopyMetatileAttributes(49, 45, 4, 1, 49, 44))
 
 // The terraces' own metatile behaviors.
 typedef enum JUPITER_LIGHTHOUSE_TERRACES_METATILE_BEHAVIOR
 {
-    // The west walkway's metatiles (13, 9) to (20, 9), in the west whirlwind's path.
-    METATILE_BEHAVIOR_WEST_WHIRLWIND_PATH = 30,
-    // Metatile (65, 42), past the Hover pad the energy block lights, in the east whirlwind's path.
-    METATILE_BEHAVIOR_EAST_WHIRLWIND_PATH,
-    // The purple button in front of the upper doorway, metatile (41, 39), and the eight metatiles
-    // round it.
-    METATILE_BEHAVIOR_TRAPDOOR_BUTTON,
+    METATILE_BEHAVIOR_WEST_WHIRLWIND_PATH = 30, // The west walkway's metatiles
+                                                // (13, 9) to (20, 9), in the
+                                                // west whirlwind's path.
+    METATILE_BEHAVIOR_EAST_WHIRLWIND_PATH,      // Metatile (65, 42), past the
+                                                // Hover pad the energy block
+                                                // lights, in the east
+                                                // whirlwind's path.
+    METATILE_BEHAVIOR_TRAPDOOR_BUTTON,          // The purple button in front of
+                                                // the upper doorway, metatile
+                                                // (41, 39), and the eight
+                                                // metatiles round it.
     METATILE_BEHAVIOR_OFF_TRAPDOOR_BUTTON
 } JUPITER_LIGHTHOUSE_TERRACES_METATILE_BEHAVIOR;
 
-// The bits of a lightning map entry that number the map's tiles from 512; cleared, the map draws
-// the tiles at the start of character block 0.
+// The bits of a lightning map entry that number the map's tiles from 512;
+// cleared, the map draws the tiles at the start of character block 0.
 #define LIGHTNING_MAP_TILE_BASE_MASK 0x300
 
-// More HP or PP than anyone has, so that taking it away leaves none; and the HP Isaac is left with
-// for the fight that cannot be won.
+// More HP or PP than anyone has, so that taking it away leaves none; and the HP
+// Isaac is left with for the fight that cannot be won.
 enum
 {
     ALL_HP_OR_PP          = 10000,
     ISAAC_HP_IN_THE_FIGHT = 173
 };
 
-// The actors this file moves by number: what the placements put where, and the people at the fight
-// (ActorPlacements's last rows).
+// The actors this file moves by number: what the placements put where, and the
+// people at the fight (ActorPlacements's last rows).
 enum
 {
-    // The stone block Move pushes into its gap, which the lightning strikes
-    // (scJupiterLighthouseFlashSky).
-    ACTOR_ENERGY_BLOCK    = 20,
-    // The two tightrope posts Lash ties the rope between.
-    ACTOR_EAST_ROPE_POST  = 21,
+    ACTOR_ENERGY_BLOCK    = 20, // The stone block Move pushes into its gap,
+                                // which the lightning strikes
+                                // (scJupiterLighthouseFlashSky).
+    ACTOR_EAST_ROPE_POST  = 21, // The two tightrope posts Lash ties the rope
+                                // between.
     ACTOR_WEST_ROPE_POST  = 22,
-    // The grey block pushed onto the trapdoor (scJupiterLighthouseOpenFloor).
-    ACTOR_GRAY_BLOCK      = 23,
-    // The unseen points the west and east whirlwinds blow out from.
-    ACTOR_WEST_UPPER_GUST = 24,
+    ACTOR_GRAY_BLOCK      = 23, // The grey block pushed onto the trapdoor
+                                // (scJupiterLighthouseOpenFloor).
+    ACTOR_WEST_UPPER_GUST = 24, // The unseen points the west and east
+                                // whirlwinds blow out from.
     ACTOR_EAST_UPPER_GUST = 25,
-    // "And I'm Agatio."
-    ACTOR_AGATIO          = 26,
-    // "Me? Why, I'm Karst."
-    ACTOR_KARST           = 27,
+    ACTOR_AGATIO          = 26, // "And I'm Agatio."
+    ACTOR_KARST           = 27, // "Me? Why, I'm Karst."
     ACTOR_KRADEN          = 28,
     // The point by Garet's hand on the ledge, where he strains every 128 ticks
     // (scJupiterLighthouseKeepGaretHanging).
@@ -236,10 +249,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 ACTOR *scWhirlwindSpawn(ACTOR *src);
 
-// Felix walks into the west whirlwind's path, on the walkway towards the left tower at metatiles
-// (13, 9) to (20, 9): a whirlwind blows out at him, catches him and carries him spinning back east
-// along the walkway, over the clouds, to the doorway (fdWhirlwindCarryLeader). Nothing happens
-// while a whirlwind is already carrying him.
+// Felix walks into the west whirlwind's path, on the walkway towards the left
+// tower at metatiles (13, 9) to (20, 9): a whirlwind blows out at him, catches
+// him and carries him spinning back east along the walkway, over the clouds, to
+// the doorway (fdWhirlwindCarryLeader). Nothing happens while a whirlwind is
+// already carrying him.
 void   scJupiterLighthouseRideUpperWhirlwind(void)
 {
     if (WhirlwindRiding == 0)
@@ -249,10 +263,11 @@ void   scJupiterLighthouseRideUpperWhirlwind(void)
     }
 }
 
-// Felix casts Hover on the pad the energy block lights, at metatile (65, 42), and rises in its
-// glow: the east whirlwind catches him and carries him, still in Hover's rings, east along the
-// chained walkway over the clouds to the right tower, and sets him down on the walkway's east end
-// by the tower wall, beside the eye-shaped switch by its door (fdWhirlwindCarryLeader). His Hover's
+// Felix casts Hover on the pad the energy block lights, at metatile (65, 42),
+// and rises in its glow: the east whirlwind catches him and carries him, still
+// in Hover's rings, east along the chained walkway over the clouds to the right
+// tower, and sets him down on the walkway's east end by the tower wall, beside
+// the eye-shaped switch by its door (fdWhirlwindCarryLeader). His Hover's
 // movement ends as he is caught. Walking there without Hover does nothing.
 void scJupiterLighthouseRideWhirlwind(void)
 {
@@ -275,9 +290,10 @@ void scJupiterLighthouseRideWhirlwind(void)
 
 Sint32 scActorEmitSmoke(ACTOR *actor);
 
-// Lightning strikes the energy block in a white flash, the ground shakes, Felix jumps back, sparks
-// rise from the block, and the path lights up to the Hover pad beyond the gap, at metatile (65,
-// 10). The bolt is a picture drawn on the first background layer, faded out over the scene.
+// Lightning strikes the energy block in a white flash, the ground shakes, Felix
+// jumps back, sparks rise from the block, and the path lights up to the Hover
+// pad beyond the gap, at metatile (65, 10). The bolt is a picture drawn on the
+// first background layer, faded out over the scene.
 void   scJupiterLighthouseFlashSky(void)
 {
     Uint16 *buf;
@@ -292,14 +308,16 @@ void   scJupiterLighthouseFlashSky(void)
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
     IO_WRITE16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
     buf = syHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES), buf);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES),
+                         buf);
     syDMAXCopy(buf,
                (void *)BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(LIGHTNING_TILES * TILE_SIZE_4BPP / 4),
                REG_DMA3);
     syHeapRelease(buf);
     DMA_FILL16(0, BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK), BG_SCREEN_SIZE);
-    buf = syHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS * sizeof(Uint16));
+    buf = syHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS
+                         * sizeof(Uint16));
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_MAP), buf);
     p = buf;
     for (i = 0; i != LIGHTNING_MAP_COLUMNS * LIGHTNING_MAP_ROWS; i++)
@@ -308,7 +326,8 @@ void   scJupiterLighthouseFlashSky(void)
     for (i = 0; i != LIGHTNING_MAP_ROWS; i++)
     {
         syDMAXCopy(p,
-                   BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK) + i * BG_SCREEN_WIDTH * sizeof(Uint16),
+                   BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK)
+                       + i * BG_SCREEN_WIDTH * sizeof(Uint16),
                    DMA_COPY_WORDS(LIGHTNING_MAP_COLUMNS * sizeof(Uint16) / 4),
                    REG_DMA3);
         p += LIGHTNING_MAP_COLUMNS;
@@ -337,7 +356,8 @@ void   scJupiterLighthouseFlashSky(void)
     fdActorGet(ACTOR_ENERGY_BLOCK)->update = scActorEmitSmoke;
     for (i = 0; i != 2 * BLEND_WEIGHT_MAX; i++)
     {
-        REG_BLDALPHA = (BLEND_WEIGHT_MAX - (i >> 1)) | BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
+        REG_BLDALPHA =
+            (BLEND_WEIGHT_MAX - (i >> 1)) | BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
         sySynch(1);
     }
     scJupiterLighthouseLightPathToHoverPad();
@@ -346,7 +366,8 @@ void   scJupiterLighthouseFlashSky(void)
     fdPaletteFadeInterpolate(60);
     syWindowLoadGraphics();
     syPrintClear();
-    scFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+    scFieldWindowColorApply(MainRoutineStateWork.windowHue,
+                            MainRoutineStateWork.windowBrightness);
     REG_BLDALPHA       = BLEND_ALPHA(8, 16);
     REG_BLDCNT         = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     REG_DISPCNT       |= DISPCNT_BG0_ON;
@@ -357,12 +378,13 @@ void   scJupiterLighthouseFlashSky(void)
     fdMapGridSetShake(0, 0, 0);
 }
 
-// Nothing visible happens as Felix starts to push the energy block, by walking into it or with
-// Move. The metatile the block stands on is kept at its top, 48 pixels down, a step above the
-// walkway 64 pixels down (metatile (60, 15) as the room is entered); as the push starts the game
-// sets that metatile back to the walkway's 64 pixels down, so the metatile the block leaves is
-// plain walkway again. Where the block stops, scJupiterLighthouseFinishMovingBlock raises its new
-// metatile to 48 pixels down.
+// Nothing visible happens as Felix starts to push the energy block, by walking
+// into it or with Move. The metatile the block stands on is kept at its top, 48
+// pixels down, a step above the walkway 64 pixels down (metatile (60, 15) as
+// the room is entered); as the push starts the game sets that metatile back to
+// the walkway's 64 pixels down, so the metatile the block leaves is plain
+// walkway again. Where the block stops, scJupiterLighthouseFinishMovingBlock
+// raises its new metatile to 48 pixels down.
 void scJupiterLighthouseStartMovingBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -371,17 +393,20 @@ void scJupiterLighthouseStartMovingBlock(Sint32 unused, Sint32 id)
 }
 
 // fdMapGridSetMetatileHeight, as the block's landing calls it.
-static __inline__ void
-scJupiterLighthouseSetMetatileHeight(Sint32 x, Sint32 z, Sint32 layer, Sint32 height)
+static __inline__ void scJupiterLighthouseSetMetatileHeight(Sint32 x,
+                                                            Sint32 z,
+                                                            Sint32 layer,
+                                                            Sint32 height)
 {
     fdMapGridSetMetatileHeight(x, z, layer, height);
 }
 
-// The energy block, pushed or Moved three metatiles east into the gap at metatile (63, 15), drops
-// in with a heavy thud. Felix steps back west of the gap, the light turns warm, he looks about with
-// a question mark and leans back, and lightning strikes the block (scJupiterLighthouseFlashSky);
-// the camera then follows the lit path to the Hover pad as the puzzle-solved jingle plays. Anywhere
-// else, the block simply stands where it is put.
+// The energy block, pushed or Moved three metatiles east into the gap at
+// metatile (63, 15), drops in with a heavy thud. Felix steps back west of the
+// gap, the light turns warm, he looks about with a question mark and leans
+// back, and lightning strikes the block (scJupiterLighthouseFlashSky); the
+// camera then follows the lit path to the Hover pad as the puzzle-solved jingle
+// plays. Anywhere else, the block simply stands where it is put.
 void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -404,7 +429,8 @@ void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
                 ticks++;
                 if (ticks > 29)
                     break;
-            } while (actor->y.fixed > actor->groundHeight || actor->velocityY != 0);
+            } while (actor->y.fixed > actor->groundHeight
+                     || actor->velocityY != 0);
         }
         actor->motionFlags = 0;
         fdScriptPlaySound(SE_HEAVY_IMPACT);
@@ -424,33 +450,44 @@ void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 1000, 232);
         }
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 1000, 248);
-        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_EAST);
+        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                    FACING_EAST);
         fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
         fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 0);
         fdPaletteFadeInterpolate(60);
         scFieldScriptWait(50);
-        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTHWEST);
+        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                    FACING_SOUTHWEST);
         scFieldScriptWait(20);
-        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST);
+        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                    FACING_SOUTHEAST);
         scFieldScriptWait(20);
-        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTHWEST);
+        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                    FACING_SOUTHWEST);
         scFieldScriptWait(20);
-        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST);
+        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                    FACING_SOUTHEAST);
         scFieldScriptWait(20);
-        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTH);
+        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                    FACING_SOUTH);
         scFieldScriptWait(20);
-        scFieldActorShowEmote(
-            MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
-        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_EAST);
+        scFieldActorShowEmote(MainRoutineStateWork.leaderActorId,
+                              EMOTE_IN_FRONT | EMOTE_QUESTION,
+                              50);
+        fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
+                                    FACING_EAST);
         scFieldScriptWait(20);
-        fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_LEAN_BACK);
+        fdActorSetAnimation(MainRoutineStateWork.leaderActorId,
+                            ANIM_LEADER_LEAN_BACK);
         scFieldScriptWait(40);
         scPaletteCycleSetPausesInScripts(0);
         scJupiterLighthouseFlashSky();
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
-        fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
+        fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags |=
+            ACTOR_FACES_MOTION;
         scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
-        fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdActorSetAttachedEffect(
+            ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         scFieldScriptWait(40);
         scFieldScriptWait(60);
         fdCameraSetSpeed(3);
@@ -470,11 +507,13 @@ void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
     scJupiterLighthouseSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, -6);
 }
 
-// Felix steps onto the purple button in front of the upper doorway, metatile (41, 39): the camera
-// turns to the trapdoor of two green panels nearby, which swing open. If the grey block has been
-// pushed one metatile east onto it, it falls through, the first time only, a few levels down to the
-// rooms below with a crash and a shake: over the trapdoor's middle it first lands on a ledge with a
-// shake and slides off sideways. Once the well's lid is lifted the button does nothing.
+// Felix steps onto the purple button in front of the upper doorway, metatile
+// (41, 39): the camera turns to the trapdoor of two green panels nearby, which
+// swing open. If the grey block has been pushed one metatile east onto it, it
+// falls through, the first time only, a few levels down to the rooms below with
+// a crash and a shake: over the trapdoor's middle it first lands on a ledge
+// with a shake and slides off sideways. Once the well's lid is lifted the
+// button does nothing.
 void scJupiterLighthouseOpenFloor(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_GRAY_BLOCK);
@@ -577,9 +616,9 @@ void scJupiterLighthouseOpenFloor(void)
     fdScriptEnd();
 }
 
-// Felix steps off the purple button in front of the upper doorway: the camera turns to the
-// trapdoor, which swings shut with a thud. Once the well's lid is lifted the trapdoor stays as it
-// is.
+// Felix steps off the purple button in front of the upper doorway: the camera
+// turns to the trapdoor, which swings shut with a thud. Once the well's lid is
+// lifted the trapdoor stays as it is.
 void scJupiterLighthouseCloseFloor(void)
 {
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_LID_LIFTED) != 0)
@@ -606,8 +645,8 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Talking to Isaac, Ivan, Kraden, Jenna or Sheba once Isaac and Ivan have fallen: each answers with
-// a line of their own.
+// Talking to Isaac, Ivan, Kraden, Jenna or Sheba once Isaac and Ivan have
+// fallen: each answers with a line of their own.
 void scJupiterLighthouseTalkAfterTheFight(Sint32 actor)
 {
     fdScriptStart();
@@ -633,25 +672,29 @@ void scJupiterLighthouseTalkAfterTheFight(Sint32 actor)
             break;
         case ACTOR_JENNA:
             scFieldScriptSetMessageId(MsgIDonT);
-            // "Isaac! I don't know how you survived that attack, but I'm so glad..."
+            // "Isaac! I don't know how you survived that attack, but I'm so
+            // glad..."
             fdScriptShowMessage(ACTOR_JENNA, 0);
             break;
         case ACTOR_SHEBA:
             fdActorSetAnimation(ACTOR_SHEBA, ANIM_SHAKE_HEAD);
             scFieldScriptWait(33);
             scFieldScriptSetMessageId(MsgYouVeBeen);
-            // "Ivan... You've been injured. Don't worry about the others. Let's..."
+            // "Ivan... You've been injured. Don't worry about the others.
+            // Let's..."
             fdScriptShowMessage(ACTOR_SHEBA, 0);
             break;
     }
     fdScriptEnd();
 }
 
-// Garet's sprite's rotation swings by the sine over this: up to a 128th of a turn either way.
+// Garet's sprite's rotation swings by the sine over this: up to a 128th of a
+// turn either way.
 #define GARET_SWING_DIVISOR 128
 
-// A tick event while Garet hangs from the ledge: his sprite, pivoting on his hand, swings on a sine
-// about a tilt of a 32nd of a turn, and every 128 ticks his grip strains.
+// A tick event while Garet hangs from the ledge: his sprite, pivoting on his
+// hand, swings on a sine about a tilt of a 32nd of a turn, and every 128 ticks
+// his grip strains.
 Sint32 scJupiterLighthouseKeepGaretHanging(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_GARET);
@@ -662,20 +705,23 @@ Sint32 scJupiterLighthouseKeepGaretHanging(void)
 
         if ((TickCount & 127) == 0)
             fdActorSetAttachedEffect(ACTOR_GARETS_GRIP,
-                                     ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+                                     ATTACHED_EFFECT_IN_FRONT
+                                         | ATTACHED_EFFECT_ONCE);
         if (sprite != NULL)
         {
             // Drawn down and to the left of his point, below his grip.
             sprite->offsetY = 30;
             sprite->offsetX = -4;
             sprite->rotation =
-                sySin(TickCount * DEGtoANG(4)) / GARET_SWING_DIVISOR - TRIG_TURN / 32;
+                sySin(TickCount * DEGtoANG(4)) / GARET_SWING_DIVISOR
+                - TRIG_TURN / 32;
         }
     }
     return 1;
 }
 
-// An action script's call during the fight: the sound of one of five blows, at random.
+// An action script's call during the fight: the sound of one of five blows, at
+// random.
 Sint32 scJupiterLighthousePlayRandomBlowSound(void)
 {
     switch (syRandom() & 7)
@@ -706,10 +752,10 @@ extern Uint32 JupiterLighthouseIvanFightsScript[];
 extern Uint32 JupiterLighthouseKarstFightsScript[];
 
 // Places an actor at (x, z), in pixels, facing a direction.
-#define PLACE(id, x, z, facing)                                                                    \
-    {                                                                                              \
-        Sint32 facing_ = (facing);                                                                 \
-        fdActorSetPosAndFacing(id, toFIXED(x), toFIXED(z), facing_);                               \
+#define PLACE(id, x, z, facing)                                                \
+    {                                                                          \
+        Sint32 facing_ = (facing);                                             \
+        fdActorSetPosAndFacing(id, toFIXED(x), toFIXED(z), facing_);           \
     }
 
 // Sets four actors' speeds, places them and starts their action scripts.
@@ -730,8 +776,8 @@ void scJupiterLighthouseStartTheFight(void)
     fdActorSetScript(ACTOR_MIA, JupiterLighthouseMiaScript);
 }
 
-// Places Isaac, Ivan and Mia where the fight is, and Garet hanging from the ledge by his grip,
-// swaying.
+// Places Isaac, Ivan and Mia where the fight is, and Garet hanging from the
+// ledge by his grip, swaying.
 void scJupiterLighthousePlaceForTheFight(void)
 {
     PLACE(ACTOR_IVAN, 757, 216, FACING_SOUTHEAST);
@@ -744,7 +790,8 @@ void scJupiterLighthousePlaceForTheFight(void)
     {
         Sint32 priority = EVENT_PASS_TICK;
 
-        scFieldSetTickEvent((void (*)(void))scJupiterLighthouseKeepGaretHanging, priority);
+        scFieldSetTickEvent((void (*)(void))scJupiterLighthouseKeepGaretHanging,
+                            priority);
     }
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_ISAAC_STAGGER);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_IVAN_KNEEL);
@@ -758,9 +805,10 @@ extern Uint32 JupiterLighthouseJennaArrivesWestScript[];
 extern Uint32 JupiterLighthouseShebaArrivesEastScript[];
 extern Uint32 JupiterLighthouseKarstStepsUpScript[];
 
-// Felix comes out by the aerie to find Jenna, Sheba, Piers and Kraden watching the fight, and the
-// party is placed to watch with them. `west` brings them out on the west side of the terrace; the
-// scene only ever passes it set, so the east side's scripts go unused.
+// Felix comes out by the aerie to find Jenna, Sheba, Piers and Kraden watching
+// the fight, and the party is placed to watch with them. `west` brings them out
+// on the west side of the terrace; the scene only ever passes it set, so the
+// east side's scripts go unused.
 void          scJupiterLighthousePartyArrivesAtTheFight(Sint32 west)
 {
     ACTOR *actor;
@@ -775,33 +823,40 @@ void          scJupiterLighthousePartyArrivesAtTheFight(Sint32 west)
     scFieldScriptWait(26);
     fdScriptPlaySound(SE_FLOOR_SWITCH);
     fdActorSetScript(ACTOR_FELIX, JupiterLighthouseFelixLooksAroundScript);
-    // Mia's and Garet's cries, then Isaac's and Ivan's, in windows on the screen's right (tile
-    // column 20 or 21) when the party is on the west side, else on its left (column 5): the first
-    // speaker's at tile row 9, the second's at row 2, each portrait 5 columns left of its window
-    // and a row above.
+    // Mia's and Garet's cries, then Isaac's and Ivan's, in windows on the
+    // screen's right (tile column 20 or 21) when the party is on the west side,
+    // else on its left (column 5): the first speaker's at tile row 9, the
+    // second's at row 2, each portrait 5 columns left of its window and a row
+    // above.
     if (west != 0)
     {
         // "Ahhhh!!!" and "Mia!"
-        scFieldScriptShowTwoMessagesAndWait(ACTOR_MIA, 20, 9, 15, 8, ACTOR_GARET, 20, 2, 15, 1, 25);
+        scFieldScriptShowTwoMessagesAndWait(
+            ACTOR_MIA, 20, 9, 15, 8, ACTOR_GARET, 20, 2, 15, 1, 25);
         fdScriptPlaySound(SE_FALL);
         scFieldScriptWait(30);
         fdScriptPlaySound(SE_CLATTER);
         // "Noooo!!!" and "Oof!"
-        scFieldScriptShowTwoMessagesAndWait(ACTOR_MIA, 21, 9, 16, 8, ACTOR_GARET, 21, 2, 16, 1, 0);
+        scFieldScriptShowTwoMessagesAndWait(
+            ACTOR_MIA, 21, 9, 16, 8, ACTOR_GARET, 21, 2, 16, 1, 0);
         // "Mia!" and "Garet!"
-        scFieldScriptShowTwoMessagesAndWait(ACTOR_ISAAC, 20, 9, 15, 8, ACTOR_IVAN, 20, 2, 15, 1, 0);
+        scFieldScriptShowTwoMessagesAndWait(
+            ACTOR_ISAAC, 20, 9, 15, 8, ACTOR_IVAN, 20, 2, 15, 1, 0);
     }
     else
     {
         // "Ahhhh!!!" and "Mia!"
-        scFieldScriptShowTwoMessagesAndWait(ACTOR_MIA, 5, 9, 0, 8, ACTOR_GARET, 5, 2, 0, 1, 25);
+        scFieldScriptShowTwoMessagesAndWait(
+            ACTOR_MIA, 5, 9, 0, 8, ACTOR_GARET, 5, 2, 0, 1, 25);
         fdScriptPlaySound(SE_FALL);
         scFieldScriptWait(30);
         fdScriptPlaySound(SE_CLATTER);
         // "Noooo!!!" and "Oof!"
-        scFieldScriptShowTwoMessagesAndWait(ACTOR_MIA, 5, 9, 0, 8, ACTOR_GARET, 5, 2, 0, 1, 0);
+        scFieldScriptShowTwoMessagesAndWait(
+            ACTOR_MIA, 5, 9, 0, 8, ACTOR_GARET, 5, 2, 0, 1, 0);
         // "Mia!" and "Garet!"
-        scFieldScriptShowTwoMessagesAndWait(ACTOR_ISAAC, 5, 9, 0, 8, ACTOR_IVAN, 5, 2, 0, 1, 0);
+        scFieldScriptShowTwoMessagesAndWait(
+            ACTOR_ISAAC, 5, 9, 0, 8, ACTOR_IVAN, 5, 2, 0, 1, 0);
     }
     scFieldActorStop(ACTOR_FELIX);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
@@ -818,8 +873,8 @@ void          scJupiterLighthousePartyArrivesAtTheFight(Sint32 west)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH_NORTHWEST, 0);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHEAST, 0);
-    // "Isaac? Isn't he a friend of yours, Felix?" Yes: "They both come from Vale..." No: "Don't be
-    // that way! You two have much in common..."
+    // "Isaac? Isn't he a friend of yours, Felix?" Yes: "They both come from
+    // Vale..." No: "Don't be that way! You two have much in common..."
     fdScriptOpenMessage(ACTOR_PIERS, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
@@ -836,7 +891,8 @@ void          scJupiterLighthousePartyArrivesAtTheFight(Sint32 west)
         fdActorSetAnimation(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
         scFieldScriptWait(33);
         (FieldStateWork->msg)++;
-        // "Don't be that way! You two have much in common, even if you are at..."
+        // "Don't be that way! You two have much in common, even if you are
+        // at..."
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     }
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
@@ -919,13 +975,15 @@ void          scJupiterLighthousePartyArrivesAtTheFight(Sint32 west)
     // "I don't know... I think I hurt my arm when I fell... It's totally..."
     scFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 5);
     scFieldActorStartRepeatedMotion(ACTOR_MIA, 3);
-    fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_MIA,
+                             ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(40);
     // "You shouldn't have tried to save me when I fell into that hole..."
     scFieldScriptShowMessageThenWait(ACTOR_MIA, 0, 5);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     scFieldScriptWait(5);
-    // "Oh, Mia, don't blame yourself... I wasn't going to leave you down there!"
+    // "Oh, Mia, don't blame yourself... I wasn't going to leave you down
+    // there!"
     scFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 5);
     fdActorGet(ACTOR_MIA)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorSetSpeed(ACTOR_MIA, 0.1);
@@ -1128,7 +1186,8 @@ void          scJupiterLighthousePartyArrivesAtTheFight(Sint32 west)
     // "A fair fight?"
     scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 5);
     fdActorAnimateThenWait(ACTOR_KARST, ANIM_SHAKE_HEAD, 33);
-    // "I'm sorry if I misled you, but we have a third... A Water Adept... Alex!"
+    // "I'm sorry if I misled you, but we have a third... A Water Adept...
+    // Alex!"
     scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_KARST, FACING_NORTHWEST);
     scFieldScriptWait(20);
@@ -1160,7 +1219,8 @@ void          scJupiterLighthousePartyArrivesAtTheFight(Sint32 west)
     fdActorFaceEachOther(ACTOR_ISAAC, ACTOR_IVAN, 0);
     scFieldScriptWait(10);
     // "Alex!" and "Alex?"
-    scFieldScriptShowTwoMessagesAndWait(ACTOR_ISAAC, 20, 7, 15, 6, ACTOR_IVAN, 17, 13, 12, 12, 0);
+    scFieldScriptShowTwoMessagesAndWait(
+        ACTOR_ISAAC, 20, 7, 15, 6, ACTOR_IVAN, 17, 13, 12, 12, 0);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
     fdActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
@@ -1236,19 +1296,23 @@ void          scJupiterLighthousePartyArrivesAtTheFight(Sint32 west)
     fdActorSetAnimation(ACTOR_PIERS, ANIM_WALK);
     actor = fdActorGet(ACTOR_FELIX);
     if (actor != NULL)
-        fdActorSetDestination(ACTOR_PIERS, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_PIERS, actor->x.part[0].integer, actor->z.part[0].integer);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_WALK);
     actor = fdActorGet(ACTOR_FELIX);
     if (actor != NULL)
-        fdActorSetDestination(ACTOR_SHEBA, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_SHEBA, actor->x.part[0].integer, actor->z.part[0].integer);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_WALK);
     actor = fdActorGet(ACTOR_FELIX);
     if (actor != NULL)
-        fdActorSetDestination(ACTOR_JENNA, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_JENNA, actor->x.part[0].integer, actor->z.part[0].integer);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     actor = fdActorGet(ACTOR_FELIX);
     if (actor != NULL)
-        fdActorSetDestination(ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
+        fdActorSetDestination(
+            ACTOR_KRADEN, actor->x.part[0].integer, actor->z.part[0].integer);
     fdActorSetScript(ACTOR_PIERS, JupiterLighthouseGatherAtFelixScript);
     fdActorSetScript(ACTOR_SHEBA, JupiterLighthouseGatherAtFelixScript);
     fdActorSetScript(ACTOR_JENNA, JupiterLighthouseGatherAtFelixScript);
@@ -1266,9 +1330,10 @@ static inline Sint32 scFieldUnitAddPp(Sint32 owner, Sint32 delta)
     return gmUnitAddPp(owner, delta);
 }
 
-// The fight goes against Isaac and Ivan: Ivan can take no more, Agatio mocks Isaac's concern for
-// him, and the battle that cannot be won begins, the two the whole party, Ivan with no HP, Isaac
-// with ISAAC_HP_IN_THE_FIGHT, and neither with PP.
+// The fight goes against Isaac and Ivan: Ivan can take no more, Agatio mocks
+// Isaac's concern for him, and the battle that cannot be won begins, the two
+// the whole party, Ivan with no HP, Isaac with ISAAC_HP_IN_THE_FIGHT, and
+// neither with PP.
 void scJupiterLighthouseIsaacAndIvanAreHurt(void)
 {
     fdScriptStart();
@@ -1304,7 +1369,8 @@ void scJupiterLighthouseIsaacAndIvanAreHurt(void)
     SET_BATTLE_TYPE(BATTLE_TYPE_LOST);
     scFieldScriptSetAfterBattleDestination(SCENE_JUPITER_LIGHTHOUSE_TERRACES,
                                            ENTRANCE_AFTER_THE_FIGHT);
-    fdScriptSetDefeatDestination(SCENE_JUPITER_LIGHTHOUSE_TERRACES, ENTRANCE_AFTER_THE_FIGHT);
+    fdScriptSetDefeatDestination(SCENE_JUPITER_LIGHTHOUSE_TERRACES,
+                                 ENTRANCE_AFTER_THE_FIGHT);
     gmPartyRemoveMember(FELIX);
     gmPartyRemoveMember(PIERS);
     gmPartyRemoveMember(JENNA);
@@ -1326,7 +1392,8 @@ void scJupiterLighthouseIsaacAndIvanAreHurt(void)
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 4);
 }
 
-// Places Isaac and Ivan lying hurt after the fight, with Jenna, Sheba and Kraden beside them.
+// Places Isaac and Ivan lying hurt after the fight, with Jenna, Sheba and
+// Kraden beside them.
 void scJupiterLighthousePlaceTheHurt(void)
 {
     PLACE(ACTOR_ISAAC, 761, 219, FACING_NORTHWEST);
@@ -1341,9 +1408,10 @@ void scJupiterLighthousePlaceTheHurt(void)
     fdActorSetScript(ACTOR_MIA, JupiterLighthouseMiaScript);
 }
 
-// After the battle with Karst and Agatio: the two stand over the fallen Isaac and Ivan until Felix
-// and the others step in, Felix promises to light the beacon, and the Mythril Bag holding the
-// Jupiter Star is swapped for a plain one (ITEM_MYTHRIL_BAG_B) that Felix equips.
+// After the battle with Karst and Agatio: the two stand over the fallen Isaac
+// and Ivan until Felix and the others step in, Felix promises to light the
+// beacon, and the Mythril Bag holding the Jupiter Star is swapped for a plain
+// one (ITEM_MYTHRIL_BAG_B) that Felix equips.
 void scJupiterLighthouseIsaacAndIvanFall(void)
 {
     Sint32 index;
@@ -1362,11 +1430,16 @@ void scJupiterLighthouseIsaacAndIvanFall(void)
     gmPartyRemoveMember(GARET);
     gmPartyAddMember(FELIX);
     fdActorSetSpeed(ACTOR_FELIX, 1);
-    fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(664), toFIXED(88), FACING_SOUTH);
-    fdActorSetPosAndFacing(ACTOR_KARST, toFIXED(717), toFIXED(208), FACING_SOUTHEAST);
-    fdActorSetPosAndFacing(ACTOR_AGATIO, toFIXED(737), toFIXED(195), FACING_SOUTHEAST);
-    fdActorSetPosAndFacing(ACTOR_ISAAC, toFIXED(761), toFIXED(219), FACING_NORTHWEST);
-    fdActorSetPosAndFacing(ACTOR_IVAN, toFIXED(741), toFIXED(232), FACING_NORTHWEST);
+    fdActorSetPosAndFacing(
+        ACTOR_FELIX, toFIXED(664), toFIXED(88), FACING_SOUTH);
+    fdActorSetPosAndFacing(
+        ACTOR_KARST, toFIXED(717), toFIXED(208), FACING_SOUTHEAST);
+    fdActorSetPosAndFacing(
+        ACTOR_AGATIO, toFIXED(737), toFIXED(195), FACING_SOUTHEAST);
+    fdActorSetPosAndFacing(
+        ACTOR_ISAAC, toFIXED(761), toFIXED(219), FACING_NORTHWEST);
+    fdActorSetPosAndFacing(
+        ACTOR_IVAN, toFIXED(741), toFIXED(232), FACING_NORTHWEST);
     fdActorSetScript(ACTOR_MIA, (Sint32)JupiterLighthouseMiaScript);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ISAAC), 0);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_ISAAC_LIE_BEATEN);
@@ -1487,8 +1560,9 @@ void scJupiterLighthouseIsaacAndIvanFall(void)
     // "But we're not leaving Isaac behind."
     scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 5);
     fdActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
-    // "Oh, great... Are you going to betray us now?" Yes: "Typical. And you're going to try to stop
-    // us..." No: "Don't lie... We can see it in your eyes."
+    // "Oh, great... Are you going to betray us now?" Yes: "Typical. And you're
+    // going to try to stop us..." No: "Don't lie... We can see it in your
+    // eyes."
     fdScriptOpenMessage(ACTOR_KARST, 0);
     fdActorFaceActor(ACTOR_KRADEN, ACTOR_FELIX, 0);
     fdActorFaceActor(ACTOR_JENNA, ACTOR_FELIX, 0);
@@ -1499,7 +1573,8 @@ void scJupiterLighthouseIsaacAndIvanFall(void)
     if (answer == 0)
     {
         fdActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
-        // "Typical. And you're going to try to stop us from finishing them off..."
+        // "Typical. And you're going to try to stop us from finishing them
+        // off..."
         scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 5);
         FieldStateWork->msg++;
     }
@@ -1507,7 +1582,8 @@ void scJupiterLighthouseIsaacAndIvanFall(void)
     {
         fdActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
         FieldStateWork->msg++;
-        // "Don't lie... We can see it in your eyes. We can see what you truly..."
+        // "Don't lie... We can see it in your eyes. We can see what you
+        // truly..."
         scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 5);
     }
     fdActorFaceActor(ACTOR_PIERS, ACTOR_AGATIO, 0);
@@ -1585,15 +1661,16 @@ void scJupiterLighthouseIsaacAndIvanFall(void)
     fdActorFaceActor(ACTOR_KRADEN, ACTOR_AGATIO, 0);
     fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_NOD, 20);
     scFieldScriptWait(10);
-    // "But swear this oath to us: if we leave now, you will light the beacon's fire." Yes: "I don't
-    // care if you want to help Garet or not!..." No: "We do not have time to wait for you to save
-    // Garet!"
+    // "But swear this oath to us: if we leave now, you will light the beacon's
+    // fire." Yes: "I don't care if you want to help Garet or not!..." No: "We
+    // do not have time to wait for you to save Garet!"
     fdScriptOpenMessage(ACTOR_AGATIO, 0);
     answer = scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
     if (answer == 0)
     {
         fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_SHAKE_HEAD, 33);
-        // "I don't care if you want to help Garet or not! The lighthouse comes..."
+        // "I don't care if you want to help Garet or not! The lighthouse
+        // comes..."
         scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 5);
         FieldStateWork->msg++;
     }
@@ -1697,7 +1774,8 @@ void scJupiterLighthouseIsaacAndIvanFall(void)
     index = 0;
     for (index = 0; index <= INVENTORY_SLOTS - 1; index++)
     {
-        if ((gmUnitGet(FELIX)->inventory[index] & INVENTORY_ITEM_ID_MASK) == ITEM_MYTHRIL_BAG_B)
+        if ((gmUnitGet(FELIX)->inventory[index] & INVENTORY_ITEM_ID_MASK)
+            == ITEM_MYTHRIL_BAG_B)
         {
             gmInventoryEquip(FELIX, index);
             break;
@@ -1723,7 +1801,8 @@ void scJupiterLighthouseIsaacAndIvanFall(void)
     scFieldScriptWait(110);
     fdActorSetScript(ACTOR_FELIX, (Sint32)JupiterLighthouseWalkToAerieScript);
     scFieldActorWaitForScriptEndById(ACTOR_AGATIO);
-    fdActorSetScript(ACTOR_AGATIO, (Sint32)JupiterLighthouseLeaveForAerieScript);
+    fdActorSetScript(ACTOR_AGATIO,
+                     (Sint32)JupiterLighthouseLeaveForAerieScript);
     scFieldActorWaitForScriptEndById(ACTOR_KARST);
     fdActorSetScript(ACTOR_KARST, (Sint32)JupiterLighthouseLeaveForAerieScript);
     scFieldActorWaitForScriptEndById(ACTOR_FELIX);
@@ -1773,10 +1852,10 @@ void scJupiterLighthouseIsaacAndIvanFall(void)
     fdScriptEnd();
 }
 
-// Sets up the terraces: the eight hanging chains (the first placed actors) and the rope, the
-// trapdoor as it was left open, and once the lid is off the reunion as far as it has gone: the
-// fight to watch, the fight itself, Isaac and Ivan fallen, or the hurt left behind once they have
-// gone up to the aerie.
+// Sets up the terraces: the eight hanging chains (the first placed actors) and
+// the rope, the trapdoor as it was left open, and once the lid is off the
+// reunion as far as it has gone: the fight to watch, the fight itself, Isaac
+// and Ivan fallen, or the hurt left behind once they have gone up to the aerie.
 Sint32 scInit(void)
 {
     ACTOR *actor;
@@ -1792,7 +1871,10 @@ Sint32 scInit(void)
     fdHangingVinePlace(ACTOR_FIRST_PLACED + 6, 1);
     fdHangingVinePlace(ACTOR_FIRST_PLACED + 7, 1);
     fdRopeInit();
-    fdRopePlace(0, FLAG_JUPITER_LIGHTHOUSE_ROPE_TIED, ACTOR_EAST_ROPE_POST, ACTOR_WEST_ROPE_POST);
+    fdRopePlace(0,
+                FLAG_JUPITER_LIGHTHOUSE_ROPE_TIED,
+                ACTOR_EAST_ROPE_POST,
+                ACTOR_WEST_ROPE_POST);
     WhirlwindRiding     = 0;
     actor               = fdActorGet(ACTOR_WEST_UPPER_GUST);
     actor->motionFlags  = 0;
@@ -1861,8 +1943,8 @@ Sint32 scInit(void)
 void   scLightSpritesInitEnergyBlockGlow();
 void   scLightSpritesAdd();
 
-// Loads the lighthouse's palettes and the energy block's light; once the block is in its gap, sets
-// it there with the lit path and the Hover pad beyond.
+// Loads the lighthouse's palettes and the energy block's light; once the block
+// is in its gap, sets it there with the lit path and the Hover pad beyond.
 Sint32 scPrepareMap(void)
 {
     ACTOR *actor;

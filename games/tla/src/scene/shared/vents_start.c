@@ -1,6 +1,6 @@
-// Places a room's vents from its table and the actors their puffs land on, unless the party comes
-// back to the room as it left it, and starts the function that times their gusts; their puffs are
-// drawn half seen through.
+// Places a room's vents from its table and the actors their puffs land on,
+// unless the party comes back to the room as it left it, and starts the
+// function that times their gusts; their puffs are drawn half seen through.
 void scVentsStart(Uint16 *points, Uint16 *ids, void (*cycle)(void))
 {
     VENT_WORK  *state = VENT_STATE;
@@ -16,16 +16,17 @@ void scVentsStart(Uint16 *points, Uint16 *ids, void (*cycle)(void))
         i = 0;
         while (x > 0)
         {
-            Sint32 z       = points[0];
-            Sint32 speed   = points[1];
+            Sint32 z      = points[0];
+            Sint32 speed  = points[1];
 
-            point->active  = 0;
-            point->x       = toFIXED(x);
-            point->z       = toFIXED(z);
-            point->y       = fdMapGetTerrainHeight(0, toFIXED(x), toFIXED(z) + toFIXED(16));
-            point->value   = toFIXED(speed);
-            point->timer   = i++;
-            points        += 2;
+            point->active = 0;
+            point->x      = toFIXED(x);
+            point->z      = toFIXED(z);
+            point->y =
+                fdMapGetTerrainHeight(0, toFIXED(x), toFIXED(z) + toFIXED(16));
+            point->value  = toFIXED(speed);
+            point->timer  = i++;
+            points       += 2;
             point++;
             if (i > VENT_MAX - 1)
                 break;

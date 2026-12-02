@@ -62,8 +62,8 @@ const BATTLE_SUMMARY_CURSOR OwnerStatusConditionCursors[] = {
 };
 // clang-format on
 
-// The Status screen's labels: the German, Spanish, French and Italian editions carry every
-// language's level and HP abbreviations.
+// The Status screen's labels: the German, Spanish, French and Italian editions
+// carry every language's level and HP abbreviations.
 #if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
 const Uint8 OwnerStatusNivString[] = "Niv"; // level, in French
 const Uint8 OwnerStatusNvString[]  = "Nv."; // level, in Spanish

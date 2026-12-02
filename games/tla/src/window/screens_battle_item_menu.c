@@ -1,10 +1,11 @@
 // The battle item menu. Part of screens.c.
 
-// Says whether party member `unit` can use inventory entry `itemId` in battle: ITEM_BATTLE_USE_OK;
-// ITEM_BATTLE_USE_NO_EFFECT, "Using this will have no effect." (no item, an item that only teaches
-// Psynergy while equipped, one with no action, or equipment the party member cannot equip); or
-// ITEM_BATTLE_USE_NOT_IN_BATTLE, "Cannot be used during battle." (its action lacks
-// ABILITY_USABLE_IN_BATTLE).
+// Says whether party member `unit` can use inventory entry `itemId` in battle:
+// ITEM_BATTLE_USE_OK; ITEM_BATTLE_USE_NO_EFFECT, "Using this will have no
+// effect." (no item, an item that only teaches Psynergy while equipped, one
+// with no action, or equipment the party member cannot equip); or
+// ITEM_BATTLE_USE_NOT_IN_BATTLE, "Cannot be used during battle." (its action
+// lacks ABILITY_USABLE_IN_BATTLE).
 Sint32 mnItemCheckBattleUse(Sint32 unit, Sint32 itemId)
 {
     ITEM_DEFINITION *item;
@@ -22,23 +23,27 @@ Sint32 mnItemCheckBattleUse(Sint32 unit, Sint32 itemId)
     {
         return ITEM_BATTLE_USE_NO_EFFECT;
     }
-    if ((item->type != ITEM_TYPE_NONE) && (gmItemCanUnitEquipStub(unit, itemId) == 0))
+    if ((item->type != ITEM_TYPE_NONE)
+        && (gmItemCanUnitEquipStub(unit, itemId) == 0))
     {
         return ITEM_BATTLE_USE_NO_EFFECT;
     }
-    if ((ABILITY_USABLE_IN_BATTLE & gmAbilityGetDefinitionStub(item->abilityId)->flags) == 0)
+    if ((ABILITY_USABLE_IN_BATTLE
+         & gmAbilityGetDefinitionStub(item->abilityId)->flags)
+        == 0)
     {
         return ITEM_BATTLE_USE_NOT_IN_BATTLE;
     }
     return ITEM_BATTLE_USE_OK;
 }
 
-// Copies one 4bpp tile of BG character block 0 to another, each given as a tilemap entry whose
-// palette and flip bits are ignored.
+// Copies one 4bpp tile of BG character block 0 to another, each given as a
+// tilemap entry whose palette and flip bits are ignored.
 void mnVRAMCopyTile(Uint32 srcTile, Uint32 destTile)
 {
     syDMAXCopy(BG_CHAR_BLOCK(0) + (srcTile & TILE_NUMBER_MASK) * TILE_SIZE_4BPP,
-               BG_CHAR_BLOCK(0) + (destTile & TILE_NUMBER_MASK) * TILE_SIZE_4BPP,
+               BG_CHAR_BLOCK(0)
+                   + (destTile & TILE_NUMBER_MASK) * TILE_SIZE_4BPP,
                DMA_COPY_WORDS(8),
                REG_DMA3);
 }
@@ -46,10 +51,11 @@ void mnVRAMCopyTile(Uint32 srcTile, Uint32 destTile)
 // How much of a refusal is copied: more in German, Spanish, French and Italian.
 #define REFUSAL_TEXT_LENGTH WHEN(LONG_BATTLE_ITEM_REFUSAL, 52, 32)
 
-// The battle item list for unit `member`: `count` inventory entries (ended by 0), five to a page,
-// each with its icon and name: plain when usable, TEXT_COLOR_YELLOW when mnItemCheckBattleUse
-// refuses it, TEXT_COLOR_RED when broken; the window above names the one under the cursor
-// (MsgItemDescription), or says it cannot be used in battle.
+// The battle item list for unit `member`: `count` inventory entries (ended by
+// 0), five to a page, each with its icon and name: plain when usable,
+// TEXT_COLOR_YELLOW when mnItemCheckBattleUse refuses it, TEXT_COLOR_RED when
+// broken; the window above names the one under the cursor (MsgItemDescription),
+// or says it cannot be used in battle.
 Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
 {
     WIN_STATE *state;
@@ -84,12 +90,19 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
     drawnFirstEntry = -1;
     drawnRow        = -1;
     cursorHandle    = syVRAMCacheAllocateEntry(128);
-    msgWindow       = mnWindowCreate(
-        0, 5, 30, 4, WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS | WINDOW_FLAG_BORDERED_CANVAS);
+    msgWindow = mnWindowCreate(0,
+                               5,
+                               30,
+                               4,
+                               WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS
+                                   | WINDOW_FLAG_BORDERED_CANVAS);
     iconCount = 0;
     BATTLE_MENU_GET_CURSOR(firstEntry, selectedRow, preferredRow);
-    window = mnWindowCreate(
-        15, 9, 15, BATTLE_LIST_ROWS * 2 + 1, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
+    window = mnWindowCreate(15,
+                            9,
+                            15,
+                            BATTLE_LIST_ROWS * 2 + 1,
+                            WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
 
     for (i = 0; i < BATTLE_LIST_ROWS; i++)
     {
@@ -103,14 +116,16 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
     // One icon slot a visible row; paging reloads these same slots.
     for (i = 0; i < BATTLE_LIST_ROWS; i++)
     {
-        iconSlots[i]          = syVRAMCacheAllocateEntry(128);
-        sprites[i].oam.f.tile = syVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
+        iconSlots[i] = syVRAMCacheAllocateEntry(128);
+        sprites[i].oam.f.tile =
+            syVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
     }
-    // The border's tees go into tiles 0, 1, 16 and 17 of the second text range, which nothing shows
-    // here. In battle BG1 takes 8bpp tiles from character block 0 (BATTLE_BG1CNT), so these are its
-    // tiles COMMAND_ROW_ICON_TILE and COMMAND_ROW_ICON_TILE + 8, the first command icon's top-left
-    // and bottom-left; mnBattleCommandRowRun turns BG1 off as it returns, before a list opens, and
-    // draws its icons there again when it opens next.
+    // The border's tees go into tiles 0, 1, 16 and 17 of the second text range,
+    // which nothing shows here. In battle BG1 takes 8bpp tiles from character
+    // block 0 (BATTLE_BG1CNT), so these are its tiles COMMAND_ROW_ICON_TILE and
+    // COMMAND_ROW_ICON_TILE + 8, the first command icon's top-left and
+    // bottom-left; mnBattleCommandRowRun turns BG1 off as it returns, before a
+    // list opens, and draws its icons there again when it opens next.
     mnVRAMCopyTile(WINDOW_TILE_BORDER_TOP_TEE, TEXT_EXTRA_TILE_FIRST);
     mnVRAMCopyTile(WINDOW_TILE_BORDER_TOP_TEE, TEXT_EXTRA_TILE_FIRST + 1);
     mnVRAMCopyTile(WINDOW_TILE_BORDER_BOTTOM_TEE, TEXT_EXTRA_TILE_FIRST + 16);
@@ -123,26 +138,32 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
         if (firstEntry != drawnFirstEntry || selectedRow != drawnRow)
         {
             state->holdTilemapUpload = 1;
-            mnWindowHighlightRect(
-                window->x + 1, window->y + drawnRow * 2 + 1, window->width - 2, 1, WINDOW_PALETTE);
+            mnWindowHighlightRect(window->x + 1,
+                                  window->y + drawnRow * 2 + 1,
+                                  window->width - 2,
+                                  1,
+                                  WINDOW_PALETTE);
             mnTextFillCanvasBackground();
             if (count != 0)
             {
-                if (mnItemCheckBattleUse(member, entries[firstEntry + selectedRow])
+                if (mnItemCheckBattleUse(member,
+                                         entries[firstEntry + selectedRow])
                     == ITEM_BATTLE_USE_NOT_IN_BATTLE)
-                    BATTLE_MENU_MESSAGE_COPY(
-                        (Sint32)MsgBattleItemUnavailable, msgText, BATTLE_MENU_MESSAGE_CAPACITY);
+                    BATTLE_MENU_MESSAGE_COPY((Sint32)MsgBattleItemUnavailable,
+                                             msgText,
+                                             BATTLE_MENU_MESSAGE_CAPACITY);
                 else
-                    BATTLE_MENU_MESSAGE_COPY(
-                        (entries[firstEntry + selectedRow] & INVENTORY_ITEM_ID_MASK)
-                            + (Sint32)MsgItemDescription,
-                        msgText,
-                        BATTLE_MENU_MESSAGE_CAPACITY);
+                    BATTLE_MENU_MESSAGE_COPY((entries[firstEntry + selectedRow]
+                                              & INVENTORY_ITEM_ID_MASK)
+                                                 + (Sint32)MsgItemDescription,
+                                             msgText,
+                                             BATTLE_MENU_MESSAGE_CAPACITY);
             }
             else
             {
-                BATTLE_MENU_MESSAGE_COPY(
-                    (Sint32)MsgBattleNoItems, msgText, BATTLE_MENU_MESSAGE_CAPACITY);
+                BATTLE_MENU_MESSAGE_COPY((Sint32)MsgBattleNoItems,
+                                         msgText,
+                                         BATTLE_MENU_MESSAGE_CAPACITY);
             }
             mnTextDrawWideStringAtOffset(msgText, msgWindow, 0, 4);
             drawnRow = selectedRow;
@@ -157,31 +178,40 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                         break;
                     gmItemGetDefinitionStub(item);
                     mnTextSetColor(TEXT_COLOR_WHITE);
-                    if (mnItemCheckBattleUse(member, item) != ITEM_BATTLE_USE_OK)
+                    if (mnItemCheckBattleUse(member, item)
+                        != ITEM_BATTLE_USE_OK)
                         mnTextSetColor(TEXT_COLOR_YELLOW);
                     else if (item & INVENTORY_BROKEN)
                         mnTextSetColor(TEXT_COLOR_RED);
-                    mnTextDrawMessageAsTiles(
-                        (item & INVENTORY_ITEM_ID_MASK) + (Sint32)MsgItemName, window, 16, i * 16);
+                    mnTextDrawMessageAsTiles((item & INVENTORY_ITEM_ID_MASK)
+                                                 + (Sint32)MsgItemName,
+                                             window,
+                                             16,
+                                             i * 16);
                     mnTextSetColor(TEXT_COLOR_WHITE);
-                    sprites[i].oam.f.tile = mnItemIconLoadIntoSlot(item, iconSlots[i]);
+                    sprites[i].oam.f.tile =
+                        mnItemIconLoadIntoSlot(item, iconSlots[i]);
                 }
                 iconCount       = i;
                 drawnFirstEntry = firstEntry;
             }
             if (count > BATTLE_LIST_ROWS)
             {
-                for (i = 0; i < (count + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS; i++)
+                for (i = 0;
+                     i < (count + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS;
+                     i++)
                 {
                     iconTile = i + PAGE_NUMBER_TILE;
                     if (i == firstEntry / BATTLE_LIST_ROWS)
                         iconTile = i + PAGE_NUMBER_LIT_TILE;
-                    mnWindowSetTilemapEntry(
-                        window,
-                        iconTile,
-                        window->width - (count + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS + i - 2,
-                        -1,
-                        0);
+                    mnWindowSetTilemapEntry(window,
+                                            iconTile,
+                                            window->width
+                                                - (count + BATTLE_LIST_ROWS - 1)
+                                                      / BATTLE_LIST_ROWS
+                                                + i - 2,
+                                            -1,
+                                            0);
                 }
             }
             mnWindowHighlightRect(window->x + 1,
@@ -193,11 +223,12 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
             state->holdTilemapUpload = 0;
         }
 
-        // Each tick: the current page's number lit 12 ticks in 16, and the page arrows on the
-        // window's top edge (y -1).
+        // Each tick: the current page's number lit 12 ticks in 16, and the page
+        // arrows on the window's top edge (y -1).
         if (count > BATTLE_LIST_ROWS)
         {
-            for (i = 0; i < (count + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS; i++)
+            for (i = 0; i < (count + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS;
+                 i++)
             {
                 iconTile = i + PAGE_NUMBER_TILE;
                 if ((TickCount & 15) <= 11)
@@ -205,20 +236,24 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                     if (i == firstEntry / BATTLE_LIST_ROWS)
                         iconTile = i + PAGE_NUMBER_LIT_TILE;
                 }
-                mnWindowSetTilemapEntry(
-                    window,
-                    iconTile,
-                    window->width - (count + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS + i - 2,
-                    -1,
-                    0);
+                mnWindowSetTilemapEntry(window,
+                                        iconTile,
+                                        window->width
+                                            - (count + BATTLE_LIST_ROWS - 1)
+                                                  / BATTLE_LIST_ROWS
+                                            + i - 2,
+                                        -1,
+                                        0);
             }
-            mnWindowSetTilemapEntry(window,
-                                    LIST_TILE_PAGES_LEFT,
-                                    window->width
-                                        - (count + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS - 3,
-                                    -1,
-                                    0);
-            mnWindowSetTilemapEntry(window, LIST_TILE_PAGES_RIGHT, window->width - 2, -1, 0);
+            mnWindowSetTilemapEntry(
+                window,
+                LIST_TILE_PAGES_LEFT,
+                window->width
+                    - (count + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS - 3,
+                -1,
+                0);
+            mnWindowSetTilemapEntry(
+                window, LIST_TILE_PAGES_RIGHT, window->width - 2, -1, 0);
             WINDOW_MARK_TILEMAP_ROW(state, window->y - 1);
         }
 
@@ -226,15 +261,17 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
             syOAMAddSpriteAtDepth(&sprites[i], OAM_DEPTH_WINDOW);
 
         MENU_PLACE_CURSOR(cursorPos, window, selectedRow, 2, iconSprite);
-        iconSprite->oam.f.tile = syVRAMCacheReload(cursorHandle, PointingHandTiles);
-        iconSprite->oam.f.x    = cursorPos.x + ((TickCount & 4) >> 1) - 4;
-        iconSprite->oam.f.y    = cursorPos.y - ((TickCount & 4) >> 2) - 8;
+        iconSprite->oam.f.tile =
+            syVRAMCacheReload(cursorHandle, PointingHandTiles);
+        iconSprite->oam.f.x = cursorPos.x + ((TickCount & 4) >> 1) - 4;
+        iconSprite->oam.f.y = cursorPos.y - ((TickCount & 4) >> 2) - 8;
         if (count != 0)
             syOAMAddSpriteAtDepth(&cursorStorage, OAM_DEPTH_WINDOW + 2);
 
         BATTLE_MENU_SET_CURSOR(firstEntry, selectedRow, preferredRow);
         navigation = BattleMenuStateWork;
-        // A takes a usable item; a broken or refused one plays the error sound and shows why.
+        // A takes a usable item; a broken or refused one plays the error sound
+        // and shows why.
         if (PerWork.push & KEY_A)
         {
             if (count != 0)
@@ -244,20 +281,24 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                 unusableReason = ITEM_BATTLE_USE_OK;
                 if ((entries[result] & INVENTORY_BROKEN) == 0)
                 {
-                    unusableReason = mnItemCheckBattleUse(member, entries[result]);
+                    unusableReason =
+                        mnItemCheckBattleUse(member, entries[result]);
                     if (unusableReason == ITEM_BATTLE_USE_OK)
                         break;
                 }
                 sySoundPlayStub(SE_MENU_ERROR);
                 if (unusableReason == ITEM_BATTLE_USE_NOT_IN_BATTLE)
-                    BATTLE_MENU_MESSAGE_COPY(
-                        (Sint32)MsgBattleItemUnavailable, msgText, REFUSAL_TEXT_LENGTH);
+                    BATTLE_MENU_MESSAGE_COPY((Sint32)MsgBattleItemUnavailable,
+                                             msgText,
+                                             REFUSAL_TEXT_LENGTH);
                 else if (entries[result] & INVENTORY_BROKEN)
-                    BATTLE_MENU_MESSAGE_COPY(
-                        (Sint32)MsgBattleItemBroken, msgText, REFUSAL_TEXT_LENGTH);
+                    BATTLE_MENU_MESSAGE_COPY((Sint32)MsgBattleItemBroken,
+                                             msgText,
+                                             REFUSAL_TEXT_LENGTH);
                 else
-                    BATTLE_MENU_MESSAGE_COPY(
-                        (Sint32)MsgBattleItemNoEffect, msgText, REFUSAL_TEXT_LENGTH);
+                    BATTLE_MENU_MESSAGE_COPY((Sint32)MsgBattleItemNoEffect,
+                                             msgText,
+                                             REFUSAL_TEXT_LENGTH);
                 mnTextFillCanvasBackground();
                 mnTextDrawWideStringAtOffset(msgText, msgWindow, 0, 4);
             }
@@ -280,7 +321,8 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
             {
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                 selectedRow++;
-                if (selectedRow == BATTLE_LIST_ROWS || firstEntry + selectedRow == count)
+                if (selectedRow == BATTLE_LIST_ROWS
+                    || firstEntry + selectedRow == count)
                     selectedRow = 0;
                 preferredRow = selectedRow;
             }
@@ -290,7 +332,8 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                 selectedRow--;
                 if (selectedRow < 0)
                 {
-                    if (firstEntry == (count - 1) / BATTLE_LIST_ROWS * BATTLE_LIST_ROWS)
+                    if (firstEntry
+                        == (count - 1) / BATTLE_LIST_ROWS * BATTLE_LIST_ROWS)
                         selectedRow = count - firstEntry - 1;
                     else
                         selectedRow = BATTLE_LIST_ROWS - 1;
@@ -313,7 +356,8 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                 {
                     firstEntry  += BATTLE_LIST_ROWS;
                     selectedRow  = preferredRow;
-                    if (firstEntry == (count - 1) / BATTLE_LIST_ROWS * BATTLE_LIST_ROWS)
+                    if (firstEntry
+                        == (count - 1) / BATTLE_LIST_ROWS * BATTLE_LIST_ROWS)
                     {
                         selectedRow = count - firstEntry - 1;
                         if (selectedRow > preferredRow)
@@ -332,7 +376,8 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                 }
                 else
                 {
-                    firstEntry  = (count - 1) / BATTLE_LIST_ROWS * BATTLE_LIST_ROWS;
+                    firstEntry =
+                        (count - 1) / BATTLE_LIST_ROWS * BATTLE_LIST_ROWS;
                     selectedRow = preferredRow;
                     if (firstEntry != 0)
                     {

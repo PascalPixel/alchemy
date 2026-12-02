@@ -1,5 +1,5 @@
-// The messages that a Djinni or a party member has joined, and that a summon can now be used,
-// each shown with the join jingle. Part of screens.c.
+// The messages that a Djinni or a party member has joined, and that a summon
+// can now be used, each shown with the join jingle. Part of screens.c.
 
 // Returns 0; only the stub table refers to it.
 Sint32 mnScreensReturnZero(void)
@@ -11,16 +11,21 @@ Sint32 mnScreensReturnZero(void)
 #define DJINN_JOIN_X     BY_LANGUAGE(2, 2, 2, 2, 1, 1)
 #define DJINN_JOIN_WIDTH BY_LANGUAGE(26, 26, 26, 26, 28, 28)
 
-// UB: mnMessageStart is called with five of its six arguments, so the flags it reads are whatever
-// the stack word after the fifth holds (the 0 left there as mnIconLoadWithPalette's last argument),
-// as a call with no declaration in scope compiles; UBFIX declares it whole and passes 0.
+// UB: mnMessageStart is called with five of its six arguments, so the flags it
+// reads are whatever the stack word after the fifth holds (the 0 left there as
+// mnIconLoadWithPalette's last argument), as a call with no declaration in
+// scope compiles; UBFIX declares it whole and passes 0.
 #if FIX_FUNCTION_SIGNATURES
-MESSAGE *
-mnMessageStart(WINDOW *window, Sint32 entry, Sint32 x, Sint32 y, Uint16 *spacing, Sint32 flags);
+MESSAGE *mnMessageStart(WINDOW *window,
+                        Sint32  entry,
+                        Sint32  x,
+                        Sint32  y,
+                        Uint16 *spacing,
+                        Sint32  flags);
 #endif
 
-// Shows that a Djinni joined a party member while the join jingle (MUS_A_NEW_ALLY) plays, until it
-// ends or A, B, L or R is pressed.
+// Shows that a Djinni joined a party member while the join jingle
+// (MUS_A_NEW_ALLY) plays, until it ends or A, B, L or R is pressed.
 void mnDjinnShowJoinedMessage(Sint32 member, Sint32 element, Sint32 djinn)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
@@ -37,7 +42,7 @@ void mnDjinnShowJoinedMessage(Sint32 member, Sint32 element, Sint32 djinn)
     window             = NULL;
     djinniSprite       = DjinnElementSprites[element & 3];
     entry              = sprite;
-    window             = mnWindowCreate(DJINN_JOIN_X, 1, DJINN_JOIN_WIDTH, 5, 0);
+    window = mnWindowCreate(DJINN_JOIN_X, 1, DJINN_JOIN_WIDTH, 5, 0);
 
     if (window != NULL)
     {
@@ -48,21 +53,24 @@ void mnDjinnShowJoinedMessage(Sint32 member, Sint32 element, Sint32 djinn)
         id           = mnPortraitGetForSpeaker(djinniSprite);
         mnIconLoadWithPalette(id, 0, &slot, &tile, PORTRAIT_PALETTE, 0);
 
-        // The portrait as a bare OAM entry, pushed each tick: a link word, attributes 0 and 1
-        // (32x32 at y 12) and attribute 2, its tile in PORTRAIT_PALETTE.
-        p                            = entry;
-        *p++                         = 0;
-        *p++                         = OBJ_SIZE_32X32 | OBJ_X(DJINN_JOIN_X * 8 + 4) | 12;
-        *p                           = tile | OBJ_PALETTE(PORTRAIT_PALETTE);
+        // The portrait as a bare OAM entry, pushed each tick: a link word,
+        // attributes 0 and 1 (32x32 at y 12) and attribute 2, its tile in
+        // PORTRAIT_PALETTE.
+        p    = entry;
+        *p++ = 0;
+        *p++ = OBJ_SIZE_32X32 | OBJ_X(DJINN_JOIN_X * 8 + 4) | 12;
+        *p   = tile | OBJ_PALETTE(PORTRAIT_PALETTE);
 
         state->speakerVoiceSound     = 0;
         state->speakerVoiceCountdown = 0;
 
         mnMessageArgumentPush(member, MESSAGE_ARGUMENT_ACTOR);
-        mnMessageArgumentPush(element * DJINN_PER_ELEMENT + djinn + ABILITY_DJINNI_FIRST,
+        mnMessageArgumentPush(element * DJINN_PER_ELEMENT + djinn
+                                  + ABILITY_DJINNI_FIRST,
                               MESSAGE_ARGUMENT_ABILITY);
 
-        text = mnMessageDecodeAndClearArguments(element + (Sint32)MsgFoundVenusDjinni);
+        text = mnMessageDecodeAndClearArguments(element
+                                                + (Sint32)MsgFoundVenusDjinni);
 
 #if FIX_FUNCTION_SIGNATURES
         mnMessageStart(window, text, 36, 2, spacing, 0);
@@ -85,9 +93,9 @@ void mnDjinnShowJoinedMessage(Sint32 member, Sint32 element, Sint32 djinn)
     }
 }
 
-// Returns the sprite of party member `index` (ISAAC to PIERS), from CharacterSpriteTable, by which
-// mnPortraitGetForSpeaker finds its portrait; 0 past 8. Index 8 reads the halfword after the
-// table's eight.
+// Returns the sprite of party member `index` (ISAAC to PIERS), from
+// CharacterSpriteTable, by which mnPortraitGetForSpeaker finds its portrait; 0
+// past 8. Index 8 reads the halfword after the table's eight.
 Sint32 mnPartyGetMemberPortraitSprite(Uint32 index)
 {
     if (index > 8)
@@ -95,8 +103,8 @@ Sint32 mnPartyGetMemberPortraitSprite(Uint32 index)
     return CharacterSpriteTable[index];
 }
 
-// Shows that a party member joined the party while the join jingle (MUS_A_NEW_ALLY) plays, until it
-// ends or A, B, L or R is pressed.
+// Shows that a party member joined the party while the join jingle
+// (MUS_A_NEW_ALLY) plays, until it ends or A, B, L or R is pressed.
 void mnPartyShowJoinedMessage(Sint32 member)
 {
     WIN_STATE *state  = (WIN_STATE *)RamHeapSlots->windowState;
@@ -111,14 +119,16 @@ void mnPartyShowJoinedMessage(Sint32 member)
     {
         mnWindowDrawDividerLine(window, 4, 0, 4, 4);
         state->dirty = 1;
-        mnIconLoadWithPalette(mnPortraitGetForSpeaker(mnPartyGetMemberPortraitSprite(member)),
-                              0,
-                              &slot,
-                              &tile,
-                              PORTRAIT_PALETTE,
-                              0);
-        // The portrait as a bare OAM entry, pushed each tick: a link word, attributes 0 and 1
-        // (32x32 at x 20, y 12) and attribute 2, its tile in PORTRAIT_PALETTE.
+        mnIconLoadWithPalette(
+            mnPortraitGetForSpeaker(mnPartyGetMemberPortraitSprite(member)),
+            0,
+            &slot,
+            &tile,
+            PORTRAIT_PALETTE,
+            0);
+        // The portrait as a bare OAM entry, pushed each tick: a link word,
+        // attributes 0 and 1 (32x32 at x 20, y 12) and attribute 2, its tile in
+        // PORTRAIT_PALETTE.
         p                            = entry;
         *p++                         = 0;
         *p++                         = OBJ_SIZE_32X32 | OBJ_X(2 * 8 + 4) | 12;
@@ -127,10 +137,18 @@ void mnPartyShowJoinedMessage(Sint32 member)
         state->speakerVoiceCountdown = 0;
         mnMessageArgumentPush(member, MESSAGE_ARGUMENT_ACTOR);
 #if FIX_FUNCTION_SIGNATURES
-        mnMessageStart(
-            window, mnMessageDecodeAndClearArguments((Sint32)MsgJoinedParty), 36, 2, NULL, 0);
+        mnMessageStart(window,
+                       mnMessageDecodeAndClearArguments((Sint32)MsgJoinedParty),
+                       36,
+                       2,
+                       NULL,
+                       0);
 #else
-        mnMessageStart(window, mnMessageDecodeAndClearArguments((Sint32)MsgJoinedParty), 36, 2, 0);
+        mnMessageStart(window,
+                       mnMessageDecodeAndClearArguments((Sint32)MsgJoinedParty),
+                       36,
+                       2,
+                       0);
 #endif
         sySoundPlayStub(MUS_A_NEW_ALLY);
         do
@@ -145,8 +163,8 @@ void mnPartyShowJoinedMessage(Sint32 member)
     }
 }
 
-// Shows that two party members joined the party while the join jingle (MUS_A_NEW_ALLY) plays, until
-// it ends or A, B, L or R is pressed.
+// Shows that two party members joined the party while the join jingle
+// (MUS_A_NEW_ALLY) plays, until it ends or A, B, L or R is pressed.
 void mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
@@ -164,33 +182,35 @@ void mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second)
 
     if (window != NULL)
     {
-        // A line from (8, 0) to (4, 4) is neither upright nor level, so this draws nothing: the
-        // pair's window has no divider beside the portraits.
+        // A line from (8, 0) to (4, 4) is neither upright nor level, so this
+        // draws nothing: the pair's window has no divider beside the portraits.
         mnWindowDrawDividerLine(window, 8, 0, 4, 4);
 
         state->dirty = 1;
 
-        mnIconLoadWithPalette(mnPortraitGetForSpeaker(mnPartyGetMemberPortraitSprite(first)),
-                              0,
-                              &firstSlot,
-                              &tile,
-                              PORTRAIT_PALETTE,
-                              0);
-        // The portraits as bare OAM entries, pushed each tick: a link word, attributes 0 and 1
-        // (32x32 at y 12, x 12 and 44) and attribute 2, the tile in PORTRAIT_PALETTE or the palette
-        // after it.
+        mnIconLoadWithPalette(
+            mnPortraitGetForSpeaker(mnPartyGetMemberPortraitSprite(first)),
+            0,
+            &firstSlot,
+            &tile,
+            PORTRAIT_PALETTE,
+            0);
+        // The portraits as bare OAM entries, pushed each tick: a link word,
+        // attributes 0 and 1 (32x32 at y 12, x 12 and 44) and attribute 2, the
+        // tile in PORTRAIT_PALETTE or the palette after it.
         p           = firstEntry;
         *p++        = 0;
         *p++        = OBJ_SIZE_32X32 | OBJ_X(12) | 12;
         *p          = tile | OBJ_PALETTE(PORTRAIT_PALETTE);
 
         secondEntry = secondSprite;
-        mnIconLoadWithPalette(mnPortraitGetForSpeaker(mnPartyGetMemberPortraitSprite(second)),
-                              0,
-                              &secondSlot,
-                              &tile,
-                              PORTRAIT_PALETTE + 1,
-                              0);
+        mnIconLoadWithPalette(
+            mnPortraitGetForSpeaker(mnPartyGetMemberPortraitSprite(second)),
+            0,
+            &secondSlot,
+            &tile,
+            PORTRAIT_PALETTE + 1,
+            0);
         p                            = secondEntry;
         *p++                         = 0;
         *p++                         = OBJ_SIZE_32X32 | OBJ_X(44) | 12;
@@ -204,10 +224,19 @@ void mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second)
 
 #if FIX_FUNCTION_SIGNATURES
         mnMessageStart(
-            window, mnMessageDecodeAndClearArguments((Sint32)MsgPairJoinedParty), 68, 2, NULL, 0);
+            window,
+            mnMessageDecodeAndClearArguments((Sint32)MsgPairJoinedParty),
+            68,
+            2,
+            NULL,
+            0);
 #else
         mnMessageStart(
-            window, mnMessageDecodeAndClearArguments((Sint32)MsgPairJoinedParty), 68, 2, 0);
+            window,
+            mnMessageDecodeAndClearArguments((Sint32)MsgPairJoinedParty),
+            68,
+            2,
+            0);
 #endif
 
         sySoundPlayStub(MUS_A_NEW_ALLY);
@@ -227,15 +256,16 @@ void mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second)
     }
 }
 
-// The window that lists the Djinn a summon needs is wider and taller in Spanish and French, whose
-// text gives each Djinn count a line of its own.
+// The window that lists the Djinn a summon needs is wider and taller in Spanish
+// and French, whose text gives each Djinn count a line of its own.
 #define TO_SUMMON_WINDOW_X      BY_LANGUAGE(3, 3, 3, 2, 2, 3)
 #define TO_SUMMON_WINDOW_WIDTH  BY_LANGUAGE(24, 24, 24, 25, 25, 24)
 #define TO_SUMMON_WINDOW_HEIGHT BY_LANGUAGE(7, 7, 7, 9, 9, 7)
 
-// Announces a summon the party can now use: "... can now summon ..." (MsgCanNowSummon) until the
-// jingle ends or a button is pressed, then "To summon" (MsgToSummon) with its two largest Djinn
-// counts, until a button is pressed.
+// Announces a summon the party can now use: "... can now summon ..."
+// (MsgCanNowSummon) until the jingle ends or a button is pressed, then "To
+// summon" (MsgToSummon) with its two largest Djinn counts, until a button is
+// pressed.
 void mnSummonShowLearnedMessage(Sint32 summon)
 {
     WIN_STATE    *state = RamHeapSlots->windowState;
@@ -257,10 +287,11 @@ void mnSummonShowLearnedMessage(Sint32 summon)
     state->dirty                 = 1;
     state->speakerVoiceSound     = 0;
     state->speakerVoiceCountdown = 0;
-    mnMessageArgumentPush(SummonAbilities[summon & (SUMMON_END - 1)], MESSAGE_ARGUMENT_ABILITY);
+    mnMessageArgumentPush(SummonAbilities[summon & (SUMMON_END - 1)],
+                          MESSAGE_ARGUMENT_ABILITY);
     entries = mnMessageDecodeAndClearArguments((Sint32)MsgCanNowSummon);
-    // UB: five of mnMessageStart's six arguments, as above; the flags are the stack word resource
-    // takes, which nothing sets. UBFIX passes 0.
+    // UB: five of mnMessageStart's six arguments, as above; the flags are the
+    // stack word resource takes, which nothing sets. UBFIX passes 0.
 #if FIX_FUNCTION_SIGNATURES
     mnMessageStart(window, entries, 0, 2, NULL, 0);
 #else
@@ -274,11 +305,15 @@ void mnSummonShowLearnedMessage(Sint32 summon)
     mnWindowClose(window, 2);
     sySynch(1);
 
-    window =
-        mnWindowCreate(TO_SUMMON_WINDOW_X, 1, TO_SUMMON_WINDOW_WIDTH, TO_SUMMON_WINDOW_HEIGHT, 0);
+    window = mnWindowCreate(TO_SUMMON_WINDOW_X,
+                            1,
+                            TO_SUMMON_WINDOW_WIDTH,
+                            TO_SUMMON_WINDOW_HEIGHT,
+                            0);
     if (window == NULL)
         return;
-    mnMessageArgumentPush(SummonAbilities[summon & (SUMMON_END - 1)], MESSAGE_ARGUMENT_ABILITY);
+    mnMessageArgumentPush(SummonAbilities[summon & (SUMMON_END - 1)],
+                          MESSAGE_ARGUMENT_ABILITY);
     entries = mnMessageDecodeAndClearArguments((Sint32)MsgToSummon);
     djinn   = gmSummonDefinitionGetNearStub(summon)->djinnRequired;
     for (i = 0; i < ELEMENT_COUNT; i++)
@@ -296,8 +331,8 @@ void mnSummonShowLearnedMessage(Sint32 summon)
                 most = counts[i];
             }
         }
-        // MsgSummonVenus is the first of four Djinn counts (Venus, Mercury, Mars, Jupiter); the
-        // message four past it ends their line.
+        // MsgSummonVenus is the first of four Djinn counts (Venus, Mercury,
+        // Mars, Jupiter); the message four past it ends their line.
         mnMessageArgumentPush(most, MESSAGE_ARGUMENT_NUMBER);
         mnMessageDecodeAppend((Sint32)MsgSummonVenus + best);
         counts[best] = 0;
@@ -313,8 +348,8 @@ void mnSummonShowLearnedMessage(Sint32 summon)
     while ((PerWork.push & (KEY_A | KEY_B | KEYS_SHOULDERS)) == 0);
     mnWindowClose(window, 2);
     sySynch(1);
-    // UB: resource is never set, so this frees whichever VRAM cache entry its stack word names;
-    // UBFIX frees nothing, as nothing was loaded.
+    // UB: resource is never set, so this frees whichever VRAM cache entry its
+    // stack word names; UBFIX frees nothing, as nothing was loaded.
 #if !FIX_UNINITIALIZED_READ
     syVRAMCacheFreeEntry(resource);
 #endif

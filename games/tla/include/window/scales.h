@@ -1,8 +1,9 @@
 #ifndef ALCHEMY_SCALES_H
 #define ALCHEMY_SCALES_H
 
-// The window sprites' and cursors' motion curves, the window colour wheel, the settings and Pause
-// menus' icons and colour presets, and the speakers' portraits (window/scales.c).
+// The window sprites' and cursors' motion curves, the window colour wheel, the
+// settings and Pause menus' icons and colour presets, and the speakers'
+// portraits (window/scales.c).
 
 #include "types.h"
 

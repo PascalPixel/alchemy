@@ -1,17 +1,20 @@
-// The per-tick message update: typing text and running its control codes. Part of window.c.
+// The per-tick message update: typing text and running its control codes. Part
+// of window.c.
 
-// The battle message canvas: 30 columns of four tiles, each column 32 pixel rows of a word each.
+// The battle message canvas: 30 columns of four tiles, each column 32 pixel
+// rows of a word each.
 #define CANVAS_COLUMNS           30
 #define CANVAS_COLUMN_WORDS      32
 #define CANVAS_KEPT_ROWS         8 // the top 8 pixel rows stay put
 
-// A message waiting for a button holds its countdown here, set again each tick and counted down
-// once, so it reads below MESSAGE_KEY_WAIT_STARTED only on the wait's first tick.
+// A message waiting for a button holds its countdown here, set again each tick
+// and counted down once, so it reads below MESSAGE_KEY_WAIT_STARTED only on the
+// wait's first tick.
 #define MESSAGE_KEY_WAIT         919
 #define MESSAGE_KEY_WAIT_STARTED 900
 
-// Scrolls the battle message canvas up by 6 pixel rows per step, below its top 8 rows, and clears
-// the rows this uncovers.
+// Scrolls the battle message canvas up by 6 pixel rows per step, below its top
+// 8 rows, and clears the rows this uncovers.
 void mnTextScrollCanvasUp(Sint32 step)
 {
     Sint32  shift = step * 6;
@@ -22,10 +25,11 @@ void mnTextScrollCanvasUp(Sint32 step)
     {
         Uint32 *column = base + n * CANVAS_COLUMN_WORDS;
 
-        syDMAXCopy(column + CANVAS_KEPT_ROWS + shift,
-                   column + CANVAS_KEPT_ROWS,
-                   DMA_COPY_WORDS(CANVAS_COLUMN_WORDS - CANVAS_KEPT_ROWS - shift),
-                   REG_DMA3);
+        syDMAXCopy(
+            column + CANVAS_KEPT_ROWS + shift,
+            column + CANVAS_KEPT_ROWS,
+            DMA_COPY_WORDS(CANVAS_COLUMN_WORDS - CANVAS_KEPT_ROWS - shift),
+            REG_DMA3);
         syWordsFill(column + (CANVAS_COLUMN_WORDS - shift), shift * 4, 0);
     }
 }
@@ -38,8 +42,9 @@ enum
     TYPING_CLOSES_WINDOW = 9, // the text is dismissed: close the window
 };
 
-// The per-tick message update: each message whose window is fully open runs its window animation or
-// types more text, and on the text's end marks the window typed (WINDOW_TYPED) or closes it.
+// The per-tick message update: each message whose window is fully open runs its
+// window animation or types more text, and on the text's end marks the window
+// typed (WINDOW_TYPED) or closes it.
 void mnMessageUpdateAll(void)
 {
     MESSAGE *msg      = WINDOW_STATE->msgs;
@@ -50,7 +55,8 @@ void mnMessageUpdateAll(void)
         WINDOW *current = msg->window;
 
         // A zooming window is left alone until its zoom ends.
-        if (current != NULL && current->zoomStage == 0 && current->duration == 0)
+        if (current != NULL && current->zoomStage == 0
+            && current->duration == 0)
         {
             Uint16 flags = current->flags;
 
@@ -73,12 +79,15 @@ void mnMessageUpdateAll(void)
                     step = mnMessageType(msg);
                     switch (step)
                     {
-                        case TYPING_ENDED: msg->window->state = WINDOW_TYPED; break;
+                        case TYPING_ENDED:
+                            msg->window->state = WINDOW_TYPED;
+                            break;
                         case TYPING_CLOSES_WINDOW:
                         {
                             WINDOW *window = msg->window;
 
-                            mnWindowClose(window, window->flags & WINDOW_FLAG_INSTANT);
+                            mnWindowClose(window,
+                                          window->flags & WINDOW_FLAG_INSTANT);
                             // pending is 0 here: it clears the message.
                             msg->x             = pending;
                             msg->y             = pending;
@@ -99,8 +108,9 @@ void mnMessageUpdateAll(void)
     } while (msgIndex != MESSAGE_COUNT);
 }
 
-// Types one tick's share of a message's text: runs control codes (new line, new page, pauses,
-// colours) and draws characters, playing the speaker's voice blips.
+// Types one tick's share of a message's text: runs control codes (new line, new
+// page, pauses, colours) and draws characters, playing the speaker's voice
+// blips.
 Sint32 mnMessageType(MESSAGE *msg)
 {
     WIN_STATE *state      = WINDOW_STATE;
@@ -127,8 +137,9 @@ Sint32 mnMessageType(MESSAGE *msg)
 
     (void)keys;
 
-    // In battle, text runs at 3 glyphs a tick and 5 more for each VBlank the last tick took
-    // (LastTickFrames, 1 for a tick on time), counting at most two.
+    // In battle, text runs at 3 glyphs a tick and 5 more for each VBlank the
+    // last tick took (LastTickFrames, 1 for a tick on time), counting at most
+    // two.
     if (state->battleMode != WINDOW_FIELD)
     {
         frameFrames = LastTickFrames;
@@ -185,13 +196,16 @@ Sint32 mnMessageType(MESSAGE *msg)
                     break;
 
                 case TEXT_PAGE:
-                    // Under Mind Read a press from before the wait does not count.
-                    if (state->mindRead != 0 && msg->countdown < MESSAGE_KEY_WAIT_STARTED)
+                    // Under Mind Read a press from before the wait does not
+                    // count.
+                    if (state->mindRead != 0
+                        && msg->countdown < MESSAGE_KEY_WAIT_STARTED)
                         PerPushLatch = 0;
                     msg->countdown = MESSAGE_KEY_WAIT;
                     if (mnTextCheckTextDismissed(msg) == 0)
                     {
-                        // Until the button: show the next-page arrow in the bottom-right corner.
+                        // Until the button: show the next-page arrow in the
+                        // bottom-right corner.
                         WINDOW *arrowWindow = msg->window;
 
 #if PAGE_ARROW_SKIPS_EMPTY_WINDOW
@@ -219,21 +233,32 @@ Sint32 mnMessageType(MESSAGE *msg)
                     entryIndex            = msg->textIndex;
                     state->pageArrowShown = 0;
                     mnWindowSpritePrepareForRedraw(window);
-                    if (msg->flags == 0 && (window->width | window->height) != 0)
-                        mnWindowEraseBorderRect(
-                            window->x, window->y, window->width, window->height);
+                    if (msg->flags == 0
+                        && (window->width | window->height) != 0)
+                        mnWindowEraseBorderRect(window->x,
+                                                window->y,
+                                                window->width,
+                                                window->height);
                     entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
-                    if (state->textBuf[entryIndex] != 0 && (window->width | window->height) != 0)
+                    if (state->textBuf[entryIndex] != 0
+                        && (window->width | window->height) != 0)
                     {
                         if (msg->flags != 0)
                         {
-                            mnWindowEraseBorderRect(
-                                window->x, window->y, window->width, window->height);
+                            mnWindowEraseBorderRect(window->x,
+                                                    window->y,
+                                                    window->width,
+                                                    window->height);
                         }
                         else
                         {
-                            mnWindowFitOnScreen(
-                                entryIndex, &x, &y, &newWidth, &newHeight, msg->spacing, 0);
+                            mnWindowFitOnScreen(entryIndex,
+                                                &x,
+                                                &y,
+                                                &newWidth,
+                                                &newHeight,
+                                                msg->spacing,
+                                                0);
                             if (window->flags & WINDOW_FLAG_ANCHOR_BOTTOM)
                             {
                                 if (oldHeight != newHeight)
@@ -243,9 +268,10 @@ Sint32 mnMessageType(MESSAGE *msg)
                             }
                             if (!(window->flags & WINDOW_FLAG_FIXED_X))
                             {
-                                // Shift the window by a quarter of the change in width (tiles),
-                                // part way to keeping its centre, which a half would keep; then fit
-                                // it on the screen again at its new size.
+                                // Shift the window by a quarter of the change
+                                // in width (tiles), part way to keeping its
+                                // centre, which a half would keep; then fit it
+                                // on the screen again at its new size.
                                 x += (Sint32)(oldWidth - newWidth) / 4;
                                 mnWindowFitOnScreen(entryIndex,
                                                     &x,
@@ -260,13 +286,16 @@ Sint32 mnMessageType(MESSAGE *msg)
                             window->width  = newWidth;
                             window->height = newHeight;
                         }
-                        mnWindowDrawBorder(window->x, window->y, window->width, window->height);
+                        mnWindowDrawBorder(window->x,
+                                           window->y,
+                                           window->width,
+                                           window->height);
                     }
                     msg->x    = msg->startX;
                     msg->y    = 0;
                     msg->line = 0;
-                    // The French, Spanish and Italian releases also start each page in the default
-                    // style.
+                    // The French, Spanish and Italian releases also start each
+                    // page in the default style.
 #if PAGE_BREAK_RESETS_STYLE
                     msg->colour      = TEXT_DEFAULT_COLOR;
                     msg->outline     = TEXT_STYLE_PLAIN;
@@ -279,7 +308,8 @@ Sint32 mnMessageType(MESSAGE *msg)
 
                 case TEXT_WAIT_KEY:
                     // The same hold as a page break's.
-                    if (state->mindRead != 0 && msg->countdown < MESSAGE_KEY_WAIT_STARTED)
+                    if (state->mindRead != 0
+                        && msg->countdown < MESSAGE_KEY_WAIT_STARTED)
                         PerPushLatch = 0;
                     if (mnTextCheckTextDismissed(msg) != 0)
                         return TYPING_CLOSES_WINDOW;
@@ -333,15 +363,15 @@ Sint32 mnMessageType(MESSAGE *msg)
 
                 case TEXT_WINDOW_ANIMATION:
                     // The animation lasts while the countdown of 10 runs out
-                    // (mnWindowStepSwellEffect counts it down); typing then resumes after the
-                    // operand.
-                    msg->textIndex         = (msg->textIndex + 1) & TEXT_BUFFER_MASK;
+                    // (mnWindowStepSwellEffect counts it down); typing then
+                    // resumes after the operand.
+                    msg->textIndex = (msg->textIndex + 1) & TEXT_BUFFER_MASK;
                     msg->window->animation = state->textBuf[msg->textIndex];
                     msg->countdown         = 10;
-                    msg->textIndex         = (msg->textIndex + 1) & TEXT_BUFFER_MASK;
+                    msg->textIndex = (msg->textIndex + 1) & TEXT_BUFFER_MASK;
                     break;
 
-                case TEXT_END:
+                case TEXT_END    :
                 case TEXT_END_ALT: msg->ended = 1; return TYPING_ENDED;
             }
 
@@ -351,13 +381,14 @@ Sint32 mnMessageType(MESSAGE *msg)
         }
         else
         {
-            // A character: draw it at the pen position, rounded to whole pixels.
-            pixelX         = (msg->x + 128) / 256;
-            pixelY         = (msg->y + 128) / 256;
-            voiceGap       = MessageSpeedVoiceGaps[MainRoutineStateWork.msgSpeed];
+            // A character: draw it at the pen position, rounded to whole
+            // pixels.
+            pixelX   = (msg->x + 128) / 256;
+            pixelY   = (msg->y + 128) / 256;
+            voiceGap = MessageSpeedVoiceGaps[MainRoutineStateWork.msgSpeed];
             nextEntryIndex = msg->textIndex;
-            // Under Mind Read the text starts 8 pixels further in (Japanese and English), in the
-            // window mnWindowFitOnScreen made 2 tiles wider.
+            // Under Mind Read the text starts 8 pixels further in (Japanese and
+            // English), in the window mnWindowFitOnScreen made 2 tiles wider.
 #if !MIND_READ_TEXT_NOT_INDENTED
             if (state->mindRead != 0)
                 pixelX += 8;
@@ -378,21 +409,22 @@ Sint32 mnMessageType(MESSAGE *msg)
             }
 #endif
 #if LANGUAGE != LANGUAGE_JAPANESE
-            // Two narrow characters that fit in one cell together are drawn as one pair, the second
-            // in the code's high byte.
+            // Two narrow characters that fit in one cell together are drawn as
+            // one pair, the second in the code's high byte.
 #    if OUTLINED_GLYPH_PAIRS_FIT_CELL
-            if (!(msg->window->flags & WINDOW_FLAG_TEXT_CANVAS) && code > TEXT_SPACE
-                && nextCode > TEXT_SPACE)
+            if (!(msg->window->flags & WINDOW_FLAG_TEXT_CANVAS)
+                && code > TEXT_SPACE && nextCode > TEXT_SPACE)
             {
-                Sint16 pair =
-                    FontGlyphs[code - TEXT_SPACE].width + FontGlyphs[nextCode - TEXT_SPACE].width;
+                Sint16 pair = FontGlyphs[code - TEXT_SPACE].width
+                            + FontGlyphs[nextCode - TEXT_SPACE].width;
 
                 if (state->outline == TEXT_STYLE_OUTLINED)
                 {
                     if ((Uint16)pair <= GLYPH_PAIR_OUTLINED_WIDTH_MAX)
                     {
-                        code           |= nextCode << 8;
-                        msg->textIndex  = (msg->textIndex + 1) & TEXT_BUFFER_MASK;
+                        code |= nextCode << 8;
+                        msg->textIndex =
+                            (msg->textIndex + 1) & TEXT_BUFFER_MASK;
                     }
                 }
                 else if ((Uint16)pair <= GLYPH_PAIR_WIDTH_MAX)
@@ -402,8 +434,8 @@ Sint32 mnMessageType(MESSAGE *msg)
                 }
             }
 #    else
-            if (!(msg->window->flags & WINDOW_FLAG_TEXT_CANVAS) && code > TEXT_SPACE
-                && nextCode > TEXT_SPACE
+            if (!(msg->window->flags & WINDOW_FLAG_TEXT_CANVAS)
+                && code > TEXT_SPACE && nextCode > TEXT_SPACE
                 && (Uint16)(FontGlyphs[code - TEXT_SPACE].width
                             + FontGlyphs[nextCode - TEXT_SPACE].width)
                        <= GLYPH_PAIR_WIDTH_MAX)
@@ -413,13 +445,15 @@ Sint32 mnMessageType(MESSAGE *msg)
             }
 #    endif
 #endif
-            glyphWidth      = mnGlyphDraw(msg->window, code, pixelX, pixelY, GLYPH_DRAW_CHARACTER);
+            glyphWidth = mnGlyphDraw(
+                msg->window, code, pixelX, pixelY, GLYPH_DRAW_CHARACTER);
             msg->glyphDelay = MessageSpeedDelays[MainRoutineStateWork.msgSpeed];
             if (glyphWidth != 0)
             {
-                // The speaker's voice blip (voiceSound, the first of four sounds, one picked by the
-                // code's low two bits) every few characters (MessageSpeedVoiceGaps), and the pen
-                // moves on by the glyph's width.
+                // The speaker's voice blip (voiceSound, the first of four
+                // sounds, one picked by the code's low two bits) every few
+                // characters (MessageSpeedVoiceGaps), and the pen moves on by
+                // the glyph's width.
                 if (state->voiceSound != 0)
                 {
                     if (state->voiceCountdown == 0)
@@ -444,8 +478,9 @@ Sint32 mnMessageType(MESSAGE *msg)
 #endif
                 msg->x += glyphAdvance;
             }
-            // In Japanese a character that advances nothing (mnGlyphDraw returns 0, as it does when
-            // no window sprite is free) closes the window.
+            // In Japanese a character that advances nothing (mnGlyphDraw
+            // returns 0, as it does when no window sprite is free) closes the
+            // window.
 #if LANGUAGE == LANGUAGE_JAPANESE
             else
                 return TYPING_CLOSES_WINDOW;
